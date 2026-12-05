@@ -1,0 +1,24 @@
+config IB_SHELL
+	bool "InsuBox shell event service"
+	depends on SHELL
+	select IB_UTILS
+	select IB_SFLOAT
+	help
+	  Enable the InsuBox shell service for dispatching and inspecting
+	  EventDispatcher events over the Zephyr shell.
+
+if IB_SHELL
+
+config IB_SHELL_HW_DEBUG
+	bool "Enable Zephyr hardware debug shells"
+	default y
+	imply I2C_SHELL if I2C
+	imply SENSOR_SHELL if SENSOR
+	imply STEPPER_SHELL if STEPPER
+	imply PWM_SHELL if PWM
+	imply SETTINGS_SHELL if SETTINGS
+	help
+	  Automatically enable Zephyr built-in shells for active hardware and
+	  storage subsystems (I2C, sensor, stepper, PWM, settings).
+
+endif # IB_SHELL
