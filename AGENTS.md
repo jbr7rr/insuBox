@@ -1,0 +1,161 @@
+# AGENTS.md — InsuBox APS Firmware
+
+## Project Overview
+
+InsuBox is embedded firmware for an Artificial Pancreas System (APS) targeting ESP32-S3 on vanilla Zephyr RTOS (`v4.4.0`). It uses an event-driven, service-oriented C++17 architecture and also builds for `native_sim` for local development and unit testing.
+
+## Architecture
+
+### Service Layer
+
+Core functionality is split into autonomous services instantiated in `app/src/main.cpp`:
+
+- **ControlService** (`include/control/ControlService.h`): Manages insulin delivery control (wraps `IInsulinDeliveryDevice`, e.g., BLE Insulin Delivery Service)
+- **PumpService** (`include/pump/PumpService.h`): Manages insulin pump communication (wraps `IPumpDevice`)
+- **HmiService** (`include/hmi/HmiService.h`): Manages display and keypad UI (wraps `IHmiDevice`)
+- **BLEComm** (`include/ble/BLEComm.h`): Manages BLE connectivity (static `BLEComm::init(&eventDispatcher)`, not a service class)
+
+Services must communicate exclusively through `EventDispatcher` — direct service-to-service calls are prohibited.
+
+### Event-Driven Communication
+
+`EventDispatcher` (`include/events/EventDispatcher.h`) is the central coordination bus:
+
+- Events are plain structs defined in the relevant module headers (e.g., `BtBluetoothStateChanged` and `BtPassKeyConfirmRequest` in `include/ble/BLEComm.h`, pump events in `include/pump/PumpServiceMessages.h`).
+- Type identity uses the compile-time `EventID<T>` template (no central `Events.h` or `EventType` enum).
+- `EventDispatcher::MAX_LISTENERS_PER_EVENT` is currently `3` — update it if more services subscribe to the same event type.
+
+```cpp
+// Subscribe to an event
+mDispatcher.subscribe<BtBluetoothStateChanged>([&](const auto &event) {
+    // Handle event
+});
+
+// Publish an event
+mDispatcher.dispatch(BtPassKeyConfirmResponse{conn, true});
+```
+
+### Kconfig-Based Modularity & Device Abstraction
+
+All libraries are guarded by `CONFIG_IB_*` Kconfig options (see `lib/CMakeLists.txt`):
+
+```cmake
+add_subdirectory_ifdef(CONFIG_IB_PUMP pump)
+```
+
+Hardware-specific vs. virtual/simulator implementations are selected via Kconfig (e.g., `CONFIG_IB_PUMP_INSUBOX=y` in `app/hw_insubox.conf`). Services expose two constructors so production code resolves the device via Kconfig while unit tests inject mocks:
+
+```cpp
+PumpService(EventDispatcher &dispatcher);                           // Kconfig-selected device
+PumpService(EventDispatcher &dispatcher, IPumpDevice &pumpDevice);  // Explicit injection (tests)
+```
+
+The same pattern applies to `ControlService` (`IInsulinDeliveryDevice`) and `HmiService` (`IHmiDevice`).
+
+## Build System (Zephyr + West)
+
+- **SDK / RTOS**: Vanilla Zephyr `v4.4.0` and GoogleTest (`main`), managed via `west.yml`.
+- **Custom board**: `boards/insubox/insubox_rev_zero/` (ESP32-S3 dual-core, target `insubox_rev_zero/esp32s3/procpu`).
+
+### Standard Commands
+
+```bash
+# Build for InsuBox hardware (ESP32-S3)
+west build -b insubox_rev_zero/esp32s3/procpu --sysbuild app -- -DOVERLAY_CONFIG="hw_insubox.conf"
+
+# Build for native simulator (local development)
+west build -d build_native -b native_sim/native/64 app -- -DOVERLAY_CONFIG="boards/native_sim.conf"
+
+# Flash and monitor InsuBox hardware
+west flash --esp-device=/dev/ttyACM0
+west espressif monitor -p /dev/ttyACM0
+
+# Convenience scripts
+./run_insubox.sh   # build + flash + monitor
+./run_native.sh    # build + run on native_sim (uses host BLE hci0)
+```
+
+### Configuration Layers
+
+- `app/prj.conf`: Base configuration (BLE, NVS/settings, C++17, `CONFIG_IB_*` enables, memory/logging)
+- `app/hw_insubox.conf`: Hardware overlay for `insubox_rev_zero` (enables InsuBox pump/HMI drivers)
+- `app/boards/native_sim.conf`: Native simulator overlay (virtual pump/HMI)
+
+## Testing
+
+Unit tests use **GoogleTest / GMock** executed via **Zephyr Twister** on `native_sim/native/64`:
+
+```bash
+# Run all tests (matches CI)
+west twister -T tests --integration
+
+# Re-run cleanly (overwrite previous twister-out)
+west twister -T tests --integration --clobber-output
+
+# Run a single module's tests
+west twister -T tests/lib/<module_name> --integration --clobber-output
+```
+
+- Tests live in `tests/lib/<module>/` and link `gtest_main` / `gmock_main`.
+- Mocks live in `tests/lib/<module>/mocks/` (e.g., `tests/lib/hmi/mocks/`).
+- Standard fixture pattern (see `tests/lib/hmi/tst_HmiService.cpp`):
+
+```cpp
+EventDispatcher mEventDispatcher;
+MockHmiDevice mMockHmiDevice;
+HmiService mHmiService{mEventDispatcher, mMockHmiDevice};
+```
+
+## Coding Standards
+
+### Safety-Critical Rules
+
+1. **Bounded loops**: Every loop must have a statically provable upper bound.
+2. **No dynamic allocation after init**: Do not use `malloc`/`new` after initialization (heap is monitored via `CONFIG_SYS_HEAP_RUNTIME_STATS`).
+3. **Function length**: Keep functions to at most 60 lines.
+4. **Assertions**: Include at least 2 assertions per function to check anomalous conditions, and return error codes on failure.
+5. **Scope minimization**: Declare variables at the smallest possible scope.
+6. **Return value & parameter checking**: Always check non-void return values and validate function parameters.
+7. **Preprocessor limits**: Restrict preprocessor usage to `#include` and simple macros; avoid token pasting, variadic macros, or recursive macros.
+8. **Pointer restrictions**: Maximum one level of pointer dereference; no hidden dereferences in macros or typedefs.
+
+### Style, Naming & Idioms
+
+- **Formatting**: All C/C++ code must be formatted with `clang-format` using `.clang-format` (Allman braces, 4-space indent, 120-column limit). CI enforces formatting.
+- **Naming**:
+  - `lowerCamelCase`: variables and functions
+  - `mLowerCamelCase`: class member variables (e.g., `mDispatcher`, `mPumpDevice`)
+  - `UpperCamelCase`: structs, classes, and interfaces (`I`-prefixed for abstract interfaces, e.g., `IPumpDevice`)
+  - `MACRO_CASE`: macros and constants (including `constexpr`)
+- **Data types**:
+  - Use `SFloat` (`include/utils/sfloat.h`) for IEEE-11073 16-bit floating-point values.
+  - Use `std::optional<T>` for potentially absent values.
+- **Error handling**: C++ exceptions and RTTI are disabled; prefer integer error codes (Zephyr `errno` conventions) and assertions for invariants.
+
+## Common Workflows
+
+### Adding a New Service
+
+1. Add headers in `include/<module>/` and sources in `lib/<module>/`.
+2. Add `lib/<module>/CMakeLists.txt` and `Kconfig` guarded by `CONFIG_IB_<MODULE>`.
+3. Register it in `lib/CMakeLists.txt` with `add_subdirectory_ifdef(CONFIG_IB_<MODULE> <module>)` and source its `Kconfig` in the root `Kconfig`.
+4. Enable `CONFIG_IB_<MODULE>=y` in `app/prj.conf`.
+5. Instantiate and initialize it in `app/src/main.cpp` with `eventDispatcher`.
+6. Add unit tests under `tests/lib/<module>/`.
+
+### Updating Dependencies
+
+- Update the revision in `west.yml`, run `west update`, and verify both `west build` and `west twister -T tests --integration`.
+
+### Memory Analysis & Debugging
+
+- **Stack**: `CONFIG_THREAD_ANALYZER=y` in `app/prj.conf` reports stack usage on target hardware (note: disabled on `ARCH_POSIX` / `native_sim`).
+- **Heap**: `CONFIG_SYS_HEAP_RUNTIME_STATS=y` in `app/prj.conf`.
+- **Serial / GDB**: `west espressif monitor -p /dev/ttyACM0`, `west debug`, or `./run_native.sh` for local runs.
+
+## Key Reference Files
+
+- **Entry point & architecture**: `app/src/main.cpp`, `include/events/EventDispatcher.h`
+- **Build & manifest**: `west.yml`, `CMakeLists.txt`, `Kconfig`, `app/CMakeLists.txt`, `app/prj.conf`
+- **Board definition**: `boards/insubox/insubox_rev_zero/`
+- **CI & style**: `.github/workflows/test_and_build.yml`, `.clang-format`, `CONTRIBUTING.md`
