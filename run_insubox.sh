@@ -1,14 +1,25 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -euo pipefail
 
-# This script is used to flash and monitor the the insubox rev zero board
+# Build, flash, and monitor the InsuBox Rev Zero board (ESP32-S3)
 
-port="/dev/ttyACM0"
+port="${1:-/dev/ttyACM0}"
 
-if [ ! -d "build" ]; then
-    west build -b insubox_rev_zero/esp32s3/procpu --sysbuild app -DOVERLAY_CONFIG="hw_insubox.conf" 
+if [ ! -f "build/build.ninja" ]; then
+    west build -p always -b insubox_rev_zero/esp32s3/procpu --sysbuild app -- -DOVERLAY_CONFIG="hw_insubox.conf"
+else
+    west build
 fi
 
-west flash --esp-device=$port
-if [ $? -eq 0 ]; then
-    west espressif monitor -p $port
+if [ ! -e "$port" ]; then
+    echo "Error: serial device '$port' not found." >&2
+    exit 1
 fi
+
+if [ ! -r "$port" ] || [ ! -w "$port" ]; then
+    echo "Error: insufficient permissions for '$port' (add yourself to the 'uucp' group or configure a udev rule)." >&2
+    exit 1
+fi
+
+ESPTOOL_PORT="$port" west flash --no-rebuild
+west espressif monitor -p "$port"
