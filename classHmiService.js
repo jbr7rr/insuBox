@@ -1,8 +1,8 @@
 var classHmiService =
 [
-    [ "BolusProgressUpdateTask", "structHmiService_1_1BolusProgressUpdateTask.html", "structHmiService_1_1BolusProgressUpdateTask" ],
-    [ "PassKeyDisplayTask", "structHmiService_1_1PassKeyDisplayTask.html", "structHmiService_1_1PassKeyDisplayTask" ],
     [ "SimpleTask", "structHmiService_1_1SimpleTask.html", "structHmiService_1_1SimpleTask" ],
+    [ "PassKeyDisplayTask", "structHmiService_1_1PassKeyDisplayTask.html", "structHmiService_1_1PassKeyDisplayTask" ],
+    [ "BolusProgressUpdateTask", "structHmiService_1_1BolusProgressUpdateTask.html", "structHmiService_1_1BolusProgressUpdateTask" ],
     [ "HmiService", "classHmiService.html#a41b09bd49184bcf39ee65e95c7641d11", null ],
     [ "HmiService", "classHmiService.html#a1778b16fa43871cf3cabb0abc79d018d", null ],
     [ "~HmiService", "classHmiService.html#a3b30e47f4eaba0a64471853175338df8", null ],

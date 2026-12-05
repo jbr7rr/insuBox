@@ -47,7 +47,9 @@ var NAVTREE =
           ] ],
           [ "Set Algorithm Mode", "BleInterfaceSpec.html#idas-set-algorithm-mode", [
             [ "Op Code", "BleInterfaceSpec.html#idas-set-algorithm-mode-op-code", null ],
-            [ "Operand", "BleInterfaceSpec.html#idas-set-algorithm-mode-operand", null ]
+            [ "Operand", "BleInterfaceSpec.html#idas-set-algorithm-mode-operand", [
+              [ "Algorithm Mode", "BleInterfaceSpec.html#idas-algorithm-mode", null ]
+            ] ]
           ] ],
           [ "Get AID State", "BleInterfaceSpec.html#idas-get-aid-state", [
             [ "Op Code", "BleInterfaceSpec.html#idas-get-aid-state-op-code", null ],
@@ -125,9 +127,10 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "BLEComm_8cpp.html",
-"Tunes_8h.html#adfbdbc36baee852981842d731e0ccf6daecb22a8a81fc70d5ca897b40e999a027",
-"dir_1d4e0841bf724bfe2160488ad6fd9838.html"
+"Tunes_8h.html#adfbdbc36baee852981842d731e0ccf6dadf1dc1809f6f8eab8dd0992cbd8ceffc",
+"dir_8985d803f2e8f660bcb28d029a595113.html"
 ];
 
-var SYNCONMSG = 'click to disable panel synchronisation';
-var SYNCOFFMSG = 'click to enable panel synchronisation';
+var SYNCONMSG = 'click to disable panel synchronization';
+var SYNCOFFMSG = 'click to enable panel synchronization';
+var LISTOFALLMEMBERS = 'List of all members';

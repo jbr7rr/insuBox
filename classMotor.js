@@ -13,5 +13,6 @@ var classMotor =
     [ "mCallback", "classMotor.html#a78e13927f43a67ac92dec9d0ec33cc50", null ],
     [ "mCurrentPosition", "classMotor.html#a436f5043d6c55121111d1ccfeabe957d", null ],
     [ "mPwmStepVref", "classMotor.html#ad4523fa908a147f12f21d0a4832c18a7", null ],
-    [ "mStepperDev", "classMotor.html#a7fa054fc4ccd10869724ee37b6062b60", null ]
+    [ "mStepperCtrlDev", "classMotor.html#a3f22c368139ca60753105cc4696ba38f", null ],
+    [ "mStepperDrvDev", "classMotor.html#a8de653244424cfe62c07b4fc62909ff3", null ]
 ];

@@ -1,7 +1,14 @@
 <map id="Motor::setPosition" name="Motor::setPosition">
-<area shape="rect" id="Node000001" title=" " alt="" coords="321,5,461,31"/>
-<area shape="rect" id="Node000002" href="$classMotor.html#adcc098680691071a2bf81aa6c9d7c83a" title=" " alt="" coords="160,5,273,31"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="308,21,274,21,274,15,308,15"/>
-<area shape="rect" id="Node000003" href="$classMotor.html#aa14bcab84b65cca87651b0df79711aff" title=" " alt="" coords="5,5,112,31"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="146,21,112,21,112,15,146,15"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="511,32,651,60"/>
+<area shape="rect" id="Node000002" href="$classMotor.html#adcc098680691071a2bf81aa6c9d7c83a" title=" " alt="" coords="351,32,463,60"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="493,46,464,48,464,43,499,46"/>
+<area shape="rect" id="Node000003" href="$classMotor.html#aa14bcab84b65cca87651b0df79711aff" title=" " alt="" coords="198,32,303,60"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="333,46,304,48,303,43,338,46"/>
+<area shape="poly" id="edge7_Node000003_Node000003" title=" " alt="" coords="275,16,267,13,250,11,234,13,226,17,224,23,228,33,223,30,218,23,222,14,233,8,250,5,269,8,280,17"/>
+<area shape="rect" id="Node000004" href="$classMotor.html#a50af0d25d682963a309b13f6f6d752cd" title=" " alt="" coords="5,5,150,33"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="180,45,121,36,121,31,185,43"/>
+<area shape="rect" id="Node000005" href="$classMotor.html#a1498acfa0c1d788f3d2a3ca45f5e4257" title=" " alt="" coords="5,57,150,85"/>
+<area shape="poly" id="edge5_Node000003_Node000005" title=" " alt="" coords="193,63,150,72,150,67,188,63"/>
+<area shape="poly" id="edge4_Node000004_Node000003" title=" " alt="" coords="165,21,210,31,204,32,165,26"/>
+<area shape="poly" id="edge6_Node000005_Node000003" title=" " alt="" coords="137,51,200,45,194,46,138,56"/>
 </map>

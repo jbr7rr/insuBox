@@ -1,9 +1,9 @@
 var NAVTREEINDEX0 =
 {
 "BLEComm_8cpp.html":[4,0,3,0,0],
-"BLEComm_8cpp.html#a0b87e0d3bf5853bcbb0b66a7c48fdc05":[4,0,3,0,0,1],
-"BLEComm_8cpp.html#a57920b6228d109290d716a63647e3b8b":[4,0,3,0,0,3],
-"BLEComm_8cpp.html#a690191de2ad2f483cceb90dda4149aa5":[4,0,3,0,0,2],
+"BLEComm_8cpp.html#a0b87e0d3bf5853bcbb0b66a7c48fdc05":[4,0,3,0,0,0],
+"BLEComm_8cpp.html#a57920b6228d109290d716a63647e3b8b":[4,0,3,0,0,2],
+"BLEComm_8cpp.html#a690191de2ad2f483cceb90dda4149aa5":[4,0,3,0,0,1],
 "BLEComm_8h.html":[4,0,2,0,0],
 "BLEComm_8h.html#aa971fd9e627491cdc6e9026e0afbd2ec":[4,0,2,0,0,7],
 "BLEComm_8h.html#aa971fd9e627491cdc6e9026e0afbd2eca004b362363a0626ecfdbb22bc03a0bfe":[4,0,2,0,0,7,0],
@@ -18,6 +18,7 @@ var NAVTREEINDEX0 =
 "BleInterfaceSpec.html#device-information-service":[1,3],
 "BleInterfaceSpec.html#idas-aid-state":[1,5,0,0],
 "BleInterfaceSpec.html#idas-aid-suspend-remaining-time":[1,5,0,1],
+"BleInterfaceSpec.html#idas-algorithm-mode":[1,5,1,2,1,0],
 "BleInterfaceSpec.html#idas-flags":[1,5,0,3],
 "BleInterfaceSpec.html#idas-get-aid-state":[1,5,1,3],
 "BleInterfaceSpec.html#idas-get-aid-state-op-code":[1,5,1,3,0],
@@ -65,6 +66,7 @@ var NAVTREEINDEX0 =
 "ControlService_8h.html":[4,0,2,1,1],
 "ControlService_8h_source.html":[4,0,2,1,1],
 "EventDispatcher_8h.html":[4,0,2,2,0],
+"EventDispatcher_8h.html#a61ebce489e4d779a22494a707e4460df":[4,0,2,2,0,4],
 "EventDispatcher_8h_source.html":[4,0,2,2,0],
 "HmiService_8cpp.html":[4,0,3,2,1],
 "HmiService_8cpp.html#a0b87e0d3bf5853bcbb0b66a7c48fdc05":[4,0,3,2,1,0],
@@ -247,7 +249,5 @@ var NAVTREEINDEX0 =
 "Tunes_8h.html#adfbdbc36baee852981842d731e0ccf6dad8e2c81c93d865654377a1c42be318d0":[4,0,3,2,0,1,2,1,64],
 "Tunes_8h.html#adfbdbc36baee852981842d731e0ccf6dad917d80c7ed12d683bd0b22db6531cc7":[4,0,3,2,0,1,2,1,29],
 "Tunes_8h.html#adfbdbc36baee852981842d731e0ccf6dadad1d89d8b304da65a41ed5b74812c17":[4,0,3,2,0,1,2,1,76],
-"Tunes_8h.html#adfbdbc36baee852981842d731e0ccf6daddee52bda272faffaa94c1b8abe375c1":[4,0,3,2,0,1,2,1,19],
-"Tunes_8h.html#adfbdbc36baee852981842d731e0ccf6dadf1dc1809f6f8eab8dd0992cbd8ceffc":[4,0,3,2,0,1,2,1,82],
-"Tunes_8h.html#adfbdbc36baee852981842d731e0ccf6dae5e4f7277fa102d2a02b622e71197eff":[4,0,3,2,0,1,2,1,1]
+"Tunes_8h.html#adfbdbc36baee852981842d731e0ccf6daddee52bda272faffaa94c1b8abe375c1":[4,0,3,2,0,1,2,1,19]
 };

@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['x1_0',['x1',['../structPosSensor_1_1SensorVals.html#ae0441c40198f2e77432a072d425b9521',1,'PosSensor::SensorVals']]],
-  ['x2_1',['x2',['../structPosSensor_1_1SensorVals.html#a60f5cdec28f2060767d7be2ea3db9a15',1,'PosSensor::SensorVals']]]
+  ['work_0',['work',['../structHmiService_1_1SimpleTask.html#a37f58da24e1b7db8f0eac13406c253c1',1,'HmiService::SimpleTask::work'],['../structHmiService_1_1PassKeyDisplayTask.html#a109c7e877366bc5e11261c74779294ed',1,'HmiService::PassKeyDisplayTask::work'],['../structHmiService_1_1BolusProgressUpdateTask.html#ade96222c62ef8317418057379b0bd5dd',1,'HmiService::BolusProgressUpdateTask::work']]]
 ];

@@ -1,7 +1,13 @@
 <map id="IMotorCallback::onMotorCompleted" name="IMotorCallback::onMotorCompleted">
-<area shape="rect" id="Node000001" title=" " alt="" coords="353,5,607,31"/>
-<area shape="rect" id="Node000002" href="$classMotor.html#a1498acfa0c1d788f3d2a3ca45f5e4257" title=" " alt="" coords="160,5,305,31"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="339,21,306,21,306,15,339,15"/>
-<area shape="rect" id="Node000003" href="$classMotor.html#aa14bcab84b65cca87651b0df79711aff" title=" " alt="" coords="5,5,112,31"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="146,21,112,21,112,15,146,15"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="543,55,796,82"/>
+<area shape="rect" id="Node000002" href="$classMotor.html#a50af0d25d682963a309b13f6f6d752cd" title=" " alt="" coords="351,29,495,57"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="525,54,496,53,496,48,530,54"/>
+<area shape="rect" id="Node000004" href="$classMotor.html#a1498acfa0c1d788f3d2a3ca45f5e4257" title=" " alt="" coords="5,29,150,57"/>
+<area shape="poly" id="edge7_Node000001_Node000004" title=" " alt="" coords="526,76,369,81,283,78,197,71,134,60,135,55,198,66,283,72,369,75,531,76"/>
+<area shape="rect" id="Node000003" href="$classMotor.html#aa14bcab84b65cca87651b0df79711aff" title=" " alt="" coords="198,29,303,57"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="333,52,303,54,303,49,338,52"/>
+<area shape="poly" id="edge3_Node000003_Node000002" title=" " alt="" coords="318,32,353,34,348,35,319,37"/>
+<area shape="poly" id="edge6_Node000003_Node000003" title=" " alt="" coords="278,14,269,10,250,8,233,10,223,15,221,20,225,30,220,28,215,20,219,11,231,5,250,3,271,5,283,14"/>
+<area shape="poly" id="edge4_Node000003_Node000004" title=" " alt="" coords="179,52,150,55,150,49,185,52"/>
+<area shape="poly" id="edge5_Node000004_Node000003" title=" " alt="" coords="165,32,200,34,194,35,165,37"/>
 </map>
