@@ -8,6 +8,8 @@
 #include <zephyr/kernel.h>
 #include <zephyr/settings/settings.h>
 
+#include <atomic>
+#include <cstdint>
 #include <optional>
 
 class IMotorCallback
@@ -57,16 +59,32 @@ public:
     void stop();
 
     int setPosition(float position);
+    void clearPosition();
     std::optional<float> getPosition() const;
 
 private:
+    struct RampWork
+    {
+        Motor *motor;
+        k_work_delayable work;
+    };
+
     const struct pwm_dt_spec mPwmStepVref = PWM_DT_SPEC_GET(DT_ALIAS(pwm_step_vref));
     const struct device *mStepperCtrlDev = DEVICE_DT_GET(DT_ALIAS(stepper));
     const struct device *mStepperDrvDev = DEVICE_DT_GET(DT_ALIAS(stepper_drv));
     std::optional<float> mCurrentPosition = std::nullopt;
     IMotorCallback &mCallback;
+    RampWork mRampWork = {};
+    std::atomic<bool> mRampActive = false;
+    std::atomic<bool> mFaulted = false;
+    uint64_t mRampStartIntervalNs = 0;
+    uint64_t mRampTargetIntervalNs = 0;
+    uint8_t mRampStep = 0;
 
     int prepareForMove(uint8_t speed, uint8_t powerPct);
+    void startRampIfNeeded();
+    void cancelRamp();
+    void rampTask();
 
     int setVref(uint8_t powerPct);
 

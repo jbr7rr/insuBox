@@ -1,6 +1,5 @@
 #include <cmath>
 #include <pump/insubox/motor/Motor.h>
-#include <string>
 
 #define LOG_LEVEL LOG_LEVEL_DBG
 #include <zephyr/logging/log.h>
@@ -14,7 +13,7 @@ namespace
 #ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_M3_1_298
     constexpr auto INTERVAL_MAX = (15000000 / STEPPER_MICRO_STEP);
     constexpr auto INTERVAL_MIN = (750000 / STEPPER_MICRO_STEP);
-    constexpr auto FULL_STEPS_PER_UNIT = 1144;
+    constexpr auto FULL_STEPS_PER_UNIT = 1090;
     constexpr auto STEPS_PER_UNIT = (STEPPER_MICRO_STEP * FULL_STEPS_PER_UNIT);
 #elif defined(CONFIG_IB_PUMP_INSUBOX_MOTOR_M3_1_50)
 #warn "This motor is very likely to skip steps, use only for testing!"
@@ -22,14 +21,31 @@ namespace
     // properly, but that is unlikely. For now we go with the slower 1:298 motor
     constexpr auto INTERVAL_MAX = (90000000 / STEPPER_MICRO_STEP);
     constexpr auto INTERVAL_MIN = (500000 / STEPPER_MICRO_STEP);
-    constexpr auto FULL_STEPS_PER_UNIT = 192;
+    constexpr auto FULL_STEPS_PER_UNIT = 183;
     constexpr auto STEPS_PER_UNIT = (STEPPER_MICRO_STEP * FULL_STEPS_PER_UNIT);
 #else
 #error "No motor configuration selected"
 #endif
 
-    constexpr char settingsSubKey[] = "ib";
-    constexpr char settingsPlungerPosKey[] = "plPos";
+    constexpr uint64_t RAMP_START_INTERVAL_NS = (2 * INTERVAL_MIN);
+    constexpr uint8_t RAMP_STEPS = 8;
+    constexpr int RAMP_STEP_INTERVAL_MS = 20;
+
+    // DRV8428 resets its internal indexer to the 45 deg home state whenever nSLEEP goes low
+    // (stepper_disable()). Aligning commanded steps and target positions to a full 4-full-step
+    // electrical cycle prevents systematic +/-1 full-step rotor slip on every wake-up.
+    constexpr int32_t INDEXER_CYCLE_STEPS = 4 * static_cast<int32_t>(STEPPER_MICRO_STEP);
+    static_assert(INDEXER_CYCLE_STEPS > 0, "Indexer cycle step count must be positive");
+
+    int32_t unitsToAlignedSteps(float units)
+    {
+        const double rawCycles = (static_cast<double>(units) * STEPS_PER_UNIT) / INDEXER_CYCLE_STEPS;
+        return static_cast<int32_t>(std::llround(rawCycles)) * INDEXER_CYCLE_STEPS;
+    }
+
+    constexpr char SETTINGS_SUB_KEY[] = "ib";
+    constexpr char SETTINGS_PLUNGER_POS_KEY[] = "plPos";
+    constexpr char SETTINGS_PLUNGER_POS_FULL_KEY[] = "ib/plPos";
 }
 
 Motor::Motor(IMotorCallback &callback) : mCallback(callback)
@@ -49,25 +65,55 @@ Motor::Motor(IMotorCallback &callback) : mCallback(callback)
         LOG_ERR("Stepper driver not ready");
     }
 
+    // Ensure the stepper timing counter is halted before registering callbacks
+    // or configuring the step interval (ESP32 counter driver leaves the timer
+    // running after init).
+    int stopErr = stepper_ctrl_stop(mStepperCtrlDev);
+    if (stopErr != 0)
+    {
+        LOG_WRN("Failed to stop stepper controller during init: %d", stopErr);
+    }
+
+    mRampWork.motor = this;
+    k_work_init_delayable(&mRampWork.work, [](struct k_work *work) {
+        struct k_work_delayable *dwork = k_work_delayable_from_work(work);
+        RampWork *rampWork = CONTAINER_OF(dwork, RampWork, work);
+        if (rampWork->motor != nullptr)
+        {
+            rampWork->motor->rampTask();
+        }
+    });
+
     stepper_ctrl_set_event_cb(mStepperCtrlDev, ctrlCallback, this);
     stepper_set_event_cb(mStepperDrvDev, drvCallback, this);
     stepper_set_micro_step_res(mStepperDrvDev, STEPPER_MICRO_STEP);
 
     settings_subsys_init();
     settings_load_subtree_direct(
-        settingsSubKey,
+        SETTINGS_SUB_KEY,
         [](const char *key, size_t len, settings_read_cb read_cb, void *cb_arg, void *param) {
             return static_cast<Motor *>(param)->loadCb(key, len, read_cb, cb_arg, param);
         },
         this);
 }
 
-Motor::~Motor() {}
+Motor::~Motor()
+{
+    cancelRamp();
+}
 
 int Motor::deliver(float units, uint8_t speed, uint8_t powerPct)
 {
-    if (units < 0)
+    if (!std::isfinite(units) || units <= 0.0f)
     {
+        LOG_ERR("Invalid delivery units: %.4f", static_cast<double>(units));
+        return -EINVAL;
+    }
+
+    const int32_t steps = unitsToAlignedSteps(units);
+    if (steps <= 0)
+    {
+        LOG_ERR("Delivery units %.4f quantize to zero steps", static_cast<double>(units));
         return -EINVAL;
     }
 
@@ -77,38 +123,48 @@ int Motor::deliver(float units, uint8_t speed, uint8_t powerPct)
         return err;
     }
 
-    int steps = static_cast<int>(round(units * STEPS_PER_UNIT));
-
-    LOG_INF("Delivering %.2f units at speed %d with power %d%%", static_cast<double>(units), speed, powerPct);
+    LOG_INF("Delivering %.2f units (%d steps) at speed %d with power %d%%", static_cast<double>(units), steps, speed,
+            powerPct);
     err = stepper_ctrl_move_by(mStepperCtrlDev, steps);
     if (err)
     {
         LOG_ERR("Failed to move motor: %d", err);
+        cancelRamp();
         stepper_disable(mStepperDrvDev);
         setVref(0);
         return err;
     }
 
+    startRampIfNeeded();
     return 0;
 }
 
 int Motor::moveToPosition(float units, uint8_t speed, uint8_t powerPct)
 {
+    if (!std::isfinite(units))
+    {
+        LOG_ERR("Invalid target position");
+        return -EINVAL;
+    }
+
     int err = prepareForMove(speed, powerPct);
     if (err)
     {
         return err;
     }
 
-    err = stepper_ctrl_move_to(mStepperCtrlDev, static_cast<int32_t>(round(units * STEPS_PER_UNIT)));
+    const int32_t targetSteps = unitsToAlignedSteps(units);
+    err = stepper_ctrl_move_to(mStepperCtrlDev, targetSteps);
     if (err)
     {
         LOG_ERR("Failed to move motor: %d", err);
+        cancelRamp();
         stepper_disable(mStepperDrvDev);
         setVref(0);
         return err;
     }
 
+    startRampIfNeeded();
     return 0;
 }
 
@@ -116,6 +172,7 @@ void Motor::stop()
 {
     // Stop the motor immediately
     LOG_INF("Stopping motor");
+    cancelRamp();
 
     int err = stepper_ctrl_stop(mStepperCtrlDev);
     if (err)
@@ -128,19 +185,41 @@ void Motor::stop()
 
 int Motor::setPosition(float position)
 {
-    LOG_INF("Setting position to %.2f", static_cast<double>(position));
+    if (!std::isfinite(position))
+    {
+        LOG_ERR("Invalid position value");
+        return -EINVAL;
+    }
 
-    int err = stepper_ctrl_set_reference_position(mStepperCtrlDev, static_cast<int32_t>(round(position * STEPS_PER_UNIT)));
+    const int32_t alignedSteps = unitsToAlignedSteps(position);
+    const float alignedPosition = static_cast<float>(alignedSteps) / STEPS_PER_UNIT;
+    LOG_INF("Setting position to %.2f (aligned %.4f, %d steps)", static_cast<double>(position),
+            static_cast<double>(alignedPosition), alignedSteps);
+
+    int err = stepper_ctrl_set_reference_position(mStepperCtrlDev, alignedSteps);
     if (err)
     {
         LOG_ERR("Failed to set reference position: %d", err);
         return err;
     }
 
-    mCurrentPosition = position;
-    std::string key = std::string(settingsSubKey) + "/" + settingsPlungerPosKey;
-    settings_save_one(key.c_str(), &mCurrentPosition, sizeof(mCurrentPosition));
+    mCurrentPosition = alignedPosition;
+    int saveErr = settings_save_one(SETTINGS_PLUNGER_POS_FULL_KEY, &alignedPosition, sizeof(alignedPosition));
+    if (saveErr < 0)
+    {
+        LOG_ERR("Failed to save plunger position to settings: %d", saveErr);
+    }
     return 0;
+}
+
+void Motor::clearPosition()
+{
+    mCurrentPosition = std::nullopt;
+    const int delErr = settings_delete(SETTINGS_PLUNGER_POS_FULL_KEY);
+    if (delErr != 0 && delErr != -ENOENT)
+    {
+        LOG_ERR("Failed to delete plunger position from settings: %d", delErr);
+    }
 }
 
 std::optional<float> Motor::getPosition() const
@@ -162,6 +241,9 @@ int Motor::prepareForMove(uint8_t speed, uint8_t powerPct)
         return -EINVAL;
     }
 
+    cancelRamp();
+    mFaulted.store(false);
+
     int err = setVref(powerPct);
     if (err)
     {
@@ -169,11 +251,23 @@ int Motor::prepareForMove(uint8_t speed, uint8_t powerPct)
         return err;
     }
 
-    int interval = INTERVAL_MIN + (INTERVAL_MAX - INTERVAL_MIN) * (100 - speed) / 100;
-    err = stepper_ctrl_set_microstep_interval(mStepperCtrlDev, interval);
+    const uint64_t targetIntervalNs = static_cast<uint64_t>(INTERVAL_MIN) +
+                                      (static_cast<uint64_t>(INTERVAL_MAX - INTERVAL_MIN) * (100 - speed)) / 100;
+    uint64_t initialIntervalNs = targetIntervalNs;
+    if (targetIntervalNs < RAMP_START_INTERVAL_NS)
+    {
+        initialIntervalNs = RAMP_START_INTERVAL_NS;
+        mRampStartIntervalNs = RAMP_START_INTERVAL_NS;
+        mRampTargetIntervalNs = targetIntervalNs;
+        mRampStep = 0;
+        mRampActive.store(true);
+    }
+
+    err = stepper_ctrl_set_microstep_interval(mStepperCtrlDev, initialIntervalNs);
     if (err)
     {
         LOG_ERR("Failed to set microstep interval: %d", err);
+        cancelRamp();
         setVref(0);
         return err;
     }
@@ -182,11 +276,91 @@ int Motor::prepareForMove(uint8_t speed, uint8_t powerPct)
     if (err)
     {
         LOG_ERR("Failed to enable motor: %d", err);
+        cancelRamp();
         setVref(0);
         return err;
     }
 
+    // Wait for VREF RC filter (R_eq = 5 kOhm, C = 1 uF -> tau = 5 ms, 5*tau = 25 ms)
+    // and DRV8428 nSLEEP wake-up (1.2 ms) to settle before starting step pulses.
+    constexpr int DRIVER_SETTLE_TIME_MS = 25;
+    k_sleep(K_MSEC(DRIVER_SETTLE_TIME_MS));
+
     return 0;
+}
+
+void Motor::startRampIfNeeded()
+{
+    if (!mRampActive.load())
+    {
+        return;
+    }
+
+    if (mRampTargetIntervalNs == 0 || mRampStartIntervalNs <= mRampTargetIntervalNs)
+    {
+        LOG_ERR("Invalid ramp interval config: start=%llu, target=%llu",
+                static_cast<unsigned long long>(mRampStartIntervalNs),
+                static_cast<unsigned long long>(mRampTargetIntervalNs));
+        cancelRamp();
+        return;
+    }
+
+    k_work_reschedule(&mRampWork.work, K_MSEC(RAMP_STEP_INTERVAL_MS));
+}
+
+void Motor::cancelRamp()
+{
+    mRampActive.store(false);
+    k_work_cancel_delayable(&mRampWork.work);
+}
+
+void Motor::rampTask()
+{
+    if (!mRampActive.load())
+    {
+        return;
+    }
+
+    if (mRampStartIntervalNs == 0 || mRampTargetIntervalNs == 0 || mRampStep >= RAMP_STEPS)
+    {
+        LOG_ERR("Invalid ramp state: step=%u, start=%llu, target=%llu", mRampStep,
+                static_cast<unsigned long long>(mRampStartIntervalNs),
+                static_cast<unsigned long long>(mRampTargetIntervalNs));
+        mRampActive.store(false);
+        return;
+    }
+
+    bool isMoving = false;
+    int err = stepper_ctrl_is_moving(mStepperCtrlDev, &isMoving);
+    if (err != 0 || !isMoving)
+    {
+        mRampActive.store(false);
+        return;
+    }
+
+    mRampStep++;
+    const double startFreq = 1e9 / static_cast<double>(mRampStartIntervalNs);
+    const double targetFreq = 1e9 / static_cast<double>(mRampTargetIntervalNs);
+    const double currentFreq = startFreq + ((targetFreq - startFreq) * mRampStep) / RAMP_STEPS;
+    const uint64_t nextIntervalNs =
+        (mRampStep >= RAMP_STEPS) ? mRampTargetIntervalNs : static_cast<uint64_t>(std::llround(1e9 / currentFreq));
+
+    err = stepper_ctrl_set_microstep_interval(mStepperCtrlDev, nextIntervalNs);
+    if (err != 0)
+    {
+        LOG_ERR("Failed to update ramp microstep interval: %d", err);
+        mRampActive.store(false);
+        return;
+    }
+
+    if (mRampStep < RAMP_STEPS)
+    {
+        k_work_reschedule(&mRampWork.work, K_MSEC(RAMP_STEP_INTERVAL_MS));
+    }
+    else
+    {
+        mRampActive.store(false);
+    }
 }
 
 int Motor::setVref(uint8_t powerPct)
@@ -224,54 +398,50 @@ int Motor::setVref(uint8_t powerPct)
 
 void Motor::ctrlCallback(const struct device *dev, enum stepper_ctrl_event event, void *userData)
 {
-    // Handle stepper motion controller events
     LOG_INF("Controller callback triggered with event %d", event);
 
     Motor *motor = static_cast<Motor *>(userData);
-    if (motor == nullptr)
+    if (dev == nullptr || motor == nullptr)
     {
-        LOG_ERR("Motor ptr is null");
+        LOG_ERR("Invalid controller callback arguments");
         return;
     }
 
-    bool stopped = false;
+    if (motor->mFaulted.exchange(false))
+    {
+        LOG_WRN("Ignoring controller event %d after driver fault", event);
+        motor->cancelRamp();
+        stepper_disable(motor->mStepperDrvDev);
+        motor->setVref(0);
+        return;
+    }
+
+    const bool stopped = (event == STEPPER_CTRL_EVENT_STOPPED);
     bool error = false;
-    float previousPosition = motor->mCurrentPosition.value();
+    const float previousPosition = motor->mCurrentPosition.value_or(0.0f);
     int32_t stepperPos = 0;
-    int err = stepper_ctrl_get_actual_position(dev, &stepperPos);
-    if (err)
+    const int err = stepper_ctrl_get_actual_position(dev, &stepperPos);
+    if (err != 0)
     {
         LOG_ERR("Failed to get actual position: %d", err);
         error = true;
     }
     else
     {
-        motor->mCurrentPosition = static_cast<float>(stepperPos) / STEPS_PER_UNIT;
-        std::string key = std::string(settingsSubKey) + "/" + settingsPlungerPosKey;
-        settings_save_one(key.c_str(), &motor->mCurrentPosition, sizeof(motor->mCurrentPosition));
+        const float newPosition = static_cast<float>(stepperPos) / STEPS_PER_UNIT;
+        motor->mCurrentPosition = newPosition;
+        const int saveErr = settings_save_one(SETTINGS_PLUNGER_POS_FULL_KEY, &newPosition, sizeof(newPosition));
+        if (saveErr < 0)
+        {
+            LOG_ERR("Failed to save plunger position to settings: %d", saveErr);
+        }
     }
 
-    switch (event)
-    {
-    case STEPPER_CTRL_EVENT_STEPS_COMPLETED:
-        LOG_DBG("STEPPER_CTRL_EVENT_STEPS_COMPLETED");
-        break;
-    case STEPPER_CTRL_EVENT_LEFT_END_STOP_DETECTED:
-        LOG_DBG("STEPPER_CTRL_EVENT_LEFT_END_STOP_DETECTED");
-        break;
-    case STEPPER_CTRL_EVENT_RIGHT_END_STOP_DETECTED:
-        LOG_DBG("STEPPER_CTRL_EVENT_RIGHT_END_STOP_DETECTED");
-        break;
-    case STEPPER_CTRL_EVENT_STOPPED:
-        LOG_DBG("STEPPER_CTRL_EVENT_STOPPED");
-        stopped = true;
-        break;
-    }
-
+    motor->cancelRamp();
     stepper_disable(motor->mStepperDrvDev);
     motor->setVref(0);
-    motor->mCallback.onMotorCompleted(motor->mCurrentPosition.value() - previousPosition,
-                                      motor->mCurrentPosition.value(), stopped, error);
+    const float currentPosition = motor->mCurrentPosition.value_or(previousPosition);
+    motor->mCallback.onMotorCompleted(currentPosition - previousPosition, currentPosition, stopped, error);
 }
 
 void Motor::drvCallback(const struct device *dev, enum stepper_event event, void *userData)
@@ -297,6 +467,13 @@ void Motor::drvCallback(const struct device *dev, enum stepper_event event, void
     }
 
     // TODO: Maybe separate enable/disable methods?
+    motor->mFaulted.store(true);
+    motor->cancelRamp();
+    const int stopErr = stepper_ctrl_stop(motor->mStepperCtrlDev);
+    if (stopErr != 0)
+    {
+        LOG_ERR("Failed to stop stepper controller on driver fault: %d", stopErr);
+    }
     stepper_disable(dev);
     motor->setVref(0);
     float previousPosition = motor->mCurrentPosition.value_or(0.0f);
@@ -305,23 +482,40 @@ void Motor::drvCallback(const struct device *dev, enum stepper_event event, void
 
 int Motor::loadCb(const char *key, size_t len, settings_read_cb read_cb, void *cb_arg, void *param)
 {
-    // Load the settings from the settings subsystem
-    if (strcmp(key, settingsPlungerPosKey) == 0)
+    (void)param;
+
+    if (key == nullptr || read_cb == nullptr)
     {
-        LOG_DBG("Loading plunger position");
-        float position;
-        int len = read_cb(cb_arg, &position, sizeof(position));
-        if (len != sizeof(position))
+        LOG_ERR("Invalid settings load callback arguments");
+        return -EINVAL;
+    }
+
+    // Load the settings from the settings subsystem
+    if (strcmp(key, SETTINGS_PLUNGER_POS_KEY) == 0)
+    {
+        if (len != sizeof(float))
         {
-            LOG_ERR("Failed to read plunger position from settings");
-            return -1;
+            LOG_WRN("Ignoring plunger position setting with unexpected size: %zu (expected %zu)", len, sizeof(float));
+            return 0;
         }
-        setPosition(position);
+        LOG_DBG("Loading plunger position");
+        float position = 0.0f;
+        ssize_t readLen = read_cb(cb_arg, &position, sizeof(position));
+        if (readLen != static_cast<ssize_t>(sizeof(position)))
+        {
+            LOG_ERR("Failed to read plunger position from settings: %d", static_cast<int>(readLen));
+            return -EIO;
+        }
+        if (setPosition(position) != 0)
+        {
+            LOG_ERR("Failed to restore saved plunger position");
+            return -EINVAL;
+        }
     }
     else
     {
         LOG_ERR("Unknown key: %s", key);
-        return -1;
+        return -ENOENT;
     }
 
     return 0;

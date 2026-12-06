@@ -1,0 +1,31 @@
+/ {
+	aliases {
+		pwm-step-vref = &pwm_step_vref;
+		stepper = &fake_stepper_controller;
+		stepper-drv = &fake_stepper_driver;
+	};
+
+	fake_pwm: fake-pwm {
+		compatible = "zephyr,fake-pwm";
+		status = "okay";
+		#pwm-cells = <2>;
+		frequency = <100000000>;
+	};
+
+	pwms {
+		compatible = "pwm-leds";
+		pwm_step_vref: pwm_step_vref {
+			pwms = <&fake_pwm 0 10000>;
+		};
+	};
+
+	fake_stepper_driver: fake-stepper-driver {
+		compatible = "zephyr,fake-stepper-driver";
+		status = "okay";
+	};
+
+	fake_stepper_controller: fake-stepper-controller {
+		compatible = "zephyr,fake-stepper-ctrl";
+		status = "okay";
+	};
+};

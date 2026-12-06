@@ -4,6 +4,7 @@
 #ifdef CONFIG_IB_PUMP_INSUBOX
 
 #include <atomic>
+#include <optional>
 #include <pump/IPumpDevice.h>
 #include <pump/PumpServiceMessages.h>
 #include <pump/insubox/motor/Motor.h>
@@ -35,6 +36,15 @@ private:
         PRIMING,
         CAL_SENSOR,
     };
+
+    enum class HomingPhase : uint8_t
+    {
+        IDLE,
+        FAST_RETRACT,
+        SEEK_STOP,
+        BACKOFF,
+    };
+
     std::atomic<State> mState = State::IDLE;
     struct SimpleTask
     {
@@ -54,6 +64,22 @@ private:
         std::atomic<bool> completed;
     } mBolusTask;
 
+    struct RetractState
+    {
+        HomingPhase phase = HomingPhase::IDLE;
+        uint16_t seekSteps = 0;
+        uint16_t maxSeekSteps = 0;
+        uint8_t stallCount = 0;
+        uint8_t retries = 0;
+        std::optional<PosSensorReading> lastReading = std::nullopt;
+    } mRetractState;
+
+    struct CalState
+    {
+        uint8_t flatCount = 0;
+        std::optional<PosSensorReading> lastReading = std::nullopt;
+    } mCalState;
+
     IPumpDeviceCallback &mPumpDeviceCallback;
     Motor &mMotor;
     PosSensor &mPosSensor;
@@ -62,6 +88,10 @@ private:
 
     void bolusTask();
     void retractTask();
+    void startRetract();
+    void stepBottomHoming();
+    void finishRetract();
+    bool isCalibrationStalled(int posIndex, const PosSensorReading &reading);
     void calSensorTask();
     void primeTask();
 

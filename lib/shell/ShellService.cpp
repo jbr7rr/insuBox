@@ -1,0 +1,703 @@
+#include <shell/ShellService.h>
+
+#include <array>
+#include <cerrno>
+#include <cmath>
+#include <cstdlib>
+#include <cstring>
+#include <ctime>
+#include <limits>
+#include <type_traits>
+
+#define LOG_LEVEL LOG_LEVEL_DBG
+#include <zephyr/logging/log.h>
+
+LOG_MODULE_REGISTER(ib_shell_service);
+
+ShellService *ShellService::mInstance = nullptr;
+
+namespace
+{
+    constexpr size_t MAX_DISPATCH_OPT_ARGS = 10;
+
+    bool parseField(const char *str, float &out)
+    {
+        if (str == nullptr || *str == '\0')
+        {
+            return false;
+        }
+        char *endPtr = nullptr;
+        errno = 0;
+        const float val = std::strtof(str, &endPtr);
+        if (endPtr == str || *endPtr != '\0' || errno == ERANGE || !std::isfinite(val))
+        {
+            return false;
+        }
+        out = val;
+        return true;
+    }
+
+    bool parseField(const char *str, bool &out)
+    {
+        if (str == nullptr)
+        {
+            return false;
+        }
+        if (std::strcmp(str, "1") == 0 || std::strcmp(str, "true") == 0)
+        {
+            out = true;
+            return true;
+        }
+        if (std::strcmp(str, "0") == 0 || std::strcmp(str, "false") == 0)
+        {
+            out = false;
+            return true;
+        }
+        return false;
+    }
+
+    bool parseField(const char *str, SFloat &out)
+    {
+        float val = 0.0f;
+        if (!parseField(str, val))
+        {
+            return false;
+        }
+        out = SFloat(val);
+        return true;
+    }
+
+    template <typename T, std::enable_if_t<std::is_integral_v<T> && !std::is_same_v<T, bool>, int> = 0>
+    bool parseField(const char *str, T &out)
+    {
+        if (str == nullptr || *str == '\0')
+        {
+            return false;
+        }
+        char *endPtr = nullptr;
+        errno = 0;
+        if constexpr (std::is_signed_v<T>)
+        {
+            const long long val = std::strtoll(str, &endPtr, 0);
+            if (endPtr == str || *endPtr != '\0' || errno == ERANGE ||
+                val < static_cast<long long>(std::numeric_limits<T>::min()) ||
+                val > static_cast<long long>(std::numeric_limits<T>::max()))
+            {
+                return false;
+            }
+            out = static_cast<T>(val);
+            return true;
+        }
+        else
+        {
+            if (str[0] == '-')
+            {
+                return false;
+            }
+            const unsigned long long val = std::strtoull(str, &endPtr, 0);
+            if (endPtr == str || *endPtr != '\0' || errno == ERANGE ||
+                val > static_cast<unsigned long long>(std::numeric_limits<T>::max()))
+            {
+                return false;
+            }
+            out = static_cast<T>(val);
+            return true;
+        }
+    }
+
+    template <typename T, std::enable_if_t<std::is_enum_v<T>, int> = 0> bool parseField(const char *str, T &out)
+    {
+        std::underlying_type_t<T> raw = 0;
+        if (!parseField(str, raw))
+        {
+            return false;
+        }
+        out = static_cast<T>(raw);
+        return true;
+    }
+
+    template <typename T> bool parseField(const char *str, std::optional<T> &out)
+    {
+        if (str == nullptr)
+        {
+            return false;
+        }
+        if (std::strcmp(str, "-") == 0 || std::strcmp(str, "none") == 0)
+        {
+            out = std::nullopt;
+            return true;
+        }
+        T inner{};
+        if (!parseField(str, inner))
+        {
+            return false;
+        }
+        out = inner;
+        return true;
+    }
+
+    using EventDispatchFn = int (*)(ShellService &service, const struct shell *sh, size_t argc, char **argv);
+
+    struct EventDescriptor
+    {
+        const char *name;
+        const char *usage;
+        EventDispatchFn dispatch;
+    };
+
+    template <typename Event, auto... MemberPtrs>
+    int dispatchEventFields(ShellService &service, const struct shell *sh, size_t argc, char **argv)
+    {
+        if (sh == nullptr || (argc > 0 && argv == nullptr))
+        {
+            LOG_ERR("Invalid event dispatch arguments");
+            return -EINVAL;
+        }
+
+        constexpr size_t EXPECTED_ARGS = sizeof...(MemberPtrs);
+        if (argc != EXPECTED_ARGS)
+        {
+            shell_error(sh, "Expected %zu argument(s), got %zu", EXPECTED_ARGS, argc);
+            return -EINVAL;
+        }
+
+        Event event{};
+        if constexpr (EXPECTED_ARGS > 0)
+        {
+            size_t argIndex = 0;
+            bool ok = true;
+            ((ok = ok && parseField(argv[argIndex++], event.*MemberPtrs)), ...);
+            if (!ok)
+            {
+                shell_error(sh, "Invalid value for argument %zu: '%s'", argIndex, argv[argIndex - 1]);
+                return -EINVAL;
+            }
+        }
+
+        service.dispatchEvent<Event>(event);
+        return 0;
+    }
+
+    template <typename Event, auto... MemberPtrs>
+    constexpr EventDescriptor makeEvent(const char *name, const char *usage)
+    {
+        return {name, usage, &dispatchEventFields<Event, MemberPtrs...>};
+    }
+
+    int dispatchBtPairResponse(ShellService &service, const struct shell *sh, size_t argc, char **argv)
+    {
+        if (sh == nullptr || (argc > 0 && argv == nullptr))
+        {
+            LOG_ERR("Invalid BT pair response arguments");
+            return -EINVAL;
+        }
+
+        if (argc != 1)
+        {
+            shell_error(sh, "Expected 1 argument (<accept:0|1>), got %zu", argc);
+            return -EINVAL;
+        }
+
+        bool accept = false;
+        if (!parseField(argv[0], accept))
+        {
+            shell_error(sh, "Invalid value for accept: '%s' (expected 0|1|true|false)", argv[0]);
+            return -EINVAL;
+        }
+        return service.handleBtPairCmd(sh, accept);
+    }
+
+    constexpr std::array<EventDescriptor, 8> EVENT_TABLE = {{
+        makeEvent<StopBolus>("StopBolus", ""),
+        makeEvent<RetractRequest>("RetractRequest", ""),
+        makeEvent<PrimeRequest>("PrimeRequest", ""),
+        makeEvent<BolusRequest, &BolusRequest::amount, &BolusRequest::timestamp>("BolusRequest",
+                                                                                 "<amount:float> <timestamp:int>"),
+        makeEvent<BolusProgressUpdate, &BolusProgressUpdate::requestedAmount,
+                  &BolusProgressUpdate::requestedTimestamp, &BolusProgressUpdate::deliveredAmount,
+                  &BolusProgressUpdate::deliveredTimestamp, &BolusProgressUpdate::completed>(
+            "BolusProgressUpdate", "<req:float> <reqTs:int> <deliv:float> <delivTs:int> <completed:0|1>"),
+        makeEvent<PumpStatus, &PumpStatus::therapyControlState, &PumpStatus::operationalState,
+                  &PumpStatus::reservoirLevel, &PumpStatus::reservoirAttached>(
+            "PumpStatus", "<therapy:u8|-> <op:u8|-> <reservoir:float|-> <attached:0|1|->"),
+        makeEvent<PumpAnnunciationStatus, &PumpAnnunciationStatus::annunciation, &PumpAnnunciationStatus::cancel>(
+            "PumpAnnunciationStatus", "<annunciation:u16> <cancel:0|1>"),
+        {"BtPassKeyConfirmResponse", "<accept:0|1>", &dispatchBtPairResponse},
+    }};
+
+    void getDynamicEventCmd(size_t idx, struct shell_static_entry *entry)
+    {
+        if (idx < EVENT_TABLE.size())
+        {
+            entry->syntax = EVENT_TABLE[idx].name;
+            entry->handler = NULL;
+            entry->subcmd = NULL;
+            entry->help = EVENT_TABLE[idx].usage;
+        }
+        else
+        {
+            entry->syntax = NULL;
+        }
+    }
+
+    SHELL_DYNAMIC_CMD_CREATE(subDispatchEvents, getDynamicEventCmd);
+
+    int getActiveService(const struct shell *sh, ShellService **outService)
+    {
+        if (sh == nullptr || outService == nullptr)
+        {
+            LOG_ERR("Invalid active service lookup arguments");
+            return -EINVAL;
+        }
+
+        ShellService *service = ShellService::getInstance();
+        if (service == nullptr)
+        {
+            shell_error(sh, "ShellService is not initialized");
+            return -ENODEV;
+        }
+        *outService = service;
+        return 0;
+    }
+
+    int cmdBolus(const struct shell *sh, size_t argc, char **argv)
+    {
+        ShellService *service = nullptr;
+        int err = getActiveService(sh, &service);
+        if (err != 0)
+        {
+            return err;
+        }
+        return service->handleBolusCmd(sh, argc, argv);
+    }
+
+    int cmdStop(const struct shell *sh, size_t argc, char **argv)
+    {
+        ARG_UNUSED(argc);
+        ARG_UNUSED(argv);
+
+        ShellService *service = nullptr;
+        int err = getActiveService(sh, &service);
+        if (err != 0)
+        {
+            return err;
+        }
+        return service->handleStopCmd(sh);
+    }
+
+    int cmdRetract(const struct shell *sh, size_t argc, char **argv)
+    {
+        ARG_UNUSED(argc);
+        ARG_UNUSED(argv);
+
+        ShellService *service = nullptr;
+        int err = getActiveService(sh, &service);
+        if (err != 0)
+        {
+            return err;
+        }
+        return service->handleRetractCmd(sh);
+    }
+
+    int cmdPrime(const struct shell *sh, size_t argc, char **argv)
+    {
+        ARG_UNUSED(argc);
+        ARG_UNUSED(argv);
+
+        ShellService *service = nullptr;
+        int err = getActiveService(sh, &service);
+        if (err != 0)
+        {
+            return err;
+        }
+        return service->handlePrimeCmd(sh);
+    }
+
+    int cmdBtAccept(const struct shell *sh, size_t argc, char **argv)
+    {
+        ARG_UNUSED(argc);
+        ARG_UNUSED(argv);
+
+        ShellService *service = nullptr;
+        int err = getActiveService(sh, &service);
+        if (err != 0)
+        {
+            return err;
+        }
+        return service->handleBtPairCmd(sh, true);
+    }
+
+    int cmdBtReject(const struct shell *sh, size_t argc, char **argv)
+    {
+        ARG_UNUSED(argc);
+        ARG_UNUSED(argv);
+
+        ShellService *service = nullptr;
+        int err = getActiveService(sh, &service);
+        if (err != 0)
+        {
+            return err;
+        }
+        return service->handleBtPairCmd(sh, false);
+    }
+
+    int cmdBtStatus(const struct shell *sh, size_t argc, char **argv)
+    {
+        ARG_UNUSED(argc);
+        ARG_UNUSED(argv);
+
+        ShellService *service = nullptr;
+        int err = getActiveService(sh, &service);
+        if (err != 0)
+        {
+            return err;
+        }
+        return service->handleBtStatusCmd(sh);
+    }
+
+    int cmdStatus(const struct shell *sh, size_t argc, char **argv)
+    {
+        ARG_UNUSED(argc);
+        ARG_UNUSED(argv);
+
+        ShellService *service = nullptr;
+        int err = getActiveService(sh, &service);
+        if (err != 0)
+        {
+            return err;
+        }
+        return service->handleStatusCmd(sh);
+    }
+
+    int cmdDispatch(const struct shell *sh, size_t argc, char **argv)
+    {
+        ShellService *service = nullptr;
+        int err = getActiveService(sh, &service);
+        if (err != 0)
+        {
+            return err;
+        }
+        return service->handleDispatchCmd(sh, argc, argv);
+    }
+
+    SHELL_STATIC_SUBCMD_SET_CREATE(subBtCmds,
+                                   SHELL_CMD_ARG(accept, NULL, "Accept pending BT pairing request", cmdBtAccept, 1, 0),
+                                   SHELL_CMD_ARG(reject, NULL, "Reject pending BT pairing request", cmdBtReject, 1, 0),
+                                   SHELL_CMD_ARG(status, NULL, "Show BT connection and pairing status", cmdBtStatus, 1,
+                                                 0),
+                                   SHELL_SUBCMD_SET_END);
+
+    SHELL_STATIC_SUBCMD_SET_CREATE(
+        subIbCmds, SHELL_CMD_ARG(bolus, NULL, "Request bolus delivery: ib bolus <units>", cmdBolus, 2, 0),
+        SHELL_CMD_ARG(stop, NULL, "Stop active bolus delivery", cmdStop, 1, 0),
+        SHELL_CMD_ARG(retract, NULL, "Retract pump plunger", cmdRetract, 1, 0),
+        SHELL_CMD_ARG(prime, NULL, "Prime pump plunger", cmdPrime, 1, 0),
+        SHELL_CMD(bt, &subBtCmds, "Bluetooth pairing commands", NULL),
+        SHELL_CMD_ARG(status, NULL, "Show latest observed event status", cmdStatus, 1, 0),
+        SHELL_CMD_ARG(dispatch, &subDispatchEvents, "Dispatch event: ib dispatch <EventName> [args...]", cmdDispatch, 1,
+                      MAX_DISPATCH_OPT_ARGS),
+        SHELL_SUBCMD_SET_END);
+
+    SHELL_CMD_REGISTER(ib, &subIbCmds, "InsuBox event shell commands", NULL);
+} // namespace
+
+ShellService::ShellService(EventDispatcher &dispatcher) : mDispatcher(dispatcher)
+{
+    LOG_DBG("ShellService constructor");
+    mInstance = this;
+
+    const bool subPasskey = mDispatcher.subscribe<BtPassKeyConfirmRequest>(
+        [this](const BtPassKeyConfirmRequest &request) { onPassKeyConfirmRequest(request); });
+    const bool subBtState = mDispatcher.subscribe<BtBluetoothStateChanged>(
+        [this](const BtBluetoothStateChanged &state) { onBtBluetoothStateChanged(state); });
+    const bool subBolusProgress = mDispatcher.subscribe<BolusProgressUpdate>(
+        [this](const BolusProgressUpdate &update) { onBolusProgressUpdate(update); });
+    const bool subPumpStatus =
+        mDispatcher.subscribe<PumpStatus>([this](const PumpStatus &status) { onPumpStatusUpdate(status); });
+
+    if (!subPasskey || !subBtState)
+    {
+        LOG_ERR("Failed to subscribe ShellService to BT events");
+    }
+    if (!subBolusProgress || !subPumpStatus)
+    {
+        LOG_ERR("Failed to subscribe ShellService to pump events");
+    }
+}
+
+ShellService::~ShellService()
+{
+    if (mInstance == this)
+    {
+        mInstance = nullptr;
+    }
+}
+
+void ShellService::init()
+{
+    LOG_INF("Initializing ShellService (use 'ib --help' for commands)");
+}
+
+ShellService *ShellService::getInstance()
+{
+    return mInstance;
+}
+
+int ShellService::handleBolusCmd(const struct shell *sh, size_t argc, char **argv)
+{
+    if (sh == nullptr || argv == nullptr)
+    {
+        LOG_ERR("Invalid bolus command arguments");
+        return -EINVAL;
+    }
+
+    if (argc < 2 || argv[1] == nullptr)
+    {
+        shell_error(sh, "Usage: ib bolus <units>");
+        return -EINVAL;
+    }
+
+    float amount = 0.0f;
+    if (!parseField(argv[1], amount) || amount <= 0.0f)
+    {
+        shell_error(sh, "Invalid bolus amount '%s' (expected positive number)", argv[1]);
+        return -EINVAL;
+    }
+
+    const time_t timestamp = getCurrentTimestamp();
+    mDispatcher.dispatch<BolusRequest>({amount, timestamp});
+    shell_print(sh, "Dispatched BolusRequest: amount=%.2f U, timestamp=%lld", static_cast<double>(amount),
+                static_cast<long long>(timestamp));
+    return 0;
+}
+
+int ShellService::handleStopCmd(const struct shell *sh)
+{
+    if (sh == nullptr || mInstance != this)
+    {
+        LOG_ERR("Invalid stop command context");
+        return -EINVAL;
+    }
+
+    mDispatcher.dispatch<StopBolus>({});
+    shell_print(sh, "Dispatched StopBolus");
+    return 0;
+}
+
+int ShellService::handleRetractCmd(const struct shell *sh)
+{
+    if (sh == nullptr || mInstance != this)
+    {
+        LOG_ERR("Invalid retract command context");
+        return -EINVAL;
+    }
+
+    mDispatcher.dispatch<RetractRequest>({});
+    shell_print(sh, "Dispatched RetractRequest");
+    return 0;
+}
+
+int ShellService::handlePrimeCmd(const struct shell *sh)
+{
+    if (sh == nullptr || mInstance != this)
+    {
+        LOG_ERR("Invalid prime command context");
+        return -EINVAL;
+    }
+
+    mDispatcher.dispatch<PrimeRequest>({});
+    shell_print(sh, "Dispatched PrimeRequest");
+    return 0;
+}
+
+int ShellService::handleBtPairCmd(const struct shell *sh, bool accept)
+{
+    if (sh == nullptr || mInstance != this)
+    {
+        LOG_ERR("Invalid BT pair command context");
+        return -EINVAL;
+    }
+
+    struct bt_conn *conn = nullptr;
+    unsigned int passkey = 0;
+    bool hasPending = false;
+
+    k_spinlock_key_t key = k_spin_lock(&mLock);
+    if (mHasPendingPairing)
+    {
+        conn = mPendingPairingConn;
+        passkey = mPendingPasskey;
+        hasPending = true;
+        mPendingPairingConn = nullptr;
+        mPendingPasskey = 0;
+        mHasPendingPairing = false;
+    }
+    k_spin_unlock(&mLock, key);
+
+    if (!hasPending)
+    {
+        shell_error(sh, "No pending BT pairing request");
+        return -ENOENT;
+    }
+
+    mDispatcher.dispatch<BtPassKeyConfirmResponse>({conn, accept});
+    shell_print(sh, "Dispatched BtPassKeyConfirmResponse: passkey=%06u, accept=%s", passkey, accept ? "true" : "false");
+    return 0;
+}
+
+int ShellService::handleBtStatusCmd(const struct shell *sh)
+{
+    if (sh == nullptr || mInstance != this)
+    {
+        LOG_ERR("Invalid BT status command context");
+        return -EINVAL;
+    }
+
+    k_spinlock_key_t key = k_spin_lock(&mLock);
+    const std::optional<BtState> btState = mLastBtState;
+    const bool hasPending = mHasPendingPairing;
+    const unsigned int passkey = mPendingPasskey;
+    k_spin_unlock(&mLock, key);
+
+    const char *stateStr = "unknown";
+    if (btState.has_value())
+    {
+        stateStr = (btState.value() == BtState::BT_STATE_CONNECTED) ? "connected" : "disconnected";
+    }
+
+    shell_print(sh, "BT state: %s", stateStr);
+    if (hasPending)
+    {
+        shell_print(sh, "Pending pairing passkey: %06u (use 'ib bt accept' or 'ib bt reject')", passkey);
+    }
+    else
+    {
+        shell_print(sh, "Pending pairing: none");
+    }
+    return 0;
+}
+
+int ShellService::handleStatusCmd(const struct shell *sh)
+{
+    if (sh == nullptr || mInstance != this)
+    {
+        LOG_ERR("Invalid status command context");
+        return -EINVAL;
+    }
+
+    k_spinlock_key_t key = k_spin_lock(&mLock);
+    const std::optional<BolusProgressUpdate> bolusProgress = mLastBolusProgress;
+    const std::optional<PumpStatus> pumpStatus = mLastPumpStatus;
+    k_spin_unlock(&mLock, key);
+
+    if (bolusProgress.has_value())
+    {
+        const auto &bp = bolusProgress.value();
+        shell_print(sh, "Last bolus: delivered=%.2f / %.2f U, completed=%s", static_cast<double>(bp.deliveredAmount),
+                    static_cast<double>(bp.requestedAmount), bp.completed ? "true" : "false");
+    }
+    else
+    {
+        shell_print(sh, "Last bolus: none");
+    }
+
+    if (pumpStatus.has_value())
+    {
+        const auto &ps = pumpStatus.value();
+        shell_print(sh, "Pump status: therapy=%d, operational=%d, reservoirAttached=%d",
+                    ps.therapyControlState.has_value() ? static_cast<int>(ps.therapyControlState.value()) : -1,
+                    ps.operationalState.has_value() ? static_cast<int>(ps.operationalState.value()) : -1,
+                    ps.reservoirAttached.has_value() ? static_cast<int>(ps.reservoirAttached.value()) : -1);
+    }
+    else
+    {
+        shell_print(sh, "Pump status: none");
+    }
+
+    return handleBtStatusCmd(sh);
+}
+
+int ShellService::handleDispatchCmd(const struct shell *sh, size_t argc, char **argv)
+{
+    if (sh == nullptr || argv == nullptr)
+    {
+        LOG_ERR("Invalid dispatch command arguments");
+        return -EINVAL;
+    }
+
+    if (argc < 2 || argv[1] == nullptr)
+    {
+        shell_print(sh, "Available events (usage: ib dispatch <EventName> [args...]):");
+        for (const auto &entry : EVENT_TABLE)
+        {
+            shell_print(sh, "  %-26s %s", entry.name, entry.usage);
+        }
+        return 0;
+    }
+
+    for (const auto &entry : EVENT_TABLE)
+    {
+        if (std::strcmp(argv[1], entry.name) == 0)
+        {
+            const int err = entry.dispatch(*this, sh, argc - 2, argv + 2);
+            if (err == 0)
+            {
+                shell_print(sh, "Dispatched %s", entry.name);
+            }
+            return err;
+        }
+    }
+
+    shell_error(sh, "Unknown event '%s' (run 'ib dispatch' to list events)", argv[1]);
+    return -ENOENT;
+}
+
+void ShellService::onPassKeyConfirmRequest(const BtPassKeyConfirmRequest &request)
+{
+    k_spinlock_key_t key = k_spin_lock(&mLock);
+    mPendingPairingConn = request.conn;
+    mPendingPasskey = request.passkey;
+    mHasPendingPairing = true;
+    k_spin_unlock(&mLock, key);
+
+    LOG_INF("BT pairing request: passkey=%06u (run 'ib bt accept' or 'ib bt reject')", request.passkey);
+}
+
+void ShellService::onBtBluetoothStateChanged(const BtBluetoothStateChanged &state)
+{
+    k_spinlock_key_t key = k_spin_lock(&mLock);
+    mLastBtState = state.state;
+    if (state.state == BtState::BT_STATE_DISCONNECTED && mHasPendingPairing && mPendingPairingConn == state.conn)
+    {
+        mPendingPairingConn = nullptr;
+        mPendingPasskey = 0;
+        mHasPendingPairing = false;
+    }
+    k_spin_unlock(&mLock, key);
+}
+
+void ShellService::onBolusProgressUpdate(const BolusProgressUpdate &update)
+{
+    k_spinlock_key_t key = k_spin_lock(&mLock);
+    mLastBolusProgress = update;
+    k_spin_unlock(&mLock, key);
+}
+
+void ShellService::onPumpStatusUpdate(const PumpStatus &status)
+{
+    k_spinlock_key_t key = k_spin_lock(&mLock);
+    mLastPumpStatus = status;
+    k_spin_unlock(&mLock, key);
+}
+
+time_t ShellService::getCurrentTimestamp() const
+{
+#ifdef CONFIG_POSIX_TIMERS
+    struct timespec currentTime = {};
+    if (clock_gettime(CLOCK_REALTIME, &currentTime) == 0)
+    {
+        return currentTime.tv_sec;
+    }
+#endif
+    return static_cast<time_t>(k_uptime_seconds());
+}

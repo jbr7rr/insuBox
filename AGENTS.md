@@ -113,7 +113,7 @@ HmiService mHmiService{mEventDispatcher, mMockHmiDevice};
 1. **Bounded loops**: Every loop must have a statically provable upper bound.
 2. **No dynamic allocation after init**: Do not use `malloc`/`new` after initialization (heap is monitored via `CONFIG_SYS_HEAP_RUNTIME_STATS`).
 3. **Function length**: Keep functions to at most 60 lines.
-4. **Assertions**: Include at least 2 assertions per function to check anomalous conditions, and return error codes on failure.
+4. **Runtime checks (assertions)**: Include at least 2 runtime checks per function to catch anomalous conditions using explicit `if (...)` checks that log an error and return an error/fallback value (`errno`, `false`, `std::nullopt`). Avoid `__ASSERT` / `assert()` for runtime conditions because they can be disabled in release builds and let errors propagate; use `static_assert` only for compile-time invariants.
 5. **Scope minimization**: Declare variables at the smallest possible scope.
 6. **Return value & parameter checking**: Always check non-void return values and validate function parameters.
 7. **Preprocessor limits**: Restrict preprocessor usage to `#include` and simple macros; avoid token pasting, variadic macros, or recursive macros.
@@ -130,7 +130,7 @@ HmiService mHmiService{mEventDispatcher, mMockHmiDevice};
 - **Data types**:
   - Use `SFloat` (`include/utils/sfloat.h`) for IEEE-11073 16-bit floating-point values.
   - Use `std::optional<T>` for potentially absent values.
-- **Error handling**: C++ exceptions and RTTI are disabled; prefer integer error codes (Zephyr `errno` conventions) and assertions for invariants.
+- **Error handling**: C++ exceptions and RTTI are disabled; prefer integer error codes (Zephyr `errno` conventions) and explicit runtime `if` checks with error logging (rather than `__ASSERT`) so checks remain active in release builds.
 
 ## Common Workflows
 
