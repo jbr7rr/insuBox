@@ -9,5 +9,16 @@ var namespaces_dup =
       [ "getService", "namespacebt__ids.html#a4e4d2264be16fc11c5bc0ab2c7f7c95d", null ],
       [ "init", "namespacebt__ids.html#af75c395ef2cf030d3e1226b5cb26b690", null ],
       [ "mInsulinDeliveryDevice", "namespacebt__ids.html#a8a103a2b8d763c1b40c81f0ab73d16ea", null ]
+    ] ],
+    [ "PosSensorMath", "namespacePosSensorMath.html", [
+      [ "interpolateLUTPosition", "namespacePosSensorMath.html#a84c2f4060c1239317d4d171ab868c02b", null ],
+      [ "sensorDistance", "namespacePosSensorMath.html#ae1d92ce3d6763209148da1564efadc00", null ],
+      [ "sensorDistanceSquared", "namespacePosSensorMath.html#a2f87a91fbbd0120e545465e314cba045", null ],
+      [ "smoothLUT", "namespacePosSensorMath.html#a1c89f99d4d0c96f86b31042b78ba9f5f", null ],
+      [ "transformGaussToScaled", "namespacePosSensorMath.html#a29e7e140cdfae7abc464fa3041b0ca12", null ],
+      [ "GAUSS_OFFSET", "namespacePosSensorMath.html#a1a0074feddd6f8c78e8abfa112c51cab", null ],
+      [ "GAUSS_SCALE", "namespacePosSensorMath.html#a51a11ab4d356928ac3878924caa082c6", null ],
+      [ "MICRO_GAUSS_PER_GAUSS", "namespacePosSensorMath.html#ad021d22fc8749049bbc68591e61fbdf1", null ],
+      [ "SCALED_MAX", "namespacePosSensorMath.html#ab9ca15322d1a70c4d45fda0b352faebd", null ]
     ] ]
 ];

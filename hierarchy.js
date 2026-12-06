@@ -13,6 +13,7 @@ var hierarchy =
     [ "ControlService", "classControlService.html", null ],
     [ "EventDispatcher", "classEventDispatcher.html", null ],
     [ "EventID&lt; T &gt;", "structEventID.html", null ],
+    [ "FakeMotorHardware", "classFakeMotorHardware.html", null ],
     [ "IBLECallback", "classIBLECallback.html", null ],
     [ "ICallbackHolder", "classICallbackHolder.html", [
       [ "CallbackHolder< Event >", "classCallbackHolder.html", null ]
@@ -33,7 +34,9 @@ var hierarchy =
     [ "IInsulinDeliveryDeviceCallback", "classIInsulinDeliveryDeviceCallback.html", [
       [ "InsulinDeliveryDevice", "classInsulinDeliveryDevice.html", null ]
     ] ],
-    [ "IMotorCallback", "classIMotorCallback.html", null ],
+    [ "IMotorCallback", "classIMotorCallback.html", [
+      [ "MockMotorCallback", "classMockMotorCallback.html", null ]
+    ] ],
     [ "IPumpDevice", "classIPumpDevice.html", null ],
     [ "IPumpDeviceCallback", "classIPumpDeviceCallback.html", [
       [ "PumpService", "classPumpService.html", null ]
@@ -41,19 +44,22 @@ var hierarchy =
     [ "Motor", "classMotor.html", null ],
     [ "HmiService::PassKeyDisplayTask", "structHmiService_1_1PassKeyDisplayTask.html", null ],
     [ "PosSensor", "classPosSensor.html", null ],
+    [ "PosSensorReading", "structPosSensorReading.html", null ],
     [ "PrimeRequest", "structPrimeRequest.html", null ],
     [ "PumpAnnunciationStatus", "structPumpAnnunciationStatus.html", null ],
     [ "PumpStatus", "structPumpStatus.html", null ],
+    [ "Motor::RampWork", "structMotor_1_1RampWork.html", null ],
     [ "RetractRequest", "structRetractRequest.html", null ],
-    [ "PosSensor::SensorVals", "structPosSensor_1_1SensorVals.html", null ],
     [ "SFloat", "classSFloat.html", null ],
     [ "SFloatTestParams", "structSFloatTestParams.html", null ],
+    [ "ShellService", "classShellService.html", null ],
     [ "HmiService::SimpleTask", "structHmiService_1_1SimpleTask.html", null ],
     [ "StopBolus", "structStopBolus.html", null ],
     [ "SubscribeParams", "structSubscribeParams.html", null ],
     [ "testing::Test", null, [
       [ "EventDispatcherTest", "classEventDispatcherTest.html", null ],
-      [ "HmiServiceTest", "classHmiServiceTest.html", null ]
+      [ "HmiServiceTest", "classHmiServiceTest.html", null ],
+      [ "ShellServiceTest", "classShellServiceTest.html", null ]
     ] ],
     [ "TestEvent1", "structTestEvent1.html", null ],
     [ "TestEvent2", "structTestEvent2.html", null ],

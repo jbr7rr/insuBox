@@ -1,9 +1,22 @@
 var searchData=
 [
-  ['features_0',['Features',['../index.html#autotoc_md3',1,'']]],
-  ['findstoredconnection_1',['findStoredConnection',['../classBLEComm.html#a388ecdc0646a6235f07d7fbc4fdcb5c0',1,'BLEComm']]],
-  ['flags_2',['Flags',['../BleInterfaceSpec.html#idas-flags',1,'']]],
-  ['flags_3',['flags',['../structInsulinDeliveryDevice_1_1IddStatusChangedChar.html#a83ada3ee24329235a25eb98f7eb0d0c4',1,'InsulinDeliveryDevice::IddStatusChangedChar::flags'],['../structInsulinDeliveryDevice_1_1IddStatusChar.html#a3597ea007470b353948e042e95a40221',1,'InsulinDeliveryDevice::IddStatusChar::flags'],['../structInsulinDeliveryDevice_1_1IddAnnunciationChar.html#abba0af5867e6b9bc60878cb197ddcbce',1,'InsulinDeliveryDevice::IddAnnunciationChar::flags']]],
-  ['floatval_4',['floatVal',['../structSFloatTestParams.html#a51da59dc88b153d073344eb101da31b1',1,'SFloatTestParams']]],
-  ['frequency_5',['frequency',['../structTune.html#ae2e291981f0f8f2e59956944b86a2b49',1,'Tune']]]
+  ['fakectrlgetactualpos_0',['fakeCtrlGetActualPos',['../classFakeMotorHardware.html#a7fd177082a9f04c8a977327bd94092b7',1,'FakeMotorHardware']]],
+  ['fakectrlismoving_1',['fakeCtrlIsMoving',['../classFakeMotorHardware.html#a6dc0b1c2b875f43cea9402c5ec3cc044',1,'FakeMotorHardware']]],
+  ['fakectrlmoveby_2',['fakeCtrlMoveBy',['../classFakeMotorHardware.html#a95c0dec13c9d39b203a355d5ca7188bf',1,'FakeMotorHardware']]],
+  ['fakectrlmoveto_3',['fakeCtrlMoveTo',['../classFakeMotorHardware.html#af19c8ca39f0e047334c7f283230cb06a',1,'FakeMotorHardware']]],
+  ['fakectrlseteventcb_4',['fakeCtrlSetEventCb',['../classFakeMotorHardware.html#a3570aeb4ae3ff0e8ca4c2ef9dfaecae3',1,'FakeMotorHardware']]],
+  ['fakectrlsetinterval_5',['fakeCtrlSetInterval',['../classFakeMotorHardware.html#a2de9b7f8fdcd8ecabd333798e4541bce',1,'FakeMotorHardware']]],
+  ['fakectrlsetrefpos_6',['fakeCtrlSetRefPos',['../classFakeMotorHardware.html#a4c4b40504518fbfd9e720b1426ce5699',1,'FakeMotorHardware']]],
+  ['fakedrvenable_7',['fakeDrvEnable',['../classFakeMotorHardware.html#a00340241a211d6aafa285862bd78901e',1,'FakeMotorHardware']]],
+  ['fakedrvseteventcb_8',['fakeDrvSetEventCb',['../classFakeMotorHardware.html#abb822a5bd8f9fa00dbf48e1f91adf12e',1,'FakeMotorHardware']]],
+  ['fakemotorhardware_9',['FakeMotorHardware',['../classFakeMotorHardware.html',1,'FakeMotorHardware'],['../classFakeMotorHardware.html#a1bad412252968ad6a44a000b97322d64',1,'FakeMotorHardware::FakeMotorHardware()']]],
+  ['fakemotorhardware_2ecpp_10',['FakeMotorHardware.cpp',['../FakeMotorHardware_8cpp.html',1,'']]],
+  ['fakemotorhardware_2eh_11',['FakeMotorHardware.h',['../FakeMotorHardware_8h.html',1,'']]],
+  ['fakepwmsetcycles_12',['fakePwmSetCycles',['../classFakeMotorHardware.html#a009b7375290aa5a998508298ef0cc268',1,'FakeMotorHardware']]],
+  ['features_13',['Features',['../index.html#autotoc_md3',1,'']]],
+  ['findstoredconnection_14',['findStoredConnection',['../classBLEComm.html#a388ecdc0646a6235f07d7fbc4fdcb5c0',1,'BLEComm']]],
+  ['flags_15',['Flags',['../BleInterfaceSpec.html#idas-flags',1,'']]],
+  ['flags_16',['flags',['../structInsulinDeliveryDevice_1_1IddStatusChangedChar.html#a83ada3ee24329235a25eb98f7eb0d0c4',1,'InsulinDeliveryDevice::IddStatusChangedChar::flags'],['../structInsulinDeliveryDevice_1_1IddStatusChar.html#a3597ea007470b353948e042e95a40221',1,'InsulinDeliveryDevice::IddStatusChar::flags'],['../structInsulinDeliveryDevice_1_1IddAnnunciationChar.html#abba0af5867e6b9bc60878cb197ddcbce',1,'InsulinDeliveryDevice::IddAnnunciationChar::flags']]],
+  ['floatval_17',['floatVal',['../structSFloatTestParams.html#a51da59dc88b153d073344eb101da31b1',1,'SFloatTestParams']]],
+  ['frequency_18',['frequency',['../structTune.html#ae2e291981f0f8f2e59956944b86a2b49',1,'Tune']]]
 ];

@@ -1,0 +1,9 @@
+<map id="include/pump/insubox/posSensor/PosSensorMath.h" name="include/pump/insubox/posSensor/PosSensorMath.h">
+<area shape="rect" id="Node000001" title=" " alt="" coords="28,5,236,50"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,98,75,126"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="110,49,68,90,64,85,105,51"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="99,98,165,126"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="134,48,134,84,130,81,130,52"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="188,98,262,126"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="157,48,202,87,196,88,156,53"/>
+</map>

@@ -1,5 +1,8 @@
 <map id="Motor" name="Motor">
-<area shape="rect" id="Node000001" title=" " alt="" coords="35,106,95,134"/>
-<area shape="rect" id="Node000002" href="$classIMotorCallback.html" title=" " alt="" coords="5,5,125,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="67,47,68,106,62,105,63,50"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="45,106,104,134"/>
+<area shape="rect" id="Node000003" href="$structMotor_1_1RampWork.html" title=" " alt="" coords="5,207,144,234"/>
+<area shape="poly" id="edge3_Node000003_Node000001" title=" " alt="" coords="40,147,34,159,31,170,34,182,43,194,55,206,50,207,39,198,29,184,25,170,29,157,42,142"/>
+<area shape="rect" id="Node000002" href="$classIMotorCallback.html" title=" " alt="" coords="15,5,134,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="75,46,77,106,72,105,74,51"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="80,190,81,182,81,158,78,137,80,132,86,157,86,183,85,193"/>
 </map>

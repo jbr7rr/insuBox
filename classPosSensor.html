@@ -94,30 +94,27 @@ $(function(){initNavTree('classPosSensor.html','','classPosSensor-members'); });
 
 <p><code>#include &lt;<a class="el" href="PosSensor_8h_source.html">PosSensor.h</a>&gt;</code></p>
 <table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
-Classes</h2></td></tr>
-<tr class="memitem:SensorVals" id="r_SensorVals"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structPosSensor_1_1SensorVals.html">SensorVals</a></td></tr>
-</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a3d50a571d6460c2aca1dfd63a7e8e38b" id="r_a3d50a571d6460c2aca1dfd63a7e8e38b"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3d50a571d6460c2aca1dfd63a7e8e38b">PosSensor</a> ()</td></tr>
 <tr class="memitem:a5fec5ff7b4c83ca7180de79091cb25ac" id="r_a5fec5ff7b4c83ca7180de79091cb25ac"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5fec5ff7b4c83ca7180de79091cb25ac">~PosSensor</a> ()</td></tr>
+<tr class="memitem:af810fc2ab10f7e2930b15856e13f1e52" id="r_af810fc2ab10f7e2930b15856e13f1e52"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af810fc2ab10f7e2930b15856e13f1e52">isCalibrated</a> () const</td></tr>
 <tr class="memitem:a1f810d91026dd5fafc83c4a4ce1f6ee0" id="r_a1f810d91026dd5fafc83c4a4ce1f6ee0"><td class="memItemLeft" align="right" valign="top">std::optional&lt; float &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1f810d91026dd5fafc83c4a4ce1f6ee0">getPosition</a> () const</td></tr>
-<tr class="memitem:a7ec6acdbc2fab8e55fef78e6e1181b56" id="r_a7ec6acdbc2fab8e55fef78e6e1181b56"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7ec6acdbc2fab8e55fef78e6e1181b56">storePositionToLUT</a> (int position)</td></tr>
-<tr class="memdesc:a7ec6acdbc2fab8e55fef78e6e1181b56"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads the top and bottom sensors and stores the position in the lookup table (LUT).  <br /></td></tr>
+<tr class="memitem:af6e5b12278aaa94b7ba6ec305cfea799" id="r_af6e5b12278aaa94b7ba6ec305cfea799"><td class="memItemLeft" align="right" valign="top">std::optional&lt; <a class="el" href="structPosSensorReading.html">PosSensorReading</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af6e5b12278aaa94b7ba6ec305cfea799">readRawValues</a> () const</td></tr>
+<tr class="memdesc:af6e5b12278aaa94b7ba6ec305cfea799"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads the top and bottom sensors and returns the scaled 0.1 Gauss reading.  <br /></td></tr>
+<tr class="memitem:aee6cb8ea9a168462ae850bc62e51bb28" id="r_aee6cb8ea9a168462ae850bc62e51bb28"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aee6cb8ea9a168462ae850bc62e51bb28">storePositionToLUT</a> (int position, const <a class="el" href="structPosSensorReading.html">PosSensorReading</a> &amp;reading)</td></tr>
+<tr class="memdesc:aee6cb8ea9a168462ae850bc62e51bb28"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stores a validated sensor reading in the lookup table (LUT).  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-methods" class="groupheader"><a id="pri-methods" name="pri-methods"></a>
 Private Member Functions</h2></td></tr>
-<tr class="memitem:a699b25adb4960803e7de65b522a95463" id="r_a699b25adb4960803e7de65b522a95463"><td class="memItemLeft" align="right" valign="top">uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a699b25adb4960803e7de65b522a95463">transformValue</a> (int16_t value) const</td></tr>
 <tr class="memitem:aee09fe1db48f2f5cb912401bca94fccb" id="r_aee09fe1db48f2f5cb912401bca94fccb"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aee09fe1db48f2f5cb912401bca94fccb">postProcessLUT</a> ()</td></tr>
-<tr class="memitem:a797dad1c0be0db180997965fae909423" id="r_a797dad1c0be0db180997965fae909423"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structPosSensor_1_1SensorVals.html">SensorVals</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a797dad1c0be0db180997965fae909423">readSensors</a> () const</td></tr>
 <tr class="memitem:a4ec76d4af1371ebd1d8996d231497807" id="r_a4ec76d4af1371ebd1d8996d231497807"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4ec76d4af1371ebd1d8996d231497807">loadCb</a> (const char *key, size_t len, settings_read_cb read_cb, void *cb_arg, void *param)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-attribs" class="groupheader"><a id="pri-attribs" name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
 <tr class="memitem:a824b9b25383fede4496180bff99caff4" id="r_a824b9b25383fede4496180bff99caff4"><td class="memItemLeft" align="right" valign="top">const struct device *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a824b9b25383fede4496180bff99caff4">mTopSensor</a> = DEVICE_DT_GET(DT_ALIAS(mag_top))</td></tr>
 <tr class="memitem:a9c5c5677bf411a258c99b707c7fd1e36" id="r_a9c5c5677bf411a258c99b707c7fd1e36"><td class="memItemLeft" align="right" valign="top">const struct device *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9c5c5677bf411a258c99b707c7fd1e36">mBottomSensor</a> = DEVICE_DT_GET(DT_ALIAS(mag_bottom))</td></tr>
-<tr class="memitem:a32c2809ca8808935b5e180f653f92f87" id="r_a32c2809ca8808935b5e180f653f92f87"><td class="memItemLeft" align="right" valign="top">std::array&lt; <a class="el" href="structPosSensor_1_1SensorVals.html">SensorVals</a>, CONFIG_IB_PUMP_RESERVOIR_VOLUME+1 &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a32c2809ca8808935b5e180f653f92f87">mSensorLUT</a> = {0}</td></tr>
+<tr class="memitem:ac6a7faa7dfed52818c3eafe38b363efd" id="r_ac6a7faa7dfed52818c3eafe38b363efd"><td class="memItemLeft" align="right" valign="top">std::array&lt; <a class="el" href="structPosSensorReading.html">PosSensorReading</a>, CONFIG_IB_PUMP_RESERVOIR_VOLUME+1 &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac6a7faa7dfed52818c3eafe38b363efd">mSensorLUT</a> = {}</td></tr>
 <tr class="memitem:af48da739ed75d9b48e5e5009253147d9" id="r_af48da739ed75d9b48e5e5009253147d9"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af48da739ed75d9b48e5e5009253147d9">mLUTReady</a> = false</td></tr>
 </table>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
@@ -178,6 +175,31 @@ Here is the caller graph for this function:</div>
           <td> const</td>
         </tr>
       </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="af810fc2ab10f7e2930b15856e13f1e52" name="af810fc2ab10f7e2930b15856e13f1e52"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af810fc2ab10f7e2930b15856e13f1e52">&#9670;&#160;</a></span>isCalibrated()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool PosSensor::isCalibrated </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
 </div>
@@ -265,52 +287,45 @@ Here is the caller graph for this function:</div>
 <div class="center"><img src="classPosSensor_aee09fe1db48f2f5cb912401bca94fccb_icgraph.png" border="0" usemap="#aclassPosSensor_aee09fe1db48f2f5cb912401bca94fccb_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassPosSensor_aee09fe1db48f2f5cb912401bca94fccb_icgraph" id="aclassPosSensor_aee09fe1db48f2f5cb912401bca94fccb_icgraph">
 <area shape="rect" title=" " alt="" coords="235,14,434,42"/>
-<area shape="rect" href="classPosSensor.html#a7ec6acdbc2fab8e55fef78e6e1181b56" title="Reads the top and bottom sensors and stores the position in the lookup table (LUT)." alt="" coords="5,5,187,50"/>
+<area shape="rect" href="classPosSensor.html#aee6cb8ea9a168462ae850bc62e51bb28" title="Stores a validated sensor reading in the lookup table (LUT)." alt="" coords="5,5,187,50"/>
 <area shape="poly" title=" " alt="" coords="216,28,187,30,187,25,222,27"/>
 </map>
 </div>
 
 </div>
 </div>
-<a id="a797dad1c0be0db180997965fae909423" name="a797dad1c0be0db180997965fae909423"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a797dad1c0be0db180997965fae909423">&#9670;&#160;</a></span>readSensors()</h2>
+<a id="af6e5b12278aaa94b7ba6ec305cfea799" name="af6e5b12278aaa94b7ba6ec305cfea799"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af6e5b12278aaa94b7ba6ec305cfea799">&#9670;&#160;</a></span>readRawValues()</h2>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="structPosSensor_1_1SensorVals.html">PosSensor::SensorVals</a> PosSensor::readSensors </td>
+          <td class="memname">std::optional&lt; <a class="el" href="structPosSensorReading.html">PosSensorReading</a> &gt; PosSensor::readRawValues </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td> const</td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
+
+<p>Reads the top and bottom sensors and returns the scaled 0.1 Gauss reading. </p>
+<dl class="section return"><dt>Returns</dt><dd>Scaled reading on success, std::nullopt if either sensor fails. </dd></dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><img src="classPosSensor_a797dad1c0be0db180997965fae909423_icgraph.png" border="0" usemap="#aclassPosSensor_a797dad1c0be0db180997965fae909423_icgraph" loading="lazy" alt=""/></div>
-<map name="aclassPosSensor_a797dad1c0be0db180997965fae909423_icgraph" id="aclassPosSensor_a797dad1c0be0db180997965fae909423_icgraph">
-<area shape="rect" title=" " alt="" coords="235,36,411,64"/>
-<area shape="rect" href="classPosSensor.html#a1f810d91026dd5fafc83c4a4ce1f6ee0" title=" " alt="" coords="11,5,181,33"/>
-<area shape="poly" title=" " alt="" coords="217,36,181,33,181,28,222,35"/>
-<area shape="rect" href="classPosSensor.html#a7ec6acdbc2fab8e55fef78e6e1181b56" title="Reads the top and bottom sensors and stores the position in the lookup table (LUT)." alt="" coords="5,57,187,102"/>
-<area shape="poly" title=" " alt="" coords="217,64,187,70,187,65,222,63"/>
+<div class="center"><img src="classPosSensor_af6e5b12278aaa94b7ba6ec305cfea799_icgraph.png" border="0" usemap="#aclassPosSensor_af6e5b12278aaa94b7ba6ec305cfea799_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassPosSensor_af6e5b12278aaa94b7ba6ec305cfea799_icgraph" id="aclassPosSensor_af6e5b12278aaa94b7ba6ec305cfea799_icgraph">
+<area shape="rect" title="Reads the top and bottom sensors and returns the scaled 0.1 Gauss reading." alt="" coords="223,5,419,33"/>
+<area shape="rect" href="classPosSensor.html#a1f810d91026dd5fafc83c4a4ce1f6ee0" title=" " alt="" coords="5,5,175,33"/>
+<area shape="poly" title=" " alt="" coords="204,19,175,22,175,17,210,19"/>
 </map>
 </div>
 
 </div>
 </div>
-<a id="a7ec6acdbc2fab8e55fef78e6e1181b56" name="a7ec6acdbc2fab8e55fef78e6e1181b56"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7ec6acdbc2fab8e55fef78e6e1181b56">&#9670;&#160;</a></span>storePositionToLUT()</h2>
+<a id="aee6cb8ea9a168462ae850bc62e51bb28" name="aee6cb8ea9a168462ae850bc62e51bb28"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aee6cb8ea9a168462ae850bc62e51bb28">&#9670;&#160;</a></span>storePositionToLUT()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -318,60 +333,25 @@ Here is the caller graph for this function:</div>
         <tr>
           <td class="memname">bool PosSensor::storePositionToLUT </td>
           <td>(</td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>position</em></span></td><td>)</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>position</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">const <a class="el" href="structPosSensorReading.html">PosSensorReading</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>reading</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p>Reads the top and bottom sensors and stores the position in the lookup table (LUT). </p>
+<p>Stores a validated sensor reading in the lookup table (LUT). </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">position</td><td>The position to store in the lookup table (LUT).</td></tr>
+    <tr><td class="paramname">position</td><td>The integer position index to store in the LUT. </td></tr>
+    <tr><td class="paramname">reading</td><td>The scaled 0.1 Gauss reading to store.</td></tr>
   </table>
   </dd>
 </dl>
-<p>Only whole numbers are allowed for input, as the LUT is indexed by integers.</p>
 <dl class="section return"><dt>Returns</dt><dd>True if the position was successfully stored in the LUT, false otherwise. </dd></dl>
-
-</div>
-</div>
-<a id="a699b25adb4960803e7de65b522a95463" name="a699b25adb4960803e7de65b522a95463"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a699b25adb4960803e7de65b522a95463">&#9670;&#160;</a></span>transformValue()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">uint16_t PosSensor::transformValue </td>
-          <td>(</td>
-          <td class="paramtype">int16_t</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
-          <td> const</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><img src="classPosSensor_a699b25adb4960803e7de65b522a95463_icgraph.png" border="0" usemap="#aclassPosSensor_a699b25adb4960803e7de65b522a95463_icgraph" loading="lazy" alt=""/></div>
-<map name="aclassPosSensor_a699b25adb4960803e7de65b522a95463_icgraph" id="aclassPosSensor_a699b25adb4960803e7de65b522a95463_icgraph">
-<area shape="rect" title=" " alt="" coords="459,36,655,64"/>
-<area shape="rect" href="classPosSensor.html#a797dad1c0be0db180997965fae909423" title=" " alt="" coords="235,36,411,64"/>
-<area shape="poly" title=" " alt="" coords="441,50,412,52,411,47,446,50"/>
-<area shape="rect" href="classPosSensor.html#a1f810d91026dd5fafc83c4a4ce1f6ee0" title=" " alt="" coords="11,5,181,33"/>
-<area shape="poly" title=" " alt="" coords="217,36,181,33,181,28,222,35"/>
-<area shape="rect" href="classPosSensor.html#a7ec6acdbc2fab8e55fef78e6e1181b56" title="Reads the top and bottom sensors and stores the position in the lookup table (LUT)." alt="" coords="5,57,187,102"/>
-<area shape="poly" title=" " alt="" coords="217,64,187,70,187,65,222,63"/>
-</map>
-</div>
 
 </div>
 </div>
@@ -420,8 +400,8 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
-<a id="a32c2809ca8808935b5e180f653f92f87" name="a32c2809ca8808935b5e180f653f92f87"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a32c2809ca8808935b5e180f653f92f87">&#9670;&#160;</a></span>mSensorLUT</h2>
+<a id="ac6a7faa7dfed52818c3eafe38b363efd" name="ac6a7faa7dfed52818c3eafe38b363efd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac6a7faa7dfed52818c3eafe38b363efd">&#9670;&#160;</a></span>mSensorLUT</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -430,7 +410,7 @@ Here is the caller graph for this function:</div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">std::array&lt;<a class="el" href="structPosSensor_1_1SensorVals.html">SensorVals</a>, CONFIG_IB_PUMP_RESERVOIR_VOLUME + 1&gt; PosSensor::mSensorLUT = {0}</td>
+          <td class="memname">std::array&lt;<a class="el" href="structPosSensorReading.html">PosSensorReading</a>, CONFIG_IB_PUMP_RESERVOIR_VOLUME + 1&gt; PosSensor::mSensorLUT = {}</td>
         </tr>
       </table>
   </td>

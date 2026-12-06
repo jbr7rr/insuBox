@@ -1,0 +1,11 @@
+<map id="ShellServiceTest" name="ShellServiceTest">
+<area shape="rect" id="Node000001" title=" " alt="" coords="90,207,218,234"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,106,106,134"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="80,142,143,205,138,207,78,147"/>
+<area shape="rect" id="Node000003" href="$classEventDispatcher.html" title="Class responsible for dispatching events to registered listeners." alt="" coords="111,5,240,33"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="174,46,169,106,158,208,153,206,164,106,171,50"/>
+<area shape="rect" id="Node000004" href="$classShellService.html" title=" " alt="" coords="306,106,408,134"/>
+<area shape="poly" id="edge4_Node000004_Node000003" title=" " alt="" coords="213,38,335,104,330,106,212,43"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="319,141,182,209,180,204,313,140"/>
+<area shape="poly" id="edge5_Node000004_Node000004" title=" " alt="" coords="424,110,434,120,426,129,409,132,408,127,424,124,429,120,423,115"/>
+</map>

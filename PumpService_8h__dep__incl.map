@@ -1,29 +1,28 @@
 <map id="include/pump/PumpService.h" name="include/pump/PumpService.h">
-<area shape="rect" id="Node000001" title=" " alt="" coords="123,5,333,33"/>
-<area shape="rect" id="Node000002" href="$app_2src_2main_8cpp.html" title=" " alt="" coords="20,249,153,277"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="196,45,146,92,120,123,100,158,92,182,88,207,88,249,83,248,83,206,87,180,95,156,116,120,142,89,199,40"/>
-<area shape="rect" id="Node000003" href="$HmiService_8h.html" title=" " alt="" coords="110,165,298,193"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="208,43,190,82,187,104,190,126,201,165,196,165,184,127,182,104,185,80,206,47"/>
-<area shape="rect" id="Node000005" href="$HmiService_8cpp.html" title=" " alt="" coords="104,325,277,353"/>
-<area shape="poly" id="edge15_Node000001_Node000005" title=" " alt="" coords="183,42,155,60,126,83,83,123,53,157,30,196,10,250,8,266,12,279,20,291,32,301,65,316,107,328,102,330,63,321,29,305,16,294,7,281,3,266,5,249,26,194,49,154,80,119,122,79,152,56,186,38"/>
-<area shape="rect" id="Node000008" href="$IHmiDevice_8h.html" title=" " alt="" coords="200,81,389,109"/>
-<area shape="poly" id="edge9_Node000001_Node000008" title=" " alt="" coords="250,42,285,80,280,81,250,47"/>
-<area shape="rect" id="Node000010" href="$ControlService_8cpp.html" title=" " alt="" coords="414,81,626,109"/>
-<area shape="poly" id="edge14_Node000001_Node000010" title=" " alt="" coords="295,35,470,79,465,82,295,40"/>
-<area shape="rect" id="Node000011" href="$PumpService_8cpp.html" title=" " alt="" coords="651,81,845,109"/>
-<area shape="poly" id="edge16_Node000001_Node000011" title=" " alt="" coords="336,33,656,79,652,82,336,38"/>
-<area shape="poly" id="edge3_Node000003_Node000002" title=" " alt="" coords="171,204,107,251,104,247,174,200"/>
-<area shape="rect" id="Node000004" href="$VirtualHmiDevice_8h.html" title=" " alt="" coords="484,249,713,277"/>
-<area shape="poly" id="edge4_Node000003_Node000004" title=" " alt="" coords="282,194,537,247,533,250,282,199"/>
-<area shape="poly" id="edge7_Node000003_Node000005" title=" " alt="" coords="204,207,194,325,189,323,199,210"/>
-<area shape="rect" id="Node000007" href="$tst__HmiService_8cpp.html" title=" " alt="" coords="228,249,460,277"/>
-<area shape="poly" id="edge8_Node000003_Node000007" title=" " alt="" coords="240,198,324,248,319,249,239,204"/>
-<area shape="poly" id="edge5_Node000004_Node000005" title=" " alt="" coords="513,281,265,327,264,322,508,279"/>
-<area shape="rect" id="Node000006" href="$VirtualHmiDevice_8cpp.html" title=" " alt="" coords="492,325,705,353"/>
-<area shape="poly" id="edge6_Node000004_Node000006" title=" " alt="" coords="600,291,601,326,597,323,597,295"/>
-<area shape="poly" id="edge10_Node000008_Node000003" title=" " alt="" coords="271,117,220,167,216,163,267,121"/>
-<area shape="poly" id="edge11_Node000008_Node000004" title=" " alt="" coords="373,110,430,129,485,154,518,177,547,202,590,249,585,248,543,206,514,181,483,159,428,134,373,116"/>
-<area shape="rect" id="Node000009" href="$MockHmiDevice_8h.html" title=" " alt="" coords="323,157,472,201"/>
-<area shape="poly" id="edge12_Node000008_Node000009" title=" " alt="" coords="323,116,373,156,367,156,323,121"/>
-<area shape="poly" id="edge13_Node000009_Node000007" title=" " alt="" coords="377,213,354,251,351,247,373,216"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="228,5,438,33"/>
+<area shape="rect" id="Node000002" href="$app_2src_2main_8cpp.html" title=" " alt="" coords="5,81,138,109"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="270,40,120,83,117,78,273,35"/>
+<area shape="rect" id="Node000003" href="$HmiService_8h.html" title=" " alt="" coords="213,165,402,193"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="314,43,295,82,292,104,294,126,305,166,299,164,289,127,287,104,290,80,310,47"/>
+<area shape="rect" id="Node000005" href="$HmiService_8cpp.html" title=" " alt="" coords="115,325,287,353"/>
+<area shape="poly" id="edge14_Node000001_Node000005" title=" " alt="" coords="299,44,248,92,223,123,203,158,192,204,190,251,195,293,200,326,195,323,189,294,185,251,187,203,198,156,218,120,244,88,302,40"/>
+<area shape="rect" id="Node000008" href="$IHmiDevice_8h.html" title=" " alt="" coords="305,81,494,109"/>
+<area shape="poly" id="edge8_Node000001_Node000008" title=" " alt="" coords="355,42,390,81,385,81,354,47"/>
+<area shape="rect" id="Node000010" href="$ControlService_8cpp.html" title=" " alt="" coords="519,81,731,109"/>
+<area shape="poly" id="edge13_Node000001_Node000010" title=" " alt="" coords="400,35,575,79,570,81,400,40"/>
+<area shape="rect" id="Node000011" href="$PumpService_8cpp.html" title=" " alt="" coords="756,81,950,109"/>
+<area shape="poly" id="edge15_Node000001_Node000011" title=" " alt="" coords="441,33,761,79,757,82,441,38"/>
+<area shape="rect" id="Node000004" href="$VirtualHmiDevice_8h.html" title=" " alt="" coords="264,249,492,277"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="330,202,370,249,364,249,328,207"/>
+<area shape="poly" id="edge6_Node000003_Node000005" title=" " alt="" coords="288,203,254,251,209,326,206,323,249,248,284,206"/>
+<area shape="rect" id="Node000007" href="$tst__HmiService_8cpp.html" title=" " alt="" coords="517,249,749,277"/>
+<area shape="poly" id="edge7_Node000003_Node000007" title=" " alt="" coords="375,194,583,248,578,250,374,200"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="335,283,233,327,231,322,330,284"/>
+<area shape="rect" id="Node000006" href="$VirtualHmiDevice_8cpp.html" title=" " alt="" coords="311,325,523,353"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="394,289,412,326,408,323,391,293"/>
+<area shape="poly" id="edge9_Node000008_Node000003" title=" " alt="" coords="376,118,324,167,320,163,371,121"/>
+<area shape="poly" id="edge10_Node000008_Node000004" title=" " alt="" coords="411,121,419,160,420,181,417,202,405,229,390,251,387,247,401,226,412,201,415,181,414,161,408,126"/>
+<area shape="rect" id="Node000009" href="$MockHmiDevice_8h.html" title=" " alt="" coords="517,157,666,201"/>
+<area shape="poly" id="edge11_Node000008_Node000009" title=" " alt="" coords="444,112,543,156,538,156,444,118"/>
+<area shape="poly" id="edge12_Node000009_Node000007" title=" " alt="" coords="610,213,629,250,624,248,608,217"/>
 </map>

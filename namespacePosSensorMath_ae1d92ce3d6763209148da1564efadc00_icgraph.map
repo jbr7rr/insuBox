@@ -1,0 +1,5 @@
+<map id="PosSensorMath::sensorDistance" name="PosSensorMath::sensorDistance">
+<area shape="rect" id="Node000001" title="Computes the 4D Euclidean distance between two scaled readings." alt="" coords="107,5,336,33"/>
+<area shape="rect" id="Node000002" href="$tst__PosSensorMath_8cpp.html#a858b4ff5b3d37f5b7431131f87714918" title=" " alt="" coords="5,5,59,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="88,20,59,22,59,17,93,18"/>
+</map>

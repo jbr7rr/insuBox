@@ -1,0 +1,13 @@
+<map id="PosSensorMath::interpolateLUTPosition" name="PosSensorMath::interpolateLUTPosition">
+<area shape="rect" id="Node000001" title="Estimates plunger position from a LUT using nearest&#45;point lookup followed by clamped orthogonal proje..." alt="" coords="223,101,423,146"/>
+<area shape="rect" id="Node000002" href="$classPosSensor.html#a1f810d91026dd5fafc83c4a4ce1f6ee0" title=" " alt="" coords="5,5,175,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="267,94,174,48,142,36,141,31,176,43,272,92"/>
+<area shape="rect" id="Node000003" href="$tst__PosSensorMath_8cpp.html#a9a0a4e7bee69bf72c0a3694d7a717a43" title=" " alt="" coords="63,57,117,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="205,99,118,80,117,74,209,96"/>
+<area shape="rect" id="Node000004" href="$tst__PosSensorMath_8cpp.html#a825e9871c8b91c64955102577fdabf80" title=" " alt="" coords="63,109,117,137"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="205,125,118,126,117,121,209,121"/>
+<area shape="rect" id="Node000005" href="$tst__PosSensorMath_8cpp.html#ac4bbd7eed9b9adac5a3c26a1a30c00d0" title=" " alt="" coords="63,161,117,189"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="205,151,118,172,117,167,209,147"/>
+<area shape="rect" id="Node000006" href="$tst__PosSensorMath_8cpp.html#af9e83c103ba56d2915989e6a962a1ba7" title=" " alt="" coords="63,213,117,241"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="272,153,176,203,118,223,117,218,174,198,267,154"/>
+</map>

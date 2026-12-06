@@ -1,0 +1,11 @@
+<map id="PosSensorMath::transformGaussToScaled" name="PosSensorMath::transformGaussToScaled">
+<area shape="rect" id="Node000001" title="Converts a Zephyr sensor_value (val1 integer Gauss, val2 micro&#45;Gauss) into a 0..40000 scaled value wi..." alt="" coords="467,49,660,94"/>
+<area shape="rect" id="Node000002" href="$classPosSensor.html#af6e5b12278aaa94b7ba6ec305cfea799" title="Reads the top and bottom sensors and returns the scaled 0.1 Gauss reading." alt="" coords="223,5,419,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="449,47,389,36,389,31,454,47"/>
+<area shape="rect" id="Node000004" href="$tst__PosSensorMath_8cpp.html#a2b728ecdc4f1f100b87ac7dc044c827f" title=" " alt="" coords="294,57,348,85"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="449,72,348,74,348,69,454,71"/>
+<area shape="rect" id="Node000005" href="$tst__PosSensorMath_8cpp.html#a28f4c250ecd6c53175c617b8d323d5bc" title=" " alt="" coords="294,109,348,137"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="454,95,348,120,348,115,449,95"/>
+<area shape="rect" id="Node000003" href="$classPosSensor.html#a1f810d91026dd5fafc83c4a4ce1f6ee0" title=" " alt="" coords="5,5,175,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="204,20,176,22,175,17,209,18"/>
+</map>

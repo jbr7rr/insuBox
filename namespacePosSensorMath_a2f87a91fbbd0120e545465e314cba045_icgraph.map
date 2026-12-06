@@ -1,0 +1,19 @@
+<map id="PosSensorMath::sensorDistanceSquared" name="PosSensorMath::sensorDistanceSquared">
+<area shape="rect" id="Node000001" title="Computes the squared 4D Euclidean distance between two scaled readings." alt="" coords="500,180,729,224"/>
+<area shape="rect" id="Node000002" href="$namespacePosSensorMath.html#a84c2f4060c1239317d4d171ab868c02b" title="Estimates plunger position from a LUT using nearest&#45;point lookup followed by clamped orthogonal proje..." alt="" coords="237,128,438,172"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="482,178,438,171,438,166,487,177"/>
+<area shape="rect" id="Node000008" href="$namespacePosSensorMath.html#ae1d92ce3d6763209148da1564efadc00" title="Computes the 4D Euclidean distance between two scaled readings." alt="" coords="223,217,452,245"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="482,216,453,222,452,216,487,215"/>
+<area shape="rect" id="Node000003" href="$classPosSensor.html#a1f810d91026dd5fafc83c4a4ce1f6ee0" title=" " alt="" coords="5,5,175,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="291,119,237,83,174,48,144,36,143,31,176,43,240,79,296,118"/>
+<area shape="rect" id="Node000004" href="$tst__PosSensorMath_8cpp.html#a9a0a4e7bee69bf72c0a3694d7a717a43" title=" " alt="" coords="63,57,117,85"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="248,123,174,100,118,82,117,77,175,95,253,121"/>
+<area shape="rect" id="Node000005" href="$tst__PosSensorMath_8cpp.html#a825e9871c8b91c64955102577fdabf80" title=" " alt="" coords="63,109,117,137"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="220,139,117,129,116,123,224,136"/>
+<area shape="rect" id="Node000006" href="$tst__PosSensorMath_8cpp.html#ac4bbd7eed9b9adac5a3c26a1a30c00d0" title=" " alt="" coords="63,161,117,189"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="220,164,118,175,116,170,224,160"/>
+<area shape="rect" id="Node000007" href="$tst__PosSensorMath_8cpp.html#af9e83c103ba56d2915989e6a962a1ba7" title=" " alt="" coords="63,213,117,241"/>
+<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="248,180,118,221,116,216,250,175"/>
+<area shape="rect" id="Node000009" href="$tst__PosSensorMath_8cpp.html#a858b4ff5b3d37f5b7431131f87714918" title=" " alt="" coords="63,265,117,293"/>
+<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="249,251,118,277,117,271,247,246"/>
+</map>

@@ -1,0 +1,17 @@
+<map id="tests/lib/pump/tst_PosSensorMath.cpp" name="tests/lib/pump/tst_PosSensorMath.cpp">
+<area shape="rect" id="Node000001" title=" " alt="" coords="219,5,375,50"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,106,109,134"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="239,53,107,103,105,98,241,48"/>
+<area shape="rect" id="Node000003" href="$PosSensorMath_8h.html" title=" " alt="" coords="133,98,317,143"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="282,49,253,88,250,84,278,52"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="341,106,397,134"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="315,48,352,94,346,94,313,53"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="420,106,483,134"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="335,48,419,98,414,99,334,53"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="98,191,168,218"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="203,142,160,182,157,178,198,144"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="192,191,258,218"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="227,141,227,176,223,174,223,145"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="281,191,356,218"/>
+<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="250,141,295,180,289,180,249,146"/>
+</map>

@@ -98,12 +98,19 @@ Collaboration diagram for Motor:</div>
 <div class="dyncontent">
 <div class="center"><img src="classMotor__coll__graph.png" border="0" usemap="#aMotor_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="aMotor_coll__map" id="aMotor_coll__map">
-<area shape="rect" title=" " alt="" coords="35,106,95,134"/>
-<area shape="rect" href="classIMotorCallback.html" title=" " alt="" coords="5,5,125,33"/>
-<area shape="poly" title=" " alt="" coords="67,47,68,106,62,105,63,50"/>
+<area shape="rect" title=" " alt="" coords="45,106,104,134"/>
+<area shape="rect" href="structMotor_1_1RampWork.html" title=" " alt="" coords="5,207,144,234"/>
+<area shape="poly" title=" " alt="" coords="40,147,34,159,31,170,34,182,43,194,55,206,50,207,39,198,29,184,25,170,29,157,42,142"/>
+<area shape="rect" href="classIMotorCallback.html" title=" " alt="" coords="15,5,134,33"/>
+<area shape="poly" title=" " alt="" coords="75,46,77,106,72,105,74,51"/>
+<area shape="poly" title=" " alt="" coords="80,190,81,182,81,158,78,137,80,132,86,157,86,183,85,193"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Classes</h2></td></tr>
+<tr class="memitem:RampWork" id="r_RampWork"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structMotor_1_1RampWork.html">RampWork</a></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:aa14bcab84b65cca87651b0df79711aff" id="r_aa14bcab84b65cca87651b0df79711aff"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa14bcab84b65cca87651b0df79711aff">Motor</a> (<a class="el" href="classIMotorCallback.html">IMotorCallback</a> &amp;callback)</td></tr>
@@ -115,11 +122,15 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a015fd5308d4d27e5dcf7f9ea3d5c03f6" id="r_a015fd5308d4d27e5dcf7f9ea3d5c03f6"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a015fd5308d4d27e5dcf7f9ea3d5c03f6">stop</a> ()</td></tr>
 <tr class="memdesc:a015fd5308d4d27e5dcf7f9ea3d5c03f6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stop the motor.  <br /></td></tr>
 <tr class="memitem:ab3a0404322eb9782466d18fefdba3248" id="r_ab3a0404322eb9782466d18fefdba3248"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab3a0404322eb9782466d18fefdba3248">setPosition</a> (float position)</td></tr>
+<tr class="memitem:af477c70487d2cb1931f71b66433b2b4f" id="r_af477c70487d2cb1931f71b66433b2b4f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af477c70487d2cb1931f71b66433b2b4f">clearPosition</a> ()</td></tr>
 <tr class="memitem:a9a7dcbadb4e0787095f8da47afb2bc76" id="r_a9a7dcbadb4e0787095f8da47afb2bc76"><td class="memItemLeft" align="right" valign="top">std::optional&lt; float &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9a7dcbadb4e0787095f8da47afb2bc76">getPosition</a> () const</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-methods" class="groupheader"><a id="pri-methods" name="pri-methods"></a>
 Private Member Functions</h2></td></tr>
 <tr class="memitem:a7bee1138a90c1b13c279a25513207197" id="r_a7bee1138a90c1b13c279a25513207197"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7bee1138a90c1b13c279a25513207197">prepareForMove</a> (uint8_t speed, uint8_t powerPct)</td></tr>
+<tr class="memitem:a7095cbd2680b12b2771cb31a824ffc95" id="r_a7095cbd2680b12b2771cb31a824ffc95"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7095cbd2680b12b2771cb31a824ffc95">startRampIfNeeded</a> ()</td></tr>
+<tr class="memitem:a17595d53b8c19798972ff4125c785001" id="r_a17595d53b8c19798972ff4125c785001"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a17595d53b8c19798972ff4125c785001">cancelRamp</a> ()</td></tr>
+<tr class="memitem:a9efc7822454bed271bd8d7533af7c8aa" id="r_a9efc7822454bed271bd8d7533af7c8aa"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9efc7822454bed271bd8d7533af7c8aa">rampTask</a> ()</td></tr>
 <tr class="memitem:a1c5ca23b79658d4ff2c47ea3fe8b5c1c" id="r_a1c5ca23b79658d4ff2c47ea3fe8b5c1c"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1c5ca23b79658d4ff2c47ea3fe8b5c1c">setVref</a> (uint8_t powerPct)</td></tr>
 <tr class="memitem:adcc098680691071a2bf81aa6c9d7c83a" id="r_adcc098680691071a2bf81aa6c9d7c83a"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adcc098680691071a2bf81aa6c9d7c83a">loadCb</a> (const char *key, size_t len, settings_read_cb read_cb, void *cb_arg, void *param)</td></tr>
 </table><table class="memberdecls">
@@ -135,6 +146,12 @@ Private Attributes</h2></td></tr>
 <tr class="memitem:a8de653244424cfe62c07b4fc62909ff3" id="r_a8de653244424cfe62c07b4fc62909ff3"><td class="memItemLeft" align="right" valign="top">const struct device *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8de653244424cfe62c07b4fc62909ff3">mStepperDrvDev</a> = DEVICE_DT_GET(DT_ALIAS(stepper_drv))</td></tr>
 <tr class="memitem:a436f5043d6c55121111d1ccfeabe957d" id="r_a436f5043d6c55121111d1ccfeabe957d"><td class="memItemLeft" align="right" valign="top">std::optional&lt; float &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a436f5043d6c55121111d1ccfeabe957d">mCurrentPosition</a> = std::nullopt</td></tr>
 <tr class="memitem:a78e13927f43a67ac92dec9d0ec33cc50" id="r_a78e13927f43a67ac92dec9d0ec33cc50"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classIMotorCallback.html">IMotorCallback</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a78e13927f43a67ac92dec9d0ec33cc50">mCallback</a></td></tr>
+<tr class="memitem:a49c33083439ddc08e86029ca83fd073c" id="r_a49c33083439ddc08e86029ca83fd073c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structMotor_1_1RampWork.html">RampWork</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a49c33083439ddc08e86029ca83fd073c">mRampWork</a> = {}</td></tr>
+<tr class="memitem:ad7a77600592869f233574ce3d1efca83" id="r_ad7a77600592869f233574ce3d1efca83"><td class="memItemLeft" align="right" valign="top">std::atomic&lt; bool &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad7a77600592869f233574ce3d1efca83">mRampActive</a> = false</td></tr>
+<tr class="memitem:a507e7c12fff13d4559c8419a60e3612e" id="r_a507e7c12fff13d4559c8419a60e3612e"><td class="memItemLeft" align="right" valign="top">std::atomic&lt; bool &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a507e7c12fff13d4559c8419a60e3612e">mFaulted</a> = false</td></tr>
+<tr class="memitem:a7d2132ac51c5e20bf7268ec71323dfec" id="r_a7d2132ac51c5e20bf7268ec71323dfec"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7d2132ac51c5e20bf7268ec71323dfec">mRampStartIntervalNs</a> = 0</td></tr>
+<tr class="memitem:a2d3e26d11390d5495dcb91a579a5795f" id="r_a2d3e26d11390d5495dcb91a579a5795f"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2d3e26d11390d5495dcb91a579a5795f">mRampTargetIntervalNs</a> = 0</td></tr>
+<tr class="memitem:a89d12053c8236a4078545f6263e85c06" id="r_a89d12053c8236a4078545f6263e85c06"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a89d12053c8236a4078545f6263e85c06">mRampStep</a> = 0</td></tr>
 </table>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="aa14bcab84b65cca87651b0df79711aff" name="aa14bcab84b65cca87651b0df79711aff"></a>
@@ -157,13 +174,10 @@ Here is the caller graph for this function:</div>
 <div class="center"><img src="classMotor_aa14bcab84b65cca87651b0df79711aff_icgraph.png" border="0" usemap="#aclassMotor_aa14bcab84b65cca87651b0df79711aff_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassMotor_aa14bcab84b65cca87651b0df79711aff_icgraph" id="aclassMotor_aa14bcab84b65cca87651b0df79711aff_icgraph">
 <area shape="rect" title=" " alt="" coords="198,32,303,60"/>
-<area shape="poly" title=" " alt="" coords="278,16,269,13,250,11,233,13,223,17,221,23,225,32,220,30,215,23,219,14,231,7,250,5,271,8,283,17"/>
 <area shape="rect" href="classMotor.html#a50af0d25d682963a309b13f6f6d752cd" title=" " alt="" coords="5,5,150,33"/>
-<area shape="poly" title=" " alt="" coords="180,45,121,36,121,31,185,43"/>
+<area shape="poly" title=" " alt="" coords="179,36,150,33,150,28,185,35"/>
 <area shape="rect" href="classMotor.html#a1498acfa0c1d788f3d2a3ca45f5e4257" title=" " alt="" coords="5,57,150,85"/>
-<area shape="poly" title=" " alt="" coords="193,63,150,72,150,67,188,63"/>
-<area shape="poly" title=" " alt="" coords="165,21,210,31,204,32,165,26"/>
-<area shape="poly" title=" " alt="" coords="137,51,200,45,194,46,138,56"/>
+<area shape="poly" title=" " alt="" coords="179,56,150,63,150,58,185,55"/>
 </map>
 </div>
 
@@ -187,6 +201,76 @@ Here is the caller graph for this function:</div>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a17595d53b8c19798972ff4125c785001" name="a17595d53b8c19798972ff4125c785001"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a17595d53b8c19798972ff4125c785001">&#9670;&#160;</a></span>cancelRamp()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Motor::cancelRamp </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classMotor_a17595d53b8c19798972ff4125c785001_icgraph.png" border="0" usemap="#aclassMotor_a17595d53b8c19798972ff4125c785001_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassMotor_a17595d53b8c19798972ff4125c785001_icgraph" id="aclassMotor_a17595d53b8c19798972ff4125c785001_icgraph">
+<area shape="rect" title=" " alt="" coords="466,184,613,212"/>
+<area shape="rect" href="classMotor.html#a50af0d25d682963a309b13f6f6d752cd" title=" " alt="" coords="249,5,393,33"/>
+<area shape="poly" title=" " alt="" coords="520,170,478,112,449,81,417,53,383,36,382,31,419,49,453,77,482,109,525,171"/>
+<area shape="rect" href="classMotor.html#ad3a6e4e0e538a86f8adf47d1aaee4e29" title="deliver the specified number of units, from the current position." alt="" coords="34,107,147,134"/>
+<area shape="poly" title=" " alt="" coords="515,172,473,132,447,112,417,98,380,87,342,82,264,83,193,94,136,108,133,104,192,89,264,77,342,77,381,82,419,93,449,108,477,128,520,172"/>
+<area shape="rect" href="classMotor.html#a1498acfa0c1d788f3d2a3ca45f5e4257" title=" " alt="" coords="249,260,393,288"/>
+<area shape="poly" title=" " alt="" coords="483,218,419,244,367,262,365,257,417,239,488,216"/>
+<area shape="rect" href="classMotor.html#a64060b2f1aaa23af3bfa01669949bc77" title="Move the motor to the specified position." alt="" coords="5,159,176,186"/>
+<area shape="poly" title=" " alt="" coords="448,203,342,206,223,200,154,190,153,184,224,195,342,201,453,201"/>
+<area shape="rect" href="classMotor.html#a7bee1138a90c1b13c279a25513207197" title=" " alt="" coords="234,107,408,134"/>
+<area shape="poly" title=" " alt="" coords="491,178,417,150,379,138,379,132,419,145,496,177"/>
+<area shape="rect" href="classMotor.html#a7095cbd2680b12b2771cb31a824ffc95" title=" " alt="" coords="224,159,418,186"/>
+<area shape="poly" title=" " alt="" coords="448,188,419,186,418,181,453,187"/>
+<area shape="rect" href="classMotor.html#a015fd5308d4d27e5dcf7f9ea3d5c03f6" title="Stop the motor." alt="" coords="273,312,368,340"/>
+<area shape="poly" title=" " alt="" coords="517,222,474,264,419,302,370,320,368,314,417,297,470,260,512,224"/>
+<area shape="rect" href="classMotor.html#a2e57c7b2681efea1d3b7f253ee88ecd4" title=" " alt="" coords="263,364,379,392"/>
+<area shape="poly" title=" " alt="" coords="526,224,484,291,454,325,419,353,380,371,379,366,417,349,451,321,480,287,522,227"/>
+<area shape="poly" title=" " alt="" coords="217,122,148,123,146,118,221,119"/>
+<area shape="poly" title=" " alt="" coords="239,140,156,160,154,156,243,137"/>
+<area shape="poly" title=" " alt="" coords="239,156,148,136,147,131,243,153"/>
+<area shape="poly" title=" " alt="" coords="206,174,177,175,175,170,211,171"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="af477c70487d2cb1931f71b66433b2b4f" name="af477c70487d2cb1931f71b66433b2b4f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af477c70487d2cb1931f71b66433b2b4f">&#9670;&#160;</a></span>clearPosition()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Motor::clearPosition </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a50af0d25d682963a309b13f6f6d752cd" name="a50af0d25d682963a309b13f6f6d752cd"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a50af0d25d682963a309b13f6f6d752cd">&#9670;&#160;</a></span>ctrlCallback()</h2>
 
@@ -218,21 +302,6 @@ Here is the caller graph for this function:</div>
   </tr>
 </table>
 </div><div class="memdoc">
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><img src="classMotor_a50af0d25d682963a309b13f6f6d752cd_icgraph.png" border="0" usemap="#aclassMotor_a50af0d25d682963a309b13f6f6d752cd_icgraph" loading="lazy" alt=""/></div>
-<map name="aclassMotor_a50af0d25d682963a309b13f6f6d752cd_icgraph" id="aclassMotor_a50af0d25d682963a309b13f6f6d752cd_icgraph">
-<area shape="rect" title=" " alt="" coords="351,29,495,57"/>
-<area shape="rect" href="classMotor.html#aa14bcab84b65cca87651b0df79711aff" title=" " alt="" coords="198,29,303,57"/>
-<area shape="poly" title=" " alt="" coords="333,52,303,54,303,49,338,52"/>
-<area shape="poly" title=" " alt="" coords="318,32,353,34,348,34,319,37"/>
-<area shape="poly" title=" " alt="" coords="278,14,269,10,250,8,233,10,223,15,221,20,225,30,220,28,215,20,219,11,231,5,250,3,271,5,283,14"/>
-<area shape="rect" href="classMotor.html#a1498acfa0c1d788f3d2a3ca45f5e4257" title=" " alt="" coords="5,29,150,57"/>
-<area shape="poly" title=" " alt="" coords="179,52,150,55,150,49,185,52"/>
-<area shape="poly" title=" " alt="" coords="165,32,200,35,194,35,165,37"/>
-</map>
-</div>
 
 </div>
 </div>
@@ -303,21 +372,6 @@ Here is the caller graph for this function:</div>
   </tr>
 </table>
 </div><div class="memdoc">
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><img src="classMotor_a1498acfa0c1d788f3d2a3ca45f5e4257_icgraph.png" border="0" usemap="#aclassMotor_a1498acfa0c1d788f3d2a3ca45f5e4257_icgraph" loading="lazy" alt=""/></div>
-<map name="aclassMotor_a1498acfa0c1d788f3d2a3ca45f5e4257_icgraph" id="aclassMotor_a1498acfa0c1d788f3d2a3ca45f5e4257_icgraph">
-<area shape="rect" title=" " alt="" coords="351,29,495,57"/>
-<area shape="rect" href="classMotor.html#aa14bcab84b65cca87651b0df79711aff" title=" " alt="" coords="198,29,303,57"/>
-<area shape="poly" title=" " alt="" coords="333,52,303,54,303,49,338,52"/>
-<area shape="poly" title=" " alt="" coords="318,32,353,34,348,34,319,37"/>
-<area shape="poly" title=" " alt="" coords="278,14,269,10,250,8,233,10,223,15,221,20,225,30,220,28,215,20,219,11,231,5,250,3,271,5,283,14"/>
-<area shape="rect" href="classMotor.html#a50af0d25d682963a309b13f6f6d752cd" title=" " alt="" coords="5,29,150,57"/>
-<area shape="poly" title=" " alt="" coords="179,52,150,55,150,49,185,52"/>
-<area shape="poly" title=" " alt="" coords="165,32,200,35,194,35,165,37"/>
-</map>
-</div>
 
 </div>
 </div>
@@ -379,23 +433,6 @@ Here is the caller graph for this function:</div>
   </tr>
 </table>
 </div><div class="memdoc">
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><img src="classMotor_adcc098680691071a2bf81aa6c9d7c83a_icgraph.png" border="0" usemap="#aclassMotor_adcc098680691071a2bf81aa6c9d7c83a_icgraph" loading="lazy" alt=""/></div>
-<map name="aclassMotor_adcc098680691071a2bf81aa6c9d7c83a_icgraph" id="aclassMotor_adcc098680691071a2bf81aa6c9d7c83a_icgraph">
-<area shape="rect" title=" " alt="" coords="351,32,463,60"/>
-<area shape="rect" href="classMotor.html#aa14bcab84b65cca87651b0df79711aff" title=" " alt="" coords="198,32,303,60"/>
-<area shape="poly" title=" " alt="" coords="333,46,304,48,303,43,338,46"/>
-<area shape="poly" title=" " alt="" coords="275,16,267,13,250,11,234,13,226,17,224,23,228,33,223,30,218,23,222,14,233,8,250,5,269,8,280,17"/>
-<area shape="rect" href="classMotor.html#a50af0d25d682963a309b13f6f6d752cd" title=" " alt="" coords="5,5,150,33"/>
-<area shape="poly" title=" " alt="" coords="180,45,121,36,121,31,185,43"/>
-<area shape="rect" href="classMotor.html#a1498acfa0c1d788f3d2a3ca45f5e4257" title=" " alt="" coords="5,57,150,85"/>
-<area shape="poly" title=" " alt="" coords="193,63,150,72,150,67,188,63"/>
-<area shape="poly" title=" " alt="" coords="165,21,210,31,204,32,165,26"/>
-<area shape="poly" title=" " alt="" coords="137,51,200,45,194,46,138,56"/>
-</map>
-</div>
 
 </div>
 </div>
@@ -478,6 +515,31 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
+<a id="a9efc7822454bed271bd8d7533af7c8aa" name="a9efc7822454bed271bd8d7533af7c8aa"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9efc7822454bed271bd8d7533af7c8aa">&#9670;&#160;</a></span>rampTask()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Motor::rampTask </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="ab3a0404322eb9782466d18fefdba3248" name="ab3a0404322eb9782466d18fefdba3248"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ab3a0404322eb9782466d18fefdba3248">&#9670;&#160;</a></span>setPosition()</h2>
 
@@ -497,18 +559,9 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classMotor_ab3a0404322eb9782466d18fefdba3248_icgraph.png" border="0" usemap="#aclassMotor_ab3a0404322eb9782466d18fefdba3248_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassMotor_ab3a0404322eb9782466d18fefdba3248_icgraph" id="aclassMotor_ab3a0404322eb9782466d18fefdba3248_icgraph">
-<area shape="rect" title=" " alt="" coords="511,32,651,60"/>
-<area shape="rect" href="classMotor.html#adcc098680691071a2bf81aa6c9d7c83a" title=" " alt="" coords="351,32,463,60"/>
-<area shape="poly" title=" " alt="" coords="493,46,464,48,464,43,499,46"/>
-<area shape="rect" href="classMotor.html#aa14bcab84b65cca87651b0df79711aff" title=" " alt="" coords="198,32,303,60"/>
-<area shape="poly" title=" " alt="" coords="333,46,304,48,303,43,338,46"/>
-<area shape="poly" title=" " alt="" coords="275,16,267,13,250,11,234,13,226,17,224,23,228,33,223,30,218,23,222,14,233,8,250,5,269,8,280,17"/>
-<area shape="rect" href="classMotor.html#a50af0d25d682963a309b13f6f6d752cd" title=" " alt="" coords="5,5,150,33"/>
-<area shape="poly" title=" " alt="" coords="180,45,121,36,121,31,185,43"/>
-<area shape="rect" href="classMotor.html#a1498acfa0c1d788f3d2a3ca45f5e4257" title=" " alt="" coords="5,57,150,85"/>
-<area shape="poly" title=" " alt="" coords="193,63,150,72,150,67,188,63"/>
-<area shape="poly" title=" " alt="" coords="165,21,210,31,204,32,165,26"/>
-<area shape="poly" title=" " alt="" coords="137,51,200,45,194,46,138,56"/>
+<area shape="rect" title=" " alt="" coords="166,5,305,33"/>
+<area shape="rect" href="classMotor.html#adcc098680691071a2bf81aa6c9d7c83a" title=" " alt="" coords="5,5,118,33"/>
+<area shape="poly" title=" " alt="" coords="148,19,118,22,118,17,153,19"/>
 </map>
 </div>
 
@@ -544,25 +597,56 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classMotor_a1c5ca23b79658d4ff2c47ea3fe8b5c1c_icgraph.png" border="0" usemap="#aclassMotor_a1c5ca23b79658d4ff2c47ea3fe8b5c1c_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassMotor_a1c5ca23b79658d4ff2c47ea3fe8b5c1c_icgraph" id="aclassMotor_a1c5ca23b79658d4ff2c47ea3fe8b5c1c_icgraph">
-<area shape="rect" title=" " alt="" coords="637,131,752,158"/>
-<area shape="rect" href="classMotor.html#a50af0d25d682963a309b13f6f6d752cd" title=" " alt="" coords="430,29,575,57"/>
-<area shape="poly" title=" " alt="" coords="660,121,588,78,548,60,548,55,591,73,665,121"/>
-<area shape="rect" href="classMotor.html#a1498acfa0c1d788f3d2a3ca45f5e4257" title=" " alt="" coords="5,29,150,57"/>
-<area shape="poly" title=" " alt="" coords="620,136,430,110,197,71,144,60,143,55,198,66,431,104,625,134"/>
-<area shape="rect" href="classMotor.html#ad3a6e4e0e538a86f8adf47d1aaee4e29" title="deliver the specified number of units, from the current position." alt="" coords="227,155,339,182"/>
-<area shape="poly" title=" " alt="" coords="619,150,340,168,339,163,624,147"/>
-<area shape="rect" href="classMotor.html#a64060b2f1aaa23af3bfa01669949bc77" title="Move the motor to the specified position." alt="" coords="198,219,368,246"/>
-<area shape="poly" title=" " alt="" coords="671,168,634,200,590,223,534,238,476,245,419,247,368,245,368,239,419,241,475,240,533,232,588,218,631,195,666,170"/>
-<area shape="rect" href="classMotor.html#a7bee1138a90c1b13c279a25513207197" title=" " alt="" coords="416,181,589,209"/>
-<area shape="poly" title=" " alt="" coords="628,162,558,183,557,178,623,163"/>
-<area shape="rect" href="classMotor.html#aa14bcab84b65cca87651b0df79711aff" title=" " alt="" coords="230,29,336,57"/>
-<area shape="poly" title=" " alt="" coords="413,53,337,54,336,48,418,51"/>
-<area shape="poly" title=" " alt="" coords="351,32,433,34,428,36,352,37"/>
-<area shape="poly" title=" " alt="" coords="316,14,306,10,283,8,262,10,250,15,247,20,252,29,247,29,242,20,246,11,260,5,283,3,307,5,322,14"/>
-<area shape="poly" title=" " alt="" coords="212,53,151,54,149,49,217,50"/>
-<area shape="poly" title=" " alt="" coords="164,32,232,34,228,37,166,37"/>
-<area shape="poly" title=" " alt="" coords="398,183,339,178,339,173,403,183"/>
-<area shape="poly" title=" " alt="" coords="405,212,369,221,368,215,400,212"/>
+<area shape="rect" title=" " alt="" coords="445,107,559,134"/>
+<area shape="rect" href="classMotor.html#a50af0d25d682963a309b13f6f6d752cd" title=" " alt="" coords="238,5,382,33"/>
+<area shape="poly" title=" " alt="" coords="467,97,396,54,356,36,356,31,398,49,473,97"/>
+<area shape="rect" href="classMotor.html#ad3a6e4e0e538a86f8adf47d1aaee4e29" title="deliver the specified number of units, from the current position." alt="" coords="34,95,147,122"/>
+<area shape="poly" title=" " alt="" coords="435,103,397,98,330,93,263,94,148,103,147,98,262,89,330,88,397,93,440,102"/>
+<area shape="rect" href="classMotor.html#a1498acfa0c1d788f3d2a3ca45f5e4257" title=" " alt="" coords="238,107,382,134"/>
+<area shape="poly" title=" " alt="" coords="427,121,383,123,383,118,432,120"/>
+<area shape="rect" href="classMotor.html#a64060b2f1aaa23af3bfa01669949bc77" title="Move the motor to the specified position." alt="" coords="5,184,176,212"/>
+<area shape="poly" title=" " alt="" coords="479,145,443,177,398,200,341,214,283,219,226,219,176,214,176,209,227,213,283,214,340,208,396,195,440,172,474,146"/>
+<area shape="rect" href="classMotor.html#a7bee1138a90c1b13c279a25513207197" title=" " alt="" coords="224,159,397,186"/>
+<area shape="poly" title=" " alt="" coords="436,138,365,161,363,155,431,140"/>
+<area shape="poly" title=" " alt="" coords="244,155,141,126,141,120,248,153"/>
+<area shape="poly" title=" " alt="" coords="206,185,177,191,176,185,211,184"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="a7095cbd2680b12b2771cb31a824ffc95" name="a7095cbd2680b12b2771cb31a824ffc95"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7095cbd2680b12b2771cb31a824ffc95">&#9670;&#160;</a></span>startRampIfNeeded()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void Motor::startRampIfNeeded </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classMotor_a7095cbd2680b12b2771cb31a824ffc95_icgraph.png" border="0" usemap="#aclassMotor_a7095cbd2680b12b2771cb31a824ffc95_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassMotor_a7095cbd2680b12b2771cb31a824ffc95_icgraph" id="aclassMotor_a7095cbd2680b12b2771cb31a824ffc95_icgraph">
+<area shape="rect" title=" " alt="" coords="224,32,418,60"/>
+<area shape="rect" href="classMotor.html#ad3a6e4e0e538a86f8adf47d1aaee4e29" title="deliver the specified number of units, from the current position." alt="" coords="34,5,147,33"/>
+<area shape="poly" title=" " alt="" coords="206,34,147,28,147,23,211,32"/>
+<area shape="rect" href="classMotor.html#a64060b2f1aaa23af3bfa01669949bc77" title="Move the motor to the specified position." alt="" coords="5,57,176,85"/>
+<area shape="poly" title=" " alt="" coords="206,58,176,64,176,59,211,58"/>
 </map>
 </div>
 
@@ -633,6 +717,28 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
+<a id="a507e7c12fff13d4559c8419a60e3612e" name="a507e7c12fff13d4559c8419a60e3612e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a507e7c12fff13d4559c8419a60e3612e">&#9670;&#160;</a></span>mFaulted</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::atomic&lt;bool&gt; Motor::mFaulted = false</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="ad4523fa908a147f12f21d0a4832c18a7" name="ad4523fa908a147f12f21d0a4832c18a7"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ad4523fa908a147f12f21d0a4832c18a7">&#9670;&#160;</a></span>mPwmStepVref</h2>
 
@@ -644,6 +750,116 @@ Here is the caller graph for this function:</div>
       <table class="memname">
         <tr>
           <td class="memname">const struct pwm_dt_spec Motor::mPwmStepVref = PWM_DT_SPEC_GET(DT_ALIAS(pwm_step_vref))</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ad7a77600592869f233574ce3d1efca83" name="ad7a77600592869f233574ce3d1efca83"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad7a77600592869f233574ce3d1efca83">&#9670;&#160;</a></span>mRampActive</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::atomic&lt;bool&gt; Motor::mRampActive = false</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a7d2132ac51c5e20bf7268ec71323dfec" name="a7d2132ac51c5e20bf7268ec71323dfec"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7d2132ac51c5e20bf7268ec71323dfec">&#9670;&#160;</a></span>mRampStartIntervalNs</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint64_t Motor::mRampStartIntervalNs = 0</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a89d12053c8236a4078545f6263e85c06" name="a89d12053c8236a4078545f6263e85c06"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a89d12053c8236a4078545f6263e85c06">&#9670;&#160;</a></span>mRampStep</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint8_t Motor::mRampStep = 0</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a2d3e26d11390d5495dcb91a579a5795f" name="a2d3e26d11390d5495dcb91a579a5795f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2d3e26d11390d5495dcb91a579a5795f">&#9670;&#160;</a></span>mRampTargetIntervalNs</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint64_t Motor::mRampTargetIntervalNs = 0</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a49c33083439ddc08e86029ca83fd073c" name="a49c33083439ddc08e86029ca83fd073c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a49c33083439ddc08e86029ca83fd073c">&#9670;&#160;</a></span>mRampWork</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structMotor_1_1RampWork.html">RampWork</a> Motor::mRampWork = {}</td>
         </tr>
       </table>
   </td>

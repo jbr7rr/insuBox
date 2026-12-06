@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['x1_0',['x1',['../structPosSensor_1_1SensorVals.html#ae0441c40198f2e77432a072d425b9521',1,'PosSensor::SensorVals']]],
-  ['x2_1',['x2',['../structPosSensor_1_1SensorVals.html#a60f5cdec28f2060767d7be2ea3db9a15',1,'PosSensor::SensorVals']]]
+  ['x1_0',['x1',['../structPosSensorReading.html#abea2159c11d4ccc7dc1e0481895cbd08',1,'PosSensorReading']]],
+  ['x2_1',['x2',['../structPosSensorReading.html#ab1c319b5f0a4685d2e3f769f6bd41102',1,'PosSensorReading']]]
 ];

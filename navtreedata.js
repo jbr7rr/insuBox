@@ -113,7 +113,7 @@ var NAVTREE =
     [ "Files", "files.html", [
       [ "File List", "files.html", "files_dup" ],
       [ "File Members", "globals.html", [
-        [ "All", "globals.html", null ],
+        [ "All", "globals.html", "globals_dup" ],
         [ "Functions", "globals_func.html", null ],
         [ "Variables", "globals_vars.html", null ],
         [ "Enumerations", "globals_enum.html", null ],
@@ -127,8 +127,9 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "BLEComm_8cpp.html",
-"Tunes_8h.html#adfbdbc36baee852981842d731e0ccf6dadf1dc1809f6f8eab8dd0992cbd8ceffc",
-"dir_8985d803f2e8f660bcb28d029a595113.html"
+"Tunes_8h.html#adfbdbc36baee852981842d731e0ccf6dabd38737b4f089d98197ae380e5644552",
+"classPosSensor.html#a824b9b25383fede4496180bff99caff4",
+"structInsulinDeliveryDevice_1_1IddStatusChar.html#a5c4fc4cf8b09b68c4fe0871ba9da290d"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

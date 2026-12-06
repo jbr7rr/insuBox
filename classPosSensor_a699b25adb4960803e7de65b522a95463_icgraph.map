@@ -1,9 +1,0 @@
-<map id="PosSensor::transformValue" name="PosSensor::transformValue">
-<area shape="rect" id="Node000001" title=" " alt="" coords="459,36,655,64"/>
-<area shape="rect" id="Node000002" href="$classPosSensor.html#a797dad1c0be0db180997965fae909423" title=" " alt="" coords="235,36,411,64"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="441,50,412,52,411,47,446,50"/>
-<area shape="rect" id="Node000003" href="$classPosSensor.html#a1f810d91026dd5fafc83c4a4ce1f6ee0" title=" " alt="" coords="11,5,181,33"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="217,36,181,33,181,28,222,35"/>
-<area shape="rect" id="Node000004" href="$classPosSensor.html#a7ec6acdbc2fab8e55fef78e6e1181b56" title="Reads the top and bottom sensors and stores the position in the lookup table (LUT)." alt="" coords="5,57,187,102"/>
-<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="217,64,187,70,187,65,222,63"/>
-</map>
