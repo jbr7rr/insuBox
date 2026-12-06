@@ -480,9 +480,8 @@ void InsuBoxDevice::calSensorTask()
         return;
     }
 
-    constexpr float STEP_SIZE = 1.0f; // TODO: Get increment val from sensor config
-    constexpr int SPEED = 90;         // Speed for calibration
-    constexpr int POWER = 100;        // Power for calibration
+    constexpr int SPEED = 90;  // Speed for calibration
+    constexpr int POWER = 100; // Power for calibration
 
     if (posIndex >= CONFIG_IB_PUMP_RESERVOIR_VOLUME)
     {
@@ -493,10 +492,10 @@ void InsuBoxDevice::calSensorTask()
         return;
     }
 
-    const int err = mMotor.deliver(STEP_SIZE, SPEED, POWER);
+    const int err = mMotor.moveToPosition(static_cast<float>(posIndex + 1), SPEED, POWER);
     if (err != 0)
     {
-        LOG_ERR("Failed to deliver during calibration: %d", err);
+        LOG_ERR("Failed to move during calibration: %d", err);
         mState = State::IDLE;
     }
 }
