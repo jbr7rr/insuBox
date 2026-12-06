@@ -67,7 +67,8 @@ private:
     struct RetractState
     {
         HomingPhase phase = HomingPhase::IDLE;
-        uint8_t seekSteps = 0;
+        uint16_t seekSteps = 0;
+        uint16_t maxSeekSteps = 0;
         uint8_t stallCount = 0;
         uint8_t retries = 0;
         std::optional<PosSensorReading> lastReading = std::nullopt;

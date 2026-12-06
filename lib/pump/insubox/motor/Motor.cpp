@@ -212,6 +212,16 @@ int Motor::setPosition(float position)
     return 0;
 }
 
+void Motor::clearPosition()
+{
+    mCurrentPosition = std::nullopt;
+    const int delErr = settings_delete(SETTINGS_PLUNGER_POS_FULL_KEY);
+    if (delErr != 0 && delErr != -ENOENT)
+    {
+        LOG_ERR("Failed to delete plunger position from settings: %d", delErr);
+    }
+}
+
 std::optional<float> Motor::getPosition() const
 {
     return mCurrentPosition;
@@ -232,6 +242,7 @@ int Motor::prepareForMove(uint8_t speed, uint8_t powerPct)
     }
 
     cancelRamp();
+    mFaulted.store(false);
 
     int err = setVref(powerPct);
     if (err)
@@ -387,59 +398,50 @@ int Motor::setVref(uint8_t powerPct)
 
 void Motor::ctrlCallback(const struct device *dev, enum stepper_ctrl_event event, void *userData)
 {
-    // Handle stepper motion controller events
     LOG_INF("Controller callback triggered with event %d", event);
 
     Motor *motor = static_cast<Motor *>(userData);
-    if (motor == nullptr)
+    if (dev == nullptr || motor == nullptr)
     {
-        LOG_ERR("Motor ptr is null");
+        LOG_ERR("Invalid controller callback arguments");
         return;
     }
 
-    bool stopped = false;
+    if (motor->mFaulted.exchange(false))
+    {
+        LOG_WRN("Ignoring controller event %d after driver fault", event);
+        motor->cancelRamp();
+        stepper_disable(motor->mStepperDrvDev);
+        motor->setVref(0);
+        return;
+    }
+
+    const bool stopped = (event == STEPPER_CTRL_EVENT_STOPPED);
     bool error = false;
-    float previousPosition = motor->mCurrentPosition.value();
+    const float previousPosition = motor->mCurrentPosition.value_or(0.0f);
     int32_t stepperPos = 0;
-    int err = stepper_ctrl_get_actual_position(dev, &stepperPos);
-    if (err)
+    const int err = stepper_ctrl_get_actual_position(dev, &stepperPos);
+    if (err != 0)
     {
         LOG_ERR("Failed to get actual position: %d", err);
         error = true;
     }
     else
     {
-        float newPosition = static_cast<float>(stepperPos) / STEPS_PER_UNIT;
+        const float newPosition = static_cast<float>(stepperPos) / STEPS_PER_UNIT;
         motor->mCurrentPosition = newPosition;
-        int saveErr = settings_save_one(SETTINGS_PLUNGER_POS_FULL_KEY, &newPosition, sizeof(newPosition));
+        const int saveErr = settings_save_one(SETTINGS_PLUNGER_POS_FULL_KEY, &newPosition, sizeof(newPosition));
         if (saveErr < 0)
         {
             LOG_ERR("Failed to save plunger position to settings: %d", saveErr);
         }
     }
 
-    switch (event)
-    {
-    case STEPPER_CTRL_EVENT_STEPS_COMPLETED:
-        LOG_DBG("STEPPER_CTRL_EVENT_STEPS_COMPLETED");
-        break;
-    case STEPPER_CTRL_EVENT_LEFT_END_STOP_DETECTED:
-        LOG_DBG("STEPPER_CTRL_EVENT_LEFT_END_STOP_DETECTED");
-        break;
-    case STEPPER_CTRL_EVENT_RIGHT_END_STOP_DETECTED:
-        LOG_DBG("STEPPER_CTRL_EVENT_RIGHT_END_STOP_DETECTED");
-        break;
-    case STEPPER_CTRL_EVENT_STOPPED:
-        LOG_DBG("STEPPER_CTRL_EVENT_STOPPED");
-        stopped = true;
-        break;
-    }
-
     motor->cancelRamp();
     stepper_disable(motor->mStepperDrvDev);
     motor->setVref(0);
-    motor->mCallback.onMotorCompleted(motor->mCurrentPosition.value() - previousPosition,
-                                      motor->mCurrentPosition.value(), stopped, error);
+    const float currentPosition = motor->mCurrentPosition.value_or(previousPosition);
+    motor->mCallback.onMotorCompleted(currentPosition - previousPosition, currentPosition, stopped, error);
 }
 
 void Motor::drvCallback(const struct device *dev, enum stepper_event event, void *userData)
@@ -465,7 +467,13 @@ void Motor::drvCallback(const struct device *dev, enum stepper_event event, void
     }
 
     // TODO: Maybe separate enable/disable methods?
+    motor->mFaulted.store(true);
     motor->cancelRamp();
+    const int stopErr = stepper_ctrl_stop(motor->mStepperCtrlDev);
+    if (stopErr != 0)
+    {
+        LOG_ERR("Failed to stop stepper controller on driver fault: %d", stopErr);
+    }
     stepper_disable(dev);
     motor->setVref(0);
     float previousPosition = motor->mCurrentPosition.value_or(0.0f);
@@ -474,9 +482,22 @@ void Motor::drvCallback(const struct device *dev, enum stepper_event event, void
 
 int Motor::loadCb(const char *key, size_t len, settings_read_cb read_cb, void *cb_arg, void *param)
 {
+    (void)param;
+
+    if (key == nullptr || read_cb == nullptr)
+    {
+        LOG_ERR("Invalid settings load callback arguments");
+        return -EINVAL;
+    }
+
     // Load the settings from the settings subsystem
     if (strcmp(key, SETTINGS_PLUNGER_POS_KEY) == 0)
     {
+        if (len != sizeof(float))
+        {
+            LOG_WRN("Ignoring plunger position setting with unexpected size: %zu (expected %zu)", len, sizeof(float));
+            return 0;
+        }
         LOG_DBG("Loading plunger position");
         float position = 0.0f;
         ssize_t readLen = read_cb(cb_arg, &position, sizeof(position));
@@ -485,12 +506,16 @@ int Motor::loadCb(const char *key, size_t len, settings_read_cb read_cb, void *c
             LOG_ERR("Failed to read plunger position from settings: %d", static_cast<int>(readLen));
             return -EIO;
         }
-        setPosition(position);
+        if (setPosition(position) != 0)
+        {
+            LOG_ERR("Failed to restore saved plunger position");
+            return -EINVAL;
+        }
     }
     else
     {
         LOG_ERR("Unknown key: %s", key);
-        return -1;
+        return -ENOENT;
     }
 
     return 0;

@@ -6,6 +6,9 @@ config IB_SHELL
 	help
 	  Enable the InsuBox shell service for dispatching and inspecting
 	  EventDispatcher events over the Zephyr shell.
+	  WARNING: For development and testing only. This exposes unauthenticated
+	  UART commands that can trigger insulin delivery and inject pump/pairing
+	  events; do not enable in production/release builds.
 
 if IB_SHELL
 

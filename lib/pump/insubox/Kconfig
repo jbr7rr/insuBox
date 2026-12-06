@@ -3,6 +3,7 @@ choice IB_PUMP_TYPE
 
 config IB_PUMP_INSUBOX
 	bool "InsuBox DIY pump"
+	select IB_PUMP_INSUBOX_MOTOR
 	imply PWM
 	imply STEPPER
 	imply SENSOR
@@ -28,7 +29,7 @@ endif
 
 config IB_PUMP_INSUBOX_MOTOR
 	bool "InsuBox stepper motor controller"
-	default y if IB_PUMP_INSUBOX
+	depends on IB_PUMP
 	imply PWM
 	imply STEPPER
 	help

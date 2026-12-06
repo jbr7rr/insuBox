@@ -8,6 +8,14 @@
 
 LOG_MODULE_REGISTER(ib_insubox_pump_device);
 
+namespace
+{
+    constexpr uint16_t KNOWN_POS_MAX_HOMING_STEPS = 25;
+    constexpr float HOMING_STEP_UNITS = 2.0f;
+    constexpr uint16_t UNKNOWN_POS_MAX_HOMING_STEPS =
+        static_cast<uint16_t>((CONFIG_IB_PUMP_RESERVOIR_VOLUME / static_cast<int>(HOMING_STEP_UNITS)) + 10);
+} // namespace
+
 InsuBoxDevice::InsuBoxDevice(IPumpDeviceCallback &pumpDeviceCallback)
     : mPumpDeviceCallback(pumpDeviceCallback), mMotor(createMotorInstance(*this)), mPosSensor(createPosSensorInstance())
 {
@@ -118,9 +126,15 @@ void InsuBoxDevice::onMotorCompleted(float delivered, float position, bool stopp
         mBolusTask.completed = (stopped || error);
         k_work_reschedule(&mBolusTask.work, K_NO_WAIT);
     }
-    else if (error)
+    else if (error || stopped)
     {
-        LOG_ERR("Motor error in state %d, returning to IDLE", static_cast<int>(mState.load()));
+        LOG_ERR("Motor %s in state %d, returning to IDLE", error ? "error" : "stopped",
+                static_cast<int>(mState.load()));
+        if (mState == State::RETRACTING &&
+            (mRetractState.phase == HomingPhase::SEEK_STOP || mRetractState.phase == HomingPhase::BACKOFF))
+        {
+            mMotor.clearPosition();
+        }
         mRetractState.phase = HomingPhase::IDLE;
         mState = State::IDLE;
     }
@@ -222,6 +236,7 @@ void InsuBoxDevice::retractTask()
     {
         mRetractState.phase = HomingPhase::SEEK_STOP;
         mRetractState.seekSteps = 0;
+        mRetractState.maxSeekSteps = KNOWN_POS_MAX_HOMING_STEPS;
         mRetractState.stallCount = 0;
         mRetractState.lastReading = std::nullopt;
         stepBottomHoming();
@@ -290,6 +305,8 @@ void InsuBoxDevice::startRetract()
 
     mRetractState.phase = HomingPhase::SEEK_STOP;
     mRetractState.seekSteps = 0;
+    mRetractState.maxSeekSteps =
+        currentPosition.has_value() ? KNOWN_POS_MAX_HOMING_STEPS : UNKNOWN_POS_MAX_HOMING_STEPS;
     mRetractState.stallCount = 0;
     mRetractState.lastReading = std::nullopt;
     stepBottomHoming();
@@ -297,19 +314,17 @@ void InsuBoxDevice::startRetract()
 
 void InsuBoxDevice::stepBottomHoming()
 {
-    constexpr float HOMING_STEP_UNITS = 2.0f;
     constexpr float HOMING_BACKOFF_UNITS = 0.25f;
     constexpr float HOMING_STALL_THRESHOLD = 20.0f; // 2.0 Gauss in 0.1 G scaled units
     constexpr uint8_t HOMING_STALL_CONSECUTIVE = 2;
-    constexpr uint8_t MAX_HOMING_STEPS = 25;
     constexpr int HOMING_SPEED = 95;
     constexpr uint8_t HOMING_POWER = 75;
     constexpr uint8_t BACKOFF_POWER = 100;
 
-    if (mState != State::RETRACTING || mRetractState.phase != HomingPhase::SEEK_STOP)
+    if (mState != State::RETRACTING || mRetractState.phase != HomingPhase::SEEK_STOP || mRetractState.maxSeekSteps == 0)
     {
-        LOG_ERR("Invalid state for bottom homing: state=%d, phase=%d", static_cast<int>(mState.load()),
-                static_cast<int>(mRetractState.phase));
+        LOG_ERR("Invalid state for bottom homing: state=%d, phase=%d, maxSteps=%u", static_cast<int>(mState.load()),
+                static_cast<int>(mRetractState.phase), mRetractState.maxSeekSteps);
         mRetractState.phase = HomingPhase::IDLE;
         mState = State::IDLE;
         return;
@@ -320,6 +335,7 @@ void InsuBoxDevice::stepBottomHoming()
     if (!reading.has_value())
     {
         LOG_ERR("Failed to read position sensors during homing");
+        mMotor.clearPosition();
         mRetractState.phase = HomingPhase::IDLE;
         mState = State::IDLE;
         return;
@@ -341,9 +357,9 @@ void InsuBoxDevice::stepBottomHoming()
         err = mMotor.setPosition(-HOMING_BACKOFF_UNITS);
         err = (err == 0) ? mMotor.moveToPosition(0.0f, HOMING_SPEED, BACKOFF_POWER) : err;
     }
-    else if (mRetractState.seekSteps >= MAX_HOMING_STEPS)
+    else if (mRetractState.seekSteps >= mRetractState.maxSeekSteps)
     {
-        LOG_ERR("Exceeded max homing steps (%u) without detecting bottom stop", MAX_HOMING_STEPS);
+        LOG_ERR("Exceeded max homing steps (%u) without detecting bottom stop", mRetractState.maxSeekSteps);
         err = -ETIMEDOUT;
     }
     else
@@ -356,6 +372,7 @@ void InsuBoxDevice::stepBottomHoming()
     if (err != 0)
     {
         LOG_ERR("Bottom homing failed: %d", err);
+        mMotor.clearPosition();
         mRetractState.phase = HomingPhase::IDLE;
         mState = State::IDLE;
     }
@@ -390,13 +407,13 @@ void InsuBoxDevice::finishRetract()
         {
             LOG_ERR("Sensor position %.2f still not retracted after %u retries; aborting",
                     static_cast<double>(position.value()), mRetractState.retries);
+            mMotor.clearPosition();
             mState = State::IDLE;
             return;
         }
         mRetractState.retries++;
-        LOG_WRN("Sensor position %.2f is not fully retracted (retry %u). Updating motor position to match.",
+        LOG_WRN("Sensor position %.2f is not fully retracted (retry %u); retrying retract",
                 static_cast<double>(position.value()), mRetractState.retries);
-        mMotor.setPosition(position.value());
         k_work_reschedule(&mRetractTask.work, K_NO_WAIT);
     }
     else
@@ -473,7 +490,7 @@ void InsuBoxDevice::calSensorTask()
         return;
     }
 
-    if (!mPosSensor.storePositionToLUT(posIndex))
+    if (!mPosSensor.storePositionToLUT(posIndex, *reading))
     {
         LOG_ERR("Failed to store position to LUT");
         mState = State::IDLE;

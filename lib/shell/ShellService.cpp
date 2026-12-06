@@ -1,7 +1,5 @@
 #include <shell/ShellService.h>
 
-#include <zephyr/sys/__assert.h>
-
 #include <array>
 #include <cerrno>
 #include <cmath>
@@ -150,8 +148,11 @@ namespace
     template <typename Event, auto... MemberPtrs>
     int dispatchEventFields(ShellService &service, const struct shell *sh, size_t argc, char **argv)
     {
-        __ASSERT(sh != nullptr, "Shell pointer must not be null");
-        __ASSERT(argv != nullptr, "Argument vector must not be null");
+        if (sh == nullptr || (argc > 0 && argv == nullptr))
+        {
+            LOG_ERR("Invalid event dispatch arguments");
+            return -EINVAL;
+        }
 
         constexpr size_t EXPECTED_ARGS = sizeof...(MemberPtrs);
         if (argc != EXPECTED_ARGS)
@@ -185,8 +186,11 @@ namespace
 
     int dispatchBtPairResponse(ShellService &service, const struct shell *sh, size_t argc, char **argv)
     {
-        __ASSERT(sh != nullptr, "Shell pointer must not be null");
-        __ASSERT(argv != nullptr, "Argument vector must not be null");
+        if (sh == nullptr || (argc > 0 && argv == nullptr))
+        {
+            LOG_ERR("Invalid BT pair response arguments");
+            return -EINVAL;
+        }
 
         if (argc != 1)
         {
@@ -240,8 +244,11 @@ namespace
 
     int getActiveService(const struct shell *sh, ShellService **outService)
     {
-        __ASSERT(sh != nullptr, "Shell pointer must not be null");
-        __ASSERT(outService != nullptr, "Output service pointer must not be null");
+        if (sh == nullptr || outService == nullptr)
+        {
+            LOG_ERR("Invalid active service lookup arguments");
+            return -EINVAL;
+        }
 
         ShellService *service = ShellService::getInstance();
         if (service == nullptr)
@@ -416,8 +423,6 @@ ShellService::ShellService(EventDispatcher &dispatcher) : mDispatcher(dispatcher
     {
         LOG_ERR("Failed to subscribe ShellService to pump events");
     }
-    __ASSERT(subPasskey && subBtState, "Failed to subscribe ShellService to BT events");
-    __ASSERT(subBolusProgress && subPumpStatus, "Failed to subscribe ShellService to pump events");
 }
 
 ShellService::~ShellService()
@@ -440,8 +445,11 @@ ShellService *ShellService::getInstance()
 
 int ShellService::handleBolusCmd(const struct shell *sh, size_t argc, char **argv)
 {
-    __ASSERT(sh != nullptr, "Shell pointer must not be null");
-    __ASSERT(argv != nullptr, "Argument vector must not be null");
+    if (sh == nullptr || argv == nullptr)
+    {
+        LOG_ERR("Invalid bolus command arguments");
+        return -EINVAL;
+    }
 
     if (argc < 2 || argv[1] == nullptr)
     {
@@ -465,8 +473,11 @@ int ShellService::handleBolusCmd(const struct shell *sh, size_t argc, char **arg
 
 int ShellService::handleStopCmd(const struct shell *sh)
 {
-    __ASSERT(sh != nullptr, "Shell pointer must not be null");
-    __ASSERT(mInstance == this, "ShellService instance mismatch");
+    if (sh == nullptr || mInstance != this)
+    {
+        LOG_ERR("Invalid stop command context");
+        return -EINVAL;
+    }
 
     mDispatcher.dispatch<StopBolus>({});
     shell_print(sh, "Dispatched StopBolus");
@@ -475,8 +486,11 @@ int ShellService::handleStopCmd(const struct shell *sh)
 
 int ShellService::handleRetractCmd(const struct shell *sh)
 {
-    __ASSERT(sh != nullptr, "Shell pointer must not be null");
-    __ASSERT(mInstance == this, "ShellService instance mismatch");
+    if (sh == nullptr || mInstance != this)
+    {
+        LOG_ERR("Invalid retract command context");
+        return -EINVAL;
+    }
 
     mDispatcher.dispatch<RetractRequest>({});
     shell_print(sh, "Dispatched RetractRequest");
@@ -485,8 +499,11 @@ int ShellService::handleRetractCmd(const struct shell *sh)
 
 int ShellService::handlePrimeCmd(const struct shell *sh)
 {
-    __ASSERT(sh != nullptr, "Shell pointer must not be null");
-    __ASSERT(mInstance == this, "ShellService instance mismatch");
+    if (sh == nullptr || mInstance != this)
+    {
+        LOG_ERR("Invalid prime command context");
+        return -EINVAL;
+    }
 
     mDispatcher.dispatch<PrimeRequest>({});
     shell_print(sh, "Dispatched PrimeRequest");
@@ -495,8 +512,11 @@ int ShellService::handlePrimeCmd(const struct shell *sh)
 
 int ShellService::handleBtPairCmd(const struct shell *sh, bool accept)
 {
-    __ASSERT(sh != nullptr, "Shell pointer must not be null");
-    __ASSERT(mInstance == this, "ShellService instance mismatch");
+    if (sh == nullptr || mInstance != this)
+    {
+        LOG_ERR("Invalid BT pair command context");
+        return -EINVAL;
+    }
 
     struct bt_conn *conn = nullptr;
     unsigned int passkey = 0;
@@ -527,8 +547,11 @@ int ShellService::handleBtPairCmd(const struct shell *sh, bool accept)
 
 int ShellService::handleBtStatusCmd(const struct shell *sh)
 {
-    __ASSERT(sh != nullptr, "Shell pointer must not be null");
-    __ASSERT(mInstance == this, "ShellService instance mismatch");
+    if (sh == nullptr || mInstance != this)
+    {
+        LOG_ERR("Invalid BT status command context");
+        return -EINVAL;
+    }
 
     k_spinlock_key_t key = k_spin_lock(&mLock);
     const std::optional<BtState> btState = mLastBtState;
@@ -556,8 +579,11 @@ int ShellService::handleBtStatusCmd(const struct shell *sh)
 
 int ShellService::handleStatusCmd(const struct shell *sh)
 {
-    __ASSERT(sh != nullptr, "Shell pointer must not be null");
-    __ASSERT(mInstance == this, "ShellService instance mismatch");
+    if (sh == nullptr || mInstance != this)
+    {
+        LOG_ERR("Invalid status command context");
+        return -EINVAL;
+    }
 
     k_spinlock_key_t key = k_spin_lock(&mLock);
     const std::optional<BolusProgressUpdate> bolusProgress = mLastBolusProgress;
@@ -593,8 +619,11 @@ int ShellService::handleStatusCmd(const struct shell *sh)
 
 int ShellService::handleDispatchCmd(const struct shell *sh, size_t argc, char **argv)
 {
-    __ASSERT(sh != nullptr, "Shell pointer must not be null");
-    __ASSERT(argv != nullptr, "Argument vector must not be null");
+    if (sh == nullptr || argv == nullptr)
+    {
+        LOG_ERR("Invalid dispatch command arguments");
+        return -EINVAL;
+    }
 
     if (argc < 2 || argv[1] == nullptr)
     {
@@ -663,7 +692,7 @@ void ShellService::onPumpStatusUpdate(const PumpStatus &status)
 
 time_t ShellService::getCurrentTimestamp() const
 {
-#ifdef CONFIG_POSIX_CLOCK
+#ifdef CONFIG_POSIX_TIMERS
     struct timespec currentTime = {};
     if (clock_gettime(CLOCK_REALTIME, &currentTime) == 0)
     {

@@ -277,7 +277,24 @@ namespace
         EXPECT_EQ(mHw.getIntervalHistory().size(), settledCount);
     }
 
-    TEST_F(MotorTest, DriverFaultCallback_Should_CancelRampDisableAndNotifyError)
+    TEST_F(MotorTest, ClearPosition_Should_InvalidatePositionAndDeletePersistedSetting)
+    {
+        {
+            Motor motor{mCallback};
+            ASSERT_EQ(motor.setPosition(25.0f), 0);
+            ASSERT_TRUE(motor.getPosition().has_value());
+
+            motor.clearPosition();
+            EXPECT_FALSE(motor.getPosition().has_value());
+            EXPECT_EQ(motor.deliver(1.0f, 50, 100), -ENOENT);
+        }
+
+        mHw.reset();
+        Motor reloaded{mCallback};
+        EXPECT_FALSE(reloaded.getPosition().has_value());
+    }
+
+    TEST_F(MotorTest, DriverFaultCallback_Should_StopControllerSuppressSubsequentCtrlEventAndNotifyOnce)
     {
         Motor motor{mCallback};
         ASSERT_EQ(motor.setPosition(100.0f), 0);
@@ -288,10 +305,18 @@ namespace
         ASSERT_TRUE(mHw.hasDrvEventCb());
         mHw.triggerDrvEvent(mDrvDev, STEPPER_EVENT_FAULT_DETECTED);
 
+        EXPECT_EQ(fake_stepper_ctrl_stop_fake.call_count, 2U); // init + fault
         EXPECT_EQ(fake_stepper_driver_disable_fake.call_count, 1U);
         const auto pwmHistory = mHw.getPwmPulseCyclesHistory();
         ASSERT_GE(pwmHistory.size(), 2U);
         EXPECT_EQ(pwmHistory.back(), 0U);
+
+        // Simulate controller emitting STOPPED with a bogus position after fault: must not overwrite or re-notify.
+        mHw.setIsMoving(false);
+        mHw.setActualPosition(10 * STEPS_PER_UNIT_1_298);
+        mHw.triggerCtrlEvent(mCtrlDev, STEPPER_CTRL_EVENT_STOPPED);
+        ASSERT_TRUE(motor.getPosition().has_value());
+        EXPECT_NEAR(motor.getPosition().value(), 100.0f, 0.01f);
 
         const size_t countAfterFault = mHw.getIntervalHistory().size();
         k_sleep(K_MSEC(200));

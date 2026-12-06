@@ -59,6 +59,7 @@ public:
     void stop();
 
     int setPosition(float position);
+    void clearPosition();
     std::optional<float> getPosition() const;
 
 private:
@@ -75,6 +76,7 @@ private:
     IMotorCallback &mCallback;
     RampWork mRampWork = {};
     std::atomic<bool> mRampActive = false;
+    std::atomic<bool> mFaulted = false;
     uint64_t mRampStartIntervalNs = 0;
     uint64_t mRampTargetIntervalNs = 0;
     uint8_t mRampStep = 0;

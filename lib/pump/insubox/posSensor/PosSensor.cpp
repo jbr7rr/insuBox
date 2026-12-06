@@ -72,7 +72,7 @@ std::optional<float> PosSensor::getPosition() const
     return position;
 }
 
-bool PosSensor::storePositionToLUT(int position)
+bool PosSensor::storePositionToLUT(int position, const PosSensorReading &reading)
 {
     if (position < 0 || position >= static_cast<int>(mSensorLUT.size()))
     {
@@ -80,17 +80,16 @@ bool PosSensor::storePositionToLUT(int position)
         return false;
     }
 
-    const auto sensorVals = readRawValues();
-    if (!sensorVals.has_value())
+    if (reading.x1 > PosSensorMath::SCALED_MAX || reading.z1 > PosSensorMath::SCALED_MAX ||
+        reading.x2 > PosSensorMath::SCALED_MAX || reading.z2 > PosSensorMath::SCALED_MAX)
     {
-        LOG_ERR("Failed to read sensor values");
+        LOG_ERR("Scaled sensor reading out of bounds for LUT position %d", position);
         return false;
     }
 
-    mSensorLUT[static_cast<size_t>(position)] = *sensorVals;
+    mSensorLUT[static_cast<size_t>(position)] = reading;
 
-    LOG_DBG("Stored position %d: x1=%u, z1=%u; x2=%u, z2=%u", position, sensorVals->x1, sensorVals->z1, sensorVals->x2,
-            sensorVals->z2);
+    LOG_DBG("Stored position %d: x1=%u, z1=%u; x2=%u, z2=%u", position, reading.x1, reading.z1, reading.x2, reading.z2);
 
     if (position == CONFIG_IB_PUMP_RESERVOIR_VOLUME)
     {
@@ -175,7 +174,6 @@ std::optional<PosSensorReading> PosSensor::readRawValues() const
 
 int PosSensor::loadCb(const char *key, size_t len, settings_read_cb read_cb, void *cb_arg, void *param)
 {
-    (void)len;
     (void)param;
 
     if (key == nullptr || read_cb == nullptr)
@@ -186,8 +184,14 @@ int PosSensor::loadCb(const char *key, size_t len, settings_read_cb read_cb, voi
 
     if (strcmp(key, SETTINGS_POS_LUT_KEY) == 0)
     {
-        LOG_DBG("Loading position LUT from settings");
         const size_t expectedBytes = mSensorLUT.size() * sizeof(PosSensorReading);
+        if (len != expectedBytes)
+        {
+            LOG_WRN("Ignoring position LUT with size mismatch: %zu bytes (expected %zu); recalibration required", len,
+                    expectedBytes);
+            return 0;
+        }
+        LOG_DBG("Loading position LUT from settings");
         const ssize_t readLen = read_cb(cb_arg, mSensorLUT.data(), expectedBytes);
         if (readLen <= 0 || readLen != static_cast<ssize_t>(expectedBytes))
         {

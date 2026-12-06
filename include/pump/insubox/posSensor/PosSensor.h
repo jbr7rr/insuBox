@@ -28,14 +28,13 @@ public:
     std::optional<PosSensorReading> readRawValues() const;
 
     /**
-     * @brief Reads the top and bottom sensors and stores the position in the lookup table (LUT).
-     * @param position The position to store in the lookup table (LUT).
-     *
-     * Only whole numbers are allowed for input, as the LUT is indexed by integers.
+     * @brief Stores a validated sensor reading in the lookup table (LUT).
+     * @param position The integer position index to store in the LUT.
+     * @param reading The scaled 0.1 Gauss reading to store.
      *
      * @return True if the position was successfully stored in the LUT, false otherwise.
      */
-    bool storePositionToLUT(int position);
+    bool storePositionToLUT(int position, const PosSensorReading &reading);
 
 private:
     const struct device *mTopSensor = DEVICE_DT_GET(DT_ALIAS(mag_top));
