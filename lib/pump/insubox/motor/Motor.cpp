@@ -27,6 +27,10 @@ namespace
 #error "No motor configuration selected"
 #endif
 
+    constexpr uint64_t RAMP_START_INTERVAL_NS = (2 * INTERVAL_MIN);
+    constexpr uint8_t RAMP_STEPS = 8;
+    constexpr int RAMP_STEP_INTERVAL_MS = 20;
+
     constexpr char SETTINGS_SUB_KEY[] = "ib";
     constexpr char SETTINGS_PLUNGER_POS_KEY[] = "plPos";
     constexpr char SETTINGS_PLUNGER_POS_FULL_KEY[] = "ib/plPos";
@@ -58,6 +62,16 @@ Motor::Motor(IMotorCallback &callback) : mCallback(callback)
         LOG_WRN("Failed to stop stepper controller during init: %d", stopErr);
     }
 
+    mRampWork.motor = this;
+    k_work_init_delayable(&mRampWork.work, [](struct k_work *work) {
+        struct k_work_delayable *dwork = k_work_delayable_from_work(work);
+        RampWork *rampWork = CONTAINER_OF(dwork, RampWork, work);
+        if (rampWork->motor != nullptr)
+        {
+            rampWork->motor->rampTask();
+        }
+    });
+
     stepper_ctrl_set_event_cb(mStepperCtrlDev, ctrlCallback, this);
     stepper_set_event_cb(mStepperDrvDev, drvCallback, this);
     stepper_set_micro_step_res(mStepperDrvDev, STEPPER_MICRO_STEP);
@@ -71,7 +85,10 @@ Motor::Motor(IMotorCallback &callback) : mCallback(callback)
         this);
 }
 
-Motor::~Motor() {}
+Motor::~Motor()
+{
+    cancelRamp();
+}
 
 int Motor::deliver(float units, uint8_t speed, uint8_t powerPct)
 {
@@ -93,11 +110,13 @@ int Motor::deliver(float units, uint8_t speed, uint8_t powerPct)
     if (err)
     {
         LOG_ERR("Failed to move motor: %d", err);
+        cancelRamp();
         stepper_disable(mStepperDrvDev);
         setVref(0);
         return err;
     }
 
+    startRampIfNeeded();
     return 0;
 }
 
@@ -113,11 +132,13 @@ int Motor::moveToPosition(float units, uint8_t speed, uint8_t powerPct)
     if (err)
     {
         LOG_ERR("Failed to move motor: %d", err);
+        cancelRamp();
         stepper_disable(mStepperDrvDev);
         setVref(0);
         return err;
     }
 
+    startRampIfNeeded();
     return 0;
 }
 
@@ -125,6 +146,7 @@ void Motor::stop()
 {
     // Stop the motor immediately
     LOG_INF("Stopping motor");
+    cancelRamp();
 
     int err = stepper_ctrl_stop(mStepperCtrlDev);
     if (err)
@@ -175,6 +197,8 @@ int Motor::prepareForMove(uint8_t speed, uint8_t powerPct)
         return -EINVAL;
     }
 
+    cancelRamp();
+
     int err = setVref(powerPct);
     if (err)
     {
@@ -182,11 +206,23 @@ int Motor::prepareForMove(uint8_t speed, uint8_t powerPct)
         return err;
     }
 
-    int interval = INTERVAL_MIN + (INTERVAL_MAX - INTERVAL_MIN) * (100 - speed) / 100;
-    err = stepper_ctrl_set_microstep_interval(mStepperCtrlDev, interval);
+    const uint64_t targetIntervalNs = static_cast<uint64_t>(INTERVAL_MIN) +
+                                      (static_cast<uint64_t>(INTERVAL_MAX - INTERVAL_MIN) * (100 - speed)) / 100;
+    uint64_t initialIntervalNs = targetIntervalNs;
+    if (targetIntervalNs < RAMP_START_INTERVAL_NS)
+    {
+        initialIntervalNs = RAMP_START_INTERVAL_NS;
+        mRampStartIntervalNs = RAMP_START_INTERVAL_NS;
+        mRampTargetIntervalNs = targetIntervalNs;
+        mRampStep = 0;
+        mRampActive.store(true);
+    }
+
+    err = stepper_ctrl_set_microstep_interval(mStepperCtrlDev, initialIntervalNs);
     if (err)
     {
         LOG_ERR("Failed to set microstep interval: %d", err);
+        cancelRamp();
         setVref(0);
         return err;
     }
@@ -195,11 +231,91 @@ int Motor::prepareForMove(uint8_t speed, uint8_t powerPct)
     if (err)
     {
         LOG_ERR("Failed to enable motor: %d", err);
+        cancelRamp();
         setVref(0);
         return err;
     }
 
+    // Wait for VREF RC filter (R_eq = 5 kOhm, C = 1 uF -> tau = 5 ms, 5*tau = 25 ms)
+    // and DRV8428 nSLEEP wake-up (1.2 ms) to settle before starting step pulses.
+    constexpr int DRIVER_SETTLE_TIME_MS = 25;
+    k_sleep(K_MSEC(DRIVER_SETTLE_TIME_MS));
+
     return 0;
+}
+
+void Motor::startRampIfNeeded()
+{
+    if (!mRampActive.load())
+    {
+        return;
+    }
+
+    if (mRampTargetIntervalNs == 0 || mRampStartIntervalNs <= mRampTargetIntervalNs)
+    {
+        LOG_ERR("Invalid ramp interval config: start=%llu, target=%llu",
+                static_cast<unsigned long long>(mRampStartIntervalNs),
+                static_cast<unsigned long long>(mRampTargetIntervalNs));
+        cancelRamp();
+        return;
+    }
+
+    k_work_reschedule(&mRampWork.work, K_MSEC(RAMP_STEP_INTERVAL_MS));
+}
+
+void Motor::cancelRamp()
+{
+    mRampActive.store(false);
+    k_work_cancel_delayable(&mRampWork.work);
+}
+
+void Motor::rampTask()
+{
+    if (!mRampActive.load())
+    {
+        return;
+    }
+
+    if (mRampStartIntervalNs == 0 || mRampTargetIntervalNs == 0 || mRampStep >= RAMP_STEPS)
+    {
+        LOG_ERR("Invalid ramp state: step=%u, start=%llu, target=%llu", mRampStep,
+                static_cast<unsigned long long>(mRampStartIntervalNs),
+                static_cast<unsigned long long>(mRampTargetIntervalNs));
+        mRampActive.store(false);
+        return;
+    }
+
+    bool isMoving = false;
+    int err = stepper_ctrl_is_moving(mStepperCtrlDev, &isMoving);
+    if (err != 0 || !isMoving)
+    {
+        mRampActive.store(false);
+        return;
+    }
+
+    mRampStep++;
+    const double startFreq = 1e9 / static_cast<double>(mRampStartIntervalNs);
+    const double targetFreq = 1e9 / static_cast<double>(mRampTargetIntervalNs);
+    const double currentFreq = startFreq + ((targetFreq - startFreq) * mRampStep) / RAMP_STEPS;
+    const uint64_t nextIntervalNs =
+        (mRampStep >= RAMP_STEPS) ? mRampTargetIntervalNs : static_cast<uint64_t>(std::llround(1e9 / currentFreq));
+
+    err = stepper_ctrl_set_microstep_interval(mStepperCtrlDev, nextIntervalNs);
+    if (err != 0)
+    {
+        LOG_ERR("Failed to update ramp microstep interval: %d", err);
+        mRampActive.store(false);
+        return;
+    }
+
+    if (mRampStep < RAMP_STEPS)
+    {
+        k_work_reschedule(&mRampWork.work, K_MSEC(RAMP_STEP_INTERVAL_MS));
+    }
+    else
+    {
+        mRampActive.store(false);
+    }
 }
 
 int Motor::setVref(uint8_t powerPct)
@@ -285,6 +401,7 @@ void Motor::ctrlCallback(const struct device *dev, enum stepper_ctrl_event event
         break;
     }
 
+    motor->cancelRamp();
     stepper_disable(motor->mStepperDrvDev);
     motor->setVref(0);
     motor->mCallback.onMotorCompleted(motor->mCurrentPosition.value() - previousPosition,
@@ -314,6 +431,7 @@ void Motor::drvCallback(const struct device *dev, enum stepper_event event, void
     }
 
     // TODO: Maybe separate enable/disable methods?
+    motor->cancelRamp();
     stepper_disable(dev);
     motor->setVref(0);
     float previousPosition = motor->mCurrentPosition.value_or(0.0f);

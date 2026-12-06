@@ -87,6 +87,7 @@ private:
 
     void bolusTask();
     void retractTask();
+    void startRetract();
     void stepBottomHoming();
     void finishRetract();
     bool isCalibrationStalled(int posIndex, const PosSensorReading &reading);

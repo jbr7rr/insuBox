@@ -24,6 +24,18 @@ config IB_PUMP_RESERVOIR_VOLUME
 	  Valid values range from 1 to 600 units.
 	  The default value is 300 units, which is equivalent to 3.00 ml.
 
+endif
+
+config IB_PUMP_INSUBOX_MOTOR
+	bool "InsuBox stepper motor controller"
+	default y if IB_PUMP_INSUBOX
+	imply PWM
+	imply STEPPER
+	help
+	  Enables the InsuBox stepper motor driver wrapper (Motor).
+
+if IB_PUMP_INSUBOX_MOTOR
+
 choice IB_PUMP_INSUBOX_MOTOR_SPEC
 	prompt "InsuBox motor specification"
 	default IB_PUMP_INSUBOX_MOTOR_M3_1_298

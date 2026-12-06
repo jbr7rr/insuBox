@@ -14,6 +14,11 @@ public:
     PosSensor();
     ~PosSensor();
 
+    bool isCalibrated() const
+    {
+        return mLUTReady;
+    }
+
     std::optional<float> getPosition() const;
 
     /**

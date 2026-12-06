@@ -212,31 +212,9 @@ void InsuBoxDevice::retractTask()
         return;
     }
 
-    constexpr float SLOW_RETRACT_POSITION = 10.0f;
-    constexpr int FAST_RETRACT_SPEED = 100;
-    constexpr uint8_t FAST_RETRACT_POWER = 110;
-
     if (mRetractState.phase == HomingPhase::IDLE)
     {
-        const std::optional<float> currentPosition = mMotor.getPosition();
-        if (currentPosition.has_value() && currentPosition.value() > SLOW_RETRACT_POSITION)
-        {
-            mRetractState.phase = HomingPhase::FAST_RETRACT;
-            const int err = mMotor.moveToPosition(SLOW_RETRACT_POSITION, FAST_RETRACT_SPEED, FAST_RETRACT_POWER);
-            if (err != 0)
-            {
-                LOG_ERR("Failed to start fast retract: %d", err);
-                mRetractState.phase = HomingPhase::IDLE;
-                mState = State::IDLE;
-            }
-            return;
-        }
-
-        mRetractState.phase = HomingPhase::SEEK_STOP;
-        mRetractState.seekSteps = 0;
-        mRetractState.stallCount = 0;
-        mRetractState.lastReading = std::nullopt;
-        stepBottomHoming();
+        startRetract();
         return;
     }
 
@@ -265,6 +243,57 @@ void InsuBoxDevice::retractTask()
     }
 
     finishRetract();
+}
+
+void InsuBoxDevice::startRetract()
+{
+    constexpr float SLOW_RETRACT_POSITION = 10.0f;
+    constexpr int FAST_RETRACT_SPEED = 100;
+    constexpr uint8_t FAST_RETRACT_POWER = 110;
+
+    if (mState != State::RETRACTING || mRetractState.phase != HomingPhase::IDLE)
+    {
+        LOG_ERR("Invalid state for startRetract: state=%d, phase=%d", static_cast<int>(mState.load()),
+                static_cast<int>(mRetractState.phase));
+        mRetractState.phase = HomingPhase::IDLE;
+        mState = State::IDLE;
+        return;
+    }
+
+    std::optional<float> currentPosition = mMotor.getPosition();
+    if (mPosSensor.isCalibrated())
+    {
+        const std::optional<float> sensorPosition = mPosSensor.getPosition();
+        if (sensorPosition.has_value() &&
+            (!currentPosition.has_value() || sensorPosition.value() > currentPosition.value()))
+        {
+            LOG_INF("Syncing motor position to sensor position %.2f for retract",
+                    static_cast<double>(sensorPosition.value()));
+            if (mMotor.setPosition(sensorPosition.value()) == 0)
+            {
+                currentPosition = sensorPosition;
+            }
+        }
+    }
+
+    if (currentPosition.has_value() && currentPosition.value() > SLOW_RETRACT_POSITION)
+    {
+        mRetractState.phase = HomingPhase::FAST_RETRACT;
+        const int err = mMotor.moveToPosition(SLOW_RETRACT_POSITION, FAST_RETRACT_SPEED, FAST_RETRACT_POWER);
+        if (err != 0)
+        {
+            LOG_ERR("Failed to start fast retract: %d", err);
+            mRetractState.phase = HomingPhase::IDLE;
+            mState = State::IDLE;
+        }
+        return;
+    }
+
+    mRetractState.phase = HomingPhase::SEEK_STOP;
+    mRetractState.seekSteps = 0;
+    mRetractState.stallCount = 0;
+    mRetractState.lastReading = std::nullopt;
+    stepBottomHoming();
 }
 
 void InsuBoxDevice::stepBottomHoming()
