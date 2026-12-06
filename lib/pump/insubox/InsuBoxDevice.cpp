@@ -88,6 +88,7 @@ void InsuBoxDevice::onRetractRequest()
         LOG_ERR("Cannot handle retract request, device is busy");
         return;
     }
+    mRetractState = {};
     mState = State::RETRACTING;
     k_work_reschedule(&mRetractTask.work, K_NO_WAIT);
 }
@@ -116,6 +117,12 @@ void InsuBoxDevice::onMotorCompleted(float delivered, float position, bool stopp
         mBolusTask.deliveredBolus += delivered;
         mBolusTask.completed = (stopped || error);
         k_work_reschedule(&mBolusTask.work, K_NO_WAIT);
+    }
+    else if (error)
+    {
+        LOG_ERR("Motor error in state %d, returning to IDLE", static_cast<int>(mState.load()));
+        mRetractState.phase = HomingPhase::IDLE;
+        mState = State::IDLE;
     }
     else if (mState == State::RETRACTING)
     {
@@ -197,7 +204,7 @@ void InsuBoxDevice::bolusTask()
 
 void InsuBoxDevice::retractTask()
 {
-    LOG_DBG("Retract work");
+    LOG_DBG("Retract work (phase %d)", static_cast<int>(mRetractState.phase));
 
     if (mState != State::RETRACTING)
     {
@@ -205,84 +212,202 @@ void InsuBoxDevice::retractTask()
         return;
     }
 
-    std::optional<float> currentPosition = mMotor.getPosition();
-    if (!currentPosition.has_value())
-    {
-        // Assemble with retracted plunger
-        // Maybe error here, and seperate assembly procedure?
-        LOG_ERR("Current position is not set, assuming retracted position");
-        mMotor.setPosition(5.0f);
-        currentPosition = 5.0f;
-    }
-
     constexpr float SLOW_RETRACT_POSITION = 10.0f;
-    constexpr float FULL_RETRACT_POSITION = -0.25f;
-    constexpr float FINAL_POSITION = 0.0f;
-    constexpr float EXTRA_UNITS = 5.0f;
+    constexpr int FAST_RETRACT_SPEED = 100;
+    constexpr uint8_t FAST_RETRACT_POWER = 110;
 
-    if (currentPosition.value() > SLOW_RETRACT_POSITION)
+    if (mRetractState.phase == HomingPhase::IDLE)
     {
-        // Start retract
-        constexpr int RETRACT_SPEED = 100;
-        constexpr uint8_t RETRACT_POWER = 110;
-        int err = mMotor.moveToPosition(SLOW_RETRACT_POSITION, RETRACT_SPEED, RETRACT_POWER);
-        if (err)
+        const std::optional<float> currentPosition = mMotor.getPosition();
+        if (currentPosition.has_value() && currentPosition.value() > SLOW_RETRACT_POSITION)
         {
-            LOG_ERR("Failed to retract: %d", err);
+            mRetractState.phase = HomingPhase::FAST_RETRACT;
+            const int err = mMotor.moveToPosition(SLOW_RETRACT_POSITION, FAST_RETRACT_SPEED, FAST_RETRACT_POWER);
+            if (err != 0)
+            {
+                LOG_ERR("Failed to start fast retract: %d", err);
+                mRetractState.phase = HomingPhase::IDLE;
+                mState = State::IDLE;
+            }
             return;
         }
-    }
-    else if (currentPosition.value() > FINAL_POSITION)
-    {
-        // Add some unit to ensure we fully retract
-        mMotor.setPosition(currentPosition.value() + EXTRA_UNITS);
 
-        constexpr int RETRACT_SPEED = 95;
-        constexpr uint8_t RETRACT_POWER = 75;
-        int err = mMotor.moveToPosition(FULL_RETRACT_POSITION, RETRACT_SPEED, RETRACT_POWER);
-        if (err)
-        {
-            LOG_ERR("Failed to retract: %d", err);
-            mState = State::IDLE;
-            return;
-        }
+        mRetractState.phase = HomingPhase::SEEK_STOP;
+        mRetractState.seekSteps = 0;
+        mRetractState.stallCount = 0;
+        mRetractState.lastReading = std::nullopt;
+        stepBottomHoming();
+        return;
     }
-    else if (currentPosition.value() < FINAL_POSITION)
+
+    if (mRetractState.phase == HomingPhase::FAST_RETRACT)
     {
-        // Final adjust to 0 position
-        constexpr int RETRACT_SPEED = 95;
-        constexpr uint8_t RETRACT_POWER = 100;
-        int err = mMotor.moveToPosition(FINAL_POSITION, RETRACT_SPEED, RETRACT_POWER);
-        if (err)
-        {
-            LOG_ERR("Failed to retract: %d", err);
-            mState = State::IDLE;
-            return;
-        }
+        mRetractState.phase = HomingPhase::SEEK_STOP;
+        mRetractState.seekSteps = 0;
+        mRetractState.stallCount = 0;
+        mRetractState.lastReading = std::nullopt;
+        stepBottomHoming();
+        return;
+    }
+
+    if (mRetractState.phase == HomingPhase::SEEK_STOP)
+    {
+        stepBottomHoming();
+        return;
+    }
+
+    if (mRetractState.phase != HomingPhase::BACKOFF)
+    {
+        LOG_ERR("Unexpected retract phase: %d", static_cast<int>(mRetractState.phase));
+        mRetractState.phase = HomingPhase::IDLE;
+        mState = State::IDLE;
+        return;
+    }
+
+    finishRetract();
+}
+
+void InsuBoxDevice::stepBottomHoming()
+{
+    constexpr float HOMING_STEP_UNITS = 2.0f;
+    constexpr float HOMING_BACKOFF_UNITS = 0.25f;
+    constexpr float HOMING_STALL_THRESHOLD = 20.0f; // 2.0 Gauss in 0.1 G scaled units
+    constexpr uint8_t HOMING_STALL_CONSECUTIVE = 2;
+    constexpr uint8_t MAX_HOMING_STEPS = 25;
+    constexpr int HOMING_SPEED = 95;
+    constexpr uint8_t HOMING_POWER = 75;
+    constexpr uint8_t BACKOFF_POWER = 100;
+
+    if (mState != State::RETRACTING || mRetractState.phase != HomingPhase::SEEK_STOP)
+    {
+        LOG_ERR("Invalid state for bottom homing: state=%d, phase=%d", static_cast<int>(mState.load()),
+                static_cast<int>(mRetractState.phase));
+        mRetractState.phase = HomingPhase::IDLE;
+        mState = State::IDLE;
+        return;
+    }
+
+    k_sleep(K_MSEC(50));
+    const auto reading = mPosSensor.readRawValues();
+    if (!reading.has_value())
+    {
+        LOG_ERR("Failed to read position sensors during homing");
+        mRetractState.phase = HomingPhase::IDLE;
+        mState = State::IDLE;
+        return;
+    }
+
+    if (mRetractState.lastReading.has_value())
+    {
+        const float delta = PosSensorMath::sensorDistance(*reading, *mRetractState.lastReading);
+        LOG_DBG("Homing step %u: sensor delta %.1f", mRetractState.seekSteps, static_cast<double>(delta));
+        mRetractState.stallCount = (delta < HOMING_STALL_THRESHOLD) ? (mRetractState.stallCount + 1) : 0;
+    }
+    mRetractState.lastReading = reading;
+
+    int err = 0;
+    if (mRetractState.stallCount >= HOMING_STALL_CONSECUTIVE)
+    {
+        LOG_INF("Bottom stop detected after %u homing steps", mRetractState.seekSteps);
+        mRetractState.phase = HomingPhase::BACKOFF;
+        err = mMotor.setPosition(-HOMING_BACKOFF_UNITS);
+        err = (err == 0) ? mMotor.moveToPosition(0.0f, HOMING_SPEED, BACKOFF_POWER) : err;
+    }
+    else if (mRetractState.seekSteps >= MAX_HOMING_STEPS)
+    {
+        LOG_ERR("Exceeded max homing steps (%u) without detecting bottom stop", MAX_HOMING_STEPS);
+        err = -ETIMEDOUT;
     }
     else
     {
-        constexpr float POSITION_TOLERANCE = 5.0f;
-        auto position = mPosSensor.getPosition();
-        if (!position.has_value())
+        mRetractState.seekSteps++;
+        err = mMotor.setPosition(HOMING_STEP_UNITS);
+        err = (err == 0) ? mMotor.moveToPosition(0.0f, HOMING_SPEED, HOMING_POWER) : err;
+    }
+
+    if (err != 0)
+    {
+        LOG_ERR("Bottom homing failed: %d", err);
+        mRetractState.phase = HomingPhase::IDLE;
+        mState = State::IDLE;
+    }
+}
+
+void InsuBoxDevice::finishRetract()
+{
+    constexpr float POSITION_TOLERANCE = 5.0f;
+    constexpr uint8_t MAX_RETRACT_RETRIES = 2;
+
+    if (mState != State::RETRACTING || mRetractState.phase != HomingPhase::BACKOFF)
+    {
+        LOG_ERR("Invalid state for finishRetract: state=%d, phase=%d", static_cast<int>(mState.load()),
+                static_cast<int>(mRetractState.phase));
+        mRetractState.phase = HomingPhase::IDLE;
+        mState = State::IDLE;
+        return;
+    }
+
+    mRetractState.phase = HomingPhase::IDLE;
+    const auto position = mPosSensor.getPosition();
+    if (!position.has_value())
+    {
+        LOG_DBG("Position sensor not calibrated, starting calibration");
+        mCalState = {};
+        mState = State::CAL_SENSOR;
+        k_work_reschedule(&mCalSensorTask.work, K_NO_WAIT);
+    }
+    else if (position.value() > POSITION_TOLERANCE)
+    {
+        if (mRetractState.retries >= MAX_RETRACT_RETRIES)
         {
-            LOG_DBG("Position sensor not calibrated, starting calibration");
-            mState = State::CAL_SENSOR;
-            k_work_reschedule(&mCalSensorTask.work, K_NO_WAIT);
+            LOG_ERR("Sensor position %.2f still not retracted after %u retries; aborting",
+                    static_cast<double>(position.value()), mRetractState.retries);
+            mState = State::IDLE;
+            return;
         }
-        else if (position.value() > POSITION_TOLERANCE)
+        mRetractState.retries++;
+        LOG_WRN("Sensor position %.2f is not fully retracted (retry %u). Updating motor position to match.",
+                static_cast<double>(position.value()), mRetractState.retries);
+        mMotor.setPosition(position.value());
+        k_work_reschedule(&mRetractTask.work, K_NO_WAIT);
+    }
+    else
+    {
+        LOG_DBG("Retract completed");
+        mState = State::IDLE;
+    }
+}
+
+bool InsuBoxDevice::isCalibrationStalled(int posIndex, const PosSensorReading &reading)
+{
+    constexpr int CAL_FLAT_MIN_POS = 5;
+    constexpr float CAL_FLAT_THRESHOLD = 8.0f; // 0.8 Gauss in 0.1 G scaled units
+    constexpr uint8_t CAL_FLAT_LIMIT = 4;
+
+    if (posIndex < 0 || posIndex > CONFIG_IB_PUMP_RESERVOIR_VOLUME)
+    {
+        LOG_ERR("Calibration position index out of bounds: %d", posIndex);
+        return true;
+    }
+
+    bool stalled = false;
+    if (mCalState.lastReading.has_value() && posIndex >= CAL_FLAT_MIN_POS)
+    {
+        const float delta = PosSensorMath::sensorDistance(reading, *mCalState.lastReading);
+        if (delta < CAL_FLAT_THRESHOLD)
         {
-            LOG_WRN("Sensor position %.2f is not fully retracted. Updating motor position to match.",
-                    static_cast<double>(position.value()));
-            mMotor.setPosition(position.value());
-            k_work_reschedule(&mRetractTask.work, K_NO_WAIT);
+            mCalState.flatCount++;
+            LOG_WRN("Calibration flat reading #%u at pos %d (delta %.1f)", mCalState.flatCount, posIndex,
+                    static_cast<double>(delta));
+            stalled = (mCalState.flatCount >= CAL_FLAT_LIMIT);
         }
         else
         {
-            LOG_DBG("Retract completed");
-            mState = State::IDLE;
+            mCalState.flatCount = 0;
         }
     }
+    mCalState.lastReading = reading;
+    return stalled;
 }
 
 void InsuBoxDevice::calSensorTask()
@@ -295,8 +420,7 @@ void InsuBoxDevice::calSensorTask()
         return;
     }
 
-    // This will build the LUT for the position sensor
-    auto position = mMotor.getPosition();
+    const auto position = mMotor.getPosition();
     if (!position.has_value())
     {
         LOG_ERR("Failed to get position from motor, cannot calibrate");
@@ -304,33 +428,48 @@ void InsuBoxDevice::calSensorTask()
         return;
     }
 
+    const int posIndex = static_cast<int>(std::lround(position.value()));
+    if (posIndex < 0 || posIndex > CONFIG_IB_PUMP_RESERVOIR_VOLUME)
+    {
+        LOG_ERR("Calibration position index out of bounds: %d", posIndex);
+        mState = State::IDLE;
+        return;
+    }
+
     k_sleep(K_MSEC(100)); // Wait for motor to stabilize
-    if (!mPosSensor.storePositionToLUT(static_cast<int>(position.value())))
+    const auto reading = mPosSensor.readRawValues();
+    if (!reading.has_value() || isCalibrationStalled(posIndex, *reading))
+    {
+        LOG_ERR("Plunger stalled or sensor failed during calibration at pos %d; aborting", posIndex);
+        mState = State::IDLE;
+        return;
+    }
+
+    if (!mPosSensor.storePositionToLUT(posIndex))
     {
         LOG_ERR("Failed to store position to LUT");
         mState = State::IDLE;
         return;
     }
 
-    // Increment motor pos until we reach the end of reservoir
     constexpr float STEP_SIZE = 1.0f; // TODO: Get increment val from sensor config
     constexpr int SPEED = 90;         // Speed for calibration
     constexpr int POWER = 100;        // Power for calibration
 
-    if (position.value() >= CONFIG_IB_PUMP_RESERVOIR_VOLUME)
+    if (posIndex >= CONFIG_IB_PUMP_RESERVOIR_VOLUME)
     {
         LOG_DBG("Reached maximum position, calibration complete");
+        mRetractState = {};
         mState = State::RETRACTING;
         k_work_reschedule(&mRetractTask.work, K_NO_WAIT);
         return;
     }
 
-    int err = mMotor.deliver(STEP_SIZE, SPEED, POWER);
-    if (err)
+    const int err = mMotor.deliver(STEP_SIZE, SPEED, POWER);
+    if (err != 0)
     {
         LOG_ERR("Failed to deliver during calibration: %d", err);
         mState = State::IDLE;
-        return;
     }
 }
 

@@ -1,6 +1,5 @@
 #include <cmath>
 #include <pump/insubox/motor/Motor.h>
-#include <string>
 
 #define LOG_LEVEL LOG_LEVEL_DBG
 #include <zephyr/logging/log.h>
@@ -14,7 +13,7 @@ namespace
 #ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_M3_1_298
     constexpr auto INTERVAL_MAX = (15000000 / STEPPER_MICRO_STEP);
     constexpr auto INTERVAL_MIN = (750000 / STEPPER_MICRO_STEP);
-    constexpr auto FULL_STEPS_PER_UNIT = 1144;
+    constexpr auto FULL_STEPS_PER_UNIT = 1090;
     constexpr auto STEPS_PER_UNIT = (STEPPER_MICRO_STEP * FULL_STEPS_PER_UNIT);
 #elif defined(CONFIG_IB_PUMP_INSUBOX_MOTOR_M3_1_50)
 #warn "This motor is very likely to skip steps, use only for testing!"
@@ -22,14 +21,15 @@ namespace
     // properly, but that is unlikely. For now we go with the slower 1:298 motor
     constexpr auto INTERVAL_MAX = (90000000 / STEPPER_MICRO_STEP);
     constexpr auto INTERVAL_MIN = (500000 / STEPPER_MICRO_STEP);
-    constexpr auto FULL_STEPS_PER_UNIT = 192;
+    constexpr auto FULL_STEPS_PER_UNIT = 183;
     constexpr auto STEPS_PER_UNIT = (STEPPER_MICRO_STEP * FULL_STEPS_PER_UNIT);
 #else
 #error "No motor configuration selected"
 #endif
 
-    constexpr char settingsSubKey[] = "ib";
-    constexpr char settingsPlungerPosKey[] = "plPos";
+    constexpr char SETTINGS_SUB_KEY[] = "ib";
+    constexpr char SETTINGS_PLUNGER_POS_KEY[] = "plPos";
+    constexpr char SETTINGS_PLUNGER_POS_FULL_KEY[] = "ib/plPos";
 }
 
 Motor::Motor(IMotorCallback &callback) : mCallback(callback)
@@ -49,13 +49,22 @@ Motor::Motor(IMotorCallback &callback) : mCallback(callback)
         LOG_ERR("Stepper driver not ready");
     }
 
+    // Ensure the stepper timing counter is halted before registering callbacks
+    // or configuring the step interval (ESP32 counter driver leaves the timer
+    // running after init).
+    int stopErr = stepper_ctrl_stop(mStepperCtrlDev);
+    if (stopErr != 0)
+    {
+        LOG_WRN("Failed to stop stepper controller during init: %d", stopErr);
+    }
+
     stepper_ctrl_set_event_cb(mStepperCtrlDev, ctrlCallback, this);
     stepper_set_event_cb(mStepperDrvDev, drvCallback, this);
     stepper_set_micro_step_res(mStepperDrvDev, STEPPER_MICRO_STEP);
 
     settings_subsys_init();
     settings_load_subtree_direct(
-        settingsSubKey,
+        SETTINGS_SUB_KEY,
         [](const char *key, size_t len, settings_read_cb read_cb, void *cb_arg, void *param) {
             return static_cast<Motor *>(param)->loadCb(key, len, read_cb, cb_arg, param);
         },
@@ -130,7 +139,8 @@ int Motor::setPosition(float position)
 {
     LOG_INF("Setting position to %.2f", static_cast<double>(position));
 
-    int err = stepper_ctrl_set_reference_position(mStepperCtrlDev, static_cast<int32_t>(round(position * STEPS_PER_UNIT)));
+    int err =
+        stepper_ctrl_set_reference_position(mStepperCtrlDev, static_cast<int32_t>(round(position * STEPS_PER_UNIT)));
     if (err)
     {
         LOG_ERR("Failed to set reference position: %d", err);
@@ -138,8 +148,11 @@ int Motor::setPosition(float position)
     }
 
     mCurrentPosition = position;
-    std::string key = std::string(settingsSubKey) + "/" + settingsPlungerPosKey;
-    settings_save_one(key.c_str(), &mCurrentPosition, sizeof(mCurrentPosition));
+    int saveErr = settings_save_one(SETTINGS_PLUNGER_POS_FULL_KEY, &position, sizeof(position));
+    if (saveErr < 0)
+    {
+        LOG_ERR("Failed to save plunger position to settings: %d", saveErr);
+    }
     return 0;
 }
 
@@ -246,9 +259,13 @@ void Motor::ctrlCallback(const struct device *dev, enum stepper_ctrl_event event
     }
     else
     {
-        motor->mCurrentPosition = static_cast<float>(stepperPos) / STEPS_PER_UNIT;
-        std::string key = std::string(settingsSubKey) + "/" + settingsPlungerPosKey;
-        settings_save_one(key.c_str(), &motor->mCurrentPosition, sizeof(motor->mCurrentPosition));
+        float newPosition = static_cast<float>(stepperPos) / STEPS_PER_UNIT;
+        motor->mCurrentPosition = newPosition;
+        int saveErr = settings_save_one(SETTINGS_PLUNGER_POS_FULL_KEY, &newPosition, sizeof(newPosition));
+        if (saveErr < 0)
+        {
+            LOG_ERR("Failed to save plunger position to settings: %d", saveErr);
+        }
     }
 
     switch (event)
@@ -306,15 +323,15 @@ void Motor::drvCallback(const struct device *dev, enum stepper_event event, void
 int Motor::loadCb(const char *key, size_t len, settings_read_cb read_cb, void *cb_arg, void *param)
 {
     // Load the settings from the settings subsystem
-    if (strcmp(key, settingsPlungerPosKey) == 0)
+    if (strcmp(key, SETTINGS_PLUNGER_POS_KEY) == 0)
     {
         LOG_DBG("Loading plunger position");
-        float position;
-        int len = read_cb(cb_arg, &position, sizeof(position));
-        if (len != sizeof(position))
+        float position = 0.0f;
+        ssize_t readLen = read_cb(cb_arg, &position, sizeof(position));
+        if (readLen != static_cast<ssize_t>(sizeof(position)))
         {
-            LOG_ERR("Failed to read plunger position from settings");
-            return -1;
+            LOG_ERR("Failed to read plunger position from settings: %d", static_cast<int>(readLen));
+            return -EIO;
         }
         setPosition(position);
     }
