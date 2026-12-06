@@ -264,8 +264,7 @@ void InsuBoxDevice::startRetract()
     if (mPosSensor.isCalibrated())
     {
         const std::optional<float> sensorPosition = mPosSensor.getPosition();
-        if (sensorPosition.has_value() &&
-            (!currentPosition.has_value() || sensorPosition.value() > currentPosition.value()))
+        if (sensorPosition.has_value())
         {
             LOG_INF("Syncing motor position to sensor position %.2f for retract",
                     static_cast<double>(sensorPosition.value()));
@@ -364,7 +363,7 @@ void InsuBoxDevice::stepBottomHoming()
 
 void InsuBoxDevice::finishRetract()
 {
-    constexpr float POSITION_TOLERANCE = 5.0f;
+    constexpr float POSITION_TOLERANCE = 1.5f;
     constexpr uint8_t MAX_RETRACT_RETRIES = 2;
 
     if (mState != State::RETRACTING || mRetractState.phase != HomingPhase::BACKOFF)

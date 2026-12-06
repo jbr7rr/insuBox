@@ -31,6 +31,18 @@ namespace
     constexpr uint8_t RAMP_STEPS = 8;
     constexpr int RAMP_STEP_INTERVAL_MS = 20;
 
+    // DRV8428 resets its internal indexer to the 45 deg home state whenever nSLEEP goes low
+    // (stepper_disable()). Aligning commanded steps and target positions to a full 4-full-step
+    // electrical cycle prevents systematic +/-1 full-step rotor slip on every wake-up.
+    constexpr int32_t INDEXER_CYCLE_STEPS = 4 * static_cast<int32_t>(STEPPER_MICRO_STEP);
+    static_assert(INDEXER_CYCLE_STEPS > 0, "Indexer cycle step count must be positive");
+
+    int32_t unitsToAlignedSteps(float units)
+    {
+        const double rawCycles = (static_cast<double>(units) * STEPS_PER_UNIT) / INDEXER_CYCLE_STEPS;
+        return static_cast<int32_t>(std::llround(rawCycles)) * INDEXER_CYCLE_STEPS;
+    }
+
     constexpr char SETTINGS_SUB_KEY[] = "ib";
     constexpr char SETTINGS_PLUNGER_POS_KEY[] = "plPos";
     constexpr char SETTINGS_PLUNGER_POS_FULL_KEY[] = "ib/plPos";
@@ -92,8 +104,16 @@ Motor::~Motor()
 
 int Motor::deliver(float units, uint8_t speed, uint8_t powerPct)
 {
-    if (units < 0)
+    if (!std::isfinite(units) || units <= 0.0f)
     {
+        LOG_ERR("Invalid delivery units: %.4f", static_cast<double>(units));
+        return -EINVAL;
+    }
+
+    const int32_t steps = unitsToAlignedSteps(units);
+    if (steps <= 0)
+    {
+        LOG_ERR("Delivery units %.4f quantize to zero steps", static_cast<double>(units));
         return -EINVAL;
     }
 
@@ -103,9 +123,8 @@ int Motor::deliver(float units, uint8_t speed, uint8_t powerPct)
         return err;
     }
 
-    int steps = static_cast<int>(round(units * STEPS_PER_UNIT));
-
-    LOG_INF("Delivering %.2f units at speed %d with power %d%%", static_cast<double>(units), speed, powerPct);
+    LOG_INF("Delivering %.2f units (%d steps) at speed %d with power %d%%", static_cast<double>(units), steps, speed,
+            powerPct);
     err = stepper_ctrl_move_by(mStepperCtrlDev, steps);
     if (err)
     {
@@ -122,13 +141,20 @@ int Motor::deliver(float units, uint8_t speed, uint8_t powerPct)
 
 int Motor::moveToPosition(float units, uint8_t speed, uint8_t powerPct)
 {
+    if (!std::isfinite(units))
+    {
+        LOG_ERR("Invalid target position");
+        return -EINVAL;
+    }
+
     int err = prepareForMove(speed, powerPct);
     if (err)
     {
         return err;
     }
 
-    err = stepper_ctrl_move_to(mStepperCtrlDev, static_cast<int32_t>(round(units * STEPS_PER_UNIT)));
+    const int32_t targetSteps = unitsToAlignedSteps(units);
+    err = stepper_ctrl_move_to(mStepperCtrlDev, targetSteps);
     if (err)
     {
         LOG_ERR("Failed to move motor: %d", err);
@@ -159,18 +185,26 @@ void Motor::stop()
 
 int Motor::setPosition(float position)
 {
-    LOG_INF("Setting position to %.2f", static_cast<double>(position));
+    if (!std::isfinite(position))
+    {
+        LOG_ERR("Invalid position value");
+        return -EINVAL;
+    }
 
-    int err =
-        stepper_ctrl_set_reference_position(mStepperCtrlDev, static_cast<int32_t>(round(position * STEPS_PER_UNIT)));
+    const int32_t alignedSteps = unitsToAlignedSteps(position);
+    const float alignedPosition = static_cast<float>(alignedSteps) / STEPS_PER_UNIT;
+    LOG_INF("Setting position to %.2f (aligned %.4f, %d steps)", static_cast<double>(position),
+            static_cast<double>(alignedPosition), alignedSteps);
+
+    int err = stepper_ctrl_set_reference_position(mStepperCtrlDev, alignedSteps);
     if (err)
     {
         LOG_ERR("Failed to set reference position: %d", err);
         return err;
     }
 
-    mCurrentPosition = position;
-    int saveErr = settings_save_one(SETTINGS_PLUNGER_POS_FULL_KEY, &position, sizeof(position));
+    mCurrentPosition = alignedPosition;
+    int saveErr = settings_save_one(SETTINGS_PLUNGER_POS_FULL_KEY, &alignedPosition, sizeof(alignedPosition));
     if (saveErr < 0)
     {
         LOG_ERR("Failed to save plunger position to settings: %d", saveErr);

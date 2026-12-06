@@ -5,6 +5,7 @@
 
 #include <cmath>
 #include <cstdint>
+#include <limits>
 
 #include "mocks/FakeMotorHardware.h"
 #include "mocks/MockMotorCallback.h"
@@ -14,10 +15,17 @@ using namespace ::testing;
 namespace
 {
     constexpr int STEPS_PER_UNIT_1_298 = 1090;
+    constexpr int INDEXER_CYCLE_STEPS = 4 * static_cast<int>(STEPPER_MICRO_STEP_1);
     constexpr uint64_t INTERVAL_MIN_NS = 750000;
     constexpr uint64_t INTERVAL_MAX_NS = 15000000;
     constexpr uint64_t RAMP_START_INTERVAL_NS = 2 * INTERVAL_MIN_NS;
     constexpr uint8_t RAMP_STEPS = 8;
+
+    int32_t expectedAlignedSteps(float units)
+    {
+        const double rawCycles = (static_cast<double>(units) * STEPS_PER_UNIT_1_298) / INDEXER_CYCLE_STEPS;
+        return static_cast<int32_t>(std::llround(rawCycles)) * INDEXER_CYCLE_STEPS;
+    }
 
     class MotorTest : public ::testing::Test
     {
@@ -55,19 +63,33 @@ namespace
 
     TEST_F(MotorTest, SetPosition_Should_UpdateReferenceAndPersistAcrossReinstantiation)
     {
+        const int32_t expectedSteps = expectedAlignedSteps(42.5f);
+        const float expectedPos = static_cast<float>(expectedSteps) / STEPS_PER_UNIT_1_298;
+        ASSERT_EQ(expectedSteps % INDEXER_CYCLE_STEPS, 0);
+
         {
             Motor motor{mCallback};
             EXPECT_EQ(motor.setPosition(42.5f), 0);
             ASSERT_TRUE(motor.getPosition().has_value());
-            EXPECT_FLOAT_EQ(motor.getPosition().value(), 42.5f);
-            EXPECT_EQ(mHw.getActualPosition(), static_cast<int32_t>(std::round(42.5f * STEPS_PER_UNIT_1_298)));
+            EXPECT_FLOAT_EQ(motor.getPosition().value(), expectedPos);
+            EXPECT_EQ(mHw.getActualPosition(), expectedSteps);
         }
 
         mHw.reset();
         Motor reloaded{mCallback};
         ASSERT_TRUE(reloaded.getPosition().has_value());
-        EXPECT_FLOAT_EQ(reloaded.getPosition().value(), 42.5f);
-        EXPECT_EQ(mHw.getActualPosition(), static_cast<int32_t>(std::round(42.5f * STEPS_PER_UNIT_1_298)));
+        EXPECT_FLOAT_EQ(reloaded.getPosition().value(), expectedPos);
+        EXPECT_EQ(mHw.getActualPosition(), expectedSteps);
+    }
+
+    TEST_F(MotorTest, SetPosition_Should_RejectNonFiniteValues)
+    {
+        Motor motor{mCallback};
+
+        EXPECT_EQ(motor.setPosition(std::numeric_limits<float>::quiet_NaN()), -EINVAL);
+        EXPECT_EQ(motor.setPosition(std::numeric_limits<float>::infinity()), -EINVAL);
+        EXPECT_EQ(motor.setPosition(-std::numeric_limits<float>::infinity()), -EINVAL);
+        EXPECT_FALSE(motor.getPosition().has_value());
     }
 
     TEST_F(MotorTest, Deliver_Should_RejectWhenPositionNotSet)
@@ -85,6 +107,10 @@ namespace
         ASSERT_EQ(motor.setPosition(0.0f), 0);
 
         EXPECT_EQ(motor.deliver(-1.0f, 50, 100), -EINVAL);
+        EXPECT_EQ(motor.deliver(0.0f, 50, 100), -EINVAL);
+        EXPECT_EQ(motor.deliver(0.001f, 50, 100), -EINVAL); // quantizes to 0 steps
+        EXPECT_EQ(motor.deliver(std::numeric_limits<float>::quiet_NaN(), 50, 100), -EINVAL);
+        EXPECT_EQ(motor.deliver(std::numeric_limits<float>::infinity(), 50, 100), -EINVAL);
         EXPECT_EQ(motor.deliver(1.0f, 0, 100), -EINVAL);
         EXPECT_EQ(motor.deliver(1.0f, 101, 100), -EINVAL);
         EXPECT_EQ(motor.deliver(1.0f, 50, 0), -EINVAL);
@@ -101,7 +127,8 @@ namespace
         EXPECT_EQ(motor.deliver(1.0f, 90, 100), 0);
         EXPECT_EQ(fake_stepper_driver_enable_fake.call_count, 1U);
         EXPECT_EQ(fake_stepper_ctrl_move_by_fake.call_count, 1U);
-        EXPECT_EQ(fake_stepper_ctrl_move_by_fake.arg1_val, STEPS_PER_UNIT_1_298);
+        EXPECT_EQ(fake_stepper_ctrl_move_by_fake.arg1_val, expectedAlignedSteps(1.0f));
+        EXPECT_EQ(fake_stepper_ctrl_move_by_fake.arg1_val % INDEXER_CYCLE_STEPS, 0);
         EXPECT_GE(mHw.getMoveTimestampMs() - mHw.getEnableTimestampMs(), 25);
 
         const auto pwmHistory = mHw.getPwmPulseCyclesHistory();
@@ -113,6 +140,46 @@ namespace
         const uint64_t expectedInterval = INTERVAL_MIN_NS + ((INTERVAL_MAX_NS - INTERVAL_MIN_NS) * 10) / 100;
         ASSERT_EQ(intervals.size(), 1U);
         EXPECT_EQ(intervals[0], expectedInterval);
+    }
+
+    TEST_F(MotorTest, Deliver_Should_AlignStepsToIndexerCycle)
+    {
+        Motor motor{mCallback};
+        ASSERT_EQ(motor.setPosition(0.0f), 0);
+
+        EXPECT_EQ(motor.deliver(0.25f, 5, 100), 0);
+        EXPECT_EQ(fake_stepper_ctrl_move_by_fake.arg1_val, 272); // 0.25 * 1090 = 272.5 -> 272 (mod 4 == 0)
+        EXPECT_EQ(fake_stepper_ctrl_move_by_fake.arg1_val % INDEXER_CYCLE_STEPS, 0);
+
+        EXPECT_EQ(motor.deliver(0.012f, 5, 100), 0);
+        EXPECT_EQ(fake_stepper_ctrl_move_by_fake.arg1_val, 12); // 0.012 * 1090 = 13.08 -> 12 (mod 4 == 0)
+        EXPECT_EQ(fake_stepper_ctrl_move_by_fake.arg1_val % INDEXER_CYCLE_STEPS, 0);
+    }
+
+    TEST_F(MotorTest, MoveToPosition_Should_AlignTargetsWithoutCumulativeScaleErrorAndRejectNonFinite)
+    {
+        Motor motor{mCallback};
+        ASSERT_EQ(motor.setPosition(0.0f), 0);
+
+        EXPECT_EQ(motor.moveToPosition(std::numeric_limits<float>::quiet_NaN(), 70, 100), -EINVAL);
+        EXPECT_EQ(motor.moveToPosition(std::numeric_limits<float>::infinity(), 70, 100), -EINVAL);
+        EXPECT_EQ(fake_stepper_ctrl_move_to_fake.call_count, 0U);
+
+        // Odd/even unit targets alternate 1092 / 1088 deltas while staying aligned to 4-step cycles.
+        EXPECT_EQ(motor.moveToPosition(1.0f, 70, 100), 0);
+        EXPECT_EQ(fake_stepper_ctrl_move_to_fake.arg1_val, 1092);
+
+        EXPECT_EQ(motor.moveToPosition(2.0f, 70, 100), 0);
+        EXPECT_EQ(fake_stepper_ctrl_move_to_fake.arg1_val, 2180);
+
+        EXPECT_EQ(motor.moveToPosition(3.0f, 70, 100), 0);
+        EXPECT_EQ(fake_stepper_ctrl_move_to_fake.arg1_val, 3272);
+
+        EXPECT_EQ(motor.moveToPosition(-0.25f, 70, 100), 0);
+        EXPECT_EQ(fake_stepper_ctrl_move_to_fake.arg1_val, -272);
+
+        EXPECT_EQ(motor.moveToPosition(300.0f, 70, 100), 0);
+        EXPECT_EQ(fake_stepper_ctrl_move_to_fake.arg1_val, 300 * STEPS_PER_UNIT_1_298);
     }
 
     TEST_F(MotorTest, MoveToPosition_HighSpeed_Should_RampThroughWorkSchedulerToTarget)
