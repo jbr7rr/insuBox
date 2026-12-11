@@ -1,0 +1,46 @@
+description: InsuBox TI DRV8428 stepper motor driver
+
+compatible: "insubox,drv8428"
+
+include: base.yaml
+
+properties:
+  sleep-gpios:
+    type: phandle-array
+    required: true
+    description: nSLEEP control pin (active low puts DRV8428 into sleep mode).
+
+  en-gpios:
+    type: phandle-array
+    required: true
+    description: EN drive pin connected to DRV8428 EN/nFAULT through series resistor.
+
+  fault-gpios:
+    type: phandle-array
+    required: true
+    description: EN/nFAULT sense input pin (active low when DRV8428 asserts fault).
+
+  m0-gpios:
+    type: phandle-array
+    required: true
+    description: M0 microstep mode select pin.
+
+  m1-gpios:
+    type: phandle-array
+    required: true
+    description: M1 microstep mode select pin.
+
+  step-gpios:
+    type: phandle-array
+    required: true
+    description: STEP rising-edge pulse output pin.
+
+  dir-gpios:
+    type: phandle-array
+    required: true
+    description: DIR direction output pin.
+
+  pwms:
+    type: phandle-array
+    required: true
+    description: PWM channel driving the VREF RC filter for winding current regulation.
