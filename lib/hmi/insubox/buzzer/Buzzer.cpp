@@ -3,6 +3,14 @@
 
 LOG_MODULE_REGISTER(buzzer, LOG_LEVEL_DBG);
 
+namespace
+{
+    constexpr uint32_t NS_PER_SEC = 1000000000UL;
+    constexpr uint32_t SILENCE_PERIOD_NS = 1000000UL; // 1 kHz; safely within 16-bit MCPWM timer range
+    constexpr int MIN_FREQUENCY_HZ = 20;
+    constexpr int MAX_FREQUENCY_HZ = 20000;
+} // namespace
+
 Buzzer::Buzzer() : mPwmBuzzer(PWM_DT_SPEC_GET_OR(DT_ALIAS(pwm_buzzer), {0}))
 {
     if (!device_is_ready(mPwmBuzzer.dev))
@@ -32,22 +40,48 @@ void Buzzer::playTune(const Tune *tune, float volume)
     mVolume = (volume < 0.0f) ? 0.0f : (volume > 1.0f) ? 1.0f : volume;
     mCurrentTune = tune;
     mNoteIndex = 0;
-    k_work_schedule(&mWork, K_NO_WAIT);
+    int ret = k_work_schedule(&mWork, K_NO_WAIT);
+    if (ret < 0)
+    {
+        LOG_ERR("Failed to schedule buzzer work (%d)", ret);
+    }
 }
 
 void Buzzer::stop()
 {
-    k_work_cancel_delayable(&mWork);
-    pwm_set_dt(&mPwmBuzzer, 1000000000UL, 0);
+    if (!device_is_ready(mPwmBuzzer.dev))
+    {
+        LOG_ERR("PWM device not ready");
+        return;
+    }
+
+    (void)k_work_cancel_delayable(&mWork);
+    int ret = pwm_set_dt(&mPwmBuzzer, SILENCE_PERIOD_NS, 0);
+    if (ret < 0)
+    {
+        LOG_ERR("Failed to silence buzzer PWM (%d)", ret);
+    }
 }
 
 void Buzzer::workHandler(struct k_work *work)
 {
+    if (!work)
+    {
+        LOG_ERR("Invalid work pointer");
+        return;
+    }
+
     Buzzer *self = CONTAINER_OF(work, Buzzer, mWork);
 
     if (!self->mCurrentTune)
     {
         LOG_ERR("No tune to play");
+        return;
+    }
+
+    if (!device_is_ready(self->mPwmBuzzer.dev))
+    {
+        LOG_ERR("PWM device not ready");
         return;
     }
 
@@ -59,16 +93,24 @@ void Buzzer::workHandler(struct k_work *work)
         return;
     }
 
-    uint32_t period_ns = 1000000000UL;
-    uint32_t pulse_ns = 0;
-    if (note.frequency > 20 && note.frequency < 20000)
+    uint32_t periodNs = SILENCE_PERIOD_NS;
+    uint32_t pulseNs = 0;
+    if (note.frequency > MIN_FREQUENCY_HZ && note.frequency < MAX_FREQUENCY_HZ)
     {
-        period_ns = 1000000000UL / note.frequency;
-        pulse_ns = static_cast<uint32_t>(period_ns * 0.5f * self->mVolume);
+        periodNs = NS_PER_SEC / static_cast<uint32_t>(note.frequency);
+        pulseNs = static_cast<uint32_t>(periodNs * 0.5f * self->mVolume);
     }
 
-    pwm_set_dt(&self->mPwmBuzzer, period_ns, pulse_ns);
+    int ret = pwm_set_dt(&self->mPwmBuzzer, periodNs, pulseNs);
+    if (ret < 0)
+    {
+        LOG_ERR("Failed to set buzzer PWM (%d)", ret);
+    }
     self->mNoteIndex++;
 
-    k_work_schedule(&self->mWork, K_MSEC(note.duration_ms));
+    ret = k_work_schedule(&self->mWork, K_MSEC(note.duration_ms));
+    if (ret < 0)
+    {
+        LOG_ERR("Failed to schedule next buzzer note (%d)", ret);
+    }
 }

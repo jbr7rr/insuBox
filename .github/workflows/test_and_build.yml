@@ -12,7 +12,7 @@ on:
 jobs:
   test_and_build:
     runs-on: ubuntu-24.04
-    container: ghcr.io/zephyrproject-rtos/ci:v0.29.1
+    container: ghcr.io/zephyrproject-rtos/ci:v0.29.4
     env:
       CMAKE_PREFIX_PATH: /opt/toolchains
     steps:
