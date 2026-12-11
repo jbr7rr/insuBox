@@ -1,5 +1,10 @@
 #include <pump/insubox/motor/Motor.h>
 
+#ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_DRV8428
+#include <pump/insubox/motor/CounterStepTimer.h>
+#include <pump/insubox/motor/Drv8428Driver.h>
+#endif
+
 #include <cmath>
 #include <cstring>
 #include <errno.h>
@@ -64,6 +69,22 @@ namespace
     constexpr char SETTINGS_PLUNGER_POS_KEY[] = "plPos";
     constexpr char SETTINGS_PLUNGER_POS_FULL_KEY[] = "ib/plPos";
 } // namespace
+
+#ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_DRV8428
+Motor::Motor(IMotorCallback &callback) : Motor(callback, getDefaultDriver(*this), getDefaultTimer(*this)) {}
+
+IStepperDriver &Motor::getDefaultDriver(IStepperDriverCallback &callback)
+{
+    static Drv8428Driver instance{DRV8428_DT_CONFIG_GET(DT_ALIAS(motor_drv)), callback};
+    return instance;
+}
+
+IStepTimer &Motor::getDefaultTimer(IStepTimerCallback &callback)
+{
+    static CounterStepTimer instance{DEVICE_DT_GET(DT_ALIAS(motor_timer)), callback};
+    return instance;
+}
+#endif
 
 Motor::Motor(IMotorCallback &callback, IStepperDriver &driver, IStepTimer &timer)
     : mCallback(callback), mDriver(driver), mTimer(timer)

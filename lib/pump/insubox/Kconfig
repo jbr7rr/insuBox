@@ -4,8 +4,10 @@ choice IB_PUMP_TYPE
 config IB_PUMP_INSUBOX
 	bool "InsuBox DIY pump"
 	select IB_PUMP_INSUBOX_MOTOR
+	select IB_PUMP_INSUBOX_MOTOR_DRV8428
+	imply GPIO
+	imply COUNTER
 	imply PWM
-	imply STEPPER
 	imply SENSOR
 	imply I2C
 	imply TMAG5273
@@ -34,6 +36,15 @@ config IB_PUMP_INSUBOX_MOTOR
 	  Enables the InsuBox stepper motor driver wrapper (Motor).
 
 if IB_PUMP_INSUBOX_MOTOR
+
+config IB_PUMP_INSUBOX_MOTOR_DRV8428
+	bool "InsuBox direct DRV8428 and counter motor hardware backend"
+	imply GPIO
+	imply COUNTER
+	imply PWM
+	help
+	  Enables the direct GPIO/PWM DRV8428 driver (Drv8428Driver) and Zephyr
+	  counter step timer (CounterStepTimer) for Motor.
 
 choice IB_PUMP_INSUBOX_MOTOR_SPEC
 	prompt "InsuBox motor specification"
