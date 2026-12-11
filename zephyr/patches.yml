@@ -1,0 +1,14 @@
+patches:
+  - path: zephyr/tmag5273-add-wakeup-delay.patch
+    sha256sum: 8aeeda2fe9c7ca206b15e5d3be7754828a0ad897659aa3b5ef7768c2274e04ca
+    module: zephyr
+    author: jbr7rr
+    email: jbr7rr@users.noreply.github.com
+    date: 2026-12-11
+    upstreamable: true
+    comments: |
+      Wait TMAG5273_T_START_SLEEP_US (50 us) after sending the I2C wake-up
+      frame in tmag5273_wake_up() so subsequent register writes during
+      PM_DEVICE_ACTION_RESUME do not get NACKed while the sensor is still
+      transitioning from SLEEP to STANDBY mode.
+      Tracked in https://github.com/jbr7rr/insuBox/issues/8.
