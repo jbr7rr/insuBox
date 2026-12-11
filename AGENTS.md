@@ -145,7 +145,7 @@ HmiService mHmiService{mEventDispatcher, mMockHmiDevice};
 
 ### Updating Dependencies
 
-- Update the revision in `west.yml`, run `west update`, and verify both `west build` and `west twister -T tests --integration`.
+- Update the revision in `west.yml`, run `west update`, re-apply workspace patches with `west patch apply` (defined in `zephyr/patches.yml`), and verify both `west build` and `west twister -T tests --integration`.
 
 ### Memory Analysis & Debugging
 

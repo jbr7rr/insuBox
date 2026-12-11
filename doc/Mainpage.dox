@@ -29,6 +29,7 @@ Initial target features:
 west init -l .
 cd ..
 west update
+west patch apply
 \endverbatim
 
 - Build the project for your target board, for example:
