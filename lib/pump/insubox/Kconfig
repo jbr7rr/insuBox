@@ -30,8 +30,6 @@ endif
 config IB_PUMP_INSUBOX_MOTOR
 	bool "InsuBox stepper motor controller"
 	depends on IB_PUMP
-	imply PWM
-	imply STEPPER
 	help
 	  Enables the InsuBox stepper motor driver wrapper (Motor).
 

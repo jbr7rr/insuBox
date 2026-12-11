@@ -1,5 +1,8 @@
-#include <cmath>
 #include <pump/insubox/motor/Motor.h>
+
+#include <cmath>
+#include <cstring>
+#include <errno.h>
 
 #define LOG_LEVEL LOG_LEVEL_DBG
 #include <zephyr/logging/log.h>
@@ -9,33 +12,47 @@ LOG_MODULE_REGISTER(ib_motor);
 namespace
 {
     // Motor settings, for motor: m3, ratio 1:298
-    constexpr auto STEPPER_MICRO_STEP = STEPPER_MICRO_STEP_1;
+    constexpr MicrostepMode STEPPER_MICRO_STEP = MicrostepMode::Full;
+    constexpr uint32_t MICRO_STEP_VALUE = static_cast<uint32_t>(STEPPER_MICRO_STEP);
+    static_assert(MICRO_STEP_VALUE > 0U, "Microstep value must be positive");
+
 #ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_M3_1_298
-    constexpr auto INTERVAL_MAX = (15000000 / STEPPER_MICRO_STEP);
-    constexpr auto INTERVAL_MIN = (750000 / STEPPER_MICRO_STEP);
-    constexpr auto FULL_STEPS_PER_UNIT = 1090;
-    constexpr auto STEPS_PER_UNIT = (STEPPER_MICRO_STEP * FULL_STEPS_PER_UNIT);
+    constexpr uint32_t INTERVAL_MAX_NS = 15000000U / MICRO_STEP_VALUE;
+    constexpr uint32_t INTERVAL_MIN_NS = 750000U / MICRO_STEP_VALUE;
+    constexpr int32_t FULL_STEPS_PER_UNIT = 1090;
+    constexpr int32_t STEPS_PER_UNIT = static_cast<int32_t>(MICRO_STEP_VALUE) * FULL_STEPS_PER_UNIT;
 #elif defined(CONFIG_IB_PUMP_INSUBOX_MOTOR_M3_1_50)
 #warn "This motor is very likely to skip steps, use only for testing!"
     // Note: This motor skips steps very easily under load, maybe one can fine tune the settings to get it to work
     // properly, but that is unlikely. For now we go with the slower 1:298 motor
-    constexpr auto INTERVAL_MAX = (90000000 / STEPPER_MICRO_STEP);
-    constexpr auto INTERVAL_MIN = (500000 / STEPPER_MICRO_STEP);
-    constexpr auto FULL_STEPS_PER_UNIT = 183;
-    constexpr auto STEPS_PER_UNIT = (STEPPER_MICRO_STEP * FULL_STEPS_PER_UNIT);
+    constexpr uint32_t INTERVAL_MAX_NS = 90000000U / MICRO_STEP_VALUE;
+    constexpr uint32_t INTERVAL_MIN_NS = 500000U / MICRO_STEP_VALUE;
+    constexpr int32_t FULL_STEPS_PER_UNIT = 183;
+    constexpr int32_t STEPS_PER_UNIT = static_cast<int32_t>(MICRO_STEP_VALUE) * FULL_STEPS_PER_UNIT;
 #else
 #error "No motor configuration selected"
 #endif
 
-    constexpr uint64_t RAMP_START_INTERVAL_NS = (2 * INTERVAL_MIN);
-    constexpr uint8_t RAMP_STEPS = 8;
-    constexpr int RAMP_STEP_INTERVAL_MS = 20;
+    constexpr uint32_t RAMP_START_INTERVAL_NS = 2U * INTERVAL_MIN_NS;
+    constexpr uint32_t RAMP_MAX_STEPS = 160U * MICRO_STEP_VALUE;
+    constexpr uint64_t MILLIHERTZ_PER_NS_NUMERATOR = 1000000000000ULL;
 
-    // DRV8428 resets its internal indexer to the 45 deg home state whenever nSLEEP goes low
-    // (stepper_disable()). Aligning commanded steps and target positions to a full 4-full-step
-    // electrical cycle prevents systematic +/-1 full-step rotor slip on every wake-up.
-    constexpr int32_t INDEXER_CYCLE_STEPS = 4 * static_cast<int32_t>(STEPPER_MICRO_STEP);
+    // 100 kHz VREF PWM; 100% rated power corresponds to 30% duty cycle (3000 ns pulse).
+    constexpr uint32_t VREF_PWM_PERIOD_NS = 10000U;
+    constexpr uint32_t VREF_RATED_DUTY_PCT = 30U;
+    constexpr uint8_t MAX_SPEED = 100U;
+    constexpr uint8_t MAX_POWER_PCT = 150U;
+
+    // VREF RC filter: R_eq = 5 kOhm, C = 1 uF -> tau = 5 ms, 5*tau = 25 ms.
+    // Also covers DRV8428 t_WAKE (1.2 ms), H-bridge enable (~100 us), and EN/nFAULT RC (10 us).
+    constexpr int DRIVER_SETTLE_TIME_MS = 25;
+
+    // DRV8428 resets its internal indexer to the 45 deg home state whenever nSLEEP goes low.
+    // Aligning commanded steps and target positions to a full 4-full-step electrical cycle
+    // prevents systematic +/-1 full-step rotor slip on every wake-up.
+    constexpr int32_t INDEXER_CYCLE_STEPS = 4 * static_cast<int32_t>(MICRO_STEP_VALUE);
     static_assert(INDEXER_CYCLE_STEPS > 0, "Indexer cycle step count must be positive");
+    static_assert(INTERVAL_MAX_NS > INTERVAL_MIN_NS, "INTERVAL_MAX_NS must exceed INTERVAL_MIN_NS");
 
     int32_t unitsToAlignedSteps(float units)
     {
@@ -46,60 +63,76 @@ namespace
     constexpr char SETTINGS_SUB_KEY[] = "ib";
     constexpr char SETTINGS_PLUNGER_POS_KEY[] = "plPos";
     constexpr char SETTINGS_PLUNGER_POS_FULL_KEY[] = "ib/plPos";
-}
+} // namespace
 
-Motor::Motor(IMotorCallback &callback) : mCallback(callback)
+Motor::Motor(IMotorCallback &callback, IStepperDriver &driver, IStepTimer &timer)
+    : mCallback(callback), mDriver(driver), mTimer(timer)
 {
-    if (!device_is_ready(mPwmStepVref.dev))
-    {
-        LOG_ERR("PWM device not ready");
-    }
-
-    if (!device_is_ready(mStepperCtrlDev))
-    {
-        LOG_ERR("Stepper controller not ready");
-    }
-
-    if (!device_is_ready(mStepperDrvDev))
-    {
-        LOG_ERR("Stepper driver not ready");
-    }
-
-    // Ensure the stepper timing counter is halted before registering callbacks
-    // or configuring the step interval (ESP32 counter driver leaves the timer
-    // running after init).
-    int stopErr = stepper_ctrl_stop(mStepperCtrlDev);
-    if (stopErr != 0)
-    {
-        LOG_WRN("Failed to stop stepper controller during init: %d", stopErr);
-    }
-
-    mRampWork.motor = this;
-    k_work_init_delayable(&mRampWork.work, [](struct k_work *work) {
-        struct k_work_delayable *dwork = k_work_delayable_from_work(work);
-        RampWork *rampWork = CONTAINER_OF(dwork, RampWork, work);
-        if (rampWork->motor != nullptr)
+    mCompletionWork.motor = this;
+    k_work_init(&mCompletionWork.work, [](struct k_work *work) {
+        if (work == nullptr)
         {
-            rampWork->motor->rampTask();
+            return;
+        }
+        CompletionWork *completionWork = CONTAINER_OF(work, CompletionWork, work);
+        if (completionWork->motor != nullptr)
+        {
+            completionWork->motor->completionTask();
         }
     });
 
-    stepper_ctrl_set_event_cb(mStepperCtrlDev, ctrlCallback, this);
-    stepper_set_event_cb(mStepperDrvDev, drvCallback, this);
-    stepper_set_micro_step_res(mStepperDrvDev, STEPPER_MICRO_STEP);
+    const int microstepErr = mDriver.setMicrostep(STEPPER_MICRO_STEP);
+    if (microstepErr != 0)
+    {
+        LOG_ERR("Failed to configure microstep resolution: %d", microstepErr);
+    }
 
-    settings_subsys_init();
-    settings_load_subtree_direct(
+    const int subsysErr = settings_subsys_init();
+    if (subsysErr != 0)
+    {
+        LOG_ERR("Failed to initialize settings subsystem: %d", subsysErr);
+        return;
+    }
+
+    const int loadErr = settings_load_subtree_direct(
         SETTINGS_SUB_KEY,
-        [](const char *key, size_t len, settings_read_cb read_cb, void *cb_arg, void *param) {
-            return static_cast<Motor *>(param)->loadCb(key, len, read_cb, cb_arg, param);
+        [](const char *key, size_t len, settings_read_cb readCb, void *cbArg, void *param) {
+            if (param == nullptr)
+            {
+                return -EINVAL;
+            }
+            return static_cast<Motor *>(param)->loadCb(key, len, readCb, cbArg, param);
         },
         this);
+    if (loadErr != 0)
+    {
+        LOG_WRN("Failed to load motor settings subtree: %d", loadErr);
+    }
 }
 
 Motor::~Motor()
 {
-    cancelRamp();
+    k_spinlock_key_t key = k_spin_lock(&mLock);
+    const int stopErr = mTimer.stop();
+    const bool shouldDisable = mDriverEnergized;
+    mDriverEnergized = false;
+    mRemainingSteps = 0U;
+    mState = MotionState::Idle;
+    mReason = CompletionReason::None;
+    k_spin_unlock(&mLock, key);
+
+    if (stopErr != 0)
+    {
+        LOG_WRN("Failed to stop step timer during destruction: %d", stopErr);
+    }
+
+    if (shouldDisable)
+    {
+        disableDriver();
+    }
+
+    struct k_work_sync sync = {};
+    (void)k_work_cancel_sync(&mCompletionWork.work, &sync);
 }
 
 int Motor::deliver(float units, uint8_t speed, uint8_t powerPct)
@@ -117,26 +150,9 @@ int Motor::deliver(float units, uint8_t speed, uint8_t powerPct)
         return -EINVAL;
     }
 
-    int err = prepareForMove(speed, powerPct);
-    if (err)
-    {
-        return err;
-    }
-
-    LOG_INF("Delivering %.2f units (%d steps) at speed %d with power %d%%", static_cast<double>(units), steps, speed,
+    LOG_INF("Delivering %.2f units (%d steps) at speed %u with power %u%%", static_cast<double>(units), steps, speed,
             powerPct);
-    err = stepper_ctrl_move_by(mStepperCtrlDev, steps);
-    if (err)
-    {
-        LOG_ERR("Failed to move motor: %d", err);
-        cancelRamp();
-        stepper_disable(mStepperDrvDev);
-        setVref(0);
-        return err;
-    }
-
-    startRampIfNeeded();
-    return 0;
+    return startMoveSteps(steps, speed, powerPct);
 }
 
 int Motor::moveToPosition(float units, uint8_t speed, uint8_t powerPct)
@@ -147,40 +163,89 @@ int Motor::moveToPosition(float units, uint8_t speed, uint8_t powerPct)
         return -EINVAL;
     }
 
-    int err = prepareForMove(speed, powerPct);
-    if (err)
+    k_spinlock_key_t key = k_spin_lock(&mLock);
+    if (!mCurrentPosition.has_value())
     {
-        return err;
+        k_spin_unlock(&mLock, key);
+        LOG_ERR("Current position is not set");
+        return -ENOENT;
+    }
+    if (mState != MotionState::Idle)
+    {
+        k_spin_unlock(&mLock, key);
+        LOG_ERR("Motor is busy");
+        return -EBUSY;
+    }
+    const int32_t currentSteps = mActualSteps;
+    k_spin_unlock(&mLock, key);
+
+    if (speed == 0U || speed > MAX_SPEED || powerPct == 0U || powerPct > MAX_POWER_PCT)
+    {
+        LOG_ERR("Invalid input params: speed %u, powerPct %u", speed, powerPct);
+        return -EINVAL;
     }
 
     const int32_t targetSteps = unitsToAlignedSteps(units);
-    err = stepper_ctrl_move_to(mStepperCtrlDev, targetSteps);
-    if (err)
+    const int32_t deltaSteps = targetSteps - currentSteps;
+    if (deltaSteps == 0)
     {
-        LOG_ERR("Failed to move motor: %d", err);
-        cancelRamp();
-        stepper_disable(mStepperDrvDev);
-        setVref(0);
-        return err;
+        key = k_spin_lock(&mLock);
+        if (mState != MotionState::Idle)
+        {
+            k_spin_unlock(&mLock, key);
+            return -EBUSY;
+        }
+        mPreMoveSteps = mActualSteps;
+        mRemainingSteps = 0U;
+        mDriverEnergized = false;
+        mState = MotionState::Completing;
+        mReason = CompletionReason::Completed;
+        k_spin_unlock(&mLock, key);
+
+        const int submitErr = k_work_submit(&mCompletionWork.work);
+        if (submitErr < 0)
+        {
+            LOG_ERR("Failed to submit completion work for zero-delta move: %d", submitErr);
+            return submitErr;
+        }
+        return 0;
     }
 
-    startRampIfNeeded();
-    return 0;
+    return startMoveSteps(deltaSteps, speed, powerPct);
 }
 
 void Motor::stop()
 {
-    // Stop the motor immediately
     LOG_INF("Stopping motor");
-    cancelRamp();
 
-    int err = stepper_ctrl_stop(mStepperCtrlDev);
-    if (err)
+    k_spinlock_key_t key = k_spin_lock(&mLock);
+    if (mState == MotionState::Starting)
     {
-        LOG_ERR("Failed to stop motor: %d", err);
+        mReason = CompletionReason::Stopped;
+        k_spin_unlock(&mLock, key);
         return;
     }
-    return;
+
+    if (mState != MotionState::Moving)
+    {
+        k_spin_unlock(&mLock, key);
+        return;
+    }
+
+    const int stopErr = mTimer.stop();
+    mState = MotionState::Completing;
+    mReason = CompletionReason::Stopped;
+    k_spin_unlock(&mLock, key);
+
+    if (stopErr != 0)
+    {
+        LOG_ERR("Failed to stop step timer: %d", stopErr);
+    }
+
+    if (k_work_submit(&mCompletionWork.work) < 0)
+    {
+        LOG_ERR("Failed to submit completion work on stop");
+    }
 }
 
 int Motor::setPosition(float position)
@@ -196,15 +261,18 @@ int Motor::setPosition(float position)
     LOG_INF("Setting position to %.2f (aligned %.4f, %d steps)", static_cast<double>(position),
             static_cast<double>(alignedPosition), alignedSteps);
 
-    int err = stepper_ctrl_set_reference_position(mStepperCtrlDev, alignedSteps);
-    if (err)
+    k_spinlock_key_t key = k_spin_lock(&mLock);
+    if (mState != MotionState::Idle)
     {
-        LOG_ERR("Failed to set reference position: %d", err);
-        return err;
+        k_spin_unlock(&mLock, key);
+        LOG_ERR("Cannot set position while motor is active");
+        return -EBUSY;
     }
-
+    mActualSteps = alignedSteps;
     mCurrentPosition = alignedPosition;
-    int saveErr = settings_save_one(SETTINGS_PLUNGER_POS_FULL_KEY, &alignedPosition, sizeof(alignedPosition));
+    k_spin_unlock(&mLock, key);
+
+    const int saveErr = settings_save_one(SETTINGS_PLUNGER_POS_FULL_KEY, &alignedPosition, sizeof(alignedPosition));
     if (saveErr < 0)
     {
         LOG_ERR("Failed to save plunger position to settings: %d", saveErr);
@@ -214,7 +282,17 @@ int Motor::setPosition(float position)
 
 void Motor::clearPosition()
 {
+    k_spinlock_key_t key = k_spin_lock(&mLock);
+    if (mState != MotionState::Idle)
+    {
+        k_spin_unlock(&mLock, key);
+        LOG_ERR("Cannot clear position while motor is active");
+        return;
+    }
     mCurrentPosition = std::nullopt;
+    mActualSteps = 0;
+    k_spin_unlock(&mLock, key);
+
     const int delErr = settings_delete(SETTINGS_PLUNGER_POS_FULL_KEY);
     if (delErr != 0 && delErr != -ENOENT)
     {
@@ -227,209 +305,373 @@ std::optional<float> Motor::getPosition() const
     return mCurrentPosition;
 }
 
-int Motor::prepareForMove(uint8_t speed, uint8_t powerPct)
+int Motor::reserveMove(int32_t deltaSteps, uint8_t speed, uint8_t powerPct)
 {
-    if (!mCurrentPosition.has_value())
+    if (deltaSteps == 0)
     {
-        LOG_ERR("Current position is not set");
-        return -ENOENT;
-    }
-
-    if (speed > 100 || speed == 0 || powerPct > 150 || powerPct == 0)
-    {
-        LOG_ERR("Invalid input params: speed %d, powerPct %d", speed, powerPct);
+        LOG_ERR("Zero step move requested");
         return -EINVAL;
     }
 
-    cancelRamp();
-    mFaulted.store(false);
+    if (speed == 0U || speed > MAX_SPEED || powerPct == 0U || powerPct > MAX_POWER_PCT)
+    {
+        LOG_ERR("Invalid input params: speed %u, powerPct %u", speed, powerPct);
+        return -EINVAL;
+    }
+
+    k_spinlock_key_t key = k_spin_lock(&mLock);
+    if (!mCurrentPosition.has_value())
+    {
+        k_spin_unlock(&mLock, key);
+        LOG_ERR("Current position is not set");
+        return -ENOENT;
+    }
+    if (mState != MotionState::Idle)
+    {
+        k_spin_unlock(&mLock, key);
+        LOG_ERR("Motor is busy");
+        return -EBUSY;
+    }
+
+    const bool forward = (deltaSteps > 0);
+    mPreMoveSteps = mActualSteps;
+    mStepDir = forward ? 1 : -1;
+    mRemainingSteps = static_cast<uint32_t>(forward ? deltaSteps : -deltaSteps);
+    mDriverEnergized = false;
+    mState = MotionState::Starting;
+    mReason = CompletionReason::None;
+    k_spin_unlock(&mLock, key);
+    return 0;
+}
+
+int Motor::startMoveSteps(int32_t deltaSteps, uint8_t speed, uint8_t powerPct)
+{
+    const int reserveErr = reserveMove(deltaSteps, speed, powerPct);
+    if (reserveErr != 0)
+    {
+        return reserveErr;
+    }
+
+    const uint32_t firstIntervalNs = computeInitialIntervalAndRamp(speed);
+    const int enableErr = prepareAndEnableDriver(deltaSteps > 0, powerPct);
+    if (enableErr != 0)
+    {
+        k_spinlock_key_t key = k_spin_lock(&mLock);
+        mRemainingSteps = 0U;
+        mState = MotionState::Idle;
+        mReason = CompletionReason::None;
+        k_spin_unlock(&mLock, key);
+        return enableErr;
+    }
+
+    k_spinlock_key_t key = k_spin_lock(&mLock);
+    mDriverEnergized = true;
+    if (mReason == CompletionReason::Stopped)
+    {
+        mState = MotionState::Completing;
+        k_spin_unlock(&mLock, key);
+        (void)k_work_submit(&mCompletionWork.work);
+        return 0;
+    }
+    if (mReason == CompletionReason::Fault)
+    {
+        mDriverEnergized = false;
+        mRemainingSteps = 0U;
+        mState = MotionState::Idle;
+        mReason = CompletionReason::None;
+        k_spin_unlock(&mLock, key);
+        disableDriver();
+        return -EIO;
+    }
+
+    mState = MotionState::Moving;
+    const int startErr = mTimer.start(firstIntervalNs);
+    if (startErr != 0)
+    {
+        mDriverEnergized = false;
+        mRemainingSteps = 0U;
+        mState = MotionState::Idle;
+        mReason = CompletionReason::None;
+        k_spin_unlock(&mLock, key);
+        LOG_ERR("Failed to start step timer: %d", startErr);
+        disableDriver();
+        return startErr;
+    }
+
+    k_spin_unlock(&mLock, key);
+    return 0;
+}
+
+int Motor::prepareAndEnableDriver(bool forward, uint8_t powerPct)
+{
+    if (powerPct == 0U || powerPct > MAX_POWER_PCT)
+    {
+        LOG_ERR("Invalid power percentage: %u", powerPct);
+        return -EINVAL;
+    }
 
     int err = setVref(powerPct);
-    if (err)
+    if (err != 0)
     {
-        LOG_ERR("Failed to enable Vref: %d", err);
+        LOG_ERR("Failed to configure VREF PWM: %d", err);
         return err;
     }
 
-    const uint64_t targetIntervalNs = static_cast<uint64_t>(INTERVAL_MIN) +
-                                      (static_cast<uint64_t>(INTERVAL_MAX - INTERVAL_MIN) * (100 - speed)) / 100;
-    uint64_t initialIntervalNs = targetIntervalNs;
-    if (targetIntervalNs < RAMP_START_INTERVAL_NS)
+    err = mDriver.setDirection(forward);
+    if (err != 0)
     {
-        initialIntervalNs = RAMP_START_INTERVAL_NS;
-        mRampStartIntervalNs = RAMP_START_INTERVAL_NS;
-        mRampTargetIntervalNs = targetIntervalNs;
-        mRampStep = 0;
-        mRampActive.store(true);
-    }
-
-    err = stepper_ctrl_set_microstep_interval(mStepperCtrlDev, initialIntervalNs);
-    if (err)
-    {
-        LOG_ERR("Failed to set microstep interval: %d", err);
-        cancelRamp();
-        setVref(0);
+        LOG_ERR("Failed to set direction: %d", err);
+        disableDriver();
         return err;
     }
 
-    err = stepper_enable(mStepperDrvDev);
-    if (err)
+    err = mDriver.setSleep(false);
+    if (err != 0)
     {
-        LOG_ERR("Failed to enable motor: %d", err);
-        cancelRamp();
-        setVref(0);
+        LOG_ERR("Failed to wake stepper driver: %d", err);
+        disableDriver();
         return err;
     }
 
-    // Wait for VREF RC filter (R_eq = 5 kOhm, C = 1 uF -> tau = 5 ms, 5*tau = 25 ms)
-    // and DRV8428 nSLEEP wake-up (1.2 ms) to settle before starting step pulses.
-    constexpr int DRIVER_SETTLE_TIME_MS = 25;
+    err = mDriver.setEnable(true);
+    if (err != 0)
+    {
+        LOG_ERR("Failed to enable stepper driver: %d", err);
+        disableDriver();
+        return err;
+    }
+
     k_sleep(K_MSEC(DRIVER_SETTLE_TIME_MS));
+
+    bool faulted = false;
+    err = mDriver.isFaultActive(faulted);
+    if (err != 0 || faulted)
+    {
+        LOG_ERR("Stepper driver fault detected after enable (err=%d, faulted=%d)", err, faulted ? 1 : 0);
+        disableDriver();
+        return (err != 0) ? err : -EIO;
+    }
+
+    err = mDriver.enableFaultIrq();
+    if (err != 0)
+    {
+        LOG_ERR("Failed to enable fault IRQ: %d", err);
+        disableDriver();
+        return err;
+    }
 
     return 0;
 }
 
-void Motor::startRampIfNeeded()
+void Motor::disableDriver()
 {
-    if (!mRampActive.load())
+    const int irqErr = mDriver.disableFaultIrq();
+    if (irqErr != 0)
     {
-        return;
+        LOG_ERR("Failed to disable fault IRQ: %d", irqErr);
     }
 
-    if (mRampTargetIntervalNs == 0 || mRampStartIntervalNs <= mRampTargetIntervalNs)
+    const int enErr = mDriver.setEnable(false);
+    if (enErr != 0)
     {
-        LOG_ERR("Invalid ramp interval config: start=%llu, target=%llu",
-                static_cast<unsigned long long>(mRampStartIntervalNs),
-                static_cast<unsigned long long>(mRampTargetIntervalNs));
-        cancelRamp();
-        return;
+        LOG_ERR("Failed to disable stepper outputs: %d", enErr);
     }
 
-    k_work_reschedule(&mRampWork.work, K_MSEC(RAMP_STEP_INTERVAL_MS));
-}
-
-void Motor::cancelRamp()
-{
-    mRampActive.store(false);
-    k_work_cancel_delayable(&mRampWork.work);
-}
-
-void Motor::rampTask()
-{
-    if (!mRampActive.load())
+    const int slpErr = mDriver.setSleep(true);
+    if (slpErr != 0)
     {
-        return;
+        LOG_ERR("Failed to enter driver sleep mode: %d", slpErr);
     }
 
-    if (mRampStartIntervalNs == 0 || mRampTargetIntervalNs == 0 || mRampStep >= RAMP_STEPS)
+    const int vrefErr = setVref(0U);
+    if (vrefErr != 0)
     {
-        LOG_ERR("Invalid ramp state: step=%u, start=%llu, target=%llu", mRampStep,
-                static_cast<unsigned long long>(mRampStartIntervalNs),
-                static_cast<unsigned long long>(mRampTargetIntervalNs));
-        mRampActive.store(false);
-        return;
-    }
-
-    bool isMoving = false;
-    int err = stepper_ctrl_is_moving(mStepperCtrlDev, &isMoving);
-    if (err != 0 || !isMoving)
-    {
-        mRampActive.store(false);
-        return;
-    }
-
-    mRampStep++;
-    const double startFreq = 1e9 / static_cast<double>(mRampStartIntervalNs);
-    const double targetFreq = 1e9 / static_cast<double>(mRampTargetIntervalNs);
-    const double currentFreq = startFreq + ((targetFreq - startFreq) * mRampStep) / RAMP_STEPS;
-    const uint64_t nextIntervalNs =
-        (mRampStep >= RAMP_STEPS) ? mRampTargetIntervalNs : static_cast<uint64_t>(std::llround(1e9 / currentFreq));
-
-    err = stepper_ctrl_set_microstep_interval(mStepperCtrlDev, nextIntervalNs);
-    if (err != 0)
-    {
-        LOG_ERR("Failed to update ramp microstep interval: %d", err);
-        mRampActive.store(false);
-        return;
-    }
-
-    if (mRampStep < RAMP_STEPS)
-    {
-        k_work_reschedule(&mRampWork.work, K_MSEC(RAMP_STEP_INTERVAL_MS));
-    }
-    else
-    {
-        mRampActive.store(false);
+        LOG_ERR("Failed to zero VREF PWM: %d", vrefErr);
     }
 }
 
 int Motor::setVref(uint8_t powerPct)
 {
-    // Allow some overdrive
-    if (powerPct > 150)
+    if (powerPct > MAX_POWER_PCT)
     {
-        LOG_ERR("Power percentage out of range");
+        LOG_ERR("Power percentage out of range: %u", powerPct);
         return -EINVAL;
     }
-    /**
-     * From the DRV8428 datasheet:
-     * The chopping current (IFS) can be calculated as IFS (A) = VREF (V) / KV (V/A) = VREF (V) / 3 (V/A).
-     * We have a voltage divider which halves the vdd (which is 3v3) to 1.65.
-     * So 100% Duty cycle = 1.65 / 3 = 0.55A
-     *
-     * The motor is rated for 160mA per phase
-     * So we can set the current to 160mA / 0.55A = 29% of the max current.
-     *
-     * PWM Freq: 100kHz
-     */
 
-    constexpr float DUTY_CYCLE_MAX_RATED_CURRENT = 0.3f;
-    float dutyCycleFactor = powerPct * DUTY_CYCLE_MAX_RATED_CURRENT / 100.0f;
-
-    uint32_t period = 10000;
-    uint32_t pulse = static_cast<uint32_t>((period * dutyCycleFactor));
-    int ret = pwm_set_dt(&mPwmStepVref, period, pulse);
-    if (ret)
+    // DRV8428: IFS (A) = VREF / 3.0. Voltage divider halves 3.3 V VDD to 1.65 V (max 0.55 A).
+    // Motor is rated for 160 mA/phase (~29% -> 30% duty at 100% nominal power).
+    const uint32_t pulseNs = (static_cast<uint32_t>(powerPct) * VREF_RATED_DUTY_PCT * VREF_PWM_PERIOD_NS) / 10000U;
+    const int err = mDriver.setVrefPwm(VREF_PWM_PERIOD_NS, pulseNs);
+    if (err != 0)
     {
-        return ret;
+        LOG_ERR("Failed to set VREF PWM (pulse=%u ns): %d", pulseNs, err);
+        return err;
     }
+
     return 0;
 }
 
-void Motor::ctrlCallback(const struct device *dev, enum stepper_ctrl_event event, void *userData)
+uint32_t Motor::computeInitialIntervalAndRamp(uint8_t speed)
 {
-    LOG_INF("Controller callback triggered with event %d", event);
+    const uint32_t clampedSpeed = (speed == 0U) ? 1U : ((speed > MAX_SPEED) ? MAX_SPEED : speed);
+    mTargetIntervalNs =
+        INTERVAL_MIN_NS +
+        static_cast<uint32_t>((static_cast<uint64_t>(INTERVAL_MAX_NS - INTERVAL_MIN_NS) * (MAX_SPEED - clampedSpeed)) /
+                              MAX_SPEED);
+    mRampStepIndex = 0U;
+    mRampTotalSteps = 0U;
+    mRampStartFreqMHz = 0U;
+    mRampTargetFreqMHz = 0U;
 
-    Motor *motor = static_cast<Motor *>(userData);
-    if (dev == nullptr || motor == nullptr)
+    if (mTargetIntervalNs >= RAMP_START_INTERVAL_NS)
     {
-        LOG_ERR("Invalid controller callback arguments");
+        return mTargetIntervalNs;
+    }
+
+    const uint32_t startFreqMHz = static_cast<uint32_t>(MILLIHERTZ_PER_NS_NUMERATOR / RAMP_START_INTERVAL_NS);
+    const uint32_t targetFreqMHz = static_cast<uint32_t>(MILLIHERTZ_PER_NS_NUMERATOR / mTargetIntervalNs);
+    const uint32_t maxFreqMHz = static_cast<uint32_t>(MILLIHERTZ_PER_NS_NUMERATOR / INTERVAL_MIN_NS);
+    const uint32_t maxFreqSpanMHz = (maxFreqMHz > startFreqMHz) ? (maxFreqMHz - startFreqMHz) : 1U;
+    const uint32_t targetSpanMHz = (targetFreqMHz > startFreqMHz) ? (targetFreqMHz - startFreqMHz) : 1U;
+
+    uint32_t rampSteps =
+        static_cast<uint32_t>((static_cast<uint64_t>(RAMP_MAX_STEPS) * targetSpanMHz) / maxFreqSpanMHz);
+    if (rampSteps == 0U)
+    {
+        rampSteps = 1U;
+    }
+
+    mRampStartFreqMHz = startFreqMHz;
+    mRampTargetFreqMHz = targetFreqMHz;
+    mRampTotalSteps = rampSteps;
+    return RAMP_START_INTERVAL_NS;
+}
+
+uint32_t Motor::computeNextRampInterval()
+{
+    if (mRampTotalSteps == 0U || mRampStepIndex >= mRampTotalSteps)
+    {
+        return mTargetIntervalNs;
+    }
+
+    mRampStepIndex++;
+    if (mRampStepIndex >= mRampTotalSteps || mRampTargetFreqMHz <= mRampStartFreqMHz)
+    {
+        return mTargetIntervalNs;
+    }
+
+    const uint64_t freqDelta = static_cast<uint64_t>(mRampTargetFreqMHz - mRampStartFreqMHz);
+    const uint32_t freqMHz = mRampStartFreqMHz + static_cast<uint32_t>((freqDelta * mRampStepIndex) / mRampTotalSteps);
+    if (freqMHz == 0U)
+    {
+        return mTargetIntervalNs;
+    }
+
+    return static_cast<uint32_t>(MILLIHERTZ_PER_NS_NUMERATOR / freqMHz);
+}
+
+void Motor::onStepTimerTick()
+{
+    k_spinlock_key_t key = k_spin_lock(&mLock);
+    if (mState != MotionState::Moving || mRemainingSteps == 0U)
+    {
+        k_spin_unlock(&mLock, key);
         return;
     }
 
-    if (motor->mFaulted.exchange(false))
+    const int pulseErr = mDriver.pulseStep();
+    if (pulseErr != 0)
     {
-        LOG_WRN("Ignoring controller event %d after driver fault", event);
-        motor->cancelRamp();
-        stepper_disable(motor->mStepperDrvDev);
-        motor->setVref(0);
+        (void)mTimer.stop();
+        mState = MotionState::Completing;
+        mReason = CompletionReason::TimerError;
+        k_spin_unlock(&mLock, key);
+        (void)k_work_submit(&mCompletionWork.work);
         return;
     }
 
-    const bool stopped = (event == STEPPER_CTRL_EVENT_STOPPED);
-    bool error = false;
-    const float previousPosition = motor->mCurrentPosition.value_or(0.0f);
-    int32_t stepperPos = 0;
-    const int err = stepper_ctrl_get_actual_position(dev, &stepperPos);
-    if (err != 0)
+    mActualSteps += mStepDir;
+    mRemainingSteps--;
+
+    if (mRemainingSteps == 0U)
     {
-        LOG_ERR("Failed to get actual position: %d", err);
-        error = true;
+        (void)mTimer.stop();
+        mState = MotionState::Completing;
+        mReason = CompletionReason::Completed;
+        k_spin_unlock(&mLock, key);
+        (void)k_work_submit(&mCompletionWork.work);
+        return;
     }
-    else
+
+    const uint32_t nextIntervalNs = computeNextRampInterval();
+    const int schedErr = mTimer.scheduleNext(nextIntervalNs);
+    if (schedErr != 0)
     {
-        const float newPosition = static_cast<float>(stepperPos) / STEPS_PER_UNIT;
-        motor->mCurrentPosition = newPosition;
+        (void)mTimer.stop();
+        mState = MotionState::Completing;
+        mReason = CompletionReason::TimerError;
+        k_spin_unlock(&mLock, key);
+        (void)k_work_submit(&mCompletionWork.work);
+        return;
+    }
+
+    k_spin_unlock(&mLock, key);
+}
+
+void Motor::onDriverFault()
+{
+    k_spinlock_key_t key = k_spin_lock(&mLock);
+    (void)mTimer.stop();
+    (void)mDriver.disableFaultIrq();
+
+    if (mState == MotionState::Starting)
+    {
+        mReason = CompletionReason::Fault;
+        k_spin_unlock(&mLock, key);
+        return;
+    }
+
+    if (mState != MotionState::Moving)
+    {
+        k_spin_unlock(&mLock, key);
+        return;
+    }
+
+    mState = MotionState::Completing;
+    mReason = CompletionReason::Fault;
+    k_spin_unlock(&mLock, key);
+
+    if (k_work_submit(&mCompletionWork.work) < 0)
+    {
+        LOG_ERR("Failed to submit completion work after driver fault");
+    }
+}
+
+void Motor::completionTask()
+{
+    k_spinlock_key_t key = k_spin_lock(&mLock);
+    if (mState != MotionState::Completing || mReason == CompletionReason::None)
+    {
+        k_spin_unlock(&mLock, key);
+        return;
+    }
+
+    const CompletionReason reason = mReason;
+    const int32_t actualSteps = mActualSteps;
+    const int32_t preMoveSteps = mPreMoveSteps;
+    const bool shouldDisableDriver = mDriverEnergized;
+    const float previousPosition = mCurrentPosition.value_or(0.0f);
+    k_spin_unlock(&mLock, key);
+
+    if (shouldDisableDriver)
+    {
+        disableDriver();
+    }
+
+    const bool isError = (reason == CompletionReason::Fault || reason == CompletionReason::TimerError);
+    const float newPosition = isError ? previousPosition : (static_cast<float>(actualSteps) / STEPS_PER_UNIT);
+    if (!isError)
+    {
         const int saveErr = settings_save_one(SETTINGS_PLUNGER_POS_FULL_KEY, &newPosition, sizeof(newPosition));
         if (saveErr < 0)
         {
@@ -437,86 +679,75 @@ void Motor::ctrlCallback(const struct device *dev, enum stepper_ctrl_event event
         }
     }
 
-    motor->cancelRamp();
-    stepper_disable(motor->mStepperDrvDev);
-    motor->setVref(0);
-    const float currentPosition = motor->mCurrentPosition.value_or(previousPosition);
-    motor->mCallback.onMotorCompleted(currentPosition - previousPosition, currentPosition, stopped, error);
-}
-
-void Motor::drvCallback(const struct device *dev, enum stepper_event event, void *userData)
-{
-    // Handle stepper hardware driver events (stall, fault)
-    LOG_INF("Driver callback triggered with event %d", event);
-
-    Motor *motor = static_cast<Motor *>(userData);
-    if (motor == nullptr)
+    key = k_spin_lock(&mLock);
+    if (mState != MotionState::Completing || mReason == CompletionReason::None)
     {
-        LOG_ERR("Motor ptr is null");
+        k_spin_unlock(&mLock, key);
+        return;
+    }
+    if (isError)
+    {
+        mActualSteps = preMoveSteps;
+    }
+    else
+    {
+        mCurrentPosition = newPosition;
+    }
+    mDriverEnergized = false;
+    mRemainingSteps = 0U;
+    mState = MotionState::Idle;
+    mReason = CompletionReason::None;
+    k_spin_unlock(&mLock, key);
+
+    if (isError)
+    {
+        LOG_ERR("Motor move aborted due to %s", (reason == CompletionReason::Fault) ? "driver fault" : "timer error");
+        mCallback.onMotorCompleted(0.0f, previousPosition, false, true);
         return;
     }
 
-    switch (event)
-    {
-    case STEPPER_EVENT_STALL_DETECTED:
-        LOG_ERR("STEPPER_EVENT_STALL_DETECTED");
-        break;
-    case STEPPER_EVENT_FAULT_DETECTED:
-        LOG_ERR("STEPPER_EVENT_FAULT_DETECTED");
-        break;
-    }
-
-    // TODO: Maybe separate enable/disable methods?
-    motor->mFaulted.store(true);
-    motor->cancelRamp();
-    const int stopErr = stepper_ctrl_stop(motor->mStepperCtrlDev);
-    if (stopErr != 0)
-    {
-        LOG_ERR("Failed to stop stepper controller on driver fault: %d", stopErr);
-    }
-    stepper_disable(dev);
-    motor->setVref(0);
-    float previousPosition = motor->mCurrentPosition.value_or(0.0f);
-    motor->mCallback.onMotorCompleted(0.0f, previousPosition, false, true);
+    const bool stopped = (reason == CompletionReason::Stopped);
+    mCallback.onMotorCompleted(newPosition - previousPosition, newPosition, stopped, false);
 }
 
-int Motor::loadCb(const char *key, size_t len, settings_read_cb read_cb, void *cb_arg, void *param)
+int Motor::loadCb(const char *key, size_t len, settings_read_cb readCb, void *cbArg, void *param)
 {
     (void)param;
 
-    if (key == nullptr || read_cb == nullptr)
+    if (key == nullptr || readCb == nullptr)
     {
         LOG_ERR("Invalid settings load callback arguments");
         return -EINVAL;
     }
 
-    // Load the settings from the settings subsystem
-    if (strcmp(key, SETTINGS_PLUNGER_POS_KEY) == 0)
-    {
-        if (len != sizeof(float))
-        {
-            LOG_WRN("Ignoring plunger position setting with unexpected size: %zu (expected %zu)", len, sizeof(float));
-            return 0;
-        }
-        LOG_DBG("Loading plunger position");
-        float position = 0.0f;
-        ssize_t readLen = read_cb(cb_arg, &position, sizeof(position));
-        if (readLen != static_cast<ssize_t>(sizeof(position)))
-        {
-            LOG_ERR("Failed to read plunger position from settings: %d", static_cast<int>(readLen));
-            return -EIO;
-        }
-        if (setPosition(position) != 0)
-        {
-            LOG_ERR("Failed to restore saved plunger position");
-            return -EINVAL;
-        }
-    }
-    else
+    if (strcmp(key, SETTINGS_PLUNGER_POS_KEY) != 0)
     {
         LOG_ERR("Unknown key: %s", key);
         return -ENOENT;
     }
 
+    if (len != sizeof(float))
+    {
+        LOG_WRN("Ignoring plunger position setting with unexpected size: %zu (expected %zu)", len, sizeof(float));
+        return 0;
+    }
+
+    float position = 0.0f;
+    const ssize_t readLen = readCb(cbArg, &position, sizeof(position));
+    if (readLen != static_cast<ssize_t>(sizeof(position)))
+    {
+        LOG_ERR("Failed to read plunger position from settings: %d", static_cast<int>(readLen));
+        return -EIO;
+    }
+
+    if (!std::isfinite(position))
+    {
+        LOG_ERR("Saved plunger position is not finite");
+        return -EINVAL;
+    }
+
+    const int32_t alignedSteps = unitsToAlignedSteps(position);
+    mActualSteps = alignedSteps;
+    mCurrentPosition = static_cast<float>(alignedSteps) / STEPS_PER_UNIT;
     return 0;
 }

@@ -1,35 +1,36 @@
 #ifndef MOTOR_H
 #define MOTOR_H
 
-#include <zephyr/device.h>
-#include <zephyr/drivers/pwm.h>
-#include <zephyr/drivers/stepper/stepper.h>
-#include <zephyr/drivers/stepper/stepper_ctrl.h>
+#include <pump/insubox/motor/IStepTimer.h>
+#include <pump/insubox/motor/IStepperDriver.h>
 #include <zephyr/kernel.h>
 #include <zephyr/settings/settings.h>
 
-#include <atomic>
 #include <cstdint>
 #include <optional>
 
 class IMotorCallback
 {
 public:
+    virtual ~IMotorCallback() = default;
     virtual void onMotorCompleted(float delivered, float position, bool stopped, bool error) = 0;
 };
 
-class Motor
+class Motor : public IStepperDriverCallback, public IStepTimerCallback
 {
 public:
-    Motor(IMotorCallback &callback);
+#ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_DRV8428
+    explicit Motor(IMotorCallback &callback);
+#endif
+    Motor(IMotorCallback &callback, IStepperDriver &driver, IStepTimer &timer);
     ~Motor();
 
     /**
-     * @brief deliver the specified number of units, from the current position.
+     * @brief Deliver the specified number of units, from the current position.
      *
      * @param units The number of units to move.
-     * @param speed The speed of the motor. 0 - 100. (0 is slowest possible, 100 is fastest), for bolus it is
-     * recommended to use 1 - 10%
+     * @param speed The speed of the motor. 1 - 100. (1 is slowest possible, 100 is fastest).
+     * @param powerPct The power percentage to use for the motor. 1 - 150.
      *
      * @return int 0 on success, negative error code on failure.
      */
@@ -39,22 +40,19 @@ public:
      * @brief Move the motor to the specified position.
      *
      * @details This will move the motor to the specified position. Counting from the retracted position,
-     * 0 meansplunger completely retracted.
+     * 0 means plunger completely retracted.
      *
      * @param units The position to move to, in units. Can be negative in order to correct the position if it is
      * incorrect.
-     * @param speed The speed of the motor. 0 - 100. (0 is slowest possible, 100 is fastest)
-     * @param powerPct The power percentage to use for the motor. 0 - 150. (0 is off, 100 is nominal, 150 is overdrive)
+     * @param speed The speed of the motor. 1 - 100. (1 is slowest possible, 100 is fastest).
+     * @param powerPct The power percentage to use for the motor. 1 - 150. (100 is nominal, 150 is overdrive).
      *
      * @return int 0 on success, negative error code on failure.
      */
     int moveToPosition(float units, uint8_t speed = 100, uint8_t powerPct = 100);
 
     /**
-     * @brief Stop the motor.
-     *
-     * @details This will stop the current operation of the motor. It will stop the motor immediately.
-     *
+     * @brief Stop the motor immediately.
      */
     void stop();
 
@@ -62,35 +60,71 @@ public:
     void clearPosition();
     std::optional<float> getPosition() const;
 
+protected:
+    void onStepTimerTick() override;
+    void onDriverFault() override;
+
 private:
-    struct RampWork
+    enum class MotionState : uint8_t
     {
-        Motor *motor;
-        k_work_delayable work;
+        Idle,
+        Starting,
+        Moving,
+        Completing,
     };
 
-    const struct pwm_dt_spec mPwmStepVref = PWM_DT_SPEC_GET(DT_ALIAS(pwm_step_vref));
-    const struct device *mStepperCtrlDev = DEVICE_DT_GET(DT_ALIAS(stepper));
-    const struct device *mStepperDrvDev = DEVICE_DT_GET(DT_ALIAS(stepper_drv));
-    std::optional<float> mCurrentPosition = std::nullopt;
+    enum class CompletionReason : uint8_t
+    {
+        None,
+        Completed,
+        Stopped,
+        Fault,
+        TimerError,
+    };
+
+    struct CompletionWork
+    {
+        Motor *motor;
+        struct k_work work;
+    };
+
     IMotorCallback &mCallback;
-    RampWork mRampWork = {};
-    std::atomic<bool> mRampActive = false;
-    std::atomic<bool> mFaulted = false;
-    uint64_t mRampStartIntervalNs = 0;
-    uint64_t mRampTargetIntervalNs = 0;
-    uint8_t mRampStep = 0;
+    IStepperDriver &mDriver;
+    IStepTimer &mTimer;
+    struct k_spinlock mLock = {};
 
-    int prepareForMove(uint8_t speed, uint8_t powerPct);
-    void startRampIfNeeded();
-    void cancelRamp();
-    void rampTask();
+    std::optional<float> mCurrentPosition = std::nullopt;
+    MotionState mState = MotionState::Idle;
+    CompletionReason mReason = CompletionReason::None;
+    int32_t mActualSteps = 0;
+    int32_t mPreMoveSteps = 0;
+    uint32_t mRemainingSteps = 0;
+    int8_t mStepDir = 1;
+    bool mDriverEnergized = false;
 
+    uint32_t mTargetIntervalNs = 0;
+    uint32_t mRampStartFreqMHz = 0;
+    uint32_t mRampTargetFreqMHz = 0;
+    uint32_t mRampTotalSteps = 0;
+    uint32_t mRampStepIndex = 0;
+
+    CompletionWork mCompletionWork = {};
+
+    int reserveMove(int32_t deltaSteps, uint8_t speed, uint8_t powerPct);
+    int startMoveSteps(int32_t deltaSteps, uint8_t speed, uint8_t powerPct);
+    int prepareAndEnableDriver(bool forward, uint8_t powerPct);
+    void disableDriver();
     int setVref(uint8_t powerPct);
+    uint32_t computeInitialIntervalAndRamp(uint8_t speed);
+    uint32_t computeNextRampInterval();
+    void completionTask();
 
-    static void ctrlCallback(const struct device *dev, enum stepper_ctrl_event event, void *userData);
-    static void drvCallback(const struct device *dev, enum stepper_event event, void *userData);
-    int loadCb(const char *key, size_t len, settings_read_cb read_cb, void *cb_arg, void *param);
+    int loadCb(const char *key, size_t len, settings_read_cb readCb, void *cbArg, void *param);
+
+#ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_DRV8428
+    static IStepperDriver &getDefaultDriver(IStepperDriverCallback &callback);
+    static IStepTimer &getDefaultTimer(IStepTimerCallback &callback);
+#endif
 };
 
 #endif // MOTOR_H

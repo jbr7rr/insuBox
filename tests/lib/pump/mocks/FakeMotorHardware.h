@@ -1,66 +1,422 @@
 #ifndef FAKE_MOTOR_HARDWARE_H
 #define FAKE_MOTOR_HARDWARE_H
 
-#include <zephyr/drivers/pwm/pwm_fake.h>
-#include <zephyr/fff.h>
+#include <pump/insubox/motor/IStepTimer.h>
+#include <pump/insubox/motor/IStepperDriver.h>
 #include <zephyr/kernel.h>
 
 #include <cstdint>
+#include <string>
 #include <vector>
 
-#include "stepper_fake.h"
-
-class FakeMotorHardware
+class FakeMotorEventLog
 {
 public:
-    FakeMotorHardware();
-    ~FakeMotorHardware();
+    void record(const std::string &entry)
+    {
+        k_spinlock_key_t key = k_spin_lock(&mLock);
+        mEvents.push_back(entry);
+        k_spin_unlock(&mLock, key);
+    }
 
-    void reset();
+    std::vector<std::string> snapshot()
+    {
+        k_spinlock_key_t key = k_spin_lock(&mLock);
+        std::vector<std::string> copy = mEvents;
+        k_spin_unlock(&mLock, key);
+        return copy;
+    }
 
-    std::vector<uint64_t> getIntervalHistory();
-    std::vector<uint32_t> getPwmPulseCyclesHistory();
-
-    void setIsMoving(bool moving);
-    void setActualPosition(int32_t position);
-    int32_t getActualPosition();
-
-    bool wasStopCalledBeforeEventCb() const;
-    int64_t getEnableTimestampMs() const;
-    int64_t getMoveTimestampMs() const;
-
-    void triggerCtrlEvent(const struct device *dev, enum stepper_ctrl_event event) const;
-    void triggerDrvEvent(const struct device *dev, enum stepper_event event) const;
-    bool hasCtrlEventCb() const;
-    bool hasDrvEventCb() const;
+    void clear()
+    {
+        k_spinlock_key_t key = k_spin_lock(&mLock);
+        mEvents.clear();
+        k_spin_unlock(&mLock, key);
+    }
 
 private:
     struct k_spinlock mLock = {};
-    std::vector<uint64_t> mIntervalHistory;
-    std::vector<uint32_t> mPwmPulseCyclesHistory;
-    int32_t mActualPosition = 0;
-    bool mIsMoving = false;
-    bool mStopCalledBeforeEventCb = false;
-    int64_t mEnableTimestampMs = -1;
-    int64_t mMoveTimestampMs = -1;
-    stepper_ctrl_event_callback_t mCtrlEventCb = nullptr;
-    void *mCtrlEventUserData = nullptr;
-    stepper_event_cb_t mDrvEventCb = nullptr;
-    void *mDrvEventUserData = nullptr;
+    std::vector<std::string> mEvents;
+};
 
-    static FakeMotorHardware *sActiveInstance;
+class FakeStepperDriver : public IStepperDriver
+{
+public:
+    explicit FakeStepperDriver(FakeMotorEventLog &log) : mLog(log) {}
 
-    static int fakeCtrlSetEventCb(const struct device *dev, stepper_ctrl_event_callback_t cb, void *userData);
-    static int fakeDrvSetEventCb(const struct device *dev, stepper_event_cb_t cb, void *userData);
-    static int fakeCtrlSetRefPos(const struct device *dev, int32_t pos);
-    static int fakeCtrlGetActualPos(const struct device *dev, int32_t *pos);
-    static int fakeCtrlSetInterval(const struct device *dev, uint64_t intervalNs);
-    static int fakeCtrlIsMoving(const struct device *dev, bool *isMoving);
-    static int fakeDrvEnable(const struct device *dev);
-    static int fakeCtrlMoveBy(const struct device *dev, int32_t steps);
-    static int fakeCtrlMoveTo(const struct device *dev, int32_t target);
-    static int fakePwmSetCycles(const struct device *dev, uint32_t channel, uint32_t periodCycles, uint32_t pulseCycles,
-                                pwm_flags_t flags);
+    int setMicrostep(MicrostepMode mode) override
+    {
+        mLog.record("setMicrostep(" + std::to_string(static_cast<uint16_t>(mode)) + ")");
+        if (mSetMicrostepErr != 0)
+        {
+            return mSetMicrostepErr;
+        }
+        mLastMicrostep = mode;
+        mSetMicrostepCount++;
+        return 0;
+    }
+
+    int setSleep(bool sleeping) override
+    {
+        mLog.record(sleeping ? "setSleep(true)" : "setSleep(false)");
+        if (mSetSleepErr != 0)
+        {
+            return mSetSleepErr;
+        }
+        mSleeping = sleeping;
+        return 0;
+    }
+
+    int setEnable(bool enabled) override
+    {
+        mLog.record(enabled ? "setEnable(true)" : "setEnable(false)");
+        if (mSetEnableErr != 0)
+        {
+            return mSetEnableErr;
+        }
+        mEnabled = enabled;
+        if (enabled)
+        {
+            mEnableCount++;
+            mLastEnableTimestampMs = k_uptime_get();
+        }
+        else
+        {
+            mDisableCount++;
+        }
+        return 0;
+    }
+
+    int setVrefPwm(uint32_t periodNs, uint32_t pulseNs) override
+    {
+        mLog.record("setVrefPwm(" + std::to_string(periodNs) + "," + std::to_string(pulseNs) + ")");
+        if (mSetVrefErr != 0)
+        {
+            return mSetVrefErr;
+        }
+        mLastPwmPeriodNs = periodNs;
+        mLastPwmPulseNs = pulseNs;
+        mPwmPeriodHistoryNs.push_back(periodNs);
+        mPwmPulseHistoryNs.push_back(pulseNs);
+        return 0;
+    }
+
+    int setDirection(bool forward) override
+    {
+        mLog.record(forward ? "setDirection(true)" : "setDirection(false)");
+        if (mSetDirectionErr != 0)
+        {
+            return mSetDirectionErr;
+        }
+        mDirectionForward = forward;
+        return 0;
+    }
+
+    int pulseStep() override
+    {
+        if (mPulseStepErr != 0)
+        {
+            return mPulseStepErr;
+        }
+        mStepPulseCount++;
+        mSignedStepCount += mDirectionForward ? 1 : -1;
+        return 0;
+    }
+
+    int enableFaultIrq() override
+    {
+        mLog.record("enableFaultIrq");
+        if (mEnableFaultIrqErr != 0)
+        {
+            return mEnableFaultIrqErr;
+        }
+        mFaultIrqEnabled = true;
+        return 0;
+    }
+
+    int disableFaultIrq() override
+    {
+        mLog.record("disableFaultIrq");
+        if (mDisableFaultIrqErr != 0)
+        {
+            return mDisableFaultIrqErr;
+        }
+        mFaultIrqEnabled = false;
+        return 0;
+    }
+
+    int isFaultActive(bool &faulted) const override
+    {
+        mLog.record("isFaultActive");
+        if (mIsFaultActiveErr != 0)
+        {
+            return mIsFaultActiveErr;
+        }
+        faulted = mFaultActive;
+        return 0;
+    }
+
+    void reset()
+    {
+        mLastMicrostep = MicrostepMode::Full;
+        mSetMicrostepCount = 0;
+        mSleeping = true;
+        mEnabled = false;
+        mDirectionForward = true;
+        mFaultIrqEnabled = false;
+        mFaultActive = false;
+        mEnableCount = 0;
+        mDisableCount = 0;
+        mStepPulseCount = 0;
+        mSignedStepCount = 0;
+        mLastPwmPeriodNs = 0;
+        mLastPwmPulseNs = 0;
+        mLastEnableTimestampMs = -1;
+        mPwmPeriodHistoryNs.clear();
+        mPwmPulseHistoryNs.clear();
+        mSetMicrostepErr = 0;
+        mSetSleepErr = 0;
+        mSetEnableErr = 0;
+        mSetVrefErr = 0;
+        mSetDirectionErr = 0;
+        mPulseStepErr = 0;
+        mEnableFaultIrqErr = 0;
+        mDisableFaultIrqErr = 0;
+        mIsFaultActiveErr = 0;
+    }
+
+    MicrostepMode getLastMicrostep() const
+    {
+        return mLastMicrostep;
+    }
+    uint32_t getSetMicrostepCount() const
+    {
+        return mSetMicrostepCount;
+    }
+    bool isSleeping() const
+    {
+        return mSleeping;
+    }
+    bool isEnabled() const
+    {
+        return mEnabled;
+    }
+    bool isDirectionForward() const
+    {
+        return mDirectionForward;
+    }
+    bool isFaultIrqEnabled() const
+    {
+        return mFaultIrqEnabled;
+    }
+    uint32_t getEnableCount() const
+    {
+        return mEnableCount;
+    }
+    uint32_t getDisableCount() const
+    {
+        return mDisableCount;
+    }
+    uint32_t getStepPulseCount() const
+    {
+        return mStepPulseCount;
+    }
+    int32_t getSignedStepCount() const
+    {
+        return mSignedStepCount;
+    }
+    uint32_t getLastPwmPeriodNs() const
+    {
+        return mLastPwmPeriodNs;
+    }
+    uint32_t getLastPwmPulseNs() const
+    {
+        return mLastPwmPulseNs;
+    }
+    int64_t getLastEnableTimestampMs() const
+    {
+        return mLastEnableTimestampMs;
+    }
+    const std::vector<uint32_t> &getPwmPeriodHistoryNs() const
+    {
+        return mPwmPeriodHistoryNs;
+    }
+    const std::vector<uint32_t> &getPwmPulseHistoryNs() const
+    {
+        return mPwmPulseHistoryNs;
+    }
+
+    void setFaultActive(bool active)
+    {
+        mFaultActive = active;
+    }
+    void setSetMicrostepErr(int err)
+    {
+        mSetMicrostepErr = err;
+    }
+    void setSetSleepErr(int err)
+    {
+        mSetSleepErr = err;
+    }
+    void setSetEnableErr(int err)
+    {
+        mSetEnableErr = err;
+    }
+    void setSetVrefErr(int err)
+    {
+        mSetVrefErr = err;
+    }
+    void setSetDirectionErr(int err)
+    {
+        mSetDirectionErr = err;
+    }
+    void setPulseStepErr(int err)
+    {
+        mPulseStepErr = err;
+    }
+    void setEnableFaultIrqErr(int err)
+    {
+        mEnableFaultIrqErr = err;
+    }
+    void setIsFaultActiveErr(int err)
+    {
+        mIsFaultActiveErr = err;
+    }
+
+private:
+    FakeMotorEventLog &mLog;
+    MicrostepMode mLastMicrostep = MicrostepMode::Full;
+    uint32_t mSetMicrostepCount = 0;
+    bool mSleeping = true;
+    bool mEnabled = false;
+    bool mDirectionForward = true;
+    bool mFaultIrqEnabled = false;
+    bool mFaultActive = false;
+    uint32_t mEnableCount = 0;
+    uint32_t mDisableCount = 0;
+    uint32_t mStepPulseCount = 0;
+    int32_t mSignedStepCount = 0;
+    uint32_t mLastPwmPeriodNs = 0;
+    uint32_t mLastPwmPulseNs = 0;
+    int64_t mLastEnableTimestampMs = -1;
+    std::vector<uint32_t> mPwmPeriodHistoryNs;
+    std::vector<uint32_t> mPwmPulseHistoryNs;
+
+    int mSetMicrostepErr = 0;
+    int mSetSleepErr = 0;
+    int mSetEnableErr = 0;
+    int mSetVrefErr = 0;
+    int mSetDirectionErr = 0;
+    int mPulseStepErr = 0;
+    int mEnableFaultIrqErr = 0;
+    int mDisableFaultIrqErr = 0;
+    int mIsFaultActiveErr = 0;
+};
+
+class FakeStepTimer : public IStepTimer
+{
+public:
+    explicit FakeStepTimer(FakeMotorEventLog &log) : mLog(log) {}
+
+    int start(uint32_t firstIntervalNs) override
+    {
+        mLog.record("timer.start");
+        if (mStartErr != 0)
+        {
+            return mStartErr;
+        }
+        mRunning = true;
+        mStartCount++;
+        mScheduleCallCount = 0;
+        mLastStartTimestampMs = k_uptime_get();
+        mIntervalHistoryNs.push_back(firstIntervalNs);
+        return 0;
+    }
+
+    int scheduleNext(uint32_t intervalNs) override
+    {
+        mScheduleCallCount++;
+        if (mScheduleNextErr != 0 && (mScheduleNextFailAtCall == 0 || mScheduleCallCount >= mScheduleNextFailAtCall))
+        {
+            return mScheduleNextErr;
+        }
+        mIntervalHistoryNs.push_back(intervalNs);
+        return 0;
+    }
+
+    int stop() override
+    {
+        mLog.record("timer.stop");
+        if (mStopErr != 0)
+        {
+            return mStopErr;
+        }
+        mRunning = false;
+        mStopCount++;
+        return 0;
+    }
+
+    void reset()
+    {
+        mRunning = false;
+        mStartCount = 0;
+        mStopCount = 0;
+        mScheduleCallCount = 0;
+        mLastStartTimestampMs = -1;
+        mIntervalHistoryNs.clear();
+        mStartErr = 0;
+        mScheduleNextErr = 0;
+        mScheduleNextFailAtCall = 0;
+        mStopErr = 0;
+    }
+
+    bool isRunning() const
+    {
+        return mRunning;
+    }
+    uint32_t getStartCount() const
+    {
+        return mStartCount;
+    }
+    uint32_t getStopCount() const
+    {
+        return mStopCount;
+    }
+    int64_t getLastStartTimestampMs() const
+    {
+        return mLastStartTimestampMs;
+    }
+    const std::vector<uint32_t> &getIntervalHistoryNs() const
+    {
+        return mIntervalHistoryNs;
+    }
+
+    void setStartErr(int err)
+    {
+        mStartErr = err;
+    }
+    void setScheduleNextErr(int err, uint32_t failAtCall = 0)
+    {
+        mScheduleNextErr = err;
+        mScheduleNextFailAtCall = failAtCall;
+    }
+    void setStopErr(int err)
+    {
+        mStopErr = err;
+    }
+
+private:
+    FakeMotorEventLog &mLog;
+    bool mRunning = false;
+    uint32_t mStartCount = 0;
+    uint32_t mStopCount = 0;
+    uint32_t mScheduleCallCount = 0;
+    int64_t mLastStartTimestampMs = -1;
+    std::vector<uint32_t> mIntervalHistoryNs;
+    int mStartErr = 0;
+    int mScheduleNextErr = 0;
+    uint32_t mScheduleNextFailAtCall = 0;
+    int mStopErr = 0;
 };
 
 #endif // FAKE_MOTOR_HARDWARE_H
