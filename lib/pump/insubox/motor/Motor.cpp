@@ -323,7 +323,10 @@ void Motor::clearPosition()
 
 std::optional<float> Motor::getPosition() const
 {
-    return mCurrentPosition;
+    k_spinlock_key_t key = k_spin_lock(&mLock);
+    const std::optional<float> position = mCurrentPosition;
+    k_spin_unlock(&mLock, key);
+    return position;
 }
 
 int Motor::reserveMove(int32_t deltaSteps, uint8_t speed, uint8_t powerPct)

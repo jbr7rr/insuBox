@@ -91,7 +91,7 @@ private:
     IMotorCallback &mCallback;
     IStepperDriver &mDriver;
     IStepTimer &mTimer;
-    struct k_spinlock mLock = {};
+    mutable struct k_spinlock mLock = {};
 
     std::optional<float> mCurrentPosition = std::nullopt;
     MotionState mState = MotionState::Idle;

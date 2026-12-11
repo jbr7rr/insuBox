@@ -1,6 +1,7 @@
 #include <pump/insubox/InsuBoxDevice.h>
 #include <zephyr/kernel.h>
 
+#include <cerrno>
 #include <cmath>
 
 #define LOG_LEVEL LOG_LEVEL_DBG
@@ -16,10 +17,18 @@ namespace
         static_cast<uint16_t>((CONFIG_IB_PUMP_RESERVOIR_VOLUME / static_cast<int>(HOMING_STEP_UNITS)) + 10);
 } // namespace
 
+#ifdef CONFIG_SHELL
+std::atomic<InsuBoxDevice *> InsuBoxDevice::sInstance = nullptr;
+#endif
+
 InsuBoxDevice::InsuBoxDevice(IPumpDeviceCallback &pumpDeviceCallback)
     : mPumpDeviceCallback(pumpDeviceCallback), mMotor(createMotorInstance(*this)), mPosSensor(createPosSensorInstance())
 {
     LOG_DBG("InsuBoxDevice constructor");
+
+#ifdef CONFIG_SHELL
+    sInstance.store(this, std::memory_order_release);
+#endif
 
     mBolusTask.device = this;
     mBolusTask.completed = true;
@@ -50,6 +59,26 @@ InsuBoxDevice::InsuBoxDevice(IPumpDeviceCallback &pumpDeviceCallback)
 InsuBoxDevice::~InsuBoxDevice()
 {
     LOG_DBG("InsuBoxDevice destructor");
+#ifdef CONFIG_SHELL
+    InsuBoxDevice *expected = this;
+    (void)sInstance.compare_exchange_strong(expected, nullptr, std::memory_order_acq_rel);
+#endif
+}
+
+bool InsuBoxDevice::tryAcquireState(State newState)
+{
+    if (newState == State::IDLE)
+    {
+        LOG_ERR("Cannot acquire IDLE state");
+        return false;
+    }
+
+    State expected = State::IDLE;
+    if (!mState.compare_exchange_strong(expected, newState, std::memory_order_acq_rel))
+    {
+        return false;
+    }
+    return true;
 }
 
 void InsuBoxDevice::init()
@@ -60,7 +89,7 @@ void InsuBoxDevice::init()
 void InsuBoxDevice::onBolusRequest(float amount, time_t timestamp)
 {
     LOG_DBG("Bolus request: %.2f units at %lld", static_cast<double>(amount), timestamp);
-    if (mState != State::IDLE)
+    if (!tryAcquireState(State::DELIVERING_BOLUS))
     {
         LOG_ERR("Cannot handle bolus request, device is busy");
         return;
@@ -72,7 +101,6 @@ void InsuBoxDevice::onBolusRequest(float amount, time_t timestamp)
         LOG_WRN("Requested bolus exceeds reservoir volume, adjusting to %.2f units", static_cast<double>(amount));
     }
 
-    mState = State::DELIVERING_BOLUS;
     mBolusTask.requestedBolus = amount;
     mBolusTask.requestedTimestamp = timestamp;
     mBolusTask.deliveredBolus = 0.0f;
@@ -91,25 +119,23 @@ void InsuBoxDevice::onStopBolusRequest()
 void InsuBoxDevice::onRetractRequest()
 {
     LOG_DBG("Retract request");
-    if (mState != State::IDLE)
+    if (!tryAcquireState(State::RETRACTING))
     {
         LOG_ERR("Cannot handle retract request, device is busy");
         return;
     }
     mRetractState = {};
-    mState = State::RETRACTING;
     k_work_reschedule(&mRetractTask.work, K_NO_WAIT);
 }
 
 void InsuBoxDevice::onPrimeRequest()
 {
     LOG_DBG("Prime request");
-    if (mState != State::IDLE)
+    if (!tryAcquireState(State::PRIMING))
     {
         LOG_ERR("Cannot handle prime request, device is busy");
         return;
     }
-    mState = State::PRIMING;
     k_work_reschedule(&mPrimeTask.work, K_NO_WAIT);
 }
 
@@ -119,6 +145,14 @@ void InsuBoxDevice::onMotorCompleted(float delivered, float position, bool stopp
             static_cast<double>(position), stopped, error);
 
     // TODO: Move to motor class? Or ensure that we save it also when we set pos manually
+
+    if (mState == State::MANUAL_MOTOR)
+    {
+        LOG_INF("Manual motor move completed: delivered=%.2f, position=%.2f, stopped=%d, error=%d",
+                static_cast<double>(delivered), static_cast<double>(position), stopped, error);
+        mState.store(State::IDLE, std::memory_order_release);
+        return;
+    }
 
     if (mState == State::DELIVERING_BOLUS)
     {
@@ -587,3 +621,134 @@ PosSensor &InsuBoxDevice::createPosSensorInstance()
     static PosSensor posSensor;
     return posSensor;
 }
+
+#ifdef CONFIG_SHELL
+InsuBoxDevice *InsuBoxDevice::getInstance()
+{
+    return sInstance.load(std::memory_order_acquire);
+}
+
+const char *InsuBoxDevice::getStateName() const
+{
+    switch (mState.load(std::memory_order_acquire))
+    {
+    case State::IDLE:
+        return "IDLE";
+    case State::DELIVERING_BOLUS:
+        return "DELIVERING_BOLUS";
+    case State::RETRACTING:
+        return "RETRACTING";
+    case State::PRIMING:
+        return "PRIMING";
+    case State::CAL_SENSOR:
+        return "CAL_SENSOR";
+    case State::MANUAL_MOTOR:
+        return "MANUAL_MOTOR";
+    default:
+        return "UNKNOWN";
+    }
+}
+
+std::optional<float> InsuBoxDevice::getMotorPosition() const
+{
+    return mMotor.getPosition();
+}
+
+int InsuBoxDevice::manualMotorDeliver(float units, uint8_t speed, uint8_t powerPct)
+{
+    if (!std::isfinite(units) || units <= 0.0f)
+    {
+        LOG_ERR("Invalid manual deliver units");
+        return -EINVAL;
+    }
+
+    if (!tryAcquireState(State::MANUAL_MOTOR))
+    {
+        LOG_ERR("Cannot start manual motor deliver while state is %s", getStateName());
+        return -EBUSY;
+    }
+
+    const int err = mMotor.deliver(units, speed, powerPct);
+    if (err != 0)
+    {
+        mState.store(State::IDLE, std::memory_order_release);
+    }
+    return err;
+}
+
+int InsuBoxDevice::manualMotorMove(float targetUnits, uint8_t speed, uint8_t powerPct)
+{
+    if (!std::isfinite(targetUnits))
+    {
+        LOG_ERR("Invalid manual target position");
+        return -EINVAL;
+    }
+
+    if (!tryAcquireState(State::MANUAL_MOTOR))
+    {
+        LOG_ERR("Cannot start manual motor move while state is %s", getStateName());
+        return -EBUSY;
+    }
+
+    const int err = mMotor.moveToPosition(targetUnits, speed, powerPct);
+    if (err != 0)
+    {
+        mState.store(State::IDLE, std::memory_order_release);
+    }
+    return err;
+}
+
+int InsuBoxDevice::manualMotorSetPosition(float position)
+{
+    if (!std::isfinite(position))
+    {
+        LOG_ERR("Invalid manual motor position");
+        return -EINVAL;
+    }
+
+    if (!tryAcquireState(State::MANUAL_MOTOR))
+    {
+        LOG_ERR("Cannot set motor position while state is %s", getStateName());
+        return -EBUSY;
+    }
+
+    const int err = mMotor.setPosition(position);
+    mState.store(State::IDLE, std::memory_order_release);
+    return err;
+}
+
+int InsuBoxDevice::manualMotorClearPosition()
+{
+    if (!tryAcquireState(State::MANUAL_MOTOR))
+    {
+        LOG_ERR("Cannot clear motor position while state is %s", getStateName());
+        return -EBUSY;
+    }
+
+    mMotor.clearPosition();
+    const bool stillSet = mMotor.getPosition().has_value();
+    mState.store(State::IDLE, std::memory_order_release);
+    if (stillSet)
+    {
+        LOG_ERR("Motor position remained set after clearPosition");
+        return -EIO;
+    }
+    return 0;
+}
+
+void InsuBoxDevice::manualMotorStop()
+{
+    const State current = mState.load(std::memory_order_acquire);
+    if (current == State::IDLE)
+    {
+        mMotor.stop();
+        return;
+    }
+    if (current == State::DELIVERING_BOLUS)
+    {
+        onStopBolusRequest();
+        return;
+    }
+    mMotor.stop();
+}
+#endif // CONFIG_SHELL

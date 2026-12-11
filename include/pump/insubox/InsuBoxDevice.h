@@ -17,6 +17,17 @@ public:
     InsuBoxDevice(IPumpDeviceCallback &pumpDeviceCallback);
     ~InsuBoxDevice();
 
+#ifdef CONFIG_SHELL
+    static InsuBoxDevice *getInstance();
+    const char *getStateName() const;
+    std::optional<float> getMotorPosition() const;
+    int manualMotorDeliver(float units, uint8_t speed, uint8_t powerPct);
+    int manualMotorMove(float targetUnits, uint8_t speed, uint8_t powerPct);
+    int manualMotorSetPosition(float position);
+    int manualMotorClearPosition();
+    void manualMotorStop();
+#endif
+
 protected:
     void init() override;
 
@@ -35,6 +46,7 @@ private:
         RETRACTING,
         PRIMING,
         CAL_SENSOR,
+        MANUAL_MOTOR,
     };
 
     enum class HomingPhase : uint8_t
@@ -86,6 +98,8 @@ private:
 
     float mMaxPlungerDifference = 0;
 
+    bool tryAcquireState(State newState);
+
     void bolusTask();
     void retractTask();
     void startRetract();
@@ -99,6 +113,10 @@ private:
 
     static Motor &createMotorInstance(IMotorCallback &callback);
     static PosSensor &createPosSensorInstance();
+
+#ifdef CONFIG_SHELL
+    static std::atomic<InsuBoxDevice *> sInstance;
+#endif
 };
 
 #endif // CONFIG_IB_PUMP_INSUBOX
