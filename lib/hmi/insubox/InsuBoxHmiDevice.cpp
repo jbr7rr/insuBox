@@ -19,6 +19,27 @@
 
 LOG_MODULE_REGISTER(ib_insubox_hmi_device);
 
+namespace
+{
+    void styleFlatMenuButton(lv_obj_t *btn)
+    {
+        lv_obj_set_style_bg_opa(btn, LV_OPA_TRANSP, LV_PART_MAIN);
+        lv_obj_set_style_shadow_opa(btn, LV_OPA_TRANSP, LV_PART_MAIN);
+        lv_obj_set_style_border_width(btn, 0, LV_PART_MAIN);
+        lv_obj_set_style_radius(btn, 4, LV_PART_MAIN);
+        lv_obj_set_style_text_color(btn, lv_color_white(), LV_PART_MAIN);
+
+        lv_obj_set_style_bg_opa(btn, LV_OPA_40, LV_PART_MAIN | LV_STATE_FOCUSED);
+        lv_obj_set_style_bg_color(btn, lv_palette_main(LV_PALETTE_PURPLE), LV_PART_MAIN | LV_STATE_FOCUSED);
+        lv_obj_set_style_outline_width(btn, 1, LV_PART_MAIN | LV_STATE_FOCUSED);
+        lv_obj_set_style_outline_color(btn, lv_palette_main(LV_PALETTE_CYAN), LV_PART_MAIN | LV_STATE_FOCUSED);
+        lv_obj_set_style_outline_pad(btn, 0, LV_PART_MAIN | LV_STATE_FOCUSED);
+
+        lv_obj_set_style_bg_opa(btn, LV_OPA_70, LV_PART_MAIN | LV_STATE_PRESSED);
+        lv_obj_set_style_bg_color(btn, lv_palette_main(LV_PALETTE_PURPLE), LV_PART_MAIN | LV_STATE_PRESSED);
+    }
+} // namespace
+
 InsuBoxHmiDevice::InsuBoxHmiDevice(IHmiCallback &hmiCallback, k_work_q &workQueue)
     : mHmiCallback(hmiCallback), mWorkQueue(workQueue), mBuzzer(createBuzzerInstance())
 {
@@ -61,13 +82,13 @@ void InsuBoxHmiDevice::init()
 
     lv_group_t *keypad = lv_group_create();
     lv_group_set_default(keypad);
-    lv_indev_t *inputDevice = lvgl_input_get_indev(mKeypadDevice);
+    mInputDevice = lvgl_input_get_indev(mKeypadDevice);
     // Set encoder type because we only have 3 buttons
-    lv_indev_set_type(inputDevice, LV_INDEV_TYPE_ENCODER);
-    lv_indev_set_group(inputDevice, keypad);
+    lv_indev_set_type(mInputDevice, LV_INDEV_TYPE_ENCODER);
+    lv_indev_set_group(mInputDevice, keypad);
 
     lv_indev_add_event_cb(
-        inputDevice,
+        mInputDevice,
         [](lv_event_t *e) {
             auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
             if (device)
@@ -207,8 +228,7 @@ void InsuBoxHmiDevice::onBolusProgressUpdate(BolusProgressUpdate &update)
         {
             // Only play tune when popup is active
             mBuzzer.playTune(hmiTuneSuccess, 0.6f);
-            lv_obj_del(mBolusUi.popup);
-            mBolusUi.popup = nullptr;
+            closeBolusProgressPopup();
         }
         if (mBolusUi.mainScreenLabel)
         {
@@ -246,6 +266,8 @@ void InsuBoxHmiDevice::onBolusProgressUpdate(BolusProgressUpdate &update)
 
 void InsuBoxHmiDevice::showMainScreen()
 {
+    closeBolusProgressPopup();
+    mBolusUi.mainScreenLabel = nullptr;
     lv_obj_clean(lv_screen_active());
     lv_obj_set_style_bg_color(lv_screen_active(), lv_color_hex(0x000000), LV_PART_MAIN);
 
@@ -310,6 +332,7 @@ void InsuBoxHmiDevice::showMainScreen()
 
 void InsuBoxHmiDevice::showBolusScreen()
 {
+    closeBolusProgressPopup();
     lv_obj_clean(lv_screen_active());
 
     constexpr int32_t MAX_BOLUS = 30000; // 15.00 units
@@ -374,85 +397,169 @@ void InsuBoxHmiDevice::showBolusScreen()
     lv_group_set_editing(lv_group_get_default(), true);
 }
 
-void InsuBoxHmiDevice::showMenu()
+lv_obj_t *InsuBoxHmiDevice::createMenuPage(const char *title, lv_event_cb_t backCb)
 {
+    if (title == nullptr || backCb == nullptr)
+    {
+        LOG_ERR("Invalid menu page arguments");
+        return nullptr;
+    }
+
+    closeBolusProgressPopup();
     lv_obj_clean(lv_screen_active());
 
-    mMainMenu = lv_menu_create(lv_screen_active());
-    lv_menu_set_mode_root_back_button(mMainMenu, LV_MENU_ROOT_BACK_BUTTON_ENABLED);
-    lv_obj_set_style_bg_color(mMainMenu, lv_color_hex(0x000000), LV_PART_MAIN);
-    lv_obj_set_size(mMainMenu, lv_display_get_horizontal_resolution(nullptr),
-                    lv_display_get_vertical_resolution(nullptr));
-    lv_obj_center(mMainMenu);
-    lv_obj_add_event_cb(
-        mMainMenu,
+    lv_obj_t *root = lv_obj_create(lv_screen_active());
+    lv_obj_set_size(root, lv_pct(100), lv_pct(100));
+    lv_obj_set_style_bg_color(root, lv_color_hex(0x000000), LV_PART_MAIN);
+    lv_obj_set_style_border_width(root, 0, LV_PART_MAIN);
+    lv_obj_set_style_radius(root, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(root, 2, LV_PART_MAIN);
+    lv_obj_set_style_pad_gap(root, 2, LV_PART_MAIN);
+    lv_obj_set_flex_flow(root, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_scrollable(root, false);
+
+    lv_obj_t *header = lv_obj_create(root);
+    lv_obj_set_size(header, lv_pct(100), LV_SIZE_CONTENT);
+    lv_obj_set_style_bg_opa(header, LV_OPA_TRANSP, LV_PART_MAIN);
+    lv_obj_set_style_border_width(header, 1, LV_PART_MAIN);
+    lv_obj_set_style_border_side(header, LV_BORDER_SIDE_BOTTOM, LV_PART_MAIN);
+    lv_obj_set_style_border_color(header, lv_palette_darken(LV_PALETTE_GREY, 3), LV_PART_MAIN);
+    lv_obj_set_style_radius(header, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_hor(header, 4, LV_PART_MAIN);
+    lv_obj_set_style_pad_ver(header, 2, LV_PART_MAIN);
+    lv_obj_set_style_pad_gap(header, 6, LV_PART_MAIN);
+    lv_obj_set_flex_flow(header, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(header, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_scrollable(header, false);
+
+    lv_obj_t *backBtn = lv_button_create(header);
+    styleFlatMenuButton(backBtn);
+    lv_obj_set_style_pad_hor(backBtn, 6, LV_PART_MAIN);
+    lv_obj_set_style_pad_ver(backBtn, 1, LV_PART_MAIN);
+    lv_label_set_text(lv_label_create(backBtn), LV_SYMBOL_LEFT);
+    lv_obj_add_event_cb(backBtn, backCb, LV_EVENT_CLICKED, this);
+
+    lv_obj_t *titleLabel = lv_label_create(header);
+    lv_label_set_text(titleLabel, title);
+    lv_obj_set_style_text_color(titleLabel, lv_color_hex(0xff00ff), LV_PART_MAIN);
+
+    lv_obj_t *list = lv_obj_create(root);
+    lv_obj_set_width(list, lv_pct(100));
+    lv_obj_set_flex_grow(list, 1);
+    lv_obj_set_style_bg_opa(list, LV_OPA_TRANSP, LV_PART_MAIN);
+    lv_obj_set_style_border_width(list, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_all(list, 0, LV_PART_MAIN);
+    lv_obj_set_style_pad_gap(list, 3, LV_PART_MAIN);
+    lv_obj_set_flex_flow(list, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_scroll_dir(list, LV_DIR_VER);
+
+    lv_group_set_editing(lv_group_get_default(), false);
+    return list;
+}
+
+lv_obj_t *InsuBoxHmiDevice::addMenuItem(lv_obj_t *list, const char *text, lv_event_cb_t clickCb, bool hasSubmenu)
+{
+    if (list == nullptr || text == nullptr || clickCb == nullptr)
+    {
+        LOG_ERR("Invalid menu item arguments");
+        return nullptr;
+    }
+
+    lv_obj_t *item = lv_button_create(list);
+    styleFlatMenuButton(item);
+    lv_obj_set_size(item, lv_pct(100), LV_SIZE_CONTENT);
+    lv_obj_set_flex_flow(item, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(item, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_style_pad_hor(item, 8, LV_PART_MAIN);
+    lv_obj_set_style_pad_ver(item, 4, LV_PART_MAIN);
+    lv_obj_set_scroll_on_focus(item, true);
+    lv_label_set_text(lv_label_create(item), text);
+    if (hasSubmenu)
+    {
+        lv_label_set_text(lv_label_create(item), LV_SYMBOL_RIGHT);
+    }
+    lv_obj_add_event_cb(item, clickCb, LV_EVENT_CLICKED, this);
+    return item;
+}
+
+void InsuBoxHmiDevice::showMenu()
+{
+    lv_obj_t *list = createMenuPage("Menu", [](lv_event_t *e) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
+        if (device != nullptr)
+        {
+            device->showMainScreen();
+        }
+    });
+    if (list == nullptr)
+    {
+        return;
+    }
+
+    lv_obj_t *resChangeItem = addMenuItem(
+        list, "Reservoir change",
         [](lv_event_t *e) {
-            lv_obj_t *obj = static_cast<lv_obj_t *>(lv_event_get_target(e));
             auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
-            if (lv_menu_back_button_is_root(device->mMainMenu, obj))
+            if (device != nullptr)
             {
-                device->showMainScreen();
+                device->showReservoirChangeMenu();
             }
         },
-        LV_EVENT_CLICKED, this);
+        true);
+    if (resChangeItem != nullptr)
+    {
+        lv_group_focus_obj(resChangeItem);
+    }
+}
 
-    // Create a sub page
-    lv_obj_t *resChangePage = lv_menu_page_create(mMainMenu, nullptr);
+void InsuBoxHmiDevice::showReservoirChangeMenu()
+{
+    lv_obj_t *list = createMenuPage("Reservoir change", [](lv_event_t *e) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
+        if (device != nullptr)
+        {
+            device->showMenu();
+        }
+    });
+    if (list == nullptr)
+    {
+        return;
+    }
 
-    lv_obj_t *retractCont = lv_menu_cont_create(resChangePage);
-    lv_obj_t *retractLabel = lv_label_create(retractCont);
-    lv_group_add_obj(lv_group_get_default(), retractCont);
-    lv_label_set_text(retractLabel, "Retract plunger");
-    lv_obj_add_flag(retractCont, LV_OBJ_FLAG_CLICKABLE);
-    lv_obj_add_event_cb(
-        retractCont,
-        [](lv_event_t *e) {
-            LOG_DBG("Retract plunger requested from HMI");
-            auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
+    lv_obj_t *retractItem = addMenuItem(list, "Retract plunger", [](lv_event_t *e) {
+        LOG_DBG("Retract plunger requested from HMI");
+        auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
+        if (device != nullptr)
+        {
             device->mHmiCallback.retractRequest();
             device->showMainScreen();
-        },
-        LV_EVENT_CLICKED, this);
+        }
+    });
 
-    lv_obj_t *primeCont = lv_menu_cont_create(resChangePage);
-    lv_obj_t *primeLabel = lv_label_create(primeCont);
-    lv_group_add_obj(lv_group_get_default(), primeCont);
-    lv_label_set_text(primeLabel, "Prime pump");
-    lv_obj_add_flag(primeCont, LV_OBJ_FLAG_CLICKABLE);
-    lv_obj_add_event_cb(
-        primeCont,
-        [](lv_event_t *e) {
-            LOG_DBG("Prime pump requested from HMI");
-            auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
+    addMenuItem(list, "Prime pump", [](lv_event_t *e) {
+        LOG_DBG("Prime pump requested from HMI");
+        auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
+        if (device != nullptr)
+        {
             device->mHmiCallback.primeRequest();
             device->showMainScreen();
-        },
-        LV_EVENT_CLICKED, this);
+        }
+    });
 
-    lv_obj_t *calibratePlungerCont = lv_menu_cont_create(resChangePage);
-    lv_obj_t *calibratePlungerLabel = lv_label_create(calibratePlungerCont);
-    lv_group_add_obj(lv_group_get_default(), calibratePlungerCont);
-    lv_label_set_text(calibratePlungerLabel, "Calibrate plunger");
-    lv_obj_add_flag(calibratePlungerCont, LV_OBJ_FLAG_CLICKABLE);
-    lv_obj_add_event_cb(
-        calibratePlungerCont,
-        [](lv_event_t *e) {
-            auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
-            LOG_DBG("Calibrate plunger requested from HMI");
-            // TODO
+    addMenuItem(list, "Calibrate plunger", [](lv_event_t *e) {
+        LOG_DBG("Calibrate plunger requested from HMI");
+        auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
+        // TODO
+        if (device != nullptr)
+        {
             device->showMainScreen();
-        },
-        LV_EVENT_CLICKED, this);
+        }
+    });
 
-    // Create a main page
-    lv_obj_t *mainPage = lv_menu_page_create(mMainMenu, nullptr);
-    lv_obj_t *resChangeCont = lv_menu_cont_create(mainPage);
-    lv_obj_t *resChangeLabel = lv_label_create(resChangeCont);
-    lv_group_add_obj(lv_group_get_default(), resChangeCont);
-    lv_label_set_text(resChangeLabel, "Reservoir change");
-    lv_menu_set_load_page_event(mMainMenu, resChangeCont, resChangePage);
-
-    lv_menu_set_page(mMainMenu, mainPage);
+    if (retractItem != nullptr)
+    {
+        lv_group_focus_obj(retractItem);
+    }
 }
 
 void InsuBoxHmiDevice::createBolusProgressPopup()
@@ -466,7 +573,6 @@ void InsuBoxHmiDevice::createBolusProgressPopup()
     lv_obj_set_style_border_width(cont, 3, LV_PART_MAIN);
     lv_obj_set_style_pad_all(cont, 2, LV_PART_MAIN);
     lv_obj_align(cont, LV_ALIGN_CENTER, 0, 0);
-    lv_gridnav_add(cont, LV_GRIDNAV_CTRL_ROLLOVER);
 
     // Show progress bar
     lv_obj_t *progressBar = lv_bar_create(cont);
@@ -515,8 +621,7 @@ void InsuBoxHmiDevice::createBolusProgressPopup()
         hideBtn,
         [](lv_event_t *e) {
             auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
-            lv_obj_del(device->mBolusUi.popup);
-            device->mBolusUi.popup = nullptr;
+            device->closeBolusProgressPopup();
             lv_obj_t *mainScreenLabel = lv_obj_get_child(lv_screen_active(), 0);
             if (mainScreenLabel)
             {
@@ -535,7 +640,35 @@ void InsuBoxHmiDevice::createBolusProgressPopup()
         },
         LV_EVENT_CLICKED, this);
 
+    mBolusUi.popupGroup = lv_group_create();
+    if (mBolusUi.popupGroup != nullptr && mInputDevice != nullptr)
+    {
+        lv_group_add_obj(mBolusUi.popupGroup, hideBtn);
+        lv_group_add_obj(mBolusUi.popupGroup, stopBtn);
+        lv_indev_set_group(mInputDevice, mBolusUi.popupGroup);
+        lv_group_focus_obj(hideBtn);
+    }
+
     lv_disp_trig_activity(nullptr);
+}
+
+void InsuBoxHmiDevice::closeBolusProgressPopup()
+{
+    if (mBolusUi.popupGroup != nullptr)
+    {
+        if (mInputDevice != nullptr)
+        {
+            lv_indev_set_group(mInputDevice, lv_group_get_default());
+        }
+        lv_group_delete(mBolusUi.popupGroup);
+        mBolusUi.popupGroup = nullptr;
+    }
+
+    if (mBolusUi.popup != nullptr)
+    {
+        lv_obj_del(mBolusUi.popup);
+        mBolusUi.popup = nullptr;
+    }
 }
 
 InsuBoxHmiDevice::PairingScreenEntry *InsuBoxHmiDevice::storePairingScreen(bt_conn *conn, lv_obj_t *screen)

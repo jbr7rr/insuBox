@@ -8,6 +8,7 @@ config IB_HMI_INSUBOX
 	imply DISPLAY
 	imply INPUT
 	imply LV_USE_GRIDNAV
+	imply LV_USE_FLEX
 	imply LV_USE_FLOAT
 	imply PM_DEVICE
 	help

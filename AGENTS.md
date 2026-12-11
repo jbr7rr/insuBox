@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-InsuBox is embedded firmware for an Artificial Pancreas System (APS) targeting ESP32-S3 on vanilla Zephyr RTOS (`v4.4.0`). It uses an event-driven, service-oriented C++17 architecture and also builds for `native_sim` for local development and unit testing.
+InsuBox is embedded firmware for an Artificial Pancreas System (APS) targeting ESP32-S3 on vanilla Zephyr RTOS (`v4.5.0`). It uses an event-driven, service-oriented C++17 architecture and also builds for `native_sim` for local development and unit testing.
 
 ## Architecture
 
@@ -54,7 +54,7 @@ The same pattern applies to `ControlService` (`IInsulinDeliveryDevice`) and `Hmi
 
 ## Build System (Zephyr + West)
 
-- **SDK / RTOS**: Vanilla Zephyr `v4.4.0` and GoogleTest (`main`), managed via `west.yml`.
+- **SDK / RTOS**: Vanilla Zephyr `v4.5.0` and GoogleTest (`main`), managed via `west.yml`.
 - **Custom board**: `boards/insubox/insubox_rev_zero/` (ESP32-S3 dual-core, target `insubox_rev_zero/esp32s3/procpu`).
 
 ### Standard Commands

@@ -44,11 +44,10 @@ private:
     struct BolusUiState
     {
         lv_obj_t *popup = nullptr;
+        lv_group_t *popupGroup = nullptr;
         lv_obj_t *mainScreenLabel = nullptr;
         BolusProgressUpdate currentUpdate{};
     } mBolusUi;
-
-    lv_obj_t *mMainMenu = nullptr;
 
     IHmiCallback &mHmiCallback;
     k_work_q &mWorkQueue;
@@ -56,11 +55,16 @@ private:
 
     const struct device *mDisplayDevice;
     const struct device *mKeypadDevice;
+    lv_indev_t *mInputDevice = nullptr;
 
     void showMainScreen();
     void showBolusScreen();
     void showMenu();
+    void showReservoirChangeMenu();
+    lv_obj_t *createMenuPage(const char *title, lv_event_cb_t backCb);
+    lv_obj_t *addMenuItem(lv_obj_t *list, const char *text, lv_event_cb_t clickCb, bool hasSubmenu = false);
     void createBolusProgressPopup();
+    void closeBolusProgressPopup();
     void createBolusProgressWidget();
 
     PairingScreenEntry *storePairingScreen(bt_conn *conn, lv_obj_t *screen);
