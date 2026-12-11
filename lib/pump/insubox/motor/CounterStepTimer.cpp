@@ -66,11 +66,6 @@ CounterStepTimer::~CounterStepTimer()
     mReady = false;
 }
 
-bool CounterStepTimer::isReady() const
-{
-    return mReady;
-}
-
 uint32_t CounterStepTimer::nsToTicks(uint32_t intervalNs) const
 {
     if (intervalNs == 0U || mTimerFreqHz == 0U)

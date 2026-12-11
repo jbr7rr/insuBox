@@ -41,7 +41,6 @@ Drv8428Driver::Drv8428Driver(const Drv8428Config &config, IStepperDriverCallback
         return;
     }
 
-    mFaultCallbackAdded = true;
     mReady = true;
 }
 
@@ -53,12 +52,7 @@ Drv8428Driver::~Drv8428Driver()
     }
 
     (void)disableFaultIrq();
-    if (mFaultCallbackAdded)
-    {
-        (void)gpio_remove_callback_dt(&mConfig.faultPin, &mFaultCb.cb);
-        mFaultCallbackAdded = false;
-    }
-
+    (void)gpio_remove_callback_dt(&mConfig.faultPin, &mFaultCb.cb);
     (void)setEnable(false);
     (void)setSleep(true);
     const uint32_t periodNs = (mConfig.vrefPwm.period > 0U) ? mConfig.vrefPwm.period : DEFAULT_VREF_PERIOD_NS;
@@ -66,24 +60,24 @@ Drv8428Driver::~Drv8428Driver()
     mReady = false;
 }
 
-bool Drv8428Driver::isReady() const
-{
-    return mReady;
-}
-
 bool Drv8428Driver::checkDevicesReady() const
 {
-    if (!gpio_is_ready_dt(&mConfig.sleepPin) || !gpio_is_ready_dt(&mConfig.enPin) ||
-        !gpio_is_ready_dt(&mConfig.faultPin) || !gpio_is_ready_dt(&mConfig.m0Pin))
+    const struct gpio_dt_spec *const gpioPins[] = {
+        &mConfig.sleepPin, &mConfig.enPin,   &mConfig.faultPin, &mConfig.m0Pin,
+        &mConfig.m1Pin,    &mConfig.stepPin, &mConfig.dirPin,
+    };
+    for (const struct gpio_dt_spec *pin : gpioPins)
     {
-        LOG_ERR("DRV8428 control/fault/M0 GPIO port not ready");
-        return false;
+        if (!gpio_is_ready_dt(pin))
+        {
+            LOG_ERR("DRV8428 GPIO port not ready (pin %u)", pin->pin);
+            return false;
+        }
     }
 
-    if (!gpio_is_ready_dt(&mConfig.m1Pin) || !gpio_is_ready_dt(&mConfig.stepPin) ||
-        !gpio_is_ready_dt(&mConfig.dirPin) || !pwm_is_ready_dt(&mConfig.vrefPwm))
+    if (!pwm_is_ready_dt(&mConfig.vrefPwm))
     {
-        LOG_ERR("DRV8428 M1/STEP/DIR GPIO or VREF PWM not ready");
+        LOG_ERR("DRV8428 VREF PWM device not ready");
         return false;
     }
 
@@ -112,10 +106,9 @@ int Drv8428Driver::configureSafeIdleState()
         gpio_flags_t flags;
     };
     const PinInit outputPins[] = {
-        {&mConfig.enPin, GPIO_OUTPUT_INACTIVE},
-        {&mConfig.sleepPin, GPIO_OUTPUT_ACTIVE},
-        {&mConfig.stepPin, GPIO_OUTPUT_INACTIVE},
-        {&mConfig.dirPin, GPIO_OUTPUT_INACTIVE},
+        {&mConfig.enPin, GPIO_OUTPUT_INACTIVE},   {&mConfig.sleepPin, GPIO_OUTPUT_ACTIVE},
+        {&mConfig.stepPin, GPIO_OUTPUT_INACTIVE}, {&mConfig.dirPin, GPIO_OUTPUT_INACTIVE},
+        {&mConfig.m0Pin, GPIO_OUTPUT_INACTIVE},   {&mConfig.m1Pin, GPIO_OUTPUT_INACTIVE},
     };
     for (const PinInit &pin : outputPins)
     {
@@ -127,58 +120,11 @@ int Drv8428Driver::configureSafeIdleState()
         }
     }
 
-    err = configureModePin(mConfig.m0Pin, ModePinLevel::Low);
-    if (err != 0)
-    {
-        return err;
-    }
-
-    err = configureModePin(mConfig.m1Pin, ModePinLevel::Low);
-    if (err != 0)
-    {
-        return err;
-    }
-
     const uint32_t periodNs = (mConfig.vrefPwm.period > 0U) ? mConfig.vrefPwm.period : DEFAULT_VREF_PERIOD_NS;
     err = pwm_set_dt(&mConfig.vrefPwm, periodNs, 0U);
     if (err != 0)
     {
         LOG_ERR("Failed to zero VREF PWM during init: %d", err);
-        return err;
-    }
-
-    return 0;
-}
-
-int Drv8428Driver::configureModePin(const struct gpio_dt_spec &pin, ModePinLevel level) const
-{
-    if (!gpio_is_ready_dt(&pin))
-    {
-        LOG_ERR("Mode GPIO port not ready");
-        return -ENODEV;
-    }
-
-    gpio_flags_t flags = GPIO_OUTPUT_INACTIVE;
-    switch (level)
-    {
-    case ModePinLevel::Low:
-        flags = GPIO_OUTPUT_INACTIVE;
-        break;
-    case ModePinLevel::High:
-        flags = GPIO_OUTPUT_ACTIVE;
-        break;
-    case ModePinLevel::HiZ:
-        flags = GPIO_DISCONNECTED;
-        break;
-    default:
-        LOG_ERR("Unsupported mode pin level");
-        return -EINVAL;
-    }
-
-    const int err = gpio_pin_configure_dt(&pin, flags);
-    if (err != 0)
-    {
-        LOG_ERR("Failed to configure microstep mode pin: %d", err);
         return err;
     }
 
@@ -194,46 +140,54 @@ int Drv8428Driver::setMicrostep(MicrostepMode mode)
     }
 
     // DRV8428 Table 7-2 microstep mode mapping (SLOSE54C, section 7.3.1).
-    ModePinLevel m0Level = ModePinLevel::Low;
-    ModePinLevel m1Level = ModePinLevel::Low;
+    gpio_flags_t m0Flags = GPIO_OUTPUT_INACTIVE;
+    gpio_flags_t m1Flags = GPIO_OUTPUT_INACTIVE;
     switch (mode)
     {
     case MicrostepMode::Full:
-        m0Level = ModePinLevel::Low;
-        m1Level = ModePinLevel::Low;
+        m0Flags = GPIO_OUTPUT_INACTIVE;
+        m1Flags = GPIO_OUTPUT_INACTIVE;
         break;
     case MicrostepMode::Half:
-        m0Level = ModePinLevel::HiZ;
-        m1Level = ModePinLevel::Low;
+        m0Flags = GPIO_DISCONNECTED;
+        m1Flags = GPIO_OUTPUT_INACTIVE;
         break;
     case MicrostepMode::Quarter:
-        m0Level = ModePinLevel::Low;
-        m1Level = ModePinLevel::High;
+        m0Flags = GPIO_OUTPUT_INACTIVE;
+        m1Flags = GPIO_OUTPUT_ACTIVE;
         break;
     case MicrostepMode::Eighth:
-        m0Level = ModePinLevel::High;
-        m1Level = ModePinLevel::High;
+        m0Flags = GPIO_OUTPUT_ACTIVE;
+        m1Flags = GPIO_OUTPUT_ACTIVE;
         break;
     case MicrostepMode::Sixteenth:
-        m0Level = ModePinLevel::HiZ;
-        m1Level = ModePinLevel::High;
+        m0Flags = GPIO_DISCONNECTED;
+        m1Flags = GPIO_OUTPUT_ACTIVE;
         break;
     case MicrostepMode::ThirtySecond:
-        m0Level = ModePinLevel::Low;
-        m1Level = ModePinLevel::HiZ;
+        m0Flags = GPIO_OUTPUT_INACTIVE;
+        m1Flags = GPIO_DISCONNECTED;
         break;
     default:
         LOG_ERR("Unsupported DRV8428 microstep mode: %u", static_cast<unsigned int>(mode));
         return -ENOTSUP;
     }
 
-    const int m0Err = configureModePin(mConfig.m0Pin, m0Level);
+    const int m0Err = gpio_pin_configure_dt(&mConfig.m0Pin, m0Flags);
     if (m0Err != 0)
     {
+        LOG_ERR("Failed to configure DRV8428 M0 pin: %d", m0Err);
         return m0Err;
     }
 
-    return configureModePin(mConfig.m1Pin, m1Level);
+    const int m1Err = gpio_pin_configure_dt(&mConfig.m1Pin, m1Flags);
+    if (m1Err != 0)
+    {
+        LOG_ERR("Failed to configure DRV8428 M1 pin: %d", m1Err);
+        return m1Err;
+    }
+
+    return 0;
 }
 
 int Drv8428Driver::setSleep(bool sleeping)
@@ -360,14 +314,12 @@ int Drv8428Driver::disableFaultIrq()
 {
     if (!mReady)
     {
-        LOG_ERR("DRV8428 driver is not ready");
         return -ENODEV;
     }
 
     const int err = gpio_pin_interrupt_configure_dt(&mConfig.faultPin, GPIO_INT_DISABLE);
     if (err != 0)
     {
-        LOG_ERR("Failed to disable DRV8428 fault IRQ: %d", err);
         return err;
     }
 

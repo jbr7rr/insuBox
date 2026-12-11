@@ -13,8 +13,6 @@ public:
     CounterStepTimer(const struct device *counterDev, IStepTimerCallback &callback);
     ~CounterStepTimer() override;
 
-    bool isReady() const;
-
     int start(uint32_t firstIntervalNs) override;
     int scheduleNext(uint32_t intervalNs) override;
     int stop() override;

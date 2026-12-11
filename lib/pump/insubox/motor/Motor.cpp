@@ -594,6 +594,8 @@ uint32_t Motor::computeNextRampInterval()
     return static_cast<uint32_t>(MILLIHERTZ_PER_NS_NUMERATOR / freqMHz);
 }
 
+// Runs in hardware counter alarm ISR context: only non-sleeping ISR-safe primitives
+// (k_spin_lock, direct register GPIO/counter ops, k_work_submit) are permitted here.
 void Motor::onStepTimerTick()
 {
     k_spinlock_key_t key = k_spin_lock(&mLock);
@@ -642,6 +644,7 @@ void Motor::onStepTimerTick()
     k_spin_unlock(&mLock, key);
 }
 
+// Runs in GPIO fault ISR context: only non-sleeping ISR-safe primitives are permitted here.
 void Motor::onDriverFault()
 {
     k_spinlock_key_t key = k_spin_lock(&mLock);
@@ -665,10 +668,7 @@ void Motor::onDriverFault()
     mReason = CompletionReason::Fault;
     k_spin_unlock(&mLock, key);
 
-    if (k_work_submit(&mCompletionWork.work) < 0)
-    {
-        LOG_ERR("Failed to submit completion work after driver fault");
-    }
+    (void)k_work_submit(&mCompletionWork.work);
 }
 
 void Motor::completionTask()

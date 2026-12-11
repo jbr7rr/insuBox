@@ -32,8 +32,6 @@ public:
     Drv8428Driver(const Drv8428Config &config, IStepperDriverCallback &callback);
     ~Drv8428Driver() override;
 
-    bool isReady() const;
-
     int setMicrostep(MicrostepMode mode) override;
     int setSleep(bool sleeping) override;
     int setEnable(bool enabled) override;
@@ -47,13 +45,6 @@ public:
     int isFaultActive(bool &faulted) const override;
 
 private:
-    enum class ModePinLevel : uint8_t
-    {
-        Low,
-        High,
-        HiZ,
-    };
-
     struct FaultCallback
     {
         Drv8428Driver *driver;
@@ -64,11 +55,9 @@ private:
     IStepperDriverCallback &mCallback;
     FaultCallback mFaultCb = {};
     bool mReady = false;
-    bool mFaultCallbackAdded = false;
 
     bool checkDevicesReady() const;
     int configureSafeIdleState();
-    int configureModePin(const struct gpio_dt_spec &pin, ModePinLevel level) const;
 
     static void faultIrqHandler(const struct device *port, struct gpio_callback *cb, gpio_port_pins_t pins);
 };
