@@ -6,9 +6,13 @@ patches:
     email: jbr7rr@users.noreply.github.com
     date: 2026-12-11
     upstreamable: true
+    issue: https://github.com/zephyrproject-rtos/zephyr/issues/129104
+    merge-pr: https://github.com/zephyrproject-rtos/zephyr/pull/129109
+    merge-status: false
     comments: |
       Wait TMAG5273_T_START_SLEEP_US (50 us) after sending the I2C wake-up
       frame in tmag5273_wake_up() so subsequent register writes during
       PM_DEVICE_ACTION_RESUME do not get NACKed while the sensor is still
       transitioning from SLEEP to STANDBY mode.
       Tracked in https://github.com/jbr7rr/insuBox/issues/8.
+      Drop this patch when upgrading to a Zephyr release that includes PR #129109.
