@@ -1,7 +1,0 @@
-<map id="Motor::Motor" name="Motor::Motor">
-<area shape="rect" id="Node000001" title=" " alt="" coords="198,32,303,60"/>
-<area shape="rect" id="Node000002" href="$classMotor.html#a50af0d25d682963a309b13f6f6d752cd" title=" " alt="" coords="5,5,150,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="179,36,150,33,150,28,185,35"/>
-<area shape="rect" id="Node000003" href="$classMotor.html#a1498acfa0c1d788f3d2a3ca45f5e4257" title=" " alt="" coords="5,57,150,85"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="179,56,150,63,150,58,185,55"/>
-</map>

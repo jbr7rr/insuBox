@@ -1,11 +1,13 @@
 <map id="lib/pump/insubox/InsuBoxDevice.cpp" name="lib/pump/insubox/InsuBoxDevice.cpp">
-<area shape="rect" id="Node000001" title=" " alt="" coords="278,5,468,50"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="337,5,526,50"/>
 <area shape="rect" id="Node000002" href="$InsuBoxDevice_8h.html" title=" " alt="" coords="5,98,232,126"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="308,51,174,95,173,90,303,51"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="351,51,184,96,182,91,346,50"/>
 <area shape="rect" id="Node000003" title=" " alt="" coords="255,98,376,126"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="360,49,335,87,332,83,356,52"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="404,50,348,91,346,86,399,51"/>
 <area shape="rect" id="Node000004" title=" " alt="" coords="401,98,463,126"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="390,48,416,86,411,84,387,53"/>
-<area shape="rect" id="Node000005" title=" " alt="" coords="487,98,640,126"/>
-<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="424,48,522,92,517,91,423,53"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="434,49,434,84,430,81,430,52"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="487,98,550,126"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="456,48,496,88,491,87,454,53"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="574,98,727,126"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="490,48,604,92,598,92,489,53"/>
 </map>

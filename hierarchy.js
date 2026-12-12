@@ -10,10 +10,13 @@ var hierarchy =
     [ "BtPassKeyConfirmResponse", "structBtPassKeyConfirmResponse.html", null ],
     [ "Buzzer", "classBuzzer.html", null ],
     [ "BLEComm::CompareBtAddr", "structBLEComm_1_1CompareBtAddr.html", null ],
+    [ "Motor::CompletionWork", "structMotor_1_1CompletionWork.html", null ],
     [ "ControlService", "classControlService.html", null ],
+    [ "Drv8428Config", "structDrv8428Config.html", null ],
     [ "EventDispatcher", "classEventDispatcher.html", null ],
     [ "EventID&lt; T &gt;", "structEventID.html", null ],
-    [ "FakeMotorHardware", "classFakeMotorHardware.html", null ],
+    [ "FakeMotorEventLog", "classFakeMotorEventLog.html", null ],
+    [ "Drv8428Driver::FaultCallback", "structDrv8428Driver_1_1FaultCallback.html", null ],
     [ "IBLECallback", "classIBLECallback.html", null ],
     [ "ICallbackHolder", "classICallbackHolder.html", [
       [ "CallbackHolder< Event >", "classCallbackHolder.html", null ]
@@ -41,6 +44,14 @@ var hierarchy =
     [ "IPumpDeviceCallback", "classIPumpDeviceCallback.html", [
       [ "PumpService", "classPumpService.html", null ]
     ] ],
+    [ "IStepperDriver", "classIStepperDriver.html", [
+      [ "Drv8428Driver", "classDrv8428Driver.html", null ],
+      [ "FakeStepperDriver", "classFakeStepperDriver.html", null ]
+    ] ],
+    [ "IStepTimer", "classIStepTimer.html", [
+      [ "CounterStepTimer", "classCounterStepTimer.html", null ],
+      [ "FakeStepTimer", "classFakeStepTimer.html", null ]
+    ] ],
     [ "Motor", "classMotor.html", null ],
     [ "HmiService::PassKeyDisplayTask", "structHmiService_1_1PassKeyDisplayTask.html", null ],
     [ "PosSensor", "classPosSensor.html", null ],
@@ -48,12 +59,14 @@ var hierarchy =
     [ "PrimeRequest", "structPrimeRequest.html", null ],
     [ "PumpAnnunciationStatus", "structPumpAnnunciationStatus.html", null ],
     [ "PumpStatus", "structPumpStatus.html", null ],
-    [ "Motor::RampWork", "structMotor_1_1RampWork.html", null ],
     [ "RetractRequest", "structRetractRequest.html", null ],
+    [ "Motor::SettleWork", "structMotor_1_1SettleWork.html", null ],
     [ "SFloat", "classSFloat.html", null ],
     [ "SFloatTestParams", "structSFloatTestParams.html", null ],
     [ "ShellService", "classShellService.html", null ],
     [ "HmiService::SimpleTask", "structHmiService_1_1SimpleTask.html", null ],
+    [ "FakeStepperDriver::State", "structFakeStepperDriver_1_1State.html", null ],
+    [ "FakeStepTimer::State", "structFakeStepTimer_1_1State.html", null ],
     [ "StopBolus", "structStopBolus.html", null ],
     [ "SubscribeParams", "structSubscribeParams.html", null ],
     [ "testing::Test", null, [

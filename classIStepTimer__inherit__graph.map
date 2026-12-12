@@ -1,0 +1,7 @@
+<map id="IStepTimer" name="IStepTimer">
+<area shape="rect" id="Node000001" title=" " alt="" coords="105,5,197,33"/>
+<area shape="rect" id="Node000002" href="$classCounterStepTimer.html" title=" " alt="" coords="5,81,145,109"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="129,43,90,83,87,78,124,45"/>
+<area shape="rect" id="Node000003" href="$classFakeStepTimer.html" title=" " alt="" coords="168,81,286,109"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="176,41,216,81,211,80,174,46"/>
+</map>

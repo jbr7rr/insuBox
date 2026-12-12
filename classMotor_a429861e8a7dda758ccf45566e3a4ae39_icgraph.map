@@ -1,0 +1,9 @@
+<map id="Motor::wakeAndEnableDriver" name="Motor::wakeAndEnableDriver">
+<area shape="rect" id="Node000001" title=" " alt="" coords="405,32,615,60"/>
+<area shape="rect" id="Node000002" href="$classMotor.html#aeca43bb63cb8e4995ffb090c64d43b9b" title=" " alt="" coords="224,32,357,60"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="387,46,358,48,357,43,392,46"/>
+<area shape="rect" id="Node000003" href="$classMotor.html#ad3a6e4e0e538a86f8adf47d1aaee4e29" title="Deliver the specified number of units, from the current position." alt="" coords="34,5,147,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="206,36,147,29,147,24,211,34"/>
+<area shape="rect" id="Node000004" href="$classMotor.html#a64060b2f1aaa23af3bfa01669949bc77" title="Move the motor to the specified position." alt="" coords="5,57,176,85"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="205,57,176,63,176,58,211,56"/>
+</map>

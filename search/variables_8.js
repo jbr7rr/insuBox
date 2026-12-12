@@ -1,6 +1,11 @@
 var searchData=
 [
-  ['lasteventvalue_0',['lastEventValue',['../classEventDispatcherParameterizedTest.html#aa6c0535307bde1e12c39f9281990e7d8',1,'EventDispatcherParameterizedTest']]],
-  ['logo_5fflat_5fdispl_1',['logo_flat_displ',['../logo__flat__displ_8c.html#a3b8ed2fc79f6afb0442c6986f9d46e26',1,'logo_flat_displ:&#160;logo_flat_displ.c'],['../InsuBoxHmiDevice_8cpp.html#a3b8ed2fc79f6afb0442c6986f9d46e26',1,'logo_flat_displ:&#160;logo_flat_displ.c']]],
-  ['logo_5fflat_5fdispl_5fmap_2',['logo_flat_displ_map',['../logo__flat__displ_8c.html#ab610230ae1d8f884c67a887350ff95fc',1,'logo_flat_displ_map:&#160;logo_flat_displ.c'],['../InsuBoxHmiDevice_8cpp.html#afc6f66cf6dbf4031e8d2515cb5178e2f',1,'logo_flat_displ_map:&#160;logo_flat_displ.c']]]
+  ['lastenabletimestampms_0',['lastEnableTimestampMs',['../structFakeStepperDriver_1_1State.html#a9e26bde7dbb96dccb2e662f1945a59b6',1,'FakeStepperDriver::State']]],
+  ['lasteventvalue_1',['lastEventValue',['../classEventDispatcherParameterizedTest.html#aa6c0535307bde1e12c39f9281990e7d8',1,'EventDispatcherParameterizedTest']]],
+  ['lastmicrostep_2',['lastMicrostep',['../structFakeStepperDriver_1_1State.html#a4b172eafd9cebdece2843885a3307ce4',1,'FakeStepperDriver::State']]],
+  ['lastpwmperiodns_3',['lastPwmPeriodNs',['../structFakeStepperDriver_1_1State.html#a9724a8076e654277918ef612e62c580f',1,'FakeStepperDriver::State']]],
+  ['lastpwmpulsens_4',['lastPwmPulseNs',['../structFakeStepperDriver_1_1State.html#af8fce44b1df08e486366ce894e2bee2a',1,'FakeStepperDriver::State']]],
+  ['laststarttimestampms_5',['lastStartTimestampMs',['../structFakeStepTimer_1_1State.html#ae47f21c504813ba9bc96857b25de7465',1,'FakeStepTimer::State']]],
+  ['logo_5fflat_5fdispl_6',['logo_flat_displ',['../logo__flat__displ_8c.html#a3b8ed2fc79f6afb0442c6986f9d46e26',1,'logo_flat_displ:&#160;logo_flat_displ.c'],['../InsuBoxHmiDevice_8cpp.html#a3b8ed2fc79f6afb0442c6986f9d46e26',1,'logo_flat_displ:&#160;logo_flat_displ.c']]],
+  ['logo_5fflat_5fdispl_5fmap_7',['logo_flat_displ_map',['../logo__flat__displ_8c.html#ab610230ae1d8f884c67a887350ff95fc',1,'logo_flat_displ_map:&#160;logo_flat_displ.c'],['../InsuBoxHmiDevice_8cpp.html#afc6f66cf6dbf4031e8d2515cb5178e2f',1,'logo_flat_displ_map:&#160;logo_flat_displ.c']]]
 ];

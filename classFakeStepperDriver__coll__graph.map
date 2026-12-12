@@ -1,0 +1,9 @@
+<map id="FakeStepperDriver" name="FakeStepperDriver">
+<area shape="rect" id="Node000001" title=" " alt="" coords="149,123,289,151"/>
+<area shape="rect" id="Node000002" href="$classIStepperDriver.html" title=" " alt="" coords="5,14,121,42"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="96,48,202,121,197,124,94,53"/>
+<area shape="rect" id="Node000003" href="$structFakeStepperDriver_1_1State.html" title=" " alt="" coords="145,5,293,50"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="221,64,221,124,217,121,217,67"/>
+<area shape="rect" id="Node000004" href="$classFakeMotorEventLog.html" title=" " alt="" coords="317,14,465,42"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="360,50,241,125,239,120,354,50"/>
+</map>

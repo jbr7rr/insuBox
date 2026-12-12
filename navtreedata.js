@@ -104,7 +104,7 @@ var NAVTREE =
       [ "Class Hierarchy", "hierarchy.html", "hierarchy" ],
       [ "Class Members", "functions.html", [
         [ "All", "functions.html", "functions_dup" ],
-        [ "Functions", "functions_func.html", null ],
+        [ "Functions", "functions_func.html", "functions_func" ],
         [ "Variables", "functions_vars.html", null ],
         [ "Typedefs", "functions_type.html", null ],
         [ "Enumerations", "functions_enum.html", null ]
@@ -127,9 +127,10 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "BLEComm_8cpp.html",
-"Tunes_8h.html#adfbdbc36baee852981842d731e0ccf6dabd38737b4f089d98197ae380e5644552",
-"classPosSensor.html#a824b9b25383fede4496180bff99caff4",
-"structInsulinDeliveryDevice_1_1IddStatusChar.html#a5c4fc4cf8b09b68c4fe0871ba9da290d"
+"Tunes_8h.html#adfbdbc36baee852981842d731e0ccf6da77981f0bf741ee79cae0259e107344c0",
+"classIMotorCallback.html#ad8a503381edc387111b75cd50ad612bb",
+"functions_func_r.html",
+"tst__PosSensorMath_8cpp.html#a28f4c250ecd6c53175c617b8d323d5bc"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

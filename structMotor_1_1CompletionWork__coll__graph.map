@@ -1,0 +1,15 @@
+<map id="Motor::CompletionWork" name="Motor::CompletionWork">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,5,181,33"/>
+<area shape="rect" id="Node000002" href="$classMotor.html" title=" " alt="" coords="269,106,328,134"/>
+<area shape="poly" id="edge7_Node000002_Node000001" title=" " alt="" coords="65,47,56,64,56,73,59,80,73,90,94,98,151,109,215,114,271,118,266,119,214,120,151,114,93,103,70,95,55,84,50,73,51,63,67,42"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="260,99,191,59,133,36,133,31,193,55,265,97"/>
+<area shape="rect" id="Node000006" href="$structMotor_1_1SettleWork.html" title=" " alt="" coords="229,207,368,234"/>
+<area shape="poly" id="edge6_Node000006_Node000002" title=" " alt="" coords="267,143,258,159,254,170,258,182,266,194,279,207,274,206,262,198,253,184,249,170,253,157,263,146"/>
+<area shape="rect" id="Node000003" href="$classIMotorCallback.html" title=" " alt="" coords="221,5,341,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="287,46,299,106,293,105,284,50"/>
+<area shape="rect" id="Node000004" href="$classIStepperDriver.html" title=" " alt="" coords="365,5,480,33"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="409,44,376,84,353,99,329,110,327,105,350,94,373,80,404,47"/>
+<area shape="rect" id="Node000005" href="$classIStepTimer.html" title=" " alt="" coords="504,5,596,33"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="527,42,498,66,465,84,429,98,392,107,329,118,327,113,391,102,428,93,463,80,495,62,522,44"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="304,190,305,182,305,158,301,136,304,132,310,157,310,183,308,193"/>
+</map>

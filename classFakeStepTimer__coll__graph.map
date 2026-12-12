@@ -1,0 +1,9 @@
+<map id="FakeStepTimer" name="FakeStepTimer">
+<area shape="rect" id="Node000001" title=" " alt="" coords="142,106,260,134"/>
+<area shape="rect" id="Node000002" href="$classIStepTimer.html" title=" " alt="" coords="5,5,98,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="84,39,183,104,179,107,83,44"/>
+<area shape="rect" id="Node000003" href="$structFakeStepTimer_1_1State.html" title=" " alt="" coords="121,5,280,33"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="203,47,203,107,198,104,199,50"/>
+<area shape="rect" id="Node000004" href="$classFakeMotorEventLog.html" title=" " alt="" coords="304,5,452,33"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="344,40,226,108,223,103,339,41"/>
+</map>

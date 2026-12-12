@@ -1,0 +1,13 @@
+<map id="Motor::submitCompletionWork" name="Motor::submitCompletionWork">
+<area shape="rect" id="Node000001" title=" " alt="" coords="405,57,625,85"/>
+<area shape="rect" id="Node000002" href="$classMotor.html#a8500e99b86d828737c07e86c49fe932a" title=" " alt="" coords="224,5,357,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="434,53,353,36,354,31,440,53"/>
+<area shape="rect" id="Node000003" href="$classMotor.html#aeca43bb63cb8e4995ffb090c64d43b9b" title=" " alt="" coords="224,57,357,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="387,71,357,74,357,69,392,71"/>
+<area shape="rect" id="Node000006" href="$classMotor.html#a015fd5308d4d27e5dcf7f9ea3d5c03f6" title="Stop the motor immediately." alt="" coords="243,109,338,137"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="440,89,339,115,338,110,435,89"/>
+<area shape="rect" id="Node000004" href="$classMotor.html#ad3a6e4e0e538a86f8adf47d1aaee4e29" title="Deliver the specified number of units, from the current position." alt="" coords="34,32,147,60"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="206,62,147,56,147,50,211,60"/>
+<area shape="rect" id="Node000005" href="$classMotor.html#a64060b2f1aaa23af3bfa01669949bc77" title="Move the motor to the specified position." alt="" coords="5,84,176,112"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="206,83,177,89,176,84,211,82"/>
+</map>

@@ -1,26 +1,4 @@
 var searchData=
 [
-  ['ramptask_0',['rampTask',['../classMotor.html#a9efc7822454bed271bd8d7533af7c8aa',1,'Motor']]],
-  ['rampwork_1',['RampWork',['../structMotor_1_1RampWork.html',1,'Motor']]],
-  ['readrawvalues_2',['readRawValues',['../classPosSensor.html#af6e5b12278aaa94b7ba6ec305cfea799',1,'PosSensor']]],
-  ['ready_3',['READY',['../IdsEnums_8h.html#a450fa252027a1c5239a242d66770f581a2baa69eafc7204f3bd8648eba580c489',1,'IdsEnums.h']]],
-  ['recommendation_4',['Last Insulin recommendation',['../BleInterfaceSpec.html#idas-last-insulin-recommendation',1,'']]],
-  ['recycled_5',['recycled',['../classBLEComm.html#aabeedac10bb845ab9daa96bf463789ba',1,'BLEComm']]],
-  ['remaining_20time_6',['AID Suspend Remaining Time',['../BleInterfaceSpec.html#idas-aid-suspend-remaining-time',1,'']]],
-  ['removeconnectionref_7',['removeConnectionRef',['../classBLEComm.html#a8f87047e95ccdba0c8dc1b2d2af08196',1,'BLEComm']]],
-  ['requestedamount_8',['requestedAmount',['../structBolusProgressUpdate.html#a17e5d436c80a822a4854cab3d6fac452',1,'BolusProgressUpdate']]],
-  ['requestedtimestamp_9',['requestedTimestamp',['../structBolusProgressUpdate.html#a631499b482293a3ab6ad6398c812d2d7',1,'BolusProgressUpdate']]],
-  ['requirements_10',['requirements',['../BleInterfaceSpec.html#idas-idd-automation-control-point-procedure-requirements',1,'IDD Automation Control Point procedure requirements'],['../BleInterfaceSpec.html#iss-insubox-settings-control-point-procedure-requirements',1,'InsuBox Settings Control Point procedure requirements']]],
-  ['reservoir_5fchanged_11',['RESERVOIR_CHANGED',['../IdsEnums_8h.html#ad91823b3e43beef5ccd12321e1d0e0c4ac05d53d1c8531eef2d71a2c230cbbade',1,'IdsEnums.h']]],
-  ['reservoir_5fempty_12',['RESERVOIR_EMPTY',['../IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6ac06604270b7a41d395792fd23973bceb',1,'IdsEnums.h']]],
-  ['reservoir_5fissue_13',['RESERVOIR_ISSUE',['../IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6a66be23b3eee2603866495ac2498a5712',1,'IdsEnums.h']]],
-  ['reservoir_5flow_14',['RESERVOIR_LOW',['../IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6a0c312af985a948e575020867228cf38b',1,'IdsEnums.h']]],
-  ['reservoirattached_15',['reservoirAttached',['../structPumpStatus.html#ad4f63bd838cc3b8127b6f7803fc76906',1,'PumpStatus']]],
-  ['reservoirlevel_16',['reservoirLevel',['../structInsulinDeliveryDevice_1_1IddStatusChar.html#a5c4fc4cf8b09b68c4fe0871ba9da290d',1,'InsulinDeliveryDevice::IddStatusChar::reservoirLevel'],['../structPumpStatus.html#a5c4f572e4532425ea09c5e856ddff4c2',1,'PumpStatus::reservoirLevel']]],
-  ['reset_17',['reset',['../classFakeMotorHardware.html#a3fa48f2914e8b51c3ba3924f6866e5ec',1,'FakeMotorHardware']]],
-  ['response_20op_20code_18',['Response Op Code',['../BleInterfaceSpec.html#idas-response-op-code',1,'Response Op Code'],['../BleInterfaceSpec.html#iss-response-op-code',1,'Response Op Code']]],
-  ['retractrequest_19',['RetractRequest',['../structRetractRequest.html',1,'']]],
-  ['retractrequest_20',['retractRequest',['../classHmiService.html#a2808211713b9fef64c20b38cc85a4b15',1,'HmiService::retractRequest()'],['../classIHmiCallback.html#aaccd7b411926d3fa7570baa04d413d54',1,'IHmiCallback::retractRequest()']]],
-  ['run_21',['RUN',['../IdsEnums_8h.html#ad323b6c1ea460eb65119cf369f7fd88ea855520d2a5b0b1a64b939e7e30889e2a',1,'IdsEnums.h']]],
-  ['run_20unit_20tests_22',['Run unit tests',['../index.html#autotoc_md6',1,'']]]
+  ['quarter_0',['Quarter',['../IStepperDriver_8h.html#adce571876d817ee309d07e335590a0acab25cde1e74f3d27f678c2e309e06102e',1,'IStepperDriver.h']]]
 ];

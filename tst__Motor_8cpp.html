@@ -98,6 +98,8 @@ $(function(){initNavTree('tst__Motor_8cpp.html','',''); });
 <code>#include &lt;cmath&gt;</code><br />
 <code>#include &lt;cstdint&gt;</code><br />
 <code>#include &lt;limits&gt;</code><br />
+<code>#include &lt;string&gt;</code><br />
+<code>#include &lt;vector&gt;</code><br />
 <code>#include &quot;<a class="el" href="FakeMotorHardware_8h_source.html">mocks/FakeMotorHardware.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="MockMotorCallback_8h_source.html">mocks/MockMotorCallback.h</a>&quot;</code><br />
 </div><div class="textblock"><div class="dynheader">
@@ -105,53 +107,51 @@ Include dependency graph for tst_Motor.cpp:</div>
 <div class="dyncontent">
 <div class="center"><img src="tst__Motor_8cpp__incl.png" border="0" usemap="#atests_2lib_2pump_2tst__Motor_8cpp" loading="lazy" alt=""/></div>
 <map name="atests_2lib_2pump_2tst__Motor_8cpp" id="atests_2lib_2pump_2tst__Motor_8cpp">
-<area shape="rect" title=" " alt="" coords="988,5,1123,50"/>
-<area shape="rect" title=" " alt="" coords="580,182,705,210"/>
-<area shape="poly" title=" " alt="" coords="985,35,909,46,823,59,745,77,715,88,693,100,679,115,667,132,651,169,647,165,662,129,674,111,690,96,713,83,744,72,822,54,909,41,990,34"/>
-<area shape="rect" title=" " alt="" coords="1144,98,1247,126"/>
-<area shape="poly" title=" " alt="" coords="1093,48,1163,90,1158,90,1092,53"/>
-<area shape="rect" href="Motor_8h.html" title=" " alt="" coords="730,174,886,218"/>
-<area shape="poly" title=" " alt="" coords="1031,50,926,128,860,168,858,163,924,123,1026,52"/>
-<area shape="rect" title=" " alt="" coords="914,275,1104,302"/>
-<area shape="poly" title=" " alt="" coords="1051,49,1040,99,1024,186,1014,261,1010,257,1019,186,1034,97,1047,52"/>
-<area shape="rect" title=" " alt="" coords="1274,275,1339,302"/>
-<area shape="poly" title=" " alt="" coords="1062,48,1076,86,1098,124,1138,169,1184,208,1271,267,1266,266,1181,212,1135,172,1094,127,1072,89,1060,53"/>
-<area shape="rect" title=" " alt="" coords="1271,98,1334,126"/>
-<area shape="poly" title=" " alt="" coords="1121,48,1260,96,1254,95,1121,53"/>
-<area shape="rect" title=" " alt="" coords="1357,98,1416,126"/>
-<area shape="poly" title=" " alt="" coords="1124,41,1344,97,1339,97,1124,47"/>
-<area shape="rect" href="FakeMotorHardware_8h.html" title=" " alt="" coords="1317,182,1528,210"/>
-<area shape="poly" title=" " alt="" coords="1068,48,1095,88,1113,107,1133,123,1173,145,1216,161,1304,184,1299,184,1214,166,1171,150,1130,128,1109,111,1091,91,1066,53"/>
-<area shape="rect" href="MockMotorCallback_8h.html" title=" " alt="" coords="703,98,912,126"/>
-<area shape="poly" title=" " alt="" coords="992,50,862,95,861,90,987,51"/>
-<area shape="rect" title=" " alt="" coords="387,275,511,302"/>
-<area shape="poly" title=" " alt="" coords="732,215,524,269,510,273,509,268,523,264,726,216"/>
-<area shape="rect" title=" " alt="" coords="536,275,698,302"/>
-<area shape="poly" title=" " alt="" coords="765,218,659,270,657,265,759,219"/>
-<area shape="rect" title=" " alt="" coords="723,266,890,311"/>
-<area shape="poly" title=" " alt="" coords="809,217,809,253,805,249,805,221"/>
-<area shape="rect" title=" " alt="" coords="5,266,173,311"/>
-<area shape="poly" title=" " alt="" coords="732,216,717,221,571,239,454,246,337,252,188,269,188,263,337,246,454,240,570,234,717,216,727,217"/>
-<area shape="rect" title=" " alt="" coords="1128,275,1250,302"/>
-<area shape="poly" title=" " alt="" coords="887,211,1116,264,1133,270,1128,270,1115,269,886,216"/>
-<area shape="poly" title=" " alt="" coords="856,216,969,268,963,268,855,221"/>
-<area shape="rect" title=" " alt="" coords="197,275,264,302"/>
-<area shape="poly" title=" " alt="" coords="732,216,717,221,650,230,593,235,495,238,398,244,342,253,276,269,269,271,268,266,275,264,341,248,397,239,495,232,593,230,650,225,717,216,727,217"/>
-<area shape="poly" title=" " alt="" coords="887,200,1061,220,1163,238,1263,264,1271,269,1266,268,1262,269,1162,243,1060,225,886,205"/>
-<area shape="rect" title=" " alt="" coords="288,275,362,302"/>
-<area shape="poly" title=" " alt="" coords="732,216,717,221,621,235,545,240,470,248,375,269,367,271,366,266,374,264,469,243,544,235,620,229,717,216,726,216"/>
-<area shape="poly" title=" " alt="" coords="1391,210,1237,271,1236,266,1386,211"/>
-<area shape="poly" title=" " alt="" coords="1408,209,1336,267,1334,262,1403,211"/>
-<area shape="rect" title=" " alt="" coords="1504,266,1655,311"/>
-<area shape="poly" title=" " alt="" coords="1446,208,1531,259,1526,258,1445,213"/>
-<area shape="rect" title=" " alt="" coords="1679,275,1774,302"/>
-<area shape="poly" title=" " alt="" coords="1473,208,1667,264,1679,270,1673,269,1666,269,1472,213"/>
-<area shape="rect" title=" " alt="" coords="1798,275,1860,302"/>
-<area shape="poly" title=" " alt="" coords="1528,207,1653,229,1720,245,1786,264,1793,269,1788,268,1784,269,1719,250,1652,234,1528,213"/>
-<area shape="rect" title=" " alt="" coords="1364,275,1481,302"/>
-<area shape="poly" title=" " alt="" coords="1424,208,1424,261,1420,258,1420,212"/>
-<area shape="poly" title=" " alt="" coords="784,125,683,177,682,172,779,127"/>
-<area shape="poly" title=" " alt="" coords="809,124,810,159,806,156,806,128"/>
+<area shape="rect" title=" " alt="" coords="670,5,805,50"/>
+<area shape="rect" title=" " alt="" coords="309,182,435,210"/>
+<area shape="poly" title=" " alt="" coords="667,37,523,61,456,79,431,89,412,100,399,115,390,132,378,168,374,165,385,130,395,111,409,96,428,84,455,73,522,56,671,35"/>
+<area shape="rect" title=" " alt="" coords="243,98,346,126"/>
+<area shape="poly" title=" " alt="" coords="667,43,363,101,361,96,671,40"/>
+<area shape="rect" href="Motor_8h.html" title=" " alt="" coords="459,174,616,218"/>
+<area shape="poly" title=" " alt="" coords="721,49,687,89,646,128,589,167,587,163,642,124,684,85,717,52"/>
+<area shape="rect" title=" " alt="" coords="594,359,659,387"/>
+<area shape="poly" title=" " alt="" coords="805,40,949,77,1029,103,1104,135,1166,172,1190,192,1207,214,1218,237,1219,261,1211,287,1192,313,1165,327,1114,338,969,356,806,367,675,373,675,367,806,361,969,350,1114,333,1163,322,1189,309,1206,284,1214,260,1212,238,1203,216,1186,196,1163,176,1102,140,1027,108,948,82,805,45"/>
+<area shape="rect" title=" " alt="" coords="5,275,195,302"/>
+<area shape="poly" title=" " alt="" coords="667,32,560,41,432,53,313,72,266,85,232,100,190,136,156,179,130,224,113,262,108,259,125,221,151,176,186,132,229,96,264,80,312,67,431,48,560,35,672,31"/>
+<area shape="rect" title=" " alt="" coords="706,98,768,126"/>
+<area shape="poly" title=" " alt="" coords="739,48,740,84,735,81,736,53"/>
+<area shape="rect" title=" " alt="" coords="792,98,850,126"/>
+<area shape="poly" title=" " alt="" coords="760,48,800,87,794,86,759,53"/>
+<area shape="rect" title=" " alt="" coords="1035,275,1093,302"/>
+<area shape="poly" title=" " alt="" coords="804,48,854,68,908,95,961,130,1007,172,1037,216,1057,261,1052,259,1033,219,1003,175,957,134,905,100,852,73,804,53"/>
+<area shape="rect" title=" " alt="" coords="1117,275,1179,302"/>
+<area shape="poly" title=" " alt="" coords="805,42,876,64,948,96,1005,134,1057,179,1100,224,1132,264,1127,262,1096,228,1053,183,1002,138,945,100,874,69,805,47"/>
+<area shape="rect" href="FakeMotorHardware_8h.html" title=" " alt="" coords="783,182,993,210"/>
+<area shape="poly" title=" " alt="" coords="799,48,835,68,865,96,882,131,889,168,884,166,877,133,861,100,832,73,798,53"/>
+<area shape="rect" href="MockMotorCallback_8h.html" title=" " alt="" coords="422,98,631,126"/>
+<area shape="poly" title=" " alt="" coords="679,52,576,94,574,89,684,50"/>
+<area shape="rect" href="IStepTimer_8h.html" title=" " alt="" coords="548,266,705,311"/>
+<area shape="poly" title=" " alt="" coords="559,216,598,256,592,255,558,221"/>
+<area shape="poly" title=" " alt="" coords="456,216,412,234,371,255,358,267,350,280,350,294,358,309,372,321,393,331,452,347,518,358,581,368,576,368,518,364,451,352,392,336,369,325,354,313,345,295,345,279,354,264,368,251,409,229,461,214"/>
+<area shape="rect" href="IStepperDriver_8h.html" title=" " alt="" coords="368,266,525,311"/>
+<area shape="poly" title=" " alt="" coords="518,217,480,258,477,253,514,220"/>
+<area shape="rect" title=" " alt="" coords="729,275,850,302"/>
+<area shape="poly" title=" " alt="" coords="598,216,741,269,736,269,597,222"/>
+<area shape="poly" title=" " alt="" coords="456,216,447,221,182,274,180,269,446,216,461,215"/>
+<area shape="rect" title=" " alt="" coords="219,275,293,302"/>
+<area shape="poly" title=" " alt="" coords="460,220,313,269,305,272,303,267,311,264,465,218"/>
+<area shape="poly" title=" " alt="" coords="629,310,629,345,625,342,625,313"/>
+<area shape="poly" title=" " alt="" coords="495,309,587,352,582,352,494,314"/>
+<area shape="poly" title=" " alt="" coords="853,210,704,263,703,258,847,211"/>
+<area shape="poly" title=" " alt="" coords="891,208,889,259,881,288,865,313,832,332,783,347,675,368,674,363,781,342,830,327,861,309,876,286,884,259,887,212"/>
+<area shape="poly" title=" " alt="" coords="814,211,540,268,539,263,819,210"/>
+<area shape="poly" title=" " alt="" coords="876,209,816,266,813,262,871,211"/>
+<area shape="poly" title=" " alt="" coords="914,208,1027,268,1022,267,913,213"/>
+<area shape="poly" title=" " alt="" coords="936,208,1017,232,1106,264,1112,268,1107,268,1104,269,1015,237,936,213"/>
+<area shape="rect" title=" " alt="" coords="925,275,1011,302"/>
+<area shape="poly" title=" " alt="" coords="900,208,949,264,944,262,898,213"/>
+<area shape="poly" title=" " alt="" coords="504,125,412,177,409,172,499,128"/>
+<area shape="poly" title=" " alt="" coords="530,124,535,159,530,157,527,129"/>
 </map>
 </div>
 </div></div><!-- contents -->

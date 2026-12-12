@@ -91,30 +91,35 @@ $(function(){initNavTree('FakeMotorHardware_8h.html','',''); });
   <div class="headertitle"><div class="title">FakeMotorHardware.h File Reference</div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><code>#include &lt;zephyr/drivers/pwm/pwm_fake.h&gt;</code><br />
-<code>#include &lt;zephyr/fff.h&gt;</code><br />
+<div class="textblock"><code>#include &lt;<a class="el" href="IStepTimer_8h_source.html">pump/insubox/motor/IStepTimer.h</a>&gt;</code><br />
+<code>#include &lt;<a class="el" href="IStepperDriver_8h_source.html">pump/insubox/motor/IStepperDriver.h</a>&gt;</code><br />
 <code>#include &lt;zephyr/kernel.h&gt;</code><br />
 <code>#include &lt;cstdint&gt;</code><br />
+<code>#include &lt;functional&gt;</code><br />
+<code>#include &lt;string&gt;</code><br />
 <code>#include &lt;vector&gt;</code><br />
-<code>#include &quot;stepper_fake.h&quot;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for FakeMotorHardware.h:</div>
 <div class="dyncontent">
 <div class="center"><img src="FakeMotorHardware_8h__incl.png" border="0" usemap="#atests_2lib_2pump_2mocks_2FakeMotorHardware_8h" loading="lazy" alt=""/></div>
 <map name="atests_2lib_2pump_2mocks_2FakeMotorHardware_8h" id="atests_2lib_2pump_2mocks_2FakeMotorHardware_8h">
-<area shape="rect" title=" " alt="" coords="334,5,502,50"/>
-<area shape="rect" title=" " alt="" coords="5,98,156,143"/>
-<area shape="poly" title=" " alt="" coords="336,53,171,98,170,92,338,48"/>
-<area shape="rect" title=" " alt="" coords="180,106,274,134"/>
-<area shape="poly" title=" " alt="" coords="375,50,269,102,267,97,370,51"/>
-<area shape="rect" title=" " alt="" coords="298,106,420,134"/>
-<area shape="poly" title=" " alt="" coords="406,49,378,95,374,91,402,52"/>
-<area shape="rect" title=" " alt="" coords="444,106,509,134"/>
-<area shape="poly" title=" " alt="" coords="433,48,462,94,457,92,430,53"/>
-<area shape="rect" title=" " alt="" coords="533,106,596,134"/>
-<area shape="poly" title=" " alt="" coords="454,48,533,98,528,98,452,53"/>
-<area shape="rect" title=" " alt="" coords="619,106,736,134"/>
-<area shape="poly" title=" " alt="" coords="481,48,628,101,623,101,480,53"/>
+<area shape="rect" title=" " alt="" coords="394,5,562,50"/>
+<area shape="rect" href="IStepTimer_8h.html" title=" " alt="" coords="5,98,162,143"/>
+<area shape="poly" title=" " alt="" coords="393,51,177,100,176,95,395,46"/>
+<area shape="rect" title=" " alt="" coords="167,191,232,218"/>
+<area shape="poly" title=" " alt="" coords="392,32,351,40,306,52,263,72,227,100,215,117,207,136,201,176,197,174,202,135,210,114,223,96,261,67,304,47,350,35,397,30"/>
+<area shape="rect" href="IStepperDriver_8h.html" title=" " alt="" coords="237,98,394,143"/>
+<area shape="poly" title=" " alt="" coords="442,50,369,93,366,88,437,52"/>
+<area shape="rect" title=" " alt="" coords="418,106,539,134"/>
+<area shape="poly" title=" " alt="" coords="480,48,480,92,476,89,476,52"/>
+<area shape="rect" title=" " alt="" coords="563,106,649,134"/>
+<area shape="poly" title=" " alt="" coords="509,48,578,97,573,97,508,53"/>
+<area shape="rect" title=" " alt="" coords="673,106,731,134"/>
+<area shape="poly" title=" " alt="" coords="541,48,662,96,667,100,661,99,660,100,540,53"/>
+<area shape="rect" title=" " alt="" coords="755,106,817,134"/>
+<area shape="poly" title=" " alt="" coords="562,44,651,66,744,95,751,100,745,100,743,101,650,71,562,49"/>
+<area shape="poly" title=" " alt="" coords="115,141,171,181,166,182,113,146"/>
+<area shape="poly" title=" " alt="" coords="288,142,232,184,230,179,282,144"/>
 </map>
 </div>
 </div><div class="textblock"><div class="dynheader">
@@ -122,11 +127,9 @@ This graph shows which files directly or indirectly include this file:</div>
 <div class="dyncontent">
 <div class="center"><img src="FakeMotorHardware_8h__dep__incl.png" border="0" usemap="#atests_2lib_2pump_2mocks_2FakeMotorHardware_8hdep" loading="lazy" alt=""/></div>
 <map name="atests_2lib_2pump_2mocks_2FakeMotorHardware_8hdep" id="atests_2lib_2pump_2mocks_2FakeMotorHardware_8hdep">
-<area shape="rect" title=" " alt="" coords="104,5,271,50"/>
-<area shape="rect" href="FakeMotorHardware_8cpp.html" title=" " alt="" coords="5,98,188,143"/>
-<area shape="poly" title=" " alt="" coords="157,60,119,100,116,96,152,62"/>
-<area shape="rect" href="tst__Motor_8cpp.html" title=" " alt="" coords="212,98,347,143"/>
-<area shape="poly" title=" " alt="" coords="221,59,260,98,255,98,219,64"/>
+<area shape="rect" title=" " alt="" coords="5,5,173,50"/>
+<area shape="rect" href="tst__Motor_8cpp.html" title=" " alt="" coords="21,98,157,143"/>
+<area shape="poly" title=" " alt="" coords="91,64,92,99,86,97,87,68"/>
 </map>
 </div>
 </div>
@@ -134,7 +137,11 @@ This graph shows which files directly or indirectly include this file:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
-<tr class="memitem:FakeMotorHardware" id="r_FakeMotorHardware"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classFakeMotorHardware.html">FakeMotorHardware</a></td></tr>
+<tr class="memitem:FakeMotorEventLog" id="r_FakeMotorEventLog"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classFakeMotorEventLog.html">FakeMotorEventLog</a></td></tr>
+<tr class="memitem:FakeStepperDriver" id="r_FakeStepperDriver"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classFakeStepperDriver.html">FakeStepperDriver</a></td></tr>
+<tr class="memitem:FakeStepperDriver_3A_3AState" id="r_FakeStepperDriver_3A_3AState"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structFakeStepperDriver_1_1State.html">FakeStepperDriver::State</a></td></tr>
+<tr class="memitem:FakeStepTimer" id="r_FakeStepTimer"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classFakeStepTimer.html">FakeStepTimer</a></td></tr>
+<tr class="memitem:FakeStepTimer_3A_3AState" id="r_FakeStepTimer_3A_3AState"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structFakeStepTimer_1_1State.html">FakeStepTimer::State</a></td></tr>
 </table>
 </div><!-- contents -->
 </div><!-- doc-content -->
