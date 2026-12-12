@@ -1,8 +1,8 @@
 #include <pump/insubox/motor/Motor.h>
 
 #ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_DRV8428
-#include <pump/insubox/motor/CounterStepTimer.h>
-#include <pump/insubox/motor/Drv8428Driver.h>
+#include "CounterStepTimer.h"
+#include "Drv8428Driver.h"
 #endif
 
 #include <cmath>
@@ -92,15 +92,17 @@ Motor::Motor(IMotorCallback &callback, struct k_work_q &workQueue)
 {
 }
 
-IStepperDriver &Motor::getDefaultDriver(IStepperDriverCallback &callback)
+IStepperDriver &Motor::getDefaultDriver(Motor &motor)
 {
-    static Drv8428Driver instance{DRV8428_DT_CONFIG_GET(DT_ALIAS(motor_drv)), callback};
+    static Drv8428Driver instance{DRV8428_DT_CONFIG_GET(DT_ALIAS(motor_drv)),
+                                  [](void *ctx) { static_cast<Motor *>(ctx)->onDriverFault(); }, &motor};
     return instance;
 }
 
-IStepTimer &Motor::getDefaultTimer(IStepTimerCallback &callback)
+IStepTimer &Motor::getDefaultTimer(Motor &motor)
 {
-    static CounterStepTimer instance{DEVICE_DT_GET(DT_ALIAS(motor_timer)), callback};
+    static CounterStepTimer instance{DEVICE_DT_GET(DT_ALIAS(motor_timer)),
+                                     [](void *ctx) { static_cast<Motor *>(ctx)->onStepTimerTick(); }, &motor};
     return instance;
 }
 #endif
@@ -130,7 +132,7 @@ Motor::Motor(IMotorCallback &callback, IStepperDriver &driver, IStepTimer &timer
             {
                 return -EINVAL;
             }
-            return static_cast<Motor *>(param)->loadCb(key, len, readCb, cbArg, param);
+            return static_cast<Motor *>(param)->loadCb(key, len, readCb, cbArg);
         },
         this);
     if (loadErr != 0)
@@ -147,8 +149,7 @@ void Motor::initWorkItems()
         {
             return;
         }
-        struct k_work_delayable *dwork = k_work_delayable_from_work(work);
-        SettleWork *settleWork = CONTAINER_OF(dwork, SettleWork, work);
+        SettleWork *settleWork = CONTAINER_OF(k_work_delayable_from_work(work), SettleWork, work);
         if (settleWork->motor != nullptr)
         {
             settleWork->motor->settleTask();
@@ -214,7 +215,7 @@ int Motor::deliver(float units, uint8_t speed, uint8_t powerPct)
 
     LOG_INF("Delivering %.2f units (%d steps) at speed %u with power %u%%", static_cast<double>(units), steps, speed,
             powerPct);
-    return startMoveSteps(steps, speed, powerPct);
+    return startMove(steps, false, speed, powerPct);
 }
 
 int Motor::moveToPosition(float units, uint8_t speed, uint8_t powerPct)
@@ -225,59 +226,7 @@ int Motor::moveToPosition(float units, uint8_t speed, uint8_t powerPct)
         return -EINVAL;
     }
 
-    k_spinlock_key_t key = k_spin_lock(&mLock);
-    if (!mCurrentPosition.has_value())
-    {
-        k_spin_unlock(&mLock, key);
-        LOG_ERR("Current position is not set");
-        return -ENOENT;
-    }
-    if (mState != MotionState::Idle)
-    {
-        k_spin_unlock(&mLock, key);
-        LOG_ERR("Motor is busy");
-        return -EBUSY;
-    }
-    const int32_t currentSteps = mActualSteps;
-    k_spin_unlock(&mLock, key);
-
-    if (speed == 0U || speed > MAX_SPEED || powerPct == 0U || powerPct > MAX_POWER_PCT)
-    {
-        LOG_ERR("Invalid input params: speed %u, powerPct %u", speed, powerPct);
-        return -EINVAL;
-    }
-
-    const int32_t targetSteps = unitsToAlignedSteps(units);
-    const int32_t deltaSteps = targetSteps - currentSteps;
-    if (deltaSteps == 0)
-    {
-        key = k_spin_lock(&mLock);
-        if (mState != MotionState::Idle)
-        {
-            k_spin_unlock(&mLock, key);
-            return -EBUSY;
-        }
-        mPreMoveSteps = mActualSteps;
-        mRemainingSteps = 0U;
-        mDriverEnergized = false;
-        mState = MotionState::Completing;
-        mReason = CompletionReason::NoOp;
-        k_spin_unlock(&mLock, key);
-
-        const int submitErr = k_work_submit_to_queue(&mWorkQueue, &mCompletionWork.work);
-        if (submitErr < 0)
-        {
-            key = k_spin_lock(&mLock);
-            mState = MotionState::Idle;
-            mReason = CompletionReason::None;
-            k_spin_unlock(&mLock, key);
-            LOG_ERR("Failed to submit completion work for zero-delta move: %d", submitErr);
-            return submitErr;
-        }
-        return 0;
-    }
-
-    return startMoveSteps(deltaSteps, speed, powerPct);
+    return startMove(unitsToAlignedSteps(units), true, speed, powerPct);
 }
 
 void Motor::stop()
@@ -312,10 +261,7 @@ void Motor::stop()
         LOG_ERR("Failed to stop step timer: %d", stopErr);
     }
 
-    if (k_work_submit_to_queue(&mWorkQueue, &mCompletionWork.work) < 0)
-    {
-        LOG_ERR("Failed to submit completion work on stop");
-    }
+    (void)submitCompletionWork();
 }
 
 int Motor::setPosition(float position)
@@ -374,14 +320,8 @@ std::optional<float> Motor::getPosition() const
     return position;
 }
 
-int Motor::reserveMove(int32_t deltaSteps, uint8_t speed, uint8_t powerPct)
+int Motor::startMove(int32_t steps, bool absolute, uint8_t speed, uint8_t powerPct)
 {
-    if (deltaSteps == 0)
-    {
-        LOG_ERR("Zero step move requested");
-        return -EINVAL;
-    }
-
     if (speed == 0U || speed > MAX_SPEED || powerPct == 0U || powerPct > MAX_POWER_PCT)
     {
         LOG_ERR("Invalid input params: speed %u, powerPct %u", speed, powerPct);
@@ -402,6 +342,24 @@ int Motor::reserveMove(int32_t deltaSteps, uint8_t speed, uint8_t powerPct)
         return -EBUSY;
     }
 
+    const int32_t deltaSteps = absolute ? (steps - mActualSteps) : steps;
+    if (deltaSteps == 0)
+    {
+        if (!absolute)
+        {
+            k_spin_unlock(&mLock, key);
+            LOG_ERR("Zero step move requested");
+            return -EINVAL;
+        }
+        mPreMoveSteps = mActualSteps;
+        mRemainingSteps = 0U;
+        mDriverEnergized = false;
+        mState = MotionState::Completing;
+        mReason = CompletionReason::Completed;
+        k_spin_unlock(&mLock, key);
+        return submitCompletionWork();
+    }
+
     const bool forward = (deltaSteps > 0);
     mPreMoveSteps = mActualSteps;
     mStepDir = forward ? 1 : -1;
@@ -410,22 +368,12 @@ int Motor::reserveMove(int32_t deltaSteps, uint8_t speed, uint8_t powerPct)
     mState = MotionState::Starting;
     mReason = CompletionReason::None;
     k_spin_unlock(&mLock, key);
-    return 0;
-}
-
-int Motor::startMoveSteps(int32_t deltaSteps, uint8_t speed, uint8_t powerPct)
-{
-    const int reserveErr = reserveMove(deltaSteps, speed, powerPct);
-    if (reserveErr != 0)
-    {
-        return reserveErr;
-    }
 
     mFirstIntervalNs = computeInitialIntervalAndRamp(speed);
-    const int wakeErr = wakeAndEnableDriver(deltaSteps > 0, powerPct);
+    const int wakeErr = wakeAndEnableDriver(forward, powerPct);
     if (wakeErr != 0)
     {
-        k_spinlock_key_t key = k_spin_lock(&mLock);
+        key = k_spin_lock(&mLock);
         mRemainingSteps = 0U;
         mState = MotionState::Idle;
         mReason = CompletionReason::None;
@@ -433,13 +381,13 @@ int Motor::startMoveSteps(int32_t deltaSteps, uint8_t speed, uint8_t powerPct)
         return wakeErr;
     }
 
-    k_spinlock_key_t key = k_spin_lock(&mLock);
+    key = k_spin_lock(&mLock);
     mDriverEnergized = true;
     if (mReason == CompletionReason::Stopped)
     {
         mState = MotionState::Completing;
         k_spin_unlock(&mLock, key);
-        (void)k_work_submit_to_queue(&mWorkQueue, &mCompletionWork.work);
+        (void)submitCompletionWork();
         return 0;
     }
 
@@ -476,25 +424,17 @@ int Motor::wakeAndEnableDriver(bool forward, uint8_t powerPct)
     }
 
     err = mDriver.setDirection(forward);
-    if (err != 0)
+    if (err == 0)
     {
-        LOG_ERR("Failed to set direction: %d", err);
-        disableDriver();
-        return err;
+        err = mDriver.setSleep(false);
     }
-
-    err = mDriver.setSleep(false);
-    if (err != 0)
+    if (err == 0)
     {
-        LOG_ERR("Failed to wake stepper driver: %d", err);
-        disableDriver();
-        return err;
+        err = mDriver.setEnable(true);
     }
-
-    err = mDriver.setEnable(true);
     if (err != 0)
     {
-        LOG_ERR("Failed to enable stepper driver: %d", err);
+        LOG_ERR("Failed to wake/enable stepper driver: %d", err);
         disableDriver();
         return err;
     }
@@ -531,6 +471,28 @@ int Motor::checkFaultAndArmIrq()
     return 0;
 }
 
+int Motor::submitCompletionWork()
+{
+    const int submitErr = k_work_submit_to_queue(&mWorkQueue, &mCompletionWork.work);
+    if (submitErr < 0)
+    {
+        LOG_ERR("Failed to submit completion work: %d", submitErr);
+        k_spinlock_key_t key = k_spin_lock(&mLock);
+        const bool shouldDisable = mDriverEnergized;
+        mDriverEnergized = false;
+        mRemainingSteps = 0U;
+        mState = MotionState::Idle;
+        mReason = CompletionReason::None;
+        k_spin_unlock(&mLock, key);
+        if (shouldDisable)
+        {
+            disableDriver();
+        }
+        return submitErr;
+    }
+    return 0;
+}
+
 void Motor::settleTask()
 {
     k_spinlock_key_t key = k_spin_lock(&mLock);
@@ -543,7 +505,7 @@ void Motor::settleTask()
     {
         mState = MotionState::Completing;
         k_spin_unlock(&mLock, key);
-        (void)k_work_submit_to_queue(&mWorkQueue, &mCompletionWork.work);
+        (void)submitCompletionWork();
         return;
     }
     k_spin_unlock(&mLock, key);
@@ -556,35 +518,38 @@ void Motor::settleTask()
         k_spin_unlock(&mLock, key);
         return;
     }
+
+    CompletionReason abortReason = CompletionReason::None;
     if (mReason == CompletionReason::Stopped)
     {
-        mState = MotionState::Completing;
-        k_spin_unlock(&mLock, key);
-        (void)k_work_submit_to_queue(&mWorkQueue, &mCompletionWork.work);
-        return;
+        abortReason = CompletionReason::Stopped;
     }
-    if (armErr != 0 || mReason == CompletionReason::Fault)
+    else if (armErr != 0 || mReason == CompletionReason::Fault)
     {
-        mState = MotionState::Completing;
-        mReason = CompletionReason::Fault;
+        abortReason = CompletionReason::Fault;
+    }
+    else
+    {
+        mState = MotionState::Moving;
+        const int startErr = mTimer.start(mFirstIntervalNs);
+        if (startErr != 0)
+        {
+            abortReason = CompletionReason::TimerError;
+            mState = MotionState::Completing;
+            mReason = abortReason;
+            k_spin_unlock(&mLock, key);
+            LOG_ERR("Failed to start step timer: %d", startErr);
+            (void)submitCompletionWork();
+            return;
+        }
         k_spin_unlock(&mLock, key);
-        (void)k_work_submit_to_queue(&mWorkQueue, &mCompletionWork.work);
         return;
     }
 
-    mState = MotionState::Moving;
-    const int startErr = mTimer.start(mFirstIntervalNs);
-    if (startErr != 0)
-    {
-        mState = MotionState::Completing;
-        mReason = CompletionReason::TimerError;
-        k_spin_unlock(&mLock, key);
-        LOG_ERR("Failed to start step timer: %d", startErr);
-        (void)k_work_submit_to_queue(&mWorkQueue, &mCompletionWork.work);
-        return;
-    }
-
+    mState = MotionState::Completing;
+    mReason = abortReason;
     k_spin_unlock(&mLock, key);
+    (void)submitCompletionWork();
 }
 
 void Motor::disableDriver()
@@ -658,16 +623,11 @@ uint32_t Motor::computeInitialIntervalAndRamp(uint8_t speed)
     const uint32_t maxFreqSpanMHz = (maxFreqMHz > startFreqMHz) ? (maxFreqMHz - startFreqMHz) : 1U;
     const uint32_t targetSpanMHz = (targetFreqMHz > startFreqMHz) ? (targetFreqMHz - startFreqMHz) : 1U;
 
-    uint32_t rampSteps =
+    const uint32_t rampSteps =
         static_cast<uint32_t>((static_cast<uint64_t>(RAMP_MAX_STEPS) * targetSpanMHz) / maxFreqSpanMHz);
-    if (rampSteps == 0U)
-    {
-        rampSteps = 1U;
-    }
-
     mRampStartFreqMHz = startFreqMHz;
     mRampTargetFreqMHz = targetFreqMHz;
-    mRampTotalSteps = rampSteps;
+    mRampTotalSteps = (rampSteps > 0U) ? rampSteps : 1U;
     return RAMP_START_INTERVAL_NS;
 }
 
@@ -686,12 +646,16 @@ uint32_t Motor::computeNextRampInterval()
 
     const uint64_t freqDelta = static_cast<uint64_t>(mRampTargetFreqMHz - mRampStartFreqMHz);
     const uint32_t freqMHz = mRampStartFreqMHz + static_cast<uint32_t>((freqDelta * mRampStepIndex) / mRampTotalSteps);
-    if (freqMHz == 0U)
-    {
-        return mTargetIntervalNs;
-    }
+    return (freqMHz > 0U) ? static_cast<uint32_t>(MILLIHERTZ_PER_NS_NUMERATOR / freqMHz) : mTargetIntervalNs;
+}
 
-    return static_cast<uint32_t>(MILLIHERTZ_PER_NS_NUMERATOR / freqMHz);
+void Motor::finishFromIsrLocked(CompletionReason reason, k_spinlock_key_t key)
+{
+    (void)mTimer.stop();
+    mState = MotionState::Completing;
+    mReason = reason;
+    k_spin_unlock(&mLock, key);
+    (void)k_work_submit_to_queue(&mWorkQueue, &mCompletionWork.work);
 }
 
 // Runs in hardware counter alarm ISR context: only non-sleeping ISR-safe primitives
@@ -705,14 +669,9 @@ void Motor::onStepTimerTick()
         return;
     }
 
-    const int pulseErr = mDriver.pulseStep();
-    if (pulseErr != 0)
+    if (mDriver.pulseStep() != 0)
     {
-        (void)mTimer.stop();
-        mState = MotionState::Completing;
-        mReason = CompletionReason::TimerError;
-        k_spin_unlock(&mLock, key);
-        (void)k_work_submit_to_queue(&mWorkQueue, &mCompletionWork.work);
+        finishFromIsrLocked(CompletionReason::TimerError, key);
         return;
     }
 
@@ -721,23 +680,13 @@ void Motor::onStepTimerTick()
 
     if (mRemainingSteps == 0U)
     {
-        (void)mTimer.stop();
-        mState = MotionState::Completing;
-        mReason = CompletionReason::Completed;
-        k_spin_unlock(&mLock, key);
-        (void)k_work_submit_to_queue(&mWorkQueue, &mCompletionWork.work);
+        finishFromIsrLocked(CompletionReason::Completed, key);
         return;
     }
 
-    const uint32_t nextIntervalNs = computeNextRampInterval();
-    const int schedErr = mTimer.scheduleNext(nextIntervalNs);
-    if (schedErr != 0)
+    if (mTimer.scheduleNext(computeNextRampInterval()) != 0)
     {
-        (void)mTimer.stop();
-        mState = MotionState::Completing;
-        mReason = CompletionReason::TimerError;
-        k_spin_unlock(&mLock, key);
-        (void)k_work_submit_to_queue(&mWorkQueue, &mCompletionWork.work);
+        finishFromIsrLocked(CompletionReason::TimerError, key);
         return;
     }
 
@@ -767,7 +716,6 @@ void Motor::onDriverFault()
     mState = MotionState::Completing;
     mReason = CompletionReason::Fault;
     k_spin_unlock(&mLock, key);
-
     (void)k_work_submit_to_queue(&mWorkQueue, &mCompletionWork.work);
 }
 
@@ -793,7 +741,7 @@ void Motor::completionTask()
     }
 
     const bool isError = (reason == CompletionReason::Fault || reason == CompletionReason::TimerError);
-    const bool positionChanged = (reason != CompletionReason::NoOp && actualSteps != preMoveSteps);
+    const bool positionChanged = (actualSteps != preMoveSteps);
     const float newPosition = positionChanged ? (static_cast<float>(actualSteps) / STEPS_PER_UNIT) : previousPosition;
     if (positionChanged)
     {
@@ -828,10 +776,8 @@ void Motor::completionTask()
     mCallback.onMotorCompleted(delivered, newPosition, reason == CompletionReason::Stopped, isError);
 }
 
-int Motor::loadCb(const char *key, size_t len, settings_read_cb readCb, void *cbArg, void *param)
+int Motor::loadCb(const char *key, size_t len, settings_read_cb readCb, void *cbArg)
 {
-    (void)param;
-
     if (key == nullptr || readCb == nullptr)
     {
         LOG_ERR("Invalid settings load callback arguments");

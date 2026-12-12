@@ -64,6 +64,7 @@ InsuBoxDevice::~InsuBoxDevice()
     InsuBoxDevice *expected = this;
     (void)sInstance.compare_exchange_strong(expected, nullptr, std::memory_order_acq_rel);
 #endif
+    mMotor.stop();
     struct k_work_sync sync = {};
     (void)k_work_cancel_delayable_sync(&mBolusTask.work, &sync);
     (void)k_work_cancel_delayable_sync(&mRetractTask.work, &sync);
@@ -674,43 +675,15 @@ std::optional<float> InsuBoxDevice::getMotorPosition() const
     return mMotor.getPosition();
 }
 
-int InsuBoxDevice::manualMotorDeliver(float units, uint8_t speed, uint8_t powerPct)
+int InsuBoxDevice::manualMotorMove(float units, bool relative, uint8_t speed, uint8_t powerPct)
 {
-    if (!std::isfinite(units) || units <= 0.0f)
-    {
-        LOG_ERR("Invalid manual deliver units");
-        return -EINVAL;
-    }
-
     if (!tryAcquireState(State::MANUAL_MOTOR))
     {
-        LOG_ERR("Cannot start manual motor deliver while state is %s", getStateName());
+        LOG_ERR("Cannot start manual motor %s while state is %s", relative ? "deliver" : "move", getStateName());
         return -EBUSY;
     }
 
-    const int err = mMotor.deliver(units, speed, powerPct);
-    if (err != 0)
-    {
-        mState.store(State::IDLE, std::memory_order_release);
-    }
-    return err;
-}
-
-int InsuBoxDevice::manualMotorMove(float targetUnits, uint8_t speed, uint8_t powerPct)
-{
-    if (!std::isfinite(targetUnits))
-    {
-        LOG_ERR("Invalid manual target position");
-        return -EINVAL;
-    }
-
-    if (!tryAcquireState(State::MANUAL_MOTOR))
-    {
-        LOG_ERR("Cannot start manual motor move while state is %s", getStateName());
-        return -EBUSY;
-    }
-
-    const int err = mMotor.moveToPosition(targetUnits, speed, powerPct);
+    const int err = relative ? mMotor.deliver(units, speed, powerPct) : mMotor.moveToPosition(units, speed, powerPct);
     if (err != 0)
     {
         mState.store(State::IDLE, std::memory_order_release);
@@ -720,12 +693,6 @@ int InsuBoxDevice::manualMotorMove(float targetUnits, uint8_t speed, uint8_t pow
 
 int InsuBoxDevice::manualMotorSetPosition(float position)
 {
-    if (!std::isfinite(position))
-    {
-        LOG_ERR("Invalid manual motor position");
-        return -EINVAL;
-    }
-
     if (!tryAcquireState(State::MANUAL_MOTOR))
     {
         LOG_ERR("Cannot set motor position while state is %s", getStateName());

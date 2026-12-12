@@ -59,23 +59,20 @@ namespace
         return true;
     }
 
-    int getActiveDevice(const struct shell *sh, InsuBoxDevice *&outDevice)
+    InsuBoxDevice *getActiveDevice(const struct shell *sh)
     {
         if (sh == nullptr)
         {
             LOG_ERR("Shell handle is null");
-            return -EINVAL;
+            return nullptr;
         }
 
         InsuBoxDevice *device = InsuBoxDevice::getInstance();
         if (device == nullptr)
         {
             shell_error(sh, "InsuBoxDevice is not initialized");
-            return -ENODEV;
         }
-
-        outDevice = device;
-        return 0;
+        return device;
     }
 
     int parseOptionalSpeedAndPower(const struct shell *sh, size_t argc, char **argv, uint8_t &speed, uint8_t &powerPct)
@@ -106,39 +103,31 @@ namespace
         ARG_UNUSED(argc);
         ARG_UNUSED(argv);
 
-        InsuBoxDevice *device = nullptr;
-        const int devErr = getActiveDevice(sh, device);
-        if (devErr != 0)
+        InsuBoxDevice *device = getActiveDevice(sh);
+        if (device == nullptr)
         {
-            return devErr;
-        }
-
-        const char *stateName = device->getStateName();
-        if (stateName == nullptr)
-        {
-            shell_error(sh, "Unknown pump state");
-            return -EIO;
+            return -ENODEV;
         }
 
         const auto pos = device->getMotorPosition();
         if (pos.has_value())
         {
-            shell_print(sh, "Pump state: %s, motor position: %.4f U", stateName, static_cast<double>(pos.value()));
+            shell_print(sh, "Pump state: %s, motor position: %.4f U", device->getStateName(),
+                        static_cast<double>(pos.value()));
         }
         else
         {
-            shell_print(sh, "Pump state: %s, motor position: unset", stateName);
+            shell_print(sh, "Pump state: %s, motor position: unset", device->getStateName());
         }
         return 0;
     }
 
     int cmdMotorSetPos(const struct shell *sh, size_t argc, char **argv)
     {
-        InsuBoxDevice *device = nullptr;
-        const int devErr = getActiveDevice(sh, device);
-        if (devErr != 0)
+        InsuBoxDevice *device = getActiveDevice(sh);
+        if (device == nullptr)
         {
-            return devErr;
+            return -ENODEV;
         }
 
         float position = 0.0f;
@@ -165,11 +154,10 @@ namespace
         ARG_UNUSED(argc);
         ARG_UNUSED(argv);
 
-        InsuBoxDevice *device = nullptr;
-        const int devErr = getActiveDevice(sh, device);
-        if (devErr != 0)
+        InsuBoxDevice *device = getActiveDevice(sh);
+        if (device == nullptr)
         {
-            return devErr;
+            return -ENODEV;
         }
 
         const int err = device->manualMotorClearPosition();
@@ -183,23 +171,24 @@ namespace
         return 0;
     }
 
-    int cmdMotorDeliver(const struct shell *sh, size_t argc, char **argv)
+    int runMotorMoveCmd(const struct shell *sh, size_t argc, char **argv, bool relative)
     {
-        InsuBoxDevice *device = nullptr;
-        const int devErr = getActiveDevice(sh, device);
-        if (devErr != 0)
+        InsuBoxDevice *device = getActiveDevice(sh);
+        if (device == nullptr)
         {
-            return devErr;
+            return -ENODEV;
         }
 
         float units = 0.0f;
-        if (argc < 2 || argv == nullptr || !parseFloatArg(argv[1], units) || units <= 0.0f)
+        if (argc < 2 || argv == nullptr || !parseFloatArg(argv[1], units) || (relative && units <= 0.0f))
         {
-            shell_error(sh, "Usage: motor deliver <units> [speed:1..100] [power:1..150]");
+            shell_error(sh, "%s",
+                        relative ? "Usage: motor deliver <units> [speed:1..100] [power:1..150]"
+                                 : "Usage: motor move <target_units> [speed:1..100] [power:1..150]");
             return -EINVAL;
         }
 
-        uint8_t speed = DEFAULT_DELIVER_SPEED;
+        uint8_t speed = relative ? DEFAULT_DELIVER_SPEED : DEFAULT_MOVE_SPEED;
         uint8_t powerPct = DEFAULT_POWER_PCT;
         const int optErr = parseOptionalSpeedAndPower(sh, argc, argv, speed, powerPct);
         if (optErr != 0)
@@ -207,54 +196,27 @@ namespace
             return optErr;
         }
 
-        const int err = device->manualMotorDeliver(units, speed, powerPct);
+        const int err = device->manualMotorMove(units, relative, speed, powerPct);
         if (err != 0)
         {
-            shell_error(sh, "Failed to deliver %.2f U: %d (state=%s)", static_cast<double>(units), err,
-                        device->getStateName());
+            shell_error(sh, "Failed to %s %.2f U: %d (state=%s)", relative ? "deliver" : "move to",
+                        static_cast<double>(units), err, device->getStateName());
             return err;
         }
 
-        shell_print(sh, "Started motor deliver: %.2f U (speed=%u, power=%u%%)", static_cast<double>(units), speed,
-                    powerPct);
+        shell_print(sh, "Started motor %s %.2f U (speed=%u, power=%u%%)", relative ? "deliver:" : "move to",
+                    static_cast<double>(units), speed, powerPct);
         return 0;
+    }
+
+    int cmdMotorDeliver(const struct shell *sh, size_t argc, char **argv)
+    {
+        return runMotorMoveCmd(sh, argc, argv, true);
     }
 
     int cmdMotorMove(const struct shell *sh, size_t argc, char **argv)
     {
-        InsuBoxDevice *device = nullptr;
-        const int devErr = getActiveDevice(sh, device);
-        if (devErr != 0)
-        {
-            return devErr;
-        }
-
-        float targetUnits = 0.0f;
-        if (argc < 2 || argv == nullptr || !parseFloatArg(argv[1], targetUnits))
-        {
-            shell_error(sh, "Usage: motor move <target_units> [speed:1..100] [power:1..150]");
-            return -EINVAL;
-        }
-
-        uint8_t speed = DEFAULT_MOVE_SPEED;
-        uint8_t powerPct = DEFAULT_POWER_PCT;
-        const int optErr = parseOptionalSpeedAndPower(sh, argc, argv, speed, powerPct);
-        if (optErr != 0)
-        {
-            return optErr;
-        }
-
-        const int err = device->manualMotorMove(targetUnits, speed, powerPct);
-        if (err != 0)
-        {
-            shell_error(sh, "Failed to move to %.2f U: %d (state=%s)", static_cast<double>(targetUnits), err,
-                        device->getStateName());
-            return err;
-        }
-
-        shell_print(sh, "Started motor move to %.2f U (speed=%u, power=%u%%)", static_cast<double>(targetUnits), speed,
-                    powerPct);
-        return 0;
+        return runMotorMoveCmd(sh, argc, argv, false);
     }
 
     int cmdMotorStop(const struct shell *sh, size_t argc, char **argv)
@@ -262,20 +224,13 @@ namespace
         ARG_UNUSED(argc);
         ARG_UNUSED(argv);
 
-        InsuBoxDevice *device = nullptr;
-        const int devErr = getActiveDevice(sh, device);
-        if (devErr != 0)
+        InsuBoxDevice *device = getActiveDevice(sh);
+        if (device == nullptr)
         {
-            return devErr;
+            return -ENODEV;
         }
 
         const char *stateName = device->getStateName();
-        if (stateName == nullptr)
-        {
-            shell_error(sh, "Unknown pump state");
-            return -EIO;
-        }
-
         device->manualMotorStop();
         shell_print(sh, "Sent stop to motor (state was %s)", stateName);
         return 0;

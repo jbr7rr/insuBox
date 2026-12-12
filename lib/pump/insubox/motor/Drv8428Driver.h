@@ -29,7 +29,9 @@ struct Drv8428Config
 class Drv8428Driver : public IStepperDriver
 {
 public:
-    Drv8428Driver(const Drv8428Config &config, IStepperDriverCallback &callback);
+    using FaultHandler = void (*)(void *ctx);
+
+    Drv8428Driver(const Drv8428Config &config, FaultHandler onFault, void *ctx);
     ~Drv8428Driver() override;
 
     int setMicrostep(MicrostepMode mode) override;
@@ -37,9 +39,7 @@ public:
     int setEnable(bool enabled) override;
     int setVrefPwm(uint32_t periodNs, uint32_t pulseNs) override;
     int setDirection(bool forward) override;
-
     int pulseStep() override;
-
     int enableFaultIrq() override;
     int disableFaultIrq() override;
     int isFaultActive(bool &faulted) const override;
@@ -52,10 +52,12 @@ private:
     };
 
     const Drv8428Config mConfig;
-    IStepperDriverCallback &mCallback;
+    FaultHandler mOnFault = nullptr;
+    void *mFaultCtx = nullptr;
     FaultCallback mFaultCb = {};
     bool mReady = false;
 
+    int setOutputPin(const struct gpio_dt_spec &pin, bool active, const char *name);
     bool checkDevicesReady() const;
     int configureSafeIdleState();
 

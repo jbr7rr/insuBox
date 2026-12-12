@@ -1,7 +1,8 @@
-#include <pump/insubox/motor/CounterStepTimer.h>
+#include "CounterStepTimer.h"
 
 #include <errno.h>
 #include <limits>
+#include <zephyr/drivers/counter.h>
 
 #define LOG_LEVEL LOG_LEVEL_DBG
 #include <zephyr/logging/log.h>
@@ -15,55 +16,55 @@ namespace
     constexpr uint32_t GUARD_PERIOD_DIVISOR = 4U;
 } // namespace
 
-CounterStepTimer::CounterStepTimer(const struct device *counterDev, IStepTimerCallback &callback)
-    : mCounterDev(counterDev), mCallback(callback)
+CounterStepTimer::CounterStepTimer(const struct device *counterDev, TickHandler onTick, void *ctx)
+    : mOnTick(onTick), mTickCtx(ctx)
 {
-    if (mCounterDev == nullptr || !device_is_ready(mCounterDev))
+    if (counterDev == nullptr || mOnTick == nullptr || !device_is_ready(counterDev))
     {
-        LOG_ERR("Counter device is null or not ready");
+        LOG_ERR("Counter device/callback is null or counter device is not ready");
         return;
     }
 
     // Halt counter immediately (ESP32 counter driver leaves timer running after init).
-    const int cancelErr = counter_cancel_channel_alarm(mCounterDev, ALARM_CHANNEL_ID);
+    const int cancelErr = counter_cancel_channel_alarm(counterDev, ALARM_CHANNEL_ID);
     if (cancelErr != 0)
     {
         LOG_WRN("Failed to cancel initial counter alarm: %d", cancelErr);
     }
 
-    const int stopErr = counter_stop(mCounterDev);
+    const int stopErr = counter_stop(counterDev);
     if (stopErr != 0)
     {
         LOG_WRN("Failed to stop counter during init: %d", stopErr);
     }
 
-    mTimerFreqHz = counter_get_frequency(mCounterDev);
-    mTopValue = counter_get_top_value(mCounterDev);
+    mTimerFreqHz = counter_get_frequency(counterDev);
+    mTopValue = counter_get_top_value(counterDev);
     if (mTimerFreqHz == 0U || mTopValue == 0U)
     {
         LOG_ERR("Invalid counter parameters: freq=%u Hz, top=%u", mTimerFreqHz, mTopValue);
         return;
     }
 
-    const uint32_t guardTicks = mTopValue / GUARD_PERIOD_DIVISOR;
-    const int guardErr = counter_set_guard_period(mCounterDev, guardTicks, COUNTER_GUARD_PERIOD_LATE_TO_SET);
+    const int guardErr =
+        counter_set_guard_period(counterDev, mTopValue / GUARD_PERIOD_DIVISOR, COUNTER_GUARD_PERIOD_LATE_TO_SET);
     if (guardErr != 0 && guardErr != -ENOSYS)
     {
         LOG_WRN("Failed to configure counter guard period: %d", guardErr);
     }
 
-    mReady = true;
+    mCounterDev = counterDev;
 }
 
 CounterStepTimer::~CounterStepTimer()
 {
-    if (!mReady)
+    if (mCounterDev == nullptr)
     {
         return;
     }
 
     (void)stop();
-    mReady = false;
+    mCounterDev = nullptr;
 }
 
 uint32_t CounterStepTimer::nsToTicks(uint32_t intervalNs) const
@@ -78,12 +79,7 @@ uint32_t CounterStepTimer::nsToTicks(uint32_t intervalNs) const
     {
         return 1U;
     }
-    if (ticks > mTopValue)
-    {
-        return mTopValue;
-    }
-
-    return static_cast<uint32_t>(ticks);
+    return (ticks > mTopValue) ? mTopValue : static_cast<uint32_t>(ticks);
 }
 
 uint32_t CounterStepTimer::advanceTicks(uint32_t baseTicks, uint32_t deltaTicks) const
@@ -99,7 +95,7 @@ uint32_t CounterStepTimer::advanceTicks(uint32_t baseTicks, uint32_t deltaTicks)
 
 int CounterStepTimer::armAbsoluteAlarm(uint32_t targetTicks)
 {
-    if (!mReady || mCounterDev == nullptr)
+    if (mCounterDev == nullptr)
     {
         return -ENODEV;
     }
@@ -128,7 +124,7 @@ int CounterStepTimer::armAbsoluteAlarm(uint32_t targetTicks)
 
 int CounterStepTimer::start(uint32_t firstIntervalNs)
 {
-    if (!mReady || mCounterDev == nullptr)
+    if (mCounterDev == nullptr)
     {
         LOG_ERR("Step timer is not ready");
         return -ENODEV;
@@ -170,7 +166,7 @@ int CounterStepTimer::start(uint32_t firstIntervalNs)
 
 int CounterStepTimer::scheduleNext(uint32_t intervalNs)
 {
-    if (!mReady || mCounterDev == nullptr)
+    if (mCounterDev == nullptr)
     {
         return -ENODEV;
     }
@@ -186,19 +182,14 @@ int CounterStepTimer::scheduleNext(uint32_t intervalNs)
 
 int CounterStepTimer::stop()
 {
-    if (!mReady || mCounterDev == nullptr)
+    if (mCounterDev == nullptr)
     {
         return -ENODEV;
     }
 
     const int cancelErr = counter_cancel_channel_alarm(mCounterDev, ALARM_CHANNEL_ID);
     const int stopErr = counter_stop(mCounterDev);
-    if (cancelErr != 0)
-    {
-        return cancelErr;
-    }
-
-    return stopErr;
+    return (cancelErr != 0) ? cancelErr : stopErr;
 }
 
 void CounterStepTimer::alarmHandler(const struct device *dev, uint8_t chanId, uint32_t ticks, void *userData)
@@ -212,5 +203,8 @@ void CounterStepTimer::alarmHandler(const struct device *dev, uint8_t chanId, ui
     }
 
     CounterStepTimer *timer = static_cast<CounterStepTimer *>(userData);
-    timer->mCallback.onStepTimerTick();
+    if (timer->mOnTick != nullptr)
+    {
+        timer->mOnTick(timer->mTickCtx);
+    }
 }

@@ -21,8 +21,7 @@ public:
     static InsuBoxDevice *getInstance();
     const char *getStateName() const;
     std::optional<float> getMotorPosition() const;
-    int manualMotorDeliver(float units, uint8_t speed, uint8_t powerPct);
-    int manualMotorMove(float targetUnits, uint8_t speed, uint8_t powerPct);
+    int manualMotorMove(float units, bool relative, uint8_t speed, uint8_t powerPct);
     int manualMotorSetPosition(float position);
     int manualMotorClearPosition();
     void manualMotorStop();

@@ -3,13 +3,6 @@
 
 #include <cstdint>
 
-class IStepTimerCallback
-{
-public:
-    virtual ~IStepTimerCallback() = default;
-    virtual void onStepTimerTick() = 0;
-};
-
 class IStepTimer
 {
 public:

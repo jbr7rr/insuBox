@@ -16,7 +16,7 @@ public:
     virtual void onMotorCompleted(float delivered, float position, bool stopped, bool error) = 0;
 };
 
-class Motor : public IStepperDriverCallback, public IStepTimerCallback
+class Motor
 {
 public:
 #ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_DRV8428
@@ -61,9 +61,9 @@ public:
     void clearPosition();
     std::optional<float> getPosition() const;
 
-protected:
-    void onStepTimerTick() override;
-    void onDriverFault() override;
+    // ISR entry points invoked by the step timer and driver fault IRQ.
+    void onStepTimerTick();
+    void onDriverFault();
 
 private:
     enum class MotionState : uint8_t
@@ -78,7 +78,6 @@ private:
     {
         None,
         Completed,
-        NoOp,
         Stopped,
         Fault,
         TimerError,
@@ -122,22 +121,22 @@ private:
     CompletionWork mCompletionWork = {};
 
     void initWorkItems();
-    int reserveMove(int32_t deltaSteps, uint8_t speed, uint8_t powerPct);
-    int startMoveSteps(int32_t deltaSteps, uint8_t speed, uint8_t powerPct);
+    int startMove(int32_t steps, bool absolute, uint8_t speed, uint8_t powerPct);
     int wakeAndEnableDriver(bool forward, uint8_t powerPct);
     int checkFaultAndArmIrq();
     void disableDriver();
     int setVref(uint8_t powerPct);
     uint32_t computeInitialIntervalAndRamp(uint8_t speed);
     uint32_t computeNextRampInterval();
+    int submitCompletionWork();
+    void finishFromIsrLocked(CompletionReason reason, k_spinlock_key_t key);
     void settleTask();
     void completionTask();
-
-    int loadCb(const char *key, size_t len, settings_read_cb readCb, void *cbArg, void *param);
+    int loadCb(const char *key, size_t len, settings_read_cb readCb, void *cbArg);
 
 #ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_DRV8428
-    static IStepperDriver &getDefaultDriver(IStepperDriverCallback &callback);
-    static IStepTimer &getDefaultTimer(IStepTimerCallback &callback);
+    static IStepperDriver &getDefaultDriver(Motor &motor);
+    static IStepTimer &getDefaultTimer(Motor &motor);
 #endif
 };
 

@@ -3,14 +3,15 @@
 
 #include <pump/insubox/motor/IStepTimer.h>
 #include <zephyr/device.h>
-#include <zephyr/drivers/counter.h>
 
 #include <cstdint>
 
 class CounterStepTimer : public IStepTimer
 {
 public:
-    CounterStepTimer(const struct device *counterDev, IStepTimerCallback &callback);
+    using TickHandler = void (*)(void *ctx);
+
+    CounterStepTimer(const struct device *counterDev, TickHandler onTick, void *ctx);
     ~CounterStepTimer() override;
 
     int start(uint32_t firstIntervalNs) override;
@@ -19,11 +20,11 @@ public:
 
 private:
     const struct device *mCounterDev = nullptr;
-    IStepTimerCallback &mCallback;
+    TickHandler mOnTick = nullptr;
+    void *mTickCtx = nullptr;
     uint32_t mTimerFreqHz = 0U;
     uint32_t mTopValue = 0U;
     uint32_t mNextAlarmTicks = 0U;
-    bool mReady = false;
 
     uint32_t nsToTicks(uint32_t intervalNs) const;
     uint32_t advanceTicks(uint32_t baseTicks, uint32_t deltaTicks) const;

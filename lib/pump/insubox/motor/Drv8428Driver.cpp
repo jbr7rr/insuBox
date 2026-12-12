@@ -1,4 +1,4 @@
-#include <pump/insubox/motor/Drv8428Driver.h>
+#include "Drv8428Driver.h"
 
 #include <errno.h>
 #include <zephyr/kernel.h>
@@ -16,12 +16,12 @@ namespace
     constexpr uint32_t DEFAULT_VREF_PERIOD_NS = 10000U;
 } // namespace
 
-Drv8428Driver::Drv8428Driver(const Drv8428Config &config, IStepperDriverCallback &callback)
-    : mConfig(config), mCallback(callback)
+Drv8428Driver::Drv8428Driver(const Drv8428Config &config, FaultHandler onFault, void *ctx)
+    : mConfig(config), mOnFault(onFault), mFaultCtx(ctx)
 {
-    if (!checkDevicesReady())
+    if (mOnFault == nullptr || !checkDevicesReady())
     {
-        LOG_ERR("DRV8428 GPIO or PWM devices are not ready");
+        LOG_ERR("DRV8428 callback is null or GPIO/PWM devices are not ready");
         return;
     }
 
@@ -131,6 +131,24 @@ int Drv8428Driver::configureSafeIdleState()
     return 0;
 }
 
+int Drv8428Driver::setOutputPin(const struct gpio_dt_spec &pin, bool active, const char *name)
+{
+    if (!mReady)
+    {
+        LOG_ERR("DRV8428 driver is not ready");
+        return -ENODEV;
+    }
+
+    const int err = gpio_pin_set_dt(&pin, active ? 1 : 0);
+    if (err != 0)
+    {
+        LOG_ERR("Failed to set DRV8428 %s=%d: %d", name, active ? 1 : 0, err);
+        return err;
+    }
+
+    return 0;
+}
+
 int Drv8428Driver::setMicrostep(MicrostepMode mode)
 {
     if (!mReady)
@@ -196,38 +214,17 @@ int Drv8428Driver::setMicrostep(MicrostepMode mode)
 
 int Drv8428Driver::setSleep(bool sleeping)
 {
-    if (!mReady)
-    {
-        LOG_ERR("DRV8428 driver is not ready");
-        return -ENODEV;
-    }
-
-    const int err = gpio_pin_set_dt(&mConfig.sleepPin, sleeping ? 1 : 0);
-    if (err != 0)
-    {
-        LOG_ERR("Failed to set DRV8428 nSLEEP=%d: %d", sleeping ? 1 : 0, err);
-        return err;
-    }
-
-    return 0;
+    return setOutputPin(mConfig.sleepPin, sleeping, "nSLEEP");
 }
 
 int Drv8428Driver::setEnable(bool enabled)
 {
-    if (!mReady)
-    {
-        LOG_ERR("DRV8428 driver is not ready");
-        return -ENODEV;
-    }
+    return setOutputPin(mConfig.enPin, enabled, "EN");
+}
 
-    const int err = gpio_pin_set_dt(&mConfig.enPin, enabled ? 1 : 0);
-    if (err != 0)
-    {
-        LOG_ERR("Failed to set DRV8428 EN=%d: %d", enabled ? 1 : 0, err);
-        return err;
-    }
-
-    return 0;
+int Drv8428Driver::setDirection(bool forward)
+{
+    return setOutputPin(mConfig.dirPin, forward, "DIR");
 }
 
 int Drv8428Driver::setVrefPwm(uint32_t periodNs, uint32_t pulseNs)
@@ -254,24 +251,6 @@ int Drv8428Driver::setVrefPwm(uint32_t periodNs, uint32_t pulseNs)
     return 0;
 }
 
-int Drv8428Driver::setDirection(bool forward)
-{
-    if (!mReady)
-    {
-        LOG_ERR("DRV8428 driver is not ready");
-        return -ENODEV;
-    }
-
-    const int err = gpio_pin_set_dt(&mConfig.dirPin, forward ? 1 : 0);
-    if (err != 0)
-    {
-        LOG_ERR("Failed to set DRV8428 DIR=%d: %d", forward ? 1 : 0, err);
-        return err;
-    }
-
-    return 0;
-}
-
 int Drv8428Driver::pulseStep()
 {
     if (!mReady)
@@ -286,14 +265,7 @@ int Drv8428Driver::pulseStep()
     }
 
     k_busy_wait(STEP_PULSE_WIDTH_US);
-
-    const int lowErr = gpio_pin_set_dt(&mConfig.stepPin, 0);
-    if (lowErr != 0)
-    {
-        return lowErr;
-    }
-
-    return 0;
+    return gpio_pin_set_dt(&mConfig.stepPin, 0);
 }
 
 int Drv8428Driver::enableFaultIrq()
@@ -323,13 +295,7 @@ int Drv8428Driver::disableFaultIrq()
         return -ENODEV;
     }
 
-    const int err = gpio_pin_interrupt_configure_dt(&mConfig.faultPin, GPIO_INT_DISABLE);
-    if (err != 0)
-    {
-        return err;
-    }
-
-    return 0;
+    return gpio_pin_interrupt_configure_dt(&mConfig.faultPin, GPIO_INT_DISABLE);
 }
 
 int Drv8428Driver::isFaultActive(bool &faulted) const
@@ -360,10 +326,8 @@ void Drv8428Driver::faultIrqHandler(const struct device *port, struct gpio_callb
     }
 
     FaultCallback *wrapper = CONTAINER_OF(cb, FaultCallback, cb);
-    if (wrapper->driver == nullptr)
+    if (wrapper->driver != nullptr && wrapper->driver->mOnFault != nullptr)
     {
-        return;
+        wrapper->driver->mOnFault(wrapper->driver->mFaultCtx);
     }
-
-    wrapper->driver->mCallback.onDriverFault();
 }

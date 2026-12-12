@@ -3,7 +3,7 @@
 
 #include <cstdint>
 
-enum class MicrostepMode : uint16_t
+enum class MicrostepMode : uint8_t
 {
     Full,
     HalfNonCircular,
@@ -35,13 +35,6 @@ constexpr uint32_t microstepDivisor(MicrostepMode mode)
         return 0U;
     }
 }
-
-class IStepperDriverCallback
-{
-public:
-    virtual ~IStepperDriverCallback() = default;
-    virtual void onDriverFault() = 0;
-};
 
 class IStepperDriver
 {
