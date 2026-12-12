@@ -17,7 +17,7 @@ public:
     InsuBoxDevice(IPumpDeviceCallback &pumpDeviceCallback);
     ~InsuBoxDevice();
 
-#ifdef CONFIG_SHELL
+#ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_SHELL
     static InsuBoxDevice *getInstance();
     const char *getStateName() const;
     std::optional<float> getMotorPosition() const;
@@ -92,6 +92,9 @@ private:
         std::optional<PosSensorReading> lastReading = std::nullopt;
     } mCalState;
 
+    struct k_work_q mWorkQueue = {};
+    K_KERNEL_STACK_MEMBER(mWorkQueueBuffer, CONFIG_IB_PUMP_INSUBOX_WORKQ_STACK_SIZE);
+
     IPumpDeviceCallback &mPumpDeviceCallback;
     Motor &mMotor;
     PosSensor &mPosSensor;
@@ -111,10 +114,12 @@ private:
 
     void sendBolusProgressUpdate();
 
-    static Motor &createMotorInstance(IMotorCallback &callback);
+    struct k_work_q &initWorkQueue();
+
+    static Motor &createMotorInstance(IMotorCallback &callback, struct k_work_q &workQueue);
     static PosSensor &createPosSensorInstance();
 
-#ifdef CONFIG_SHELL
+#ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_SHELL
     static std::atomic<InsuBoxDevice *> sInstance;
 #endif
 };
