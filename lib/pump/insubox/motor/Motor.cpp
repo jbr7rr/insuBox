@@ -54,7 +54,9 @@ namespace
 
     // DRV8428 resets its internal indexer to the 45 deg home state whenever nSLEEP goes low.
     // Aligning commanded steps and target positions to a full 4-full-step electrical cycle
-    // prevents systematic +/-1 full-step rotor slip on every wake-up.
+    // prevents systematic +/-1 full-step rotor slip on every wake-up during normal moves.
+    // Note: a mid-move stop() or fault preserves the exact pulsed step count (up to +/-2 full
+    // steps, ~0.002 U, off the 4-step boundary) until re-aligned by moveToPosition() or setPosition().
     constexpr int32_t INDEXER_CYCLE_STEPS = 4 * static_cast<int32_t>(MICRO_STEP_VALUE);
     static_assert(INDEXER_CYCLE_STEPS > 0, "Indexer cycle step count must be positive");
     static_assert(INTERVAL_MAX_NS > INTERVAL_MIN_NS, "INTERVAL_MAX_NS must exceed INTERVAL_MIN_NS");
@@ -68,10 +70,27 @@ namespace
     constexpr char SETTINGS_SUB_KEY[] = "ib";
     constexpr char SETTINGS_PLUNGER_POS_KEY[] = "plPos";
     constexpr char SETTINGS_PLUNGER_POS_FULL_KEY[] = "ib/plPos";
+
+    void savePlungerPosition(float position)
+    {
+        if (!std::isfinite(position))
+        {
+            LOG_ERR("Refusing to persist non-finite plunger position");
+            return;
+        }
+        const int saveErr = settings_save_one(SETTINGS_PLUNGER_POS_FULL_KEY, &position, sizeof(position));
+        if (saveErr < 0)
+        {
+            LOG_ERR("Failed to save plunger position to settings: %d", saveErr);
+        }
+    }
 } // namespace
 
 #ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_DRV8428
-Motor::Motor(IMotorCallback &callback) : Motor(callback, getDefaultDriver(*this), getDefaultTimer(*this)) {}
+Motor::Motor(IMotorCallback &callback, struct k_work_q &workQueue)
+    : Motor(callback, getDefaultDriver(*this), getDefaultTimer(*this), workQueue)
+{
+}
 
 IStepperDriver &Motor::getDefaultDriver(IStepperDriverCallback &callback)
 {
@@ -86,21 +105,10 @@ IStepTimer &Motor::getDefaultTimer(IStepTimerCallback &callback)
 }
 #endif
 
-Motor::Motor(IMotorCallback &callback, IStepperDriver &driver, IStepTimer &timer)
-    : mCallback(callback), mDriver(driver), mTimer(timer)
+Motor::Motor(IMotorCallback &callback, IStepperDriver &driver, IStepTimer &timer, struct k_work_q &workQueue)
+    : mCallback(callback), mDriver(driver), mTimer(timer), mWorkQueue(workQueue)
 {
-    mCompletionWork.motor = this;
-    k_work_init(&mCompletionWork.work, [](struct k_work *work) {
-        if (work == nullptr)
-        {
-            return;
-        }
-        CompletionWork *completionWork = CONTAINER_OF(work, CompletionWork, work);
-        if (completionWork->motor != nullptr)
-        {
-            completionWork->motor->completionTask();
-        }
-    });
+    initWorkItems();
 
     const int microstepErr = mDriver.setMicrostep(STEPPER_MICRO_STEP);
     if (microstepErr != 0)
@@ -131,6 +139,36 @@ Motor::Motor(IMotorCallback &callback, IStepperDriver &driver, IStepTimer &timer
     }
 }
 
+void Motor::initWorkItems()
+{
+    mSettleWork.motor = this;
+    k_work_init_delayable(&mSettleWork.work, [](struct k_work *work) {
+        if (work == nullptr)
+        {
+            return;
+        }
+        struct k_work_delayable *dwork = k_work_delayable_from_work(work);
+        SettleWork *settleWork = CONTAINER_OF(dwork, SettleWork, work);
+        if (settleWork->motor != nullptr)
+        {
+            settleWork->motor->settleTask();
+        }
+    });
+
+    mCompletionWork.motor = this;
+    k_work_init(&mCompletionWork.work, [](struct k_work *work) {
+        if (work == nullptr)
+        {
+            return;
+        }
+        CompletionWork *completionWork = CONTAINER_OF(work, CompletionWork, work);
+        if (completionWork->motor != nullptr)
+        {
+            completionWork->motor->completionTask();
+        }
+    });
+}
+
 Motor::~Motor()
 {
     k_spinlock_key_t key = k_spin_lock(&mLock);
@@ -142,6 +180,9 @@ Motor::~Motor()
     mReason = CompletionReason::None;
     k_spin_unlock(&mLock, key);
 
+    struct k_work_sync settleSync = {};
+    (void)k_work_cancel_delayable_sync(&mSettleWork.work, &settleSync);
+
     if (stopErr != 0)
     {
         LOG_WRN("Failed to stop step timer during destruction: %d", stopErr);
@@ -152,8 +193,8 @@ Motor::~Motor()
         disableDriver();
     }
 
-    struct k_work_sync sync = {};
-    (void)k_work_cancel_sync(&mCompletionWork.work, &sync);
+    struct k_work_sync completionSync = {};
+    (void)k_work_cancel_sync(&mCompletionWork.work, &completionSync);
 }
 
 int Motor::deliver(float units, uint8_t speed, uint8_t powerPct)
@@ -220,12 +261,16 @@ int Motor::moveToPosition(float units, uint8_t speed, uint8_t powerPct)
         mRemainingSteps = 0U;
         mDriverEnergized = false;
         mState = MotionState::Completing;
-        mReason = CompletionReason::Completed;
+        mReason = CompletionReason::NoOp;
         k_spin_unlock(&mLock, key);
 
-        const int submitErr = k_work_submit(&mCompletionWork.work);
+        const int submitErr = k_work_submit_to_queue(&mWorkQueue, &mCompletionWork.work);
         if (submitErr < 0)
         {
+            key = k_spin_lock(&mLock);
+            mState = MotionState::Idle;
+            mReason = CompletionReason::None;
+            k_spin_unlock(&mLock, key);
             LOG_ERR("Failed to submit completion work for zero-delta move: %d", submitErr);
             return submitErr;
         }
@@ -243,6 +288,10 @@ void Motor::stop()
     if (mState == MotionState::Starting)
     {
         mReason = CompletionReason::Stopped;
+        if (mDriverEnergized)
+        {
+            (void)k_work_reschedule_for_queue(&mWorkQueue, &mSettleWork.work, K_NO_WAIT);
+        }
         k_spin_unlock(&mLock, key);
         return;
     }
@@ -263,7 +312,7 @@ void Motor::stop()
         LOG_ERR("Failed to stop step timer: %d", stopErr);
     }
 
-    if (k_work_submit(&mCompletionWork.work) < 0)
+    if (k_work_submit_to_queue(&mWorkQueue, &mCompletionWork.work) < 0)
     {
         LOG_ERR("Failed to submit completion work on stop");
     }
@@ -293,11 +342,7 @@ int Motor::setPosition(float position)
     mCurrentPosition = alignedPosition;
     k_spin_unlock(&mLock, key);
 
-    const int saveErr = settings_save_one(SETTINGS_PLUNGER_POS_FULL_KEY, &alignedPosition, sizeof(alignedPosition));
-    if (saveErr < 0)
-    {
-        LOG_ERR("Failed to save plunger position to settings: %d", saveErr);
-    }
+    savePlungerPosition(alignedPosition);
     return 0;
 }
 
@@ -376,16 +421,16 @@ int Motor::startMoveSteps(int32_t deltaSteps, uint8_t speed, uint8_t powerPct)
         return reserveErr;
     }
 
-    const uint32_t firstIntervalNs = computeInitialIntervalAndRamp(speed);
-    const int enableErr = prepareAndEnableDriver(deltaSteps > 0, powerPct);
-    if (enableErr != 0)
+    mFirstIntervalNs = computeInitialIntervalAndRamp(speed);
+    const int wakeErr = wakeAndEnableDriver(deltaSteps > 0, powerPct);
+    if (wakeErr != 0)
     {
         k_spinlock_key_t key = k_spin_lock(&mLock);
         mRemainingSteps = 0U;
         mState = MotionState::Idle;
         mReason = CompletionReason::None;
         k_spin_unlock(&mLock, key);
-        return enableErr;
+        return wakeErr;
     }
 
     k_spinlock_key_t key = k_spin_lock(&mLock);
@@ -394,39 +439,28 @@ int Motor::startMoveSteps(int32_t deltaSteps, uint8_t speed, uint8_t powerPct)
     {
         mState = MotionState::Completing;
         k_spin_unlock(&mLock, key);
-        (void)k_work_submit(&mCompletionWork.work);
+        (void)k_work_submit_to_queue(&mWorkQueue, &mCompletionWork.work);
         return 0;
     }
-    if (mReason == CompletionReason::Fault)
-    {
-        mDriverEnergized = false;
-        mRemainingSteps = 0U;
-        mState = MotionState::Idle;
-        mReason = CompletionReason::None;
-        k_spin_unlock(&mLock, key);
-        disableDriver();
-        return -EIO;
-    }
 
-    mState = MotionState::Moving;
-    const int startErr = mTimer.start(firstIntervalNs);
-    if (startErr != 0)
+    const int schedErr = k_work_reschedule_for_queue(&mWorkQueue, &mSettleWork.work, K_MSEC(DRIVER_SETTLE_TIME_MS));
+    if (schedErr < 0)
     {
         mDriverEnergized = false;
         mRemainingSteps = 0U;
         mState = MotionState::Idle;
         mReason = CompletionReason::None;
         k_spin_unlock(&mLock, key);
-        LOG_ERR("Failed to start step timer: %d", startErr);
+        LOG_ERR("Failed to schedule driver settle work: %d", schedErr);
         disableDriver();
-        return startErr;
+        return schedErr;
     }
 
     k_spin_unlock(&mLock, key);
     return 0;
 }
 
-int Motor::prepareAndEnableDriver(bool forward, uint8_t powerPct)
+int Motor::wakeAndEnableDriver(bool forward, uint8_t powerPct)
 {
     if (powerPct == 0U || powerPct > MAX_POWER_PCT)
     {
@@ -465,14 +499,16 @@ int Motor::prepareAndEnableDriver(bool forward, uint8_t powerPct)
         return err;
     }
 
-    k_sleep(K_MSEC(DRIVER_SETTLE_TIME_MS));
+    return 0;
+}
 
+int Motor::checkFaultAndArmIrq()
+{
     bool faulted = false;
-    err = mDriver.isFaultActive(faulted);
+    int err = mDriver.isFaultActive(faulted);
     if (err != 0 || faulted)
     {
-        LOG_ERR("Stepper driver fault detected after enable (err=%d, faulted=%d)", err, faulted ? 1 : 0);
-        disableDriver();
+        LOG_ERR("Stepper driver fault detected after settle (err=%d, faulted=%d)", err, faulted ? 1 : 0);
         return (err != 0) ? err : -EIO;
     }
 
@@ -480,11 +516,75 @@ int Motor::prepareAndEnableDriver(bool forward, uint8_t powerPct)
     if (err != 0)
     {
         LOG_ERR("Failed to enable fault IRQ: %d", err);
-        disableDriver();
         return err;
     }
 
+    // Re-check fault pin after arming IRQ to close any edge-trigger race window.
+    err = mDriver.isFaultActive(faulted);
+    if (err != 0 || faulted)
+    {
+        LOG_ERR("Stepper driver fault detected after arming IRQ (err=%d, faulted=%d)", err, faulted ? 1 : 0);
+        (void)mDriver.disableFaultIrq();
+        return (err != 0) ? err : -EIO;
+    }
+
     return 0;
+}
+
+void Motor::settleTask()
+{
+    k_spinlock_key_t key = k_spin_lock(&mLock);
+    if (mState != MotionState::Starting)
+    {
+        k_spin_unlock(&mLock, key);
+        return;
+    }
+    if (mReason == CompletionReason::Stopped)
+    {
+        mState = MotionState::Completing;
+        k_spin_unlock(&mLock, key);
+        (void)k_work_submit_to_queue(&mWorkQueue, &mCompletionWork.work);
+        return;
+    }
+    k_spin_unlock(&mLock, key);
+
+    const int armErr = checkFaultAndArmIrq();
+
+    key = k_spin_lock(&mLock);
+    if (mState != MotionState::Starting)
+    {
+        k_spin_unlock(&mLock, key);
+        return;
+    }
+    if (mReason == CompletionReason::Stopped)
+    {
+        mState = MotionState::Completing;
+        k_spin_unlock(&mLock, key);
+        (void)k_work_submit_to_queue(&mWorkQueue, &mCompletionWork.work);
+        return;
+    }
+    if (armErr != 0 || mReason == CompletionReason::Fault)
+    {
+        mState = MotionState::Completing;
+        mReason = CompletionReason::Fault;
+        k_spin_unlock(&mLock, key);
+        (void)k_work_submit_to_queue(&mWorkQueue, &mCompletionWork.work);
+        return;
+    }
+
+    mState = MotionState::Moving;
+    const int startErr = mTimer.start(mFirstIntervalNs);
+    if (startErr != 0)
+    {
+        mState = MotionState::Completing;
+        mReason = CompletionReason::TimerError;
+        k_spin_unlock(&mLock, key);
+        LOG_ERR("Failed to start step timer: %d", startErr);
+        (void)k_work_submit_to_queue(&mWorkQueue, &mCompletionWork.work);
+        return;
+    }
+
+    k_spin_unlock(&mLock, key);
 }
 
 void Motor::disableDriver()
@@ -612,7 +712,7 @@ void Motor::onStepTimerTick()
         mState = MotionState::Completing;
         mReason = CompletionReason::TimerError;
         k_spin_unlock(&mLock, key);
-        (void)k_work_submit(&mCompletionWork.work);
+        (void)k_work_submit_to_queue(&mWorkQueue, &mCompletionWork.work);
         return;
     }
 
@@ -625,7 +725,7 @@ void Motor::onStepTimerTick()
         mState = MotionState::Completing;
         mReason = CompletionReason::Completed;
         k_spin_unlock(&mLock, key);
-        (void)k_work_submit(&mCompletionWork.work);
+        (void)k_work_submit_to_queue(&mWorkQueue, &mCompletionWork.work);
         return;
     }
 
@@ -637,7 +737,7 @@ void Motor::onStepTimerTick()
         mState = MotionState::Completing;
         mReason = CompletionReason::TimerError;
         k_spin_unlock(&mLock, key);
-        (void)k_work_submit(&mCompletionWork.work);
+        (void)k_work_submit_to_queue(&mWorkQueue, &mCompletionWork.work);
         return;
     }
 
@@ -668,7 +768,7 @@ void Motor::onDriverFault()
     mReason = CompletionReason::Fault;
     k_spin_unlock(&mLock, key);
 
-    (void)k_work_submit(&mCompletionWork.work);
+    (void)k_work_submit_to_queue(&mWorkQueue, &mCompletionWork.work);
 }
 
 void Motor::completionTask()
@@ -693,14 +793,11 @@ void Motor::completionTask()
     }
 
     const bool isError = (reason == CompletionReason::Fault || reason == CompletionReason::TimerError);
-    const float newPosition = isError ? previousPosition : (static_cast<float>(actualSteps) / STEPS_PER_UNIT);
-    if (!isError)
+    const bool positionChanged = (reason != CompletionReason::NoOp && actualSteps != preMoveSteps);
+    const float newPosition = positionChanged ? (static_cast<float>(actualSteps) / STEPS_PER_UNIT) : previousPosition;
+    if (positionChanged)
     {
-        const int saveErr = settings_save_one(SETTINGS_PLUNGER_POS_FULL_KEY, &newPosition, sizeof(newPosition));
-        if (saveErr < 0)
-        {
-            LOG_ERR("Failed to save plunger position to settings: %d", saveErr);
-        }
+        savePlungerPosition(newPosition);
     }
 
     key = k_spin_lock(&mLock);
@@ -709,11 +806,9 @@ void Motor::completionTask()
         k_spin_unlock(&mLock, key);
         return;
     }
-    if (isError)
-    {
-        mActualSteps = preMoveSteps;
-    }
-    else
+    // Preserve mActualSteps even on fault/timer error so delivered insulin and plunger
+    // position stay a conservative upper bound for IOB and reservoir tracking.
+    if (positionChanged)
     {
         mCurrentPosition = newPosition;
     }
@@ -723,15 +818,14 @@ void Motor::completionTask()
     mReason = CompletionReason::None;
     k_spin_unlock(&mLock, key);
 
+    const float delivered = positionChanged ? (newPosition - previousPosition) : 0.0f;
     if (isError)
     {
-        LOG_ERR("Motor move aborted due to %s", (reason == CompletionReason::Fault) ? "driver fault" : "timer error");
-        mCallback.onMotorCompleted(0.0f, previousPosition, false, true);
-        return;
+        LOG_ERR("Motor move aborted due to %s (delivered=%.4f U, position=%.4f U)",
+                (reason == CompletionReason::Fault) ? "driver fault" : "timer error", static_cast<double>(delivered),
+                static_cast<double>(newPosition));
     }
-
-    const bool stopped = (reason == CompletionReason::Stopped);
-    mCallback.onMotorCompleted(newPosition - previousPosition, newPosition, stopped, false);
+    mCallback.onMotorCompleted(delivered, newPosition, reason == CompletionReason::Stopped, isError);
 }
 
 int Motor::loadCb(const char *key, size_t len, settings_read_cb readCb, void *cbArg, void *param)

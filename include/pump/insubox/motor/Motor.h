@@ -20,9 +20,10 @@ class Motor : public IStepperDriverCallback, public IStepTimerCallback
 {
 public:
 #ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_DRV8428
-    explicit Motor(IMotorCallback &callback);
+    explicit Motor(IMotorCallback &callback, struct k_work_q &workQueue = k_sys_work_q);
 #endif
-    Motor(IMotorCallback &callback, IStepperDriver &driver, IStepTimer &timer);
+    Motor(IMotorCallback &callback, IStepperDriver &driver, IStepTimer &timer,
+          struct k_work_q &workQueue = k_sys_work_q);
     ~Motor();
 
     /**
@@ -77,9 +78,16 @@ private:
     {
         None,
         Completed,
+        NoOp,
         Stopped,
         Fault,
         TimerError,
+    };
+
+    struct SettleWork
+    {
+        Motor *motor;
+        struct k_work_delayable work;
     };
 
     struct CompletionWork
@@ -91,6 +99,7 @@ private:
     IMotorCallback &mCallback;
     IStepperDriver &mDriver;
     IStepTimer &mTimer;
+    struct k_work_q &mWorkQueue;
     mutable struct k_spinlock mLock = {};
 
     std::optional<float> mCurrentPosition = std::nullopt;
@@ -102,21 +111,26 @@ private:
     int8_t mStepDir = 1;
     bool mDriverEnergized = false;
 
+    uint32_t mFirstIntervalNs = 0;
     uint32_t mTargetIntervalNs = 0;
     uint32_t mRampStartFreqMHz = 0;
     uint32_t mRampTargetFreqMHz = 0;
     uint32_t mRampTotalSteps = 0;
     uint32_t mRampStepIndex = 0;
 
+    SettleWork mSettleWork = {};
     CompletionWork mCompletionWork = {};
 
+    void initWorkItems();
     int reserveMove(int32_t deltaSteps, uint8_t speed, uint8_t powerPct);
     int startMoveSteps(int32_t deltaSteps, uint8_t speed, uint8_t powerPct);
-    int prepareAndEnableDriver(bool forward, uint8_t powerPct);
+    int wakeAndEnableDriver(bool forward, uint8_t powerPct);
+    int checkFaultAndArmIrq();
     void disableDriver();
     int setVref(uint8_t powerPct);
     uint32_t computeInitialIntervalAndRamp(uint8_t speed);
     uint32_t computeNextRampInterval();
+    void settleTask();
     void completionTask();
 
     int loadCb(const char *key, size_t len, settings_read_cb readCb, void *cbArg, void *param);

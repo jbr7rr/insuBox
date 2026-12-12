@@ -300,7 +300,9 @@ int Drv8428Driver::enableFaultIrq()
         return -ENODEV;
     }
 
-    const int err = gpio_pin_interrupt_configure_dt(&mConfig.faultPin, GPIO_INT_EDGE_TO_ACTIVE);
+    // Level-triggered active-low interrupt prevents missing a fault that asserted
+    // immediately before arming; the ISR masks the IRQ before returning.
+    const int err = gpio_pin_interrupt_configure_dt(&mConfig.faultPin, GPIO_INT_LEVEL_ACTIVE);
     if (err != 0)
     {
         LOG_ERR("Failed to enable DRV8428 fault IRQ: %d", err);

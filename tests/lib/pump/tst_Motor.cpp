@@ -23,6 +23,8 @@ namespace
     constexpr uint32_t RAMP_START_INTERVAL_NS = 2U * INTERVAL_MIN_NS;
     constexpr uint32_t RAMP_MAX_STEPS = 160U * static_cast<uint32_t>(MicrostepMode::Full);
 
+    K_THREAD_STACK_DEFINE(sCustomWorkqStack, 4096);
+
     int32_t expectedAlignedSteps(float units)
     {
         const double rawCycles = (static_cast<double>(units) * STEPS_PER_UNIT_1_298) / INDEXER_CYCLE_STEPS;
@@ -84,6 +86,11 @@ namespace
         {
             ASSERT_TRUE(mDriver.isFaultIrqEnabled());
             static_cast<IStepperDriverCallback &>(motor).onDriverFault();
+        }
+
+        void waitForTimerStart(int timeoutMs = 200)
+        {
+            ASSERT_EQ(mTimer.waitForStart(timeoutMs), 0);
         }
 
         void waitForCompletion(int timeoutMs = 200)
@@ -197,6 +204,8 @@ namespace
         ASSERT_EQ(motor.deliver(1.0f, 50, 100), 0);
         EXPECT_EQ(motor.deliver(1.0f, 50, 100), -EBUSY);
         EXPECT_EQ(motor.moveToPosition(2.0f, 50, 100), -EBUSY);
+        waitForTimerStart();
+        EXPECT_EQ(motor.deliver(1.0f, 50, 100), -EBUSY);
 
         EXPECT_CALL(mCallback, onMotorCompleted(_, _, true, false)).WillOnce([this]() { k_sem_give(&mDoneSem); });
         motor.stop();
@@ -218,6 +227,7 @@ namespace
         for (size_t i = 0; i < 5; ++i)
         {
             ASSERT_EQ(motor.moveToPosition(targets[i], 70, 100), 0);
+            waitForTimerStart();
             runUntilTimerStops(motor);
             waitForCompletion();
 
@@ -232,14 +242,19 @@ namespace
         ASSERT_EQ(motor.setPosition(0.0f), 0);
         mEventLog.clear();
 
+        const int64_t callStartMs = k_uptime_get();
         ASSERT_EQ(motor.deliver(0.25f, 50, 100), 0);
+        const int64_t callDurationMs = k_uptime_get() - callStartMs;
+        EXPECT_LT(callDurationMs, 20);
+        EXPECT_FALSE(mTimer.isRunning());
 
+        waitForTimerStart();
         EXPECT_GE(mTimer.getLastStartTimestampMs() - mDriver.getLastEnableTimestampMs(), 25);
 
         const auto events = mEventLog.snapshot();
         const std::vector<std::string> expectedSequence = {
             "setVrefPwm(10000,3000)", "setDirection(true)", "setSleep(false)", "setEnable(true)",
-            "isFaultActive",          "enableFaultIrq",     "timer.start",
+            "isFaultActive",          "enableFaultIrq",     "isFaultActive",   "timer.start",
         };
         EXPECT_EQ(events, expectedSequence);
 
@@ -255,7 +270,13 @@ namespace
         mEventLog.clear();
         mDriver.setFaultActive(true);
 
-        EXPECT_EQ(motor.deliver(1.0f, 50, 100), -EIO);
+        EXPECT_CALL(mCallback, onMotorCompleted(0.0f, FloatNear(0.0f, 0.001f), false, true)).WillOnce([this]() {
+            k_sem_give(&mDoneSem);
+        });
+
+        EXPECT_EQ(motor.deliver(1.0f, 50, 100), 0);
+        waitForCompletion();
+
         EXPECT_EQ(mTimer.getStartCount(), 0U);
         EXPECT_FALSE(mDriver.isEnabled());
         EXPECT_TRUE(mDriver.isSleeping());
@@ -267,6 +288,88 @@ namespace
         const size_t faultCheckIdx = findEventIndex(events, "isFaultActive");
         ASSERT_LT(faultCheckIdx, events.size());
         expectSafeShutdownOrder(events, faultCheckIdx);
+    }
+
+    TEST_F(MotorTest, EnableSequence_Should_CatchFaultAssertedInEdgeRaceWindowAfterArmingIrq)
+    {
+        Motor motor{mCallback, mDriver, mTimer};
+        ASSERT_EQ(motor.setPosition(5.0f), 0);
+        const float preMovePos = motor.getPosition().value();
+        mEventLog.clear();
+        mDriver.setFaultActiveOnCall(2U);
+
+        EXPECT_CALL(mCallback, onMotorCompleted(0.0f, FloatNear(preMovePos, 0.001f), false, true)).WillOnce([this]() {
+            k_sem_give(&mDoneSem);
+        });
+
+        ASSERT_EQ(motor.deliver(1.0f, 50, 100), 0);
+        waitForCompletion();
+
+        EXPECT_EQ(mTimer.getStartCount(), 0U);
+        EXPECT_FALSE(mDriver.isEnabled());
+        EXPECT_TRUE(mDriver.isSleeping());
+        EXPECT_FALSE(mDriver.isFaultIrqEnabled());
+        EXPECT_EQ(mDriver.getLastPwmPulseNs(), 0U);
+
+        const auto events = mEventLog.snapshot();
+        const size_t armIdx = findEventIndex(events, "enableFaultIrq");
+        ASSERT_LT(armIdx, events.size());
+        const size_t postArmCheckIdx = findEventIndex(events, "isFaultActive", armIdx + 1U);
+        ASSERT_LT(postArmCheckIdx, events.size());
+        expectSafeShutdownOrder(events, postArmCheckIdx);
+    }
+
+    TEST_F(MotorTest, StopDuringStarting_Should_CancelSettleDisableDriverAndNotifyStopped)
+    {
+        Motor motor{mCallback, mDriver, mTimer};
+        ASSERT_EQ(motor.setPosition(10.0f), 0);
+        const float preMovePos = motor.getPosition().value();
+        mEventLog.clear();
+
+        EXPECT_CALL(mCallback, onMotorCompleted(0.0f, FloatNear(preMovePos, 0.001f), true, false)).WillOnce([this]() {
+            k_sem_give(&mDoneSem);
+        });
+
+        ASSERT_EQ(motor.deliver(1.0f, 50, 100), 0);
+        motor.stop();
+        waitForCompletion();
+
+        EXPECT_EQ(mTimer.getStartCount(), 0U);
+        EXPECT_EQ(mDriver.getStepPulseCount(), 0U);
+        EXPECT_FALSE(mDriver.isEnabled());
+        EXPECT_TRUE(mDriver.isSleeping());
+        EXPECT_FALSE(mDriver.isFaultIrqEnabled());
+        EXPECT_EQ(mDriver.getLastPwmPulseNs(), 0U);
+
+        const auto events = mEventLog.snapshot();
+        const size_t enableIdx = findEventIndex(events, "setEnable(true)");
+        ASSERT_LT(enableIdx, events.size());
+        expectSafeShutdownOrder(events, enableIdx);
+    }
+
+    TEST_F(MotorTest, FaultIrqDuringStarting_Should_AbortWithoutStartingTimer)
+    {
+        Motor motor{mCallback, mDriver, mTimer};
+        ASSERT_EQ(motor.setPosition(10.0f), 0);
+        const float preMovePos = motor.getPosition().value();
+        mEventLog.clear();
+
+        mDriver.setOnEnableFaultIrqCallback(
+            [&motor]() { static_cast<IStepperDriverCallback &>(motor).onDriverFault(); });
+
+        EXPECT_CALL(mCallback, onMotorCompleted(0.0f, FloatNear(preMovePos, 0.001f), false, true)).WillOnce([this]() {
+            k_sem_give(&mDoneSem);
+        });
+
+        ASSERT_EQ(motor.deliver(1.0f, 50, 100), 0);
+        waitForCompletion();
+
+        EXPECT_EQ(mTimer.getStartCount(), 0U);
+        EXPECT_EQ(mDriver.getStepPulseCount(), 0U);
+        EXPECT_FALSE(mDriver.isEnabled());
+        EXPECT_TRUE(mDriver.isSleeping());
+        EXPECT_FALSE(mDriver.isFaultIrqEnabled());
+        EXPECT_EQ(mDriver.getLastPwmPulseNs(), 0U);
     }
 
     TEST_F(MotorTest, Deliver_LowSpeed_Should_StepConstantIntervalAndShutdownSafely)
@@ -283,6 +386,7 @@ namespace
             .WillOnce([this]() { k_sem_give(&mDoneSem); });
 
         ASSERT_EQ(motor.deliver(1.0f, 90, 100), 0);
+        waitForTimerStart();
         runUntilTimerStops(motor);
         waitForCompletion();
 
@@ -326,6 +430,7 @@ namespace
             .WillOnce([this]() { k_sem_give(&mDoneSem); });
 
         ASSERT_EQ(motor.moveToPosition(9.0f, 100, 110), 0);
+        waitForTimerStart();
         EXPECT_FALSE(mDriver.isDirectionForward());
         ASSERT_EQ(mDriver.getPwmPulseHistoryNs().size(), 1U);
         EXPECT_EQ(mDriver.getPwmPulseHistoryNs()[0], 3300U); // 110% power -> 33% of 10000 ns
@@ -358,6 +463,7 @@ namespace
         EXPECT_CALL(mCallback, onMotorCompleted(_, _, false, false)).WillOnce([this]() { k_sem_give(&mDoneSem); });
 
         ASSERT_EQ(motor.deliver(1.0f, 97, 100), 0);
+        waitForTimerStart();
         runUntilTimerStops(motor);
         waitForCompletion();
 
@@ -402,6 +508,7 @@ namespace
             .WillOnce([this]() { k_sem_give(&mDoneSem); });
 
         ASSERT_EQ(motor.deliver(0.05f, 100, 100), 0);
+        waitForTimerStart();
         runUntilTimerStops(motor);
         waitForCompletion();
 
@@ -422,6 +529,7 @@ namespace
         const int32_t initialSteps = expectedAlignedSteps(100.0f);
 
         ASSERT_EQ(motor.moveToPosition(10.0f, 100, 110), 0);
+        waitForTimerStart();
         constexpr int32_t STEPS_TAKEN = 100;
         for (int32_t i = 0; i < STEPS_TAKEN; ++i)
         {
@@ -449,22 +557,27 @@ namespace
         EXPECT_NEAR(reloaded.getPosition().value(), expectedNewPos, 0.001f);
     }
 
-    TEST_F(MotorTest, DriverFault_Should_HaltImmediatelyPreservePreMovePositionAndIgnoreLateTicks)
+    TEST_F(MotorTest, DriverFault_Should_HaltImmediatelyKeepActualStepsPersistPartialAndIgnoreLateTicks)
     {
         Motor motor{mCallback, mDriver, mTimer};
         ASSERT_EQ(motor.setPosition(100.0f), 0);
+        const int32_t initialSteps = expectedAlignedSteps(100.0f);
         const float preMovePos = motor.getPosition().value();
 
         ASSERT_EQ(motor.moveToPosition(10.0f, 100, 110), 0);
-        for (int i = 0; i < 50; ++i)
+        waitForTimerStart();
+        constexpr int32_t STEPS_BEFORE_FAULT = 50;
+        for (int32_t i = 0; i < STEPS_BEFORE_FAULT; ++i)
         {
             tickStep(motor);
         }
         const uint32_t pulsesBeforeFault = mDriver.getStepPulseCount();
+        const float expectedPos = static_cast<float>(initialSteps - STEPS_BEFORE_FAULT) / STEPS_PER_UNIT_1_298;
+        const float expectedDelivered = expectedPos - preMovePos;
 
-        EXPECT_CALL(mCallback, onMotorCompleted(0.0f, FloatNear(preMovePos, 0.001f), false, true)).WillOnce([this]() {
-            k_sem_give(&mDoneSem);
-        });
+        EXPECT_CALL(mCallback,
+                    onMotorCompleted(FloatNear(expectedDelivered, 0.001f), FloatNear(expectedPos, 0.001f), false, true))
+            .WillOnce([this]() { k_sem_give(&mDoneSem); });
 
         triggerFault(motor);
         EXPECT_FALSE(mTimer.isRunning());
@@ -477,22 +590,26 @@ namespace
         waitForCompletion();
 
         ASSERT_TRUE(motor.getPosition().has_value());
-        EXPECT_FLOAT_EQ(motor.getPosition().value(), preMovePos);
+        EXPECT_NEAR(motor.getPosition().value(), expectedPos, 0.001f);
         EXPECT_FALSE(mDriver.isEnabled());
         EXPECT_TRUE(mDriver.isSleeping());
         EXPECT_EQ(mDriver.getLastPwmPulseNs(), 0U);
 
-        // NVS must still contain the pre-move position, not the aborted partial step count.
+        // NVS persists the actual pulsed position; reload re-aligns to the nearest 4-step
+        // indexer boundary (<= 2 full steps ~= 0.002 U).
+        const float expectedReloadedPos = static_cast<float>(expectedAlignedSteps(expectedPos)) / STEPS_PER_UNIT_1_298;
         Motor reloaded{mCallback, mDriver, mTimer};
         ASSERT_TRUE(reloaded.getPosition().has_value());
-        EXPECT_FLOAT_EQ(reloaded.getPosition().value(), preMovePos);
+        EXPECT_NEAR(reloaded.getPosition().value(), expectedReloadedPos, 0.001f);
     }
 
-    TEST_F(MotorTest, MoveToPosition_ZeroDelta_Should_CompleteWithoutEnergizingDriver)
+    TEST_F(MotorTest, MoveToPosition_ZeroDelta_Should_CompleteWithoutEnergizingDriverOrWritingNvs)
     {
         Motor motor{mCallback, mDriver, mTimer};
         ASSERT_EQ(motor.setPosition(10.0f), 0);
         const float currentPos = motor.getPosition().value();
+        // Delete persisted NVS key while RAM position stays 10.0 so we can verify no flash write occurs.
+        ASSERT_EQ(settings_delete("ib/plPos"), 0);
         mEventLog.clear();
 
         EXPECT_CALL(mCallback, onMotorCompleted(0.0f, FloatNear(currentPos, 0.001f), false, false)).WillOnce([this]() {
@@ -505,6 +622,9 @@ namespace
         EXPECT_EQ(mDriver.getEnableCount(), 0U);
         EXPECT_EQ(mTimer.getStartCount(), 0U);
         EXPECT_EQ(mDriver.getStepPulseCount(), 0U);
+
+        Motor reloaded{mCallback, mDriver, mTimer};
+        EXPECT_FALSE(reloaded.getPosition().has_value());
     }
 
     TEST_F(MotorTest, TimerStartFailure_Should_CleanupDriverMaskFaultIrqZeroVrefAndRemainIdle)
@@ -514,7 +634,12 @@ namespace
         mEventLog.clear();
         mTimer.setStartErr(-EIO);
 
-        EXPECT_EQ(motor.deliver(1.0f, 50, 100), -EIO);
+        EXPECT_CALL(mCallback, onMotorCompleted(0.0f, FloatNear(0.0f, 0.001f), false, true)).WillOnce([this]() {
+            k_sem_give(&mDoneSem);
+        });
+
+        ASSERT_EQ(motor.deliver(1.0f, 50, 100), 0);
+        waitForCompletion();
         EXPECT_FALSE(mDriver.isEnabled());
         EXPECT_TRUE(mDriver.isSleeping());
         EXPECT_FALSE(mDriver.isFaultIrqEnabled());
@@ -528,23 +653,29 @@ namespace
         // Motor returned to Idle, so a subsequent move succeeds once error clears.
         mTimer.setStartErr(0);
         ASSERT_EQ(motor.deliver(0.05f, 50, 100), 0);
+        waitForTimerStart();
         EXPECT_CALL(mCallback, onMotorCompleted(_, _, false, false)).WillOnce([this]() { k_sem_give(&mDoneSem); });
         runUntilTimerStops(motor);
         waitForCompletion();
     }
 
-    TEST_F(MotorTest, TimerScheduleNextFailure_Should_StopCleanupAndReportError)
+    TEST_F(MotorTest, TimerScheduleNextFailure_Should_StopCleanupAndReportPartialPosition)
     {
         Motor motor{mCallback, mDriver, mTimer};
         ASSERT_EQ(motor.setPosition(50.0f), 0);
+        const int32_t initialSteps = expectedAlignedSteps(50.0f);
         const float preMovePos = motor.getPosition().value();
-        mTimer.setScheduleNextErr(-EIO, 5);
+        constexpr int32_t FAIL_AT_CALL = 5;
+        mTimer.setScheduleNextErr(-EIO, static_cast<uint32_t>(FAIL_AT_CALL));
 
-        EXPECT_CALL(mCallback, onMotorCompleted(0.0f, FloatNear(preMovePos, 0.001f), false, true)).WillOnce([this]() {
-            k_sem_give(&mDoneSem);
-        });
+        const float expectedPos = static_cast<float>(initialSteps + FAIL_AT_CALL) / STEPS_PER_UNIT_1_298;
+        const float expectedDelivered = expectedPos - preMovePos;
+        EXPECT_CALL(mCallback,
+                    onMotorCompleted(FloatNear(expectedDelivered, 0.001f), FloatNear(expectedPos, 0.001f), false, true))
+            .WillOnce([this]() { k_sem_give(&mDoneSem); });
 
         ASSERT_EQ(motor.deliver(1.0f, 90, 100), 0);
+        waitForTimerStart();
         runUntilTimerStops(motor, 20);
         waitForCompletion();
 
@@ -553,7 +684,11 @@ namespace
         EXPECT_FALSE(mDriver.isFaultIrqEnabled());
         EXPECT_EQ(mDriver.getLastPwmPulseNs(), 0U);
         ASSERT_TRUE(motor.getPosition().has_value());
-        EXPECT_FLOAT_EQ(motor.getPosition().value(), preMovePos);
+        EXPECT_NEAR(motor.getPosition().value(), expectedPos, 0.001f);
+
+        Motor reloaded{mCallback, mDriver, mTimer};
+        ASSERT_TRUE(reloaded.getPosition().has_value());
+        EXPECT_NEAR(reloaded.getPosition().value(), expectedPos, 0.001f);
     }
 
     TEST_F(MotorTest, Destructor_Should_StopTimerDisableDriverAndCancelPendingWorkSafely)
@@ -564,6 +699,7 @@ namespace
             Motor motor{mCallback, mDriver, mTimer};
             ASSERT_EQ(motor.setPosition(100.0f), 0);
             ASSERT_EQ(motor.moveToPosition(10.0f, 100, 110), 0);
+            waitForTimerStart();
             tickStep(motor);
             tickStep(motor);
         }
@@ -575,5 +711,52 @@ namespace
         EXPECT_EQ(mDriver.getLastPwmPulseNs(), 0U);
 
         k_sleep(K_MSEC(50));
+    }
+
+    TEST_F(MotorTest, DestructorDuringStarting_Should_CancelSettleAndDisableDriverSafely)
+    {
+        EXPECT_CALL(mCallback, onMotorCompleted(_, _, _, _)).Times(0);
+
+        {
+            Motor motor{mCallback, mDriver, mTimer};
+            ASSERT_EQ(motor.setPosition(100.0f), 0);
+            ASSERT_EQ(motor.moveToPosition(10.0f, 100, 110), 0);
+        }
+
+        EXPECT_EQ(mTimer.getStartCount(), 0U);
+        EXPECT_FALSE(mDriver.isFaultIrqEnabled());
+        EXPECT_FALSE(mDriver.isEnabled());
+        EXPECT_TRUE(mDriver.isSleeping());
+        EXPECT_EQ(mDriver.getLastPwmPulseNs(), 0U);
+
+        k_sleep(K_MSEC(50));
+        EXPECT_EQ(mTimer.getStartCount(), 0U);
+    }
+
+    TEST_F(MotorTest, CustomWorkQueue_Should_RunSettleAndCompletionOnInjectedQueue)
+    {
+        struct k_work_q customQueue = {};
+        k_work_queue_init(&customQueue);
+        const struct k_work_queue_config cfg = {.name = "tst_motor_wq", .no_yield = false, .essential = false};
+        k_work_queue_start(&customQueue, sCustomWorkqStack, K_THREAD_STACK_SIZEOF(sCustomWorkqStack), -2, &cfg);
+
+        k_tid_t callbackThread = nullptr;
+        {
+            Motor motor{mCallback, mDriver, mTimer, customQueue};
+            ASSERT_EQ(motor.setPosition(0.0f), 0);
+
+            EXPECT_CALL(mCallback, onMotorCompleted(_, _, false, false)).WillOnce([this, &callbackThread]() {
+                callbackThread = k_current_get();
+                k_sem_give(&mDoneSem);
+            });
+
+            ASSERT_EQ(motor.deliver(0.05f, 90, 100), 0);
+            waitForTimerStart();
+            runUntilTimerStops(motor);
+            waitForCompletion();
+        }
+
+        EXPECT_EQ(callbackThread, k_work_queue_thread_get(&customQueue));
+        (void)k_work_queue_stop(&customQueue, K_MSEC(200));
     }
 } // namespace

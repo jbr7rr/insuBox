@@ -6,6 +6,7 @@
 #include <zephyr/kernel.h>
 
 #include <cstdint>
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -131,6 +132,10 @@ public:
             return mEnableFaultIrqErr;
         }
         mFaultIrqEnabled = true;
+        if (mOnEnableFaultIrq)
+        {
+            mOnEnableFaultIrq();
+        }
         return 0;
     }
 
@@ -148,11 +153,12 @@ public:
     int isFaultActive(bool &faulted) const override
     {
         mLog.record("isFaultActive");
+        mIsFaultActiveCallCount++;
         if (mIsFaultActiveErr != 0)
         {
             return mIsFaultActiveErr;
         }
-        faulted = mFaultActive;
+        faulted = mFaultActive || (mFaultActiveOnCall > 0U && mIsFaultActiveCallCount >= mFaultActiveOnCall);
         return 0;
     }
 
@@ -165,6 +171,9 @@ public:
         mDirectionForward = true;
         mFaultIrqEnabled = false;
         mFaultActive = false;
+        mFaultActiveOnCall = 0;
+        mIsFaultActiveCallCount = 0;
+        mOnEnableFaultIrq = nullptr;
         mEnableCount = 0;
         mDisableCount = 0;
         mStepPulseCount = 0;
@@ -250,6 +259,14 @@ public:
     {
         mFaultActive = active;
     }
+    void setFaultActiveOnCall(uint32_t callNumber)
+    {
+        mFaultActiveOnCall = callNumber;
+    }
+    void setOnEnableFaultIrqCallback(std::function<void()> cb)
+    {
+        mOnEnableFaultIrq = std::move(cb);
+    }
     void setSetMicrostepErr(int err)
     {
         mSetMicrostepErr = err;
@@ -292,6 +309,9 @@ private:
     bool mDirectionForward = true;
     bool mFaultIrqEnabled = false;
     bool mFaultActive = false;
+    uint32_t mFaultActiveOnCall = 0;
+    mutable uint32_t mIsFaultActiveCallCount = 0;
+    std::function<void()> mOnEnableFaultIrq;
     uint32_t mEnableCount = 0;
     uint32_t mDisableCount = 0;
     uint32_t mStepPulseCount = 0;
@@ -316,7 +336,10 @@ private:
 class FakeStepTimer : public IStepTimer
 {
 public:
-    explicit FakeStepTimer(FakeMotorEventLog &log) : mLog(log) {}
+    explicit FakeStepTimer(FakeMotorEventLog &log) : mLog(log)
+    {
+        k_sem_init(&mStartedSem, 0, 10);
+    }
 
     int start(uint32_t firstIntervalNs) override
     {
@@ -330,6 +353,7 @@ public:
         mScheduleCallCount = 0;
         mLastStartTimestampMs = k_uptime_get();
         mIntervalHistoryNs.push_back(firstIntervalNs);
+        k_sem_give(&mStartedSem);
         return 0;
     }
 
@@ -368,6 +392,12 @@ public:
         mScheduleNextErr = 0;
         mScheduleNextFailAtCall = 0;
         mStopErr = 0;
+        k_sem_reset(&mStartedSem);
+    }
+
+    int waitForStart(int timeoutMs = 200)
+    {
+        return k_sem_take(&mStartedSem, K_MSEC(timeoutMs));
     }
 
     bool isRunning() const
@@ -417,6 +447,7 @@ private:
     int mScheduleNextErr = 0;
     uint32_t mScheduleNextFailAtCall = 0;
     int mStopErr = 0;
+    struct k_sem mStartedSem = {};
 };
 
 #endif // FAKE_MOTOR_HARDWARE_H
