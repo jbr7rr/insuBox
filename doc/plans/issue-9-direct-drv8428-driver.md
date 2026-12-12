@@ -59,8 +59,9 @@ InsuBoxDevice
 ```
 
 - `Motor` has **no** Zephyr `stepper`, `gpio`, `counter`, or `pwm` headers and no devicetree references in `Motor.h` / `Motor.cpp` (only the `CONFIG_IB_PUMP_INSUBOX_MOTOR_DRV8428`-guarded default wiring instantiates `Drv8428Driver` and `CounterStepTimer` with the board's DT aliases).
-- `Motor(IMotorCallback &callback)` is enabled when `CONFIG_IB_PUMP_INSUBOX_MOTOR_DRV8428=y` and delegates to `Motor(callback, getDefaultDriver(*this), getDefaultTimer(*this))` (matching `PumpService` / `HmiService`, so `InsuBoxDevice.cpp` requires zero changes).
+- `Motor(IMotorCallback &callback)` is enabled when `CONFIG_IB_PUMP_INSUBOX_MOTOR_DRV8428=y` and delegates to `Motor(callback, getDefaultDriver(*this), getDefaultTimer(*this))` (matching `PumpService` / `HmiService`).
 - `Motor(IMotorCallback &callback, IStepperDriver &driver, IStepTimer &timer)` is always available when `CONFIG_IB_PUMP_INSUBOX_MOTOR=y`.
+- `InsuBoxDevice` runs its state-machine work items (`bolusTask`, `retractTask`, `calSensorTask`, `primeTask`) and injects that same higher-priority dedicated `k_work_q` (`pump_workq`, default priority `-2` via `CONFIG_IB_PUMP_INSUBOX_WORKQ_PRIORITY`, above `k_sys_work_q` at `-1` and HMI at `0` while below BLE radio/HCI) into `Motor` for `mSettleWork` and `mCompletionWork`. It also exposes optional direct motor shell commands guarded by `CONFIG_IB_PUMP_INSUBOX_MOTOR_SHELL` (opt-in, `depends on IB_SHELL`, `default n`, enabled in `app/shell.conf` for development).
 
 ### 2. Custom Devicetree Binding (DRV8428 Only, No Extra Zephyr C Driver)
 
@@ -178,7 +179,7 @@ Why typed callback interfaces instead of `void (*)(void *)` or `std::function`:
 - **`pulseStep()`** (called at top of step ISR):
   - `gpio_pin_set_dt(&mConfig.stepPin, 1)` → `k_busy_wait(2)` (>2× `t_WH(STEP) = 970 ns`) → `gpio_pin_set_dt(&mConfig.stepPin, 0)`.
 - **Fault IRQ (`enableFaultIrq` / `disableFaultIrq` / `isFaultActive`)**:
-  - `enableFaultIrq()`: `gpio_pin_interrupt_configure_dt(&mConfig.faultPin, GPIO_INT_EDGE_TO_ACTIVE)`.
+  - `enableFaultIrq()`: `gpio_pin_interrupt_configure_dt(&mConfig.faultPin, GPIO_INT_LEVEL_ACTIVE)` (ISR masks IRQ immediately before returning).
   - `disableFaultIrq()`: `gpio_pin_interrupt_configure_dt(&mConfig.faultPin, GPIO_INT_DISABLE)`.
   - `isFaultActive(bool &faulted)`: `gpio_pin_get_dt(&mConfig.faultPin)` (`1` = fault active due to `GPIO_ACTIVE_LOW`).
 
@@ -203,15 +204,18 @@ Files: `include/pump/insubox/motor/Motor.h`, `lib/pump/insubox/motor/Motor.cpp`
 
 `Motor` privately (or protected) implements `IStepperDriverCallback` and `IStepTimerCallback`.
 
-#### Enable / Disable Sequencing (Zero Spurious Faults)
-- **Enable (`prepareAndEnableDriver`)**:
+#### Enable / Disable Sequencing (Zero Spurious Faults, Non-Blocking Settle)
+- **Phase 1 — Wake & Enable (`wakeAndEnableDriver` in caller thread)**:
   1. `setVref(powerPct)` (100 kHz PWM, `duty = powerPct * 0.30 / 100`)
   2. `mDriver.setDirection(deltaSteps > 0)`
   3. `mDriver.setSleep(false)` (release `nSLEEP` high)
   4. `mDriver.setEnable(true)` (drive `GPIO7` high; `EN/nFAULT` rises via `R1 = 1 kΩ`, `C3 = 10 nF`)
-  5. `k_sleep(K_MSEC(25))` (covers 25 ms VREF RC `5τ`, `1.2 ms` `t_WAKE`, `100 µs` H-bridge enable, `10 µs` `R1·C3`)
-  6. `mDriver.isFaultActive(faulted)` — if already faulted (e.g. UVLO/OTSD), call `disableDriver()` and return `-EIO`.
-  7. `mDriver.enableFaultIrq()`
+  5. Schedule `mSettleWork` (`k_work_delayable`) for `25 ms` (covers 25 ms VREF RC `5τ`, `1.2 ms` `t_WAKE`, `100 µs` H-bridge enable, `10 µs` `R1·C3`) while staying in `MotionState::Starting`, and return `0` immediately without blocking the caller or system workqueue.
+- **Phase 2 — Post-Settle Arm & Start (`settleTask` after 25 ms)**:
+  1. `mDriver.isFaultActive(faulted)` — if already faulted (e.g. UVLO/OTSD), transition to `Completing` (`Fault`) so `completionTask` shuts down the driver and notifies `onMotorCompleted(..., error = true)`.
+  2. `mDriver.enableFaultIrq()`
+  3. Re-check `mDriver.isFaultActive(faulted)` after arming the IRQ to close any edge-trigger race window.
+  4. Transition `Starting → Moving` and call `mTimer.start(mFirstIntervalNs)`.
 - **Disable (`disableDriver`)**:
   1. `mDriver.disableFaultIrq()` (**MUST happen before `EN` goes low**)
   2. `mDriver.setEnable(false)` (`GPIO7` low)
@@ -240,8 +244,8 @@ Files: `include/pump/insubox/motor/Motor.h`, `lib/pump/insubox/motor/Motor.cpp`
 - Accel-only profile: stops cleanly on the final target step.
 
 #### ISR / Thread Synchronization (`k_spinlock` + `k_work`)
-- `MotionState`: `Idle`, `Moving`, `Completing`
-- `CompletionReason`: `None`, `Completed`, `Stopped`, `Fault`, `TimerError`
+- `MotionState`: `Idle`, `Starting`, `Moving`, `Completing`
+- `CompletionReason`: `None`, `Completed`, `NoOp`, `Stopped`, `Fault`, `TimerError`
 - All shared motion fields (`mState`, `mReason`, `mActualSteps`, `mPreMoveSteps`, `mRemainingSteps`, `mStepDir`, ramp counters) are synchronized with `struct k_spinlock mLock`.
 - **`onStepTimerTick()` (ISR)**:
   1. Lock `mLock`; if `mState != Moving`, unlock and return.
@@ -251,24 +255,22 @@ Files: `include/pump/insubox/motor/Motor.h`, `lib/pump/insubox/motor/Motor.cpp`
   5. Else: compute `nextIntervalNs`, call `mTimer.scheduleNext(nextIntervalNs)`. On error, set `mState = Completing`, `mReason = TimerError`, `mTimer.stop()`, unlock, `k_work_submit(&mCompletionWork.work)`.
 - **`onDriverFault()` (ISR)**:
   1. Lock `mLock`; call `mTimer.stop()` and `mDriver.disableFaultIrq()`.
-  2. If `mState == Moving`: set `mState = Completing`, `mReason = Fault`, unlock, `k_work_submit(&mCompletionWork.work)`.
-  3. Else: unlock (ignore if already completing/idle).
+  2. If `mState == Starting`: set `mReason = Fault`, unlock (handled by `settleTask`).
+  3. Else if `mState == Moving`: set `mState = Completing`, `mReason = Fault`, unlock, `k_work_submit(&mCompletionWork.work)`.
+  4. Else: unlock (ignore if already completing/idle).
 - **`stop()` (thread)**:
-  1. Lock `mLock`; if `mState == Moving`: call `mTimer.stop()`, set `mState = Completing`, `mReason = Stopped`, unlock, `k_work_submit(&mCompletionWork.work)`.
-- **`completionTask()` (`k_work` in system workqueue thread)**:
+  1. Lock `mLock`; if `mState == Starting`: set `mReason = Stopped` and reschedule `mSettleWork` with `K_NO_WAIT` if already energized, unlock.
+  2. Else if `mState == Moving`: call `mTimer.stop()`, set `mState = Completing`, `mReason = Stopped`, unlock, `k_work_submit(&mCompletionWork.work)`.
+- **`completionTask()` (`k_work` on injected `mWorkQueue`, defaulting to `k_sys_work_q` in unit tests)**:
   1. Call `disableDriver()` (masks fault IRQ first, then `EN=0`, `nSLEEP=sleep`, `VREF=0`).
-  2. Lock `mLock`; snapshot `reason`, `actualSteps`, `preMoveSteps`; if `Fault` or `TimerError`, restore `mActualSteps = preMoveSteps`; set `mState = Idle`, `mReason = None`; unlock.
-  3. If `Fault` or `TimerError`:
-     - Preserve `mCurrentPosition` (do not overwrite NVS).
-     - Invoke `mCallback.onMotorCompleted(0.0f, previousPosition, false, true)`.
-  4. Else (`Completed` or `Stopped`):
-     - Compute `newPosition = static_cast<float>(actualSteps) / STEPS_PER_UNIT`.
-     - Update `mCurrentPosition = newPosition` and persist via `settings_save_one("ib/plPos", ...)`.
-     - Invoke `mCallback.onMotorCompleted(newPosition - previousPosition, newPosition, stopped, false)`.
+  2. Preserve `mActualSteps` across all completion reasons (including `Fault` and `TimerError`) so delivered insulin and plunger position remain a conservative upper bound for APS IOB and reservoir volume tracking.
+  3. If `reason != NoOp && actualSteps != preMoveSteps`: compute `newPosition = static_cast<float>(actualSteps) / STEPS_PER_UNIT`, update `mCurrentPosition = newPosition`, and persist via `settings_save_one("ib/plPos", ...)`. (Zero-delta `NoOp` and zero-step aborts skip flash writes.)
+  4. Transition `mState = Idle`, `mReason = None`.
+  5. Invoke `mCallback.onMotorCompleted(delivered, newPosition, reason == Stopped, isError)`.
 - **Zero-delta `moveToPosition`**:
-  - If `targetSteps == mActualSteps`, submit `mCompletionWork` directly without energizing coils so callers like `InsuBoxDevice` always receive `onMotorCompleted`.
+  - If `targetSteps == mActualSteps`, submit `mCompletionWork` with `CompletionReason::NoOp` without energizing coils or writing NVS so callers like `InsuBoxDevice` always receive `onMotorCompleted`.
 - **`~Motor()`**:
-  - Stop timer, mask fault IRQ, disable driver, and `k_work_cancel_sync(&mCompletionWork.work, &sync)` to guarantee no pending callback after destruction.
+  - Stop timer, synchronously cancel `mSettleWork`, disable driver, and synchronously cancel `mCompletionWork` to guarantee no pending callback after destruction.
 - **Coding standards compliance**:
   - Every function ≤ 60 lines, ≥ 2 explicit runtime `if` checks with error logging and return values, no dynamic allocation after init, bounded loops, `clang-format` formatted.
 
@@ -301,9 +303,9 @@ Files: `include/pump/insubox/motor/Motor.h`, `lib/pump/insubox/motor/Motor.cpp`
   6. Low-speed move (`speed = 90`): constant interval, no ramp, exact step count, completion disables fault IRQ before `EN=0`, sleeps driver, sets VREF=0, saves NVS, notifies callback.
   7. High-speed move (`speed = 100`): smooth per-step strictly decreasing interval sequence from `1.5 ms` down to `0.75 ms`, settling flat at `0.75 ms` for remaining steps.
   8. Short high-speed move (`totalSteps < rampSteps`): terminates cleanly mid-ramp at exact step count.
-  9. `stop()` mid-move: halts timer immediately, masks fault IRQ before `EN=0`, persists partial actual position, notifies `stopped = true, error = false`.
-  10. `GPIO6` fault IRQ mid-move: halts timer & masks fault IRQ immediately, preserves pre-move position (no NVS overwrite), notifies `delivered = 0, position = prevPos, stopped = false, error = true` once; late step ticks ignored.
-  11. Zero-delta `moveToPosition`: completes cleanly without stepping.
+  9. `stop()` mid-move and during `Starting`: halts timer/settle immediately, masks fault IRQ before `EN=0`, persists partial actual position (when moved), notifies `stopped = true, error = false`.
+  10. `GPIO6` fault IRQ mid-move, during `Starting`, or in edge-race window: halts timer & masks fault IRQ immediately, preserves actual pulsed step count (and persists to NVS when moved), notifies partial `delivered` and updated `position` with `stopped = false, error = true` once; late step ticks ignored.
+  11. Zero-delta `moveToPosition`: completes cleanly without stepping or writing NVS.
   12. Hardware error injection (`timer.start` / `timer.scheduleNext` failure): cleans up driver, masks fault IRQ, sets VREF=0.
   13. Destructor during active move safely stops timer, disables driver, and cancels pending completion work.
 
@@ -336,7 +338,12 @@ Files: `include/pump/insubox/motor/Motor.h`, `lib/pump/insubox/motor/Motor.cpp`
 | Modify | `boards/insubox/insubox_rev_zero/insubox_rev_zero_procpu.dts` |
 | Modify | `include/pump/insubox/motor/Motor.h` |
 | Modify | `lib/pump/insubox/motor/Motor.cpp` |
+| Modify | `include/pump/insubox/InsuBoxDevice.h` |
+| Modify | `lib/pump/insubox/InsuBoxDevice.cpp` |
+| Create | `lib/pump/insubox/InsuBoxDeviceShell.cpp` |
+| Modify | `lib/pump/insubox/CMakeLists.txt` |
 | Modify | `lib/pump/insubox/Kconfig` |
+| Modify | `app/shell.conf` |
 | Modify | `lib/pump/CMakeLists.txt` |
 | Delete | `tests/lib/pump/app.overlay` |
 | Delete | `tests/lib/pump/mocks/FakeMotorHardware.cpp` |
