@@ -5,13 +5,36 @@
 
 enum class MicrostepMode : uint16_t
 {
-    Full = 1,
-    Half = 2,
-    Quarter = 4,
-    Eighth = 8,
-    Sixteenth = 16,
-    ThirtySecond = 32,
+    Full,
+    HalfNonCircular,
+    Half,
+    Quarter,
+    Eighth,
+    Sixteenth,
+    ThirtySecond,
 };
+
+constexpr uint32_t microstepDivisor(MicrostepMode mode)
+{
+    switch (mode)
+    {
+    case MicrostepMode::Full:
+        return 1U;
+    case MicrostepMode::HalfNonCircular:
+    case MicrostepMode::Half:
+        return 2U;
+    case MicrostepMode::Quarter:
+        return 4U;
+    case MicrostepMode::Eighth:
+        return 8U;
+    case MicrostepMode::Sixteenth:
+        return 16U;
+    case MicrostepMode::ThirtySecond:
+        return 32U;
+    default:
+        return 0U;
+    }
+}
 
 class IStepperDriverCallback
 {

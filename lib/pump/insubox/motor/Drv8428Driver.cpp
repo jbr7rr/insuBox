@@ -139,13 +139,17 @@ int Drv8428Driver::setMicrostep(MicrostepMode mode)
         return -ENODEV;
     }
 
-    // DRV8428 Table 7-2 microstep mode mapping (SLOSE54C, section 7.3.1).
+    // DRV8428 Table 7-2 microstep mode mapping (SLOSE54C, section 7.3.3).
     gpio_flags_t m0Flags = GPIO_OUTPUT_INACTIVE;
     gpio_flags_t m1Flags = GPIO_OUTPUT_INACTIVE;
     switch (mode)
     {
     case MicrostepMode::Full:
         m0Flags = GPIO_OUTPUT_INACTIVE;
+        m1Flags = GPIO_OUTPUT_INACTIVE;
+        break;
+    case MicrostepMode::HalfNonCircular:
+        m0Flags = GPIO_OUTPUT_ACTIVE;
         m1Flags = GPIO_OUTPUT_INACTIVE;
         break;
     case MicrostepMode::Half:

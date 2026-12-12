@@ -17,11 +17,11 @@ using namespace ::testing;
 namespace
 {
     constexpr int STEPS_PER_UNIT_1_298 = 1090;
-    constexpr int INDEXER_CYCLE_STEPS = 4 * static_cast<int>(MicrostepMode::Full);
+    constexpr int INDEXER_CYCLE_STEPS = 4 * static_cast<int>(microstepDivisor(MicrostepMode::Full));
     constexpr uint32_t INTERVAL_MIN_NS = 750000U;
     constexpr uint32_t INTERVAL_MAX_NS = 15000000U;
     constexpr uint32_t RAMP_START_INTERVAL_NS = 2U * INTERVAL_MIN_NS;
-    constexpr uint32_t RAMP_MAX_STEPS = 160U * static_cast<uint32_t>(MicrostepMode::Full);
+    constexpr uint32_t RAMP_MAX_STEPS = 160U * microstepDivisor(MicrostepMode::Full);
 
     K_THREAD_STACK_DEFINE(sCustomWorkqStack, 4096);
 
@@ -758,5 +758,17 @@ namespace
 
         EXPECT_EQ(callbackThread, k_work_queue_thread_get(&customQueue));
         (void)k_work_queue_stop(&customQueue, K_MSEC(200));
+    }
+
+    TEST(MicrostepModeTest, MicrostepDivisor_Should_ReturnExpectedDivisorsAndZeroForInvalidMode)
+    {
+        EXPECT_EQ(microstepDivisor(MicrostepMode::Full), 1U);
+        EXPECT_EQ(microstepDivisor(MicrostepMode::HalfNonCircular), 2U);
+        EXPECT_EQ(microstepDivisor(MicrostepMode::Half), 2U);
+        EXPECT_EQ(microstepDivisor(MicrostepMode::Quarter), 4U);
+        EXPECT_EQ(microstepDivisor(MicrostepMode::Eighth), 8U);
+        EXPECT_EQ(microstepDivisor(MicrostepMode::Sixteenth), 16U);
+        EXPECT_EQ(microstepDivisor(MicrostepMode::ThirtySecond), 32U);
+        EXPECT_EQ(microstepDivisor(static_cast<MicrostepMode>(0xFFFFU)), 0U);
     }
 } // namespace

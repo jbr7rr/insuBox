@@ -18,7 +18,7 @@ namespace
 {
     // Motor settings, for motor: m3, ratio 1:298
     constexpr MicrostepMode STEPPER_MICRO_STEP = MicrostepMode::Full;
-    constexpr uint32_t MICRO_STEP_VALUE = static_cast<uint32_t>(STEPPER_MICRO_STEP);
+    constexpr uint32_t MICRO_STEP_VALUE = microstepDivisor(STEPPER_MICRO_STEP);
     static_assert(MICRO_STEP_VALUE > 0U, "Microstep value must be positive");
 
 #ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_M3_1_298
