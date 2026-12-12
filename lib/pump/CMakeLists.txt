@@ -5,4 +5,8 @@ zephyr_library_compile_options(-Wall -Werror)
 zephyr_library_sources(PumpService.cpp)
 zephyr_library_sources(insubox/posSensor/PosSensorMath.cpp)
 zephyr_library_sources_ifdef(CONFIG_IB_PUMP_INSUBOX_MOTOR insubox/motor/Motor.cpp)
+zephyr_library_sources_ifdef(CONFIG_IB_PUMP_INSUBOX_MOTOR_DRV8428
+    insubox/motor/Drv8428Driver.cpp
+    insubox/motor/CounterStepTimer.cpp
+)
 zephyr_library_sources_ifdef(CONFIG_IB_PUMP_VIRTUAL VirtualPumpDevice.cpp)

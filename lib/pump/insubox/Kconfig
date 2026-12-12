@@ -4,8 +4,10 @@ choice IB_PUMP_TYPE
 config IB_PUMP_INSUBOX
 	bool "InsuBox DIY pump"
 	select IB_PUMP_INSUBOX_MOTOR
+	select IB_PUMP_INSUBOX_MOTOR_DRV8428
+	imply GPIO
+	imply COUNTER
 	imply PWM
-	imply STEPPER
 	imply SENSOR
 	imply I2C
 	imply TMAG5273
@@ -25,17 +27,50 @@ config IB_PUMP_RESERVOIR_VOLUME
 	  Valid values range from 1 to 600 units.
 	  The default value is 300 units, which is equivalent to 3.00 ml.
 
+config IB_PUMP_INSUBOX_WORKQ_STACK_SIZE
+	int "InsuBox pump device workqueue stack size"
+	default 4096
+	range 1024 16384
+	help
+	  Stack size in bytes for the dedicated InsuBoxDevice and Motor workqueue thread.
+
+config IB_PUMP_INSUBOX_WORKQ_PRIORITY
+	int "InsuBox pump device workqueue thread priority"
+	default -2
+	range -15 14
+	help
+	  Zephyr thread priority for the dedicated InsuBoxDevice and Motor workqueue.
+	  Default (-2) is higher priority than the system workqueue (-1) and HMI (0),
+	  while remaining below BLE controller/HCI real-time threads.
+
 endif
+
+config IB_PUMP_INSUBOX_MOTOR_SHELL
+	bool "Enable direct InsuBox stepper motor shell commands"
+	depends on IB_SHELL
+	default n
+	help
+	  Exposes direct stepper motor shell commands (motor status/setpos/clearpos/deliver/move/stop)
+	  that bypass bolus volume, reservoir, and position-sensor safeguards.
+	  Only active when IB_PUMP_INSUBOX is also enabled.
+	  WARNING: For hardware bring-up and testing only; leave disabled in production builds.
 
 config IB_PUMP_INSUBOX_MOTOR
 	bool "InsuBox stepper motor controller"
 	depends on IB_PUMP
-	imply PWM
-	imply STEPPER
 	help
 	  Enables the InsuBox stepper motor driver wrapper (Motor).
 
 if IB_PUMP_INSUBOX_MOTOR
+
+config IB_PUMP_INSUBOX_MOTOR_DRV8428
+	bool "InsuBox direct DRV8428 and counter motor hardware backend"
+	imply GPIO
+	imply COUNTER
+	imply PWM
+	help
+	  Enables the direct GPIO/PWM DRV8428 driver (Drv8428Driver) and Zephyr
+	  counter step timer (CounterStepTimer) for Motor.
 
 choice IB_PUMP_INSUBOX_MOTOR_SPEC
 	prompt "InsuBox motor specification"

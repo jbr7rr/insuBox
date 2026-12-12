@@ -1,6 +1,7 @@
 #include <pump/insubox/InsuBoxDevice.h>
 #include <zephyr/kernel.h>
 
+#include <cerrno>
 #include <cmath>
 
 #define LOG_LEVEL LOG_LEVEL_DBG
@@ -16,10 +17,19 @@ namespace
         static_cast<uint16_t>((CONFIG_IB_PUMP_RESERVOIR_VOLUME / static_cast<int>(HOMING_STEP_UNITS)) + 10);
 } // namespace
 
+#ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_SHELL
+std::atomic<InsuBoxDevice *> InsuBoxDevice::sInstance = nullptr;
+#endif
+
 InsuBoxDevice::InsuBoxDevice(IPumpDeviceCallback &pumpDeviceCallback)
-    : mPumpDeviceCallback(pumpDeviceCallback), mMotor(createMotorInstance(*this)), mPosSensor(createPosSensorInstance())
+    : mPumpDeviceCallback(pumpDeviceCallback), mMotor(createMotorInstance(*this, initWorkQueue())),
+      mPosSensor(createPosSensorInstance())
 {
     LOG_DBG("InsuBoxDevice constructor");
+
+#ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_SHELL
+    sInstance.store(this, std::memory_order_release);
+#endif
 
     mBolusTask.device = this;
     mBolusTask.completed = true;
@@ -50,6 +60,33 @@ InsuBoxDevice::InsuBoxDevice(IPumpDeviceCallback &pumpDeviceCallback)
 InsuBoxDevice::~InsuBoxDevice()
 {
     LOG_DBG("InsuBoxDevice destructor");
+#ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_SHELL
+    InsuBoxDevice *expected = this;
+    (void)sInstance.compare_exchange_strong(expected, nullptr, std::memory_order_acq_rel);
+#endif
+    mMotor.stop();
+    struct k_work_sync sync = {};
+    (void)k_work_cancel_delayable_sync(&mBolusTask.work, &sync);
+    (void)k_work_cancel_delayable_sync(&mRetractTask.work, &sync);
+    (void)k_work_cancel_delayable_sync(&mCalSensorTask.work, &sync);
+    (void)k_work_cancel_delayable_sync(&mPrimeTask.work, &sync);
+    (void)k_work_queue_drain(&mWorkQueue, true);
+}
+
+bool InsuBoxDevice::tryAcquireState(State newState)
+{
+    if (newState == State::IDLE)
+    {
+        LOG_ERR("Cannot acquire IDLE state");
+        return false;
+    }
+
+    State expected = State::IDLE;
+    if (!mState.compare_exchange_strong(expected, newState, std::memory_order_acq_rel))
+    {
+        return false;
+    }
+    return true;
 }
 
 void InsuBoxDevice::init()
@@ -60,7 +97,7 @@ void InsuBoxDevice::init()
 void InsuBoxDevice::onBolusRequest(float amount, time_t timestamp)
 {
     LOG_DBG("Bolus request: %.2f units at %lld", static_cast<double>(amount), timestamp);
-    if (mState != State::IDLE)
+    if (!tryAcquireState(State::DELIVERING_BOLUS))
     {
         LOG_ERR("Cannot handle bolus request, device is busy");
         return;
@@ -72,12 +109,11 @@ void InsuBoxDevice::onBolusRequest(float amount, time_t timestamp)
         LOG_WRN("Requested bolus exceeds reservoir volume, adjusting to %.2f units", static_cast<double>(amount));
     }
 
-    mState = State::DELIVERING_BOLUS;
     mBolusTask.requestedBolus = amount;
     mBolusTask.requestedTimestamp = timestamp;
     mBolusTask.deliveredBolus = 0.0f;
     mBolusTask.completed = false;
-    k_work_reschedule(&mBolusTask.work, K_NO_WAIT);
+    k_work_reschedule_for_queue(&mWorkQueue, &mBolusTask.work, K_NO_WAIT);
 }
 
 void InsuBoxDevice::onStopBolusRequest()
@@ -91,26 +127,24 @@ void InsuBoxDevice::onStopBolusRequest()
 void InsuBoxDevice::onRetractRequest()
 {
     LOG_DBG("Retract request");
-    if (mState != State::IDLE)
+    if (!tryAcquireState(State::RETRACTING))
     {
         LOG_ERR("Cannot handle retract request, device is busy");
         return;
     }
     mRetractState = {};
-    mState = State::RETRACTING;
-    k_work_reschedule(&mRetractTask.work, K_NO_WAIT);
+    k_work_reschedule_for_queue(&mWorkQueue, &mRetractTask.work, K_NO_WAIT);
 }
 
 void InsuBoxDevice::onPrimeRequest()
 {
     LOG_DBG("Prime request");
-    if (mState != State::IDLE)
+    if (!tryAcquireState(State::PRIMING))
     {
         LOG_ERR("Cannot handle prime request, device is busy");
         return;
     }
-    mState = State::PRIMING;
-    k_work_reschedule(&mPrimeTask.work, K_NO_WAIT);
+    k_work_reschedule_for_queue(&mWorkQueue, &mPrimeTask.work, K_NO_WAIT);
 }
 
 void InsuBoxDevice::onMotorCompleted(float delivered, float position, bool stopped, bool error)
@@ -120,11 +154,19 @@ void InsuBoxDevice::onMotorCompleted(float delivered, float position, bool stopp
 
     // TODO: Move to motor class? Or ensure that we save it also when we set pos manually
 
+    if (mState == State::MANUAL_MOTOR)
+    {
+        LOG_INF("Manual motor move completed: delivered=%.2f, position=%.2f, stopped=%d, error=%d",
+                static_cast<double>(delivered), static_cast<double>(position), stopped, error);
+        mState.store(State::IDLE, std::memory_order_release);
+        return;
+    }
+
     if (mState == State::DELIVERING_BOLUS)
     {
         mBolusTask.deliveredBolus += delivered;
         mBolusTask.completed = (stopped || error);
-        k_work_reschedule(&mBolusTask.work, K_NO_WAIT);
+        k_work_reschedule_for_queue(&mWorkQueue, &mBolusTask.work, K_NO_WAIT);
     }
     else if (error || stopped)
     {
@@ -140,15 +182,15 @@ void InsuBoxDevice::onMotorCompleted(float delivered, float position, bool stopp
     }
     else if (mState == State::RETRACTING)
     {
-        k_work_reschedule(&mRetractTask.work, K_NO_WAIT);
+        k_work_reschedule_for_queue(&mWorkQueue, &mRetractTask.work, K_NO_WAIT);
     }
     else if (mState == State::CAL_SENSOR)
     {
-        k_work_reschedule(&mCalSensorTask.work, K_NO_WAIT);
+        k_work_reschedule_for_queue(&mWorkQueue, &mCalSensorTask.work, K_NO_WAIT);
     }
     else if (mState == State::PRIMING)
     {
-        k_work_reschedule(&mPrimeTask.work, K_NO_WAIT);
+        k_work_reschedule_for_queue(&mWorkQueue, &mPrimeTask.work, K_NO_WAIT);
     }
     else
     {
@@ -399,7 +441,7 @@ void InsuBoxDevice::finishRetract()
         LOG_DBG("Position sensor not calibrated, starting calibration");
         mCalState = {};
         mState = State::CAL_SENSOR;
-        k_work_reschedule(&mCalSensorTask.work, K_NO_WAIT);
+        k_work_reschedule_for_queue(&mWorkQueue, &mCalSensorTask.work, K_NO_WAIT);
     }
     else if (position.value() > POSITION_TOLERANCE)
     {
@@ -414,7 +456,7 @@ void InsuBoxDevice::finishRetract()
         mRetractState.retries++;
         LOG_WRN("Sensor position %.2f is not fully retracted (retry %u); retrying retract",
                 static_cast<double>(position.value()), mRetractState.retries);
-        k_work_reschedule(&mRetractTask.work, K_NO_WAIT);
+        k_work_reschedule_for_queue(&mWorkQueue, &mRetractTask.work, K_NO_WAIT);
     }
     else
     {
@@ -505,7 +547,7 @@ void InsuBoxDevice::calSensorTask()
         LOG_DBG("Reached maximum position, calibration complete");
         mRetractState = {};
         mState = State::RETRACTING;
-        k_work_reschedule(&mRetractTask.work, K_NO_WAIT);
+        k_work_reschedule_for_queue(&mWorkQueue, &mRetractTask.work, K_NO_WAIT);
         return;
     }
 
@@ -576,9 +618,22 @@ void InsuBoxDevice::sendBolusProgressUpdate()
     mPumpDeviceCallback.bolusProgressUpdate(progress);
 }
 
-Motor &InsuBoxDevice::createMotorInstance(IMotorCallback &callback)
+struct k_work_q &InsuBoxDevice::initWorkQueue()
 {
-    static Motor motor(callback);
+    k_work_queue_init(&mWorkQueue);
+    static const struct k_work_queue_config workqConfig = {
+        .name = "pump_workq",
+        .no_yield = false,
+        .essential = true,
+    };
+    k_work_queue_start(&mWorkQueue, mWorkQueueBuffer, K_THREAD_STACK_SIZEOF(mWorkQueueBuffer),
+                       CONFIG_IB_PUMP_INSUBOX_WORKQ_PRIORITY, &workqConfig);
+    return mWorkQueue;
+}
+
+Motor &InsuBoxDevice::createMotorInstance(IMotorCallback &callback, struct k_work_q &workQueue)
+{
+    static Motor motor(callback, workQueue);
     return motor;
 }
 
@@ -587,3 +642,95 @@ PosSensor &InsuBoxDevice::createPosSensorInstance()
     static PosSensor posSensor;
     return posSensor;
 }
+
+#ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_SHELL
+InsuBoxDevice *InsuBoxDevice::getInstance()
+{
+    return sInstance.load(std::memory_order_acquire);
+}
+
+const char *InsuBoxDevice::getStateName() const
+{
+    switch (mState.load(std::memory_order_acquire))
+    {
+    case State::IDLE:
+        return "IDLE";
+    case State::DELIVERING_BOLUS:
+        return "DELIVERING_BOLUS";
+    case State::RETRACTING:
+        return "RETRACTING";
+    case State::PRIMING:
+        return "PRIMING";
+    case State::CAL_SENSOR:
+        return "CAL_SENSOR";
+    case State::MANUAL_MOTOR:
+        return "MANUAL_MOTOR";
+    default:
+        return "UNKNOWN";
+    }
+}
+
+std::optional<float> InsuBoxDevice::getMotorPosition() const
+{
+    return mMotor.getPosition();
+}
+
+int InsuBoxDevice::manualMotorMove(float units, bool relative, uint8_t speed, uint8_t powerPct)
+{
+    if (!tryAcquireState(State::MANUAL_MOTOR))
+    {
+        LOG_ERR("Cannot start manual motor %s while state is %s", relative ? "deliver" : "move", getStateName());
+        return -EBUSY;
+    }
+
+    const int err = relative ? mMotor.deliver(units, speed, powerPct) : mMotor.moveToPosition(units, speed, powerPct);
+    if (err != 0)
+    {
+        mState.store(State::IDLE, std::memory_order_release);
+    }
+    return err;
+}
+
+int InsuBoxDevice::manualMotorSetPosition(float position)
+{
+    if (!tryAcquireState(State::MANUAL_MOTOR))
+    {
+        LOG_ERR("Cannot set motor position while state is %s", getStateName());
+        return -EBUSY;
+    }
+
+    const int err = mMotor.setPosition(position);
+    mState.store(State::IDLE, std::memory_order_release);
+    return err;
+}
+
+int InsuBoxDevice::manualMotorClearPosition()
+{
+    if (!tryAcquireState(State::MANUAL_MOTOR))
+    {
+        LOG_ERR("Cannot clear motor position while state is %s", getStateName());
+        return -EBUSY;
+    }
+
+    mMotor.clearPosition();
+    const bool stillSet = mMotor.getPosition().has_value();
+    mState.store(State::IDLE, std::memory_order_release);
+    if (stillSet)
+    {
+        LOG_ERR("Motor position remained set after clearPosition");
+        return -EIO;
+    }
+    return 0;
+}
+
+void InsuBoxDevice::manualMotorStop()
+{
+    const State current = mState.load(std::memory_order_acquire);
+    if (current == State::DELIVERING_BOLUS)
+    {
+        onStopBolusRequest();
+        return;
+    }
+    mMotor.stop();
+}
+#endif // CONFIG_IB_PUMP_INSUBOX_MOTOR_SHELL

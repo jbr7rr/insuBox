@@ -17,6 +17,16 @@ public:
     InsuBoxDevice(IPumpDeviceCallback &pumpDeviceCallback);
     ~InsuBoxDevice();
 
+#ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_SHELL
+    static InsuBoxDevice *getInstance();
+    const char *getStateName() const;
+    std::optional<float> getMotorPosition() const;
+    int manualMotorMove(float units, bool relative, uint8_t speed, uint8_t powerPct);
+    int manualMotorSetPosition(float position);
+    int manualMotorClearPosition();
+    void manualMotorStop();
+#endif
+
 protected:
     void init() override;
 
@@ -35,6 +45,7 @@ private:
         RETRACTING,
         PRIMING,
         CAL_SENSOR,
+        MANUAL_MOTOR,
     };
 
     enum class HomingPhase : uint8_t
@@ -80,11 +91,16 @@ private:
         std::optional<PosSensorReading> lastReading = std::nullopt;
     } mCalState;
 
+    struct k_work_q mWorkQueue = {};
+    K_KERNEL_STACK_MEMBER(mWorkQueueBuffer, CONFIG_IB_PUMP_INSUBOX_WORKQ_STACK_SIZE);
+
     IPumpDeviceCallback &mPumpDeviceCallback;
     Motor &mMotor;
     PosSensor &mPosSensor;
 
     float mMaxPlungerDifference = 0;
+
+    bool tryAcquireState(State newState);
 
     void bolusTask();
     void retractTask();
@@ -97,8 +113,14 @@ private:
 
     void sendBolusProgressUpdate();
 
-    static Motor &createMotorInstance(IMotorCallback &callback);
+    struct k_work_q &initWorkQueue();
+
+    static Motor &createMotorInstance(IMotorCallback &callback, struct k_work_q &workQueue);
     static PosSensor &createPosSensorInstance();
+
+#ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_SHELL
+    static std::atomic<InsuBoxDevice *> sInstance;
+#endif
 };
 
 #endif // CONFIG_IB_PUMP_INSUBOX
