@@ -244,7 +244,7 @@ void InsuBoxDevice::bolusTask()
     }
 
     constexpr int BOLUS_SPEED = 5;
-    constexpr uint8_t BOLUS_POWER = 100;
+    constexpr uint8_t BOLUS_POWER = 70;
     constexpr float BOLUS_DELIVERY_STEP = 0.25f;
     float bolusToDeliver = (remainingBolus > BOLUS_DELIVERY_STEP) ? BOLUS_DELIVERY_STEP : remainingBolus;
     int err = mMotor.deliver(bolusToDeliver, BOLUS_SPEED, BOLUS_POWER);
@@ -306,7 +306,7 @@ void InsuBoxDevice::startRetract()
 {
     constexpr float SLOW_RETRACT_POSITION = 10.0f;
     constexpr int FAST_RETRACT_SPEED = 100;
-    constexpr uint8_t FAST_RETRACT_POWER = 110;
+    constexpr uint8_t FAST_RETRACT_POWER = 75;
 
     if (mState != State::RETRACTING || mRetractState.phase != HomingPhase::IDLE)
     {
@@ -359,8 +359,8 @@ void InsuBoxDevice::stepBottomHoming()
     constexpr float HOMING_BACKOFF_UNITS = 0.25f;
     constexpr float HOMING_STALL_THRESHOLD = 20.0f; // 2.0 Gauss in 0.1 G scaled units
     constexpr uint8_t HOMING_STALL_CONSECUTIVE = 2;
-    constexpr int HOMING_SPEED = 95;
-    constexpr uint8_t HOMING_POWER = 75;
+    constexpr int HOMING_SPEED = 90;
+    constexpr uint8_t HOMING_POWER = 60;
     constexpr uint8_t BACKOFF_POWER = 100;
 
     if (mState != State::RETRACTING || mRetractState.phase != HomingPhase::SEEK_STOP || mRetractState.maxSeekSteps == 0)
@@ -539,8 +539,8 @@ void InsuBoxDevice::calSensorTask()
         return;
     }
 
-    constexpr int SPEED = 90;  // Speed for calibration
-    constexpr int POWER = 100; // Power for calibration
+    constexpr int SPEED = 95; // Speed for calibration
+    constexpr int POWER = 70; // Power for calibration (~111 mA/phase, keeps PLA cool)
 
     if (posIndex >= CONFIG_IB_PUMP_RESERVOIR_VOLUME)
     {
