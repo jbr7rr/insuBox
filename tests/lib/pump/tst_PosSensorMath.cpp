@@ -104,7 +104,7 @@ TEST(PosSensorMathTest, InterpolateLUTClampsBehindStartAndPastEnd)
     EXPECT_FLOAT_EQ(*posPast, 3.0f);
 }
 
-TEST(PosSensorMathTest, InterpolateLUTProjectsUnbiasedWithPerpendicularNoise)
+TEST(PosSensorMathTest, InterpolateLUTRejectsNoiseOnInactiveSensor)
 {
     // Straight line along x2 with step +100 per unit (sensor 1 constant at zero field)
     const std::array<PosSensorReading, 5> lut = {{
@@ -121,11 +121,36 @@ TEST(PosSensorMathTest, InterpolateLUTProjectsUnbiasedWithPerpendicularNoise)
     ASSERT_TRUE(pos225.has_value());
     EXPECT_NEAR(*pos225, 2.25f, 0.01f);
 
-    // Exact 2.00 with large perpendicular noise must stay at 2.00 (no midpoint pull)
+    // Exact 2.00 with large perpendicular noise on the inactive sensor must stay at 2.00
     const PosSensorReading sample200 = {20300, 20500, 18200, 16000};
     const auto pos200 = interpolateLUTPosition(lut.data(), lut.size(), sample200);
     ASSERT_TRUE(pos200.has_value());
     EXPECT_NEAR(*pos200, 2.00f, 1e-4f);
+}
+
+TEST(PosSensorMathTest, InterpolateLUTActiveSensorAngleShiftIsKnownTradeoff)
+{
+    // Straight line along x2 with constant z2 (-400 G): raw-perpendicular noise on z2 rotates
+    // the active sensor's 2D vector angle, so soft-normalization (R0 = 100 G) intentionally
+    // maps it to a shifted position instead of projecting it away. Pinning these values makes
+    // any future R0 trade-off change explicit.
+    const std::array<PosSensorReading, 5> lut = {{
+        {20000, 20000, 18000, 16000},
+        {20000, 20000, 18100, 16000},
+        {20000, 20000, 18200, 16000},
+        {20000, 20000, 18300, 16000},
+        {20000, 20000, 18400, 16000},
+    }};
+
+    const PosSensorReading sample225 = {20000, 20000, 18225, 16300};
+    const auto pos225 = interpolateLUTPosition(lut.data(), lut.size(), sample225);
+    ASSERT_TRUE(pos225.has_value());
+    EXPECT_NEAR(*pos225, 0.87f, 0.02f);
+
+    const PosSensorReading sample200 = {20000, 20000, 18200, 16500};
+    const auto pos200 = interpolateLUTPosition(lut.data(), lut.size(), sample200);
+    ASSERT_TRUE(pos200.has_value());
+    EXPECT_NEAR(*pos200, 0.00f, 0.02f);
 }
 
 TEST(PosSensorMathTest, InterpolateLUTIsRobustToRadialMagnitudeScaling)

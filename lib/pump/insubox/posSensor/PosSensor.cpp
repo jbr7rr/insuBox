@@ -155,6 +155,15 @@ std::optional<PosSensorReading> PosSensor::readRawValues() const
         return std::nullopt;
     }
 
+    struct sensor_value topTemp = {};
+    struct sensor_value botTemp = {};
+    if (sensor_channel_get(mTopSensor, SENSOR_CHAN_DIE_TEMP, &topTemp) == 0 &&
+        sensor_channel_get(mBottomSensor, SENSOR_CHAN_DIE_TEMP, &botTemp) == 0)
+    {
+        LOG_DBG("Position sensor die temp - Top: %.2f C; Bottom: %.2f C", sensor_value_to_double(&topTemp),
+                sensor_value_to_double(&botTemp));
+    }
+
     const PosSensorReading reading = {
         PosSensorMath::transformGaussToScaled(topMagX.val1, topMagX.val2),
         PosSensorMath::transformGaussToScaled(topMagZ.val1, topMagZ.val2),

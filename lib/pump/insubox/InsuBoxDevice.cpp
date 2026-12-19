@@ -361,7 +361,7 @@ void InsuBoxDevice::stepBottomHoming()
     constexpr uint8_t HOMING_STALL_CONSECUTIVE = 2;
     constexpr int HOMING_SPEED = 90;
     constexpr uint8_t HOMING_POWER = 60;
-    constexpr uint8_t BACKOFF_POWER = 100;
+    constexpr uint8_t BACKOFF_POWER = 75;
 
     if (mState != State::RETRACTING || mRetractState.phase != HomingPhase::SEEK_STOP || mRetractState.maxSeekSteps == 0)
     {
@@ -593,7 +593,7 @@ void InsuBoxDevice::primeTask()
     }
 
     constexpr int SPEED = 97;
-    constexpr uint8_t POWER = 100;
+    constexpr uint8_t POWER = 75;
     int err = mMotor.deliver(1.0f, SPEED, POWER);
     if (err)
     {
