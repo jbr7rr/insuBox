@@ -32,6 +32,11 @@ namespace
             onPrimeRequest();
         }
 
+        void startRetract()
+        {
+            onRetractRequest();
+        }
+
         void stop()
         {
             onStopBolusRequest();
@@ -393,4 +398,19 @@ TEST_F(InsuBoxDevicePrimeTest, UsesExpectedPrimeSpeedAndPower)
     k_sleep(K_MSEC(10));
     device.stop();
     ASSERT_TRUE(waitForIdle(device));
+}
+
+TEST_F(InsuBoxDevicePrimeTest, StopRequestStillHaltsActiveRetract)
+{
+    TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+    ASSERT_EQ(device.setMotorPosition(50.0f), 0);
+    EXPECT_CALL(mPosSensor, getPosition()).WillOnce(Return(50.0f));
+
+    device.startRetract();
+    ASSERT_EQ(mTimer.waitForStart(500), 0);
+    ASSERT_STREQ(device.getStateName(), "RETRACTING");
+
+    device.stop();
+    EXPECT_FALSE(mTimer.state.running);
+    ASSERT_TRUE(waitForIdle(device, 500));
 }

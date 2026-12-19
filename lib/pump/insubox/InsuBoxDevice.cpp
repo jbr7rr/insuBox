@@ -104,7 +104,8 @@ InsuBoxDevice::~InsuBoxDevice()
     (void)k_work_cancel_delayable_sync(&mPrimeTask.work, &sync);
     if (mOwnsWorkQueue)
     {
-        (void)k_work_queue_drain(&mWorkQueue, true);
+        // Drain pending work without plugging the process-lifetime static queue.
+        (void)k_work_queue_drain(&mWorkQueue, false);
     }
 }
 
@@ -154,22 +155,29 @@ void InsuBoxDevice::onBolusRequest(float amount, time_t timestamp)
 void InsuBoxDevice::onStopBolusRequest()
 {
     const State current = mState.load(std::memory_order_acquire);
-    if (current == State::DELIVERING_BOLUS)
-    {
-        // TODO: Check if this syncs properly
-        LOG_DBG("Stop bolus");
-        k_work_cancel_delayable(&mBolusTask.work);
-        mMotor.stop();
-        return;
-    }
-
     if (current == State::PRIMING)
     {
         requestStopPrime();
         return;
     }
 
-    LOG_DBG("Stop request ignored in state %s", getStateName());
+    if (current == State::DELIVERING_BOLUS)
+    {
+        // TODO: Check if this syncs properly
+        LOG_DBG("Stop bolus");
+        k_work_cancel_delayable(&mBolusTask.work);
+    }
+    else if (current == State::IDLE)
+    {
+        LOG_DBG("Stop request ignored in state %s", getStateName());
+        return;
+    }
+    else
+    {
+        LOG_INF("Stopping motor in state %s", getStateName());
+    }
+
+    mMotor.stop();
 }
 
 void InsuBoxDevice::onRetractRequest()
@@ -881,9 +889,10 @@ void InsuBoxDevice::sendBolusProgressUpdate()
 #ifdef CONFIG_IB_PUMP_INSUBOX
 struct k_work_q &InsuBoxDevice::createWorkQueue()
 {
+    // Process-lifetime singleton queue owned by the static Kconfig InsuBoxDevice instance.
     static struct k_work_q workQueue = {};
-    static bool initialized = false;
-    if (!initialized)
+    static std::atomic<bool> initialized = false;
+    if (!initialized.exchange(true, std::memory_order_acq_rel))
     {
         k_work_queue_init(&workQueue);
         static const struct k_work_queue_config workqConfig = {
@@ -893,7 +902,10 @@ struct k_work_q &InsuBoxDevice::createWorkQueue()
         };
         k_work_queue_start(&workQueue, sPumpWorkqStack, K_THREAD_STACK_SIZEOF(sPumpWorkqStack),
                            CONFIG_IB_PUMP_INSUBOX_WORKQ_PRIORITY, &workqConfig);
-        initialized = true;
+    }
+    else
+    {
+        LOG_WRN("InsuBoxDevice work queue already initialized; reusing singleton queue");
     }
     return workQueue;
 }
