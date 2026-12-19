@@ -1,26 +1,31 @@
 #ifndef INSUBOX_DEVICE_H
 #define INSUBOX_DEVICE_H
 
-#ifdef CONFIG_IB_PUMP_INSUBOX
+#ifdef CONFIG_IB_PUMP_INSUBOX_DEVICE
 
 #include <atomic>
 #include <optional>
 #include <pump/IPumpDevice.h>
 #include <pump/PumpServiceMessages.h>
 #include <pump/insubox/motor/Motor.h>
-#include <pump/insubox/posSensor/PosSensor.h>
+#include <pump/insubox/posSensor/IPosSensor.h>
 #include <zephyr/kernel.h>
 
 class InsuBoxDevice : public IPumpDevice, public IMotorCallback
 {
 public:
-    InsuBoxDevice(IPumpDeviceCallback &pumpDeviceCallback);
+#ifdef CONFIG_IB_PUMP_INSUBOX
+    explicit InsuBoxDevice(IPumpDeviceCallback &pumpDeviceCallback);
+#endif
+    InsuBoxDevice(IPumpDeviceCallback &pumpDeviceCallback, IStepperDriver &driver, IStepTimer &timer,
+                  IPosSensor &posSensor, struct k_work_q &workQueue = k_sys_work_q);
     ~InsuBoxDevice();
+
+    const char *getStateName() const;
+    std::optional<float> getMotorPosition() const;
 
 #ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_SHELL
     static InsuBoxDevice *getInstance();
-    const char *getStateName() const;
-    std::optional<float> getMotorPosition() const;
     int manualMotorMove(float units, bool relative, uint8_t speed, uint8_t powerPct);
     int manualMotorSetPosition(float position);
     int manualMotorClearPosition();
@@ -36,6 +41,11 @@ protected:
     void onPrimeRequest() override;
 
     void onMotorCompleted(float delivered, float position, bool stopped, bool error) override;
+
+    Motor &motor()
+    {
+        return mMotor;
+    }
 
 private:
     enum State : uint8_t
@@ -56,15 +66,22 @@ private:
         BACKOFF,
     };
 
+    enum class PrimePhase : uint8_t
+    {
+        IDLE,
+        ADVANCING,
+        SETTLING,
+    };
+
     std::atomic<State> mState = State::IDLE;
     struct SimpleTask
     {
         InsuBoxDevice *mDevice;
         k_work_delayable work;
     };
-    SimpleTask mRetractTask;
-    SimpleTask mCalSensorTask;
-    SimpleTask mPrimeTask;
+    SimpleTask mRetractTask = {};
+    SimpleTask mCalSensorTask = {};
+    SimpleTask mPrimeTask = {};
     struct BolusTask
     {
         InsuBoxDevice *device;
@@ -73,7 +90,7 @@ private:
         float deliveredBolus;
         time_t requestedTimestamp;
         std::atomic<bool> completed;
-    } mBolusTask;
+    } mBolusTask = {};
 
     struct RetractState
     {
@@ -91,15 +108,28 @@ private:
         std::optional<PosSensorReading> lastReading = std::nullopt;
     } mCalState;
 
-    struct k_work_q mWorkQueue = {};
-    K_KERNEL_STACK_MEMBER(mWorkQueueBuffer, CONFIG_IB_PUMP_INSUBOX_WORKQ_STACK_SIZE);
+    struct PrimeState
+    {
+        PrimePhase phase = PrimePhase::IDLE;
+        uint16_t stepsTaken = 0;
+        uint8_t stallCount = 0;
+        bool stalled = false;
+        std::atomic<bool> stopRequested = false;
+        std::optional<PosSensorReading> lastReading = std::nullopt;
+    } mPrimeState;
+
+    struct k_spinlock mPrimeLock = {};
+
+    struct k_work_q &mWorkQueue;
+    bool mOwnsWorkQueue = false;
 
     IPumpDeviceCallback &mPumpDeviceCallback;
-    Motor &mMotor;
-    PosSensor &mPosSensor;
+    Motor mMotor;
+    IPosSensor &mPosSensor;
 
     float mMaxPlungerDifference = 0;
 
+    void initCommon();
     bool tryAcquireState(State newState);
 
     void bolusTask();
@@ -110,18 +140,24 @@ private:
     bool isCalibrationStalled(int posIndex, const PosSensorReading &reading);
     void calSensorTask();
     void primeTask();
+    bool isPrimeStalled(const PosSensorReading &reading);
+    void stepPrime();
+    void startPrimeSettle();
+    void finishPrime();
+    void requestStopPrime();
+    void exitPrimeToIdle();
 
     void sendBolusProgressUpdate();
 
-    struct k_work_q &initWorkQueue();
-
-    static Motor &createMotorInstance(IMotorCallback &callback, struct k_work_q &workQueue);
-    static PosSensor &createPosSensorInstance();
+#ifdef CONFIG_IB_PUMP_INSUBOX
+    static struct k_work_q &createWorkQueue();
+    static IPosSensor &createPosSensorInstance();
+#endif
 
 #ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_SHELL
     static std::atomic<InsuBoxDevice *> sInstance;
 #endif
 };
 
-#endif // CONFIG_IB_PUMP_INSUBOX
+#endif // CONFIG_IB_PUMP_INSUBOX_DEVICE
 #endif // INSUBOX_DEVICE_H

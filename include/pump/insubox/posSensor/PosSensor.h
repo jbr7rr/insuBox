@@ -1,31 +1,31 @@
 #ifndef POS_SENSOR_H
 #define POS_SENSOR_H
 
-#include <pump/insubox/posSensor/PosSensorMath.h>
+#include <pump/insubox/posSensor/IPosSensor.h>
 #include <zephyr/device.h>
 #include <zephyr/settings/settings.h>
 
 #include <array>
 #include <optional>
 
-class PosSensor
+class PosSensor : public IPosSensor
 {
 public:
     PosSensor();
-    ~PosSensor();
+    ~PosSensor() override;
 
-    bool isCalibrated() const
+    bool isCalibrated() const override
     {
         return mLUTReady;
     }
 
-    std::optional<float> getPosition() const;
+    std::optional<float> getPosition() const override;
 
     /**
      * @brief Reads the top and bottom sensors and returns the scaled 0.1 Gauss reading.
      * @return Scaled reading on success, std::nullopt if either sensor fails.
      */
-    std::optional<PosSensorReading> readRawValues() const;
+    std::optional<PosSensorReading> readRawValues() const override;
 
     /**
      * @brief Stores a validated sensor reading in the lookup table (LUT).
@@ -34,7 +34,7 @@ public:
      *
      * @return True if the position was successfully stored in the LUT, false otherwise.
      */
-    bool storePositionToLUT(int position, const PosSensorReading &reading);
+    bool storePositionToLUT(int position, const PosSensorReading &reading) override;
 
 private:
     const struct device *mTopSensor = DEVICE_DT_GET(DT_ALIAS(mag_top));

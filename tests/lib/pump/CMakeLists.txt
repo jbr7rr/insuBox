@@ -9,6 +9,7 @@ set(SOURCES
     src/main.cpp
     tst_PosSensorMath.cpp
     tst_Motor.cpp
+    tst_InsuBoxDevice.cpp
 )
 
 target_sources(app PRIVATE ${SOURCES})

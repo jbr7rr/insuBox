@@ -389,7 +389,7 @@ namespace
 
     SHELL_STATIC_SUBCMD_SET_CREATE(
         subIbCmds, SHELL_CMD_ARG(bolus, NULL, "Request bolus delivery: ib bolus <units>", cmdBolus, 2, 0),
-        SHELL_CMD_ARG(stop, NULL, "Stop active bolus delivery", cmdStop, 1, 0),
+        SHELL_CMD_ARG(stop, NULL, "Stop active bolus or prime operation", cmdStop, 1, 0),
         SHELL_CMD_ARG(retract, NULL, "Retract pump plunger", cmdRetract, 1, 0),
         SHELL_CMD_ARG(prime, NULL, "Prime pump plunger", cmdPrime, 1, 0),
         SHELL_CMD(bt, &subBtCmds, "Bluetooth pairing commands", NULL),

@@ -1,4 +1,7 @@
 #include <pump/insubox/InsuBoxDevice.h>
+#ifdef CONFIG_IB_PUMP_INSUBOX
+#include <pump/insubox/posSensor/PosSensor.h>
+#endif
 #include <zephyr/kernel.h>
 
 #include <cerrno>
@@ -15,15 +18,43 @@ namespace
     constexpr float HOMING_STEP_UNITS = 2.0f;
     constexpr uint16_t UNKNOWN_POS_MAX_HOMING_STEPS =
         static_cast<uint16_t>((CONFIG_IB_PUMP_RESERVOIR_VOLUME / static_cast<int>(HOMING_STEP_UNITS)) + 10);
+
+    constexpr float PRIME_STEP_UNITS = 1.0f;
+    constexpr uint8_t PRIME_SPEED = 90U;
+    constexpr uint8_t PRIME_POWER = 60U;
+    constexpr float PRIME_STALL_THRESHOLD = 12.0f; // 1.2 Gauss in 0.1 G scaled units
+    constexpr uint8_t PRIME_STALL_CONSECUTIVE = 2U;
+    constexpr int32_t PRIME_STEP_SETTLE_MS = 50;
+    constexpr int32_t PRIME_SETTLE_TIME_MS = 1000;
+    constexpr uint16_t MAX_PRIME_STEPS = static_cast<uint16_t>(CONFIG_IB_PUMP_RESERVOIR_VOLUME);
+
+#ifdef CONFIG_IB_PUMP_INSUBOX
+    K_THREAD_STACK_DEFINE(sPumpWorkqStack, CONFIG_IB_PUMP_INSUBOX_WORKQ_STACK_SIZE);
+#endif
 } // namespace
 
 #ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_SHELL
 std::atomic<InsuBoxDevice *> InsuBoxDevice::sInstance = nullptr;
 #endif
 
+#ifdef CONFIG_IB_PUMP_INSUBOX
 InsuBoxDevice::InsuBoxDevice(IPumpDeviceCallback &pumpDeviceCallback)
-    : mPumpDeviceCallback(pumpDeviceCallback), mMotor(createMotorInstance(*this, initWorkQueue())),
-      mPosSensor(createPosSensorInstance())
+    : mWorkQueue(createWorkQueue()), mOwnsWorkQueue(true), mPumpDeviceCallback(pumpDeviceCallback),
+      mMotor(*this, mWorkQueue), mPosSensor(createPosSensorInstance())
+{
+    initCommon();
+}
+#endif
+
+InsuBoxDevice::InsuBoxDevice(IPumpDeviceCallback &pumpDeviceCallback, IStepperDriver &driver, IStepTimer &timer,
+                             IPosSensor &posSensor, struct k_work_q &workQueue)
+    : mWorkQueue(workQueue), mOwnsWorkQueue(false), mPumpDeviceCallback(pumpDeviceCallback),
+      mMotor(*this, driver, timer, mWorkQueue), mPosSensor(posSensor)
+{
+    initCommon();
+}
+
+void InsuBoxDevice::initCommon()
 {
     LOG_DBG("InsuBoxDevice constructor");
 
@@ -64,13 +95,17 @@ InsuBoxDevice::~InsuBoxDevice()
     InsuBoxDevice *expected = this;
     (void)sInstance.compare_exchange_strong(expected, nullptr, std::memory_order_acq_rel);
 #endif
+    exitPrimeToIdle();
     mMotor.stop();
     struct k_work_sync sync = {};
     (void)k_work_cancel_delayable_sync(&mBolusTask.work, &sync);
     (void)k_work_cancel_delayable_sync(&mRetractTask.work, &sync);
     (void)k_work_cancel_delayable_sync(&mCalSensorTask.work, &sync);
     (void)k_work_cancel_delayable_sync(&mPrimeTask.work, &sync);
-    (void)k_work_queue_drain(&mWorkQueue, true);
+    if (mOwnsWorkQueue)
+    {
+        (void)k_work_queue_drain(&mWorkQueue, true);
+    }
 }
 
 bool InsuBoxDevice::tryAcquireState(State newState)
@@ -118,10 +153,23 @@ void InsuBoxDevice::onBolusRequest(float amount, time_t timestamp)
 
 void InsuBoxDevice::onStopBolusRequest()
 {
-    // TODO: Check if this syncs properly
-    LOG_DBG("Stop bolus");
-    k_work_cancel_delayable(&mBolusTask.work);
-    mMotor.stop();
+    const State current = mState.load(std::memory_order_acquire);
+    if (current == State::DELIVERING_BOLUS)
+    {
+        // TODO: Check if this syncs properly
+        LOG_DBG("Stop bolus");
+        k_work_cancel_delayable(&mBolusTask.work);
+        mMotor.stop();
+        return;
+    }
+
+    if (current == State::PRIMING)
+    {
+        requestStopPrime();
+        return;
+    }
+
+    LOG_DBG("Stop request ignored in state %s", getStateName());
 }
 
 void InsuBoxDevice::onRetractRequest()
@@ -139,12 +187,27 @@ void InsuBoxDevice::onRetractRequest()
 void InsuBoxDevice::onPrimeRequest()
 {
     LOG_DBG("Prime request");
+    k_spinlock_key_t key = k_spin_lock(&mPrimeLock);
     if (!tryAcquireState(State::PRIMING))
     {
+        k_spin_unlock(&mPrimeLock, key);
         LOG_ERR("Cannot handle prime request, device is busy");
         return;
     }
-    k_work_reschedule_for_queue(&mWorkQueue, &mPrimeTask.work, K_NO_WAIT);
+    mPrimeState.phase = PrimePhase::ADVANCING;
+    mPrimeState.stepsTaken = 0;
+    mPrimeState.stallCount = 0;
+    mPrimeState.stalled = false;
+    mPrimeState.lastReading = std::nullopt;
+    mPrimeState.stopRequested.store(false, std::memory_order_release);
+    k_spin_unlock(&mPrimeLock, key);
+
+    const int schedErr = k_work_reschedule_for_queue(&mWorkQueue, &mPrimeTask.work, K_NO_WAIT);
+    if (schedErr < 0)
+    {
+        LOG_ERR("Failed to schedule prime task: %d", schedErr);
+        exitPrimeToIdle();
+    }
 }
 
 void InsuBoxDevice::onMotorCompleted(float delivered, float position, bool stopped, bool error)
@@ -168,6 +231,28 @@ void InsuBoxDevice::onMotorCompleted(float delivered, float position, bool stopp
         mBolusTask.completed = (stopped || error);
         k_work_reschedule_for_queue(&mWorkQueue, &mBolusTask.work, K_NO_WAIT);
     }
+    else if (mState == State::PRIMING)
+    {
+        if (error)
+        {
+            LOG_ERR("Motor error during priming, returning to IDLE");
+            exitPrimeToIdle();
+        }
+        else if (stopped || mPrimeState.stopRequested.load(std::memory_order_acquire))
+        {
+            startPrimeSettle();
+        }
+        else
+        {
+            const int schedErr =
+                k_work_reschedule_for_queue(&mWorkQueue, &mPrimeTask.work, K_MSEC(PRIME_STEP_SETTLE_MS));
+            if (schedErr < 0)
+            {
+                LOG_ERR("Failed to schedule next prime step: %d", schedErr);
+                exitPrimeToIdle();
+            }
+        }
+    }
     else if (error || stopped)
     {
         LOG_ERR("Motor %s in state %d, returning to IDLE", error ? "error" : "stopped",
@@ -187,10 +272,6 @@ void InsuBoxDevice::onMotorCompleted(float delivered, float position, bool stopp
     else if (mState == State::CAL_SENSOR)
     {
         k_work_reschedule_for_queue(&mWorkQueue, &mCalSensorTask.work, K_NO_WAIT);
-    }
-    else if (mState == State::PRIMING)
-    {
-        k_work_reschedule_for_queue(&mWorkQueue, &mPrimeTask.work, K_NO_WAIT);
     }
     else
     {
@@ -561,46 +642,225 @@ void InsuBoxDevice::calSensorTask()
 
 void InsuBoxDevice::primeTask()
 {
-    // For now we only feel the plunger, and either need to manually prime the tube or deliver boli
-    LOG_DBG("Prime work");
+    LOG_DBG("Prime work (phase %d)", static_cast<int>(mPrimeState.phase));
 
-    auto currentMotorposition = mMotor.getPosition();
-    auto currentSensorPosition = mPosSensor.getPosition();
-    constexpr float POSITION_TOLERANCE = 4.0f;
-
-    float posDiff = currentMotorposition.value_or(0.0f) - currentSensorPosition.value_or(0.0f);
-    if (posDiff > POSITION_TOLERANCE)
+    if (mState.load(std::memory_order_acquire) != State::PRIMING)
     {
-        // Assume plunger hit the reservoir end
-        LOG_WRN("Plunger position difference too high: %.2f > %.2f, updating motor position to sensor position",
-                static_cast<double>(posDiff), static_cast<double>(POSITION_TOLERANCE));
-
-        k_sleep(K_SECONDS(5)); // Wait for any movement to settle
-        currentSensorPosition = mPosSensor.getPosition();
-        if (currentSensorPosition.has_value())
-        {
-            mMotor.setPosition(currentSensorPosition.value());
-        }
-        mState = State::IDLE;
+        LOG_ERR("Invalid state for prime task: %d", static_cast<int>(mState.load(std::memory_order_acquire)));
         return;
     }
-    if (posDiff < -POSITION_TOLERANCE)
+
+    if (mPrimeState.phase == PrimePhase::ADVANCING)
     {
-        // Reset motor position to sensor and continue priming
-        LOG_WRN("Plunger position difference negative: %.2f < %.2f, updating motor position to sensor position",
-                static_cast<double>(posDiff), static_cast<double>(POSITION_TOLERANCE));
-        mMotor.setPosition(currentSensorPosition.value());
+        stepPrime();
+        return;
     }
 
-    constexpr int SPEED = 97;
-    constexpr uint8_t POWER = 75;
-    int err = mMotor.deliver(1.0f, SPEED, POWER);
-    if (err)
+    if (mPrimeState.phase == PrimePhase::SETTLING)
+    {
+        finishPrime();
+        return;
+    }
+
+    LOG_ERR("Unexpected prime phase: %d", static_cast<int>(mPrimeState.phase));
+    exitPrimeToIdle();
+}
+
+bool InsuBoxDevice::isPrimeStalled(const PosSensorReading &reading)
+{
+    if (mState.load(std::memory_order_acquire) != State::PRIMING)
+    {
+        LOG_ERR("Invalid state for prime stall check: %d", static_cast<int>(mState.load(std::memory_order_acquire)));
+        return true;
+    }
+
+    if (reading.x1 > PosSensorMath::SCALED_MAX || reading.z1 > PosSensorMath::SCALED_MAX ||
+        reading.x2 > PosSensorMath::SCALED_MAX || reading.z2 > PosSensorMath::SCALED_MAX)
+    {
+        LOG_ERR("Sensor reading out of bounds during priming");
+        return true;
+    }
+
+    bool stalled = false;
+    if (mPrimeState.lastReading.has_value())
+    {
+        const float delta = PosSensorMath::sensorDistance(reading, *mPrimeState.lastReading);
+        LOG_DBG("Prime step %u: sensor delta %.1f", mPrimeState.stepsTaken, static_cast<double>(delta));
+        if (delta < PRIME_STALL_THRESHOLD)
+        {
+            mPrimeState.stallCount++;
+            LOG_WRN("Prime low sensor delta #%u at step %u (delta %.1f < %.1f)", mPrimeState.stallCount,
+                    mPrimeState.stepsTaken, static_cast<double>(delta), static_cast<double>(PRIME_STALL_THRESHOLD));
+            stalled = (mPrimeState.stallCount >= PRIME_STALL_CONSECUTIVE);
+        }
+        else
+        {
+            mPrimeState.stallCount = 0;
+        }
+    }
+    mPrimeState.lastReading = reading;
+    return stalled;
+}
+
+void InsuBoxDevice::stepPrime()
+{
+    if (mState.load(std::memory_order_acquire) != State::PRIMING || mPrimeState.phase != PrimePhase::ADVANCING)
+    {
+        LOG_ERR("Invalid state for stepPrime: state=%d, phase=%d",
+                static_cast<int>(mState.load(std::memory_order_acquire)), static_cast<int>(mPrimeState.phase));
+        exitPrimeToIdle();
+        return;
+    }
+
+    if (mPrimeState.stopRequested.load(std::memory_order_acquire))
+    {
+        (mPrimeState.stepsTaken > 0U) ? startPrimeSettle() : exitPrimeToIdle();
+        return;
+    }
+
+    if (!mPosSensor.isCalibrated())
+    {
+        LOG_ERR("Position sensor not calibrated, cannot prime");
+        exitPrimeToIdle();
+        return;
+    }
+
+    const auto currentMotorPos = mMotor.getPosition();
+    if (!currentMotorPos.has_value() || !std::isfinite(currentMotorPos.value()))
+    {
+        LOG_ERR("Motor position unknown, retract before priming");
+        exitPrimeToIdle();
+        return;
+    }
+
+    if (currentMotorPos.value() + PRIME_STEP_UNITS >= static_cast<float>(CONFIG_IB_PUMP_RESERVOIR_VOLUME) ||
+        mPrimeState.stepsTaken >= MAX_PRIME_STEPS)
+    {
+        LOG_WRN("Prime reached upper position bound (motorPos=%.2f U, steps=%u)",
+                static_cast<double>(currentMotorPos.value()), mPrimeState.stepsTaken);
+        (mPrimeState.stepsTaken > 0U) ? startPrimeSettle() : exitPrimeToIdle();
+        return;
+    }
+
+    const auto reading = mPosSensor.readRawValues();
+    if (!reading.has_value())
+    {
+        LOG_ERR("Failed to read position sensors during priming; aborting");
+        exitPrimeToIdle();
+        return;
+    }
+
+    if (isPrimeStalled(*reading))
+    {
+        LOG_WRN("Prime stall detected after %u steps; settling and stopping", mPrimeState.stepsTaken);
+        mPrimeState.stalled = true;
+        startPrimeSettle();
+        return;
+    }
+
+    if (mPrimeState.stopRequested.load(std::memory_order_acquire))
+    {
+        (mPrimeState.stepsTaken > 0U) ? startPrimeSettle() : exitPrimeToIdle();
+        return;
+    }
+
+    mPrimeState.stepsTaken++;
+    const int err = mMotor.deliver(PRIME_STEP_UNITS, PRIME_SPEED, PRIME_POWER);
+    if (err != 0)
     {
         LOG_ERR("Failed to deliver during priming: %d", err);
-        mState = State::IDLE;
+        exitPrimeToIdle();
         return;
     }
+
+    if (mPrimeState.stopRequested.load(std::memory_order_acquire))
+    {
+        mMotor.stop();
+    }
+}
+
+void InsuBoxDevice::startPrimeSettle()
+{
+    if (mState.load(std::memory_order_acquire) != State::PRIMING || mPrimeState.phase != PrimePhase::ADVANCING)
+    {
+        LOG_ERR("Invalid state for startPrimeSettle: state=%d, phase=%d",
+                static_cast<int>(mState.load(std::memory_order_acquire)), static_cast<int>(mPrimeState.phase));
+        exitPrimeToIdle();
+        return;
+    }
+
+    k_spinlock_key_t key = k_spin_lock(&mPrimeLock);
+    mPrimeState.phase = PrimePhase::SETTLING;
+    k_spin_unlock(&mPrimeLock, key);
+
+    const int schedErr = k_work_reschedule_for_queue(&mWorkQueue, &mPrimeTask.work, K_MSEC(PRIME_SETTLE_TIME_MS));
+    if (schedErr < 0)
+    {
+        LOG_ERR("Failed to schedule prime settle work: %d", schedErr);
+        exitPrimeToIdle();
+    }
+}
+
+void InsuBoxDevice::finishPrime()
+{
+    if (mState.load(std::memory_order_acquire) != State::PRIMING || mPrimeState.phase != PrimePhase::SETTLING)
+    {
+        LOG_ERR("Invalid state for finishPrime: state=%d, phase=%d",
+                static_cast<int>(mState.load(std::memory_order_acquire)), static_cast<int>(mPrimeState.phase));
+        exitPrimeToIdle();
+        return;
+    }
+
+    const auto sensorPosition = mPosSensor.getPosition();
+    if (!sensorPosition.has_value() || !std::isfinite(sensorPosition.value()))
+    {
+        LOG_WRN("Unable to read settled sensor position after prime; keeping motor position");
+    }
+    else if (sensorPosition.value() > 0.0f &&
+             sensorPosition.value() <= static_cast<float>(CONFIG_IB_PUMP_RESERVOIR_VOLUME))
+    {
+        LOG_INF("Prime completed (%u steps, stalled=%d); syncing motor position to sensor %.2f U",
+                mPrimeState.stepsTaken, mPrimeState.stalled ? 1 : 0, static_cast<double>(sensorPosition.value()));
+        const int setErr = mMotor.setPosition(sensorPosition.value());
+        if (setErr != 0)
+        {
+            LOG_ERR("Failed to sync motor position after prime: %d", setErr);
+        }
+    }
+    else
+    {
+        LOG_WRN("Settled sensor position %.2f U is at/below 0 U boundary; skipping motor sync",
+                static_cast<double>(sensorPosition.value()));
+    }
+
+    exitPrimeToIdle();
+}
+
+void InsuBoxDevice::requestStopPrime()
+{
+    bool shouldStopMotor = false;
+    k_spinlock_key_t key = k_spin_lock(&mPrimeLock);
+    if (mState.load(std::memory_order_acquire) == State::PRIMING && mPrimeState.phase != PrimePhase::IDLE)
+    {
+        mPrimeState.stopRequested.store(true, std::memory_order_release);
+        shouldStopMotor = true;
+    }
+    k_spin_unlock(&mPrimeLock, key);
+
+    if (shouldStopMotor)
+    {
+        LOG_INF("Stop requested during priming");
+        mMotor.stop();
+    }
+}
+
+void InsuBoxDevice::exitPrimeToIdle()
+{
+    k_spinlock_key_t key = k_spin_lock(&mPrimeLock);
+    mPrimeState.phase = PrimePhase::IDLE;
+    mPrimeState.stopRequested.store(false, std::memory_order_release);
+    k_spin_unlock(&mPrimeLock, key);
+    mState.store(State::IDLE, std::memory_order_release);
 }
 
 void InsuBoxDevice::sendBolusProgressUpdate()
@@ -618,36 +878,32 @@ void InsuBoxDevice::sendBolusProgressUpdate()
     mPumpDeviceCallback.bolusProgressUpdate(progress);
 }
 
-struct k_work_q &InsuBoxDevice::initWorkQueue()
+#ifdef CONFIG_IB_PUMP_INSUBOX
+struct k_work_q &InsuBoxDevice::createWorkQueue()
 {
-    k_work_queue_init(&mWorkQueue);
-    static const struct k_work_queue_config workqConfig = {
-        .name = "pump_workq",
-        .no_yield = false,
-        .essential = true,
-    };
-    k_work_queue_start(&mWorkQueue, mWorkQueueBuffer, K_THREAD_STACK_SIZEOF(mWorkQueueBuffer),
-                       CONFIG_IB_PUMP_INSUBOX_WORKQ_PRIORITY, &workqConfig);
-    return mWorkQueue;
+    static struct k_work_q workQueue = {};
+    static bool initialized = false;
+    if (!initialized)
+    {
+        k_work_queue_init(&workQueue);
+        static const struct k_work_queue_config workqConfig = {
+            .name = "pump_workq",
+            .no_yield = false,
+            .essential = true,
+        };
+        k_work_queue_start(&workQueue, sPumpWorkqStack, K_THREAD_STACK_SIZEOF(sPumpWorkqStack),
+                           CONFIG_IB_PUMP_INSUBOX_WORKQ_PRIORITY, &workqConfig);
+        initialized = true;
+    }
+    return workQueue;
 }
 
-Motor &InsuBoxDevice::createMotorInstance(IMotorCallback &callback, struct k_work_q &workQueue)
-{
-    static Motor motor(callback, workQueue);
-    return motor;
-}
-
-PosSensor &InsuBoxDevice::createPosSensorInstance()
+IPosSensor &InsuBoxDevice::createPosSensorInstance()
 {
     static PosSensor posSensor;
     return posSensor;
 }
-
-#ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_SHELL
-InsuBoxDevice *InsuBoxDevice::getInstance()
-{
-    return sInstance.load(std::memory_order_acquire);
-}
+#endif
 
 const char *InsuBoxDevice::getStateName() const
 {
@@ -673,6 +929,12 @@ const char *InsuBoxDevice::getStateName() const
 std::optional<float> InsuBoxDevice::getMotorPosition() const
 {
     return mMotor.getPosition();
+}
+
+#ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_SHELL
+InsuBoxDevice *InsuBoxDevice::getInstance()
+{
+    return sInstance.load(std::memory_order_acquire);
 }
 
 int InsuBoxDevice::manualMotorMove(float units, bool relative, uint8_t speed, uint8_t powerPct)
@@ -726,7 +988,7 @@ int InsuBoxDevice::manualMotorClearPosition()
 void InsuBoxDevice::manualMotorStop()
 {
     const State current = mState.load(std::memory_order_acquire);
-    if (current == State::DELIVERING_BOLUS)
+    if (current == State::DELIVERING_BOLUS || current == State::PRIMING)
     {
         onStopBolusRequest();
         return;
