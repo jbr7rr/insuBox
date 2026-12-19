@@ -4,6 +4,8 @@ var searchData=
   ['mainpage_2edox_1',['Mainpage.dox',['../Mainpage_8dox.html',1,'']]],
   ['mockhmidevice_2eh_2',['MockHmiDevice.h',['../MockHmiDevice_8h.html',1,'']]],
   ['mockmotorcallback_2eh_3',['MockMotorCallback.h',['../MockMotorCallback_8h.html',1,'']]],
-  ['motor_2ecpp_4',['Motor.cpp',['../Motor_8cpp.html',1,'']]],
-  ['motor_2eh_5',['Motor.h',['../Motor_8h.html',1,'']]]
+  ['mockpossensor_2eh_4',['MockPosSensor.h',['../MockPosSensor_8h.html',1,'']]],
+  ['mockpumpdevicecallback_2eh_5',['MockPumpDeviceCallback.h',['../MockPumpDeviceCallback_8h.html',1,'']]],
+  ['motor_2ecpp_6',['Motor.cpp',['../Motor_8cpp.html',1,'']]],
+  ['motor_2eh_7',['Motor.h',['../Motor_8h.html',1,'']]]
 ];

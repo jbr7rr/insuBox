@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['readrawvalues_0',['readRawValues',['../classPosSensor.html#af6e5b12278aaa94b7ba6ec305cfea799',1,'PosSensor']]],
+  ['readrawvalues_0',['readRawValues',['../classIPosSensor.html#a322914661b9cfc0e65640d613513b287',1,'IPosSensor::readRawValues()'],['../classPosSensor.html#ad68c2d1bcc6d1d72252af77f2d1ffe1c',1,'PosSensor::readRawValues()']]],
   ['ready_1',['READY',['../IdsEnums_8h.html#a450fa252027a1c5239a242d66770f581a2baa69eafc7204f3bd8648eba580c489',1,'IdsEnums.h']]],
   ['recommendation_2',['Last Insulin recommendation',['../BleInterfaceSpec.html#idas-last-insulin-recommendation',1,'']]],
   ['record_3',['record',['../classFakeMotorEventLog.html#a0fbb6537111d0054d0a431ec60a7e926',1,'FakeMotorEventLog']]],

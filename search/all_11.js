@@ -82,7 +82,7 @@ var searchData=
   ['stopped_79',['STOPPED',['../structTestEvent2.html#a4f446204a943a437a339882c1946746da09d4d696b4e935115b9313e3c412509a',1,'TestEvent2']]],
   ['stopped_80',['Stopped',['../classMotor.html#aa2b5e5cf4daaabd532d082da25b5032bac23e2b09ebe6bf4cb5e2a9abe85c0be2',1,'Motor']]],
   ['storeconnectionref_81',['storeConnectionRef',['../classBLEComm.html#a93b57befd3174393349015f676f7c5d2',1,'BLEComm']]],
-  ['storepositiontolut_82',['storePositionToLUT',['../classPosSensor.html#aee6cb8ea9a168462ae850bc62e51bb28',1,'PosSensor']]],
+  ['storepositiontolut_82',['storePositionToLUT',['../classIPosSensor.html#a920a87d9fe46d65fcfe6e263078fcc17',1,'IPosSensor::storePositionToLUT()'],['../classPosSensor.html#a0bcc19af11c61e2b6b079e3a63687a20',1,'PosSensor::storePositionToLUT()']]],
   ['submitcompletionwork_83',['submitCompletionWork',['../classMotor.html#a6ed240d0a0ef18a2d7736183d25a34c5',1,'Motor']]],
   ['subscribe_84',['subscribe',['../classBLEComm.html#a081b8aa552974b5892c079f31d5c67a2',1,'BLEComm::subscribe()'],['../classEventDispatcher.html#a787b104271e80549604769cfc82a6678',1,'EventDispatcher::subscribe()']]],
   ['subscribeparams_85',['SubscribeParams',['../structSubscribeParams.html',1,'']]],

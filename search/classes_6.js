@@ -11,8 +11,9 @@ var searchData=
   ['iinsulindeliverydevicecallback_8',['IInsulinDeliveryDeviceCallback',['../classIInsulinDeliveryDeviceCallback.html',1,'']]],
   ['imotorcallback_9',['IMotorCallback',['../classIMotorCallback.html',1,'']]],
   ['insulindeliverydevice_10',['InsulinDeliveryDevice',['../classInsulinDeliveryDevice.html',1,'']]],
-  ['ipumpdevice_11',['IPumpDevice',['../classIPumpDevice.html',1,'']]],
-  ['ipumpdevicecallback_12',['IPumpDeviceCallback',['../classIPumpDeviceCallback.html',1,'']]],
-  ['istepperdriver_13',['IStepperDriver',['../classIStepperDriver.html',1,'']]],
-  ['isteptimer_14',['IStepTimer',['../classIStepTimer.html',1,'']]]
+  ['ipossensor_11',['IPosSensor',['../classIPosSensor.html',1,'']]],
+  ['ipumpdevice_12',['IPumpDevice',['../classIPumpDevice.html',1,'']]],
+  ['ipumpdevicecallback_13',['IPumpDeviceCallback',['../classIPumpDeviceCallback.html',1,'']]],
+  ['istepperdriver_14',['IStepperDriver',['../classIStepperDriver.html',1,'']]],
+  ['isteptimer_15',['IStepTimer',['../classIStepTimer.html',1,'']]]
 ];

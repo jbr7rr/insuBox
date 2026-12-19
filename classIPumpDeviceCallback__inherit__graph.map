@@ -1,5 +1,7 @@
 <map id="IPumpDeviceCallback" name="IPumpDeviceCallback">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,5,169,33"/>
-<area shape="rect" id="Node000002" href="$classPumpService.html" title=" " alt="" coords="34,81,140,109"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="89,47,89,82,85,80,85,51"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="108,5,271,33"/>
+<area shape="rect" id="Node000002" href="$classMockPumpDeviceCallback.html" title=" " alt="" coords="5,81,200,109"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="165,42,119,83,116,78,160,44"/>
+<area shape="rect" id="Node000003" href="$classPumpService.html" title=" " alt="" coords="224,81,330,109"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="217,41,264,81,259,80,216,46"/>
 </map>

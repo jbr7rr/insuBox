@@ -40,8 +40,13 @@ var hierarchy =
     [ "IMotorCallback", "classIMotorCallback.html", [
       [ "MockMotorCallback", "classMockMotorCallback.html", null ]
     ] ],
+    [ "IPosSensor", "classIPosSensor.html", [
+      [ "MockPosSensor", "classMockPosSensor.html", null ],
+      [ "PosSensor", "classPosSensor.html", null ]
+    ] ],
     [ "IPumpDevice", "classIPumpDevice.html", null ],
     [ "IPumpDeviceCallback", "classIPumpDeviceCallback.html", [
+      [ "MockPumpDeviceCallback", "classMockPumpDeviceCallback.html", null ],
       [ "PumpService", "classPumpService.html", null ]
     ] ],
     [ "IStepperDriver", "classIStepperDriver.html", [
@@ -54,7 +59,6 @@ var hierarchy =
     ] ],
     [ "Motor", "classMotor.html", null ],
     [ "HmiService::PassKeyDisplayTask", "structHmiService_1_1PassKeyDisplayTask.html", null ],
-    [ "PosSensor", "classPosSensor.html", null ],
     [ "PosSensorReading", "structPosSensorReading.html", null ],
     [ "PrimeRequest", "structPrimeRequest.html", null ],
     [ "PumpAnnunciationStatus", "structPumpAnnunciationStatus.html", null ],

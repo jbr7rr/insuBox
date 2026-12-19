@@ -1,0 +1,12 @@
+<map id="include/pump/insubox/posSensor/IPosSensor.h" name="include/pump/insubox/posSensor/IPosSensor.h">
+<area shape="rect" id="Node000001" title=" " alt="" coords="98,5,276,50"/>
+<area shape="rect" id="Node000002" href="$PosSensorMath_8h.html" title=" " alt="" coords="30,98,215,143"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="173,48,148,87,144,84,170,52"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="206,191,280,218"/>
+<area shape="poly" id="edge5_Node000001_Node000005" title=" " alt="" coords="203,48,229,97,239,137,244,176,239,174,234,138,224,99,201,53"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="5,191,75,218"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="103,142,66,181,62,177,99,144"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="99,191,165,218"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="127,141,131,176,126,174,123,145"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="155,141,214,181,208,182,153,146"/>
+</map>

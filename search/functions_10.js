@@ -25,7 +25,7 @@ var searchData=
   ['stop_22',['stop',['../classIStepTimer.html#acc57abae79b30d83dfd18122b53270b1',1,'IStepTimer::stop()'],['../classMotor.html#a015fd5308d4d27e5dcf7f9ea3d5c03f6',1,'Motor::stop()'],['../classBuzzer.html#acbb32df95ae1af7d4ba9bb01dc9e3b20',1,'Buzzer::stop()'],['../classCounterStepTimer.html#a316ec0a5df3abb1c271d40257b8d85de',1,'CounterStepTimer::stop()'],['../classFakeStepTimer.html#aa57d2156b009d70246269491a40ae21c',1,'FakeStepTimer::stop()']]],
   ['stopbolusrequest_23',['stopBolusRequest',['../classHmiService.html#a54956d3eabd768c952cbe5e614a391ec',1,'HmiService::stopBolusRequest()'],['../classIHmiCallback.html#a478888ff3bddf7f88b2bba75389e4fdb',1,'IHmiCallback::stopBolusRequest()']]],
   ['storeconnectionref_24',['storeConnectionRef',['../classBLEComm.html#a93b57befd3174393349015f676f7c5d2',1,'BLEComm']]],
-  ['storepositiontolut_25',['storePositionToLUT',['../classPosSensor.html#aee6cb8ea9a168462ae850bc62e51bb28',1,'PosSensor']]],
+  ['storepositiontolut_25',['storePositionToLUT',['../classIPosSensor.html#a920a87d9fe46d65fcfe6e263078fcc17',1,'IPosSensor::storePositionToLUT()'],['../classPosSensor.html#a0bcc19af11c61e2b6b079e3a63687a20',1,'PosSensor::storePositionToLUT()']]],
   ['submitcompletionwork_26',['submitCompletionWork',['../classMotor.html#a6ed240d0a0ef18a2d7736183d25a34c5',1,'Motor']]],
   ['subscribe_27',['subscribe',['../classBLEComm.html#a081b8aa552974b5892c079f31d5c67a2',1,'BLEComm::subscribe()'],['../classEventDispatcher.html#a787b104271e80549604769cfc82a6678',1,'EventDispatcher::subscribe()']]],
   ['sys_5finit_28',['SYS_INIT',['../InsuBoxHmiDevice_8cpp.html#a355356889726a25f54aff7a0878075dd',1,'InsuBoxHmiDevice.cpp']]]
