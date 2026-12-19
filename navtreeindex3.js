@@ -67,6 +67,7 @@ var NAVTREEINDEX3 =
 "namespacePosSensorMath.html#a29e7e140cdfae7abc464fa3041b0ca12":[2,0,2,4],
 "namespacePosSensorMath.html#a2f87a91fbbd0120e545465e314cba045":[2,0,2,2],
 "namespacePosSensorMath.html#a51a11ab4d356928ac3878924caa082c6":[2,0,2,6],
+"namespacePosSensorMath.html#a723a19f3725dd058a6e4aa17751cc111":[2,0,2,9],
 "namespacePosSensorMath.html#a84c2f4060c1239317d4d171ab868c02b":[2,0,2,0],
 "namespacePosSensorMath.html#ab9ca15322d1a70c4d45fda0b352faebd":[2,0,2,8],
 "namespacePosSensorMath.html#ad021d22fc8749049bbc68591e61fbdf1":[2,0,2,7],
@@ -248,6 +249,5 @@ var NAVTREEINDEX3 =
 "tst__HmiService_8cpp.html#a13b99e397c4f1f1891f829f05983a2fa":[4,0,4,0,1,2,3],
 "tst__HmiService_8cpp.html#a970e0f68e8eeb5df728f5a48a48c43e3":[4,0,4,0,1,2,2],
 "tst__HmiService_8cpp.html#adacc695b0fcf861da612c7b012c92588":[4,0,4,0,1,2,1],
-"tst__Motor_8cpp.html":[4,0,4,0,2,2],
-"tst__PosSensorMath_8cpp.html":[4,0,4,0,2,3]
+"tst__Motor_8cpp.html":[4,0,4,0,2,2]
 };

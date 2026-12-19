@@ -17,12 +17,13 @@ var searchData=
   ['signedstepcount_14',['signedStepCount',['../structFakeStepperDriver_1_1State.html#a04d92fe546721c6049f4eb70ade39b09',1,'FakeStepperDriver::State']]],
   ['sleeping_15',['sleeping',['../structFakeStepperDriver_1_1State.html#ab908b61733e2773a5900f784d8b09322',1,'FakeStepperDriver::State']]],
   ['sleeppin_16',['sleepPin',['../structDrv8428Config.html#a320aa788f5baf5010a22e685fbf71cd1',1,'Drv8428Config']]],
-  ['startcount_17',['startCount',['../structFakeStepTimer_1_1State.html#a0f69a45d8b42d6148bce3d154fc50b3d',1,'FakeStepTimer::State']]],
-  ['starterr_18',['startErr',['../structFakeStepTimer_1_1State.html#a0b06ca19cb9f64aa8ca95d6be2a7ac99',1,'FakeStepTimer::State']]],
-  ['state_19',['state',['../structBtBluetoothStateChanged.html#a9d65d8d66770db8f62c82908dd7fbc52',1,'BtBluetoothStateChanged::state'],['../classFakeStepperDriver.html#aea6c5d9835baf074a6d3547e2bf0738a',1,'FakeStepperDriver::state'],['../classFakeStepTimer.html#a4c3f003ecfb431426d9061b791a58fa0',1,'FakeStepTimer::state']]],
-  ['status_20',['status',['../structInsulinDeliveryDevice_1_1IddAnnunciationChar.html#a6570352b5372d348385ca8f74c62c4ee',1,'InsulinDeliveryDevice::IddAnnunciationChar']]],
-  ['steppin_21',['stepPin',['../structDrv8428Config.html#a8b74fb5cef05e42c2aff3de713aee157',1,'Drv8428Config']]],
-  ['steppulsecount_22',['stepPulseCount',['../structFakeStepperDriver_1_1State.html#ae6c23f9bb42e3f512e3a4dde209d51b0',1,'FakeStepperDriver::State']]],
-  ['stopcount_23',['stopCount',['../structFakeStepTimer_1_1State.html#a5bba552155376cfdfbb0f8270047c0bb',1,'FakeStepTimer::State']]],
-  ['stoperr_24',['stopErr',['../structFakeStepTimer_1_1State.html#ac38d4467810cc180f3632da6d1c81f8e',1,'FakeStepTimer::State']]]
+  ['soft_5fnorm_5fradius_5fgauss_17',['SOFT_NORM_RADIUS_GAUSS',['../namespacePosSensorMath.html#a723a19f3725dd058a6e4aa17751cc111',1,'PosSensorMath']]],
+  ['startcount_18',['startCount',['../structFakeStepTimer_1_1State.html#a0f69a45d8b42d6148bce3d154fc50b3d',1,'FakeStepTimer::State']]],
+  ['starterr_19',['startErr',['../structFakeStepTimer_1_1State.html#a0b06ca19cb9f64aa8ca95d6be2a7ac99',1,'FakeStepTimer::State']]],
+  ['state_20',['state',['../structBtBluetoothStateChanged.html#a9d65d8d66770db8f62c82908dd7fbc52',1,'BtBluetoothStateChanged::state'],['../classFakeStepperDriver.html#aea6c5d9835baf074a6d3547e2bf0738a',1,'FakeStepperDriver::state'],['../classFakeStepTimer.html#a4c3f003ecfb431426d9061b791a58fa0',1,'FakeStepTimer::state']]],
+  ['status_21',['status',['../structInsulinDeliveryDevice_1_1IddAnnunciationChar.html#a6570352b5372d348385ca8f74c62c4ee',1,'InsulinDeliveryDevice::IddAnnunciationChar']]],
+  ['steppin_22',['stepPin',['../structDrv8428Config.html#a8b74fb5cef05e42c2aff3de713aee157',1,'Drv8428Config']]],
+  ['steppulsecount_23',['stepPulseCount',['../structFakeStepperDriver_1_1State.html#ae6c23f9bb42e3f512e3a4dde209d51b0',1,'FakeStepperDriver::State']]],
+  ['stopcount_24',['stopCount',['../structFakeStepTimer_1_1State.html#a5bba552155376cfdfbb0f8270047c0bb',1,'FakeStepTimer::State']]],
+  ['stoperr_25',['stopErr',['../structFakeStepTimer_1_1State.html#ac38d4467810cc180f3632da6d1c81f8e',1,'FakeStepTimer::State']]]
 ];

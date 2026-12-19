@@ -9,5 +9,6 @@ var PosSensorMath_8h =
     [ "PosSensorMath::GAUSS_OFFSET", "namespacePosSensorMath.html#a1a0074feddd6f8c78e8abfa112c51cab", null ],
     [ "PosSensorMath::GAUSS_SCALE", "namespacePosSensorMath.html#a51a11ab4d356928ac3878924caa082c6", null ],
     [ "PosSensorMath::MICRO_GAUSS_PER_GAUSS", "namespacePosSensorMath.html#ad021d22fc8749049bbc68591e61fbdf1", null ],
-    [ "PosSensorMath::SCALED_MAX", "namespacePosSensorMath.html#ab9ca15322d1a70c4d45fda0b352faebd", null ]
+    [ "PosSensorMath::SCALED_MAX", "namespacePosSensorMath.html#ab9ca15322d1a70c4d45fda0b352faebd", null ],
+    [ "PosSensorMath::SOFT_NORM_RADIUS_GAUSS", "namespacePosSensorMath.html#a723a19f3725dd058a6e4aa17751cc111", null ]
 ];
