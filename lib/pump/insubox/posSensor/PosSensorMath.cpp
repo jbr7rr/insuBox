@@ -8,15 +8,69 @@ namespace PosSensorMath
 {
     namespace
     {
+        struct FeatureVector
+        {
+            float x1;
+            float z1;
+            float x2;
+            float z2;
+        };
+
         struct SegmentProjection
         {
             float t;
             float distSq;
         };
 
+        constexpr float SCALED_ZERO = GAUSS_OFFSET * GAUSS_SCALE;
+        constexpr float SOFT_NORM_R0_SCALED = SOFT_NORM_RADIUS_GAUSS * GAUSS_SCALE;
+        static_assert(SOFT_NORM_R0_SCALED > 0.0f, "Soft normalization radius must be positive");
+
         bool isZeroReading(const PosSensorReading &r)
         {
             return (r.x1 == 0 && r.z1 == 0 && r.x2 == 0 && r.z2 == 0);
+        }
+
+        FeatureVector toFeatureVector(const PosSensorReading &r)
+        {
+            const float bx1 = static_cast<float>(r.x1) - SCALED_ZERO;
+            const float bz1 = static_cast<float>(r.z1) - SCALED_ZERO;
+            const float bx2 = static_cast<float>(r.x2) - SCALED_ZERO;
+            const float bz2 = static_cast<float>(r.z2) - SCALED_ZERO;
+
+            const float denom1 = std::sqrt(bx1 * bx1 + bz1 * bz1) + SOFT_NORM_R0_SCALED;
+            const float denom2 = std::sqrt(bx2 * bx2 + bz2 * bz2) + SOFT_NORM_R0_SCALED;
+
+            FeatureVector vec = {0.0f, 0.0f, 0.0f, 0.0f};
+            if (std::isfinite(denom1) && denom1 > 0.0f)
+            {
+                vec.x1 = bx1 / denom1;
+                vec.z1 = bz1 / denom1;
+            }
+            if (std::isfinite(denom2) && denom2 > 0.0f)
+            {
+                vec.x2 = bx2 / denom2;
+                vec.z2 = bz2 / denom2;
+            }
+            return vec;
+        }
+
+        float featureDistanceSquared(const FeatureVector &a, const FeatureVector &b)
+        {
+            const float dx1 = a.x1 - b.x1;
+            const float dz1 = a.z1 - b.z1;
+            const float dx2 = a.x2 - b.x2;
+            const float dz2 = a.z2 - b.z2;
+            const float distSq = dx1 * dx1 + dz1 * dz1 + dx2 * dx2 + dz2 * dz2;
+            if (!std::isfinite(distSq))
+            {
+                return std::numeric_limits<float>::max();
+            }
+            if (distSq < 0.0f)
+            {
+                return std::numeric_limits<float>::max();
+            }
+            return distSq;
         }
 
         uint16_t smoothChannel(uint16_t prev, uint16_t curr, uint16_t next)
@@ -32,30 +86,29 @@ namespace PosSensorMath
             return static_cast<uint16_t>(std::lround(blended));
         }
 
-        SegmentProjection projectOntoSegment(const PosSensorReading &a, const PosSensorReading &b,
-                                             const PosSensorReading &p)
+        SegmentProjection projectOntoSegment(const FeatureVector &a, const FeatureVector &b, const FeatureVector &p)
         {
-            const float vx = static_cast<float>(b.x1) - static_cast<float>(a.x1);
-            const float vz = static_cast<float>(b.z1) - static_cast<float>(a.z1);
-            const float vx2 = static_cast<float>(b.x2) - static_cast<float>(a.x2);
-            const float vz2 = static_cast<float>(b.z2) - static_cast<float>(a.z2);
+            const float vx1 = b.x1 - a.x1;
+            const float vz1 = b.z1 - a.z1;
+            const float vx2 = b.x2 - a.x2;
+            const float vz2 = b.z2 - a.z2;
 
-            const float wx = static_cast<float>(p.x1) - static_cast<float>(a.x1);
-            const float wz = static_cast<float>(p.z1) - static_cast<float>(a.z1);
-            const float wx2 = static_cast<float>(p.x2) - static_cast<float>(a.x2);
-            const float wz2 = static_cast<float>(p.z2) - static_cast<float>(a.z2);
+            const float wx1 = p.x1 - a.x1;
+            const float wz1 = p.z1 - a.z1;
+            const float wx2 = p.x2 - a.x2;
+            const float wz2 = p.z2 - a.z2;
 
-            const float lenSq = vx * vx + vz * vz + vx2 * vx2 + vz2 * vz2;
+            const float lenSq = vx1 * vx1 + vz1 * vz1 + vx2 * vx2 + vz2 * vz2;
             float t = 0.0f;
             if (lenSq > 0.0f)
             {
-                const float dot = wx * vx + wz * vz + wx2 * vx2 + wz2 * vz2;
+                const float dot = wx1 * vx1 + wz1 * vz1 + wx2 * vx2 + wz2 * vz2;
                 const float rawT = dot / lenSq;
                 t = std::isfinite(rawT) ? std::clamp(rawT, 0.0f, 1.0f) : 0.0f;
             }
 
-            const float dx1 = wx - t * vx;
-            const float dz1 = wz - t * vz;
+            const float dx1 = wx1 - t * vx1;
+            const float dz1 = wz1 - t * vz1;
             const float dx2 = wx2 - t * vx2;
             const float dz2 = wz2 - t * vz2;
             float distSq = dx1 * dx1 + dz1 * dz1 + dx2 * dx2 + dz2 * dz2;
@@ -149,11 +202,13 @@ namespace PosSensorMath
             return std::nullopt;
         }
 
+        const FeatureVector sampleFeat = toFeatureVector(sample);
+
         size_t nearestIndex = size;
         float nearestDistSq = std::numeric_limits<float>::max();
         for (size_t i = 0; i < size; ++i)
         {
-            const float distSq = sensorDistanceSquared(sample, lut[i]);
+            const float distSq = featureDistanceSquared(sampleFeat, toFeatureVector(lut[i]));
             if (distSq < nearestDistSq)
             {
                 nearestDistSq = distSq;
@@ -166,19 +221,22 @@ namespace PosSensorMath
             return std::nullopt;
         }
 
+        const FeatureVector nearestFeat = toFeatureVector(lut[nearestIndex]);
         float bestPos = static_cast<float>(nearestIndex);
         float bestDistSq = std::numeric_limits<float>::max();
 
         if (nearestIndex > 0)
         {
-            const SegmentProjection left = projectOntoSegment(lut[nearestIndex - 1], lut[nearestIndex], sample);
+            const SegmentProjection left =
+                projectOntoSegment(toFeatureVector(lut[nearestIndex - 1]), nearestFeat, sampleFeat);
             bestDistSq = left.distSq;
             bestPos = static_cast<float>(nearestIndex - 1) + left.t;
         }
 
         if (nearestIndex + 1 < size)
         {
-            const SegmentProjection right = projectOntoSegment(lut[nearestIndex], lut[nearestIndex + 1], sample);
+            const SegmentProjection right =
+                projectOntoSegment(nearestFeat, toFeatureVector(lut[nearestIndex + 1]), sampleFeat);
             if (right.distSq < bestDistSq)
             {
                 bestPos = static_cast<float>(nearestIndex) + right.t;

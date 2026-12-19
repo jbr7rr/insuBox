@@ -38,13 +38,14 @@ namespace
 #error "No motor configuration selected"
 #endif
 
-    constexpr uint32_t RAMP_START_INTERVAL_NS = 2U * INTERVAL_MIN_NS;
+    constexpr uint32_t RAMP_START_INTERVAL_NS = 4U * INTERVAL_MIN_NS;
     constexpr uint32_t RAMP_MAX_STEPS = 160U * MICRO_STEP_VALUE;
     constexpr uint64_t MILLIHERTZ_PER_NS_NUMERATOR = 1000000000000ULL;
 
-    // 100 kHz VREF PWM; 100% rated power corresponds to 30% duty cycle (3000 ns pulse).
+    // 100 kHz VREF PWM; 100% rated power corresponds to 41% duty cycle (4100 ns pulse).
+    // DRV8428 Full-Step mode drives both coils at 70.7% * IFS, so IFS = 225.5 mA yields ~160 mA/phase.
     constexpr uint32_t VREF_PWM_PERIOD_NS = 10000U;
-    constexpr uint32_t VREF_RATED_DUTY_PCT = 30U;
+    constexpr uint32_t VREF_RATED_DUTY_PCT = 41U;
     constexpr uint8_t MAX_SPEED = 100U;
     constexpr uint8_t MAX_POWER_PCT = 150U;
 
@@ -588,7 +589,8 @@ int Motor::setVref(uint8_t powerPct)
     }
 
     // DRV8428: IFS (A) = VREF / 3.0. Voltage divider halves 3.3 V VDD to 1.65 V (max 0.55 A).
-    // Motor is rated for 160 mA/phase (~29% -> 30% duty at 100% nominal power).
+    // Motor is rated for ~160 mA/phase (5 V / 30 Ohm). In Full-Step mode I_phase = 0.707 * IFS,
+    // so 160 mA/phase requires IFS ~= 226 mA -> VREF ~= 0.68 V (~41% duty at 100% nominal power).
     const uint32_t pulseNs = (static_cast<uint32_t>(powerPct) * VREF_RATED_DUTY_PCT * VREF_PWM_PERIOD_NS) / 10000U;
     const int err = mDriver.setVrefPwm(VREF_PWM_PERIOD_NS, pulseNs);
     if (err != 0)

@@ -20,7 +20,7 @@ namespace
     constexpr int INDEXER_CYCLE_STEPS = 4 * static_cast<int>(microstepDivisor(MicrostepMode::Full));
     constexpr uint32_t INTERVAL_MIN_NS = 750000U;
     constexpr uint32_t INTERVAL_MAX_NS = 15000000U;
-    constexpr uint32_t RAMP_START_INTERVAL_NS = 2U * INTERVAL_MIN_NS;
+    constexpr uint32_t RAMP_START_INTERVAL_NS = 4U * INTERVAL_MIN_NS;
     constexpr uint32_t RAMP_MAX_STEPS = 160U * microstepDivisor(MicrostepMode::Full);
 
     K_THREAD_STACK_DEFINE(sCustomWorkqStack, 4096);
@@ -258,7 +258,7 @@ namespace
 
         const auto events = mEventLog.snapshot();
         const std::vector<std::string> expectedSequence = {
-            "setVrefPwm(10000,3000)", "setDirection(true)", "setSleep(false)", "setEnable(true)",
+            "setVrefPwm(10000,4100)", "setDirection(true)", "setSleep(false)", "setEnable(true)",
             "isFaultActive",          "enableFaultIrq",     "isFaultActive",   "timer.start",
         };
         EXPECT_EQ(events, expectedSequence);
@@ -377,7 +377,7 @@ namespace
                     onMotorCompleted(FloatNear(expectedPos, 0.001f), FloatNear(expectedPos, 0.001f), false, false))
             .WillOnce([this]() { k_sem_give(&mDoneSem); });
 
-        ASSERT_EQ(motor.deliver(1.0f, 90, 100), 0);
+        ASSERT_EQ(motor.deliver(1.0f, 80, 100), 0);
         waitForTimerStart();
         runUntilTimerStops(motor);
         waitForCompletion();
@@ -385,7 +385,7 @@ namespace
         EXPECT_EQ(mDriver.state.stepPulseCount, static_cast<uint32_t>(expectedSteps));
         EXPECT_EQ(mDriver.state.signedStepCount, expectedSteps);
 
-        const uint32_t expectedInterval = INTERVAL_MIN_NS + ((INTERVAL_MAX_NS - INTERVAL_MIN_NS) * 10U) / 100U;
+        const uint32_t expectedInterval = INTERVAL_MIN_NS + ((INTERVAL_MAX_NS - INTERVAL_MIN_NS) * 20U) / 100U;
         const auto &intervals = mTimer.state.intervalHistoryNs;
         ASSERT_EQ(intervals.size(), static_cast<size_t>(expectedSteps));
         for (uint32_t interval : intervals)
@@ -395,7 +395,7 @@ namespace
 
         const auto &pwmPulses = mDriver.state.pwmPulseHistoryNs;
         ASSERT_EQ(pwmPulses.size(), 2U);
-        EXPECT_EQ(pwmPulses[0], 3000U); // 100% power -> 30% of 10000 ns
+        EXPECT_EQ(pwmPulses[0], 4100U); // 100% power -> 41% of 10000 ns
         EXPECT_EQ(pwmPulses[1], 0U);
 
         const auto events = mEventLog.snapshot();
@@ -422,7 +422,7 @@ namespace
         waitForTimerStart();
         EXPECT_FALSE(mDriver.state.directionForward);
         ASSERT_EQ(mDriver.state.pwmPulseHistoryNs.size(), 1U);
-        EXPECT_EQ(mDriver.state.pwmPulseHistoryNs[0], 3300U); // 110% power -> 33% of 10000 ns
+        EXPECT_EQ(mDriver.state.pwmPulseHistoryNs[0], 4510U); // 110% power -> 45.1% of 10000 ns
 
         runUntilTimerStops(motor);
         waitForCompletion();

@@ -198,6 +198,7 @@
 		operation-mode = <TMAG5273_DT_OPER_MODE_STANDBY>;
 		angle-magnitude-axis = <TMAG5273_DT_ANGLE_MAG_XZ>;
 		average-mode = <TMAG5273_DT_AVERAGING_32X>;
+		temperature;
 	};
 	
 	tmag5273_top: tmag5273@78 {
@@ -207,6 +208,7 @@
 		operation-mode = <TMAG5273_DT_OPER_MODE_STANDBY>;
 		angle-magnitude-axis = <TMAG5273_DT_ANGLE_MAG_XZ>;
 		average-mode = <TMAG5273_DT_AVERAGING_32X>;
+		temperature;
 	};
 };
 
