@@ -18,6 +18,7 @@ namespace PosSensorMath
 {
     constexpr float GAUSS_OFFSET = 2000.0f;
     constexpr float GAUSS_SCALE = 10.0f;
+    constexpr float SOFT_NORM_RADIUS_GAUSS = 100.0f;
     constexpr uint16_t SCALED_MAX = 40000;
     constexpr int32_t MICRO_GAUSS_PER_GAUSS = 1000000;
 
@@ -45,7 +46,8 @@ namespace PosSensorMath
 
     /**
      * @brief Estimates plunger position from a LUT using nearest-point lookup followed
-     *        by clamped orthogonal projection onto adjacent LUT segments.
+     *        by clamped orthogonal projection onto adjacent LUT segments in soft-normalized
+     *        per-sensor 2D vector space f(b) = b / (||b|| + R0) for radial/thermal robustness.
      */
     std::optional<float> interpolateLUTPosition(const PosSensorReading *lut, size_t size,
                                                 const PosSensorReading &sample);

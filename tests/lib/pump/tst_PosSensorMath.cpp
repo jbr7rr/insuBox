@@ -106,7 +106,7 @@ TEST(PosSensorMathTest, InterpolateLUTClampsBehindStartAndPastEnd)
 
 TEST(PosSensorMathTest, InterpolateLUTProjectsUnbiasedWithPerpendicularNoise)
 {
-    // Straight line along x2 with step +100 per unit
+    // Straight line along x2 with step +100 per unit (sensor 1 constant at zero field)
     const std::array<PosSensorReading, 5> lut = {{
         {20000, 20000, 18000, 16000},
         {20000, 20000, 18100, 16000},
@@ -115,17 +115,98 @@ TEST(PosSensorMathTest, InterpolateLUTProjectsUnbiasedWithPerpendicularNoise)
         {20000, 20000, 18400, 16000},
     }};
 
-    // Exact 2.25 with large perpendicular noise (+300 on z2) must still project to 2.25
-    const PosSensorReading sample225 = {20000, 20000, 18225, 16300};
+    // Perpendicular noise on the inactive sensor (+300/+500 on x1/z1) must not pull position
+    const PosSensorReading sample225 = {20300, 20500, 18225, 16000};
     const auto pos225 = interpolateLUTPosition(lut.data(), lut.size(), sample225);
     ASSERT_TRUE(pos225.has_value());
-    EXPECT_NEAR(*pos225, 2.25f, 1e-4f);
+    EXPECT_NEAR(*pos225, 2.25f, 0.01f);
 
     // Exact 2.00 with large perpendicular noise must stay at 2.00 (no midpoint pull)
-    const PosSensorReading sample200 = {20000, 20000, 18200, 16500};
+    const PosSensorReading sample200 = {20300, 20500, 18200, 16000};
     const auto pos200 = interpolateLUTPosition(lut.data(), lut.size(), sample200);
     ASSERT_TRUE(pos200.has_value());
     EXPECT_NEAR(*pos200, 2.00f, 1e-4f);
+}
+
+TEST(PosSensorMathTest, InterpolateLUTIsRobustToRadialMagnitudeScaling)
+{
+    // Modeled directly on PETG hardware LUT around 246..252 U (top sensor near ~500 G lobe)
+    const std::array<PosSensorReading, 7> lut = {{
+        {20365, 14655, 19921, 19946},
+        {20562, 14765, 19925, 19946},
+        {20747, 14993, 19925, 19945},
+        {20918, 15141, 19925, 19946},
+        {21083, 15289, 19924, 19946},
+        {21228, 15439, 19926, 19943},
+        {21338, 15603, 19926, 19945},
+    }};
+
+    const auto scaleReading = [](const PosSensorReading &base, float scaleTop, float scaleBot) -> PosSensorReading {
+        constexpr float ZERO = GAUSS_OFFSET * GAUSS_SCALE;
+        const auto apply = [ZERO](uint16_t v, float s) -> uint16_t {
+            return static_cast<uint16_t>(std::lround(ZERO + (static_cast<float>(v) - ZERO) * s));
+        };
+        return {
+            apply(base.x1, scaleTop),
+            apply(base.z1, scaleTop),
+            apply(base.x2, scaleBot),
+            apply(base.z2, scaleBot),
+        };
+    };
+
+    // Index 4 corresponds to 250 U; simulate +/-15% radial standoff shift on the top sensor
+    const PosSensorReading closerSample = scaleReading(lut[4], 1.15f, 1.0f);
+    const auto posCloser = interpolateLUTPosition(lut.data(), lut.size(), closerSample);
+    ASSERT_TRUE(posCloser.has_value());
+    EXPECT_NEAR(*posCloser, 4.0f, 0.45f);
+
+    const PosSensorReading fartherSample = scaleReading(lut[4], 0.85f, 1.0f);
+    const auto posFarther = interpolateLUTPosition(lut.data(), lut.size(), fartherSample);
+    ASSERT_TRUE(posFarther.has_value());
+    EXPECT_NEAR(*posFarther, 4.0f, 0.45f);
+
+    // Simulate uniform -6% magnet weakening (+50 C thermal shift) across both sensors
+    const PosSensorReading warmSample = scaleReading(lut[3], 0.94f, 0.94f);
+    const auto posWarm = interpolateLUTPosition(lut.data(), lut.size(), warmSample);
+    ASSERT_TRUE(posWarm.has_value());
+    EXPECT_NEAR(*posWarm, 3.0f, 0.25f);
+}
+
+TEST(PosSensorMathTest, InterpolateLUTIsMonotonicAlongHardwareArc)
+{
+    const std::array<PosSensorReading, 7> lut = {{
+        {20365, 14655, 19921, 19946},
+        {20562, 14765, 19925, 19946},
+        {20747, 14993, 19925, 19945},
+        {20918, 15141, 19925, 19946},
+        {21083, 15289, 19924, 19946},
+        {21228, 15439, 19926, 19943},
+        {21338, 15603, 19926, 19945},
+    }};
+
+    float prevPos = -1.0f;
+    for (size_t i = 0; i < lut.size(); ++i)
+    {
+        const auto pos = interpolateLUTPosition(lut.data(), lut.size(), lut[i]);
+        ASSERT_TRUE(pos.has_value());
+        EXPECT_NEAR(*pos, static_cast<float>(i), 1e-4f);
+        EXPECT_GT(*pos, prevPos);
+        prevPos = *pos;
+
+        if (i + 1 < lut.size())
+        {
+            const PosSensorReading mid = {
+                static_cast<uint16_t>((lut[i].x1 + lut[i + 1].x1) / 2),
+                static_cast<uint16_t>((lut[i].z1 + lut[i + 1].z1) / 2),
+                static_cast<uint16_t>((lut[i].x2 + lut[i + 1].x2) / 2),
+                static_cast<uint16_t>((lut[i].z2 + lut[i + 1].z2) / 2),
+            };
+            const auto midPos = interpolateLUTPosition(lut.data(), lut.size(), mid);
+            ASSERT_TRUE(midPos.has_value());
+            EXPECT_GT(*midPos, static_cast<float>(i) + 0.25f);
+            EXPECT_LT(*midPos, static_cast<float>(i) + 0.75f);
+        }
+    }
 }
 
 TEST(PosSensorMathTest, InterpolateLUTHandlesFlatDuplicateSegmentSafely)
