@@ -17,7 +17,16 @@ using namespace ::testing;
 namespace
 {
     constexpr uint32_t EXPECTED_PRIME_VREF_PULSE_NS = (60U * 41U * 10000U) / 10000U; // 60% power
-    constexpr uint32_t EXPECTED_PRIME_TARGET_INTERVAL_NS = 750000U + ((15000000U - 750000U) * (100U - 90U)) / 100U;
+#ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_M3_1_298
+    constexpr uint32_t EXPECTED_PRIME_INTERVAL_MAX_NS = 15000000U;
+#elif defined(CONFIG_IB_PUMP_INSUBOX_MOTOR_M3_1_50)
+    constexpr uint32_t EXPECTED_PRIME_INTERVAL_MAX_NS = 90000000U;
+#else
+#error "No motor configuration selected"
+#endif
+    constexpr uint32_t EXPECTED_PRIME_TARGET_INTERVAL_NS =
+        750000U +
+        static_cast<uint32_t>((static_cast<uint64_t>(EXPECTED_PRIME_INTERVAL_MAX_NS - 750000U) * (100U - 90U)) / 100U);
 
     class TestableInsuBoxDevice : public InsuBoxDevice
     {
@@ -131,9 +140,9 @@ TEST_F(InsuBoxDevicePrimeTest, ManualStopMidStepSettlesAndSyncsPosition)
     runOneMotorStep(device);
     runOneMotorStep(device);
 
-    // Start step 3 and stop mid-step after 400 pulses
+    // Start step 3 and stop mid-step after 50 pulses (mid-step for both 1:298 and 1:50)
     ASSERT_EQ(mTimer.waitForStart(500), 0);
-    for (uint32_t i = 0; i < 400U && mTimer.state.running; ++i)
+    for (uint32_t i = 0; i < 50U && mTimer.state.running; ++i)
     {
         device.tickStep();
     }
@@ -237,7 +246,7 @@ TEST_F(InsuBoxDevicePrimeTest, SkipsMotorSyncWhenStoppedAtClampedZero)
 
     const auto pos = device.getMotorPosition();
     ASSERT_TRUE(pos.has_value());
-    EXPECT_NEAR(pos.value(), 2.0f, 0.01f);
+    EXPECT_NEAR(pos.value(), 2.0f, 0.02f);
 }
 
 TEST_F(InsuBoxDevicePrimeTest, StallGuardStopsAfterTwoConsecutiveLowDeltas)

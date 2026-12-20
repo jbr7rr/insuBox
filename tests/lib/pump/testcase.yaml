@@ -5,3 +5,7 @@ common:
 tests:
   lib.pump:
     harness: gtest
+  lib.pump.motor_1_50:
+    harness: gtest
+    extra_configs:
+      - CONFIG_IB_PUMP_INSUBOX_MOTOR_M3_1_50=y

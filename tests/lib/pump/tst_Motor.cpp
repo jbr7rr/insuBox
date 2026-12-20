@@ -16,18 +16,31 @@ using namespace ::testing;
 
 namespace
 {
-    constexpr int STEPS_PER_UNIT_1_298 = 1090;
-    constexpr int INDEXER_CYCLE_STEPS = 4 * static_cast<int>(microstepDivisor(MicrostepMode::Full));
+#ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_M3_1_298
+    constexpr int STEPS_PER_UNIT = 1090;
+    constexpr int32_t EXPECTED_ONE_UNIT_STEPS = 1092;
     constexpr uint32_t INTERVAL_MIN_NS = 750000U;
     constexpr uint32_t INTERVAL_MAX_NS = 15000000U;
     constexpr uint32_t RAMP_START_INTERVAL_NS = 4U * INTERVAL_MIN_NS;
+    constexpr bool INVERT_DIRECTION = false;
+#elif defined(CONFIG_IB_PUMP_INSUBOX_MOTOR_M3_1_50)
+    constexpr int STEPS_PER_UNIT = 187;
+    constexpr int32_t EXPECTED_ONE_UNIT_STEPS = 188;
+    constexpr uint32_t INTERVAL_MIN_NS = 750000U;
+    constexpr uint32_t INTERVAL_MAX_NS = 90000000U;
+    constexpr uint32_t RAMP_START_INTERVAL_NS = 50000000U;
+    constexpr bool INVERT_DIRECTION = true;
+#else
+#error "No motor configuration selected"
+#endif
+    constexpr int INDEXER_CYCLE_STEPS = 4 * static_cast<int>(microstepDivisor(MicrostepMode::Full));
     constexpr uint32_t RAMP_MAX_STEPS = 160U * microstepDivisor(MicrostepMode::Full);
 
     K_THREAD_STACK_DEFINE(sCustomWorkqStack, 4096);
 
     int32_t expectedAlignedSteps(float units)
     {
-        const double rawCycles = (static_cast<double>(units) * STEPS_PER_UNIT_1_298) / INDEXER_CYCLE_STEPS;
+        const double rawCycles = (static_cast<double>(units) * STEPS_PER_UNIT) / INDEXER_CYCLE_STEPS;
         return static_cast<int32_t>(std::llround(rawCycles)) * INDEXER_CYCLE_STEPS;
     }
 
@@ -137,7 +150,7 @@ namespace
     TEST_F(MotorTest, SetPosition_Should_AlignToIndexerCycleAndPersistAcrossReinstantiation)
     {
         const int32_t expectedSteps = expectedAlignedSteps(42.5f);
-        const float expectedPos = static_cast<float>(expectedSteps) / STEPS_PER_UNIT_1_298;
+        const float expectedPos = static_cast<float>(expectedSteps) / STEPS_PER_UNIT;
         ASSERT_EQ(expectedSteps % INDEXER_CYCLE_STEPS, 0);
 
         {
@@ -228,7 +241,6 @@ namespace
         });
 
         const float targets[] = {1.0f, 2.0f, 3.0f, -0.25f, 5.0f};
-        const int32_t expectedStepPositions[] = {1092, 2180, 3272, -272, 5452};
 
         for (size_t i = 0; i < 5; ++i)
         {
@@ -237,7 +249,8 @@ namespace
             runUntilTimerStops(motor);
             waitForCompletion();
 
-            EXPECT_EQ(mDriver.state.signedStepCount, expectedStepPositions[i]);
+            const int32_t expectedStepPos = expectedAlignedSteps(targets[i]);
+            EXPECT_EQ(mDriver.state.signedStepCount, INVERT_DIRECTION ? -expectedStepPos : expectedStepPos);
             EXPECT_EQ(mDriver.state.signedStepCount % INDEXER_CYCLE_STEPS, 0);
         }
     }
@@ -258,8 +271,10 @@ namespace
 
         const auto events = mEventLog.snapshot();
         const std::vector<std::string> expectedSequence = {
-            "setVrefPwm(10000,4100)", "setDirection(true)", "setSleep(false)", "setEnable(true)",
-            "isFaultActive",          "enableFaultIrq",     "isFaultActive",   "timer.start",
+            "setVrefPwm(10000,4100)", INVERT_DIRECTION ? "setDirection(false)" : "setDirection(true)",
+            "setSleep(false)",        "setEnable(true)",
+            "isFaultActive",          "enableFaultIrq",
+            "isFaultActive",          "timer.start",
         };
         EXPECT_EQ(events, expectedSequence);
 
@@ -370,22 +385,25 @@ namespace
         ASSERT_EQ(motor.setPosition(0.0f), 0);
 
         const int32_t expectedSteps = expectedAlignedSteps(1.0f);
-        ASSERT_EQ(expectedSteps, 1092);
-        const float expectedPos = static_cast<float>(expectedSteps) / STEPS_PER_UNIT_1_298;
+        ASSERT_EQ(expectedSteps, EXPECTED_ONE_UNIT_STEPS);
+        const float expectedPos = static_cast<float>(expectedSteps) / STEPS_PER_UNIT;
 
         EXPECT_CALL(mCallback,
                     onMotorCompleted(FloatNear(expectedPos, 0.001f), FloatNear(expectedPos, 0.001f), false, false))
             .WillOnce([this]() { k_sem_give(&mDoneSem); });
 
-        ASSERT_EQ(motor.deliver(1.0f, 80, 100), 0);
+        // Speed 40 stays below RAMP_START_INTERVAL_NS on both 1:298 and 1:50 configs.
+        ASSERT_EQ(motor.deliver(1.0f, 40, 100), 0);
         waitForTimerStart();
         runUntilTimerStops(motor);
         waitForCompletion();
 
         EXPECT_EQ(mDriver.state.stepPulseCount, static_cast<uint32_t>(expectedSteps));
-        EXPECT_EQ(mDriver.state.signedStepCount, expectedSteps);
+        EXPECT_EQ(mDriver.state.signedStepCount, INVERT_DIRECTION ? -expectedSteps : expectedSteps);
 
-        const uint32_t expectedInterval = INTERVAL_MIN_NS + ((INTERVAL_MAX_NS - INTERVAL_MIN_NS) * 20U) / 100U;
+        const uint32_t expectedInterval =
+            INTERVAL_MIN_NS +
+            static_cast<uint32_t>((static_cast<uint64_t>(INTERVAL_MAX_NS - INTERVAL_MIN_NS) * 60U) / 100U);
         const auto &intervals = mTimer.state.intervalHistoryNs;
         ASSERT_EQ(intervals.size(), static_cast<size_t>(expectedSteps));
         for (uint32_t interval : intervals)
@@ -405,9 +423,10 @@ namespace
         expectDriverShutdown();
 
         // Verify persisted in NVS
+        const float expectedReloadedPos = static_cast<float>(expectedAlignedSteps(expectedPos)) / STEPS_PER_UNIT;
         Motor reloaded{mCallback, mDriver, mTimer};
         ASSERT_TRUE(reloaded.getPosition().has_value());
-        EXPECT_NEAR(reloaded.getPosition().value(), expectedPos, 0.001f);
+        EXPECT_NEAR(reloaded.getPosition().value(), expectedReloadedPos, 0.001f);
     }
 
     TEST_F(MotorTest, MoveToPosition_HighSpeed_Should_RampSmoothlyPerStepToTargetInterval)
@@ -420,7 +439,7 @@ namespace
 
         ASSERT_EQ(motor.moveToPosition(9.0f, 100, 110), 0);
         waitForTimerStart();
-        EXPECT_FALSE(mDriver.state.directionForward);
+        EXPECT_EQ(mDriver.state.directionForward, INVERT_DIRECTION);
         ASSERT_EQ(mDriver.state.pwmPulseHistoryNs.size(), 1U);
         EXPECT_EQ(mDriver.state.pwmPulseHistoryNs[0], 4510U); // 110% power -> 45.1% of 10000 ns
 
@@ -490,7 +509,7 @@ namespace
 
         const int32_t expectedSteps = expectedAlignedSteps(0.05f); // 56 steps < 160 ramp steps
         ASSERT_LT(static_cast<uint32_t>(expectedSteps), RAMP_MAX_STEPS);
-        const float expectedPos = static_cast<float>(expectedSteps) / STEPS_PER_UNIT_1_298;
+        const float expectedPos = static_cast<float>(expectedSteps) / STEPS_PER_UNIT;
 
         EXPECT_CALL(mCallback,
                     onMotorCompleted(FloatNear(expectedPos, 0.001f), FloatNear(expectedPos, 0.001f), false, false))
@@ -525,8 +544,8 @@ namespace
             tickStep(motor);
         }
 
-        const float expectedNewPos = static_cast<float>(initialSteps - STEPS_TAKEN) / STEPS_PER_UNIT_1_298;
-        const float expectedDelivered = expectedNewPos - (static_cast<float>(initialSteps) / STEPS_PER_UNIT_1_298);
+        const float expectedNewPos = static_cast<float>(initialSteps - STEPS_TAKEN) / STEPS_PER_UNIT;
+        const float expectedDelivered = expectedNewPos - (static_cast<float>(initialSteps) / STEPS_PER_UNIT);
 
         EXPECT_CALL(mCallback, onMotorCompleted(FloatNear(expectedDelivered, 0.001f), FloatNear(expectedNewPos, 0.001f),
                                                 true, false))
@@ -561,7 +580,7 @@ namespace
             tickStep(motor);
         }
         const uint32_t pulsesBeforeFault = mDriver.state.stepPulseCount;
-        const float expectedPos = static_cast<float>(initialSteps - STEPS_BEFORE_FAULT) / STEPS_PER_UNIT_1_298;
+        const float expectedPos = static_cast<float>(initialSteps - STEPS_BEFORE_FAULT) / STEPS_PER_UNIT;
         const float expectedDelivered = expectedPos - preMovePos;
 
         EXPECT_CALL(mCallback,
@@ -584,7 +603,7 @@ namespace
 
         // NVS persists the actual pulsed position; reload re-aligns to the nearest 4-step
         // indexer boundary (<= 2 full steps ~= 0.002 U).
-        const float expectedReloadedPos = static_cast<float>(expectedAlignedSteps(expectedPos)) / STEPS_PER_UNIT_1_298;
+        const float expectedReloadedPos = static_cast<float>(expectedAlignedSteps(expectedPos)) / STEPS_PER_UNIT;
         Motor reloaded{mCallback, mDriver, mTimer};
         ASSERT_TRUE(reloaded.getPosition().has_value());
         EXPECT_NEAR(reloaded.getPosition().value(), expectedReloadedPos, 0.001f);
@@ -653,7 +672,7 @@ namespace
         mTimer.state.scheduleNextErr = -EIO;
         mTimer.state.scheduleNextFailAtCall = static_cast<uint32_t>(FAIL_AT_CALL);
 
-        const float expectedPos = static_cast<float>(initialSteps + FAIL_AT_CALL) / STEPS_PER_UNIT_1_298;
+        const float expectedPos = static_cast<float>(initialSteps + FAIL_AT_CALL) / STEPS_PER_UNIT;
         const float expectedDelivered = expectedPos - preMovePos;
         EXPECT_CALL(mCallback,
                     onMotorCompleted(FloatNear(expectedDelivered, 0.001f), FloatNear(expectedPos, 0.001f), false, true))
@@ -668,9 +687,10 @@ namespace
         ASSERT_TRUE(motor.getPosition().has_value());
         EXPECT_NEAR(motor.getPosition().value(), expectedPos, 0.001f);
 
+        const float expectedReloadedPos = static_cast<float>(expectedAlignedSteps(expectedPos)) / STEPS_PER_UNIT;
         Motor reloaded{mCallback, mDriver, mTimer};
         ASSERT_TRUE(reloaded.getPosition().has_value());
-        EXPECT_NEAR(reloaded.getPosition().value(), expectedPos, 0.001f);
+        EXPECT_NEAR(reloaded.getPosition().value(), expectedReloadedPos, 0.001f);
     }
 
     TEST_F(MotorTest, Destructor_Should_StopTimerDisableDriverAndCancelPendingWorkSafely)
@@ -750,7 +770,7 @@ namespace
         waitForCompletion();
 
         ASSERT_GE(mDriver.state.lastDisableTimestampMs, finishTs);
-        EXPECT_GE(mDriver.state.lastDisableTimestampMs - finishTs, 20);
+        EXPECT_GE(mDriver.state.lastDisableTimestampMs - finishTs, Motor::DRIVER_HOLD_TIME_MS - 5);
         expectDriverShutdown();
     }
 
@@ -769,7 +789,28 @@ namespace
         waitForCompletion();
 
         ASSERT_GE(mDriver.state.lastDisableTimestampMs, stopTs);
-        EXPECT_LT(mDriver.state.lastDisableTimestampMs - stopTs, 15);
+        EXPECT_LT(mDriver.state.lastDisableTimestampMs - stopTs, Motor::DRIVER_HOLD_TIME_MS / 2);
+        expectDriverShutdown();
+    }
+
+    TEST_F(MotorTest, FaultDuringHold_Should_DisableImmediatelyAndReportFault)
+    {
+        Motor motor{mCallback, mDriver, mTimer};
+        ASSERT_EQ(motor.setPosition(0.0f), 0);
+
+        EXPECT_CALL(mCallback, onMotorCompleted(_, _, false, true)).WillOnce([this]() { k_sem_give(&mDoneSem); });
+
+        ASSERT_EQ(motor.deliver(0.05f, 90, 100), 0);
+        waitForTimerStart();
+        runUntilTimerStops(motor);
+
+        // Trigger a driver fault during the end-of-move coil hold window.
+        const int64_t faultTs = k_uptime_get();
+        triggerFault(motor);
+        waitForCompletion();
+
+        ASSERT_GE(mDriver.state.lastDisableTimestampMs, faultTs);
+        EXPECT_LT(mDriver.state.lastDisableTimestampMs - faultTs, Motor::DRIVER_HOLD_TIME_MS / 2);
         expectDriverShutdown();
     }
 

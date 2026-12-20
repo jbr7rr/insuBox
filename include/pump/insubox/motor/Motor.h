@@ -19,6 +19,8 @@ public:
 class Motor
 {
 public:
+    static constexpr int DRIVER_HOLD_TIME_MS = 25;
+
 #ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_DRV8428
     explicit Motor(IMotorCallback &callback, struct k_work_q &workQueue = k_sys_work_q);
 #endif
@@ -92,7 +94,7 @@ private:
     struct CompletionWork
     {
         Motor *motor;
-        struct k_work work;
+        struct k_work_delayable work;
     };
 
     IMotorCallback &mCallback;
@@ -128,7 +130,7 @@ private:
     int setVref(uint8_t powerPct);
     uint32_t computeInitialIntervalAndRamp(uint8_t speed);
     uint32_t computeNextRampInterval();
-    int submitCompletionWork();
+    int submitCompletionWork(k_timeout_t delay = K_NO_WAIT);
     void finishFromIsrLocked(CompletionReason reason, k_spinlock_key_t key);
     void settleTask();
     void completionTask();

@@ -31,7 +31,10 @@ namespace
 #elif defined(CONFIG_IB_PUMP_INSUBOX_MOTOR_M3_1_50)
     // 1:50 gearbox config (same GM12-15BY stepper rotor, ~6x faster linear travel,
     // opposite output shaft rotation relative to 1:298 due to gearbox stage parity).
-    // Start ramp from 20 Hz (50 ms) to avoid startup slip under 6x higher reflected plunger load.
+    // Start ramp from 20 Hz (50 ms) to avoid startup slip under 6x higher reflected plunger load;
+    // RAMP_MAX_STEPS (160 full steps) is intentionally shared with 1:298 (verified loaded to 40% power at speed 100).
+    // Note: 4-full-step indexer cycle quantization at 187 full steps/U gives ~0.0214 U per step (+/-0.0107 U rounding),
+    // so requests below ~0.0107 U quantize to 0 steps and return -EINVAL.
     constexpr uint32_t INTERVAL_MAX_NS = 90000000U / MICRO_STEP_VALUE;
     constexpr uint32_t INTERVAL_MIN_NS = 750000U / MICRO_STEP_VALUE;
     constexpr uint32_t RAMP_START_INTERVAL_NS = 50000000U / MICRO_STEP_VALUE;
@@ -56,16 +59,12 @@ namespace
     // Also covers DRV8428 t_WAKE (1.2 ms), H-bridge enable (~100 us), and EN/nFAULT RC (10 us).
     constexpr int DRIVER_SETTLE_TIME_MS = 25;
 
-    // Hold coils energized briefly after the final step pulse on normal completion so the rotor
-    // finishes settling onto the 45 deg home phase before nSLEEP cuts power (prevents losing
-    // 1 electrical cycle / 4 full steps per stop at higher step rates).
-    constexpr int DRIVER_HOLD_TIME_MS = 25;
-
     // DRV8428 resets its internal indexer to the 45 deg home state whenever nSLEEP goes low.
     // Aligning commanded steps and target positions to a full 4-full-step electrical cycle
     // prevents systematic +/-1 full-step rotor slip on every wake-up during normal moves.
     // Note: a mid-move stop() or fault preserves the exact pulsed step count (up to +/-2 full
-    // steps, ~0.002 U, off the 4-step boundary) until re-aligned by moveToPosition() or setPosition().
+    // steps — ~0.002 U on 1:298, ~0.011 U on 1:50 — off the 4-step boundary) until re-aligned
+    // by moveToPosition() or setPosition().
     constexpr int32_t INDEXER_CYCLE_STEPS = 4 * static_cast<int32_t>(MICRO_STEP_VALUE);
     static_assert(INDEXER_CYCLE_STEPS > 0, "Indexer cycle step count must be positive");
     static_assert(INTERVAL_MAX_NS > INTERVAL_MIN_NS, "INTERVAL_MAX_NS must exceed INTERVAL_MIN_NS");
@@ -166,12 +165,12 @@ void Motor::initWorkItems()
     });
 
     mCompletionWork.motor = this;
-    k_work_init(&mCompletionWork.work, [](struct k_work *work) {
+    k_work_init_delayable(&mCompletionWork.work, [](struct k_work *work) {
         if (work == nullptr)
         {
             return;
         }
-        CompletionWork *completionWork = CONTAINER_OF(work, CompletionWork, work);
+        CompletionWork *completionWork = CONTAINER_OF(k_work_delayable_from_work(work), CompletionWork, work);
         if (completionWork->motor != nullptr)
         {
             completionWork->motor->completionTask();
@@ -204,7 +203,7 @@ Motor::~Motor()
     }
 
     struct k_work_sync completionSync = {};
-    (void)k_work_cancel_sync(&mCompletionWork.work, &completionSync);
+    (void)k_work_cancel_delayable_sync(&mCompletionWork.work, &completionSync);
 }
 
 int Motor::deliver(float units, uint8_t speed, uint8_t powerPct)
@@ -480,12 +479,12 @@ int Motor::checkFaultAndArmIrq()
     return 0;
 }
 
-int Motor::submitCompletionWork()
+int Motor::submitCompletionWork(k_timeout_t delay)
 {
-    const int submitErr = k_work_submit_to_queue(&mWorkQueue, &mCompletionWork.work);
+    const int submitErr = k_work_reschedule_for_queue(&mWorkQueue, &mCompletionWork.work, delay);
     if (submitErr < 0)
     {
-        LOG_ERR("Failed to submit completion work: %d", submitErr);
+        LOG_ERR("Failed to schedule completion work: %d", submitErr);
         k_spinlock_key_t key = k_spin_lock(&mLock);
         const bool shouldDisable = mDriverEnergized;
         mDriverEnergized = false;
@@ -664,8 +663,11 @@ void Motor::finishFromIsrLocked(CompletionReason reason, k_spinlock_key_t key)
     (void)mTimer.stop();
     mState = MotionState::Completing;
     mReason = reason;
+    // Hold coils energized briefly on normal completion so the rotor settles onto the 45 deg
+    // home phase before nSLEEP cuts power (prevents losing 1 electrical cycle / 4 full steps).
+    const k_timeout_t delay = (reason == CompletionReason::Completed) ? K_MSEC(DRIVER_HOLD_TIME_MS) : K_NO_WAIT;
     k_spin_unlock(&mLock, key);
-    (void)k_work_submit_to_queue(&mWorkQueue, &mCompletionWork.work);
+    (void)k_work_reschedule_for_queue(&mWorkQueue, &mCompletionWork.work, delay);
 }
 
 // Runs in hardware counter alarm ISR context: only non-sleeping ISR-safe primitives
@@ -717,6 +719,14 @@ void Motor::onDriverFault()
         return;
     }
 
+    if (mState == MotionState::Completing && mReason == CompletionReason::Completed)
+    {
+        mReason = CompletionReason::Fault;
+        k_spin_unlock(&mLock, key);
+        (void)k_work_reschedule_for_queue(&mWorkQueue, &mCompletionWork.work, K_NO_WAIT);
+        return;
+    }
+
     if (mState != MotionState::Moving)
     {
         k_spin_unlock(&mLock, key);
@@ -726,7 +736,7 @@ void Motor::onDriverFault()
     mState = MotionState::Completing;
     mReason = CompletionReason::Fault;
     k_spin_unlock(&mLock, key);
-    (void)k_work_submit_to_queue(&mWorkQueue, &mCompletionWork.work);
+    (void)k_work_reschedule_for_queue(&mWorkQueue, &mCompletionWork.work, K_NO_WAIT);
 }
 
 void Motor::completionTask()
@@ -738,7 +748,6 @@ void Motor::completionTask()
         return;
     }
 
-    const CompletionReason reason = mReason;
     const int32_t actualSteps = mActualSteps;
     const int32_t preMoveSteps = mPreMoveSteps;
     const bool shouldDisableDriver = mDriverEnergized;
@@ -747,14 +756,9 @@ void Motor::completionTask()
 
     if (shouldDisableDriver)
     {
-        if (reason == CompletionReason::Completed)
-        {
-            k_sleep(K_MSEC(DRIVER_HOLD_TIME_MS));
-        }
         disableDriver();
     }
 
-    const bool isError = (reason == CompletionReason::Fault || reason == CompletionReason::TimerError);
     const bool positionChanged = (actualSteps != preMoveSteps);
     const float newPosition = positionChanged ? (static_cast<float>(actualSteps) / STEPS_PER_UNIT) : previousPosition;
     if (positionChanged)
@@ -768,6 +772,9 @@ void Motor::completionTask()
         k_spin_unlock(&mLock, key);
         return;
     }
+    // Re-read mReason after disableDriver() has masked the fault IRQ so any fault that fired
+    // during the hold window or immediately before disableDriver() is never dropped.
+    const CompletionReason finalReason = mReason;
     // Preserve mActualSteps even on fault/timer error so delivered insulin and plunger
     // position stay a conservative upper bound for IOB and reservoir tracking.
     if (positionChanged)
@@ -780,14 +787,15 @@ void Motor::completionTask()
     mReason = CompletionReason::None;
     k_spin_unlock(&mLock, key);
 
+    const bool isError = (finalReason == CompletionReason::Fault || finalReason == CompletionReason::TimerError);
     const float delivered = positionChanged ? (newPosition - previousPosition) : 0.0f;
     if (isError)
     {
         LOG_ERR("Motor move aborted due to %s (delivered=%.4f U, position=%.4f U)",
-                (reason == CompletionReason::Fault) ? "driver fault" : "timer error", static_cast<double>(delivered),
-                static_cast<double>(newPosition));
+                (finalReason == CompletionReason::Fault) ? "driver fault" : "timer error",
+                static_cast<double>(delivered), static_cast<double>(newPosition));
     }
-    mCallback.onMotorCompleted(delivered, newPosition, reason == CompletionReason::Stopped, isError);
+    mCallback.onMotorCompleted(delivered, newPosition, finalReason == CompletionReason::Stopped, isError);
 }
 
 int Motor::loadCb(const char *key, size_t len, settings_read_cb readCb, void *cbArg)
