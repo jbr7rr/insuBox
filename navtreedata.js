@@ -105,7 +105,7 @@ var NAVTREE =
       [ "Class Members", "functions.html", [
         [ "All", "functions.html", "functions_dup" ],
         [ "Functions", "functions_func.html", "functions_func" ],
-        [ "Variables", "functions_vars.html", null ],
+        [ "Variables", "functions_vars.html", "functions_vars" ],
         [ "Typedefs", "functions_type.html", null ],
         [ "Enumerations", "functions_enum.html", null ]
       ] ]
@@ -130,7 +130,7 @@ var NAVTREEINDEX =
 "Tunes_8h.html#adfbdbc36baee852981842d731e0ccf6da6b8a70ca62134f8c0e4be1a7a731545c",
 "classIInsulinDeliveryDeviceCallback.html#a7c51d43dd37f2b0e55a5c613f89c00c6",
 "functions_d.html",
-"tests_2lib_2hmi_2src_2main_8cpp.html#a840291bc02cba5474a4cb46a9b9566fe"
+"structSFloatTestParams.html"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

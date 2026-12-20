@@ -26,10 +26,11 @@ var searchData=
   ['dispatchevent_23',['dispatchEvent',['../classShellService.html#a4dabb68f8fe85ab6e7cc0cbb353f9fe1',1,'ShellService']]],
   ['documentation_24',['InsuBox Documentation',['../index.html',1,'']]],
   ['driver_25',['driver',['../structDrv8428Driver_1_1FaultCallback.html#a3439b6e36d7b251e70450540287db0e5',1,'Drv8428Driver::FaultCallback']]],
-  ['drv8428_5fdt_5fconfig_5fget_26',['DRV8428_DT_CONFIG_GET',['../Drv8428Driver_8h.html#adb42088bf03aea83488e8b021f2048a7',1,'Drv8428Driver.h']]],
-  ['drv8428config_27',['Drv8428Config',['../structDrv8428Config.html',1,'']]],
-  ['drv8428driver_28',['Drv8428Driver',['../classDrv8428Driver.html',1,'Drv8428Driver'],['../classDrv8428Driver.html#a341b957332488f3b3b9cee9bba051f8d',1,'Drv8428Driver::Drv8428Driver()']]],
-  ['drv8428driver_2ecpp_29',['Drv8428Driver.cpp',['../Drv8428Driver_8cpp.html',1,'']]],
-  ['drv8428driver_2eh_30',['Drv8428Driver.h',['../Drv8428Driver_8h.html',1,'']]],
-  ['duration_5fms_31',['duration_ms',['../structTune.html#a953dba9b28db590e7aff27aae0e35643',1,'Tune']]]
+  ['driver_5fhold_5ftime_5fms_26',['DRIVER_HOLD_TIME_MS',['../classMotor.html#a174cfbf0c2f9a370a4c996905ddb2907',1,'Motor']]],
+  ['drv8428_5fdt_5fconfig_5fget_27',['DRV8428_DT_CONFIG_GET',['../Drv8428Driver_8h.html#adb42088bf03aea83488e8b021f2048a7',1,'Drv8428Driver.h']]],
+  ['drv8428config_28',['Drv8428Config',['../structDrv8428Config.html',1,'']]],
+  ['drv8428driver_29',['Drv8428Driver',['../classDrv8428Driver.html',1,'Drv8428Driver'],['../classDrv8428Driver.html#a341b957332488f3b3b9cee9bba051f8d',1,'Drv8428Driver::Drv8428Driver()']]],
+  ['drv8428driver_2ecpp_30',['Drv8428Driver.cpp',['../Drv8428Driver_8cpp.html',1,'']]],
+  ['drv8428driver_2eh_31',['Drv8428Driver.h',['../Drv8428Driver_8h.html',1,'']]],
+  ['duration_5fms_32',['duration_ms',['../structTune.html#a953dba9b28db590e7aff27aae0e35643',1,'Tune']]]
 ];

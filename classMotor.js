@@ -36,7 +36,7 @@ var classMotor =
     [ "setVref", "classMotor.html#a1c5ca23b79658d4ff2c47ea3fe8b5c1c", null ],
     [ "startMove", "classMotor.html#aeca43bb63cb8e4995ffb090c64d43b9b", null ],
     [ "stop", "classMotor.html#a015fd5308d4d27e5dcf7f9ea3d5c03f6", null ],
-    [ "submitCompletionWork", "classMotor.html#a6ed240d0a0ef18a2d7736183d25a34c5", null ],
+    [ "submitCompletionWork", "classMotor.html#ad342f04da31ed4bcde0499ffd24dec62", null ],
     [ "wakeAndEnableDriver", "classMotor.html#a429861e8a7dda758ccf45566e3a4ae39", null ],
     [ "mActualSteps", "classMotor.html#aa747b41acdfbc000a72b0ebd3fc7dcb3", null ],
     [ "mCallback", "classMotor.html#a78e13927f43a67ac92dec9d0ec33cc50", null ],

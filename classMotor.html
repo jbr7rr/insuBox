@@ -135,6 +135,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ad5c23866a3a26a45788eeec510a71475" id="r_ad5c23866a3a26a45788eeec510a71475"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad5c23866a3a26a45788eeec510a71475">onStepTimerTick</a> ()</td></tr>
 <tr class="memitem:a539b94fbe6a0c79f5bc228ddd87e2d34" id="r_a539b94fbe6a0c79f5bc228ddd87e2d34"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a539b94fbe6a0c79f5bc228ddd87e2d34">onDriverFault</a> ()</td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
+Static Public Attributes</h2></td></tr>
+<tr class="memitem:a174cfbf0c2f9a370a4c996905ddb2907" id="r_a174cfbf0c2f9a370a4c996905ddb2907"><td class="memItemLeft" align="right" valign="top">static constexpr int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a174cfbf0c2f9a370a4c996905ddb2907">DRIVER_HOLD_TIME_MS</a> = 25</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-types" class="groupheader"><a id="pri-types" name="pri-types"></a>
 Private Types</h2></td></tr>
 <tr class="memitem:a21eb0295fa95c878c096d3ce65664acd" id="r_a21eb0295fa95c878c096d3ce65664acd"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a21eb0295fa95c878c096d3ce65664acd">MotionState</a> : uint8_t { <a class="el" href="#a21eb0295fa95c878c096d3ce65664acdae599161956d626eda4cb0a5ffb85271c">Idle</a>
@@ -162,7 +166,7 @@ Private Member Functions</h2></td></tr>
 <tr class="memitem:a1c5ca23b79658d4ff2c47ea3fe8b5c1c" id="r_a1c5ca23b79658d4ff2c47ea3fe8b5c1c"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1c5ca23b79658d4ff2c47ea3fe8b5c1c">setVref</a> (uint8_t powerPct)</td></tr>
 <tr class="memitem:a20736a08148034b160b8ed1b06180b94" id="r_a20736a08148034b160b8ed1b06180b94"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a20736a08148034b160b8ed1b06180b94">computeInitialIntervalAndRamp</a> (uint8_t speed)</td></tr>
 <tr class="memitem:a503c501cf8a2acbd2ba9067518f90575" id="r_a503c501cf8a2acbd2ba9067518f90575"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a503c501cf8a2acbd2ba9067518f90575">computeNextRampInterval</a> ()</td></tr>
-<tr class="memitem:a6ed240d0a0ef18a2d7736183d25a34c5" id="r_a6ed240d0a0ef18a2d7736183d25a34c5"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6ed240d0a0ef18a2d7736183d25a34c5">submitCompletionWork</a> ()</td></tr>
+<tr class="memitem:ad342f04da31ed4bcde0499ffd24dec62" id="r_ad342f04da31ed4bcde0499ffd24dec62"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad342f04da31ed4bcde0499ffd24dec62">submitCompletionWork</a> (k_timeout_t delay=K_NO_WAIT)</td></tr>
 <tr class="memitem:a82a69a61637efd5dedb4caec75748fea" id="r_a82a69a61637efd5dedb4caec75748fea"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a82a69a61637efd5dedb4caec75748fea">finishFromIsrLocked</a> (<a class="el" href="#aa2b5e5cf4daaabd532d082da25b5032b">CompletionReason</a> reason, k_spinlock_key_t key)</td></tr>
 <tr class="memitem:a8500e99b86d828737c07e86c49fe932a" id="r_a8500e99b86d828737c07e86c49fe932a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8500e99b86d828737c07e86c49fe932a">settleTask</a> ()</td></tr>
 <tr class="memitem:a829f5f83ff3299ea6ca447442f763fdb" id="r_a829f5f83ff3299ea6ca447442f763fdb"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a829f5f83ff3299ea6ca447442f763fdb">completionTask</a> ()</td></tr>
@@ -529,7 +533,7 @@ Here is the caller graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="712,98,671,76,624,54,574,36,575,31,626,49,674,72,717,99"/>
 <area shape="rect" href="classMotor.html#aeca43bb63cb8e4995ffb090c64d43b9b" title=" " alt="" coords="224,107,357,134"/>
 <area shape="poly" title=" " alt="" coords="673,103,625,98,515,90,405,98,346,109,344,103,405,93,515,85,626,93,679,103"/>
-<area shape="rect" href="classMotor.html#a6ed240d0a0ef18a2d7736183d25a34c5" title=" " alt="" coords="405,159,625,186"/>
+<area shape="rect" href="classMotor.html#ad342f04da31ed4bcde0499ffd24dec62" title=" " alt="" coords="405,159,625,186"/>
 <area shape="poly" title=" " alt="" coords="672,138,582,161,581,155,667,139"/>
 <area shape="rect" href="classMotor.html#a429861e8a7dda758ccf45566e3a4ae39" title=" " alt="" coords="410,107,620,134"/>
 <area shape="poly" title=" " alt="" coords="655,121,621,123,621,118,660,120"/>
@@ -842,7 +846,7 @@ Here is the caller graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="655,164,601,160,600,155,661,164"/>
 <area shape="rect" href="classMotor.html#aeca43bb63cb8e4995ffb090c64d43b9b" title=" " alt="" coords="224,185,357,213"/>
 <area shape="poly" title=" " alt="" coords="656,180,358,198,357,193,661,178"/>
-<area shape="rect" href="classMotor.html#a6ed240d0a0ef18a2d7736183d25a34c5" title=" " alt="" coords="405,31,625,58"/>
+<area shape="rect" href="classMotor.html#ad342f04da31ed4bcde0499ffd24dec62" title=" " alt="" coords="405,31,625,58"/>
 <area shape="poly" title=" " alt="" coords="723,148,680,111,653,91,624,74,594,62,594,56,627,69,656,86,683,107,729,150"/>
 <area shape="poly" title=" " alt="" coords="699,193,626,220,568,238,567,233,625,215,693,194"/>
 <area shape="rect" href="classMotor.html#a2e57c7b2681efea1d3b7f253ee88ecd4" title=" " alt="" coords="457,83,573,110"/>
@@ -932,8 +936,8 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
-<a id="a6ed240d0a0ef18a2d7736183d25a34c5" name="a6ed240d0a0ef18a2d7736183d25a34c5"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6ed240d0a0ef18a2d7736183d25a34c5">&#9670;&#160;</a></span>submitCompletionWork()</h2>
+<a id="ad342f04da31ed4bcde0499ffd24dec62" name="ad342f04da31ed4bcde0499ffd24dec62"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad342f04da31ed4bcde0499ffd24dec62">&#9670;&#160;</a></span>submitCompletionWork()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -944,7 +948,7 @@ Here is the caller graph for this function:</div>
         <tr>
           <td class="memname">int Motor::submitCompletionWork </td>
           <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td class="paramtype">k_timeout_t</td>          <td class="paramname"><span class="paramname"><em>delay</em></span><span class="paramdefsep"> = </span><span class="paramdefval">K_NO_WAIT</span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -957,8 +961,8 @@ Here is the caller graph for this function:</div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><img src="classMotor_a6ed240d0a0ef18a2d7736183d25a34c5_icgraph.png" border="0" usemap="#aclassMotor_a6ed240d0a0ef18a2d7736183d25a34c5_icgraph" loading="lazy" alt=""/></div>
-<map name="aclassMotor_a6ed240d0a0ef18a2d7736183d25a34c5_icgraph" id="aclassMotor_a6ed240d0a0ef18a2d7736183d25a34c5_icgraph">
+<div class="center"><img src="classMotor_ad342f04da31ed4bcde0499ffd24dec62_icgraph.png" border="0" usemap="#aclassMotor_ad342f04da31ed4bcde0499ffd24dec62_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassMotor_ad342f04da31ed4bcde0499ffd24dec62_icgraph" id="aclassMotor_ad342f04da31ed4bcde0499ffd24dec62_icgraph">
 <area shape="rect" title=" " alt="" coords="405,57,625,85"/>
 <area shape="rect" href="classMotor.html#a8500e99b86d828737c07e86c49fe932a" title=" " alt="" coords="224,5,357,33"/>
 <area shape="poly" title=" " alt="" coords="434,53,353,36,354,31,440,53"/>
@@ -1019,6 +1023,28 @@ Here is the caller graph for this function:</div>
 </div>
 </div>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="a174cfbf0c2f9a370a4c996905ddb2907" name="a174cfbf0c2f9a370a4c996905ddb2907"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a174cfbf0c2f9a370a4c996905ddb2907">&#9670;&#160;</a></span>DRIVER_HOLD_TIME_MS</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int Motor::DRIVER_HOLD_TIME_MS = 25</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="aa747b41acdfbc000a72b0ebd3fc7dcb3" name="aa747b41acdfbc000a72b0ebd3fc7dcb3"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aa747b41acdfbc000a72b0ebd3fc7dcb3">&#9670;&#160;</a></span>mActualSteps</h2>
 

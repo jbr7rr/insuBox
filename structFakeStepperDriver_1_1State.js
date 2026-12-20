@@ -11,6 +11,7 @@ var structFakeStepperDriver_1_1State =
     [ "faultIrqEnabled", "structFakeStepperDriver_1_1State.html#a4de9ba59e9501efba4a5ec799dbdbd48", null ],
     [ "isFaultActiveCallCount", "structFakeStepperDriver_1_1State.html#adf051f770fbe41bcb18fa1c1192a7e9a", null ],
     [ "isFaultActiveErr", "structFakeStepperDriver_1_1State.html#a14df401a46e36361ad40bc11fe013143", null ],
+    [ "lastDisableTimestampMs", "structFakeStepperDriver_1_1State.html#a10f839a471baa4bfc1e2a491b7ef9452", null ],
     [ "lastEnableTimestampMs", "structFakeStepperDriver_1_1State.html#a9e26bde7dbb96dccb2e662f1945a59b6", null ],
     [ "lastMicrostep", "structFakeStepperDriver_1_1State.html#a4b172eafd9cebdece2843885a3307ce4", null ],
     [ "lastPwmPeriodNs", "structFakeStepperDriver_1_1State.html#a9724a8076e654277918ef612e62c580f", null ],
