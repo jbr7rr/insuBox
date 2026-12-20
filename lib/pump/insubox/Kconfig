@@ -91,9 +91,15 @@ choice IB_PUMP_INSUBOX_MOTOR_SPEC
 
 config IB_PUMP_INSUBOX_MOTOR_M3_1_298
 	bool "M3-1:298"
+	help
+	  GM12-15BY stepper motor with 1:298 gearbox and M3 leadscrew (1090 full steps/U,
+	  ~0.0037 U per 4-full-step indexer cycle).
 
 config IB_PUMP_INSUBOX_MOTOR_M3_1_50
 	bool "M3-1:50"
+	help
+	  GM12-15BY stepper motor with 1:50 gearbox and M3 leadscrew (187 full steps/U,
+	  ~0.0214 U per 4-full-step indexer cycle; requests below ~0.0107 U quantize to zero).
 
 endchoice
 
