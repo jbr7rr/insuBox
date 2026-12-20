@@ -24,21 +24,24 @@ namespace
 #ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_M3_1_298
     constexpr uint32_t INTERVAL_MAX_NS = 15000000U / MICRO_STEP_VALUE;
     constexpr uint32_t INTERVAL_MIN_NS = 750000U / MICRO_STEP_VALUE;
+    constexpr uint32_t RAMP_START_INTERVAL_NS = 4U * INTERVAL_MIN_NS;
     constexpr int32_t FULL_STEPS_PER_UNIT = 1090;
     constexpr int32_t STEPS_PER_UNIT = static_cast<int32_t>(MICRO_STEP_VALUE) * FULL_STEPS_PER_UNIT;
+    constexpr bool INVERT_DIRECTION = false;
 #elif defined(CONFIG_IB_PUMP_INSUBOX_MOTOR_M3_1_50)
-#warn "This motor is very likely to skip steps, use only for testing!"
-    // Note: This motor skips steps very easily under load, maybe one can fine tune the settings to get it to work
-    // properly, but that is unlikely. For now we go with the slower 1:298 motor
+    // 1:50 gearbox config (same GM12-15BY stepper rotor, ~6x faster linear travel,
+    // opposite output shaft rotation relative to 1:298 due to gearbox stage parity).
+    // Start ramp from 20 Hz (50 ms) to avoid startup slip under 6x higher reflected plunger load.
     constexpr uint32_t INTERVAL_MAX_NS = 90000000U / MICRO_STEP_VALUE;
-    constexpr uint32_t INTERVAL_MIN_NS = 500000U / MICRO_STEP_VALUE;
-    constexpr int32_t FULL_STEPS_PER_UNIT = 183;
+    constexpr uint32_t INTERVAL_MIN_NS = 750000U / MICRO_STEP_VALUE;
+    constexpr uint32_t RAMP_START_INTERVAL_NS = 50000000U / MICRO_STEP_VALUE;
+    constexpr int32_t FULL_STEPS_PER_UNIT = 187;
     constexpr int32_t STEPS_PER_UNIT = static_cast<int32_t>(MICRO_STEP_VALUE) * FULL_STEPS_PER_UNIT;
+    constexpr bool INVERT_DIRECTION = true;
 #else
 #error "No motor configuration selected"
 #endif
 
-    constexpr uint32_t RAMP_START_INTERVAL_NS = 4U * INTERVAL_MIN_NS;
     constexpr uint32_t RAMP_MAX_STEPS = 160U * MICRO_STEP_VALUE;
     constexpr uint64_t MILLIHERTZ_PER_NS_NUMERATOR = 1000000000000ULL;
 
@@ -52,6 +55,11 @@ namespace
     // VREF RC filter: R_eq = 5 kOhm, C = 1 uF -> tau = 5 ms, 5*tau = 25 ms.
     // Also covers DRV8428 t_WAKE (1.2 ms), H-bridge enable (~100 us), and EN/nFAULT RC (10 us).
     constexpr int DRIVER_SETTLE_TIME_MS = 25;
+
+    // Hold coils energized briefly after the final step pulse on normal completion so the rotor
+    // finishes settling onto the 45 deg home phase before nSLEEP cuts power (prevents losing
+    // 1 electrical cycle / 4 full steps per stop at higher step rates).
+    constexpr int DRIVER_HOLD_TIME_MS = 25;
 
     // DRV8428 resets its internal indexer to the 45 deg home state whenever nSLEEP goes low.
     // Aligning commanded steps and target positions to a full 4-full-step electrical cycle
@@ -424,7 +432,7 @@ int Motor::wakeAndEnableDriver(bool forward, uint8_t powerPct)
         return err;
     }
 
-    err = mDriver.setDirection(forward);
+    err = mDriver.setDirection(INVERT_DIRECTION ? !forward : forward);
     if (err == 0)
     {
         err = mDriver.setSleep(false);
@@ -739,6 +747,10 @@ void Motor::completionTask()
 
     if (shouldDisableDriver)
     {
+        if (reason == CompletionReason::Completed)
+        {
+            k_sleep(K_MSEC(DRIVER_HOLD_TIME_MS));
+        }
         disableDriver();
     }
 

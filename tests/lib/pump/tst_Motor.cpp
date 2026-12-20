@@ -736,6 +736,43 @@ namespace
         (void)k_work_queue_stop(&customQueue, K_MSEC(200));
     }
 
+    TEST_F(MotorTest, NormalCompletion_Should_HoldDriverEnergizedBeforeDisabling)
+    {
+        Motor motor{mCallback, mDriver, mTimer};
+        ASSERT_EQ(motor.setPosition(0.0f), 0);
+
+        EXPECT_CALL(mCallback, onMotorCompleted(_, _, false, false)).WillOnce([this]() { k_sem_give(&mDoneSem); });
+
+        ASSERT_EQ(motor.deliver(0.05f, 90, 100), 0);
+        waitForTimerStart();
+        runUntilTimerStops(motor);
+        const int64_t finishTs = k_uptime_get();
+        waitForCompletion();
+
+        ASSERT_GE(mDriver.state.lastDisableTimestampMs, finishTs);
+        EXPECT_GE(mDriver.state.lastDisableTimestampMs - finishTs, 20);
+        expectDriverShutdown();
+    }
+
+    TEST_F(MotorTest, Stop_Should_DisableDriverImmediatelyWithoutHoldDelay)
+    {
+        Motor motor{mCallback, mDriver, mTimer};
+        ASSERT_EQ(motor.setPosition(0.0f), 0);
+
+        EXPECT_CALL(mCallback, onMotorCompleted(_, _, true, false)).WillOnce([this]() { k_sem_give(&mDoneSem); });
+
+        ASSERT_EQ(motor.deliver(1.0f, 90, 100), 0);
+        waitForTimerStart();
+        tickStep(motor);
+        const int64_t stopTs = k_uptime_get();
+        motor.stop();
+        waitForCompletion();
+
+        ASSERT_GE(mDriver.state.lastDisableTimestampMs, stopTs);
+        EXPECT_LT(mDriver.state.lastDisableTimestampMs - stopTs, 15);
+        expectDriverShutdown();
+    }
+
     TEST(MicrostepModeTest, MicrostepDivisor_Should_ReturnExpectedDivisorsAndZeroForInvalidMode)
     {
         EXPECT_EQ(microstepDivisor(MicrostepMode::Full), 1U);

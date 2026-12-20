@@ -62,6 +62,7 @@ public:
         uint32_t lastPwmPeriodNs = 0;
         uint32_t lastPwmPulseNs = 0;
         int64_t lastEnableTimestampMs = -1;
+        int64_t lastDisableTimestampMs = -1;
         std::vector<uint32_t> pwmPeriodHistoryNs;
         std::vector<uint32_t> pwmPulseHistoryNs;
         int setMicrostepErr = 0;
@@ -123,6 +124,7 @@ public:
         else
         {
             state.disableCount++;
+            state.lastDisableTimestampMs = k_uptime_get();
         }
         return 0;
     }
