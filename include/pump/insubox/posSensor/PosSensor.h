@@ -3,14 +3,34 @@
 
 #include <pump/insubox/posSensor/IPosSensor.h>
 #include <zephyr/device.h>
+#include <zephyr/devicetree.h>
 #include <zephyr/settings/settings.h>
 
 #include <array>
+#include <cstddef>
+#include <cstdint>
 #include <optional>
+
+#define IB_POS_SENSOR_NODE DT_ALIAS(pos_sensor)
+#define IB_POS_SENSOR_DEV(node_id, prop, idx) DEVICE_DT_GET(DT_PHANDLE_BY_IDX(node_id, prop, idx))
+
+#if DT_PROP_LEN(IB_POS_SENSOR_NODE, sensors) == 2
+#pragma message(                                                                                                       \
+    "WARNING: 2-sensor TMAG5273 configuration is deprecated and scheduled for removal; migrate to 3 sensors (insubox_v0_3)")
+#endif
 
 class PosSensor : public IPosSensor
 {
 public:
+    static constexpr size_t SENSOR_COUNT = DT_PROP_LEN(IB_POS_SENSOR_NODE, sensors);
+    static constexpr size_t LUT_ENTRIES = CONFIG_IB_PUMP_RESERVOIR_VOLUME + 1;
+    static constexpr size_t PACKED_LUT_BYTES = PosSensorMath::packedLutByteSize(LUT_ENTRIES, SENSOR_COUNT);
+
+    static_assert(SENSOR_COUNT >= 2 && SENSOR_COUNT <= PosSensorReading::MAX_SENSORS,
+                  "PosSensor supports 2 or 3 collinear TMAG5273 sensors");
+    static_assert(PACKED_LUT_BYTES <= 4000U,
+                  "Packed position LUT must fit inside a single 4096-byte NVS sector with metadata overhead");
+
     PosSensor();
     ~PosSensor() override;
 
@@ -22,8 +42,9 @@ public:
     std::optional<float> getPosition() const override;
 
     /**
-     * @brief Reads the top and bottom sensors and returns the scaled 0.1 Gauss reading.
-     * @return Scaled reading on success, std::nullopt if either sensor fails.
+     * @brief Reads all configured collinear magnetic sensors (counted via Devicetree)
+     *        and returns the scaled 0.1 Gauss reading.
+     * @return Scaled reading on success, std::nullopt if any sensor fails.
      */
     std::optional<PosSensorReading> readRawValues() const override;
 
@@ -37,10 +58,11 @@ public:
     bool storePositionToLUT(int position, const PosSensorReading &reading) override;
 
 private:
-    const struct device *mTopSensor = DEVICE_DT_GET(DT_ALIAS(mag_top));
-    const struct device *mBottomSensor = DEVICE_DT_GET(DT_ALIAS(mag_bottom));
+    std::array<const struct device *, SENSOR_COUNT> mSensors = {
+        DT_FOREACH_PROP_ELEM_SEP(IB_POS_SENSOR_NODE, sensors, IB_POS_SENSOR_DEV, (, )),
+    };
 
-    std::array<PosSensorReading, CONFIG_IB_PUMP_RESERVOIR_VOLUME + 1> mSensorLUT = {};
+    std::array<PosSensorReading, LUT_ENTRIES> mSensorLUT = {};
     bool mLUTReady = false;
 
     bool postProcessLUT();

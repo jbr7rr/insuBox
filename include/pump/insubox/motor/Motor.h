@@ -62,6 +62,7 @@ public:
     int setPosition(float position);
     void clearPosition();
     std::optional<float> getPosition() const;
+    static bool quantizesToZeroSteps(float units);
 
     // ISR entry points invoked by the step timer and driver fault IRQ.
     void onStepTimerTick();

@@ -263,7 +263,10 @@ void BLEComm::init(EventDispatcher *dispatcher)
 
     if (mDispatcher)
     {
-        mDispatcher->subscribe<BtPassKeyConfirmResponse>(BLEComm::onBtPassKeyConfirmResponse);
+        if (!mDispatcher->subscribe<BtPassKeyConfirmResponse>(BLEComm::onBtPassKeyConfirmResponse))
+        {
+            LOG_ERR("BLEComm failed to subscribe to BtPassKeyConfirmResponse");
+        }
     }
 
     k_work_init(&advertisingWork, advertisingWorkHandler);

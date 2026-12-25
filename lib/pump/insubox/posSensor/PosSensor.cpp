@@ -3,6 +3,7 @@
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 
+#include <array>
 #include <cstring>
 
 LOG_MODULE_REGISTER(PosSensor, LOG_LEVEL_DBG);
@@ -12,18 +13,16 @@ namespace
     constexpr char SETTINGS_SUB_KEY[] = "ibs";
     constexpr char SETTINGS_POS_LUT_KEY[] = "posLUT";
     constexpr char SETTINGS_POS_LUT_FULL_KEY[] = "ibs/posLUT";
-}
+} // namespace
 
 PosSensor::PosSensor()
 {
-    if (!device_is_ready(mTopSensor))
+    for (size_t i = 0; i < SENSOR_COUNT; ++i)
     {
-        LOG_ERR("Top sensor is not ready");
-    }
-
-    if (!device_is_ready(mBottomSensor))
-    {
-        LOG_ERR("Bottom sensor is not ready");
+        if (!device_is_ready(mSensors[i]))
+        {
+            LOG_ERR("Position sensor %zu is not ready", i);
+        }
     }
 
     settings_subsys_init();
@@ -52,9 +51,6 @@ std::optional<float> PosSensor::getPosition() const
         return std::nullopt;
     }
 
-    LOG_DBG("Current sensor values - Top: X=%u, Z=%u; Bottom: X=%u, Z=%u", currentVals->x1, currentVals->z1,
-            currentVals->x2, currentVals->z2);
-
     const auto position = PosSensorMath::interpolateLUTPosition(mSensorLUT.data(), mSensorLUT.size(), *currentVals);
     if (!position.has_value())
     {
@@ -80,16 +76,13 @@ bool PosSensor::storePositionToLUT(int position, const PosSensorReading &reading
         return false;
     }
 
-    if (reading.x1 > PosSensorMath::SCALED_MAX || reading.z1 > PosSensorMath::SCALED_MAX ||
-        reading.x2 > PosSensorMath::SCALED_MAX || reading.z2 > PosSensorMath::SCALED_MAX)
+    if (reading.sensorCount != SENSOR_COUNT || !PosSensorMath::isValidReading(reading))
     {
-        LOG_ERR("Scaled sensor reading out of bounds for LUT position %d", position);
+        LOG_ERR("Invalid scaled sensor reading for LUT position %d (count=%u)", position, reading.sensorCount);
         return false;
     }
 
     mSensorLUT[static_cast<size_t>(position)] = reading;
-
-    LOG_DBG("Stored position %d: x1=%u, z1=%u; x2=%u, z2=%u", position, reading.x1, reading.z1, reading.x2, reading.z2);
 
     if (position == CONFIG_IB_PUMP_RESERVOIR_VOLUME)
     {
@@ -113,8 +106,15 @@ bool PosSensor::postProcessLUT()
         return false;
     }
 
-    int saveErr =
-        settings_save_one(SETTINGS_POS_LUT_FULL_KEY, mSensorLUT.data(), mSensorLUT.size() * sizeof(PosSensorReading));
+    static std::array<uint8_t, PACKED_LUT_BYTES> packedBuf = {};
+    if (!PosSensorMath::packLUT(mSensorLUT.data(), mSensorLUT.size(), static_cast<uint8_t>(SENSOR_COUNT),
+                                packedBuf.data(), packedBuf.size()))
+    {
+        LOG_ERR("Failed to pack position LUT for NVS persistence");
+        return false;
+    }
+
+    const int saveErr = settings_save_one(SETTINGS_POS_LUT_FULL_KEY, packedBuf.data(), packedBuf.size());
     if (saveErr < 0)
     {
         LOG_ERR("Failed to save position LUT to settings: %d", saveErr);
@@ -122,57 +122,44 @@ bool PosSensor::postProcessLUT()
 
     // Mark as ready even if persistent storage fails, so the LUT remains usable until power-off
     mLUTReady = true;
-    LOG_INF("Position sensor LUT post-processed successfully");
+    LOG_INF("Position sensor LUT post-processed successfully (%zu sensors, %zu bytes)", SENSOR_COUNT, PACKED_LUT_BYTES);
     return true;
 }
 
 std::optional<PosSensorReading> PosSensor::readRawValues() const
 {
-    if (!device_is_ready(mTopSensor) || !device_is_ready(mBottomSensor))
+    PosSensorReading reading = {};
+    reading.sensorCount = static_cast<uint8_t>(SENSOR_COUNT);
+
+    for (size_t i = 0; i < SENSOR_COUNT; ++i)
     {
-        LOG_ERR("Position sensors are not ready");
-        return std::nullopt;
+        if (!device_is_ready(mSensors[i]))
+        {
+            LOG_ERR("Position sensor %zu is not ready", i);
+            return std::nullopt;
+        }
+
+        if (sensor_sample_fetch(mSensors[i]) < 0)
+        {
+            LOG_ERR("Failed to fetch sample from position sensor %zu", i);
+            return std::nullopt;
+        }
+
+        struct sensor_value magX = {};
+        struct sensor_value magZ = {};
+        const int errX = sensor_channel_get(mSensors[i], SENSOR_CHAN_MAGN_X, &magX);
+        const int errZ = sensor_channel_get(mSensors[i], SENSOR_CHAN_MAGN_Z, &magZ);
+        if (errX < 0 || errZ < 0)
+        {
+            LOG_ERR("Failed to read magnetic channels on sensor %zu: %d %d", i, errX, errZ);
+            return std::nullopt;
+        }
+
+        reading.sensors[i].x = PosSensorMath::transformGaussToScaled(magX.val1, magX.val2);
+        reading.sensors[i].z = PosSensorMath::transformGaussToScaled(magZ.val1, magZ.val2);
     }
 
-    if (sensor_sample_fetch(mTopSensor) < 0 || sensor_sample_fetch(mBottomSensor) < 0)
-    {
-        LOG_ERR("Failed to fetch samples from position sensors");
-        return std::nullopt;
-    }
-
-    struct sensor_value topMagX = {};
-    struct sensor_value topMagZ = {};
-    struct sensor_value bottomMagX = {};
-    struct sensor_value bottomMagZ = {};
-
-    const int errTopX = sensor_channel_get(mTopSensor, SENSOR_CHAN_MAGN_X, &topMagX);
-    const int errTopZ = sensor_channel_get(mTopSensor, SENSOR_CHAN_MAGN_Z, &topMagZ);
-    const int errBotX = sensor_channel_get(mBottomSensor, SENSOR_CHAN_MAGN_X, &bottomMagX);
-    const int errBotZ = sensor_channel_get(mBottomSensor, SENSOR_CHAN_MAGN_Z, &bottomMagZ);
-    if (errTopX < 0 || errTopZ < 0 || errBotX < 0 || errBotZ < 0)
-    {
-        LOG_ERR("Failed to read magnetic channels: %d %d %d %d", errTopX, errTopZ, errBotX, errBotZ);
-        return std::nullopt;
-    }
-
-    struct sensor_value topTemp = {};
-    struct sensor_value botTemp = {};
-    if (sensor_channel_get(mTopSensor, SENSOR_CHAN_DIE_TEMP, &topTemp) == 0 &&
-        sensor_channel_get(mBottomSensor, SENSOR_CHAN_DIE_TEMP, &botTemp) == 0)
-    {
-        LOG_DBG("Position sensor die temp - Top: %.2f C; Bottom: %.2f C", sensor_value_to_double(&topTemp),
-                sensor_value_to_double(&botTemp));
-    }
-
-    const PosSensorReading reading = {
-        PosSensorMath::transformGaussToScaled(topMagX.val1, topMagX.val2),
-        PosSensorMath::transformGaussToScaled(topMagZ.val1, topMagZ.val2),
-        PosSensorMath::transformGaussToScaled(bottomMagX.val1, bottomMagX.val2),
-        PosSensorMath::transformGaussToScaled(bottomMagZ.val1, bottomMagZ.val2),
-    };
-
-    if (reading.x1 > PosSensorMath::SCALED_MAX || reading.z1 > PosSensorMath::SCALED_MAX ||
-        reading.x2 > PosSensorMath::SCALED_MAX || reading.z2 > PosSensorMath::SCALED_MAX)
+    if (!PosSensorMath::isValidReading(reading))
     {
         LOG_ERR("Scaled sensor value out of bounds");
         return std::nullopt;
@@ -193,22 +180,31 @@ int PosSensor::loadCb(const char *key, size_t len, settings_read_cb read_cb, voi
 
     if (strcmp(key, SETTINGS_POS_LUT_KEY) == 0)
     {
-        const size_t expectedBytes = mSensorLUT.size() * sizeof(PosSensorReading);
-        if (len != expectedBytes)
+        if (len != PACKED_LUT_BYTES)
         {
             LOG_WRN("Ignoring position LUT with size mismatch: %zu bytes (expected %zu); recalibration required", len,
-                    expectedBytes);
+                    PACKED_LUT_BYTES);
             return 0;
         }
+
+        static std::array<uint8_t, PACKED_LUT_BYTES> packedBuf = {};
         LOG_DBG("Loading position LUT from settings");
-        const ssize_t readLen = read_cb(cb_arg, mSensorLUT.data(), expectedBytes);
-        if (readLen <= 0 || readLen != static_cast<ssize_t>(expectedBytes))
+        const ssize_t readLen = read_cb(cb_arg, packedBuf.data(), packedBuf.size());
+        if (readLen <= 0 || readLen != static_cast<ssize_t>(packedBuf.size()))
         {
             LOG_ERR("Failed to read position LUT from settings: %d", static_cast<int>(readLen));
             return -EIO;
         }
+
+        if (!PosSensorMath::unpackLUT(packedBuf.data(), packedBuf.size(), static_cast<uint8_t>(SENSOR_COUNT),
+                                      mSensorLUT.data(), mSensorLUT.size()))
+        {
+            LOG_WRN("Ignoring invalid or sensor-count-mismatched position LUT; recalibration required");
+            return 0;
+        }
+
         mLUTReady = true;
-        LOG_INF("Position sensor LUT loaded successfully");
+        LOG_INF("Position sensor LUT loaded successfully (%zu sensors, %zu bytes)", SENSOR_COUNT, PACKED_LUT_BYTES);
         return 0;
     }
 

@@ -1,0 +1,11 @@
+description: InsuBox collinear TMAG5273 magnetic position sensor array
+
+compatible: "insubox,pos-sensor"
+
+include: base.yaml
+
+properties:
+  sensors:
+    type: phandles
+    required: true
+    description: Ordered list of collinear TMAG5273 magnetic sensors (top to bottom)

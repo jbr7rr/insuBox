@@ -1,7 +1,9 @@
 #include <pump/insubox/posSensor/PosSensorMath.h>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <cstring>
 #include <limits>
 
 namespace PosSensorMath
@@ -10,10 +12,8 @@ namespace PosSensorMath
     {
         struct FeatureVector
         {
-            float x1;
-            float z1;
-            float x2;
-            float z2;
+            std::array<float, PosSensorReading::MAX_SENSORS * 2> values = {};
+            uint8_t sensorCount = 0;
         };
 
         struct SegmentProjection
@@ -26,47 +26,66 @@ namespace PosSensorMath
         constexpr float SOFT_NORM_R0_SCALED = SOFT_NORM_RADIUS_GAUSS * GAUSS_SCALE;
         static_assert(SOFT_NORM_R0_SCALED > 0.0f, "Soft normalization radius must be positive");
 
+        bool hasValidSensorCount(uint8_t count)
+        {
+            return (count >= 1U && count <= PosSensorReading::MAX_SENSORS);
+        }
+
         bool isZeroReading(const PosSensorReading &r)
         {
-            return (r.x1 == 0 && r.z1 == 0 && r.x2 == 0 && r.z2 == 0);
+            if (!hasValidSensorCount(r.sensorCount))
+            {
+                return true;
+            }
+            for (size_t i = 0; i < r.sensorCount; ++i)
+            {
+                if (r.sensors[i].x != 0U || r.sensors[i].z != 0U)
+                {
+                    return false;
+                }
+            }
+            return true;
         }
 
         FeatureVector toFeatureVector(const PosSensorReading &r)
         {
-            const float bx1 = static_cast<float>(r.x1) - SCALED_ZERO;
-            const float bz1 = static_cast<float>(r.z1) - SCALED_ZERO;
-            const float bx2 = static_cast<float>(r.x2) - SCALED_ZERO;
-            const float bz2 = static_cast<float>(r.z2) - SCALED_ZERO;
-
-            const float denom1 = std::sqrt(bx1 * bx1 + bz1 * bz1) + SOFT_NORM_R0_SCALED;
-            const float denom2 = std::sqrt(bx2 * bx2 + bz2 * bz2) + SOFT_NORM_R0_SCALED;
-
-            FeatureVector vec = {0.0f, 0.0f, 0.0f, 0.0f};
-            if (std::isfinite(denom1) && denom1 > 0.0f)
+            FeatureVector vec = {};
+            if (!hasValidSensorCount(r.sensorCount))
             {
-                vec.x1 = bx1 / denom1;
-                vec.z1 = bz1 / denom1;
+                return vec;
             }
-            if (std::isfinite(denom2) && denom2 > 0.0f)
+            vec.sensorCount = r.sensorCount;
+
+            for (size_t i = 0; i < r.sensorCount; ++i)
             {
-                vec.x2 = bx2 / denom2;
-                vec.z2 = bz2 / denom2;
+                const float bx = static_cast<float>(r.sensors[i].x) - SCALED_ZERO;
+                const float bz = static_cast<float>(r.sensors[i].z) - SCALED_ZERO;
+                const float denom = std::sqrt(bx * bx + bz * bz) + SOFT_NORM_R0_SCALED;
+                if (std::isfinite(denom) && denom > 0.0f)
+                {
+                    vec.values[2 * i] = bx / denom;
+                    vec.values[2 * i + 1] = bz / denom;
+                }
             }
             return vec;
         }
 
         float featureDistanceSquared(const FeatureVector &a, const FeatureVector &b)
         {
-            const float dx1 = a.x1 - b.x1;
-            const float dz1 = a.z1 - b.z1;
-            const float dx2 = a.x2 - b.x2;
-            const float dz2 = a.z2 - b.z2;
-            const float distSq = dx1 * dx1 + dz1 * dz1 + dx2 * dx2 + dz2 * dz2;
-            if (!std::isfinite(distSq))
+            if (!hasValidSensorCount(a.sensorCount) || a.sensorCount != b.sensorCount)
             {
                 return std::numeric_limits<float>::max();
             }
-            if (distSq < 0.0f)
+
+            float distSq = 0.0f;
+            const size_t dims = static_cast<size_t>(a.sensorCount) * 2U;
+            for (size_t i = 0; i < dims; ++i)
+            {
+                const float d = a.values[i] - b.values[i];
+                distSq += d * d;
+            }
+
+            if (!std::isfinite(distSq) || distSq < 0.0f)
             {
                 return std::numeric_limits<float>::max();
             }
@@ -88,30 +107,38 @@ namespace PosSensorMath
 
         SegmentProjection projectOntoSegment(const FeatureVector &a, const FeatureVector &b, const FeatureVector &p)
         {
-            const float vx1 = b.x1 - a.x1;
-            const float vz1 = b.z1 - a.z1;
-            const float vx2 = b.x2 - a.x2;
-            const float vz2 = b.z2 - a.z2;
+            if (!hasValidSensorCount(a.sensorCount) || a.sensorCount != b.sensorCount || a.sensorCount != p.sensorCount)
+            {
+                return {0.0f, std::numeric_limits<float>::max()};
+            }
 
-            const float wx1 = p.x1 - a.x1;
-            const float wz1 = p.z1 - a.z1;
-            const float wx2 = p.x2 - a.x2;
-            const float wz2 = p.z2 - a.z2;
+            const size_t dims = static_cast<size_t>(a.sensorCount) * 2U;
+            float lenSq = 0.0f;
+            float dot = 0.0f;
+            for (size_t i = 0; i < dims; ++i)
+            {
+                const float v = b.values[i] - a.values[i];
+                const float w = p.values[i] - a.values[i];
+                lenSq += v * v;
+                dot += w * v;
+            }
 
-            const float lenSq = vx1 * vx1 + vz1 * vz1 + vx2 * vx2 + vz2 * vz2;
             float t = 0.0f;
             if (lenSq > 0.0f)
             {
-                const float dot = wx1 * vx1 + wz1 * vz1 + wx2 * vx2 + wz2 * vz2;
                 const float rawT = dot / lenSq;
                 t = std::isfinite(rawT) ? std::clamp(rawT, 0.0f, 1.0f) : 0.0f;
             }
 
-            const float dx1 = wx1 - t * vx1;
-            const float dz1 = wz1 - t * vz1;
-            const float dx2 = wx2 - t * vx2;
-            const float dz2 = wz2 - t * vz2;
-            float distSq = dx1 * dx1 + dz1 * dz1 + dx2 * dx2 + dz2 * dz2;
+            float distSq = 0.0f;
+            for (size_t i = 0; i < dims; ++i)
+            {
+                const float v = b.values[i] - a.values[i];
+                const float w = p.values[i] - a.values[i];
+                const float d = w - t * v;
+                distSq += d * d;
+            }
+
             if (!std::isfinite(distSq) || distSq < 0.0f)
             {
                 distSq = std::numeric_limits<float>::max();
@@ -119,6 +146,22 @@ namespace PosSensorMath
 
             return {t, distSq};
         }
+    } // namespace
+
+    bool isValidReading(const PosSensorReading &reading)
+    {
+        if (!hasValidSensorCount(reading.sensorCount))
+        {
+            return false;
+        }
+        for (size_t i = 0; i < reading.sensorCount; ++i)
+        {
+            if (reading.sensors[i].x > SCALED_MAX || reading.sensors[i].z > SCALED_MAX)
+            {
+                return false;
+            }
+        }
+        return true;
     }
 
     uint16_t transformGaussToScaled(int32_t val1, int32_t val2)
@@ -134,41 +177,59 @@ namespace PosSensorMath
         return static_cast<uint16_t>(std::lround(scaled));
     }
 
-    float sensorDistanceSquared(const PosSensorReading &a, const PosSensorReading &b)
+    std::optional<float> sensorDistanceSquared(const PosSensorReading &a, const PosSensorReading &b)
     {
-        const float dx1 = static_cast<float>(a.x1) - static_cast<float>(b.x1);
-        const float dz1 = static_cast<float>(a.z1) - static_cast<float>(b.z1);
-        const float dx2 = static_cast<float>(a.x2) - static_cast<float>(b.x2);
-        const float dz2 = static_cast<float>(a.z2) - static_cast<float>(b.z2);
-        const float distSq = dx1 * dx1 + dz1 * dz1 + dx2 * dx2 + dz2 * dz2;
+        if (!hasValidSensorCount(a.sensorCount) || a.sensorCount != b.sensorCount)
+        {
+            return std::nullopt;
+        }
+
+        float distSq = 0.0f;
+        for (size_t i = 0; i < a.sensorCount; ++i)
+        {
+            const float dx = static_cast<float>(a.sensors[i].x) - static_cast<float>(b.sensors[i].x);
+            const float dz = static_cast<float>(a.sensors[i].z) - static_cast<float>(b.sensors[i].z);
+            distSq += dx * dx + dz * dz;
+        }
+
         if (!std::isfinite(distSq) || distSq < 0.0f)
         {
-            return 0.0f;
+            return std::nullopt;
         }
         return distSq;
     }
 
-    float sensorDistance(const PosSensorReading &a, const PosSensorReading &b)
+    std::optional<float> sensorDistance(const PosSensorReading &a, const PosSensorReading &b)
     {
-        const float distSq = sensorDistanceSquared(a, b);
-        const float dist = std::sqrt(distSq);
+        const auto distSq = sensorDistanceSquared(a, b);
+        if (!distSq.has_value())
+        {
+            return std::nullopt;
+        }
+        const float dist = std::sqrt(*distSq);
         if (!std::isfinite(dist) || dist < 0.0f)
         {
-            return 0.0f;
+            return std::nullopt;
         }
         return dist;
     }
 
     bool smoothLUT(PosSensorReading *lut, size_t size)
     {
-        if (lut == nullptr || size < 2)
+        if (lut == nullptr || size < 2U)
+        {
+            return false;
+        }
+
+        const uint8_t expectedCount = lut[0].sensorCount;
+        if (!hasValidSensorCount(expectedCount))
         {
             return false;
         }
 
         for (size_t i = 0; i < size; ++i)
         {
-            if (isZeroReading(lut[i]))
+            if (lut[i].sensorCount != expectedCount || !isValidReading(lut[i]) || isZeroReading(lut[i]))
             {
                 return false;
             }
@@ -180,16 +241,76 @@ namespace PosSensorMath
         {
             const PosSensorReading currOriginal = lut[i];
             const PosSensorReading &nextOriginal = lut[i + 1];
-            lut[i].x1 = smoothChannel(prevOriginal.x1, currOriginal.x1, nextOriginal.x1);
-            lut[i].z1 = smoothChannel(prevOriginal.z1, currOriginal.z1, nextOriginal.z1);
-            lut[i].x2 = smoothChannel(prevOriginal.x2, currOriginal.x2, nextOriginal.x2);
-            lut[i].z2 = smoothChannel(prevOriginal.z2, currOriginal.z2, nextOriginal.z2);
+            for (size_t s = 0; s < expectedCount; ++s)
+            {
+                lut[i].sensors[s].x =
+                    smoothChannel(prevOriginal.sensors[s].x, currOriginal.sensors[s].x, nextOriginal.sensors[s].x);
+                lut[i].sensors[s].z =
+                    smoothChannel(prevOriginal.sensors[s].z, currOriginal.sensors[s].z, nextOriginal.sensors[s].z);
+            }
             prevOriginal = currOriginal;
         }
 
-        if (isZeroReading(lut[0]) || isZeroReading(lut[size - 1]))
+        return !isZeroReading(lut[0]) && !isZeroReading(lut[size - 1]);
+    }
+
+    bool packLUT(const PosSensorReading *lut, size_t lutEntries, uint8_t sensorCount, uint8_t *outBuf,
+                 size_t outBufSize)
+    {
+        if (lut == nullptr || outBuf == nullptr || lutEntries < 2U || !hasValidSensorCount(sensorCount))
         {
             return false;
+        }
+
+        const size_t requiredBytes = packedLutByteSize(lutEntries, sensorCount);
+        if (outBufSize < requiredBytes)
+        {
+            return false;
+        }
+
+        outBuf[0] = sensorCount;
+        size_t offset = 1U;
+        const size_t entryBytes = static_cast<size_t>(sensorCount) * sizeof(MagAxisPair);
+        for (size_t i = 0; i < lutEntries; ++i)
+        {
+            if (lut[i].sensorCount != sensorCount || !isValidReading(lut[i]) || isZeroReading(lut[i]))
+            {
+                return false;
+            }
+            std::memcpy(outBuf + offset, lut[i].sensors.data(), entryBytes);
+            offset += entryBytes;
+        }
+        return true;
+    }
+
+    bool unpackLUT(const uint8_t *inBuf, size_t inBufSize, uint8_t expectedSensorCount, PosSensorReading *lut,
+                   size_t lutEntries)
+    {
+        if (inBuf == nullptr || lut == nullptr || lutEntries < 2U || !hasValidSensorCount(expectedSensorCount))
+        {
+            return false;
+        }
+
+        const size_t expectedBytes = packedLutByteSize(lutEntries, expectedSensorCount);
+        if (inBufSize != expectedBytes || inBuf[0] != expectedSensorCount)
+        {
+            return false;
+        }
+
+        size_t offset = 1U;
+        const size_t entryBytes = static_cast<size_t>(expectedSensorCount) * sizeof(MagAxisPair);
+        for (size_t i = 0; i < lutEntries; ++i)
+        {
+            PosSensorReading entry = {};
+            entry.sensorCount = expectedSensorCount;
+            std::memcpy(entry.sensors.data(), inBuf + offset, entryBytes);
+            offset += entryBytes;
+
+            if (!isValidReading(entry) || isZeroReading(entry))
+            {
+                return false;
+            }
+            lut[i] = entry;
         }
         return true;
     }
@@ -197,17 +318,22 @@ namespace PosSensorMath
     std::optional<float> interpolateLUTPosition(const PosSensorReading *lut, size_t size,
                                                 const PosSensorReading &sample)
     {
-        if (lut == nullptr || size < 2)
+        if (lut == nullptr || size < 2U || !isValidReading(sample))
         {
             return std::nullopt;
         }
 
+        const uint8_t expectedCount = sample.sensorCount;
         const FeatureVector sampleFeat = toFeatureVector(sample);
 
         size_t nearestIndex = size;
         float nearestDistSq = std::numeric_limits<float>::max();
         for (size_t i = 0; i < size; ++i)
         {
+            if (lut[i].sensorCount != expectedCount)
+            {
+                return std::nullopt;
+            }
             const float distSq = featureDistanceSquared(sampleFeat, toFeatureVector(lut[i]));
             if (distSq < nearestDistSq)
             {
@@ -225,7 +351,7 @@ namespace PosSensorMath
         float bestPos = static_cast<float>(nearestIndex);
         float bestDistSq = std::numeric_limits<float>::max();
 
-        if (nearestIndex > 0)
+        if (nearestIndex > 0U)
         {
             const SegmentProjection left =
                 projectOntoSegment(toFeatureVector(lut[nearestIndex - 1]), nearestFeat, sampleFeat);
@@ -233,7 +359,7 @@ namespace PosSensorMath
             bestPos = static_cast<float>(nearestIndex - 1) + left.t;
         }
 
-        if (nearestIndex + 1 < size)
+        if (nearestIndex + 1U < size)
         {
             const SegmentProjection right =
                 projectOntoSegment(nearestFeat, toFeatureVector(lut[nearestIndex + 1]), sampleFeat);
@@ -249,4 +375,4 @@ namespace PosSensorMath
         }
         return bestPos;
     }
-}
+} // namespace PosSensorMath

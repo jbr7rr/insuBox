@@ -328,6 +328,15 @@ std::optional<float> Motor::getPosition() const
     return position;
 }
 
+bool Motor::quantizesToZeroSteps(float units)
+{
+    if (!std::isfinite(units))
+    {
+        return true;
+    }
+    return unitsToAlignedSteps(units) == 0;
+}
+
 int Motor::startMove(int32_t steps, bool absolute, uint8_t speed, uint8_t powerPct)
 {
     if (speed == 0U || speed > MAX_SPEED || powerPct == 0U || powerPct > MAX_POWER_PCT)

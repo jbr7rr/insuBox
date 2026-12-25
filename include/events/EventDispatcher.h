@@ -1,11 +1,11 @@
 #ifndef EVENT_DISPATCHER_H
 #define EVENT_DISPATCHER_H
 
-#include <array>
-#include <cstdint>
+#include <cstddef>
 #include <functional>
 #include <memory>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 // Base class for type erasure
@@ -21,7 +21,7 @@ public:
     using EventCallback = std::function<void(const Event &)>;
     EventCallback callback;
 
-    CallbackHolder(EventCallback cb) : callback(std::move(cb)) {}
+    explicit CallbackHolder(EventCallback cb) : callback(std::move(cb)) {}
 };
 
 /**
@@ -35,56 +35,62 @@ template <typename T> struct EventID
 template <typename T> const std::size_t EventID<T>::id = reinterpret_cast<std::size_t>(&EventID<T>::id);
 
 /**
- * @brief Class responsible for dispatching events to registered listeners.
+ * @brief Peer-to-peer typed event bus for inter-service coordination.
+ *
+ * Concurrency & Memory Contract:
+ * - All subscribe() calls must occur during system initialization (no dynamic
+ *   allocation after init). Callers must check the boolean return value.
+ * - dispatch() is synchronous and non-blocking; listeners performing blocking
+ *   I/O, UI rendering, or motor actuation must offload work to their own k_work_q.
  */
 class EventDispatcher
 {
 public:
+    static constexpr size_t MAX_LISTENERS_PER_EVENT = 8;
+
     /**
      * @brief Subscribe a listener to a specific event type.
      *
-     * @param callback The callback function to be called when the event is dispatched.
-     * @return True if the listener was successfully subscribed, false otherwise.
+     * @param callback Non-empty callback invoked synchronously when the event is dispatched.
+     * @return True if subscribed, false if callback is empty or listener capacity is full.
      */
     template <typename Event> bool subscribe(std::function<void(const Event &)> callback)
     {
-        auto holder = std::make_shared<CallbackHolder<Event>>(callback);
-        auto &listeners = mListeners[EventID<Event>::id];
-
-        if (listeners.size() < MAX_LISTENERS_PER_EVENT)
+        if (!callback)
         {
-            listeners.push_back(holder);
-            return true;
+            return false;
         }
-        return false; // No space left for more listeners
+
+        auto &listeners = mListeners[EventID<Event>::id];
+        if (listeners.size() >= MAX_LISTENERS_PER_EVENT)
+        {
+            return false;
+        }
+
+        listeners.push_back(std::make_shared<CallbackHolder<Event>>(std::move(callback)));
+        return true;
     }
 
     /**
-     * @brief Dispatch an event to all registered listeners of its type.
+     * @brief Dispatch an event synchronously to all registered listeners of its type.
      *
      * @param event The event to be dispatched.
      */
     template <typename Event> void dispatch(const Event &event)
     {
-        auto it = mListeners.find(EventID<Event>::id);
-        if (it != mListeners.end())
+        const auto it = mListeners.find(EventID<Event>::id);
+        if (it == mListeners.end())
         {
-            for (const auto &listener : it->second)
-            {
-                if (listener)
-                {
-                    auto typedHolder = std::static_pointer_cast<CallbackHolder<Event>>(listener);
-                    if (typedHolder)
-                    {
-                        typedHolder->callback(event);
-                    }
-                }
-            }
+            return;
+        }
+
+        for (const auto &listener : it->second)
+        {
+            static_cast<CallbackHolder<Event> *>(listener.get())->callback(event);
         }
     }
 
 private:
-    constexpr static size_t MAX_LISTENERS_PER_EVENT = 3; // Set to number of services using the event dispatcher
     std::unordered_map<std::size_t, std::vector<std::shared_ptr<ICallbackHolder>>> mListeners;
 };
 

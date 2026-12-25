@@ -23,7 +23,7 @@ Services must communicate exclusively through `EventDispatcher` — direct servi
 
 - Events are plain structs defined in the relevant module headers (e.g., `BtBluetoothStateChanged` and `BtPassKeyConfirmRequest` in `include/ble/BLEComm.h`, pump events in `include/pump/PumpServiceMessages.h`).
 - Type identity uses the compile-time `EventID<T>` template (no central `Events.h` or `EventType` enum).
-- `EventDispatcher::MAX_LISTENERS_PER_EVENT` is currently `3` — update it if more services subscribe to the same event type.
+- `EventDispatcher::MAX_LISTENERS_PER_EVENT` is currently `8` — update it if more services subscribe to the same event type.
 
 ```cpp
 // Subscribe to an event
