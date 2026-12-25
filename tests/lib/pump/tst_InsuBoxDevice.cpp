@@ -28,12 +28,27 @@ namespace
         750000U +
         static_cast<uint32_t>((static_cast<uint64_t>(EXPECTED_PRIME_INTERVAL_MAX_NS - 750000U) * (100U - 90U)) / 100U);
 
+    constexpr PosSensorReading r2(uint16_t x1, uint16_t z1, uint16_t x2, uint16_t z2)
+    {
+        return PosSensorReading::fromTwoSensors(x1, z1, x2, z2);
+    }
+
     class TestableInsuBoxDevice : public InsuBoxDevice
     {
     public:
         TestableInsuBoxDevice(IPumpDeviceCallback &cb, IStepperDriver &driver, IStepTimer &timer, IPosSensor &sensor)
             : InsuBoxDevice(cb, driver, timer, sensor, k_sys_work_q)
         {
+        }
+
+        void initDevice()
+        {
+            init();
+        }
+
+        void startBolus(float amount, time_t timestamp = 1000)
+        {
+            onBolusRequest(amount, timestamp);
         }
 
         void startPrime()
@@ -130,7 +145,7 @@ TEST_F(InsuBoxDevicePrimeTest, ManualStopMidStepSettlesAndSyncsPosition)
 
     uint16_t z2 = 20000;
     EXPECT_CALL(mPosSensor, readRawValues()).WillRepeatedly([&]() -> std::optional<PosSensorReading> {
-        const PosSensorReading r = {20000, 20000, 18500, z2};
+        const PosSensorReading r = r2(20000, 20000, 18500, z2);
         z2 = static_cast<uint16_t>(z2 + 100);
         return r;
     });
@@ -167,7 +182,7 @@ TEST_F(InsuBoxDevicePrimeTest, ManualStopBetweenStepsDoesNotStartAnotherStep)
 
     uint16_t z2 = 20000;
     EXPECT_CALL(mPosSensor, readRawValues()).WillRepeatedly([&]() -> std::optional<PosSensorReading> {
-        const PosSensorReading r = {20000, 20000, 18500, z2};
+        const PosSensorReading r = r2(20000, 20000, 18500, z2);
         z2 = static_cast<uint16_t>(z2 + 120);
         return r;
     });
@@ -199,7 +214,7 @@ TEST_F(InsuBoxDevicePrimeTest, AdvancesPastClampedZeroWithoutFalseStall)
     // while raw readings shift by 8.0 G (80 scaled units) per 1.0 U step.
     uint16_t z2 = 20500;
     EXPECT_CALL(mPosSensor, readRawValues()).WillRepeatedly([&]() -> std::optional<PosSensorReading> {
-        const PosSensorReading r = {20000, 20000, 18500, z2};
+        const PosSensorReading r = r2(20000, 20000, 18500, z2);
         z2 = static_cast<uint16_t>(z2 + 80);
         return r;
     });
@@ -230,7 +245,7 @@ TEST_F(InsuBoxDevicePrimeTest, SkipsMotorSyncWhenStoppedAtClampedZero)
 
     uint16_t z2 = 20500;
     EXPECT_CALL(mPosSensor, readRawValues()).WillRepeatedly([&]() -> std::optional<PosSensorReading> {
-        const PosSensorReading r = {20000, 20000, 18500, z2};
+        const PosSensorReading r = r2(20000, 20000, 18500, z2);
         z2 = static_cast<uint16_t>(z2 + 80);
         return r;
     });
@@ -256,9 +271,9 @@ TEST_F(InsuBoxDevicePrimeTest, StallGuardStopsAfterTwoConsecutiveLowDeltas)
 
     // Baseline reading, then 2 consecutive stalled readings (delta = 5.0 and 4.0 < 12.0)
     EXPECT_CALL(mPosSensor, readRawValues())
-        .WillOnce(Return(PosSensorReading{20000, 20000, 18500, 21000}))
-        .WillOnce(Return(PosSensorReading{20000, 20000, 18500, 21005}))
-        .WillOnce(Return(PosSensorReading{20000, 20000, 18500, 21009}));
+        .WillOnce(Return(r2(20000, 20000, 18500, 21000)))
+        .WillOnce(Return(r2(20000, 20000, 18500, 21005)))
+        .WillOnce(Return(r2(20000, 20000, 18500, 21009)));
     EXPECT_CALL(mPosSensor, getPosition()).WillOnce(Return(5.25f));
 
     device.startPrime();
@@ -280,10 +295,10 @@ TEST_F(InsuBoxDevicePrimeTest, StallCounterResetsAfterNormalStep)
 
     // Baseline -> low delta (8) -> normal delta (40, resets stallCount) -> low delta (8, stallCount=1)
     EXPECT_CALL(mPosSensor, readRawValues())
-        .WillOnce(Return(PosSensorReading{20000, 20000, 18500, 21000}))
-        .WillOnce(Return(PosSensorReading{20000, 20000, 18500, 21008}))
-        .WillOnce(Return(PosSensorReading{20000, 20000, 18500, 21048}))
-        .WillOnce(Return(PosSensorReading{20000, 20000, 18500, 21056}));
+        .WillOnce(Return(r2(20000, 20000, 18500, 21000)))
+        .WillOnce(Return(r2(20000, 20000, 18500, 21008)))
+        .WillOnce(Return(r2(20000, 20000, 18500, 21048)))
+        .WillOnce(Return(r2(20000, 20000, 18500, 21056)));
     EXPECT_CALL(mPosSensor, getPosition()).WillOnce(Return(3.50f));
 
     device.startPrime();
@@ -307,7 +322,7 @@ TEST_F(InsuBoxDevicePrimeTest, EnforcesUpperPositionBoundBelowReservoirVolume)
 
     uint16_t z2 = 20000;
     EXPECT_CALL(mPosSensor, readRawValues()).WillRepeatedly([&]() -> std::optional<PosSensorReading> {
-        const PosSensorReading r = {20000, 20000, 18500, z2};
+        const PosSensorReading r = r2(20000, 20000, 18500, z2);
         z2 = static_cast<uint16_t>(z2 + 50);
         return r;
     });
@@ -372,7 +387,7 @@ TEST_F(InsuBoxDevicePrimeTest, AbortsImmediatelyOnMotorFault)
 {
     TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
     ASSERT_EQ(device.setMotorPosition(0.0f), 0);
-    EXPECT_CALL(mPosSensor, readRawValues()).WillOnce(Return(PosSensorReading{20000, 20000, 18500, 21000}));
+    EXPECT_CALL(mPosSensor, readRawValues()).WillOnce(Return(r2(20000, 20000, 18500, 21000)));
     EXPECT_CALL(mPosSensor, getPosition()).Times(0);
 
     device.startPrime();
@@ -390,7 +405,7 @@ TEST_F(InsuBoxDevicePrimeTest, UsesExpectedPrimeSpeedAndPower)
 
     uint16_t z2 = 20000;
     EXPECT_CALL(mPosSensor, readRawValues()).WillRepeatedly([&]() -> std::optional<PosSensorReading> {
-        const PosSensorReading r = {20000, 20000, 18500, z2};
+        const PosSensorReading r = r2(20000, 20000, 18500, z2);
         z2 = static_cast<uint16_t>(z2 + 100);
         return r;
     });
@@ -422,4 +437,354 @@ TEST_F(InsuBoxDevicePrimeTest, StopRequestStillHaltsActiveRetract)
     device.stop();
     EXPECT_FALSE(mTimer.state.running);
     ASSERT_TRUE(waitForIdle(device, 500));
+}
+
+TEST_F(InsuBoxDevicePrimeTest, BolusDeliversInChunksAndReportsProgress)
+{
+    TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+    ASSERT_EQ(device.setMotorPosition(10.0f), 0);
+
+    ON_CALL(mPosSensor, getPosition()).WillByDefault([&]() { return device.getMotorPosition(); });
+
+    std::vector<BolusProgressUpdate> updates;
+    EXPECT_CALL(mCallback, bolusProgressUpdate(_)).WillRepeatedly([&](const BolusProgressUpdate &u) {
+        updates.push_back(u);
+    });
+
+    device.startBolus(0.50f, 12345);
+    runOneMotorStep(device);
+    runOneMotorStep(device);
+
+    ASSERT_TRUE(waitForIdle(device, 1000));
+    ASSERT_GE(updates.size(), 3U);
+    EXPECT_TRUE(updates.back().completed);
+    EXPECT_NEAR(updates.back().requestedAmount, 0.50f, 0.01f);
+    EXPECT_NEAR(updates.back().deliveredAmount, 0.50f, 0.03f);
+    EXPECT_EQ(updates.back().requestedTimestamp, 12345);
+}
+
+TEST_F(InsuBoxDevicePrimeTest, BolusClampsToRemainingReservoirVolume)
+{
+    TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+    const float startPos = static_cast<float>(CONFIG_IB_PUMP_RESERVOIR_VOLUME) - 0.20f;
+    ASSERT_EQ(device.setMotorPosition(startPos), 0);
+
+    ON_CALL(mPosSensor, getPosition()).WillByDefault([&]() { return device.getMotorPosition(); });
+
+    BolusProgressUpdate lastUpdate = {};
+    EXPECT_CALL(mCallback, bolusProgressUpdate(_)).WillRepeatedly([&](const BolusProgressUpdate &u) {
+        lastUpdate = u;
+    });
+
+    device.startBolus(5.0f, 999);
+    runOneMotorStep(device);
+
+    ASSERT_TRUE(waitForIdle(device, 1000));
+    EXPECT_TRUE(lastUpdate.completed);
+    EXPECT_NEAR(lastUpdate.requestedAmount, 0.20f, 0.01f);
+    EXPECT_NEAR(lastUpdate.deliveredAmount, 0.20f, 0.03f);
+}
+
+TEST_F(InsuBoxDevicePrimeTest, BolusAbortsOnMotorSensorPositionMismatch)
+{
+    TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+    ASSERT_EQ(device.setMotorPosition(10.0f), 0);
+
+    // Sensor disagrees by 5.0 U (> 1.5 U tolerance)
+    EXPECT_CALL(mPosSensor, getPosition()).WillOnce(Return(15.0f));
+
+    BolusProgressUpdate lastUpdate = {};
+    EXPECT_CALL(mCallback, bolusProgressUpdate(_)).WillOnce([&](const BolusProgressUpdate &u) { lastUpdate = u; });
+
+    device.startBolus(1.0f);
+    ASSERT_TRUE(waitForIdle(device, 1000));
+    EXPECT_EQ(mTimer.state.startCount, 0U);
+    EXPECT_TRUE(lastUpdate.completed);
+    EXPECT_FLOAT_EQ(lastUpdate.deliveredAmount, 0.0f);
+}
+
+TEST_F(InsuBoxDevicePrimeTest, BolusCanBeCancelledMidDelivery)
+{
+    TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+    ASSERT_EQ(device.setMotorPosition(10.0f), 0);
+    ON_CALL(mPosSensor, getPosition()).WillByDefault([&]() { return device.getMotorPosition(); });
+
+    BolusProgressUpdate lastUpdate = {};
+    EXPECT_CALL(mCallback, bolusProgressUpdate(_)).WillRepeatedly([&](const BolusProgressUpdate &u) {
+        lastUpdate = u;
+    });
+
+    device.startBolus(2.0f);
+    ASSERT_EQ(mTimer.waitForStart(500), 0);
+    for (uint32_t i = 0; i < 10U && mTimer.state.running; ++i)
+    {
+        device.tickStep();
+    }
+    device.stop();
+
+    ASSERT_TRUE(waitForIdle(device, 1000));
+    EXPECT_TRUE(lastUpdate.completed);
+    EXPECT_LT(lastUpdate.deliveredAmount, 1.0f);
+}
+
+TEST_F(InsuBoxDevicePrimeTest, BolusAbortsOnMotorFault)
+{
+    TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+    ASSERT_EQ(device.setMotorPosition(10.0f), 0);
+    ON_CALL(mPosSensor, getPosition()).WillByDefault([&]() { return device.getMotorPosition(); });
+
+    BolusProgressUpdate lastUpdate = {};
+    EXPECT_CALL(mCallback, bolusProgressUpdate(_)).WillRepeatedly([&](const BolusProgressUpdate &u) {
+        lastUpdate = u;
+    });
+
+    device.startBolus(1.0f);
+    ASSERT_EQ(mTimer.waitForStart(500), 0);
+    device.triggerFault();
+
+    ASSERT_TRUE(waitForIdle(device, 1000));
+    EXPECT_TRUE(lastUpdate.completed);
+    EXPECT_FLOAT_EQ(lastUpdate.deliveredAmount, 0.0f);
+}
+
+TEST_F(InsuBoxDevicePrimeTest, RejectsConcurrentRequestsWhenBusyAndIgnoresStopWhenIdle)
+{
+    TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+    ASSERT_EQ(device.setMotorPosition(10.0f), 0);
+    ON_CALL(mPosSensor, getPosition()).WillByDefault([&]() { return device.getMotorPosition(); });
+
+    // Stop when idle is a no-op
+    device.stop();
+    EXPECT_STREQ(device.getStateName(), "IDLE");
+
+    device.startBolus(1.0f);
+    ASSERT_EQ(mTimer.waitForStart(500), 0);
+    EXPECT_STREQ(device.getStateName(), "DELIVERING_BOLUS");
+
+    // Busy requests must be rejected without changing state
+    device.startBolus(1.0f);
+    device.startRetract();
+    device.startPrime();
+    EXPECT_STREQ(device.getStateName(), "DELIVERING_BOLUS");
+
+    device.stop();
+    ASSERT_TRUE(waitForIdle(device, 1000));
+}
+
+TEST_F(InsuBoxDevicePrimeTest, EndPlayCompensationValidationAndTakeUpAfterRetract)
+{
+    TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+
+    EXPECT_FALSE(device.setEndPlayCompensationUnits(-0.1f));
+    EXPECT_FALSE(device.setEndPlayCompensationUnits(0.6f));
+    EXPECT_FALSE(device.setEndPlayCompensationUnits(NAN));
+    ASSERT_TRUE(device.setEndPlayCompensationUnits(0.20f));
+    EXPECT_FLOAT_EQ(device.getEndPlayCompensationUnits(), 0.20f);
+
+    // Complete a retract (fast retract -> seek stop -> backoff -> IDLE) to arm end-play take-up
+    ASSERT_EQ(device.setMotorPosition(15.0f), 0);
+    EXPECT_CALL(mPosSensor, getPosition())
+        .WillOnce(Return(15.0f)) // startRetract sync
+        .WillOnce(Return(0.0f))  // finishRetract check
+        .WillRepeatedly([&]() { return device.getMotorPosition(); });
+    EXPECT_CALL(mPosSensor, readRawValues())
+        .WillOnce(Return(r2(20000, 20000, 18500, 21000)))
+        .WillOnce(Return(r2(20000, 20000, 18500, 21005)))
+        .WillOnce(Return(r2(20000, 20000, 18500, 21008)));
+
+    device.startRetract();
+    runOneMotorStep(device); // fast retract 15 -> 10
+    runOneMotorStep(device); // seek step 1
+    runOneMotorStep(device); // seek step 2
+    runOneMotorStep(device); // backoff -0.25 -> 0
+    ASSERT_TRUE(waitForIdle(device, 1500));
+
+    const uint32_t startsBeforeBolus = mTimer.state.startCount;
+
+    // First bolus after retract: 1 extra take-up move + 1 delivery move (0.25 U)
+    BolusProgressUpdate lastUpdate = {};
+    EXPECT_CALL(mCallback, bolusProgressUpdate(_)).WillRepeatedly([&](const BolusProgressUpdate &u) {
+        lastUpdate = u;
+    });
+
+    device.startBolus(0.25f);
+    runOneMotorStep(device); // end-play take-up (0.20 U, not counted as delivered)
+    runOneMotorStep(device); // actual bolus (0.25 U)
+    ASSERT_TRUE(waitForIdle(device, 1000));
+
+    EXPECT_EQ(mTimer.state.startCount - startsBeforeBolus, 2U);
+    EXPECT_TRUE(lastUpdate.completed);
+    EXPECT_NEAR(lastUpdate.deliveredAmount, 0.25f, 0.03f);
+
+    // Second consecutive bolus: no repeat take-up (only 1 delivery move)
+    const uint32_t startsBeforeSecond = mTimer.state.startCount;
+    device.startBolus(0.25f);
+    runOneMotorStep(device);
+    ASSERT_TRUE(waitForIdle(device, 1000));
+    EXPECT_EQ(mTimer.state.startCount - startsBeforeSecond, 1U);
+}
+
+TEST_F(InsuBoxDevicePrimeTest, RetractRetriesAndAbortsWhenSensorStillNotRetracted)
+{
+    TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+    ASSERT_EQ(device.setMotorPosition(2.0f), 0);
+
+    // Sensor reports 5.0 U every time (> 1.5 U tolerance), forcing 2 retries then abort
+    EXPECT_CALL(mPosSensor, getPosition()).WillRepeatedly(Return(5.0f));
+    EXPECT_CALL(mPosSensor, readRawValues()).WillRepeatedly(Return(r2(20000, 20000, 18500, 21000)));
+
+    device.startRetract();
+    // 3 attempts x (2 seek steps + 1 backoff step) = 9 motor moves
+    for (int i = 0; i < 9; ++i)
+    {
+        runOneMotorStep(device);
+    }
+
+    ASSERT_TRUE(waitForIdle(device, 2000));
+    EXPECT_FALSE(device.getMotorPosition().has_value());
+}
+
+TEST_F(InsuBoxDevicePrimeTest, RetractAbortsOnSensorReadFailureDuringHoming)
+{
+    TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+    ASSERT_EQ(device.setMotorPosition(2.0f), 0);
+    EXPECT_CALL(mPosSensor, getPosition()).WillOnce(Return(2.0f));
+    EXPECT_CALL(mPosSensor, readRawValues()).WillOnce(Return(std::nullopt));
+
+    device.startRetract();
+    ASSERT_TRUE(waitForIdle(device, 1000));
+    EXPECT_FALSE(device.getMotorPosition().has_value());
+}
+
+TEST_F(InsuBoxDevicePrimeTest, UncalibratedRetractTransitionsToCalibrationAndAbortsOnStoreFailure)
+{
+    TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+    ASSERT_EQ(device.setMotorPosition(2.0f), 0);
+
+    EXPECT_CALL(mPosSensor, isCalibrated()).WillOnce(Return(false));
+    EXPECT_CALL(mPosSensor, getPosition()).WillOnce(Return(std::nullopt));
+    EXPECT_CALL(mPosSensor, readRawValues())
+        .WillOnce(Return(r2(20000, 20000, 18500, 21000)))
+        .WillOnce(Return(r2(20000, 20000, 18500, 21005)))
+        .WillOnce(Return(r2(20000, 20000, 18500, 21008)))
+        .WillOnce(Return(r2(20000, 20000, 18500, 21100)));
+    EXPECT_CALL(mPosSensor, storePositionToLUT(0, _)).WillOnce(Return(false));
+
+    device.startRetract();
+    runOneMotorStep(device); // seek 1
+    runOneMotorStep(device); // seek 2
+    runOneMotorStep(device); // backoff -> triggers CAL_SENSOR -> storePositionToLUT(0) fails -> IDLE
+
+    ASSERT_TRUE(waitForIdle(device, 1500));
+}
+
+TEST_F(InsuBoxDevicePrimeTest, CalibrationDetectsFlatStallAndAborts)
+{
+    TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+    ASSERT_EQ(device.setMotorPosition(2.0f), 0);
+
+    EXPECT_CALL(mPosSensor, isCalibrated()).WillOnce(Return(false));
+    EXPECT_CALL(mPosSensor, getPosition()).WillOnce(Return(std::nullopt));
+
+    // Homing stalls immediately (3 identical readings), then calibration runs pos 0..8
+    // with flat readings from pos 5..8 triggering CAL_FLAT_LIMIT (4)
+    EXPECT_CALL(mPosSensor, readRawValues()).WillRepeatedly(Return(r2(20000, 20000, 18500, 21000)));
+    EXPECT_CALL(mPosSensor, storePositionToLUT(_, _)).WillRepeatedly(Return(true));
+
+    device.startRetract();
+    runOneMotorStep(device); // seek 1
+    runOneMotorStep(device); // seek 2
+    runOneMotorStep(device); // backoff -> CAL_SENSOR
+
+    // Calibration steps 0->1, 1->2, 2->3, 3->4, 4->5, 5->6, 6->7, 7->8 (at pos 8, flatCount hits 4 -> abort)
+    for (int step = 0; step < 8; ++step)
+    {
+        runOneMotorStep(device);
+    }
+
+    ASSERT_TRUE(waitForIdle(device, 2500));
+}
+
+TEST_F(InsuBoxDevicePrimeTest, CalibrationAbortsOnSensorReadFailureAndMotorFault)
+{
+    TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+    device.initDevice();
+    ASSERT_EQ(device.setMotorPosition(2.0f), 0);
+
+    EXPECT_CALL(mPosSensor, isCalibrated()).WillOnce(Return(false));
+    EXPECT_CALL(mPosSensor, getPosition()).WillOnce(Return(std::nullopt));
+    EXPECT_CALL(mPosSensor, readRawValues())
+        .WillOnce(Return(r2(20000, 20000, 18500, 21000)))
+        .WillOnce(Return(r2(20000, 20000, 18500, 21005)))
+        .WillOnce(Return(r2(20000, 20000, 18500, 21008)))
+        .WillOnce(Return(r2(20000, 20000, 18500, 21100)))
+        .WillOnce(Return(std::nullopt));
+    EXPECT_CALL(mPosSensor, storePositionToLUT(0, _)).WillOnce(Return(true));
+
+    device.startRetract();
+    runOneMotorStep(device); // seek 1
+    runOneMotorStep(device); // seek 2
+    runOneMotorStep(device); // backoff -> CAL_SENSOR
+    runOneMotorStep(device); // cal step 0->1, next readRawValues() returns nullopt -> abort
+
+    ASSERT_TRUE(waitForIdle(device, 1500));
+}
+
+TEST_F(InsuBoxDevicePrimeTest, PrimeHandlesNullSensorPositionOnSettleAndInvalidReadingStall)
+{
+    TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+    ASSERT_EQ(device.setMotorPosition(1.0f), 0);
+
+    // First reading valid, second reading has out-of-range channel -> treated as stall & settles
+    EXPECT_CALL(mPosSensor, readRawValues())
+        .WillOnce(Return(r2(20000, 20000, 18500, 21000)))
+        .WillOnce(Return(r2(PosSensorMath::SCALED_MAX + 1, 20000, 18500, 21000)));
+    EXPECT_CALL(mPosSensor, getPosition()).WillOnce(Return(std::nullopt));
+
+    device.startPrime();
+    runOneMotorStep(device);
+    ASSERT_TRUE(waitForIdle(device, 2000));
+}
+
+TEST_F(InsuBoxDevicePrimeTest, HomingAbortsOnMotorFaultDuringSeekAndClearsPosition)
+{
+    TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+    ASSERT_EQ(device.setMotorPosition(2.0f), 0);
+    EXPECT_CALL(mPosSensor, getPosition()).WillOnce(Return(2.0f));
+    EXPECT_CALL(mPosSensor, readRawValues()).WillOnce(Return(r2(20000, 20000, 18500, 21000)));
+
+    device.startRetract();
+    ASSERT_EQ(mTimer.waitForStart(500), 0);
+    device.triggerFault();
+
+    ASSERT_TRUE(waitForIdle(device, 1000));
+    EXPECT_FALSE(device.getMotorPosition().has_value());
+}
+
+TEST_F(InsuBoxDevicePrimeTest, EndPlayTakeUpMotorErrorAbortsBolusCleanly)
+{
+    TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+    ASSERT_TRUE(device.setEndPlayCompensationUnits(0.20f));
+    ASSERT_EQ(device.setMotorPosition(2.0f), 0);
+
+    EXPECT_CALL(mPosSensor, getPosition()).WillOnce(Return(2.0f)).WillOnce(Return(0.0f)).WillRepeatedly([&]() {
+        return device.getMotorPosition();
+    });
+    EXPECT_CALL(mPosSensor, readRawValues()).WillRepeatedly(Return(r2(20000, 20000, 18500, 21000)));
+
+    device.startRetract();
+    runOneMotorStep(device);
+    runOneMotorStep(device);
+    runOneMotorStep(device);
+    ASSERT_TRUE(waitForIdle(device, 1500));
+
+    // Inject driver failure on end-play take-up
+    mDriver.state.setVrefErr = -EIO;
+    BolusProgressUpdate lastUpdate = {};
+    EXPECT_CALL(mCallback, bolusProgressUpdate(_)).WillOnce([&](const BolusProgressUpdate &u) { lastUpdate = u; });
+
+    device.startBolus(0.25f);
+    ASSERT_TRUE(waitForIdle(device, 1000));
+    EXPECT_TRUE(lastUpdate.completed);
+    EXPECT_FLOAT_EQ(lastUpdate.deliveredAmount, 0.0f);
 }

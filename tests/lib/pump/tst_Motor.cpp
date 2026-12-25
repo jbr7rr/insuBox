@@ -825,4 +825,61 @@ namespace
         EXPECT_EQ(microstepDivisor(MicrostepMode::ThirtySecond), 32U);
         EXPECT_EQ(microstepDivisor(static_cast<MicrostepMode>(0xFFU)), 0U);
     }
+
+    TEST_F(MotorTest, DeliverRejectsInvalidPowerAndDriverWakeFailures)
+    {
+        Motor motor{mCallback, mDriver, mTimer};
+        ASSERT_EQ(motor.setPosition(0.0f), 0);
+
+        EXPECT_EQ(motor.deliver(1.0f, 50, 0), -EINVAL);
+        EXPECT_EQ(motor.deliver(1.0f, 50, 151), -EINVAL);
+
+        mDriver.state.setVrefErr = -EIO;
+        EXPECT_EQ(motor.deliver(1.0f, 50, 70), -EIO);
+        mDriver.state.setVrefErr = 0;
+
+        mDriver.state.setDirectionErr = -EIO;
+        EXPECT_EQ(motor.deliver(1.0f, 50, 70), -EIO);
+        mDriver.state.setDirectionErr = 0;
+
+        mDriver.state.setSleepErr = -EIO;
+        EXPECT_EQ(motor.deliver(1.0f, 50, 70), -EIO);
+        mDriver.state.setSleepErr = 0;
+
+        mDriver.state.setEnableErr = -EIO;
+        EXPECT_EQ(motor.deliver(1.0f, 50, 70), -EIO);
+        mDriver.state.setEnableErr = 0;
+    }
+
+    TEST_F(MotorTest, SettleTaskHandlesEnableFaultIrqFailure)
+    {
+        Motor motor{mCallback, mDriver, mTimer};
+        ASSERT_EQ(motor.setPosition(0.0f), 0);
+
+        mDriver.state.enableFaultIrqErr = -EIO;
+        EXPECT_CALL(mCallback, onMotorCompleted(0.0f, 0.0f, false, true)).WillOnce([this]() { k_sem_give(&mDoneSem); });
+
+        ASSERT_EQ(motor.deliver(1.0f, 50, 70), 0);
+        waitForCompletion();
+        expectDriverShutdown();
+    }
+
+    TEST_F(MotorTest, SettingsLoadIgnoresInvalidSizeAndNonFiniteValues)
+    {
+        // Save wrong-sized setting (2 bytes instead of sizeof(float))
+        const uint16_t wrongSize = 42;
+        ASSERT_EQ(settings_save_one("ib/plPos", &wrongSize, sizeof(wrongSize)), 0);
+        {
+            Motor motor{mCallback, mDriver, mTimer};
+            EXPECT_FALSE(motor.getPosition().has_value());
+        }
+
+        // Save NaN float
+        const float nanPos = std::numeric_limits<float>::quiet_NaN();
+        ASSERT_EQ(settings_save_one("ib/plPos", &nanPos, sizeof(nanPos)), 0);
+        {
+            Motor motor{mCallback, mDriver, mTimer};
+            EXPECT_FALSE(motor.getPosition().has_value());
+        }
+    }
 } // namespace
