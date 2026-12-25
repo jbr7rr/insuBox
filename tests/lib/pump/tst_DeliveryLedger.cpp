@@ -31,8 +31,6 @@ TEST(DeliveryLedgerTest, InitAndPersistenceRoundTrip)
         limits.maxSingleBolusUnits = 12.0f;
         limits.maxBasalRateUph = 4.0f;
         limits.maxHourlyDeliveryUnits = 18.0f;
-        limits.maxIobUnits = 20.0f;
-        limits.insulinActionMinutes = 240U;
         limits.maxClockJumpSec = 300;
         ASSERT_EQ(ledger.saveSafetyLimits(limits), 0);
 
@@ -55,7 +53,7 @@ TEST(DeliveryLedgerTest, InitAndPersistenceRoundTrip)
     DeliveryLedger reloaded(storage);
     ASSERT_EQ(reloaded.init(), 0);
     EXPECT_FLOAT_EQ(reloaded.getSafetyLimits().maxSingleBolusUnits, 12.0f);
-    EXPECT_EQ(reloaded.getSafetyLimits().insulinActionMinutes, 240U);
+    EXPECT_EQ(reloaded.getSafetyLimits().maxClockJumpSec, 300);
     EXPECT_EQ(reloaded.getBasalProfile().segmentCount, 2U);
     EXPECT_FLOAT_EQ(reloaded.getBasalProfile().segments[1].rateUph, 1.2f);
     EXPECT_FLOAT_EQ(reloaded.getPlungerState().reservoirUnits, 172.5f);
@@ -92,7 +90,6 @@ TEST(DeliveryLedgerTest, MidBolusBrownoutReconcilesAgainstHallPositionWithZeroDo
     EXPECT_FALSE(afterReboot.hasPendingReconciliation());
 
     EXPECT_NEAR(afterReboot.getDeliveredWithinWindow(1700001030, 3600), 2.4f, 1e-4f);
-    EXPECT_NEAR(afterReboot.getLinearIob(1700001030, 180), 2.4f, 1e-4f);
     EXPECT_FLOAT_EQ(afterReboot.getPlungerState().reservoirUnits, 197.6f);
 
     LedgerLogEntry entry{};
@@ -154,9 +151,8 @@ TEST(DeliveryLedgerTest, BasalBucketingNeverEvictsRecentBoluses)
     EXPECT_EQ(ledger.getRecentBolusCount(), 1U);
     EXPECT_LE(ledger.getBasalBucketCount(), 9U);
 
-    // At t0 + 7200s (120 min), 10 U bolus with 180 min DIA still has 3.33 U active + active basal IOB
-    const float iob = ledger.getLinearIob(t0 + 7200, 180U);
-    EXPECT_GT(iob, 5.0f);
+    // Within a 3h window, both the 10 U bolus and all 4.0 U of basal are still accounted for
+    EXPECT_NEAR(ledger.getDeliveredWithinWindow(t0 + 7200, 10800), 14.0f, 1e-3f);
 }
 
 TEST(DeliveryLedgerTest, BrownoutReconciliationFallsBackToReportedUnitsOnInvalidHallReading)
@@ -173,7 +169,7 @@ TEST(DeliveryLedgerTest, BrownoutReconciliationFallsBackToReportedUnitsOnInvalid
     EXPECT_FLOAT_EQ(rec.reconciledUnits, 1.5f);
 }
 
-TEST(DeliveryLedgerTest, LinearIobAndHourlyWindowCalculations)
+TEST(DeliveryLedgerTest, HourlyWindowCalculations)
 {
     InMemoryStorage storage;
     DeliveryLedger ledger(storage);
@@ -191,8 +187,6 @@ TEST(DeliveryLedgerTest, LinearIobAndHourlyWindowCalculations)
     EXPECT_NEAR(ledger.getDeliveredWithinWindow(14401, 3600), 1.0f, 1e-4f);
 
     EXPECT_FLOAT_EQ(ledger.getDeliveredWithinWindow(0, 3600), 0.0f);
-    EXPECT_FLOAT_EQ(ledger.getLinearIob(0, 180U), 0.0f);
-    EXPECT_FLOAT_EQ(ledger.getLinearIob(15400, 0U), 0.0f);
 }
 
 TEST(DeliveryLedgerTest, RingLogWrapsDeterministicallyWithMonotonicSequence)

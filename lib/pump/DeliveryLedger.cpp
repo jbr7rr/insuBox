@@ -490,57 +490,6 @@ float DeliveryLedger::getDeliveredWithinWindow(time_t now, int64_t windowSeconds
     return total;
 }
 
-float DeliveryLedger::getLinearIob(time_t now, uint16_t insulinActionMinutes) const
-{
-    if (now <= 0 || insulinActionMinutes == 0U)
-    {
-        return 0.0f;
-    }
-
-    const int64_t nowSec = static_cast<int64_t>(now);
-    const int64_t diaSec = static_cast<int64_t>(insulinActionMinutes) * 60;
-    float iob = 0.0f;
-
-    for (size_t i = 0U; i < mBolusCount; ++i)
-    {
-        const DeliveryRecord &rec = mRecentBoluses[i];
-        if (!std::isfinite(rec.units) || rec.units <= 0.0f)
-        {
-            continue;
-        }
-        const int64_t elapsed = nowSec - rec.timestamp;
-        if (elapsed >= 0 && elapsed < diaSec)
-        {
-            const float remainingFraction = static_cast<float>(diaSec - elapsed) / static_cast<float>(diaSec);
-            iob += rec.units * remainingFraction;
-        }
-    }
-
-    for (size_t i = 0U; i < mBasalBucketCount; ++i)
-    {
-        const BasalBucket &bucket = mBasalBuckets[i];
-        if (!std::isfinite(bucket.units) || bucket.units <= 0.0f)
-        {
-            continue;
-        }
-        // Conservative timestamp: end of bucket (clamped to now) so basal IOB is never underestimated
-        const int64_t effectiveTs = std::min(nowSec, bucket.bucketStart + BASAL_BUCKET_SECONDS);
-        const int64_t elapsed = nowSec - effectiveTs;
-        if (elapsed >= 0 && elapsed < diaSec)
-        {
-            const float remainingFraction = static_cast<float>(diaSec - elapsed) / static_cast<float>(diaSec);
-            iob += bucket.units * remainingFraction;
-        }
-    }
-
-    if (mInFlight.active)
-    {
-        iob += std::max(mInFlight.requestedUnits, mInFlight.reportedDeliveredUnits);
-    }
-
-    return iob;
-}
-
 time_t DeliveryLedger::getNewestDeliveryTimestamp() const
 {
     int64_t newest = 0;

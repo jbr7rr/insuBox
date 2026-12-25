@@ -307,7 +307,6 @@ TEST(PumpServiceBrownoutTest, RebootMidBolusReconcilesAndBlocksUnsynced1970Clock
         SafetyLimits limits{};
         limits.maxSingleBolusUnits = 6.0f;
         limits.maxHourlyDeliveryUnits = 8.0f;
-        limits.maxIobUnits = 10.0f;
         disp1.dispatch(SafetyLimitsUpdate{limits});
         svc1.flushCommands();
 

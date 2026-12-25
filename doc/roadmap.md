@@ -33,7 +33,7 @@ Sequenced **criticality-first**: governance/CI → existing code & unit-test bas
 *Goal: Deliver a verified, standalone, safety-gated open-loop insulin pump on `v0.3` hardware capable of passing IEC 60601-2-24 gravimetric bench verification.*
 
 - [x] **Safety & Therapy Core inside `PumpService`:**
-  - `SafetySupervisor` (max single bolus, max basal rate, max hourly/IOB cap, primed/attached reservoir checks, active mode mutex, USB-C wear-interlock hook) — ≥ 95% line & branch coverage.
+  - `SafetySupervisor` (max single bolus, max basal rate, max hourly delivery cap, primed/attached reservoir checks, active mode mutex, USB-C wear-interlock hook) — ≥ 95% line & branch coverage.
   - `BasalScheduler` (24 h basal profiles + TBR, midnight rollover, zero silent missed-tick catch-up boluses) — ≥ 90% coverage.
   - `IStorage` + `DeliveryLedger` (NVS/Flash persistence for limits, basal profiles, calibration LUT, 2-bit `DRV8426E` electrical phase, plunger state recovery, delivery/alarm/fault ring log).
 - [ ] **`DRV8426E` Driver, Occlusion Detection & Safe State:**

@@ -114,7 +114,6 @@ public:
 
     // --- Rolling history queries (used by SafetySupervisor) ---
     float getDeliveredWithinWindow(time_t now, int64_t windowSeconds) const;
-    float getLinearIob(time_t now, uint16_t insulinActionMinutes) const;
     float getTotalConfirmedUnits() const
     {
         return mTotalConfirmedUnits;

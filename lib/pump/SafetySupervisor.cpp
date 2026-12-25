@@ -199,12 +199,6 @@ SafetyDecision SafetySupervisor::checkCumulativeDeliveryCaps(float amountUnits, 
         return reject(SafetyRejectReason::EXCEEDS_MAX_HOURLY_DELIVERY, AnnunciationType::MAX_DELIVERY);
     }
 
-    const float currentIob = mLedger.getLinearIob(now, mLimits.insulinActionMinutes);
-    if ((currentIob + amountUnits) > (mLimits.maxIobUnits + VOLUME_EPSILON_U))
-    {
-        return reject(SafetyRejectReason::EXCEEDS_MAX_IOB, AnnunciationType::MAX_DELIVERY);
-    }
-
     return allow();
 }
 

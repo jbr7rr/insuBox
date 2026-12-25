@@ -53,13 +53,11 @@ TEST_F(SafetySupervisorTest, RejectsInvalidNumericAndTimestampInputs)
     EXPECT_EQ(badClock.annunciation, AnnunciationType::DATE_TIME_ISSUE);
 }
 
-TEST_F(SafetySupervisorTest, EnforcesMaxSingleBolusMaxHourlyAndMaxIob)
+TEST_F(SafetySupervisorTest, EnforcesMaxSingleBolusAndMaxHourlyDelivery)
 {
     SafetyLimits limits{};
     limits.maxSingleBolusUnits = 5.0f;
     limits.maxHourlyDeliveryUnits = 8.0f;
-    limits.maxIobUnits = 10.0f;
-    limits.insulinActionMinutes = 180U;
     ASSERT_TRUE(mSupervisor.setLimits(limits));
 
     const SafetyDecision tooBig = mSupervisor.evaluateBolus(5.5f, mClock.now());
@@ -76,15 +74,9 @@ TEST_F(SafetySupervisorTest, EnforcesMaxSingleBolusMaxHourlyAndMaxIob)
     EXPECT_EQ(hourlyExceeded.reason, SafetyRejectReason::EXCEEDS_MAX_HOURLY_DELIVERY);
     EXPECT_EQ(hourlyExceeded.annunciation, AnnunciationType::MAX_DELIVERY);
 
-    // Advance 65 minutes normally: hourly window clears, while IOB retains ~64% of 5.0 U + another 5.0 U
+    // Advance 65 minutes normally: hourly window clears so a 5.0 U bolus is allowed again
     mClock.advance(3900);
-    ASSERT_EQ(mLedger.beginDelivery(DeliveryKind::BOLUS, 5.0f, 95.0f, mClock.now()), 0);
-    ASSERT_EQ(mLedger.commitDelivery(5.0f, 90.0f, false, mClock.now()), 0);
-
-    const SafetyDecision iobExceeded = mSupervisor.evaluateBolus(2.5f, mClock.now());
-    EXPECT_FALSE(iobExceeded.allowed);
-    EXPECT_EQ(iobExceeded.reason, SafetyRejectReason::EXCEEDS_MAX_IOB);
-    EXPECT_EQ(iobExceeded.annunciation, AnnunciationType::MAX_DELIVERY);
+    EXPECT_TRUE(mSupervisor.evaluateBolus(5.0f, mClock.now()).allowed);
 }
 
 TEST_F(SafetySupervisorTest, EnforcesReservoirAttachedPrimedAndVolumeChecks)
@@ -226,7 +218,7 @@ TEST_F(SafetySupervisorTest, ValidatesTempBasalAndBasalProfilesAndLimits)
     EXPECT_EQ(mSupervisor.evaluateBasalProfile(invalidStruct).reason, SafetyRejectReason::INVALID_INPUT);
 
     SafetyLimits badLimits{};
-    badLimits.maxIobUnits = -5.0f;
+    badLimits.maxHourlyDeliveryUnits = -5.0f;
     EXPECT_FALSE(mSupervisor.setLimits(badLimits));
 }
 

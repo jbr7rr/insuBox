@@ -22,7 +22,6 @@ enum class SafetyRejectReason : uint8_t
     EXCEEDS_MAX_SINGLE_BOLUS,
     EXCEEDS_MAX_BASAL_RATE,
     EXCEEDS_MAX_HOURLY_DELIVERY,
-    EXCEEDS_MAX_IOB,
     STORAGE_ERROR
 };
 
@@ -55,17 +54,12 @@ struct SafetyLimits
     static constexpr float HARD_MAX_SINGLE_BOLUS_U = 25.0f;
     static constexpr float HARD_MAX_BASAL_RATE_UPH = 15.0f;
     static constexpr float HARD_MAX_HOURLY_DELIVERY_U = 35.0f;
-    static constexpr float HARD_MAX_IOB_U = 40.0f;
-    static constexpr uint16_t MIN_INSULIN_ACTION_MIN = 60U;
-    static constexpr uint16_t MAX_INSULIN_ACTION_MIN = 480U;
     static constexpr int64_t MIN_CLOCK_JUMP_SEC = 60;
     static constexpr int64_t MAX_CLOCK_JUMP_SEC = 3600;
 
     float maxSingleBolusUnits{15.0f};
     float maxBasalRateUph{5.0f};
     float maxHourlyDeliveryUnits{20.0f};
-    float maxIobUnits{25.0f};
-    uint16_t insulinActionMinutes{180U};
     int64_t maxClockJumpSec{600};
 
     bool isValid() const
@@ -81,14 +75,6 @@ struct SafetyLimits
         }
         if (!std::isfinite(maxHourlyDeliveryUnits) || maxHourlyDeliveryUnits <= 0.0f ||
             maxHourlyDeliveryUnits > HARD_MAX_HOURLY_DELIVERY_U)
-        {
-            return false;
-        }
-        if (!std::isfinite(maxIobUnits) || maxIobUnits <= 0.0f || maxIobUnits > HARD_MAX_IOB_U)
-        {
-            return false;
-        }
-        if (insulinActionMinutes < MIN_INSULIN_ACTION_MIN || insulinActionMinutes > MAX_INSULIN_ACTION_MIN)
         {
             return false;
         }
