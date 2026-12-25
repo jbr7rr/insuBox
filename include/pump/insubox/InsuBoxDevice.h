@@ -23,6 +23,11 @@ public:
 
     const char *getStateName() const;
     std::optional<float> getMotorPosition() const;
+    bool setEndPlayCompensationUnits(float units);
+    float getEndPlayCompensationUnits() const
+    {
+        return mEndPlayCompUnits;
+    }
 
 #ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_SHELL
     static InsuBoxDevice *getInstance();
@@ -90,6 +95,7 @@ private:
         float deliveredBolus;
         time_t requestedTimestamp;
         std::atomic<bool> completed;
+        bool takingUpEndPlay;
     } mBolusTask = {};
 
     struct RetractState
@@ -128,6 +134,8 @@ private:
     IPosSensor &mPosSensor;
 
     float mMaxPlungerDifference = 0;
+    float mEndPlayCompUnits = 0.0f;
+    bool mNeedsEndPlayTakeUp = false;
 
     void initCommon();
     bool tryAcquireState(State newState);

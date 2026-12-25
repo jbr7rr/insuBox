@@ -36,6 +36,15 @@ config IB_PUMP_RESERVOIR_VOLUME
 	  Valid values range from 1 to 600 units.
 	  The default value is 300 units, which is equivalent to 3.00 ml.
 
+config IB_PUMP_INSUBOX_ENDPLAY_COMP_MILLI_UNITS
+	int "Gearbox axial end-play take-up after direction reversal (milli-units)"
+	default 0
+	range 0 500
+	help
+	  Extra forward take-up motion (in milli-units, e.g. 340 = 0.34 U ~= 0.05 mm on a 300 U
+	  reservoir) applied once on the first forward bolus after retract/backoff to remove
+	  gearbox and leadscrew axial end-play. Keep at 0 until characterized gravimetrically.
+
 endif
 
 if IB_PUMP_INSUBOX
