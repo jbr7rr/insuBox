@@ -1,0 +1,178 @@
+# InsuBox Bluetooth Interface Specification
+
+> **Disclaimer:** Compatibility with any Bluetooth SIG specification is not formally certified or claimed by this document. This document is an engineering guideline for the InsuBox firmware BLE interface.
+
+---
+
+## 1. Overview & Design Principles
+
+- Implement standard Bluetooth SIG services wherever applicable.
+- Structure custom services using the same Control Point + Command Data + Status pattern as the Bluetooth SIG Insulin Delivery Service (IDS).
+- Enforce **BLE LE Secure Connections with mandatory MITM numeric passkey confirmation** (`CONFIG_BT_SMP_ENFORCE_MITM=y`). All therapy control and configuration characteristics require an encrypted, authenticated bond.
+
+### Bluetooth Device Profile
+
+**Standard Bluetooth SIG Services:**
+- [Insulin Delivery Service (IDS)](#2-insulin-delivery-service-ids)
+- [Device Information Service (DIS)](#3-device-information-service-dis)
+- [Current Time Service (CTS)](#4-current-time-service-cts)
+- [Battery Service (BAS)](#5-battery-service-bas)
+- [Bond Management Service (BMS)](#6-bond-management-service-bms) *(optional, when multiple bonds are supported)*
+
+**Custom InsuBox Services:**
+- [Insulin Delivery Automation Service (IDAS)](#7-insulin-delivery-automation-service-idas)
+- [InsuBox Settings Service (ISS)](#8-insubox-settings-service-iss)
+
+---
+
+## 2. Insulin Delivery Service (IDS)
+
+Implements the [Bluetooth Insulin Delivery Service 1.0.1](https://www.bluetooth.com/specifications/specs/insulin-delivery-service-1-0-1/) and [Insulin Delivery Profile 1.0.1](https://www.bluetooth.com/specifications/specs/insulin-delivery-profile-1-0-1/).
+
+- All mandatory IDS characteristics shall be implemented (IDD Status Changed, IDD Status, IDD Annunciation Status, IDD Features, IDD Status Reader Control Point).
+- The following optional characteristics shall also be implemented:
+  - **IDD Command Control Point** (bolus, temp basal, basal profile, therapy control)
+  - **IDD Command Data**
+  - **IDD Record Access Control Point (RACP)**
+  - **IDD History Data**
+
+---
+
+## 3. Device Information Service (DIS)
+
+Implements [Device Information Service 1.1](https://www.bluetooth.com/specifications/specs/device-information-service-1-1/) with:
+- Manufacturer Name String
+- Model Number String
+- Firmware / Software Revision String
+- Serial Number String
+
+---
+
+## 4. Current Time Service (CTS)
+
+Implements [Current Time Service 1.1](https://www.bluetooth.com/specifications/specs/current-time-service-1-1/) for pump RTC synchronization and basal schedule alignment.
+
+---
+
+## 5. Battery Service (BAS)
+
+Implements the standard [Bluetooth Battery Service](https://www.bluetooth.com/specifications/specs/battery-service/) reporting battery state-of-charge percentage derived from `PowerService`.
+
+---
+
+## 6. Bond Management Service (BMS)
+
+Optionally implements [Bond Management Service 1.0.1](https://www.bluetooth.com/specifications/specs/bond-management-service-1-0-1/) for devices supporting multiple bonded peers.
+
+---
+
+## 7. Insulin Delivery Automation Service (IDAS)
+
+Custom service for monitoring and controlling the standalone AID loop (`AidService`, Phase 4).
+
+- **Base 128-bit UUID Namespace:** `6e40xxxx-b5a3-f393-e0a9-e50e24dcca9e` *(provisional — replace with dedicated random InsuBox 128-bit base UUID before Phase 3 freeze)*
+  - Service UUID: `TBD-IDAS-SVC`
+  - IDD Automation Status: `TBD-IDAS-STATUS`
+  - IDD Automation Control Point: `TBD-IDAS-CP`
+  - IDD Automation Command Data: `TBD-IDAS-DATA`
+
+| Characteristic Name | Requirement | Properties | Security |
+|---|---|---|---|
+| IDD Automation Status | Mandatory | Read, Notify (CCCD) | Authenticated + Encrypted |
+| IDD Automation Control Point | Mandatory | Write, Indicate (CCCD) | Authenticated + Encrypted |
+| IDD Automation Command Data | Mandatory | Notify (CCCD) | Authenticated + Encrypted |
+
+### 7.1 IDD Automation Status
+
+| Field Name | Requirement | Data Type | Size (octets) | Unit | Byte Order |
+|---|---|---|---|---|---|
+| AID State | Mandatory | ENUM | 1 | None | N/A |
+| AID Suspend Remaining Time | Mandatory | UINT16 | 2 | minutes | LSO…MSO |
+| Last Insulin Recommendation | Mandatory | SFLOAT | 2 | IU | LSO…MSO |
+| Flags | Mandatory | BITFIELD (UINT8) | 1 | None | N/A |
+
+#### AID State Enum (Hamming-coded)
+
+| Description | Value | Meaning |
+|---|---|---|
+| Undetermined | `0x0F` | AID state is undetermined |
+| Stopped | `0x33` | AID loop is stopped (open-loop / manual mode) |
+| Running | `0x55` | AID loop is actively running |
+| Suspended | `0x77` | AID loop is temporarily suspended (`AID Suspend Remaining Time` active; scheduled basal may still run) |
+| Error | `0x99` | AID loop is in an error state |
+| RFU | All other values | Reserved for future use |
+
+#### Flags Bitfield (`UINT8`)
+
+| Bit | Mask | Meaning |
+|---|---|---|
+| 0 | `0x01` | `Last Insulin Recommendation` field is valid |
+| 1 | `0x02` | CGM data is fresh (within configured staleness window) |
+| 2 | `0x04` | Recommendation was clamped by `SafetySupervisor` |
+| 3–7 | `0xF8` | Reserved for future use (must be `0`) |
+
+### 7.2 IDD Automation Control Point
+
+Multi-record responses are sent via **IDD Automation Command Data** notifications followed by an indication on **IDD Automation Control Point** confirming completion.
+
+| Op Code | Procedure | Requirement | Request Operand |
+|---|---|---|---|
+| `0x01` | Set AID State | Mandatory | `AID State` (1 B) + optional `AID Suspend Remaining Time` (2 B, required iff `Suspended`) |
+| `0x02` | Get AID State | Mandatory | None |
+| `0x03` | Set Algorithm Mode | Mandatory | `Algorithm Mode` (1 B) |
+| `0x04` | Get Algorithm Mode | Mandatory | None |
+
+#### Algorithm Mode Enum (Hamming-coded)
+
+| Description | Value | Meaning |
+|---|---|---|
+| Open Loop (Disabled) | `0x0F` | Automated adjustments disabled |
+| Temp Basal Only | `0x33` | Automated temporary basal rates only |
+| Temp Basal + Micro-Bolus (SMB) | `0x55` | Automated temp basals and bounded micro-boluses |
+| RFU | All other values | Reserved for future use |
+
+### 7.3 IDD Automation Command Data
+
+| Field Name | Requirement | Data Type | Size (octets) | Byte Order |
+|---|---|---|---|---|
+| Response Op Code | Mandatory | ENUM | 1 | N/A |
+| Operand | Mandatory | Variable | Variable | LSO…MSO |
+
+- **Get AID State response (`0x02`):** `AID State` (1 B) + `AID Suspend Remaining Time` (2 B).
+- **Get Algorithm Mode response (`0x04`):** `Algorithm Mode` (1 B).
+
+---
+
+## 8. InsuBox Settings Service (ISS)
+
+Custom service for InsuBox-specific configuration (such as direct **Dexcom G7** pairing credentials).
+
+- Service UUID: `TBD-ISS-SVC` *(provisional — freeze before Phase 3)*
+- InsuBox Settings Control Point: `TBD-ISS-CP` (Write, Indicate, Authenticated + Encrypted)
+- InsuBox Settings Data: `TBD-ISS-DATA` (Notify, Authenticated + Encrypted)
+
+### 8.1 InsuBox Settings Control Point Procedures
+
+| Op Code | Procedure | Requirement | Request Operand |
+|---|---|---|---|
+| `0x50` | Set Dexcom G7 Pairing Info | Optional | `G7 Pairing Payload` (see below) |
+| `0x51` | Get Dexcom G7 Pairing Info | Optional | None |
+
+#### Dexcom G7 Pairing Payload *(Pending Phase 4 G7 Protocol Verification)*
+
+> **Note:** InsuBox targets **Dexcom G7 only** (legacy 6/8-char Dexcom G6 transmitter IDs are not supported). Before freezing this payload in Phase 3/4, verify the exact G7 BLE advertising/matching derivation (4-digit pairing code + optional serial / 16-bit CRC).
+
+| Field Name | Requirement | Data Type | Size (octets) | Notes |
+|---|---|---|---|---|
+| Pairing Code | Mandatory | ASCII Digits | 4 | 4-digit Dexcom G7 applicator pairing code (`"0000"`–`"9999"`) |
+| Flags | Mandatory | UINT8 | 1 | Bit 0: optional serial/CRC filter present |
+| Serial / CRC Filter | Optional | UINT16 / CHAR[] | Variable | Exact format TBD after G7 BLE protocol verification |
+
+### 8.2 InsuBox Settings Data
+
+| Field Name | Requirement | Data Type | Size (octets) | Byte Order |
+|---|---|---|---|---|
+| Response Op Code | Mandatory | ENUM | 1 | N/A |
+| Operand | Mandatory | Variable | Variable | LSO…MSO |
+
+- **Get Dexcom G7 Pairing Info response (`0x51`):** Returns the currently stored `G7 Pairing Payload` (or empty/unset status flag if unconfigured).

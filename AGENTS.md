@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-InsuBox is embedded firmware for an Artificial Pancreas System (APS) targeting ESP32-S3 on vanilla Zephyr RTOS (`v4.5.0`). It uses an event-driven, service-oriented C++17 architecture and also builds for `native_sim` for local development and unit testing.
+InsuBox is embedded firmware for an Artificial Pancreas System (APS) targeting vanilla Zephyr RTOS (`v4.5.0`) on `insubox_v0_3` (`Fanstel BM20C` / `nRF54LM20A`, `DRV8426E`, 3× `TMAG5273`) and the interim `insubox_rev_zero` (`ESP32-S3`, `DRV8428`, 2× `TMAG5273`) bench rig. It uses an event-driven, service-oriented C++17 architecture and builds for `native_sim/native/64` for local development and unit testing.
 
 ## Architecture
 
@@ -155,7 +155,7 @@ HmiService mHmiService{mEventDispatcher, mMockHmiDevice};
 
 ## Key Reference Files
 
-- **Entry point & architecture**: `app/src/main.cpp`, `include/events/EventDispatcher.h`
+- **Entry point & architecture**: `app/src/main.cpp`, `include/events/EventDispatcher.h`, `doc/architecture.md`, `doc/roadmap.md`, `doc/test_plan.md`, `doc/ble_interface_spec.md`
 - **Build & manifest**: `west.yml`, `CMakeLists.txt`, `Kconfig`, `app/CMakeLists.txt`, `app/prj.conf`
 - **Board definition**: `boards/insubox/insubox_rev_zero/`
 - **CI & style**: `.github/workflows/test_and_build.yml`, `.clang-format`, `CONTRIBUTING.md`
