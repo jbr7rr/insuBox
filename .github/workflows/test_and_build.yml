@@ -63,24 +63,38 @@ jobs:
         run: |
           python3 - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
           import json
+          from pathlib import Path
           with open("twister-out/coverage_summary.json") as f:
               data = json.load(f)
           print("## Unit Test Coverage Summary (`native_sim`)")
-          print(f"- **Total Lines:** {data['line_covered']}/{data['line_total']} ({data['line_percent']:.1f}%)")
-          print(f"- **Total Branches:** {data['branch_covered']}/{data['branch_total']} ({data['branch_percent']:.1f}%)")
+          print(f"- **Compiled-in-Tests Lines:** {data['line_covered']}/{data['line_total']} ({data['line_percent']:.1f}%)")
+          print(f"- **Compiled-in-Tests Branches:** {data['branch_covered']}/{data['branch_total']} ({data['branch_percent']:.1f}%)")
+          print("> *Note: Totals above include only source files compiled by Twister unit tests. Unbuilt `lib/` sources are listed separately below.*")
           print("")
           print("| File | Lines | Branches |")
           print("|---|---:|---:|")
+          reported = set()
           for entry in data.get("files", []):
+              reported.add(entry["filename"])
               lp = f"{entry['line_percent']:.1f}%" if entry.get("line_percent") is not None else "n/a"
               bp = f"{entry['branch_percent']:.1f}%" if entry.get("branch_percent") is not None else "n/a"
               print(f"| `{entry['filename']}` | {entry['line_covered']}/{entry['line_total']} ({lp}) | {entry['branch_covered']}/{entry['branch_total']} ({bp}) |")
+          unbuilt = sorted(
+              p.as_posix() for p in Path("lib").rglob("*")
+              if p.suffix in {".c", ".cpp"} and p.as_posix() not in reported
+          )
+          if unbuilt:
+              print("")
+              print("### `lib/` Source Files Not Built in Unit Tests (0%)")
+              for path in unbuilt:
+                  print(f"- `{path}`")
           EOF
 
       - name: Build app (native_sim, clinical config check)
         working-directory: insuBox
         run: |
           west build -d build_native -b native_sim/native/64 app
+          test -f build_native/zephyr/.config
           if grep -q '^CONFIG_IB_SHELL=y' build_native/zephyr/.config; then
             echo "ERROR: CONFIG_IB_SHELL must be disabled in default/clinical config"
             exit 1
@@ -91,6 +105,7 @@ jobs:
         run: |
           west blobs fetch hal_espressif
           west build -d build_hw -b insubox_rev_zero/esp32s3/procpu --sysbuild app -- -DOVERLAY_CONFIG=hw_insubox.conf
+          test -f build_hw/app/zephyr/.config
           if grep -q '^CONFIG_IB_SHELL=y' build_hw/app/zephyr/.config; then
             echo "ERROR: CONFIG_IB_SHELL must be disabled in clinical hardware config"
             exit 1

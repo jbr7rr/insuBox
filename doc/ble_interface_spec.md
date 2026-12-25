@@ -70,7 +70,7 @@ Optionally implements [Bond Management Service 1.0.1](https://www.bluetooth.com/
 
 Custom service for monitoring and controlling the standalone AID loop (`AidService`, Phase 4).
 
-- **Base 128-bit UUID Namespace:** `6e40xxxx-b5a3-f393-e0a9-e50e24dcca9e` *(provisional — replace with dedicated random InsuBox 128-bit base UUID before Phase 3 freeze)*
+- **Base 128-bit UUID Namespace:** `TBD` *(dedicated random 128-bit InsuBox UUID base to be assigned before Phase 3 freeze)*
   - Service UUID: `TBD-IDAS-SVC`
   - IDD Automation Status: `TBD-IDAS-STATUS`
   - IDD Automation Control Point: `TBD-IDAS-CP`
@@ -78,9 +78,9 @@ Custom service for monitoring and controlling the standalone AID loop (`AidServi
 
 | Characteristic Name | Requirement | Properties | Security |
 |---|---|---|---|
-| IDD Automation Status | Mandatory | Read, Notify (CCCD) | Authenticated + Encrypted |
-| IDD Automation Control Point | Mandatory | Write, Indicate (CCCD) | Authenticated + Encrypted |
-| IDD Automation Command Data | Mandatory | Notify (CCCD) | Authenticated + Encrypted |
+| IDD Automation Status | Mandatory | Read, Notify (CCCD) | Authenticated + Encrypted + Authorization Required |
+| IDD Automation Control Point | Mandatory | Write, Indicate (CCCD) | Authenticated + Encrypted + Authorization Required |
+| IDD Automation Command Data | Mandatory | Notify (CCCD) | Authenticated + Encrypted + Authorization Required |
 
 ### 7.1 IDD Automation Status
 
@@ -148,8 +148,8 @@ Multi-record responses are sent via **IDD Automation Command Data** notification
 Custom service for InsuBox-specific configuration (such as direct **Dexcom G7** pairing credentials).
 
 - Service UUID: `TBD-ISS-SVC` *(provisional — freeze before Phase 3)*
-- InsuBox Settings Control Point: `TBD-ISS-CP` (Write, Indicate, Authenticated + Encrypted)
-- InsuBox Settings Data: `TBD-ISS-DATA` (Notify, Authenticated + Encrypted)
+- InsuBox Settings Control Point: `TBD-ISS-CP` (Write, Indicate, Authenticated + Encrypted + Authorization Required)
+- InsuBox Settings Data: `TBD-ISS-DATA` (Notify, Authenticated + Encrypted + Authorization Required)
 
 ### 8.1 InsuBox Settings Control Point Procedures
 

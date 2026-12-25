@@ -6,7 +6,7 @@ Thank you for your interest in contributing to InsuBox! Because this firmware co
 
 ## 1. How to Contribute
 
-1. **Fork and Clone** the repository and set up a Zephyr `v4.5.0` workspace (`west init -l .`, `west update`, `west patch apply`).
+1. **Fork and Clone** the repository and set up a Zephyr `v4.5.0` workspace (`west init -l .`, `west update`, `west patch apply`, `west blobs fetch hal_espressif`).
 2. **Branch from `dev`** with a focused, single-purpose branch (e.g., `fix/pos-sensor-lut` or `feat/safety-supervisor`).
 3. **Run local verification** (`clang-format`, `west twister -T tests --integration`, and target build) before opening a Pull Request.
 4. **Open a Pull Request** targeting `dev` with a clear description, test evidence, and any hardware test notes.
@@ -45,8 +45,8 @@ All C/C++ code in `insuBox` must follow these rules:
 
 ### Code Style & Formatting
 
-- All C/C++ code must be formatted with `clang-format` using the repository `.clang-format` (Allman braces, 4-space indent, 120-column limit).
-- CI enforces `clang-format --dry-run --Werror` on every PR.
+- All C/C++ code must be formatted with `clang-format` **23.1.8** (`pip install clang-format==23.1.8`) using the repository `.clang-format` (Allman braces, 4-space indent, 120-column limit).
+- CI enforces `clang-format --dry-run --Werror` using `clang-format==23.1.8` on every PR.
 - Naming conventions:
   - `lowerCamelCase`: variables and functions
   - `mLowerCamelCase`: class member variables
@@ -59,7 +59,7 @@ All C/C++ code in `insuBox` must follow these rules:
 
 Before requesting review, verify:
 
-- [ ] Code passes `clang-format --dry-run --Werror`.
+- [ ] Code passes `clang-format --dry-run --Werror` (with `clang-format==23.1.8`).
 - [ ] All unit tests pass (`west twister -T tests --integration --clobber-output`).
 - [ ] New/modified logic includes unit tests covering happy paths, boundaries, and fault paths (check coverage with `--coverage --coverage-tool gcovr`).
 - [ ] `app/` builds cleanly for `native_sim/native/64` and clinical config keeps `CONFIG_IB_SHELL=n`.

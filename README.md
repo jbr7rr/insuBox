@@ -8,7 +8,7 @@ Embedded firmware for the **InsuBox** open-source Artificial Pancreas System (AP
 
 ## Companion Hardware Repositories
 
-- **Electronics / PCBs (`v0.3` `nRF54LM20A` + `DRV8426E` + 3× `TMAG5273`):** [jbr7rr/insubox-pcb](https://github.com/jbr7rr/insubox-pcb)
+- **Electronics / PCBs (`v0.3` `nRF54LM20A` + `DRV8426E` + 3× `TMAG5273`):** `jbr7rr/insubox-pcb` *(To be released)*
 - **Mechanical Housing (FreeCAD / PETG):** [jbr7rr/InsuBoxPump](https://github.com/jbr7rr/InsuBoxPump)
 
 ---
@@ -37,6 +37,7 @@ cd insuBox
 west init -l .
 west update
 west patch apply
+west blobs fetch hal_espressif
 ```
 
 ### 2. Run Unit Tests (`native_sim`)

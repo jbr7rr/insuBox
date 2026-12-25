@@ -865,6 +865,7 @@ WARN_LOGFILE           =
 # Note: If this tag is empty the current directory is searched.
 
 INPUT                  = ./README.md \
+                         ./CONTRIBUTING.md \
                          ./doc \
                          ./app/src \
                          ./include \
@@ -1067,6 +1068,7 @@ FILTER_SOURCE_PATTERNS =
 # and want to reuse the introduction page also for the doxygen output.
 
 USE_MDFILE_AS_MAINPAGE = README.md
+MARKDOWN_ID_STYLE      = GITHUB
 
 #---------------------------------------------------------------------------
 # Configuration options related to source browsing

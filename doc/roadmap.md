@@ -2,7 +2,7 @@
 
 Sequenced **criticality-first**: governance/CI → existing code & unit-test baseline → Class C safety core + `v0.3` hardware bring-up + IEC 60601-2-24 dosing verification → BLE/HMI/DFU → standalone Dexcom G7 + AID loop.
 
-**Related Docs:** [Architecture](architecture.md) · [BLE Interface Spec](ble_interface_spec.md) · [Software Test Plan](test_plan.md) · [Hardware PCB Repo](https://github.com/jbr7rr/insubox-pcb) · [Mechanical Housing Repo](https://github.com/jbr7rr/InsuBoxPump)
+**Related Docs:** [Architecture](architecture.md) · [BLE Interface Spec](ble_interface_spec.md) · [Software Test Plan](test_plan.md) · Hardware PCB Repo (`jbr7rr/insubox-pcb`, *To be released*) · [Mechanical Housing Repo](https://github.com/jbr7rr/InsuBoxPump)
 
 ---
 

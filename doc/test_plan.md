@@ -22,7 +22,7 @@ InsuBox follows an IEC 62304-aligned criticality split:
 
 ### 2.1 Code Formatting (`clang-format`)
 
-All C/C++ files under `app/`, `include/`, `lib/`, and `tests/` must conform to `.clang-format`:
+All C/C++ files under `app/`, `include/`, `lib/`, and `tests/` must conform to `.clang-format` using **`clang-format==23.1.8`** (`pip install clang-format==23.1.8`):
 
 ```bash
 find app include lib tests -type f \( -name '*.c' -o -name '*.cpp' -o -name '*.h' -o -name '*.hpp' \) -print0 \
@@ -34,14 +34,14 @@ find app include lib tests -type f \( -name '*.c' -o -name '*.cpp' -o -name '*.h
 Unit tests use **GoogleTest / GMock** executed via **Zephyr Twister** on `native_sim/native/64`:
 
 ```bash
-# Run all unit test suites (matches CI)
+# Run all unit test suites locally (without coverage)
 west twister -T tests --integration --clobber-output
 
 # Run a single module's test suite
 west twister -T tests/lib/<module_name> --integration --clobber-output
 ```
 
-### 2.3 Code Coverage (`gcovr`)
+### 2.3 Code Coverage (`gcovr` — Matches CI)
 
 Generate line and branch coverage reports via Twister + `gcovr`:
 
