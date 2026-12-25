@@ -6,11 +6,20 @@
 #include <zephyr/settings/settings.h>
 
 #include <array>
+#include <cstddef>
 #include <optional>
 
 class PosSensor : public IPosSensor
 {
 public:
+#if DT_NODE_EXISTS(DT_ALIAS(mag_mid))
+    static constexpr size_t SENSOR_COUNT = 3;
+#else
+    static constexpr size_t SENSOR_COUNT = 2;
+#endif
+    static_assert(SENSOR_COUNT >= 2 && SENSOR_COUNT <= PosSensorReading::MAX_SENSORS,
+                  "PosSensor supports 2 or 3 collinear TMAG5273 sensors");
+
     PosSensor();
     ~PosSensor() override;
 
@@ -22,8 +31,9 @@ public:
     std::optional<float> getPosition() const override;
 
     /**
-     * @brief Reads the top and bottom sensors and returns the scaled 0.1 Gauss reading.
-     * @return Scaled reading on success, std::nullopt if either sensor fails.
+     * @brief Reads all configured collinear magnetic sensors (2 on rev_zero, 3 on v0.3)
+     *        and returns the scaled 0.1 Gauss reading.
+     * @return Scaled reading on success, std::nullopt if any sensor fails.
      */
     std::optional<PosSensorReading> readRawValues() const override;
 
@@ -37,8 +47,18 @@ public:
     bool storePositionToLUT(int position, const PosSensorReading &reading) override;
 
 private:
-    const struct device *mTopSensor = DEVICE_DT_GET(DT_ALIAS(mag_top));
-    const struct device *mBottomSensor = DEVICE_DT_GET(DT_ALIAS(mag_bottom));
+#if DT_NODE_EXISTS(DT_ALIAS(mag_mid))
+    std::array<const struct device *, SENSOR_COUNT> mSensors = {
+        DEVICE_DT_GET(DT_ALIAS(mag_top)),
+        DEVICE_DT_GET(DT_ALIAS(mag_mid)),
+        DEVICE_DT_GET(DT_ALIAS(mag_bottom)),
+    };
+#else
+    std::array<const struct device *, SENSOR_COUNT> mSensors = {
+        DEVICE_DT_GET(DT_ALIAS(mag_top)),
+        DEVICE_DT_GET(DT_ALIAS(mag_bottom)),
+    };
+#endif
 
     std::array<PosSensorReading, CONFIG_IB_PUMP_RESERVOIR_VOLUME + 1> mSensorLUT = {};
     bool mLUTReady = false;
