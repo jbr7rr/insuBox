@@ -700,3 +700,123 @@ TEST(PumpServiceVirtualDeviceTest, VirtualPumpDevicePrimesAndDeliversBolus)
     EXPECT_FALSE(svc.getSafetySupervisor().isPrimed());
     EXPECT_EQ(svc.getSafetySupervisor().getActiveMode(), PumpActiveMode::IDLE);
 }
+
+TEST_F(PumpServiceTest, MidBolusBackwardClockJumpDoesNotFreeHourlyCap)
+{
+    makePumpReady(150.0f);
+    SafetyLimits limits = mService.getSafetySupervisor().getLimits();
+    limits.maxSingleBolusUnits = 15.0f;
+    limits.maxHourlyDeliveryUnits = 20.0f;
+    dispatchAndFlush(SafetyLimitsUpdate{limits});
+
+    // Start a 15 U bolus
+    const time_t startTs = mClock.now();
+    EXPECT_CALL(mMockDevice, onBolusRequest(15.0f, startTs)).Times(1);
+    dispatchAndFlush(BolusRequest{15.0f, startTs});
+
+    // Clock jumps back 1 day WHILE bolus is running, then bolus completes
+    mClock.advance(30);
+    mClock.jumpWallClock(-86400);
+    mService.emitBolusProgress(BolusProgressUpdate{15.0f, startTs, 15.0f, mClock.now(), true});
+
+    // Next bolus is blocked by latched clock jump
+    mClock.advance(10);
+    dispatchAndFlush(BolusRequest{10.0f, mClock.now()});
+    ASSERT_FALSE(mRejections.empty());
+    EXPECT_EQ(mRejections.back().reason, SafetyRejectReason::CLOCK_JUMP);
+
+    // User acknowledges clock jump: must NOT double-shift the just-completed 15 U bolus out of the hourly window
+    dispatchAndFlush(ClockJumpAcknowledge{});
+
+    dispatchAndFlush(BolusRequest{10.0f, mClock.now()});
+    EXPECT_EQ(mRejections.back().reason, SafetyRejectReason::EXCEEDS_MAX_HOURLY_DELIVERY);
+}
+
+TEST_F(PumpServiceTest, ForwardClockJumpThenRebootDoesNotFreeHourlyCap)
+{
+    makePumpReady(150.0f);
+    SafetyLimits limits = mService.getSafetySupervisor().getLimits();
+    limits.maxSingleBolusUnits = 15.0f;
+    limits.maxHourlyDeliveryUnits = 20.0f;
+    dispatchAndFlush(SafetyLimitsUpdate{limits});
+
+    const time_t startTs = mClock.now();
+    EXPECT_CALL(mMockDevice, onBolusRequest(15.0f, startTs)).Times(1);
+    dispatchAndFlush(BolusRequest{15.0f, startTs});
+    mService.emitBolusProgress(BolusProgressUpdate{15.0f, startTs, 15.0f, mClock.now(), true});
+
+    // Clock jumps +2 hours forward: delivery is blocked AND shifted history is persisted immediately
+    mClock.advance(10);
+    mClock.jumpWallClock(7200);
+    dispatchAndFlush(BolusRequest{10.0f, mClock.now()});
+    ASSERT_FALSE(mRejections.empty());
+    EXPECT_EQ(mRejections.back().reason, SafetyRejectReason::CLOCK_JUMP);
+
+    // Simulate reboot WITHOUT acknowledging the clock jump
+    EventDispatcher rebootDisp;
+    StrictMock<MockPumpDevice> rebootDev;
+    FakeClock rebootClock{mClock.now() + 10};
+    TestablePumpService rebootSvc(rebootDisp, rebootDev, mStorage, rebootClock);
+    std::vector<SafetyRejectionEvent> rebootRej;
+    rebootDisp.subscribe<SafetyRejectionEvent>([&](const SafetyRejectionEvent &r) { rebootRej.push_back(r); });
+    EXPECT_CALL(rebootDev, init()).Times(1);
+    rebootSvc.init();
+
+    PumpStatus ready{};
+    ready.reservoirAttached = true;
+    ready.reservoirLevel = SFloat(135.0f);
+    ready.operationalState = OperationalState::READY;
+    ready.primed = true;
+    rebootSvc.emitStatus(ready);
+
+    // Another 10 U MUST still be rejected by the hourly cap (15 + 10 > 20)
+    rebootDisp.dispatch(BolusRequest{10.0f, rebootClock.now()});
+    rebootSvc.flushCommands();
+    ASSERT_FALSE(rebootRej.empty());
+    EXPECT_EQ(rebootRej.back().reason, SafetyRejectReason::EXCEEDS_MAX_HOURLY_DELIVERY);
+}
+
+TEST_F(PumpServiceTest, RepeatedSmallForwardClockNudgesDoNotFreeHourlyCap)
+{
+    makePumpReady(150.0f);
+    SafetyLimits limits = mService.getSafetySupervisor().getLimits();
+    limits.maxSingleBolusUnits = 15.0f;
+    limits.maxHourlyDeliveryUnits = 20.0f;
+    dispatchAndFlush(SafetyLimitsUpdate{limits});
+
+    const time_t startTs = mClock.now();
+    EXPECT_CALL(mMockDevice, onBolusRequest(15.0f, startTs)).Times(1);
+    dispatchAndFlush(BolusRequest{15.0f, startTs});
+    mService.emitBolusProgress(BolusProgressUpdate{15.0f, startTs, 15.0f, mClock.now(), true});
+
+    // 7 forward nudges of +590 s each (below maxClockJumpSec=600, totaling >1 hour)
+    for (int i = 0; i < 7; ++i)
+    {
+        mClock.advance(1);
+        mClock.jumpWallClock(590);
+        mService.tickBasal();
+    }
+
+    // 15 U bolus must still count inside the 1-hour window -> 10 U rejected
+    dispatchAndFlush(BolusRequest{10.0f, mClock.now()});
+    ASSERT_FALSE(mRejections.empty());
+    EXPECT_EQ(mRejections.back().reason, SafetyRejectReason::EXCEEDS_MAX_HOURLY_DELIVERY);
+}
+
+TEST_F(PumpServiceTest, SafetyAlarmsAreLoggedToLedger)
+{
+    makePumpReady(150.0f);
+    const size_t beforeCount = mService.getDeliveryLedger().getLogCount();
+
+    // Exceed max single bolus -> ALARM logged
+    dispatchAndFlush(BolusRequest{25.0f, mClock.now()});
+    ASSERT_FALSE(mRejections.empty());
+    EXPECT_EQ(mRejections.back().reason, SafetyRejectReason::EXCEEDS_MAX_SINGLE_BOLUS);
+
+    const size_t afterCount = mService.getDeliveryLedger().getLogCount();
+    ASSERT_GT(afterCount, beforeCount);
+    LedgerLogEntry entry{};
+    ASSERT_TRUE(mService.getDeliveryLedger().getLogEntry(afterCount - 1U, entry));
+    EXPECT_EQ(entry.type, LedgerEventType::ALARM);
+    EXPECT_EQ(entry.code, static_cast<uint16_t>(AnnunciationType::MAX_DELIVERY));
+}

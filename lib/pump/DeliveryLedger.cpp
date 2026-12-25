@@ -189,10 +189,12 @@ int DeliveryLedger::init()
     const int rc = mStorage.init();
     if (rc != 0)
     {
+        mStorageInitFailed = true;
         LOG_ERR("DeliveryLedger storage init failed: %d", rc);
         return rc;
     }
 
+    mStorageInitFailed = false;
     return loadAllState();
 }
 
@@ -362,13 +364,16 @@ bool DeliveryLedger::loadHistoryAndLog()
 
 int DeliveryLedger::resetCorruptedState(time_t now)
 {
-    if (mCorruptKeysMask == 0U)
+    if (mStorageInitFailed)
     {
         const int initRc = mStorage.init();
         if (initRc != 0)
         {
             return initRc;
         }
+        mStorageInitFailed = false;
+        // Reload persisted state first so healthy keys (limits, profile, history) are preserved
+        (void)loadAllState();
     }
 
     int firstErr = 0;

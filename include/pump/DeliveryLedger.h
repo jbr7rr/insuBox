@@ -218,6 +218,7 @@ private:
     uint32_t mPersistedCommittedDeliveryId{0U};
     float mTotalConfirmedUnits{0.0f};
     bool mBasalProfileClampedOnInit{false};
+    bool mStorageInitFailed{false};
     uint8_t mCorruptKeysMask{0U};
 
     std::array<LedgerLogEntry, MAX_LOG_ENTRIES> mLogRing{};

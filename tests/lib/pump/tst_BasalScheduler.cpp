@@ -157,3 +157,26 @@ TEST(BasalSchedulerTest, RejectsInvalidProfilesAndTbrParameters)
     EXPECT_TRUE(expiredOnJump.clockJumpDetected);
     EXPECT_TRUE(expiredOnJump.tbrExpired);
 }
+
+TEST(BasalSchedulerTest, BackwardClockJumpCancelsActiveTbr)
+{
+    BasalScheduler scheduler;
+    BasalProfile profile{};
+    profile.segmentCount = 1U;
+    profile.segments[0] = BasalSegment{0U, 0.5f};
+    ASSERT_TRUE(scheduler.setProfile(profile));
+
+    const time_t t0 = DAY_ZERO + 86400;
+    (void)scheduler.tick(t0);
+    ASSERT_TRUE(scheduler.startTbr(3.0f, 120U, t0, 5.0f));
+    EXPECT_TRUE(scheduler.isTbrActive());
+
+    // Clock jumps back by 1 day: active TBR MUST cancel instead of resurrecting a day later
+    const BasalTickResult jumpRes = scheduler.tick(t0 - 86400);
+    EXPECT_TRUE(jumpRes.clockJumpDetected);
+    EXPECT_TRUE(jumpRes.tbrExpired);
+    EXPECT_FALSE(scheduler.isTbrActive());
+
+    // Advancing back to original t0 must run scheduled basal (0.5 U/h), not the canceled 3.0 U/h TBR
+    EXPECT_FLOAT_EQ(scheduler.getEffectiveRateAt(t0 + 60, 5.0f), 0.5f);
+}

@@ -216,7 +216,7 @@ BasalTickResult BasalScheduler::tick(time_t now, float maxBasalRateUph)
         mLastTickTimestamp = now;
         mAccumulatedUnits = 0.0f;
         result.clockJumpDetected = true;
-        if (mTbr.active && now >= mTbr.endTimestamp)
+        if (mTbr.active)
         {
             cancelTbr();
             result.tbrExpired = true;

@@ -7,6 +7,12 @@
 #include <pump/SafetyTypes.h>
 #include <utils/IClock.h>
 
+struct ClockSyncResult
+{
+    bool jumpLatched{false};
+    int64_t shiftDeltaSec{0};
+};
+
 class SafetySupervisor
 {
 public:
@@ -61,7 +67,11 @@ public:
     {
         return mClockJumpLatched;
     }
-    bool computeClockShiftDelta(time_t newReferenceTimestamp, int64_t &outDeltaSec) const;
+    bool hasSeenClock() const
+    {
+        return mLastSeenTimestamp > 0;
+    }
+    ClockSyncResult syncClock(time_t now);
     bool acknowledgeClockJump(time_t newReferenceTimestamp);
 
     SafetyDecision evaluateBolus(float amountUnits, time_t requestTimestamp);

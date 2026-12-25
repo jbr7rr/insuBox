@@ -38,6 +38,10 @@ public:
     bool startTbr(float rateUph, uint16_t durationMinutes, time_t now,
                   float maxBasalRateUph = SafetyLimits::HARD_MAX_BASAL_RATE_UPH);
     void cancelTbr();
+    bool isTbrActive() const
+    {
+        return mTbr.active;
+    }
     const TempBasalRate &getTempBasalRate() const
     {
         return mTbr;

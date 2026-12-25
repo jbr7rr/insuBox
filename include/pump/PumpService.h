@@ -94,6 +94,12 @@ private:
     void drainCommands();
     void dispatchCommand(const ServiceCommand &cmd);
 
+    struct ClockSyncSideEffects
+    {
+        bool jumpLatched{false};
+        bool tbrCanceled{false};
+    };
+
     void handleBolusRequest(const BolusRequest &request, uint32_t stopGeneration);
     void handleStopBolus();
     void handleRetractRequest();
@@ -105,6 +111,7 @@ private:
     void handleUsbStateSync();
     void handleClockJumpAcknowledge();
     void handleStorageFaultReset();
+    ClockSyncSideEffects syncPumpClockLocked(time_t now);
     void emitRejection(const SafetyDecision &decision, float requestedUnits);
     void syncPlungerStateToLedger();
 

@@ -284,6 +284,11 @@ void PumpService::init()
             initFailed = true;
         }
         basalClamped = mLedger.wasBasalProfileClampedOnInit();
+        if (basalClamped)
+        {
+            (void)mLedger.appendLog(LedgerEventType::ALARM, 0.0f, static_cast<uint16_t>(AnnunciationType::MAX_DELIVERY),
+                                    mClock.now());
+        }
 
         (void)mSafetySupervisor.setLimits(mLedger.getSafetyLimits());
         mSafetySupervisor.seedMinValidTimestamp(mLedger.getNewestDeliveryTimestamp());
@@ -308,6 +313,34 @@ void PumpService::init()
     (void)k_work_reschedule_for_queue(&mWorkQueue, &mBasalWork.work, K_SECONDS(BASAL_TICK_INTERVAL_SEC));
 }
 
+PumpService::ClockSyncSideEffects PumpService::syncPumpClockLocked(time_t now)
+{
+    ClockSyncSideEffects effects{};
+    if (now <= 0)
+    {
+        return effects;
+    }
+
+    const ClockSyncResult sync = mSafetySupervisor.syncClock(now);
+    if (sync.shiftDeltaSec != 0)
+    {
+        (void)mLedger.shiftDeliveryTimestamps(sync.shiftDeltaSec, now);
+    }
+    if (sync.jumpLatched)
+    {
+        effects.jumpLatched = true;
+        if (mBasalScheduler.isTbrActive())
+        {
+            mBasalScheduler.cancelTbr();
+            effects.tbrCanceled = true;
+        }
+        mBasalScheduler.resetAnchor();
+        (void)mLedger.appendLog(LedgerEventType::ALARM, 0.0f, static_cast<uint16_t>(AnnunciationType::DATE_TIME_ISSUE),
+                                now);
+    }
+    return effects;
+}
+
 void PumpService::emitRejection(const SafetyDecision &decision, float requestedUnits)
 {
     mDispatcher.dispatch(SafetyRejectionEvent{decision.reason, requestedUnits});
@@ -321,6 +354,7 @@ void PumpService::handleBolusRequest(const BolusRequest &request, uint32_t stopG
 {
     LOG_DBG("Bolus request received: %.2f", static_cast<double>(request.amount));
     SafetyDecision decision{};
+    ClockSyncSideEffects clockSync{};
     bool shouldDeliver = false;
     bool canceledBeforeStart = false;
     {
@@ -332,10 +366,11 @@ void PumpService::handleBolusRequest(const BolusRequest &request, uint32_t stopG
         }
         else
         {
+            const time_t now = mClock.now();
+            clockSync = syncPumpClockLocked(now);
             decision = mSafetySupervisor.evaluateBolus(request.amount, request.timestamp);
             if (decision.allowed)
             {
-                const time_t now = mClock.now();
                 const float startReservoir = mSafetySupervisor.getReservoirLevelUnits();
                 const int ledgerRc = mLedger.beginDelivery(DeliveryKind::BOLUS, request.amount, startReservoir, now);
                 if (ledgerRc != 0)
@@ -354,7 +389,18 @@ void PumpService::handleBolusRequest(const BolusRequest &request, uint32_t stopG
                     shouldDeliver = true;
                 }
             }
+            else if (decision.annunciation.has_value() && decision.reason != SafetyRejectReason::STORAGE_ERROR &&
+                     decision.reason != SafetyRejectReason::CLOCK_JUMP)
+            {
+                (void)mLedger.appendLog(LedgerEventType::ALARM, request.amount,
+                                        static_cast<uint16_t>(*decision.annunciation), (now > 0) ? now : 0);
+            }
         }
+    }
+
+    if (clockSync.tbrCanceled)
+    {
+        mDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::TBR_OVER, false});
     }
 
     if (canceledBeforeStart)
@@ -458,10 +504,12 @@ void PumpService::handlePrimeRequest(uint32_t stopGeneration)
 void PumpService::handleTempBasalRequest(const TempBasalRequest &request)
 {
     SafetyDecision decision{};
+    ClockSyncSideEffects clockSync{};
     {
         MutexGuard lock(mMutex);
         mSafetySupervisor.setUsbConnected(mUsbConnected.load(std::memory_order_acquire));
         const time_t now = mClock.now();
+        clockSync = syncPumpClockLocked(now);
         decision = mSafetySupervisor.evaluateTempBasal(request.rateUph, request.durationMinutes, now);
         if (decision.allowed)
         {
@@ -471,8 +519,18 @@ void PumpService::handleTempBasalRequest(const TempBasalRequest &request)
                 decision = SafetyDecision{false, SafetyRejectReason::INVALID_INPUT, std::nullopt};
             }
         }
+        else if (decision.annunciation.has_value() && decision.reason != SafetyRejectReason::STORAGE_ERROR &&
+                 decision.reason != SafetyRejectReason::CLOCK_JUMP)
+        {
+            (void)mLedger.appendLog(LedgerEventType::ALARM, request.rateUph,
+                                    static_cast<uint16_t>(*decision.annunciation), (now > 0) ? now : 0);
+        }
     }
 
+    if (clockSync.tbrCanceled)
+    {
+        mDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::TBR_OVER, false});
+    }
     if (!decision.allowed)
     {
         emitRejection(decision, request.rateUph);
@@ -559,9 +617,16 @@ void PumpService::handleUsbStateSync()
     bool shouldAbortActive = false;
     {
         MutexGuard lock(mMutex);
+        const bool wasConnected = mSafetySupervisor.isUsbConnected();
         mSafetySupervisor.setUsbConnected(connected);
         if (connected)
         {
+            if (!wasConnected)
+            {
+                const time_t now = mClock.now();
+                (void)mLedger.appendLog(LedgerEventType::ALARM, 0.0f,
+                                        static_cast<uint16_t>(AnnunciationType::SYSTEM_ISSUE), (now > 0) ? now : 0);
+            }
             const PumpActiveMode mode = mSafetySupervisor.getActiveMode();
             shouldAbortActive = (mode == PumpActiveMode::DELIVERING_BOLUS || mode == PumpActiveMode::DELIVERING_BASAL ||
                                  mode == PumpActiveMode::PRIMING);
@@ -585,26 +650,35 @@ void PumpService::handleUsbStateSync()
 
 void PumpService::handleClockJumpAcknowledge()
 {
-    MutexGuard lock(mMutex);
-    const time_t now = mClock.now();
-    if (now <= 0)
+    ClockSyncSideEffects clockSync{};
     {
-        return;
+        MutexGuard lock(mMutex);
+        const time_t now = mClock.now();
+        if (now <= 0)
+        {
+            return;
+        }
+
+        if (mSafetySupervisor.hasSeenClock())
+        {
+            // Shift any drift since last observation (does not double-shift already-shifted records)
+            clockSync = syncPumpClockLocked(now);
+        }
+        else
+        {
+            // Post-reboot backward clock correction: clamp future-dated records down to now
+            (void)mLedger.clampFutureDeliveryTimestamps(now);
+        }
+
+        if (mSafetySupervisor.acknowledgeClockJump(now))
+        {
+            mBasalScheduler.resetAnchor();
+        }
     }
 
-    int64_t shiftDeltaSec = 0;
-    if (mSafetySupervisor.computeClockShiftDelta(now, shiftDeltaSec))
+    if (clockSync.tbrCanceled)
     {
-        (void)mLedger.shiftDeliveryTimestamps(shiftDeltaSec, now);
-    }
-    else
-    {
-        (void)mLedger.clampFutureDeliveryTimestamps(now);
-    }
-
-    if (mSafetySupervisor.acknowledgeClockJump(now))
-    {
-        mBasalScheduler.resetAnchor();
+        mDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::TBR_OVER, false});
     }
 }
 
@@ -628,6 +702,7 @@ void PumpService::handleStorageFaultReset()
         {
             mSafetySupervisor.setFaultLockout(false);
             (void)mSafetySupervisor.setLimits(mLedger.getSafetyLimits());
+            mSafetySupervisor.seedMinValidTimestamp(mLedger.getNewestDeliveryTimestamp());
             (void)mBasalScheduler.setProfile(mLedger.getBasalProfile(), mSafetySupervisor.getLimits().maxBasalRateUph);
             mBasalScheduler.resetAnchor();
             const PlungerState &plunger = mLedger.getPlungerState();
@@ -653,6 +728,7 @@ void PumpService::tickBasal()
 {
     const uint32_t stopGeneration = mStopGeneration.load(std::memory_order_acquire);
     BasalTickResult tickResult{};
+    ClockSyncSideEffects clockSync{};
     SafetyDecision decision{true, SafetyRejectReason::NONE, std::nullopt};
     bool shouldDeliver = false;
     time_t now = 0;
@@ -661,6 +737,7 @@ void PumpService::tickBasal()
         MutexGuard lock(mMutex);
         mSafetySupervisor.setUsbConnected(mUsbConnected.load(std::memory_order_acquire));
         now = mClock.now();
+        clockSync = syncPumpClockLocked(now);
         tickResult = mBasalScheduler.tick(now, mSafetySupervisor.getLimits().maxBasalRateUph);
         if (tickResult.unitsToDeliver > 0.0f)
         {
@@ -710,11 +787,11 @@ void PumpService::tickBasal()
         }
     }
 
-    if (tickResult.tbrExpired)
+    if (tickResult.tbrExpired || clockSync.tbrCanceled)
     {
         mDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::TBR_OVER, false});
     }
-    if (tickResult.clockJumpDetected)
+    if (tickResult.clockJumpDetected || clockSync.jumpLatched)
     {
         mDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::DATE_TIME_ISSUE, false});
     }
@@ -822,9 +899,11 @@ void PumpService::bolusProgressUpdate(const BolusProgressUpdate &update)
             static_cast<double>(update.requestedAmount), static_cast<double>(update.deliveredAmount),
             static_cast<long long>(update.deliveredTimestamp));
 
+    ClockSyncSideEffects clockSync{};
     {
         MutexGuard lock(mMutex);
         const time_t effectiveTs = (update.deliveredTimestamp > 0) ? update.deliveredTimestamp : mClock.now();
+        clockSync = syncPumpClockLocked(effectiveTs);
         if (mLedger.hasPendingReconciliation())
         {
             if (update.completed)
@@ -849,6 +928,14 @@ void PumpService::bolusProgressUpdate(const BolusProgressUpdate &update)
         }
     }
 
+    if (clockSync.tbrCanceled)
+    {
+        mDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::TBR_OVER, false});
+    }
+    if (clockSync.jumpLatched)
+    {
+        mDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::DATE_TIME_ISSUE, false});
+    }
     mDispatcher.dispatch<BolusProgressUpdate>(update);
 }
 

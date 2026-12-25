@@ -513,3 +513,34 @@ TEST(DeliveryLedgerTest, EvictedOldBolusesDoNotOverwriteRecentBasalBuckets)
     // Recent 3.75 U basal buckets MUST NOT be overwritten -> 3.75 + 1.60 = 5.35 U
     EXPECT_NEAR(ledger.getDeliveredWithinWindow(burstStart + 320, 3600), 5.35f, 1e-3f);
 }
+
+TEST(DeliveryLedgerTest, ResetAfterTransientInitFailureReloadsSavedState)
+{
+    InMemoryStorage storage;
+    const time_t t0 = 1700004000;
+    {
+        DeliveryLedger setup(storage);
+        ASSERT_EQ(setup.init(), 0);
+        SafetyLimits limits{};
+        limits.maxSingleBolusUnits = 2.0f;
+        ASSERT_EQ(setup.saveSafetyLimits(limits), 0);
+        ASSERT_EQ(setup.beginDelivery(DeliveryKind::BOLUS, 1.5f, 200.0f, t0), 0);
+        ASSERT_EQ(setup.commitDelivery(1.5f, 198.5f, false, t0), 0);
+        PlungerState ps = setup.getPlungerState();
+        ps.primed = true;
+        ASSERT_EQ(setup.savePlungerState(ps), 0);
+    }
+
+    // Transient init failure at boot, followed by recovery on resetCorruptedState()
+    storage.setFailInit(true);
+    DeliveryLedger ledger(storage);
+    ASSERT_EQ(ledger.init(), -EIO);
+
+    storage.setFailInit(false);
+    ASSERT_EQ(ledger.resetCorruptedState(t0 + 60), 0);
+
+    // Saved 2.0 U limit and 1.5 U recent bolus MUST be reloaded and preserved; primed cleared
+    EXPECT_FLOAT_EQ(ledger.getSafetyLimits().maxSingleBolusUnits, 2.0f);
+    EXPECT_NEAR(ledger.getDeliveredWithinWindow(t0 + 60, 3600), 1.5f, 1e-3f);
+    EXPECT_FALSE(ledger.getPlungerState().primed);
+}
