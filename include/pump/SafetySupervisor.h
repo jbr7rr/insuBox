@@ -1,0 +1,94 @@
+#ifndef SAFETY_SUPERVISOR_H
+#define SAFETY_SUPERVISOR_H
+
+#include <ctime>
+#include <pump/DeliveryLedger.h>
+#include <pump/IClock.h>
+#include <pump/SafetyTypes.h>
+
+class SafetySupervisor
+{
+public:
+    SafetySupervisor(const IClock &clock, const DeliveryLedger &ledger);
+
+    bool setLimits(const SafetyLimits &limits);
+    const SafetyLimits &getLimits() const
+    {
+        return mLimits;
+    }
+
+    void setActiveMode(PumpActiveMode mode);
+    PumpActiveMode getActiveMode() const
+    {
+        return mActiveMode;
+    }
+
+    void setReservoirState(bool attached, bool levelKnown, float levelUnits);
+    bool isReservoirAttached() const
+    {
+        return mReservoirAttached;
+    }
+    bool isReservoirLevelKnown() const
+    {
+        return mReservoirLevelKnown;
+    }
+    float getReservoirLevelUnits() const
+    {
+        return mReservoirLevelUnits;
+    }
+
+    void setPrimed(bool primed);
+    bool isPrimed() const
+    {
+        return mPrimed;
+    }
+
+    void setUsbConnected(bool connected);
+    bool isUsbConnected() const
+    {
+        return mUsbConnected;
+    }
+
+    void setFaultLockout(bool faulted);
+    bool isFaulted() const
+    {
+        return mActiveMode == PumpActiveMode::FAULT_LOCKOUT;
+    }
+
+    bool isClockJumpLatched() const
+    {
+        return mClockJumpLatched;
+    }
+    bool acknowledgeClockJump(time_t newReferenceTimestamp);
+
+    SafetyDecision evaluateBolus(float amountUnits, time_t requestTimestamp);
+    SafetyDecision evaluateBasalMicroBolus(float amountUnits, time_t now);
+    SafetyDecision evaluateTempBasal(float effectiveRateUph, uint16_t durationMinutes, time_t now);
+    SafetyDecision evaluateBasalProfile(const BasalProfile &profile) const;
+    SafetyDecision evaluatePrime() const;
+    SafetyDecision evaluateRetract() const;
+    SafetyDecision evaluateStop() const;
+
+private:
+    static constexpr int64_t ONE_HOUR_SECONDS = 3600;
+    static constexpr float VOLUME_EPSILON_U = 1e-4f;
+
+    SafetyDecision checkClockAndTimestamp(time_t now);
+    SafetyDecision checkCommonDeliveryPreconditions(float amountUnits, time_t now);
+    SafetyDecision checkCumulativeDeliveryCaps(float amountUnits, time_t now) const;
+
+    const IClock &mClock;
+    const DeliveryLedger &mLedger;
+    SafetyLimits mLimits{};
+
+    PumpActiveMode mActiveMode{PumpActiveMode::IDLE};
+    bool mReservoirAttached{false};
+    bool mReservoirLevelKnown{false};
+    float mReservoirLevelUnits{0.0f};
+    bool mPrimed{false};
+    bool mUsbConnected{false};
+    bool mClockJumpLatched{false};
+    time_t mLastSeenTimestamp{0};
+};
+
+#endif // SAFETY_SUPERVISOR_H

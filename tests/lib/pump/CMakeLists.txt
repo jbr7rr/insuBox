@@ -10,6 +10,10 @@ set(SOURCES
     tst_PosSensorMath.cpp
     tst_Motor.cpp
     tst_InsuBoxDevice.cpp
+    tst_DeliveryLedger.cpp
+    tst_SafetySupervisor.cpp
+    tst_BasalScheduler.cpp
+    tst_PumpService.cpp
 )
 
 target_sources(app PRIVATE ${SOURCES})

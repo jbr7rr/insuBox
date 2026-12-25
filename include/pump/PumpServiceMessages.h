@@ -4,6 +4,7 @@
 #include <control/IdsEnums.h>
 #include <ctime>
 #include <optional>
+#include <pump/SafetyTypes.h>
 #include <utils/sfloat.h>
 #include <zephyr/types.h>
 
@@ -46,6 +47,40 @@ struct BolusProgressUpdate
     float deliveredAmount;
     time_t deliveredTimestamp;
     bool completed;
+};
+
+struct TempBasalRequest
+{
+    float rateUph{0.0f};
+    uint16_t durationMinutes{0U};
+    bool isPercentage{false};
+    uint16_t percentage{100U};
+    time_t timestamp{0};
+};
+
+struct CancelTempBasal
+{
+};
+
+struct BasalProfileUpdate
+{
+    BasalProfile profile{};
+};
+
+struct SafetyLimitsUpdate
+{
+    SafetyLimits limits{};
+};
+
+struct UsbConnectionStateChanged
+{
+    bool connected{false};
+};
+
+struct SafetyRejectionEvent
+{
+    SafetyRejectReason reason{SafetyRejectReason::NONE};
+    float requestedUnits{0.0f};
 };
 
 #endif // PUMP_SERVICE_MESSAGES_H

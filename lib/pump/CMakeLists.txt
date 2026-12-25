@@ -2,7 +2,13 @@ add_subdirectory_ifdef(CONFIG_IB_PUMP_INSUBOX insubox)
 
 zephyr_library()
 zephyr_library_compile_options(-Wall -Werror)
-zephyr_library_sources(PumpService.cpp)
+zephyr_library_sources(
+    PumpService.cpp
+    NvsStorage.cpp
+    DeliveryLedger.cpp
+    SafetySupervisor.cpp
+    BasalScheduler.cpp
+)
 zephyr_library_sources(insubox/posSensor/PosSensorMath.cpp)
 zephyr_library_sources_ifdef(CONFIG_IB_PUMP_INSUBOX_DEVICE insubox/InsuBoxDevice.cpp)
 zephyr_library_sources_ifdef(CONFIG_IB_PUMP_INSUBOX_MOTOR insubox/motor/Motor.cpp)
