@@ -14,6 +14,7 @@ struct PumpStatus
     std::optional<OperationalState> operationalState;
     std::optional<SFloat> reservoirLevel;
     std::optional<bool> reservoirAttached;
+    std::optional<bool> primed;
 };
 
 struct PumpAnnunciationStatus
@@ -53,12 +54,14 @@ struct TempBasalRequest
 {
     float rateUph{0.0f};
     uint16_t durationMinutes{0U};
-    bool isPercentage{false};
-    uint16_t percentage{100U};
     time_t timestamp{0};
 };
 
 struct CancelTempBasal
+{
+};
+
+struct ClockJumpAcknowledge
 {
 };
 

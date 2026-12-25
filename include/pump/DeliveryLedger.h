@@ -17,7 +17,8 @@ enum class LedgerEventType : uint8_t
     RETRACT = 5U,
     ALARM = 6U,
     FAULT = 7U,
-    BROWNOUT_RECONCILED = 8U
+    BROWNOUT_RECONCILED = 8U,
+    BASAL_MISSED = 9U
 };
 
 struct LedgerLogEntry
@@ -36,10 +37,17 @@ struct DeliveryRecord
     DeliveryKind kind{DeliveryKind::BOLUS};
 };
 
+struct BasalBucket
+{
+    int64_t bucketStart{0};
+    float units{0.0f};
+};
+
 struct InFlightDelivery
 {
     bool active{false};
     DeliveryKind kind{DeliveryKind::BOLUS};
+    uint32_t deliveryId{0U};
     float requestedUnits{0.0f};
     float reportedDeliveredUnits{0.0f};
     float startReservoirUnits{0.0f};
@@ -58,6 +66,7 @@ struct PlungerState
 struct ReconciliationResult
 {
     bool hadInFlight{false};
+    bool alreadyCommitted{false};
     float requestedUnits{0.0f};
     float reconciledUnits{0.0f};
     bool discrepancyDetected{false};
@@ -66,7 +75,9 @@ struct ReconciliationResult
 class DeliveryLedger
 {
 public:
-    static constexpr size_t MAX_RECENT_DELIVERIES = 64U;
+    static constexpr size_t MAX_RECENT_BOLUSES = 32U;
+    static constexpr size_t MAX_BASAL_BUCKETS = 32U; // 32 x 15 min = 480 min (covers max DIA)
+    static constexpr int64_t BASAL_BUCKET_SECONDS = 900;
     static constexpr size_t MAX_LOG_ENTRIES = 64U;
     static constexpr uint8_t MAX_MOTOR_PHASE = 3U;
 
@@ -74,7 +85,8 @@ public:
 
     /**
      * @brief Initialize storage and load persisted ledger state.
-     * @return 0 on success, negative errno on fatal storage init failure.
+     * @return 0 on success (including clean first boot with -ENOENT keys), negative errno on storage or corruption
+     * error.
      */
     int init();
 
@@ -95,7 +107,8 @@ public:
     /**
      * @brief Reconcile an interrupted in-flight delivery after reboot/brownout using Hall-measured reservoir level.
      *
-     * Never resumes or re-queues the interrupted delivery (zero silent double-delivery).
+     * Persists history before clearing the in-flight marker and uses deliveryId to prevent double-counting.
+     * Never resumes or re-queues the interrupted delivery.
      */
     ReconciliationResult reconcileAfterReboot(float measuredReservoirUnits, time_t now);
 
@@ -106,10 +119,15 @@ public:
     {
         return mTotalConfirmedUnits;
     }
-    size_t getRecentDeliveryCount() const
+    size_t getRecentBolusCount() const
     {
-        return mRecentCount;
+        return mBolusCount;
     }
+    size_t getBasalBucketCount() const
+    {
+        return mBasalBucketCount;
+    }
+    time_t getNewestDeliveryTimestamp() const;
 
     // --- Safety limits, basal profile, plunger state, calibration LUT ---
     int saveSafetyLimits(const SafetyLimits &limits);
@@ -146,11 +164,15 @@ public:
     bool getLogEntry(size_t indexFromOldest, LedgerLogEntry &outEntry) const;
 
 private:
+    static constexpr size_t SCRATCH_BUFFER_BYTES = 2048U;
+
     int persistHistory();
     int persistLog();
     int persistInFlight();
-    void loadAllState();
+    int loadAllState();
+    bool loadHistoryAndLog();
     void recordConfirmedDelivery(DeliveryKind kind, float units, time_t timestamp);
+    void recordBasalBucket(float units, int64_t timestampSec);
 
     IStorage &mStorage;
 
@@ -159,15 +181,25 @@ private:
     PlungerState mPlungerState{};
     InFlightDelivery mInFlight{};
 
-    std::array<DeliveryRecord, MAX_RECENT_DELIVERIES> mRecentDeliveries{};
-    size_t mRecentHead{0U};
-    size_t mRecentCount{0U};
+    std::array<DeliveryRecord, MAX_RECENT_BOLUSES> mRecentBoluses{};
+    size_t mBolusHead{0U};
+    size_t mBolusCount{0U};
+
+    std::array<BasalBucket, MAX_BASAL_BUCKETS> mBasalBuckets{};
+    size_t mBasalBucketHead{0U};
+    size_t mBasalBucketCount{0U};
+
+    uint32_t mNextDeliveryId{1U};
+    uint32_t mLastCommittedDeliveryId{0U};
     float mTotalConfirmedUnits{0.0f};
 
     std::array<LedgerLogEntry, MAX_LOG_ENTRIES> mLogRing{};
     size_t mLogHead{0U};
     size_t mLogCount{0U};
     uint32_t mNextSequence{1U};
+
+    // Member scratch buffer keeps all NVS serialization off thread stacks (ESP32-S3 safe)
+    alignas(8) uint8_t mScratch[SCRATCH_BUFFER_BYTES]{};
 };
 
 #endif // DELIVERY_LEDGER_H

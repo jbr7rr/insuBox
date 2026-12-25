@@ -87,6 +87,7 @@ void VirtualPumpDevice::_updateStatus()
         .operationalState = OperationalState::READY,
         .reservoirLevel = SFloat(mReservoirLevel),
         .reservoirAttached = true,
+        .primed = std::nullopt,
     };
 
     mPumpDeviceCallback.pumpStatusUpdate(status);

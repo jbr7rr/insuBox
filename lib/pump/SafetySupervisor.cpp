@@ -1,5 +1,6 @@
 #include <pump/SafetySupervisor.h>
 
+#include <algorithm>
 #include <cmath>
 #include <cstdlib>
 
@@ -87,6 +88,14 @@ void SafetySupervisor::setFaultLockout(bool faulted)
     }
 }
 
+void SafetySupervisor::seedMinValidTimestamp(time_t minTimestamp)
+{
+    if (minTimestamp > mMinValidTimestamp)
+    {
+        mMinValidTimestamp = minTimestamp;
+    }
+}
+
 bool SafetySupervisor::acknowledgeClockJump(time_t newReferenceTimestamp)
 {
     if (newReferenceTimestamp <= 0)
@@ -95,6 +104,8 @@ bool SafetySupervisor::acknowledgeClockJump(time_t newReferenceTimestamp)
     }
     mClockJumpLatched = false;
     mLastSeenTimestamp = newReferenceTimestamp;
+    mLastSeenUptimeSec = mClock.uptimeSeconds();
+    mMinValidTimestamp = std::max(mMinValidTimestamp, newReferenceTimestamp);
     return true;
 }
 
@@ -110,10 +121,18 @@ SafetyDecision SafetySupervisor::checkClockAndTimestamp(time_t now)
         return reject(SafetyRejectReason::CLOCK_JUMP, AnnunciationType::DATE_TIME_ISSUE);
     }
 
+    if (mMinValidTimestamp > 0 && now < mMinValidTimestamp)
+    {
+        return reject(SafetyRejectReason::CLOCK_JUMP, AnnunciationType::DATE_TIME_ISSUE);
+    }
+
+    const int64_t uptimeSec = mClock.uptimeSeconds();
     if (mLastSeenTimestamp > 0)
     {
-        const int64_t delta = static_cast<int64_t>(now) - static_cast<int64_t>(mLastSeenTimestamp);
-        if (delta < 0 || delta > mLimits.maxClockJumpSec)
+        const int64_t wallDelta = static_cast<int64_t>(now) - static_cast<int64_t>(mLastSeenTimestamp);
+        const int64_t uptimeDelta = uptimeSec - mLastSeenUptimeSec;
+        const int64_t drift = std::llabs(wallDelta - uptimeDelta);
+        if (wallDelta < 0 || drift > mLimits.maxClockJumpSec)
         {
             mClockJumpLatched = true;
             return reject(SafetyRejectReason::CLOCK_JUMP, AnnunciationType::DATE_TIME_ISSUE);
@@ -121,6 +140,8 @@ SafetyDecision SafetySupervisor::checkClockAndTimestamp(time_t now)
     }
 
     mLastSeenTimestamp = now;
+    mLastSeenUptimeSec = uptimeSec;
+    mMinValidTimestamp = std::max(mMinValidTimestamp, now);
     return allow();
 }
 
@@ -225,9 +246,9 @@ SafetyDecision SafetySupervisor::evaluateBasalMicroBolus(float amountUnits, time
     return checkCumulativeDeliveryCaps(amountUnits, now);
 }
 
-SafetyDecision SafetySupervisor::evaluateTempBasal(float effectiveRateUph, uint16_t durationMinutes, time_t now)
+SafetyDecision SafetySupervisor::evaluateTempBasal(float rateUph, uint16_t durationMinutes, time_t now)
 {
-    if (!std::isfinite(effectiveRateUph) || effectiveRateUph < 0.0f || durationMinutes == 0U ||
+    if (!std::isfinite(rateUph) || rateUph < 0.0f || durationMinutes == 0U ||
         durationMinutes > TempBasalRate::MAX_DURATION_MINUTES)
     {
         return reject(SafetyRejectReason::INVALID_INPUT);
@@ -259,7 +280,7 @@ SafetyDecision SafetySupervisor::evaluateTempBasal(float effectiveRateUph, uint1
         return reject(SafetyRejectReason::NOT_PRIMED, AnnunciationType::PRIMING_ISSUE);
     }
 
-    if (effectiveRateUph > (mLimits.maxBasalRateUph + VOLUME_EPSILON_U))
+    if (rateUph > (mLimits.maxBasalRateUph + VOLUME_EPSILON_U))
     {
         return reject(SafetyRejectReason::EXCEEDS_MAX_BASAL_RATE, AnnunciationType::MAX_DELIVERY);
     }

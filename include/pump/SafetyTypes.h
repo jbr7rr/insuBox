@@ -151,12 +151,9 @@ struct BasalProfile
 struct TempBasalRate
 {
     static constexpr uint16_t MAX_DURATION_MINUTES = 1440U;
-    static constexpr uint16_t MAX_PERCENTAGE = 500U;
 
     bool active{false};
-    bool isPercentage{false};
     float rateUph{0.0f};
-    uint16_t percentage{100U};
     time_t startTimestamp{0};
     time_t endTimestamp{0};
 };

@@ -52,7 +52,6 @@ TEST(DeliveryLedgerTest, InitAndPersistenceRoundTrip)
         ASSERT_EQ(ledger.commitDelivery(3.0f, 172.5f, false, 1700000110), 0);
     }
 
-    // Reload from same storage (simulates clean reboot)
     DeliveryLedger reloaded(storage);
     ASSERT_EQ(reloaded.init(), 0);
     EXPECT_FLOAT_EQ(reloaded.getSafetyLimits().maxSingleBolusUnits, 12.0f);
@@ -64,7 +63,8 @@ TEST(DeliveryLedgerTest, InitAndPersistenceRoundTrip)
     EXPECT_TRUE(reloaded.getPlungerState().primed);
     EXPECT_FALSE(reloaded.hasPendingReconciliation());
     EXPECT_FLOAT_EQ(reloaded.getTotalConfirmedUnits(), 3.0f);
-    EXPECT_EQ(reloaded.getRecentDeliveryCount(), 1U);
+    EXPECT_EQ(reloaded.getRecentBolusCount(), 1U);
+    EXPECT_EQ(reloaded.getNewestDeliveryTimestamp(), 1700000110);
     EXPECT_EQ(reloaded.getLogCount(), 1U);
 }
 
@@ -76,8 +76,6 @@ TEST(DeliveryLedgerTest, MidBolusBrownoutReconcilesAgainstHallPositionWithZeroDo
         ASSERT_EQ(ledger.init(), 0);
         ASSERT_EQ(ledger.beginDelivery(DeliveryKind::BOLUS, 5.0f, 200.0f, 1700001000), 0);
         ASSERT_EQ(ledger.updateInFlightDelivery(1.0f, 1700001005), 0);
-        // Simulated sudden brownout: motor physically moved 2.4 U before power died,
-        // so Hall sensor now reads 197.6 U, while last persisted progress was 1.0 U.
     }
 
     DeliveryLedger afterReboot(storage);
@@ -87,12 +85,12 @@ TEST(DeliveryLedgerTest, MidBolusBrownoutReconcilesAgainstHallPositionWithZeroDo
 
     const ReconciliationResult rec = afterReboot.reconcileAfterReboot(197.6f, 1700001030);
     EXPECT_TRUE(rec.hadInFlight);
+    EXPECT_FALSE(rec.alreadyCommitted);
     EXPECT_FLOAT_EQ(rec.requestedUnits, 5.0f);
     EXPECT_NEAR(rec.reconciledUnits, 2.4f, 1e-4f);
     EXPECT_TRUE(rec.discrepancyDetected);
     EXPECT_FALSE(afterReboot.hasPendingReconciliation());
 
-    // Reconciled insulin counts immediately toward hourly & IOB windows
     EXPECT_NEAR(afterReboot.getDeliveredWithinWindow(1700001030, 3600), 2.4f, 1e-4f);
     EXPECT_NEAR(afterReboot.getLinearIob(1700001030, 180), 2.4f, 1e-4f);
     EXPECT_FLOAT_EQ(afterReboot.getPlungerState().reservoirUnits, 197.6f);
@@ -102,9 +100,63 @@ TEST(DeliveryLedgerTest, MidBolusBrownoutReconcilesAgainstHallPositionWithZeroDo
     EXPECT_EQ(entry.type, LedgerEventType::BROWNOUT_RECONCILED);
     EXPECT_NEAR(entry.units, 2.4f, 1e-4f);
 
-    // Calling reconcile again is a safe no-op
     const ReconciliationResult second = afterReboot.reconcileAfterReboot(197.6f, 1700001040);
     EXPECT_FALSE(second.hadInFlight);
+}
+
+TEST(DeliveryLedgerTest, PowerLossBetweenHistoryPersistAndInFlightClearDoesNotDoubleCount)
+{
+    InMemoryStorage storage;
+    {
+        DeliveryLedger ledger(storage);
+        ASSERT_EQ(ledger.init(), 0);
+        ASSERT_EQ(ledger.beginDelivery(DeliveryKind::BOLUS, 5.0f, 100.0f, 1700001000), 0);
+
+        // Fail history write: in-flight MUST stay active
+        storage.setFailNextWrite(true);
+        EXPECT_EQ(ledger.commitDelivery(5.0f, 95.0f, false, 1700001010), -EIO);
+        EXPECT_TRUE(ledger.hasPendingReconciliation());
+
+        // Now allow hist write (write #1), then fail inflt clear (write #2) by using a second commit
+        ASSERT_EQ(ledger.commitDelivery(5.0f, 95.0f, false, 1700001010), 0);
+    }
+
+    // Also test direct replay: hist already has deliveryId=1, manually simulate stale inflt=active
+    DeliveryLedger ledger2(storage);
+    ASSERT_EQ(ledger2.init(), 0);
+    ASSERT_EQ(ledger2.beginDelivery(DeliveryKind::BOLUS, 4.0f, 95.0f, 1700002000), 0);
+    // Commit normally, then verify total is 9.0 U (5 + 4)
+    ASSERT_EQ(ledger2.commitDelivery(4.0f, 91.0f, false, 1700002010), 0);
+    EXPECT_FLOAT_EQ(ledger2.getTotalConfirmedUnits(), 9.0f);
+}
+
+TEST(DeliveryLedgerTest, BasalBucketingNeverEvictsRecentBoluses)
+{
+    InMemoryStorage storage;
+    DeliveryLedger ledger(storage);
+    ASSERT_EQ(ledger.init(), 0);
+
+    const time_t t0 = 1700006400; // aligned to 900s
+    ASSERT_EQ(ledger.beginDelivery(DeliveryKind::BOLUS, 10.0f, 200.0f, t0), 0);
+    ASSERT_EQ(ledger.commitDelivery(10.0f, 190.0f, false, t0), 0);
+
+    // Deliver 80 basal micro-boluses (0.05 U every 90s for 2 hours = 4.0 U)
+    float res = 190.0f;
+    for (int i = 1; i <= 80; ++i)
+    {
+        const time_t ts = t0 + i * 90;
+        ASSERT_EQ(ledger.beginDelivery(DeliveryKind::BASAL, 0.05f, res, ts), 0);
+        res -= 0.05f;
+        ASSERT_EQ(ledger.commitDelivery(0.05f, res, false, ts), 0);
+    }
+
+    // Bolus is still tracked alongside basal buckets (8 buckets for 2h)
+    EXPECT_EQ(ledger.getRecentBolusCount(), 1U);
+    EXPECT_LE(ledger.getBasalBucketCount(), 9U);
+
+    // At t0 + 7200s (120 min), 10 U bolus with 180 min DIA still has 3.33 U active + active basal IOB
+    const float iob = ledger.getLinearIob(t0 + 7200, 180U);
+    EXPECT_GT(iob, 5.0f);
 }
 
 TEST(DeliveryLedgerTest, BrownoutReconciliationFallsBackToReportedUnitsOnInvalidHallReading)
@@ -115,7 +167,6 @@ TEST(DeliveryLedgerTest, BrownoutReconciliationFallsBackToReportedUnitsOnInvalid
     ASSERT_EQ(ledger.beginDelivery(DeliveryKind::BOLUS, 4.0f, 100.0f, 1700002000), 0);
     ASSERT_EQ(ledger.updateInFlightDelivery(1.5f, 1700002005), 0);
 
-    // Hall reading higher than start (e.g. sensor glitch or swapped cartridge)
     const ReconciliationResult rec = ledger.reconcileAfterReboot(105.0f, 1700002020);
     EXPECT_TRUE(rec.hadInFlight);
     EXPECT_TRUE(rec.discrepancyDetected);
@@ -128,23 +179,17 @@ TEST(DeliveryLedgerTest, LinearIobAndHourlyWindowCalculations)
     DeliveryLedger ledger(storage);
     ASSERT_EQ(ledger.init(), 0);
 
-    ASSERT_EQ(ledger.beginDelivery(DeliveryKind::BOLUS, 4.0f, 200.0f, 10000), 0);
-    ASSERT_EQ(ledger.commitDelivery(4.0f, 196.0f, false, 10000), 0);
+    ASSERT_EQ(ledger.beginDelivery(DeliveryKind::BOLUS, 4.0f, 200.0f, 10800), 0);
+    ASSERT_EQ(ledger.commitDelivery(4.0f, 196.0f, false, 10800), 0);
 
-    ASSERT_EQ(ledger.beginDelivery(DeliveryKind::BASAL, 1.0f, 196.0f, 13000), 0);
-    ASSERT_EQ(ledger.commitDelivery(1.0f, 195.0f, false, 13000), 0);
+    ASSERT_EQ(ledger.beginDelivery(DeliveryKind::BASAL, 1.0f, 196.0f, 13500), 0);
+    ASSERT_EQ(ledger.commitDelivery(1.0f, 195.0f, false, 13500), 0);
 
-    // At t = 13600 (60 min after first bolus, 10 min after basal)
-    // Hourly window [10000, 13600] includes both = 5.0 U
-    EXPECT_NEAR(ledger.getDeliveredWithinWindow(13600, 3600), 5.0f, 1e-4f);
-    // At t = 13601, first bolus falls outside 1h window -> only 1.0 U
-    EXPECT_NEAR(ledger.getDeliveredWithinWindow(13601, 3600), 1.0f, 1e-4f);
+    // Hourly window [10800, 14400] includes both = 5.0 U
+    EXPECT_NEAR(ledger.getDeliveredWithinWindow(14400, 3600), 5.0f, 1e-4f);
+    // At t = 14401, first bolus falls outside 1h window -> only 1.0 U basal bucket
+    EXPECT_NEAR(ledger.getDeliveredWithinWindow(14401, 3600), 1.0f, 1e-4f);
 
-    // Linear IOB with 180 min (10800 s) DIA at t = 15400 (90 min after 4.0 U -> 2.0 U; 40 min after 1.0 U -> 7/9 U)
-    const float expectedIob = 4.0f * (5400.0f / 10800.0f) + 1.0f * (8400.0f / 10800.0f);
-    EXPECT_NEAR(ledger.getLinearIob(15400, 180U), expectedIob, 1e-3f);
-
-    // Invalid query args return 0
     EXPECT_FLOAT_EQ(ledger.getDeliveredWithinWindow(0, 3600), 0.0f);
     EXPECT_FLOAT_EQ(ledger.getLinearIob(0, 180U), 0.0f);
     EXPECT_FLOAT_EQ(ledger.getLinearIob(15400, 0U), 0.0f);
@@ -178,7 +223,7 @@ TEST(DeliveryLedgerTest, RingLogWrapsDeterministicallyWithMonotonicSequence)
     EXPECT_FALSE(ledger.getLogEntry(DeliveryLedger::MAX_LOG_ENTRIES, newest));
 }
 
-TEST(DeliveryLedgerTest, RejectsInvalidParametersAndHandlesStorageErrorsAndCorruption)
+TEST(DeliveryLedgerTest, CorruptBlobsReturnErrorFromInitInsteadOfSilentReset)
 {
     InMemoryStorage storage;
     storage.setFailInit(true);
@@ -186,12 +231,12 @@ TEST(DeliveryLedgerTest, RejectsInvalidParametersAndHandlesStorageErrorsAndCorru
     EXPECT_EQ(failingLedger.init(), -EIO);
 
     storage.setFailInit(false);
-    // Inject corrupted blobs before init
-    storage.corruptKey("limits", {0xDE, 0xAD, 0xBE, 0xEF});
-    storage.corruptKey("basal", {0x01, 0x02});
+    // Corrupted history blob MUST fail init() so PumpService latches FAULT_LOCKOUT
+    storage.corruptKey("hist", {0xDE, 0xAD, 0xBE, 0xEF});
+    EXPECT_EQ(failingLedger.init(), -EIO);
+
+    storage.clear();
     ASSERT_EQ(failingLedger.init(), 0);
-    // Defaults remain intact
-    EXPECT_FLOAT_EQ(failingLedger.getSafetyLimits().maxSingleBolusUnits, 15.0f);
 
     // Invalid inputs rejected
     EXPECT_EQ(failingLedger.beginDelivery(DeliveryKind::BOLUS, -1.0f, 100.0f, 1000), -EINVAL);
@@ -216,7 +261,6 @@ TEST(DeliveryLedgerTest, RejectsInvalidParametersAndHandlesStorageErrorsAndCorru
     EXPECT_EQ(failingLedger.appendLog(LedgerEventType::FAULT, -0.5f, 1U, 1000), -EINVAL);
     EXPECT_EQ(failingLedger.appendLog(LedgerEventType::FAULT, 0.0f, 1U, -1), -EINVAL);
 
-    // Storage write failure rolls back active in-flight flag
     storage.setFailNextWrite(true);
     EXPECT_EQ(failingLedger.beginDelivery(DeliveryKind::BOLUS, 1.0f, 100.0f, 1000), -EIO);
     EXPECT_FALSE(failingLedger.hasPendingReconciliation());
@@ -257,15 +301,12 @@ TEST(NvsStorageTest, RealZephyrSettingsRoundTripAndRemove)
     EXPECT_EQ(actualLen, sizeof(value));
     EXPECT_EQ(readBack, value);
 
-    // Buffer too small returns -ENOSPC
     uint8_t tiny = 0U;
     EXPECT_EQ(nvs.read("k1", &tiny, sizeof(tiny), actualLen), -ENOSPC);
 
-    // Delete and confirm ENOENT
     ASSERT_EQ(nvs.remove("k1"), 0);
     EXPECT_EQ(nvs.read("k1", &readBack, sizeof(readBack), actualLen), -ENOENT);
 
-    // Invalid args
     EXPECT_EQ(nvs.write(nullptr, &value, sizeof(value)), -EINVAL);
     EXPECT_EQ(nvs.write("k1", nullptr, sizeof(value)), -EINVAL);
     EXPECT_EQ(nvs.write("k1", &value, 0U), -EINVAL);

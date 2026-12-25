@@ -1,7 +1,9 @@
 #ifndef ICLOCK_H
 #define ICLOCK_H
 
+#include <cstdint>
 #include <ctime>
+#include <zephyr/kernel.h>
 
 class IClock
 {
@@ -12,6 +14,11 @@ public:
      * @brief Return current wall-clock Unix timestamp in seconds.
      */
     virtual time_t now() const = 0;
+
+    /**
+     * @brief Return monotonic uptime in seconds since boot.
+     */
+    virtual int64_t uptimeSeconds() const = 0;
 };
 
 class SystemClock final : public IClock
@@ -25,6 +32,11 @@ public:
             return 0;
         }
         return ts.tv_sec;
+    }
+
+    int64_t uptimeSeconds() const override
+    {
+        return k_uptime_get() / 1000;
     }
 };
 

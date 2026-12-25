@@ -42,53 +42,47 @@ bool BasalScheduler::setProfile(const BasalProfile &profile, float maxBasalRateU
     return true;
 }
 
-bool BasalScheduler::startAbsoluteTbr(float rateUph, uint16_t durationMinutes, time_t now, float maxBasalRateUph)
+bool BasalScheduler::enforceMaxBasalRate(float maxBasalRateUph)
+{
+    if (!std::isfinite(maxBasalRateUph) || maxBasalRateUph <= 0.0f)
+    {
+        return false;
+    }
+
+    bool modified = false;
+    for (uint8_t i = 0U; i < mProfile.segmentCount; ++i)
+    {
+        if (mProfile.segments[i].rateUph > maxBasalRateUph)
+        {
+            mProfile.segments[i].rateUph = maxBasalRateUph;
+            modified = true;
+        }
+    }
+
+    if (mTbr.active && mTbr.rateUph > maxBasalRateUph)
+    {
+        cancelTbr();
+        modified = true;
+    }
+
+    return modified;
+}
+
+bool BasalScheduler::startTbr(float rateUph, uint16_t durationMinutes, time_t now, float maxBasalRateUph)
 {
     if (!std::isfinite(rateUph) || rateUph < 0.0f || rateUph > maxBasalRateUph)
     {
-        LOG_ERR("Invalid absolute TBR rate");
+        LOG_ERR("Invalid TBR rate");
         return false;
     }
     if (durationMinutes == 0U || durationMinutes > TempBasalRate::MAX_DURATION_MINUTES || now <= 0)
     {
-        LOG_ERR("Invalid absolute TBR duration or timestamp");
+        LOG_ERR("Invalid TBR duration or timestamp");
         return false;
     }
 
     mTbr.active = true;
-    mTbr.isPercentage = false;
     mTbr.rateUph = rateUph;
-    mTbr.percentage = 100U;
-    mTbr.startTimestamp = now;
-    mTbr.endTimestamp = now + static_cast<time_t>(durationMinutes) * 60;
-    return true;
-}
-
-bool BasalScheduler::startPercentageTbr(uint16_t percentage, uint16_t durationMinutes, time_t now,
-                                        float maxBasalRateUph)
-{
-    if (percentage > TempBasalRate::MAX_PERCENTAGE || !std::isfinite(maxBasalRateUph) || maxBasalRateUph <= 0.0f)
-    {
-        LOG_ERR("Invalid percentage TBR parameters");
-        return false;
-    }
-    if (durationMinutes == 0U || durationMinutes > TempBasalRate::MAX_DURATION_MINUTES || now <= 0)
-    {
-        LOG_ERR("Invalid percentage TBR duration or timestamp");
-        return false;
-    }
-
-    const float effectiveNow = getScheduledRateAt(now) * (static_cast<float>(percentage) / 100.0f);
-    if (effectiveNow > maxBasalRateUph)
-    {
-        LOG_ERR("Percentage TBR exceeds max basal rate");
-        return false;
-    }
-
-    mTbr.active = true;
-    mTbr.isPercentage = true;
-    mTbr.rateUph = 0.0f;
-    mTbr.percentage = percentage;
     mTbr.startTimestamp = now;
     mTbr.endTimestamp = now + static_cast<time_t>(durationMinutes) * 60;
     return true;
@@ -98,7 +92,6 @@ void BasalScheduler::cancelTbr()
 {
     mTbr.active = false;
     mTbr.rateUph = 0.0f;
-    mTbr.percentage = 100U;
     mTbr.startTimestamp = 0;
     mTbr.endTimestamp = 0;
 }
@@ -107,6 +100,15 @@ void BasalScheduler::resetAnchor()
 {
     mLastTickTimestamp = 0;
     mAccumulatedUnits = 0.0f;
+}
+
+void BasalScheduler::refundUnits(float units, float maxCarryoverUnits)
+{
+    if (!std::isfinite(units) || units <= 0.0f || !std::isfinite(maxCarryoverUnits) || maxCarryoverUnits <= 0.0f)
+    {
+        return;
+    }
+    mAccumulatedUnits = std::min(mAccumulatedUnits + units, maxCarryoverUnits);
 }
 
 uint16_t BasalScheduler::minuteOfDayFromTimestamp(time_t timestamp)
@@ -142,24 +144,17 @@ float BasalScheduler::getScheduledRateAt(time_t timestamp) const
     return rate;
 }
 
-float BasalScheduler::getEffectiveRateAt(time_t timestamp) const
+float BasalScheduler::getEffectiveRateAt(time_t timestamp, float maxBasalRateUph) const
 {
-    if (timestamp <= 0)
+    if (timestamp <= 0 || !std::isfinite(maxBasalRateUph) || maxBasalRateUph < 0.0f)
     {
         return 0.0f;
     }
 
-    const float scheduled = getScheduledRateAt(timestamp);
-    if (!mTbr.active || timestamp < mTbr.startTimestamp || timestamp >= mTbr.endTimestamp)
-    {
-        return scheduled;
-    }
-
-    if (mTbr.isPercentage)
-    {
-        return scheduled * (static_cast<float>(mTbr.percentage) / 100.0f);
-    }
-    return mTbr.rateUph;
+    const float rawRate = (mTbr.active && timestamp >= mTbr.startTimestamp && timestamp < mTbr.endTimestamp)
+                              ? mTbr.rateUph
+                              : getScheduledRateAt(timestamp);
+    return std::min(rawRate, maxBasalRateUph);
 }
 
 time_t BasalScheduler::nextBoundaryAfter(time_t t) const
@@ -187,12 +182,12 @@ time_t BasalScheduler::nextBoundaryAfter(time_t t) const
     return static_cast<time_t>(nextBoundary);
 }
 
-BasalTickResult BasalScheduler::tick(time_t now)
+BasalTickResult BasalScheduler::tick(time_t now, float maxBasalRateUph)
 {
     BasalTickResult result{};
-    if (now <= 0)
+    if (now <= 0 || !std::isfinite(maxBasalRateUph) || maxBasalRateUph < 0.0f)
     {
-        LOG_ERR("Invalid timestamp passed to BasalScheduler::tick");
+        LOG_ERR("Invalid arguments passed to BasalScheduler::tick");
         return result;
     }
 
@@ -236,7 +231,7 @@ BasalTickResult BasalScheduler::tick(time_t now)
         const time_t subEnd = (boundary < now) ? boundary : now;
         const int64_t subDt = static_cast<int64_t>(subEnd) - static_cast<int64_t>(cursor);
 
-        const float rateUph = getEffectiveRateAt(cursor);
+        const float rateUph = getEffectiveRateAt(cursor, maxBasalRateUph);
         if (rateUph > 0.0f && subDt > 0)
         {
             mAccumulatedUnits += rateUph * (static_cast<float>(subDt) / static_cast<float>(SECONDS_PER_HOUR));

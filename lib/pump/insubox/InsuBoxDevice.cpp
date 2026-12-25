@@ -4,6 +4,7 @@
 #endif
 #include <zephyr/kernel.h>
 
+#include <algorithm>
 #include <cerrno>
 #include <cmath>
 #include <cstring>
@@ -119,7 +120,7 @@ InsuBoxDevice::~InsuBoxDevice()
     InsuBoxDevice *expected = this;
     (void)sInstance.compare_exchange_strong(expected, nullptr, std::memory_order_acq_rel);
 #endif
-    exitPrimeToIdle();
+    exitPrimeToIdle(false, false);
     mMotor.stop();
     struct k_work_sync sync = {};
     (void)k_work_cancel_delayable_sync(&mBolusTask.work, &sync);
@@ -152,6 +153,7 @@ bool InsuBoxDevice::tryAcquireState(State newState)
 void InsuBoxDevice::init()
 {
     LOG_DBG("InsuBoxDevice init");
+    sendPumpStatusUpdate(OperationalState::STANDBY, std::nullopt, true);
 }
 
 void InsuBoxDevice::onBolusRequest(float amount, time_t timestamp)
@@ -310,6 +312,7 @@ void InsuBoxDevice::onMotorCompleted(float delivered, float position, bool stopp
         }
         mRetractState.phase = HomingPhase::IDLE;
         mState = State::IDLE;
+        sendPumpStatusUpdate(OperationalState::STANDBY, false);
     }
     else if (mState == State::RETRACTING)
     {
@@ -355,6 +358,7 @@ void InsuBoxDevice::bolusTask()
         mState = State::IDLE;
         mBolusTask.completed = true;
         sendBolusProgressUpdate();
+        sendPumpStatusUpdate(OperationalState::READY);
         return;
     }
 
@@ -368,6 +372,7 @@ void InsuBoxDevice::bolusTask()
         mState = State::IDLE;
         mBolusTask.completed = true;
         sendBolusProgressUpdate();
+        sendPumpStatusUpdate(OperationalState::READY);
         return;
     }
 
@@ -501,6 +506,7 @@ void InsuBoxDevice::startRetract()
             LOG_ERR("Failed to start fast retract: %d", err);
             mRetractState.phase = HomingPhase::IDLE;
             mState = State::IDLE;
+            sendPumpStatusUpdate(OperationalState::STANDBY, false);
         }
         else
         {
@@ -593,6 +599,7 @@ void InsuBoxDevice::stepBottomHoming()
         mMotor.clearPosition();
         mRetractState.phase = HomingPhase::IDLE;
         mState = State::IDLE;
+        sendPumpStatusUpdate(OperationalState::STANDBY, false);
     }
 }
 
@@ -627,6 +634,7 @@ void InsuBoxDevice::finishRetract()
                     static_cast<double>(position.value()), mRetractState.retries);
             mMotor.clearPosition();
             mState = State::IDLE;
+            sendPumpStatusUpdate(OperationalState::STANDBY, false);
             return;
         }
         mRetractState.retries++;
@@ -639,6 +647,7 @@ void InsuBoxDevice::finishRetract()
         LOG_DBG("Retract completed");
         armEndPlayTakeUp();
         mState = State::IDLE;
+        sendPumpStatusUpdate(OperationalState::STANDBY, false);
     }
 }
 
@@ -764,7 +773,7 @@ void InsuBoxDevice::primeTask()
     }
 
     LOG_ERR("Unexpected prime phase: %d", static_cast<int>(mPrimeState.phase));
-    exitPrimeToIdle();
+    exitPrimeToIdle(true, false);
 }
 
 bool InsuBoxDevice::isPrimeStalled(const PosSensorReading &reading)
@@ -938,7 +947,8 @@ void InsuBoxDevice::finishPrime()
                 static_cast<double>(sensorPosition.value()));
     }
 
-    exitPrimeToIdle();
+    const bool primeSucceeded = !mPrimeState.stopRequested.load(std::memory_order_acquire) && mPrimeState.stalled;
+    exitPrimeToIdle(true, primeSucceeded);
 }
 
 void InsuBoxDevice::requestStopPrime()
@@ -959,13 +969,48 @@ void InsuBoxDevice::requestStopPrime()
     }
 }
 
-void InsuBoxDevice::exitPrimeToIdle()
+void InsuBoxDevice::exitPrimeToIdle(bool notifyStatus, bool primeSucceeded)
 {
     k_spinlock_key_t key = k_spin_lock(&mPrimeLock);
     mPrimeState.phase = PrimePhase::IDLE;
     mPrimeState.stopRequested.store(false, std::memory_order_release);
     k_spin_unlock(&mPrimeLock, key);
     mState.store(State::IDLE, std::memory_order_release);
+    if (notifyStatus)
+    {
+        sendPumpStatusUpdate(primeSucceeded ? OperationalState::READY : OperationalState::STANDBY, primeSucceeded);
+    }
+}
+
+void InsuBoxDevice::sendPumpStatusUpdate(OperationalState opState, std::optional<bool> primed, bool querySensor)
+{
+    std::optional<float> pos = std::nullopt;
+    if (querySensor && mPosSensor.isCalibrated())
+    {
+        pos = mPosSensor.getPosition();
+    }
+    if (!pos.has_value())
+    {
+        pos = mMotor.getPosition();
+    }
+
+    std::optional<SFloat> reservoirLevel = std::nullopt;
+    if (pos.has_value() && std::isfinite(*pos))
+    {
+        const float maxVol = static_cast<float>(CONFIG_IB_PUMP_RESERVOIR_VOLUME);
+        const float remaining = std::clamp(maxVol - *pos, 0.0f, maxVol);
+        reservoirLevel = SFloat(remaining);
+    }
+
+    PumpStatus status = {
+        .therapyControlState =
+            (opState == OperationalState::READY) ? TherapyControlState::RUN : TherapyControlState::STOP,
+        .operationalState = opState,
+        .reservoirLevel = reservoirLevel,
+        .reservoirAttached = true,
+        .primed = primed,
+    };
+    mPumpDeviceCallback.pumpStatusUpdate(status);
 }
 
 void InsuBoxDevice::sendBolusProgressUpdate()

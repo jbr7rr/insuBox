@@ -1,10 +1,11 @@
 #ifndef SAFETY_SUPERVISOR_H
 #define SAFETY_SUPERVISOR_H
 
+#include <cstdint>
 #include <ctime>
 #include <pump/DeliveryLedger.h>
-#include <pump/IClock.h>
 #include <pump/SafetyTypes.h>
+#include <utils/IClock.h>
 
 class SafetySupervisor
 {
@@ -55,6 +56,7 @@ public:
         return mActiveMode == PumpActiveMode::FAULT_LOCKOUT;
     }
 
+    void seedMinValidTimestamp(time_t minTimestamp);
     bool isClockJumpLatched() const
     {
         return mClockJumpLatched;
@@ -63,7 +65,7 @@ public:
 
     SafetyDecision evaluateBolus(float amountUnits, time_t requestTimestamp);
     SafetyDecision evaluateBasalMicroBolus(float amountUnits, time_t now);
-    SafetyDecision evaluateTempBasal(float effectiveRateUph, uint16_t durationMinutes, time_t now);
+    SafetyDecision evaluateTempBasal(float rateUph, uint16_t durationMinutes, time_t now);
     SafetyDecision evaluateBasalProfile(const BasalProfile &profile) const;
     SafetyDecision evaluatePrime() const;
     SafetyDecision evaluateRetract() const;
@@ -88,7 +90,9 @@ private:
     bool mPrimed{false};
     bool mUsbConnected{false};
     bool mClockJumpLatched{false};
+    time_t mMinValidTimestamp{0};
     time_t mLastSeenTimestamp{0};
+    int64_t mLastSeenUptimeSec{0};
 };
 
 #endif // SAFETY_SUPERVISOR_H

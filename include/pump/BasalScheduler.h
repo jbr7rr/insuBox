@@ -18,6 +18,7 @@ public:
     static constexpr int64_t DEFAULT_MAX_TICK_DELTA_SEC = 600;
     static constexpr int64_t SECONDS_PER_DAY = 86400;
     static constexpr int64_t SECONDS_PER_HOUR = 3600;
+    static constexpr float MAX_BUSY_CARRYOVER_UNITS = 0.5f;
 
     explicit BasalScheduler(float minStepUnits = DEFAULT_MIN_STEP_UNITS,
                             int64_t maxTickDeltaSec = DEFAULT_MAX_TICK_DELTA_SEC);
@@ -28,10 +29,14 @@ public:
         return mProfile;
     }
 
-    bool startAbsoluteTbr(float rateUph, uint16_t durationMinutes, time_t now,
-                          float maxBasalRateUph = SafetyLimits::HARD_MAX_BASAL_RATE_UPH);
-    bool startPercentageTbr(uint16_t percentage, uint16_t durationMinutes, time_t now,
-                            float maxBasalRateUph = SafetyLimits::HARD_MAX_BASAL_RATE_UPH);
+    /**
+     * @brief Clamp stored profile segments and active TBR to a newly lowered max basal rate.
+     * @return true if any segment or active TBR was clamped/cancelled.
+     */
+    bool enforceMaxBasalRate(float maxBasalRateUph);
+
+    bool startTbr(float rateUph, uint16_t durationMinutes, time_t now,
+                  float maxBasalRateUph = SafetyLimits::HARD_MAX_BASAL_RATE_UPH);
     void cancelTbr();
     const TempBasalRate &getTempBasalRate() const
     {
@@ -39,23 +44,28 @@ public:
     }
 
     /**
-     * @brief Reset tick anchor (e.g. after reboot or therapy pause) without delivering catch-up insulin.
+     * @brief Reset tick anchor (e.g. after reboot, USB disconnect, or therapy pause) with zero catch-up.
      */
     void resetAnchor();
 
+    /**
+     * @brief Return bounded undelivered basal units to the accumulator when delivery was deferred (e.g. PUMP_BUSY).
+     */
+    void refundUnits(float units, float maxCarryoverUnits = MAX_BUSY_CARRYOVER_UNITS);
+
     float getScheduledRateAt(time_t timestamp) const;
-    float getEffectiveRateAt(time_t timestamp) const;
+    float getEffectiveRateAt(time_t timestamp, float maxBasalRateUph = SafetyLimits::HARD_MAX_BASAL_RATE_UPH) const;
     float getAccumulatedUnits() const
     {
         return mAccumulatedUnits;
     }
 
     /**
-     * @brief Advance basal scheduler to `now`.
+     * @brief Advance basal scheduler to `now`, clamping effective rate to `maxBasalRateUph`.
      *
      * Guarantees zero silent catch-up boluses after reboot, pause, or clock jump.
      */
-    BasalTickResult tick(time_t now);
+    BasalTickResult tick(time_t now, float maxBasalRateUph = SafetyLimits::HARD_MAX_BASAL_RATE_UPH);
 
 private:
     static uint16_t minuteOfDayFromTimestamp(time_t timestamp);
