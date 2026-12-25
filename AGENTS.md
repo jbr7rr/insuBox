@@ -147,6 +147,10 @@ HmiService mHmiService{mEventDispatcher, mMockHmiDevice};
 
 - Update the revision in `west.yml`, run `west update`, re-apply workspace patches with `west patch apply` (defined in `zephyr/patches.yml`), and verify both `west build` and `west twister -T tests --integration`.
 
+### Pull Request & Review Conventions
+
+- **Agent attribution on PR comments**: Prefix every GitHub PR comment, review summary, and inline review reply with your agent tag (e.g., `[Gemini] `, `[Claude] `) so automated and human feedback stay clearly distinguishable.
+
 ### Memory Analysis & Debugging
 
 - **Stack**: `CONFIG_THREAD_ANALYZER=y` in `app/prj.conf` reports stack usage on target hardware (note: disabled on `ARCH_POSIX` / `native_sim`).
