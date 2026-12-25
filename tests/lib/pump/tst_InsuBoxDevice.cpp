@@ -900,3 +900,56 @@ TEST_F(InsuBoxDevicePrimeTest, StopDuringBolusSensorReadCancelsBolusBeforeNextCh
     EXPECT_TRUE(lastUpdate.completed);
     EXPECT_NEAR(lastUpdate.deliveredAmount, 0.25f, 0.03f);
 }
+
+TEST_F(InsuBoxDevicePrimeTest, ImmediateStopBeforeBolusWorkRunsReturnsToIdle)
+{
+    TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+    ASSERT_EQ(device.setMotorPosition(10.0f), 0);
+    ON_CALL(mPosSensor, getPosition()).WillByDefault([&]() { return device.getMotorPosition(); });
+
+    BolusProgressUpdate lastUpdate = {};
+    EXPECT_CALL(mCallback, bolusProgressUpdate(_)).WillRepeatedly([&](const BolusProgressUpdate &u) {
+        lastUpdate = u;
+    });
+
+    // Queue bolus and stop immediately before workqueue executes bolusTask()
+    device.startBolus(1.0f);
+    device.stop();
+    ASSERT_TRUE(waitForIdle(device, 1000));
+    EXPECT_TRUE(lastUpdate.completed);
+    EXPECT_FLOAT_EQ(lastUpdate.deliveredAmount, 0.0f);
+    EXPECT_EQ(mTimer.state.startCount, 0U);
+}
+
+TEST_F(InsuBoxDevicePrimeTest, FailedRetractAndDisabledCompensationDoNotApplyExtraTakeUp)
+{
+    TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+    ASSERT_TRUE(device.setEndPlayCompensationUnits(0.40f));
+    ASSERT_EQ(device.setMotorPosition(20.0f), 0);
+    ON_CALL(mPosSensor, getPosition()).WillByDefault([&]() { return device.getMotorPosition(); });
+
+    // 1. Retract that fails to start must NOT arm end-play take-up
+    mDriver.state.setVrefErr = -EIO;
+    device.startRetract();
+    ASSERT_TRUE(waitForIdle(device, 1000));
+    mDriver.state.setVrefErr = 0;
+
+    const uint32_t startsBeforeFirst = mTimer.state.startCount;
+    device.startBolus(0.25f);
+    runOneMotorStep(device);
+    ASSERT_TRUE(waitForIdle(device, 1000));
+    EXPECT_EQ(mTimer.state.startCount - startsBeforeFirst, 1U);
+
+    // 2. Arm end-play via stopped retract, then disable compensation -> next bolus must NOT take up
+    device.startRetract();
+    ASSERT_EQ(mTimer.waitForStart(500), 0);
+    device.stop();
+    ASSERT_TRUE(waitForIdle(device, 1000));
+
+    ASSERT_TRUE(device.setEndPlayCompensationUnits(0.0f));
+    const uint32_t startsBeforeSecond = mTimer.state.startCount;
+    device.startBolus(0.25f);
+    runOneMotorStep(device);
+    ASSERT_TRUE(waitForIdle(device, 1000));
+    EXPECT_EQ(mTimer.state.startCount - startsBeforeSecond, 1U);
+}

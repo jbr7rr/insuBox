@@ -191,7 +191,6 @@ void InsuBoxDevice::onStopBolusRequest()
     {
         LOG_DBG("Stop bolus");
         mBolusTask.stopRequested.store(true, std::memory_order_release);
-        k_work_cancel_delayable(&mBolusTask.work);
     }
     else if (current == State::IDLE)
     {
@@ -298,6 +297,10 @@ void InsuBoxDevice::onMotorCompleted(float delivered, float position, bool stopp
     }
     else if (error || stopped)
     {
+        if (mState == State::CAL_SENSOR)
+        {
+            consumeEndPlayTakeUp(delivered);
+        }
         LOG_ERR("Motor %s in state %d, returning to IDLE", error ? "error" : "stopped",
                 static_cast<int>(mState.load()));
         if (mState == State::RETRACTING &&
@@ -314,6 +317,7 @@ void InsuBoxDevice::onMotorCompleted(float delivered, float position, bool stopp
     }
     else if (mState == State::CAL_SENSOR)
     {
+        consumeEndPlayTakeUp(delivered);
         k_work_reschedule_for_queue(&mWorkQueue, &mCalSensorTask.work, K_NO_WAIT);
     }
     else
@@ -373,7 +377,7 @@ void InsuBoxDevice::bolusTask()
 
     if (mRemainingEndPlayUnits > 0.0f)
     {
-        if (Motor::quantizesToZeroSteps(mRemainingEndPlayUnits))
+        if (mEndPlayCompUnits <= 0.0f || Motor::quantizesToZeroSteps(mRemainingEndPlayUnits))
         {
             mRemainingEndPlayUnits = 0.0f;
             persistRemainingEndPlay();
@@ -491,13 +495,16 @@ void InsuBoxDevice::startRetract()
     if (currentPosition.has_value() && currentPosition.value() > SLOW_RETRACT_POSITION)
     {
         mRetractState.phase = HomingPhase::FAST_RETRACT;
-        armEndPlayTakeUp();
         const int err = mMotor.moveToPosition(SLOW_RETRACT_POSITION, FAST_RETRACT_SPEED, FAST_RETRACT_POWER);
         if (err != 0)
         {
             LOG_ERR("Failed to start fast retract: %d", err);
             mRetractState.phase = HomingPhase::IDLE;
             mState = State::IDLE;
+        }
+        else
+        {
+            armEndPlayTakeUp();
         }
         return;
     }
@@ -572,9 +579,12 @@ void InsuBoxDevice::stepBottomHoming()
     else
     {
         mRetractState.seekSteps++;
-        armEndPlayTakeUp();
         err = mMotor.setPosition(HOMING_STEP_UNITS);
         err = (err == 0) ? mMotor.moveToPosition(0.0f, HOMING_SPEED, HOMING_POWER) : err;
+        if (err == 0)
+        {
+            armEndPlayTakeUp();
+        }
     }
 
     if (err != 0)
@@ -1040,6 +1050,11 @@ bool InsuBoxDevice::setEndPlayCompensationUnits(float units)
         return false;
     }
     mEndPlayCompUnits = units;
+    if (mRemainingEndPlayUnits > mEndPlayCompUnits)
+    {
+        mRemainingEndPlayUnits = mEndPlayCompUnits;
+        persistRemainingEndPlay();
+    }
     return true;
 }
 
