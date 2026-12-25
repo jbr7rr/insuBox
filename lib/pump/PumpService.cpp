@@ -4,6 +4,7 @@
 #include <pump/insubox/InsuBoxDevice.h>
 
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 
 #define LOG_LEVEL LOG_LEVEL_DBG
@@ -13,6 +14,11 @@ LOG_MODULE_REGISTER(ib_pump_service);
 
 namespace
 {
+    constexpr size_t PUMP_SERVICE_WORKQ_STACK_SIZE = 4096U;
+    constexpr int PUMP_SERVICE_WORKQ_PRIORITY = 5;
+
+    K_THREAD_STACK_DEFINE(sPumpServiceWorkqStack, PUMP_SERVICE_WORKQ_STACK_SIZE);
+
     class MutexGuard
     {
     public:
@@ -34,28 +40,43 @@ namespace
 } // namespace
 
 PumpService::PumpService(EventDispatcher &dispatcher)
-    : PumpService(dispatcher, getPumpDevice(*this), getDefaultStorage(), getDefaultClock())
+    : PumpService(dispatcher, getPumpDevice(*this), getDefaultStorage(), getDefaultClock(), getDefaultWorkQueue())
 {
 }
 
 PumpService::PumpService(EventDispatcher &dispatcher, IPumpDevice &pumpDevice)
-    : PumpService(dispatcher, pumpDevice, getDefaultStorage(), getDefaultClock())
+    : PumpService(dispatcher, pumpDevice, getDefaultStorage(), getDefaultClock(), getDefaultWorkQueue())
 {
 }
 
 PumpService::PumpService(EventDispatcher &dispatcher, IPumpDevice &pumpDevice, IStorage &storage, IClock &clock)
-    : mDispatcher(dispatcher), mPumpDevice(pumpDevice), mClock(clock), mLedger(storage),
+    : PumpService(dispatcher, pumpDevice, storage, clock, getDefaultWorkQueue())
+{
+}
+
+PumpService::PumpService(EventDispatcher &dispatcher, IPumpDevice &pumpDevice, IStorage &storage, IClock &clock,
+                         struct k_work_q &workQueue)
+    : mDispatcher(dispatcher), mPumpDevice(pumpDevice), mClock(clock), mWorkQueue(workQueue), mLedger(storage),
       mSafetySupervisor(mClock, mLedger)
 {
     LOG_DBG("PumpService constructor");
     (void)k_mutex_init(&mMutex);
+    k_msgq_init(&mCommandQueue, reinterpret_cast<char *>(mCommandQueueBuf), sizeof(ServiceCommand),
+                COMMAND_QUEUE_DEPTH);
+
+    mCommandWork.service = this;
+    k_work_init(&mCommandWork.work, [](struct k_work *work) {
+        auto *container = CONTAINER_OF(work, CommandWorkContainer, work);
+        container->service->drainCommands();
+    });
 
     mBasalWork.service = this;
     k_work_init_delayable(&mBasalWork.work, [](struct k_work *work) {
         auto *dwork = k_work_delayable_from_work(work);
         auto *container = CONTAINER_OF(dwork, BasalWorkContainer, work);
         container->service->tickBasal();
-        (void)k_work_reschedule(&container->work, K_SECONDS(BASAL_TICK_INTERVAL_SEC));
+        (void)k_work_reschedule_for_queue(&container->service->mWorkQueue, &container->work,
+                                          K_SECONDS(BASAL_TICK_INTERVAL_SEC));
     });
 
     subscribeEvents();
@@ -65,39 +86,147 @@ PumpService::~PumpService()
 {
     struct k_work_sync sync = {};
     (void)k_work_cancel_delayable_sync(&mBasalWork.work, &sync);
+    (void)k_work_cancel_sync(&mCommandWork.work, &sync);
+    k_msgq_purge(&mCommandQueue);
+}
+
+void PumpService::flushCommands()
+{
+    struct k_work_sync sync = {};
+    (void)k_work_flush(&mCommandWork.work, &sync);
+}
+
+void PumpService::enqueueCommand(const ServiceCommand &cmd)
+{
+    const int rc = k_msgq_put(&mCommandQueue, &cmd, K_NO_WAIT);
+    if (rc != 0)
+    {
+        LOG_ERR("PumpService command queue full (cmd=%u, rc=%d)", static_cast<unsigned>(cmd.type), rc);
+        return;
+    }
+
+    const int submitRc = k_work_submit_to_queue(&mWorkQueue, &mCommandWork.work);
+    if (submitRc < 0)
+    {
+        LOG_ERR("Failed to submit PumpService command work: %d", submitRc);
+    }
+}
+
+void PumpService::drainCommands()
+{
+    ServiceCommand cmd{};
+    for (size_t i = 0U; i < COMMAND_QUEUE_DEPTH; ++i)
+    {
+        if (k_msgq_get(&mCommandQueue, &cmd, K_NO_WAIT) != 0)
+        {
+            break;
+        }
+        dispatchCommand(cmd);
+    }
+
+    if (k_msgq_num_used_get(&mCommandQueue) > 0U)
+    {
+        (void)k_work_submit_to_queue(&mWorkQueue, &mCommandWork.work);
+    }
+}
+
+void PumpService::dispatchCommand(const ServiceCommand &cmd)
+{
+    switch (cmd.type)
+    {
+    case CommandType::BOLUS_REQUEST:
+        handleBolusRequest(cmd.payload.bolus);
+        break;
+    case CommandType::RETRACT_REQUEST:
+        handleRetractRequest();
+        break;
+    case CommandType::PRIME_REQUEST:
+        handlePrimeRequest();
+        break;
+    case CommandType::TEMP_BASAL_REQUEST:
+        handleTempBasalRequest(cmd.payload.tempBasal);
+        break;
+    case CommandType::CANCEL_TEMP_BASAL:
+        handleCancelTempBasal();
+        break;
+    case CommandType::BASAL_PROFILE_UPDATE:
+        handleBasalProfileUpdate(cmd.payload.basalProfile);
+        break;
+    case CommandType::SAFETY_LIMITS_UPDATE:
+        handleSafetyLimitsUpdate(cmd.payload.safetyLimits);
+        break;
+    case CommandType::USB_CONNECTION_STATE:
+        handleUsbConnectionStateChanged(cmd.payload.usbState);
+        break;
+    case CommandType::CLOCK_JUMP_ACK:
+        handleClockJumpAcknowledge();
+        break;
+    default:
+        LOG_ERR("Unknown PumpService command type: %u", static_cast<unsigned>(cmd.type));
+        break;
+    }
 }
 
 void PumpService::subscribeEvents()
 {
-    const bool subBolus =
-        mDispatcher.subscribe<BolusRequest>([this](const BolusRequest &request) { handleBolusRequest(request); });
+    const bool subBolus = mDispatcher.subscribe<BolusRequest>([this](const BolusRequest &request) {
+        ServiceCommand cmd{};
+        cmd.type = CommandType::BOLUS_REQUEST;
+        cmd.payload.bolus = request;
+        enqueueCommand(cmd);
+    });
     const bool subStop = mDispatcher.subscribe<StopBolus>([this](const StopBolus &stop) {
         (void)stop;
         handleStopBolus();
     });
     const bool subRetract = mDispatcher.subscribe<RetractRequest>([this](const RetractRequest &retract) {
         (void)retract;
-        handleRetractRequest();
+        ServiceCommand cmd{};
+        cmd.type = CommandType::RETRACT_REQUEST;
+        enqueueCommand(cmd);
     });
     const bool subPrime = mDispatcher.subscribe<PrimeRequest>([this](const PrimeRequest &prime) {
         (void)prime;
-        handlePrimeRequest();
+        ServiceCommand cmd{};
+        cmd.type = CommandType::PRIME_REQUEST;
+        enqueueCommand(cmd);
     });
-    const bool subTbr = mDispatcher.subscribe<TempBasalRequest>(
-        [this](const TempBasalRequest &request) { handleTempBasalRequest(request); });
+    const bool subTbr = mDispatcher.subscribe<TempBasalRequest>([this](const TempBasalRequest &request) {
+        ServiceCommand cmd{};
+        cmd.type = CommandType::TEMP_BASAL_REQUEST;
+        cmd.payload.tempBasal = request;
+        enqueueCommand(cmd);
+    });
     const bool subCancelTbr = mDispatcher.subscribe<CancelTempBasal>([this](const CancelTempBasal &cancel) {
         (void)cancel;
-        handleCancelTempBasal();
+        ServiceCommand cmd{};
+        cmd.type = CommandType::CANCEL_TEMP_BASAL;
+        enqueueCommand(cmd);
     });
-    const bool subBasalProfile = mDispatcher.subscribe<BasalProfileUpdate>(
-        [this](const BasalProfileUpdate &update) { handleBasalProfileUpdate(update); });
-    const bool subLimits = mDispatcher.subscribe<SafetyLimitsUpdate>(
-        [this](const SafetyLimitsUpdate &update) { handleSafetyLimitsUpdate(update); });
-    const bool subUsb = mDispatcher.subscribe<UsbConnectionStateChanged>(
-        [this](const UsbConnectionStateChanged &event) { handleUsbConnectionStateChanged(event); });
+    const bool subBasalProfile = mDispatcher.subscribe<BasalProfileUpdate>([this](const BasalProfileUpdate &update) {
+        ServiceCommand cmd{};
+        cmd.type = CommandType::BASAL_PROFILE_UPDATE;
+        cmd.payload.basalProfile = update;
+        enqueueCommand(cmd);
+    });
+    const bool subLimits = mDispatcher.subscribe<SafetyLimitsUpdate>([this](const SafetyLimitsUpdate &update) {
+        ServiceCommand cmd{};
+        cmd.type = CommandType::SAFETY_LIMITS_UPDATE;
+        cmd.payload.safetyLimits = update;
+        enqueueCommand(cmd);
+    });
+    const bool subUsb =
+        mDispatcher.subscribe<UsbConnectionStateChanged>([this](const UsbConnectionStateChanged &event) {
+            ServiceCommand cmd{};
+            cmd.type = CommandType::USB_CONNECTION_STATE;
+            cmd.payload.usbState = event;
+            enqueueCommand(cmd);
+        });
     const bool subClockAck = mDispatcher.subscribe<ClockJumpAcknowledge>([this](const ClockJumpAcknowledge &ack) {
         (void)ack;
-        handleClockJumpAcknowledge();
+        ServiceCommand cmd{};
+        cmd.type = CommandType::CLOCK_JUMP_ACK;
+        enqueueCommand(cmd);
     });
 
     if (!subBolus || !subStop || !subRetract || !subPrime || !subTbr || !subCancelTbr || !subBasalProfile ||
@@ -137,7 +266,7 @@ void PumpService::init()
     }
 
     mPumpDevice.init();
-    (void)k_work_reschedule(&mBasalWork.work, K_SECONDS(BASAL_TICK_INTERVAL_SEC));
+    (void)k_work_reschedule_for_queue(&mWorkQueue, &mBasalWork.work, K_SECONDS(BASAL_TICK_INTERVAL_SEC));
 }
 
 void PumpService::emitRejection(const SafetyDecision &decision, float requestedUnits)
@@ -188,7 +317,7 @@ void PumpService::handleBolusRequest(const BolusRequest &request)
 void PumpService::handleStopBolus()
 {
     LOG_DBG("Stop bolus request received");
-    // Never block emergency stop behind mMutex or flash writes
+    // Immediate, lock-free emergency stop: never queued or blocked behind flash writes
     if (mSafetySupervisor.evaluateStop().allowed)
     {
         mPumpDevice.onStopBolusRequest();
@@ -581,4 +710,22 @@ IClock &PumpService::getDefaultClock()
 {
     static SystemClock clock;
     return clock;
+}
+
+struct k_work_q &PumpService::getDefaultWorkQueue()
+{
+    static struct k_work_q workQueue = {};
+    static std::atomic<bool> initialized = false;
+    if (!initialized.exchange(true, std::memory_order_acq_rel))
+    {
+        k_work_queue_init(&workQueue);
+        static const struct k_work_queue_config workqConfig = {
+            .name = "pump_svc_wq",
+            .no_yield = false,
+            .essential = true,
+        };
+        k_work_queue_start(&workQueue, sPumpServiceWorkqStack, K_THREAD_STACK_SIZEOF(sPumpServiceWorkqStack),
+                           PUMP_SERVICE_WORKQ_PRIORITY, &workqConfig);
+    }
+    return workQueue;
 }

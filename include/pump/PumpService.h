@@ -1,6 +1,7 @@
 #ifndef PUMP_SERVICE_H
 #define PUMP_SERVICE_H
 
+#include <cstdint>
 #include <events/EventDispatcher.h>
 #include <pump/BasalScheduler.h>
 #include <pump/DeliveryLedger.h>
@@ -14,14 +15,22 @@ class PumpService : public IPumpDeviceCallback
 {
 public:
     static constexpr int32_t BASAL_TICK_INTERVAL_SEC = 60;
+    static constexpr size_t COMMAND_QUEUE_DEPTH = 8U;
 
     explicit PumpService(EventDispatcher &dispatcher);
     PumpService(EventDispatcher &dispatcher, IPumpDevice &pumpDevice);
     PumpService(EventDispatcher &dispatcher, IPumpDevice &pumpDevice, IStorage &storage, IClock &clock);
+    PumpService(EventDispatcher &dispatcher, IPumpDevice &pumpDevice, IStorage &storage, IClock &clock,
+                struct k_work_q &workQueue);
     ~PumpService();
 
     void init();
     void tickBasal();
+
+    /**
+     * @brief Block until all queued EventDispatcher commands have been processed on the service workqueue.
+     */
+    void flushCommands();
 
     SafetySupervisor &getSafetySupervisor()
     {
@@ -41,6 +50,38 @@ protected:
     void bolusProgressUpdate(const BolusProgressUpdate &update) override;
 
 private:
+    enum class CommandType : uint8_t
+    {
+        BOLUS_REQUEST = 0U,
+        RETRACT_REQUEST,
+        PRIME_REQUEST,
+        TEMP_BASAL_REQUEST,
+        CANCEL_TEMP_BASAL,
+        BASAL_PROFILE_UPDATE,
+        SAFETY_LIMITS_UPDATE,
+        USB_CONNECTION_STATE,
+        CLOCK_JUMP_ACK
+    };
+
+    struct ServiceCommand
+    {
+        CommandType type{CommandType::BOLUS_REQUEST};
+        union
+        {
+            BolusRequest bolus;
+            TempBasalRequest tempBasal;
+            BasalProfileUpdate basalProfile;
+            SafetyLimitsUpdate safetyLimits;
+            UsbConnectionStateChanged usbState;
+        } payload{};
+    };
+
+    struct CommandWorkContainer
+    {
+        struct k_work work;
+        PumpService *service;
+    };
+
     struct BasalWorkContainer
     {
         struct k_work_delayable work;
@@ -48,6 +89,10 @@ private:
     };
 
     void subscribeEvents();
+    void enqueueCommand(const ServiceCommand &cmd);
+    void drainCommands();
+    void dispatchCommand(const ServiceCommand &cmd);
+
     void handleBolusRequest(const BolusRequest &request);
     void handleStopBolus();
     void handleRetractRequest();
@@ -64,18 +109,20 @@ private:
     EventDispatcher &mDispatcher;
     IPumpDevice &mPumpDevice;
     IClock &mClock;
+    struct k_work_q &mWorkQueue;
     struct k_mutex mMutex{};
     DeliveryLedger mLedger;
     SafetySupervisor mSafetySupervisor;
     BasalScheduler mBasalScheduler;
+    CommandWorkContainer mCommandWork{};
     BasalWorkContainer mBasalWork{};
+    struct k_msgq mCommandQueue{};
+    alignas(4) uint8_t mCommandQueueBuf[COMMAND_QUEUE_DEPTH * sizeof(ServiceCommand)]{};
 
-    /**
-     * @brief Get the internal pump device object of the selected type in Kconfig
-     */
     static IPumpDevice &getPumpDevice(IPumpDeviceCallback &pumpDeviceCallback);
     static IStorage &getDefaultStorage();
     static IClock &getDefaultClock();
+    static struct k_work_q &getDefaultWorkQueue();
 };
 
 #endif // PUMP_SERVICE_H
