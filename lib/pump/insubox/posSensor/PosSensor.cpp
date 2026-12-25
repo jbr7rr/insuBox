@@ -3,6 +3,7 @@
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 
+#include <array>
 #include <cstring>
 
 LOG_MODULE_REGISTER(PosSensor, LOG_LEVEL_DBG);
@@ -105,8 +106,15 @@ bool PosSensor::postProcessLUT()
         return false;
     }
 
-    const int saveErr =
-        settings_save_one(SETTINGS_POS_LUT_FULL_KEY, mSensorLUT.data(), mSensorLUT.size() * sizeof(PosSensorReading));
+    static std::array<uint8_t, PACKED_LUT_BYTES> packedBuf = {};
+    if (!PosSensorMath::packLUT(mSensorLUT.data(), mSensorLUT.size(), static_cast<uint8_t>(SENSOR_COUNT),
+                                packedBuf.data(), packedBuf.size()))
+    {
+        LOG_ERR("Failed to pack position LUT for NVS persistence");
+        return false;
+    }
+
+    const int saveErr = settings_save_one(SETTINGS_POS_LUT_FULL_KEY, packedBuf.data(), packedBuf.size());
     if (saveErr < 0)
     {
         LOG_ERR("Failed to save position LUT to settings: %d", saveErr);
@@ -114,7 +122,7 @@ bool PosSensor::postProcessLUT()
 
     // Mark as ready even if persistent storage fails, so the LUT remains usable until power-off
     mLUTReady = true;
-    LOG_INF("Position sensor LUT post-processed successfully (%zu sensors)", SENSOR_COUNT);
+    LOG_INF("Position sensor LUT post-processed successfully (%zu sensors, %zu bytes)", SENSOR_COUNT, PACKED_LUT_BYTES);
     return true;
 }
 
@@ -172,28 +180,31 @@ int PosSensor::loadCb(const char *key, size_t len, settings_read_cb read_cb, voi
 
     if (strcmp(key, SETTINGS_POS_LUT_KEY) == 0)
     {
-        const size_t expectedBytes = mSensorLUT.size() * sizeof(PosSensorReading);
-        if (len != expectedBytes)
+        if (len != PACKED_LUT_BYTES)
         {
             LOG_WRN("Ignoring position LUT with size mismatch: %zu bytes (expected %zu); recalibration required", len,
-                    expectedBytes);
+                    PACKED_LUT_BYTES);
             return 0;
         }
+
+        static std::array<uint8_t, PACKED_LUT_BYTES> packedBuf = {};
         LOG_DBG("Loading position LUT from settings");
-        const ssize_t readLen = read_cb(cb_arg, mSensorLUT.data(), expectedBytes);
-        if (readLen <= 0 || readLen != static_cast<ssize_t>(expectedBytes))
+        const ssize_t readLen = read_cb(cb_arg, packedBuf.data(), packedBuf.size());
+        if (readLen <= 0 || readLen != static_cast<ssize_t>(packedBuf.size()))
         {
             LOG_ERR("Failed to read position LUT from settings: %d", static_cast<int>(readLen));
             return -EIO;
         }
-        if (mSensorLUT[0].sensorCount != SENSOR_COUNT || !PosSensorMath::isValidReading(mSensorLUT[0]))
+
+        if (!PosSensorMath::unpackLUT(packedBuf.data(), packedBuf.size(), static_cast<uint8_t>(SENSOR_COUNT),
+                                      mSensorLUT.data(), mSensorLUT.size()))
         {
-            LOG_WRN("Ignoring position LUT with sensor count %u (expected %zu); recalibration required",
-                    mSensorLUT[0].sensorCount, SENSOR_COUNT);
+            LOG_WRN("Ignoring invalid or sensor-count-mismatched position LUT; recalibration required");
             return 0;
         }
+
         mLUTReady = true;
-        LOG_INF("Position sensor LUT loaded successfully (%zu sensors)", SENSOR_COUNT);
+        LOG_INF("Position sensor LUT loaded successfully (%zu sensors, %zu bytes)", SENSOR_COUNT, PACKED_LUT_BYTES);
         return 0;
     }
 

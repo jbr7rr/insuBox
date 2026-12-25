@@ -6,6 +6,7 @@
 
 #include <cerrno>
 #include <cmath>
+#include <cstring>
 
 #define LOG_LEVEL LOG_LEVEL_DBG
 #include <zephyr/logging/log.h>
@@ -28,6 +29,9 @@ namespace
     constexpr int32_t PRIME_SETTLE_TIME_MS = 1000;
     constexpr uint16_t MAX_PRIME_STEPS = static_cast<uint16_t>(CONFIG_IB_PUMP_RESERVOIR_VOLUME);
     constexpr float MAX_ENDPLAY_COMP_UNITS = 0.5f;
+    constexpr char SETTINGS_ENDPLAY_SUB_KEY[] = "ibp";
+    constexpr char SETTINGS_ENDPLAY_KEY[] = "epRem";
+    constexpr char SETTINGS_ENDPLAY_FULL_KEY[] = "ibp/epRem";
 
 #ifdef CONFIG_IB_PUMP_INSUBOX
     K_THREAD_STACK_DEFINE(sPumpWorkqStack, CONFIG_IB_PUMP_INSUBOX_WORKQ_STACK_SIZE);
@@ -64,13 +68,25 @@ void InsuBoxDevice::initCommon()
 #endif
 
     mEndPlayCompUnits = static_cast<float>(CONFIG_IB_PUMP_INSUBOX_ENDPLAY_COMP_MILLI_UNITS) / 1000.0f;
-    if (mEndPlayCompUnits < 0.0f || mEndPlayCompUnits > MAX_ENDPLAY_COMP_UNITS)
+    if (mEndPlayCompUnits < 0.0f || mEndPlayCompUnits > MAX_ENDPLAY_COMP_UNITS ||
+        (mEndPlayCompUnits > 0.0f && Motor::quantizesToZeroSteps(mEndPlayCompUnits)))
     {
+        LOG_WRN("Ignoring out-of-range or sub-step end-play compensation %.4f U; defaulting to 0",
+                static_cast<double>(mEndPlayCompUnits));
         mEndPlayCompUnits = 0.0f;
     }
 
+    settings_subsys_init();
+    (void)settings_load_subtree_direct(
+        SETTINGS_ENDPLAY_SUB_KEY,
+        [](const char *key, size_t len, settings_read_cb readCb, void *cbArg, void *param) {
+            return static_cast<InsuBoxDevice *>(param)->loadEndPlayCb(key, len, readCb, cbArg);
+        },
+        this);
+
     mBolusTask.device = this;
     mBolusTask.completed = true;
+    mBolusTask.stopRequested.store(false, std::memory_order_release);
     mBolusTask.takingUpEndPlay = false;
     k_work_init_delayable(&mBolusTask.work, [](struct k_work *work) {
         auto *task = CONTAINER_OF(work, BolusTask, work);
@@ -157,6 +173,7 @@ void InsuBoxDevice::onBolusRequest(float amount, time_t timestamp)
     mBolusTask.requestedTimestamp = timestamp;
     mBolusTask.deliveredBolus = 0.0f;
     mBolusTask.completed = false;
+    mBolusTask.stopRequested.store(false, std::memory_order_release);
     mBolusTask.takingUpEndPlay = false;
     k_work_reschedule_for_queue(&mWorkQueue, &mBolusTask.work, K_NO_WAIT);
 }
@@ -172,8 +189,8 @@ void InsuBoxDevice::onStopBolusRequest()
 
     if (current == State::DELIVERING_BOLUS)
     {
-        // TODO: Check if this syncs properly
         LOG_DBG("Stop bolus");
+        mBolusTask.stopRequested.store(true, std::memory_order_release);
         k_work_cancel_delayable(&mBolusTask.work);
     }
     else if (current == State::IDLE)
@@ -247,20 +264,18 @@ void InsuBoxDevice::onMotorCompleted(float delivered, float position, bool stopp
         if (mBolusTask.takingUpEndPlay)
         {
             mBolusTask.takingUpEndPlay = false;
-            if (!stopped && !error)
-            {
-                mNeedsEndPlayTakeUp = false;
-            }
+            consumeEndPlayTakeUp(delivered);
         }
         else
         {
             mBolusTask.deliveredBolus += delivered;
         }
-        mBolusTask.completed = (stopped || error);
+        mBolusTask.completed = (stopped || error || mBolusTask.stopRequested.load(std::memory_order_acquire));
         k_work_reschedule_for_queue(&mWorkQueue, &mBolusTask.work, K_NO_WAIT);
     }
     else if (mState == State::PRIMING)
     {
+        consumeEndPlayTakeUp(delivered);
         if (error)
         {
             LOG_ERR("Motor error during priming, returning to IDLE");
@@ -339,9 +354,9 @@ void InsuBoxDevice::bolusTask()
         return;
     }
 
-    // Check if bolus is completed
+    // Check if bolus is completed or cancelled
     float remainingBolus = mBolusTask.requestedBolus - mBolusTask.deliveredBolus;
-    if (mBolusTask.completed || remainingBolus <= 0.01f)
+    if (mBolusTask.completed || mBolusTask.stopRequested.load(std::memory_order_acquire) || remainingBolus <= 0.01f)
     {
         LOG_DBG("Bolus completed");
         LOG_WRN("Max plunger difference: %.2f", static_cast<double>(mMaxPlungerDifference));
@@ -356,19 +371,31 @@ void InsuBoxDevice::bolusTask()
     constexpr uint8_t BOLUS_POWER = 70;
     constexpr float BOLUS_DELIVERY_STEP = 0.25f;
 
-    if (mNeedsEndPlayTakeUp && mEndPlayCompUnits > 0.0f)
+    if (mRemainingEndPlayUnits > 0.0f)
     {
-        mBolusTask.takingUpEndPlay = true;
-        const int takeUpErr = mMotor.deliver(mEndPlayCompUnits, BOLUS_SPEED, BOLUS_POWER);
-        if (takeUpErr != 0)
+        if (Motor::quantizesToZeroSteps(mRemainingEndPlayUnits))
         {
-            LOG_ERR("Failed to take up gearbox end-play: %d", takeUpErr);
-            mBolusTask.takingUpEndPlay = false;
-            mState = State::IDLE;
-            mBolusTask.completed = true;
-            sendBolusProgressUpdate();
+            mRemainingEndPlayUnits = 0.0f;
+            persistRemainingEndPlay();
         }
-        return;
+        else
+        {
+            mBolusTask.takingUpEndPlay = true;
+            const int takeUpErr = mMotor.deliver(mRemainingEndPlayUnits, BOLUS_SPEED, BOLUS_POWER);
+            if (takeUpErr != 0)
+            {
+                LOG_ERR("Failed to take up gearbox end-play: %d", takeUpErr);
+                mBolusTask.takingUpEndPlay = false;
+                mState = State::IDLE;
+                mBolusTask.completed = true;
+                sendBolusProgressUpdate();
+            }
+            else if (mBolusTask.stopRequested.load(std::memory_order_acquire))
+            {
+                mMotor.stop();
+            }
+            return;
+        }
     }
 
     float bolusToDeliver = (remainingBolus > BOLUS_DELIVERY_STEP) ? BOLUS_DELIVERY_STEP : remainingBolus;
@@ -378,6 +405,10 @@ void InsuBoxDevice::bolusTask()
         LOG_ERR("Failed to deliver bolus: %d", err);
         mState = State::IDLE;
         mBolusTask.completed = true;
+    }
+    else if (mBolusTask.stopRequested.load(std::memory_order_acquire))
+    {
+        mMotor.stop();
     }
 
     sendBolusProgressUpdate();
@@ -460,6 +491,7 @@ void InsuBoxDevice::startRetract()
     if (currentPosition.has_value() && currentPosition.value() > SLOW_RETRACT_POSITION)
     {
         mRetractState.phase = HomingPhase::FAST_RETRACT;
+        armEndPlayTakeUp();
         const int err = mMotor.moveToPosition(SLOW_RETRACT_POSITION, FAST_RETRACT_SPEED, FAST_RETRACT_POWER);
         if (err != 0)
         {
@@ -510,9 +542,17 @@ void InsuBoxDevice::stepBottomHoming()
 
     if (mRetractState.lastReading.has_value())
     {
-        const float delta = PosSensorMath::sensorDistance(*reading, *mRetractState.lastReading);
-        LOG_DBG("Homing step %u: sensor delta %.1f", mRetractState.seekSteps, static_cast<double>(delta));
-        mRetractState.stallCount = (delta < HOMING_STALL_THRESHOLD) ? (mRetractState.stallCount + 1) : 0;
+        const auto delta = PosSensorMath::sensorDistance(*reading, *mRetractState.lastReading);
+        if (!delta.has_value())
+        {
+            LOG_ERR("Incomparable position sensor readings during homing; aborting");
+            mMotor.clearPosition();
+            mRetractState.phase = HomingPhase::IDLE;
+            mState = State::IDLE;
+            return;
+        }
+        LOG_DBG("Homing step %u: sensor delta %.1f", mRetractState.seekSteps, static_cast<double>(*delta));
+        mRetractState.stallCount = (*delta < HOMING_STALL_THRESHOLD) ? (mRetractState.stallCount + 1) : 0;
     }
     mRetractState.lastReading = reading;
 
@@ -532,6 +572,7 @@ void InsuBoxDevice::stepBottomHoming()
     else
     {
         mRetractState.seekSteps++;
+        armEndPlayTakeUp();
         err = mMotor.setPosition(HOMING_STEP_UNITS);
         err = (err == 0) ? mMotor.moveToPosition(0.0f, HOMING_SPEED, HOMING_POWER) : err;
     }
@@ -586,7 +627,7 @@ void InsuBoxDevice::finishRetract()
     else
     {
         LOG_DBG("Retract completed");
-        mNeedsEndPlayTakeUp = true;
+        armEndPlayTakeUp();
         mState = State::IDLE;
     }
 }
@@ -606,12 +647,17 @@ bool InsuBoxDevice::isCalibrationStalled(int posIndex, const PosSensorReading &r
     bool stalled = false;
     if (mCalState.lastReading.has_value() && posIndex >= CAL_FLAT_MIN_POS)
     {
-        const float delta = PosSensorMath::sensorDistance(reading, *mCalState.lastReading);
-        if (delta < CAL_FLAT_THRESHOLD)
+        const auto delta = PosSensorMath::sensorDistance(reading, *mCalState.lastReading);
+        if (!delta.has_value())
+        {
+            LOG_ERR("Incomparable position sensor readings during calibration at pos %d", posIndex);
+            return true;
+        }
+        if (*delta < CAL_FLAT_THRESHOLD)
         {
             mCalState.flatCount++;
             LOG_WRN("Calibration flat reading #%u at pos %d (delta %.1f)", mCalState.flatCount, posIndex,
-                    static_cast<double>(delta));
+                    static_cast<double>(*delta));
             stalled = (mCalState.flatCount >= CAL_FLAT_LIMIT);
         }
         else
@@ -708,11 +754,6 @@ void InsuBoxDevice::primeTask()
     }
 
     LOG_ERR("Unexpected prime phase: %d", static_cast<int>(mPrimeState.phase));
-    if (mPrimeState.stepsTaken > 0U)
-    {
-        mNeedsEndPlayTakeUp = false;
-    }
-
     exitPrimeToIdle();
 }
 
@@ -733,13 +774,18 @@ bool InsuBoxDevice::isPrimeStalled(const PosSensorReading &reading)
     bool stalled = false;
     if (mPrimeState.lastReading.has_value())
     {
-        const float delta = PosSensorMath::sensorDistance(reading, *mPrimeState.lastReading);
-        LOG_DBG("Prime step %u: sensor delta %.1f", mPrimeState.stepsTaken, static_cast<double>(delta));
-        if (delta < PRIME_STALL_THRESHOLD)
+        const auto delta = PosSensorMath::sensorDistance(reading, *mPrimeState.lastReading);
+        if (!delta.has_value())
+        {
+            LOG_ERR("Incomparable position sensor readings during priming");
+            return true;
+        }
+        LOG_DBG("Prime step %u: sensor delta %.1f", mPrimeState.stepsTaken, static_cast<double>(*delta));
+        if (*delta < PRIME_STALL_THRESHOLD)
         {
             mPrimeState.stallCount++;
             LOG_WRN("Prime low sensor delta #%u at step %u (delta %.1f < %.1f)", mPrimeState.stallCount,
-                    mPrimeState.stepsTaken, static_cast<double>(delta), static_cast<double>(PRIME_STALL_THRESHOLD));
+                    mPrimeState.stepsTaken, static_cast<double>(*delta), static_cast<double>(PRIME_STALL_THRESHOLD));
             stalled = (mPrimeState.stallCount >= PRIME_STALL_CONSECUTIVE);
         }
         else
@@ -882,11 +928,6 @@ void InsuBoxDevice::finishPrime()
                 static_cast<double>(sensorPosition.value()));
     }
 
-    if (mPrimeState.stepsTaken > 0U)
-    {
-        mNeedsEndPlayTakeUp = false;
-    }
-
     exitPrimeToIdle();
 }
 
@@ -991,7 +1032,8 @@ std::optional<float> InsuBoxDevice::getMotorPosition() const
 
 bool InsuBoxDevice::setEndPlayCompensationUnits(float units)
 {
-    if (!std::isfinite(units) || units < 0.0f || units > MAX_ENDPLAY_COMP_UNITS)
+    if (!std::isfinite(units) || units < 0.0f || units > MAX_ENDPLAY_COMP_UNITS ||
+        (units > 0.0f && Motor::quantizesToZeroSteps(units)))
     {
         LOG_ERR("Invalid end-play compensation value: %.4f U (max %.2f U)", static_cast<double>(units),
                 static_cast<double>(MAX_ENDPLAY_COMP_UNITS));
@@ -999,6 +1041,64 @@ bool InsuBoxDevice::setEndPlayCompensationUnits(float units)
     }
     mEndPlayCompUnits = units;
     return true;
+}
+
+void InsuBoxDevice::armEndPlayTakeUp()
+{
+    mRemainingEndPlayUnits =
+        (mEndPlayCompUnits > 0.0f && !Motor::quantizesToZeroSteps(mEndPlayCompUnits)) ? mEndPlayCompUnits : 0.0f;
+    persistRemainingEndPlay();
+}
+
+void InsuBoxDevice::consumeEndPlayTakeUp(float forwardUnits)
+{
+    if (forwardUnits <= 0.0f || mRemainingEndPlayUnits <= 0.0f)
+    {
+        return;
+    }
+    mRemainingEndPlayUnits = (forwardUnits >= mRemainingEndPlayUnits) ? 0.0f : (mRemainingEndPlayUnits - forwardUnits);
+    if (mRemainingEndPlayUnits > 0.0f && Motor::quantizesToZeroSteps(mRemainingEndPlayUnits))
+    {
+        mRemainingEndPlayUnits = 0.0f;
+    }
+    persistRemainingEndPlay();
+}
+
+void InsuBoxDevice::persistRemainingEndPlay() const
+{
+    const int err =
+        settings_save_one(SETTINGS_ENDPLAY_FULL_KEY, &mRemainingEndPlayUnits, sizeof(mRemainingEndPlayUnits));
+    if (err < 0)
+    {
+        LOG_ERR("Failed to persist remaining end-play take-up: %d", err);
+    }
+}
+
+int InsuBoxDevice::loadEndPlayCb(const char *key, size_t len, settings_read_cb readCb, void *cbArg)
+{
+    if (key == nullptr || readCb == nullptr)
+    {
+        return -EINVAL;
+    }
+    if (std::strcmp(key, SETTINGS_ENDPLAY_KEY) != 0)
+    {
+        return -ENOENT;
+    }
+    if (len != sizeof(mRemainingEndPlayUnits))
+    {
+        LOG_WRN("Ignoring end-play setting with unexpected size: %zu", len);
+        return 0;
+    }
+    float loaded = 0.0f;
+    const ssize_t readLen = readCb(cbArg, &loaded, sizeof(loaded));
+    if (readLen != static_cast<ssize_t>(sizeof(loaded)) || !std::isfinite(loaded) || loaded < 0.0f ||
+        loaded > MAX_ENDPLAY_COMP_UNITS)
+    {
+        LOG_WRN("Ignoring invalid persisted end-play value");
+        return 0;
+    }
+    mRemainingEndPlayUnits = Motor::quantizesToZeroSteps(loaded) ? 0.0f : loaded;
+    return 0;
 }
 
 #ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_SHELL

@@ -35,6 +35,7 @@
 		chrg-stat2 = &chrg_stat2;
 		
 		pwm-buzzer = &pwm_buzzer;
+		pos-sensor = &pos_sensor;
 		mag-bottom = &tmag5273_bottom;
 		mag-top = &tmag5273_top;
 
@@ -42,6 +43,11 @@
 		motor-timer = &timer0_counter;
 	};
 	
+	pos_sensor: pos_sensor {
+		compatible = "insubox,pos-sensor";
+		sensors = <&tmag5273_top &tmag5273_bottom>;
+	};
+
 	keys: keys {
 		compatible = "gpio-keys";
 		button_enter: button_enter {
