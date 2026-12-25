@@ -415,11 +415,20 @@ TEST(PumpServiceInitFailureTest, StorageInitFailureLatchesFaultLockout)
     EXPECT_EQ(rejections[1].reason, SafetyRejectReason::FAULT_LOCKOUT);
 }
 
-TEST(PumpServiceRecoveryTest, StorageFaultResetRecoversFromCorruptHistoryWithOneHourCap)
+TEST(PumpServiceRecoveryTest, StorageFaultResetPreservesHealthyLimitsAndRequiresReprime)
 {
     InMemoryStorage storage;
-    storage.corruptKey("hist", {0xDE, 0xAD, 0xBE, 0xEF});
     FakeClock clock{1700006400 + 8 * 3600};
+
+    // Persist a tight 2.0 U maxSingleBolusUnits limit before corrupting only "hist"
+    {
+        DeliveryLedger setup(storage);
+        ASSERT_EQ(setup.init(), 0);
+        SafetyLimits tight{};
+        tight.maxSingleBolusUnits = 2.0f;
+        ASSERT_EQ(setup.saveSafetyLimits(tight), 0);
+    }
+    storage.corruptKey("hist", {0xDE, 0xAD, 0xBE, 0xEF});
 
     EventDispatcher disp;
     StrictMock<MockPumpDevice> dev;
@@ -436,6 +445,7 @@ TEST(PumpServiceRecoveryTest, StorageFaultResetRecoversFromCorruptHistoryWithOne
     svc.flushCommands();
     EXPECT_FALSE(svc.getSafetySupervisor().isFaulted());
     EXPECT_FALSE(svc.getSafetySupervisor().isPrimed());
+    EXPECT_FLOAT_EQ(svc.getSafetySupervisor().getLimits().maxSingleBolusUnits, 2.0f);
 
     // Prime the pump after recovery
     PumpStatus st{};
@@ -450,17 +460,106 @@ TEST(PumpServiceRecoveryTest, StorageFaultResetRecoversFromCorruptHistoryWithOne
     st.primed = true;
     svc.emitStatus(st);
 
-    // Conservative 1-hour guard blocks immediate bolus after history reset
-    disp.dispatch(BolusRequest{1.0f, clock.now()});
+    // Preserved 2.0 U limit still rejects 5.0 U bolus, while 1.0 U succeeds
+    disp.dispatch(BolusRequest{5.0f, clock.now()});
     svc.flushCommands();
     ASSERT_EQ(rejections.size(), 1U);
-    EXPECT_EQ(rejections[0].reason, SafetyRejectReason::EXCEEDS_MAX_HOURLY_DELIVERY);
+    EXPECT_EQ(rejections[0].reason, SafetyRejectReason::EXCEEDS_MAX_SINGLE_BOLUS);
 
-    // After >1 hour, normal delivery resumes
-    clock.advance(3700);
     EXPECT_CALL(dev, onBolusRequest(1.0f, clock.now())).Times(1);
     disp.dispatch(BolusRequest{1.0f, clock.now()});
     svc.flushCommands();
+}
+
+TEST(PumpServiceClockShiftTest, ClockJumpAckShiftsTimestampsAndSurvivesReboot)
+{
+    InMemoryStorage storage;
+    FakeClock clock{1700006400 + 8 * 3600};
+
+    {
+        EventDispatcher disp;
+        StrictMock<MockPumpDevice> dev;
+        TestablePumpService svc(disp, dev, storage, clock);
+        std::vector<SafetyRejectionEvent> rejections;
+        disp.subscribe<SafetyRejectionEvent>([&](const SafetyRejectionEvent &r) { rejections.push_back(r); });
+
+        EXPECT_CALL(dev, init()).Times(1);
+        svc.init();
+
+        PumpStatus st{};
+        st.reservoirAttached = true;
+        st.reservoirLevel = SFloat(200.0f);
+        st.operationalState = OperationalState::READY;
+        st.primed = true;
+        svc.emitStatus(st);
+
+        // Case 1: 15 U given 10 min ago, clock set back 1 hour, acknowledge -> still counts for 50 min
+        EXPECT_CALL(dev, onBolusRequest(15.0f, clock.now())).Times(1);
+        disp.dispatch(BolusRequest{15.0f, clock.now()});
+        svc.flushCommands();
+        svc.emitBolusProgress(BolusProgressUpdate{15.0f, clock.now(), 15.0f, clock.now() + 1, true});
+
+        clock.advance(600); // 10 min later
+        clock.jumpWallClock(-3600);
+        disp.dispatch(BolusRequest{6.0f, clock.now()});
+        svc.flushCommands();
+        ASSERT_EQ(rejections.size(), 1U);
+        EXPECT_EQ(rejections.back().reason, SafetyRejectReason::CLOCK_JUMP);
+
+        disp.dispatch(ClockJumpAcknowledge{});
+        svc.flushCommands();
+
+        // Still within 1 hour (10 min old) -> 15 + 6 > 20 U hourly cap
+        disp.dispatch(BolusRequest{6.0f, clock.now()});
+        svc.flushCommands();
+        ASSERT_EQ(rejections.size(), 2U);
+        EXPECT_EQ(rejections.back().reason, SafetyRejectReason::EXCEEDS_MAX_HOURLY_DELIVERY);
+
+        // 51 min later -> original 15 U is now 61 min old -> 6 U allowed
+        clock.advance(3060);
+        EXPECT_CALL(dev, onBolusRequest(6.0f, clock.now())).Times(1);
+        disp.dispatch(BolusRequest{6.0f, clock.now()});
+        svc.flushCommands();
+        svc.emitBolusProgress(BolusProgressUpdate{6.0f, clock.now(), 6.0f, clock.now() + 1, true});
+
+        // Case 2: 4 hours later, clock set back 1 day, acknowledge -> old 6 U does NOT block
+        clock.advance(4 * 3600);
+        clock.jumpWallClock(-86400);
+        disp.dispatch(BolusRequest{15.0f, clock.now()});
+        svc.flushCommands();
+        EXPECT_EQ(rejections.back().reason, SafetyRejectReason::CLOCK_JUMP);
+
+        disp.dispatch(ClockJumpAcknowledge{});
+        svc.flushCommands();
+        EXPECT_CALL(dev, onBolusRequest(15.0f, clock.now())).Times(1);
+        disp.dispatch(BolusRequest{15.0f, clock.now()});
+        svc.flushCommands();
+        svc.emitBolusProgress(BolusProgressUpdate{15.0f, clock.now(), 15.0f, clock.now() + 1, true});
+
+        // Case 3: 10 min later, clock jumps FORWARD +2 hours, acknowledge -> 15 U STILL counts (cannot bypass cap)
+        clock.advance(600);
+        clock.jumpWallClock(7200);
+        disp.dispatch(BolusRequest{6.0f, clock.now()});
+        svc.flushCommands();
+        EXPECT_EQ(rejections.back().reason, SafetyRejectReason::CLOCK_JUMP);
+
+        disp.dispatch(ClockJumpAcknowledge{});
+        svc.flushCommands();
+        disp.dispatch(BolusRequest{6.0f, clock.now()});
+        svc.flushCommands();
+        EXPECT_EQ(rejections.back().reason, SafetyRejectReason::EXCEEDS_MAX_HOURLY_DELIVERY);
+    }
+
+    // Case 4: Reboot after backward clock correction + acknowledge -> does NOT re-block with CLOCK_JUMP
+    clock.advance(3600);
+    EventDispatcher disp2;
+    StrictMock<MockPumpDevice> dev2;
+    TestablePumpService svc2(disp2, dev2, storage, clock);
+    EXPECT_CALL(dev2, init()).Times(1);
+    svc2.init();
+    EXPECT_CALL(dev2, onBolusRequest(1.0f, clock.now())).Times(1);
+    disp2.dispatch(BolusRequest{1.0f, clock.now()});
+    svc2.flushCommands();
 }
 
 namespace

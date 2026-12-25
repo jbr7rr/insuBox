@@ -93,10 +93,22 @@ public:
     /**
      * @brief Explicit user-confirmed reset after a fatal storage/corruption lockout.
      *
-     * Restores safe defaults (unprimed, zero basal) and seeds a conservative max-hourly synthetic record at @p now
-     * so insulin delivery remains blocked for one hour after history loss.
+     * Resets only keys that failed to load (preserving valid limits, basal profile, and event log) and marks the
+     * plunger unprimed so the user must re-verify before delivery.
      */
     int resetCorruptedState(time_t now);
+
+    /**
+     * @brief Shift all stored delivery timestamps by @p deltaSec (e.g., on acknowledged runtime clock jump) and
+     * persist so each delivery retains its real age for the hourly cap.
+     */
+    int shiftDeliveryTimestamps(int64_t deltaSec, time_t now);
+
+    /**
+     * @brief Clamp any future-dated delivery timestamps down to @p now (used on post-reboot clock acknowledgment when
+     * uptime cannot determine real age) and persist.
+     */
+    int clampFutureDeliveryTimestamps(time_t now);
 
     bool wasBasalProfileClampedOnInit() const
     {
@@ -206,6 +218,7 @@ private:
     uint32_t mPersistedCommittedDeliveryId{0U};
     float mTotalConfirmedUnits{0.0f};
     bool mBasalProfileClampedOnInit{false};
+    uint8_t mCorruptKeysMask{0U};
 
     std::array<LedgerLogEntry, MAX_LOG_ENTRIES> mLogRing{};
     size_t mLogHead{0U};

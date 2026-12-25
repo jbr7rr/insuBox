@@ -178,15 +178,18 @@ TEST_F(SafetySupervisorTest, DetectsWallClockJumpsAndPostRebootUnsyncedClock)
     EXPECT_FALSE(mSupervisor.isClockJumpLatched());
     EXPECT_TRUE(mSupervisor.evaluateBolus(1.0f, mClock.now()).allowed);
 
-    // Backward jump (even when minTimestamp is met via acknowledge) latches
+    // Small backward CTS/NTP drift (<= 60s) is tolerated without latching
     mClock.jumpWallClock(-10);
+    EXPECT_TRUE(mSupervisor.evaluateBolus(1.0f, mClock.now()).allowed);
+    EXPECT_FALSE(mSupervisor.isClockJumpLatched());
+
+    // Larger backward jump (> 60s) latches CLOCK_JUMP
+    mClock.jumpWallClock(-120);
     EXPECT_EQ(mSupervisor.evaluateBolus(1.0f, mClock.now()).reason, SafetyRejectReason::CLOCK_JUMP);
-    // Acknowledge at current clock, then jump backward past mLastSeenTimestamp with uptime advancing
-    mClock.advance(20);
+    EXPECT_TRUE(mSupervisor.isClockJumpLatched());
     ASSERT_TRUE(mSupervisor.acknowledgeClockJump(mClock.now()));
-    mSupervisor.seedMinValidTimestamp(1);
-    mClock.set(mClock.now() - 10);
-    EXPECT_EQ(mSupervisor.evaluateBolus(1.0f, mClock.now()).reason, SafetyRejectReason::CLOCK_JUMP);
+    EXPECT_FALSE(mSupervisor.isClockJumpLatched());
+    EXPECT_TRUE(mSupervisor.evaluateBolus(1.0f, mClock.now()).allowed);
 }
 
 TEST_F(SafetySupervisorTest, ValidatesTempBasalAndBasalProfilesAndLimits)
@@ -260,7 +263,7 @@ TEST_F(SafetySupervisorTest, CoversRemainingBranchesForBasalMicroBolusTbrAndProf
     oversizedProfile.segmentCount = BasalProfile::MAX_SEGMENTS + 1U;
     EXPECT_EQ(mSupervisor.evaluateBasalProfile(oversizedProfile).reason, SafetyRejectReason::INVALID_INPUT);
 
-    // Explicitly cover wallDelta < 0 when mMinValidTimestamp == 0 (fresh supervisor)
+    // Explicitly cover small backward drift allowed and larger backward jump latched on fresh supervisor
     InMemoryStorage freshStorage;
     DeliveryLedger freshLedger(freshStorage);
     ASSERT_EQ(freshLedger.init(), 0);
@@ -270,6 +273,8 @@ TEST_F(SafetySupervisorTest, CoversRemainingBranchesForBasalMicroBolusTbrAndProf
     freshSup.setPrimed(true);
     ASSERT_TRUE(freshSup.evaluateBolus(1.0f, backClock.now()).allowed);
     backClock.jumpWallClock(-5);
+    EXPECT_TRUE(freshSup.evaluateBolus(1.0f, backClock.now()).allowed);
+    backClock.jumpWallClock(-120);
     EXPECT_EQ(freshSup.evaluateBolus(1.0f, backClock.now()).reason, SafetyRejectReason::CLOCK_JUMP);
 }
 

@@ -61,6 +61,7 @@ public:
     {
         return mClockJumpLatched;
     }
+    bool computeClockShiftDelta(time_t newReferenceTimestamp, int64_t &outDeltaSec) const;
     bool acknowledgeClockJump(time_t newReferenceTimestamp);
 
     SafetyDecision evaluateBolus(float amountUnits, time_t requestTimestamp);
@@ -73,6 +74,7 @@ public:
 
 private:
     static constexpr int64_t ONE_HOUR_SECONDS = 3600;
+    static constexpr int64_t BACKWARD_SYNC_TOLERANCE_SEC = 60;
     static constexpr float VOLUME_EPSILON_U = 1e-4f;
 
     SafetyDecision checkClockAndTimestamp(time_t now);

@@ -35,6 +35,13 @@ namespace
     constexpr char KEY_LOG[] = "log";
     constexpr char KEY_CAL_LUT[] = "calLut";
 
+    constexpr uint8_t CORRUPT_LIMITS = 1U << 0;
+    constexpr uint8_t CORRUPT_BASAL = 1U << 1;
+    constexpr uint8_t CORRUPT_PLUNGER = 1U << 2;
+    constexpr uint8_t CORRUPT_INFLIGHT = 1U << 3;
+    constexpr uint8_t CORRUPT_HISTORY = 1U << 4;
+    constexpr int64_t ONE_HOUR_SECONDS = 3600;
+
     enum class BlobStatus : uint8_t
     {
         OK = 0U,
@@ -191,7 +198,7 @@ int DeliveryLedger::init()
 
 int DeliveryLedger::loadAllState()
 {
-    bool hadError = false;
+    mCorruptKeysMask = 0U;
     mBasalProfileClampedOnInit = false;
 
     SafetyLimits loadedLimits{};
@@ -209,7 +216,7 @@ int DeliveryLedger::loadAllState()
     }
     else if (limStatus != BlobStatus::NOT_FOUND)
     {
-        hadError = true;
+        mCorruptKeysMask |= CORRUPT_LIMITS;
     }
 
     BasalProfile loadedBasal{};
@@ -233,7 +240,7 @@ int DeliveryLedger::loadAllState()
     }
     else if (basalStatus != BlobStatus::NOT_FOUND)
     {
-        hadError = true;
+        mCorruptKeysMask |= CORRUPT_BASAL;
     }
 
     PlungerState loadedPlunger{};
@@ -246,7 +253,7 @@ int DeliveryLedger::loadAllState()
     }
     else if (plungerStatus != BlobStatus::NOT_FOUND)
     {
-        hadError = true;
+        mCorruptKeysMask |= CORRUPT_PLUNGER;
     }
 
     InFlightDelivery loadedInFlight{};
@@ -259,12 +266,12 @@ int DeliveryLedger::loadAllState()
     }
     else if (inFlightStatus != BlobStatus::NOT_FOUND)
     {
-        hadError = true;
+        mCorruptKeysMask |= CORRUPT_INFLIGHT;
     }
 
     if (loadHistoryAndLog())
     {
-        hadError = true;
+        mCorruptKeysMask |= CORRUPT_HISTORY;
     }
 
     if (mInFlight.active && mInFlight.deliveryId >= mNextDeliveryId)
@@ -272,7 +279,7 @@ int DeliveryLedger::loadAllState()
         mNextDeliveryId = mInFlight.deliveryId + 1U;
     }
 
-    return hadError ? -EIO : 0;
+    return (mCorruptKeysMask != 0U) ? -EIO : 0;
 }
 
 bool DeliveryLedger::loadHistoryAndLog()
@@ -355,60 +362,177 @@ bool DeliveryLedger::loadHistoryAndLog()
 
 int DeliveryLedger::resetCorruptedState(time_t now)
 {
-    mLimits = SafetyLimits{};
-    mBasalProfile = BasalProfile{};
-    mBasalProfile.segmentCount = 1U;
-    mBasalProfile.segments[0] = BasalSegment{0U, 0.0f};
-    mPlungerState = PlungerState{};
-    mInFlight = InFlightDelivery{};
-
-    mRecentBoluses = {};
-    mBolusHead = 0U;
-    mBolusCount = 0U;
-    mBasalBuckets = {};
-    mBasalBucketHead = 0U;
-    mBasalBucketCount = 0U;
-    mNextDeliveryId = 1U;
-    mLastCommittedDeliveryId = 0U;
-    mPersistedCommittedDeliveryId = 0U;
-    mTotalConfirmedUnits = 0.0f;
-    mBasalProfileClampedOnInit = false;
-
-    mLogRing = {};
-    mLogHead = 0U;
-    mLogCount = 0U;
-    mNextSequence = 1U;
-
-    // Conservative post-reset safety guard: assume max hourly delivery was just given
-    if (now > 0)
+    if (mCorruptKeysMask == 0U)
     {
-        recordConfirmedDelivery(DeliveryKind::BOLUS, mLimits.maxHourlyDeliveryUnits, now);
+        const int initRc = mStorage.init();
+        if (initRc != 0)
+        {
+            return initRc;
+        }
     }
 
-    const int limRc = writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), KEY_LIMITS, mLimits);
-    const int basalRc = writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), KEY_BASAL, mBasalProfile);
-    const int plungerRc = writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), KEY_PLUNGER, mPlungerState);
-    const int infltRc = persistInFlight();
-    const int histRc = persistHistory();
+    int firstErr = 0;
+    if ((mCorruptKeysMask & CORRUPT_LIMITS) != 0U)
+    {
+        mLimits = SafetyLimits{};
+        firstErr = writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), KEY_LIMITS, mLimits);
+    }
+
+    if ((mCorruptKeysMask & CORRUPT_BASAL) != 0U)
+    {
+        mBasalProfile = BasalProfile{};
+        mBasalProfile.segmentCount = 1U;
+        mBasalProfile.segments[0] = BasalSegment{0U, 0.0f};
+        const int rc = writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), KEY_BASAL, mBasalProfile);
+        if (firstErr == 0)
+        {
+            firstErr = rc;
+        }
+    }
+
+    if ((mCorruptKeysMask & CORRUPT_PLUNGER) != 0U)
+    {
+        mPlungerState = PlungerState{};
+    }
+    // Always require re-priming after a storage fault reset
+    mPlungerState.primed = false;
+    {
+        const int rc = writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), KEY_PLUNGER, mPlungerState);
+        if (firstErr == 0)
+        {
+            firstErr = rc;
+        }
+    }
+
+    if ((mCorruptKeysMask & CORRUPT_INFLIGHT) != 0U)
+    {
+        mInFlight = InFlightDelivery{};
+        const int rc = persistInFlight();
+        if (firstErr == 0)
+        {
+            firstErr = rc;
+        }
+    }
+
+    if ((mCorruptKeysMask & CORRUPT_HISTORY) != 0U)
+    {
+        mRecentBoluses = {};
+        mBolusHead = 0U;
+        mBolusCount = 0U;
+        mBasalBuckets = {};
+        mBasalBucketHead = 0U;
+        mBasalBucketCount = 0U;
+        mNextDeliveryId = 1U;
+        mLastCommittedDeliveryId = 0U;
+        mPersistedCommittedDeliveryId = 0U;
+        mTotalConfirmedUnits = 0.0f;
+        const int rc = persistHistory();
+        if (firstErr == 0)
+        {
+            firstErr = rc;
+        }
+    }
+
+    // Preserve healthy event log; append an audit record for the fault reset
     (void)appendLog(LedgerEventType::FAULT, 0.0f, 1U, (now > 0) ? now : 0);
 
-    if (limRc != 0)
+    if (firstErr == 0)
     {
-        return limRc;
+        mCorruptKeysMask = 0U;
+        mBasalProfileClampedOnInit = false;
     }
-    if (basalRc != 0)
+    return firstErr;
+}
+
+int DeliveryLedger::shiftDeliveryTimestamps(int64_t deltaSec, time_t now)
+{
+    if (now <= 0)
     {
-        return basalRc;
+        return -EINVAL;
     }
-    if (plungerRc != 0)
+    if (deltaSec == 0)
     {
-        return plungerRc;
+        return 0;
     }
-    if (infltRc != 0)
+
+    const int64_t nowSec = static_cast<int64_t>(now);
+    bool modifiedHistory = false;
+    for (size_t i = 0U; i < mBolusCount; ++i)
     {
-        return infltRc;
+        if (mRecentBoluses[i].timestamp > 0)
+        {
+            const int64_t shifted = mRecentBoluses[i].timestamp + deltaSec;
+            mRecentBoluses[i].timestamp = std::clamp<int64_t>(shifted, 1, nowSec);
+            modifiedHistory = true;
+        }
     }
-    return histRc;
+    for (size_t i = 0U; i < mBasalBucketCount; ++i)
+    {
+        const int64_t shifted = mBasalBuckets[i].bucketStart + deltaSec;
+        mBasalBuckets[i].bucketStart = std::clamp<int64_t>(shifted, 0, nowSec);
+        modifiedHistory = true;
+    }
+
+    int rc = 0;
+    if (modifiedHistory)
+    {
+        rc = persistHistory();
+    }
+    if (mInFlight.active)
+    {
+        const int64_t shifted = mInFlight.timestamp + deltaSec;
+        mInFlight.timestamp = std::clamp<int64_t>(shifted, 1, nowSec);
+        const int infltRc = persistInFlight();
+        if (rc == 0)
+        {
+            rc = infltRc;
+        }
+    }
+    return rc;
+}
+
+int DeliveryLedger::clampFutureDeliveryTimestamps(time_t now)
+{
+    if (now <= 0)
+    {
+        return -EINVAL;
+    }
+
+    const int64_t nowSec = static_cast<int64_t>(now);
+    const int64_t nowBucket = nowSec - (nowSec % BASAL_BUCKET_SECONDS);
+    bool modifiedHistory = false;
+    for (size_t i = 0U; i < mBolusCount; ++i)
+    {
+        if (mRecentBoluses[i].timestamp > nowSec)
+        {
+            mRecentBoluses[i].timestamp = nowSec;
+            modifiedHistory = true;
+        }
+    }
+    for (size_t i = 0U; i < mBasalBucketCount; ++i)
+    {
+        if (mBasalBuckets[i].bucketStart > nowBucket)
+        {
+            mBasalBuckets[i].bucketStart = nowBucket;
+            modifiedHistory = true;
+        }
+    }
+
+    int rc = 0;
+    if (modifiedHistory)
+    {
+        rc = persistHistory();
+    }
+    if (mInFlight.active && mInFlight.timestamp > nowSec)
+    {
+        mInFlight.timestamp = nowSec;
+        const int infltRc = persistInFlight();
+        if (rc == 0)
+        {
+            rc = infltRc;
+        }
+    }
+    return rc;
 }
 
 int DeliveryLedger::beginDelivery(DeliveryKind kind, float requestedUnits, float startReservoirUnits, time_t timestamp)
@@ -663,10 +787,6 @@ time_t DeliveryLedger::getNewestDeliveryTimestamp() const
     {
         newest = std::max(newest, mInFlight.timestamp);
     }
-    for (size_t i = 0U; i < mLogCount; ++i)
-    {
-        newest = std::max(newest, mLogRing[i].timestamp);
-    }
 
     return static_cast<time_t>(newest);
 }
@@ -821,9 +941,11 @@ void DeliveryLedger::recordConfirmedDelivery(DeliveryKind kind, float units, tim
     {
         if (mBolusCount == MAX_RECENT_BOLUSES)
         {
-            // Fold evicted bolus into 15-min bucket so >32 boluses/hour cannot bypass hourly cap
+            // Fold evicted bolus into 15-min bucket only if <1 h old so old boluses never evict recent basal buckets
             const DeliveryRecord &evicted = mRecentBoluses[mBolusHead];
-            if (std::isfinite(evicted.units) && evicted.units > 0.0f && evicted.timestamp > 0)
+            const int64_t tsSec = static_cast<int64_t>(timestamp);
+            if (std::isfinite(evicted.units) && evicted.units > 0.0f && evicted.timestamp > 0 &&
+                evicted.timestamp >= (tsSec - ONE_HOUR_SECONDS))
             {
                 recordBasalBucket(evicted.units, evicted.timestamp);
             }

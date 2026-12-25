@@ -96,6 +96,19 @@ void SafetySupervisor::seedMinValidTimestamp(time_t minTimestamp)
     }
 }
 
+bool SafetySupervisor::computeClockShiftDelta(time_t newReferenceTimestamp, int64_t &outDeltaSec) const
+{
+    if (mLastSeenTimestamp <= 0 || newReferenceTimestamp <= 0)
+    {
+        outDeltaSec = 0;
+        return false;
+    }
+    const int64_t uptimeDelta = mClock.uptimeSeconds() - mLastSeenUptimeSec;
+    const int64_t expectedWall = static_cast<int64_t>(mLastSeenTimestamp) + uptimeDelta;
+    outDeltaSec = static_cast<int64_t>(newReferenceTimestamp) - expectedWall;
+    return true;
+}
+
 bool SafetySupervisor::acknowledgeClockJump(time_t newReferenceTimestamp)
 {
     if (newReferenceTimestamp <= 0)
@@ -122,26 +135,22 @@ SafetyDecision SafetySupervisor::checkClockAndTimestamp(time_t now)
         return reject(SafetyRejectReason::CLOCK_JUMP, AnnunciationType::DATE_TIME_ISSUE);
     }
 
-    if (mMinValidTimestamp > 0 && now < mMinValidTimestamp)
-    {
-        if (mLastSeenTimestamp > 0)
-        {
-            mClockJumpLatched = true;
-        }
-        return reject(SafetyRejectReason::CLOCK_JUMP, AnnunciationType::DATE_TIME_ISSUE);
-    }
-
     const int64_t uptimeSec = mClock.uptimeSeconds();
     if (mLastSeenTimestamp > 0)
     {
         const int64_t wallDelta = static_cast<int64_t>(now) - static_cast<int64_t>(mLastSeenTimestamp);
         const int64_t uptimeDelta = uptimeSec - mLastSeenUptimeSec;
         const int64_t drift = std::llabs(wallDelta - uptimeDelta);
-        if (wallDelta < 0 || drift > mLimits.maxClockJumpSec)
+        if (wallDelta < -BACKWARD_SYNC_TOLERANCE_SEC || drift > mLimits.maxClockJumpSec)
         {
             mClockJumpLatched = true;
             return reject(SafetyRejectReason::CLOCK_JUMP, AnnunciationType::DATE_TIME_ISSUE);
         }
+    }
+    else if (mMinValidTimestamp > 0 && now < mMinValidTimestamp)
+    {
+        // Post-reboot unsynced clock (e.g. 1970 epoch): reject without latching so normal time sync unblocks
+        return reject(SafetyRejectReason::CLOCK_JUMP, AnnunciationType::DATE_TIME_ISSUE);
     }
 
     mLastSeenTimestamp = now;

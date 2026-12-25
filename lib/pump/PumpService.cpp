@@ -587,6 +587,21 @@ void PumpService::handleClockJumpAcknowledge()
 {
     MutexGuard lock(mMutex);
     const time_t now = mClock.now();
+    if (now <= 0)
+    {
+        return;
+    }
+
+    int64_t shiftDeltaSec = 0;
+    if (mSafetySupervisor.computeClockShiftDelta(now, shiftDeltaSec))
+    {
+        (void)mLedger.shiftDeliveryTimestamps(shiftDeltaSec, now);
+    }
+    else
+    {
+        (void)mLedger.clampFutureDeliveryTimestamps(now);
+    }
+
     if (mSafetySupervisor.acknowledgeClockJump(now))
     {
         mBasalScheduler.resetAnchor();
@@ -620,7 +635,7 @@ void PumpService::handleStorageFaultReset()
                                                 plunger.reservoirUnits);
             mSafetySupervisor.setPrimed(plunger.primed);
             clearedLockout = true;
-            LOG_WRN("StorageFaultReset succeeded: lockout cleared with safe defaults and 1h hourly-cap guard");
+            LOG_WRN("StorageFaultReset succeeded: lockout cleared (corrupted keys reset, pump unprimed)");
         }
     }
 
