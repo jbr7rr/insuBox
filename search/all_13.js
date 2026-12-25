@@ -17,6 +17,7 @@ var searchData=
   ['logo_5fflat_5fdispl_2ec_14',['logo_flat_displ.c',['../logo__flat__displ_8c.html',1,'']]],
   ['logo_5fflat_5fdispl_5fmap_15',['logo_flat_displ_map',['../logo__flat__displ_8c.html#ab610230ae1d8f884c67a887350ff95fc',1,'logo_flat_displ_map:&#160;logo_flat_displ.c'],['../InsuBoxHmiDevice_8cpp.html#afc6f66cf6dbf4031e8d2515cb5178e2f',1,'logo_flat_displ_map:&#160;logo_flat_displ.c']]],
   ['loop_20dexcom_20g7_20aidservice_16',['Phase 4 — Standalone AID Loop (Dexcom G7 + &lt;span class=&quot;tt&quot;&gt;AidService&lt;/span&gt;)',['../md_doc_2roadmap.html#phase-4--standalone-aid-loop-dexcom-g7--aidservice',1,'']]],
-  ['lv_5fattribute_5fimage_5flogo_5fflat_5fdispl_17',['LV_ATTRIBUTE_IMAGE_LOGO_FLAT_DISPL',['../logo__flat__displ_8c.html#a3c051a03a2daee19440cc7e37f2ecf4f',1,'logo_flat_displ.c']]],
-  ['lv_5fattribute_5fmem_5falign_18',['LV_ATTRIBUTE_MEM_ALIGN',['../logo__flat__displ_8c.html#a6b77dcb22fcdc624952dc307331e5db6',1,'logo_flat_displ.c']]]
+  ['lut_5fentries_17',['LUT_ENTRIES',['../classPosSensor.html#aafdbce8627f410efcccac95d565d0e39',1,'PosSensor']]],
+  ['lv_5fattribute_5fimage_5flogo_5fflat_5fdispl_18',['LV_ATTRIBUTE_IMAGE_LOGO_FLAT_DISPL',['../logo__flat__displ_8c.html#a3c051a03a2daee19440cc7e37f2ecf4f',1,'logo_flat_displ.c']]],
+  ['lv_5fattribute_5fmem_5falign_19',['LV_ATTRIBUTE_MEM_ALIGN',['../logo__flat__displ_8c.html#a6b77dcb22fcdc624952dc307331e5db6',1,'logo_flat_displ.c']]]
 ];

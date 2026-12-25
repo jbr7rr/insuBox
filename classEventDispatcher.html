@@ -92,7 +92,7 @@ $(function(){initNavTree('classEventDispatcher.html','','classEventDispatcher-me
 </div><!--header-->
 <div class="contents">
 
-<p>Class responsible for dispatching events to registered listeners.  
+<p>Peer-to-peer typed event bus for inter-service coordination.  
  <a href="#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="EventDispatcher_8h_source.html">EventDispatcher.h</a>&gt;</code></p>
@@ -104,18 +104,22 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a787b104271e80549604769cfc82a6678"><td class="mdescLeft">&#160;</td><td class="mdescRight">Subscribe a listener to a specific event type.  <br /></td></tr>
 <tr class="memitem:a5dbb702e712e7c1ae0e6b8d381061052" id="r_a5dbb702e712e7c1ae0e6b8d381061052"><td class="memTemplParams" colspan="2">template&lt;typename Event&gt; </td></tr>
 <tr class="memitem:a5dbb702e712e7c1ae0e6b8d381061052 template"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5dbb702e712e7c1ae0e6b8d381061052">dispatch</a> (const Event &amp;event)</td></tr>
-<tr class="memdesc:a5dbb702e712e7c1ae0e6b8d381061052"><td class="mdescLeft">&#160;</td><td class="mdescRight">Dispatch an event to all registered listeners of its type.  <br /></td></tr>
+<tr class="memdesc:a5dbb702e712e7c1ae0e6b8d381061052"><td class="mdescLeft">&#160;</td><td class="mdescRight">Dispatch an event synchronously to all registered listeners of its type.  <br /></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
+Static Public Attributes</h2></td></tr>
+<tr class="memitem:af8ff81087a4fb35c1fa706a4a0acddb9" id="r_af8ff81087a4fb35c1fa706a4a0acddb9"><td class="memItemLeft" align="right" valign="top">static constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af8ff81087a4fb35c1fa706a4a0acddb9">MAX_LISTENERS_PER_EVENT</a> = 8</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-attribs" class="groupheader"><a id="pri-attribs" name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
 <tr class="memitem:a833332901d76c988d4c17add9ef463a3" id="r_a833332901d76c988d4c17add9ef463a3"><td class="memItemLeft" align="right" valign="top">std::unordered_map&lt; std::size_t, std::vector&lt; std::shared_ptr&lt; <a class="el" href="classICallbackHolder.html">ICallbackHolder</a> &gt; &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a833332901d76c988d4c17add9ef463a3">mListeners</a></td></tr>
-</table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-pri-static-attribs" class="groupheader"><a id="pri-static-attribs" name="pri-static-attribs"></a>
-Static Private Attributes</h2></td></tr>
-<tr class="memitem:af8ff81087a4fb35c1fa706a4a0acddb9" id="r_af8ff81087a4fb35c1fa706a4a0acddb9"><td class="memItemLeft" align="right" valign="top">static constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af8ff81087a4fb35c1fa706a4a0acddb9">MAX_LISTENERS_PER_EVENT</a> = 3</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Class responsible for dispatching events to registered listeners. </p>
+<div class="textblock"><p>Peer-to-peer typed event bus for inter-service coordination. </p>
+<p>Concurrency &amp; Memory Contract:</p><ul>
+<li>All <a class="el" href="#a787b104271e80549604769cfc82a6678" title="Subscribe a listener to a specific event type.">subscribe()</a> calls must occur during system initialization (no dynamic allocation after init). Callers must check the boolean return value.</li>
+<li><a class="el" href="#a5dbb702e712e7c1ae0e6b8d381061052" title="Dispatch an event synchronously to all registered listeners of its type.">dispatch()</a> is synchronous and non-blocking; listeners performing blocking I/O, UI rendering, or motor actuation must offload work to their own k_work_q. </li>
+</ul>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="a5dbb702e712e7c1ae0e6b8d381061052" name="a5dbb702e712e7c1ae0e6b8d381061052"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a5dbb702e712e7c1ae0e6b8d381061052">&#9670;&#160;</a></span>dispatch()</h2>
@@ -142,7 +146,7 @@ template&lt;typename Event&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p>Dispatch an event to all registered listeners of its type. </p>
+<p>Dispatch an event synchronously to all registered listeners of its type. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">event</td><td>The event to be dispatched. </td></tr>
@@ -180,11 +184,11 @@ template&lt;typename Event&gt; </div>
 <p>Subscribe a listener to a specific event type. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">callback</td><td>The callback function to be called when the event is dispatched. </td></tr>
+    <tr><td class="paramname">callback</td><td>Non-empty callback invoked synchronously when the event is dispatched. </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>True if the listener was successfully subscribed, false otherwise. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>True if subscribed, false if callback is empty or listener capacity is full. </dd></dl>
 
 </div>
 </div>
@@ -199,12 +203,12 @@ template&lt;typename Event&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">size_t EventDispatcher::MAX_LISTENERS_PER_EVENT = 3</td>
+          <td class="memname">size_t EventDispatcher::MAX_LISTENERS_PER_EVENT = 8</td>
         </tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span><span class="mlabel private">private</span></span>  </td>
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">

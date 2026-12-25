@@ -94,64 +94,154 @@ $(function(){initNavTree('structPosSensorReading.html','','structPosSensorReadin
 
 <p><code>#include &lt;<a class="el" href="PosSensorMath_8h_source.html">PosSensorMath.h</a>&gt;</code></p>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
+Static Public Member Functions</h2></td></tr>
+<tr class="memitem:a5fd98f4acc92f3ef96d724f6ea32e43f" id="r_a5fd98f4acc92f3ef96d724f6ea32e43f"><td class="memItemLeft" align="right" valign="top">static constexpr <a class="el" href="structPosSensorReading.html">PosSensorReading</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5fd98f4acc92f3ef96d724f6ea32e43f">fromTwoSensors</a> (uint16_t x1, uint16_t z1, uint16_t x2, uint16_t z2)</td></tr>
+<tr class="memitem:a643e7a0b040e875ee9e6aaa466749cfc" id="r_a643e7a0b040e875ee9e6aaa466749cfc"><td class="memItemLeft" align="right" valign="top">static constexpr <a class="el" href="structPosSensorReading.html">PosSensorReading</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a643e7a0b040e875ee9e6aaa466749cfc">fromThreeSensors</a> (uint16_t x1, uint16_t z1, uint16_t x2, uint16_t z2, uint16_t x3, uint16_t z3)</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
-<tr class="memitem:abea2159c11d4ccc7dc1e0481895cbd08" id="r_abea2159c11d4ccc7dc1e0481895cbd08"><td class="memItemLeft" align="right" valign="top">uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abea2159c11d4ccc7dc1e0481895cbd08">x1</a></td></tr>
-<tr class="memitem:ac7e57cadfd527ccb055cbee78bbabe30" id="r_ac7e57cadfd527ccb055cbee78bbabe30"><td class="memItemLeft" align="right" valign="top">uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac7e57cadfd527ccb055cbee78bbabe30">z1</a></td></tr>
-<tr class="memitem:ab1c319b5f0a4685d2e3f769f6bd41102" id="r_ab1c319b5f0a4685d2e3f769f6bd41102"><td class="memItemLeft" align="right" valign="top">uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab1c319b5f0a4685d2e3f769f6bd41102">x2</a></td></tr>
-<tr class="memitem:ab23f796f5123e100a323ca7f7fc815df" id="r_ab23f796f5123e100a323ca7f7fc815df"><td class="memItemLeft" align="right" valign="top">uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab23f796f5123e100a323ca7f7fc815df">z2</a></td></tr>
+<tr class="memitem:a2a8fe5ef525b9523ae9bd91dc3377b67" id="r_a2a8fe5ef525b9523ae9bd91dc3377b67"><td class="memItemLeft" align="right" valign="top">std::array&lt; <a class="el" href="structMagAxisPair.html">MagAxisPair</a>, <a class="el" href="#ad7a38718eb6388027571d179a9085e28">MAX_SENSORS</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2a8fe5ef525b9523ae9bd91dc3377b67">sensors</a> = {}</td></tr>
+<tr class="memitem:adbec7352d1c1e6cafe1b1d64a0d0f76a" id="r_adbec7352d1c1e6cafe1b1d64a0d0f76a"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adbec7352d1c1e6cafe1b1d64a0d0f76a">sensorCount</a> = 2</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
+Static Public Attributes</h2></td></tr>
+<tr class="memitem:ad7a38718eb6388027571d179a9085e28" id="r_ad7a38718eb6388027571d179a9085e28"><td class="memItemLeft" align="right" valign="top">static constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad7a38718eb6388027571d179a9085e28">MAX_SENSORS</a> = 3</td></tr>
 </table>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a643e7a0b040e875ee9e6aaa466749cfc" name="a643e7a0b040e875ee9e6aaa466749cfc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a643e7a0b040e875ee9e6aaa466749cfc">&#9670;&#160;</a></span>fromThreeSensors()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr <a class="el" href="structPosSensorReading.html">PosSensorReading</a> PosSensorReading::fromThreeSensors </td>
+          <td>(</td>
+          <td class="paramtype">uint16_t</td>          <td class="paramname"><span class="paramname"><em>x1</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint16_t</td>          <td class="paramname"><span class="paramname"><em>z1</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint16_t</td>          <td class="paramname"><span class="paramname"><em>x2</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint16_t</td>          <td class="paramname"><span class="paramname"><em>z2</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint16_t</td>          <td class="paramname"><span class="paramname"><em>x3</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint16_t</td>          <td class="paramname"><span class="paramname"><em>z3</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a5fd98f4acc92f3ef96d724f6ea32e43f" name="a5fd98f4acc92f3ef96d724f6ea32e43f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5fd98f4acc92f3ef96d724f6ea32e43f">&#9670;&#160;</a></span>fromTwoSensors()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr <a class="el" href="structPosSensorReading.html">PosSensorReading</a> PosSensorReading::fromTwoSensors </td>
+          <td>(</td>
+          <td class="paramtype">uint16_t</td>          <td class="paramname"><span class="paramname"><em>x1</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint16_t</td>          <td class="paramname"><span class="paramname"><em>z1</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint16_t</td>          <td class="paramname"><span class="paramname"><em>x2</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint16_t</td>          <td class="paramname"><span class="paramname"><em>z2</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
-<a id="abea2159c11d4ccc7dc1e0481895cbd08" name="abea2159c11d4ccc7dc1e0481895cbd08"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#abea2159c11d4ccc7dc1e0481895cbd08">&#9670;&#160;</a></span>x1</h2>
+<a id="ad7a38718eb6388027571d179a9085e28" name="ad7a38718eb6388027571d179a9085e28"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad7a38718eb6388027571d179a9085e28">&#9670;&#160;</a></span>MAX_SENSORS</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">size_t PosSensorReading::MAX_SENSORS = 3</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="adbec7352d1c1e6cafe1b1d64a0d0f76a" name="adbec7352d1c1e6cafe1b1d64a0d0f76a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adbec7352d1c1e6cafe1b1d64a0d0f76a">&#9670;&#160;</a></span>sensorCount</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">uint16_t PosSensorReading::x1</td>
+          <td class="memname">uint8_t PosSensorReading::sensorCount = 2</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 </div>
 </div>
-<a id="ab1c319b5f0a4685d2e3f769f6bd41102" name="ab1c319b5f0a4685d2e3f769f6bd41102"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab1c319b5f0a4685d2e3f769f6bd41102">&#9670;&#160;</a></span>x2</h2>
+<a id="a2a8fe5ef525b9523ae9bd91dc3377b67" name="a2a8fe5ef525b9523ae9bd91dc3377b67"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2a8fe5ef525b9523ae9bd91dc3377b67">&#9670;&#160;</a></span>sensors</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">uint16_t PosSensorReading::x2</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="ac7e57cadfd527ccb055cbee78bbabe30" name="ac7e57cadfd527ccb055cbee78bbabe30"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac7e57cadfd527ccb055cbee78bbabe30">&#9670;&#160;</a></span>z1</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">uint16_t PosSensorReading::z1</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="ab23f796f5123e100a323ca7f7fc815df" name="ab23f796f5123e100a323ca7f7fc815df"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab23f796f5123e100a323ca7f7fc815df">&#9670;&#160;</a></span>z2</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">uint16_t PosSensorReading::z2</td>
+          <td class="memname">std::array&lt;<a class="el" href="structMagAxisPair.html">MagAxisPair</a>, <a class="el" href="#ad7a38718eb6388027571d179a9085e28">MAX_SENSORS</a>&gt; PosSensorReading::sensors = {}</td>
         </tr>
       </table>
 </div><div class="memdoc">

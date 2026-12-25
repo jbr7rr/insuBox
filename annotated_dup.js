@@ -35,6 +35,7 @@ var annotated_dup =
     [ "IPumpDeviceCallback", "classIPumpDeviceCallback.html", "classIPumpDeviceCallback" ],
     [ "IStepperDriver", "classIStepperDriver.html", "classIStepperDriver" ],
     [ "IStepTimer", "classIStepTimer.html", "classIStepTimer" ],
+    [ "MagAxisPair", "structMagAxisPair.html", "structMagAxisPair" ],
     [ "MockHmiDevice", "classMockHmiDevice.html", "classMockHmiDevice" ],
     [ "MockMotorCallback", "classMockMotorCallback.html", "classMockMotorCallback" ],
     [ "MockPosSensor", "classMockPosSensor.html", "classMockPosSensor" ],

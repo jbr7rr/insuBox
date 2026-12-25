@@ -113,7 +113,7 @@ Phase 1 — Existing Code Cleanup, Hardware-Driver Polish &amp; Unit Test Baseli
 <p><em>Goal: Bring existing Class C building blocks up to safety-critical standards, parameterize for 2/3-sensor hardware, and close unit-test blind spots.</em></p>
 <ul class="check">
 <li class="checked"><span class="tt">primeTask</span> hardening (PR #18) and <span class="tt">1:50</span> motor support + 25 ms end-of-move coil hold (PR #19).</li>
-<li class="unchecked"><b>Harden <span class="tt"><a class="el" href="classEventDispatcher.html" title="Class responsible for dispatching events to registered listeners.">EventDispatcher</a></span>:</b> Raise/configure <span class="tt">MAX_LISTENERS_PER_EVENT</span>, check all <span class="tt">subscribe()</span> return values across services, document thread/workqueue contract, verify ≥ 90% coverage.</li>
+<li class="unchecked"><b>Harden <span class="tt"><a class="el" href="classEventDispatcher.html" title="Peer-to-peer typed event bus for inter-service coordination.">EventDispatcher</a></span>:</b> Raise/configure <span class="tt">MAX_LISTENERS_PER_EVENT</span>, check all <span class="tt">subscribe()</span> return values across services, document thread/workqueue contract, verify ≥ 90% coverage.</li>
 </ul>
 <ul class="check">
 <li class="unchecked"><b>Refactor &amp; unit-test <span class="tt">InsuBoxDevice</span>:</b> Inject <span class="tt">IMotor</span> / <span class="tt"><a class="el" href="classIPosSensor.html">IPosSensor</a></span> seams so bolus, prime, retract, homing, calibration, and fault recovery are unit-tested on <span class="tt">native_sim</span> to ≥ 90% coverage.</li>

@@ -6,11 +6,13 @@
 <area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="179,48,218,87,212,88,178,53"/>
 <area shape="rect" id="Node000004" href="$PosSensorMath_8h.html" title=" " alt="" coords="89,191,274,235"/>
 <area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="233,141,207,180,204,176,229,145"/>
-<area shape="rect" id="Node000007" title=" " alt="" coords="264,283,338,311"/>
-<area shape="poly" id="edge7_Node000003_Node000007" title=" " alt="" coords="262,141,288,190,298,230,302,269,297,266,293,231,283,192,260,146"/>
-<area shape="rect" id="Node000005" title=" " alt="" coords="64,283,133,311"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="162,235,124,274,121,270,157,237"/>
-<area shape="rect" id="Node000006" title=" " alt="" coords="158,283,223,311"/>
-<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="185,234,190,269,185,267,182,238"/>
-<area shape="poly" id="edge6_Node000004_Node000007" title=" " alt="" coords="214,233,272,274,267,274,212,238"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="274,283,348,311"/>
+<area shape="poly" id="edge8_Node000003_Node000008" title=" " alt="" coords="262,141,288,190,301,230,309,270,304,267,295,232,283,192,260,146"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="11,283,66,311"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="146,237,76,278,73,273,141,235"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="91,283,160,311"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="169,234,145,272,141,268,164,237"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="185,283,250,311"/>
+<area shape="poly" id="edge6_Node000004_Node000007" title=" " alt="" coords="192,233,208,270,203,268,189,238"/>
+<area shape="poly" id="edge7_Node000004_Node000008" title=" " alt="" coords="216,233,280,275,274,275,215,239"/>
 </map>

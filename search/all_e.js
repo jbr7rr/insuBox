@@ -25,6 +25,8 @@ var searchData=
   ['formatting_20clang_20format_22',['2.1 Code Formatting (&lt;span class=&quot;tt&quot;&gt;clang-format&lt;/span&gt;)',['../md_doc_2test__plan.html#autotoc_md21-code-formatting-clang-format',1,'']]],
   ['foundation_23',['Phase 0 — Governance, Docs Cleanup &amp;amp; CI Foundation',['../md_doc_2roadmap.html#phase-0--governance-docs-cleanup--ci-foundation',1,'']]],
   ['frequency_24',['frequency',['../structTune.html#ae2e291981f0f8f2e59956944b86a2b49',1,'Tune']]],
-  ['full_25',['Full',['../IStepperDriver_8h.html#adce571876d817ee309d07e335590a0acabbd47109890259c0127154db1af26c75',1,'IStepperDriver.h']]],
-  ['full_20ids_20planned_20phase_203_26',['&lt;span class=&quot;tt&quot;&gt;ControlService&lt;/span&gt; &amp;amp; &lt;span class=&quot;tt&quot;&gt;BLEComm&lt;/span&gt; (Class B/C — Skeleton Implemented; Full IDS Planned, Phase 3)',['../md_doc_2architecture.html#controlservice--blecomm-class-bc--skeleton-implemented-full-ids-planned-phase-3',1,'']]]
+  ['fromthreesensors_25',['fromThreeSensors',['../structPosSensorReading.html#a643e7a0b040e875ee9e6aaa466749cfc',1,'PosSensorReading']]],
+  ['fromtwosensors_26',['fromTwoSensors',['../structPosSensorReading.html#a5fd98f4acc92f3ef96d724f6ea32e43f',1,'PosSensorReading']]],
+  ['full_27',['Full',['../IStepperDriver_8h.html#adce571876d817ee309d07e335590a0acabbd47109890259c0127154db1af26c75',1,'IStepperDriver.h']]],
+  ['full_20ids_20planned_20phase_203_28',['&lt;span class=&quot;tt&quot;&gt;ControlService&lt;/span&gt; &amp;amp; &lt;span class=&quot;tt&quot;&gt;BLEComm&lt;/span&gt; (Class B/C — Skeleton Implemented; Full IDS Planned, Phase 3)',['../md_doc_2architecture.html#controlservice--blecomm-class-bc--skeleton-implemented-full-ids-planned-phase-3',1,'']]]
 ];

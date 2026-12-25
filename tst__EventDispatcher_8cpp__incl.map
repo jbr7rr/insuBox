@@ -1,19 +1,19 @@
 <map id="tests/lib/events/tst_EventDispatcher.cpp" name="tests/lib/events/tst_EventDispatcher.cpp">
-<area shape="rect" id="Node000001" title=" " alt="" coords="103,5,264,50"/>
-<area shape="rect" id="Node000002" title=" " alt="" coords="48,98,151,126"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="164,49,126,89,122,85,160,52"/>
-<area shape="rect" id="Node000003" href="$EventDispatcher_8h.html" title=" " alt="" coords="175,98,363,126"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="207,48,247,87,242,87,205,53"/>
-<area shape="rect" id="Node000004" title=" " alt="" coords="5,174,61,201"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="226,129,76,175,75,170,225,124"/>
-<area shape="rect" id="Node000005" title=" " alt="" coords="84,174,150,201"/>
-<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="244,126,159,169,156,164,239,127"/>
-<area shape="rect" id="Node000006" title=" " alt="" coords="174,174,260,201"/>
-<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="262,125,237,163,233,159,257,127"/>
-<area shape="rect" id="Node000007" title=" " alt="" coords="284,174,360,201"/>
-<area shape="poly" id="edge6_Node000003_Node000007" title=" " alt="" coords="280,124,307,162,301,160,277,129"/>
-<area shape="rect" id="Node000008" title=" " alt="" coords="385,174,508,201"/>
-<area shape="poly" id="edge7_Node000003_Node000008" title=" " alt="" coords="301,124,403,167,398,168,300,129"/>
-<area shape="rect" id="Node000009" title=" " alt="" coords="532,174,595,201"/>
-<area shape="poly" id="edge8_Node000003_Node000009" title=" " alt="" coords="326,124,520,172,515,174,326,129"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="142,5,303,50"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="87,98,190,126"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="203,49,165,89,161,85,199,52"/>
+<area shape="rect" id="Node000003" href="$EventDispatcher_8h.html" title=" " alt="" coords="214,98,402,126"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="246,48,286,87,281,87,244,53"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="5,174,75,201"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="261,129,90,175,89,170,259,124"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="98,174,184,201"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="281,126,186,170,184,165,276,127"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="208,174,285,201"/>
+<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="299,125,269,164,266,160,295,127"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="309,174,432,201"/>
+<area shape="poly" id="edge6_Node000003_Node000007" title=" " alt="" coords="320,124,352,162,347,161,318,129"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="457,174,516,201"/>
+<area shape="poly" id="edge7_Node000003_Node000008" title=" " alt="" coords="340,124,446,168,440,168,339,129"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="541,174,603,201"/>
+<area shape="poly" id="edge8_Node000003_Node000009" title=" " alt="" coords="356,124,528,173,523,173,356,129"/>
 </map>

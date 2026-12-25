@@ -93,33 +93,41 @@ $(function(){initNavTree('PosSensor_8h.html','',''); });
 <div class="contents">
 <div class="textblock"><code>#include &lt;<a class="el" href="IPosSensor_8h_source.html">pump/insubox/posSensor/IPosSensor.h</a>&gt;</code><br />
 <code>#include &lt;zephyr/device.h&gt;</code><br />
+<code>#include &lt;zephyr/devicetree.h&gt;</code><br />
 <code>#include &lt;zephyr/settings/settings.h&gt;</code><br />
 <code>#include &lt;array&gt;</code><br />
+<code>#include &lt;cstddef&gt;</code><br />
+<code>#include &lt;cstdint&gt;</code><br />
 <code>#include &lt;optional&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for PosSensor.h:</div>
 <div class="dyncontent">
 <div class="center"><img src="PosSensor_8h__incl.png" border="0" usemap="#ainclude_2pump_2insubox_2posSensor_2PosSensor_8h" loading="lazy" alt=""/></div>
 <map name="ainclude_2pump_2insubox_2posSensor_2PosSensor_8h" id="ainclude_2pump_2insubox_2posSensor_2PosSensor_8h">
-<area shape="rect" title=" " alt="" coords="306,5,480,50"/>
-<area shape="rect" href="IPosSensor_8h.html" title=" " alt="" coords="72,98,256,143"/>
-<area shape="poly" title=" " alt="" coords="336,52,234,94,232,90,340,49"/>
-<area shape="rect" title=" " alt="" coords="206,283,280,311"/>
-<area shape="poly" title=" " alt="" coords="367,49,342,74,321,100,296,143,276,189,251,270,247,266,271,187,291,141,316,96,339,70,362,52"/>
-<area shape="rect" title=" " alt="" coords="331,106,456,134"/>
-<area shape="poly" title=" " alt="" coords="395,48,396,92,391,90,392,53"/>
-<area shape="rect" title=" " alt="" coords="480,106,669,134"/>
-<area shape="poly" title=" " alt="" coords="437,48,537,99,532,100,436,53"/>
-<area shape="rect" title=" " alt="" coords="694,106,749,134"/>
-<area shape="poly" title=" " alt="" coords="481,41,579,64,682,95,688,100,683,99,680,101,578,69,481,47"/>
-<area shape="rect" href="PosSensorMath_8h.html" title=" " alt="" coords="21,191,206,235"/>
-<area shape="poly" title=" " alt="" coords="154,141,135,179,131,176,150,145"/>
-<area shape="poly" title=" " alt="" coords="185,140,204,164,220,190,234,230,242,269,237,267,229,231,215,192,200,167,184,146"/>
-<area shape="rect" title=" " alt="" coords="5,283,75,311"/>
-<area shape="poly" title=" " alt="" coords="96,234,64,273,60,270,92,237"/>
-<area shape="rect" title=" " alt="" coords="99,283,165,311"/>
-<area shape="poly" title=" " alt="" coords="120,234,128,269,123,267,117,238"/>
-<area shape="poly" title=" " alt="" coords="148,233,212,274,207,275,147,239"/>
+<area shape="rect" title=" " alt="" coords="324,5,499,50"/>
+<area shape="rect" href="IPosSensor_8h.html" title=" " alt="" coords="165,98,349,143"/>
+<area shape="poly" title=" " alt="" coords="372,52,308,92,306,88,377,49"/>
+<area shape="rect" title=" " alt="" coords="5,283,61,311"/>
+<area shape="poly" title=" " alt="" coords="322,31,275,39,222,51,170,71,124,100,106,118,90,139,66,184,50,230,40,269,35,267,44,229,61,182,86,136,102,114,121,96,168,66,220,46,274,34,327,29"/>
+<area shape="rect" title=" " alt="" coords="244,283,313,311"/>
+<area shape="poly" title=" " alt="" coords="413,48,411,88,403,136,388,188,363,237,343,260,319,278,317,273,339,256,359,234,383,186,398,135,405,87,410,52"/>
+<area shape="rect" title=" " alt="" coords="382,283,447,311"/>
+<area shape="poly" title=" " alt="" coords="414,49,417,269,412,267,410,52"/>
+<area shape="rect" title=" " alt="" coords="90,283,165,311"/>
+<area shape="poly" title=" " alt="" coords="322,32,281,40,235,52,192,72,155,100,141,118,131,138,121,184,120,230,124,269,119,267,115,230,115,184,126,137,136,115,151,96,189,67,234,47,280,35,327,29"/>
+<area shape="rect" title=" " alt="" coords="475,106,599,134"/>
+<area shape="poly" title=" " alt="" coords="442,48,509,97,504,97,441,53"/>
+<area shape="rect" title=" " alt="" coords="623,106,774,134"/>
+<area shape="poly" title=" " alt="" coords="480,48,645,101,640,102,480,53"/>
+<area shape="rect" title=" " alt="" coords="797,106,986,134"/>
+<area shape="poly" title=" " alt="" coords="499,42,785,95,814,103,808,103,785,101,499,48"/>
+<area shape="rect" href="PosSensorMath_8h.html" title=" " alt="" coords="165,191,349,235"/>
+<area shape="poly" title=" " alt="" coords="258,141,259,176,255,174,256,145"/>
+<area shape="poly" title=" " alt="" coords="207,145,181,166,155,192,138,230,131,269,127,266,133,228,151,189,177,162,212,141"/>
+<area shape="poly" title=" " alt="" coords="198,239,77,283,75,278,197,233"/>
+<area shape="poly" title=" " alt="" coords="264,234,273,269,269,267,261,238"/>
+<area shape="poly" title=" " alt="" coords="299,233,378,276,373,276,298,239"/>
+<area shape="poly" title=" " alt="" coords="225,235,162,277,160,272,220,237"/>
 </map>
 </div>
 </div><div class="textblock"><div class="dynheader">
@@ -138,7 +146,54 @@ This graph shows which files directly or indirectly include this file:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:PosSensor" id="r_PosSensor"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPosSensor.html">PosSensor</a></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-define-members" class="groupheader"><a id="define-members" name="define-members"></a>
+Macros</h2></td></tr>
+<tr class="memitem:afae6103f2282fb8f53ee79cc61a00ac5" id="r_afae6103f2282fb8f53ee79cc61a00ac5"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afae6103f2282fb8f53ee79cc61a00ac5">IB_POS_SENSOR_NODE</a>&#160;&#160;&#160;DT_ALIAS(pos_sensor)</td></tr>
+<tr class="memitem:a37d1399765ada7182a06b62ba7c50d97" id="r_a37d1399765ada7182a06b62ba7c50d97"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a37d1399765ada7182a06b62ba7c50d97">IB_POS_SENSOR_DEV</a>(node_id,  prop,  idx)</td></tr>
 </table>
+<a name="doc-define-members" id="doc-define-members"></a><h2 id="header-doc-define-members" class="groupheader">Macro Definition Documentation</h2>
+<a id="a37d1399765ada7182a06b62ba7c50d97" name="a37d1399765ada7182a06b62ba7c50d97"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a37d1399765ada7182a06b62ba7c50d97">&#9670;&#160;</a></span>IB_POS_SENSOR_DEV</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define IB_POS_SENSOR_DEV</td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>node_id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>prop</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>idx</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<b>Value:</b><div class="fragment"><div class="line">DEVICE_DT_GET(DT_PHANDLE_BY_IDX(node_id, prop, idx))</div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="afae6103f2282fb8f53ee79cc61a00ac5" name="afae6103f2282fb8f53ee79cc61a00ac5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afae6103f2282fb8f53ee79cc61a00ac5">&#9670;&#160;</a></span>IB_POS_SENSOR_NODE</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define IB_POS_SENSOR_NODE&#160;&#160;&#160;DT_ALIAS(pos_sensor)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 </div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">

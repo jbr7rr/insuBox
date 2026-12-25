@@ -91,7 +91,8 @@ $(function(){initNavTree('PosSensorMath_8h.html','',''); });
   <div class="headertitle"><div class="title">PosSensorMath.h File Reference</div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><code>#include &lt;cstddef&gt;</code><br />
+<div class="textblock"><code>#include &lt;array&gt;</code><br />
+<code>#include &lt;cstddef&gt;</code><br />
 <code>#include &lt;cstdint&gt;</code><br />
 <code>#include &lt;optional&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
@@ -99,13 +100,15 @@ Include dependency graph for PosSensorMath.h:</div>
 <div class="dyncontent">
 <div class="center"><img src="PosSensorMath_8h__incl.png" border="0" usemap="#ainclude_2pump_2insubox_2posSensor_2PosSensorMath_8h" loading="lazy" alt=""/></div>
 <map name="ainclude_2pump_2insubox_2posSensor_2PosSensorMath_8h" id="ainclude_2pump_2insubox_2posSensor_2PosSensorMath_8h">
-<area shape="rect" title=" " alt="" coords="28,5,236,50"/>
-<area shape="rect" title=" " alt="" coords="5,98,75,126"/>
-<area shape="poly" title=" " alt="" coords="110,49,68,90,64,85,105,51"/>
-<area shape="rect" title=" " alt="" coords="99,98,165,126"/>
-<area shape="poly" title=" " alt="" coords="134,48,134,84,130,81,130,52"/>
-<area shape="rect" title=" " alt="" coords="188,98,262,126"/>
-<area shape="poly" title=" " alt="" coords="157,48,202,87,196,88,156,53"/>
+<area shape="rect" title=" " alt="" coords="61,5,269,50"/>
+<area shape="rect" title=" " alt="" coords="5,98,61,126"/>
+<area shape="poly" title=" " alt="" coords="132,53,68,92,65,87,128,49"/>
+<area shape="rect" title=" " alt="" coords="85,98,154,126"/>
+<area shape="poly" title=" " alt="" coords="155,49,136,86,132,82,151,52"/>
+<area shape="rect" title=" " alt="" coords="179,98,244,126"/>
+<area shape="poly" title=" " alt="" coords="179,48,199,85,194,84,176,53"/>
+<area shape="rect" title=" " alt="" coords="268,98,342,126"/>
+<area shape="poly" title=" " alt="" coords="203,48,273,90,267,90,201,53"/>
 </map>
 </div>
 </div><div class="textblock"><div class="dynheader">
@@ -135,6 +138,7 @@ This graph shows which files directly or indirectly include this file:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
+<tr class="memitem:MagAxisPair" id="r_MagAxisPair"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structMagAxisPair.html">MagAxisPair</a></td></tr>
 <tr class="memitem:PosSensorReading" id="r_PosSensorReading"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structPosSensorReading.html">PosSensorReading</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
@@ -143,16 +147,24 @@ Namespaces</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:ad25dec48c7b294932cc34f720553a7cd" id="r_ad25dec48c7b294932cc34f720553a7cd"><td class="memItemLeft" align="right" valign="top">constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacePosSensorMath.html#ad25dec48c7b294932cc34f720553a7cd">PosSensorMath::packedLutByteSize</a> (size_t lutEntries, size_t sensorCount)</td></tr>
+<tr class="memdesc:ad25dec48c7b294932cc34f720553a7cd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Byte size of the compact NVS LUT representation: 1-byte sensorCount header followed by lutEntries * sensorCount packed <a class="el" href="structMagAxisPair.html">MagAxisPair</a> records (no unused slots).  <br /></td></tr>
+<tr class="memitem:adbbd956afce1e97ace35e3beaee2cbfc" id="r_adbbd956afce1e97ace35e3beaee2cbfc"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacePosSensorMath.html#adbbd956afce1e97ace35e3beaee2cbfc">PosSensorMath::isValidReading</a> (const <a class="el" href="structPosSensorReading.html">PosSensorReading</a> &amp;reading)</td></tr>
+<tr class="memdesc:adbbd956afce1e97ace35e3beaee2cbfc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Validates sensorCount (1..MAX_SENSORS) and checks all active X/Z channels are &lt;= SCALED_MAX.  <br /></td></tr>
 <tr class="memitem:a29e7e140cdfae7abc464fa3041b0ca12" id="r_a29e7e140cdfae7abc464fa3041b0ca12"><td class="memItemLeft" align="right" valign="top">uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacePosSensorMath.html#a29e7e140cdfae7abc464fa3041b0ca12">PosSensorMath::transformGaussToScaled</a> (int32_t val1, int32_t val2)</td></tr>
 <tr class="memdesc:a29e7e140cdfae7abc464fa3041b0ca12"><td class="mdescLeft">&#160;</td><td class="mdescRight">Converts a Zephyr sensor_value (val1 integer Gauss, val2 micro-Gauss) into a 0..40000 scaled value with 0.1 Gauss resolution.  <br /></td></tr>
-<tr class="memitem:a2f87a91fbbd0120e545465e314cba045" id="r_a2f87a91fbbd0120e545465e314cba045"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacePosSensorMath.html#a2f87a91fbbd0120e545465e314cba045">PosSensorMath::sensorDistanceSquared</a> (const <a class="el" href="structPosSensorReading.html">PosSensorReading</a> &amp;a, const <a class="el" href="structPosSensorReading.html">PosSensorReading</a> &amp;b)</td></tr>
-<tr class="memdesc:a2f87a91fbbd0120e545465e314cba045"><td class="mdescLeft">&#160;</td><td class="mdescRight">Computes the squared 4D Euclidean distance between two scaled readings.  <br /></td></tr>
-<tr class="memitem:ae1d92ce3d6763209148da1564efadc00" id="r_ae1d92ce3d6763209148da1564efadc00"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacePosSensorMath.html#ae1d92ce3d6763209148da1564efadc00">PosSensorMath::sensorDistance</a> (const <a class="el" href="structPosSensorReading.html">PosSensorReading</a> &amp;a, const <a class="el" href="structPosSensorReading.html">PosSensorReading</a> &amp;b)</td></tr>
-<tr class="memdesc:ae1d92ce3d6763209148da1564efadc00"><td class="mdescLeft">&#160;</td><td class="mdescRight">Computes the 4D Euclidean distance between two scaled readings.  <br /></td></tr>
+<tr class="memitem:a7fd0156f00663dff87adbd2e3cf9ff49" id="r_a7fd0156f00663dff87adbd2e3cf9ff49"><td class="memItemLeft" align="right" valign="top">std::optional&lt; float &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacePosSensorMath.html#a7fd0156f00663dff87adbd2e3cf9ff49">PosSensorMath::sensorDistanceSquared</a> (const <a class="el" href="structPosSensorReading.html">PosSensorReading</a> &amp;a, const <a class="el" href="structPosSensorReading.html">PosSensorReading</a> &amp;b)</td></tr>
+<tr class="memdesc:a7fd0156f00663dff87adbd2e3cf9ff49"><td class="mdescLeft">&#160;</td><td class="mdescRight">Computes the squared 2*N-dimensional Euclidean distance between two scaled readings.  <br /></td></tr>
+<tr class="memitem:af6d9a6431023daf9605b31e69690bd57" id="r_af6d9a6431023daf9605b31e69690bd57"><td class="memItemLeft" align="right" valign="top">std::optional&lt; float &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacePosSensorMath.html#af6d9a6431023daf9605b31e69690bd57">PosSensorMath::sensorDistance</a> (const <a class="el" href="structPosSensorReading.html">PosSensorReading</a> &amp;a, const <a class="el" href="structPosSensorReading.html">PosSensorReading</a> &amp;b)</td></tr>
+<tr class="memdesc:af6d9a6431023daf9605b31e69690bd57"><td class="mdescLeft">&#160;</td><td class="mdescRight">Computes the 2*N-dimensional Euclidean distance between two scaled readings.  <br /></td></tr>
 <tr class="memitem:a1c89f99d4d0c96f86b31042b78ba9f5f" id="r_a1c89f99d4d0c96f86b31042b78ba9f5f"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacePosSensorMath.html#a1c89f99d4d0c96f86b31042b78ba9f5f">PosSensorMath::smoothLUT</a> (<a class="el" href="structPosSensorReading.html">PosSensorReading</a> *lut, size_t size)</td></tr>
-<tr class="memdesc:a1c89f99d4d0c96f86b31042b78ba9f5f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Smooths interior LUT entries with a symmetric [0.3, 0.4, 0.3] kernel while keeping endpoints unshifted. Returns false if invalid or any entry is all-zero.  <br /></td></tr>
+<tr class="memdesc:a1c89f99d4d0c96f86b31042b78ba9f5f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Smooths interior LUT entries with a symmetric [0.3, 0.4, 0.3] kernel while keeping endpoints unshifted. Returns false if invalid, mismatched sensor counts, or any entry is all-zero.  <br /></td></tr>
+<tr class="memitem:a108b8ef2a73fcf5c941212a15ccf6f0e" id="r_a108b8ef2a73fcf5c941212a15ccf6f0e"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacePosSensorMath.html#a108b8ef2a73fcf5c941212a15ccf6f0e">PosSensorMath::packLUT</a> (const <a class="el" href="structPosSensorReading.html">PosSensorReading</a> *lut, size_t lutEntries, uint8_t sensorCount, uint8_t *outBuf, size_t outBufSize)</td></tr>
+<tr class="memdesc:a108b8ef2a73fcf5c941212a15ccf6f0e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Packs a validated LUT into a compact NVS buffer (1-byte sensorCount + active MagAxisPairs).  <br /></td></tr>
+<tr class="memitem:a6010f27ba741bc6d24de3a8ace1d7e97" id="r_a6010f27ba741bc6d24de3a8ace1d7e97"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacePosSensorMath.html#a6010f27ba741bc6d24de3a8ace1d7e97">PosSensorMath::unpackLUT</a> (const uint8_t *inBuf, size_t inBufSize, uint8_t expectedSensorCount, <a class="el" href="structPosSensorReading.html">PosSensorReading</a> *lut, size_t lutEntries)</td></tr>
+<tr class="memdesc:a6010f27ba741bc6d24de3a8ace1d7e97"><td class="mdescLeft">&#160;</td><td class="mdescRight">Unpacks and validates every entry of a compact NVS LUT buffer into lut[0..lutEntries-1].  <br /></td></tr>
 <tr class="memitem:a84c2f4060c1239317d4d171ab868c02b" id="r_a84c2f4060c1239317d4d171ab868c02b"><td class="memItemLeft" align="right" valign="top">std::optional&lt; float &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacePosSensorMath.html#a84c2f4060c1239317d4d171ab868c02b">PosSensorMath::interpolateLUTPosition</a> (const <a class="el" href="structPosSensorReading.html">PosSensorReading</a> *lut, size_t size, const <a class="el" href="structPosSensorReading.html">PosSensorReading</a> &amp;sample)</td></tr>
-<tr class="memdesc:a84c2f4060c1239317d4d171ab868c02b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Estimates plunger position from a LUT using nearest-point lookup followed by clamped orthogonal projection onto adjacent LUT segments in soft-normalized per-sensor 2D vector space f(b) = b / (||b|| + R0) for radial/thermal robustness.  <br /></td></tr>
+<tr class="memdesc:a84c2f4060c1239317d4d171ab868c02b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Estimates plunger position from an N-sensor LUT (N = 2 or 3) using nearest-point lookup followed by clamped orthogonal projection onto adjacent LUT segments in soft-normalized per-sensor 2D vector space f(b) = b / (||b|| + R0) for radial/thermal robustness.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>

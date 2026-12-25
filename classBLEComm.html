@@ -99,7 +99,7 @@ Collaboration diagram for BLEComm:</div>
 <div class="center"><img src="classBLEComm__coll__graph.png" border="0" usemap="#aBLEComm_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="aBLEComm_coll__map" id="aBLEComm_coll__map">
 <area shape="rect" title=" " alt="" coords="25,106,114,134"/>
-<area shape="rect" href="classEventDispatcher.html" title="Class responsible for dispatching events to registered listeners." alt="" coords="5,5,134,33"/>
+<area shape="rect" href="classEventDispatcher.html" title="Peer&#45;to&#45;peer typed event bus for inter&#45;service coordination." alt="" coords="5,5,134,33"/>
 <area shape="poly" title=" " alt="" coords="72,47,72,106,67,105,67,50"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
@@ -977,9 +977,9 @@ Here is the caller graph for this function:</div>
 <div class="line">    .passkey_confirm = <a class="code hl_function" href="#abd6839eb62d6f63cdc9ebe9a6ec17bf6">passkeyConfirm</a>,</div>
 <div class="line">    .cancel = <a class="code hl_function" href="#a9b65a891b9767491bdd511806347bfbc">authCancel</a>,</div>
 <div class="line">}</div>
-<div class="ttc" id="aclassBLEComm_html_a52137ade331a4227c2cd20c3ffa98237"><div class="ttname"><a href="#a52137ade331a4227c2cd20c3ffa98237">BLEComm::passkeyDisplay</a></div><div class="ttdeci">static void passkeyDisplay(struct bt_conn *conn, unsigned int passkey)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:329</div></div>
-<div class="ttc" id="aclassBLEComm_html_a9b65a891b9767491bdd511806347bfbc"><div class="ttname"><a href="#a9b65a891b9767491bdd511806347bfbc">BLEComm::authCancel</a></div><div class="ttdeci">static void authCancel(struct bt_conn *conn)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:306</div></div>
-<div class="ttc" id="aclassBLEComm_html_abd6839eb62d6f63cdc9ebe9a6ec17bf6"><div class="ttname"><a href="#abd6839eb62d6f63cdc9ebe9a6ec17bf6">BLEComm::passkeyConfirm</a></div><div class="ttdeci">static void passkeyConfirm(struct bt_conn *conn, unsigned int passkey)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:315</div></div>
+<div class="ttc" id="aclassBLEComm_html_a52137ade331a4227c2cd20c3ffa98237"><div class="ttname"><a href="#a52137ade331a4227c2cd20c3ffa98237">BLEComm::passkeyDisplay</a></div><div class="ttdeci">static void passkeyDisplay(struct bt_conn *conn, unsigned int passkey)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:332</div></div>
+<div class="ttc" id="aclassBLEComm_html_a9b65a891b9767491bdd511806347bfbc"><div class="ttname"><a href="#a9b65a891b9767491bdd511806347bfbc">BLEComm::authCancel</a></div><div class="ttdeci">static void authCancel(struct bt_conn *conn)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:309</div></div>
+<div class="ttc" id="aclassBLEComm_html_abd6839eb62d6f63cdc9ebe9a6ec17bf6"><div class="ttname"><a href="#abd6839eb62d6f63cdc9ebe9a6ec17bf6">BLEComm::passkeyConfirm</a></div><div class="ttdeci">static void passkeyConfirm(struct bt_conn *conn, unsigned int passkey)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:318</div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1006,8 +1006,8 @@ Here is the caller graph for this function:</div>
 <div class="line">    .pairing_complete = <a class="code hl_function" href="#afb134d3a739de32d47fc9fa5ea287149">pairingComplete</a>,</div>
 <div class="line">    .pairing_failed = <a class="code hl_function" href="#a54d712becbf6ed129f04b6b5933de0cc">pairingFailed</a>,</div>
 <div class="line">}</div>
-<div class="ttc" id="aclassBLEComm_html_a54d712becbf6ed129f04b6b5933de0cc"><div class="ttname"><a href="#a54d712becbf6ed129f04b6b5933de0cc">BLEComm::pairingFailed</a></div><div class="ttdeci">static void pairingFailed(struct bt_conn *conn, enum bt_security_err reason)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:343</div></div>
-<div class="ttc" id="aclassBLEComm_html_afb134d3a739de32d47fc9fa5ea287149"><div class="ttname"><a href="#afb134d3a739de32d47fc9fa5ea287149">BLEComm::pairingComplete</a></div><div class="ttdeci">static void pairingComplete(struct bt_conn *conn, bool bonded)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:338</div></div>
+<div class="ttc" id="aclassBLEComm_html_a54d712becbf6ed129f04b6b5933de0cc"><div class="ttname"><a href="#a54d712becbf6ed129f04b6b5933de0cc">BLEComm::pairingFailed</a></div><div class="ttdeci">static void pairingFailed(struct bt_conn *conn, enum bt_security_err reason)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:346</div></div>
+<div class="ttc" id="aclassBLEComm_html_afb134d3a739de32d47fc9fa5ea287149"><div class="ttname"><a href="#afb134d3a739de32d47fc9fa5ea287149">BLEComm::pairingComplete</a></div><div class="ttdeci">static void pairingComplete(struct bt_conn *conn, bool bonded)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:341</div></div>
 </div><!-- fragment -->
 </div>
 </div>

@@ -1,0 +1,52 @@
+<map id="PosSensorMath::isValidReading" name="PosSensorMath::isValidReading">
+<area shape="rect" id="Node000001" title="Validates sensorCount (1..MAX_SENSORS) and checks all active X/Z channels are &lt;= SCALED_MAX." alt="" coords="733,549,959,577"/>
+<area shape="rect" id="Node000002" href="$namespacePosSensorMath.html#a84c2f4060c1239317d4d171ab868c02b" title="Estimates plunger position from an N&#45;sensor LUT (N = 2 or 3) using nearest&#45;point lookup followed by c..." alt="" coords="484,232,684,276"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="820,538,603,279,605,274,826,537"/>
+<area shape="rect" id="Node000012" href="$namespacePosSensorMath.html#a108b8ef2a73fcf5c941212a15ccf6f0e" title="Packs a validated LUT into a compact NVS buffer (1&#45;byte sensorCount + active MagAxisPairs)." alt="" coords="491,601,676,629"/>
+<area shape="poly" id="edge11_Node000001_Node000012" title=" " alt="" coords="755,581,658,603,657,598,760,580"/>
+<area shape="rect" id="Node000014" href="$classPosSensor.html#a0bcc19af11c61e2b6b079e3a63687a20" title="Stores a validated sensor reading in the lookup table (LUT)." alt="" coords="5,541,187,586"/>
+<area shape="poly" id="edge21_Node000001_Node000014" title=" " alt="" coords="772,546,669,526,534,508,461,502,385,500,309,504,235,514,189,526,147,542,144,538,187,521,234,509,309,499,385,495,461,497,535,502,670,521,778,545"/>
+<area shape="rect" id="Node000016" href="$classPosSensor.html#ad68c2d1bcc6d1d72252af77f2d1ffe1c" title="Reads all configured collinear magnetic sensors (counted via Devicetree) and returns the scaled 0...." alt="" coords="486,80,682,108"/>
+<area shape="poly" id="edge15_Node000001_Node000016" title=" " alt="" coords="832,534,774,397,732,308,683,221,637,157,598,111,599,105,642,154,688,218,737,305,779,395,837,535"/>
+<area shape="rect" id="Node000017" href="$namespacePosSensorMath.html#a1c89f99d4d0c96f86b31042b78ba9f5f" title="Smooths interior LUT entries with a symmetric [0.3, 0.4, 0.3] kernel while keeping endpoints unshifte..." alt="" coords="482,549,685,577"/>
+<area shape="poly" id="edge17_Node000001_Node000017" title=" " alt="" coords="715,564,686,566,686,561,721,563"/>
+<area shape="rect" id="Node000020" href="$tst__PosSensorMath_8cpp.html#a783feee7d34b58f5a16943f1a8caf412" title=" " alt="" coords="557,653,610,681"/>
+<area shape="poly" id="edge22_Node000001_Node000020" title=" " alt="" coords="808,584,750,616,686,643,612,664,610,659,684,638,748,611,803,586"/>
+<area shape="rect" id="Node000021" href="$namespacePosSensorMath.html#a6010f27ba741bc6d24de3a8ace1d7e97" title="Unpacks and validates every entry of a compact NVS LUT buffer into lut[0..lutEntries&#45;1]." alt="" coords="483,705,684,733"/>
+<area shape="poly" id="edge23_Node000001_Node000021" title=" " alt="" coords="823,587,764,643,726,671,687,695,655,707,654,702,684,690,723,667,760,639,818,590"/>
+<area shape="rect" id="Node000003" href="$classPosSensor.html#a4256a6198bf7a2fbb207578fb007f4dd" title=" " alt="" coords="250,5,419,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="553,220,480,121,459,80,450,64,432,48,412,36,411,31,436,44,454,61,464,78,484,118,558,219"/>
+<area shape="rect" id="Node000004" href="$tst__PosSensorMath_8cpp.html#a4d7c6380c2283442524e1d15d877c45a" title=" " alt="" coords="308,421,361,449"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="560,287,507,352,473,384,435,411,398,427,363,434,360,430,396,421,433,406,470,380,504,348,556,290"/>
+<area shape="rect" id="Node000005" href="$tst__PosSensorMath_8cpp.html#a9a0a4e7bee69bf72c0a3694d7a717a43" title=" " alt="" coords="308,57,361,85"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="555,219,504,158,470,127,433,100,396,85,362,77,360,72,398,80,435,96,473,123,508,155,561,219"/>
+<area shape="rect" id="Node000006" href="$tst__PosSensorMath_8cpp.html#a825e9871c8b91c64955102577fdabf80" title=" " alt="" coords="308,109,361,137"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="542,222,492,186,433,152,396,139,363,130,361,125,397,134,435,147,495,182,547,221"/>
+<area shape="rect" id="Node000007" href="$tst__PosSensorMath_8cpp.html#ade7e02d6a4e505ad611779ce55ed4201" title=" " alt="" coords="308,161,361,189"/>
+<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="504,227,433,204,362,184,361,179,435,199,509,225"/>
+<area shape="rect" id="Node000008" href="$tst__PosSensorMath_8cpp.html#ab076ce5eb28ba8066f87ef977781270d" title=" " alt="" coords="308,213,361,241"/>
+<area shape="poly" id="edge7_Node000002_Node000008" title=" " alt="" coords="466,243,362,233,361,227,470,240"/>
+<area shape="rect" id="Node000009" href="$tst__PosSensorMath_8cpp.html#ace85315345238eea790ddcfb3189c526" title=" " alt="" coords="308,265,361,293"/>
+<area shape="poly" id="edge8_Node000002_Node000009" title=" " alt="" coords="466,267,363,279,360,274,470,264"/>
+<area shape="rect" id="Node000010" href="$tst__PosSensorMath_8cpp.html#aa5c788af16a2a37053ab8adb13ce7f5d" title=" " alt="" coords="308,317,361,345"/>
+<area shape="poly" id="edge9_Node000002_Node000010" title=" " alt="" coords="501,283,435,307,363,327,360,322,433,302,506,280"/>
+<area shape="rect" id="Node000011" href="$tst__PosSensorMath_8cpp.html#ab5425746732943c08b6239ee98f0cc25" title=" " alt="" coords="308,369,361,397"/>
+<area shape="poly" id="edge10_Node000002_Node000011" title=" " alt="" coords="542,288,495,325,435,359,397,373,363,381,360,376,396,368,433,354,492,320,546,284"/>
+<area shape="rect" id="Node000013" href="$classPosSensor.html#aee09fe1db48f2f5cb912401bca94fccb" title=" " alt="" coords="235,627,434,654"/>
+<area shape="poly" id="edge12_Node000012_Node000013" title=" " alt="" coords="473,627,435,633,434,628,478,626"/>
+<area shape="rect" id="Node000015" href="$tst__PosSensorMath_8cpp.html#a1c5795e3d7604ecebab74edfafa44f94" title=" " alt="" coords="308,679,361,706"/>
+<area shape="poly" id="edge14_Node000012_Node000015" title=" " alt="" coords="508,633,483,644,435,668,362,690,361,684,433,663,481,639,503,635"/>
+<area shape="poly" id="edge13_Node000013_Node000014" title=" " alt="" coords="260,623,234,616,156,589,156,583,235,611,265,622"/>
+<area shape="poly" id="edge16_Node000016_Node000003" title=" " alt="" coords="523,76,433,48,392,36,390,31,435,43,528,74"/>
+<area shape="poly" id="edge18_Node000017_Node000013" title=" " alt="" coords="503,583,483,592,435,616,397,629,396,623,433,611,481,587,508,581"/>
+<area shape="rect" id="Node000018" href="$tst__PosSensorMath_8cpp.html#a5a597e774896d68527482bb0dd09337b" title=" " alt="" coords="308,575,361,602"/>
+<area shape="poly" id="edge19_Node000017_Node000018" title=" " alt="" coords="464,576,362,588,361,583,469,574"/>
+<area shape="rect" id="Node000019" href="$tst__PosSensorMath_8cpp.html#ae9264b960ad2b40256788ce39a34fc9c" title=" " alt="" coords="308,523,361,550"/>
+<area shape="poly" id="edge20_Node000017_Node000019" title=" " alt="" coords="464,551,362,542,361,537,469,550"/>
+<area shape="poly" id="edge27_Node000021_Node000015" title=" " alt="" coords="465,707,361,698,361,693,470,706"/>
+<area shape="rect" id="Node000022" href="$classPosSensor.html#a4ec76d4af1371ebd1d8996d231497807" title=" " alt="" coords="264,731,405,758"/>
+<area shape="poly" id="edge24_Node000021_Node000022" title=" " alt="" coords="470,731,406,740,405,735,464,731"/>
+<area shape="rect" id="Node000023" href="$classPosSensor.html#a3d50a571d6460c2aca1dfd63a7e8e38b" title=" " alt="" coords="14,731,178,758"/>
+<area shape="poly" id="edge25_Node000022_Node000023" title=" " alt="" coords="246,745,178,747,178,742,251,744"/>
+<area shape="poly" id="edge26_Node000023_Node000023" title=" " alt="" coords="135,715,123,712,96,709,71,711,57,716,54,721,60,730,55,730,49,722,54,712,70,706,96,704,124,707,141,715"/>
+</map>

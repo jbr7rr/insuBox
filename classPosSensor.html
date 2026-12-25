@@ -121,11 +121,17 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a03e6f93cc3bd869336f4cee2786d5ffc" id="r_a03e6f93cc3bd869336f4cee2786d5ffc"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a03e6f93cc3bd869336f4cee2786d5ffc">isCalibrated</a> () const override</td></tr>
 <tr class="memitem:a4256a6198bf7a2fbb207578fb007f4dd" id="r_a4256a6198bf7a2fbb207578fb007f4dd"><td class="memItemLeft" align="right" valign="top">std::optional&lt; float &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4256a6198bf7a2fbb207578fb007f4dd">getPosition</a> () const override</td></tr>
 <tr class="memitem:ad68c2d1bcc6d1d72252af77f2d1ffe1c" id="r_ad68c2d1bcc6d1d72252af77f2d1ffe1c"><td class="memItemLeft" align="right" valign="top">std::optional&lt; <a class="el" href="structPosSensorReading.html">PosSensorReading</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad68c2d1bcc6d1d72252af77f2d1ffe1c">readRawValues</a> () const override</td></tr>
-<tr class="memdesc:ad68c2d1bcc6d1d72252af77f2d1ffe1c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads the top and bottom sensors and returns the scaled 0.1 Gauss reading.  <br /></td></tr>
+<tr class="memdesc:ad68c2d1bcc6d1d72252af77f2d1ffe1c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads all configured collinear magnetic sensors (counted via Devicetree) and returns the scaled 0.1 Gauss reading.  <br /></td></tr>
 <tr class="memitem:a0bcc19af11c61e2b6b079e3a63687a20" id="r_a0bcc19af11c61e2b6b079e3a63687a20"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0bcc19af11c61e2b6b079e3a63687a20">storePositionToLUT</a> (int position, const <a class="el" href="structPosSensorReading.html">PosSensorReading</a> &amp;reading) override</td></tr>
 <tr class="memdesc:a0bcc19af11c61e2b6b079e3a63687a20"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stores a validated sensor reading in the lookup table (LUT).  <br /></td></tr>
 <tr class="inherit_header pub_methods_classIPosSensor"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classIPosSensor')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="classIPosSensor.html">IPosSensor</a></td></tr>
 <tr class="memitem:ad5d669daf19e8146cf69bf304ffbbc6d inherit pub_methods_classIPosSensor" id="r_ad5d669daf19e8146cf69bf304ffbbc6d"><td class="memItemLeft" align="right" valign="top">virtual&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classIPosSensor.html#ad5d669daf19e8146cf69bf304ffbbc6d">~IPosSensor</a> ()=default</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
+Static Public Attributes</h2></td></tr>
+<tr class="memitem:a21f627cc14b0a558d464ab1dee6ee929" id="r_a21f627cc14b0a558d464ab1dee6ee929"><td class="memItemLeft" align="right" valign="top">static constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a21f627cc14b0a558d464ab1dee6ee929">SENSOR_COUNT</a> = DT_PROP_LEN(<a class="el" href="PosSensor_8h.html#afae6103f2282fb8f53ee79cc61a00ac5">IB_POS_SENSOR_NODE</a>, sensors)</td></tr>
+<tr class="memitem:aafdbce8627f410efcccac95d565d0e39" id="r_aafdbce8627f410efcccac95d565d0e39"><td class="memItemLeft" align="right" valign="top">static constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aafdbce8627f410efcccac95d565d0e39">LUT_ENTRIES</a> = CONFIG_IB_PUMP_RESERVOIR_VOLUME + 1</td></tr>
+<tr class="memitem:a0bd6a2a60ad64a61df762d228ea19aac" id="r_a0bd6a2a60ad64a61df762d228ea19aac"><td class="memItemLeft" align="right" valign="top">static constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0bd6a2a60ad64a61df762d228ea19aac">PACKED_LUT_BYTES</a> = <a class="el" href="namespacePosSensorMath.html#ad25dec48c7b294932cc34f720553a7cd">PosSensorMath::packedLutByteSize</a>(<a class="el" href="#aafdbce8627f410efcccac95d565d0e39">LUT_ENTRIES</a>, <a class="el" href="#a21f627cc14b0a558d464ab1dee6ee929">SENSOR_COUNT</a>)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-methods" class="groupheader"><a id="pri-methods" name="pri-methods"></a>
 Private Member Functions</h2></td></tr>
@@ -134,9 +140,8 @@ Private Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-attribs" class="groupheader"><a id="pri-attribs" name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
-<tr class="memitem:a824b9b25383fede4496180bff99caff4" id="r_a824b9b25383fede4496180bff99caff4"><td class="memItemLeft" align="right" valign="top">const struct device *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a824b9b25383fede4496180bff99caff4">mTopSensor</a> = DEVICE_DT_GET(DT_ALIAS(mag_top))</td></tr>
-<tr class="memitem:a9c5c5677bf411a258c99b707c7fd1e36" id="r_a9c5c5677bf411a258c99b707c7fd1e36"><td class="memItemLeft" align="right" valign="top">const struct device *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9c5c5677bf411a258c99b707c7fd1e36">mBottomSensor</a> = DEVICE_DT_GET(DT_ALIAS(mag_bottom))</td></tr>
-<tr class="memitem:ac6a7faa7dfed52818c3eafe38b363efd" id="r_ac6a7faa7dfed52818c3eafe38b363efd"><td class="memItemLeft" align="right" valign="top">std::array&lt; <a class="el" href="structPosSensorReading.html">PosSensorReading</a>, CONFIG_IB_PUMP_RESERVOIR_VOLUME+1 &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac6a7faa7dfed52818c3eafe38b363efd">mSensorLUT</a> = {}</td></tr>
+<tr class="memitem:a6ca2a7d0d22bea22580574e1b888a57d" id="r_a6ca2a7d0d22bea22580574e1b888a57d"><td class="memItemLeft" align="right" valign="top">std::array&lt; const struct device *, <a class="el" href="#a21f627cc14b0a558d464ab1dee6ee929">SENSOR_COUNT</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6ca2a7d0d22bea22580574e1b888a57d">mSensors</a></td></tr>
+<tr class="memitem:a3d8b355a33b8a0a400c07d93c9249754" id="r_a3d8b355a33b8a0a400c07d93c9249754"><td class="memItemLeft" align="right" valign="top">std::array&lt; <a class="el" href="structPosSensorReading.html">PosSensorReading</a>, <a class="el" href="#aafdbce8627f410efcccac95d565d0e39">LUT_ENTRIES</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3d8b355a33b8a0a400c07d93c9249754">mSensorLUT</a> = {}</td></tr>
 <tr class="memitem:af48da739ed75d9b48e5e5009253147d9" id="r_af48da739ed75d9b48e5e5009253147d9"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af48da739ed75d9b48e5e5009253147d9">mLUTReady</a> = false</td></tr>
 </table>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
@@ -359,8 +364,8 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p>Reads the top and bottom sensors and returns the scaled 0.1 Gauss reading. </p>
-<dl class="section return"><dt>Returns</dt><dd>Scaled reading on success, std::nullopt if either sensor fails. </dd></dl>
+<p>Reads all configured collinear magnetic sensors (counted via Devicetree) and returns the scaled 0.1 Gauss reading. </p>
+<dl class="section return"><dt>Returns</dt><dd>Scaled reading on success, std::nullopt if any sensor fails. </dd></dl>
 
 <p>Implements <a class="el" href="classIPosSensor.html#a322914661b9cfc0e65640d613513b287">IPosSensor</a>.</p>
 <div class="dynheader">
@@ -368,7 +373,7 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classPosSensor_ad68c2d1bcc6d1d72252af77f2d1ffe1c_icgraph.png" border="0" usemap="#aclassPosSensor_ad68c2d1bcc6d1d72252af77f2d1ffe1c_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassPosSensor_ad68c2d1bcc6d1d72252af77f2d1ffe1c_icgraph" id="aclassPosSensor_ad68c2d1bcc6d1d72252af77f2d1ffe1c_icgraph">
-<area shape="rect" title="Reads the top and bottom sensors and returns the scaled 0.1 Gauss reading." alt="" coords="223,5,419,33"/>
+<area shape="rect" title="Reads all configured collinear magnetic sensors (counted via Devicetree) and returns the scaled 0...." alt="" coords="223,5,419,33"/>
 <area shape="rect" href="classPosSensor.html#a4256a6198bf7a2fbb207578fb007f4dd" title=" " alt="" coords="5,5,175,33"/>
 <area shape="poly" title=" " alt="" coords="204,19,175,22,175,17,210,19"/>
 </map>
@@ -418,8 +423,8 @@ Here is the caller graph for this function:</div>
 </div>
 </div>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
-<a id="a9c5c5677bf411a258c99b707c7fd1e36" name="a9c5c5677bf411a258c99b707c7fd1e36"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9c5c5677bf411a258c99b707c7fd1e36">&#9670;&#160;</a></span>mBottomSensor</h2>
+<a id="aafdbce8627f410efcccac95d565d0e39" name="aafdbce8627f410efcccac95d565d0e39"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aafdbce8627f410efcccac95d565d0e39">&#9670;&#160;</a></span>LUT_ENTRIES</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -428,12 +433,12 @@ Here is the caller graph for this function:</div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">const struct device* PosSensor::mBottomSensor = DEVICE_DT_GET(DT_ALIAS(mag_bottom))</td>
+          <td class="memname">size_t PosSensor::LUT_ENTRIES = CONFIG_IB_PUMP_RESERVOIR_VOLUME + 1</td>
         </tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
@@ -462,8 +467,8 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
-<a id="ac6a7faa7dfed52818c3eafe38b363efd" name="ac6a7faa7dfed52818c3eafe38b363efd"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac6a7faa7dfed52818c3eafe38b363efd">&#9670;&#160;</a></span>mSensorLUT</h2>
+<a id="a3d8b355a33b8a0a400c07d93c9249754" name="a3d8b355a33b8a0a400c07d93c9249754"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3d8b355a33b8a0a400c07d93c9249754">&#9670;&#160;</a></span>mSensorLUT</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -472,7 +477,7 @@ Here is the caller graph for this function:</div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">std::array&lt;<a class="el" href="structPosSensorReading.html">PosSensorReading</a>, CONFIG_IB_PUMP_RESERVOIR_VOLUME + 1&gt; PosSensor::mSensorLUT = {}</td>
+          <td class="memname">std::array&lt;<a class="el" href="structPosSensorReading.html">PosSensorReading</a>, <a class="el" href="#aafdbce8627f410efcccac95d565d0e39">LUT_ENTRIES</a>&gt; PosSensor::mSensorLUT = {}</td>
         </tr>
       </table>
   </td>
@@ -484,8 +489,8 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
-<a id="a824b9b25383fede4496180bff99caff4" name="a824b9b25383fede4496180bff99caff4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a824b9b25383fede4496180bff99caff4">&#9670;&#160;</a></span>mTopSensor</h2>
+<a id="a6ca2a7d0d22bea22580574e1b888a57d" name="a6ca2a7d0d22bea22580574e1b888a57d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6ca2a7d0d22bea22580574e1b888a57d">&#9670;&#160;</a></span>mSensors</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -494,12 +499,61 @@ Here is the caller graph for this function:</div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">const struct device* PosSensor::mTopSensor = DEVICE_DT_GET(DT_ALIAS(mag_top))</td>
+          <td class="memname">std::array&lt;const struct device *, <a class="el" href="#a21f627cc14b0a558d464ab1dee6ee929">SENSOR_COUNT</a>&gt; PosSensor::mSensors</td>
         </tr>
       </table>
   </td>
   <td class="mlabels-right">
 <span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<b>Initial value:</b><div class="fragment"><div class="line">= {</div>
+<div class="line">        DT_FOREACH_PROP_ELEM_SEP(<a class="code hl_define" href="PosSensor_8h.html#afae6103f2282fb8f53ee79cc61a00ac5">IB_POS_SENSOR_NODE</a>, sensors, <a class="code hl_define" href="PosSensor_8h.html#a37d1399765ada7182a06b62ba7c50d97">IB_POS_SENSOR_DEV</a>, (, )),</div>
+<div class="line">    }</div>
+<div class="ttc" id="aPosSensor_8h_html_a37d1399765ada7182a06b62ba7c50d97"><div class="ttname"><a href="PosSensor_8h.html#a37d1399765ada7182a06b62ba7c50d97">IB_POS_SENSOR_DEV</a></div><div class="ttdeci">#define IB_POS_SENSOR_DEV(node_id, prop, idx)</div><div class="ttdef"><b>Definition</b> PosSensor.h:15</div></div>
+<div class="ttc" id="aPosSensor_8h_html_afae6103f2282fb8f53ee79cc61a00ac5"><div class="ttname"><a href="PosSensor_8h.html#afae6103f2282fb8f53ee79cc61a00ac5">IB_POS_SENSOR_NODE</a></div><div class="ttdeci">#define IB_POS_SENSOR_NODE</div><div class="ttdef"><b>Definition</b> PosSensor.h:14</div></div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="a0bd6a2a60ad64a61df762d228ea19aac" name="a0bd6a2a60ad64a61df762d228ea19aac"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0bd6a2a60ad64a61df762d228ea19aac">&#9670;&#160;</a></span>PACKED_LUT_BYTES</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">size_t PosSensor::PACKED_LUT_BYTES = <a class="el" href="namespacePosSensorMath.html#ad25dec48c7b294932cc34f720553a7cd">PosSensorMath::packedLutByteSize</a>(<a class="el" href="#aafdbce8627f410efcccac95d565d0e39">LUT_ENTRIES</a>, <a class="el" href="#a21f627cc14b0a558d464ab1dee6ee929">SENSOR_COUNT</a>)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a21f627cc14b0a558d464ab1dee6ee929" name="a21f627cc14b0a558d464ab1dee6ee929"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a21f627cc14b0a558d464ab1dee6ee929">&#9670;&#160;</a></span>SENSOR_COUNT</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">size_t PosSensor::SENSOR_COUNT = DT_PROP_LEN(<a class="el" href="PosSensor_8h.html#afae6103f2282fb8f53ee79cc61a00ac5">IB_POS_SENSOR_NODE</a>, sensors)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">

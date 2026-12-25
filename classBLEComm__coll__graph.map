@@ -1,5 +1,5 @@
 <map id="BLEComm" name="BLEComm">
 <area shape="rect" id="Node000001" title=" " alt="" coords="25,106,114,134"/>
-<area shape="rect" id="Node000002" href="$classEventDispatcher.html" title="Class responsible for dispatching events to registered listeners." alt="" coords="5,5,134,33"/>
+<area shape="rect" id="Node000002" href="$classEventDispatcher.html" title="Peer&#45;to&#45;peer typed event bus for inter&#45;service coordination." alt="" coords="5,5,134,33"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="72,47,72,106,67,105,67,50"/>
 </map>

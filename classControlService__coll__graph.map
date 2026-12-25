@@ -1,6 +1,6 @@
 <map id="ControlService" name="ControlService">
 <area shape="rect" id="Node000001" title=" " alt="" coords="97,106,213,134"/>
-<area shape="rect" id="Node000002" href="$classEventDispatcher.html" title="Class responsible for dispatching events to registered listeners." alt="" coords="5,5,134,33"/>
+<area shape="rect" id="Node000002" href="$classEventDispatcher.html" title="Peer&#45;to&#45;peer typed event bus for inter&#45;service coordination." alt="" coords="5,5,134,33"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="91,43,123,80,145,106,140,105,119,84,89,47"/>
 <area shape="rect" id="Node000003" href="$classIInsulinDeliveryDevice.html" title=" " alt="" coords="157,5,326,33"/>
 <area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="235,46,214,84,183,108,180,103,210,80,230,49"/>

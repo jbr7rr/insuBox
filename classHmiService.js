@@ -12,6 +12,7 @@ var classHmiService =
     [ "primeRequest", "classHmiService.html#a9658428996f450bac5a12e640323504e", null ],
     [ "retractRequest", "classHmiService.html#a2808211713b9fef64c20b38cc85a4b15", null ],
     [ "stopBolusRequest", "classHmiService.html#a54956d3eabd768c952cbe5e614a391ec", null ],
+    [ "subscribeEvents", "classHmiService.html#ae2cf0fd84cd19608aafd1d343afca1fd", null ],
     [ "userBtPairingResponse", "classHmiService.html#a1be5bc0c3202dd6be5b0660cce13bc99", null ],
     [ "mBolusProgressUpdateTask", "classHmiService.html#acc1417ab9c792eb00d1fddd505dd8101", null ],
     [ "mBtBluetoothStateChangedTask", "classHmiService.html#ac44101c1087b9026f29ba796b0578797", null ],

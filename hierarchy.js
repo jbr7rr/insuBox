@@ -57,6 +57,7 @@ var hierarchy =
       [ "CounterStepTimer", "classCounterStepTimer.html", null ],
       [ "FakeStepTimer", "classFakeStepTimer.html", null ]
     ] ],
+    [ "MagAxisPair", "structMagAxisPair.html", null ],
     [ "Motor", "classMotor.html", null ],
     [ "HmiService::PassKeyDisplayTask", "structHmiService_1_1PassKeyDisplayTask.html", null ],
     [ "PosSensorReading", "structPosSensorReading.html", null ],

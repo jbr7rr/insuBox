@@ -8,5 +8,6 @@ var searchData=
   ['lastpwmpulsens_5',['lastPwmPulseNs',['../structFakeStepperDriver_1_1State.html#af8fce44b1df08e486366ce894e2bee2a',1,'FakeStepperDriver::State']]],
   ['laststarttimestampms_6',['lastStartTimestampMs',['../structFakeStepTimer_1_1State.html#ae47f21c504813ba9bc96857b25de7465',1,'FakeStepTimer::State']]],
   ['logo_5fflat_5fdispl_7',['logo_flat_displ',['../logo__flat__displ_8c.html#a3b8ed2fc79f6afb0442c6986f9d46e26',1,'logo_flat_displ:&#160;logo_flat_displ.c'],['../InsuBoxHmiDevice_8cpp.html#a3b8ed2fc79f6afb0442c6986f9d46e26',1,'logo_flat_displ:&#160;logo_flat_displ.c']]],
-  ['logo_5fflat_5fdispl_5fmap_8',['logo_flat_displ_map',['../logo__flat__displ_8c.html#ab610230ae1d8f884c67a887350ff95fc',1,'logo_flat_displ_map:&#160;logo_flat_displ.c'],['../InsuBoxHmiDevice_8cpp.html#afc6f66cf6dbf4031e8d2515cb5178e2f',1,'logo_flat_displ_map:&#160;logo_flat_displ.c']]]
+  ['logo_5fflat_5fdispl_5fmap_8',['logo_flat_displ_map',['../logo__flat__displ_8c.html#ab610230ae1d8f884c67a887350ff95fc',1,'logo_flat_displ_map:&#160;logo_flat_displ.c'],['../InsuBoxHmiDevice_8cpp.html#afc6f66cf6dbf4031e8d2515cb5178e2f',1,'logo_flat_displ_map:&#160;logo_flat_displ.c']]],
+  ['lut_5fentries_9',['LUT_ENTRIES',['../classPosSensor.html#aafdbce8627f410efcccac95d565d0e39',1,'PosSensor']]]
 ];

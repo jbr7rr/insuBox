@@ -2,6 +2,6 @@
 <area shape="rect" id="Node000001" title=" " alt="" coords="54,123,302,151"/>
 <area shape="rect" id="Node000002" title=" " alt="" coords="5,5,177,50"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="119,60,170,122,165,123,117,64"/>
-<area shape="rect" id="Node000003" href="$classEventDispatcher.html" title="Class responsible for dispatching events to registered listeners." alt="" coords="200,14,328,42"/>
+<area shape="rect" id="Node000003" href="$classEventDispatcher.html" title="Peer&#45;to&#45;peer typed event bus for inter&#45;service coordination." alt="" coords="200,14,328,42"/>
 <area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="247,53,190,124,187,120,242,54"/>
 </map>

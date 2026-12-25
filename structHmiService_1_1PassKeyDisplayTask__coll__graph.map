@@ -9,7 +9,7 @@
 <area shape="poly" id="edge9_Node000007_Node000002" title=" " alt="" coords="584,163,626,172,720,188,814,202,840,209,835,209,814,207,719,193,624,178,584,168"/>
 <area shape="rect" id="Node000003" href="$classIHmiCallback.html" title=" " alt="" coords="69,131,177,159"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="193,143,474,145,471,149,193,148"/>
-<area shape="rect" id="Node000004" href="$classEventDispatcher.html" title="Class responsible for dispatching events to registered listeners." alt="" coords="59,183,187,211"/>
+<area shape="rect" id="Node000004" href="$classEventDispatcher.html" title="Peer&#45;to&#45;peer typed event bus for inter&#45;service coordination." alt="" coords="59,183,187,211"/>
 <area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="202,193,305,187,416,174,478,161,473,163,417,179,305,193,203,198"/>
 <area shape="rect" id="Node000005" href="$classIHmiDevice.html" title=" " alt="" coords="74,236,172,264"/>
 <area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="187,251,238,251,296,247,357,238,416,221,442,208,466,192,503,163,508,160,469,196,445,213,418,226,358,243,297,252,238,256,187,256"/>

@@ -128,10 +128,10 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "BLEComm_8cpp.html",
-"Tunes_8h.html#adfbdbc36baee852981842d731e0ccf6daecb22a8a81fc70d5ca897b40e999a027",
-"classInsulinDeliveryDevice.html#a331a5daa5c9fea515380e1e5ab7600f3",
-"functions_vars_f.html",
-"structPumpStatus.html#a84e14302e32e1326572bd1d044a378fe"
+"Tunes_8h.html#adfbdbc36baee852981842d731e0ccf6dadf1dc1809f6f8eab8dd0992cbd8ceffc",
+"classInsulinDeliveryDevice.html#a2d40d7c887012605a98ed6baee2824c9",
+"functions_vars.html",
+"structPosSensorReading.html"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';
