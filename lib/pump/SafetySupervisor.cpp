@@ -105,7 +105,8 @@ bool SafetySupervisor::acknowledgeClockJump(time_t newReferenceTimestamp)
     mClockJumpLatched = false;
     mLastSeenTimestamp = newReferenceTimestamp;
     mLastSeenUptimeSec = mClock.uptimeSeconds();
-    mMinValidTimestamp = std::max(mMinValidTimestamp, newReferenceTimestamp);
+    // Explicit user acknowledgment may lower the minimum valid timestamp (e.g., backward clock correction)
+    mMinValidTimestamp = newReferenceTimestamp;
     return true;
 }
 
@@ -123,6 +124,10 @@ SafetyDecision SafetySupervisor::checkClockAndTimestamp(time_t now)
 
     if (mMinValidTimestamp > 0 && now < mMinValidTimestamp)
     {
+        if (mLastSeenTimestamp > 0)
+        {
+            mClockJumpLatched = true;
+        }
         return reject(SafetyRejectReason::CLOCK_JUMP, AnnunciationType::DATE_TIME_ISSUE);
     }
 

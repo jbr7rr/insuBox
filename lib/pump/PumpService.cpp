@@ -70,6 +70,12 @@ PumpService::PumpService(EventDispatcher &dispatcher, IPumpDevice &pumpDevice, I
         container->service->drainCommands();
     });
 
+    mUsbWork.service = this;
+    k_work_init(&mUsbWork.work, [](struct k_work *work) {
+        auto *container = CONTAINER_OF(work, CommandWorkContainer, work);
+        container->service->handleUsbStateSync();
+    });
+
     mBasalWork.service = this;
     k_work_init_delayable(&mBasalWork.work, [](struct k_work *work) {
         auto *dwork = k_work_delayable_from_work(work);
@@ -86,6 +92,7 @@ PumpService::~PumpService()
 {
     struct k_work_sync sync = {};
     (void)k_work_cancel_delayable_sync(&mBasalWork.work, &sync);
+    (void)k_work_cancel_sync(&mUsbWork.work, &sync);
     (void)k_work_cancel_sync(&mCommandWork.work, &sync);
     k_msgq_purge(&mCommandQueue);
 }
@@ -93,6 +100,7 @@ PumpService::~PumpService()
 void PumpService::flushCommands()
 {
     struct k_work_sync sync = {};
+    (void)k_work_flush(&mUsbWork.work, &sync);
     (void)k_work_flush(&mCommandWork.work, &sync);
 }
 
@@ -104,6 +112,16 @@ void PumpService::enqueueCommand(const ServiceCommand &cmd)
     if (rc != 0)
     {
         LOG_ERR("PumpService command queue full (cmd=%u, rc=%d)", static_cast<unsigned>(cmd.type), rc);
+        float requestedUnits = 0.0f;
+        if (cmd.type == CommandType::BOLUS_REQUEST)
+        {
+            requestedUnits = cmd.payload.bolus.amount;
+        }
+        else if (cmd.type == CommandType::TEMP_BASAL_REQUEST)
+        {
+            requestedUnits = cmd.payload.tempBasal.rateUph;
+        }
+        mDispatcher.dispatch(SafetyRejectionEvent{SafetyRejectReason::PUMP_BUSY, requestedUnits});
         return;
     }
 
@@ -157,11 +175,11 @@ void PumpService::dispatchCommand(const ServiceCommand &cmd)
     case CommandType::SAFETY_LIMITS_UPDATE:
         handleSafetyLimitsUpdate(cmd.payload.safetyLimits);
         break;
-    case CommandType::USB_CONNECTION_STATE:
-        handleUsbConnectionStateChanged(cmd.payload.usbState);
-        break;
     case CommandType::CLOCK_JUMP_ACK:
         handleClockJumpAcknowledge();
+        break;
+    case CommandType::STORAGE_FAULT_RESET:
+        handleStorageFaultReset();
         break;
     default:
         LOG_ERR("Unknown PumpService command type: %u", static_cast<unsigned>(cmd.type));
@@ -219,10 +237,17 @@ void PumpService::subscribeEvents()
     });
     const bool subUsb =
         mDispatcher.subscribe<UsbConnectionStateChanged>([this](const UsbConnectionStateChanged &event) {
-            ServiceCommand cmd{};
-            cmd.type = CommandType::USB_CONNECTION_STATE;
-            cmd.payload.usbState = event;
-            enqueueCommand(cmd);
+            // Update atomic flag immediately so a full command queue can never drop the wear-interlock
+            mUsbConnected.store(event.connected, std::memory_order_release);
+            if (event.connected)
+            {
+                mStopGeneration.fetch_add(1U, std::memory_order_acq_rel);
+            }
+            const int submitRc = k_work_submit_to_queue(&mWorkQueue, &mUsbWork.work);
+            if (submitRc < 0)
+            {
+                LOG_ERR("Failed to submit USB state sync work: %d", submitRc);
+            }
         });
     const bool subClockAck = mDispatcher.subscribe<ClockJumpAcknowledge>([this](const ClockJumpAcknowledge &ack) {
         (void)ack;
@@ -230,9 +255,15 @@ void PumpService::subscribeEvents()
         cmd.type = CommandType::CLOCK_JUMP_ACK;
         enqueueCommand(cmd);
     });
+    const bool subFaultReset = mDispatcher.subscribe<StorageFaultReset>([this](const StorageFaultReset &reset) {
+        (void)reset;
+        ServiceCommand cmd{};
+        cmd.type = CommandType::STORAGE_FAULT_RESET;
+        enqueueCommand(cmd);
+    });
 
     if (!subBolus || !subStop || !subRetract || !subPrime || !subTbr || !subCancelTbr || !subBasalProfile ||
-        !subLimits || !subUsb || !subClockAck)
+        !subLimits || !subUsb || !subClockAck || !subFaultReset)
     {
         LOG_ERR("PumpService failed to subscribe to all pump events");
     }
@@ -242,6 +273,7 @@ void PumpService::init()
 {
     LOG_DBG("Initializing PumpService");
     bool initFailed = false;
+    bool basalClamped = false;
     {
         MutexGuard lock(mMutex);
         const int ledgerRc = mLedger.init();
@@ -251,6 +283,7 @@ void PumpService::init()
             mSafetySupervisor.setFaultLockout(true);
             initFailed = true;
         }
+        basalClamped = mLedger.wasBasalProfileClampedOnInit();
 
         (void)mSafetySupervisor.setLimits(mLedger.getSafetyLimits());
         mSafetySupervisor.seedMinValidTimestamp(mLedger.getNewestDeliveryTimestamp());
@@ -265,6 +298,10 @@ void PumpService::init()
     if (initFailed)
     {
         mDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::SYSTEM_ISSUE, false});
+    }
+    if (basalClamped)
+    {
+        mDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::MAX_DELIVERY, false});
     }
 
     mPumpDevice.init();
@@ -288,6 +325,7 @@ void PumpService::handleBolusRequest(const BolusRequest &request, uint32_t stopG
     bool canceledBeforeStart = false;
     {
         MutexGuard lock(mMutex);
+        mSafetySupervisor.setUsbConnected(mUsbConnected.load(std::memory_order_acquire));
         if (mStopGeneration.load(std::memory_order_acquire) != stopGeneration)
         {
             canceledBeforeStart = true;
@@ -383,6 +421,7 @@ void PumpService::handlePrimeRequest(uint32_t stopGeneration)
     bool canceledBeforeStart = false;
     {
         MutexGuard lock(mMutex);
+        mSafetySupervisor.setUsbConnected(mUsbConnected.load(std::memory_order_acquire));
         if (mStopGeneration.load(std::memory_order_acquire) != stopGeneration)
         {
             canceledBeforeStart = true;
@@ -421,6 +460,7 @@ void PumpService::handleTempBasalRequest(const TempBasalRequest &request)
     SafetyDecision decision{};
     {
         MutexGuard lock(mMutex);
+        mSafetySupervisor.setUsbConnected(mUsbConnected.load(std::memory_order_acquire));
         const time_t now = mClock.now();
         decision = mSafetySupervisor.evaluateTempBasal(request.rateUph, request.durationMinutes, now);
         if (decision.allowed)
@@ -513,13 +553,14 @@ void PumpService::handleSafetyLimitsUpdate(const SafetyLimitsUpdate &update)
     }
 }
 
-void PumpService::handleUsbConnectionStateChanged(const UsbConnectionStateChanged &event)
+void PumpService::handleUsbStateSync()
 {
+    const bool connected = mUsbConnected.load(std::memory_order_acquire);
     bool shouldAbortActive = false;
     {
         MutexGuard lock(mMutex);
-        mSafetySupervisor.setUsbConnected(event.connected);
-        if (event.connected)
+        mSafetySupervisor.setUsbConnected(connected);
+        if (connected)
         {
             const PumpActiveMode mode = mSafetySupervisor.getActiveMode();
             shouldAbortActive = (mode == PumpActiveMode::DELIVERING_BOLUS || mode == PumpActiveMode::DELIVERING_BASAL ||
@@ -531,7 +572,7 @@ void PumpService::handleUsbConnectionStateChanged(const UsbConnectionStateChange
         }
     }
 
-    if (event.connected)
+    if (connected)
     {
         LOG_WRN("USB-C connected: wear interlock engaged");
         if (shouldAbortActive)
@@ -552,6 +593,47 @@ void PumpService::handleClockJumpAcknowledge()
     }
 }
 
+void PumpService::handleStorageFaultReset()
+{
+    SafetyDecision decision{true, SafetyRejectReason::NONE, std::nullopt};
+    bool clearedLockout = false;
+    {
+        MutexGuard lock(mMutex);
+        if (!mSafetySupervisor.isFaulted())
+        {
+            return;
+        }
+        const int rc = mLedger.resetCorruptedState(mClock.now());
+        if (rc != 0)
+        {
+            LOG_ERR("StorageFaultReset failed (%d); remaining in fault lockout", rc);
+            decision = SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE};
+        }
+        else
+        {
+            mSafetySupervisor.setFaultLockout(false);
+            (void)mSafetySupervisor.setLimits(mLedger.getSafetyLimits());
+            (void)mBasalScheduler.setProfile(mLedger.getBasalProfile(), mSafetySupervisor.getLimits().maxBasalRateUph);
+            mBasalScheduler.resetAnchor();
+            const PlungerState &plunger = mLedger.getPlungerState();
+            mSafetySupervisor.setReservoirState(plunger.reservoirAttached, plunger.reservoirKnown,
+                                                plunger.reservoirUnits);
+            mSafetySupervisor.setPrimed(plunger.primed);
+            clearedLockout = true;
+            LOG_WRN("StorageFaultReset succeeded: lockout cleared with safe defaults and 1h hourly-cap guard");
+        }
+    }
+
+    if (!decision.allowed)
+    {
+        emitRejection(decision, 0.0f);
+    }
+    else if (clearedLockout)
+    {
+        mDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::SYSTEM_ISSUE, true});
+    }
+}
+
 void PumpService::tickBasal()
 {
     const uint32_t stopGeneration = mStopGeneration.load(std::memory_order_acquire);
@@ -562,6 +644,7 @@ void PumpService::tickBasal()
 
     {
         MutexGuard lock(mMutex);
+        mSafetySupervisor.setUsbConnected(mUsbConnected.load(std::memory_order_acquire));
         now = mClock.now();
         tickResult = mBasalScheduler.tick(now, mSafetySupervisor.getLimits().maxBasalRateUph);
         if (tickResult.unitsToDeliver > 0.0f)

@@ -65,6 +65,10 @@ struct ClockJumpAcknowledge
 {
 };
 
+struct StorageFaultReset
+{
+};
+
 struct BasalProfileUpdate
 {
     BasalProfile profile{};

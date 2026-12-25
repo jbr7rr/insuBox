@@ -305,14 +305,9 @@ void InsuBoxDevice::onMotorCompleted(float delivered, float position, bool stopp
         }
         LOG_ERR("Motor %s in state %d, returning to IDLE", error ? "error" : "stopped",
                 static_cast<int>(mState.load()));
-        if (mState == State::RETRACTING &&
-            (mRetractState.phase == HomingPhase::SEEK_STOP || mRetractState.phase == HomingPhase::BACKOFF))
-        {
-            mMotor.clearPosition();
-        }
-        mRetractState.phase = HomingPhase::IDLE;
-        mState = State::IDLE;
-        sendPumpStatusUpdate(OperationalState::STANDBY, false);
+        const bool clearPos = (mState == State::RETRACTING && (mRetractState.phase == HomingPhase::SEEK_STOP ||
+                                                               mRetractState.phase == HomingPhase::BACKOFF));
+        exitRetractOrCalToIdle(clearPos);
     }
     else if (mState == State::RETRACTING)
     {
@@ -459,8 +454,7 @@ void InsuBoxDevice::retractTask()
     if (mRetractState.phase != HomingPhase::BACKOFF)
     {
         LOG_ERR("Unexpected retract phase: %d", static_cast<int>(mRetractState.phase));
-        mRetractState.phase = HomingPhase::IDLE;
-        mState = State::IDLE;
+        exitRetractOrCalToIdle();
         return;
     }
 
@@ -477,8 +471,7 @@ void InsuBoxDevice::startRetract()
     {
         LOG_ERR("Invalid state for startRetract: state=%d, phase=%d", static_cast<int>(mState.load()),
                 static_cast<int>(mRetractState.phase));
-        mRetractState.phase = HomingPhase::IDLE;
-        mState = State::IDLE;
+        exitRetractOrCalToIdle();
         return;
     }
 
@@ -504,9 +497,7 @@ void InsuBoxDevice::startRetract()
         if (err != 0)
         {
             LOG_ERR("Failed to start fast retract: %d", err);
-            mRetractState.phase = HomingPhase::IDLE;
-            mState = State::IDLE;
-            sendPumpStatusUpdate(OperationalState::STANDBY, false);
+            exitRetractOrCalToIdle();
         }
         else
         {
@@ -537,8 +528,7 @@ void InsuBoxDevice::stepBottomHoming()
     {
         LOG_ERR("Invalid state for bottom homing: state=%d, phase=%d, maxSteps=%u", static_cast<int>(mState.load()),
                 static_cast<int>(mRetractState.phase), mRetractState.maxSeekSteps);
-        mRetractState.phase = HomingPhase::IDLE;
-        mState = State::IDLE;
+        exitRetractOrCalToIdle();
         return;
     }
 
@@ -547,9 +537,7 @@ void InsuBoxDevice::stepBottomHoming()
     if (!reading.has_value())
     {
         LOG_ERR("Failed to read position sensors during homing");
-        mMotor.clearPosition();
-        mRetractState.phase = HomingPhase::IDLE;
-        mState = State::IDLE;
+        exitRetractOrCalToIdle(true);
         return;
     }
 
@@ -559,9 +547,7 @@ void InsuBoxDevice::stepBottomHoming()
         if (!delta.has_value())
         {
             LOG_ERR("Incomparable position sensor readings during homing; aborting");
-            mMotor.clearPosition();
-            mRetractState.phase = HomingPhase::IDLE;
-            mState = State::IDLE;
+            exitRetractOrCalToIdle(true);
             return;
         }
         LOG_DBG("Homing step %u: sensor delta %.1f", mRetractState.seekSteps, static_cast<double>(*delta));
@@ -596,10 +582,7 @@ void InsuBoxDevice::stepBottomHoming()
     if (err != 0)
     {
         LOG_ERR("Bottom homing failed: %d", err);
-        mMotor.clearPosition();
-        mRetractState.phase = HomingPhase::IDLE;
-        mState = State::IDLE;
-        sendPumpStatusUpdate(OperationalState::STANDBY, false);
+        exitRetractOrCalToIdle(true);
     }
 }
 
@@ -612,8 +595,7 @@ void InsuBoxDevice::finishRetract()
     {
         LOG_ERR("Invalid state for finishRetract: state=%d, phase=%d", static_cast<int>(mState.load()),
                 static_cast<int>(mRetractState.phase));
-        mRetractState.phase = HomingPhase::IDLE;
-        mState = State::IDLE;
+        exitRetractOrCalToIdle();
         return;
     }
 
@@ -632,9 +614,7 @@ void InsuBoxDevice::finishRetract()
         {
             LOG_ERR("Sensor position %.2f still not retracted after %u retries; aborting",
                     static_cast<double>(position.value()), mRetractState.retries);
-            mMotor.clearPosition();
-            mState = State::IDLE;
-            sendPumpStatusUpdate(OperationalState::STANDBY, false);
+            exitRetractOrCalToIdle(true);
             return;
         }
         mRetractState.retries++;
@@ -646,8 +626,7 @@ void InsuBoxDevice::finishRetract()
     {
         LOG_DBG("Retract completed");
         armEndPlayTakeUp();
-        mState = State::IDLE;
-        sendPumpStatusUpdate(OperationalState::STANDBY, false);
+        exitRetractOrCalToIdle();
     }
 }
 
@@ -702,7 +681,7 @@ void InsuBoxDevice::calSensorTask()
     if (!position.has_value())
     {
         LOG_ERR("Failed to get position from motor, cannot calibrate");
-        mState = State::IDLE;
+        exitRetractOrCalToIdle();
         return;
     }
 
@@ -710,7 +689,7 @@ void InsuBoxDevice::calSensorTask()
     if (posIndex < 0 || posIndex > CONFIG_IB_PUMP_RESERVOIR_VOLUME)
     {
         LOG_ERR("Calibration position index out of bounds: %d", posIndex);
-        mState = State::IDLE;
+        exitRetractOrCalToIdle();
         return;
     }
 
@@ -719,14 +698,14 @@ void InsuBoxDevice::calSensorTask()
     if (!reading.has_value() || isCalibrationStalled(posIndex, *reading))
     {
         LOG_ERR("Plunger stalled or sensor failed during calibration at pos %d; aborting", posIndex);
-        mState = State::IDLE;
+        exitRetractOrCalToIdle();
         return;
     }
 
     if (!mPosSensor.storePositionToLUT(posIndex, *reading))
     {
         LOG_ERR("Failed to store position to LUT");
-        mState = State::IDLE;
+        exitRetractOrCalToIdle();
         return;
     }
 
@@ -746,7 +725,7 @@ void InsuBoxDevice::calSensorTask()
     if (err != 0)
     {
         LOG_ERR("Failed to move during calibration: %d", err);
-        mState = State::IDLE;
+        exitRetractOrCalToIdle();
     }
 }
 
@@ -980,6 +959,17 @@ void InsuBoxDevice::exitPrimeToIdle(bool notifyStatus, bool primeSucceeded)
     {
         sendPumpStatusUpdate(primeSucceeded ? OperationalState::READY : OperationalState::STANDBY, primeSucceeded);
     }
+}
+
+void InsuBoxDevice::exitRetractOrCalToIdle(bool clearMotorPosition)
+{
+    if (clearMotorPosition)
+    {
+        mMotor.clearPosition();
+    }
+    mRetractState.phase = HomingPhase::IDLE;
+    mState.store(State::IDLE, std::memory_order_release);
+    sendPumpStatusUpdate(OperationalState::STANDBY, false);
 }
 
 void InsuBoxDevice::sendPumpStatusUpdate(OperationalState opState, std::optional<bool> primed, bool querySensor)

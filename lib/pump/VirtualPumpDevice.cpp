@@ -23,11 +23,14 @@ VirtualPumpDevice::VirtualPumpDevice(IPumpDeviceCallback &pumpDeviceCallback) : 
 VirtualPumpDevice::~VirtualPumpDevice()
 {
     LOG_DBG("VirtualPumpDevice destructor");
+    struct k_work_sync sync = {};
+    (void)k_work_cancel_delayable_sync(&mSubContainer.statusWork, &sync);
 }
 
 void VirtualPumpDevice::init()
 {
     LOG_DBG("VirtualPumpDevice init");
+    k_work_reschedule(&mSubContainer.statusWork, K_NO_WAIT);
 }
 
 void VirtualPumpDevice::onBolusRequest(float amount, time_t timestamp)
@@ -60,6 +63,7 @@ void VirtualPumpDevice::onRetractRequest()
 {
     LOG_DBG("Retract request");
     mReservoirLevel = 300.0f;
+    mPrimed = false;
     mSubContainer.requestedBolus = 0.0f;
     mSubContainer.deliveredBolus = 0.0f;
     k_work_reschedule(&mSubContainer.statusWork, K_NO_WAIT);
@@ -71,6 +75,7 @@ void VirtualPumpDevice::onPrimeRequest()
     constexpr float kPrimeReservoirConsumption = 10.0f;
     mReservoirLevel =
         (mReservoirLevel > kPrimeReservoirConsumption) ? (mReservoirLevel - kPrimeReservoirConsumption) : 0.0f;
+    mPrimed = true;
     mSubContainer.requestedBolus = 0.0f;
     mSubContainer.deliveredBolus = 0.0f;
     k_work_reschedule(&mSubContainer.statusWork, K_NO_WAIT);
@@ -83,11 +88,11 @@ void VirtualPumpDevice::_updateStatus()
     uint8_t intervalSec = 15;
 
     PumpStatus status = {
-        .therapyControlState = TherapyControlState::RUN,
-        .operationalState = OperationalState::READY,
+        .therapyControlState = mPrimed ? TherapyControlState::RUN : TherapyControlState::STOP,
+        .operationalState = mPrimed ? OperationalState::READY : OperationalState::STANDBY,
         .reservoirLevel = SFloat(mReservoirLevel),
         .reservoirAttached = true,
-        .primed = std::nullopt,
+        .primed = mPrimed,
     };
 
     mPumpDeviceCallback.pumpStatusUpdate(status);

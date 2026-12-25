@@ -161,6 +161,7 @@ private:
     void finishPrime();
     void requestStopPrime();
     void exitPrimeToIdle(bool notifyStatus = true, bool primeSucceeded = false);
+    void exitRetractOrCalToIdle(bool clearMotorPosition = false);
 
     void sendBolusProgressUpdate();
     void sendPumpStatusUpdate(OperationalState opState, std::optional<bool> primed = std::nullopt,

@@ -60,8 +60,8 @@ private:
         CANCEL_TEMP_BASAL,
         BASAL_PROFILE_UPDATE,
         SAFETY_LIMITS_UPDATE,
-        USB_CONNECTION_STATE,
-        CLOCK_JUMP_ACK
+        CLOCK_JUMP_ACK,
+        STORAGE_FAULT_RESET
     };
 
     struct ServiceCommand
@@ -74,7 +74,6 @@ private:
             TempBasalRequest tempBasal;
             BasalProfileUpdate basalProfile;
             SafetyLimitsUpdate safetyLimits;
-            UsbConnectionStateChanged usbState;
         } payload{};
     };
 
@@ -103,8 +102,9 @@ private:
     void handleCancelTempBasal();
     void handleBasalProfileUpdate(const BasalProfileUpdate &update);
     void handleSafetyLimitsUpdate(const SafetyLimitsUpdate &update);
-    void handleUsbConnectionStateChanged(const UsbConnectionStateChanged &event);
+    void handleUsbStateSync();
     void handleClockJumpAcknowledge();
+    void handleStorageFaultReset();
     void emitRejection(const SafetyDecision &decision, float requestedUnits);
     void syncPlungerStateToLedger();
 
@@ -117,10 +117,12 @@ private:
     SafetySupervisor mSafetySupervisor;
     BasalScheduler mBasalScheduler;
     CommandWorkContainer mCommandWork{};
+    CommandWorkContainer mUsbWork{};
     BasalWorkContainer mBasalWork{};
     struct k_msgq mCommandQueue{};
     alignas(4) uint8_t mCommandQueueBuf[COMMAND_QUEUE_DEPTH * sizeof(ServiceCommand)]{};
     std::atomic<uint32_t> mStopGeneration{0U};
+    std::atomic<bool> mUsbConnected{false};
 
     static IPumpDevice &getPumpDevice(IPumpDeviceCallback &pumpDeviceCallback);
     static IStorage &getDefaultStorage();

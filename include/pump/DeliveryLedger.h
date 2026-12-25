@@ -76,7 +76,7 @@ class DeliveryLedger
 {
 public:
     static constexpr size_t MAX_RECENT_BOLUSES = 32U;
-    static constexpr size_t MAX_BASAL_BUCKETS = 32U; // 32 x 15 min = 480 min (covers max DIA)
+    static constexpr size_t MAX_BASAL_BUCKETS = 32U; // 32 x 15 min = 480 min rolling history (basal + overflow boluses)
     static constexpr int64_t BASAL_BUCKET_SECONDS = 900;
     static constexpr size_t MAX_LOG_ENTRIES = 64U;
     static constexpr uint8_t MAX_MOTOR_PHASE = 3U;
@@ -89,6 +89,19 @@ public:
      * error.
      */
     int init();
+
+    /**
+     * @brief Explicit user-confirmed reset after a fatal storage/corruption lockout.
+     *
+     * Restores safe defaults (unprimed, zero basal) and seeds a conservative max-hourly synthetic record at @p now
+     * so insulin delivery remains blocked for one hour after history loss.
+     */
+    int resetCorruptedState(time_t now);
+
+    bool wasBasalProfileClampedOnInit() const
+    {
+        return mBasalProfileClampedOnInit;
+    }
 
     // --- Delivery lifecycle & brownout reconciliation ---
     int beginDelivery(DeliveryKind kind, float requestedUnits, float startReservoirUnits, time_t timestamp);
@@ -190,7 +203,9 @@ private:
 
     uint32_t mNextDeliveryId{1U};
     uint32_t mLastCommittedDeliveryId{0U};
+    uint32_t mPersistedCommittedDeliveryId{0U};
     float mTotalConfirmedUnits{0.0f};
+    bool mBasalProfileClampedOnInit{false};
 
     std::array<LedgerLogEntry, MAX_LOG_ENTRIES> mLogRing{};
     size_t mLogHead{0U};

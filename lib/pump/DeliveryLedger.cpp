@@ -13,8 +13,19 @@ LOG_MODULE_REGISTER(ib_delivery_ledger);
 namespace
 {
     constexpr uint32_t LEDGER_MAGIC = 0x49424C32U; // "IBL2"
-    constexpr uint16_t LEDGER_VERSION = 2U;
+    constexpr uint16_t LEDGER_VERSION_V2 = 2U;
+    constexpr uint16_t LEDGER_VERSION = 3U; // Bump whenever any persisted struct layout changes
     constexpr float HALL_DISCREPANCY_TOLERANCE_U = 0.05f;
+
+    struct SafetyLimitsV2
+    {
+        float maxSingleBolusUnits;
+        float maxBasalRateUph;
+        float maxHourlyDeliveryUnits;
+        float maxIobUnits;
+        uint16_t insulinActionTimeMinutes;
+        int64_t maxClockJumpSec;
+    };
 
     constexpr char KEY_LIMITS[] = "limits";
     constexpr char KEY_BASAL[] = "basal";
@@ -104,13 +115,59 @@ namespace
             LOG_ERR("Storage read failed for key %s (rc=%d len=%zu)", key, rc, actualLen);
             return BlobStatus::ERROR;
         }
-        if (blob->magic != LEDGER_MAGIC || blob->version != LEDGER_VERSION)
+        if (blob->magic != LEDGER_MAGIC || (blob->version != LEDGER_VERSION && blob->version != LEDGER_VERSION_V2))
         {
-            LOG_ERR("Corrupted or incompatible blob for key %s", key);
+            LOG_ERR("Corrupted or incompatible blob for key %s (version=%u)", key,
+                    static_cast<unsigned>(blob->version));
             return BlobStatus::ERROR;
         }
         outPayload = blob->payload;
         return BlobStatus::OK;
+    }
+
+    BlobStatus readSafetyLimitsWithMigration(IStorage &storage, uint8_t *scratch, size_t scratchSize,
+                                             SafetyLimits &outLimits, bool &migrated)
+    {
+        migrated = false;
+        size_t actualLen = 0U;
+        const int rc = storage.read(KEY_LIMITS, scratch, scratchSize, actualLen);
+        if (rc == -ENOENT)
+        {
+            return BlobStatus::NOT_FOUND;
+        }
+        if (rc != 0 || actualLen < sizeof(uint32_t) + sizeof(uint16_t) * 2U)
+        {
+            LOG_ERR("Storage read failed for key %s (rc=%d len=%zu)", KEY_LIMITS, rc, actualLen);
+            return BlobStatus::ERROR;
+        }
+
+        const auto *v3 = reinterpret_cast<const VersionedBlob<SafetyLimits> *>(scratch);
+        if (v3->magic != LEDGER_MAGIC)
+        {
+            LOG_ERR("Corrupted magic for key %s", KEY_LIMITS);
+            return BlobStatus::ERROR;
+        }
+
+        if (v3->version == LEDGER_VERSION && actualLen == sizeof(VersionedBlob<SafetyLimits>))
+        {
+            outLimits = v3->payload;
+            return BlobStatus::OK;
+        }
+
+        if (v3->version == LEDGER_VERSION_V2 && actualLen == sizeof(VersionedBlob<SafetyLimitsV2>))
+        {
+            const auto *v2 = reinterpret_cast<const VersionedBlob<SafetyLimitsV2> *>(scratch);
+            outLimits = SafetyLimits{};
+            outLimits.maxSingleBolusUnits = v2->payload.maxSingleBolusUnits;
+            outLimits.maxBasalRateUph = v2->payload.maxBasalRateUph;
+            outLimits.maxHourlyDeliveryUnits = v2->payload.maxHourlyDeliveryUnits;
+            outLimits.maxClockJumpSec = v2->payload.maxClockJumpSec;
+            migrated = true;
+            return BlobStatus::OK;
+        }
+
+        LOG_ERR("Incompatible SafetyLimits blob (version=%u len=%zu)", static_cast<unsigned>(v3->version), actualLen);
+        return BlobStatus::ERROR;
     }
 } // namespace
 
@@ -135,13 +192,20 @@ int DeliveryLedger::init()
 int DeliveryLedger::loadAllState()
 {
     bool hadError = false;
+    mBasalProfileClampedOnInit = false;
 
     SafetyLimits loadedLimits{};
+    bool migratedLimits = false;
     const BlobStatus limStatus =
-        readVersionedFromScratch(mStorage, mScratch, sizeof(mScratch), KEY_LIMITS, loadedLimits);
+        readSafetyLimitsWithMigration(mStorage, mScratch, sizeof(mScratch), loadedLimits, migratedLimits);
     if (limStatus == BlobStatus::OK && loadedLimits.isValid())
     {
         mLimits = loadedLimits;
+        if (migratedLimits)
+        {
+            LOG_WRN("Migrated SafetyLimits from schema v2 to v%u", static_cast<unsigned>(LEDGER_VERSION));
+            (void)writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), KEY_LIMITS, mLimits);
+        }
     }
     else if (limStatus != BlobStatus::NOT_FOUND)
     {
@@ -154,6 +218,18 @@ int DeliveryLedger::loadAllState()
     if (basalStatus == BlobStatus::OK && loadedBasal.isValid(mLimits.maxBasalRateUph))
     {
         mBasalProfile = loadedBasal;
+    }
+    else if (basalStatus == BlobStatus::OK && loadedBasal.isValid(SafetyLimits::HARD_MAX_BASAL_RATE_UPH))
+    {
+        LOG_WRN("Stored basal profile exceeds maxBasalRateUph (%.2f); clamping at boot",
+                static_cast<double>(mLimits.maxBasalRateUph));
+        for (uint8_t i = 0U; i < loadedBasal.segmentCount; ++i)
+        {
+            loadedBasal.segments[i].rateUph = std::min(loadedBasal.segments[i].rateUph, mLimits.maxBasalRateUph);
+        }
+        mBasalProfile = loadedBasal;
+        mBasalProfileClampedOnInit = true;
+        (void)writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), KEY_BASAL, mBasalProfile);
     }
     else if (basalStatus != BlobStatus::NOT_FOUND)
     {
@@ -210,13 +286,15 @@ bool DeliveryLedger::loadHistoryAndLog()
     {
         const HistoryBlob &h = histBlob->payload;
         if (histLen == sizeof(VersionedBlob<HistoryBlob>) && histBlob->magic == LEDGER_MAGIC &&
-            histBlob->version == LEDGER_VERSION && h.bolusCount <= MAX_RECENT_BOLUSES &&
-            h.bolusHead < MAX_RECENT_BOLUSES && h.basalCount <= MAX_BASAL_BUCKETS && h.basalHead < MAX_BASAL_BUCKETS &&
+            (histBlob->version == LEDGER_VERSION || histBlob->version == LEDGER_VERSION_V2) &&
+            h.bolusCount <= MAX_RECENT_BOLUSES && h.bolusHead < MAX_RECENT_BOLUSES &&
+            h.basalCount <= MAX_BASAL_BUCKETS && h.basalHead < MAX_BASAL_BUCKETS &&
             std::isfinite(h.totalConfirmedUnits) && h.totalConfirmedUnits >= 0.0f && h.nextDeliveryId >= 1U)
         {
             mTotalConfirmedUnits = h.totalConfirmedUnits;
             mNextDeliveryId = h.nextDeliveryId;
             mLastCommittedDeliveryId = h.lastCommittedDeliveryId;
+            mPersistedCommittedDeliveryId = h.lastCommittedDeliveryId;
             mBolusHead = h.bolusHead;
             mBolusCount = h.bolusCount;
             mRecentBoluses = h.boluses;
@@ -243,8 +321,8 @@ bool DeliveryLedger::loadHistoryAndLog()
     {
         const LogBlob &l = logBlob->payload;
         if (logLen == sizeof(VersionedBlob<LogBlob>) && logBlob->magic == LEDGER_MAGIC &&
-            logBlob->version == LEDGER_VERSION && l.count <= MAX_LOG_ENTRIES && l.head < MAX_LOG_ENTRIES &&
-            l.nextSequence >= 1U)
+            (logBlob->version == LEDGER_VERSION || logBlob->version == LEDGER_VERSION_V2) &&
+            l.count <= MAX_LOG_ENTRIES && l.head < MAX_LOG_ENTRIES && l.nextSequence >= 1U)
         {
             mNextSequence = l.nextSequence;
             mLogHead = l.head;
@@ -253,17 +331,84 @@ bool DeliveryLedger::loadHistoryAndLog()
         }
         else
         {
-            LOG_ERR("Corrupted log blob in storage");
-            hadError = true;
+            // Event log is diagnostic/audit only: reset cleanly instead of latching permanent lockout
+            LOG_WRN("Corrupted log blob in storage; resetting event log");
+            mNextSequence = 1U;
+            mLogHead = 0U;
+            mLogCount = 0U;
+            mLogRing = {};
+            (void)persistLog();
         }
     }
     else if (logRc != -ENOENT)
     {
-        LOG_ERR("Failed reading log blob: %d", logRc);
-        hadError = true;
+        LOG_WRN("Failed reading log blob (%d); resetting event log", logRc);
+        mNextSequence = 1U;
+        mLogHead = 0U;
+        mLogCount = 0U;
+        mLogRing = {};
+        (void)persistLog();
     }
 
     return hadError;
+}
+
+int DeliveryLedger::resetCorruptedState(time_t now)
+{
+    mLimits = SafetyLimits{};
+    mBasalProfile = BasalProfile{};
+    mBasalProfile.segmentCount = 1U;
+    mBasalProfile.segments[0] = BasalSegment{0U, 0.0f};
+    mPlungerState = PlungerState{};
+    mInFlight = InFlightDelivery{};
+
+    mRecentBoluses = {};
+    mBolusHead = 0U;
+    mBolusCount = 0U;
+    mBasalBuckets = {};
+    mBasalBucketHead = 0U;
+    mBasalBucketCount = 0U;
+    mNextDeliveryId = 1U;
+    mLastCommittedDeliveryId = 0U;
+    mPersistedCommittedDeliveryId = 0U;
+    mTotalConfirmedUnits = 0.0f;
+    mBasalProfileClampedOnInit = false;
+
+    mLogRing = {};
+    mLogHead = 0U;
+    mLogCount = 0U;
+    mNextSequence = 1U;
+
+    // Conservative post-reset safety guard: assume max hourly delivery was just given
+    if (now > 0)
+    {
+        recordConfirmedDelivery(DeliveryKind::BOLUS, mLimits.maxHourlyDeliveryUnits, now);
+    }
+
+    const int limRc = writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), KEY_LIMITS, mLimits);
+    const int basalRc = writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), KEY_BASAL, mBasalProfile);
+    const int plungerRc = writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), KEY_PLUNGER, mPlungerState);
+    const int infltRc = persistInFlight();
+    const int histRc = persistHistory();
+    (void)appendLog(LedgerEventType::FAULT, 0.0f, 1U, (now > 0) ? now : 0);
+
+    if (limRc != 0)
+    {
+        return limRc;
+    }
+    if (basalRc != 0)
+    {
+        return basalRc;
+    }
+    if (plungerRc != 0)
+    {
+        return plungerRc;
+    }
+    if (infltRc != 0)
+    {
+        return infltRc;
+    }
+    return histRc;
 }
 
 int DeliveryLedger::beginDelivery(DeliveryKind kind, float requestedUnits, float startReservoirUnits, time_t timestamp)
@@ -352,6 +497,7 @@ int DeliveryLedger::commitDelivery(float finalDeliveredUnits, float finalReservo
         LOG_ERR("Failed persisting history during commit (%d); keeping in-flight active", histRc);
         return histRc;
     }
+    mPersistedCommittedDeliveryId = mLastCommittedDeliveryId;
 
     // 2. Clear in-flight marker ONLY after history is durably written
     mInFlight.active = false;
@@ -389,9 +535,18 @@ ReconciliationResult DeliveryLedger::reconcileAfterReboot(float measuredReservoi
     result.hadInFlight = true;
     result.requestedUnits = mInFlight.requestedUnits;
 
-    // Power dropped after hist was persisted but before inflt was cleared: avoid double-counting
+    // Already recorded in RAM (or loaded from flash after power drop before inflt clear): avoid double-counting
     if (mInFlight.deliveryId != 0U && mInFlight.deliveryId == mLastCommittedDeliveryId)
     {
+        if (mPersistedCommittedDeliveryId != mLastCommittedDeliveryId)
+        {
+            if (persistHistory() != 0)
+            {
+                LOG_ERR("Failed persisting previously recorded history during reconciliation; keeping in-flight");
+                return result;
+            }
+            mPersistedCommittedDeliveryId = mLastCommittedDeliveryId;
+        }
         result.alreadyCommitted = true;
         result.reconciledUnits = 0.0f;
         mInFlight.active = false;
@@ -436,6 +591,7 @@ ReconciliationResult DeliveryLedger::reconcileAfterReboot(float measuredReservoi
     mLastCommittedDeliveryId = mInFlight.deliveryId;
     if (persistHistory() == 0)
     {
+        mPersistedCommittedDeliveryId = mLastCommittedDeliveryId;
         mInFlight.active = false;
         (void)persistInFlight();
     }
@@ -466,7 +622,8 @@ float DeliveryLedger::getDeliveredWithinWindow(time_t now, int64_t windowSeconds
     for (size_t i = 0U; i < mBolusCount; ++i)
     {
         const DeliveryRecord &rec = mRecentBoluses[i];
-        if (rec.timestamp >= cutoff && rec.timestamp <= nowSec && std::isfinite(rec.units) && rec.units > 0.0f)
+        // Conservatively include future-dated records (e.g., after backward clock correction)
+        if (rec.timestamp >= cutoff && std::isfinite(rec.units) && rec.units > 0.0f)
         {
             total += rec.units;
         }
@@ -476,13 +633,13 @@ float DeliveryLedger::getDeliveredWithinWindow(time_t now, int64_t windowSeconds
     {
         const BasalBucket &bucket = mBasalBuckets[i];
         const int64_t bucketEnd = bucket.bucketStart + BASAL_BUCKET_SECONDS;
-        if (bucketEnd >= cutoff && bucket.bucketStart <= nowSec && std::isfinite(bucket.units) && bucket.units > 0.0f)
+        if (bucketEnd >= cutoff && std::isfinite(bucket.units) && bucket.units > 0.0f)
         {
             total += bucket.units;
         }
     }
 
-    if (mInFlight.active && mInFlight.timestamp >= cutoff && mInFlight.timestamp <= nowSec)
+    if (mInFlight.active && mInFlight.timestamp >= cutoff)
     {
         total += std::max(mInFlight.requestedUnits, mInFlight.reportedDeliveredUnits);
     }
@@ -662,6 +819,16 @@ void DeliveryLedger::recordConfirmedDelivery(DeliveryKind kind, float units, tim
     }
     else
     {
+        if (mBolusCount == MAX_RECENT_BOLUSES)
+        {
+            // Fold evicted bolus into 15-min bucket so >32 boluses/hour cannot bypass hourly cap
+            const DeliveryRecord &evicted = mRecentBoluses[mBolusHead];
+            if (std::isfinite(evicted.units) && evicted.units > 0.0f && evicted.timestamp > 0)
+            {
+                recordBasalBucket(evicted.units, evicted.timestamp);
+            }
+        }
+
         DeliveryRecord rec{};
         rec.timestamp = static_cast<int64_t>(timestamp);
         rec.units = units;

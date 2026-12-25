@@ -272,3 +272,28 @@ TEST_F(SafetySupervisorTest, CoversRemainingBranchesForBasalMicroBolusTbrAndProf
     backClock.jumpWallClock(-5);
     EXPECT_EQ(freshSup.evaluateBolus(1.0f, backClock.now()).reason, SafetyRejectReason::CLOCK_JUMP);
 }
+
+TEST_F(SafetySupervisorTest, BackwardClockCorrectionAcknowledgeAllowsDeliveryAndCountsFutureRecords)
+{
+    // Deliver 10 U while clock is 1 hour ahead
+    const time_t aheadTime = mClock.now() + 3600;
+    mClock.set(aheadTime);
+    ASSERT_TRUE(mSupervisor.evaluateBolus(10.0f, aheadTime).allowed);
+    ASSERT_EQ(mLedger.beginDelivery(DeliveryKind::BOLUS, 10.0f, 100.0f, aheadTime), 0);
+    ASSERT_EQ(mLedger.commitDelivery(10.0f, 90.0f, false, aheadTime), 0);
+    mSupervisor.setReservoirState(true, true, 90.0f);
+
+    // Phone corrects clock backwards by 1 hour -> rejected until acknowledged
+    mClock.jumpWallClock(-3600);
+    EXPECT_EQ(mSupervisor.evaluateBolus(1.0f, mClock.now()).reason, SafetyRejectReason::CLOCK_JUMP);
+    EXPECT_TRUE(mSupervisor.isClockJumpLatched());
+
+    // Explicit acknowledgment lowers min valid timestamp and clears latch
+    ASSERT_TRUE(mSupervisor.acknowledgeClockJump(mClock.now()));
+    EXPECT_FALSE(mSupervisor.isClockJumpLatched());
+
+    // 5 U is allowed (10 U future record + 5 U <= 20 U hourly cap)
+    EXPECT_TRUE(mSupervisor.evaluateBolus(5.0f, mClock.now()).allowed);
+    // 11 U is rejected because the future-dated 10 U bolus is conservatively counted in the hourly cap
+    EXPECT_EQ(mSupervisor.evaluateBolus(11.0f, mClock.now()).reason, SafetyRejectReason::EXCEEDS_MAX_HOURLY_DELIVERY);
+}

@@ -3,6 +3,7 @@
 #include "mocks/MockPumpDevice.h"
 #include <gtest/gtest.h>
 #include <pump/PumpService.h>
+#include <pump/VirtualPumpDevice.h>
 #include <zephyr/kernel.h>
 
 #include <vector>
@@ -412,4 +413,191 @@ TEST(PumpServiceInitFailureTest, StorageInitFailureLatchesFaultLockout)
     ASSERT_EQ(rejections.size(), 2U);
     EXPECT_EQ(rejections[0].reason, SafetyRejectReason::FAULT_LOCKOUT);
     EXPECT_EQ(rejections[1].reason, SafetyRejectReason::FAULT_LOCKOUT);
+}
+
+TEST(PumpServiceRecoveryTest, StorageFaultResetRecoversFromCorruptHistoryWithOneHourCap)
+{
+    InMemoryStorage storage;
+    storage.corruptKey("hist", {0xDE, 0xAD, 0xBE, 0xEF});
+    FakeClock clock{1700006400 + 8 * 3600};
+
+    EventDispatcher disp;
+    StrictMock<MockPumpDevice> dev;
+    TestablePumpService svc(disp, dev, storage, clock);
+
+    EXPECT_CALL(dev, init()).Times(1);
+    svc.init();
+    ASSERT_TRUE(svc.getSafetySupervisor().isFaulted());
+
+    std::vector<SafetyRejectionEvent> rejections;
+    disp.subscribe<SafetyRejectionEvent>([&](const SafetyRejectionEvent &r) { rejections.push_back(r); });
+
+    disp.dispatch(StorageFaultReset{});
+    svc.flushCommands();
+    EXPECT_FALSE(svc.getSafetySupervisor().isFaulted());
+    EXPECT_FALSE(svc.getSafetySupervisor().isPrimed());
+
+    // Prime the pump after recovery
+    PumpStatus st{};
+    st.reservoirAttached = true;
+    st.reservoirLevel = SFloat(100.0f);
+    st.operationalState = OperationalState::STANDBY;
+    svc.emitStatus(st);
+    EXPECT_CALL(dev, onPrimeRequest()).Times(1);
+    disp.dispatch(PrimeRequest{});
+    svc.flushCommands();
+    st.operationalState = OperationalState::READY;
+    st.primed = true;
+    svc.emitStatus(st);
+
+    // Conservative 1-hour guard blocks immediate bolus after history reset
+    disp.dispatch(BolusRequest{1.0f, clock.now()});
+    svc.flushCommands();
+    ASSERT_EQ(rejections.size(), 1U);
+    EXPECT_EQ(rejections[0].reason, SafetyRejectReason::EXCEEDS_MAX_HOURLY_DELIVERY);
+
+    // After >1 hour, normal delivery resumes
+    clock.advance(3700);
+    EXPECT_CALL(dev, onBolusRequest(1.0f, clock.now())).Times(1);
+    disp.dispatch(BolusRequest{1.0f, clock.now()});
+    svc.flushCommands();
+}
+
+namespace
+{
+    K_THREAD_STACK_DEFINE(sQueueFullTestWqStack, 4096U);
+
+    struct BlockerWork
+    {
+        struct k_work work;
+        struct k_sem *started;
+        struct k_sem *release;
+    };
+} // namespace
+
+TEST(PumpServiceQueueFullTest, FullCommandQueueEmitsRejectionAndNeverDropsUsbInterlock)
+{
+    struct k_work_q wq = {};
+    k_work_queue_init(&wq);
+    k_work_queue_start(&wq, sQueueFullTestWqStack, K_THREAD_STACK_SIZEOF(sQueueFullTestWqStack), 5, nullptr);
+
+    EventDispatcher disp;
+    StrictMock<MockPumpDevice> dev;
+    InMemoryStorage storage;
+    FakeClock clock{1700006400 + 8 * 3600};
+    TestablePumpService svc(disp, dev, storage, clock, wq);
+
+    std::vector<SafetyRejectionEvent> rejections;
+    disp.subscribe<SafetyRejectionEvent>([&](const SafetyRejectionEvent &r) { rejections.push_back(r); });
+
+    EXPECT_CALL(dev, init()).Times(1);
+    svc.init();
+
+    PumpStatus st{};
+    st.reservoirAttached = true;
+    st.reservoirLevel = SFloat(100.0f);
+    st.operationalState = OperationalState::READY;
+    st.primed = true;
+    svc.emitStatus(st);
+
+    // Block the service workqueue so the 8-entry k_msgq fills up completely
+    struct k_sem started = {};
+    struct k_sem release = {};
+    k_sem_init(&started, 0, 1);
+    k_sem_init(&release, 0, 1);
+    BlockerWork blocker{};
+    blocker.started = &started;
+    blocker.release = &release;
+    k_work_init(&blocker.work, [](struct k_work *w) {
+        auto *b = CONTAINER_OF(w, BlockerWork, work);
+        k_sem_give(b->started);
+        (void)k_sem_take(b->release, K_FOREVER);
+    });
+    ASSERT_GE(k_work_submit_to_queue(&wq, &blocker.work), 0);
+    ASSERT_EQ(k_sem_take(&started, K_MSEC(500)), 0);
+
+    // Fill all 8 slots, then send a 9th BolusRequest (must immediately reject with PUMP_BUSY)
+    for (size_t i = 0U; i < PumpService::COMMAND_QUEUE_DEPTH; ++i)
+    {
+        disp.dispatch(ClockJumpAcknowledge{});
+    }
+    disp.dispatch(BolusRequest{1.0f, clock.now()});
+    ASSERT_EQ(rejections.size(), 1U);
+    EXPECT_EQ(rejections[0].reason, SafetyRejectReason::PUMP_BUSY);
+
+    // While queue is still 100% full, plug in USB-C: interlock MUST NOT be dropped
+    disp.dispatch(UsbConnectionStateChanged{true});
+
+    // Unblock workqueue and drain
+    k_sem_give(&release);
+    svc.flushCommands();
+
+    // Subsequent bolus MUST be rejected with USB_WEAR_INTERLOCK
+    disp.dispatch(BolusRequest{1.0f, clock.now()});
+    svc.flushCommands();
+    ASSERT_GE(rejections.size(), 2U);
+    EXPECT_EQ(rejections.back().reason, SafetyRejectReason::USB_WEAR_INTERLOCK);
+}
+
+TEST(PumpServiceVirtualDeviceTest, VirtualPumpDevicePrimesAndDeliversBolus)
+{
+    class VirtualBridge : public IPumpDeviceCallback
+    {
+    public:
+        void setTarget(TestablePumpService *target)
+        {
+            mTarget = target;
+        }
+        void pumpStatusUpdate(const PumpStatus &status) override
+        {
+            if (mTarget != nullptr)
+            {
+                mTarget->emitStatus(status);
+            }
+        }
+        void bolusProgressUpdate(const BolusProgressUpdate &update) override
+        {
+            if (mTarget != nullptr)
+            {
+                mTarget->emitBolusProgress(update);
+            }
+        }
+
+    private:
+        TestablePumpService *mTarget{nullptr};
+    };
+
+    EventDispatcher disp;
+    InMemoryStorage storage;
+    FakeClock clock{1700006400 + 8 * 3600};
+    VirtualBridge bridge;
+    VirtualPumpDevice virtualDevice(bridge);
+    TestablePumpService svc(disp, virtualDevice, storage, clock);
+    bridge.setTarget(&svc);
+
+    std::vector<SafetyRejectionEvent> rejections;
+    disp.subscribe<SafetyRejectionEvent>([&](const SafetyRejectionEvent &r) { rejections.push_back(r); });
+
+    svc.init();
+    k_sleep(K_MSEC(50));
+    EXPECT_TRUE(svc.getSafetySupervisor().isReservoirAttached());
+    EXPECT_FALSE(svc.getSafetySupervisor().isPrimed());
+
+    disp.dispatch(PrimeRequest{});
+    svc.flushCommands();
+    k_sleep(K_MSEC(50));
+    EXPECT_TRUE(svc.getSafetySupervisor().isPrimed());
+    EXPECT_EQ(svc.getSafetySupervisor().getActiveMode(), PumpActiveMode::IDLE);
+
+    disp.dispatch(BolusRequest{0.1f, clock.now()});
+    svc.flushCommands();
+    k_sleep(K_MSEC(50));
+    EXPECT_TRUE(rejections.empty());
+    EXPECT_NEAR(svc.getDeliveryLedger().getTotalConfirmedUnits(), 0.1f, 1e-3f);
+
+    disp.dispatch(RetractRequest{});
+    svc.flushCommands();
+    k_sleep(K_MSEC(50));
+    EXPECT_FALSE(svc.getSafetySupervisor().isPrimed());
+    EXPECT_EQ(svc.getSafetySupervisor().getActiveMode(), PumpActiveMode::IDLE);
 }

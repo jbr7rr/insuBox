@@ -307,3 +307,146 @@ TEST(NvsStorageTest, RealZephyrSettingsRoundTripAndRemove)
     EXPECT_EQ(nvs.read(nullptr, &readBack, sizeof(readBack), actualLen), -EINVAL);
     EXPECT_EQ(nvs.remove(""), -EINVAL);
 }
+
+TEST(DeliveryLedgerTest, FailedHistoryWriteFollowedByReadyReconcileStillPersistsBolus)
+{
+    InMemoryStorage storage;
+    {
+        DeliveryLedger ledger(storage);
+        ASSERT_EQ(ledger.init(), 0);
+        ASSERT_EQ(ledger.beginDelivery(DeliveryKind::BOLUS, 10.0f, 100.0f, 1700001000), 0);
+
+        // First history write fails during commitDelivery; in-flight stays active
+        storage.setFailNextWrite(true);
+        EXPECT_EQ(ledger.commitDelivery(10.0f, 90.0f, false, 1700001010), -EIO);
+        EXPECT_TRUE(ledger.hasPendingReconciliation());
+
+        // If READY arrives while storage STILL fails, in-flight MUST remain active
+        storage.setFailNextWrite(true);
+        const ReconciliationResult stillPending = ledger.reconcileAfterReboot(90.0f, 1700001011);
+        EXPECT_TRUE(stillPending.hadInFlight);
+        EXPECT_FALSE(stillPending.alreadyCommitted);
+        EXPECT_TRUE(ledger.hasPendingReconciliation());
+
+        // When storage succeeds, reconcileAfterReboot persists history FIRST then clears in-flight
+        const ReconciliationResult committed = ledger.reconcileAfterReboot(90.0f, 1700001012);
+        EXPECT_TRUE(committed.hadInFlight);
+        EXPECT_TRUE(committed.alreadyCommitted);
+        EXPECT_FALSE(ledger.hasPendingReconciliation());
+    }
+
+    // After reboot, the 10 U bolus MUST be present in persisted history
+    DeliveryLedger rebooted(storage);
+    ASSERT_EQ(rebooted.init(), 0);
+    EXPECT_FALSE(rebooted.hasPendingReconciliation());
+    EXPECT_FLOAT_EQ(rebooted.getTotalConfirmedUnits(), 10.0f);
+    EXPECT_FLOAT_EQ(rebooted.getDeliveredWithinWindow(1700001100, 3600), 10.0f);
+}
+
+TEST(DeliveryLedgerTest, Over32SmallBolusesInOneHourStillCountedInHourlyWindow)
+{
+    InMemoryStorage storage;
+    DeliveryLedger ledger(storage);
+    ASSERT_EQ(ledger.init(), 0);
+
+    const time_t t0 = 1700006400;
+    ASSERT_EQ(ledger.beginDelivery(DeliveryKind::BOLUS, 15.0f, 200.0f, t0), 0);
+    ASSERT_EQ(ledger.commitDelivery(15.0f, 185.0f, false, t0), 0);
+
+    float res = 185.0f;
+    for (int i = 1; i <= 32; ++i)
+    {
+        const time_t ts = t0 + i * 60;
+        ASSERT_EQ(ledger.beginDelivery(DeliveryKind::BOLUS, 0.05f, res, ts), 0);
+        res -= 0.05f;
+        ASSERT_EQ(ledger.commitDelivery(0.05f, res, false, ts), 0);
+    }
+
+    // 15.0 U + 32 * 0.05 U = 16.6 U (evicted 15 U bolus folded into 15-min bucket)
+    EXPECT_NEAR(ledger.getDeliveredWithinWindow(t0 + 32 * 60, 3600), 16.6f, 1e-3f);
+}
+
+TEST(DeliveryLedgerTest, CorruptLogResetsCleanlyAndProfileAboveLimitClampsAtBoot)
+{
+    InMemoryStorage storage;
+    {
+        DeliveryLedger ledger(storage);
+        ASSERT_EQ(ledger.init(), 0);
+        BasalProfile profile{};
+        profile.segmentCount = 1U;
+        profile.segments[0] = BasalSegment{0U, 3.0f};
+        ASSERT_EQ(ledger.saveBasalProfile(profile), 0);
+
+        // Simulate power loss after lowering maxBasalRateUph before clamping saved profile
+        SafetyLimits tighter{};
+        tighter.maxBasalRateUph = 1.5f;
+        ASSERT_EQ(ledger.saveSafetyLimits(tighter), 0);
+    }
+
+    // Corrupt only the event log
+    storage.corruptKey("log", {0xBA, 0xAD, 0xF0, 0x0D});
+
+    DeliveryLedger rebooted(storage);
+    ASSERT_EQ(rebooted.init(), 0);
+    EXPECT_TRUE(rebooted.wasBasalProfileClampedOnInit());
+    EXPECT_FLOAT_EQ(rebooted.getBasalProfile().segments[0].rateUph, 1.5f);
+    EXPECT_EQ(rebooted.getLogCount(), 0U);
+}
+
+TEST(DeliveryLedgerTest, LegacyV2SafetyLimitsMigratesToV3WithoutLockout)
+{
+    struct LegacyLimitsV2
+    {
+        float maxSingleBolusUnits;
+        float maxBasalRateUph;
+        float maxHourlyDeliveryUnits;
+        float maxIobUnits;
+        uint16_t insulinActionTimeMinutes;
+        int64_t maxClockJumpSec;
+    };
+    struct LegacyBlobV2
+    {
+        uint32_t magic;
+        uint16_t version;
+        uint16_t reserved;
+        LegacyLimitsV2 payload;
+    };
+
+    LegacyBlobV2 blob{};
+    blob.magic = 0x49424C32U;
+    blob.version = 2U;
+    blob.payload.maxSingleBolusUnits = 11.0f;
+    blob.payload.maxBasalRateUph = 3.5f;
+    blob.payload.maxHourlyDeliveryUnits = 16.0f;
+    blob.payload.maxIobUnits = 18.0f;
+    blob.payload.insulinActionTimeMinutes = 180U;
+    blob.payload.maxClockJumpSec = 450;
+
+    InMemoryStorage storage;
+    ASSERT_EQ(storage.write("limits", &blob, sizeof(blob)), 0);
+
+    DeliveryLedger ledger(storage);
+    ASSERT_EQ(ledger.init(), 0);
+    EXPECT_FLOAT_EQ(ledger.getSafetyLimits().maxSingleBolusUnits, 11.0f);
+    EXPECT_FLOAT_EQ(ledger.getSafetyLimits().maxBasalRateUph, 3.5f);
+    EXPECT_FLOAT_EQ(ledger.getSafetyLimits().maxHourlyDeliveryUnits, 16.0f);
+    EXPECT_EQ(ledger.getSafetyLimits().maxClockJumpSec, 450);
+}
+
+TEST(DeliveryLedgerTest, ResetCorruptedStateClearsCorruptionAndSeedsHourlyCapGuard)
+{
+    InMemoryStorage storage;
+    storage.corruptKey("hist", {0xDE, 0xAD, 0xBE, 0xEF});
+
+    DeliveryLedger ledger(storage);
+    ASSERT_EQ(ledger.init(), -EIO);
+
+    const time_t now = 1700005000;
+    ASSERT_EQ(ledger.resetCorruptedState(now), 0);
+    EXPECT_FLOAT_EQ(ledger.getDeliveredWithinWindow(now, 3600), ledger.getSafetyLimits().maxHourlyDeliveryUnits);
+
+    DeliveryLedger rebooted(storage);
+    ASSERT_EQ(rebooted.init(), 0);
+    EXPECT_FLOAT_EQ(rebooted.getDeliveredWithinWindow(now + 60, 3600),
+                    rebooted.getSafetyLimits().maxHourlyDeliveryUnits);
+}
