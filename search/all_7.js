@@ -1,25 +1,7 @@
 var searchData=
 [
-  ['half_0',['Half',['../IStepperDriver_8h.html#adce571876d817ee309d07e335590a0acac48615a1bc4197056d522af276aa5a85',1,'IStepperDriver.h']]],
-  ['halfnoncircular_1',['HalfNonCircular',['../IStepperDriver_8h.html#adce571876d817ee309d07e335590a0aca826839717ba09d6e625b06446c4abd5d',1,'IStepperDriver.h']]],
-  ['handleboluscmd_2',['handleBolusCmd',['../classShellService.html#a0655283eab1cc4990dadd8648efb034a',1,'ShellService']]],
-  ['handlebtpaircmd_3',['handleBtPairCmd',['../classShellService.html#a3daa833f0d208ebd344bc2543d915f54',1,'ShellService']]],
-  ['handlebtstatuscmd_4',['handleBtStatusCmd',['../classShellService.html#adb371b7491ee7e3273ca5970565ed10b',1,'ShellService']]],
-  ['handledispatchcmd_5',['handleDispatchCmd',['../classShellService.html#a91213f9e2218229e5b16c1c5200fb180',1,'ShellService']]],
-  ['handleprimecmd_6',['handlePrimeCmd',['../classShellService.html#a20e2cb9584e414e62f0155e2ca2cce3d',1,'ShellService']]],
-  ['handleretractcmd_7',['handleRetractCmd',['../classShellService.html#a41e23b13c61f0df73c93989db63c1d02',1,'ShellService']]],
-  ['handlestatuscmd_8',['handleStatusCmd',['../classShellService.html#a3ad1898956c6e04405e334cddd99f0c5',1,'ShellService']]],
-  ['handlestopcmd_9',['handleStopCmd',['../classShellService.html#a43b1a813395a1f7573f9c1d536edc772',1,'ShellService']]],
-  ['history_5fevent_5frecorded_10',['HISTORY_EVENT_RECORDED',['../IdsEnums_8h.html#ad91823b3e43beef5ccd12321e1d0e0c4a001d98a279743b9d327fc308a4115e43',1,'IdsEnums.h']]],
-  ['hmiservice_11',['HmiService',['../classHmiService.html',1,'HmiService'],['../classHmiService.html#a41b09bd49184bcf39ee65e95c7641d11',1,'HmiService::HmiService(EventDispatcher &amp;dispatcher)'],['../classHmiService.html#a1778b16fa43871cf3cabb0abc79d018d',1,'HmiService::HmiService(EventDispatcher &amp;dispatcher, IHmiDevice &amp;hmiDevice)']]],
-  ['hmiservice_2ecpp_12',['HmiService.cpp',['../HmiService_8cpp.html',1,'']]],
-  ['hmiservice_2eh_13',['HmiService.h',['../HmiService_8h.html',1,'']]],
-  ['hmiservicetest_14',['HmiServiceTest',['../classHmiServiceTest.html',1,'HmiServiceTest'],['../classHmiServiceTest.html#ac00f2657039a609983f1f7d8bec2b2f4',1,'HmiServiceTest::HmiServiceTest()']]],
-  ['hmituneerror_15',['hmiTuneError',['../Tunes_8h.html#ad0802a39686bbbfbc5264ff5b43b3eee',1,'Tunes.h']]],
-  ['hmitunekeyclick_16',['hmiTuneKeyClick',['../Tunes_8h.html#a669dbd15cc96c24e383c740a2c7663ab',1,'Tunes.h']]],
-  ['hmitunekeyrequest_17',['hmiTuneKeyRequest',['../Tunes_8h.html#aa3e4b504cf65345c00322a24934cb4e4',1,'Tunes.h']]],
-  ['hmitunesuccess_18',['hmiTuneSuccess',['../Tunes_8h.html#ac7b21bf1f197123c9c7f34a3b3e77585',1,'Tunes.h']]],
-  ['hmitunewarning_19',['hmiTuneWarning',['../Tunes_8h.html#a9fc8e3e4f50ace36cd3a372eb7385732',1,'Tunes.h']]],
-  ['hmitunewelcome_20',['hmiTuneWelcome',['../Tunes_8h.html#a1f8b4587fd632dea555bc26a83d878a3',1,'Tunes.h']]],
-  ['how_20to_20develop_21',['How to develop',['../index.html#autotoc_md4',1,'']]]
+  ['7_201_20idd_20automation_20status_0',['7.1 IDD Automation Status',['../md_doc_2ble__interface__spec.html#autotoc_md71-idd-automation-status',1,'']]],
+  ['7_202_20idd_20automation_20control_20point_1',['7.2 IDD Automation Control Point',['../md_doc_2ble__interface__spec.html#autotoc_md72-idd-automation-control-point',1,'']]],
+  ['7_203_20idd_20automation_20command_20data_2',['7.3 IDD Automation Command Data',['../md_doc_2ble__interface__spec.html#autotoc_md73-idd-automation-command-data',1,'']]],
+  ['7_20insulin_20delivery_20automation_20service_20idas_3',['7. Insulin Delivery Automation Service (IDAS)',['../md_doc_2ble__interface__spec.html#autotoc_md7-insulin-delivery-automation-service-idas',1,'']]]
 ];

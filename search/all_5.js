@@ -1,23 +1,6 @@
 var searchData=
 [
-  ['fakemotoreventlog_0',['FakeMotorEventLog',['../classFakeMotorEventLog.html',1,'']]],
-  ['fakemotorhardware_2eh_1',['FakeMotorHardware.h',['../FakeMotorHardware_8h.html',1,'']]],
-  ['fakestepperdriver_2',['FakeStepperDriver',['../classFakeStepperDriver.html',1,'FakeStepperDriver'],['../classFakeStepperDriver.html#a7091e8ca3e81d13a50b7296b77f0cb30',1,'FakeStepperDriver::FakeStepperDriver()']]],
-  ['fakesteptimer_3',['FakeStepTimer',['../classFakeStepTimer.html',1,'FakeStepTimer'],['../classFakeStepTimer.html#a1a6a2f772f5dcb3cfef6fb20f3aa9d8e',1,'FakeStepTimer::FakeStepTimer()']]],
-  ['fault_4',['Fault',['../classMotor.html#aa2b5e5cf4daaabd532d082da25b5032ba3731a4591778546a7d1e1c9c06d4e2ee',1,'Motor']]],
-  ['faultactive_5',['faultActive',['../structFakeStepperDriver_1_1State.html#ad05625f3ef214fb328993c97f6631172',1,'FakeStepperDriver::State']]],
-  ['faultactiveoncall_6',['faultActiveOnCall',['../structFakeStepperDriver_1_1State.html#a2332aba4347f8d7ab1cd56d8301ba15f',1,'FakeStepperDriver::State']]],
-  ['faultcallback_7',['FaultCallback',['../structDrv8428Driver_1_1FaultCallback.html',1,'Drv8428Driver']]],
-  ['faulthandler_8',['FaultHandler',['../classDrv8428Driver.html#a10a040abfa80ab9f8c3f389998452f7c',1,'Drv8428Driver']]],
-  ['faultirqenabled_9',['faultIrqEnabled',['../structFakeStepperDriver_1_1State.html#a4de9ba59e9501efba4a5ec799dbdbd48',1,'FakeStepperDriver::State']]],
-  ['faultirqhandler_10',['faultIrqHandler',['../classDrv8428Driver.html#a5a31b41e5e0e3f86c3a4bae9d4828235',1,'Drv8428Driver']]],
-  ['faultpin_11',['faultPin',['../structDrv8428Config.html#a608ce1fdea3056dad0cbbdafcb581b51',1,'Drv8428Config']]],
-  ['features_12',['Features',['../index.html#autotoc_md3',1,'']]],
-  ['findstoredconnection_13',['findStoredConnection',['../classBLEComm.html#a388ecdc0646a6235f07d7fbc4fdcb5c0',1,'BLEComm']]],
-  ['finishfromisrlocked_14',['finishFromIsrLocked',['../classMotor.html#a82a69a61637efd5dedb4caec75748fea',1,'Motor']]],
-  ['flags_15',['Flags',['../BleInterfaceSpec.html#idas-flags',1,'']]],
-  ['flags_16',['flags',['../structInsulinDeliveryDevice_1_1IddStatusChangedChar.html#a83ada3ee24329235a25eb98f7eb0d0c4',1,'InsulinDeliveryDevice::IddStatusChangedChar::flags'],['../structInsulinDeliveryDevice_1_1IddStatusChar.html#a3597ea007470b353948e042e95a40221',1,'InsulinDeliveryDevice::IddStatusChar::flags'],['../structInsulinDeliveryDevice_1_1IddAnnunciationChar.html#abba0af5867e6b9bc60878cb197ddcbce',1,'InsulinDeliveryDevice::IddAnnunciationChar::flags']]],
-  ['floatval_17',['floatVal',['../structSFloatTestParams.html#a51da59dc88b153d073344eb101da31b1',1,'SFloatTestParams']]],
-  ['frequency_18',['frequency',['../structTune.html#ae2e291981f0f8f2e59956944b86a2b49',1,'Tune']]],
-  ['full_19',['Full',['../IStepperDriver_8h.html#adce571876d817ee309d07e335590a0acabbd47109890259c0127154db1af26c75',1,'IStepperDriver.h']]]
+  ['5_200_0',['Quickstart (Zephyr &lt;span class=&quot;tt&quot;&gt;v4.5.0&lt;/span&gt;)',['../index.html#quickstart-zephyr-v450',1,'']]],
+  ['5_20battery_20service_20bas_1',['5. Battery Service (BAS)',['../md_doc_2ble__interface__spec.html#autotoc_md5-battery-service-bas',1,'']]],
+  ['5_20licensing_20compliance_2',['5. Licensing &amp;amp; Compliance',['../md_CONTRIBUTING.html#autotoc_md5-licensing--compliance',1,'']]]
 ];

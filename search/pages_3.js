@@ -1,12 +1,13 @@
 var searchData=
 [
-  ['data_0',['Data',['../BleInterfaceSpec.html#idas-idd-automation-command-data',1,'IDD Automation Command Data'],['../BleInterfaceSpec.html#iss-insubox-settings-data',1,'InsuBox Settings Data']]],
-  ['decomposition_1',['Software Decomposition',['../index.html#autotoc_md8',1,'']]],
-  ['delivery_20automation_20service_2',['Insulin Delivery Automation Service',['../BleInterfaceSpec.html#insulin-delivery-automation-service',1,'']]],
-  ['delivery_20service_3',['Insulin Delivery Service',['../BleInterfaceSpec.html#insulin-delivery-service',1,'']]],
-  ['develop_4',['How to develop',['../index.html#autotoc_md4',1,'']]],
-  ['device_20information_20service_5',['Device Information service',['../BleInterfaceSpec.html#device-information-service',1,'']]],
-  ['device_20profile_6',['Bluetooth Device Profile',['../BleInterfaceSpec.html#autotoc_md1',1,'']]],
-  ['dexcom_20id_7',['Dexcom ID',['../BleInterfaceSpec.html#iss-get-dexcom-id',1,'Get Dexcom ID'],['../BleInterfaceSpec.html#iss-operand-get-dexcom-id',1,'Operand of Get Dexcom ID'],['../BleInterfaceSpec.html#iss-set-dexcom-id',1,'Set Dexcom ID']]],
-  ['documentation_8',['InsuBox Documentation',['../index.html',1,'']]]
+  ['3_0',['3',['../md_doc_2architecture.html#controlservice--blecomm-class-bc--skeleton-implemented-full-ids-planned-phase-3',1,'&lt;span class=&quot;tt&quot;&gt;ControlService&lt;/span&gt; &amp;amp; &lt;span class=&quot;tt&quot;&gt;BLEComm&lt;/span&gt; (Class B/C — Skeleton Implemented; Full IDS Planned, Phase 3)'],['../md_doc_2architecture.html#hmiservice--ihmidevice-class-b--implemented-safety-ux-planned-phase-3',1,'&lt;span class=&quot;tt&quot;&gt;HmiService&lt;/span&gt; &amp;amp; &lt;span class=&quot;tt&quot;&gt;IHmiDevice&lt;/span&gt; (Class B — Implemented; Safety UX Planned, Phase 3)']]],
+  ['3_20—_20ble_20companion_20interface_20hmi_20safety_20ux_20dfu_1',['Phase 3 — BLE Companion Interface, HMI Safety UX &amp;amp; DFU',['../md_doc_2roadmap.html#phase-3--ble-companion-interface-hmi-safety-ux--dfu',1,'']]],
+  ['3_20bring_20up_20iec_2060601_202_2024_20verification_2',['Phase 2 — Safety Core, &lt;span class=&quot;tt&quot;&gt;v0.3&lt;/span&gt; Bring-Up &amp;amp; IEC 60601-2-24 Verification',['../md_doc_2roadmap.html#phase-2--safety-core-v03-bring-up--iec-60601-2-24-verification',1,'']]],
+  ['3_20build_20application_3',['3. Build Application',['../index.html#autotoc_md3-build-application',1,'']]],
+  ['3_20code_20coverage_20gcovr_20—_20matches_20ci_4',['2.3 Code Coverage (&lt;span class=&quot;tt&quot;&gt;gcovr&lt;/span&gt; — Matches CI)',['../md_doc_2test__plan.html#autotoc_md23-code-coverage-gcovr--matches-ci',1,'']]],
+  ['3_20device_20information_20service_20dis_5',['3. Device Information Service (DIS)',['../md_doc_2ble__interface__spec.html#autotoc_md3-device-information-service-dis',1,'']]],
+  ['3_20idd_20automation_20command_20data_6',['7.3 IDD Automation Command Data',['../md_doc_2ble__interface__spec.html#autotoc_md73-idd-automation-command-data',1,'']]],
+  ['3_20safety_20critical_20coding_20standards_7',['3. Safety-Critical Coding Standards',['../md_CONTRIBUTING.html#autotoc_md3-safety-critical-coding-standards',1,'']]],
+  ['3_20subsystem_20overview_20status_8',['3. Subsystem Overview &amp;amp; Status',['../md_doc_2architecture.html#autotoc_md3-subsystem-overview--status',1,'']]],
+  ['3_20writing_20new_20unit_20tests_9',['3. Writing New Unit Tests',['../md_doc_2test__plan.html#autotoc_md3-writing-new-unit-tests',1,'']]]
 ];

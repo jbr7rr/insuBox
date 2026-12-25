@@ -24,71 +24,72 @@
 */
 var NAVTREE =
 [
-  [ "InsiBox", "index.html", [
-    [ "InsuBox Documentation", "index.html", "index" ],
-    [ "InsuBox Bluetooth Interface Specification", "BleInterfaceSpec.html", [
-      [ "Introduction", "BleInterfaceSpec.html#autotoc_md0", null ],
-      [ "Bluetooth Device Profile", "BleInterfaceSpec.html#autotoc_md1", null ],
-      [ "Insulin Delivery Service", "BleInterfaceSpec.html#insulin-delivery-service", null ],
-      [ "Device Information service", "BleInterfaceSpec.html#device-information-service", null ],
-      [ "Current Time Service", "BleInterfaceSpec.html#current-time-service", null ],
-      [ "Insulin Delivery Automation Service", "BleInterfaceSpec.html#insulin-delivery-automation-service", [
-        [ "IDD Automation Status", "BleInterfaceSpec.html#idas-idd-automation-status", [
-          [ "AID State", "BleInterfaceSpec.html#idas-aid-state", null ],
-          [ "AID Suspend Remaining Time", "BleInterfaceSpec.html#idas-aid-suspend-remaining-time", null ],
-          [ "Last Insulin recommendation", "BleInterfaceSpec.html#idas-last-insulin-recommendation", null ],
-          [ "Flags", "BleInterfaceSpec.html#idas-flags", null ]
-        ] ],
-        [ "IDD Automation Control Point", "BleInterfaceSpec.html#idas-idd-automation-control-point", [
-          [ "IDD Automation Control Point procedure requirements", "BleInterfaceSpec.html#idas-idd-automation-control-point-procedure-requirements", null ],
-          [ "Set AID State", "BleInterfaceSpec.html#idas-set-aid-state", [
-            [ "Op Code", "BleInterfaceSpec.html#idas-set-aid-state-op-code", null ],
-            [ "Operand", "BleInterfaceSpec.html#idas-set-aid-state-operand", null ]
-          ] ],
-          [ "Set Algorithm Mode", "BleInterfaceSpec.html#idas-set-algorithm-mode", [
-            [ "Op Code", "BleInterfaceSpec.html#idas-set-algorithm-mode-op-code", null ],
-            [ "Operand", "BleInterfaceSpec.html#idas-set-algorithm-mode-operand", [
-              [ "Algorithm Mode", "BleInterfaceSpec.html#idas-algorithm-mode", null ]
-            ] ]
-          ] ],
-          [ "Get AID State", "BleInterfaceSpec.html#idas-get-aid-state", [
-            [ "Op Code", "BleInterfaceSpec.html#idas-get-aid-state-op-code", null ],
-            [ "Operand", "BleInterfaceSpec.html#idas-get-aid-state-operand", null ]
-          ] ],
-          [ "Get Algorithm Mode", "BleInterfaceSpec.html#idas-get-algorithm-mode", [
-            [ "Op Code", "BleInterfaceSpec.html#idas-get-algorithm-mode-op-code", null ],
-            [ "Operand", "BleInterfaceSpec.html#idas-get-algorithm-mode-operand", null ]
-          ] ]
-        ] ],
-        [ "IDD Automation Command Data", "BleInterfaceSpec.html#idas-idd-automation-command-data", [
-          [ "Response Op Code", "BleInterfaceSpec.html#idas-response-op-code", null ],
-          [ "Operand", "BleInterfaceSpec.html#idas-operand", [
-            [ "Operand of Get AID State", "BleInterfaceSpec.html#idas-operand-get-aid-state", null ],
-            [ "Operand of Get Algorithm Mode", "BleInterfaceSpec.html#idas-operand-get-algorithm-mode", null ]
-          ] ]
-        ] ]
+  [ "InsuBox", "index.html", [
+    [ "InsuBox Firmware", "index.html", "index" ],
+    [ "Contributing to InsuBox", "md_CONTRIBUTING.html", [
+      [ "1. How to Contribute", "md_CONTRIBUTING.html#autotoc_md1-how-to-contribute", null ],
+      [ "2. AI-Assisted Contributions Policy", "md_CONTRIBUTING.html#autotoc_md2-ai-assisted-contributions-policy", null ],
+      [ "3. Safety-Critical Coding Standards", "md_CONTRIBUTING.html#autotoc_md3-safety-critical-coding-standards", [
+        [ "Code Style &amp; Formatting", "md_CONTRIBUTING.html#code-style--formatting", null ]
       ] ],
-      [ "InsuBox Settings Service", "BleInterfaceSpec.html#insubox-settings-service", [
-        [ "InsuBox Settings Control Point", "BleInterfaceSpec.html#iss-insubox-settings-control-point", [
-          [ "InsuBox Settings Control Point procedure requirements", "BleInterfaceSpec.html#iss-insubox-settings-control-point-procedure-requirements", null ],
-          [ "Set Dexcom ID", "BleInterfaceSpec.html#iss-set-dexcom-id", [
-            [ "Op Code", "BleInterfaceSpec.html#iss-set-dexcom-id-op-code", null ],
-            [ "Operand", "BleInterfaceSpec.html#iss-set-dexcom-id-operand", null ]
-          ] ],
-          [ "Get Dexcom ID", "BleInterfaceSpec.html#iss-get-dexcom-id", [
-            [ "Op Code", "BleInterfaceSpec.html#iss-get-dexcom-id-op-code", null ],
-            [ "Operand", "BleInterfaceSpec.html#iss-get-dexcom-id-operand", null ]
-          ] ]
-        ] ],
-        [ "InsuBox Settings Data", "BleInterfaceSpec.html#iss-insubox-settings-data", [
-          [ "Response Op Code", "BleInterfaceSpec.html#iss-response-op-code", null ],
-          [ "Operand", "BleInterfaceSpec.html#iss-operand", [
-            [ "Operand of Get Dexcom ID", "BleInterfaceSpec.html#iss-operand-get-dexcom-id", null ]
-          ] ]
-        ] ]
+      [ "4. Pull Request Checklist", "md_CONTRIBUTING.html#autotoc_md4-pull-request-checklist", null ],
+      [ "5. Licensing &amp; Compliance", "md_CONTRIBUTING.html#autotoc_md5-licensing--compliance", null ]
+    ] ],
+    [ "InsuBox Firmware Architecture", "md_doc_2architecture.html", [
+      [ "1. Core Architectural Principles", "md_doc_2architecture.html#autotoc_md1-core-architectural-principles", null ],
+      [ "2. System Component Diagram", "md_doc_2architecture.html#autotoc_md2-system-component-diagram", null ],
+      [ "3. Subsystem Overview &amp; Status", "md_doc_2architecture.html#autotoc_md3-subsystem-overview--status", [
+        [ "<span class=\"tt\">PumpService</span> &amp; <span class=\"tt\">IPumpDevice</span> (Class C)", "md_doc_2architecture.html#pumpservice--ipumpdevice-class-c", null ],
+        [ "<span class=\"tt\">PowerService</span> &amp; <span class=\"tt\">IPowerDevice</span> (Class B — Planned, Phase 2)", "md_doc_2architecture.html#powerservice--ipowerdevice-class-b--planned-phase-2", null ],
+        [ "<span class=\"tt\">HmiService</span> &amp; <span class=\"tt\">IHmiDevice</span> (Class B — Implemented; Safety UX Planned, Phase 3)", "md_doc_2architecture.html#hmiservice--ihmidevice-class-b--implemented-safety-ux-planned-phase-3", null ],
+        [ "<span class=\"tt\">ControlService</span> &amp; <span class=\"tt\">BLEComm</span> (Class B/C — Skeleton Implemented; Full IDS Planned, Phase 3)", "md_doc_2architecture.html#controlservice--blecomm-class-bc--skeleton-implemented-full-ids-planned-phase-3", null ],
+        [ "<span class=\"tt\">CgmService</span> &amp; <span class=\"tt\">AidService</span> (Class B — Planned, Phase 4)", "md_doc_2architecture.html#cgmservice--aidservice-class-b--planned-phase-4", null ],
+        [ "<span class=\"tt\">ShellService</span> (Class A — Implemented, Dev/Bench Only)", "md_doc_2architecture.html#shellservice-class-a--implemented-devbench-only", null ]
       ] ],
-      [ "Battery Service", "BleInterfaceSpec.html#battery-service", null ],
-      [ "Bond Management Service", "BleInterfaceSpec.html#bond-management-service", null ]
+      [ "4. Build &amp; Configuration Layers", "md_doc_2architecture.html#autotoc_md4-build--configuration-layers", null ]
+    ] ],
+    [ "InsuBox Bluetooth Interface Specification", "md_doc_2ble__interface__spec.html", [
+      [ "1. Overview &amp; Design Principles", "md_doc_2ble__interface__spec.html#autotoc_md1-overview--design-principles", [
+        [ "Bluetooth Device Profile", "md_doc_2ble__interface__spec.html#bluetooth-device-profile", null ]
+      ] ],
+      [ "2. Insulin Delivery Service (IDS)", "md_doc_2ble__interface__spec.html#autotoc_md2-insulin-delivery-service-ids", null ],
+      [ "3. Device Information Service (DIS)", "md_doc_2ble__interface__spec.html#autotoc_md3-device-information-service-dis", null ],
+      [ "4. Current Time Service (CTS)", "md_doc_2ble__interface__spec.html#autotoc_md4-current-time-service-cts", null ],
+      [ "5. Battery Service (BAS)", "md_doc_2ble__interface__spec.html#autotoc_md5-battery-service-bas", null ],
+      [ "6. Bond Management Service (BMS)", "md_doc_2ble__interface__spec.html#autotoc_md6-bond-management-service-bms", null ],
+      [ "7. Insulin Delivery Automation Service (IDAS)", "md_doc_2ble__interface__spec.html#autotoc_md7-insulin-delivery-automation-service-idas", [
+        [ "7.1 IDD Automation Status", "md_doc_2ble__interface__spec.html#autotoc_md71-idd-automation-status", [
+          [ "AID State Enum (Hamming-coded)", "md_doc_2ble__interface__spec.html#aid-state-enum-hamming-coded", null ],
+          [ "Flags Bitfield (<span class=\"tt\">UINT8</span>)", "md_doc_2ble__interface__spec.html#flags-bitfield-uint8", null ]
+        ] ],
+        [ "7.2 IDD Automation Control Point", "md_doc_2ble__interface__spec.html#autotoc_md72-idd-automation-control-point", [
+          [ "Algorithm Mode Enum (Hamming-coded)", "md_doc_2ble__interface__spec.html#algorithm-mode-enum-hamming-coded", null ]
+        ] ],
+        [ "7.3 IDD Automation Command Data", "md_doc_2ble__interface__spec.html#autotoc_md73-idd-automation-command-data", null ]
+      ] ],
+      [ "8. InsuBox Settings Service (ISS)", "md_doc_2ble__interface__spec.html#autotoc_md8-insubox-settings-service-iss", [
+        [ "8.1 InsuBox Settings Control Point Procedures", "md_doc_2ble__interface__spec.html#autotoc_md81-insubox-settings-control-point-procedures", [
+          [ "Dexcom G7 Pairing Payload <em>(Pending Phase 4 G7 Protocol Verification)</em>", "md_doc_2ble__interface__spec.html#dexcom-g7-pairing-payload-pending-phase-4-g7-protocol-verification", null ]
+        ] ],
+        [ "8.2 InsuBox Settings Data", "md_doc_2ble__interface__spec.html#autotoc_md82-insubox-settings-data", null ]
+      ] ]
+    ] ],
+    [ "InsuBox Firmware Roadmap", "md_doc_2roadmap.html", [
+      [ "Phase 0 — Governance, Docs Cleanup &amp; CI Foundation", "md_doc_2roadmap.html#phase-0--governance-docs-cleanup--ci-foundation", null ],
+      [ "Phase 1 — Existing Code Cleanup, Hardware-Driver Polish &amp; Unit Test Baseline", "md_doc_2roadmap.html#phase-1--existing-code-cleanup-hardware-driver-polish--unit-test-baseline", null ],
+      [ "Phase 2 — Safety Core, <span class=\"tt\">v0.3</span> Bring-Up &amp; IEC 60601-2-24 Verification", "md_doc_2roadmap.html#phase-2--safety-core-v03-bring-up--iec-60601-2-24-verification", null ],
+      [ "Phase 3 — BLE Companion Interface, HMI Safety UX &amp; DFU", "md_doc_2roadmap.html#phase-3--ble-companion-interface-hmi-safety-ux--dfu", null ],
+      [ "Phase 4 — Standalone AID Loop (Dexcom G7 + <span class=\"tt\">AidService</span>)", "md_doc_2roadmap.html#phase-4--standalone-aid-loop-dexcom-g7--aidservice", null ]
+    ] ],
+    [ "InsuBox Software Test Plan", "md_doc_2test__plan.html", [
+      [ "1. Software Safety Classification &amp; Coverage Targets", "md_doc_2test__plan.html#autotoc_md1-software-safety-classification--coverage-targets", null ],
+      [ "2. Automated Verification Gates (CI &amp; Local)", "md_doc_2test__plan.html#autotoc_md2-automated-verification-gates-ci--local", [
+        [ "2.1 Code Formatting (<span class=\"tt\">clang-format</span>)", "md_doc_2test__plan.html#autotoc_md21-code-formatting-clang-format", null ],
+        [ "2.2 Unit Tests (<span class=\"tt\">west twister</span>)", "md_doc_2test__plan.html#autotoc_md22-unit-tests-west-twister", null ],
+        [ "2.3 Code Coverage (<span class=\"tt\">gcovr</span> — Matches CI)", "md_doc_2test__plan.html#autotoc_md23-code-coverage-gcovr--matches-ci", null ],
+        [ "2.4 Build &amp; Clinical Config Segregation Checks", "md_doc_2test__plan.html#autotoc_md24-build--clinical-config-segregation-checks", null ]
+      ] ],
+      [ "3. Writing New Unit Tests", "md_doc_2test__plan.html#autotoc_md3-writing-new-unit-tests", null ]
     ] ],
     [ "Namespaces", "namespaces.html", [
       [ "Namespace List", "namespaces.html", "namespaces_dup" ],
@@ -127,10 +128,10 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "BLEComm_8cpp.html",
-"Tunes_8h.html#adfbdbc36baee852981842d731e0ccf6da6b8a70ca62134f8c0e4be1a7a731545c",
-"classIInsulinDeliveryDeviceCallback.html#a7c51d43dd37f2b0e55a5c613f89c00c6",
-"functions_d.html",
-"structSFloatTestParams.html"
+"Tunes_8h.html#adfbdbc36baee852981842d731e0ccf6daecb22a8a81fc70d5ca897b40e999a027",
+"classInsulinDeliveryDevice.html#a331a5daa5c9fea515380e1e5ab7600f3",
+"functions_vars_f.html",
+"structPumpStatus.html#a84e14302e32e1326572bd1d044a378fe"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

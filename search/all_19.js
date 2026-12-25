@@ -1,0 +1,27 @@
+var searchData=
+[
+  ['readme_2emd_0',['README.md',['../README_8md.html',1,'']]],
+  ['readrawvalues_1',['readRawValues',['../classIPosSensor.html#a322914661b9cfc0e65640d613513b287',1,'IPosSensor::readRawValues()'],['../classPosSensor.html#ad68c2d1bcc6d1d72252af77f2d1ffe1c',1,'PosSensor::readRawValues()']]],
+  ['ready_2',['READY',['../IdsEnums_8h.html#a450fa252027a1c5239a242d66770f581a2baa69eafc7204f3bd8648eba580c489',1,'IdsEnums.h']]],
+  ['record_3',['record',['../classFakeMotorEventLog.html#a0fbb6537111d0054d0a431ec60a7e926',1,'FakeMotorEventLog']]],
+  ['recycled_4',['recycled',['../classBLEComm.html#aabeedac10bb845ab9daa96bf463789ba',1,'BLEComm']]],
+  ['removeconnectionref_5',['removeConnectionRef',['../classBLEComm.html#a8f87047e95ccdba0c8dc1b2d2af08196',1,'BLEComm']]],
+  ['repositories_6',['Companion Hardware Repositories',['../index.html#companion-hardware-repositories',1,'']]],
+  ['request_20checklist_7',['4. Pull Request Checklist',['../md_CONTRIBUTING.html#autotoc_md4-pull-request-checklist',1,'']]],
+  ['requestedamount_8',['requestedAmount',['../structBolusProgressUpdate.html#a17e5d436c80a822a4854cab3d6fac452',1,'BolusProgressUpdate']]],
+  ['requestedtimestamp_9',['requestedTimestamp',['../structBolusProgressUpdate.html#a631499b482293a3ab6ad6398c812d2d7',1,'BolusProgressUpdate']]],
+  ['reservoir_5fchanged_10',['RESERVOIR_CHANGED',['../IdsEnums_8h.html#ad91823b3e43beef5ccd12321e1d0e0c4ac05d53d1c8531eef2d71a2c230cbbade',1,'IdsEnums.h']]],
+  ['reservoir_5fempty_11',['RESERVOIR_EMPTY',['../IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6ac06604270b7a41d395792fd23973bceb',1,'IdsEnums.h']]],
+  ['reservoir_5fissue_12',['RESERVOIR_ISSUE',['../IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6a66be23b3eee2603866495ac2498a5712',1,'IdsEnums.h']]],
+  ['reservoir_5flow_13',['RESERVOIR_LOW',['../IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6a0c312af985a948e575020867228cf38b',1,'IdsEnums.h']]],
+  ['reservoirattached_14',['reservoirAttached',['../structPumpStatus.html#ad4f63bd838cc3b8127b6f7803fc76906',1,'PumpStatus']]],
+  ['reservoirlevel_15',['reservoirLevel',['../structInsulinDeliveryDevice_1_1IddStatusChar.html#a5c4fc4cf8b09b68c4fe0871ba9da290d',1,'InsulinDeliveryDevice::IddStatusChar::reservoirLevel'],['../structPumpStatus.html#a5c4f572e4532425ea09c5e856ddff4c2',1,'PumpStatus::reservoirLevel']]],
+  ['reset_16',['reset',['../classFakeStepperDriver.html#adcbc8e1bc50846faa06e44a31d985ad8',1,'FakeStepperDriver::reset()'],['../classFakeStepTimer.html#a8b9b353ff61588a9c296fb39a33d4c66',1,'FakeStepTimer::reset()']]],
+  ['retractrequest_17',['RetractRequest',['../structRetractRequest.html',1,'']]],
+  ['retractrequest_18',['retractRequest',['../classHmiService.html#a2808211713b9fef64c20b38cc85a4b15',1,'HmiService::retractRequest()'],['../classIHmiCallback.html#aaccd7b411926d3fa7570baa04d413d54',1,'IHmiCallback::retractRequest()']]],
+  ['roadmap_19',['InsuBox Firmware Roadmap',['../md_doc_2roadmap.html',1,'']]],
+  ['roadmap_2emd_20',['roadmap.md',['../roadmap_8md.html',1,'']]],
+  ['run_21',['RUN',['../IdsEnums_8h.html#ad323b6c1ea460eb65119cf369f7fd88ea855520d2a5b0b1a64b939e7e30889e2a',1,'IdsEnums.h']]],
+  ['run_20unit_20tests_20native_5fsim_22',['2. Run Unit Tests (&lt;span class=&quot;tt&quot;&gt;native_sim&lt;/span&gt;)',['../index.html#autotoc_md2-run-unit-tests-native_sim',1,'']]],
+  ['running_23',['running',['../structFakeStepTimer_1_1State.html#a5fb8e9087265dec55fbafc175c78fe7e',1,'FakeStepTimer::State']]]
+];

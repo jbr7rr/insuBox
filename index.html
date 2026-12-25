@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.15.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>InsiBox: InsuBox Documentation</title>
+<title>InsuBox: InsuBox Firmware</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -26,7 +26,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">InsiBox
+   <div id="projectname">InsuBox
    </div>
   </td>
  </tr>
@@ -88,52 +88,69 @@ $(function(){initNavTree('index.html','',''); });
 </div>
 
 <div><div class="header">
-  <div class="headertitle"><div class="title">InsuBox Documentation </div></div>
+  <div class="headertitle"><div class="title">InsuBox Firmware </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><h1 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
-Introduction</h1>
-<p><b>This software is still in development, it's not ready for use.</b></p>
-<p>InsuBox is a DIY Loop system which targets embedded systems, so the hardware size can be minimized. It uses ZephyrOS as a base and can run a variety of hardware.</p>
-<p>Intended use case is as a stand alone loop system, so one don't need to carry a phone to run the loop. The system can be configured and monitored via Bluetooth from a phone.</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
-Features</h2>
-<p>Initial target features:</p><ul>
-<li>InsuBox Pump support</li>
-<li>Dexcom G6 (Maybe G7) support</li>
-<li>Algorithm based on <a href="https://github.com/openaps/oref0">OpenAPS</a> and <a href="https://github.com/piecycle/tsunami">Tsunami</a> but simplified (no carb input)</li>
-<li>Bluetooth communication with phone for configuration and monitoring</li>
-<li>TBD</li>
-</ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md4"></a>
-How to develop</h1>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md5"></a>
-Build</h2>
+<div class="textblock"><p><a class="anchor" id="md_README"></a></p>
+<p>Embedded firmware for the <b>InsuBox</b> open-source Artificial Pancreas System (APS) / insulin pump, built on vanilla <b>Zephyr RTOS (<span class="tt">v4.5.0</span>)</b> in C++17.</p>
+<blockquote class="doxtable">
+<p><b>Disclaimer:</b> <b>This project is for educational and research purposes only. It is not an approved medical device and must not be used to make medical decisions or administer insulin therapy.</b> The author and contributors provide this software in good faith with no warranties regarding safety, reliability, or accuracy. Any use is strictly at your own risk. </p>
+</blockquote>
+<hr  />
+<h1 class="doxsection"><a class="anchor" id="companion-hardware-repositories"></a>
+Companion Hardware Repositories</h1>
 <ul>
-<li>Install zephyr toolchain etc : <a href="https://docs.zephyrproject.org/latest/develop/getting_started/index.html#install-the-zephyr-sdk">https://docs.zephyrproject.org/latest/develop/getting_started/index.html#install-the-zephyr-sdk</a></li>
-<li>Clone this repo in a folder in which you want to have the zephyr project (zephyr will fetch zephyr and other modules in the top dir of the repo)</li>
-<li>run in your repo folder: <pre class="fragment">west init -l .
-cd ..
-west update
-west patch apply
-</pre></li>
-<li>Build the project for your target board, for example: <a href="https://docs.zephyrproject.org/latest/boards/seeed/xiao_esp32s3/doc/index.html">https://docs.zephyrproject.org/latest/boards/seeed/xiao_esp32s3/doc/index.html</a></li>
+<li><b>Electronics / PCBs (<span class="tt">v0.3</span> <span class="tt">nRF54LM20A</span> + <span class="tt">DRV8426E</span> + 3× <span class="tt">TMAG5273</span>):</b> <span class="tt">jbr7rr/insubox-pcb</span> <em>(To be released)</em></li>
+<li><b>Mechanical Housing (FreeCAD / PETG):</b> <a href="https://github.com/jbr7rr/InsuBoxPump">jbr7rr/InsuBoxPump</a></li>
 </ul>
-<p>To select an additional config file use: </p><div class="fragment"><div class="line">west build -b $BOARD app -- -DOVERLAY_CONFIG=hw_insubox.conf</div>
-</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="autotoc_md6"></a>
-Run unit tests</h2>
-<p>Run the tests: </p><pre class="fragment">west twister -T tests --integration
-</pre><h1 class="doxsection"><a class="anchor" id="autotoc_md7"></a>
-Architecture</h1>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md8"></a>
-Software Decomposition</h2>
-<p>The system is decomposed into the following components:</p>
-<div class="plantumlgraph">
-<img src="inline_umlgraph_1.png" />
-<div class="caption">
-System decomposition</div>
-</div>
- </div></div><!-- PageDoc -->
+<hr  />
+<h1 class="doxsection"><a class="anchor" id="documentation"></a>
+Documentation</h1>
+<ul>
+<li><a class="el" href="md_doc_2architecture.html">Firmware Architecture</a> — peer-service <span class="tt"><a class="el" href="classEventDispatcher.html" title="Class responsible for dispatching events to registered listeners.">EventDispatcher</a></span> design, two-tier safety core, and board targets</li>
+<li><a class="el" href="md_doc_2roadmap.html">Firmware Roadmap</a> — criticality-first phased development plan</li>
+<li><a class="el" href="md_doc_2ble__interface__spec.html">BLE Interface Specification</a> — Bluetooth SIG IDS/CTS/DIS/BAS + custom IDAS &amp; Settings services</li>
+<li><a class="el" href="md_doc_2test__plan.html">Software Test Plan</a> — IEC 62304-aligned unit testing, coverage targets, and CI gates</li>
+<li><a class="el" href="md_CONTRIBUTING.html">Contributing Guide</a> — coding rules, AI contribution policy, and PR checklist</li>
+<li><a href="https://jbr7rr.github.io/insuBox/">Generated Doxygen API Docs</a></li>
+</ul>
+<hr  />
+<h1 class="doxsection"><a class="anchor" id="quickstart-zephyr-v450"></a>
+Quickstart (Zephyr <span class="tt">v4.5.0</span>)</h1>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md1-initialize-workspace"></a>
+1. Initialize Workspace</h2>
+<p>Install the <a href="https://docs.zephyrproject.org/latest/develop/getting_started/index.html">Zephyr SDK</a> and <span class="tt">west</span>, then initialize a workspace around this repository:</p>
+<div class="fragment"><div class="line">mkdir insubox-ws &amp;&amp; cd insubox-ws</div>
+<div class="line">git clone https://github.com/jbr7rr/insuBox.git</div>
+<div class="line">cd insuBox</div>
+<div class="line">west init -l .</div>
+<div class="line">west update</div>
+<div class="line">west patch apply</div>
+<div class="line">west blobs fetch hal_espressif</div>
+</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="autotoc_md2-run-unit-tests-native_sim"></a>
+2. Run Unit Tests (<span class="tt">native_sim</span>)</h2>
+<div class="fragment"><div class="line"># Run full GTest/GMock suite via Twister</div>
+<div class="line">west twister -T tests --integration --clobber-output</div>
+<div class="line"> </div>
+<div class="line"># Run with gcovr line &amp; branch coverage report</div>
+<div class="line">west twister -T tests -p native_sim/native/64 --coverage --coverage-tool gcovr --coverage-basedir . --clobber-output</div>
+</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="autotoc_md3-build-application"></a>
+3. Build Application</h2>
+<div class="fragment"><div class="line"># Native simulator (local development)</div>
+<div class="line">west build -d build_native -b native_sim/native/64 app -- -DOVERLAY_CONFIG=&quot;boards/native_sim.conf&quot;</div>
+<div class="line"> </div>
+<div class="line"># Hardware target (interim rev_zero bench rig — ESP32-S3)</div>
+<div class="line">west build -b insubox_rev_zero/esp32s3/procpu --sysbuild app -- -DOVERLAY_CONFIG=&quot;hw_insubox.conf&quot;</div>
+<div class="line"> </div>
+<div class="line"># Add dev/bench shell overlay (never enabled in clinical/release builds)</div>
+<div class="line">west build -b insubox_rev_zero/esp32s3/procpu --sysbuild app -- -DOVERLAY_CONFIG=&quot;hw_insubox.conf;shell.conf&quot;</div>
+</div><!-- fragment --><hr  />
+<h1 class="doxsection"><a class="anchor" id="contributing--support"></a>
+Contributing &amp; Support</h1>
+<p>Contributions are welcome — please read <a class="el" href="md_CONTRIBUTING.html">CONTRIBUTING.md</a> first (including our safety-critical coding standards and AI-assisted contribution policy).</p>
+<p>If you find InsuBox useful and want to support its development, consider buying me a hypo snack:</p>
+<p><a href="https://ko-fi.com/R6R01AM7MR"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="ko-fi" style="pointer-events: none;" class="inline"/></a> </p>
+</div></div><!-- PageDoc -->
 <a href="doxygen_crawl.html"></a>
 </div><!-- contents -->
 </div><!-- doc-content -->
