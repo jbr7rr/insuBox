@@ -79,7 +79,8 @@ namespace bt_cts
     {
         // Always UTC for now
         // TODO: Arrange local time info
-        // GATT layout: see https://btprodspecificationrefs.blob.core.windows.net/gatt-specification-supplement/GATT_Specification_Supplement.pdf#3.136.3
+        // GATT layout: see
+        // https://btprodspecificationrefs.blob.core.windows.net/gatt-specification-supplement/GATT_Specification_Supplement.pdf#3.136.3
 
         uint16_t timeOffset = 0;
         return bt_gatt_attr_read(conn, attr, buf, len, offset, &timeOffset, sizeof(timeOffset));

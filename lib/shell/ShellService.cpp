@@ -213,9 +213,9 @@ namespace
         makeEvent<PrimeRequest>("PrimeRequest", ""),
         makeEvent<BolusRequest, &BolusRequest::amount, &BolusRequest::timestamp>("BolusRequest",
                                                                                  "<amount:float> <timestamp:int>"),
-        makeEvent<BolusProgressUpdate, &BolusProgressUpdate::requestedAmount,
-                  &BolusProgressUpdate::requestedTimestamp, &BolusProgressUpdate::deliveredAmount,
-                  &BolusProgressUpdate::deliveredTimestamp, &BolusProgressUpdate::completed>(
+        makeEvent<BolusProgressUpdate, &BolusProgressUpdate::requestedAmount, &BolusProgressUpdate::requestedTimestamp,
+                  &BolusProgressUpdate::deliveredAmount, &BolusProgressUpdate::deliveredTimestamp,
+                  &BolusProgressUpdate::completed>(
             "BolusProgressUpdate", "<req:float> <reqTs:int> <deliv:float> <delivTs:int> <completed:0|1>"),
         makeEvent<PumpStatus, &PumpStatus::therapyControlState, &PumpStatus::operationalState,
                   &PumpStatus::reservoirLevel, &PumpStatus::reservoirAttached>(
@@ -380,12 +380,10 @@ namespace
         return service->handleDispatchCmd(sh, argc, argv);
     }
 
-    SHELL_STATIC_SUBCMD_SET_CREATE(subBtCmds,
-                                   SHELL_CMD_ARG(accept, NULL, "Accept pending BT pairing request", cmdBtAccept, 1, 0),
-                                   SHELL_CMD_ARG(reject, NULL, "Reject pending BT pairing request", cmdBtReject, 1, 0),
-                                   SHELL_CMD_ARG(status, NULL, "Show BT connection and pairing status", cmdBtStatus, 1,
-                                                 0),
-                                   SHELL_SUBCMD_SET_END);
+    SHELL_STATIC_SUBCMD_SET_CREATE(
+        subBtCmds, SHELL_CMD_ARG(accept, NULL, "Accept pending BT pairing request", cmdBtAccept, 1, 0),
+        SHELL_CMD_ARG(reject, NULL, "Reject pending BT pairing request", cmdBtReject, 1, 0),
+        SHELL_CMD_ARG(status, NULL, "Show BT connection and pairing status", cmdBtStatus, 1, 0), SHELL_SUBCMD_SET_END);
 
     SHELL_STATIC_SUBCMD_SET_CREATE(
         subIbCmds, SHELL_CMD_ARG(bolus, NULL, "Request bolus delivery: ib bolus <units>", cmdBolus, 2, 0),
