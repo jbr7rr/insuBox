@@ -14,25 +14,34 @@ PumpService::PumpService(EventDispatcher &dispatcher, IPumpDevice &pumpDevice)
 {
     LOG_DBG("PumpService constructor");
 
-    mDispatcher.subscribe<BolusRequest>([this](const BolusRequest &request) {
+    const bool subBolus = mDispatcher.subscribe<BolusRequest>([this](const BolusRequest &request) {
         LOG_DBG("Bolus request received: %f", static_cast<double>(request.amount));
         mPumpDevice.onBolusRequest(request.amount, request.timestamp);
     });
 
-    mDispatcher.subscribe<StopBolus>([this](const StopBolus &stop) {
+    const bool subStop = mDispatcher.subscribe<StopBolus>([this](const StopBolus &stop) {
+        (void)stop;
         LOG_DBG("Stop bolus request received");
         mPumpDevice.onStopBolusRequest();
     });
 
-    mDispatcher.subscribe<RetractRequest>([this](const RetractRequest &retract) {
+    const bool subRetract = mDispatcher.subscribe<RetractRequest>([this](const RetractRequest &retract) {
+        (void)retract;
         LOG_DBG("Retract request received");
         mPumpDevice.onRetractRequest();
     });
 
-    mDispatcher.subscribe<PrimeRequest>([this](const PrimeRequest &prime) {
+    const bool subPrime = mDispatcher.subscribe<PrimeRequest>([this](const PrimeRequest &prime) {
+        (void)prime;
         LOG_DBG("Prime request received");
         mPumpDevice.onPrimeRequest();
     });
+
+    if (!subBolus || !subStop || !subRetract || !subPrime)
+    {
+        LOG_ERR("PumpService failed to subscribe to all pump events (bolus=%d stop=%d retract=%d prime=%d)", subBolus,
+                subStop, subRetract, subPrime);
+    }
 }
 
 PumpService::~PumpService() {}

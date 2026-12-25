@@ -105,9 +105,20 @@ TEST_F(EventDispatcherTest, Should_NotifyAllListeners_For_EveryEventDispatched)
     ASSERT_EQ(event2, TestEvent2::State::STARTED);
 }
 
+TEST_F(EventDispatcherTest, Should_RejectEmptyCallback_When_Subscribing)
+{
+    std::function<void(const TestEvent1 &)> emptyCallback;
+    EXPECT_FALSE(dispatcher.subscribe<TestEvent1>(emptyCallback));
+}
+
+TEST_F(EventDispatcherTest, Should_IgnoreDispatch_When_NoListenersRegistered)
+{
+    EXPECT_NO_FATAL_FAILURE(dispatcher.dispatch(TestEvent1{42}));
+}
+
 struct SubscribeParams
 {
-    int numListeners;
+    size_t numListeners;
     bool shouldSucceed;
 };
 
@@ -119,8 +130,10 @@ protected:
 };
 
 INSTANTIATE_TEST_SUITE_P(Default, EventDispatcherParameterizedTest,
-                         ::testing::Values(SubscribeParams{1, true}, SubscribeParams{2, true}, SubscribeParams{3, true},
-                                           SubscribeParams{4, false}, SubscribeParams{5, false}));
+                         ::testing::Values(SubscribeParams{1, true},
+                                           SubscribeParams{EventDispatcher::MAX_LISTENERS_PER_EVENT, true},
+                                           SubscribeParams{EventDispatcher::MAX_LISTENERS_PER_EVENT + 1, false},
+                                           SubscribeParams{EventDispatcher::MAX_LISTENERS_PER_EVENT + 2, false}));
 
 TEST_P(EventDispatcherParameterizedTest, Should_SubscribeCorrectly_BasedOnNumberOfListeners)
 {
@@ -128,9 +141,13 @@ TEST_P(EventDispatcherParameterizedTest, Should_SubscribeCorrectly_BasedOnNumber
     auto callback = [this](const TestEvent1 &event) { lastEventValue = event.temperature; };
 
     // Act
-    for (int i = 0; i < GetParam().numListeners - 1; i++)
+    for (size_t i = 0; i + 1 < GetParam().numListeners; ++i)
     {
-        dispatcher.subscribe<TestEvent1>(callback);
+        const bool ok = dispatcher.subscribe<TestEvent1>(callback);
+        if (i < EventDispatcher::MAX_LISTENERS_PER_EVENT)
+        {
+            EXPECT_TRUE(ok);
+        }
     }
 
     // Assert

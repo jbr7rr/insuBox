@@ -16,8 +16,12 @@ ControlService::ControlService(EventDispatcher &dispatcher, IInsulinDeliveryDevi
 {
     LOG_DBG("ControlService constructor");
 
-    mDispatcher.subscribe<PumpStatus>(
+    const bool subStatus = mDispatcher.subscribe<PumpStatus>(
         [this](const PumpStatus &status) { this->mInsulinDeliveryDevice.onIddStatusUpdated(status); });
+    if (!subStatus)
+    {
+        LOG_ERR("ControlService failed to subscribe to PumpStatus");
+    }
 }
 
 ControlService::~ControlService() {}
