@@ -96,6 +96,45 @@ TEST_F(PumpServiceTest, OffloadsEventsToDedicatedWorkqueueWhileStopRunsImmediate
     EXPECT_EQ(stopThread, callerThread);
 }
 
+TEST_F(PumpServiceTest, StopDispatchedRightAfterQueuedBolusOrPrimeSupersedesQueuedCommand)
+{
+    makePumpReady(120.0f);
+
+    // Dispatch BolusRequest followed immediately by StopBolus before queue drains:
+    // onBolusRequest MUST NOT be called (StrictMock verifies zero delivery), and BOLUS_CANCELED is emitted.
+    EXPECT_CALL(mMockDevice, onStopBolusRequest()).Times(1);
+    mDispatcher.dispatch(BolusRequest{5.0f, mClock.now()});
+    mDispatcher.dispatch(StopBolus{});
+    mService.flushCommands();
+
+    EXPECT_FALSE(mService.getDeliveryLedger().hasPendingReconciliation());
+    EXPECT_EQ(mService.getSafetySupervisor().getActiveMode(), PumpActiveMode::IDLE);
+    bool sawBolusCanceled = false;
+    for (const auto &ann : mAnnunciations)
+    {
+        if (ann.annunciation == AnnunciationType::BOLUS_CANCELED)
+        {
+            sawBolusCanceled = true;
+        }
+    }
+    EXPECT_TRUE(sawBolusCanceled);
+
+    // Also verify post-start re-check: if StopBolus fires during onBolusRequest(), a follow-up stop is sent
+    EXPECT_CALL(mMockDevice, onBolusRequest(2.0f, mClock.now())).WillOnce([&](float, time_t) {
+        mDispatcher.dispatch(StopBolus{});
+    });
+    EXPECT_CALL(mMockDevice, onStopBolusRequest()).Times(2); // 1 immediate + 1 post-start follow-up
+    dispatchAndFlush(BolusRequest{2.0f, mClock.now()});
+    mService.emitBolusProgress(BolusProgressUpdate{2.0f, mClock.now(), 0.0f, mClock.now() + 1, true});
+
+    // Same for queued PrimeRequest superseded by StopBolus: onPrimeRequest MUST NOT be called
+    EXPECT_CALL(mMockDevice, onStopBolusRequest()).Times(1);
+    mDispatcher.dispatch(PrimeRequest{});
+    mDispatcher.dispatch(StopBolus{});
+    mService.flushCommands();
+    EXPECT_EQ(mService.getSafetySupervisor().getActiveMode(), PumpActiveMode::IDLE);
+}
+
 TEST_F(PumpServiceTest, BlocksBolusUntilAttachedAndPrimedThenDeliversWithoutDoubleSubtractingReservoir)
 {
     dispatchAndFlush(BolusRequest{2.0f, mClock.now()});

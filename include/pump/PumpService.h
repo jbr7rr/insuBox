@@ -1,6 +1,7 @@
 #ifndef PUMP_SERVICE_H
 #define PUMP_SERVICE_H
 
+#include <atomic>
 #include <cstdint>
 #include <events/EventDispatcher.h>
 #include <pump/BasalScheduler.h>
@@ -66,6 +67,7 @@ private:
     struct ServiceCommand
     {
         CommandType type{CommandType::BOLUS_REQUEST};
+        uint32_t stopGeneration{0U};
         union
         {
             BolusRequest bolus;
@@ -93,10 +95,10 @@ private:
     void drainCommands();
     void dispatchCommand(const ServiceCommand &cmd);
 
-    void handleBolusRequest(const BolusRequest &request);
+    void handleBolusRequest(const BolusRequest &request, uint32_t stopGeneration);
     void handleStopBolus();
     void handleRetractRequest();
-    void handlePrimeRequest();
+    void handlePrimeRequest(uint32_t stopGeneration);
     void handleTempBasalRequest(const TempBasalRequest &request);
     void handleCancelTempBasal();
     void handleBasalProfileUpdate(const BasalProfileUpdate &update);
@@ -118,6 +120,7 @@ private:
     BasalWorkContainer mBasalWork{};
     struct k_msgq mCommandQueue{};
     alignas(4) uint8_t mCommandQueueBuf[COMMAND_QUEUE_DEPTH * sizeof(ServiceCommand)]{};
+    std::atomic<uint32_t> mStopGeneration{0U};
 
     static IPumpDevice &getPumpDevice(IPumpDeviceCallback &pumpDeviceCallback);
     static IStorage &getDefaultStorage();

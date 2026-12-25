@@ -98,7 +98,9 @@ void PumpService::flushCommands()
 
 void PumpService::enqueueCommand(const ServiceCommand &cmd)
 {
-    const int rc = k_msgq_put(&mCommandQueue, &cmd, K_NO_WAIT);
+    ServiceCommand stamped = cmd;
+    stamped.stopGeneration = mStopGeneration.load(std::memory_order_acquire);
+    const int rc = k_msgq_put(&mCommandQueue, &stamped, K_NO_WAIT);
     if (rc != 0)
     {
         LOG_ERR("PumpService command queue full (cmd=%u, rc=%d)", static_cast<unsigned>(cmd.type), rc);
@@ -135,13 +137,13 @@ void PumpService::dispatchCommand(const ServiceCommand &cmd)
     switch (cmd.type)
     {
     case CommandType::BOLUS_REQUEST:
-        handleBolusRequest(cmd.payload.bolus);
+        handleBolusRequest(cmd.payload.bolus, cmd.stopGeneration);
         break;
     case CommandType::RETRACT_REQUEST:
         handleRetractRequest();
         break;
     case CommandType::PRIME_REQUEST:
-        handlePrimeRequest();
+        handlePrimeRequest(cmd.stopGeneration);
         break;
     case CommandType::TEMP_BASAL_REQUEST:
         handleTempBasalRequest(cmd.payload.tempBasal);
@@ -278,30 +280,50 @@ void PumpService::emitRejection(const SafetyDecision &decision, float requestedU
     }
 }
 
-void PumpService::handleBolusRequest(const BolusRequest &request)
+void PumpService::handleBolusRequest(const BolusRequest &request, uint32_t stopGeneration)
 {
     LOG_DBG("Bolus request received: %.2f", static_cast<double>(request.amount));
     SafetyDecision decision{};
     bool shouldDeliver = false;
+    bool canceledBeforeStart = false;
     {
         MutexGuard lock(mMutex);
-        decision = mSafetySupervisor.evaluateBolus(request.amount, request.timestamp);
-        if (decision.allowed)
+        if (mStopGeneration.load(std::memory_order_acquire) != stopGeneration)
         {
-            const time_t now = mClock.now();
-            const int ledgerRc = mLedger.beginDelivery(DeliveryKind::BOLUS, request.amount,
-                                                       mSafetySupervisor.getReservoirLevelUnits(), now);
-            if (ledgerRc != 0)
+            canceledBeforeStart = true;
+        }
+        else
+        {
+            decision = mSafetySupervisor.evaluateBolus(request.amount, request.timestamp);
+            if (decision.allowed)
             {
-                LOG_ERR("Failed to persist in-flight bolus (%d); blocking actuation", ledgerRc);
-                decision = SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE};
-            }
-            else
-            {
-                mSafetySupervisor.setActiveMode(PumpActiveMode::DELIVERING_BOLUS);
-                shouldDeliver = true;
+                const time_t now = mClock.now();
+                const float startReservoir = mSafetySupervisor.getReservoirLevelUnits();
+                const int ledgerRc = mLedger.beginDelivery(DeliveryKind::BOLUS, request.amount, startReservoir, now);
+                if (ledgerRc != 0)
+                {
+                    LOG_ERR("Failed to persist in-flight bolus (%d); blocking actuation", ledgerRc);
+                    decision = SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE};
+                }
+                else if (mStopGeneration.load(std::memory_order_acquire) != stopGeneration)
+                {
+                    (void)mLedger.commitDelivery(0.0f, startReservoir, true, now);
+                    canceledBeforeStart = true;
+                }
+                else
+                {
+                    mSafetySupervisor.setActiveMode(PumpActiveMode::DELIVERING_BOLUS);
+                    shouldDeliver = true;
+                }
             }
         }
+    }
+
+    if (canceledBeforeStart)
+    {
+        LOG_INF("Dropping queued bolus superseded by StopBolus");
+        mDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::BOLUS_CANCELED, false});
+        return;
     }
 
     if (!shouldDeliver)
@@ -312,11 +334,16 @@ void PumpService::handleBolusRequest(const BolusRequest &request)
     }
 
     mPumpDevice.onBolusRequest(request.amount, request.timestamp);
+    if (mStopGeneration.load(std::memory_order_acquire) != stopGeneration)
+    {
+        mPumpDevice.onStopBolusRequest();
+    }
 }
 
 void PumpService::handleStopBolus()
 {
     LOG_DBG("Stop bolus request received");
+    mStopGeneration.fetch_add(1U, std::memory_order_acq_rel);
     // Immediate, lock-free emergency stop: never queued or blocked behind flash writes
     if (mSafetySupervisor.evaluateStop().allowed)
     {
@@ -349,17 +376,31 @@ void PumpService::handleRetractRequest()
     mPumpDevice.onRetractRequest();
 }
 
-void PumpService::handlePrimeRequest()
+void PumpService::handlePrimeRequest(uint32_t stopGeneration)
 {
     LOG_DBG("Prime request received");
     SafetyDecision decision{};
+    bool canceledBeforeStart = false;
     {
         MutexGuard lock(mMutex);
-        decision = mSafetySupervisor.evaluatePrime();
-        if (decision.allowed)
+        if (mStopGeneration.load(std::memory_order_acquire) != stopGeneration)
         {
-            mSafetySupervisor.setActiveMode(PumpActiveMode::PRIMING);
+            canceledBeforeStart = true;
         }
+        else
+        {
+            decision = mSafetySupervisor.evaluatePrime();
+            if (decision.allowed)
+            {
+                mSafetySupervisor.setActiveMode(PumpActiveMode::PRIMING);
+            }
+        }
+    }
+
+    if (canceledBeforeStart)
+    {
+        LOG_INF("Dropping queued prime superseded by StopBolus");
+        return;
     }
 
     if (!decision.allowed)
@@ -369,6 +410,10 @@ void PumpService::handlePrimeRequest()
     }
 
     mPumpDevice.onPrimeRequest();
+    if (mStopGeneration.load(std::memory_order_acquire) != stopGeneration)
+    {
+        mPumpDevice.onStopBolusRequest();
+    }
 }
 
 void PumpService::handleTempBasalRequest(const TempBasalRequest &request)
@@ -509,6 +554,7 @@ void PumpService::handleClockJumpAcknowledge()
 
 void PumpService::tickBasal()
 {
+    const uint32_t stopGeneration = mStopGeneration.load(std::memory_order_acquire);
     BasalTickResult tickResult{};
     SafetyDecision decision{true, SafetyRejectReason::NONE, std::nullopt};
     bool shouldDeliver = false;
@@ -520,31 +566,47 @@ void PumpService::tickBasal()
         tickResult = mBasalScheduler.tick(now, mSafetySupervisor.getLimits().maxBasalRateUph);
         if (tickResult.unitsToDeliver > 0.0f)
         {
-            decision = mSafetySupervisor.evaluateBasalMicroBolus(tickResult.unitsToDeliver, now);
-            if (!decision.allowed)
+            if (mStopGeneration.load(std::memory_order_acquire) != stopGeneration)
             {
-                if (decision.reason == SafetyRejectReason::PUMP_BUSY)
-                {
-                    mBasalScheduler.refundUnits(tickResult.unitsToDeliver);
-                }
-                else
-                {
-                    (void)mLedger.appendLog(LedgerEventType::BASAL_MISSED, tickResult.unitsToDeliver,
-                                            static_cast<uint16_t>(decision.reason), now);
-                }
+                mBasalScheduler.refundUnits(tickResult.unitsToDeliver);
+                decision = SafetyDecision{false, SafetyRejectReason::PUMP_BUSY, std::nullopt};
             }
             else
             {
-                const int ledgerRc = mLedger.beginDelivery(DeliveryKind::BASAL, tickResult.unitsToDeliver,
-                                                           mSafetySupervisor.getReservoirLevelUnits(), now);
-                if (ledgerRc != 0)
+                decision = mSafetySupervisor.evaluateBasalMicroBolus(tickResult.unitsToDeliver, now);
+                if (!decision.allowed)
                 {
-                    decision = SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE};
+                    if (decision.reason == SafetyRejectReason::PUMP_BUSY)
+                    {
+                        mBasalScheduler.refundUnits(tickResult.unitsToDeliver);
+                    }
+                    else
+                    {
+                        (void)mLedger.appendLog(LedgerEventType::BASAL_MISSED, tickResult.unitsToDeliver,
+                                                static_cast<uint16_t>(decision.reason), now);
+                    }
                 }
                 else
                 {
-                    mSafetySupervisor.setActiveMode(PumpActiveMode::DELIVERING_BASAL);
-                    shouldDeliver = true;
+                    const float startReservoir = mSafetySupervisor.getReservoirLevelUnits();
+                    const int ledgerRc =
+                        mLedger.beginDelivery(DeliveryKind::BASAL, tickResult.unitsToDeliver, startReservoir, now);
+                    if (ledgerRc != 0)
+                    {
+                        decision =
+                            SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE};
+                    }
+                    else if (mStopGeneration.load(std::memory_order_acquire) != stopGeneration)
+                    {
+                        (void)mLedger.commitDelivery(0.0f, startReservoir, true, now);
+                        mBasalScheduler.refundUnits(tickResult.unitsToDeliver);
+                        decision = SafetyDecision{false, SafetyRejectReason::PUMP_BUSY, std::nullopt};
+                    }
+                    else
+                    {
+                        mSafetySupervisor.setActiveMode(PumpActiveMode::DELIVERING_BASAL);
+                        shouldDeliver = true;
+                    }
                 }
             }
         }
@@ -564,6 +626,10 @@ void PumpService::tickBasal()
         if (shouldDeliver)
         {
             mPumpDevice.onBolusRequest(tickResult.unitsToDeliver, now);
+            if (mStopGeneration.load(std::memory_order_acquire) != stopGeneration)
+            {
+                mPumpDevice.onStopBolusRequest();
+            }
         }
         else if (decision.reason != SafetyRejectReason::PUMP_BUSY)
         {
