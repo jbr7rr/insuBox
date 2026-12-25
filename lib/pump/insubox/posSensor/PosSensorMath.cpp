@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstring>
 #include <limits>
 
 namespace PosSensorMath
@@ -176,11 +177,11 @@ namespace PosSensorMath
         return static_cast<uint16_t>(std::lround(scaled));
     }
 
-    float sensorDistanceSquared(const PosSensorReading &a, const PosSensorReading &b)
+    std::optional<float> sensorDistanceSquared(const PosSensorReading &a, const PosSensorReading &b)
     {
         if (!hasValidSensorCount(a.sensorCount) || a.sensorCount != b.sensorCount)
         {
-            return 0.0f;
+            return std::nullopt;
         }
 
         float distSq = 0.0f;
@@ -193,18 +194,22 @@ namespace PosSensorMath
 
         if (!std::isfinite(distSq) || distSq < 0.0f)
         {
-            return 0.0f;
+            return std::nullopt;
         }
         return distSq;
     }
 
-    float sensorDistance(const PosSensorReading &a, const PosSensorReading &b)
+    std::optional<float> sensorDistance(const PosSensorReading &a, const PosSensorReading &b)
     {
-        const float distSq = sensorDistanceSquared(a, b);
-        const float dist = std::sqrt(distSq);
+        const auto distSq = sensorDistanceSquared(a, b);
+        if (!distSq.has_value())
+        {
+            return std::nullopt;
+        }
+        const float dist = std::sqrt(*distSq);
         if (!std::isfinite(dist) || dist < 0.0f)
         {
-            return 0.0f;
+            return std::nullopt;
         }
         return dist;
     }
@@ -247,6 +252,67 @@ namespace PosSensorMath
         }
 
         return !isZeroReading(lut[0]) && !isZeroReading(lut[size - 1]);
+    }
+
+    bool packLUT(const PosSensorReading *lut, size_t lutEntries, uint8_t sensorCount, uint8_t *outBuf,
+                 size_t outBufSize)
+    {
+        if (lut == nullptr || outBuf == nullptr || lutEntries < 2U || !hasValidSensorCount(sensorCount))
+        {
+            return false;
+        }
+
+        const size_t requiredBytes = packedLutByteSize(lutEntries, sensorCount);
+        if (outBufSize < requiredBytes)
+        {
+            return false;
+        }
+
+        outBuf[0] = sensorCount;
+        size_t offset = 1U;
+        const size_t entryBytes = static_cast<size_t>(sensorCount) * sizeof(MagAxisPair);
+        for (size_t i = 0; i < lutEntries; ++i)
+        {
+            if (lut[i].sensorCount != sensorCount || !isValidReading(lut[i]) || isZeroReading(lut[i]))
+            {
+                return false;
+            }
+            std::memcpy(outBuf + offset, lut[i].sensors.data(), entryBytes);
+            offset += entryBytes;
+        }
+        return true;
+    }
+
+    bool unpackLUT(const uint8_t *inBuf, size_t inBufSize, uint8_t expectedSensorCount, PosSensorReading *lut,
+                   size_t lutEntries)
+    {
+        if (inBuf == nullptr || lut == nullptr || lutEntries < 2U || !hasValidSensorCount(expectedSensorCount))
+        {
+            return false;
+        }
+
+        const size_t expectedBytes = packedLutByteSize(lutEntries, expectedSensorCount);
+        if (inBufSize != expectedBytes || inBuf[0] != expectedSensorCount)
+        {
+            return false;
+        }
+
+        size_t offset = 1U;
+        const size_t entryBytes = static_cast<size_t>(expectedSensorCount) * sizeof(MagAxisPair);
+        for (size_t i = 0; i < lutEntries; ++i)
+        {
+            PosSensorReading entry = {};
+            entry.sensorCount = expectedSensorCount;
+            std::memcpy(entry.sensors.data(), inBuf + offset, entryBytes);
+            offset += entryBytes;
+
+            if (!isValidReading(entry) || isZeroReading(entry))
+            {
+                return false;
+            }
+            lut[i] = entry;
+        }
+        return true;
     }
 
     std::optional<float> interpolateLUTPosition(const PosSensorReading *lut, size_t size,

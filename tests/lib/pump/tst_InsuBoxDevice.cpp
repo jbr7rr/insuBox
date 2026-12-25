@@ -100,6 +100,7 @@ namespace
         {
             settings_subsys_init();
             settings_delete("ib/plPos");
+            settings_delete("ibp/epRem");
             mEventLog.clear();
             mDriver.reset();
             mTimer.reset();
@@ -577,6 +578,7 @@ TEST_F(InsuBoxDevicePrimeTest, EndPlayCompensationValidationAndTakeUpAfterRetrac
 
     EXPECT_FALSE(device.setEndPlayCompensationUnits(-0.1f));
     EXPECT_FALSE(device.setEndPlayCompensationUnits(0.6f));
+    EXPECT_FALSE(device.setEndPlayCompensationUnits(0.001f)); // quantizes to 0 steps
     EXPECT_FALSE(device.setEndPlayCompensationUnits(NAN));
     ASSERT_TRUE(device.setEndPlayCompensationUnits(0.20f));
     EXPECT_FLOAT_EQ(device.getEndPlayCompensationUnits(), 0.20f);
@@ -787,4 +789,114 @@ TEST_F(InsuBoxDevicePrimeTest, EndPlayTakeUpMotorErrorAbortsBolusCleanly)
     ASSERT_TRUE(waitForIdle(device, 1000));
     EXPECT_TRUE(lastUpdate.completed);
     EXPECT_FLOAT_EQ(lastUpdate.deliveredAmount, 0.0f);
+}
+
+TEST_F(InsuBoxDevicePrimeTest, EndPlayPersistsAcrossRebootAndSubtractsPartialStoppedTakeUp)
+{
+    {
+        TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+        ASSERT_TRUE(device.setEndPlayCompensationUnits(0.40f));
+        ASSERT_EQ(device.setMotorPosition(20.0f), 0);
+        ON_CALL(mPosSensor, getPosition()).WillByDefault(Return(20.0f));
+
+        // Start fast retract (reverse move) and stop immediately -> must still arm & persist end-play
+        device.startRetract();
+        ASSERT_EQ(mTimer.waitForStart(500), 0);
+        device.stop();
+        ASSERT_TRUE(waitForIdle(device, 1000));
+    }
+
+    // Re-create device (simulating reboot): persisted 0.40 U remaining take-up must survive
+    TestableInsuBoxDevice rebooted(mCallback, mDriver, mTimer, mPosSensor);
+    ASSERT_TRUE(rebooted.setEndPlayCompensationUnits(0.40f));
+    ON_CALL(mPosSensor, getPosition()).WillByDefault([&]() { return rebooted.getMotorPosition(); });
+
+    // Start bolus and stop partway through take-up
+    rebooted.startBolus(0.25f);
+    ASSERT_EQ(mTimer.waitForStart(500), 0);
+    for (uint32_t i = 0; i < 40U && mTimer.state.running; ++i)
+    {
+        rebooted.tickStep();
+    }
+    const int32_t stepsAfterPartial = mDriver.state.signedStepCount;
+    rebooted.stop();
+    ASSERT_TRUE(waitForIdle(rebooted, 1000));
+
+    // Next bolus must only take up the remaining slack + 0.25 U (not repeat full 0.40 U)
+    BolusProgressUpdate lastUpdate = {};
+    EXPECT_CALL(mCallback, bolusProgressUpdate(_)).WillRepeatedly([&](const BolusProgressUpdate &u) {
+        lastUpdate = u;
+    });
+
+    rebooted.startBolus(0.25f);
+    runOneMotorStep(rebooted); // remainder of take-up
+    runOneMotorStep(rebooted); // 0.25 U bolus
+    ASSERT_TRUE(waitForIdle(rebooted, 1000));
+
+    EXPECT_TRUE(lastUpdate.completed);
+    EXPECT_NEAR(lastUpdate.deliveredAmount, 0.25f, 0.03f);
+    // Total forward motion from post-retract position (~20.0 U) is ~0.40 U (take-up) + 0.25 U (bolus), not 0.80 + 0.25
+    const auto finalPos = rebooted.getMotorPosition();
+    ASSERT_TRUE(finalPos.has_value());
+    EXPECT_NEAR(finalPos.value(), 20.65f, 0.06f);
+    EXPECT_GT(std::abs(mDriver.state.signedStepCount), std::abs(stepsAfterPartial));
+}
+
+TEST_F(InsuBoxDevicePrimeTest, PrimeErrorStillConsumesEndPlayFromDeliveredMotion)
+{
+    TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+    ASSERT_TRUE(device.setEndPlayCompensationUnits(0.20f));
+    ASSERT_EQ(device.setMotorPosition(20.0f), 0);
+    EXPECT_CALL(mPosSensor, getPosition()).WillRepeatedly([&]() { return device.getMotorPosition(); });
+
+    // Arm end-play via stopped fast retract
+    device.startRetract();
+    ASSERT_EQ(mTimer.waitForStart(500), 0);
+    device.stop();
+    ASSERT_TRUE(waitForIdle(device, 1000));
+
+    // Prime 1.0 U (> 0.20 U end-play), then fail on second sensor read
+    EXPECT_CALL(mPosSensor, readRawValues())
+        .WillOnce(Return(r2(20000, 20000, 18500, 21000)))
+        .WillOnce(Return(std::nullopt));
+    device.startPrime();
+    runOneMotorStep(device);
+    ASSERT_TRUE(waitForIdle(device, 1000));
+
+    // Subsequent bolus must NOT repeat end-play take-up (only 1 motor move for 0.25 U)
+    const uint32_t startsBeforeBolus = mTimer.state.startCount;
+    device.startBolus(0.25f);
+    runOneMotorStep(device);
+    ASSERT_TRUE(waitForIdle(device, 1000));
+    EXPECT_EQ(mTimer.state.startCount - startsBeforeBolus, 1U);
+}
+
+TEST_F(InsuBoxDevicePrimeTest, StopDuringBolusSensorReadCancelsBolusBeforeNextChunk)
+{
+    TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+    ASSERT_EQ(device.setMotorPosition(10.0f), 0);
+
+    int posReadCount = 0;
+    EXPECT_CALL(mPosSensor, getPosition()).WillRepeatedly([&]() -> std::optional<float> {
+        posReadCount++;
+        if (posReadCount == 2)
+        {
+            // Simulate stop arriving while bolusTask() is inside mPosSensor.getPosition()
+            device.stop();
+        }
+        return device.getMotorPosition();
+    });
+
+    BolusProgressUpdate lastUpdate = {};
+    EXPECT_CALL(mCallback, bolusProgressUpdate(_)).WillRepeatedly([&](const BolusProgressUpdate &u) {
+        lastUpdate = u;
+    });
+
+    device.startBolus(1.0f);
+    runOneMotorStep(device); // first 0.25 U chunk; second sensor read calls stop()
+    ASSERT_TRUE(waitForIdle(device, 1000));
+
+    EXPECT_EQ(mTimer.state.startCount, 1U);
+    EXPECT_TRUE(lastUpdate.completed);
+    EXPECT_NEAR(lastUpdate.deliveredAmount, 0.25f, 0.03f);
 }

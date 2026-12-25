@@ -61,6 +61,7 @@ private:
      * @return IHmiDevice&
      */
     static IHmiDevice &getHmiDevice(IHmiCallback &hmiCallback);
+    void subscribeEvents();
 };
 
 #endif // HMI_SERVICE_H

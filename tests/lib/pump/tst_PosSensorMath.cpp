@@ -1,8 +1,11 @@
 #include <gtest/gtest.h>
 #include <pump/insubox/posSensor/PosSensorMath.h>
+#include <zephyr/settings/settings.h>
 
 #include <array>
 #include <cmath>
+#include <cstring>
+#include <vector>
 
 using namespace PosSensorMath;
 
@@ -59,17 +62,26 @@ TEST(PosSensorMathTest, SensorDistanceComputesFourAndSixDimensionalEuclideanNorm
     const PosSensorReading b = r2(20003, 20004, 20000, 20000);
     const PosSensorReading c = r2(20010, 20010, 20010, 20010);
 
-    EXPECT_FLOAT_EQ(sensorDistance(a, a), 0.0f);
-    EXPECT_FLOAT_EQ(sensorDistance(a, b), 5.0f);
-    EXPECT_FLOAT_EQ(sensorDistance(a, c), 20.0f);
+    const auto dAA = sensorDistance(a, a);
+    const auto dAB = sensorDistance(a, b);
+    const auto dAC = sensorDistance(a, c);
+    ASSERT_TRUE(dAA.has_value());
+    ASSERT_TRUE(dAB.has_value());
+    ASSERT_TRUE(dAC.has_value());
+    EXPECT_FLOAT_EQ(*dAA, 0.0f);
+    EXPECT_FLOAT_EQ(*dAB, 5.0f);
+    EXPECT_FLOAT_EQ(*dAC, 20.0f);
 
     // 3-sensor (6D) Euclidean norm: sqrt(3^2 + 4^2 + 0 + 0 + 12^2 + 0) = 13
     const PosSensorReading a3 = r3(20000, 20000, 20000, 20000, 20000, 20000);
     const PosSensorReading b3 = r3(20003, 20004, 20000, 20000, 20012, 20000);
-    EXPECT_FLOAT_EQ(sensorDistance(a3, b3), 13.0f);
+    const auto d3 = sensorDistance(a3, b3);
+    ASSERT_TRUE(d3.has_value());
+    EXPECT_FLOAT_EQ(*d3, 13.0f);
 
-    // Mismatched sensor count returns 0 safely
-    EXPECT_FLOAT_EQ(sensorDistance(a, a3), 0.0f);
+    // Mismatched sensor count returns nullopt safely (never 0)
+    EXPECT_FALSE(sensorDistance(a, a3).has_value());
+    EXPECT_FALSE(sensorDistanceSquared(a, a3).has_value());
 }
 
 TEST(PosSensorMathTest, SmoothLUTRejectsInvalidInputsZeroEntriesAndMismatchedCounts)
@@ -313,4 +325,42 @@ TEST(PosSensorMathTest, InterpolateLUTHandlesFlatDuplicateSegmentSafely)
     EXPECT_FALSE(std::isnan(*pos));
     EXPECT_GE(*pos, 0.0f);
     EXPECT_LE(*pos, 2.0f);
+}
+
+TEST(PosSensorMathTest, CompactPackedLUTFitsInSingleNvsSectorAndRoundTrips)
+{
+    constexpr size_t FULL_LUT_ENTRIES = 301U;
+    static_assert(packedLutByteSize(FULL_LUT_ENTRIES, 2U) == 2409U, "2-sensor compact LUT size mismatch");
+    static_assert(packedLutByteSize(FULL_LUT_ENTRIES, 3U) == 3613U, "3-sensor compact LUT size mismatch");
+
+    settings_subsys_init();
+
+    // Verify 3-sensor 301-entry LUT packs, saves to NVS (<= 4096 B sector), and unpacks identically
+    std::vector<PosSensorReading> lut3(FULL_LUT_ENTRIES);
+    for (size_t i = 0; i < FULL_LUT_ENTRIES; ++i)
+    {
+        lut3[i] =
+            r3(static_cast<uint16_t>(18000U + i), static_cast<uint16_t>(19000U + i), static_cast<uint16_t>(20000U + i),
+               static_cast<uint16_t>(21000U + i), static_cast<uint16_t>(22000U + i), static_cast<uint16_t>(23000U + i));
+    }
+
+    std::vector<uint8_t> packed(packedLutByteSize(FULL_LUT_ENTRIES, 3U), 0U);
+    ASSERT_TRUE(packLUT(lut3.data(), lut3.size(), 3U, packed.data(), packed.size()));
+    ASSERT_EQ(settings_save_one("ibs/posLUT_test", packed.data(), packed.size()), 0);
+
+    std::vector<PosSensorReading> unpacked(FULL_LUT_ENTRIES);
+    ASSERT_TRUE(unpackLUT(packed.data(), packed.size(), 3U, unpacked.data(), unpacked.size()));
+    EXPECT_EQ(unpacked[0].sensorCount, 3U);
+    EXPECT_EQ(unpacked[300].sensors[2].z, 23300U);
+
+    // Reject mismatched expected sensor count
+    EXPECT_FALSE(unpackLUT(packed.data(), packed.size(), 2U, unpacked.data(), unpacked.size()));
+
+    // Reject corrupted mid-LUT entry (out-of-range channel > SCALED_MAX)
+    std::vector<uint8_t> corrupted = packed;
+    const uint16_t badVal = SCALED_MAX + 5U;
+    std::memcpy(corrupted.data() + 1U + (150U * 3U * sizeof(MagAxisPair)), &badVal, sizeof(badVal));
+    EXPECT_FALSE(unpackLUT(corrupted.data(), corrupted.size(), 3U, unpacked.data(), unpacked.size()));
+
+    (void)settings_delete("ibs/posLUT_test");
 }

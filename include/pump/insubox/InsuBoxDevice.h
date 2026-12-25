@@ -10,6 +10,7 @@
 #include <pump/insubox/motor/Motor.h>
 #include <pump/insubox/posSensor/IPosSensor.h>
 #include <zephyr/kernel.h>
+#include <zephyr/settings/settings.h>
 
 class InsuBoxDevice : public IPumpDevice, public IMotorCallback
 {
@@ -95,6 +96,7 @@ private:
         float deliveredBolus;
         time_t requestedTimestamp;
         std::atomic<bool> completed;
+        std::atomic<bool> stopRequested;
         bool takingUpEndPlay;
     } mBolusTask = {};
 
@@ -135,7 +137,12 @@ private:
 
     float mMaxPlungerDifference = 0;
     float mEndPlayCompUnits = 0.0f;
-    bool mNeedsEndPlayTakeUp = false;
+    float mRemainingEndPlayUnits = 0.0f;
+
+    void armEndPlayTakeUp();
+    void consumeEndPlayTakeUp(float forwardUnits);
+    void persistRemainingEndPlay() const;
+    int loadEndPlayCb(const char *key, size_t len, settings_read_cb readCb, void *cbArg);
 
     void initCommon();
     bool tryAcquireState(State newState);

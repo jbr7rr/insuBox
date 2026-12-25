@@ -45,23 +45,6 @@ HmiService::HmiService(EventDispatcher &dispatcher, IHmiDevice &hmiDevice)
         container->service->mHmiDevice.onBolusProgressUpdate(container->update);
     });
 
-    const bool subPasskey =
-        mDispatcher.subscribe<BtPassKeyConfirmRequest>([this](const BtPassKeyConfirmRequest &request) {
-            if (k_work_busy_get(&mPassKeyDisplayTask.work))
-            {
-                LOG_ERR("Passkey display task is busy");
-                mDispatcher.dispatch<BtPassKeyConfirmResponse>({request.conn, false});
-                return;
-            }
-            this->mPassKeyDisplayTask.conn = request.conn;
-            this->mPassKeyDisplayTask.passkey = request.passkey;
-            k_work_submit_to_queue(&mWorkQueue, &mPassKeyDisplayTask.work);
-        });
-    if (!subPasskey)
-    {
-        LOG_ERR("HmiService failed to subscribe to BtPassKeyConfirmRequest");
-    }
-
     mBtBluetoothStateChangedTask.service = this;
     k_work_init(&mBtBluetoothStateChangedTask.work, [](struct k_work *work) {
         auto *container = CONTAINER_OF(work, SimpleTask, work);
@@ -85,6 +68,28 @@ HmiService::HmiService(EventDispatcher &dispatcher, IHmiDevice &hmiDevice)
             k_work_submit_to_queue(&mWorkQueue, work);
         }
     });
+
+    subscribeEvents();
+}
+
+void HmiService::subscribeEvents()
+{
+    const bool subPasskey =
+        mDispatcher.subscribe<BtPassKeyConfirmRequest>([this](const BtPassKeyConfirmRequest &request) {
+            if (k_work_busy_get(&mPassKeyDisplayTask.work))
+            {
+                LOG_ERR("Passkey display task is busy");
+                mDispatcher.dispatch<BtPassKeyConfirmResponse>({request.conn, false});
+                return;
+            }
+            this->mPassKeyDisplayTask.conn = request.conn;
+            this->mPassKeyDisplayTask.passkey = request.passkey;
+            k_work_submit_to_queue(&mWorkQueue, &mPassKeyDisplayTask.work);
+        });
+    if (!subPasskey)
+    {
+        LOG_ERR("HmiService failed to subscribe to BtPassKeyConfirmRequest");
+    }
 
     const bool subBtState =
         mDispatcher.subscribe<BtBluetoothStateChanged>([this](const BtBluetoothStateChanged &state) {
