@@ -32,53 +32,9 @@
 
 ## 2. System Component Diagram
 
-@startuml
-title InsuBox Target Component Architecture
+![InsuBox target component architecture](diagrams/architecture.svg)
 
-package "Coordination Bus (Init-only subscriptions, non-blocking dispatch)" {
-    [EventDispatcher] as ED
-}
-
-package "Safety-Critical Pump Core (IEC 62304 Class C)" {
-    [PumpService\n(SafetySupervisor, BasalScheduler, DeliveryLedger — Phase 2)] as PS
-    [IPumpDevice\nInsuBoxDevice | VirtualPumpDevice] as PD
-    [Motor + IStepperDriver (DRV8428 / DRV8426E Ph2) + IStepTimer] as MTR
-    [PosSensor + PosSensorMath\n(2x / 3x TMAG5273 via DT — N-sensor Ph1)] as POS
-    [Hardware Watchdog & Safe-Boot Guard\n(Phase 2)] as WDT
-}
-
-package "Platform & Supporting Services" {
-    [PowerService + IPowerDevice\n(BAT_MEAS, VBUS, PM Sleep — Phase 2)] as PWR
-    [IStorage / HistoryLog\n(NVS Settings, Cal LUT, Ring Log — Phase 2)] as STO
-    [BLEComm\n(Zephyr BLE Central + Peripheral)] as BLE
-}
-
-package "User, Companion & AID Services" {
-    [HmiService + IHmiDevice\n(ST7789/LVGL + Buttons + Buzzer | Virtual/Mock)] as HMI
-    [ControlService + IInsulinDeliveryDevice\n(BT SIG IDS/CTS/DIS/BAS + Custom — Phase 3)] as CTL
-    [CgmService + ICgmDevice\n(Dexcom G7 Direct — Phase 4)] as CGM
-    [AidService + IAlgorithm\n(Pluggable Loop — Phase 4)] as AID
-    [ShellService\n(Dev / Bench Only — CONFIG_IB_SHELL=n in release)] as SHL
-}
-
-PS <--> ED
-PWR <--> ED
-HMI <--> ED
-CTL <--> ED
-CGM <--> ED
-AID <--> ED
-SHL <--> ED
-BLE <--> ED
-
-PS --> PD
-PS --> STO
-PD --> MTR
-PD --> POS
-PD --> STO
-WDT ..> MTR
-CTL --> BLE
-CGM --> BLE
-@enduml
+*Source: `doc/diagrams/architecture.puml`. After editing it, re-export the SVG with `plantuml -charset UTF-8 -tsvg doc/diagrams/architecture.puml` and commit both files.*
 
 ---
 
