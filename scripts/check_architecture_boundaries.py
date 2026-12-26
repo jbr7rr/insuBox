@@ -28,6 +28,7 @@ BOUNDARY_RULES: list[tuple[str, set[str], tuple[str, ...], tuple[str, ...]]] = [
             "IStepperDriver.h",
             "IStepTimer.h",
             "Drv8428Driver.h",
+            "Drv8426eDriver.h",
             "CounterStepTimer.h",
             "PosSensor.h",
             "IPosSensor.h",

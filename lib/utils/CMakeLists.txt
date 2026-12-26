@@ -1,2 +1,6 @@
 
 add_subdirectory_ifdef(CONFIG_IB_SFLOAT sfloat)
+
+zephyr_library()
+zephyr_library_compile_options(-Wall -Werror)
+zephyr_library_sources(Watchdog.cpp)

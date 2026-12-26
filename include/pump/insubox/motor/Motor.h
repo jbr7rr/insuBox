@@ -36,9 +36,9 @@ class Motor
 public:
     static constexpr int DRIVER_HOLD_TIME_MS = 25;
 
-#ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_DRV8428
+#ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_HAS_HW_BACKEND
     /**
-     * @brief Construct Motor with the default DRV8428 driver and hardware step timer.
+     * @brief Construct Motor with the configured hardware stepper driver and step timer.
      *
      * @param callback Completion callback invoked after each move.
      * @param workQueue Zephyr workqueue used for settle and completion work items.
@@ -111,6 +111,14 @@ public:
      * @return Plunger position in Units, or `std::nullopt` if position is unknown.
      */
     std::optional<float> getPosition() const;
+
+    /**
+     * @brief Check whether a requested volume rounds to zero discrete motor steps for this motor's driver.
+     *
+     * @param units Insulin volume in Units.
+     * @return True if @p units quantizes to 0 steps, false otherwise.
+     */
+    bool quantizesToZero(float units) const;
 
     /**
      * @brief Check whether a requested volume rounds to zero discrete motor steps.
@@ -186,6 +194,7 @@ private:
     CompletionWork mCompletionWork = {};
 
     void initWorkItems();
+    int32_t unitsToAlignedSteps(float units) const;
     int startMove(int32_t steps, bool absolute, uint8_t speed, uint8_t powerPct);
     int wakeAndEnableDriver(bool forward, uint8_t powerPct);
     int checkFaultAndArmIrq();
@@ -199,7 +208,7 @@ private:
     void completionTask();
     int loadCb(const char *key, size_t len, settings_read_cb readCb, void *cbArg);
 
-#ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_DRV8428
+#ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_HAS_HW_BACKEND
     static IStepperDriver &getDefaultDriver(Motor &motor);
     static IStepTimer &getDefaultTimer(Motor &motor);
 #endif
