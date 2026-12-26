@@ -1,6 +1,5 @@
 #include <power/PowerService.h>
 
-#include <power/IPowerDevice.h>
 #include <pump/PumpServiceMessages.h>
 #include <utils/MutexGuard.h>
 
@@ -31,31 +30,25 @@ namespace
         {4200U, 100U}, {4050U, 85U}, {3900U, 68U}, {3750U, 45U}, {3600U, 22U}, {3450U, 10U}, {3300U, 4U}, {3000U, 0U},
     };
     constexpr uint16_t VOLTAGE_PUBLISH_DELTA_MV = 25U;
-    constexpr uint32_t USB_IRQ_DEBOUNCE_MS = 50U;
 } // namespace
 
-PowerService::PowerService(EventDispatcher &dispatcher, const PowerThresholds &thresholds, struct k_work_q &workQueue)
-    : PowerService(dispatcher, getDefaultDevice(), thresholds, workQueue)
+PowerService::PowerService(EventDispatcher &dispatcher, const PowerThresholds &thresholds)
+    : PowerService(dispatcher, getDefaultDevice(), thresholds)
 {
 }
 
-PowerService::PowerService(EventDispatcher &dispatcher, IPowerDevice &device, const PowerThresholds &thresholds,
-                           struct k_work_q &workQueue)
-    : mDispatcher(dispatcher), mDevice(device), mThresholds(thresholds), mWorkQueue(workQueue)
+PowerService::PowerService(EventDispatcher &dispatcher, IPowerDevice &device, const PowerThresholds &thresholds)
+    : mDispatcher(dispatcher), mDevice(device), mThresholds(thresholds)
 {
     k_mutex_init(&mMutex);
     if (mThresholds.debounceSamples == 0U)
     {
         mThresholds.debounceSamples = 1U;
     }
-    mPollWork.service = this;
-    k_work_init_delayable(&mPollWork.work, pollWorkHandler);
 }
 
 PowerService::~PowerService()
 {
-    struct k_work_sync sync = {};
-    (void)k_work_cancel_delayable_sync(&mPollWork.work, &sync);
     if (mInitialized)
     {
         mDevice.deinit();
@@ -78,7 +71,10 @@ IPowerDevice &PowerService::getDefaultDevice()
 
 int PowerService::init()
 {
-    const int initErr = mDevice.init(deviceStateChangeHandler, this);
+#ifdef CONFIG_IB_DEBUG_DISABLE_USB_INTERLOCK
+    LOG_WRN("DEBUG BUILD: USB wear-interlock dispatch is DISABLED (CONFIG_IB_DEBUG_DISABLE_USB_INTERLOCK=y)");
+#endif
+    const int initErr = mDevice.init(*this);
     if (initErr != 0)
     {
         LOG_ERR("Failed to initialize power device: %d", initErr);
@@ -86,16 +82,6 @@ int PowerService::init()
     }
 
     mInitialized = true;
-    const int pollErr = pollOnce();
-    if (pollErr != 0)
-    {
-        LOG_WRN("Initial power sample failed: %d", pollErr);
-    }
-
-    if (mThresholds.pollIntervalMs > 0U)
-    {
-        schedulePoll(K_MSEC(mThresholds.pollIntervalMs));
-    }
     return 0;
 }
 
@@ -224,16 +210,8 @@ BatteryLevel PowerService::evaluateNextLevelLocked(uint16_t voltageMv)
     return BatteryLevel::NORMAL;
 }
 
-int PowerService::pollOnce()
+void PowerService::onPowerSample(const PowerSample &sample)
 {
-    PowerSample sample{};
-    const int readErr = mDevice.readSample(sample);
-    if (readErr != 0)
-    {
-        LOG_ERR("Failed to sample power device: %d", readErr);
-        return readErr;
-    }
-
     BatteryStatus newStatus{};
     bool publishStatus = false;
     bool publishUsb = false;
@@ -306,8 +284,13 @@ int PowerService::pollOnce()
 
     if (publishUsb)
     {
+#ifdef CONFIG_IB_DEBUG_DISABLE_USB_INTERLOCK
+        LOG_WRN("USB connection state changed (%s), but wear-interlock dispatch is disabled by debug config",
+                usbState ? "connected" : "disconnected");
+#else
         LOG_INF("USB connection state changed: %s", usbState ? "connected" : "disconnected");
         mDispatcher.dispatch(UsbConnectionStateChanged{usbState});
+#endif
     }
     if (emitLowAnnunciation)
     {
@@ -329,44 +312,10 @@ int PowerService::pollOnce()
     {
         mDispatcher.dispatch(newStatus);
     }
-
-    return 0;
 }
 
 BatteryStatus PowerService::getLastStatus() const
 {
     MutexGuard lock(mMutex);
     return mLastStatus;
-}
-
-void PowerService::schedulePoll(k_timeout_t delay)
-{
-    (void)k_work_reschedule_for_queue(&mWorkQueue, &mPollWork.work, delay);
-}
-
-void PowerService::pollWorkHandler(struct k_work *work)
-{
-    if (work == nullptr)
-    {
-        return;
-    }
-    PollWork *pollWork = CONTAINER_OF(k_work_delayable_from_work(work), PollWork, work);
-    if (pollWork->service == nullptr)
-    {
-        return;
-    }
-    (void)pollWork->service->pollOnce();
-    if (pollWork->service->mThresholds.pollIntervalMs > 0U)
-    {
-        pollWork->service->schedulePoll(K_MSEC(pollWork->service->mThresholds.pollIntervalMs));
-    }
-}
-
-void PowerService::deviceStateChangeHandler(void *ctx)
-{
-    if (ctx == nullptr)
-    {
-        return;
-    }
-    static_cast<PowerService *>(ctx)->schedulePoll(K_MSEC(USB_IRQ_DEBOUNCE_MS));
 }

@@ -39,4 +39,13 @@ config IB_POWER_BAT_DIVIDER_DEN
 	help
 	  Denominator of the BAT_MEAS voltage divider ratio.
 
+config IB_DEBUG_DISABLE_USB_INTERLOCK
+	bool "DEBUG: Disable USB wear-interlock dispatch (bench testing only)"
+	default n
+	help
+	  WARNING: For bench/HIL testing only; NEVER enable in clinical builds.
+	  When enabled, PowerService still reports usbConnected in BatteryStatus
+	  but does not dispatch UsbConnectionStateChanged to PumpService, allowing
+	  pump delivery testing while tethered to USB.
+
 endif

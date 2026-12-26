@@ -15,49 +15,50 @@ namespace
     {
     public:
         int initResult = 0;
-        int readResult = 0;
-        PowerSample nextSample{};
-        StateChangeCallback cb = nullptr;
-        void *cbCtx = nullptr;
+        bool emitOnInit = true;
+        PowerSample initialSample{3850U, true, false, false, false};
+        IPowerCallback *callback = nullptr;
         bool deinitCalled = false;
 
-        int init(StateChangeCallback onStateChange, void *ctx) override
+        int init(IPowerCallback &cb) override
         {
-            cb = onStateChange;
-            cbCtx = ctx;
-            return initResult;
+            callback = &cb;
+            if (initResult != 0)
+            {
+                return initResult;
+            }
+            if (emitOnInit)
+            {
+                cb.onPowerSample(initialSample);
+            }
+            return 0;
         }
 
         void deinit() override
         {
             deinitCalled = true;
+            callback = nullptr;
         }
 
-        int readSample(PowerSample &sample) override
+        void emitSample(const PowerSample &sample)
         {
-            if (readResult != 0)
+            if (callback != nullptr)
             {
-                return readResult;
-            }
-            sample = nextSample;
-            return 0;
-        }
-
-        void triggerStateChange()
-        {
-            if (cb != nullptr)
-            {
-                cb(cbCtx);
+                callback->onPowerSample(sample);
             }
         }
     };
 
-    PowerThresholds manualPollThresholds()
+    class RecordingPowerCallback final : public IPowerCallback
     {
-        PowerThresholds thresholds{};
-        thresholds.pollIntervalMs = 0U;
-        return thresholds;
-    }
+    public:
+        std::vector<PowerSample> samples;
+
+        void onPowerSample(const PowerSample &sample) override
+        {
+            samples.push_back(sample);
+        }
+    };
 } // namespace
 
 TEST(PowerService, EstimateSocPercentClampsAndInterpolatesLinearly)
@@ -88,21 +89,19 @@ TEST(PowerService, RejectsSingleSampleMotorDroopAndRequiresConsecutiveSamples)
     // Arrange
     EventDispatcher dispatcher;
     MockPowerDevice device;
-    device.nextSample = {3800U, true, false, false, false};
+    device.initialSample = {3800U, true, false, false, false};
 
     std::vector<PumpAnnunciationStatus> annunciations;
     dispatcher.subscribe<PumpAnnunciationStatus>(
         [&](const PumpAnnunciationStatus &event) { annunciations.push_back(event); });
 
-    PowerService service(dispatcher, device, manualPollThresholds());
+    PowerService service(dispatcher, device);
     ASSERT_EQ(service.init(), 0);
 
     // Act — two transient droop readings followed by recovery (debounceSamples == 3)
-    device.nextSample.batteryMv = 3400U;
-    ASSERT_EQ(service.pollOnce(), 0);
-    ASSERT_EQ(service.pollOnce(), 0);
-    device.nextSample.batteryMv = 3780U;
-    ASSERT_EQ(service.pollOnce(), 0);
+    device.emitSample({3400U, true, false, false, false});
+    device.emitSample({3400U, true, false, false, false});
+    device.emitSample({3780U, true, false, false, false});
 
     // Assert — no LOW alarm raised
     EXPECT_EQ(service.getLastStatus().level, BatteryLevel::NORMAL);
@@ -114,20 +113,19 @@ TEST(PowerService, TransitionsNormalLowCriticalAndRecoversWithHysteresis)
     // Arrange
     EventDispatcher dispatcher;
     MockPowerDevice device;
-    device.nextSample = {3850U, true, false, false, false};
+    device.initialSample = {3850U, true, false, false, false};
 
     std::vector<PumpAnnunciationStatus> annunciations;
     dispatcher.subscribe<PumpAnnunciationStatus>(
         [&](const PumpAnnunciationStatus &event) { annunciations.push_back(event); });
 
-    PowerService service(dispatcher, device, manualPollThresholds());
+    PowerService service(dispatcher, device);
     ASSERT_EQ(service.init(), 0);
 
     // Act — 3 consecutive samples at 3450 mV -> LOW
-    device.nextSample.batteryMv = 3450U;
     for (int sampleIdx = 0; sampleIdx < 3; ++sampleIdx)
     {
-        ASSERT_EQ(service.pollOnce(), 0);
+        device.emitSample({3450U, true, false, false, false});
     }
 
     // Assert — LOW raised; hovering in hysteresis deadband (3500 mV) stays LOW
@@ -136,18 +134,16 @@ TEST(PowerService, TransitionsNormalLowCriticalAndRecoversWithHysteresis)
     EXPECT_EQ(annunciations[0].annunciation, AnnunciationType::BATTERY_LOW);
     EXPECT_FALSE(annunciations[0].cancel);
 
-    device.nextSample.batteryMv = 3500U;
     for (int sampleIdx = 0; sampleIdx < 4; ++sampleIdx)
     {
-        ASSERT_EQ(service.pollOnce(), 0);
+        device.emitSample({3500U, true, false, false, false});
     }
     EXPECT_EQ(service.getLastStatus().level, BatteryLevel::LOW);
 
     // Act — 3 consecutive samples at 3200 mV -> CRITICAL
-    device.nextSample.batteryMv = 3200U;
     for (int sampleIdx = 0; sampleIdx < 3; ++sampleIdx)
     {
-        ASSERT_EQ(service.pollOnce(), 0);
+        device.emitSample({3200U, true, false, false, false});
     }
 
     // Assert — BATTERY_EMPTY raised
@@ -157,10 +153,9 @@ TEST(PowerService, TransitionsNormalLowCriticalAndRecoversWithHysteresis)
     EXPECT_FALSE(annunciations[1].cancel);
 
     // Act — recover to 3400 mV (>= 3350 criticalClear, < 3550 lowClear) -> LOW
-    device.nextSample.batteryMv = 3400U;
     for (int sampleIdx = 0; sampleIdx < 3; ++sampleIdx)
     {
-        ASSERT_EQ(service.pollOnce(), 0);
+        device.emitSample({3400U, true, false, false, false});
     }
 
     // Assert — BATTERY_EMPTY cancelled, level back to LOW
@@ -170,10 +165,9 @@ TEST(PowerService, TransitionsNormalLowCriticalAndRecoversWithHysteresis)
     EXPECT_TRUE(annunciations[2].cancel);
 
     // Act — recover to 3600 mV (>= 3550 lowClear) -> NORMAL
-    device.nextSample.batteryMv = 3600U;
     for (int sampleIdx = 0; sampleIdx < 3; ++sampleIdx)
     {
-        ASSERT_EQ(service.pollOnce(), 0);
+        device.emitSample({3600U, true, false, false, false});
     }
 
     // Assert — BATTERY_LOW cancelled, level NORMAL
@@ -183,32 +177,35 @@ TEST(PowerService, TransitionsNormalLowCriticalAndRecoversWithHysteresis)
     EXPECT_TRUE(annunciations[3].cancel);
 }
 
-TEST(PowerService, PublishesUsbInterlockOnBootAndAttachDetach)
+TEST(PowerService, PublishesUsbInterlockOnBootAndAttachDetachUnlessDebugDisabled)
 {
     // Arrange
     EventDispatcher dispatcher;
     MockPowerDevice device;
-    device.nextSample = {3900U, true, true, true, true}; // Boot plugged in
+    device.initialSample = {3900U, true, true, true, true}; // Boot plugged in
 
     std::vector<bool> usbEvents;
     dispatcher.subscribe<UsbConnectionStateChanged>(
         [&](const UsbConnectionStateChanged &event) { usbEvents.push_back(event.connected); });
 
-    PowerService service(dispatcher, device, manualPollThresholds());
+    PowerService service(dispatcher, device);
 
     // Act
     ASSERT_EQ(service.init(), 0);
-    device.nextSample = {3900U, true, false, false, false};
-    ASSERT_EQ(service.pollOnce(), 0);
-    device.nextSample = {3900U, true, true, false, true};
-    ASSERT_EQ(service.pollOnce(), 0);
+    device.emitSample({3900U, true, false, false, false});
+    device.emitSample({3900U, true, true, false, true});
 
     // Assert
+    EXPECT_EQ(service.getLastStatus().chargeState, ChargeState::CHARGED);
+    EXPECT_TRUE(service.getLastStatus().usbConnected);
+#ifdef CONFIG_IB_DEBUG_DISABLE_USB_INTERLOCK
+    EXPECT_TRUE(usbEvents.empty());
+#else
     ASSERT_EQ(usbEvents.size(), 3U);
     EXPECT_TRUE(usbEvents[0]);
     EXPECT_FALSE(usbEvents[1]);
     EXPECT_TRUE(usbEvents[2]);
-    EXPECT_EQ(service.getLastStatus().chargeState, ChargeState::CHARGED);
+#endif
 }
 
 TEST(PowerService, HandlesInvalidBatteryReadingWhileStillTrackingUsbAndCharger)
@@ -216,13 +213,13 @@ TEST(PowerService, HandlesInvalidBatteryReadingWhileStillTrackingUsbAndCharger)
     // Arrange — e.g. v0.2 board without BAT_MEAS ADC channel
     EventDispatcher dispatcher;
     MockPowerDevice device;
-    device.nextSample = {0U, false, true, true, true};
+    device.initialSample = {0U, false, true, true, true};
 
     std::vector<PumpAnnunciationStatus> annunciations;
     dispatcher.subscribe<PumpAnnunciationStatus>(
         [&](const PumpAnnunciationStatus &event) { annunciations.push_back(event); });
 
-    PowerService service(dispatcher, device, manualPollThresholds());
+    PowerService service(dispatcher, device);
 
     // Act
     ASSERT_EQ(service.init(), 0);
@@ -236,63 +233,42 @@ TEST(PowerService, HandlesInvalidBatteryReadingWhileStillTrackingUsbAndCharger)
     EXPECT_TRUE(annunciations.empty());
 }
 
-TEST(PowerService, HandlesReadErrorWithoutCorruptingLastKnownStatus)
+TEST(PowerService, PropagatesDeviceInitFailureAndDeinitializesOnDestroy)
 {
     // Arrange
     EventDispatcher dispatcher;
-    MockPowerDevice device;
-    device.nextSample = {3900U, true, false, false, false};
-    PowerService service(dispatcher, device, manualPollThresholds());
-    ASSERT_EQ(service.init(), 0);
+    MockPowerDevice failingDevice;
+    failingDevice.initResult = -ENODEV;
+    PowerService failingService(dispatcher, failingDevice);
 
-    // Act
-    device.readResult = -EIO;
-    const int err = service.pollOnce();
+    // Act & Assert — init failure propagates
+    EXPECT_EQ(failingService.init(), -ENODEV);
 
-    // Assert
-    EXPECT_EQ(err, -EIO);
-    EXPECT_EQ(service.getLastStatus().voltageMv, 3900U);
-    EXPECT_EQ(service.getLastStatus().level, BatteryLevel::NORMAL);
-}
-
-TEST(PowerService, StateChangeIrqSchedulesDeferredPoll)
-{
-    // Arrange
-    EventDispatcher dispatcher;
-    MockPowerDevice device;
-    device.nextSample = {3850U, true, false, false, false};
-
-    std::vector<bool> usbEvents;
-    dispatcher.subscribe<UsbConnectionStateChanged>(
-        [&](const UsbConnectionStateChanged &event) { usbEvents.push_back(event.connected); });
-
-    PowerService service(dispatcher, device, manualPollThresholds());
-    ASSERT_EQ(service.init(), 0);
-
-    // Act — simulate CHRG_PG edge interrupt
-    device.nextSample = {3850U, true, true, true, true};
-    device.triggerStateChange();
-    k_msleep(100);
+    // Arrange — healthy device deinitializes on service destruction
+    MockPowerDevice healthyDevice;
+    {
+        PowerService healthyService(dispatcher, healthyDevice);
+        ASSERT_EQ(healthyService.init(), 0);
+    }
 
     // Assert
-    ASSERT_EQ(usbEvents.size(), 1U);
-    EXPECT_TRUE(usbEvents[0]);
+    EXPECT_TRUE(healthyDevice.deinitCalled);
 }
 
-TEST(PowerService, VirtualPowerDeviceReportsNominalUnpluggedBattery)
+TEST(PowerService, VirtualPowerDeviceEmitsNominalUnpluggedBatteryOnInit)
 {
     // Arrange
     VirtualPowerDevice virtualDevice;
-    PowerSample sample{};
+    RecordingPowerCallback callback;
 
     // Act
-    ASSERT_EQ(virtualDevice.init(nullptr, nullptr), 0);
-    ASSERT_EQ(virtualDevice.readSample(sample), 0);
+    ASSERT_EQ(virtualDevice.init(callback), 0);
 
     // Assert
-    EXPECT_TRUE(sample.batteryValid);
-    EXPECT_EQ(sample.batteryMv, VirtualPowerDevice::DEFAULT_BATTERY_MV);
-    EXPECT_FALSE(sample.powerGood);
-    EXPECT_FALSE(sample.charging);
-    EXPECT_FALSE(sample.usbConnected);
+    ASSERT_EQ(callback.samples.size(), 1U);
+    EXPECT_TRUE(callback.samples[0].batteryValid);
+    EXPECT_EQ(callback.samples[0].batteryMv, VirtualPowerDevice::DEFAULT_BATTERY_MV);
+    EXPECT_FALSE(callback.samples[0].powerGood);
+    EXPECT_FALSE(callback.samples[0].charging);
+    EXPECT_FALSE(callback.samples[0].usbConnected);
 }

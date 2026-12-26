@@ -1,18 +1,13 @@
 #include <power/VirtualPowerDevice.h>
 
-int VirtualPowerDevice::init(StateChangeCallback onStateChange, void *ctx)
+int VirtualPowerDevice::init(IPowerCallback &callback)
 {
-    mCallback = onStateChange;
-    mCallbackCtx = ctx;
-    return 0;
-}
-
-int VirtualPowerDevice::readSample(PowerSample &sample)
-{
+    PowerSample sample{};
     sample.batteryMv = DEFAULT_BATTERY_MV;
     sample.batteryValid = true;
     sample.powerGood = false;
     sample.charging = false;
     sample.usbConnected = false;
+    callback.onPowerSample(sample);
     return 0;
 }

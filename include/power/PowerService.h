@@ -2,12 +2,11 @@
 #define POWER_SERVICE_H
 
 #include <events/EventDispatcher.h>
+#include <power/IPowerDevice.h>
 #include <power/PowerServiceMessages.h>
 #include <zephyr/kernel.h>
 
 #include <cstdint>
-
-class IPowerDevice;
 
 struct PowerThresholds
 {
@@ -16,54 +15,54 @@ struct PowerThresholds
     uint16_t criticalAssertMv{3200U};
     uint16_t criticalClearMv{3350U};
     uint8_t debounceSamples{3U};
-    uint32_t pollIntervalMs{30000U};
 };
 
 /**
- * @brief Service monitoring battery state, charger status, and USB wear-interlock via `EventDispatcher`.
+ * @brief Event-driven service monitoring battery state, charger status, and USB wear-interlock.
+ *
+ * @details Device-specific polling and interrupt scheduling live in `IPowerDevice`; `PowerService`
+ * receives samples via `IPowerCallback::onPowerSample()`, evaluates SoC/hysteresis/annunciations,
+ * and dispatches events over `EventDispatcher`.
  */
-class PowerService
+class PowerService : public IPowerCallback
 {
 public:
     /**
      * @brief Construct PowerService using the Kconfig-selected hardware or virtual power device.
      *
      * @param dispatcher Event dispatcher used to publish power and USB interlock events.
-     * @param thresholds Optional voltage hysteresis and polling thresholds.
-     * @param workQueue Zephyr workqueue used for periodic polling and deferred IRQ sampling.
+     * @param thresholds Optional voltage hysteresis and droop-filter thresholds.
      */
-    explicit PowerService(EventDispatcher &dispatcher, const PowerThresholds &thresholds = PowerThresholds{},
-                          struct k_work_q &workQueue = k_sys_work_q);
+    explicit PowerService(EventDispatcher &dispatcher, const PowerThresholds &thresholds = PowerThresholds{});
 
     /**
      * @brief Construct PowerService with an explicitly injected `IPowerDevice` (for unit testing).
      *
      * @param dispatcher Event dispatcher used to publish power and USB interlock events.
      * @param device Concrete or mock power device implementation.
-     * @param thresholds Optional voltage hysteresis and polling thresholds.
-     * @param workQueue Zephyr workqueue used for periodic polling and deferred IRQ sampling.
+     * @param thresholds Optional voltage hysteresis and droop-filter thresholds.
      */
     PowerService(EventDispatcher &dispatcher, IPowerDevice &device,
-                 const PowerThresholds &thresholds = PowerThresholds{}, struct k_work_q &workQueue = k_sys_work_q);
+                 const PowerThresholds &thresholds = PowerThresholds{});
 
     /**
-     * @brief Destroy PowerService, cancelling pending polling work and detaching device callbacks.
+     * @brief Destroy PowerService and stop the underlying power device.
      */
-    ~PowerService();
+    ~PowerService() override;
 
     /**
-     * @brief Initialize the power device, perform an initial sample, and start periodic polling.
+     * @brief Initialize the power device so it begins emitting power samples.
      *
      * @return 0 on success, or a negative `errno` code if device initialization fails.
      */
     int init();
 
     /**
-     * @brief Trigger an immediate synchronous poll of the power device and publish any state changes.
+     * @brief Process a newly sampled reading pushed by `IPowerDevice`.
      *
-     * @return 0 on success, or a negative `errno` code if the device read fails.
+     * @param sample Hardware power sample.
      */
-    int pollOnce();
+    void onPowerSample(const PowerSample &sample) override;
 
     /**
      * @brief Return the most recently observed battery and charger status.
@@ -90,18 +89,10 @@ public:
     static ChargeState decodeChargeState(bool powerGood, bool charging);
 
 private:
-    struct PollWork
-    {
-        PowerService *service;
-        struct k_work_delayable work;
-    };
-
     EventDispatcher &mDispatcher;
     IPowerDevice &mDevice;
     PowerThresholds mThresholds;
-    struct k_work_q &mWorkQueue;
     mutable struct k_mutex mMutex = {};
-    PollWork mPollWork = {};
 
     bool mInitialized = false;
     bool mHasPublishedStatus = false;
@@ -112,9 +103,6 @@ private:
     uint8_t mRecoveryConsecutiveCount = 0U;
 
     BatteryLevel evaluateNextLevelLocked(uint16_t voltageMv);
-    void schedulePoll(k_timeout_t delay);
-    static void pollWorkHandler(struct k_work *work);
-    static void deviceStateChangeHandler(void *ctx);
     static IPowerDevice &getDefaultDevice();
 };
 

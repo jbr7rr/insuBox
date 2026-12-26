@@ -15,19 +15,12 @@ namespace
 {
 #if DT_NODE_HAS_STATUS_OKAY(DT_ALIAS(chrg_pg))
     const struct gpio_dt_spec sChrgPgPin = GPIO_DT_SPEC_GET(DT_ALIAS(chrg_pg), gpios);
-    constexpr bool HAS_CHRG_PG = true;
-#else
-    constexpr bool HAS_CHRG_PG = false;
 #endif
 
 #if DT_NODE_HAS_STATUS_OKAY(DT_ALIAS(chrg_stat))
     const struct gpio_dt_spec sChrgStatPin = GPIO_DT_SPEC_GET(DT_ALIAS(chrg_stat), gpios);
-    constexpr bool HAS_CHRG_STAT = true;
 #elif DT_NODE_HAS_STATUS_OKAY(DT_ALIAS(chrg_stat1))
     const struct gpio_dt_spec sChrgStatPin = GPIO_DT_SPEC_GET(DT_ALIAS(chrg_stat1), gpios);
-    constexpr bool HAS_CHRG_STAT = true;
-#else
-    constexpr bool HAS_CHRG_STAT = false;
 #endif
 
 #if defined(CONFIG_ADC) && DT_NODE_HAS_PROP(DT_PATH(zephyr_user), io_channels)
@@ -39,15 +32,21 @@ namespace
 #endif
 } // namespace
 
+InsuBoxPowerDevice::InsuBoxPowerDevice(uint32_t pollIntervalMs, struct k_work_q &workQueue)
+    : mPollIntervalMs(pollIntervalMs), mWorkQueue(workQueue)
+{
+    mPollWork.device = this;
+    k_work_init_delayable(&mPollWork.work, pollWorkHandler);
+}
+
 InsuBoxPowerDevice::~InsuBoxPowerDevice()
 {
     deinit();
 }
 
-int InsuBoxPowerDevice::init(StateChangeCallback onStateChange, void *ctx)
+int InsuBoxPowerDevice::init(IPowerCallback &callback)
 {
-    mCallback = onStateChange;
-    mCallbackCtx = ctx;
+    mCallback = &callback;
 
 #if DT_NODE_HAS_STATUS_OKAY(DT_ALIAS(chrg_pg))
     if (gpio_is_ready_dt(&sChrgPgPin))
@@ -107,6 +106,17 @@ int InsuBoxPowerDevice::init(StateChangeCallback onStateChange, void *ctx)
     mInitialized = true;
     LOG_INF("InsuBoxPowerDevice initialized (pg=%d, stat=%d, adc=%d)", mPgReady ? 1 : 0, mStatReady ? 1 : 0,
             mAdcReady ? 1 : 0);
+
+    const int sampleErr = sampleAndNotify();
+    if (sampleErr != 0)
+    {
+        LOG_WRN("Initial hardware power sample failed: %d", sampleErr);
+    }
+
+    if (mPollIntervalMs > 0U)
+    {
+        schedulePoll(K_MSEC(mPollIntervalMs));
+    }
     return 0;
 }
 
@@ -125,6 +135,10 @@ void InsuBoxPowerDevice::deinit()
     }
 #endif
 
+    struct k_work_sync sync = {};
+    (void)k_work_cancel_delayable_sync(&mPollWork.work, &sync);
+
+    mCallback = nullptr;
     mPgReady = false;
     mStatReady = false;
     mAdcReady = false;
@@ -180,14 +194,14 @@ int InsuBoxPowerDevice::readBatteryVoltageMv(uint16_t &voltageMv)
 #endif
 }
 
-int InsuBoxPowerDevice::readSample(PowerSample &sample)
+int InsuBoxPowerDevice::sampleAndNotify()
 {
-    if (!mInitialized)
+    if (!mInitialized || mCallback == nullptr)
     {
         return -ENODEV;
     }
 
-    sample = PowerSample{};
+    PowerSample sample{};
 
 #if DT_NODE_HAS_STATUS_OKAY(DT_ALIAS(chrg_pg))
     if (mPgReady)
@@ -229,7 +243,31 @@ int InsuBoxPowerDevice::readSample(PowerSample &sample)
         }
     }
 
+    mCallback->onPowerSample(sample);
     return 0;
+}
+
+void InsuBoxPowerDevice::schedulePoll(k_timeout_t delay)
+{
+    (void)k_work_reschedule_for_queue(&mWorkQueue, &mPollWork.work, delay);
+}
+
+void InsuBoxPowerDevice::pollWorkHandler(struct k_work *work)
+{
+    if (work == nullptr)
+    {
+        return;
+    }
+    PollWork *pollWork = CONTAINER_OF(k_work_delayable_from_work(work), PollWork, work);
+    if (pollWork->device == nullptr)
+    {
+        return;
+    }
+    (void)pollWork->device->sampleAndNotify();
+    if (pollWork->device->mPollIntervalMs > 0U)
+    {
+        pollWork->device->schedulePoll(K_MSEC(pollWork->device->mPollIntervalMs));
+    }
 }
 
 void InsuBoxPowerDevice::pgIrqHandler(const struct device *port, struct gpio_callback *cb, gpio_port_pins_t pins)
@@ -241,8 +279,8 @@ void InsuBoxPowerDevice::pgIrqHandler(const struct device *port, struct gpio_cal
         return;
     }
     PgCallback *wrapper = CONTAINER_OF(cb, PgCallback, cb);
-    if (wrapper->device != nullptr && wrapper->device->mCallback != nullptr)
+    if (wrapper->device != nullptr)
     {
-        wrapper->device->mCallback(wrapper->device->mCallbackCtx);
+        wrapper->device->schedulePoll(K_MSEC(USB_IRQ_DEBOUNCE_MS));
     }
 }

@@ -13,39 +13,50 @@ struct PowerSample
 };
 
 /**
+ * @brief Callback interface invoked by an `IPowerDevice` whenever new power/charger readings are available.
+ */
+class IPowerCallback
+{
+public:
+    /**
+     * @brief Virtual destructor.
+     */
+    virtual ~IPowerCallback() = default;
+
+    /**
+     * @brief Handle a newly sampled power/battery/USB reading from the underlying device.
+     *
+     * @param sample Hardware power sample (voltage, validity, charger pins, USB presence).
+     */
+    virtual void onPowerSample(const PowerSample &sample) = 0;
+};
+
+/**
  * @brief Hardware abstraction interface for battery voltage, charger status, and USB presence sensing.
+ *
+ * @details Concrete implementations own their hardware-specific sampling/polling schedule and GPIO
+ * interrupts, pushing updates to `PowerService` via `IPowerCallback::onPowerSample()`.
  */
 class IPowerDevice
 {
 public:
-    using StateChangeCallback = void (*)(void *ctx);
-
     /**
      * @brief Virtual destructor.
      */
     virtual ~IPowerDevice() = default;
 
     /**
-     * @brief Initialize power-sensing peripherals and register an optional asynchronous change callback.
+     * @brief Initialize power-sensing peripherals, emit an initial reading, and start device-owned monitoring.
      *
-     * @param onStateChange Callback invoked (possibly from ISR context) when USB/charger state changes.
-     * @param ctx Opaque context pointer passed to @p onStateChange.
+     * @param callback Callback receiver invoked on initial reading, periodic polls, and hardware state changes.
      * @return 0 on success, or a negative `errno` code on failure.
      */
-    virtual int init(StateChangeCallback onStateChange, void *ctx) = 0;
+    virtual int init(IPowerCallback &callback) = 0;
 
     /**
-     * @brief Clean up interrupts and resources acquired during `init()`.
+     * @brief Stop device-owned polling/interrupts and release resources acquired during `init()`.
      */
     virtual void deinit() {}
-
-    /**
-     * @brief Sample battery voltage, charger status pins, and USB connection state.
-     *
-     * @param sample Output structure populated with the current hardware readings.
-     * @return 0 on success, or a negative `errno` code if sampling failed.
-     */
-    virtual int readSample(PowerSample &sample) = 0;
 };
 
 #endif // I_POWER_DEVICE_H
