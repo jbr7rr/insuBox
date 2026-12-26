@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['newstate_0',['newState',['../structTestEvent2.html#ad599c196f2eed3fc82f6b236c4411df0',1,'TestEvent2']]],
-  ['numlisteners_1',['numListeners',['../structSubscribeParams.html#a635cb3cdd800dd745efc23747f26a060',1,'SubscribeParams']]]
+  ['kind_0',['kind',['../structDeliveryRecord.html#a0c5ff0594255c4ee9fdc07950c5b3f22',1,'DeliveryRecord::kind'],['../structInFlightDelivery.html#aeddba6a051af1b5a708bb750281f6dd4',1,'InFlightDelivery::kind']]]
 ];

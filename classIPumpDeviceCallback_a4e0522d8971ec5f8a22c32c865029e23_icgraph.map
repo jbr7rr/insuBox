@@ -1,5 +1,7 @@
 <map id="IPumpDeviceCallback::bolusProgressUpdate" name="IPumpDeviceCallback::bolusProgressUpdate">
-<area shape="rect" id="Node000001" title="Callback for bolus progress updates." alt="" coords="248,5,415,50"/>
+<area shape="rect" id="Node000001" title="Callback for bolus progress updates." alt="" coords="248,36,415,81"/>
 <area shape="rect" id="Node000002" href="$classMockPumpDeviceCallback.html#a55b0267080d303db9ee883e61b5efc5a" title=" " alt="" coords="5,5,200,50"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="229,28,200,30,200,25,235,27"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="230,45,200,43,200,38,235,45"/>
+<area shape="rect" id="Node000003" href="$tst__PumpService_8cpp.html#a6f11ee83b46348100e51a5797c25f55c" title=" " alt="" coords="76,74,129,102"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="230,71,130,87,129,82,235,71"/>
 </map>

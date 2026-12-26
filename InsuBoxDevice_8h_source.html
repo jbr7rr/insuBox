@@ -149,9 +149,9 @@ $(function(){initNavTree('InsuBoxDevice_8h_source.html','',''); });
 <div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span><span class="keyword">private</span>:</div>
 <div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>    <span class="keyword">enum</span> State : uint8_t</div>
 <div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>    {</div>
-<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>        IDLE,</div>
-<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>        DELIVERING_BOLUS,</div>
-<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>        RETRACTING,</div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>        <a class="code hl_enumvalue" href="SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aaaa5daf7f2ebbba4975d61dab1c40188c7">IDLE</a>,</div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>        <a class="code hl_enumvalue" href="SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aaa176a9d153569aecbd24dba74742c3170">DELIVERING_BOLUS</a>,</div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>        <a class="code hl_enumvalue" href="SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aaac2e326827dfbdd898399054523410b8c">RETRACTING</a>,</div>
 <div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>        <a class="code hl_enumvalue" href="IdsEnums_8h.html#a450fa252027a1c5239a242d66770f581a6d89f799c947bdbf14cc29c650d47418">PRIMING</a>,</div>
 <div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>        CAL_SENSOR,</div>
 <div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>        MANUAL_MOTOR,</div>
@@ -159,7 +159,7 @@ $(function(){initNavTree('InsuBoxDevice_8h_source.html','',''); });
 <div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span> </div>
 <div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>    <span class="keyword">enum class</span> HomingPhase : uint8_t</div>
 <div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>    {</div>
-<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>        IDLE,</div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>        <a class="code hl_enumvalue" href="SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aaaa5daf7f2ebbba4975d61dab1c40188c7">IDLE</a>,</div>
 <div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>        FAST_RETRACT,</div>
 <div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>        SEEK_STOP,</div>
 <div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>        BACKOFF,</div>
@@ -167,7 +167,7 @@ $(function(){initNavTree('InsuBoxDevice_8h_source.html','',''); });
 <div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span> </div>
 <div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>    <span class="keyword">enum class</span> PrimePhase : uint8_t</div>
 <div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>    {</div>
-<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>        IDLE,</div>
+<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>        <a class="code hl_enumvalue" href="SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aaaa5daf7f2ebbba4975d61dab1c40188c7">IDLE</a>,</div>
 <div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>        ADVANCING,</div>
 <div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>        SETTLING,</div>
 <div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>    };</div>
@@ -253,27 +253,34 @@ $(function(){initNavTree('InsuBoxDevice_8h_source.html','',''); });
 <div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span>    <span class="keywordtype">void</span> startPrimeSettle();</div>
 <div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span>    <span class="keywordtype">void</span> finishPrime();</div>
 <div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span>    <span class="keywordtype">void</span> requestStopPrime();</div>
-<div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span>    <span class="keywordtype">void</span> exitPrimeToIdle();</div>
-<div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span> </div>
-<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span>    <span class="keywordtype">void</span> sendBolusProgressUpdate();</div>
-<div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span> </div>
-<div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span><span class="preprocessor">#ifdef CONFIG_IB_PUMP_INSUBOX</span></div>
-<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span>    <span class="keyword">static</span> <span class="keyword">struct </span>k_work_q &amp;createWorkQueue();</div>
-<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span>    <span class="keyword">static</span> IPosSensor &amp;createPosSensorInstance();</div>
-<div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span><span class="preprocessor">#endif</span></div>
-<div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span> </div>
-<div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span><span class="preprocessor">#ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_SHELL</span></div>
-<div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span>    <span class="keyword">static</span> std::atomic&lt;InsuBoxDevice *&gt; sInstance;</div>
-<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span><span class="preprocessor">#endif</span></div>
-<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span>};</div>
-<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span> </div>
-<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span><span class="preprocessor">#endif </span><span class="comment">// CONFIG_IB_PUMP_INSUBOX_DEVICE</span></div>
-<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span><span class="preprocessor">#endif </span><span class="comment">// INSUBOX_DEVICE_H</span></div>
+<div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span>    <span class="keywordtype">void</span> exitPrimeToIdle(<span class="keywordtype">bool</span> notifyStatus = <span class="keyword">true</span>, <span class="keywordtype">bool</span> primeSucceeded = <span class="keyword">false</span>);</div>
+<div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span>    <span class="keywordtype">void</span> exitRetractOrCalToIdle(<span class="keywordtype">bool</span> clearMotorPosition = <span class="keyword">false</span>);</div>
+<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span> </div>
+<div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span>    <span class="keywordtype">void</span> sendBolusProgressUpdate();</div>
+<div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span>    <span class="keywordtype">void</span> sendPumpStatusUpdate(<a class="code hl_enumeration" href="IdsEnums_8h.html#a450fa252027a1c5239a242d66770f581">OperationalState</a> opState, std::optional&lt;bool&gt; primed = std::nullopt,</div>
+<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span>                              <span class="keywordtype">bool</span> querySensor = <span class="keyword">false</span>);</div>
+<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span> </div>
+<div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span><span class="preprocessor">#ifdef CONFIG_IB_PUMP_INSUBOX</span></div>
+<div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span>    <span class="keyword">static</span> <span class="keyword">struct </span>k_work_q &amp;createWorkQueue();</div>
+<div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span>    <span class="keyword">static</span> IPosSensor &amp;createPosSensorInstance();</div>
+<div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span> </div>
+<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span><span class="preprocessor">#ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_SHELL</span></div>
+<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span>    <span class="keyword">static</span> std::atomic&lt;InsuBoxDevice *&gt; sInstance;</div>
+<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span>};</div>
+<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span> </div>
+<div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span><span class="preprocessor">#endif </span><span class="comment">// CONFIG_IB_PUMP_INSUBOX_DEVICE</span></div>
+<div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span><span class="preprocessor">#endif </span><span class="comment">// INSUBOX_DEVICE_H</span></div>
 <div class="ttc" id="aIPosSensor_8h_html"><div class="ttname"><a href="IPosSensor_8h.html">IPosSensor.h</a></div></div>
 <div class="ttc" id="aIPumpDevice_8h_html"><div class="ttname"><a href="IPumpDevice_8h.html">IPumpDevice.h</a></div></div>
+<div class="ttc" id="aIdsEnums_8h_html_a450fa252027a1c5239a242d66770f581"><div class="ttname"><a href="IdsEnums_8h.html#a450fa252027a1c5239a242d66770f581">OperationalState</a></div><div class="ttdeci">OperationalState</div><div class="ttdef"><b>Definition</b> IdsEnums.h:16</div></div>
 <div class="ttc" id="aIdsEnums_8h_html_a450fa252027a1c5239a242d66770f581a6d89f799c947bdbf14cc29c650d47418"><div class="ttname"><a href="IdsEnums_8h.html#a450fa252027a1c5239a242d66770f581a6d89f799c947bdbf14cc29c650d47418">OperationalState::PRIMING</a></div><div class="ttdeci">@ PRIMING</div><div class="ttdef"><b>Definition</b> IdsEnums.h:21</div></div>
 <div class="ttc" id="aMotor_8h_html"><div class="ttname"><a href="Motor_8h.html">Motor.h</a></div></div>
 <div class="ttc" id="aPumpServiceMessages_8h_html"><div class="ttname"><a href="PumpServiceMessages_8h.html">PumpServiceMessages.h</a></div></div>
+<div class="ttc" id="aSafetyTypes_8h_html_a6402c0d856ebaab5fec54929376053aaa176a9d153569aecbd24dba74742c3170"><div class="ttname"><a href="SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aaa176a9d153569aecbd24dba74742c3170">PumpActiveMode::DELIVERING_BOLUS</a></div><div class="ttdeci">@ DELIVERING_BOLUS</div><div class="ttdef"><b>Definition</b> SafetyTypes.h:31</div></div>
+<div class="ttc" id="aSafetyTypes_8h_html_a6402c0d856ebaab5fec54929376053aaaa5daf7f2ebbba4975d61dab1c40188c7"><div class="ttname"><a href="SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aaaa5daf7f2ebbba4975d61dab1c40188c7">PumpActiveMode::IDLE</a></div><div class="ttdeci">@ IDLE</div><div class="ttdef"><b>Definition</b> SafetyTypes.h:30</div></div>
+<div class="ttc" id="aSafetyTypes_8h_html_a6402c0d856ebaab5fec54929376053aaac2e326827dfbdd898399054523410b8c"><div class="ttname"><a href="SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aaac2e326827dfbdd898399054523410b8c">PumpActiveMode::RETRACTING</a></div><div class="ttdeci">@ RETRACTING</div><div class="ttdef"><b>Definition</b> SafetyTypes.h:34</div></div>
 <div class="ttc" id="aclassIMotorCallback_html"><div class="ttname"><a href="classIMotorCallback.html">IMotorCallback</a></div><div class="ttdef"><b>Definition</b> Motor.h:13</div></div>
 <div class="ttc" id="aclassIPumpDevice_html"><div class="ttname"><a href="classIPumpDevice.html">IPumpDevice</a></div><div class="ttdef"><b>Definition</b> IPumpDevice.h:24</div></div>
 <div class="ttc" id="anamespacebt__cts_html_a86888135e009e54483ef6652b25cbdbf"><div class="ttname"><a href="namespacebt__cts.html#a86888135e009e54483ef6652b25cbdbf">bt_cts::init</a></div><div class="ttdeci">void init()</div><div class="ttdef"><b>Definition</b> bt_cts.cpp:17</div></div>

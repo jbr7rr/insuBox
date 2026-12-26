@@ -97,88 +97,168 @@ $(function(){initNavTree('PumpServiceMessages_8h_source.html','',''); });
 <div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#include &lt;<a class="code" href="IdsEnums_8h.html">control/IdsEnums.h</a>&gt;</span></div>
 <div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#include &lt;ctime&gt;</span></div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="preprocessor">#include &lt;optional&gt;</span></div>
-<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="preprocessor">#include &lt;<a class="code" href="sfloat_8h.html">utils/sfloat.h</a>&gt;</span></div>
-<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="preprocessor">#include &lt;zephyr/types.h&gt;</span></div>
-<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span> </div>
-<div class="foldopen" id="foldopen00010" data-start="{" data-end="};">
-<div class="line"><a id="l00010" name="l00010"></a><span class="lineno"><a class="line" href="structPumpStatus.html">   10</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structPumpStatus.html">PumpStatus</a></div>
-<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span>{</div>
-<div class="line"><a id="l00012" name="l00012"></a><span class="lineno"><a class="line" href="structPumpStatus.html#a84e14302e32e1326572bd1d044a378fe">   12</a></span>    std::optional&lt;TherapyControlState&gt; <a class="code hl_variable" href="structPumpStatus.html#a84e14302e32e1326572bd1d044a378fe">therapyControlState</a>;</div>
-<div class="line"><a id="l00013" name="l00013"></a><span class="lineno"><a class="line" href="structPumpStatus.html#a90c165dc4497c9e4f6323ae79c3c0e69">   13</a></span>    std::optional&lt;OperationalState&gt; <a class="code hl_variable" href="structPumpStatus.html#a90c165dc4497c9e4f6323ae79c3c0e69">operationalState</a>;</div>
-<div class="line"><a id="l00014" name="l00014"></a><span class="lineno"><a class="line" href="structPumpStatus.html#a5c4f572e4532425ea09c5e856ddff4c2">   14</a></span>    std::optional&lt;SFloat&gt; <a class="code hl_variable" href="structPumpStatus.html#a5c4f572e4532425ea09c5e856ddff4c2">reservoirLevel</a>;</div>
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno"><a class="line" href="structPumpStatus.html#ad4f63bd838cc3b8127b6f7803fc76906">   15</a></span>    std::optional&lt;bool&gt; <a class="code hl_variable" href="structPumpStatus.html#ad4f63bd838cc3b8127b6f7803fc76906">reservoirAttached</a>;</div>
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span>};</div>
+<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="preprocessor">#include &lt;<a class="code" href="SafetyTypes_8h.html">pump/SafetyTypes.h</a>&gt;</span></div>
+<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="preprocessor">#include &lt;<a class="code" href="sfloat_8h.html">utils/sfloat.h</a>&gt;</span></div>
+<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="preprocessor">#include &lt;zephyr/types.h&gt;</span></div>
+<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span> </div>
+<div class="foldopen" id="foldopen00011" data-start="{" data-end="};">
+<div class="line"><a id="l00011" name="l00011"></a><span class="lineno"><a class="line" href="structPumpStatus.html">   11</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structPumpStatus.html">PumpStatus</a></div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span>{</div>
+<div class="line"><a id="l00013" name="l00013"></a><span class="lineno"><a class="line" href="structPumpStatus.html#a84e14302e32e1326572bd1d044a378fe">   13</a></span>    std::optional&lt;TherapyControlState&gt; <a class="code hl_variable" href="structPumpStatus.html#a84e14302e32e1326572bd1d044a378fe">therapyControlState</a>;</div>
+<div class="line"><a id="l00014" name="l00014"></a><span class="lineno"><a class="line" href="structPumpStatus.html#a90c165dc4497c9e4f6323ae79c3c0e69">   14</a></span>    std::optional&lt;OperationalState&gt; <a class="code hl_variable" href="structPumpStatus.html#a90c165dc4497c9e4f6323ae79c3c0e69">operationalState</a>;</div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno"><a class="line" href="structPumpStatus.html#a5c4f572e4532425ea09c5e856ddff4c2">   15</a></span>    std::optional&lt;SFloat&gt; <a class="code hl_variable" href="structPumpStatus.html#a5c4f572e4532425ea09c5e856ddff4c2">reservoirLevel</a>;</div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno"><a class="line" href="structPumpStatus.html#ad4f63bd838cc3b8127b6f7803fc76906">   16</a></span>    std::optional&lt;bool&gt; <a class="code hl_variable" href="structPumpStatus.html#ad4f63bd838cc3b8127b6f7803fc76906">reservoirAttached</a>;</div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno"><a class="line" href="structPumpStatus.html#a395a33ecdb0c854789f5f5b25c96869f">   17</a></span>    std::optional&lt;bool&gt; <a class="code hl_variable" href="structPumpStatus.html#a395a33ecdb0c854789f5f5b25c96869f">primed</a>;</div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>};</div>
 </div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span> </div>
-<div class="foldopen" id="foldopen00018" data-start="{" data-end="};">
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno"><a class="line" href="structPumpAnnunciationStatus.html">   18</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structPumpAnnunciationStatus.html">PumpAnnunciationStatus</a></div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>{</div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno"><a class="line" href="structPumpAnnunciationStatus.html#ad630fa230eed068e110c4fefe248d567">   20</a></span>    <a class="code hl_enumeration" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a> <a class="code hl_variable" href="structPumpAnnunciationStatus.html#ad630fa230eed068e110c4fefe248d567">annunciation</a>;</div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno"><a class="line" href="structPumpAnnunciationStatus.html#a074e54a75a13ec1dd49297e665d1994c">   21</a></span>    <span class="keywordtype">bool</span> <a class="code hl_variable" href="structPumpAnnunciationStatus.html#a074e54a75a13ec1dd49297e665d1994c">cancel</a>;</div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>};</div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span> </div>
+<div class="foldopen" id="foldopen00020" data-start="{" data-end="};">
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno"><a class="line" href="structPumpAnnunciationStatus.html">   20</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structPumpAnnunciationStatus.html">PumpAnnunciationStatus</a></div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>{</div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno"><a class="line" href="structPumpAnnunciationStatus.html#ad630fa230eed068e110c4fefe248d567">   22</a></span>    <a class="code hl_enumeration" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a> <a class="code hl_variable" href="structPumpAnnunciationStatus.html#ad630fa230eed068e110c4fefe248d567">annunciation</a>;</div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno"><a class="line" href="structPumpAnnunciationStatus.html#a074e54a75a13ec1dd49297e665d1994c">   23</a></span>    <span class="keywordtype">bool</span> <a class="code hl_variable" href="structPumpAnnunciationStatus.html#a074e54a75a13ec1dd49297e665d1994c">cancel</a>;</div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>};</div>
 </div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span> </div>
-<div class="foldopen" id="foldopen00024" data-start="{" data-end="};">
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno"><a class="line" href="structBolusRequest.html">   24</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structBolusRequest.html">BolusRequest</a></div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>{</div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno"><a class="line" href="structBolusRequest.html#a8dd4abad00d766e8dc645c55bd417a29">   26</a></span>    <span class="keywordtype">float</span> <a class="code hl_variable" href="structBolusRequest.html#a8dd4abad00d766e8dc645c55bd417a29">amount</a>;</div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno"><a class="line" href="structBolusRequest.html#aa41bed4beb98ae6cf632ea8a9edd9490">   27</a></span>    time_t <a class="code hl_variable" href="structBolusRequest.html#aa41bed4beb98ae6cf632ea8a9edd9490">timestamp</a>;</div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>};</div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span> </div>
+<div class="foldopen" id="foldopen00026" data-start="{" data-end="};">
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno"><a class="line" href="structBolusRequest.html">   26</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structBolusRequest.html">BolusRequest</a></div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>{</div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno"><a class="line" href="structBolusRequest.html#a8dd4abad00d766e8dc645c55bd417a29">   28</a></span>    <span class="keywordtype">float</span> <a class="code hl_variable" href="structBolusRequest.html#a8dd4abad00d766e8dc645c55bd417a29">amount</a>;</div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno"><a class="line" href="structBolusRequest.html#aa41bed4beb98ae6cf632ea8a9edd9490">   29</a></span>    time_t <a class="code hl_variable" href="structBolusRequest.html#aa41bed4beb98ae6cf632ea8a9edd9490">timestamp</a>;</div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>};</div>
 </div>
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span> </div>
-<div class="foldopen" id="foldopen00030" data-start="{" data-end="};">
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno"><a class="line" href="structStopBolus.html">   30</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structStopBolus.html">StopBolus</a></div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>{</div>
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>};</div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span> </div>
+<div class="foldopen" id="foldopen00032" data-start="{" data-end="};">
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno"><a class="line" href="structStopBolus.html">   32</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structStopBolus.html">StopBolus</a></div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>{</div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>};</div>
 </div>
-<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span> </div>
-<div class="foldopen" id="foldopen00034" data-start="{" data-end="};">
-<div class="line"><a id="l00034" name="l00034"></a><span class="lineno"><a class="line" href="structRetractRequest.html">   34</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structRetractRequest.html">RetractRequest</a></div>
-<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>{</div>
-<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>};</div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span> </div>
+<div class="foldopen" id="foldopen00036" data-start="{" data-end="};">
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno"><a class="line" href="structRetractRequest.html">   36</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structRetractRequest.html">RetractRequest</a></div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>{</div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>};</div>
 </div>
-<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span> </div>
-<div class="foldopen" id="foldopen00038" data-start="{" data-end="};">
-<div class="line"><a id="l00038" name="l00038"></a><span class="lineno"><a class="line" href="structPrimeRequest.html">   38</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structPrimeRequest.html">PrimeRequest</a></div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>{</div>
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>};</div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span> </div>
+<div class="foldopen" id="foldopen00040" data-start="{" data-end="};">
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno"><a class="line" href="structPrimeRequest.html">   40</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structPrimeRequest.html">PrimeRequest</a></div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>{</div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>};</div>
 </div>
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span> </div>
-<div class="foldopen" id="foldopen00042" data-start="{" data-end="};">
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno"><a class="line" href="structBolusProgressUpdate.html">   42</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structBolusProgressUpdate.html">BolusProgressUpdate</a></div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>{</div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno"><a class="line" href="structBolusProgressUpdate.html#a17e5d436c80a822a4854cab3d6fac452">   44</a></span>    <span class="keywordtype">float</span> <a class="code hl_variable" href="structBolusProgressUpdate.html#a17e5d436c80a822a4854cab3d6fac452">requestedAmount</a>;</div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno"><a class="line" href="structBolusProgressUpdate.html#a631499b482293a3ab6ad6398c812d2d7">   45</a></span>    time_t <a class="code hl_variable" href="structBolusProgressUpdate.html#a631499b482293a3ab6ad6398c812d2d7">requestedTimestamp</a>;</div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno"><a class="line" href="structBolusProgressUpdate.html#ad630b0e77eb9e5d179e836414a157d6b">   46</a></span>    <span class="keywordtype">float</span> <a class="code hl_variable" href="structBolusProgressUpdate.html#ad630b0e77eb9e5d179e836414a157d6b">deliveredAmount</a>;</div>
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno"><a class="line" href="structBolusProgressUpdate.html#aba0082d40689c4c16d91cbe7dfd15c6b">   47</a></span>    time_t <a class="code hl_variable" href="structBolusProgressUpdate.html#aba0082d40689c4c16d91cbe7dfd15c6b">deliveredTimestamp</a>;</div>
-<div class="line"><a id="l00048" name="l00048"></a><span class="lineno"><a class="line" href="structBolusProgressUpdate.html#a443951e3027b0a5e3c49d357325038b9">   48</a></span>    <span class="keywordtype">bool</span> <a class="code hl_variable" href="structBolusProgressUpdate.html#a443951e3027b0a5e3c49d357325038b9">completed</a>;</div>
-<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>};</div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span> </div>
+<div class="foldopen" id="foldopen00044" data-start="{" data-end="};">
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno"><a class="line" href="structBolusProgressUpdate.html">   44</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structBolusProgressUpdate.html">BolusProgressUpdate</a></div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>{</div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno"><a class="line" href="structBolusProgressUpdate.html#a17e5d436c80a822a4854cab3d6fac452">   46</a></span>    <span class="keywordtype">float</span> <a class="code hl_variable" href="structBolusProgressUpdate.html#a17e5d436c80a822a4854cab3d6fac452">requestedAmount</a>;</div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno"><a class="line" href="structBolusProgressUpdate.html#a631499b482293a3ab6ad6398c812d2d7">   47</a></span>    time_t <a class="code hl_variable" href="structBolusProgressUpdate.html#a631499b482293a3ab6ad6398c812d2d7">requestedTimestamp</a>;</div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno"><a class="line" href="structBolusProgressUpdate.html#ad630b0e77eb9e5d179e836414a157d6b">   48</a></span>    <span class="keywordtype">float</span> <a class="code hl_variable" href="structBolusProgressUpdate.html#ad630b0e77eb9e5d179e836414a157d6b">deliveredAmount</a>;</div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno"><a class="line" href="structBolusProgressUpdate.html#aba0082d40689c4c16d91cbe7dfd15c6b">   49</a></span>    time_t <a class="code hl_variable" href="structBolusProgressUpdate.html#aba0082d40689c4c16d91cbe7dfd15c6b">deliveredTimestamp</a>;</div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno"><a class="line" href="structBolusProgressUpdate.html#a443951e3027b0a5e3c49d357325038b9">   50</a></span>    <span class="keywordtype">bool</span> <a class="code hl_variable" href="structBolusProgressUpdate.html#a443951e3027b0a5e3c49d357325038b9">completed</a>;</div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>};</div>
 </div>
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span> </div>
-<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span><span class="preprocessor">#endif </span><span class="comment">// PUMP_SERVICE_MESSAGES_H</span></div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span> </div>
+<div class="foldopen" id="foldopen00053" data-start="{" data-end="};">
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno"><a class="line" href="structTempBasalRequest.html">   53</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structTempBasalRequest.html">TempBasalRequest</a></div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>{</div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno"><a class="line" href="structTempBasalRequest.html#a34d12acf7482aeaf58eafbc5af7d1e0a">   55</a></span>    <span class="keywordtype">float</span> <a class="code hl_variable" href="structTempBasalRequest.html#a34d12acf7482aeaf58eafbc5af7d1e0a">rateUph</a>{0.0f};</div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno"><a class="line" href="structTempBasalRequest.html#aecb5e8daab6f62f7b96ccaa6e6f7372f">   56</a></span>    uint16_t <a class="code hl_variable" href="structTempBasalRequest.html#aecb5e8daab6f62f7b96ccaa6e6f7372f">durationMinutes</a>{0U};</div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno"><a class="line" href="structTempBasalRequest.html#a7fb1df78708a9f7670bb9fde5cdbf502">   57</a></span>    time_t <a class="code hl_variable" href="structTempBasalRequest.html#a7fb1df78708a9f7670bb9fde5cdbf502">timestamp</a>{0};</div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>};</div>
+</div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span> </div>
+<div class="foldopen" id="foldopen00060" data-start="{" data-end="};">
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno"><a class="line" href="structCancelTempBasal.html">   60</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structCancelTempBasal.html">CancelTempBasal</a></div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>{</div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>};</div>
+</div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span> </div>
+<div class="foldopen" id="foldopen00064" data-start="{" data-end="};">
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno"><a class="line" href="structClockJumpAcknowledge.html">   64</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structClockJumpAcknowledge.html">ClockJumpAcknowledge</a></div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>{</div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>};</div>
+</div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span> </div>
+<div class="foldopen" id="foldopen00068" data-start="{" data-end="};">
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno"><a class="line" href="structStorageFaultReset.html">   68</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structStorageFaultReset.html">StorageFaultReset</a></div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>{</div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>};</div>
+</div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span> </div>
+<div class="foldopen" id="foldopen00072" data-start="{" data-end="};">
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno"><a class="line" href="structBasalProfileUpdate.html">   72</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structBasalProfileUpdate.html">BasalProfileUpdate</a></div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>{</div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno"><a class="line" href="structBasalProfileUpdate.html#af58f5abf2fbc5ea7e4beeeeb3d1a02b0">   74</a></span>    <a class="code hl_struct" href="structBasalProfile.html">BasalProfile</a> <a class="code hl_variable" href="structBasalProfileUpdate.html#af58f5abf2fbc5ea7e4beeeeb3d1a02b0">profile</a>{};</div>
+<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>};</div>
+</div>
+<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span> </div>
+<div class="foldopen" id="foldopen00077" data-start="{" data-end="};">
+<div class="line"><a id="l00077" name="l00077"></a><span class="lineno"><a class="line" href="structSafetyLimitsUpdate.html">   77</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structSafetyLimitsUpdate.html">SafetyLimitsUpdate</a></div>
+<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>{</div>
+<div class="line"><a id="l00079" name="l00079"></a><span class="lineno"><a class="line" href="structSafetyLimitsUpdate.html#a20071405ca3c82a09130e7417705c3f3">   79</a></span>    <a class="code hl_struct" href="structSafetyLimits.html">SafetyLimits</a> <a class="code hl_variable" href="structSafetyLimitsUpdate.html#a20071405ca3c82a09130e7417705c3f3">limits</a>{};</div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>};</div>
+</div>
+<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span> </div>
+<div class="foldopen" id="foldopen00082" data-start="{" data-end="};">
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno"><a class="line" href="structUsbConnectionStateChanged.html">   82</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structUsbConnectionStateChanged.html">UsbConnectionStateChanged</a></div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>{</div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno"><a class="line" href="structUsbConnectionStateChanged.html#a1e1f2feade5a84852b59c4b96bba84e3">   84</a></span>    <span class="keywordtype">bool</span> <a class="code hl_variable" href="structUsbConnectionStateChanged.html#a1e1f2feade5a84852b59c4b96bba84e3">connected</a>{<span class="keyword">false</span>};</div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>};</div>
+</div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span> </div>
+<div class="foldopen" id="foldopen00087" data-start="{" data-end="};">
+<div class="line"><a id="l00087" name="l00087"></a><span class="lineno"><a class="line" href="structSafetyRejectionEvent.html">   87</a></span><span class="keyword">struct </span><a class="code hl_struct" href="structSafetyRejectionEvent.html">SafetyRejectionEvent</a></div>
+<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>{</div>
+<div class="line"><a id="l00089" name="l00089"></a><span class="lineno"><a class="line" href="structSafetyRejectionEvent.html#a3cbd798f13eed6d67f2dade8008e1f02">   89</a></span>    <a class="code hl_enumeration" href="SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817b">SafetyRejectReason</a> <a class="code hl_variable" href="structSafetyRejectionEvent.html#a3cbd798f13eed6d67f2dade8008e1f02">reason</a>{<a class="code hl_enumvalue" href="SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817bab50339a10e1de285ac99d4c3990b8693">SafetyRejectReason::NONE</a>};</div>
+<div class="line"><a id="l00090" name="l00090"></a><span class="lineno"><a class="line" href="structSafetyRejectionEvent.html#acf351b2d9a6cca912a0e8616bea2f497">   90</a></span>    <span class="keywordtype">float</span> <a class="code hl_variable" href="structSafetyRejectionEvent.html#acf351b2d9a6cca912a0e8616bea2f497">requestedUnits</a>{0.0f};</div>
+<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>};</div>
+</div>
+<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span> </div>
+<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span><span class="preprocessor">#endif </span><span class="comment">// PUMP_SERVICE_MESSAGES_H</span></div>
 <div class="ttc" id="aIdsEnums_8h_html"><div class="ttname"><a href="IdsEnums_8h.html">IdsEnums.h</a></div></div>
 <div class="ttc" id="aIdsEnums_8h_html_a087c597e7803bb4bec3d80631c2a3bd6"><div class="ttname"><a href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a></div><div class="ttdeci">AnnunciationType</div><div class="ttdef"><b>Definition</b> IdsEnums.h:39</div></div>
+<div class="ttc" id="aSafetyTypes_8h_html"><div class="ttname"><a href="SafetyTypes_8h.html">SafetyTypes.h</a></div></div>
+<div class="ttc" id="aSafetyTypes_8h_html_a18e3cec30ba3ee0e3ad03eac31dc817b"><div class="ttname"><a href="SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817b">SafetyRejectReason</a></div><div class="ttdeci">SafetyRejectReason</div><div class="ttdef"><b>Definition</b> SafetyTypes.h:12</div></div>
+<div class="ttc" id="aSafetyTypes_8h_html_a18e3cec30ba3ee0e3ad03eac31dc817bab50339a10e1de285ac99d4c3990b8693"><div class="ttname"><a href="SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817bab50339a10e1de285ac99d4c3990b8693">SafetyRejectReason::NONE</a></div><div class="ttdeci">@ NONE</div><div class="ttdef"><b>Definition</b> SafetyTypes.h:13</div></div>
 <div class="ttc" id="asfloat_8h_html"><div class="ttname"><a href="sfloat_8h.html">sfloat.h</a></div></div>
-<div class="ttc" id="astructBolusProgressUpdate_html"><div class="ttname"><a href="structBolusProgressUpdate.html">BolusProgressUpdate</a></div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:43</div></div>
-<div class="ttc" id="astructBolusProgressUpdate_html_a17e5d436c80a822a4854cab3d6fac452"><div class="ttname"><a href="structBolusProgressUpdate.html#a17e5d436c80a822a4854cab3d6fac452">BolusProgressUpdate::requestedAmount</a></div><div class="ttdeci">float requestedAmount</div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:44</div></div>
-<div class="ttc" id="astructBolusProgressUpdate_html_a443951e3027b0a5e3c49d357325038b9"><div class="ttname"><a href="structBolusProgressUpdate.html#a443951e3027b0a5e3c49d357325038b9">BolusProgressUpdate::completed</a></div><div class="ttdeci">bool completed</div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:48</div></div>
-<div class="ttc" id="astructBolusProgressUpdate_html_a631499b482293a3ab6ad6398c812d2d7"><div class="ttname"><a href="structBolusProgressUpdate.html#a631499b482293a3ab6ad6398c812d2d7">BolusProgressUpdate::requestedTimestamp</a></div><div class="ttdeci">time_t requestedTimestamp</div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:45</div></div>
-<div class="ttc" id="astructBolusProgressUpdate_html_aba0082d40689c4c16d91cbe7dfd15c6b"><div class="ttname"><a href="structBolusProgressUpdate.html#aba0082d40689c4c16d91cbe7dfd15c6b">BolusProgressUpdate::deliveredTimestamp</a></div><div class="ttdeci">time_t deliveredTimestamp</div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:47</div></div>
-<div class="ttc" id="astructBolusProgressUpdate_html_ad630b0e77eb9e5d179e836414a157d6b"><div class="ttname"><a href="structBolusProgressUpdate.html#ad630b0e77eb9e5d179e836414a157d6b">BolusProgressUpdate::deliveredAmount</a></div><div class="ttdeci">float deliveredAmount</div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:46</div></div>
-<div class="ttc" id="astructBolusRequest_html"><div class="ttname"><a href="structBolusRequest.html">BolusRequest</a></div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:25</div></div>
-<div class="ttc" id="astructBolusRequest_html_a8dd4abad00d766e8dc645c55bd417a29"><div class="ttname"><a href="structBolusRequest.html#a8dd4abad00d766e8dc645c55bd417a29">BolusRequest::amount</a></div><div class="ttdeci">float amount</div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:26</div></div>
-<div class="ttc" id="astructBolusRequest_html_aa41bed4beb98ae6cf632ea8a9edd9490"><div class="ttname"><a href="structBolusRequest.html#aa41bed4beb98ae6cf632ea8a9edd9490">BolusRequest::timestamp</a></div><div class="ttdeci">time_t timestamp</div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:27</div></div>
-<div class="ttc" id="astructPrimeRequest_html"><div class="ttname"><a href="structPrimeRequest.html">PrimeRequest</a></div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:39</div></div>
-<div class="ttc" id="astructPumpAnnunciationStatus_html"><div class="ttname"><a href="structPumpAnnunciationStatus.html">PumpAnnunciationStatus</a></div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:19</div></div>
-<div class="ttc" id="astructPumpAnnunciationStatus_html_a074e54a75a13ec1dd49297e665d1994c"><div class="ttname"><a href="structPumpAnnunciationStatus.html#a074e54a75a13ec1dd49297e665d1994c">PumpAnnunciationStatus::cancel</a></div><div class="ttdeci">bool cancel</div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:21</div></div>
-<div class="ttc" id="astructPumpAnnunciationStatus_html_ad630fa230eed068e110c4fefe248d567"><div class="ttname"><a href="structPumpAnnunciationStatus.html#ad630fa230eed068e110c4fefe248d567">PumpAnnunciationStatus::annunciation</a></div><div class="ttdeci">AnnunciationType annunciation</div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:20</div></div>
-<div class="ttc" id="astructPumpStatus_html"><div class="ttname"><a href="structPumpStatus.html">PumpStatus</a></div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:11</div></div>
-<div class="ttc" id="astructPumpStatus_html_a5c4f572e4532425ea09c5e856ddff4c2"><div class="ttname"><a href="structPumpStatus.html#a5c4f572e4532425ea09c5e856ddff4c2">PumpStatus::reservoirLevel</a></div><div class="ttdeci">std::optional&lt; SFloat &gt; reservoirLevel</div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:14</div></div>
-<div class="ttc" id="astructPumpStatus_html_a84e14302e32e1326572bd1d044a378fe"><div class="ttname"><a href="structPumpStatus.html#a84e14302e32e1326572bd1d044a378fe">PumpStatus::therapyControlState</a></div><div class="ttdeci">std::optional&lt; TherapyControlState &gt; therapyControlState</div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:12</div></div>
-<div class="ttc" id="astructPumpStatus_html_a90c165dc4497c9e4f6323ae79c3c0e69"><div class="ttname"><a href="structPumpStatus.html#a90c165dc4497c9e4f6323ae79c3c0e69">PumpStatus::operationalState</a></div><div class="ttdeci">std::optional&lt; OperationalState &gt; operationalState</div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:13</div></div>
-<div class="ttc" id="astructPumpStatus_html_ad4f63bd838cc3b8127b6f7803fc76906"><div class="ttname"><a href="structPumpStatus.html#ad4f63bd838cc3b8127b6f7803fc76906">PumpStatus::reservoirAttached</a></div><div class="ttdeci">std::optional&lt; bool &gt; reservoirAttached</div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:15</div></div>
-<div class="ttc" id="astructRetractRequest_html"><div class="ttname"><a href="structRetractRequest.html">RetractRequest</a></div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:35</div></div>
-<div class="ttc" id="astructStopBolus_html"><div class="ttname"><a href="structStopBolus.html">StopBolus</a></div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:31</div></div>
+<div class="ttc" id="astructBasalProfileUpdate_html"><div class="ttname"><a href="structBasalProfileUpdate.html">BasalProfileUpdate</a></div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:73</div></div>
+<div class="ttc" id="astructBasalProfileUpdate_html_af58f5abf2fbc5ea7e4beeeeb3d1a02b0"><div class="ttname"><a href="structBasalProfileUpdate.html#af58f5abf2fbc5ea7e4beeeeb3d1a02b0">BasalProfileUpdate::profile</a></div><div class="ttdeci">BasalProfile profile</div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:74</div></div>
+<div class="ttc" id="astructBasalProfile_html"><div class="ttname"><a href="structBasalProfile.html">BasalProfile</a></div><div class="ttdef"><b>Definition</b> SafetyTypes.h:97</div></div>
+<div class="ttc" id="astructBolusProgressUpdate_html"><div class="ttname"><a href="structBolusProgressUpdate.html">BolusProgressUpdate</a></div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:45</div></div>
+<div class="ttc" id="astructBolusProgressUpdate_html_a17e5d436c80a822a4854cab3d6fac452"><div class="ttname"><a href="structBolusProgressUpdate.html#a17e5d436c80a822a4854cab3d6fac452">BolusProgressUpdate::requestedAmount</a></div><div class="ttdeci">float requestedAmount</div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:46</div></div>
+<div class="ttc" id="astructBolusProgressUpdate_html_a443951e3027b0a5e3c49d357325038b9"><div class="ttname"><a href="structBolusProgressUpdate.html#a443951e3027b0a5e3c49d357325038b9">BolusProgressUpdate::completed</a></div><div class="ttdeci">bool completed</div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:50</div></div>
+<div class="ttc" id="astructBolusProgressUpdate_html_a631499b482293a3ab6ad6398c812d2d7"><div class="ttname"><a href="structBolusProgressUpdate.html#a631499b482293a3ab6ad6398c812d2d7">BolusProgressUpdate::requestedTimestamp</a></div><div class="ttdeci">time_t requestedTimestamp</div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:47</div></div>
+<div class="ttc" id="astructBolusProgressUpdate_html_aba0082d40689c4c16d91cbe7dfd15c6b"><div class="ttname"><a href="structBolusProgressUpdate.html#aba0082d40689c4c16d91cbe7dfd15c6b">BolusProgressUpdate::deliveredTimestamp</a></div><div class="ttdeci">time_t deliveredTimestamp</div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:49</div></div>
+<div class="ttc" id="astructBolusProgressUpdate_html_ad630b0e77eb9e5d179e836414a157d6b"><div class="ttname"><a href="structBolusProgressUpdate.html#ad630b0e77eb9e5d179e836414a157d6b">BolusProgressUpdate::deliveredAmount</a></div><div class="ttdeci">float deliveredAmount</div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:48</div></div>
+<div class="ttc" id="astructBolusRequest_html"><div class="ttname"><a href="structBolusRequest.html">BolusRequest</a></div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:27</div></div>
+<div class="ttc" id="astructBolusRequest_html_a8dd4abad00d766e8dc645c55bd417a29"><div class="ttname"><a href="structBolusRequest.html#a8dd4abad00d766e8dc645c55bd417a29">BolusRequest::amount</a></div><div class="ttdeci">float amount</div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:28</div></div>
+<div class="ttc" id="astructBolusRequest_html_aa41bed4beb98ae6cf632ea8a9edd9490"><div class="ttname"><a href="structBolusRequest.html#aa41bed4beb98ae6cf632ea8a9edd9490">BolusRequest::timestamp</a></div><div class="ttdeci">time_t timestamp</div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:29</div></div>
+<div class="ttc" id="astructCancelTempBasal_html"><div class="ttname"><a href="structCancelTempBasal.html">CancelTempBasal</a></div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:61</div></div>
+<div class="ttc" id="astructClockJumpAcknowledge_html"><div class="ttname"><a href="structClockJumpAcknowledge.html">ClockJumpAcknowledge</a></div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:65</div></div>
+<div class="ttc" id="astructPrimeRequest_html"><div class="ttname"><a href="structPrimeRequest.html">PrimeRequest</a></div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:41</div></div>
+<div class="ttc" id="astructPumpAnnunciationStatus_html"><div class="ttname"><a href="structPumpAnnunciationStatus.html">PumpAnnunciationStatus</a></div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:21</div></div>
+<div class="ttc" id="astructPumpAnnunciationStatus_html_a074e54a75a13ec1dd49297e665d1994c"><div class="ttname"><a href="structPumpAnnunciationStatus.html#a074e54a75a13ec1dd49297e665d1994c">PumpAnnunciationStatus::cancel</a></div><div class="ttdeci">bool cancel</div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:23</div></div>
+<div class="ttc" id="astructPumpAnnunciationStatus_html_ad630fa230eed068e110c4fefe248d567"><div class="ttname"><a href="structPumpAnnunciationStatus.html#ad630fa230eed068e110c4fefe248d567">PumpAnnunciationStatus::annunciation</a></div><div class="ttdeci">AnnunciationType annunciation</div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:22</div></div>
+<div class="ttc" id="astructPumpStatus_html"><div class="ttname"><a href="structPumpStatus.html">PumpStatus</a></div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:12</div></div>
+<div class="ttc" id="astructPumpStatus_html_a395a33ecdb0c854789f5f5b25c96869f"><div class="ttname"><a href="structPumpStatus.html#a395a33ecdb0c854789f5f5b25c96869f">PumpStatus::primed</a></div><div class="ttdeci">std::optional&lt; bool &gt; primed</div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:17</div></div>
+<div class="ttc" id="astructPumpStatus_html_a5c4f572e4532425ea09c5e856ddff4c2"><div class="ttname"><a href="structPumpStatus.html#a5c4f572e4532425ea09c5e856ddff4c2">PumpStatus::reservoirLevel</a></div><div class="ttdeci">std::optional&lt; SFloat &gt; reservoirLevel</div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:15</div></div>
+<div class="ttc" id="astructPumpStatus_html_a84e14302e32e1326572bd1d044a378fe"><div class="ttname"><a href="structPumpStatus.html#a84e14302e32e1326572bd1d044a378fe">PumpStatus::therapyControlState</a></div><div class="ttdeci">std::optional&lt; TherapyControlState &gt; therapyControlState</div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:13</div></div>
+<div class="ttc" id="astructPumpStatus_html_a90c165dc4497c9e4f6323ae79c3c0e69"><div class="ttname"><a href="structPumpStatus.html#a90c165dc4497c9e4f6323ae79c3c0e69">PumpStatus::operationalState</a></div><div class="ttdeci">std::optional&lt; OperationalState &gt; operationalState</div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:14</div></div>
+<div class="ttc" id="astructPumpStatus_html_ad4f63bd838cc3b8127b6f7803fc76906"><div class="ttname"><a href="structPumpStatus.html#ad4f63bd838cc3b8127b6f7803fc76906">PumpStatus::reservoirAttached</a></div><div class="ttdeci">std::optional&lt; bool &gt; reservoirAttached</div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:16</div></div>
+<div class="ttc" id="astructRetractRequest_html"><div class="ttname"><a href="structRetractRequest.html">RetractRequest</a></div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:37</div></div>
+<div class="ttc" id="astructSafetyLimitsUpdate_html"><div class="ttname"><a href="structSafetyLimitsUpdate.html">SafetyLimitsUpdate</a></div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:78</div></div>
+<div class="ttc" id="astructSafetyLimitsUpdate_html_a20071405ca3c82a09130e7417705c3f3"><div class="ttname"><a href="structSafetyLimitsUpdate.html#a20071405ca3c82a09130e7417705c3f3">SafetyLimitsUpdate::limits</a></div><div class="ttdeci">SafetyLimits limits</div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:79</div></div>
+<div class="ttc" id="astructSafetyLimits_html"><div class="ttname"><a href="structSafetyLimits.html">SafetyLimits</a></div><div class="ttdef"><b>Definition</b> SafetyTypes.h:52</div></div>
+<div class="ttc" id="astructSafetyRejectionEvent_html"><div class="ttname"><a href="structSafetyRejectionEvent.html">SafetyRejectionEvent</a></div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:88</div></div>
+<div class="ttc" id="astructSafetyRejectionEvent_html_a3cbd798f13eed6d67f2dade8008e1f02"><div class="ttname"><a href="structSafetyRejectionEvent.html#a3cbd798f13eed6d67f2dade8008e1f02">SafetyRejectionEvent::reason</a></div><div class="ttdeci">SafetyRejectReason reason</div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:89</div></div>
+<div class="ttc" id="astructSafetyRejectionEvent_html_acf351b2d9a6cca912a0e8616bea2f497"><div class="ttname"><a href="structSafetyRejectionEvent.html#acf351b2d9a6cca912a0e8616bea2f497">SafetyRejectionEvent::requestedUnits</a></div><div class="ttdeci">float requestedUnits</div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:90</div></div>
+<div class="ttc" id="astructStopBolus_html"><div class="ttname"><a href="structStopBolus.html">StopBolus</a></div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:33</div></div>
+<div class="ttc" id="astructStorageFaultReset_html"><div class="ttname"><a href="structStorageFaultReset.html">StorageFaultReset</a></div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:69</div></div>
+<div class="ttc" id="astructTempBasalRequest_html"><div class="ttname"><a href="structTempBasalRequest.html">TempBasalRequest</a></div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:54</div></div>
+<div class="ttc" id="astructTempBasalRequest_html_a34d12acf7482aeaf58eafbc5af7d1e0a"><div class="ttname"><a href="structTempBasalRequest.html#a34d12acf7482aeaf58eafbc5af7d1e0a">TempBasalRequest::rateUph</a></div><div class="ttdeci">float rateUph</div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:55</div></div>
+<div class="ttc" id="astructTempBasalRequest_html_a7fb1df78708a9f7670bb9fde5cdbf502"><div class="ttname"><a href="structTempBasalRequest.html#a7fb1df78708a9f7670bb9fde5cdbf502">TempBasalRequest::timestamp</a></div><div class="ttdeci">time_t timestamp</div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:57</div></div>
+<div class="ttc" id="astructTempBasalRequest_html_aecb5e8daab6f62f7b96ccaa6e6f7372f"><div class="ttname"><a href="structTempBasalRequest.html#aecb5e8daab6f62f7b96ccaa6e6f7372f">TempBasalRequest::durationMinutes</a></div><div class="ttdeci">uint16_t durationMinutes</div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:56</div></div>
+<div class="ttc" id="astructUsbConnectionStateChanged_html"><div class="ttname"><a href="structUsbConnectionStateChanged.html">UsbConnectionStateChanged</a></div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:83</div></div>
+<div class="ttc" id="astructUsbConnectionStateChanged_html_a1e1f2feade5a84852b59c4b96bba84e3"><div class="ttname"><a href="structUsbConnectionStateChanged.html#a1e1f2feade5a84852b59c4b96bba84e3">UsbConnectionStateChanged::connected</a></div><div class="ttdeci">bool connected</div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:84</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->

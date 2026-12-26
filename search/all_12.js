@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['k_5fkernel_5fstack_5fmember_0',['K_KERNEL_STACK_MEMBER',['../classHmiService.html#a1c62f75bb53180473226632c0c7535c7',1,'HmiService']]],
-  ['k_5fsem_5fdefine_1',['K_SEM_DEFINE',['../BLEComm_8cpp.html#a690191de2ad2f483cceb90dda4149aa5',1,'BLEComm.cpp']]]
+  ['jumplatched_0',['jumpLatched',['../structPumpService_1_1ClockSyncSideEffects.html#a5513d23415a6bed9cc959a862e17d634',1,'PumpService::ClockSyncSideEffects::jumpLatched'],['../structClockSyncResult.html#a723ee5360c48c708fd4c1d463e1bd3a1',1,'ClockSyncResult::jumpLatched']]],
+  ['jumpwallclock_1',['jumpWallClock',['../classFakeClock.html#ac8ff203925e30ea3dd897b790dc9b123',1,'FakeClock']]]
 ];

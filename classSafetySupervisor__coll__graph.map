@@ -1,0 +1,18 @@
+<map id="SafetySupervisor" name="SafetySupervisor">
+<area shape="rect" id="Node000001" title=" " alt="" coords="48,207,181,234"/>
+<area shape="rect" id="Node000002" href="$classIClock.html" title=" " alt="" coords="5,106,67,134"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="32,147,35,166,41,181,54,194,71,205,65,207,50,198,37,184,30,167,31,152"/>
+<area shape="rect" id="Node000003" href="$classDeliveryLedger.html" title=" " alt="" coords="265,106,386,134"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="286,142,144,209,142,204,281,139"/>
+<area shape="rect" id="Node000004" href="$classIStorage.html" title=" " alt="" coords="602,5,678,33"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="622,43,600,67,573,84,526,102,477,113,386,122,386,117,476,108,525,97,571,80,597,63,618,46"/>
+<area shape="rect" id="Node000005" href="$structSafetyLimits.html" title=" " alt="" coords="68,5,172,33"/>
+<area shape="poly" id="edge8_Node000001_Node000005" title=" " alt="" coords="122,48,118,207,112,206,117,50"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="137,43,156,63,176,80,220,99,267,112,262,113,218,104,174,84,152,67,137,48"/>
+<area shape="rect" id="Node000006" href="$structBasalProfile.html" title=" " alt="" coords="202,5,300,33"/>
+<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="244,46,245,65,250,81,262,94,278,105,273,105,258,98,245,83,239,66,241,50"/>
+<area shape="rect" id="Node000007" href="$structPlungerState.html" title=" " alt="" coords="325,5,430,33"/>
+<area shape="poly" id="edge6_Node000003_Node000007" title=" " alt="" coords="369,46,353,83,337,107,334,103,348,81,365,49"/>
+<area shape="rect" id="Node000008" href="$structInFlightDelivery.html" title=" " alt="" coords="453,5,579,33"/>
+<area shape="poly" id="edge7_Node000003_Node000008" title=" " alt="" coords="505,45,491,68,474,84,431,105,387,116,385,111,429,100,470,80,487,64,501,48"/>
+</map>

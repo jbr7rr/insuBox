@@ -1,0 +1,8 @@
+var classIStorage =
+[
+    [ "~IStorage", "classIStorage.html#a495b0c7836ca3d910c0d613ea9052381", null ],
+    [ "init", "classIStorage.html#a0c9636db2de249db15471e127b5af857", null ],
+    [ "read", "classIStorage.html#aa9424a6cbc7c1a7561e83d67098f6c6f", null ],
+    [ "remove", "classIStorage.html#a6ea095c109d6f65e6efa6ad168a5dee6", null ],
+    [ "write", "classIStorage.html#ac1246ac97c6ca3bdac9d91fea4543e22", null ]
+];

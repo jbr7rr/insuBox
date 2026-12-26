@@ -1,0 +1,5 @@
+<map id="BasalScheduler::enforceMaxBasalRate" name="BasalScheduler::enforceMaxBasalRate">
+<area shape="rect" id="Node000001" title="Clamp stored profile segments and active TBR to a newly lowered max basal rate." alt="" coords="107,5,313,50"/>
+<area shape="rect" id="Node000002" href="$tst__BasalScheduler_8cpp.html#a8863bee19b983ed39110956d6e22ab51" title=" " alt="" coords="5,14,59,42"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="88,29,59,30,59,25,93,27"/>
+</map>

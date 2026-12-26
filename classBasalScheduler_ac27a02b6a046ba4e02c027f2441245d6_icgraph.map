@@ -1,0 +1,7 @@
+<map id="BasalScheduler::resetAnchor" name="BasalScheduler::resetAnchor">
+<area shape="rect" id="Node000001" title="Reset tick anchor (e.g. after reboot, USB disconnect, or therapy pause) with zero catch&#45;up." alt="" coords="107,32,314,60"/>
+<area shape="rect" id="Node000002" href="$tst__BasalScheduler_8cpp.html#a901f19f9642e515bcb8e1bca588788f8" title=" " alt="" coords="5,5,59,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="97,31,59,26,59,20,101,28"/>
+<area shape="rect" id="Node000003" href="$tst__BasalScheduler_8cpp.html#adf03802802d346b87823f0e5d3dbc513" title=" " alt="" coords="5,57,59,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="92,63,60,70,59,65,97,61"/>
+</map>

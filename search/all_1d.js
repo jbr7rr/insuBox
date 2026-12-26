@@ -1,15 +1,21 @@
 var searchData=
 [
-  ['v0_203_20bring_20up_20iec_2060601_202_2024_20verification_0',['Phase 2 — Safety Core, &lt;span class=&quot;tt&quot;&gt;v0.3&lt;/span&gt; Bring-Up &amp;amp; IEC 60601-2-24 Verification',['../md_doc_2roadmap.html#phase-2--safety-core-v03-bring-up--iec-60601-2-24-verification',1,'']]],
-  ['v4_205_200_1',['Quickstart (Zephyr &lt;span class=&quot;tt&quot;&gt;v4.5.0&lt;/span&gt;)',['../index.html#quickstart-zephyr-v450',1,'']]],
-  ['val_2',['val',['../classSFloat.html#ad1c833ccaf824641de99d9c81e494833',1,'SFloat']]],
-  ['value_3',['value',['../classSFloat.html#a56d055145a6366962b233edac4c175b9',1,'SFloat']]],
-  ['verification_4',['Verification',['../md_doc_2ble__interface__spec.html#dexcom-g7-pairing-payload-pending-phase-4-g7-protocol-verification',1,'Dexcom G7 Pairing Payload &lt;em&gt;(Pending Phase 4 G7 Protocol Verification)&lt;/em&gt;'],['../md_doc_2roadmap.html#phase-2--safety-core-v03-bring-up--iec-60601-2-24-verification',1,'Phase 2 — Safety Core, &lt;span class=&quot;tt&quot;&gt;v0.3&lt;/span&gt; Bring-Up &amp;amp; IEC 60601-2-24 Verification']]],
-  ['verification_20gates_20ci_20local_5',['2. Automated Verification Gates (CI &amp;amp; Local)',['../md_doc_2test__plan.html#autotoc_md2-automated-verification-gates-ci--local',1,'']]],
-  ['virtualhmidevice_6',['VirtualHmiDevice',['../classVirtualHmiDevice.html',1,'VirtualHmiDevice'],['../classVirtualHmiDevice.html#a44b41826276d67b0a068c43502c4f0e7',1,'VirtualHmiDevice::VirtualHmiDevice()']]],
-  ['virtualhmidevice_2ecpp_7',['VirtualHmiDevice.cpp',['../VirtualHmiDevice_8cpp.html',1,'']]],
-  ['virtualhmidevice_2eh_8',['VirtualHmiDevice.h',['../VirtualHmiDevice_8h.html',1,'']]],
-  ['virtualpumpdevice_2ecpp_9',['VirtualPumpDevice.cpp',['../VirtualPumpDevice_8cpp.html',1,'']]],
-  ['virtualpumpdevice_2eh_10',['VirtualPumpDevice.h',['../VirtualPumpDevice_8h.html',1,'']]],
-  ['vrefpwm_11',['vrefPwm',['../structDrv8428Config.html#a86baacb3e70f06d274435a4cd97ef674',1,'Drv8428Config']]]
+  ['uint8_0',['Flags Bitfield (&lt;span class=&quot;tt&quot;&gt;UINT8&lt;/span&gt;)',['../md_doc_2ble__interface__spec.html#flags-bitfield-uint8',1,'']]],
+  ['undetermined_1',['UNDETERMINED',['../IdsEnums_8h.html#ad323b6c1ea460eb65119cf369f7fd88eada2177f2ae8cc1092278858168601205',1,'UNDETERMINED:&#160;IdsEnums.h'],['../IdsEnums_8h.html#a450fa252027a1c5239a242d66770f581ada2177f2ae8cc1092278858168601205',1,'UNDETERMINED:&#160;IdsEnums.h'],['../IdsEnums_8h.html#ae8f470184a265f34212f951ed7108becada2177f2ae8cc1092278858168601205',1,'UNDETERMINED:&#160;IdsEnums.h']]],
+  ['unit_20test_20baseline_2',['Phase 1 — Existing Code Cleanup, Hardware-Driver Polish &amp;amp; Unit Test Baseline',['../md_doc_2roadmap.html#phase-1--existing-code-cleanup-hardware-driver-polish--unit-test-baseline',1,'']]],
+  ['unit_20tests_3',['3. Writing New Unit Tests',['../md_doc_2test__plan.html#autotoc_md3-writing-new-unit-tests',1,'']]],
+  ['unit_20tests_20native_5fsim_4',['2. Run Unit Tests (&lt;span class=&quot;tt&quot;&gt;native_sim&lt;/span&gt;)',['../index.html#autotoc_md2-run-unit-tests-native_sim',1,'']]],
+  ['unit_20tests_20west_20twister_5',['2.2 Unit Tests (&lt;span class=&quot;tt&quot;&gt;west twister&lt;/span&gt;)',['../md_doc_2test__plan.html#autotoc_md22-unit-tests-west-twister',1,'']]],
+  ['units_6',['units',['../structLedgerLogEntry.html#a31dcd7e91d16ae02f529a5c9514bed42',1,'LedgerLogEntry::units'],['../structDeliveryRecord.html#a6a98506ba1bbbfeed599f3320e7daaae',1,'DeliveryRecord::units'],['../structBasalBucket.html#a200d64da7764fa6808ca489f8646e0b6',1,'BasalBucket::units']]],
+  ['unitstodeliver_7',['unitsToDeliver',['../structBasalTickResult.html#ac1cd6e4289821176d32831345141b492',1,'BasalTickResult']]],
+  ['unpacklut_8',['unpackLUT',['../namespacePosSensorMath.html#a6010f27ba741bc6d24de3a8ace1d7e97',1,'PosSensorMath']]],
+  ['up_20iec_2060601_202_2024_20verification_9',['Phase 2 — Safety Core, &lt;span class=&quot;tt&quot;&gt;v0.3&lt;/span&gt; Bring-Up &amp;amp; IEC 60601-2-24 Verification',['../md_doc_2roadmap.html#phase-2--safety-core-v03-bring-up--iec-60601-2-24-verification',1,'']]],
+  ['update_10',['update',['../structHmiService_1_1BolusProgressUpdateTask.html#a1dfc374abe6dc9398f669a1526bf8f88',1,'HmiService::BolusProgressUpdateTask']]],
+  ['updateinflightdelivery_11',['updateInFlightDelivery',['../classDeliveryLedger.html#a8092d61c97fc99f23cf47628a9a8c914',1,'DeliveryLedger']]],
+  ['uptimeseconds_12',['uptimeSeconds',['../classIClock.html#a16c1ad66ab60db3924e0b4b37f1887b5',1,'IClock::uptimeSeconds()'],['../classSystemClock.html#a9183bec452e05c4a9006f31638665f62',1,'SystemClock::uptimeSeconds()'],['../classFakeClock.html#a56c4416a08f7284d90b7ec71a78b1b92',1,'FakeClock::uptimeSeconds()']]],
+  ['usb_5fwear_5finterlock_13',['USB_WEAR_INTERLOCK',['../SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817bab3c95d0314cfd500d22c826fd2b8e904',1,'SafetyTypes.h']]],
+  ['usbconnectionstatechanged_14',['UsbConnectionStateChanged',['../structUsbConnectionStateChanged.html',1,'']]],
+  ['userbtpairingresponse_15',['userBtPairingResponse',['../classHmiService.html#a1be5bc0c3202dd6be5b0660cce13bc99',1,'HmiService::userBtPairingResponse()'],['../classIHmiCallback.html#aa13b957d3a58d46d70ddc664cd8c722b',1,'IHmiCallback::userBtPairingResponse()']]],
+  ['ux_20dfu_16',['Phase 3 — BLE Companion Interface, HMI Safety UX &amp;amp; DFU',['../md_doc_2roadmap.html#phase-3--ble-companion-interface-hmi-safety-ux--dfu',1,'']]],
+  ['ux_20planned_20phase_203_17',['&lt;span class=&quot;tt&quot;&gt;HmiService&lt;/span&gt; &amp;amp; &lt;span class=&quot;tt&quot;&gt;IHmiDevice&lt;/span&gt; (Class B — Implemented; Safety UX Planned, Phase 3)',['../md_doc_2architecture.html#hmiservice--ihmidevice-class-b--implemented-safety-ux-planned-phase-3',1,'']]]
 ];

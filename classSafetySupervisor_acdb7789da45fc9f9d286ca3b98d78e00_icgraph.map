@@ -1,0 +1,15 @@
+<map id="SafetySupervisor::syncClock" name="SafetySupervisor::syncClock">
+<area shape="rect" id="Node000001" title=" " alt="" coords="915,83,1121,111"/>
+<area shape="rect" id="Node000002" href="$classSafetySupervisor.html#a6281ff59e8abbf70c2c74eec2166c28f" title=" " alt="" coords="652,75,867,119"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="897,97,867,100,867,94,902,97"/>
+<area shape="rect" id="Node000003" href="$classSafetySupervisor.html#a97b0887ad9726d8ffec51a10393459cd" title=" " alt="" coords="367,40,604,85"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="634,82,605,80,605,75,639,81"/>
+<area shape="rect" id="Node000007" href="$classSafetySupervisor.html#a73e7da41735ad017882a415f1b975972" title=" " alt="" coords="387,109,584,154"/>
+<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="639,112,585,122,584,117,634,113"/>
+<area shape="rect" id="Node000004" href="$classSafetySupervisor.html#a318615cdfbc5b7e0a0f468b726276c4a" title=" " alt="" coords="122,5,319,50"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="349,45,320,43,319,38,354,44"/>
+<area shape="rect" id="Node000005" href="$classSafetySupervisor.html#a876a8edd8c133de4075505bd0d20261a" title=" " alt="" coords="122,75,319,119"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="349,80,320,87,319,81,354,79"/>
+<area shape="rect" id="Node000006" href="$tst__SafetySupervisor_8cpp.html#a09bdfc006ed63565ecd873b10673e2dd" title=" " alt="" coords="5,83,74,111"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="104,98,75,100,74,94,108,96"/>
+</map>

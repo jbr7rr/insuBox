@@ -15,6 +15,7 @@ var tst__InsuBoxDevice_8cpp =
     [ "TEST_F", "tst__InsuBoxDevice_8cpp.html#aad2f5ae6d4984006de6c73ace4551b3c", null ],
     [ "TEST_F", "tst__InsuBoxDevice_8cpp.html#a5d70b66feafad3217a88a88c4d957d2c", null ],
     [ "TEST_F", "tst__InsuBoxDevice_8cpp.html#af34e345faf14069e840a741f14ad66a8", null ],
+    [ "TEST_F", "tst__InsuBoxDevice_8cpp.html#af92dceb72bc38c4762c8b10649b7add0", null ],
     [ "TEST_F", "tst__InsuBoxDevice_8cpp.html#a530709f15ad6a3d4077eeedc7fed993c", null ],
     [ "TEST_F", "tst__InsuBoxDevice_8cpp.html#acb24a4576425da208410ecff30cdc536", null ],
     [ "TEST_F", "tst__InsuBoxDevice_8cpp.html#a05c93c3e68e4ed6f9992b1af88b4108e", null ],

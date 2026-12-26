@@ -1,0 +1,9 @@
+<map id="InMemoryStorage::setFailNextWrite" name="InMemoryStorage::setFailNextWrite">
+<area shape="rect" id="Node000001" title=" " alt="" coords="107,49,294,94"/>
+<area shape="rect" id="Node000002" href="$tst__DeliveryLedger_8cpp.html#a1b11be5aa482ba480e46fc48ddacd9de" title=" " alt="" coords="5,5,59,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="109,45,60,30,59,25,113,42"/>
+<area shape="rect" id="Node000003" href="$tst__DeliveryLedger_8cpp.html#a4f7632639244824d388fde967263eb24" title=" " alt="" coords="5,57,59,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="89,73,60,74,59,69,93,70"/>
+<area shape="rect" id="Node000004" href="$tst__DeliveryLedger_8cpp.html#a41a3b422dc125c05b3799849dd5b7d56" title=" " alt="" coords="5,109,59,137"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="109,101,60,118,58,112,113,97"/>
+</map>

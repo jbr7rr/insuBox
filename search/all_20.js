@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['z_0',['z',['../structMagAxisPair.html#afbf8e0523af6d23b214d8c27f0c0afa5',1,'MagAxisPair']]],
-  ['zephyr_20v4_205_200_1',['Quickstart (Zephyr &lt;span class=&quot;tt&quot;&gt;v4.5.0&lt;/span&gt;)',['../index.html#quickstart-zephyr-v450',1,'']]]
+  ['x_0',['x',['../structMagAxisPair.html#a263f3c901850bcf5ebe1014c220c5a27',1,'MagAxisPair']]]
 ];

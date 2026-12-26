@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['microstepmode_0',['MicrostepMode',['../IStepperDriver_8h.html#adce571876d817ee309d07e335590a0ac',1,'IStepperDriver.h']]],
-  ['motionstate_1',['MotionState',['../classMotor.html#a21eb0295fa95c878c096d3ce65664acd',1,'Motor']]]
+  ['deliverykind_0',['DeliveryKind',['../SafetyTypes_8h.html#ad2f153c5045815d65de86d78378488b4',1,'SafetyTypes.h']]]
 ];

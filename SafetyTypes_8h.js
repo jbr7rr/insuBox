@@ -1,0 +1,35 @@
+var SafetyTypes_8h =
+[
+    [ "SafetyDecision", "structSafetyDecision.html", "structSafetyDecision" ],
+    [ "SafetyLimits", "structSafetyLimits.html", "structSafetyLimits" ],
+    [ "BasalSegment", "structBasalSegment.html", "structBasalSegment" ],
+    [ "BasalProfile", "structBasalProfile.html", "structBasalProfile" ],
+    [ "TempBasalRate", "structTempBasalRate.html", "structTempBasalRate" ],
+    [ "DeliveryKind", "SafetyTypes_8h.html#ad2f153c5045815d65de86d78378488b4", [
+      [ "BOLUS", "SafetyTypes_8h.html#ad2f153c5045815d65de86d78378488b4aaae0d6e6de59c9db30421746bbd87831", null ],
+      [ "BASAL", "SafetyTypes_8h.html#ad2f153c5045815d65de86d78378488b4a4c150c11066764ec59f6a8b69b0d625f", null ]
+    ] ],
+    [ "PumpActiveMode", "SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aa", [
+      [ "IDLE", "SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aaaa5daf7f2ebbba4975d61dab1c40188c7", null ],
+      [ "DELIVERING_BOLUS", "SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aaa176a9d153569aecbd24dba74742c3170", null ],
+      [ "DELIVERING_BASAL", "SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aaa62948ce3f8f0bbe9759b40d1a8020823", null ],
+      [ "PRIMING", "SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aaa6d89f799c947bdbf14cc29c650d47418", null ],
+      [ "RETRACTING", "SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aaac2e326827dfbdd898399054523410b8c", null ],
+      [ "FAULT_LOCKOUT", "SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aaa900488f548aac524adf948ce9f88058c", null ]
+    ] ],
+    [ "SafetyRejectReason", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817b", [
+      [ "NONE", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817bab50339a10e1de285ac99d4c3990b8693", null ],
+      [ "INVALID_INPUT", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817bac063281d4adc16ebccfec66aa885b4dd", null ],
+      [ "CLOCK_JUMP", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817bad82b842f910ee6249dbc01759fa9811b", null ],
+      [ "FAULT_LOCKOUT", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba900488f548aac524adf948ce9f88058c", null ],
+      [ "USB_WEAR_INTERLOCK", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817bab3c95d0314cfd500d22c826fd2b8e904", null ],
+      [ "RESERVOIR_DETACHED", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba03e5f84f149aa200327ec0fa9f14072d", null ],
+      [ "NOT_PRIMED", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba6585db93643a301155ea88a2a6762e54", null ],
+      [ "INSUFFICIENT_RESERVOIR", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba2cb53217bd30824159ae812becc6b535", null ],
+      [ "PUMP_BUSY", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba22b449d5d6233ef936e03d8cb4c1b6ff", null ],
+      [ "EXCEEDS_MAX_SINGLE_BOLUS", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba780ce918020207bcb0d6b838b60d51f9", null ],
+      [ "EXCEEDS_MAX_BASAL_RATE", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817babf6f1a3bfb599c1112acd59d361a516b", null ],
+      [ "EXCEEDS_MAX_HOURLY_DELIVERY", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817bad2cf743531410a666ae76552e13af8bb", null ],
+      [ "STORAGE_ERROR", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba7ae7f2a13f0d5a18b0db91af9c5aef34", null ]
+    ] ]
+];

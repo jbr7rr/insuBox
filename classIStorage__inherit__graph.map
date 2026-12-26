@@ -1,0 +1,7 @@
+<map id="IStorage" name="IStorage">
+<area shape="rect" id="Node000001" title=" " alt="" coords="107,5,182,33"/>
+<area shape="rect" id="Node000002" href="$classInMemoryStorage.html" title=" " alt="" coords="5,81,143,109"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="124,43,88,83,85,79,119,45"/>
+<area shape="rect" id="Node000003" href="$classNvsStorage.html" title=" " alt="" coords="167,81,264,109"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="169,42,205,81,200,80,167,47"/>
+</map>

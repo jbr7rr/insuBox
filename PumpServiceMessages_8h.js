@@ -6,5 +6,13 @@ var PumpServiceMessages_8h =
     [ "StopBolus", "structStopBolus.html", null ],
     [ "RetractRequest", "structRetractRequest.html", null ],
     [ "PrimeRequest", "structPrimeRequest.html", null ],
-    [ "BolusProgressUpdate", "structBolusProgressUpdate.html", "structBolusProgressUpdate" ]
+    [ "BolusProgressUpdate", "structBolusProgressUpdate.html", "structBolusProgressUpdate" ],
+    [ "TempBasalRequest", "structTempBasalRequest.html", "structTempBasalRequest" ],
+    [ "CancelTempBasal", "structCancelTempBasal.html", null ],
+    [ "ClockJumpAcknowledge", "structClockJumpAcknowledge.html", null ],
+    [ "StorageFaultReset", "structStorageFaultReset.html", null ],
+    [ "BasalProfileUpdate", "structBasalProfileUpdate.html", "structBasalProfileUpdate" ],
+    [ "SafetyLimitsUpdate", "structSafetyLimitsUpdate.html", "structSafetyLimitsUpdate" ],
+    [ "UsbConnectionStateChanged", "structUsbConnectionStateChanged.html", "structUsbConnectionStateChanged" ],
+    [ "SafetyRejectionEvent", "structSafetyRejectionEvent.html", "structSafetyRejectionEvent" ]
 ];

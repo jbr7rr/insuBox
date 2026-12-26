@@ -1,10 +1,19 @@
 var searchData=
 [
-  ['battery_5fempty_0',['BATTERY_EMPTY',['../IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6a59ef4726c37d939a3bc894b3874b97ba',1,'IdsEnums.h']]],
-  ['battery_5ffull_1',['BATTERY_FULL',['../IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6ad981d3185e9d7b7308d3409980480039',1,'IdsEnums.h']]],
-  ['battery_5flow_2',['BATTERY_LOW',['../IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6ae1869b53e8a70e7c8a8984386313fa18',1,'IdsEnums.h']]],
-  ['battery_5fmedium_3',['BATTERY_MEDIUM',['../IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6a884aa5ceee5e4f9816871bcf0f9ca6b8',1,'IdsEnums.h']]],
-  ['bolus_5fcanceled_4',['BOLUS_CANCELED',['../IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6abdfc92150183b3e2db8deb8508034c0b',1,'IdsEnums.h']]],
-  ['bt_5fstate_5fconnected_5',['BT_STATE_CONNECTED',['../BLEComm_8h.html#aa971fd9e627491cdc6e9026e0afbd2eca228c4130f92000fe07d7cdedcc544dc6',1,'BLEComm.h']]],
-  ['bt_5fstate_5fdisconnected_6',['BT_STATE_DISCONNECTED',['../BLEComm_8h.html#aa971fd9e627491cdc6e9026e0afbd2eca004b362363a0626ecfdbb22bc03a0bfe',1,'BLEComm.h']]]
+  ['basal_0',['BASAL',['../SafetyTypes_8h.html#ad2f153c5045815d65de86d78378488b4a4c150c11066764ec59f6a8b69b0d625f',1,'SafetyTypes.h']]],
+  ['basal_5fdelivered_1',['BASAL_DELIVERED',['../DeliveryLedger_8h.html#a86e2dcc9f719cd1f254ea424b4c7a4bca6b68a2be29474b7d5c35b62abf36e064',1,'DeliveryLedger.h']]],
+  ['basal_5fmissed_2',['BASAL_MISSED',['../DeliveryLedger_8h.html#a86e2dcc9f719cd1f254ea424b4c7a4bca70aecfb23b418ddb9fc161c097440ca1',1,'DeliveryLedger.h']]],
+  ['basal_5fprofile_5fupdate_3',['BASAL_PROFILE_UPDATE',['../classPumpService.html#ad16c509c77d8dd2ccb7695bbdd2fd6dea2acfc89450aba2539ff5f71a0a8479ea',1,'PumpService']]],
+  ['battery_5fempty_4',['BATTERY_EMPTY',['../IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6a59ef4726c37d939a3bc894b3874b97ba',1,'IdsEnums.h']]],
+  ['battery_5ffull_5',['BATTERY_FULL',['../IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6ad981d3185e9d7b7308d3409980480039',1,'IdsEnums.h']]],
+  ['battery_5flow_6',['BATTERY_LOW',['../IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6ae1869b53e8a70e7c8a8984386313fa18',1,'IdsEnums.h']]],
+  ['battery_5fmedium_7',['BATTERY_MEDIUM',['../IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6a884aa5ceee5e4f9816871bcf0f9ca6b8',1,'IdsEnums.h']]],
+  ['bolus_8',['BOLUS',['../SafetyTypes_8h.html#ad2f153c5045815d65de86d78378488b4aaae0d6e6de59c9db30421746bbd87831',1,'SafetyTypes.h']]],
+  ['bolus_5faborted_9',['BOLUS_ABORTED',['../DeliveryLedger_8h.html#a86e2dcc9f719cd1f254ea424b4c7a4bca5a172d5498d92cd1da7098b5665ef298',1,'DeliveryLedger.h']]],
+  ['bolus_5fcanceled_10',['BOLUS_CANCELED',['../IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6abdfc92150183b3e2db8deb8508034c0b',1,'IdsEnums.h']]],
+  ['bolus_5fdelivered_11',['BOLUS_DELIVERED',['../DeliveryLedger_8h.html#a86e2dcc9f719cd1f254ea424b4c7a4bcaa89fcb967445314185c5932b2bb2f747',1,'DeliveryLedger.h']]],
+  ['bolus_5frequest_12',['BOLUS_REQUEST',['../classPumpService.html#ad16c509c77d8dd2ccb7695bbdd2fd6deafdef8fd98e1d9fff624f960e11a525b5',1,'PumpService']]],
+  ['brownout_5freconciled_13',['BROWNOUT_RECONCILED',['../DeliveryLedger_8h.html#a86e2dcc9f719cd1f254ea424b4c7a4bca3ea3b1b2b98105069c81758238681b30',1,'DeliveryLedger.h']]],
+  ['bt_5fstate_5fconnected_14',['BT_STATE_CONNECTED',['../BLEComm_8h.html#aa971fd9e627491cdc6e9026e0afbd2eca228c4130f92000fe07d7cdedcc544dc6',1,'BLEComm.h']]],
+  ['bt_5fstate_5fdisconnected_15',['BT_STATE_DISCONNECTED',['../BLEComm_8h.html#aa971fd9e627491cdc6e9026e0afbd2eca004b362363a0626ecfdbb22bc03a0bfe',1,'BLEComm.h']]]
 ];

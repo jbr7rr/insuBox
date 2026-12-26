@@ -1,3 +1,7 @@
 <map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
-<area shape="rect" id="Node000000" href="$structSubscribeParams.html" title=" " alt="" coords="5,5,138,33"/>
+<area shape="rect" id="Node000000" href="$classIStorage.html" title=" " alt="" coords="5,32,81,60"/>
+<area shape="rect" id="Node000001" href="$classInMemoryStorage.html" title=" " alt="" coords="129,5,266,33"/>
+<area shape="poly" id="edge19_Node000000_Node000001" title=" " alt="" coords="95,34,131,30,126,32,97,39"/>
+<area shape="rect" id="Node000002" href="$classNvsStorage.html" title=" " alt="" coords="149,57,246,85"/>
+<area shape="poly" id="edge20_Node000000_Node000002" title=" " alt="" coords="96,52,151,62,146,64,96,57"/>
 </map>

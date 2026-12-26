@@ -1,0 +1,19 @@
+<map id="PumpService::syncPumpClockLocked" name="PumpService::syncPumpClockLocked">
+<area shape="rect" id="Node000001" title=" " alt="" coords="829,144,1047,189"/>
+<area shape="rect" id="Node000002" href="$classPumpService.html#ae60c45bb994538cb9757d74079554f39" title="Callback for bolus progress updates." alt="" coords="564,5,769,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="894,134,842,100,780,65,752,53,753,48,782,60,844,95,899,135"/>
+<area shape="rect" id="Node000003" href="$classPumpService.html#afd90fe076fa8f360ce26ff4f85053f86" title=" " alt="" coords="570,75,764,119"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="830,140,757,123,757,117,836,140"/>
+<area shape="rect" id="Node000006" href="$classPumpService.html#a4ce88c745a1ff5c17edfea5195fa0953" title=" " alt="" coords="570,144,764,189"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="811,167,765,169,764,164,816,166"/>
+<area shape="rect" id="Node000007" href="$classPumpService.html#a9b8687e5f824adb96c69b1640fa3cce2" title=" " alt="" coords="552,213,781,258"/>
+<area shape="poly" id="edge7_Node000001_Node000007" title=" " alt="" coords="836,193,757,215,756,210,830,194"/>
+<area shape="rect" id="Node000008" href="$classPumpService.html#a76108da5010037e9ae0a1e1971024604" title=" " alt="" coords="580,282,754,310"/>
+<area shape="poly" id="edge9_Node000001_Node000008" title=" " alt="" coords="900,198,845,239,782,273,750,284,749,279,780,268,843,234,895,200"/>
+<area shape="rect" id="Node000004" href="$classPumpService.html#a3744b6282e97defd0583e63592afafc4" title=" " alt="" coords="268,152,504,180"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="556,124,446,154,444,149,561,123"/>
+<area shape="rect" id="Node000005" href="$classPumpService.html#a5d8631fffcc1289392576d95e207d4ec" title=" " alt="" coords="5,144,220,189"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="250,167,221,169,219,164,255,165"/>
+<area shape="poly" id="edge6_Node000006_Node000004" title=" " alt="" coords="552,167,505,169,504,164,557,166"/>
+<area shape="poly" id="edge8_Node000007_Node000004" title=" " alt="" coords="556,209,445,183,445,178,561,209"/>
+</map>

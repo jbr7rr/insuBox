@@ -94,6 +94,7 @@ $(function(){initNavTree('PumpServiceMessages_8h.html','',''); });
 <div class="textblock"><code>#include &lt;<a class="el" href="IdsEnums_8h_source.html">control/IdsEnums.h</a>&gt;</code><br />
 <code>#include &lt;ctime&gt;</code><br />
 <code>#include &lt;optional&gt;</code><br />
+<code>#include &lt;<a class="el" href="SafetyTypes_8h_source.html">pump/SafetyTypes.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="sfloat_8h_source.html">utils/sfloat.h</a>&gt;</code><br />
 <code>#include &lt;zephyr/types.h&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
@@ -101,22 +102,32 @@ Include dependency graph for PumpServiceMessages.h:</div>
 <div class="dyncontent">
 <div class="center"><img src="PumpServiceMessages_8h__incl.png" border="0" usemap="#ainclude_2pump_2PumpServiceMessages_8h" loading="lazy" alt=""/></div>
 <map name="ainclude_2pump_2PumpServiceMessages_8h" id="ainclude_2pump_2PumpServiceMessages_8h">
-<area shape="rect" title=" " alt="" coords="210,5,409,50"/>
-<area shape="rect" href="IdsEnums_8h.html" title=" " alt="" coords="21,98,166,126"/>
-<area shape="poly" title=" " alt="" coords="250,52,143,95,141,90,254,49"/>
-<area shape="rect" title=" " alt="" coords="190,98,248,126"/>
-<area shape="poly" title=" " alt="" coords="288,49,246,89,243,85,283,52"/>
-<area shape="rect" title=" " alt="" coords="272,98,347,126"/>
-<area shape="poly" title=" " alt="" coords="311,48,312,84,307,81,308,53"/>
-<area shape="rect" href="sfloat_8h.html" title=" " alt="" coords="371,98,472,126"/>
-<area shape="poly" title=" " alt="" coords="340,48,394,89,389,89,338,53"/>
-<area shape="rect" title=" " alt="" coords="496,98,614,126"/>
-<area shape="poly" title=" " alt="" coords="375,48,504,92,499,93,374,53"/>
-<area shape="rect" title=" " alt="" coords="297,174,362,201"/>
-<area shape="poly" title=" " alt="" coords="136,124,284,170,280,173,135,129"/>
-<area shape="rect" title=" " alt="" coords="5,174,182,201"/>
-<area shape="poly" title=" " alt="" coords="95,124,96,159,91,157,92,128"/>
-<area shape="poly" title=" " alt="" coords="408,125,359,166,356,162,403,127"/>
+<area shape="rect" title=" " alt="" coords="320,5,518,50"/>
+<area shape="rect" href="IdsEnums_8h.html" title=" " alt="" coords="21,174,166,201"/>
+<area shape="poly" title=" " alt="" coords="356,52,247,100,183,135,128,167,125,163,180,130,244,96,360,49"/>
+<area shape="rect" title=" " alt="" coords="190,174,248,201"/>
+<area shape="poly" title=" " alt="" coords="351,52,313,73,275,100,250,129,232,161,228,158,246,126,272,96,311,68,356,49"/>
+<area shape="rect" title=" " alt="" coords="488,174,563,201"/>
+<area shape="poly" title=" " alt="" coords="434,48,511,161,505,160,432,53"/>
+<area shape="rect" href="SafetyTypes_8h.html" title=" " alt="" coords="285,98,438,126"/>
+<area shape="poly" title=" " alt="" coords="406,49,381,87,378,83,402,52"/>
+<area shape="rect" href="sfloat_8h.html" title=" " alt="" coords="514,98,615,126"/>
+<area shape="poly" title=" " alt="" coords="458,48,530,90,525,90,457,53"/>
+<area shape="rect" title=" " alt="" coords="639,98,756,126"/>
+<area shape="poly" title=" " alt="" coords="493,48,641,93,636,94,493,53"/>
+<area shape="rect" title=" " alt="" coords="338,249,404,277"/>
+<area shape="poly" title=" " alt="" coords="143,199,325,247,321,251,143,205"/>
+<area shape="rect" title=" " alt="" coords="5,249,182,277"/>
+<area shape="poly" title=" " alt="" coords="95,200,96,235,91,233,92,204"/>
+<area shape="poly" title=" " alt="" coords="312,128,157,172,155,167,315,124"/>
+<area shape="poly" title=" " alt="" coords="364,124,371,235,367,233,360,128"/>
+<area shape="poly" title=" " alt="" coords="338,125,259,169,256,164,334,127"/>
+<area shape="poly" title=" " alt="" coords="391,124,485,167,480,167,390,129"/>
+<area shape="rect" title=" " alt="" coords="408,174,464,201"/>
+<area shape="poly" title=" " alt="" coords="376,124,415,163,409,162,374,129"/>
+<area shape="rect" title=" " alt="" coords="272,174,334,201"/>
+<area shape="poly" title=" " alt="" coords="353,125,324,163,321,159,349,128"/>
+<area shape="poly" title=" " alt="" coords="572,124,585,162,585,183,577,203,562,220,543,233,502,252,459,262,419,265,419,260,458,256,501,247,541,229,558,216,573,200,580,182,580,163,569,128"/>
 </map>
 </div>
 </div><div class="textblock"><div class="dynheader">
@@ -124,59 +135,64 @@ This graph shows which files directly or indirectly include this file:</div>
 <div class="dyncontent">
 <div class="center"><img src="PumpServiceMessages_8h__dep__incl.png" border="0" usemap="#ainclude_2pump_2PumpServiceMessages_8hdep" loading="lazy" alt=""/></div>
 <map name="ainclude_2pump_2PumpServiceMessages_8hdep" id="ainclude_2pump_2PumpServiceMessages_8hdep">
-<area shape="rect" title=" " alt="" coords="1101,5,1299,50"/>
-<area shape="rect" href="InsulinDeliveryDevice_8h.html" title=" " alt="" coords="1097,98,1303,143"/>
-<area shape="poly" title=" " alt="" coords="1201,63,1202,99,1198,96,1198,68"/>
-<area shape="rect" href="IPumpDevice_8h.html" title=" " alt="" coords="861,106,1072,134"/>
-<area shape="poly" title=" " alt="" coords="1127,57,1002,108,1000,103,1132,55"/>
-<area shape="rect" href="ShellService_8h.html" title=" " alt="" coords="1343,106,1542,134"/>
-<area shape="poly" title=" " alt="" coords="1272,53,1410,106,1404,106,1272,58"/>
-<area shape="rect" href="ControlService_8h.html" title=" " alt="" coords="656,199,885,227"/>
-<area shape="poly" title=" " alt="" coords="1080,147,834,201,833,196,1085,145"/>
-<area shape="rect" href="InsulinDeliveryDevice_8cpp.html" title=" " alt="" coords="1114,283,1310,328"/>
-<area shape="poly" title=" " alt="" coords="1204,156,1213,285,1208,282,1201,160"/>
-<area shape="rect" href="bt__ids_8h.html" title=" " alt="" coords="1222,191,1351,235"/>
-<area shape="poly" title=" " alt="" coords="1231,151,1269,191,1264,190,1230,156"/>
-<area shape="rect" href="app_2src_2main_8cpp.html" title=" " alt="" coords="546,292,678,320"/>
-<area shape="poly" title=" " alt="" coords="737,234,636,294,634,289,732,236"/>
-<area shape="rect" href="ControlService_8cpp.html" title=" " alt="" coords="702,292,914,320"/>
-<area shape="poly" title=" " alt="" coords="783,239,805,292,800,291,780,243"/>
-<area shape="poly" title=" " alt="" coords="1262,246,1231,285,1228,281,1257,249"/>
-<area shape="rect" href="bt__ids_8cpp.html" title=" " alt="" coords="1334,283,1463,328"/>
-<area shape="poly" title=" " alt="" coords="1326,243,1374,283,1369,282,1324,248"/>
-<area shape="rect" href="PumpService_8h.html" title=" " alt="" coords="403,199,613,227"/>
-<area shape="poly" title=" " alt="" coords="883,139,575,201,574,196,887,136"/>
-<area shape="rect" href="MockPumpDeviceCallback_8h.html" title=" " alt="" coords="909,191,1120,235"/>
-<area shape="poly" title=" " alt="" coords="981,145,1006,191,1000,189,979,150"/>
-<area shape="poly" title=" " alt="" coords="535,234,599,291,594,291,534,240"/>
-<area shape="poly" title=" " alt="" coords="566,229,767,291,762,292,566,234"/>
-<area shape="rect" href="HmiService_8h.html" title=" " alt="" coords="256,384,445,412"/>
-<area shape="poly" title=" " alt="" coords="510,240,504,286,497,309,485,330,466,349,444,365,398,386,396,381,441,360,463,345,480,326,492,307,499,285,506,245"/>
-<area shape="rect" href="HmiService_8cpp.html" title=" " alt="" coords="214,544,386,572"/>
-<area shape="poly" title=" " alt="" coords="385,217,290,223,190,235,105,255,74,269,52,285,33,311,19,337,11,363,8,389,11,415,20,441,33,467,52,494,77,511,116,525,215,546,211,549,115,531,74,516,49,498,29,470,15,443,6,416,3,389,5,362,14,335,28,309,49,281,71,264,103,250,189,230,289,218,389,214"/>
-<area shape="rect" href="IHmiDevice_8h.html" title=" " alt="" coords="63,292,252,320"/>
-<area shape="poly" title=" " alt="" coords="441,233,209,294,207,289,444,229"/>
-<area shape="rect" href="PumpService_8cpp.html" title=" " alt="" coords="276,292,470,320"/>
-<area shape="poly" title=" " alt="" coords="474,237,394,293,391,289,478,234"/>
-<area shape="rect" href="VirtualHmiDevice_8h.html" title=" " alt="" coords="370,469,598,496"/>
-<area shape="poly" title=" " alt="" coords="386,418,465,468,460,468,384,423"/>
-<area shape="poly" title=" " alt="" coords="344,426,306,545,302,542,339,428"/>
-<area shape="rect" href="tst__HmiService_8cpp.html" title=" " alt="" coords="62,469,295,496"/>
-<area shape="poly" title=" " alt="" coords="307,421,207,471,205,466,311,418"/>
-<area shape="poly" title=" " alt="" coords="439,502,333,546,332,541,434,503"/>
-<area shape="rect" href="VirtualHmiDevice_8cpp.html" title=" " alt="" coords="410,544,622,572"/>
-<area shape="poly" title=" " alt="" coords="497,508,513,545,508,543,494,513"/>
-<area shape="poly" title=" " alt="" coords="199,324,325,383,320,385,199,329"/>
-<area shape="poly" title=" " alt="" coords="236,320,377,351,432,364,459,374,475,397,483,422,487,469,482,467,478,424,470,399,456,378,431,369,376,356,237,326"/>
-<area shape="rect" href="MockHmiDevice_8h.html" title=" " alt="" coords="83,376,232,421"/>
-<area shape="poly" title=" " alt="" coords="158,332,160,376,155,375,156,337"/>
-<area shape="poly" title=" " alt="" coords="168,433,178,469,173,467,165,438"/>
-<area shape="rect" href="tst__InsuBoxDevice_8cpp.html" title=" " alt="" coords="938,283,1091,328"/>
-<area shape="poly" title=" " alt="" coords="1016,249,1017,285,1012,282,1013,253"/>
-<area shape="rect" href="ShellService_8cpp.html" title=" " alt="" coords="1535,199,1718,227"/>
-<area shape="poly" title=" " alt="" coords="1483,139,1602,199,1597,198,1483,144"/>
-<area shape="rect" href="tst__ShellService_8cpp.html" title=" " alt="" coords="1375,191,1510,235"/>
-<area shape="poly" title=" " alt="" coords="1444,147,1445,192,1440,189,1441,152"/>
+<area shape="rect" title=" " alt="" coords="1286,5,1484,50"/>
+<area shape="rect" href="InsulinDeliveryDevice_8h.html" title=" " alt="" coords="1282,98,1488,143"/>
+<area shape="poly" title=" " alt="" coords="1387,63,1387,99,1383,96,1384,68"/>
+<area shape="rect" href="IPumpDevice_8h.html" title=" " alt="" coords="336,106,547,134"/>
+<area shape="poly" title=" " alt="" coords="1269,42,548,112,547,106,1272,38"/>
+<area shape="rect" href="ShellService_8h.html" title=" " alt="" coords="1518,106,1717,134"/>
+<area shape="poly" title=" " alt="" coords="1455,53,1586,106,1581,106,1455,59"/>
+<area shape="rect" href="ControlService_8h.html" title=" " alt="" coords="1068,199,1297,227"/>
+<area shape="poly" title=" " alt="" coords="1325,148,1213,201,1211,196,1320,150"/>
+<area shape="rect" href="InsulinDeliveryDevice_8cpp.html" title=" " alt="" coords="1450,283,1646,328"/>
+<area shape="poly" title=" " alt="" coords="1424,150,1464,189,1504,238,1536,284,1531,282,1500,241,1461,192,1423,156"/>
+<area shape="rect" href="bt__ids_8h.html" title=" " alt="" coords="1320,191,1450,235"/>
+<area shape="poly" title=" " alt="" coords="1387,156,1387,192,1383,189,1384,160"/>
+<area shape="rect" href="app_2src_2main_8cpp.html" title=" " alt="" coords="1140,292,1273,320"/>
+<area shape="poly" title=" " alt="" coords="1191,239,1205,293,1201,290,1188,244"/>
+<area shape="rect" href="ControlService_8cpp.html" title=" " alt="" coords="904,292,1117,320"/>
+<area shape="poly" title=" " alt="" coords="1147,233,1037,294,1035,289,1142,235"/>
+<area shape="poly" title=" " alt="" coords="1438,241,1512,283,1507,283,1437,246"/>
+<area shape="rect" href="bt__ids_8cpp.html" title=" " alt="" coords="1296,283,1426,328"/>
+<area shape="poly" title=" " alt="" coords="1378,248,1369,285,1365,281,1374,252"/>
+<area shape="rect" href="PumpService_8h.html" title=" " alt="" coords="440,199,650,227"/>
+<area shape="poly" title=" " alt="" coords="468,142,533,198,527,199,467,147"/>
+<area shape="rect" href="MockPumpDevice_8h.html" title=" " alt="" coords="250,191,411,235"/>
+<area shape="poly" title=" " alt="" coords="412,146,359,192,355,188,416,142"/>
+<area shape="rect" href="MockPumpDeviceCallback_8h.html" title=" " alt="" coords="5,191,216,235"/>
+<area shape="poly" title=" " alt="" coords="377,141,191,192,189,188,380,137"/>
+<area shape="poly" title=" " alt="" coords="666,221,883,243,1007,260,1130,281,1165,291,1160,291,1129,286,1006,265,882,248,666,226"/>
+<area shape="poly" title=" " alt="" coords="628,228,945,290,940,292,628,233"/>
+<area shape="rect" href="HmiService_8h.html" title=" " alt="" coords="422,384,610,412"/>
+<area shape="poly" title=" " alt="" coords="508,234,482,258,462,284,457,305,462,327,480,358,503,384,498,384,476,361,457,329,451,305,457,282,478,254,503,237"/>
+<area shape="rect" href="HmiService_8cpp.html" title=" " alt="" coords="323,544,495,572"/>
+<area shape="poly" title=" " alt="" coords="509,234,478,258,451,285,424,327,412,377,406,424,405,472,410,545,405,543,399,472,400,424,407,375,420,325,447,282,475,254,505,237"/>
+<area shape="rect" href="IHmiDevice_8h.html" title=" " alt="" coords="472,292,661,320"/>
+<area shape="poly" title=" " alt="" coords="553,240,566,292,561,291,551,244"/>
+<area shape="rect" href="PumpService_8cpp.html" title=" " alt="" coords="685,292,880,320"/>
+<area shape="poly" title=" " alt="" coords="594,230,751,291,745,292,594,235"/>
+<area shape="rect" href="tst__PumpService_8cpp.html" title=" " alt="" coords="206,283,346,328"/>
+<area shape="poly" title=" " alt="" coords="490,234,342,285,339,280,494,231"/>
+<area shape="rect" href="VirtualHmiDevice_8h.html" title=" " alt="" coords="472,469,701,496"/>
+<area shape="poly" title=" " alt="" coords="538,422,578,469,573,468,536,426"/>
+<area shape="poly" title=" " alt="" coords="497,423,462,470,417,546,414,542,458,467,492,425"/>
+<area shape="rect" href="tst__HmiService_8cpp.html" title=" " alt="" coords="725,469,957,496"/>
+<area shape="poly" title=" " alt="" coords="583,414,792,468,786,468,582,419"/>
+<area shape="poly" title=" " alt="" coords="543,502,441,546,440,541,538,503"/>
+<area shape="rect" href="VirtualHmiDevice_8cpp.html" title=" " alt="" coords="519,544,731,572"/>
+<area shape="poly" title=" " alt="" coords="602,508,621,545,616,543,599,513"/>
+<area shape="poly" title=" " alt="" coords="554,332,525,386,521,382,550,335"/>
+<area shape="poly" title=" " alt="" coords="593,328,612,350,625,375,630,398,625,421,614,448,599,470,596,466,609,446,620,420,624,398,620,377,607,353,592,333"/>
+<area shape="rect" href="MockHmiDevice_8h.html" title=" " alt="" coords="725,376,874,421"/>
+<area shape="poly" title=" " alt="" coords="615,323,746,375,741,376,614,328"/>
+<area shape="poly" title=" " alt="" coords="819,432,837,469,832,467,816,437"/>
+<area shape="poly" title=" " alt="" coords="311,247,291,285,287,282,308,251"/>
+<area shape="rect" href="tst__InsuBoxDevice_8cpp.html" title=" " alt="" coords="29,283,181,328"/>
+<area shape="poly" title=" " alt="" coords="109,248,109,284,104,283,108,254"/>
+<area shape="rect" href="ShellService_8cpp.html" title=" " alt="" coords="1526,199,1709,227"/>
+<area shape="poly" title=" " alt="" coords="1619,147,1619,200,1615,197,1615,151"/>
+<area shape="rect" href="tst__ShellService_8cpp.html" title=" " alt="" coords="1734,191,1869,235"/>
+<area shape="poly" title=" " alt="" coords="1658,139,1760,190,1754,190,1657,144"/>
 </map>
 </div>
 </div>
@@ -191,6 +207,14 @@ Classes</h2></td></tr>
 <tr class="memitem:RetractRequest" id="r_RetractRequest"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structRetractRequest.html">RetractRequest</a></td></tr>
 <tr class="memitem:PrimeRequest" id="r_PrimeRequest"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structPrimeRequest.html">PrimeRequest</a></td></tr>
 <tr class="memitem:BolusProgressUpdate" id="r_BolusProgressUpdate"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structBolusProgressUpdate.html">BolusProgressUpdate</a></td></tr>
+<tr class="memitem:TempBasalRequest" id="r_TempBasalRequest"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structTempBasalRequest.html">TempBasalRequest</a></td></tr>
+<tr class="memitem:CancelTempBasal" id="r_CancelTempBasal"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structCancelTempBasal.html">CancelTempBasal</a></td></tr>
+<tr class="memitem:ClockJumpAcknowledge" id="r_ClockJumpAcknowledge"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structClockJumpAcknowledge.html">ClockJumpAcknowledge</a></td></tr>
+<tr class="memitem:StorageFaultReset" id="r_StorageFaultReset"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structStorageFaultReset.html">StorageFaultReset</a></td></tr>
+<tr class="memitem:BasalProfileUpdate" id="r_BasalProfileUpdate"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structBasalProfileUpdate.html">BasalProfileUpdate</a></td></tr>
+<tr class="memitem:SafetyLimitsUpdate" id="r_SafetyLimitsUpdate"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structSafetyLimitsUpdate.html">SafetyLimitsUpdate</a></td></tr>
+<tr class="memitem:UsbConnectionStateChanged" id="r_UsbConnectionStateChanged"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structUsbConnectionStateChanged.html">UsbConnectionStateChanged</a></td></tr>
+<tr class="memitem:SafetyRejectionEvent" id="r_SafetyRejectionEvent"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structSafetyRejectionEvent.html">SafetyRejectionEvent</a></td></tr>
 </table>
 </div><!-- contents -->
 </div><!-- doc-content -->

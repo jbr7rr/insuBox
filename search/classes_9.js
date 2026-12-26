@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['retractrequest_0',['RetractRequest',['../structRetractRequest.html',1,'']]]
+  ['nvsstorage_0',['NvsStorage',['../classNvsStorage.html',1,'']]]
 ];

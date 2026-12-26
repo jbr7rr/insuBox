@@ -1,13 +1,15 @@
 var searchData=
 [
-  ['deliveredamount_0',['deliveredAmount',['../structBolusProgressUpdate.html#ad630b0e77eb9e5d179e836414a157d6b',1,'BolusProgressUpdate']]],
-  ['deliveredtimestamp_1',['deliveredTimestamp',['../structBolusProgressUpdate.html#aba0082d40689c4c16d91cbe7dfd15c6b',1,'BolusProgressUpdate']]],
-  ['directionforward_2',['directionForward',['../structFakeStepperDriver_1_1State.html#ac9dbd600f2362fb5a55d31fa467c5534',1,'FakeStepperDriver::State']]],
-  ['dirpin_3',['dirPin',['../structDrv8428Config.html#a1800ad56cc260e756a12d60ca63783ec',1,'Drv8428Config']]],
-  ['disablecount_4',['disableCount',['../structFakeStepperDriver_1_1State.html#a6439ce9e84a8a8a54d07900d08da7cdc',1,'FakeStepperDriver::State']]],
-  ['disablefaultirqerr_5',['disableFaultIrqErr',['../structFakeStepperDriver_1_1State.html#a8c2a92165ae99ea36f985ead03791d56',1,'FakeStepperDriver::State']]],
-  ['dispatcher_6',['dispatcher',['../classEventDispatcherTest.html#a553c53a902b8f0e373d0872b3dd8581d',1,'EventDispatcherTest::dispatcher'],['../classEventDispatcherParameterizedTest.html#a9fd6446d07548f65b413ea686e74e033',1,'EventDispatcherParameterizedTest::dispatcher']]],
-  ['driver_7',['driver',['../structDrv8428Driver_1_1FaultCallback.html#a3439b6e36d7b251e70450540287db0e5',1,'Drv8428Driver::FaultCallback']]],
-  ['driver_5fhold_5ftime_5fms_8',['DRIVER_HOLD_TIME_MS',['../classMotor.html#a174cfbf0c2f9a370a4c996905ddb2907',1,'Motor']]],
-  ['duration_5fms_9',['duration_ms',['../structTune.html#a953dba9b28db590e7aff27aae0e35643',1,'Tune']]]
+  ['callback_0',['callback',['../structBleConnection.html#a90fc352786f9745b1bf57e08adf63c58',1,'BleConnection::callback'],['../classCallbackHolder.html#ad91f8150ad03d28f587e1b5bb151f8d8',1,'CallbackHolder::callback']]],
+  ['cancel_1',['cancel',['../structPumpAnnunciationStatus.html#a074e54a75a13ec1dd49297e665d1994c',1,'PumpAnnunciationStatus']]],
+  ['cb_2',['cb',['../structDrv8428Driver_1_1FaultCallback.html#a7ec559577ced345293b89b40487e6535',1,'Drv8428Driver::FaultCallback']]],
+  ['clockjumpdetected_3',['clockJumpDetected',['../structBasalTickResult.html#ae5fd528f464b93dc4364faf9fb9cae47',1,'BasalTickResult']]],
+  ['code_4',['code',['../structLedgerLogEntry.html#a4020b2a2ed8c43f8fe1a8ff21185ab9d',1,'LedgerLogEntry']]],
+  ['command_5fqueue_5fdepth_5',['COMMAND_QUEUE_DEPTH',['../classPumpService.html#ad75ed8312778c7022609d884aaa0e54e',1,'PumpService']]],
+  ['completed_6',['completed',['../structBolusProgressUpdate.html#a443951e3027b0a5e3c49d357325038b9',1,'BolusProgressUpdate']]],
+  ['conn_7',['conn',['../structBtBluetoothStateChanged.html#ad3e70c5549c313f61acd0f03225ed6bb',1,'BtBluetoothStateChanged::conn'],['../structBtPassKeyConfirmRequest.html#a474a9e59d92aa268a74526ea75e94087',1,'BtPassKeyConfirmRequest::conn'],['../structBtPassKeyConfirmResponse.html#af0ca5007484cd57cd388f06ab369262f',1,'BtPassKeyConfirmResponse::conn'],['../structBleConnection.html#a354023006e65d2792d0c96941d1c88eb',1,'BleConnection::conn'],['../structHmiService_1_1PassKeyDisplayTask.html#a477e78b6319dfa0369a39a682db51f80',1,'HmiService::PassKeyDisplayTask::conn']]],
+  ['connauthcallbacks_8',['connAuthCallbacks',['../classBLEComm.html#a1992c4a4033fdad23208b7c165f34d4f',1,'BLEComm']]],
+  ['connauthinfocallbacks_9',['connAuthInfoCallbacks',['../classBLEComm.html#ab8bf39e2bc9ee93e340c3f6c53995f88',1,'BLEComm']]],
+  ['conncallbacks_10',['connCallbacks',['../classBLEComm.html#a21851b73a6b4548d427f61fd9c86c973',1,'BLEComm']]],
+  ['connected_11',['connected',['../structUsbConnectionStateChanged.html#a1e1f2feade5a84852b59c4b96bba84e3',1,'UsbConnectionStateChanged']]]
 ];

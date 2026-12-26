@@ -1,0 +1,11 @@
+<map id="PumpService::getDefaultClock" name="PumpService::getDefaultClock">
+<area shape="rect" id="Node000001" title=" " alt="" coords="500,31,719,58"/>
+<area shape="rect" id="Node000002" href="$classPumpService.html#acaaf5a15902c46baf393e8b0cdc5eb2c" title=" " alt="" coords="253,68,452,96"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="497,61,453,70,452,65,492,61"/>
+<area shape="rect" id="Node000003" href="$classPumpService.html#a2f91a1cc86d94bcb2dde2e41742832cf" title=" " alt="" coords="5,5,205,33"/>
+<area shape="poly" id="edge5_Node000001_Node000003" title=" " alt="" coords="482,35,452,35,205,25,205,19,452,30,487,34"/>
+<area shape="poly" id="edge2_Node000002_Node000002" title=" " alt="" coords="393,52,380,49,352,47,326,49,312,53,309,59,315,68,310,66,303,59,309,49,325,43,352,41,381,44,399,53"/>
+<area shape="poly" id="edge3_Node000002_Node000003" title=" " alt="" coords="278,65,162,36,163,31,283,63"/>
+<area shape="rect" id="Node000004" href="$classPumpService.html#acec74766a25f994cca90595f290f0f48" title=" " alt="" coords="5,68,205,96"/>
+<area shape="poly" id="edge4_Node000002_Node000004" title=" " alt="" coords="234,82,205,84,205,79,240,82"/>
+</map>
