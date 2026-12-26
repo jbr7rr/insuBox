@@ -10,7 +10,6 @@
 #endif
 
 #include <cstdlib>
-#include <errno.h>
 
 #define LOG_LEVEL LOG_LEVEL_INF
 #include <zephyr/logging/log.h>
@@ -19,32 +18,14 @@ LOG_MODULE_REGISTER(ib_power_service);
 
 namespace
 {
-    struct SocPoint
-    {
-        uint16_t voltageMv;
-        uint8_t socPct;
-    };
-
-    // 1S Li-Ion 18650 open-circuit voltage lookup table (descending voltage).
-    constexpr SocPoint SOC_TABLE[] = {
-        {4200U, 100U}, {4050U, 85U}, {3900U, 68U}, {3750U, 45U}, {3600U, 22U}, {3450U, 10U}, {3300U, 4U}, {3000U, 0U},
-    };
     constexpr uint16_t VOLTAGE_PUBLISH_DELTA_MV = 25U;
 } // namespace
 
-PowerService::PowerService(EventDispatcher &dispatcher, const PowerThresholds &thresholds)
-    : PowerService(dispatcher, getDefaultDevice(), thresholds)
-{
-}
+PowerService::PowerService(EventDispatcher &dispatcher) : PowerService(dispatcher, getDefaultDevice()) {}
 
-PowerService::PowerService(EventDispatcher &dispatcher, IPowerDevice &device, const PowerThresholds &thresholds)
-    : mDispatcher(dispatcher), mDevice(device), mThresholds(thresholds)
+PowerService::PowerService(EventDispatcher &dispatcher, IPowerDevice &device) : mDispatcher(dispatcher), mDevice(device)
 {
     k_mutex_init(&mMutex);
-    if (mThresholds.debounceSamples == 0U)
-    {
-        mThresholds.debounceSamples = 1U;
-    }
 }
 
 PowerService::~PowerService()
@@ -85,134 +66,8 @@ int PowerService::init()
     return 0;
 }
 
-uint8_t PowerService::estimateSocPercent(uint16_t voltageMv)
+void PowerService::onBatteryStatus(const BatteryStatus &status)
 {
-    if (voltageMv >= SOC_TABLE[0].voltageMv)
-    {
-        return 100U;
-    }
-    constexpr size_t tableLen = sizeof(SOC_TABLE) / sizeof(SOC_TABLE[0]);
-    if (voltageMv <= SOC_TABLE[tableLen - 1U].voltageMv)
-    {
-        return 0U;
-    }
-
-    for (size_t idx = 0U; idx + 1U < tableLen; ++idx)
-    {
-        const SocPoint &upper = SOC_TABLE[idx];
-        const SocPoint &lower = SOC_TABLE[idx + 1U];
-        if (voltageMv >= lower.voltageMv)
-        {
-            const uint32_t spanMv = static_cast<uint32_t>(upper.voltageMv - lower.voltageMv);
-            const uint32_t offsetMv = static_cast<uint32_t>(voltageMv - lower.voltageMv);
-            const uint32_t spanPct = static_cast<uint32_t>(upper.socPct - lower.socPct);
-            return static_cast<uint8_t>(lower.socPct + ((offsetMv * spanPct) / spanMv));
-        }
-    }
-
-    return 0U;
-}
-
-ChargeState PowerService::decodeChargeState(bool powerGood, bool charging)
-{
-    if (powerGood)
-    {
-        return charging ? ChargeState::CHARGING : ChargeState::CHARGED;
-    }
-    return charging ? ChargeState::FAULT : ChargeState::DISCHARGING;
-}
-
-BatteryLevel PowerService::evaluateNextLevelLocked(uint16_t voltageMv)
-{
-    const BatteryLevel current = mLastStatus.level;
-    const uint8_t needed = mThresholds.debounceSamples;
-
-    if (voltageMv <= mThresholds.criticalAssertMv)
-    {
-        mRecoveryConsecutiveCount = 0U;
-        if (mCriticalConsecutiveCount < needed)
-        {
-            mCriticalConsecutiveCount++;
-        }
-        if (mLowConsecutiveCount < needed)
-        {
-            mLowConsecutiveCount++;
-        }
-        if (mCriticalConsecutiveCount >= needed)
-        {
-            return BatteryLevel::CRITICAL;
-        }
-        if (current == BatteryLevel::NORMAL && mLowConsecutiveCount >= needed)
-        {
-            return BatteryLevel::LOW;
-        }
-        return current;
-    }
-
-    mCriticalConsecutiveCount = 0U;
-
-    if (current == BatteryLevel::CRITICAL)
-    {
-        if (voltageMv >= mThresholds.criticalClearMv)
-        {
-            if (mRecoveryConsecutiveCount < needed)
-            {
-                mRecoveryConsecutiveCount++;
-            }
-            if (mRecoveryConsecutiveCount >= needed)
-            {
-                mRecoveryConsecutiveCount = 0U;
-                mLowConsecutiveCount = 0U;
-                return (voltageMv >= mThresholds.lowClearMv) ? BatteryLevel::NORMAL : BatteryLevel::LOW;
-            }
-        }
-        else
-        {
-            mRecoveryConsecutiveCount = 0U;
-        }
-        return BatteryLevel::CRITICAL;
-    }
-
-    if (voltageMv <= mThresholds.lowAssertMv)
-    {
-        mRecoveryConsecutiveCount = 0U;
-        if (mLowConsecutiveCount < needed)
-        {
-            mLowConsecutiveCount++;
-        }
-        return (mLowConsecutiveCount >= needed) ? BatteryLevel::LOW : current;
-    }
-
-    mLowConsecutiveCount = 0U;
-
-    if (current == BatteryLevel::LOW)
-    {
-        if (voltageMv >= mThresholds.lowClearMv)
-        {
-            if (mRecoveryConsecutiveCount < needed)
-            {
-                mRecoveryConsecutiveCount++;
-            }
-            if (mRecoveryConsecutiveCount >= needed)
-            {
-                mRecoveryConsecutiveCount = 0U;
-                return BatteryLevel::NORMAL;
-            }
-        }
-        else
-        {
-            mRecoveryConsecutiveCount = 0U;
-        }
-        return BatteryLevel::LOW;
-    }
-
-    mRecoveryConsecutiveCount = 0U;
-    return BatteryLevel::NORMAL;
-}
-
-void PowerService::onPowerSample(const PowerSample &sample)
-{
-    BatteryStatus newStatus{};
     bool publishStatus = false;
     bool publishUsb = false;
     bool usbState = false;
@@ -225,49 +80,32 @@ void PowerService::onPowerSample(const PowerSample &sample)
         MutexGuard lock(mMutex);
 
         const BatteryStatus prev = mLastStatus;
-        newStatus.batteryValid = sample.batteryValid;
-        newStatus.chargeState = decodeChargeState(sample.powerGood, sample.charging);
-        newStatus.usbConnected = sample.usbConnected;
-
-        if (sample.batteryValid)
-        {
-            newStatus.voltageMv = sample.batteryMv;
-            newStatus.socPercent = estimateSocPercent(sample.batteryMv);
-            newStatus.level = evaluateNextLevelLocked(sample.batteryMv);
-        }
-        else
-        {
-            newStatus.voltageMv = prev.voltageMv;
-            newStatus.socPercent = prev.socPercent;
-            newStatus.level = prev.level;
-        }
-
-        const int voltageDelta = std::abs(static_cast<int>(newStatus.voltageMv) - static_cast<int>(prev.voltageMv));
-        publishStatus = !mHasPublishedStatus || (newStatus.level != prev.level) ||
-                        (newStatus.chargeState != prev.chargeState) || (newStatus.usbConnected != prev.usbConnected) ||
-                        (newStatus.socPercent != prev.socPercent) || (newStatus.batteryValid != prev.batteryValid) ||
+        const int voltageDelta = std::abs(static_cast<int>(status.voltageMv) - static_cast<int>(prev.voltageMv));
+        publishStatus = !mHasPublishedStatus || (status.level != prev.level) ||
+                        (status.chargeState != prev.chargeState) || (status.usbConnected != prev.usbConnected) ||
+                        (status.socPercent != prev.socPercent) || (status.batteryValid != prev.batteryValid) ||
                         (voltageDelta >= static_cast<int>(VOLTAGE_PUBLISH_DELTA_MV));
 
         if (!mHasPublishedUsb)
         {
             // Publish initial USB state if connected on boot so PumpService interlock engages immediately.
-            publishUsb = newStatus.usbConnected;
+            publishUsb = status.usbConnected;
             mHasPublishedUsb = true;
         }
-        else if (newStatus.usbConnected != prev.usbConnected)
+        else if (status.usbConnected != prev.usbConnected)
         {
             publishUsb = true;
         }
-        usbState = newStatus.usbConnected;
+        usbState = status.usbConnected;
 
-        if (newStatus.level != prev.level)
+        if (status.level != prev.level)
         {
-            if (newStatus.level == BatteryLevel::LOW)
+            if (status.level == BatteryLevel::LOW)
             {
                 emitLowAnnunciation = (prev.level == BatteryLevel::NORMAL);
                 cancelCriticalAnnunciation = (prev.level == BatteryLevel::CRITICAL);
             }
-            else if (newStatus.level == BatteryLevel::CRITICAL)
+            else if (status.level == BatteryLevel::CRITICAL)
             {
                 emitCriticalAnnunciation = true;
             }
@@ -278,7 +116,7 @@ void PowerService::onPowerSample(const PowerSample &sample)
             }
         }
 
-        mLastStatus = newStatus;
+        mLastStatus = status;
         mHasPublishedStatus = true;
     }
 
@@ -310,7 +148,7 @@ void PowerService::onPowerSample(const PowerSample &sample)
     }
     if (publishStatus)
     {
-        mDispatcher.dispatch(newStatus);
+        mDispatcher.dispatch(status);
     }
 }
 

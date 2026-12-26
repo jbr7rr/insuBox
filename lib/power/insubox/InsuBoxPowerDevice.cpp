@@ -13,6 +13,17 @@ LOG_MODULE_REGISTER(ib_insubox_power_device);
 
 namespace
 {
+    struct SocPoint
+    {
+        uint16_t voltageMv;
+        uint8_t socPct;
+    };
+
+    // 1S Li-Ion 18650 open-circuit voltage lookup table (descending voltage).
+    constexpr SocPoint SOC_TABLE[] = {
+        {4200U, 100U}, {4050U, 85U}, {3900U, 68U}, {3750U, 45U}, {3600U, 22U}, {3450U, 10U}, {3300U, 4U}, {3000U, 0U},
+    };
+
 #if DT_NODE_HAS_STATUS_OKAY(DT_ALIAS(chrg_pg))
     const struct gpio_dt_spec sChrgPgPin = GPIO_DT_SPEC_GET(DT_ALIAS(chrg_pg), gpios);
 #endif
@@ -32,9 +43,14 @@ namespace
 #endif
 } // namespace
 
-InsuBoxPowerDevice::InsuBoxPowerDevice(uint32_t pollIntervalMs, struct k_work_q &workQueue)
-    : mPollIntervalMs(pollIntervalMs), mWorkQueue(workQueue)
+InsuBoxPowerDevice::InsuBoxPowerDevice(uint32_t pollIntervalMs, const InsuBoxBatteryThresholds &thresholds,
+                                       struct k_work_q &workQueue)
+    : mPollIntervalMs(pollIntervalMs), mThresholds(thresholds), mWorkQueue(workQueue)
 {
+    if (mThresholds.debounceSamples == 0U)
+    {
+        mThresholds.debounceSamples = 1U;
+    }
     mPollWork.device = this;
     k_work_init_delayable(&mPollWork.work, pollWorkHandler);
 }
@@ -42,6 +58,136 @@ InsuBoxPowerDevice::InsuBoxPowerDevice(uint32_t pollIntervalMs, struct k_work_q 
 InsuBoxPowerDevice::~InsuBoxPowerDevice()
 {
     deinit();
+}
+
+uint8_t InsuBoxPowerDevice::estimateSocPercent(uint16_t voltageMv)
+{
+    if (voltageMv >= SOC_TABLE[0].voltageMv)
+    {
+        return 100U;
+    }
+    constexpr size_t tableLen = sizeof(SOC_TABLE) / sizeof(SOC_TABLE[0]);
+    if (voltageMv <= SOC_TABLE[tableLen - 1U].voltageMv)
+    {
+        return 0U;
+    }
+
+    for (size_t idx = 0U; idx + 1U < tableLen; ++idx)
+    {
+        const SocPoint &upper = SOC_TABLE[idx];
+        const SocPoint &lower = SOC_TABLE[idx + 1U];
+        if (voltageMv >= lower.voltageMv)
+        {
+            const uint32_t spanMv = static_cast<uint32_t>(upper.voltageMv - lower.voltageMv);
+            const uint32_t offsetMv = static_cast<uint32_t>(voltageMv - lower.voltageMv);
+            const uint32_t spanPct = static_cast<uint32_t>(upper.socPct - lower.socPct);
+            return static_cast<uint8_t>(lower.socPct + ((offsetMv * spanPct) / spanMv));
+        }
+    }
+
+    return 0U;
+}
+
+ChargeState InsuBoxPowerDevice::decodeChargeState(bool powerGood, bool charging)
+{
+    if (powerGood)
+    {
+        return charging ? ChargeState::CHARGING : ChargeState::CHARGED;
+    }
+    return charging ? ChargeState::FAULT : ChargeState::DISCHARGING;
+}
+
+BatteryLevel InsuBoxPowerDevice::evaluateNextLevel(uint16_t voltageMv)
+{
+    const BatteryLevel current = mLastStatus.level;
+    const uint8_t needed = mThresholds.debounceSamples;
+
+    if (voltageMv <= mThresholds.criticalAssertMv)
+    {
+        mRecoveryConsecutiveCount = 0U;
+        if (mCriticalConsecutiveCount < needed)
+        {
+            mCriticalConsecutiveCount++;
+        }
+        if (mLowConsecutiveCount < needed)
+        {
+            mLowConsecutiveCount++;
+        }
+        if (mCriticalConsecutiveCount >= needed)
+        {
+            mLastStatus.level = BatteryLevel::CRITICAL;
+        }
+        else if (current == BatteryLevel::NORMAL && mLowConsecutiveCount >= needed)
+        {
+            mLastStatus.level = BatteryLevel::LOW;
+        }
+        return mLastStatus.level;
+    }
+
+    mCriticalConsecutiveCount = 0U;
+
+    if (current == BatteryLevel::CRITICAL)
+    {
+        if (voltageMv >= mThresholds.criticalClearMv)
+        {
+            if (mRecoveryConsecutiveCount < needed)
+            {
+                mRecoveryConsecutiveCount++;
+            }
+            if (mRecoveryConsecutiveCount >= needed)
+            {
+                mRecoveryConsecutiveCount = 0U;
+                mLowConsecutiveCount = 0U;
+                mLastStatus.level = (voltageMv >= mThresholds.lowClearMv) ? BatteryLevel::NORMAL : BatteryLevel::LOW;
+            }
+        }
+        else
+        {
+            mRecoveryConsecutiveCount = 0U;
+        }
+        return mLastStatus.level;
+    }
+
+    if (voltageMv <= mThresholds.lowAssertMv)
+    {
+        mRecoveryConsecutiveCount = 0U;
+        if (mLowConsecutiveCount < needed)
+        {
+            mLowConsecutiveCount++;
+        }
+        if (mLowConsecutiveCount >= needed)
+        {
+            mLastStatus.level = BatteryLevel::LOW;
+        }
+        return mLastStatus.level;
+    }
+
+    mLowConsecutiveCount = 0U;
+
+    if (current == BatteryLevel::LOW)
+    {
+        if (voltageMv >= mThresholds.lowClearMv)
+        {
+            if (mRecoveryConsecutiveCount < needed)
+            {
+                mRecoveryConsecutiveCount++;
+            }
+            if (mRecoveryConsecutiveCount >= needed)
+            {
+                mRecoveryConsecutiveCount = 0U;
+                mLastStatus.level = BatteryLevel::NORMAL;
+            }
+        }
+        else
+        {
+            mRecoveryConsecutiveCount = 0U;
+        }
+        return mLastStatus.level;
+    }
+
+    mRecoveryConsecutiveCount = 0U;
+    mLastStatus.level = BatteryLevel::NORMAL;
+    return mLastStatus.level;
 }
 
 int InsuBoxPowerDevice::init(IPowerCallback &callback)
@@ -201,7 +347,8 @@ int InsuBoxPowerDevice::sampleAndNotify()
         return -ENODEV;
     }
 
-    PowerSample sample{};
+    bool powerGood = false;
+    bool charging = false;
 
 #if DT_NODE_HAS_STATUS_OKAY(DT_ALIAS(chrg_pg))
     if (mPgReady)
@@ -211,8 +358,7 @@ int InsuBoxPowerDevice::sampleAndNotify()
         {
             return pgVal;
         }
-        sample.powerGood = (pgVal > 0);
-        sample.usbConnected = sample.powerGood;
+        powerGood = (pgVal > 0);
     }
 #endif
 
@@ -224,9 +370,14 @@ int InsuBoxPowerDevice::sampleAndNotify()
         {
             return statVal;
         }
-        sample.charging = (statVal > 0);
+        charging = (statVal > 0);
     }
 #endif
+
+    BatteryStatus status = mLastStatus;
+    status.chargeState = decodeChargeState(powerGood, charging);
+    status.usbConnected = powerGood;
+    status.batteryValid = false;
 
     if (HAS_BAT_ADC && mAdcReady)
     {
@@ -234,8 +385,10 @@ int InsuBoxPowerDevice::sampleAndNotify()
         const int adcErr = readBatteryVoltageMv(voltageMv);
         if (adcErr == 0)
         {
-            sample.batteryMv = voltageMv;
-            sample.batteryValid = true;
+            status.voltageMv = voltageMv;
+            status.socPercent = estimateSocPercent(voltageMv);
+            status.level = evaluateNextLevel(voltageMv);
+            status.batteryValid = true;
         }
         else
         {
@@ -243,7 +396,8 @@ int InsuBoxPowerDevice::sampleAndNotify()
         }
     }
 
-    mCallback->onPowerSample(sample);
+    mLastStatus = status;
+    mCallback->onBatteryStatus(status);
     return 0;
 }
 

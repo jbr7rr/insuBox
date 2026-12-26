@@ -1,19 +1,10 @@
 #ifndef I_POWER_DEVICE_H
 #define I_POWER_DEVICE_H
 
-#include <cstdint>
-
-struct PowerSample
-{
-    uint16_t batteryMv{0U};
-    bool batteryValid{false};
-    bool powerGood{false};
-    bool charging{false};
-    bool usbConnected{false};
-};
+#include <power/PowerServiceMessages.h>
 
 /**
- * @brief Callback interface invoked by an `IPowerDevice` whenever new power/charger readings are available.
+ * @brief Callback interface invoked by an `IPowerDevice` whenever updated battery/charger/USB status is available.
  */
 class IPowerCallback
 {
@@ -24,18 +15,19 @@ public:
     virtual ~IPowerCallback() = default;
 
     /**
-     * @brief Handle a newly sampled power/battery/USB reading from the underlying device.
+     * @brief Handle an updated `BatteryStatus` reported by the underlying power device.
      *
-     * @param sample Hardware power sample (voltage, validity, charger pins, USB presence).
+     * @param status Hardware-independent battery, charger, and USB status snapshot.
      */
-    virtual void onPowerSample(const PowerSample &sample) = 0;
+    virtual void onBatteryStatus(const BatteryStatus &status) = 0;
 };
 
 /**
- * @brief Hardware abstraction interface for battery voltage, charger status, and USB presence sensing.
+ * @brief Hardware abstraction interface for battery, charger, and USB power monitoring.
  *
- * @details Concrete implementations own their hardware-specific sampling/polling schedule and GPIO
- * interrupts, pushing updates to `PowerService` via `IPowerCallback::onPowerSample()`.
+ * @details Concrete implementations own all hardware-specific sensing, chemistry curves, voltage
+ * hysteresis, interrupts, and polling schedules, pushing normalized `BatteryStatus` updates to
+ * `PowerService` via `IPowerCallback::onBatteryStatus()`.
  */
 class IPowerDevice
 {
@@ -46,9 +38,9 @@ public:
     virtual ~IPowerDevice() = default;
 
     /**
-     * @brief Initialize power-sensing peripherals, emit an initial reading, and start device-owned monitoring.
+     * @brief Initialize power-sensing peripherals, emit an initial status, and start device-owned monitoring.
      *
-     * @param callback Callback receiver invoked on initial reading, periodic polls, and hardware state changes.
+     * @param callback Callback receiver invoked on initial status, periodic polls, and hardware state changes.
      * @return 0 on success, or a negative `errno` code on failure.
      */
     virtual int init(IPowerCallback &callback) = 0;
