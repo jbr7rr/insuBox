@@ -9,6 +9,10 @@ on:
       - dev
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   format-check:
     runs-on: ubuntu-24.04
@@ -30,32 +34,41 @@ jobs:
           python3 scripts/check_architecture_boundaries.py --self-test
           python3 scripts/check_architecture_boundaries.py
 
-  test_and_build:
+  unit-tests:
     runs-on: ubuntu-24.04
-    container: ghcr.io/zephyrproject-rtos/ci:v0.29.4
+    container: ghcr.io/zephyrproject-rtos/ci-base:v0.29.4
     env:
-      CMAKE_PREFIX_PATH: /opt/toolchains
+      ZEPHYR_TOOLCHAIN_VARIANT: host
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
           path: insuBox
 
-      - name: Initialize
+      - name: Cache west workspace
+        id: west-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            .west
+            zephyr
+            modules
+            bootloader
+            tools
+            googletest
+          key: west-v1-${{ hashFiles('insuBox/west.yml', 'insuBox/zephyr/patches.yml') }}
+
+      - name: Initialize west workspace
+        if: steps.west-cache.outputs.cache-hit != 'true'
         working-directory: insuBox
         run: |
           west init -l .
           west update -o=--depth=1 -n
+          west patch apply
 
-      - name: Install dependencies
+      - name: Install Python dependencies
         run: |
           pip install -r zephyr/scripts/requirements.txt
-          pip install -r bootloader/mcuboot/scripts/requirements.txt
-
-      - name: Apply Zephyr patches
-        working-directory: insuBox
-        run: |
-          west patch apply
 
       - name: Twister Tests & Coverage (native_sim)
         working-directory: insuBox
@@ -105,27 +118,6 @@ jobs:
             exit 1
           fi
 
-      - name: Build hardware target (insubox_rev_zero, clinical config check)
-        working-directory: insuBox
-        run: |
-          west blobs fetch hal_espressif
-          west build -d build_hw -b insubox_rev_zero/esp32s3/procpu --sysbuild app -- -DOVERLAY_CONFIG=hw_insubox.conf
-          test -f build_hw/app/zephyr/.config
-          if grep -qE '^CONFIG_(IB_SHELL|IB_DEBUG_[A-Z0-9_]+)=y' build_hw/app/zephyr/.config; then
-            echo "ERROR: CONFIG_IB_SHELL and CONFIG_IB_DEBUG_* must be disabled in clinical hardware config"
-            exit 1
-          fi
-
-      - name: Build hardware target (insubox_v0_3, clinical config check)
-        working-directory: insuBox
-        run: |
-          west build -d build_v03 -b insubox_v0_3/nrf54lm20a/cpuapp app -- -DOVERLAY_CONFIG=hw_insubox.conf
-          test -f build_v03/zephyr/.config
-          if grep -qE '^CONFIG_(IB_SHELL|IB_DEBUG_[A-Z0-9_]+)=y' build_v03/zephyr/.config; then
-            echo "ERROR: CONFIG_IB_SHELL and CONFIG_IB_DEBUG_* must be disabled in clinical v0.3 hardware config"
-            exit 1
-          fi
-
       - name: Upload test logs
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
@@ -145,6 +137,92 @@ jobs:
             insuBox/twister-out/coverage/
             insuBox/twister-out/coverage_summary.json
           retention-days: 14
+
+  build-hw:
+    name: build-${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    container: ghcr.io/zephyrproject-rtos/ci-base:v0.29.4
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: insubox_rev_zero
+            board: insubox_rev_zero/esp32s3/procpu
+            toolchain: xtensa-espressif_esp32s3_zephyr-elf
+            sysbuild: true
+            config_path: build_hw/app/zephyr/.config
+            blobs: hal_espressif
+          - name: insubox_v0_3
+            board: insubox_v0_3/nrf54lm20a/cpuapp
+            toolchain: arm-zephyr-eabi
+            sysbuild: false
+            config_path: build_hw/zephyr/.config
+            blobs: ""
+    env:
+      ZEPHYR_SDK_INSTALL_DIR: ${{ github.workspace }}/zephyr-sdk
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          path: insuBox
+
+      - name: Cache west workspace
+        id: west-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            .west
+            zephyr
+            modules
+            bootloader
+            tools
+            googletest
+          key: west-v1-${{ hashFiles('insuBox/west.yml', 'insuBox/zephyr/patches.yml') }}
+
+      - name: Initialize west workspace
+        if: steps.west-cache.outputs.cache-hit != 'true'
+        working-directory: insuBox
+        run: |
+          west init -l .
+          west update -o=--depth=1 -n
+          west patch apply
+
+      - name: Install Python dependencies
+        run: |
+          pip install -r zephyr/scripts/requirements.txt -r bootloader/mcuboot/scripts/requirements.txt
+
+      - name: Cache Zephyr SDK (${{ matrix.toolchain }})
+        id: sdk-cache
+        uses: actions/cache@v4
+        with:
+          path: zephyr-sdk
+          key: zephyr-sdk-v1-${{ hashFiles('zephyr/SDK_VERSION') }}-${{ matrix.toolchain }}
+
+      - name: Install Zephyr SDK (${{ matrix.toolchain }})
+        if: steps.sdk-cache.outputs.cache-hit != 'true'
+        working-directory: insuBox
+        run: |
+          west sdk install --no-hosttools -t "${{ matrix.toolchain }}" -d "${{ github.workspace }}/zephyr-sdk" --personal-access-token "${{ secrets.GITHUB_TOKEN }}"
+
+      - name: Fetch binary blobs (${{ matrix.blobs }})
+        if: matrix.blobs != ''
+        working-directory: insuBox
+        run: |
+          west blobs fetch "${{ matrix.blobs }}"
+
+      - name: Build hardware target (${{ matrix.name }}, clinical config check)
+        working-directory: insuBox
+        run: |
+          if [ "${{ matrix.sysbuild }}" = "true" ]; then
+            west build -d build_hw -b "${{ matrix.board }}" --sysbuild app -- -DOVERLAY_CONFIG=hw_insubox.conf
+          else
+            west build -d build_hw -b "${{ matrix.board }}" app -- -DOVERLAY_CONFIG=hw_insubox.conf
+          fi
+          test -f "${{ matrix.config_path }}"
+          if grep -qE '^CONFIG_(IB_SHELL|IB_DEBUG_[A-Z0-9_]+)=y' "${{ matrix.config_path }}"; then
+            echo "ERROR: CONFIG_IB_SHELL and CONFIG_IB_DEBUG_* must be disabled in clinical ${{ matrix.name }} config"
+            exit 1
+          fi
 
   # This step is here purely to check if the doc builds, deployment of the doc is done in generate_docs.yml
   generate-docs:

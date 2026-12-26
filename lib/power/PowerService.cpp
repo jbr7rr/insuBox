@@ -1,7 +1,6 @@
 #include <power/PowerService.h>
 
 #include <pump/PumpServiceMessages.h>
-#include <utils/MutexGuard.h>
 
 #ifdef CONFIG_IB_POWER_INSUBOX
 #include "insubox/InsuBoxPowerDevice.h"
@@ -25,7 +24,6 @@ PowerService::PowerService(EventDispatcher &dispatcher) : PowerService(dispatche
 
 PowerService::PowerService(EventDispatcher &dispatcher, IPowerDevice &device) : mDispatcher(dispatcher), mDevice(device)
 {
-    k_mutex_init(&mMutex);
 }
 
 PowerService::~PowerService()
@@ -77,7 +75,7 @@ void PowerService::onBatteryStatus(const BatteryStatus &status)
     bool cancelCriticalAnnunciation = false;
 
     {
-        MutexGuard lock(mMutex);
+        utils::lock_guard lock(mMutex);
 
         const BatteryStatus prev = mLastStatus;
         const int voltageDelta = std::abs(static_cast<int>(status.voltageMv) - static_cast<int>(prev.voltageMv));
@@ -171,6 +169,6 @@ void PowerService::onBatteryStatus(const BatteryStatus &status)
 
 BatteryStatus PowerService::getLastStatus() const
 {
-    MutexGuard lock(mMutex);
+    utils::lock_guard lock(mMutex);
     return mLastStatus;
 }
