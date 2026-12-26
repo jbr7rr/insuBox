@@ -1,0 +1,11 @@
+common:
+  tags: extensibility
+  integration_platforms:
+    - native_sim/native/64
+tests:
+  lib.power:
+    harness: gtest
+  lib.power.debug_no_usb_interlock:
+    harness: gtest
+    extra_configs:
+      - CONFIG_IB_DEBUG_DISABLE_USB_INTERLOCK=y

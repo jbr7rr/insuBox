@@ -12,6 +12,7 @@ Core functionality is split into autonomous services instantiated in `app/src/ma
 
 - **ControlService** (`include/control/ControlService.h`): Manages insulin delivery control (wraps `IInsulinDeliveryDevice`, e.g., BLE Insulin Delivery Service)
 - **PumpService** (`include/pump/PumpService.h`): Manages insulin pump communication (wraps `IPumpDevice`)
+- **PowerService** (`include/power/PowerService.h`): Manages battery status, charger state, and USB wear-interlock events (wraps `IPowerDevice`)
 - **HmiService** (`include/hmi/HmiService.h`): Manages display and keypad UI (wraps `IHmiDevice`)
 - **BLEComm** (`include/ble/BLEComm.h`): Manages BLE connectivity (static `BLEComm::init(&eventDispatcher)`, not a service class)
 
@@ -50,7 +51,10 @@ PumpService(EventDispatcher &dispatcher);                           // Kconfig-s
 PumpService(EventDispatcher &dispatcher, IPumpDevice &pumpDevice);  // Explicit injection (tests)
 ```
 
-The same pattern applies to `ControlService` (`IInsulinDeliveryDevice`) and `HmiService` (`IHmiDevice`).
+The same pattern applies to `ControlService` (`IInsulinDeliveryDevice`), `HmiService` (`IHmiDevice`), and `PowerService` (`IPowerDevice`).
+
+- **Service vs. Device separation**: Hardware-specific logic — Devicetree/GPIO/ADC/PWM/I2C/SPI access, hardware interrupts, and hardware polling/sampling schedules — belongs in the **Device / driver layer** (`InsuBox*Device` and concrete drivers), never in the Service layer. Services remain hardware-agnostic and event/callback-driven, receiving device updates via `I*Callback` interfaces and coordinating with other services exclusively through `EventDispatcher`.
+- **Debug / bench-test Kconfig options**: Any compile-time debug bypass (such as `CONFIG_IB_DEBUG_DISABLE_USB_INTERLOCK`) must use the `CONFIG_IB_DEBUG_*` prefix, default to `n`, and emit a CMake build warning when enabled; CI rejects any `CONFIG_IB_DEBUG_*=y` or `CONFIG_IB_SHELL=y` in clinical builds.
 
 ## Build System (Zephyr + West)
 
@@ -99,6 +103,7 @@ west twister -T tests/lib/<module_name> --integration --clobber-output
 - Tests live in `tests/lib/<module>/` and link `gtest_main` / `gmock_main`.
 - Structure unit tests using the Arrange / Act / Assert template (`// arrange`, `// act`, `// assert`).
 - Mocks live in `tests/lib/<module>/mocks/` (e.g., `tests/lib/hmi/mocks/`).
+- For concrete Zephyr hardware drivers, call Zephyr driver APIs directly instead of introducing extra HAL wrapper interfaces; mock Zephyr C functions in unit tests using FFF (`<zephyr/fff.h>` with `tests/lib/<module>/fakeInclude/`).
 - Standard fixture pattern (see `tests/lib/hmi/tst_HmiService.cpp`):
 
 ```cpp

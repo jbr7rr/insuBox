@@ -100,8 +100,8 @@ jobs:
         run: |
           west build -d build_native -b native_sim/native/64 app
           test -f build_native/zephyr/.config
-          if grep -q '^CONFIG_IB_SHELL=y' build_native/zephyr/.config; then
-            echo "ERROR: CONFIG_IB_SHELL must be disabled in default/clinical config"
+          if grep -qE '^CONFIG_(IB_SHELL|IB_DEBUG_[A-Z0-9_]+)=y' build_native/zephyr/.config; then
+            echo "ERROR: CONFIG_IB_SHELL and CONFIG_IB_DEBUG_* must be disabled in default/clinical config"
             exit 1
           fi
 
@@ -111,8 +111,8 @@ jobs:
           west blobs fetch hal_espressif
           west build -d build_hw -b insubox_rev_zero/esp32s3/procpu --sysbuild app -- -DOVERLAY_CONFIG=hw_insubox.conf
           test -f build_hw/app/zephyr/.config
-          if grep -q '^CONFIG_IB_SHELL=y' build_hw/app/zephyr/.config; then
-            echo "ERROR: CONFIG_IB_SHELL must be disabled in clinical hardware config"
+          if grep -qE '^CONFIG_(IB_SHELL|IB_DEBUG_[A-Z0-9_]+)=y' build_hw/app/zephyr/.config; then
+            echo "ERROR: CONFIG_IB_SHELL and CONFIG_IB_DEBUG_* must be disabled in clinical hardware config"
             exit 1
           fi
 
@@ -121,8 +121,8 @@ jobs:
         run: |
           west build -d build_v03 -b insubox_v0_3/nrf54lm20a/cpuapp app -- -DOVERLAY_CONFIG=hw_insubox.conf
           test -f build_v03/zephyr/.config
-          if grep -q '^CONFIG_IB_SHELL=y' build_v03/zephyr/.config; then
-            echo "ERROR: CONFIG_IB_SHELL must be disabled in clinical v0.3 hardware config"
+          if grep -qE '^CONFIG_(IB_SHELL|IB_DEBUG_[A-Z0-9_]+)=y' build_v03/zephyr/.config; then
+            echo "ERROR: CONFIG_IB_SHELL and CONFIG_IB_DEBUG_* must be disabled in clinical v0.3 hardware config"
             exit 1
           fi
 
