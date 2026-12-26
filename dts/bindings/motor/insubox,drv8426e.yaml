@@ -1,0 +1,46 @@
+description: InsuBox TI DRV8426E PH/EN stepper motor driver
+
+compatible: "insubox,drv8426e"
+
+include: base.yaml
+
+properties:
+  aph-gpios:
+    type: phandle-array
+    required: true
+    description: APH (H-bridge A phase/direction) output pin.
+
+  aen-gpios:
+    type: phandle-array
+    required: true
+    description: AEN (H-bridge A enable) output pin.
+
+  bph-gpios:
+    type: phandle-array
+    required: true
+    description: BPH (H-bridge B phase/direction) output pin.
+
+  ben-gpios:
+    type: phandle-array
+    required: true
+    description: BEN (H-bridge B enable) output pin.
+
+  sleep-gpios:
+    type: phandle-array
+    required: true
+    description: nSLEEP control pin (active low puts DRV8426E into sleep mode).
+
+  fault-gpios:
+    type: phandle-array
+    required: true
+    description: Dedicated open-drain nFAULT input pin (active low when DRV8426E asserts fault).
+
+  vaux-enable-gpios:
+    type: phandle-array
+    required: false
+    description: Optional V_AUX 12 V boost enable pin (active high). Asserted before nSLEEP high and deasserted after nSLEEP low.
+
+  pwms:
+    type: phandle-array
+    required: true
+    description: PWM channel driving the VREF RC filter (VREFA+VREFB) for winding current regulation.

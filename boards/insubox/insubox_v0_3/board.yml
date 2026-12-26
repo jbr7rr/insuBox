@@ -1,0 +1,34 @@
+board:
+  name: insubox_v0_3
+  full_name: InsuBox v0.3 (BM20C / nRF54LM20A)
+  vendor: insubox
+  socs:
+    - name: nrf54lm20a
+runners:
+  run_once:
+    '--recover':
+      - runners:
+          - nrfjprog
+          - nrfutil
+        run: first
+        groups:
+          - boards:
+              - insubox_v0_3/nrf54lm20a/cpuapp
+    '--erase':
+      - runners:
+          - nrfjprog
+          - jlink
+          - nrfutil
+        run: first
+        groups:
+          - boards:
+              - insubox_v0_3/nrf54lm20a/cpuapp
+    '--reset':
+      - runners:
+          - nrfjprog
+          - jlink
+          - nrfutil
+        run: last
+        groups:
+          - boards:
+              - insubox_v0_3/nrf54lm20a/cpuapp

@@ -122,6 +122,47 @@ public:
      * @return 0 on success, or a negative `errno` code on failure.
      */
     virtual int isFaultActive(bool &faulted) const = 0;
+
+    /**
+     * @brief Return the required full-step alignment multiple for sleep/wake phase preservation.
+     *
+     * @details STEP/DIR drivers that reset their internal indexer on sleep (e.g. DRV8428) require
+     * 4-step alignment, whereas PH/EN drivers with MCU-owned persisted phase (e.g. DRV8426E) support
+     * single-full-step (1) alignment.
+     *
+     * @return Positive step alignment divisor (default 4).
+     */
+    virtual uint32_t stepAlignment() const
+    {
+        return 4U;
+    }
+
+    /**
+     * @brief Return the 100%-rated VREF PWM duty cycle in per-mille (0..1000).
+     *
+     * @details Defaults to 410 (41.0%) for DRV8428; DRV8426E overrides to 459 (45.9%).
+     *
+     * @return Rated VREF PWM duty cycle in per-mille.
+     */
+    virtual uint32_t ratedVrefDutyPerMille() const
+    {
+        return 410U;
+    }
+
+    /**
+     * @brief Return whether a hardware driver fault has been latched across sleep transitions.
+     *
+     * @return True if a fault was latched and has not yet been explicitly cleared.
+     */
+    virtual bool hasLatchedFault() const
+    {
+        return false;
+    }
+
+    /**
+     * @brief Clear any driver fault latched before entering sleep mode.
+     */
+    virtual void clearLatchedFault() {}
 };
 
 #endif // I_STEPPER_DRIVER_H

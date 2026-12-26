@@ -3,6 +3,9 @@
 #ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_DRV8428
 #include "CounterStepTimer.h"
 #include "Drv8428Driver.h"
+#elif defined(CONFIG_IB_PUMP_INSUBOX_MOTOR_DRV8426E)
+#include "CounterStepTimer.h"
+#include "Drv8426eDriver.h"
 #endif
 
 #include <cmath>
@@ -48,31 +51,41 @@ namespace
     constexpr uint32_t RAMP_MAX_STEPS = 160U * MICRO_STEP_VALUE;
     constexpr uint64_t MILLIHERTZ_PER_NS_NUMERATOR = 1000000000000ULL;
 
-    // 100 kHz VREF PWM; 100% rated power corresponds to 41% duty cycle (4100 ns pulse).
-    // DRV8428 Full-Step mode drives both coils at 70.7% * IFS, so IFS = 225.5 mA yields ~160 mA/phase.
+    // 100 kHz VREF PWM; rated duty per-mille is queried from the active IStepperDriver
+    // (410 per-mille / 41.0% on DRV8428, 459 per-mille / 45.9% on DRV8426E for 160 mA/phase).
     constexpr uint32_t VREF_PWM_PERIOD_NS = 10000U;
-    constexpr uint32_t VREF_RATED_DUTY_PCT = 41U;
     constexpr uint8_t MAX_SPEED = 100U;
     constexpr uint8_t MAX_POWER_PCT = 150U;
 
+    // Conservative per-move step cap (full reservoir + 20 U homing margin) to bound any single
+    // hardware move even if an upstream caller passes a corrupted or runaway target.
+#ifdef CONFIG_IB_PUMP_RESERVOIR_VOLUME
+    constexpr uint32_t MAX_MOVE_UNITS = static_cast<uint32_t>(CONFIG_IB_PUMP_RESERVOIR_VOLUME) + 20U;
+#else
+    constexpr uint32_t MAX_MOVE_UNITS = 320U;
+#endif
+    constexpr uint32_t MAX_STEPS_PER_MOVE = MAX_MOVE_UNITS * static_cast<uint32_t>(STEPS_PER_UNIT);
+
     // VREF RC filter: R_eq = 5 kOhm, C = 1 uF -> tau = 5 ms, 5*tau = 25 ms.
-    // Also covers DRV8428 t_WAKE (1.2 ms), H-bridge enable (~100 us), and EN/nFAULT RC (10 us).
+    // Also covers DRV8428/DRV8426E t_WAKE (1.2 ms), H-bridge enable (~100 us), and EN/nFAULT RC (10 us).
     constexpr int DRIVER_SETTLE_TIME_MS = 25;
 
-    // DRV8428 resets its internal indexer to the 45 deg home state whenever nSLEEP goes low.
-    // Aligning commanded steps and target positions to a full 4-full-step electrical cycle
-    // prevents systematic +/-1 full-step rotor slip on every wake-up during normal moves.
-    // Note: a mid-move stop() or fault preserves the exact pulsed step count (up to +/-2 full
-    // steps — ~0.002 U on 1:298, ~0.011 U on 1:50 — off the 4-step boundary) until re-aligned
-    // by moveToPosition() or setPosition().
-    constexpr int32_t INDEXER_CYCLE_STEPS = 4 * static_cast<int32_t>(MICRO_STEP_VALUE);
-    static_assert(INDEXER_CYCLE_STEPS > 0, "Indexer cycle step count must be positive");
+    // Default full-step alignment multiple when queried statically (1 for PH/EN DRV8426E with
+    // persisted phase, 4 for STEP/DIR DRV8428 whose internal indexer resets on nSLEEP=0).
+#ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_DRV8426E
+    constexpr uint32_t DEFAULT_STEP_ALIGNMENT = 1U;
+#else
+    constexpr uint32_t DEFAULT_STEP_ALIGNMENT = 4U;
+#endif
+    static_assert(DEFAULT_STEP_ALIGNMENT > 0U, "Default step alignment must be positive");
     static_assert(INTERVAL_MAX_NS > INTERVAL_MIN_NS, "INTERVAL_MAX_NS must exceed INTERVAL_MIN_NS");
 
-    int32_t unitsToAlignedSteps(float units)
+    int32_t unitsToAlignedStepsWithAlignment(float units, uint32_t alignment)
     {
-        const double rawCycles = (static_cast<double>(units) * STEPS_PER_UNIT) / INDEXER_CYCLE_STEPS;
-        return static_cast<int32_t>(std::llround(rawCycles)) * INDEXER_CYCLE_STEPS;
+        const uint32_t safeAlignment = (alignment > 0U) ? alignment : 1U;
+        const int32_t cycleSteps = static_cast<int32_t>(safeAlignment * MICRO_STEP_VALUE);
+        const double rawCycles = (static_cast<double>(units) * STEPS_PER_UNIT) / cycleSteps;
+        return static_cast<int32_t>(std::llround(rawCycles)) * cycleSteps;
     }
 
     constexpr char SETTINGS_SUB_KEY[] = "ib";
@@ -94,7 +107,7 @@ namespace
     }
 } // namespace
 
-#ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_DRV8428
+#ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_HAS_HW_BACKEND
 Motor::Motor(IMotorCallback &callback, struct k_work_q &workQueue)
     : Motor(callback, getDefaultDriver(*this), getDefaultTimer(*this), workQueue)
 {
@@ -102,8 +115,13 @@ Motor::Motor(IMotorCallback &callback, struct k_work_q &workQueue)
 
 IStepperDriver &Motor::getDefaultDriver(Motor &motor)
 {
+#ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_DRV8426E
+    static Drv8426eDriver instance{DRV8426E_DT_CONFIG_GET(DT_ALIAS(motor_drv)),
+                                   [](void *ctx) { static_cast<Motor *>(ctx)->onDriverFault(); }, &motor};
+#else
     static Drv8428Driver instance{DRV8428_DT_CONFIG_GET(DT_ALIAS(motor_drv)),
                                   [](void *ctx) { static_cast<Motor *>(ctx)->onDriverFault(); }, &motor};
+#endif
     return instance;
 }
 
@@ -328,13 +346,27 @@ std::optional<float> Motor::getPosition() const
     return position;
 }
 
-bool Motor::quantizesToZeroSteps(float units)
+int32_t Motor::unitsToAlignedSteps(float units) const
+{
+    return unitsToAlignedStepsWithAlignment(units, mDriver.stepAlignment());
+}
+
+bool Motor::quantizesToZero(float units) const
 {
     if (!std::isfinite(units))
     {
         return true;
     }
     return unitsToAlignedSteps(units) == 0;
+}
+
+bool Motor::quantizesToZeroSteps(float units)
+{
+    if (!std::isfinite(units))
+    {
+        return true;
+    }
+    return unitsToAlignedStepsWithAlignment(units, DEFAULT_STEP_ALIGNMENT) == 0;
 }
 
 int Motor::startMove(int32_t steps, bool absolute, uint8_t speed, uint8_t powerPct)
@@ -378,9 +410,16 @@ int Motor::startMove(int32_t steps, bool absolute, uint8_t speed, uint8_t powerP
     }
 
     const bool forward = (deltaSteps > 0);
+    const uint32_t stepMagnitude = static_cast<uint32_t>(forward ? deltaSteps : -deltaSteps);
+    if (stepMagnitude > MAX_STEPS_PER_MOVE)
+    {
+        k_spin_unlock(&mLock, key);
+        LOG_ERR("Requested move (%u steps) exceeds per-move safety cap (%u steps)", stepMagnitude, MAX_STEPS_PER_MOVE);
+        return -ERANGE;
+    }
     mPreMoveSteps = mActualSteps;
     mStepDir = forward ? 1 : -1;
-    mRemainingSteps = static_cast<uint32_t>(forward ? deltaSteps : -deltaSteps);
+    mRemainingSteps = stepMagnitude;
     mDriverEnergized = false;
     mState = MotionState::Starting;
     mReason = CompletionReason::None;
@@ -604,10 +643,10 @@ int Motor::setVref(uint8_t powerPct)
         return -EINVAL;
     }
 
-    // DRV8428: IFS (A) = VREF / 3.0. Voltage divider halves 3.3 V VDD to 1.65 V (max 0.55 A).
-    // Motor is rated for ~160 mA/phase (5 V / 30 Ohm). In Full-Step mode I_phase = 0.707 * IFS,
-    // so 160 mA/phase requires IFS ~= 226 mA -> VREF ~= 0.68 V (~41% duty at 100% nominal power).
-    const uint32_t pulseNs = (static_cast<uint32_t>(powerPct) * VREF_RATED_DUTY_PCT * VREF_PWM_PERIOD_NS) / 10000U;
+    // Scale VREF PWM pulse width from the active driver's rated duty cycle (per-mille).
+    const uint64_t ratedDutyPerMille = static_cast<uint64_t>(mDriver.ratedVrefDutyPerMille());
+    const uint32_t pulseNs =
+        static_cast<uint32_t>((static_cast<uint64_t>(powerPct) * ratedDutyPerMille * VREF_PWM_PERIOD_NS) / 100000ULL);
     const int err = mDriver.setVrefPwm(VREF_PWM_PERIOD_NS, pulseNs);
     if (err != 0)
     {

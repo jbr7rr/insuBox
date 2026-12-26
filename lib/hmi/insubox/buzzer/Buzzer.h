@@ -26,6 +26,7 @@ public:
 
 private:
     const struct pwm_dt_spec mPwmBuzzer;
+    const struct pwm_dt_spec mPwmBuzzerN;
 
     float mVolume = 1.0;
     const Tune *mCurrentTune = nullptr;
