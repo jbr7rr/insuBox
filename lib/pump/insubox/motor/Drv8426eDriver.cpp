@@ -74,13 +74,52 @@ namespace
     }
 } // namespace
 
-// -----------------------------------------------------------------------------
-// Drv8426eDriver::ZephyrHal
-// -----------------------------------------------------------------------------
+Drv8426eDriver::Drv8426eDriver(const Drv8426eConfig &config, FaultHandler onFault, void *ctx)
+    : mConfig(config), mOnFault(onFault), mFaultCtx(ctx)
+{
+    if (mOnFault == nullptr || !checkDevicesReady())
+    {
+        LOG_ERR("DRV8426E callback is null or GPIO/PWM devices are not ready");
+        return;
+    }
 
-Drv8426eDriver::ZephyrHal::ZephyrHal(const Drv8426eConfig &config) : mConfig(config) {}
+    const int idleErr = configureSafeIdleState();
+    if (idleErr != 0)
+    {
+        LOG_ERR("Failed to configure DRV8426E safe idle state: %d", idleErr);
+        return;
+    }
 
-bool Drv8426eDriver::ZephyrHal::checkDevicesReady() const
+    mFaultCb.driver = this;
+    gpio_init_callback(&mFaultCb.cb, faultIrqHandler, BIT(mConfig.faultPin.pin));
+    const int cbErr = gpio_add_callback_dt(&mConfig.faultPin, &mFaultCb.cb);
+    if (cbErr != 0)
+    {
+        LOG_ERR("Failed to register DRV8426E fault GPIO callback: %d", cbErr);
+        return;
+    }
+
+    loadPersistedPhase();
+    mReady = true;
+}
+
+Drv8426eDriver::~Drv8426eDriver()
+{
+    if (!mReady)
+    {
+        return;
+    }
+
+    (void)disableFaultIrq();
+    (void)gpio_remove_callback_dt(&mConfig.faultPin, &mFaultCb.cb);
+    (void)setEnable(false);
+    (void)setSleep(true);
+    const uint32_t periodNs = (mConfig.vrefPwm.period > 0U) ? mConfig.vrefPwm.period : DEFAULT_VREF_PERIOD_NS;
+    (void)setVrefPwm(periodNs, 0U);
+    mReady = false;
+}
+
+bool Drv8426eDriver::checkDevicesReady() const
 {
     const struct gpio_dt_spec *const requiredPins[] = {
         &mConfig.aphPin, &mConfig.aenPin, &mConfig.bphPin, &mConfig.benPin, &mConfig.sleepPin, &mConfig.faultPin,
@@ -109,13 +148,8 @@ bool Drv8426eDriver::ZephyrHal::checkDevicesReady() const
     return true;
 }
 
-int Drv8426eDriver::ZephyrHal::init(FaultIrqCallback onFault, void *ctx)
+int Drv8426eDriver::configureSafeIdleState()
 {
-    if (onFault == nullptr || !checkDevicesReady())
-    {
-        return -ENODEV;
-    }
-
     int err = gpio_pin_configure_dt(&mConfig.faultPin, GPIO_INPUT);
     if (err != 0)
     {
@@ -168,219 +202,62 @@ int Drv8426eDriver::ZephyrHal::init(FaultIrqCallback onFault, void *ctx)
         return err;
     }
 
-    mOnFault = onFault;
-    mFaultCtx = ctx;
-    mFaultCb.hal = this;
-    gpio_init_callback(&mFaultCb.cb, faultIrqHandler, BIT(mConfig.faultPin.pin));
-    err = gpio_add_callback_dt(&mConfig.faultPin, &mFaultCb.cb);
-    if (err != 0)
-    {
-        LOG_ERR("Failed to register DRV8426E fault GPIO callback: %d", err);
-        return err;
-    }
-
-    mInitialized = true;
     return 0;
 }
 
-void Drv8426eDriver::ZephyrHal::deinit()
+void Drv8426eDriver::loadPersistedPhase()
 {
-    if (!mInitialized)
+    mPhase = 0U;
+    mPersistedPhase = 0U;
+    if (settings_subsys_init() != 0)
     {
         return;
     }
-    (void)disableFaultIrq();
-    (void)gpio_remove_callback_dt(&mConfig.faultPin, &mFaultCb.cb);
-    const uint32_t periodNs = (mConfig.vrefPwm.period > 0U) ? mConfig.vrefPwm.period : DEFAULT_VREF_PERIOD_NS;
-    (void)setVrefPwm(periodNs, 0U);
-    mInitialized = false;
+
+    PhaseLoadContext ctx{};
+    if (settings_load_subtree_direct(SETTINGS_SUB_KEY, phaseLoadCb, &ctx) == 0 && ctx.found)
+    {
+        mPhase = ctx.phase & PHASE_MASK;
+        mPersistedPhase = mPhase;
+    }
 }
 
-int Drv8426eDriver::ZephyrHal::setAph(bool high)
+void Drv8426eDriver::savePersistedPhaseIfChanged()
 {
-    return setGpioDt(mConfig.aphPin, high, "APH");
+    if (mPhase == mPersistedPhase)
+    {
+        return;
+    }
+    const uint8_t masked = mPhase & PHASE_MASK;
+    const int saveErr = settings_save_one(SETTINGS_PHASE_FULL_KEY, &masked, sizeof(masked));
+    if (saveErr == 0)
+    {
+        mPersistedPhase = masked;
+    }
+    else
+    {
+        LOG_WRN("Failed to persist DRV8426E phase %u: %d", masked, saveErr);
+    }
 }
 
-int Drv8426eDriver::ZephyrHal::setAen(bool enabled)
+int Drv8426eDriver::applyPhasePins(uint8_t phase)
 {
-    return setGpioDt(mConfig.aenPin, enabled, "AEN");
+    const uint8_t idx = phase & PHASE_MASK;
+    const int aphErr = setGpioDt(mConfig.aphPin, GRAY_APH[idx], "APH");
+    if (aphErr != 0)
+    {
+        return aphErr;
+    }
+    return setGpioDt(mConfig.bphPin, GRAY_BPH[idx], "BPH");
 }
 
-int Drv8426eDriver::ZephyrHal::setBph(bool high)
-{
-    return setGpioDt(mConfig.bphPin, high, "BPH");
-}
-
-int Drv8426eDriver::ZephyrHal::setBen(bool enabled)
-{
-    return setGpioDt(mConfig.benPin, enabled, "BEN");
-}
-
-int Drv8426eDriver::ZephyrHal::setSleep(bool sleeping)
-{
-    return setGpioDt(mConfig.sleepPin, sleeping, "nSLEEP");
-}
-
-int Drv8426eDriver::ZephyrHal::setVauxEnable(bool enabled)
+int Drv8426eDriver::setVauxEnable(bool enabled)
 {
     if (mConfig.vauxEnablePin.port == nullptr)
     {
         return 0;
     }
     return setGpioDt(mConfig.vauxEnablePin, enabled, "EN_V_AUX");
-}
-
-int Drv8426eDriver::ZephyrHal::setVrefPwm(uint32_t periodNs, uint32_t pulseNs)
-{
-    return pwm_set_dt(&mConfig.vrefPwm, periodNs, pulseNs);
-}
-
-int Drv8426eDriver::ZephyrHal::enableFaultIrq()
-{
-    return gpio_pin_interrupt_configure_dt(&mConfig.faultPin, GPIO_INT_LEVEL_ACTIVE);
-}
-
-int Drv8426eDriver::ZephyrHal::disableFaultIrq()
-{
-    return gpio_pin_interrupt_configure_dt(&mConfig.faultPin, GPIO_INT_DISABLE);
-}
-
-int Drv8426eDriver::ZephyrHal::readFaultPin(bool &faulted) const
-{
-    const int pinVal = gpio_pin_get_dt(&mConfig.faultPin);
-    if (pinVal < 0)
-    {
-        return pinVal;
-    }
-    faulted = (pinVal > 0);
-    return 0;
-}
-
-void Drv8426eDriver::ZephyrHal::sleepUs(uint32_t delayUs)
-{
-    if (delayUs == 0U)
-    {
-        return;
-    }
-    (void)k_usleep(static_cast<int32_t>(delayUs));
-}
-
-int Drv8426eDriver::ZephyrHal::loadPhase(uint8_t &phase)
-{
-    const int subsysErr = settings_subsys_init();
-    if (subsysErr != 0)
-    {
-        return subsysErr;
-    }
-
-    PhaseLoadContext ctx{};
-    const int loadErr = settings_load_subtree_direct(SETTINGS_SUB_KEY, phaseLoadCb, &ctx);
-    if (loadErr != 0)
-    {
-        return loadErr;
-    }
-    if (!ctx.found)
-    {
-        return -ENOENT;
-    }
-
-    phase = ctx.phase & PHASE_MASK;
-    return 0;
-}
-
-int Drv8426eDriver::ZephyrHal::savePhase(uint8_t phase)
-{
-    const uint8_t masked = phase & PHASE_MASK;
-    return settings_save_one(SETTINGS_PHASE_FULL_KEY, &masked, sizeof(masked));
-}
-
-void Drv8426eDriver::ZephyrHal::faultIrqHandler(const struct device *port, struct gpio_callback *cb,
-                                                gpio_port_pins_t pins)
-{
-    (void)pins;
-    if (port == nullptr || cb == nullptr)
-    {
-        return;
-    }
-
-    FaultCallback *wrapper = CONTAINER_OF(cb, FaultCallback, cb);
-    if (wrapper->hal != nullptr && wrapper->hal->mOnFault != nullptr)
-    {
-        wrapper->hal->mOnFault(wrapper->hal->mFaultCtx);
-    }
-}
-
-// -----------------------------------------------------------------------------
-// Drv8426eDriver
-// -----------------------------------------------------------------------------
-
-Drv8426eDriver::Drv8426eDriver(const Drv8426eConfig &config, FaultHandler onFault, void *ctx)
-    : mOwnedHal(config), mHal(mOwnedHal), mOnFault(onFault), mFaultCtx(ctx)
-{
-    initCommon();
-}
-
-Drv8426eDriver::Drv8426eDriver(IDrv8426eHal &hal, FaultHandler onFault, void *ctx)
-    : mOwnedHal(Drv8426eConfig{}), mHal(hal), mOnFault(onFault), mFaultCtx(ctx)
-{
-    initCommon();
-}
-
-Drv8426eDriver::~Drv8426eDriver()
-{
-    if (!mReady)
-    {
-        return;
-    }
-
-    (void)disableFaultIrq();
-    (void)setEnable(false);
-    (void)setSleep(true);
-    (void)setVrefPwm(DEFAULT_VREF_PERIOD_NS, 0U);
-    mHal.deinit();
-    mReady = false;
-}
-
-void Drv8426eDriver::initCommon()
-{
-    if (mOnFault == nullptr)
-    {
-        LOG_ERR("DRV8426E fault callback is null");
-        return;
-    }
-
-    const int initErr = mHal.init(halFaultAdapter, this);
-    if (initErr != 0)
-    {
-        LOG_ERR("Failed to initialize DRV8426E HAL: %d", initErr);
-        return;
-    }
-
-    uint8_t loadedPhase = 0U;
-    const int phaseErr = mHal.loadPhase(loadedPhase);
-    if (phaseErr == 0)
-    {
-        mPhase = loadedPhase & PHASE_MASK;
-        mPersistedPhase = mPhase;
-    }
-    else
-    {
-        mPhase = 0U;
-        mPersistedPhase = 0U;
-    }
-
-    mReady = true;
-}
-
-int Drv8426eDriver::applyPhasePins(uint8_t phase)
-{
-    const uint8_t idx = phase & PHASE_MASK;
-    int err = mHal.setAph(GRAY_APH[idx]);
-    if (err != 0)
-    {
-        return err;
-    }
-    return mHal.setBph(GRAY_BPH[idx]);
 }
 
 void Drv8426eDriver::latchAndNotifyFault()
@@ -392,13 +269,19 @@ void Drv8426eDriver::latchAndNotifyFault()
     }
 }
 
-void Drv8426eDriver::halFaultAdapter(void *ctx)
+void Drv8426eDriver::faultIrqHandler(const struct device *port, struct gpio_callback *cb, gpio_port_pins_t pins)
 {
-    if (ctx == nullptr)
+    (void)pins;
+    if (port == nullptr || cb == nullptr)
     {
         return;
     }
-    static_cast<Drv8426eDriver *>(ctx)->latchAndNotifyFault();
+
+    FaultCallback *wrapper = CONTAINER_OF(cb, FaultCallback, cb);
+    if (wrapper->driver != nullptr)
+    {
+        wrapper->driver->latchAndNotifyFault();
+    }
 }
 
 int Drv8426eDriver::setMicrostep(MicrostepMode mode)
@@ -425,64 +308,48 @@ int Drv8426eDriver::setSleep(bool sleeping)
     if (!sleeping)
     {
         // Power sequence (drv8426e.pdf §6.1): V_AUX must be up before nSLEEP goes high.
-        int err = mHal.setVauxEnable(true);
+        int err = setVauxEnable(true);
         if (err != 0)
         {
-            LOG_ERR("Failed to enable V_AUX before DRV8426E wake: %d", err);
             return err;
         }
-        mHal.sleepUs(VAUX_SETTLE_TIME_US);
+        (void)k_usleep(static_cast<int32_t>(VAUX_SETTLE_TIME_US));
 
-        err = mHal.setSleep(false);
+        err = setGpioDt(mConfig.sleepPin, false, "nSLEEP");
         if (err != 0)
         {
-            LOG_ERR("Failed to wake DRV8426E (nSLEEP=1): %d", err);
-            (void)mHal.setVauxEnable(false);
+            (void)setVauxEnable(false);
             return err;
         }
-        mHal.sleepUs(WAKE_TIME_US);
+        (void)k_usleep(static_cast<int32_t>(WAKE_TIME_US));
         mAwake = true;
         return 0;
     }
 
-    // Sleep sequence: check and latch nFAULT *before* asserting nSLEEP = 0, because
+    // Sleep sequence: sample and latch nFAULT *before* asserting nSLEEP = 0, because
     // pulling nSLEEP low clears latched OCP/OTSD/UVLO faults inside DRV8426E.
     if (mAwake)
     {
-        bool faultActive = false;
-        const int readErr = mHal.readFaultPin(faultActive);
-        if (readErr == 0 && faultActive)
+        const int faultVal = gpio_pin_get_dt(&mConfig.faultPin);
+        if (faultVal > 0)
         {
             LOG_ERR("DRV8426E nFAULT active prior to sleep; latching fault before nSLEEP=0");
             latchAndNotifyFault();
         }
-        else if (readErr != 0)
+        else if (faultVal < 0)
         {
-            LOG_ERR("Failed to sample DRV8426E nFAULT prior to sleep: %d", readErr);
+            LOG_ERR("Failed to sample DRV8426E nFAULT prior to sleep: %d", faultVal);
         }
     }
 
-    (void)mHal.setAen(false);
-    (void)mHal.setBen(false);
+    (void)setGpioDt(mConfig.aenPin, false, "AEN");
+    (void)setGpioDt(mConfig.benPin, false, "BEN");
 
-    const int sleepErr = mHal.setSleep(true);
-    // Always cut V_AUX after nSLEEP is asserted low (drv8426e.pdf §6.1).
-    const int vauxErr = mHal.setVauxEnable(false);
+    const int sleepErr = setGpioDt(mConfig.sleepPin, true, "nSLEEP");
+    const int vauxErr = setVauxEnable(false);
     mAwake = false;
 
-    if (mPhase != mPersistedPhase)
-    {
-        const int saveErr = mHal.savePhase(mPhase);
-        if (saveErr == 0)
-        {
-            mPersistedPhase = mPhase;
-        }
-        else
-        {
-            LOG_WRN("Failed to persist DRV8426E phase %u: %d", mPhase, saveErr);
-        }
-    }
-
+    savePersistedPhaseIfChanged();
     return (sleepErr != 0) ? sleepErr : vauxErr;
 }
 
@@ -495,28 +362,26 @@ int Drv8426eDriver::setEnable(bool enabled)
 
     if (!enabled)
     {
-        const int aenErr = mHal.setAen(false);
-        const int benErr = mHal.setBen(false);
+        const int aenErr = setGpioDt(mConfig.aenPin, false, "AEN");
+        const int benErr = setGpioDt(mConfig.benPin, false, "BEN");
         return (aenErr != 0) ? aenErr : benErr;
     }
 
-    // Drive persisted electrical phase onto APH/BPH before enabling H-bridges
-    // so the rotor energizes directly on its last detent without slip.
     int err = applyPhasePins(mPhase);
     if (err != 0)
     {
         return err;
     }
 
-    err = mHal.setAen(true);
+    err = setGpioDt(mConfig.aenPin, true, "AEN");
     if (err != 0)
     {
         return err;
     }
-    err = mHal.setBen(true);
+    err = setGpioDt(mConfig.benPin, true, "BEN");
     if (err != 0)
     {
-        (void)mHal.setAen(false);
+        (void)setGpioDt(mConfig.aenPin, false, "AEN");
         return err;
     }
     return 0;
@@ -533,7 +398,7 @@ int Drv8426eDriver::setVrefPwm(uint32_t periodNs, uint32_t pulseNs)
         LOG_ERR("Invalid VREF PWM parameters: period=%u ns, pulse=%u ns", periodNs, pulseNs);
         return -EINVAL;
     }
-    return mHal.setVrefPwm(periodNs, pulseNs);
+    return pwm_set_dt(&mConfig.vrefPwm, periodNs, pulseNs);
 }
 
 int Drv8426eDriver::setDirection(bool forward)
@@ -555,8 +420,9 @@ int Drv8426eDriver::pulseStep()
 
     const uint8_t prevPhase = mPhase;
     const uint8_t nextPhase = static_cast<uint8_t>((prevPhase + (mForward ? 1U : 3U)) & PHASE_MASK);
-    const int err = (GRAY_APH[nextPhase] != GRAY_APH[prevPhase]) ? mHal.setAph(GRAY_APH[nextPhase])
-                                                                 : mHal.setBph(GRAY_BPH[nextPhase]);
+    const int err = (GRAY_APH[nextPhase] != GRAY_APH[prevPhase])
+                        ? setGpioDt(mConfig.aphPin, GRAY_APH[nextPhase], "APH")
+                        : setGpioDt(mConfig.bphPin, GRAY_BPH[nextPhase], "BPH");
     if (err != 0)
     {
         return err;
@@ -572,7 +438,7 @@ int Drv8426eDriver::enableFaultIrq()
     {
         return -ENODEV;
     }
-    return mHal.enableFaultIrq();
+    return gpio_pin_interrupt_configure_dt(&mConfig.faultPin, GPIO_INT_LEVEL_ACTIVE);
 }
 
 int Drv8426eDriver::disableFaultIrq()
@@ -581,7 +447,7 @@ int Drv8426eDriver::disableFaultIrq()
     {
         return -ENODEV;
     }
-    return mHal.disableFaultIrq();
+    return gpio_pin_interrupt_configure_dt(&mConfig.faultPin, GPIO_INT_DISABLE);
 }
 
 int Drv8426eDriver::isFaultActive(bool &faulted) const
@@ -597,7 +463,14 @@ int Drv8426eDriver::isFaultActive(bool &faulted) const
         return 0;
     }
 
-    return mHal.readFaultPin(faulted);
+    const int pinVal = gpio_pin_get_dt(&mConfig.faultPin);
+    if (pinVal < 0)
+    {
+        LOG_ERR("Failed to read DRV8426E fault pin: %d", pinVal);
+        return pinVal;
+    }
+    faulted = (pinVal > 0);
+    return 0;
 }
 
 uint32_t Drv8426eDriver::stepAlignment() const

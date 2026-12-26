@@ -118,15 +118,7 @@ public:
      * @param units Insulin volume in Units.
      * @return True if @p units quantizes to 0 steps, false otherwise.
      */
-    bool quantizesToZero(float units) const;
-
-    /**
-     * @brief Check whether a requested volume rounds to zero discrete motor steps.
-     *
-     * @param units Insulin volume in Units.
-     * @return True if @p units quantizes to 0 steps, false otherwise.
-     */
-    static bool quantizesToZeroSteps(float units);
+    bool quantizesToZeroSteps(float units) const;
 
     /**
      * @brief ISR entry point invoked by the step timer on each scheduled step tick.

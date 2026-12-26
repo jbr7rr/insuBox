@@ -70,7 +70,7 @@ void InsuBoxDevice::initCommon()
 
     mEndPlayCompUnits = static_cast<float>(CONFIG_IB_PUMP_INSUBOX_ENDPLAY_COMP_MILLI_UNITS) / 1000.0f;
     if (mEndPlayCompUnits < 0.0f || mEndPlayCompUnits > MAX_ENDPLAY_COMP_UNITS ||
-        (mEndPlayCompUnits > 0.0f && Motor::quantizesToZeroSteps(mEndPlayCompUnits)))
+        (mEndPlayCompUnits > 0.0f && mMotor.quantizesToZeroSteps(mEndPlayCompUnits)))
     {
         LOG_WRN("Ignoring out-of-range or sub-step end-play compensation %.4f U; defaulting to 0",
                 static_cast<double>(mEndPlayCompUnits));
@@ -377,7 +377,7 @@ void InsuBoxDevice::bolusTask()
 
     if (mRemainingEndPlayUnits > 0.0f)
     {
-        if (mEndPlayCompUnits <= 0.0f || Motor::quantizesToZeroSteps(mRemainingEndPlayUnits))
+        if (mEndPlayCompUnits <= 0.0f || mMotor.quantizesToZeroSteps(mRemainingEndPlayUnits))
         {
             mRemainingEndPlayUnits = 0.0f;
             persistRemainingEndPlay();
@@ -1078,7 +1078,7 @@ std::optional<float> InsuBoxDevice::getMotorPosition() const
 bool InsuBoxDevice::setEndPlayCompensationUnits(float units)
 {
     if (!std::isfinite(units) || units < 0.0f || units > MAX_ENDPLAY_COMP_UNITS ||
-        (units > 0.0f && Motor::quantizesToZeroSteps(units)))
+        (units > 0.0f && mMotor.quantizesToZeroSteps(units)))
     {
         LOG_ERR("Invalid end-play compensation value: %.4f U (max %.2f U)", static_cast<double>(units),
                 static_cast<double>(MAX_ENDPLAY_COMP_UNITS));
@@ -1096,7 +1096,7 @@ bool InsuBoxDevice::setEndPlayCompensationUnits(float units)
 void InsuBoxDevice::armEndPlayTakeUp()
 {
     mRemainingEndPlayUnits =
-        (mEndPlayCompUnits > 0.0f && !Motor::quantizesToZeroSteps(mEndPlayCompUnits)) ? mEndPlayCompUnits : 0.0f;
+        (mEndPlayCompUnits > 0.0f && !mMotor.quantizesToZeroSteps(mEndPlayCompUnits)) ? mEndPlayCompUnits : 0.0f;
     persistRemainingEndPlay();
 }
 
@@ -1107,7 +1107,7 @@ void InsuBoxDevice::consumeEndPlayTakeUp(float forwardUnits)
         return;
     }
     mRemainingEndPlayUnits = (forwardUnits >= mRemainingEndPlayUnits) ? 0.0f : (mRemainingEndPlayUnits - forwardUnits);
-    if (mRemainingEndPlayUnits > 0.0f && Motor::quantizesToZeroSteps(mRemainingEndPlayUnits))
+    if (mRemainingEndPlayUnits > 0.0f && mMotor.quantizesToZeroSteps(mRemainingEndPlayUnits))
     {
         mRemainingEndPlayUnits = 0.0f;
     }
@@ -1147,7 +1147,7 @@ int InsuBoxDevice::loadEndPlayCb(const char *key, size_t len, settings_read_cb r
         LOG_WRN("Ignoring invalid persisted end-play value");
         return 0;
     }
-    mRemainingEndPlayUnits = Motor::quantizesToZeroSteps(loaded) ? 0.0f : loaded;
+    mRemainingEndPlayUnits = mMotor.quantizesToZeroSteps(loaded) ? 0.0f : loaded;
     return 0;
 }
 

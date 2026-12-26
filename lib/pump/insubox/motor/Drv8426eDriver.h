@@ -30,136 +30,6 @@ struct Drv8426eConfig
     }
 
 /**
- * @brief Low-level pin/PWM/timing/persistence HAL for Drv8426eDriver (enables native_sim unit testing).
- */
-class IDrv8426eHal
-{
-public:
-    using FaultIrqCallback = void (*)(void *ctx);
-
-    /**
-     * @brief Virtual destructor.
-     */
-    virtual ~IDrv8426eHal() = default;
-
-    /**
-     * @brief Initialize hardware peripherals into a safe idle state and register the fault IRQ callback.
-     *
-     * @param onFault ISR callback invoked when `nFAULT` asserts.
-     * @param ctx Opaque pointer passed to @p onFault.
-     * @return 0 on success, or a negative `errno` code on failure.
-     */
-    virtual int init(FaultIrqCallback onFault, void *ctx) = 0;
-
-    /**
-     * @brief Clean up callbacks and return hardware to a safe disabled state.
-     */
-    virtual void deinit() = 0;
-
-    /**
-     * @brief Set H-bridge A phase output (`APH`).
-     *
-     * @param high True to drive high, false to drive low.
-     * @return 0 on success, or a negative `errno` code.
-     */
-    virtual int setAph(bool high) = 0;
-
-    /**
-     * @brief Set H-bridge A enable output (`AEN`).
-     *
-     * @param enabled True to enable bridge A, false to put it in Hi-Z.
-     * @return 0 on success, or a negative `errno` code.
-     */
-    virtual int setAen(bool enabled) = 0;
-
-    /**
-     * @brief Set H-bridge B phase output (`BPH`).
-     *
-     * @param high True to drive high, false to drive low.
-     * @return 0 on success, or a negative `errno` code.
-     */
-    virtual int setBph(bool high) = 0;
-
-    /**
-     * @brief Set H-bridge B enable output (`BEN`).
-     *
-     * @param enabled True to enable bridge B, false to put it in Hi-Z.
-     * @return 0 on success, or a negative `errno` code.
-     */
-    virtual int setBen(bool enabled) = 0;
-
-    /**
-     * @brief Assert or deassert `nSLEEP` (`sleeping=true` pulls `nSLEEP` low).
-     *
-     * @param sleeping True to enter sleep mode, false to wake.
-     * @return 0 on success, or a negative `errno` code.
-     */
-    virtual int setSleep(bool sleeping) = 0;
-
-    /**
-     * @brief Enable or disable the `V_AUX` 12 V motor boost rail (no-op if not wired).
-     *
-     * @param enabled True to enable `V_AUX`, false to disable.
-     * @return 0 on success, or a negative `errno` code.
-     */
-    virtual int setVauxEnable(bool enabled) = 0;
-
-    /**
-     * @brief Configure the VREF PWM output.
-     *
-     * @param periodNs PWM period in nanoseconds.
-     * @param pulseNs Active pulse width in nanoseconds.
-     * @return 0 on success, or a negative `errno` code.
-     */
-    virtual int setVrefPwm(uint32_t periodNs, uint32_t pulseNs) = 0;
-
-    /**
-     * @brief Enable the hardware `nFAULT` interrupt.
-     *
-     * @return 0 on success, or a negative `errno` code.
-     */
-    virtual int enableFaultIrq() = 0;
-
-    /**
-     * @brief Disable the hardware `nFAULT` interrupt.
-     *
-     * @return 0 on success, or a negative `errno` code.
-     */
-    virtual int disableFaultIrq() = 0;
-
-    /**
-     * @brief Read the live hardware `nFAULT` pin state.
-     *
-     * @param faulted Output set to true when `nFAULT` is active (low).
-     * @return 0 on success, or a negative `errno` code.
-     */
-    virtual int readFaultPin(bool &faulted) const = 0;
-
-    /**
-     * @brief Sleep for at least @p delayUs microseconds (thread context only).
-     *
-     * @param delayUs Minimum delay in microseconds.
-     */
-    virtual void sleepUs(uint32_t delayUs) = 0;
-
-    /**
-     * @brief Load the persisted 2-bit electrical phase (0..3) from non-volatile storage.
-     *
-     * @param phase Output phase value on success.
-     * @return 0 if a valid phase was loaded, or a negative `errno` code if absent/failed.
-     */
-    virtual int loadPhase(uint8_t &phase) = 0;
-
-    /**
-     * @brief Persist the 2-bit electrical phase (0..3) to non-volatile storage.
-     *
-     * @param phase Phase index (0..3).
-     * @return 0 on success, or a negative `errno` code.
-     */
-    virtual int savePhase(uint8_t phase) = 0;
-};
-
-/**
  * @brief TI DRV8426E PH/EN stepper driver supporting single-full-step sleep/wake with persisted 2-bit phase.
  */
 class Drv8426eDriver : public IStepperDriver
@@ -184,15 +54,6 @@ public:
      * @param ctx Opaque pointer passed to @p onFault.
      */
     Drv8426eDriver(const Drv8426eConfig &config, FaultHandler onFault, void *ctx);
-
-    /**
-     * @brief Construct a DRV8426E driver with an injected HAL (for unit testing).
-     *
-     * @param hal Hardware abstraction layer implementation.
-     * @param onFault ISR callback invoked when `nFAULT` asserts.
-     * @param ctx Opaque pointer passed to @p onFault.
-     */
-    Drv8426eDriver(IDrv8426eHal &hal, FaultHandler onFault, void *ctx);
 
     /**
      * @brief Destroy the driver and place hardware in a safe disabled state.
@@ -221,48 +82,16 @@ public:
     uint8_t currentPhase() const;
 
 private:
-    class ZephyrHal final : public IDrv8426eHal
+    struct FaultCallback
     {
-    public:
-        explicit ZephyrHal(const Drv8426eConfig &config);
-
-        int init(FaultIrqCallback onFault, void *ctx) override;
-        void deinit() override;
-        int setAph(bool high) override;
-        int setAen(bool enabled) override;
-        int setBph(bool high) override;
-        int setBen(bool enabled) override;
-        int setSleep(bool sleeping) override;
-        int setVauxEnable(bool enabled) override;
-        int setVrefPwm(uint32_t periodNs, uint32_t pulseNs) override;
-        int enableFaultIrq() override;
-        int disableFaultIrq() override;
-        int readFaultPin(bool &faulted) const override;
-        void sleepUs(uint32_t delayUs) override;
-        int loadPhase(uint8_t &phase) override;
-        int savePhase(uint8_t phase) override;
-
-    private:
-        struct FaultCallback
-        {
-            ZephyrHal *hal;
-            struct gpio_callback cb;
-        };
-
-        const Drv8426eConfig mConfig;
-        FaultIrqCallback mOnFault = nullptr;
-        void *mFaultCtx = nullptr;
-        FaultCallback mFaultCb = {};
-        bool mInitialized = false;
-
-        bool checkDevicesReady() const;
-        static void faultIrqHandler(const struct device *port, struct gpio_callback *cb, gpio_port_pins_t pins);
+        Drv8426eDriver *driver;
+        struct gpio_callback cb;
     };
 
-    ZephyrHal mOwnedHal;
-    IDrv8426eHal &mHal;
+    const Drv8426eConfig mConfig;
     FaultHandler mOnFault = nullptr;
     void *mFaultCtx = nullptr;
+    FaultCallback mFaultCb = {};
     bool mReady = false;
     bool mAwake = false;
     bool mForward = true;
@@ -270,10 +99,15 @@ private:
     uint8_t mPersistedPhase = 0U;
     std::atomic<bool> mFaultLatched{false};
 
-    void initCommon();
+    bool checkDevicesReady() const;
+    int configureSafeIdleState();
     int applyPhasePins(uint8_t phase);
+    int setVauxEnable(bool enabled);
+    void loadPersistedPhase();
+    void savePersistedPhaseIfChanged();
     void latchAndNotifyFault();
-    static void halFaultAdapter(void *ctx);
+
+    static void faultIrqHandler(const struct device *port, struct gpio_callback *cb, gpio_port_pins_t pins);
 };
 
 #endif // DRV8426E_DRIVER_H

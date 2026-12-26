@@ -7,6 +7,7 @@ project(tst)
 
 set(SOURCES
     src/main.cpp
+    mocks/MockGpio.cpp
     ../../../lib/pump/insubox/motor/Drv8426eDriver.cpp
     tst_PosSensorMath.cpp
     tst_Motor.cpp
@@ -18,6 +19,9 @@ set(SOURCES
     tst_PumpService.cpp
 )
 
-target_include_directories(app PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../../../lib/pump/insubox/motor)
+target_include_directories(app PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/fakeInclude
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../../lib/pump/insubox/motor
+)
 target_sources(app PRIVATE ${SOURCES})
 target_link_libraries(app PUBLIC gtest_main gmock_main)

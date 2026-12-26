@@ -70,14 +70,6 @@ namespace
     // Also covers DRV8428/DRV8426E t_WAKE (1.2 ms), H-bridge enable (~100 us), and EN/nFAULT RC (10 us).
     constexpr int DRIVER_SETTLE_TIME_MS = 25;
 
-    // Default full-step alignment multiple when queried statically (1 for PH/EN DRV8426E with
-    // persisted phase, 4 for STEP/DIR DRV8428 whose internal indexer resets on nSLEEP=0).
-#ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_DRV8426E
-    constexpr uint32_t DEFAULT_STEP_ALIGNMENT = 1U;
-#else
-    constexpr uint32_t DEFAULT_STEP_ALIGNMENT = 4U;
-#endif
-    static_assert(DEFAULT_STEP_ALIGNMENT > 0U, "Default step alignment must be positive");
     static_assert(INTERVAL_MAX_NS > INTERVAL_MIN_NS, "INTERVAL_MAX_NS must exceed INTERVAL_MIN_NS");
 
     int32_t unitsToAlignedStepsWithAlignment(float units, uint32_t alignment)
@@ -351,22 +343,13 @@ int32_t Motor::unitsToAlignedSteps(float units) const
     return unitsToAlignedStepsWithAlignment(units, mDriver.stepAlignment());
 }
 
-bool Motor::quantizesToZero(float units) const
+bool Motor::quantizesToZeroSteps(float units) const
 {
     if (!std::isfinite(units))
     {
         return true;
     }
     return unitsToAlignedSteps(units) == 0;
-}
-
-bool Motor::quantizesToZeroSteps(float units)
-{
-    if (!std::isfinite(units))
-    {
-        return true;
-    }
-    return unitsToAlignedStepsWithAlignment(units, DEFAULT_STEP_ALIGNMENT) == 0;
 }
 
 int Motor::startMove(int32_t steps, bool absolute, uint8_t speed, uint8_t powerPct)
