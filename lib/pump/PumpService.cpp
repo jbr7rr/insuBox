@@ -67,7 +67,7 @@ PumpService::PumpService(EventDispatcher &dispatcher, IPumpDevice &pumpDevice, I
     mCommandWork.service = this;
     k_work_init(&mCommandWork.work, [](struct k_work *work) {
         auto *container = CONTAINER_OF(work, CommandWorkContainer, work);
-        container->service->drainCommands();
+        container->service->processQueuedCommands();
     });
 
     mUsbWork.service = this;
@@ -132,7 +132,7 @@ void PumpService::enqueueCommand(const ServiceCommand &cmd)
     }
 }
 
-void PumpService::drainCommands()
+void PumpService::processQueuedCommands()
 {
     ServiceCommand cmd{};
     for (size_t i = 0U; i < COMMAND_QUEUE_DEPTH; ++i)
@@ -325,6 +325,9 @@ PumpService::ClockSyncSideEffects PumpService::syncPumpClockLocked(time_t now)
     if (sync.shiftDeltaSec != 0)
     {
         (void)mLedger.shiftDeliveryTimestamps(sync.shiftDeltaSec, now);
+        // Re-anchor basal accrual on any detected wall-clock correction (even below the latch threshold)
+        // so forward time corrections never integrate jumped wall-clock time as extra basal.
+        mBasalScheduler.resetAnchor();
     }
     if (sync.jumpLatched)
     {

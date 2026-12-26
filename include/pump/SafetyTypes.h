@@ -50,10 +50,11 @@ struct SafetyDecision
 
 struct SafetyLimits
 {
-    // Compile-time hard clinical ceilings (cannot be exceeded by runtime config)
-    static constexpr float HARD_MAX_SINGLE_BOLUS_U = 25.0f;
-    static constexpr float HARD_MAX_BASAL_RATE_UPH = 15.0f;
-    static constexpr float HARD_MAX_HOURLY_DELIVERY_U = 35.0f;
+    // Compile-time hard clinical ceilings (max of AAPS insulin-resistant/pregnant ceilings;
+    // cannot be exceeded by runtime config; per-patient-type profiles tracked in a follow-up issue)
+    static constexpr float HARD_MAX_SINGLE_BOLUS_U = 60.0f;
+    static constexpr float HARD_MAX_BASAL_RATE_UPH = 25.0f;
+    static constexpr float HARD_MAX_HOURLY_DELIVERY_U = 85.0f;
     static constexpr int64_t MIN_CLOCK_JUMP_SEC = 60;
     static constexpr int64_t MAX_CLOCK_JUMP_SEC = 3600;
 

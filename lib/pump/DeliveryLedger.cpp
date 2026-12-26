@@ -13,19 +13,8 @@ LOG_MODULE_REGISTER(ib_delivery_ledger);
 namespace
 {
     constexpr uint32_t LEDGER_MAGIC = 0x49424C32U; // "IBL2"
-    constexpr uint16_t LEDGER_VERSION_V2 = 2U;
-    constexpr uint16_t LEDGER_VERSION = 3U; // Bump whenever any persisted struct layout changes
+    constexpr uint16_t LEDGER_VERSION = 1U;        // Bump whenever any persisted struct layout changes
     constexpr float HALL_DISCREPANCY_TOLERANCE_U = 0.05f;
-
-    struct SafetyLimitsV2
-    {
-        float maxSingleBolusUnits;
-        float maxBasalRateUph;
-        float maxHourlyDeliveryUnits;
-        float maxIobUnits;
-        uint16_t insulinActionTimeMinutes;
-        int64_t maxClockJumpSec;
-    };
 
     constexpr char KEY_LIMITS[] = "limits";
     constexpr char KEY_BASAL[] = "basal";
@@ -78,14 +67,6 @@ namespace
         std::array<LedgerLogEntry, DeliveryLedger::MAX_LOG_ENTRIES> entries;
     };
 
-    static_assert(sizeof(VersionedBlob<SafetyLimits>) <= 2048U, "SafetyLimits exceeds scratch");
-    static_assert(sizeof(VersionedBlob<BasalProfile>) <= 2048U, "BasalProfile exceeds scratch");
-    static_assert(sizeof(VersionedBlob<PlungerState>) <= 2048U, "PlungerState exceeds scratch");
-    static_assert(sizeof(VersionedBlob<InFlightDelivery>) <= 2048U, "InFlight exceeds scratch");
-    static_assert(sizeof(VersionedBlob<HistoryBlob>) <= 2048U, "HistoryBlob exceeds scratch");
-    static_assert(sizeof(VersionedBlob<LogBlob>) <= 2048U, "LogBlob exceeds scratch");
-    static_assert(2048U <= IStorage::MAX_BLOB_BYTES, "Scratch exceeds NVS sector limit");
-
     template <typename T>
     int writeVersionedToScratch(IStorage &storage, uint8_t *scratch, size_t scratchSize, const char *key,
                                 const T &payload)
@@ -122,7 +103,7 @@ namespace
             LOG_ERR("Storage read failed for key %s (rc=%d len=%zu)", key, rc, actualLen);
             return BlobStatus::ERROR;
         }
-        if (blob->magic != LEDGER_MAGIC || (blob->version != LEDGER_VERSION && blob->version != LEDGER_VERSION_V2))
+        if (blob->magic != LEDGER_MAGIC || blob->version != LEDGER_VERSION)
         {
             LOG_ERR("Corrupted or incompatible blob for key %s (version=%u)", key,
                     static_cast<unsigned>(blob->version));
@@ -131,55 +112,18 @@ namespace
         outPayload = blob->payload;
         return BlobStatus::OK;
     }
-
-    BlobStatus readSafetyLimitsWithMigration(IStorage &storage, uint8_t *scratch, size_t scratchSize,
-                                             SafetyLimits &outLimits, bool &migrated)
-    {
-        migrated = false;
-        size_t actualLen = 0U;
-        const int rc = storage.read(KEY_LIMITS, scratch, scratchSize, actualLen);
-        if (rc == -ENOENT)
-        {
-            return BlobStatus::NOT_FOUND;
-        }
-        if (rc != 0 || actualLen < sizeof(uint32_t) + sizeof(uint16_t) * 2U)
-        {
-            LOG_ERR("Storage read failed for key %s (rc=%d len=%zu)", KEY_LIMITS, rc, actualLen);
-            return BlobStatus::ERROR;
-        }
-
-        const auto *v3 = reinterpret_cast<const VersionedBlob<SafetyLimits> *>(scratch);
-        if (v3->magic != LEDGER_MAGIC)
-        {
-            LOG_ERR("Corrupted magic for key %s", KEY_LIMITS);
-            return BlobStatus::ERROR;
-        }
-
-        if (v3->version == LEDGER_VERSION && actualLen == sizeof(VersionedBlob<SafetyLimits>))
-        {
-            outLimits = v3->payload;
-            return BlobStatus::OK;
-        }
-
-        if (v3->version == LEDGER_VERSION_V2 && actualLen == sizeof(VersionedBlob<SafetyLimitsV2>))
-        {
-            const auto *v2 = reinterpret_cast<const VersionedBlob<SafetyLimitsV2> *>(scratch);
-            outLimits = SafetyLimits{};
-            outLimits.maxSingleBolusUnits = v2->payload.maxSingleBolusUnits;
-            outLimits.maxBasalRateUph = v2->payload.maxBasalRateUph;
-            outLimits.maxHourlyDeliveryUnits = v2->payload.maxHourlyDeliveryUnits;
-            outLimits.maxClockJumpSec = v2->payload.maxClockJumpSec;
-            migrated = true;
-            return BlobStatus::OK;
-        }
-
-        LOG_ERR("Incompatible SafetyLimits blob (version=%u len=%zu)", static_cast<unsigned>(v3->version), actualLen);
-        return BlobStatus::ERROR;
-    }
 } // namespace
 
 DeliveryLedger::DeliveryLedger(IStorage &storage) : mStorage(storage)
 {
+    static_assert(sizeof(VersionedBlob<SafetyLimits>) <= SCRATCH_BUFFER_BYTES, "SafetyLimits exceeds scratch");
+    static_assert(sizeof(VersionedBlob<BasalProfile>) <= SCRATCH_BUFFER_BYTES, "BasalProfile exceeds scratch");
+    static_assert(sizeof(VersionedBlob<PlungerState>) <= SCRATCH_BUFFER_BYTES, "PlungerState exceeds scratch");
+    static_assert(sizeof(VersionedBlob<InFlightDelivery>) <= SCRATCH_BUFFER_BYTES, "InFlight exceeds scratch");
+    static_assert(sizeof(VersionedBlob<HistoryBlob>) <= SCRATCH_BUFFER_BYTES, "HistoryBlob exceeds scratch");
+    static_assert(sizeof(VersionedBlob<LogBlob>) <= SCRATCH_BUFFER_BYTES, "LogBlob exceeds scratch");
+    static_assert(SCRATCH_BUFFER_BYTES <= IStorage::MAX_BLOB_BYTES, "Scratch exceeds NVS sector limit");
+
     mBasalProfile.segmentCount = 1U;
     mBasalProfile.segments[0] = BasalSegment{0U, 0.0f};
 }
@@ -204,17 +148,11 @@ int DeliveryLedger::loadAllState()
     mBasalProfileClampedOnInit = false;
 
     SafetyLimits loadedLimits{};
-    bool migratedLimits = false;
     const BlobStatus limStatus =
-        readSafetyLimitsWithMigration(mStorage, mScratch, sizeof(mScratch), loadedLimits, migratedLimits);
+        readVersionedFromScratch(mStorage, mScratch, sizeof(mScratch), KEY_LIMITS, loadedLimits);
     if (limStatus == BlobStatus::OK && loadedLimits.isValid())
     {
         mLimits = loadedLimits;
-        if (migratedLimits)
-        {
-            LOG_WRN("Migrated SafetyLimits from schema v2 to v%u", static_cast<unsigned>(LEDGER_VERSION));
-            (void)writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), KEY_LIMITS, mLimits);
-        }
     }
     else if (limStatus != BlobStatus::NOT_FOUND)
     {
@@ -293,23 +231,23 @@ bool DeliveryLedger::loadHistoryAndLog()
     const int histRc = mStorage.read(KEY_HISTORY, histBlob, sizeof(VersionedBlob<HistoryBlob>), histLen);
     if (histRc == 0)
     {
-        const HistoryBlob &h = histBlob->payload;
+        const HistoryBlob &history = histBlob->payload;
         if (histLen == sizeof(VersionedBlob<HistoryBlob>) && histBlob->magic == LEDGER_MAGIC &&
-            (histBlob->version == LEDGER_VERSION || histBlob->version == LEDGER_VERSION_V2) &&
-            h.bolusCount <= MAX_RECENT_BOLUSES && h.bolusHead < MAX_RECENT_BOLUSES &&
-            h.basalCount <= MAX_BASAL_BUCKETS && h.basalHead < MAX_BASAL_BUCKETS &&
-            std::isfinite(h.totalConfirmedUnits) && h.totalConfirmedUnits >= 0.0f && h.nextDeliveryId >= 1U)
+            histBlob->version == LEDGER_VERSION && history.bolusCount <= MAX_RECENT_BOLUSES &&
+            history.bolusHead < MAX_RECENT_BOLUSES && history.basalCount <= MAX_BASAL_BUCKETS &&
+            history.basalHead < MAX_BASAL_BUCKETS && std::isfinite(history.totalConfirmedUnits) &&
+            history.totalConfirmedUnits >= 0.0f && history.nextDeliveryId >= 1U)
         {
-            mTotalConfirmedUnits = h.totalConfirmedUnits;
-            mNextDeliveryId = h.nextDeliveryId;
-            mLastCommittedDeliveryId = h.lastCommittedDeliveryId;
-            mPersistedCommittedDeliveryId = h.lastCommittedDeliveryId;
-            mBolusHead = h.bolusHead;
-            mBolusCount = h.bolusCount;
-            mRecentBoluses = h.boluses;
-            mBasalBucketHead = h.basalHead;
-            mBasalBucketCount = h.basalCount;
-            mBasalBuckets = h.basalBuckets;
+            mTotalConfirmedUnits = history.totalConfirmedUnits;
+            mNextDeliveryId = history.nextDeliveryId;
+            mLastCommittedDeliveryId = history.lastCommittedDeliveryId;
+            mPersistedCommittedDeliveryId = history.lastCommittedDeliveryId;
+            mBolusHead = history.bolusHead;
+            mBolusCount = history.bolusCount;
+            mRecentBoluses = history.boluses;
+            mBasalBucketHead = history.basalHead;
+            mBasalBucketCount = history.basalCount;
+            mBasalBuckets = history.basalBuckets;
         }
         else
         {
@@ -328,15 +266,15 @@ bool DeliveryLedger::loadHistoryAndLog()
     const int logRc = mStorage.read(KEY_LOG, logBlob, sizeof(VersionedBlob<LogBlob>), logLen);
     if (logRc == 0)
     {
-        const LogBlob &l = logBlob->payload;
+        const LogBlob &log = logBlob->payload;
         if (logLen == sizeof(VersionedBlob<LogBlob>) && logBlob->magic == LEDGER_MAGIC &&
-            (logBlob->version == LEDGER_VERSION || logBlob->version == LEDGER_VERSION_V2) &&
-            l.count <= MAX_LOG_ENTRIES && l.head < MAX_LOG_ENTRIES && l.nextSequence >= 1U)
+            logBlob->version == LEDGER_VERSION && log.count <= MAX_LOG_ENTRIES && log.head < MAX_LOG_ENTRIES &&
+            log.nextSequence >= 1U)
         {
-            mNextSequence = l.nextSequence;
-            mLogHead = l.head;
-            mLogCount = l.count;
-            mLogRing = l.entries;
+            mNextSequence = log.nextSequence;
+            mLogHead = log.head;
+            mLogCount = log.count;
+            mLogRing = log.entries;
         }
         else
         {

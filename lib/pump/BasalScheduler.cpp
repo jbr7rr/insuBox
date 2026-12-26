@@ -157,11 +157,11 @@ float BasalScheduler::getEffectiveRateAt(time_t timestamp, float maxBasalRateUph
     return std::min(rawRate, maxBasalRateUph);
 }
 
-time_t BasalScheduler::nextBoundaryAfter(time_t t) const
+time_t BasalScheduler::nextBoundaryAfter(time_t timestamp) const
 {
-    const int64_t tSec = static_cast<int64_t>(t);
-    const int64_t dayStart = tSec - (tSec % SECONDS_PER_DAY);
-    const int64_t secOfDay = tSec - dayStart;
+    const int64_t cursorSec = static_cast<int64_t>(timestamp);
+    const int64_t dayStart = cursorSec - (cursorSec % SECONDS_PER_DAY);
+    const int64_t secOfDay = cursorSec - dayStart;
     int64_t nextBoundary = dayStart + SECONDS_PER_DAY; // Midnight rollover boundary
 
     for (uint8_t i = 0U; i < mProfile.segmentCount; ++i)
@@ -174,9 +174,18 @@ time_t BasalScheduler::nextBoundaryAfter(time_t t) const
         }
     }
 
-    if (mTbr.active && static_cast<int64_t>(mTbr.endTimestamp) > tSec)
+    if (mTbr.active)
     {
-        nextBoundary = std::min(nextBoundary, static_cast<int64_t>(mTbr.endTimestamp));
+        const int64_t tbrStartSec = static_cast<int64_t>(mTbr.startTimestamp);
+        const int64_t tbrEndSec = static_cast<int64_t>(mTbr.endTimestamp);
+        if (tbrStartSec > cursorSec)
+        {
+            nextBoundary = std::min(nextBoundary, tbrStartSec);
+        }
+        if (tbrEndSec > cursorSec)
+        {
+            nextBoundary = std::min(nextBoundary, tbrEndSec);
+        }
     }
 
     return static_cast<time_t>(nextBoundary);

@@ -15,9 +15,6 @@
 class PumpService : public IPumpDeviceCallback
 {
 public:
-    static constexpr int32_t BASAL_TICK_INTERVAL_SEC = 60;
-    static constexpr size_t COMMAND_QUEUE_DEPTH = 8U;
-
     explicit PumpService(EventDispatcher &dispatcher);
     PumpService(EventDispatcher &dispatcher, IPumpDevice &pumpDevice);
     PumpService(EventDispatcher &dispatcher, IPumpDevice &pumpDevice, IStorage &storage, IClock &clock);
@@ -47,10 +44,13 @@ public:
     }
 
 protected:
+    static constexpr size_t COMMAND_QUEUE_DEPTH = 8U;
+
     void pumpStatusUpdate(const PumpStatus &status) override;
     void bolusProgressUpdate(const BolusProgressUpdate &update) override;
 
 private:
+    static constexpr int32_t BASAL_TICK_INTERVAL_SEC = 60;
     enum class CommandType : uint8_t
     {
         BOLUS_REQUEST = 0U,
@@ -91,7 +91,7 @@ private:
 
     void subscribeEvents();
     void enqueueCommand(const ServiceCommand &cmd);
-    void drainCommands();
+    void processQueuedCommands();
     void dispatchCommand(const ServiceCommand &cmd);
 
     struct ClockSyncSideEffects

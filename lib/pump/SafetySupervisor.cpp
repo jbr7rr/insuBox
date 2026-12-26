@@ -128,9 +128,9 @@ ClockSyncResult SafetySupervisor::syncClock(time_t now)
         return result;
     }
 
-    if (mMinValidTimestamp > 0 && now < mMinValidTimestamp)
+    if (now < MIN_PLAUSIBLE_EPOCH || (mMinValidTimestamp > 0 && now < mMinValidTimestamp))
     {
-        // Post-reboot unsynced clock (e.g. 1970 epoch): do not latch or poison mLastSeenTimestamp
+        // Unsynced RTC (e.g. 1970 epoch on fresh boot or post-reboot): do not latch or poison mLastSeenTimestamp
         return result;
     }
 
@@ -168,9 +168,9 @@ SafetyDecision SafetySupervisor::checkClockAndTimestamp(time_t now)
         return reject(SafetyRejectReason::CLOCK_JUMP, AnnunciationType::DATE_TIME_ISSUE);
     }
 
-    if (mLastSeenTimestamp <= 0 && mMinValidTimestamp > 0 && now < mMinValidTimestamp)
+    if (mLastSeenTimestamp <= 0 && (now < MIN_PLAUSIBLE_EPOCH || (mMinValidTimestamp > 0 && now < mMinValidTimestamp)))
     {
-        // Post-reboot unsynced clock (e.g. 1970 epoch): reject without latching so normal time sync unblocks
+        // Unsynced clock (e.g. 1970 epoch on fresh boot or post-reboot): reject without latching so CTS sync unblocks
         return reject(SafetyRejectReason::CLOCK_JUMP, AnnunciationType::DATE_TIME_ISSUE);
     }
 

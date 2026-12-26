@@ -267,7 +267,7 @@ TEST_F(SafetySupervisorTest, CoversRemainingBranchesForBasalMicroBolusTbrAndProf
     InMemoryStorage freshStorage;
     DeliveryLedger freshLedger(freshStorage);
     ASSERT_EQ(freshLedger.init(), 0);
-    FakeClock backClock{1000, 100};
+    FakeClock backClock{1700000000, 100};
     SafetySupervisor freshSup(backClock, freshLedger);
     freshSup.setReservoirState(true, true, 50.0f);
     freshSup.setPrimed(true);

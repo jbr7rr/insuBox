@@ -393,46 +393,6 @@ TEST(DeliveryLedgerTest, CorruptLogResetsCleanlyAndProfileAboveLimitClampsAtBoot
     EXPECT_EQ(rebooted.getLogCount(), 0U);
 }
 
-TEST(DeliveryLedgerTest, LegacyV2SafetyLimitsMigratesToV3WithoutLockout)
-{
-    struct LegacyLimitsV2
-    {
-        float maxSingleBolusUnits;
-        float maxBasalRateUph;
-        float maxHourlyDeliveryUnits;
-        float maxIobUnits;
-        uint16_t insulinActionTimeMinutes;
-        int64_t maxClockJumpSec;
-    };
-    struct LegacyBlobV2
-    {
-        uint32_t magic;
-        uint16_t version;
-        uint16_t reserved;
-        LegacyLimitsV2 payload;
-    };
-
-    LegacyBlobV2 blob{};
-    blob.magic = 0x49424C32U;
-    blob.version = 2U;
-    blob.payload.maxSingleBolusUnits = 11.0f;
-    blob.payload.maxBasalRateUph = 3.5f;
-    blob.payload.maxHourlyDeliveryUnits = 16.0f;
-    blob.payload.maxIobUnits = 18.0f;
-    blob.payload.insulinActionTimeMinutes = 180U;
-    blob.payload.maxClockJumpSec = 450;
-
-    InMemoryStorage storage;
-    ASSERT_EQ(storage.write("limits", &blob, sizeof(blob)), 0);
-
-    DeliveryLedger ledger(storage);
-    ASSERT_EQ(ledger.init(), 0);
-    EXPECT_FLOAT_EQ(ledger.getSafetyLimits().maxSingleBolusUnits, 11.0f);
-    EXPECT_FLOAT_EQ(ledger.getSafetyLimits().maxBasalRateUph, 3.5f);
-    EXPECT_FLOAT_EQ(ledger.getSafetyLimits().maxHourlyDeliveryUnits, 16.0f);
-    EXPECT_EQ(ledger.getSafetyLimits().maxClockJumpSec, 450);
-}
-
 TEST(DeliveryLedgerTest, ResetCorruptedStateOnlyResetsCorruptKeysAndPreservesHealthyLimitsAndLog)
 {
     InMemoryStorage storage;

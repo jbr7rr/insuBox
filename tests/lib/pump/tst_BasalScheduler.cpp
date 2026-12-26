@@ -180,3 +180,23 @@ TEST(BasalSchedulerTest, BackwardClockJumpCancelsActiveTbr)
     // Advancing back to original t0 must run scheduled basal (0.5 U/h), not the canceled 3.0 U/h TBR
     EXPECT_FLOAT_EQ(scheduler.getEffectiveRateAt(t0 + 60, 5.0f), 0.5f);
 }
+
+TEST(BasalSchedulerTest, ZeroRateTbrStartingBetweenTicksPreventsOldRateDelivery)
+{
+    // arrange
+    BasalScheduler scheduler;
+    BasalProfile profile{};
+    profile.segmentCount = 1U;
+    profile.segments[0] = BasalSegment{0U, 3.0f};
+    ASSERT_TRUE(scheduler.setProfile(profile));
+    const time_t anchorTs = DAY_ZERO + 8 * 3600;
+    (void)scheduler.tick(anchorTs);
+
+    // act: start 0 U/h TBR 1 second after anchor, then tick at +60 s
+    ASSERT_TRUE(scheduler.startTbr(0.0f, 30U, anchorTs + 1, 5.0f));
+    const BasalTickResult result = scheduler.tick(anchorTs + 60, 5.0f);
+
+    // assert: only 1 s accrued at 3 U/h (0.00083 U < 0.05 U step), so nothing is delivered
+    EXPECT_FLOAT_EQ(result.unitsToDeliver, 0.0f);
+    EXPECT_LT(scheduler.getAccumulatedUnits(), 0.01f);
+}

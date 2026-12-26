@@ -16,6 +16,7 @@ namespace
     class TestablePumpService : public PumpService
     {
     public:
+        using PumpService::COMMAND_QUEUE_DEPTH;
         using PumpService::PumpService;
 
         void emitStatus(const PumpStatus &status)
@@ -616,7 +617,7 @@ TEST(PumpServiceQueueFullTest, FullCommandQueueEmitsRejectionAndNeverDropsUsbInt
     ASSERT_EQ(k_sem_take(&started, K_MSEC(500)), 0);
 
     // Fill all 8 slots, then send a 9th BolusRequest (must immediately reject with PUMP_BUSY)
-    for (size_t i = 0U; i < PumpService::COMMAND_QUEUE_DEPTH; ++i)
+    for (size_t i = 0U; i < TestablePumpService::COMMAND_QUEUE_DEPTH; ++i)
     {
         disp.dispatch(ClockJumpAcknowledge{});
     }
@@ -819,4 +820,66 @@ TEST_F(PumpServiceTest, SafetyAlarmsAreLoggedToLedger)
     ASSERT_TRUE(mService.getDeliveryLedger().getLogEntry(afterCount - 1U, entry));
     EXPECT_EQ(entry.type, LedgerEventType::ALARM);
     EXPECT_EQ(entry.code, static_cast<uint16_t>(AnnunciationType::MAX_DELIVERY));
+}
+
+TEST_F(PumpServiceTest, SmallForwardTimeCorrectionDoesNotOverDeliverBasal)
+{
+    // arrange
+    makePumpReady(150.0f);
+    BasalProfile profile{};
+    profile.segmentCount = 1U;
+    profile.segments[0] = BasalSegment{0U, 3.0f};
+    dispatchAndFlush(BasalProfileUpdate{profile});
+    mService.tickBasal(); // anchor at current wall time
+
+    // act: advance monotonic uptime by 60 s, but wall clock by +360 s (+5 min CTS shift, below 600 s latch threshold)
+    mClock.advance(60);
+    mClock.jumpWallClock(300);
+    // StrictMock mMockDevice has no expected onBolusRequest call -> must NOT deliver 0.30 U catch-up basal
+    mService.tickBasal();
+
+    // assert: no clock jump latched, basal re-anchored cleanly, and next real 60 s delivers exactly 0.05 U
+    EXPECT_FALSE(mService.getSafetySupervisor().isClockJumpLatched());
+    mClock.advance(60);
+    EXPECT_CALL(mMockDevice, onBolusRequest(::testing::FloatNear(0.05f, 1e-4f), mClock.now())).Times(1);
+    mService.tickBasal();
+}
+
+TEST_F(PumpServiceTest, FirstCtsTimeSyncAfterIdleEpochTickDoesNotLockOutTherapy)
+{
+    // arrange: fresh pump with empty history starts on unsynced 1970 RTC
+    EventDispatcher dispatcher;
+    StrictMock<MockPumpDevice> device;
+    InMemoryStorage storage;
+    FakeClock clock{10, 10};
+    TestablePumpService service(dispatcher, device, storage, clock);
+    std::vector<SafetyRejectionEvent> rejections;
+    dispatcher.subscribe<SafetyRejectionEvent>([&](const SafetyRejectionEvent &ev) { rejections.push_back(ev); });
+    EXPECT_CALL(device, init()).Times(1);
+    service.init();
+
+    PumpStatus ready{};
+    ready.reservoirAttached = true;
+    ready.reservoirLevel = SFloat(150.0f);
+    ready.operationalState = OperationalState::READY;
+    ready.primed = true;
+    service.emitStatus(ready);
+
+    // act: idle basal tick runs at unsynced epoch time, then therapy attempt before CTS sync is rejected without latch
+    clock.advance(60);
+    service.tickBasal();
+    dispatcher.dispatch(BolusRequest{1.0f, clock.now()});
+    service.flushCommands();
+    ASSERT_FALSE(rejections.empty());
+    EXPECT_EQ(rejections.back().reason, SafetyRejectReason::CLOCK_JUMP);
+    EXPECT_FALSE(service.getSafetySupervisor().isClockJumpLatched());
+
+    // act: BLE CTS syncs real wall clock for the first time
+    clock.set(1700006400 + 8 * 3600);
+    EXPECT_CALL(device, onBolusRequest(1.0f, clock.now())).Times(1);
+    dispatcher.dispatch(BolusRequest{1.0f, clock.now()});
+    service.flushCommands();
+
+    // assert: therapy succeeds immediately with no false CLOCK_JUMP lockout
+    EXPECT_FALSE(service.getSafetySupervisor().isClockJumpLatched());
 }

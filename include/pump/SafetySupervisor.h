@@ -85,6 +85,8 @@ public:
 private:
     static constexpr int64_t ONE_HOUR_SECONDS = 3600;
     static constexpr int64_t BACKWARD_SYNC_TOLERANCE_SEC = 60;
+    static constexpr time_t MIN_PLAUSIBLE_EPOCH =
+        1672531200; // 2023-01-01 00:00:00 UTC (distinguishes unsynced 1970 RTC)
     static constexpr float VOLUME_EPSILON_U = 1e-4f;
 
     SafetyDecision checkClockAndTimestamp(time_t now);

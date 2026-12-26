@@ -57,7 +57,19 @@ public:
      */
     void refundUnits(float units, float maxCarryoverUnits = MAX_BUSY_CARRYOVER_UNITS);
 
+    /**
+     * @brief Look up the scheduled basal profile rate at a given UTC timestamp (read-only query).
+     * @param timestamp UTC Unix timestamp in seconds.
+     * @return Scheduled basal rate in U/h, or 0.0f if @p timestamp is invalid or no profile is set.
+     */
     float getScheduledRateAt(time_t timestamp) const;
+
+    /**
+     * @brief Look up the effective basal rate at a given UTC timestamp, accounting for an active TBR and safety cap.
+     * @param timestamp UTC Unix timestamp in seconds.
+     * @param maxBasalRateUph Upper safety clamp in U/h.
+     * @return Effective basal rate in U/h clamped to @p maxBasalRateUph, or 0.0f on invalid input.
+     */
     float getEffectiveRateAt(time_t timestamp, float maxBasalRateUph = SafetyLimits::HARD_MAX_BASAL_RATE_UPH) const;
     float getAccumulatedUnits() const
     {
@@ -73,7 +85,7 @@ public:
 
 private:
     static uint16_t minuteOfDayFromTimestamp(time_t timestamp);
-    time_t nextBoundaryAfter(time_t t) const;
+    time_t nextBoundaryAfter(time_t timestamp) const;
 
     BasalProfile mProfile{};
     TempBasalRate mTbr{};

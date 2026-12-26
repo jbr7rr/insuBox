@@ -97,6 +97,7 @@ west twister -T tests/lib/<module_name> --integration --clobber-output
 ```
 
 - Tests live in `tests/lib/<module>/` and link `gtest_main` / `gmock_main`.
+- Structure unit tests using the Arrange / Act / Assert template (`// arrange`, `// act`, `// assert`).
 - Mocks live in `tests/lib/<module>/mocks/` (e.g., `tests/lib/hmi/mocks/`).
 - Standard fixture pattern (see `tests/lib/hmi/tst_HmiService.cpp`):
 
@@ -123,10 +124,11 @@ HmiService mHmiService{mEventDispatcher, mMockHmiDevice};
 
 - **Formatting**: All C/C++ code must be formatted with `clang-format` using `.clang-format` (Allman braces, 4-space indent, 120-column limit). CI enforces formatting.
 - **Naming**:
-  - `lowerCamelCase`: variables and functions
+  - `lowerCamelCase`: variables and functions (avoid single-letter variable names except loop indices like `i`)
   - `mLowerCamelCase`: class member variables (e.g., `mDispatcher`, `mPumpDevice`)
   - `UpperCamelCase`: structs, classes, and interfaces (`I`-prefixed for abstract interfaces, e.g., `IPumpDevice`)
   - `MACRO_CASE`: macros and constants (including `constexpr`)
+- **Documentation**: Add full Doxygen comments (`@brief`, `@param`, `@return`) to all public functions in headers.
 - **Data types**:
   - Use `SFloat` (`include/utils/sfloat.h`) for IEEE-11073 16-bit floating-point values.
   - Use `std::optional<T>` for potentially absent values.
