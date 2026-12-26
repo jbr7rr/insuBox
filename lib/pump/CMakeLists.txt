@@ -16,4 +16,8 @@ zephyr_library_sources_ifdef(CONFIG_IB_PUMP_INSUBOX_MOTOR_DRV8428
     insubox/motor/Drv8428Driver.cpp
     insubox/motor/CounterStepTimer.cpp
 )
+zephyr_library_sources_ifdef(CONFIG_IB_PUMP_INSUBOX_MOTOR_DRV8426E
+    insubox/motor/Drv8426eDriver.cpp
+    insubox/motor/CounterStepTimer.cpp
+)
 zephyr_library_sources_ifdef(CONFIG_IB_PUMP_VIRTUAL VirtualPumpDevice.cpp)

@@ -3,6 +3,9 @@
 #ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_DRV8428
 #include "CounterStepTimer.h"
 #include "Drv8428Driver.h"
+#elif defined(CONFIG_IB_PUMP_INSUBOX_MOTOR_DRV8426E)
+#include "CounterStepTimer.h"
+#include "Drv8426eDriver.h"
 #endif
 
 #include <cmath>
@@ -48,31 +51,46 @@ namespace
     constexpr uint32_t RAMP_MAX_STEPS = 160U * MICRO_STEP_VALUE;
     constexpr uint64_t MILLIHERTZ_PER_NS_NUMERATOR = 1000000000000ULL;
 
-    // 100 kHz VREF PWM; 100% rated power corresponds to 41% duty cycle (4100 ns pulse).
-    // DRV8428 Full-Step mode drives both coils at 70.7% * IFS, so IFS = 225.5 mA yields ~160 mA/phase.
+    // 100 kHz VREF PWM; rated duty per-mille is queried from the active IStepperDriver
+    // (410 per-mille / 41.0% on DRV8428, 459 per-mille / 45.9% on DRV8426E for 160 mA/phase).
     constexpr uint32_t VREF_PWM_PERIOD_NS = 10000U;
-    constexpr uint32_t VREF_RATED_DUTY_PCT = 41U;
     constexpr uint8_t MAX_SPEED = 100U;
     constexpr uint8_t MAX_POWER_PCT = 150U;
 
+    // Conservative per-move step cap (full reservoir + 20 U homing margin) to bound any single
+    // hardware move even if an upstream caller passes a corrupted or runaway target.
+#ifdef CONFIG_IB_PUMP_RESERVOIR_VOLUME
+    constexpr uint32_t MAX_MOVE_UNITS = static_cast<uint32_t>(CONFIG_IB_PUMP_RESERVOIR_VOLUME) + 20U;
+#else
+    constexpr uint32_t MAX_MOVE_UNITS = 320U;
+#endif
+    constexpr uint32_t MAX_STEPS_PER_MOVE = MAX_MOVE_UNITS * static_cast<uint32_t>(STEPS_PER_UNIT);
+
     // VREF RC filter: R_eq = 5 kOhm, C = 1 uF -> tau = 5 ms, 5*tau = 25 ms.
-    // Also covers DRV8428 t_WAKE (1.2 ms), H-bridge enable (~100 us), and EN/nFAULT RC (10 us).
+    // Also covers DRV8428/DRV8426E t_WAKE (1.2 ms), H-bridge enable (~100 us), and EN/nFAULT RC (10 us).
     constexpr int DRIVER_SETTLE_TIME_MS = 25;
 
-    // DRV8428 resets its internal indexer to the 45 deg home state whenever nSLEEP goes low.
-    // Aligning commanded steps and target positions to a full 4-full-step electrical cycle
-    // prevents systematic +/-1 full-step rotor slip on every wake-up during normal moves.
-    // Note: a mid-move stop() or fault preserves the exact pulsed step count (up to +/-2 full
-    // steps — ~0.002 U on 1:298, ~0.011 U on 1:50 — off the 4-step boundary) until re-aligned
-    // by moveToPosition() or setPosition().
-    constexpr int32_t INDEXER_CYCLE_STEPS = 4 * static_cast<int32_t>(MICRO_STEP_VALUE);
-    static_assert(INDEXER_CYCLE_STEPS > 0, "Indexer cycle step count must be positive");
     static_assert(INTERVAL_MAX_NS > INTERVAL_MIN_NS, "INTERVAL_MAX_NS must exceed INTERVAL_MIN_NS");
 
-    int32_t unitsToAlignedSteps(float units)
+    bool unitsToAlignedStepsChecked(float units, uint32_t alignment, int64_t &outSteps)
     {
-        const double rawCycles = (static_cast<double>(units) * STEPS_PER_UNIT) / INDEXER_CYCLE_STEPS;
-        return static_cast<int32_t>(std::llround(rawCycles)) * INDEXER_CYCLE_STEPS;
+        if (!std::isfinite(units))
+        {
+            return false;
+        }
+        const uint32_t safeAlignment = (alignment > 0U) ? alignment : 1U;
+        const int64_t cycleSteps = static_cast<int64_t>(safeAlignment) * static_cast<int64_t>(MICRO_STEP_VALUE);
+        const double rawSteps = static_cast<double>(units) * static_cast<double>(STEPS_PER_UNIT);
+        // Reject values that cannot safely convert to int64_t or exceed +/- 2x MAX_STEPS_PER_MOVE
+        // before rounding, preventing int32_t/int64_t wraparound from bypassing the step cap.
+        constexpr double MAX_REPRESENTABLE_STEPS = static_cast<double>(MAX_STEPS_PER_MOVE) * 2.0;
+        if (std::fabs(rawSteps) > MAX_REPRESENTABLE_STEPS)
+        {
+            return false;
+        }
+        const double rawCycles = rawSteps / static_cast<double>(cycleSteps);
+        outSteps = static_cast<int64_t>(std::llround(rawCycles)) * cycleSteps;
+        return true;
     }
 
     constexpr char SETTINGS_SUB_KEY[] = "ib";
@@ -94,7 +112,7 @@ namespace
     }
 } // namespace
 
-#ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_DRV8428
+#ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_HAS_HW_BACKEND
 Motor::Motor(IMotorCallback &callback, struct k_work_q &workQueue)
     : Motor(callback, getDefaultDriver(*this), getDefaultTimer(*this), workQueue)
 {
@@ -102,8 +120,13 @@ Motor::Motor(IMotorCallback &callback, struct k_work_q &workQueue)
 
 IStepperDriver &Motor::getDefaultDriver(Motor &motor)
 {
+#ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_DRV8426E
+    static Drv8426eDriver instance{DRV8426E_DT_CONFIG_GET(DT_ALIAS(motor_drv)),
+                                   [](void *ctx) { static_cast<Motor *>(ctx)->onDriverFault(); }, &motor};
+#else
     static Drv8428Driver instance{DRV8428_DT_CONFIG_GET(DT_ALIAS(motor_drv)),
                                   [](void *ctx) { static_cast<Motor *>(ctx)->onDriverFault(); }, &motor};
+#endif
     return instance;
 }
 
@@ -214,15 +237,20 @@ int Motor::deliver(float units, uint8_t speed, uint8_t powerPct)
         return -EINVAL;
     }
 
-    const int32_t steps = unitsToAlignedSteps(units);
+    int64_t steps = 0;
+    if (!unitsToAlignedStepsChecked(units, mDriver.stepAlignment(), steps))
+    {
+        LOG_ERR("Delivery units %.4f exceed representable step range", static_cast<double>(units));
+        return -ERANGE;
+    }
     if (steps <= 0)
     {
         LOG_ERR("Delivery units %.4f quantize to zero steps", static_cast<double>(units));
         return -EINVAL;
     }
 
-    LOG_INF("Delivering %.2f units (%d steps) at speed %u with power %u%%", static_cast<double>(units), steps, speed,
-            powerPct);
+    LOG_INF("Delivering %.2f units (%lld steps) at speed %u with power %u%%", static_cast<double>(units),
+            static_cast<long long>(steps), speed, powerPct);
     return startMove(steps, false, speed, powerPct);
 }
 
@@ -234,7 +262,14 @@ int Motor::moveToPosition(float units, uint8_t speed, uint8_t powerPct)
         return -EINVAL;
     }
 
-    return startMove(unitsToAlignedSteps(units), true, speed, powerPct);
+    int64_t steps = 0;
+    if (!unitsToAlignedStepsChecked(units, mDriver.stepAlignment(), steps))
+    {
+        LOG_ERR("Target position %.4f exceeds representable step range", static_cast<double>(units));
+        return -ERANGE;
+    }
+
+    return startMove(steps, true, speed, powerPct);
 }
 
 void Motor::stop()
@@ -280,7 +315,13 @@ int Motor::setPosition(float position)
         return -EINVAL;
     }
 
-    const int32_t alignedSteps = unitsToAlignedSteps(position);
+    int64_t alignedSteps64 = 0;
+    if (!unitsToAlignedStepsChecked(position, mDriver.stepAlignment(), alignedSteps64))
+    {
+        LOG_ERR("Position %.4f exceeds representable step range", static_cast<double>(position));
+        return -ERANGE;
+    }
+    const int32_t alignedSteps = static_cast<int32_t>(alignedSteps64);
     const float alignedPosition = static_cast<float>(alignedSteps) / STEPS_PER_UNIT;
     LOG_INF("Setting position to %.2f (aligned %.4f, %d steps)", static_cast<double>(position),
             static_cast<double>(alignedPosition), alignedSteps);
@@ -328,16 +369,27 @@ std::optional<float> Motor::getPosition() const
     return position;
 }
 
-bool Motor::quantizesToZeroSteps(float units)
+int64_t Motor::unitsToAlignedSteps(float units) const
 {
-    if (!std::isfinite(units))
+    int64_t steps = 0;
+    if (!unitsToAlignedStepsChecked(units, mDriver.stepAlignment(), steps))
     {
-        return true;
+        return 0;
     }
-    return unitsToAlignedSteps(units) == 0;
+    return steps;
 }
 
-int Motor::startMove(int32_t steps, bool absolute, uint8_t speed, uint8_t powerPct)
+bool Motor::quantizesToZeroSteps(float units) const
+{
+    int64_t steps = 0;
+    if (!unitsToAlignedStepsChecked(units, mDriver.stepAlignment(), steps))
+    {
+        return false;
+    }
+    return steps == 0;
+}
+
+int Motor::startMove(int64_t steps, bool absolute, uint8_t speed, uint8_t powerPct)
 {
     if (speed == 0U || speed > MAX_SPEED || powerPct == 0U || powerPct > MAX_POWER_PCT)
     {
@@ -359,7 +411,7 @@ int Motor::startMove(int32_t steps, bool absolute, uint8_t speed, uint8_t powerP
         return -EBUSY;
     }
 
-    const int32_t deltaSteps = absolute ? (steps - mActualSteps) : steps;
+    const int64_t deltaSteps = absolute ? (steps - static_cast<int64_t>(mActualSteps)) : steps;
     if (deltaSteps == 0)
     {
         if (!absolute)
@@ -378,9 +430,17 @@ int Motor::startMove(int32_t steps, bool absolute, uint8_t speed, uint8_t powerP
     }
 
     const bool forward = (deltaSteps > 0);
+    const uint64_t stepMagnitude = forward ? static_cast<uint64_t>(deltaSteps) : static_cast<uint64_t>(-deltaSteps);
+    if (stepMagnitude > static_cast<uint64_t>(MAX_STEPS_PER_MOVE))
+    {
+        k_spin_unlock(&mLock, key);
+        LOG_ERR("Requested move (%llu steps) exceeds per-move safety cap (%u steps)",
+                static_cast<unsigned long long>(stepMagnitude), MAX_STEPS_PER_MOVE);
+        return -ERANGE;
+    }
     mPreMoveSteps = mActualSteps;
     mStepDir = forward ? 1 : -1;
-    mRemainingSteps = static_cast<uint32_t>(forward ? deltaSteps : -deltaSteps);
+    mRemainingSteps = static_cast<uint32_t>(stepMagnitude);
     mDriverEnergized = false;
     mState = MotionState::Starting;
     mReason = CompletionReason::None;
@@ -604,10 +664,10 @@ int Motor::setVref(uint8_t powerPct)
         return -EINVAL;
     }
 
-    // DRV8428: IFS (A) = VREF / 3.0. Voltage divider halves 3.3 V VDD to 1.65 V (max 0.55 A).
-    // Motor is rated for ~160 mA/phase (5 V / 30 Ohm). In Full-Step mode I_phase = 0.707 * IFS,
-    // so 160 mA/phase requires IFS ~= 226 mA -> VREF ~= 0.68 V (~41% duty at 100% nominal power).
-    const uint32_t pulseNs = (static_cast<uint32_t>(powerPct) * VREF_RATED_DUTY_PCT * VREF_PWM_PERIOD_NS) / 10000U;
+    // Scale VREF PWM pulse width from the active driver's rated duty cycle (per-mille).
+    const uint64_t ratedDutyPerMille = static_cast<uint64_t>(mDriver.ratedVrefDutyPerMille());
+    const uint32_t pulseNs =
+        static_cast<uint32_t>((static_cast<uint64_t>(powerPct) * ratedDutyPerMille * VREF_PWM_PERIOD_NS) / 100000ULL);
     const int err = mDriver.setVrefPwm(VREF_PWM_PERIOD_NS, pulseNs);
     if (err != 0)
     {
@@ -817,8 +877,9 @@ int Motor::loadCb(const char *key, size_t len, settings_read_cb readCb, void *cb
 
     if (strcmp(key, SETTINGS_PLUNGER_POS_KEY) != 0)
     {
-        LOG_ERR("Unknown key: %s", key);
-        return -ENOENT;
+        // Skip sibling keys under the "ib" subtree (e.g. "ib/phase") so Zephyr's
+        // settings_load_subtree_direct() continues walking to "ib/plPos".
+        return 0;
     }
 
     if (len != sizeof(float))
@@ -841,7 +902,13 @@ int Motor::loadCb(const char *key, size_t len, settings_read_cb readCb, void *cb
         return -EINVAL;
     }
 
-    const int32_t alignedSteps = unitsToAlignedSteps(position);
+    int64_t alignedSteps64 = 0;
+    if (!unitsToAlignedStepsChecked(position, mDriver.stepAlignment(), alignedSteps64))
+    {
+        LOG_ERR("Saved plunger position is out of range");
+        return -ERANGE;
+    }
+    const int32_t alignedSteps = static_cast<int32_t>(alignedSteps64);
     mActualSteps = alignedSteps;
     mCurrentPosition = static_cast<float>(alignedSteps) / STEPS_PER_UNIT;
     return 0;

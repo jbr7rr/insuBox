@@ -116,6 +116,16 @@ jobs:
             exit 1
           fi
 
+      - name: Build hardware target (insubox_v0_3, clinical config check)
+        working-directory: insuBox
+        run: |
+          west build -d build_v03 -b insubox_v0_3/nrf54lm20a/cpuapp app -- -DOVERLAY_CONFIG=hw_insubox.conf
+          test -f build_v03/zephyr/.config
+          if grep -q '^CONFIG_IB_SHELL=y' build_v03/zephyr/.config; then
+            echo "ERROR: CONFIG_IB_SHELL must be disabled in clinical v0.3 hardware config"
+            exit 1
+          fi
+
       - name: Upload test logs
         if: ${{ always() }}
         uses: actions/upload-artifact@v4

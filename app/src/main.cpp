@@ -7,6 +7,7 @@
 #ifdef CONFIG_IB_SHELL
 #include <shell/ShellService.h>
 #endif
+#include <utils/Watchdog.h>
 
 namespace
 {
@@ -23,6 +24,7 @@ namespace
 
 int main(void)
 {
+    (void)Watchdog::init();
     BLEComm::init(&eventDispatcher);
     pumpService.init();
     controlService.init();

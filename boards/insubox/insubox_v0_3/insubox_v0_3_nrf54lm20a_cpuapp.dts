@@ -1,0 +1,395 @@
+/*
+ * Copyright (c) 2026 InsuBox Contributors
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/dts-v1/;
+
+#include <nordic/nrf54lm20a_cpuapp.dtsi>
+#include <zephyr/dt-bindings/adc/nrf-saadc.h>
+#include <zephyr/dt-bindings/display/panel.h>
+#include <zephyr/dt-bindings/input/input-event-codes.h>
+#include <zephyr/dt-bindings/lvgl/lvgl.h>
+#include <zephyr/dt-bindings/mipi_dbi/mipi_dbi.h>
+#include <zephyr/dt-bindings/pwm/pwm.h>
+#include <zephyr/dt-bindings/sensor/tmag5273.h>
+#include "insubox_v0_3_nrf54lm20a_cpuapp-pinctrl.dtsi"
+
+/ {
+	model = "InsuBox v0.3 (BM20C / nRF54LM20A)";
+	compatible = "insubox,v0-3";
+
+	chosen {
+		zephyr,console = &uart20;
+		zephyr,shell-uart = &uart20;
+		zephyr,code-partition = &slot0_partition;
+		zephyr,sram = &cpuapp_sram_app;
+		zephyr,flash-controller = &rram_controller;
+		zephyr,flash = &cpuapp_rram;
+		zephyr,display = &st7789v;
+	};
+
+	aliases {
+		i2c-0 = &i2c21;
+		watchdog0 = &wdt31;
+
+		sw0 = &button_enter;
+
+		chrg-pg = &chrg_pg;
+		chrg-stat = &chrg_stat;
+
+		pwm-backlight = &pwm_backlight;
+		pwm-buzzer = &pwm_buzzer_p;
+		pwm-buzzer-n = &pwm_buzzer_n;
+
+		pos-sensor = &pos_sensor;
+		mag-top = &tmag5273_top;
+		mag-middle = &tmag5273_middle;
+		mag-bottom = &tmag5273_bottom;
+
+		motor-drv = &drv8426e;
+		motor-timer = &timer20;
+	};
+
+	zephyr,user {
+		io-channels = <&adc 0>;
+	};
+
+	pos_sensor: pos_sensor {
+		compatible = "insubox,pos-sensor";
+		sensors = <&tmag5273_top &tmag5273_middle &tmag5273_bottom>;
+	};
+
+	keys: keys {
+		compatible = "gpio-keys";
+
+		button_enter: button_enter {
+			gpios = <&gpio0 5 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>; /* S1 / BTN_1 */
+			label = "Enter";
+			zephyr,code = <INPUT_KEY_ENTER>;
+		};
+
+		button_up: button_up {
+			gpios = <&gpio3 0 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>; /* S2 / BTN_2 */
+			label = "Up";
+			zephyr,code = <INPUT_KEY_UP>;
+		};
+
+		button_down: button_down {
+			gpios = <&gpio0 3 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>; /* S3 / BTN_3 */
+			label = "Down";
+			zephyr,code = <INPUT_KEY_DOWN>;
+		};
+	};
+
+	charger_status {
+		compatible = "gpio-leds";
+
+		chrg_pg: chrg_pg {
+			gpios = <&gpio1 15 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>; /* BQ24074 PGOOD */
+			label = "Power Good";
+		};
+
+		chrg_stat: chrg_stat {
+			gpios = <&gpio0 1 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>; /* BQ24074 CHG */
+			label = "Charge Status";
+		};
+	};
+
+	lvgl_keypad_input {
+		compatible = "zephyr,lvgl-keypad-input";
+		input = <&keys>;
+		input-codes = <INPUT_KEY_UP INPUT_KEY_DOWN INPUT_KEY_ENTER>;
+		lvgl-codes = <LV_KEY_LEFT LV_KEY_RIGHT LV_KEY_ENTER>;
+	};
+
+	drv8426e: drv8426e {
+		status = "okay";
+		compatible = "insubox,drv8426e";
+
+		aph-gpios = <&gpio0 0 GPIO_ACTIVE_HIGH>;       /* P0.00 (STEP_APH) */
+		aen-gpios = <&gpio0 2 GPIO_ACTIVE_HIGH>;       /* P0.02 (STEP_AEN) */
+		bph-gpios = <&gpio3 5 GPIO_ACTIVE_HIGH>;       /* P3.05 (STEP_BPH) */
+		ben-gpios = <&gpio0 6 GPIO_ACTIVE_HIGH>;       /* P0.06 (STEP_BEN) */
+		sleep-gpios = <&gpio1 2 GPIO_ACTIVE_LOW>;      /* P1.02 / NFC2 (STEP_SLP) */
+		fault-gpios = <&gpio3 3 GPIO_ACTIVE_LOW>;      /* P3.03 (STEP_FAULT, 10 kOhm pull-up R1) */
+		vaux-enable-gpios = <&gpio3 9 GPIO_ACTIVE_HIGH>; /* P3.09 (EN_V_AUX, 100 kOhm pulldown R10) */
+		pwms = <&pwm21 0 10000 PWM_POLARITY_NORMAL>;   /* P3.04 (100 kHz VREF PWM) */
+	};
+
+	pwms {
+		compatible = "pwm-leds";
+
+		/* Display backlight P-FET Q2 (DMG2301L-7, active low) */
+		pwm_backlight: pwm_backlight {
+			label = "Display Backlight";
+			pwms = <&pwm20 0 PWM_USEC(100) PWM_POLARITY_INVERTED>; /* P1.19 */
+		};
+
+		/* Differential piezo buzzer (APD-75A6, 6 kHz resonant, 6.6 Vp-p) */
+		pwm_buzzer_p: pwm_buzzer_p {
+			label = "Buzzer P";
+			pwms = <&pwm22 0 0 PWM_POLARITY_NORMAL>; /* P3.02 */
+		};
+
+		pwm_buzzer_n: pwm_buzzer_n {
+			label = "Buzzer N";
+			pwms = <&pwm22 1 0 PWM_POLARITY_INVERTED>; /* P3.07 */
+		};
+	};
+
+	mipi_dbi {
+		compatible = "zephyr,mipi-dbi-spi";
+		spi-dev = <&spi22>;
+		dc-gpios = <&gpio1 26 GPIO_ACTIVE_HIGH>; /* P1.26 (DISP_RS) */
+		reset-gpios = <&gpio1 9 GPIO_ACTIVE_LOW>; /* P1.09 (DISP_RESET) */
+		write-only;
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		st7789v: st7789v@0 {
+			compatible = "sitronix,st7789v";
+			inversion-off;
+
+			reg = <0>;
+			mipi-max-frequency = <16000000>;
+
+			width = <284>;
+			height = <76>;
+			x-offset = <18>;
+			y-offset = <82>;
+
+			vcom = <0x2b>;
+			gctrl = <0x35>;
+			vrhs = <0x0f>;
+			vdvs = <0x20>;
+			mdac = <0x60>;
+			gamma = <0x01>;
+			pixel-format = <PANEL_PIXEL_FORMAT_RGB_565>;
+			lcm = <0x2c>;
+			porch-param = [0c 0c 00 33 33];
+			cmd2en-param = [5a 69 02 01];
+			pwctrl1-param = [52 a1];
+			pvgam-param = [D0 00 02 07 0B 1A 35 32 4A 29 12 12 12 17];
+			nvgam-param = [D0 00 02 07 05 15 3E 33 5C 1C 18 16 1C 1D];
+			ram-param = [00 F8];
+			rgb-param = [CD 08 14];
+			mipi-mode = "MIPI_DBI_MODE_SPI_4WIRE";
+		};
+	};
+};
+
+/* P1.02 (NFC2) is used for DRV8426E STEP_SLP */
+&uicr {
+	nfct-pins-as-gpios;
+};
+
+&cpuapp_sram {
+	status = "okay";
+};
+
+&hfpll {
+	clock-frequency = <DT_FREQ_M(128)>;
+};
+
+&lfxo {
+	load-capacitors = "internal";
+	load-capacitance-femtofarad = <17000>;
+};
+
+&hfxo {
+	load-capacitors = "internal";
+	load-capacitance-femtofarad = <15000>;
+};
+
+&vregmain {
+	status = "okay";
+	regulator-initial-mode = <NRF5X_REG_MODE_DCDC>;
+};
+
+&vregusb {
+	status = "okay";
+};
+
+&grtc {
+	owned-channels = <0 1 2 3 4 5 6 7 8 9 10 11>;
+	child-owned-channels = <3 4 7 8 9 10 11>;
+	status = "okay";
+};
+
+&gpio0 {
+	status = "okay";
+};
+
+&gpio1 {
+	status = "okay";
+};
+
+&gpio2 {
+	status = "okay";
+};
+
+&gpio3 {
+	status = "okay";
+};
+
+&gpiote20 {
+	status = "okay";
+};
+
+&gpiote30 {
+	status = "okay";
+};
+
+&radio {
+	status = "okay";
+};
+
+&clock {
+	status = "okay";
+};
+
+&xo {
+	status = "okay";
+};
+
+&lfclk {
+	status = "okay";
+};
+
+&xo24m {
+	status = "okay";
+};
+
+&uart20 {
+	status = "okay";
+	current-speed = <115200>;
+	pinctrl-0 = <&uart20_default>;
+	pinctrl-1 = <&uart20_sleep>;
+	pinctrl-names = "default", "sleep";
+};
+
+&i2c21 {
+	status = "okay";
+	clock-frequency = <I2C_BITRATE_FAST>;
+	pinctrl-0 = <&i2c21_default>;
+	pinctrl-1 = <&i2c21_sleep>;
+	pinctrl-names = "default", "sleep";
+
+	/* U5 - TMAG5273 C2 (Top, Z = 48.25 mm) */
+	tmag5273_top: tmag5273@78 {
+		compatible = "ti,tmag5273";
+		reg = <0x78>;
+		label = "tmag5273_top";
+		operation-mode = <TMAG5273_DT_OPER_MODE_STANDBY>;
+		angle-magnitude-axis = <TMAG5273_DT_ANGLE_MAG_XZ>;
+		average-mode = <TMAG5273_DT_AVERAGING_32X>;
+		temperature;
+	};
+
+	/* U4 - TMAG5273 D2 (Middle, Z = 57.25 mm) */
+	tmag5273_middle: tmag5273@44 {
+		compatible = "ti,tmag5273";
+		reg = <0x44>;
+		label = "tmag5273_middle";
+		operation-mode = <TMAG5273_DT_OPER_MODE_STANDBY>;
+		angle-magnitude-axis = <TMAG5273_DT_ANGLE_MAG_XZ>;
+		average-mode = <TMAG5273_DT_AVERAGING_32X>;
+		temperature;
+	};
+
+	/* U3 - TMAG5273 B2 (Bottom, Z = 66.25 mm) */
+	tmag5273_bottom: tmag5273@22 {
+		compatible = "ti,tmag5273";
+		reg = <0x22>;
+		label = "tmag5273_bottom";
+		operation-mode = <TMAG5273_DT_OPER_MODE_STANDBY>;
+		angle-magnitude-axis = <TMAG5273_DT_ANGLE_MAG_XZ>;
+		average-mode = <TMAG5273_DT_AVERAGING_32X>;
+		temperature;
+	};
+};
+
+&spi22 {
+	status = "okay";
+	cs-gpios = <&gpio1 6 GPIO_ACTIVE_LOW>; /* P1.06 (DISP_CS) */
+	pinctrl-0 = <&spi22_default>;
+	pinctrl-1 = <&spi22_sleep>;
+	pinctrl-names = "default", "sleep";
+};
+
+/* Optional 8 MB external SPI NOR flash (W25Q64JVXGIQ TR, DNP by default) */
+&spi00 {
+	status = "disabled";
+	cs-gpios = <&gpio2 5 GPIO_ACTIVE_LOW>;
+	pinctrl-0 = <&spi00_default>;
+	pinctrl-1 = <&spi00_sleep>;
+	pinctrl-names = "default", "sleep";
+
+	w25q64jv: w25q64jv@0 {
+		compatible = "jedec,spi-nor";
+		status = "disabled";
+		reg = <0>;
+		spi-max-frequency = <32000000>;
+		jedec-id = [ef 40 17];
+		size = <DT_SIZE_M(64)>;
+		has-dpd;
+		t-enter-dpd = <3000>;
+		t-exit-dpd = <30000>;
+	};
+};
+
+&pwm20 {
+	status = "okay";
+	pinctrl-0 = <&pwm20_default>;
+	pinctrl-1 = <&pwm20_sleep>;
+	pinctrl-names = "default", "sleep";
+};
+
+&pwm21 {
+	status = "okay";
+	pinctrl-0 = <&pwm21_default>;
+	pinctrl-1 = <&pwm21_sleep>;
+	pinctrl-names = "default", "sleep";
+};
+
+&pwm22 {
+	status = "okay";
+	pinctrl-0 = <&pwm22_default>;
+	pinctrl-1 = <&pwm22_sleep>;
+	pinctrl-names = "default", "sleep";
+};
+
+&timer20 {
+	status = "okay";
+};
+
+&wdt31 {
+	status = "okay";
+};
+
+&adc {
+	status = "okay";
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	/* BAT_MEAS = P1.30 (AIN2), 200 kOhm / 100 kOhm divider (1.00-1.40 V) */
+	channel@0 {
+		reg = <0>;
+		zephyr,gain = "ADC_GAIN_1_2";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+		zephyr,input-positive = <NRF_SAADC_AIN2>;
+		zephyr,resolution = <12>;
+	};
+};
+
+&usbhs_wrapper {
+	status = "okay";
+};
+
+zephyr_udc0: &usbhs {
+	status = "okay";
+};
+
+#include <vendor/nordic/nrf54lm20a_cpuapp_partition.dtsi>

@@ -10,6 +10,7 @@ class Buzzer
 {
 public:
     Buzzer();
+    Buzzer(const struct pwm_dt_spec &pwmP, const struct pwm_dt_spec &pwmN = {0});
 
     /**
      * @brief Play a tune on the buzzer. (async)
@@ -26,6 +27,7 @@ public:
 
 private:
     const struct pwm_dt_spec mPwmBuzzer;
+    const struct pwm_dt_spec mPwmBuzzerN;
 
     float mVolume = 1.0;
     const Tune *mCurrentTune = nullptr;
@@ -33,6 +35,7 @@ private:
 
     struct k_work_delayable mWork;
 
+    void silenceOutputs();
     static void workHandler(struct k_work *work);
 };
 

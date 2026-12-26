@@ -1,0 +1,19 @@
+identifier: insubox_v0_3/nrf54lm20a/cpuapp
+name: InsuBox v0.3 (BM20C / nRF54LM20A)
+type: mcu
+arch: arm
+toolchain:
+  - gnuarmemb
+  - zephyr
+ram: 511
+flash: 968
+supported:
+  - adc
+  - ble
+  - counter
+  - gpio
+  - i2c
+  - pwm
+  - spi
+  - usbd
+  - watchdog

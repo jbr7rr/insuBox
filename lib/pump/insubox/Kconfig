@@ -5,7 +5,6 @@ config IB_PUMP_INSUBOX
 	bool "InsuBox DIY pump"
 	select IB_PUMP_INSUBOX_DEVICE
 	select IB_PUMP_INSUBOX_MOTOR
-	select IB_PUMP_INSUBOX_MOTOR_DRV8428
 	imply GPIO
 	imply COUNTER
 	imply PWM
@@ -85,14 +84,42 @@ config IB_PUMP_INSUBOX_MOTOR
 
 if IB_PUMP_INSUBOX_MOTOR
 
+choice IB_PUMP_INSUBOX_MOTOR_DRIVER
+	prompt "InsuBox stepper motor hardware backend"
+	default IB_PUMP_INSUBOX_MOTOR_DRV8426E if DT_HAS_INSUBOX_DRV8426E_ENABLED
+	default IB_PUMP_INSUBOX_MOTOR_DRV8428 if IB_PUMP_INSUBOX
+	default IB_PUMP_INSUBOX_MOTOR_NONE
+
+config IB_PUMP_INSUBOX_MOTOR_NONE
+	bool "None (injected driver, e.g. unit tests)"
+	help
+	  Do not compile a concrete hardware stepper driver backend; Motor uses an
+	  injected IStepperDriver and IStepTimer.
+
 config IB_PUMP_INSUBOX_MOTOR_DRV8428
-	bool "InsuBox direct DRV8428 and counter motor hardware backend"
+	bool "TI DRV8428 (STEP/DIR, v0.2 hardware)"
 	imply GPIO
 	imply COUNTER
 	imply PWM
 	help
 	  Enables the direct GPIO/PWM DRV8428 driver (Drv8428Driver) and Zephyr
 	  counter step timer (CounterStepTimer) for Motor.
+
+config IB_PUMP_INSUBOX_MOTOR_DRV8426E
+	bool "TI DRV8426E (PH/EN single-full-step, v0.3 hardware)"
+	imply GPIO
+	imply COUNTER
+	imply PWM
+	help
+	  Enables the PH/EN DRV8426E driver (Drv8426eDriver) with 2-bit Gray-code
+	  single-full-step sleep/wake, persisted electrical phase, and Zephyr
+	  counter step timer (CounterStepTimer) for Motor.
+
+endchoice
+
+config IB_PUMP_INSUBOX_MOTOR_HAS_HW_BACKEND
+	bool
+	default y if IB_PUMP_INSUBOX_MOTOR_DRV8428 || IB_PUMP_INSUBOX_MOTOR_DRV8426E
 
 choice IB_PUMP_INSUBOX_MOTOR_SPEC
 	prompt "InsuBox motor specification"
