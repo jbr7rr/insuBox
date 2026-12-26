@@ -244,6 +244,43 @@ TEST(InsuBoxPowerDeviceHwTest, IrqSetupFailureStillPollsPgAndReadErrorsFailClose
     sPowerGpioSim = nullptr;
 }
 
+TEST(InsuBoxPowerDeviceHwTest, IrqSetupFailureFallsBackToShortBoundedPollWithProductionDefaults)
+{
+    // Arrange — production defaults (30 s poll interval), start unplugged, IRQ setup fails
+    MockPowerGpio mockGpio;
+    mockGpio.setup();
+    PowerGpioSim sim;
+    sim.pgVal = 0;
+    sim.statVal = 0;
+    sPowerGpioSim = &sim;
+
+    gpio_is_ready_dt_fake.return_val = true;
+    gpio_pin_configure_dt_fake.return_val = 0;
+    gpio_pin_interrupt_configure_dt_fake.return_val = -ENOTSUP;
+    gpio_pin_get_dt_fake.custom_fake = fakePowerGpioGetDt;
+    gpio_init_callback_fake.custom_fake = fakePowerGpioInitCb;
+    gpio_add_callback_dt_fake.custom_fake = fakePowerGpioAddCb;
+
+    RecordingPowerCallback cb;
+    InsuBoxPowerDevice device; // Production defaults (DEFAULT_POLL_INTERVAL_MS = 30000 ms)
+
+    // Act — boot unplugged, then attach USB cable
+    ASSERT_EQ(device.init(cb), 0);
+    ASSERT_GE(cb.statuses.size(), 1U);
+    EXPECT_FALSE(cb.statuses.back().usbConnected);
+
+    sim.pgVal = 1;
+    sim.statVal = 1;
+    k_msleep(350); // Far shorter than 30 s periodic poll, past 200 ms fallback poll
+
+    // Assert — attachment detected promptly via short fallback poll
+    EXPECT_TRUE(cb.statuses.back().usbConnected);
+    EXPECT_EQ(cb.statuses.back().chargeState, ChargeState::CHARGING);
+
+    device.deinit();
+    sPowerGpioSim = nullptr;
+}
+
 TEST(InsuBoxPowerDeviceHwTest, MidSamplePgEdgeIsNotPostponedByPeriodicPollInterval)
 {
     // Arrange — trigger PG edge inside the initial onBatteryStatus() callback while poll interval is 30 s.

@@ -24,6 +24,7 @@ class InsuBoxPowerDevice final : public IPowerDevice
 {
 public:
     static constexpr uint32_t DEFAULT_POLL_INTERVAL_MS = 30000U;
+    static constexpr uint32_t PG_FALLBACK_POLL_INTERVAL_MS = 200U;
     static constexpr uint32_t USB_IRQ_DEBOUNCE_MS = 50U;
 
     explicit InsuBoxPowerDevice(uint32_t pollIntervalMs = DEFAULT_POLL_INTERVAL_MS,
@@ -89,6 +90,7 @@ private:
     uint8_t mCriticalConsecutiveCount = 0U;
     uint8_t mRecoveryConsecutiveCount = 0U;
 
+    uint32_t effectivePollIntervalMs() const;
     int readBatteryVoltageMv(uint16_t &voltageMv);
     int sampleAndNotify();
     void schedulePeriodicPoll(k_timeout_t delay);

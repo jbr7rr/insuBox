@@ -266,9 +266,10 @@ int InsuBoxPowerDevice::init(IPowerCallback &callback)
         LOG_WRN("Initial hardware power sample failed: %d", sampleErr);
     }
 
-    if (mPollIntervalMs > 0U)
+    const uint32_t pollMs = effectivePollIntervalMs();
+    if (pollMs > 0U)
     {
-        schedulePeriodicPoll(K_MSEC(mPollIntervalMs));
+        schedulePeriodicPoll(K_MSEC(pollMs));
     }
     return 0;
 }
@@ -435,6 +436,22 @@ int InsuBoxPowerDevice::sampleAndNotify()
     return 0;
 }
 
+uint32_t InsuBoxPowerDevice::effectivePollIntervalMs() const
+{
+#if DT_NODE_HAS_STATUS_OKAY(DT_ALIAS(chrg_pg))
+    if (!mPgIrqReady)
+    {
+        // Without a working CHRG_PG edge IRQ, cap the poll interval so USB attachment is
+        // still detected promptly rather than waiting for the 30 s battery poll cadence.
+        if (mPollIntervalMs == 0U || mPollIntervalMs > PG_FALLBACK_POLL_INTERVAL_MS)
+        {
+            return PG_FALLBACK_POLL_INTERVAL_MS;
+        }
+    }
+#endif
+    return mPollIntervalMs;
+}
+
 void InsuBoxPowerDevice::schedulePeriodicPoll(k_timeout_t delay)
 {
     // Use schedule (not reschedule) so a shorter pending IRQ debounce deadline is never overwritten.
@@ -458,9 +475,10 @@ void InsuBoxPowerDevice::pollWorkHandler(struct k_work *work)
         return;
     }
     (void)pollWork->device->sampleAndNotify();
-    if (pollWork->device->mPollIntervalMs > 0U)
+    const uint32_t pollMs = pollWork->device->effectivePollIntervalMs();
+    if (pollMs > 0U)
     {
-        pollWork->device->schedulePeriodicPoll(K_MSEC(pollWork->device->mPollIntervalMs));
+        pollWork->device->schedulePeriodicPoll(K_MSEC(pollMs));
     }
 }
 
