@@ -1,0 +1,42 @@
+config IB_POWER
+	bool "InsuBox Power Service"
+	select IB_UTILS
+	help
+	  Enables PowerService for battery voltage/SoC monitoring, charger status decoding,
+	  and USB wear-interlock event publishing.
+
+if IB_POWER
+
+choice IB_POWER_TYPE
+	prompt "InsuBox Power Device Backend"
+	default IB_POWER_VIRTUAL
+
+config IB_POWER_VIRTUAL
+	bool "Virtual Power Device (native_sim / testing)"
+	help
+	  Reports a nominal 1S Li-Ion battery voltage with USB disconnected.
+
+config IB_POWER_INSUBOX
+	bool "InsuBox Hardware Power Device"
+	imply GPIO
+	help
+	  Reads BAT_MEAS SAADC and charger status GPIOs (CHRG_PG, CHRG_STAT) from Devicetree.
+
+endchoice
+
+config IB_POWER_BAT_DIVIDER_NUM
+	int "Battery ADC resistor divider numerator ((R_top + R_bot))"
+	default 3
+	range 1 1000
+	help
+	  Numerator of the BAT_MEAS voltage divider ratio. Default 3/1 matches the
+	  200 kOhm / 100 kOhm (3.0x) divider on InsuBox v0.3.
+
+config IB_POWER_BAT_DIVIDER_DEN
+	int "Battery ADC resistor divider denominator (R_bot)"
+	default 1
+	range 1 1000
+	help
+	  Denominator of the BAT_MEAS voltage divider ratio.
+
+endif

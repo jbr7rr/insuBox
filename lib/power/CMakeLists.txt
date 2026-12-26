@@ -1,0 +1,5 @@
+zephyr_library()
+zephyr_library_compile_options(-Wall -Werror)
+zephyr_library_sources(PowerService.cpp)
+zephyr_library_sources_ifdef(CONFIG_IB_POWER_VIRTUAL VirtualPowerDevice.cpp)
+zephyr_library_sources_ifdef(CONFIG_IB_POWER_INSUBOX insubox/InsuBoxPowerDevice.cpp)

@@ -1,6 +1,7 @@
 rsource "ble/Kconfig"
 rsource "control/Kconfig"
 rsource "hmi/Kconfig"
+rsource "power/Kconfig"
 rsource "pump/Kconfig"
 rsource "shell/Kconfig"
 rsource "utils/Kconfig"

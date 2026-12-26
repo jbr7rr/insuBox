@@ -64,6 +64,16 @@ BOUNDARY_RULES: list[tuple[str, set[str], tuple[str, ...], tuple[str, ...]]] = [
         ("lib/control/",),
         ("include/control/", "lib/control/", "tests/lib/control/"),
     ),
+    (
+        "power-internals",
+        {
+            "IPowerDevice.h",
+            "InsuBoxPowerDevice.h",
+            "VirtualPowerDevice.h",
+        },
+        ("lib/power/",),
+        ("include/power/", "lib/power/", "tests/lib/power/"),
+    ),
 ]
 
 SOURCE_DIRS = ("app", "include", "lib", "tests")
@@ -126,6 +136,8 @@ def run_self_tests() -> None:
         ("lib/hmi/HmiService.cpp", "#include <pump/IPumpDevice.h>\n", "pump-internals"),
         ("lib/shell/ShellService.cpp", '#include "../../lib/hmi/insubox/buzzer/Buzzer.h"\n', "hmi-internals"),
         ("lib/pump/PumpService.cpp", '#include "../../lib/control/bt_ids/bt_ids.h"\n', "control-internals"),
+        ("app/src/main.cpp", "#include <power/IPowerDevice.h>\n", "power-internals"),
+        ("lib/hmi/HmiService.cpp", '#include "../../lib/power/insubox/InsuBoxPowerDevice.h"\n', "power-internals"),
     ]
     for rel_file, content, expected_rule in negative_cases:
         with tempfile.TemporaryDirectory() as tmp:
