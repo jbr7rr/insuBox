@@ -202,16 +202,20 @@ public:
     // --- Rolling history queries (used by SafetySupervisor) ---
 
     /**
-     * @brief Compute a conservative upper-bound delivery total over the trailing window for safety-cap checks.
+     * @brief Compute a conservative delivery sum over retained ledger records within a trailing window for safety
+     * checks.
      *
-     * Counts bolus records with `timestamp >= now - windowSeconds` (conservatively including future-dated records),
-     * whole 15-minute basal/overflow buckets whose end (`bucketStart + BASAL_BUCKET_SECONDS`) reaches the cutoff,
-     * and any active in-flight delivery at `max(requestedUnits, reportedDeliveredUnits)`. Callers must not use this
-     * value as an exact confirmed dose history.
+     * Sums retained bolus records with `timestamp >= now - windowSeconds` (conservatively including future-dated
+     * records), whole 15-minute basal/overflow buckets whose end (`bucketStart + BASAL_BUCKET_SECONDS`) reaches the
+     * cutoff, and any active in-flight delivery whose `timestamp >= cutoff` at
+     * `max(requestedUnits, reportedDeliveredUnits)`. Retention is bounded (`MAX_BASAL_BUCKETS` covers up to 8 hours of
+     * continuous basal history), so this is not an upper bound for arbitrary windows and must not be used as an exact
+     * confirmed dose history.
      *
      * @param now Current UTC wall-clock timestamp in seconds.
      * @param windowSeconds Trailing window duration in seconds (e.g. 3600 for 1 hour).
-     * @return Conservative total insulin in Units for safety checks, or 0.0f if @p now or @p windowSeconds is `<= 0`.
+     * @return Conservative sum of retained records in Units for safety checks, or 0.0f if @p now or @p windowSeconds is
+     * `<= 0`.
      */
     float getDeliveredWithinWindow(time_t now, int64_t windowSeconds) const;
 
