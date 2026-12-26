@@ -25,6 +25,10 @@ jobs:
           find app include lib tests -type f \( -name '*.c' -o -name '*.cpp' -o -name '*.h' -o -name '*.hpp' \) -print0 \
             | xargs -0 clang-format --dry-run --Werror
 
+      - name: Check architecture boundaries
+        run: |
+          python3 scripts/check_architecture_boundaries.py
+
   test_and_build:
     runs-on: ubuntu-24.04
     container: ghcr.io/zephyrproject-rtos/ci:v0.29.4
