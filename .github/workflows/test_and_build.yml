@@ -27,6 +27,7 @@ jobs:
 
       - name: Check architecture boundaries
         run: |
+          python3 scripts/check_architecture_boundaries.py --self-test
           python3 scripts/check_architecture_boundaries.py
 
   test_and_build:
