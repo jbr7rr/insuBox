@@ -1,6 +1,6 @@
 <map id="HmiService::PassKeyDisplayTask" name="HmiService::PassKeyDisplayTask">
 <area shape="rect" id="Node000001" title=" " alt="" coords="5,58,241,85"/>
-<area shape="rect" id="Node000002" href="$classHmiService.html" title=" " alt="" coords="473,134,569,161"/>
+<area shape="rect" id="Node000002" href="$classHmiService.html" title="Service managing display and keypad HMI interactions via EventDispatcher." alt="" coords="473,134,569,161"/>
 <area shape="poly" id="edge7_Node000002_Node000001" title=" " alt="" coords="255,55,337,58,378,64,418,74,444,86,469,101,508,134,502,133,466,105,442,90,416,79,377,69,336,63,257,60"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="456,138,264,104,189,89,188,83,265,99,460,136"/>
 <area shape="rect" id="Node000006" href="$structHmiService_1_1SimpleTask.html" title=" " alt="" coords="847,56,1025,84"/>

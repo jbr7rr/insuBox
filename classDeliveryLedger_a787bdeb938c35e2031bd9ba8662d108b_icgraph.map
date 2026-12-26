@@ -1,5 +1,5 @@
 <map id="DeliveryLedger::getTotalConfirmedUnits" name="DeliveryLedger::getTotalConfirmedUnits">
-<area shape="rect" id="Node000001" title=" " alt="" coords="107,49,287,94"/>
+<area shape="rect" id="Node000001" title="Return the lifetime cumulative confirmed delivered insulin in Units." alt="" coords="107,49,287,94"/>
 <area shape="rect" id="Node000002" href="$tst__DeliveryLedger_8cpp.html#a4f7632639244824d388fde967263eb24" title=" " alt="" coords="5,5,59,33"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="108,45,59,30,59,25,112,42"/>
 <area shape="rect" id="Node000003" href="$tst__DeliveryLedger_8cpp.html#a187ab63bdc5f5396583ba83a84316525" title=" " alt="" coords="5,57,59,85"/>

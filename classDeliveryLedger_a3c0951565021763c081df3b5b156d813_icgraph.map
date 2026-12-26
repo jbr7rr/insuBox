@@ -1,5 +1,5 @@
 <map id="DeliveryLedger::hasPendingReconciliation" name="DeliveryLedger::hasPendingReconciliation">
-<area shape="rect" id="Node000001" title=" " alt="" coords="107,101,310,146"/>
+<area shape="rect" id="Node000001" title="Check whether an interrupted in&#45;flight delivery is awaiting brownout reconciliation." alt="" coords="107,101,310,146"/>
 <area shape="rect" id="Node000002" href="$tst__DeliveryLedger_8cpp.html#a1b11be5aa482ba480e46fc48ddacd9de" title=" " alt="" coords="5,5,59,33"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="154,94,57,36,58,31,158,91"/>
 <area shape="rect" id="Node000003" href="$tst__DeliveryLedger_8cpp.html#a4f7632639244824d388fde967263eb24" title=" " alt="" coords="5,57,59,85"/>

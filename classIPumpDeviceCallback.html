@@ -101,18 +101,48 @@ Inheritance diagram for IPumpDeviceCallback:</div>
 <area shape="rect" title=" " alt="" coords="108,5,271,33"/>
 <area shape="rect" href="classMockPumpDeviceCallback.html" title=" " alt="" coords="5,81,200,109"/>
 <area shape="poly" title=" " alt="" coords="165,42,119,83,116,78,160,44"/>
-<area shape="rect" href="classPumpService.html" title=" " alt="" coords="224,81,330,109"/>
+<area shape="rect" href="classPumpService.html" title="Class C pump service coordinating safety gating, basal scheduling, persistence, and actuation." alt="" coords="224,81,330,109"/>
 <area shape="poly" title=" " alt="" coords="217,41,264,81,259,80,216,46"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
+<tr class="memitem:ad176bc9862b9e7cd064e9487fea43b57" id="r_ad176bc9862b9e7cd064e9487fea43b57"><td class="memItemLeft" align="right" valign="top">virtual&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad176bc9862b9e7cd064e9487fea43b57">~IPumpDeviceCallback</a> ()=default</td></tr>
+<tr class="memdesc:ad176bc9862b9e7cd064e9487fea43b57"><td class="mdescLeft">&#160;</td><td class="mdescRight">Virtual destructor.  <br /></td></tr>
 <tr class="memitem:a9bdfba94004f873b72ddef38bb653cbf" id="r_a9bdfba94004f873b72ddef38bb653cbf"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9bdfba94004f873b72ddef38bb653cbf">pumpStatusUpdate</a> (const <a class="el" href="structPumpStatus.html">PumpStatus</a> &amp;status)=0</td></tr>
 <tr class="memdesc:a9bdfba94004f873b72ddef38bb653cbf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Callback for pump status updates.  <br /></td></tr>
 <tr class="memitem:a4e0522d8971ec5f8a22c32c865029e23" id="r_a4e0522d8971ec5f8a22c32c865029e23"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4e0522d8971ec5f8a22c32c865029e23">bolusProgressUpdate</a> (const <a class="el" href="structBolusProgressUpdate.html">BolusProgressUpdate</a> &amp;update)=0</td></tr>
 <tr class="memdesc:a4e0522d8971ec5f8a22c32c865029e23"><td class="mdescLeft">&#160;</td><td class="mdescRight">Callback for bolus progress updates.  <br /></td></tr>
 </table>
+<a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="ad176bc9862b9e7cd064e9487fea43b57" name="ad176bc9862b9e7cd064e9487fea43b57"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad176bc9862b9e7cd064e9487fea43b57">&#9670;&#160;</a></span>~IPumpDeviceCallback()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual IPumpDeviceCallback::~IPumpDeviceCallback </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel virtual">virtual</span><span class="mlabel default">default</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Virtual destructor. </p>
+
+</div>
+</div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="a4e0522d8971ec5f8a22c32c865029e23" name="a4e0522d8971ec5f8a22c32c865029e23"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a4e0522d8971ec5f8a22c32c865029e23">&#9670;&#160;</a></span>bolusProgressUpdate()</h2>

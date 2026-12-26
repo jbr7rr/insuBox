@@ -92,13 +92,16 @@ $(function(){initNavTree('classSystemClock.html','','classSystemClock-members');
 </div><!--header-->
 <div class="contents">
 
+<p>Production <span class="tt"><a class="el" href="classIClock.html">IClock</a></span> implementation backed by Zephyr <span class="tt">CLOCK_REALTIME</span> and <span class="tt">k_uptime_get()</span>.  
+ <a href="#details">More...</a></p>
+
 <p><code>#include &lt;<a class="el" href="IClock_8h_source.html">IClock.h</a>&gt;</code></p>
 <div class="dynheader">
 Inheritance diagram for SystemClock:</div>
 <div class="dyncontent">
 <div class="center"><img src="classSystemClock__inherit__graph.png" border="0" usemap="#aSystemClock_inherit__map" loading="lazy" alt="Inheritance graph"/></div>
 <map name="aSystemClock_inherit__map" id="aSystemClock_inherit__map">
-<area shape="rect" title=" " alt="" coords="5,81,112,109"/>
+<area shape="rect" title="Production IClock implementation backed by Zephyr CLOCK_REALTIME and k_uptime_get()." alt="" coords="5,81,112,109"/>
 <area shape="rect" href="classIClock.html" title=" " alt="" coords="28,5,89,33"/>
 <area shape="poly" title=" " alt="" coords="60,47,61,81,56,80,57,51"/>
 </map>
@@ -108,7 +111,7 @@ Collaboration diagram for SystemClock:</div>
 <div class="dyncontent">
 <div class="center"><img src="classSystemClock__coll__graph.png" border="0" usemap="#aSystemClock_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="aSystemClock_coll__map" id="aSystemClock_coll__map">
-<area shape="rect" title=" " alt="" coords="5,81,112,109"/>
+<area shape="rect" title="Production IClock implementation backed by Zephyr CLOCK_REALTIME and k_uptime_get()." alt="" coords="5,81,112,109"/>
 <area shape="rect" href="classIClock.html" title=" " alt="" coords="28,5,89,33"/>
 <area shape="poly" title=" " alt="" coords="60,47,61,81,56,80,57,51"/>
 </map>
@@ -117,13 +120,16 @@ Collaboration diagram for SystemClock:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:aa9ca1b881283f420f20b06c59462b750" id="r_aa9ca1b881283f420f20b06c59462b750"><td class="memItemLeft" align="right" valign="top">time_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa9ca1b881283f420f20b06c59462b750">now</a> () const override</td></tr>
-<tr class="memdesc:aa9ca1b881283f420f20b06c59462b750"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return current wall-clock Unix timestamp in seconds.  <br /></td></tr>
+<tr class="memdesc:aa9ca1b881283f420f20b06c59462b750"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read current wall-clock Unix timestamp from <span class="tt">CLOCK_REALTIME</span>.  <br /></td></tr>
 <tr class="memitem:a9183bec452e05c4a9006f31638665f62" id="r_a9183bec452e05c4a9006f31638665f62"><td class="memItemLeft" align="right" valign="top">int64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9183bec452e05c4a9006f31638665f62">uptimeSeconds</a> () const override</td></tr>
-<tr class="memdesc:a9183bec452e05c4a9006f31638665f62"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return monotonic uptime in seconds since boot.  <br /></td></tr>
+<tr class="memdesc:a9183bec452e05c4a9006f31638665f62"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read monotonic uptime in seconds from <span class="tt">k_uptime_get()</span>.  <br /></td></tr>
 <tr class="inherit_header pub_methods_classIClock"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classIClock')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="classIClock.html">IClock</a></td></tr>
 <tr class="memitem:a9973f02ba2e70d1f5e2f88a75c712be0 inherit pub_methods_classIClock" id="r_a9973f02ba2e70d1f5e2f88a75c712be0"><td class="memItemLeft" align="right" valign="top">virtual&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classIClock.html#a9973f02ba2e70d1f5e2f88a75c712be0">~IClock</a> ()=default</td></tr>
+<tr class="memdesc:a9973f02ba2e70d1f5e2f88a75c712be0 inherit pub_methods_classIClock"><td class="mdescLeft">&#160;</td><td class="mdescRight">Virtual destructor.  <br /></td></tr>
 </table>
-<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>Production <span class="tt"><a class="el" href="classIClock.html">IClock</a></span> implementation backed by Zephyr <span class="tt">CLOCK_REALTIME</span> and <span class="tt">k_uptime_get()</span>. </p>
+</div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="aa9ca1b881283f420f20b06c59462b750" name="aa9ca1b881283f420f20b06c59462b750"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aa9ca1b881283f420f20b06c59462b750">&#9670;&#160;</a></span>now()</h2>
 
@@ -147,7 +153,8 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Return current wall-clock Unix timestamp in seconds. </p>
+<p>Read current wall-clock Unix timestamp from <span class="tt">CLOCK_REALTIME</span>. </p>
+<dl class="section return"><dt>Returns</dt><dd>Wall-clock Unix epoch timestamp in seconds, or 0 on clock read failure. </dd></dl>
 
 <p>Implements <a class="el" href="classIClock.html#a002a8408bbdbedaf2baccfb7729b9ed6">IClock</a>.</p>
 
@@ -176,7 +183,8 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Return monotonic uptime in seconds since boot. </p>
+<p>Read monotonic uptime in seconds from <span class="tt">k_uptime_get()</span>. </p>
+<dl class="section return"><dt>Returns</dt><dd>Monotonic uptime in whole seconds. </dd></dl>
 
 <p>Implements <a class="el" href="classIClock.html#a16c1ad66ab60db3924e0b4b37f1887b5">IClock</a>.</p>
 

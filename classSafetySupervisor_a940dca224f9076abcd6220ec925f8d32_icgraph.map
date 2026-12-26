@@ -1,5 +1,5 @@
 <map id="SafetySupervisor::setPrimed" name="SafetySupervisor::setPrimed">
-<area shape="rect" id="Node000001" title=" " alt="" coords="122,5,328,33"/>
+<area shape="rect" id="Node000001" title="Update whether the infusion set / reservoir is primed." alt="" coords="122,5,328,33"/>
 <area shape="rect" id="Node000002" href="$tst__SafetySupervisor_8cpp.html#a09bdfc006ed63565ecd873b10673e2dd" title=" " alt="" coords="5,5,74,33"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="104,20,74,22,74,17,109,19"/>
 </map>

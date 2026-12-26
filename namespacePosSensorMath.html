@@ -95,23 +95,23 @@ $(function(){initNavTree('namespacePosSensorMath.html','',''); });
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:ad25dec48c7b294932cc34f720553a7cd" id="r_ad25dec48c7b294932cc34f720553a7cd"><td class="memItemLeft" align="right" valign="top">constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad25dec48c7b294932cc34f720553a7cd">packedLutByteSize</a> (size_t lutEntries, size_t sensorCount)</td></tr>
-<tr class="memdesc:ad25dec48c7b294932cc34f720553a7cd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Byte size of the compact NVS LUT representation: 1-byte sensorCount header followed by lutEntries * sensorCount packed <a class="el" href="structMagAxisPair.html">MagAxisPair</a> records (no unused slots).  <br /></td></tr>
+<tr class="memdesc:ad25dec48c7b294932cc34f720553a7cd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the byte size of the compact NVS LUT representation.  <br /></td></tr>
 <tr class="memitem:adbbd956afce1e97ace35e3beaee2cbfc" id="r_adbbd956afce1e97ace35e3beaee2cbfc"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adbbd956afce1e97ace35e3beaee2cbfc">isValidReading</a> (const <a class="el" href="structPosSensorReading.html">PosSensorReading</a> &amp;reading)</td></tr>
-<tr class="memdesc:adbbd956afce1e97ace35e3beaee2cbfc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Validates sensorCount (1..MAX_SENSORS) and checks all active X/Z channels are &lt;= SCALED_MAX.  <br /></td></tr>
+<tr class="memdesc:adbbd956afce1e97ace35e3beaee2cbfc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Validate sensorCount (<span class="tt">1..MAX_SENSORS</span>) and check all active X/Z channels are <span class="tt">&lt;= <a class="el" href="#ab9ca15322d1a70c4d45fda0b352faebd">SCALED_MAX</a></span>.  <br /></td></tr>
 <tr class="memitem:a29e7e140cdfae7abc464fa3041b0ca12" id="r_a29e7e140cdfae7abc464fa3041b0ca12"><td class="memItemLeft" align="right" valign="top">uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a29e7e140cdfae7abc464fa3041b0ca12">transformGaussToScaled</a> (int32_t val1, int32_t val2)</td></tr>
-<tr class="memdesc:a29e7e140cdfae7abc464fa3041b0ca12"><td class="mdescLeft">&#160;</td><td class="mdescRight">Converts a Zephyr sensor_value (val1 integer Gauss, val2 micro-Gauss) into a 0..40000 scaled value with 0.1 Gauss resolution.  <br /></td></tr>
+<tr class="memdesc:a29e7e140cdfae7abc464fa3041b0ca12"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert a Zephyr <span class="tt">sensor_value</span> into a <span class="tt">0..40000</span> scaled value with 0.1 Gauss resolution.  <br /></td></tr>
 <tr class="memitem:a7fd0156f00663dff87adbd2e3cf9ff49" id="r_a7fd0156f00663dff87adbd2e3cf9ff49"><td class="memItemLeft" align="right" valign="top">std::optional&lt; float &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7fd0156f00663dff87adbd2e3cf9ff49">sensorDistanceSquared</a> (const <a class="el" href="structPosSensorReading.html">PosSensorReading</a> &amp;a, const <a class="el" href="structPosSensorReading.html">PosSensorReading</a> &amp;b)</td></tr>
-<tr class="memdesc:a7fd0156f00663dff87adbd2e3cf9ff49"><td class="mdescLeft">&#160;</td><td class="mdescRight">Computes the squared 2*N-dimensional Euclidean distance between two scaled readings.  <br /></td></tr>
+<tr class="memdesc:a7fd0156f00663dff87adbd2e3cf9ff49"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the squared 2*N-dimensional Euclidean distance between two scaled readings.  <br /></td></tr>
 <tr class="memitem:af6d9a6431023daf9605b31e69690bd57" id="r_af6d9a6431023daf9605b31e69690bd57"><td class="memItemLeft" align="right" valign="top">std::optional&lt; float &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af6d9a6431023daf9605b31e69690bd57">sensorDistance</a> (const <a class="el" href="structPosSensorReading.html">PosSensorReading</a> &amp;a, const <a class="el" href="structPosSensorReading.html">PosSensorReading</a> &amp;b)</td></tr>
-<tr class="memdesc:af6d9a6431023daf9605b31e69690bd57"><td class="mdescLeft">&#160;</td><td class="mdescRight">Computes the 2*N-dimensional Euclidean distance between two scaled readings.  <br /></td></tr>
+<tr class="memdesc:af6d9a6431023daf9605b31e69690bd57"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the 2*N-dimensional Euclidean distance between two scaled readings.  <br /></td></tr>
 <tr class="memitem:a1c89f99d4d0c96f86b31042b78ba9f5f" id="r_a1c89f99d4d0c96f86b31042b78ba9f5f"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1c89f99d4d0c96f86b31042b78ba9f5f">smoothLUT</a> (<a class="el" href="structPosSensorReading.html">PosSensorReading</a> *lut, size_t size)</td></tr>
-<tr class="memdesc:a1c89f99d4d0c96f86b31042b78ba9f5f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Smooths interior LUT entries with a symmetric [0.3, 0.4, 0.3] kernel while keeping endpoints unshifted. Returns false if invalid, mismatched sensor counts, or any entry is all-zero.  <br /></td></tr>
+<tr class="memdesc:a1c89f99d4d0c96f86b31042b78ba9f5f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Smooth interior LUT entries with a symmetric <span class="tt">[0.3, 0.4, 0.3]</span> kernel while keeping endpoints unshifted.  <br /></td></tr>
 <tr class="memitem:a108b8ef2a73fcf5c941212a15ccf6f0e" id="r_a108b8ef2a73fcf5c941212a15ccf6f0e"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a108b8ef2a73fcf5c941212a15ccf6f0e">packLUT</a> (const <a class="el" href="structPosSensorReading.html">PosSensorReading</a> *lut, size_t lutEntries, uint8_t sensorCount, uint8_t *outBuf, size_t outBufSize)</td></tr>
-<tr class="memdesc:a108b8ef2a73fcf5c941212a15ccf6f0e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Packs a validated LUT into a compact NVS buffer (1-byte sensorCount + active MagAxisPairs).  <br /></td></tr>
+<tr class="memdesc:a108b8ef2a73fcf5c941212a15ccf6f0e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pack a validated LUT into a compact NVS buffer (1-byte sensorCount + active <span class="tt"><a class="el" href="structMagAxisPair.html">MagAxisPair</a></span>s).  <br /></td></tr>
 <tr class="memitem:a6010f27ba741bc6d24de3a8ace1d7e97" id="r_a6010f27ba741bc6d24de3a8ace1d7e97"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6010f27ba741bc6d24de3a8ace1d7e97">unpackLUT</a> (const uint8_t *inBuf, size_t inBufSize, uint8_t expectedSensorCount, <a class="el" href="structPosSensorReading.html">PosSensorReading</a> *lut, size_t lutEntries)</td></tr>
-<tr class="memdesc:a6010f27ba741bc6d24de3a8ace1d7e97"><td class="mdescLeft">&#160;</td><td class="mdescRight">Unpacks and validates every entry of a compact NVS LUT buffer into lut[0..lutEntries-1].  <br /></td></tr>
+<tr class="memdesc:a6010f27ba741bc6d24de3a8ace1d7e97"><td class="mdescLeft">&#160;</td><td class="mdescRight">Unpack and validate every entry of a compact NVS LUT buffer into <span class="tt">lut[0..lutEntries-1]</span>.  <br /></td></tr>
 <tr class="memitem:a84c2f4060c1239317d4d171ab868c02b" id="r_a84c2f4060c1239317d4d171ab868c02b"><td class="memItemLeft" align="right" valign="top">std::optional&lt; float &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a84c2f4060c1239317d4d171ab868c02b">interpolateLUTPosition</a> (const <a class="el" href="structPosSensorReading.html">PosSensorReading</a> *lut, size_t size, const <a class="el" href="structPosSensorReading.html">PosSensorReading</a> &amp;sample)</td></tr>
-<tr class="memdesc:a84c2f4060c1239317d4d171ab868c02b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Estimates plunger position from an N-sensor LUT (N = 2 or 3) using nearest-point lookup followed by clamped orthogonal projection onto adjacent LUT segments in soft-normalized per-sensor 2D vector space f(b) = b / (||b|| + R0) for radial/thermal robustness.  <br /></td></tr>
+<tr class="memdesc:a84c2f4060c1239317d4d171ab868c02b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Estimate plunger position from an N-sensor LUT using nearest-point lookup and clamped segment projection.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
@@ -146,14 +146,24 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Estimates plunger position from an N-sensor LUT (N = 2 or 3) using nearest-point lookup followed by clamped orthogonal projection onto adjacent LUT segments in soft-normalized per-sensor 2D vector space f(b) = b / (||b|| + R0) for radial/thermal robustness. </p>
+<p>Estimate plunger position from an N-sensor LUT using nearest-point lookup and clamped segment projection. </p>
+<p>Projects onto adjacent LUT segments in soft-normalized per-sensor 2D vector space <span class="tt">f(b) = b / (||b|| + R0)</span> for radial/thermal robustness.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">lut</td><td>Pointer to calibrated LUT array. </td></tr>
+    <tr><td class="paramname">size</td><td>Number of entries in <code class="param">lut</code>. </td></tr>
+    <tr><td class="paramname">sample</td><td>Live scaled sensor reading. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Estimated plunger position in Units, or <span class="tt">std::nullopt</span> on invalid inputs. </dd></dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="namespacePosSensorMath_a84c2f4060c1239317d4d171ab868c02b_icgraph.png" border="0" usemap="#anamespacePosSensorMath_a84c2f4060c1239317d4d171ab868c02b_icgraph" loading="lazy" alt=""/></div>
 <map name="anamespacePosSensorMath_a84c2f4060c1239317d4d171ab868c02b_icgraph" id="anamespacePosSensorMath_a84c2f4060c1239317d4d171ab868c02b_icgraph">
-<area shape="rect" title="Estimates plunger position from an N&#45;sensor LUT (N = 2 or 3) using nearest&#45;point lookup followed by c..." alt="" coords="223,205,423,250"/>
-<area shape="rect" href="classPosSensor.html#a4256a6198bf7a2fbb207578fb007f4dd" title=" " alt="" coords="5,5,175,33"/>
+<area shape="rect" title="Estimate plunger position from an N&#45;sensor LUT using nearest&#45;point lookup and clamped segment project..." alt="" coords="223,205,423,250"/>
+<area shape="rect" href="classPosSensor.html#a4256a6198bf7a2fbb207578fb007f4dd" title="Read all sensors and interpolate the current plunger position in Units from the LUT." alt="" coords="5,5,175,33"/>
 <area shape="poly" title=" " alt="" coords="299,192,248,120,213,81,173,48,152,36,150,31,176,44,217,77,252,116,304,192"/>
 <area shape="rect" href="tst__PosSensorMath_8cpp.html#a4d7c6380c2283442524e1d15d877c45a" title=" " alt="" coords="63,57,117,85"/>
 <area shape="poly" title=" " alt="" coords="288,194,238,146,206,122,173,100,145,87,118,79,116,74,147,82,176,95,210,117,241,142,294,193"/>
@@ -191,28 +201,35 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p>Validates sensorCount (1..MAX_SENSORS) and checks all active X/Z channels are &lt;= SCALED_MAX. </p>
+<p>Validate sensorCount (<span class="tt">1..MAX_SENSORS</span>) and check all active X/Z channels are <span class="tt">&lt;= <a class="el" href="#ab9ca15322d1a70c4d45fda0b352faebd">SCALED_MAX</a></span>. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">reading</td><td>Candidate sensor reading to validate. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>True if valid, false otherwise. </dd></dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="namespacePosSensorMath_adbbd956afce1e97ace35e3beaee2cbfc_icgraph.png" border="0" usemap="#anamespacePosSensorMath_adbbd956afce1e97ace35e3beaee2cbfc_icgraph" loading="lazy" alt=""/></div>
 <map name="anamespacePosSensorMath_adbbd956afce1e97ace35e3beaee2cbfc_icgraph" id="anamespacePosSensorMath_adbbd956afce1e97ace35e3beaee2cbfc_icgraph">
-<area shape="rect" title="Validates sensorCount (1..MAX_SENSORS) and checks all active X/Z channels are &lt;= SCALED_MAX." alt="" coords="733,549,959,577"/>
-<area shape="rect" href="namespacePosSensorMath.html#a84c2f4060c1239317d4d171ab868c02b" title="Estimates plunger position from an N&#45;sensor LUT (N = 2 or 3) using nearest&#45;point lookup followed by c..." alt="" coords="484,232,684,276"/>
+<area shape="rect" title="Validate sensorCount (1..MAX_SENSORS) and check all active X/Z channels are &lt;= SCALED_MAX." alt="" coords="733,549,959,577"/>
+<area shape="rect" href="namespacePosSensorMath.html#a84c2f4060c1239317d4d171ab868c02b" title="Estimate plunger position from an N&#45;sensor LUT using nearest&#45;point lookup and clamped segment project..." alt="" coords="484,232,684,276"/>
 <area shape="poly" title=" " alt="" coords="820,538,603,279,605,274,826,537"/>
-<area shape="rect" href="namespacePosSensorMath.html#a108b8ef2a73fcf5c941212a15ccf6f0e" title="Packs a validated LUT into a compact NVS buffer (1&#45;byte sensorCount + active MagAxisPairs)." alt="" coords="491,601,676,629"/>
+<area shape="rect" href="namespacePosSensorMath.html#a108b8ef2a73fcf5c941212a15ccf6f0e" title="Pack a validated LUT into a compact NVS buffer (1&#45;byte sensorCount + active MagAxisPairs)." alt="" coords="491,601,676,629"/>
 <area shape="poly" title=" " alt="" coords="755,581,658,603,657,598,760,580"/>
-<area shape="rect" href="classPosSensor.html#a0bcc19af11c61e2b6b079e3a63687a20" title="Stores a validated sensor reading in the lookup table (LUT)." alt="" coords="5,541,187,586"/>
+<area shape="rect" href="classPosSensor.html#a0bcc19af11c61e2b6b079e3a63687a20" title="Store a validated sensor reading in the lookup table (LUT)." alt="" coords="5,541,187,586"/>
 <area shape="poly" title=" " alt="" coords="772,546,669,526,534,508,461,502,385,500,309,504,235,514,189,526,147,542,144,538,187,521,234,509,309,499,385,495,461,497,535,502,670,521,778,545"/>
-<area shape="rect" href="classPosSensor.html#ad68c2d1bcc6d1d72252af77f2d1ffe1c" title="Reads all configured collinear magnetic sensors (counted via Devicetree) and returns the scaled 0...." alt="" coords="486,80,682,108"/>
+<area shape="rect" href="classPosSensor.html#ad68c2d1bcc6d1d72252af77f2d1ffe1c" title="Read all configured collinear magnetic sensors (counted via Devicetree) and return scaled 0...." alt="" coords="486,80,682,108"/>
 <area shape="poly" title=" " alt="" coords="832,534,774,397,732,308,683,221,637,157,598,111,599,105,642,154,688,218,737,305,779,395,837,535"/>
-<area shape="rect" href="namespacePosSensorMath.html#a1c89f99d4d0c96f86b31042b78ba9f5f" title="Smooths interior LUT entries with a symmetric [0.3, 0.4, 0.3] kernel while keeping endpoints unshifte..." alt="" coords="482,549,685,577"/>
+<area shape="rect" href="namespacePosSensorMath.html#a1c89f99d4d0c96f86b31042b78ba9f5f" title="Smooth interior LUT entries with a symmetric [0.3, 0.4, 0.3] kernel while keeping endpoints unshifted..." alt="" coords="482,549,685,577"/>
 <area shape="poly" title=" " alt="" coords="715,564,686,566,686,561,721,563"/>
 <area shape="rect" href="tst__PosSensorMath_8cpp.html#a783feee7d34b58f5a16943f1a8caf412" title=" " alt="" coords="557,653,610,681"/>
 <area shape="poly" title=" " alt="" coords="808,584,750,616,686,643,612,664,610,659,684,638,748,611,803,586"/>
-<area shape="rect" href="namespacePosSensorMath.html#a6010f27ba741bc6d24de3a8ace1d7e97" title="Unpacks and validates every entry of a compact NVS LUT buffer into lut[0..lutEntries&#45;1]." alt="" coords="483,705,684,733"/>
+<area shape="rect" href="namespacePosSensorMath.html#a6010f27ba741bc6d24de3a8ace1d7e97" title="Unpack and validate every entry of a compact NVS LUT buffer into lut[0..lutEntries&#45;1]." alt="" coords="483,705,684,733"/>
 <area shape="poly" title=" " alt="" coords="823,587,764,643,726,671,687,695,655,707,654,702,684,690,723,667,760,639,818,590"/>
-<area shape="rect" href="classPosSensor.html#a4256a6198bf7a2fbb207578fb007f4dd" title=" " alt="" coords="250,5,419,33"/>
+<area shape="rect" href="classPosSensor.html#a4256a6198bf7a2fbb207578fb007f4dd" title="Read all sensors and interpolate the current plunger position in Units from the LUT." alt="" coords="250,5,419,33"/>
 <area shape="poly" title=" " alt="" coords="553,220,480,121,459,80,450,64,432,48,412,36,411,31,436,44,454,61,464,78,484,118,558,219"/>
 <area shape="rect" href="tst__PosSensorMath_8cpp.html#a4d7c6380c2283442524e1d15d877c45a" title=" " alt="" coords="308,421,361,449"/>
 <area shape="poly" title=" " alt="" coords="560,287,507,352,473,384,435,411,398,427,363,434,360,430,396,421,433,406,470,380,504,348,556,290"/>
@@ -244,7 +261,7 @@ Here is the caller graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="465,707,361,698,361,693,470,706"/>
 <area shape="rect" href="classPosSensor.html#a4ec76d4af1371ebd1d8996d231497807" title=" " alt="" coords="264,731,405,758"/>
 <area shape="poly" title=" " alt="" coords="470,731,406,740,405,735,464,731"/>
-<area shape="rect" href="classPosSensor.html#a3d50a571d6460c2aca1dfd63a7e8e38b" title=" " alt="" coords="14,731,178,758"/>
+<area shape="rect" href="classPosSensor.html#a3d50a571d6460c2aca1dfd63a7e8e38b" title="Construct PosSensor, verify Devicetree sensor devices, and load any persisted calibration LUT." alt="" coords="14,731,178,758"/>
 <area shape="poly" title=" " alt="" coords="246,745,178,747,178,742,251,744"/>
 <area shape="poly" title=" " alt="" coords="135,715,123,712,96,709,71,711,57,716,54,721,60,730,55,730,49,722,54,712,70,706,96,704,124,707,141,715"/>
 </map>
@@ -279,28 +296,37 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p>Byte size of the compact NVS LUT representation: 1-byte sensorCount header followed by lutEntries * sensorCount packed <a class="el" href="structMagAxisPair.html">MagAxisPair</a> records (no unused slots). </p>
+<p>Compute the byte size of the compact NVS LUT representation. </p>
+<p>Format: 1-byte sensorCount header followed by <span class="tt">lutEntries * sensorCount</span> packed <span class="tt"><a class="el" href="structMagAxisPair.html">MagAxisPair</a></span> records.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">lutEntries</td><td>Number of LUT entries (<span class="tt">RESERVOIR_VOLUME + 1</span>). </td></tr>
+    <tr><td class="paramname">sensorCount</td><td>Number of collinear Hall sensors. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Total packed byte size. </dd></dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="namespacePosSensorMath_ad25dec48c7b294932cc34f720553a7cd_icgraph.png" border="0" usemap="#anamespacePosSensorMath_ad25dec48c7b294932cc34f720553a7cd_icgraph" loading="lazy" alt=""/></div>
 <map name="anamespacePosSensorMath_ad25dec48c7b294932cc34f720553a7cd_icgraph" id="anamespacePosSensorMath_ad25dec48c7b294932cc34f720553a7cd_icgraph">
-<area shape="rect" title="Byte size of the compact NVS LUT representation: 1&#45;byte sensorCount header followed by lutEntries * s..." alt="" coords="731,57,927,102"/>
-<area shape="rect" href="namespacePosSensorMath.html#a108b8ef2a73fcf5c941212a15ccf6f0e" title="Packs a validated LUT into a compact NVS buffer (1&#45;byte sensorCount + active MagAxisPairs)." alt="" coords="490,15,675,43"/>
+<area shape="rect" title="Compute the byte size of the compact NVS LUT representation." alt="" coords="731,57,927,102"/>
+<area shape="rect" href="namespacePosSensorMath.html#a108b8ef2a73fcf5c941212a15ccf6f0e" title="Pack a validated LUT into a compact NVS buffer (1&#45;byte sensorCount + active MagAxisPairs)." alt="" coords="490,15,675,43"/>
 <area shape="poly" title=" " alt="" coords="714,56,653,46,654,41,719,57"/>
 <area shape="rect" href="tst__PosSensorMath_8cpp.html#a1c5795e3d7604ecebab74edfafa44f94" title=" " alt="" coords="308,66,361,94"/>
 <area shape="poly" title=" " alt="" coords="714,82,361,82,361,77,718,78"/>
-<area shape="rect" href="namespacePosSensorMath.html#a6010f27ba741bc6d24de3a8ace1d7e97" title="Unpacks and validates every entry of a compact NVS LUT buffer into lut[0..lutEntries&#45;1]." alt="" coords="482,116,683,144"/>
+<area shape="rect" href="namespacePosSensorMath.html#a6010f27ba741bc6d24de3a8ace1d7e97" title="Unpack and validate every entry of a compact NVS LUT buffer into lut[0..lutEntries&#45;1]." alt="" coords="482,116,683,144"/>
 <area shape="poly" title=" " alt="" coords="719,103,654,119,653,113,714,103"/>
 <area shape="rect" href="classPosSensor.html#aee09fe1db48f2f5cb912401bca94fccb" title=" " alt="" coords="235,14,434,42"/>
 <area shape="poly" title=" " alt="" coords="472,29,435,31,434,26,477,28"/>
 <area shape="poly" title=" " alt="" coords="500,46,362,77,361,72,495,47"/>
-<area shape="rect" href="classPosSensor.html#a0bcc19af11c61e2b6b079e3a63687a20" title="Stores a validated sensor reading in the lookup table (LUT)." alt="" coords="5,5,187,50"/>
+<area shape="rect" href="classPosSensor.html#a0bcc19af11c61e2b6b079e3a63687a20" title="Store a validated sensor reading in the lookup table (LUT)." alt="" coords="5,5,187,50"/>
 <area shape="poly" title=" " alt="" coords="216,29,188,30,186,25,221,27"/>
 <area shape="poly" title=" " alt="" coords="494,113,361,88,362,82,500,113"/>
 <area shape="rect" href="classPosSensor.html#a4ec76d4af1371ebd1d8996d231497807" title=" " alt="" coords="264,118,405,146"/>
 <area shape="poly" title=" " alt="" coords="464,131,405,134,405,129,469,131"/>
-<area shape="rect" href="classPosSensor.html#a3d50a571d6460c2aca1dfd63a7e8e38b" title=" " alt="" coords="14,118,178,146"/>
+<area shape="rect" href="classPosSensor.html#a3d50a571d6460c2aca1dfd63a7e8e38b" title="Construct PosSensor, verify Devicetree sensor devices, and load any persisted calibration LUT." alt="" coords="14,118,178,146"/>
 <area shape="poly" title=" " alt="" coords="246,132,178,134,178,129,251,131"/>
 <area shape="poly" title=" " alt="" coords="135,103,123,99,96,96,71,98,57,103,54,109,60,117,55,117,49,109,54,99,70,93,96,91,124,94,141,102"/>
 </map>
@@ -342,18 +368,29 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p>Packs a validated LUT into a compact NVS buffer (1-byte sensorCount + active MagAxisPairs). </p>
+<p>Pack a validated LUT into a compact NVS buffer (1-byte sensorCount + active <span class="tt"><a class="el" href="structMagAxisPair.html">MagAxisPair</a></span>s). </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">lut</td><td>Pointer to source LUT entries. </td></tr>
+    <tr><td class="paramname">lutEntries</td><td>Number of entries in <code class="param">lut</code>. </td></tr>
+    <tr><td class="paramname">sensorCount</td><td>Number of active sensors per entry. </td></tr>
+    <tr><td class="paramname">outBuf</td><td>Destination byte buffer. </td></tr>
+    <tr><td class="paramname">outBufSize</td><td>Capacity of <code class="param">outBuf</code> in bytes. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>True if packed successfully, false on invalid inputs or insufficient buffer capacity. </dd></dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="namespacePosSensorMath_a108b8ef2a73fcf5c941212a15ccf6f0e_icgraph.png" border="0" usemap="#anamespacePosSensorMath_a108b8ef2a73fcf5c941212a15ccf6f0e_icgraph" loading="lazy" alt=""/></div>
 <map name="anamespacePosSensorMath_a108b8ef2a73fcf5c941212a15ccf6f0e_icgraph" id="anamespacePosSensorMath_a108b8ef2a73fcf5c941212a15ccf6f0e_icgraph">
-<area shape="rect" title="Packs a validated LUT into a compact NVS buffer (1&#45;byte sensorCount + active MagAxisPairs)." alt="" coords="482,40,667,68"/>
+<area shape="rect" title="Pack a validated LUT into a compact NVS buffer (1&#45;byte sensorCount + active MagAxisPairs)." alt="" coords="482,40,667,68"/>
 <area shape="rect" href="classPosSensor.html#aee09fe1db48f2f5cb912401bca94fccb" title=" " alt="" coords="235,14,434,42"/>
 <area shape="poly" title=" " alt="" coords="464,42,434,41,434,36,469,42"/>
 <area shape="rect" href="tst__PosSensorMath_8cpp.html#a1c5795e3d7604ecebab74edfafa44f94" title=" " alt="" coords="308,66,361,94"/>
 <area shape="poly" title=" " alt="" coords="469,66,362,80,361,74,464,66"/>
-<area shape="rect" href="classPosSensor.html#a0bcc19af11c61e2b6b079e3a63687a20" title="Stores a validated sensor reading in the lookup table (LUT)." alt="" coords="5,5,187,50"/>
+<area shape="rect" href="classPosSensor.html#a0bcc19af11c61e2b6b079e3a63687a20" title="Store a validated sensor reading in the lookup table (LUT)." alt="" coords="5,5,187,50"/>
 <area shape="poly" title=" " alt="" coords="216,28,187,30,187,25,222,27"/>
 </map>
 </div>
@@ -379,14 +416,21 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p>Computes the 2*N-dimensional Euclidean distance between two scaled readings. </p>
-<dl class="section return"><dt>Returns</dt><dd>Euclidean distance on success, or std::nullopt if sensor counts are invalid or mismatched. </dd></dl>
+<p>Compute the 2*N-dimensional Euclidean distance between two scaled readings. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">a</td><td>First scaled sensor reading. </td></tr>
+    <tr><td class="paramname">b</td><td>Second scaled sensor reading. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Euclidean distance on success, or <span class="tt">std::nullopt</span> if sensor counts are invalid or mismatched. </dd></dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="namespacePosSensorMath_af6d9a6431023daf9605b31e69690bd57_icgraph.png" border="0" usemap="#anamespacePosSensorMath_af6d9a6431023daf9605b31e69690bd57_icgraph" loading="lazy" alt=""/></div>
 <map name="anamespacePosSensorMath_af6d9a6431023daf9605b31e69690bd57_icgraph" id="anamespacePosSensorMath_af6d9a6431023daf9605b31e69690bd57_icgraph">
-<area shape="rect" title="Computes the 2*N&#45;dimensional Euclidean distance between two scaled readings." alt="" coords="107,5,336,33"/>
+<area shape="rect" title="Compute the 2*N&#45;dimensional Euclidean distance between two scaled readings." alt="" coords="107,5,336,33"/>
 <area shape="rect" href="tst__PosSensorMath_8cpp.html#add3e23c5c3ced15609aa1954a56e7d4c" title=" " alt="" coords="5,5,59,33"/>
 <area shape="poly" title=" " alt="" coords="88,20,59,22,59,17,93,18"/>
 </map>
@@ -413,15 +457,22 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p>Computes the squared 2*N-dimensional Euclidean distance between two scaled readings. </p>
-<dl class="section return"><dt>Returns</dt><dd>Squared distance on success, or std::nullopt if sensor counts are invalid or mismatched. </dd></dl>
+<p>Compute the squared 2*N-dimensional Euclidean distance between two scaled readings. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">a</td><td>First scaled sensor reading. </td></tr>
+    <tr><td class="paramname">b</td><td>Second scaled sensor reading. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Squared distance on success, or <span class="tt">std::nullopt</span> if sensor counts are invalid or mismatched. </dd></dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="namespacePosSensorMath_a7fd0156f00663dff87adbd2e3cf9ff49_icgraph.png" border="0" usemap="#anamespacePosSensorMath_a7fd0156f00663dff87adbd2e3cf9ff49_icgraph" loading="lazy" alt=""/></div>
 <map name="anamespacePosSensorMath_a7fd0156f00663dff87adbd2e3cf9ff49_icgraph" id="anamespacePosSensorMath_a7fd0156f00663dff87adbd2e3cf9ff49_icgraph">
-<area shape="rect" title="Computes the squared 2*N&#45;dimensional Euclidean distance between two scaled readings." alt="" coords="384,22,613,67"/>
-<area shape="rect" href="namespacePosSensorMath.html#af6d9a6431023daf9605b31e69690bd57" title="Computes the 2*N&#45;dimensional Euclidean distance between two scaled readings." alt="" coords="107,5,336,33"/>
+<area shape="rect" title="Compute the squared 2*N&#45;dimensional Euclidean distance between two scaled readings." alt="" coords="384,22,613,67"/>
+<area shape="rect" href="namespacePosSensorMath.html#af6d9a6431023daf9605b31e69690bd57" title="Compute the 2*N&#45;dimensional Euclidean distance between two scaled readings." alt="" coords="107,5,336,33"/>
 <area shape="poly" title=" " alt="" coords="366,33,336,32,336,27,371,33"/>
 <area shape="rect" href="tst__PosSensorMath_8cpp.html#add3e23c5c3ced15609aa1954a56e7d4c" title=" " alt="" coords="5,31,59,58"/>
 <area shape="poly" title=" " alt="" coords="369,47,59,47,59,42,369,42"/>
@@ -450,20 +501,28 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p>Smooths interior LUT entries with a symmetric [0.3, 0.4, 0.3] kernel while keeping endpoints unshifted. Returns false if invalid, mismatched sensor counts, or any entry is all-zero. </p>
+<p>Smooth interior LUT entries with a symmetric <span class="tt">[0.3, 0.4, 0.3]</span> kernel while keeping endpoints unshifted. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">lut</td><td>Pointer to LUT array to smooth in place. </td></tr>
+    <tr><td class="paramname">size</td><td>Number of entries in <code class="param">lut</code>. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>True on success, or false if invalid, mismatched sensor counts, or any entry is all-zero. </dd></dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="namespacePosSensorMath_a1c89f99d4d0c96f86b31042b78ba9f5f_icgraph.png" border="0" usemap="#anamespacePosSensorMath_a1c89f99d4d0c96f86b31042b78ba9f5f_icgraph" loading="lazy" alt=""/></div>
 <map name="anamespacePosSensorMath_a1c89f99d4d0c96f86b31042b78ba9f5f_icgraph" id="anamespacePosSensorMath_a1c89f99d4d0c96f86b31042b78ba9f5f_icgraph">
-<area shape="rect" title="Smooths interior LUT entries with a symmetric [0.3, 0.4, 0.3] kernel while keeping endpoints unshifte..." alt="" coords="482,66,685,94"/>
+<area shape="rect" title="Smooth interior LUT entries with a symmetric [0.3, 0.4, 0.3] kernel while keeping endpoints unshifted..." alt="" coords="482,66,685,94"/>
 <area shape="rect" href="classPosSensor.html#aee09fe1db48f2f5cb912401bca94fccb" title=" " alt="" coords="235,14,434,42"/>
 <area shape="poly" title=" " alt="" coords="496,62,404,45,405,40,502,62"/>
 <area shape="rect" href="tst__PosSensorMath_8cpp.html#a5a597e774896d68527482bb0dd09337b" title=" " alt="" coords="308,66,361,94"/>
 <area shape="poly" title=" " alt="" coords="464,80,361,82,361,77,469,79"/>
 <area shape="rect" href="tst__PosSensorMath_8cpp.html#ae9264b960ad2b40256788ce39a34fc9c" title=" " alt="" coords="308,118,361,146"/>
 <area shape="poly" title=" " alt="" coords="502,97,362,129,361,124,496,97"/>
-<area shape="rect" href="classPosSensor.html#a0bcc19af11c61e2b6b079e3a63687a20" title="Stores a validated sensor reading in the lookup table (LUT)." alt="" coords="5,5,187,50"/>
+<area shape="rect" href="classPosSensor.html#a0bcc19af11c61e2b6b079e3a63687a20" title="Store a validated sensor reading in the lookup table (LUT)." alt="" coords="5,5,187,50"/>
 <area shape="poly" title=" " alt="" coords="216,29,188,30,186,25,221,27"/>
 </map>
 </div>
@@ -489,20 +548,28 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p>Converts a Zephyr sensor_value (val1 integer Gauss, val2 micro-Gauss) into a 0..40000 scaled value with 0.1 Gauss resolution. </p>
+<p>Convert a Zephyr <span class="tt">sensor_value</span> into a <span class="tt">0..40000</span> scaled value with 0.1 Gauss resolution. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">val1</td><td>Integer Gauss component (<span class="tt">sensor_value.val1</span>). </td></tr>
+    <tr><td class="paramname">val2</td><td>Fractional micro-Gauss component (<span class="tt">sensor_value.val2</span>). </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Clamped scaled magnetic value in <span class="tt">0..<a class="el" href="#ab9ca15322d1a70c4d45fda0b352faebd">SCALED_MAX</a></span>. </dd></dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="namespacePosSensorMath_a29e7e140cdfae7abc464fa3041b0ca12_icgraph.png" border="0" usemap="#anamespacePosSensorMath_a29e7e140cdfae7abc464fa3041b0ca12_icgraph" loading="lazy" alt=""/></div>
 <map name="anamespacePosSensorMath_a29e7e140cdfae7abc464fa3041b0ca12_icgraph" id="anamespacePosSensorMath_a29e7e140cdfae7abc464fa3041b0ca12_icgraph">
-<area shape="rect" title="Converts a Zephyr sensor_value (val1 integer Gauss, val2 micro&#45;Gauss) into a 0..40000 scaled value wi..." alt="" coords="467,49,660,94"/>
-<area shape="rect" href="classPosSensor.html#ad68c2d1bcc6d1d72252af77f2d1ffe1c" title="Reads all configured collinear magnetic sensors (counted via Devicetree) and returns the scaled 0...." alt="" coords="223,5,419,33"/>
+<area shape="rect" title="Convert a Zephyr sensor_value into a 0..40000 scaled value with 0.1 Gauss resolution." alt="" coords="467,49,660,94"/>
+<area shape="rect" href="classPosSensor.html#ad68c2d1bcc6d1d72252af77f2d1ffe1c" title="Read all configured collinear magnetic sensors (counted via Devicetree) and return scaled 0...." alt="" coords="223,5,419,33"/>
 <area shape="poly" title=" " alt="" coords="449,47,389,36,389,31,454,47"/>
 <area shape="rect" href="tst__PosSensorMath_8cpp.html#a2b728ecdc4f1f100b87ac7dc044c827f" title=" " alt="" coords="294,57,348,85"/>
 <area shape="poly" title=" " alt="" coords="449,72,348,74,348,69,454,71"/>
 <area shape="rect" href="tst__PosSensorMath_8cpp.html#a28f4c250ecd6c53175c617b8d323d5bc" title=" " alt="" coords="294,109,348,137"/>
 <area shape="poly" title=" " alt="" coords="454,95,348,120,348,115,449,95"/>
-<area shape="rect" href="classPosSensor.html#a4256a6198bf7a2fbb207578fb007f4dd" title=" " alt="" coords="5,5,175,33"/>
+<area shape="rect" href="classPosSensor.html#a4256a6198bf7a2fbb207578fb007f4dd" title="Read all sensors and interpolate the current plunger position in Units from the LUT." alt="" coords="5,5,175,33"/>
 <area shape="poly" title=" " alt="" coords="204,20,176,22,175,17,209,18"/>
 </map>
 </div>
@@ -543,18 +610,29 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p>Unpacks and validates every entry of a compact NVS LUT buffer into lut[0..lutEntries-1]. </p>
+<p>Unpack and validate every entry of a compact NVS LUT buffer into <span class="tt">lut[0..lutEntries-1]</span>. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">inBuf</td><td>Source byte buffer loaded from NVS. </td></tr>
+    <tr><td class="paramname">inBufSize</td><td>Number of bytes in <code class="param">inBuf</code>. </td></tr>
+    <tr><td class="paramname">expectedSensorCount</td><td>Expected number of sensors configured in Devicetree. </td></tr>
+    <tr><td class="paramname">lut</td><td>Destination LUT array. </td></tr>
+    <tr><td class="paramname">lutEntries</td><td>Expected number of entries in <code class="param">lut</code>. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>True if unpacked and validated successfully, false otherwise. </dd></dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="namespacePosSensorMath_a6010f27ba741bc6d24de3a8ace1d7e97_icgraph.png" border="0" usemap="#anamespacePosSensorMath_a6010f27ba741bc6d24de3a8ace1d7e97_icgraph" loading="lazy" alt=""/></div>
 <map name="anamespacePosSensorMath_a6010f27ba741bc6d24de3a8ace1d7e97_icgraph" id="anamespacePosSensorMath_a6010f27ba741bc6d24de3a8ace1d7e97_icgraph">
-<area shape="rect" title="Unpacks and validates every entry of a compact NVS LUT buffer into lut[0..lutEntries&#45;1]." alt="" coords="406,56,607,84"/>
+<area shape="rect" title="Unpack and validate every entry of a compact NVS LUT buffer into lut[0..lutEntries&#45;1]." alt="" coords="406,56,607,84"/>
 <area shape="rect" href="classPosSensor.html#a4ec76d4af1371ebd1d8996d231497807" title=" " alt="" coords="217,29,358,57"/>
 <area shape="poly" title=" " alt="" coords="388,56,358,54,358,49,393,56"/>
 <area shape="rect" href="tst__PosSensorMath_8cpp.html#a1c5795e3d7604ecebab74edfafa44f94" title=" " alt="" coords="261,81,314,109"/>
 <area shape="poly" title=" " alt="" coords="393,83,314,95,314,90,388,83"/>
-<area shape="rect" href="classPosSensor.html#a3d50a571d6460c2aca1dfd63a7e8e38b" title=" " alt="" coords="5,29,169,57"/>
+<area shape="rect" href="classPosSensor.html#a3d50a571d6460c2aca1dfd63a7e8e38b" title="Construct PosSensor, verify Devicetree sensor devices, and load any persisted calibration LUT." alt="" coords="5,29,169,57"/>
 <area shape="poly" title=" " alt="" coords="198,44,170,46,169,41,204,43"/>
 <area shape="poly" title=" " alt="" coords="120,15,109,10,87,8,66,10,55,15,52,20,57,29,52,29,47,20,51,11,65,5,87,3,111,5,125,14"/>
 </map>

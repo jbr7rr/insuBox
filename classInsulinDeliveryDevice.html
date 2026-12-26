@@ -133,24 +133,38 @@ Classes</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:addce94248adfe57ee15259f3e89acf96" id="r_addce94248adfe57ee15259f3e89acf96"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#addce94248adfe57ee15259f3e89acf96">InsulinDeliveryDevice</a> ()</td></tr>
+<tr class="memdesc:addce94248adfe57ee15259f3e89acf96"><td class="mdescLeft">&#160;</td><td class="mdescRight">Construct the BLE Insulin Delivery Service device adapter.  <br /></td></tr>
 <tr class="memitem:a276926b97f9f40cdef22c5019cd60caa" id="r_a276926b97f9f40cdef22c5019cd60caa"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a276926b97f9f40cdef22c5019cd60caa">~InsulinDeliveryDevice</a> ()</td></tr>
+<tr class="memdesc:a276926b97f9f40cdef22c5019cd60caa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destroy the <a class="el" href="classInsulinDeliveryDevice.html">InsulinDeliveryDevice</a> instance.  <br /></td></tr>
 <tr class="inherit_header pub_methods_classIInsulinDeliveryDevice"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classIInsulinDeliveryDevice')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="classIInsulinDeliveryDevice.html">IInsulinDeliveryDevice</a></td></tr>
 <tr class="memitem:ac4fb50d3d120de6da20dd2df7312f8d7 inherit pub_methods_classIInsulinDeliveryDevice" id="r_ac4fb50d3d120de6da20dd2df7312f8d7"><td class="memItemLeft" align="right" valign="top">virtual&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classIInsulinDeliveryDevice.html#ac4fb50d3d120de6da20dd2df7312f8d7">~IInsulinDeliveryDevice</a> ()=default</td></tr>
+<tr class="memdesc:ac4fb50d3d120de6da20dd2df7312f8d7 inherit pub_methods_classIInsulinDeliveryDevice"><td class="mdescLeft">&#160;</td><td class="mdescRight">Virtual destructor.  <br /></td></tr>
+<tr class="inherit_header pub_methods_classIInsulinDeliveryDeviceCallback"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classIInsulinDeliveryDeviceCallback')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="classIInsulinDeliveryDeviceCallback.html">IInsulinDeliveryDeviceCallback</a></td></tr>
+<tr class="memitem:a5749c9c1edf27f6c0c7b8759738d6406 inherit pub_methods_classIInsulinDeliveryDeviceCallback" id="r_a5749c9c1edf27f6c0c7b8759738d6406"><td class="memItemLeft" align="right" valign="top">virtual&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classIInsulinDeliveryDeviceCallback.html#a5749c9c1edf27f6c0c7b8759738d6406">~IInsulinDeliveryDeviceCallback</a> ()=default</td></tr>
+<tr class="memdesc:a5749c9c1edf27f6c0c7b8759738d6406 inherit pub_methods_classIInsulinDeliveryDeviceCallback"><td class="mdescLeft">&#160;</td><td class="mdescRight">Virtual destructor.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
 <tr class="memitem:a2d40d7c887012605a98ed6baee2824c9" id="r_a2d40d7c887012605a98ed6baee2824c9"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2d40d7c887012605a98ed6baee2824c9">init</a> () override</td></tr>
+<tr class="memdesc:a2d40d7c887012605a98ed6baee2824c9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initialize the insulin delivery device and register its GATT service.  <br /></td></tr>
 <tr class="memitem:a09db30e91f7ab009c73ec4ba670a66bd" id="r_a09db30e91f7ab009c73ec4ba670a66bd"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a09db30e91f7ab009c73ec4ba670a66bd">onIddStatusUpdated</a> (const <a class="el" href="structPumpStatus.html">PumpStatus</a> &amp;status) override</td></tr>
 <tr class="memdesc:a09db30e91f7ab009c73ec4ba670a66bd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle updates to the insulin delivery device status.  <br /></td></tr>
 <tr class="memitem:a2e45e103fcfef3c79d54acb81c2696e4" id="r_a2e45e103fcfef3c79d54acb81c2696e4"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2e45e103fcfef3c79d54acb81c2696e4">onIddAnnunciationStatusUpdated</a> (const <a class="el" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a> &amp;annunciation, bool cancel=false) override</td></tr>
 <tr class="memdesc:a2e45e103fcfef3c79d54acb81c2696e4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle updates to the insulin delivery device annunciation status.  <br /></td></tr>
 <tr class="memitem:a8772582a3d7cd9a57eed798630ff76f4" id="r_a8772582a3d7cd9a57eed798630ff76f4"><td class="memItemLeft" align="right" valign="top">ssize_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8772582a3d7cd9a57eed798630ff76f4">onReadIddStatusChanged</a> (struct bt_conn *conn, const struct bt_gatt_attr *attr, void *buf, uint16_t len, uint16_t offset) override</td></tr>
+<tr class="memdesc:a8772582a3d7cd9a57eed798630ff76f4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle GATT read of the IDD Status Changed characteristic.  <br /></td></tr>
 <tr class="memitem:a618cada12b6f86f804b637e1937d159f" id="r_a618cada12b6f86f804b637e1937d159f"><td class="memItemLeft" align="right" valign="top">ssize_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a618cada12b6f86f804b637e1937d159f">onReadIddStatus</a> (struct bt_conn *conn, const struct bt_gatt_attr *attr, void *buf, uint16_t len, uint16_t offset) override</td></tr>
+<tr class="memdesc:a618cada12b6f86f804b637e1937d159f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle GATT read of the IDD Status characteristic.  <br /></td></tr>
 <tr class="memitem:a334a082d359391ca3ca1fd99d1e5bbde" id="r_a334a082d359391ca3ca1fd99d1e5bbde"><td class="memItemLeft" align="right" valign="top">ssize_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a334a082d359391ca3ca1fd99d1e5bbde">onReadIddAnnunciationStatus</a> (struct bt_conn *conn, const struct bt_gatt_attr *attr, void *buf, uint16_t len, uint16_t offset) override</td></tr>
+<tr class="memdesc:a334a082d359391ca3ca1fd99d1e5bbde"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle GATT read of the IDD Annunciation Status characteristic.  <br /></td></tr>
 <tr class="memitem:acdfe65f9ea09639793b3d1bde962cf74" id="r_acdfe65f9ea09639793b3d1bde962cf74"><td class="memItemLeft" align="right" valign="top">ssize_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acdfe65f9ea09639793b3d1bde962cf74">onReadIddFeatures</a> (struct bt_conn *conn, const struct bt_gatt_attr *attr, void *buf, uint16_t len, uint16_t offset) override</td></tr>
+<tr class="memdesc:acdfe65f9ea09639793b3d1bde962cf74"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle GATT read of the IDD Features characteristic.  <br /></td></tr>
 <tr class="memitem:a1b0fc6eacff20a5810be1947b0a331f8" id="r_a1b0fc6eacff20a5810be1947b0a331f8"><td class="memItemLeft" align="right" valign="top">ssize_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1b0fc6eacff20a5810be1947b0a331f8">onWriteIddStatusReaderControlPoint</a> (struct bt_conn *conn, const struct bt_gatt_attr *attr, const void *buf, uint16_t len, uint16_t offset, uint8_t flags) override</td></tr>
+<tr class="memdesc:a1b0fc6eacff20a5810be1947b0a331f8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle GATT write to the IDD Status Reader Control Point characteristic.  <br /></td></tr>
 <tr class="memitem:a5e6cf4fa2e18cee0f7dded7e447fd5f3" id="r_a5e6cf4fa2e18cee0f7dded7e447fd5f3"><td class="memItemLeft" align="right" valign="top">ssize_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5e6cf4fa2e18cee0f7dded7e447fd5f3">onWriteCommandControlPoint</a> (struct bt_conn *conn, const struct bt_gatt_attr *attr, const void *buf, uint16_t len, uint16_t offset, uint8_t flags) override</td></tr>
+<tr class="memdesc:a5e6cf4fa2e18cee0f7dded7e447fd5f3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle GATT write to the IDD Command Control Point characteristic.  <br /></td></tr>
 <tr class="memitem:a20fbb4a21966123770a6470e17b191d4" id="r_a20fbb4a21966123770a6470e17b191d4"><td class="memItemLeft" align="right" valign="top">ssize_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a20fbb4a21966123770a6470e17b191d4">onWriteIddRecordAccessControlPoint</a> (struct bt_conn *conn, const struct bt_gatt_attr *attr, const void *buf, uint16_t len, uint16_t offset, uint8_t flags) override</td></tr>
+<tr class="memdesc:a20fbb4a21966123770a6470e17b191d4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle GATT write to the IDD Record Access Control Point characteristic.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-attribs" class="groupheader"><a id="pri-attribs" name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
@@ -174,6 +188,8 @@ Private Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Construct the BLE Insulin Delivery Service device adapter. </p>
+
 </div>
 </div>
 <a id="a276926b97f9f40cdef22c5019cd60caa" name="a276926b97f9f40cdef22c5019cd60caa"></a>
@@ -190,6 +206,8 @@ Private Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Destroy the <a class="el" href="classInsulinDeliveryDevice.html">InsulinDeliveryDevice</a> instance. </p>
 
 </div>
 </div>
@@ -216,6 +234,8 @@ Private Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Initialize the insulin delivery device and register its GATT service. </p>
 
 <p>Implements <a class="el" href="classIInsulinDeliveryDevice.html#a7a17a21d640dc7de6e6830db170ff8b8">IInsulinDeliveryDevice</a>.</p>
 
@@ -338,6 +358,19 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Handle GATT read of the IDD Annunciation Status characteristic. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">conn</td><td>Zephyr Bluetooth connection handle. </td></tr>
+    <tr><td class="paramname">attr</td><td>GATT attribute being read. </td></tr>
+    <tr><td class="paramname">buf</td><td>Output buffer for characteristic data. </td></tr>
+    <tr><td class="paramname">len</td><td>Maximum number of bytes to read. </td></tr>
+    <tr><td class="paramname">offset</td><td>Byte offset into the attribute value. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Number of bytes read on success, or a negative <span class="tt">BT_GATT_ERR</span> code. </dd></dl>
+
 <p>Implements <a class="el" href="classIInsulinDeliveryDeviceCallback.html#abb629d007d6316a7952e474c0abc66cc">IInsulinDeliveryDeviceCallback</a>.</p>
 
 </div>
@@ -383,6 +416,19 @@ Private Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Handle GATT read of the IDD Features characteristic. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">conn</td><td>Zephyr Bluetooth connection handle. </td></tr>
+    <tr><td class="paramname">attr</td><td>GATT attribute being read. </td></tr>
+    <tr><td class="paramname">buf</td><td>Output buffer for characteristic data. </td></tr>
+    <tr><td class="paramname">len</td><td>Maximum number of bytes to read. </td></tr>
+    <tr><td class="paramname">offset</td><td>Byte offset into the attribute value. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Number of bytes read on success, or a negative <span class="tt">BT_GATT_ERR</span> code. </dd></dl>
 
 <p>Implements <a class="el" href="classIInsulinDeliveryDeviceCallback.html#a1430383603ca708500acb2b7f0c0e8f1">IInsulinDeliveryDeviceCallback</a>.</p>
 
@@ -430,6 +476,19 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Handle GATT read of the IDD Status characteristic. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">conn</td><td>Zephyr Bluetooth connection handle. </td></tr>
+    <tr><td class="paramname">attr</td><td>GATT attribute being read. </td></tr>
+    <tr><td class="paramname">buf</td><td>Output buffer for characteristic data. </td></tr>
+    <tr><td class="paramname">len</td><td>Maximum number of bytes to read. </td></tr>
+    <tr><td class="paramname">offset</td><td>Byte offset into the attribute value. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Number of bytes read on success, or a negative <span class="tt">BT_GATT_ERR</span> code. </dd></dl>
+
 <p>Implements <a class="el" href="classIInsulinDeliveryDeviceCallback.html#a33743072825291dc70e7dd925ded5a19">IInsulinDeliveryDeviceCallback</a>.</p>
 
 </div>
@@ -475,6 +534,19 @@ Private Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Handle GATT read of the IDD Status Changed characteristic. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">conn</td><td>Zephyr Bluetooth connection handle. </td></tr>
+    <tr><td class="paramname">attr</td><td>GATT attribute being read. </td></tr>
+    <tr><td class="paramname">buf</td><td>Output buffer for characteristic data. </td></tr>
+    <tr><td class="paramname">len</td><td>Maximum number of bytes to read. </td></tr>
+    <tr><td class="paramname">offset</td><td>Byte offset into the attribute value. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Number of bytes read on success, or a negative <span class="tt">BT_GATT_ERR</span> code. </dd></dl>
 
 <p>Implements <a class="el" href="classIInsulinDeliveryDeviceCallback.html#a1b992aebbe5e6eaacc5ba9b57d069bfe">IInsulinDeliveryDeviceCallback</a>.</p>
 
@@ -527,6 +599,20 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Handle GATT write to the IDD Command Control Point characteristic. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">conn</td><td>Zephyr Bluetooth connection handle. </td></tr>
+    <tr><td class="paramname">attr</td><td>GATT attribute being written. </td></tr>
+    <tr><td class="paramname">buf</td><td>Input buffer containing the command payload. </td></tr>
+    <tr><td class="paramname">len</td><td>Length of input data in bytes. </td></tr>
+    <tr><td class="paramname">offset</td><td>Byte offset into the attribute value. </td></tr>
+    <tr><td class="paramname">flags</td><td>GATT write flags. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Number of bytes consumed on success, or a negative <span class="tt">BT_GATT_ERR</span> code. </dd></dl>
+
 <p>Implements <a class="el" href="classIInsulinDeliveryDeviceCallback.html#a7c51d43dd37f2b0e55a5c613f89c00c6">IInsulinDeliveryDeviceCallback</a>.</p>
 
 </div>
@@ -578,6 +664,20 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Handle GATT write to the IDD Record Access Control Point characteristic. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">conn</td><td>Zephyr Bluetooth connection handle. </td></tr>
+    <tr><td class="paramname">attr</td><td>GATT attribute being written. </td></tr>
+    <tr><td class="paramname">buf</td><td>Input buffer containing the RACP request. </td></tr>
+    <tr><td class="paramname">len</td><td>Length of input data in bytes. </td></tr>
+    <tr><td class="paramname">offset</td><td>Byte offset into the attribute value. </td></tr>
+    <tr><td class="paramname">flags</td><td>GATT write flags. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Number of bytes consumed on success, or a negative <span class="tt">BT_GATT_ERR</span> code. </dd></dl>
+
 <p>Implements <a class="el" href="classIInsulinDeliveryDeviceCallback.html#afeffc495d9da3b37e033599c10a4d1ad">IInsulinDeliveryDeviceCallback</a>.</p>
 
 </div>
@@ -628,6 +728,20 @@ Private Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Handle GATT write to the IDD Status Reader Control Point characteristic. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">conn</td><td>Zephyr Bluetooth connection handle. </td></tr>
+    <tr><td class="paramname">attr</td><td>GATT attribute being written. </td></tr>
+    <tr><td class="paramname">buf</td><td>Input buffer containing the control point request. </td></tr>
+    <tr><td class="paramname">len</td><td>Length of input data in bytes. </td></tr>
+    <tr><td class="paramname">offset</td><td>Byte offset into the attribute value. </td></tr>
+    <tr><td class="paramname">flags</td><td>GATT write flags. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Number of bytes consumed on success, or a negative <span class="tt">BT_GATT_ERR</span> code. </dd></dl>
 
 <p>Implements <a class="el" href="classIInsulinDeliveryDeviceCallback.html#a82c2091860b2d162aee74dbccc90120d">IInsulinDeliveryDeviceCallback</a>.</p>
 

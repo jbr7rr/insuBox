@@ -59,6 +59,7 @@ var annotated_dup =
     [ "MockPumpDevice", "classMockPumpDevice.html", "classMockPumpDevice" ],
     [ "MockPumpDeviceCallback", "classMockPumpDeviceCallback.html", "classMockPumpDeviceCallback" ],
     [ "Motor", "classMotor.html", "classMotor" ],
+    [ "MutexGuard", "classMutexGuard.html", "classMutexGuard" ],
     [ "NvsStorage", "classNvsStorage.html", "classNvsStorage" ],
     [ "PlungerState", "structPlungerState.html", "structPlungerState" ],
     [ "PosSensor", "classPosSensor.html", "classPosSensor" ],

@@ -1,5 +1,5 @@
 <map id="DeliveryLedger::saveBasalProfile" name="DeliveryLedger::saveBasalProfile">
-<area shape="rect" id="Node000001" title=" " alt="" coords="107,76,302,120"/>
+<area shape="rect" id="Node000001" title="Persist an updated 24&#45;hour basal profile to non&#45;volatile storage." alt="" coords="107,76,302,120"/>
 <area shape="rect" id="Node000002" href="$tst__DeliveryLedger_8cpp.html#a1b11be5aa482ba480e46fc48ddacd9de" title=" " alt="" coords="5,5,59,33"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="138,70,59,34,59,28,142,67"/>
 <area shape="rect" id="Node000003" href="$tst__DeliveryLedger_8cpp.html#aa00a24cf1c240b8586570fe4ef1e9fa5" title=" " alt="" coords="5,57,59,85"/>

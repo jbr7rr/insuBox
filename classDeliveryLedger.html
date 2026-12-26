@@ -115,39 +115,63 @@ Collaboration diagram for DeliveryLedger:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:ad799e797e07a328b5d6ec475d9130a02" id="r_ad799e797e07a328b5d6ec475d9130a02"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad799e797e07a328b5d6ec475d9130a02">DeliveryLedger</a> (<a class="el" href="classIStorage.html">IStorage</a> &amp;storage)</td></tr>
+<tr class="memdesc:ad799e797e07a328b5d6ec475d9130a02"><td class="mdescLeft">&#160;</td><td class="mdescRight">Construct a <a class="el" href="classDeliveryLedger.html">DeliveryLedger</a> backed by the given <span class="tt"><a class="el" href="classIStorage.html">IStorage</a></span> implementation.  <br /></td></tr>
 <tr class="memitem:a025d9dc00bcea412004c358d304eaf99" id="r_a025d9dc00bcea412004c358d304eaf99"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a025d9dc00bcea412004c358d304eaf99">init</a> ()</td></tr>
 <tr class="memdesc:a025d9dc00bcea412004c358d304eaf99"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initialize storage and load persisted ledger state.  <br /></td></tr>
 <tr class="memitem:a74d82204334603c744141bd82d944743" id="r_a74d82204334603c744141bd82d944743"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a74d82204334603c744141bd82d944743">resetCorruptedState</a> (time_t now)</td></tr>
 <tr class="memdesc:a74d82204334603c744141bd82d944743"><td class="mdescLeft">&#160;</td><td class="mdescRight">Explicit user-confirmed reset after a fatal storage/corruption lockout.  <br /></td></tr>
 <tr class="memitem:ab6272cf9d6e718f8ab1b684848c8e087" id="r_ab6272cf9d6e718f8ab1b684848c8e087"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab6272cf9d6e718f8ab1b684848c8e087">shiftDeliveryTimestamps</a> (int64_t deltaSec, time_t now)</td></tr>
-<tr class="memdesc:ab6272cf9d6e718f8ab1b684848c8e087"><td class="mdescLeft">&#160;</td><td class="mdescRight">Shift all stored delivery timestamps by <code class="param">deltaSec</code> (e.g., on acknowledged runtime clock jump) and persist so each delivery retains its real age for the hourly cap.  <br /></td></tr>
+<tr class="memdesc:ab6272cf9d6e718f8ab1b684848c8e087"><td class="mdescLeft">&#160;</td><td class="mdescRight">Shift all stored delivery timestamps by <code class="param">deltaSec</code> and persist so each delivery retains its real age.  <br /></td></tr>
 <tr class="memitem:a0efbbf586dfd252472313bb8a463f901" id="r_a0efbbf586dfd252472313bb8a463f901"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0efbbf586dfd252472313bb8a463f901">clampFutureDeliveryTimestamps</a> (time_t now)</td></tr>
-<tr class="memdesc:a0efbbf586dfd252472313bb8a463f901"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clamp any future-dated delivery timestamps down to <code class="param">now</code> (used on post-reboot clock acknowledgment when uptime cannot determine real age) and persist.  <br /></td></tr>
+<tr class="memdesc:a0efbbf586dfd252472313bb8a463f901"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clamp any future-dated delivery timestamps down to <code class="param">now</code> and persist.  <br /></td></tr>
 <tr class="memitem:ab86de3f309ca548c506b1015898561f0" id="r_ab86de3f309ca548c506b1015898561f0"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab86de3f309ca548c506b1015898561f0">wasBasalProfileClampedOnInit</a> () const</td></tr>
+<tr class="memdesc:ab86de3f309ca548c506b1015898561f0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Report whether the persisted basal profile had to be clamped to safety limits during <span class="tt"><a class="el" href="#a025d9dc00bcea412004c358d304eaf99" title="Initialize storage and load persisted ledger state.">init()</a></span>.  <br /></td></tr>
 <tr class="memitem:ab11eb49625c709e8e493641b63872f40" id="r_ab11eb49625c709e8e493641b63872f40"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab11eb49625c709e8e493641b63872f40">beginDelivery</a> (<a class="el" href="SafetyTypes_8h.html#ad2f153c5045815d65de86d78378488b4">DeliveryKind</a> kind, float requestedUnits, float startReservoirUnits, time_t timestamp)</td></tr>
+<tr class="memdesc:ab11eb49625c709e8e493641b63872f40"><td class="mdescLeft">&#160;</td><td class="mdescRight">Persist an in-flight delivery marker before actuating the motor.  <br /></td></tr>
 <tr class="memitem:a8092d61c97fc99f23cf47628a9a8c914" id="r_a8092d61c97fc99f23cf47628a9a8c914"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8092d61c97fc99f23cf47628a9a8c914">updateInFlightDelivery</a> (float deliveredUnits, time_t timestamp)</td></tr>
+<tr class="memdesc:a8092d61c97fc99f23cf47628a9a8c914"><td class="mdescLeft">&#160;</td><td class="mdescRight">Update the reported delivered volume of the currently active in-flight delivery.  <br /></td></tr>
 <tr class="memitem:a51b4c83baff156782ca70f60b6f8c6ff" id="r_a51b4c83baff156782ca70f60b6f8c6ff"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a51b4c83baff156782ca70f60b6f8c6ff">commitDelivery</a> (float finalDeliveredUnits, float finalReservoirUnits, bool aborted, time_t timestamp)</td></tr>
+<tr class="memdesc:a51b4c83baff156782ca70f60b6f8c6ff"><td class="mdescLeft">&#160;</td><td class="mdescRight">Finalize an in-flight delivery, record it in rolling history and log, and clear the in-flight marker.  <br /></td></tr>
 <tr class="memitem:a3c0951565021763c081df3b5b156d813" id="r_a3c0951565021763c081df3b5b156d813"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3c0951565021763c081df3b5b156d813">hasPendingReconciliation</a> () const</td></tr>
+<tr class="memdesc:a3c0951565021763c081df3b5b156d813"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether an interrupted in-flight delivery is awaiting brownout reconciliation.  <br /></td></tr>
 <tr class="memitem:a166f2381746063ad376a667529d51ec8" id="r_a166f2381746063ad376a667529d51ec8"><td class="memItemLeft" align="right" valign="top">const <a class="el" href="structInFlightDelivery.html">InFlightDelivery</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a166f2381746063ad376a667529d51ec8">getInFlightDelivery</a> () const</td></tr>
+<tr class="memdesc:a166f2381746063ad376a667529d51ec8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the current in-flight delivery record.  <br /></td></tr>
 <tr class="memitem:aa81c4b0dafde53eaf86b2ae80d3ab684" id="r_aa81c4b0dafde53eaf86b2ae80d3ab684"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structReconciliationResult.html">ReconciliationResult</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa81c4b0dafde53eaf86b2ae80d3ab684">reconcileAfterReboot</a> (float measuredReservoirUnits, time_t now)</td></tr>
 <tr class="memdesc:aa81c4b0dafde53eaf86b2ae80d3ab684"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reconcile an interrupted in-flight delivery after reboot/brownout using Hall-measured reservoir level.  <br /></td></tr>
 <tr class="memitem:a6a6b319ca57bbedded4c5345d3251215" id="r_a6a6b319ca57bbedded4c5345d3251215"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6a6b319ca57bbedded4c5345d3251215">getDeliveredWithinWindow</a> (time_t now, int64_t windowSeconds) const</td></tr>
+<tr class="memdesc:a6a6b319ca57bbedded4c5345d3251215"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute a conservative delivery sum over retained ledger records within a trailing window for safety checks.  <br /></td></tr>
 <tr class="memitem:a787bdeb938c35e2031bd9ba8662d108b" id="r_a787bdeb938c35e2031bd9ba8662d108b"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a787bdeb938c35e2031bd9ba8662d108b">getTotalConfirmedUnits</a> () const</td></tr>
+<tr class="memdesc:a787bdeb938c35e2031bd9ba8662d108b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the lifetime cumulative confirmed delivered insulin in Units.  <br /></td></tr>
 <tr class="memitem:a425d31627d868f1c02aed4b53099eae0" id="r_a425d31627d868f1c02aed4b53099eae0"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a425d31627d868f1c02aed4b53099eae0">getRecentBolusCount</a> () const</td></tr>
+<tr class="memdesc:a425d31627d868f1c02aed4b53099eae0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the number of bolus records currently held in the rolling bolus ring buffer.  <br /></td></tr>
 <tr class="memitem:a9e8931a69f89b072b55851a3f6743922" id="r_a9e8931a69f89b072b55851a3f6743922"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9e8931a69f89b072b55851a3f6743922">getBasalBucketCount</a> () const</td></tr>
+<tr class="memdesc:a9e8931a69f89b072b55851a3f6743922"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the number of 15-minute buckets currently held in the rolling basal/overflow ring buffer.  <br /></td></tr>
 <tr class="memitem:af713169bb6380bf04aadba8350cbea55" id="r_af713169bb6380bf04aadba8350cbea55"><td class="memItemLeft" align="right" valign="top">time_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af713169bb6380bf04aadba8350cbea55">getNewestDeliveryTimestamp</a> () const</td></tr>
+<tr class="memdesc:af713169bb6380bf04aadba8350cbea55"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the newest wall-clock timestamp among all persisted delivery records.  <br /></td></tr>
 <tr class="memitem:a99cdb091538908ebaee5162d8de2142a" id="r_a99cdb091538908ebaee5162d8de2142a"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a99cdb091538908ebaee5162d8de2142a">saveSafetyLimits</a> (const <a class="el" href="structSafetyLimits.html">SafetyLimits</a> &amp;limits)</td></tr>
+<tr class="memdesc:a99cdb091538908ebaee5162d8de2142a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Persist updated therapy safety limits to non-volatile storage.  <br /></td></tr>
 <tr class="memitem:af5b2bdba844389d6b23d7c1cc5fc123a" id="r_af5b2bdba844389d6b23d7c1cc5fc123a"><td class="memItemLeft" align="right" valign="top">const <a class="el" href="structSafetyLimits.html">SafetyLimits</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af5b2bdba844389d6b23d7c1cc5fc123a">getSafetyLimits</a> () const</td></tr>
+<tr class="memdesc:af5b2bdba844389d6b23d7c1cc5fc123a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the currently persisted safety limits.  <br /></td></tr>
 <tr class="memitem:afa46da914d43946f0b317353df072e51" id="r_afa46da914d43946f0b317353df072e51"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afa46da914d43946f0b317353df072e51">saveBasalProfile</a> (const <a class="el" href="structBasalProfile.html">BasalProfile</a> &amp;profile)</td></tr>
+<tr class="memdesc:afa46da914d43946f0b317353df072e51"><td class="mdescLeft">&#160;</td><td class="mdescRight">Persist an updated 24-hour basal profile to non-volatile storage.  <br /></td></tr>
 <tr class="memitem:a227dfb8d0e99ac4bef56906f9d55b453" id="r_a227dfb8d0e99ac4bef56906f9d55b453"><td class="memItemLeft" align="right" valign="top">const <a class="el" href="structBasalProfile.html">BasalProfile</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a227dfb8d0e99ac4bef56906f9d55b453">getBasalProfile</a> () const</td></tr>
+<tr class="memdesc:a227dfb8d0e99ac4bef56906f9d55b453"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the currently persisted basal profile.  <br /></td></tr>
 <tr class="memitem:af6b63861b383b9d065b145ec7622ab3f" id="r_af6b63861b383b9d065b145ec7622ab3f"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af6b63861b383b9d065b145ec7622ab3f">savePlungerState</a> (const <a class="el" href="structPlungerState.html">PlungerState</a> &amp;state)</td></tr>
+<tr class="memdesc:af6b63861b383b9d065b145ec7622ab3f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Persist the current plunger, reservoir, and motor electrical phase state.  <br /></td></tr>
 <tr class="memitem:a1e43fe768aad13fbb21f71c47b018168" id="r_a1e43fe768aad13fbb21f71c47b018168"><td class="memItemLeft" align="right" valign="top">const <a class="el" href="structPlungerState.html">PlungerState</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1e43fe768aad13fbb21f71c47b018168">getPlungerState</a> () const</td></tr>
+<tr class="memdesc:a1e43fe768aad13fbb21f71c47b018168"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the currently persisted plunger state.  <br /></td></tr>
 <tr class="memitem:a410820fb8f6f9ef2b822b494eb38420b" id="r_a410820fb8f6f9ef2b822b494eb38420b"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a410820fb8f6f9ef2b822b494eb38420b">saveCalibrationLut</a> (const void *data, size_t len)</td></tr>
+<tr class="memdesc:a410820fb8f6f9ef2b822b494eb38420b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Persist a Hall sensor calibration lookup table blob.  <br /></td></tr>
 <tr class="memitem:a01d5a5d8eda884ce2e9df4af9284f3ff" id="r_a01d5a5d8eda884ce2e9df4af9284f3ff"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a01d5a5d8eda884ce2e9df4af9284f3ff">loadCalibrationLut</a> (void *data, size_t maxLen, size_t &amp;actualLen)</td></tr>
+<tr class="memdesc:a01d5a5d8eda884ce2e9df4af9284f3ff"><td class="mdescLeft">&#160;</td><td class="mdescRight">Load a previously persisted Hall sensor calibration lookup table blob.  <br /></td></tr>
 <tr class="memitem:a4539dfab6d7a0c247083744a3dd89a7a" id="r_a4539dfab6d7a0c247083744a3dd89a7a"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4539dfab6d7a0c247083744a3dd89a7a">appendLog</a> (<a class="el" href="DeliveryLedger_8h.html#a86e2dcc9f719cd1f254ea424b4c7a4bc">LedgerEventType</a> type, float units, uint16_t code, time_t timestamp)</td></tr>
+<tr class="memdesc:a4539dfab6d7a0c247083744a3dd89a7a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Append a monotonic sequence-numbered entry to the persistent event ring log.  <br /></td></tr>
 <tr class="memitem:a20f84a998c53567988d7d021e948be90" id="r_a20f84a998c53567988d7d021e948be90"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a20f84a998c53567988d7d021e948be90">getLogCount</a> () const</td></tr>
+<tr class="memdesc:a20f84a998c53567988d7d021e948be90"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the number of entries currently stored in the event ring log.  <br /></td></tr>
 <tr class="memitem:ad23185b0dd21d3b50d52da924a0de766" id="r_ad23185b0dd21d3b50d52da924a0de766"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad23185b0dd21d3b50d52da924a0de766">getNextLogSequence</a> () const</td></tr>
+<tr class="memdesc:ad23185b0dd21d3b50d52da924a0de766"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the next monotonic sequence number that will be assigned to a log entry.  <br /></td></tr>
 <tr class="memitem:ab1ae009868bd5034b83384e148364ba4" id="r_ab1ae009868bd5034b83384e148364ba4"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab1ae009868bd5034b83384e148364ba4">getLogEntry</a> (size_t indexFromOldest, <a class="el" href="structLedgerLogEntry.html">LedgerLogEntry</a> &amp;outEntry) const</td></tr>
+<tr class="memdesc:ab1ae009868bd5034b83384e148364ba4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Retrieve an event log entry ordered from oldest (index 0) to newest.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
@@ -221,6 +245,14 @@ Static Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Construct a <a class="el" href="classDeliveryLedger.html">DeliveryLedger</a> backed by the given <span class="tt"><a class="el" href="classIStorage.html">IStorage</a></span> implementation. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">storage</td><td>Non-volatile storage backend used to persist ledger records. </td></tr>
+  </table>
+  </dd>
+</dl>
+
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
@@ -252,13 +284,25 @@ Static Private Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Append a monotonic sequence-numbered entry to the persistent event ring log. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">type</td><td>Event category (<span class="tt"><a class="el" href="DeliveryLedger_8h.html#a86e2dcc9f719cd1f254ea424b4c7a4bc">LedgerEventType</a></span>). </td></tr>
+    <tr><td class="paramname">units</td><td>Associated insulin amount in Units (or 0.0f if not applicable). </td></tr>
+    <tr><td class="paramname">code</td><td>Event-specific reason or fault code. </td></tr>
+    <tr><td class="paramname">timestamp</td><td>UTC wall-clock timestamp in seconds. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> if storage persistence fails. </dd></dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classDeliveryLedger_a4539dfab6d7a0c247083744a3dd89a7a_icgraph.png" border="0" usemap="#aclassDeliveryLedger_a4539dfab6d7a0c247083744a3dd89a7a_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassDeliveryLedger_a4539dfab6d7a0c247083744a3dd89a7a_icgraph" id="aclassDeliveryLedger_a4539dfab6d7a0c247083744a3dd89a7a_icgraph">
-<area shape="rect" title=" " alt="" coords="388,476,587,504"/>
-<area shape="rect" href="classDeliveryLedger.html#a51b4c83baff156782ca70f60b6f8c6ff" title=" " alt="" coords="107,240,340,268"/>
+<area shape="rect" title="Append a monotonic sequence&#45;numbered entry to the persistent event ring log." alt="" coords="388,476,587,504"/>
+<area shape="rect" href="classDeliveryLedger.html#a51b4c83baff156782ca70f60b6f8c6ff" title="Finalize an in&#45;flight delivery, record it in rolling history and log, and clear the in&#45;flight marker." alt="" coords="107,240,340,268"/>
 <area shape="poly" title=" " alt="" coords="457,466,239,271,241,266,462,464"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#a1b11be5aa482ba480e46fc48ddacd9de" title=" " alt="" coords="5,5,59,33"/>
 <area shape="poly" title=" " alt="" coords="473,460,453,415,423,354,384,290,338,230,304,196,266,164,187,107,114,63,60,34,58,29,116,59,190,103,269,160,307,192,342,227,389,287,427,352,457,412,478,462"/>
@@ -327,12 +371,24 @@ Here is the caller graph for this function:</div>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Persist an in-flight delivery marker before actuating the motor. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">kind</td><td>Delivery kind (bolus or basal micro-bolus). </td></tr>
+    <tr><td class="paramname">requestedUnits</td><td>Requested insulin volume in Units. </td></tr>
+    <tr><td class="paramname">startReservoirUnits</td><td>Reservoir volume in Units at delivery start. </td></tr>
+    <tr><td class="paramname">timestamp</td><td>UTC wall-clock timestamp in seconds. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> on invalid parameters or storage failure. </dd></dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classDeliveryLedger_ab11eb49625c709e8e493641b63872f40_icgraph.png" border="0" usemap="#aclassDeliveryLedger_ab11eb49625c709e8e493641b63872f40_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassDeliveryLedger_ab11eb49625c709e8e493641b63872f40_icgraph" id="aclassDeliveryLedger_ab11eb49625c709e8e493641b63872f40_icgraph">
-<area shape="rect" title=" " alt="" coords="107,265,326,293"/>
+<area shape="rect" title="Persist an in&#45;flight delivery marker before actuating the motor." alt="" coords="107,265,326,293"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#ab82b230889ff2473c374672f08231b99" title=" " alt="" coords="5,5,59,33"/>
 <area shape="poly" title=" " alt="" coords="196,253,138,160,57,47,49,36,47,31,61,44,142,157,202,252"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#ab662f02cd977708886eb478969f9fb0a" title=" " alt="" coords="5,57,59,85"/>
@@ -375,7 +431,14 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p>Clamp any future-dated delivery timestamps down to <code class="param">now</code> (used on post-reboot clock acknowledgment when uptime cannot determine real age) and persist. </p>
+<p>Clamp any future-dated delivery timestamps down to <code class="param">now</code> and persist. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">now</td><td>Trusted UTC wall-clock timestamp in seconds. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> if persistence fails. </dd></dl>
 
 </div>
 </div>
@@ -407,12 +470,24 @@ Here is the caller graph for this function:</div>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Finalize an in-flight delivery, record it in rolling history and log, and clear the in-flight marker. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">finalDeliveredUnits</td><td>Final confirmed delivered insulin in Units. </td></tr>
+    <tr><td class="paramname">finalReservoirUnits</td><td>Remaining reservoir volume in Units after delivery. </td></tr>
+    <tr><td class="paramname">aborted</td><td>True if delivery was stopped/aborted before completion. </td></tr>
+    <tr><td class="paramname">timestamp</td><td>UTC wall-clock timestamp in seconds. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> if persistence fails. </dd></dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classDeliveryLedger_a51b4c83baff156782ca70f60b6f8c6ff_icgraph.png" border="0" usemap="#aclassDeliveryLedger_a51b4c83baff156782ca70f60b6f8c6ff_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassDeliveryLedger_a51b4c83baff156782ca70f60b6f8c6ff_icgraph" id="aclassDeliveryLedger_a51b4c83baff156782ca70f60b6f8c6ff_icgraph">
-<area shape="rect" title=" " alt="" coords="107,213,340,241"/>
+<area shape="rect" title="Finalize an in&#45;flight delivery, record it in rolling history and log, and clear the in&#45;flight marker." alt="" coords="107,213,340,241"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#ab82b230889ff2473c374672f08231b99" title=" " alt="" coords="5,5,59,33"/>
 <area shape="poly" title=" " alt="" coords="197,203,57,48,48,36,46,31,61,44,202,201"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#a1b11be5aa482ba480e46fc48ddacd9de" title=" " alt="" coords="5,57,59,85"/>
@@ -458,12 +533,15 @@ Here is the caller graph for this function:</div>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Return the number of 15-minute buckets currently held in the rolling basal/overflow ring buffer. </p>
+<dl class="section return"><dt>Returns</dt><dd>Count of stored buckets (0..<span class="tt"><a class="el" href="#a3b091c79c94090f773860d6a5f372db4">MAX_BASAL_BUCKETS</a></span>). </dd></dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classDeliveryLedger_a9e8931a69f89b072b55851a3f6743922_icgraph.png" border="0" usemap="#aclassDeliveryLedger_a9e8931a69f89b072b55851a3f6743922_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassDeliveryLedger_a9e8931a69f89b072b55851a3f6743922_icgraph" id="aclassDeliveryLedger_a9e8931a69f89b072b55851a3f6743922_icgraph">
-<area shape="rect" title=" " alt="" coords="107,5,292,50"/>
+<area shape="rect" title="Return the number of 15&#45;minute buckets currently held in the rolling basal/overflow ring buffer." alt="" coords="107,5,292,50"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#ab82b230889ff2473c374672f08231b99" title=" " alt="" coords="5,14,59,42"/>
 <area shape="poly" title=" " alt="" coords="88,29,59,30,59,25,93,27"/>
 </map>
@@ -493,12 +571,15 @@ Here is the caller graph for this function:</div>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Return the currently persisted basal profile. </p>
+<dl class="section return"><dt>Returns</dt><dd>Const reference to <span class="tt"><a class="el" href="structBasalProfile.html">BasalProfile</a></span>. </dd></dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classDeliveryLedger_a227dfb8d0e99ac4bef56906f9d55b453_icgraph.png" border="0" usemap="#aclassDeliveryLedger_a227dfb8d0e99ac4bef56906f9d55b453_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassDeliveryLedger_a227dfb8d0e99ac4bef56906f9d55b453_icgraph" id="aclassDeliveryLedger_a227dfb8d0e99ac4bef56906f9d55b453_icgraph">
-<area shape="rect" title=" " alt="" coords="107,49,292,94"/>
+<area shape="rect" title="Return the currently persisted basal profile." alt="" coords="107,49,292,94"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#aa00a24cf1c240b8586570fe4ef1e9fa5" title=" " alt="" coords="5,5,59,33"/>
 <area shape="poly" title=" " alt="" coords="109,45,59,30,59,25,113,42"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#a187ab63bdc5f5396583ba83a84316525" title=" " alt="" coords="5,57,59,85"/>
@@ -528,12 +609,23 @@ Here is the caller graph for this function:</div>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Compute a conservative delivery sum over retained ledger records within a trailing window for safety checks. </p>
+<p>Sums retained bolus records with <span class="tt">timestamp &gt;= now - windowSeconds</span> (conservatively including future-dated records), whole 15-minute basal/overflow buckets whose end (<span class="tt">bucketStart + <a class="el" href="#a1b5417563328fdd806f14df052fce31f">BASAL_BUCKET_SECONDS</a></span>) reaches the cutoff, and any active in-flight delivery whose <span class="tt">timestamp &gt;= cutoff</span> at <span class="tt">max(requestedUnits, reportedDeliveredUnits)</span>. Retention is bounded (<span class="tt"><a class="el" href="#a3b091c79c94090f773860d6a5f372db4">MAX_BASAL_BUCKETS</a></span> covers up to 8 hours of continuous basal history), so this is not an upper bound for arbitrary windows and must not be used as an exact confirmed dose history.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">now</td><td>Current UTC wall-clock timestamp in seconds. </td></tr>
+    <tr><td class="paramname">windowSeconds</td><td>Trailing window duration in seconds (e.g. 3600 for 1 hour). </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Conservative sum of retained records in Units for safety checks, or 0.0f if <code class="param">now</code> or <code class="param">windowSeconds</code> is <span class="tt">&lt;= 0</span>. </dd></dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classDeliveryLedger_a6a6b319ca57bbedded4c5345d3251215_icgraph.png" border="0" usemap="#aclassDeliveryLedger_a6a6b319ca57bbedded4c5345d3251215_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassDeliveryLedger_a6a6b319ca57bbedded4c5345d3251215_icgraph" id="aclassDeliveryLedger_a6a6b319ca57bbedded4c5345d3251215_icgraph">
-<area shape="rect" title=" " alt="" coords="107,153,319,198"/>
+<area shape="rect" title="Compute a conservative delivery sum over retained ledger records within a trailing window for safety ..." alt="" coords="107,153,319,198"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#ab82b230889ff2473c374672f08231b99" title=" " alt="" coords="5,5,59,33"/>
 <area shape="poly" title=" " alt="" coords="172,144,49,36,50,31,177,141"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#a26d923842d65a1ccaf2a5fc69945ef4d" title=" " alt="" coords="5,57,59,85"/>
@@ -575,12 +667,15 @@ Here is the caller graph for this function:</div>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Return the current in-flight delivery record. </p>
+<dl class="section return"><dt>Returns</dt><dd>Const reference to <span class="tt"><a class="el" href="structInFlightDelivery.html">InFlightDelivery</a></span>. </dd></dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classDeliveryLedger_a166f2381746063ad376a667529d51ec8_icgraph.png" border="0" usemap="#aclassDeliveryLedger_a166f2381746063ad376a667529d51ec8_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassDeliveryLedger_a166f2381746063ad376a667529d51ec8_icgraph" id="aclassDeliveryLedger_a166f2381746063ad376a667529d51ec8_icgraph">
-<area shape="rect" title=" " alt="" coords="107,5,305,50"/>
+<area shape="rect" title="Return the current in&#45;flight delivery record." alt="" coords="107,5,305,50"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#a799b92302504ef6c84f8204a933384b8" title=" " alt="" coords="5,14,59,42"/>
 <area shape="poly" title=" " alt="" coords="89,29,59,30,59,25,94,27"/>
 </map>
@@ -610,12 +705,15 @@ Here is the caller graph for this function:</div>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Return the number of entries currently stored in the event ring log. </p>
+<dl class="section return"><dt>Returns</dt><dd>Entry count (0..<span class="tt"><a class="el" href="#a69d33556069c469b0aac19425b6e49ba">MAX_LOG_ENTRIES</a></span>). </dd></dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classDeliveryLedger_a20f84a998c53567988d7d021e948be90_icgraph.png" border="0" usemap="#aclassDeliveryLedger_a20f84a998c53567988d7d021e948be90_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassDeliveryLedger_a20f84a998c53567988d7d021e948be90_icgraph" id="aclassDeliveryLedger_a20f84a998c53567988d7d021e948be90_icgraph">
-<area shape="rect" title=" " alt="" coords="107,84,317,112"/>
+<area shape="rect" title="Return the number of entries currently stored in the event ring log." alt="" coords="107,84,317,112"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#aa00a24cf1c240b8586570fe4ef1e9fa5" title=" " alt="" coords="5,5,59,33"/>
 <area shape="poly" title=" " alt="" coords="162,79,59,33,60,28,166,76"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#a187ab63bdc5f5396583ba83a84316525" title=" " alt="" coords="5,57,59,85"/>
@@ -647,12 +745,22 @@ Here is the caller graph for this function:</div>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Retrieve an event log entry ordered from oldest (index 0) to newest. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">indexFromOldest</td><td>Zero-based index from the oldest retained entry. </td></tr>
+    <tr><td class="paramname">outEntry</td><td>Output parameter populated with the requested <span class="tt"><a class="el" href="structLedgerLogEntry.html">LedgerLogEntry</a></span>. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>True if <code class="param">indexFromOldest</code> is in range, false otherwise. </dd></dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classDeliveryLedger_ab1ae009868bd5034b83384e148364ba4_icgraph.png" border="0" usemap="#aclassDeliveryLedger_ab1ae009868bd5034b83384e148364ba4_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassDeliveryLedger_ab1ae009868bd5034b83384e148364ba4_icgraph" id="aclassDeliveryLedger_ab1ae009868bd5034b83384e148364ba4_icgraph">
-<area shape="rect" title=" " alt="" coords="107,32,313,60"/>
+<area shape="rect" title="Retrieve an event log entry ordered from oldest (index 0) to newest." alt="" coords="107,32,313,60"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#a799b92302504ef6c84f8204a933384b8" title=" " alt="" coords="5,5,59,33"/>
 <area shape="poly" title=" " alt="" coords="97,31,59,26,59,20,101,28"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#a557b734a3881c02415899314b7d03674" title=" " alt="" coords="5,57,59,85"/>
@@ -676,12 +784,15 @@ Here is the caller graph for this function:</div>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Return the newest wall-clock timestamp among all persisted delivery records. </p>
+<dl class="section return"><dt>Returns</dt><dd>Newest delivery timestamp in UTC seconds, or 0 if no deliveries are recorded. </dd></dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classDeliveryLedger_af713169bb6380bf04aadba8350cbea55_icgraph.png" border="0" usemap="#aclassDeliveryLedger_af713169bb6380bf04aadba8350cbea55_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassDeliveryLedger_af713169bb6380bf04aadba8350cbea55_icgraph" id="aclassDeliveryLedger_af713169bb6380bf04aadba8350cbea55_icgraph">
-<area shape="rect" title=" " alt="" coords="107,5,305,50"/>
+<area shape="rect" title="Return the newest wall&#45;clock timestamp among all persisted delivery records." alt="" coords="107,5,305,50"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#a187ab63bdc5f5396583ba83a84316525" title=" " alt="" coords="5,14,59,42"/>
 <area shape="poly" title=" " alt="" coords="89,29,59,30,59,25,94,27"/>
 </map>
@@ -711,12 +822,15 @@ Here is the caller graph for this function:</div>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Return the next monotonic sequence number that will be assigned to a log entry. </p>
+<dl class="section return"><dt>Returns</dt><dd>Next log sequence number. </dd></dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classDeliveryLedger_ad23185b0dd21d3b50d52da924a0de766_icgraph.png" border="0" usemap="#aclassDeliveryLedger_ad23185b0dd21d3b50d52da924a0de766_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassDeliveryLedger_ad23185b0dd21d3b50d52da924a0de766_icgraph" id="aclassDeliveryLedger_ad23185b0dd21d3b50d52da924a0de766_icgraph">
-<area shape="rect" title=" " alt="" coords="107,5,310,50"/>
+<area shape="rect" title="Return the next monotonic sequence number that will be assigned to a log entry." alt="" coords="107,5,310,50"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#a557b734a3881c02415899314b7d03674" title=" " alt="" coords="5,14,59,42"/>
 <area shape="poly" title=" " alt="" coords="89,29,59,30,59,25,94,27"/>
 </map>
@@ -746,12 +860,15 @@ Here is the caller graph for this function:</div>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Return the currently persisted plunger state. </p>
+<dl class="section return"><dt>Returns</dt><dd>Const reference to <span class="tt"><a class="el" href="structPlungerState.html">PlungerState</a></span>. </dd></dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classDeliveryLedger_a1e43fe768aad13fbb21f71c47b018168_icgraph.png" border="0" usemap="#aclassDeliveryLedger_a1e43fe768aad13fbb21f71c47b018168_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassDeliveryLedger_a1e43fe768aad13fbb21f71c47b018168_icgraph" id="aclassDeliveryLedger_a1e43fe768aad13fbb21f71c47b018168_icgraph">
-<area shape="rect" title=" " alt="" coords="107,76,305,120"/>
+<area shape="rect" title="Return the currently persisted plunger state." alt="" coords="107,76,305,120"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#a187ab63bdc5f5396583ba83a84316525" title=" " alt="" coords="5,5,59,33"/>
 <area shape="poly" title=" " alt="" coords="138,70,59,34,59,28,143,67"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#a799b92302504ef6c84f8204a933384b8" title=" " alt="" coords="5,57,59,85"/>
@@ -787,12 +904,15 @@ Here is the caller graph for this function:</div>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Return the number of bolus records currently held in the rolling bolus ring buffer. </p>
+<dl class="section return"><dt>Returns</dt><dd>Count of stored bolus records (0..<span class="tt"><a class="el" href="#ac500fffce75229d4f77b4f8cf0596ba4">MAX_RECENT_BOLUSES</a></span>). </dd></dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classDeliveryLedger_a425d31627d868f1c02aed4b53099eae0_icgraph.png" border="0" usemap="#aclassDeliveryLedger_a425d31627d868f1c02aed4b53099eae0_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassDeliveryLedger_a425d31627d868f1c02aed4b53099eae0_icgraph" id="aclassDeliveryLedger_a425d31627d868f1c02aed4b53099eae0_icgraph">
-<area shape="rect" title=" " alt="" coords="107,24,301,68"/>
+<area shape="rect" title="Return the number of bolus records currently held in the rolling bolus ring buffer." alt="" coords="107,24,301,68"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#ab82b230889ff2473c374672f08231b99" title=" " alt="" coords="5,5,59,33"/>
 <area shape="poly" title=" " alt="" coords="89,30,59,26,58,21,93,27"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#a187ab63bdc5f5396583ba83a84316525" title=" " alt="" coords="5,57,59,85"/>
@@ -824,12 +944,15 @@ Here is the caller graph for this function:</div>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Return the currently persisted safety limits. </p>
+<dl class="section return"><dt>Returns</dt><dd>Const reference to <span class="tt"><a class="el" href="structSafetyLimits.html">SafetyLimits</a></span>. </dd></dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classDeliveryLedger_af5b2bdba844389d6b23d7c1cc5fc123a_icgraph.png" border="0" usemap="#aclassDeliveryLedger_af5b2bdba844389d6b23d7c1cc5fc123a_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassDeliveryLedger_af5b2bdba844389d6b23d7c1cc5fc123a_icgraph" id="aclassDeliveryLedger_af5b2bdba844389d6b23d7c1cc5fc123a_icgraph">
-<area shape="rect" title=" " alt="" coords="107,49,298,94"/>
+<area shape="rect" title="Return the currently persisted safety limits." alt="" coords="107,49,298,94"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#a187ab63bdc5f5396583ba83a84316525" title=" " alt="" coords="5,5,59,33"/>
 <area shape="poly" title=" " alt="" coords="111,45,59,30,59,25,115,42"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#ac7e8f8cbb07780ed4ff1ce93115bf372" title=" " alt="" coords="5,57,59,85"/>
@@ -863,12 +986,15 @@ Here is the caller graph for this function:</div>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Return the lifetime cumulative confirmed delivered insulin in Units. </p>
+<dl class="section return"><dt>Returns</dt><dd>Total confirmed delivered insulin in Units. </dd></dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classDeliveryLedger_a787bdeb938c35e2031bd9ba8662d108b_icgraph.png" border="0" usemap="#aclassDeliveryLedger_a787bdeb938c35e2031bd9ba8662d108b_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassDeliveryLedger_a787bdeb938c35e2031bd9ba8662d108b_icgraph" id="aclassDeliveryLedger_a787bdeb938c35e2031bd9ba8662d108b_icgraph">
-<area shape="rect" title=" " alt="" coords="107,49,287,94"/>
+<area shape="rect" title="Return the lifetime cumulative confirmed delivered insulin in Units." alt="" coords="107,49,287,94"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#a4f7632639244824d388fde967263eb24" title=" " alt="" coords="5,5,59,33"/>
 <area shape="poly" title=" " alt="" coords="108,45,59,30,59,25,112,42"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#a187ab63bdc5f5396583ba83a84316525" title=" " alt="" coords="5,57,59,85"/>
@@ -902,12 +1028,15 @@ Here is the caller graph for this function:</div>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Check whether an interrupted in-flight delivery is awaiting brownout reconciliation. </p>
+<dl class="section return"><dt>Returns</dt><dd>True if an active in-flight marker was loaded from storage, false otherwise. </dd></dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classDeliveryLedger_a3c0951565021763c081df3b5b156d813_icgraph.png" border="0" usemap="#aclassDeliveryLedger_a3c0951565021763c081df3b5b156d813_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassDeliveryLedger_a3c0951565021763c081df3b5b156d813_icgraph" id="aclassDeliveryLedger_a3c0951565021763c081df3b5b156d813_icgraph">
-<area shape="rect" title=" " alt="" coords="107,101,310,146"/>
+<area shape="rect" title="Check whether an interrupted in&#45;flight delivery is awaiting brownout reconciliation." alt="" coords="107,101,310,146"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#a1b11be5aa482ba480e46fc48ddacd9de" title=" " alt="" coords="5,5,59,33"/>
 <area shape="poly" title=" " alt="" coords="154,94,57,36,58,31,158,91"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#a4f7632639244824d388fde967263eb24" title=" " alt="" coords="5,57,59,85"/>
@@ -939,7 +1068,7 @@ Here is the caller graph for this function:</div>
 </div><div class="memdoc">
 
 <p>Initialize storage and load persisted ledger state. </p>
-<dl class="section return"><dt>Returns</dt><dd>0 on success (including clean first boot with -ENOENT keys), negative errno on storage or corruption error. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success (including clean first boot with <span class="tt">-ENOENT</span> keys), or a negative <span class="tt">errno</span> on storage or corruption error. </dd></dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -1081,12 +1210,23 @@ Here is the caller graph for this function:</div>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Load a previously persisted Hall sensor calibration lookup table blob. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">data</td><td>Destination buffer for calibration bytes. </td></tr>
+    <tr><td class="paramname">maxLen</td><td>Capacity of <code class="param">data</code> in bytes. </td></tr>
+    <tr><td class="paramname">actualLen</td><td>Output parameter receiving the number of bytes loaded. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, <span class="tt">-ENOENT</span> if absent, or another negative <span class="tt">errno</span> on error. </dd></dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classDeliveryLedger_a01d5a5d8eda884ce2e9df4af9284f3ff_icgraph.png" border="0" usemap="#aclassDeliveryLedger_a01d5a5d8eda884ce2e9df4af9284f3ff_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassDeliveryLedger_a01d5a5d8eda884ce2e9df4af9284f3ff_icgraph" id="aclassDeliveryLedger_a01d5a5d8eda884ce2e9df4af9284f3ff_icgraph">
-<area shape="rect" title=" " alt="" coords="107,5,354,33"/>
+<area shape="rect" title="Load a previously persisted Hall sensor calibration lookup table blob." alt="" coords="107,5,354,33"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#a92ab010f21831a4aa94c3e3075d9a60a" title=" " alt="" coords="5,5,59,33"/>
 <area shape="poly" title=" " alt="" coords="89,20,59,22,59,17,94,18"/>
 </map>
@@ -1197,15 +1337,15 @@ Here is the caller graph for this function:</div>
 <div class="center"><img src="classDeliveryLedger_ae36db308604202664bb786efaa33a045_icgraph.png" border="0" usemap="#aclassDeliveryLedger_ae36db308604202664bb786efaa33a045_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassDeliveryLedger_ae36db308604202664bb786efaa33a045_icgraph" id="aclassDeliveryLedger_ae36db308604202664bb786efaa33a045_icgraph">
 <area shape="rect" title=" " alt="" coords="388,317,607,345"/>
-<area shape="rect" href="classDeliveryLedger.html#a0efbbf586dfd252472313bb8a463f901" title="Clamp any future&#45;dated delivery timestamps down to now (used on post&#45;reboot clock acknowledgment when..." alt="" coords="119,32,328,76"/>
+<area shape="rect" href="classDeliveryLedger.html#a0efbbf586dfd252472313bb8a463f901" title="Clamp any future&#45;dated delivery timestamps down to now and persist." alt="" coords="119,32,328,76"/>
 <area shape="poly" title=" " alt="" coords="483,303,463,258,432,200,390,141,366,114,338,91,321,79,320,74,342,86,369,110,394,138,436,197,468,256,489,304"/>
-<area shape="rect" href="classDeliveryLedger.html#a51b4c83baff156782ca70f60b6f8c6ff" title=" " alt="" coords="107,317,340,345"/>
+<area shape="rect" href="classDeliveryLedger.html#a51b4c83baff156782ca70f60b6f8c6ff" title="Finalize an in&#45;flight delivery, record it in rolling history and log, and clear the in&#45;flight marker." alt="" coords="107,317,340,345"/>
 <area shape="poly" title=" " alt="" coords="370,332,341,334,340,329,375,330"/>
 <area shape="rect" href="classDeliveryLedger.html#aa81c4b0dafde53eaf86b2ae80d3ab684" title="Reconcile an interrupted in&#45;flight delivery after reboot/brownout using Hall&#45;measured reservoir level..." alt="" coords="130,101,317,146"/>
 <area shape="poly" title=" " alt="" coords="463,309,254,149,255,144,468,306"/>
 <area shape="rect" href="classDeliveryLedger.html#a74d82204334603c744141bd82d944743" title="Explicit user&#45;confirmed reset after a fatal storage/corruption lockout." alt="" coords="111,442,336,487"/>
 <area shape="poly" title=" " alt="" coords="451,354,272,444,270,439,456,351"/>
-<area shape="rect" href="classDeliveryLedger.html#ab6272cf9d6e718f8ab1b684848c8e087" title="Shift all stored delivery timestamps by deltaSec (e.g., on acknowledged runtime clock jump) and persi..." alt="" coords="118,512,329,556"/>
+<area shape="rect" href="classDeliveryLedger.html#ab6272cf9d6e718f8ab1b684848c8e087" title="Shift all stored delivery timestamps by deltaSec and persist so each delivery retains its real age." alt="" coords="118,512,329,556"/>
 <area shape="poly" title=" " alt="" coords="481,356,424,430,385,468,341,501,318,513,316,508,339,497,382,464,420,427,476,359"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#ab82b230889ff2473c374672f08231b99" title=" " alt="" coords="5,161,59,189"/>
 <area shape="poly" title=" " alt="" coords="191,308,50,192,51,187,195,306"/>
@@ -1266,19 +1406,19 @@ Here is the caller graph for this function:</div>
 <div class="center"><img src="classDeliveryLedger_a061d5b17ac4276caa373711d28cef0a2_icgraph.png" border="0" usemap="#aclassDeliveryLedger_a061d5b17ac4276caa373711d28cef0a2_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassDeliveryLedger_a061d5b17ac4276caa373711d28cef0a2_icgraph" id="aclassDeliveryLedger_a061d5b17ac4276caa373711d28cef0a2_icgraph">
 <area shape="rect" title=" " alt="" coords="388,309,572,354"/>
-<area shape="rect" href="classDeliveryLedger.html#ab11eb49625c709e8e493641b63872f40" title=" " alt="" coords="114,265,333,293"/>
+<area shape="rect" href="classDeliveryLedger.html#ab11eb49625c709e8e493641b63872f40" title="Persist an in&#45;flight delivery marker before actuating the motor." alt="" coords="114,265,333,293"/>
 <area shape="poly" title=" " alt="" coords="370,310,296,296,295,291,375,308"/>
-<area shape="rect" href="classDeliveryLedger.html#a0efbbf586dfd252472313bb8a463f901" title="Clamp any future&#45;dated delivery timestamps down to now (used on post&#45;reboot clock acknowledgment when..." alt="" coords="119,438,328,483"/>
+<area shape="rect" href="classDeliveryLedger.html#a0efbbf586dfd252472313bb8a463f901" title="Clamp any future&#45;dated delivery timestamps down to now and persist." alt="" coords="119,438,328,483"/>
 <area shape="poly" title=" " alt="" coords="442,362,394,398,341,428,313,440,310,435,339,423,392,393,437,364"/>
-<area shape="rect" href="classDeliveryLedger.html#a51b4c83baff156782ca70f60b6f8c6ff" title=" " alt="" coords="107,317,340,345"/>
+<area shape="rect" href="classDeliveryLedger.html#a51b4c83baff156782ca70f60b6f8c6ff" title="Finalize an in&#45;flight delivery, record it in rolling history and log, and clear the in&#45;flight marker." alt="" coords="107,317,340,345"/>
 <area shape="poly" title=" " alt="" coords="370,332,341,334,340,329,375,330"/>
 <area shape="rect" href="classDeliveryLedger.html#aa81c4b0dafde53eaf86b2ae80d3ab684" title="Reconcile an interrupted in&#45;flight delivery after reboot/brownout using Hall&#45;measured reservoir level..." alt="" coords="130,66,317,111"/>
 <area shape="poly" title=" " alt="" coords="458,295,409,220,376,179,338,143,315,127,292,114,290,109,318,122,342,138,380,175,414,217,463,295"/>
 <area shape="rect" href="classDeliveryLedger.html#a74d82204334603c744141bd82d944743" title="Explicit user&#45;confirmed reset after a fatal storage/corruption lockout." alt="" coords="111,369,336,414"/>
 <area shape="poly" title=" " alt="" coords="370,357,323,371,321,366,375,355"/>
-<area shape="rect" href="classDeliveryLedger.html#ab6272cf9d6e718f8ab1b684848c8e087" title="Shift all stored delivery timestamps by deltaSec (e.g., on acknowledged runtime clock jump) and persi..." alt="" coords="118,508,329,552"/>
+<area shape="rect" href="classDeliveryLedger.html#ab6272cf9d6e718f8ab1b684848c8e087" title="Shift all stored delivery timestamps by deltaSec and persist so each delivery retains its real age." alt="" coords="118,508,329,552"/>
 <area shape="poly" title=" " alt="" coords="460,365,411,434,378,468,341,497,319,509,317,505,339,493,375,464,407,431,456,368"/>
-<area shape="rect" href="classDeliveryLedger.html#a8092d61c97fc99f23cf47628a9a8c914" title=" " alt="" coords="131,153,316,198"/>
+<area shape="rect" href="classDeliveryLedger.html#a8092d61c97fc99f23cf47628a9a8c914" title="Update the reported delivered volume of the currently active in&#45;flight delivery." alt="" coords="131,153,316,198"/>
 <area shape="poly" title=" " alt="" coords="427,302,262,201,262,195,432,300"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#ab82b230889ff2473c374672f08231b99" title=" " alt="" coords="5,369,59,397"/>
 <area shape="poly" title=" " alt="" coords="119,301,108,308,93,319,83,330,61,358,49,370,44,368,57,355,79,327,89,315,105,304,123,297"/>
@@ -1354,11 +1494,11 @@ Here is the caller graph for this function:</div>
 <div class="center"><img src="classDeliveryLedger_a079a2c0cea421234294bd33338ab7363_icgraph.png" border="0" usemap="#aclassDeliveryLedger_a079a2c0cea421234294bd33338ab7363_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassDeliveryLedger_a079a2c0cea421234294bd33338ab7363_icgraph" id="aclassDeliveryLedger_a079a2c0cea421234294bd33338ab7363_icgraph">
 <area shape="rect" title=" " alt="" coords="910,504,1105,532"/>
-<area shape="rect" href="classDeliveryLedger.html#a4539dfab6d7a0c247083744a3dd89a7a" title=" " alt="" coords="407,473,606,501"/>
+<area shape="rect" href="classDeliveryLedger.html#a4539dfab6d7a0c247083744a3dd89a7a" title="Append a monotonic sequence&#45;numbered entry to the persistent event ring log." alt="" coords="407,473,606,501"/>
 <area shape="poly" title=" " alt="" coords="892,512,607,496,607,491,897,510"/>
 <area shape="rect" href="classDeliveryLedger.html#ac4e9670097ee9af50cac103462794a6c" title=" " alt="" coords="658,525,862,570"/>
 <area shape="poly" title=" " alt="" coords="892,532,863,538,862,532,897,531"/>
-<area shape="rect" href="classDeliveryLedger.html#a51b4c83baff156782ca70f60b6f8c6ff" title=" " alt="" coords="122,292,355,320"/>
+<area shape="rect" href="classDeliveryLedger.html#a51b4c83baff156782ca70f60b6f8c6ff" title="Finalize an in&#45;flight delivery, record it in rolling history and log, and clear the in&#45;flight marker." alt="" coords="122,292,355,320"/>
 <area shape="poly" title=" " alt="" coords="470,466,260,323,261,318,474,463"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#a1b11be5aa482ba480e46fc48ddacd9de" title=" " alt="" coords="13,5,66,33"/>
 <area shape="poly" title=" " alt="" coords="495,458,478,402,449,329,407,251,382,214,353,181,319,150,280,123,199,79,123,47,68,28,65,24,125,42,202,74,283,118,322,146,357,177,386,211,412,248,453,326,483,400,501,459"/>
@@ -1445,7 +1585,15 @@ Here is the caller graph for this function:</div>
 </div><div class="memdoc">
 
 <p>Reconcile an interrupted in-flight delivery after reboot/brownout using Hall-measured reservoir level. </p>
-<p>Persists history before clearing the in-flight marker and uses deliveryId to prevent double-counting. Never resumes or re-queues the interrupted delivery. </p>
+<p>Persists history before clearing the in-flight marker and uses deliveryId to prevent double-counting. Never resumes or re-queues the interrupted delivery.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">measuredReservoirUnits</td><td>Post-reboot Hall-measured reservoir volume in Units. </td></tr>
+    <tr><td class="paramname">now</td><td>Current UTC wall-clock timestamp in seconds. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><span class="tt"><a class="el" href="structReconciliationResult.html">ReconciliationResult</a></span> describing whether reconciliation occurred and the accounted volume. </dd></dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -1497,7 +1645,7 @@ Here is the caller graph for this function:</div>
 <area shape="rect" title=" " alt="" coords="672,361,878,406"/>
 <area shape="rect" href="classDeliveryLedger.html#a87651c455e73a567bec972d7fa5194cf" title=" " alt="" coords="388,361,624,406"/>
 <area shape="poly" title=" " alt="" coords="654,384,625,386,624,381,659,383"/>
-<area shape="rect" href="classDeliveryLedger.html#a51b4c83baff156782ca70f60b6f8c6ff" title=" " alt="" coords="107,240,340,268"/>
+<area shape="rect" href="classDeliveryLedger.html#a51b4c83baff156782ca70f60b6f8c6ff" title="Finalize an in&#45;flight delivery, record it in rolling history and log, and clear the in&#45;flight marker." alt="" coords="107,240,340,268"/>
 <area shape="poly" title=" " alt="" coords="439,355,255,271,256,266,444,353"/>
 <area shape="rect" href="classDeliveryLedger.html#aa81c4b0dafde53eaf86b2ae80d3ab684" title="Reconcile an interrupted in&#45;flight delivery after reboot/brownout using Hall&#45;measured reservoir level..." alt="" coords="130,438,317,483"/>
 <area shape="poly" title=" " alt="" coords="404,411,308,440,307,435,409,409"/>
@@ -1566,7 +1714,7 @@ Here is the caller graph for this function:</div>
 <div class="center"><img src="classDeliveryLedger_a87651c455e73a567bec972d7fa5194cf_icgraph.png" border="0" usemap="#aclassDeliveryLedger_a87651c455e73a567bec972d7fa5194cf_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassDeliveryLedger_a87651c455e73a567bec972d7fa5194cf_icgraph" id="aclassDeliveryLedger_a87651c455e73a567bec972d7fa5194cf_icgraph">
 <area shape="rect" title=" " alt="" coords="388,361,624,406"/>
-<area shape="rect" href="classDeliveryLedger.html#a51b4c83baff156782ca70f60b6f8c6ff" title=" " alt="" coords="107,240,340,268"/>
+<area shape="rect" href="classDeliveryLedger.html#a51b4c83baff156782ca70f60b6f8c6ff" title="Finalize an in&#45;flight delivery, record it in rolling history and log, and clear the in&#45;flight marker." alt="" coords="107,240,340,268"/>
 <area shape="poly" title=" " alt="" coords="439,355,255,271,256,266,444,353"/>
 <area shape="rect" href="classDeliveryLedger.html#aa81c4b0dafde53eaf86b2ae80d3ab684" title="Reconcile an interrupted in&#45;flight delivery after reboot/brownout using Hall&#45;measured reservoir level..." alt="" coords="130,438,317,483"/>
 <area shape="poly" title=" " alt="" coords="404,411,308,440,307,435,409,409"/>
@@ -1614,7 +1762,14 @@ Here is the caller graph for this function:</div>
 </div><div class="memdoc">
 
 <p>Explicit user-confirmed reset after a fatal storage/corruption lockout. </p>
-<p>Resets only keys that failed to load (preserving valid limits, basal profile, and event log) and marks the plunger unprimed so the user must re-verify before delivery. </p>
+<p>Resets only keys that failed to load (preserving valid limits, basal profile, and event log) and marks the plunger unprimed so the user must re-verify before delivery.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">now</td><td>Current UTC wall-clock timestamp in seconds for the fault-reset log entry. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> if storage cannot be initialized or written. </dd></dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
@@ -1644,12 +1799,21 @@ Here is the caller graph for this function:</div>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Persist an updated 24-hour basal profile to non-volatile storage. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">profile</td><td>Validated basal profile to save. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> on invalid profile or storage failure. </dd></dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classDeliveryLedger_afa46da914d43946f0b317353df072e51_icgraph.png" border="0" usemap="#aclassDeliveryLedger_afa46da914d43946f0b317353df072e51_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassDeliveryLedger_afa46da914d43946f0b317353df072e51_icgraph" id="aclassDeliveryLedger_afa46da914d43946f0b317353df072e51_icgraph">
-<area shape="rect" title=" " alt="" coords="107,76,302,120"/>
+<area shape="rect" title="Persist an updated 24&#45;hour basal profile to non&#45;volatile storage." alt="" coords="107,76,302,120"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#a1b11be5aa482ba480e46fc48ddacd9de" title=" " alt="" coords="5,5,59,33"/>
 <area shape="poly" title=" " alt="" coords="138,70,59,34,59,28,142,67"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#aa00a24cf1c240b8586570fe4ef1e9fa5" title=" " alt="" coords="5,57,59,85"/>
@@ -1681,12 +1845,22 @@ Here is the caller graph for this function:</div>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Persist a Hall sensor calibration lookup table blob. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">data</td><td>Pointer to serialized calibration bytes. </td></tr>
+    <tr><td class="paramname">len</td><td>Length of calibration data in bytes. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> on invalid arguments or storage failure. </dd></dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classDeliveryLedger_a410820fb8f6f9ef2b822b494eb38420b_icgraph.png" border="0" usemap="#aclassDeliveryLedger_a410820fb8f6f9ef2b822b494eb38420b_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassDeliveryLedger_a410820fb8f6f9ef2b822b494eb38420b_icgraph" id="aclassDeliveryLedger_a410820fb8f6f9ef2b822b494eb38420b_icgraph">
-<area shape="rect" title=" " alt="" coords="107,5,357,33"/>
+<area shape="rect" title="Persist a Hall sensor calibration lookup table blob." alt="" coords="107,5,357,33"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#a92ab010f21831a4aa94c3e3075d9a60a" title=" " alt="" coords="5,5,59,33"/>
 <area shape="poly" title=" " alt="" coords="89,20,59,22,59,17,94,18"/>
 </map>
@@ -1708,13 +1882,22 @@ Here is the caller graph for this function:</div>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Persist the current plunger, reservoir, and motor electrical phase state. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">state</td><td>Plunger state snapshot to save. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> on invalid phase or storage failure. </dd></dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classDeliveryLedger_af6b63861b383b9d065b145ec7622ab3f_icgraph.png" border="0" usemap="#aclassDeliveryLedger_af6b63861b383b9d065b145ec7622ab3f_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassDeliveryLedger_af6b63861b383b9d065b145ec7622ab3f_icgraph" id="aclassDeliveryLedger_af6b63861b383b9d065b145ec7622ab3f_icgraph">
-<area shape="rect" title=" " alt="" coords="388,334,596,379"/>
-<area shape="rect" href="classDeliveryLedger.html#a51b4c83baff156782ca70f60b6f8c6ff" title=" " alt="" coords="107,240,340,268"/>
+<area shape="rect" title="Persist the current plunger, reservoir, and motor electrical phase state." alt="" coords="388,334,596,379"/>
+<area shape="rect" href="classDeliveryLedger.html#a51b4c83baff156782ca70f60b6f8c6ff" title="Finalize an in&#45;flight delivery, record it in rolling history and log, and clear the in&#45;flight marker." alt="" coords="107,240,340,268"/>
 <area shape="poly" title=" " alt="" coords="416,330,262,271,262,266,420,327"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#a1b11be5aa482ba480e46fc48ddacd9de" title=" " alt="" coords="5,5,59,33"/>
 <area shape="poly" title=" " alt="" coords="452,325,338,231,178,116,57,36,56,31,181,112,342,226,457,323"/>
@@ -1765,12 +1948,21 @@ Here is the caller graph for this function:</div>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Persist updated therapy safety limits to non-volatile storage. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">limits</td><td>Validated safety limits to save. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> on invalid limits or storage failure. </dd></dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classDeliveryLedger_a99cdb091538908ebaee5162d8de2142a_icgraph.png" border="0" usemap="#aclassDeliveryLedger_a99cdb091538908ebaee5162d8de2142a_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassDeliveryLedger_a99cdb091538908ebaee5162d8de2142a_icgraph" id="aclassDeliveryLedger_a99cdb091538908ebaee5162d8de2142a_icgraph">
-<area shape="rect" title=" " alt="" coords="107,128,308,172"/>
+<area shape="rect" title="Persist updated therapy safety limits to non&#45;volatile storage." alt="" coords="107,128,308,172"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#a1b11be5aa482ba480e46fc48ddacd9de" title=" " alt="" coords="5,5,59,33"/>
 <area shape="poly" title=" " alt="" coords="162,119,52,36,53,31,166,117"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#aa00a24cf1c240b8586570fe4ef1e9fa5" title=" " alt="" coords="5,57,59,85"/>
@@ -1807,7 +1999,15 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p>Shift all stored delivery timestamps by <code class="param">deltaSec</code> (e.g., on acknowledged runtime clock jump) and persist so each delivery retains its real age for the hourly cap. </p>
+<p>Shift all stored delivery timestamps by <code class="param">deltaSec</code> and persist so each delivery retains its real age. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">deltaSec</td><td>Signed shift in seconds to apply to stored delivery timestamps. </td></tr>
+    <tr><td class="paramname">now</td><td>Current UTC wall-clock timestamp in seconds used to clamp shifted timestamps. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> if persistence fails. </dd></dl>
 
 </div>
 </div>
@@ -1829,12 +2029,22 @@ Here is the caller graph for this function:</div>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Update the reported delivered volume of the currently active in-flight delivery. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">deliveredUnits</td><td>Cumulative units reported delivered so far. </td></tr>
+    <tr><td class="paramname">timestamp</td><td>UTC wall-clock timestamp in seconds. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> if no delivery is active or storage write fails. </dd></dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classDeliveryLedger_a8092d61c97fc99f23cf47628a9a8c914_icgraph.png" border="0" usemap="#aclassDeliveryLedger_a8092d61c97fc99f23cf47628a9a8c914_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassDeliveryLedger_a8092d61c97fc99f23cf47628a9a8c914_icgraph" id="aclassDeliveryLedger_a8092d61c97fc99f23cf47628a9a8c914_icgraph">
-<area shape="rect" title=" " alt="" coords="107,76,292,120"/>
+<area shape="rect" title="Update the reported delivered volume of the currently active in&#45;flight delivery." alt="" coords="107,76,292,120"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#ab662f02cd977708886eb478969f9fb0a" title=" " alt="" coords="5,5,59,33"/>
 <area shape="poly" title=" " alt="" coords="134,70,59,34,59,29,138,67"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#a1b11be5aa482ba480e46fc48ddacd9de" title=" " alt="" coords="5,57,59,85"/>
@@ -1870,12 +2080,15 @@ Here is the caller graph for this function:</div>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Report whether the persisted basal profile had to be clamped to safety limits during <span class="tt"><a class="el" href="#a025d9dc00bcea412004c358d304eaf99" title="Initialize storage and load persisted ledger state.">init()</a></span>. </p>
+<dl class="section return"><dt>Returns</dt><dd>True if any segment was clamped during load, false otherwise. </dd></dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classDeliveryLedger_ab86de3f309ca548c506b1015898561f0_icgraph.png" border="0" usemap="#aclassDeliveryLedger_ab86de3f309ca548c506b1015898561f0_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassDeliveryLedger_ab86de3f309ca548c506b1015898561f0_icgraph" id="aclassDeliveryLedger_ab86de3f309ca548c506b1015898561f0_icgraph">
-<area shape="rect" title=" " alt="" coords="107,5,297,50"/>
+<area shape="rect" title="Report whether the persisted basal profile had to be clamped to safety limits during init()." alt="" coords="107,5,297,50"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#aa00a24cf1c240b8586570fe4ef1e9fa5" title=" " alt="" coords="5,14,59,42"/>
 <area shape="poly" title=" " alt="" coords="89,29,59,30,59,25,93,27"/>
 </map>

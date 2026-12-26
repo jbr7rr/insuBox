@@ -92,13 +92,16 @@ $(function(){initNavTree('classControlService.html','','classControlService-memb
 </div><!--header-->
 <div class="contents">
 
+<p>Service managing external insulin delivery control (e.g. BLE IDS).  
+ <a href="#details">More...</a></p>
+
 <p><code>#include &lt;<a class="el" href="ControlService_8h_source.html">ControlService.h</a>&gt;</code></p>
 <div class="dynheader">
 Collaboration diagram for ControlService:</div>
 <div class="dyncontent">
 <div class="center"><img src="classControlService__coll__graph.png" border="0" usemap="#aControlService_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="aControlService_coll__map" id="aControlService_coll__map">
-<area shape="rect" title=" " alt="" coords="97,106,213,134"/>
+<area shape="rect" title="Service managing external insulin delivery control (e.g. BLE IDS)." alt="" coords="97,106,213,134"/>
 <area shape="rect" href="classEventDispatcher.html" title="Peer&#45;to&#45;peer typed event bus for inter&#45;service coordination." alt="" coords="5,5,134,33"/>
 <area shape="poly" title=" " alt="" coords="91,43,123,80,145,106,140,105,119,84,89,47"/>
 <area shape="rect" href="classIInsulinDeliveryDevice.html" title=" " alt="" coords="157,5,326,33"/>
@@ -109,9 +112,13 @@ Collaboration diagram for ControlService:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a08bd99656b8fab27af492571eb7c61d8" id="r_a08bd99656b8fab27af492571eb7c61d8"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a08bd99656b8fab27af492571eb7c61d8">ControlService</a> (<a class="el" href="classEventDispatcher.html">EventDispatcher</a> &amp;dispatcher)</td></tr>
+<tr class="memdesc:a08bd99656b8fab27af492571eb7c61d8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Construct <a class="el" href="classControlService.html" title="Service managing external insulin delivery control (e.g. BLE IDS).">ControlService</a> with the Kconfig-selected insulin delivery device.  <br /></td></tr>
 <tr class="memitem:a4a5035536e502cba983921741bf60aff" id="r_a4a5035536e502cba983921741bf60aff"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4a5035536e502cba983921741bf60aff">ControlService</a> (<a class="el" href="classEventDispatcher.html">EventDispatcher</a> &amp;dispatcher, <a class="el" href="classIInsulinDeliveryDevice.html">IInsulinDeliveryDevice</a> &amp;insulinDeliveryDevice)</td></tr>
+<tr class="memdesc:a4a5035536e502cba983921741bf60aff"><td class="mdescLeft">&#160;</td><td class="mdescRight">Construct <a class="el" href="classControlService.html" title="Service managing external insulin delivery control (e.g. BLE IDS).">ControlService</a> with an explicitly injected insulin delivery device.  <br /></td></tr>
 <tr class="memitem:a4645d8edc57201258c034f84252f985a" id="r_a4645d8edc57201258c034f84252f985a"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4645d8edc57201258c034f84252f985a">~ControlService</a> ()</td></tr>
+<tr class="memdesc:a4645d8edc57201258c034f84252f985a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destroy the <a class="el" href="classControlService.html" title="Service managing external insulin delivery control (e.g. BLE IDS).">ControlService</a> instance.  <br /></td></tr>
 <tr class="memitem:a593e7ff80aa5327ebbeb25a39e1aad35" id="r_a593e7ff80aa5327ebbeb25a39e1aad35"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a593e7ff80aa5327ebbeb25a39e1aad35">init</a> ()</td></tr>
+<tr class="memdesc:a593e7ff80aa5327ebbeb25a39e1aad35"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initialize the underlying insulin delivery device and subscribe to events.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-static-methods" class="groupheader"><a id="pri-static-methods" name="pri-static-methods"></a>
 Static Private Member Functions</h2></td></tr>
@@ -122,7 +129,9 @@ Private Attributes</h2></td></tr>
 <tr class="memitem:aa66c89b0fb0d8abda6201e6811d7dbad" id="r_aa66c89b0fb0d8abda6201e6811d7dbad"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classEventDispatcher.html">EventDispatcher</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa66c89b0fb0d8abda6201e6811d7dbad">mDispatcher</a></td></tr>
 <tr class="memitem:a15a9cea13a5ea2276e9f1b3ad87446f3" id="r_a15a9cea13a5ea2276e9f1b3ad87446f3"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classIInsulinDeliveryDevice.html">IInsulinDeliveryDevice</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a15a9cea13a5ea2276e9f1b3ad87446f3">mInsulinDeliveryDevice</a></td></tr>
 </table>
-<a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>Service managing external insulin delivery control (e.g. BLE IDS). </p>
+</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a08bd99656b8fab27af492571eb7c61d8" name="a08bd99656b8fab27af492571eb7c61d8"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a08bd99656b8fab27af492571eb7c61d8">&#9670;&#160;</a></span>ControlService() <span class="overload">[1/2]</span></h2>
 
@@ -137,12 +146,20 @@ Private Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Construct <a class="el" href="classControlService.html" title="Service managing external insulin delivery control (e.g. BLE IDS).">ControlService</a> with the Kconfig-selected insulin delivery device. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">dispatcher</td><td>Event dispatcher used for inter-service communication. </td></tr>
+  </table>
+  </dd>
+</dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classControlService_a08bd99656b8fab27af492571eb7c61d8_icgraph.png" border="0" usemap="#aclassControlService_a08bd99656b8fab27af492571eb7c61d8_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassControlService_a08bd99656b8fab27af492571eb7c61d8_icgraph" id="aclassControlService_a08bd99656b8fab27af492571eb7c61d8_icgraph">
-<area shape="rect" title=" " alt="" coords="5,29,225,57"/>
+<area shape="rect" title="Construct ControlService with the Kconfig&#45;selected insulin delivery device." alt="" coords="5,29,225,57"/>
 <area shape="poly" title=" " alt="" coords="151,14,139,10,115,8,92,10,80,15,77,20,82,29,77,28,71,20,76,11,91,5,115,3,141,5,156,14"/>
 </map>
 </div>
@@ -168,6 +185,15 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
+<p>Construct <a class="el" href="classControlService.html" title="Service managing external insulin delivery control (e.g. BLE IDS).">ControlService</a> with an explicitly injected insulin delivery device. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">dispatcher</td><td>Event dispatcher used for inter-service communication. </td></tr>
+    <tr><td class="paramname">insulinDeliveryDevice</td><td>Concrete or mock insulin delivery device implementation. </td></tr>
+  </table>
+  </dd>
+</dl>
+
 </div>
 </div>
 <a id="a4645d8edc57201258c034f84252f985a" name="a4645d8edc57201258c034f84252f985a"></a>
@@ -184,6 +210,8 @@ Here is the caller graph for this function:</div>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Destroy the <a class="el" href="classControlService.html" title="Service managing external insulin delivery control (e.g. BLE IDS).">ControlService</a> instance. </p>
 
 </div>
 </div>
@@ -216,7 +244,7 @@ Here is the caller graph for this function:</div>
 <div class="center"><img src="classControlService_a9ca67f3fc5bf7a5ed8851019281e77c2_icgraph.png" border="0" usemap="#aclassControlService_a9ca67f3fc5bf7a5ed8851019281e77c2_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassControlService_a9ca67f3fc5bf7a5ed8851019281e77c2_icgraph" id="aclassControlService_a9ca67f3fc5bf7a5ed8851019281e77c2_icgraph">
 <area shape="rect" title=" " alt="" coords="273,21,461,66"/>
-<area shape="rect" href="classControlService.html#a08bd99656b8fab27af492571eb7c61d8" title=" " alt="" coords="5,29,225,57"/>
+<area shape="rect" href="classControlService.html#a08bd99656b8fab27af492571eb7c61d8" title="Construct ControlService with the Kconfig&#45;selected insulin delivery device." alt="" coords="5,29,225,57"/>
 <area shape="poly" title=" " alt="" coords="254,43,225,46,225,41,259,43"/>
 <area shape="poly" title=" " alt="" coords="157,14,143,10,115,8,89,10,74,15,70,20,77,29,72,29,65,20,71,11,88,5,115,3,144,5,162,14"/>
 </map>
@@ -238,6 +266,8 @@ Here is the caller graph for this function:</div>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Initialize the underlying insulin delivery device and subscribe to events. </p>
 
 </div>
 </div>

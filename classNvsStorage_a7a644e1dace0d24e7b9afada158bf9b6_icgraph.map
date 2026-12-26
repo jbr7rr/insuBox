@@ -1,12 +1,12 @@
 <map id="NvsStorage::init" name="NvsStorage::init">
-<area shape="rect" id="Node000001" title="Initialize the underlying storage backend." alt="" coords="309,81,434,109"/>
-<area shape="rect" id="Node000002" href="$classNvsStorage.html#abf0c9e272ab4ea266120724b75216bac" title="Read a previously persisted binary blob." alt="" coords="117,5,250,33"/>
+<area shape="rect" id="Node000001" title="Initialize the Zephyr settings subsystem." alt="" coords="309,81,434,109"/>
+<area shape="rect" id="Node000002" href="$classNvsStorage.html#abf0c9e272ab4ea266120724b75216bac" title="Load a binary blob from &lt;subtreePrefix&gt;/&lt;key&gt;." alt="" coords="117,5,250,33"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="319,76,220,36,221,31,324,74"/>
 <area shape="rect" id="Node000003" href="$tst__DeliveryLedger_8cpp.html#a56a1cfd3ee79a0ecc664dd44db35b800" title=" " alt="" coords="5,81,59,109"/>
 <area shape="poly" id="edge5_Node000001_Node000003" title=" " alt="" coords="293,98,60,98,59,93,294,93"/>
-<area shape="rect" id="Node000004" href="$classNvsStorage.html#a08705dd5ab1a4340cb62988e678a3491" title="Delete a persisted key." alt="" coords="107,107,261,134"/>
+<area shape="rect" id="Node000004" href="$classNvsStorage.html#a08705dd5ab1a4340cb62988e678a3491" title="Delete &lt;subtreePrefix&gt;/&lt;key&gt; from Zephyr settings." alt="" coords="107,107,261,134"/>
 <area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="291,106,262,113,261,107,296,105"/>
-<area shape="rect" id="Node000005" href="$classNvsStorage.html#a903fb3bc27ea613382c09693becd1112" title="Persist a binary blob under a short key name (subtree&#45;relative)." alt="" coords="115,159,252,186"/>
+<area shape="rect" id="Node000005" href="$classNvsStorage.html#a903fb3bc27ea613382c09693becd1112" title="Persist a binary blob under &lt;subtreePrefix&gt;/&lt;key&gt;." alt="" coords="115,159,252,186"/>
 <area shape="poly" id="edge6_Node000001_Node000005" title=" " alt="" coords="330,115,262,148,229,161,228,156,260,143,325,117"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="130,41,108,54,57,83,54,79,105,49,134,38"/>
 <area shape="poly" id="edge4_Node000004_Node000003" title=" " alt="" coords="89,106,60,102,59,97,93,104"/>

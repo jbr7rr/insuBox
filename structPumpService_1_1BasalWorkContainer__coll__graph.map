@@ -1,6 +1,6 @@
 <map id="PumpService::BasalWorkContainer" name="PumpService::BasalWorkContainer">
 <area shape="rect" id="Node000001" title=" " alt="" coords="517,41,763,68"/>
-<area shape="rect" id="Node000002" href="$classPumpService.html" title=" " alt="" coords="943,222,1050,250"/>
+<area shape="rect" id="Node000002" href="$classPumpService.html" title="Class C pump service coordinating safety gating, basal scheduling, persistence, and actuation." alt="" coords="943,222,1050,250"/>
 <area shape="poly" id="edge21_Node000002_Node000001" title=" " alt="" coords="706,70,788,91,826,97,857,99,887,104,921,122,946,144,967,171,992,222,987,221,962,174,942,148,918,126,885,109,856,104,825,103,787,97,708,75"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="989,205,982,172,969,133,948,96,934,79,918,66,892,52,865,42,806,33,749,35,699,42,697,38,748,30,807,28,866,37,895,47,921,62,938,76,952,93,974,131,987,171,994,207"/>
 <area shape="rect" id="Node000016" href="$structPumpService_1_1CommandWorkContainer.html" title=" " alt="" coords="1219,213,1433,258"/>
@@ -13,7 +13,7 @@
 <area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="709,230,787,231,946,234,941,236,787,237,710,235"/>
 <area shape="rect" id="Node000006" href="$classIClock.html" title=" " alt="" coords="313,294,374,322"/>
 <area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="388,304,554,298,658,290,763,279,858,264,945,247,941,249,859,269,764,285,659,296,554,303,390,309"/>
-<area shape="rect" id="Node000013" href="$classSafetySupervisor.html" title=" " alt="" coords="574,359,706,387"/>
+<area shape="rect" id="Node000013" href="$classSafetySupervisor.html" title="Class C delivery safety gatekeeper enforcing limits, interlocks, and clock monotonicity." alt="" coords="574,359,706,387"/>
 <area shape="poly" id="edge13_Node000013_Node000006" title=" " alt="" coords="388,323,429,335,504,352,576,365,571,366,503,357,427,341,389,328"/>
 <area shape="rect" id="Node000007" href="$classDeliveryLedger.html" title=" " alt="" coords="283,471,404,499"/>
 <area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="418,490,527,492,591,489,658,481,727,468,795,447,859,418,918,379,946,348,967,312,981,277,990,252,994,248,986,279,971,315,950,352,921,383,862,422,797,452,729,473,659,487,591,494,527,498,419,495"/>

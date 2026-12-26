@@ -104,7 +104,7 @@ var searchData=
   ['mminstepunits_101',['mMinStepUnits',['../classBasalScheduler.html#a4d2f784bc83b8bac64226cad50487fcb',1,'BasalScheduler']]],
   ['mminvalidtimestamp_102',['mMinValidTimestamp',['../classSafetySupervisor.html#a92effb9130dbdd153ed3c2821c8f05f2',1,'SafetySupervisor']]],
   ['mmockhmidevice_103',['mMockHmiDevice',['../classHmiServiceTest.html#a95dfebc83d1b37a2e872ccc22c18a73e',1,'HmiServiceTest']]],
-  ['mmutex_104',['mMutex',['../structPumpService_1_1mMutex.html',1,'PumpService']]],
+  ['mmutex_104',['mMutex',['../structPumpService_1_1mMutex.html',1,'PumpService::mMutex'],['../classMutexGuard.html#afd14618a05e555603f702684f0f2e723',1,'MutexGuard::mMutex']]],
   ['mnextalarmticks_105',['mNextAlarmTicks',['../classCounterStepTimer.html#aae8ce6d11088996c398f69a8f9e551da',1,'CounterStepTimer']]],
   ['mnextdeliveryid_106',['mNextDeliveryId',['../classDeliveryLedger.html#a2c8e8eb76b789b1300897c499ceeb449',1,'DeliveryLedger']]],
   ['mnextsequence_107',['mNextSequence',['../classDeliveryLedger.html#a09724008ac813f38a3e0cc3c9af2d3d6',1,'DeliveryLedger']]],
@@ -180,7 +180,9 @@ var searchData=
   ['muptimesec_177',['mUptimeSec',['../classFakeClock.html#a03537eefd47a7ea4a58d79d9a4d5a851',1,'FakeClock']]],
   ['musbconnected_178',['mUsbConnected',['../classPumpService.html#a94f2b5c426ec625cd4ddf4f37cb14ac9',1,'PumpService::mUsbConnected'],['../classSafetySupervisor.html#ae40169851ed99891a7c526385c8454af',1,'SafetySupervisor::mUsbConnected']]],
   ['musbwork_179',['mUsbWork',['../classPumpService.html#a098ca2b132e25843373b24ba919950b0',1,'PumpService']]],
-  ['mvolume_180',['mVolume',['../classBuzzer.html#ab23b966316b84a517b1d76b4a5112d28',1,'Buzzer']]],
-  ['mwork_181',['mWork',['../classBuzzer.html#a9e069078216b3577c80d080ea7569349',1,'Buzzer']]],
-  ['mworkqueue_182',['mWorkQueue',['../classHmiService.html#a43b96a718bf9fe5e6880eef33a1f2a23',1,'HmiService::mWorkQueue'],['../classMotor.html#adc1d92aa98f55f417fa5d6ff7a54db40',1,'Motor::mWorkQueue'],['../classPumpService.html#ad93a90c35133116b708fa66a77a316a1',1,'PumpService::mWorkQueue']]]
+  ['mutexguard_180',['MutexGuard',['../classMutexGuard.html',1,'MutexGuard'],['../classMutexGuard.html#ab3a9a709fdff57277fdbd19c6c3bf0d4',1,'MutexGuard::MutexGuard(struct k_mutex &amp;mutex)'],['../classMutexGuard.html#ad51fd1ec95f63edabbdbb7a58ee82b6e',1,'MutexGuard::MutexGuard(const MutexGuard &amp;)=delete'],['../classMutexGuard.html#a2b766a878237421382abfacd94e12daa',1,'MutexGuard::MutexGuard(MutexGuard &amp;&amp;)=delete']]],
+  ['mutexguard_2eh_181',['MutexGuard.h',['../MutexGuard_8h.html',1,'']]],
+  ['mvolume_182',['mVolume',['../classBuzzer.html#ab23b966316b84a517b1d76b4a5112d28',1,'Buzzer']]],
+  ['mwork_183',['mWork',['../classBuzzer.html#a9e069078216b3577c80d080ea7569349',1,'Buzzer']]],
+  ['mworkqueue_184',['mWorkQueue',['../classHmiService.html#a43b96a718bf9fe5e6880eef33a1f2a23',1,'HmiService::mWorkQueue'],['../classMotor.html#adc1d92aa98f55f417fa5d6ff7a54db40',1,'Motor::mWorkQueue'],['../classPumpService.html#ad93a90c35133116b708fa66a77a316a1',1,'PumpService::mWorkQueue']]]
 ];

@@ -99,7 +99,7 @@ Inheritance diagram for MockPosSensor:</div>
 <div class="center"><img src="classMockPosSensor__inherit__graph.png" border="0" usemap="#aMockPosSensor_inherit__map" loading="lazy" alt="Inheritance graph"/></div>
 <map name="aMockPosSensor_inherit__map" id="aMockPosSensor_inherit__map">
 <area shape="rect" title=" " alt="" coords="5,81,129,109"/>
-<area shape="rect" href="classIPosSensor.html" title=" " alt="" coords="21,5,113,33"/>
+<area shape="rect" href="classIPosSensor.html" title="Hardware abstraction interface for the Hall&#45;effect plunger position sensor array." alt="" coords="21,5,113,33"/>
 <area shape="poly" title=" " alt="" coords="69,47,70,81,64,80,65,51"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
@@ -109,7 +109,7 @@ Collaboration diagram for MockPosSensor:</div>
 <div class="center"><img src="classMockPosSensor__coll__graph.png" border="0" usemap="#aMockPosSensor_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="aMockPosSensor_coll__map" id="aMockPosSensor_coll__map">
 <area shape="rect" title=" " alt="" coords="5,81,129,109"/>
-<area shape="rect" href="classIPosSensor.html" title=" " alt="" coords="21,5,113,33"/>
+<area shape="rect" href="classIPosSensor.html" title="Hardware abstraction interface for the Hall&#45;effect plunger position sensor array." alt="" coords="21,5,113,33"/>
 <area shape="poly" title=" " alt="" coords="69,47,70,81,64,80,65,51"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
@@ -122,10 +122,15 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ac4c6be4cc14413f879512150a33b132e" id="r_ac4c6be4cc14413f879512150a33b132e"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac4c6be4cc14413f879512150a33b132e">MOCK_METHOD</a> (bool, <a class="el" href="classIPosSensor.html#a920a87d9fe46d65fcfe6e263078fcc17">storePositionToLUT</a>,(int position, const <a class="el" href="structPosSensorReading.html">PosSensorReading</a> &amp;reading),(override))</td></tr>
 <tr class="inherit_header pub_methods_classIPosSensor"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classIPosSensor')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="classIPosSensor.html">IPosSensor</a></td></tr>
 <tr class="memitem:ad5d669daf19e8146cf69bf304ffbbc6d inherit pub_methods_classIPosSensor" id="r_ad5d669daf19e8146cf69bf304ffbbc6d"><td class="memItemLeft" align="right" valign="top">virtual&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classIPosSensor.html#ad5d669daf19e8146cf69bf304ffbbc6d">~IPosSensor</a> ()=default</td></tr>
+<tr class="memdesc:ad5d669daf19e8146cf69bf304ffbbc6d inherit pub_methods_classIPosSensor"><td class="mdescLeft">&#160;</td><td class="mdescRight">Virtual destructor.  <br /></td></tr>
 <tr class="memitem:afca64959370afab2b62b65cef4178412 inherit pub_methods_classIPosSensor" id="r_afca64959370afab2b62b65cef4178412"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classIPosSensor.html#afca64959370afab2b62b65cef4178412">isCalibrated</a> () const =0</td></tr>
+<tr class="memdesc:afca64959370afab2b62b65cef4178412 inherit pub_methods_classIPosSensor"><td class="mdescLeft">&#160;</td><td class="mdescRight">Report whether a valid calibration lookup table is loaded and ready.  <br /></td></tr>
 <tr class="memitem:aecaef8ff31bf0c4c439d2085b9bbfca7 inherit pub_methods_classIPosSensor" id="r_aecaef8ff31bf0c4c439d2085b9bbfca7"><td class="memItemLeft" align="right" valign="top">virtual std::optional&lt; float &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classIPosSensor.html#aecaef8ff31bf0c4c439d2085b9bbfca7">getPosition</a> () const =0</td></tr>
+<tr class="memdesc:aecaef8ff31bf0c4c439d2085b9bbfca7 inherit pub_methods_classIPosSensor"><td class="mdescLeft">&#160;</td><td class="mdescRight">Estimate the current plunger position in insulin Units from live sensor readings.  <br /></td></tr>
 <tr class="memitem:a322914661b9cfc0e65640d613513b287 inherit pub_methods_classIPosSensor" id="r_a322914661b9cfc0e65640d613513b287"><td class="memItemLeft" align="right" valign="top">virtual std::optional&lt; <a class="el" href="structPosSensorReading.html">PosSensorReading</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classIPosSensor.html#a322914661b9cfc0e65640d613513b287">readRawValues</a> () const =0</td></tr>
+<tr class="memdesc:a322914661b9cfc0e65640d613513b287 inherit pub_methods_classIPosSensor"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read raw scaled (0.1 Gauss) magnetic axis values from all configured sensors.  <br /></td></tr>
 <tr class="memitem:a920a87d9fe46d65fcfe6e263078fcc17 inherit pub_methods_classIPosSensor" id="r_a920a87d9fe46d65fcfe6e263078fcc17"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classIPosSensor.html#a920a87d9fe46d65fcfe6e263078fcc17">storePositionToLUT</a> (int position, const <a class="el" href="structPosSensorReading.html">PosSensorReading</a> &amp;reading)=0</td></tr>
+<tr class="memdesc:a920a87d9fe46d65fcfe6e263078fcc17 inherit pub_methods_classIPosSensor"><td class="mdescLeft">&#160;</td><td class="mdescRight">Store a calibration sample into the lookup table at <code class="param">position</code>.  <br /></td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="af5d8dc25e4d4b0012c323a3442f52c8b" name="af5d8dc25e4d4b0012c323a3442f52c8b"></a>

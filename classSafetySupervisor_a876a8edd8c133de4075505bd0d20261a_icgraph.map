@@ -1,5 +1,5 @@
 <map id="SafetySupervisor::evaluateBolus" name="SafetySupervisor::evaluateBolus">
-<area shape="rect" id="Node000001" title=" " alt="" coords="122,5,319,50"/>
+<area shape="rect" id="Node000001" title="Evaluate whether a user or AID bolus request is safe to execute." alt="" coords="122,5,319,50"/>
 <area shape="rect" id="Node000002" href="$tst__SafetySupervisor_8cpp.html#a09bdfc006ed63565ecd873b10673e2dd" title=" " alt="" coords="5,14,74,42"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="103,28,75,30,74,25,108,27"/>
 </map>

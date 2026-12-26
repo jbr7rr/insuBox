@@ -92,13 +92,16 @@ $(function(){initNavTree('classIStepTimer.html','','classIStepTimer-members'); }
 </div><!--header-->
 <div class="contents">
 
+<p>Hardware abstraction interface for an ISR-safe one-shot stepper pulse timer.  
+ <a href="#details">More...</a></p>
+
 <p><code>#include &lt;<a class="el" href="IStepTimer_8h_source.html">IStepTimer.h</a>&gt;</code></p>
 <div class="dynheader">
 Inheritance diagram for IStepTimer:</div>
 <div class="dyncontent">
 <div class="center"><img src="classIStepTimer__inherit__graph.png" border="0" usemap="#aIStepTimer_inherit__map" loading="lazy" alt="Inheritance graph"/></div>
 <map name="aIStepTimer_inherit__map" id="aIStepTimer_inherit__map">
-<area shape="rect" title=" " alt="" coords="105,5,197,33"/>
+<area shape="rect" title="Hardware abstraction interface for an ISR&#45;safe one&#45;shot stepper pulse timer." alt="" coords="105,5,197,33"/>
 <area shape="rect" href="classCounterStepTimer.html" title=" " alt="" coords="5,81,145,109"/>
 <area shape="poly" title=" " alt="" coords="129,43,90,83,87,78,124,45"/>
 <area shape="rect" href="classFakeStepTimer.html" title=" " alt="" coords="168,81,286,109"/>
@@ -109,11 +112,17 @@ Inheritance diagram for IStepTimer:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a9386400612b06bba5856129d0edc39cf" id="r_a9386400612b06bba5856129d0edc39cf"><td class="memItemLeft" align="right" valign="top">virtual&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9386400612b06bba5856129d0edc39cf">~IStepTimer</a> ()=default</td></tr>
+<tr class="memdesc:a9386400612b06bba5856129d0edc39cf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Virtual destructor.  <br /></td></tr>
 <tr class="memitem:a58b932e12fe05cd582077e9112e6044d" id="r_a58b932e12fe05cd582077e9112e6044d"><td class="memItemLeft" align="right" valign="top">virtual int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a58b932e12fe05cd582077e9112e6044d">start</a> (uint32_t firstIntervalNs)=0</td></tr>
+<tr class="memdesc:a58b932e12fe05cd582077e9112e6044d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Start the step timer and schedule the first tick after <code class="param">firstIntervalNs</code> nanoseconds.  <br /></td></tr>
 <tr class="memitem:af6dd0fe63debcbfad8c32c33edfb0785" id="r_af6dd0fe63debcbfad8c32c33edfb0785"><td class="memItemLeft" align="right" valign="top">virtual int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af6dd0fe63debcbfad8c32c33edfb0785">scheduleNext</a> (uint32_t intervalNs)=0</td></tr>
+<tr class="memdesc:af6dd0fe63debcbfad8c32c33edfb0785"><td class="mdescLeft">&#160;</td><td class="mdescRight">Schedule the next step tick from ISR context after <code class="param">intervalNs</code> nanoseconds.  <br /></td></tr>
 <tr class="memitem:acc57abae79b30d83dfd18122b53270b1" id="r_acc57abae79b30d83dfd18122b53270b1"><td class="memItemLeft" align="right" valign="top">virtual int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acc57abae79b30d83dfd18122b53270b1">stop</a> ()=0</td></tr>
+<tr class="memdesc:acc57abae79b30d83dfd18122b53270b1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stop the step timer and cancel any pending step interrupt.  <br /></td></tr>
 </table>
-<a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>Hardware abstraction interface for an ISR-safe one-shot stepper pulse timer. </p>
+</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a9386400612b06bba5856129d0edc39cf" name="a9386400612b06bba5856129d0edc39cf"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a9386400612b06bba5856129d0edc39cf">&#9670;&#160;</a></span>~IStepTimer()</h2>
 
@@ -136,6 +145,8 @@ Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Virtual destructor. </p>
 
 </div>
 </div>
@@ -162,6 +173,15 @@ Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Schedule the next step tick from ISR context after <code class="param">intervalNs</code> nanoseconds. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">intervalNs</td><td>Delay before the next step tick in nanoseconds. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> code on failure. </dd></dl>
 
 <p>Implemented in <a class="el" href="classCounterStepTimer.html#a4ab8a655dea772c31c1bf359a797f1cf">CounterStepTimer</a>, and <a class="el" href="classFakeStepTimer.html#a3765c747a237defea0023fda4850b3fc">FakeStepTimer</a>.</p>
 
@@ -190,6 +210,15 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Start the step timer and schedule the first tick after <code class="param">firstIntervalNs</code> nanoseconds. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">firstIntervalNs</td><td>Delay before the first step tick in nanoseconds. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> code on failure. </dd></dl>
+
 <p>Implemented in <a class="el" href="classCounterStepTimer.html#a796eaecfe5a9b59c827faf6d4376f032">CounterStepTimer</a>, and <a class="el" href="classFakeStepTimer.html#aec675c23d75c451cd76c527f55857e94">FakeStepTimer</a>.</p>
 
 </div>
@@ -216,6 +245,9 @@ Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Stop the step timer and cancel any pending step interrupt. </p>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> code on failure. </dd></dl>
 
 <p>Implemented in <a class="el" href="classCounterStepTimer.html#a316ec0a5df3abb1c271d40257b8d85de">CounterStepTimer</a>, and <a class="el" href="classFakeStepTimer.html#aa57d2156b009d70246269491a40ae21c">FakeStepTimer</a>.</p>
 

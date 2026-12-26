@@ -92,13 +92,16 @@ $(function(){initNavTree('classShellService.html','','classShellService-members'
 </div><!--header-->
 <div class="contents">
 
+<p>Debug/engineering Zephyr shell service communicating exclusively via <span class="tt"><a class="el" href="classEventDispatcher.html" title="Peer-to-peer typed event bus for inter-service coordination.">EventDispatcher</a></span>.  
+ <a href="#details">More...</a></p>
+
 <p><code>#include &lt;<a class="el" href="ShellService_8h_source.html">ShellService.h</a>&gt;</code></p>
 <div class="dynheader">
 Collaboration diagram for ShellService:</div>
 <div class="dyncontent">
 <div class="center"><img src="classShellService__coll__graph.png" border="0" usemap="#aShellService_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="aShellService_coll__map" id="aShellService_coll__map">
-<area shape="rect" title=" " alt="" coords="19,106,120,134"/>
+<area shape="rect" title="Debug/engineering Zephyr shell service communicating exclusively via EventDispatcher." alt="" coords="19,106,120,134"/>
 <area shape="poly" title=" " alt="" coords="137,110,147,120,139,129,121,132,120,127,136,124,142,120,135,115"/>
 <area shape="rect" href="classEventDispatcher.html" title="Peer&#45;to&#45;peer typed event bus for inter&#45;service coordination." alt="" coords="5,5,134,33"/>
 <area shape="poly" title=" " alt="" coords="72,47,72,106,67,105,67,50"/>
@@ -108,22 +111,35 @@ Collaboration diagram for ShellService:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:aaf2779b07c41fae5f4fae047863e124a" id="r_aaf2779b07c41fae5f4fae047863e124a"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaf2779b07c41fae5f4fae047863e124a">ShellService</a> (<a class="el" href="classEventDispatcher.html">EventDispatcher</a> &amp;dispatcher)</td></tr>
+<tr class="memdesc:aaf2779b07c41fae5f4fae047863e124a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Construct <a class="el" href="classShellService.html" title="Debug/engineering Zephyr shell service communicating exclusively via EventDispatcher.">ShellService</a> bound to the given event dispatcher.  <br /></td></tr>
 <tr class="memitem:a12298e8248c6fa6ac2b72d46cc8f5452" id="r_a12298e8248c6fa6ac2b72d46cc8f5452"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a12298e8248c6fa6ac2b72d46cc8f5452">~ShellService</a> ()</td></tr>
+<tr class="memdesc:a12298e8248c6fa6ac2b72d46cc8f5452"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destroy the <a class="el" href="classShellService.html" title="Debug/engineering Zephyr shell service communicating exclusively via EventDispatcher.">ShellService</a> instance and clear the active singleton pointer.  <br /></td></tr>
 <tr class="memitem:adf23fb1bf58bc9278a10be781b6bc48e" id="r_adf23fb1bf58bc9278a10be781b6bc48e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adf23fb1bf58bc9278a10be781b6bc48e">init</a> ()</td></tr>
+<tr class="memdesc:adf23fb1bf58bc9278a10be781b6bc48e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Subscribe to pump and BLE events and register this instance as active.  <br /></td></tr>
 <tr class="memitem:a0655283eab1cc4990dadd8648efb034a" id="r_a0655283eab1cc4990dadd8648efb034a"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0655283eab1cc4990dadd8648efb034a">handleBolusCmd</a> (const struct shell *sh, size_t argc, char **argv)</td></tr>
+<tr class="memdesc:a0655283eab1cc4990dadd8648efb034a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle the <span class="tt">insubox bolus &lt;units&gt;</span> shell command.  <br /></td></tr>
 <tr class="memitem:a43b1a813395a1f7573f9c1d536edc772" id="r_a43b1a813395a1f7573f9c1d536edc772"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a43b1a813395a1f7573f9c1d536edc772">handleStopCmd</a> (const struct shell *sh)</td></tr>
+<tr class="memdesc:a43b1a813395a1f7573f9c1d536edc772"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle the <span class="tt">insubox stop</span> shell command.  <br /></td></tr>
 <tr class="memitem:a41e23b13c61f0df73c93989db63c1d02" id="r_a41e23b13c61f0df73c93989db63c1d02"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a41e23b13c61f0df73c93989db63c1d02">handleRetractCmd</a> (const struct shell *sh)</td></tr>
+<tr class="memdesc:a41e23b13c61f0df73c93989db63c1d02"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle the <span class="tt">insubox retract</span> shell command.  <br /></td></tr>
 <tr class="memitem:a20e2cb9584e414e62f0155e2ca2cce3d" id="r_a20e2cb9584e414e62f0155e2ca2cce3d"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a20e2cb9584e414e62f0155e2ca2cce3d">handlePrimeCmd</a> (const struct shell *sh)</td></tr>
+<tr class="memdesc:a20e2cb9584e414e62f0155e2ca2cce3d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle the <span class="tt">insubox prime</span> shell command.  <br /></td></tr>
 <tr class="memitem:a3daa833f0d208ebd344bc2543d915f54" id="r_a3daa833f0d208ebd344bc2543d915f54"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3daa833f0d208ebd344bc2543d915f54">handleBtPairCmd</a> (const struct shell *sh, bool accept)</td></tr>
+<tr class="memdesc:a3daa833f0d208ebd344bc2543d915f54"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle the <span class="tt">insubox bt accept|reject</span> pairing shell command.  <br /></td></tr>
 <tr class="memitem:adb371b7491ee7e3273ca5970565ed10b" id="r_adb371b7491ee7e3273ca5970565ed10b"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adb371b7491ee7e3273ca5970565ed10b">handleBtStatusCmd</a> (const struct shell *sh)</td></tr>
+<tr class="memdesc:adb371b7491ee7e3273ca5970565ed10b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle the <span class="tt">insubox bt status</span> shell command.  <br /></td></tr>
 <tr class="memitem:a3ad1898956c6e04405e334cddd99f0c5" id="r_a3ad1898956c6e04405e334cddd99f0c5"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3ad1898956c6e04405e334cddd99f0c5">handleStatusCmd</a> (const struct shell *sh)</td></tr>
+<tr class="memdesc:a3ad1898956c6e04405e334cddd99f0c5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle the <span class="tt">insubox status</span> shell command.  <br /></td></tr>
 <tr class="memitem:a91213f9e2218229e5b16c1c5200fb180" id="r_a91213f9e2218229e5b16c1c5200fb180"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a91213f9e2218229e5b16c1c5200fb180">handleDispatchCmd</a> (const struct shell *sh, size_t argc, char **argv)</td></tr>
+<tr class="memdesc:a91213f9e2218229e5b16c1c5200fb180"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle the <span class="tt">insubox dispatch &lt;event&gt;</span> diagnostic shell command.  <br /></td></tr>
 <tr class="memitem:a4dabb68f8fe85ab6e7cc0cbb353f9fe1" id="r_a4dabb68f8fe85ab6e7cc0cbb353f9fe1"><td class="memTemplParams" colspan="2">template&lt;typename Event&gt; </td></tr>
 <tr class="memitem:a4dabb68f8fe85ab6e7cc0cbb353f9fe1 template"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4dabb68f8fe85ab6e7cc0cbb353f9fe1">dispatchEvent</a> (const Event &amp;event)</td></tr>
+<tr class="memdesc:a4dabb68f8fe85ab6e7cc0cbb353f9fe1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Dispatch an arbitrary typed event through the underlying <span class="tt"><a class="el" href="classEventDispatcher.html" title="Peer-to-peer typed event bus for inter-service coordination.">EventDispatcher</a></span>.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
 <tr class="memitem:a199e4e21aa414e58e605b84dd08e641f" id="r_a199e4e21aa414e58e605b84dd08e641f"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="classShellService.html">ShellService</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a199e4e21aa414e58e605b84dd08e641f">getInstance</a> ()</td></tr>
+<tr class="memdesc:a199e4e21aa414e58e605b84dd08e641f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the active <a class="el" href="classShellService.html" title="Debug/engineering Zephyr shell service communicating exclusively via EventDispatcher.">ShellService</a> singleton instance.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-methods" class="groupheader"><a id="pri-methods" name="pri-methods"></a>
 Private Member Functions</h2></td></tr>
@@ -148,7 +164,9 @@ Private Attributes</h2></td></tr>
 Static Private Attributes</h2></td></tr>
 <tr class="memitem:ab3e839c2930a2453d1e1fe026eee674e" id="r_ab3e839c2930a2453d1e1fe026eee674e"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="classShellService.html">ShellService</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab3e839c2930a2453d1e1fe026eee674e">mInstance</a> = nullptr</td></tr>
 </table>
-<a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>Debug/engineering Zephyr shell service communicating exclusively via <span class="tt"><a class="el" href="classEventDispatcher.html" title="Peer-to-peer typed event bus for inter-service coordination.">EventDispatcher</a></span>. </p>
+</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="aaf2779b07c41fae5f4fae047863e124a" name="aaf2779b07c41fae5f4fae047863e124a"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aaf2779b07c41fae5f4fae047863e124a">&#9670;&#160;</a></span>ShellService()</h2>
 
@@ -171,13 +189,21 @@ Static Private Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Construct <a class="el" href="classShellService.html" title="Debug/engineering Zephyr shell service communicating exclusively via EventDispatcher.">ShellService</a> bound to the given event dispatcher. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">dispatcher</td><td>Event dispatcher used to publish shell commands and receive status updates. </td></tr>
+  </table>
+  </dd>
+</dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classShellService_aaf2779b07c41fae5f4fae047863e124a_icgraph.png" border="0" usemap="#aclassShellService_aaf2779b07c41fae5f4fae047863e124a_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassShellService_aaf2779b07c41fae5f4fae047863e124a_icgraph" id="aclassShellService_aaf2779b07c41fae5f4fae047863e124a_icgraph">
-<area shape="rect" title=" " alt="" coords="239,5,428,33"/>
-<area shape="rect" href="classShellService.html#a199e4e21aa414e58e605b84dd08e641f" title=" " alt="" coords="5,5,191,33"/>
+<area shape="rect" title="Construct ShellService bound to the given event dispatcher." alt="" coords="239,5,428,33"/>
+<area shape="rect" href="classShellService.html#a199e4e21aa414e58e605b84dd08e641f" title="Return the active ShellService singleton instance." alt="" coords="5,5,191,33"/>
 <area shape="poly" title=" " alt="" coords="220,19,191,22,191,17,226,19"/>
 </map>
 </div>
@@ -198,6 +224,8 @@ Here is the caller graph for this function:</div>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Destroy the <a class="el" href="classShellService.html" title="Debug/engineering Zephyr shell service communicating exclusively via EventDispatcher.">ShellService</a> instance and clear the active singleton pointer. </p>
 
 </div>
 </div>
@@ -226,6 +254,20 @@ template&lt;typename Event&gt; </div>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Dispatch an arbitrary typed event through the underlying <span class="tt"><a class="el" href="classEventDispatcher.html" title="Peer-to-peer typed event bus for inter-service coordination.">EventDispatcher</a></span>. </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">Event</td><td>Event struct type. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">event</td><td>Event payload to dispatch. </td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>
@@ -257,7 +299,7 @@ Here is the caller graph for this function:</div>
 <div class="center"><img src="classShellService_a04212be986c9510dfb5b353629b2a758_icgraph.png" border="0" usemap="#aclassShellService_a04212be986c9510dfb5b353629b2a758_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassShellService_a04212be986c9510dfb5b353629b2a758_icgraph" id="aclassShellService_a04212be986c9510dfb5b353629b2a758_icgraph">
 <area shape="rect" title=" " alt="" coords="273,5,451,50"/>
-<area shape="rect" href="classShellService.html#a0655283eab1cc4990dadd8648efb034a" title=" " alt="" coords="5,14,225,42"/>
+<area shape="rect" href="classShellService.html#a0655283eab1cc4990dadd8648efb034a" title="Handle the insubox bolus &lt;units&gt; shell command." alt="" coords="5,14,225,42"/>
 <area shape="poly" title=" " alt="" coords="254,28,225,30,225,25,259,28"/>
 </map>
 </div>
@@ -287,6 +329,9 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
+<p>Return the active <a class="el" href="classShellService.html" title="Debug/engineering Zephyr shell service communicating exclusively via EventDispatcher.">ShellService</a> singleton instance. </p>
+<dl class="section return"><dt>Returns</dt><dd>Pointer to the active <a class="el" href="classShellService.html" title="Debug/engineering Zephyr shell service communicating exclusively via EventDispatcher.">ShellService</a>, or <span class="tt">nullptr</span> if none exists. </dd></dl>
+
 </div>
 </div>
 <a id="a0655283eab1cc4990dadd8648efb034a" name="a0655283eab1cc4990dadd8648efb034a"></a>
@@ -313,6 +358,17 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
+<p>Handle the <span class="tt">insubox bolus &lt;units&gt;</span> shell command. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">sh</td><td>Zephyr shell instance for output formatting. </td></tr>
+    <tr><td class="paramname">argc</td><td>Number of command arguments. </td></tr>
+    <tr><td class="paramname">argv</td><td>Argument string array. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> code on invalid input. </dd></dl>
+
 </div>
 </div>
 <a id="a3daa833f0d208ebd344bc2543d915f54" name="a3daa833f0d208ebd344bc2543d915f54"></a>
@@ -334,6 +390,16 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
+<p>Handle the <span class="tt">insubox bt accept|reject</span> pairing shell command. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">sh</td><td>Zephyr shell instance for output formatting. </td></tr>
+    <tr><td class="paramname">accept</td><td>True to accept the pending pairing request, false to reject. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> code if no pairing request is pending. </dd></dl>
+
 </div>
 </div>
 <a id="adb371b7491ee7e3273ca5970565ed10b" name="adb371b7491ee7e3273ca5970565ed10b"></a>
@@ -350,13 +416,22 @@ Here is the caller graph for this function:</div>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Handle the <span class="tt">insubox bt status</span> shell command. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">sh</td><td>Zephyr shell instance for output formatting. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> code. </dd></dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classShellService_adb371b7491ee7e3273ca5970565ed10b_icgraph.png" border="0" usemap="#aclassShellService_adb371b7491ee7e3273ca5970565ed10b_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassShellService_adb371b7491ee7e3273ca5970565ed10b_icgraph" id="aclassShellService_adb371b7491ee7e3273ca5970565ed10b_icgraph">
-<area shape="rect" title=" " alt="" coords="278,5,516,33"/>
-<area shape="rect" href="classShellService.html#a3ad1898956c6e04405e334cddd99f0c5" title=" " alt="" coords="5,5,230,33"/>
+<area shape="rect" title="Handle the insubox bt status shell command." alt="" coords="278,5,516,33"/>
+<area shape="rect" href="classShellService.html#a3ad1898956c6e04405e334cddd99f0c5" title="Handle the insubox status shell command." alt="" coords="5,5,230,33"/>
 <area shape="poly" title=" " alt="" coords="260,19,230,22,230,17,265,19"/>
 </map>
 </div>
@@ -387,6 +462,17 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
+<p>Handle the <span class="tt">insubox dispatch &lt;event&gt;</span> diagnostic shell command. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">sh</td><td>Zephyr shell instance for output formatting. </td></tr>
+    <tr><td class="paramname">argc</td><td>Number of command arguments. </td></tr>
+    <tr><td class="paramname">argv</td><td>Argument string array. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> code on unknown event or bad arguments. </dd></dl>
+
 </div>
 </div>
 <a id="a20e2cb9584e414e62f0155e2ca2cce3d" name="a20e2cb9584e414e62f0155e2ca2cce3d"></a>
@@ -403,6 +489,15 @@ Here is the caller graph for this function:</div>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Handle the <span class="tt">insubox prime</span> shell command. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">sh</td><td>Zephyr shell instance for output formatting. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> code. </dd></dl>
 
 </div>
 </div>
@@ -421,6 +516,15 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
+<p>Handle the <span class="tt">insubox retract</span> shell command. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">sh</td><td>Zephyr shell instance for output formatting. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> code. </dd></dl>
+
 </div>
 </div>
 <a id="a3ad1898956c6e04405e334cddd99f0c5" name="a3ad1898956c6e04405e334cddd99f0c5"></a>
@@ -437,6 +541,15 @@ Here is the caller graph for this function:</div>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Handle the <span class="tt">insubox status</span> shell command. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">sh</td><td>Zephyr shell instance for output formatting. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> code. </dd></dl>
 
 </div>
 </div>
@@ -455,6 +568,15 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
+<p>Handle the <span class="tt">insubox stop</span> shell command. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">sh</td><td>Zephyr shell instance for output formatting. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> code. </dd></dl>
+
 </div>
 </div>
 <a id="adf23fb1bf58bc9278a10be781b6bc48e" name="adf23fb1bf58bc9278a10be781b6bc48e"></a>
@@ -471,6 +593,8 @@ Here is the caller graph for this function:</div>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Subscribe to pump and BLE events and register this instance as active. </p>
 
 </div>
 </div>
@@ -502,9 +626,9 @@ Here is the caller graph for this function:</div>
 <div class="center"><img src="classShellService_ac5dbc6e4bf75e048340b9b6714bb504f_icgraph.png" border="0" usemap="#aclassShellService_ac5dbc6e4bf75e048340b9b6714bb504f_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassShellService_ac5dbc6e4bf75e048340b9b6714bb504f_icgraph" id="aclassShellService_ac5dbc6e4bf75e048340b9b6714bb504f_icgraph">
 <area shape="rect" title=" " alt="" coords="476,5,693,50"/>
-<area shape="rect" href="classShellService.html#aaf2779b07c41fae5f4fae047863e124a" title=" " alt="" coords="239,14,428,42"/>
+<area shape="rect" href="classShellService.html#aaf2779b07c41fae5f4fae047863e124a" title="Construct ShellService bound to the given event dispatcher." alt="" coords="239,14,428,42"/>
 <area shape="poly" title=" " alt="" coords="458,28,429,30,428,25,463,28"/>
-<area shape="rect" href="classShellService.html#a199e4e21aa414e58e605b84dd08e641f" title=" " alt="" coords="5,14,191,42"/>
+<area shape="rect" href="classShellService.html#a199e4e21aa414e58e605b84dd08e641f" title="Return the active ShellService singleton instance." alt="" coords="5,14,191,42"/>
 <area shape="poly" title=" " alt="" coords="220,28,191,30,191,25,226,27"/>
 </map>
 </div>
@@ -539,9 +663,9 @@ Here is the caller graph for this function:</div>
 <div class="center"><img src="classShellService_a0423f018ffe29ac50d282b57c064d979_icgraph.png" border="0" usemap="#aclassShellService_a0423f018ffe29ac50d282b57c064d979_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassShellService_a0423f018ffe29ac50d282b57c064d979_icgraph" id="aclassShellService_a0423f018ffe29ac50d282b57c064d979_icgraph">
 <area shape="rect" title=" " alt="" coords="476,5,678,50"/>
-<area shape="rect" href="classShellService.html#aaf2779b07c41fae5f4fae047863e124a" title=" " alt="" coords="239,14,428,42"/>
+<area shape="rect" href="classShellService.html#aaf2779b07c41fae5f4fae047863e124a" title="Construct ShellService bound to the given event dispatcher." alt="" coords="239,14,428,42"/>
 <area shape="poly" title=" " alt="" coords="458,28,428,30,428,25,463,28"/>
-<area shape="rect" href="classShellService.html#a199e4e21aa414e58e605b84dd08e641f" title=" " alt="" coords="5,14,191,42"/>
+<area shape="rect" href="classShellService.html#a199e4e21aa414e58e605b84dd08e641f" title="Return the active ShellService singleton instance." alt="" coords="5,14,191,42"/>
 <area shape="poly" title=" " alt="" coords="220,28,191,30,191,25,226,27"/>
 </map>
 </div>
@@ -576,9 +700,9 @@ Here is the caller graph for this function:</div>
 <div class="center"><img src="classShellService_ad71f15db20d930874f2610b23f52644b_icgraph.png" border="0" usemap="#aclassShellService_ad71f15db20d930874f2610b23f52644b_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassShellService_ad71f15db20d930874f2610b23f52644b_icgraph" id="aclassShellService_ad71f15db20d930874f2610b23f52644b_icgraph">
 <area shape="rect" title=" " alt="" coords="476,5,705,50"/>
-<area shape="rect" href="classShellService.html#aaf2779b07c41fae5f4fae047863e124a" title=" " alt="" coords="239,14,428,42"/>
+<area shape="rect" href="classShellService.html#aaf2779b07c41fae5f4fae047863e124a" title="Construct ShellService bound to the given event dispatcher." alt="" coords="239,14,428,42"/>
 <area shape="poly" title=" " alt="" coords="458,28,429,30,429,25,463,28"/>
-<area shape="rect" href="classShellService.html#a199e4e21aa414e58e605b84dd08e641f" title=" " alt="" coords="5,14,191,42"/>
+<area shape="rect" href="classShellService.html#a199e4e21aa414e58e605b84dd08e641f" title="Return the active ShellService singleton instance." alt="" coords="5,14,191,42"/>
 <area shape="poly" title=" " alt="" coords="220,28,191,30,191,25,226,27"/>
 </map>
 </div>
@@ -613,9 +737,9 @@ Here is the caller graph for this function:</div>
 <div class="center"><img src="classShellService_a8154f5ce132fba017c17be08f21fe250_icgraph.png" border="0" usemap="#aclassShellService_a8154f5ce132fba017c17be08f21fe250_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassShellService_a8154f5ce132fba017c17be08f21fe250_icgraph" id="aclassShellService_a8154f5ce132fba017c17be08f21fe250_icgraph">
 <area shape="rect" title=" " alt="" coords="476,5,679,50"/>
-<area shape="rect" href="classShellService.html#aaf2779b07c41fae5f4fae047863e124a" title=" " alt="" coords="239,14,428,42"/>
+<area shape="rect" href="classShellService.html#aaf2779b07c41fae5f4fae047863e124a" title="Construct ShellService bound to the given event dispatcher." alt="" coords="239,14,428,42"/>
 <area shape="poly" title=" " alt="" coords="458,28,428,30,428,25,463,28"/>
-<area shape="rect" href="classShellService.html#a199e4e21aa414e58e605b84dd08e641f" title=" " alt="" coords="5,14,191,42"/>
+<area shape="rect" href="classShellService.html#a199e4e21aa414e58e605b84dd08e641f" title="Return the active ShellService singleton instance." alt="" coords="5,14,191,42"/>
 <area shape="poly" title=" " alt="" coords="220,28,191,30,191,25,226,27"/>
 </map>
 </div>

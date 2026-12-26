@@ -97,7 +97,9 @@ $(function(){initNavTree('structPosSensorReading.html','','structPosSensorReadin
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
 <tr class="memitem:a5fd98f4acc92f3ef96d724f6ea32e43f" id="r_a5fd98f4acc92f3ef96d724f6ea32e43f"><td class="memItemLeft" align="right" valign="top">static constexpr <a class="el" href="structPosSensorReading.html">PosSensorReading</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5fd98f4acc92f3ef96d724f6ea32e43f">fromTwoSensors</a> (uint16_t x1, uint16_t z1, uint16_t x2, uint16_t z2)</td></tr>
+<tr class="memdesc:a5fd98f4acc92f3ef96d724f6ea32e43f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Construct a 2-sensor <span class="tt"><a class="el" href="structPosSensorReading.html">PosSensorReading</a></span> from scaled X/Z values.  <br /></td></tr>
 <tr class="memitem:a643e7a0b040e875ee9e6aaa466749cfc" id="r_a643e7a0b040e875ee9e6aaa466749cfc"><td class="memItemLeft" align="right" valign="top">static constexpr <a class="el" href="structPosSensorReading.html">PosSensorReading</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a643e7a0b040e875ee9e6aaa466749cfc">fromThreeSensors</a> (uint16_t x1, uint16_t z1, uint16_t x2, uint16_t z2, uint16_t x3, uint16_t z3)</td></tr>
+<tr class="memdesc:a643e7a0b040e875ee9e6aaa466749cfc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Construct a 3-sensor <span class="tt"><a class="el" href="structPosSensorReading.html">PosSensorReading</a></span> from scaled X/Z values.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
@@ -156,6 +158,20 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Construct a 3-sensor <span class="tt"><a class="el" href="structPosSensorReading.html">PosSensorReading</a></span> from scaled X/Z values. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">x1</td><td>Sensor 1 scaled X value (0.1 Gauss). </td></tr>
+    <tr><td class="paramname">z1</td><td>Sensor 1 scaled Z value (0.1 Gauss). </td></tr>
+    <tr><td class="paramname">x2</td><td>Sensor 2 scaled X value (0.1 Gauss). </td></tr>
+    <tr><td class="paramname">z2</td><td>Sensor 2 scaled Z value (0.1 Gauss). </td></tr>
+    <tr><td class="paramname">x3</td><td>Sensor 3 scaled X value (0.1 Gauss). </td></tr>
+    <tr><td class="paramname">z3</td><td>Sensor 3 scaled Z value (0.1 Gauss). </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Populated 3-sensor <span class="tt"><a class="el" href="structPosSensorReading.html">PosSensorReading</a></span>. </dd></dl>
+
 </div>
 </div>
 <a id="a5fd98f4acc92f3ef96d724f6ea32e43f" name="a5fd98f4acc92f3ef96d724f6ea32e43f"></a>
@@ -194,6 +210,18 @@ Static Public Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Construct a 2-sensor <span class="tt"><a class="el" href="structPosSensorReading.html">PosSensorReading</a></span> from scaled X/Z values. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">x1</td><td>Sensor 1 scaled X value (0.1 Gauss). </td></tr>
+    <tr><td class="paramname">z1</td><td>Sensor 1 scaled Z value (0.1 Gauss). </td></tr>
+    <tr><td class="paramname">x2</td><td>Sensor 2 scaled X value (0.1 Gauss). </td></tr>
+    <tr><td class="paramname">z2</td><td>Sensor 2 scaled Z value (0.1 Gauss). </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Populated 2-sensor <span class="tt"><a class="el" href="structPosSensorReading.html">PosSensorReading</a></span>. </dd></dl>
 
 </div>
 </div>

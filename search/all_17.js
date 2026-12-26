@@ -36,6 +36,7 @@ var searchData=
   ['operationalstate_33',['OperationalState',['../IdsEnums_8h.html#a450fa252027a1c5239a242d66770f581',1,'IdsEnums.h']]],
   ['operationalstate_34',['operationalState',['../structInsulinDeliveryDevice_1_1IddStatusChar.html#aea83786b54bb083925398d73fca1d9b6',1,'InsulinDeliveryDevice::IddStatusChar::operationalState'],['../structPumpStatus.html#a90c165dc4497c9e4f6323ae79c3c0e69',1,'PumpStatus::operationalState']]],
   ['operator_28_29_35',['operator()',['../structBLEComm_1_1CompareBtAddr.html#aa6d612cc6f15bf1160adafb1eee9e7be',1,'BLEComm::CompareBtAddr']]],
-  ['overview_20design_20principles_36',['1. Overview &amp;amp; Design Principles',['../md_doc_2ble__interface__spec.html#autotoc_md1-overview--design-principles',1,'']]],
-  ['overview_20status_37',['3. Subsystem Overview &amp;amp; Status',['../md_doc_2architecture.html#autotoc_md3-subsystem-overview--status',1,'']]]
+  ['operator_3d_36',['operator=',['../classMutexGuard.html#ab765802895855d9280680e45a3d67173',1,'MutexGuard::operator=(const MutexGuard &amp;)=delete'],['../classMutexGuard.html#a1e63aa805df533168a2e0883c29d3616',1,'MutexGuard::operator=(MutexGuard &amp;&amp;)=delete']]],
+  ['overview_20design_20principles_37',['1. Overview &amp;amp; Design Principles',['../md_doc_2ble__interface__spec.html#autotoc_md1-overview--design-principles',1,'']]],
+  ['overview_20status_38',['3. Subsystem Overview &amp;amp; Status',['../md_doc_2architecture.html#autotoc_md3-subsystem-overview--status',1,'']]]
 ];

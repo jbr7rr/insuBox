@@ -1,5 +1,5 @@
 <map id="ShellService" name="ShellService">
-<area shape="rect" id="Node000001" title=" " alt="" coords="19,106,120,134"/>
+<area shape="rect" id="Node000001" title="Debug/engineering Zephyr shell service communicating exclusively via EventDispatcher." alt="" coords="19,106,120,134"/>
 <area shape="poly" id="edge2_Node000001_Node000001" title=" " alt="" coords="137,110,147,120,139,129,121,132,120,127,136,124,142,120,135,115"/>
 <area shape="rect" id="Node000002" href="$classEventDispatcher.html" title="Peer&#45;to&#45;peer typed event bus for inter&#45;service coordination." alt="" coords="5,5,134,33"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="72,47,72,106,67,105,67,50"/>

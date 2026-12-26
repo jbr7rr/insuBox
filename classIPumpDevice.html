@@ -107,7 +107,9 @@ Inheritance diagram for IPumpDevice:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a5d151401ce60fefe112e4de750300d4d" id="r_a5d151401ce60fefe112e4de750300d4d"><td class="memItemLeft" align="right" valign="top">virtual&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5d151401ce60fefe112e4de750300d4d">~IPumpDevice</a> ()=default</td></tr>
+<tr class="memdesc:a5d151401ce60fefe112e4de750300d4d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Virtual destructor.  <br /></td></tr>
 <tr class="memitem:aa04d76a0528b91dd4a6ab3a006563010" id="r_aa04d76a0528b91dd4a6ab3a006563010"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa04d76a0528b91dd4a6ab3a006563010">init</a> ()=0</td></tr>
+<tr class="memdesc:aa04d76a0528b91dd4a6ab3a006563010"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initialize the pump device hardware or simulator.  <br /></td></tr>
 <tr class="memitem:ab79b3dfb27a0a800ee6113c9c12887fc" id="r_ab79b3dfb27a0a800ee6113c9c12887fc"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab79b3dfb27a0a800ee6113c9c12887fc">onBolusRequest</a> (float amount, time_t timestamp)=0</td></tr>
 <tr class="memdesc:ab79b3dfb27a0a800ee6113c9c12887fc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle a bolus request.  <br /></td></tr>
 <tr class="memitem:a515355ac9fb35c96fe77f6ee959de82d" id="r_a515355ac9fb35c96fe77f6ee959de82d"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a515355ac9fb35c96fe77f6ee959de82d">onStopBolusRequest</a> ()=0</td></tr>
@@ -141,6 +143,8 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Virtual destructor. </p>
+
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
@@ -166,12 +170,14 @@ Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Initialize the pump device hardware or simulator. </p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classIPumpDevice_aa04d76a0528b91dd4a6ab3a006563010_icgraph.png" border="0" usemap="#aclassIPumpDevice_aa04d76a0528b91dd4a6ab3a006563010_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassIPumpDevice_aa04d76a0528b91dd4a6ab3a006563010_icgraph" id="aclassIPumpDevice_aa04d76a0528b91dd4a6ab3a006563010_icgraph">
-<area shape="rect" title=" " alt="" coords="240,14,376,42"/>
+<area shape="rect" title="Initialize the pump device hardware or simulator." alt="" coords="240,14,376,42"/>
 <area shape="rect" href="classMockPumpDevice.html#afa54b1194761bcaec8692572519089f8" title=" " alt="" coords="5,5,192,50"/>
 <area shape="poly" title=" " alt="" coords="222,28,192,30,192,25,227,27"/>
 </map>

@@ -1,5 +1,5 @@
 <map id="BasalScheduler::getAccumulatedUnits" name="BasalScheduler::getAccumulatedUnits">
-<area shape="rect" id="Node000001" title=" " alt="" coords="107,76,342,120"/>
+<area shape="rect" id="Node000001" title="Return the fractional basal units currently accumulated below one delivery quantum." alt="" coords="107,76,342,120"/>
 <area shape="rect" id="Node000002" href="$tst__BasalScheduler_8cpp.html#ab80e4d051d5c87b8ab33ebe5c36d131d" title=" " alt="" coords="5,5,59,33"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="152,71,59,32,59,27,156,67"/>
 <area shape="rect" id="Node000003" href="$tst__BasalScheduler_8cpp.html#a8863bee19b983ed39110956d6e22ab51" title=" " alt="" coords="5,57,59,85"/>

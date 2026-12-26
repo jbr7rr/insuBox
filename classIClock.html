@@ -101,7 +101,7 @@ Inheritance diagram for IClock:</div>
 <area shape="rect" title=" " alt="" coords="78,5,139,33"/>
 <area shape="rect" href="classFakeClock.html" title=" " alt="" coords="5,81,92,109"/>
 <area shape="poly" title=" " alt="" coords="91,45,61,82,57,79,85,46"/>
-<area shape="rect" href="classSystemClock.html" title=" " alt="" coords="115,81,222,109"/>
+<area shape="rect" href="classSystemClock.html" title="Production IClock implementation backed by Zephyr CLOCK_REALTIME and k_uptime_get()." alt="" coords="115,81,222,109"/>
 <area shape="poly" title=" " alt="" coords="130,43,161,81,155,80,128,48"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
@@ -109,6 +109,7 @@ Inheritance diagram for IClock:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a9973f02ba2e70d1f5e2f88a75c712be0" id="r_a9973f02ba2e70d1f5e2f88a75c712be0"><td class="memItemLeft" align="right" valign="top">virtual&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9973f02ba2e70d1f5e2f88a75c712be0">~IClock</a> ()=default</td></tr>
+<tr class="memdesc:a9973f02ba2e70d1f5e2f88a75c712be0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Virtual destructor.  <br /></td></tr>
 <tr class="memitem:a002a8408bbdbedaf2baccfb7729b9ed6" id="r_a002a8408bbdbedaf2baccfb7729b9ed6"><td class="memItemLeft" align="right" valign="top">virtual time_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a002a8408bbdbedaf2baccfb7729b9ed6">now</a> () const =0</td></tr>
 <tr class="memdesc:a002a8408bbdbedaf2baccfb7729b9ed6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return current wall-clock Unix timestamp in seconds.  <br /></td></tr>
 <tr class="memitem:a16c1ad66ab60db3924e0b4b37f1887b5" id="r_a16c1ad66ab60db3924e0b4b37f1887b5"><td class="memItemLeft" align="right" valign="top">virtual int64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a16c1ad66ab60db3924e0b4b37f1887b5">uptimeSeconds</a> () const =0</td></tr>
@@ -138,6 +139,8 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Virtual destructor. </p>
+
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
@@ -165,6 +168,7 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Return current wall-clock Unix timestamp in seconds. </p>
+<dl class="section return"><dt>Returns</dt><dd>Wall-clock Unix epoch timestamp in seconds, or 0 if unavailable. </dd></dl>
 
 <p>Implemented in <a class="el" href="classFakeClock.html#a557c31f18ca945333237622fefd9b55a">FakeClock</a>, and <a class="el" href="classSystemClock.html#aa9ca1b881283f420f20b06c59462b750">SystemClock</a>.</p>
 
@@ -194,6 +198,7 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Return monotonic uptime in seconds since boot. </p>
+<dl class="section return"><dt>Returns</dt><dd>Monotonic uptime in whole seconds. </dd></dl>
 
 <p>Implemented in <a class="el" href="classFakeClock.html#a56c4416a08f7284d90b7ec71a78b1b92">FakeClock</a>, and <a class="el" href="classSystemClock.html#a9183bec452e05c4a9006f31638665f62">SystemClock</a>.</p>
 

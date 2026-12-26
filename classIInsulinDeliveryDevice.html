@@ -107,7 +107,9 @@ Inheritance diagram for IInsulinDeliveryDevice:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:ac4fb50d3d120de6da20dd2df7312f8d7" id="r_ac4fb50d3d120de6da20dd2df7312f8d7"><td class="memItemLeft" align="right" valign="top">virtual&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac4fb50d3d120de6da20dd2df7312f8d7">~IInsulinDeliveryDevice</a> ()=default</td></tr>
+<tr class="memdesc:ac4fb50d3d120de6da20dd2df7312f8d7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Virtual destructor.  <br /></td></tr>
 <tr class="memitem:a7a17a21d640dc7de6e6830db170ff8b8" id="r_a7a17a21d640dc7de6e6830db170ff8b8"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7a17a21d640dc7de6e6830db170ff8b8">init</a> ()=0</td></tr>
+<tr class="memdesc:a7a17a21d640dc7de6e6830db170ff8b8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initialize the insulin delivery device and register its GATT service.  <br /></td></tr>
 <tr class="memitem:a4f907fe61a0eb2f1625609afb95f8b9e" id="r_a4f907fe61a0eb2f1625609afb95f8b9e"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4f907fe61a0eb2f1625609afb95f8b9e">onIddStatusUpdated</a> (const <a class="el" href="structPumpStatus.html">PumpStatus</a> &amp;status)=0</td></tr>
 <tr class="memdesc:a4f907fe61a0eb2f1625609afb95f8b9e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle updates to the insulin delivery device status.  <br /></td></tr>
 <tr class="memitem:a6fe2c76c9415bd745212ec32980a274f" id="r_a6fe2c76c9415bd745212ec32980a274f"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6fe2c76c9415bd745212ec32980a274f">onIddAnnunciationStatusUpdated</a> (const <a class="el" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a> &amp;annunciation, bool cancel=false)=0</td></tr>
@@ -137,6 +139,8 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Virtual destructor. </p>
+
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
@@ -162,6 +166,8 @@ Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Initialize the insulin delivery device and register its GATT service. </p>
 
 <p>Implemented in <a class="el" href="classInsulinDeliveryDevice.html#a2d40d7c887012605a98ed6baee2824c9">InsulinDeliveryDevice</a>.</p>
 

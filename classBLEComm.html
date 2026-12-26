@@ -92,13 +92,16 @@ $(function(){initNavTree('classBLEComm.html','','classBLEComm-members'); });
 </div><!--header-->
 <div class="contents">
 
+<p>Singleton wrapper around the Zephyr BLE stack for C++ services.  
+ <a href="#details">More...</a></p>
+
 <p><code>#include &lt;<a class="el" href="BLEComm_8h_source.html">BLEComm.h</a>&gt;</code></p>
 <div class="dynheader">
 Collaboration diagram for BLEComm:</div>
 <div class="dyncontent">
 <div class="center"><img src="classBLEComm__coll__graph.png" border="0" usemap="#aBLEComm_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="aBLEComm_coll__map" id="aBLEComm_coll__map">
-<area shape="rect" title=" " alt="" coords="25,106,114,134"/>
+<area shape="rect" title="Singleton wrapper around the Zephyr BLE stack for C++ services." alt="" coords="25,106,114,134"/>
 <area shape="rect" href="classEventDispatcher.html" title="Peer&#45;to&#45;peer typed event bus for inter&#45;service coordination." alt="" coords="5,5,134,33"/>
 <area shape="poly" title=" " alt="" coords="72,47,72,106,67,105,67,50"/>
 </map>
@@ -111,10 +114,15 @@ Classes</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
 <tr class="memitem:a61c5b252f1f8a5a33ba7eba5a33b9cd2" id="r_a61c5b252f1f8a5a33ba7eba5a33b9cd2"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a61c5b252f1f8a5a33ba7eba5a33b9cd2">init</a> (<a class="el" href="classEventDispatcher.html">EventDispatcher</a> *dispatcher)</td></tr>
+<tr class="memdesc:a61c5b252f1f8a5a33ba7eba5a33b9cd2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initialize the Zephyr BLE stack, register callbacks, and start advertising.  <br /></td></tr>
 <tr class="memitem:af50847fe35fba732aed2bfe79c9bc3a3" id="r_af50847fe35fba732aed2bfe79c9bc3a3"><td class="memItemLeft" align="right" valign="top">static int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af50847fe35fba732aed2bfe79c9bc3a3">connect</a> (bt_addr_le_t &amp;peer, <a class="el" href="structBleConnection.html">BleConnection</a> *connection)</td></tr>
+<tr class="memdesc:af50847fe35fba732aed2bfe79c9bc3a3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initiate an outgoing BLE connection to a peer device.  <br /></td></tr>
 <tr class="memitem:a758f9fadf457636836ad77a10601da1c" id="r_a758f9fadf457636836ad77a10601da1c"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a758f9fadf457636836ad77a10601da1c">disconnect</a> (<a class="el" href="structBleConnection.html">BleConnection</a> *connection)</td></tr>
+<tr class="memdesc:a758f9fadf457636836ad77a10601da1c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Disconnect an active BLE connection and clear its stored reference.  <br /></td></tr>
 <tr class="memitem:a591a026d61b1c3d9fb83e4d9e4da5de2" id="r_a591a026d61b1c3d9fb83e4d9e4da5de2"><td class="memItemLeft" align="right" valign="top">static int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a591a026d61b1c3d9fb83e4d9e4da5de2">discover</a> (<a class="el" href="structBleConnection.html">BleConnection</a> *connection, struct bt_gatt_discover_params *params)</td></tr>
+<tr class="memdesc:a591a026d61b1c3d9fb83e4d9e4da5de2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Start GATT attribute discovery on an active BLE connection.  <br /></td></tr>
 <tr class="memitem:a081b8aa552974b5892c079f31d5c67a2" id="r_a081b8aa552974b5892c079f31d5c67a2"><td class="memItemLeft" align="right" valign="top">static int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a081b8aa552974b5892c079f31d5c67a2">subscribe</a> (<a class="el" href="structBleConnection.html">BleConnection</a> *connection, struct bt_gatt_subscribe_params *params)</td></tr>
+<tr class="memdesc:a081b8aa552974b5892c079f31d5c67a2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Subscribe to GATT notifications or indications on an active BLE connection.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-static-methods" class="groupheader"><a id="pri-static-methods" name="pri-static-methods"></a>
 Static Private Member Functions</h2></td></tr>
@@ -149,7 +157,10 @@ Static Private Attributes</h2></td></tr>
 <tr class="memitem:a1992c4a4033fdad23208b7c165f34d4f" id="r_a1992c4a4033fdad23208b7c165f34d4f"><td class="memItemLeft" align="right" valign="top">static struct bt_conn_auth_cb&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1992c4a4033fdad23208b7c165f34d4f">connAuthCallbacks</a></td></tr>
 <tr class="memitem:ab8bf39e2bc9ee93e340c3f6c53995f88" id="r_ab8bf39e2bc9ee93e340c3f6c53995f88"><td class="memItemLeft" align="right" valign="top">static struct bt_conn_auth_info_cb&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab8bf39e2bc9ee93e340c3f6c53995f88">connAuthInfoCallbacks</a></td></tr>
 </table>
-<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>Singleton wrapper around the Zephyr BLE stack for C++ services. </p>
+<p>Bridges static Zephyr Bluetooth callbacks to instance-based <span class="tt"><a class="el" href="classIBLECallback.html">IBLECallback</a></span> handlers and publishes connection and pairing events over <span class="tt"><a class="el" href="classEventDispatcher.html" title="Peer-to-peer typed event bus for inter-service coordination.">EventDispatcher</a></span>. Callers retain ownership of passed <span class="tt"><a class="el" href="structBleConnection.html">BleConnection</a></span> and GATT parameter structs. </p>
+</div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="a2dd90c6af74f5f3c5483fa89df446f79" name="a2dd90c6af74f5f3c5483fa89df446f79"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a2dd90c6af74f5f3c5483fa89df446f79">&#9670;&#160;</a></span>advertisingWorkHandler()</h2>
 
@@ -178,7 +189,7 @@ Here is the caller graph for this function:</div>
 <div class="center"><img src="classBLEComm_a2dd90c6af74f5f3c5483fa89df446f79_icgraph.png" border="0" usemap="#aclassBLEComm_a2dd90c6af74f5f3c5483fa89df446f79_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassBLEComm_a2dd90c6af74f5f3c5483fa89df446f79_icgraph" id="aclassBLEComm_a2dd90c6af74f5f3c5483fa89df446f79_icgraph">
 <area shape="rect" title=" " alt="" coords="273,5,475,50"/>
-<area shape="rect" href="classBLEComm.html#a61c5b252f1f8a5a33ba7eba5a33b9cd2" title=" " alt="" coords="108,14,225,42"/>
+<area shape="rect" href="classBLEComm.html#a61c5b252f1f8a5a33ba7eba5a33b9cd2" title="Initialize the Zephyr BLE stack, register callbacks, and start advertising." alt="" coords="108,14,225,42"/>
 <area shape="poly" title=" " alt="" coords="255,28,225,30,225,25,260,28"/>
 <area shape="rect" href="app_2src_2main_8cpp.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="5,14,60,42"/>
 <area shape="poly" title=" " alt="" coords="90,29,61,30,60,25,95,27"/>
@@ -240,7 +251,7 @@ Here is the caller graph for this function:</div>
 <div class="center"><img src="classBLEComm_a584e110fda463de5a7412dbcd6ee1df5_icgraph.png" border="0" usemap="#aclassBLEComm_a584e110fda463de5a7412dbcd6ee1df5_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassBLEComm_a584e110fda463de5a7412dbcd6ee1df5_icgraph" id="aclassBLEComm_a584e110fda463de5a7412dbcd6ee1df5_icgraph">
 <area shape="rect" title=" " alt="" coords="273,5,423,33"/>
-<area shape="rect" href="classBLEComm.html#a61c5b252f1f8a5a33ba7eba5a33b9cd2" title=" " alt="" coords="108,5,225,33"/>
+<area shape="rect" href="classBLEComm.html#a61c5b252f1f8a5a33ba7eba5a33b9cd2" title="Initialize the Zephyr BLE stack, register callbacks, and start advertising." alt="" coords="108,5,225,33"/>
 <area shape="poly" title=" " alt="" coords="254,19,225,22,225,17,260,19"/>
 <area shape="rect" href="app_2src_2main_8cpp.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="5,5,60,33"/>
 <area shape="poly" title=" " alt="" coords="90,20,60,22,60,17,95,18"/>
@@ -275,6 +286,16 @@ Here is the caller graph for this function:</div>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Initiate an outgoing BLE connection to a peer device. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">peer</td><td>Peer Bluetooth LE address. </td></tr>
+    <tr><td class="paramname">connection</td><td>Caller-owned connection context storing the callback and handle. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative Zephyr <span class="tt">errno</span> error code. </dd></dl>
 
 </div>
 </div>
@@ -329,6 +350,14 @@ Here is the caller graph for this function:</div>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Disconnect an active BLE connection and clear its stored reference. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">connection</td><td>Pointer to the <span class="tt"><a class="el" href="structBleConnection.html">BleConnection</a></span> to disconnect. </td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>
@@ -388,6 +417,16 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
+<p>Start GATT attribute discovery on an active BLE connection. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">connection</td><td>Active BLE connection context. </td></tr>
+    <tr><td class="paramname">params</td><td>Caller-owned Zephyr GATT discovery parameters. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative Zephyr <span class="tt">errno</span> error code. </dd></dl>
+
 </div>
 </div>
 <a id="a388ecdc0646a6235f07d7fbc4fdcb5c0" name="a388ecdc0646a6235f07d7fbc4fdcb5c0"></a>
@@ -428,9 +467,9 @@ Here is the caller graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="490,141,390,163,389,158,495,140"/>
 <area shape="rect" href="classBLEComm.html#a538ead40d87b3978fd509895a1b37383" title=" " alt="" coords="212,213,417,241"/>
 <area shape="poly" title=" " alt="" coords="544,144,484,175,418,203,378,215,377,210,416,198,482,170,539,145"/>
-<area shape="rect" href="classBLEComm.html#a591a026d61b1c3d9fb83e4d9e4da5de2" title=" " alt="" coords="9,109,160,137"/>
+<area shape="rect" href="classBLEComm.html#a591a026d61b1c3d9fb83e4d9e4da5de2" title="Start GATT attribute discovery on an active BLE connection." alt="" coords="9,109,160,137"/>
 <area shape="poly" title=" " alt="" coords="212,124,161,126,160,121,217,122"/>
-<area shape="rect" href="classBLEComm.html#a081b8aa552974b5892c079f31d5c67a2" title=" " alt="" coords="5,161,164,189"/>
+<area shape="rect" href="classBLEComm.html#a081b8aa552974b5892c079f31d5c67a2" title="Subscribe to GATT notifications or indications on an active BLE connection." alt="" coords="5,161,164,189"/>
 <area shape="poly" title=" " alt="" coords="197,176,165,178,164,173,203,175"/>
 </map>
 </div>
@@ -459,12 +498,20 @@ Here is the caller graph for this function:</div>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Initialize the Zephyr BLE stack, register callbacks, and start advertising. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">dispatcher</td><td>Pointer to the central <span class="tt"><a class="el" href="classEventDispatcher.html" title="Peer-to-peer typed event bus for inter-service coordination.">EventDispatcher</a></span> used for BLE events. </td></tr>
+  </table>
+  </dd>
+</dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classBLEComm_a61c5b252f1f8a5a33ba7eba5a33b9cd2_icgraph.png" border="0" usemap="#aclassBLEComm_a61c5b252f1f8a5a33ba7eba5a33b9cd2_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassBLEComm_a61c5b252f1f8a5a33ba7eba5a33b9cd2_icgraph" id="aclassBLEComm_a61c5b252f1f8a5a33ba7eba5a33b9cd2_icgraph">
-<area shape="rect" title=" " alt="" coords="108,5,225,33"/>
+<area shape="rect" title="Initialize the Zephyr BLE stack, register callbacks, and start advertising." alt="" coords="108,5,225,33"/>
 <area shape="rect" href="app_2src_2main_8cpp.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="5,5,60,33"/>
 <area shape="poly" title=" " alt="" coords="90,20,60,22,60,17,95,18"/>
 </map>
@@ -500,7 +547,7 @@ Here is the caller graph for this function:</div>
 <div class="center"><img src="classBLEComm_add799d55432005bfb4bec54423bb2860_icgraph.png" border="0" usemap="#aclassBLEComm_add799d55432005bfb4bec54423bb2860_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassBLEComm_add799d55432005bfb4bec54423bb2860_icgraph" id="aclassBLEComm_add799d55432005bfb4bec54423bb2860_icgraph">
 <area shape="rect" title=" " alt="" coords="273,5,503,50"/>
-<area shape="rect" href="classBLEComm.html#a61c5b252f1f8a5a33ba7eba5a33b9cd2" title=" " alt="" coords="108,14,225,42"/>
+<area shape="rect" href="classBLEComm.html#a61c5b252f1f8a5a33ba7eba5a33b9cd2" title="Initialize the Zephyr BLE stack, register callbacks, and start advertising." alt="" coords="108,14,225,42"/>
 <area shape="poly" title=" " alt="" coords="255,28,225,30,225,25,260,28"/>
 <area shape="rect" href="app_2src_2main_8cpp.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="5,14,60,42"/>
 <area shape="poly" title=" " alt="" coords="90,29,61,30,60,25,95,27"/>
@@ -546,7 +593,7 @@ Here is the caller graph for this function:</div>
 <div class="center"><img src="classBLEComm_a3a9e10f7847de5d0d66ccb52d94e22eb_icgraph.png" border="0" usemap="#aclassBLEComm_a3a9e10f7847de5d0d66ccb52d94e22eb_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassBLEComm_a3a9e10f7847de5d0d66ccb52d94e22eb_icgraph" id="aclassBLEComm_a3a9e10f7847de5d0d66ccb52d94e22eb_icgraph">
 <area shape="rect" title=" " alt="" coords="205,5,374,33"/>
-<area shape="rect" href="classBLEComm.html#a591a026d61b1c3d9fb83e4d9e4da5de2" title=" " alt="" coords="5,5,157,33"/>
+<area shape="rect" href="classBLEComm.html#a591a026d61b1c3d9fb83e4d9e4da5de2" title="Start GATT attribute discovery on an active BLE connection." alt="" coords="5,5,157,33"/>
 <area shape="poly" title=" " alt="" coords="187,19,157,22,157,17,192,19"/>
 </map>
 </div>
@@ -595,7 +642,7 @@ Here is the caller graph for this function:</div>
 <div class="center"><img src="classBLEComm_a13c540bfd57b8c2d357ba7fcf985e902_icgraph.png" border="0" usemap="#aclassBLEComm_a13c540bfd57b8c2d357ba7fcf985e902_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassBLEComm_a13c540bfd57b8c2d357ba7fcf985e902_icgraph" id="aclassBLEComm_a13c540bfd57b8c2d357ba7fcf985e902_icgraph">
 <area shape="rect" title=" " alt="" coords="212,5,409,33"/>
-<area shape="rect" href="classBLEComm.html#a081b8aa552974b5892c079f31d5c67a2" title=" " alt="" coords="5,5,164,33"/>
+<area shape="rect" href="classBLEComm.html#a081b8aa552974b5892c079f31d5c67a2" title="Subscribe to GATT notifications or indications on an active BLE connection." alt="" coords="5,5,164,33"/>
 <area shape="poly" title=" " alt="" coords="193,19,164,22,164,17,199,19"/>
 </map>
 </div>
@@ -840,7 +887,7 @@ Here is the caller graph for this function:</div>
 <div class="center"><img src="classBLEComm_a93b57befd3174393349015f676f7c5d2_icgraph.png" border="0" usemap="#aclassBLEComm_a93b57befd3174393349015f676f7c5d2_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassBLEComm_a93b57befd3174393349015f676f7c5d2_icgraph" id="aclassBLEComm_a93b57befd3174393349015f676f7c5d2_icgraph">
 <area shape="rect" title=" " alt="" coords="217,32,441,60"/>
-<area shape="rect" href="classBLEComm.html#af50847fe35fba732aed2bfe79c9bc3a3" title=" " alt="" coords="13,5,161,33"/>
+<area shape="rect" href="classBLEComm.html#af50847fe35fba732aed2bfe79c9bc3a3" title="Initiate an outgoing BLE connection to a peer device." alt="" coords="13,5,161,33"/>
 <area shape="poly" title=" " alt="" coords="199,32,161,30,161,25,204,31"/>
 <area shape="rect" href="classBLEComm.html#a351a87dde4318148076d29c7786af120" title=" " alt="" coords="5,57,169,85"/>
 <area shape="poly" title=" " alt="" coords="198,60,170,65,169,60,204,59"/>
@@ -875,6 +922,16 @@ Here is the caller graph for this function:</div>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Subscribe to GATT notifications or indications on an active BLE connection. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">connection</td><td>Active BLE connection context. </td></tr>
+    <tr><td class="paramname">params</td><td>Caller-owned Zephyr GATT subscription parameters. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative Zephyr <span class="tt">errno</span> error code. </dd></dl>
 
 </div>
 </div>

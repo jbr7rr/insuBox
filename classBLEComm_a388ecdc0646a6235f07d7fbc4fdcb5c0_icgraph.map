@@ -10,8 +10,8 @@
 <area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="490,141,390,163,389,158,495,140"/>
 <area shape="rect" id="Node000008" href="$classBLEComm.html#a538ead40d87b3978fd509895a1b37383" title=" " alt="" coords="212,213,417,241"/>
 <area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="544,144,484,175,418,203,378,215,377,210,416,198,482,170,539,145"/>
-<area shape="rect" id="Node000005" href="$classBLEComm.html#a591a026d61b1c3d9fb83e4d9e4da5de2" title=" " alt="" coords="9,109,160,137"/>
+<area shape="rect" id="Node000005" href="$classBLEComm.html#a591a026d61b1c3d9fb83e4d9e4da5de2" title="Start GATT attribute discovery on an active BLE connection." alt="" coords="9,109,160,137"/>
 <area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="212,124,161,126,160,121,217,122"/>
-<area shape="rect" id="Node000007" href="$classBLEComm.html#a081b8aa552974b5892c079f31d5c67a2" title=" " alt="" coords="5,161,164,189"/>
+<area shape="rect" id="Node000007" href="$classBLEComm.html#a081b8aa552974b5892c079f31d5c67a2" title="Subscribe to GATT notifications or indications on an active BLE connection." alt="" coords="5,161,164,189"/>
 <area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="197,176,165,178,164,173,203,175"/>
 </map>

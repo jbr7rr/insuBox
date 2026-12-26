@@ -1,10 +1,10 @@
 <map id="PumpService::getDefaultWorkQueue" name="PumpService::getDefaultWorkQueue">
 <area shape="rect" id="Node000001" title=" " alt="" coords="500,48,716,92"/>
-<area shape="rect" id="Node000002" href="$classPumpService.html#acaaf5a15902c46baf393e8b0cdc5eb2c" title=" " alt="" coords="253,56,452,84"/>
+<area shape="rect" id="Node000002" href="$classPumpService.html#acaaf5a15902c46baf393e8b0cdc5eb2c" title="Construct PumpService with Kconfig&#45;selected device, storage, clock, and workqueue." alt="" coords="253,56,452,84"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="482,70,452,72,452,67,487,70"/>
-<area shape="rect" id="Node000003" href="$classPumpService.html#a2f91a1cc86d94bcb2dde2e41742832cf" title=" " alt="" coords="5,5,205,33"/>
+<area shape="rect" id="Node000003" href="$classPumpService.html#a2f91a1cc86d94bcb2dde2e41742832cf" title="Construct PumpService with an injected pump device and default storage/clock/workqueue." alt="" coords="5,5,205,33"/>
 <area shape="poly" id="edge5_Node000001_Node000003" title=" " alt="" coords="532,42,494,32,452,23,388,16,324,13,206,14,205,9,324,7,389,11,452,18,495,27,538,42"/>
-<area shape="rect" id="Node000004" href="$classPumpService.html#acec74766a25f994cca90595f290f0f48" title=" " alt="" coords="5,81,205,109"/>
+<area shape="rect" id="Node000004" href="$classPumpService.html#acec74766a25f994cca90595f290f0f48" title="Construct PumpService with injected device, storage, and clock on the default workqueue." alt="" coords="5,81,205,109"/>
 <area shape="poly" id="edge6_Node000001_Node000004" title=" " alt="" coords="487,92,452,98,323,103,205,102,205,97,323,98,452,93,482,92"/>
 <area shape="poly" id="edge2_Node000002_Node000002" title=" " alt="" coords="393,40,380,37,352,35,326,37,312,41,309,47,315,56,310,55,303,47,309,37,325,31,352,29,381,32,399,41"/>
 <area shape="poly" id="edge3_Node000002_Node000003" title=" " alt="" coords="264,53,176,36,176,31,269,52"/>

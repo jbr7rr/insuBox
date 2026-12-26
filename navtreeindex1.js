@@ -1,5 +1,7 @@
 var NAVTREEINDEX1 =
 {
+"Tunes_8h.html#adfbdbc36baee852981842d731e0ccf6da2907b33666cdf58434f47c45b9cef1f2":[8,0,3,2,0,1,2,1,68],
+"Tunes_8h.html#adfbdbc36baee852981842d731e0ccf6da2ab7ae8994788289893e5579ece3e92a":[8,0,3,2,0,1,2,1,84],
 "Tunes_8h.html#adfbdbc36baee852981842d731e0ccf6da2bad384936383ce723039094a8df5502":[8,0,3,2,0,1,2,1,63],
 "Tunes_8h.html#adfbdbc36baee852981842d731e0ccf6da2fa3c0de8b3a23a165f54ee31285744d":[8,0,3,2,0,1,2,1,86],
 "Tunes_8h.html#adfbdbc36baee852981842d731e0ccf6da307765cd897a350e63477bcd2a5bd684":[8,0,3,2,0,1,2,1,23],
@@ -247,7 +249,5 @@ var NAVTREEINDEX1 =
 "classDrv8428Driver.html#a1c4c4170b8390592665a95c3e5f1f154":[7,0,23,18],
 "classDrv8428Driver.html#a341b957332488f3b3b9cee9bba051f8d":[7,0,23,2],
 "classDrv8428Driver.html#a461e6c7fa351be645afdc5933810959d":[7,0,23,5],
-"classDrv8428Driver.html#a4c110edc4bdbaa1d42e9f13d0567c110":[7,0,23,19],
-"classDrv8428Driver.html#a5cba925caf2f083ecfd937f7a416cfc4":[7,0,23,16],
-"classDrv8428Driver.html#a68583acb374930d372ad7411c5f7e807":[7,0,23,11]
+"classDrv8428Driver.html#a4c110edc4bdbaa1d42e9f13d0567c110":[7,0,23,19]
 };

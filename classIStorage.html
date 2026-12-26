@@ -101,7 +101,7 @@ Inheritance diagram for IStorage:</div>
 <area shape="rect" title=" " alt="" coords="107,5,182,33"/>
 <area shape="rect" href="classInMemoryStorage.html" title=" " alt="" coords="5,81,143,109"/>
 <area shape="poly" title=" " alt="" coords="124,43,88,83,85,79,119,45"/>
-<area shape="rect" href="classNvsStorage.html" title=" " alt="" coords="167,81,264,109"/>
+<area shape="rect" href="classNvsStorage.html" title="Zephyr Settings / NVS implementation of IStorage." alt="" coords="167,81,264,109"/>
 <area shape="poly" title=" " alt="" coords="169,42,205,81,200,80,167,47"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
@@ -109,6 +109,7 @@ Inheritance diagram for IStorage:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a495b0c7836ca3d910c0d613ea9052381" id="r_a495b0c7836ca3d910c0d613ea9052381"><td class="memItemLeft" align="right" valign="top">virtual&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a495b0c7836ca3d910c0d613ea9052381">~IStorage</a> ()=default</td></tr>
+<tr class="memdesc:a495b0c7836ca3d910c0d613ea9052381"><td class="mdescLeft">&#160;</td><td class="mdescRight">Virtual destructor.  <br /></td></tr>
 <tr class="memitem:a0c9636db2de249db15471e127b5af857" id="r_a0c9636db2de249db15471e127b5af857"><td class="memItemLeft" align="right" valign="top">virtual int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0c9636db2de249db15471e127b5af857">init</a> ()=0</td></tr>
 <tr class="memdesc:a0c9636db2de249db15471e127b5af857"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initialize the underlying storage backend.  <br /></td></tr>
 <tr class="memitem:ac1246ac97c6ca3bdac9d91fea4543e22" id="r_ac1246ac97c6ca3bdac9d91fea4543e22"><td class="memItemLeft" align="right" valign="top">virtual int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac1246ac97c6ca3bdac9d91fea4543e22">write</a> (const char *key, const void *data, size_t len)=0</td></tr>
@@ -147,6 +148,8 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Virtual destructor. </p>
+
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
@@ -174,7 +177,7 @@ Static Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Initialize the underlying storage backend. </p>
-<dl class="section return"><dt>Returns</dt><dd>0 on success, negative errno on failure. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> on failure. </dd></dl>
 
 <p>Implemented in <a class="el" href="classInMemoryStorage.html#a9c3cbe5504e0fe4785ff04d6ba13a0d6">InMemoryStorage</a>, and <a class="el" href="classNvsStorage.html#a7a644e1dace0d24e7b9afada158bf9b6">NvsStorage</a>.</p>
 
@@ -227,7 +230,7 @@ Static Public Attributes</h2></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>0 on success, -ENOENT if key does not exist, other negative errno on failure. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, <span class="tt">-ENOENT</span> if key does not exist, or another negative <span class="tt">errno</span> on failure. </dd></dl>
 
 <p>Implemented in <a class="el" href="classInMemoryStorage.html#a9a7f7ffb2619e29acb56bcdd2ec83e45">InMemoryStorage</a>, and <a class="el" href="classNvsStorage.html#abf0c9e272ab4ea266120724b75216bac">NvsStorage</a>.</p>
 
@@ -257,7 +260,13 @@ Static Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Delete a persisted key. </p>
-<dl class="section return"><dt>Returns</dt><dd>0 on success (including if key was absent), negative errno on failure. </dd></dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">key</td><td>Subtree-relative key name to remove. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success (including if key was absent), or a negative <span class="tt">errno</span> on failure. </dd></dl>
 
 <p>Implemented in <a class="el" href="classInMemoryStorage.html#abace4bce3c2d7aa63c3446c4181e5f6f">InMemoryStorage</a>, and <a class="el" href="classNvsStorage.html#a08705dd5ab1a4340cb62988e678a3491">NvsStorage</a>.</p>
 
@@ -296,7 +305,15 @@ Static Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Persist a binary blob under a short key name (subtree-relative). </p>
-<dl class="section return"><dt>Returns</dt><dd>0 on success, negative errno on failure. </dd></dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">key</td><td>Subtree-relative key name. </td></tr>
+    <tr><td class="paramname">data</td><td>Pointer to binary payload to write. </td></tr>
+    <tr><td class="paramname">len</td><td>Payload length in bytes (must not exceed <span class="tt"><a class="el" href="#ae2da68fe7646bca2a35b986c80ffa4e1" title="Maximum single blob size guaranteed to fit in a 4096-byte NVS sector with overhead.">MAX_BLOB_BYTES</a></span>). </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> on failure. </dd></dl>
 
 <p>Implemented in <a class="el" href="classInMemoryStorage.html#a6ca3acdea26266eb9392eb51dde2e51e">InMemoryStorage</a>, and <a class="el" href="classNvsStorage.html#a903fb3bc27ea613382c09693becd1112">NvsStorage</a>.</p>
 

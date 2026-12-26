@@ -1,5 +1,5 @@
 <map id="DeliveryLedger::commitDelivery" name="DeliveryLedger::commitDelivery">
-<area shape="rect" id="Node000001" title=" " alt="" coords="107,213,340,241"/>
+<area shape="rect" id="Node000001" title="Finalize an in&#45;flight delivery, record it in rolling history and log, and clear the in&#45;flight marker." alt="" coords="107,213,340,241"/>
 <area shape="rect" id="Node000002" href="$tst__DeliveryLedger_8cpp.html#ab82b230889ff2473c374672f08231b99" title=" " alt="" coords="5,5,59,33"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="197,203,57,48,48,36,46,31,61,44,202,201"/>
 <area shape="rect" id="Node000003" href="$tst__DeliveryLedger_8cpp.html#a1b11be5aa482ba480e46fc48ddacd9de" title=" " alt="" coords="5,57,59,85"/>

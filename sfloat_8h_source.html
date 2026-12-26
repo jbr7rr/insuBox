@@ -95,33 +95,36 @@ $(function(){initNavTree('sfloat_8h_source.html','',''); });
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="preprocessor">#define SFLOAT_H</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
 <div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#include &lt;cstdint&gt;</span></div>
-<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span> </div>
-<div class="foldopen" id="foldopen00006" data-start="{" data-end="};">
-<div class="line"><a id="l00006" name="l00006"></a><span class="lineno"><a class="line" href="classSFloat.html">    6</a></span><span class="keyword">class </span><a class="code hl_function" href="classSFloat.html#ae74b1ccd93c41fc1a44ddf2d8d2ab969">SFloat</a></div>
-<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span>{</div>
-<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="keyword">public</span>:</div>
-<div class="line"><a id="l00009" name="l00009"></a><span class="lineno"><a class="line" href="classSFloat.html#ae74b1ccd93c41fc1a44ddf2d8d2ab969">    9</a></span>    <a class="code hl_function" href="classSFloat.html#ae74b1ccd93c41fc1a44ddf2d8d2ab969">SFloat</a>() = <span class="keywordflow">default</span>;</div>
-<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span>    <span class="keyword">explicit</span> <a class="code hl_function" href="classSFloat.html#ae74b1ccd93c41fc1a44ddf2d8d2ab969">SFloat</a>(<span class="keywordtype">float</span> <a class="code hl_function" href="classSFloat.html#a56d055145a6366962b233edac4c175b9">value</a>);</div>
-<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span>    <span class="keyword">explicit</span> <a class="code hl_function" href="classSFloat.html#ae74b1ccd93c41fc1a44ddf2d8d2ab969">SFloat</a>(uint16_t rawValue);</div>
-<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span> </div>
-<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span>    <span class="keywordtype">float</span> <a class="code hl_function" href="classSFloat.html#aad591505d3484678c81f80b817ef77d6">toFloat</a>() <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span>    uint16_t <a class="code hl_function" href="classSFloat.html#a56d055145a6366962b233edac4c175b9">value</a>() <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span> </div>
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="keyword">private</span>:</div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno"><a class="line" href="classSFloat.html#ad1c833ccaf824641de99d9c81e494833">   17</a></span>    uint16_t <a class="code hl_variable" href="classSFloat.html#ad1c833ccaf824641de99d9c81e494833">val</a>;</div>
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span> </div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>    <span class="keyword">static</span> uint16_t <a class="code hl_function" href="classSFloat.html#ad0bdba06d5c27f65069efbf222347229">sfloatFromFloat</a>(<span class="keywordtype">float</span> <a class="code hl_function" href="classSFloat.html#a56d055145a6366962b233edac4c175b9">value</a>);</div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>    <span class="keyword">static</span> uint16_t <a class="code hl_function" href="classSFloat.html#a2ffcaa67fef292617a2f60b54b8f2615">encode</a>(uint8_t exponent, uint16_t mantissa);</div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>};</div>
+<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span></div>
+<div class="foldopen" id="foldopen00009" data-start="{" data-end="};">
+<div class="line"><a id="l00009" name="l00009"></a><span class="lineno"><a class="line" href="classSFloat.html">    9</a></span><span class="keyword">class </span><a class="code hl_function" href="classSFloat.html#ae74b1ccd93c41fc1a44ddf2d8d2ab969">SFloat</a></div>
+<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span>{</div>
+<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="keyword">public</span>:</div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno"><a class="line" href="classSFloat.html#ae74b1ccd93c41fc1a44ddf2d8d2ab969">   15</a></span>    <a class="code hl_function" href="classSFloat.html#ae74b1ccd93c41fc1a44ddf2d8d2ab969">SFloat</a>() = <span class="keywordflow">default</span>;</div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span></div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>    <span class="keyword">explicit</span> <a class="code hl_function" href="classSFloat.html#ae74b1ccd93c41fc1a44ddf2d8d2ab969">SFloat</a>(<span class="keywordtype">float</span> <a class="code hl_function" href="classSFloat.html#a56d055145a6366962b233edac4c175b9">value</a>);</div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span></div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>    <span class="keyword">explicit</span> <a class="code hl_function" href="classSFloat.html#ae74b1ccd93c41fc1a44ddf2d8d2ab969">SFloat</a>(uint16_t rawValue);</div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span></div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>    <span class="keywordtype">float</span> <a class="code hl_function" href="classSFloat.html#aad591505d3484678c81f80b817ef77d6">toFloat</a>() <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span></div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>    uint16_t <a class="code hl_function" href="classSFloat.html#a56d055145a6366962b233edac4c175b9">value</a>() <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span> </div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span><span class="keyword">private</span>:</div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno"><a class="line" href="classSFloat.html#ad1c833ccaf824641de99d9c81e494833">   46</a></span>    uint16_t <a class="code hl_variable" href="classSFloat.html#ad1c833ccaf824641de99d9c81e494833">val</a>;</div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span> </div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>    <span class="keyword">static</span> uint16_t <a class="code hl_function" href="classSFloat.html#ad0bdba06d5c27f65069efbf222347229">sfloatFromFloat</a>(<span class="keywordtype">float</span> <a class="code hl_function" href="classSFloat.html#a56d055145a6366962b233edac4c175b9">value</a>);</div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>    <span class="keyword">static</span> uint16_t <a class="code hl_function" href="classSFloat.html#a2ffcaa67fef292617a2f60b54b8f2615">encode</a>(uint8_t exponent, uint16_t mantissa);</div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>};</div>
 </div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span> </div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="preprocessor">#endif </span><span class="comment">// SFLOAT_H</span></div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span> </div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span><span class="preprocessor">#endif </span><span class="comment">// SFLOAT_H</span></div>
 <div class="ttc" id="aclassSFloat_html_a2ffcaa67fef292617a2f60b54b8f2615"><div class="ttname"><a href="classSFloat.html#a2ffcaa67fef292617a2f60b54b8f2615">SFloat::encode</a></div><div class="ttdeci">static uint16_t encode(uint8_t exponent, uint16_t mantissa)</div><div class="ttdef"><b>Definition</b> sfloat.cpp:159</div></div>
-<div class="ttc" id="aclassSFloat_html_a56d055145a6366962b233edac4c175b9"><div class="ttname"><a href="classSFloat.html#a56d055145a6366962b233edac4c175b9">SFloat::value</a></div><div class="ttdeci">uint16_t value() const</div><div class="ttdef"><b>Definition</b> sfloat.cpp:72</div></div>
-<div class="ttc" id="aclassSFloat_html_aad591505d3484678c81f80b817ef77d6"><div class="ttname"><a href="classSFloat.html#aad591505d3484678c81f80b817ef77d6">SFloat::toFloat</a></div><div class="ttdeci">float toFloat() const</div><div class="ttdef"><b>Definition</b> sfloat.cpp:41</div></div>
+<div class="ttc" id="aclassSFloat_html_a56d055145a6366962b233edac4c175b9"><div class="ttname"><a href="classSFloat.html#a56d055145a6366962b233edac4c175b9">SFloat::value</a></div><div class="ttdeci">uint16_t value() const</div><div class="ttdoc">Return the underlying raw 16-bit IEEE-11073 SFLOAT word.</div><div class="ttdef"><b>Definition</b> sfloat.cpp:72</div></div>
+<div class="ttc" id="aclassSFloat_html_aad591505d3484678c81f80b817ef77d6"><div class="ttname"><a href="classSFloat.html#aad591505d3484678c81f80b817ef77d6">SFloat::toFloat</a></div><div class="ttdeci">float toFloat() const</div><div class="ttdoc">Decode this SFloat to a single-precision floating-point value.</div><div class="ttdef"><b>Definition</b> sfloat.cpp:41</div></div>
 <div class="ttc" id="aclassSFloat_html_ad0bdba06d5c27f65069efbf222347229"><div class="ttname"><a href="classSFloat.html#ad0bdba06d5c27f65069efbf222347229">SFloat::sfloatFromFloat</a></div><div class="ttdeci">static uint16_t sfloatFromFloat(float value)</div><div class="ttdef"><b>Definition</b> sfloat.cpp:77</div></div>
-<div class="ttc" id="aclassSFloat_html_ad1c833ccaf824641de99d9c81e494833"><div class="ttname"><a href="classSFloat.html#ad1c833ccaf824641de99d9c81e494833">SFloat::val</a></div><div class="ttdeci">uint16_t val</div><div class="ttdef"><b>Definition</b> sfloat.h:17</div></div>
-<div class="ttc" id="aclassSFloat_html_ae74b1ccd93c41fc1a44ddf2d8d2ab969"><div class="ttname"><a href="classSFloat.html#ae74b1ccd93c41fc1a44ddf2d8d2ab969">SFloat::SFloat</a></div><div class="ttdeci">SFloat()=default</div></div>
+<div class="ttc" id="aclassSFloat_html_ad1c833ccaf824641de99d9c81e494833"><div class="ttname"><a href="classSFloat.html#ad1c833ccaf824641de99d9c81e494833">SFloat::val</a></div><div class="ttdeci">uint16_t val</div><div class="ttdef"><b>Definition</b> sfloat.h:46</div></div>
+<div class="ttc" id="aclassSFloat_html_ae74b1ccd93c41fc1a44ddf2d8d2ab969"><div class="ttname"><a href="classSFloat.html#ae74b1ccd93c41fc1a44ddf2d8d2ab969">SFloat::SFloat</a></div><div class="ttdeci">SFloat()=default</div><div class="ttdoc">Default-construct an uninitialized SFloat (raw value 0).</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->

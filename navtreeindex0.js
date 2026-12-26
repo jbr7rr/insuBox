@@ -174,6 +174,8 @@ var NAVTREEINDEX0 =
 "Motor_8cpp.html#ac4fc09207eb78eed975155a58d8bdfcf":[8,0,3,3,0,0,4,1],
 "Motor_8h.html":[8,0,2,4,0,0,2],
 "Motor_8h_source.html":[8,0,2,4,0,0,2],
+"MutexGuard_8h.html":[8,0,2,6,1],
+"MutexGuard_8h_source.html":[8,0,2,6,1],
 "NvsStorage_8cpp.html":[8,0,3,3,3],
 "NvsStorage_8cpp.html#a0b87e0d3bf5853bcbb0b66a7c48fdc05":[8,0,3,3,3,0],
 "NvsStorage_8cpp.html#aaf97bfc1a03a12079ecaac47b672ee45":[8,0,3,3,3,1],
@@ -247,7 +249,5 @@ var NAVTREEINDEX0 =
 "Tunes_8h.html#adfbdbc36baee852981842d731e0ccf6da253801cbb6e25757203ec734ad9dc8a1":[8,0,3,2,0,1,2,1,88],
 "Tunes_8h.html#adfbdbc36baee852981842d731e0ccf6da25a28e5912708b6dce92d17549f53f83":[8,0,3,2,0,1,2,1,20],
 "Tunes_8h.html#adfbdbc36baee852981842d731e0ccf6da261ddfc022c7492c5cf13cd9e971a799":[8,0,3,2,0,1,2,1,27],
-"Tunes_8h.html#adfbdbc36baee852981842d731e0ccf6da2870cec3c8bc20b88d11cf262c222a27":[8,0,3,2,0,1,2,1,66],
-"Tunes_8h.html#adfbdbc36baee852981842d731e0ccf6da2907b33666cdf58434f47c45b9cef1f2":[8,0,3,2,0,1,2,1,68],
-"Tunes_8h.html#adfbdbc36baee852981842d731e0ccf6da2ab7ae8994788289893e5579ece3e92a":[8,0,3,2,0,1,2,1,84]
+"Tunes_8h.html#adfbdbc36baee852981842d731e0ccf6da2870cec3c8bc20b88d11cf262c222a27":[8,0,3,2,0,1,2,1,66]
 };

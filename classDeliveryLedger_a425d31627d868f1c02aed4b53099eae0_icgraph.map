@@ -1,5 +1,5 @@
 <map id="DeliveryLedger::getRecentBolusCount" name="DeliveryLedger::getRecentBolusCount">
-<area shape="rect" id="Node000001" title=" " alt="" coords="107,24,301,68"/>
+<area shape="rect" id="Node000001" title="Return the number of bolus records currently held in the rolling bolus ring buffer." alt="" coords="107,24,301,68"/>
 <area shape="rect" id="Node000002" href="$tst__DeliveryLedger_8cpp.html#ab82b230889ff2473c374672f08231b99" title=" " alt="" coords="5,5,59,33"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="89,30,59,26,58,21,93,27"/>
 <area shape="rect" id="Node000003" href="$tst__DeliveryLedger_8cpp.html#a187ab63bdc5f5396583ba83a84316525" title=" " alt="" coords="5,57,59,85"/>

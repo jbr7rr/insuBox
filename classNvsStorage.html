@@ -92,13 +92,16 @@ $(function(){initNavTree('classNvsStorage.html','','classNvsStorage-members'); }
 </div><!--header-->
 <div class="contents">
 
+<p>Zephyr Settings / NVS implementation of <span class="tt"><a class="el" href="classIStorage.html">IStorage</a></span>.  
+ <a href="#details">More...</a></p>
+
 <p><code>#include &lt;<a class="el" href="NvsStorage_8h_source.html">NvsStorage.h</a>&gt;</code></p>
 <div class="dynheader">
 Inheritance diagram for NvsStorage:</div>
 <div class="dyncontent">
 <div class="center"><img src="classNvsStorage__inherit__graph.png" border="0" usemap="#aNvsStorage_inherit__map" loading="lazy" alt="Inheritance graph"/></div>
 <map name="aNvsStorage_inherit__map" id="aNvsStorage_inherit__map">
-<area shape="rect" title=" " alt="" coords="5,81,102,109"/>
+<area shape="rect" title="Zephyr Settings / NVS implementation of IStorage." alt="" coords="5,81,102,109"/>
 <area shape="rect" href="classIStorage.html" title=" " alt="" coords="16,5,91,33"/>
 <area shape="poly" title=" " alt="" coords="55,47,56,81,51,80,52,51"/>
 </map>
@@ -108,7 +111,7 @@ Collaboration diagram for NvsStorage:</div>
 <div class="dyncontent">
 <div class="center"><img src="classNvsStorage__coll__graph.png" border="0" usemap="#aNvsStorage_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="aNvsStorage_coll__map" id="aNvsStorage_coll__map">
-<area shape="rect" title=" " alt="" coords="5,81,102,109"/>
+<area shape="rect" title="Zephyr Settings / NVS implementation of IStorage." alt="" coords="5,81,102,109"/>
 <area shape="rect" href="classIStorage.html" title=" " alt="" coords="16,5,91,33"/>
 <area shape="poly" title=" " alt="" coords="55,47,56,81,51,80,52,51"/>
 </map>
@@ -117,16 +120,18 @@ Collaboration diagram for NvsStorage:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a768397da9ea916613267eeb8d9e3dda7" id="r_a768397da9ea916613267eeb8d9e3dda7"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a768397da9ea916613267eeb8d9e3dda7">NvsStorage</a> (const char *subtreePrefix=&quot;ibd&quot;)</td></tr>
+<tr class="memdesc:a768397da9ea916613267eeb8d9e3dda7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Construct an <a class="el" href="classNvsStorage.html" title="Zephyr Settings / NVS implementation of IStorage.">NvsStorage</a> scoped to the given Zephyr settings subtree prefix.  <br /></td></tr>
 <tr class="memitem:a7a644e1dace0d24e7b9afada158bf9b6" id="r_a7a644e1dace0d24e7b9afada158bf9b6"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7a644e1dace0d24e7b9afada158bf9b6">init</a> () override</td></tr>
-<tr class="memdesc:a7a644e1dace0d24e7b9afada158bf9b6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initialize the underlying storage backend.  <br /></td></tr>
+<tr class="memdesc:a7a644e1dace0d24e7b9afada158bf9b6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initialize the Zephyr settings subsystem.  <br /></td></tr>
 <tr class="memitem:a903fb3bc27ea613382c09693becd1112" id="r_a903fb3bc27ea613382c09693becd1112"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a903fb3bc27ea613382c09693becd1112">write</a> (const char *key, const void *data, size_t len) override</td></tr>
-<tr class="memdesc:a903fb3bc27ea613382c09693becd1112"><td class="mdescLeft">&#160;</td><td class="mdescRight">Persist a binary blob under a short key name (subtree-relative).  <br /></td></tr>
+<tr class="memdesc:a903fb3bc27ea613382c09693becd1112"><td class="mdescLeft">&#160;</td><td class="mdescRight">Persist a binary blob under <span class="tt">&lt;subtreePrefix&gt;/&lt;key&gt;</span>.  <br /></td></tr>
 <tr class="memitem:abf0c9e272ab4ea266120724b75216bac" id="r_abf0c9e272ab4ea266120724b75216bac"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abf0c9e272ab4ea266120724b75216bac">read</a> (const char *key, void *data, size_t maxLen, size_t &amp;actualLen) override</td></tr>
-<tr class="memdesc:abf0c9e272ab4ea266120724b75216bac"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read a previously persisted binary blob.  <br /></td></tr>
+<tr class="memdesc:abf0c9e272ab4ea266120724b75216bac"><td class="mdescLeft">&#160;</td><td class="mdescRight">Load a binary blob from <span class="tt">&lt;subtreePrefix&gt;/&lt;key&gt;</span>.  <br /></td></tr>
 <tr class="memitem:a08705dd5ab1a4340cb62988e678a3491" id="r_a08705dd5ab1a4340cb62988e678a3491"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a08705dd5ab1a4340cb62988e678a3491">remove</a> (const char *key) override</td></tr>
-<tr class="memdesc:a08705dd5ab1a4340cb62988e678a3491"><td class="mdescLeft">&#160;</td><td class="mdescRight">Delete a persisted key.  <br /></td></tr>
+<tr class="memdesc:a08705dd5ab1a4340cb62988e678a3491"><td class="mdescLeft">&#160;</td><td class="mdescRight">Delete <span class="tt">&lt;subtreePrefix&gt;/&lt;key&gt;</span> from Zephyr settings.  <br /></td></tr>
 <tr class="inherit_header pub_methods_classIStorage"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classIStorage')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="classIStorage.html">IStorage</a></td></tr>
 <tr class="memitem:a495b0c7836ca3d910c0d613ea9052381 inherit pub_methods_classIStorage" id="r_a495b0c7836ca3d910c0d613ea9052381"><td class="memItemLeft" align="right" valign="top">virtual&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classIStorage.html#a495b0c7836ca3d910c0d613ea9052381">~IStorage</a> ()=default</td></tr>
+<tr class="memdesc:a495b0c7836ca3d910c0d613ea9052381 inherit pub_methods_classIStorage"><td class="mdescLeft">&#160;</td><td class="mdescRight">Virtual destructor.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
@@ -146,7 +151,9 @@ Private Attributes</h2></td></tr>
 <tr class="memitem:ac77cfaa6b6612d1aec5e7b0280ac1c18" id="r_ac77cfaa6b6612d1aec5e7b0280ac1c18"><td class="memItemLeft" align="right" valign="top">char&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac77cfaa6b6612d1aec5e7b0280ac1c18">mPrefix</a> [<a class="el" href="#a328b9139f57addc350d09df355233e4a">MAX_PREFIX_LEN</a>+1U]</td></tr>
 <tr class="memitem:ac80e5fa3712f205f48ed86a83cc683e2" id="r_ac80e5fa3712f205f48ed86a83cc683e2"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac80e5fa3712f205f48ed86a83cc683e2">mInitialized</a> {false}</td></tr>
 </table>
-<a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>Zephyr Settings / NVS implementation of <span class="tt"><a class="el" href="classIStorage.html">IStorage</a></span>. </p>
+</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a768397da9ea916613267eeb8d9e3dda7" name="a768397da9ea916613267eeb8d9e3dda7"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a768397da9ea916613267eeb8d9e3dda7">&#9670;&#160;</a></span>NvsStorage()</h2>
 
@@ -169,6 +176,14 @@ Private Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Construct an <a class="el" href="classNvsStorage.html" title="Zephyr Settings / NVS implementation of IStorage.">NvsStorage</a> scoped to the given Zephyr settings subtree prefix. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">subtreePrefix</td><td>Short settings subtree name (defaults to <span class="tt">"ibd"</span>). </td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>
@@ -210,9 +225,9 @@ Here is the caller graph for this function:</div>
 <div class="center"><img src="classNvsStorage_a5901da974fd246b2dda3f4b6837f2a0a_icgraph.png" border="0" usemap="#aclassNvsStorage_a5901da974fd246b2dda3f4b6837f2a0a_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassNvsStorage_a5901da974fd246b2dda3f4b6837f2a0a_icgraph" id="aclassNvsStorage_a5901da974fd246b2dda3f4b6837f2a0a_icgraph">
 <area shape="rect" title=" " alt="" coords="309,32,492,60"/>
-<area shape="rect" href="classNvsStorage.html#a08705dd5ab1a4340cb62988e678a3491" title="Delete a persisted key." alt="" coords="107,5,261,33"/>
+<area shape="rect" href="classNvsStorage.html#a08705dd5ab1a4340cb62988e678a3491" title="Delete &lt;subtreePrefix&gt;/&lt;key&gt; from Zephyr settings." alt="" coords="107,5,261,33"/>
 <area shape="poly" title=" " alt="" coords="291,33,261,31,261,26,296,32"/>
-<area shape="rect" href="classNvsStorage.html#a903fb3bc27ea613382c09693becd1112" title="Persist a binary blob under a short key name (subtree&#45;relative)." alt="" coords="115,57,252,85"/>
+<area shape="rect" href="classNvsStorage.html#a903fb3bc27ea613382c09693becd1112" title="Persist a binary blob under &lt;subtreePrefix&gt;/&lt;key&gt;." alt="" coords="115,57,252,85"/>
 <area shape="poly" title=" " alt="" coords="296,58,253,66,252,61,291,59"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#a56a1cfd3ee79a0ecc664dd44db35b800" title=" " alt="" coords="5,32,59,60"/>
 <area shape="poly" title=" " alt="" coords="89,37,60,44,58,39,93,34"/>
@@ -245,8 +260,8 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p>Initialize the underlying storage backend. </p>
-<dl class="section return"><dt>Returns</dt><dd>0 on success, negative errno on failure. </dd></dl>
+<p>Initialize the Zephyr settings subsystem. </p>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> on failure. </dd></dl>
 
 <p>Implements <a class="el" href="classIStorage.html#a0c9636db2de249db15471e127b5af857">IStorage</a>.</p>
 <div class="dynheader">
@@ -254,14 +269,14 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classNvsStorage_a7a644e1dace0d24e7b9afada158bf9b6_icgraph.png" border="0" usemap="#aclassNvsStorage_a7a644e1dace0d24e7b9afada158bf9b6_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassNvsStorage_a7a644e1dace0d24e7b9afada158bf9b6_icgraph" id="aclassNvsStorage_a7a644e1dace0d24e7b9afada158bf9b6_icgraph">
-<area shape="rect" title="Initialize the underlying storage backend." alt="" coords="309,81,434,109"/>
-<area shape="rect" href="classNvsStorage.html#abf0c9e272ab4ea266120724b75216bac" title="Read a previously persisted binary blob." alt="" coords="117,5,250,33"/>
+<area shape="rect" title="Initialize the Zephyr settings subsystem." alt="" coords="309,81,434,109"/>
+<area shape="rect" href="classNvsStorage.html#abf0c9e272ab4ea266120724b75216bac" title="Load a binary blob from &lt;subtreePrefix&gt;/&lt;key&gt;." alt="" coords="117,5,250,33"/>
 <area shape="poly" title=" " alt="" coords="319,76,220,36,221,31,324,74"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#a56a1cfd3ee79a0ecc664dd44db35b800" title=" " alt="" coords="5,81,59,109"/>
 <area shape="poly" title=" " alt="" coords="293,98,60,98,59,93,294,93"/>
-<area shape="rect" href="classNvsStorage.html#a08705dd5ab1a4340cb62988e678a3491" title="Delete a persisted key." alt="" coords="107,107,261,134"/>
+<area shape="rect" href="classNvsStorage.html#a08705dd5ab1a4340cb62988e678a3491" title="Delete &lt;subtreePrefix&gt;/&lt;key&gt; from Zephyr settings." alt="" coords="107,107,261,134"/>
 <area shape="poly" title=" " alt="" coords="291,106,262,113,261,107,296,105"/>
-<area shape="rect" href="classNvsStorage.html#a903fb3bc27ea613382c09693becd1112" title="Persist a binary blob under a short key name (subtree&#45;relative)." alt="" coords="115,159,252,186"/>
+<area shape="rect" href="classNvsStorage.html#a903fb3bc27ea613382c09693becd1112" title="Persist a binary blob under &lt;subtreePrefix&gt;/&lt;key&gt;." alt="" coords="115,159,252,186"/>
 <area shape="poly" title=" " alt="" coords="330,115,262,148,229,161,228,156,260,143,325,117"/>
 <area shape="poly" title=" " alt="" coords="130,41,108,54,57,83,54,79,105,49,134,38"/>
 <area shape="poly" title=" " alt="" coords="89,106,60,102,59,97,93,104"/>
@@ -308,17 +323,17 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p>Read a previously persisted binary blob. </p>
+<p>Load a binary blob from <span class="tt">&lt;subtreePrefix&gt;/&lt;key&gt;</span>. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">key</td><td>Subtree-relative key name. </td></tr>
     <tr><td class="paramname">data</td><td>Destination buffer. </td></tr>
-    <tr><td class="paramname">maxLen</td><td>Capacity of destination buffer in bytes. </td></tr>
-    <tr><td class="paramname">actualLen</td><td>Output parameter receiving bytes read on success. </td></tr>
+    <tr><td class="paramname">maxLen</td><td>Capacity of <code class="param">data</code> in bytes. </td></tr>
+    <tr><td class="paramname">actualLen</td><td>Output parameter receiving bytes read. </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>0 on success, -ENOENT if key does not exist, other negative errno on failure. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, <span class="tt">-ENOENT</span> if absent, or another negative <span class="tt">errno</span> on failure. </dd></dl>
 
 <p>Implements <a class="el" href="classIStorage.html#aa9424a6cbc7c1a7561e83d67098f6c6f">IStorage</a>.</p>
 <div class="dynheader">
@@ -326,7 +341,7 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classNvsStorage_abf0c9e272ab4ea266120724b75216bac_icgraph.png" border="0" usemap="#aclassNvsStorage_abf0c9e272ab4ea266120724b75216bac_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassNvsStorage_abf0c9e272ab4ea266120724b75216bac_icgraph" id="aclassNvsStorage_abf0c9e272ab4ea266120724b75216bac_icgraph">
-<area shape="rect" title="Read a previously persisted binary blob." alt="" coords="107,5,240,33"/>
+<area shape="rect" title="Load a binary blob from &lt;subtreePrefix&gt;/&lt;key&gt;." alt="" coords="107,5,240,33"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#a56a1cfd3ee79a0ecc664dd44db35b800" title=" " alt="" coords="5,5,59,33"/>
 <area shape="poly" title=" " alt="" coords="88,20,59,22,59,17,94,18"/>
 </map>
@@ -357,8 +372,14 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p>Delete a persisted key. </p>
-<dl class="section return"><dt>Returns</dt><dd>0 on success (including if key was absent), negative errno on failure. </dd></dl>
+<p>Delete <span class="tt">&lt;subtreePrefix&gt;/&lt;key&gt;</span> from Zephyr settings. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">key</td><td>Subtree-relative key name. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> on failure. </dd></dl>
 
 <p>Implements <a class="el" href="classIStorage.html#a6ea095c109d6f65e6efa6ad168a5dee6">IStorage</a>.</p>
 <div class="dynheader">
@@ -366,7 +387,7 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classNvsStorage_a08705dd5ab1a4340cb62988e678a3491_icgraph.png" border="0" usemap="#aclassNvsStorage_a08705dd5ab1a4340cb62988e678a3491_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassNvsStorage_a08705dd5ab1a4340cb62988e678a3491_icgraph" id="aclassNvsStorage_a08705dd5ab1a4340cb62988e678a3491_icgraph">
-<area shape="rect" title="Delete a persisted key." alt="" coords="107,5,261,33"/>
+<area shape="rect" title="Delete &lt;subtreePrefix&gt;/&lt;key&gt; from Zephyr settings." alt="" coords="107,5,261,33"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#a56a1cfd3ee79a0ecc664dd44db35b800" title=" " alt="" coords="5,5,59,33"/>
 <area shape="poly" title=" " alt="" coords="88,20,59,22,59,17,93,18"/>
 </map>
@@ -406,8 +427,16 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p>Persist a binary blob under a short key name (subtree-relative). </p>
-<dl class="section return"><dt>Returns</dt><dd>0 on success, negative errno on failure. </dd></dl>
+<p>Persist a binary blob under <span class="tt">&lt;subtreePrefix&gt;/&lt;key&gt;</span>. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">key</td><td>Subtree-relative key name. </td></tr>
+    <tr><td class="paramname">data</td><td>Pointer to binary payload. </td></tr>
+    <tr><td class="paramname">len</td><td>Payload length in bytes. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> on failure. </dd></dl>
 
 <p>Implements <a class="el" href="classIStorage.html#ac1246ac97c6ca3bdac9d91fea4543e22">IStorage</a>.</p>
 <div class="dynheader">
@@ -415,7 +444,7 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classNvsStorage_a903fb3bc27ea613382c09693becd1112_icgraph.png" border="0" usemap="#aclassNvsStorage_a903fb3bc27ea613382c09693becd1112_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassNvsStorage_a903fb3bc27ea613382c09693becd1112_icgraph" id="aclassNvsStorage_a903fb3bc27ea613382c09693becd1112_icgraph">
-<area shape="rect" title="Persist a binary blob under a short key name (subtree&#45;relative)." alt="" coords="107,5,244,33"/>
+<area shape="rect" title="Persist a binary blob under &lt;subtreePrefix&gt;/&lt;key&gt;." alt="" coords="107,5,244,33"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#a56a1cfd3ee79a0ecc664dd44db35b800" title=" " alt="" coords="5,5,59,33"/>
 <area shape="poly" title=" " alt="" coords="88,20,59,22,59,17,93,18"/>
 </map>

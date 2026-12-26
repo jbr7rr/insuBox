@@ -1,5 +1,5 @@
 <map id="IPosSensor::readRawValues" name="IPosSensor::readRawValues">
-<area shape="rect" id="Node000001" title=" " alt="" coords="225,14,425,42"/>
+<area shape="rect" id="Node000001" title="Read raw scaled (0.1 Gauss) magnetic axis values from all configured sensors." alt="" coords="225,14,425,42"/>
 <area shape="rect" id="Node000002" href="$classMockPosSensor.html#ab41fd08b3d96484b09af5ab6fe598811" title=" " alt="" coords="5,5,177,50"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="206,28,177,30,177,25,212,27"/>
 </map>

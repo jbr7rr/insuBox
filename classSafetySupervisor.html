@@ -92,13 +92,16 @@ $(function(){initNavTree('classSafetySupervisor.html','','classSafetySupervisor-
 </div><!--header-->
 <div class="contents">
 
+<p>Class C delivery safety gatekeeper enforcing limits, interlocks, and clock monotonicity.  
+ <a href="#details">More...</a></p>
+
 <p><code>#include &lt;<a class="el" href="SafetySupervisor_8h_source.html">SafetySupervisor.h</a>&gt;</code></p>
 <div class="dynheader">
 Collaboration diagram for SafetySupervisor:</div>
 <div class="dyncontent">
 <div class="center"><img src="classSafetySupervisor__coll__graph.png" border="0" usemap="#aSafetySupervisor_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="aSafetySupervisor_coll__map" id="aSafetySupervisor_coll__map">
-<area shape="rect" title=" " alt="" coords="48,207,181,234"/>
+<area shape="rect" title="Class C delivery safety gatekeeper enforcing limits, interlocks, and clock monotonicity." alt="" coords="48,207,181,234"/>
 <area shape="rect" href="classIClock.html" title=" " alt="" coords="5,106,67,134"/>
 <area shape="poly" title=" " alt="" coords="32,147,35,166,41,181,54,194,71,205,65,207,50,198,37,184,30,167,31,152"/>
 <area shape="rect" href="classDeliveryLedger.html" title=" " alt="" coords="265,106,386,134"/>
@@ -120,32 +123,59 @@ Collaboration diagram for SafetySupervisor:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:aa7d2333c8731cdc5d6587e6ee528d669" id="r_aa7d2333c8731cdc5d6587e6ee528d669"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa7d2333c8731cdc5d6587e6ee528d669">SafetySupervisor</a> (const <a class="el" href="classIClock.html">IClock</a> &amp;clock, const <a class="el" href="classDeliveryLedger.html">DeliveryLedger</a> &amp;ledger)</td></tr>
+<tr class="memdesc:aa7d2333c8731cdc5d6587e6ee528d669"><td class="mdescLeft">&#160;</td><td class="mdescRight">Construct a <a class="el" href="classSafetySupervisor.html" title="Class C delivery safety gatekeeper enforcing limits, interlocks, and clock monotonicity.">SafetySupervisor</a> bound to a clock and delivery ledger.  <br /></td></tr>
 <tr class="memitem:a75443c5824a5225d1ae1bbd0b84fda18" id="r_a75443c5824a5225d1ae1bbd0b84fda18"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a75443c5824a5225d1ae1bbd0b84fda18">setLimits</a> (const <a class="el" href="structSafetyLimits.html">SafetyLimits</a> &amp;limits)</td></tr>
+<tr class="memdesc:a75443c5824a5225d1ae1bbd0b84fda18"><td class="mdescLeft">&#160;</td><td class="mdescRight">Validate and apply updated therapy safety limits.  <br /></td></tr>
 <tr class="memitem:a5fa032384a765eebefce3e228058cd62" id="r_a5fa032384a765eebefce3e228058cd62"><td class="memItemLeft" align="right" valign="top">const <a class="el" href="structSafetyLimits.html">SafetyLimits</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5fa032384a765eebefce3e228058cd62">getLimits</a> () const</td></tr>
+<tr class="memdesc:a5fa032384a765eebefce3e228058cd62"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the currently enforced safety limits.  <br /></td></tr>
 <tr class="memitem:a8c4a9056567fcc23ea41e5c5eab95f1b" id="r_a8c4a9056567fcc23ea41e5c5eab95f1b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8c4a9056567fcc23ea41e5c5eab95f1b">setActiveMode</a> (<a class="el" href="SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aa">PumpActiveMode</a> mode)</td></tr>
+<tr class="memdesc:a8c4a9056567fcc23ea41e5c5eab95f1b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Update the active pump operational mode.  <br /></td></tr>
 <tr class="memitem:af90be5dfa4e05f95fec53eca71c7d93e" id="r_af90be5dfa4e05f95fec53eca71c7d93e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aa">PumpActiveMode</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af90be5dfa4e05f95fec53eca71c7d93e">getActiveMode</a> () const</td></tr>
+<tr class="memdesc:af90be5dfa4e05f95fec53eca71c7d93e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the current pump operational mode.  <br /></td></tr>
 <tr class="memitem:ac000511a54261f29503a72f3b1474106" id="r_ac000511a54261f29503a72f3b1474106"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac000511a54261f29503a72f3b1474106">setReservoirState</a> (bool attached, bool levelKnown, float levelUnits)</td></tr>
+<tr class="memdesc:ac000511a54261f29503a72f3b1474106"><td class="mdescLeft">&#160;</td><td class="mdescRight">Update the cached reservoir attachment and volume measurement state.  <br /></td></tr>
 <tr class="memitem:a16ad96cd3d81746a9ca109d81471ea3e" id="r_a16ad96cd3d81746a9ca109d81471ea3e"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a16ad96cd3d81746a9ca109d81471ea3e">isReservoirAttached</a> () const</td></tr>
+<tr class="memdesc:a16ad96cd3d81746a9ca109d81471ea3e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether a reservoir is currently attached.  <br /></td></tr>
 <tr class="memitem:a87b8faaa72d4c07c043e529ecdc4e4e0" id="r_a87b8faaa72d4c07c043e529ecdc4e4e0"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a87b8faaa72d4c07c043e529ecdc4e4e0">isReservoirLevelKnown</a> () const</td></tr>
+<tr class="memdesc:a87b8faaa72d4c07c043e529ecdc4e4e0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether the reservoir volume reading is known.  <br /></td></tr>
 <tr class="memitem:aea7fde4e4a10ce790920c53f8fb28091" id="r_aea7fde4e4a10ce790920c53f8fb28091"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aea7fde4e4a10ce790920c53f8fb28091">getReservoirLevelUnits</a> () const</td></tr>
+<tr class="memdesc:aea7fde4e4a10ce790920c53f8fb28091"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the last reported reservoir volume in Units.  <br /></td></tr>
 <tr class="memitem:a940dca224f9076abcd6220ec925f8d32" id="r_a940dca224f9076abcd6220ec925f8d32"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a940dca224f9076abcd6220ec925f8d32">setPrimed</a> (bool primed)</td></tr>
+<tr class="memdesc:a940dca224f9076abcd6220ec925f8d32"><td class="mdescLeft">&#160;</td><td class="mdescRight">Update whether the infusion set / reservoir is primed.  <br /></td></tr>
 <tr class="memitem:a4fa3ef6ca1502a0402a574efe6a59586" id="r_a4fa3ef6ca1502a0402a574efe6a59586"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4fa3ef6ca1502a0402a574efe6a59586">isPrimed</a> () const</td></tr>
+<tr class="memdesc:a4fa3ef6ca1502a0402a574efe6a59586"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether the pump is currently primed.  <br /></td></tr>
 <tr class="memitem:a4fecd3bc57a62bcf59ce7f092e0cf100" id="r_a4fecd3bc57a62bcf59ce7f092e0cf100"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4fecd3bc57a62bcf59ce7f092e0cf100">setUsbConnected</a> (bool connected)</td></tr>
+<tr class="memdesc:a4fecd3bc57a62bcf59ce7f092e0cf100"><td class="mdescLeft">&#160;</td><td class="mdescRight">Update the USB-C wear-interlock connection state.  <br /></td></tr>
 <tr class="memitem:a991b7dcf01e90800c725f90e90b35f6b" id="r_a991b7dcf01e90800c725f90e90b35f6b"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a991b7dcf01e90800c725f90e90b35f6b">isUsbConnected</a> () const</td></tr>
+<tr class="memdesc:a991b7dcf01e90800c725f90e90b35f6b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether USB VBUS is currently connected.  <br /></td></tr>
 <tr class="memitem:a4fdd1febcdc00ca13ff6f690c0b3e30d" id="r_a4fdd1febcdc00ca13ff6f690c0b3e30d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4fdd1febcdc00ca13ff6f690c0b3e30d">setFaultLockout</a> (bool faulted)</td></tr>
+<tr class="memdesc:a4fdd1febcdc00ca13ff6f690c0b3e30d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enter or clear the fatal fault lockout state.  <br /></td></tr>
 <tr class="memitem:a9c9bd936dd799f33c9b2e068d07066d1" id="r_a9c9bd936dd799f33c9b2e068d07066d1"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9c9bd936dd799f33c9b2e068d07066d1">isFaulted</a> () const</td></tr>
+<tr class="memdesc:a9c9bd936dd799f33c9b2e068d07066d1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether the supervisor is currently in <span class="tt">FAULT_LOCKOUT</span>.  <br /></td></tr>
 <tr class="memitem:a1cc9d24dc5258288dbe87553aa6d5b7c" id="r_a1cc9d24dc5258288dbe87553aa6d5b7c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1cc9d24dc5258288dbe87553aa6d5b7c">seedMinValidTimestamp</a> (time_t minTimestamp)</td></tr>
+<tr class="memdesc:a1cc9d24dc5258288dbe87553aa6d5b7c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Seed the minimum plausible wall-clock floor from persisted ledger history at boot.  <br /></td></tr>
 <tr class="memitem:a286231ead556f53f952f3c360583aedb" id="r_a286231ead556f53f952f3c360583aedb"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a286231ead556f53f952f3c360583aedb">isClockJumpLatched</a> () const</td></tr>
+<tr class="memdesc:a286231ead556f53f952f3c360583aedb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether a wall-clock jump lockout is currently latched.  <br /></td></tr>
 <tr class="memitem:ae90f3a8683a248a6d6a72de70cb64357" id="r_ae90f3a8683a248a6d6a72de70cb64357"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae90f3a8683a248a6d6a72de70cb64357">hasSeenClock</a> () const</td></tr>
+<tr class="memdesc:ae90f3a8683a248a6d6a72de70cb64357"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether the supervisor has observed a plausible wall-clock timestamp since boot.  <br /></td></tr>
 <tr class="memitem:acdb7789da45fc9f9d286ca3b98d78e00" id="r_acdb7789da45fc9f9d286ca3b98d78e00"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structClockSyncResult.html">ClockSyncResult</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acdb7789da45fc9f9d286ca3b98d78e00">syncClock</a> (time_t now)</td></tr>
+<tr class="memdesc:acdb7789da45fc9f9d286ca3b98d78e00"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compare current wall clock against monotonic uptime to detect drift or jumps.  <br /></td></tr>
 <tr class="memitem:af2cbcb916e29e0d6bab8132473b8ea68" id="r_af2cbcb916e29e0d6bab8132473b8ea68"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af2cbcb916e29e0d6bab8132473b8ea68">acknowledgeClockJump</a> (time_t newReferenceTimestamp)</td></tr>
+<tr class="memdesc:af2cbcb916e29e0d6bab8132473b8ea68"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clear a latched clock jump after explicit user/client acknowledgment.  <br /></td></tr>
 <tr class="memitem:a876a8edd8c133de4075505bd0d20261a" id="r_a876a8edd8c133de4075505bd0d20261a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structSafetyDecision.html">SafetyDecision</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a876a8edd8c133de4075505bd0d20261a">evaluateBolus</a> (float amountUnits, time_t requestTimestamp)</td></tr>
+<tr class="memdesc:a876a8edd8c133de4075505bd0d20261a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Evaluate whether a user or AID bolus request is safe to execute.  <br /></td></tr>
 <tr class="memitem:a318615cdfbc5b7e0a0f468b726276c4a" id="r_a318615cdfbc5b7e0a0f468b726276c4a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structSafetyDecision.html">SafetyDecision</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a318615cdfbc5b7e0a0f468b726276c4a">evaluateBasalMicroBolus</a> (float amountUnits, time_t now)</td></tr>
+<tr class="memdesc:a318615cdfbc5b7e0a0f468b726276c4a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Evaluate whether a scheduled basal micro-bolus is safe to execute.  <br /></td></tr>
 <tr class="memitem:a73e7da41735ad017882a415f1b975972" id="r_a73e7da41735ad017882a415f1b975972"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structSafetyDecision.html">SafetyDecision</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a73e7da41735ad017882a415f1b975972">evaluateTempBasal</a> (float rateUph, uint16_t durationMinutes, time_t now)</td></tr>
+<tr class="memdesc:a73e7da41735ad017882a415f1b975972"><td class="mdescLeft">&#160;</td><td class="mdescRight">Evaluate whether a temporary basal rate request is safe to start.  <br /></td></tr>
 <tr class="memitem:a760b76030ce424f64c03bb95d0c327b4" id="r_a760b76030ce424f64c03bb95d0c327b4"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structSafetyDecision.html">SafetyDecision</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a760b76030ce424f64c03bb95d0c327b4">evaluateBasalProfile</a> (const <a class="el" href="structBasalProfile.html">BasalProfile</a> &amp;profile) const</td></tr>
+<tr class="memdesc:a760b76030ce424f64c03bb95d0c327b4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Validate a candidate 24-hour basal profile against safety limits.  <br /></td></tr>
 <tr class="memitem:add1ff57f92686357bdf869a6d17dab5a" id="r_add1ff57f92686357bdf869a6d17dab5a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structSafetyDecision.html">SafetyDecision</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#add1ff57f92686357bdf869a6d17dab5a">evaluatePrime</a> () const</td></tr>
+<tr class="memdesc:add1ff57f92686357bdf869a6d17dab5a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Evaluate whether a prime command is permitted in the current state.  <br /></td></tr>
 <tr class="memitem:ac026dd111071dc32575c51c334b243a1" id="r_ac026dd111071dc32575c51c334b243a1"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structSafetyDecision.html">SafetyDecision</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac026dd111071dc32575c51c334b243a1">evaluateRetract</a> () const</td></tr>
+<tr class="memdesc:ac026dd111071dc32575c51c334b243a1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Evaluate whether a plunger retract command is permitted in the current state.  <br /></td></tr>
 <tr class="memitem:a77e33e7049b0c6dc632fe1dbe874b4c1" id="r_a77e33e7049b0c6dc632fe1dbe874b4c1"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structSafetyDecision.html">SafetyDecision</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a77e33e7049b0c6dc632fe1dbe874b4c1">evaluateStop</a> () const</td></tr>
+<tr class="memdesc:a77e33e7049b0c6dc632fe1dbe874b4c1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Evaluate whether a stop command is permitted (always allowed as a safety-critical abort).  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-methods" class="groupheader"><a id="pri-methods" name="pri-methods"></a>
 Private Member Functions</h2></td></tr>
@@ -176,7 +206,9 @@ Static Private Attributes</h2></td></tr>
 <tr class="memitem:ae08147f0c5844b3d93829eb4c95e7306" id="r_ae08147f0c5844b3d93829eb4c95e7306"><td class="memItemLeft" align="right" valign="top">static constexpr time_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae08147f0c5844b3d93829eb4c95e7306">MIN_PLAUSIBLE_EPOCH</a></td></tr>
 <tr class="memitem:a0cd6d519a338ed251ab18b3c56f63ca3" id="r_a0cd6d519a338ed251ab18b3c56f63ca3"><td class="memItemLeft" align="right" valign="top">static constexpr float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0cd6d519a338ed251ab18b3c56f63ca3">VOLUME_EPSILON_U</a> = 1e-4f</td></tr>
 </table>
-<a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>Class C delivery safety gatekeeper enforcing limits, interlocks, and clock monotonicity. </p>
+</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="aa7d2333c8731cdc5d6587e6ee528d669" name="aa7d2333c8731cdc5d6587e6ee528d669"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aa7d2333c8731cdc5d6587e6ee528d669">&#9670;&#160;</a></span>SafetySupervisor()</h2>
 
@@ -196,6 +228,15 @@ Static Private Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Construct a <a class="el" href="classSafetySupervisor.html" title="Class C delivery safety gatekeeper enforcing limits, interlocks, and clock monotonicity.">SafetySupervisor</a> bound to a clock and delivery ledger. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">clock</td><td>Wall-clock and monotonic uptime provider. </td></tr>
+    <tr><td class="paramname">ledger</td><td>Persistent delivery ledger queried for cumulative hourly delivery. </td></tr>
+  </table>
+  </dd>
+</dl>
+
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
@@ -213,6 +254,15 @@ Static Private Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Clear a latched clock jump after explicit user/client acknowledgment. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">newReferenceTimestamp</td><td>Trusted UTC wall-clock timestamp to anchor future checks. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>True if the timestamp is plausible and the latch was cleared, false otherwise. </dd></dl>
 
 </div>
 </div>
@@ -246,11 +296,11 @@ Here is the caller graph for this function:</div>
 <area shape="rect" title=" " alt="" coords="652,75,867,119"/>
 <area shape="rect" href="classSafetySupervisor.html#a97b0887ad9726d8ffec51a10393459cd" title=" " alt="" coords="367,40,604,85"/>
 <area shape="poly" title=" " alt="" coords="634,82,605,80,605,75,639,81"/>
-<area shape="rect" href="classSafetySupervisor.html#a73e7da41735ad017882a415f1b975972" title=" " alt="" coords="387,109,584,154"/>
+<area shape="rect" href="classSafetySupervisor.html#a73e7da41735ad017882a415f1b975972" title="Evaluate whether a temporary basal rate request is safe to start." alt="" coords="387,109,584,154"/>
 <area shape="poly" title=" " alt="" coords="639,112,585,122,584,117,634,113"/>
-<area shape="rect" href="classSafetySupervisor.html#a318615cdfbc5b7e0a0f468b726276c4a" title=" " alt="" coords="122,5,319,50"/>
+<area shape="rect" href="classSafetySupervisor.html#a318615cdfbc5b7e0a0f468b726276c4a" title="Evaluate whether a scheduled basal micro&#45;bolus is safe to execute." alt="" coords="122,5,319,50"/>
 <area shape="poly" title=" " alt="" coords="349,45,320,43,319,38,354,44"/>
-<area shape="rect" href="classSafetySupervisor.html#a876a8edd8c133de4075505bd0d20261a" title=" " alt="" coords="122,75,319,119"/>
+<area shape="rect" href="classSafetySupervisor.html#a876a8edd8c133de4075505bd0d20261a" title="Evaluate whether a user or AID bolus request is safe to execute." alt="" coords="122,75,319,119"/>
 <area shape="poly" title=" " alt="" coords="349,80,320,87,319,81,354,79"/>
 <area shape="rect" href="tst__SafetySupervisor_8cpp.html#a09bdfc006ed63565ecd873b10673e2dd" title=" " alt="" coords="5,83,74,111"/>
 <area shape="poly" title=" " alt="" coords="104,98,75,100,74,94,108,96"/>
@@ -291,9 +341,9 @@ Here is the caller graph for this function:</div>
 <div class="center"><img src="classSafetySupervisor_a97b0887ad9726d8ffec51a10393459cd_icgraph.png" border="0" usemap="#aclassSafetySupervisor_a97b0887ad9726d8ffec51a10393459cd_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassSafetySupervisor_a97b0887ad9726d8ffec51a10393459cd_icgraph" id="aclassSafetySupervisor_a97b0887ad9726d8ffec51a10393459cd_icgraph">
 <area shape="rect" title=" " alt="" coords="367,40,604,85"/>
-<area shape="rect" href="classSafetySupervisor.html#a318615cdfbc5b7e0a0f468b726276c4a" title=" " alt="" coords="122,5,319,50"/>
+<area shape="rect" href="classSafetySupervisor.html#a318615cdfbc5b7e0a0f468b726276c4a" title="Evaluate whether a scheduled basal micro&#45;bolus is safe to execute." alt="" coords="122,5,319,50"/>
 <area shape="poly" title=" " alt="" coords="349,45,320,43,319,38,354,45"/>
-<area shape="rect" href="classSafetySupervisor.html#a876a8edd8c133de4075505bd0d20261a" title=" " alt="" coords="122,75,319,119"/>
+<area shape="rect" href="classSafetySupervisor.html#a876a8edd8c133de4075505bd0d20261a" title="Evaluate whether a user or AID bolus request is safe to execute." alt="" coords="122,75,319,119"/>
 <area shape="poly" title=" " alt="" coords="354,80,320,87,319,81,349,80"/>
 <area shape="rect" href="tst__SafetySupervisor_8cpp.html#a09bdfc006ed63565ecd873b10673e2dd" title=" " alt="" coords="5,83,74,111"/>
 <area shape="poly" title=" " alt="" coords="103,98,75,100,74,94,108,96"/>
@@ -334,9 +384,9 @@ Here is the caller graph for this function:</div>
 <div class="center"><img src="classSafetySupervisor_ae824f463f3c6e9c0022bccc1839fcf15_icgraph.png" border="0" usemap="#aclassSafetySupervisor_ae824f463f3c6e9c0022bccc1839fcf15_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassSafetySupervisor_ae824f463f3c6e9c0022bccc1839fcf15_icgraph" id="aclassSafetySupervisor_ae824f463f3c6e9c0022bccc1839fcf15_icgraph">
 <area shape="rect" title=" " alt="" coords="367,40,620,85"/>
-<area shape="rect" href="classSafetySupervisor.html#a318615cdfbc5b7e0a0f468b726276c4a" title=" " alt="" coords="122,5,319,50"/>
+<area shape="rect" href="classSafetySupervisor.html#a318615cdfbc5b7e0a0f468b726276c4a" title="Evaluate whether a scheduled basal micro&#45;bolus is safe to execute." alt="" coords="122,5,319,50"/>
 <area shape="poly" title=" " alt="" coords="349,44,320,43,320,38,354,44"/>
-<area shape="rect" href="classSafetySupervisor.html#a876a8edd8c133de4075505bd0d20261a" title=" " alt="" coords="122,75,319,119"/>
+<area shape="rect" href="classSafetySupervisor.html#a876a8edd8c133de4075505bd0d20261a" title="Evaluate whether a user or AID bolus request is safe to execute." alt="" coords="122,75,319,119"/>
 <area shape="poly" title=" " alt="" coords="354,80,320,87,319,82,349,81"/>
 <area shape="rect" href="tst__SafetySupervisor_8cpp.html#a09bdfc006ed63565ecd873b10673e2dd" title=" " alt="" coords="5,83,74,111"/>
 <area shape="poly" title=" " alt="" coords="103,98,75,100,74,94,108,96"/>
@@ -364,6 +414,16 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
+<p>Evaluate whether a scheduled basal micro-bolus is safe to execute. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">amountUnits</td><td>Requested basal micro-bolus volume in Units. </td></tr>
+    <tr><td class="paramname">now</td><td>Current UTC wall-clock timestamp in seconds. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><span class="tt"><a class="el" href="structSafetyDecision.html">SafetyDecision</a></span> allowing or rejecting delivery. </dd></dl>
+
 </div>
 </div>
 <a id="a760b76030ce424f64c03bb95d0c327b4" name="a760b76030ce424f64c03bb95d0c327b4"></a>
@@ -380,6 +440,15 @@ Here is the caller graph for this function:</div>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Validate a candidate 24-hour basal profile against safety limits. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">profile</td><td>Basal profile to validate. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><span class="tt"><a class="el" href="structSafetyDecision.html">SafetyDecision</a></span> allowing or rejecting the profile. </dd></dl>
 
 </div>
 </div>
@@ -401,12 +470,22 @@ Here is the caller graph for this function:</div>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Evaluate whether a user or AID bolus request is safe to execute. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">amountUnits</td><td>Requested bolus volume in Units. </td></tr>
+    <tr><td class="paramname">requestTimestamp</td><td>Timestamp associated with the request. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><span class="tt"><a class="el" href="structSafetyDecision.html">SafetyDecision</a></span> allowing or rejecting delivery with a specific <span class="tt">SafetyRejectionReason</span>. </dd></dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classSafetySupervisor_a876a8edd8c133de4075505bd0d20261a_icgraph.png" border="0" usemap="#aclassSafetySupervisor_a876a8edd8c133de4075505bd0d20261a_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassSafetySupervisor_a876a8edd8c133de4075505bd0d20261a_icgraph" id="aclassSafetySupervisor_a876a8edd8c133de4075505bd0d20261a_icgraph">
-<area shape="rect" title=" " alt="" coords="122,5,319,50"/>
+<area shape="rect" title="Evaluate whether a user or AID bolus request is safe to execute." alt="" coords="122,5,319,50"/>
 <area shape="rect" href="tst__SafetySupervisor_8cpp.html#a09bdfc006ed63565ecd873b10673e2dd" title=" " alt="" coords="5,14,74,42"/>
 <area shape="poly" title=" " alt="" coords="103,28,75,30,74,25,108,27"/>
 </map>
@@ -429,6 +508,9 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
+<p>Evaluate whether a prime command is permitted in the current state. </p>
+<dl class="section return"><dt>Returns</dt><dd><span class="tt"><a class="el" href="structSafetyDecision.html">SafetyDecision</a></span> allowing or rejecting the prime command. </dd></dl>
+
 </div>
 </div>
 <a id="ac026dd111071dc32575c51c334b243a1" name="ac026dd111071dc32575c51c334b243a1"></a>
@@ -446,6 +528,9 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
+<p>Evaluate whether a plunger retract command is permitted in the current state. </p>
+<dl class="section return"><dt>Returns</dt><dd><span class="tt"><a class="el" href="structSafetyDecision.html">SafetyDecision</a></span> allowing or rejecting the retract command. </dd></dl>
+
 </div>
 </div>
 <a id="a77e33e7049b0c6dc632fe1dbe874b4c1" name="a77e33e7049b0c6dc632fe1dbe874b4c1"></a>
@@ -462,6 +547,9 @@ Here is the caller graph for this function:</div>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Evaluate whether a stop command is permitted (always allowed as a safety-critical abort). </p>
+<dl class="section return"><dt>Returns</dt><dd><span class="tt"><a class="el" href="structSafetyDecision.html">SafetyDecision</a></span> allowing the stop command. </dd></dl>
 
 </div>
 </div>
@@ -489,6 +577,17 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
+<p>Evaluate whether a temporary basal rate request is safe to start. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">rateUph</td><td>Requested temporary basal rate in U/h. </td></tr>
+    <tr><td class="paramname">durationMinutes</td><td>Requested duration in minutes. </td></tr>
+    <tr><td class="paramname">now</td><td>Current UTC wall-clock timestamp in seconds. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><span class="tt"><a class="el" href="structSafetyDecision.html">SafetyDecision</a></span> allowing or rejecting the TBR request. </dd></dl>
+
 </div>
 </div>
 <a id="af90be5dfa4e05f95fec53eca71c7d93e" name="af90be5dfa4e05f95fec53eca71c7d93e"></a>
@@ -513,6 +612,9 @@ Here is the caller graph for this function:</div>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Return the current pump operational mode. </p>
+<dl class="section return"><dt>Returns</dt><dd>Active <span class="tt"><a class="el" href="SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aa">PumpActiveMode</a></span>. </dd></dl>
 
 </div>
 </div>
@@ -539,6 +641,9 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
+<p>Return the currently enforced safety limits. </p>
+<dl class="section return"><dt>Returns</dt><dd>Const reference to the active <span class="tt"><a class="el" href="structSafetyLimits.html">SafetyLimits</a></span>. </dd></dl>
+
 </div>
 </div>
 <a id="aea7fde4e4a10ce790920c53f8fb28091" name="aea7fde4e4a10ce790920c53f8fb28091"></a>
@@ -563,6 +668,9 @@ Here is the caller graph for this function:</div>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Return the last reported reservoir volume in Units. </p>
+<dl class="section return"><dt>Returns</dt><dd>Remaining insulin in Units. </dd></dl>
 
 </div>
 </div>
@@ -589,6 +697,9 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
+<p>Check whether the supervisor has observed a plausible wall-clock timestamp since boot. </p>
+<dl class="section return"><dt>Returns</dt><dd>True if a valid clock reference has been established, false otherwise. </dd></dl>
+
 </div>
 </div>
 <a id="a286231ead556f53f952f3c360583aedb" name="a286231ead556f53f952f3c360583aedb"></a>
@@ -613,6 +724,9 @@ Here is the caller graph for this function:</div>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Check whether a wall-clock jump lockout is currently latched. </p>
+<dl class="section return"><dt>Returns</dt><dd>True if a clock jump is latched and awaiting acknowledgment, false otherwise. </dd></dl>
 
 </div>
 </div>
@@ -639,6 +753,9 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
+<p>Check whether the supervisor is currently in <span class="tt">FAULT_LOCKOUT</span>. </p>
+<dl class="section return"><dt>Returns</dt><dd>True if faulted, false otherwise. </dd></dl>
+
 </div>
 </div>
 <a id="a4fa3ef6ca1502a0402a574efe6a59586" name="a4fa3ef6ca1502a0402a574efe6a59586"></a>
@@ -663,6 +780,9 @@ Here is the caller graph for this function:</div>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Check whether the pump is currently primed. </p>
+<dl class="section return"><dt>Returns</dt><dd>True if primed, false otherwise. </dd></dl>
 
 </div>
 </div>
@@ -689,6 +809,9 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
+<p>Check whether a reservoir is currently attached. </p>
+<dl class="section return"><dt>Returns</dt><dd>True if attached, false otherwise. </dd></dl>
+
 </div>
 </div>
 <a id="a87b8faaa72d4c07c043e529ecdc4e4e0" name="a87b8faaa72d4c07c043e529ecdc4e4e0"></a>
@@ -713,6 +836,9 @@ Here is the caller graph for this function:</div>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Check whether the reservoir volume reading is known. </p>
+<dl class="section return"><dt>Returns</dt><dd>True if the reservoir level is valid, false otherwise. </dd></dl>
 
 </div>
 </div>
@@ -739,6 +865,9 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
+<p>Check whether USB VBUS is currently connected. </p>
+<dl class="section return"><dt>Returns</dt><dd>True if USB is connected, false otherwise. </dd></dl>
+
 </div>
 </div>
 <a id="a1cc9d24dc5258288dbe87553aa6d5b7c" name="a1cc9d24dc5258288dbe87553aa6d5b7c"></a>
@@ -755,6 +884,14 @@ Here is the caller graph for this function:</div>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Seed the minimum plausible wall-clock floor from persisted ledger history at boot. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">minTimestamp</td><td>Newest persisted delivery timestamp in UTC seconds. </td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>
@@ -773,6 +910,14 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
+<p>Update the active pump operational mode. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">mode</td><td>New <span class="tt"><a class="el" href="SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aa">PumpActiveMode</a></span>. </td></tr>
+  </table>
+  </dd>
+</dl>
+
 </div>
 </div>
 <a id="a4fdd1febcdc00ca13ff6f690c0b3e30d" name="a4fdd1febcdc00ca13ff6f690c0b3e30d"></a>
@@ -789,6 +934,14 @@ Here is the caller graph for this function:</div>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Enter or clear the fatal fault lockout state. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">faulted</td><td>True to latch <span class="tt">FAULT_LOCKOUT</span>, false to return to <span class="tt">IDLE</span>. </td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>
@@ -807,6 +960,15 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
+<p>Validate and apply updated therapy safety limits. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">limits</td><td>Candidate safety limits checked against compile-time <span class="tt">HARD_MAX_*</span> ceilings. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>True if limits are valid and applied, false otherwise. </dd></dl>
+
 </div>
 </div>
 <a id="a940dca224f9076abcd6220ec925f8d32" name="a940dca224f9076abcd6220ec925f8d32"></a>
@@ -823,12 +985,20 @@ Here is the caller graph for this function:</div>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Update whether the infusion set / reservoir is primed. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">primed</td><td>True if primed and ready for therapy, false otherwise. </td></tr>
+  </table>
+  </dd>
+</dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classSafetySupervisor_a940dca224f9076abcd6220ec925f8d32_icgraph.png" border="0" usemap="#aclassSafetySupervisor_a940dca224f9076abcd6220ec925f8d32_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassSafetySupervisor_a940dca224f9076abcd6220ec925f8d32_icgraph" id="aclassSafetySupervisor_a940dca224f9076abcd6220ec925f8d32_icgraph">
-<area shape="rect" title=" " alt="" coords="122,5,328,33"/>
+<area shape="rect" title="Update whether the infusion set / reservoir is primed." alt="" coords="122,5,328,33"/>
 <area shape="rect" href="tst__SafetySupervisor_8cpp.html#a09bdfc006ed63565ecd873b10673e2dd" title=" " alt="" coords="5,5,74,33"/>
 <area shape="poly" title=" " alt="" coords="104,20,74,22,74,17,109,19"/>
 </map>
@@ -859,12 +1029,22 @@ Here is the caller graph for this function:</div>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Update the cached reservoir attachment and volume measurement state. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">attached</td><td>True if a reservoir is physically attached. </td></tr>
+    <tr><td class="paramname">levelKnown</td><td>True if the reservoir volume reading is valid. </td></tr>
+    <tr><td class="paramname">levelUnits</td><td>Measured remaining insulin in Units. </td></tr>
+  </table>
+  </dd>
+</dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classSafetySupervisor_ac000511a54261f29503a72f3b1474106_icgraph.png" border="0" usemap="#aclassSafetySupervisor_ac000511a54261f29503a72f3b1474106_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassSafetySupervisor_ac000511a54261f29503a72f3b1474106_icgraph" id="aclassSafetySupervisor_ac000511a54261f29503a72f3b1474106_icgraph">
-<area shape="rect" title=" " alt="" coords="122,5,344,50"/>
+<area shape="rect" title="Update the cached reservoir attachment and volume measurement state." alt="" coords="122,5,344,50"/>
 <area shape="rect" href="tst__SafetySupervisor_8cpp.html#a09bdfc006ed63565ecd873b10673e2dd" title=" " alt="" coords="5,14,74,42"/>
 <area shape="poly" title=" " alt="" coords="104,28,74,30,74,25,109,27"/>
 </map>
@@ -887,6 +1067,14 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
+<p>Update the USB-C wear-interlock connection state. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">connected</td><td>True when USB VBUS is present (blocks therapy), false when disconnected. </td></tr>
+  </table>
+  </dd>
+</dl>
+
 </div>
 </div>
 <a id="acdb7789da45fc9f9d286ca3b98d78e00" name="acdb7789da45fc9f9d286ca3b98d78e00"></a>
@@ -903,21 +1091,30 @@ Here is the caller graph for this function:</div>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Compare current wall clock against monotonic uptime to detect drift or jumps. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">now</td><td>Current UTC wall-clock timestamp in seconds. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><span class="tt"><a class="el" href="structClockSyncResult.html">ClockSyncResult</a></span> indicating whether a jump was latched and any timestamp shift delta in seconds. </dd></dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classSafetySupervisor_acdb7789da45fc9f9d286ca3b98d78e00_icgraph.png" border="0" usemap="#aclassSafetySupervisor_acdb7789da45fc9f9d286ca3b98d78e00_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassSafetySupervisor_acdb7789da45fc9f9d286ca3b98d78e00_icgraph" id="aclassSafetySupervisor_acdb7789da45fc9f9d286ca3b98d78e00_icgraph">
-<area shape="rect" title=" " alt="" coords="915,83,1121,111"/>
+<area shape="rect" title="Compare current wall clock against monotonic uptime to detect drift or jumps." alt="" coords="915,83,1121,111"/>
 <area shape="rect" href="classSafetySupervisor.html#a6281ff59e8abbf70c2c74eec2166c28f" title=" " alt="" coords="652,75,867,119"/>
 <area shape="poly" title=" " alt="" coords="897,97,867,100,867,94,902,97"/>
 <area shape="rect" href="classSafetySupervisor.html#a97b0887ad9726d8ffec51a10393459cd" title=" " alt="" coords="367,40,604,85"/>
 <area shape="poly" title=" " alt="" coords="634,82,605,80,605,75,639,81"/>
-<area shape="rect" href="classSafetySupervisor.html#a73e7da41735ad017882a415f1b975972" title=" " alt="" coords="387,109,584,154"/>
+<area shape="rect" href="classSafetySupervisor.html#a73e7da41735ad017882a415f1b975972" title="Evaluate whether a temporary basal rate request is safe to start." alt="" coords="387,109,584,154"/>
 <area shape="poly" title=" " alt="" coords="639,112,585,122,584,117,634,113"/>
-<area shape="rect" href="classSafetySupervisor.html#a318615cdfbc5b7e0a0f468b726276c4a" title=" " alt="" coords="122,5,319,50"/>
+<area shape="rect" href="classSafetySupervisor.html#a318615cdfbc5b7e0a0f468b726276c4a" title="Evaluate whether a scheduled basal micro&#45;bolus is safe to execute." alt="" coords="122,5,319,50"/>
 <area shape="poly" title=" " alt="" coords="349,45,320,43,319,38,354,44"/>
-<area shape="rect" href="classSafetySupervisor.html#a876a8edd8c133de4075505bd0d20261a" title=" " alt="" coords="122,75,319,119"/>
+<area shape="rect" href="classSafetySupervisor.html#a876a8edd8c133de4075505bd0d20261a" title="Evaluate whether a user or AID bolus request is safe to execute." alt="" coords="122,75,319,119"/>
 <area shape="poly" title=" " alt="" coords="349,80,320,87,319,81,354,79"/>
 <area shape="rect" href="tst__SafetySupervisor_8cpp.html#a09bdfc006ed63565ecd873b10673e2dd" title=" " alt="" coords="5,83,74,111"/>
 <area shape="poly" title=" " alt="" coords="104,98,75,100,74,94,108,96"/>

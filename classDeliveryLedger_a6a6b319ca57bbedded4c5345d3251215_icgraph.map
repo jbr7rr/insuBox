@@ -1,5 +1,5 @@
 <map id="DeliveryLedger::getDeliveredWithinWindow" name="DeliveryLedger::getDeliveredWithinWindow">
-<area shape="rect" id="Node000001" title=" " alt="" coords="107,153,319,198"/>
+<area shape="rect" id="Node000001" title="Compute a conservative delivery sum over retained ledger records within a trailing window for safety ..." alt="" coords="107,153,319,198"/>
 <area shape="rect" id="Node000002" href="$tst__DeliveryLedger_8cpp.html#ab82b230889ff2473c374672f08231b99" title=" " alt="" coords="5,5,59,33"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="172,144,49,36,50,31,177,141"/>
 <area shape="rect" id="Node000003" href="$tst__DeliveryLedger_8cpp.html#a26d923842d65a1ccaf2a5fc69945ef4d" title=" " alt="" coords="5,57,59,85"/>

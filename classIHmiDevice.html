@@ -101,7 +101,7 @@ Inheritance diagram for IHmiDevice:</div>
 <area shape="rect" title=" " alt="" coords="98,5,196,33"/>
 <area shape="rect" href="classMockHmiDevice.html" title=" " alt="" coords="5,81,134,109"/>
 <area shape="poly" title=" " alt="" coords="125,43,85,83,82,78,119,45"/>
-<area shape="rect" href="classVirtualHmiDevice.html" title=" " alt="" coords="157,81,294,109"/>
+<area shape="rect" href="classVirtualHmiDevice.html" title="Simulated HMI device used on native_sim and non&#45;display builds." alt="" coords="157,81,294,109"/>
 <area shape="poly" title=" " alt="" coords="173,41,214,81,209,80,171,46"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
@@ -109,7 +109,9 @@ Inheritance diagram for IHmiDevice:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:aba5447a1fa26a32c38eb88af6e9d93b2" id="r_aba5447a1fa26a32c38eb88af6e9d93b2"><td class="memItemLeft" align="right" valign="top">virtual&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aba5447a1fa26a32c38eb88af6e9d93b2">~IHmiDevice</a> ()=default</td></tr>
+<tr class="memdesc:aba5447a1fa26a32c38eb88af6e9d93b2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Virtual destructor.  <br /></td></tr>
 <tr class="memitem:ae48db2570c06903e96e7570903a9b09e" id="r_ae48db2570c06903e96e7570903a9b09e"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae48db2570c06903e96e7570903a9b09e">init</a> ()=0</td></tr>
+<tr class="memdesc:ae48db2570c06903e96e7570903a9b09e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initialize the HMI display and input hardware.  <br /></td></tr>
 <tr class="memitem:a105efc905a90fb3f8e25966ad036fef8" id="r_a105efc905a90fb3f8e25966ad036fef8"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a105efc905a90fb3f8e25966ad036fef8">onUserBtPairingRequest</a> (struct bt_conn *conn, uint32_t passkey)=0</td></tr>
 <tr class="memdesc:a105efc905a90fb3f8e25966ad036fef8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle the pairing request from the BLE stack.  <br /></td></tr>
 <tr class="memitem:a35418f609b548ab859024be1043b79cd" id="r_a35418f609b548ab859024be1043b79cd"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a35418f609b548ab859024be1043b79cd">onBtBluetoothStateChanged</a> (struct bt_conn *conn, <a class="el" href="BLEComm_8h.html#aa971fd9e627491cdc6e9026e0afbd2ec">BtState</a> state)=0</td></tr>
@@ -141,6 +143,8 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Virtual destructor. </p>
+
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
@@ -167,13 +171,15 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Initialize the HMI display and input hardware. </p>
+
 <p>Implemented in <a class="el" href="classVirtualHmiDevice.html#a18a2485a3dc3e60f1651baec77a9e7bc">VirtualHmiDevice</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classIHmiDevice_ae48db2570c06903e96e7570903a9b09e_icgraph.png" border="0" usemap="#aclassIHmiDevice_ae48db2570c06903e96e7570903a9b09e_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassIHmiDevice_ae48db2570c06903e96e7570903a9b09e_icgraph" id="aclassIHmiDevice_ae48db2570c06903e96e7570903a9b09e_icgraph">
-<area shape="rect" title=" " alt="" coords="230,14,356,42"/>
+<area shape="rect" title="Initialize the HMI display and input hardware." alt="" coords="230,14,356,42"/>
 <area shape="rect" href="classMockHmiDevice.html#a0eb77c2a54572d8ccd15b98d8d064748" title=" " alt="" coords="5,5,182,50"/>
 <area shape="poly" title=" " alt="" coords="212,28,182,30,182,25,217,27"/>
 </map>

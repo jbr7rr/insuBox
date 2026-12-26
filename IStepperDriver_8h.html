@@ -134,6 +134,7 @@ This graph shows which files directly or indirectly include this file:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:IStepperDriver" id="r_IStepperDriver"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classIStepperDriver.html">IStepperDriver</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Hardware abstraction interface for a stepper motor driver IC.  <a href="classIStepperDriver.html#details">More...</a><br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
 Enumerations</h2></td></tr>
@@ -152,6 +153,7 @@ Enumerations</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a4e28e55b2fc1ca02712d7fc17d662243" id="r_a4e28e55b2fc1ca02712d7fc17d662243"><td class="memItemLeft" align="right" valign="top">constexpr uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4e28e55b2fc1ca02712d7fc17d662243">microstepDivisor</a> (<a class="el" href="#adce571876d817ee309d07e335590a0ac">MicrostepMode</a> mode)</td></tr>
+<tr class="memdesc:a4e28e55b2fc1ca02712d7fc17d662243"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the microstepping divisor corresponding to a <span class="tt"><a class="el" href="#adce571876d817ee309d07e335590a0ac">MicrostepMode</a></span>.  <br /></td></tr>
 </table>
 <a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Enumeration Type Documentation</h2>
 <a id="adce571876d817ee309d07e335590a0ac" name="adce571876d817ee309d07e335590a0ac"></a>
@@ -208,6 +210,15 @@ Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Return the microstepping divisor corresponding to a <span class="tt"><a class="el" href="#adce571876d817ee309d07e335590a0ac">MicrostepMode</a></span>. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">mode</td><td>Microstepping mode enum value. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Divisor (1..32), or 0 for an unknown mode. </dd></dl>
 
 </div>
 </div>

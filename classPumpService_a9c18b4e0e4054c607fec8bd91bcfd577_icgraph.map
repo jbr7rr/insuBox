@@ -2,6 +2,6 @@
 <area shape="rect" id="Node000001" title=" " alt="" coords="521,5,758,33"/>
 <area shape="rect" id="Node000002" href="$classPumpService.html#aa8227398ebcf8d9f6a9678e813a74c55" title=" " alt="" coords="253,5,473,33"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="503,19,473,22,473,17,508,19"/>
-<area shape="rect" id="Node000003" href="$classPumpService.html#a33cc35e03bdb322ff61e0748674319f5" title=" " alt="" coords="5,5,205,33"/>
+<area shape="rect" id="Node000003" href="$classPumpService.html#a33cc35e03bdb322ff61e0748674319f5" title="Construct PumpService with all dependencies explicitly injected." alt="" coords="5,5,205,33"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="234,19,205,22,205,17,240,19"/>
 </map>

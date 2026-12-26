@@ -99,7 +99,7 @@ Inheritance diagram for Drv8428Driver:</div>
 <div class="center"><img src="classDrv8428Driver__inherit__graph.png" border="0" usemap="#aDrv8428Driver_inherit__map" loading="lazy" alt="Inheritance graph"/></div>
 <map name="aDrv8428Driver_inherit__map" id="aDrv8428Driver_inherit__map">
 <area shape="rect" title=" " alt="" coords="5,81,122,109"/>
-<area shape="rect" href="classIStepperDriver.html" title=" " alt="" coords="6,5,121,33"/>
+<area shape="rect" href="classIStepperDriver.html" title="Hardware abstraction interface for a stepper motor driver IC." alt="" coords="6,5,121,33"/>
 <area shape="poly" title=" " alt="" coords="65,47,66,81,61,80,62,51"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
@@ -111,7 +111,7 @@ Collaboration diagram for Drv8428Driver:</div>
 <area shape="rect" title=" " alt="" coords="74,106,190,134"/>
 <area shape="rect" href="structDrv8428Driver_1_1FaultCallback.html" title=" " alt="" coords="27,207,238,234"/>
 <area shape="poly" title=" " alt="" coords="101,142,93,159,90,170,93,182,101,194,113,206,108,206,97,197,88,184,84,170,88,157,98,146"/>
-<area shape="rect" href="classIStepperDriver.html" title=" " alt="" coords="5,5,121,33"/>
+<area shape="rect" href="classIStepperDriver.html" title="Hardware abstraction interface for a stepper motor driver IC." alt="" coords="5,5,121,33"/>
 <area shape="poly" title=" " alt="" coords="82,43,126,105,120,106,80,48"/>
 <area shape="rect" href="structDrv8428Config.html" title=" " alt="" coords="144,5,262,33"/>
 <area shape="poly" title=" " alt="" coords="187,43,144,107,140,104,183,47"/>
@@ -132,16 +132,26 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a341b957332488f3b3b9cee9bba051f8d" id="r_a341b957332488f3b3b9cee9bba051f8d"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a341b957332488f3b3b9cee9bba051f8d">Drv8428Driver</a> (const <a class="el" href="structDrv8428Config.html">Drv8428Config</a> &amp;config, <a class="el" href="#a10a040abfa80ab9f8c3f389998452f7c">FaultHandler</a> onFault, void *ctx)</td></tr>
 <tr class="memitem:a914c338fd49033fa564ae83afb921c21" id="r_a914c338fd49033fa564ae83afb921c21"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a914c338fd49033fa564ae83afb921c21">~Drv8428Driver</a> () override</td></tr>
 <tr class="memitem:a84a72039b7b847657de64be081010927" id="r_a84a72039b7b847657de64be081010927"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a84a72039b7b847657de64be081010927">setMicrostep</a> (<a class="el" href="IStepperDriver_8h.html#adce571876d817ee309d07e335590a0ac">MicrostepMode</a> mode) override</td></tr>
+<tr class="memdesc:a84a72039b7b847657de64be081010927"><td class="mdescLeft">&#160;</td><td class="mdescRight">Configure the driver microstepping resolution.  <br /></td></tr>
 <tr class="memitem:a07c6471d7a7704c607b0571dd457c2c8" id="r_a07c6471d7a7704c607b0571dd457c2c8"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a07c6471d7a7704c607b0571dd457c2c8">setSleep</a> (bool sleeping) override</td></tr>
+<tr class="memdesc:a07c6471d7a7704c607b0571dd457c2c8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enter or exit driver low-power sleep mode (<span class="tt">nSLEEP</span>).  <br /></td></tr>
 <tr class="memitem:a68583acb374930d372ad7411c5f7e807" id="r_a68583acb374930d372ad7411c5f7e807"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a68583acb374930d372ad7411c5f7e807">setEnable</a> (bool enabled) override</td></tr>
+<tr class="memdesc:a68583acb374930d372ad7411c5f7e807"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enable or disable the driver H-bridge outputs.  <br /></td></tr>
 <tr class="memitem:acc8c5c198f84ea99e7c0dedfffa598f5" id="r_acc8c5c198f84ea99e7c0dedfffa598f5"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acc8c5c198f84ea99e7c0dedfffa598f5">setVrefPwm</a> (uint32_t periodNs, uint32_t pulseNs) override</td></tr>
+<tr class="memdesc:acc8c5c198f84ea99e7c0dedfffa598f5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Configure the current-regulation VREF PWM signal.  <br /></td></tr>
 <tr class="memitem:ab40a6ca0e32805f17fcfa88a4dfcf318" id="r_ab40a6ca0e32805f17fcfa88a4dfcf318"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab40a6ca0e32805f17fcfa88a4dfcf318">setDirection</a> (bool forward) override</td></tr>
+<tr class="memdesc:ab40a6ca0e32805f17fcfa88a4dfcf318"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the motor rotation direction.  <br /></td></tr>
 <tr class="memitem:afe8d589904f55a84fdbb877c5e874d1e" id="r_afe8d589904f55a84fdbb877c5e874d1e"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afe8d589904f55a84fdbb877c5e874d1e">pulseStep</a> () override</td></tr>
+<tr class="memdesc:afe8d589904f55a84fdbb877c5e874d1e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Emit a single ISR-safe step pulse to advance the motor by one step.  <br /></td></tr>
 <tr class="memitem:a0c15a9fcd1e2e522d86d8bcf26de62a1" id="r_a0c15a9fcd1e2e522d86d8bcf26de62a1"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0c15a9fcd1e2e522d86d8bcf26de62a1">enableFaultIrq</a> () override</td></tr>
+<tr class="memdesc:a0c15a9fcd1e2e522d86d8bcf26de62a1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enable the hardware <span class="tt">nFAULT</span> interrupt callback.  <br /></td></tr>
 <tr class="memitem:ab4e2a40da4e23ed2efe6d7842075932d" id="r_ab4e2a40da4e23ed2efe6d7842075932d"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab4e2a40da4e23ed2efe6d7842075932d">disableFaultIrq</a> () override</td></tr>
+<tr class="memdesc:ab4e2a40da4e23ed2efe6d7842075932d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Disable the hardware <span class="tt">nFAULT</span> interrupt callback.  <br /></td></tr>
 <tr class="memitem:a850f0fb6dd8e237a74065881d2f438ac" id="r_a850f0fb6dd8e237a74065881d2f438ac"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a850f0fb6dd8e237a74065881d2f438ac">isFaultActive</a> (bool &amp;faulted) const override</td></tr>
+<tr class="memdesc:a850f0fb6dd8e237a74065881d2f438ac"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read the current state of the hardware <span class="tt">nFAULT</span> pin.  <br /></td></tr>
 <tr class="inherit_header pub_methods_classIStepperDriver"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classIStepperDriver')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="classIStepperDriver.html">IStepperDriver</a></td></tr>
 <tr class="memitem:ab989ac64526363637bb980f8e544cb9d inherit pub_methods_classIStepperDriver" id="r_ab989ac64526363637bb980f8e544cb9d"><td class="memItemLeft" align="right" valign="top">virtual&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classIStepperDriver.html#ab989ac64526363637bb980f8e544cb9d">~IStepperDriver</a> ()=default</td></tr>
+<tr class="memdesc:ab989ac64526363637bb980f8e544cb9d inherit pub_methods_classIStepperDriver"><td class="mdescLeft">&#160;</td><td class="mdescRight">Virtual destructor.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-methods" class="groupheader"><a id="pri-methods" name="pri-methods"></a>
 Private Member Functions</h2></td></tr>
@@ -322,13 +332,16 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
+<p>Disable the hardware <span class="tt">nFAULT</span> interrupt callback. </p>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> code on failure. </dd></dl>
+
 <p>Implements <a class="el" href="classIStepperDriver.html#a0367424048fc590dc29fb0502da54fad">IStepperDriver</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classDrv8428Driver_ab4e2a40da4e23ed2efe6d7842075932d_icgraph.png" border="0" usemap="#aclassDrv8428Driver_ab4e2a40da4e23ed2efe6d7842075932d_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassDrv8428Driver_ab4e2a40da4e23ed2efe6d7842075932d_icgraph" id="aclassDrv8428Driver_ab4e2a40da4e23ed2efe6d7842075932d_icgraph">
-<area shape="rect" title=" " alt="" coords="284,5,503,33"/>
+<area shape="rect" title="Disable the hardware nFAULT interrupt callback." alt="" coords="284,5,503,33"/>
 <area shape="rect" href="classDrv8428Driver.html#a914c338fd49033fa564ae83afb921c21" title=" " alt="" coords="5,5,236,33"/>
 <area shape="poly" title=" " alt="" coords="266,19,236,22,236,17,271,19"/>
 </map>
@@ -358,6 +371,9 @@ Here is the caller graph for this function:</div>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Enable the hardware <span class="tt">nFAULT</span> interrupt callback. </p>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> code on failure. </dd></dl>
 
 <p>Implements <a class="el" href="classIStepperDriver.html#a185c6bec6b154b2d691510085aa05f68">IStepperDriver</a>.</p>
 
@@ -430,6 +446,15 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
+<p>Read the current state of the hardware <span class="tt">nFAULT</span> pin. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">faulted</td><td>Output parameter set to true if a driver fault is active. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> code on failure. </dd></dl>
+
 <p>Implements <a class="el" href="classIStepperDriver.html#a32eeeb94dda0e3e733ac31d0a97597ab">IStepperDriver</a>.</p>
 
 </div>
@@ -456,6 +481,9 @@ Here is the caller graph for this function:</div>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Emit a single ISR-safe step pulse to advance the motor by one step. </p>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> code on failure. </dd></dl>
 
 <p>Implements <a class="el" href="classIStepperDriver.html#a5853f2b056c777b18b851cf6f2d5a1fc">IStepperDriver</a>.</p>
 
@@ -484,6 +512,15 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
+<p>Set the motor rotation direction. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">forward</td><td>True to advance the plunger (deliver), false to retract. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> code on failure. </dd></dl>
+
 <p>Implements <a class="el" href="classIStepperDriver.html#aef967e9a31882018c9b7f535e93e6e4c">IStepperDriver</a>.</p>
 
 </div>
@@ -511,13 +548,22 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
+<p>Enable or disable the driver H-bridge outputs. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">enabled</td><td>True to enable outputs, false to disable. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> code on failure. </dd></dl>
+
 <p>Implements <a class="el" href="classIStepperDriver.html#ab9f67370644e522eeede4e185cc00142">IStepperDriver</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classDrv8428Driver_a68583acb374930d372ad7411c5f7e807_icgraph.png" border="0" usemap="#aclassDrv8428Driver_a68583acb374930d372ad7411c5f7e807_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassDrv8428Driver_a68583acb374930d372ad7411c5f7e807_icgraph" id="aclassDrv8428Driver_a68583acb374930d372ad7411c5f7e807_icgraph">
-<area shape="rect" title=" " alt="" coords="284,5,472,33"/>
+<area shape="rect" title="Enable or disable the driver H&#45;bridge outputs." alt="" coords="284,5,472,33"/>
 <area shape="rect" href="classDrv8428Driver.html#a914c338fd49033fa564ae83afb921c21" title=" " alt="" coords="5,5,236,33"/>
 <area shape="poly" title=" " alt="" coords="265,19,236,22,236,17,270,19"/>
 </map>
@@ -547,6 +593,15 @@ Here is the caller graph for this function:</div>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Configure the driver microstepping resolution. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">mode</td><td>Target <span class="tt"><a class="el" href="IStepperDriver_8h.html#adce571876d817ee309d07e335590a0ac">MicrostepMode</a></span>. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> code on failure. </dd></dl>
 
 <p>Implements <a class="el" href="classIStepperDriver.html#ad468e013b696239201ad40799f13aa5f">IStepperDriver</a>.</p>
 
@@ -589,11 +644,11 @@ Here is the caller graph for this function:</div>
 <div class="center"><img src="classDrv8428Driver_acc00b11f4211952023c0149a05fa13fb_icgraph.png" border="0" usemap="#aclassDrv8428Driver_acc00b11f4211952023c0149a05fa13fb_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassDrv8428Driver_acc00b11f4211952023c0149a05fa13fb_icgraph" id="aclassDrv8428Driver_acc00b11f4211952023c0149a05fa13fb_icgraph">
 <area shape="rect" title=" " alt="" coords="535,57,743,85"/>
-<area shape="rect" href="classDrv8428Driver.html#ab40a6ca0e32805f17fcfa88a4dfcf318" title=" " alt="" coords="284,5,487,33"/>
+<area shape="rect" href="classDrv8428Driver.html#ab40a6ca0e32805f17fcfa88a4dfcf318" title="Set the motor rotation direction." alt="" coords="284,5,487,33"/>
 <area shape="poly" title=" " alt="" coords="550,54,457,36,457,31,556,53"/>
-<area shape="rect" href="classDrv8428Driver.html#a68583acb374930d372ad7411c5f7e807" title=" " alt="" coords="291,57,480,85"/>
+<area shape="rect" href="classDrv8428Driver.html#a68583acb374930d372ad7411c5f7e807" title="Enable or disable the driver H&#45;bridge outputs." alt="" coords="291,57,480,85"/>
 <area shape="poly" title=" " alt="" coords="517,71,480,74,480,69,522,71"/>
-<area shape="rect" href="classDrv8428Driver.html#a07c6471d7a7704c607b0571dd457c2c8" title=" " alt="" coords="295,109,476,137"/>
+<area shape="rect" href="classDrv8428Driver.html#a07c6471d7a7704c607b0571dd457c2c8" title="Enter or exit driver low&#45;power sleep mode (nSLEEP)." alt="" coords="295,109,476,137"/>
 <area shape="poly" title=" " alt="" coords="556,88,457,111,456,106,550,89"/>
 <area shape="rect" href="classDrv8428Driver.html#a914c338fd49033fa564ae83afb921c21" title=" " alt="" coords="5,84,236,112"/>
 <area shape="poly" title=" " alt="" coords="273,83,237,89,236,84,278,82"/>
@@ -626,13 +681,22 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
+<p>Enter or exit driver low-power sleep mode (<span class="tt">nSLEEP</span>). </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">sleeping</td><td>True to assert sleep (power down outputs), false to wake driver. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> code on failure. </dd></dl>
+
 <p>Implements <a class="el" href="classIStepperDriver.html#a02ae076ccf381c13f7badb3c99a24b4e">IStepperDriver</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classDrv8428Driver_a07c6471d7a7704c607b0571dd457c2c8_icgraph.png" border="0" usemap="#aclassDrv8428Driver_a07c6471d7a7704c607b0571dd457c2c8_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassDrv8428Driver_a07c6471d7a7704c607b0571dd457c2c8_icgraph" id="aclassDrv8428Driver_a07c6471d7a7704c607b0571dd457c2c8_icgraph">
-<area shape="rect" title=" " alt="" coords="284,5,464,33"/>
+<area shape="rect" title="Enter or exit driver low&#45;power sleep mode (nSLEEP)." alt="" coords="284,5,464,33"/>
 <area shape="rect" href="classDrv8428Driver.html#a914c338fd49033fa564ae83afb921c21" title=" " alt="" coords="5,5,236,33"/>
 <area shape="poly" title=" " alt="" coords="265,19,236,22,236,17,271,19"/>
 </map>
@@ -667,13 +731,23 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
+<p>Configure the current-regulation VREF PWM signal. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">periodNs</td><td>PWM period in nanoseconds. </td></tr>
+    <tr><td class="paramname">pulseNs</td><td>PWM active pulse width in nanoseconds. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> code on failure. </dd></dl>
+
 <p>Implements <a class="el" href="classIStepperDriver.html#af541fe165b2e04b3ff7789bbea07971a">IStepperDriver</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classDrv8428Driver_acc8c5c198f84ea99e7c0dedfffa598f5_icgraph.png" border="0" usemap="#aclassDrv8428Driver_acc8c5c198f84ea99e7c0dedfffa598f5_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassDrv8428Driver_acc8c5c198f84ea99e7c0dedfffa598f5_icgraph" id="aclassDrv8428Driver_acc8c5c198f84ea99e7c0dedfffa598f5_icgraph">
-<area shape="rect" title=" " alt="" coords="284,5,487,33"/>
+<area shape="rect" title="Configure the current&#45;regulation VREF PWM signal." alt="" coords="284,5,487,33"/>
 <area shape="rect" href="classDrv8428Driver.html#a914c338fd49033fa564ae83afb921c21" title=" " alt="" coords="5,5,236,33"/>
 <area shape="poly" title=" " alt="" coords="265,19,236,22,236,17,270,19"/>
 </map>

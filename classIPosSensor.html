@@ -92,13 +92,16 @@ $(function(){initNavTree('classIPosSensor.html','','classIPosSensor-members'); }
 </div><!--header-->
 <div class="contents">
 
+<p>Hardware abstraction interface for the Hall-effect plunger position sensor array.  
+ <a href="#details">More...</a></p>
+
 <p><code>#include &lt;<a class="el" href="IPosSensor_8h_source.html">IPosSensor.h</a>&gt;</code></p>
 <div class="dynheader">
 Inheritance diagram for IPosSensor:</div>
 <div class="dyncontent">
 <div class="center"><img src="classIPosSensor__inherit__graph.png" border="0" usemap="#aIPosSensor_inherit__map" loading="lazy" alt="Inheritance graph"/></div>
 <map name="aIPosSensor_inherit__map" id="aIPosSensor_inherit__map">
-<area shape="rect" title=" " alt="" coords="85,5,177,33"/>
+<area shape="rect" title="Hardware abstraction interface for the Hall&#45;effect plunger position sensor array." alt="" coords="85,5,177,33"/>
 <area shape="rect" href="classMockPosSensor.html" title=" " alt="" coords="5,81,129,109"/>
 <area shape="poly" title=" " alt="" coords="112,44,80,83,77,79,107,46"/>
 <area shape="rect" href="classPosSensor.html" title=" " alt="" coords="152,81,240,109"/>
@@ -109,12 +112,19 @@ Inheritance diagram for IPosSensor:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:ad5d669daf19e8146cf69bf304ffbbc6d" id="r_ad5d669daf19e8146cf69bf304ffbbc6d"><td class="memItemLeft" align="right" valign="top">virtual&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad5d669daf19e8146cf69bf304ffbbc6d">~IPosSensor</a> ()=default</td></tr>
+<tr class="memdesc:ad5d669daf19e8146cf69bf304ffbbc6d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Virtual destructor.  <br /></td></tr>
 <tr class="memitem:afca64959370afab2b62b65cef4178412" id="r_afca64959370afab2b62b65cef4178412"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afca64959370afab2b62b65cef4178412">isCalibrated</a> () const =0</td></tr>
+<tr class="memdesc:afca64959370afab2b62b65cef4178412"><td class="mdescLeft">&#160;</td><td class="mdescRight">Report whether a valid calibration lookup table is loaded and ready.  <br /></td></tr>
 <tr class="memitem:aecaef8ff31bf0c4c439d2085b9bbfca7" id="r_aecaef8ff31bf0c4c439d2085b9bbfca7"><td class="memItemLeft" align="right" valign="top">virtual std::optional&lt; float &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aecaef8ff31bf0c4c439d2085b9bbfca7">getPosition</a> () const =0</td></tr>
+<tr class="memdesc:aecaef8ff31bf0c4c439d2085b9bbfca7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Estimate the current plunger position in insulin Units from live sensor readings.  <br /></td></tr>
 <tr class="memitem:a322914661b9cfc0e65640d613513b287" id="r_a322914661b9cfc0e65640d613513b287"><td class="memItemLeft" align="right" valign="top">virtual std::optional&lt; <a class="el" href="structPosSensorReading.html">PosSensorReading</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a322914661b9cfc0e65640d613513b287">readRawValues</a> () const =0</td></tr>
+<tr class="memdesc:a322914661b9cfc0e65640d613513b287"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read raw scaled (0.1 Gauss) magnetic axis values from all configured sensors.  <br /></td></tr>
 <tr class="memitem:a920a87d9fe46d65fcfe6e263078fcc17" id="r_a920a87d9fe46d65fcfe6e263078fcc17"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a920a87d9fe46d65fcfe6e263078fcc17">storePositionToLUT</a> (int position, const <a class="el" href="structPosSensorReading.html">PosSensorReading</a> &amp;reading)=0</td></tr>
+<tr class="memdesc:a920a87d9fe46d65fcfe6e263078fcc17"><td class="mdescLeft">&#160;</td><td class="mdescRight">Store a calibration sample into the lookup table at <code class="param">position</code>.  <br /></td></tr>
 </table>
-<a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>Hardware abstraction interface for the Hall-effect plunger position sensor array. </p>
+</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="ad5d669daf19e8146cf69bf304ffbbc6d" name="ad5d669daf19e8146cf69bf304ffbbc6d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ad5d669daf19e8146cf69bf304ffbbc6d">&#9670;&#160;</a></span>~IPosSensor()</h2>
 
@@ -137,6 +147,8 @@ Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Virtual destructor. </p>
 
 </div>
 </div>
@@ -164,13 +176,16 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Estimate the current plunger position in insulin Units from live sensor readings. </p>
+<dl class="section return"><dt>Returns</dt><dd>Estimated plunger position in Units, or <span class="tt">std::nullopt</span> if uncalibrated or read fails. </dd></dl>
+
 <p>Implemented in <a class="el" href="classPosSensor.html#a4256a6198bf7a2fbb207578fb007f4dd">PosSensor</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classIPosSensor_aecaef8ff31bf0c4c439d2085b9bbfca7_icgraph.png" border="0" usemap="#aclassIPosSensor_aecaef8ff31bf0c4c439d2085b9bbfca7_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassIPosSensor_aecaef8ff31bf0c4c439d2085b9bbfca7_icgraph" id="aclassIPosSensor_aecaef8ff31bf0c4c439d2085b9bbfca7_icgraph">
-<area shape="rect" title=" " alt="" coords="225,14,398,42"/>
+<area shape="rect" title="Estimate the current plunger position in insulin Units from live sensor readings." alt="" coords="225,14,398,42"/>
 <area shape="rect" href="classMockPosSensor.html#ad2e5ec56f1db26fc0be120e833af0d81" title=" " alt="" coords="5,5,177,50"/>
 <area shape="poly" title=" " alt="" coords="207,28,177,30,177,25,212,27"/>
 </map>
@@ -201,13 +216,16 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
+<p>Report whether a valid calibration lookup table is loaded and ready. </p>
+<dl class="section return"><dt>Returns</dt><dd>True if calibrated, false otherwise. </dd></dl>
+
 <p>Implemented in <a class="el" href="classPosSensor.html#a03e6f93cc3bd869336f4cee2786d5ffc">PosSensor</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classIPosSensor_afca64959370afab2b62b65cef4178412_icgraph.png" border="0" usemap="#aclassIPosSensor_afca64959370afab2b62b65cef4178412_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassIPosSensor_afca64959370afab2b62b65cef4178412_icgraph" id="aclassIPosSensor_afca64959370afab2b62b65cef4178412_icgraph">
-<area shape="rect" title=" " alt="" coords="225,14,403,42"/>
+<area shape="rect" title="Report whether a valid calibration lookup table is loaded and ready." alt="" coords="225,14,403,42"/>
 <area shape="rect" href="classMockPosSensor.html#af5d8dc25e4d4b0012c323a3442f52c8b" title=" " alt="" coords="5,5,177,50"/>
 <area shape="poly" title=" " alt="" coords="206,28,177,30,177,25,212,27"/>
 </map>
@@ -238,13 +256,16 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
+<p>Read raw scaled (0.1 Gauss) magnetic axis values from all configured sensors. </p>
+<dl class="section return"><dt>Returns</dt><dd>Scaled <span class="tt"><a class="el" href="structPosSensorReading.html">PosSensorReading</a></span> on success, or <span class="tt">std::nullopt</span> on I2C/sensor read failure. </dd></dl>
+
 <p>Implemented in <a class="el" href="classPosSensor.html#ad68c2d1bcc6d1d72252af77f2d1ffe1c">PosSensor</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classIPosSensor_a322914661b9cfc0e65640d613513b287_icgraph.png" border="0" usemap="#aclassIPosSensor_a322914661b9cfc0e65640d613513b287_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassIPosSensor_a322914661b9cfc0e65640d613513b287_icgraph" id="aclassIPosSensor_a322914661b9cfc0e65640d613513b287_icgraph">
-<area shape="rect" title=" " alt="" coords="225,14,425,42"/>
+<area shape="rect" title="Read raw scaled (0.1 Gauss) magnetic axis values from all configured sensors." alt="" coords="225,14,425,42"/>
 <area shape="rect" href="classMockPosSensor.html#ab41fd08b3d96484b09af5ab6fe598811" title=" " alt="" coords="5,5,177,50"/>
 <area shape="poly" title=" " alt="" coords="206,28,177,30,177,25,212,27"/>
 </map>
@@ -279,13 +300,23 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
+<p>Store a calibration sample into the lookup table at <code class="param">position</code>. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">position</td><td>Integer calibration index in Units (<span class="tt">0..RESERVOIR_VOLUME</span>). </td></tr>
+    <tr><td class="paramname">reading</td><td>Scaled 0.1 Gauss sensor reading captured at <code class="param">position</code>. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>True if stored (and post-processed when complete), false on invalid input or error. </dd></dl>
+
 <p>Implemented in <a class="el" href="classPosSensor.html#a0bcc19af11c61e2b6b079e3a63687a20">PosSensor</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classIPosSensor_a920a87d9fe46d65fcfe6e263078fcc17_icgraph.png" border="0" usemap="#aclassIPosSensor_a920a87d9fe46d65fcfe6e263078fcc17_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassIPosSensor_a920a87d9fe46d65fcfe6e263078fcc17_icgraph" id="aclassIPosSensor_a920a87d9fe46d65fcfe6e263078fcc17_icgraph">
-<area shape="rect" title=" " alt="" coords="225,5,410,50"/>
+<area shape="rect" title="Store a calibration sample into the lookup table at position." alt="" coords="225,5,410,50"/>
 <area shape="rect" href="classMockPosSensor.html#ac4c6be4cc14413f879512150a33b132e" title=" " alt="" coords="5,5,177,50"/>
 <area shape="poly" title=" " alt="" coords="207,28,177,30,177,25,212,27"/>
 </map>

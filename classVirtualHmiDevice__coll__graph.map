@@ -1,5 +1,5 @@
 <map id="VirtualHmiDevice" name="VirtualHmiDevice">
-<area shape="rect" id="Node000001" title=" " alt="" coords="48,106,185,134"/>
+<area shape="rect" id="Node000001" title="Simulated HMI device used on native_sim and non&#45;display builds." alt="" coords="48,106,185,134"/>
 <area shape="rect" id="Node000002" href="$classIHmiDevice.html" title=" " alt="" coords="5,5,103,33"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="72,44,111,105,106,106,69,48"/>
 <area shape="rect" id="Node000003" href="$classIHmiCallback.html" title=" " alt="" coords="126,5,235,33"/>

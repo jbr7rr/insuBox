@@ -1,6 +1,6 @@
 <map id="DeliveryLedger::appendLog" name="DeliveryLedger::appendLog">
-<area shape="rect" id="Node000001" title=" " alt="" coords="388,476,587,504"/>
-<area shape="rect" id="Node000002" href="$classDeliveryLedger.html#a51b4c83baff156782ca70f60b6f8c6ff" title=" " alt="" coords="107,240,340,268"/>
+<area shape="rect" id="Node000001" title="Append a monotonic sequence&#45;numbered entry to the persistent event ring log." alt="" coords="388,476,587,504"/>
+<area shape="rect" id="Node000002" href="$classDeliveryLedger.html#a51b4c83baff156782ca70f60b6f8c6ff" title="Finalize an in&#45;flight delivery, record it in rolling history and log, and clear the in&#45;flight marker." alt="" coords="107,240,340,268"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="457,466,239,271,241,266,462,464"/>
 <area shape="rect" id="Node000004" href="$tst__DeliveryLedger_8cpp.html#a1b11be5aa482ba480e46fc48ddacd9de" title=" " alt="" coords="5,5,59,33"/>
 <area shape="poly" id="edge18_Node000001_Node000004" title=" " alt="" coords="473,460,453,415,423,354,384,290,338,230,304,196,266,164,187,107,114,63,60,34,58,29,116,59,190,103,269,160,307,192,342,227,389,287,427,352,457,412,478,462"/>

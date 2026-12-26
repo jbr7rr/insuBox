@@ -1,5 +1,5 @@
 <map id="BasalScheduler::cancelTbr" name="BasalScheduler::cancelTbr">
-<area shape="rect" id="Node000001" title=" " alt="" coords="361,107,553,134"/>
+<area shape="rect" id="Node000001" title="Cancel any active temporary basal rate override immediately." alt="" coords="361,107,553,134"/>
 <area shape="rect" id="Node000002" href="$classBasalScheduler.html#a8657e8f99f65ec930fc8e7de392b78f6" title="Clamp stored profile segments and active TBR to a newly lowered max basal rate." alt="" coords="107,33,313,78"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="384,103,297,81,297,75,389,101"/>
 <area shape="rect" id="Node000004" href="$classBasalScheduler.html#a149f11f44108889d31bef77a086e77f6" title="Advance basal scheduler to now, clamping effective rate to maxBasalRateUph." alt="" coords="133,136,286,164"/>

@@ -87,6 +87,7 @@ var hierarchy =
     [ "PumpService::mCommandQueue", "structPumpService_1_1mCommandQueue.html", null ],
     [ "PumpService::mMutex", "structPumpService_1_1mMutex.html", null ],
     [ "Motor", "classMotor.html", null ],
+    [ "MutexGuard", "classMutexGuard.html", null ],
     [ "HmiService::PassKeyDisplayTask", "structHmiService_1_1PassKeyDisplayTask.html", null ],
     [ "PlungerState", "structPlungerState.html", null ],
     [ "PosSensorReading", "structPosSensorReading.html", null ],

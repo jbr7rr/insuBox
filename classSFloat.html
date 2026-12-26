@@ -92,15 +92,23 @@ $(function(){initNavTree('classSFloat.html','','classSFloat-members'); });
 </div><!--header-->
 <div class="contents">
 
+<p>IEEE-11073 16-bit SFLOAT value encoder and decoder.  
+ <a href="#details">More...</a></p>
+
 <p><code>#include &lt;<a class="el" href="sfloat_8h_source.html">sfloat.h</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:ae74b1ccd93c41fc1a44ddf2d8d2ab969" id="r_ae74b1ccd93c41fc1a44ddf2d8d2ab969"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae74b1ccd93c41fc1a44ddf2d8d2ab969">SFloat</a> ()=default</td></tr>
+<tr class="memdesc:ae74b1ccd93c41fc1a44ddf2d8d2ab969"><td class="mdescLeft">&#160;</td><td class="mdescRight">Default-construct an uninitialized <a class="el" href="classSFloat.html" title="IEEE-11073 16-bit SFLOAT value encoder and decoder.">SFloat</a> (raw value 0).  <br /></td></tr>
 <tr class="memitem:a3eb22c6be41b45e4c8ce6340f4c06759" id="r_a3eb22c6be41b45e4c8ce6340f4c06759"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3eb22c6be41b45e4c8ce6340f4c06759">SFloat</a> (float <a class="el" href="#a56d055145a6366962b233edac4c175b9">value</a>)</td></tr>
+<tr class="memdesc:a3eb22c6be41b45e4c8ce6340f4c06759"><td class="mdescLeft">&#160;</td><td class="mdescRight">Construct an <a class="el" href="classSFloat.html" title="IEEE-11073 16-bit SFLOAT value encoder and decoder.">SFloat</a> by encoding a standard single-precision float.  <br /></td></tr>
 <tr class="memitem:a616a5137afdae8b4b7a1b7c4c9c5690c" id="r_a616a5137afdae8b4b7a1b7c4c9c5690c"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a616a5137afdae8b4b7a1b7c4c9c5690c">SFloat</a> (uint16_t rawValue)</td></tr>
+<tr class="memdesc:a616a5137afdae8b4b7a1b7c4c9c5690c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Construct an <a class="el" href="classSFloat.html" title="IEEE-11073 16-bit SFLOAT value encoder and decoder.">SFloat</a> from a raw IEEE-11073 16-bit representation.  <br /></td></tr>
 <tr class="memitem:aad591505d3484678c81f80b817ef77d6" id="r_aad591505d3484678c81f80b817ef77d6"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aad591505d3484678c81f80b817ef77d6">toFloat</a> () const</td></tr>
+<tr class="memdesc:aad591505d3484678c81f80b817ef77d6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Decode this <a class="el" href="classSFloat.html" title="IEEE-11073 16-bit SFLOAT value encoder and decoder.">SFloat</a> to a single-precision floating-point value.  <br /></td></tr>
 <tr class="memitem:a56d055145a6366962b233edac4c175b9" id="r_a56d055145a6366962b233edac4c175b9"><td class="memItemLeft" align="right" valign="top">uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a56d055145a6366962b233edac4c175b9">value</a> () const</td></tr>
+<tr class="memdesc:a56d055145a6366962b233edac4c175b9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the underlying raw 16-bit IEEE-11073 SFLOAT word.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-static-methods" class="groupheader"><a id="pri-static-methods" name="pri-static-methods"></a>
 Static Private Member Functions</h2></td></tr>
@@ -111,7 +119,9 @@ Static Private Member Functions</h2></td></tr>
 Private Attributes</h2></td></tr>
 <tr class="memitem:ad1c833ccaf824641de99d9c81e494833" id="r_ad1c833ccaf824641de99d9c81e494833"><td class="memItemLeft" align="right" valign="top">uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad1c833ccaf824641de99d9c81e494833">val</a></td></tr>
 </table>
-<a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>IEEE-11073 16-bit SFLOAT value encoder and decoder. </p>
+</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="ae74b1ccd93c41fc1a44ddf2d8d2ab969" name="ae74b1ccd93c41fc1a44ddf2d8d2ab969"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ae74b1ccd93c41fc1a44ddf2d8d2ab969">&#9670;&#160;</a></span>SFloat() <span class="overload">[1/3]</span></h2>
 
@@ -134,6 +144,8 @@ Private Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Default-construct an uninitialized <a class="el" href="classSFloat.html" title="IEEE-11073 16-bit SFLOAT value encoder and decoder.">SFloat</a> (raw value 0). </p>
 
 </div>
 </div>
@@ -160,6 +172,14 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Construct an <a class="el" href="classSFloat.html" title="IEEE-11073 16-bit SFLOAT value encoder and decoder.">SFloat</a> by encoding a standard single-precision float. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">value</td><td>Floating-point value to encode. </td></tr>
+  </table>
+  </dd>
+</dl>
+
 </div>
 </div>
 <a id="a616a5137afdae8b4b7a1b7c4c9c5690c" name="a616a5137afdae8b4b7a1b7c4c9c5690c"></a>
@@ -184,6 +204,14 @@ Private Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Construct an <a class="el" href="classSFloat.html" title="IEEE-11073 16-bit SFLOAT value encoder and decoder.">SFloat</a> from a raw IEEE-11073 16-bit representation. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">rawValue</td><td>Raw 16-bit SFLOAT word. </td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>
@@ -222,7 +250,7 @@ Here is the caller graph for this function:</div>
 <area shape="rect" title=" " alt="" coords="385,5,502,33"/>
 <area shape="rect" href="classSFloat.html#ad0bdba06d5c27f65069efbf222347229" title=" " alt="" coords="165,5,337,33"/>
 <area shape="poly" title=" " alt="" coords="367,19,338,22,338,17,372,19"/>
-<area shape="rect" href="classSFloat.html#a3eb22c6be41b45e4c8ce6340f4c06759" title=" " alt="" coords="5,5,117,33"/>
+<area shape="rect" href="classSFloat.html#a3eb22c6be41b45e4c8ce6340f4c06759" title="Construct an SFloat by encoding a standard single&#45;precision float." alt="" coords="5,5,117,33"/>
 <area shape="poly" title=" " alt="" coords="146,19,117,22,117,17,152,19"/>
 </map>
 </div>
@@ -257,7 +285,7 @@ Here is the caller graph for this function:</div>
 <div class="center"><img src="classSFloat_ad0bdba06d5c27f65069efbf222347229_icgraph.png" border="0" usemap="#aclassSFloat_ad0bdba06d5c27f65069efbf222347229_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassSFloat_ad0bdba06d5c27f65069efbf222347229_icgraph" id="aclassSFloat_ad0bdba06d5c27f65069efbf222347229_icgraph">
 <area shape="rect" title=" " alt="" coords="165,5,337,33"/>
-<area shape="rect" href="classSFloat.html#a3eb22c6be41b45e4c8ce6340f4c06759" title=" " alt="" coords="5,5,117,33"/>
+<area shape="rect" href="classSFloat.html#a3eb22c6be41b45e4c8ce6340f4c06759" title="Construct an SFloat by encoding a standard single&#45;precision float." alt="" coords="5,5,117,33"/>
 <area shape="poly" title=" " alt="" coords="146,19,117,22,117,17,152,19"/>
 </map>
 </div>
@@ -278,12 +306,15 @@ Here is the caller graph for this function:</div>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Decode this <a class="el" href="classSFloat.html" title="IEEE-11073 16-bit SFLOAT value encoder and decoder.">SFloat</a> to a single-precision floating-point value. </p>
+<dl class="section return"><dt>Returns</dt><dd>Decoded <span class="tt">float</span> value (including NaN / +/-Inf for special IEEE-11073 codes). </dd></dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classSFloat_aad591505d3484678c81f80b817ef77d6_icgraph.png" border="0" usemap="#aclassSFloat_aad591505d3484678c81f80b817ef77d6_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassSFloat_aad591505d3484678c81f80b817ef77d6_icgraph" id="aclassSFloat_aad591505d3484678c81f80b817ef77d6_icgraph">
-<area shape="rect" title=" " alt="" coords="122,5,238,33"/>
+<area shape="rect" title="Decode this SFloat to a single&#45;precision floating&#45;point value." alt="" coords="122,5,238,33"/>
 <area shape="rect" href="tst__sfloat_8cpp.html#a5682fa717226d97c9a7649a0d54ff795" title=" " alt="" coords="5,5,74,33"/>
 <area shape="poly" title=" " alt="" coords="103,20,74,22,74,17,109,19"/>
 </map>
@@ -305,15 +336,18 @@ Here is the caller graph for this function:</div>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Return the underlying raw 16-bit IEEE-11073 SFLOAT word. </p>
+<dl class="section return"><dt>Returns</dt><dd>Raw <span class="tt">uint16_t</span> representation. </dd></dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classSFloat_a56d055145a6366962b233edac4c175b9_icgraph.png" border="0" usemap="#aclassSFloat_a56d055145a6366962b233edac4c175b9_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassSFloat_a56d055145a6366962b233edac4c175b9_icgraph" id="aclassSFloat_a56d055145a6366962b233edac4c175b9_icgraph">
-<area shape="rect" title=" " alt="" coords="165,57,271,85"/>
-<area shape="rect" href="classSFloat.html#ae74b1ccd93c41fc1a44ddf2d8d2ab969" title=" " alt="" coords="5,5,117,33"/>
+<area shape="rect" title="Return the underlying raw 16&#45;bit IEEE&#45;11073 SFLOAT word." alt="" coords="165,57,271,85"/>
+<area shape="rect" href="classSFloat.html#ae74b1ccd93c41fc1a44ddf2d8d2ab969" title="Default&#45;construct an uninitialized SFloat (raw value 0)." alt="" coords="5,5,117,33"/>
 <area shape="poly" title=" " alt="" coords="157,53,105,36,105,31,162,51"/>
-<area shape="rect" href="classSFloat.html#a3eb22c6be41b45e4c8ce6340f4c06759" title=" " alt="" coords="5,57,117,85"/>
+<area shape="rect" href="classSFloat.html#a3eb22c6be41b45e4c8ce6340f4c06759" title="Construct an SFloat by encoding a standard single&#45;precision float." alt="" coords="5,57,117,85"/>
 <area shape="poly" title=" " alt="" coords="146,72,118,74,117,69,151,70"/>
 <area shape="rect" href="tst__sfloat_8cpp.html#a4112ebf5379e962e27651acd5d0b279d" title=" " alt="" coords="27,109,95,137"/>
 <area shape="poly" title=" " alt="" coords="162,90,97,114,95,109,157,91"/>

@@ -1,10 +1,10 @@
 <map id="DeliveryLedger::persistLog" name="DeliveryLedger::persistLog">
 <area shape="rect" id="Node000001" title=" " alt="" coords="910,504,1105,532"/>
-<area shape="rect" id="Node000002" href="$classDeliveryLedger.html#a4539dfab6d7a0c247083744a3dd89a7a" title=" " alt="" coords="407,473,606,501"/>
+<area shape="rect" id="Node000002" href="$classDeliveryLedger.html#a4539dfab6d7a0c247083744a3dd89a7a" title="Append a monotonic sequence&#45;numbered entry to the persistent event ring log." alt="" coords="407,473,606,501"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="892,512,607,496,607,491,897,510"/>
 <area shape="rect" id="Node000019" href="$classDeliveryLedger.html#ac4e9670097ee9af50cac103462794a6c" title=" " alt="" coords="658,525,862,570"/>
 <area shape="poly" id="edge22_Node000001_Node000019" title=" " alt="" coords="892,532,863,538,862,532,897,531"/>
-<area shape="rect" id="Node000003" href="$classDeliveryLedger.html#a51b4c83baff156782ca70f60b6f8c6ff" title=" " alt="" coords="122,292,355,320"/>
+<area shape="rect" id="Node000003" href="$classDeliveryLedger.html#a51b4c83baff156782ca70f60b6f8c6ff" title="Finalize an in&#45;flight delivery, record it in rolling history and log, and clear the in&#45;flight marker." alt="" coords="122,292,355,320"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="470,466,260,323,261,318,474,463"/>
 <area shape="rect" id="Node000005" href="$tst__DeliveryLedger_8cpp.html#a1b11be5aa482ba480e46fc48ddacd9de" title=" " alt="" coords="13,5,66,33"/>
 <area shape="poly" id="edge19_Node000002_Node000005" title=" " alt="" coords="495,458,478,402,449,329,407,251,382,214,353,181,319,150,280,123,199,79,123,47,68,28,65,24,125,42,202,74,283,118,322,146,357,177,386,211,412,248,453,326,483,400,501,459"/>

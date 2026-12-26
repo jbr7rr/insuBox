@@ -8,7 +8,7 @@
 <area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="672,138,582,161,581,155,667,139"/>
 <area shape="rect" id="Node000009" href="$classMotor.html#a429861e8a7dda758ccf45566e3a4ae39" title=" " alt="" coords="410,107,620,134"/>
 <area shape="poly" id="edge9_Node000001_Node000009" title=" " alt="" coords="655,121,621,123,621,118,660,120"/>
-<area shape="rect" id="Node000010" href="$classMotor.html#a2e57c7b2681efea1d3b7f253ee88ecd4" title=" " alt="" coords="457,211,573,238"/>
+<area shape="rect" id="Node000010" href="$classMotor.html#a2e57c7b2681efea1d3b7f253ee88ecd4" title="Destroy the Motor instance, stopping any active motion and cancelling work items." alt="" coords="457,211,573,238"/>
 <area shape="poly" id="edge11_Node000001_Node000010" title=" " alt="" coords="721,143,677,174,626,200,574,217,573,212,624,195,674,170,716,145"/>
 <area shape="rect" id="Node000004" href="$classMotor.html#ad3a6e4e0e538a86f8adf47d1aaee4e29" title="Deliver the specified number of units, from the current position." alt="" coords="34,81,147,109"/>
 <area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="206,111,148,105,147,100,211,109"/>

@@ -96,12 +96,47 @@ $(function(){initNavTree('classIBLECallback.html','','classIBLECallback-members'
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
+<tr class="memitem:a83ae598082fed018e737200ae4e103cb" id="r_a83ae598082fed018e737200ae4e103cb"><td class="memItemLeft" align="right" valign="top">virtual&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a83ae598082fed018e737200ae4e103cb">~IBLECallback</a> ()=default</td></tr>
+<tr class="memdesc:a83ae598082fed018e737200ae4e103cb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Virtual destructor.  <br /></td></tr>
 <tr class="memitem:a302a62b1ffe5022048aad7630f42ca2f" id="r_a302a62b1ffe5022048aad7630f42ca2f"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a302a62b1ffe5022048aad7630f42ca2f">onConnected</a> (struct bt_conn *conn, uint8_t err)=0</td></tr>
+<tr class="memdesc:a302a62b1ffe5022048aad7630f42ca2f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle a completed BLE connection event.  <br /></td></tr>
 <tr class="memitem:af9ee1b1a3d237409784363fb24cbf7bc" id="r_af9ee1b1a3d237409784363fb24cbf7bc"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af9ee1b1a3d237409784363fb24cbf7bc">onDisconnected</a> (struct bt_conn *conn, uint8_t reason)=0</td></tr>
+<tr class="memdesc:af9ee1b1a3d237409784363fb24cbf7bc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle a BLE disconnection event.  <br /></td></tr>
 <tr class="memitem:acc461ce7c2e55aa205982992db31edf2" id="r_acc461ce7c2e55aa205982992db31edf2"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acc461ce7c2e55aa205982992db31edf2">onSecurityChanged</a> (struct bt_conn *conn, bt_security_t level, enum bt_security_err err)=0</td></tr>
+<tr class="memdesc:acc461ce7c2e55aa205982992db31edf2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle a BLE link security level change.  <br /></td></tr>
 <tr class="memitem:a0a2d1271319f9e84fc4bba2f356e953b" id="r_a0a2d1271319f9e84fc4bba2f356e953b"><td class="memItemLeft" align="right" valign="top">virtual uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0a2d1271319f9e84fc4bba2f356e953b">onDiscover</a> (struct bt_conn *conn, const struct bt_gatt_attr *attr, struct bt_gatt_discover_params *params)=0</td></tr>
+<tr class="memdesc:a0a2d1271319f9e84fc4bba2f356e953b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle a GATT attribute discovery result.  <br /></td></tr>
 <tr class="memitem:a04eb0a0a6985ee9984aaff1e4618afd8" id="r_a04eb0a0a6985ee9984aaff1e4618afd8"><td class="memItemLeft" align="right" valign="top">virtual uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a04eb0a0a6985ee9984aaff1e4618afd8">onGattChanged</a> (struct bt_conn *conn, struct bt_gatt_subscribe_params *params, const void *data, uint16_t length)=0</td></tr>
+<tr class="memdesc:a04eb0a0a6985ee9984aaff1e4618afd8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle a GATT notification or indication payload.  <br /></td></tr>
 </table>
+<a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="a83ae598082fed018e737200ae4e103cb" name="a83ae598082fed018e737200ae4e103cb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a83ae598082fed018e737200ae4e103cb">&#9670;&#160;</a></span>~IBLECallback()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual IBLECallback::~IBLECallback </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel virtual">virtual</span><span class="mlabel default">default</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Virtual destructor. </p>
+
+</div>
+</div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="a302a62b1ffe5022048aad7630f42ca2f" name="a302a62b1ffe5022048aad7630f42ca2f"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a302a62b1ffe5022048aad7630f42ca2f">&#9670;&#160;</a></span>onConnected()</h2>
@@ -129,6 +164,15 @@ Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Handle a completed BLE connection event. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">conn</td><td>Zephyr Bluetooth connection handle. </td></tr>
+    <tr><td class="paramname">err</td><td>HCI status code (0 on success). </td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>
@@ -158,6 +202,15 @@ Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Handle a BLE disconnection event. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">conn</td><td>Zephyr Bluetooth connection handle. </td></tr>
+    <tr><td class="paramname">reason</td><td>HCI disconnect reason code. </td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>
@@ -192,6 +245,17 @@ Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Handle a GATT attribute discovery result. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">conn</td><td>Zephyr Bluetooth connection handle. </td></tr>
+    <tr><td class="paramname">attr</td><td>Discovered GATT attribute, or <span class="tt">nullptr</span> when discovery ends. </td></tr>
+    <tr><td class="paramname">params</td><td>Discovery parameters passed to <span class="tt"><a class="el" href="classBLEComm.html#a591a026d61b1c3d9fb83e4d9e4da5de2" title="Start GATT attribute discovery on an active BLE connection.">BLEComm::discover()</a></span>. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><span class="tt">BT_GATT_ITER_CONTINUE</span> to continue discovery or <span class="tt">BT_GATT_ITER_STOP</span> to stop. </dd></dl>
 
 </div>
 </div>
@@ -232,6 +296,18 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Handle a GATT notification or indication payload. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">conn</td><td>Zephyr Bluetooth connection handle. </td></tr>
+    <tr><td class="paramname">params</td><td>Subscription parameters associated with the notification. </td></tr>
+    <tr><td class="paramname">data</td><td>Pointer to the received payload, or <span class="tt">nullptr</span> if unsubscribed. </td></tr>
+    <tr><td class="paramname">length</td><td>Length of the received payload in bytes. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><span class="tt">BT_GATT_ITER_CONTINUE</span> to remain subscribed or <span class="tt">BT_GATT_ITER_STOP</span> to unsubscribe. </dd></dl>
+
 </div>
 </div>
 <a id="acc461ce7c2e55aa205982992db31edf2" name="acc461ce7c2e55aa205982992db31edf2"></a>
@@ -265,6 +341,16 @@ Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Handle a BLE link security level change. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">conn</td><td>Zephyr Bluetooth connection handle. </td></tr>
+    <tr><td class="paramname">level</td><td>New Bluetooth security level. </td></tr>
+    <tr><td class="paramname">err</td><td>Security error code (<span class="tt">BT_SECURITY_ERR_SUCCESS</span> on success). </td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>

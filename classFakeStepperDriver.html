@@ -99,7 +99,7 @@ Inheritance diagram for FakeStepperDriver:</div>
 <div class="center"><img src="classFakeStepperDriver__inherit__graph.png" border="0" usemap="#aFakeStepperDriver_inherit__map" loading="lazy" alt="Inheritance graph"/></div>
 <map name="aFakeStepperDriver_inherit__map" id="aFakeStepperDriver_inherit__map">
 <area shape="rect" title=" " alt="" coords="5,81,146,109"/>
-<area shape="rect" href="classIStepperDriver.html" title=" " alt="" coords="18,5,133,33"/>
+<area shape="rect" href="classIStepperDriver.html" title="Hardware abstraction interface for a stepper motor driver IC." alt="" coords="18,5,133,33"/>
 <area shape="poly" title=" " alt="" coords="77,47,78,81,73,80,74,51"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
@@ -109,7 +109,7 @@ Collaboration diagram for FakeStepperDriver:</div>
 <div class="center"><img src="classFakeStepperDriver__coll__graph.png" border="0" usemap="#aFakeStepperDriver_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="aFakeStepperDriver_coll__map" id="aFakeStepperDriver_coll__map">
 <area shape="rect" title=" " alt="" coords="149,123,289,151"/>
-<area shape="rect" href="classIStepperDriver.html" title=" " alt="" coords="5,14,121,42"/>
+<area shape="rect" href="classIStepperDriver.html" title="Hardware abstraction interface for a stepper motor driver IC." alt="" coords="5,14,121,42"/>
 <area shape="poly" title=" " alt="" coords="96,48,202,121,197,124,94,53"/>
 <area shape="rect" href="structFakeStepperDriver_1_1State.html" title=" " alt="" coords="145,5,293,50"/>
 <area shape="poly" title=" " alt="" coords="221,64,221,124,217,121,217,67"/>
@@ -127,16 +127,26 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a7091e8ca3e81d13a50b7296b77f0cb30" id="r_a7091e8ca3e81d13a50b7296b77f0cb30"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7091e8ca3e81d13a50b7296b77f0cb30">FakeStepperDriver</a> (<a class="el" href="classFakeMotorEventLog.html">FakeMotorEventLog</a> &amp;log)</td></tr>
 <tr class="memitem:adcbc8e1bc50846faa06e44a31d985ad8" id="r_adcbc8e1bc50846faa06e44a31d985ad8"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adcbc8e1bc50846faa06e44a31d985ad8">reset</a> ()</td></tr>
 <tr class="memitem:a6b12aaa3a29a5b5e5ddf34ef51e908ac" id="r_a6b12aaa3a29a5b5e5ddf34ef51e908ac"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6b12aaa3a29a5b5e5ddf34ef51e908ac">setMicrostep</a> (<a class="el" href="IStepperDriver_8h.html#adce571876d817ee309d07e335590a0ac">MicrostepMode</a> mode) override</td></tr>
+<tr class="memdesc:a6b12aaa3a29a5b5e5ddf34ef51e908ac"><td class="mdescLeft">&#160;</td><td class="mdescRight">Configure the driver microstepping resolution.  <br /></td></tr>
 <tr class="memitem:a177d7ca2356ffc3b5e38da7fd46e4a50" id="r_a177d7ca2356ffc3b5e38da7fd46e4a50"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a177d7ca2356ffc3b5e38da7fd46e4a50">setSleep</a> (bool sleeping) override</td></tr>
+<tr class="memdesc:a177d7ca2356ffc3b5e38da7fd46e4a50"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enter or exit driver low-power sleep mode (<span class="tt">nSLEEP</span>).  <br /></td></tr>
 <tr class="memitem:a06a28564ecec5a1e15a4dbd4994e14d5" id="r_a06a28564ecec5a1e15a4dbd4994e14d5"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a06a28564ecec5a1e15a4dbd4994e14d5">setEnable</a> (bool enabled) override</td></tr>
+<tr class="memdesc:a06a28564ecec5a1e15a4dbd4994e14d5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enable or disable the driver H-bridge outputs.  <br /></td></tr>
 <tr class="memitem:a57925fbc9a313b49119ef3690fafdcb6" id="r_a57925fbc9a313b49119ef3690fafdcb6"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a57925fbc9a313b49119ef3690fafdcb6">setVrefPwm</a> (uint32_t periodNs, uint32_t pulseNs) override</td></tr>
+<tr class="memdesc:a57925fbc9a313b49119ef3690fafdcb6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Configure the current-regulation VREF PWM signal.  <br /></td></tr>
 <tr class="memitem:a3f2bcae2e4f2385c863bba96769a36d5" id="r_a3f2bcae2e4f2385c863bba96769a36d5"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3f2bcae2e4f2385c863bba96769a36d5">setDirection</a> (bool forward) override</td></tr>
+<tr class="memdesc:a3f2bcae2e4f2385c863bba96769a36d5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the motor rotation direction.  <br /></td></tr>
 <tr class="memitem:ad8a46178aa11b2cd85f5d7c76ae1b1e6" id="r_ad8a46178aa11b2cd85f5d7c76ae1b1e6"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad8a46178aa11b2cd85f5d7c76ae1b1e6">pulseStep</a> () override</td></tr>
+<tr class="memdesc:ad8a46178aa11b2cd85f5d7c76ae1b1e6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Emit a single ISR-safe step pulse to advance the motor by one step.  <br /></td></tr>
 <tr class="memitem:a1d9caf2ae063beb4f71ea31c24432f76" id="r_a1d9caf2ae063beb4f71ea31c24432f76"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1d9caf2ae063beb4f71ea31c24432f76">enableFaultIrq</a> () override</td></tr>
+<tr class="memdesc:a1d9caf2ae063beb4f71ea31c24432f76"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enable the hardware <span class="tt">nFAULT</span> interrupt callback.  <br /></td></tr>
 <tr class="memitem:a1131234a4dd45daeae1313651242ba63" id="r_a1131234a4dd45daeae1313651242ba63"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1131234a4dd45daeae1313651242ba63">disableFaultIrq</a> () override</td></tr>
+<tr class="memdesc:a1131234a4dd45daeae1313651242ba63"><td class="mdescLeft">&#160;</td><td class="mdescRight">Disable the hardware <span class="tt">nFAULT</span> interrupt callback.  <br /></td></tr>
 <tr class="memitem:aeec259a5f0ec8f903cf425a60e6df444" id="r_aeec259a5f0ec8f903cf425a60e6df444"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aeec259a5f0ec8f903cf425a60e6df444">isFaultActive</a> (bool &amp;faulted) const override</td></tr>
+<tr class="memdesc:aeec259a5f0ec8f903cf425a60e6df444"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read the current state of the hardware <span class="tt">nFAULT</span> pin.  <br /></td></tr>
 <tr class="inherit_header pub_methods_classIStepperDriver"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classIStepperDriver')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="classIStepperDriver.html">IStepperDriver</a></td></tr>
 <tr class="memitem:ab989ac64526363637bb980f8e544cb9d inherit pub_methods_classIStepperDriver" id="r_ab989ac64526363637bb980f8e544cb9d"><td class="memItemLeft" align="right" valign="top">virtual&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classIStepperDriver.html#ab989ac64526363637bb980f8e544cb9d">~IStepperDriver</a> ()=default</td></tr>
+<tr class="memdesc:ab989ac64526363637bb980f8e544cb9d inherit pub_methods_classIStepperDriver"><td class="mdescLeft">&#160;</td><td class="mdescRight">Virtual destructor.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
@@ -196,6 +206,9 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Disable the hardware <span class="tt">nFAULT</span> interrupt callback. </p>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> code on failure. </dd></dl>
+
 <p>Implements <a class="el" href="classIStepperDriver.html#a0367424048fc590dc29fb0502da54fad">IStepperDriver</a>.</p>
 
 </div>
@@ -222,6 +235,9 @@ Private Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Enable the hardware <span class="tt">nFAULT</span> interrupt callback. </p>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> code on failure. </dd></dl>
 
 <p>Implements <a class="el" href="classIStepperDriver.html#a185c6bec6b154b2d691510085aa05f68">IStepperDriver</a>.</p>
 
@@ -250,6 +266,15 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Read the current state of the hardware <span class="tt">nFAULT</span> pin. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">faulted</td><td>Output parameter set to true if a driver fault is active. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> code on failure. </dd></dl>
+
 <p>Implements <a class="el" href="classIStepperDriver.html#a32eeeb94dda0e3e733ac31d0a97597ab">IStepperDriver</a>.</p>
 
 </div>
@@ -276,6 +301,9 @@ Private Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Emit a single ISR-safe step pulse to advance the motor by one step. </p>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> code on failure. </dd></dl>
 
 <p>Implements <a class="el" href="classIStepperDriver.html#a5853f2b056c777b18b851cf6f2d5a1fc">IStepperDriver</a>.</p>
 
@@ -329,6 +357,15 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Set the motor rotation direction. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">forward</td><td>True to advance the plunger (deliver), false to retract. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> code on failure. </dd></dl>
+
 <p>Implements <a class="el" href="classIStepperDriver.html#aef967e9a31882018c9b7f535e93e6e4c">IStepperDriver</a>.</p>
 
 </div>
@@ -355,6 +392,15 @@ Private Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Enable or disable the driver H-bridge outputs. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">enabled</td><td>True to enable outputs, false to disable. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> code on failure. </dd></dl>
 
 <p>Implements <a class="el" href="classIStepperDriver.html#ab9f67370644e522eeede4e185cc00142">IStepperDriver</a>.</p>
 
@@ -383,6 +429,15 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Configure the driver microstepping resolution. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">mode</td><td>Target <span class="tt"><a class="el" href="IStepperDriver_8h.html#adce571876d817ee309d07e335590a0ac">MicrostepMode</a></span>. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> code on failure. </dd></dl>
+
 <p>Implements <a class="el" href="classIStepperDriver.html#ad468e013b696239201ad40799f13aa5f">IStepperDriver</a>.</p>
 
 </div>
@@ -409,6 +464,15 @@ Private Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Enter or exit driver low-power sleep mode (<span class="tt">nSLEEP</span>). </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">sleeping</td><td>True to assert sleep (power down outputs), false to wake driver. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> code on failure. </dd></dl>
 
 <p>Implements <a class="el" href="classIStepperDriver.html#a02ae076ccf381c13f7badb3c99a24b4e">IStepperDriver</a>.</p>
 
@@ -440,6 +504,16 @@ Private Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Configure the current-regulation VREF PWM signal. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">periodNs</td><td>PWM period in nanoseconds. </td></tr>
+    <tr><td class="paramname">pulseNs</td><td>PWM active pulse width in nanoseconds. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> code on failure. </dd></dl>
 
 <p>Implements <a class="el" href="classIStepperDriver.html#af541fe165b2e04b3ff7789bbea07971a">IStepperDriver</a>.</p>
 

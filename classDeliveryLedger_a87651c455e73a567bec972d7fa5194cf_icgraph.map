@@ -1,6 +1,6 @@
 <map id="DeliveryLedger::recordConfirmedDelivery" name="DeliveryLedger::recordConfirmedDelivery">
 <area shape="rect" id="Node000001" title=" " alt="" coords="388,361,624,406"/>
-<area shape="rect" id="Node000002" href="$classDeliveryLedger.html#a51b4c83baff156782ca70f60b6f8c6ff" title=" " alt="" coords="107,240,340,268"/>
+<area shape="rect" id="Node000002" href="$classDeliveryLedger.html#a51b4c83baff156782ca70f60b6f8c6ff" title="Finalize an in&#45;flight delivery, record it in rolling history and log, and clear the in&#45;flight marker." alt="" coords="107,240,340,268"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="439,355,255,271,256,266,444,353"/>
 <area shape="rect" id="Node000012" href="$classDeliveryLedger.html#aa81c4b0dafde53eaf86b2ae80d3ab684" title="Reconcile an interrupted in&#45;flight delivery after reboot/brownout using Hall&#45;measured reservoir level..." alt="" coords="130,438,317,483"/>
 <area shape="poly" id="edge11_Node000001_Node000012" title=" " alt="" coords="404,411,308,440,307,435,409,409"/>

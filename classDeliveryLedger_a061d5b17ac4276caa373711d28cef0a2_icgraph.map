@@ -1,18 +1,18 @@
 <map id="DeliveryLedger::persistInFlight" name="DeliveryLedger::persistInFlight">
 <area shape="rect" id="Node000001" title=" " alt="" coords="388,309,572,354"/>
-<area shape="rect" id="Node000002" href="$classDeliveryLedger.html#ab11eb49625c709e8e493641b63872f40" title=" " alt="" coords="114,265,333,293"/>
+<area shape="rect" id="Node000002" href="$classDeliveryLedger.html#ab11eb49625c709e8e493641b63872f40" title="Persist an in&#45;flight delivery marker before actuating the motor." alt="" coords="114,265,333,293"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="370,310,296,296,295,291,375,308"/>
-<area shape="rect" id="Node000014" href="$classDeliveryLedger.html#a0efbbf586dfd252472313bb8a463f901" title="Clamp any future&#45;dated delivery timestamps down to now (used on post&#45;reboot clock acknowledgment when..." alt="" coords="119,438,328,483"/>
+<area shape="rect" id="Node000014" href="$classDeliveryLedger.html#a0efbbf586dfd252472313bb8a463f901" title="Clamp any future&#45;dated delivery timestamps down to now and persist." alt="" coords="119,438,328,483"/>
 <area shape="poly" id="edge13_Node000001_Node000014" title=" " alt="" coords="442,362,394,398,341,428,313,440,310,435,339,423,392,393,437,364"/>
-<area shape="rect" id="Node000015" href="$classDeliveryLedger.html#a51b4c83baff156782ca70f60b6f8c6ff" title=" " alt="" coords="107,317,340,345"/>
+<area shape="rect" id="Node000015" href="$classDeliveryLedger.html#a51b4c83baff156782ca70f60b6f8c6ff" title="Finalize an in&#45;flight delivery, record it in rolling history and log, and clear the in&#45;flight marker." alt="" coords="107,317,340,345"/>
 <area shape="poly" id="edge14_Node000001_Node000015" title=" " alt="" coords="370,332,341,334,340,329,375,330"/>
 <area shape="rect" id="Node000016" href="$classDeliveryLedger.html#aa81c4b0dafde53eaf86b2ae80d3ab684" title="Reconcile an interrupted in&#45;flight delivery after reboot/brownout using Hall&#45;measured reservoir level..." alt="" coords="130,66,317,111"/>
 <area shape="poly" id="edge24_Node000001_Node000016" title=" " alt="" coords="458,295,409,220,376,179,338,143,315,127,292,114,290,109,318,122,342,138,380,175,414,217,463,295"/>
 <area shape="rect" id="Node000017" href="$classDeliveryLedger.html#a74d82204334603c744141bd82d944743" title="Explicit user&#45;confirmed reset after a fatal storage/corruption lockout." alt="" coords="111,369,336,414"/>
 <area shape="poly" id="edge28_Node000001_Node000017" title=" " alt="" coords="370,357,323,371,321,366,375,355"/>
-<area shape="rect" id="Node000019" href="$classDeliveryLedger.html#ab6272cf9d6e718f8ab1b684848c8e087" title="Shift all stored delivery timestamps by deltaSec (e.g., on acknowledged runtime clock jump) and persi..." alt="" coords="118,508,329,552"/>
+<area shape="rect" id="Node000019" href="$classDeliveryLedger.html#ab6272cf9d6e718f8ab1b684848c8e087" title="Shift all stored delivery timestamps by deltaSec and persist so each delivery retains its real age." alt="" coords="118,508,329,552"/>
 <area shape="poly" id="edge31_Node000001_Node000019" title=" " alt="" coords="460,365,411,434,378,468,341,497,319,509,317,505,339,493,375,464,407,431,456,368"/>
-<area shape="rect" id="Node000020" href="$classDeliveryLedger.html#a8092d61c97fc99f23cf47628a9a8c914" title=" " alt="" coords="131,153,316,198"/>
+<area shape="rect" id="Node000020" href="$classDeliveryLedger.html#a8092d61c97fc99f23cf47628a9a8c914" title="Update the reported delivered volume of the currently active in&#45;flight delivery." alt="" coords="131,153,316,198"/>
 <area shape="poly" id="edge32_Node000001_Node000020" title=" " alt="" coords="427,302,262,201,262,195,432,300"/>
 <area shape="rect" id="Node000003" href="$tst__DeliveryLedger_8cpp.html#ab82b230889ff2473c374672f08231b99" title=" " alt="" coords="5,369,59,397"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="119,301,108,308,93,319,83,330,61,358,49,370,44,368,57,355,79,327,89,315,105,304,123,297"/>

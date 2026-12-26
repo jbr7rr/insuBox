@@ -1,20 +1,20 @@
 <map id="PosSensorMath::packedLutByteSize" name="PosSensorMath::packedLutByteSize">
-<area shape="rect" id="Node000001" title="Byte size of the compact NVS LUT representation: 1&#45;byte sensorCount header followed by lutEntries * s..." alt="" coords="731,57,927,102"/>
-<area shape="rect" id="Node000002" href="$namespacePosSensorMath.html#a108b8ef2a73fcf5c941212a15ccf6f0e" title="Packs a validated LUT into a compact NVS buffer (1&#45;byte sensorCount + active MagAxisPairs)." alt="" coords="490,15,675,43"/>
+<area shape="rect" id="Node000001" title="Compute the byte size of the compact NVS LUT representation." alt="" coords="731,57,927,102"/>
+<area shape="rect" id="Node000002" href="$namespacePosSensorMath.html#a108b8ef2a73fcf5c941212a15ccf6f0e" title="Pack a validated LUT into a compact NVS buffer (1&#45;byte sensorCount + active MagAxisPairs)." alt="" coords="490,15,675,43"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="714,56,653,46,654,41,719,57"/>
 <area shape="rect" id="Node000005" href="$tst__PosSensorMath_8cpp.html#a1c5795e3d7604ecebab74edfafa44f94" title=" " alt="" coords="308,66,361,94"/>
 <area shape="poly" id="edge5_Node000001_Node000005" title=" " alt="" coords="714,82,361,82,361,77,718,78"/>
-<area shape="rect" id="Node000006" href="$namespacePosSensorMath.html#a6010f27ba741bc6d24de3a8ace1d7e97" title="Unpacks and validates every entry of a compact NVS LUT buffer into lut[0..lutEntries&#45;1]." alt="" coords="482,116,683,144"/>
+<area shape="rect" id="Node000006" href="$namespacePosSensorMath.html#a6010f27ba741bc6d24de3a8ace1d7e97" title="Unpack and validate every entry of a compact NVS LUT buffer into lut[0..lutEntries&#45;1]." alt="" coords="482,116,683,144"/>
 <area shape="poly" id="edge6_Node000001_Node000006" title=" " alt="" coords="719,103,654,119,653,113,714,103"/>
 <area shape="rect" id="Node000003" href="$classPosSensor.html#aee09fe1db48f2f5cb912401bca94fccb" title=" " alt="" coords="235,14,434,42"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="472,29,435,31,434,26,477,28"/>
 <area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="500,46,362,77,361,72,495,47"/>
-<area shape="rect" id="Node000004" href="$classPosSensor.html#a0bcc19af11c61e2b6b079e3a63687a20" title="Stores a validated sensor reading in the lookup table (LUT)." alt="" coords="5,5,187,50"/>
+<area shape="rect" id="Node000004" href="$classPosSensor.html#a0bcc19af11c61e2b6b079e3a63687a20" title="Store a validated sensor reading in the lookup table (LUT)." alt="" coords="5,5,187,50"/>
 <area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="216,29,188,30,186,25,221,27"/>
 <area shape="poly" id="edge10_Node000006_Node000005" title=" " alt="" coords="494,113,361,88,362,82,500,113"/>
 <area shape="rect" id="Node000007" href="$classPosSensor.html#a4ec76d4af1371ebd1d8996d231497807" title=" " alt="" coords="264,118,405,146"/>
 <area shape="poly" id="edge7_Node000006_Node000007" title=" " alt="" coords="464,131,405,134,405,129,469,131"/>
-<area shape="rect" id="Node000008" href="$classPosSensor.html#a3d50a571d6460c2aca1dfd63a7e8e38b" title=" " alt="" coords="14,118,178,146"/>
+<area shape="rect" id="Node000008" href="$classPosSensor.html#a3d50a571d6460c2aca1dfd63a7e8e38b" title="Construct PosSensor, verify Devicetree sensor devices, and load any persisted calibration LUT." alt="" coords="14,118,178,146"/>
 <area shape="poly" id="edge8_Node000007_Node000008" title=" " alt="" coords="246,132,178,134,178,129,251,131"/>
 <area shape="poly" id="edge9_Node000008_Node000008" title=" " alt="" coords="135,103,123,99,96,96,71,98,57,103,54,109,60,117,55,117,49,109,54,99,70,93,96,91,124,94,141,102"/>
 </map>

@@ -107,7 +107,9 @@ Inheritance diagram for IMotorCallback:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a0841b7c23d99c2dd3e73b450d6b0fae2" id="r_a0841b7c23d99c2dd3e73b450d6b0fae2"><td class="memItemLeft" align="right" valign="top">virtual&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0841b7c23d99c2dd3e73b450d6b0fae2">~IMotorCallback</a> ()=default</td></tr>
+<tr class="memdesc:a0841b7c23d99c2dd3e73b450d6b0fae2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Virtual destructor.  <br /></td></tr>
 <tr class="memitem:ad8a503381edc387111b75cd50ad612bb" id="r_ad8a503381edc387111b75cd50ad612bb"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad8a503381edc387111b75cd50ad612bb">onMotorCompleted</a> (float delivered, float position, bool stopped, bool error)=0</td></tr>
+<tr class="memdesc:ad8a503381edc387111b75cd50ad612bb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Notify the caller that a motor move has finished, stopped, or faulted.  <br /></td></tr>
 </table>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a0841b7c23d99c2dd3e73b450d6b0fae2" name="a0841b7c23d99c2dd3e73b450d6b0fae2"></a>
@@ -132,6 +134,8 @@ Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Virtual destructor. </p>
 
 </div>
 </div>
@@ -172,12 +176,23 @@ Public Member Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Notify the caller that a motor move has finished, stopped, or faulted. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">delivered</td><td>Net insulin units moved during this command (signed). </td></tr>
+    <tr><td class="paramname">position</td><td>Updated absolute plunger position in Units. </td></tr>
+    <tr><td class="paramname">stopped</td><td>True if the move was terminated early by <span class="tt"><a class="el" href="classMotor.html#a015fd5308d4d27e5dcf7f9ea3d5c03f6" title="Stop the motor immediately.">Motor::stop()</a></span>. </td></tr>
+    <tr><td class="paramname">error</td><td>True if a driver fault or timer error aborted the move. </td></tr>
+  </table>
+  </dd>
+</dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classIMotorCallback_ad8a503381edc387111b75cd50ad612bb_icgraph.png" border="0" usemap="#aclassIMotorCallback_ad8a503381edc387111b75cd50ad612bb_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassIMotorCallback_ad8a503381edc387111b75cd50ad612bb_icgraph" id="aclassIMotorCallback_ad8a503381edc387111b75cd50ad612bb_icgraph">
-<area shape="rect" title=" " alt="" coords="212,14,464,42"/>
+<area shape="rect" title="Notify the caller that a motor move has finished, stopped, or faulted." alt="" coords="212,14,464,42"/>
 <area shape="rect" href="classMockMotorCallback.html#ad5a2da64ea00592abca88d35355f6c24" title=" " alt="" coords="5,5,164,50"/>
 <area shape="poly" title=" " alt="" coords="194,28,164,30,164,25,199,27"/>
 </map>

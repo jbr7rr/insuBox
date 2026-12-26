@@ -14,7 +14,7 @@
 <area shape="poly" id="edge12_Node000001_Node000009" title=" " alt="" coords="892,291,782,342,748,354,747,349,780,337,886,292"/>
 <area shape="rect" id="Node000010" href="$classPumpService.html#a9b8687e5f824adb96c69b1640fa3cce2" title=" " alt="" coords="552,421,781,466"/>
 <area shape="poly" id="edge14_Node000001_Node000010" title=" " alt="" coords="912,295,857,355,821,385,783,411,758,423,756,418,780,407,818,381,853,351,907,298"/>
-<area shape="rect" id="Node000011" href="$classPumpService.html#a76108da5010037e9ae0a1e1971024604" title=" " alt="" coords="580,490,754,518"/>
+<area shape="rect" id="Node000011" href="$classPumpService.html#a76108da5010037e9ae0a1e1971024604" title="Evaluate one periodic basal scheduling tick and trigger a micro&#45;bolus if due." alt="" coords="580,490,754,518"/>
 <area shape="poly" id="edge16_Node000001_Node000011" title=" " alt="" coords="921,297,900,340,870,390,831,439,783,481,755,494,754,489,780,476,827,435,866,387,896,338,917,300"/>
 <area shape="rect" id="Node000003" href="$classPumpService.html#a3744b6282e97defd0583e63592afafc4" title=" " alt="" coords="268,222,504,250"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="559,59,553,65,503,103,458,148,399,223,395,219,454,144,499,99,551,60,564,55"/>

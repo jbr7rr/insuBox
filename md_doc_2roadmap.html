@@ -118,21 +118,21 @@ Phase 1 — Existing Code Cleanup, Hardware-Driver Polish &amp; Unit Test Baseli
 <li class="checked"><b>Harden <span class="tt"><a class="el" href="classEventDispatcher.html" title="Peer-to-peer typed event bus for inter-service coordination.">EventDispatcher</a></span>:</b> Raise/configure <span class="tt">MAX_LISTENERS_PER_EVENT</span>, check all <span class="tt">subscribe()</span> return values across services, document thread/workqueue contract, verify ≥ 90% coverage.</li>
 </ul>
 <ul class="check">
-<li class="checked"><b>Refactor &amp; unit-test <span class="tt">InsuBoxDevice</span>:</b> Inject <span class="tt">IMotor</span> / <span class="tt"><a class="el" href="classIPosSensor.html">IPosSensor</a></span> seams so bolus, prime, retract, homing, calibration, and fault recovery are unit-tested on <span class="tt">native_sim</span> to ≥ 90% coverage.</li>
+<li class="checked"><b>Refactor &amp; unit-test <span class="tt">InsuBoxDevice</span>:</b> Inject <span class="tt">IMotor</span> / <span class="tt"><a class="el" href="classIPosSensor.html" title="Hardware abstraction interface for the Hall-effect plunger position sensor array.">IPosSensor</a></span> seams so bolus, prime, retract, homing, calibration, and fault recovery are unit-tested on <span class="tt">native_sim</span> to ≥ 90% coverage.</li>
 </ul>
 <ul class="check">
 <li class="checked"><b><span class="tt"><a class="el" href="classPosSensor.html">PosSensor</a></span> / <span class="tt"><a class="el" href="namespacePosSensorMath.html">PosSensorMath</a></span> N-sensor support:</b> Scale-invariant, angle-weighted LUT matching supporting <b>2 or 3 collinear <span class="tt">TMAG5273</span> sensors</b> via Devicetree, plus gearbox axial end-play compensation (<span class="tt">≤ 0.05 mm</span>).</li>
 </ul>
 <ul class="check">
-<li class="checked"><b>Baseline coverage audit:</b> Audit <span class="tt">sfloat</span>, <span class="tt"><a class="el" href="classMotor.html">Motor</a></span>, <span class="tt"><a class="el" href="namespacePosSensorMath.html">PosSensorMath</a></span>, <span class="tt"><a class="el" href="classHmiService.html">HmiService</a></span>, and <span class="tt"><a class="el" href="classShellService.html">ShellService</a></span> tests for branch coverage gaps and bring all Class C utilities/drivers to ≥ 90%.</li>
+<li class="checked"><b>Baseline coverage audit:</b> Audit <span class="tt">sfloat</span>, <span class="tt"><a class="el" href="classMotor.html" title="Stepper motor motion controller with acceleration ramping and persistent position tracking.">Motor</a></span>, <span class="tt"><a class="el" href="namespacePosSensorMath.html">PosSensorMath</a></span>, <span class="tt"><a class="el" href="classHmiService.html" title="Service managing display and keypad HMI interactions via EventDispatcher.">HmiService</a></span>, and <span class="tt"><a class="el" href="classShellService.html" title="Debug/engineering Zephyr shell service communicating exclusively via EventDispatcher.">ShellService</a></span> tests for branch coverage gaps and bring all Class C utilities/drivers to ≥ 90%.</li>
 </ul>
 <hr  />
 <h1 class="doxsection"><a class="anchor" id="phase-2--safety-core-v03-bring-up--iec-60601-2-24-verification"></a>
 Phase 2 — Safety Core, <span class="tt">v0.3</span> Bring-Up &amp; IEC 60601-2-24 Verification</h1>
 <p><em>Goal: Deliver a verified, standalone, safety-gated open-loop insulin pump on <span class="tt">v0.3</span> hardware capable of passing IEC 60601-2-24 gravimetric bench verification.</em></p>
 <ul class="check">
-<li class="checked"><b>Safety &amp; Therapy Core inside <span class="tt"><a class="el" href="classPumpService.html">PumpService</a></span>:</b><ul>
-<li><span class="tt"><a class="el" href="classSafetySupervisor.html">SafetySupervisor</a></span> (max single bolus, max basal rate, max hourly delivery cap, primed/attached reservoir checks, active mode mutex, USB-C wear-interlock hook) — ≥ 95% line &amp; branch coverage.</li>
+<li class="checked"><b>Safety &amp; Therapy Core inside <span class="tt"><a class="el" href="classPumpService.html" title="Class C pump service coordinating safety gating, basal scheduling, persistence, and actuation.">PumpService</a></span>:</b><ul>
+<li><span class="tt"><a class="el" href="classSafetySupervisor.html" title="Class C delivery safety gatekeeper enforcing limits, interlocks, and clock monotonicity.">SafetySupervisor</a></span> (max single bolus, max basal rate, max hourly delivery cap, primed/attached reservoir checks, active mode mutex, USB-C wear-interlock hook) — ≥ 95% line &amp; branch coverage.</li>
 <li><span class="tt"><a class="el" href="classBasalScheduler.html">BasalScheduler</a></span> (24 h basal profiles + TBR, midnight rollover, zero silent missed-tick catch-up boluses) — ≥ 90% coverage.</li>
 <li><span class="tt"><a class="el" href="classIStorage.html">IStorage</a></span> + <span class="tt"><a class="el" href="classDeliveryLedger.html">DeliveryLedger</a></span> (NVS/Flash persistence for limits, basal profiles, calibration LUT, 2-bit <span class="tt">DRV8426E</span> electrical phase, plunger state recovery, delivery/alarm/fault ring log).</li>
 </ul>
@@ -141,7 +141,7 @@ Phase 2 — Safety Core, <span class="tt">v0.3</span> Bring-Up &amp; IEC 60601-2
 <li><span class="tt">Drv8426eDriver</span> implementing PH/EN 2-bit Gray-code single-full-step sleep/wake (<span class="tt">0.00535 U/step</span>, <span class="tt">t_WAKE &gt;= 1.2 ms</span>), phase persistence, and <span class="tt">nFAULT</span> IRQ latched/handled <b>before</b> asserting <span class="tt">nSLEEP = 0</span>.</li>
 <li>Closed-loop step-vs-Hall discrepancy monitoring for real-time occlusion &amp; mechanical stall detection + 3-sensor stray magnetic field anomaly checks.</li>
 <li>Hardware watchdog (<span class="tt">WDT</span>) integration ensuring stepper driver defaults to safe disabled/sleep state on MCU hang or unexpected reset.</li>
-<li>Unified <span class="tt">Annunciation</span> / alarm dispatch to <span class="tt"><a class="el" href="classHmiService.html">HmiService</a></span> (<span class="tt"><a class="el" href="classBuzzer.html">Buzzer</a></span> + screen) and <span class="tt"><a class="el" href="classControlService.html">ControlService</a></span> (BLE).</li>
+<li>Unified <span class="tt">Annunciation</span> / alarm dispatch to <span class="tt"><a class="el" href="classHmiService.html" title="Service managing display and keypad HMI interactions via EventDispatcher.">HmiService</a></span> (<span class="tt"><a class="el" href="classBuzzer.html">Buzzer</a></span> + screen) and <span class="tt"><a class="el" href="classControlService.html" title="Service managing external insulin delivery control (e.g. BLE IDS).">ControlService</a></span> (BLE).</li>
 </ul>
 </li>
 </ul>
@@ -163,7 +163,7 @@ Phase 2 — Safety Core, <span class="tt">v0.3</span> Bring-Up &amp; IEC 60601-2
 Phase 3 — BLE Companion Interface, HMI Safety UX &amp; DFU</h1>
 <p><em>Goal: Complete the user-facing pump experience (on-device HMI + phone BLE IDS + signed firmware updates).</em></p>
 <ul class="check">
-<li class="unchecked"><b>Complete <span class="tt"><a class="el" href="classControlService.html">ControlService</a></span> &amp; <span class="tt"><a class="el" href="classBLEComm.html">BLEComm</a></span>:</b><ul>
+<li class="unchecked"><b>Complete <span class="tt"><a class="el" href="classControlService.html" title="Service managing external insulin delivery control (e.g. BLE IDS).">ControlService</a></span> &amp; <span class="tt"><a class="el" href="classBLEComm.html" title="Singleton wrapper around the Zephyr BLE stack for C++ services.">BLEComm</a></span>:</b><ul>
 <li>Full Bluetooth SIG <b>IDS</b> (Status, Status Changed, Annunciations, Features, Command Control Point, RACP/History Data), <b>CTS</b>, <b>DIS</b>, and <b>BAS</b>, with unit tests for malformed packets and state machines.</li>
 <li>Custom <b>InsuBox Settings Service</b> (including Dexcom G7 pairing payload) and <b>IDAS</b> skeleton.</li>
 <li>Mandatory BLE LE Secure Connections with MITM passkey confirmation and bonded-only therapy control.</li>
@@ -197,7 +197,7 @@ Phase 4 — Standalone AID Loop (Dexcom G7 + <span class="tt">AidService</span>)
 <ul class="check">
 <li class="unchecked"><b>Pluggable <span class="tt">AidService</span> + Fault-Injection Simulation:</b><ul>
 <li>Define <span class="tt">IAlgorithm</span> and implement initial standalone loop algorithm (simplified <span class="tt">oref0</span>/<span class="tt">oref1</span> baseline) issuing requests exclusively through <span class="tt">PumpService::SafetySupervisor</span>.</li>
-<li>Build host / <span class="tt">native_sim</span> closed-loop fault-injection test suite (compression lows, CGM dropouts, occlusions, sensor noise) verifying <span class="tt"><a class="el" href="classSafetySupervisor.html">SafetySupervisor</a></span> bounds before any hardware loop testing. </li>
+<li>Build host / <span class="tt">native_sim</span> closed-loop fault-injection test suite (compression lows, CGM dropouts, occlusions, sensor noise) verifying <span class="tt"><a class="el" href="classSafetySupervisor.html" title="Class C delivery safety gatekeeper enforcing limits, interlocks, and clock monotonicity.">SafetySupervisor</a></span> bounds before any hardware loop testing. </li>
 </ul>
 </li>
 </ul>

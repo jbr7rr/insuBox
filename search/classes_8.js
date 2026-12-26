@@ -8,5 +8,6 @@ var searchData=
   ['mockpossensor_5',['MockPosSensor',['../classMockPosSensor.html',1,'']]],
   ['mockpumpdevice_6',['MockPumpDevice',['../classMockPumpDevice.html',1,'']]],
   ['mockpumpdevicecallback_7',['MockPumpDeviceCallback',['../classMockPumpDeviceCallback.html',1,'']]],
-  ['motor_8',['Motor',['../classMotor.html',1,'']]]
+  ['motor_8',['Motor',['../classMotor.html',1,'']]],
+  ['mutexguard_9',['MutexGuard',['../classMutexGuard.html',1,'']]]
 ];

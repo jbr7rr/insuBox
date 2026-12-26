@@ -1,5 +1,5 @@
 <map id="HmiService" name="HmiService">
-<area shape="rect" id="Node000001" title=" " alt="" coords="307,226,403,253"/>
+<area shape="rect" id="Node000001" title="Service managing display and keypad HMI interactions via EventDispatcher." alt="" coords="307,226,403,253"/>
 <area shape="rect" id="Node000005" href="$structHmiService_1_1SimpleTask.html" title=" " alt="" coords="700,227,879,255"/>
 <area shape="poly" id="edge5_Node000005_Node000001" title=" " alt="" coords="417,223,459,217,553,211,648,217,710,226,704,227,648,222,553,217,459,222,419,228"/>
 <area shape="rect" id="Node000006" href="$structHmiService_1_1PassKeyDisplayTask.html" title=" " alt="" coords="672,360,907,388"/>
