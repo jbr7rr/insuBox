@@ -1,0 +1,7 @@
+<map id="Motor::deliver" name="Motor::deliver">
+<area shape="rect" id="Node000001" title="Deliver the specified number of units, from the current position." alt="" coords="122,32,234,60"/>
+<area shape="rect" id="Node000002" href="$tst__Drv8426eDriver_8cpp.html#a1c62d98f33874808c51e085a6788753c" title=" " alt="" coords="5,5,74,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="104,33,74,28,74,23,109,31"/>
+<area shape="rect" id="Node000003" href="$tst__Drv8426eDriver_8cpp.html#abe2d16323ab80cec683654348d859182" title=" " alt="" coords="5,57,74,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="104,60,75,68,74,62,109,58"/>
+</map>

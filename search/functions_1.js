@@ -7,5 +7,5 @@ var searchData=
   ['bt_5fgatt_5fservice_5fdefine_4',['BT_GATT_SERVICE_DEFINE',['../namespacebt__cts.html#a85caf1a58d5df7d4d67278d7400d0046',1,'bt_cts::BT_GATT_SERVICE_DEFINE()'],['../namespacebt__ids.html#a20f5f7a91b0c8af3b6982544b5d47371',1,'bt_ids::BT_GATT_SERVICE_DEFINE()']]],
   ['btready_5',['btReady',['../classBLEComm.html#a584e110fda463de5a7412dbcd6ee1df5',1,'BLEComm']]],
   ['buildfullkey_6',['buildFullKey',['../classNvsStorage.html#a5901da974fd246b2dda3f4b6837f2a0a',1,'NvsStorage']]],
-  ['buzzer_7',['Buzzer',['../classBuzzer.html#a8faf4fbbb7085ebdbb24d3681a727733',1,'Buzzer']]]
+  ['buzzer_7',['Buzzer',['../classBuzzer.html#a8faf4fbbb7085ebdbb24d3681a727733',1,'Buzzer::Buzzer()'],['../classBuzzer.html#a52a27bcf1c3c794dcd58af9648d8a1d6',1,'Buzzer::Buzzer(const struct pwm_dt_spec &amp;pwmP, const struct pwm_dt_spec &amp;pwmN={0})']]]
 ];

@@ -1,0 +1,23 @@
+<map id="Drv8426eDriver::latchAndNotifyFault" name="Drv8426eDriver::latchAndNotifyFault">
+<area shape="rect" id="Node000001" title=" " alt="" coords="496,167,685,211"/>
+<area shape="rect" id="Node000002" href="$classDrv8426eDriver.html#a2f416cc69a3def840345b7a5db8d1b47" title=" " alt="" coords="264,71,444,115"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="517,161,411,119,411,113,522,160"/>
+<area shape="rect" id="Node000004" href="$classDrv8426eDriver.html#a77911c71e8a91e2b8eebd2128f718ffe" title="Enter or exit driver low&#45;power sleep mode (nSLEEP)." alt="" coords="260,204,448,232"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="478,203,449,209,448,204,483,202"/>
+<area shape="rect" id="Node000003" href="$classDrv8426eDriver.html#a848178f72598a079f5dd3d68688dc54a" title="Construct a DRV8426E driver bound to Zephyr Devicetree GPIO/PWM specs." alt="" coords="11,5,206,50"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="250,67,196,53,194,48,255,65"/>
+<area shape="rect" id="Node000005" href="$tst__Drv8426eDriver_8cpp.html#a7e4ef1574ae3f003ed3542a2e5c577ea" title=" " alt="" coords="74,74,143,102"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="324,194,274,155,210,117,176,104,144,96,142,91,178,99,213,112,277,151,329,194"/>
+<area shape="rect" id="Node000006" href="$tst__Drv8426eDriver_8cpp.html#a84c763325bccb396485a6a940a955a57" title=" " alt="" coords="74,126,143,154"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="300,200,211,169,144,150,142,145,212,164,305,197"/>
+<area shape="rect" id="Node000007" href="$tst__Drv8426eDriver_8cpp.html#a01ee1dfbf5156e0a08bc0c65c3ff0b88" title=" " alt="" coords="74,178,143,206"/>
+<area shape="poly" id="edge6_Node000004_Node000007" title=" " alt="" coords="242,208,144,198,142,193,246,205"/>
+<area shape="rect" id="Node000008" href="$tst__Drv8426eDriver_8cpp.html#a0bb2eb725a2144516c9551612596d5f9" title=" " alt="" coords="74,230,143,258"/>
+<area shape="poly" id="edge7_Node000004_Node000008" title=" " alt="" coords="242,231,144,243,142,238,246,228"/>
+<area shape="rect" id="Node000009" href="$tst__Drv8426eDriver_8cpp.html#ab96903475147089ec43de9d01eeaed18" title=" " alt="" coords="74,282,143,310"/>
+<area shape="poly" id="edge8_Node000004_Node000009" title=" " alt="" coords="299,240,212,272,144,290,142,285,211,266,303,237"/>
+<area shape="rect" id="Node000010" href="$tst__Drv8426eDriver_8cpp.html#aa188efd1e61e4756943d7ab31f6e2967" title=" " alt="" coords="74,334,143,362"/>
+<area shape="poly" id="edge9_Node000004_Node000010" title=" " alt="" coords="328,242,276,285,213,323,178,336,144,345,142,340,176,331,211,319,273,281,323,244"/>
+<area shape="rect" id="Node000011" href="$classDrv8426eDriver.html#a0f2a5b9f74f5637580b2a1307558395f" title="Destroy the driver and place hardware in a safe disabled state." alt="" coords="5,385,212,430"/>
+<area shape="poly" id="edge10_Node000004_Node000011" title=" " alt="" coords="337,244,286,311,252,345,213,375,191,387,189,382,210,371,248,341,282,307,332,247"/>
+</map>

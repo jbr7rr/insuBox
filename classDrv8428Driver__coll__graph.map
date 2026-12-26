@@ -1,10 +1,17 @@
 <map id="Drv8428Driver" name="Drv8428Driver">
-<area shape="rect" id="Node000001" title=" " alt="" coords="74,106,190,134"/>
-<area shape="rect" id="Node000004" href="$structDrv8428Driver_1_1FaultCallback.html" title=" " alt="" coords="27,207,238,234"/>
-<area shape="poly" id="edge4_Node000004_Node000001" title=" " alt="" coords="101,142,93,159,90,170,93,182,101,194,113,206,108,206,97,197,88,184,84,170,88,157,98,146"/>
-<area shape="rect" id="Node000002" href="$classIStepperDriver.html" title="Hardware abstraction interface for a stepper motor driver IC." alt="" coords="5,5,121,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="82,43,126,105,120,106,80,48"/>
-<area shape="rect" id="Node000003" href="$structDrv8428Config.html" title=" " alt="" coords="144,5,262,33"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="187,43,144,107,140,104,183,47"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="138,190,139,182,139,158,135,137,138,132,144,157,144,183,142,193"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="221,341,337,368"/>
+<area shape="rect" id="Node000006" href="$structDrv8428Driver_1_1FaultCallback.html" title=" " alt="" coords="96,441,308,469"/>
+<area shape="poly" id="edge6_Node000006_Node000001" title=" " alt="" coords="217,375,201,394,196,405,195,417,199,442,195,440,190,417,191,404,196,391,212,378"/>
+<area shape="rect" id="Node000002" href="$classIStepperDriver.html" title="Hardware abstraction interface for a stepper motor driver IC." alt="" coords="175,240,290,268"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="246,279,276,340,270,340,244,284"/>
+<area shape="rect" id="Node000003" href="$structDrv8428Config.html" title=" " alt="" coords="314,240,431,268"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="352,277,293,342,290,338,348,280"/>
+<area shape="rect" id="Node000004" href="$structgpio__dt__spec.html" title=" " alt="" coords="253,5,359,33"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="301,46,297,84,296,127,301,173,317,215,328,227,343,239,338,240,324,231,313,217,296,174,290,128,292,84,298,51"/>
+<area shape="rect" id="Node000005" href="$structpwm__dt__spec.html" title=" " alt="" coords="383,5,493,33"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="432,46,379,241,374,238,428,50"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="234,429,248,416,263,391,273,370,277,367,268,394,252,419,237,434"/>
+<area shape="rect" id="Node000007" href="$structgpio__callback.html" title=" " alt="" coords="5,341,116,368"/>
+<area shape="poly" id="edge7_Node000006_Node000007" title=" " alt="" coords="93,375,185,439,181,442,91,380"/>
+<area shape="poly" id="edge8_Node000007_Node000007" title=" " alt="" coords="131,345,142,354,134,363,117,366,115,361,132,359,137,355,131,350"/>
 </map>

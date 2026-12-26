@@ -1,0 +1,7 @@
+<map id="Drv8426eConfig" name="Drv8426eConfig">
+<area shape="rect" id="Node000001" title=" " alt="" coords="62,240,188,268"/>
+<area shape="rect" id="Node000002" href="$structgpio__dt__spec.html" title=" " alt="" coords="5,5,112,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="51,45,46,84,43,127,46,173,53,194,62,215,73,227,89,239,84,240,70,232,58,217,48,196,41,174,37,127,41,83,50,51"/>
+<area shape="rect" id="Node000003" href="$structpwm__dt__spec.html" title=" " alt="" coords="138,5,248,33"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="196,46,193,127,183,173,166,217,145,242,142,237,162,215,178,172,187,126,193,51"/>
+</map>

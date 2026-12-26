@@ -97,6 +97,7 @@ $(function(){initNavTree('functions_m.html','',''); });
 <li>mActiveMode&#160;:&#160;<a class="el" href="classSafetySupervisor.html#aa4d461283077e689e010e34aa1e54fe4">SafetySupervisor</a></li>
 <li>mActualSteps&#160;:&#160;<a class="el" href="classMotor.html#aa747b41acdfbc000a72b0ebd3fc7dcb3">Motor</a></li>
 <li>mAnnunciationCharData&#160;:&#160;<a class="el" href="classInsulinDeliveryDevice.html#a2dc351bc3033fc7add092467e5941858">InsulinDeliveryDevice</a></li>
+<li>mAwake&#160;:&#160;<a class="el" href="classDrv8426eDriver.html#a52b1134e386b177f293a620b8870d4d4">Drv8426eDriver</a></li>
 <li>MAX_BASAL_BUCKETS&#160;:&#160;<a class="el" href="classDeliveryLedger.html#a3b091c79c94090f773860d6a5f372db4">DeliveryLedger</a></li>
 <li>MAX_BLOB_BYTES&#160;:&#160;<a class="el" href="classIStorage.html#ae2da68fe7646bca2a35b986c80ffa4e1">IStorage</a></li>
 <li>MAX_BUSY_CARRYOVER_UNITS&#160;:&#160;<a class="el" href="classBasalScheduler.html#aa12f25ccb36cc17950e7a0986e5f4214">BasalScheduler</a></li>
@@ -133,7 +134,7 @@ $(function(){initNavTree('functions_m.html','',''); });
 <li>mCommandQueueBuf&#160;:&#160;<a class="el" href="classPumpService.html#af7bf3494fa860897f1792d121d1960dc">PumpService</a></li>
 <li>mCommandWork&#160;:&#160;<a class="el" href="classPumpService.html#a2367e8cfbe77ddd4ccd7a0cd6d40d256">PumpService</a></li>
 <li>mCompletionWork&#160;:&#160;<a class="el" href="classMotor.html#ad6a2063d7468eb33a4265eef57f6156b">Motor</a></li>
-<li>mConfig&#160;:&#160;<a class="el" href="classDrv8428Driver.html#a5cba925caf2f083ecfd937f7a416cfc4">Drv8428Driver</a></li>
+<li>mConfig&#160;:&#160;<a class="el" href="classDrv8426eDriver.html#a5ca4559bb6997b4325d0eb696aea2b32">Drv8426eDriver</a>, <a class="el" href="classDrv8428Driver.html#a5cba925caf2f083ecfd937f7a416cfc4">Drv8428Driver</a></li>
 <li>mConnectionsArray&#160;:&#160;<a class="el" href="classBLEComm.html#a2db266458446ee603c18c96ae285da61">BLEComm</a></li>
 <li>mCorruptKeysMask&#160;:&#160;<a class="el" href="classDeliveryLedger.html#af277d743081452585ec7750e1b3e0559">DeliveryLedger</a></li>
 <li>mCounterDev&#160;:&#160;<a class="el" href="classCounterStepTimer.html#a485f3718e189879e041a1b7a5ffb4aa3">CounterStepTimer</a></li>
@@ -147,9 +148,11 @@ $(function(){initNavTree('functions_m.html','',''); });
 <li>mFailAllWrites&#160;:&#160;<a class="el" href="classInMemoryStorage.html#ae07a0f8184b8b81a03b772c57039bb5b">InMemoryStorage</a></li>
 <li>mFailInit&#160;:&#160;<a class="el" href="classInMemoryStorage.html#a94279177d89f058699240faacf33c7b6">InMemoryStorage</a></li>
 <li>mFailNextWrite&#160;:&#160;<a class="el" href="classInMemoryStorage.html#a678d5e4e3c516dda15bf68da72ef4a87">InMemoryStorage</a></li>
-<li>mFaultCb&#160;:&#160;<a class="el" href="classDrv8428Driver.html#ae90be044050eeea5bee96cb5835e47b3">Drv8428Driver</a></li>
-<li>mFaultCtx&#160;:&#160;<a class="el" href="classDrv8428Driver.html#a1c4c4170b8390592665a95c3e5f1f154">Drv8428Driver</a></li>
+<li>mFaultCb&#160;:&#160;<a class="el" href="classDrv8426eDriver.html#a636488236ba1e08f208f198f7b029c0d">Drv8426eDriver</a>, <a class="el" href="classDrv8428Driver.html#ae90be044050eeea5bee96cb5835e47b3">Drv8428Driver</a></li>
+<li>mFaultCtx&#160;:&#160;<a class="el" href="classDrv8426eDriver.html#a1999d60df2affc02af4023f6c58ddd98">Drv8426eDriver</a>, <a class="el" href="classDrv8428Driver.html#a1c4c4170b8390592665a95c3e5f1f154">Drv8428Driver</a></li>
+<li>mFaultLatched&#160;:&#160;<a class="el" href="classDrv8426eDriver.html#a5bb0de1c7e7afaaa39ec670cc393d794">Drv8426eDriver</a></li>
 <li>mFirstIntervalNs&#160;:&#160;<a class="el" href="classMotor.html#abbef6272f5a15390d5a2f76b578f2309">Motor</a></li>
+<li>mForward&#160;:&#160;<a class="el" href="classDrv8426eDriver.html#a002e81ad8d51fe768ff569d1379c4212">Drv8426eDriver</a></li>
 <li>mHasPendingPairing&#160;:&#160;<a class="el" href="classShellService.html#a62a32b48b15e39735a0ae35bb9a288e3">ShellService</a></li>
 <li>mHmiCallback&#160;:&#160;<a class="el" href="classVirtualHmiDevice.html#abb58980790c3d1a90792f6d01c5fb0f8">VirtualHmiDevice</a></li>
 <li>mHmiDevice&#160;:&#160;<a class="el" href="classHmiService.html#a8e593c1a7e3e4917c72f460e7b104694">HmiService</a></li>
@@ -191,7 +194,7 @@ $(function(){initNavTree('functions_m.html','',''); });
 <li>mNoteIndex&#160;:&#160;<a class="el" href="classBuzzer.html#a9cbf3ea16351531a175cf3ced4b93355">Buzzer</a></li>
 <li>mNow&#160;:&#160;<a class="el" href="classFakeClock.html#aa2c326f880a9e09b6741317ed8c37d19">FakeClock</a></li>
 <li>MOCK_METHOD()&#160;:&#160;<a class="el" href="classMockHmiDevice.html#a0eb77c2a54572d8ccd15b98d8d064748">MockHmiDevice</a>, <a class="el" href="classMockMotorCallback.html#ad5a2da64ea00592abca88d35355f6c24">MockMotorCallback</a>, <a class="el" href="classMockPosSensor.html#af5d8dc25e4d4b0012c323a3442f52c8b">MockPosSensor</a>, <a class="el" href="classMockPumpDevice.html#afa54b1194761bcaec8692572519089f8">MockPumpDevice</a>, <a class="el" href="classMockPumpDeviceCallback.html#a5d9175a01d342dc701002d4ee25ded16">MockPumpDeviceCallback</a></li>
-<li>mOnFault&#160;:&#160;<a class="el" href="classDrv8428Driver.html#a4c110edc4bdbaa1d42e9f13d0567c110">Drv8428Driver</a></li>
+<li>mOnFault&#160;:&#160;<a class="el" href="classDrv8426eDriver.html#af33409cd0fd7445de50d8b2c78fb506c">Drv8426eDriver</a>, <a class="el" href="classDrv8428Driver.html#a4c110edc4bdbaa1d42e9f13d0567c110">Drv8428Driver</a></li>
 <li>mOnTick&#160;:&#160;<a class="el" href="classCounterStepTimer.html#a853f2bb6fb763490a9c922e60a172da7">CounterStepTimer</a></li>
 <li>MotionState&#160;:&#160;<a class="el" href="classMotor.html#a21eb0295fa95c878c096d3ce65664acd">Motor</a></li>
 <li>Motor()&#160;:&#160;<a class="el" href="classMotor.html#a654b06ff0339f51ff122f295d4c798ce">Motor</a></li>
@@ -202,6 +205,8 @@ $(function(){initNavTree('functions_m.html','',''); });
 <li>mPendingPairingConn&#160;:&#160;<a class="el" href="classShellService.html#a0d75c5a4388e618c6d2ece6785657791">ShellService</a></li>
 <li>mPendingPasskey&#160;:&#160;<a class="el" href="classShellService.html#a9f532514ec40e96b3d5dbfd4450d7b5e">ShellService</a></li>
 <li>mPersistedCommittedDeliveryId&#160;:&#160;<a class="el" href="classDeliveryLedger.html#a1e1b0bb3b171d66088fe193ea194c435">DeliveryLedger</a></li>
+<li>mPersistedPhase&#160;:&#160;<a class="el" href="classDrv8426eDriver.html#a0fa18720018eb148fb5cecb7ba96e31a">Drv8426eDriver</a></li>
+<li>mPhase&#160;:&#160;<a class="el" href="classDrv8426eDriver.html#a2e4b99bc1ea23a15dc02183856c24787">Drv8426eDriver</a></li>
 <li>mPlungerState&#160;:&#160;<a class="el" href="classDeliveryLedger.html#a8ba531a8b35bcbf0d039a75b4b264744">DeliveryLedger</a></li>
 <li>mPrefix&#160;:&#160;<a class="el" href="classNvsStorage.html#ac77cfaa6b6612d1aec5e7b0280ac1c18">NvsStorage</a></li>
 <li>mPreMoveSteps&#160;:&#160;<a class="el" href="classMotor.html#a6530d1a930db05f701ab2d2ad816564e">Motor</a></li>
@@ -209,11 +214,12 @@ $(function(){initNavTree('functions_m.html','',''); });
 <li>mProfile&#160;:&#160;<a class="el" href="classBasalScheduler.html#aa387f396287d4ad34d96d0434814c38b">BasalScheduler</a></li>
 <li>mPumpDevice&#160;:&#160;<a class="el" href="classPumpService.html#adab32f5421c6bc439fde968f462e831f">PumpService</a></li>
 <li>mPwmBuzzer&#160;:&#160;<a class="el" href="classBuzzer.html#a4fb7877a03e5d6adde6363ea8000a587">Buzzer</a></li>
+<li>mPwmBuzzerN&#160;:&#160;<a class="el" href="classBuzzer.html#a00af458eb5ddf7511c4e139c40c13557">Buzzer</a></li>
 <li>mRampStartFreqMHz&#160;:&#160;<a class="el" href="classMotor.html#ab60e67b0732a4b87fe9a25bd65aa6c8c">Motor</a></li>
 <li>mRampStepIndex&#160;:&#160;<a class="el" href="classMotor.html#a6ed7aa09526e6c38bfb3e891886cf6f9">Motor</a></li>
 <li>mRampTargetFreqMHz&#160;:&#160;<a class="el" href="classMotor.html#a38555d8776cd7165bd79a14c3fda14dd">Motor</a></li>
 <li>mRampTotalSteps&#160;:&#160;<a class="el" href="classMotor.html#a37302337bec32cb8ce762790f4e2bd86">Motor</a></li>
-<li>mReady&#160;:&#160;<a class="el" href="classDrv8428Driver.html#a732e02960c0306924f173621ed841bc5">Drv8428Driver</a></li>
+<li>mReady&#160;:&#160;<a class="el" href="classDrv8426eDriver.html#a03098116d289091f087bffae68628893">Drv8426eDriver</a>, <a class="el" href="classDrv8428Driver.html#a732e02960c0306924f173621ed841bc5">Drv8428Driver</a></li>
 <li>mReason&#160;:&#160;<a class="el" href="classMotor.html#adae1bb35af51e97e8822f248bfa1f134">Motor</a></li>
 <li>mRecentBoluses&#160;:&#160;<a class="el" href="classDeliveryLedger.html#a102a83d3a316bbbf498d20255d26d8d0">DeliveryLedger</a></li>
 <li>mRemainingSteps&#160;:&#160;<a class="el" href="classMotor.html#a4a28f0c837bb3f2d2d236b515e967d32">Motor</a></li>

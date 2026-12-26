@@ -1,0 +1,17 @@
+<map id="Drv8426eDriver" name="Drv8426eDriver">
+<area shape="rect" id="Node000001" title="TI DRV8426E PH/EN stepper driver supporting single&#45;full&#45;step sleep/wake with persisted 2&#45;bit phase." alt="" coords="221,341,345,368"/>
+<area shape="rect" id="Node000006" href="$structDrv8426eDriver_1_1FaultCallback.html" title=" " alt="" coords="96,441,316,469"/>
+<area shape="poly" id="edge6_Node000006_Node000001" title=" " alt="" coords="221,375,205,394,200,405,199,417,203,442,199,440,194,417,195,404,200,391,216,378"/>
+<area shape="rect" id="Node000002" href="$classIStepperDriver.html" title="Hardware abstraction interface for a stepper motor driver IC." alt="" coords="179,240,294,268"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="250,279,280,340,274,340,248,284"/>
+<area shape="rect" id="Node000003" href="$structDrv8426eConfig.html" title=" " alt="" coords="318,240,443,268"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="359,277,298,342,295,338,355,280"/>
+<area shape="rect" id="Node000004" href="$structgpio__dt__spec.html" title=" " alt="" coords="259,5,366,33"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="304,46,297,84,292,128,295,173,301,195,311,215,322,228,339,239,333,240,319,232,306,217,296,196,290,174,287,128,292,83,302,50"/>
+<area shape="rect" id="Node000005" href="$structpwm__dt__spec.html" title=" " alt="" coords="392,5,502,33"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="450,46,446,127,437,173,420,217,400,241,396,237,416,215,432,172,441,126,447,51"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="238,429,252,416,267,391,277,370,281,367,272,394,256,419,241,434"/>
+<area shape="rect" id="Node000007" href="$structgpio__callback.html" title=" " alt="" coords="5,341,116,368"/>
+<area shape="poly" id="edge7_Node000006_Node000007" title=" " alt="" coords="93,375,189,439,184,442,91,380"/>
+<area shape="poly" id="edge8_Node000007_Node000007" title=" " alt="" coords="131,345,142,354,134,363,117,366,115,361,132,359,137,355,131,350"/>
+</map>

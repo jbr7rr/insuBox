@@ -1,5 +1,8 @@
 <map id="Buzzer::Buzzer" name="Buzzer::Buzzer">
-<area shape="rect" id="Node000001" title=" " alt="" coords="210,5,327,33"/>
-<area shape="rect" id="Node000002" href="$classBuzzer.html#abafa714910d32d642c76be15dd2060ea" title=" " alt="" coords="5,5,162,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="192,19,162,22,162,17,197,19"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="375,29,492,57"/>
+<area shape="poly" id="edge1_Node000001_Node000001" title=" " alt="" coords="464,14,454,10,434,8,415,10,404,15,402,20,406,30,402,28,396,20,400,11,413,5,434,3,456,5,469,15"/>
+<area shape="rect" id="Node000002" href="$classBuzzer.html#abafa714910d32d642c76be15dd2060ea" title=" " alt="" coords="171,29,327,57"/>
+<area shape="poly" id="edge2_Node000001_Node000002" title=" " alt="" coords="357,43,327,46,327,41,362,43"/>
+<area shape="rect" id="Node000003" href="$classBuzzer.html#a52a27bcf1c3c794dcd58af9648d8a1d6" title=" " alt="" coords="5,29,123,57"/>
+<area shape="poly" id="edge3_Node000002_Node000003" title=" " alt="" coords="153,43,123,46,123,41,158,43"/>
 </map>

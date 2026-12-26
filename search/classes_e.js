@@ -1,4 +1,8 @@
 var searchData=
 [
-  ['usbconnectionstatechanged_0',['UsbConnectionStateChanged',['../structUsbConnectionStateChanged.html',1,'']]]
+  ['tempbasalrate_0',['TempBasalRate',['../structTempBasalRate.html',1,'']]],
+  ['tempbasalrequest_1',['TempBasalRequest',['../structTempBasalRequest.html',1,'']]],
+  ['testevent1_2',['TestEvent1',['../structTestEvent1.html',1,'']]],
+  ['testevent2_3',['TestEvent2',['../structTestEvent2.html',1,'']]],
+  ['tune_4',['Tune',['../structTune.html',1,'']]]
 ];

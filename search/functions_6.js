@@ -32,5 +32,13 @@ var searchData=
   ['getscheduledrateat_29',['getScheduledRateAt',['../classBasalScheduler.html#a5986e9f1c9e33310bd6df9ec0271fc78',1,'BasalScheduler']]],
   ['getservice_30',['getService',['../namespacebt__ids.html#a4e4d2264be16fc11c5bc0ab2c7f7c95d',1,'bt_ids']]],
   ['gettempbasalrate_31',['getTempBasalRate',['../classBasalScheduler.html#a87fd688608761a164e6cf1a3e7564b8f',1,'BasalScheduler']]],
-  ['gettotalconfirmedunits_32',['getTotalConfirmedUnits',['../classDeliveryLedger.html#a787bdeb938c35e2031bd9ba8662d108b',1,'DeliveryLedger']]]
+  ['gettotalconfirmedunits_32',['getTotalConfirmedUnits',['../classDeliveryLedger.html#a787bdeb938c35e2031bd9ba8662d108b',1,'DeliveryLedger']]],
+  ['gpio_5fadd_5fcallback_5fdt_33',['gpio_add_callback_dt',['../gpio_8h.html#a67dca34319b1f14eab4013d41a636492',1,'gpio.h']]],
+  ['gpio_5finit_5fcallback_34',['gpio_init_callback',['../gpio_8h.html#aba3722c9a65b8b55b36cced482e059ca',1,'gpio.h']]],
+  ['gpio_5fis_5fready_5fdt_35',['gpio_is_ready_dt',['../gpio_8h.html#a38df9502dfe145374b1e6a04118c9b70',1,'gpio.h']]],
+  ['gpio_5fpin_5fconfigure_5fdt_36',['gpio_pin_configure_dt',['../gpio_8h.html#ae2896fbe2d6eaf4c607793c837919a24',1,'gpio.h']]],
+  ['gpio_5fpin_5fget_5fdt_37',['gpio_pin_get_dt',['../gpio_8h.html#ab4e7db3d8453554b98b13a2eb91f7b68',1,'gpio.h']]],
+  ['gpio_5fpin_5finterrupt_5fconfigure_5fdt_38',['gpio_pin_interrupt_configure_dt',['../gpio_8h.html#a3e6506110ef4c3720ae57958c72bf626',1,'gpio.h']]],
+  ['gpio_5fpin_5fset_5fdt_39',['gpio_pin_set_dt',['../gpio_8h.html#a5167a1984f366c2a4125ddbbc44d040b',1,'gpio.h']]],
+  ['gpio_5fremove_5fcallback_5fdt_40',['gpio_remove_callback_dt',['../gpio_8h.html#a70dbd4da0e3d2333e2b34dfe35ffce6b',1,'gpio.h']]]
 ];

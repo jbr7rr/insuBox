@@ -1,0 +1,5 @@
+<map id="Motor::quantizesToZeroSteps" name="Motor::quantizesToZeroSteps">
+<area shape="rect" id="Node000001" title="Check whether a requested volume rounds to zero discrete motor steps for this motor&#39;s driver." alt="" coords="122,5,332,33"/>
+<area shape="rect" id="Node000002" href="$tst__Drv8426eDriver_8cpp.html#abe2d16323ab80cec683654348d859182" title=" " alt="" coords="5,5,74,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="103,20,74,22,74,17,109,19"/>
+</map>

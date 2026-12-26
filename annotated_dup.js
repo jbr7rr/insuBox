@@ -22,6 +22,8 @@ var annotated_dup =
     [ "CounterStepTimer", "classCounterStepTimer.html", "classCounterStepTimer" ],
     [ "DeliveryLedger", "classDeliveryLedger.html", "classDeliveryLedger" ],
     [ "DeliveryRecord", "structDeliveryRecord.html", "structDeliveryRecord" ],
+    [ "Drv8426eConfig", "structDrv8426eConfig.html", "structDrv8426eConfig" ],
+    [ "Drv8426eDriver", "classDrv8426eDriver.html", "classDrv8426eDriver" ],
     [ "Drv8428Config", "structDrv8428Config.html", "structDrv8428Config" ],
     [ "Drv8428Driver", "classDrv8428Driver.html", "classDrv8428Driver" ],
     [ "EventDispatcher", "classEventDispatcher.html", "classEventDispatcher" ],
@@ -32,6 +34,8 @@ var annotated_dup =
     [ "FakeMotorEventLog", "classFakeMotorEventLog.html", "classFakeMotorEventLog" ],
     [ "FakeStepperDriver", "classFakeStepperDriver.html", "classFakeStepperDriver" ],
     [ "FakeStepTimer", "classFakeStepTimer.html", "classFakeStepTimer" ],
+    [ "gpio_callback", "structgpio__callback.html", "structgpio__callback" ],
+    [ "gpio_dt_spec", "structgpio__dt__spec.html", "structgpio__dt__spec" ],
     [ "HmiService", "classHmiService.html", "classHmiService" ],
     [ "HmiServiceTest", "classHmiServiceTest.html", "classHmiServiceTest" ],
     [ "IBLECallback", "classIBLECallback.html", "classIBLECallback" ],
@@ -58,6 +62,8 @@ var annotated_dup =
     [ "MockPosSensor", "classMockPosSensor.html", "classMockPosSensor" ],
     [ "MockPumpDevice", "classMockPumpDevice.html", "classMockPumpDevice" ],
     [ "MockPumpDeviceCallback", "classMockPumpDeviceCallback.html", "classMockPumpDeviceCallback" ],
+    [ "MockPwm", "classMockPwm.html", "classMockPwm" ],
+    [ "MockZephyrGpioPwm", "classMockZephyrGpioPwm.html", "classMockZephyrGpioPwm" ],
     [ "Motor", "classMotor.html", "classMotor" ],
     [ "MutexGuard", "classMutexGuard.html", "classMutexGuard" ],
     [ "NvsStorage", "classNvsStorage.html", "classNvsStorage" ],
@@ -68,6 +74,7 @@ var annotated_dup =
     [ "PumpAnnunciationStatus", "structPumpAnnunciationStatus.html", "structPumpAnnunciationStatus" ],
     [ "PumpService", "classPumpService.html", "classPumpService" ],
     [ "PumpStatus", "structPumpStatus.html", "structPumpStatus" ],
+    [ "pwm_dt_spec", "structpwm__dt__spec.html", "structpwm__dt__spec" ],
     [ "ReconciliationResult", "structReconciliationResult.html", "structReconciliationResult" ],
     [ "RetractRequest", "structRetractRequest.html", null ],
     [ "SafetyDecision", "structSafetyDecision.html", "structSafetyDecision" ],
@@ -91,5 +98,6 @@ var annotated_dup =
     [ "TestEvent2", "structTestEvent2.html", "structTestEvent2" ],
     [ "Tune", "structTune.html", "structTune" ],
     [ "UsbConnectionStateChanged", "structUsbConnectionStateChanged.html", "structUsbConnectionStateChanged" ],
-    [ "VirtualHmiDevice", "classVirtualHmiDevice.html", "classVirtualHmiDevice" ]
+    [ "VirtualHmiDevice", "classVirtualHmiDevice.html", "classVirtualHmiDevice" ],
+    [ "Watchdog", "classWatchdog.html", null ]
 ];

@@ -140,15 +140,12 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:af477c70487d2cb1931f71b66433b2b4f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clear the tracked plunger position to unknown and remove the persisted value.  <br /></td></tr>
 <tr class="memitem:a9a7dcbadb4e0787095f8da47afb2bc76" id="r_a9a7dcbadb4e0787095f8da47afb2bc76"><td class="memItemLeft" align="right" valign="top">std::optional&lt; float &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9a7dcbadb4e0787095f8da47afb2bc76">getPosition</a> () const</td></tr>
 <tr class="memdesc:a9a7dcbadb4e0787095f8da47afb2bc76"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the currently tracked plunger position in Units.  <br /></td></tr>
+<tr class="memitem:aaa010f23ffa5ed5d50b3fd4209bd6cfc" id="r_aaa010f23ffa5ed5d50b3fd4209bd6cfc"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaa010f23ffa5ed5d50b3fd4209bd6cfc">quantizesToZeroSteps</a> (float units) const</td></tr>
+<tr class="memdesc:aaa010f23ffa5ed5d50b3fd4209bd6cfc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether a requested volume rounds to zero discrete motor steps for this motor's driver.  <br /></td></tr>
 <tr class="memitem:ad5c23866a3a26a45788eeec510a71475" id="r_ad5c23866a3a26a45788eeec510a71475"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad5c23866a3a26a45788eeec510a71475">onStepTimerTick</a> ()</td></tr>
 <tr class="memdesc:ad5c23866a3a26a45788eeec510a71475"><td class="mdescLeft">&#160;</td><td class="mdescRight">ISR entry point invoked by the step timer on each scheduled step tick.  <br /></td></tr>
 <tr class="memitem:a539b94fbe6a0c79f5bc228ddd87e2d34" id="r_a539b94fbe6a0c79f5bc228ddd87e2d34"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a539b94fbe6a0c79f5bc228ddd87e2d34">onDriverFault</a> ()</td></tr>
 <tr class="memdesc:a539b94fbe6a0c79f5bc228ddd87e2d34"><td class="mdescLeft">&#160;</td><td class="mdescRight">ISR entry point invoked when the stepper driver asserts its hardware fault pin.  <br /></td></tr>
-</table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
-Static Public Member Functions</h2></td></tr>
-<tr class="memitem:a10754af94e126014d6a2085097aad5ae" id="r_a10754af94e126014d6a2085097aad5ae"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a10754af94e126014d6a2085097aad5ae">quantizesToZeroSteps</a> (float units)</td></tr>
-<tr class="memdesc:a10754af94e126014d6a2085097aad5ae"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether a requested volume rounds to zero discrete motor steps.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
@@ -174,7 +171,8 @@ Private Types</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-pri-methods" class="groupheader"><a id="pri-methods" name="pri-methods"></a>
 Private Member Functions</h2></td></tr>
 <tr class="memitem:ac17854d9aaca58407e1994c78d0c7154" id="r_ac17854d9aaca58407e1994c78d0c7154"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac17854d9aaca58407e1994c78d0c7154">initWorkItems</a> ()</td></tr>
-<tr class="memitem:aeca43bb63cb8e4995ffb090c64d43b9b" id="r_aeca43bb63cb8e4995ffb090c64d43b9b"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aeca43bb63cb8e4995ffb090c64d43b9b">startMove</a> (int32_t steps, bool absolute, uint8_t speed, uint8_t powerPct)</td></tr>
+<tr class="memitem:aca73e7b7a03ccb5c3434c1c955883df2" id="r_aca73e7b7a03ccb5c3434c1c955883df2"><td class="memItemLeft" align="right" valign="top">int64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aca73e7b7a03ccb5c3434c1c955883df2">unitsToAlignedSteps</a> (float units) const</td></tr>
+<tr class="memitem:a792f8a92eccd3c07ebf65c62ea1e62be" id="r_a792f8a92eccd3c07ebf65c62ea1e62be"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a792f8a92eccd3c07ebf65c62ea1e62be">startMove</a> (int64_t steps, bool absolute, uint8_t speed, uint8_t powerPct)</td></tr>
 <tr class="memitem:a429861e8a7dda758ccf45566e3a4ae39" id="r_a429861e8a7dda758ccf45566e3a4ae39"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a429861e8a7dda758ccf45566e3a4ae39">wakeAndEnableDriver</a> (bool forward, uint8_t powerPct)</td></tr>
 <tr class="memitem:a09c3e092003bb76ef1bf9b758114b59b" id="r_a09c3e092003bb76ef1bf9b758114b59b"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a09c3e092003bb76ef1bf9b758114b59b">checkFaultAndArmIrq</a> ()</td></tr>
 <tr class="memitem:af13fa653c670647c411470e0e96caa04" id="r_af13fa653c670647c411470e0e96caa04"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af13fa653c670647c411470e0e96caa04">disableDriver</a> ()</td></tr>
@@ -449,13 +447,18 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classMotor_a20736a08148034b160b8ed1b06180b94_icgraph.png" border="0" usemap="#aclassMotor_a20736a08148034b160b8ed1b06180b94_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassMotor_a20736a08148034b160b8ed1b06180b94_icgraph" id="aclassMotor_a20736a08148034b160b8ed1b06180b94_icgraph">
-<area shape="rect" title=" " alt="" coords="405,24,616,68"/>
-<area shape="rect" href="classMotor.html#aeca43bb63cb8e4995ffb090c64d43b9b" title=" " alt="" coords="224,32,357,60"/>
-<area shape="poly" title=" " alt="" coords="387,46,358,48,357,43,392,46"/>
-<area shape="rect" href="classMotor.html#ad3a6e4e0e538a86f8adf47d1aaee4e29" title="Deliver the specified number of units, from the current position." alt="" coords="34,5,147,33"/>
-<area shape="poly" title=" " alt="" coords="206,36,147,29,147,24,211,34"/>
-<area shape="rect" href="classMotor.html#a64060b2f1aaa23af3bfa01669949bc77" title="Move the motor to the specified position." alt="" coords="5,57,176,85"/>
-<area shape="poly" title=" " alt="" coords="205,57,176,63,176,58,211,56"/>
+<area shape="rect" title=" " alt="" coords="521,24,733,68"/>
+<area shape="rect" href="classMotor.html#a792f8a92eccd3c07ebf65c62ea1e62be" title=" " alt="" coords="340,32,473,60"/>
+<area shape="poly" title=" " alt="" coords="503,46,474,48,474,43,509,46"/>
+<area shape="rect" href="classMotor.html#ad3a6e4e0e538a86f8adf47d1aaee4e29" title="Deliver the specified number of units, from the current position." alt="" coords="151,57,263,85"/>
+<area shape="poly" title=" " alt="" coords="328,56,264,67,263,61,322,56"/>
+<area shape="rect" href="classMotor.html#a64060b2f1aaa23af3bfa01669949bc77" title="Move the motor to the specified position." alt="" coords="122,5,292,33"/>
+<area shape="poly" title=" " alt="" coords="322,35,292,33,292,28,327,35"/>
+<area shape="rect" href="tst__Drv8426eDriver_8cpp.html#a1c62d98f33874808c51e085a6788753c" title=" " alt="" coords="5,5,74,33"/>
+<area shape="poly" title=" " alt="" coords="143,54,74,32,74,27,147,50"/>
+<area shape="rect" href="tst__Drv8426eDriver_8cpp.html#abe2d16323ab80cec683654348d859182" title=" " alt="" coords="5,57,74,85"/>
+<area shape="poly" title=" " alt="" coords="133,73,74,74,74,69,137,70"/>
+<area shape="poly" title=" " alt="" coords="104,21,75,22,73,17,108,18"/>
 </map>
 </div>
 
@@ -530,6 +533,18 @@ Here is the caller graph for this function:</div>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>int 0 on success, negative error code on failure. </dd></dl>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classMotor_ad3a6e4e0e538a86f8adf47d1aaee4e29_icgraph.png" border="0" usemap="#aclassMotor_ad3a6e4e0e538a86f8adf47d1aaee4e29_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassMotor_ad3a6e4e0e538a86f8adf47d1aaee4e29_icgraph" id="aclassMotor_ad3a6e4e0e538a86f8adf47d1aaee4e29_icgraph">
+<area shape="rect" title="Deliver the specified number of units, from the current position." alt="" coords="122,32,234,60"/>
+<area shape="rect" href="tst__Drv8426eDriver_8cpp.html#a1c62d98f33874808c51e085a6788753c" title=" " alt="" coords="5,5,74,33"/>
+<area shape="poly" title=" " alt="" coords="104,33,74,28,74,23,109,31"/>
+<area shape="rect" href="tst__Drv8426eDriver_8cpp.html#abe2d16323ab80cec683654348d859182" title=" " alt="" coords="5,57,74,85"/>
+<area shape="poly" title=" " alt="" coords="104,60,75,68,74,62,109,58"/>
+</map>
+</div>
 
 </div>
 </div>
@@ -560,27 +575,33 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classMotor_af13fa653c670647c411470e0e96caa04_icgraph.png" border="0" usemap="#aclassMotor_af13fa653c670647c411470e0e96caa04_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassMotor_af13fa653c670647c411470e0e96caa04_icgraph" id="aclassMotor_af13fa653c670647c411470e0e96caa04_icgraph">
-<area shape="rect" title=" " alt="" coords="673,107,828,134"/>
-<area shape="rect" href="classMotor.html#a829f5f83ff3299ea6ca447442f763fdb" title=" " alt="" coords="430,5,600,33"/>
-<area shape="poly" title=" " alt="" coords="712,98,671,76,624,54,574,36,575,31,626,49,674,72,717,99"/>
-<area shape="rect" href="classMotor.html#aeca43bb63cb8e4995ffb090c64d43b9b" title=" " alt="" coords="224,107,357,134"/>
-<area shape="poly" title=" " alt="" coords="673,103,625,98,515,90,405,98,346,109,344,103,405,93,515,85,626,93,679,103"/>
-<area shape="rect" href="classMotor.html#ad342f04da31ed4bcde0499ffd24dec62" title=" " alt="" coords="405,159,625,186"/>
-<area shape="poly" title=" " alt="" coords="672,138,582,161,581,155,667,139"/>
-<area shape="rect" href="classMotor.html#a429861e8a7dda758ccf45566e3a4ae39" title=" " alt="" coords="410,107,620,134"/>
-<area shape="poly" title=" " alt="" coords="655,121,621,123,621,118,660,120"/>
-<area shape="rect" href="classMotor.html#a2e57c7b2681efea1d3b7f253ee88ecd4" title="Destroy the Motor instance, stopping any active motion and cancelling work items." alt="" coords="457,211,573,238"/>
-<area shape="poly" title=" " alt="" coords="721,143,677,174,626,200,574,217,573,212,624,195,674,170,716,145"/>
-<area shape="rect" href="classMotor.html#ad3a6e4e0e538a86f8adf47d1aaee4e29" title="Deliver the specified number of units, from the current position." alt="" coords="34,81,147,109"/>
-<area shape="poly" title=" " alt="" coords="206,111,148,105,147,100,211,109"/>
-<area shape="rect" href="classMotor.html#a64060b2f1aaa23af3bfa01669949bc77" title="Move the motor to the specified position." alt="" coords="5,133,176,161"/>
-<area shape="poly" title=" " alt="" coords="206,132,177,138,175,133,211,130"/>
-<area shape="poly" title=" " alt="" coords="434,155,353,138,354,132,440,154"/>
-<area shape="rect" href="classMotor.html#a8500e99b86d828737c07e86c49fe932a" title=" " alt="" coords="224,159,357,186"/>
-<area shape="poly" title=" " alt="" coords="387,173,357,175,357,170,392,172"/>
-<area shape="rect" href="classMotor.html#a015fd5308d4d27e5dcf7f9ea3d5c03f6" title="Stop the motor immediately." alt="" coords="243,211,338,238"/>
-<area shape="poly" title=" " alt="" coords="440,190,339,216,338,211,435,191"/>
-<area shape="poly" title=" " alt="" coords="392,121,358,123,357,118,397,120"/>
+<area shape="rect" title=" " alt="" coords="790,107,944,134"/>
+<area shape="rect" href="classMotor.html#a829f5f83ff3299ea6ca447442f763fdb" title=" " alt="" coords="547,5,716,33"/>
+<area shape="poly" title=" " alt="" coords="828,98,788,76,741,54,691,36,691,31,743,49,790,72,833,99"/>
+<area shape="rect" href="classMotor.html#a792f8a92eccd3c07ebf65c62ea1e62be" title=" " alt="" coords="340,107,473,134"/>
+<area shape="poly" title=" " alt="" coords="790,103,741,98,631,90,522,98,462,109,461,103,521,93,631,85,742,93,795,103"/>
+<area shape="rect" href="classMotor.html#ad342f04da31ed4bcde0499ffd24dec62" title=" " alt="" coords="521,159,742,186"/>
+<area shape="poly" title=" " alt="" coords="789,138,698,161,697,155,783,139"/>
+<area shape="rect" href="classMotor.html#a429861e8a7dda758ccf45566e3a4ae39" title=" " alt="" coords="526,107,737,134"/>
+<area shape="poly" title=" " alt="" coords="771,121,737,123,737,118,777,120"/>
+<area shape="rect" href="classMotor.html#a2e57c7b2681efea1d3b7f253ee88ecd4" title="Destroy the Motor instance, stopping any active motion and cancelling work items." alt="" coords="573,211,690,238"/>
+<area shape="poly" title=" " alt="" coords="837,143,793,174,743,200,690,217,689,212,741,195,790,170,832,145"/>
+<area shape="rect" href="classMotor.html#ad3a6e4e0e538a86f8adf47d1aaee4e29" title="Deliver the specified number of units, from the current position." alt="" coords="151,157,263,185"/>
+<area shape="poly" title=" " alt="" coords="333,139,264,159,263,154,338,138"/>
+<area shape="rect" href="classMotor.html#a64060b2f1aaa23af3bfa01669949bc77" title="Move the motor to the specified position." alt="" coords="122,105,292,133"/>
+<area shape="poly" title=" " alt="" coords="322,121,293,122,292,117,327,119"/>
+<area shape="rect" href="tst__Drv8426eDriver_8cpp.html#a1c62d98f33874808c51e085a6788753c" title=" " alt="" coords="5,119,74,146"/>
+<area shape="poly" title=" " alt="" coords="134,156,74,143,74,138,138,153"/>
+<area shape="rect" href="tst__Drv8426eDriver_8cpp.html#abe2d16323ab80cec683654348d859182" title=" " alt="" coords="5,184,74,212"/>
+<area shape="poly" title=" " alt="" coords="133,184,75,195,73,190,137,181"/>
+<area shape="poly" title=" " alt="" coords="104,129,75,132,73,127,108,126"/>
+<area shape="poly" title=" " alt="" coords="551,155,470,138,470,132,556,154"/>
+<area shape="rect" href="classMotor.html#a8500e99b86d828737c07e86c49fe932a" title=" " alt="" coords="340,159,473,186"/>
+<area shape="poly" title=" " alt="" coords="503,173,474,175,473,170,508,172"/>
+<area shape="rect" href="classMotor.html#a015fd5308d4d27e5dcf7f9ea3d5c03f6" title="Stop the motor immediately." alt="" coords="159,209,254,237"/>
+<area shape="poly" title=" " alt="" coords="535,189,474,200,255,222,254,217,473,195,530,190"/>
+<area shape="poly" title=" " alt="" coords="142,215,74,206,74,200,146,212"/>
+<area shape="poly" title=" " alt="" coords="509,121,474,123,474,118,514,120"/>
 </map>
 </div>
 
@@ -642,6 +663,16 @@ Here is the caller graph for this function:</div>
 
 <p>Return the currently tracked plunger position in Units. </p>
 <dl class="section return"><dt>Returns</dt><dd>Plunger position in Units, or <span class="tt">std::nullopt</span> if position is unknown. </dd></dl>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classMotor_a9a7dcbadb4e0787095f8da47afb2bc76_icgraph.png" border="0" usemap="#aclassMotor_a9a7dcbadb4e0787095f8da47afb2bc76_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassMotor_a9a7dcbadb4e0787095f8da47afb2bc76_icgraph" id="aclassMotor_a9a7dcbadb4e0787095f8da47afb2bc76_icgraph">
+<area shape="rect" title="Return the currently tracked plunger position in Units." alt="" coords="122,5,262,33"/>
+<area shape="rect" href="tst__Drv8426eDriver_8cpp.html#ab96903475147089ec43de9d01eeaed18" title=" " alt="" coords="5,5,74,33"/>
+<area shape="poly" title=" " alt="" coords="104,20,74,22,74,17,109,19"/>
+</map>
+</div>
 
 </div>
 </div>
@@ -766,6 +797,16 @@ Here is the caller graph for this function:</div>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>int 0 on success, negative error code on failure. </dd></dl>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classMotor_a64060b2f1aaa23af3bfa01669949bc77_icgraph.png" border="0" usemap="#aclassMotor_a64060b2f1aaa23af3bfa01669949bc77_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassMotor_a64060b2f1aaa23af3bfa01669949bc77_icgraph" id="aclassMotor_a64060b2f1aaa23af3bfa01669949bc77_icgraph">
+<area shape="rect" title="Move the motor to the specified position." alt="" coords="122,5,292,33"/>
+<area shape="rect" href="tst__Drv8426eDriver_8cpp.html#a1c62d98f33874808c51e085a6788753c" title=" " alt="" coords="5,5,74,33"/>
+<area shape="poly" title=" " alt="" coords="103,20,74,22,74,17,109,19"/>
+</map>
+</div>
 
 </div>
 </div>
@@ -807,30 +848,22 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
-<a id="a10754af94e126014d6a2085097aad5ae" name="a10754af94e126014d6a2085097aad5ae"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a10754af94e126014d6a2085097aad5ae">&#9670;&#160;</a></span>quantizesToZeroSteps()</h2>
+<a id="aaa010f23ffa5ed5d50b3fd4209bd6cfc" name="aaa010f23ffa5ed5d50b3fd4209bd6cfc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaa010f23ffa5ed5d50b3fd4209bd6cfc">&#9670;&#160;</a></span>quantizesToZeroSteps()</h2>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">bool Motor::quantizesToZeroSteps </td>
           <td>(</td>
           <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>units</em></span></td><td>)</td>
-          <td></td>
+          <td> const</td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
-<p>Check whether a requested volume rounds to zero discrete motor steps. </p>
+<p>Check whether a requested volume rounds to zero discrete motor steps for this motor's driver. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">units</td><td>Insulin volume in Units. </td></tr>
@@ -838,6 +871,16 @@ Here is the caller graph for this function:</div>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>True if <code class="param">units</code> quantizes to 0 steps, false otherwise. </dd></dl>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classMotor_aaa010f23ffa5ed5d50b3fd4209bd6cfc_icgraph.png" border="0" usemap="#aclassMotor_aaa010f23ffa5ed5d50b3fd4209bd6cfc_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassMotor_aaa010f23ffa5ed5d50b3fd4209bd6cfc_icgraph" id="aclassMotor_aaa010f23ffa5ed5d50b3fd4209bd6cfc_icgraph">
+<area shape="rect" title="Check whether a requested volume rounds to zero discrete motor steps for this motor&#39;s driver." alt="" coords="122,5,332,33"/>
+<area shape="rect" href="tst__Drv8426eDriver_8cpp.html#abe2d16323ab80cec683654348d859182" title=" " alt="" coords="5,5,74,33"/>
+<area shape="poly" title=" " alt="" coords="103,20,74,22,74,17,109,19"/>
+</map>
+</div>
 
 </div>
 </div>
@@ -864,6 +907,20 @@ Here is the caller graph for this function:</div>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> code if moving or invalid. </dd></dl>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classMotor_ab3a0404322eb9782466d18fefdba3248_icgraph.png" border="0" usemap="#aclassMotor_ab3a0404322eb9782466d18fefdba3248_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassMotor_ab3a0404322eb9782466d18fefdba3248_icgraph" id="aclassMotor_ab3a0404322eb9782466d18fefdba3248_icgraph">
+<area shape="rect" title="Set and persist the current logical plunger position in Units." alt="" coords="122,57,261,85"/>
+<area shape="rect" href="tst__Drv8426eDriver_8cpp.html#a1c62d98f33874808c51e085a6788753c" title=" " alt="" coords="5,5,74,33"/>
+<area shape="poly" title=" " alt="" coords="132,53,74,33,74,28,136,50"/>
+<area shape="rect" href="tst__Drv8426eDriver_8cpp.html#abe2d16323ab80cec683654348d859182" title=" " alt="" coords="5,57,74,85"/>
+<area shape="poly" title=" " alt="" coords="103,73,75,74,74,69,108,70"/>
+<area shape="rect" href="tst__Drv8426eDriver_8cpp.html#ab96903475147089ec43de9d01eeaed18" title=" " alt="" coords="5,109,74,137"/>
+<area shape="poly" title=" " alt="" coords="132,92,75,114,73,109,137,90"/>
+</map>
+</div>
 
 </div>
 </div>
@@ -919,37 +976,43 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classMotor_a1c5ca23b79658d4ff2c47ea3fe8b5c1c_icgraph.png" border="0" usemap="#aclassMotor_a1c5ca23b79658d4ff2c47ea3fe8b5c1c_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassMotor_a1c5ca23b79658d4ff2c47ea3fe8b5c1c_icgraph" id="aclassMotor_a1c5ca23b79658d4ff2c47ea3fe8b5c1c_icgraph">
-<area shape="rect" title=" " alt="" coords="876,185,990,213"/>
-<area shape="rect" href="classMotor.html#af13fa653c670647c411470e0e96caa04" title=" " alt="" coords="673,160,828,188"/>
-<area shape="poly" title=" " alt="" coords="857,189,828,187,828,182,863,189"/>
-<area shape="rect" href="classMotor.html#a429861e8a7dda758ccf45566e3a4ae39" title=" " alt="" coords="410,236,620,264"/>
-<area shape="poly" title=" " alt="" coords="863,208,621,240,620,234,857,208"/>
-<area shape="rect" href="classMotor.html#a829f5f83ff3299ea6ca447442f763fdb" title=" " alt="" coords="430,135,600,162"/>
-<area shape="poly" title=" " alt="" coords="655,164,601,160,600,155,661,164"/>
-<area shape="rect" href="classMotor.html#aeca43bb63cb8e4995ffb090c64d43b9b" title=" " alt="" coords="224,185,357,213"/>
-<area shape="poly" title=" " alt="" coords="656,180,358,198,357,193,661,178"/>
-<area shape="rect" href="classMotor.html#ad342f04da31ed4bcde0499ffd24dec62" title=" " alt="" coords="405,31,625,58"/>
-<area shape="poly" title=" " alt="" coords="723,148,680,111,653,91,624,74,594,62,594,56,627,69,656,86,683,107,729,150"/>
-<area shape="poly" title=" " alt="" coords="699,193,626,220,568,238,567,233,625,215,693,194"/>
-<area shape="rect" href="classMotor.html#a2e57c7b2681efea1d3b7f253ee88ecd4" title="Destroy the Motor instance, stopping any active motion and cancelling work items." alt="" coords="457,83,573,110"/>
-<area shape="poly" title=" " alt="" coords="701,153,624,126,574,112,574,106,626,121,707,154"/>
-<area shape="rect" href="classMotor.html#ad3a6e4e0e538a86f8adf47d1aaee4e29" title="Deliver the specified number of units, from the current position." alt="" coords="34,159,147,186"/>
-<area shape="poly" title=" " alt="" coords="206,189,147,183,147,177,211,187"/>
-<area shape="rect" href="classMotor.html#a64060b2f1aaa23af3bfa01669949bc77" title="Move the motor to the specified position." alt="" coords="5,211,176,238"/>
-<area shape="poly" title=" " alt="" coords="206,210,177,216,176,211,211,209"/>
-<area shape="poly" title=" " alt="" coords="420,63,406,73,372,100,343,131,302,187,298,183,339,127,369,96,404,69,415,66"/>
-<area shape="rect" href="classMotor.html#a8500e99b86d828737c07e86c49fe932a" title=" " alt="" coords="224,57,357,85"/>
-<area shape="poly" title=" " alt="" coords="387,60,358,66,356,61,392,59"/>
-<area shape="rect" href="classMotor.html#a015fd5308d4d27e5dcf7f9ea3d5c03f6" title="Stop the motor immediately." alt="" coords="243,5,338,33"/>
-<area shape="poly" title=" " alt="" coords="387,31,339,27,338,22,392,30"/>
-<area shape="poly" title=" " alt="" coords="433,232,355,216,355,211,439,232"/>
+<area shape="rect" title=" " alt="" coords="992,160,1106,188"/>
+<area shape="rect" href="classMotor.html#af13fa653c670647c411470e0e96caa04" title=" " alt="" coords="790,135,944,162"/>
+<area shape="poly" title=" " alt="" coords="974,164,944,162,944,157,979,164"/>
+<area shape="rect" href="classMotor.html#a429861e8a7dda758ccf45566e3a4ae39" title=" " alt="" coords="526,211,737,238"/>
+<area shape="poly" title=" " alt="" coords="979,182,737,214,737,209,974,183"/>
+<area shape="rect" href="classMotor.html#a829f5f83ff3299ea6ca447442f763fdb" title=" " alt="" coords="547,109,716,137"/>
+<area shape="poly" title=" " alt="" coords="772,139,717,135,717,130,777,138"/>
+<area shape="rect" href="classMotor.html#a792f8a92eccd3c07ebf65c62ea1e62be" title=" " alt="" coords="340,160,473,188"/>
+<area shape="poly" title=" " alt="" coords="772,154,474,173,474,168,777,153"/>
+<area shape="rect" href="classMotor.html#ad342f04da31ed4bcde0499ffd24dec62" title=" " alt="" coords="521,5,742,33"/>
+<area shape="poly" title=" " alt="" coords="840,123,796,85,769,65,740,48,710,36,711,31,743,43,772,61,800,81,845,124"/>
+<area shape="poly" title=" " alt="" coords="815,168,742,195,684,213,683,207,741,190,810,169"/>
+<area shape="rect" href="classMotor.html#a2e57c7b2681efea1d3b7f253ee88ecd4" title="Destroy the Motor instance, stopping any active motion and cancelling work items." alt="" coords="573,57,690,85"/>
+<area shape="poly" title=" " alt="" coords="818,128,741,100,690,86,690,81,743,95,823,128"/>
+<area shape="rect" href="classMotor.html#ad3a6e4e0e538a86f8adf47d1aaee4e29" title="Deliver the specified number of units, from the current position." alt="" coords="151,108,263,136"/>
+<area shape="poly" title=" " alt="" coords="333,156,263,139,263,134,338,155"/>
+<area shape="rect" href="classMotor.html#a64060b2f1aaa23af3bfa01669949bc77" title="Move the motor to the specified position." alt="" coords="122,160,292,188"/>
+<area shape="poly" title=" " alt="" coords="322,174,293,176,292,171,327,174"/>
+<area shape="rect" href="tst__Drv8426eDriver_8cpp.html#a1c62d98f33874808c51e085a6788753c" title=" " alt="" coords="5,135,74,162"/>
+<area shape="poly" title=" " alt="" coords="133,135,75,146,73,141,137,131"/>
+<area shape="rect" href="tst__Drv8426eDriver_8cpp.html#abe2d16323ab80cec683654348d859182" title=" " alt="" coords="5,69,74,97"/>
+<area shape="poly" title=" " alt="" coords="134,107,75,94,74,88,138,104"/>
+<area shape="poly" title=" " alt="" coords="104,160,74,156,74,151,109,157"/>
+<area shape="poly" title=" " alt="" coords="536,38,523,48,500,68,471,99,421,162,417,157,467,95,496,64,520,44,531,40"/>
+<area shape="rect" href="classMotor.html#a8500e99b86d828737c07e86c49fe932a" title=" " alt="" coords="340,5,473,33"/>
+<area shape="poly" title=" " alt="" coords="503,20,474,22,473,17,508,19"/>
+<area shape="rect" href="classMotor.html#a015fd5308d4d27e5dcf7f9ea3d5c03f6" title="Stop the motor immediately." alt="" coords="159,56,254,84"/>
+<area shape="poly" title=" " alt="" coords="530,37,474,47,255,69,254,64,473,42,535,35"/>
+<area shape="poly" title=" " alt="" coords="142,77,75,83,73,78,145,73"/>
+<area shape="poly" title=" " alt="" coords="550,207,471,191,471,186,555,207"/>
 </map>
 </div>
 
 </div>
 </div>
-<a id="aeca43bb63cb8e4995ffb090c64d43b9b" name="aeca43bb63cb8e4995ffb090c64d43b9b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aeca43bb63cb8e4995ffb090c64d43b9b">&#9670;&#160;</a></span>startMove()</h2>
+<a id="a792f8a92eccd3c07ebf65c62ea1e62be" name="a792f8a92eccd3c07ebf65c62ea1e62be"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a792f8a92eccd3c07ebf65c62ea1e62be">&#9670;&#160;</a></span>startMove()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -960,7 +1023,7 @@ Here is the caller graph for this function:</div>
         <tr>
           <td class="memname">int Motor::startMove </td>
           <td>(</td>
-          <td class="paramtype">int32_t</td>          <td class="paramname"><span class="paramname"><em>steps</em></span>, </td>
+          <td class="paramtype">int64_t</td>          <td class="paramname"><span class="paramname"><em>steps</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -987,13 +1050,18 @@ Here is the caller graph for this function:</div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><img src="classMotor_aeca43bb63cb8e4995ffb090c64d43b9b_icgraph.png" border="0" usemap="#aclassMotor_aeca43bb63cb8e4995ffb090c64d43b9b_icgraph" loading="lazy" alt=""/></div>
-<map name="aclassMotor_aeca43bb63cb8e4995ffb090c64d43b9b_icgraph" id="aclassMotor_aeca43bb63cb8e4995ffb090c64d43b9b_icgraph">
-<area shape="rect" title=" " alt="" coords="224,32,357,60"/>
-<area shape="rect" href="classMotor.html#ad3a6e4e0e538a86f8adf47d1aaee4e29" title="Deliver the specified number of units, from the current position." alt="" coords="34,5,147,33"/>
-<area shape="poly" title=" " alt="" coords="206,36,147,29,147,24,211,34"/>
-<area shape="rect" href="classMotor.html#a64060b2f1aaa23af3bfa01669949bc77" title="Move the motor to the specified position." alt="" coords="5,57,176,85"/>
-<area shape="poly" title=" " alt="" coords="205,57,176,63,176,58,211,56"/>
+<div class="center"><img src="classMotor_a792f8a92eccd3c07ebf65c62ea1e62be_icgraph.png" border="0" usemap="#aclassMotor_a792f8a92eccd3c07ebf65c62ea1e62be_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassMotor_a792f8a92eccd3c07ebf65c62ea1e62be_icgraph" id="aclassMotor_a792f8a92eccd3c07ebf65c62ea1e62be_icgraph">
+<area shape="rect" title=" " alt="" coords="340,32,473,60"/>
+<area shape="rect" href="classMotor.html#ad3a6e4e0e538a86f8adf47d1aaee4e29" title="Deliver the specified number of units, from the current position." alt="" coords="151,57,263,85"/>
+<area shape="poly" title=" " alt="" coords="328,56,264,67,263,61,322,56"/>
+<area shape="rect" href="classMotor.html#a64060b2f1aaa23af3bfa01669949bc77" title="Move the motor to the specified position." alt="" coords="122,5,292,33"/>
+<area shape="poly" title=" " alt="" coords="322,35,292,33,292,28,327,35"/>
+<area shape="rect" href="tst__Drv8426eDriver_8cpp.html#a1c62d98f33874808c51e085a6788753c" title=" " alt="" coords="5,5,74,33"/>
+<area shape="poly" title=" " alt="" coords="143,54,74,32,74,27,147,50"/>
+<area shape="rect" href="tst__Drv8426eDriver_8cpp.html#abe2d16323ab80cec683654348d859182" title=" " alt="" coords="5,57,74,85"/>
+<area shape="poly" title=" " alt="" coords="133,73,74,74,74,69,137,70"/>
+<area shape="poly" title=" " alt="" coords="104,21,75,22,73,17,108,18"/>
 </map>
 </div>
 
@@ -1015,6 +1083,16 @@ Here is the caller graph for this function:</div>
 </div><div class="memdoc">
 
 <p>Stop the motor immediately. </p>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classMotor_a015fd5308d4d27e5dcf7f9ea3d5c03f6_icgraph.png" border="0" usemap="#aclassMotor_a015fd5308d4d27e5dcf7f9ea3d5c03f6_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassMotor_a015fd5308d4d27e5dcf7f9ea3d5c03f6_icgraph" id="aclassMotor_a015fd5308d4d27e5dcf7f9ea3d5c03f6_icgraph">
+<area shape="rect" title="Stop the motor immediately." alt="" coords="122,5,217,33"/>
+<area shape="rect" href="tst__Drv8426eDriver_8cpp.html#abe2d16323ab80cec683654348d859182" title=" " alt="" coords="5,5,74,33"/>
+<area shape="poly" title=" " alt="" coords="103,20,74,22,74,17,108,19"/>
+</map>
+</div>
 
 </div>
 </div>
@@ -1045,19 +1123,50 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classMotor_ad342f04da31ed4bcde0499ffd24dec62_icgraph.png" border="0" usemap="#aclassMotor_ad342f04da31ed4bcde0499ffd24dec62_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassMotor_ad342f04da31ed4bcde0499ffd24dec62_icgraph" id="aclassMotor_ad342f04da31ed4bcde0499ffd24dec62_icgraph">
-<area shape="rect" title=" " alt="" coords="405,57,625,85"/>
-<area shape="rect" href="classMotor.html#a8500e99b86d828737c07e86c49fe932a" title=" " alt="" coords="224,5,357,33"/>
-<area shape="poly" title=" " alt="" coords="434,53,353,36,354,31,440,53"/>
-<area shape="rect" href="classMotor.html#aeca43bb63cb8e4995ffb090c64d43b9b" title=" " alt="" coords="224,57,357,85"/>
-<area shape="poly" title=" " alt="" coords="387,71,357,74,357,69,392,71"/>
-<area shape="rect" href="classMotor.html#a015fd5308d4d27e5dcf7f9ea3d5c03f6" title="Stop the motor immediately." alt="" coords="243,109,338,137"/>
-<area shape="poly" title=" " alt="" coords="440,89,339,115,338,110,435,89"/>
-<area shape="rect" href="classMotor.html#ad3a6e4e0e538a86f8adf47d1aaee4e29" title="Deliver the specified number of units, from the current position." alt="" coords="34,32,147,60"/>
-<area shape="poly" title=" " alt="" coords="206,62,147,56,147,50,211,60"/>
-<area shape="rect" href="classMotor.html#a64060b2f1aaa23af3bfa01669949bc77" title="Move the motor to the specified position." alt="" coords="5,84,176,112"/>
-<area shape="poly" title=" " alt="" coords="206,83,177,89,176,84,211,82"/>
+<area shape="rect" title=" " alt="" coords="521,57,742,85"/>
+<area shape="rect" href="classMotor.html#a8500e99b86d828737c07e86c49fe932a" title=" " alt="" coords="340,5,473,33"/>
+<area shape="poly" title=" " alt="" coords="551,53,470,36,470,31,556,53"/>
+<area shape="rect" href="classMotor.html#a792f8a92eccd3c07ebf65c62ea1e62be" title=" " alt="" coords="340,57,473,85"/>
+<area shape="poly" title=" " alt="" coords="503,71,474,74,473,69,508,71"/>
+<area shape="rect" href="classMotor.html#a015fd5308d4d27e5dcf7f9ea3d5c03f6" title="Stop the motor immediately." alt="" coords="159,109,254,137"/>
+<area shape="poly" title=" " alt="" coords="535,88,474,99,255,122,254,117,473,94,529,88"/>
+<area shape="rect" href="classMotor.html#ad3a6e4e0e538a86f8adf47d1aaee4e29" title="Deliver the specified number of units, from the current position." alt="" coords="151,57,263,85"/>
+<area shape="poly" title=" " alt="" coords="322,72,264,74,263,69,327,71"/>
+<area shape="rect" href="classMotor.html#a64060b2f1aaa23af3bfa01669949bc77" title="Move the motor to the specified position." alt="" coords="122,5,292,33"/>
+<area shape="poly" title=" " alt="" coords="333,53,263,36,263,31,338,52"/>
+<area shape="rect" href="tst__Drv8426eDriver_8cpp.html#a1c62d98f33874808c51e085a6788753c" title=" " alt="" coords="5,19,74,46"/>
+<area shape="poly" title=" " alt="" coords="134,56,74,43,74,38,138,53"/>
+<area shape="rect" href="tst__Drv8426eDriver_8cpp.html#abe2d16323ab80cec683654348d859182" title=" " alt="" coords="5,84,74,112"/>
+<area shape="poly" title=" " alt="" coords="133,84,75,95,73,90,137,81"/>
+<area shape="poly" title=" " alt="" coords="104,29,75,32,73,27,108,26"/>
+<area shape="poly" title=" " alt="" coords="142,115,74,106,74,100,146,112"/>
 </map>
 </div>
+
+</div>
+</div>
+<a id="aca73e7b7a03ccb5c3434c1c955883df2" name="aca73e7b7a03ccb5c3434c1c955883df2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aca73e7b7a03ccb5c3434c1c955883df2">&#9670;&#160;</a></span>unitsToAlignedSteps()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int64_t Motor::unitsToAlignedSteps </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>units</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
 
 </div>
 </div>
@@ -1092,13 +1201,18 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classMotor_a429861e8a7dda758ccf45566e3a4ae39_icgraph.png" border="0" usemap="#aclassMotor_a429861e8a7dda758ccf45566e3a4ae39_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassMotor_a429861e8a7dda758ccf45566e3a4ae39_icgraph" id="aclassMotor_a429861e8a7dda758ccf45566e3a4ae39_icgraph">
-<area shape="rect" title=" " alt="" coords="405,32,615,60"/>
-<area shape="rect" href="classMotor.html#aeca43bb63cb8e4995ffb090c64d43b9b" title=" " alt="" coords="224,32,357,60"/>
-<area shape="poly" title=" " alt="" coords="387,46,358,48,357,43,392,46"/>
-<area shape="rect" href="classMotor.html#ad3a6e4e0e538a86f8adf47d1aaee4e29" title="Deliver the specified number of units, from the current position." alt="" coords="34,5,147,33"/>
-<area shape="poly" title=" " alt="" coords="206,36,147,29,147,24,211,34"/>
-<area shape="rect" href="classMotor.html#a64060b2f1aaa23af3bfa01669949bc77" title="Move the motor to the specified position." alt="" coords="5,57,176,85"/>
-<area shape="poly" title=" " alt="" coords="205,57,176,63,176,58,211,56"/>
+<area shape="rect" title=" " alt="" coords="521,32,732,60"/>
+<area shape="rect" href="classMotor.html#a792f8a92eccd3c07ebf65c62ea1e62be" title=" " alt="" coords="340,32,473,60"/>
+<area shape="poly" title=" " alt="" coords="503,46,474,48,474,43,509,46"/>
+<area shape="rect" href="classMotor.html#ad3a6e4e0e538a86f8adf47d1aaee4e29" title="Deliver the specified number of units, from the current position." alt="" coords="151,57,263,85"/>
+<area shape="poly" title=" " alt="" coords="328,56,264,67,263,61,322,56"/>
+<area shape="rect" href="classMotor.html#a64060b2f1aaa23af3bfa01669949bc77" title="Move the motor to the specified position." alt="" coords="122,5,292,33"/>
+<area shape="poly" title=" " alt="" coords="322,35,292,33,292,28,327,35"/>
+<area shape="rect" href="tst__Drv8426eDriver_8cpp.html#a1c62d98f33874808c51e085a6788753c" title=" " alt="" coords="5,5,74,33"/>
+<area shape="poly" title=" " alt="" coords="143,54,74,32,74,27,147,50"/>
+<area shape="rect" href="tst__Drv8426eDriver_8cpp.html#abe2d16323ab80cec683654348d859182" title=" " alt="" coords="5,57,74,85"/>
+<area shape="poly" title=" " alt="" coords="133,73,74,74,74,69,137,70"/>
+<area shape="poly" title=" " alt="" coords="104,21,75,22,73,17,108,18"/>
 </map>
 </div>
 

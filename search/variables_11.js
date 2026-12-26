@@ -27,7 +27,7 @@ var searchData=
   ['shouldsucceed_24',['shouldSucceed',['../structSubscribeParams.html#acea76277e39117750e57e76941455c7b',1,'SubscribeParams']]],
   ['signedstepcount_25',['signedStepCount',['../structFakeStepperDriver_1_1State.html#a04d92fe546721c6049f4eb70ade39b09',1,'FakeStepperDriver::State']]],
   ['sleeping_26',['sleeping',['../structFakeStepperDriver_1_1State.html#ab908b61733e2773a5900f784d8b09322',1,'FakeStepperDriver::State']]],
-  ['sleeppin_27',['sleepPin',['../structDrv8428Config.html#a320aa788f5baf5010a22e685fbf71cd1',1,'Drv8428Config']]],
+  ['sleeppin_27',['sleepPin',['../structDrv8426eConfig.html#a862abc41ff0a373ccf0f7f2c964371a2',1,'Drv8426eConfig::sleepPin'],['../structDrv8428Config.html#a320aa788f5baf5010a22e685fbf71cd1',1,'Drv8428Config::sleepPin']]],
   ['soft_5fnorm_5fradius_5fgauss_28',['SOFT_NORM_RADIUS_GAUSS',['../namespacePosSensorMath.html#a723a19f3725dd058a6e4aa17751cc111',1,'PosSensorMath']]],
   ['startcount_29',['startCount',['../structFakeStepTimer_1_1State.html#a0f69a45d8b42d6148bce3d154fc50b3d',1,'FakeStepTimer::State']]],
   ['starterr_30',['startErr',['../structFakeStepTimer_1_1State.html#a0b06ca19cb9f64aa8ca95d6be2a7ac99',1,'FakeStepTimer::State']]],

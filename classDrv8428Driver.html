@@ -108,14 +108,21 @@ Collaboration diagram for Drv8428Driver:</div>
 <div class="dyncontent">
 <div class="center"><img src="classDrv8428Driver__coll__graph.png" border="0" usemap="#aDrv8428Driver_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="aDrv8428Driver_coll__map" id="aDrv8428Driver_coll__map">
-<area shape="rect" title=" " alt="" coords="74,106,190,134"/>
-<area shape="rect" href="structDrv8428Driver_1_1FaultCallback.html" title=" " alt="" coords="27,207,238,234"/>
-<area shape="poly" title=" " alt="" coords="101,142,93,159,90,170,93,182,101,194,113,206,108,206,97,197,88,184,84,170,88,157,98,146"/>
-<area shape="rect" href="classIStepperDriver.html" title="Hardware abstraction interface for a stepper motor driver IC." alt="" coords="5,5,121,33"/>
-<area shape="poly" title=" " alt="" coords="82,43,126,105,120,106,80,48"/>
-<area shape="rect" href="structDrv8428Config.html" title=" " alt="" coords="144,5,262,33"/>
-<area shape="poly" title=" " alt="" coords="187,43,144,107,140,104,183,47"/>
-<area shape="poly" title=" " alt="" coords="138,190,139,182,139,158,135,137,138,132,144,157,144,183,142,193"/>
+<area shape="rect" title=" " alt="" coords="221,341,337,368"/>
+<area shape="rect" href="structDrv8428Driver_1_1FaultCallback.html" title=" " alt="" coords="96,441,308,469"/>
+<area shape="poly" title=" " alt="" coords="217,375,201,394,196,405,195,417,199,442,195,440,190,417,191,404,196,391,212,378"/>
+<area shape="rect" href="classIStepperDriver.html" title="Hardware abstraction interface for a stepper motor driver IC." alt="" coords="175,240,290,268"/>
+<area shape="poly" title=" " alt="" coords="246,279,276,340,270,340,244,284"/>
+<area shape="rect" href="structDrv8428Config.html" title=" " alt="" coords="314,240,431,268"/>
+<area shape="poly" title=" " alt="" coords="352,277,293,342,290,338,348,280"/>
+<area shape="rect" href="structgpio__dt__spec.html" title=" " alt="" coords="253,5,359,33"/>
+<area shape="poly" title=" " alt="" coords="301,46,297,84,296,127,301,173,317,215,328,227,343,239,338,240,324,231,313,217,296,174,290,128,292,84,298,51"/>
+<area shape="rect" href="structpwm__dt__spec.html" title=" " alt="" coords="383,5,493,33"/>
+<area shape="poly" title=" " alt="" coords="432,46,379,241,374,238,428,50"/>
+<area shape="poly" title=" " alt="" coords="234,429,248,416,263,391,273,370,277,367,268,394,252,419,237,434"/>
+<area shape="rect" href="structgpio__callback.html" title=" " alt="" coords="5,341,116,368"/>
+<area shape="poly" title=" " alt="" coords="93,375,185,439,181,442,91,380"/>
+<area shape="poly" title=" " alt="" coords="131,345,142,354,134,363,117,366,115,361,132,359,137,355,131,350"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
@@ -152,16 +159,24 @@ Public Member Functions</h2></td></tr>
 <tr class="inherit_header pub_methods_classIStepperDriver"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classIStepperDriver')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="classIStepperDriver.html">IStepperDriver</a></td></tr>
 <tr class="memitem:ab989ac64526363637bb980f8e544cb9d inherit pub_methods_classIStepperDriver" id="r_ab989ac64526363637bb980f8e544cb9d"><td class="memItemLeft" align="right" valign="top">virtual&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classIStepperDriver.html#ab989ac64526363637bb980f8e544cb9d">~IStepperDriver</a> ()=default</td></tr>
 <tr class="memdesc:ab989ac64526363637bb980f8e544cb9d inherit pub_methods_classIStepperDriver"><td class="mdescLeft">&#160;</td><td class="mdescRight">Virtual destructor.  <br /></td></tr>
+<tr class="memitem:a1d250a84ebd351b63b2d6ebb8be86eeb inherit pub_methods_classIStepperDriver" id="r_a1d250a84ebd351b63b2d6ebb8be86eeb"><td class="memItemLeft" align="right" valign="top">virtual uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classIStepperDriver.html#a1d250a84ebd351b63b2d6ebb8be86eeb">stepAlignment</a> () const</td></tr>
+<tr class="memdesc:a1d250a84ebd351b63b2d6ebb8be86eeb inherit pub_methods_classIStepperDriver"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the required full-step alignment multiple for sleep/wake phase preservation.  <br /></td></tr>
+<tr class="memitem:aada4c073fd90d9c0fbe61f0e438728c5 inherit pub_methods_classIStepperDriver" id="r_aada4c073fd90d9c0fbe61f0e438728c5"><td class="memItemLeft" align="right" valign="top">virtual uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classIStepperDriver.html#aada4c073fd90d9c0fbe61f0e438728c5">ratedVrefDutyPerMille</a> () const</td></tr>
+<tr class="memdesc:aada4c073fd90d9c0fbe61f0e438728c5 inherit pub_methods_classIStepperDriver"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the 100%-rated VREF PWM duty cycle in per-mille (0..1000).  <br /></td></tr>
+<tr class="memitem:a0ca5a3c17bcc5c8637077e87f447a75d inherit pub_methods_classIStepperDriver" id="r_a0ca5a3c17bcc5c8637077e87f447a75d"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classIStepperDriver.html#a0ca5a3c17bcc5c8637077e87f447a75d">hasLatchedFault</a> () const</td></tr>
+<tr class="memdesc:a0ca5a3c17bcc5c8637077e87f447a75d inherit pub_methods_classIStepperDriver"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return whether a hardware driver fault has been latched across sleep transitions.  <br /></td></tr>
+<tr class="memitem:a21b615ecb92e16cf623a9d07aa3fc7e5 inherit pub_methods_classIStepperDriver" id="r_a21b615ecb92e16cf623a9d07aa3fc7e5"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classIStepperDriver.html#a21b615ecb92e16cf623a9d07aa3fc7e5">clearLatchedFault</a> ()</td></tr>
+<tr class="memdesc:a21b615ecb92e16cf623a9d07aa3fc7e5 inherit pub_methods_classIStepperDriver"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clear any driver fault latched before entering sleep mode.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-methods" class="groupheader"><a id="pri-methods" name="pri-methods"></a>
 Private Member Functions</h2></td></tr>
-<tr class="memitem:acc00b11f4211952023c0149a05fa13fb" id="r_acc00b11f4211952023c0149a05fa13fb"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acc00b11f4211952023c0149a05fa13fb">setOutputPin</a> (const struct gpio_dt_spec &amp;pin, bool active, const char *name)</td></tr>
+<tr class="memitem:acc00b11f4211952023c0149a05fa13fb" id="r_acc00b11f4211952023c0149a05fa13fb"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acc00b11f4211952023c0149a05fa13fb">setOutputPin</a> (const struct <a class="el" href="structgpio__dt__spec.html">gpio_dt_spec</a> &amp;pin, bool active, const char *name)</td></tr>
 <tr class="memitem:a8d044d8e67b87566085a2fcf08e03be7" id="r_a8d044d8e67b87566085a2fcf08e03be7"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8d044d8e67b87566085a2fcf08e03be7">checkDevicesReady</a> () const</td></tr>
 <tr class="memitem:a461e6c7fa351be645afdc5933810959d" id="r_a461e6c7fa351be645afdc5933810959d"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a461e6c7fa351be645afdc5933810959d">configureSafeIdleState</a> ()</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-static-methods" class="groupheader"><a id="pri-static-methods" name="pri-static-methods"></a>
 Static Private Member Functions</h2></td></tr>
-<tr class="memitem:a5a31b41e5e0e3f86c3a4bae9d4828235" id="r_a5a31b41e5e0e3f86c3a4bae9d4828235"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5a31b41e5e0e3f86c3a4bae9d4828235">faultIrqHandler</a> (const struct device *port, struct gpio_callback *cb, gpio_port_pins_t pins)</td></tr>
+<tr class="memitem:a5a31b41e5e0e3f86c3a4bae9d4828235" id="r_a5a31b41e5e0e3f86c3a4bae9d4828235"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5a31b41e5e0e3f86c3a4bae9d4828235">faultIrqHandler</a> (const struct device *port, struct <a class="el" href="structgpio__callback.html">gpio_callback</a> *cb, <a class="el" href="gpio_8h.html#a7f40ed51f14fd8000e9b52ab347b273f">gpio_port_pins_t</a> pins)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-attribs" class="groupheader"><a id="pri-attribs" name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
@@ -396,12 +411,12 @@ Here is the caller graph for this function:</div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">struct gpio_callback *</td>          <td class="paramname"><span class="paramname"><em>cb</em></span>, </td>
+          <td class="paramtype">struct <a class="el" href="structgpio__callback.html">gpio_callback</a> *</td>          <td class="paramname"><span class="paramname"><em>cb</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">gpio_port_pins_t</td>          <td class="paramname"><span class="paramname"><em>pins</em></span>&#160;)</td>
+          <td class="paramtype"><a class="el" href="gpio_8h.html#a7f40ed51f14fd8000e9b52ab347b273f">gpio_port_pins_t</a></td>          <td class="paramname"><span class="paramname"><em>pins</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -619,7 +634,7 @@ Here is the caller graph for this function:</div>
         <tr>
           <td class="memname">int Drv8428Driver::setOutputPin </td>
           <td>(</td>
-          <td class="paramtype">const struct gpio_dt_spec &amp;</td>          <td class="paramname"><span class="paramname"><em>pin</em></span>, </td>
+          <td class="paramtype">const struct <a class="el" href="structgpio__dt__spec.html">gpio_dt_spec</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>pin</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>

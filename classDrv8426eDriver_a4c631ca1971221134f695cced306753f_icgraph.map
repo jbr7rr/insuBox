@@ -1,0 +1,5 @@
+<map id="Drv8426eDriver::disableFaultIrq" name="Drv8426eDriver::disableFaultIrq">
+<area shape="rect" id="Node000001" title="Disable the hardware nFAULT interrupt callback." alt="" coords="260,14,487,42"/>
+<area shape="rect" id="Node000002" href="$classDrv8426eDriver.html#a0f2a5b9f74f5637580b2a1307558395f" title="Destroy the driver and place hardware in a safe disabled state." alt="" coords="5,5,212,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="241,28,212,30,212,25,247,27"/>
+</map>

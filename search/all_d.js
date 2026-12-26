@@ -4,7 +4,7 @@ var searchData=
   ['emitrejection_1',['emitRejection',['../classPumpService.html#a66b6851bdf2a053378b42b392830bf8d',1,'PumpService']]],
   ['enablecount_2',['enableCount',['../structFakeStepperDriver_1_1State.html#a060317c2b5b477e8e83a27ea59404797',1,'FakeStepperDriver::State']]],
   ['enabled_3',['enabled',['../structFakeStepperDriver_1_1State.html#aac724a08474a9b14b1cbc8c6d6048f0a',1,'FakeStepperDriver::State']]],
-  ['enablefaultirq_4',['enableFaultIrq',['../classIStepperDriver.html#a185c6bec6b154b2d691510085aa05f68',1,'IStepperDriver::enableFaultIrq()'],['../classDrv8428Driver.html#a0c15a9fcd1e2e522d86d8bcf26de62a1',1,'Drv8428Driver::enableFaultIrq()'],['../classFakeStepperDriver.html#a1d9caf2ae063beb4f71ea31c24432f76',1,'FakeStepperDriver::enableFaultIrq()']]],
+  ['enablefaultirq_4',['enableFaultIrq',['../classIStepperDriver.html#a185c6bec6b154b2d691510085aa05f68',1,'IStepperDriver::enableFaultIrq()'],['../classDrv8426eDriver.html#a187d6d14bc1de10c2a7d6b44863b3764',1,'Drv8426eDriver::enableFaultIrq()'],['../classDrv8428Driver.html#a0c15a9fcd1e2e522d86d8bcf26de62a1',1,'Drv8428Driver::enableFaultIrq()'],['../classFakeStepperDriver.html#a1d9caf2ae063beb4f71ea31c24432f76',1,'FakeStepperDriver::enableFaultIrq()']]],
   ['enablefaultirqerr_5',['enableFaultIrqErr',['../structFakeStepperDriver_1_1State.html#a3dd3e532546019f32e1886680a4c1def',1,'FakeStepperDriver::State']]],
   ['encode_6',['encode',['../classSFloat.html#a2ffcaa67fef292617a2f60b54b8f2615',1,'SFloat']]],
   ['endtimestamp_7',['endTimestamp',['../structTempBasalRate.html#a0d2c07af718f5d7ac9216cfb30768fd3',1,'TempBasalRate']]],

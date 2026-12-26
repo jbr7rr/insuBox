@@ -1,5 +1,7 @@
 <map id="Buzzer" name="Buzzer">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,106,71,134"/>
-<area shape="rect" id="Node000002" href="$structTune.html" title=" " alt="" coords="12,5,64,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="40,48,41,106,35,105,36,50"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="96,128,161,156"/>
+<area shape="rect" id="Node000002" href="$structpwm__dt__spec.html" title=" " alt="" coords="5,5,116,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="55,46,56,76,64,103,78,118,98,131,93,131,75,122,59,106,50,77,53,51"/>
+<area shape="rect" id="Node000003" href="$structTune.html" title=" " alt="" coords="172,5,224,33"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="194,46,185,77,171,106,148,130,145,126,166,103,180,75,190,50"/>
 </map>

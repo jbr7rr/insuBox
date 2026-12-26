@@ -1,0 +1,7 @@
+<map id="Drv8426eDriver::setVrefPwm" name="Drv8426eDriver::setVrefPwm">
+<area shape="rect" id="Node000001" title="Configure the current&#45;regulation VREF PWM signal." alt="" coords="260,36,471,64"/>
+<area shape="rect" id="Node000002" href="$tst__Drv8426eDriver_8cpp.html#ae060188c1e72675fffbe3bf2dbdd939e" title=" " alt="" coords="74,5,143,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="242,37,143,26,143,21,246,34"/>
+<area shape="rect" id="Node000003" href="$classDrv8426eDriver.html#a0f2a5b9f74f5637580b2a1307558395f" title="Destroy the driver and place hardware in a safe disabled state." alt="" coords="5,57,212,102"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="241,64,212,70,212,65,247,63"/>
+</map>

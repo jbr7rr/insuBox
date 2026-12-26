@@ -1,0 +1,5 @@
+<map id="Drv8426eDriver::clearLatchedFault" name="Drv8426eDriver::clearLatchedFault">
+<area shape="rect" id="Node000001" title="Clear any driver fault latched before entering sleep mode." alt="" coords="122,5,337,50"/>
+<area shape="rect" id="Node000002" href="$tst__Drv8426eDriver_8cpp.html#a01ee1dfbf5156e0a08bc0c65c3ff0b88" title=" " alt="" coords="5,14,74,42"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="104,28,74,30,74,25,109,27"/>
+</map>

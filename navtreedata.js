@@ -115,8 +115,9 @@ var NAVTREE =
       [ "File List", "files.html", "files_dup" ],
       [ "File Members", "globals.html", [
         [ "All", "globals.html", "globals_dup" ],
-        [ "Functions", "globals_func.html", null ],
+        [ "Functions", "globals_func.html", "globals_func" ],
         [ "Variables", "globals_vars.html", null ],
+        [ "Typedefs", "globals_type.html", null ],
         [ "Enumerations", "globals_enum.html", null ],
         [ "Enumerator", "globals_eval.html", null ],
         [ "Macros", "globals_defs.html", null ]
@@ -128,12 +129,13 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "BLEComm_8cpp.html",
-"Tunes_8h.html#adfbdbc36baee852981842d731e0ccf6da2907b33666cdf58434f47c45b9cef1f2",
-"classDrv8428Driver.html#a5cba925caf2f083ecfd937f7a416cfc4",
-"classMotor.html#a9415ac68e94d8fe3f33e77365b6c97f9",
-"dir_e96cb9d3924542a97cf3775375f7e8eb.html",
-"structDrv8428Config.html#a228ea2370a778bd82df9cb88e4b8459a",
-"tst__InsuBoxDevice_8cpp.html#a56b44114b1c7cdab8b49895bdd8eef40"
+"SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817bac063281d4adc16ebccfec66aa885b4dd",
+"classDeliveryLedger.html#a3cd658c8d70b2aea94f7e8eeec48743d",
+"classIStorage.html#a6ea095c109d6f65e6efa6ad168a5dee6",
+"classSafetySupervisor.html#aedf7a7d6bbff0d18f30f480c60a83796",
+"hmi_2fakeInclude_2zephyr_2drivers_2pwm_8h_source.html",
+"structLedgerLogEntry.html#a4020b2a2ed8c43f8fe1a8ff21185ab9d",
+"tst__PumpService_8cpp.html#afb848c835e9a8d2d2e2850ea714a0a3c"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

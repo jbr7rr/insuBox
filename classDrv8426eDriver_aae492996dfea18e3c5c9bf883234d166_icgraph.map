@@ -1,0 +1,15 @@
+<map id="Drv8426eDriver::setEnable" name="Drv8426eDriver::setEnable">
+<area shape="rect" id="Node000001" title="Enable or disable the driver H&#45;bridge outputs." alt="" coords="260,136,456,164"/>
+<area shape="rect" id="Node000002" href="$tst__Drv8426eDriver_8cpp.html#a84c763325bccb396485a6a940a955a57" title=" " alt="" coords="74,5,143,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="327,126,275,87,211,48,176,35,144,27,142,22,178,30,213,43,278,83,332,125"/>
+<area shape="rect" id="Node000003" href="$tst__Drv8426eDriver_8cpp.html#a01ee1dfbf5156e0a08bc0c65c3ff0b88" title=" " alt="" coords="74,57,143,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="303,131,211,100,144,82,143,76,212,95,308,129"/>
+<area shape="rect" id="Node000004" href="$tst__Drv8426eDriver_8cpp.html#a0bb2eb725a2144516c9551612596d5f9" title=" " alt="" coords="74,109,143,137"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="242,139,143,129,142,124,246,136"/>
+<area shape="rect" id="Node000005" href="$tst__Drv8426eDriver_8cpp.html#ab96903475147089ec43de9d01eeaed18" title=" " alt="" coords="74,161,143,189"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="242,163,144,174,142,169,246,160"/>
+<area shape="rect" id="Node000006" href="$tst__Drv8426eDriver_8cpp.html#aa188efd1e61e4756943d7ab31f6e2967" title=" " alt="" coords="74,213,143,241"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="301,171,212,203,144,222,142,217,211,198,306,168"/>
+<area shape="rect" id="Node000007" href="$classDrv8426eDriver.html#a0f2a5b9f74f5637580b2a1307558395f" title="Destroy the driver and place hardware in a safe disabled state." alt="" coords="5,265,212,310"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="330,173,277,216,213,255,186,267,184,262,210,250,274,211,326,175"/>
+</map>

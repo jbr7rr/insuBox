@@ -1,0 +1,5 @@
+<map id="Motor::stop" name="Motor::stop">
+<area shape="rect" id="Node000001" title="Stop the motor immediately." alt="" coords="122,5,217,33"/>
+<area shape="rect" id="Node000002" href="$tst__Drv8426eDriver_8cpp.html#abe2d16323ab80cec683654348d859182" title=" " alt="" coords="5,5,74,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="103,20,74,22,74,17,108,19"/>
+</map>
