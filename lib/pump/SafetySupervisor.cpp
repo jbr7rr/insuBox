@@ -1,0 +1,380 @@
+#include <pump/SafetySupervisor.h>
+
+#include <algorithm>
+#include <cmath>
+#include <cstdlib>
+
+namespace
+{
+    SafetyDecision allow()
+    {
+        return SafetyDecision{true, SafetyRejectReason::NONE, std::nullopt};
+    }
+
+    SafetyDecision reject(SafetyRejectReason reason, std::optional<AnnunciationType> annunciation = std::nullopt)
+    {
+        return SafetyDecision{false, reason, annunciation};
+    }
+} // namespace
+
+SafetySupervisor::SafetySupervisor(const IClock &clock, const DeliveryLedger &ledger)
+    : mClock(clock), mLedger(ledger), mLimits(ledger.getSafetyLimits())
+{
+}
+
+bool SafetySupervisor::setLimits(const SafetyLimits &limits)
+{
+    if (!limits.isValid())
+    {
+        return false;
+    }
+    mLimits = limits;
+    return true;
+}
+
+void SafetySupervisor::setActiveMode(PumpActiveMode mode)
+{
+    if (mActiveMode == PumpActiveMode::FAULT_LOCKOUT && mode != PumpActiveMode::FAULT_LOCKOUT)
+    {
+        return;
+    }
+    mActiveMode = mode;
+}
+
+void SafetySupervisor::setReservoirState(bool attached, bool levelKnown, float levelUnits)
+{
+    mReservoirAttached = attached;
+    if (!attached)
+    {
+        mPrimed = false;
+    }
+
+    if (levelKnown && std::isfinite(levelUnits) && levelUnits >= 0.0f)
+    {
+        mReservoirLevelKnown = true;
+        mReservoirLevelUnits = levelUnits;
+    }
+    else
+    {
+        mReservoirLevelKnown = false;
+        mReservoirLevelUnits = 0.0f;
+    }
+}
+
+void SafetySupervisor::setPrimed(bool primed)
+{
+    if (primed && !mReservoirAttached)
+    {
+        mPrimed = false;
+        return;
+    }
+    mPrimed = primed;
+}
+
+void SafetySupervisor::setUsbConnected(bool connected)
+{
+    mUsbConnected = connected;
+}
+
+void SafetySupervisor::setFaultLockout(bool faulted)
+{
+    if (faulted)
+    {
+        mActiveMode = PumpActiveMode::FAULT_LOCKOUT;
+    }
+    else if (mActiveMode == PumpActiveMode::FAULT_LOCKOUT)
+    {
+        mActiveMode = PumpActiveMode::IDLE;
+    }
+}
+
+void SafetySupervisor::seedMinValidTimestamp(time_t minTimestamp)
+{
+    if (minTimestamp > mMinValidTimestamp)
+    {
+        mMinValidTimestamp = minTimestamp;
+    }
+}
+
+ClockSyncResult SafetySupervisor::syncClock(time_t now)
+{
+    ClockSyncResult result{};
+    if (now <= 0)
+    {
+        return result;
+    }
+
+    const int64_t uptimeSec = mClock.uptimeSeconds();
+    if (mLastSeenTimestamp > 0)
+    {
+        const int64_t wallDelta = static_cast<int64_t>(now) - static_cast<int64_t>(mLastSeenTimestamp);
+        const int64_t uptimeDelta = uptimeSec - mLastSeenUptimeSec;
+        const int64_t shiftDelta = wallDelta - uptimeDelta;
+        const int64_t absDrift = std::llabs(shiftDelta);
+
+        if (wallDelta < -BACKWARD_SYNC_TOLERANCE_SEC || absDrift > mLimits.maxClockJumpSec)
+        {
+            mClockJumpLatched = true;
+            result.jumpLatched = true;
+        }
+        if (absDrift > BACKWARD_SYNC_TOLERANCE_SEC)
+        {
+            result.shiftDeltaSec = shiftDelta;
+        }
+
+        mLastSeenTimestamp = now;
+        mLastSeenUptimeSec = uptimeSec;
+        mMinValidTimestamp = (shiftDelta < -BACKWARD_SYNC_TOLERANCE_SEC) ? now : std::max(mMinValidTimestamp, now);
+        return result;
+    }
+
+    if (now < MIN_PLAUSIBLE_EPOCH || (mMinValidTimestamp > 0 && now < mMinValidTimestamp))
+    {
+        // Unsynced RTC (e.g. 1970 epoch on fresh boot or post-reboot): do not latch or poison mLastSeenTimestamp
+        return result;
+    }
+
+    mLastSeenTimestamp = now;
+    mLastSeenUptimeSec = uptimeSec;
+    mMinValidTimestamp = std::max(mMinValidTimestamp, now);
+    return result;
+}
+
+bool SafetySupervisor::acknowledgeClockJump(time_t newReferenceTimestamp)
+{
+    if (newReferenceTimestamp <= 0)
+    {
+        return false;
+    }
+    mClockJumpLatched = false;
+    mLastSeenTimestamp = newReferenceTimestamp;
+    mLastSeenUptimeSec = mClock.uptimeSeconds();
+    // Explicit user acknowledgment may lower the minimum valid timestamp (e.g., backward clock correction)
+    mMinValidTimestamp = newReferenceTimestamp;
+    return true;
+}
+
+SafetyDecision SafetySupervisor::checkClockAndTimestamp(time_t now)
+{
+    if (now <= 0)
+    {
+        return reject(SafetyRejectReason::INVALID_INPUT, AnnunciationType::DATE_TIME_ISSUE);
+    }
+
+    (void)syncClock(now);
+
+    if (mClockJumpLatched)
+    {
+        return reject(SafetyRejectReason::CLOCK_JUMP, AnnunciationType::DATE_TIME_ISSUE);
+    }
+
+    if (mLastSeenTimestamp <= 0 && (now < MIN_PLAUSIBLE_EPOCH || (mMinValidTimestamp > 0 && now < mMinValidTimestamp)))
+    {
+        // Unsynced clock (e.g. 1970 epoch on fresh boot or post-reboot): reject without latching so CTS sync unblocks
+        return reject(SafetyRejectReason::CLOCK_JUMP, AnnunciationType::DATE_TIME_ISSUE);
+    }
+
+    return allow();
+}
+
+SafetyDecision SafetySupervisor::checkCommonDeliveryPreconditions(float amountUnits, time_t now)
+{
+    if (!std::isfinite(amountUnits) || amountUnits <= 0.0f)
+    {
+        return reject(SafetyRejectReason::INVALID_INPUT);
+    }
+
+    const SafetyDecision clockDecision = checkClockAndTimestamp(now);
+    if (!clockDecision.allowed)
+    {
+        return clockDecision;
+    }
+
+    if (mActiveMode == PumpActiveMode::FAULT_LOCKOUT)
+    {
+        return reject(SafetyRejectReason::FAULT_LOCKOUT, AnnunciationType::SYSTEM_ISSUE);
+    }
+
+    if (mUsbConnected)
+    {
+        return reject(SafetyRejectReason::USB_WEAR_INTERLOCK, AnnunciationType::SYSTEM_ISSUE);
+    }
+
+    if (mActiveMode != PumpActiveMode::IDLE)
+    {
+        return reject(SafetyRejectReason::PUMP_BUSY);
+    }
+
+    if (!mReservoirAttached)
+    {
+        return reject(SafetyRejectReason::RESERVOIR_DETACHED, AnnunciationType::RESERVOIR_ISSUE);
+    }
+
+    if (!mPrimed)
+    {
+        return reject(SafetyRejectReason::NOT_PRIMED, AnnunciationType::PRIMING_ISSUE);
+    }
+
+    if (!mReservoirLevelKnown || (amountUnits > mReservoirLevelUnits + VOLUME_EPSILON_U))
+    {
+        return reject(SafetyRejectReason::INSUFFICIENT_RESERVOIR, AnnunciationType::RESERVOIR_EMPTY);
+    }
+
+    return allow();
+}
+
+SafetyDecision SafetySupervisor::checkCumulativeDeliveryCaps(float amountUnits, time_t now) const
+{
+    const float hourlyDelivered = mLedger.getDeliveredWithinWindow(now, ONE_HOUR_SECONDS);
+    if ((hourlyDelivered + amountUnits) > (mLimits.maxHourlyDeliveryUnits + VOLUME_EPSILON_U))
+    {
+        return reject(SafetyRejectReason::EXCEEDS_MAX_HOURLY_DELIVERY, AnnunciationType::MAX_DELIVERY);
+    }
+
+    return allow();
+}
+
+SafetyDecision SafetySupervisor::evaluateBolus(float amountUnits, time_t requestTimestamp)
+{
+    const time_t now = mClock.now();
+    if (requestTimestamp < 0)
+    {
+        return reject(SafetyRejectReason::INVALID_INPUT);
+    }
+
+    const SafetyDecision pre = checkCommonDeliveryPreconditions(amountUnits, now);
+    if (!pre.allowed)
+    {
+        return pre;
+    }
+
+    if (amountUnits > (mLimits.maxSingleBolusUnits + VOLUME_EPSILON_U))
+    {
+        return reject(SafetyRejectReason::EXCEEDS_MAX_SINGLE_BOLUS, AnnunciationType::MAX_DELIVERY);
+    }
+
+    return checkCumulativeDeliveryCaps(amountUnits, now);
+}
+
+SafetyDecision SafetySupervisor::evaluateBasalMicroBolus(float amountUnits, time_t now)
+{
+    const SafetyDecision pre = checkCommonDeliveryPreconditions(amountUnits, now);
+    if (!pre.allowed)
+    {
+        return pre;
+    }
+
+    if (amountUnits > (mLimits.maxSingleBolusUnits + VOLUME_EPSILON_U))
+    {
+        return reject(SafetyRejectReason::EXCEEDS_MAX_SINGLE_BOLUS, AnnunciationType::MAX_DELIVERY);
+    }
+
+    return checkCumulativeDeliveryCaps(amountUnits, now);
+}
+
+SafetyDecision SafetySupervisor::evaluateTempBasal(float rateUph, uint16_t durationMinutes, time_t now)
+{
+    if (!std::isfinite(rateUph) || rateUph < 0.0f || durationMinutes == 0U ||
+        durationMinutes > TempBasalRate::MAX_DURATION_MINUTES)
+    {
+        return reject(SafetyRejectReason::INVALID_INPUT);
+    }
+
+    const SafetyDecision clockDecision = checkClockAndTimestamp(now);
+    if (!clockDecision.allowed)
+    {
+        return clockDecision;
+    }
+
+    if (mActiveMode == PumpActiveMode::FAULT_LOCKOUT)
+    {
+        return reject(SafetyRejectReason::FAULT_LOCKOUT, AnnunciationType::SYSTEM_ISSUE);
+    }
+
+    if (mUsbConnected)
+    {
+        return reject(SafetyRejectReason::USB_WEAR_INTERLOCK, AnnunciationType::SYSTEM_ISSUE);
+    }
+
+    if (!mReservoirAttached)
+    {
+        return reject(SafetyRejectReason::RESERVOIR_DETACHED, AnnunciationType::RESERVOIR_ISSUE);
+    }
+
+    if (!mPrimed)
+    {
+        return reject(SafetyRejectReason::NOT_PRIMED, AnnunciationType::PRIMING_ISSUE);
+    }
+
+    if (rateUph > (mLimits.maxBasalRateUph + VOLUME_EPSILON_U))
+    {
+        return reject(SafetyRejectReason::EXCEEDS_MAX_BASAL_RATE, AnnunciationType::MAX_DELIVERY);
+    }
+
+    return allow();
+}
+
+SafetyDecision SafetySupervisor::evaluateBasalProfile(const BasalProfile &profile) const
+{
+    if (profile.segmentCount == 0U || profile.segmentCount > BasalProfile::MAX_SEGMENTS)
+    {
+        return reject(SafetyRejectReason::INVALID_INPUT);
+    }
+
+    if (!profile.isValid(SafetyLimits::HARD_MAX_BASAL_RATE_UPH))
+    {
+        return reject(SafetyRejectReason::INVALID_INPUT);
+    }
+
+    if (!profile.isValid(mLimits.maxBasalRateUph))
+    {
+        return reject(SafetyRejectReason::EXCEEDS_MAX_BASAL_RATE, AnnunciationType::MAX_DELIVERY);
+    }
+
+    return allow();
+}
+
+SafetyDecision SafetySupervisor::evaluatePrime() const
+{
+    if (mActiveMode == PumpActiveMode::FAULT_LOCKOUT)
+    {
+        return reject(SafetyRejectReason::FAULT_LOCKOUT, AnnunciationType::SYSTEM_ISSUE);
+    }
+
+    if (mUsbConnected)
+    {
+        return reject(SafetyRejectReason::USB_WEAR_INTERLOCK, AnnunciationType::SYSTEM_ISSUE);
+    }
+
+    if (mActiveMode != PumpActiveMode::IDLE)
+    {
+        return reject(SafetyRejectReason::PUMP_BUSY);
+    }
+
+    if (!mReservoirAttached)
+    {
+        return reject(SafetyRejectReason::RESERVOIR_DETACHED, AnnunciationType::RESERVOIR_ISSUE);
+    }
+
+    return allow();
+}
+
+SafetyDecision SafetySupervisor::evaluateRetract() const
+{
+    if (mActiveMode == PumpActiveMode::FAULT_LOCKOUT)
+    {
+        return reject(SafetyRejectReason::FAULT_LOCKOUT, AnnunciationType::SYSTEM_ISSUE);
+    }
+
+    if (mActiveMode != PumpActiveMode::IDLE)
+    {
+        return reject(SafetyRejectReason::PUMP_BUSY);
+    }
+
+    return allow();
+}
+
+SafetyDecision SafetySupervisor::evaluateStop() const
+{
+    return allow();
+}

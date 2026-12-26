@@ -1,6 +1,8 @@
 
 config IB_PUMP
 	bool "Insulin Pump"
+	select IB_UTILS
+	select IB_SFLOAT
     help
         This option enables support for insulin pumps.
         Note: This module is concerned with the insulin delivery, 

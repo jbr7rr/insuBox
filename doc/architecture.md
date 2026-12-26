@@ -3,7 +3,7 @@
 **Target RTOS / Language:** Vanilla Zephyr RTOS (`v4.5.0`), C++17 (no exceptions, no RTTI)  
 **Related Docs:** [Roadmap](roadmap.md) · [BLE Interface Spec](ble_interface_spec.md) · [Software Test Plan](test_plan.md) · [Contributing](../CONTRIBUTING.md)
 
-> **Implementation Status Warning:** This document describes both the **currently implemented** architecture and the **target `v0.3` architecture** (marked **Implemented** vs. **Planned — Phase X**). In particular, `PumpService::SafetySupervisor` is **not implemented yet** — today `PumpService` forwards `BolusRequest`, `PrimeRequest`, and `RetractRequest` directly to `IPumpDevice` with no clinical bolus, basal, or hourly limit enforcement beyond reservoir volume clamping.
+> **Implementation Status Warning:** This document describes both the **currently implemented** architecture and the **target `v0.3` architecture** (marked **Implemented** vs. **Planned — Phase X**). `PumpService::SafetySupervisor`, `BasalScheduler`, and `DeliveryLedger` are **Implemented** and unit-tested on `native_sim`, while `insubox_v0_3` (`DRV8426E`, `PowerService`, hardware `WDT`, and gravimetric HIL verification) are **Planned — Phase 2**.
 
 ---
 
@@ -12,14 +12,14 @@
 1. **Symmetric `Service + IDevice` Layering** *(Implemented)*
    - Every domain is split into a **Service** (policy, state machine, `EventDispatcher` integration) and an **`IDevice` interface** (hardware driver or virtual/mock implementation selected via Kconfig or constructor injection).
    - Production code uses the Kconfig-selected device constructor; unit tests inject GMock/virtual devices directly.
-2. **Peer-to-Peer `EventDispatcher` (No Central `Controller`)** *(Implemented; hardening Planned — Phase 1)*
+2. **Peer-to-Peer `EventDispatcher` (No Central `Controller`)** *(Implemented)*
    - Services never call each other directly; all inter-service communication uses typed plain-struct events on `EventDispatcher` (`include/events/EventDispatcher.h`).
    - **Concurrency contract:** `dispatch()` is synchronous and non-blocking. Any service performing blocking I/O, UI rendering, or motor actuation offloads work to its own `k_work_q`.
-   - **Memory contract:** Subscriptions occur during initialization only (no dynamic allocation after init). Raising listener capacity and checking every `subscribe()` return value at startup are tracked in Phase 1.
-3. **Two-Tier Defense in Depth for Insulin Delivery (IEC 62304 Class C Core)** *(Tier 1 Planned — Phase 2; Tier 2 Partial)*
-   - **Tier 1 — Inside `PumpService` (`SafetySupervisor` + `BasalScheduler` + `DeliveryLedger`, Planned — Phase 2):** Will act as the single non-bypassable gatekeeper for all therapy requests (`BolusRequest`, `TempBasalRequest`, `BasalProfileUpdate`, `PrimeRequest`, `RetractRequest`, `StopDelivery`), enforcing clinical and operational limits (max single bolus, max basal rate, max hourly/IOB cap, primed/attached reservoir state, active mode mutex, USB-C wear-interlock policy) before invoking `IPumpDevice`. **Not enforced yet:** do not rely on `PumpService` for clinical dosing limits until Phase 2 lands.
-   - **Tier 2 — Inside `IPumpDevice` (`InsuBoxDevice`, Partial — Phase 1/2):** Enforces physical and mechanical invariants (reservoir travel clamping and `DRV8428` `nFAULT` abort are **Implemented**; `DRV8426E` PH/EN `nFAULT` latch before `nSLEEP = 0`, closed-loop occlusion detection, stray magnetic field sanity checks, and gearbox axial end-play compensation are **Planned — Phase 1/2**).
-   - Once Tier 1 is in place, because raw actuation commands never appear on `EventDispatcher`, upper services (`HmiService`, `ControlService`, `AidService`, `ShellService`) will not be able to bypass `SafetySupervisor`.
+   - **Memory contract:** Subscriptions occur during initialization only (no dynamic allocation after init). Listener capacity (`MAX_LISTENERS_PER_EVENT = 8`) and checked `subscribe()` returns are enforced across services.
+3. **Two-Tier Defense in Depth for Insulin Delivery (IEC 62304 Class C Core)** *(Tier 1 Implemented; Tier 2 Partial)*
+   - **Tier 1 — Inside `PumpService` (`SafetySupervisor` + `BasalScheduler` + `DeliveryLedger`, Implemented):** Acts as the single non-bypassable gatekeeper for all therapy requests (`BolusRequest`, `TempBasalRequest`, `BasalProfileUpdate`, `PrimeRequest`, `RetractRequest`, `StopBolus`), enforcing clinical and operational limits (max single bolus, max basal rate, max hourly delivery cap, primed/attached reservoir state, active mode mutex, clock-jump detection, USB-C wear-interlock policy) before invoking `IPumpDevice`. Full pharmacokinetic IOB modeling belongs in `AidService` (Phase 4).
+   - **Tier 2 — Inside `IPumpDevice` (`InsuBoxDevice`, Partial — Phase 2):** Enforces physical and mechanical invariants (reservoir travel clamping, `DRV8428` `nFAULT` abort, N-sensor Devicetree `TMAG5273` support, and persisted gearbox axial end-play compensation are **Implemented**; `DRV8426E` PH/EN `nFAULT` latch before `nSLEEP = 0`, closed-loop occlusion detection, and stray magnetic field sanity checks are **Planned — Phase 2**).
+   - Because raw actuation commands never appear on `EventDispatcher`, upper services (`HmiService`, `ControlService`, `AidService`, `ShellService`) cannot bypass `SafetySupervisor`.
 4. **Devicetree-Portable Hardware Strategy**
    - Application and device logic rely strictly on Zephyr APIs and Devicetree (no vendor-SDK calls in shared code).
    - **Board progression:**
@@ -41,10 +41,10 @@
 ## 3. Subsystem Overview & Status
 
 ### `PumpService` & `IPumpDevice` (Class C)
-- **`PumpService` (Implemented pass-through; Safety Core Planned — Phase 2):**
-  - `SafetySupervisor` *(Planned — Phase 2)*: Pure C++ policy gate with injectable clock and configurable clinical limits.
-  - `BasalScheduler` *(Planned — Phase 2)*: 24 h basal profiles and TBR with deterministic midnight rollover and zero silent missed-tick catch-up boluses.
-  - `DeliveryLedger` & `IStorage` *(Planned — Phase 2)*: NVS/Flash abstraction persisting confirmed delivered insulin, 2-bit `DRV8426E` electrical phase, safety limits, basal profiles, calibration LUT, plunger state, and append-only delivery/alarm/fault ring log.
+- **`PumpService` (Safety Core Implemented):**
+  - `SafetySupervisor` *(Implemented)*: Pure C++ policy gate with injectable clock (`IClock`) and configurable clinical limits.
+  - `BasalScheduler` *(Implemented)*: 24 h basal profiles and TBR with deterministic midnight rollover and zero silent missed-tick catch-up boluses.
+  - `DeliveryLedger` & `IStorage` / `NvsStorage` *(Implemented)*: NVS/Flash abstraction persisting confirmed delivered insulin, 2-bit `DRV8426E` electrical phase, safety limits, basal profiles, calibration LUT, plunger state, mid-bolus brownout reconciliation, and append-only delivery/alarm/fault ring log.
 - **`InsuBoxDevice` + `Motor` + `PosSensor` (Implemented on `rev_zero`; v0.3 extensions Planned — Phase 1/2):**
   - `Drv8428Driver` + `Motor` *(Implemented)*: Stepper control with ramp timing, coil hold, and `nFAULT` abort.
   - `Drv8426eDriver` *(Planned — Phase 2)*: PH/EN 2-bit Gray-code single-full-step sleep/wake (`0.00535 U/step` on `1:50` motor, `t_WAKE >= 1.2 ms`), phase persistence, and `nFAULT` IRQ latched/handled **before** asserting `nSLEEP = 0`.

@@ -1,0 +1,106 @@
+#ifndef IN_MEMORY_STORAGE_H
+#define IN_MEMORY_STORAGE_H
+
+#include <cerrno>
+#include <cstdint>
+#include <cstring>
+#include <map>
+#include <pump/IStorage.h>
+#include <string>
+#include <vector>
+
+class InMemoryStorage final : public IStorage
+{
+public:
+    int init() override
+    {
+        if (mFailInit)
+        {
+            return -EIO;
+        }
+        return 0;
+    }
+
+    int write(const char *key, const void *data, size_t len) override
+    {
+        if (key == nullptr || data == nullptr || len == 0U || len > MAX_BLOB_BYTES)
+        {
+            return -EINVAL;
+        }
+        if (mFailNextWrite)
+        {
+            mFailNextWrite = false;
+            return -EIO;
+        }
+        if (mFailAllWrites)
+        {
+            return -EIO;
+        }
+
+        const auto *bytes = static_cast<const uint8_t *>(data);
+        mStore[std::string(key)] = std::vector<uint8_t>(bytes, bytes + len);
+        return 0;
+    }
+
+    int read(const char *key, void *data, size_t maxLen, size_t &actualLen) override
+    {
+        actualLen = 0U;
+        if (key == nullptr || data == nullptr || maxLen == 0U)
+        {
+            return -EINVAL;
+        }
+
+        const auto it = mStore.find(std::string(key));
+        if (it == mStore.end())
+        {
+            return -ENOENT;
+        }
+        if (it->second.size() > maxLen)
+        {
+            return -ENOSPC;
+        }
+
+        std::memcpy(data, it->second.data(), it->second.size());
+        actualLen = it->second.size();
+        return 0;
+    }
+
+    int remove(const char *key) override
+    {
+        if (key == nullptr)
+        {
+            return -EINVAL;
+        }
+        mStore.erase(std::string(key));
+        return 0;
+    }
+
+    void corruptKey(const char *key, const std::vector<uint8_t> &raw)
+    {
+        mStore[std::string(key)] = raw;
+    }
+    void setFailInit(bool fail)
+    {
+        mFailInit = fail;
+    }
+    void setFailNextWrite(bool fail)
+    {
+        mFailNextWrite = fail;
+    }
+    void setFailAllWrites(bool fail)
+    {
+        mFailAllWrites = fail;
+    }
+    void clear()
+    {
+        mStore.clear();
+    }
+
+private:
+    std::map<std::string, std::vector<uint8_t>> mStore;
+    bool mFailInit{false};
+    bool mFailNextWrite{false};
+    bool mFailAllWrites{false};
+};
+
+#endif // IN_MEMORY_STORAGE_H

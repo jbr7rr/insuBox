@@ -33,6 +33,7 @@ private:
     IPumpDeviceCallback &mPumpDeviceCallback;
 
     float mReservoirLevel = 300.0f;
+    bool mPrimed = false;
 
     void _updateStatus();
 };

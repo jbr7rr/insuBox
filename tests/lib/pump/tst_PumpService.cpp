@@ -1,0 +1,905 @@
+#include "mocks/FakeClock.h"
+#include "mocks/InMemoryStorage.h"
+#include "mocks/MockPumpDevice.h"
+#include <gtest/gtest.h>
+#include <pump/PumpService.h>
+#include <pump/VirtualPumpDevice.h>
+#include <zephyr/kernel.h>
+
+#include <vector>
+
+using ::testing::_;
+using ::testing::StrictMock;
+
+namespace
+{
+    class TestablePumpService : public PumpService
+    {
+    public:
+        using PumpService::COMMAND_QUEUE_DEPTH;
+        using PumpService::PumpService;
+
+        void emitStatus(const PumpStatus &status)
+        {
+            pumpStatusUpdate(status);
+        }
+        void emitBolusProgress(const BolusProgressUpdate &update)
+        {
+            bolusProgressUpdate(update);
+        }
+    };
+
+    class PumpServiceTest : public ::testing::Test
+    {
+    protected:
+        void SetUp() override
+        {
+            EXPECT_CALL(mMockDevice, init()).Times(1);
+            mService.init();
+
+            mDispatcher.subscribe<SafetyRejectionEvent>(
+                [this](const SafetyRejectionEvent &ev) { mRejections.push_back(ev); });
+            mDispatcher.subscribe<PumpAnnunciationStatus>(
+                [this](const PumpAnnunciationStatus &ann) { mAnnunciations.push_back(ann); });
+        }
+
+        template <typename EventT> void dispatchAndFlush(const EventT &event)
+        {
+            mDispatcher.dispatch(event);
+            mService.flushCommands();
+        }
+
+        void makePumpReady(float reservoirUnits = 150.0f)
+        {
+            PumpStatus attached{};
+            attached.reservoirAttached = true;
+            attached.reservoirLevel = SFloat(reservoirUnits);
+            attached.operationalState = OperationalState::STANDBY;
+            mService.emitStatus(attached);
+
+            EXPECT_CALL(mMockDevice, onPrimeRequest()).Times(1);
+            dispatchAndFlush(PrimeRequest{});
+
+            PumpStatus primed{};
+            primed.reservoirAttached = true;
+            primed.reservoirLevel = SFloat(reservoirUnits);
+            primed.operationalState = OperationalState::READY;
+            primed.primed = true;
+            mService.emitStatus(primed);
+        }
+
+        EventDispatcher mDispatcher;
+        StrictMock<MockPumpDevice> mMockDevice;
+        InMemoryStorage mStorage;
+        FakeClock mClock{1700006400 + 8 * 3600}; // 08:00 UTC
+        TestablePumpService mService{mDispatcher, mMockDevice, mStorage, mClock};
+        std::vector<SafetyRejectionEvent> mRejections;
+        std::vector<PumpAnnunciationStatus> mAnnunciations;
+    };
+} // namespace
+
+TEST_F(PumpServiceTest, OffloadsEventsToDedicatedWorkqueueWhileStopRunsImmediately)
+{
+    makePumpReady(120.0f);
+
+    const k_tid_t callerThread = k_current_get();
+    k_tid_t bolusThread = nullptr;
+    k_tid_t stopThread = nullptr;
+
+    EXPECT_CALL(mMockDevice, onBolusRequest(1.5f, mClock.now())).WillOnce([&](float, time_t) {
+        bolusThread = k_current_get();
+    });
+    dispatchAndFlush(BolusRequest{1.5f, mClock.now()});
+    EXPECT_NE(bolusThread, nullptr);
+    EXPECT_NE(bolusThread, callerThread);
+
+    EXPECT_CALL(mMockDevice, onStopBolusRequest()).WillOnce([&]() { stopThread = k_current_get(); });
+    mDispatcher.dispatch(StopBolus{});
+    EXPECT_EQ(stopThread, callerThread);
+}
+
+TEST_F(PumpServiceTest, StopDispatchedRightAfterQueuedBolusOrPrimeSupersedesQueuedCommand)
+{
+    makePumpReady(120.0f);
+
+    // Dispatch BolusRequest followed immediately by StopBolus before queue drains:
+    // onBolusRequest MUST NOT be called (StrictMock verifies zero delivery), and BOLUS_CANCELED is emitted.
+    EXPECT_CALL(mMockDevice, onStopBolusRequest()).Times(1);
+    mDispatcher.dispatch(BolusRequest{5.0f, mClock.now()});
+    mDispatcher.dispatch(StopBolus{});
+    mService.flushCommands();
+
+    EXPECT_FALSE(mService.getDeliveryLedger().hasPendingReconciliation());
+    EXPECT_EQ(mService.getSafetySupervisor().getActiveMode(), PumpActiveMode::IDLE);
+    bool sawBolusCanceled = false;
+    for (const auto &ann : mAnnunciations)
+    {
+        if (ann.annunciation == AnnunciationType::BOLUS_CANCELED)
+        {
+            sawBolusCanceled = true;
+        }
+    }
+    EXPECT_TRUE(sawBolusCanceled);
+
+    // Also verify post-start re-check: if StopBolus fires during onBolusRequest(), a follow-up stop is sent
+    EXPECT_CALL(mMockDevice, onBolusRequest(2.0f, mClock.now())).WillOnce([&](float, time_t) {
+        mDispatcher.dispatch(StopBolus{});
+    });
+    EXPECT_CALL(mMockDevice, onStopBolusRequest()).Times(2); // 1 immediate + 1 post-start follow-up
+    dispatchAndFlush(BolusRequest{2.0f, mClock.now()});
+    mService.emitBolusProgress(BolusProgressUpdate{2.0f, mClock.now(), 0.0f, mClock.now() + 1, true});
+
+    // Same for queued PrimeRequest superseded by StopBolus: onPrimeRequest MUST NOT be called
+    EXPECT_CALL(mMockDevice, onStopBolusRequest()).Times(1);
+    mDispatcher.dispatch(PrimeRequest{});
+    mDispatcher.dispatch(StopBolus{});
+    mService.flushCommands();
+    EXPECT_EQ(mService.getSafetySupervisor().getActiveMode(), PumpActiveMode::IDLE);
+}
+
+TEST_F(PumpServiceTest, BlocksBolusUntilAttachedAndPrimedThenDeliversWithoutDoubleSubtractingReservoir)
+{
+    dispatchAndFlush(BolusRequest{2.0f, mClock.now()});
+    ASSERT_EQ(mRejections.size(), 1U);
+    EXPECT_EQ(mRejections[0].reason, SafetyRejectReason::RESERVOIR_DETACHED);
+
+    makePumpReady(120.0f);
+
+    EXPECT_CALL(mMockDevice, onBolusRequest(2.5f, mClock.now())).Times(1);
+    dispatchAndFlush(BolusRequest{2.5f, mClock.now()});
+    EXPECT_TRUE(mService.getDeliveryLedger().hasPendingReconciliation());
+
+    dispatchAndFlush(BolusRequest{1.0f, mClock.now()});
+    ASSERT_EQ(mRejections.size(), 2U);
+    EXPECT_EQ(mRejections[1].reason, SafetyRejectReason::PUMP_BUSY);
+
+    PumpStatus midStatus{};
+    midStatus.reservoirLevel = SFloat(118.0f);
+    mService.emitStatus(midStatus);
+
+    mService.emitBolusProgress(BolusProgressUpdate{2.5f, mClock.now(), 1.0f, mClock.now() + 2, false});
+    mService.emitBolusProgress(BolusProgressUpdate{2.5f, mClock.now(), 2.5f, mClock.now() + 5, true});
+
+    EXPECT_FALSE(mService.getDeliveryLedger().hasPendingReconciliation());
+    EXPECT_FLOAT_EQ(mService.getDeliveryLedger().getTotalConfirmedUnits(), 2.5f);
+    EXPECT_NEAR(mService.getSafetySupervisor().getReservoirLevelUnits(), 117.5f, 1e-2f);
+    EXPECT_EQ(mService.getSafetySupervisor().getActiveMode(), PumpActiveMode::IDLE);
+}
+
+TEST_F(PumpServiceTest, AbortedPrimeDoesNotMarkPumpAsPrimed)
+{
+    PumpStatus attached{};
+    attached.reservoirAttached = true;
+    attached.reservoirLevel = SFloat(100.0f);
+    attached.operationalState = OperationalState::STANDBY;
+    mService.emitStatus(attached);
+
+    EXPECT_CALL(mMockDevice, onPrimeRequest()).Times(1);
+    dispatchAndFlush(PrimeRequest{});
+
+    PumpStatus abortedPrime{};
+    abortedPrime.operationalState = OperationalState::STANDBY;
+    abortedPrime.primed = false;
+    mService.emitStatus(abortedPrime);
+
+    EXPECT_FALSE(mService.getSafetySupervisor().isPrimed());
+    EXPECT_EQ(mService.getSafetySupervisor().getActiveMode(), PumpActiveMode::IDLE);
+
+    dispatchAndFlush(BolusRequest{1.0f, mClock.now()});
+    ASSERT_EQ(mRejections.size(), 1U);
+    EXPECT_EQ(mRejections[0].reason, SafetyRejectReason::NOT_PRIMED);
+}
+
+TEST_F(PumpServiceTest, UsbConnectAbortsActiveBolusAndUnplugReAnchorsBasal)
+{
+    makePumpReady(100.0f);
+
+    BasalProfile profile{};
+    profile.segmentCount = 1U;
+    profile.segments[0] = BasalSegment{0U, 1.2f};
+    dispatchAndFlush(BasalProfileUpdate{profile});
+    mService.tickBasal();
+
+    EXPECT_CALL(mMockDevice, onBolusRequest(2.0f, mClock.now())).Times(1);
+    dispatchAndFlush(BolusRequest{2.0f, mClock.now()});
+
+    EXPECT_CALL(mMockDevice, onStopBolusRequest()).Times(1);
+    dispatchAndFlush(UsbConnectionStateChanged{true});
+    mService.emitBolusProgress(BolusProgressUpdate{2.0f, mClock.now(), 0.5f, mClock.now() + 1, true});
+
+    dispatchAndFlush(BolusRequest{1.0f, mClock.now()});
+    ASSERT_EQ(mRejections.size(), 1U);
+    EXPECT_EQ(mRejections[0].reason, SafetyRejectReason::USB_WEAR_INTERLOCK);
+
+    mClock.advance(300);
+    dispatchAndFlush(UsbConnectionStateChanged{false});
+    mService.tickBasal();
+
+    EXPECT_CALL(mMockDevice, onRetractRequest()).Times(1);
+    dispatchAndFlush(RetractRequest{});
+    EXPECT_FALSE(mService.getSafetySupervisor().isPrimed());
+}
+
+TEST_F(PumpServiceTest, BasalCarriesOverDuringBusyBolusAndClampsOnLoweredLimit)
+{
+    makePumpReady(100.0f);
+
+    BasalProfile profile{};
+    profile.segmentCount = 1U;
+    profile.segments[0] = BasalSegment{0U, 2.0f};
+    dispatchAndFlush(BasalProfileUpdate{profile});
+    mService.tickBasal();
+
+    EXPECT_CALL(mMockDevice, onBolusRequest(1.0f, mClock.now())).Times(1);
+    dispatchAndFlush(BolusRequest{1.0f, mClock.now()});
+
+    mClock.advance(180);
+    mService.tickBasal();
+    EXPECT_NEAR(mService.getBasalScheduler().getAccumulatedUnits(), 0.10f, 1e-4f);
+
+    mService.emitBolusProgress(BolusProgressUpdate{1.0f, mClock.now(), 1.0f, mClock.now() + 1, true});
+    mClock.advance(60);
+    EXPECT_CALL(mMockDevice, onBolusRequest(::testing::FloatNear(0.10f, 0.05f), mClock.now())).Times(1);
+    mService.tickBasal();
+    mService.emitBolusProgress(BolusProgressUpdate{0.10f, mClock.now(), 0.10f, mClock.now() + 1, true});
+
+    dispatchAndFlush(TempBasalRequest{2.0f, 30U, mClock.now()});
+    EXPECT_TRUE(mService.getBasalScheduler().getTempBasalRate().active);
+
+    SafetyLimits tight{};
+    tight.maxBasalRateUph = 1.0f;
+    dispatchAndFlush(SafetyLimitsUpdate{tight});
+    EXPECT_FALSE(mService.getBasalScheduler().getTempBasalRate().active);
+    EXPECT_FLOAT_EQ(mService.getBasalScheduler().getProfile().segments[0].rateUph, 1.0f);
+
+    bool sawMaxDelivery = false;
+    for (const auto &ann : mAnnunciations)
+    {
+        if (ann.annunciation == AnnunciationType::MAX_DELIVERY)
+        {
+            sawMaxDelivery = true;
+        }
+    }
+    EXPECT_TRUE(sawMaxDelivery);
+}
+
+TEST_F(PumpServiceTest, ClockJumpAcknowledgeClearsLatch)
+{
+    makePumpReady(100.0f);
+    EXPECT_CALL(mMockDevice, onBolusRequest(1.0f, mClock.now())).Times(1);
+    dispatchAndFlush(BolusRequest{1.0f, mClock.now()});
+    mService.emitBolusProgress(BolusProgressUpdate{1.0f, mClock.now(), 1.0f, mClock.now() + 1, true});
+
+    mClock.jumpWallClock(3600);
+    dispatchAndFlush(BolusRequest{1.0f, mClock.now()});
+    EXPECT_TRUE(mService.getSafetySupervisor().isClockJumpLatched());
+
+    dispatchAndFlush(ClockJumpAcknowledge{});
+    EXPECT_FALSE(mService.getSafetySupervisor().isClockJumpLatched());
+
+    EXPECT_CALL(mMockDevice, onBolusRequest(1.0f, mClock.now())).Times(1);
+    dispatchAndFlush(BolusRequest{1.0f, mClock.now()});
+}
+
+TEST(PumpServiceBrownoutTest, RebootMidBolusReconcilesAndBlocksUnsynced1970Clock)
+{
+    InMemoryStorage persistentStorage;
+    FakeClock clock{1700006400 + 9 * 3600};
+
+    {
+        EventDispatcher disp1;
+        StrictMock<MockPumpDevice> dev1;
+        TestablePumpService svc1(disp1, dev1, persistentStorage, clock);
+        EXPECT_CALL(dev1, init()).Times(1);
+        svc1.init();
+
+        PumpStatus st{};
+        st.reservoirAttached = true;
+        st.reservoirLevel = SFloat(100.0f);
+        st.operationalState = OperationalState::STANDBY;
+        svc1.emitStatus(st);
+
+        EXPECT_CALL(dev1, onPrimeRequest()).Times(1);
+        disp1.dispatch(PrimeRequest{});
+        svc1.flushCommands();
+        st.operationalState = OperationalState::READY;
+        st.primed = true;
+        svc1.emitStatus(st);
+
+        SafetyLimits limits{};
+        limits.maxSingleBolusUnits = 6.0f;
+        limits.maxHourlyDeliveryUnits = 8.0f;
+        disp1.dispatch(SafetyLimitsUpdate{limits});
+        svc1.flushCommands();
+
+        EXPECT_CALL(dev1, onBolusRequest(6.0f, clock.now())).Times(1);
+        disp1.dispatch(BolusRequest{6.0f, clock.now()});
+        svc1.flushCommands();
+        svc1.emitBolusProgress(BolusProgressUpdate{6.0f, clock.now(), 1.0f, clock.now() + 2, false});
+    }
+
+    FakeClock postBootClock{30, 30};
+    EventDispatcher disp2;
+    StrictMock<MockPumpDevice> dev2;
+    TestablePumpService svc2(disp2, dev2, persistentStorage, postBootClock);
+
+    std::vector<PumpAnnunciationStatus> annunciations;
+    std::vector<SafetyRejectionEvent> rejections;
+    disp2.subscribe<PumpAnnunciationStatus>([&](const PumpAnnunciationStatus &a) { annunciations.push_back(a); });
+    disp2.subscribe<SafetyRejectionEvent>([&](const SafetyRejectionEvent &r) { rejections.push_back(r); });
+
+    EXPECT_CALL(dev2, init()).Times(1);
+    svc2.init();
+    ASSERT_TRUE(svc2.getDeliveryLedger().hasPendingReconciliation());
+
+    PumpStatus postBootStatus{};
+    postBootStatus.reservoirAttached = true;
+    postBootStatus.reservoirLevel = SFloat(96.5f);
+    postBootStatus.operationalState = OperationalState::READY;
+    svc2.emitStatus(postBootStatus);
+
+    EXPECT_FALSE(svc2.getDeliveryLedger().hasPendingReconciliation());
+    EXPECT_NEAR(svc2.getDeliveryLedger().getTotalConfirmedUnits(), 3.5f, 1e-3f);
+
+    disp2.dispatch(BolusRequest{1.0f, postBootClock.now()});
+    svc2.flushCommands();
+    ASSERT_EQ(rejections.size(), 1U);
+    EXPECT_EQ(rejections[0].reason, SafetyRejectReason::CLOCK_JUMP);
+
+    postBootClock.set(clock.now() + 30);
+    disp2.dispatch(BolusRequest{5.0f, postBootClock.now()});
+    svc2.flushCommands();
+    ASSERT_EQ(rejections.size(), 2U);
+    EXPECT_EQ(rejections[1].reason, SafetyRejectReason::EXCEEDS_MAX_HOURLY_DELIVERY);
+}
+
+TEST(PumpServiceDetachPersistenceTest, DetachedReservoirPersistsClearedPrimedStateAcrossReboot)
+{
+    InMemoryStorage storage;
+    FakeClock clock{1700006400 + 8 * 3600};
+
+    {
+        EventDispatcher disp;
+        StrictMock<MockPumpDevice> dev;
+        TestablePumpService svc(disp, dev, storage, clock);
+        EXPECT_CALL(dev, init()).Times(1);
+        svc.init();
+
+        PumpStatus st{};
+        st.reservoirAttached = true;
+        st.reservoirLevel = SFloat(100.0f);
+        st.operationalState = OperationalState::STANDBY;
+        svc.emitStatus(st);
+
+        EXPECT_CALL(dev, onPrimeRequest()).Times(1);
+        disp.dispatch(PrimeRequest{});
+        svc.flushCommands();
+        st.operationalState = OperationalState::READY;
+        st.primed = true;
+        svc.emitStatus(st);
+        ASSERT_TRUE(svc.getSafetySupervisor().isPrimed());
+
+        PumpStatus detached{};
+        detached.reservoirAttached = false;
+        svc.emitStatus(detached);
+        ASSERT_FALSE(svc.getSafetySupervisor().isPrimed());
+    }
+
+    EventDispatcher disp2;
+    StrictMock<MockPumpDevice> dev2;
+    TestablePumpService svc2(disp2, dev2, storage, clock);
+    EXPECT_CALL(dev2, init()).Times(1);
+    svc2.init();
+    EXPECT_FALSE(svc2.getSafetySupervisor().isPrimed());
+}
+
+TEST(PumpServiceInitFailureTest, StorageInitFailureLatchesFaultLockout)
+{
+    EventDispatcher disp;
+    StrictMock<MockPumpDevice> dev;
+    InMemoryStorage failingStorage;
+    failingStorage.setFailInit(true);
+    FakeClock clock{1700006400};
+
+    TestablePumpService svc(disp, dev, failingStorage, clock);
+    EXPECT_CALL(dev, init()).Times(1);
+    svc.init();
+    EXPECT_TRUE(svc.getSafetySupervisor().isFaulted());
+
+    std::vector<SafetyRejectionEvent> rejections;
+    disp.subscribe<SafetyRejectionEvent>([&](const SafetyRejectionEvent &r) { rejections.push_back(r); });
+    disp.dispatch(PrimeRequest{});
+    disp.dispatch(RetractRequest{});
+    svc.flushCommands();
+    ASSERT_EQ(rejections.size(), 2U);
+    EXPECT_EQ(rejections[0].reason, SafetyRejectReason::FAULT_LOCKOUT);
+    EXPECT_EQ(rejections[1].reason, SafetyRejectReason::FAULT_LOCKOUT);
+}
+
+TEST(PumpServiceRecoveryTest, StorageFaultResetPreservesHealthyLimitsAndRequiresReprime)
+{
+    InMemoryStorage storage;
+    FakeClock clock{1700006400 + 8 * 3600};
+
+    // Persist a tight 2.0 U maxSingleBolusUnits limit before corrupting only "hist"
+    {
+        DeliveryLedger setup(storage);
+        ASSERT_EQ(setup.init(), 0);
+        SafetyLimits tight{};
+        tight.maxSingleBolusUnits = 2.0f;
+        ASSERT_EQ(setup.saveSafetyLimits(tight), 0);
+    }
+    storage.corruptKey("hist", {0xDE, 0xAD, 0xBE, 0xEF});
+
+    EventDispatcher disp;
+    StrictMock<MockPumpDevice> dev;
+    TestablePumpService svc(disp, dev, storage, clock);
+
+    EXPECT_CALL(dev, init()).Times(1);
+    svc.init();
+    ASSERT_TRUE(svc.getSafetySupervisor().isFaulted());
+
+    std::vector<SafetyRejectionEvent> rejections;
+    disp.subscribe<SafetyRejectionEvent>([&](const SafetyRejectionEvent &r) { rejections.push_back(r); });
+
+    disp.dispatch(StorageFaultReset{});
+    svc.flushCommands();
+    EXPECT_FALSE(svc.getSafetySupervisor().isFaulted());
+    EXPECT_FALSE(svc.getSafetySupervisor().isPrimed());
+    EXPECT_FLOAT_EQ(svc.getSafetySupervisor().getLimits().maxSingleBolusUnits, 2.0f);
+
+    // Prime the pump after recovery
+    PumpStatus st{};
+    st.reservoirAttached = true;
+    st.reservoirLevel = SFloat(100.0f);
+    st.operationalState = OperationalState::STANDBY;
+    svc.emitStatus(st);
+    EXPECT_CALL(dev, onPrimeRequest()).Times(1);
+    disp.dispatch(PrimeRequest{});
+    svc.flushCommands();
+    st.operationalState = OperationalState::READY;
+    st.primed = true;
+    svc.emitStatus(st);
+
+    // Preserved 2.0 U limit still rejects 5.0 U bolus, while 1.0 U succeeds
+    disp.dispatch(BolusRequest{5.0f, clock.now()});
+    svc.flushCommands();
+    ASSERT_EQ(rejections.size(), 1U);
+    EXPECT_EQ(rejections[0].reason, SafetyRejectReason::EXCEEDS_MAX_SINGLE_BOLUS);
+
+    EXPECT_CALL(dev, onBolusRequest(1.0f, clock.now())).Times(1);
+    disp.dispatch(BolusRequest{1.0f, clock.now()});
+    svc.flushCommands();
+}
+
+TEST(PumpServiceClockShiftTest, ClockJumpAckShiftsTimestampsAndSurvivesReboot)
+{
+    InMemoryStorage storage;
+    FakeClock clock{1700006400 + 8 * 3600};
+
+    {
+        EventDispatcher disp;
+        StrictMock<MockPumpDevice> dev;
+        TestablePumpService svc(disp, dev, storage, clock);
+        std::vector<SafetyRejectionEvent> rejections;
+        disp.subscribe<SafetyRejectionEvent>([&](const SafetyRejectionEvent &r) { rejections.push_back(r); });
+
+        EXPECT_CALL(dev, init()).Times(1);
+        svc.init();
+
+        PumpStatus st{};
+        st.reservoirAttached = true;
+        st.reservoirLevel = SFloat(200.0f);
+        st.operationalState = OperationalState::READY;
+        st.primed = true;
+        svc.emitStatus(st);
+
+        // Case 1: 15 U given 10 min ago, clock set back 1 hour, acknowledge -> still counts for 50 min
+        EXPECT_CALL(dev, onBolusRequest(15.0f, clock.now())).Times(1);
+        disp.dispatch(BolusRequest{15.0f, clock.now()});
+        svc.flushCommands();
+        svc.emitBolusProgress(BolusProgressUpdate{15.0f, clock.now(), 15.0f, clock.now() + 1, true});
+
+        clock.advance(600); // 10 min later
+        clock.jumpWallClock(-3600);
+        disp.dispatch(BolusRequest{6.0f, clock.now()});
+        svc.flushCommands();
+        ASSERT_EQ(rejections.size(), 1U);
+        EXPECT_EQ(rejections.back().reason, SafetyRejectReason::CLOCK_JUMP);
+
+        disp.dispatch(ClockJumpAcknowledge{});
+        svc.flushCommands();
+
+        // Still within 1 hour (10 min old) -> 15 + 6 > 20 U hourly cap
+        disp.dispatch(BolusRequest{6.0f, clock.now()});
+        svc.flushCommands();
+        ASSERT_EQ(rejections.size(), 2U);
+        EXPECT_EQ(rejections.back().reason, SafetyRejectReason::EXCEEDS_MAX_HOURLY_DELIVERY);
+
+        // 51 min later -> original 15 U is now 61 min old -> 6 U allowed
+        clock.advance(3060);
+        EXPECT_CALL(dev, onBolusRequest(6.0f, clock.now())).Times(1);
+        disp.dispatch(BolusRequest{6.0f, clock.now()});
+        svc.flushCommands();
+        svc.emitBolusProgress(BolusProgressUpdate{6.0f, clock.now(), 6.0f, clock.now() + 1, true});
+
+        // Case 2: 4 hours later, clock set back 1 day, acknowledge -> old 6 U does NOT block
+        clock.advance(4 * 3600);
+        clock.jumpWallClock(-86400);
+        disp.dispatch(BolusRequest{15.0f, clock.now()});
+        svc.flushCommands();
+        EXPECT_EQ(rejections.back().reason, SafetyRejectReason::CLOCK_JUMP);
+
+        disp.dispatch(ClockJumpAcknowledge{});
+        svc.flushCommands();
+        EXPECT_CALL(dev, onBolusRequest(15.0f, clock.now())).Times(1);
+        disp.dispatch(BolusRequest{15.0f, clock.now()});
+        svc.flushCommands();
+        svc.emitBolusProgress(BolusProgressUpdate{15.0f, clock.now(), 15.0f, clock.now() + 1, true});
+
+        // Case 3: 10 min later, clock jumps FORWARD +2 hours, acknowledge -> 15 U STILL counts (cannot bypass cap)
+        clock.advance(600);
+        clock.jumpWallClock(7200);
+        disp.dispatch(BolusRequest{6.0f, clock.now()});
+        svc.flushCommands();
+        EXPECT_EQ(rejections.back().reason, SafetyRejectReason::CLOCK_JUMP);
+
+        disp.dispatch(ClockJumpAcknowledge{});
+        svc.flushCommands();
+        disp.dispatch(BolusRequest{6.0f, clock.now()});
+        svc.flushCommands();
+        EXPECT_EQ(rejections.back().reason, SafetyRejectReason::EXCEEDS_MAX_HOURLY_DELIVERY);
+    }
+
+    // Case 4: Reboot after backward clock correction + acknowledge -> does NOT re-block with CLOCK_JUMP
+    clock.advance(3600);
+    EventDispatcher disp2;
+    StrictMock<MockPumpDevice> dev2;
+    TestablePumpService svc2(disp2, dev2, storage, clock);
+    EXPECT_CALL(dev2, init()).Times(1);
+    svc2.init();
+    EXPECT_CALL(dev2, onBolusRequest(1.0f, clock.now())).Times(1);
+    disp2.dispatch(BolusRequest{1.0f, clock.now()});
+    svc2.flushCommands();
+}
+
+namespace
+{
+    K_THREAD_STACK_DEFINE(sQueueFullTestWqStack, 4096U);
+
+    struct BlockerWork
+    {
+        struct k_work work;
+        struct k_sem *started;
+        struct k_sem *release;
+    };
+} // namespace
+
+TEST(PumpServiceQueueFullTest, FullCommandQueueEmitsRejectionAndNeverDropsUsbInterlock)
+{
+    struct k_work_q wq = {};
+    k_work_queue_init(&wq);
+    k_work_queue_start(&wq, sQueueFullTestWqStack, K_THREAD_STACK_SIZEOF(sQueueFullTestWqStack), 5, nullptr);
+
+    EventDispatcher disp;
+    StrictMock<MockPumpDevice> dev;
+    InMemoryStorage storage;
+    FakeClock clock{1700006400 + 8 * 3600};
+    TestablePumpService svc(disp, dev, storage, clock, wq);
+
+    std::vector<SafetyRejectionEvent> rejections;
+    disp.subscribe<SafetyRejectionEvent>([&](const SafetyRejectionEvent &r) { rejections.push_back(r); });
+
+    EXPECT_CALL(dev, init()).Times(1);
+    svc.init();
+
+    PumpStatus st{};
+    st.reservoirAttached = true;
+    st.reservoirLevel = SFloat(100.0f);
+    st.operationalState = OperationalState::READY;
+    st.primed = true;
+    svc.emitStatus(st);
+
+    // Block the service workqueue so the 8-entry k_msgq fills up completely
+    struct k_sem started = {};
+    struct k_sem release = {};
+    k_sem_init(&started, 0, 1);
+    k_sem_init(&release, 0, 1);
+    BlockerWork blocker{};
+    blocker.started = &started;
+    blocker.release = &release;
+    k_work_init(&blocker.work, [](struct k_work *w) {
+        auto *b = CONTAINER_OF(w, BlockerWork, work);
+        k_sem_give(b->started);
+        (void)k_sem_take(b->release, K_FOREVER);
+    });
+    ASSERT_GE(k_work_submit_to_queue(&wq, &blocker.work), 0);
+    ASSERT_EQ(k_sem_take(&started, K_MSEC(500)), 0);
+
+    // Fill all 8 slots, then send a 9th BolusRequest (must immediately reject with PUMP_BUSY)
+    for (size_t i = 0U; i < TestablePumpService::COMMAND_QUEUE_DEPTH; ++i)
+    {
+        disp.dispatch(ClockJumpAcknowledge{});
+    }
+    disp.dispatch(BolusRequest{1.0f, clock.now()});
+    ASSERT_EQ(rejections.size(), 1U);
+    EXPECT_EQ(rejections[0].reason, SafetyRejectReason::PUMP_BUSY);
+
+    // While queue is still 100% full, plug in USB-C: interlock MUST NOT be dropped
+    disp.dispatch(UsbConnectionStateChanged{true});
+
+    // Unblock workqueue and drain
+    k_sem_give(&release);
+    svc.flushCommands();
+
+    // Subsequent bolus MUST be rejected with USB_WEAR_INTERLOCK
+    disp.dispatch(BolusRequest{1.0f, clock.now()});
+    svc.flushCommands();
+    ASSERT_GE(rejections.size(), 2U);
+    EXPECT_EQ(rejections.back().reason, SafetyRejectReason::USB_WEAR_INTERLOCK);
+}
+
+TEST(PumpServiceVirtualDeviceTest, VirtualPumpDevicePrimesAndDeliversBolus)
+{
+    class VirtualBridge : public IPumpDeviceCallback
+    {
+    public:
+        void setTarget(TestablePumpService *target)
+        {
+            mTarget = target;
+        }
+        void pumpStatusUpdate(const PumpStatus &status) override
+        {
+            if (mTarget != nullptr)
+            {
+                mTarget->emitStatus(status);
+            }
+        }
+        void bolusProgressUpdate(const BolusProgressUpdate &update) override
+        {
+            if (mTarget != nullptr)
+            {
+                mTarget->emitBolusProgress(update);
+            }
+        }
+
+    private:
+        TestablePumpService *mTarget{nullptr};
+    };
+
+    EventDispatcher disp;
+    InMemoryStorage storage;
+    FakeClock clock{1700006400 + 8 * 3600};
+    VirtualBridge bridge;
+    VirtualPumpDevice virtualDevice(bridge);
+    TestablePumpService svc(disp, virtualDevice, storage, clock);
+    bridge.setTarget(&svc);
+
+    std::vector<SafetyRejectionEvent> rejections;
+    disp.subscribe<SafetyRejectionEvent>([&](const SafetyRejectionEvent &r) { rejections.push_back(r); });
+
+    svc.init();
+    k_sleep(K_MSEC(50));
+    EXPECT_TRUE(svc.getSafetySupervisor().isReservoirAttached());
+    EXPECT_FALSE(svc.getSafetySupervisor().isPrimed());
+
+    disp.dispatch(PrimeRequest{});
+    svc.flushCommands();
+    k_sleep(K_MSEC(50));
+    EXPECT_TRUE(svc.getSafetySupervisor().isPrimed());
+    EXPECT_EQ(svc.getSafetySupervisor().getActiveMode(), PumpActiveMode::IDLE);
+
+    disp.dispatch(BolusRequest{0.1f, clock.now()});
+    svc.flushCommands();
+    k_sleep(K_MSEC(50));
+    EXPECT_TRUE(rejections.empty());
+    EXPECT_NEAR(svc.getDeliveryLedger().getTotalConfirmedUnits(), 0.1f, 1e-3f);
+
+    disp.dispatch(RetractRequest{});
+    svc.flushCommands();
+    k_sleep(K_MSEC(50));
+    EXPECT_FALSE(svc.getSafetySupervisor().isPrimed());
+    EXPECT_EQ(svc.getSafetySupervisor().getActiveMode(), PumpActiveMode::IDLE);
+}
+
+TEST_F(PumpServiceTest, MidBolusBackwardClockJumpDoesNotFreeHourlyCap)
+{
+    makePumpReady(150.0f);
+    SafetyLimits limits = mService.getSafetySupervisor().getLimits();
+    limits.maxSingleBolusUnits = 15.0f;
+    limits.maxHourlyDeliveryUnits = 20.0f;
+    dispatchAndFlush(SafetyLimitsUpdate{limits});
+
+    // Start a 15 U bolus
+    const time_t startTs = mClock.now();
+    EXPECT_CALL(mMockDevice, onBolusRequest(15.0f, startTs)).Times(1);
+    dispatchAndFlush(BolusRequest{15.0f, startTs});
+
+    // Clock jumps back 1 day WHILE bolus is running, then bolus completes
+    mClock.advance(30);
+    mClock.jumpWallClock(-86400);
+    mService.emitBolusProgress(BolusProgressUpdate{15.0f, startTs, 15.0f, mClock.now(), true});
+
+    // Next bolus is blocked by latched clock jump
+    mClock.advance(10);
+    dispatchAndFlush(BolusRequest{10.0f, mClock.now()});
+    ASSERT_FALSE(mRejections.empty());
+    EXPECT_EQ(mRejections.back().reason, SafetyRejectReason::CLOCK_JUMP);
+
+    // User acknowledges clock jump: must NOT double-shift the just-completed 15 U bolus out of the hourly window
+    dispatchAndFlush(ClockJumpAcknowledge{});
+
+    dispatchAndFlush(BolusRequest{10.0f, mClock.now()});
+    EXPECT_EQ(mRejections.back().reason, SafetyRejectReason::EXCEEDS_MAX_HOURLY_DELIVERY);
+}
+
+TEST_F(PumpServiceTest, ForwardClockJumpThenRebootDoesNotFreeHourlyCap)
+{
+    makePumpReady(150.0f);
+    SafetyLimits limits = mService.getSafetySupervisor().getLimits();
+    limits.maxSingleBolusUnits = 15.0f;
+    limits.maxHourlyDeliveryUnits = 20.0f;
+    dispatchAndFlush(SafetyLimitsUpdate{limits});
+
+    const time_t startTs = mClock.now();
+    EXPECT_CALL(mMockDevice, onBolusRequest(15.0f, startTs)).Times(1);
+    dispatchAndFlush(BolusRequest{15.0f, startTs});
+    mService.emitBolusProgress(BolusProgressUpdate{15.0f, startTs, 15.0f, mClock.now(), true});
+
+    // Clock jumps +2 hours forward: delivery is blocked AND shifted history is persisted immediately
+    mClock.advance(10);
+    mClock.jumpWallClock(7200);
+    dispatchAndFlush(BolusRequest{10.0f, mClock.now()});
+    ASSERT_FALSE(mRejections.empty());
+    EXPECT_EQ(mRejections.back().reason, SafetyRejectReason::CLOCK_JUMP);
+
+    // Simulate reboot WITHOUT acknowledging the clock jump
+    EventDispatcher rebootDisp;
+    StrictMock<MockPumpDevice> rebootDev;
+    FakeClock rebootClock{mClock.now() + 10};
+    TestablePumpService rebootSvc(rebootDisp, rebootDev, mStorage, rebootClock);
+    std::vector<SafetyRejectionEvent> rebootRej;
+    rebootDisp.subscribe<SafetyRejectionEvent>([&](const SafetyRejectionEvent &r) { rebootRej.push_back(r); });
+    EXPECT_CALL(rebootDev, init()).Times(1);
+    rebootSvc.init();
+
+    PumpStatus ready{};
+    ready.reservoirAttached = true;
+    ready.reservoirLevel = SFloat(135.0f);
+    ready.operationalState = OperationalState::READY;
+    ready.primed = true;
+    rebootSvc.emitStatus(ready);
+
+    // Another 10 U MUST still be rejected by the hourly cap (15 + 10 > 20)
+    rebootDisp.dispatch(BolusRequest{10.0f, rebootClock.now()});
+    rebootSvc.flushCommands();
+    ASSERT_FALSE(rebootRej.empty());
+    EXPECT_EQ(rebootRej.back().reason, SafetyRejectReason::EXCEEDS_MAX_HOURLY_DELIVERY);
+}
+
+TEST_F(PumpServiceTest, RepeatedSmallForwardClockNudgesDoNotFreeHourlyCap)
+{
+    makePumpReady(150.0f);
+    SafetyLimits limits = mService.getSafetySupervisor().getLimits();
+    limits.maxSingleBolusUnits = 15.0f;
+    limits.maxHourlyDeliveryUnits = 20.0f;
+    dispatchAndFlush(SafetyLimitsUpdate{limits});
+
+    const time_t startTs = mClock.now();
+    EXPECT_CALL(mMockDevice, onBolusRequest(15.0f, startTs)).Times(1);
+    dispatchAndFlush(BolusRequest{15.0f, startTs});
+    mService.emitBolusProgress(BolusProgressUpdate{15.0f, startTs, 15.0f, mClock.now(), true});
+
+    // 7 forward nudges of +590 s each (below maxClockJumpSec=600, totaling >1 hour)
+    for (int i = 0; i < 7; ++i)
+    {
+        mClock.advance(1);
+        mClock.jumpWallClock(590);
+        mService.tickBasal();
+    }
+
+    // 15 U bolus must still count inside the 1-hour window -> 10 U rejected
+    dispatchAndFlush(BolusRequest{10.0f, mClock.now()});
+    ASSERT_FALSE(mRejections.empty());
+    EXPECT_EQ(mRejections.back().reason, SafetyRejectReason::EXCEEDS_MAX_HOURLY_DELIVERY);
+}
+
+TEST_F(PumpServiceTest, SafetyAlarmsAreLoggedToLedger)
+{
+    makePumpReady(150.0f);
+    const size_t beforeCount = mService.getDeliveryLedger().getLogCount();
+
+    // Exceed max single bolus -> ALARM logged
+    dispatchAndFlush(BolusRequest{25.0f, mClock.now()});
+    ASSERT_FALSE(mRejections.empty());
+    EXPECT_EQ(mRejections.back().reason, SafetyRejectReason::EXCEEDS_MAX_SINGLE_BOLUS);
+
+    const size_t afterCount = mService.getDeliveryLedger().getLogCount();
+    ASSERT_GT(afterCount, beforeCount);
+    LedgerLogEntry entry{};
+    ASSERT_TRUE(mService.getDeliveryLedger().getLogEntry(afterCount - 1U, entry));
+    EXPECT_EQ(entry.type, LedgerEventType::ALARM);
+    EXPECT_EQ(entry.code, static_cast<uint16_t>(AnnunciationType::MAX_DELIVERY));
+}
+
+TEST_F(PumpServiceTest, SmallForwardTimeCorrectionDoesNotOverDeliverBasal)
+{
+    // arrange
+    makePumpReady(150.0f);
+    BasalProfile profile{};
+    profile.segmentCount = 1U;
+    profile.segments[0] = BasalSegment{0U, 3.0f};
+    dispatchAndFlush(BasalProfileUpdate{profile});
+    mService.tickBasal(); // anchor at current wall time
+
+    // act: advance monotonic uptime by 60 s, but wall clock by +360 s (+5 min CTS shift, below 600 s latch threshold)
+    mClock.advance(60);
+    mClock.jumpWallClock(300);
+    // StrictMock mMockDevice has no expected onBolusRequest call -> must NOT deliver 0.30 U catch-up basal
+    mService.tickBasal();
+
+    // assert: no clock jump latched, basal re-anchored cleanly, and next real 60 s delivers exactly 0.05 U
+    EXPECT_FALSE(mService.getSafetySupervisor().isClockJumpLatched());
+    mClock.advance(60);
+    EXPECT_CALL(mMockDevice, onBolusRequest(::testing::FloatNear(0.05f, 1e-4f), mClock.now())).Times(1);
+    mService.tickBasal();
+}
+
+TEST_F(PumpServiceTest, SubToleranceForwardTimeCorrectionBoundsBasalByUptime)
+{
+    // arrange: 4 U/h basal profile anchored at current time (60 s = 0.0667 U -> 0.05 U step; 90 s = 0.10 U)
+    makePumpReady(150.0f);
+    BasalProfile profile{};
+    profile.segmentCount = 1U;
+    profile.segments[0] = BasalSegment{0U, 4.0f};
+    dispatchAndFlush(BasalProfileUpdate{profile});
+    mService.tickBasal();
+
+    // act: advance uptime by 60 s and wall clock by +30 s (90 s wall delta, within 60 s drift tolerance)
+    mClock.advance(60);
+    mClock.jumpWallClock(30);
+    EXPECT_CALL(mMockDevice, onBolusRequest(::testing::FloatNear(0.05f, 1e-4f), mClock.now())).Times(1);
+    mService.tickBasal();
+
+    // assert: bounded to 60 s monotonic elapsed time (0.05 U delivered, not 0.10 U) and no clock jump latched
+    EXPECT_FALSE(mService.getSafetySupervisor().isClockJumpLatched());
+}
+
+TEST_F(PumpServiceTest, FirstCtsTimeSyncAfterIdleEpochTickDoesNotLockOutTherapy)
+{
+    // arrange: fresh pump with empty history starts on unsynced 1970 RTC
+    EventDispatcher dispatcher;
+    StrictMock<MockPumpDevice> device;
+    InMemoryStorage storage;
+    FakeClock clock{10, 10};
+    TestablePumpService service(dispatcher, device, storage, clock);
+    std::vector<SafetyRejectionEvent> rejections;
+    dispatcher.subscribe<SafetyRejectionEvent>([&](const SafetyRejectionEvent &ev) { rejections.push_back(ev); });
+    EXPECT_CALL(device, init()).Times(1);
+    service.init();
+
+    PumpStatus ready{};
+    ready.reservoirAttached = true;
+    ready.reservoirLevel = SFloat(150.0f);
+    ready.operationalState = OperationalState::READY;
+    ready.primed = true;
+    service.emitStatus(ready);
+
+    // act: idle basal tick runs at unsynced epoch time, then therapy attempt before CTS sync is rejected without latch
+    clock.advance(60);
+    service.tickBasal();
+    dispatcher.dispatch(BolusRequest{1.0f, clock.now()});
+    service.flushCommands();
+    ASSERT_FALSE(rejections.empty());
+    EXPECT_EQ(rejections.back().reason, SafetyRejectReason::CLOCK_JUMP);
+    EXPECT_FALSE(service.getSafetySupervisor().isClockJumpLatched());
+
+    // act: BLE CTS syncs real wall clock for the first time
+    clock.set(1700006400 + 8 * 3600);
+    EXPECT_CALL(device, onBolusRequest(1.0f, clock.now())).Times(1);
+    dispatcher.dispatch(BolusRequest{1.0f, clock.now()});
+    service.flushCommands();
+
+    // assert: therapy succeeds immediately with no false CLOCK_JUMP lockout
+    EXPECT_FALSE(service.getSafetySupervisor().isClockJumpLatched());
+}

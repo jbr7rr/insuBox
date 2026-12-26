@@ -1,0 +1,111 @@
+#ifndef BASAL_SCHEDULER_H
+#define BASAL_SCHEDULER_H
+
+#include <ctime>
+#include <pump/SafetyTypes.h>
+
+struct BasalTickResult
+{
+    float unitsToDeliver{0.0f};
+    bool tbrExpired{false};
+    bool clockJumpDetected{false};
+};
+
+class BasalScheduler
+{
+public:
+    static constexpr float DEFAULT_MIN_STEP_UNITS = 0.05f;
+    static constexpr int64_t DEFAULT_MAX_TICK_DELTA_SEC = 600;
+    static constexpr int64_t SECONDS_PER_DAY = 86400;
+    static constexpr int64_t SECONDS_PER_HOUR = 3600;
+    static constexpr float MAX_BUSY_CARRYOVER_UNITS = 0.5f;
+
+    explicit BasalScheduler(float minStepUnits = DEFAULT_MIN_STEP_UNITS,
+                            int64_t maxTickDeltaSec = DEFAULT_MAX_TICK_DELTA_SEC);
+
+    bool setProfile(const BasalProfile &profile, float maxBasalRateUph = SafetyLimits::HARD_MAX_BASAL_RATE_UPH);
+    const BasalProfile &getProfile() const
+    {
+        return mProfile;
+    }
+
+    /**
+     * @brief Clamp stored profile segments and active TBR to a newly lowered max basal rate.
+     * @return true if any segment or active TBR was clamped/cancelled.
+     */
+    bool enforceMaxBasalRate(float maxBasalRateUph);
+
+    bool startTbr(float rateUph, uint16_t durationMinutes, time_t now,
+                  float maxBasalRateUph = SafetyLimits::HARD_MAX_BASAL_RATE_UPH);
+    void cancelTbr();
+    bool isTbrActive() const
+    {
+        return mTbr.active;
+    }
+    const TempBasalRate &getTempBasalRate() const
+    {
+        return mTbr;
+    }
+
+    /**
+     * @brief Reset tick anchor (e.g. after reboot, USB disconnect, or therapy pause) with zero catch-up.
+     */
+    void resetAnchor();
+
+    /**
+     * @brief Return whether the scheduler currently has a valid tick anchor timestamp.
+     * @return true if anchored, false before first tick or after resetAnchor().
+     */
+    bool isAnchored() const
+    {
+        return mLastTickTimestamp > 0;
+    }
+
+    /**
+     * @brief Return bounded undelivered basal units to the accumulator when delivery was deferred (e.g. PUMP_BUSY).
+     */
+    void refundUnits(float units, float maxCarryoverUnits = MAX_BUSY_CARRYOVER_UNITS);
+
+    /**
+     * @brief Look up the scheduled basal profile rate at a given UTC timestamp (read-only query).
+     * @param timestamp UTC Unix timestamp in seconds.
+     * @return Scheduled basal rate in U/h, or 0.0f if @p timestamp is invalid or no profile is set.
+     */
+    float getScheduledRateAt(time_t timestamp) const;
+
+    /**
+     * @brief Look up the effective basal rate at a given UTC timestamp, accounting for an active TBR and safety cap.
+     * @param timestamp UTC Unix timestamp in seconds.
+     * @param maxBasalRateUph Upper safety clamp in U/h.
+     * @return Effective basal rate in U/h clamped to @p maxBasalRateUph, or 0.0f on invalid input.
+     */
+    float getEffectiveRateAt(time_t timestamp, float maxBasalRateUph = SafetyLimits::HARD_MAX_BASAL_RATE_UPH) const;
+    float getAccumulatedUnits() const
+    {
+        return mAccumulatedUnits;
+    }
+
+    /**
+     * @brief Advance basal scheduler to @p now, clamping effective rate to @p maxBasalRateUph.
+     * @param now Current UTC wall-clock timestamp in seconds.
+     * @param maxBasalRateUph Upper safety clamp in U/h.
+     * @param maxElapsedSec Optional monotonic uptime ceiling in seconds (negative = unbounded). Bounds accrued
+     * delivery time even when wall clock drifts forward within tolerance.
+     * @return BasalTickResult with quantized units to deliver, TBR expiration flag, and clock-jump flag.
+     */
+    BasalTickResult tick(time_t now, float maxBasalRateUph = SafetyLimits::HARD_MAX_BASAL_RATE_UPH,
+                         int64_t maxElapsedSec = -1);
+
+private:
+    static uint16_t minuteOfDayFromTimestamp(time_t timestamp);
+    time_t nextBoundaryAfter(time_t timestamp) const;
+
+    BasalProfile mProfile{};
+    TempBasalRate mTbr{};
+    float mMinStepUnits{DEFAULT_MIN_STEP_UNITS};
+    int64_t mMaxTickDeltaSec{DEFAULT_MAX_TICK_DELTA_SEC};
+    time_t mLastTickTimestamp{0};
+    float mAccumulatedUnits{0.0f};
+};
+
+#endif // BASAL_SCHEDULER_H

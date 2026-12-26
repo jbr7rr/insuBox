@@ -953,3 +953,24 @@ TEST_F(InsuBoxDevicePrimeTest, FailedRetractAndDisabledCompensationDoNotApplyExt
     ASSERT_TRUE(waitForIdle(device, 1000));
     EXPECT_EQ(mTimer.state.startCount - startsBeforeSecond, 1U);
 }
+
+TEST_F(InsuBoxDevicePrimeTest, FailedRetractSensorReadReportsStandbyStatus)
+{
+    TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+    ASSERT_EQ(device.setMotorPosition(5.0f), 0);
+    ON_CALL(mPosSensor, getPosition()).WillByDefault(Return(5.0f));
+
+    // Homing sensor read fails immediately -> device must return to IDLE AND notify PumpStatus(STANDBY, primed=false)
+    EXPECT_CALL(mPosSensor, readRawValues()).WillOnce(Return(std::nullopt));
+    bool sawStandbyUnprimed = false;
+    EXPECT_CALL(mCallback, pumpStatusUpdate(_)).WillRepeatedly([&](const PumpStatus &st) {
+        if (st.operationalState == OperationalState::STANDBY && st.primed.has_value() && !(*st.primed))
+        {
+            sawStandbyUnprimed = true;
+        }
+    });
+
+    device.startRetract();
+    ASSERT_TRUE(waitForIdle(device, 1000));
+    EXPECT_TRUE(sawStandbyUnprimed);
+}

@@ -21,10 +21,10 @@ Sequenced **criticality-first**: governance/CI → existing code & unit-test bas
 *Goal: Bring existing Class C building blocks up to safety-critical standards, parameterize for 2/3-sensor hardware, and close unit-test blind spots.*
 
 - [x] `primeTask` hardening (PR #18) and `1:50` motor support + 25 ms end-of-move coil hold (PR #19).
-- [ ] **Harden `EventDispatcher`:** Raise/configure `MAX_LISTENERS_PER_EVENT`, check all `subscribe()` return values across services, document thread/workqueue contract, verify ≥ 90% coverage.
-- [ ] **Refactor & unit-test `InsuBoxDevice`:** Inject `IMotor` / `IPosSensor` seams so bolus, prime, retract, homing, calibration, and fault recovery are unit-tested on `native_sim` to ≥ 90% coverage.
-- [ ] **`PosSensor` / `PosSensorMath` N-sensor support:** Scale-invariant, angle-weighted LUT matching supporting **2 or 3 collinear `TMAG5273` sensors** via Devicetree, plus gearbox axial end-play compensation (`≤ 0.05 mm`).
-- [ ] **Baseline coverage audit:** Audit `sfloat`, `Motor`, `PosSensorMath`, `HmiService`, and `ShellService` tests for branch coverage gaps and bring all Class C utilities/drivers to ≥ 90%.
+- [x] **Harden `EventDispatcher`:** Raise/configure `MAX_LISTENERS_PER_EVENT`, check all `subscribe()` return values across services, document thread/workqueue contract, verify ≥ 90% coverage.
+- [x] **Refactor & unit-test `InsuBoxDevice`:** Inject `IMotor` / `IPosSensor` seams so bolus, prime, retract, homing, calibration, and fault recovery are unit-tested on `native_sim` to ≥ 90% coverage.
+- [x] **`PosSensor` / `PosSensorMath` N-sensor support:** Scale-invariant, angle-weighted LUT matching supporting **2 or 3 collinear `TMAG5273` sensors** via Devicetree, plus gearbox axial end-play compensation (`≤ 0.05 mm`).
+- [x] **Baseline coverage audit:** Audit `sfloat`, `Motor`, `PosSensorMath`, `HmiService`, and `ShellService` tests for branch coverage gaps and bring all Class C utilities/drivers to ≥ 90%.
 
 ---
 
@@ -32,8 +32,8 @@ Sequenced **criticality-first**: governance/CI → existing code & unit-test bas
 
 *Goal: Deliver a verified, standalone, safety-gated open-loop insulin pump on `v0.3` hardware capable of passing IEC 60601-2-24 gravimetric bench verification.*
 
-- [ ] **Safety & Therapy Core inside `PumpService`:**
-  - `SafetySupervisor` (max single bolus, max basal rate, max hourly/IOB cap, primed/attached reservoir checks, active mode mutex, USB-C wear-interlock hook) — ≥ 95% line & branch coverage.
+- [x] **Safety & Therapy Core inside `PumpService`:**
+  - `SafetySupervisor` (max single bolus, max basal rate, max hourly delivery cap, primed/attached reservoir checks, active mode mutex, USB-C wear-interlock hook) — ≥ 95% line & branch coverage.
   - `BasalScheduler` (24 h basal profiles + TBR, midnight rollover, zero silent missed-tick catch-up boluses) — ≥ 90% coverage.
   - `IStorage` + `DeliveryLedger` (NVS/Flash persistence for limits, basal profiles, calibration LUT, 2-bit `DRV8426E` electrical phase, plunger state recovery, delivery/alarm/fault ring log).
 - [ ] **`DRV8426E` Driver, Occlusion Detection & Safe State:**

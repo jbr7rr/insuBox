@@ -160,9 +160,12 @@ private:
     void startPrimeSettle();
     void finishPrime();
     void requestStopPrime();
-    void exitPrimeToIdle();
+    void exitPrimeToIdle(bool notifyStatus = true, bool primeSucceeded = false);
+    void exitRetractOrCalToIdle(bool clearMotorPosition = false);
 
     void sendBolusProgressUpdate();
+    void sendPumpStatusUpdate(OperationalState opState, std::optional<bool> primed = std::nullopt,
+                              bool querySensor = false);
 
 #ifdef CONFIG_IB_PUMP_INSUBOX
     static struct k_work_q &createWorkQueue();
