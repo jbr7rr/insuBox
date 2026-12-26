@@ -186,8 +186,8 @@ private:
     CompletionWork mCompletionWork = {};
 
     void initWorkItems();
-    int32_t unitsToAlignedSteps(float units) const;
-    int startMove(int32_t steps, bool absolute, uint8_t speed, uint8_t powerPct);
+    int64_t unitsToAlignedSteps(float units) const;
+    int startMove(int64_t steps, bool absolute, uint8_t speed, uint8_t powerPct);
     int wakeAndEnableDriver(bool forward, uint8_t powerPct);
     int checkFaultAndArmIrq();
     void disableDriver();

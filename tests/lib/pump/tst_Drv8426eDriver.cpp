@@ -404,3 +404,56 @@ TEST_F(Drv8426eDriverTest, MotorUsesSingleFullStepAlignmentAndDrv8426eVrefAndSte
     // Assert
     EXPECT_EQ(runawayErr, -ERANGE);
 }
+
+TEST_F(Drv8426eDriverTest, RebootRestoresBothPlungerPositionAndPhaseRegardlessOfWriteOrder)
+{
+    // Arrange — write ib/plPos first, then execute a phase-changing move that writes ib/phase second.
+    (void)settings_delete("ib/plPos");
+    (void)settings_delete("ib/phase");
+    StubStepTimer timer;
+    RecordingMotorCallback callback;
+    {
+        Drv8426eDriver firstDriver(makeTestConfig(), FaultCounter::onFault, &mFaultCounter);
+        Motor firstMotor(callback, firstDriver, timer);
+        ASSERT_EQ(firstMotor.setPosition(42.0f), 0); // Creates ib/plPos first
+
+        ASSERT_EQ(firstDriver.setSleep(false), 0);
+        ASSERT_EQ(firstDriver.setEnable(true), 0);
+        ASSERT_EQ(firstDriver.setDirection(true), 0);
+        ASSERT_EQ(firstDriver.pulseStep(), 0);    // Phase 1
+        ASSERT_EQ(firstDriver.setSleep(true), 0); // Creates ib/phase second
+    }
+
+    // Act — simulate reboot by recreating both driver and Motor
+    Drv8426eDriver secondDriver(makeTestConfig(), FaultCounter::onFault, &mFaultCounter);
+    Motor secondMotor(callback, secondDriver, timer);
+
+    // Assert — both ib/phase and ib/plPos survive reboot
+    EXPECT_EQ(secondDriver.currentPhase(), 1U);
+    ASSERT_TRUE(secondMotor.getPosition().has_value());
+    EXPECT_NEAR(secondMotor.getPosition().value(), 42.0f, 0.02f);
+}
+
+TEST_F(Drv8426eDriverTest, MotorRejectsOversizedFiniteRequestWithoutEnergizingDriver)
+{
+    // Arrange — 22,967,740.0f U * 187 steps/U wraps 32-bit int to 84 steps if narrowed before cap check.
+    StubStepTimer timer;
+    RecordingMotorCallback callback;
+    Drv8426eDriver driver(makeTestConfig(), FaultCounter::onFault, &mFaultCounter);
+    Motor motor(callback, driver, timer);
+    ASSERT_EQ(motor.setPosition(10.0f), 0);
+    mSim.events.clear();
+
+    // Act
+    const int deliverErr = motor.deliver(22967740.0f, 50U, 100U);
+    const int moveErr = motor.moveToPosition(22967740.0f, 50U, 100U);
+    const int negMoveErr = motor.moveToPosition(-22967740.0f, 50U, 100U);
+
+    // Assert — all rejected with -ERANGE and driver was never woken or energized
+    EXPECT_EQ(deliverErr, -ERANGE);
+    EXPECT_EQ(moveErr, -ERANGE);
+    EXPECT_EQ(negMoveErr, -ERANGE);
+    EXPECT_TRUE(mSim.events.empty());
+    EXPECT_TRUE(mSim.sleeping);
+    EXPECT_FALSE(mSim.vauxEnabled);
+}

@@ -12,8 +12,11 @@ namespace
 } // namespace
 
 Buzzer::Buzzer()
-    : mPwmBuzzer(PWM_DT_SPEC_GET_OR(DT_ALIAS(pwm_buzzer), {0})),
-      mPwmBuzzerN(PWM_DT_SPEC_GET_OR(DT_ALIAS(pwm_buzzer_n), {0}))
+    : Buzzer(PWM_DT_SPEC_GET_OR(DT_ALIAS(pwm_buzzer), {0}), PWM_DT_SPEC_GET_OR(DT_ALIAS(pwm_buzzer_n), {0}))
+{
+}
+
+Buzzer::Buzzer(const struct pwm_dt_spec &pwmP, const struct pwm_dt_spec &pwmN) : mPwmBuzzer(pwmP), mPwmBuzzerN(pwmN)
 {
     if (!device_is_ready(mPwmBuzzer.dev))
     {
@@ -55,6 +58,27 @@ void Buzzer::playTune(const Tune *tune, float volume)
     }
 }
 
+void Buzzer::silenceOutputs()
+{
+    int ret = pwm_set_dt(&mPwmBuzzer, SILENCE_PERIOD_NS, 0);
+    if (ret < 0)
+    {
+        LOG_ERR("Failed to silence buzzer PWM (%d)", ret);
+    }
+    if (mPwmBuzzerN.dev != nullptr && device_is_ready(mPwmBuzzerN.dev))
+    {
+        // Complementary channel uses PWM_POLARITY_INVERTED; 100% active pulse drives the pin LOW
+        // so both BUZZ_P and BUZZ_N rest at 0 V with zero DC bias across the piezo element, and
+        // clears both channels from pwm_nrfx's active mask so the shared period can be changed.
+        const uint32_t idlePulseNs = ((mPwmBuzzerN.flags & PWM_POLARITY_INVERTED) != 0U) ? SILENCE_PERIOD_NS : 0U;
+        const int nRet = pwm_set_dt(&mPwmBuzzerN, SILENCE_PERIOD_NS, idlePulseNs);
+        if (nRet < 0)
+        {
+            LOG_ERR("Failed to silence complementary buzzer PWM (%d)", nRet);
+        }
+    }
+}
+
 void Buzzer::stop()
 {
     if (!device_is_ready(mPwmBuzzer.dev))
@@ -64,22 +88,7 @@ void Buzzer::stop()
     }
 
     (void)k_work_cancel_delayable(&mWork);
-    int ret = pwm_set_dt(&mPwmBuzzer, SILENCE_PERIOD_NS, 0);
-    if (ret < 0)
-    {
-        LOG_ERR("Failed to silence buzzer PWM (%d)", ret);
-    }
-    if (mPwmBuzzerN.dev != nullptr && device_is_ready(mPwmBuzzerN.dev))
-    {
-        // Complementary channel uses PWM_POLARITY_INVERTED; 100% active pulse drives the pin LOW
-        // so both BUZZ_P and BUZZ_N rest at 0 V with zero DC bias across the piezo element.
-        const uint32_t idlePulseNs = ((mPwmBuzzerN.flags & PWM_POLARITY_INVERTED) != 0U) ? SILENCE_PERIOD_NS : 0U;
-        const int nRet = pwm_set_dt(&mPwmBuzzerN, SILENCE_PERIOD_NS, idlePulseNs);
-        if (nRet < 0)
-        {
-            LOG_ERR("Failed to silence complementary buzzer PWM (%d)", nRet);
-        }
-    }
+    silenceOutputs();
 }
 
 void Buzzer::workHandler(struct k_work *work)
@@ -120,26 +129,37 @@ void Buzzer::workHandler(struct k_work *work)
         pulseNs = static_cast<uint32_t>(periodNs * 0.5f * self->mVolume);
     }
 
-    int ret = pwm_set_dt(&self->mPwmBuzzer, periodNs, pulseNs);
-    if (ret < 0)
+    if (pulseNs == 0U)
     {
-        LOG_ERR("Failed to set buzzer PWM (%d)", ret);
+        self->silenceOutputs();
     }
-    if (self->mPwmBuzzerN.dev != nullptr && device_is_ready(self->mPwmBuzzerN.dev))
+    else
     {
-        const uint32_t nPulseNs =
-            (pulseNs > 0U) ? pulseNs : (((self->mPwmBuzzerN.flags & PWM_POLARITY_INVERTED) != 0U) ? periodNs : 0U);
-        const int nRet = pwm_set_dt(&self->mPwmBuzzerN, periodNs, nPulseNs);
-        if (nRet < 0)
+        if (self->mPwmBuzzerN.dev != nullptr)
         {
-            LOG_ERR("Failed to set complementary buzzer PWM (%d)", nRet);
+            // When both channels share one PWM instance (e.g. nRF54L pwm22), idle both channels
+            // first so pwm_nrfx allows changing the shared period between consecutive notes.
+            self->silenceOutputs();
+        }
+        int ret = pwm_set_dt(&self->mPwmBuzzer, periodNs, pulseNs);
+        if (ret < 0)
+        {
+            LOG_ERR("Failed to set buzzer PWM (%d)", ret);
+        }
+        if (self->mPwmBuzzerN.dev != nullptr && device_is_ready(self->mPwmBuzzerN.dev))
+        {
+            const int nRet = pwm_set_dt(&self->mPwmBuzzerN, periodNs, pulseNs);
+            if (nRet < 0)
+            {
+                LOG_ERR("Failed to set complementary buzzer PWM (%d)", nRet);
+            }
         }
     }
     self->mNoteIndex++;
 
-    ret = k_work_schedule(&self->mWork, K_MSEC(note.duration_ms));
-    if (ret < 0)
+    const int schedRet = k_work_schedule(&self->mWork, K_MSEC(note.duration_ms));
+    if (schedRet < 0)
     {
-        LOG_ERR("Failed to schedule next buzzer note (%d)", ret);
+        LOG_ERR("Failed to schedule next buzzer note (%d)", schedRet);
     }
 }

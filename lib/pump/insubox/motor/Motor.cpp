@@ -72,12 +72,25 @@ namespace
 
     static_assert(INTERVAL_MAX_NS > INTERVAL_MIN_NS, "INTERVAL_MAX_NS must exceed INTERVAL_MIN_NS");
 
-    int32_t unitsToAlignedStepsWithAlignment(float units, uint32_t alignment)
+    bool unitsToAlignedStepsChecked(float units, uint32_t alignment, int64_t &outSteps)
     {
+        if (!std::isfinite(units))
+        {
+            return false;
+        }
         const uint32_t safeAlignment = (alignment > 0U) ? alignment : 1U;
-        const int32_t cycleSteps = static_cast<int32_t>(safeAlignment * MICRO_STEP_VALUE);
-        const double rawCycles = (static_cast<double>(units) * STEPS_PER_UNIT) / cycleSteps;
-        return static_cast<int32_t>(std::llround(rawCycles)) * cycleSteps;
+        const int64_t cycleSteps = static_cast<int64_t>(safeAlignment) * static_cast<int64_t>(MICRO_STEP_VALUE);
+        const double rawSteps = static_cast<double>(units) * static_cast<double>(STEPS_PER_UNIT);
+        // Reject values that cannot safely convert to int64_t or exceed +/- 2x MAX_STEPS_PER_MOVE
+        // before rounding, preventing int32_t/int64_t wraparound from bypassing the step cap.
+        constexpr double MAX_REPRESENTABLE_STEPS = static_cast<double>(MAX_STEPS_PER_MOVE) * 2.0;
+        if (std::fabs(rawSteps) > MAX_REPRESENTABLE_STEPS)
+        {
+            return false;
+        }
+        const double rawCycles = rawSteps / static_cast<double>(cycleSteps);
+        outSteps = static_cast<int64_t>(std::llround(rawCycles)) * cycleSteps;
+        return true;
     }
 
     constexpr char SETTINGS_SUB_KEY[] = "ib";
@@ -224,15 +237,20 @@ int Motor::deliver(float units, uint8_t speed, uint8_t powerPct)
         return -EINVAL;
     }
 
-    const int32_t steps = unitsToAlignedSteps(units);
+    int64_t steps = 0;
+    if (!unitsToAlignedStepsChecked(units, mDriver.stepAlignment(), steps))
+    {
+        LOG_ERR("Delivery units %.4f exceed representable step range", static_cast<double>(units));
+        return -ERANGE;
+    }
     if (steps <= 0)
     {
         LOG_ERR("Delivery units %.4f quantize to zero steps", static_cast<double>(units));
         return -EINVAL;
     }
 
-    LOG_INF("Delivering %.2f units (%d steps) at speed %u with power %u%%", static_cast<double>(units), steps, speed,
-            powerPct);
+    LOG_INF("Delivering %.2f units (%lld steps) at speed %u with power %u%%", static_cast<double>(units),
+            static_cast<long long>(steps), speed, powerPct);
     return startMove(steps, false, speed, powerPct);
 }
 
@@ -244,7 +262,14 @@ int Motor::moveToPosition(float units, uint8_t speed, uint8_t powerPct)
         return -EINVAL;
     }
 
-    return startMove(unitsToAlignedSteps(units), true, speed, powerPct);
+    int64_t steps = 0;
+    if (!unitsToAlignedStepsChecked(units, mDriver.stepAlignment(), steps))
+    {
+        LOG_ERR("Target position %.4f exceeds representable step range", static_cast<double>(units));
+        return -ERANGE;
+    }
+
+    return startMove(steps, true, speed, powerPct);
 }
 
 void Motor::stop()
@@ -290,7 +315,13 @@ int Motor::setPosition(float position)
         return -EINVAL;
     }
 
-    const int32_t alignedSteps = unitsToAlignedSteps(position);
+    int64_t alignedSteps64 = 0;
+    if (!unitsToAlignedStepsChecked(position, mDriver.stepAlignment(), alignedSteps64))
+    {
+        LOG_ERR("Position %.4f exceeds representable step range", static_cast<double>(position));
+        return -ERANGE;
+    }
+    const int32_t alignedSteps = static_cast<int32_t>(alignedSteps64);
     const float alignedPosition = static_cast<float>(alignedSteps) / STEPS_PER_UNIT;
     LOG_INF("Setting position to %.2f (aligned %.4f, %d steps)", static_cast<double>(position),
             static_cast<double>(alignedPosition), alignedSteps);
@@ -338,21 +369,27 @@ std::optional<float> Motor::getPosition() const
     return position;
 }
 
-int32_t Motor::unitsToAlignedSteps(float units) const
+int64_t Motor::unitsToAlignedSteps(float units) const
 {
-    return unitsToAlignedStepsWithAlignment(units, mDriver.stepAlignment());
+    int64_t steps = 0;
+    if (!unitsToAlignedStepsChecked(units, mDriver.stepAlignment(), steps))
+    {
+        return 0;
+    }
+    return steps;
 }
 
 bool Motor::quantizesToZeroSteps(float units) const
 {
-    if (!std::isfinite(units))
+    int64_t steps = 0;
+    if (!unitsToAlignedStepsChecked(units, mDriver.stepAlignment(), steps))
     {
-        return true;
+        return false;
     }
-    return unitsToAlignedSteps(units) == 0;
+    return steps == 0;
 }
 
-int Motor::startMove(int32_t steps, bool absolute, uint8_t speed, uint8_t powerPct)
+int Motor::startMove(int64_t steps, bool absolute, uint8_t speed, uint8_t powerPct)
 {
     if (speed == 0U || speed > MAX_SPEED || powerPct == 0U || powerPct > MAX_POWER_PCT)
     {
@@ -374,7 +411,7 @@ int Motor::startMove(int32_t steps, bool absolute, uint8_t speed, uint8_t powerP
         return -EBUSY;
     }
 
-    const int32_t deltaSteps = absolute ? (steps - mActualSteps) : steps;
+    const int64_t deltaSteps = absolute ? (steps - static_cast<int64_t>(mActualSteps)) : steps;
     if (deltaSteps == 0)
     {
         if (!absolute)
@@ -393,16 +430,17 @@ int Motor::startMove(int32_t steps, bool absolute, uint8_t speed, uint8_t powerP
     }
 
     const bool forward = (deltaSteps > 0);
-    const uint32_t stepMagnitude = static_cast<uint32_t>(forward ? deltaSteps : -deltaSteps);
-    if (stepMagnitude > MAX_STEPS_PER_MOVE)
+    const uint64_t stepMagnitude = forward ? static_cast<uint64_t>(deltaSteps) : static_cast<uint64_t>(-deltaSteps);
+    if (stepMagnitude > static_cast<uint64_t>(MAX_STEPS_PER_MOVE))
     {
         k_spin_unlock(&mLock, key);
-        LOG_ERR("Requested move (%u steps) exceeds per-move safety cap (%u steps)", stepMagnitude, MAX_STEPS_PER_MOVE);
+        LOG_ERR("Requested move (%llu steps) exceeds per-move safety cap (%u steps)",
+                static_cast<unsigned long long>(stepMagnitude), MAX_STEPS_PER_MOVE);
         return -ERANGE;
     }
     mPreMoveSteps = mActualSteps;
     mStepDir = forward ? 1 : -1;
-    mRemainingSteps = stepMagnitude;
+    mRemainingSteps = static_cast<uint32_t>(stepMagnitude);
     mDriverEnergized = false;
     mState = MotionState::Starting;
     mReason = CompletionReason::None;
@@ -839,8 +877,9 @@ int Motor::loadCb(const char *key, size_t len, settings_read_cb readCb, void *cb
 
     if (strcmp(key, SETTINGS_PLUNGER_POS_KEY) != 0)
     {
-        LOG_ERR("Unknown key: %s", key);
-        return -ENOENT;
+        // Skip sibling keys under the "ib" subtree (e.g. "ib/phase") so Zephyr's
+        // settings_load_subtree_direct() continues walking to "ib/plPos".
+        return 0;
     }
 
     if (len != sizeof(float))
@@ -863,7 +902,13 @@ int Motor::loadCb(const char *key, size_t len, settings_read_cb readCb, void *cb
         return -EINVAL;
     }
 
-    const int32_t alignedSteps = unitsToAlignedSteps(position);
+    int64_t alignedSteps64 = 0;
+    if (!unitsToAlignedStepsChecked(position, mDriver.stepAlignment(), alignedSteps64))
+    {
+        LOG_ERR("Saved plunger position is out of range");
+        return -ERANGE;
+    }
+    const int32_t alignedSteps = static_cast<int32_t>(alignedSteps64);
     mActualSteps = alignedSteps;
     mCurrentPosition = static_cast<float>(alignedSteps) / STEPS_PER_UNIT;
     return 0;
