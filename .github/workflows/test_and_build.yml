@@ -158,8 +158,6 @@ jobs:
             sysbuild: false
             config_path: build_hw/zephyr/.config
             blobs: ""
-    env:
-      ZEPHYR_SDK_INSTALL_DIR: ${{ github.workspace }}/zephyr-sdk
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -202,7 +200,12 @@ jobs:
         if: steps.sdk-cache.outputs.cache-hit != 'true'
         working-directory: insuBox
         run: |
-          west sdk install --no-hosttools -t "${{ matrix.toolchain }}" -d "${{ github.workspace }}/zephyr-sdk" --personal-access-token "${{ secrets.GITHUB_TOKEN }}"
+          west sdk install --no-hosttools -t "${{ matrix.toolchain }}" -d "$GITHUB_WORKSPACE/zephyr-sdk" --personal-access-token "${{ secrets.GITHUB_TOKEN }}"
+
+      - name: Configure Zephyr SDK environment
+        run: |
+          echo "ZEPHYR_SDK_INSTALL_DIR=$GITHUB_WORKSPACE/zephyr-sdk" >> "$GITHUB_ENV"
+          echo "CMAKE_PREFIX_PATH=$GITHUB_WORKSPACE/zephyr-sdk" >> "$GITHUB_ENV"
 
       - name: Fetch binary blobs (${{ matrix.blobs }})
         if: matrix.blobs != ''
