@@ -1,0 +1,6 @@
+<map id="PowerService::getDefaultDevice" name="PowerService::getDefaultDevice">
+<area shape="rect" id="Node000001" title=" " alt="" coords="259,21,445,66"/>
+<area shape="rect" id="Node000002" href="$classPowerService.html#a0687faa5f6cbb8d9258dc8edd9fc8d73" title="Construct PowerService using the Kconfig&#45;selected hardware or virtual power device." alt="" coords="5,29,211,57"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="241,43,211,46,211,41,246,43"/>
+<area shape="poly" id="edge2_Node000002_Node000002" title=" " alt="" coords="148,14,135,10,108,8,83,10,68,15,65,20,71,29,66,29,60,20,65,11,81,5,108,3,137,5,154,14"/>
+</map>

@@ -1,0 +1,22 @@
+<map id="lib/power/insubox/InsuBoxPowerDevice.cpp" name="lib/power/insubox/InsuBoxPowerDevice.cpp">
+<area shape="rect" id="Node000001" title=" " alt="" coords="443,5,635,50"/>
+<area shape="rect" id="Node000002" href="$InsuBoxPowerDevice_8h.html" title=" " alt="" coords="245,98,415,126"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="481,52,379,94,376,90,486,49"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="439,98,506,126"/>
+<area shape="poly" id="edge8_Node000001_Node000008" title=" " alt="" coords="524,49,495,88,491,84,520,52"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="531,98,681,126"/>
+<area shape="poly" id="edge9_Node000001_Node000009" title=" " alt="" coords="557,48,588,86,583,85,556,53"/>
+<area shape="rect" id="Node000010" title=" " alt="" coords="705,98,858,126"/>
+<area shape="poly" id="edge10_Node000001_Node000010" title=" " alt="" coords="604,48,731,92,726,93,603,53"/>
+<area shape="rect" id="Node000003" href="$IPowerDevice_8h.html" title=" " alt="" coords="53,174,220,201"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="293,128,186,170,184,166,297,124"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="164,325,229,353"/>
+<area shape="poly" id="edge7_Node000002_Node000005" title=" " alt="" coords="325,124,300,175,277,228,249,278,221,316,217,311,245,276,272,225,295,173,321,128"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="309,174,468,201"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="341,124,371,162,366,161,340,129"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="492,174,613,201"/>
+<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="370,124,501,168,496,169,370,129"/>
+<area shape="rect" id="Node000004" href="$PowerServiceMessages_8h.html" title=" " alt="" coords="5,249,236,277"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="135,200,129,235,124,233,132,204"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="135,275,175,314,170,314,133,280"/>
+</map>

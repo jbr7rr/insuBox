@@ -1,0 +1,11 @@
+<map id="InsuBoxPowerDevice::pgIrqHandler" name="InsuBoxPowerDevice::pgIrqHandler">
+<area shape="rect" id="Node000001" title=" " alt="" coords="313,49,471,94"/>
+<area shape="rect" id="Node000002" href="$classInsuBoxPowerDevice.html#a76cbef307f9f9207acdcb3dfe4dd7c5a" title="Initialize power&#45;sensing peripherals, emit an initial status, and start device&#45;owned monitoring." alt="" coords="107,49,265,94"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="295,72,266,74,265,69,300,71"/>
+<area shape="rect" id="Node000003" href="$tst__PowerService_8cpp.html#a0eecd1f4f138f6449812dea2b79dd71c" title=" " alt="" coords="5,5,59,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="101,45,59,31,59,25,106,42"/>
+<area shape="rect" id="Node000004" href="$tst__PowerService_8cpp.html#a19a4849f7781fc30c1f03e98e84569ae" title=" " alt="" coords="5,57,59,85"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="89,73,60,74,59,69,93,70"/>
+<area shape="rect" id="Node000005" href="$tst__PowerService_8cpp.html#aaccd3da2d707f02325d2d4ce51c3db88" title=" " alt="" coords="5,109,59,137"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="101,100,60,117,58,112,106,98"/>
+</map>

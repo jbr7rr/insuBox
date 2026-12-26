@@ -146,9 +146,9 @@ Phase 2 — Safety Core, <span class="tt">v0.3</span> Bring-Up &amp; IEC 60601-2
 </li>
 </ul>
 <ul class="check">
-<li class="unchecked"><b><span class="tt">insubox_v0_3</span> (<span class="tt">BM20C</span> / <span class="tt">nRF54LM20A</span>) Board Bring-Up &amp; <span class="tt">PowerService</span>:</b><ul>
+<li class="unchecked"><b><span class="tt">insubox_v0_3</span> (<span class="tt">BM20C</span> / <span class="tt">nRF54LM20A</span>) Board Bring-Up &amp; <span class="tt"><a class="el" href="classPowerService.html" title="Event-driven service coordinating battery status, annunciations, and USB wear-interlock.">PowerService</a></span>:</b><ul>
 <li>Add Zephyr board definition (<span class="tt">boards/insubox/insubox_v0_3/</span>) with 3× <span class="tt">TMAG5273</span>, <span class="tt">DRV8426E</span>, <span class="tt">ST7789</span> <span class="tt">Q2</span> power gate, <span class="tt">BAT_MEAS</span> ADC, charger/<span class="tt">USB_VBUS</span> GPIOs, buzzer, buttons, and optional 8 MB SPI NOR flash.</li>
-<li>Implement <span class="tt">PowerService</span> + <span class="tt">InsuBoxPowerDevice</span> (battery SoC &amp; low/critical alarms, USB-C wear-interlock event, display sleep, Zephyr BLE light sleep targeting ≥ 3 days min / 5 days target).</li>
+<li>Implement <span class="tt"><a class="el" href="classPowerService.html" title="Event-driven service coordinating battery status, annunciations, and USB wear-interlock.">PowerService</a></span> + <span class="tt"><a class="el" href="classInsuBoxPowerDevice.html" title="Hardware power-sensing backend owning 1S 18650 SoC/hysteresis, BQ24074 status decoding,...">InsuBoxPowerDevice</a></span> (battery SoC &amp; low/critical alarms, USB-C wear-interlock event, display sleep, Zephyr BLE light sleep targeting ≥ 3 days min / 5 days target).</li>
 </ul>
 </li>
 </ul>

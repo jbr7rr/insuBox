@@ -1,0 +1,5 @@
+<map id="IPowerCallback" name="IPowerCallback">
+<area shape="rect" id="Node000001" title="Callback interface invoked by an IPowerDevice whenever updated battery/charger/USB status is availabl..." alt="" coords="5,5,127,33"/>
+<area shape="rect" id="Node000002" href="$classPowerService.html" title="Event&#45;driven service coordinating battery status, annunciations, and USB wear&#45;interlock." alt="" coords="11,81,121,109"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="68,47,69,81,63,80,64,51"/>
+</map>

@@ -1,0 +1,15 @@
+<map id="InsuBoxPowerDevice::schedulePeriodicPoll" name="InsuBoxPowerDevice::schedulePeriodicPoll">
+<area shape="rect" id="Node000001" title=" " alt="" coords="426,105,589,150"/>
+<area shape="rect" id="Node000002" href="$classInsuBoxPowerDevice.html#a76cbef307f9f9207acdcb3dfe4dd7c5a" title="Initialize power&#45;sensing peripherals, emit an initial status, and start device&#45;owned monitoring." alt="" coords="220,60,378,104"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="408,106,378,102,378,96,413,106"/>
+<area shape="rect" id="Node000006" href="$classInsuBoxPowerDevice.html#a9e4e5d8b074c49d75700fd276d25e2df" title=" " alt="" coords="220,140,378,184"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="413,143,379,151,378,146,408,144"/>
+<area shape="rect" id="Node000003" href="$tst__PowerService_8cpp.html#a0eecd1f4f138f6449812dea2b79dd71c" title=" " alt="" coords="62,5,115,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="205,56,116,30,116,24,209,53"/>
+<area shape="rect" id="Node000004" href="$tst__PowerService_8cpp.html#a19a4849f7781fc30c1f03e98e84569ae" title=" " alt="" coords="62,57,115,85"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="202,79,116,75,115,70,206,75"/>
+<area shape="rect" id="Node000005" href="$tst__PowerService_8cpp.html#aaccd3da2d707f02325d2d4ce51c3db88" title=" " alt="" coords="62,109,115,137"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="203,102,116,121,115,116,207,99"/>
+<area shape="rect" id="Node000007" href="$classInsuBoxPowerDevice.html#a35b8e3293909072f78b57927deba4af7" title=" " alt="" coords="5,161,172,206"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="202,172,172,177,172,172,207,171"/>
+</map>

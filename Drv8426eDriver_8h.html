@@ -92,7 +92,7 @@ $(function(){initNavTree('Drv8426eDriver_8h.html','',''); });
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><code>#include &lt;<a class="el" href="IStepperDriver_8h_source.html">pump/insubox/motor/IStepperDriver.h</a>&gt;</code><br />
-<code>#include &lt;<a class="el" href="gpio_8h_source.html">zephyr/drivers/gpio.h</a>&gt;</code><br />
+<code>#include &lt;zephyr/drivers/gpio.h&gt;</code><br />
 <code>#include &lt;zephyr/drivers/pwm.h&gt;</code><br />
 <code>#include &lt;atomic&gt;</code><br />
 <code>#include &lt;cstdint&gt;</code><br />
@@ -101,30 +101,18 @@ Include dependency graph for Drv8426eDriver.h:</div>
 <div class="dyncontent">
 <div class="center"><img src="Drv8426eDriver_8h__incl.png" border="0" usemap="#alib_2pump_2insubox_2motor_2Drv8426eDriver_8h" loading="lazy" alt=""/></div>
 <map name="alib_2pump_2insubox_2motor_2Drv8426eDriver_8h" id="alib_2pump_2insubox_2motor_2Drv8426eDriver_8h">
-<area shape="rect" title=" " alt="" coords="259,5,436,50"/>
+<area shape="rect" title=" " alt="" coords="227,5,404,50"/>
 <area shape="rect" href="IStepperDriver_8h.html" title=" " alt="" coords="5,98,162,143"/>
-<area shape="poly" title=" " alt="" coords="282,52,162,95,160,90,286,49"/>
-<area shape="rect" title=" " alt="" coords="8,191,74,218"/>
-<area shape="poly" title=" " alt="" coords="320,49,254,97,175,145,89,187,86,182,173,140,251,93,315,52"/>
-<area shape="rect" href="gpio_8h.html" title=" " alt="" coords="268,106,427,134"/>
-<area shape="poly" title=" " alt="" coords="349,48,350,92,345,90,346,52"/>
-<area shape="rect" title=" " alt="" coords="450,106,613,134"/>
-<area shape="poly" title=" " alt="" coords="392,48,494,99,489,100,391,53"/>
-<area shape="rect" title=" " alt="" coords="637,106,703,134"/>
-<area shape="poly" title=" " alt="" coords="436,44,529,66,626,95,633,100,628,100,624,101,527,71,436,49"/>
-<area shape="poly" title=" " alt="" coords="74,141,57,178,53,175,70,145"/>
-<area shape="rect" title=" " alt="" coords="98,191,179,218"/>
-<area shape="poly" title=" " alt="" coords="317,135,187,187,185,182,311,135"/>
-<area shape="rect" title=" " alt="" coords="203,191,273,218"/>
-<area shape="poly" title=" " alt="" coords="332,134,269,183,267,179,327,136"/>
-<area shape="rect" title=" " alt="" coords="297,191,422,218"/>
-<area shape="poly" title=" " alt="" coords="351,133,358,177,353,174,348,137"/>
-<area shape="rect" title=" " alt="" coords="446,191,580,218"/>
-<area shape="poly" title=" " alt="" coords="375,132,475,183,470,183,373,137"/>
-<area shape="rect" title=" " alt="" coords="605,191,733,218"/>
-<area shape="poly" title=" " alt="" coords="399,132,605,186,600,187,399,137"/>
-<area shape="rect" title=" " alt="" coords="757,191,874,218"/>
-<area shape="poly" title=" " alt="" coords="401,132,439,140,589,165,744,190,739,190,588,170,438,145,401,137"/>
+<area shape="poly" title=" " alt="" coords="258,52,154,94,152,90,262,49"/>
+<area shape="rect" title=" " alt="" coords="108,191,174,218"/>
+<area shape="poly" title=" " alt="" coords="286,49,227,100,190,141,160,180,157,176,186,137,223,96,281,52"/>
+<area shape="rect" title=" " alt="" coords="236,106,395,134"/>
+<area shape="poly" title=" " alt="" coords="317,48,318,92,313,90,314,52"/>
+<area shape="rect" title=" " alt="" coords="418,106,581,134"/>
+<area shape="poly" title=" " alt="" coords="360,48,462,99,457,100,359,53"/>
+<area shape="rect" title=" " alt="" coords="605,106,671,134"/>
+<area shape="poly" title=" " alt="" coords="404,44,497,66,594,95,601,100,596,100,592,101,495,71,404,49"/>
+<area shape="poly" title=" " alt="" coords="100,141,126,178,120,178,97,145"/>
 </map>
 </div>
 </div><div class="textblock"><div class="dynheader">
@@ -170,11 +158,12 @@ Macros</h2></td></tr>
 </div><div class="memdoc">
 <b>Value:</b><div class="fragment"><div class="line">    <a class="code hl_struct" href="structDrv8426eConfig.html">Drv8426eConfig</a>                                                                                                     \</div>
 <div class="line">    {                                                                                                                  \</div>
-<div class="line">        GPIO_DT_SPEC_GET(node_id, aph_gpios), GPIO_DT_SPEC_GET(node_id, aen_gpios),                                    \</div>
-<div class="line">            GPIO_DT_SPEC_GET(node_id, bph_gpios), GPIO_DT_SPEC_GET(node_id, ben_gpios),                                \</div>
-<div class="line">            GPIO_DT_SPEC_GET(node_id, sleep_gpios), GPIO_DT_SPEC_GET(node_id, fault_gpios),                            \</div>
+<div class="line">        GPIO_DT_SPEC_GET(node_id, aph_gpios), <a class="code hl_define" href="power_2fakeInclude_2zephyr_2drivers_2gpio_8h.html#a2fa6bb5880f46984f9fc29c70f7d503e">GPIO_DT_SPEC_GET</a>(node_id, aen_gpios),                                    \</div>
+<div class="line">            GPIO_DT_SPEC_GET(node_id, bph_gpios), <a class="code hl_define" href="power_2fakeInclude_2zephyr_2drivers_2gpio_8h.html#a2fa6bb5880f46984f9fc29c70f7d503e">GPIO_DT_SPEC_GET</a>(node_id, ben_gpios),                                \</div>
+<div class="line">            GPIO_DT_SPEC_GET(node_id, sleep_gpios), <a class="code hl_define" href="power_2fakeInclude_2zephyr_2drivers_2gpio_8h.html#a2fa6bb5880f46984f9fc29c70f7d503e">GPIO_DT_SPEC_GET</a>(node_id, fault_gpios),                            \</div>
 <div class="line">            GPIO_DT_SPEC_GET_OR(node_id, vaux_enable_gpios, {0}), PWM_DT_SPEC_GET(node_id),                            \</div>
 <div class="line">    }</div>
+<div class="ttc" id="apower_2fakeInclude_2zephyr_2drivers_2gpio_8h_html_a2fa6bb5880f46984f9fc29c70f7d503e"><div class="ttname"><a href="power_2fakeInclude_2zephyr_2drivers_2gpio_8h.html#a2fa6bb5880f46984f9fc29c70f7d503e">GPIO_DT_SPEC_GET</a></div><div class="ttdeci">#define GPIO_DT_SPEC_GET(node_id, prop)</div><div class="ttdef"><b>Definition</b> gpio.h:37</div></div>
 <div class="ttc" id="astructDrv8426eConfig_html"><div class="ttname"><a href="structDrv8426eConfig.html">Drv8426eConfig</a></div><div class="ttdef"><b>Definition</b> Drv8426eDriver.h:12</div></div>
 </div><!-- fragment -->
 </div>

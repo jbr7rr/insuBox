@@ -1,0 +1,5 @@
+<map id="InsuBoxPowerDevice" name="InsuBoxPowerDevice">
+<area shape="rect" id="Node000001" title="Hardware power&#45;sensing backend owning 1S 18650 SoC/hysteresis, BQ24074 status decoding,..." alt="" coords="5,81,164,109"/>
+<area shape="rect" id="Node000002" href="$classIPowerDevice.html" title="Hardware abstraction interface for battery, charger, and USB power monitoring." alt="" coords="29,5,140,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="86,47,87,81,82,80,83,51"/>
+</map>

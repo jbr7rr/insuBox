@@ -1,0 +1,26 @@
+<map id="gpio_init_callback" name="gpio_init_callback">
+<area shape="rect" id="Node000001" title=" " alt="" coords="374,177,512,205"/>
+<area shape="rect" id="Node000002" href="$power_2mocks_2MockGpio_8h.html#a12aff415ae5c53aee4003e56092bb85c" title=" " alt="" coords="114,5,319,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="425,164,385,105,357,74,325,48,301,36,301,31,327,44,361,70,389,102,430,164"/>
+<area shape="rect" id="Node000003" href="$power_2mocks_2MockGpio_8cpp.html#aa39f795f36f0d2e0bca84528dd25d6d1" title=" " alt="" coords="120,57,312,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="416,167,376,132,325,99,298,88,297,83,327,94,379,128,421,167"/>
+<area shape="rect" id="Node000004" href="$classDrv8426eDriver.html#a848178f72598a079f5dd3d68688dc54a" title="Construct a DRV8426E driver bound to Zephyr Devicetree GPIO/PWM specs." alt="" coords="119,109,314,154"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="371,174,304,157,303,151,376,172"/>
+<area shape="rect" id="Node000005" href="$classDrv8428Driver.html#a341b957332488f3b3b9cee9bba051f8d" title=" " alt="" coords="107,177,326,205"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="356,192,327,194,326,189,361,190"/>
+<area shape="rect" id="Node000006" href="$classInsuBoxPowerDevice.html#a76cbef307f9f9207acdcb3dfe4dd7c5a" title="Initialize power&#45;sensing peripherals, emit an initial status, and start device&#45;owned monitoring." alt="" coords="137,281,296,326"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="414,213,373,245,327,271,297,284,295,279,325,266,371,240,409,216"/>
+<area shape="rect" id="Node000010" href="$classMockPowerGpio.html#aa0228acdb23a4330aef73404adfdbd69" title=" " alt="" coords="131,229,302,257"/>
+<area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="362,210,281,231,279,226,367,208"/>
+<area shape="rect" id="Node000011" href="$classMockZephyrGpioPwm.html#a390fd7c99314b05c2d71896487701d03" title=" " alt="" coords="130,350,302,395"/>
+<area shape="poly" id="edge13_Node000001_Node000011" title=" " alt="" coords="429,217,389,280,360,312,328,340,304,353,302,348,324,336,356,309,384,277,425,220"/>
+<area shape="rect" id="Node000007" href="$tst__PowerService_8cpp.html#a0eecd1f4f138f6449812dea2b79dd71c" title=" " alt="" coords="5,208,59,236"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="120,276,105,271,52,239,52,233,108,266,125,274"/>
+<area shape="rect" id="Node000008" href="$tst__PowerService_8cpp.html#a19a4849f7781fc30c1f03e98e84569ae" title=" " alt="" coords="5,260,59,288"/>
+<area shape="poly" id="edge7_Node000006_Node000008" title=" " alt="" coords="120,290,60,281,59,275,124,286"/>
+<area shape="rect" id="Node000009" href="$tst__PowerService_8cpp.html#aaccd3da2d707f02325d2d4ce51c3db88" title=" " alt="" coords="5,312,59,340"/>
+<area shape="poly" id="edge8_Node000006_Node000009" title=" " alt="" coords="120,317,60,325,58,320,123,313"/>
+<area shape="poly" id="edge10_Node000010_Node000007" title=" " alt="" coords="113,233,60,227,58,222,117,230"/>
+<area shape="poly" id="edge11_Node000010_Node000008" title=" " alt="" coords="114,262,60,272,58,267,118,258"/>
+<area shape="poly" id="edge12_Node000010_Node000009" title=" " alt="" coords="119,264,108,271,75,291,50,313,46,310,72,287,105,266,123,261"/>
+</map>

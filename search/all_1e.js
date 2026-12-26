@@ -11,8 +11,12 @@ var searchData=
   ['virtualhmidevice_8',['VirtualHmiDevice',['../classVirtualHmiDevice.html',1,'VirtualHmiDevice'],['../classVirtualHmiDevice.html#a44b41826276d67b0a068c43502c4f0e7',1,'VirtualHmiDevice::VirtualHmiDevice()']]],
   ['virtualhmidevice_2ecpp_9',['VirtualHmiDevice.cpp',['../VirtualHmiDevice_8cpp.html',1,'']]],
   ['virtualhmidevice_2eh_10',['VirtualHmiDevice.h',['../VirtualHmiDevice_8h.html',1,'']]],
-  ['virtualpumpdevice_2ecpp_11',['VirtualPumpDevice.cpp',['../VirtualPumpDevice_8cpp.html',1,'']]],
-  ['virtualpumpdevice_2eh_12',['VirtualPumpDevice.h',['../VirtualPumpDevice_8h.html',1,'']]],
-  ['volume_5fepsilon_5fu_13',['VOLUME_EPSILON_U',['../classSafetySupervisor.html#a0cd6d519a338ed251ab18b3c56f63ca3',1,'SafetySupervisor']]],
-  ['vrefpwm_14',['vrefPwm',['../structDrv8426eConfig.html#a2cab17855db44335d3a5ca256b1023a6',1,'Drv8426eConfig::vrefPwm'],['../structDrv8428Config.html#a86baacb3e70f06d274435a4cd97ef674',1,'Drv8428Config::vrefPwm']]]
+  ['virtualpowerdevice_11',['VirtualPowerDevice',['../classVirtualPowerDevice.html',1,'']]],
+  ['virtualpowerdevice_2ecpp_12',['VirtualPowerDevice.cpp',['../VirtualPowerDevice_8cpp.html',1,'']]],
+  ['virtualpowerdevice_2eh_13',['VirtualPowerDevice.h',['../VirtualPowerDevice_8h.html',1,'']]],
+  ['virtualpumpdevice_2ecpp_14',['VirtualPumpDevice.cpp',['../VirtualPumpDevice_8cpp.html',1,'']]],
+  ['virtualpumpdevice_2eh_15',['VirtualPumpDevice.h',['../VirtualPumpDevice_8h.html',1,'']]],
+  ['voltagemv_16',['voltageMv',['../structBatteryStatus.html#ae979097fc63bea52951ef8b41ce8bf5f',1,'BatteryStatus']]],
+  ['volume_5fepsilon_5fu_17',['VOLUME_EPSILON_U',['../classSafetySupervisor.html#a0cd6d519a338ed251ab18b3c56f63ca3',1,'SafetySupervisor']]],
+  ['vrefpwm_18',['vrefPwm',['../structDrv8426eConfig.html#a2cab17855db44335d3a5ca256b1023a6',1,'Drv8426eConfig::vrefPwm'],['../structDrv8428Config.html#a86baacb3e70f06d274435a4cd97ef674',1,'Drv8428Config::vrefPwm']]]
 ];

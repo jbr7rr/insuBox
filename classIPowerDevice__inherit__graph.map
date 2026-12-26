@@ -1,0 +1,7 @@
+<map id="IPowerDevice" name="IPowerDevice">
+<area shape="rect" id="Node000001" title="Hardware abstraction interface for battery, charger, and USB power monitoring." alt="" coords="117,5,228,33"/>
+<area shape="rect" id="Node000002" href="$classInsuBoxPowerDevice.html" title="Hardware power&#45;sensing backend owning 1S 18650 SoC/hysteresis, BQ24074 status decoding,..." alt="" coords="5,81,164,109"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="148,42,102,83,99,78,143,44"/>
+<area shape="rect" id="Node000003" href="$classVirtualPowerDevice.html" title="Virtual power device reporting a nominal 1S battery with USB disconnected." alt="" coords="187,81,336,109"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="201,41,249,81,243,80,199,46"/>
+</map>

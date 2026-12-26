@@ -1,0 +1,5 @@
+<map id="VirtualPowerDevice::init" name="VirtualPowerDevice::init">
+<area shape="rect" id="Node000001" title="Initialize power&#45;sensing peripherals, emit an initial status, and start device&#45;owned monitoring." alt="" coords="107,5,256,50"/>
+<area shape="rect" id="Node000002" href="$tst__PowerService_8cpp.html#a0c6e78d43bb094d363f190b92aceae42" title=" " alt="" coords="5,14,59,42"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="89,29,59,30,59,25,94,27"/>
+</map>

@@ -7,6 +7,7 @@ var hierarchy =
     [ "BasalSegment", "structBasalSegment.html", null ],
     [ "BasalTickResult", "structBasalTickResult.html", null ],
     [ "PumpService::BasalWorkContainer", "structPumpService_1_1BasalWorkContainer.html", null ],
+    [ "BatteryStatus", "structBatteryStatus.html", null ],
     [ "BLEComm", "classBLEComm.html", null ],
     [ "BleConnection", "structBleConnection.html", null ],
     [ "BolusProgressUpdate", "structBolusProgressUpdate.html", null ],
@@ -63,9 +64,17 @@ var hierarchy =
       [ "MockMotorCallback", "classMockMotorCallback.html", null ]
     ] ],
     [ "InFlightDelivery", "structInFlightDelivery.html", null ],
+    [ "InsuBoxBatteryThresholds", "structInsuBoxBatteryThresholds.html", null ],
     [ "IPosSensor", "classIPosSensor.html", [
       [ "MockPosSensor", "classMockPosSensor.html", null ],
       [ "PosSensor", "classPosSensor.html", null ]
+    ] ],
+    [ "IPowerCallback", "classIPowerCallback.html", [
+      [ "PowerService", "classPowerService.html", null ]
+    ] ],
+    [ "IPowerDevice", "classIPowerDevice.html", [
+      [ "InsuBoxPowerDevice", "classInsuBoxPowerDevice.html", null ],
+      [ "VirtualPowerDevice", "classVirtualPowerDevice.html", null ]
     ] ],
     [ "IPumpDevice", "classIPumpDevice.html", [
       [ "MockPumpDevice", "classMockPumpDevice.html", null ]
@@ -91,12 +100,15 @@ var hierarchy =
     [ "MagAxisPair", "structMagAxisPair.html", null ],
     [ "PumpService::mCommandQueue", "structPumpService_1_1mCommandQueue.html", null ],
     [ "PumpService::mMutex", "structPumpService_1_1mMutex.html", null ],
+    [ "MockPowerGpio", "classMockPowerGpio.html", null ],
     [ "MockPwm", "classMockPwm.html", null ],
     [ "MockZephyrGpioPwm", "classMockZephyrGpioPwm.html", null ],
     [ "Motor", "classMotor.html", null ],
     [ "MutexGuard", "classMutexGuard.html", null ],
     [ "HmiService::PassKeyDisplayTask", "structHmiService_1_1PassKeyDisplayTask.html", null ],
+    [ "InsuBoxPowerDevice::PgCallback", "structInsuBoxPowerDevice_1_1PgCallback.html", null ],
     [ "PlungerState", "structPlungerState.html", null ],
+    [ "InsuBoxPowerDevice::PollWork", "structInsuBoxPowerDevice_1_1PollWork.html", null ],
     [ "PosSensorReading", "structPosSensorReading.html", null ],
     [ "PrimeRequest", "structPrimeRequest.html", null ],
     [ "PumpAnnunciationStatus", "structPumpAnnunciationStatus.html", null ],

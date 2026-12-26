@@ -1,0 +1,20 @@
+<map id="InsuBoxPowerDevice::PgCallback" name="InsuBoxPowerDevice::PgCallback">
+<area shape="rect" id="Node000001" title=" " alt="" coords="204,246,362,291"/>
+<area shape="rect" id="Node000002" href="$classInsuBoxPowerDevice.html" title="Hardware power&#45;sensing backend owning 1S 18650 SoC/hysteresis, BQ24074 status decoding,..." alt="" coords="519,141,677,169"/>
+<area shape="poly" id="edge5_Node000002_Node000001" title=" " alt="" coords="376,247,435,232,494,211,537,190,573,171,578,169,540,194,496,216,437,237,378,253"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="588,182,574,213,554,244,528,273,496,296,457,308,416,310,375,304,339,294,340,289,376,299,416,304,456,303,494,291,524,269,550,241,569,210,583,185"/>
+<area shape="rect" id="Node000006" href="$structInsuBoxPowerDevice_1_1PollWork.html" title=" " alt="" coords="803,133,962,178"/>
+<area shape="poly" id="edge7_Node000006_Node000002" title=" " alt="" coords="693,153,806,155,800,156,693,158"/>
+<area shape="rect" id="Node000003" href="$classIPowerDevice.html" title="Hardware abstraction interface for battery, charger, and USB power monitoring." alt="" coords="228,5,338,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="353,18,425,28,461,38,496,53,526,72,552,96,589,141,584,140,548,99,523,76,494,58,460,43,423,33,354,23"/>
+<area shape="rect" id="Node000004" href="$structInsuBoxBatteryThresholds.html" title=" " alt="" coords="187,57,379,85"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="394,82,446,91,496,105,537,121,574,141,569,141,535,126,494,110,444,97,395,87"/>
+<area shape="rect" id="Node000005" href="$classIPowerCallback.html" title="Callback interface invoked by an IPowerDevice whenever updated battery/charger/USB status is availabl..." alt="" coords="222,113,344,141"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="359,131,521,147,516,149,359,137"/>
+<area shape="poly" id="edge6_Node000002_Node000006" title=" " alt="" coords="786,181,780,184,740,187,701,184,645,172,645,167,702,179,740,182,779,179,791,180"/>
+<area shape="rect" id="Node000007" href="$structBatteryStatus.html" title=" " alt="" coords="228,169,338,197"/>
+<area shape="poly" id="edge8_Node000002_Node000007" title=" " alt="" coords="353,181,422,179,495,174,538,169,533,170,495,179,422,185,354,186"/>
+<area shape="rect" id="Node000008" href="$structgpio__callback.html" title=" " alt="" coords="5,255,116,282"/>
+<area shape="poly" id="edge9_Node000001_Node000008" title=" " alt="" coords="131,266,206,268,201,269,132,271"/>
+<area shape="poly" id="edge10_Node000008_Node000008" title=" " alt="" coords="43,237,49,231,60,228,71,230,78,237,78,255,73,253,73,239,69,235,61,233,52,235,47,241"/>
+</map>

@@ -1,0 +1,28 @@
+<map id="gpio_remove_callback_dt" name="gpio_remove_callback_dt">
+<area shape="rect" id="Node000001" title=" " alt="" coords="509,169,696,197"/>
+<area shape="rect" id="Node000002" href="$power_2mocks_2MockGpio_8h.html#ad0a94ad02e9025c30da479b2b5ed6e88" title=" " alt="" coords="239,5,453,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="579,157,529,102,496,73,460,48,432,36,432,31,462,43,500,68,533,98,585,157"/>
+<area shape="rect" id="Node000003" href="$power_2mocks_2MockGpio_8cpp.html#af5e9df3920ed9fb02ddc018246223edf" title=" " alt="" coords="245,57,446,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="567,160,519,130,460,100,424,88,423,83,462,95,522,126,573,160"/>
+<area shape="rect" id="Node000004" href="$classInsuBoxPowerDevice.html#ac5310a9cc9981b6c4ca8845687dd1c1f" title="Stop device&#45;owned polling/interrupts and release resources acquired during init()." alt="" coords="267,161,425,206"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="491,184,426,186,425,181,496,182"/>
+<area shape="rect" id="Node000009" href="$classMockPowerGpio.html#aa0228acdb23a4330aef73404adfdbd69" title=" " alt="" coords="261,109,431,137"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="527,166,460,151,414,140,413,135,462,146,532,165"/>
+<area shape="rect" id="Node000010" href="$classMockZephyrGpioPwm.html#a390fd7c99314b05c2d71896487701d03" title=" " alt="" coords="260,230,432,275"/>
+<area shape="poly" id="edge12_Node000001_Node000010" title=" " alt="" coords="532,202,432,232,430,227,537,201"/>
+<area shape="rect" id="Node000011" href="$classDrv8426eDriver.html#a0f2a5b9f74f5637580b2a1307558395f" title="Destroy the driver and place hardware in a safe disabled state." alt="" coords="243,300,449,344"/>
+<area shape="poly" id="edge13_Node000001_Node000011" title=" " alt="" coords="577,207,525,250,462,290,434,302,433,296,460,285,522,246,572,209"/>
+<area shape="rect" id="Node000012" href="$classDrv8428Driver.html#a914c338fd49033fa564ae83afb921c21" title=" " alt="" coords="231,368,461,396"/>
+<area shape="poly" id="edge14_Node000001_Node000012" title=" " alt="" coords="589,209,569,246,540,286,504,326,462,359,439,370,438,365,460,354,501,322,536,283,564,243,585,212"/>
+<area shape="rect" id="Node000005" href="$tst__PowerService_8cpp.html#a0eecd1f4f138f6449812dea2b79dd71c" title=" " alt="" coords="67,65,121,93"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="249,159,229,151,214,140,205,129,195,118,181,108,150,95,122,86,120,81,152,90,184,104,199,114,209,125,218,136,232,146,254,158"/>
+<area shape="rect" id="Node000006" href="$tst__PowerService_8cpp.html#a19a4849f7781fc30c1f03e98e84569ae" title=" " alt="" coords="67,117,121,145"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="249,165,121,139,120,134,253,162"/>
+<area shape="rect" id="Node000007" href="$tst__PowerService_8cpp.html#aaccd3da2d707f02325d2d4ce51c3db88" title=" " alt="" coords="67,169,121,197"/>
+<area shape="poly" id="edge6_Node000004_Node000007" title=" " alt="" coords="249,185,121,186,120,181,253,181"/>
+<area shape="rect" id="Node000008" href="$classInsuBoxPowerDevice.html#a8fbaa9b2fce660e12bb35f54177a972b" title=" " alt="" coords="5,221,183,266"/>
+<area shape="poly" id="edge7_Node000004_Node000008" title=" " alt="" coords="249,207,184,225,182,220,254,204"/>
+<area shape="poly" id="edge9_Node000009_Node000005" title=" " alt="" coords="246,108,122,86,121,81,250,104"/>
+<area shape="poly" id="edge10_Node000009_Node000006" title=" " alt="" coords="243,128,122,133,120,128,247,124"/>
+<area shape="poly" id="edge11_Node000009_Node000007" title=" " alt="" coords="261,142,231,151,122,179,120,174,230,146,266,139"/>
+</map>

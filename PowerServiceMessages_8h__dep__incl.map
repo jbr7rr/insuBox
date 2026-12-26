@@ -1,0 +1,23 @@
+<map id="include/power/PowerServiceMessages.h" name="include/power/PowerServiceMessages.h">
+<area shape="rect" id="Node000001" title=" " alt="" coords="169,5,373,50"/>
+<area shape="rect" id="Node000002" href="$IPowerDevice_8h.html" title=" " alt="" coords="276,98,493,126"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="313,57,369,97,363,98,313,62"/>
+<area shape="rect" id="Node000003" href="$PowerService_8h.html" title=" " alt="" coords="48,182,264,210"/>
+<area shape="poly" id="edge12_Node000001_Node000003" title=" " alt="" coords="249,62,167,183,163,180,245,65"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="331,133,194,184,192,179,335,130"/>
+<area shape="rect" id="Node000005" href="$tst__PowerService_8cpp.html" title=" " alt="" coords="446,266,589,311"/>
+<area shape="poly" id="edge11_Node000002_Node000005" title=" " alt="" coords="438,130,469,148,494,172,507,195,515,220,520,267,516,264,510,221,502,197,490,175,466,152,437,135"/>
+<area shape="rect" id="Node000006" href="$VirtualPowerDevice_8h.html" title=" " alt="" coords="555,174,754,218"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="442,128,586,173,580,173,442,133"/>
+<area shape="rect" id="Node000008" href="$InsuBoxPowerDevice_8h.html" title=" " alt="" coords="288,174,480,218"/>
+<area shape="poly" id="edge8_Node000002_Node000008" title=" " alt="" coords="386,139,386,174,382,172,383,144"/>
+<area shape="rect" id="Node000004" href="$PowerService_8cpp.html" title=" " alt="" coords="5,275,206,302"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="144,222,115,276,111,273,139,225"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="224,211,434,264,448,270,443,269,433,269,223,217"/>
+<area shape="poly" id="edge7_Node000006_Node000005" title=" " alt="" coords="612,226,551,268,549,263,607,228"/>
+<area shape="rect" id="Node000007" href="$VirtualPowerDevice_8cpp.html" title=" " alt="" coords="613,275,854,302"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="684,227,725,275,720,273,682,232"/>
+<area shape="poly" id="edge10_Node000008_Node000005" title=" " alt="" coords="429,225,488,266,483,266,428,230"/>
+<area shape="rect" id="Node000009" href="$InsuBoxPowerDevice_8cpp.html" title=" " alt="" coords="229,266,422,311"/>
+<area shape="poly" id="edge9_Node000008_Node000009" title=" " alt="" coords="364,230,341,268,338,264,360,233"/>
+</map>

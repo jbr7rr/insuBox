@@ -1,0 +1,7 @@
+<map id="tests/lib/power/mocks/MockGpio.h" name="tests/lib/power/mocks/MockGpio.h">
+<area shape="rect" id="Node000001" title=" " alt="" coords="77,5,241,50"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,98,164,126"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="142,49,109,88,105,84,137,52"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="188,98,282,126"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="180,48,215,87,210,86,178,53"/>
+</map>

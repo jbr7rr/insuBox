@@ -1,0 +1,11 @@
+<map id="PowerService" name="PowerService">
+<area shape="rect" id="Node000001" title="Event&#45;driven service coordinating battery status, annunciations, and USB wear&#45;interlock." alt="" coords="233,106,342,134"/>
+<area shape="rect" id="Node000002" href="$classIPowerCallback.html" title="Callback interface invoked by an IPowerDevice whenever updated battery/charger/USB status is availabl..." alt="" coords="5,5,127,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="110,37,260,104,256,107,109,42"/>
+<area shape="rect" id="Node000003" href="$classEventDispatcher.html" title="Peer&#45;to&#45;peer typed event bus for inter&#45;service coordination." alt="" coords="151,5,280,33"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="224,46,241,80,268,106,262,105,237,84,221,50"/>
+<area shape="rect" id="Node000004" href="$classIPowerDevice.html" title="Hardware abstraction interface for battery, charger, and USB power monitoring." alt="" coords="304,5,414,33"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="352,46,332,84,307,108,305,103,328,80,347,49"/>
+<area shape="rect" id="Node000005" href="$structBatteryStatus.html" title=" " alt="" coords="439,5,549,33"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="472,43,446,66,417,84,380,100,343,110,342,105,378,94,414,80,443,62,467,45"/>
+</map>

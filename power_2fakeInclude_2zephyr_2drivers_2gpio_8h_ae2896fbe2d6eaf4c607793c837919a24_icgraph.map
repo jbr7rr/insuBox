@@ -1,0 +1,32 @@
+<map id="gpio_pin_configure_dt" name="gpio_pin_configure_dt">
+<area shape="rect" id="Node000001" title=" " alt="" coords="535,226,698,254"/>
+<area shape="rect" id="Node000002" href="$classDrv8426eDriver.html#a6d7248cf97d504c5c995a9b63fd36a3c" title=" " alt="" coords="284,5,476,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="600,211,556,139,523,99,485,64,467,53,467,48,489,60,527,95,560,136,605,212"/>
+<area shape="rect" id="Node000004" href="$classDrv8428Driver.html#a461e6c7fa351be645afdc5933810959d" title=" " alt="" coords="288,75,472,119"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="589,214,544,175,486,134,462,123,462,117,488,129,547,170,594,215"/>
+<area shape="rect" id="Node000006" href="$power_2mocks_2MockGpio_8h.html#ad90d5398cba2d1cef6f00ee28cc3197d" title=" " alt="" coords="273,143,487,171"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="570,219,486,186,446,174,445,169,488,181,575,219"/>
+<area shape="rect" id="Node000007" href="$power_2mocks_2MockGpio_8cpp.html#aa70b485cb2f99a94546094dc3e5da8da" title=" " alt="" coords="279,195,480,223"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="517,228,481,225,481,219,522,227"/>
+<area shape="rect" id="Node000008" href="$classInsuBoxPowerDevice.html#a76cbef307f9f9207acdcb3dfe4dd7c5a" title="Initialize power&#45;sensing peripherals, emit an initial status, and start device&#45;owned monitoring." alt="" coords="301,247,459,291"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="517,252,460,262,459,257,522,251"/>
+<area shape="rect" id="Node000012" href="$classDrv8428Driver.html#a84a72039b7b847657de64be081010927" title="Configure the driver microstepping resolution." alt="" coords="276,367,484,395"/>
+<area shape="poly" id="edge11_Node000001_Node000012" title=" " alt="" coords="596,264,549,313,520,337,488,357,458,369,457,364,486,352,517,332,546,309,591,267"/>
+<area shape="rect" id="Node000013" href="$classMockPowerGpio.html#aa0228acdb23a4330aef73404adfdbd69" title=" " alt="" coords="295,315,465,343"/>
+<area shape="poly" id="edge12_Node000001_Node000013" title=" " alt="" coords="580,260,536,286,488,306,452,317,450,312,486,301,534,281,575,262"/>
+<area shape="rect" id="Node000014" href="$classMockZephyrGpioPwm.html#a390fd7c99314b05c2d71896487701d03" title=" " alt="" coords="294,419,466,463"/>
+<area shape="poly" id="edge16_Node000001_Node000014" title=" " alt="" coords="603,266,558,338,526,376,489,409,467,421,466,416,485,404,522,372,554,335,599,269"/>
+<area shape="rect" id="Node000003" href="$classDrv8426eDriver.html#a848178f72598a079f5dd3d68688dc54a" title="Construct a DRV8426E driver bound to Zephyr Devicetree GPIO/PWM specs." alt="" coords="17,5,213,50"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="266,29,214,30,212,25,270,26"/>
+<area shape="rect" id="Node000005" href="$classDrv8428Driver.html#a341b957332488f3b3b9cee9bba051f8d" title=" " alt="" coords="5,83,225,111"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="270,98,226,99,224,95,274,96"/>
+<area shape="rect" id="Node000009" href="$tst__PowerService_8cpp.html#a0eecd1f4f138f6449812dea2b79dd71c" title=" " alt="" coords="88,234,142,262"/>
+<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="283,263,143,252,142,247,287,260"/>
+<area shape="rect" id="Node000010" href="$tst__PowerService_8cpp.html#a19a4849f7781fc30c1f03e98e84569ae" title=" " alt="" coords="88,286,142,314"/>
+<area shape="poly" id="edge9_Node000008_Node000010" title=" " alt="" coords="284,282,143,299,141,294,287,278"/>
+<area shape="rect" id="Node000011" href="$tst__PowerService_8cpp.html#aaccd3da2d707f02325d2d4ce51c3db88" title=" " alt="" coords="88,338,142,366"/>
+<area shape="poly" id="edge10_Node000008_Node000011" title=" " alt="" coords="288,298,274,306,226,328,143,349,141,344,224,322,272,301,293,296"/>
+<area shape="poly" id="edge13_Node000013_Node000009" title=" " alt="" coords="288,311,272,306,247,291,224,277,181,263,143,254,141,249,182,258,226,272,250,287,274,301,293,310"/>
+<area shape="poly" id="edge14_Node000013_Node000010" title=" " alt="" coords="277,320,142,305,142,300,281,316"/>
+<area shape="poly" id="edge15_Node000013_Node000011" title=" " alt="" coords="277,340,143,352,142,347,281,336"/>
+</map>
