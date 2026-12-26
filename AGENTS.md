@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-InsuBox is embedded firmware for an Artificial Pancreas System (APS) targeting vanilla Zephyr RTOS (`v4.5.0`). The current hardware target is the interim `insubox_rev_zero` (`ESP32-S3`, `DRV8428`, 2× `TMAG5273`) bench rig, with `insubox_v0_3` (`Fanstel BM20C` / `nRF54LM20A`, `DRV8426E`, 3× `TMAG5273`) planned for Phase 2. It uses an event-driven, service-oriented C++17 architecture and builds for `native_sim/native/64` for local development and unit testing.
+InsuBox is embedded firmware for an Artificial Pancreas System (APS) targeting vanilla Zephyr RTOS (`v4.5.0`). Supported hardware targets are `insubox_rev_zero` (`ESP32-S3`, `DRV8428`, 2× `TMAG5273`, interim v0.2 bench rig) and `insubox_v0_3` (`Fanstel BM20C` / `nRF54LM20A`, `DRV8426E`, 3× `TMAG5273`, differential buzzer, `BAT_MEAS` SAADC). It uses an event-driven, service-oriented C++17 architecture and builds for `native_sim/native/64` for local development and unit testing.
 
 ## Architecture
 
@@ -53,18 +53,29 @@ PumpService(EventDispatcher &dispatcher, IPumpDevice &pumpDevice);  // Explicit 
 
 The same pattern applies to `ControlService` (`IInsulinDeliveryDevice`), `HmiService` (`IHmiDevice`), and `PowerService` (`IPowerDevice`).
 
-- **Service vs. Device separation**: Hardware-specific logic — Devicetree/GPIO/ADC/PWM/I2C/SPI access, hardware interrupts, and hardware polling/sampling schedules — belongs in the **Device / driver layer** (`InsuBox*Device` and concrete drivers), never in the Service layer. Services remain hardware-agnostic and event/callback-driven, receiving device updates via `I*Callback` interfaces and coordinating with other services exclusively through `EventDispatcher`.
+- **Clear separation of concerns (Service vs. Device/Driver)**:
+  - **Services** (`PumpService`, `HmiService`, `ControlService`, `PowerService`) stay hardware-agnostic and event/callback-driven — receiving normalized updates via `I*Callback` interfaces and coordinating exclusively through `EventDispatcher`.
+  - **Devices / Drivers** (`InsuBox*Device`, concrete drivers) own all hardware- and chemistry-specific logic: Devicetree/GPIO/ADC/PWM/I2C/SPI access, hardware interrupts, polling/sampling schedules, battery OCV/SoC curves, charger pin truth tables, and voltage hysteresis.
+- **Avoid unneeded abstractions**:
+  - Keep abstractions strictly at real architectural boundaries (Service ↔ `I*Device` / `IStepperDriver` / `IStepTimer`).
+  - Do **not** add extra HAL wrapper interfaces around Zephyr C driver APIs (`gpio_*_dt`, `pwm_*_dt`, `adc_*_dt`) solely for unit testing — call Zephyr APIs directly in concrete drivers and mock them in tests with FFF.
+  - Reuse existing interface queries (e.g., `IStepperDriver::stepAlignment()`, `ratedVrefDutyPerMille()`) instead of duplicating compile-time defaults across layers.
 - **Debug / bench-test Kconfig options**: Any compile-time debug bypass (such as `CONFIG_IB_DEBUG_DISABLE_USB_INTERLOCK`) must use the `CONFIG_IB_DEBUG_*` prefix, default to `n`, and emit a CMake build warning when enabled; CI rejects any `CONFIG_IB_DEBUG_*=y` or `CONFIG_IB_SHELL=y` in clinical builds.
 
 ## Build System (Zephyr + West)
 
 - **SDK / RTOS**: Vanilla Zephyr `v4.5.0` and GoogleTest (`main`), managed via `west.yml`.
-- **Custom board**: `boards/insubox/insubox_rev_zero/` (ESP32-S3 dual-core, target `insubox_rev_zero/esp32s3/procpu`).
+- **Custom boards**:
+  - `boards/insubox/insubox_v0_3/` (`BM20C` / `nRF54LM20A`, target `insubox_v0_3/nrf54lm20a/cpuapp`)
+  - `boards/insubox/insubox_rev_zero/` (`ESP32-S3`, target `insubox_rev_zero/esp32s3/procpu`)
 
 ### Standard Commands
 
 ```bash
-# Build for InsuBox hardware (ESP32-S3)
+# Build for InsuBox v0.3 hardware (nRF54LM20A)
+west build -d build_v03 -b insubox_v0_3/nrf54lm20a/cpuapp app -- -DOVERLAY_CONFIG="hw_insubox.conf"
+
+# Build for InsuBox v0.2 bench rig (ESP32-S3)
 west build -b insubox_rev_zero/esp32s3/procpu --sysbuild app -- -DOVERLAY_CONFIG="hw_insubox.conf"
 
 # Build for native simulator (local development)
@@ -82,7 +93,7 @@ west espressif monitor -p /dev/ttyACM0
 ### Configuration Layers
 
 - `app/prj.conf`: Base configuration (BLE, NVS/settings, C++17, `CONFIG_IB_*` enables, memory/logging)
-- `app/hw_insubox.conf`: Hardware overlay for `insubox_rev_zero` (enables InsuBox pump/HMI drivers)
+- `app/hw_insubox.conf`: Hardware overlay for `insubox_v0_3` and `insubox_rev_zero` (enables InsuBox pump/power/HMI drivers)
 - `app/boards/native_sim.conf`: Native simulator overlay (virtual pump/HMI)
 
 ## Testing
@@ -103,7 +114,10 @@ west twister -T tests/lib/<module_name> --integration --clobber-output
 - Tests live in `tests/lib/<module>/` and link `gtest_main` / `gmock_main`.
 - Structure unit tests using the Arrange / Act / Assert template (`// arrange`, `// act`, `// assert`).
 - Mocks live in `tests/lib/<module>/mocks/` (e.g., `tests/lib/hmi/mocks/`).
-- For concrete Zephyr hardware drivers, call Zephyr driver APIs directly instead of introducing extra HAL wrapper interfaces; mock Zephyr C functions in unit tests using FFF (`<zephyr/fff.h>` with `tests/lib/<module>/fakeInclude/`).
+- **Mocking Zephyr C APIs with FFF**: Concrete hardware drivers call Zephyr APIs directly and are unit-tested on `native_sim` using `<zephyr/fff.h>`:
+  - Put minimal non-inline function declarations in `tests/lib/<module>/fakeInclude/zephyr/drivers/<driver>.h` (added ahead of Zephyr headers via `target_include_directories(app PRIVATE fakeInclude)`).
+  - Define FFF fakes (`DECLARE_FAKE_*` / `DEFINE_FAKE_*`) and a `setup()` reset helper in `tests/lib/<module>/mocks/Mock<Driver>.{h,cpp}` (with `DEFINE_FFF_GLOBALS` once per test binary).
+  - When a driver reads Devicetree aliases/pins, provide a minimal `board.overlay` in the test directory.
 - Standard fixture pattern (see `tests/lib/hmi/tst_HmiService.cpp`):
 
 ```cpp
@@ -124,6 +138,9 @@ HmiService mHmiService{mEventDispatcher, mMockHmiDevice};
 6. **Return value & parameter checking**: Always check non-void return values and validate function parameters.
 7. **Preprocessor limits**: Restrict preprocessor usage to `#include` and simple macros; avoid token pasting, variadic macros, or recursive macros.
 8. **Pointer restrictions**: Maximum one level of pointer dereference; no hidden dereferences in macros or typedefs.
+9. **Fail-closed safety interlocks & IRQ precedence**: Safety-critical hardware inputs (e.g., USB wear-interlock, driver `nFAULT`) must fail closed on GPIO/IRQ init or read errors. When sharing a `k_work_delayable` between periodic polling and an IRQ debounce, use `k_work_schedule_for_queue()` for periodic rearms and reserve `k_work_reschedule_for_queue()` for the IRQ so a shorter fault/attach deadline is never postponed.
+10. **Range-check before narrowing**: Validate scaled floating-point or unit-to-step conversions in a wider type (`double` / `int64_t`) before narrowing to `int32_t` so overflow cannot wrap past safety caps.
+11. **Zephyr `settings` subtree callbacks**: Any `settings_load_subtree_direct()` callback must `return 0` (not `-ENOENT`) for unrelated sibling keys, because Zephyr's NVS backend aborts the walk on any non-zero callback return.
 
 ### Style, Naming & Idioms
 
@@ -168,5 +185,5 @@ HmiService mHmiService{mEventDispatcher, mMockHmiDevice};
 
 - **Entry point & architecture**: `app/src/main.cpp`, `include/events/EventDispatcher.h`, `doc/architecture.md`, `doc/roadmap.md`, `doc/test_plan.md`, `doc/ble_interface_spec.md`
 - **Build & manifest**: `west.yml`, `CMakeLists.txt`, `Kconfig`, `app/CMakeLists.txt`, `app/prj.conf`
-- **Board definition**: `boards/insubox/insubox_rev_zero/`
+- **Board definitions**: `boards/insubox/insubox_v0_3/`, `boards/insubox/insubox_rev_zero/`
 - **CI & style**: `.github/workflows/test_and_build.yml`, `.clang-format`, `CONTRIBUTING.md`
