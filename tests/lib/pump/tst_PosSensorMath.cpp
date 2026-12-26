@@ -24,47 +24,89 @@ namespace
 
 TEST(PosSensorMathTest, IsValidReadingValidatesCountAndChannelBounds)
 {
-    EXPECT_TRUE(isValidReading(r2(20000, 20000, 18000, 16000)));
-    EXPECT_TRUE(isValidReading(r3(20000, 20000, 19000, 18000, 17000, 16000)));
+    // Arrange
+    const PosSensorReading validTwo = r2(20000, 20000, 18000, 16000);
+    const PosSensorReading validThree = r3(20000, 20000, 19000, 18000, 17000, 16000);
 
     PosSensorReading badCountZero = r2(20000, 20000, 20000, 20000);
     badCountZero.sensorCount = 0;
-    EXPECT_FALSE(isValidReading(badCountZero));
 
     PosSensorReading badCountFour = r3(20000, 20000, 20000, 20000, 20000, 20000);
     badCountFour.sensorCount = 4;
-    EXPECT_FALSE(isValidReading(badCountFour));
 
-    EXPECT_FALSE(isValidReading(r2(SCALED_MAX + 1, 20000, 20000, 20000)));
-    EXPECT_FALSE(isValidReading(r3(20000, 20000, 20000, 20000, 20000, SCALED_MAX + 1)));
+    const PosSensorReading badChannelTwo = r2(SCALED_MAX + 1, 20000, 20000, 20000);
+    const PosSensorReading badChannelThree = r3(20000, 20000, 20000, 20000, 20000, SCALED_MAX + 1);
+
+    // Act
+    const bool validTwoRes = isValidReading(validTwo);
+    const bool validThreeRes = isValidReading(validThree);
+    const bool badCountZeroRes = isValidReading(badCountZero);
+    const bool badCountFourRes = isValidReading(badCountFour);
+    const bool badChannelTwoRes = isValidReading(badChannelTwo);
+    const bool badChannelThreeRes = isValidReading(badChannelThree);
+
+    // Assert
+    EXPECT_TRUE(validTwoRes);
+    EXPECT_TRUE(validThreeRes);
+    EXPECT_FALSE(badCountZeroRes);
+    EXPECT_FALSE(badCountFourRes);
+    EXPECT_FALSE(badChannelTwoRes);
+    EXPECT_FALSE(badChannelThreeRes);
 }
 
 TEST(PosSensorMathTest, TransformGaussToScaledPreservesFractionalResolution)
 {
-    EXPECT_EQ(transformGaussToScaled(0, 0), 20000);
-    EXPECT_EQ(transformGaussToScaled(12, 340000), 20123);
-    EXPECT_EQ(transformGaussToScaled(12, 360000), 20124);
-    EXPECT_EQ(transformGaussToScaled(-138, -208007), 18618);
-    EXPECT_EQ(transformGaussToScaled(-389, -355468), 16106);
+    // Arrange
+    constexpr int32_t zeroVal1 = 0;
+    constexpr int32_t zeroVal2 = 0;
+
+    // Act
+    const uint16_t zero = transformGaussToScaled(zeroVal1, zeroVal2);
+    const uint16_t posDown = transformGaussToScaled(12, 340000);
+    const uint16_t posUp = transformGaussToScaled(12, 360000);
+    const uint16_t neg1 = transformGaussToScaled(-138, -208007);
+    const uint16_t neg2 = transformGaussToScaled(-389, -355468);
+
+    // Assert
+    EXPECT_EQ(zero, 20000);
+    EXPECT_EQ(posDown, 20123);
+    EXPECT_EQ(posUp, 20124);
+    EXPECT_EQ(neg1, 18618);
+    EXPECT_EQ(neg2, 16106);
 }
 
 TEST(PosSensorMathTest, TransformGaussToScaledClampsToValidRange)
 {
-    EXPECT_EQ(transformGaussToScaled(-2000, 0), 0);
-    EXPECT_EQ(transformGaussToScaled(-2500, 0), 0);
-    EXPECT_EQ(transformGaussToScaled(2000, 0), 40000);
-    EXPECT_EQ(transformGaussToScaled(2500, 500000), 40000);
+    // Arrange
+    constexpr int32_t minBoundGauss = -2000;
+    constexpr int32_t maxBoundGauss = 2000;
+
+    // Act
+    const uint16_t minExact = transformGaussToScaled(minBoundGauss, 0);
+    const uint16_t minUnder = transformGaussToScaled(-2500, 0);
+    const uint16_t maxExact = transformGaussToScaled(maxBoundGauss, 0);
+    const uint16_t maxOver = transformGaussToScaled(2500, 500000);
+
+    // Assert
+    EXPECT_EQ(minExact, 0);
+    EXPECT_EQ(minUnder, 0);
+    EXPECT_EQ(maxExact, 40000);
+    EXPECT_EQ(maxOver, 40000);
 }
 
 TEST(PosSensorMathTest, SensorDistanceComputesFourAndSixDimensionalEuclideanNorm)
 {
+    // Arrange
     const PosSensorReading a = r2(20000, 20000, 20000, 20000);
     const PosSensorReading b = r2(20003, 20004, 20000, 20000);
     const PosSensorReading c = r2(20010, 20010, 20010, 20010);
 
+    // Act
     const auto dAA = sensorDistance(a, a);
     const auto dAB = sensorDistance(a, b);
     const auto dAC = sensorDistance(a, c);
+
+    // Assert
     ASSERT_TRUE(dAA.has_value());
     ASSERT_TRUE(dAB.has_value());
     ASSERT_TRUE(dAC.has_value());
@@ -72,39 +114,53 @@ TEST(PosSensorMathTest, SensorDistanceComputesFourAndSixDimensionalEuclideanNorm
     EXPECT_FLOAT_EQ(*dAB, 5.0f);
     EXPECT_FLOAT_EQ(*dAC, 20.0f);
 
-    // 3-sensor (6D) Euclidean norm: sqrt(3^2 + 4^2 + 0 + 0 + 12^2 + 0) = 13
+    // Arrange - 3-sensor (6D) Euclidean norm: sqrt(3^2 + 4^2 + 0 + 0 + 12^2 + 0) = 13
     const PosSensorReading a3 = r3(20000, 20000, 20000, 20000, 20000, 20000);
     const PosSensorReading b3 = r3(20003, 20004, 20000, 20000, 20012, 20000);
+
+    // Act
     const auto d3 = sensorDistance(a3, b3);
+    const auto mismatchDist = sensorDistance(a, a3);
+    const auto mismatchDistSq = sensorDistanceSquared(a, a3);
+
+    // Assert
     ASSERT_TRUE(d3.has_value());
     EXPECT_FLOAT_EQ(*d3, 13.0f);
 
     // Mismatched sensor count returns nullopt safely (never 0)
-    EXPECT_FALSE(sensorDistance(a, a3).has_value());
-    EXPECT_FALSE(sensorDistanceSquared(a, a3).has_value());
+    EXPECT_FALSE(mismatchDist.has_value());
+    EXPECT_FALSE(mismatchDistSq.has_value());
 }
 
 TEST(PosSensorMathTest, SmoothLUTRejectsInvalidInputsZeroEntriesAndMismatchedCounts)
 {
+    // Arrange
     std::array<PosSensorReading, 3> lut = {{
         r2(20000, 20000, 18000, 16000),
         r2(0, 0, 0, 0),
         r2(20000, 20000, 17800, 16200),
     }};
-
-    EXPECT_FALSE(smoothLUT(nullptr, 3));
-    EXPECT_FALSE(smoothLUT(lut.data(), 1));
-    EXPECT_FALSE(smoothLUT(lut.data(), lut.size()));
-
     std::array<PosSensorReading, 2> mixedLut = {{
         r2(20000, 20000, 18000, 16000),
         r3(20000, 20000, 19000, 19000, 17800, 16200),
     }};
-    EXPECT_FALSE(smoothLUT(mixedLut.data(), mixedLut.size()));
+
+    // Act
+    const bool nullRes = smoothLUT(nullptr, 3);
+    const bool tooShortRes = smoothLUT(lut.data(), 1);
+    const bool zeroEntryRes = smoothLUT(lut.data(), lut.size());
+    const bool mixedRes = smoothLUT(mixedLut.data(), mixedLut.size());
+
+    // Assert
+    EXPECT_FALSE(nullRes);
+    EXPECT_FALSE(tooShortRes);
+    EXPECT_FALSE(zeroEntryRes);
+    EXPECT_FALSE(mixedRes);
 }
 
 TEST(PosSensorMathTest, SmoothLUTKeepsEndpointsUnshiftedAndSmoothsInteriorTwoAndThreeSensors)
 {
+    // Arrange
     std::array<PosSensorReading, 4> lut = {{
         r2(10000, 20000, 18000, 16000),
         r2(10100, 20000, 18100, 16000),
@@ -112,7 +168,11 @@ TEST(PosSensorMathTest, SmoothLUTKeepsEndpointsUnshiftedAndSmoothsInteriorTwoAnd
         r2(10300, 20000, 18300, 16000),
     }};
 
-    ASSERT_TRUE(smoothLUT(lut.data(), lut.size()));
+    // Act
+    const bool ok2 = smoothLUT(lut.data(), lut.size());
+
+    // Assert
+    ASSERT_TRUE(ok2);
 
     // Endpoints stay unshifted
     EXPECT_EQ(lut[0].sensors[0].x, 10000);
@@ -124,14 +184,19 @@ TEST(PosSensorMathTest, SmoothLUTKeepsEndpointsUnshiftedAndSmoothsInteriorTwoAnd
     EXPECT_EQ(lut[1].sensors[1].x, 18160);
     EXPECT_EQ(lut[2].sensors[1].x, 18280);
 
-    // 3-sensor LUT smoothing
+    // Arrange - 3-sensor LUT smoothing
     std::array<PosSensorReading, 4> lut3 = {{
         r3(10000, 20000, 15000, 20000, 18000, 16000),
         r3(10100, 20000, 15200, 20000, 18100, 16000),
         r3(10200, 20000, 15500, 20000, 18400, 16000),
         r3(10300, 20000, 15600, 20000, 18300, 16000),
     }};
-    ASSERT_TRUE(smoothLUT(lut3.data(), lut3.size()));
+
+    // Act
+    const bool ok3 = smoothLUT(lut3.data(), lut3.size());
+
+    // Assert
+    ASSERT_TRUE(ok3);
     EXPECT_EQ(lut3[0].sensors[2].x, 18000);
     EXPECT_EQ(lut3[3].sensors[2].x, 18300);
     EXPECT_EQ(lut3[1].sensors[1].x, 15230); // 0.3*15000 + 0.4*15200 + 0.3*15500
@@ -140,39 +205,51 @@ TEST(PosSensorMathTest, SmoothLUTKeepsEndpointsUnshiftedAndSmoothsInteriorTwoAnd
 
 TEST(PosSensorMathTest, InterpolateLUTRejectsInvalidInputsAndMismatchedCounts)
 {
+    // Arrange
     std::array<PosSensorReading, 2> lut = {{
         r2(20000, 20000, 18000, 16000),
         r2(20000, 20000, 17900, 16100),
     }};
-    EXPECT_FALSE(interpolateLUTPosition(nullptr, 2, lut[0]).has_value());
-    EXPECT_FALSE(interpolateLUTPosition(lut.data(), 1, lut[0]).has_value());
-    EXPECT_FALSE(interpolateLUTPosition(lut.data(), 2, r3(20000, 20000, 20000, 20000, 18000, 16000)).has_value());
-    EXPECT_FALSE(interpolateLUTPosition(lut.data(), 2, r2(SCALED_MAX + 1, 20000, 18000, 16000)).has_value());
+
+    // Act
+    const auto nullRes = interpolateLUTPosition(nullptr, 2, lut[0]);
+    const auto tooShortRes = interpolateLUTPosition(lut.data(), 1, lut[0]);
+    const auto mismatchRes = interpolateLUTPosition(lut.data(), 2, r3(20000, 20000, 20000, 20000, 18000, 16000));
+    const auto outOfRangeRes = interpolateLUTPosition(lut.data(), 2, r2(SCALED_MAX + 1, 20000, 18000, 16000));
+
+    // Assert
+    EXPECT_FALSE(nullRes.has_value());
+    EXPECT_FALSE(tooShortRes.has_value());
+    EXPECT_FALSE(mismatchRes.has_value());
+    EXPECT_FALSE(outOfRangeRes.has_value());
 }
 
 TEST(PosSensorMathTest, InterpolateLUTClampsBehindStartAndPastEnd)
 {
-    // Modeled directly on Run #5 bottom sensor curve near pos 0..3
+    // Arrange - modeled directly on Run #5 bottom sensor curve near pos 0..3
     const std::array<PosSensorReading, 4> lut = {{
         r2(19940, 20020, 18680, 16100),
         r2(19940, 20020, 18550, 16150),
         r2(19950, 20020, 18410, 16250),
         r2(19940, 20020, 18270, 16400),
     }};
-
     const PosSensorReading behindZero = r2(19950, 20020, 19090, 15810);
+    const PosSensorReading pastEnd = r2(19940, 20020, 17900, 16900);
+
+    // Act
     const auto posBehind = interpolateLUTPosition(lut.data(), lut.size(), behindZero);
+    const auto posPast = interpolateLUTPosition(lut.data(), lut.size(), pastEnd);
+
+    // Assert
     ASSERT_TRUE(posBehind.has_value());
     EXPECT_FLOAT_EQ(*posBehind, 0.0f);
-
-    const PosSensorReading pastEnd = r2(19940, 20020, 17900, 16900);
-    const auto posPast = interpolateLUTPosition(lut.data(), lut.size(), pastEnd);
     ASSERT_TRUE(posPast.has_value());
     EXPECT_FLOAT_EQ(*posPast, 3.0f);
 }
 
 TEST(PosSensorMathTest, InterpolateLUTRejectsNoiseOnInactiveSensor)
 {
+    // Arrange
     const std::array<PosSensorReading, 5> lut = {{
         r2(20000, 20000, 18000, 16000),
         r2(20000, 20000, 18100, 16000),
@@ -180,20 +257,23 @@ TEST(PosSensorMathTest, InterpolateLUTRejectsNoiseOnInactiveSensor)
         r2(20000, 20000, 18300, 16000),
         r2(20000, 20000, 18400, 16000),
     }};
-
     const PosSensorReading sample225 = r2(20300, 20500, 18225, 16000);
+    const PosSensorReading sample200 = r2(20300, 20500, 18200, 16000);
+
+    // Act
     const auto pos225 = interpolateLUTPosition(lut.data(), lut.size(), sample225);
+    const auto pos200 = interpolateLUTPosition(lut.data(), lut.size(), sample200);
+
+    // Assert
     ASSERT_TRUE(pos225.has_value());
     EXPECT_NEAR(*pos225, 2.25f, 0.01f);
-
-    const PosSensorReading sample200 = r2(20300, 20500, 18200, 16000);
-    const auto pos200 = interpolateLUTPosition(lut.data(), lut.size(), sample200);
     ASSERT_TRUE(pos200.has_value());
     EXPECT_NEAR(*pos200, 2.00f, 1e-4f);
 }
 
 TEST(PosSensorMathTest, InterpolateLUTActiveSensorAngleShiftIsKnownTradeoff)
 {
+    // Arrange
     const std::array<PosSensorReading, 5> lut = {{
         r2(20000, 20000, 18000, 16000),
         r2(20000, 20000, 18100, 16000),
@@ -201,20 +281,23 @@ TEST(PosSensorMathTest, InterpolateLUTActiveSensorAngleShiftIsKnownTradeoff)
         r2(20000, 20000, 18300, 16000),
         r2(20000, 20000, 18400, 16000),
     }};
-
     const PosSensorReading sample225 = r2(20000, 20000, 18225, 16300);
+    const PosSensorReading sample200 = r2(20000, 20000, 18200, 16500);
+
+    // Act
     const auto pos225 = interpolateLUTPosition(lut.data(), lut.size(), sample225);
+    const auto pos200 = interpolateLUTPosition(lut.data(), lut.size(), sample200);
+
+    // Assert
     ASSERT_TRUE(pos225.has_value());
     EXPECT_NEAR(*pos225, 0.87f, 0.02f);
-
-    const PosSensorReading sample200 = r2(20000, 20000, 18200, 16500);
-    const auto pos200 = interpolateLUTPosition(lut.data(), lut.size(), sample200);
     ASSERT_TRUE(pos200.has_value());
     EXPECT_NEAR(*pos200, 0.00f, 0.02f);
 }
 
 TEST(PosSensorMathTest, InterpolateLUTIsRobustToRadialMagnitudeScaling)
 {
+    // Arrange
     const std::array<PosSensorReading, 7> lut = {{
         r2(20365, 14655, 19921, 19946),
         r2(20562, 14765, 19925, 19946),
@@ -235,23 +318,26 @@ TEST(PosSensorMathTest, InterpolateLUTIsRobustToRadialMagnitudeScaling)
     };
 
     const PosSensorReading closerSample = scaleReading(lut[4], 1.15f, 1.0f);
+    const PosSensorReading fartherSample = scaleReading(lut[4], 0.85f, 1.0f);
+    const PosSensorReading warmSample = scaleReading(lut[3], 0.94f, 0.94f);
+
+    // Act
     const auto posCloser = interpolateLUTPosition(lut.data(), lut.size(), closerSample);
+    const auto posFarther = interpolateLUTPosition(lut.data(), lut.size(), fartherSample);
+    const auto posWarm = interpolateLUTPosition(lut.data(), lut.size(), warmSample);
+
+    // Assert
     ASSERT_TRUE(posCloser.has_value());
     EXPECT_NEAR(*posCloser, 4.0f, 0.45f);
-
-    const PosSensorReading fartherSample = scaleReading(lut[4], 0.85f, 1.0f);
-    const auto posFarther = interpolateLUTPosition(lut.data(), lut.size(), fartherSample);
     ASSERT_TRUE(posFarther.has_value());
     EXPECT_NEAR(*posFarther, 4.0f, 0.45f);
-
-    const PosSensorReading warmSample = scaleReading(lut[3], 0.94f, 0.94f);
-    const auto posWarm = interpolateLUTPosition(lut.data(), lut.size(), warmSample);
     ASSERT_TRUE(posWarm.has_value());
     EXPECT_NEAR(*posWarm, 3.0f, 0.25f);
 }
 
 TEST(PosSensorMathTest, InterpolateLUTIsMonotonicAlongHardwareArc)
 {
+    // Arrange
     const std::array<PosSensorReading, 7> lut = {{
         r2(20365, 14655, 19921, 19946),
         r2(20562, 14765, 19925, 19946),
@@ -265,7 +351,10 @@ TEST(PosSensorMathTest, InterpolateLUTIsMonotonicAlongHardwareArc)
     float prevPos = -1.0f;
     for (size_t i = 0; i < lut.size(); ++i)
     {
+        // Act
         const auto pos = interpolateLUTPosition(lut.data(), lut.size(), lut[i]);
+
+        // Assert
         ASSERT_TRUE(pos.has_value());
         EXPECT_NEAR(*pos, static_cast<float>(i), 1e-4f);
         EXPECT_GT(*pos, prevPos);
@@ -273,11 +362,16 @@ TEST(PosSensorMathTest, InterpolateLUTIsMonotonicAlongHardwareArc)
 
         if (i + 1 < lut.size())
         {
+            // Arrange
             const PosSensorReading mid = r2(static_cast<uint16_t>((lut[i].sensors[0].x + lut[i + 1].sensors[0].x) / 2),
                                             static_cast<uint16_t>((lut[i].sensors[0].z + lut[i + 1].sensors[0].z) / 2),
                                             static_cast<uint16_t>((lut[i].sensors[1].x + lut[i + 1].sensors[1].x) / 2),
                                             static_cast<uint16_t>((lut[i].sensors[1].z + lut[i + 1].sensors[1].z) / 2));
+
+            // Act
             const auto midPos = interpolateLUTPosition(lut.data(), lut.size(), mid);
+
+            // Assert
             ASSERT_TRUE(midPos.has_value());
             EXPECT_GT(*midPos, static_cast<float>(i) + 0.25f);
             EXPECT_LT(*midPos, static_cast<float>(i) + 0.75f);
@@ -287,7 +381,7 @@ TEST(PosSensorMathTest, InterpolateLUTIsMonotonicAlongHardwareArc)
 
 TEST(PosSensorMathTest, InterpolateLUTSupportsThreeCollinearSensors)
 {
-    // Three-sensor arc (top, middle, bottom) simulating v0.3 handoff across middle sensor
+    // Arrange - three-sensor arc (top, middle, bottom) simulating v0.3 handoff across middle sensor
     const std::array<PosSensorReading, 5> lut = {{
         r3(20010, 20010, 20400, 17000, 18500, 16000),
         r3(20050, 19900, 20800, 16200, 19200, 17500),
@@ -298,14 +392,21 @@ TEST(PosSensorMathTest, InterpolateLUTSupportsThreeCollinearSensors)
 
     for (size_t i = 0; i < lut.size(); ++i)
     {
+        // Act
         const auto pos = interpolateLUTPosition(lut.data(), lut.size(), lut[i]);
+
+        // Assert
         ASSERT_TRUE(pos.has_value());
         EXPECT_NEAR(*pos, static_cast<float>(i), 1e-4f);
     }
 
-    // Midpoint between index 1 and 2
+    // Arrange - midpoint between index 1 and 2
     const PosSensorReading mid = r3(20100, 19700, 21000, 15900, 19450, 18250);
+
+    // Act
     const auto midPos = interpolateLUTPosition(lut.data(), lut.size(), mid);
+
+    // Assert
     ASSERT_TRUE(midPos.has_value());
     EXPECT_GT(*midPos, 1.25f);
     EXPECT_LT(*midPos, 1.75f);
@@ -313,14 +414,18 @@ TEST(PosSensorMathTest, InterpolateLUTSupportsThreeCollinearSensors)
 
 TEST(PosSensorMathTest, InterpolateLUTHandlesFlatDuplicateSegmentSafely)
 {
+    // Arrange
     const std::array<PosSensorReading, 3> lut = {{
         r2(20000, 20000, 18000, 16000),
         r2(20000, 20000, 18000, 16000),
         r2(20000, 20000, 18200, 16000),
     }};
-
     const PosSensorReading sample = r2(20000, 20000, 18000, 16000);
+
+    // Act
     const auto pos = interpolateLUTPosition(lut.data(), lut.size(), sample);
+
+    // Assert
     ASSERT_TRUE(pos.has_value());
     EXPECT_FALSE(std::isnan(*pos));
     EXPECT_GE(*pos, 0.0f);
@@ -329,6 +434,7 @@ TEST(PosSensorMathTest, InterpolateLUTHandlesFlatDuplicateSegmentSafely)
 
 TEST(PosSensorMathTest, CompactPackedLUTFitsInSingleNvsSectorAndRoundTrips)
 {
+    // Arrange
     constexpr size_t FULL_LUT_ENTRIES = 301U;
     static_assert(packedLutByteSize(FULL_LUT_ENTRIES, 2U) == 2409U, "2-sensor compact LUT size mismatch");
     static_assert(packedLutByteSize(FULL_LUT_ENTRIES, 3U) == 3613U, "3-sensor compact LUT size mismatch");
@@ -345,22 +451,36 @@ TEST(PosSensorMathTest, CompactPackedLUTFitsInSingleNvsSectorAndRoundTrips)
     }
 
     std::vector<uint8_t> packed(packedLutByteSize(FULL_LUT_ENTRIES, 3U), 0U);
-    ASSERT_TRUE(packLUT(lut3.data(), lut3.size(), 3U, packed.data(), packed.size()));
-    ASSERT_EQ(settings_save_one("ibs/posLUT_test", packed.data(), packed.size()), 0);
-
     std::vector<PosSensorReading> unpacked(FULL_LUT_ENTRIES);
-    ASSERT_TRUE(unpackLUT(packed.data(), packed.size(), 3U, unpacked.data(), unpacked.size()));
+
+    // Act
+    const bool packedOk = packLUT(lut3.data(), lut3.size(), 3U, packed.data(), packed.size());
+    const int saveRc = settings_save_one("ibs/posLUT_test", packed.data(), packed.size());
+    const bool unpackedOk = unpackLUT(packed.data(), packed.size(), 3U, unpacked.data(), unpacked.size());
+
+    // Assert
+    ASSERT_TRUE(packedOk);
+    ASSERT_EQ(saveRc, 0);
+    ASSERT_TRUE(unpackedOk);
     EXPECT_EQ(unpacked[0].sensorCount, 3U);
     EXPECT_EQ(unpacked[300].sensors[2].z, 23300U);
 
-    // Reject mismatched expected sensor count
-    EXPECT_FALSE(unpackLUT(packed.data(), packed.size(), 2U, unpacked.data(), unpacked.size()));
+    // Act - reject mismatched expected sensor count
+    const bool mismatchUnpackOk = unpackLUT(packed.data(), packed.size(), 2U, unpacked.data(), unpacked.size());
 
-    // Reject corrupted mid-LUT entry (out-of-range channel > SCALED_MAX)
+    // Assert
+    EXPECT_FALSE(mismatchUnpackOk);
+
+    // Arrange - corrupted mid-LUT entry (out-of-range channel > SCALED_MAX)
     std::vector<uint8_t> corrupted = packed;
     const uint16_t badVal = SCALED_MAX + 5U;
     std::memcpy(corrupted.data() + 1U + (150U * 3U * sizeof(MagAxisPair)), &badVal, sizeof(badVal));
-    EXPECT_FALSE(unpackLUT(corrupted.data(), corrupted.size(), 3U, unpacked.data(), unpacked.size()));
+
+    // Act
+    const bool corruptedUnpackOk = unpackLUT(corrupted.data(), corrupted.size(), 3U, unpacked.data(), unpacked.size());
+
+    // Assert
+    EXPECT_FALSE(corruptedUnpackOk);
 
     (void)settings_delete("ibs/posLUT_test");
 }

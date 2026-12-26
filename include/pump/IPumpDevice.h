@@ -8,13 +8,20 @@ class IPumpDeviceCallback
 {
 public:
     /**
+     * @brief Virtual destructor.
+     */
+    virtual ~IPumpDeviceCallback() = default;
+
+    /**
      * @brief Callback for pump status updates.
+     *
      * @param status The updated pump status.
      */
     virtual void pumpStatusUpdate(const PumpStatus &status) = 0;
 
     /**
      * @brief Callback for bolus progress updates.
+     *
      * @param update The updated bolus progress.
      */
     virtual void bolusProgressUpdate(const BolusProgressUpdate &update) = 0;
@@ -23,7 +30,14 @@ public:
 class IPumpDevice
 {
 public:
+    /**
+     * @brief Virtual destructor.
+     */
     virtual ~IPumpDevice() = default;
+
+    /**
+     * @brief Initialize the pump device hardware or simulator.
+     */
     virtual void init() = 0;
 
     /**

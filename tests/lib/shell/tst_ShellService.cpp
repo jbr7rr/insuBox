@@ -26,6 +26,7 @@ protected:
 
 TEST_F(ShellServiceTest, bolusCommand_Should_DispatchBolusRequest)
 {
+    // Arrange
     int count = 0;
     float receivedAmount = 0.0f;
     mEventDispatcher.subscribe<BolusRequest>([&](const BolusRequest &request) {
@@ -33,8 +34,10 @@ TEST_F(ShellServiceTest, bolusCommand_Should_DispatchBolusRequest)
         receivedAmount = request.amount;
     });
 
+    // Act
     const int ret = shell_execute_cmd(mShell, "ib bolus 2.5");
 
+    // Assert
     EXPECT_EQ(ret, 0);
     EXPECT_EQ(count, 1);
     EXPECT_FLOAT_EQ(receivedAmount, 2.5f);
@@ -42,55 +45,85 @@ TEST_F(ShellServiceTest, bolusCommand_Should_DispatchBolusRequest)
 
 TEST_F(ShellServiceTest, bolusCommand_Should_RejectInvalidAmounts)
 {
+    // Arrange
     int count = 0;
     mEventDispatcher.subscribe<BolusRequest>([&](const BolusRequest &) { count++; });
 
-    EXPECT_EQ(shell_execute_cmd(mShell, "ib bolus abc"), -EINVAL);
-    EXPECT_EQ(shell_execute_cmd(mShell, "ib bolus -1.0"), -EINVAL);
-    EXPECT_EQ(shell_execute_cmd(mShell, "ib bolus 0"), -EINVAL);
-    EXPECT_EQ(shell_execute_cmd(mShell, "ib bolus 1.5x"), -EINVAL);
+    // Act
+    const int nonNumericRet = shell_execute_cmd(mShell, "ib bolus abc");
+    const int negativeRet = shell_execute_cmd(mShell, "ib bolus -1.0");
+    const int zeroRet = shell_execute_cmd(mShell, "ib bolus 0");
+    const int trailingCharsRet = shell_execute_cmd(mShell, "ib bolus 1.5x");
+
+    // Assert
+    EXPECT_EQ(nonNumericRet, -EINVAL);
+    EXPECT_EQ(negativeRet, -EINVAL);
+    EXPECT_EQ(zeroRet, -EINVAL);
+    EXPECT_EQ(trailingCharsRet, -EINVAL);
     EXPECT_EQ(count, 0);
 }
 
 TEST_F(ShellServiceTest, stopCommand_Should_DispatchStopBolus)
 {
+    // Arrange
     int count = 0;
     mEventDispatcher.subscribe<StopBolus>([&](const StopBolus &) { count++; });
 
-    EXPECT_EQ(shell_execute_cmd(mShell, "ib stop"), 0);
+    // Act
+    const int ret = shell_execute_cmd(mShell, "ib stop");
+
+    // Assert
+    EXPECT_EQ(ret, 0);
     EXPECT_EQ(count, 1);
 }
 
 TEST_F(ShellServiceTest, retractCommand_Should_DispatchRetractRequest)
 {
+    // Arrange
     int count = 0;
     mEventDispatcher.subscribe<RetractRequest>([&](const RetractRequest &) { count++; });
 
-    EXPECT_EQ(shell_execute_cmd(mShell, "ib retract"), 0);
+    // Act
+    const int ret = shell_execute_cmd(mShell, "ib retract");
+
+    // Assert
+    EXPECT_EQ(ret, 0);
     EXPECT_EQ(count, 1);
 }
 
 TEST_F(ShellServiceTest, primeCommand_Should_DispatchPrimeRequest)
 {
+    // Arrange
     int count = 0;
     mEventDispatcher.subscribe<PrimeRequest>([&](const PrimeRequest &) { count++; });
 
-    EXPECT_EQ(shell_execute_cmd(mShell, "ib prime"), 0);
+    // Act
+    const int ret = shell_execute_cmd(mShell, "ib prime");
+
+    // Assert
+    EXPECT_EQ(ret, 0);
     EXPECT_EQ(count, 1);
 }
 
 TEST_F(ShellServiceTest, btAccept_Should_ReturnError_When_NoPendingRequest)
 {
+    // Arrange
     int count = 0;
     mEventDispatcher.subscribe<BtPassKeyConfirmResponse>([&](const BtPassKeyConfirmResponse &) { count++; });
 
-    EXPECT_EQ(shell_execute_cmd(mShell, "ib bt accept"), -ENOENT);
-    EXPECT_EQ(shell_execute_cmd(mShell, "ib bt reject"), -ENOENT);
+    // Act
+    const int acceptRet = shell_execute_cmd(mShell, "ib bt accept");
+    const int rejectRet = shell_execute_cmd(mShell, "ib bt reject");
+
+    // Assert
+    EXPECT_EQ(acceptRet, -ENOENT);
+    EXPECT_EQ(rejectRet, -ENOENT);
     EXPECT_EQ(count, 0);
 }
 
 TEST_F(ShellServiceTest, btAccept_Should_DispatchConfirmResponse_When_RequestPending)
 {
+    // Arrange
     struct bt_conn *fakeConn = reinterpret_cast<struct bt_conn *>(0x1234);
     int count = 0;
     struct bt_conn *receivedConn = nullptr;
@@ -100,20 +133,24 @@ TEST_F(ShellServiceTest, btAccept_Should_DispatchConfirmResponse_When_RequestPen
         receivedConn = resp.conn;
         receivedAccept = resp.accept;
     });
-
     mEventDispatcher.dispatch<BtPassKeyConfirmRequest>({fakeConn, 654321});
 
-    EXPECT_EQ(shell_execute_cmd(mShell, "ib bt accept"), 0);
+    // Act
+    const int firstRet = shell_execute_cmd(mShell, "ib bt accept");
+    const int secondRet = shell_execute_cmd(mShell, "ib bt accept");
+
+    // Assert
+    EXPECT_EQ(firstRet, 0);
     EXPECT_EQ(count, 1);
     EXPECT_EQ(receivedConn, fakeConn);
     EXPECT_TRUE(receivedAccept);
-
     // Pending request must be cleared after response
-    EXPECT_EQ(shell_execute_cmd(mShell, "ib bt accept"), -ENOENT);
+    EXPECT_EQ(secondRet, -ENOENT);
 }
 
 TEST_F(ShellServiceTest, btReject_Should_DispatchRejectResponse_When_RequestPending)
 {
+    // Arrange
     struct bt_conn *fakeConn = reinterpret_cast<struct bt_conn *>(0x5678);
     int count = 0;
     bool receivedAccept = true;
@@ -121,31 +158,43 @@ TEST_F(ShellServiceTest, btReject_Should_DispatchRejectResponse_When_RequestPend
         count++;
         receivedAccept = resp.accept;
     });
-
     mEventDispatcher.dispatch<BtPassKeyConfirmRequest>({fakeConn, 111222});
 
-    EXPECT_EQ(shell_execute_cmd(mShell, "ib bt reject"), 0);
+    // Act
+    const int ret = shell_execute_cmd(mShell, "ib bt reject");
+
+    // Assert
+    EXPECT_EQ(ret, 0);
     EXPECT_EQ(count, 1);
     EXPECT_FALSE(receivedAccept);
 }
 
 TEST_F(ShellServiceTest, btDisconnect_Should_ClearPendingPairingRequest)
 {
+    // Arrange
     struct bt_conn *fakeConn = reinterpret_cast<struct bt_conn *>(0x9abc);
     mEventDispatcher.dispatch<BtPassKeyConfirmRequest>({fakeConn, 333444});
     mEventDispatcher.dispatch<BtBluetoothStateChanged>({fakeConn, BtState::BT_STATE_DISCONNECTED});
 
-    EXPECT_EQ(shell_execute_cmd(mShell, "ib bt accept"), -ENOENT);
+    // Act
+    const int ret = shell_execute_cmd(mShell, "ib bt accept");
+
+    // Assert
+    EXPECT_EQ(ret, -ENOENT);
 }
 
 TEST_F(ShellServiceTest, statusCommand_Should_PrintObservedEvents)
 {
+    // Arrange
     mEventDispatcher.dispatch<BolusProgressUpdate>({3.0f, 100, 1.5f, 105, false});
     mEventDispatcher.dispatch<BtBluetoothStateChanged>({nullptr, BtState::BT_STATE_CONNECTED});
     shell_backend_dummy_clear_output(mShell);
 
-    EXPECT_EQ(shell_execute_cmd(mShell, "ib status"), 0);
+    // Act
+    const int ret = shell_execute_cmd(mShell, "ib status");
 
+    // Assert
+    EXPECT_EQ(ret, 0);
     size_t outputLen = 0;
     const char *output = shell_backend_dummy_get_output(mShell, &outputLen);
     ASSERT_GT(outputLen, 0U);
@@ -155,10 +204,14 @@ TEST_F(ShellServiceTest, statusCommand_Should_PrintObservedEvents)
 
 TEST_F(ShellServiceTest, dispatch_Should_ListAvailableEvents_When_NoEventGiven)
 {
+    // Arrange
     shell_backend_dummy_clear_output(mShell);
 
-    EXPECT_EQ(shell_execute_cmd(mShell, "ib dispatch"), 0);
+    // Act
+    const int ret = shell_execute_cmd(mShell, "ib dispatch");
 
+    // Assert
+    EXPECT_EQ(ret, 0);
     size_t outputLen = 0;
     const char *output = shell_backend_dummy_get_output(mShell, &outputLen);
     ASSERT_GT(outputLen, 0U);
@@ -169,6 +222,7 @@ TEST_F(ShellServiceTest, dispatch_Should_ListAvailableEvents_When_NoEventGiven)
 
 TEST_F(ShellServiceTest, dispatch_Should_DispatchEmptyEvents)
 {
+    // Arrange
     int stopCount = 0;
     int retractCount = 0;
     int primeCount = 0;
@@ -176,10 +230,15 @@ TEST_F(ShellServiceTest, dispatch_Should_DispatchEmptyEvents)
     mEventDispatcher.subscribe<RetractRequest>([&](const RetractRequest &) { retractCount++; });
     mEventDispatcher.subscribe<PrimeRequest>([&](const PrimeRequest &) { primeCount++; });
 
-    EXPECT_EQ(shell_execute_cmd(mShell, "ib dispatch StopBolus"), 0);
-    EXPECT_EQ(shell_execute_cmd(mShell, "ib dispatch RetractRequest"), 0);
-    EXPECT_EQ(shell_execute_cmd(mShell, "ib dispatch PrimeRequest"), 0);
+    // Act
+    const int stopRet = shell_execute_cmd(mShell, "ib dispatch StopBolus");
+    const int retractRet = shell_execute_cmd(mShell, "ib dispatch RetractRequest");
+    const int primeRet = shell_execute_cmd(mShell, "ib dispatch PrimeRequest");
 
+    // Assert
+    EXPECT_EQ(stopRet, 0);
+    EXPECT_EQ(retractRet, 0);
+    EXPECT_EQ(primeRet, 0);
     EXPECT_EQ(stopCount, 1);
     EXPECT_EQ(retractCount, 1);
     EXPECT_EQ(primeCount, 1);
@@ -187,6 +246,7 @@ TEST_F(ShellServiceTest, dispatch_Should_DispatchEmptyEvents)
 
 TEST_F(ShellServiceTest, dispatch_Should_DispatchBolusRequestWithFields)
 {
+    // Arrange
     int count = 0;
     BolusRequest received{};
     mEventDispatcher.subscribe<BolusRequest>([&](const BolusRequest &req) {
@@ -194,8 +254,11 @@ TEST_F(ShellServiceTest, dispatch_Should_DispatchBolusRequestWithFields)
         received = req;
     });
 
-    EXPECT_EQ(shell_execute_cmd(mShell, "ib dispatch BolusRequest 3.25 1700000000"), 0);
+    // Act
+    const int ret = shell_execute_cmd(mShell, "ib dispatch BolusRequest 3.25 1700000000");
 
+    // Assert
+    EXPECT_EQ(ret, 0);
     EXPECT_EQ(count, 1);
     EXPECT_FLOAT_EQ(received.amount, 3.25f);
     EXPECT_EQ(received.timestamp, static_cast<time_t>(1700000000));
@@ -203,6 +266,7 @@ TEST_F(ShellServiceTest, dispatch_Should_DispatchBolusRequestWithFields)
 
 TEST_F(ShellServiceTest, dispatch_Should_DispatchPumpStatusWithHexEnumsSFloatAndOptionals)
 {
+    // Arrange
     int count = 0;
     PumpStatus received{};
     mEventDispatcher.subscribe<PumpStatus>([&](const PumpStatus &status) {
@@ -210,7 +274,11 @@ TEST_F(ShellServiceTest, dispatch_Should_DispatchPumpStatusWithHexEnumsSFloatAnd
         received = status;
     });
 
-    EXPECT_EQ(shell_execute_cmd(mShell, "ib dispatch PumpStatus 0x55 0x96 125.5 1"), 0);
+    // Act
+    const int fullRet = shell_execute_cmd(mShell, "ib dispatch PumpStatus 0x55 0x96 125.5 1");
+
+    // Assert
+    EXPECT_EQ(fullRet, 0);
     ASSERT_EQ(count, 1);
     ASSERT_TRUE(received.therapyControlState.has_value());
     EXPECT_EQ(received.therapyControlState.value(), TherapyControlState::RUN);
@@ -222,7 +290,11 @@ TEST_F(ShellServiceTest, dispatch_Should_DispatchPumpStatusWithHexEnumsSFloatAnd
     ASSERT_TRUE(received.reservoirAttached.has_value());
     EXPECT_TRUE(received.reservoirAttached.value());
 
-    EXPECT_EQ(shell_execute_cmd(mShell, "ib dispatch PumpStatus - 0x3C none false"), 0);
+    // Act
+    const int partialRet = shell_execute_cmd(mShell, "ib dispatch PumpStatus - 0x3C none false");
+
+    // Assert
+    EXPECT_EQ(partialRet, 0);
     ASSERT_EQ(count, 2);
     EXPECT_FALSE(received.therapyControlState.has_value());
     ASSERT_TRUE(received.operationalState.has_value());
@@ -234,6 +306,7 @@ TEST_F(ShellServiceTest, dispatch_Should_DispatchPumpStatusWithHexEnumsSFloatAnd
 
 TEST_F(ShellServiceTest, dispatch_Should_DispatchPumpAnnunciationStatus)
 {
+    // Arrange
     int count = 0;
     PumpAnnunciationStatus received{};
     mEventDispatcher.subscribe<PumpAnnunciationStatus>([&](const PumpAnnunciationStatus &status) {
@@ -241,7 +314,11 @@ TEST_F(ShellServiceTest, dispatch_Should_DispatchPumpAnnunciationStatus)
         received = status;
     });
 
-    EXPECT_EQ(shell_execute_cmd(mShell, "ib dispatch PumpAnnunciationStatus 0x003C 1"), 0);
+    // Act
+    const int ret = shell_execute_cmd(mShell, "ib dispatch PumpAnnunciationStatus 0x003C 1");
+
+    // Assert
+    EXPECT_EQ(ret, 0);
     EXPECT_EQ(count, 1);
     EXPECT_EQ(received.annunciation, AnnunciationType::OCCLUSION_DETECTED);
     EXPECT_TRUE(received.cancel);
@@ -249,6 +326,7 @@ TEST_F(ShellServiceTest, dispatch_Should_DispatchPumpAnnunciationStatus)
 
 TEST_F(ShellServiceTest, dispatch_Should_DispatchBtPassKeyConfirmResponse)
 {
+    // Arrange
     struct bt_conn *fakeConn = reinterpret_cast<struct bt_conn *>(0x2468);
     int count = 0;
     bool accepted = false;
@@ -256,22 +334,33 @@ TEST_F(ShellServiceTest, dispatch_Should_DispatchBtPassKeyConfirmResponse)
         count++;
         accepted = resp.accept;
     });
-
     mEventDispatcher.dispatch<BtPassKeyConfirmRequest>({fakeConn, 999888});
 
-    EXPECT_EQ(shell_execute_cmd(mShell, "ib dispatch BtPassKeyConfirmResponse 1"), 0);
+    // Act
+    const int ret = shell_execute_cmd(mShell, "ib dispatch BtPassKeyConfirmResponse 1");
+
+    // Assert
+    EXPECT_EQ(ret, 0);
     EXPECT_EQ(count, 1);
     EXPECT_TRUE(accepted);
 }
 
 TEST_F(ShellServiceTest, dispatch_Should_RejectUnknownEventsAndBadArgs)
 {
+    // Arrange
     int count = 0;
     mEventDispatcher.subscribe<BolusRequest>([&](const BolusRequest &) { count++; });
 
-    EXPECT_EQ(shell_execute_cmd(mShell, "ib dispatch NoSuchEvent"), -ENOENT);
-    EXPECT_EQ(shell_execute_cmd(mShell, "ib dispatch BolusRequest 1.5"), -EINVAL);
-    EXPECT_EQ(shell_execute_cmd(mShell, "ib dispatch BolusRequest notanumber 10"), -EINVAL);
-    EXPECT_EQ(shell_execute_cmd(mShell, "ib dispatch StopBolus extra"), -EINVAL);
+    // Act
+    const int unknownRet = shell_execute_cmd(mShell, "ib dispatch NoSuchEvent");
+    const int missingArgRet = shell_execute_cmd(mShell, "ib dispatch BolusRequest 1.5");
+    const int badNumberRet = shell_execute_cmd(mShell, "ib dispatch BolusRequest notanumber 10");
+    const int extraArgRet = shell_execute_cmd(mShell, "ib dispatch StopBolus extra");
+
+    // Assert
+    EXPECT_EQ(unknownRet, -ENOENT);
+    EXPECT_EQ(missingArgRet, -EINVAL);
+    EXPECT_EQ(badNumberRet, -EINVAL);
+    EXPECT_EQ(extraArgRet, -EINVAL);
     EXPECT_EQ(count, 0);
 }

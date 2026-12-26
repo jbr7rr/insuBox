@@ -12,10 +12,23 @@
 
 class Buzzer;
 
+/**
+ * @brief LVGL hardware HMI device implementation for the InsuBox display and keypad.
+ */
 class InsuBoxHmiDevice : public IHmiDevice
 {
 public:
+    /**
+     * @brief Construct the InsuBox hardware HMI device.
+     *
+     * @param hmiCallback Callback interface for user-initiated HMI actions.
+     * @param workQueue Work queue used for display refresh tasks.
+     */
     InsuBoxHmiDevice(IHmiCallback &hmiCallback, k_work_q &workQueue);
+
+    /**
+     * @brief Destroy the InsuBoxHmiDevice instance.
+     */
     ~InsuBoxHmiDevice() override;
 
 protected:

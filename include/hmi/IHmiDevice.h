@@ -9,7 +9,12 @@ class IHmiCallback
 {
 public:
     /**
-     * @brief Send a response to a user Bluetooth pairing request
+     * @brief Virtual destructor.
+     */
+    virtual ~IHmiCallback() = default;
+
+    /**
+     * @brief Send a response to a user Bluetooth pairing request.
      *
      * @param conn Connection object
      * @param accepted True if the user accepted the pairing request, false otherwise
@@ -43,7 +48,14 @@ public:
 class IHmiDevice
 {
 public:
+    /**
+     * @brief Virtual destructor.
+     */
     virtual ~IHmiDevice() = default;
+
+    /**
+     * @brief Initialize the HMI display and input hardware.
+     */
     virtual void init() = 0;
 
     /**

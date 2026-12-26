@@ -2,6 +2,7 @@
 #include <pump/PumpService.h>
 #include <pump/VirtualPumpDevice.h>
 #include <pump/insubox/InsuBoxDevice.h>
+#include <utils/MutexGuard.h>
 
 #include <algorithm>
 #include <atomic>
@@ -18,25 +19,6 @@ namespace
     constexpr int PUMP_SERVICE_WORKQ_PRIORITY = 5;
 
     K_THREAD_STACK_DEFINE(sPumpServiceWorkqStack, PUMP_SERVICE_WORKQ_STACK_SIZE);
-
-    class MutexGuard
-    {
-    public:
-        explicit MutexGuard(struct k_mutex &mutex) : mMutex(mutex)
-        {
-            (void)k_mutex_lock(&mMutex, K_FOREVER);
-        }
-        ~MutexGuard()
-        {
-            (void)k_mutex_unlock(&mMutex);
-        }
-
-        MutexGuard(const MutexGuard &) = delete;
-        MutexGuard &operator=(const MutexGuard &) = delete;
-
-    private:
-        struct k_mutex &mMutex;
-    };
 } // namespace
 
 PumpService::PumpService(EventDispatcher &dispatcher)

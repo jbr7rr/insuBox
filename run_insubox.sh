@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+cd "$(dirname "$0")"
+
 # Build, flash, and monitor the InsuBox Rev Zero board (ESP32-S3)
 
 usage() {
@@ -87,4 +89,4 @@ if [ ! -r "$port" ] || [ ! -w "$port" ]; then
 fi
 
 ESPTOOL_PORT="$port" west flash -d "$build_dir" --no-rebuild
-west espressif monitor -p "$port"
+(cd "$build_dir" && west espressif monitor -p "$port")

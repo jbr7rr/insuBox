@@ -81,12 +81,18 @@ public:
     static constexpr size_t MAX_LOG_ENTRIES = 64U;
     static constexpr uint8_t MAX_MOTOR_PHASE = 3U;
 
+    /**
+     * @brief Construct a DeliveryLedger backed by the given `IStorage` implementation.
+     *
+     * @param storage Non-volatile storage backend used to persist ledger records.
+     */
     explicit DeliveryLedger(IStorage &storage);
 
     /**
      * @brief Initialize storage and load persisted ledger state.
-     * @return 0 on success (including clean first boot with -ENOENT keys), negative errno on storage or corruption
-     * error.
+     *
+     * @return 0 on success (including clean first boot with `-ENOENT` keys), or a negative `errno` on storage or
+     * corruption error.
      */
     int init();
 
@@ -95,35 +101,87 @@ public:
      *
      * Resets only keys that failed to load (preserving valid limits, basal profile, and event log) and marks the
      * plunger unprimed so the user must re-verify before delivery.
+     *
+     * @param now Current UTC wall-clock timestamp in seconds for the fault-reset log entry.
+     * @return 0 on success, or a negative `errno` if storage cannot be initialized or written.
      */
     int resetCorruptedState(time_t now);
 
     /**
-     * @brief Shift all stored delivery timestamps by @p deltaSec (e.g., on acknowledged runtime clock jump) and
-     * persist so each delivery retains its real age for the hourly cap.
+     * @brief Shift all stored delivery timestamps by @p deltaSec and persist so each delivery retains its real age.
+     *
+     * @param deltaSec Signed shift in seconds to apply to stored delivery timestamps.
+     * @param now Current UTC wall-clock timestamp in seconds used to clamp shifted timestamps.
+     * @return 0 on success, or a negative `errno` if persistence fails.
      */
     int shiftDeliveryTimestamps(int64_t deltaSec, time_t now);
 
     /**
-     * @brief Clamp any future-dated delivery timestamps down to @p now (used on post-reboot clock acknowledgment when
-     * uptime cannot determine real age) and persist.
+     * @brief Clamp any future-dated delivery timestamps down to @p now and persist.
+     *
+     * @param now Trusted UTC wall-clock timestamp in seconds.
+     * @return 0 on success, or a negative `errno` if persistence fails.
      */
     int clampFutureDeliveryTimestamps(time_t now);
 
+    /**
+     * @brief Report whether the persisted basal profile had to be clamped to safety limits during `init()`.
+     *
+     * @return True if any segment was clamped during load, false otherwise.
+     */
     bool wasBasalProfileClampedOnInit() const
     {
         return mBasalProfileClampedOnInit;
     }
 
     // --- Delivery lifecycle & brownout reconciliation ---
+
+    /**
+     * @brief Persist an in-flight delivery marker before actuating the motor.
+     *
+     * @param kind Delivery kind (bolus or basal micro-bolus).
+     * @param requestedUnits Requested insulin volume in Units.
+     * @param startReservoirUnits Reservoir volume in Units at delivery start.
+     * @param timestamp UTC wall-clock timestamp in seconds.
+     * @return 0 on success, or a negative `errno` on invalid parameters or storage failure.
+     */
     int beginDelivery(DeliveryKind kind, float requestedUnits, float startReservoirUnits, time_t timestamp);
+
+    /**
+     * @brief Update the reported delivered volume of the currently active in-flight delivery.
+     *
+     * @param deliveredUnits Cumulative units reported delivered so far.
+     * @param timestamp UTC wall-clock timestamp in seconds.
+     * @return 0 on success, or a negative `errno` if no delivery is active or storage write fails.
+     */
     int updateInFlightDelivery(float deliveredUnits, time_t timestamp);
+
+    /**
+     * @brief Finalize an in-flight delivery, record it in rolling history and log, and clear the in-flight marker.
+     *
+     * @param finalDeliveredUnits Final confirmed delivered insulin in Units.
+     * @param finalReservoirUnits Remaining reservoir volume in Units after delivery.
+     * @param aborted True if delivery was stopped/aborted before completion.
+     * @param timestamp UTC wall-clock timestamp in seconds.
+     * @return 0 on success, or a negative `errno` if persistence fails.
+     */
     int commitDelivery(float finalDeliveredUnits, float finalReservoirUnits, bool aborted, time_t timestamp);
 
+    /**
+     * @brief Check whether an interrupted in-flight delivery is awaiting brownout reconciliation.
+     *
+     * @return True if an active in-flight marker was loaded from storage, false otherwise.
+     */
     bool hasPendingReconciliation() const
     {
         return mInFlight.active;
     }
+
+    /**
+     * @brief Return the current in-flight delivery record.
+     *
+     * @return Const reference to `InFlightDelivery`.
+     */
     const InFlightDelivery &getInFlightDelivery() const
     {
         return mInFlight;
@@ -134,57 +192,185 @@ public:
      *
      * Persists history before clearing the in-flight marker and uses deliveryId to prevent double-counting.
      * Never resumes or re-queues the interrupted delivery.
+     *
+     * @param measuredReservoirUnits Post-reboot Hall-measured reservoir volume in Units.
+     * @param now Current UTC wall-clock timestamp in seconds.
+     * @return `ReconciliationResult` describing whether reconciliation occurred and the accounted volume.
      */
     ReconciliationResult reconcileAfterReboot(float measuredReservoirUnits, time_t now);
 
     // --- Rolling history queries (used by SafetySupervisor) ---
+
+    /**
+     * @brief Compute a conservative delivery sum over retained ledger records within a trailing window for safety
+     * checks.
+     *
+     * Sums retained bolus records with `timestamp >= now - windowSeconds` (conservatively including future-dated
+     * records), whole 15-minute basal/overflow buckets whose end (`bucketStart + BASAL_BUCKET_SECONDS`) reaches the
+     * cutoff, and any active in-flight delivery whose `timestamp >= cutoff` at
+     * `max(requestedUnits, reportedDeliveredUnits)`. Retention is bounded (`MAX_BASAL_BUCKETS` covers up to 8 hours of
+     * continuous basal history), so this is not an upper bound for arbitrary windows and must not be used as an exact
+     * confirmed dose history.
+     *
+     * @param now Current UTC wall-clock timestamp in seconds.
+     * @param windowSeconds Trailing window duration in seconds (e.g. 3600 for 1 hour).
+     * @return Conservative sum of retained records in Units for safety checks, or 0.0f if @p now or @p windowSeconds is
+     * `<= 0`.
+     */
     float getDeliveredWithinWindow(time_t now, int64_t windowSeconds) const;
+
+    /**
+     * @brief Return the lifetime cumulative confirmed delivered insulin in Units.
+     *
+     * @return Total confirmed delivered insulin in Units.
+     */
     float getTotalConfirmedUnits() const
     {
         return mTotalConfirmedUnits;
     }
+
+    /**
+     * @brief Return the number of bolus records currently held in the rolling bolus ring buffer.
+     *
+     * @return Count of stored bolus records (0..`MAX_RECENT_BOLUSES`).
+     */
     size_t getRecentBolusCount() const
     {
         return mBolusCount;
     }
+
+    /**
+     * @brief Return the number of 15-minute buckets currently held in the rolling basal/overflow ring buffer.
+     *
+     * @return Count of stored buckets (0..`MAX_BASAL_BUCKETS`).
+     */
     size_t getBasalBucketCount() const
     {
         return mBasalBucketCount;
     }
+
+    /**
+     * @brief Return the newest wall-clock timestamp among all persisted delivery records.
+     *
+     * @return Newest delivery timestamp in UTC seconds, or 0 if no deliveries are recorded.
+     */
     time_t getNewestDeliveryTimestamp() const;
 
     // --- Safety limits, basal profile, plunger state, calibration LUT ---
+
+    /**
+     * @brief Persist updated therapy safety limits to non-volatile storage.
+     *
+     * @param limits Validated safety limits to save.
+     * @return 0 on success, or a negative `errno` on invalid limits or storage failure.
+     */
     int saveSafetyLimits(const SafetyLimits &limits);
+
+    /**
+     * @brief Return the currently persisted safety limits.
+     *
+     * @return Const reference to `SafetyLimits`.
+     */
     const SafetyLimits &getSafetyLimits() const
     {
         return mLimits;
     }
 
+    /**
+     * @brief Persist an updated 24-hour basal profile to non-volatile storage.
+     *
+     * @param profile Validated basal profile to save.
+     * @return 0 on success, or a negative `errno` on invalid profile or storage failure.
+     */
     int saveBasalProfile(const BasalProfile &profile);
+
+    /**
+     * @brief Return the currently persisted basal profile.
+     *
+     * @return Const reference to `BasalProfile`.
+     */
     const BasalProfile &getBasalProfile() const
     {
         return mBasalProfile;
     }
 
+    /**
+     * @brief Persist the current plunger, reservoir, and motor electrical phase state.
+     *
+     * @param state Plunger state snapshot to save.
+     * @return 0 on success, or a negative `errno` on invalid phase or storage failure.
+     */
     int savePlungerState(const PlungerState &state);
+
+    /**
+     * @brief Return the currently persisted plunger state.
+     *
+     * @return Const reference to `PlungerState`.
+     */
     const PlungerState &getPlungerState() const
     {
         return mPlungerState;
     }
 
+    /**
+     * @brief Persist a Hall sensor calibration lookup table blob.
+     *
+     * @param data Pointer to serialized calibration bytes.
+     * @param len Length of calibration data in bytes.
+     * @return 0 on success, or a negative `errno` on invalid arguments or storage failure.
+     */
     int saveCalibrationLut(const void *data, size_t len);
+
+    /**
+     * @brief Load a previously persisted Hall sensor calibration lookup table blob.
+     *
+     * @param data Destination buffer for calibration bytes.
+     * @param maxLen Capacity of @p data in bytes.
+     * @param actualLen Output parameter receiving the number of bytes loaded.
+     * @return 0 on success, `-ENOENT` if absent, or another negative `errno` on error.
+     */
     int loadCalibrationLut(void *data, size_t maxLen, size_t &actualLen);
 
     // --- Append-only delivery/alarm/fault ring log ---
+
+    /**
+     * @brief Append a monotonic sequence-numbered entry to the persistent event ring log.
+     *
+     * @param type Event category (`LedgerEventType`).
+     * @param units Associated insulin amount in Units (or 0.0f if not applicable).
+     * @param code Event-specific reason or fault code.
+     * @param timestamp UTC wall-clock timestamp in seconds.
+     * @return 0 on success, or a negative `errno` if storage persistence fails.
+     */
     int appendLog(LedgerEventType type, float units, uint16_t code, time_t timestamp);
+
+    /**
+     * @brief Return the number of entries currently stored in the event ring log.
+     *
+     * @return Entry count (0..`MAX_LOG_ENTRIES`).
+     */
     size_t getLogCount() const
     {
         return mLogCount;
     }
+
+    /**
+     * @brief Return the next monotonic sequence number that will be assigned to a log entry.
+     *
+     * @return Next log sequence number.
+     */
     uint32_t getNextLogSequence() const
     {
         return mNextSequence;
     }
+
+    /**
+     * @brief Retrieve an event log entry ordered from oldest (index 0) to newest.
+     *
+     * @param indexFromOldest Zero-based index from the oldest retained entry.
+     * @param outEntry Output parameter populated with the requested `LedgerLogEntry`.
+     * @return True if @p indexFromOldest is in range, false otherwise.
+     */
     bool getLogEntry(size_t indexFromOldest, LedgerLogEntry &outEntry) const;
 
 private:
