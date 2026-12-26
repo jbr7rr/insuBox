@@ -22,7 +22,8 @@ namespace
 
     SharedPwmNrfxSim *sPwmSim = nullptr;
 
-    // Mirrors Zephyr pwm_nrfx.c::pwm_period_check_and_set() shared-period constraint.
+    // Mirrors Zephyr pwm_nrfx.c::pwm_period_check_and_set() with CONFIG_PWM_NRFX_NO_GLITCH_DUTY_100=y
+    // (as enabled on nRF54LM20A): 100% duty (pulse == period) keeps needsPwm=true; only pulse == 0 idles.
     int fakeSharedPwmSetDt(const struct pwm_dt_spec *spec, uint32_t period, uint32_t pulse)
     {
         if (sPwmSim == nullptr || spec == nullptr)
@@ -31,7 +32,7 @@ namespace
         }
 
         const bool inverted = ((spec->flags & PWM_POLARITY_INVERTED) != 0U);
-        const bool needsPwm = (pulse > 0U && pulse < period);
+        const bool needsPwm = (pulse > 0U);
 
         if (needsPwm)
         {

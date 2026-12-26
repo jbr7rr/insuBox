@@ -67,11 +67,11 @@ void Buzzer::silenceOutputs()
     }
     if (mPwmBuzzerN.dev != nullptr && device_is_ready(mPwmBuzzerN.dev))
     {
-        // Complementary channel uses PWM_POLARITY_INVERTED; 100% active pulse drives the pin LOW
-        // so both BUZZ_P and BUZZ_N rest at 0 V with zero DC bias across the piezo element, and
-        // clears both channels from pwm_nrfx's active mask so the shared period can be changed.
-        const uint32_t idlePulseNs = ((mPwmBuzzerN.flags & PWM_POLARITY_INVERTED) != 0U) ? SILENCE_PERIOD_NS : 0U;
-        const int nRet = pwm_set_dt(&mPwmBuzzerN, SILENCE_PERIOD_NS, idlePulseNs);
+        // Clear PWM_POLARITY_INVERTED on a local copy and drive 0% duty so both BUZZ_P and BUZZ_N
+        // rest at 0 V AND pwm_nrfx releases the channel even with CONFIG_PWM_NRFX_NO_GLITCH_DUTY_100=y.
+        struct pwm_dt_spec idleSpec = mPwmBuzzerN;
+        idleSpec.flags = static_cast<pwm_flags_t>(idleSpec.flags & ~PWM_POLARITY_INVERTED);
+        const int nRet = pwm_set_dt(&idleSpec, SILENCE_PERIOD_NS, 0);
         if (nRet < 0)
         {
             LOG_ERR("Failed to silence complementary buzzer PWM (%d)", nRet);
