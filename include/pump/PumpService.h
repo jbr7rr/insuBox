@@ -12,17 +12,62 @@
 #include <utils/IClock.h>
 #include <zephyr/kernel.h>
 
+/**
+ * @brief Class C pump service coordinating safety gating, basal scheduling, persistence, and actuation.
+ */
 class PumpService : public IPumpDeviceCallback
 {
 public:
+    /**
+     * @brief Construct PumpService with Kconfig-selected device, storage, clock, and workqueue.
+     *
+     * @param dispatcher Event dispatcher used for inter-service communication.
+     */
     explicit PumpService(EventDispatcher &dispatcher);
+
+    /**
+     * @brief Construct PumpService with an injected pump device and default storage/clock/workqueue.
+     *
+     * @param dispatcher Event dispatcher used for inter-service communication.
+     * @param pumpDevice Concrete or mock pump device implementation.
+     */
     PumpService(EventDispatcher &dispatcher, IPumpDevice &pumpDevice);
+
+    /**
+     * @brief Construct PumpService with injected device, storage, and clock on the default workqueue.
+     *
+     * @param dispatcher Event dispatcher used for inter-service communication.
+     * @param pumpDevice Concrete or mock pump device implementation.
+     * @param storage Non-volatile storage backend for `DeliveryLedger`.
+     * @param clock Wall-clock and monotonic uptime provider.
+     */
     PumpService(EventDispatcher &dispatcher, IPumpDevice &pumpDevice, IStorage &storage, IClock &clock);
+
+    /**
+     * @brief Construct PumpService with all dependencies explicitly injected.
+     *
+     * @param dispatcher Event dispatcher used for inter-service communication.
+     * @param pumpDevice Concrete or mock pump device implementation.
+     * @param storage Non-volatile storage backend for `DeliveryLedger`.
+     * @param clock Wall-clock and monotonic uptime provider.
+     * @param workQueue Zephyr workqueue used to serialize pump commands and basal ticks.
+     */
     PumpService(EventDispatcher &dispatcher, IPumpDevice &pumpDevice, IStorage &storage, IClock &clock,
                 struct k_work_q &workQueue);
+
+    /**
+     * @brief Destroy the PumpService instance and cancel pending work items.
+     */
     ~PumpService();
 
+    /**
+     * @brief Initialize ledger, safety supervisor, basal scheduler, pump device, and event subscriptions.
+     */
     void init();
+
+    /**
+     * @brief Evaluate one periodic basal scheduling tick and trigger a micro-bolus if due.
+     */
     void tickBasal();
 
     /**
@@ -30,14 +75,31 @@ public:
      */
     void flushCommands();
 
+    /**
+     * @brief Return a reference to the internal `SafetySupervisor`.
+     *
+     * @return Reference to the `SafetySupervisor` instance.
+     */
     SafetySupervisor &getSafetySupervisor()
     {
         return mSafetySupervisor;
     }
+
+    /**
+     * @brief Return a reference to the internal `BasalScheduler`.
+     *
+     * @return Reference to the `BasalScheduler` instance.
+     */
     BasalScheduler &getBasalScheduler()
     {
         return mBasalScheduler;
     }
+
+    /**
+     * @brief Return a reference to the internal `DeliveryLedger`.
+     *
+     * @return Reference to the `DeliveryLedger` instance.
+     */
     DeliveryLedger &getDeliveryLedger()
     {
         return mLedger;

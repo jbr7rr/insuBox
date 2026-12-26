@@ -12,20 +12,53 @@
 class IMotorCallback
 {
 public:
+    /**
+     * @brief Virtual destructor.
+     */
     virtual ~IMotorCallback() = default;
+
+    /**
+     * @brief Notify the caller that a motor move has finished, stopped, or faulted.
+     *
+     * @param delivered Net insulin units moved during this command (signed).
+     * @param position Updated absolute plunger position in Units.
+     * @param stopped True if the move was terminated early by `Motor::stop()`.
+     * @param error True if a driver fault or timer error aborted the move.
+     */
     virtual void onMotorCompleted(float delivered, float position, bool stopped, bool error) = 0;
 };
 
+/**
+ * @brief Stepper motor motion controller with acceleration ramping and persistent position tracking.
+ */
 class Motor
 {
 public:
     static constexpr int DRIVER_HOLD_TIME_MS = 25;
 
 #ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_DRV8428
+    /**
+     * @brief Construct Motor with the default DRV8428 driver and hardware step timer.
+     *
+     * @param callback Completion callback invoked after each move.
+     * @param workQueue Zephyr workqueue used for settle and completion work items.
+     */
     explicit Motor(IMotorCallback &callback, struct k_work_q &workQueue = k_sys_work_q);
 #endif
+    /**
+     * @brief Construct Motor with explicitly injected stepper driver and step timer abstractions.
+     *
+     * @param callback Completion callback invoked after each move.
+     * @param driver Stepper driver implementation.
+     * @param timer Step timer implementation.
+     * @param workQueue Zephyr workqueue used for settle and completion work items.
+     */
     Motor(IMotorCallback &callback, IStepperDriver &driver, IStepTimer &timer,
           struct k_work_q &workQueue = k_sys_work_q);
+
+    /**
+     * @brief Destroy the Motor instance, stopping any active motion and cancelling work items.
+     */
     ~Motor();
 
     /**
@@ -59,13 +92,42 @@ public:
      */
     void stop();
 
+    /**
+     * @brief Set and persist the current logical plunger position in Units.
+     *
+     * @param position Absolute plunger position in Units.
+     * @return 0 on success, or a negative `errno` code if moving or invalid.
+     */
     int setPosition(float position);
+
+    /**
+     * @brief Clear the tracked plunger position to unknown and remove the persisted value.
+     */
     void clearPosition();
+
+    /**
+     * @brief Return the currently tracked plunger position in Units.
+     *
+     * @return Plunger position in Units, or `std::nullopt` if position is unknown.
+     */
     std::optional<float> getPosition() const;
+
+    /**
+     * @brief Check whether a requested volume rounds to zero discrete motor steps.
+     *
+     * @param units Insulin volume in Units.
+     * @return True if @p units quantizes to 0 steps, false otherwise.
+     */
     static bool quantizesToZeroSteps(float units);
 
-    // ISR entry points invoked by the step timer and driver fault IRQ.
+    /**
+     * @brief ISR entry point invoked by the step timer on each scheduled step tick.
+     */
     void onStepTimerTick();
+
+    /**
+     * @brief ISR entry point invoked when the stepper driver asserts its hardware fault pin.
+     */
     void onDriverFault();
 
 private:

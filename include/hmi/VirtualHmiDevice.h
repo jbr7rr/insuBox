@@ -4,15 +4,50 @@
 #include "HmiService.h"
 #include "IHmiDevice.h"
 
+/**
+ * @brief Simulated HMI device used on `native_sim` and non-display builds.
+ */
 class VirtualHmiDevice : public IHmiDevice
 {
 public:
+    /**
+     * @brief Construct the virtual HMI device.
+     *
+     * @param hmiCallback Callback interface for user-initiated HMI actions.
+     */
     VirtualHmiDevice(IHmiCallback &hmiCallback);
+
+    /**
+     * @brief Destroy the VirtualHmiDevice instance.
+     */
     ~VirtualHmiDevice() override;
+
+    /**
+     * @brief Initialize the virtual HMI device.
+     */
     void init() override;
 
+    /**
+     * @brief Handle a Bluetooth pairing request in the virtual HMI.
+     *
+     * @param conn Zephyr Bluetooth connection handle.
+     * @param passkey Six-digit pairing passkey to confirm.
+     */
     void onUserBtPairingRequest(struct bt_conn *conn, uint32_t passkey) override;
+
+    /**
+     * @brief Handle a Bluetooth connection state change in the virtual HMI.
+     *
+     * @param conn Zephyr Bluetooth connection handle.
+     * @param state Updated Bluetooth connection state.
+     */
     void onBtBluetoothStateChanged(struct bt_conn *conn, BtState state) override;
+
+    /**
+     * @brief Handle a bolus progress update in the virtual HMI.
+     *
+     * @param update Current bolus progress snapshot.
+     */
     void onBolusProgressUpdate(BolusProgressUpdate &update) override;
 
 private:

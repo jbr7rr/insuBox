@@ -107,13 +107,23 @@ TEST_F(EventDispatcherTest, Should_NotifyAllListeners_For_EveryEventDispatched)
 
 TEST_F(EventDispatcherTest, Should_RejectEmptyCallback_When_Subscribing)
 {
+    // Arrange
     std::function<void(const TestEvent1 &)> emptyCallback;
-    EXPECT_FALSE(dispatcher.subscribe<TestEvent1>(emptyCallback));
+
+    // Act
+    const bool subscribed = dispatcher.subscribe<TestEvent1>(emptyCallback);
+
+    // Assert
+    EXPECT_FALSE(subscribed);
 }
 
 TEST_F(EventDispatcherTest, Should_IgnoreDispatch_When_NoListenersRegistered)
 {
-    EXPECT_NO_FATAL_FAILURE(dispatcher.dispatch(TestEvent1{42}));
+    // Arrange
+    const TestEvent1 event{42};
+
+    // Act & Assert
+    EXPECT_NO_FATAL_FAILURE(dispatcher.dispatch(event));
 }
 
 struct SubscribeParams

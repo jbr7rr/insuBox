@@ -12,29 +12,106 @@
 #include <zephyr/kernel.h>
 #include <zephyr/settings/settings.h>
 
+/**
+ * @brief Hardware pump device coordinating stepper motor actuation and Hall plunger sensing.
+ */
 class InsuBoxDevice : public IPumpDevice, public IMotorCallback
 {
 public:
 #ifdef CONFIG_IB_PUMP_INSUBOX
+    /**
+     * @brief Construct InsuBoxDevice with board-default stepper driver, timer, Hall sensor, and workqueue.
+     *
+     * @param pumpDeviceCallback Callback interface for pump status and bolus progress notifications.
+     */
     explicit InsuBoxDevice(IPumpDeviceCallback &pumpDeviceCallback);
 #endif
+    /**
+     * @brief Construct InsuBoxDevice with explicitly injected hardware abstractions (for testing or custom boards).
+     *
+     * @param pumpDeviceCallback Callback interface for pump status and bolus progress notifications.
+     * @param driver Stepper motor driver abstraction.
+     * @param timer Step pulse timer abstraction.
+     * @param posSensor Hall-effect plunger position sensor abstraction.
+     * @param workQueue Zephyr workqueue used to run asynchronous pump tasks.
+     */
     InsuBoxDevice(IPumpDeviceCallback &pumpDeviceCallback, IStepperDriver &driver, IStepTimer &timer,
                   IPosSensor &posSensor, struct k_work_q &workQueue = k_sys_work_q);
+
+    /**
+     * @brief Destroy the InsuBoxDevice instance and cancel pending work items.
+     */
     ~InsuBoxDevice();
 
+    /**
+     * @brief Return a human-readable string name for the current device state machine state.
+     *
+     * @return Null-terminated state name string.
+     */
     const char *getStateName() const;
+
+    /**
+     * @brief Query the motor's tracked plunger position in insulin Units.
+     *
+     * @return Current motor position in Units, or `std::nullopt` if position is unknown.
+     */
     std::optional<float> getMotorPosition() const;
+
+    /**
+     * @brief Configure the gearbox axial end-play compensation applied after plunger retraction.
+     *
+     * @param units End-play compensation in Units (0.0f disables compensation).
+     * @return True if the value is valid and applied, false otherwise.
+     */
     bool setEndPlayCompensationUnits(float units);
+
+    /**
+     * @brief Return the configured gearbox axial end-play compensation in Units.
+     *
+     * @return Configured end-play compensation in Units.
+     */
     float getEndPlayCompensationUnits() const
     {
         return mEndPlayCompUnits;
     }
 
 #ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_SHELL
+    /**
+     * @brief Return the active InsuBoxDevice singleton pointer for engineering shell commands.
+     *
+     * @return Pointer to the active `InsuBoxDevice`, or `nullptr` if none is registered.
+     */
     static InsuBoxDevice *getInstance();
+
+    /**
+     * @brief Execute a manual engineering motor move (shell debug builds only).
+     *
+     * @param units Target distance (if @p relative is true) or absolute position in Units.
+     * @param relative True for relative move, false for absolute position move.
+     * @param speed Motor speed setting (1..100).
+     * @param powerPct Motor drive power percentage (1..150).
+     * @return 0 on success, or a negative `errno` code if busy or invalid.
+     */
     int manualMotorMove(float units, bool relative, uint8_t speed, uint8_t powerPct);
+
+    /**
+     * @brief Override the tracked motor position (shell debug builds only).
+     *
+     * @param position New logical plunger position in Units.
+     * @return 0 on success, or a negative `errno` code on failure.
+     */
     int manualMotorSetPosition(float position);
+
+    /**
+     * @brief Clear the tracked motor position (shell debug builds only).
+     *
+     * @return 0 on success, or a negative `errno` code if the device is busy.
+     */
     int manualMotorClearPosition();
+
+    /**
+     * @brief Stop an active manual motor move (shell debug builds only).
+     */
     void manualMotorStop();
 #endif
 

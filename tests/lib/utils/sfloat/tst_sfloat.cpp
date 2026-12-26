@@ -15,8 +15,13 @@ class SFloatFromFloatTest : public ::testing::TestWithParam<SFloatTestParams>
 
 TEST_P(SFloatFromFloatTest, Should_ConvertFloatToSFloatCorrectly)
 {
+    // Arrange
     SFloatTestParams params = GetParam();
+
+    // Act
     uint16_t result = SFloat(params.floatVal).value();
+
+    // Assert
     EXPECT_EQ(result, params.sFloatVal) << "Failed for input float: " << params.floatVal;
 }
 
@@ -62,9 +67,13 @@ class SFloatToFloatTest : public ::testing::TestWithParam<SFloatTestParams>
 
 TEST_P(SFloatToFloatTest, Should_ConvertSFloatToFloatCorrectly)
 {
+    // Arrange
     SFloatTestParams params = GetParam();
+
+    // Act
     float result = SFloat(params.sFloatVal).toFloat();
 
+    // Assert
     if (std::isnan(params.floatVal))
     {
         EXPECT_TRUE(std::isnan(result)) << "Expected NaN, got: " << result;

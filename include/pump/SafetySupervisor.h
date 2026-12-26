@@ -13,73 +13,243 @@ struct ClockSyncResult
     int64_t shiftDeltaSec{0};
 };
 
+/**
+ * @brief Class C delivery safety gatekeeper enforcing limits, interlocks, and clock monotonicity.
+ */
 class SafetySupervisor
 {
 public:
+    /**
+     * @brief Construct a SafetySupervisor bound to a clock and delivery ledger.
+     *
+     * @param clock Wall-clock and monotonic uptime provider.
+     * @param ledger Persistent delivery ledger queried for cumulative hourly delivery.
+     */
     SafetySupervisor(const IClock &clock, const DeliveryLedger &ledger);
 
+    /**
+     * @brief Validate and apply updated therapy safety limits.
+     *
+     * @param limits Candidate safety limits checked against compile-time `HARD_MAX_*` ceilings.
+     * @return True if limits are valid and applied, false otherwise.
+     */
     bool setLimits(const SafetyLimits &limits);
+
+    /**
+     * @brief Return the currently enforced safety limits.
+     *
+     * @return Const reference to the active `SafetyLimits`.
+     */
     const SafetyLimits &getLimits() const
     {
         return mLimits;
     }
 
+    /**
+     * @brief Update the active pump operational mode.
+     *
+     * @param mode New `PumpActiveMode`.
+     */
     void setActiveMode(PumpActiveMode mode);
+
+    /**
+     * @brief Return the current pump operational mode.
+     *
+     * @return Active `PumpActiveMode`.
+     */
     PumpActiveMode getActiveMode() const
     {
         return mActiveMode;
     }
 
+    /**
+     * @brief Update the cached reservoir attachment and volume measurement state.
+     *
+     * @param attached True if a reservoir is physically attached.
+     * @param levelKnown True if the reservoir volume reading is valid.
+     * @param levelUnits Measured remaining insulin in Units.
+     */
     void setReservoirState(bool attached, bool levelKnown, float levelUnits);
+
+    /**
+     * @brief Check whether a reservoir is currently attached.
+     *
+     * @return True if attached, false otherwise.
+     */
     bool isReservoirAttached() const
     {
         return mReservoirAttached;
     }
+
+    /**
+     * @brief Check whether the reservoir volume reading is known.
+     *
+     * @return True if the reservoir level is valid, false otherwise.
+     */
     bool isReservoirLevelKnown() const
     {
         return mReservoirLevelKnown;
     }
+
+    /**
+     * @brief Return the last reported reservoir volume in Units.
+     *
+     * @return Remaining insulin in Units.
+     */
     float getReservoirLevelUnits() const
     {
         return mReservoirLevelUnits;
     }
 
+    /**
+     * @brief Update whether the infusion set / reservoir is primed.
+     *
+     * @param primed True if primed and ready for therapy, false otherwise.
+     */
     void setPrimed(bool primed);
+
+    /**
+     * @brief Check whether the pump is currently primed.
+     *
+     * @return True if primed, false otherwise.
+     */
     bool isPrimed() const
     {
         return mPrimed;
     }
 
+    /**
+     * @brief Update the USB-C wear-interlock connection state.
+     *
+     * @param connected True when USB VBUS is present (blocks therapy), false when disconnected.
+     */
     void setUsbConnected(bool connected);
+
+    /**
+     * @brief Check whether USB VBUS is currently connected.
+     *
+     * @return True if USB is connected, false otherwise.
+     */
     bool isUsbConnected() const
     {
         return mUsbConnected;
     }
 
+    /**
+     * @brief Enter or clear the fatal fault lockout state.
+     *
+     * @param faulted True to latch `FAULT_LOCKOUT`, false to return to `IDLE`.
+     */
     void setFaultLockout(bool faulted);
+
+    /**
+     * @brief Check whether the supervisor is currently in `FAULT_LOCKOUT`.
+     *
+     * @return True if faulted, false otherwise.
+     */
     bool isFaulted() const
     {
         return mActiveMode == PumpActiveMode::FAULT_LOCKOUT;
     }
 
+    /**
+     * @brief Seed the minimum plausible wall-clock floor from persisted ledger history at boot.
+     *
+     * @param minTimestamp Newest persisted delivery timestamp in UTC seconds.
+     */
     void seedMinValidTimestamp(time_t minTimestamp);
+
+    /**
+     * @brief Check whether a wall-clock jump lockout is currently latched.
+     *
+     * @return True if a clock jump is latched and awaiting acknowledgment, false otherwise.
+     */
     bool isClockJumpLatched() const
     {
         return mClockJumpLatched;
     }
+
+    /**
+     * @brief Check whether the supervisor has observed a plausible wall-clock timestamp since boot.
+     *
+     * @return True if a valid clock reference has been established, false otherwise.
+     */
     bool hasSeenClock() const
     {
         return mLastSeenTimestamp > 0;
     }
+
+    /**
+     * @brief Compare current wall clock against monotonic uptime to detect drift or jumps.
+     *
+     * @param now Current UTC wall-clock timestamp in seconds.
+     * @return `ClockSyncResult` indicating whether a jump was latched and any timestamp shift delta in seconds.
+     */
     ClockSyncResult syncClock(time_t now);
+
+    /**
+     * @brief Clear a latched clock jump after explicit user/client acknowledgment.
+     *
+     * @param newReferenceTimestamp Trusted UTC wall-clock timestamp to anchor future checks.
+     * @return True if the timestamp is plausible and the latch was cleared, false otherwise.
+     */
     bool acknowledgeClockJump(time_t newReferenceTimestamp);
 
+    /**
+     * @brief Evaluate whether a user or AID bolus request is safe to execute.
+     *
+     * @param amountUnits Requested bolus volume in Units.
+     * @param requestTimestamp Timestamp associated with the request.
+     * @return `SafetyDecision` allowing or rejecting delivery with a specific `SafetyRejectionReason`.
+     */
     SafetyDecision evaluateBolus(float amountUnits, time_t requestTimestamp);
+
+    /**
+     * @brief Evaluate whether a scheduled basal micro-bolus is safe to execute.
+     *
+     * @param amountUnits Requested basal micro-bolus volume in Units.
+     * @param now Current UTC wall-clock timestamp in seconds.
+     * @return `SafetyDecision` allowing or rejecting delivery.
+     */
     SafetyDecision evaluateBasalMicroBolus(float amountUnits, time_t now);
+
+    /**
+     * @brief Evaluate whether a temporary basal rate request is safe to start.
+     *
+     * @param rateUph Requested temporary basal rate in U/h.
+     * @param durationMinutes Requested duration in minutes.
+     * @param now Current UTC wall-clock timestamp in seconds.
+     * @return `SafetyDecision` allowing or rejecting the TBR request.
+     */
     SafetyDecision evaluateTempBasal(float rateUph, uint16_t durationMinutes, time_t now);
+
+    /**
+     * @brief Validate a candidate 24-hour basal profile against safety limits.
+     *
+     * @param profile Basal profile to validate.
+     * @return `SafetyDecision` allowing or rejecting the profile.
+     */
     SafetyDecision evaluateBasalProfile(const BasalProfile &profile) const;
+
+    /**
+     * @brief Evaluate whether a prime command is permitted in the current state.
+     *
+     * @return `SafetyDecision` allowing or rejecting the prime command.
+     */
     SafetyDecision evaluatePrime() const;
+
+    /**
+     * @brief Evaluate whether a plunger retract command is permitted in the current state.
+     *
+     * @return `SafetyDecision` allowing or rejecting the retract command.
+     */
     SafetyDecision evaluateRetract() const;
+
+    /**
+     * @brief Evaluate whether a stop command is permitted (always allowed as a safety-critical abort).
+     *
+     * @return `SafetyDecision` allowing the stop command.
+     */
     SafetyDecision evaluateStop() const;
 
 private:

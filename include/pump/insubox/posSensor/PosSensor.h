@@ -31,28 +31,45 @@ public:
     static_assert(PACKED_LUT_BYTES <= 4000U,
                   "Packed position LUT must fit inside a single 4096-byte NVS sector with metadata overhead");
 
+    /**
+     * @brief Construct PosSensor, verify Devicetree sensor devices, and load any persisted calibration LUT.
+     */
     PosSensor();
+
+    /**
+     * @brief Destroy the PosSensor instance.
+     */
     ~PosSensor() override;
 
+    /**
+     * @brief Report whether a valid calibration lookup table is loaded and ready.
+     *
+     * @return True if calibrated, false otherwise.
+     */
     bool isCalibrated() const override
     {
         return mLUTReady;
     }
 
+    /**
+     * @brief Read all sensors and interpolate the current plunger position in Units from the LUT.
+     *
+     * @return Estimated plunger position in Units, or `std::nullopt` if uncalibrated or read fails.
+     */
     std::optional<float> getPosition() const override;
 
     /**
-     * @brief Reads all configured collinear magnetic sensors (counted via Devicetree)
-     *        and returns the scaled 0.1 Gauss reading.
-     * @return Scaled reading on success, std::nullopt if any sensor fails.
+     * @brief Read all configured collinear magnetic sensors (counted via Devicetree) and return scaled 0.1 Gauss data.
+     *
+     * @return Scaled `PosSensorReading` on success, or `std::nullopt` if any sensor fails.
      */
     std::optional<PosSensorReading> readRawValues() const override;
 
     /**
-     * @brief Stores a validated sensor reading in the lookup table (LUT).
-     * @param position The integer position index to store in the LUT.
-     * @param reading The scaled 0.1 Gauss reading to store.
+     * @brief Store a validated sensor reading in the lookup table (LUT).
      *
+     * @param position Integer position index to store in the LUT.
+     * @param reading Scaled 0.1 Gauss reading to store.
      * @return True if the position was successfully stored in the LUT, false otherwise.
      */
     bool storePositionToLUT(int position, const PosSensorReading &reading) override;

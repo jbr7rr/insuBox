@@ -20,10 +20,29 @@ public:
     static constexpr int64_t SECONDS_PER_HOUR = 3600;
     static constexpr float MAX_BUSY_CARRYOVER_UNITS = 0.5f;
 
+    /**
+     * @brief Construct a BasalScheduler with quantization step and maximum tick delta bounds.
+     *
+     * @param minStepUnits Minimum micro-bolus quantum in Units.
+     * @param maxTickDeltaSec Maximum elapsed seconds integrated in a single tick without flagging a clock jump.
+     */
     explicit BasalScheduler(float minStepUnits = DEFAULT_MIN_STEP_UNITS,
                             int64_t maxTickDeltaSec = DEFAULT_MAX_TICK_DELTA_SEC);
 
+    /**
+     * @brief Validate and install a 24-hour basal profile.
+     *
+     * @param profile Basal profile containing sorted 24-hour segments starting at minute 0.
+     * @param maxBasalRateUph Upper safety limit for segment rates in U/h.
+     * @return True if the profile is valid and installed, false if validation fails.
+     */
     bool setProfile(const BasalProfile &profile, float maxBasalRateUph = SafetyLimits::HARD_MAX_BASAL_RATE_UPH);
+
+    /**
+     * @brief Return the currently installed basal profile.
+     *
+     * @return Const reference to the stored `BasalProfile`.
+     */
     const BasalProfile &getProfile() const
     {
         return mProfile;
@@ -31,17 +50,44 @@ public:
 
     /**
      * @brief Clamp stored profile segments and active TBR to a newly lowered max basal rate.
-     * @return true if any segment or active TBR was clamped/cancelled.
+     *
+     * @param maxBasalRateUph New maximum basal rate ceiling in U/h.
+     * @return True if any segment or active TBR was clamped or cancelled, false otherwise.
      */
     bool enforceMaxBasalRate(float maxBasalRateUph);
 
+    /**
+     * @brief Start a temporary basal rate override.
+     *
+     * @param rateUph Temporary basal rate in U/h.
+     * @param durationMinutes Duration of the temporary basal rate in minutes.
+     * @param now Current UTC wall-clock timestamp in seconds.
+     * @param maxBasalRateUph Upper safety limit for basal rate in U/h.
+     * @return True if the TBR is valid and activated, false otherwise.
+     */
     bool startTbr(float rateUph, uint16_t durationMinutes, time_t now,
                   float maxBasalRateUph = SafetyLimits::HARD_MAX_BASAL_RATE_UPH);
+
+    /**
+     * @brief Cancel any active temporary basal rate override immediately.
+     */
     void cancelTbr();
+
+    /**
+     * @brief Check whether a temporary basal rate is currently active.
+     *
+     * @return True if a TBR is active, false otherwise.
+     */
     bool isTbrActive() const
     {
         return mTbr.active;
     }
+
+    /**
+     * @brief Return the current temporary basal rate state.
+     *
+     * @return Const reference to the stored `TempBasalRate`.
+     */
     const TempBasalRate &getTempBasalRate() const
     {
         return mTbr;
@@ -54,7 +100,8 @@ public:
 
     /**
      * @brief Return whether the scheduler currently has a valid tick anchor timestamp.
-     * @return true if anchored, false before first tick or after resetAnchor().
+     *
+     * @return True if anchored, false before first tick or after `resetAnchor()`.
      */
     bool isAnchored() const
     {
@@ -63,11 +110,15 @@ public:
 
     /**
      * @brief Return bounded undelivered basal units to the accumulator when delivery was deferred (e.g. PUMP_BUSY).
+     *
+     * @param units Undelivered basal insulin amount in Units to refund.
+     * @param maxCarryoverUnits Upper bound on accumulated carryover in Units.
      */
     void refundUnits(float units, float maxCarryoverUnits = MAX_BUSY_CARRYOVER_UNITS);
 
     /**
      * @brief Look up the scheduled basal profile rate at a given UTC timestamp (read-only query).
+     *
      * @param timestamp UTC Unix timestamp in seconds.
      * @return Scheduled basal rate in U/h, or 0.0f if @p timestamp is invalid or no profile is set.
      */
@@ -75,11 +126,18 @@ public:
 
     /**
      * @brief Look up the effective basal rate at a given UTC timestamp, accounting for an active TBR and safety cap.
+     *
      * @param timestamp UTC Unix timestamp in seconds.
      * @param maxBasalRateUph Upper safety clamp in U/h.
      * @return Effective basal rate in U/h clamped to @p maxBasalRateUph, or 0.0f on invalid input.
      */
     float getEffectiveRateAt(time_t timestamp, float maxBasalRateUph = SafetyLimits::HARD_MAX_BASAL_RATE_UPH) const;
+
+    /**
+     * @brief Return the fractional basal units currently accumulated below one delivery quantum.
+     *
+     * @return Accumulated basal insulin in Units.
+     */
     float getAccumulatedUnits() const
     {
         return mAccumulatedUnits;

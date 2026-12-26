@@ -20,11 +20,31 @@ struct PosSensorReading
     std::array<MagAxisPair, MAX_SENSORS> sensors = {};
     uint8_t sensorCount = 2;
 
+    /**
+     * @brief Construct a 2-sensor `PosSensorReading` from scaled X/Z values.
+     *
+     * @param x1 Sensor 1 scaled X value (0.1 Gauss).
+     * @param z1 Sensor 1 scaled Z value (0.1 Gauss).
+     * @param x2 Sensor 2 scaled X value (0.1 Gauss).
+     * @param z2 Sensor 2 scaled Z value (0.1 Gauss).
+     * @return Populated 2-sensor `PosSensorReading`.
+     */
     static constexpr PosSensorReading fromTwoSensors(uint16_t x1, uint16_t z1, uint16_t x2, uint16_t z2)
     {
         return {{{{x1, z1}, {x2, z2}, {0, 0}}}, 2};
     }
 
+    /**
+     * @brief Construct a 3-sensor `PosSensorReading` from scaled X/Z values.
+     *
+     * @param x1 Sensor 1 scaled X value (0.1 Gauss).
+     * @param z1 Sensor 1 scaled Z value (0.1 Gauss).
+     * @param x2 Sensor 2 scaled X value (0.1 Gauss).
+     * @param z2 Sensor 2 scaled Z value (0.1 Gauss).
+     * @param x3 Sensor 3 scaled X value (0.1 Gauss).
+     * @param z3 Sensor 3 scaled Z value (0.1 Gauss).
+     * @return Populated 3-sensor `PosSensorReading`.
+     */
     static constexpr PosSensorReading fromThreeSensors(uint16_t x1, uint16_t z1, uint16_t x2, uint16_t z2, uint16_t x3,
                                                        uint16_t z3)
     {
@@ -44,8 +64,13 @@ namespace PosSensorMath
     constexpr int32_t MICRO_GAUSS_PER_GAUSS = 1000000;
 
     /**
-     * @brief Byte size of the compact NVS LUT representation: 1-byte sensorCount header
-     *        followed by lutEntries * sensorCount packed MagAxisPair records (no unused slots).
+     * @brief Compute the byte size of the compact NVS LUT representation.
+     *
+     * Format: 1-byte sensorCount header followed by `lutEntries * sensorCount` packed `MagAxisPair` records.
+     *
+     * @param lutEntries Number of LUT entries (`RESERVOIR_VOLUME + 1`).
+     * @param sensorCount Number of collinear Hall sensors.
+     * @return Total packed byte size.
      */
     constexpr size_t packedLutByteSize(size_t lutEntries, size_t sensorCount)
     {
@@ -53,51 +78,85 @@ namespace PosSensorMath
     }
 
     /**
-     * @brief Validates sensorCount (1..MAX_SENSORS) and checks all active X/Z channels are <= SCALED_MAX.
+     * @brief Validate sensorCount (`1..MAX_SENSORS`) and check all active X/Z channels are `<= SCALED_MAX`.
+     *
+     * @param reading Candidate sensor reading to validate.
+     * @return True if valid, false otherwise.
      */
     bool isValidReading(const PosSensorReading &reading);
 
     /**
-     * @brief Converts a Zephyr sensor_value (val1 integer Gauss, val2 micro-Gauss)
-     *        into a 0..40000 scaled value with 0.1 Gauss resolution.
+     * @brief Convert a Zephyr `sensor_value` into a `0..40000` scaled value with 0.1 Gauss resolution.
+     *
+     * @param val1 Integer Gauss component (`sensor_value.val1`).
+     * @param val2 Fractional micro-Gauss component (`sensor_value.val2`).
+     * @return Clamped scaled magnetic value in `0..SCALED_MAX`.
      */
     uint16_t transformGaussToScaled(int32_t val1, int32_t val2);
 
     /**
-     * @brief Computes the squared 2*N-dimensional Euclidean distance between two scaled readings.
-     * @return Squared distance on success, or std::nullopt if sensor counts are invalid or mismatched.
+     * @brief Compute the squared 2*N-dimensional Euclidean distance between two scaled readings.
+     *
+     * @param a First scaled sensor reading.
+     * @param b Second scaled sensor reading.
+     * @return Squared distance on success, or `std::nullopt` if sensor counts are invalid or mismatched.
      */
     std::optional<float> sensorDistanceSquared(const PosSensorReading &a, const PosSensorReading &b);
 
     /**
-     * @brief Computes the 2*N-dimensional Euclidean distance between two scaled readings.
-     * @return Euclidean distance on success, or std::nullopt if sensor counts are invalid or mismatched.
+     * @brief Compute the 2*N-dimensional Euclidean distance between two scaled readings.
+     *
+     * @param a First scaled sensor reading.
+     * @param b Second scaled sensor reading.
+     * @return Euclidean distance on success, or `std::nullopt` if sensor counts are invalid or mismatched.
      */
     std::optional<float> sensorDistance(const PosSensorReading &a, const PosSensorReading &b);
 
     /**
-     * @brief Smooths interior LUT entries with a symmetric [0.3, 0.4, 0.3] kernel
-     *        while keeping endpoints unshifted. Returns false if invalid, mismatched sensor counts,
-     *        or any entry is all-zero.
+     * @brief Smooth interior LUT entries with a symmetric `[0.3, 0.4, 0.3]` kernel while keeping endpoints unshifted.
+     *
+     * @param lut Pointer to LUT array to smooth in place.
+     * @param size Number of entries in @p lut.
+     * @return True on success, or false if invalid, mismatched sensor counts, or any entry is all-zero.
      */
     bool smoothLUT(PosSensorReading *lut, size_t size);
 
     /**
-     * @brief Packs a validated LUT into a compact NVS buffer (1-byte sensorCount + active MagAxisPairs).
+     * @brief Pack a validated LUT into a compact NVS buffer (1-byte sensorCount + active `MagAxisPair`s).
+     *
+     * @param lut Pointer to source LUT entries.
+     * @param lutEntries Number of entries in @p lut.
+     * @param sensorCount Number of active sensors per entry.
+     * @param outBuf Destination byte buffer.
+     * @param outBufSize Capacity of @p outBuf in bytes.
+     * @return True if packed successfully, false on invalid inputs or insufficient buffer capacity.
      */
     bool packLUT(const PosSensorReading *lut, size_t lutEntries, uint8_t sensorCount, uint8_t *outBuf,
                  size_t outBufSize);
 
     /**
-     * @brief Unpacks and validates every entry of a compact NVS LUT buffer into lut[0..lutEntries-1].
+     * @brief Unpack and validate every entry of a compact NVS LUT buffer into `lut[0..lutEntries-1]`.
+     *
+     * @param inBuf Source byte buffer loaded from NVS.
+     * @param inBufSize Number of bytes in @p inBuf.
+     * @param expectedSensorCount Expected number of sensors configured in Devicetree.
+     * @param lut Destination LUT array.
+     * @param lutEntries Expected number of entries in @p lut.
+     * @return True if unpacked and validated successfully, false otherwise.
      */
     bool unpackLUT(const uint8_t *inBuf, size_t inBufSize, uint8_t expectedSensorCount, PosSensorReading *lut,
                    size_t lutEntries);
 
     /**
-     * @brief Estimates plunger position from an N-sensor LUT (N = 2 or 3) using nearest-point lookup
-     *        followed by clamped orthogonal projection onto adjacent LUT segments in soft-normalized
-     *        per-sensor 2D vector space f(b) = b / (||b|| + R0) for radial/thermal robustness.
+     * @brief Estimate plunger position from an N-sensor LUT using nearest-point lookup and clamped segment projection.
+     *
+     * Projects onto adjacent LUT segments in soft-normalized per-sensor 2D vector space `f(b) = b / (||b|| + R0)` for
+     * radial/thermal robustness.
+     *
+     * @param lut Pointer to calibrated LUT array.
+     * @param size Number of entries in @p lut.
+     * @param sample Live scaled sensor reading.
+     * @return Estimated plunger position in Units, or `std::nullopt` on invalid inputs.
      */
     std::optional<float> interpolateLUTPosition(const PosSensorReading *lut, size_t size,
                                                 const PosSensorReading &sample);

@@ -8,19 +8,34 @@
 #include <utility>
 #include <vector>
 
-// Base class for type erasure
+/**
+ * @brief Base type-erased interface for stored event listener callbacks.
+ */
 class ICallbackHolder
 {
 public:
+    /**
+     * @brief Virtual destructor.
+     */
     virtual ~ICallbackHolder() = default;
 };
 
+/**
+ * @brief Typed wrapper storing a listener callback for a specific event struct.
+ *
+ * @tparam Event Event struct type handled by this callback.
+ */
 template <typename Event> class CallbackHolder : public ICallbackHolder
 {
 public:
     using EventCallback = std::function<void(const Event &)>;
     EventCallback callback;
 
+    /**
+     * @brief Construct a CallbackHolder taking ownership of @p cb.
+     *
+     * @param cb Callable invoked when an @p Event is dispatched.
+     */
     explicit CallbackHolder(EventCallback cb) : callback(std::move(cb)) {}
 };
 

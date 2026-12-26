@@ -6,13 +6,35 @@
 #include <hmi/IHmiDevice.h>
 #include <pump/PumpService.h>
 
+/**
+ * @brief Service managing display and keypad HMI interactions via `EventDispatcher`.
+ */
 class HmiService : public IHmiCallback
 {
 public:
+    /**
+     * @brief Construct HmiService with the Kconfig-selected HMI device.
+     *
+     * @param dispatcher Event dispatcher used for inter-service communication.
+     */
     HmiService(EventDispatcher &dispatcher);
+
+    /**
+     * @brief Construct HmiService with an explicitly injected HMI device.
+     *
+     * @param dispatcher Event dispatcher used for inter-service communication.
+     * @param hmiDevice Concrete or mock HMI device implementation.
+     */
     HmiService(EventDispatcher &dispatcher, IHmiDevice &hmiDevice);
 
+    /**
+     * @brief Destroy the HmiService instance.
+     */
     ~HmiService();
+
+    /**
+     * @brief Start the HMI work queue, subscribe to events, and schedule device initialization.
+     */
     void init();
 
 protected:

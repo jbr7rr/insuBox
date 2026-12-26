@@ -38,12 +38,56 @@ struct BtPassKeyConfirmResponse
 class IBLECallback
 {
 public:
+    /**
+     * @brief Virtual destructor.
+     */
+    virtual ~IBLECallback() = default;
+
+    /**
+     * @brief Handle a completed BLE connection event.
+     *
+     * @param conn Zephyr Bluetooth connection handle.
+     * @param err HCI status code (0 on success).
+     */
     virtual void onConnected(struct bt_conn *conn, uint8_t err) = 0;
+
+    /**
+     * @brief Handle a BLE disconnection event.
+     *
+     * @param conn Zephyr Bluetooth connection handle.
+     * @param reason HCI disconnect reason code.
+     */
     virtual void onDisconnected(struct bt_conn *conn, uint8_t reason) = 0;
+
+    /**
+     * @brief Handle a BLE link security level change.
+     *
+     * @param conn Zephyr Bluetooth connection handle.
+     * @param level New Bluetooth security level.
+     * @param err Security error code (`BT_SECURITY_ERR_SUCCESS` on success).
+     */
     virtual void onSecurityChanged(struct bt_conn *conn, bt_security_t level, enum bt_security_err err) = 0;
 
+    /**
+     * @brief Handle a GATT attribute discovery result.
+     *
+     * @param conn Zephyr Bluetooth connection handle.
+     * @param attr Discovered GATT attribute, or `nullptr` when discovery ends.
+     * @param params Discovery parameters passed to `BLEComm::discover()`.
+     * @return `BT_GATT_ITER_CONTINUE` to continue discovery or `BT_GATT_ITER_STOP` to stop.
+     */
     virtual uint8_t onDiscover(struct bt_conn *conn, const struct bt_gatt_attr *attr,
                                struct bt_gatt_discover_params *params) = 0;
+
+    /**
+     * @brief Handle a GATT notification or indication payload.
+     *
+     * @param conn Zephyr Bluetooth connection handle.
+     * @param params Subscription parameters associated with the notification.
+     * @param data Pointer to the received payload, or `nullptr` if unsubscribed.
+     * @param length Length of the received payload in bytes.
+     * @return `BT_GATT_ITER_CONTINUE` to remain subscribed or `BT_GATT_ITER_STOP` to unsubscribe.
+     */
     virtual uint8_t onGattChanged(struct bt_conn *conn, struct bt_gatt_subscribe_params *params, const void *data,
                                   uint16_t length) = 0;
 };
@@ -54,31 +98,55 @@ struct BleConnection
     struct bt_conn *conn = nullptr;
 };
 
-/*
- * @brief BLEComm class
+/**
+ * @brief Singleton wrapper around the Zephyr BLE stack for C++ services.
  *
- * This class is responsible for handling the BLE communication.
- * It wraps the Zephyr BLE stack and provides the necessary functionality to C++ classes,
- * so multiple classes can connect to different BLE devices, without themselves having to
- * handle the static BLE callback functions.
- *
- * For now this class doesn't handle the pointers, it expects the user to handle the memory if needed.
- *
- * @note This class is a singleton as zephyr BLE stack requires static interface.
- * Using the callback structure of this class it is possible to handle multiple connections
- * from different non-static classes.
- *
+ * Bridges static Zephyr Bluetooth callbacks to instance-based `IBLECallback`
+ * handlers and publishes connection and pairing events over `EventDispatcher`.
+ * Callers retain ownership of passed `BleConnection` and GATT parameter structs.
  */
-
 class BLEComm
 {
 public:
+    /**
+     * @brief Initialize the Zephyr BLE stack, register callbacks, and start advertising.
+     *
+     * @param dispatcher Pointer to the central `EventDispatcher` used for BLE events.
+     */
     static void init(EventDispatcher *dispatcher);
+
+    /**
+     * @brief Initiate an outgoing BLE connection to a peer device.
+     *
+     * @param peer Peer Bluetooth LE address.
+     * @param connection Caller-owned connection context storing the callback and handle.
+     * @return 0 on success, or a negative Zephyr `errno` error code.
+     */
     static int connect(bt_addr_le_t &peer, BleConnection *connection);
+
+    /**
+     * @brief Disconnect an active BLE connection and clear its stored reference.
+     *
+     * @param connection Pointer to the `BleConnection` to disconnect.
+     */
     static void disconnect(BleConnection *connection);
 
-    // Maybe make this part of a BT gatt class ?
+    /**
+     * @brief Start GATT attribute discovery on an active BLE connection.
+     *
+     * @param connection Active BLE connection context.
+     * @param params Caller-owned Zephyr GATT discovery parameters.
+     * @return 0 on success, or a negative Zephyr `errno` error code.
+     */
     static int discover(BleConnection *connection, struct bt_gatt_discover_params *params);
+
+    /**
+     * @brief Subscribe to GATT notifications or indications on an active BLE connection.
+     *
+     * @param connection Active BLE connection context.
+     * @param params Caller-owned Zephyr GATT subscription parameters.
+     * @return 0 on success, or a negative Zephyr `errno` error code.
+     */
     static int subscribe(BleConnection *connection, struct bt_gatt_subscribe_params *params);
 
 private:

@@ -63,6 +63,11 @@ struct SafetyLimits
     float maxHourlyDeliveryUnits{20.0f};
     int64_t maxClockJumpSec{600};
 
+    /**
+     * @brief Validate that all runtime safety limits are finite and within compile-time hard ceilings.
+     *
+     * @return True if all fields are within valid bounds, false otherwise.
+     */
     bool isValid() const
     {
         if (!std::isfinite(maxSingleBolusUnits) || maxSingleBolusUnits <= 0.0f ||
@@ -101,6 +106,12 @@ struct BasalProfile
     std::array<BasalSegment, MAX_SEGMENTS> segments{};
     uint8_t segmentCount{0U};
 
+    /**
+     * @brief Validate that segments are non-empty, strictly ordered from minute 0, and within @p maxBasalRateUph.
+     *
+     * @param maxBasalRateUph Maximum permitted basal rate in U/h.
+     * @return True if the profile is valid, false otherwise.
+     */
     bool isValid(float maxBasalRateUph = SafetyLimits::HARD_MAX_BASAL_RATE_UPH) const
     {
         if (segmentCount == 0U || segmentCount > MAX_SEGMENTS)
