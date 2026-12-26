@@ -191,7 +191,7 @@ time_t BasalScheduler::nextBoundaryAfter(time_t timestamp) const
     return static_cast<time_t>(nextBoundary);
 }
 
-BasalTickResult BasalScheduler::tick(time_t now, float maxBasalRateUph)
+BasalTickResult BasalScheduler::tick(time_t now, float maxBasalRateUph, int64_t maxElapsedSec)
 {
     BasalTickResult result{};
     if (now <= 0 || !std::isfinite(maxBasalRateUph) || maxBasalRateUph < 0.0f)
@@ -233,11 +233,14 @@ BasalTickResult BasalScheduler::tick(time_t now, float maxBasalRateUph)
         return result;
     }
 
+    const int64_t integrationSec = (maxElapsedSec >= 0 && dt > maxElapsedSec) ? maxElapsedSec : dt;
+    const time_t integrationEnd = static_cast<time_t>(static_cast<int64_t>(mLastTickTimestamp) + integrationSec);
+
     time_t cursor = mLastTickTimestamp;
-    for (uint8_t iter = 0U; iter < MAX_SUBINTERVALS_PER_TICK && cursor < now; ++iter)
+    for (uint8_t iter = 0U; iter < MAX_SUBINTERVALS_PER_TICK && cursor < integrationEnd; ++iter)
     {
         const time_t boundary = nextBoundaryAfter(cursor);
-        const time_t subEnd = (boundary < now) ? boundary : now;
+        const time_t subEnd = (boundary < integrationEnd) ? boundary : integrationEnd;
         const int64_t subDt = static_cast<int64_t>(subEnd) - static_cast<int64_t>(cursor);
 
         const float rateUph = getEffectiveRateAt(cursor, maxBasalRateUph);
@@ -252,6 +255,12 @@ BasalTickResult BasalScheduler::tick(time_t now, float maxBasalRateUph)
             cancelTbr();
             result.tbrExpired = true;
         }
+    }
+
+    if (mTbr.active && now >= mTbr.endTimestamp)
+    {
+        cancelTbr();
+        result.tbrExpired = true;
     }
 
     mLastTickTimestamp = now;

@@ -845,6 +845,26 @@ TEST_F(PumpServiceTest, SmallForwardTimeCorrectionDoesNotOverDeliverBasal)
     mService.tickBasal();
 }
 
+TEST_F(PumpServiceTest, SubToleranceForwardTimeCorrectionBoundsBasalByUptime)
+{
+    // arrange: 4 U/h basal profile anchored at current time (60 s = 0.0667 U -> 0.05 U step; 90 s = 0.10 U)
+    makePumpReady(150.0f);
+    BasalProfile profile{};
+    profile.segmentCount = 1U;
+    profile.segments[0] = BasalSegment{0U, 4.0f};
+    dispatchAndFlush(BasalProfileUpdate{profile});
+    mService.tickBasal();
+
+    // act: advance uptime by 60 s and wall clock by +30 s (90 s wall delta, within 60 s drift tolerance)
+    mClock.advance(60);
+    mClock.jumpWallClock(30);
+    EXPECT_CALL(mMockDevice, onBolusRequest(::testing::FloatNear(0.05f, 1e-4f), mClock.now())).Times(1);
+    mService.tickBasal();
+
+    // assert: bounded to 60 s monotonic elapsed time (0.05 U delivered, not 0.10 U) and no clock jump latched
+    EXPECT_FALSE(mService.getSafetySupervisor().isClockJumpLatched());
+}
+
 TEST_F(PumpServiceTest, FirstCtsTimeSyncAfterIdleEpochTickDoesNotLockOutTherapy)
 {
     // arrange: fresh pump with empty history starts on unsynced 1970 RTC

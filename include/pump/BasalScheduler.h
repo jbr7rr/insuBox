@@ -53,6 +53,15 @@ public:
     void resetAnchor();
 
     /**
+     * @brief Return whether the scheduler currently has a valid tick anchor timestamp.
+     * @return true if anchored, false before first tick or after resetAnchor().
+     */
+    bool isAnchored() const
+    {
+        return mLastTickTimestamp > 0;
+    }
+
+    /**
      * @brief Return bounded undelivered basal units to the accumulator when delivery was deferred (e.g. PUMP_BUSY).
      */
     void refundUnits(float units, float maxCarryoverUnits = MAX_BUSY_CARRYOVER_UNITS);
@@ -77,11 +86,15 @@ public:
     }
 
     /**
-     * @brief Advance basal scheduler to `now`, clamping effective rate to `maxBasalRateUph`.
-     *
-     * Guarantees zero silent catch-up boluses after reboot, pause, or clock jump.
+     * @brief Advance basal scheduler to @p now, clamping effective rate to @p maxBasalRateUph.
+     * @param now Current UTC wall-clock timestamp in seconds.
+     * @param maxBasalRateUph Upper safety clamp in U/h.
+     * @param maxElapsedSec Optional monotonic uptime ceiling in seconds (negative = unbounded). Bounds accrued
+     * delivery time even when wall clock drifts forward within tolerance.
+     * @return BasalTickResult with quantized units to deliver, TBR expiration flag, and clock-jump flag.
      */
-    BasalTickResult tick(time_t now, float maxBasalRateUph = SafetyLimits::HARD_MAX_BASAL_RATE_UPH);
+    BasalTickResult tick(time_t now, float maxBasalRateUph = SafetyLimits::HARD_MAX_BASAL_RATE_UPH,
+                         int64_t maxElapsedSec = -1);
 
 private:
     static uint16_t minuteOfDayFromTimestamp(time_t timestamp);

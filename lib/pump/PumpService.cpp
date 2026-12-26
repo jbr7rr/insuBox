@@ -740,8 +740,16 @@ void PumpService::tickBasal()
         MutexGuard lock(mMutex);
         mSafetySupervisor.setUsbConnected(mUsbConnected.load(std::memory_order_acquire));
         now = mClock.now();
+        const int64_t nowUptime = mClock.uptimeSeconds();
         clockSync = syncPumpClockLocked(now);
-        tickResult = mBasalScheduler.tick(now, mSafetySupervisor.getLimits().maxBasalRateUph);
+        const int64_t maxElapsedSec = (mBasalScheduler.isAnchored() && mLastBasalUptimeSec >= 0)
+                                          ? std::max<int64_t>(0, nowUptime - mLastBasalUptimeSec)
+                                          : -1;
+        tickResult = mBasalScheduler.tick(now, mSafetySupervisor.getLimits().maxBasalRateUph, maxElapsedSec);
+        if (now > 0)
+        {
+            mLastBasalUptimeSec = nowUptime;
+        }
         if (tickResult.unitsToDeliver > 0.0f)
         {
             if (mStopGeneration.load(std::memory_order_acquire) != stopGeneration)
