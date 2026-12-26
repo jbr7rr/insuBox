@@ -66,6 +66,8 @@ private:
     bool mInitialized = false;
     bool mHasPublishedStatus = false;
     bool mHasPublishedUsb = false;
+    bool mLowAnnunciationActive = false;
+    bool mCriticalAnnunciationActive = false;
     BatteryStatus mLastStatus{};
 
     static IPowerDevice &getDefaultDevice();

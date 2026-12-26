@@ -79,7 +79,8 @@ private:
     PgCallback mPgCb = {};
     PollWork mPollWork = {};
     bool mInitialized = false;
-    bool mPgReady = false;
+    bool mPgInputReady = false;
+    bool mPgIrqReady = false;
     bool mStatReady = false;
     bool mAdcReady = false;
 
@@ -90,7 +91,8 @@ private:
 
     int readBatteryVoltageMv(uint16_t &voltageMv);
     int sampleAndNotify();
-    void schedulePoll(k_timeout_t delay);
+    void schedulePeriodicPoll(k_timeout_t delay);
+    void rescheduleIrqPoll(k_timeout_t delay);
 
     static void pollWorkHandler(struct k_work *work);
     static void pgIrqHandler(const struct device *port, struct gpio_callback *cb, gpio_port_pins_t pins);

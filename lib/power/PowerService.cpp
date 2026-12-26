@@ -98,21 +98,38 @@ void PowerService::onBatteryStatus(const BatteryStatus &status)
         }
         usbState = status.usbConnected;
 
-        if (status.level != prev.level)
+        if (status.level == BatteryLevel::LOW)
         {
-            if (status.level == BatteryLevel::LOW)
+            if (mCriticalAnnunciationActive)
             {
-                emitLowAnnunciation = (prev.level == BatteryLevel::NORMAL);
-                cancelCriticalAnnunciation = (prev.level == BatteryLevel::CRITICAL);
+                cancelCriticalAnnunciation = true;
+                mCriticalAnnunciationActive = false;
             }
-            else if (status.level == BatteryLevel::CRITICAL)
+            if (!mLowAnnunciationActive)
+            {
+                emitLowAnnunciation = true;
+                mLowAnnunciationActive = true;
+            }
+        }
+        else if (status.level == BatteryLevel::CRITICAL)
+        {
+            if (!mCriticalAnnunciationActive)
             {
                 emitCriticalAnnunciation = true;
+                mCriticalAnnunciationActive = true;
             }
-            else
+        }
+        else
+        {
+            if (mCriticalAnnunciationActive)
             {
-                cancelLowAnnunciation = (prev.level == BatteryLevel::LOW || prev.level == BatteryLevel::CRITICAL);
-                cancelCriticalAnnunciation = (prev.level == BatteryLevel::CRITICAL);
+                cancelCriticalAnnunciation = true;
+                mCriticalAnnunciationActive = false;
+            }
+            if (mLowAnnunciationActive)
+            {
+                cancelLowAnnunciation = true;
+                mLowAnnunciationActive = false;
             }
         }
 

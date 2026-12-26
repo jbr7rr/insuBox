@@ -1,4 +1,5 @@
 #include "InsuBoxPowerDevice.h"
+#include "mocks/MockGpio.h"
 #include <events/EventDispatcher.h>
 #include <power/IPowerDevice.h>
 #include <power/PowerService.h>
@@ -111,15 +112,190 @@ TEST(InsuBoxPowerDeviceTest, RejectsSingleSampleMotorDroopAndAppliesHysteresis)
     EXPECT_EQ(device.evaluateNextLevel(3200U), BatteryLevel::LOW);
     EXPECT_EQ(device.evaluateNextLevel(3200U), BatteryLevel::CRITICAL);
 
-    // Act — recover to 3400 mV (>= 3350 criticalClear, < 3550 lowClear) -> LOW
+    // Act — mixed recovery (3400, 3400, 3560 mV) must step only to LOW, never straight to NORMAL
     EXPECT_EQ(device.evaluateNextLevel(3400U), BatteryLevel::CRITICAL);
     EXPECT_EQ(device.evaluateNextLevel(3400U), BatteryLevel::CRITICAL);
-    EXPECT_EQ(device.evaluateNextLevel(3400U), BatteryLevel::LOW);
+    EXPECT_EQ(device.evaluateNextLevel(3560U), BatteryLevel::LOW);
 
-    // Act — recover to 3600 mV (>= 3550 lowClear) -> NORMAL
+    // Assert — returning to 3500 mV deadband stays LOW
+    EXPECT_EQ(device.evaluateNextLevel(3500U), BatteryLevel::LOW);
+
+    // Act — recover to 3600 mV (>= 3550 lowClear) requires 3 consecutive samples -> NORMAL
     EXPECT_EQ(device.evaluateNextLevel(3600U), BatteryLevel::LOW);
     EXPECT_EQ(device.evaluateNextLevel(3600U), BatteryLevel::LOW);
     EXPECT_EQ(device.evaluateNextLevel(3600U), BatteryLevel::NORMAL);
+}
+
+TEST(PowerService, DirectDropToCriticalThenRecoveryToLowRaisesBatteryLow)
+{
+    // Arrange
+    EventDispatcher dispatcher;
+    MockPowerDevice device;
+
+    std::vector<PumpAnnunciationStatus> annunciations;
+    dispatcher.subscribe<PumpAnnunciationStatus>(
+        [&](const PumpAnnunciationStatus &event) { annunciations.push_back(event); });
+
+    PowerService service(dispatcher, device);
+    ASSERT_EQ(service.init(), 0);
+
+    // Act — NORMAL -> CRITICAL -> LOW -> NORMAL
+    device.emitStatus({3100U, 1U, BatteryLevel::CRITICAL, ChargeState::DISCHARGING, false, true});
+    device.emitStatus({3400U, 8U, BatteryLevel::LOW, ChargeState::CHARGING, true, true});
+    device.emitStatus({3600U, 22U, BatteryLevel::NORMAL, ChargeState::CHARGING, true, true});
+
+    // Assert — BATTERY_EMPTY raised, then cancelled + BATTERY_LOW raised, then BATTERY_LOW cancelled
+    ASSERT_EQ(annunciations.size(), 4U);
+    EXPECT_EQ(annunciations[0].annunciation, AnnunciationType::BATTERY_EMPTY);
+    EXPECT_FALSE(annunciations[0].cancel);
+    EXPECT_EQ(annunciations[1].annunciation, AnnunciationType::BATTERY_LOW);
+    EXPECT_FALSE(annunciations[1].cancel);
+    EXPECT_EQ(annunciations[2].annunciation, AnnunciationType::BATTERY_EMPTY);
+    EXPECT_TRUE(annunciations[2].cancel);
+    EXPECT_EQ(annunciations[3].annunciation, AnnunciationType::BATTERY_LOW);
+    EXPECT_TRUE(annunciations[3].cancel);
+}
+
+namespace
+{
+    struct PowerGpioSim
+    {
+        int pgVal = 0;
+        int statVal = 0;
+        struct gpio_callback *pgCb = nullptr;
+    };
+
+    PowerGpioSim *sPowerGpioSim = nullptr;
+
+    int fakePowerGpioGetDt(const struct gpio_dt_spec *spec)
+    {
+        if (sPowerGpioSim == nullptr || spec == nullptr)
+        {
+            return -EINVAL;
+        }
+        return (spec->pin == 0U) ? sPowerGpioSim->pgVal : sPowerGpioSim->statVal;
+    }
+
+    void fakePowerGpioInitCb(struct gpio_callback *cb, gpio_callback_handler_t handler, gpio_port_pins_t mask)
+    {
+        if (cb != nullptr)
+        {
+            cb->handler = handler;
+            cb->pin_mask = mask;
+        }
+    }
+
+    int fakePowerGpioAddCb(const struct gpio_dt_spec *spec, struct gpio_callback *cb)
+    {
+        (void)spec;
+        if (sPowerGpioSim != nullptr)
+        {
+            sPowerGpioSim->pgCb = cb;
+        }
+        return 0;
+    }
+} // namespace
+
+TEST(InsuBoxPowerDeviceHwTest, IrqSetupFailureStillPollsPgAndReadErrorsFailClosed)
+{
+    // Arrange
+    MockPowerGpio mockGpio;
+    mockGpio.setup();
+    PowerGpioSim sim;
+    sim.pgVal = 1; // Cable connected
+    sim.statVal = 1;
+    sPowerGpioSim = &sim;
+
+    gpio_is_ready_dt_fake.return_val = true;
+    gpio_pin_configure_dt_fake.return_val = 0;
+    gpio_pin_interrupt_configure_dt_fake.return_val = -ENOTSUP; // IRQ setup fails
+    gpio_pin_get_dt_fake.custom_fake = fakePowerGpioGetDt;
+    gpio_init_callback_fake.custom_fake = fakePowerGpioInitCb;
+    gpio_add_callback_dt_fake.custom_fake = fakePowerGpioAddCb;
+
+    RecordingPowerCallback cb;
+    InsuBoxPowerDevice device(40U);
+
+    // Act — init succeeds despite IRQ failure and reports USB connected
+    ASSERT_EQ(device.init(cb), 0);
+    ASSERT_GE(cb.statuses.size(), 1U);
+    EXPECT_TRUE(cb.statuses.back().usbConnected);
+    EXPECT_EQ(cb.statuses.back().chargeState, ChargeState::CHARGING);
+
+    // Act — STAT read error preserves valid connected PG state
+    sim.statVal = -EIO;
+    k_msleep(70);
+    EXPECT_TRUE(cb.statuses.back().usbConnected);
+
+    // Act — PG read error fails closed (usbConnected stays true, FAULT)
+    sim.pgVal = -EIO;
+    sim.statVal = 0;
+    k_msleep(70);
+    EXPECT_TRUE(cb.statuses.back().usbConnected);
+    EXPECT_EQ(cb.statuses.back().chargeState, ChargeState::FAULT);
+
+    // Act — valid disconnected PG clears the interlock
+    sim.pgVal = 0;
+    k_msleep(70);
+    EXPECT_FALSE(cb.statuses.back().usbConnected);
+    EXPECT_EQ(cb.statuses.back().chargeState, ChargeState::DISCHARGING);
+
+    device.deinit();
+    sPowerGpioSim = nullptr;
+}
+
+TEST(InsuBoxPowerDeviceHwTest, MidSamplePgEdgeIsNotPostponedByPeriodicPollInterval)
+{
+    // Arrange — trigger PG edge inside the initial onBatteryStatus() callback while poll interval is 30 s.
+    MockPowerGpio mockGpio;
+    mockGpio.setup();
+    PowerGpioSim sim;
+    sim.pgVal = 0;
+    sim.statVal = 0;
+    sPowerGpioSim = &sim;
+
+    gpio_is_ready_dt_fake.return_val = true;
+    gpio_pin_configure_dt_fake.return_val = 0;
+    gpio_pin_interrupt_configure_dt_fake.return_val = 0;
+    gpio_pin_get_dt_fake.custom_fake = fakePowerGpioGetDt;
+    gpio_init_callback_fake.custom_fake = fakePowerGpioInitCb;
+    gpio_add_callback_dt_fake.custom_fake = fakePowerGpioAddCb;
+
+    class EdgeInjectingCallback final : public IPowerCallback
+    {
+    public:
+        PowerGpioSim &simRef;
+        std::vector<BatteryStatus> statuses;
+        bool edgeInjected = false;
+
+        explicit EdgeInjectingCallback(PowerGpioSim &simArg) : simRef(simArg) {}
+
+        void onBatteryStatus(const BatteryStatus &status) override
+        {
+            statuses.push_back(status);
+            if (!edgeInjected && simRef.pgCb != nullptr && simRef.pgCb->handler != nullptr)
+            {
+                edgeInjected = true;
+                simRef.pgVal = 1; // Cable attached mid-sample
+                simRef.pgCb->handler(nullptr, simRef.pgCb, BIT(0));
+            }
+        }
+    };
+
+    EdgeInjectingCallback cb(sim);
+    InsuBoxPowerDevice device(30000U); // 30 s periodic poll
+
+    // Act
+    ASSERT_EQ(device.init(cb), 0);
+    k_msleep(120); // Wait past 50 ms debounce, far shorter than 30 s periodic poll
+
+    // Assert — second sample ran after ~50 ms debounce and detected USB attached
+    ASSERT_GE(cb.statuses.size(), 2U);
+    EXPECT_FALSE(cb.statuses[0].usbConnected);
+    EXPECT_TRUE(cb.statuses[1].usbConnected);
+
+    device.deinit();
+    sPowerGpioSim = nullptr;
 }
 
 TEST(PowerService, DispatchesAndCancelsBatteryAnnunciationsOnLevelTransitions)

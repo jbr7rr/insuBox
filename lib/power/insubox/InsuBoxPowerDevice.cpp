@@ -138,7 +138,9 @@ BatteryLevel InsuBoxPowerDevice::evaluateNextLevel(uint16_t voltageMv)
             {
                 mRecoveryConsecutiveCount = 0U;
                 mLowConsecutiveCount = 0U;
-                mLastStatus.level = (voltageMv >= mThresholds.lowClearMv) ? BatteryLevel::NORMAL : BatteryLevel::LOW;
+                // Always step from CRITICAL to LOW first; returning to NORMAL requires
+                // `needed` consecutive samples >= lowClearMv.
+                mLastStatus.level = BatteryLevel::LOW;
             }
         }
         else
@@ -197,24 +199,29 @@ int InsuBoxPowerDevice::init(IPowerCallback &callback)
 #if DT_NODE_HAS_STATUS_OKAY(DT_ALIAS(chrg_pg))
     if (gpio_is_ready_dt(&sChrgPgPin))
     {
-        int err = gpio_pin_configure_dt(&sChrgPgPin, GPIO_INPUT);
-        if (err == 0)
+        const int cfgErr = gpio_pin_configure_dt(&sChrgPgPin, GPIO_INPUT);
+        if (cfgErr == 0)
         {
+            mPgInputReady = true;
             mPgCb.device = this;
             gpio_init_callback(&mPgCb.cb, pgIrqHandler, BIT(sChrgPgPin.pin));
-            err = gpio_add_callback_dt(&sChrgPgPin, &mPgCb.cb);
-        }
-        if (err == 0)
-        {
-            err = gpio_pin_interrupt_configure_dt(&sChrgPgPin, GPIO_INT_EDGE_BOTH);
-        }
-        if (err == 0)
-        {
-            mPgReady = true;
+            int irqErr = gpio_add_callback_dt(&sChrgPgPin, &mPgCb.cb);
+            if (irqErr == 0)
+            {
+                irqErr = gpio_pin_interrupt_configure_dt(&sChrgPgPin, GPIO_INT_EDGE_BOTH);
+            }
+            if (irqErr == 0)
+            {
+                mPgIrqReady = true;
+            }
+            else
+            {
+                LOG_WRN("Failed to configure CHRG_PG IRQ (falling back to polling): %d", irqErr);
+            }
         }
         else
         {
-            LOG_WRN("Failed to configure CHRG_PG GPIO/IRQ: %d", err);
+            LOG_WRN("Failed to configure CHRG_PG GPIO input: %d", cfgErr);
         }
     }
 #endif
@@ -250,8 +257,8 @@ int InsuBoxPowerDevice::init(IPowerCallback &callback)
 #endif
 
     mInitialized = true;
-    LOG_INF("InsuBoxPowerDevice initialized (pg=%d, stat=%d, adc=%d)", mPgReady ? 1 : 0, mStatReady ? 1 : 0,
-            mAdcReady ? 1 : 0);
+    LOG_INF("InsuBoxPowerDevice initialized (pgIn=%d, pgIrq=%d, stat=%d, adc=%d)", mPgInputReady ? 1 : 0,
+            mPgIrqReady ? 1 : 0, mStatReady ? 1 : 0, mAdcReady ? 1 : 0);
 
     const int sampleErr = sampleAndNotify();
     if (sampleErr != 0)
@@ -261,7 +268,7 @@ int InsuBoxPowerDevice::init(IPowerCallback &callback)
 
     if (mPollIntervalMs > 0U)
     {
-        schedulePoll(K_MSEC(mPollIntervalMs));
+        schedulePeriodicPoll(K_MSEC(mPollIntervalMs));
     }
     return 0;
 }
@@ -274,7 +281,7 @@ void InsuBoxPowerDevice::deinit()
     }
 
 #if DT_NODE_HAS_STATUS_OKAY(DT_ALIAS(chrg_pg))
-    if (mPgReady)
+    if (mPgIrqReady)
     {
         (void)gpio_pin_interrupt_configure_dt(&sChrgPgPin, GPIO_INT_DISABLE);
         (void)gpio_remove_callback_dt(&sChrgPgPin, &mPgCb.cb);
@@ -285,7 +292,8 @@ void InsuBoxPowerDevice::deinit()
     (void)k_work_cancel_delayable_sync(&mPollWork.work, &sync);
 
     mCallback = nullptr;
-    mPgReady = false;
+    mPgInputReady = false;
+    mPgIrqReady = false;
     mStatReady = false;
     mAdcReady = false;
     mInitialized = false;
@@ -348,35 +356,61 @@ int InsuBoxPowerDevice::sampleAndNotify()
     }
 
     bool powerGood = false;
+    bool pgValid = false;
     bool charging = false;
+    bool statValid = false;
 
 #if DT_NODE_HAS_STATUS_OKAY(DT_ALIAS(chrg_pg))
-    if (mPgReady)
+    if (mPgInputReady)
     {
         const int pgVal = gpio_pin_get_dt(&sChrgPgPin);
-        if (pgVal < 0)
+        if (pgVal >= 0)
         {
-            return pgVal;
+            powerGood = (pgVal > 0);
+            pgValid = true;
         }
-        powerGood = (pgVal > 0);
+        else
+        {
+            LOG_ERR("CHRG_PG read failed (%d); failing USB interlock closed", pgVal);
+        }
     }
+    else
+    {
+        LOG_ERR("CHRG_PG input not ready; failing USB interlock closed");
+    }
+#else
+    pgValid = true;
 #endif
 
 #if DT_NODE_HAS_STATUS_OKAY(DT_ALIAS(chrg_stat)) || DT_NODE_HAS_STATUS_OKAY(DT_ALIAS(chrg_stat1))
     if (mStatReady)
     {
         const int statVal = gpio_pin_get_dt(&sChrgStatPin);
-        if (statVal < 0)
+        if (statVal >= 0)
         {
-            return statVal;
+            charging = (statVal > 0);
+            statValid = true;
         }
-        charging = (statVal > 0);
+        else
+        {
+            LOG_WRN("CHRG_STAT read failed (%d); preserving CHRG_PG state", statVal);
+        }
     }
 #endif
 
     BatteryStatus status = mLastStatus;
-    status.chargeState = decodeChargeState(powerGood, charging);
-    status.usbConnected = powerGood;
+    if (!pgValid)
+    {
+        // Fail closed: keep delivery inhibited until a valid disconnected CHRG_PG reading arrives.
+        status.usbConnected = true;
+        status.chargeState = ChargeState::FAULT;
+    }
+    else
+    {
+        status.usbConnected = powerGood;
+        status.chargeState = statValid ? decodeChargeState(powerGood, charging)
+                                       : (powerGood ? ChargeState::CHARGING : ChargeState::DISCHARGING);
+    }
     status.batteryValid = false;
 
     if (HAS_BAT_ADC && mAdcReady)
@@ -401,7 +435,13 @@ int InsuBoxPowerDevice::sampleAndNotify()
     return 0;
 }
 
-void InsuBoxPowerDevice::schedulePoll(k_timeout_t delay)
+void InsuBoxPowerDevice::schedulePeriodicPoll(k_timeout_t delay)
+{
+    // Use schedule (not reschedule) so a shorter pending IRQ debounce deadline is never overwritten.
+    (void)k_work_schedule_for_queue(&mWorkQueue, &mPollWork.work, delay);
+}
+
+void InsuBoxPowerDevice::rescheduleIrqPoll(k_timeout_t delay)
 {
     (void)k_work_reschedule_for_queue(&mWorkQueue, &mPollWork.work, delay);
 }
@@ -420,7 +460,7 @@ void InsuBoxPowerDevice::pollWorkHandler(struct k_work *work)
     (void)pollWork->device->sampleAndNotify();
     if (pollWork->device->mPollIntervalMs > 0U)
     {
-        pollWork->device->schedulePoll(K_MSEC(pollWork->device->mPollIntervalMs));
+        pollWork->device->schedulePeriodicPoll(K_MSEC(pollWork->device->mPollIntervalMs));
     }
 }
 
@@ -435,6 +475,6 @@ void InsuBoxPowerDevice::pgIrqHandler(const struct device *port, struct gpio_cal
     PgCallback *wrapper = CONTAINER_OF(cb, PgCallback, cb);
     if (wrapper->device != nullptr)
     {
-        wrapper->device->schedulePoll(K_MSEC(USB_IRQ_DEBOUNCE_MS));
+        wrapper->device->rescheduleIrqPoll(K_MSEC(USB_IRQ_DEBOUNCE_MS));
     }
 }
