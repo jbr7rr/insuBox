@@ -12,26 +12,44 @@ DEFINE_FFF_GLOBALS;
 
 extern "C" {
 DECLARE_FAKE_VALUE_FUNC(int, ib_dfu_transport_enable);
+DECLARE_FAKE_VALUE_FUNC(int, ib_dfu_transport_disable);
 DEFINE_FAKE_VALUE_FUNC(int, ib_dfu_transport_enable);
+DEFINE_FAKE_VALUE_FUNC(int, ib_dfu_transport_disable);
 DEFINE_FAKE_VALUE_FUNC(bool, boot_is_img_confirmed);
 DEFINE_FAKE_VALUE_FUNC(int, boot_write_img_confirmed);
 }
 
 namespace
 {
+    EventDispatcher *gActiveDispatcherForFake = nullptr;
+
+#ifndef CONFIG_IB_DEBUG_USB_DFU_AUTO
+    int unplugDuringEnableFake()
+    {
+        if (gActiveDispatcherForFake != nullptr)
+        {
+            gActiveDispatcherForFake->dispatch<UsbConnectionStateChanged>({false});
+        }
+        return 0;
+    }
+#endif
+
     class DfuServiceTest : public ::testing::Test
     {
     protected:
         void SetUp() override
         {
             RESET_FAKE(ib_dfu_transport_enable);
+            RESET_FAKE(ib_dfu_transport_disable);
             RESET_FAKE(boot_is_img_confirmed);
             RESET_FAKE(boot_write_img_confirmed);
             FFF_RESET_HISTORY();
 
             ib_dfu_transport_enable_fake.return_val = 0;
+            ib_dfu_transport_disable_fake.return_val = 0;
             boot_is_img_confirmed_fake.return_val = false;
             boot_write_img_confirmed_fake.return_val = 0;
+            gActiveDispatcherForFake = nullptr;
 
             mEvents.clear();
             mStateRequests = 0U;
@@ -302,6 +320,68 @@ namespace
         // Assert
         EXPECT_EQ(rc, -EIO);
         EXPECT_FALSE(service.isUpdateModeActive());
+        ASSERT_EQ(mEvents.size(), 1U);
+        EXPECT_FALSE(mEvents[0].active);
+        EXPECT_TRUE(mEvents[0].rejected);
+    }
+
+    TEST_F(DfuServiceTest, UsbDisconnectEndsUpdateModeAndDisablesTransport)
+    {
+        // Arrange
+        DfuService service(mDispatcher);
+        ASSERT_EQ(service.init(), 0);
+        publishSafeIdleWithUsb();
+        ASSERT_EQ(service.enterUpdateMode(), 0);
+        ASSERT_TRUE(service.isUpdateModeActive());
+
+        // Act
+        mDispatcher.dispatch<UsbConnectionStateChanged>({false});
+
+        // Assert
+        EXPECT_FALSE(service.isUpdateModeActive());
+        EXPECT_EQ(ib_dfu_transport_disable_fake.call_count, 1U);
+        ASSERT_EQ(mEvents.size(), 2U);
+        EXPECT_FALSE(mEvents[1].active);
+        EXPECT_FALSE(mEvents[1].rejected);
+        EXPECT_EQ(service.enterUpdateMode(), -EBUSY);
+    }
+
+    TEST_F(DfuServiceTest, ActivePumpMotionEndsUpdateModeAndDisablesTransport)
+    {
+        // Arrange
+        DfuService service(mDispatcher);
+        ASSERT_EQ(service.init(), 0);
+        publishSafeIdleWithUsb();
+        ASSERT_EQ(service.enterUpdateMode(), 0);
+
+        // Act
+        PumpTherapySnapshot retracting{};
+        retracting.activeMode = PumpActiveMode::RETRACTING;
+        retracting.usbConnected = true;
+        mDispatcher.dispatch<PumpTherapySnapshot>(retracting);
+
+        // Assert
+        EXPECT_FALSE(service.isUpdateModeActive());
+        EXPECT_EQ(ib_dfu_transport_disable_fake.call_count, 1U);
+    }
+
+    TEST_F(DfuServiceTest, UnplugDuringTransportEnableImmediatelyDisablesAndRejects)
+    {
+        // Arrange
+        DfuService service(mDispatcher);
+        ASSERT_EQ(service.init(), 0);
+        publishSafeIdleWithUsb();
+        gActiveDispatcherForFake = &mDispatcher;
+        ib_dfu_transport_enable_fake.custom_fake = unplugDuringEnableFake;
+
+        // Act
+        const int rc = service.enterUpdateMode();
+
+        // Assert
+        EXPECT_EQ(rc, -EBUSY);
+        EXPECT_FALSE(service.isUpdateModeActive());
+        EXPECT_EQ(ib_dfu_transport_enable_fake.call_count, 1U);
+        EXPECT_EQ(ib_dfu_transport_disable_fake.call_count, 1U);
         ASSERT_EQ(mEvents.size(), 1U);
         EXPECT_FALSE(mEvents[0].active);
         EXPECT_TRUE(mEvents[0].rejected);

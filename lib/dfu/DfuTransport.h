@@ -12,6 +12,13 @@ extern "C" {
  */
 int ib_dfu_transport_enable(void);
 
+/**
+ * @brief Disable the USB-C MCUmgr CDC-ACM transport when leaving update mode.
+ *
+ * @return 0 on success, or a negative `errno` code on failure.
+ */
+int ib_dfu_transport_disable(void);
+
 #ifdef __cplusplus
 }
 #endif

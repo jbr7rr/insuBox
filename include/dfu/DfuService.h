@@ -59,7 +59,8 @@ public:
     bool isUpdateModeActive() const;
 
 private:
-    int enableTransport();
+    int enableTransport(bool enforceSafetyGate);
+    void exitUpdateModeIfActive();
     void onEnterUpdateModeRequest(const EnterUpdateModeRequest &request);
     void onPumpStatus(const PumpStatus &status);
     void onBolusProgress(const BolusProgressUpdate &update);

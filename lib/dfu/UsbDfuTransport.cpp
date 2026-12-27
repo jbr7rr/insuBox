@@ -121,6 +121,23 @@ extern "C" int ib_dfu_transport_enable(void)
     return 0;
 }
 
+extern "C" int ib_dfu_transport_disable(void)
+{
+    if (!gTransportInitialized)
+    {
+        return 0;
+    }
+
+    const int rc = usbd_disable(&insuboxDfuUsbd);
+    if (rc != 0 && rc != -EALREADY)
+    {
+        LOG_ERR("Failed to disable USB DFU device: %d", rc);
+        return rc;
+    }
+
+    return 0;
+}
+
 #else
 
 LOG_MODULE_REGISTER(ib_usb_dfu_transport, CONFIG_IB_DFU_LOG_LEVEL);
@@ -129,6 +146,11 @@ extern "C" int ib_dfu_transport_enable(void)
 {
     LOG_INF("USB DFU transport not present on this target");
     return -ENOTSUP;
+}
+
+extern "C" int ib_dfu_transport_disable(void)
+{
+    return 0;
 }
 
 #endif

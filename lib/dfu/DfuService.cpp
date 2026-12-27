@@ -44,7 +44,7 @@ int DfuService::init()
 
 #ifdef CONFIG_IB_DEBUG_USB_DFU_AUTO
     LOG_WRN("CONFIG_IB_DEBUG_USB_DFU_AUTO enabled (BENCH ONLY): starting USB-C DFU at boot");
-    return enableTransport();
+    return enableTransport(false);
 #else
     return 0;
 #endif
@@ -67,10 +67,10 @@ int DfuService::enterUpdateMode()
         }
     }
 
-    return enableTransport();
+    return enableTransport(true);
 }
 
-int DfuService::enableTransport()
+int DfuService::enableTransport(bool enforceSafetyGate)
 {
     const int rc = ib_dfu_transport_enable();
     if (rc != 0)
@@ -80,14 +80,52 @@ int DfuService::enableTransport()
         return rc;
     }
 
+    bool gateViolated = false;
     {
         utils::lock_guard<utils::mutex> lock(mMutex);
-        mUpdateModeActive = true;
+        if (enforceSafetyGate && (!mHasPumpState || mDeliveryActive || !mUsbConnected))
+        {
+            gateViolated = true;
+        }
+        else
+        {
+            mUpdateModeActive = true;
+        }
+    }
+
+    if (gateViolated)
+    {
+        LOG_WRN("USB-C unplugged or pump motion started during DFU enable; disabling transport");
+        (void)ib_dfu_transport_disable();
+        mDispatcher.dispatch<UpdateModeStatusEvent>({false, true});
+        return -EBUSY;
     }
 
     LOG_INF("USB-C firmware update mode enabled");
     mDispatcher.dispatch<UpdateModeStatusEvent>({true, false});
     return 0;
+}
+
+void DfuService::exitUpdateModeIfActive()
+{
+#ifndef CONFIG_IB_DEBUG_USB_DFU_AUTO
+    bool wasActive = false;
+    {
+        utils::lock_guard<utils::mutex> lock(mMutex);
+        if (mUpdateModeActive)
+        {
+            mUpdateModeActive = false;
+            wasActive = true;
+        }
+    }
+
+    if (wasActive)
+    {
+        LOG_INF("Ending USB-C firmware update mode and disabling transport");
+        (void)ib_dfu_transport_disable();
+        mDispatcher.dispatch<UpdateModeStatusEvent>({false, false});
+    }
+#endif
 }
 
 int DfuService::confirmBootImage(bool systemHealthy)
@@ -130,31 +168,59 @@ void DfuService::onEnterUpdateModeRequest(const EnterUpdateModeRequest &request)
 
 void DfuService::onPumpStatus(const PumpStatus &status)
 {
-    utils::lock_guard<utils::mutex> lock(mMutex);
-    if (status.operationalState.has_value())
+    bool shouldExit = false;
     {
-        const OperationalState op = status.operationalState.value();
-        mDeliveryActive = (op == OperationalState::PRIMING || op == OperationalState::PREPARING);
+        utils::lock_guard<utils::mutex> lock(mMutex);
+        if (status.operationalState.has_value())
+        {
+            const OperationalState op = status.operationalState.value();
+            mDeliveryActive = (op == OperationalState::PRIMING || op == OperationalState::PREPARING);
+            shouldExit = mDeliveryActive;
+        }
+    }
+    if (shouldExit)
+    {
+        exitUpdateModeIfActive();
     }
 }
 
 void DfuService::onBolusProgress(const BolusProgressUpdate &update)
 {
-    utils::lock_guard<utils::mutex> lock(mMutex);
-    mDeliveryActive = !update.completed;
+    {
+        utils::lock_guard<utils::mutex> lock(mMutex);
+        mDeliveryActive = !update.completed;
+    }
+    if (!update.completed)
+    {
+        exitUpdateModeIfActive();
+    }
 }
 
 void DfuService::onPumpTherapySnapshot(const PumpTherapySnapshot &snapshot)
 {
-    utils::lock_guard<utils::mutex> lock(mMutex);
-    mHasPumpState = true;
-    mUsbConnected = snapshot.usbConnected;
-    mDeliveryActive =
-        (snapshot.activeMode != PumpActiveMode::IDLE && snapshot.activeMode != PumpActiveMode::FAULT_LOCKOUT);
+    bool shouldExit = false;
+    {
+        utils::lock_guard<utils::mutex> lock(mMutex);
+        mHasPumpState = true;
+        mUsbConnected = snapshot.usbConnected;
+        mDeliveryActive =
+            (snapshot.activeMode != PumpActiveMode::IDLE && snapshot.activeMode != PumpActiveMode::FAULT_LOCKOUT);
+        shouldExit = (!mUsbConnected || mDeliveryActive);
+    }
+    if (shouldExit)
+    {
+        exitUpdateModeIfActive();
+    }
 }
 
 void DfuService::onUsbConnectionStateChanged(const UsbConnectionStateChanged &event)
 {
-    utils::lock_guard<utils::mutex> lock(mMutex);
-    mUsbConnected = event.connected;
+    {
+        utils::lock_guard<utils::mutex> lock(mMutex);
+        mUsbConnected = event.connected;
+    }
+    if (!event.connected)
+    {
+        exitUpdateModeIfActive();
+    }
 }

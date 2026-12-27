@@ -106,6 +106,16 @@ public:
         return mLedger;
     }
 
+    /**
+     * @brief Return whether `PumpService::init()` encountered a storage/ledger initialization failure.
+     *
+     * @return True if `DeliveryLedger::init()` failed during startup, false otherwise.
+     */
+    bool hasInitFailure() const
+    {
+        return mInitFailed.load();
+    }
+
 protected:
     static constexpr size_t COMMAND_QUEUE_DEPTH = 8U;
 
@@ -203,6 +213,7 @@ private:
     alignas(4) uint8_t mCommandQueueBuf[COMMAND_QUEUE_DEPTH * sizeof(ServiceCommand)]{};
     std::atomic<uint32_t> mStopGeneration{0U};
     std::atomic<bool> mUsbConnected{false};
+    std::atomic<bool> mInitFailed{false};
     int64_t mLastBasalUptimeSec{-1};
 
     static IPumpDevice &getPumpDevice(IPumpDeviceCallback &pumpDeviceCallback);

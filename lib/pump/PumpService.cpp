@@ -283,6 +283,8 @@ void PumpService::init()
         syncStateFromLedgerLocked();
     }
 
+    mInitFailed.store(initFailed);
+
     if (initFailed)
     {
         mDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::SYSTEM_ISSUE, false});
