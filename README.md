@@ -17,6 +17,7 @@ Embedded firmware for the **InsuBox** open-source Artificial Pancreas System (AP
 
 - [Firmware Architecture](doc/architecture.md) — peer-service `EventDispatcher` design, two-tier safety core, and board targets
 - [Firmware Roadmap](doc/roadmap.md) — criticality-first phased development plan
+- [USB-C Firmware Updates](doc/usb_dfu.md) — MCUboot dual-slot signing, HMI-gated USB-C MCUmgr, and `dfu-util` recovery
 - [BLE Interface Specification](doc/ble_interface_spec.md) — Bluetooth SIG IDS/CTS/DIS/BAS + custom IDAS & Settings services
 - [Software Test Plan](doc/test_plan.md) — IEC 62304-aligned unit testing, coverage targets, and CI gates
 - [Contributing Guide](CONTRIBUTING.md) — coding rules, AI contribution policy, and PR checklist
@@ -55,6 +56,9 @@ west twister -T tests -p native_sim/native/64 --coverage --coverage-tool gcovr -
 ```bash
 # Native simulator (local development)
 west build -d build_native -b native_sim/native/64 app -- -DOVERLAY_CONFIG="boards/native_sim.conf"
+
+# Hardware target (v0.3 — BM20C / nRF54LM20A with MCUboot dual-slot sysbuild)
+west build -d build_v03 -b insubox_v0_3/nrf54lm20a/cpuapp --sysbuild app -- -DOVERLAY_CONFIG="hw_insubox.conf"
 
 # Hardware target (interim rev_zero bench rig — ESP32-S3)
 west build -b insubox_rev_zero/esp32s3/procpu --sysbuild app -- -DOVERLAY_CONFIG="hw_insubox.conf"
