@@ -8,6 +8,7 @@ project(tst)
 set(SOURCES
     src/main.cpp
     tst_HmiService.cpp
+    tst_BasalScheduleDraft.cpp
 )
 
 target_sources(app PRIVATE ${SOURCES})

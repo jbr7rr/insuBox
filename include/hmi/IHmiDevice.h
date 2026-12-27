@@ -46,6 +46,27 @@ public:
     virtual void primeRequest() = 0;
 
     /**
+     * @brief Request starting or replacing a temporary basal rate (TBR).
+     *
+     * @param rateUph Requested temporary basal rate in U/h.
+     * @param durationMinutes Requested duration in minutes (1..1440).
+     * @param timestamp Unix timestamp of the request.
+     */
+    virtual void tempBasalRequest(float rateUph, uint16_t durationMinutes, time_t timestamp) = 0;
+
+    /**
+     * @brief Request cancelling the active temporary basal rate.
+     */
+    virtual void cancelTempBasalRequest() = 0;
+
+    /**
+     * @brief Request saving an updated 24-hour basal schedule profile.
+     *
+     * @param profile Validated basal profile to persist and activate.
+     */
+    virtual void basalProfileUpdateRequest(const BasalProfile &profile) = 0;
+
+    /**
      * @brief Acknowledge a latched clock jump after reviewing pump time.
      */
     virtual void clockJumpAcknowledgeRequest() = 0;

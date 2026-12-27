@@ -13,9 +13,11 @@
 namespace hmi_ui
 {
     class AlarmOverlay;
+    class BasalEditorScreen;
     class BolusScreen;
     class HoldConfirmScreen;
     class MainScreen;
+    class TbrScreen;
 }
 
 /**
@@ -97,6 +99,8 @@ private:
     hmi_ui::BolusScreen &mBolusScreen;
     hmi_ui::HoldConfirmScreen &mHoldConfirmScreen;
     hmi_ui::AlarmOverlay &mAlarmOverlay;
+    hmi_ui::TbrScreen &mTbrScreen;
+    hmi_ui::BasalEditorScreen &mBasalEditorScreen;
 
     const struct device *mDisplayDevice;
     const struct device *mKeypadDevice;
@@ -112,6 +116,9 @@ private:
     void showOcclusionClearConfirmScreen();
     void showHardwareClearConfirmScreen();
     void showMenu();
+    void showTherapyMenu();
+    void showTbrScreen();
+    void showBasalEditorScreen();
     void showReservoirChangeMenu();
     void showAlarmsRecoveryMenu();
     void refreshNotifications();
@@ -135,6 +142,8 @@ private:
     static hmi_ui::BolusScreen &createBolusScreenInstance();
     static hmi_ui::HoldConfirmScreen &createHoldConfirmScreenInstance();
     static hmi_ui::AlarmOverlay &createAlarmOverlayInstance();
+    static hmi_ui::TbrScreen &createTbrScreenInstance();
+    static hmi_ui::BasalEditorScreen &createBasalEditorScreenInstance();
 };
 
 #endif // CONFIG_IB_HMI_INSUBOX

@@ -592,3 +592,38 @@ TEST_F(HmiServiceTest, reconcilePumpState_Should_PreservePersistedReservoirEmpty
     EXPECT_TRUE(mHmiService.getState().hasAnnunciation(AnnunciationType::RESERVOIR_EMPTY));
     EXPECT_TRUE(mHmiService.getState().isBolusBlocked());
 }
+
+TEST_F(HmiServiceTest, therapyCallbacks_Should_DispatchTempBasalAndProfileEvents)
+{
+    // Arrange
+    std::vector<TempBasalRequest> tbrRequests;
+    int cancelTbrCount = 0;
+    std::vector<BasalProfileUpdate> profileUpdates;
+    mEventDispatcher.subscribe<TempBasalRequest>([&](const TempBasalRequest &req) { tbrRequests.push_back(req); });
+    mEventDispatcher.subscribe<CancelTempBasal>([&](const CancelTempBasal &) { ++cancelTbrCount; });
+    mEventDispatcher.subscribe<BasalProfileUpdate>(
+        [&](const BasalProfileUpdate &upd) { profileUpdates.push_back(upd); });
+
+    BasalProfile profile{};
+    profile.segmentCount = 2U;
+    profile.segments[0] = BasalSegment{0U, 0.65f};
+    profile.segments[1] = BasalSegment{360U, 0.90f};
+
+    // Act
+    auto &cb = static_cast<IHmiCallback &>(mHmiService);
+    cb.tempBasalRequest(1.50f, 90U, 1700000100);
+    cb.cancelTempBasalRequest();
+    cb.basalProfileUpdateRequest(profile);
+
+    // Assert
+    ASSERT_EQ(tbrRequests.size(), 1U);
+    EXPECT_FLOAT_EQ(tbrRequests[0].rateUph, 1.50f);
+    EXPECT_EQ(tbrRequests[0].durationMinutes, 90U);
+    EXPECT_EQ(tbrRequests[0].timestamp, 1700000100);
+    EXPECT_EQ(cancelTbrCount, 1);
+    ASSERT_EQ(profileUpdates.size(), 1U);
+    EXPECT_EQ(profileUpdates[0].profile.segmentCount, 2U);
+    EXPECT_FLOAT_EQ(profileUpdates[0].profile.segments[0].rateUph, 0.65f);
+    EXPECT_EQ(profileUpdates[0].profile.segments[1].startMinuteOfDay, 360U);
+    EXPECT_FLOAT_EQ(profileUpdates[0].profile.segments[1].rateUph, 0.90f);
+}
