@@ -124,18 +124,24 @@ void HmiService::subscribeEvents()
     ok = mDispatcher.subscribe<BolusProgressUpdate>([this](const BolusProgressUpdate &update) {
         {
             utils::lock_guard lock(mStateMutex);
-            mState.hasBolusProgress = true;
-            mState.bolusProgress = update;
-            if (update.completed && update.deliveredAmount > 0.0f)
+            if (update.kind == DeliveryKind::BOLUS)
             {
-                mState.hasLastBolus = true;
-                mState.lastBolusUnits = update.deliveredAmount;
-                mState.lastBolusTimestamp =
-                    (update.deliveredTimestamp > 0) ? update.deliveredTimestamp : update.requestedTimestamp;
+                mState.hasBolusProgress = true;
+                mState.bolusProgress = update;
+                if (update.completed && update.deliveredAmount > 0.0f)
+                {
+                    mState.hasLastBolus = true;
+                    mState.lastBolusUnits = update.deliveredAmount;
+                    mState.lastBolusTimestamp =
+                        (update.deliveredTimestamp > 0) ? update.deliveredTimestamp : update.requestedTimestamp;
+                }
             }
         }
-        k_work_submit_to_queue(&mWorkQueue, &mBolusProgressUpdateTask.work);
-        k_work_submit_to_queue(&mWorkQueue, &mStateUpdateTask.work);
+        if (update.kind == DeliveryKind::BOLUS)
+        {
+            k_work_submit_to_queue(&mWorkQueue, &mBolusProgressUpdateTask.work);
+            k_work_submit_to_queue(&mWorkQueue, &mStateUpdateTask.work);
+        }
     }) && ok;
 
     ok = mDispatcher.subscribe<PumpTherapySnapshot>([this](const PumpTherapySnapshot &snapshot) {

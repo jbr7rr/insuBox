@@ -151,11 +151,31 @@ TEST_F(HmiServiceTest, annunciationsAndRejections_Should_TrackActiveList)
 TEST_F(HmiServiceTest, completedBolusProgress_Should_RecordLastBolus)
 {
     // Arrange
-    BolusProgressUpdate progress{3.0f, 1700000000, 3.0f, 1700000060, true};
+    BolusProgressUpdate progress{3.0f, 1700000000, 3.0f, 1700000060, true, DeliveryKind::BOLUS};
     EXPECT_CALL(mMockHmiDevice, onBolusProgressUpdate(_)).Times(1);
 
     // Act
     mEventDispatcher.dispatch(progress);
+    mHmiService.flushWork();
+    const HmiState state = mHmiService.getState();
+
+    // Assert
+    EXPECT_TRUE(state.hasLastBolus);
+    EXPECT_FLOAT_EQ(state.lastBolusUnits, 3.0f);
+    EXPECT_EQ(state.lastBolusTimestamp, 1700000060);
+}
+
+TEST_F(HmiServiceTest, completedBasalMicroBolus_Should_NotOverwriteLastUserBolus)
+{
+    // Arrange
+    BolusProgressUpdate userBolus{3.0f, 1700000000, 3.0f, 1700000060, true, DeliveryKind::BOLUS};
+    BolusProgressUpdate basalTick{0.05f, 1700000300, 0.05f, 1700000305, true, DeliveryKind::BASAL};
+    EXPECT_CALL(mMockHmiDevice, onBolusProgressUpdate(_)).Times(1);
+
+    // Act
+    mEventDispatcher.dispatch(userBolus);
+    mHmiService.flushWork();
+    mEventDispatcher.dispatch(basalTick);
     mHmiService.flushWork();
     const HmiState state = mHmiService.getState();
 

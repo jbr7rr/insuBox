@@ -43,11 +43,12 @@ struct PrimeRequest
 
 struct BolusProgressUpdate
 {
-    float requestedAmount;
-    time_t requestedTimestamp;
-    float deliveredAmount;
-    time_t deliveredTimestamp;
-    bool completed;
+    float requestedAmount{0.0f};
+    time_t requestedTimestamp{0};
+    float deliveredAmount{0.0f};
+    time_t deliveredTimestamp{0};
+    bool completed{false};
+    DeliveryKind kind{DeliveryKind::BOLUS};
 };
 
 struct TempBasalRequest

@@ -456,6 +456,10 @@ void PumpService::handleBolusRequest(const BolusRequest &request, uint32_t stopG
     }
 
     dispatchClockSyncEvents(clockSync, false);
+    if (clockSync.jumpLatched || clockSync.tbrCanceled)
+    {
+        publishTherapySnapshot();
+    }
 
     if (canceledBeforeStart)
     {
@@ -934,12 +938,14 @@ void PumpService::bolusProgressUpdate(const BolusProgressUpdate &update)
             static_cast<long long>(update.deliveredTimestamp));
 
     ClockSyncSideEffects clockSync{};
+    BolusProgressUpdate enriched = update;
     {
         utils::lock_guard lock(mMutex);
         const time_t effectiveTs = (update.deliveredTimestamp > 0) ? update.deliveredTimestamp : mClock.now();
         clockSync = syncPumpClockLocked(effectiveTs);
         if (mLedger.hasPendingReconciliation())
         {
+            enriched.kind = mLedger.getInFlightDelivery().kind;
             if (update.completed)
             {
                 const bool aborted = (update.deliveredAmount + 1e-4f) < update.requestedAmount;
@@ -955,15 +961,23 @@ void PumpService::bolusProgressUpdate(const BolusProgressUpdate &update)
                 (void)mLedger.updateInFlightDelivery(update.deliveredAmount, effectiveTs);
             }
         }
-        else if (update.completed && (mSafetySupervisor.getActiveMode() == PumpActiveMode::DELIVERING_BOLUS ||
-                                      mSafetySupervisor.getActiveMode() == PumpActiveMode::DELIVERING_BASAL))
+        else if (mSafetySupervisor.getActiveMode() == PumpActiveMode::DELIVERING_BASAL)
         {
+            enriched.kind = DeliveryKind::BASAL;
+            if (update.completed)
+            {
+                mSafetySupervisor.setActiveMode(PumpActiveMode::IDLE);
+            }
+        }
+        else if (update.completed && mSafetySupervisor.getActiveMode() == PumpActiveMode::DELIVERING_BOLUS)
+        {
+            enriched.kind = DeliveryKind::BOLUS;
             mSafetySupervisor.setActiveMode(PumpActiveMode::IDLE);
         }
     }
 
     dispatchClockSyncEvents(clockSync, true);
-    mDispatcher.dispatch<BolusProgressUpdate>(update);
+    mDispatcher.dispatch<BolusProgressUpdate>(enriched);
     if (update.completed)
     {
         publishTherapySnapshot();

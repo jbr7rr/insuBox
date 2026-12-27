@@ -1,5 +1,6 @@
 #include <MainScreen.h>
 #include <UiTheme.h>
+#include <WakeKeyFilter.h>
 #include <array>
 #include <cstdio>
 #include <cstdlib>
@@ -642,4 +643,99 @@ TEST_F(MainScreenVfbTest, lockout_Should_LeaveOnlyMenuAndAllowStopDuringSmb)
     EXPECT_EQ(lv_obj_send_event(primary, LV_EVENT_CLICKED, nullptr), LV_RESULT_OK);
     EXPECT_EQ(actions.stops, 1);
     EXPECT_EQ(actions.boluses, 0);
+}
+
+TEST_F(MainScreenVfbTest, wakeKeyFilter_Should_ConsumeAllThreeKeysAndRepeatsWithoutMovingFocusOffStop)
+{
+    // Arrange — real LVGL encoder input device with Stop focused during priming
+    struct SimInput
+    {
+        hmi_ui::WakeKeyFilter filter{};
+        bool displayOn{false};
+        lv_indev_state_t state{LV_INDEV_STATE_RELEASED};
+        uint32_t key{0U};
+        int16_t encDiff{0};
+    } sim{};
+
+    lv_indev_t *indev = lv_indev_create();
+    ASSERT_NE(indev, nullptr);
+    lv_indev_set_type(indev, LV_INDEV_TYPE_ENCODER);
+    lv_indev_set_group(indev, sGroup);
+    lv_indev_set_user_data(indev, &sim);
+    lv_indev_set_read_cb(indev, [](lv_indev_t *dev, lv_indev_data_t *data) {
+        auto *s = static_cast<SimInput *>(lv_indev_get_user_data(dev));
+        data->state = s->state;
+        data->key = s->key;
+        data->enc_diff = s->encDiff;
+        bool shouldWake = false;
+        (void)s->filter.filter(*data, s->displayOn, shouldWake);
+        if (shouldWake)
+        {
+            s->displayOn = true;
+        }
+    });
+
+    lv_obj_clean(lv_screen_active());
+    int stops = 0;
+    int menus = 0;
+    struct ActionCounts
+    {
+        int *stops;
+        int *menus;
+    } counts{&stops, &menus};
+    hmi_ui::MainScreenCallbacks callbacks{};
+    callbacks.userData = &counts;
+    callbacks.onStop = [](void *d) { ++(*static_cast<ActionCounts *>(d)->stops); };
+    callbacks.onMenu = [](void *d) { ++(*static_cast<ActionCounts *>(d)->menus); };
+    mScreen.create(lv_screen_active(), callbacks);
+
+    auto state = makeBaseState();
+    state.pump.activeMode = PumpActiveMode::PRIMING;
+    mScreen.update(state);
+    auto *stopBtn = lv_group_get_focused(sGroup);
+    ASSERT_NE(stopBtn, nullptr);
+    EXPECT_STREQ(lv_label_get_text(lv_obj_get_child(stopBtn, 0)), "Stop");
+
+    // Act & Assert — wake with LEFT, RIGHT, and ENTER (including held repeats before release)
+    for (uint32_t wakeKey :
+         {static_cast<uint32_t>(LV_KEY_LEFT), static_cast<uint32_t>(LV_KEY_RIGHT), static_cast<uint32_t>(LV_KEY_ENTER)})
+    {
+        sim.displayOn = false;
+        sim.state = LV_INDEV_STATE_PRESSED;
+        sim.key = wakeKey;
+        sim.encDiff = (wakeKey == LV_KEY_LEFT) ? -1 : ((wakeKey == LV_KEY_RIGHT) ? 1 : 0);
+
+        // Initial wake press
+        lv_indev_read(indev);
+        EXPECT_TRUE(sim.displayOn);
+        EXPECT_EQ(lv_group_get_focused(sGroup), stopBtn);
+        EXPECT_EQ(stops, 0);
+        EXPECT_EQ(menus, 0);
+
+        // Held repeat before release must also be swallowed
+        lv_indev_read(indev);
+        EXPECT_EQ(lv_group_get_focused(sGroup), stopBtn);
+        EXPECT_EQ(stops, 0);
+        EXPECT_EQ(menus, 0);
+
+        // Release
+        sim.state = LV_INDEV_STATE_RELEASED;
+        sim.key = 0U;
+        sim.encDiff = 0;
+        lv_indev_read(indev);
+        EXPECT_EQ(lv_group_get_focused(sGroup), stopBtn);
+        EXPECT_EQ(stops, 0);
+        EXPECT_EQ(menus, 0);
+    }
+
+    // After release, a deliberate Enter press clicks Stop
+    sim.state = LV_INDEV_STATE_PRESSED;
+    sim.key = LV_KEY_ENTER;
+    lv_indev_read(indev);
+    sim.state = LV_INDEV_STATE_RELEASED;
+    lv_indev_read(indev);
+    EXPECT_EQ(stops, 1);
+    EXPECT_EQ(menus, 0);
+
+    lv_indev_delete(indev);
 }

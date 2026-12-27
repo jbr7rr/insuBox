@@ -58,7 +58,6 @@ private:
     };
     PairingScreenEntry mPairingScreens[CONFIG_IB_BT_MAX_CLIENT_CONNECTIONS];
     bool mDisplayOn = true;
-    bool mSwallowNextClick = false;
     bool mOnMainScreen = false;
     HmiState mState{};
 
@@ -66,7 +65,7 @@ private:
     {
         lv_obj_t *popup = nullptr;
         lv_group_t *popupGroup = nullptr;
-        lv_obj_t *mainScreenLabel = nullptr;
+        bool hiddenForCurrentBolus = false;
         BolusProgressUpdate currentUpdate{};
     } mBolusUi;
 
@@ -78,6 +77,7 @@ private:
     const struct device *mDisplayDevice;
     const struct device *mKeypadDevice;
     lv_indev_t *mInputDevice = nullptr;
+    lv_indev_read_cb_t mOrigInputReadCb = nullptr;
 
     void showMainScreen();
     void showBolusScreen();
@@ -94,6 +94,7 @@ private:
     void displayUpdateTask();
     void setDisplayPower(bool on);
     void setBacklight(bool on);
+    void handleInputRead(lv_indev_t *indev, lv_indev_data_t *data);
 
     static Buzzer &createBuzzerInstance();
     static hmi_ui::MainScreen &createMainScreenInstance();

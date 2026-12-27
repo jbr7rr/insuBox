@@ -16,6 +16,7 @@
 #include "buzzer/Tunes.h"
 #include "ui/MainScreen.h"
 #include "ui/UiTheme.h"
+#include "ui/WakeKeyFilter.h"
 
 #define LOG_LEVEL LOG_LEVEL_DBG
 #include <zephyr/logging/log.h>
@@ -27,6 +28,8 @@ namespace
 #if DT_NODE_HAS_STATUS_OKAY(DT_ALIAS(pwm_backlight))
     const struct pwm_dt_spec sBacklightPwm = PWM_DT_SPEC_GET(DT_ALIAS(pwm_backlight));
 #endif
+    InsuBoxHmiDevice *sWakeFilterDevice = nullptr;
+    hmi_ui::WakeKeyFilter sWakeFilter{};
 } // namespace
 
 InsuBoxHmiDevice::InsuBoxHmiDevice(IHmiCallback &hmiCallback, k_work_q &workQueue)
@@ -78,37 +81,31 @@ void InsuBoxHmiDevice::init()
     lv_indev_set_type(mInputDevice, LV_INDEV_TYPE_ENCODER);
     lv_indev_set_group(mInputDevice, keypad);
 
-    lv_indev_add_event_cb(
-        mInputDevice,
-        [](lv_event_t *e) {
-            auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
-            if (device == nullptr)
+    // Wrap the Zephyr keypad read callback so wake presses on any key (Up, Down, Enter)
+    // are consumed before LVGL encoder navigation or click dispatch.
+    mOrigInputReadCb = lv_indev_get_read_cb(mInputDevice);
+    sWakeFilterDevice = this;
+    sWakeFilter.reset();
+    if (mOrigInputReadCb != nullptr)
+    {
+        lv_indev_set_read_cb(mInputDevice, [](lv_indev_t *indev, lv_indev_data_t *data) {
+            if (sWakeFilterDevice != nullptr)
             {
-                return;
+                sWakeFilterDevice->handleInputRead(indev, data);
             }
-            if (!device->mDisplayOn)
-            {
-                device->setDisplayPower(true);
-                device->mSwallowNextClick = true;
-                lv_indev_wait_release(device->mInputDevice);
-                lv_event_stop_processing(e);
-                return;
-            }
-            device->mBuzzer.playTune(hmiTuneKeyClick, 0.6f);
-        },
-        LV_EVENT_PRESSED, this);
+        });
+    }
 
     lv_indev_add_event_cb(
         mInputDevice,
         [](lv_event_t *e) {
             auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
-            if (device != nullptr && device->mSwallowNextClick)
+            if (device != nullptr && device->mDisplayOn)
             {
-                device->mSwallowNextClick = false;
-                lv_event_stop_processing(e);
+                device->mBuzzer.playTune(hmiTuneKeyClick, 0.6f);
             }
         },
-        LV_EVENT_CLICKED, this);
+        LV_EVENT_PRESSED, this);
 
     lv_theme_t *theme = lv_theme_default_init(lv_disp_get_default(), lv_palette_main(LV_PALETTE_PURPLE),
                                               lv_palette_main(LV_PALETTE_CYAN), true, LV_FONT_DEFAULT);
@@ -132,9 +129,23 @@ void InsuBoxHmiDevice::onUserBtPairingRequest(struct bt_conn *conn, uint32_t pas
     if (pairingScreenEntry == nullptr)
     {
         LOG_ERR("Failed to store pairing screen");
+        lv_obj_del(cont);
         mHmiCallback.userBtPairingResponse(conn, false);
         return;
     }
+
+    lv_obj_add_event_cb(
+        cont,
+        [](lv_event_t *e) {
+            auto *entry = static_cast<PairingScreenEntry *>(lv_event_get_user_data(e));
+            if (entry != nullptr)
+            {
+                entry->device = nullptr;
+                entry->conn = nullptr;
+                entry->screen = nullptr;
+            }
+        },
+        LV_EVENT_DELETE, pairingScreenEntry);
 
     lv_obj_set_size(cont, 260, 70);
     lv_obj_set_style_bg_color(cont, black_color, LV_PART_MAIN);
@@ -170,10 +181,12 @@ void InsuBoxHmiDevice::onUserBtPairingRequest(struct bt_conn *conn, uint32_t pas
         acceptBtn,
         [](lv_event_t *e) {
             PairingScreenEntry *entry = static_cast<PairingScreenEntry *>(lv_event_get_user_data(e));
-            if (entry)
+            if (entry != nullptr && entry->device != nullptr)
             {
-                entry->device->mHmiCallback.userBtPairingResponse(entry->conn, true);
-                entry->device->removePairingScreen(entry->conn);
+                InsuBoxHmiDevice *device = entry->device;
+                bt_conn *targetConn = entry->conn;
+                device->mHmiCallback.userBtPairingResponse(targetConn, true);
+                device->removePairingScreen(targetConn);
             }
             else
             {
@@ -187,10 +200,12 @@ void InsuBoxHmiDevice::onUserBtPairingRequest(struct bt_conn *conn, uint32_t pas
         rejectBtn,
         [](lv_event_t *e) {
             PairingScreenEntry *entry = static_cast<PairingScreenEntry *>(lv_event_get_user_data(e));
-            if (entry)
+            if (entry != nullptr && entry->device != nullptr)
             {
-                entry->device->mHmiCallback.userBtPairingResponse(entry->conn, false);
-                entry->device->removePairingScreen(entry->conn);
+                InsuBoxHmiDevice *device = entry->device;
+                bt_conn *targetConn = entry->conn;
+                device->mHmiCallback.userBtPairingResponse(targetConn, false);
+                device->removePairingScreen(targetConn);
             }
             else
             {
@@ -226,69 +241,50 @@ void InsuBoxHmiDevice::onStateUpdated(const HmiState &state)
 
 void InsuBoxHmiDevice::onBolusProgressUpdate(BolusProgressUpdate &update)
 {
+    if (update.kind == DeliveryKind::BASAL || update.requestedAmount <= 0.0f)
+    {
+        return;
+    }
+
     mBolusUi.currentUpdate = update;
-
-    if (update.requestedAmount == 0.0f)
-    {
-        return;
-    }
-
-    if (mBolusUi.popup == nullptr && mBolusUi.mainScreenLabel == nullptr)
-    {
-        if (update.completed)
-        {
-            return;
-        }
-        createBolusProgressPopup();
-        return;
-    }
 
     if (update.completed)
     {
-        if (mBolusUi.popup)
+        mBolusUi.hiddenForCurrentBolus = false;
+        if (mBolusUi.popup != nullptr)
         {
             // Only play tune when popup is active
             mBuzzer.playTune(hmiTuneSuccess, 0.6f);
             closeBolusProgressPopup();
         }
-        if (mBolusUi.mainScreenLabel)
-        {
-            lv_label_set_text(mBolusUi.mainScreenLabel, "Bolus completed");
-            mBolusUi.mainScreenLabel = nullptr;
-        }
+        return;
     }
-    else
-    {
-        if (mBolusUi.popup)
-        {
-            LOG_DBG("Updating bolus progress popup");
-            lv_obj_t *progressBar = lv_obj_get_child(mBolusUi.popup, 0);
-            uint32_t progress = static_cast<uint32_t>(update.deliveredAmount * 100.0f / update.requestedAmount);
-            lv_bar_set_value(progressBar, progress, LV_ANIM_ON);
 
-            char progressText[50];
-            snprintf(progressText, sizeof(progressText), "%.2fU / %.2fU", static_cast<double>(update.deliveredAmount),
-                     static_cast<double>(update.requestedAmount));
-            LOG_DBG("Bolus progress: %s", progressText);
-            lv_label_set_text(lv_obj_get_child(mBolusUi.popup, 1), progressText);
-            lv_disp_trig_activity(nullptr);
-        }
-        if (mBolusUi.mainScreenLabel)
+    if (mBolusUi.popup == nullptr)
+    {
+        if (!mBolusUi.hiddenForCurrentBolus)
         {
-            LOG_DBG("Updating main screen label");
-            char progressText[50];
-            snprintf(progressText, sizeof(progressText), "%.2fU / %.2fU", static_cast<double>(update.deliveredAmount),
-                     static_cast<double>(update.requestedAmount));
-            LOG_DBG("Bolus progress: %s", progressText);
-            lv_label_set_text(mBolusUi.mainScreenLabel, progressText);
+            createBolusProgressPopup();
         }
+        return;
     }
+
+    LOG_DBG("Updating bolus progress popup");
+    lv_obj_t *progressBar = lv_obj_get_child(mBolusUi.popup, 0);
+    uint32_t progress = static_cast<uint32_t>(update.deliveredAmount * 100.0f / update.requestedAmount);
+    lv_bar_set_value(progressBar, progress, LV_ANIM_ON);
+
+    char progressText[50];
+    snprintf(progressText, sizeof(progressText), "%.2fU / %.2fU", static_cast<double>(update.deliveredAmount),
+             static_cast<double>(update.requestedAmount));
+    LOG_DBG("Bolus progress: %s", progressText);
+    lv_label_set_text(lv_obj_get_child(mBolusUi.popup, 1), progressText);
+    lv_disp_trig_activity(nullptr);
 }
 
 void InsuBoxHmiDevice::showMainScreen()
 {
     closeBolusProgressPopup();
-    mBolusUi.mainScreenLabel = nullptr;
     mMainScreen.reset();
     lv_obj_clean(lv_screen_active());
     mOnMainScreen = true;
@@ -617,21 +613,10 @@ void InsuBoxHmiDevice::createBolusProgressPopup()
         hideBtn,
         [](lv_event_t *e) {
             auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
-            device->closeBolusProgressPopup();
-            lv_obj_t *mainScreenLabel = lv_obj_get_child(lv_screen_active(), 0);
-            if (mainScreenLabel)
+            if (device != nullptr)
             {
-                device->mBolusUi.mainScreenLabel = mainScreenLabel;
-                char progressText[50];
-                snprintf(progressText, sizeof(progressText), "%.2fU / %.2fU",
-                         static_cast<double>(device->mBolusUi.currentUpdate.deliveredAmount),
-                         static_cast<double>(device->mBolusUi.currentUpdate.requestedAmount));
-                LOG_DBG("Bolus progress: %s", progressText);
-                lv_label_set_text(mainScreenLabel, progressText);
-            }
-            else
-            {
-                LOG_ERR("Failed to get main screen label");
+                device->mBolusUi.hiddenForCurrentBolus = true;
+                device->closeBolusProgressPopup();
             }
         },
         LV_EVENT_CLICKED, this);
@@ -690,15 +675,31 @@ void InsuBoxHmiDevice::removePairingScreen(bt_conn *conn)
     {
         if (entry.conn == conn)
         {
-            if (entry.screen)
-            {
-                lv_obj_del(entry.screen);
-            }
+            lv_obj_t *screen = entry.screen;
             entry.device = nullptr;
             entry.conn = nullptr;
             entry.screen = nullptr;
+            if (screen != nullptr)
+            {
+                lv_obj_del(screen);
+            }
             return;
         }
+    }
+}
+
+void InsuBoxHmiDevice::handleInputRead(lv_indev_t *indev, lv_indev_data_t *data)
+{
+    if (mOrigInputReadCb == nullptr || data == nullptr)
+    {
+        return;
+    }
+    mOrigInputReadCb(indev, data);
+    bool shouldWake = false;
+    (void)sWakeFilter.filter(*data, mDisplayOn, shouldWake);
+    if (shouldWake)
+    {
+        setDisplayPower(true);
     }
 }
 
