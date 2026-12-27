@@ -2,6 +2,7 @@
 #define SHELL_SERVICE_H
 
 #include <ble/BLEComm.h>
+#include <dfu/DfuServiceMessages.h>
 #include <events/EventDispatcher.h>
 #include <pump/PumpServiceMessages.h>
 #include <zephyr/kernel.h>

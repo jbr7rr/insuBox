@@ -1,0 +1,136 @@
+#include <dfu/DfuService.h>
+
+#include "DfuTransport.h"
+
+#include <cerrno>
+#include <zephyr/logging/log.h>
+#ifdef CONFIG_BOOTLOADER_MCUBOOT
+#include <zephyr/dfu/mcuboot.h>
+#endif
+
+LOG_MODULE_REGISTER(ib_dfu_service, CONFIG_IB_DFU_LOG_LEVEL);
+
+DfuService::DfuService(EventDispatcher &dispatcher) : mDispatcher(dispatcher) {}
+
+int DfuService::init()
+{
+    {
+        utils::lock_guard<utils::mutex> lock(mMutex);
+        if (mInitialized)
+        {
+            return 0;
+        }
+        mInitialized = true;
+    }
+
+    const bool subEnter = mDispatcher.subscribe<EnterUpdateModeRequest>(
+        [this](const EnterUpdateModeRequest &request) { onEnterUpdateModeRequest(request); });
+    const bool subPumpStatus =
+        mDispatcher.subscribe<PumpStatus>([this](const PumpStatus &status) { onPumpStatus(status); });
+    const bool subBolus = mDispatcher.subscribe<BolusProgressUpdate>(
+        [this](const BolusProgressUpdate &update) { onBolusProgress(update); });
+    const bool subSnapshot = mDispatcher.subscribe<PumpTherapySnapshot>(
+        [this](const PumpTherapySnapshot &snapshot) { onPumpTherapySnapshot(snapshot); });
+
+    if (!subEnter || !subPumpStatus || !subBolus || !subSnapshot)
+    {
+        LOG_ERR("Failed to subscribe DfuService to system events");
+        return -ENOMEM;
+    }
+
+#ifdef CONFIG_IB_DEBUG_USB_DFU_AUTO
+    LOG_WRN("CONFIG_IB_DEBUG_USB_DFU_AUTO enabled (BENCH ONLY): starting USB-C DFU at boot");
+    return enterUpdateMode();
+#else
+    return 0;
+#endif
+}
+
+int DfuService::enterUpdateMode()
+{
+    {
+        utils::lock_guard<utils::mutex> lock(mMutex);
+        if (mUpdateModeActive)
+        {
+            return 0;
+        }
+        if (mDeliveryActive)
+        {
+            LOG_WRN("Refusing USB-C update mode while insulin delivery is active");
+            mDispatcher.dispatch<UpdateModeStatusEvent>({false, true});
+            return -EBUSY;
+        }
+    }
+
+    const int rc = ib_dfu_transport_enable();
+    if (rc != 0)
+    {
+        LOG_ERR("Failed to enable USB-C DFU transport: %d", rc);
+        mDispatcher.dispatch<UpdateModeStatusEvent>({false, true});
+        return rc;
+    }
+
+    {
+        utils::lock_guard<utils::mutex> lock(mMutex);
+        mUpdateModeActive = true;
+    }
+
+    LOG_INF("USB-C firmware update mode enabled");
+    mDispatcher.dispatch<UpdateModeStatusEvent>({true, false});
+    return 0;
+}
+
+int DfuService::confirmBootImage()
+{
+#ifdef CONFIG_BOOTLOADER_MCUBOOT
+    if (boot_is_img_confirmed())
+    {
+        return 0;
+    }
+
+    const int rc = boot_write_img_confirmed();
+    if (rc != 0)
+    {
+        LOG_ERR("Failed to confirm MCUboot image: %d", rc);
+        return rc;
+    }
+
+    LOG_INF("Confirmed running MCUboot image");
+#endif
+    return 0;
+}
+
+bool DfuService::isUpdateModeActive() const
+{
+    utils::lock_guard<utils::mutex> lock(mMutex);
+    return mUpdateModeActive;
+}
+
+void DfuService::onEnterUpdateModeRequest(const EnterUpdateModeRequest &request)
+{
+    (void)request;
+    (void)enterUpdateMode();
+}
+
+void DfuService::onPumpStatus(const PumpStatus &status)
+{
+    utils::lock_guard<utils::mutex> lock(mMutex);
+    if (status.operationalState.has_value())
+    {
+        const OperationalState op = status.operationalState.value();
+        mDeliveryActive = (op == OperationalState::PRIMING || op == OperationalState::PREPARING);
+    }
+}
+
+void DfuService::onBolusProgress(const BolusProgressUpdate &update)
+{
+    utils::lock_guard<utils::mutex> lock(mMutex);
+    mDeliveryActive = !update.completed;
+}
+
+void DfuService::onPumpTherapySnapshot(const PumpTherapySnapshot &snapshot)
+{
+    utils::lock_guard<utils::mutex> lock(mMutex);
+    mDeliveryActive =
+        (snapshot.activeMode != PumpActiveMode::IDLE && snapshot.activeMode != PumpActiveMode::FAULT_LOCKOUT);
+}
