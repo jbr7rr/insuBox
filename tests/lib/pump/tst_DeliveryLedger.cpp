@@ -662,3 +662,48 @@ TEST(DeliveryLedgerTest, StorageFaultResetPreservesHealthyPersistedFaultsAndRese
     ASSERT_EQ(corruptFaults.resetCorruptedState(1700006000), 0);
     EXPECT_EQ(corruptFaults.getLatchedFaults(), FaultLockoutFlags::NONE);
 }
+
+TEST(DeliveryLedgerTest, UpgradesV1LimitsAndPreservesV1HistoryAndInFlightDelivery)
+{
+    // Arrange — create a valid ledger with recent bolus + active in-flight delivery (v1 keys)
+    InMemoryStorage storage;
+    const time_t t0 = 1700000000;
+    {
+        DeliveryLedger v1Ledger(storage);
+        ASSERT_EQ(v1Ledger.init(), 0);
+        ASSERT_EQ(v1Ledger.beginDelivery(DeliveryKind::BOLUS, 4.0f, 150.0f, t0), 0);
+        ASSERT_EQ(v1Ledger.commitDelivery(4.0f, 146.0f, false, t0 + 5), 0);
+        ASSERT_EQ(v1Ledger.beginDelivery(DeliveryKind::BOLUS, 3.0f, 146.0f, t0 + 60), 0);
+    }
+
+    // Overwrite "limits" with a legacy v1 SafetyLimits blob (without lowReservoirWarningUnits)
+    struct LegacyLimitsV1
+    {
+        float maxSingleBolusUnits;
+        float maxBasalRateUph;
+        float maxHourlyDeliveryUnits;
+        int64_t maxClockJumpSec;
+    };
+    struct LegacyBlobV1
+    {
+        uint32_t magic;
+        uint16_t version;
+        uint16_t reserved;
+        LegacyLimitsV1 payload;
+    };
+    const LegacyBlobV1 legacyLimits{0x49424C32U, 1U, 0U, {8.0f, 3.5f, 16.0f, 300}};
+    ASSERT_EQ(storage.write("limits", &legacyLimits, sizeof(legacyLimits)), 0);
+
+    // Act — boot upgraded firmware
+    DeliveryLedger upgraded(storage);
+    ASSERT_EQ(upgraded.init(), 0);
+
+    // Assert — v1 limits migrated with default 20 U low-reservoir warning; history & in-flight intact
+    EXPECT_FLOAT_EQ(upgraded.getSafetyLimits().maxSingleBolusUnits, 8.0f);
+    EXPECT_FLOAT_EQ(upgraded.getSafetyLimits().maxBasalRateUph, 3.5f);
+    EXPECT_FLOAT_EQ(upgraded.getSafetyLimits().maxHourlyDeliveryUnits, 16.0f);
+    EXPECT_EQ(upgraded.getSafetyLimits().maxClockJumpSec, 300);
+    EXPECT_FLOAT_EQ(upgraded.getSafetyLimits().lowReservoirWarningUnits, 20.0f);
+    EXPECT_TRUE(upgraded.hasPendingReconciliation());
+    EXPECT_NEAR(upgraded.getDeliveredWithinWindow(t0 + 120, 3600), 7.0f, 1e-3f);
+}

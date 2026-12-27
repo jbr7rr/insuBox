@@ -13,7 +13,9 @@ LOG_MODULE_REGISTER(ib_delivery_ledger);
 namespace
 {
     constexpr uint32_t LEDGER_MAGIC = 0x49424C32U; // "IBL2"
-    constexpr uint16_t LEDGER_VERSION = 2U;        // Bump whenever any persisted struct layout changes
+    constexpr uint16_t LEDGER_VERSION = 1U;        // Base version for unchanged keys
+    constexpr uint16_t LIMITS_VERSION_V1 = 1U;     // Legacy SafetyLimits (without lowReservoirWarningUnits)
+    constexpr uint16_t LIMITS_VERSION_V2 = 2U;     // Current SafetyLimits (with lowReservoirWarningUnits)
     constexpr float HALL_DISCREPANCY_TOLERANCE_U = 0.05f;
 
     constexpr char KEY_LIMITS[] = "limits";
@@ -36,6 +38,14 @@ namespace
     struct FaultLockoutBlob
     {
         uint8_t latchedFaultMask{FaultLockoutFlags::NONE};
+    };
+
+    struct SafetyLimitsV1
+    {
+        float maxSingleBolusUnits{15.0f};
+        float maxBasalRateUph{5.0f};
+        float maxHourlyDeliveryUnits{20.0f};
+        int64_t maxClockJumpSec{600};
     };
 
     enum class BlobStatus : uint8_t
@@ -76,7 +86,7 @@ namespace
 
     template <typename T>
     int writeVersionedToScratch(IStorage &storage, uint8_t *scratch, size_t scratchSize, const char *key,
-                                const T &payload)
+                                const T &payload, uint16_t version = LEDGER_VERSION)
     {
         if (key == nullptr || key[0] == '\0' || scratch == nullptr || sizeof(VersionedBlob<T>) > scratchSize)
         {
@@ -84,10 +94,59 @@ namespace
         }
         auto *blob = reinterpret_cast<VersionedBlob<T> *>(scratch);
         blob->magic = LEDGER_MAGIC;
-        blob->version = LEDGER_VERSION;
+        blob->version = version;
         blob->reserved = 0U;
         blob->payload = payload;
         return storage.write(key, blob, sizeof(VersionedBlob<T>));
+    }
+
+    BlobStatus readLimitsWithMigration(IStorage &storage, uint8_t *scratch, size_t scratchSize, SafetyLimits &outLimits,
+                                       bool &migrated)
+    {
+        migrated = false;
+        if (scratch == nullptr || sizeof(VersionedBlob<SafetyLimits>) > scratchSize)
+        {
+            return BlobStatus::ERROR;
+        }
+        size_t actualLen = 0U;
+        const int rc = storage.read(KEY_LIMITS, scratch, scratchSize, actualLen);
+        if (rc == -ENOENT)
+        {
+            return BlobStatus::NOT_FOUND;
+        }
+        if (rc != 0)
+        {
+            LOG_ERR("Storage read failed for key %s (rc=%d len=%zu)", KEY_LIMITS, rc, actualLen);
+            return BlobStatus::ERROR;
+        }
+
+        if (actualLen == sizeof(VersionedBlob<SafetyLimits>))
+        {
+            const auto *v2 = reinterpret_cast<const VersionedBlob<SafetyLimits> *>(scratch);
+            if (v2->magic == LEDGER_MAGIC && v2->version == LIMITS_VERSION_V2)
+            {
+                outLimits = v2->payload;
+                return BlobStatus::OK;
+            }
+        }
+        if (actualLen == sizeof(VersionedBlob<SafetyLimitsV1>))
+        {
+            const auto *v1 = reinterpret_cast<const VersionedBlob<SafetyLimitsV1> *>(scratch);
+            if (v1->magic == LEDGER_MAGIC && v1->version == LIMITS_VERSION_V1)
+            {
+                SafetyLimits upgraded{};
+                upgraded.maxSingleBolusUnits = v1->payload.maxSingleBolusUnits;
+                upgraded.maxBasalRateUph = v1->payload.maxBasalRateUph;
+                upgraded.maxHourlyDeliveryUnits = v1->payload.maxHourlyDeliveryUnits;
+                upgraded.maxClockJumpSec = v1->payload.maxClockJumpSec;
+                outLimits = upgraded;
+                migrated = true;
+                return BlobStatus::OK;
+            }
+        }
+
+        LOG_ERR("Corrupted or incompatible limits blob (len=%zu)", actualLen);
+        return BlobStatus::ERROR;
     }
 
     template <typename T>
@@ -156,11 +215,17 @@ int DeliveryLedger::loadAllState()
     mBasalProfileClampedOnInit = false;
 
     SafetyLimits loadedLimits{};
+    bool limitsMigrated = false;
     const BlobStatus limStatus =
-        readVersionedFromScratch(mStorage, mScratch, sizeof(mScratch), KEY_LIMITS, loadedLimits);
+        readLimitsWithMigration(mStorage, mScratch, sizeof(mScratch), loadedLimits, limitsMigrated);
     if (limStatus == BlobStatus::OK && loadedLimits.isValid())
     {
         mLimits = loadedLimits;
+        if (limitsMigrated)
+        {
+            LOG_WRN("Migrated v1 SafetyLimits to v2 with default lowReservoirWarningUnits");
+            (void)writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), KEY_LIMITS, mLimits, LIMITS_VERSION_V2);
+        }
     }
     else if (limStatus != BlobStatus::NOT_FOUND)
     {
@@ -338,7 +403,8 @@ int DeliveryLedger::resetCorruptedState(time_t now)
     if ((mCorruptKeysMask & CORRUPT_LIMITS) != 0U)
     {
         mLimits = SafetyLimits{};
-        firstErr = writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), KEY_LIMITS, mLimits);
+        firstErr =
+            writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), KEY_LIMITS, mLimits, LIMITS_VERSION_V2);
     }
 
     if ((mCorruptKeysMask & CORRUPT_BASAL) != 0U)
@@ -773,7 +839,7 @@ int DeliveryLedger::saveSafetyLimits(const SafetyLimits &limits)
         return -EINVAL;
     }
 
-    const int rc = writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), KEY_LIMITS, limits);
+    const int rc = writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), KEY_LIMITS, limits, LIMITS_VERSION_V2);
     if (rc != 0)
     {
         return rc;

@@ -65,11 +65,12 @@ AlarmAudioAction AlarmAudioManager::onAlarmRaised(AnnunciationType type, int64_t
     const int existingIdx = findIndex(type);
     if (existingIdx >= 0)
     {
-        TrackedAlarm &entry = mAlarms[static_cast<size_t>(existingIdx)];
-        entry.acknowledged = false;
-        entry.snoozeUntilUptimeSec = 0;
+        // Preserve acknowledgement/snooze state for an already-active alarm (e.g., repeated
+        // rejections on basal ticks during an ongoing lockout); only a cleared-and-re-raised
+        // alarm restarts immediate audio.
+        return action;
     }
-    else if (mCount < MAX_TRACKED_ALARMS)
+    if (mCount < MAX_TRACKED_ALARMS)
     {
         mAlarms[mCount] = TrackedAlarm{type, tier, false, 0};
         ++mCount;

@@ -15,6 +15,7 @@ struct PumpStatus
     std::optional<SFloat> reservoirLevel;
     std::optional<bool> reservoirAttached;
     std::optional<bool> primed;
+    std::optional<bool> retractCompleted;
 };
 
 struct PumpAnnunciationStatus

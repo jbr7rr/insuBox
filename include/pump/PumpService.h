@@ -206,9 +206,12 @@ private:
     void handleHmiAudioRequest(const HmiAudioRequest &req);
     void handleClearPersistedFault(uint8_t faultFlag, AnnunciationType annunciation);
     void handlePumpFault(const PumpFaultEvent &faultEvent);
+    void handlePendingHardwareFaults();
+    void handleAnnunciationAudio(const PumpAnnunciationStatus &status);
+    void syncPendingHardwareFaultsLocked();
     void emitAnnunciation(AnnunciationType type, bool cancel);
     void executeAudioAction(const AlarmAudioAction &action, bool keepAudioTickerRunning);
-    void evaluateReservoirBoundsLocked(bool &hitEmpty, bool &lowChanged, bool &lowNow);
+    void evaluateReservoirBoundsLocked(bool &hitEmpty, bool &lowChanged, bool &lowNow, bool &storageError);
     PumpTherapySnapshot buildTherapySnapshotLocked() const;
     void publishTherapySnapshot();
     ClockSyncSideEffects syncPumpClockLocked(time_t now);
@@ -232,15 +235,19 @@ private:
     AlarmAudioManager mAlarmAudio;
     CommandWorkContainer mCommandWork{};
     CommandWorkContainer mUsbWork{};
+    CommandWorkContainer mFaultWork{};
     BasalWorkContainer mBasalWork{};
     BasalWorkContainer mAudioWork{};
     struct k_msgq mCommandQueue{};
     alignas(4) uint8_t mCommandQueueBuf[COMMAND_QUEUE_DEPTH * sizeof(ServiceCommand)]{};
     std::atomic<uint32_t> mStopGeneration{0U};
     std::atomic<bool> mUsbConnected{false};
+    std::atomic<uint8_t> mPendingHardwareFaultMask{FaultLockoutFlags::NONE};
     int64_t mLastBasalUptimeSec{-1};
     bool mLowReservoirActive{false};
     bool mRetractedSinceEmpty{false};
+    bool mUsbSystemIssueActive{false};
+    bool mFaultPersistDirty{false};
     float mPrimeStartReservoirUnits{0.0f};
 
     static IPumpDevice &getPumpDevice(IPumpDeviceCallback &pumpDeviceCallback);

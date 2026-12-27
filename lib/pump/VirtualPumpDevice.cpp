@@ -62,6 +62,7 @@ void VirtualPumpDevice::init()
 void VirtualPumpDevice::onBolusRequest(float amount, time_t timestamp)
 {
     LOG_DBG("Bolus request: %.2f at %lld", static_cast<double>(amount), static_cast<long long>(timestamp));
+    mRetractCompleted = false;
     mSubContainer.requestedBolus = amount;
     mSubContainer.deliveredBolus = 0.0f;
     mSubContainer.requestedTimestamp = timestamp;
@@ -90,6 +91,7 @@ void VirtualPumpDevice::onRetractRequest()
     LOG_DBG("Retract request");
     mReservoirLevel = 300.0f;
     mPrimed = false;
+    mRetractCompleted = true;
     mSubContainer.requestedBolus = 0.0f;
     mSubContainer.deliveredBolus = 0.0f;
     k_work_reschedule(&mSubContainer.statusWork, K_NO_WAIT);
@@ -102,6 +104,7 @@ void VirtualPumpDevice::onPrimeRequest()
     mReservoirLevel =
         (mReservoirLevel > kPrimeReservoirConsumption) ? (mReservoirLevel - kPrimeReservoirConsumption) : 0.0f;
     mPrimed = true;
+    mRetractCompleted = false;
     mSubContainer.requestedBolus = 0.0f;
     mSubContainer.deliveredBolus = 0.0f;
     k_work_reschedule(&mSubContainer.statusWork, K_NO_WAIT);
@@ -152,6 +155,7 @@ void VirtualPumpDevice::_updateStatus()
         .reservoirLevel = SFloat(mReservoirLevel),
         .reservoirAttached = true,
         .primed = mPrimed,
+        .retractCompleted = mRetractCompleted ? std::optional<bool>(true) : std::nullopt,
     };
 
     mPumpDeviceCallback.pumpStatusUpdate(status);

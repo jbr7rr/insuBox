@@ -100,6 +100,7 @@ private:
 
     float mReservoirLevel = 300.0f;
     bool mPrimed = false;
+    bool mRetractCompleted = false;
     AudioTone mActiveAudioTone = AudioTone::NONE;
     uint32_t mAudioPlayCount = 0U;
 
