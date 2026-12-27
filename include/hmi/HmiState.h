@@ -248,7 +248,8 @@ struct HmiState
         {
             return;
         }
-        if (systemIssueFromUsb && !pump.faultLockout && !pump.usbConnected)
+        if (!pump.faultLockout && !pump.usbConnected &&
+            (systemIssueFromUsb || isAnnunciationAcknowledged(AnnunciationType::SYSTEM_ISSUE)))
         {
             updateAnnunciation(AnnunciationType::SYSTEM_ISSUE, true);
         }

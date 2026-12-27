@@ -496,3 +496,50 @@ TEST_F(HmiServiceTest, rebootReconciliationSystemIssue_Should_SurvivePumpStatusA
     EXPECT_FALSE(afterAck.hasAnnunciation(AnnunciationType::SYSTEM_ISSUE));
     EXPECT_FALSE(afterAck.isBolusBlocked());
 }
+
+TEST_F(HmiServiceTest, usbAbortOrdering_Should_ClearAfterAckAndUnplugWithoutClearingUnackedRebootAlert)
+{
+    // Arrange — Case 1: USB interrupts active bolus (SYSTEM_ISSUE arrives BEFORE usbConnected=true)
+    PumpTherapySnapshot delivering{};
+    delivering.activeMode = PumpActiveMode::DELIVERING_BOLUS;
+    delivering.reservoirAttached = true;
+    delivering.reservoirLevelKnown = true;
+    delivering.reservoirLevelUnits = 150.0f;
+    delivering.primed = true;
+    delivering.usbConnected = false;
+    delivering.faultLockout = false;
+    mEventDispatcher.dispatch(delivering);
+    mHmiService.flushWork();
+
+    // PumpService::handleUsbStateSync dispatches SYSTEM_ISSUE before publishing usbConnected=true
+    mEventDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::SYSTEM_ISSUE, false});
+    PumpTherapySnapshot usbIdle = delivering;
+    usbIdle.activeMode = PumpActiveMode::IDLE;
+    usbIdle.usbConnected = true;
+    mEventDispatcher.dispatch(usbIdle);
+    mHmiService.flushWork();
+
+    // User acknowledges while USB is still connected, then unplugs USB
+    static_cast<IHmiCallback &>(mHmiService).acknowledgeAlarm(AnnunciationType::SYSTEM_ISSUE);
+    mHmiService.flushWork();
+
+    PumpTherapySnapshot unplugged = usbIdle;
+    unplugged.usbConnected = false;
+    mEventDispatcher.dispatch(unplugged);
+    mHmiService.flushWork();
+
+    // Assert — already-acknowledged USB abort alert clears cleanly on unplug
+    const HmiState afterUnplug = mHmiService.getState();
+    EXPECT_FALSE(afterUnplug.hasAnnunciation(AnnunciationType::SYSTEM_ISSUE));
+    EXPECT_FALSE(afterUnplug.isBolusBlocked());
+
+    // Arrange — Case 2: Unrelated unacknowledged reboot SYSTEM_ISSUE must NOT clear on USB plug/unplug
+    mEventDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::SYSTEM_ISSUE, false});
+    mEventDispatcher.dispatch(usbIdle);
+    mEventDispatcher.dispatch(unplugged);
+    mHmiService.flushWork();
+
+    // Assert — still present and unacknowledged until explicit user Ack
+    EXPECT_TRUE(mHmiService.getState().hasAnnunciation(AnnunciationType::SYSTEM_ISSUE));
+    EXPECT_TRUE(mHmiService.getState().highestUnacknowledgedAlarm().has_value());
+}
