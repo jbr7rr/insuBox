@@ -134,7 +134,7 @@ namespace hmi_ui
         rebuildView();
     }
 
-    void TbrScreen::updateState(const HmiState &state, time_t now)
+    void TbrScreen::updateState(const HmiState &state, time_t now, bool preserveModalFocus)
     {
         if (!isCreated())
         {
@@ -145,12 +145,16 @@ namespace hmi_ui
         mMaxRateCentiUph = resolveMaxRateCentiUph(state);
         if (mViewMode == ViewMode::ACTIVE)
         {
-            if (!mState.hasPumpState || !mState.pump.activeTbr.active)
+            if (mState.hasPumpState && mState.pump.activeTbr.active)
             {
-                mReplacingActive = false;
-                mViewMode = ViewMode::EDIT;
+                updateActiveLabels();
+                return;
             }
+            mReplacingActive = false;
+            mPreserveModalFocus = preserveModalFocus;
+            mViewMode = ViewMode::EDIT;
             rebuildView();
+            mPreserveModalFocus = false;
         }
     }
 
@@ -158,11 +162,14 @@ namespace hmi_ui
     {
         mParent = nullptr;
         mRoot = nullptr;
+        mActiveRateLabel = nullptr;
+        mActiveRemLabel = nullptr;
         mRateSpinbox = nullptr;
         mDurationRoller = nullptr;
         mFooterLabel = nullptr;
         mPrimaryBtn = nullptr;
         mSecondaryBtn = nullptr;
+        mPreserveModalFocus = false;
     }
 
     void TbrScreen::rebuildView()
@@ -172,37 +179,40 @@ namespace hmi_ui
             return;
         }
 
+        mActiveRateLabel = nullptr;
+        mActiveRemLabel = nullptr;
         mRateSpinbox = nullptr;
         mDurationRoller = nullptr;
         mFooterLabel = nullptr;
         mPrimaryBtn = nullptr;
         mSecondaryBtn = nullptr;
 
-        if (mRoot != nullptr)
+        if (mRoot == nullptr)
         {
-            lv_obj_t *oldRoot = mRoot;
-            mRoot = nullptr;
-            lv_obj_delete(oldRoot);
+            mRoot = lv_obj_create(mParent);
+            lv_obj_remove_style_all(mRoot);
+            lv_obj_set_size(mRoot, DISPLAY_WIDTH, DISPLAY_HEIGHT);
+            lv_obj_set_pos(mRoot, 0, 0);
+            lv_obj_set_style_bg_color(mRoot, colorBg(), LV_PART_MAIN);
+            lv_obj_set_style_bg_opa(mRoot, LV_OPA_COVER, LV_PART_MAIN);
+            lv_obj_set_scrollable(mRoot, false);
+
+            lv_obj_add_event_cb(
+                mRoot,
+                [](lv_event_t *e) {
+                    auto *self = static_cast<TbrScreen *>(lv_event_get_user_data(e));
+                    if (self != nullptr && self->mRoot == lv_event_get_target(e))
+                    {
+                        self->reset();
+                    }
+                },
+                LV_EVENT_DELETE, this);
         }
-
-        mRoot = lv_obj_create(mParent);
-        lv_obj_remove_style_all(mRoot);
-        lv_obj_set_size(mRoot, DISPLAY_WIDTH, DISPLAY_HEIGHT);
-        lv_obj_set_pos(mRoot, 0, 0);
-        lv_obj_set_style_bg_color(mRoot, colorBg(), LV_PART_MAIN);
-        lv_obj_set_style_bg_opa(mRoot, LV_OPA_COVER, LV_PART_MAIN);
-        lv_obj_set_scrollable(mRoot, false);
-
-        lv_obj_add_event_cb(
-            mRoot,
-            [](lv_event_t *e) {
-                auto *self = static_cast<TbrScreen *>(lv_event_get_user_data(e));
-                if (self != nullptr && self->mRoot == lv_event_get_target(e))
-                {
-                    self->reset();
-                }
-            },
-            LV_EVENT_DELETE, this);
+        else
+        {
+            // Keep mRoot at its original z-order so view transitions never rise above an open modal overlay.
+            lv_obj_clean(mRoot);
+        }
 
         switch (mViewMode)
         {
@@ -247,39 +257,22 @@ namespace hmi_ui
         lv_obj_set_style_text_color(title, colorViolet(), LV_PART_MAIN);
         lv_obj_set_pos(title, 34, 5);
 
-        char rateBuf[20];
-        snprintf(rateBuf, sizeof(rateBuf), "%.2f U/h", static_cast<double>(mState.pump.activeTbr.rateUph));
-        lv_obj_t *rateLbl = lv_label_create(mRoot);
-        lv_label_set_text(rateLbl, rateBuf);
-        lv_obj_set_style_text_font(rateLbl, fontLg(), LV_PART_MAIN);
-        lv_obj_set_style_text_color(rateLbl, colorViolet(), LV_PART_MAIN);
-        lv_obj_set_pos(rateLbl, 8, 25);
+        mActiveRateLabel = lv_label_create(mRoot);
+        lv_obj_set_style_text_font(mActiveRateLabel, fontLg(), LV_PART_MAIN);
+        lv_obj_set_style_text_color(mActiveRateLabel, colorViolet(), LV_PART_MAIN);
+        lv_obj_set_pos(mActiveRateLabel, 8, 25);
 
-        char remBuf[24];
-        const uint16_t remMin = computeRemainingMinutes(mState.pump.activeTbr, mNow);
-        if (remMin > 0U)
-        {
-            char durBuf[12];
-            formatDuration(remMin, durBuf, sizeof(durBuf));
-            snprintf(remBuf, sizeof(remBuf), "%s left", durBuf);
-        }
-        else
-        {
-            snprintf(remBuf, sizeof(remBuf), "Active");
-        }
-        lv_obj_t *remLbl = lv_label_create(mRoot);
-        lv_label_set_text(remLbl, remBuf);
-        lv_obj_set_style_text_font(remLbl, fontSm(), LV_PART_MAIN);
-        lv_obj_set_style_text_color(remLbl, colorTextPrimary(), LV_PART_MAIN);
-        lv_obj_set_pos(remLbl, 108, 30);
+        mActiveRemLabel = lv_label_create(mRoot);
+        lv_obj_set_style_text_font(mActiveRemLabel, fontSm(), LV_PART_MAIN);
+        lv_obj_set_style_text_color(mActiveRemLabel, colorTextPrimary(), LV_PART_MAIN);
+        lv_obj_set_pos(mActiveRemLabel, 108, 30);
 
-        char schedBuf[28];
-        snprintf(schedBuf, sizeof(schedBuf), "Sched: %.2f U/h", static_cast<double>(mState.pump.scheduledBasalRateUph));
         mFooterLabel = lv_label_create(mRoot);
-        lv_label_set_text(mFooterLabel, schedBuf);
         lv_obj_set_style_text_font(mFooterLabel, fontXs(), LV_PART_MAIN);
         lv_obj_set_style_text_color(mFooterLabel, colorTextMuted(), LV_PART_MAIN);
         lv_obj_set_pos(mFooterLabel, 8, 55);
+
+        updateActiveLabels();
 
         mPrimaryBtn = lv_button_create(mRoot);
         styleActionButton(mPrimaryBtn, true);
@@ -320,6 +313,39 @@ namespace hmi_ui
 
         lv_group_focus_obj(mPrimaryBtn);
         lv_group_set_editing(lv_group_get_default(), false);
+    }
+
+    void TbrScreen::updateActiveLabels()
+    {
+        if (mActiveRateLabel != nullptr)
+        {
+            char rateBuf[20];
+            snprintf(rateBuf, sizeof(rateBuf), "%.2f U/h", static_cast<double>(mState.pump.activeTbr.rateUph));
+            lv_label_set_text(mActiveRateLabel, rateBuf);
+        }
+        if (mActiveRemLabel != nullptr)
+        {
+            char remBuf[24];
+            const uint16_t remMin = computeRemainingMinutes(mState.pump.activeTbr, mNow);
+            if (remMin > 0U)
+            {
+                char durBuf[12];
+                formatDuration(remMin, durBuf, sizeof(durBuf));
+                snprintf(remBuf, sizeof(remBuf), "%s left", durBuf);
+            }
+            else
+            {
+                snprintf(remBuf, sizeof(remBuf), "Active");
+            }
+            lv_label_set_text(mActiveRemLabel, remBuf);
+        }
+        if (mFooterLabel != nullptr)
+        {
+            char schedBuf[28];
+            snprintf(schedBuf, sizeof(schedBuf), "Sched: %.2f U/h",
+                     static_cast<double>(mState.pump.scheduledBasalRateUph));
+            lv_label_set_text(mFooterLabel, schedBuf);
+        }
     }
 
     void TbrScreen::buildEditView()
@@ -427,7 +453,10 @@ namespace hmi_ui
             LV_EVENT_CLICKED, this);
 
         lv_group_focus_obj(mRateSpinbox);
-        lv_group_set_editing(lv_group_get_default(), true);
+        if (!mPreserveModalFocus)
+        {
+            lv_group_set_editing(lv_group_get_default(), true);
+        }
     }
 
     void TbrScreen::buildConfirmStartView()

@@ -9,6 +9,54 @@ namespace hmi_ui
 {
     namespace
     {
+        bool sRowStylesInit = false;
+        lv_style_t sRowBtnStyle{};
+        lv_style_t sRowBtnFocusStyle{};
+        lv_style_t sRowBtnPressStyle{};
+        lv_style_t sRowLeftStyle{};
+        lv_style_t sRowRightStyle{};
+
+        void ensureRowStyles()
+        {
+            if (sRowStylesInit)
+            {
+                return;
+            }
+            sRowStylesInit = true;
+
+            lv_style_init(&sRowBtnStyle);
+            lv_style_set_bg_opa(&sRowBtnStyle, LV_OPA_TRANSP);
+            lv_style_set_shadow_opa(&sRowBtnStyle, LV_OPA_TRANSP);
+            lv_style_set_border_width(&sRowBtnStyle, 0);
+            lv_style_set_radius(&sRowBtnStyle, 4);
+            lv_style_set_text_color(&sRowBtnStyle, colorTextPrimary());
+            lv_style_set_pad_hor(&sRowBtnStyle, 8);
+            lv_style_set_pad_ver(&sRowBtnStyle, 3);
+            lv_style_set_layout(&sRowBtnStyle, LV_LAYOUT_FLEX);
+            lv_style_set_flex_flow(&sRowBtnStyle, LV_FLEX_FLOW_ROW);
+            lv_style_set_flex_main_place(&sRowBtnStyle, LV_FLEX_ALIGN_SPACE_BETWEEN);
+            lv_style_set_flex_cross_place(&sRowBtnStyle, LV_FLEX_ALIGN_CENTER);
+            lv_style_set_flex_track_place(&sRowBtnStyle, LV_FLEX_ALIGN_CENTER);
+
+            lv_style_init(&sRowBtnFocusStyle);
+            lv_style_set_bg_opa(&sRowBtnFocusStyle, LV_OPA_40);
+            lv_style_set_bg_color(&sRowBtnFocusStyle, colorAccent());
+            lv_style_set_outline_width(&sRowBtnFocusStyle, 1);
+            lv_style_set_outline_color(&sRowBtnFocusStyle, colorCyan());
+            lv_style_set_outline_pad(&sRowBtnFocusStyle, 0);
+
+            lv_style_init(&sRowBtnPressStyle);
+            lv_style_set_bg_opa(&sRowBtnPressStyle, LV_OPA_70);
+            lv_style_set_bg_color(&sRowBtnPressStyle, colorAccent());
+
+            lv_style_init(&sRowLeftStyle);
+            lv_style_set_text_font(&sRowLeftStyle, fontSm());
+
+            lv_style_init(&sRowRightStyle);
+            lv_style_set_text_font(&sRowRightStyle, fontSm());
+            lv_style_set_text_color(&sRowRightStyle, colorViolet());
+        }
+
         void styleBasalSpinbox(lv_obj_t *spinbox)
         {
             lv_obj_set_style_bg_color(spinbox, colorSurface(), LV_PART_MAIN);
@@ -45,25 +93,24 @@ namespace hmi_ui
 
         lv_obj_t *createListRow(lv_obj_t *list, const char *leftText, const char *rightText)
         {
+            ensureRowStyles();
             lv_obj_t *btn = lv_button_create(list);
-            styleFlatMenuButton(btn);
+            lv_obj_remove_style_all(btn);
+            lv_obj_add_style(btn, &sRowBtnStyle, LV_PART_MAIN);
+            lv_obj_add_style(btn, &sRowBtnFocusStyle, LV_PART_MAIN | LV_STATE_FOCUSED);
+            lv_obj_add_style(btn, &sRowBtnPressStyle, LV_PART_MAIN | LV_STATE_PRESSED);
             lv_obj_set_size(btn, lv_pct(100), LV_SIZE_CONTENT);
-            lv_obj_set_flex_flow(btn, LV_FLEX_FLOW_ROW);
-            lv_obj_set_flex_align(btn, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-            lv_obj_set_style_pad_hor(btn, 8, LV_PART_MAIN);
-            lv_obj_set_style_pad_ver(btn, 3, LV_PART_MAIN);
             lv_obj_set_scroll_on_focus(btn, true);
 
             lv_obj_t *leftLbl = lv_label_create(btn);
+            lv_obj_add_style(leftLbl, &sRowLeftStyle, LV_PART_MAIN);
             lv_label_set_text(leftLbl, leftText);
-            lv_obj_set_style_text_font(leftLbl, fontSm(), LV_PART_MAIN);
 
             if (rightText != nullptr)
             {
                 lv_obj_t *rightLbl = lv_label_create(btn);
+                lv_obj_add_style(rightLbl, &sRowRightStyle, LV_PART_MAIN);
                 lv_label_set_text(rightLbl, rightText);
-                lv_obj_set_style_text_font(rightLbl, fontSm(), LV_PART_MAIN);
-                lv_obj_set_style_text_color(rightLbl, colorViolet(), LV_PART_MAIN);
             }
             return btn;
         }
@@ -81,6 +128,16 @@ namespace hmi_ui
         return std::max<int32_t>(1, centi);
     }
 
+    uint8_t BasalEditorScreen::pageCount() const
+    {
+        const uint8_t count = mDraft.segmentCount();
+        if (count == 0U)
+        {
+            return 1U;
+        }
+        return static_cast<uint8_t>((count + SEGMENTS_PER_PAGE - 1U) / SEGMENTS_PER_PAGE);
+    }
+
     void BasalEditorScreen::create(lv_obj_t *parent, const HmiState &state, const BasalEditorCallbacks &callbacks)
     {
         reset();
@@ -95,6 +152,7 @@ namespace hmi_ui
         mLiveProfile = state.hasPumpState ? state.pump.basalProfile : BasalProfile{};
         mDraft.loadFrom(mLiveProfile);
         mFocusedListIndex = 0U;
+        mPageIndex = 0U;
         mViewMode = ViewMode::LIST;
 
         rebuildView();
@@ -112,11 +170,13 @@ namespace hmi_ui
         mSecondaryBtn = nullptr;
         mAddBtn = nullptr;
         mSaveBtn = nullptr;
+        mPrevPageBtn = nullptr;
+        mNextPageBtn = nullptr;
     }
 
     void BasalEditorScreen::openAddSegment()
     {
-        if (!isCreated() || !mDraft.nextAvailableHour().has_value())
+        if (!isCreated() || mDraft.isReadOnly() || !mDraft.nextAvailableHour().has_value())
         {
             return;
         }
@@ -128,7 +188,7 @@ namespace hmi_ui
 
     void BasalEditorScreen::openEditSegment(uint8_t index)
     {
-        if (!isCreated() || index >= mDraft.segmentCount())
+        if (!isCreated() || mDraft.isReadOnly() || index >= mDraft.segmentCount())
         {
             return;
         }
@@ -140,7 +200,7 @@ namespace hmi_ui
 
     void BasalEditorScreen::openConfirmSave()
     {
-        if (!isCreated())
+        if (!isCreated() || mDraft.isReadOnly())
         {
             return;
         }
@@ -163,32 +223,38 @@ namespace hmi_ui
         mSecondaryBtn = nullptr;
         mAddBtn = nullptr;
         mSaveBtn = nullptr;
+        mPrevPageBtn = nullptr;
+        mNextPageBtn = nullptr;
 
-        if (mRoot != nullptr)
+        if (mRoot == nullptr)
         {
-            lv_obj_t *oldRoot = mRoot;
-            mRoot = nullptr;
-            lv_obj_delete(oldRoot);
+            mRoot = lv_obj_create(mParent);
+            lv_obj_remove_style_all(mRoot);
+            lv_obj_set_size(mRoot, DISPLAY_WIDTH, DISPLAY_HEIGHT);
+            lv_obj_set_pos(mRoot, 0, 0);
+            lv_obj_set_style_bg_color(mRoot, colorBg(), LV_PART_MAIN);
+            lv_obj_set_style_bg_opa(mRoot, LV_OPA_COVER, LV_PART_MAIN);
+            lv_obj_set_scrollable(mRoot, false);
+
+            lv_obj_add_event_cb(
+                mRoot,
+                [](lv_event_t *e) {
+                    auto *self = static_cast<BasalEditorScreen *>(lv_event_get_user_data(e));
+                    if (self != nullptr && self->mRoot == lv_event_get_target(e))
+                    {
+                        self->reset();
+                    }
+                },
+                LV_EVENT_DELETE, this);
         }
-
-        mRoot = lv_obj_create(mParent);
-        lv_obj_remove_style_all(mRoot);
-        lv_obj_set_size(mRoot, DISPLAY_WIDTH, DISPLAY_HEIGHT);
-        lv_obj_set_pos(mRoot, 0, 0);
-        lv_obj_set_style_bg_color(mRoot, colorBg(), LV_PART_MAIN);
-        lv_obj_set_style_bg_opa(mRoot, LV_OPA_COVER, LV_PART_MAIN);
-        lv_obj_set_scrollable(mRoot, false);
-
-        lv_obj_add_event_cb(
-            mRoot,
-            [](lv_event_t *e) {
-                auto *self = static_cast<BasalEditorScreen *>(lv_event_get_user_data(e));
-                if (self != nullptr && self->mRoot == lv_event_get_target(e))
-                {
-                    self->reset();
-                }
-            },
-            LV_EVENT_DELETE, this);
+        else
+        {
+            // Keep mRoot at its original z-order so view transitions never rise above an open modal overlay.
+            lv_obj_clean(mRoot);
+            lv_obj_set_layout(mRoot, LV_LAYOUT_NONE);
+            lv_obj_set_style_pad_all(mRoot, 0, LV_PART_MAIN);
+            lv_obj_set_style_pad_gap(mRoot, 0, LV_PART_MAIN);
+        }
 
         switch (mViewMode)
         {
@@ -204,12 +270,8 @@ namespace hmi_ui
         }
     }
 
-    void BasalEditorScreen::buildListView()
+    void BasalEditorScreen::buildListHeader()
     {
-        lv_obj_set_flex_flow(mRoot, LV_FLEX_FLOW_COLUMN);
-        lv_obj_set_style_pad_all(mRoot, 2, LV_PART_MAIN);
-        lv_obj_set_style_pad_gap(mRoot, 2, LV_PART_MAIN);
-
         lv_obj_t *header = lv_obj_create(mRoot);
         lv_obj_set_size(header, lv_pct(100), LV_SIZE_CONTENT);
         lv_obj_set_style_bg_opa(header, LV_OPA_TRANSP, LV_PART_MAIN);
@@ -247,8 +309,19 @@ namespace hmi_ui
             },
             LV_EVENT_CLICKED, this);
 
+        const uint8_t pages = pageCount();
+        char titleBuf[24];
+        if (pages > 1U)
+        {
+            snprintf(titleBuf, sizeof(titleBuf), "Basal (%u/%u)", static_cast<unsigned>(mPageIndex + 1U),
+                     static_cast<unsigned>(pages));
+        }
+        else
+        {
+            snprintf(titleBuf, sizeof(titleBuf), "Basal Schedule");
+        }
         lv_obj_t *titleLbl = lv_label_create(leftHdr);
-        lv_label_set_text(titleLbl, "Basal Schedule");
+        lv_label_set_text(titleLbl, titleBuf);
         lv_obj_set_style_text_font(titleLbl, fontXs(), LV_PART_MAIN);
         lv_obj_set_style_text_color(titleLbl, colorViolet(), LV_PART_MAIN);
 
@@ -258,6 +331,21 @@ namespace hmi_ui
         lv_label_set_text(tdbLbl, tdbBuf);
         lv_obj_set_style_text_font(tdbLbl, fontXs(), LV_PART_MAIN);
         lv_obj_set_style_text_color(tdbLbl, colorTextMuted(), LV_PART_MAIN);
+    }
+
+    void BasalEditorScreen::buildListView()
+    {
+        const uint8_t pages = pageCount();
+        if (mPageIndex >= pages)
+        {
+            mPageIndex = static_cast<uint8_t>(pages - 1U);
+        }
+
+        lv_obj_set_flex_flow(mRoot, LV_FLEX_FLOW_COLUMN);
+        lv_obj_set_style_pad_all(mRoot, 2, LV_PART_MAIN);
+        lv_obj_set_style_pad_gap(mRoot, 2, LV_PART_MAIN);
+
+        buildListHeader();
 
         lv_obj_t *list = lv_obj_create(mRoot);
         lv_obj_set_width(list, lv_pct(100));
@@ -269,29 +357,66 @@ namespace hmi_ui
         lv_obj_set_flex_flow(list, LV_FLEX_FLOW_COLUMN);
         lv_obj_set_scroll_dir(list, LV_DIR_VER);
 
-        lv_obj_t *focusTarget = nullptr;
-        for (uint8_t i = 0U; i < mDraft.segmentCount(); ++i)
+        if (mDraft.isReadOnly())
         {
-            char rangeBuf[16];
-            char rateBuf[16];
-            snprintf(rangeBuf, sizeof(rangeBuf), "%02u:00-%02u:00", static_cast<unsigned>(mDraft.segmentStartHour(i)),
-                     static_cast<unsigned>(mDraft.segmentEndHour(i)));
-            snprintf(rateBuf, sizeof(rateBuf), "%.2f U/h", static_cast<double>(mDraft.segmentRateUph(i)));
+            lv_obj_t *infoLbl = lv_label_create(list);
+            lv_label_set_text(infoLbl, "Sub-hour profile: edit in app");
+            lv_obj_set_style_text_font(infoLbl, fontXs(), LV_PART_MAIN);
+            lv_obj_set_style_text_color(infoLbl, colorAmber(), LV_PART_MAIN);
+            lv_obj_set_style_pad_hor(infoLbl, 8, LV_PART_MAIN);
+        }
 
-            lv_obj_t *row = createListRow(list, rangeBuf, rateBuf);
-            lv_obj_set_user_data(row, reinterpret_cast<void *>(static_cast<uintptr_t>(i)));
+        if (mPageIndex > 0U)
+        {
+            mPrevPageBtn = createListRow(list, "< Prev page", nullptr);
             lv_obj_add_event_cb(
-                row,
+                mPrevPageBtn,
                 [](lv_event_t *e) {
                     auto *self = static_cast<BasalEditorScreen *>(lv_event_get_user_data(e));
-                    auto *btn = static_cast<lv_obj_t *>(lv_event_get_target(e));
-                    if (self != nullptr && btn != nullptr)
+                    if (self != nullptr && self->mPageIndex > 0U)
                     {
-                        const auto idx = static_cast<uint8_t>(reinterpret_cast<uintptr_t>(lv_obj_get_user_data(btn)));
-                        self->openEditSegment(idx);
+                        --self->mPageIndex;
+                        self->mFocusedListIndex = static_cast<uint8_t>(self->mPageIndex * SEGMENTS_PER_PAGE);
+                        self->rebuildView();
                     }
                 },
                 LV_EVENT_CLICKED, this);
+        }
+
+        const uint8_t startIdx = static_cast<uint8_t>(mPageIndex * SEGMENTS_PER_PAGE);
+        const uint8_t endIdx =
+            std::min<uint8_t>(mDraft.segmentCount(), static_cast<uint8_t>(startIdx + SEGMENTS_PER_PAGE));
+
+        lv_obj_t *focusTarget = nullptr;
+        for (uint8_t i = startIdx; i < endIdx; ++i)
+        {
+            const uint16_t startMin = mDraft.segmentStartMinute(i);
+            const uint16_t endMin = mDraft.segmentEndMinute(i);
+            char rangeBuf[16];
+            char rateBuf[16];
+            snprintf(rangeBuf, sizeof(rangeBuf), "%02u:%02u-%02u:%02u", static_cast<unsigned>(startMin / 60U),
+                     static_cast<unsigned>(startMin % 60U), static_cast<unsigned>(endMin / 60U),
+                     static_cast<unsigned>(endMin % 60U));
+            snprintf(rateBuf, sizeof(rateBuf), "%.2f U/h", static_cast<double>(mDraft.segmentRateUph(i)));
+
+            lv_obj_t *row = createListRow(list, rangeBuf, rateBuf);
+            if (!mDraft.isReadOnly())
+            {
+                lv_obj_set_user_data(row, reinterpret_cast<void *>(static_cast<uintptr_t>(i)));
+                lv_obj_add_event_cb(
+                    row,
+                    [](lv_event_t *e) {
+                        auto *self = static_cast<BasalEditorScreen *>(lv_event_get_user_data(e));
+                        auto *btn = static_cast<lv_obj_t *>(lv_event_get_target(e));
+                        if (self != nullptr && btn != nullptr)
+                        {
+                            const auto idx =
+                                static_cast<uint8_t>(reinterpret_cast<uintptr_t>(lv_obj_get_user_data(btn)));
+                            self->openEditSegment(idx);
+                        }
+                    },
+                    LV_EVENT_CLICKED, this);
+            }
 
             if (i == mFocusedListIndex || focusTarget == nullptr)
             {
@@ -299,33 +424,53 @@ namespace hmi_ui
             }
         }
 
-        if (mDraft.segmentCount() < BasalScheduleDraft::MAX_SEGMENTS)
+        if (endIdx < mDraft.segmentCount())
         {
-            mAddBtn = createListRow(list, "+ Add segment", nullptr);
+            mNextPageBtn = createListRow(list, "Next page >", nullptr);
             lv_obj_add_event_cb(
-                mAddBtn,
+                mNextPageBtn,
                 [](lv_event_t *e) {
                     auto *self = static_cast<BasalEditorScreen *>(lv_event_get_user_data(e));
-                    if (self != nullptr)
+                    if (self != nullptr && (self->mPageIndex + 1U) < self->pageCount())
                     {
-                        self->openAddSegment();
+                        ++self->mPageIndex;
+                        self->mFocusedListIndex = static_cast<uint8_t>(self->mPageIndex * SEGMENTS_PER_PAGE);
+                        self->rebuildView();
                     }
                 },
                 LV_EVENT_CLICKED, this);
         }
 
-        const char *saveRight = mDraft.isDirty(mLiveProfile) ? "*" : nullptr;
-        mSaveBtn = createListRow(list, "Save schedule", saveRight);
-        lv_obj_add_event_cb(
-            mSaveBtn,
-            [](lv_event_t *e) {
-                auto *self = static_cast<BasalEditorScreen *>(lv_event_get_user_data(e));
-                if (self != nullptr)
-                {
-                    self->openConfirmSave();
-                }
-            },
-            LV_EVENT_CLICKED, this);
+        if (!mDraft.isReadOnly())
+        {
+            if (mDraft.segmentCount() < BasalScheduleDraft::MAX_SEGMENTS)
+            {
+                mAddBtn = createListRow(list, "+ Add segment", nullptr);
+                lv_obj_add_event_cb(
+                    mAddBtn,
+                    [](lv_event_t *e) {
+                        auto *self = static_cast<BasalEditorScreen *>(lv_event_get_user_data(e));
+                        if (self != nullptr)
+                        {
+                            self->openAddSegment();
+                        }
+                    },
+                    LV_EVENT_CLICKED, this);
+            }
+
+            const char *saveRight = mDraft.isDirty(mLiveProfile) ? "*" : nullptr;
+            mSaveBtn = createListRow(list, "Save schedule", saveRight);
+            lv_obj_add_event_cb(
+                mSaveBtn,
+                [](lv_event_t *e) {
+                    auto *self = static_cast<BasalEditorScreen *>(lv_event_get_user_data(e));
+                    if (self != nullptr)
+                    {
+                        self->openConfirmSave();
+                    }
+                },
+                LV_EVENT_CLICKED, this);
+        }
 
         lv_group_set_editing(lv_group_get_default(), false);
         if (focusTarget != nullptr)
@@ -497,6 +642,7 @@ namespace hmi_ui
                         {
                             self->mFocusedListIndex =
                                 (self->mEditingIndex > 0U) ? static_cast<uint8_t>(self->mEditingIndex - 1U) : 0U;
+                            self->mPageIndex = static_cast<uint8_t>(self->mFocusedListIndex / SEGMENTS_PER_PAGE);
                         }
                         self->mViewMode = ViewMode::LIST;
                         self->rebuildView();
@@ -555,6 +701,7 @@ namespace hmi_ui
             if (mDraft.addSegment(hour, rate, &newIdx))
             {
                 mFocusedListIndex = newIdx;
+                mPageIndex = static_cast<uint8_t>(newIdx / SEGMENTS_PER_PAGE);
             }
         }
         else
@@ -562,6 +709,7 @@ namespace hmi_ui
             if (mDraft.updateSegment(mEditingIndex, hour, rate, &newIdx))
             {
                 mFocusedListIndex = newIdx;
+                mPageIndex = static_cast<uint8_t>(newIdx / SEGMENTS_PER_PAGE);
             }
         }
         mViewMode = ViewMode::LIST;

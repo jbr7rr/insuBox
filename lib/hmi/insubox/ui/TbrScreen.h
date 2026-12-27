@@ -53,12 +53,13 @@ namespace hmi_ui
         void create(lv_obj_t *parent, const HmiState &state, time_t now, const TbrScreenCallbacks &callbacks);
 
         /**
-         * @brief Refresh active TBR display state if the screen is currently showing the ACTIVE view.
+         * @brief Refresh active TBR display state in-place if currently showing the ACTIVE view.
          *
          * @param state Updated HMI state.
          * @param now Current Unix timestamp.
+         * @param preserveModalFocus True when a modal overlay owns input focus above this screen.
          */
-        void updateState(const HmiState &state, time_t now);
+        void updateState(const HmiState &state, time_t now, bool preserveModalFocus = false);
 
         /**
          * @brief Clear internal widget pointers before the parent screen is cleaned.
@@ -124,6 +125,16 @@ namespace hmi_ui
         }
 
         /**
+         * @brief Return the root container widget (for tests).
+         *
+         * @return Root object pointer or nullptr.
+         */
+        lv_obj_t *root() const
+        {
+            return mRoot;
+        }
+
+        /**
          * @brief Return the rate spinbox widget when in EDIT mode (for tests).
          *
          * @return Spinbox pointer or nullptr.
@@ -166,6 +177,8 @@ namespace hmi_ui
     private:
         lv_obj_t *mParent{nullptr};
         lv_obj_t *mRoot{nullptr};
+        lv_obj_t *mActiveRateLabel{nullptr};
+        lv_obj_t *mActiveRemLabel{nullptr};
         lv_obj_t *mRateSpinbox{nullptr};
         lv_obj_t *mDurationRoller{nullptr};
         lv_obj_t *mFooterLabel{nullptr};
@@ -177,12 +190,14 @@ namespace hmi_ui
         TbrScreenCallbacks mCallbacks{};
         ViewMode mViewMode{ViewMode::EDIT};
         bool mReplacingActive{false};
+        bool mPreserveModalFocus{false};
         int32_t mMaxRateCentiUph{500};
         int32_t mDraftRateCentiUph{0};
         uint16_t mDraftDurationMin{DEFAULT_DURATION_MIN};
 
         void rebuildView();
         void buildActiveView();
+        void updateActiveLabels();
         void buildEditView();
         void buildConfirmStartView();
         void buildConfirmCancelView();

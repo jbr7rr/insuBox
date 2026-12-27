@@ -11,6 +11,8 @@
  *
  * @details Keeps user edits isolated from the live `BasalProfile` until explicitly saved, enforces
  * sorted unique hourly boundaries with segment 0 anchored at `00:00`, and computes Total Daily Basal.
+ * If loaded from a valid minute-resolution profile (e.g. configured via BLE), all segments are preserved
+ * verbatim and the draft enters read-only mode so sub-hour boundaries are never silently discarded.
  */
 class BasalScheduleDraft
 {
@@ -18,6 +20,7 @@ public:
     static constexpr uint8_t MAX_SEGMENTS = BasalProfile::MAX_SEGMENTS;
     static constexpr uint8_t HOURS_PER_DAY = 24U;
     static constexpr uint16_t MINUTES_PER_HOUR = 60U;
+    static constexpr uint16_t MINUTES_PER_DAY = BasalProfile::MINUTES_PER_DAY;
 
     /**
      * @brief Construct a draft initialized with a single `00:00` segment at `0.00 U/h`.
@@ -28,37 +31,43 @@ public:
     }
 
     /**
-     * @brief Reset the draft to a single `00:00` segment at `0.00 U/h`.
+     * @brief Reset the draft to a single editable `00:00` segment at `0.00 U/h`.
      */
     void resetToDefault()
     {
         mProfile = BasalProfile{};
         mProfile.segmentCount = 1U;
         mProfile.segments[0] = BasalSegment{0U, 0.0f};
+        mReadOnly = false;
     }
 
     /**
-     * @brief Load a live `BasalProfile` into the draft, normalizing start times to 1-hour boundaries.
+     * @brief Load a live `BasalProfile` into the draft.
+     *
+     * @details Hourly profiles (`startMinuteOfDay % 60 == 0`) load in editable mode. Profiles containing
+     * any sub-hour boundary are preserved verbatim in read-only mode (`isReadOnly() == true`) so no
+     * therapy segments are ever silently rounded or dropped.
      *
      * @param profile Source basal profile (falls back to a single `00:00 = 0.00 U/h` segment if empty).
      */
     void loadFrom(const BasalProfile &profile)
     {
         mProfile = BasalProfile{};
+        mReadOnly = false;
+
         const uint8_t count = (profile.segmentCount <= MAX_SEGMENTS) ? profile.segmentCount : MAX_SEGMENTS;
         for (uint8_t i = 0U; i < count; ++i)
         {
             const BasalSegment &src = profile.segments[i];
-            if (src.startMinuteOfDay >= BasalProfile::MINUTES_PER_DAY || !std::isfinite(src.rateUph) ||
-                src.rateUph < 0.0f)
+            if (src.startMinuteOfDay >= MINUTES_PER_DAY || !std::isfinite(src.rateUph) || src.rateUph < 0.0f)
             {
                 continue;
             }
-            const uint8_t hour = static_cast<uint8_t>(src.startMinuteOfDay / MINUTES_PER_HOUR);
-            if (!hasStartHour(hour))
+            if ((src.startMinuteOfDay % MINUTES_PER_HOUR) != 0U)
             {
-                (void)addSegment(hour, src.rateUph);
+                mReadOnly = true;
             }
+            insertRawSegment(src.startMinuteOfDay, src.rateUph);
         }
 
         if (mProfile.segmentCount == 0U)
@@ -72,13 +81,23 @@ public:
             const float firstRate = mProfile.segments[0].rateUph;
             if (mProfile.segmentCount < MAX_SEGMENTS)
             {
-                (void)addSegment(0U, firstRate);
+                insertRawSegment(0U, firstRate);
             }
             else
             {
                 mProfile.segments[0].startMinuteOfDay = 0U;
             }
         }
+    }
+
+    /**
+     * @brief Return whether the draft is read-only (e.g. contains minute-resolution BLE segments).
+     *
+     * @return True if editing is disabled to preserve non-hourly boundaries, false if editable.
+     */
+    bool isReadOnly() const
+    {
+        return mReadOnly;
     }
 
     /**
@@ -102,6 +121,40 @@ public:
     }
 
     /**
+     * @brief Return the start minute of day (`0..1439`) of segment @p index.
+     *
+     * @param index Segment index (`0..segmentCount()-1`).
+     * @return Start minute of day, or `0` if out of range.
+     */
+    uint16_t segmentStartMinute(uint8_t index) const
+    {
+        if (index >= mProfile.segmentCount)
+        {
+            return 0U;
+        }
+        return mProfile.segments[index].startMinuteOfDay;
+    }
+
+    /**
+     * @brief Return the exclusive end minute of day (`1..1440`) of segment @p index.
+     *
+     * @param index Segment index (`0..segmentCount()-1`).
+     * @return Next segment's start minute, or `1440` for the final segment.
+     */
+    uint16_t segmentEndMinute(uint8_t index) const
+    {
+        if (index >= mProfile.segmentCount)
+        {
+            return MINUTES_PER_DAY;
+        }
+        if (index + 1U < mProfile.segmentCount)
+        {
+            return mProfile.segments[index + 1U].startMinuteOfDay;
+        }
+        return MINUTES_PER_DAY;
+    }
+
+    /**
      * @brief Return the start hour (`0..23`) of segment @p index.
      *
      * @param index Segment index (`0..segmentCount()-1`).
@@ -109,11 +162,7 @@ public:
      */
     uint8_t segmentStartHour(uint8_t index) const
     {
-        if (index >= mProfile.segmentCount)
-        {
-            return 0U;
-        }
-        return static_cast<uint8_t>(mProfile.segments[index].startMinuteOfDay / MINUTES_PER_HOUR);
+        return static_cast<uint8_t>(segmentStartMinute(index) / MINUTES_PER_HOUR);
     }
 
     /**
@@ -124,15 +173,7 @@ public:
      */
     uint8_t segmentEndHour(uint8_t index) const
     {
-        if (index >= mProfile.segmentCount)
-        {
-            return HOURS_PER_DAY;
-        }
-        if (index + 1U < mProfile.segmentCount)
-        {
-            return static_cast<uint8_t>(mProfile.segments[index + 1U].startMinuteOfDay / MINUTES_PER_HOUR);
-        }
-        return HOURS_PER_DAY;
+        return static_cast<uint8_t>(segmentEndMinute(index) / MINUTES_PER_HOUR);
     }
 
     /**
@@ -175,44 +216,21 @@ public:
     }
 
     /**
-     * @brief Insert a new segment at @p startHour while keeping segments strictly sorted.
+     * @brief Insert a new hourly segment at @p startHour while keeping segments strictly sorted.
      *
      * @param startHour Start hour (`0..23`), must not duplicate an existing segment.
      * @param rateUph Non-negative finite basal rate in U/h.
      * @param insertedIndex Optional output receiving the inserted segment's index.
-     * @return True if inserted, false if full, duplicate, or invalid.
+     * @return True if inserted, false if read-only, full, duplicate, or invalid.
      */
     bool addSegment(uint8_t startHour, float rateUph, uint8_t *insertedIndex = nullptr)
     {
-        if (mProfile.segmentCount >= MAX_SEGMENTS || startHour >= HOURS_PER_DAY || !std::isfinite(rateUph) ||
-            rateUph < 0.0f || hasStartHour(startHour))
+        if (mReadOnly || mProfile.segmentCount >= MAX_SEGMENTS || startHour >= HOURS_PER_DAY ||
+            !std::isfinite(rateUph) || rateUph < 0.0f || hasStartHour(startHour))
         {
             return false;
         }
-
-        const uint16_t minute = static_cast<uint16_t>(startHour * MINUTES_PER_HOUR);
-        uint8_t pos = mProfile.segmentCount;
-        for (uint8_t i = 0U; i < mProfile.segmentCount; ++i)
-        {
-            if (minute < mProfile.segments[i].startMinuteOfDay)
-            {
-                pos = i;
-                break;
-            }
-        }
-
-        for (uint8_t i = mProfile.segmentCount; i > pos; --i)
-        {
-            mProfile.segments[i] = mProfile.segments[i - 1U];
-        }
-        mProfile.segments[pos] = BasalSegment{minute, rateUph};
-        ++mProfile.segmentCount;
-
-        if (insertedIndex != nullptr)
-        {
-            *insertedIndex = pos;
-        }
-        return true;
+        return insertRawSegment(static_cast<uint16_t>(startHour * MINUTES_PER_HOUR), rateUph, insertedIndex);
     }
 
     /**
@@ -222,19 +240,16 @@ public:
      * @param startHour New start hour (`0..23`), must not collide with another segment.
      * @param rateUph Non-negative finite basal rate in U/h.
      * @param newIndex Optional output receiving the segment's post-sort index.
-     * @return True if updated, false if arguments are invalid or collide.
+     * @return True if updated, false if read-only, invalid, or collides with another segment.
      */
     bool updateSegment(uint8_t index, uint8_t startHour, float rateUph, uint8_t *newIndex = nullptr)
     {
-        if (index >= mProfile.segmentCount || startHour >= HOURS_PER_DAY || !std::isfinite(rateUph) || rateUph < 0.0f)
+        if (mReadOnly || index >= mProfile.segmentCount || startHour >= HOURS_PER_DAY || !std::isfinite(rateUph) ||
+            rateUph < 0.0f)
         {
             return false;
         }
-        if (index == 0U && startHour != 0U)
-        {
-            return false;
-        }
-        if (index != 0U && startHour == 0U)
+        if ((index == 0U && startHour != 0U) || (index != 0U && startHour == 0U))
         {
             return false;
         }
@@ -273,14 +288,14 @@ public:
     }
 
     /**
-     * @brief Delete segment @p index (disallowed for segment 0 or when only 1 segment remains).
+     * @brief Delete segment @p index (disallowed when read-only, for segment 0, or when only 1 segment remains).
      *
      * @param index Segment index to remove (`1..segmentCount()-1`).
      * @return True if deleted, false if not deletable.
      */
     bool deleteSegment(uint8_t index)
     {
-        if (index == 0U || index >= mProfile.segmentCount || mProfile.segmentCount <= 1U)
+        if (mReadOnly || index == 0U || index >= mProfile.segmentCount || mProfile.segmentCount <= 1U)
         {
             return false;
         }
@@ -296,11 +311,11 @@ public:
     /**
      * @brief Suggest an unused start hour in the midpoint of the largest current gap.
      *
-     * @return Suggested unused hour (`1..23`), or `std::nullopt` if all 24 hours are occupied.
+     * @return Suggested unused hour (`1..23`), or `std::nullopt` if read-only or all 24 hours are occupied.
      */
     std::optional<uint8_t> nextAvailableHour() const
     {
-        if (mProfile.segmentCount >= MAX_SEGMENTS || mProfile.segmentCount == 0U)
+        if (mReadOnly || mProfile.segmentCount >= MAX_SEGMENTS || mProfile.segmentCount == 0U)
         {
             return std::nullopt;
         }
@@ -327,7 +342,7 @@ public:
     }
 
     /**
-     * @brief Compute Total Daily Basal (TDB) in insulin units across all 24 hours.
+     * @brief Compute exact Total Daily Basal (TDB) in insulin units across all 1440 minutes of the day.
      *
      * @return Total daily basal in Units.
      */
@@ -336,10 +351,10 @@ public:
         float total = 0.0f;
         for (uint8_t i = 0U; i < mProfile.segmentCount; ++i)
         {
-            const uint8_t start = segmentStartHour(i);
-            const uint8_t end = segmentEndHour(i);
-            const uint8_t durationHours = (end > start) ? static_cast<uint8_t>(end - start) : 0U;
-            total += mProfile.segments[i].rateUph * static_cast<float>(durationHours);
+            const uint16_t startMin = segmentStartMinute(i);
+            const uint16_t endMin = segmentEndMinute(i);
+            const uint16_t durationMin = (endMin > startMin) ? static_cast<uint16_t>(endMin - startMin) : 0U;
+            total += mProfile.segments[i].rateUph * (static_cast<float>(durationMin) / 60.0f);
         }
         return total;
     }
@@ -383,6 +398,42 @@ public:
 
 private:
     BasalProfile mProfile{};
+    bool mReadOnly{false};
+
+    bool insertRawSegment(uint16_t startMinute, float rateUph, uint8_t *insertedIndex = nullptr)
+    {
+        if (mProfile.segmentCount >= MAX_SEGMENTS || startMinute >= MINUTES_PER_DAY)
+        {
+            return false;
+        }
+        for (uint8_t i = 0U; i < mProfile.segmentCount; ++i)
+        {
+            if (mProfile.segments[i].startMinuteOfDay == startMinute)
+            {
+                return false;
+            }
+        }
+        uint8_t pos = mProfile.segmentCount;
+        for (uint8_t i = 0U; i < mProfile.segmentCount; ++i)
+        {
+            if (startMinute < mProfile.segments[i].startMinuteOfDay)
+            {
+                pos = i;
+                break;
+            }
+        }
+        for (uint8_t i = mProfile.segmentCount; i > pos; --i)
+        {
+            mProfile.segments[i] = mProfile.segments[i - 1U];
+        }
+        mProfile.segments[pos] = BasalSegment{startMinute, rateUph};
+        ++mProfile.segmentCount;
+        if (insertedIndex != nullptr)
+        {
+            *insertedIndex = pos;
+        }
+        return true;
+    }
 };
 
 #endif // BASAL_SCHEDULE_DRAFT_H

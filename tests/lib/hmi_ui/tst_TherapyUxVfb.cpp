@@ -1,4 +1,5 @@
 #include "VfbEncoderHarness.h"
+#include <AlarmOverlay.h>
 #include <BasalEditorScreen.h>
 #include <TbrScreen.h>
 #include <UiTheme.h>
@@ -271,6 +272,141 @@ TEST(TherapyUxVfbTest, basalEditor_Should_AddEditDeleteAndClickConfirmSave)
     EXPECT_EQ(saveCount, 1);
     EXPECT_EQ(savedProfile.segmentCount, 3U);
     EXPECT_NEAR(savedProfile.segments[0].rateUph, 1.65f, 0.001f);
+
+    screen.reset();
+    encoder.cleanup();
+    lv_obj_clean(lv_screen_active());
+}
+
+TEST(TherapyUxVfbTest, basalEditor_Should_Fit24SegmentsAndAlarmOverlayWithinHardwareHeapBudget)
+{
+    // Arrange — full 24-segment hourly profile
+    ensureLvglInitialized();
+    hmi_test::VfbEncoderHarness encoder{};
+    encoder.init(lv_group_get_default());
+
+    HmiState st = makeTherapyState(false);
+    st.pump.basalProfile.segmentCount = 24U;
+    for (uint8_t h = 0U; h < 24U; ++h)
+    {
+        st.pump.basalProfile.segments[h] = BasalSegment{static_cast<uint16_t>(h * 60U), 0.50f + (0.05f * h)};
+    }
+
+    lv_mem_monitor_t monBefore{};
+    lv_mem_monitor(&monBefore);
+
+    // Act — open 24-segment schedule, advance pages, and open a critical AlarmOverlay on top
+    hmi_ui::BasalEditorScreen screen{};
+    screen.create(lv_screen_active(), st, {});
+    ASSERT_EQ(screen.pageCount(), 6U);
+    ASSERT_NE(screen.nextPageButton(), nullptr);
+    lv_obj_send_event(screen.nextPageButton(), LV_EVENT_CLICKED, nullptr);
+    EXPECT_EQ(screen.currentPage(), 1U);
+    ASSERT_NE(screen.prevPageButton(), nullptr);
+
+    hmi_ui::AlarmOverlay overlay{};
+    hmi_ui::AlarmOverlayContent alarm{AlarmSeverity::CRITICAL, "Occlusion", "Check tubing & site", nullptr, "Ack"};
+    overlay.show(lv_screen_active(), encoder.indev(), alarm, {});
+    lv_obj_update_layout(lv_screen_active());
+
+    lv_mem_monitor_t monPeak{};
+    lv_mem_monitor(&monPeak);
+
+    // Assert — peak LVGL allocation for 24-segment screen + AlarmOverlay stays well inside 16 KB hardware pool
+    const size_t usedBefore = monBefore.total_size - monBefore.free_size;
+    const size_t usedPeak = monPeak.total_size - monPeak.free_size;
+    const size_t deltaBytes = (usedPeak > usedBefore) ? (usedPeak - usedBefore) : 0U;
+    EXPECT_LT(deltaBytes, 12288U);
+    EXPECT_TRUE(overlay.isOpen());
+
+    overlay.close();
+    screen.reset();
+    encoder.cleanup();
+    lv_obj_clean(lv_screen_active());
+}
+
+TEST(TherapyUxVfbTest, basalEditor_Should_DisplaySubHourProfileReadOnlyWithoutSaving)
+{
+    // Arrange
+    ensureLvglInitialized();
+    HmiState st = makeTherapyState(false);
+    st.pump.basalProfile.segmentCount = 3U;
+    st.pump.basalProfile.segments[0] = BasalSegment{0U, 1.0f};
+    st.pump.basalProfile.segments[1] = BasalSegment{360U, 2.0f};
+    st.pump.basalProfile.segments[2] = BasalSegment{390U, 0.5f};
+
+    int saveCount = 0;
+    hmi_ui::BasalEditorCallbacks cbs{};
+    cbs.userData = &saveCount;
+    cbs.onSave = [](void *ud, const BasalProfile &) { ++(*static_cast<int *>(ud)); };
+
+    // Act
+    hmi_ui::BasalEditorScreen screen{};
+    screen.create(lv_screen_active(), st, cbs);
+    screen.openEditSegment(0U);
+    screen.openAddSegment();
+    screen.openConfirmSave();
+
+    // Assert — stays read-only in LIST view, preserves all 3 segments and exact 15.75 U TDB
+    EXPECT_TRUE(screen.draft().isReadOnly());
+    EXPECT_EQ(screen.viewMode(), hmi_ui::BasalEditorScreen::ViewMode::LIST);
+    EXPECT_EQ(screen.addButton(), nullptr);
+    EXPECT_EQ(screen.saveButton(), nullptr);
+    EXPECT_EQ(screen.draft().segmentCount(), 3U);
+    EXPECT_NEAR(screen.draft().totalDailyBasalUnits(), 15.75f, 0.001f);
+    EXPECT_EQ(saveCount, 0);
+
+    screen.reset();
+    lv_obj_clean(lv_screen_active());
+}
+
+TEST(TherapyUxVfbTest, tbrActive_Should_PreserveFocusAndKeepAlarmOverlayOnTopAcrossStateUpdates)
+{
+    // Arrange — Part A: focus Replace, refresh active TBR state, click ENTER -> must open EDIT (not CONFIRM_CANCEL)
+    ensureLvglInitialized();
+    hmi_test::VfbEncoderHarness encoder{};
+    encoder.init(lv_group_get_default());
+
+    HmiState activeState = makeTherapyState(true);
+    hmi_ui::TbrScreen screen{};
+    screen.create(lv_screen_active(), activeState, 1700000000, {});
+    ASSERT_EQ(screen.viewMode(), hmi_ui::TbrScreen::ViewMode::ACTIVE);
+
+    encoder.pressDown(1); // focus Replace
+    screen.updateState(activeState, 1700000060, false);
+    encoder.clickEnter();
+    EXPECT_EQ(screen.viewMode(), hmi_ui::TbrScreen::ViewMode::EDIT);
+
+    // Arrange — Part B: open critical AlarmOverlay over active TBR, refresh with same snapshot AND expired TBR
+    lv_obj_send_event(screen.secondaryButton(), LV_EVENT_CLICKED, nullptr);
+    ASSERT_EQ(screen.viewMode(), hmi_ui::TbrScreen::ViewMode::ACTIVE);
+
+    int alarmDismissed = 0;
+    hmi_ui::AlarmOverlay overlay{};
+    hmi_ui::AlarmOverlayContent alarm{AlarmSeverity::CRITICAL, "Occlusion", "Check tubing & site", nullptr, "Ack"};
+    hmi_ui::AlarmOverlayCallbacks alarmCbs{};
+    alarmCbs.userData = &alarmDismissed;
+    alarmCbs.onDismiss = [](void *ud) { ++(*static_cast<int *>(ud)); };
+    overlay.show(lv_screen_active(), encoder.indev(), alarm, alarmCbs);
+    ASSERT_TRUE(overlay.isOpen());
+
+    const uint32_t rootIdxBefore = lv_obj_get_index(screen.root());
+    const uint32_t topIdx = lv_obj_get_child_count(lv_screen_active()) - 1U;
+    ASSERT_LT(rootIdxBefore, topIdx);
+
+    // Act — same-snapshot update and TBR-expiry transition while modal is open
+    screen.updateState(activeState, 1700000120, true);
+    EXPECT_LT(lv_obj_get_index(screen.root()), lv_obj_get_child_count(lv_screen_active()) - 1U);
+
+    HmiState expiredState = makeTherapyState(false);
+    screen.updateState(expiredState, 1700010000, true);
+    EXPECT_EQ(screen.viewMode(), hmi_ui::TbrScreen::ViewMode::EDIT);
+    EXPECT_LT(lv_obj_get_index(screen.root()), lv_obj_get_child_count(lv_screen_active()) - 1U);
+
+    // Assert — encoder click still acknowledges the top AlarmOverlay
+    encoder.clickEnter();
+    EXPECT_EQ(alarmDismissed, 1);
+    EXPECT_FALSE(overlay.isOpen());
 
     screen.reset();
     encoder.cleanup();

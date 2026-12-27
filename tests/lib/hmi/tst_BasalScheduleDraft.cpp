@@ -137,3 +137,34 @@ TEST(BasalScheduleDraftTest, isValidAndIsDirty_Should_DetectLimitViolationsAndEd
     EXPECT_FALSE(draft.isValid(5.0f));
     EXPECT_TRUE(draft.isValid(10.0f));
 }
+
+TEST(BasalScheduleDraftTest, loadFrom_Should_PreserveMinuteResolutionProfileReadOnly)
+{
+    // Arrange — valid minute-resolution profile with two starts in the 06:xx hour
+    BasalProfile minuteProfile{};
+    minuteProfile.segmentCount = 3U;
+    minuteProfile.segments[0] = BasalSegment{0U, 1.0f};   // 00:00..06:00 -> 6.0 h * 1.0 = 6.00 U
+    minuteProfile.segments[1] = BasalSegment{360U, 2.0f}; // 06:00..06:30 -> 0.5 h * 2.0 = 1.00 U
+    minuteProfile.segments[2] = BasalSegment{390U, 0.5f}; // 06:30..24:00 -> 17.5 h * 0.5 = 8.75 U
+
+    BasalScheduleDraft draft{};
+
+    // Act
+    draft.loadFrom(minuteProfile);
+
+    // Assert — all 3 segments preserved verbatim, exact TDB = 15.75 U, mutations blocked
+    EXPECT_TRUE(draft.isReadOnly());
+    EXPECT_FALSE(draft.isDirty(minuteProfile));
+    ASSERT_EQ(draft.segmentCount(), 3U);
+    EXPECT_EQ(draft.segmentStartMinute(0U), 0U);
+    EXPECT_EQ(draft.segmentEndMinute(0U), 360U);
+    EXPECT_EQ(draft.segmentStartMinute(1U), 360U);
+    EXPECT_EQ(draft.segmentEndMinute(1U), 390U);
+    EXPECT_EQ(draft.segmentStartMinute(2U), 390U);
+    EXPECT_EQ(draft.segmentEndMinute(2U), 1440U);
+    EXPECT_NEAR(draft.totalDailyBasalUnits(), 15.75f, 0.001f);
+    EXPECT_FALSE(draft.addSegment(12U, 1.0f));
+    EXPECT_FALSE(draft.updateSegment(0U, 0U, 1.5f));
+    EXPECT_FALSE(draft.deleteSegment(1U));
+    EXPECT_FALSE(draft.nextAvailableHour().has_value());
+}

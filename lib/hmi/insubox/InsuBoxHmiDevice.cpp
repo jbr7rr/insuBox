@@ -252,7 +252,7 @@ void InsuBoxHmiDevice::onStateUpdated(const HmiState &state)
     {
         struct timespec currentTime{};
         clock_gettime(CLOCK_REALTIME, &currentTime);
-        mTbrScreen.updateState(mState, currentTime.tv_sec);
+        mTbrScreen.updateState(mState, currentTime.tv_sec, mAlarmOverlay.isOpen());
     }
     refreshNotifications();
 }
