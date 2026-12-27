@@ -462,3 +462,31 @@ TEST(PowerService, VirtualPowerDeviceEmitsNominalUnpluggedBatteryOnInit)
     EXPECT_EQ(callback.statuses[0].chargeState, ChargeState::DISCHARGING);
     EXPECT_FALSE(callback.statuses[0].usbConnected);
 }
+
+TEST(PowerService, RequestPowerStateRepublishesLastBatteryStatus)
+{
+    // Arrange
+    EventDispatcher dispatcher;
+    MockPowerDevice device;
+    PowerService service(dispatcher, device);
+    ASSERT_EQ(service.init(), 0);
+
+    BatteryStatus initial{};
+    initial.voltageMv = 3920U;
+    initial.socPercent = 84U;
+    initial.level = BatteryLevel::NORMAL;
+    initial.chargeState = ChargeState::DISCHARGING;
+    initial.batteryValid = true;
+    device.emitStatus(initial);
+
+    std::vector<BatteryStatus> received;
+    ASSERT_TRUE(dispatcher.subscribe<BatteryStatus>([&](const BatteryStatus &status) { received.push_back(status); }));
+
+    // Act
+    dispatcher.dispatch(RequestPowerState{});
+
+    // Assert
+    ASSERT_EQ(received.size(), 1U);
+    EXPECT_EQ(received[0].voltageMv, 3920U);
+    EXPECT_EQ(received[0].socPercent, 84U);
+}

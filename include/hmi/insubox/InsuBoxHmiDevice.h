@@ -11,6 +11,10 @@
 #include <zephyr/drivers/display.h>
 
 class Buzzer;
+namespace hmi_ui
+{
+    class MainScreen;
+}
 
 /**
  * @brief LVGL hardware HMI device implementation for the InsuBox display and keypad.
@@ -36,6 +40,7 @@ protected:
     void onUserBtPairingRequest(struct bt_conn *conn, uint32_t passkey) override;
     void onBtBluetoothStateChanged(struct bt_conn *conn, BtState state) override;
     void onBolusProgressUpdate(BolusProgressUpdate &update) override;
+    void onStateUpdated(const HmiState &state) override;
 
 private:
     struct DisplayUpdateTask
@@ -53,22 +58,26 @@ private:
     };
     PairingScreenEntry mPairingScreens[CONFIG_IB_BT_MAX_CLIENT_CONNECTIONS];
     bool mDisplayOn = true;
+    bool mOnMainScreen = false;
+    HmiState mState{};
 
     struct BolusUiState
     {
         lv_obj_t *popup = nullptr;
         lv_group_t *popupGroup = nullptr;
-        lv_obj_t *mainScreenLabel = nullptr;
+        bool hiddenForCurrentBolus = false;
         BolusProgressUpdate currentUpdate{};
     } mBolusUi;
 
     IHmiCallback &mHmiCallback;
     k_work_q &mWorkQueue;
     Buzzer &mBuzzer;
+    hmi_ui::MainScreen &mMainScreen;
 
     const struct device *mDisplayDevice;
     const struct device *mKeypadDevice;
     lv_indev_t *mInputDevice = nullptr;
+    lv_indev_read_cb_t mOrigInputReadCb = nullptr;
 
     void showMainScreen();
     void showBolusScreen();
@@ -83,8 +92,12 @@ private:
     PairingScreenEntry *storePairingScreen(bt_conn *conn, lv_obj_t *screen);
     void removePairingScreen(bt_conn *conn);
     void displayUpdateTask();
+    void setDisplayPower(bool on);
+    void setBacklight(bool on);
+    void handleInputRead(lv_indev_t *indev, lv_indev_data_t *data);
 
     static Buzzer &createBuzzerInstance();
+    static hmi_ui::MainScreen &createMainScreenInstance();
 };
 
 #endif // CONFIG_IB_HMI_INSUBOX

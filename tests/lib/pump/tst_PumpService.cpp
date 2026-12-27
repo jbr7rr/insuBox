@@ -1079,3 +1079,86 @@ TEST_F(PumpServiceTest, FirstCtsTimeSyncAfterIdleEpochTickDoesNotLockOutTherapy)
     // Therapy succeeds immediately with no false CLOCK_JUMP lockout
     EXPECT_FALSE(service.getSafetySupervisor().isClockJumpLatched());
 }
+
+TEST_F(PumpServiceTest, RequestPumpStatePublishesTherapySnapshot)
+{
+    // Arrange
+    makePumpReady(185.0f);
+    BasalProfile profile{};
+    profile.segmentCount = 1U;
+    profile.segments[0] = BasalSegment{0U, 0.85f};
+    dispatchAndFlush(BasalProfileUpdate{profile});
+
+    std::vector<PumpTherapySnapshot> snapshots;
+    EXPECT_TRUE(mDispatcher.subscribe<PumpTherapySnapshot>(
+        [&](const PumpTherapySnapshot &snap) { snapshots.push_back(snap); }));
+
+    // Act
+    dispatchAndFlush(RequestPumpState{});
+
+    // Assert
+    ASSERT_EQ(snapshots.size(), 1U);
+    EXPECT_TRUE(snapshots[0].reservoirAttached);
+    EXPECT_TRUE(snapshots[0].primed);
+    EXPECT_FLOAT_EQ(snapshots[0].reservoirLevelUnits, 185.0f);
+    EXPECT_FLOAT_EQ(snapshots[0].scheduledBasalRateUph, 0.85f);
+    EXPECT_FLOAT_EQ(snapshots[0].effectiveBasalRateUph, 0.85f);
+}
+
+TEST_F(PumpServiceTest, ClockJumpRejectedBolusPublishesUpdatedLockoutAndCanceledTbrSnapshot)
+{
+    // Arrange
+    makePumpReady(185.0f);
+    dispatchAndFlush(TempBasalRequest{1.50f, 60U, mClock.now()});
+    ASSERT_TRUE(mService.getBasalScheduler().isTbrActive());
+
+    std::vector<PumpTherapySnapshot> snapshots;
+    EXPECT_TRUE(mDispatcher.subscribe<PumpTherapySnapshot>(
+        [&](const PumpTherapySnapshot &snap) { snapshots.push_back(snap); }));
+
+    // Act — clock jumps forward +2h, first operation is a bolus which gets rejected
+    mClock.advance(10);
+    mClock.jumpWallClock(7200);
+    dispatchAndFlush(BolusRequest{2.0f, mClock.now()});
+
+    // Assert — snapshot was published immediately with clockJumpLatched and canceled TBR
+    ASSERT_FALSE(snapshots.empty());
+    EXPECT_TRUE(snapshots.back().clockJumpLatched);
+    EXPECT_FALSE(snapshots.back().activeTbr.active);
+    ASSERT_FALSE(mRejections.empty());
+    EXPECT_EQ(mRejections.back().reason, SafetyRejectReason::CLOCK_JUMP);
+}
+
+TEST_F(PumpServiceTest, BolusProgressCarriesDeliveryKindForBolusAndBasal)
+{
+    // Arrange
+    makePumpReady(185.0f);
+    BasalProfile profile{};
+    profile.segmentCount = 1U;
+    profile.segments[0] = BasalSegment{0U, 3.0f};
+    dispatchAndFlush(BasalProfileUpdate{profile});
+
+    std::vector<BolusProgressUpdate> progressEvents;
+    EXPECT_TRUE(mDispatcher.subscribe<BolusProgressUpdate>(
+        [&](const BolusProgressUpdate &ev) { progressEvents.push_back(ev); }));
+
+    // Act — user bolus completes
+    const time_t bolusTs = mClock.now();
+    EXPECT_CALL(mMockDevice, onBolusRequest(3.0f, bolusTs)).Times(1);
+    dispatchAndFlush(BolusRequest{3.0f, bolusTs});
+    mService.emitBolusProgress(BolusProgressUpdate{3.0f, bolusTs, 3.0f, bolusTs + 10, true});
+
+    // Act — scheduled basal micro-bolus triggers and completes
+    mService.tickBasal(); // anchor
+    mClock.advance(60);   // 3.0 U/h * 1 min = 0.05 U
+    EXPECT_CALL(mMockDevice, onBolusRequest(::testing::FloatNear(0.05f, 1e-4f), mClock.now())).Times(1);
+    mService.tickBasal();
+    mService.emitBolusProgress(BolusProgressUpdate{0.05f, mClock.now(), 0.05f, mClock.now() + 1, true});
+
+    // Assert — user bolus tagged BOLUS, basal micro-bolus tagged BASAL
+    ASSERT_EQ(progressEvents.size(), 2U);
+    EXPECT_EQ(progressEvents[0].kind, DeliveryKind::BOLUS);
+    EXPECT_FLOAT_EQ(progressEvents[0].deliveredAmount, 3.0f);
+    EXPECT_EQ(progressEvents[1].kind, DeliveryKind::BASAL);
+    EXPECT_FLOAT_EQ(progressEvents[1].deliveredAmount, 0.05f);
+}

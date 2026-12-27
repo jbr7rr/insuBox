@@ -24,6 +24,23 @@ PowerService::PowerService(EventDispatcher &dispatcher) : PowerService(dispatche
 
 PowerService::PowerService(EventDispatcher &dispatcher, IPowerDevice &device) : mDispatcher(dispatcher), mDevice(device)
 {
+    const bool ok = mDispatcher.subscribe<RequestPowerState>([this](const RequestPowerState &) {
+        BatteryStatus snapshot{};
+        bool hasStatus = false;
+        {
+            utils::lock_guard lock(mMutex);
+            hasStatus = mHasPublishedStatus;
+            snapshot = mLastStatus;
+        }
+        if (hasStatus)
+        {
+            mDispatcher.dispatch(snapshot);
+        }
+    });
+    if (!ok)
+    {
+        LOG_ERR("PowerService failed to subscribe to RequestPowerState");
+    }
 }
 
 PowerService::~PowerService()

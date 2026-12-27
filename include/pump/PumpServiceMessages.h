@@ -43,11 +43,12 @@ struct PrimeRequest
 
 struct BolusProgressUpdate
 {
-    float requestedAmount;
-    time_t requestedTimestamp;
-    float deliveredAmount;
-    time_t deliveredTimestamp;
-    bool completed;
+    float requestedAmount{0.0f};
+    time_t requestedTimestamp{0};
+    float deliveredAmount{0.0f};
+    time_t deliveredTimestamp{0};
+    bool completed{false};
+    DeliveryKind kind{DeliveryKind::BOLUS};
 };
 
 struct TempBasalRequest
@@ -88,6 +89,29 @@ struct SafetyRejectionEvent
 {
     SafetyRejectReason reason{SafetyRejectReason::NONE};
     float requestedUnits{0.0f};
+};
+
+struct RequestPumpState
+{
+};
+
+struct PumpTherapySnapshot
+{
+    PumpActiveMode activeMode{PumpActiveMode::IDLE};
+    bool reservoirAttached{false};
+    bool reservoirLevelKnown{false};
+    float reservoirLevelUnits{0.0f};
+    bool primed{false};
+    bool usbConnected{false};
+    bool clockJumpLatched{false};
+    bool faultLockout{false};
+    float scheduledBasalRateUph{0.0f};
+    float effectiveBasalRateUph{0.0f};
+    float deliveredLastHourUnits{0.0f};
+    TempBasalRate activeTbr{};
+    BasalProfile basalProfile{};
+    SafetyLimits safetyLimits{};
+    time_t timestamp{0};
 };
 
 #endif // PUMP_SERVICE_MESSAGES_H

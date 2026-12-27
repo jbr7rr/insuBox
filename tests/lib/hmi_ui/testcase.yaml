@@ -1,0 +1,12 @@
+common:
+  tags:
+    - hmi
+    - ui
+  integration_platforms:
+    - native_sim/native/64
+tests:
+  insubox.hmi.ui.vfb:
+    harness: gtest
+    platform_allow:
+      - native_sim
+      - native_sim/native/64

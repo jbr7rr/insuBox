@@ -172,6 +172,9 @@ void PumpService::dispatchCommand(const ServiceCommand &cmd)
     case CommandType::STORAGE_FAULT_RESET:
         handleStorageFaultReset();
         break;
+    case CommandType::STATE_SNAPSHOT_REQUEST:
+        publishTherapySnapshot();
+        break;
     default:
         LOG_ERR("Unknown PumpService command type: %u", static_cast<unsigned>(cmd.type));
         break;
@@ -234,6 +237,9 @@ void PumpService::subscribeEvents()
     ok = mDispatcher.subscribe<StorageFaultReset>([this](const StorageFaultReset &) {
         enqueueCommand(CommandType::STORAGE_FAULT_RESET);
     }) && ok;
+    ok = mDispatcher.subscribe<RequestPumpState>([this](const RequestPumpState &) {
+        enqueueCommand(CommandType::STATE_SNAPSHOT_REQUEST);
+    }) && ok;
 
     if (!ok)
     {
@@ -287,7 +293,41 @@ void PumpService::init()
     }
 
     mPumpDevice.init();
+    publishTherapySnapshot();
     (void)k_work_reschedule_for_queue(&mWorkQueue, &mBasalWork.work, K_SECONDS(BASAL_TICK_INTERVAL_SEC));
+}
+
+PumpTherapySnapshot PumpService::buildTherapySnapshotLocked() const
+{
+    const time_t now = mClock.now();
+    const SafetyLimits &limits = mSafetySupervisor.getLimits();
+    PumpTherapySnapshot snap{};
+    snap.activeMode = mSafetySupervisor.getActiveMode();
+    snap.reservoirAttached = mSafetySupervisor.isReservoirAttached();
+    snap.reservoirLevelKnown = mSafetySupervisor.isReservoirLevelKnown();
+    snap.reservoirLevelUnits = mSafetySupervisor.getReservoirLevelUnits();
+    snap.primed = mSafetySupervisor.isPrimed();
+    snap.usbConnected = mSafetySupervisor.isUsbConnected();
+    snap.clockJumpLatched = mSafetySupervisor.isClockJumpLatched();
+    snap.faultLockout = mSafetySupervisor.isFaulted();
+    snap.scheduledBasalRateUph = mBasalScheduler.getScheduledRateAt(now);
+    snap.effectiveBasalRateUph = mBasalScheduler.getEffectiveRateAt(now, limits.maxBasalRateUph);
+    snap.deliveredLastHourUnits = (now > 0) ? mLedger.getDeliveredWithinWindow(now, 3600) : 0.0f;
+    snap.activeTbr = mBasalScheduler.getTempBasalRate();
+    snap.basalProfile = mBasalScheduler.getProfile();
+    snap.safetyLimits = limits;
+    snap.timestamp = now;
+    return snap;
+}
+
+void PumpService::publishTherapySnapshot()
+{
+    PumpTherapySnapshot snap{};
+    {
+        utils::lock_guard lock(mMutex);
+        snap = buildTherapySnapshotLocked();
+    }
+    mDispatcher.dispatch(snap);
 }
 
 PumpService::ClockSyncSideEffects PumpService::syncPumpClockLocked(time_t now)
@@ -416,6 +456,10 @@ void PumpService::handleBolusRequest(const BolusRequest &request, uint32_t stopG
     }
 
     dispatchClockSyncEvents(clockSync, false);
+    if (clockSync.jumpLatched || clockSync.tbrCanceled)
+    {
+        publishTherapySnapshot();
+    }
 
     if (canceledBeforeStart)
     {
@@ -432,6 +476,7 @@ void PumpService::handleBolusRequest(const BolusRequest &request, uint32_t stopG
     }
 
     startDeviceBolus(request.amount, request.timestamp, stopGeneration);
+    publishTherapySnapshot();
 }
 
 void PumpService::handleStopBolus()
@@ -468,6 +513,7 @@ void PumpService::handleRetractRequest()
     }
 
     mPumpDevice.onRetractRequest();
+    publishTherapySnapshot();
 }
 
 void PumpService::handlePrimeRequest(uint32_t stopGeneration)
@@ -505,6 +551,7 @@ void PumpService::handlePrimeRequest(uint32_t stopGeneration)
     }
 
     mPumpDevice.onPrimeRequest();
+    publishTherapySnapshot();
     if (mStopGeneration.load(std::memory_order_acquire) != stopGeneration)
     {
         mPumpDevice.onStopBolusRequest();
@@ -540,6 +587,7 @@ void PumpService::handleTempBasalRequest(const TempBasalRequest &request)
     {
         emitRejection(decision, request.rateUph);
     }
+    publishTherapySnapshot();
 }
 
 void PumpService::handleCancelTempBasal()
@@ -549,6 +597,7 @@ void PumpService::handleCancelTempBasal()
         mBasalScheduler.cancelTbr();
     }
     mDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::TBR_CANCELED, false});
+    publishTherapySnapshot();
 }
 
 void PumpService::handleBasalProfileUpdate(const BasalProfileUpdate &update)
@@ -574,6 +623,10 @@ void PumpService::handleBasalProfileUpdate(const BasalProfileUpdate &update)
     if (!decision.allowed)
     {
         emitRejection(decision, 0.0f);
+    }
+    else
+    {
+        publishTherapySnapshot();
     }
 }
 
@@ -614,6 +667,10 @@ void PumpService::handleSafetyLimitsUpdate(const SafetyLimitsUpdate &update)
     {
         mDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::MAX_DELIVERY, false});
     }
+    if (decision.allowed)
+    {
+        publishTherapySnapshot();
+    }
 }
 
 void PumpService::handleUsbStateSync()
@@ -651,6 +708,7 @@ void PumpService::handleUsbStateSync()
             mDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::SYSTEM_ISSUE, false});
         }
     }
+    publishTherapySnapshot();
 }
 
 void PumpService::handleClockJumpAcknowledge()
@@ -682,6 +740,7 @@ void PumpService::handleClockJumpAcknowledge()
     }
 
     dispatchClockSyncEvents(clockSync, false);
+    publishTherapySnapshot();
 }
 
 void PumpService::handleStorageFaultReset()
@@ -717,6 +776,7 @@ void PumpService::handleStorageFaultReset()
     {
         mDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::SYSTEM_ISSUE, true});
     }
+    publishTherapySnapshot();
 }
 
 void PumpService::tickBasal()
@@ -794,6 +854,7 @@ void PumpService::tickBasal()
             emitRejection(decision, tickResult.unitsToDeliver);
         }
     }
+    publishTherapySnapshot();
 }
 
 void PumpService::syncPlungerStateToLedger()
@@ -867,6 +928,7 @@ void PumpService::pumpStatusUpdate(const PumpStatus &status)
         mDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::SYSTEM_ISSUE, false});
     }
     mDispatcher.dispatch<PumpStatus>(status);
+    publishTherapySnapshot();
 }
 
 void PumpService::bolusProgressUpdate(const BolusProgressUpdate &update)
@@ -876,12 +938,14 @@ void PumpService::bolusProgressUpdate(const BolusProgressUpdate &update)
             static_cast<long long>(update.deliveredTimestamp));
 
     ClockSyncSideEffects clockSync{};
+    BolusProgressUpdate enriched = update;
     {
         utils::lock_guard lock(mMutex);
         const time_t effectiveTs = (update.deliveredTimestamp > 0) ? update.deliveredTimestamp : mClock.now();
         clockSync = syncPumpClockLocked(effectiveTs);
         if (mLedger.hasPendingReconciliation())
         {
+            enriched.kind = mLedger.getInFlightDelivery().kind;
             if (update.completed)
             {
                 const bool aborted = (update.deliveredAmount + 1e-4f) < update.requestedAmount;
@@ -897,15 +961,27 @@ void PumpService::bolusProgressUpdate(const BolusProgressUpdate &update)
                 (void)mLedger.updateInFlightDelivery(update.deliveredAmount, effectiveTs);
             }
         }
-        else if (update.completed && (mSafetySupervisor.getActiveMode() == PumpActiveMode::DELIVERING_BOLUS ||
-                                      mSafetySupervisor.getActiveMode() == PumpActiveMode::DELIVERING_BASAL))
+        else if (mSafetySupervisor.getActiveMode() == PumpActiveMode::DELIVERING_BASAL)
         {
+            enriched.kind = DeliveryKind::BASAL;
+            if (update.completed)
+            {
+                mSafetySupervisor.setActiveMode(PumpActiveMode::IDLE);
+            }
+        }
+        else if (update.completed && mSafetySupervisor.getActiveMode() == PumpActiveMode::DELIVERING_BOLUS)
+        {
+            enriched.kind = DeliveryKind::BOLUS;
             mSafetySupervisor.setActiveMode(PumpActiveMode::IDLE);
         }
     }
 
     dispatchClockSyncEvents(clockSync, true);
-    mDispatcher.dispatch<BolusProgressUpdate>(update);
+    mDispatcher.dispatch<BolusProgressUpdate>(enriched);
+    if (update.completed)
+    {
+        publishTherapySnapshot();
+    }
 }
 
 IPumpDevice &PumpService::getPumpDevice(IPumpDeviceCallback &pumpDeviceCallback)

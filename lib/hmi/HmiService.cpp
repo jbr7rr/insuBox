@@ -1,8 +1,12 @@
 #include <ble/BLEComm.h>
 #include <hmi/HmiService.h>
+#include <power/PowerServiceMessages.h>
+
+#ifdef CONFIG_IB_HMI_VIRTUAL
 #include <hmi/VirtualHmiDevice.h>
+#elif defined(CONFIG_IB_HMI_INSUBOX)
 #include <hmi/insubox/InsuBoxHmiDevice.h>
-#include <pump/PumpService.h>
+#endif
 
 #define LOG_LEVEL LOG_LEVEL_DBG
 #include <zephyr/logging/log.h>
@@ -42,7 +46,19 @@ HmiService::HmiService(EventDispatcher &dispatcher, IHmiDevice &hmiDevice)
     mBolusProgressUpdateTask.service = this;
     k_work_init(&mBolusProgressUpdateTask.work, [](struct k_work *work) {
         auto *container = CONTAINER_OF(work, BolusProgressUpdateTask, work);
-        container->service->mHmiDevice.onBolusProgressUpdate(container->update);
+        BolusProgressUpdate update{};
+        {
+            utils::lock_guard lock(container->service->mStateMutex);
+            update = container->service->mState.bolusProgress;
+        }
+        container->service->mHmiDevice.onBolusProgressUpdate(update);
+    });
+
+    mStateUpdateTask.service = this;
+    k_work_init(&mStateUpdateTask.work, [](struct k_work *work) {
+        auto *container = CONTAINER_OF(work, SimpleTask, work);
+        const HmiState snapshot = container->service->getState();
+        container->service->mHmiDevice.onStateUpdated(snapshot);
     });
 
     mBtBluetoothStateChangedTask.service = this;
@@ -74,49 +90,119 @@ HmiService::HmiService(EventDispatcher &dispatcher, IHmiDevice &hmiDevice)
 
 void HmiService::subscribeEvents()
 {
-    const bool subPasskey =
-        mDispatcher.subscribe<BtPassKeyConfirmRequest>([this](const BtPassKeyConfirmRequest &request) {
-            if (k_work_busy_get(&mPassKeyDisplayTask.work))
-            {
-                LOG_ERR("Passkey display task is busy");
-                mDispatcher.dispatch<BtPassKeyConfirmResponse>({request.conn, false});
-                return;
-            }
-            this->mPassKeyDisplayTask.conn = request.conn;
-            this->mPassKeyDisplayTask.passkey = request.passkey;
-            k_work_submit_to_queue(&mWorkQueue, &mPassKeyDisplayTask.work);
-        });
-    if (!subPasskey)
-    {
-        LOG_ERR("HmiService failed to subscribe to BtPassKeyConfirmRequest");
-    }
+    bool ok = true;
 
-    const bool subBtState =
-        mDispatcher.subscribe<BtBluetoothStateChanged>([this](const BtBluetoothStateChanged &state) {
-            LOG_DBG("Bluetooth state changed: conn=%p, state=%d", state.conn, static_cast<int>(state.state));
-            if (k_msgq_put(&bluetoothStateChangeQueue, &state, K_NO_WAIT) != 0)
-            {
-                LOG_ERR("Failed to put Bluetooth state change message in queue");
-                k_msgq_purge(&bluetoothStateChangeQueue);
-                return;
-            }
-            k_work_submit_to_queue(&mWorkQueue, &mBtBluetoothStateChangedTask.work);
-            LOG_DBG("Bluetooth state change message submitted to work queue");
-        });
-
-    const bool subBolusProgress = mDispatcher.subscribe<BolusProgressUpdate>([this](const BolusProgressUpdate &update) {
-        if (k_work_busy_get(&mBolusProgressUpdateTask.work))
+    ok = mDispatcher.subscribe<BtPassKeyConfirmRequest>([this](const BtPassKeyConfirmRequest &request) {
+        if (k_work_busy_get(&mPassKeyDisplayTask.work))
         {
-            LOG_ERR("Bolus progress update task is busy");
+            LOG_ERR("Passkey display task is busy");
+            mDispatcher.dispatch<BtPassKeyConfirmResponse>({request.conn, false});
             return;
         }
-        this->mBolusProgressUpdateTask.update = update;
-        k_work_submit_to_queue(&mWorkQueue, &mBolusProgressUpdateTask.work);
-    });
+        this->mPassKeyDisplayTask.conn = request.conn;
+        this->mPassKeyDisplayTask.passkey = request.passkey;
+        k_work_submit_to_queue(&mWorkQueue, &mPassKeyDisplayTask.work);
+    }) && ok;
 
-    if (!subBtState || !subBolusProgress)
+    ok = mDispatcher.subscribe<BtBluetoothStateChanged>([this](const BtBluetoothStateChanged &state) {
+        LOG_DBG("Bluetooth state changed: conn=%p, state=%d", state.conn, static_cast<int>(state.state));
+        {
+            utils::lock_guard lock(mStateMutex);
+            mState.btConnected = (state.state == BtState::BT_STATE_CONNECTED);
+        }
+        k_work_submit_to_queue(&mWorkQueue, &mStateUpdateTask.work);
+
+        if (k_msgq_put(&bluetoothStateChangeQueue, &state, K_NO_WAIT) != 0)
+        {
+            LOG_ERR("Failed to put Bluetooth state change message in queue");
+            k_msgq_purge(&bluetoothStateChangeQueue);
+            return;
+        }
+        k_work_submit_to_queue(&mWorkQueue, &mBtBluetoothStateChangedTask.work);
+    }) && ok;
+
+    ok = mDispatcher.subscribe<BolusProgressUpdate>([this](const BolusProgressUpdate &update) {
+        {
+            utils::lock_guard lock(mStateMutex);
+            if (update.kind == DeliveryKind::BOLUS)
+            {
+                mState.hasBolusProgress = true;
+                mState.bolusProgress = update;
+                if (update.completed && update.deliveredAmount > 0.0f)
+                {
+                    mState.hasLastBolus = true;
+                    mState.lastBolusUnits = update.deliveredAmount;
+                    mState.lastBolusTimestamp =
+                        (update.deliveredTimestamp > 0) ? update.deliveredTimestamp : update.requestedTimestamp;
+                }
+            }
+        }
+        if (update.kind == DeliveryKind::BOLUS)
+        {
+            k_work_submit_to_queue(&mWorkQueue, &mBolusProgressUpdateTask.work);
+            k_work_submit_to_queue(&mWorkQueue, &mStateUpdateTask.work);
+        }
+    }) && ok;
+
+    ok = mDispatcher.subscribe<PumpTherapySnapshot>([this](const PumpTherapySnapshot &snapshot) {
+        {
+            utils::lock_guard lock(mStateMutex);
+            mState.hasPumpState = true;
+            mState.pump = snapshot;
+        }
+        k_work_submit_to_queue(&mWorkQueue, &mStateUpdateTask.work);
+    }) && ok;
+
+    ok = mDispatcher.subscribe<PumpStatus>([this](const PumpStatus &status) {
+        {
+            utils::lock_guard lock(mStateMutex);
+            mState.hasPumpState = true;
+            if (status.reservoirAttached.has_value())
+            {
+                mState.pump.reservoirAttached = *status.reservoirAttached;
+            }
+            if (status.reservoirLevel.has_value())
+            {
+                mState.pump.reservoirLevelKnown = true;
+                mState.pump.reservoirLevelUnits = status.reservoirLevel->toFloat();
+            }
+            if (status.primed.has_value())
+            {
+                mState.pump.primed = *status.primed;
+            }
+        }
+        k_work_submit_to_queue(&mWorkQueue, &mStateUpdateTask.work);
+    }) && ok;
+
+    ok = mDispatcher.subscribe<BatteryStatus>([this](const BatteryStatus &status) {
+        {
+            utils::lock_guard lock(mStateMutex);
+            mState.hasBatteryState = true;
+            mState.battery = status;
+        }
+        k_work_submit_to_queue(&mWorkQueue, &mStateUpdateTask.work);
+    }) && ok;
+
+    ok = mDispatcher.subscribe<PumpAnnunciationStatus>([this](const PumpAnnunciationStatus &status) {
+        {
+            utils::lock_guard lock(mStateMutex);
+            mState.updateAnnunciation(status.annunciation, status.cancel);
+        }
+        k_work_submit_to_queue(&mWorkQueue, &mStateUpdateTask.work);
+    }) && ok;
+
+    ok = mDispatcher.subscribe<SafetyRejectionEvent>([this](const SafetyRejectionEvent &rejection) {
+        {
+            utils::lock_guard lock(mStateMutex);
+            mState.lastRejection = rejection;
+            ++mState.rejectionSequence;
+        }
+        k_work_submit_to_queue(&mWorkQueue, &mStateUpdateTask.work);
+    }) && ok;
+
+    if (!ok)
     {
-        LOG_ERR("HmiService failed to subscribe to events (btState=%d bolusProgress=%d)", subBtState, subBolusProgress);
+        LOG_ERR("HmiService failed to subscribe to all events");
     }
 }
 
@@ -129,6 +215,24 @@ void HmiService::init()
 {
     LOG_DBG("Initializing HmiService");
     k_work_submit_to_queue(&mWorkQueue, &mInitTask.work);
+    mDispatcher.dispatch(RequestPumpState{});
+    mDispatcher.dispatch(RequestPowerState{});
+}
+
+HmiState HmiService::getState() const
+{
+    utils::lock_guard lock(mStateMutex);
+    return mState;
+}
+
+void HmiService::flushWork()
+{
+    struct k_work_sync sync = {};
+    (void)k_work_flush(&mInitTask.work, &sync);
+    (void)k_work_flush(&mPassKeyDisplayTask.work, &sync);
+    (void)k_work_flush(&mBtBluetoothStateChangedTask.work, &sync);
+    (void)k_work_flush(&mBolusProgressUpdateTask.work, &sync);
+    (void)k_work_flush(&mStateUpdateTask.work, &sync);
 }
 
 void HmiService::userBtPairingResponse(struct bt_conn *conn, bool accepted)
