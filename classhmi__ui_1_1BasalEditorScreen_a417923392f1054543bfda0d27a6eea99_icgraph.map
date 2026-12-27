@@ -1,0 +1,5 @@
+<map id="hmi_ui::BasalEditorScreen::currentPage" name="hmi_ui::BasalEditorScreen::currentPage">
+<area shape="rect" id="Node000001" title="Return the current 0&#45;based page index in LIST mode." alt="" coords="107,5,298,50"/>
+<area shape="rect" id="Node000002" href="$tst__TherapyUxVfb_8cpp.html#a902bf5234002398feb0ba98a729fe9f8" title=" " alt="" coords="5,14,59,42"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="89,29,59,30,59,25,94,27"/>
+</map>

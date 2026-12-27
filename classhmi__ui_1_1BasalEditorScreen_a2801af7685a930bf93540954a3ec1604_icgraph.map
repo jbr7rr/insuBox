@@ -1,0 +1,25 @@
+<map id="hmi_ui::BasalEditorScreen::rebuildView" name="hmi_ui::BasalEditorScreen::rebuildView">
+<area shape="rect" id="Node000001" title=" " alt="" coords="346,144,537,189"/>
+<area shape="rect" id="Node000002" href="$classhmi__ui_1_1BasalEditorScreen.html#a1abd9420b5d8e1b644a369d55fa757fa" title=" " alt="" coords="107,5,298,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="400,134,352,100,297,65,273,53,272,48,299,60,355,95,405,134"/>
+<area shape="rect" id="Node000003" href="$classhmi__ui_1_1BasalEditorScreen.html#a2f4c4b43ef1d837d44ccf96bb2281a5d" title="Build the basal schedule editor inside parent." alt="" coords="107,75,298,119"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="345,140,282,123,282,117,350,138"/>
+<area shape="rect" id="Node000007" href="$classhmi__ui_1_1BasalEditorScreen.html#a39afb0c2ad99c877f3aeb3dce7cd77d7" title="Open the Add Segment view programmatically (for tests)." alt="" coords="107,144,298,189"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="328,167,299,169,298,164,333,166"/>
+<area shape="rect" id="Node000008" href="$classhmi__ui_1_1BasalEditorScreen.html#a813cd66c3509adc8104fbe56c8b71130" title="Open the Save Confirmation view programmatically (for tests)." alt="" coords="107,213,298,258"/>
+<area shape="poly" id="edge9_Node000001_Node000008" title=" " alt="" coords="345,194,283,215,281,210,350,193"/>
+<area shape="rect" id="Node000009" href="$classhmi__ui_1_1BasalEditorScreen.html#add9883fe104b2811b43dcf4be2a9ee3f" title="Open the Edit Segment view for index programmatically (for tests)." alt="" coords="107,283,298,327"/>
+<area shape="poly" id="edge12_Node000001_Node000009" title=" " alt="" coords="405,198,355,238,299,273,274,285,272,280,297,268,352,233,400,200"/>
+<area shape="rect" id="Node000004" href="$tst__TherapyUxVfb_8cpp.html#a68b388336953716ef5a6ef0a04c6039b" title=" " alt="" coords="5,216,59,244"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="111,129,108,134,92,149,82,164,61,201,48,218,43,215,56,198,78,162,88,146,105,130,115,125"/>
+<area shape="rect" id="Node000005" href="$tst__TherapyUxVfb_8cpp.html#a1e603764a575dec0e408a2812359aed8" title=" " alt="" coords="5,160,59,188"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="118,127,108,134,57,162,53,158,105,129,122,124"/>
+<area shape="rect" id="Node000006" href="$tst__TherapyUxVfb_8cpp.html#a902bf5234002398feb0ba98a729fe9f8" title=" " alt="" coords="5,83,59,111"/>
+<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="89,99,61,99,58,95,93,95"/>
+<area shape="poly" id="edge7_Node000007_Node000004" title=" " alt="" coords="122,196,108,203,61,222,58,218,106,199,126,193"/>
+<area shape="poly" id="edge8_Node000007_Node000005" title=" " alt="" coords="89,173,60,175,58,171,93,170"/>
+<area shape="poly" id="edge10_Node000008_Node000004" title=" " alt="" coords="89,234,60,234,58,229,93,231"/>
+<area shape="poly" id="edge11_Node000008_Node000005" title=" " alt="" coords="123,209,59,186,59,181,127,206"/>
+<area shape="poly" id="edge13_Node000009_Node000004" title=" " alt="" coords="118,277,106,273,57,247,58,242,108,268,124,276"/>
+<area shape="poly" id="edge14_Node000009_Node000005" title=" " alt="" coords="110,275,105,272,88,257,78,242,56,207,46,191,45,186,61,203,82,239,92,253,108,268,116,275"/>
+</map>

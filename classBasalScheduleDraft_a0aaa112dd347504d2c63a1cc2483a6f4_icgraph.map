@@ -1,0 +1,26 @@
+<map id="BasalScheduleDraft::segmentEndMinute" name="BasalScheduleDraft::segmentEndMinute">
+<area shape="rect" id="Node000001" title="Return the exclusive end minute of day (1..1440) of segment index." alt="" coords="515,87,671,132"/>
+<area shape="rect" id="Node000002" href="$classBasalScheduleDraft.html#aacc33b12dbba820b8364c560241b2e5b" title="Return the exclusive end hour (1..24) of segment index." alt="" coords="312,87,460,132"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="497,110,461,112,460,107,502,108"/>
+<area shape="rect" id="Node000004" href="$tst__BasalScheduleDraft_8cpp.html#a841911e19452d6dc8589bb6e4b83fd4c" title=" " alt="" coords="5,35,59,63"/>
+<area shape="poly" id="edge7_Node000001_Node000004" title=" " alt="" coords="514,82,394,47,325,30,256,17,181,8,148,10,107,17,81,26,59,37,55,33,79,21,106,12,148,4,181,3,256,12,326,24,396,41,519,81"/>
+<area shape="rect" id="Node000008" href="$classBasalScheduleDraft.html#a7912abf8d7b1e3cad6ee891e3569703d" title="Compute exact Total Daily Basal (TDB) in insulin units across all 1440 minutes of the day." alt="" coords="304,190,467,234"/>
+<area shape="poly" id="edge8_Node000001_Node000008" title=" " alt="" coords="535,138,434,191,431,187,530,140"/>
+<area shape="rect" id="Node000003" href="$classBasalScheduleDraft.html#a9f12e987c863840bb62d0ee5799908e3" title="Suggest an unused start hour in the midpoint of the largest current gap." alt="" coords="107,27,256,72"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="294,84,257,74,256,69,299,82"/>
+<area shape="rect" id="Node000006" href="$tst__BasalScheduleDraft_8cpp.html#abc3cc0676dcb2c16c7dd9e1aa8918ba2" title=" " alt="" coords="155,95,208,123"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="293,111,209,112,208,107,298,108"/>
+<area shape="rect" id="Node000007" href="$tst__BasalScheduleDraft_8cpp.html#a89bb2ac77e51e8e0cacc43e0f4ea3e85" title=" " alt="" coords="155,147,208,175"/>
+<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="294,133,210,157,207,152,299,130"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="89,51,61,51,58,47,93,47"/>
+<area shape="rect" id="Node000005" href="$tst__BasalScheduleDraft_8cpp.html#afb1e9f95c5691fc34ecece9b42fba0bd" title=" " alt="" coords="5,167,59,195"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="110,82,108,86,88,106,69,128,43,168,39,166,65,125,84,102,105,82,113,78"/>
+<area shape="poly" id="edge12_Node000008_Node000004" title=" " alt="" coords="286,226,243,227,196,222,148,210,105,189,76,161,55,126,41,92,36,66,36,61,46,90,60,124,80,157,108,184,150,205,196,217,244,222,291,224"/>
+<area shape="poly" id="edge13_Node000008_Node000005" title=" " alt="" coords="286,236,246,243,199,246,152,243,106,233,73,217,49,198,48,193,76,213,108,228,153,237,199,240,245,238,291,234"/>
+<area shape="poly" id="edge10_Node000008_Node000006" title=" " alt="" coords="335,182,255,138,209,120,208,115,257,133,340,180"/>
+<area shape="poly" id="edge11_Node000008_Node000007" title=" " alt="" coords="286,189,209,170,208,165,291,187"/>
+<area shape="rect" id="Node000009" href="$tst__BasalScheduleDraft_8cpp.html#a60e869428644aa264d218532aa23d052" title=" " alt="" coords="155,299,208,327"/>
+<area shape="poly" id="edge9_Node000008_Node000009" title=" " alt="" coords="334,241,257,284,209,305,207,300,255,279,329,243"/>
+<area shape="rect" id="Node000010" href="$tst__TherapyUxVfb_8cpp.html#a1e603764a575dec0e408a2812359aed8" title=" " alt="" coords="155,351,208,379"/>
+<area shape="poly" id="edge14_Node000008_Node000010" title=" " alt="" coords="359,245,314,295,257,341,233,353,209,361,208,356,231,348,255,336,310,292,355,247"/>
+</map>

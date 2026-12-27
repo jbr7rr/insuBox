@@ -1,0 +1,7 @@
+<map id="hmi_ui::TbrScreen::secondaryButton" name="hmi_ui::TbrScreen::secondaryButton">
+<area shape="rect" id="Node000001" title="Return the secondary action button on the current view (for tests)." alt="" coords="107,24,253,68"/>
+<area shape="rect" id="Node000002" href="$tst__TherapyUxVfb_8cpp.html#a06d54e5e75a3f0a30bccf11bd83356b4" title=" " alt="" coords="5,5,59,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="89,31,59,27,59,21,94,28"/>
+<area shape="rect" id="Node000003" href="$tst__TherapyUxVfb_8cpp.html#a91968dbba89388b7cce3acf3c202f73d" title=" " alt="" coords="5,57,59,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="89,62,60,69,59,64,94,60"/>
+</map>

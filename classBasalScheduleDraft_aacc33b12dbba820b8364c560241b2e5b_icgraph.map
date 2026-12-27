@@ -1,0 +1,13 @@
+<map id="BasalScheduleDraft::segmentEndHour" name="BasalScheduleDraft::segmentEndHour">
+<area shape="rect" id="Node000001" title="Return the exclusive end hour (1..24) of segment index." alt="" coords="304,82,452,127"/>
+<area shape="rect" id="Node000002" href="$classBasalScheduleDraft.html#a9f12e987c863840bb62d0ee5799908e3" title="Suggest an unused start hour in the midpoint of the largest current gap." alt="" coords="107,22,256,67"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="286,78,256,70,256,65,292,77"/>
+<area shape="rect" id="Node000005" href="$tst__BasalScheduleDraft_8cpp.html#abc3cc0676dcb2c16c7dd9e1aa8918ba2" title=" " alt="" coords="155,91,208,118"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="286,105,208,107,208,102,291,104"/>
+<area shape="rect" id="Node000006" href="$tst__BasalScheduleDraft_8cpp.html#a89bb2ac77e51e8e0cacc43e0f4ea3e85" title=" " alt="" coords="155,143,208,170"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="291,128,209,152,208,147,286,128"/>
+<area shape="rect" id="Node000003" href="$tst__BasalScheduleDraft_8cpp.html#a841911e19452d6dc8589bb6e4b83fd4c" title=" " alt="" coords="5,5,59,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="89,31,60,26,58,21,93,28"/>
+<area shape="rect" id="Node000004" href="$tst__BasalScheduleDraft_8cpp.html#afb1e9f95c5691fc34ecece9b42fba0bd" title=" " alt="" coords="5,57,59,85"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="89,62,60,69,58,64,93,59"/>
+</map>

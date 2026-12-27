@@ -1,0 +1,9 @@
+<map id="BasalScheduleDraft::addSegment" name="BasalScheduleDraft::addSegment">
+<area shape="rect" id="Node000001" title="Insert a new hourly segment at startHour while keeping segments strictly sorted." alt="" coords="107,49,255,94"/>
+<area shape="rect" id="Node000002" href="$tst__BasalScheduleDraft_8cpp.html#a60e869428644aa264d218532aa23d052" title=" " alt="" coords="5,5,59,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="98,45,59,31,59,26,103,42"/>
+<area shape="rect" id="Node000003" href="$tst__BasalScheduleDraft_8cpp.html#a841911e19452d6dc8589bb6e4b83fd4c" title=" " alt="" coords="5,57,59,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="89,73,60,74,58,69,94,70"/>
+<area shape="rect" id="Node000004" href="$tst__BasalScheduleDraft_8cpp.html#afb1e9f95c5691fc34ecece9b42fba0bd" title=" " alt="" coords="5,109,59,137"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="98,100,60,117,58,111,103,98"/>
+</map>

@@ -189,6 +189,12 @@ Protected Member Functions</h2></td></tr>
 <tr class="memdesc:a2808211713b9fef64c20b38cc85a4b15"><td class="mdescLeft">&#160;</td><td class="mdescRight">Request to retract the last bolus delivery.  <br /></td></tr>
 <tr class="memitem:a9658428996f450bac5a12e640323504e" id="r_a9658428996f450bac5a12e640323504e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9658428996f450bac5a12e640323504e">primeRequest</a> () override</td></tr>
 <tr class="memdesc:a9658428996f450bac5a12e640323504e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Request to prime the pump.  <br /></td></tr>
+<tr class="memitem:adbfc0ecc65f439f6652d4023d567ccdc" id="r_adbfc0ecc65f439f6652d4023d567ccdc"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adbfc0ecc65f439f6652d4023d567ccdc">tempBasalRequest</a> (float rateUph, uint16_t durationMinutes, time_t timestamp) override</td></tr>
+<tr class="memdesc:adbfc0ecc65f439f6652d4023d567ccdc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Request starting or replacing a temporary basal rate (TBR).  <br /></td></tr>
+<tr class="memitem:a051ca9422e5833fc827f10006822fe80" id="r_a051ca9422e5833fc827f10006822fe80"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a051ca9422e5833fc827f10006822fe80">cancelTempBasalRequest</a> () override</td></tr>
+<tr class="memdesc:a051ca9422e5833fc827f10006822fe80"><td class="mdescLeft">&#160;</td><td class="mdescRight">Request cancelling the active temporary basal rate.  <br /></td></tr>
+<tr class="memitem:a1654b7320a12a5cb973e863e0f14162a" id="r_a1654b7320a12a5cb973e863e0f14162a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1654b7320a12a5cb973e863e0f14162a">basalProfileUpdateRequest</a> (const <a class="el" href="structBasalProfile.html">BasalProfile</a> &amp;profile) override</td></tr>
+<tr class="memdesc:a1654b7320a12a5cb973e863e0f14162a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Request saving an updated 24-hour basal schedule profile.  <br /></td></tr>
 <tr class="memitem:a0bafa6ed249f0c97d27f85875ea68fa1" id="r_a0bafa6ed249f0c97d27f85875ea68fa1"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0bafa6ed249f0c97d27f85875ea68fa1">clockJumpAcknowledgeRequest</a> () override</td></tr>
 <tr class="memdesc:a0bafa6ed249f0c97d27f85875ea68fa1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Acknowledge a latched clock jump after reviewing pump time.  <br /></td></tr>
 <tr class="memitem:a51ef4a5879dd902fe91fb027dcabb45c" id="r_a51ef4a5879dd902fe91fb027dcabb45c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a51ef4a5879dd902fe91fb027dcabb45c">storageFaultResetRequest</a> () override</td></tr>
@@ -350,6 +356,41 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
+<a id="a1654b7320a12a5cb973e863e0f14162a" name="a1654b7320a12a5cb973e863e0f14162a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1654b7320a12a5cb973e863e0f14162a">&#9670;&#160;</a></span>basalProfileUpdateRequest()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void HmiService::basalProfileUpdateRequest </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structBasalProfile.html">BasalProfile</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>profile</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Request saving an updated 24-hour basal schedule profile. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">profile</td><td>Validated basal profile to persist and activate. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p>Implements <a class="el" href="classIHmiCallback.html#a46e39b1da64d22d550e1886cba1e6423">IHmiCallback</a>.</p>
+
+</div>
+</div>
 <a id="a196e227f462d57db883259e9e8de5b41" name="a196e227f462d57db883259e9e8de5b41"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a196e227f462d57db883259e9e8de5b41">&#9670;&#160;</a></span>bolusRequest()</h2>
 
@@ -387,6 +428,35 @@ Here is the caller graph for this function:</div>
 </dl>
 
 <p>Implements <a class="el" href="classIHmiCallback.html#a14f3f9c9228ae3b24d88f4fb1671f9af">IHmiCallback</a>.</p>
+
+</div>
+</div>
+<a id="a051ca9422e5833fc827f10006822fe80" name="a051ca9422e5833fc827f10006822fe80"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a051ca9422e5833fc827f10006822fe80">&#9670;&#160;</a></span>cancelTempBasalRequest()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void HmiService::cancelTempBasalRequest </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Request cancelling the active temporary basal rate. </p>
+
+<p>Implements <a class="el" href="classIHmiCallback.html#afb7d584f1cd628666b484c0b7d9fe57e">IHmiCallback</a>.</p>
 
 </div>
 </div>
@@ -782,6 +852,52 @@ Here is the caller graph for this function:</div>
   </tr>
 </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="adbfc0ecc65f439f6652d4023d567ccdc" name="adbfc0ecc65f439f6652d4023d567ccdc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adbfc0ecc65f439f6652d4023d567ccdc">&#9670;&#160;</a></span>tempBasalRequest()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void HmiService::tempBasalRequest </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>rateUph</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint16_t</td>          <td class="paramname"><span class="paramname"><em>durationMinutes</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">time_t</td>          <td class="paramname"><span class="paramname"><em>timestamp</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Request starting or replacing a temporary basal rate (TBR). </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">rateUph</td><td>Requested temporary basal rate in U/h. </td></tr>
+    <tr><td class="paramname">durationMinutes</td><td>Requested duration in minutes (1..1440). </td></tr>
+    <tr><td class="paramname">timestamp</td><td>Unix timestamp of the request. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p>Implements <a class="el" href="classIHmiCallback.html#ab216177b00c8abdf734f37b283781512">IHmiCallback</a>.</p>
 
 </div>
 </div>

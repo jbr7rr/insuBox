@@ -7,6 +7,8 @@ var annotated_dup =
       [ "AlarmOverlayContent", "structhmi__ui_1_1AlarmOverlayContent.html", "structhmi__ui_1_1AlarmOverlayContent" ],
       [ "AlarmOverlayCallbacks", "structhmi__ui_1_1AlarmOverlayCallbacks.html", "structhmi__ui_1_1AlarmOverlayCallbacks" ],
       [ "AlarmOverlay", "classhmi__ui_1_1AlarmOverlay.html", "classhmi__ui_1_1AlarmOverlay" ],
+      [ "BasalEditorCallbacks", "structhmi__ui_1_1BasalEditorCallbacks.html", "structhmi__ui_1_1BasalEditorCallbacks" ],
+      [ "BasalEditorScreen", "classhmi__ui_1_1BasalEditorScreen.html", "classhmi__ui_1_1BasalEditorScreen" ],
       [ "BolusScreenCallbacks", "structhmi__ui_1_1BolusScreenCallbacks.html", "structhmi__ui_1_1BolusScreenCallbacks" ],
       [ "BolusScreen", "classhmi__ui_1_1BolusScreen.html", "classhmi__ui_1_1BolusScreen" ],
       [ "HoldConfirmConfig", "structhmi__ui_1_1HoldConfirmConfig.html", "structhmi__ui_1_1HoldConfirmConfig" ],
@@ -14,6 +16,8 @@ var annotated_dup =
       [ "HoldConfirmScreen", "classhmi__ui_1_1HoldConfirmScreen.html", "classhmi__ui_1_1HoldConfirmScreen" ],
       [ "MainScreenCallbacks", "structhmi__ui_1_1MainScreenCallbacks.html", "structhmi__ui_1_1MainScreenCallbacks" ],
       [ "MainScreen", "classhmi__ui_1_1MainScreen.html", "classhmi__ui_1_1MainScreen" ],
+      [ "TbrScreenCallbacks", "structhmi__ui_1_1TbrScreenCallbacks.html", "structhmi__ui_1_1TbrScreenCallbacks" ],
+      [ "TbrScreen", "classhmi__ui_1_1TbrScreen.html", "classhmi__ui_1_1TbrScreen" ],
       [ "WakeKeyFilter", "classhmi__ui_1_1WakeKeyFilter.html", "classhmi__ui_1_1WakeKeyFilter" ]
     ] ],
     [ "utils", "namespaceutils.html", [
@@ -28,6 +32,7 @@ var annotated_dup =
     [ "BasalBucket", "structBasalBucket.html", "structBasalBucket" ],
     [ "BasalProfile", "structBasalProfile.html", "structBasalProfile" ],
     [ "BasalProfileUpdate", "structBasalProfileUpdate.html", "structBasalProfileUpdate" ],
+    [ "BasalScheduleDraft", "classBasalScheduleDraft.html", "classBasalScheduleDraft" ],
     [ "BasalScheduler", "classBasalScheduler.html", "classBasalScheduler" ],
     [ "BasalSegment", "structBasalSegment.html", "structBasalSegment" ],
     [ "BasalTickResult", "structBasalTickResult.html", "structBasalTickResult" ],

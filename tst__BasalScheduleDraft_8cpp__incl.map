@@ -1,0 +1,28 @@
+<map id="tests/lib/hmi/tst_BasalScheduleDraft.cpp" name="tests/lib/hmi/tst_BasalScheduleDraft.cpp">
+<area shape="rect" id="Node000001" title=" " alt="" coords="317,5,542,50"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="510,249,573,277"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="455,48,477,71,496,97,513,132,525,169,540,235,535,233,520,170,508,134,491,99,473,74,454,53"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="378,98,481,126"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="431,48,432,84,427,81,428,53"/>
+<area shape="rect" id="Node000004" href="$BasalScheduleDraft_8h.html" title=" " alt="" coords="135,98,324,126"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="374,52,277,94,274,89,379,49"/>
+<area shape="poly" id="edge4_Node000004_Node000002" title=" " alt="" coords="257,124,503,241,498,244,256,129"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="189,325,254,353"/>
+<area shape="poly" id="edge5_Node000004_Node000005" title=" " alt="" coords="182,128,119,153,53,186,28,206,13,228,9,251,20,276,34,291,52,304,92,322,134,332,176,338,171,339,134,337,90,327,49,309,31,295,15,278,4,252,8,226,25,203,50,182,116,148,185,124"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="30,249,104,277"/>
+<area shape="poly" id="edge6_Node000004_Node000006" title=" " alt="" coords="205,128,176,149,142,176,112,207,87,238,83,235,108,204,138,172,173,145,209,124"/>
+<area shape="rect" id="Node000007" href="$SafetyTypes_8h.html" title=" " alt="" coords="153,174,306,201"/>
+<area shape="poly" id="edge7_Node000004_Node000007" title=" " alt="" coords="231,124,232,159,227,157,228,129"/>
+<area shape="poly" id="edge9_Node000007_Node000002" title=" " alt="" coords="294,199,498,247,493,250,293,205"/>
+<area shape="poly" id="edge13_Node000007_Node000005" title=" " alt="" coords="231,200,226,311,221,309,227,203"/>
+<area shape="poly" id="edge15_Node000007_Node000006" title=" " alt="" coords="199,204,111,245,108,240,202,200"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="129,249,184,277"/>
+<area shape="poly" id="edge8_Node000007_Node000008" title=" " alt="" coords="219,200,182,240,178,236,214,203"/>
+<area shape="rect" id="Node000009" href="$IdsEnums_8h.html" title=" " alt="" coords="341,249,486,277"/>
+<area shape="poly" id="edge10_Node000007_Node000009" title=" " alt="" coords="263,199,369,243,364,244,262,205"/>
+<area shape="rect" id="Node000011" title=" " alt="" coords="259,249,317,277"/>
+<area shape="poly" id="edge14_Node000007_Node000011" title=" " alt="" coords="241,199,271,237,266,237,239,204"/>
+<area shape="poly" id="edge11_Node000009_Node000005" title=" " alt="" coords="382,277,269,322,267,317,377,278"/>
+<area shape="rect" id="Node000010" title=" " alt="" coords="325,325,502,353"/>
+<area shape="poly" id="edge12_Node000009_Node000010" title=" " alt="" coords="415,276,416,311,411,308,412,279"/>
+</map>

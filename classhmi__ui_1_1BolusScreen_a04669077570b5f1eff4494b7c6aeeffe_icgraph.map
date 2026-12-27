@@ -1,11 +1,9 @@
 <map id="hmi_ui::BolusScreen::resolveMaxCentiUnits" name="hmi_ui::BolusScreen::resolveMaxCentiUnits">
-<area shape="rect" id="Node000001" title=" " alt="" coords="308,49,481,94"/>
-<area shape="rect" id="Node000002" href="$classhmi__ui_1_1BolusScreen.html#a1853855df9a4eeb68bf4205dbc7fa709" title="Build the bolus entry screen inside parent." alt="" coords="107,49,260,94"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="290,72,261,74,260,69,295,71"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="308,24,481,68"/>
+<area shape="rect" id="Node000002" href="$classhmi__ui_1_1BolusScreen.html#a1853855df9a4eeb68bf4205dbc7fa709" title="Build the bolus entry screen inside parent." alt="" coords="107,24,260,68"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="290,46,260,48,260,43,295,46"/>
 <area shape="rect" id="Node000003" href="$tst__SafetyUxVfb_8cpp.html#ab20ca8e356ed43ab64bc63d2a84d102a" title=" " alt="" coords="5,5,59,33"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="100,45,59,31,59,26,104,42"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="89,31,59,26,59,21,94,28"/>
 <area shape="rect" id="Node000004" href="$tst__SafetyUxVfb_8cpp.html#a92e043c3a6e61f7d9fe8778c87dad34e" title=" " alt="" coords="5,57,59,85"/>
-<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="89,73,60,74,58,69,93,70"/>
-<area shape="rect" id="Node000005" href="$tst__SafetyUxVfb_8cpp.html#ab454ec96737ca079f8ef9b3b15b8007e" title=" " alt="" coords="5,109,59,137"/>
-<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="100,100,60,117,58,112,104,98"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="89,62,60,69,58,64,94,60"/>
 </map>

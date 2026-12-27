@@ -1,0 +1,7 @@
+<map id="hmi_ui::BasalEditorScreen::openAddSegment" name="hmi_ui::BasalEditorScreen::openAddSegment">
+<area shape="rect" id="Node000001" title="Open the Add Segment view programmatically (for tests)." alt="" coords="107,24,298,68"/>
+<area shape="rect" id="Node000002" href="$tst__TherapyUxVfb_8cpp.html#a68b388336953716ef5a6ef0a04c6039b" title=" " alt="" coords="5,5,59,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="89,30,60,26,59,21,94,27"/>
+<area shape="rect" id="Node000003" href="$tst__TherapyUxVfb_8cpp.html#a1e603764a575dec0e408a2812359aed8" title=" " alt="" coords="5,57,59,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="89,63,60,70,59,65,94,61"/>
+</map>

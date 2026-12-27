@@ -1,0 +1,14 @@
+<map id="hmi_ui::BasalEditorScreen::reset" name="hmi_ui::BasalEditorScreen::reset">
+<area shape="rect" id="Node000001" title="Clear internal widget pointers before the parent screen is cleaned." alt="" coords="346,58,537,103"/>
+<area shape="rect" id="Node000002" href="$classhmi__ui_1_1BasalEditorScreen.html#a2f4c4b43ef1d837d44ccf96bb2281a5d" title="Build the basal schedule editor inside parent." alt="" coords="107,27,298,72"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="328,66,299,65,298,59,333,66"/>
+<area shape="rect" id="Node000003" href="$tst__TherapyUxVfb_8cpp.html#a68b388336953716ef5a6ef0a04c6039b" title=" " alt="" coords="5,9,59,37"/>
+<area shape="poly" id="edge5_Node000001_Node000003" title=" " alt="" coords="387,50,345,33,297,18,231,9,165,9,60,21,58,16,164,4,231,4,299,13,347,28,392,50"/>
+<area shape="rect" id="Node000004" href="$tst__TherapyUxVfb_8cpp.html#a1e603764a575dec0e408a2812359aed8" title=" " alt="" coords="5,63,59,90"/>
+<area shape="poly" id="edge6_Node000001_Node000004" title=" " alt="" coords="327,86,222,90,107,87,59,83,59,77,107,82,222,85,333,85"/>
+<area shape="rect" id="Node000005" href="$tst__TherapyUxVfb_8cpp.html#a902bf5234002398feb0ba98a729fe9f8" title=" " alt="" coords="5,117,59,145"/>
+<area shape="poly" id="edge7_Node000001_Node000005" title=" " alt="" coords="331,97,59,131,59,125,330,92"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="89,34,60,30,58,25,94,31"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="90,69,60,75,58,70,94,65"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="141,82,60,121,58,116,139,77"/>
+</map>

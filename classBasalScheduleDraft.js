@@ -1,0 +1,25 @@
+var classBasalScheduleDraft =
+[
+    [ "BasalScheduleDraft", "classBasalScheduleDraft.html#a29882157f46b3b55d95c40631d72f1f4", null ],
+    [ "addSegment", "classBasalScheduleDraft.html#add0fedc2e9326d804b7f81a04f9c6ab4", null ],
+    [ "deleteSegment", "classBasalScheduleDraft.html#a17fd7078726abef19753de37671ecbac", null ],
+    [ "hasStartHour", "classBasalScheduleDraft.html#accb141916208f52d60d5687753b819b0", null ],
+    [ "insertRawSegment", "classBasalScheduleDraft.html#afad65961f611653a3fde304e11434f25", null ],
+    [ "isDirty", "classBasalScheduleDraft.html#a4c95fa3cf37966ca47553b3eb574257a", null ],
+    [ "isReadOnly", "classBasalScheduleDraft.html#a44d4dd7c33eb7af27ceac3a80739db30", null ],
+    [ "isValid", "classBasalScheduleDraft.html#ae82e272ec6263c123c5f783ebdbcc705", null ],
+    [ "loadFrom", "classBasalScheduleDraft.html#ac5b36ab4ad11d8eac17462bb1be2e073", null ],
+    [ "nextAvailableHour", "classBasalScheduleDraft.html#a9f12e987c863840bb62d0ee5799908e3", null ],
+    [ "profile", "classBasalScheduleDraft.html#a33cc2e40785da5868f04fde6710bee04", null ],
+    [ "resetToDefault", "classBasalScheduleDraft.html#a3aeeae88db7002b480ec5dac7fc27ecb", null ],
+    [ "segmentCount", "classBasalScheduleDraft.html#a35790daabb00584d8fc95ff2976008da", null ],
+    [ "segmentEndHour", "classBasalScheduleDraft.html#aacc33b12dbba820b8364c560241b2e5b", null ],
+    [ "segmentEndMinute", "classBasalScheduleDraft.html#a0aaa112dd347504d2c63a1cc2483a6f4", null ],
+    [ "segmentRateUph", "classBasalScheduleDraft.html#a78dae037b1ad5d0fefff329274e4e66b", null ],
+    [ "segmentStartHour", "classBasalScheduleDraft.html#a39d6cccb654ef50d241ef7d03ca897ed", null ],
+    [ "segmentStartMinute", "classBasalScheduleDraft.html#a5e1f966a4388d00536db36d0eb3ac78c", null ],
+    [ "totalDailyBasalUnits", "classBasalScheduleDraft.html#a7912abf8d7b1e3cad6ee891e3569703d", null ],
+    [ "updateSegment", "classBasalScheduleDraft.html#a32f7721a0d502cfba7bb7e8f00c207a0", null ],
+    [ "mProfile", "classBasalScheduleDraft.html#ab4bce569809f9029503162872155a679", null ],
+    [ "mReadOnly", "classBasalScheduleDraft.html#aa1c53007cec1feaf2ed3ad74ce377537", null ]
+];

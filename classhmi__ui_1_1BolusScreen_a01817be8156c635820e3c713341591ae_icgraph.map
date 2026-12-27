@@ -1,7 +1,5 @@
 <map id="hmi_ui::BolusScreen::nextButton" name="hmi_ui::BolusScreen::nextButton">
-<area shape="rect" id="Node000001" title="Return the Next button widget (for tests)." alt="" coords="107,24,260,68"/>
-<area shape="rect" id="Node000002" href="$tst__SafetyUxVfb_8cpp.html#ab20ca8e356ed43ab64bc63d2a84d102a" title=" " alt="" coords="5,5,59,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="89,31,59,26,59,21,94,28"/>
-<area shape="rect" id="Node000003" href="$tst__SafetyUxVfb_8cpp.html#ab454ec96737ca079f8ef9b3b15b8007e" title=" " alt="" coords="5,57,59,85"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="89,62,60,69,58,64,94,60"/>
+<area shape="rect" id="Node000001" title="Return the Next button widget (for tests)." alt="" coords="107,5,260,50"/>
+<area shape="rect" id="Node000002" href="$tst__SafetyUxVfb_8cpp.html#ab20ca8e356ed43ab64bc63d2a84d102a" title=" " alt="" coords="5,14,59,42"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="89,29,59,30,59,25,94,27"/>
 </map>

@@ -1,0 +1,29 @@
+<map id="hmi_ui::TbrScreen::formatDuration" name="hmi_ui::TbrScreen::formatDuration">
+<area shape="rect" id="Node000001" title=" " alt="" coords="922,75,1068,119"/>
+<area shape="rect" id="Node000002" href="$classhmi__ui_1_1TbrScreen.html#ae027fc8a8572fd1d750bfb89e9fb765f" title=" " alt="" coords="495,5,663,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="905,70,873,65,764,47,663,36,663,31,765,42,875,60,910,70"/>
+<area shape="rect" id="Node000009" href="$classhmi__ui_1_1TbrScreen.html#ab0fa2fca6dc10f3b63c24ae9bc8b0778" title=" " alt="" coords="711,75,874,119"/>
+<area shape="poly" id="edge9_Node000001_Node000009" title=" " alt="" coords="904,97,875,100,874,94,909,97"/>
+<area shape="rect" id="Node000011" href="$classhmi__ui_1_1TbrScreen.html#a4f4954fc7241ad6c645a511e434fcc0d" title=" " alt="" coords="718,144,867,189"/>
+<area shape="poly" id="edge12_Node000001_Node000011" title=" " alt="" coords="916,124,861,146,859,141,911,125"/>
+<area shape="rect" id="Node000003" href="$classhmi__ui_1_1TbrScreen.html#af0de7edf731bdec7dc5eb203dcec554d" title=" " alt="" coords="301,105,447,150"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="510,56,497,65,416,107,414,102,494,60,505,58"/>
+<area shape="rect" id="Node000004" href="$classhmi__ui_1_1TbrScreen.html#acf8cdbd52fb092f67bc5bb1e75bbebb6" title="Build the TBR screen inside parent." alt="" coords="107,105,253,150"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="283,128,253,130,253,125,288,127"/>
+<area shape="rect" id="Node000008" href="$classhmi__ui_1_1TbrScreen.html#ac1f99b4117ef41ab1e52aa9654bc5ba3" title="Refresh active TBR display state in&#45;place if currently showing the ACTIVE view." alt="" coords="107,175,253,219"/>
+<area shape="poly" id="edge7_Node000003_Node000008" title=" " alt="" coords="298,155,245,177,244,172,293,156"/>
+<area shape="rect" id="Node000005" href="$tst__TherapyUxVfb_8cpp.html#a06d54e5e75a3f0a30bccf11bd83356b4" title=" " alt="" coords="5,67,59,95"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="90,102,60,92,59,87,95,99"/>
+<area shape="rect" id="Node000006" href="$tst__TherapyUxVfb_8cpp.html#adf9692cf222cf0a07b3e3e80807b0334" title=" " alt="" coords="5,119,59,147"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="89,133,60,135,58,130,93,129"/>
+<area shape="rect" id="Node000007" href="$tst__TherapyUxVfb_8cpp.html#a91968dbba89388b7cce3acf3c202f73d" title=" " alt="" coords="5,175,59,203"/>
+<area shape="poly" id="edge6_Node000004_Node000007" title=" " alt="" coords="109,159,60,181,58,176,112,154"/>
+<area shape="poly" id="edge8_Node000008_Node000007" title=" " alt="" coords="89,193,59,193,59,188,94,191"/>
+<area shape="rect" id="Node000010" href="$classhmi__ui_1_1TbrScreen.html#a1720b3be8f70d458919f70562ca9ed41" title=" " alt="" coords="506,75,652,119"/>
+<area shape="poly" id="edge10_Node000009_Node000010" title=" " alt="" coords="692,97,653,100,652,94,698,97"/>
+<area shape="poly" id="edge11_Node000010_Node000003" title=" " alt="" coords="487,111,448,119,447,114,493,110"/>
+<area shape="poly" id="edge15_Node000011_Node000008" title=" " alt="" coords="707,193,663,204,551,213,439,215,253,207,253,201,439,210,551,208,662,198,702,193"/>
+<area shape="rect" id="Node000012" href="$classhmi__ui_1_1TbrScreen.html#aeb08e753c5d7accc4b69cd17153ad0bb" title=" " alt="" coords="506,144,652,189"/>
+<area shape="poly" id="edge13_Node000011_Node000012" title=" " alt="" coords="700,166,653,169,652,164,705,166"/>
+<area shape="poly" id="edge14_Node000012_Node000003" title=" " alt="" coords="488,150,448,144,448,139,493,150"/>
+</map>

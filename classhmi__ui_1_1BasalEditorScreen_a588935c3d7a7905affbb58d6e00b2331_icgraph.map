@@ -1,0 +1,5 @@
+<map id="hmi_ui::BasalEditorScreen::deleteButton" name="hmi_ui::BasalEditorScreen::deleteButton">
+<area shape="rect" id="Node000001" title="Return the delete button in EDIT_SEGMENT mode (for tests)." alt="" coords="107,5,298,50"/>
+<area shape="rect" id="Node000002" href="$tst__TherapyUxVfb_8cpp.html#a68b388336953716ef5a6ef0a04c6039b" title=" " alt="" coords="5,14,59,42"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="89,29,59,30,59,25,94,27"/>
+</map>

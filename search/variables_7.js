@@ -18,5 +18,6 @@ var searchData=
   ['hmitunesuccess_15',['hmiTuneSuccess',['../Tunes_8h.html#ac7b21bf1f197123c9c7f34a3b3e77585',1,'Tunes.h']]],
   ['hmitunewarning_16',['hmiTuneWarning',['../Tunes_8h.html#a9fc8e3e4f50ace36cd3a372eb7385732',1,'Tunes.h']]],
   ['hmitunewelcome_17',['hmiTuneWelcome',['../Tunes_8h.html#a1f8b4587fd632dea555bc26a83d878a3',1,'Tunes.h']]],
-  ['holddurationms_18',['holdDurationMs',['../structhmi__ui_1_1HoldConfirmConfig.html#ae09d79057ac381028cf3649796b586aa',1,'hmi_ui::HoldConfirmConfig']]]
+  ['holddurationms_18',['holdDurationMs',['../structhmi__ui_1_1HoldConfirmConfig.html#ae09d79057ac381028cf3649796b586aa',1,'hmi_ui::HoldConfirmConfig']]],
+  ['hours_5fper_5fday_19',['HOURS_PER_DAY',['../classBasalScheduleDraft.html#ae8a700bca62012b8e1da95bdc360dd7b',1,'BasalScheduleDraft']]]
 ];

@@ -1,0 +1,5 @@
+<map id="BasalScheduleDraft" name="BasalScheduleDraft">
+<area shape="rect" id="Node000001" title="Pure C++ editable 24&#45;hour basal schedule draft using 1&#45;hour increments (00:00..23:00)." alt="" coords="5,106,154,134"/>
+<area shape="rect" id="Node000002" href="$structBasalProfile.html" title=" " alt="" coords="30,5,129,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="82,47,82,106,77,105,77,50"/>
+</map>

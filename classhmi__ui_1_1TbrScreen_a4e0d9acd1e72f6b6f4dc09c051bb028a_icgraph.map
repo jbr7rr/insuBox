@@ -1,0 +1,14 @@
+<map id="hmi_ui::TbrScreen::reset" name="hmi_ui::TbrScreen::reset">
+<area shape="rect" id="Node000001" title="Clear internal widget pointers before the parent screen is cleaned." alt="" coords="301,58,447,102"/>
+<area shape="rect" id="Node000002" href="$classhmi__ui_1_1TbrScreen.html#acf8cdbd52fb092f67bc5bb1e75bbebb6" title="Build the TBR screen inside parent." alt="" coords="107,27,253,72"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="283,66,253,63,253,58,288,66"/>
+<area shape="rect" id="Node000003" href="$tst__TherapyUxVfb_8cpp.html#a06d54e5e75a3f0a30bccf11bd83356b4" title=" " alt="" coords="5,9,59,36"/>
+<area shape="poly" id="edge5_Node000001_Node000003" title=" " alt="" coords="326,49,292,32,252,17,200,9,146,9,60,20,58,15,146,4,200,4,254,12,294,27,332,49"/>
+<area shape="rect" id="Node000004" href="$tst__TherapyUxVfb_8cpp.html#adf9692cf222cf0a07b3e3e80807b0334" title=" " alt="" coords="5,62,59,90"/>
+<area shape="poly" id="edge6_Node000001_Node000004" title=" " alt="" coords="283,85,199,89,107,87,59,82,59,77,107,81,199,83,288,84"/>
+<area shape="rect" id="Node000005" href="$tst__TherapyUxVfb_8cpp.html#a91968dbba89388b7cce3acf3c202f73d" title=" " alt="" coords="5,117,59,144"/>
+<area shape="poly" id="edge7_Node000001_Node000005" title=" " alt="" coords="286,96,59,129,59,124,285,90"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="89,35,60,30,58,25,94,32"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="89,67,60,74,58,69,93,64"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="126,82,60,119,58,114,123,77"/>
+</map>

@@ -1,0 +1,13 @@
+<map id="BasalScheduleDraft::resetToDefault" name="BasalScheduleDraft::resetToDefault">
+<area shape="rect" id="Node000001" title="Reset the draft to a single editable 00:00 segment at 0.00 U/h." alt="" coords="311,40,459,85"/>
+<area shape="rect" id="Node000002" href="$classBasalScheduleDraft.html#a29882157f46b3b55d95c40631d72f1f4" title="Construct a draft initialized with a single 00:00 segment at 0.00 U/h." alt="" coords="107,5,263,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="293,47,264,44,263,39,298,46"/>
+<area shape="rect" id="Node000003" href="$classBasalScheduleDraft.html#ac5b36ab4ad11d8eac17462bb1be2e073" title="Load a live BasalProfile into the draft." alt="" coords="111,75,259,119"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="293,78,260,87,259,82,298,77"/>
+<area shape="rect" id="Node000004" href="$tst__BasalScheduleDraft_8cpp.html#ab453fede3a76ac64db79bcb149ccc24b" title=" " alt="" coords="5,31,59,59"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="101,71,59,57,59,51,105,68"/>
+<area shape="rect" id="Node000005" href="$tst__BasalScheduleDraft_8cpp.html#a89bb2ac77e51e8e0cacc43e0f4ea3e85" title=" " alt="" coords="5,83,59,111"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="93,99,60,100,59,94,97,95"/>
+<area shape="rect" id="Node000006" href="$tst__BasalScheduleDraft_8cpp.html#a841911e19452d6dc8589bb6e4b83fd4c" title=" " alt="" coords="5,135,59,163"/>
+<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="101,126,60,143,58,138,105,124"/>
+</map>

@@ -1,22 +1,34 @@
 <map id="hmi_test::VfbEncoderHarness::indev" name="hmi_test::VfbEncoderHarness::indev">
-<area shape="rect" id="Node000001" title="Return the underlying LVGL input device pointer." alt="" coords="368,118,581,163"/>
-<area shape="rect" id="Node000002" href="$classhmi__test_1_1VfbEncoderHarness.html#a314c2a06c8f794b7d93332ed5b17ad31" title="Create and attach a headless encoder input device to group." alt="" coords="107,148,320,192"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="350,155,321,160,320,155,355,153"/>
+<area shape="rect" id="Node000001" title="Return the underlying LVGL input device pointer." alt="" coords="368,349,581,394"/>
+<area shape="rect" id="Node000002" href="$classhmi__test_1_1VfbEncoderHarness.html#a314c2a06c8f794b7d93332ed5b17ad31" title="Create and attach a headless encoder input device to group." alt="" coords="107,309,320,354"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="350,353,321,350,320,345,355,352"/>
 <area shape="rect" id="Node000003" href="$tst__SafetyUxVfb_8cpp.html#aaa4e3602d97d8abf1898a2df7f9ab4ce" title=" " alt="" coords="5,5,59,33"/>
-<area shape="poly" id="edge9_Node000001_Node000003" title=" " alt="" coords="404,113,319,83,172,47,60,26,58,21,174,42,321,78,410,111"/>
+<area shape="poly" id="edge14_Node000001_Node000003" title=" " alt="" coords="450,336,395,259,359,216,318,177,250,127,176,85,109,53,60,31,58,27,112,48,179,81,252,123,322,173,363,213,399,256,455,336"/>
 <area shape="rect" id="Node000005" href="$tst__SafetyUxVfb_8cpp.html#a367251af6e24963ac53ade39dced6361" title=" " alt="" coords="5,57,59,85"/>
-<area shape="poly" id="edge10_Node000001_Node000005" title=" " alt="" coords="351,124,59,78,59,73,354,119"/>
-<area shape="rect" id="Node000008" href="$tst__SafetyUxVfb_8cpp.html#aeb1b53dcfc456072024a53027fc9c041" title=" " alt="" coords="5,317,59,345"/>
-<area shape="poly" id="edge11_Node000001_Node000008" title=" " alt="" coords="407,172,60,322,58,318,405,167"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="171,138,50,36,51,31,175,136"/>
+<area shape="poly" id="edge15_Node000001_Node000005" title=" " alt="" coords="425,342,53,88,55,83,429,338"/>
+<area shape="rect" id="Node000008" href="$tst__SafetyUxVfb_8cpp.html#aeb1b53dcfc456072024a53027fc9c041" title=" " alt="" coords="5,473,59,501"/>
+<area shape="poly" id="edge16_Node000001_Node000008" title=" " alt="" coords="372,401,60,483,58,478,372,395"/>
+<area shape="rect" id="Node000011" href="$tst__TherapyUxVfb_8cpp.html#a902bf5234002398feb0ba98a729fe9f8" title=" " alt="" coords="5,525,59,553"/>
+<area shape="poly" id="edge17_Node000001_Node000011" title=" " alt="" coords="436,402,383,442,321,475,249,501,175,519,60,539,59,534,174,514,247,496,319,470,380,437,431,404"/>
+<area shape="rect" id="Node000014" href="$tst__TherapyUxVfb_8cpp.html#a91968dbba89388b7cce3acf3c202f73d" title=" " alt="" coords="5,577,59,605"/>
+<area shape="poly" id="edge18_Node000001_Node000014" title=" " alt="" coords="452,405,398,474,362,507,321,535,287,551,251,564,177,582,110,591,59,594,59,588,110,585,176,577,249,559,285,546,319,530,358,503,394,470,448,408"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="193,295,138,181,100,113,57,47,49,36,47,31,61,44,104,110,143,179,199,294"/>
 <area shape="rect" id="Node000004" href="$tst__SafetyUxVfb_8cpp.html#a92e043c3a6e61f7d9fe8778c87dad34e" title=" " alt="" coords="5,161,59,189"/>
-<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="89,175,60,177,58,172,93,172"/>
-<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="155,141,59,88,59,83,160,138"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="172,300,50,192,50,187,177,297"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="181,297,144,249,104,191,81,144,72,124,57,99,49,88,47,83,61,96,76,121,86,142,109,188,148,245,186,296"/>
 <area shape="rect" id="Node000006" href="$tst__SafetyUxVfb_8cpp.html#a61730eaba7cc7682a13eeaeb8de05727" title=" " alt="" coords="5,213,59,241"/>
-<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="125,200,60,221,58,217,127,195"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="158,302,58,244,58,239,162,299"/>
 <area shape="rect" id="Node000007" href="$tst__SafetyUxVfb_8cpp.html#ad3983c076b6bd5b9666de5475bc6cf23" title=" " alt="" coords="5,265,59,293"/>
-<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="162,203,58,267,55,263,161,198"/>
-<area shape="poly" id="edge7_Node000002_Node000008" title=" " alt="" coords="174,201,108,261,49,319,45,315,105,257,170,204"/>
-<area shape="rect" id="Node000009" href="$tst__SafetyUxVfb_8cpp.html#a75ad889e80cb1bcccc971f0fac3d2537" title=" " alt="" coords="5,109,59,137"/>
-<area shape="poly" id="edge8_Node000002_Node000009" title=" " alt="" coords="108,145,60,132,58,127,112,142"/>
+<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="117,306,60,289,58,284,121,302"/>
+<area shape="poly" id="edge7_Node000002_Node000008" title=" " alt="" coords="175,366,52,475,48,471,174,361"/>
+<area shape="rect" id="Node000009" href="$tst__SafetyUxVfb_8cpp.html#a75ad889e80cb1bcccc971f0fac3d2537" title=" " alt="" coords="5,317,59,345"/>
+<area shape="poly" id="edge8_Node000002_Node000009" title=" " alt="" coords="89,333,61,333,58,329,93,329"/>
+<area shape="rect" id="Node000010" href="$tst__TherapyUxVfb_8cpp.html#a68b388336953716ef5a6ef0a04c6039b" title=" " alt="" coords="5,369,59,397"/>
+<area shape="poly" id="edge9_Node000002_Node000010" title=" " alt="" coords="117,360,61,378,58,373,120,356"/>
+<area shape="poly" id="edge10_Node000002_Node000011" title=" " alt="" coords="186,367,61,514,49,527,45,524,57,511,182,363"/>
+<area shape="rect" id="Node000012" href="$tst__TherapyUxVfb_8cpp.html#a06d54e5e75a3f0a30bccf11bd83356b4" title=" " alt="" coords="5,421,59,449"/>
+<area shape="poly" id="edge11_Node000002_Node000012" title=" " alt="" coords="159,364,60,423,56,419,161,359"/>
+<area shape="rect" id="Node000013" href="$tst__TherapyUxVfb_8cpp.html#adf9692cf222cf0a07b3e3e80807b0334" title=" " alt="" coords="5,109,59,137"/>
+<area shape="poly" id="edge12_Node000002_Node000013" title=" " alt="" coords="182,298,57,152,48,140,46,135,61,148,186,296"/>
+<area shape="poly" id="edge13_Node000002_Node000014" title=" " alt="" coords="193,365,137,460,61,566,50,579,46,575,57,563,132,457,190,369"/>
 </map>

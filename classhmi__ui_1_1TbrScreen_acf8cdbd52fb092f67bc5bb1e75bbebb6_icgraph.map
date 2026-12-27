@@ -1,0 +1,9 @@
+<map id="hmi_ui::TbrScreen::create" name="hmi_ui::TbrScreen::create">
+<area shape="rect" id="Node000001" title="Build the TBR screen inside parent." alt="" coords="107,49,253,94"/>
+<area shape="rect" id="Node000002" href="$tst__TherapyUxVfb_8cpp.html#a06d54e5e75a3f0a30bccf11bd83356b4" title=" " alt="" coords="5,5,59,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="98,45,60,31,59,26,102,42"/>
+<area shape="rect" id="Node000003" href="$tst__TherapyUxVfb_8cpp.html#adf9692cf222cf0a07b3e3e80807b0334" title=" " alt="" coords="5,57,59,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="89,73,60,74,58,69,94,70"/>
+<area shape="rect" id="Node000004" href="$tst__TherapyUxVfb_8cpp.html#a91968dbba89388b7cce3acf3c202f73d" title=" " alt="" coords="5,109,59,137"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="98,100,60,116,58,111,103,98"/>
+</map>

@@ -37,9 +37,11 @@ var searchData=
   ['hasseenclock_34',['hasSeenClock',['../classSafetySupervisor.html#ae90f3a8683a248a6d6a72de70cb64357',1,'SafetySupervisor']]],
   ['hassoundingcriticalalarm_35',['hasSoundingCriticalAlarm',['../classAlarmAudioManager.html#ae7238968c140a67cb2a0710a4e1edf32',1,'AlarmAudioManager']]],
   ['hassoundingwarningalarm_36',['hasSoundingWarningAlarm',['../classAlarmAudioManager.html#a7c887414a543523627ba13a56704835e',1,'AlarmAudioManager']]],
-  ['highestactivealarm_37',['highestActiveAlarm',['../structHmiState.html#ac1d1d464974a8d82bce06c3f1118c35a',1,'HmiState']]],
-  ['highestunacknowledgedalarm_38',['highestUnacknowledgedAlarm',['../structHmiState.html#aea96da67b1a996b647c946f185281cf2',1,'HmiState']]],
-  ['hmiservice_39',['HmiService',['../classHmiService.html#a41b09bd49184bcf39ee65e95c7641d11',1,'HmiService::HmiService(EventDispatcher &amp;dispatcher)'],['../classHmiService.html#a1778b16fa43871cf3cabb0abc79d018d',1,'HmiService::HmiService(EventDispatcher &amp;dispatcher, IHmiDevice &amp;hmiDevice)']]],
-  ['hmiservicetest_40',['HmiServiceTest',['../classHmiServiceTest.html#ac00f2657039a609983f1f7d8bec2b2f4',1,'HmiServiceTest']]],
-  ['holdbutton_41',['holdButton',['../classhmi__ui_1_1HoldConfirmScreen.html#ab6d825d6f20b8ef12589886f787487d1',1,'hmi_ui::HoldConfirmScreen']]]
+  ['hasstarthour_37',['hasStartHour',['../classBasalScheduleDraft.html#accb141916208f52d60d5687753b819b0',1,'BasalScheduleDraft']]],
+  ['highestactivealarm_38',['highestActiveAlarm',['../structHmiState.html#ac1d1d464974a8d82bce06c3f1118c35a',1,'HmiState']]],
+  ['highestunacknowledgedalarm_39',['highestUnacknowledgedAlarm',['../structHmiState.html#aea96da67b1a996b647c946f185281cf2',1,'HmiState']]],
+  ['hmiservice_40',['HmiService',['../classHmiService.html#a41b09bd49184bcf39ee65e95c7641d11',1,'HmiService::HmiService(EventDispatcher &amp;dispatcher)'],['../classHmiService.html#a1778b16fa43871cf3cabb0abc79d018d',1,'HmiService::HmiService(EventDispatcher &amp;dispatcher, IHmiDevice &amp;hmiDevice)']]],
+  ['hmiservicetest_41',['HmiServiceTest',['../classHmiServiceTest.html#ac00f2657039a609983f1f7d8bec2b2f4',1,'HmiServiceTest']]],
+  ['holdbutton_42',['holdButton',['../classhmi__ui_1_1HoldConfirmScreen.html#ab6d825d6f20b8ef12589886f787487d1',1,'hmi_ui::HoldConfirmScreen']]],
+  ['hourroller_43',['hourRoller',['../classhmi__ui_1_1BasalEditorScreen.html#a65a5ebf8ece225cd8ce23bf0de860147',1,'hmi_ui::BasalEditorScreen']]]
 ];

@@ -1,15 +1,17 @@
 <map id="hmi_ui::AlarmOverlay::severityGlyph" name="hmi_ui::AlarmOverlay::severityGlyph">
-<area shape="rect" id="Node000001" title=" " alt="" coords="318,101,481,146"/>
-<area shape="rect" id="Node000002" href="$classhmi__ui_1_1AlarmOverlay.html#ac86e347a3bd0a2a6733c116432f79078" title="Display or replace the modal overlay on parent." alt="" coords="107,101,270,146"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="300,124,271,126,270,121,305,123"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="318,128,481,172"/>
+<area shape="rect" id="Node000002" href="$classhmi__ui_1_1AlarmOverlay.html#ac86e347a3bd0a2a6733c116432f79078" title="Display or replace the modal overlay on parent." alt="" coords="107,128,270,172"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="300,151,271,152,270,147,305,149"/>
 <area shape="rect" id="Node000003" href="$tst__SafetyUxVfb_8cpp.html#ad086ffa9c0f4a1bcc81bd693878cb466" title=" " alt="" coords="5,5,59,33"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="138,93,54,36,55,31,143,90"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="146,119,50,36,51,31,151,116"/>
 <area shape="rect" id="Node000004" href="$tst__SafetyUxVfb_8cpp.html#aaa4e3602d97d8abf1898a2df7f9ab4ce" title=" " alt="" coords="5,57,59,85"/>
-<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="102,97,60,83,59,77,107,94"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="127,121,59,87,59,82,131,119"/>
 <area shape="rect" id="Node000005" href="$tst__SafetyUxVfb_8cpp.html#a367251af6e24963ac53ade39dced6361" title=" " alt="" coords="5,109,59,137"/>
-<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="89,125,60,126,58,121,93,121"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="89,135,60,130,58,125,93,132"/>
 <area shape="rect" id="Node000006" href="$tst__SafetyUxVfb_8cpp.html#aeb1b53dcfc456072024a53027fc9c041" title=" " alt="" coords="5,161,59,189"/>
-<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="103,153,61,169,58,164,106,149"/>
-<area shape="rect" id="Node000007" href="$tst__SafetyUxVfb_8cpp.html#ab454ec96737ca079f8ef9b3b15b8007e" title=" " alt="" coords="5,213,59,241"/>
-<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="142,157,56,215,53,211,139,152"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="89,168,60,173,58,169,93,164"/>
+<area shape="rect" id="Node000007" href="$tst__TherapyUxVfb_8cpp.html#a902bf5234002398feb0ba98a729fe9f8" title=" " alt="" coords="5,213,59,241"/>
+<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="127,182,60,217,58,212,129,177"/>
+<area shape="rect" id="Node000008" href="$tst__TherapyUxVfb_8cpp.html#a91968dbba89388b7cce3acf3c202f73d" title=" " alt="" coords="5,265,59,293"/>
+<area shape="poly" id="edge7_Node000002_Node000008" title=" " alt="" coords="150,184,52,267,49,263,147,180"/>
 </map>

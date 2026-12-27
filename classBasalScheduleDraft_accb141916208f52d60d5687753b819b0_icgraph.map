@@ -1,0 +1,17 @@
+<map id="BasalScheduleDraft::hasStartHour" name="BasalScheduleDraft::hasStartHour">
+<area shape="rect" id="Node000001" title="Check whether startHour is already used by any segment (optionally ignoring ignoreIndex)." alt="" coords="303,76,451,120"/>
+<area shape="rect" id="Node000002" href="$classBasalScheduleDraft.html#add0fedc2e9326d804b7f81a04f9c6ab4" title="Insert a new hourly segment at startHour while keeping segments strictly sorted." alt="" coords="107,110,255,155"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="285,114,256,122,255,117,290,113"/>
+<area shape="rect" id="Node000006" href="$classBasalScheduleDraft.html#a32f7721a0d502cfba7bb7e8f00c207a0" title="Update an existing segment&#39;s start hour and rate, re&#45;sorting if its hour changed." alt="" coords="107,41,255,86"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="285,82,256,79,255,74,290,82"/>
+<area shape="rect" id="Node000003" href="$tst__BasalScheduleDraft_8cpp.html#a60e869428644aa264d218532aa23d052" title=" " alt="" coords="5,57,59,85"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="109,105,59,85,59,79,113,102"/>
+<area shape="rect" id="Node000004" href="$tst__BasalScheduleDraft_8cpp.html#a841911e19452d6dc8589bb6e4b83fd4c" title=" " alt="" coords="5,109,59,137"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="89,128,60,127,59,122,94,125"/>
+<area shape="rect" id="Node000005" href="$tst__BasalScheduleDraft_8cpp.html#afb1e9f95c5691fc34ecece9b42fba0bd" title=" " alt="" coords="5,161,59,189"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="89,159,60,170,58,165,94,157"/>
+<area shape="poly" id="edge6_Node000006_Node000003" title=" " alt="" coords="89,70,60,72,58,67,93,66"/>
+<area shape="poly" id="edge8_Node000006_Node000004" title=" " alt="" coords="109,94,60,115,58,110,112,90"/>
+<area shape="rect" id="Node000007" href="$tst__BasalScheduleDraft_8cpp.html#ab453fede3a76ac64db79bcb149ccc24b" title=" " alt="" coords="5,5,59,33"/>
+<area shape="poly" id="edge7_Node000006_Node000007" title=" " alt="" coords="90,38,60,29,58,24,94,35"/>
+</map>

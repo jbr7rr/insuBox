@@ -1,0 +1,27 @@
+<map id="hmi_ui::TbrScreen::selectedRateUph" name="hmi_ui::TbrScreen::selectedRateUph">
+<area shape="rect" id="Node000001" title="Return the currently selected TBR rate in U/h." alt="" coords="912,81,1058,126"/>
+<area shape="rect" id="Node000002" href="$classhmi__ui_1_1TbrScreen.html#ae027fc8a8572fd1d750bfb89e9fb765f" title=" " alt="" coords="697,46,864,91"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="894,89,865,86,865,80,899,88"/>
+<area shape="rect" id="Node000005" href="$tst__TherapyUxVfb_8cpp.html#a06d54e5e75a3f0a30bccf11bd83356b4" title=" " alt="" coords="5,32,59,60"/>
+<area shape="poly" id="edge9_Node000001_Node000005" title=" " alt="" coords="938,72,903,54,863,37,784,16,721,9,573,11,373,11,282,15,193,24,60,44,58,39,193,19,282,10,373,6,573,6,721,4,785,11,865,32,906,49,944,73"/>
+<area shape="rect" id="Node000006" href="$tst__TherapyUxVfb_8cpp.html#adf9692cf222cf0a07b3e3e80807b0334" title=" " alt="" coords="5,194,59,221"/>
+<area shape="poly" id="edge10_Node000001_Node000006" title=" " alt="" coords="940,134,865,175,786,209,723,232,658,247,573,251,373,251,282,247,193,238,59,215,59,210,193,232,282,242,373,246,573,246,657,241,722,227,784,204,863,170,935,135"/>
+<area shape="rect" id="Node000009" href="$classhmi__ui_1_1TbrScreen.html#a07b2f893ff6bd77791888ce8d645bdec" title=" " alt="" coords="707,116,854,160"/>
+<area shape="poly" id="edge11_Node000001_Node000009" title=" " alt="" coords="899,118,854,128,853,123,894,119"/>
+<area shape="rect" id="Node000003" href="$classhmi__ui_1_1TbrScreen.html#af0de7edf731bdec7dc5eb203dcec554d" title=" " alt="" coords="301,96,447,140"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="679,70,591,76,496,87,449,98,447,93,495,82,591,71,684,69"/>
+<area shape="rect" id="Node000004" href="$classhmi__ui_1_1TbrScreen.html#acf8cdbd52fb092f67bc5bb1e75bbebb6" title="Build the TBR screen inside parent." alt="" coords="107,61,253,106"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="283,103,253,99,253,94,288,102"/>
+<area shape="rect" id="Node000008" href="$classhmi__ui_1_1TbrScreen.html#ac1f99b4117ef41ab1e52aa9654bc5ba3" title="Refresh active TBR display state in&#45;place if currently showing the ACTIVE view." alt="" coords="107,130,253,175"/>
+<area shape="poly" id="edge7_Node000003_Node000008" title=" " alt="" coords="283,135,254,142,252,137,288,133"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="90,63,60,55,58,50,94,60"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="110,116,108,120,71,158,44,195,40,192,67,155,105,116,114,112"/>
+<area shape="rect" id="Node000007" href="$tst__TherapyUxVfb_8cpp.html#a91968dbba89388b7cce3acf3c202f73d" title=" " alt="" coords="5,112,59,140"/>
+<area shape="poly" id="edge6_Node000004_Node000007" title=" " alt="" coords="90,111,61,121,58,116,94,107"/>
+<area shape="poly" id="edge8_Node000008_Node000007" title=" " alt="" coords="89,138,60,133,58,128,94,135"/>
+<area shape="rect" id="Node000010" href="$classhmi__ui_1_1TbrScreen.html#a1720b3be8f70d458919f70562ca9ed41" title=" " alt="" coords="499,166,645,211"/>
+<area shape="poly" id="edge12_Node000009_Node000010" title=" " alt="" coords="695,159,646,174,645,168,690,160"/>
+<area shape="rect" id="Node000011" href="$classhmi__ui_1_1TbrScreen.html#aa19e9b211790a57101d95fa8aa524906" title="Programmatically set the TBR rate in U/h (clamped to valid range)." alt="" coords="495,97,649,142"/>
+<area shape="poly" id="edge14_Node000009_Node000011" title=" " alt="" coords="689,130,649,129,649,124,695,130"/>
+<area shape="poly" id="edge13_Node000010_Node000003" title=" " alt="" coords="490,161,439,144,439,138,496,161"/>
+</map>

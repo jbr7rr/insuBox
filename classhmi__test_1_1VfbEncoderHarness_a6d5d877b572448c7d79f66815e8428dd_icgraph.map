@@ -1,5 +1,7 @@
 <map id="hmi_test::VfbEncoderHarness::longPressEnter" name="hmi_test::VfbEncoderHarness::longPressEnter">
-<area shape="rect" id="Node000001" title="Perform an ENTER long&#45;press (e.g. to exit spinbox edit mode)." alt="" coords="107,5,320,50"/>
-<area shape="rect" id="Node000002" href="$tst__SafetyUxVfb_8cpp.html#a92e043c3a6e61f7d9fe8778c87dad34e" title=" " alt="" coords="5,14,59,42"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="88,29,59,30,59,25,93,27"/>
+<area shape="rect" id="Node000001" title="Perform an ENTER long&#45;press (e.g. to exit spinbox edit mode)." alt="" coords="107,24,320,68"/>
+<area shape="rect" id="Node000002" href="$tst__SafetyUxVfb_8cpp.html#a92e043c3a6e61f7d9fe8778c87dad34e" title=" " alt="" coords="5,5,59,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="89,29,59,26,59,20,93,26"/>
+<area shape="rect" id="Node000003" href="$tst__TherapyUxVfb_8cpp.html#adf9692cf222cf0a07b3e3e80807b0334" title=" " alt="" coords="5,57,59,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="89,64,60,70,59,65,94,62"/>
 </map>

@@ -17,8 +17,9 @@ var searchData=
   ['fontsm_14',['fontSm',['../namespacehmi__ui.html#a8cc217ec127526540acf588c473f8ef2',1,'hmi_ui']]],
   ['fontxl_15',['fontXl',['../namespacehmi__ui.html#adb76e5cf040e955ee03e8b4b66f9db99',1,'hmi_ui']]],
   ['fontxs_16',['fontXs',['../namespacehmi__ui.html#aad5d54eb495beeb42dc69f983d755bd1',1,'hmi_ui']]],
-  ['formatremainingminutes_17',['formatRemainingMinutes',['../classhmi__ui_1_1MainScreen.html#ac3f4ea2fe708c492e2e4a46f10d3ac07',1,'hmi_ui::MainScreen']]],
-  ['formattime_18',['formatTime',['../classhmi__ui_1_1MainScreen.html#ab11216addf6734eed1143cfdd36e2847',1,'hmi_ui::MainScreen']]],
-  ['fromthreesensors_19',['fromThreeSensors',['../structPosSensorReading.html#a643e7a0b040e875ee9e6aaa466749cfc',1,'PosSensorReading']]],
-  ['fromtwosensors_20',['fromTwoSensors',['../structPosSensorReading.html#a5fd98f4acc92f3ef96d724f6ea32e43f',1,'PosSensorReading']]]
+  ['formatduration_17',['formatDuration',['../classhmi__ui_1_1TbrScreen.html#a010e20fbd201dbfc86ce0a443fa38ef0',1,'hmi_ui::TbrScreen']]],
+  ['formatremainingminutes_18',['formatRemainingMinutes',['../classhmi__ui_1_1MainScreen.html#ac3f4ea2fe708c492e2e4a46f10d3ac07',1,'hmi_ui::MainScreen']]],
+  ['formattime_19',['formatTime',['../classhmi__ui_1_1MainScreen.html#ab11216addf6734eed1143cfdd36e2847',1,'hmi_ui::MainScreen']]],
+  ['fromthreesensors_20',['fromThreeSensors',['../structPosSensorReading.html#a643e7a0b040e875ee9e6aaa466749cfc',1,'PosSensorReading']]],
+  ['fromtwosensors_21',['fromTwoSensors',['../structPosSensorReading.html#a5fd98f4acc92f3ef96d724f6ea32e43f',1,'PosSensorReading']]]
 ];
