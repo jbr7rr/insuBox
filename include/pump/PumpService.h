@@ -124,7 +124,8 @@ private:
         BASAL_PROFILE_UPDATE,
         SAFETY_LIMITS_UPDATE,
         CLOCK_JUMP_ACK,
-        STORAGE_FAULT_RESET
+        STORAGE_FAULT_RESET,
+        STATE_SNAPSHOT_REQUEST
     };
 
     struct ServiceCommand
@@ -175,6 +176,8 @@ private:
     void handleUsbStateSync();
     void handleClockJumpAcknowledge();
     void handleStorageFaultReset();
+    PumpTherapySnapshot buildTherapySnapshotLocked() const;
+    void publishTherapySnapshot();
     ClockSyncSideEffects syncPumpClockLocked(time_t now);
     void syncStateFromLedgerLocked();
     bool beginDeliveryLocked(DeliveryKind kind, float units, time_t now, uint32_t stopGeneration,

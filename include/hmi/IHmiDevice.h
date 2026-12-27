@@ -3,7 +3,8 @@
 
 #include <ble/BLEComm.h>
 #include <cstdint>
-#include <pump/PumpService.h>
+#include <hmi/HmiState.h>
+#include <pump/PumpServiceMessages.h>
 
 class IHmiCallback
 {
@@ -80,6 +81,13 @@ public:
      * @param update Bolus progress update containing requested and delivered amounts and timestamps
      */
     virtual void onBolusProgressUpdate(BolusProgressUpdate &update) = 0;
+
+    /**
+     * @brief Handle a refreshed HMI view-model state snapshot.
+     *
+     * @param state Coherent snapshot of pump, power, alarm, Bluetooth, and AID display state.
+     */
+    virtual void onStateUpdated(const HmiState &state) = 0;
 };
 
 #endif // IHMI_DEVICE_H

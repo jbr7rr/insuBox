@@ -28,4 +28,8 @@ struct BatteryStatus
     bool batteryValid{false};
 };
 
+struct RequestPowerState
+{
+};
+
 #endif // POWER_SERVICE_MESSAGES_H

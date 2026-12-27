@@ -3,8 +3,10 @@
 
 #include <ble/BLEComm.h>
 #include <events/EventDispatcher.h>
+#include <hmi/HmiState.h>
 #include <hmi/IHmiDevice.h>
-#include <pump/PumpService.h>
+#include <pump/PumpServiceMessages.h>
+#include <utils/mutex.h>
 
 /**
  * @brief Service managing display and keypad HMI interactions via `EventDispatcher`.
@@ -37,6 +39,18 @@ public:
      */
     void init();
 
+    /**
+     * @brief Return a thread-safe copy of the current HMI view-model state.
+     *
+     * @return Latest `HmiState` snapshot.
+     */
+    HmiState getState() const;
+
+    /**
+     * @brief Block until pending HMI state and event work items have completed.
+     */
+    void flushWork();
+
 protected:
     void userBtPairingResponse(struct bt_conn *conn, bool accepted) override;
     void bolusRequest(float amount, time_t timestamp) override;
@@ -55,6 +69,9 @@ private:
     };
     SimpleTask mInitTask;
     SimpleTask mBtBluetoothStateChangedTask;
+    SimpleTask mStateUpdateTask;
+    mutable utils::mutex mStateMutex;
+    HmiState mState{};
 
     struct PassKeyDisplayTask
     {

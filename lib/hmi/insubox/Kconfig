@@ -9,8 +9,15 @@ config IB_HMI_INSUBOX
 	imply INPUT
 	imply LV_USE_GRIDNAV
 	imply LV_USE_FLEX
+	imply LV_USE_CHART
 	imply LV_USE_FLOAT
 	imply PM_DEVICE
+	imply LV_FONT_MONTSERRAT_12
+	imply LV_FONT_MONTSERRAT_14
+	imply LV_FONT_MONTSERRAT_16
+	imply LV_FONT_MONTSERRAT_20
+	imply LV_FONT_MONTSERRAT_24
+	imply LV_FONT_MONTSERRAT_32
 	help
 		This option enables support for the InsuBoxPump HMI.
 

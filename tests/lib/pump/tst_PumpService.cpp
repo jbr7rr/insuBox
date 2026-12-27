@@ -1079,3 +1079,28 @@ TEST_F(PumpServiceTest, FirstCtsTimeSyncAfterIdleEpochTickDoesNotLockOutTherapy)
     // Therapy succeeds immediately with no false CLOCK_JUMP lockout
     EXPECT_FALSE(service.getSafetySupervisor().isClockJumpLatched());
 }
+
+TEST_F(PumpServiceTest, RequestPumpStatePublishesTherapySnapshot)
+{
+    // Arrange
+    makePumpReady(185.0f);
+    BasalProfile profile{};
+    profile.segmentCount = 1U;
+    profile.segments[0] = BasalSegment{0U, 0.85f};
+    dispatchAndFlush(BasalProfileUpdate{profile});
+
+    std::vector<PumpTherapySnapshot> snapshots;
+    EXPECT_TRUE(mDispatcher.subscribe<PumpTherapySnapshot>(
+        [&](const PumpTherapySnapshot &snap) { snapshots.push_back(snap); }));
+
+    // Act
+    dispatchAndFlush(RequestPumpState{});
+
+    // Assert
+    ASSERT_EQ(snapshots.size(), 1U);
+    EXPECT_TRUE(snapshots[0].reservoirAttached);
+    EXPECT_TRUE(snapshots[0].primed);
+    EXPECT_FLOAT_EQ(snapshots[0].reservoirLevelUnits, 185.0f);
+    EXPECT_FLOAT_EQ(snapshots[0].scheduledBasalRateUph, 0.85f);
+    EXPECT_FLOAT_EQ(snapshots[0].effectiveBasalRateUph, 0.85f);
+}

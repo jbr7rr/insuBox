@@ -90,4 +90,27 @@ struct SafetyRejectionEvent
     float requestedUnits{0.0f};
 };
 
+struct RequestPumpState
+{
+};
+
+struct PumpTherapySnapshot
+{
+    PumpActiveMode activeMode{PumpActiveMode::IDLE};
+    bool reservoirAttached{false};
+    bool reservoirLevelKnown{false};
+    float reservoirLevelUnits{0.0f};
+    bool primed{false};
+    bool usbConnected{false};
+    bool clockJumpLatched{false};
+    bool faultLockout{false};
+    float scheduledBasalRateUph{0.0f};
+    float effectiveBasalRateUph{0.0f};
+    float deliveredLastHourUnits{0.0f};
+    TempBasalRate activeTbr{};
+    BasalProfile basalProfile{};
+    SafetyLimits safetyLimits{};
+    time_t timestamp{0};
+};
+
 #endif // PUMP_SERVICE_MESSAGES_H

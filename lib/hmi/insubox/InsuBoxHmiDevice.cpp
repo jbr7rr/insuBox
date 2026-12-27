@@ -7,12 +7,15 @@
 #include <string>
 #include <zephyr/devicetree.h>
 #include <zephyr/drivers/display.h>
+#include <zephyr/drivers/pwm.h>
 #include <zephyr/init.h>
 #include <zephyr/kernel.h>
 #include <zephyr/pm/device.h>
 
 #include "buzzer/Buzzer.h"
 #include "buzzer/Tunes.h"
+#include "ui/MainScreen.h"
+#include "ui/UiTheme.h"
 
 #define LOG_LEVEL LOG_LEVEL_DBG
 #include <zephyr/logging/log.h>
@@ -21,27 +24,14 @@ LOG_MODULE_REGISTER(ib_insubox_hmi_device);
 
 namespace
 {
-    void styleFlatMenuButton(lv_obj_t *btn)
-    {
-        lv_obj_set_style_bg_opa(btn, LV_OPA_TRANSP, LV_PART_MAIN);
-        lv_obj_set_style_shadow_opa(btn, LV_OPA_TRANSP, LV_PART_MAIN);
-        lv_obj_set_style_border_width(btn, 0, LV_PART_MAIN);
-        lv_obj_set_style_radius(btn, 4, LV_PART_MAIN);
-        lv_obj_set_style_text_color(btn, lv_color_white(), LV_PART_MAIN);
-
-        lv_obj_set_style_bg_opa(btn, LV_OPA_40, LV_PART_MAIN | LV_STATE_FOCUSED);
-        lv_obj_set_style_bg_color(btn, lv_palette_main(LV_PALETTE_PURPLE), LV_PART_MAIN | LV_STATE_FOCUSED);
-        lv_obj_set_style_outline_width(btn, 1, LV_PART_MAIN | LV_STATE_FOCUSED);
-        lv_obj_set_style_outline_color(btn, lv_palette_main(LV_PALETTE_CYAN), LV_PART_MAIN | LV_STATE_FOCUSED);
-        lv_obj_set_style_outline_pad(btn, 0, LV_PART_MAIN | LV_STATE_FOCUSED);
-
-        lv_obj_set_style_bg_opa(btn, LV_OPA_70, LV_PART_MAIN | LV_STATE_PRESSED);
-        lv_obj_set_style_bg_color(btn, lv_palette_main(LV_PALETTE_PURPLE), LV_PART_MAIN | LV_STATE_PRESSED);
-    }
+#if DT_NODE_HAS_STATUS_OKAY(DT_ALIAS(pwm_backlight))
+    const struct pwm_dt_spec sBacklightPwm = PWM_DT_SPEC_GET(DT_ALIAS(pwm_backlight));
+#endif
 } // namespace
 
 InsuBoxHmiDevice::InsuBoxHmiDevice(IHmiCallback &hmiCallback, k_work_q &workQueue)
-    : mHmiCallback(hmiCallback), mWorkQueue(workQueue), mBuzzer(createBuzzerInstance())
+    : mHmiCallback(hmiCallback), mWorkQueue(workQueue), mBuzzer(createBuzzerInstance()),
+      mMainScreen(createMainScreenInstance())
 {
     LOG_DBG("InsuBoxHmiDevice constructor");
 
@@ -68,6 +58,7 @@ void InsuBoxHmiDevice::init()
         return;
     }
     display_blanking_off(mDisplayDevice);
+    setBacklight(true);
 
     mKeypadDevice = DEVICE_DT_GET(DT_COMPAT_GET_ANY_STATUS_OKAY(zephyr_lvgl_keypad_input));
     if (!device_is_ready(mKeypadDevice))
@@ -91,9 +82,30 @@ void InsuBoxHmiDevice::init()
         mInputDevice,
         [](lv_event_t *e) {
             auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
-            if (device)
+            if (device == nullptr)
             {
-                device->mBuzzer.playTune(hmiTuneKeyClick, 0.6f);
+                return;
+            }
+            if (!device->mDisplayOn)
+            {
+                device->setDisplayPower(true);
+                device->mSwallowNextClick = true;
+                lv_indev_wait_release(device->mInputDevice);
+                lv_event_stop_processing(e);
+                return;
+            }
+            device->mBuzzer.playTune(hmiTuneKeyClick, 0.6f);
+        },
+        LV_EVENT_PRESSED, this);
+
+    lv_indev_add_event_cb(
+        mInputDevice,
+        [](lv_event_t *e) {
+            auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
+            if (device != nullptr && device->mSwallowNextClick)
+            {
+                device->mSwallowNextClick = false;
+                lv_event_stop_processing(e);
             }
         },
         LV_EVENT_CLICKED, this);
@@ -203,6 +215,15 @@ void InsuBoxHmiDevice::onBtBluetoothStateChanged(struct bt_conn *conn, BtState s
     }
 }
 
+void InsuBoxHmiDevice::onStateUpdated(const HmiState &state)
+{
+    mState = state;
+    if (mOnMainScreen && mMainScreen.isCreated())
+    {
+        mMainScreen.update(mState);
+    }
+}
+
 void InsuBoxHmiDevice::onBolusProgressUpdate(BolusProgressUpdate &update)
 {
     mBolusUi.currentUpdate = update;
@@ -268,71 +289,44 @@ void InsuBoxHmiDevice::showMainScreen()
 {
     closeBolusProgressPopup();
     mBolusUi.mainScreenLabel = nullptr;
+    mMainScreen.reset();
     lv_obj_clean(lv_screen_active());
-    lv_obj_set_style_bg_color(lv_screen_active(), lv_color_hex(0x000000), LV_PART_MAIN);
+    mOnMainScreen = true;
 
-    lv_obj_t *label = lv_label_create(lv_screen_active());
-    lv_label_set_text(label, "Hello, InsuBox!");
-    lv_obj_set_style_text_color(label, lv_color_hex(0xff00ff), LV_PART_MAIN);
-    lv_obj_align(label, LV_ALIGN_TOP_LEFT, 10, 10);
-
-    // Show off some colors
-    const int segmentCount = 6;
-    const lv_color_t rainbowColors[segmentCount] = {
-        lv_color_hex(0xFF0000), // Red
-        lv_color_hex(0xFF7F00), // Orange
-        lv_color_hex(0xFFFF00), // Yellow
-        lv_color_hex(0x00FF00), // Green
-        lv_color_hex(0x0000FF), // Blue
-        lv_color_hex(0x8B00FF)  // Violet
+    hmi_ui::MainScreenCallbacks callbacks{};
+    callbacks.userData = this;
+    callbacks.onBolus = [](void *userData) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
+        {
+            device->showBolusScreen();
+        }
+    };
+    callbacks.onStop = [](void *userData) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
+        {
+            device->mHmiCallback.stopBolusRequest();
+        }
+    };
+    callbacks.onMenu = [](void *userData) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
+        {
+            device->showMenu();
+        }
     };
 
-    for (int i = 0; i < segmentCount; ++i)
-    {
-        lv_obj_t *segment = lv_obj_create(lv_screen_active());
-        lv_obj_set_size(segment, 20, 20);
-        lv_obj_set_style_bg_color(segment, rainbowColors[i], LV_PART_MAIN);
-        lv_obj_align(segment, LV_ALIGN_TOP_LEFT, 10 + i * 22, 40);
-    }
-
-    lv_obj_t *bolusBtn = lv_btn_create(lv_screen_active());
-    lv_obj_set_size(bolusBtn, 55, 22);
-    lv_obj_align(bolusBtn, LV_ALIGN_RIGHT_MID, -10, -15);
-    lv_obj_t *btnLabel = lv_label_create(bolusBtn);
-    lv_label_set_text(btnLabel, "Bolus");
-    lv_obj_center(btnLabel);
-
-    lv_obj_t *menuBtn = lv_btn_create(lv_screen_active());
-    lv_obj_set_size(menuBtn, 55, 22);
-    lv_obj_align(menuBtn, LV_ALIGN_RIGHT_MID, -10, 15);
-    lv_obj_t *menuLabel = lv_label_create(menuBtn);
-    lv_label_set_text(menuLabel, "Menu");
-    lv_obj_center(menuLabel);
-
-    lv_obj_add_event_cb(
-        bolusBtn,
-        [](lv_event_t *e) {
-            LOG_DBG("Bolus button clicked");
-            auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
-            device->showBolusScreen();
-        },
-        LV_EVENT_CLICKED, this);
-
-    lv_obj_add_event_cb(
-        menuBtn,
-        [](lv_event_t *e) {
-            LOG_DBG("Menu button clicked");
-            auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
-            device->showMenu();
-        },
-        LV_EVENT_CLICKED, this);
-
+    mMainScreen.create(lv_screen_active(), callbacks);
+    mMainScreen.update(mState);
     lv_group_set_editing(lv_group_get_default(), false);
 }
 
 void InsuBoxHmiDevice::showBolusScreen()
 {
     closeBolusProgressPopup();
+    mMainScreen.reset();
+    mOnMainScreen = false;
     lv_obj_clean(lv_screen_active());
 
     constexpr int32_t MAX_BOLUS = 30000; // 15.00 units
@@ -406,6 +400,8 @@ lv_obj_t *InsuBoxHmiDevice::createMenuPage(const char *title, lv_event_cb_t back
     }
 
     closeBolusProgressPopup();
+    mMainScreen.reset();
+    mOnMainScreen = false;
     lv_obj_clean(lv_screen_active());
 
     lv_obj_t *root = lv_obj_create(lv_screen_active());
@@ -433,7 +429,7 @@ lv_obj_t *InsuBoxHmiDevice::createMenuPage(const char *title, lv_event_cb_t back
     lv_obj_set_scrollable(header, false);
 
     lv_obj_t *backBtn = lv_button_create(header);
-    styleFlatMenuButton(backBtn);
+    hmi_ui::styleFlatMenuButton(backBtn);
     lv_obj_set_style_pad_hor(backBtn, 6, LV_PART_MAIN);
     lv_obj_set_style_pad_ver(backBtn, 1, LV_PART_MAIN);
     lv_label_set_text(lv_label_create(backBtn), LV_SYMBOL_LEFT);
@@ -466,7 +462,7 @@ lv_obj_t *InsuBoxHmiDevice::addMenuItem(lv_obj_t *list, const char *text, lv_eve
     }
 
     lv_obj_t *item = lv_button_create(list);
-    styleFlatMenuButton(item);
+    hmi_ui::styleFlatMenuButton(item);
     lv_obj_set_size(item, lv_pct(100), LV_SIZE_CONTENT);
     lv_obj_set_flex_flow(item, LV_FLEX_FLOW_ROW);
     lv_obj_set_flex_align(item, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
@@ -646,7 +642,8 @@ void InsuBoxHmiDevice::createBolusProgressPopup()
         lv_group_add_obj(mBolusUi.popupGroup, hideBtn);
         lv_group_add_obj(mBolusUi.popupGroup, stopBtn);
         lv_indev_set_group(mInputDevice, mBolusUi.popupGroup);
-        lv_group_focus_obj(hideBtn);
+        // Keep one-click Stop available when the popup takes focus from the home screen.
+        lv_group_focus_obj(stopBtn);
     }
 
     lv_disp_trig_activity(nullptr);
@@ -705,23 +702,58 @@ void InsuBoxHmiDevice::removePairingScreen(bt_conn *conn)
     }
 }
 
+void InsuBoxHmiDevice::setBacklight(bool on)
+{
+#if DT_NODE_HAS_STATUS_OKAY(DT_ALIAS(pwm_backlight))
+    if (!pwm_is_ready_dt(&sBacklightPwm))
+    {
+        return;
+    }
+    const uint32_t pulse = on ? sBacklightPwm.period : 0U;
+    (void)pwm_set_dt(&sBacklightPwm, sBacklightPwm.period, pulse);
+#else
+    ARG_UNUSED(on);
+#endif
+}
+
+void InsuBoxHmiDevice::setDisplayPower(bool on)
+{
+    if (on == mDisplayOn)
+    {
+        return;
+    }
+    mDisplayOn = on;
+    if (on)
+    {
+        LOG_DBG("Display on");
+        pm_device_action_run(mDisplayDevice, PM_DEVICE_ACTION_RESUME);
+        display_blanking_off(mDisplayDevice);
+        setBacklight(true);
+        lv_disp_trig_activity(nullptr);
+    }
+    else
+    {
+        LOG_DBG("Display off");
+        setBacklight(false);
+        display_blanking_on(mDisplayDevice);
+        pm_device_action_run(mDisplayDevice, PM_DEVICE_ACTION_SUSPEND);
+        if (!mOnMainScreen)
+        {
+            showMainScreen();
+        }
+    }
+}
+
 void InsuBoxHmiDevice::displayUpdateTask()
 {
-    // LOG_DBG("Display update task");
     constexpr uint32_t DISPLAY_TIMEOUT = CONFIG_IB_HMI_DISPLAY_TIMEOUT_SEC * 1000;
     if (lv_disp_get_inactive_time(nullptr) >= DISPLAY_TIMEOUT && mDisplayOn)
     {
-        LOG_DBG("Display off");
-        mDisplayOn = false;
-        display_blanking_on(mDisplayDevice);
-        pm_device_action_run(mDisplayDevice, PM_DEVICE_ACTION_SUSPEND);
+        setDisplayPower(false);
     }
     else if (lv_disp_get_inactive_time(nullptr) < DISPLAY_TIMEOUT && !mDisplayOn)
     {
-        LOG_DBG("Display on");
-        mDisplayOn = true;
-        display_blanking_off(mDisplayDevice);
-        pm_device_action_run(mDisplayDevice, PM_DEVICE_ACTION_RESUME);
+        setDisplayPower(true);
     }
 
     uint32_t sleepMs = lv_timer_handler();
@@ -732,6 +764,12 @@ Buzzer &InsuBoxHmiDevice::createBuzzerInstance()
 {
     static Buzzer buzzer;
     return buzzer;
+}
+
+hmi_ui::MainScreen &InsuBoxHmiDevice::createMainScreenInstance()
+{
+    static hmi_ui::MainScreen mainScreen;
+    return mainScreen;
 }
 
 /**** Display Splash Screen Initialization ****/

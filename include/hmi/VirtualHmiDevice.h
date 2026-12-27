@@ -50,6 +50,13 @@ public:
      */
     void onBolusProgressUpdate(BolusProgressUpdate &update) override;
 
+    /**
+     * @brief Handle a refreshed HMI state snapshot in the virtual HMI.
+     *
+     * @param state Coherent HMI view-model snapshot.
+     */
+    void onStateUpdated(const HmiState &state) override;
+
 private:
     IHmiCallback &mHmiCallback;
 };
