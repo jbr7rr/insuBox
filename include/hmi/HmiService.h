@@ -60,6 +60,11 @@ protected:
     void tempBasalRequest(float rateUph, uint16_t durationMinutes, time_t timestamp) override;
     void cancelTempBasalRequest() override;
     void basalProfileUpdateRequest(const BasalProfile &profile) override;
+    void safetyLimitsUpdateRequest(const SafetyLimits &limits) override;
+    void enterUpdateModeRequest() override;
+    void setDateTimeRequest(time_t unixTimestamp) override;
+    void setHmiChimesMuted(bool muted) override;
+    void setDisplayTimeoutSec(uint16_t timeoutSec) override;
     void clockJumpAcknowledgeRequest() override;
     void storageFaultResetRequest() override;
     void clearOcclusionFaultRequest() override;

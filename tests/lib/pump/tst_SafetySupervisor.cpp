@@ -489,3 +489,62 @@ TEST_F(SafetySupervisorTest, LowReservoirAndEmptyBoundsRespectConfigurableThresh
     mSupervisor.setReservoirState(true, true, 25.0f);
     EXPECT_TRUE(mSupervisor.isReservoirLow());
 }
+
+TEST_F(SafetySupervisorTest, PatientTypeCeilingsAndRiskComparisonAreEnforced)
+{
+    // Arrange & Assert — Child tier ceilings (5 U bolus, 2 U/h basal, 7 U/h hourly)
+    SafetyLimits child = SafetyLimits::defaultsFor(PatientType::CHILD);
+    EXPECT_EQ(child.patientType, PatientType::CHILD);
+    EXPECT_TRUE(child.isValid());
+    ASSERT_TRUE(mSupervisor.setLimits(child));
+
+    SafetyLimits childTooHigh = child;
+    childTooHigh.maxSingleBolusUnits = 5.1f;
+    EXPECT_FALSE(childTooHigh.isValid());
+    EXPECT_FALSE(mSupervisor.setLimits(childTooHigh));
+
+    childTooHigh = child;
+    childTooHigh.maxBasalRateUph = 2.1f;
+    EXPECT_FALSE(childTooHigh.isValid());
+    EXPECT_FALSE(mSupervisor.setLimits(childTooHigh));
+
+    childTooHigh = child;
+    childTooHigh.maxHourlyDeliveryUnits = 7.1f;
+    EXPECT_FALSE(childTooHigh.isValid());
+    EXPECT_FALSE(mSupervisor.setLimits(childTooHigh));
+
+    // Arrange & Assert — Adult tier ceilings (17 U bolus, 10 U/h basal, 27 U/h hourly)
+    SafetyLimits adult = SafetyLimits::defaultsFor(PatientType::ADULT);
+    EXPECT_TRUE(adult.isValid());
+    EXPECT_TRUE(adult.raisesRiskComparedTo(child));
+    EXPECT_FALSE(child.raisesRiskComparedTo(adult));
+    ASSERT_TRUE(mSupervisor.setLimits(adult));
+
+    SafetyLimits adultTooHigh = adult;
+    adultTooHigh.maxSingleBolusUnits = 17.5f;
+    EXPECT_FALSE(adultTooHigh.isValid());
+    EXPECT_FALSE(mSupervisor.setLimits(adultTooHigh));
+
+    // Arrange & Assert — Insulin-Resistant tier ceilings (60 U bolus, 25 U/h basal, 85 U/h hourly)
+    SafetyLimits ir = SafetyLimits::defaultsFor(PatientType::INSULIN_RESISTANT);
+    EXPECT_TRUE(ir.isValid());
+    EXPECT_TRUE(ir.raisesRiskComparedTo(adult));
+    ASSERT_TRUE(mSupervisor.setLimits(ir));
+
+    ir.maxSingleBolusUnits = 60.0f;
+    ir.maxBasalRateUph = 25.0f;
+    ir.maxHourlyDeliveryUnits = 85.0f;
+    EXPECT_TRUE(ir.isValid());
+    ASSERT_TRUE(mSupervisor.setLimits(ir));
+
+    SafetyLimits irTooHigh = ir;
+    irTooHigh.maxSingleBolusUnits = 60.5f;
+    EXPECT_FALSE(irTooHigh.isValid());
+    EXPECT_FALSE(mSupervisor.setLimits(irTooHigh));
+
+    // Reject invalid PatientType enum value
+    SafetyLimits invalidType = adult;
+    invalidType.patientType = static_cast<PatientType>(99U);
+    EXPECT_FALSE(invalidType.isValid());
+    EXPECT_FALSE(mSupervisor.setLimits(invalidType));
+}

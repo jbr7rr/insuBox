@@ -13,9 +13,13 @@ set(SOURCES
     ../../../lib/hmi/insubox/ui/AlarmOverlay.cpp
     ../../../lib/hmi/insubox/ui/TbrScreen.cpp
     ../../../lib/hmi/insubox/ui/BasalEditorScreen.cpp
+    ../../../lib/hmi/insubox/ui/SafetyLimitsScreen.cpp
+    ../../../lib/hmi/insubox/ui/StatusScreen.cpp
+    ../../../lib/hmi/insubox/ui/SettingsScreen.cpp
     tst_MainScreenVfb.cpp
     tst_SafetyUxVfb.cpp
     tst_TherapyUxVfb.cpp
+    tst_SettingsLimitsUxVfb.cpp
 )
 
 target_include_directories(app PRIVATE
