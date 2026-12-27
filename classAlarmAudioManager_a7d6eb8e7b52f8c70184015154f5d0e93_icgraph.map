@@ -1,0 +1,9 @@
+<map id="AlarmAudioManager::onAlarmAcknowledged" name="AlarmAudioManager::onAlarmAcknowledged">
+<area shape="rect" id="Node000001" title="Acknowledge an active alarm (bounded snooze for CRITICAL, silence for WARNING)." alt="" coords="107,49,278,94"/>
+<area shape="rect" id="Node000002" href="$tst__AlarmAudioManager_8cpp.html#a1c7c9a9464fac0998845f82193e2190e" title=" " alt="" coords="5,5,59,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="105,45,59,30,59,25,109,42"/>
+<area shape="rect" id="Node000003" href="$tst__AlarmAudioManager_8cpp.html#ac19a9d6c8d413d9116edd06ec3e71377" title=" " alt="" coords="5,57,59,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="89,73,60,74,58,69,93,70"/>
+<area shape="rect" id="Node000004" href="$tst__AlarmAudioManager_8cpp.html#a136a96edf416b2fba7e257a5063d3c34" title=" " alt="" coords="5,109,59,137"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="105,100,60,117,58,112,109,97"/>
+</map>

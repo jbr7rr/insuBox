@@ -3,9 +3,19 @@
 <area shape="rect" id="Node000002" href="$IStepperDriver_8h.html" title=" " alt="" coords="5,98,162,143"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="219,52,142,93,139,89,223,49"/>
 <area shape="rect" id="Node000004" title=" " alt="" coords="186,106,344,134"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="266,48,267,92,262,90,263,52"/>
-<area shape="rect" id="Node000005" title=" " alt="" coords="368,106,530,134"/>
-<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="309,48,411,99,406,100,308,53"/>
-<area shape="rect" id="Node000003" title=" " alt="" coords="51,191,116,218"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="85,141,86,176,81,174,82,145"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="266,48,267,92,262,90,263,53"/>
+<area shape="rect" id="Node000005" href="$pwm_8h.html" title=" " alt="" coords="368,106,530,134"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="309,48,411,99,406,100,309,53"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="51,199,116,227"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="85,141,86,184,81,183,82,145"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="187,199,268,227"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="419,134,274,196,273,190,414,135"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="292,199,363,227"/>
+<area shape="poly" id="edge6_Node000005_Node000007" title=" " alt="" coords="434,134,358,192,356,187,429,135"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="387,199,511,227"/>
+<area shape="poly" id="edge7_Node000005_Node000008" title=" " alt="" coords="451,133,451,186,447,182,447,136"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="535,191,677,235"/>
+<area shape="poly" id="edge8_Node000005_Node000009" title=" " alt="" coords="472,132,558,183,553,182,471,137"/>
+<area shape="rect" id="Node000010" title=" " alt="" coords="701,199,818,227"/>
+<area shape="poly" id="edge9_Node000005_Node000010" title=" " alt="" coords="495,132,690,188,704,195,699,194,688,193,494,137"/>
 </map>

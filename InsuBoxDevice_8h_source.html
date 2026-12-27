@@ -146,151 +146,154 @@ $(function(){initNavTree('InsuBoxDevice_8h_source.html','',''); });
 <div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>    <span class="keywordtype">void</span> onStopBolusRequest() <span class="keyword">override</span>;</div>
 <div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>    <span class="keywordtype">void</span> onRetractRequest() <span class="keyword">override</span>;</div>
 <div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>    <span class="keywordtype">void</span> onPrimeRequest() <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span> </div>
-<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>    <span class="keywordtype">void</span> onMotorCompleted(<span class="keywordtype">float</span> delivered, <span class="keywordtype">float</span> position, <span class="keywordtype">bool</span> stopped, <span class="keywordtype">bool</span> error) <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>    <span class="keywordtype">void</span> playAudioTone(<a class="code hl_enumeration" href="PumpServiceMessages_8h.html#ae31b3446d67c1a514fa79b83824e2aad">AudioTone</a> tone) <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>    <span class="keywordtype">void</span> stopAudioTone() <span class="keyword">override</span>;</div>
 <div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span> </div>
-<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>    Motor &amp;motor()</div>
-<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>    {</div>
-<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>        <span class="keywordflow">return</span> mMotor;</div>
-<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>    }</div>
-<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span> </div>
-<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span><span class="keyword">private</span>:</div>
-<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span>    <span class="keyword">enum</span> State : uint8_t</div>
-<div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span>    {</div>
-<div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span>        <a class="code hl_enumvalue" href="SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aaaa5daf7f2ebbba4975d61dab1c40188c7">IDLE</a>,</div>
-<div class="line"><a id="l00137" name="l00137"></a><span class="lineno">  137</span>        <a class="code hl_enumvalue" href="SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aaa176a9d153569aecbd24dba74742c3170">DELIVERING_BOLUS</a>,</div>
-<div class="line"><a id="l00138" name="l00138"></a><span class="lineno">  138</span>        <a class="code hl_enumvalue" href="SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aaac2e326827dfbdd898399054523410b8c">RETRACTING</a>,</div>
-<div class="line"><a id="l00139" name="l00139"></a><span class="lineno">  139</span>        <a class="code hl_enumvalue" href="IdsEnums_8h.html#a450fa252027a1c5239a242d66770f581a6d89f799c947bdbf14cc29c650d47418">PRIMING</a>,</div>
-<div class="line"><a id="l00140" name="l00140"></a><span class="lineno">  140</span>        CAL_SENSOR,</div>
-<div class="line"><a id="l00141" name="l00141"></a><span class="lineno">  141</span>        MANUAL_MOTOR,</div>
-<div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span>    };</div>
-<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span> </div>
-<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>    <span class="keyword">enum class</span> HomingPhase : uint8_t</div>
-<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span>    {</div>
-<div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span>        <a class="code hl_enumvalue" href="SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aaaa5daf7f2ebbba4975d61dab1c40188c7">IDLE</a>,</div>
-<div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span>        FAST_RETRACT,</div>
-<div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span>        SEEK_STOP,</div>
-<div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span>        BACKOFF,</div>
-<div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span>    };</div>
-<div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span> </div>
-<div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span>    <span class="keyword">enum class</span> PrimePhase : uint8_t</div>
-<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span>    {</div>
-<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span>        <a class="code hl_enumvalue" href="SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aaaa5daf7f2ebbba4975d61dab1c40188c7">IDLE</a>,</div>
-<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span>        ADVANCING,</div>
-<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>        SETTLING,</div>
-<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span>    };</div>
-<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span> </div>
-<div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span>    std::atomic&lt;State&gt; mState = State::IDLE;</div>
-<div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span>    <span class="keyword">struct </span>SimpleTask</div>
-<div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span>    {</div>
-<div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span>        InsuBoxDevice *mDevice;</div>
-<div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span>        k_work_delayable work;</div>
-<div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span>    };</div>
-<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span>    SimpleTask mRetractTask = {};</div>
-<div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span>    SimpleTask mCalSensorTask = {};</div>
-<div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span>    SimpleTask mPrimeTask = {};</div>
-<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span>    <span class="keyword">struct </span>BolusTask</div>
-<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span>    {</div>
-<div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span>        InsuBoxDevice *device;</div>
-<div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span>        k_work_delayable work;</div>
-<div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span>        <span class="keywordtype">float</span> requestedBolus;</div>
-<div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span>        <span class="keywordtype">float</span> deliveredBolus;</div>
-<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span>        time_t requestedTimestamp;</div>
-<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span>        std::atomic&lt;bool&gt; completed;</div>
-<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span>        std::atomic&lt;bool&gt; stopRequested;</div>
-<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span>        <span class="keywordtype">bool</span> takingUpEndPlay;</div>
-<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span>    } mBolusTask = {};</div>
-<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span> </div>
-<div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span>    <span class="keyword">struct </span>RetractState</div>
-<div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span>    {</div>
-<div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span>        HomingPhase phase = HomingPhase::IDLE;</div>
-<div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span>        uint16_t seekSteps = 0;</div>
-<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span>        uint16_t maxSeekSteps = 0;</div>
-<div class="line"><a id="l00185" name="l00185"></a><span class="lineno">  185</span>        uint8_t stallCount = 0;</div>
-<div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span>        uint8_t retries = 0;</div>
-<div class="line"><a id="l00187" name="l00187"></a><span class="lineno">  187</span>        std::optional&lt;PosSensorReading&gt; lastReading = std::nullopt;</div>
-<div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span>    } mRetractState;</div>
-<div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span> </div>
-<div class="line"><a id="l00190" name="l00190"></a><span class="lineno">  190</span>    <span class="keyword">struct </span>CalState</div>
-<div class="line"><a id="l00191" name="l00191"></a><span class="lineno">  191</span>    {</div>
-<div class="line"><a id="l00192" name="l00192"></a><span class="lineno">  192</span>        uint8_t flatCount = 0;</div>
-<div class="line"><a id="l00193" name="l00193"></a><span class="lineno">  193</span>        std::optional&lt;PosSensorReading&gt; lastReading = std::nullopt;</div>
-<div class="line"><a id="l00194" name="l00194"></a><span class="lineno">  194</span>    } mCalState;</div>
-<div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span> </div>
-<div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span>    <span class="keyword">struct </span>PrimeState</div>
-<div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span>    {</div>
-<div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span>        PrimePhase phase = PrimePhase::IDLE;</div>
-<div class="line"><a id="l00199" name="l00199"></a><span class="lineno">  199</span>        uint16_t stepsTaken = 0;</div>
-<div class="line"><a id="l00200" name="l00200"></a><span class="lineno">  200</span>        uint8_t stallCount = 0;</div>
-<div class="line"><a id="l00201" name="l00201"></a><span class="lineno">  201</span>        <span class="keywordtype">bool</span> stalled = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00202" name="l00202"></a><span class="lineno">  202</span>        std::atomic&lt;bool&gt; stopRequested = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00203" name="l00203"></a><span class="lineno">  203</span>        std::optional&lt;PosSensorReading&gt; lastReading = std::nullopt;</div>
-<div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span>    } mPrimeState;</div>
-<div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span> </div>
-<div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span>    <span class="keyword">struct </span>k_spinlock mPrimeLock = {};</div>
+<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>    <span class="keywordtype">void</span> onMotorCompleted(<span class="keywordtype">float</span> delivered, <span class="keywordtype">float</span> position, <span class="keywordtype">bool</span> stopped, <span class="keywordtype">bool</span> error) <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span> </div>
+<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>    Motor &amp;motor()</div>
+<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>    {</div>
+<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span>        <span class="keywordflow">return</span> mMotor;</div>
+<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span>    }</div>
+<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span> </div>
+<div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span><span class="keyword">private</span>:</div>
+<div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span>    <span class="keyword">enum</span> State : uint8_t</div>
+<div class="line"><a id="l00137" name="l00137"></a><span class="lineno">  137</span>    {</div>
+<div class="line"><a id="l00138" name="l00138"></a><span class="lineno">  138</span>        <a class="code hl_enumvalue" href="SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aaaa5daf7f2ebbba4975d61dab1c40188c7">IDLE</a>,</div>
+<div class="line"><a id="l00139" name="l00139"></a><span class="lineno">  139</span>        <a class="code hl_enumvalue" href="SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aaa176a9d153569aecbd24dba74742c3170">DELIVERING_BOLUS</a>,</div>
+<div class="line"><a id="l00140" name="l00140"></a><span class="lineno">  140</span>        <a class="code hl_enumvalue" href="SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aaac2e326827dfbdd898399054523410b8c">RETRACTING</a>,</div>
+<div class="line"><a id="l00141" name="l00141"></a><span class="lineno">  141</span>        <a class="code hl_enumvalue" href="IdsEnums_8h.html#a450fa252027a1c5239a242d66770f581a6d89f799c947bdbf14cc29c650d47418">PRIMING</a>,</div>
+<div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span>        CAL_SENSOR,</div>
+<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span>        MANUAL_MOTOR,</div>
+<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>    };</div>
+<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span> </div>
+<div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span>    <span class="keyword">enum class</span> HomingPhase : uint8_t</div>
+<div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span>    {</div>
+<div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span>        <a class="code hl_enumvalue" href="SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aaaa5daf7f2ebbba4975d61dab1c40188c7">IDLE</a>,</div>
+<div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span>        FAST_RETRACT,</div>
+<div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span>        SEEK_STOP,</div>
+<div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span>        BACKOFF,</div>
+<div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span>    };</div>
+<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span> </div>
+<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span>    <span class="keyword">enum class</span> PrimePhase : uint8_t</div>
+<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span>    {</div>
+<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>        <a class="code hl_enumvalue" href="SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aaaa5daf7f2ebbba4975d61dab1c40188c7">IDLE</a>,</div>
+<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span>        ADVANCING,</div>
+<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span>        SETTLING,</div>
+<div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span>    };</div>
+<div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span> </div>
+<div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span>    std::atomic&lt;State&gt; mState = State::IDLE;</div>
+<div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span>    <span class="keyword">struct </span>SimpleTask</div>
+<div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span>    {</div>
+<div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span>        InsuBoxDevice *mDevice;</div>
+<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span>        k_work_delayable work;</div>
+<div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span>    };</div>
+<div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span>    SimpleTask mRetractTask = {};</div>
+<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span>    SimpleTask mCalSensorTask = {};</div>
+<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span>    SimpleTask mPrimeTask = {};</div>
+<div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span>    <span class="keyword">struct </span>BolusTask</div>
+<div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span>    {</div>
+<div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span>        InsuBoxDevice *device;</div>
+<div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span>        k_work_delayable work;</div>
+<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span>        <span class="keywordtype">float</span> requestedBolus;</div>
+<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span>        <span class="keywordtype">float</span> deliveredBolus;</div>
+<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span>        time_t requestedTimestamp;</div>
+<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span>        std::atomic&lt;bool&gt; completed;</div>
+<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span>        std::atomic&lt;bool&gt; stopRequested;</div>
+<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span>        <span class="keywordtype">bool</span> takingUpEndPlay;</div>
+<div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span>    } mBolusTask = {};</div>
+<div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span> </div>
+<div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span>    <span class="keyword">struct </span>RetractState</div>
+<div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span>    {</div>
+<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span>        HomingPhase phase = HomingPhase::IDLE;</div>
+<div class="line"><a id="l00185" name="l00185"></a><span class="lineno">  185</span>        uint16_t seekSteps = 0;</div>
+<div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span>        uint16_t maxSeekSteps = 0;</div>
+<div class="line"><a id="l00187" name="l00187"></a><span class="lineno">  187</span>        uint8_t stallCount = 0;</div>
+<div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span>        uint8_t retries = 0;</div>
+<div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span>        std::optional&lt;PosSensorReading&gt; lastReading = std::nullopt;</div>
+<div class="line"><a id="l00190" name="l00190"></a><span class="lineno">  190</span>    } mRetractState;</div>
+<div class="line"><a id="l00191" name="l00191"></a><span class="lineno">  191</span> </div>
+<div class="line"><a id="l00192" name="l00192"></a><span class="lineno">  192</span>    <span class="keyword">struct </span>CalState</div>
+<div class="line"><a id="l00193" name="l00193"></a><span class="lineno">  193</span>    {</div>
+<div class="line"><a id="l00194" name="l00194"></a><span class="lineno">  194</span>        uint8_t flatCount = 0;</div>
+<div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span>        std::optional&lt;PosSensorReading&gt; lastReading = std::nullopt;</div>
+<div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span>    } mCalState;</div>
+<div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span> </div>
+<div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span>    <span class="keyword">struct </span>PrimeState</div>
+<div class="line"><a id="l00199" name="l00199"></a><span class="lineno">  199</span>    {</div>
+<div class="line"><a id="l00200" name="l00200"></a><span class="lineno">  200</span>        PrimePhase phase = PrimePhase::IDLE;</div>
+<div class="line"><a id="l00201" name="l00201"></a><span class="lineno">  201</span>        uint16_t stepsTaken = 0;</div>
+<div class="line"><a id="l00202" name="l00202"></a><span class="lineno">  202</span>        uint8_t stallCount = 0;</div>
+<div class="line"><a id="l00203" name="l00203"></a><span class="lineno">  203</span>        <span class="keywordtype">bool</span> stalled = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span>        std::atomic&lt;bool&gt; stopRequested = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span>        std::optional&lt;PosSensorReading&gt; lastReading = std::nullopt;</div>
+<div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span>    } mPrimeState;</div>
 <div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span> </div>
-<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span>    <span class="keyword">struct </span>k_work_q &amp;mWorkQueue;</div>
-<div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span>    <span class="keywordtype">bool</span> mOwnsWorkQueue = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span> </div>
-<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span>    IPumpDeviceCallback &amp;mPumpDeviceCallback;</div>
-<div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span>    Motor mMotor;</div>
-<div class="line"><a id="l00213" name="l00213"></a><span class="lineno">  213</span>    IPosSensor &amp;mPosSensor;</div>
-<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span> </div>
-<div class="line"><a id="l00215" name="l00215"></a><span class="lineno">  215</span>    <span class="keywordtype">float</span> mMaxPlungerDifference = 0;</div>
-<div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span>    <span class="keywordtype">float</span> mEndPlayCompUnits = 0.0f;</div>
-<div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span>    <span class="keywordtype">float</span> mRemainingEndPlayUnits = 0.0f;</div>
-<div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span> </div>
-<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span>    <span class="keywordtype">void</span> armEndPlayTakeUp();</div>
-<div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span>    <span class="keywordtype">void</span> consumeEndPlayTakeUp(<span class="keywordtype">float</span> forwardUnits);</div>
-<div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span>    <span class="keywordtype">void</span> persistRemainingEndPlay() <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span>    <span class="keywordtype">int</span> loadEndPlayCb(<span class="keyword">const</span> <span class="keywordtype">char</span> *key, <span class="keywordtype">size_t</span> len, settings_read_cb readCb, <span class="keywordtype">void</span> *cbArg);</div>
-<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span> </div>
-<div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span>    <span class="keywordtype">void</span> initCommon();</div>
-<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span>    <span class="keywordtype">bool</span> tryAcquireState(State newState);</div>
-<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span> </div>
-<div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span>    <span class="keywordtype">void</span> bolusTask();</div>
-<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span>    <span class="keywordtype">void</span> retractTask();</div>
-<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span>    <span class="keywordtype">void</span> startRetract();</div>
-<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span>    <span class="keywordtype">void</span> stepBottomHoming();</div>
-<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span>    <span class="keywordtype">void</span> finishRetract();</div>
-<div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span>    <span class="keywordtype">bool</span> isCalibrationStalled(<span class="keywordtype">int</span> posIndex, <span class="keyword">const</span> PosSensorReading &amp;reading);</div>
-<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span>    <span class="keywordtype">void</span> calSensorTask();</div>
-<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span>    <span class="keywordtype">void</span> primeTask();</div>
-<div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span>    <span class="keywordtype">bool</span> isPrimeStalled(<span class="keyword">const</span> PosSensorReading &amp;reading);</div>
-<div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span>    <span class="keywordtype">void</span> stepPrime();</div>
-<div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span>    <span class="keywordtype">void</span> startPrimeSettle();</div>
-<div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span>    <span class="keywordtype">void</span> finishPrime();</div>
-<div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span>    <span class="keywordtype">void</span> requestStopPrime();</div>
-<div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span>    <span class="keywordtype">void</span> exitPrimeToIdle(<span class="keywordtype">bool</span> notifyStatus = <span class="keyword">true</span>, <span class="keywordtype">bool</span> primeSucceeded = <span class="keyword">false</span>);</div>
-<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span>    <span class="keywordtype">void</span> exitRetractOrCalToIdle(<span class="keywordtype">bool</span> clearMotorPosition = <span class="keyword">false</span>);</div>
-<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span> </div>
-<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>    <span class="keywordtype">void</span> sendBolusProgressUpdate();</div>
-<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span>    <span class="keywordtype">void</span> sendPumpStatusUpdate(<a class="code hl_enumeration" href="IdsEnums_8h.html#a450fa252027a1c5239a242d66770f581">OperationalState</a> opState, std::optional&lt;bool&gt; primed = std::nullopt,</div>
-<div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span>                              <span class="keywordtype">bool</span> querySensor = <span class="keyword">false</span>);</div>
-<div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span> </div>
-<div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span><span class="preprocessor">#ifdef CONFIG_IB_PUMP_INSUBOX</span></div>
-<div class="line"><a id="l00248" name="l00248"></a><span class="lineno">  248</span>    <span class="keyword">static</span> <span class="keyword">struct </span>k_work_q &amp;createWorkQueue();</div>
-<div class="line"><a id="l00249" name="l00249"></a><span class="lineno">  249</span>    <span class="keyword">static</span> IPosSensor &amp;createPosSensorInstance();</div>
-<div class="line"><a id="l00250" name="l00250"></a><span class="lineno">  250</span><span class="preprocessor">#endif</span></div>
-<div class="line"><a id="l00251" name="l00251"></a><span class="lineno">  251</span> </div>
-<div class="line"><a id="l00252" name="l00252"></a><span class="lineno">  252</span><span class="preprocessor">#ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_SHELL</span></div>
-<div class="line"><a id="l00253" name="l00253"></a><span class="lineno">  253</span>    <span class="keyword">static</span> std::atomic&lt;InsuBoxDevice *&gt; sInstance;</div>
-<div class="line"><a id="l00254" name="l00254"></a><span class="lineno">  254</span><span class="preprocessor">#endif</span></div>
-<div class="line"><a id="l00255" name="l00255"></a><span class="lineno">  255</span>};</div>
-<div class="line"><a id="l00256" name="l00256"></a><span class="lineno">  256</span> </div>
-<div class="line"><a id="l00257" name="l00257"></a><span class="lineno">  257</span><span class="preprocessor">#endif </span><span class="comment">// CONFIG_IB_PUMP_INSUBOX_DEVICE</span></div>
-<div class="line"><a id="l00258" name="l00258"></a><span class="lineno">  258</span><span class="preprocessor">#endif </span><span class="comment">// INSUBOX_DEVICE_H</span></div>
+<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span>    <span class="keyword">struct </span>k_spinlock mPrimeLock = {};</div>
+<div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span> </div>
+<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span>    <span class="keyword">struct </span>k_work_q &amp;mWorkQueue;</div>
+<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span>    <span class="keywordtype">bool</span> mOwnsWorkQueue = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span> </div>
+<div class="line"><a id="l00213" name="l00213"></a><span class="lineno">  213</span>    IPumpDeviceCallback &amp;mPumpDeviceCallback;</div>
+<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span>    Motor mMotor;</div>
+<div class="line"><a id="l00215" name="l00215"></a><span class="lineno">  215</span>    IPosSensor &amp;mPosSensor;</div>
+<div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span> </div>
+<div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span>    <span class="keywordtype">float</span> mMaxPlungerDifference = 0;</div>
+<div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span>    <span class="keywordtype">float</span> mEndPlayCompUnits = 0.0f;</div>
+<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span>    <span class="keywordtype">float</span> mRemainingEndPlayUnits = 0.0f;</div>
+<div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span> </div>
+<div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span>    <span class="keywordtype">void</span> armEndPlayTakeUp();</div>
+<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span>    <span class="keywordtype">void</span> consumeEndPlayTakeUp(<span class="keywordtype">float</span> forwardUnits);</div>
+<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span>    <span class="keywordtype">void</span> persistRemainingEndPlay() <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span>    <span class="keywordtype">int</span> loadEndPlayCb(<span class="keyword">const</span> <span class="keywordtype">char</span> *key, <span class="keywordtype">size_t</span> len, settings_read_cb readCb, <span class="keywordtype">void</span> *cbArg);</div>
+<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span> </div>
+<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span>    <span class="keywordtype">void</span> initCommon();</div>
+<div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span>    <span class="keywordtype">bool</span> tryAcquireState(State newState);</div>
+<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span> </div>
+<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span>    <span class="keywordtype">void</span> bolusTask();</div>
+<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span>    <span class="keywordtype">void</span> retractTask();</div>
+<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span>    <span class="keywordtype">void</span> startRetract();</div>
+<div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span>    <span class="keywordtype">void</span> stepBottomHoming();</div>
+<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span>    <span class="keywordtype">void</span> finishRetract();</div>
+<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span>    <span class="keywordtype">bool</span> isCalibrationStalled(<span class="keywordtype">int</span> posIndex, <span class="keyword">const</span> PosSensorReading &amp;reading);</div>
+<div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span>    <span class="keywordtype">void</span> calSensorTask();</div>
+<div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span>    <span class="keywordtype">void</span> primeTask();</div>
+<div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span>    <span class="keywordtype">bool</span> isPrimeStalled(<span class="keyword">const</span> PosSensorReading &amp;reading);</div>
+<div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span>    <span class="keywordtype">void</span> stepPrime();</div>
+<div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span>    <span class="keywordtype">void</span> startPrimeSettle();</div>
+<div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span>    <span class="keywordtype">void</span> finishPrime();</div>
+<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span>    <span class="keywordtype">void</span> requestStopPrime();</div>
+<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span>    <span class="keywordtype">void</span> exitPrimeToIdle(<span class="keywordtype">bool</span> notifyStatus = <span class="keyword">true</span>, <span class="keywordtype">bool</span> primeSucceeded = <span class="keyword">false</span>);</div>
+<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>    <span class="keywordtype">void</span> exitRetractOrCalToIdle(<span class="keywordtype">bool</span> clearMotorPosition = <span class="keyword">false</span>, <span class="keywordtype">bool</span> retractSucceeded = <span class="keyword">false</span>);</div>
+<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span> </div>
+<div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span>    <span class="keywordtype">void</span> sendBolusProgressUpdate();</div>
+<div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span>    <span class="keywordtype">void</span> sendPumpStatusUpdate(<a class="code hl_enumeration" href="IdsEnums_8h.html#a450fa252027a1c5239a242d66770f581">OperationalState</a> opState, std::optional&lt;bool&gt; primed = std::nullopt,</div>
+<div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span>                              <span class="keywordtype">bool</span> querySensor = <span class="keyword">false</span>, std::optional&lt;bool&gt; retractCompleted = std::nullopt);</div>
+<div class="line"><a id="l00248" name="l00248"></a><span class="lineno">  248</span> </div>
+<div class="line"><a id="l00249" name="l00249"></a><span class="lineno">  249</span><span class="preprocessor">#ifdef CONFIG_IB_PUMP_INSUBOX</span></div>
+<div class="line"><a id="l00250" name="l00250"></a><span class="lineno">  250</span>    <span class="keyword">static</span> <span class="keyword">struct </span>k_work_q &amp;createWorkQueue();</div>
+<div class="line"><a id="l00251" name="l00251"></a><span class="lineno">  251</span>    <span class="keyword">static</span> IPosSensor &amp;createPosSensorInstance();</div>
+<div class="line"><a id="l00252" name="l00252"></a><span class="lineno">  252</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00253" name="l00253"></a><span class="lineno">  253</span> </div>
+<div class="line"><a id="l00254" name="l00254"></a><span class="lineno">  254</span><span class="preprocessor">#ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_SHELL</span></div>
+<div class="line"><a id="l00255" name="l00255"></a><span class="lineno">  255</span>    <span class="keyword">static</span> std::atomic&lt;InsuBoxDevice *&gt; sInstance;</div>
+<div class="line"><a id="l00256" name="l00256"></a><span class="lineno">  256</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00257" name="l00257"></a><span class="lineno">  257</span>};</div>
+<div class="line"><a id="l00258" name="l00258"></a><span class="lineno">  258</span> </div>
+<div class="line"><a id="l00259" name="l00259"></a><span class="lineno">  259</span><span class="preprocessor">#endif </span><span class="comment">// CONFIG_IB_PUMP_INSUBOX_DEVICE</span></div>
+<div class="line"><a id="l00260" name="l00260"></a><span class="lineno">  260</span><span class="preprocessor">#endif </span><span class="comment">// INSUBOX_DEVICE_H</span></div>
 <div class="ttc" id="aIPosSensor_8h_html"><div class="ttname"><a href="IPosSensor_8h.html">IPosSensor.h</a></div></div>
 <div class="ttc" id="aIPumpDevice_8h_html"><div class="ttname"><a href="IPumpDevice_8h.html">IPumpDevice.h</a></div></div>
 <div class="ttc" id="aIdsEnums_8h_html_a450fa252027a1c5239a242d66770f581"><div class="ttname"><a href="IdsEnums_8h.html#a450fa252027a1c5239a242d66770f581">OperationalState</a></div><div class="ttdeci">OperationalState</div><div class="ttdef"><b>Definition</b> IdsEnums.h:16</div></div>
 <div class="ttc" id="aIdsEnums_8h_html_a450fa252027a1c5239a242d66770f581a6d89f799c947bdbf14cc29c650d47418"><div class="ttname"><a href="IdsEnums_8h.html#a450fa252027a1c5239a242d66770f581a6d89f799c947bdbf14cc29c650d47418">OperationalState::PRIMING</a></div><div class="ttdeci">@ PRIMING</div><div class="ttdef"><b>Definition</b> IdsEnums.h:21</div></div>
 <div class="ttc" id="aMotor_8h_html"><div class="ttname"><a href="Motor_8h.html">Motor.h</a></div></div>
 <div class="ttc" id="aPumpServiceMessages_8h_html"><div class="ttname"><a href="PumpServiceMessages_8h.html">PumpServiceMessages.h</a></div></div>
+<div class="ttc" id="aPumpServiceMessages_8h_html_ae31b3446d67c1a514fa79b83824e2aad"><div class="ttname"><a href="PumpServiceMessages_8h.html#ae31b3446d67c1a514fa79b83824e2aad">AudioTone</a></div><div class="ttdeci">AudioTone</div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:71</div></div>
 <div class="ttc" id="aSafetyTypes_8h_html_a6402c0d856ebaab5fec54929376053aaa176a9d153569aecbd24dba74742c3170"><div class="ttname"><a href="SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aaa176a9d153569aecbd24dba74742c3170">PumpActiveMode::DELIVERING_BOLUS</a></div><div class="ttdeci">@ DELIVERING_BOLUS</div><div class="ttdef"><b>Definition</b> SafetyTypes.h:31</div></div>
 <div class="ttc" id="aSafetyTypes_8h_html_a6402c0d856ebaab5fec54929376053aaaa5daf7f2ebbba4975d61dab1c40188c7"><div class="ttname"><a href="SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aaaa5daf7f2ebbba4975d61dab1c40188c7">PumpActiveMode::IDLE</a></div><div class="ttdeci">@ IDLE</div><div class="ttdef"><b>Definition</b> SafetyTypes.h:30</div></div>
 <div class="ttc" id="aSafetyTypes_8h_html_a6402c0d856ebaab5fec54929376053aaac2e326827dfbdd898399054523410b8c"><div class="ttname"><a href="SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aaac2e326827dfbdd898399054523410b8c">PumpActiveMode::RETRACTING</a></div><div class="ttdeci">@ RETRACTING</div><div class="ttdef"><b>Definition</b> SafetyTypes.h:34</div></div>
 <div class="ttc" id="aclassIMotorCallback_html"><div class="ttname"><a href="classIMotorCallback.html">IMotorCallback</a></div><div class="ttdef"><b>Definition</b> Motor.h:13</div></div>
-<div class="ttc" id="aclassIPumpDevice_html"><div class="ttname"><a href="classIPumpDevice.html">IPumpDevice</a></div><div class="ttdef"><b>Definition</b> IPumpDevice.h:31</div></div>
+<div class="ttc" id="aclassIPumpDevice_html"><div class="ttname"><a href="classIPumpDevice.html">IPumpDevice</a></div><div class="ttdef"><b>Definition</b> IPumpDevice.h:41</div></div>
 <div class="ttc" id="anamespacebt__cts_html_a86888135e009e54483ef6652b25cbdbf"><div class="ttname"><a href="namespacebt__cts.html#a86888135e009e54483ef6652b25cbdbf">bt_cts::init</a></div><div class="ttdeci">void init()</div><div class="ttdef"><b>Definition</b> bt_cts.cpp:17</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->

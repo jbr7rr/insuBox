@@ -1,0 +1,5 @@
+<map id="AlarmAudioManager::getTrackedAlarmCount" name="AlarmAudioManager::getTrackedAlarmCount">
+<area shape="rect" id="Node000001" title="Return the number of currently tracked audible alarms." alt="" coords="107,5,275,50"/>
+<area shape="rect" id="Node000002" href="$tst__AlarmAudioManager_8cpp.html#a3e5d3b433bab2abab65248517050dbb7" title=" " alt="" coords="5,14,59,42"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="89,29,59,30,59,25,94,27"/>
+</map>

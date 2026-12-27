@@ -8,5 +8,6 @@ var searchData=
   ['prime_5frequest_5',['PRIME_REQUEST',['../classPumpService.html#ad16c509c77d8dd2ccb7695bbdd2fd6dea7091f1ef969146f694341c7b0bf52c1e',1,'PumpService']]],
   ['priming_6',['PRIMING',['../IdsEnums_8h.html#a450fa252027a1c5239a242d66770f581a6d89f799c947bdbf14cc29c650d47418',1,'PRIMING:&#160;IdsEnums.h'],['../SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aaa6d89f799c947bdbf14cc29c650d47418',1,'PRIMING:&#160;SafetyTypes.h']]],
   ['priming_5fissue_7',['PRIMING_ISSUE',['../IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6a70a5b029d8b58bbfcf3470b4876bc79b',1,'IdsEnums.h']]],
-  ['pump_5fbusy_8',['PUMP_BUSY',['../SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba22b449d5d6233ef936e03d8cb4c1b6ff',1,'SafetyTypes.h']]]
+  ['pump_5fbusy_8',['PUMP_BUSY',['../SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba22b449d5d6233ef936e03d8cb4c1b6ff',1,'SafetyTypes.h']]],
+  ['pump_5ffault_9',['PUMP_FAULT',['../classPumpService.html#ad16c509c77d8dd2ccb7695bbdd2fd6dea3e0f399b1a33c9182ff819f833336989',1,'PumpService']]]
 ];

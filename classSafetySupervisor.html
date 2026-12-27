@@ -149,9 +149,21 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a991b7dcf01e90800c725f90e90b35f6b" id="r_a991b7dcf01e90800c725f90e90b35f6b"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a991b7dcf01e90800c725f90e90b35f6b">isUsbConnected</a> () const</td></tr>
 <tr class="memdesc:a991b7dcf01e90800c725f90e90b35f6b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether USB VBUS is currently connected.  <br /></td></tr>
 <tr class="memitem:a4fdd1febcdc00ca13ff6f690c0b3e30d" id="r_a4fdd1febcdc00ca13ff6f690c0b3e30d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4fdd1febcdc00ca13ff6f690c0b3e30d">setFaultLockout</a> (bool faulted)</td></tr>
-<tr class="memdesc:a4fdd1febcdc00ca13ff6f690c0b3e30d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enter or clear the fatal fault lockout state.  <br /></td></tr>
+<tr class="memdesc:a4fdd1febcdc00ca13ff6f690c0b3e30d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enter or clear the storage fault lockout state.  <br /></td></tr>
+<tr class="memitem:a3784f4040a134a713a012f872721801e" id="r_a3784f4040a134a713a012f872721801e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3784f4040a134a713a012f872721801e">latchFault</a> (uint8_t faultFlags)</td></tr>
+<tr class="memdesc:a3784f4040a134a713a012f872721801e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Latch one or more fault lockout flags (<span class="tt"><a class="el" href="namespaceFaultLockoutFlags.html">FaultLockoutFlags</a></span>).  <br /></td></tr>
+<tr class="memitem:a6dbf756468d72f8c73858c1ff82aa001" id="r_a6dbf756468d72f8c73858c1ff82aa001"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6dbf756468d72f8c73858c1ff82aa001">clearFault</a> (uint8_t faultFlags)</td></tr>
+<tr class="memdesc:a6dbf756468d72f8c73858c1ff82aa001"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clear one or more fault lockout flags (<span class="tt"><a class="el" href="namespaceFaultLockoutFlags.html">FaultLockoutFlags</a></span>).  <br /></td></tr>
+<tr class="memitem:a6df3832ef1075dd950ec709c65b6f982" id="r_a6df3832ef1075dd950ec709c65b6f982"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6df3832ef1075dd950ec709c65b6f982">getFaultLockoutMask</a> () const</td></tr>
+<tr class="memdesc:a6df3832ef1075dd950ec709c65b6f982"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the active fault lockout bitmask (<span class="tt"><a class="el" href="namespaceFaultLockoutFlags.html">FaultLockoutFlags</a></span>).  <br /></td></tr>
+<tr class="memitem:af4a168e8313a136e1484c8d419ea0035" id="r_af4a168e8313a136e1484c8d419ea0035"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af4a168e8313a136e1484c8d419ea0035">hasFault</a> (uint8_t faultFlag) const</td></tr>
+<tr class="memdesc:af4a168e8313a136e1484c8d419ea0035"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether a specific fault lockout flag is latched.  <br /></td></tr>
 <tr class="memitem:a9c9bd936dd799f33c9b2e068d07066d1" id="r_a9c9bd936dd799f33c9b2e068d07066d1"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9c9bd936dd799f33c9b2e068d07066d1">isFaulted</a> () const</td></tr>
-<tr class="memdesc:a9c9bd936dd799f33c9b2e068d07066d1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether the supervisor is currently in <span class="tt">FAULT_LOCKOUT</span>.  <br /></td></tr>
+<tr class="memdesc:a9c9bd936dd799f33c9b2e068d07066d1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether any fault lockout is currently active.  <br /></td></tr>
+<tr class="memitem:a92685957238d8874a9c4c4f86561dc54" id="r_a92685957238d8874a9c4c4f86561dc54"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a92685957238d8874a9c4c4f86561dc54">isReservoirLow</a> () const</td></tr>
+<tr class="memdesc:a92685957238d8874a9c4c4f86561dc54"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether the reservoir volume is at or below the configured low-reservoir warning threshold.  <br /></td></tr>
+<tr class="memitem:a551a83dada1b6f607b050950637d6d00" id="r_a551a83dada1b6f607b050950637d6d00"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a551a83dada1b6f607b050950637d6d00">isReservoirEmpty</a> () const</td></tr>
+<tr class="memdesc:a551a83dada1b6f607b050950637d6d00"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether the reservoir volume has reached the hard 0 U empty floor.  <br /></td></tr>
 <tr class="memitem:a1cc9d24dc5258288dbe87553aa6d5b7c" id="r_a1cc9d24dc5258288dbe87553aa6d5b7c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1cc9d24dc5258288dbe87553aa6d5b7c">seedMinValidTimestamp</a> (time_t minTimestamp)</td></tr>
 <tr class="memdesc:a1cc9d24dc5258288dbe87553aa6d5b7c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Seed the minimum plausible wall-clock floor from persisted ledger history at boot.  <br /></td></tr>
 <tr class="memitem:a286231ead556f53f952f3c360583aedb" id="r_a286231ead556f53f952f3c360583aedb"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a286231ead556f53f952f3c360583aedb">isClockJumpLatched</a> () const</td></tr>
@@ -182,6 +194,7 @@ Private Member Functions</h2></td></tr>
 <tr class="memitem:a6281ff59e8abbf70c2c74eec2166c28f" id="r_a6281ff59e8abbf70c2c74eec2166c28f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structSafetyDecision.html">SafetyDecision</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6281ff59e8abbf70c2c74eec2166c28f">checkClockAndTimestamp</a> (time_t now)</td></tr>
 <tr class="memitem:a97b0887ad9726d8ffec51a10393459cd" id="r_a97b0887ad9726d8ffec51a10393459cd"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structSafetyDecision.html">SafetyDecision</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a97b0887ad9726d8ffec51a10393459cd">checkCommonDeliveryPreconditions</a> (float amountUnits, time_t now)</td></tr>
 <tr class="memitem:ae824f463f3c6e9c0022bccc1839fcf15" id="r_ae824f463f3c6e9c0022bccc1839fcf15"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structSafetyDecision.html">SafetyDecision</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae824f463f3c6e9c0022bccc1839fcf15">checkCumulativeDeliveryCaps</a> (float amountUnits, time_t now) const</td></tr>
+<tr class="memitem:a91f522b1cad6c6ad7a9904dc841d4aed" id="r_a91f522b1cad6c6ad7a9904dc841d4aed"><td class="memItemLeft" align="right" valign="top"><a class="el" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a91f522b1cad6c6ad7a9904dc841d4aed">primaryFaultAnnunciation</a> () const</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-attribs" class="groupheader"><a id="pri-attribs" name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
@@ -189,6 +202,7 @@ Private Attributes</h2></td></tr>
 <tr class="memitem:af53583db216db45a318a3edcbc94d073" id="r_af53583db216db45a318a3edcbc94d073"><td class="memItemLeft" align="right" valign="top">const <a class="el" href="classDeliveryLedger.html">DeliveryLedger</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af53583db216db45a318a3edcbc94d073">mLedger</a></td></tr>
 <tr class="memitem:abb0148a91750924bdabfe3cf32833a6d" id="r_abb0148a91750924bdabfe3cf32833a6d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structSafetyLimits.html">SafetyLimits</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abb0148a91750924bdabfe3cf32833a6d">mLimits</a> {}</td></tr>
 <tr class="memitem:aa4d461283077e689e010e34aa1e54fe4" id="r_aa4d461283077e689e010e34aa1e54fe4"><td class="memItemLeft" align="right" valign="top"><a class="el" href="SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aa">PumpActiveMode</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa4d461283077e689e010e34aa1e54fe4">mActiveMode</a> {<a class="el" href="SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aaaa5daf7f2ebbba4975d61dab1c40188c7">PumpActiveMode::IDLE</a>}</td></tr>
+<tr class="memitem:ae7117d56ddd7b3e76fdf902b35e7ec2c" id="r_ae7117d56ddd7b3e76fdf902b35e7ec2c"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae7117d56ddd7b3e76fdf902b35e7ec2c">mFaultLockoutMask</a> {<a class="el" href="namespaceFaultLockoutFlags.html#a5954b28e3291fddda5bc207cadb2fc18">FaultLockoutFlags::NONE</a>}</td></tr>
 <tr class="memitem:a956db1291b6483870a37d6da42497462" id="r_a956db1291b6483870a37d6da42497462"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a956db1291b6483870a37d6da42497462">mReservoirAttached</a> {false}</td></tr>
 <tr class="memitem:a61f687bc06c50526e001f6e6ce174592" id="r_a61f687bc06c50526e001f6e6ce174592"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a61f687bc06c50526e001f6e6ce174592">mReservoirLevelKnown</a> {false}</td></tr>
 <tr class="memitem:a59bef1c2154fc80b3ed97fe0c19e40be" id="r_a59bef1c2154fc80b3ed97fe0c19e40be"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a59bef1c2154fc80b3ed97fe0c19e40be">mReservoirLevelUnits</a> {0.0f}</td></tr>
@@ -390,6 +404,41 @@ Here is the caller graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="354,80,320,87,319,82,349,81"/>
 <area shape="rect" href="tst__SafetySupervisor_8cpp.html#a09bdfc006ed63565ecd873b10673e2dd" title=" " alt="" coords="5,83,74,111"/>
 <area shape="poly" title=" " alt="" coords="103,98,75,100,74,94,108,96"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="a6dbf756468d72f8c73858c1ff82aa001" name="a6dbf756468d72f8c73858c1ff82aa001"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6dbf756468d72f8c73858c1ff82aa001">&#9670;&#160;</a></span>clearFault()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void SafetySupervisor::clearFault </td>
+          <td>(</td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>faultFlags</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Clear one or more fault lockout flags (<span class="tt"><a class="el" href="namespaceFaultLockoutFlags.html">FaultLockoutFlags</a></span>). </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">faultFlags</td><td>Bitmask of fault flags to clear. </td></tr>
+  </table>
+  </dd>
+</dl>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classSafetySupervisor_a6dbf756468d72f8c73858c1ff82aa001_icgraph.png" border="0" usemap="#aclassSafetySupervisor_a6dbf756468d72f8c73858c1ff82aa001_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassSafetySupervisor_a6dbf756468d72f8c73858c1ff82aa001_icgraph" id="aclassSafetySupervisor_a6dbf756468d72f8c73858c1ff82aa001_icgraph">
+<area shape="rect" title="Clear one or more fault lockout flags (FaultLockoutFlags)." alt="" coords="245,14,448,42"/>
+<area shape="rect" href="classSafetySupervisor.html#a4fdd1febcdc00ca13ff6f690c0b3e30d" title="Enter or clear the storage fault lockout state." alt="" coords="5,5,197,50"/>
+<area shape="poly" title=" " alt="" coords="226,28,197,30,197,25,232,27"/>
 </map>
 </div>
 
@@ -618,6 +667,34 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
+<a id="a6df3832ef1075dd950ec709c65b6f982" name="a6df3832ef1075dd950ec709c65b6f982"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6df3832ef1075dd950ec709c65b6f982">&#9670;&#160;</a></span>getFaultLockoutMask()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint8_t SafetySupervisor::getFaultLockoutMask </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Return the active fault lockout bitmask (<span class="tt"><a class="el" href="namespaceFaultLockoutFlags.html">FaultLockoutFlags</a></span>). </p>
+<dl class="section return"><dt>Returns</dt><dd>Bitmask of latched fault lockouts. </dd></dl>
+
+</div>
+</div>
 <a id="a5fa032384a765eebefce3e228058cd62" name="a5fa032384a765eebefce3e228058cd62"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a5fa032384a765eebefce3e228058cd62">&#9670;&#160;</a></span>getLimits()</h2>
 
@@ -671,6 +748,64 @@ Here is the caller graph for this function:</div>
 
 <p>Return the last reported reservoir volume in Units. </p>
 <dl class="section return"><dt>Returns</dt><dd>Remaining insulin in Units. </dd></dl>
+
+</div>
+</div>
+<a id="af4a168e8313a136e1484c8d419ea0035" name="af4a168e8313a136e1484c8d419ea0035"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af4a168e8313a136e1484c8d419ea0035">&#9670;&#160;</a></span>hasFault()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool SafetySupervisor::hasFault </td>
+          <td>(</td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>faultFlag</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Check whether a specific fault lockout flag is latched. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">faultFlag</td><td>Flag bit to check. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>True if <code class="param">faultFlag</code> is latched, false otherwise. </dd></dl>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classSafetySupervisor_af4a168e8313a136e1484c8d419ea0035_icgraph.png" border="0" usemap="#aclassSafetySupervisor_af4a168e8313a136e1484c8d419ea0035_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassSafetySupervisor_af4a168e8313a136e1484c8d419ea0035_icgraph" id="aclassSafetySupervisor_af4a168e8313a136e1484c8d419ea0035_icgraph">
+<area shape="rect" title="Check whether a specific fault lockout flag is latched." alt="" coords="892,152,1086,180"/>
+<area shape="rect" href="classSafetySupervisor.html#a91f522b1cad6c6ad7a9904dc841d4aed" title=" " alt="" coords="652,144,844,189"/>
+<area shape="poly" title=" " alt="" coords="874,167,845,169,844,164,879,166"/>
+<area shape="rect" href="classSafetySupervisor.html#a97b0887ad9726d8ffec51a10393459cd" title=" " alt="" coords="367,40,604,85"/>
+<area shape="poly" title=" " alt="" coords="688,137,603,99,571,88,571,83,605,95,694,137"/>
+<area shape="rect" href="classSafetySupervisor.html#add1ff57f92686357bdf869a6d17dab5a" title="Evaluate whether a prime command is permitted in the current state." alt="" coords="387,109,584,154"/>
+<area shape="poly" title=" " alt="" coords="634,152,585,147,585,142,639,151"/>
+<area shape="rect" href="classSafetySupervisor.html#ac026dd111071dc32575c51c334b243a1" title="Evaluate whether a plunger retract command is permitted in the current state." alt="" coords="387,179,584,223"/>
+<area shape="poly" title=" " alt="" coords="634,181,585,191,584,185,639,181"/>
+<area shape="rect" href="classSafetySupervisor.html#a73e7da41735ad017882a415f1b975972" title="Evaluate whether a temporary basal rate request is safe to start." alt="" coords="387,248,584,293"/>
+<area shape="poly" title=" " alt="" coords="694,195,605,238,571,250,570,245,603,233,689,197"/>
+<area shape="rect" href="classSafetySupervisor.html#a318615cdfbc5b7e0a0f468b726276c4a" title="Evaluate whether a scheduled basal micro&#45;bolus is safe to execute." alt="" coords="122,5,319,50"/>
+<area shape="poly" title=" " alt="" coords="349,46,320,43,319,38,354,44"/>
+<area shape="rect" href="classSafetySupervisor.html#a876a8edd8c133de4075505bd0d20261a" title="Evaluate whether a user or AID bolus request is safe to execute." alt="" coords="122,75,319,119"/>
+<area shape="poly" title=" " alt="" coords="349,81,320,87,319,82,354,79"/>
+<area shape="rect" href="tst__SafetySupervisor_8cpp.html#a09bdfc006ed63565ecd873b10673e2dd" title=" " alt="" coords="5,83,74,111"/>
+<area shape="poly" title=" " alt="" coords="104,99,76,99,73,95,108,95"/>
+</map>
+</div>
 
 </div>
 </div>
@@ -753,8 +888,26 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p>Check whether the supervisor is currently in <span class="tt">FAULT_LOCKOUT</span>. </p>
-<dl class="section return"><dt>Returns</dt><dd>True if faulted, false otherwise. </dd></dl>
+<p>Check whether any fault lockout is currently active. </p>
+<dl class="section return"><dt>Returns</dt><dd>True if one or more fault lockouts are latched, false otherwise. </dd></dl>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classSafetySupervisor_a9c9bd936dd799f33c9b2e068d07066d1_icgraph.png" border="0" usemap="#aclassSafetySupervisor_a9c9bd936dd799f33c9b2e068d07066d1_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassSafetySupervisor_a9c9bd936dd799f33c9b2e068d07066d1_icgraph" id="aclassSafetySupervisor_a9c9bd936dd799f33c9b2e068d07066d1_icgraph">
+<area shape="rect" title="Check whether any fault lockout is currently active." alt="" coords="652,83,851,111"/>
+<area shape="rect" href="classSafetySupervisor.html#a97b0887ad9726d8ffec51a10393459cd" title=" " alt="" coords="367,40,604,85"/>
+<area shape="poly" title=" " alt="" coords="634,82,605,81,605,75,640,82"/>
+<area shape="rect" href="classSafetySupervisor.html#a73e7da41735ad017882a415f1b975972" title="Evaluate whether a temporary basal rate request is safe to start." alt="" coords="387,109,584,154"/>
+<area shape="poly" title=" " alt="" coords="639,112,585,121,585,116,634,112"/>
+<area shape="rect" href="classSafetySupervisor.html#a318615cdfbc5b7e0a0f468b726276c4a" title="Evaluate whether a scheduled basal micro&#45;bolus is safe to execute." alt="" coords="122,5,319,50"/>
+<area shape="poly" title=" " alt="" coords="349,45,320,43,319,38,354,44"/>
+<area shape="rect" href="classSafetySupervisor.html#a876a8edd8c133de4075505bd0d20261a" title="Evaluate whether a user or AID bolus request is safe to execute." alt="" coords="122,75,319,119"/>
+<area shape="poly" title=" " alt="" coords="349,80,320,87,319,81,354,79"/>
+<area shape="rect" href="tst__SafetySupervisor_8cpp.html#a09bdfc006ed63565ecd873b10673e2dd" title=" " alt="" coords="5,83,74,111"/>
+<area shape="poly" title=" " alt="" coords="104,98,75,100,74,94,108,96"/>
+</map>
+</div>
 
 </div>
 </div>
@@ -814,6 +967,26 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
+<a id="a551a83dada1b6f607b050950637d6d00" name="a551a83dada1b6f607b050950637d6d00"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a551a83dada1b6f607b050950637d6d00">&#9670;&#160;</a></span>isReservoirEmpty()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool SafetySupervisor::isReservoirEmpty </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Check whether the reservoir volume has reached the hard 0 U empty floor. </p>
+<dl class="section return"><dt>Returns</dt><dd>True if attached, known, and at or below 0 U. </dd></dl>
+
+</div>
+</div>
 <a id="a87b8faaa72d4c07c043e529ecdc4e4e0" name="a87b8faaa72d4c07c043e529ecdc4e4e0"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a87b8faaa72d4c07c043e529ecdc4e4e0">&#9670;&#160;</a></span>isReservoirLevelKnown()</h2>
 
@@ -842,6 +1015,26 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
+<a id="a92685957238d8874a9c4c4f86561dc54" name="a92685957238d8874a9c4c4f86561dc54"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a92685957238d8874a9c4c4f86561dc54">&#9670;&#160;</a></span>isReservoirLow()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool SafetySupervisor::isReservoirLow </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Check whether the reservoir volume is at or below the configured low-reservoir warning threshold. </p>
+<dl class="section return"><dt>Returns</dt><dd>True if attached, known, above 0 U, and at or below <span class="tt">lowReservoirWarningUnits</span>. </dd></dl>
+
+</div>
+</div>
 <a id="a991b7dcf01e90800c725f90e90b35f6b" name="a991b7dcf01e90800c725f90e90b35f6b"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a991b7dcf01e90800c725f90e90b35f6b">&#9670;&#160;</a></span>isUsbConnected()</h2>
 
@@ -867,6 +1060,88 @@ Here is the caller graph for this function:</div>
 
 <p>Check whether USB VBUS is currently connected. </p>
 <dl class="section return"><dt>Returns</dt><dd>True if USB is connected, false otherwise. </dd></dl>
+
+</div>
+</div>
+<a id="a3784f4040a134a713a012f872721801e" name="a3784f4040a134a713a012f872721801e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3784f4040a134a713a012f872721801e">&#9670;&#160;</a></span>latchFault()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void SafetySupervisor::latchFault </td>
+          <td>(</td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>faultFlags</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Latch one or more fault lockout flags (<span class="tt"><a class="el" href="namespaceFaultLockoutFlags.html">FaultLockoutFlags</a></span>). </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">faultFlags</td><td>Bitmask of fault flags to latch. </td></tr>
+  </table>
+  </dd>
+</dl>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classSafetySupervisor_a3784f4040a134a713a012f872721801e_icgraph.png" border="0" usemap="#aclassSafetySupervisor_a3784f4040a134a713a012f872721801e_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassSafetySupervisor_a3784f4040a134a713a012f872721801e_icgraph" id="aclassSafetySupervisor_a3784f4040a134a713a012f872721801e_icgraph">
+<area shape="rect" title="Latch one or more fault lockout flags (FaultLockoutFlags)." alt="" coords="245,14,448,42"/>
+<area shape="rect" href="classSafetySupervisor.html#a4fdd1febcdc00ca13ff6f690c0b3e30d" title="Enter or clear the storage fault lockout state." alt="" coords="5,5,197,50"/>
+<area shape="poly" title=" " alt="" coords="226,28,197,30,197,25,232,27"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="a91f522b1cad6c6ad7a9904dc841d4aed" name="a91f522b1cad6c6ad7a9904dc841d4aed"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a91f522b1cad6c6ad7a9904dc841d4aed">&#9670;&#160;</a></span>primaryFaultAnnunciation()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a> SafetySupervisor::primaryFaultAnnunciation </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classSafetySupervisor_a91f522b1cad6c6ad7a9904dc841d4aed_icgraph.png" border="0" usemap="#aclassSafetySupervisor_a91f522b1cad6c6ad7a9904dc841d4aed_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassSafetySupervisor_a91f522b1cad6c6ad7a9904dc841d4aed_icgraph" id="aclassSafetySupervisor_a91f522b1cad6c6ad7a9904dc841d4aed_icgraph">
+<area shape="rect" title=" " alt="" coords="652,144,844,189"/>
+<area shape="rect" href="classSafetySupervisor.html#a97b0887ad9726d8ffec51a10393459cd" title=" " alt="" coords="367,40,604,85"/>
+<area shape="poly" title=" " alt="" coords="688,137,603,99,571,88,571,83,605,95,694,137"/>
+<area shape="rect" href="classSafetySupervisor.html#add1ff57f92686357bdf869a6d17dab5a" title="Evaluate whether a prime command is permitted in the current state." alt="" coords="387,109,584,154"/>
+<area shape="poly" title=" " alt="" coords="634,152,585,147,585,142,639,151"/>
+<area shape="rect" href="classSafetySupervisor.html#ac026dd111071dc32575c51c334b243a1" title="Evaluate whether a plunger retract command is permitted in the current state." alt="" coords="387,179,584,223"/>
+<area shape="poly" title=" " alt="" coords="634,181,585,191,584,185,639,181"/>
+<area shape="rect" href="classSafetySupervisor.html#a73e7da41735ad017882a415f1b975972" title="Evaluate whether a temporary basal rate request is safe to start." alt="" coords="387,248,584,293"/>
+<area shape="poly" title=" " alt="" coords="694,195,605,238,571,250,570,245,603,233,689,197"/>
+<area shape="rect" href="classSafetySupervisor.html#a318615cdfbc5b7e0a0f468b726276c4a" title="Evaluate whether a scheduled basal micro&#45;bolus is safe to execute." alt="" coords="122,5,319,50"/>
+<area shape="poly" title=" " alt="" coords="349,46,320,43,319,38,354,44"/>
+<area shape="rect" href="classSafetySupervisor.html#a876a8edd8c133de4075505bd0d20261a" title="Evaluate whether a user or AID bolus request is safe to execute." alt="" coords="122,75,319,119"/>
+<area shape="poly" title=" " alt="" coords="349,81,320,87,319,82,354,79"/>
+<area shape="rect" href="tst__SafetySupervisor_8cpp.html#a09bdfc006ed63565ecd873b10673e2dd" title=" " alt="" coords="5,83,74,111"/>
+<area shape="poly" title=" " alt="" coords="104,99,76,99,73,95,108,95"/>
+</map>
+</div>
 
 </div>
 </div>
@@ -935,10 +1210,10 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p>Enter or clear the fatal fault lockout state. </p>
+<p>Enter or clear the storage fault lockout state. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">faulted</td><td>True to latch <span class="tt">FAULT_LOCKOUT</span>, false to return to <span class="tt">IDLE</span>. </td></tr>
+    <tr><td class="paramname">faulted</td><td>True to latch <span class="tt"><a class="el" href="namespaceFaultLockoutFlags.html#a859ade1db8ff100067d5f83d68d303a6" title="Non-volatile storage init/corruption lockout.">FaultLockoutFlags::STORAGE</a></span>, false to clear it. </td></tr>
   </table>
   </dd>
 </dl>
@@ -1201,6 +1476,28 @@ Here is the caller graph for this function:</div>
       <table class="memname">
         <tr>
           <td class="memname">bool SafetySupervisor::mClockJumpLatched {false}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ae7117d56ddd7b3e76fdf902b35e7ec2c" name="ae7117d56ddd7b3e76fdf902b35e7ec2c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae7117d56ddd7b3e76fdf902b35e7ec2c">&#9670;&#160;</a></span>mFaultLockoutMask</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint8_t SafetySupervisor::mFaultLockoutMask {<a class="el" href="namespaceFaultLockoutFlags.html#a5954b28e3291fddda5bc207cadb2fc18">FaultLockoutFlags::NONE</a>}</td>
         </tr>
       </table>
   </td>

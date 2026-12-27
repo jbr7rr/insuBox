@@ -1,0 +1,5 @@
+<map id="IPumpDevice::stopAudioTone" name="IPumpDevice::stopAudioTone">
+<area shape="rect" id="Node000001" title="Stop any currently playing audible tone on the pump buzzer." alt="" coords="240,14,450,42"/>
+<area shape="rect" id="Node000002" href="$classMockPumpDevice.html#aa55eb74936b4ad7be6cbb25f1aaea1eb" title=" " alt="" coords="5,5,192,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="221,28,192,30,192,25,227,27"/>
+</map>

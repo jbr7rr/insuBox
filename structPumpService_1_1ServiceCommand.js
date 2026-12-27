@@ -1,8 +1,11 @@
 var structPumpService_1_1ServiceCommand =
 [
+    [ "alarmAck", "structPumpService_1_1ServiceCommand.html#a30572dd27314b3aab39fb73e5b15cd8e", null ],
     [ "basalProfile", "structPumpService_1_1ServiceCommand.html#a0d121214bac4c2c360d7fd5de61c2b9a", null ],
     [ "bolus", "structPumpService_1_1ServiceCommand.html#a78ff0467a64dfdb70430c4f1a3b612f9", null ],
+    [ "hmiAudio", "structPumpService_1_1ServiceCommand.html#a8fb7e9516567be4712a274d8373fc3b8", null ],
     [ "payload", "structPumpService_1_1ServiceCommand.html#acd8bedc386252d74939f6cf7242f1100", null ],
+    [ "pumpFault", "structPumpService_1_1ServiceCommand.html#a2a88d281d2714ffb520d9ec62592102c", null ],
     [ "safetyLimits", "structPumpService_1_1ServiceCommand.html#ac877f72aeede14bfc3ce516d8b03ae6d", null ],
     [ "stopGeneration", "structPumpService_1_1ServiceCommand.html#a500ea0d03bc46e16490363f7b6ce42b7", null ],
     [ "tempBasal", "structPumpService_1_1ServiceCommand.html#aa7c4ada935a099d153bc0faa5ff84649", null ],

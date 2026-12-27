@@ -9,8 +9,9 @@ var searchData=
   ['powerservice_6',['PowerService',['../classPowerService.html',1,'']]],
   ['primerequest_7',['PrimeRequest',['../structPrimeRequest.html',1,'']]],
   ['pumpannunciationstatus_8',['PumpAnnunciationStatus',['../structPumpAnnunciationStatus.html',1,'']]],
-  ['pumpservice_9',['PumpService',['../classPumpService.html',1,'']]],
-  ['pumpstatus_10',['PumpStatus',['../structPumpStatus.html',1,'']]],
-  ['pumptherapysnapshot_11',['PumpTherapySnapshot',['../structPumpTherapySnapshot.html',1,'']]],
-  ['pwm_5fdt_5fspec_12',['pwm_dt_spec',['../structpwm__dt__spec.html',1,'']]]
+  ['pumpfaultevent_9',['PumpFaultEvent',['../structPumpFaultEvent.html',1,'']]],
+  ['pumpservice_10',['PumpService',['../classPumpService.html',1,'']]],
+  ['pumpstatus_11',['PumpStatus',['../structPumpStatus.html',1,'']]],
+  ['pumptherapysnapshot_12',['PumpTherapySnapshot',['../structPumpTherapySnapshot.html',1,'']]],
+  ['pwm_5fdt_5fspec_13',['pwm_dt_spec',['../structpwm__dt__spec.html',1,'']]]
 ];

@@ -11,9 +11,7 @@ var searchData=
   ['mockpossensor_2eh_8',['MockPosSensor.h',['../MockPosSensor_8h.html',1,'']]],
   ['mockpumpdevice_2eh_9',['MockPumpDevice.h',['../MockPumpDevice_8h.html',1,'']]],
   ['mockpumpdevicecallback_2eh_10',['MockPumpDeviceCallback.h',['../MockPumpDeviceCallback_8h.html',1,'']]],
-  ['mockpwm_2ecpp_11',['MockPwm.cpp',['../MockPwm_8cpp.html',1,'']]],
-  ['mockpwm_2eh_12',['MockPwm.h',['../MockPwm_8h.html',1,'']]],
-  ['motor_2ecpp_13',['Motor.cpp',['../Motor_8cpp.html',1,'']]],
-  ['motor_2eh_14',['Motor.h',['../Motor_8h.html',1,'']]],
-  ['mutex_2eh_15',['mutex.h',['../mutex_8h.html',1,'']]]
+  ['motor_2ecpp_11',['Motor.cpp',['../Motor_8cpp.html',1,'']]],
+  ['motor_2eh_12',['Motor.h',['../Motor_8h.html',1,'']]],
+  ['mutex_2eh_13',['mutex.h',['../mutex_8h.html',1,'']]]
 ];

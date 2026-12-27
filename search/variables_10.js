@@ -10,11 +10,13 @@ var searchData=
   ['requestedamount_7',['requestedAmount',['../structBolusProgressUpdate.html#a17e5d436c80a822a4854cab3d6fac452',1,'BolusProgressUpdate']]],
   ['requestedtimestamp_8',['requestedTimestamp',['../structBolusProgressUpdate.html#a631499b482293a3ab6ad6398c812d2d7',1,'BolusProgressUpdate']]],
   ['requestedunits_9',['requestedUnits',['../structCanceledBolusSummary.html#a168fea9cd8f7599ab3b8bbf930e914c7',1,'CanceledBolusSummary::requestedUnits'],['../structInFlightDelivery.html#a6bd154b38ff7b48cb0b68b961a6ee33e',1,'InFlightDelivery::requestedUnits'],['../structReconciliationResult.html#ad670af1dd2ffe93ab2473d7772c4af7b',1,'ReconciliationResult::requestedUnits'],['../structSafetyRejectionEvent.html#acf351b2d9a6cca912a0e8616bea2f497',1,'SafetyRejectionEvent::requestedUnits']]],
-  ['reservoirattached_10',['reservoirAttached',['../structPlungerState.html#a217811f6967eff24d4bfb26552d2730d',1,'PlungerState::reservoirAttached'],['../structPumpStatus.html#ad4f63bd838cc3b8127b6f7803fc76906',1,'PumpStatus::reservoirAttached'],['../structPumpTherapySnapshot.html#aabb6dedbf48c18860d6f706bebba2a78',1,'PumpTherapySnapshot::reservoirAttached']]],
-  ['reservoirknown_11',['reservoirKnown',['../structPlungerState.html#a5948341da52767c71a9284539cfb030e',1,'PlungerState']]],
-  ['reservoirlevel_12',['reservoirLevel',['../structInsulinDeliveryDevice_1_1IddStatusChar.html#a5c4fc4cf8b09b68c4fe0871ba9da290d',1,'InsulinDeliveryDevice::IddStatusChar::reservoirLevel'],['../structPumpStatus.html#a5c4f572e4532425ea09c5e856ddff4c2',1,'PumpStatus::reservoirLevel']]],
-  ['reservoirlevelknown_13',['reservoirLevelKnown',['../structPumpTherapySnapshot.html#a0a413f4dca4972d8adf983432b1b5e7f',1,'PumpTherapySnapshot']]],
-  ['reservoirlevelunits_14',['reservoirLevelUnits',['../structPumpTherapySnapshot.html#a15b2a4905318d48fae5284a0c05bcf96',1,'PumpTherapySnapshot']]],
-  ['reservoirunits_15',['reservoirUnits',['../structPlungerState.html#aaa42821261ec7e87f610be1adf15c553',1,'PlungerState']]],
-  ['running_16',['running',['../structFakeStepTimer_1_1State.html#a5fb8e9087265dec55fbafc175c78fe7e',1,'FakeStepTimer::State']]]
+  ['reservoir_5fempty_10',['RESERVOIR_EMPTY',['../namespaceFaultLockoutFlags.html#a5b071342a30fddf7425403aed18c3cca',1,'FaultLockoutFlags']]],
+  ['reservoirattached_11',['reservoirAttached',['../structPlungerState.html#a217811f6967eff24d4bfb26552d2730d',1,'PlungerState::reservoirAttached'],['../structPumpStatus.html#ad4f63bd838cc3b8127b6f7803fc76906',1,'PumpStatus::reservoirAttached'],['../structPumpTherapySnapshot.html#aabb6dedbf48c18860d6f706bebba2a78',1,'PumpTherapySnapshot::reservoirAttached']]],
+  ['reservoirknown_12',['reservoirKnown',['../structPlungerState.html#a5948341da52767c71a9284539cfb030e',1,'PlungerState']]],
+  ['reservoirlevel_13',['reservoirLevel',['../structInsulinDeliveryDevice_1_1IddStatusChar.html#a5c4fc4cf8b09b68c4fe0871ba9da290d',1,'InsulinDeliveryDevice::IddStatusChar::reservoirLevel'],['../structPumpStatus.html#a5c4f572e4532425ea09c5e856ddff4c2',1,'PumpStatus::reservoirLevel']]],
+  ['reservoirlevelknown_14',['reservoirLevelKnown',['../structPumpTherapySnapshot.html#a0a413f4dca4972d8adf983432b1b5e7f',1,'PumpTherapySnapshot']]],
+  ['reservoirlevelunits_15',['reservoirLevelUnits',['../structPumpTherapySnapshot.html#a15b2a4905318d48fae5284a0c05bcf96',1,'PumpTherapySnapshot']]],
+  ['reservoirunits_16',['reservoirUnits',['../structPlungerState.html#aaa42821261ec7e87f610be1adf15c553',1,'PlungerState']]],
+  ['retractcompleted_17',['retractCompleted',['../structPumpStatus.html#a23609105e0a2259d8594c46f3b2f73fd',1,'PumpStatus']]],
+  ['running_18',['running',['../structFakeStepTimer_1_1State.html#a5fb8e9087265dec55fbafc175c78fe7e',1,'FakeStepTimer::State']]]
 ];

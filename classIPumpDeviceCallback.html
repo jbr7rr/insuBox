@@ -114,6 +114,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a9bdfba94004f873b72ddef38bb653cbf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Callback for pump status updates.  <br /></td></tr>
 <tr class="memitem:a4e0522d8971ec5f8a22c32c865029e23" id="r_a4e0522d8971ec5f8a22c32c865029e23"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4e0522d8971ec5f8a22c32c865029e23">bolusProgressUpdate</a> (const <a class="el" href="structBolusProgressUpdate.html">BolusProgressUpdate</a> &amp;update)=0</td></tr>
 <tr class="memdesc:a4e0522d8971ec5f8a22c32c865029e23"><td class="mdescLeft">&#160;</td><td class="mdescRight">Callback for bolus progress updates.  <br /></td></tr>
+<tr class="memitem:aa404b08075cdcdd18a62b501ec7cffaa" id="r_aa404b08075cdcdd18a62b501ec7cffaa"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa404b08075cdcdd18a62b501ec7cffaa">hardwareFaultDetected</a> (<a class="el" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a> fault)</td></tr>
+<tr class="memdesc:aa404b08075cdcdd18a62b501ec7cffaa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Callback for hardware/actuation faults detected by the pump device.  <br /></td></tr>
 </table>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="ad176bc9862b9e7cd064e9487fea43b57" name="ad176bc9862b9e7cd064e9487fea43b57"></a>
@@ -181,13 +183,50 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classIPumpDeviceCallback_a4e0522d8971ec5f8a22c32c865029e23_icgraph.png" border="0" usemap="#aclassIPumpDeviceCallback_a4e0522d8971ec5f8a22c32c865029e23_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassIPumpDeviceCallback_a4e0522d8971ec5f8a22c32c865029e23_icgraph" id="aclassIPumpDeviceCallback_a4e0522d8971ec5f8a22c32c865029e23_icgraph">
-<area shape="rect" title="Callback for bolus progress updates." alt="" coords="248,36,415,81"/>
+<area shape="rect" title="Callback for bolus progress updates." alt="" coords="248,65,415,110"/>
 <area shape="rect" href="classMockPumpDeviceCallback.html#a55b0267080d303db9ee883e61b5efc5a" title=" " alt="" coords="5,5,200,50"/>
-<area shape="poly" title=" " alt="" coords="230,45,200,43,200,38,235,45"/>
-<area shape="rect" href="tst__PumpService_8cpp.html#a6f11ee83b46348100e51a5797c25f55c" title=" " alt="" coords="76,74,129,102"/>
-<area shape="poly" title=" " alt="" coords="230,71,130,87,129,82,235,71"/>
+<area shape="poly" title=" " alt="" coords="230,62,190,53,190,48,235,61"/>
+<area shape="rect" href="tst__PumpService_8cpp.html#ab6fee582d512a0295a05c189a8e18056" title=" " alt="" coords="76,74,129,102"/>
+<area shape="poly" title=" " alt="" coords="230,89,130,90,129,85,234,86"/>
+<area shape="rect" href="tst__PumpService_8cpp.html#a6f11ee83b46348100e51a5797c25f55c" title=" " alt="" coords="76,126,129,154"/>
+<area shape="poly" title=" " alt="" coords="235,110,130,136,129,131,230,110"/>
 </map>
 </div>
+
+</div>
+</div>
+<a id="aa404b08075cdcdd18a62b501ec7cffaa" name="aa404b08075cdcdd18a62b501ec7cffaa"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa404b08075cdcdd18a62b501ec7cffaa">&#9670;&#160;</a></span>hardwareFaultDetected()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void IPumpDeviceCallback::hardwareFaultDetected </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a></td>          <td class="paramname"><span class="paramname"><em>fault</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Callback for hardware/actuation faults detected by the pump device. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">fault</td><td>Fault annunciation type (e.g. <span class="tt">OCCLUSION_DETECTED</span>, <span class="tt">MECHANICAL_ISSUE</span>). </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p>Reimplemented in <a class="el" href="classPumpService.html#a272aba2cdc86da7e205b47b074e48cf9">PumpService</a>.</p>
 
 </div>
 </div>
@@ -228,11 +267,13 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classIPumpDeviceCallback_a9bdfba94004f873b72ddef38bb653cbf_icgraph.png" border="0" usemap="#aclassIPumpDeviceCallback_a9bdfba94004f873b72ddef38bb653cbf_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassIPumpDeviceCallback_a9bdfba94004f873b72ddef38bb653cbf_icgraph" id="aclassIPumpDeviceCallback_a9bdfba94004f873b72ddef38bb653cbf_icgraph">
-<area shape="rect" title="Callback for pump status updates." alt="" coords="248,36,411,81"/>
+<area shape="rect" title="Callback for pump status updates." alt="" coords="248,65,411,110"/>
 <area shape="rect" href="classMockPumpDeviceCallback.html#a5d9175a01d342dc701002d4ee25ded16" title=" " alt="" coords="5,5,200,50"/>
-<area shape="poly" title=" " alt="" coords="229,46,200,44,200,38,235,45"/>
-<area shape="rect" href="tst__PumpService_8cpp.html#a6f11ee83b46348100e51a5797c25f55c" title=" " alt="" coords="76,74,129,102"/>
-<area shape="poly" title=" " alt="" coords="230,71,130,87,129,82,235,70"/>
+<area shape="poly" title=" " alt="" coords="230,63,190,53,190,48,235,62"/>
+<area shape="rect" href="tst__PumpService_8cpp.html#ab6fee582d512a0295a05c189a8e18056" title=" " alt="" coords="76,74,129,102"/>
+<area shape="poly" title=" " alt="" coords="230,89,130,90,129,85,234,86"/>
+<area shape="rect" href="tst__PumpService_8cpp.html#a6f11ee83b46348100e51a5797c25f55c" title=" " alt="" coords="76,126,129,154"/>
+<area shape="poly" title=" " alt="" coords="235,110,130,136,129,131,230,110"/>
 </map>
 </div>
 

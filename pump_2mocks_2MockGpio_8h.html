@@ -92,7 +92,7 @@ $(function(){initNavTree('pump_2mocks_2MockGpio_8h.html','',''); });
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><code>#include &lt;zephyr/drivers/gpio.h&gt;</code><br />
-<code>#include &lt;zephyr/drivers/pwm.h&gt;</code><br />
+<code>#include &lt;<a class="el" href="pwm_8h_source.html">zephyr/drivers/pwm.h</a>&gt;</code><br />
 <code>#include &lt;zephyr/fff.h&gt;</code><br />
 <code>#include &lt;zephyr/kernel.h&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
@@ -102,13 +102,23 @@ Include dependency graph for MockGpio.h:</div>
 <map name="atests_2lib_2pump_2mocks_2MockGpio_8h" id="atests_2lib_2pump_2mocks_2MockGpio_8h">
 <area shape="rect" title=" " alt="" coords="264,5,425,50"/>
 <area shape="rect" title=" " alt="" coords="5,98,164,126"/>
-<area shape="poly" title=" " alt="" coords="278,52,141,95,140,90,273,49"/>
-<area shape="rect" title=" " alt="" coords="187,98,350,126"/>
-<area shape="poly" title=" " alt="" coords="327,49,292,89,290,84,322,51"/>
+<area shape="poly" title=" " alt="" coords="274,53,142,95,140,90,277,48"/>
+<area shape="rect" href="pwm_8h.html" title=" " alt="" coords="187,98,350,126"/>
+<area shape="poly" title=" " alt="" coords="327,49,293,89,289,84,322,52"/>
 <area shape="rect" title=" " alt="" coords="373,98,468,126"/>
-<area shape="poly" title=" " alt="" coords="366,48,401,87,395,86,363,53"/>
+<area shape="poly" title=" " alt="" coords="365,48,401,87,395,86,364,53"/>
 <area shape="rect" title=" " alt="" coords="492,98,613,126"/>
 <area shape="poly" title=" " alt="" coords="400,48,508,92,502,92,399,53"/>
+<area shape="rect" title=" " alt="" coords="6,182,88,210"/>
+<area shape="poly" title=" " alt="" coords="232,129,101,176,95,179,93,174,100,171,230,124"/>
+<area shape="rect" title=" " alt="" coords="112,182,182,210"/>
+<area shape="poly" title=" " alt="" coords="252,126,180,176,178,171,246,127"/>
+<area shape="rect" title=" " alt="" coords="206,182,331,210"/>
+<area shape="poly" title=" " alt="" coords="270,124,271,168,266,165,267,128"/>
+<area shape="rect" title=" " alt="" coords="355,174,497,218"/>
+<area shape="poly" title=" " alt="" coords="294,124,373,166,368,166,293,129"/>
+<area shape="rect" title=" " alt="" coords="520,182,638,210"/>
+<area shape="poly" title=" " alt="" coords="324,124,509,171,525,178,519,177,508,176,323,129"/>
 </map>
 </div>
 </div><div class="textblock"><div class="dynheader">
@@ -116,11 +126,13 @@ This graph shows which files directly or indirectly include this file:</div>
 <div class="dyncontent">
 <div class="center"><img src="pump_2mocks_2MockGpio_8h__dep__incl.png" border="0" usemap="#atests_2lib_2pump_2mocks_2MockGpio_8hdep" loading="lazy" alt=""/></div>
 <map name="atests_2lib_2pump_2mocks_2MockGpio_8hdep" id="atests_2lib_2pump_2mocks_2MockGpio_8hdep">
-<area shape="rect" title=" " alt="" coords="97,5,259,50"/>
+<area shape="rect" title=" " alt="" coords="177,5,339,50"/>
 <area shape="rect" href="pump_2mocks_2MockGpio_8cpp.html" title=" " alt="" coords="5,98,167,143"/>
-<area shape="poly" title=" " alt="" coords="148,60,109,100,106,96,143,62"/>
-<area shape="rect" href="tst__Drv8426eDriver_8cpp.html" title=" " alt="" coords="191,98,349,143"/>
-<area shape="poly" title=" " alt="" coords="212,59,251,98,246,98,210,64"/>
+<area shape="poly" title=" " alt="" coords="206,57,128,100,126,95,201,58"/>
+<area shape="rect" href="tst__Buzzer_8cpp.html" title=" " alt="" coords="190,98,326,143"/>
+<area shape="poly" title=" " alt="" coords="260,64,260,99,256,96,256,68"/>
+<area shape="rect" href="tst__Drv8426eDriver_8cpp.html" title=" " alt="" coords="350,98,507,143"/>
+<area shape="poly" title=" " alt="" coords="313,55,391,98,385,98,312,60"/>
 </map>
 </div>
 </div>
@@ -140,8 +152,8 @@ Functions</h2></td></tr>
 <tr class="memitem:a12aff415ae5c53aee4003e56092bb85c" id="r_a12aff415ae5c53aee4003e56092bb85c"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a12aff415ae5c53aee4003e56092bb85c">DECLARE_FAKE_VOID_FUNC</a> (<a class="el" href="power_2fakeInclude_2zephyr_2drivers_2gpio_8h.html#aba3722c9a65b8b55b36cced482e059ca">gpio_init_callback</a>, struct <a class="el" href="structgpio__callback.html">gpio_callback</a> *, <a class="el" href="power_2fakeInclude_2zephyr_2drivers_2gpio_8h.html#af0aa40279d32b1b8332f2f23a39510af">gpio_callback_handler_t</a>, <a class="el" href="power_2fakeInclude_2zephyr_2drivers_2gpio_8h.html#a7f40ed51f14fd8000e9b52ab347b273f">gpio_port_pins_t</a>)</td></tr>
 <tr class="memitem:ab6554ce8d0a4f9bbb6591ea9f216a504" id="r_ab6554ce8d0a4f9bbb6591ea9f216a504"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab6554ce8d0a4f9bbb6591ea9f216a504">DECLARE_FAKE_VALUE_FUNC</a> (int, <a class="el" href="power_2fakeInclude_2zephyr_2drivers_2gpio_8h.html#a67dca34319b1f14eab4013d41a636492">gpio_add_callback_dt</a>, const struct <a class="el" href="structgpio__dt__spec.html">gpio_dt_spec</a> *, struct <a class="el" href="structgpio__callback.html">gpio_callback</a> *)</td></tr>
 <tr class="memitem:ad0a94ad02e9025c30da479b2b5ed6e88" id="r_ad0a94ad02e9025c30da479b2b5ed6e88"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad0a94ad02e9025c30da479b2b5ed6e88">DECLARE_FAKE_VALUE_FUNC</a> (int, <a class="el" href="power_2fakeInclude_2zephyr_2drivers_2gpio_8h.html#a70dbd4da0e3d2333e2b34dfe35ffce6b">gpio_remove_callback_dt</a>, const struct <a class="el" href="structgpio__dt__spec.html">gpio_dt_spec</a> *, struct <a class="el" href="structgpio__callback.html">gpio_callback</a> *)</td></tr>
-<tr class="memitem:abed892db59b60c78e0c0467b380f609e" id="r_abed892db59b60c78e0c0467b380f609e"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abed892db59b60c78e0c0467b380f609e">DECLARE_FAKE_VALUE_FUNC</a> (bool, <a class="el" href="hmi_2fakeInclude_2zephyr_2drivers_2pwm_8h.html#ad2cb91350fab4913ed0e4241cceb5816">pwm_is_ready_dt</a>, const struct <a class="el" href="structpwm__dt__spec.html">pwm_dt_spec</a> *)</td></tr>
-<tr class="memitem:a2066c66f0ba89f965b760f1f01e12855" id="r_a2066c66f0ba89f965b760f1f01e12855"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2066c66f0ba89f965b760f1f01e12855">DECLARE_FAKE_VALUE_FUNC</a> (int, <a class="el" href="hmi_2fakeInclude_2zephyr_2drivers_2pwm_8h.html#ab44a8220e1ccc1da87e10d48810d00bf">pwm_set_dt</a>, const struct <a class="el" href="structpwm__dt__spec.html">pwm_dt_spec</a> *, uint32_t, uint32_t)</td></tr>
+<tr class="memitem:abed892db59b60c78e0c0467b380f609e" id="r_abed892db59b60c78e0c0467b380f609e"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abed892db59b60c78e0c0467b380f609e">DECLARE_FAKE_VALUE_FUNC</a> (bool, <a class="el" href="pwm_8h.html#ad2cb91350fab4913ed0e4241cceb5816">pwm_is_ready_dt</a>, const struct <a class="el" href="structpwm__dt__spec.html">pwm_dt_spec</a> *)</td></tr>
+<tr class="memitem:a2066c66f0ba89f965b760f1f01e12855" id="r_a2066c66f0ba89f965b760f1f01e12855"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2066c66f0ba89f965b760f1f01e12855">DECLARE_FAKE_VALUE_FUNC</a> (int, <a class="el" href="pwm_8h.html#ab44a8220e1ccc1da87e10d48810d00bf">pwm_set_dt</a>, const struct <a class="el" href="structpwm__dt__spec.html">pwm_dt_spec</a> *, uint32_t, uint32_t)</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="acc6dd04fba5a776767d6b9316ac7f6ce" name="acc6dd04fba5a776767d6b9316ac7f6ce"></a>
@@ -184,7 +196,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="hmi_2fakeInclude_2zephyr_2drivers_2pwm_8h.html#ad2cb91350fab4913ed0e4241cceb5816">pwm_is_ready_dt</a></td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+          <td class="paramtype"><a class="el" href="pwm_8h.html#ad2cb91350fab4913ed0e4241cceb5816">pwm_is_ready_dt</a></td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -391,7 +403,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="hmi_2fakeInclude_2zephyr_2drivers_2pwm_8h.html#ab44a8220e1ccc1da87e10d48810d00bf">pwm_set_dt</a></td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+          <td class="paramtype"><a class="el" href="pwm_8h.html#ab44a8220e1ccc1da87e10d48810d00bf">pwm_set_dt</a></td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>

@@ -1,0 +1,17 @@
+<map id="SafetySupervisor::primaryFaultAnnunciation" name="SafetySupervisor::primaryFaultAnnunciation">
+<area shape="rect" id="Node000001" title=" " alt="" coords="652,144,844,189"/>
+<area shape="rect" id="Node000002" href="$classSafetySupervisor.html#a97b0887ad9726d8ffec51a10393459cd" title=" " alt="" coords="367,40,604,85"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="688,137,603,99,571,88,571,83,605,95,694,137"/>
+<area shape="rect" id="Node000006" href="$classSafetySupervisor.html#add1ff57f92686357bdf869a6d17dab5a" title="Evaluate whether a prime command is permitted in the current state." alt="" coords="387,109,584,154"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="634,152,585,147,585,142,639,151"/>
+<area shape="rect" id="Node000007" href="$classSafetySupervisor.html#ac026dd111071dc32575c51c334b243a1" title="Evaluate whether a plunger retract command is permitted in the current state." alt="" coords="387,179,584,223"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="634,181,585,191,584,185,639,181"/>
+<area shape="rect" id="Node000008" href="$classSafetySupervisor.html#a73e7da41735ad017882a415f1b975972" title="Evaluate whether a temporary basal rate request is safe to start." alt="" coords="387,248,584,293"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="694,195,605,238,571,250,570,245,603,233,689,197"/>
+<area shape="rect" id="Node000003" href="$classSafetySupervisor.html#a318615cdfbc5b7e0a0f468b726276c4a" title="Evaluate whether a scheduled basal micro&#45;bolus is safe to execute." alt="" coords="122,5,319,50"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="349,46,320,43,319,38,354,44"/>
+<area shape="rect" id="Node000004" href="$classSafetySupervisor.html#a876a8edd8c133de4075505bd0d20261a" title="Evaluate whether a user or AID bolus request is safe to execute." alt="" coords="122,75,319,119"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="349,81,320,87,319,82,354,79"/>
+<area shape="rect" id="Node000005" href="$tst__SafetySupervisor_8cpp.html#a09bdfc006ed63565ecd873b10673e2dd" title=" " alt="" coords="5,83,74,111"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="104,99,76,99,73,95,108,95"/>
+</map>

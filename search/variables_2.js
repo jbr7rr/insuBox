@@ -17,6 +17,8 @@ var searchData=
   ['connauthinfocallbacks_14',['connAuthInfoCallbacks',['../classBLEComm.html#ab8bf39e2bc9ee93e340c3f6c53995f88',1,'BLEComm']]],
   ['conncallbacks_15',['connCallbacks',['../classBLEComm.html#a21851b73a6b4548d427f61fd9c86c973',1,'BLEComm']]],
   ['connected_16',['connected',['../structUsbConnectionStateChanged.html#a1e1f2feade5a84852b59c4b96bba84e3',1,'UsbConnectionStateChanged']]],
-  ['criticalassertmv_17',['criticalAssertMv',['../structInsuBoxBatteryThresholds.html#a31546cf4fd07e0abc58d2cb451ce40fb',1,'InsuBoxBatteryThresholds']]],
-  ['criticalclearmv_18',['criticalClearMv',['../structInsuBoxBatteryThresholds.html#a37dddb2e8d92bc1620fce64825abb110',1,'InsuBoxBatteryThresholds']]]
+  ['critical_5frepeat_5finterval_5fsec_17',['CRITICAL_REPEAT_INTERVAL_SEC',['../classAlarmAudioManager.html#aea92f0928d9c25d90a09c825cf90f31e',1,'AlarmAudioManager']]],
+  ['critical_5fsnooze_5fsec_18',['CRITICAL_SNOOZE_SEC',['../classAlarmAudioManager.html#a290042be214d826912025c5f1e543b30',1,'AlarmAudioManager']]],
+  ['criticalassertmv_19',['criticalAssertMv',['../structInsuBoxBatteryThresholds.html#a31546cf4fd07e0abc58d2cb451ce40fb',1,'InsuBoxBatteryThresholds']]],
+  ['criticalclearmv_20',['criticalClearMv',['../structInsuBoxBatteryThresholds.html#a37dddb2e8d92bc1620fce64825abb110',1,'InsuBoxBatteryThresholds']]]
 ];

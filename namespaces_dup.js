@@ -10,6 +10,14 @@ var namespaces_dup =
       [ "init", "namespacebt__ids.html#af75c395ef2cf030d3e1226b5cb26b690", null ],
       [ "mInsulinDeliveryDevice", "namespacebt__ids.html#a8a103a2b8d763c1b40c81f0ab73d16ea", null ]
     ] ],
+    [ "FaultLockoutFlags", "namespaceFaultLockoutFlags.html", [
+      [ "HARDWARE", "namespaceFaultLockoutFlags.html#a8dc556db7d4824d56b3bf8a24a310bd7", null ],
+      [ "NONE", "namespaceFaultLockoutFlags.html#a5954b28e3291fddda5bc207cadb2fc18", null ],
+      [ "OCCLUSION", "namespaceFaultLockoutFlags.html#aed3ea658210e66fc0617d17c524f1e35", null ],
+      [ "PERSISTED_MASK", "namespaceFaultLockoutFlags.html#a370a555b1dd3db1766556c8e8f038d5c", null ],
+      [ "RESERVOIR_EMPTY", "namespaceFaultLockoutFlags.html#a5b071342a30fddf7425403aed18c3cca", null ],
+      [ "STORAGE", "namespaceFaultLockoutFlags.html#a859ade1db8ff100067d5f83d68d303a6", null ]
+    ] ],
     [ "hmi_policy", "namespacehmi__policy.html", [
       [ "getAlarmMetadata", "namespacehmi__policy.html#a0278e7818744bc18b2d78bf4320c8d8e", null ],
       [ "getRejectionMessage", "namespacehmi__policy.html#aab7f77c063fae1852a64b610eefbc3f8", null ]

@@ -1,9 +1,0 @@
-<map id="tests/lib/hmi/mocks/MockPwm.cpp" name="tests/lib/hmi/mocks/MockPwm.cpp">
-<area shape="rect" id="Node000001" title=" " alt="" coords="88,5,237,50"/>
-<area shape="rect" id="Node000002" href="$MockPwm_8h.html" title=" " alt="" coords="112,98,213,126"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="164,48,165,83,160,81,161,53"/>
-<area shape="rect" id="Node000003" title=" " alt="" coords="5,174,168,201"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="151,125,112,165,109,161,146,127"/>
-<area shape="rect" id="Node000004" title=" " alt="" coords="191,174,286,201"/>
-<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="177,124,217,163,212,163,175,129"/>
-</map>

@@ -1,7 +1,9 @@
 <map id="tests/lib/pump/mocks/MockGpio.h" name="tests/lib/pump/mocks/MockGpio.h">
-<area shape="rect" id="Node000001" title=" " alt="" coords="97,5,259,50"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="177,5,339,50"/>
 <area shape="rect" id="Node000002" href="$pump_2mocks_2MockGpio_8cpp.html" title=" " alt="" coords="5,98,167,143"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="148,60,109,100,106,96,143,62"/>
-<area shape="rect" id="Node000003" href="$tst__Drv8426eDriver_8cpp.html" title=" " alt="" coords="191,98,349,143"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="212,59,251,98,246,98,210,64"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="206,57,128,100,126,95,201,58"/>
+<area shape="rect" id="Node000003" href="$tst__Buzzer_8cpp.html" title=" " alt="" coords="190,98,326,143"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="260,64,260,99,256,96,256,68"/>
+<area shape="rect" id="Node000004" href="$tst__Drv8426eDriver_8cpp.html" title=" " alt="" coords="350,98,507,143"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="313,55,391,98,385,98,312,60"/>
 </map>

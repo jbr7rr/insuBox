@@ -118,6 +118,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a096e963de9956c1d1beb1288219cdb02"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle a request to retract the plunger.  <br /></td></tr>
 <tr class="memitem:ab8242651e58e7c3549d7f5e33b5e774a" id="r_ab8242651e58e7c3549d7f5e33b5e774a"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab8242651e58e7c3549d7f5e33b5e774a">onPrimeRequest</a> ()=0</td></tr>
 <tr class="memdesc:ab8242651e58e7c3549d7f5e33b5e774a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle a request to prime the pump.  <br /></td></tr>
+<tr class="memitem:abe970a7f3c4f227d1c2637d7c16d1106" id="r_abe970a7f3c4f227d1c2637d7c16d1106"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abe970a7f3c4f227d1c2637d7c16d1106">playAudioTone</a> (<a class="el" href="PumpServiceMessages_8h.html#ae31b3446d67c1a514fa79b83824e2aad">AudioTone</a> tone)</td></tr>
+<tr class="memdesc:abe970a7f3c4f227d1c2637d7c16d1106"><td class="mdescLeft">&#160;</td><td class="mdescRight">Play an audible tone on the Class C-owned pump buzzer (or virtual buzzer on <span class="tt">native_sim</span>).  <br /></td></tr>
+<tr class="memitem:af7c5ffd62dd004dac4855a2580818cf6" id="r_af7c5ffd62dd004dac4855a2580818cf6"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af7c5ffd62dd004dac4855a2580818cf6">stopAudioTone</a> ()</td></tr>
+<tr class="memdesc:af7c5ffd62dd004dac4855a2580818cf6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stop any currently playing audible tone on the pump buzzer.  <br /></td></tr>
 </table>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a5d151401ce60fefe112e4de750300d4d" name="a5d151401ce60fefe112e4de750300d4d"></a>
@@ -338,6 +342,86 @@ Here is the caller graph for this function:</div>
 <map name="aclassIPumpDevice_a515355ac9fb35c96fe77f6ee959de82d_icgraph" id="aclassIPumpDevice_a515355ac9fb35c96fe77f6ee959de82d_icgraph">
 <area shape="rect" title="Handle a request to stop the bolus delivery." alt="" coords="240,5,436,50"/>
 <area shape="rect" href="classMockPumpDevice.html#ae189918cc58d0dd5f64d28c1c9b8ac96" title=" " alt="" coords="5,5,192,50"/>
+<area shape="poly" title=" " alt="" coords="221,28,192,30,192,25,227,27"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="abe970a7f3c4f227d1c2637d7c16d1106" name="abe970a7f3c4f227d1c2637d7c16d1106"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abe970a7f3c4f227d1c2637d7c16d1106">&#9670;&#160;</a></span>playAudioTone()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void IPumpDevice::playAudioTone </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="PumpServiceMessages_8h.html#ae31b3446d67c1a514fa79b83824e2aad">AudioTone</a></td>          <td class="paramname"><span class="paramname"><em>tone</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Play an audible tone on the Class C-owned pump buzzer (or virtual buzzer on <span class="tt">native_sim</span>). </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">tone</td><td>Semantic tone to play. </td></tr>
+  </table>
+  </dd>
+</dl>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classIPumpDevice_abe970a7f3c4f227d1c2637d7c16d1106_icgraph.png" border="0" usemap="#aclassIPumpDevice_abe970a7f3c4f227d1c2637d7c16d1106_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassIPumpDevice_abe970a7f3c4f227d1c2637d7c16d1106_icgraph" id="aclassIPumpDevice_abe970a7f3c4f227d1c2637d7c16d1106_icgraph">
+<area shape="rect" title="Play an audible tone on the Class C&#45;owned pump buzzer (or virtual buzzer on native_sim)." alt="" coords="240,14,450,42"/>
+<area shape="rect" href="classMockPumpDevice.html#abca857a5c2dbe76a095ac25dc2de37fe" title=" " alt="" coords="5,5,192,50"/>
+<area shape="poly" title=" " alt="" coords="221,28,192,30,192,25,227,27"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="af7c5ffd62dd004dac4855a2580818cf6" name="af7c5ffd62dd004dac4855a2580818cf6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af7c5ffd62dd004dac4855a2580818cf6">&#9670;&#160;</a></span>stopAudioTone()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void IPumpDevice::stopAudioTone </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Stop any currently playing audible tone on the pump buzzer. </p>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classIPumpDevice_af7c5ffd62dd004dac4855a2580818cf6_icgraph.png" border="0" usemap="#aclassIPumpDevice_af7c5ffd62dd004dac4855a2580818cf6_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassIPumpDevice_af7c5ffd62dd004dac4855a2580818cf6_icgraph" id="aclassIPumpDevice_af7c5ffd62dd004dac4855a2580818cf6_icgraph">
+<area shape="rect" title="Stop any currently playing audible tone on the pump buzzer." alt="" coords="240,14,450,42"/>
+<area shape="rect" href="classMockPumpDevice.html#aa55eb74936b4ad7be6cbb25f1aaea1eb" title=" " alt="" coords="5,5,192,50"/>
 <area shape="poly" title=" " alt="" coords="221,28,192,30,192,25,227,27"/>
 </map>
 </div>

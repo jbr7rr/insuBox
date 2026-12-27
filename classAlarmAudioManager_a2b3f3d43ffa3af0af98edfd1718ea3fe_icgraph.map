@@ -1,0 +1,5 @@
+<map id="AlarmAudioManager::hasActiveCriticalAlarm" name="AlarmAudioManager::hasActiveCriticalAlarm">
+<area shape="rect" id="Node000001" title="Check whether any CRITICAL alarm is tracked (sounding or snoozed)." alt="" coords="107,5,277,50"/>
+<area shape="rect" id="Node000002" href="$tst__AlarmAudioManager_8cpp.html#a1c7c9a9464fac0998845f82193e2190e" title=" " alt="" coords="5,14,59,42"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="89,29,59,30,59,25,94,27"/>
+</map>

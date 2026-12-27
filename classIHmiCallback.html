@@ -122,8 +122,14 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:ad48f9445331efaebaea022d5737b8359"><td class="mdescLeft">&#160;</td><td class="mdescRight">Acknowledge a latched clock jump after reviewing pump time.  <br /></td></tr>
 <tr class="memitem:a88e8d48c78b2fc70bddfd07755ae1792" id="r_a88e8d48c78b2fc70bddfd07755ae1792"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a88e8d48c78b2fc70bddfd07755ae1792">storageFaultResetRequest</a> ()=0</td></tr>
 <tr class="memdesc:a88e8d48c78b2fc70bddfd07755ae1792"><td class="mdescLeft">&#160;</td><td class="mdescRight">Request an explicit storage fault lockout reset.  <br /></td></tr>
+<tr class="memitem:a82981b3d7890311c8bc50db7e080096e" id="r_a82981b3d7890311c8bc50db7e080096e"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a82981b3d7890311c8bc50db7e080096e">clearOcclusionFaultRequest</a> ()=0</td></tr>
+<tr class="memdesc:a82981b3d7890311c8bc50db7e080096e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Request clearing a persisted occlusion fault lockout after set inspection.  <br /></td></tr>
+<tr class="memitem:a1c1814f08fe5b85e68b0372f82585947" id="r_a1c1814f08fe5b85e68b0372f82585947"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1c1814f08fe5b85e68b0372f82585947">clearHardwareFaultRequest</a> ()=0</td></tr>
+<tr class="memdesc:a1c1814f08fe5b85e68b0372f82585947"><td class="mdescLeft">&#160;</td><td class="mdescRight">Request clearing a persisted hardware/motor fault lockout after inspection.  <br /></td></tr>
 <tr class="memitem:a07ca6fe9be2833cb15eb121db00b7477" id="r_a07ca6fe9be2833cb15eb121db00b7477"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a07ca6fe9be2833cb15eb121db00b7477">acknowledgeAlarm</a> (<a class="el" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a> type)=0</td></tr>
-<tr class="memdesc:a07ca6fe9be2833cb15eb121db00b7477"><td class="mdescLeft">&#160;</td><td class="mdescRight">Acknowledge or silence an active pump annunciation on the HMI.  <br /></td></tr>
+<tr class="memdesc:a07ca6fe9be2833cb15eb121db00b7477"><td class="mdescLeft">&#160;</td><td class="mdescRight">Acknowledge or silence an active pump annunciation on the HMI and snooze Class C buzzer.  <br /></td></tr>
+<tr class="memitem:ac90351a5f54cce347e25b9ea20cd89a0" id="r_ac90351a5f54cce347e25b9ea20cd89a0"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac90351a5f54cce347e25b9ea20cd89a0">playChime</a> (<a class="el" href="PumpServiceMessages_8h.html#ae31b3446d67c1a514fa79b83824e2aad">AudioTone</a> tone)=0</td></tr>
+<tr class="memdesc:ac90351a5f54cce347e25b9ea20cd89a0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Request a non-critical HMI audio chime (preempted by Class C alarms in <span class="tt"><a class="el" href="classPumpService.html" title="Class C pump service coordinating safety gating, basal scheduling, persistence, and actuation.">PumpService</a></span>).  <br /></td></tr>
 </table>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a0f365f245efa605d07535a227536e8e5" name="a0f365f245efa605d07535a227536e8e5"></a>
@@ -177,7 +183,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Acknowledge or silence an active pump annunciation on the HMI. </p>
+<p>Acknowledge or silence an active pump annunciation on the HMI and snooze Class C buzzer. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">type</td><td>Annunciation type to acknowledge. </td></tr>
@@ -191,7 +197,7 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classIHmiCallback_a07ca6fe9be2833cb15eb121db00b7477_icgraph.png" border="0" usemap="#aclassIHmiCallback_a07ca6fe9be2833cb15eb121db00b7477_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassIHmiCallback_a07ca6fe9be2833cb15eb121db00b7477_icgraph" id="aclassIHmiCallback_a07ca6fe9be2833cb15eb121db00b7477_icgraph">
-<area shape="rect" title="Acknowledge or silence an active pump annunciation on the HMI." alt="" coords="122,5,324,50"/>
+<area shape="rect" title="Acknowledge or silence an active pump annunciation on the HMI and snooze Class C buzzer." alt="" coords="122,5,324,50"/>
 <area shape="rect" href="tst__HmiService_8cpp.html#a5fdfc997f3cc2858c042f40f6e076951" title=" " alt="" coords="5,14,74,42"/>
 <area shape="poly" title=" " alt="" coords="103,28,74,30,74,25,108,27"/>
 </map>
@@ -249,6 +255,64 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
+<a id="a1c1814f08fe5b85e68b0372f82585947" name="a1c1814f08fe5b85e68b0372f82585947"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1c1814f08fe5b85e68b0372f82585947">&#9670;&#160;</a></span>clearHardwareFaultRequest()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void IHmiCallback::clearHardwareFaultRequest </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel pure-virtual">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Request clearing a persisted hardware/motor fault lockout after inspection. </p>
+
+<p>Implemented in <a class="el" href="classHmiService.html#a726fbe0c1dc4182ec4f25f6e5e637cfa">HmiService</a>.</p>
+
+</div>
+</div>
+<a id="a82981b3d7890311c8bc50db7e080096e" name="a82981b3d7890311c8bc50db7e080096e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a82981b3d7890311c8bc50db7e080096e">&#9670;&#160;</a></span>clearOcclusionFaultRequest()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void IHmiCallback::clearOcclusionFaultRequest </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel pure-virtual">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Request clearing a persisted occlusion fault lockout after set inspection. </p>
+
+<p>Implemented in <a class="el" href="classHmiService.html#a7394753fb63398c7a0ee274d4a109771">HmiService</a>.</p>
+
+</div>
+</div>
 <a id="ad48f9445331efaebaea022d5737b8359" name="ad48f9445331efaebaea022d5737b8359"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ad48f9445331efaebaea022d5737b8359">&#9670;&#160;</a></span>clockJumpAcknowledgeRequest()</h2>
 
@@ -275,6 +339,41 @@ Here is the caller graph for this function:</div>
 <p>Acknowledge a latched clock jump after reviewing pump time. </p>
 
 <p>Implemented in <a class="el" href="classHmiService.html#a0bafa6ed249f0c97d27f85875ea68fa1">HmiService</a>.</p>
+
+</div>
+</div>
+<a id="ac90351a5f54cce347e25b9ea20cd89a0" name="ac90351a5f54cce347e25b9ea20cd89a0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac90351a5f54cce347e25b9ea20cd89a0">&#9670;&#160;</a></span>playChime()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void IHmiCallback::playChime </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="PumpServiceMessages_8h.html#ae31b3446d67c1a514fa79b83824e2aad">AudioTone</a></td>          <td class="paramname"><span class="paramname"><em>tone</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel pure-virtual">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Request a non-critical HMI audio chime (preempted by Class C alarms in <span class="tt"><a class="el" href="classPumpService.html" title="Class C pump service coordinating safety gating, basal scheduling, persistence, and actuation.">PumpService</a></span>). </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">tone</td><td>Non-critical HMI tone to request. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p>Implemented in <a class="el" href="classHmiService.html#a708dc69bb8e80cf5daa8fdf64e8f30e5">HmiService</a>.</p>
 
 </div>
 </div>

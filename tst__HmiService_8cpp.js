@@ -15,6 +15,8 @@ var tst__HmiService_8cpp =
     [ "TEST_F", "tst__HmiService_8cpp.html#a0804387c60c6adef3195caa6c22ea0fa", null ],
     [ "TEST_F", "tst__HmiService_8cpp.html#aa45dff21a37f783159cf717683d07932", null ],
     [ "TEST_F", "tst__HmiService_8cpp.html#ad2851ade7a1e324d74de55486879dc45", null ],
+    [ "TEST_F", "tst__HmiService_8cpp.html#a978c194f85464212035dcf8afb67e590", null ],
+    [ "TEST_F", "tst__HmiService_8cpp.html#a0356cda1d50ea406c207a9f322056735", null ],
     [ "TEST_F", "tst__HmiService_8cpp.html#ac9305496d55e3b004bc4e6e5086c77b7", null ],
     [ "TEST_F", "tst__HmiService_8cpp.html#a42b920d8b6f80dbf1665b8d7157a6b76", null ],
     [ "TEST_F", "tst__HmiService_8cpp.html#a13b99e397c4f1f1891f829f05983a2fa", null ]

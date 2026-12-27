@@ -31,5 +31,11 @@ var SafetyTypes_8h =
       [ "EXCEEDS_MAX_BASAL_RATE", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817babf6f1a3bfb599c1112acd59d361a516b", null ],
       [ "EXCEEDS_MAX_HOURLY_DELIVERY", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817bad2cf743531410a666ae76552e13af8bb", null ],
       [ "STORAGE_ERROR", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba7ae7f2a13f0d5a18b0db91af9c5aef34", null ]
-    ] ]
+    ] ],
+    [ "FaultLockoutFlags::HARDWARE", "namespaceFaultLockoutFlags.html#a8dc556db7d4824d56b3bf8a24a310bd7", null ],
+    [ "FaultLockoutFlags::NONE", "namespaceFaultLockoutFlags.html#a5954b28e3291fddda5bc207cadb2fc18", null ],
+    [ "FaultLockoutFlags::OCCLUSION", "namespaceFaultLockoutFlags.html#aed3ea658210e66fc0617d17c524f1e35", null ],
+    [ "FaultLockoutFlags::PERSISTED_MASK", "namespaceFaultLockoutFlags.html#a370a555b1dd3db1766556c8e8f038d5c", null ],
+    [ "FaultLockoutFlags::RESERVOIR_EMPTY", "namespaceFaultLockoutFlags.html#a5b071342a30fddf7425403aed18c3cca", null ],
+    [ "FaultLockoutFlags::STORAGE", "namespaceFaultLockoutFlags.html#a859ade1db8ff100067d5f83d68d303a6", null ]
 ];

@@ -14,13 +14,15 @@
 <area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="362,210,281,231,279,226,367,208"/>
 <area shape="rect" id="Node000011" href="$classMockZephyrGpioPwm.html#a390fd7c99314b05c2d71896487701d03" title=" " alt="" coords="130,350,302,395"/>
 <area shape="poly" id="edge13_Node000001_Node000011" title=" " alt="" coords="429,217,389,280,360,312,328,340,304,353,302,348,324,336,356,309,384,277,425,220"/>
-<area shape="rect" id="Node000007" href="$tst__PowerService_8cpp.html#a0eecd1f4f138f6449812dea2b79dd71c" title=" " alt="" coords="5,208,59,236"/>
-<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="120,276,105,271,52,239,52,233,108,266,125,274"/>
-<area shape="rect" id="Node000008" href="$tst__PowerService_8cpp.html#a19a4849f7781fc30c1f03e98e84569ae" title=" " alt="" coords="5,260,59,288"/>
-<area shape="poly" id="edge7_Node000006_Node000008" title=" " alt="" coords="120,290,60,281,59,275,124,286"/>
-<area shape="rect" id="Node000009" href="$tst__PowerService_8cpp.html#aaccd3da2d707f02325d2d4ce51c3db88" title=" " alt="" coords="5,312,59,340"/>
-<area shape="poly" id="edge8_Node000006_Node000009" title=" " alt="" coords="120,317,60,325,58,320,123,313"/>
-<area shape="poly" id="edge10_Node000010_Node000007" title=" " alt="" coords="113,233,60,227,58,222,117,230"/>
-<area shape="poly" id="edge11_Node000010_Node000008" title=" " alt="" coords="114,262,60,272,58,267,118,258"/>
-<area shape="poly" id="edge12_Node000010_Node000009" title=" " alt="" coords="119,264,108,271,75,291,50,313,46,310,72,287,105,266,123,261"/>
+<area shape="rect" id="Node000007" href="$tst__PowerService_8cpp.html#a0eecd1f4f138f6449812dea2b79dd71c" title=" " alt="" coords="5,195,59,222"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="120,277,105,271,72,248,48,225,47,220,75,244,108,266,125,276"/>
+<area shape="rect" id="Node000008" href="$tst__PowerService_8cpp.html#a19a4849f7781fc30c1f03e98e84569ae" title=" " alt="" coords="5,247,59,274"/>
+<area shape="poly" id="edge7_Node000006_Node000008" title=" " alt="" coords="120,283,59,269,59,264,124,280"/>
+<area shape="rect" id="Node000009" href="$tst__PowerService_8cpp.html#aaccd3da2d707f02325d2d4ce51c3db88" title=" " alt="" coords="5,299,59,326"/>
+<area shape="poly" id="edge8_Node000006_Node000009" title=" " alt="" coords="120,310,60,314,58,309,124,306"/>
+<area shape="poly" id="edge10_Node000010_Node000007" title=" " alt="" coords="123,228,60,216,58,211,127,224"/>
+<area shape="poly" id="edge11_Node000010_Node000008" title=" " alt="" coords="114,255,60,260,58,256,117,251"/>
+<area shape="poly" id="edge12_Node000010_Node000009" title=" " alt="" coords="123,264,108,271,55,301,51,296,106,266,127,260"/>
+<area shape="rect" id="Node000012" href="$tst__Buzzer_8cpp.html#a21397709652f941615d21a05eee6ae25" title=" " alt="" coords="5,359,59,386"/>
+<area shape="poly" id="edge14_Node000011_Node000012" title=" " alt="" coords="113,374,59,375,59,370,117,371"/>
 </map>

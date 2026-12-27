@@ -1,15 +1,24 @@
-<map id="lib/hmi/insubox/buzzer/Buzzer.cpp" name="lib/hmi/insubox/buzzer/Buzzer.cpp">
-<area shape="rect" id="Node000001" title=" " alt="" coords="231,5,399,50"/>
-<area shape="rect" id="Node000002" href="$Buzzer_8h.html" title=" " alt="" coords="208,98,284,126"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="299,49,269,88,265,84,295,52"/>
-<area shape="rect" id="Node000007" title=" " alt="" coords="308,98,461,126"/>
-<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="334,48,366,86,361,85,333,53"/>
-<area shape="rect" id="Node000003" href="$Tunes_8h.html" title=" " alt="" coords="5,174,76,201"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="210,129,91,171,90,166,208,124"/>
-<area shape="rect" id="Node000004" title=" " alt="" coords="100,174,224,201"/>
-<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="233,125,190,166,187,161,228,127"/>
-<area shape="rect" id="Node000005" title=" " alt="" coords="249,174,411,201"/>
-<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="262,124,306,164,301,163,260,129"/>
-<area shape="rect" id="Node000006" title=" " alt="" coords="434,174,556,201"/>
-<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="285,122,438,168,433,169,284,127"/>
+<map id="lib/pump/insubox/buzzer/Buzzer.cpp" name="lib/pump/insubox/buzzer/Buzzer.cpp">
+<area shape="rect" id="Node000001" title=" " alt="" coords="164,5,344,50"/>
+<area shape="rect" id="Node000002" href="$Buzzer_8h.html" title=" " alt="" coords="147,98,223,126"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="238,48,208,87,204,84,234,52"/>
+<area shape="rect" id="Node000011" title=" " alt="" coords="247,98,400,126"/>
+<area shape="poly" id="edge11_Node000001_Node000011" title=" " alt="" coords="273,48,305,86,300,86,272,53"/>
+<area shape="rect" id="Node000003" href="$Tunes_8h.html" title=" " alt="" coords="19,174,89,201"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="160,128,92,168,89,164,163,124"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="5,258,130,286"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="178,127,88,247,84,244,173,125"/>
+<area shape="rect" id="Node000005" href="$pwm_8h.html" title=" " alt="" coords="164,174,326,201"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="196,124,227,161,222,161,195,129"/>
+<area shape="rect" id="Node000010" title=" " alt="" coords="350,174,471,201"/>
+<area shape="poly" id="edge10_Node000002_Node000010" title=" " alt="" coords="224,123,358,167,353,170,223,128"/>
+<area shape="poly" id="edge7_Node000005_Node000004" title=" " alt="" coords="218,204,111,253,109,249,214,200"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="154,258,235,286"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="239,201,212,247,208,243,234,203"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="259,258,329,286"/>
+<area shape="poly" id="edge6_Node000005_Node000007" title=" " alt="" coords="254,200,281,245,276,244,251,204"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="354,249,496,294"/>
+<area shape="poly" id="edge8_Node000005_Node000008" title=" " alt="" coords="274,199,366,242,360,243,273,205"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="520,258,637,286"/>
+<area shape="poly" id="edge9_Node000005_Node000009" title=" " alt="" coords="307,199,508,247,524,253,518,253,507,252,306,205"/>
 </map>

@@ -1,0 +1,5 @@
+<map id="SafetySupervisor::clearFault" name="SafetySupervisor::clearFault">
+<area shape="rect" id="Node000001" title="Clear one or more fault lockout flags (FaultLockoutFlags)." alt="" coords="245,14,448,42"/>
+<area shape="rect" id="Node000002" href="$classSafetySupervisor.html#a4fdd1febcdc00ca13ff6f690c0b3e30d" title="Enter or clear the storage fault lockout state." alt="" coords="5,5,197,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="226,28,197,30,197,25,232,27"/>
+</map>
