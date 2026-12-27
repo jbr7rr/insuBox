@@ -10,6 +10,7 @@ var namespaces_dup =
       [ "init", "namespacebt__ids.html#af75c395ef2cf030d3e1226b5cb26b690", null ],
       [ "mInsulinDeliveryDevice", "namespacebt__ids.html#a8a103a2b8d763c1b40c81f0ab73d16ea", null ]
     ] ],
+    [ "hmi_ui", "namespacehmi__ui.html", "namespacehmi__ui" ],
     [ "PosSensorMath", "namespacePosSensorMath.html", [
       [ "interpolateLUTPosition", "namespacePosSensorMath.html#a84c2f4060c1239317d4d171ab868c02b", null ],
       [ "isValidReading", "namespacePosSensorMath.html#adbbd956afce1e97ace35e3beaee2cbfc", null ],

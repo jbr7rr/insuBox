@@ -1,0 +1,19 @@
+<map id="hmi_ui::colorAmber" name="hmi_ui::colorAmber">
+<area shape="rect" id="Node000001" title=" " alt="" coords="606,134,755,162"/>
+<area shape="rect" id="Node000002" href="$classhmi__ui_1_1MainScreen.html#a7f27c34338095c891ccaf095cecc8a72" title=" " alt="" coords="409,5,558,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="643,125,557,71,526,53,527,48,560,67,648,125"/>
+<area shape="rect" id="Node000003" href="$classhmi__ui_1_1MainScreen.html#a518aab1e3a3ee9eeed554ae9dbe2d318" title=" " alt="" coords="203,96,361,141"/>
+<area shape="poly" id="edge7_Node000001_Node000003" title=" " alt="" coords="622,129,558,116,456,109,362,113,361,108,456,104,559,110,628,129"/>
+<area shape="rect" id="Node000005" href="$classhmi__ui_1_1MainScreen.html#a4e0db5888bbb3289089469695393e0d9" title=" " alt="" coords="409,195,558,239"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="628,166,550,197,549,191,622,168"/>
+<area shape="rect" id="Node000006" href="$classhmi__ui_1_1MainScreen.html#a35fb0f98c3d1edeed52dafcbd856b314" title=" " alt="" coords="207,195,356,239"/>
+<area shape="poly" id="edge10_Node000001_Node000006" title=" " alt="" coords="661,173,618,218,590,239,559,254,531,262,503,266,445,265,389,256,342,243,342,237,390,251,445,260,502,261,530,257,557,249,587,234,614,214,656,175"/>
+<area shape="rect" id="Node000007" href="$classhmi__ui_1_1MainScreen.html#aef6f7f71ea561ad09e655177d355ef3b" title=" " alt="" coords="409,125,558,170"/>
+<area shape="poly" id="edge8_Node000001_Node000007" title=" " alt="" coords="588,148,559,150,558,145,593,147"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="416,58,335,98,332,93,421,56"/>
+<area shape="rect" id="Node000004" href="$classhmi__ui_1_1MainScreen.html#a149f08584fcc713ecd6b09ed2f021c05" title="Refresh all labels, colors, progress bars, plot points, and action buttons from state." alt="" coords="5,160,155,205"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="192,147,154,162,152,157,197,145"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="391,217,357,220,357,214,396,217"/>
+<area shape="poly" id="edge6_Node000006_Node000004" title=" " alt="" coords="189,202,155,198,155,193,195,201"/>
+<area shape="poly" id="edge9_Node000007_Node000003" title=" " alt="" coords="391,135,362,133,361,127,396,134"/>
+</map>

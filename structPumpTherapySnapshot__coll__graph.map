@@ -1,0 +1,9 @@
+<map id="PumpTherapySnapshot" name="PumpTherapySnapshot">
+<area shape="rect" id="Node000001" title=" " alt="" coords="116,106,287,134"/>
+<area shape="rect" id="Node000002" href="$structTempBasalRate.html" title=" " alt="" coords="5,5,128,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="88,42,128,80,171,105,166,106,125,84,86,47"/>
+<area shape="rect" id="Node000003" href="$structBasalProfile.html" title=" " alt="" coords="152,5,250,33"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="203,47,204,107,199,104,199,50"/>
+<area shape="rect" id="Node000004" href="$structSafetyLimits.html" title=" " alt="" coords="275,5,378,33"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="318,46,307,67,292,84,272,98,250,108,249,103,270,93,289,80,303,64,313,49"/>
+</map>

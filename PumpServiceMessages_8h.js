@@ -14,5 +14,7 @@ var PumpServiceMessages_8h =
     [ "BasalProfileUpdate", "structBasalProfileUpdate.html", "structBasalProfileUpdate" ],
     [ "SafetyLimitsUpdate", "structSafetyLimitsUpdate.html", "structSafetyLimitsUpdate" ],
     [ "UsbConnectionStateChanged", "structUsbConnectionStateChanged.html", "structUsbConnectionStateChanged" ],
-    [ "SafetyRejectionEvent", "structSafetyRejectionEvent.html", "structSafetyRejectionEvent" ]
+    [ "SafetyRejectionEvent", "structSafetyRejectionEvent.html", "structSafetyRejectionEvent" ],
+    [ "RequestPumpState", "structRequestPumpState.html", null ],
+    [ "PumpTherapySnapshot", "structPumpTherapySnapshot.html", "structPumpTherapySnapshot" ]
 ];

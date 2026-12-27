@@ -1,0 +1,7 @@
+<map id="lib/hmi/insubox/ui/UiTheme.h" name="lib/hmi/insubox/ui/UiTheme.h">
+<area shape="rect" id="Node000001" title=" " alt="" coords="12,5,149,50"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,98,71,126"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="72,49,54,85,50,82,67,52"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="95,98,152,126"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="93,48,112,84,107,84,91,53"/>
+</map>

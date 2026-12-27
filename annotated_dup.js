@@ -1,9 +1,15 @@
 var annotated_dup =
 [
+    [ "hmi_ui", "namespacehmi__ui.html", [
+      [ "MainScreenCallbacks", "structhmi__ui_1_1MainScreenCallbacks.html", "structhmi__ui_1_1MainScreenCallbacks" ],
+      [ "MainScreen", "classhmi__ui_1_1MainScreen.html", "classhmi__ui_1_1MainScreen" ],
+      [ "WakeKeyFilter", "classhmi__ui_1_1WakeKeyFilter.html", "classhmi__ui_1_1WakeKeyFilter" ]
+    ] ],
     [ "utils", "namespaceutils.html", [
       [ "mutex", "classutils_1_1mutex.html", "classutils_1_1mutex" ],
       [ "lock_guard", "classutils_1_1lock__guard.html", "classutils_1_1lock__guard" ]
     ] ],
+    [ "AidDisplayState", "structAidDisplayState.html", "structAidDisplayState" ],
     [ "BasalBucket", "structBasalBucket.html", "structBasalBucket" ],
     [ "BasalProfile", "structBasalProfile.html", "structBasalProfile" ],
     [ "BasalProfileUpdate", "structBasalProfileUpdate.html", "structBasalProfileUpdate" ],
@@ -43,6 +49,7 @@ var annotated_dup =
     [ "gpio_dt_spec", "structgpio__dt__spec.html", "structgpio__dt__spec" ],
     [ "HmiService", "classHmiService.html", "classHmiService" ],
     [ "HmiServiceTest", "classHmiServiceTest.html", "classHmiServiceTest" ],
+    [ "HmiState", "structHmiState.html", "structHmiState" ],
     [ "IBLECallback", "classIBLECallback.html", "classIBLECallback" ],
     [ "ICallbackHolder", "classICallbackHolder.html", "classICallbackHolder" ],
     [ "IClock", "classIClock.html", "classIClock" ],
@@ -66,6 +73,7 @@ var annotated_dup =
     [ "IStorage", "classIStorage.html", "classIStorage" ],
     [ "LedgerLogEntry", "structLedgerLogEntry.html", "structLedgerLogEntry" ],
     [ "MagAxisPair", "structMagAxisPair.html", "structMagAxisPair" ],
+    [ "MainScreenVfbTest", "classMainScreenVfbTest.html", "classMainScreenVfbTest" ],
     [ "MockHmiDevice", "classMockHmiDevice.html", "classMockHmiDevice" ],
     [ "MockMotorCallback", "classMockMotorCallback.html", "classMockMotorCallback" ],
     [ "MockPosSensor", "classMockPosSensor.html", "classMockPosSensor" ],
@@ -84,8 +92,11 @@ var annotated_dup =
     [ "PumpAnnunciationStatus", "structPumpAnnunciationStatus.html", "structPumpAnnunciationStatus" ],
     [ "PumpService", "classPumpService.html", "classPumpService" ],
     [ "PumpStatus", "structPumpStatus.html", "structPumpStatus" ],
+    [ "PumpTherapySnapshot", "structPumpTherapySnapshot.html", "structPumpTherapySnapshot" ],
     [ "pwm_dt_spec", "structpwm__dt__spec.html", "structpwm__dt__spec" ],
     [ "ReconciliationResult", "structReconciliationResult.html", "structReconciliationResult" ],
+    [ "RequestPowerState", "structRequestPowerState.html", null ],
+    [ "RequestPumpState", "structRequestPumpState.html", null ],
     [ "RetractRequest", "structRetractRequest.html", null ],
     [ "SafetyDecision", "structSafetyDecision.html", "structSafetyDecision" ],
     [ "SafetyLimits", "structSafetyLimits.html", "structSafetyLimits" ],

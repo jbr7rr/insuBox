@@ -11,5 +11,6 @@ var tst__PowerService_8cpp =
     [ "TEST", "tst__PowerService_8cpp.html#a3d20f752315140425d46c23f090c9239", null ],
     [ "TEST", "tst__PowerService_8cpp.html#a41b5da352d1dc0e0d37a7ec0fb6aad87", null ],
     [ "TEST", "tst__PowerService_8cpp.html#a9e2c4372e56b7c33347ed80afcc95c9d", null ],
+    [ "TEST", "tst__PowerService_8cpp.html#a25a560d63505d7b9239f3374217a25f2", null ],
     [ "TEST", "tst__PowerService_8cpp.html#a0c6e78d43bb094d363f190b92aceae42", null ]
 ];

@@ -1,0 +1,5 @@
+<map id="hmi_ui::WakeKeyFilter::consume" name="hmi_ui::WakeKeyFilter::consume">
+<area shape="rect" id="Node000001" title=" " alt="" coords="219,5,384,50"/>
+<area shape="rect" id="Node000002" href="$classhmi__ui_1_1WakeKeyFilter.html#acc1581b8a79690570c55479a516be975" title="Filter raw input device data before LVGL encoder processing." alt="" coords="5,5,171,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="201,28,171,30,171,25,206,27"/>
+</map>

@@ -14,7 +14,8 @@ var classPumpService =
       [ "BASAL_PROFILE_UPDATE", "classPumpService.html#ad16c509c77d8dd2ccb7695bbdd2fd6dea2acfc89450aba2539ff5f71a0a8479ea", null ],
       [ "SAFETY_LIMITS_UPDATE", "classPumpService.html#ad16c509c77d8dd2ccb7695bbdd2fd6deadae3bf077cd4ad8a33823fd77deae55d", null ],
       [ "CLOCK_JUMP_ACK", "classPumpService.html#ad16c509c77d8dd2ccb7695bbdd2fd6dea20e8b0661ee6c16a9e724b403fceb1d0", null ],
-      [ "STORAGE_FAULT_RESET", "classPumpService.html#ad16c509c77d8dd2ccb7695bbdd2fd6dea2a3aa3bb097ca419e0460d3310385e37", null ]
+      [ "STORAGE_FAULT_RESET", "classPumpService.html#ad16c509c77d8dd2ccb7695bbdd2fd6dea2a3aa3bb097ca419e0460d3310385e37", null ],
+      [ "STATE_SNAPSHOT_REQUEST", "classPumpService.html#ad16c509c77d8dd2ccb7695bbdd2fd6deadc829041dddf3b74acdf8ba4e4ae29a7", null ]
     ] ],
     [ "PumpService", "classPumpService.html#acaaf5a15902c46baf393e8b0cdc5eb2c", null ],
     [ "PumpService", "classPumpService.html#a2f91a1cc86d94bcb2dde2e41742832cf", null ],
@@ -23,6 +24,7 @@ var classPumpService =
     [ "~PumpService", "classPumpService.html#acc849f4c44f4691cc4749c3f22fce054", null ],
     [ "beginDeliveryLocked", "classPumpService.html#ab11e689c841260e35f8153da696b8b07", null ],
     [ "bolusProgressUpdate", "classPumpService.html#ae60c45bb994538cb9757d74079554f39", null ],
+    [ "buildTherapySnapshotLocked", "classPumpService.html#a189ac9ab5ddc395ca9209d3cc42b6d56", null ],
     [ "dispatchClockSyncEvents", "classPumpService.html#aa12f34b801be2f5a1b201163185138e7", null ],
     [ "dispatchCommand", "classPumpService.html#a3744b6282e97defd0583e63592afafc4", null ],
     [ "emitRejection", "classPumpService.html#a66b6851bdf2a053378b42b392830bf8d", null ],
@@ -46,6 +48,7 @@ var classPumpService =
     [ "init", "classPumpService.html#acf416da6faabd3b3a9166beb6a16bd60", null ],
     [ "logRejectionAlarmLocked", "classPumpService.html#ab27b262486688364b3415b176c110dc7", null ],
     [ "processQueuedCommands", "classPumpService.html#a5d8631fffcc1289392576d95e207d4ec", null ],
+    [ "publishTherapySnapshot", "classPumpService.html#a4c8d304cb5fa9659e4b3272d80572f00", null ],
     [ "pumpStatusUpdate", "classPumpService.html#a1fde612afce6d5b8c7d5293940640876", null ],
     [ "startDeviceBolus", "classPumpService.html#a5914e217ea23c8d40308c294fd8ae2eb", null ],
     [ "subscribeEvents", "classPumpService.html#aa8227398ebcf8d9f6a9678e813a74c55", null ],

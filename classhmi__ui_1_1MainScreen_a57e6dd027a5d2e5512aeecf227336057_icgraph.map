@@ -1,0 +1,5 @@
+<map id="hmi_ui::MainScreen::reset" name="hmi_ui::MainScreen::reset">
+<area shape="rect" id="Node000001" title="Clear internal widget pointers (call before lv_obj_clean(screen))." alt="" coords="203,5,352,50"/>
+<area shape="rect" id="Node000002" href="$classhmi__ui_1_1MainScreen.html#a000e786186379ea7f50088c447533a02" title="Build the main screen widgets on parent." alt="" coords="5,5,155,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="185,28,155,30,155,25,190,27"/>
+</map>

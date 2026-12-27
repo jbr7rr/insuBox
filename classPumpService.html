@@ -214,6 +214,7 @@ Private Types</h2></td></tr>
 , <a class="el" href="#ad16c509c77d8dd2ccb7695bbdd2fd6dea20e8b0661ee6c16a9e724b403fceb1d0">CLOCK_JUMP_ACK</a>
 , <br />
 &#160;&#160;<a class="el" href="#ad16c509c77d8dd2ccb7695bbdd2fd6dea2a3aa3bb097ca419e0460d3310385e37">STORAGE_FAULT_RESET</a>
+, <a class="el" href="#ad16c509c77d8dd2ccb7695bbdd2fd6deadc829041dddf3b74acdf8ba4e4ae29a7">STATE_SNAPSHOT_REQUEST</a>
 <br />
  }</td></tr>
 </table><table class="memberdecls">
@@ -235,6 +236,8 @@ Private Member Functions</h2></td></tr>
 <tr class="memitem:a21c066ff4a552ab61f2fab3301ae3547" id="r_a21c066ff4a552ab61f2fab3301ae3547"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a21c066ff4a552ab61f2fab3301ae3547">handleUsbStateSync</a> ()</td></tr>
 <tr class="memitem:a4ce88c745a1ff5c17edfea5195fa0953" id="r_a4ce88c745a1ff5c17edfea5195fa0953"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4ce88c745a1ff5c17edfea5195fa0953">handleClockJumpAcknowledge</a> ()</td></tr>
 <tr class="memitem:a5dd67641de966cf0ae0fbc32d8a5f632" id="r_a5dd67641de966cf0ae0fbc32d8a5f632"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5dd67641de966cf0ae0fbc32d8a5f632">handleStorageFaultReset</a> ()</td></tr>
+<tr class="memitem:a189ac9ab5ddc395ca9209d3cc42b6d56" id="r_a189ac9ab5ddc395ca9209d3cc42b6d56"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structPumpTherapySnapshot.html">PumpTherapySnapshot</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a189ac9ab5ddc395ca9209d3cc42b6d56">buildTherapySnapshotLocked</a> () const</td></tr>
+<tr class="memitem:a4c8d304cb5fa9659e4b3272d80572f00" id="r_a4c8d304cb5fa9659e4b3272d80572f00"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4c8d304cb5fa9659e4b3272d80572f00">publishTherapySnapshot</a> ()</td></tr>
 <tr class="memitem:a2a5e0a690cd2c9bbfeade0ff18d6ea3d" id="r_a2a5e0a690cd2c9bbfeade0ff18d6ea3d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structPumpService_1_1ClockSyncSideEffects.html">ClockSyncSideEffects</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2a5e0a690cd2c9bbfeade0ff18d6ea3d">syncPumpClockLocked</a> (time_t now)</td></tr>
 <tr class="memitem:aaa9a8aef3dc2424eb861cd41ca2317a2" id="r_aaa9a8aef3dc2424eb861cd41ca2317a2"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaa9a8aef3dc2424eb861cd41ca2317a2">syncStateFromLedgerLocked</a> ()</td></tr>
 <tr class="memitem:ab11e689c841260e35f8153da696b8b07" id="r_ab11e689c841260e35f8153da696b8b07"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab11e689c841260e35f8153da696b8b07">beginDeliveryLocked</a> (<a class="el" href="SafetyTypes_8h.html#ad2f153c5045815d65de86d78378488b4">DeliveryKind</a> kind, float units, time_t now, uint32_t stopGeneration, bool &amp;canceledBeforeStart, <a class="el" href="structSafetyDecision.html">SafetyDecision</a> &amp;decision)</td></tr>
@@ -305,6 +308,7 @@ Static Private Attributes</h2></td></tr>
 <tr><td class="fieldname"><a id="ad16c509c77d8dd2ccb7695bbdd2fd6deadae3bf077cd4ad8a33823fd77deae55d" name="ad16c509c77d8dd2ccb7695bbdd2fd6deadae3bf077cd4ad8a33823fd77deae55d"></a>SAFETY_LIMITS_UPDATE&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="ad16c509c77d8dd2ccb7695bbdd2fd6dea20e8b0661ee6c16a9e724b403fceb1d0" name="ad16c509c77d8dd2ccb7695bbdd2fd6dea20e8b0661ee6c16a9e724b403fceb1d0"></a>CLOCK_JUMP_ACK&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="ad16c509c77d8dd2ccb7695bbdd2fd6dea2a3aa3bb097ca419e0460d3310385e37" name="ad16c509c77d8dd2ccb7695bbdd2fd6dea2a3aa3bb097ca419e0460d3310385e37"></a>STORAGE_FAULT_RESET&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="ad16c509c77d8dd2ccb7695bbdd2fd6deadc829041dddf3b74acdf8ba4e4ae29a7" name="ad16c509c77d8dd2ccb7695bbdd2fd6deadc829041dddf3b74acdf8ba4e4ae29a7"></a>STATE_SNAPSHOT_REQUEST&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
 </div>
@@ -593,6 +597,82 @@ Here is the caller graph for this function:</div>
 </dl>
 
 <p>Implements <a class="el" href="classIPumpDeviceCallback.html#a4e0522d8971ec5f8a22c32c865029e23">IPumpDeviceCallback</a>.</p>
+
+</div>
+</div>
+<a id="a189ac9ab5ddc395ca9209d3cc42b6d56" name="a189ac9ab5ddc395ca9209d3cc42b6d56"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a189ac9ab5ddc395ca9209d3cc42b6d56">&#9670;&#160;</a></span>buildTherapySnapshotLocked()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structPumpTherapySnapshot.html">PumpTherapySnapshot</a> PumpService::buildTherapySnapshotLocked </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classPumpService_a189ac9ab5ddc395ca9209d3cc42b6d56_icgraph.png" border="0" usemap="#aclassPumpService_a189ac9ab5ddc395ca9209d3cc42b6d56_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassPumpService_a189ac9ab5ddc395ca9209d3cc42b6d56_icgraph" id="aclassPumpService_a189ac9ab5ddc395ca9209d3cc42b6d56_icgraph">
+<area shape="rect" title=" " alt="" coords="1111,472,1310,517"/>
+<area shape="rect" href="classPumpService.html#a4c8d304cb5fa9659e4b3272d80572f00" title=" " alt="" coords="848,472,1063,517"/>
+<area shape="poly" title=" " alt="" coords="1092,495,1063,497,1062,492,1098,494"/>
+<area shape="rect" href="classPumpService.html#ae60c45bb994538cb9757d74079554f39" title="Callback for bolus progress updates." alt="" coords="574,5,779,50"/>
+<area shape="poly" title=" " alt="" coords="949,456,937,378,912,274,893,219,868,166,836,115,799,71,775,53,774,48,802,67,841,112,872,163,898,217,917,273,943,377,954,458"/>
+<area shape="rect" href="classPumpService.html#a3744b6282e97defd0583e63592afafc4" title=" " alt="" coords="268,376,504,404"/>
+<area shape="poly" title=" " alt="" coords="950,455,939,381,929,334,915,285,896,237,870,190,838,149,799,115,766,95,736,82,706,74,678,72,649,75,619,84,553,115,517,141,486,174,460,211,439,250,408,324,393,377,388,375,403,322,434,248,456,208,482,171,514,137,551,111,617,79,648,70,678,67,707,69,737,77,769,91,802,111,842,145,875,187,900,234,920,284,935,333,945,380,955,458"/>
+<area shape="rect" href="classPumpService.html#aafc9666f322c235ff2dd40efa6c063ee" title=" " alt="" coords="579,125,773,170"/>
+<area shape="poly" title=" " alt="" coords="944,456,927,397,898,323,879,285,856,248,829,214,799,184,774,169,773,163,802,180,833,211,860,245,883,283,903,321,932,396,949,458"/>
+<area shape="rect" href="classPumpService.html#afd90fe076fa8f360ce26ff4f85053f86" title=" " alt="" coords="579,195,773,239"/>
+<area shape="poly" title=" " alt="" coords="938,457,918,412,887,356,848,301,824,276,799,254,774,239,774,234,802,249,828,272,852,297,892,353,922,409,943,458"/>
+<area shape="rect" href="classPumpService.html#a35d2fe2a2afed85b9428dfd71711a783" title=" " alt="" coords="575,264,777,309"/>
+<area shape="poly" title=" " alt="" coords="929,459,876,390,839,354,799,323,778,312,777,307,802,319,843,350,880,387,935,459"/>
+<area shape="rect" href="classPumpService.html#a4ce88c745a1ff5c17edfea5195fa0953" title=" " alt="" coords="579,333,773,378"/>
+<area shape="poly" title=" " alt="" coords="912,462,860,427,799,393,771,381,770,376,801,388,863,423,917,462"/>
+<area shape="rect" href="classPumpService.html#ac18e80c03d7422d63664e9c9115157ea" title=" " alt="" coords="578,403,774,447"/>
+<area shape="poly" title=" " alt="" coords="845,468,769,451,769,445,850,467"/>
+<area shape="rect" href="classPumpService.html#aee414f0a2e60a1dbdfaf7910143c1649" title=" " alt="" coords="574,472,779,517"/>
+<area shape="poly" title=" " alt="" coords="830,495,780,497,779,492,836,494"/>
+<area shape="rect" href="classPumpService.html#a15a7db60bc3ffd5975f61432d2959de9" title=" " alt="" coords="576,541,776,586"/>
+<area shape="poly" title=" " alt="" coords="845,522,770,543,768,538,850,520"/>
+<area shape="rect" href="classPumpService.html#a5dd67641de966cf0ae0fbc32d8a5f632" title=" " alt="" coords="572,611,780,655"/>
+<area shape="poly" title=" " alt="" coords="917,525,863,566,801,601,772,613,770,608,799,596,860,561,912,528"/>
+<area shape="rect" href="classPumpService.html#a9b8687e5f824adb96c69b1640fa3cce2" title=" " alt="" coords="562,680,791,725"/>
+<area shape="poly" title=" " alt="" coords="934,528,880,602,843,639,802,670,779,682,776,677,799,665,839,635,876,598,930,531"/>
+<area shape="rect" href="classPumpService.html#a21c066ff4a552ab61f2fab3301ae3547" title=" " alt="" coords="552,748,800,776"/>
+<area shape="poly" title=" " alt="" coords="943,530,924,580,893,637,853,693,829,718,802,739,781,750,779,745,799,735,825,714,849,689,889,634,919,578,939,533"/>
+<area shape="rect" href="classPumpService.html#acf416da6faabd3b3a9166beb6a16bd60" title="Initialize ledger, safety supervisor, basal scheduler, pump device, and event subscriptions." alt="" coords="608,800,744,828"/>
+<area shape="poly" title=" " alt="" coords="947,530,931,590,901,660,859,730,833,762,802,790,775,805,745,813,744,808,773,800,799,785,829,759,855,727,897,657,925,588,944,533"/>
+<area shape="rect" href="classPumpService.html#a1fde612afce6d5b8c7d5293940640876" title="Callback for pump status updates." alt="" coords="556,852,796,880"/>
+<area shape="poly" title=" " alt="" coords="951,530,937,600,909,684,890,727,866,769,836,808,802,842,781,855,779,850,799,838,832,805,861,766,885,725,904,682,932,598,947,534"/>
+<area shape="rect" href="classPumpService.html#a76108da5010037e9ae0a1e1971024604" title="Evaluate one periodic basal scheduling tick and trigger a micro&#45;bolus if due." alt="" coords="589,904,763,932"/>
+<area shape="poly" title=" " alt="" coords="953,530,942,609,917,707,897,758,872,808,840,854,802,894,784,905,764,914,763,908,782,901,799,890,836,850,867,805,892,756,912,705,937,608,949,534"/>
+<area shape="rect" href="classPumpService.html#a5d8631fffcc1289392576d95e207d4ec" title=" " alt="" coords="5,368,220,413"/>
+<area shape="poly" title=" " alt="" coords="250,392,221,393,219,388,254,389"/>
+<area shape="poly" title=" " alt="" coords="563,176,553,185,525,206,499,231,453,287,418,339,397,378,392,375,414,336,449,283,495,228,522,202,551,180,567,173"/>
+<area shape="poly" title=" " alt="" coords="563,247,553,254,506,284,464,318,402,378,398,374,460,314,503,279,551,249,567,244"/>
+<area shape="poly" title=" " alt="" coords="572,315,553,324,420,378,417,374,551,318,576,312"/>
+<area shape="poly" title=" " alt="" coords="562,370,505,379,503,374,566,368"/>
+<area shape="poly" title=" " alt="" coords="560,412,505,407,504,402,565,410"/>
+<area shape="poly" title=" " alt="" coords="571,468,551,462,419,407,418,402,553,457,577,466"/>
+<area shape="poly" title=" " alt="" coords="562,535,551,531,503,501,460,467,400,407,400,402,464,463,506,497,553,527,567,535"/>
+<area shape="poly" title=" " alt="" coords="558,603,550,601,522,578,495,553,449,497,414,445,394,407,395,402,418,442,453,494,499,549,525,574,554,596,563,603"/>
+<area shape="poly" title=" " alt="" coords="555,671,550,670,516,639,487,604,461,566,439,527,407,455,391,407,392,402,412,453,444,525,465,563,491,601,520,635,554,666,560,672"/>
+</map>
+</div>
 
 </div>
 </div>
@@ -1567,6 +1647,80 @@ Here is the caller graph for this function:</div>
   </tr>
 </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="a4c8d304cb5fa9659e4b3272d80572f00" name="a4c8d304cb5fa9659e4b3272d80572f00"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4c8d304cb5fa9659e4b3272d80572f00">&#9670;&#160;</a></span>publishTherapySnapshot()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void PumpService::publishTherapySnapshot </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classPumpService_a4c8d304cb5fa9659e4b3272d80572f00_icgraph.png" border="0" usemap="#aclassPumpService_a4c8d304cb5fa9659e4b3272d80572f00_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassPumpService_a4c8d304cb5fa9659e4b3272d80572f00_icgraph" id="aclassPumpService_a4c8d304cb5fa9659e4b3272d80572f00_icgraph">
+<area shape="rect" title=" " alt="" coords="848,472,1063,517"/>
+<area shape="rect" href="classPumpService.html#ae60c45bb994538cb9757d74079554f39" title="Callback for bolus progress updates." alt="" coords="574,5,779,50"/>
+<area shape="poly" title=" " alt="" coords="949,456,937,378,912,274,893,219,868,166,836,115,799,71,775,53,774,48,802,67,841,112,872,163,898,217,917,273,943,377,954,458"/>
+<area shape="rect" href="classPumpService.html#a3744b6282e97defd0583e63592afafc4" title=" " alt="" coords="268,376,504,404"/>
+<area shape="poly" title=" " alt="" coords="950,455,939,381,929,334,915,285,896,237,870,190,838,149,799,115,766,95,736,82,706,74,678,72,649,75,619,84,553,115,517,141,486,174,460,211,439,250,408,324,393,377,388,375,403,322,434,248,456,208,482,171,514,137,551,111,617,79,648,70,678,67,707,69,737,77,769,91,802,111,842,145,875,187,900,234,920,284,935,333,945,380,955,458"/>
+<area shape="rect" href="classPumpService.html#aafc9666f322c235ff2dd40efa6c063ee" title=" " alt="" coords="579,125,773,170"/>
+<area shape="poly" title=" " alt="" coords="944,456,927,397,898,323,879,285,856,248,829,214,799,184,774,169,773,163,802,180,833,211,860,245,883,283,903,321,932,396,949,458"/>
+<area shape="rect" href="classPumpService.html#afd90fe076fa8f360ce26ff4f85053f86" title=" " alt="" coords="579,195,773,239"/>
+<area shape="poly" title=" " alt="" coords="938,457,918,412,887,356,848,301,824,276,799,254,774,239,774,234,802,249,828,272,852,297,892,353,922,409,943,458"/>
+<area shape="rect" href="classPumpService.html#a35d2fe2a2afed85b9428dfd71711a783" title=" " alt="" coords="575,264,777,309"/>
+<area shape="poly" title=" " alt="" coords="929,459,876,390,839,354,799,323,778,312,777,307,802,319,843,350,880,387,935,459"/>
+<area shape="rect" href="classPumpService.html#a4ce88c745a1ff5c17edfea5195fa0953" title=" " alt="" coords="579,333,773,378"/>
+<area shape="poly" title=" " alt="" coords="912,462,860,427,799,393,771,381,770,376,801,388,863,423,917,462"/>
+<area shape="rect" href="classPumpService.html#ac18e80c03d7422d63664e9c9115157ea" title=" " alt="" coords="578,403,774,447"/>
+<area shape="poly" title=" " alt="" coords="845,468,769,451,769,445,850,467"/>
+<area shape="rect" href="classPumpService.html#aee414f0a2e60a1dbdfaf7910143c1649" title=" " alt="" coords="574,472,779,517"/>
+<area shape="poly" title=" " alt="" coords="830,495,780,497,779,492,836,494"/>
+<area shape="rect" href="classPumpService.html#a15a7db60bc3ffd5975f61432d2959de9" title=" " alt="" coords="576,541,776,586"/>
+<area shape="poly" title=" " alt="" coords="845,522,770,543,768,538,850,520"/>
+<area shape="rect" href="classPumpService.html#a5dd67641de966cf0ae0fbc32d8a5f632" title=" " alt="" coords="572,611,780,655"/>
+<area shape="poly" title=" " alt="" coords="917,525,863,566,801,601,772,613,770,608,799,596,860,561,912,528"/>
+<area shape="rect" href="classPumpService.html#a9b8687e5f824adb96c69b1640fa3cce2" title=" " alt="" coords="562,680,791,725"/>
+<area shape="poly" title=" " alt="" coords="934,528,880,602,843,639,802,670,779,682,776,677,799,665,839,635,876,598,930,531"/>
+<area shape="rect" href="classPumpService.html#a21c066ff4a552ab61f2fab3301ae3547" title=" " alt="" coords="552,748,800,776"/>
+<area shape="poly" title=" " alt="" coords="943,530,924,580,893,637,853,693,829,718,802,739,781,750,779,745,799,735,825,714,849,689,889,634,919,578,939,533"/>
+<area shape="rect" href="classPumpService.html#acf416da6faabd3b3a9166beb6a16bd60" title="Initialize ledger, safety supervisor, basal scheduler, pump device, and event subscriptions." alt="" coords="608,800,744,828"/>
+<area shape="poly" title=" " alt="" coords="947,530,931,590,901,660,859,730,833,762,802,790,775,805,745,813,744,808,773,800,799,785,829,759,855,727,897,657,925,588,944,533"/>
+<area shape="rect" href="classPumpService.html#a1fde612afce6d5b8c7d5293940640876" title="Callback for pump status updates." alt="" coords="556,852,796,880"/>
+<area shape="poly" title=" " alt="" coords="951,530,937,600,909,684,890,727,866,769,836,808,802,842,781,855,779,850,799,838,832,805,861,766,885,725,904,682,932,598,947,534"/>
+<area shape="rect" href="classPumpService.html#a76108da5010037e9ae0a1e1971024604" title="Evaluate one periodic basal scheduling tick and trigger a micro&#45;bolus if due." alt="" coords="589,904,763,932"/>
+<area shape="poly" title=" " alt="" coords="953,530,942,609,917,707,897,758,872,808,840,854,802,894,784,905,764,914,763,908,782,901,799,890,836,850,867,805,892,756,912,705,937,608,949,534"/>
+<area shape="rect" href="classPumpService.html#a5d8631fffcc1289392576d95e207d4ec" title=" " alt="" coords="5,368,220,413"/>
+<area shape="poly" title=" " alt="" coords="250,392,221,393,219,388,254,389"/>
+<area shape="poly" title=" " alt="" coords="563,176,553,185,525,206,499,231,453,287,418,339,397,378,392,375,414,336,449,283,495,228,522,202,551,180,567,173"/>
+<area shape="poly" title=" " alt="" coords="563,247,553,254,506,284,464,318,402,378,398,374,460,314,503,279,551,249,567,244"/>
+<area shape="poly" title=" " alt="" coords="572,315,553,324,420,378,417,374,551,318,576,312"/>
+<area shape="poly" title=" " alt="" coords="562,370,505,379,503,374,566,368"/>
+<area shape="poly" title=" " alt="" coords="560,412,505,407,504,402,565,410"/>
+<area shape="poly" title=" " alt="" coords="571,468,551,462,419,407,418,402,553,457,577,466"/>
+<area shape="poly" title=" " alt="" coords="562,535,551,531,503,501,460,467,400,407,400,402,464,463,506,497,553,527,567,535"/>
+<area shape="poly" title=" " alt="" coords="558,603,550,601,522,578,495,553,449,497,414,445,394,407,395,402,418,442,453,494,499,549,525,574,554,596,563,603"/>
+<area shape="poly" title=" " alt="" coords="555,671,550,670,516,639,487,604,461,566,439,527,407,455,391,407,392,402,412,453,444,525,465,563,491,601,520,635,554,666,560,672"/>
+</map>
+</div>
 
 </div>
 </div>

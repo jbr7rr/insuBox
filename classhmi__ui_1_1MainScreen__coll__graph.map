@@ -1,0 +1,5 @@
+<map id="hmi_ui::MainScreen" name="hmi_ui::MainScreen">
+<area shape="rect" id="Node000001" title="Main 284 x 76 px home screen showing telemetry, CGM glucose/plot (when paired), pump status,..." alt="" coords="37,106,186,134"/>
+<area shape="rect" id="Node000002" href="$structhmi__ui_1_1MainScreenCallbacks.html" title="Callbacks invoked by MainScreen action buttons." alt="" coords="5,5,218,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="114,47,114,106,109,105,109,50"/>
+</map>

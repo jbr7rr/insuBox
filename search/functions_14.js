@@ -3,7 +3,17 @@ var searchData=
   ['unitstoalignedsteps_0',['unitsToAlignedSteps',['../classMotor.html#aca73e7b7a03ccb5c3434c1c955883df2',1,'Motor']]],
   ['unlock_1',['unlock',['../classutils_1_1mutex.html#a7763092594e6af0e686ad2ff179db2f1',1,'utils::mutex']]],
   ['unpacklut_2',['unpackLUT',['../namespacePosSensorMath.html#a6010f27ba741bc6d24de3a8ace1d7e97',1,'PosSensorMath']]],
-  ['updateinflightdelivery_3',['updateInFlightDelivery',['../classDeliveryLedger.html#a8092d61c97fc99f23cf47628a9a8c914',1,'DeliveryLedger']]],
-  ['uptimeseconds_4',['uptimeSeconds',['../classIClock.html#a16c1ad66ab60db3924e0b4b37f1887b5',1,'IClock::uptimeSeconds()'],['../classSystemClock.html#a9183bec452e05c4a9006f31638665f62',1,'SystemClock::uptimeSeconds()'],['../classFakeClock.html#a56c4416a08f7284d90b7ec71a78b1b92',1,'FakeClock::uptimeSeconds()']]],
-  ['userbtpairingresponse_5',['userBtPairingResponse',['../classHmiService.html#a1be5bc0c3202dd6be5b0660cce13bc99',1,'HmiService::userBtPairingResponse()'],['../classIHmiCallback.html#aa13b957d3a58d46d70ddc664cd8c722b',1,'IHmiCallback::userBtPairingResponse()']]]
+  ['update_3',['update',['../classhmi__ui_1_1MainScreen.html#a149f08584fcc713ecd6b09ed2f021c05',1,'hmi_ui::MainScreen']]],
+  ['updateactionbuttons_4',['updateActionButtons',['../classhmi__ui_1_1MainScreen.html#a51a2ddcde7ebbef06472d99f8488bd23',1,'hmi_ui::MainScreen']]],
+  ['updateannunciation_5',['updateAnnunciation',['../structHmiState.html#a2e6c2ed862d01e0c29a578651c22d511',1,'HmiState']]],
+  ['updatedelivery_6',['updateDelivery',['../classhmi__ui_1_1MainScreen.html#a9cf41962cd51e12789d411c36423f699',1,'hmi_ui::MainScreen']]],
+  ['updateglucose_7',['updateGlucose',['../classhmi__ui_1_1MainScreen.html#a7f27c34338095c891ccaf095cecc8a72',1,'hmi_ui::MainScreen']]],
+  ['updateinflightdelivery_8',['updateInFlightDelivery',['../classDeliveryLedger.html#a8092d61c97fc99f23cf47628a9a8c914',1,'DeliveryLedger']]],
+  ['updateiob_9',['updateIob',['../classhmi__ui_1_1MainScreen.html#a66fc6e6c6045ac588ddd519c1684c558',1,'hmi_ui::MainScreen']]],
+  ['updatepower_10',['updatePower',['../classhmi__ui_1_1MainScreen.html#a4e0db5888bbb3289089469695393e0d9',1,'hmi_ui::MainScreen']]],
+  ['updateprimaryzone_11',['updatePrimaryZone',['../classhmi__ui_1_1MainScreen.html#a518aab1e3a3ee9eeed554ae9dbe2d318',1,'hmi_ui::MainScreen']]],
+  ['updaterate_12',['updateRate',['../classhmi__ui_1_1MainScreen.html#aef6f7f71ea561ad09e655177d355ef3b',1,'hmi_ui::MainScreen']]],
+  ['updatetelemetry_13',['updateTelemetry',['../classhmi__ui_1_1MainScreen.html#a35fb0f98c3d1edeed52dafcbd856b314',1,'hmi_ui::MainScreen']]],
+  ['uptimeseconds_14',['uptimeSeconds',['../classIClock.html#a16c1ad66ab60db3924e0b4b37f1887b5',1,'IClock::uptimeSeconds()'],['../classSystemClock.html#a9183bec452e05c4a9006f31638665f62',1,'SystemClock::uptimeSeconds()'],['../classFakeClock.html#a56c4416a08f7284d90b7ec71a78b1b92',1,'FakeClock::uptimeSeconds()']]],
+  ['userbtpairingresponse_15',['userBtPairingResponse',['../classHmiService.html#a1be5bc0c3202dd6be5b0660cce13bc99',1,'HmiService::userBtPairingResponse()'],['../classIHmiCallback.html#aa13b957d3a58d46d70ddc664cd8c722b',1,'IHmiCallback::userBtPairingResponse()']]]
 ];

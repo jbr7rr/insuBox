@@ -1,0 +1,9 @@
+<map id="hmi_ui::MainScreen::positionGlucose" name="hmi_ui::MainScreen::positionGlucose">
+<area shape="rect" id="Node000001" title=" " alt="" coords="606,5,756,50"/>
+<area shape="rect" id="Node000002" href="$classhmi__ui_1_1MainScreen.html#a7f27c34338095c891ccaf095cecc8a72" title=" " alt="" coords="409,5,558,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="588,28,559,30,559,25,594,28"/>
+<area shape="rect" id="Node000003" href="$classhmi__ui_1_1MainScreen.html#a518aab1e3a3ee9eeed554ae9dbe2d318" title=" " alt="" coords="203,5,361,50"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="391,28,362,30,361,25,396,28"/>
+<area shape="rect" id="Node000004" href="$classhmi__ui_1_1MainScreen.html#a149f08584fcc713ecd6b09ed2f021c05" title="Refresh all labels, colors, progress bars, plot points, and action buttons from state." alt="" coords="5,5,155,50"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="184,28,155,30,155,25,190,27"/>
+</map>

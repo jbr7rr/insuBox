@@ -1,20 +1,4 @@
 var searchData=
 [
-  ['basalbucket_0',['BasalBucket',['../structBasalBucket.html',1,'']]],
-  ['basalprofile_1',['BasalProfile',['../structBasalProfile.html',1,'']]],
-  ['basalprofileupdate_2',['BasalProfileUpdate',['../structBasalProfileUpdate.html',1,'']]],
-  ['basalscheduler_3',['BasalScheduler',['../classBasalScheduler.html',1,'']]],
-  ['basalsegment_4',['BasalSegment',['../structBasalSegment.html',1,'']]],
-  ['basaltickresult_5',['BasalTickResult',['../structBasalTickResult.html',1,'']]],
-  ['basalworkcontainer_6',['BasalWorkContainer',['../structPumpService_1_1BasalWorkContainer.html',1,'PumpService']]],
-  ['batterystatus_7',['BatteryStatus',['../structBatteryStatus.html',1,'']]],
-  ['blecomm_8',['BLEComm',['../classBLEComm.html',1,'']]],
-  ['bleconnection_9',['BleConnection',['../structBleConnection.html',1,'']]],
-  ['bolusprogressupdate_10',['BolusProgressUpdate',['../structBolusProgressUpdate.html',1,'']]],
-  ['bolusprogressupdatetask_11',['BolusProgressUpdateTask',['../structHmiService_1_1BolusProgressUpdateTask.html',1,'HmiService']]],
-  ['bolusrequest_12',['BolusRequest',['../structBolusRequest.html',1,'']]],
-  ['btbluetoothstatechanged_13',['BtBluetoothStateChanged',['../structBtBluetoothStateChanged.html',1,'']]],
-  ['btpasskeyconfirmrequest_14',['BtPassKeyConfirmRequest',['../structBtPassKeyConfirmRequest.html',1,'']]],
-  ['btpasskeyconfirmresponse_15',['BtPassKeyConfirmResponse',['../structBtPassKeyConfirmResponse.html',1,'']]],
-  ['buzzer_16',['Buzzer',['../classBuzzer.html',1,'']]]
+  ['aiddisplaystate_0',['AidDisplayState',['../structAidDisplayState.html',1,'']]]
 ];

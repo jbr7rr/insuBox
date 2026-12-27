@@ -13,7 +13,7 @@ var searchData=
   ['remove_10',['remove',['../classIStorage.html#a6ea095c109d6f65e6efa6ad168a5dee6',1,'IStorage::remove()'],['../classNvsStorage.html#a08705dd5ab1a4340cb62988e678a3491',1,'NvsStorage::remove()'],['../classInMemoryStorage.html#abace4bce3c2d7aa63c3446c4181e5f6f',1,'InMemoryStorage::remove()']]],
   ['removeconnectionref_11',['removeConnectionRef',['../classBLEComm.html#a8f87047e95ccdba0c8dc1b2d2af08196',1,'BLEComm']]],
   ['rescheduleirqpoll_12',['rescheduleIrqPoll',['../classInsuBoxPowerDevice.html#a1aa2b7f1480c52b4f6b062a8a0eea376',1,'InsuBoxPowerDevice']]],
-  ['reset_13',['reset',['../classFakeStepperDriver.html#adcbc8e1bc50846faa06e44a31d985ad8',1,'FakeStepperDriver::reset()'],['../classFakeStepTimer.html#a8b9b353ff61588a9c296fb39a33d4c66',1,'FakeStepTimer::reset()']]],
+  ['reset_13',['reset',['../classhmi__ui_1_1MainScreen.html#a57e6dd027a5d2e5512aeecf227336057',1,'hmi_ui::MainScreen::reset()'],['../classhmi__ui_1_1WakeKeyFilter.html#a4f2466845934f4e37d054b2c18194da8',1,'hmi_ui::WakeKeyFilter::reset()'],['../classFakeStepperDriver.html#adcbc8e1bc50846faa06e44a31d985ad8',1,'FakeStepperDriver::reset()'],['../classFakeStepTimer.html#a8b9b353ff61588a9c296fb39a33d4c66',1,'FakeStepTimer::reset()']]],
   ['resetanchor_14',['resetAnchor',['../classBasalScheduler.html#ac27a02b6a046ba4e02c027f2441245d6',1,'BasalScheduler']]],
   ['resetcorruptedstate_15',['resetCorruptedState',['../classDeliveryLedger.html#a74d82204334603c744141bd82d944743',1,'DeliveryLedger']]],
   ['retractrequest_16',['retractRequest',['../classHmiService.html#a2808211713b9fef64c20b38cc85a4b15',1,'HmiService::retractRequest()'],['../classIHmiCallback.html#aaccd7b411926d3fa7570baa04d413d54',1,'IHmiCallback::retractRequest()']]]

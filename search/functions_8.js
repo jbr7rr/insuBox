@@ -9,13 +9,14 @@ var searchData=
   ['isanchored_6',['isAnchored',['../classBasalScheduler.html#a694593d68be2ce223a42d97a5b0f48b6',1,'BasalScheduler']]],
   ['iscalibrated_7',['isCalibrated',['../classIPosSensor.html#afca64959370afab2b62b65cef4178412',1,'IPosSensor::isCalibrated()'],['../classPosSensor.html#a03e6f93cc3bd869336f4cee2786d5ffc',1,'PosSensor::isCalibrated()']]],
   ['isclockjumplatched_8',['isClockJumpLatched',['../classSafetySupervisor.html#a286231ead556f53f952f3c360583aedb',1,'SafetySupervisor']]],
-  ['isfaultactive_9',['isFaultActive',['../classIStepperDriver.html#a32eeeb94dda0e3e733ac31d0a97597ab',1,'IStepperDriver::isFaultActive()'],['../classDrv8426eDriver.html#ae82b7de8d40db33ceaced2e4cf341d5c',1,'Drv8426eDriver::isFaultActive()'],['../classDrv8428Driver.html#a850f0fb6dd8e237a74065881d2f438ac',1,'Drv8428Driver::isFaultActive()'],['../classFakeStepperDriver.html#aeec259a5f0ec8f903cf425a60e6df444',1,'FakeStepperDriver::isFaultActive()']]],
-  ['isfaulted_10',['isFaulted',['../classSafetySupervisor.html#a9c9bd936dd799f33c9b2e068d07066d1',1,'SafetySupervisor']]],
-  ['isprimed_11',['isPrimed',['../classSafetySupervisor.html#a4fa3ef6ca1502a0402a574efe6a59586',1,'SafetySupervisor']]],
-  ['isreservoirattached_12',['isReservoirAttached',['../classSafetySupervisor.html#a16ad96cd3d81746a9ca109d81471ea3e',1,'SafetySupervisor']]],
-  ['isreservoirlevelknown_13',['isReservoirLevelKnown',['../classSafetySupervisor.html#a87b8faaa72d4c07c043e529ecdc4e4e0',1,'SafetySupervisor']]],
-  ['istbractive_14',['isTbrActive',['../classBasalScheduler.html#a72601c537ef53ee41aa1a9fb14d70fa2',1,'BasalScheduler']]],
-  ['isusbconnected_15',['isUsbConnected',['../classSafetySupervisor.html#a991b7dcf01e90800c725f90e90b35f6b',1,'SafetySupervisor']]],
-  ['isvalid_16',['isValid',['../structSafetyLimits.html#a60a86e0f81b4d84e39e2e187b2a310c7',1,'SafetyLimits::isValid()'],['../structBasalProfile.html#aa4615c0e449790d980e4edbe0b72fbcb',1,'BasalProfile::isValid()']]],
-  ['isvalidreading_17',['isValidReading',['../namespacePosSensorMath.html#adbbd956afce1e97ace35e3beaee2cbfc',1,'PosSensorMath']]]
+  ['iscreated_9',['isCreated',['../classhmi__ui_1_1MainScreen.html#a12c6aed73b300807af20646fb646f418',1,'hmi_ui::MainScreen']]],
+  ['isfaultactive_10',['isFaultActive',['../classIStepperDriver.html#a32eeeb94dda0e3e733ac31d0a97597ab',1,'IStepperDriver::isFaultActive()'],['../classDrv8426eDriver.html#ae82b7de8d40db33ceaced2e4cf341d5c',1,'Drv8426eDriver::isFaultActive()'],['../classDrv8428Driver.html#a850f0fb6dd8e237a74065881d2f438ac',1,'Drv8428Driver::isFaultActive()'],['../classFakeStepperDriver.html#aeec259a5f0ec8f903cf425a60e6df444',1,'FakeStepperDriver::isFaultActive()']]],
+  ['isfaulted_11',['isFaulted',['../classSafetySupervisor.html#a9c9bd936dd799f33c9b2e068d07066d1',1,'SafetySupervisor']]],
+  ['isprimed_12',['isPrimed',['../classSafetySupervisor.html#a4fa3ef6ca1502a0402a574efe6a59586',1,'SafetySupervisor']]],
+  ['isreservoirattached_13',['isReservoirAttached',['../classSafetySupervisor.html#a16ad96cd3d81746a9ca109d81471ea3e',1,'SafetySupervisor']]],
+  ['isreservoirlevelknown_14',['isReservoirLevelKnown',['../classSafetySupervisor.html#a87b8faaa72d4c07c043e529ecdc4e4e0',1,'SafetySupervisor']]],
+  ['istbractive_15',['isTbrActive',['../classBasalScheduler.html#a72601c537ef53ee41aa1a9fb14d70fa2',1,'BasalScheduler']]],
+  ['isusbconnected_16',['isUsbConnected',['../classSafetySupervisor.html#a991b7dcf01e90800c725f90e90b35f6b',1,'SafetySupervisor']]],
+  ['isvalid_17',['isValid',['../structSafetyLimits.html#a60a86e0f81b4d84e39e2e187b2a310c7',1,'SafetyLimits::isValid()'],['../structBasalProfile.html#aa4615c0e449790d980e4edbe0b72fbcb',1,'BasalProfile::isValid()']]],
+  ['isvalidreading_18',['isValidReading',['../namespacePosSensorMath.html#adbbd956afce1e97ace35e3beaee2cbfc',1,'PosSensorMath']]]
 ];

@@ -1,13 +1,20 @@
 var searchData=
 [
-  ['callbackholder_0',['CallbackHolder',['../classCallbackHolder.html',1,'']]],
-  ['canceltempbasal_1',['CancelTempBasal',['../structCancelTempBasal.html',1,'']]],
-  ['clockjumpacknowledge_2',['ClockJumpAcknowledge',['../structClockJumpAcknowledge.html',1,'']]],
-  ['clocksyncresult_3',['ClockSyncResult',['../structClockSyncResult.html',1,'']]],
-  ['clocksyncsideeffects_4',['ClockSyncSideEffects',['../structPumpService_1_1ClockSyncSideEffects.html',1,'PumpService']]],
-  ['commandworkcontainer_5',['CommandWorkContainer',['../structPumpService_1_1CommandWorkContainer.html',1,'PumpService']]],
-  ['comparebtaddr_6',['CompareBtAddr',['../structBLEComm_1_1CompareBtAddr.html',1,'BLEComm']]],
-  ['completionwork_7',['CompletionWork',['../structMotor_1_1CompletionWork.html',1,'Motor']]],
-  ['controlservice_8',['ControlService',['../classControlService.html',1,'']]],
-  ['countersteptimer_9',['CounterStepTimer',['../classCounterStepTimer.html',1,'']]]
+  ['basalbucket_0',['BasalBucket',['../structBasalBucket.html',1,'']]],
+  ['basalprofile_1',['BasalProfile',['../structBasalProfile.html',1,'']]],
+  ['basalprofileupdate_2',['BasalProfileUpdate',['../structBasalProfileUpdate.html',1,'']]],
+  ['basalscheduler_3',['BasalScheduler',['../classBasalScheduler.html',1,'']]],
+  ['basalsegment_4',['BasalSegment',['../structBasalSegment.html',1,'']]],
+  ['basaltickresult_5',['BasalTickResult',['../structBasalTickResult.html',1,'']]],
+  ['basalworkcontainer_6',['BasalWorkContainer',['../structPumpService_1_1BasalWorkContainer.html',1,'PumpService']]],
+  ['batterystatus_7',['BatteryStatus',['../structBatteryStatus.html',1,'']]],
+  ['blecomm_8',['BLEComm',['../classBLEComm.html',1,'']]],
+  ['bleconnection_9',['BleConnection',['../structBleConnection.html',1,'']]],
+  ['bolusprogressupdate_10',['BolusProgressUpdate',['../structBolusProgressUpdate.html',1,'']]],
+  ['bolusprogressupdatetask_11',['BolusProgressUpdateTask',['../structHmiService_1_1BolusProgressUpdateTask.html',1,'HmiService']]],
+  ['bolusrequest_12',['BolusRequest',['../structBolusRequest.html',1,'']]],
+  ['btbluetoothstatechanged_13',['BtBluetoothStateChanged',['../structBtBluetoothStateChanged.html',1,'']]],
+  ['btpasskeyconfirmrequest_14',['BtPassKeyConfirmRequest',['../structBtPassKeyConfirmRequest.html',1,'']]],
+  ['btpasskeyconfirmresponse_15',['BtPassKeyConfirmResponse',['../structBtPassKeyConfirmResponse.html',1,'']]],
+  ['buzzer_16',['Buzzer',['../classBuzzer.html',1,'']]]
 ];

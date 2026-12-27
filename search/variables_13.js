@@ -4,5 +4,6 @@ var searchData=
   ['unitstodeliver_1',['unitsToDeliver',['../structBasalTickResult.html#ac1cd6e4289821176d32831345141b492',1,'BasalTickResult']]],
   ['update_2',['update',['../structHmiService_1_1BolusProgressUpdateTask.html#a1dfc374abe6dc9398f669a1526bf8f88',1,'HmiService::BolusProgressUpdateTask']]],
   ['usb_5firq_5fdebounce_5fms_3',['USB_IRQ_DEBOUNCE_MS',['../classInsuBoxPowerDevice.html#a1656670f9f0a790a2f0a5178ddbf68a1',1,'InsuBoxPowerDevice']]],
-  ['usbconnected_4',['usbConnected',['../structBatteryStatus.html#a9131d431d2073bbeefc3659982c37f71',1,'BatteryStatus']]]
+  ['usbconnected_4',['usbConnected',['../structBatteryStatus.html#a9131d431d2073bbeefc3659982c37f71',1,'BatteryStatus::usbConnected'],['../structPumpTherapySnapshot.html#a25594f204edfa6498e0350114aefc628',1,'PumpTherapySnapshot::usbConnected']]],
+  ['userdata_5',['userData',['../structhmi__ui_1_1MainScreenCallbacks.html#a60e8402197199dcc0991da7f3288aec4',1,'hmi_ui::MainScreenCallbacks']]]
 ];

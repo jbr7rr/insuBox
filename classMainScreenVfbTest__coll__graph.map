@@ -1,0 +1,9 @@
+<map id="MainScreenVfbTest" name="MainScreenVfbTest">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,207,151,234"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="6,106,107,134"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="65,147,78,206,72,206,61,151"/>
+<area shape="rect" id="Node000003" href="$classhmi__ui_1_1MainScreen.html" title="Main 284 x 76 px home screen showing telemetry, CGM glucose/plot (when paired), pump status,..." alt="" coords="131,106,281,134"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="180,144,97,208,94,204,175,142"/>
+<area shape="rect" id="Node000004" href="$structhmi__ui_1_1MainScreenCallbacks.html" title="Callbacks invoked by MainScreen action buttons." alt="" coords="100,5,312,33"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="208,46,209,106,203,104,204,51"/>
+</map>

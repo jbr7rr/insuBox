@@ -1,0 +1,30 @@
+<map id="hmi_ui::colorRed" name="hmi_ui::colorRed">
+<area shape="rect" id="Node000001" title=" " alt="" coords="653,190,784,218"/>
+<area shape="rect" id="Node000002" href="$classhmi__ui_1_1MainScreen.html#abaa30613df1e681322cae2b20d1a9c18" title=" " alt="" coords="211,5,360,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="701,175,663,120,636,92,604,69,544,44,479,30,416,24,361,24,360,19,417,19,480,25,545,39,607,64,639,88,667,117,706,177"/>
+<area shape="rect" id="Node000004" href="$namespacehmi__ui.html#ae3febeff7c5b84bcb54c2f6866f32f08" title="Style a home&#45;screen encoder action button with minimalist outline focus." alt="" coords="416,78,605,106"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="688,179,650,150,604,121,575,109,575,103,607,116,653,145,693,179"/>
+<area shape="rect" id="Node000008" href="$tst__MainScreenVfb_8cpp.html#a8eca0c51bafffa9504a64c7ea8973826" title=" " alt="" coords="476,130,545,158"/>
+<area shape="poly" id="edge8_Node000001_Node000008" title=" " alt="" coords="655,185,605,172,545,155,545,150,606,166,660,185"/>
+<area shape="rect" id="Node000009" href="$classhmi__ui_1_1MainScreen.html#a7f27c34338095c891ccaf095cecc8a72" title=" " alt="" coords="436,181,585,226"/>
+<area shape="poly" id="edge9_Node000001_Node000009" title=" " alt="" coords="635,204,586,206,585,201,640,203"/>
+<area shape="rect" id="Node000010" href="$classhmi__ui_1_1MainScreen.html#a518aab1e3a3ee9eeed554ae9dbe2d318" title=" " alt="" coords="206,224,364,269"/>
+<area shape="poly" id="edge15_Node000001_Node000010" title=" " alt="" coords="668,222,606,241,543,249,479,253,365,253,365,248,479,247,542,243,605,236,663,224"/>
+<area shape="rect" id="Node000011" href="$classhmi__ui_1_1MainScreen.html#a4e0db5888bbb3289089469695393e0d9" title=" " alt="" coords="436,301,585,346"/>
+<area shape="poly" id="edge12_Node000001_Node000011" title=" " alt="" coords="690,226,607,285,569,303,568,298,604,280,685,228"/>
+<area shape="rect" id="Node000012" href="$classhmi__ui_1_1MainScreen.html#a35fb0f98c3d1edeed52dafcbd856b314" title=" " alt="" coords="211,301,360,346"/>
+<area shape="poly" id="edge16_Node000001_Node000012" title=" " alt="" coords="709,230,694,265,672,301,643,335,607,361,573,374,537,381,501,383,465,381,396,367,339,349,340,344,398,362,466,375,501,378,537,376,571,369,604,356,639,331,667,297,689,262,704,233"/>
+<area shape="rect" id="Node000003" href="$classhmi__ui_1_1MainScreen.html#a000e786186379ea7f50088c447533a02" title="Build the main screen widgets on parent." alt="" coords="5,40,155,85"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="193,45,156,52,154,47,197,41"/>
+<area shape="rect" id="Node000005" href="$classhmi__ui_1_1MainScreen.html#a62ac6a9f741c81e6239db80219849dea" title=" " alt="" coords="211,75,360,119"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="398,95,361,98,360,93,403,93"/>
+<area shape="rect" id="Node000006" href="$classhmi__ui_1_1MainScreen.html#a51a2ddcde7ebbef06472d99f8488bd23" title=" " alt="" coords="203,148,368,193"/>
+<area shape="poly" id="edge6_Node000004_Node000006" title=" " alt="" coords="439,111,417,121,341,150,339,145,415,116,443,109"/>
+<area shape="poly" id="edge5_Node000005_Node000003" title=" " alt="" coords="193,83,156,77,154,72,198,80"/>
+<area shape="rect" id="Node000007" href="$classhmi__ui_1_1MainScreen.html#a149f08584fcc713ecd6b09ed2f021c05" title="Refresh all labels, colors, progress bars, plot points, and action buttons from state." alt="" coords="5,224,155,269"/>
+<area shape="poly" id="edge7_Node000006_Node000007" title=" " alt="" coords="207,200,144,226,141,221,211,197"/>
+<area shape="poly" id="edge10_Node000009_Node000010" title=" " alt="" coords="419,221,366,234,364,229,424,220"/>
+<area shape="poly" id="edge11_Node000010_Node000007" title=" " alt="" coords="188,247,156,249,154,244,193,245"/>
+<area shape="poly" id="edge13_Node000011_Node000012" title=" " alt="" coords="418,324,361,326,360,321,423,323"/>
+<area shape="poly" id="edge14_Node000012_Node000007" title=" " alt="" coords="208,296,141,272,142,267,212,294"/>
+</map>

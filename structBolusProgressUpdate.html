@@ -96,11 +96,12 @@ $(function(){initNavTree('structBolusProgressUpdate.html','','structBolusProgres
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
-<tr class="memitem:a17e5d436c80a822a4854cab3d6fac452" id="r_a17e5d436c80a822a4854cab3d6fac452"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a17e5d436c80a822a4854cab3d6fac452">requestedAmount</a></td></tr>
-<tr class="memitem:a631499b482293a3ab6ad6398c812d2d7" id="r_a631499b482293a3ab6ad6398c812d2d7"><td class="memItemLeft" align="right" valign="top">time_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a631499b482293a3ab6ad6398c812d2d7">requestedTimestamp</a></td></tr>
-<tr class="memitem:ad630b0e77eb9e5d179e836414a157d6b" id="r_ad630b0e77eb9e5d179e836414a157d6b"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad630b0e77eb9e5d179e836414a157d6b">deliveredAmount</a></td></tr>
-<tr class="memitem:aba0082d40689c4c16d91cbe7dfd15c6b" id="r_aba0082d40689c4c16d91cbe7dfd15c6b"><td class="memItemLeft" align="right" valign="top">time_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aba0082d40689c4c16d91cbe7dfd15c6b">deliveredTimestamp</a></td></tr>
-<tr class="memitem:a443951e3027b0a5e3c49d357325038b9" id="r_a443951e3027b0a5e3c49d357325038b9"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a443951e3027b0a5e3c49d357325038b9">completed</a></td></tr>
+<tr class="memitem:a17e5d436c80a822a4854cab3d6fac452" id="r_a17e5d436c80a822a4854cab3d6fac452"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a17e5d436c80a822a4854cab3d6fac452">requestedAmount</a> {0.0f}</td></tr>
+<tr class="memitem:a631499b482293a3ab6ad6398c812d2d7" id="r_a631499b482293a3ab6ad6398c812d2d7"><td class="memItemLeft" align="right" valign="top">time_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a631499b482293a3ab6ad6398c812d2d7">requestedTimestamp</a> {0}</td></tr>
+<tr class="memitem:ad630b0e77eb9e5d179e836414a157d6b" id="r_ad630b0e77eb9e5d179e836414a157d6b"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad630b0e77eb9e5d179e836414a157d6b">deliveredAmount</a> {0.0f}</td></tr>
+<tr class="memitem:aba0082d40689c4c16d91cbe7dfd15c6b" id="r_aba0082d40689c4c16d91cbe7dfd15c6b"><td class="memItemLeft" align="right" valign="top">time_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aba0082d40689c4c16d91cbe7dfd15c6b">deliveredTimestamp</a> {0}</td></tr>
+<tr class="memitem:a443951e3027b0a5e3c49d357325038b9" id="r_a443951e3027b0a5e3c49d357325038b9"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a443951e3027b0a5e3c49d357325038b9">completed</a> {false}</td></tr>
+<tr class="memitem:a9623c6dc4b9d91a78b36750377e4ba93" id="r_a9623c6dc4b9d91a78b36750377e4ba93"><td class="memItemLeft" align="right" valign="top"><a class="el" href="SafetyTypes_8h.html#ad2f153c5045815d65de86d78378488b4">DeliveryKind</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9623c6dc4b9d91a78b36750377e4ba93">kind</a> {<a class="el" href="SafetyTypes_8h.html#ad2f153c5045815d65de86d78378488b4aaae0d6e6de59c9db30421746bbd87831">DeliveryKind::BOLUS</a>}</td></tr>
 </table>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
 <a id="a443951e3027b0a5e3c49d357325038b9" name="a443951e3027b0a5e3c49d357325038b9"></a>
@@ -110,7 +111,7 @@ Public Attributes</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">bool BolusProgressUpdate::completed</td>
+          <td class="memname">bool BolusProgressUpdate::completed {false}</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -124,7 +125,7 @@ Public Attributes</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">float BolusProgressUpdate::deliveredAmount</td>
+          <td class="memname">float BolusProgressUpdate::deliveredAmount {0.0f}</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -138,7 +139,21 @@ Public Attributes</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">time_t BolusProgressUpdate::deliveredTimestamp</td>
+          <td class="memname">time_t BolusProgressUpdate::deliveredTimestamp {0}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a9623c6dc4b9d91a78b36750377e4ba93" name="a9623c6dc4b9d91a78b36750377e4ba93"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9623c6dc4b9d91a78b36750377e4ba93">&#9670;&#160;</a></span>kind</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="SafetyTypes_8h.html#ad2f153c5045815d65de86d78378488b4">DeliveryKind</a> BolusProgressUpdate::kind {<a class="el" href="SafetyTypes_8h.html#ad2f153c5045815d65de86d78378488b4aaae0d6e6de59c9db30421746bbd87831">DeliveryKind::BOLUS</a>}</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -152,7 +167,7 @@ Public Attributes</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">float BolusProgressUpdate::requestedAmount</td>
+          <td class="memname">float BolusProgressUpdate::requestedAmount {0.0f}</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -166,7 +181,7 @@ Public Attributes</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">time_t BolusProgressUpdate::requestedTimestamp</td>
+          <td class="memname">time_t BolusProgressUpdate::requestedTimestamp {0}</td>
         </tr>
       </table>
 </div><div class="memdoc">

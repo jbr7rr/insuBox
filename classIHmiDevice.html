@@ -118,6 +118,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a35418f609b548ab859024be1043b79cd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle changes in Bluetooth state.  <br /></td></tr>
 <tr class="memitem:af1da6385c51b0a74b0601585c89df59a" id="r_af1da6385c51b0a74b0601585c89df59a"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af1da6385c51b0a74b0601585c89df59a">onBolusProgressUpdate</a> (<a class="el" href="structBolusProgressUpdate.html">BolusProgressUpdate</a> &amp;update)=0</td></tr>
 <tr class="memdesc:af1da6385c51b0a74b0601585c89df59a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle updates to the bolus progress.  <br /></td></tr>
+<tr class="memitem:a38023432417d5ccd8cad2ccf86bb6f3d" id="r_a38023432417d5ccd8cad2ccf86bb6f3d"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a38023432417d5ccd8cad2ccf86bb6f3d">onStateUpdated</a> (const <a class="el" href="structHmiState.html">HmiState</a> &amp;state)=0</td></tr>
+<tr class="memdesc:a38023432417d5ccd8cad2ccf86bb6f3d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle a refreshed HMI view-model state snapshot.  <br /></td></tr>
 </table>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="aba5447a1fa26a32c38eb88af6e9d93b2" name="aba5447a1fa26a32c38eb88af6e9d93b2"></a>
@@ -276,6 +278,51 @@ Here is the caller graph for this function:</div>
 <map name="aclassIHmiDevice_a35418f609b548ab859024be1043b79cd_icgraph" id="aclassIHmiDevice_a35418f609b548ab859024be1043b79cd_icgraph">
 <area shape="rect" title="Handle changes in Bluetooth state." alt="" coords="230,5,428,50"/>
 <area shape="rect" href="classMockHmiDevice.html#a217343a100840665d282dced0bddd830" title=" " alt="" coords="5,5,182,50"/>
+<area shape="poly" title=" " alt="" coords="211,28,182,30,182,25,217,27"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="a38023432417d5ccd8cad2ccf86bb6f3d" name="a38023432417d5ccd8cad2ccf86bb6f3d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a38023432417d5ccd8cad2ccf86bb6f3d">&#9670;&#160;</a></span>onStateUpdated()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void IHmiDevice::onStateUpdated </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structHmiState.html">HmiState</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>state</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel pure-virtual">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Handle a refreshed HMI view-model state snapshot. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">state</td><td>Coherent snapshot of pump, power, alarm, Bluetooth, and AID display state. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p>Implemented in <a class="el" href="classVirtualHmiDevice.html#a482ee3e6645cd9941c8fbd0b36cb140c">VirtualHmiDevice</a>.</p>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classIHmiDevice_a38023432417d5ccd8cad2ccf86bb6f3d_icgraph.png" border="0" usemap="#aclassIHmiDevice_a38023432417d5ccd8cad2ccf86bb6f3d_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassIHmiDevice_a38023432417d5ccd8cad2ccf86bb6f3d_icgraph" id="aclassIHmiDevice_a38023432417d5ccd8cad2ccf86bb6f3d_icgraph">
+<area shape="rect" title="Handle a refreshed HMI view&#45;model state snapshot." alt="" coords="230,14,440,42"/>
+<area shape="rect" href="classMockHmiDevice.html#a1c42768b6ad1acc865709014ff3a0e39" title=" " alt="" coords="5,5,182,50"/>
 <area shape="poly" title=" " alt="" coords="211,28,182,30,182,25,217,27"/>
 </map>
 </div>

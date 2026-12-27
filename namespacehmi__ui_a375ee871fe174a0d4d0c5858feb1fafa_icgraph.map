@@ -1,0 +1,22 @@
+<map id="hmi_ui::colorViolet" name="hmi_ui::colorViolet">
+<area shape="rect" id="Node000001" title="High&#45;contrast light violet for focus borders, TBR rate, and bolus progress." alt="" coords="653,101,797,129"/>
+<area shape="rect" id="Node000002" href="$classhmi__ui_1_1MainScreen.html#a000e786186379ea7f50088c447533a02" title="Build the main screen widgets on parent." alt="" coords="5,12,155,56"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="694,91,654,64,604,40,545,25,484,15,422,10,361,8,248,13,156,23,154,19,247,8,361,3,423,4,485,10,547,20,606,35,657,60,699,92"/>
+<area shape="rect" id="Node000003" href="$namespacehmi__ui.html#ae3febeff7c5b84bcb54c2f6866f32f08" title="Style a home&#45;screen encoder action button with minimalist outline focus." alt="" coords="416,49,605,77"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="647,97,571,80,571,75,653,97"/>
+<area shape="rect" id="Node000007" href="$tst__MainScreenVfb_8cpp.html#a25ecb8656894307462f5e13cff9a97aa" title=" " alt="" coords="476,101,545,129"/>
+<area shape="poly" id="edge7_Node000001_Node000007" title=" " alt="" coords="635,116,546,118,545,113,641,115"/>
+<area shape="rect" id="Node000008" href="$classhmi__ui_1_1MainScreen.html#a518aab1e3a3ee9eeed554ae9dbe2d318" title=" " alt="" coords="206,180,364,224"/>
+<area shape="poly" id="edge8_Node000001_Node000008" title=" " alt="" coords="645,132,606,143,365,190,364,185,605,138,640,133"/>
+<area shape="rect" id="Node000009" href="$classhmi__ui_1_1MainScreen.html#aef6f7f71ea561ad09e655177d355ef3b" title=" " alt="" coords="436,204,585,248"/>
+<area shape="poly" id="edge10_Node000001_Node000009" title=" " alt="" coords="691,137,607,187,567,206,566,201,604,182,686,138"/>
+<area shape="rect" id="Node000004" href="$classhmi__ui_1_1MainScreen.html#a62ac6a9f741c81e6239db80219849dea" title=" " alt="" coords="211,41,360,86"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="398,64,361,66,360,61,403,63"/>
+<area shape="rect" id="Node000005" href="$classhmi__ui_1_1MainScreen.html#a51a2ddcde7ebbef06472d99f8488bd23" title=" " alt="" coords="203,110,368,155"/>
+<area shape="poly" id="edge5_Node000003_Node000005" title=" " alt="" coords="441,83,417,92,356,112,354,107,415,87,446,81"/>
+<area shape="poly" id="edge4_Node000004_Node000002" title=" " alt="" coords="193,52,156,47,154,42,198,49"/>
+<area shape="rect" id="Node000006" href="$classhmi__ui_1_1MainScreen.html#a149f08584fcc713ecd6b09ed2f021c05" title="Refresh all labels, colors, progress bars, plot points, and action buttons from state." alt="" coords="5,145,155,190"/>
+<area shape="poly" id="edge6_Node000005_Node000006" title=" " alt="" coords="185,150,156,157,154,152,190,148"/>
+<area shape="poly" id="edge9_Node000008_Node000006" title=" " alt="" coords="188,186,155,182,155,177,193,185"/>
+<area shape="poly" id="edge11_Node000009_Node000008" title=" " alt="" coords="418,216,365,213,365,208,423,216"/>
+</map>

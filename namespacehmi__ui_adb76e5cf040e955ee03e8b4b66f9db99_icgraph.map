@@ -1,0 +1,17 @@
+<map id="hmi_ui::fontXl" name="hmi_ui::fontXl">
+<area shape="rect" id="Node000001" title=" " alt="" coords="1003,99,1115,127"/>
+<area shape="rect" id="Node000002" href="$classhmi__ui_1_1MainScreen.html#a000e786186379ea7f50088c447533a02" title="Build the main screen widgets on parent." alt="" coords="805,5,954,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1013,92,954,65,930,53,931,48,956,60,1018,92"/>
+<area shape="rect" id="Node000003" href="$namespacehmi__ui.html#a4ad1089d695f1fea9e1cfb0c6332581a" title="Large glucose digits font." alt="" coords="804,74,955,102"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="985,103,955,101,955,96,991,103"/>
+<area shape="rect" id="Node000004" href="$classhmi__ui_1_1MainScreen.html#ad984beed484fa1bbd9b88c4cba217f17" title=" " alt="" coords="606,107,756,151"/>
+<area shape="poly" id="edge7_Node000001_Node000004" title=" " alt="" coords="985,116,756,129,756,123,990,116"/>
+<area shape="rect" id="Node000006" href="$classhmi__ui_1_1MainScreen.html#a518aab1e3a3ee9eeed554ae9dbe2d318" title=" " alt="" coords="203,137,361,182"/>
+<area shape="poly" id="edge8_Node000001_Node000006" title=" " alt="" coords="990,128,879,151,756,166,658,172,582,172,409,166,361,165,361,160,409,161,583,167,658,167,755,161,878,145,985,128"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="797,105,756,116,756,111,792,106"/>
+<area shape="rect" id="Node000005" href="$classhmi__ui_1_1MainScreen.html#a7f27c34338095c891ccaf095cecc8a72" title=" " alt="" coords="409,107,558,151"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="588,129,559,132,559,126,594,129"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="396,142,362,150,361,145,391,143"/>
+<area shape="rect" id="Node000007" href="$classhmi__ui_1_1MainScreen.html#a149f08584fcc713ecd6b09ed2f021c05" title="Refresh all labels, colors, progress bars, plot points, and action buttons from state." alt="" coords="5,137,155,182"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="184,160,155,162,155,157,190,159"/>
+</map>

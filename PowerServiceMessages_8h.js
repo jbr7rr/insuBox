@@ -1,6 +1,7 @@
 var PowerServiceMessages_8h =
 [
     [ "BatteryStatus", "structBatteryStatus.html", "structBatteryStatus" ],
+    [ "RequestPowerState", "structRequestPowerState.html", null ],
     [ "BatteryLevel", "PowerServiceMessages_8h.html#ab3f0d1aaa7bb41b5927daaafbcab4cc2", [
       [ "NORMAL", "PowerServiceMessages_8h.html#ab3f0d1aaa7bb41b5927daaafbcab4cc2a1e23852820b9154316c7c06e2b7ba051", null ],
       [ "LOW", "PowerServiceMessages_8h.html#ab3f0d1aaa7bb41b5927daaafbcab4cc2a41bc94cbd8eebea13ce0491b2ac11b88", null ],

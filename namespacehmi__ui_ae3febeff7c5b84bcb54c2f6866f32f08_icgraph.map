@@ -1,0 +1,11 @@
+<map id="hmi_ui::styleActionButton" name="hmi_ui::styleActionButton">
+<area shape="rect" id="Node000001" title="Style a home&#45;screen encoder action button with minimalist outline focus." alt="" coords="416,48,605,76"/>
+<area shape="rect" id="Node000002" href="$classhmi__ui_1_1MainScreen.html#a62ac6a9f741c81e6239db80219849dea" title=" " alt="" coords="211,5,360,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="399,46,361,42,361,37,404,45"/>
+<area shape="rect" id="Node000004" href="$classhmi__ui_1_1MainScreen.html#a51a2ddcde7ebbef06472d99f8488bd23" title=" " alt="" coords="203,75,368,119"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="404,79,369,87,368,82,399,79"/>
+<area shape="rect" id="Node000003" href="$classhmi__ui_1_1MainScreen.html#a000e786186379ea7f50088c447533a02" title="Build the main screen widgets on parent." alt="" coords="5,5,155,50"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="193,29,156,30,155,25,198,27"/>
+<area shape="rect" id="Node000005" href="$classhmi__ui_1_1MainScreen.html#a149f08584fcc713ecd6b09ed2f021c05" title="Refresh all labels, colors, progress bars, plot points, and action buttons from state." alt="" coords="5,75,155,119"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="184,97,155,100,155,94,190,97"/>
+</map>

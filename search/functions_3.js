@@ -17,6 +17,9 @@ var searchData=
   ['dispatchclocksyncevents_14',['dispatchClockSyncEvents',['../classPumpService.html#aa12f34b801be2f5a1b201163185138e7',1,'PumpService']]],
   ['dispatchcommand_15',['dispatchCommand',['../classPumpService.html#a3744b6282e97defd0583e63592afafc4',1,'PumpService']]],
   ['dispatchevent_16',['dispatchEvent',['../classShellService.html#a4dabb68f8fe85ab6e7cc0cbb353f9fe1',1,'ShellService']]],
-  ['drv8426edriver_17',['Drv8426eDriver',['../classDrv8426eDriver.html#a848178f72598a079f5dd3d68688dc54a',1,'Drv8426eDriver']]],
-  ['drv8428driver_18',['Drv8428Driver',['../classDrv8428Driver.html#a341b957332488f3b3b9cee9bba051f8d',1,'Drv8428Driver']]]
+  ['drawautoloop_17',['drawAutoLoop',['../classhmi__ui_1_1MainScreen.html#adcb623ef9c4b278c16957047b5eb798c',1,'hmi_ui::MainScreen']]],
+  ['drawinsulinicons_18',['drawInsulinIcons',['../classhmi__ui_1_1MainScreen.html#a0a09df8c217a69bf8a1ff738977bc969',1,'hmi_ui::MainScreen']]],
+  ['drawtrend_19',['drawTrend',['../classhmi__ui_1_1MainScreen.html#ac2bbf3f16cc4a63d95098063f27cfb02',1,'hmi_ui::MainScreen']]],
+  ['drv8426edriver_20',['Drv8426eDriver',['../classDrv8426eDriver.html#a848178f72598a079f5dd3d68688dc54a',1,'Drv8426eDriver']]],
+  ['drv8428driver_21',['Drv8428Driver',['../classDrv8428Driver.html#a341b957332488f3b3b9cee9bba051f8d',1,'Drv8428Driver']]]
 ];
