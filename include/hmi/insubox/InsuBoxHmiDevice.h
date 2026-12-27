@@ -96,6 +96,7 @@ private:
     uint32_t mLastHandledCanceledBolusSeq{0U};
     float mPendingBolusUnits{0.0f};
     SafetyLimits mPendingSafetyLimits{};
+    SafetyLimits mPendingSafetyLimitsBaseline{};
     std::array<AnnunciationType, HmiState::MAX_ACTIVE_ANNUNCIATIONS> mMenuAlarmTypes{};
 
     IHmiCallback &mHmiCallback;

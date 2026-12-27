@@ -266,6 +266,19 @@ void InsuBoxHmiDevice::onStateUpdated(const HmiState &state)
     {
         mSettingsScreen.updateState(mState, mAlarmOverlay.isOpen());
     }
+    else if (mSafetyLimitsScreen.isCreated())
+    {
+        mSafetyLimitsScreen.onStateUpdated(mState, mAlarmOverlay.isOpen());
+    }
+    else if (mHoldConfirmScreen.isCreated() && mPendingConfirmKind == PendingConfirmKind::SAFETY_LIMITS)
+    {
+        if (!mState.hasTherapySnapshot || !mState.pump.safetyLimits.isValid() ||
+            !hmi_ui::SafetyLimitsScreen::limitsEqual(mState.pump.safetyLimits, mPendingSafetyLimitsBaseline))
+        {
+            mHoldConfirmScreen.cancelHold();
+            showSafetyLimitsScreen();
+        }
+    }
     refreshNotifications();
 }
 
@@ -911,9 +924,15 @@ void InsuBoxHmiDevice::showSafetyLimitsScreen()
 
 void InsuBoxHmiDevice::showSafetyLimitsHoldConfirmScreen(const SafetyLimits &limits)
 {
+    if (!mState.hasTherapySnapshot || !mState.pump.safetyLimits.isValid())
+    {
+        showSafetyLimitsScreen();
+        return;
+    }
     clearActiveScreen();
     mPendingConfirmKind = PendingConfirmKind::SAFETY_LIMITS;
     mPendingSafetyLimits = limits;
+    mPendingSafetyLimitsBaseline = mState.pump.safetyLimits;
 
     char subtitleBuf[48];
     snprintf(subtitleBuf, sizeof(subtitleBuf), "%s B:%.1f R:%.1f 1h:%.1f",

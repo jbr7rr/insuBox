@@ -700,6 +700,13 @@ namespace hmi_ui
             lv_label_set_text(mDfuStatusDetail, "Checking USB-C & pump");
             lv_obj_set_hidden(mDfuRetryBtn, true);
         }
+        else if (mState.updateModeActive && mState.updateModeRejected)
+        {
+            lv_label_set_text(mDfuStatusTitle, "USB Stop Failed");
+            lv_obj_set_style_text_color(mDfuStatusTitle, colorRed(), LV_PART_MAIN);
+            lv_label_set_text(mDfuStatusDetail, "DFU may still be active");
+            lv_obj_set_hidden(mDfuRetryBtn, true);
+        }
         else if (mState.updateModeActive)
         {
             lv_label_set_text(mDfuStatusTitle, "USB Update Ready");

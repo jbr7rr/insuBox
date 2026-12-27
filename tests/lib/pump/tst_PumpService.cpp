@@ -1916,3 +1916,71 @@ TEST_F(PumpServiceTest, UsbAttachStopsActiveBolusImmediatelyEvenWhenWorkerStalle
     EXPECT_EQ(stopCallsAtAttach, 1);
     EXPECT_EQ(stopCalls, 1);
 }
+
+TEST_F(PumpServiceTest, SafetyLimitsUpdateRejectedWhileBolusInFlight)
+{
+    // Arrange — start a 10 U bolus under Adult limits
+    makePumpReady(150.0f);
+    EXPECT_CALL(mMockDevice, onBolusRequest(10.0f, mClock.now())).Times(1);
+    dispatchAndFlush(BolusRequest{10.0f, mClock.now()});
+    ASSERT_EQ(mService.getSafetySupervisor().getActiveMode(), PumpActiveMode::DELIVERING_BOLUS);
+
+    std::vector<SafetyRejectionEvent> rejections;
+    mDispatcher.subscribe<SafetyRejectionEvent>([&](const SafetyRejectionEvent &ev) { rejections.push_back(ev); });
+
+    // Act — attempt to switch to Child limits (3 U single, 5 U hourly) while bolus is in flight
+    SafetyLimits child = SafetyLimits::defaultsFor(PatientType::CHILD);
+    dispatchAndFlush(SafetyLimitsUpdate{child});
+
+    // Assert — rejected with PUMP_BUSY and Adult limits remain intact
+    ASSERT_EQ(rejections.size(), 1U);
+    EXPECT_EQ(rejections[0].reason, SafetyRejectReason::PUMP_BUSY);
+    EXPECT_EQ(mService.getSafetySupervisor().getLimits().patientType, PatientType::ADULT);
+    EXPECT_FLOAT_EQ(mService.getSafetySupervisor().getLimits().maxSingleBolusUnits, 15.0f);
+}
+
+TEST_F(PumpServiceTest, RequestPumpStateReconcilesClockJumpImmediately)
+{
+    // Arrange — record a 3 U delivery and start an active TBR
+    makePumpReady(150.0f);
+    const time_t t0 = mClock.now();
+    EXPECT_CALL(mMockDevice, onBolusRequest(3.0f, t0)).Times(1);
+    dispatchAndFlush(BolusRequest{3.0f, t0});
+    mService.emitBolusProgress(BolusProgressUpdate{3.0f, t0, 3.0f, t0, true, DeliveryKind::BOLUS});
+    mService.flushCommands();
+
+    dispatchAndFlush(TempBasalRequest{1.5f, 60U, t0});
+
+    std::vector<PumpTherapySnapshot> snapshots;
+    std::vector<PumpAnnunciationStatus> annunciations;
+    mDispatcher.subscribe<PumpTherapySnapshot>([&](const PumpTherapySnapshot &snap) { snapshots.push_back(snap); });
+    mDispatcher.subscribe<PumpAnnunciationStatus>(
+        [&](const PumpAnnunciationStatus &ann) { annunciations.push_back(ann); });
+
+    // Act — jump wall clock +2h without advancing uptime, then dispatch RequestPumpState
+    mClock.jumpWallClock(7200);
+    dispatchAndFlush(RequestPumpState{});
+
+    // Assert — snapshot immediately reflects shifted 3 U 1h total, latched jump, and canceled TBR
+    ASSERT_FALSE(snapshots.empty());
+    const PumpTherapySnapshot &snap = snapshots.back();
+    EXPECT_TRUE(snap.clockJumpLatched);
+    EXPECT_FALSE(snap.activeTbr.active);
+    EXPECT_NEAR(snap.deliveredLastHourUnits, 3.0f, 1e-2f);
+
+    bool sawDateTimeIssue = false;
+    bool sawTbrCanceled = false;
+    for (const auto &ann : annunciations)
+    {
+        if (ann.annunciation == AnnunciationType::DATE_TIME_ISSUE && !ann.cancel)
+        {
+            sawDateTimeIssue = true;
+        }
+        if (ann.annunciation == AnnunciationType::TBR_OVER && !ann.cancel)
+        {
+            sawTbrCanceled = true;
+        }
+    }
+    EXPECT_TRUE(sawDateTimeIssue);
+    EXPECT_TRUE(sawTbrCanceled);
+}

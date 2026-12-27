@@ -110,17 +110,58 @@ namespace hmi_ui
         }
     }
 
+    bool SafetyLimitsScreen::limitsEqual(const SafetyLimits &a, const SafetyLimits &b)
+    {
+        constexpr float EPS = 0.01f;
+        return (a.patientType == b.patientType) && (std::fabs(a.maxSingleBolusUnits - b.maxSingleBolusUnits) <= EPS) &&
+               (std::fabs(a.maxBasalRateUph - b.maxBasalRateUph) <= EPS) &&
+               (std::fabs(a.maxHourlyDeliveryUnits - b.maxHourlyDeliveryUnits) <= EPS) &&
+               (std::fabs(a.lowReservoirWarningUnits - b.lowReservoirWarningUnits) <= EPS);
+    }
+
     void SafetyLimitsScreen::create(lv_obj_t *parent, const HmiState &state,
                                     const SafetyLimitsScreenCallbacks &callbacks)
     {
         ensureStyles();
         mParent = parent;
         mCallbacks = callbacks;
-        mOriginal =
-            (state.hasPumpState && state.pump.safetyLimits.isValid()) ? state.pump.safetyLimits : SafetyLimits{};
-        mDraft = mOriginal;
+        mPreserveModalFocus = false;
+        mHasBaseline = state.hasTherapySnapshot && state.pump.safetyLimits.isValid();
+        if (mHasBaseline)
+        {
+            mOriginal = state.pump.safetyLimits;
+            mDraft = mOriginal;
+        }
         mViewMode = ViewMode::OVERVIEW;
         rebuildView();
+    }
+
+    void SafetyLimitsScreen::onStateUpdated(const HmiState &state, bool preserveModalFocus)
+    {
+        mPreserveModalFocus = preserveModalFocus;
+        if (mRoot == nullptr)
+        {
+            return;
+        }
+        const bool snapshotValid = state.hasTherapySnapshot && state.pump.safetyLimits.isValid();
+        if (!snapshotValid)
+        {
+            if (mHasBaseline)
+            {
+                mHasBaseline = false;
+                mViewMode = ViewMode::OVERVIEW;
+                rebuildView();
+            }
+            return;
+        }
+        if (!mHasBaseline || !limitsEqual(mOriginal, state.pump.safetyLimits))
+        {
+            mHasBaseline = true;
+            mOriginal = state.pump.safetyLimits;
+            mDraft = mOriginal;
+            mViewMode = ViewMode::OVERVIEW;
+            rebuildView();
+        }
     }
 
     void SafetyLimitsScreen::reset()
@@ -129,16 +170,12 @@ namespace hmi_ui
         mRoot = nullptr;
         mSpinbox = nullptr;
         mPrimaryBtn = nullptr;
+        mHasBaseline = false;
     }
 
     bool SafetyLimitsScreen::isDirty() const
     {
-        constexpr float EPS = 0.01f;
-        return (mDraft.patientType != mOriginal.patientType) ||
-               (std::fabs(mDraft.maxSingleBolusUnits - mOriginal.maxSingleBolusUnits) > EPS) ||
-               (std::fabs(mDraft.maxBasalRateUph - mOriginal.maxBasalRateUph) > EPS) ||
-               (std::fabs(mDraft.maxHourlyDeliveryUnits - mOriginal.maxHourlyDeliveryUnits) > EPS) ||
-               (std::fabs(mDraft.lowReservoirWarningUnits - mOriginal.lowReservoirWarningUnits) > EPS);
+        return mHasBaseline && !limitsEqual(mDraft, mOriginal);
     }
 
     void SafetyLimitsScreen::applyPatientType(PatientType newType)
@@ -209,9 +246,15 @@ namespace hmi_ui
         mSpinbox = nullptr;
         mPrimaryBtn = nullptr;
 
-        if (lv_group_get_default() != nullptr)
+        if (!mPreserveModalFocus && lv_group_get_default() != nullptr)
         {
             lv_group_set_editing(lv_group_get_default(), false);
+        }
+
+        if (!mHasBaseline)
+        {
+            buildUnavailableView();
+            return;
         }
 
         switch (mViewMode)
@@ -282,6 +325,35 @@ namespace hmi_ui
 
         lv_obj_add_event_cb(btn, clickCb, LV_EVENT_CLICKED, this);
         return btn;
+    }
+
+    void SafetyLimitsScreen::buildUnavailableView()
+    {
+        lv_obj_t *backBtn = createHeader("Safety Limits", [](lv_event_t *e) {
+            auto *self = static_cast<SafetyLimitsScreen *>(lv_event_get_user_data(e));
+            if (self != nullptr && self->mCallbacks.onClose != nullptr)
+            {
+                self->mCallbacks.onClose(self->mCallbacks.userData);
+            }
+        });
+
+        lv_obj_t *title = lv_label_create(mRoot);
+        lv_label_set_text(title, "Limits Unavailable");
+        lv_obj_set_style_text_font(title, fontSm(), LV_PART_MAIN);
+        lv_obj_set_style_text_color(title, colorAmber(), LV_PART_MAIN);
+        lv_obj_set_style_pad_hor(title, 6, LV_PART_MAIN);
+
+        lv_obj_t *detail = lv_label_create(mRoot);
+        lv_label_set_text(detail, "Waiting for pump state...");
+        lv_obj_set_style_text_font(detail, fontXs(), LV_PART_MAIN);
+        lv_obj_set_style_text_color(detail, colorTextMuted(), LV_PART_MAIN);
+        lv_obj_set_style_pad_hor(detail, 6, LV_PART_MAIN);
+
+        mPrimaryBtn = backBtn;
+        if (!mPreserveModalFocus && backBtn != nullptr)
+        {
+            lv_group_focus_obj(backBtn);
+        }
     }
 
     void SafetyLimitsScreen::buildOverview()

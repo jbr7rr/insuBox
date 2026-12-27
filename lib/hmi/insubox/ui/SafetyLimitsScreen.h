@@ -56,6 +56,14 @@ namespace hmi_ui
         void create(lv_obj_t *parent, const HmiState &state, const SafetyLimitsScreenCallbacks &callbacks);
 
         /**
+         * @brief Refresh baseline limits if pump state arrives or changes externally, invalidating stale drafts.
+         *
+         * @param state Updated HMI state snapshot.
+         * @param preserveModalFocus True when a modal overlay owns input focus above this screen.
+         */
+        void onStateUpdated(const HmiState &state, bool preserveModalFocus = false);
+
+        /**
          * @brief Clear internal widget pointers before the parent screen is cleaned.
          */
         void reset();
@@ -96,6 +104,25 @@ namespace hmi_ui
          * @return True if modified, false otherwise.
          */
         bool isDirty() const;
+
+        /**
+         * @brief Return whether a valid therapy snapshot baseline has been loaded.
+         *
+         * @return True if editing is enabled against live pump limits, false otherwise.
+         */
+        bool hasBaseline() const
+        {
+            return mHasBaseline;
+        }
+
+        /**
+         * @brief Compare two `SafetyLimits` structs for equality of user-editable safety fields.
+         *
+         * @param a First limits struct.
+         * @param b Second limits struct.
+         * @return True if patient type and all editable thresholds match, false otherwise.
+         */
+        static bool limitsEqual(const SafetyLimits &a, const SafetyLimits &b);
 
         /**
          * @brief Format a short display name for a `PatientType`.
@@ -146,8 +173,11 @@ namespace hmi_ui
         SafetyLimitsScreenCallbacks mCallbacks{};
         ViewMode mViewMode{ViewMode::OVERVIEW};
         LimitField mEditingField{LimitField::MAX_BOLUS};
+        bool mHasBaseline{false};
+        bool mPreserveModalFocus{false};
 
         void rebuildView();
+        void buildUnavailableView();
         void buildOverview();
         void buildPatientTypeView();
         void buildEditLimitView();

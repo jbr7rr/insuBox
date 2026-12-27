@@ -104,6 +104,7 @@ namespace
     {
         HmiState st{};
         st.hasPumpState = true;
+        st.hasTherapySnapshot = true;
         st.pump.activeMode = PumpActiveMode::IDLE;
         st.pump.reservoirAttached = true;
         st.pump.reservoirLevelKnown = true;
@@ -221,6 +222,29 @@ TEST(SettingsLimitsUxVfbTest, SafetyLimitsRaisingTierRequestsHoldToConfirm)
     EXPECT_EQ(ctx.holdConfirmCount, 1);
     EXPECT_EQ(ctx.requested.patientType, PatientType::INSULIN_RESISTANT);
 
+    // Act — external pump snapshot updates baseline limits while draft is dirty -> invalidates draft
+    HmiState updated = makePr4State();
+    updated.pump.safetyLimits = SafetyLimits::defaultsFor(PatientType::CHILD);
+    screen.onStateUpdated(updated, false);
+    EXPECT_TRUE(screen.hasBaseline());
+    EXPECT_FALSE(screen.isDirty());
+    EXPECT_EQ(screen.draft().patientType, PatientType::CHILD);
+
+    screen.reset();
+
+    // Act — opening without a full therapy snapshot (even with partial PumpStatus) blocks editing
+    HmiState partial{};
+    partial.hasPumpState = true;
+    partial.hasTherapySnapshot = false;
+    int closeCount = 0;
+    cb.onClose = [](void *u) { ++(*static_cast<int *>(u)); };
+    cb.userData = &closeCount;
+    screen.create(lv_screen_active(), partial, cb);
+    EXPECT_FALSE(screen.hasBaseline());
+    EXPECT_FALSE(screen.isDirty());
+    input.clickEnter(); // Back button focused -> closes without editing/saving
+    EXPECT_EQ(closeCount, 1);
+
     screen.reset();
     input.cleanup();
 }
@@ -330,6 +354,13 @@ TEST(SettingsLimitsUxVfbTest, SettingsDateTimeConversionAndClickThrough)
     screen.updateState(st, true);
     EXPECT_EQ(lv_obj_get_index(screen.root()), screenIdxBefore);
     EXPECT_LT(lv_obj_get_index(screen.root()), static_cast<int32_t>(lv_obj_get_child_count(lv_screen_active())) - 1);
+
+    // Combined {active=true, rejected=true} shutdown-failure state must also render cleanly without clobbering overlay
+    st.updateModeActive = true;
+    st.updateModeRejected = true;
+    st.updateModeSequence = 3U;
+    screen.updateState(st, true);
+    EXPECT_EQ(lv_obj_get_index(screen.root()), screenIdxBefore);
 
     overlay.close();
     screen.reset();
@@ -559,6 +590,27 @@ TEST(SettingsLimitsUxVfbTest, RenderPr4ContactSheetFrames)
         dfuRej.updateModeSequence = 1U;
         screen.updateState(dfuRej, false);
         renderPr4ScreenToPpm("10_settings_usb_dfu_rejected");
+        EXPECT_GT(countNonBlackPr4Pixels(), 500U);
+        screen.reset();
+        input.cleanup();
+    }
+
+    // 11. USB Update Mode — Stop Failed ({active=true, rejected=true})
+    {
+        ensureLvglInitialized();
+        input.init(lv_group_get_default());
+        HmiState dfuStopFail = st;
+        dfuStopFail.pump.usbConnected = true;
+        hmi_ui::SettingsScreen screen{};
+        screen.create(lv_screen_active(), dfuStopFail, 1767268800, {});
+        input.pressDown();
+        input.clickEnter(); // USB_DFU_CONFIRM
+        input.clickEnter(); // Enter DFU -> USB_DFU_STATUS
+        dfuStopFail.updateModeActive = true;
+        dfuStopFail.updateModeRejected = true;
+        dfuStopFail.updateModeSequence = 1U;
+        screen.updateState(dfuStopFail, false);
+        renderPr4ScreenToPpm("11_settings_usb_dfu_stop_failed");
         EXPECT_GT(countNonBlackPr4Pixels(), 500U);
         screen.reset();
         input.cleanup();

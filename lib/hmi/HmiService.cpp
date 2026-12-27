@@ -169,6 +169,7 @@ void HmiService::subscribeEvents()
         {
             utils::lock_guard lock(mStateMutex);
             mState.hasPumpState = true;
+            mState.hasTherapySnapshot = true;
             mState.pump = snapshot;
             mState.reconcilePumpState();
         }

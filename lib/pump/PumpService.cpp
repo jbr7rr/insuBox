@@ -188,9 +188,16 @@ void PumpService::dispatchCommand(const ServiceCommand &cmd)
     case CommandType::STORAGE_FAULT_RESET:
         handleStorageFaultReset();
         break;
-    case CommandType::STATE_SNAPSHOT_REQUEST:
+    case CommandType::STATE_SNAPSHOT_REQUEST: {
+        ClockSyncSideEffects clockSync{};
+        {
+            utils::lock_guard lock(mMutex);
+            clockSync = syncPumpClockLocked(mClock.now());
+        }
+        dispatchClockSyncEvents(clockSync, true);
         publishTherapySnapshot();
         break;
+    }
     case CommandType::ALARM_ACK:
         handleAlarmAcknowledge(cmd.payload.alarmAck);
         break;
@@ -807,7 +814,12 @@ void PumpService::handleSafetyLimitsUpdate(const SafetyLimitsUpdate &update)
     bool clampedActiveBasal = false;
     {
         utils::lock_guard lock(mMutex);
-        if (!update.limits.isValid())
+        const PumpActiveMode activeMode = mSafetySupervisor.getActiveMode();
+        if (activeMode != PumpActiveMode::IDLE && activeMode != PumpActiveMode::FAULT_LOCKOUT)
+        {
+            decision = SafetyDecision{false, SafetyRejectReason::PUMP_BUSY, std::nullopt};
+        }
+        else if (!update.limits.isValid())
         {
             decision = SafetyDecision{false, SafetyRejectReason::INVALID_INPUT, std::nullopt};
         }

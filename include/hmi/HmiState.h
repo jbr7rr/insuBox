@@ -70,6 +70,7 @@ struct HmiState
     static constexpr size_t MAX_ACTIVE_ANNUNCIATIONS = 8U;
 
     bool hasPumpState{false};
+    bool hasTherapySnapshot{false};
     PumpTherapySnapshot pump{};
 
     bool hasBatteryState{false};
