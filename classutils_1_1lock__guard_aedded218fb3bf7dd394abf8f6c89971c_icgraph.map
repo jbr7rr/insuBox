@@ -1,0 +1,11 @@
+<map id="utils::lock_guard::lock_guard" name="utils::lock_guard::lock_guard">
+<area shape="rect" id="Node000001" title="Acquire the mutex on construction." alt="" coords="190,109,326,154"/>
+<area shape="rect" id="Node000002" href="$classutils_1_1lock__guard.html#af3c617dabf8a973718352d540022927f" title=" " alt="" coords="5,5,142,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="205,102,140,65,120,53,120,48,143,60,210,100"/>
+<area shape="rect" id="Node000003" href="$classutils_1_1lock__guard.html#a74dd7d66687de9714c461c68e0c6caa9" title=" " alt="" coords="5,75,142,119"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="172,117,143,112,142,107,177,115"/>
+<area shape="rect" id="Node000004" href="$classutils_1_1lock__guard.html#ac0d02efb317f55faa1fb5c4f81755db1" title=" " alt="" coords="5,144,142,189"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="172,149,143,156,141,151,177,146"/>
+<area shape="rect" id="Node000005" href="$classutils_1_1lock__guard.html#a56a6a26a44d005752a96c10d1673c097" title=" " alt="" coords="5,213,142,258"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="210,161,143,203,121,215,119,210,140,199,205,163"/>
+</map>

@@ -1,13 +1,13 @@
 <map id="include/power/PowerService.h" name="include/power/PowerService.h">
-<area shape="rect" id="Node000001" title=" " alt="" coords="574,5,791,33"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="601,5,818,33"/>
 <area shape="rect" id="Node000002" href="$EventDispatcher_8h.html" title=" " alt="" coords="277,81,464,109"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="624,35,442,79,441,74,629,33"/>
-<area shape="rect" id="Node000009" href="$IPowerDevice_8h.html" title=" " alt="" coords="540,81,706,109"/>
-<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="674,32,645,71,641,67,670,35"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="646,35,447,80,446,75,651,33"/>
+<area shape="rect" id="Node000009" href="$IPowerDevice_8h.html" title=" " alt="" coords="566,81,732,109"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="701,32,671,71,668,67,696,35"/>
 <area shape="rect" id="Node000010" href="$PowerServiceMessages_8h.html" title=" " alt="" coords="628,157,858,184"/>
-<area shape="poly" id="edge11_Node000001_Node000010" title=" " alt="" coords="692,31,720,80,739,143,734,141,715,82,690,36"/>
-<area shape="rect" id="Node000012" title=" " alt="" coords="781,81,902,109"/>
-<area shape="poly" id="edge12_Node000001_Node000012" title=" " alt="" coords="711,31,802,74,797,74,711,36"/>
+<area shape="poly" id="edge11_Node000001_Node000010" title=" " alt="" coords="720,31,736,54,747,80,751,112,749,143,745,140,745,112,741,82,731,56,719,36"/>
+<area shape="rect" id="Node000012" href="$mutex_8h.html" title=" " alt="" coords="861,81,968,109"/>
+<area shape="poly" id="edge12_Node000001_Node000012" title=" " alt="" coords="746,31,866,75,861,75,746,36"/>
 <area shape="rect" id="Node000003" title=" " alt="" coords="5,157,75,184"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="304,112,90,159,89,154,305,107"/>
 <area shape="rect" id="Node000004" title=" " alt="" coords="98,157,184,184"/>
@@ -20,7 +20,9 @@
 <area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="392,107,456,148,451,148,391,112"/>
 <area shape="rect" id="Node000008" title=" " alt="" coords="541,157,603,184"/>
 <area shape="poly" id="edge7_Node000002_Node000008" title=" " alt="" coords="407,107,529,152,524,153,406,112"/>
-<area shape="poly" id="edge9_Node000009_Node000010" title=" " alt="" coords="645,107,711,149,706,148,644,112"/>
+<area shape="poly" id="edge9_Node000009_Node000010" title=" " alt="" coords="667,107,717,148,712,147,665,112"/>
 <area shape="rect" id="Node000011" title=" " alt="" coords="710,232,775,260"/>
 <area shape="poly" id="edge10_Node000010_Node000011" title=" " alt="" coords="745,183,745,218,741,215,741,187"/>
+<area shape="rect" id="Node000013" title=" " alt="" coords="882,157,1003,184"/>
+<area shape="poly" id="edge13_Node000012_Node000013" title=" " alt="" coords="921,107,935,143,930,141,918,111"/>
 </map>

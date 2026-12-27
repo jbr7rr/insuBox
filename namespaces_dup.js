@@ -25,5 +25,6 @@ var namespaces_dup =
       [ "MICRO_GAUSS_PER_GAUSS", "namespacePosSensorMath.html#ad021d22fc8749049bbc68591e61fbdf1", null ],
       [ "SCALED_MAX", "namespacePosSensorMath.html#ab9ca15322d1a70c4d45fda0b352faebd", null ],
       [ "SOFT_NORM_RADIUS_GAUSS", "namespacePosSensorMath.html#a723a19f3725dd058a6e4aa17751cc111", null ]
-    ] ]
+    ] ],
+    [ "utils", "namespaceutils.html", "namespaceutils" ]
 ];

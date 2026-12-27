@@ -11,7 +11,7 @@ var searchData=
   ['endtimestamp_8',['endTimestamp',['../structTempBasalRate.html#a0d2c07af718f5d7ac9216cfb30768fd3',1,'TempBasalRate']]],
   ['enforcemaxbasalrate_9',['enforceMaxBasalRate',['../classBasalScheduler.html#a8657e8f99f65ec930fc8e7de392b78f6',1,'BasalScheduler']]],
   ['enpin_10',['enPin',['../structDrv8428Config.html#ad3f71b80dbe2eadd48d6dd0e12336037',1,'Drv8428Config']]],
-  ['enqueuecommand_11',['enqueueCommand',['../classPumpService.html#a9c18b4e0e4054c607fec8bd91bcfd577',1,'PumpService']]],
+  ['enqueuecommand_11',['enqueueCommand',['../classPumpService.html#a9c18b4e0e4054c607fec8bd91bcfd577',1,'PumpService::enqueueCommand(const ServiceCommand &amp;cmd)'],['../classPumpService.html#ae594dd3605d75ac43b8664394437c7f3',1,'PumpService::enqueueCommand(CommandType type)']]],
   ['enum_20hamming_20coded_12',['Enum Hamming coded',['../md_doc_2ble__interface__spec.html#aid-state-enum-hamming-coded',1,'AID State Enum (Hamming-coded)'],['../md_doc_2ble__interface__spec.html#algorithm-mode-enum-hamming-coded',1,'Algorithm Mode Enum (Hamming-coded)']]],
   ['estimatesocpercent_13',['estimateSocPercent',['../classInsuBoxPowerDevice.html#a3fde749647b5c86a94706a5c8d8b4b3f',1,'InsuBoxPowerDevice']]],
   ['evaluatebasalmicrobolus_14',['evaluateBasalMicroBolus',['../classSafetySupervisor.html#a318615cdfbc5b7e0a0f468b726276c4a',1,'SafetySupervisor']]],

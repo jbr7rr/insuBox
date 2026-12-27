@@ -14,8 +14,9 @@ var searchData=
   ['disconnected_11',['disconnected',['../classBLEComm.html#a6c6d0a936666548ec44440cc561f3854',1,'BLEComm']]],
   ['discover_12',['discover',['../classBLEComm.html#a591a026d61b1c3d9fb83e4d9e4da5de2',1,'BLEComm']]],
   ['dispatch_13',['dispatch',['../classEventDispatcher.html#a5dbb702e712e7c1ae0e6b8d381061052',1,'EventDispatcher']]],
-  ['dispatchcommand_14',['dispatchCommand',['../classPumpService.html#a3744b6282e97defd0583e63592afafc4',1,'PumpService']]],
-  ['dispatchevent_15',['dispatchEvent',['../classShellService.html#a4dabb68f8fe85ab6e7cc0cbb353f9fe1',1,'ShellService']]],
-  ['drv8426edriver_16',['Drv8426eDriver',['../classDrv8426eDriver.html#a848178f72598a079f5dd3d68688dc54a',1,'Drv8426eDriver']]],
-  ['drv8428driver_17',['Drv8428Driver',['../classDrv8428Driver.html#a341b957332488f3b3b9cee9bba051f8d',1,'Drv8428Driver']]]
+  ['dispatchclocksyncevents_14',['dispatchClockSyncEvents',['../classPumpService.html#aa12f34b801be2f5a1b201163185138e7',1,'PumpService']]],
+  ['dispatchcommand_15',['dispatchCommand',['../classPumpService.html#a3744b6282e97defd0583e63592afafc4',1,'PumpService']]],
+  ['dispatchevent_16',['dispatchEvent',['../classShellService.html#a4dabb68f8fe85ab6e7cc0cbb353f9fe1',1,'ShellService']]],
+  ['drv8426edriver_17',['Drv8426eDriver',['../classDrv8426eDriver.html#a848178f72598a079f5dd3d68688dc54a',1,'Drv8426eDriver']]],
+  ['drv8428driver_18',['Drv8428Driver',['../classDrv8428Driver.html#a341b957332488f3b3b9cee9bba051f8d',1,'Drv8428Driver']]]
 ];

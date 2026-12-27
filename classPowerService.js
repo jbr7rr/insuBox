@@ -14,5 +14,5 @@ var classPowerService =
     [ "mInitialized", "classPowerService.html#abead7f00abda52e13be52999d7e78599", null ],
     [ "mLastStatus", "classPowerService.html#a5d8173cd6023a003730fceb133721506", null ],
     [ "mLowAnnunciationActive", "classPowerService.html#ad9a930f443646b5ad2b33443087a1466", null ],
-    [ "mMutex", "classPowerService.html#a731adf240f0d2c877fcb7956c4c9b55b", null ]
+    [ "mMutex", "classPowerService.html#a2bb7582a0ff47b2a9ac0ae70c58757a0", null ]
 ];

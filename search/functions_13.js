@@ -6,5 +6,6 @@ var searchData=
   ['tick_3',['tick',['../classBasalScheduler.html#a149f11f44108889d31bef77a086e77f6',1,'BasalScheduler']]],
   ['tickbasal_4',['tickBasal',['../classPumpService.html#a76108da5010037e9ae0a1e1971024604',1,'PumpService']]],
   ['tofloat_5',['toFloat',['../classSFloat.html#aad591505d3484678c81f80b817ef77d6',1,'SFloat']]],
-  ['transformgausstoscaled_6',['transformGaussToScaled',['../namespacePosSensorMath.html#a29e7e140cdfae7abc464fa3041b0ca12',1,'PosSensorMath']]]
+  ['transformgausstoscaled_6',['transformGaussToScaled',['../namespacePosSensorMath.html#a29e7e140cdfae7abc464fa3041b0ca12',1,'PosSensorMath']]],
+  ['try_5flock_7',['try_lock',['../classutils_1_1mutex.html#ab4fa21b0f612aeadbc04309309332fd1',1,'utils::mutex']]]
 ];

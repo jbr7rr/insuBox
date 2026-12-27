@@ -37,7 +37,7 @@ var searchData=
   ['operationalstate_34',['OperationalState',['../IdsEnums_8h.html#a450fa252027a1c5239a242d66770f581',1,'IdsEnums.h']]],
   ['operationalstate_35',['operationalState',['../structInsulinDeliveryDevice_1_1IddStatusChar.html#aea83786b54bb083925398d73fca1d9b6',1,'InsulinDeliveryDevice::IddStatusChar::operationalState'],['../structPumpStatus.html#a90c165dc4497c9e4f6323ae79c3c0e69',1,'PumpStatus::operationalState']]],
   ['operator_28_29_36',['operator()',['../structBLEComm_1_1CompareBtAddr.html#aa6d612cc6f15bf1160adafb1eee9e7be',1,'BLEComm::CompareBtAddr']]],
-  ['operator_3d_37',['operator=',['../classMutexGuard.html#ab765802895855d9280680e45a3d67173',1,'MutexGuard::operator=(const MutexGuard &amp;)=delete'],['../classMutexGuard.html#a1e63aa805df533168a2e0883c29d3616',1,'MutexGuard::operator=(MutexGuard &amp;&amp;)=delete']]],
+  ['operator_3d_37',['operator=',['../classutils_1_1mutex.html#adc547a040b931337e12af57c0bf6e469',1,'utils::mutex::operator=(const mutex &amp;)=delete'],['../classutils_1_1mutex.html#aaf1bb0807593cc148d13d3f7e2ef9525',1,'utils::mutex::operator=(mutex &amp;&amp;)=delete'],['../classutils_1_1lock__guard.html#ac0d02efb317f55faa1fb5c4f81755db1',1,'utils::lock_guard::operator=(const lock_guard &amp;)=delete'],['../classutils_1_1lock__guard.html#a56a6a26a44d005752a96c10d1673c097',1,'utils::lock_guard::operator=(lock_guard &amp;&amp;)=delete']]],
   ['overview_20design_20principles_38',['1. Overview &amp;amp; Design Principles',['../md_doc_2ble__interface__spec.html#autotoc_md1-overview--design-principles',1,'']]],
   ['overview_20status_39',['3. Subsystem Overview &amp;amp; Status',['../md_doc_2architecture.html#autotoc_md3-subsystem-overview--status',1,'']]]
 ];

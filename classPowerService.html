@@ -111,15 +111,17 @@ Collaboration diagram for PowerService:</div>
 <div class="dyncontent">
 <div class="center"><img src="classPowerService__coll__graph.png" border="0" usemap="#aPowerService_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="aPowerService_coll__map" id="aPowerService_coll__map">
-<area shape="rect" title="Event&#45;driven service coordinating battery status, annunciations, and USB wear&#45;interlock." alt="" coords="233,106,342,134"/>
+<area shape="rect" title="Event&#45;driven service coordinating battery status, annunciations, and USB wear&#45;interlock." alt="" coords="305,106,414,134"/>
 <area shape="rect" href="classIPowerCallback.html" title="Callback interface invoked by an IPowerDevice whenever updated battery/charger/USB status is availabl..." alt="" coords="5,5,127,33"/>
-<area shape="poly" title=" " alt="" coords="110,37,260,104,256,107,109,42"/>
+<area shape="poly" title=" " alt="" coords="114,36,235,79,314,105,309,106,233,85,113,42"/>
 <area shape="rect" href="classEventDispatcher.html" title="Peer&#45;to&#45;peer typed event bus for inter&#45;service coordination." alt="" coords="151,5,280,33"/>
-<area shape="poly" title=" " alt="" coords="224,46,241,80,268,106,262,105,237,84,221,50"/>
+<area shape="poly" title=" " alt="" coords="231,44,247,63,265,80,287,93,312,106,307,105,284,98,261,84,243,67,230,49"/>
 <area shape="rect" href="classIPowerDevice.html" title="Hardware abstraction interface for battery, charger, and USB power monitoring." alt="" coords="304,5,414,33"/>
-<area shape="poly" title=" " alt="" coords="352,46,332,84,307,108,305,103,328,80,347,49"/>
-<area shape="rect" href="structBatteryStatus.html" title=" " alt="" coords="439,5,549,33"/>
-<area shape="poly" title=" " alt="" coords="472,43,446,66,417,84,380,100,343,110,342,105,378,94,414,80,443,62,467,45"/>
+<area shape="poly" title=" " alt="" coords="361,47,362,107,357,104,357,50"/>
+<area shape="rect" href="classutils_1_1mutex.html" title="C++ mutex wrapper around Zephyr k_mutex." alt="" coords="439,5,538,33"/>
+<area shape="poly" title=" " alt="" coords="472,44,433,84,392,108,390,103,430,80,467,46"/>
+<area shape="rect" href="structBatteryStatus.html" title=" " alt="" coords="563,5,673,33"/>
+<area shape="poly" title=" " alt="" coords="593,42,562,66,527,84,470,103,415,114,414,109,469,98,525,80,559,61,588,44"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
@@ -149,7 +151,7 @@ Static Private Member Functions</h2></td></tr>
 Private Attributes</h2></td></tr>
 <tr class="memitem:ad32870ca403581c89f680e810668ae14" id="r_ad32870ca403581c89f680e810668ae14"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classEventDispatcher.html">EventDispatcher</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad32870ca403581c89f680e810668ae14">mDispatcher</a></td></tr>
 <tr class="memitem:ad8bb01b372739b356bc5bcbf4fff3465" id="r_ad8bb01b372739b356bc5bcbf4fff3465"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classIPowerDevice.html">IPowerDevice</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad8bb01b372739b356bc5bcbf4fff3465">mDevice</a></td></tr>
-<tr class="memitem:a731adf240f0d2c877fcb7956c4c9b55b" id="r_a731adf240f0d2c877fcb7956c4c9b55b"><td class="memItemLeft" align="right" valign="top">struct k_mutex&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a731adf240f0d2c877fcb7956c4c9b55b">mMutex</a> = {}</td></tr>
+<tr class="memitem:a2bb7582a0ff47b2a9ac0ae70c58757a0" id="r_a2bb7582a0ff47b2a9ac0ae70c58757a0"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classutils_1_1mutex.html">utils::mutex</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2bb7582a0ff47b2a9ac0ae70c58757a0">mMutex</a></td></tr>
 <tr class="memitem:abead7f00abda52e13be52999d7e78599" id="r_abead7f00abda52e13be52999d7e78599"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abead7f00abda52e13be52999d7e78599">mInitialized</a> = false</td></tr>
 <tr class="memitem:a35ca3a4f4b2f35bc895f3e2777a20f58" id="r_a35ca3a4f4b2f35bc895f3e2777a20f58"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a35ca3a4f4b2f35bc895f3e2777a20f58">mHasPublishedStatus</a> = false</td></tr>
 <tr class="memitem:a8a556700e78f973f6c327db238824fe9" id="r_a8a556700e78f973f6c327db238824fe9"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8a556700e78f973f6c327db238824fe9">mHasPublishedUsb</a> = false</td></tr>
@@ -559,8 +561,8 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
-<a id="a731adf240f0d2c877fcb7956c4c9b55b" name="a731adf240f0d2c877fcb7956c4c9b55b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a731adf240f0d2c877fcb7956c4c9b55b">&#9670;&#160;</a></span>mMutex</h2>
+<a id="a2bb7582a0ff47b2a9ac0ae70c58757a0" name="a2bb7582a0ff47b2a9ac0ae70c58757a0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2bb7582a0ff47b2a9ac0ae70c58757a0">&#9670;&#160;</a></span>mMutex</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -569,12 +571,12 @@ Here is the caller graph for this function:</div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">struct k_mutex PowerService::mMutex = {}</td>
+          <td class="memname"><a class="el" href="classutils_1_1mutex.html">utils::mutex</a> PowerService::mMutex</td>
         </tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+<span class="mlabels"><span class="mlabel mutable">mutable</span><span class="mlabel private">private</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">

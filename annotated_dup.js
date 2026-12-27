@@ -1,5 +1,9 @@
 var annotated_dup =
 [
+    [ "utils", "namespaceutils.html", [
+      [ "mutex", "classutils_1_1mutex.html", "classutils_1_1mutex" ],
+      [ "lock_guard", "classutils_1_1lock__guard.html", "classutils_1_1lock__guard" ]
+    ] ],
     [ "BasalBucket", "structBasalBucket.html", "structBasalBucket" ],
     [ "BasalProfile", "structBasalProfile.html", "structBasalProfile" ],
     [ "BasalProfileUpdate", "structBasalProfileUpdate.html", "structBasalProfileUpdate" ],
@@ -71,7 +75,6 @@ var annotated_dup =
     [ "MockPwm", "classMockPwm.html", "classMockPwm" ],
     [ "MockZephyrGpioPwm", "classMockZephyrGpioPwm.html", "classMockZephyrGpioPwm" ],
     [ "Motor", "classMotor.html", "classMotor" ],
-    [ "MutexGuard", "classMutexGuard.html", "classMutexGuard" ],
     [ "NvsStorage", "classNvsStorage.html", "classNvsStorage" ],
     [ "PlungerState", "structPlungerState.html", "structPlungerState" ],
     [ "PosSensor", "classPosSensor.html", "classPosSensor" ],

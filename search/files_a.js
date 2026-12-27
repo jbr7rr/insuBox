@@ -12,5 +12,5 @@ var searchData=
   ['mockpwm_2eh_9',['MockPwm.h',['../MockPwm_8h.html',1,'']]],
   ['motor_2ecpp_10',['Motor.cpp',['../Motor_8cpp.html',1,'']]],
   ['motor_2eh_11',['Motor.h',['../Motor_8h.html',1,'']]],
-  ['mutexguard_2eh_12',['MutexGuard.h',['../MutexGuard_8h.html',1,'']]]
+  ['mutex_2eh_12',['mutex.h',['../mutex_8h.html',1,'']]]
 ];

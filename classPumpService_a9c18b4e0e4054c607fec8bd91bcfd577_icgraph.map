@@ -1,7 +1,9 @@
 <map id="PumpService::enqueueCommand" name="PumpService::enqueueCommand">
-<area shape="rect" id="Node000001" title=" " alt="" coords="521,5,758,33"/>
-<area shape="rect" id="Node000002" href="$classPumpService.html#aa8227398ebcf8d9f6a9678e813a74c55" title=" " alt="" coords="253,5,473,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="503,19,473,22,473,17,508,19"/>
-<area shape="rect" id="Node000003" href="$classPumpService.html#a33cc35e03bdb322ff61e0748674319f5" title="Construct PumpService with all dependencies explicitly injected." alt="" coords="5,5,205,33"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="234,19,205,22,205,17,240,19"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="538,32,775,60"/>
+<area shape="rect" id="Node000002" href="$classPumpService.html#ae594dd3605d75ac43b8664394437c7f3" title=" " alt="" coords="253,5,490,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="520,33,490,33,490,28,525,33"/>
+<area shape="rect" id="Node000003" href="$classPumpService.html#aa8227398ebcf8d9f6a9678e813a74c55" title=" " alt="" coords="261,57,482,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="525,58,482,64,482,59,520,58"/>
+<area shape="rect" id="Node000004" href="$classPumpService.html#a33cc35e03bdb322ff61e0748674319f5" title="Construct PumpService with all dependencies explicitly injected." alt="" coords="5,57,205,85"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="243,71,205,74,205,69,248,71"/>
 </map>
