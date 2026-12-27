@@ -122,7 +122,8 @@ jobs:
         working-directory: insuBox
         run: |
           west build -d build_ble_e2e -b native_sim/native/64 app -- \
-            -DOVERLAY_CONFIG="boards/native_sim.conf;shell.conf;$PWD/tests/ble_e2e/e2e.conf"
+            -DOVERLAY_CONFIG="boards/native_sim.conf;shell.conf;$PWD/tests/ble_e2e/e2e.conf" \
+            -DCONFIG_SDL_DISPLAY_USE_HARDWARE_ACCELERATOR=n
           python3 -m venv /tmp/ble_e2e_venv
           /tmp/ble_e2e_venv/bin/pip install -r tests/ble_e2e/requirements.txt
           /tmp/ble_e2e_venv/bin/pytest tests/ble_e2e -n 4 --basetemp=ble-e2e-out

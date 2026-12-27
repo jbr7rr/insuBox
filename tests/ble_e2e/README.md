@@ -22,7 +22,8 @@ python3 -m venv .venv-e2e
 
 ```bash
 west build -d build_ble_e2e -b native_sim/native/64 app -- \
-  -DOVERLAY_CONFIG="boards/native_sim.conf;shell.conf;$PWD/tests/ble_e2e/e2e.conf"
+  -DOVERLAY_CONFIG="boards/native_sim.conf;shell.conf;$PWD/tests/ble_e2e/e2e.conf" \
+  -DCONFIG_SDL_DISPLAY_USE_HARDWARE_ACCELERATOR=n
 .venv-e2e/bin/pytest tests/ble_e2e -n 4
 ```
 
