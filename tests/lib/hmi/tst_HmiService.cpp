@@ -461,3 +461,38 @@ TEST_F(HmiServiceTest, criticalBatteryAlarm_Should_BlockBolusEligibility)
     mHmiService.flushWork();
     EXPECT_FALSE(mHmiService.getState().isBolusBlocked());
 }
+
+TEST_F(HmiServiceTest, rebootReconciliationSystemIssue_Should_SurvivePumpStatusAndClearOnExplicitAck)
+{
+    // Arrange — replay PumpService reboot reconciliation sequence: SYSTEM_ISSUE -> PumpStatus -> PumpTherapySnapshot
+    // with USB disconnected and no storage fault lockout
+    mEventDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::SYSTEM_ISSUE, false});
+    PumpStatus status{};
+    status.reservoirAttached = true;
+    status.reservoirLevel = SFloat(100.0f);
+    status.primed = true;
+    mEventDispatcher.dispatch(status);
+
+    PumpTherapySnapshot snap{};
+    snap.reservoirAttached = true;
+    snap.reservoirLevelKnown = true;
+    snap.reservoirLevelUnits = 100.0f;
+    snap.primed = true;
+    snap.usbConnected = false;
+    snap.faultLockout = false;
+    mEventDispatcher.dispatch(snap);
+    mHmiService.flushWork();
+
+    // Assert — alert MUST survive snapshot/status updates until explicitly acknowledged
+    const HmiState beforeAck = mHmiService.getState();
+    EXPECT_TRUE(beforeAck.hasAnnunciation(AnnunciationType::SYSTEM_ISSUE));
+    EXPECT_TRUE(beforeAck.highestUnacknowledgedAlarm().has_value());
+
+    // Act — explicit user Ack clears non-lockout reconciliation alert
+    static_cast<IHmiCallback &>(mHmiService).acknowledgeAlarm(AnnunciationType::SYSTEM_ISSUE);
+    mHmiService.flushWork();
+
+    const HmiState afterAck = mHmiService.getState();
+    EXPECT_FALSE(afterAck.hasAnnunciation(AnnunciationType::SYSTEM_ISSUE));
+    EXPECT_FALSE(afterAck.isBolusBlocked());
+}

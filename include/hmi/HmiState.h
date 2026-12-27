@@ -89,6 +89,7 @@ struct HmiState
     std::array<AnnunciationType, MAX_ACTIVE_ANNUNCIATIONS> activeAnnunciations{};
     std::array<bool, MAX_ACTIVE_ANNUNCIATIONS> annunciationAcknowledged{};
     uint8_t activeAnnunciationCount{0U};
+    bool systemIssueFromUsb{false};
 
     SafetyRejectionEvent lastRejection{};
     uint32_t rejectionSequence{0U};
@@ -143,7 +144,9 @@ struct HmiState
         {
             if (activeAnnunciations[i] == type)
             {
-                if (hmi_policy::getAlarmMetadata(type).clearOnAcknowledge)
+                const bool clearNonLockoutSystemIssue = (type == AnnunciationType::SYSTEM_ISSUE) && hasPumpState &&
+                                                        !pump.faultLockout && !pump.usbConnected;
+                if (hmi_policy::getAlarmMetadata(type).clearOnAcknowledge || clearNonLockoutSystemIssue)
                 {
                     updateAnnunciation(type, true);
                 }
@@ -245,7 +248,7 @@ struct HmiState
         {
             return;
         }
-        if (!pump.faultLockout && !pump.usbConnected)
+        if (systemIssueFromUsb && !pump.faultLockout && !pump.usbConnected)
         {
             updateAnnunciation(AnnunciationType::SYSTEM_ISSUE, true);
         }
@@ -278,6 +281,10 @@ struct HmiState
     {
         if (cancel)
         {
+            if (type == AnnunciationType::SYSTEM_ISSUE)
+            {
+                systemIssueFromUsb = false;
+            }
             for (uint8_t i = 0U; i < activeAnnunciationCount; ++i)
             {
                 if (activeAnnunciations[i] == type)
@@ -305,6 +312,10 @@ struct HmiState
             activeAnnunciations[activeAnnunciationCount] = type;
             annunciationAcknowledged[activeAnnunciationCount] = false;
             ++activeAnnunciationCount;
+            if (type == AnnunciationType::SYSTEM_ISSUE)
+            {
+                systemIssueFromUsb = hasPumpState && pump.usbConnected && !pump.faultLockout;
+            }
         }
     }
 };
