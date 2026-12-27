@@ -1,6 +1,10 @@
+#include <algorithm>
 #include <ble/BLEComm.h>
+#include <ctime>
+#include <dfu/DfuServiceMessages.h>
 #include <hmi/HmiService.h>
 #include <power/PowerServiceMessages.h>
+#include <zephyr/sys/clock.h>
 
 #ifdef CONFIG_IB_HMI_VIRTUAL
 #include <hmi/VirtualHmiDevice.h>
@@ -18,6 +22,9 @@ k_work_q HmiService::mWorkQueue;
 namespace
 {
     K_MSGQ_DEFINE(bluetoothStateChangeQueue, sizeof(BtBluetoothStateChanged), CONFIG_BT_MAX_CONN, 4);
+    constexpr time_t MIN_VALID_UNIX_TIMESTAMP = 1704067200; // 2024-01-01 00:00:00 UTC
+    constexpr uint16_t MIN_DISPLAY_TIMEOUT_SEC = 15U;
+    constexpr uint16_t MAX_DISPLAY_TIMEOUT_SEC = 120U;
 }
 
 HmiService::HmiService(EventDispatcher &dispatcher) : HmiService(dispatcher, getHmiDevice(*this)) {}
@@ -26,6 +33,11 @@ HmiService::HmiService(EventDispatcher &dispatcher, IHmiDevice &hmiDevice)
     : mDispatcher(dispatcher), mHmiDevice(hmiDevice)
 {
     LOG_DBG("HmiService constructor");
+#ifdef CONFIG_IB_HMI_DISPLAY_TIMEOUT_SEC
+    mState.displayTimeoutSec = std::clamp(static_cast<uint16_t>(CONFIG_IB_HMI_DISPLAY_TIMEOUT_SEC),
+                                          MIN_DISPLAY_TIMEOUT_SEC, MAX_DISPLAY_TIMEOUT_SEC);
+#endif
+    mState.updateModeSupported = IS_ENABLED(CONFIG_IB_DFU);
 
     k_work_queue_init(&mWorkQueue);
     static k_work_queue_config config = {.name = "hmi", .no_yield = false, .essential = true};
@@ -211,6 +223,16 @@ void HmiService::subscribeEvents()
         k_work_submit_to_queue(&mWorkQueue, &mStateUpdateTask.work);
     }) && ok;
 
+    ok = mDispatcher.subscribe<UpdateModeStatusEvent>([this](const UpdateModeStatusEvent &status) {
+        {
+            utils::lock_guard lock(mStateMutex);
+            mState.updateModeActive = status.active;
+            mState.updateModeRejected = status.rejected;
+            ++mState.updateModeSequence;
+        }
+        k_work_submit_to_queue(&mWorkQueue, &mStateUpdateTask.work);
+    }) && ok;
+
     if (!ok)
     {
         LOG_ERR("HmiService failed to subscribe to all events");
@@ -286,6 +308,53 @@ void HmiService::basalProfileUpdateRequest(const BasalProfile &profile)
     mDispatcher.dispatch<BasalProfileUpdate>({profile});
 }
 
+void HmiService::safetyLimitsUpdateRequest(const SafetyLimits &limits)
+{
+    mDispatcher.dispatch<SafetyLimitsUpdate>({limits});
+}
+
+void HmiService::enterUpdateModeRequest()
+{
+    mDispatcher.dispatch<EnterUpdateModeRequest>({});
+}
+
+void HmiService::setDateTimeRequest(time_t unixTimestamp)
+{
+    if (unixTimestamp < MIN_VALID_UNIX_TIMESTAMP)
+    {
+        LOG_WRN("Ignoring invalid HMI date/time timestamp: %lld", static_cast<long long>(unixTimestamp));
+        return;
+    }
+    struct timespec ts{};
+    ts.tv_sec = unixTimestamp;
+    ts.tv_nsec = 0;
+    if (sys_clock_settime(SYS_CLOCK_REALTIME, &ts) != 0)
+    {
+        LOG_ERR("Failed to set system wall clock from HMI");
+        return;
+    }
+    mDispatcher.dispatch(RequestPumpState{});
+}
+
+void HmiService::setHmiChimesMuted(bool muted)
+{
+    {
+        utils::lock_guard lock(mStateMutex);
+        mState.hmiChimesMuted = muted;
+    }
+    k_work_submit_to_queue(&mWorkQueue, &mStateUpdateTask.work);
+}
+
+void HmiService::setDisplayTimeoutSec(uint16_t timeoutSec)
+{
+    const uint16_t clamped = std::clamp(timeoutSec, MIN_DISPLAY_TIMEOUT_SEC, MAX_DISPLAY_TIMEOUT_SEC);
+    {
+        utils::lock_guard lock(mStateMutex);
+        mState.displayTimeoutSec = clamped;
+    }
+    k_work_submit_to_queue(&mWorkQueue, &mStateUpdateTask.work);
+}
+
 void HmiService::clockJumpAcknowledgeRequest()
 {
     mDispatcher.dispatch<ClockJumpAcknowledge>({});
@@ -322,6 +391,15 @@ void HmiService::acknowledgeAlarm(AnnunciationType type)
 
 void HmiService::playChime(AudioTone tone)
 {
+    bool muted = false;
+    {
+        utils::lock_guard lock(mStateMutex);
+        muted = mState.hmiChimesMuted;
+    }
+    if (muted)
+    {
+        return;
+    }
     mDispatcher.dispatch<HmiAudioRequest>({tone});
 }
 

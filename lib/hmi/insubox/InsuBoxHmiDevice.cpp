@@ -17,6 +17,9 @@
 #include "ui/BolusScreen.h"
 #include "ui/HoldConfirmScreen.h"
 #include "ui/MainScreen.h"
+#include "ui/SafetyLimitsScreen.h"
+#include "ui/SettingsScreen.h"
+#include "ui/StatusScreen.h"
 #include "ui/TbrScreen.h"
 #include "ui/UiTheme.h"
 #include "ui/WakeKeyFilter.h"
@@ -39,7 +42,8 @@ InsuBoxHmiDevice::InsuBoxHmiDevice(IHmiCallback &hmiCallback, k_work_q &workQueu
     : mHmiCallback(hmiCallback), mWorkQueue(workQueue), mMainScreen(createMainScreenInstance()),
       mBolusScreen(createBolusScreenInstance()), mHoldConfirmScreen(createHoldConfirmScreenInstance()),
       mAlarmOverlay(createAlarmOverlayInstance()), mTbrScreen(createTbrScreenInstance()),
-      mBasalEditorScreen(createBasalEditorScreenInstance())
+      mBasalEditorScreen(createBasalEditorScreenInstance()), mSafetyLimitsScreen(createSafetyLimitsScreenInstance()),
+      mStatusScreen(createStatusScreenInstance()), mSettingsScreen(createSettingsScreenInstance())
 {
     LOG_DBG("InsuBoxHmiDevice constructor");
 
@@ -254,6 +258,14 @@ void InsuBoxHmiDevice::onStateUpdated(const HmiState &state)
         clock_gettime(CLOCK_REALTIME, &currentTime);
         mTbrScreen.updateState(mState, currentTime.tv_sec, mAlarmOverlay.isOpen());
     }
+    else if (mStatusScreen.isCreated())
+    {
+        mStatusScreen.update(mState);
+    }
+    else if (mSettingsScreen.isCreated())
+    {
+        mSettingsScreen.updateState(mState, mAlarmOverlay.isOpen());
+    }
     refreshNotifications();
 }
 
@@ -286,6 +298,9 @@ void InsuBoxHmiDevice::clearActiveScreen()
     mHoldConfirmScreen.reset();
     mTbrScreen.reset();
     mBasalEditorScreen.reset();
+    mSafetyLimitsScreen.reset();
+    mStatusScreen.reset();
+    mSettingsScreen.reset();
     mOnMainScreen = false;
     lv_obj_clean(lv_screen_active());
 }
@@ -707,6 +722,28 @@ void InsuBoxHmiDevice::showMenu()
         },
         true);
 
+    addMenuItem(
+        list, "Status / History",
+        [](lv_event_t *e) {
+            auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
+            if (device != nullptr)
+            {
+                device->showStatusScreen();
+            }
+        },
+        true);
+
+    addMenuItem(
+        list, "Settings",
+        [](lv_event_t *e) {
+            auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
+            if (device != nullptr)
+            {
+                device->showSettingsScreen();
+            }
+        },
+        true);
+
     if (hasAlerts && alarmsItem != nullptr)
     {
         lv_group_focus_obj(alarmsItem);
@@ -750,6 +787,17 @@ void InsuBoxHmiDevice::showTherapyMenu()
             if (device != nullptr)
             {
                 device->showBasalEditorScreen();
+            }
+        },
+        true);
+
+    addMenuItem(
+        list, "Safety Limits",
+        [](lv_event_t *e) {
+            auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
+            if (device != nullptr)
+            {
+                device->showSafetyLimitsScreen();
             }
         },
         true);
@@ -826,6 +874,156 @@ void InsuBoxHmiDevice::showBasalEditorScreen()
     };
 
     mBasalEditorScreen.create(lv_screen_active(), mState, callbacks);
+}
+
+void InsuBoxHmiDevice::showSafetyLimitsScreen()
+{
+    clearActiveScreen();
+
+    hmi_ui::SafetyLimitsScreenCallbacks callbacks{};
+    callbacks.userData = this;
+    callbacks.onSaveLimits = [](void *userData, const SafetyLimits &limits) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
+        {
+            LOG_INF("Safety limits update confirmed from HMI (profile=%u)", static_cast<unsigned>(limits.patientType));
+            device->mHmiCallback.safetyLimitsUpdateRequest(limits);
+            device->showMainScreen();
+        }
+    };
+    callbacks.onRequestHoldConfirm = [](void *userData, const SafetyLimits &limits) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
+        {
+            device->showSafetyLimitsHoldConfirmScreen(limits);
+        }
+    };
+    callbacks.onClose = [](void *userData) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
+        {
+            device->showTherapyMenu();
+        }
+    };
+
+    mSafetyLimitsScreen.create(lv_screen_active(), mState, callbacks);
+}
+
+void InsuBoxHmiDevice::showSafetyLimitsHoldConfirmScreen(const SafetyLimits &limits)
+{
+    clearActiveScreen();
+    mPendingConfirmKind = PendingConfirmKind::SAFETY_LIMITS;
+    mPendingSafetyLimits = limits;
+
+    char subtitleBuf[48];
+    snprintf(subtitleBuf, sizeof(subtitleBuf), "%s B:%.1f R:%.1f 1h:%.1f",
+             hmi_ui::SafetyLimitsScreen::patientTypeLabel(limits.patientType),
+             static_cast<double>(limits.maxSingleBolusUnits), static_cast<double>(limits.maxBasalRateUph),
+             static_cast<double>(limits.maxHourlyDeliveryUnits));
+
+    hmi_ui::HoldConfirmConfig config{};
+    config.title = "Raise Safety Limits?";
+    config.subtitle = subtitleBuf;
+    config.tone = hmi_ui::HoldConfirmTone::WARNING;
+    config.holdDurationMs = hmi_ui::HoldConfirmScreen::DEFAULT_HOLD_DURATION_MS;
+
+    hmi_ui::HoldConfirmCallbacks callbacks{};
+    callbacks.userData = this;
+    callbacks.isEnterStillHeld = [](void *userData) -> bool {
+        (void)userData;
+        return sWakeFilter.isEnterHeldContinuously();
+    };
+    callbacks.onConfirmed = [](void *userData) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
+        {
+            sWakeFilter.swallowUntilRelease();
+            if (device->mInputDevice != nullptr)
+            {
+                lv_indev_wait_release(device->mInputDevice);
+            }
+            LOG_WRN("Raised safety limits confirmed from HMI (profile=%u)",
+                    static_cast<unsigned>(device->mPendingSafetyLimits.patientType));
+            device->mHmiCallback.safetyLimitsUpdateRequest(device->mPendingSafetyLimits);
+            device->showMainScreen();
+        }
+    };
+    callbacks.onCancel = [](void *userData) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
+        {
+            device->showSafetyLimitsScreen();
+        }
+    };
+
+    mHoldConfirmScreen.create(lv_screen_active(), config, callbacks);
+}
+
+void InsuBoxHmiDevice::showStatusScreen()
+{
+    clearActiveScreen();
+
+    hmi_ui::StatusScreenCallbacks callbacks{};
+    callbacks.userData = this;
+    callbacks.onClose = [](void *userData) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
+        {
+            device->showMenu();
+        }
+    };
+
+    mStatusScreen.create(lv_screen_active(), mState, callbacks);
+}
+
+void InsuBoxHmiDevice::showSettingsScreen()
+{
+    clearActiveScreen();
+
+    struct timespec currentTime{};
+    clock_gettime(CLOCK_REALTIME, &currentTime);
+
+    hmi_ui::SettingsScreenCallbacks callbacks{};
+    callbacks.userData = this;
+    callbacks.onSetDateTime = [](void *userData, time_t unixTimestamp) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
+        {
+            LOG_INF("Manual date/time set from HMI: %lld", static_cast<long long>(unixTimestamp));
+            device->mHmiCallback.setDateTimeRequest(unixTimestamp);
+        }
+    };
+    callbacks.onEnterUpdateMode = [](void *userData) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
+        {
+            LOG_INF("USB update mode confirmed from HMI");
+            device->mHmiCallback.enterUpdateModeRequest();
+        }
+    };
+    callbacks.onSetHmiChimesMuted = [](void *userData, bool muted) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
+        {
+            device->mHmiCallback.setHmiChimesMuted(muted);
+        }
+    };
+    callbacks.onSetDisplayTimeout = [](void *userData, uint16_t timeoutSec) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
+        {
+            device->mHmiCallback.setDisplayTimeoutSec(timeoutSec);
+        }
+    };
+    callbacks.onClose = [](void *userData) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
+        {
+            device->showMenu();
+        }
+    };
+
+    mSettingsScreen.create(lv_screen_active(), mState, currentTime.tv_sec, callbacks);
 }
 
 void InsuBoxHmiDevice::showReservoirChangeMenu()
@@ -1317,12 +1515,15 @@ void InsuBoxHmiDevice::setDisplayPower(bool on)
 
 void InsuBoxHmiDevice::displayUpdateTask()
 {
-    constexpr uint32_t DISPLAY_TIMEOUT = CONFIG_IB_HMI_DISPLAY_TIMEOUT_SEC * 1000;
-    if (lv_disp_get_inactive_time(nullptr) >= DISPLAY_TIMEOUT && mDisplayOn)
+    const uint32_t displayTimeoutMs =
+        static_cast<uint32_t>((mState.displayTimeoutSec >= 15U) ? mState.displayTimeoutSec
+                                                                : CONFIG_IB_HMI_DISPLAY_TIMEOUT_SEC) *
+        1000U;
+    if (lv_disp_get_inactive_time(nullptr) >= displayTimeoutMs && mDisplayOn)
     {
         setDisplayPower(false);
     }
-    else if (lv_disp_get_inactive_time(nullptr) < DISPLAY_TIMEOUT && !mDisplayOn)
+    else if (lv_disp_get_inactive_time(nullptr) < displayTimeoutMs && !mDisplayOn)
     {
         setDisplayPower(true);
     }
@@ -1365,6 +1566,24 @@ hmi_ui::BasalEditorScreen &InsuBoxHmiDevice::createBasalEditorScreenInstance()
 {
     static hmi_ui::BasalEditorScreen basalEditorScreen;
     return basalEditorScreen;
+}
+
+hmi_ui::SafetyLimitsScreen &InsuBoxHmiDevice::createSafetyLimitsScreenInstance()
+{
+    static hmi_ui::SafetyLimitsScreen safetyLimitsScreen;
+    return safetyLimitsScreen;
+}
+
+hmi_ui::StatusScreen &InsuBoxHmiDevice::createStatusScreenInstance()
+{
+    static hmi_ui::StatusScreen statusScreen;
+    return statusScreen;
+}
+
+hmi_ui::SettingsScreen &InsuBoxHmiDevice::createSettingsScreenInstance()
+{
+    static hmi_ui::SettingsScreen settingsScreen;
+    return settingsScreen;
 }
 
 /**** Display Splash Screen Initialization ****/

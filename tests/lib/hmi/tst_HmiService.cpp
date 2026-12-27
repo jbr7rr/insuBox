@@ -1,4 +1,5 @@
 #include <cstring>
+#include <dfu/DfuServiceMessages.h>
 #include <gtest/gtest.h>
 #include <hmi/HmiService.h>
 
@@ -626,4 +627,99 @@ TEST_F(HmiServiceTest, therapyCallbacks_Should_DispatchTempBasalAndProfileEvents
     EXPECT_FLOAT_EQ(profileUpdates[0].profile.segments[0].rateUph, 0.65f);
     EXPECT_EQ(profileUpdates[0].profile.segments[1].startMinuteOfDay, 360U);
     EXPECT_FLOAT_EQ(profileUpdates[0].profile.segments[1].rateUph, 0.90f);
+}
+
+TEST_F(HmiServiceTest, safetyLimitsAndSettingsCallbacks_Should_DispatchAndUpdateState)
+{
+    // Arrange
+    std::vector<SafetyLimitsUpdate> limitUpdates;
+    std::vector<HmiAudioRequest> chimes;
+    int pumpStateRequests = 0;
+    mEventDispatcher.subscribe<SafetyLimitsUpdate>([&](const SafetyLimitsUpdate &upd) { limitUpdates.push_back(upd); });
+    mEventDispatcher.subscribe<HmiAudioRequest>([&](const HmiAudioRequest &req) { chimes.push_back(req); });
+    mEventDispatcher.subscribe<RequestPumpState>([&](const RequestPumpState &) { ++pumpStateRequests; });
+
+    SafetyLimits child = SafetyLimits::defaultsFor(PatientType::CHILD);
+
+    // Act — safety limits update
+    auto &cb = static_cast<IHmiCallback &>(mHmiService);
+    cb.safetyLimitsUpdateRequest(child);
+
+    // Act — mute HMI chimes, attempt chime, then unmute
+    cb.setHmiChimesMuted(true);
+    cb.playChime(AudioTone::HMI_KEY_CLICK);
+    cb.setHmiChimesMuted(false);
+    cb.playChime(AudioTone::HMI_CONFIRM);
+
+    // Act — display timeout clamping (low, valid, high)
+    cb.setDisplayTimeoutSec(5U);
+    EXPECT_EQ(mHmiService.getState().displayTimeoutSec, 15U);
+    cb.setDisplayTimeoutSec(60U);
+    EXPECT_EQ(mHmiService.getState().displayTimeoutSec, 60U);
+    cb.setDisplayTimeoutSec(999U);
+    EXPECT_EQ(mHmiService.getState().displayTimeoutSec, 120U);
+
+    // Act — date/time rejects pre-2024 and accepts valid UTC timestamp
+    const int beforeReq = pumpStateRequests;
+    cb.setDateTimeRequest(100000);
+    EXPECT_EQ(pumpStateRequests, beforeReq);
+    cb.setDateTimeRequest(1767268800); // 2026-01-01 12:00:00 UTC
+
+    mHmiService.flushWork();
+
+    // Assert
+    ASSERT_EQ(limitUpdates.size(), 1U);
+    EXPECT_EQ(limitUpdates[0].limits.patientType, PatientType::CHILD);
+    EXPECT_FLOAT_EQ(limitUpdates[0].limits.maxSingleBolusUnits, child.maxSingleBolusUnits);
+    ASSERT_EQ(chimes.size(), 1U);
+    EXPECT_EQ(chimes[0].tone, AudioTone::HMI_CONFIRM);
+    EXPECT_FALSE(mHmiService.getState().hmiChimesMuted);
+    EXPECT_EQ(pumpStateRequests, beforeReq + 1);
+}
+
+TEST_F(HmiServiceTest, clinicalUsbUpdateModePath_Should_WorkWithoutShellOrAutoDfu)
+{
+    // Assert — clinical build configuration has neither shell nor bench auto-DFU enabled
+#if defined(CONFIG_IB_SHELL) || defined(CONFIG_IB_DEBUG_USB_DFU_AUTO)
+    FAIL() << "Clinical HMI DFU test must run with CONFIG_IB_SHELL=n and CONFIG_IB_DEBUG_USB_DFU_AUTO=n";
+#endif
+
+    // Arrange — simulate DfuService rejecting when USB disconnected, then activating when USB connected
+    int enterRequests = 0;
+    bool usbConnected = false;
+    mEventDispatcher.subscribe<EnterUpdateModeRequest>([&](const EnterUpdateModeRequest &) {
+        ++enterRequests;
+        if (!usbConnected)
+        {
+            mEventDispatcher.dispatch(UpdateModeStatusEvent{false, true});
+        }
+        else
+        {
+            mEventDispatcher.dispatch(UpdateModeStatusEvent{true, false});
+        }
+    });
+
+    auto &cb = static_cast<IHmiCallback &>(mHmiService);
+
+    // Act 1 — request DFU while USB-C disconnected (must fail closed)
+    cb.enterUpdateModeRequest();
+    mHmiService.flushWork();
+
+    // Assert 1
+    EXPECT_EQ(enterRequests, 1);
+    EXPECT_FALSE(mHmiService.getState().updateModeActive);
+    EXPECT_TRUE(mHmiService.getState().updateModeRejected);
+    const uint32_t rejectedSeq = mHmiService.getState().updateModeSequence;
+    EXPECT_GT(rejectedSeq, 0U);
+
+    // Act 2 — connect USB-C and confirm DFU again
+    usbConnected = true;
+    cb.enterUpdateModeRequest();
+    mHmiService.flushWork();
+
+    // Assert 2
+    EXPECT_EQ(enterRequests, 2);
+    EXPECT_TRUE(mHmiService.getState().updateModeActive);
+    EXPECT_FALSE(mHmiService.getState().updateModeRejected);
+    EXPECT_GT(mHmiService.getState().updateModeSequence, rejectedSeq);
 }

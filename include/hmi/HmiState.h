@@ -94,6 +94,14 @@ struct HmiState
     SafetyRejectionEvent lastRejection{};
     uint32_t rejectionSequence{0U};
 
+    bool updateModeSupported{true};
+    bool updateModeActive{false};
+    bool updateModeRejected{false};
+    uint32_t updateModeSequence{0U};
+
+    bool hmiChimesMuted{false};
+    uint16_t displayTimeoutSec{30U};
+
     AidDisplayState aid{};
 
     /**
