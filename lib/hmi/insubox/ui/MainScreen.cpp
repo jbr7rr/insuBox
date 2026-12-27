@@ -582,21 +582,26 @@ namespace hmi_ui
             return;
         }
 
+        const auto topAlarm = state.highestActiveAlarm();
+        const bool criticalAlarm = topAlarm.has_value() && topAlarm->severity == AlarmSeverity::CRITICAL;
         const bool fault = state.pump.faultLockout || mode == PumpActiveMode::FAULT_LOCKOUT;
         const bool clock = state.pump.clockJumpLatched;
         const bool usb = state.pump.usbConnected;
-        if (fault || clock || usb || (state.hasPumpState && !state.pump.primed) || !state.hasPumpState)
+        if (fault || criticalAlarm || clock || usb || (state.hasPumpState && !state.pump.primed) || !state.hasPumpState)
         {
             const char *reason = fault                 ? "Fault lockout"
+                                 : criticalAlarm       ? topAlarm->title
                                  : clock               ? "Clock changed"
                                  : usb                 ? "USB lock"
                                  : !state.hasPumpState ? "Pump unavailable"
                                                        : "Unprimed";
             lv_label_set_text(mBadgeLabel, reason);
-            lv_obj_set_style_text_color(mBadgeLabel, fault ? colorRed() : colorAmber(), 0);
+            lv_obj_set_style_text_color(mBadgeLabel, (fault || criticalAlarm) ? colorRed() : colorAmber(), 0);
             if (!paired)
             {
-                lv_label_set_text(mSubLabel, fault || clock       ? "Menu > Alarms"
+                lv_label_set_text(mSubLabel, fault                ? "Menu > Alarms"
+                                             : criticalAlarm      ? topAlarm->action
+                                             : clock              ? "Menu > Alarms"
                                              : usb                ? "Unplug USB-C"
                                              : state.hasPumpState ? "Menu > Reservoir"
                                                                   : "");
@@ -701,9 +706,12 @@ namespace hmi_ui
         const PumpActiveMode mode = state.pump.activeMode;
         const bool activeDelivery = (mode == PumpActiveMode::DELIVERING_BOLUS || mode == PumpActiveMode::PRIMING ||
                                      mode == PumpActiveMode::RETRACTING);
-        const bool blocked = !activeDelivery &&
-                             (!state.hasPumpState || state.pump.faultLockout || mode == PumpActiveMode::FAULT_LOCKOUT ||
-                              state.pump.clockJumpLatched || state.pump.usbConnected || !state.pump.primed);
+        const auto topAlarm = state.highestActiveAlarm();
+        const bool criticalAlarm = topAlarm.has_value() && topAlarm->severity == AlarmSeverity::CRITICAL;
+        const bool blocked =
+            !activeDelivery &&
+            (!state.hasPumpState || state.pump.faultLockout || mode == PumpActiveMode::FAULT_LOCKOUT || criticalAlarm ||
+             state.pump.clockJumpLatched || state.pump.usbConnected || !state.pump.primed);
         // A lockout removes Bolus from encoder navigation, but must never hide an active Stop.
         if (blocked != mBlocked)
         {

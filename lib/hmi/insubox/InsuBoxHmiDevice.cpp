@@ -14,6 +14,9 @@
 
 #include "buzzer/Buzzer.h"
 #include "buzzer/Tunes.h"
+#include "ui/AlarmOverlay.h"
+#include "ui/BolusScreen.h"
+#include "ui/HoldConfirmScreen.h"
 #include "ui/MainScreen.h"
 #include "ui/UiTheme.h"
 #include "ui/WakeKeyFilter.h"
@@ -34,7 +37,8 @@ namespace
 
 InsuBoxHmiDevice::InsuBoxHmiDevice(IHmiCallback &hmiCallback, k_work_q &workQueue)
     : mHmiCallback(hmiCallback), mWorkQueue(workQueue), mBuzzer(createBuzzerInstance()),
-      mMainScreen(createMainScreenInstance())
+      mMainScreen(createMainScreenInstance()), mBolusScreen(createBolusScreenInstance()),
+      mHoldConfirmScreen(createHoldConfirmScreenInstance()), mAlarmOverlay(createAlarmOverlayInstance())
 {
     LOG_DBG("InsuBoxHmiDevice constructor");
 
@@ -237,56 +241,42 @@ void InsuBoxHmiDevice::onStateUpdated(const HmiState &state)
     {
         mMainScreen.update(mState);
     }
+    refreshNotifications();
 }
 
 void InsuBoxHmiDevice::onBolusProgressUpdate(BolusProgressUpdate &update)
 {
-    if (update.kind == DeliveryKind::BASAL || update.requestedAmount <= 0.0f)
+    if (update.kind != DeliveryKind::BOLUS || update.requestedAmount <= 0.0f)
     {
         return;
     }
-
-    mBolusUi.currentUpdate = update;
 
     if (update.completed)
     {
-        mBolusUi.hiddenForCurrentBolus = false;
-        if (mBolusUi.popup != nullptr)
+        if ((update.deliveredAmount + 0.005f) >= update.requestedAmount)
         {
-            // Only play tune when popup is active
             mBuzzer.playTune(hmiTuneSuccess, 0.6f);
-            closeBolusProgressPopup();
         }
         return;
     }
 
-    if (mBolusUi.popup == nullptr)
-    {
-        if (!mBolusUi.hiddenForCurrentBolus)
-        {
-            createBolusProgressPopup();
-        }
-        return;
-    }
-
-    LOG_DBG("Updating bolus progress popup");
-    lv_obj_t *progressBar = lv_obj_get_child(mBolusUi.popup, 0);
-    uint32_t progress = static_cast<uint32_t>(update.deliveredAmount * 100.0f / update.requestedAmount);
-    lv_bar_set_value(progressBar, progress, LV_ANIM_ON);
-
-    char progressText[50];
-    snprintf(progressText, sizeof(progressText), "%.2fU / %.2fU", static_cast<double>(update.deliveredAmount),
-             static_cast<double>(update.requestedAmount));
-    LOG_DBG("Bolus progress: %s", progressText);
-    lv_label_set_text(lv_obj_get_child(mBolusUi.popup, 1), progressText);
     lv_disp_trig_activity(nullptr);
+}
+
+void InsuBoxHmiDevice::clearActiveScreen()
+{
+    mAlarmOverlay.close();
+    mActiveOverlayKind = ActiveOverlayKind::NONE;
+    mMainScreen.reset();
+    mBolusScreen.reset();
+    mHoldConfirmScreen.reset();
+    mOnMainScreen = false;
+    lv_obj_clean(lv_screen_active());
 }
 
 void InsuBoxHmiDevice::showMainScreen()
 {
-    closeBolusProgressPopup();
-    mMainScreen.reset();
-    lv_obj_clean(lv_screen_active());
+    clearActiveScreen();
     mOnMainScreen = true;
 
     hmi_ui::MainScreenCallbacks callbacks{};
@@ -302,7 +292,7 @@ void InsuBoxHmiDevice::showMainScreen()
         auto *device = static_cast<InsuBoxHmiDevice *>(userData);
         if (device != nullptr)
         {
-            device->mHmiCallback.stopBolusRequest();
+            device->showStopConfirmOverlay();
         }
     };
     callbacks.onMenu = [](void *userData) {
@@ -320,71 +310,142 @@ void InsuBoxHmiDevice::showMainScreen()
 
 void InsuBoxHmiDevice::showBolusScreen()
 {
-    closeBolusProgressPopup();
-    mMainScreen.reset();
-    mOnMainScreen = false;
-    lv_obj_clean(lv_screen_active());
+    clearActiveScreen();
 
-    constexpr int32_t MAX_BOLUS = 30000; // 15.00 units
-
-    // Create the spinbox
-    lv_obj_t *spinbox = lv_spinbox_create(lv_screen_active());
-    lv_spinbox_set_range(spinbox, 0, MAX_BOLUS);
-    lv_spinbox_set_rollover(spinbox, true);
-    lv_spinbox_set_digit_format(spinbox, 4, 2);
-    lv_spinbox_set_cursor_pos(spinbox, 2);
-    lv_obj_set_width(spinbox, 55);
-    lv_obj_align(spinbox, LV_ALIGN_CENTER, -32, 0);
-    lv_obj_set_style_text_color(spinbox, lv_color_hex(0xff00ff), LV_PART_MAIN);
-
-    // OK button
-    lv_obj_t *okBtn = lv_btn_create(lv_screen_active());
-    lv_obj_set_size(okBtn, 55, 22);
-    lv_obj_align(okBtn, LV_ALIGN_RIGHT_MID, -10, -15);
-    lv_obj_t *okLabel = lv_label_create(okBtn);
-    lv_label_set_text(okLabel, "OK");
-    lv_obj_center(okLabel);
-
-    // Cancel button
-    lv_obj_t *cancelBtn = lv_btn_create(lv_screen_active());
-    lv_obj_set_size(cancelBtn, 55, 22);
-    lv_obj_align(cancelBtn, LV_ALIGN_RIGHT_MID, -10, 15);
-    lv_obj_t *cancelLabel = lv_label_create(cancelBtn);
-    lv_label_set_text(cancelLabel, "Cancel");
-    lv_obj_center(cancelLabel);
-
-    struct BolusSpinboxData
-    {
-        InsuBoxHmiDevice *device;
-        lv_obj_t *spinbox;
+    hmi_ui::BolusScreenCallbacks callbacks{};
+    callbacks.userData = this;
+    callbacks.onNext = [](void *userData, float amountUnits) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
+        {
+            device->mPendingBolusUnits = amountUnits;
+            device->showBolusConfirmScreen();
+        }
+    };
+    callbacks.onCancel = [](void *userData) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
+        {
+            device->showMainScreen();
+        }
     };
 
-    static BolusSpinboxData cbData{this, spinbox};
+    mBolusScreen.create(lv_screen_active(), mState, callbacks);
+}
 
-    lv_obj_add_event_cb(
-        cancelBtn,
-        [](lv_event_t *e) {
-            auto *data = static_cast<BolusSpinboxData *>(lv_event_get_user_data(e));
-            data->device->showMainScreen();
-        },
-        LV_EVENT_CLICKED, &cbData);
+void InsuBoxHmiDevice::showBolusConfirmScreen()
+{
+    clearActiveScreen();
 
-    lv_obj_add_event_cb(
-        okBtn,
-        [](lv_event_t *e) {
-            auto *data = static_cast<BolusSpinboxData *>(lv_event_get_user_data(e));
-            int32_t value = lv_spinbox_get_value(data->spinbox);
-            float bolus = value / 100.0f;
-            struct timespec currentTime;
-            clock_gettime(CLOCK_REALTIME, &currentTime);
-            LOG_INF("Bolus requested: %.2f, time: %lld", static_cast<double>(bolus), currentTime.tv_sec);
-            data->device->mHmiCallback.bolusRequest(bolus, currentTime.tv_sec);
-            data->device->showMainScreen();
-        },
-        LV_EVENT_CLICKED, &cbData);
+    char titleBuf[32];
+    snprintf(titleBuf, sizeof(titleBuf), "Bolus %.2f U", static_cast<double>(mPendingBolusUnits));
 
-    lv_group_focus_obj(spinbox);
-    lv_group_set_editing(lv_group_get_default(), true);
+    hmi_ui::HoldConfirmConfig config{};
+    config.title = titleBuf;
+    config.subtitle = "Hold ENTER 1.5s to deliver";
+    config.tone = hmi_ui::HoldConfirmTone::NORMAL;
+
+    hmi_ui::HoldConfirmCallbacks callbacks{};
+    callbacks.userData = this;
+    callbacks.onConfirmed = [](void *userData) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device == nullptr)
+        {
+            return;
+        }
+        sWakeFilter.swallowUntilRelease();
+        if (device->mInputDevice != nullptr)
+        {
+            lv_indev_wait_release(device->mInputDevice);
+        }
+        struct timespec currentTime{};
+        clock_gettime(CLOCK_REALTIME, &currentTime);
+        LOG_INF("Bolus confirmed: %.2f U, time: %lld", static_cast<double>(device->mPendingBolusUnits),
+                static_cast<long long>(currentTime.tv_sec));
+        device->mHmiCallback.bolusRequest(device->mPendingBolusUnits, currentTime.tv_sec);
+        device->showMainScreen();
+    };
+    callbacks.onCancel = [](void *userData) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
+        {
+            device->showBolusScreen();
+        }
+    };
+
+    mHoldConfirmScreen.create(lv_screen_active(), config, callbacks);
+}
+
+void InsuBoxHmiDevice::showPrimeConfirmScreen()
+{
+    clearActiveScreen();
+
+    hmi_ui::HoldConfirmConfig config{};
+    config.title = "Prime Pump";
+    config.subtitle = "Disconnect infusion set!";
+    config.tone = hmi_ui::HoldConfirmTone::WARNING;
+
+    hmi_ui::HoldConfirmCallbacks callbacks{};
+    callbacks.userData = this;
+    callbacks.onConfirmed = [](void *userData) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
+        {
+            sWakeFilter.swallowUntilRelease();
+            if (device->mInputDevice != nullptr)
+            {
+                lv_indev_wait_release(device->mInputDevice);
+            }
+            LOG_INF("Prime pump confirmed from HMI");
+            device->mHmiCallback.primeRequest();
+            device->showMainScreen();
+        }
+    };
+    callbacks.onCancel = [](void *userData) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
+        {
+            device->showReservoirChangeMenu();
+        }
+    };
+
+    mHoldConfirmScreen.create(lv_screen_active(), config, callbacks);
+}
+
+void InsuBoxHmiDevice::showStorageResetConfirmScreen()
+{
+    clearActiveScreen();
+
+    hmi_ui::HoldConfirmConfig config{};
+    config.title = "Reset Storage Fault";
+    config.subtitle = "Clears fault lockout & history";
+    config.tone = hmi_ui::HoldConfirmTone::DANGER;
+
+    hmi_ui::HoldConfirmCallbacks callbacks{};
+    callbacks.userData = this;
+    callbacks.onConfirmed = [](void *userData) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
+        {
+            sWakeFilter.swallowUntilRelease();
+            if (device->mInputDevice != nullptr)
+            {
+                lv_indev_wait_release(device->mInputDevice);
+            }
+            LOG_WRN("Storage fault reset confirmed from HMI");
+            device->mHmiCallback.storageFaultResetRequest();
+            device->showMainScreen();
+        }
+    };
+    callbacks.onCancel = [](void *userData) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
+        {
+            device->showAlarmsRecoveryMenu();
+        }
+    };
+
+    mHoldConfirmScreen.create(lv_screen_active(), config, callbacks);
 }
 
 lv_obj_t *InsuBoxHmiDevice::createMenuPage(const char *title, lv_event_cb_t backCb)
@@ -395,14 +456,11 @@ lv_obj_t *InsuBoxHmiDevice::createMenuPage(const char *title, lv_event_cb_t back
         return nullptr;
     }
 
-    closeBolusProgressPopup();
-    mMainScreen.reset();
-    mOnMainScreen = false;
-    lv_obj_clean(lv_screen_active());
+    clearActiveScreen();
 
     lv_obj_t *root = lv_obj_create(lv_screen_active());
     lv_obj_set_size(root, lv_pct(100), lv_pct(100));
-    lv_obj_set_style_bg_color(root, lv_color_hex(0x000000), LV_PART_MAIN);
+    lv_obj_set_style_bg_color(root, hmi_ui::colorBg(), LV_PART_MAIN);
     lv_obj_set_style_border_width(root, 0, LV_PART_MAIN);
     lv_obj_set_style_radius(root, 0, LV_PART_MAIN);
     lv_obj_set_style_pad_all(root, 2, LV_PART_MAIN);
@@ -415,7 +473,7 @@ lv_obj_t *InsuBoxHmiDevice::createMenuPage(const char *title, lv_event_cb_t back
     lv_obj_set_style_bg_opa(header, LV_OPA_TRANSP, LV_PART_MAIN);
     lv_obj_set_style_border_width(header, 1, LV_PART_MAIN);
     lv_obj_set_style_border_side(header, LV_BORDER_SIDE_BOTTOM, LV_PART_MAIN);
-    lv_obj_set_style_border_color(header, lv_palette_darken(LV_PALETTE_GREY, 3), LV_PART_MAIN);
+    lv_obj_set_style_border_color(header, hmi_ui::colorDivider(), LV_PART_MAIN);
     lv_obj_set_style_radius(header, 0, LV_PART_MAIN);
     lv_obj_set_style_pad_hor(header, 4, LV_PART_MAIN);
     lv_obj_set_style_pad_ver(header, 2, LV_PART_MAIN);
@@ -433,7 +491,7 @@ lv_obj_t *InsuBoxHmiDevice::createMenuPage(const char *title, lv_event_cb_t back
 
     lv_obj_t *titleLabel = lv_label_create(header);
     lv_label_set_text(titleLabel, title);
-    lv_obj_set_style_text_color(titleLabel, lv_color_hex(0xff00ff), LV_PART_MAIN);
+    lv_obj_set_style_text_color(titleLabel, hmi_ui::colorViolet(), LV_PART_MAIN);
 
     lv_obj_t *list = lv_obj_create(root);
     lv_obj_set_width(list, lv_pct(100));
@@ -449,7 +507,8 @@ lv_obj_t *InsuBoxHmiDevice::createMenuPage(const char *title, lv_event_cb_t back
     return list;
 }
 
-lv_obj_t *InsuBoxHmiDevice::addMenuItem(lv_obj_t *list, const char *text, lv_event_cb_t clickCb, bool hasSubmenu)
+lv_obj_t *InsuBoxHmiDevice::addMenuItem(lv_obj_t *list, const char *text, lv_event_cb_t clickCb, bool hasSubmenu,
+                                        void *userData)
 {
     if (list == nullptr || text == nullptr || clickCb == nullptr)
     {
@@ -470,7 +529,7 @@ lv_obj_t *InsuBoxHmiDevice::addMenuItem(lv_obj_t *list, const char *text, lv_eve
     {
         lv_label_set_text(lv_label_create(item), LV_SYMBOL_RIGHT);
     }
-    lv_obj_add_event_cb(item, clickCb, LV_EVENT_CLICKED, this);
+    lv_obj_add_event_cb(item, clickCb, LV_EVENT_CLICKED, (userData != nullptr) ? userData : this);
     return item;
 }
 
@@ -498,7 +557,26 @@ void InsuBoxHmiDevice::showMenu()
             }
         },
         true);
-    if (resChangeItem != nullptr)
+
+    const bool hasAlerts = (mState.activeAnnunciationCount > 0U) ||
+                           (mState.hasPumpState && (mState.pump.clockJumpLatched || mState.pump.faultLockout));
+    const char *alarmsLabel = hasAlerts ? "Alarms & Recovery (!)" : "Alarms & Recovery";
+    lv_obj_t *alarmsItem = addMenuItem(
+        list, alarmsLabel,
+        [](lv_event_t *e) {
+            auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
+            if (device != nullptr)
+            {
+                device->showAlarmsRecoveryMenu();
+            }
+        },
+        true);
+
+    if (hasAlerts && alarmsItem != nullptr)
+    {
+        lv_group_focus_obj(alarmsItem);
+    }
+    else if (resChangeItem != nullptr)
     {
         lv_group_focus_obj(resChangeItem);
     }
@@ -528,25 +606,16 @@ void InsuBoxHmiDevice::showReservoirChangeMenu()
         }
     });
 
-    addMenuItem(list, "Prime pump", [](lv_event_t *e) {
-        LOG_DBG("Prime pump requested from HMI");
-        auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
-        if (device != nullptr)
-        {
-            device->mHmiCallback.primeRequest();
-            device->showMainScreen();
-        }
-    });
-
-    addMenuItem(list, "Calibrate plunger", [](lv_event_t *e) {
-        LOG_DBG("Calibrate plunger requested from HMI");
-        auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
-        // TODO
-        if (device != nullptr)
-        {
-            device->showMainScreen();
-        }
-    });
+    addMenuItem(
+        list, "Prime pump",
+        [](lv_event_t *e) {
+            auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
+            if (device != nullptr)
+            {
+                device->showPrimeConfirmScreen();
+            }
+        },
+        true);
 
     if (retractItem != nullptr)
     {
@@ -554,103 +623,309 @@ void InsuBoxHmiDevice::showReservoirChangeMenu()
     }
 }
 
-void InsuBoxHmiDevice::createBolusProgressPopup()
+void InsuBoxHmiDevice::showAlarmsRecoveryMenu()
 {
-    lv_obj_t *cont = lv_obj_create(lv_screen_active());
-    mBolusUi.popup = cont;
+    lv_obj_t *list = createMenuPage("Alarms & Recovery", [](lv_event_t *e) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
+        if (device != nullptr)
+        {
+            device->showMenu();
+        }
+    });
+    if (list == nullptr)
+    {
+        return;
+    }
 
-    // setup container style
-    lv_obj_set_size(cont, 260, 70);
-    lv_obj_set_style_bg_color(cont, lv_color_hex(0x000000), LV_PART_MAIN);
-    lv_obj_set_style_border_width(cont, 3, LV_PART_MAIN);
-    lv_obj_set_style_pad_all(cont, 2, LV_PART_MAIN);
-    lv_obj_align(cont, LV_ALIGN_CENTER, 0, 0);
+    lv_obj_t *firstItem = nullptr;
 
-    // Show progress bar
-    lv_obj_t *progressBar = lv_bar_create(cont);
-    lv_obj_set_size(progressBar, 170, 18);
-    lv_obj_align(progressBar, LV_ALIGN_CENTER, -35, -10);
-    uint32_t progress =
-        static_cast<uint32_t>(mBolusUi.currentUpdate.deliveredAmount * 100.0f / mBolusUi.currentUpdate.requestedAmount);
-    lv_bar_set_value(progressBar, progress, LV_ANIM_ON);
-
-    // Label for progress
-    lv_obj_t *progressLabel = lv_label_create(cont);
-    char progressText[50];
-    snprintf(progressText, sizeof(progressText), "%.2fU / %.2fU",
-             static_cast<double>(mBolusUi.currentUpdate.deliveredAmount),
-             static_cast<double>(mBolusUi.currentUpdate.requestedAmount));
-    LOG_DBG("Bolus progress: %s", progressText);
-    lv_label_set_text(progressLabel, progressText);
-    lv_obj_align(progressLabel, LV_ALIGN_CENTER, -35, 10);
-
-    // Hide button
-    lv_obj_t *hideBtn = lv_btn_create(cont);
-    lv_obj_set_size(hideBtn, 55, 22);
-    lv_obj_align(hideBtn, LV_ALIGN_RIGHT_MID, -10, -15);
-    lv_obj_t *hideLabel = lv_label_create(hideBtn);
-    lv_label_set_text(hideLabel, "Hide");
-    lv_obj_center(hideLabel);
-
-    // Stop button
-    lv_obj_t *stopBtn = lv_btn_create(cont);
-    lv_obj_set_size(stopBtn, 55, 22);
-    lv_obj_align(stopBtn, LV_ALIGN_RIGHT_MID, -10, 15);
-    lv_obj_t *stopLabel = lv_label_create(stopBtn);
-    lv_label_set_text(stopLabel, "Stop");
-    lv_obj_center(stopLabel);
-
-    lv_obj_add_event_cb(
-        stopBtn,
-        [](lv_event_t *e) {
-            auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
-            device->mHmiCallback.stopBolusRequest();
-            // Do not remove the widget yet, wait for the progress update
-        },
-        LV_EVENT_CLICKED, this);
-
-    lv_obj_add_event_cb(
-        hideBtn,
-        [](lv_event_t *e) {
+    if (mState.hasPumpState && mState.pump.clockJumpLatched)
+    {
+        lv_obj_t *item = addMenuItem(list, "Acknowledge Clock Jump", [](lv_event_t *e) {
             auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
             if (device != nullptr)
             {
-                device->mBolusUi.hiddenForCurrentBolus = true;
-                device->closeBolusProgressPopup();
+                device->mHmiCallback.clockJumpAcknowledgeRequest();
+                device->showMainScreen();
             }
-        },
-        LV_EVENT_CLICKED, this);
-
-    mBolusUi.popupGroup = lv_group_create();
-    if (mBolusUi.popupGroup != nullptr && mInputDevice != nullptr)
-    {
-        lv_group_add_obj(mBolusUi.popupGroup, hideBtn);
-        lv_group_add_obj(mBolusUi.popupGroup, stopBtn);
-        lv_indev_set_group(mInputDevice, mBolusUi.popupGroup);
-        // Keep one-click Stop available when the popup takes focus from the home screen.
-        lv_group_focus_obj(stopBtn);
+        });
+        if (firstItem == nullptr)
+        {
+            firstItem = item;
+        }
     }
 
+    if (mState.hasPumpState && mState.pump.faultLockout)
+    {
+        lv_obj_t *item = addMenuItem(
+            list, "Reset Storage Fault",
+            [](lv_event_t *e) {
+                auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
+                if (device != nullptr)
+                {
+                    device->showStorageResetConfirmScreen();
+                }
+            },
+            true);
+        if (firstItem == nullptr)
+        {
+            firstItem = item;
+        }
+    }
+
+    for (uint8_t i = 0U; i < mState.activeAnnunciationCount; ++i)
+    {
+        mMenuAlarmTypes[i] = mState.activeAnnunciations[i];
+        const AlarmMetadata meta = hmi_policy::getAlarmMetadata(mMenuAlarmTypes[i]);
+        char labelBuf[40];
+        snprintf(labelBuf, sizeof(labelBuf), "%s%s", meta.title, mState.annunciationAcknowledged[i] ? " (ack)" : "");
+
+        lv_obj_t *item = addMenuItem(list, labelBuf, [](lv_event_t *e) {
+            auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
+            auto *btn = static_cast<lv_obj_t *>(lv_event_get_target(e));
+            if (device == nullptr || btn == nullptr)
+            {
+                return;
+            }
+            const auto idx = reinterpret_cast<uintptr_t>(lv_obj_get_user_data(btn));
+            if (idx < HmiState::MAX_ACTIVE_ANNUNCIATIONS)
+            {
+                const AnnunciationType alarmType = device->mMenuAlarmTypes[idx];
+                (void)device->mState.acknowledgeAnnunciation(alarmType);
+                device->mHmiCallback.acknowledgeAlarm(alarmType);
+            }
+            device->showAlarmsRecoveryMenu();
+        });
+        if (item != nullptr)
+        {
+            lv_obj_set_user_data(item, reinterpret_cast<void *>(static_cast<uintptr_t>(i)));
+            if (firstItem == nullptr)
+            {
+                firstItem = item;
+            }
+        }
+    }
+
+    if (firstItem == nullptr)
+    {
+        firstItem = addMenuItem(list, "No active alarms", [](lv_event_t *e) {
+            auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
+            if (device != nullptr)
+            {
+                device->showMenu();
+            }
+        });
+    }
+
+    if (firstItem != nullptr)
+    {
+        lv_group_focus_obj(firstItem);
+    }
+}
+
+void InsuBoxHmiDevice::refreshNotifications()
+{
+    if (mActiveOverlayKind == ActiveOverlayKind::STOP_CONFIRM)
+    {
+        const PumpActiveMode mode = mState.pump.activeMode;
+        const bool activeDelivery = (mode == PumpActiveMode::DELIVERING_BOLUS || mode == PumpActiveMode::PRIMING ||
+                                     mode == PumpActiveMode::RETRACTING);
+        if (!activeDelivery)
+        {
+            mAlarmOverlay.close();
+            mActiveOverlayKind = ActiveOverlayKind::NONE;
+        }
+    }
+
+    const auto topAlarm = mState.highestUnacknowledgedAlarm();
+    if (mActiveOverlayKind == ActiveOverlayKind::ALARM &&
+        (!topAlarm.has_value() || !mState.hasAnnunciation(mActiveAlarmType) ||
+         mState.isAnnunciationAcknowledged(mActiveAlarmType)))
+    {
+        mAlarmOverlay.close();
+        mActiveOverlayKind = ActiveOverlayKind::NONE;
+    }
+
+    if (topAlarm.has_value())
+    {
+        const bool needShow = !mAlarmOverlay.isOpen() || mActiveOverlayKind != ActiveOverlayKind::ALARM ||
+                              topAlarm->priority > mActiveAlarmPriority || topAlarm->type != mActiveAlarmType;
+        if (needShow)
+        {
+            showAlarmOverlay(*topAlarm, mState.unacknowledgedAlarmCount());
+        }
+        return;
+    }
+
+    if (mState.lastCanceledBolus.sequence != mLastHandledCanceledBolusSeq)
+    {
+        mLastHandledCanceledBolusSeq = mState.lastCanceledBolus.sequence;
+        showCanceledBolusOverlay(mState.lastCanceledBolus);
+        return;
+    }
+
+    if (mState.rejectionSequence != mLastHandledRejectionSeq)
+    {
+        mLastHandledRejectionSeq = mState.rejectionSequence;
+        showRejectionOverlay(mState.lastRejection);
+    }
+}
+
+void InsuBoxHmiDevice::showAlarmOverlay(const AlarmMetadata &alarm, uint8_t unackCount)
+{
+    setDisplayPower(true);
+    if (alarm.severity == AlarmSeverity::CRITICAL)
+    {
+        mBuzzer.playTune(hmiTuneError, 1.0f);
+    }
+    else if (alarm.severity == AlarmSeverity::WARNING)
+    {
+        mBuzzer.playTune(hmiTuneWarning, 0.8f);
+    }
+    else
+    {
+        mBuzzer.playTune(hmiTuneKeyRequest, 0.6f);
+    }
+
+    char badgeBuf[12] = {};
+    if (unackCount > 1U)
+    {
+        snprintf(badgeBuf, sizeof(badgeBuf), "1/%u", static_cast<unsigned>(unackCount));
+    }
+
+    hmi_ui::AlarmOverlayContent content{};
+    content.severity = alarm.severity;
+    content.title = alarm.title;
+    content.detail = alarm.action;
+    content.badge = (unackCount > 1U) ? badgeBuf : nullptr;
+    content.buttonText = "Ack";
+
+    mActiveOverlayKind = ActiveOverlayKind::ALARM;
+    mActiveAlarmType = alarm.type;
+    mActiveAlarmPriority = alarm.priority;
+
+    hmi_ui::AlarmOverlayCallbacks callbacks{};
+    callbacks.userData = this;
+    callbacks.onDismiss = [](void *userData) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
+        {
+            const AnnunciationType ackedType = device->mActiveAlarmType;
+            device->mActiveOverlayKind = ActiveOverlayKind::NONE;
+            device->mHmiCallback.acknowledgeAlarm(ackedType);
+        }
+    };
+
+    mAlarmOverlay.show(lv_screen_active(), mInputDevice, content, callbacks);
     lv_disp_trig_activity(nullptr);
 }
 
-void InsuBoxHmiDevice::closeBolusProgressPopup()
+void InsuBoxHmiDevice::showCanceledBolusOverlay(const CanceledBolusSummary &summary)
 {
-    if (mBolusUi.popupGroup != nullptr)
-    {
-        if (mInputDevice != nullptr)
+    setDisplayPower(true);
+    mBuzzer.playTune(hmiTuneWarning, 0.7f);
+
+    char detailBuf[40];
+    snprintf(detailBuf, sizeof(detailBuf), "Delivered %.2f / %.2f U", static_cast<double>(summary.deliveredUnits),
+             static_cast<double>(summary.requestedUnits));
+
+    hmi_ui::AlarmOverlayContent content{};
+    content.severity = AlarmSeverity::WARNING;
+    content.title = "Bolus Stopped";
+    content.detail = detailBuf;
+    content.badge = "STOP";
+    content.buttonText = "OK";
+
+    mActiveOverlayKind = ActiveOverlayKind::CANCELED_BOLUS;
+
+    hmi_ui::AlarmOverlayCallbacks callbacks{};
+    callbacks.userData = this;
+    callbacks.onDismiss = [](void *userData) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
         {
-            lv_indev_set_group(mInputDevice, lv_group_get_default());
+            device->mActiveOverlayKind = ActiveOverlayKind::NONE;
+            device->refreshNotifications();
         }
-        lv_group_delete(mBolusUi.popupGroup);
-        mBolusUi.popupGroup = nullptr;
+    };
+
+    mAlarmOverlay.show(lv_screen_active(), mInputDevice, content, callbacks);
+    lv_disp_trig_activity(nullptr);
+}
+
+void InsuBoxHmiDevice::showRejectionOverlay(const SafetyRejectionEvent &rejection)
+{
+    setDisplayPower(true);
+    mBuzzer.playTune(hmiTuneWarning, 0.7f);
+
+    const RejectionMessage msg = hmi_policy::getRejectionMessage(rejection.reason);
+    hmi_ui::AlarmOverlayContent content{};
+    content.severity = AlarmSeverity::WARNING;
+    content.title = msg.title;
+    content.detail = msg.detail;
+    content.buttonText = "OK";
+
+    mActiveOverlayKind = ActiveOverlayKind::REJECTION;
+
+    hmi_ui::AlarmOverlayCallbacks callbacks{};
+    callbacks.userData = this;
+    callbacks.onDismiss = [](void *userData) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
+        {
+            device->mActiveOverlayKind = ActiveOverlayKind::NONE;
+            device->refreshNotifications();
+        }
+    };
+
+    mAlarmOverlay.show(lv_screen_active(), mInputDevice, content, callbacks);
+    lv_disp_trig_activity(nullptr);
+}
+
+void InsuBoxHmiDevice::showStopConfirmOverlay()
+{
+    char detailBuf[40];
+    if (mState.hasBolusProgress && !mState.bolusProgress.completed && mState.bolusProgress.requestedAmount > 0.0f)
+    {
+        snprintf(detailBuf, sizeof(detailBuf), "Delivered %.2f / %.2f U",
+                 static_cast<double>(mState.bolusProgress.deliveredAmount),
+                 static_cast<double>(mState.bolusProgress.requestedAmount));
+    }
+    else
+    {
+        snprintf(detailBuf, sizeof(detailBuf), "Cancel active delivery?");
     }
 
-    if (mBolusUi.popup != nullptr)
-    {
-        lv_obj_del(mBolusUi.popup);
-        mBolusUi.popup = nullptr;
-    }
+    hmi_ui::AlarmOverlayContent content{};
+    content.severity = AlarmSeverity::CRITICAL;
+    content.title = "Stop Bolus?";
+    content.detail = detailBuf;
+    content.buttonText = "Stop";
+    content.secondaryButtonText = "Cancel";
+
+    mActiveOverlayKind = ActiveOverlayKind::STOP_CONFIRM;
+
+    hmi_ui::AlarmOverlayCallbacks callbacks{};
+    callbacks.userData = this;
+    callbacks.onDismiss = [](void *userData) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
+        {
+            device->mActiveOverlayKind = ActiveOverlayKind::NONE;
+            device->mHmiCallback.stopBolusRequest();
+        }
+    };
+    callbacks.onSecondary = [](void *userData) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
+        {
+            device->mActiveOverlayKind = ActiveOverlayKind::NONE;
+            device->refreshNotifications();
+        }
+    };
+
+    mAlarmOverlay.show(lv_screen_active(), mInputDevice, content, callbacks);
+    lv_disp_trig_activity(nullptr);
 }
 
 InsuBoxHmiDevice::PairingScreenEntry *InsuBoxHmiDevice::storePairingScreen(bt_conn *conn, lv_obj_t *screen)
@@ -696,10 +971,15 @@ void InsuBoxHmiDevice::handleInputRead(lv_indev_t *indev, lv_indev_data_t *data)
     }
     mOrigInputReadCb(indev, data);
     bool shouldWake = false;
-    (void)sWakeFilter.filter(*data, mDisplayOn, shouldWake);
+    const bool swallowed = sWakeFilter.filter(*data, mDisplayOn, shouldWake);
     if (shouldWake)
     {
         setDisplayPower(true);
+    }
+    if (!swallowed && mDisplayOn)
+    {
+        lv_group_t *group = lv_indev_get_group(indev);
+        hmi_ui::WakeKeyFilter::mapEditDirection(*data, group != nullptr && lv_group_get_editing(group));
     }
 }
 
@@ -771,6 +1051,24 @@ hmi_ui::MainScreen &InsuBoxHmiDevice::createMainScreenInstance()
 {
     static hmi_ui::MainScreen mainScreen;
     return mainScreen;
+}
+
+hmi_ui::BolusScreen &InsuBoxHmiDevice::createBolusScreenInstance()
+{
+    static hmi_ui::BolusScreen bolusScreen;
+    return bolusScreen;
+}
+
+hmi_ui::HoldConfirmScreen &InsuBoxHmiDevice::createHoldConfirmScreenInstance()
+{
+    static hmi_ui::HoldConfirmScreen holdConfirmScreen;
+    return holdConfirmScreen;
+}
+
+hmi_ui::AlarmOverlay &InsuBoxHmiDevice::createAlarmOverlayInstance()
+{
+    static hmi_ui::AlarmOverlay alarmOverlay;
+    return alarmOverlay;
 }
 
 /**** Display Splash Screen Initialization ****/

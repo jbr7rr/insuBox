@@ -1,3 +1,4 @@
+#include <cstring>
 #include <gtest/gtest.h>
 #include <hmi/HmiService.h>
 
@@ -183,4 +184,199 @@ TEST_F(HmiServiceTest, completedBasalMicroBolus_Should_NotOverwriteLastUserBolus
     EXPECT_TRUE(state.hasLastBolus);
     EXPECT_FLOAT_EQ(state.lastBolusUnits, 3.0f);
     EXPECT_EQ(state.lastBolusTimestamp, 1700000060);
+}
+
+TEST_F(HmiServiceTest, partialBolusCompletion_Should_RecordCanceledBolusSummary)
+{
+    // Arrange
+    BolusProgressUpdate partial{3.0f, 1700000000, 1.25f, 1700000030, true, DeliveryKind::BOLUS};
+    BolusProgressUpdate full{2.0f, 1700000100, 2.0f, 1700000160, true, DeliveryKind::BOLUS};
+
+    // Act
+    mEventDispatcher.dispatch(partial);
+    mHmiService.flushWork();
+    const HmiState afterPartial = mHmiService.getState();
+
+    mEventDispatcher.dispatch(full);
+    mHmiService.flushWork();
+    const HmiState afterFull = mHmiService.getState();
+
+    // Assert
+    EXPECT_EQ(afterPartial.lastCanceledBolus.sequence, 1U);
+    EXPECT_FLOAT_EQ(afterPartial.lastCanceledBolus.requestedUnits, 3.0f);
+    EXPECT_FLOAT_EQ(afterPartial.lastCanceledBolus.deliveredUnits, 1.25f);
+    EXPECT_EQ(afterFull.lastCanceledBolus.sequence, 1U);
+    EXPECT_FLOAT_EQ(afterFull.lastBolusUnits, 2.0f);
+}
+
+TEST_F(HmiServiceTest, hmiCallbacks_Should_DispatchPumpAndRecoveryCommands)
+{
+    // Arrange
+    int bolusCount = 0;
+    int stopCount = 0;
+    int retractCount = 0;
+    int primeCount = 0;
+    int clockAckCount = 0;
+    int storageResetCount = 0;
+    float lastBolusAmt = 0.0f;
+    EXPECT_TRUE(mEventDispatcher.subscribe<BolusRequest>([&](const BolusRequest &req) {
+        ++bolusCount;
+        lastBolusAmt = req.amount;
+    }));
+    EXPECT_TRUE(mEventDispatcher.subscribe<StopBolus>([&](const StopBolus &) { ++stopCount; }));
+    EXPECT_TRUE(mEventDispatcher.subscribe<RetractRequest>([&](const RetractRequest &) { ++retractCount; }));
+    EXPECT_TRUE(mEventDispatcher.subscribe<PrimeRequest>([&](const PrimeRequest &) { ++primeCount; }));
+    EXPECT_TRUE(
+        mEventDispatcher.subscribe<ClockJumpAcknowledge>([&](const ClockJumpAcknowledge &) { ++clockAckCount; }));
+    EXPECT_TRUE(mEventDispatcher.subscribe<StorageFaultReset>([&](const StorageFaultReset &) { ++storageResetCount; }));
+
+    // Act
+    auto &cb = static_cast<IHmiCallback &>(mHmiService);
+    cb.bolusRequest(2.25f, 1700000500);
+    cb.stopBolusRequest();
+    cb.retractRequest();
+    cb.primeRequest();
+    cb.clockJumpAcknowledgeRequest();
+    cb.storageFaultResetRequest();
+
+    // Assert
+    EXPECT_EQ(bolusCount, 1);
+    EXPECT_FLOAT_EQ(lastBolusAmt, 2.25f);
+    EXPECT_EQ(stopCount, 1);
+    EXPECT_EQ(retractCount, 1);
+    EXPECT_EQ(primeCount, 1);
+    EXPECT_EQ(clockAckCount, 1);
+    EXPECT_EQ(storageResetCount, 1);
+}
+
+TEST_F(HmiServiceTest, alarmPriorityAndAcknowledge_Should_SurfaceHighestUnacknowledgedFirst)
+{
+    // Arrange
+    mEventDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::TBR_OVER, false});
+    mEventDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::BATTERY_LOW, false});
+    mEventDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::OCCLUSION_DETECTED, false});
+    mHmiService.flushWork();
+
+    // Act & Assert — CRITICAL surfaces first
+    const HmiState initial = mHmiService.getState();
+    ASSERT_TRUE(initial.highestUnacknowledgedAlarm().has_value());
+    EXPECT_EQ(initial.highestUnacknowledgedAlarm()->type, AnnunciationType::OCCLUSION_DETECTED);
+    EXPECT_EQ(initial.highestUnacknowledgedAlarm()->severity, AlarmSeverity::CRITICAL);
+    EXPECT_EQ(initial.unacknowledgedAlarmCount(), 3U);
+
+    // Acknowledge CRITICAL -> WARNING surfaces next
+    auto &cb = static_cast<IHmiCallback &>(mHmiService);
+    cb.acknowledgeAlarm(AnnunciationType::OCCLUSION_DETECTED);
+    mHmiService.flushWork();
+    const HmiState afterFirstAck = mHmiService.getState();
+    EXPECT_TRUE(afterFirstAck.isAnnunciationAcknowledged(AnnunciationType::OCCLUSION_DETECTED));
+    ASSERT_TRUE(afterFirstAck.highestUnacknowledgedAlarm().has_value());
+    EXPECT_EQ(afterFirstAck.highestUnacknowledgedAlarm()->type, AnnunciationType::BATTERY_LOW);
+    EXPECT_EQ(afterFirstAck.unacknowledgedAlarmCount(), 2U);
+
+    // Acknowledge remaining -> TBR_OVER (one-shot INFO) clears completely; persistent faults remain active until
+    // cleared
+    cb.acknowledgeAlarm(AnnunciationType::BATTERY_LOW);
+    cb.acknowledgeAlarm(AnnunciationType::TBR_OVER);
+    mHmiService.flushWork();
+    const HmiState allAcked = mHmiService.getState();
+    EXPECT_FALSE(allAcked.highestUnacknowledgedAlarm().has_value());
+    EXPECT_EQ(allAcked.unacknowledgedAlarmCount(), 0U);
+    EXPECT_FALSE(allAcked.hasAnnunciation(AnnunciationType::TBR_OVER));
+    EXPECT_TRUE(allAcked.hasAnnunciation(AnnunciationType::OCCLUSION_DETECTED));
+    EXPECT_TRUE(allAcked.hasAnnunciation(AnnunciationType::BATTERY_LOW));
+    ASSERT_TRUE(allAcked.highestActiveAlarm().has_value());
+    EXPECT_EQ(allAcked.highestActiveAlarm()->type, AnnunciationType::OCCLUSION_DETECTED);
+
+    // Cancel and re-raise OCCLUSION_DETECTED -> re-armed as unacknowledged
+    mEventDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::OCCLUSION_DETECTED, true});
+    mEventDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::OCCLUSION_DETECTED, false});
+    mHmiService.flushWork();
+    const HmiState rearmed = mHmiService.getState();
+    EXPECT_FALSE(rearmed.isAnnunciationAcknowledged(AnnunciationType::OCCLUSION_DETECTED));
+    ASSERT_TRUE(rearmed.highestUnacknowledgedAlarm().has_value());
+    EXPECT_EQ(rearmed.highestUnacknowledgedAlarm()->type, AnnunciationType::OCCLUSION_DETECTED);
+}
+
+TEST_F(HmiServiceTest, pumpStatusPartialUpdate_Should_UpdateReservoirAndPrimedFields)
+{
+    // Arrange
+    PumpStatus status{};
+    status.reservoirAttached = true;
+    status.reservoirLevel = SFloat(142.5f);
+    status.primed = true;
+
+    // Act
+    mEventDispatcher.dispatch(status);
+    mHmiService.flushWork();
+    const HmiState state = mHmiService.getState();
+
+    // Assert
+    EXPECT_TRUE(state.hasPumpState);
+    EXPECT_TRUE(state.pump.reservoirAttached);
+    EXPECT_TRUE(state.pump.reservoirLevelKnown);
+    EXPECT_NEAR(state.pump.reservoirLevelUnits, 142.5f, 0.5f);
+    EXPECT_TRUE(state.pump.primed);
+}
+
+TEST(AlarmPolicyTest, allRejectReasonsAndAnnunciations_Should_HaveValidMessages)
+{
+    // Arrange
+    const SafetyRejectReason reasons[] = {
+        SafetyRejectReason::NONE,
+        SafetyRejectReason::INVALID_INPUT,
+        SafetyRejectReason::CLOCK_JUMP,
+        SafetyRejectReason::FAULT_LOCKOUT,
+        SafetyRejectReason::USB_WEAR_INTERLOCK,
+        SafetyRejectReason::RESERVOIR_DETACHED,
+        SafetyRejectReason::NOT_PRIMED,
+        SafetyRejectReason::INSUFFICIENT_RESERVOIR,
+        SafetyRejectReason::PUMP_BUSY,
+        SafetyRejectReason::EXCEEDS_MAX_SINGLE_BOLUS,
+        SafetyRejectReason::EXCEEDS_MAX_BASAL_RATE,
+        SafetyRejectReason::EXCEEDS_MAX_HOURLY_DELIVERY,
+        SafetyRejectReason::STORAGE_ERROR,
+    };
+    const AnnunciationType alarms[] = {
+        AnnunciationType::SYSTEM_ISSUE,
+        AnnunciationType::MECHANICAL_ISSUE,
+        AnnunciationType::OCCLUSION_DETECTED,
+        AnnunciationType::RESERVOIR_ISSUE,
+        AnnunciationType::RESERVOIR_EMPTY,
+        AnnunciationType::RESERVOIR_LOW,
+        AnnunciationType::PRIMING_ISSUE,
+        AnnunciationType::INFUSION_SET_INCOMPLETE,
+        AnnunciationType::INFUSION_SET_DETACHED,
+        AnnunciationType::POWER_SOURCE_INSUFFICIENT,
+        AnnunciationType::BATTERY_EMPTY,
+        AnnunciationType::BATTERY_LOW,
+        AnnunciationType::BATTERY_MEDIUM,
+        AnnunciationType::BATTERY_FULL,
+        AnnunciationType::TEMPERATURE_OUT_OF_RANGE,
+        AnnunciationType::AIR_PRESSURE_OUT_OF_RANGE,
+        AnnunciationType::BOLUS_CANCELED,
+        AnnunciationType::TBR_OVER,
+        AnnunciationType::TBR_CANCELED,
+        AnnunciationType::MAX_DELIVERY,
+        AnnunciationType::DATE_TIME_ISSUE,
+        AnnunciationType::TEMPERATURE,
+    };
+
+    // Act & Assert
+    for (SafetyRejectReason r : reasons)
+    {
+        const RejectionMessage msg = hmi_policy::getRejectionMessage(r);
+        ASSERT_NE(msg.title, nullptr);
+        ASSERT_NE(msg.detail, nullptr);
+        EXPECT_GT(std::strlen(msg.title), 0U);
+        EXPECT_GT(std::strlen(msg.detail), 0U);
+    }
+    for (AnnunciationType a : alarms)
+    {
+        const AlarmMetadata meta = hmi_policy::getAlarmMetadata(a);
+        ASSERT_NE(meta.title, nullptr);
+        ASSERT_NE(meta.action, nullptr);
+        EXPECT_GT(std::strlen(meta.title), 0U);
+        EXPECT_GT(std::strlen(meta.action), 0U);
+    }
 }

@@ -13,6 +13,9 @@
 class Buzzer;
 namespace hmi_ui
 {
+    class AlarmOverlay;
+    class BolusScreen;
+    class HoldConfirmScreen;
     class MainScreen;
 }
 
@@ -43,6 +46,15 @@ protected:
     void onStateUpdated(const HmiState &state) override;
 
 private:
+    enum class ActiveOverlayKind : uint8_t
+    {
+        NONE = 0U,
+        ALARM,
+        REJECTION,
+        CANCELED_BOLUS,
+        STOP_CONFIRM
+    };
+
     struct DisplayUpdateTask
     {
         InsuBoxHmiDevice *device;
@@ -61,33 +73,44 @@ private:
     bool mOnMainScreen = false;
     HmiState mState{};
 
-    struct BolusUiState
-    {
-        lv_obj_t *popup = nullptr;
-        lv_group_t *popupGroup = nullptr;
-        bool hiddenForCurrentBolus = false;
-        BolusProgressUpdate currentUpdate{};
-    } mBolusUi;
+    ActiveOverlayKind mActiveOverlayKind{ActiveOverlayKind::NONE};
+    AnnunciationType mActiveAlarmType{AnnunciationType::SYSTEM_ISSUE};
+    uint8_t mActiveAlarmPriority{0U};
+    uint32_t mLastHandledRejectionSeq{0U};
+    uint32_t mLastHandledCanceledBolusSeq{0U};
+    float mPendingBolusUnits{0.0f};
+    std::array<AnnunciationType, HmiState::MAX_ACTIVE_ANNUNCIATIONS> mMenuAlarmTypes{};
 
     IHmiCallback &mHmiCallback;
     k_work_q &mWorkQueue;
     Buzzer &mBuzzer;
     hmi_ui::MainScreen &mMainScreen;
+    hmi_ui::BolusScreen &mBolusScreen;
+    hmi_ui::HoldConfirmScreen &mHoldConfirmScreen;
+    hmi_ui::AlarmOverlay &mAlarmOverlay;
 
     const struct device *mDisplayDevice;
     const struct device *mKeypadDevice;
     lv_indev_t *mInputDevice = nullptr;
     lv_indev_read_cb_t mOrigInputReadCb = nullptr;
 
+    void clearActiveScreen();
     void showMainScreen();
     void showBolusScreen();
+    void showBolusConfirmScreen();
+    void showPrimeConfirmScreen();
+    void showStorageResetConfirmScreen();
     void showMenu();
     void showReservoirChangeMenu();
+    void showAlarmsRecoveryMenu();
+    void refreshNotifications();
+    void showAlarmOverlay(const AlarmMetadata &alarm, uint8_t unackCount);
+    void showCanceledBolusOverlay(const CanceledBolusSummary &summary);
+    void showRejectionOverlay(const SafetyRejectionEvent &rejection);
+    void showStopConfirmOverlay();
     lv_obj_t *createMenuPage(const char *title, lv_event_cb_t backCb);
-    lv_obj_t *addMenuItem(lv_obj_t *list, const char *text, lv_event_cb_t clickCb, bool hasSubmenu = false);
-    void createBolusProgressPopup();
-    void closeBolusProgressPopup();
-    void createBolusProgressWidget();
+    lv_obj_t *addMenuItem(lv_obj_t *list, const char *text, lv_event_cb_t clickCb, bool hasSubmenu = false,
+                          void *userData = nullptr);
 
     PairingScreenEntry *storePairingScreen(bt_conn *conn, lv_obj_t *screen);
     void removePairingScreen(bt_conn *conn);
@@ -98,6 +121,9 @@ private:
 
     static Buzzer &createBuzzerInstance();
     static hmi_ui::MainScreen &createMainScreenInstance();
+    static hmi_ui::BolusScreen &createBolusScreenInstance();
+    static hmi_ui::HoldConfirmScreen &createHoldConfirmScreenInstance();
+    static hmi_ui::AlarmOverlay &createAlarmOverlayInstance();
 };
 
 #endif // CONFIG_IB_HMI_INSUBOX

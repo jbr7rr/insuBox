@@ -44,6 +44,23 @@ public:
      * @brief Request to prime the pump
      */
     virtual void primeRequest() = 0;
+
+    /**
+     * @brief Acknowledge a latched clock jump after reviewing pump time.
+     */
+    virtual void clockJumpAcknowledgeRequest() = 0;
+
+    /**
+     * @brief Request an explicit storage fault lockout reset.
+     */
+    virtual void storageFaultResetRequest() = 0;
+
+    /**
+     * @brief Acknowledge or silence an active pump annunciation on the HMI.
+     *
+     * @param type Annunciation type to acknowledge.
+     */
+    virtual void acknowledgeAlarm(AnnunciationType type) = 0;
 };
 
 class IHmiDevice
