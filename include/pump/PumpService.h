@@ -10,6 +10,7 @@
 #include <pump/IStorage.h>
 #include <pump/SafetySupervisor.h>
 #include <utils/IClock.h>
+#include <utils/mutex.h>
 #include <zephyr/kernel.h>
 
 /**
@@ -153,6 +154,7 @@ private:
 
     void subscribeEvents();
     void enqueueCommand(const ServiceCommand &cmd);
+    void enqueueCommand(CommandType type);
     void processQueuedCommands();
     void dispatchCommand(const ServiceCommand &cmd);
 
@@ -174,6 +176,12 @@ private:
     void handleClockJumpAcknowledge();
     void handleStorageFaultReset();
     ClockSyncSideEffects syncPumpClockLocked(time_t now);
+    void syncStateFromLedgerLocked();
+    bool beginDeliveryLocked(DeliveryKind kind, float units, time_t now, uint32_t stopGeneration,
+                             bool &canceledBeforeStart, SafetyDecision &decision);
+    void logRejectionAlarmLocked(const SafetyDecision &decision, float value, time_t now);
+    void dispatchClockSyncEvents(const ClockSyncSideEffects &clockSync, bool dispatchJump);
+    void startDeviceBolus(float units, time_t timestamp, uint32_t stopGeneration);
     void emitRejection(const SafetyDecision &decision, float requestedUnits);
     void syncPlungerStateToLedger();
 
@@ -181,7 +189,7 @@ private:
     IPumpDevice &mPumpDevice;
     IClock &mClock;
     struct k_work_q &mWorkQueue;
-    struct k_mutex mMutex{};
+    utils::mutex mMutex;
     DeliveryLedger mLedger;
     SafetySupervisor mSafetySupervisor;
     BasalScheduler mBasalScheduler;

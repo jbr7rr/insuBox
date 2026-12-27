@@ -4,7 +4,7 @@
 #include <events/EventDispatcher.h>
 #include <power/IPowerDevice.h>
 #include <power/PowerServiceMessages.h>
-#include <zephyr/kernel.h>
+#include <utils/mutex.h>
 
 /**
  * @brief Event-driven service coordinating battery status, annunciations, and USB wear-interlock.
@@ -61,7 +61,7 @@ public:
 private:
     EventDispatcher &mDispatcher;
     IPowerDevice &mDevice;
-    mutable struct k_mutex mMutex = {};
+    mutable utils::mutex mMutex;
 
     bool mInitialized = false;
     bool mHasPublishedStatus = false;
