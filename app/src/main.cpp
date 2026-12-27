@@ -36,7 +36,7 @@ namespace
 
 int main(void)
 {
-    (void)Watchdog::init();
+    const int watchdogRc = Watchdog::init();
     BLEComm::init(&eventDispatcher);
     pumpService.init();
 #ifdef CONFIG_IB_POWER
@@ -49,12 +49,11 @@ int main(void)
     hmiService.init();
 #endif
 #ifdef CONFIG_IB_DFU
-    (void)dfuService.init();
-    if (powerRc == 0)
-    {
-        (void)dfuService.confirmBootImage();
-    }
+    const int dfuRc = dfuService.init();
+    const bool systemHealthy = (watchdogRc == 0) && (powerRc == 0) && (dfuRc == 0);
+    (void)dfuService.confirmBootImage(systemHealthy);
 #else
+    (void)watchdogRc;
     (void)powerRc;
 #endif
 #ifdef CONFIG_IB_SHELL

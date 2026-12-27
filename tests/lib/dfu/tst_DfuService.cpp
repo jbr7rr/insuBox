@@ -34,16 +34,28 @@ namespace
             boot_write_img_confirmed_fake.return_val = 0;
 
             mEvents.clear();
+            mStateRequests = 0U;
             ASSERT_TRUE(mDispatcher.subscribe<UpdateModeStatusEvent>(
                 [this](const UpdateModeStatusEvent &evt) { mEvents.push_back(evt); }));
+            ASSERT_TRUE(
+                mDispatcher.subscribe<RequestPumpState>([this](const RequestPumpState &) { ++mStateRequests; }));
+        }
+
+        void publishSafeIdleWithUsb()
+        {
+            PumpTherapySnapshot snapshot{};
+            snapshot.activeMode = PumpActiveMode::IDLE;
+            snapshot.usbConnected = true;
+            mDispatcher.dispatch<PumpTherapySnapshot>(snapshot);
         }
 
         EventDispatcher mDispatcher;
         std::vector<UpdateModeStatusEvent> mEvents;
+        size_t mStateRequests{0U};
     };
 
 #ifndef CONFIG_IB_DEBUG_USB_DFU_AUTO
-    TEST_F(DfuServiceTest, InitKeepsUpdateModeDisabledInClinicalBuild)
+    TEST_F(DfuServiceTest, InitKeepsUpdateModeDisabledAndRequestsPumpState)
     {
         // Arrange
         DfuService service(mDispatcher);
@@ -53,6 +65,7 @@ namespace
 
         // Assert
         EXPECT_EQ(rc, 0);
+        EXPECT_EQ(mStateRequests, 1U);
         EXPECT_FALSE(service.isUpdateModeActive());
         EXPECT_EQ(ib_dfu_transport_enable_fake.call_count, 0U);
         EXPECT_TRUE(mEvents.empty());
@@ -69,7 +82,67 @@ namespace
 
         // Assert
         EXPECT_EQ(rc, 0);
+        EXPECT_EQ(mStateRequests, 1U);
         EXPECT_FALSE(service.isUpdateModeActive());
+    }
+
+    TEST_F(DfuServiceTest, EnterUpdateModeRejectedWhenPumpStateUnknown)
+    {
+        // Arrange
+        DfuService service(mDispatcher);
+        ASSERT_EQ(service.init(), 0);
+
+        // Act
+        const int rc = service.enterUpdateMode();
+
+        // Assert
+        EXPECT_EQ(rc, -EBUSY);
+        EXPECT_FALSE(service.isUpdateModeActive());
+        EXPECT_EQ(ib_dfu_transport_enable_fake.call_count, 0U);
+        ASSERT_EQ(mEvents.size(), 1U);
+        EXPECT_FALSE(mEvents[0].active);
+        EXPECT_TRUE(mEvents[0].rejected);
+    }
+
+    TEST_F(DfuServiceTest, EnterUpdateModeRejectedWhenUsbDisconnected)
+    {
+        // Arrange
+        DfuService service(mDispatcher);
+        ASSERT_EQ(service.init(), 0);
+
+        PumpTherapySnapshot snapshot{};
+        snapshot.activeMode = PumpActiveMode::IDLE;
+        snapshot.usbConnected = false;
+        mDispatcher.dispatch<PumpTherapySnapshot>(snapshot);
+
+        // Act
+        const int rc = service.enterUpdateMode();
+
+        // Assert
+        EXPECT_EQ(rc, -EBUSY);
+        EXPECT_FALSE(service.isUpdateModeActive());
+        EXPECT_EQ(ib_dfu_transport_enable_fake.call_count, 0U);
+    }
+
+    TEST_F(DfuServiceTest, EnterUpdateModeAllowedAfterUsbAttachEvent)
+    {
+        // Arrange
+        DfuService service(mDispatcher);
+        ASSERT_EQ(service.init(), 0);
+
+        PumpTherapySnapshot snapshot{};
+        snapshot.activeMode = PumpActiveMode::IDLE;
+        snapshot.usbConnected = false;
+        mDispatcher.dispatch<PumpTherapySnapshot>(snapshot);
+        mDispatcher.dispatch<UsbConnectionStateChanged>({true});
+
+        // Act
+        const int rc = service.enterUpdateMode();
+
+        // Assert
+        EXPECT_EQ(rc, 0);
+        EXPECT_TRUE(service.isUpdateModeActive());
+        EXPECT_EQ(ib_dfu_transport_enable_fake.call_count, 1U);
     }
 
     TEST_F(DfuServiceTest, EnterUpdateModeRequestEnablesTransportAndPublishesStatus)
@@ -77,6 +150,7 @@ namespace
         // Arrange
         DfuService service(mDispatcher);
         ASSERT_EQ(service.init(), 0);
+        publishSafeIdleWithUsb();
 
         // Act
         mDispatcher.dispatch<EnterUpdateModeRequest>({});
@@ -94,6 +168,7 @@ namespace
         // Arrange
         DfuService service(mDispatcher);
         ASSERT_EQ(service.init(), 0);
+        publishSafeIdleWithUsb();
         ASSERT_EQ(service.enterUpdateMode(), 0);
 
         // Act
@@ -110,6 +185,7 @@ namespace
         // Arrange
         DfuService service(mDispatcher);
         ASSERT_EQ(service.init(), 0);
+        publishSafeIdleWithUsb();
 
         BolusProgressUpdate inProgress{};
         inProgress.requestedAmount = 2.0f;
@@ -134,6 +210,7 @@ namespace
         // Arrange
         DfuService service(mDispatcher);
         ASSERT_EQ(service.init(), 0);
+        publishSafeIdleWithUsb();
 
         BolusProgressUpdate update{};
         update.completed = false;
@@ -154,6 +231,7 @@ namespace
         // Arrange
         DfuService service(mDispatcher);
         ASSERT_EQ(service.init(), 0);
+        publishSafeIdleWithUsb();
 
         PumpStatus emptyStatus{};
         mDispatcher.dispatch<PumpStatus>(emptyStatus);
@@ -193,19 +271,16 @@ namespace
 
         PumpTherapySnapshot active{};
         active.activeMode = PumpActiveMode::DELIVERING_BOLUS;
+        active.usbConnected = true;
         mDispatcher.dispatch<PumpTherapySnapshot>(active);
 
         // Act & Assert (rejected while active)
         EXPECT_EQ(service.enterUpdateMode(), -EBUSY);
 
-        // Arrange (idle clears active flag)
-        PumpTherapySnapshot idle{};
-        idle.activeMode = PumpActiveMode::IDLE;
-        mDispatcher.dispatch<PumpTherapySnapshot>(idle);
-
-        // Arrange (fault lockout still permits firmware update)
+        // Arrange (fault lockout still permits firmware update when USB connected)
         PumpTherapySnapshot faultLockout{};
         faultLockout.activeMode = PumpActiveMode::FAULT_LOCKOUT;
+        faultLockout.usbConnected = true;
         mDispatcher.dispatch<PumpTherapySnapshot>(faultLockout);
 
         // Act & Assert (allowed in fault lockout)
@@ -218,6 +293,7 @@ namespace
         // Arrange
         DfuService service(mDispatcher);
         ASSERT_EQ(service.init(), 0);
+        publishSafeIdleWithUsb();
         ib_dfu_transport_enable_fake.return_val = -EIO;
 
         // Act
@@ -265,7 +341,22 @@ namespace
     }
 #endif
 
-    TEST_F(DfuServiceTest, ConfirmBootImageWritesConfirmationWhenUnconfirmed)
+    TEST_F(DfuServiceTest, ConfirmBootImageWithholdsConfirmationWhenSystemUnhealthy)
+    {
+        // Arrange
+        DfuService service(mDispatcher);
+        boot_is_img_confirmed_fake.return_val = false;
+
+        // Act
+        const int rc = service.confirmBootImage(false);
+
+        // Assert
+        EXPECT_EQ(rc, -EPERM);
+        EXPECT_EQ(boot_is_img_confirmed_fake.call_count, 0U);
+        EXPECT_EQ(boot_write_img_confirmed_fake.call_count, 0U);
+    }
+
+    TEST_F(DfuServiceTest, ConfirmBootImageWritesConfirmationWhenHealthyAndUnconfirmed)
     {
         // Arrange
         DfuService service(mDispatcher);
@@ -273,7 +364,7 @@ namespace
         boot_write_img_confirmed_fake.return_val = 0;
 
         // Act
-        const int rc = service.confirmBootImage();
+        const int rc = service.confirmBootImage(true);
 
         // Assert
         EXPECT_EQ(rc, 0);
@@ -288,7 +379,7 @@ namespace
         boot_is_img_confirmed_fake.return_val = true;
 
         // Act
-        const int rc = service.confirmBootImage();
+        const int rc = service.confirmBootImage(true);
 
         // Assert
         EXPECT_EQ(rc, 0);
@@ -304,7 +395,7 @@ namespace
         boot_write_img_confirmed_fake.return_val = -EIO;
 
         // Act
-        const int rc = service.confirmBootImage();
+        const int rc = service.confirmBootImage(true);
 
         // Assert
         EXPECT_EQ(rc, -EIO);

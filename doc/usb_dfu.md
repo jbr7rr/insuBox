@@ -63,8 +63,8 @@ west flash -d build_v03 --domain mcuboot
 
 ## 4. Normal USB-C Update (In-App Dual-Slot MCUmgr)
 
-1. Connect the pump to your computer over USB-C (the `HAZ-010` USB wear-interlock blocks therapy automatically).
-2. On the pump HMI, confirm **Update Mode** (or run `ib dispatch EnterUpdateModeRequest` on a shell build).
+1. Connect the pump to your computer over USB-C (the `HAZ-010` USB wear-interlock blocks therapy automatically; `DfuService` refuses update mode unless USB-C is connected and pump state is idle or fault-locked).
+2. On the pump HMI, confirm **Update Mode** *(HMI Settings menu entry is tracked in the upcoming HMI Settings PR; on shell builds use `ib dispatch EnterUpdateModeRequest`, or use Section 5 MCUboot button-hold recovery)*:
 3. Upload the signed image to `slot1`, mark it for test, and reboot:
 
 ```bash

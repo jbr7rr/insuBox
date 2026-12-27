@@ -31,16 +31,20 @@ int DfuService::init()
         [this](const BolusProgressUpdate &update) { onBolusProgress(update); });
     const bool subSnapshot = mDispatcher.subscribe<PumpTherapySnapshot>(
         [this](const PumpTherapySnapshot &snapshot) { onPumpTherapySnapshot(snapshot); });
+    const bool subUsb = mDispatcher.subscribe<UsbConnectionStateChanged>(
+        [this](const UsbConnectionStateChanged &event) { onUsbConnectionStateChanged(event); });
 
-    if (!subEnter || !subPumpStatus || !subBolus || !subSnapshot)
+    if (!subEnter || !subPumpStatus || !subBolus || !subSnapshot || !subUsb)
     {
         LOG_ERR("Failed to subscribe DfuService to system events");
         return -ENOMEM;
     }
 
+    mDispatcher.dispatch<RequestPumpState>({});
+
 #ifdef CONFIG_IB_DEBUG_USB_DFU_AUTO
     LOG_WRN("CONFIG_IB_DEBUG_USB_DFU_AUTO enabled (BENCH ONLY): starting USB-C DFU at boot");
-    return enterUpdateMode();
+    return enableTransport();
 #else
     return 0;
 #endif
@@ -54,14 +58,20 @@ int DfuService::enterUpdateMode()
         {
             return 0;
         }
-        if (mDeliveryActive)
+        if (!mHasPumpState || mDeliveryActive || !mUsbConnected)
         {
-            LOG_WRN("Refusing USB-C update mode while insulin delivery is active");
+            LOG_WRN("Refusing USB-C update mode (known=%d delivery=%d usb=%d)", mHasPumpState ? 1 : 0,
+                    mDeliveryActive ? 1 : 0, mUsbConnected ? 1 : 0);
             mDispatcher.dispatch<UpdateModeStatusEvent>({false, true});
             return -EBUSY;
         }
     }
 
+    return enableTransport();
+}
+
+int DfuService::enableTransport()
+{
     const int rc = ib_dfu_transport_enable();
     if (rc != 0)
     {
@@ -80,8 +90,14 @@ int DfuService::enterUpdateMode()
     return 0;
 }
 
-int DfuService::confirmBootImage()
+int DfuService::confirmBootImage(bool systemHealthy)
 {
+    if (!systemHealthy)
+    {
+        LOG_ERR("Withholding MCUboot image confirmation due to startup failure");
+        return -EPERM;
+    }
+
 #ifdef CONFIG_BOOTLOADER_MCUBOOT
     if (boot_is_img_confirmed())
     {
@@ -131,6 +147,14 @@ void DfuService::onBolusProgress(const BolusProgressUpdate &update)
 void DfuService::onPumpTherapySnapshot(const PumpTherapySnapshot &snapshot)
 {
     utils::lock_guard<utils::mutex> lock(mMutex);
+    mHasPumpState = true;
+    mUsbConnected = snapshot.usbConnected;
     mDeliveryActive =
         (snapshot.activeMode != PumpActiveMode::IDLE && snapshot.activeMode != PumpActiveMode::FAULT_LOCKOUT);
+}
+
+void DfuService::onUsbConnectionStateChanged(const UsbConnectionStateChanged &event)
+{
+    utils::lock_guard<utils::mutex> lock(mMutex);
+    mUsbConnected = event.connected;
 }
