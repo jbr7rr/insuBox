@@ -23,6 +23,13 @@ public:
     virtual void userBtPairingResponse(struct bt_conn *conn, bool accepted) = 0;
 
     /**
+     * @brief Handle the user opening or leaving the "Pair phone" page.
+     *
+     * @param enable True to open the pairing window, false to close it.
+     */
+    virtual void btPairingModeRequest(bool enable) = 0;
+
+    /**
      * @brief Request a bolus from the pump
      *
      * @param amount Amount of insulin to be delivered
@@ -129,6 +136,13 @@ public:
      * @param state New Bluetooth state
      */
     virtual void onBtBluetoothStateChanged(struct bt_conn *conn, BtState state) = 0;
+
+    /**
+     * @brief Handle progress of the pairing window or of a pairing attempt.
+     *
+     * @param pairing Latest pairing state.
+     */
+    virtual void onBtPairingStateChanged(const BtPairingStateChanged &pairing) = 0;
 
     /**
      * @brief Handle updates to the bolus progress

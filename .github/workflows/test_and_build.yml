@@ -118,6 +118,15 @@ jobs:
             exit 1
           fi
 
+      - name: BLE end-to-end tests (native_sim)
+        working-directory: insuBox
+        run: |
+          west build -d build_ble_e2e -b native_sim/native/64 app -- \
+            -DOVERLAY_CONFIG="boards/native_sim.conf;shell.conf;$PWD/tests/ble_e2e/e2e.conf"
+          python3 -m venv /tmp/ble_e2e_venv
+          /tmp/ble_e2e_venv/bin/pip install -r tests/ble_e2e/requirements.txt
+          /tmp/ble_e2e_venv/bin/pytest tests/ble_e2e -n 4 --basetemp=ble-e2e-out
+
       - name: Upload test logs
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
@@ -126,6 +135,7 @@ jobs:
           path: |
             insuBox/twister-out/native_sim_native_64/**/build.log
             insuBox/twister-out/twister.log
+            insuBox/ble-e2e-out/**/pump.log
           retention-days: 5
 
       - name: Upload coverage report

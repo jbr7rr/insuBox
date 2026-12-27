@@ -1,6 +1,7 @@
 #include <cstring>
 #include <gtest/gtest.h>
 #include <hmi/HmiService.h>
+#include <vector>
 
 #include "mocks/MockHmiDevice.h"
 
@@ -122,6 +123,50 @@ TEST_F(HmiServiceTest, batteryAndBluetoothUpdates_Should_UpdateViewModel)
     EXPECT_TRUE(state.hasBatteryState);
     EXPECT_EQ(state.battery.socPercent, 84U);
     EXPECT_TRUE(state.btConnected);
+}
+
+TEST_F(HmiServiceTest, bluetoothIcon_Should_StayOn_When_AnotherPhoneIsStillConnected)
+{
+    // Act
+    mEventDispatcher.dispatch<BtBluetoothStateChanged>({nullptr, BtState::BT_STATE_DISCONNECTED, 1U});
+    const bool withOther = mHmiService.getState().btConnected;
+    mEventDispatcher.dispatch<BtBluetoothStateChanged>({nullptr, BtState::BT_STATE_DISCONNECTED, 0U});
+    const bool withoutOther = mHmiService.getState().btConnected;
+    mHmiService.flushWork();
+
+    // Assert
+    EXPECT_TRUE(withOther);
+    EXPECT_FALSE(withoutOther);
+}
+
+TEST_F(HmiServiceTest, pairingState_Should_ReachTheDisplayInOrder)
+{
+    // Arrange
+    ::testing::InSequence sequence;
+    EXPECT_CALL(mMockHmiDevice,
+                onBtPairingStateChanged(::testing::Field(&BtPairingStateChanged::state, BtPairingState::OPEN)));
+    EXPECT_CALL(mMockHmiDevice,
+                onBtPairingStateChanged(::testing::Field(&BtPairingStateChanged::state, BtPairingState::SUCCEEDED)));
+
+    // Act
+    mEventDispatcher.dispatch<BtPairingStateChanged>({BtPairingState::OPEN, nullptr, 120U, false});
+    mEventDispatcher.dispatch<BtPairingStateChanged>({BtPairingState::SUCCEEDED, nullptr, 0U, true});
+    mHmiService.flushWork();
+}
+
+TEST_F(HmiServiceTest, btPairingModeRequest_Should_DispatchRequest)
+{
+    // Arrange
+    std::vector<bool> requests;
+    ASSERT_TRUE(mEventDispatcher.subscribe<BtPairingModeRequest>(
+        [&](const BtPairingModeRequest &request) { requests.push_back(request.enable); }));
+
+    // Act
+    static_cast<IHmiCallback &>(mHmiService).btPairingModeRequest(true);
+    static_cast<IHmiCallback &>(mHmiService).btPairingModeRequest(false);
+
+    // Assert
+    EXPECT_EQ(requests, (std::vector<bool>{true, false}));
 }
 
 TEST_F(HmiServiceTest, annunciationsAndRejections_Should_TrackActiveList)

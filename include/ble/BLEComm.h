@@ -1,11 +1,13 @@
 #ifndef BLE_COMM_H
 #define BLE_COMM_H
 
+#include <ble/BtPairingState.h>
 #include <events/EventDispatcher.h>
 #include <zephyr/bluetooth/bluetooth.h>
 #include <zephyr/bluetooth/gatt.h>
 #include <zephyr/bluetooth/hci.h>
 
+#include <array>
 #include <cstdint>
 #include <map>
 
@@ -21,6 +23,7 @@ struct BtBluetoothStateChanged
 {
     struct bt_conn *conn;
     BtState state;
+    uint8_t otherConnections = 0U; ///< Phone links still up, not counting `conn`.
 };
 
 struct BtPassKeyConfirmRequest
@@ -33,6 +36,34 @@ struct BtPassKeyConfirmResponse
 {
     struct bt_conn *conn;
     bool accept;
+};
+
+/**
+ * @brief Request to open or close the phone pairing window.
+ *
+ * Pairing is refused unless the user opened the window on the pump.
+ */
+struct BtPairingModeRequest
+{
+    bool enable;
+};
+
+/**
+ * @brief Request to delete the bonded phone. The pump stops advertising until a phone is paired again.
+ */
+struct BtForgetPhoneRequest
+{
+};
+
+/**
+ * @brief Progress of the pairing window and of pairing attempts within it.
+ */
+struct BtPairingStateChanged
+{
+    BtPairingState state;
+    struct bt_conn *conn;  ///< Link the attempt ran on, or `nullptr` for `CLOSED` and `OPEN`.
+    uint16_t remainingSec; ///< Seconds until the window closes, 0 when it is closed.
+    bool hasBondedPhone;   ///< True if a phone is currently bonded.
 };
 
 class IBLECallback
@@ -103,6 +134,10 @@ struct BleConnection
  *
  * Bridges static Zephyr Bluetooth callbacks to instance-based `IBLECallback`
  * handlers and publishes connection and pairing events over `EventDispatcher`.
+ *
+ * Phone access follows `ble_pairing_policy`: the pump is silent without a bond,
+ * reachable only by the bonded phone afterwards, and open to a new phone only
+ * while the user keeps the pairing window open.
  * Callers retain ownership of passed `BleConnection` and GATT parameter structs.
  */
 class BLEComm
@@ -162,9 +197,16 @@ private:
     static EventDispatcher *mDispatcher;
     static std::array<BleConnection *, CONFIG_BT_MAX_CONN> mConnectionsArray;
     static std::array<BleConnection, CONFIG_IB_BT_MAX_CLIENT_CONNECTIONS> mClientConnections;
-    static const struct bt_data advertizingData[];
-    static const struct bt_le_adv_param advParam;
+    static std::array<int64_t, CONFIG_IB_BT_MAX_CLIENT_CONNECTIONS> mSecureDeadlinesMs;
     static struct k_work advertisingWork;
+    static struct k_work replacePhoneWork;
+    static struct k_work forgetPhoneWork;
+    static struct k_work_delayable pairingWindowWork;
+    static struct k_work_delayable linkCheckWork;
+    static struct k_mutex mConnectionsMutex;
+    static atomic_t mPairingOpen;
+    static atomic_t mAdvertisingRetry;
+    static bt_addr_le_t mPairedPhone;
 
     static struct k_sem semBtReady;
 
@@ -189,11 +231,29 @@ private:
     static uint8_t onGattChanged(struct bt_conn *conn, struct bt_gatt_subscribe_params *params, const void *data,
                                  uint16_t length);
 
+    static enum bt_security_err pairingAccept(struct bt_conn *conn, const struct bt_conn_pairing_feat *feat);
+
     static void onBtPassKeyConfirmResponse(const BtPassKeyConfirmResponse &response);
+    static void onBtPairingModeRequest(const BtPairingModeRequest &request);
+    static void onBtForgetPhoneRequest(const BtForgetPhoneRequest &request);
 
+    static void initWork();
+    static void subscribeEvents();
     static void advertisingWorkHandler(struct k_work *work);
+    static void replacePhoneWorkHandler(struct k_work *work);
+    static void forgetPhoneWorkHandler(struct k_work *work);
+    static void pairingWindowWorkHandler(struct k_work *work);
+    static void linkCheckWorkHandler(struct k_work *work);
 
-    static void storeConnectionRef(BleConnection *connection);
+    static bool acceptClient(struct bt_conn *conn);
+    static bool isClient(struct bt_conn *conn);
+    static size_t clientCount();
+    static void setSecureDeadline(struct bt_conn *conn, k_timeout_t timeout);
+    static void expireUnsecuredClients();
+    static void publishPairingState(BtPairingState state, struct bt_conn *conn);
+    static int fillAcceptList();
+
+    static bool storeConnectionRef(BleConnection *connection);
     static void removeConnectionRef(BleConnection *connection);
     static BleConnection *findStoredConnection(struct bt_conn *conn);
 };

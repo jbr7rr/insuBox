@@ -51,7 +51,11 @@ west twister -T tests -p native_sim/native/64 --coverage --coverage-tool gcovr -
 
 HTML and summary reports are emitted under `twister-out/coverage/` and uploaded as CI artifacts on every PR.
 
-### 2.4 Build & Clinical Config Segregation Checks
+### 2.4 BLE End-to-End Tests
+
+`tests/ble_e2e` runs the real `native_sim` firmware against a simulated phone, with no radio, on every PR. The same tests run against an InsuBox on a bench with a Bluetooth devkit. See [`tests/ble_e2e/README.md`](../tests/ble_e2e/README.md).
+
+### 2.5 Build & Clinical Config Segregation Checks
 
 CI verifies clean compilation of:
 1. **`native_sim/native/64` application build** (`app/prj.conf` — default clinical-style config with `CONFIG_IB_SHELL=n` verified in generated `.config`).

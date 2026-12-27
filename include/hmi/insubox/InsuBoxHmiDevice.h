@@ -18,6 +18,7 @@ namespace hmi_ui
     class HoldConfirmScreen;
     class MainScreen;
     class TbrScreen;
+    class PairPhoneScreen;
 }
 
 /**
@@ -43,6 +44,7 @@ protected:
     void init() override;
     void onUserBtPairingRequest(struct bt_conn *conn, uint32_t passkey) override;
     void onBtBluetoothStateChanged(struct bt_conn *conn, BtState state) override;
+    void onBtPairingStateChanged(const BtPairingStateChanged &pairing) override;
     void onBolusProgressUpdate(BolusProgressUpdate &update) override;
     void onStateUpdated(const HmiState &state) override;
 
@@ -101,6 +103,7 @@ private:
     hmi_ui::AlarmOverlay &mAlarmOverlay;
     hmi_ui::TbrScreen &mTbrScreen;
     hmi_ui::BasalEditorScreen &mBasalEditorScreen;
+    hmi_ui::PairPhoneScreen &mPairPhoneScreen;
 
     const struct device *mDisplayDevice;
     const struct device *mKeypadDevice;
@@ -121,6 +124,8 @@ private:
     void showBasalEditorScreen();
     void showReservoirChangeMenu();
     void showAlarmsRecoveryMenu();
+    void showPairPhoneScreen();
+    void leavePairPhoneScreen();
     void refreshNotifications();
     void prepareModalTakeover();
     void showAlarmOverlay(const AlarmMetadata &alarm, uint8_t unackCount);
@@ -144,6 +149,7 @@ private:
     static hmi_ui::AlarmOverlay &createAlarmOverlayInstance();
     static hmi_ui::TbrScreen &createTbrScreenInstance();
     static hmi_ui::BasalEditorScreen &createBasalEditorScreenInstance();
+    static hmi_ui::PairPhoneScreen &createPairPhoneScreenInstance();
 };
 
 #endif // CONFIG_IB_HMI_INSUBOX

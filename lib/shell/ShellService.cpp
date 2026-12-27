@@ -350,6 +350,48 @@ namespace
         return service->handleBtPairCmd(sh, false);
     }
 
+    int cmdBtPair(const struct shell *sh, size_t argc, char **argv)
+    {
+        ARG_UNUSED(argc);
+        ARG_UNUSED(argv);
+
+        ShellService *service = nullptr;
+        int err = getActiveService(sh, &service);
+        if (err != 0)
+        {
+            return err;
+        }
+        return service->handleBtPairingModeCmd(sh, true);
+    }
+
+    int cmdBtCancel(const struct shell *sh, size_t argc, char **argv)
+    {
+        ARG_UNUSED(argc);
+        ARG_UNUSED(argv);
+
+        ShellService *service = nullptr;
+        int err = getActiveService(sh, &service);
+        if (err != 0)
+        {
+            return err;
+        }
+        return service->handleBtPairingModeCmd(sh, false);
+    }
+
+    int cmdBtForget(const struct shell *sh, size_t argc, char **argv)
+    {
+        ARG_UNUSED(argc);
+        ARG_UNUSED(argv);
+
+        ShellService *service = nullptr;
+        int err = getActiveService(sh, &service);
+        if (err != 0)
+        {
+            return err;
+        }
+        return service->handleBtForgetCmd(sh);
+    }
+
     int cmdBtStatus(const struct shell *sh, size_t argc, char **argv)
     {
         ARG_UNUSED(argc);
@@ -392,6 +434,9 @@ namespace
     SHELL_STATIC_SUBCMD_SET_CREATE(
         subBtCmds, SHELL_CMD_ARG(accept, NULL, "Accept pending BT pairing request", cmdBtAccept, 1, 0),
         SHELL_CMD_ARG(reject, NULL, "Reject pending BT pairing request", cmdBtReject, 1, 0),
+        SHELL_CMD_ARG(pair, NULL, "Open the phone pairing window", cmdBtPair, 1, 0),
+        SHELL_CMD_ARG(cancel, NULL, "Close the phone pairing window", cmdBtCancel, 1, 0),
+        SHELL_CMD_ARG(forget, NULL, "Remove the paired phone", cmdBtForget, 1, 0),
         SHELL_CMD_ARG(status, NULL, "Show BT connection and pairing status", cmdBtStatus, 1, 0), SHELL_SUBCMD_SET_END);
 
     SHELL_STATIC_SUBCMD_SET_CREATE(
@@ -417,12 +462,14 @@ ShellService::ShellService(EventDispatcher &dispatcher) : mDispatcher(dispatcher
         [this](const BtPassKeyConfirmRequest &request) { onPassKeyConfirmRequest(request); });
     const bool subBtState = mDispatcher.subscribe<BtBluetoothStateChanged>(
         [this](const BtBluetoothStateChanged &state) { onBtBluetoothStateChanged(state); });
+    const bool subPairing = mDispatcher.subscribe<BtPairingStateChanged>(
+        [this](const BtPairingStateChanged &pairing) { onBtPairingStateChanged(pairing); });
     const bool subBolusProgress = mDispatcher.subscribe<BolusProgressUpdate>(
         [this](const BolusProgressUpdate &update) { onBolusProgressUpdate(update); });
     const bool subPumpStatus =
         mDispatcher.subscribe<PumpStatus>([this](const PumpStatus &status) { onPumpStatusUpdate(status); });
 
-    if (!subPasskey || !subBtState)
+    if (!subPasskey || !subBtState || !subPairing)
     {
         LOG_ERR("Failed to subscribe ShellService to BT events");
     }
@@ -552,6 +599,32 @@ int ShellService::handleBtPairCmd(const struct shell *sh, bool accept)
     return 0;
 }
 
+int ShellService::handleBtPairingModeCmd(const struct shell *sh, bool enable)
+{
+    if (sh == nullptr || mInstance != this)
+    {
+        LOG_ERR("Invalid BT pairing mode command context");
+        return -EINVAL;
+    }
+
+    mDispatcher.dispatch<BtPairingModeRequest>({enable});
+    shell_print(sh, "Dispatched BtPairingModeRequest: enable=%s", enable ? "true" : "false");
+    return 0;
+}
+
+int ShellService::handleBtForgetCmd(const struct shell *sh)
+{
+    if (sh == nullptr || mInstance != this)
+    {
+        LOG_ERR("Invalid BT forget command context");
+        return -EINVAL;
+    }
+
+    mDispatcher.dispatch<BtForgetPhoneRequest>({});
+    shell_print(sh, "Dispatched BtForgetPhoneRequest");
+    return 0;
+}
+
 int ShellService::handleBtStatusCmd(const struct shell *sh)
 {
     if (sh == nullptr || mInstance != this)
@@ -562,6 +635,7 @@ int ShellService::handleBtStatusCmd(const struct shell *sh)
 
     k_spinlock_key_t key = k_spin_lock(&mLock);
     const std::optional<BtState> btState = mLastBtState;
+    const std::optional<BtPairingStateChanged> pairing = mLastPairingState;
     const bool hasPending = mHasPendingPairing;
     const unsigned int passkey = mPendingPasskey;
     k_spin_unlock(&mLock, key);
@@ -573,6 +647,8 @@ int ShellService::handleBtStatusCmd(const struct shell *sh)
     }
 
     shell_print(sh, "BT state: %s", stateStr);
+    const bool windowOpen = pairing.has_value() && pairing->remainingSec > 0U;
+    shell_print(sh, "Pairing window: %s", windowOpen ? "open" : "closed");
     if (hasPending)
     {
         shell_print(sh, "Pending pairing passkey: %06u (use 'ib bt accept' or 'ib bt reject')", passkey);
@@ -674,13 +750,42 @@ void ShellService::onBtBluetoothStateChanged(const BtBluetoothStateChanged &stat
 {
     k_spinlock_key_t key = k_spin_lock(&mLock);
     mLastBtState = state.state;
-    if (state.state == BtState::BT_STATE_DISCONNECTED && mHasPendingPairing && mPendingPairingConn == state.conn)
+    if (state.state == BtState::BT_STATE_DISCONNECTED)
+    {
+        clearPendingPairing(state.conn);
+    }
+    k_spin_unlock(&mLock, key);
+}
+
+void ShellService::clearPendingPairing(const struct bt_conn *conn)
+{
+    if (mHasPendingPairing && mPendingPairingConn == conn)
     {
         mPendingPairingConn = nullptr;
         mPendingPasskey = 0;
         mHasPendingPairing = false;
     }
+}
+
+void ShellService::onBtPairingStateChanged(const BtPairingStateChanged &pairing)
+{
+    constexpr std::array<const char *, 4> STATE_NAMES = {"closed", "open", "succeeded", "failed"};
+    const auto index = static_cast<size_t>(pairing.state);
+    if (index >= STATE_NAMES.size())
+    {
+        LOG_ERR("Unknown pairing state %u", static_cast<unsigned>(index));
+        return;
+    }
+
+    k_spinlock_key_t key = k_spin_lock(&mLock);
+    mLastPairingState = pairing;
+    if (pairing.state == BtPairingState::SUCCEEDED || pairing.state == BtPairingState::FAILED)
+    {
+        clearPendingPairing(pairing.conn);
+    }
     k_spin_unlock(&mLock, key);
+
+    LOG_INF("BT pairing %s, window %u s, bonded=%d", STATE_NAMES[index], pairing.remainingSec, pairing.hasBondedPhone);
 }
 
 void ShellService::onBolusProgressUpdate(const BolusProgressUpdate &update)

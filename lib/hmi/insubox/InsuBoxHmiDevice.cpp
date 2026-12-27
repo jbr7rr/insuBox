@@ -4,7 +4,6 @@
 #include <lvgl.h>
 #include <lvgl_input_device.h>
 #include <lvgl_zephyr.h>
-#include <string>
 #include <zephyr/devicetree.h>
 #include <zephyr/drivers/display.h>
 #include <zephyr/drivers/pwm.h>
@@ -17,6 +16,8 @@
 #include "ui/BolusScreen.h"
 #include "ui/HoldConfirmScreen.h"
 #include "ui/MainScreen.h"
+#include "ui/PairPhoneScreen.h"
+#include "ui/PairingText.h"
 #include "ui/TbrScreen.h"
 #include "ui/UiTheme.h"
 #include "ui/WakeKeyFilter.h"
@@ -39,7 +40,7 @@ InsuBoxHmiDevice::InsuBoxHmiDevice(IHmiCallback &hmiCallback, k_work_q &workQueu
     : mHmiCallback(hmiCallback), mWorkQueue(workQueue), mMainScreen(createMainScreenInstance()),
       mBolusScreen(createBolusScreenInstance()), mHoldConfirmScreen(createHoldConfirmScreenInstance()),
       mAlarmOverlay(createAlarmOverlayInstance()), mTbrScreen(createTbrScreenInstance()),
-      mBasalEditorScreen(createBasalEditorScreenInstance())
+      mBasalEditorScreen(createBasalEditorScreenInstance()), mPairPhoneScreen(createPairPhoneScreenInstance())
 {
     LOG_DBG("InsuBoxHmiDevice constructor");
 
@@ -122,7 +123,15 @@ void InsuBoxHmiDevice::init()
 
 void InsuBoxHmiDevice::onUserBtPairingRequest(struct bt_conn *conn, uint32_t passkey)
 {
-    LOG_DBG("passkey=%u", passkey);
+    LOG_DBG("passkey=%06u", passkey);
+
+    char passkeyText[7] = {};
+    if (!hmi_ui::formatPasskey(passkeyText, sizeof(passkeyText), passkey))
+    {
+        LOG_ERR("Invalid passkey, rejecting pairing");
+        mHmiCallback.userBtPairingResponse(conn, false);
+        return;
+    }
 
     // Define colors
     lv_color_t purple_color = lv_color_hex(0xff00ff);
@@ -160,8 +169,7 @@ void InsuBoxHmiDevice::onUserBtPairingRequest(struct bt_conn *conn, uint32_t pas
 
     // Show the passkey
     lv_obj_t *passkeyLabel = lv_label_create(cont);
-    std::string passkeyText = "Pairing request \nPasskey: " + std::to_string(passkey);
-    lv_label_set_text(passkeyLabel, passkeyText.c_str());
+    lv_label_set_text_fmt(passkeyLabel, "Pairing request \nPasskey: %s", passkeyText);
     lv_obj_set_style_text_color(passkeyLabel, purple_color, LV_PART_MAIN);
     lv_obj_align(passkeyLabel, LV_ALIGN_LEFT_MID, 10, 0);
 
@@ -235,6 +243,21 @@ void InsuBoxHmiDevice::onBtBluetoothStateChanged(struct bt_conn *conn, BtState s
     }
 }
 
+void InsuBoxHmiDevice::onBtPairingStateChanged(const BtPairingStateChanged &pairing)
+{
+    LOG_DBG("pairing state=%u", static_cast<unsigned>(pairing.state));
+    if (pairing.state == BtPairingState::SUCCEEDED || pairing.state == BtPairingState::FAILED)
+    {
+        // The phone answered or gave up: the passkey prompt no longer applies.
+        removePairingScreen(pairing.conn);
+    }
+    if (pairing.state == BtPairingState::SUCCEEDED)
+    {
+        mHmiCallback.playChime(AudioTone::HMI_SUCCESS);
+    }
+    mPairPhoneScreen.update(pairing.state, pairing.remainingSec, pairing.hasBondedPhone);
+}
+
 void InsuBoxHmiDevice::onStateUpdated(const HmiState &state)
 {
     mState = state;
@@ -278,6 +301,7 @@ void InsuBoxHmiDevice::onBolusProgressUpdate(BolusProgressUpdate &update)
 
 void InsuBoxHmiDevice::clearActiveScreen()
 {
+    leavePairPhoneScreen();
     mAlarmOverlay.close();
     mActiveOverlayKind = ActiveOverlayKind::NONE;
     mPendingConfirmKind = PendingConfirmKind::NONE;
@@ -707,6 +731,17 @@ void InsuBoxHmiDevice::showMenu()
         },
         true);
 
+    addMenuItem(
+        list, "Pair phone",
+        [](lv_event_t *e) {
+            auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
+            if (device != nullptr)
+            {
+                device->showPairPhoneScreen();
+            }
+        },
+        true);
+
     if (hasAlerts && alarmsItem != nullptr)
     {
         lv_group_focus_obj(alarmsItem);
@@ -1005,6 +1040,32 @@ void InsuBoxHmiDevice::showAlarmsRecoveryMenu()
     if (firstItem != nullptr)
     {
         lv_group_focus_obj(firstItem);
+    }
+}
+
+void InsuBoxHmiDevice::showPairPhoneScreen()
+{
+    clearActiveScreen();
+
+    hmi_ui::PairPhoneCallbacks callbacks{};
+    callbacks.userData = this;
+    callbacks.onBack = [](void *userData) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
+        {
+            device->showMenu();
+        }
+    };
+    mPairPhoneScreen.create(lv_screen_active(), callbacks);
+    mHmiCallback.btPairingModeRequest(true);
+}
+
+void InsuBoxHmiDevice::leavePairPhoneScreen()
+{
+    if (mPairPhoneScreen.isCreated())
+    {
+        mPairPhoneScreen.reset();
+        mHmiCallback.btPairingModeRequest(false);
     }
 }
 
@@ -1365,6 +1426,12 @@ hmi_ui::BasalEditorScreen &InsuBoxHmiDevice::createBasalEditorScreenInstance()
 {
     static hmi_ui::BasalEditorScreen basalEditorScreen;
     return basalEditorScreen;
+}
+
+hmi_ui::PairPhoneScreen &InsuBoxHmiDevice::createPairPhoneScreenInstance()
+{
+    static hmi_ui::PairPhoneScreen pairPhoneScreen;
+    return pairPhoneScreen;
 }
 
 /**** Display Splash Screen Initialization ****/

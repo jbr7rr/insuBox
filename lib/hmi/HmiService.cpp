@@ -18,6 +18,7 @@ k_work_q HmiService::mWorkQueue;
 namespace
 {
     K_MSGQ_DEFINE(bluetoothStateChangeQueue, sizeof(BtBluetoothStateChanged), CONFIG_BT_MAX_CONN, 4);
+    K_MSGQ_DEFINE(pairingStateQueue, sizeof(BtPairingStateChanged), 4, 4);
 }
 
 HmiService::HmiService(EventDispatcher &dispatcher) : HmiService(dispatcher, getHmiDevice(*this)) {}
@@ -85,7 +86,25 @@ HmiService::HmiService(EventDispatcher &dispatcher, IHmiDevice &hmiDevice)
         }
     });
 
+    initBtPairingTask();
     subscribeEvents();
+}
+
+void HmiService::initBtPairingTask()
+{
+    mBtPairingStateTask.service = this;
+    k_work_init(&mBtPairingStateTask.work, [](struct k_work *work) {
+        auto *container = CONTAINER_OF(work, SimpleTask, work);
+        BtPairingStateChanged pairing{};
+        for (uint32_t i = 0U; i < pairingStateQueue.max_msgs; ++i)
+        {
+            if (k_msgq_get(&pairingStateQueue, &pairing, K_NO_WAIT) != 0)
+            {
+                return;
+            }
+            container->service->mHmiDevice.onBtPairingStateChanged(pairing);
+        }
+    });
 }
 
 void HmiService::subscribeEvents()
@@ -108,7 +127,7 @@ void HmiService::subscribeEvents()
         LOG_DBG("Bluetooth state changed: conn=%p, state=%d", state.conn, static_cast<int>(state.state));
         {
             utils::lock_guard lock(mStateMutex);
-            mState.btConnected = (state.state == BtState::BT_STATE_CONNECTED);
+            mState.btConnected = (state.state == BtState::BT_STATE_CONNECTED) || (state.otherConnections > 0U);
         }
         k_work_submit_to_queue(&mWorkQueue, &mStateUpdateTask.work);
 
@@ -119,6 +138,14 @@ void HmiService::subscribeEvents()
             return;
         }
         k_work_submit_to_queue(&mWorkQueue, &mBtBluetoothStateChangedTask.work);
+    }) && ok;
+
+    ok = mDispatcher.subscribe<BtPairingStateChanged>([this](const BtPairingStateChanged &pairing) {
+        if (k_msgq_put(&pairingStateQueue, &pairing, K_NO_WAIT) != 0)
+        {
+            LOG_ERR("Pairing state queue is full, dropping update");
+        }
+        k_work_submit_to_queue(&mWorkQueue, &mBtPairingStateTask.work);
     }) && ok;
 
     ok = mDispatcher.subscribe<BolusProgressUpdate>([this](const BolusProgressUpdate &update) {
@@ -242,6 +269,7 @@ void HmiService::flushWork()
     (void)k_work_flush(&mInitTask.work, &sync);
     (void)k_work_flush(&mPassKeyDisplayTask.work, &sync);
     (void)k_work_flush(&mBtBluetoothStateChangedTask.work, &sync);
+    (void)k_work_flush(&mBtPairingStateTask.work, &sync);
     (void)k_work_flush(&mBolusProgressUpdateTask.work, &sync);
     (void)k_work_flush(&mStateUpdateTask.work, &sync);
 }
@@ -249,6 +277,11 @@ void HmiService::flushWork()
 void HmiService::userBtPairingResponse(struct bt_conn *conn, bool accepted)
 {
     mDispatcher.dispatch<BtPassKeyConfirmResponse>({conn, accepted});
+}
+
+void HmiService::btPairingModeRequest(bool enable)
+{
+    mDispatcher.dispatch<BtPairingModeRequest>({enable});
 }
 
 void HmiService::bolusRequest(float amount, time_t timestamp)

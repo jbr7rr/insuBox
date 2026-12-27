@@ -67,6 +67,7 @@
 
 ### `ControlService` & `BLEComm` (Class B/C — Skeleton Implemented; Full IDS Planned, Phase 3)
 - `BLEComm`, `ControlService`, and initial `bt_ids`/`bt_cts` stubs are **Implemented** with `CONFIG_BT_SMP_ENFORCE_MITM=y`.
+- Phone pairing window, single bonded phone and bonded-only advertising are **Implemented** (see [Phone Access](ble_interface_spec.md#phone-access)).
 - Complete Bluetooth SIG **IDS** (Status, Status Changed, Annunciations, Features, Command Control Point, RACP/History Data), **BAS**, custom **IDAS**, and **InsuBox Settings** services are **Planned — Phase 3** (see [BLE Interface Spec](ble_interface_spec.md)).
 
 ### `CgmService` & `AidService` (Class B — Planned, Phase 4)

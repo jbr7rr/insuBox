@@ -44,6 +44,13 @@ public:
     void onBtBluetoothStateChanged(struct bt_conn *conn, BtState state) override;
 
     /**
+     * @brief Log a pairing state change.
+     *
+     * @param pairing Latest pairing state.
+     */
+    void onBtPairingStateChanged(const BtPairingStateChanged &pairing) override;
+
+    /**
      * @brief Handle a bolus progress update in the virtual HMI.
      *
      * @param update Current bolus progress snapshot.
