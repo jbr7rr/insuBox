@@ -22,3 +22,6 @@ zephyr_library_sources_ifdef(CONFIG_IB_PUMP_INSUBOX_MOTOR_DRV8426E
     insubox/motor/CounterStepTimer.cpp
 )
 zephyr_library_sources_ifdef(CONFIG_IB_PUMP_VIRTUAL VirtualPumpDevice.cpp)
+if(CONFIG_IB_PUMP_VIRTUAL_SDL_AUDIO)
+    target_sources(native_simulator INTERFACE virtual_buzzer_sdl_bottom.c)
+endif()
