@@ -1,6 +1,10 @@
 #include <algorithm>
 #include <pump/VirtualPumpDevice.h>
 
+#ifdef CONFIG_IB_PUMP_VIRTUAL_SDL_AUDIO
+#include "virtual_buzzer_sdl_bottom.h"
+#endif
+
 #define LOG_LEVEL LOG_LEVEL_DBG
 #include <zephyr/logging/log.h>
 
@@ -49,6 +53,9 @@ VirtualPumpDevice::VirtualPumpDevice(IPumpDeviceCallback &pumpDeviceCallback) : 
 VirtualPumpDevice::~VirtualPumpDevice()
 {
     LOG_DBG("VirtualPumpDevice destructor");
+#ifdef CONFIG_IB_PUMP_VIRTUAL_SDL_AUDIO
+    virtual_buzzer_sdl_stop();
+#endif
     struct k_work_sync sync = {};
     (void)k_work_cancel_delayable_sync(&mSubContainer.statusWork, &sync);
 }
@@ -132,10 +139,59 @@ void VirtualPumpDevice::playAudioTone(AudioTone tone)
     {
         LOG_DBG("[VIRTUAL BUZZER] PLAY %s (count=%u)", audioToneName(tone), mAudioPlayCount);
     }
+
+#ifdef CONFIG_IB_PUMP_VIRTUAL_SDL_AUDIO
+    switch (tone)
+    {
+    case AudioTone::CRITICAL_ALARM: {
+        static constexpr int kFreqs[] = {3520, 2349};
+        static constexpr int kDurs[] = {300, 300};
+        virtual_buzzer_sdl_play_notes(kFreqs, kDurs, 2U, 1.0f);
+        break;
+    }
+    case AudioTone::WARNING_ALARM: {
+        static constexpr int kFreqs[] = {392, 0, 392, 0, 392};
+        static constexpr int kDurs[] = {120, 40, 120, 40, 260};
+        virtual_buzzer_sdl_play_notes(kFreqs, kDurs, 5U, 0.8f);
+        break;
+    }
+    case AudioTone::HMI_WELCOME: {
+        static constexpr int kFreqs[] = {523, 659, 784};
+        static constexpr int kDurs[] = {150, 150, 200};
+        virtual_buzzer_sdl_play_notes(kFreqs, kDurs, 3U, 0.8f);
+        break;
+    }
+    case AudioTone::HMI_KEY_CLICK: {
+        static constexpr int kFreqs[] = {220};
+        static constexpr int kDurs[] = {25};
+        virtual_buzzer_sdl_play_notes(kFreqs, kDurs, 1U, 0.5f);
+        break;
+    }
+    case AudioTone::HMI_CONFIRM: {
+        static constexpr int kFreqs[] = {659, 740};
+        static constexpr int kDurs[] = {100, 100};
+        virtual_buzzer_sdl_play_notes(kFreqs, kDurs, 2U, 0.6f);
+        break;
+    }
+    case AudioTone::HMI_SUCCESS: {
+        static constexpr int kFreqs[] = {1047, 1319, 1568};
+        static constexpr int kDurs[] = {100, 100, 200};
+        virtual_buzzer_sdl_play_notes(kFreqs, kDurs, 3U, 0.6f);
+        break;
+    }
+    case AudioTone::NONE:
+    default:
+        virtual_buzzer_sdl_stop();
+        break;
+    }
+#endif
 }
 
 void VirtualPumpDevice::stopAudioTone()
 {
+#ifdef CONFIG_IB_PUMP_VIRTUAL_SDL_AUDIO
+    virtual_buzzer_sdl_stop();
+#endif
     if (mActiveAudioTone != AudioTone::NONE)
     {
         LOG_INF("[VIRTUAL BUZZER] STOP (was %s)", audioToneName(mActiveAudioTone));

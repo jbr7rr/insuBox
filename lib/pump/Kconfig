@@ -21,6 +21,14 @@ config IB_PUMP_VIRTUAL
 
 endchoice
 
+config IB_PUMP_VIRTUAL_SDL_AUDIO
+    bool "Audible SDL2 virtual buzzer on native_sim"
+    depends on IB_PUMP_VIRTUAL && SDL_DISPLAY
+    default y
+    help
+        Synthesize piezo-style buzzer tones through host SDL2 audio
+        when running the virtual pump on native_sim with SDL display enabled.
+
 endif
 
 rsource "insubox/Kconfig"
