@@ -155,8 +155,8 @@ jobs:
           - name: insubox_v0_3
             board: insubox_v0_3/nrf54lm20a/cpuapp
             toolchain: arm-zephyr-eabi
-            sysbuild: false
-            config_path: build_hw/zephyr/.config
+            sysbuild: true
+            config_path: build_hw/app/zephyr/.config
             blobs: ""
     steps:
       - name: Checkout

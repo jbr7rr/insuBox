@@ -21,6 +21,7 @@ package "Safety-Critical Pump Core (IEC 62304 Class C)" {
 
 package "Platform & Supporting Services" {
     [PowerService + IPowerDevice\n(BAT_MEAS, VBUS, PM Sleep — Phase 2)] as PWR
+    [DfuService + UsbDfuTransport\n(MCUboot Dual-Slot, HMI-Gated USB MCUmgr)] as DFU
     [IStorage / HistoryLog\n(NVS Settings, Cal LUT, Ring Log — Phase 2)] as STO
     [BLEComm\n(Zephyr BLE Central + Peripheral)] as BLE
 }
@@ -35,6 +36,7 @@ package "User, Companion & AID Services" {
 
 PS <--> ED
 PWR <--> ED
+DFU <--> ED
 HMI <--> ED
 CTL <--> ED
 CGM <--> ED
