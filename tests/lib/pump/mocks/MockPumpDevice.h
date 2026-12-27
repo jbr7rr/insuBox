@@ -12,6 +12,8 @@ public:
     MOCK_METHOD(void, onStopBolusRequest, (), (override));
     MOCK_METHOD(void, onRetractRequest, (), (override));
     MOCK_METHOD(void, onPrimeRequest, (), (override));
+    MOCK_METHOD(void, playAudioTone, (AudioTone tone), (override));
+    MOCK_METHOD(void, stopAudioTone, (), (override));
 };
 
 #endif // MOCK_PUMP_DEVICE_H

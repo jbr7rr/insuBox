@@ -136,21 +136,70 @@ public:
     }
 
     /**
-     * @brief Enter or clear the fatal fault lockout state.
+     * @brief Enter or clear the storage fault lockout state.
      *
-     * @param faulted True to latch `FAULT_LOCKOUT`, false to return to `IDLE`.
+     * @param faulted True to latch `FaultLockoutFlags::STORAGE`, false to clear it.
      */
     void setFaultLockout(bool faulted);
 
     /**
-     * @brief Check whether the supervisor is currently in `FAULT_LOCKOUT`.
+     * @brief Latch one or more fault lockout flags (`FaultLockoutFlags`).
      *
-     * @return True if faulted, false otherwise.
+     * @param faultFlags Bitmask of fault flags to latch.
+     */
+    void latchFault(uint8_t faultFlags);
+
+    /**
+     * @brief Clear one or more fault lockout flags (`FaultLockoutFlags`).
+     *
+     * @param faultFlags Bitmask of fault flags to clear.
+     */
+    void clearFault(uint8_t faultFlags);
+
+    /**
+     * @brief Return the active fault lockout bitmask (`FaultLockoutFlags`).
+     *
+     * @return Bitmask of latched fault lockouts.
+     */
+    uint8_t getFaultLockoutMask() const
+    {
+        return mFaultLockoutMask;
+    }
+
+    /**
+     * @brief Check whether a specific fault lockout flag is latched.
+     *
+     * @param faultFlag Flag bit to check.
+     * @return True if @p faultFlag is latched, false otherwise.
+     */
+    bool hasFault(uint8_t faultFlag) const
+    {
+        return (mFaultLockoutMask & faultFlag) != 0U;
+    }
+
+    /**
+     * @brief Check whether any fault lockout is currently active.
+     *
+     * @return True if one or more fault lockouts are latched, false otherwise.
      */
     bool isFaulted() const
     {
-        return mActiveMode == PumpActiveMode::FAULT_LOCKOUT;
+        return mFaultLockoutMask != FaultLockoutFlags::NONE;
     }
+
+    /**
+     * @brief Check whether the reservoir volume is at or below the configured low-reservoir warning threshold.
+     *
+     * @return True if attached, known, above 0 U, and at or below `lowReservoirWarningUnits`.
+     */
+    bool isReservoirLow() const;
+
+    /**
+     * @brief Check whether the reservoir volume has reached the hard 0 U empty floor.
+     *
+     * @return True if attached, known, and at or below 0 U.
+     */
+    bool isReservoirEmpty() const;
 
     /**
      * @brief Seed the minimum plausible wall-clock floor from persisted ledger history at boot.
@@ -262,12 +311,14 @@ private:
     SafetyDecision checkClockAndTimestamp(time_t now);
     SafetyDecision checkCommonDeliveryPreconditions(float amountUnits, time_t now);
     SafetyDecision checkCumulativeDeliveryCaps(float amountUnits, time_t now) const;
+    AnnunciationType primaryFaultAnnunciation() const;
 
     const IClock &mClock;
     const DeliveryLedger &mLedger;
     SafetyLimits mLimits{};
 
     PumpActiveMode mActiveMode{PumpActiveMode::IDLE};
+    uint8_t mFaultLockoutMask{FaultLockoutFlags::NONE};
     bool mReservoirAttached{false};
     bool mReservoirLevelKnown{false};
     float mReservoirLevelUnits{0.0f};

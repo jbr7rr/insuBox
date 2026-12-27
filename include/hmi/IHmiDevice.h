@@ -56,11 +56,28 @@ public:
     virtual void storageFaultResetRequest() = 0;
 
     /**
-     * @brief Acknowledge or silence an active pump annunciation on the HMI.
+     * @brief Request clearing a persisted occlusion fault lockout after set inspection.
+     */
+    virtual void clearOcclusionFaultRequest() = 0;
+
+    /**
+     * @brief Request clearing a persisted hardware/motor fault lockout after inspection.
+     */
+    virtual void clearHardwareFaultRequest() = 0;
+
+    /**
+     * @brief Acknowledge or silence an active pump annunciation on the HMI and snooze Class C buzzer.
      *
      * @param type Annunciation type to acknowledge.
      */
     virtual void acknowledgeAlarm(AnnunciationType type) = 0;
+
+    /**
+     * @brief Request a non-critical HMI audio chime (preempted by Class C alarms in `PumpService`).
+     *
+     * @param tone Non-critical HMI tone to request.
+     */
+    virtual void playChime(AudioTone tone) = 0;
 };
 
 class IHmiDevice

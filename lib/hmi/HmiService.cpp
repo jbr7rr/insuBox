@@ -281,6 +281,16 @@ void HmiService::storageFaultResetRequest()
     mDispatcher.dispatch<StorageFaultReset>({});
 }
 
+void HmiService::clearOcclusionFaultRequest()
+{
+    mDispatcher.dispatch<ClearOcclusionFault>({});
+}
+
+void HmiService::clearHardwareFaultRequest()
+{
+    mDispatcher.dispatch<ClearHardwareFault>({});
+}
+
 void HmiService::acknowledgeAlarm(AnnunciationType type)
 {
     bool updated = false;
@@ -288,10 +298,16 @@ void HmiService::acknowledgeAlarm(AnnunciationType type)
         utils::lock_guard lock(mStateMutex);
         updated = mState.acknowledgeAnnunciation(type);
     }
+    mDispatcher.dispatch<AlarmAcknowledge>({type});
     if (updated)
     {
         k_work_submit_to_queue(&mWorkQueue, &mStateUpdateTask.work);
     }
+}
+
+void HmiService::playChime(AudioTone tone)
+{
+    mDispatcher.dispatch<HmiAudioRequest>({tone});
 }
 
 IHmiDevice &HmiService::getHmiDevice(IHmiCallback &hmiCallback)

@@ -598,3 +598,67 @@ TEST(DeliveryLedgerTest, ResetAfterTransientInitFailureReloadsSavedState)
     EXPECT_NEAR(ledger.getDeliveredWithinWindow(t0 + 60, 3600), 1.5f, 1e-3f);
     EXPECT_FALSE(ledger.getPlungerState().primed);
 }
+
+TEST(DeliveryLedgerTest, PersistedFaultLockoutsSurviveRebootAndRejectInvalidFlags)
+{
+    // Arrange
+    InMemoryStorage storage;
+    {
+        DeliveryLedger ledger(storage);
+        ASSERT_EQ(ledger.init(), 0);
+        EXPECT_EQ(ledger.getLatchedFaults(), FaultLockoutFlags::NONE);
+
+        // Reject non-persisted flag (STORAGE)
+        EXPECT_EQ(ledger.saveLatchedFaults(FaultLockoutFlags::STORAGE), -EINVAL);
+
+        // Act — persist OCCLUSION + RESERVOIR_EMPTY
+        const uint8_t mask = FaultLockoutFlags::OCCLUSION | FaultLockoutFlags::RESERVOIR_EMPTY;
+        ASSERT_EQ(ledger.saveLatchedFaults(mask), 0);
+        EXPECT_EQ(ledger.getLatchedFaults(), mask);
+    }
+
+    // Act — reboot with fresh ledger instance
+    DeliveryLedger rebooted(storage);
+    ASSERT_EQ(rebooted.init(), 0);
+
+    // Assert — persisted faults survived reboot
+    EXPECT_EQ(rebooted.getLatchedFaults(),
+              static_cast<uint8_t>(FaultLockoutFlags::OCCLUSION | FaultLockoutFlags::RESERVOIR_EMPTY));
+
+    // Act — clear OCCLUSION, keep RESERVOIR_EMPTY
+    ASSERT_EQ(rebooted.saveLatchedFaults(FaultLockoutFlags::RESERVOIR_EMPTY), 0);
+    DeliveryLedger rebooted2(storage);
+    ASSERT_EQ(rebooted2.init(), 0);
+    EXPECT_EQ(rebooted2.getLatchedFaults(), FaultLockoutFlags::RESERVOIR_EMPTY);
+}
+
+TEST(DeliveryLedgerTest, StorageFaultResetPreservesHealthyPersistedFaultsAndResetsCorruptFaultKey)
+{
+    // Arrange — save healthy persisted OCCLUSION + HARDWARE faults, corrupt limits key
+    InMemoryStorage storage;
+    {
+        DeliveryLedger setup(storage);
+        ASSERT_EQ(setup.init(), 0);
+        ASSERT_EQ(setup.saveLatchedFaults(FaultLockoutFlags::OCCLUSION | FaultLockoutFlags::HARDWARE), 0);
+    }
+    storage.corruptKey("limits", {0xBA, 0xAD});
+
+    DeliveryLedger ledger(storage);
+    ASSERT_EQ(ledger.init(), -EIO);
+
+    // Act — reset corrupted state
+    ASSERT_EQ(ledger.resetCorruptedState(1700005000), 0);
+
+    // Assert — healthy persisted faults MUST NOT be wiped by StorageFaultReset
+    EXPECT_EQ(ledger.getLatchedFaults(),
+              static_cast<uint8_t>(FaultLockoutFlags::OCCLUSION | FaultLockoutFlags::HARDWARE));
+
+    // Arrange — corrupt faults key directly
+    storage.corruptKey("faults", {0xFF, 0x00});
+    DeliveryLedger corruptFaults(storage);
+    ASSERT_EQ(corruptFaults.init(), -EIO);
+
+    // Act — reset corrupted faults key
+    ASSERT_EQ(corruptFaults.resetCorruptedState(1700006000), 0);
+    EXPECT_EQ(corruptFaults.getLatchedFaults(), FaultLockoutFlags::NONE);
+}

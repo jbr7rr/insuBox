@@ -41,6 +41,17 @@ enum class DeliveryKind : uint8_t
     BASAL = 1U
 };
 
+namespace FaultLockoutFlags
+{
+    constexpr uint8_t NONE = 0U;
+    constexpr uint8_t STORAGE = 1U << 0;   ///< Non-volatile storage init/corruption lockout
+    constexpr uint8_t OCCLUSION = 1U << 1; ///< Persisted occlusion lockout (cleared by ClearOcclusionFault)
+    constexpr uint8_t HARDWARE = 1U << 2;  ///< Persisted hardware/motor lockout (cleared by ClearHardwareFault)
+    constexpr uint8_t RESERVOIR_EMPTY = 1U
+                                        << 3; ///< Persisted empty-reservoir lockout (cleared only by Retract + Prime)
+    constexpr uint8_t PERSISTED_MASK = OCCLUSION | HARDWARE | RESERVOIR_EMPTY;
+} // namespace FaultLockoutFlags
+
 struct SafetyDecision
 {
     bool allowed{false};
@@ -55,12 +66,14 @@ struct SafetyLimits
     static constexpr float HARD_MAX_SINGLE_BOLUS_U = 60.0f;
     static constexpr float HARD_MAX_BASAL_RATE_UPH = 25.0f;
     static constexpr float HARD_MAX_HOURLY_DELIVERY_U = 85.0f;
+    static constexpr float HARD_MAX_LOW_RESERVOIR_WARNING_U = 100.0f;
     static constexpr int64_t MIN_CLOCK_JUMP_SEC = 60;
     static constexpr int64_t MAX_CLOCK_JUMP_SEC = 3600;
 
     float maxSingleBolusUnits{15.0f};
     float maxBasalRateUph{5.0f};
     float maxHourlyDeliveryUnits{20.0f};
+    float lowReservoirWarningUnits{20.0f};
     int64_t maxClockJumpSec{600};
 
     /**
@@ -81,6 +94,11 @@ struct SafetyLimits
         }
         if (!std::isfinite(maxHourlyDeliveryUnits) || maxHourlyDeliveryUnits <= 0.0f ||
             maxHourlyDeliveryUnits > HARD_MAX_HOURLY_DELIVERY_U)
+        {
+            return false;
+        }
+        if (!std::isfinite(lowReservoirWarningUnits) || lowReservoirWarningUnits < 0.0f ||
+            lowReservoirWarningUnits > HARD_MAX_LOW_RESERVOIR_WARNING_U)
         {
             return false;
         }

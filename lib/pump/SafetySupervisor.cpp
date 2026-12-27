@@ -34,8 +34,14 @@ bool SafetySupervisor::setLimits(const SafetyLimits &limits)
 
 void SafetySupervisor::setActiveMode(PumpActiveMode mode)
 {
-    if (mActiveMode == PumpActiveMode::FAULT_LOCKOUT && mode != PumpActiveMode::FAULT_LOCKOUT)
+    const bool nonEmptyFault = (mFaultLockoutMask & ~FaultLockoutFlags::RESERVOIR_EMPTY) != 0U;
+    if (nonEmptyFault && mode != PumpActiveMode::FAULT_LOCKOUT)
     {
+        return;
+    }
+    if (mFaultLockoutMask == FaultLockoutFlags::RESERVOIR_EMPTY && mode == PumpActiveMode::IDLE)
+    {
+        mActiveMode = PumpActiveMode::FAULT_LOCKOUT;
         return;
     }
     mActiveMode = mode;
@@ -80,12 +86,67 @@ void SafetySupervisor::setFaultLockout(bool faulted)
 {
     if (faulted)
     {
-        mActiveMode = PumpActiveMode::FAULT_LOCKOUT;
+        latchFault(FaultLockoutFlags::STORAGE);
     }
-    else if (mActiveMode == PumpActiveMode::FAULT_LOCKOUT)
+    else
+    {
+        clearFault(FaultLockoutFlags::STORAGE);
+    }
+}
+
+void SafetySupervisor::latchFault(uint8_t faultFlags)
+{
+    if (faultFlags == FaultLockoutFlags::NONE)
+    {
+        return;
+    }
+    mFaultLockoutMask |= faultFlags;
+    mActiveMode = PumpActiveMode::FAULT_LOCKOUT;
+}
+
+void SafetySupervisor::clearFault(uint8_t faultFlags)
+{
+    mFaultLockoutMask = static_cast<uint8_t>(mFaultLockoutMask & ~faultFlags);
+    if (mFaultLockoutMask == FaultLockoutFlags::NONE && mActiveMode == PumpActiveMode::FAULT_LOCKOUT)
     {
         mActiveMode = PumpActiveMode::IDLE;
     }
+}
+
+bool SafetySupervisor::isReservoirLow() const
+{
+    if (!mReservoirAttached || !mReservoirLevelKnown || mLimits.lowReservoirWarningUnits <= 0.0f)
+    {
+        return false;
+    }
+    return mReservoirLevelUnits > VOLUME_EPSILON_U &&
+           mReservoirLevelUnits <= (mLimits.lowReservoirWarningUnits + VOLUME_EPSILON_U);
+}
+
+bool SafetySupervisor::isReservoirEmpty() const
+{
+    return mReservoirAttached && mReservoirLevelKnown && (mReservoirLevelUnits <= VOLUME_EPSILON_U);
+}
+
+AnnunciationType SafetySupervisor::primaryFaultAnnunciation() const
+{
+    if (hasFault(FaultLockoutFlags::OCCLUSION))
+    {
+        return AnnunciationType::OCCLUSION_DETECTED;
+    }
+    if (hasFault(FaultLockoutFlags::HARDWARE))
+    {
+        return AnnunciationType::MECHANICAL_ISSUE;
+    }
+    if (hasFault(FaultLockoutFlags::STORAGE))
+    {
+        return AnnunciationType::SYSTEM_ISSUE;
+    }
+    if (hasFault(FaultLockoutFlags::RESERVOIR_EMPTY))
+    {
+        return AnnunciationType::RESERVOIR_EMPTY;
+    }
+    return AnnunciationType::SYSTEM_ISSUE;
 }
 
 void SafetySupervisor::seedMinValidTimestamp(time_t minTimestamp)
@@ -190,9 +251,9 @@ SafetyDecision SafetySupervisor::checkCommonDeliveryPreconditions(float amountUn
         return clockDecision;
     }
 
-    if (mActiveMode == PumpActiveMode::FAULT_LOCKOUT)
+    if (isFaulted())
     {
-        return reject(SafetyRejectReason::FAULT_LOCKOUT, AnnunciationType::SYSTEM_ISSUE);
+        return reject(SafetyRejectReason::FAULT_LOCKOUT, primaryFaultAnnunciation());
     }
 
     if (mUsbConnected)
@@ -217,7 +278,10 @@ SafetyDecision SafetySupervisor::checkCommonDeliveryPreconditions(float amountUn
 
     if (!mReservoirLevelKnown || (amountUnits > mReservoirLevelUnits + VOLUME_EPSILON_U))
     {
-        return reject(SafetyRejectReason::INSUFFICIENT_RESERVOIR, AnnunciationType::RESERVOIR_EMPTY);
+        const AnnunciationType ann = (mReservoirLevelKnown && mReservoirLevelUnits > VOLUME_EPSILON_U)
+                                         ? AnnunciationType::RESERVOIR_LOW
+                                         : AnnunciationType::RESERVOIR_EMPTY;
+        return reject(SafetyRejectReason::INSUFFICIENT_RESERVOIR, ann);
     }
 
     return allow();
@@ -286,9 +350,9 @@ SafetyDecision SafetySupervisor::evaluateTempBasal(float rateUph, uint16_t durat
         return clockDecision;
     }
 
-    if (mActiveMode == PumpActiveMode::FAULT_LOCKOUT)
+    if (isFaulted())
     {
-        return reject(SafetyRejectReason::FAULT_LOCKOUT, AnnunciationType::SYSTEM_ISSUE);
+        return reject(SafetyRejectReason::FAULT_LOCKOUT, primaryFaultAnnunciation());
     }
 
     if (mUsbConnected)
@@ -336,9 +400,9 @@ SafetyDecision SafetySupervisor::evaluateBasalProfile(const BasalProfile &profil
 
 SafetyDecision SafetySupervisor::evaluatePrime() const
 {
-    if (mActiveMode == PumpActiveMode::FAULT_LOCKOUT)
+    if ((mFaultLockoutMask & ~FaultLockoutFlags::RESERVOIR_EMPTY) != 0U)
     {
-        return reject(SafetyRejectReason::FAULT_LOCKOUT, AnnunciationType::SYSTEM_ISSUE);
+        return reject(SafetyRejectReason::FAULT_LOCKOUT, primaryFaultAnnunciation());
     }
 
     if (mUsbConnected)
@@ -346,7 +410,7 @@ SafetyDecision SafetySupervisor::evaluatePrime() const
         return reject(SafetyRejectReason::USB_WEAR_INTERLOCK, AnnunciationType::SYSTEM_ISSUE);
     }
 
-    if (mActiveMode != PumpActiveMode::IDLE)
+    if (mActiveMode != PumpActiveMode::IDLE && mActiveMode != PumpActiveMode::FAULT_LOCKOUT)
     {
         return reject(SafetyRejectReason::PUMP_BUSY);
     }
@@ -361,12 +425,12 @@ SafetyDecision SafetySupervisor::evaluatePrime() const
 
 SafetyDecision SafetySupervisor::evaluateRetract() const
 {
-    if (mActiveMode == PumpActiveMode::FAULT_LOCKOUT)
+    if ((mFaultLockoutMask & ~FaultLockoutFlags::RESERVOIR_EMPTY) != 0U)
     {
-        return reject(SafetyRejectReason::FAULT_LOCKOUT, AnnunciationType::SYSTEM_ISSUE);
+        return reject(SafetyRejectReason::FAULT_LOCKOUT, primaryFaultAnnunciation());
     }
 
-    if (mActiveMode != PumpActiveMode::IDLE)
+    if (mActiveMode != PumpActiveMode::IDLE && mActiveMode != PumpActiveMode::FAULT_LOCKOUT)
     {
         return reject(SafetyRejectReason::PUMP_BUSY);
     }

@@ -9,19 +9,23 @@ set(SOURCES
     src/main.cpp
     mocks/MockGpio.cpp
     ../../../lib/pump/insubox/motor/Drv8426eDriver.cpp
+    ../../../lib/pump/insubox/buzzer/Buzzer.cpp
     tst_PosSensorMath.cpp
     tst_Motor.cpp
     tst_Drv8426eDriver.cpp
+    tst_Buzzer.cpp
     tst_InsuBoxDevice.cpp
     tst_DeliveryLedger.cpp
     tst_SafetySupervisor.cpp
     tst_BasalScheduler.cpp
+    tst_AlarmAudioManager.cpp
     tst_PumpService.cpp
 )
 
 target_include_directories(app PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/fakeInclude
     ${CMAKE_CURRENT_SOURCE_DIR}/../../../lib/pump/insubox/motor
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../../lib/pump/insubox/buzzer
 )
 target_sources(app PRIVATE ${SOURCES})
 target_link_libraries(app PUBLIC gtest_main gmock_main)

@@ -8,6 +8,7 @@ zephyr_library_sources(
     DeliveryLedger.cpp
     SafetySupervisor.cpp
     BasalScheduler.cpp
+    AlarmAudioManager.cpp
 )
 zephyr_library_sources(insubox/posSensor/PosSensorMath.cpp)
 zephyr_library_sources_ifdef(CONFIG_IB_PUMP_INSUBOX_DEVICE insubox/InsuBoxDevice.cpp)

@@ -122,6 +122,8 @@ protected:
     void onStopBolusRequest() override;
     void onRetractRequest() override;
     void onPrimeRequest() override;
+    void playAudioTone(AudioTone tone) override;
+    void stopAudioTone() override;
 
     void onMotorCompleted(float delivered, float position, bool stopped, bool error) override;
 

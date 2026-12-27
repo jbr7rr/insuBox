@@ -66,6 +66,40 @@ struct ClockJumpAcknowledge
 {
 };
 
+enum class AudioTone : uint8_t
+{
+    NONE = 0U,
+    CRITICAL_ALARM, ///< High-priority repeating Class C alarm tone
+    WARNING_ALARM,  ///< Low/warning-priority alert tone
+    HMI_WELCOME,    ///< Non-critical HMI startup chime
+    HMI_KEY_CLICK,  ///< Non-critical HMI encoder click
+    HMI_CONFIRM,    ///< Non-critical HMI confirmation/notice chime
+    HMI_SUCCESS     ///< Non-critical HMI success chime
+};
+
+struct HmiAudioRequest
+{
+    AudioTone tone{AudioTone::HMI_KEY_CLICK};
+};
+
+struct AlarmAcknowledge
+{
+    AnnunciationType annunciation{AnnunciationType::SYSTEM_ISSUE};
+};
+
+struct ClearOcclusionFault
+{
+};
+
+struct ClearHardwareFault
+{
+};
+
+struct PumpFaultEvent
+{
+    AnnunciationType fault{AnnunciationType::OCCLUSION_DETECTED};
+};
+
 struct StorageFaultReset
 {
 };
@@ -105,6 +139,7 @@ struct PumpTherapySnapshot
     bool usbConnected{false};
     bool clockJumpLatched{false};
     bool faultLockout{false};
+    uint8_t faultLockoutMask{FaultLockoutFlags::NONE};
     float scheduledBasalRateUph{0.0f};
     float effectiveBasalRateUph{0.0f};
     float deliveredLastHourUnits{0.0f};

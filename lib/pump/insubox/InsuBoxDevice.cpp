@@ -1,4 +1,9 @@
 #include <pump/insubox/InsuBoxDevice.h>
+
+#ifdef CONFIG_IB_PUMP_INSUBOX
+#include "buzzer/Buzzer.h"
+#include "buzzer/Tunes.h"
+#endif
 #ifdef CONFIG_IB_PUMP_INSUBOX
 #include <pump/insubox/posSensor/PosSensor.h>
 #endif
@@ -245,6 +250,47 @@ void InsuBoxDevice::onPrimeRequest()
     }
 }
 
+void InsuBoxDevice::playAudioTone(AudioTone tone)
+{
+#ifdef CONFIG_IB_PUMP_INSUBOX
+    static Buzzer buzzer;
+    switch (tone)
+    {
+    case AudioTone::CRITICAL_ALARM:
+        buzzer.playTune(hmiTuneError, 1.0f);
+        break;
+    case AudioTone::WARNING_ALARM:
+        buzzer.playTune(hmiTuneWarning, 0.8f);
+        break;
+    case AudioTone::HMI_WELCOME:
+        buzzer.playTune(hmiTuneWelcome, 1.0f);
+        break;
+    case AudioTone::HMI_KEY_CLICK:
+        buzzer.playTune(hmiTuneKeyClick, 0.6f);
+        break;
+    case AudioTone::HMI_CONFIRM:
+        buzzer.playTune(hmiTuneKeyRequest, 0.6f);
+        break;
+    case AudioTone::HMI_SUCCESS:
+        buzzer.playTune(hmiTuneSuccess, 0.6f);
+        break;
+    case AudioTone::NONE:
+    default:
+        buzzer.stop();
+        break;
+    }
+#else
+    (void)tone;
+#endif
+}
+
+void InsuBoxDevice::stopAudioTone()
+{
+#ifdef CONFIG_IB_PUMP_INSUBOX
+    playAudioTone(AudioTone::NONE);
+#endif
+}
+
 void InsuBoxDevice::onMotorCompleted(float delivered, float position, bool stopped, bool error)
 {
     LOG_DBG("Deliver completed: units: %.2f, position: %.2f, stopped: %d, error: %d", static_cast<double>(delivered),
@@ -273,6 +319,10 @@ void InsuBoxDevice::onMotorCompleted(float delivered, float position, bool stopp
         }
         mBolusTask.completed = (stopped || error || mBolusTask.stopRequested.load(std::memory_order_acquire));
         k_work_reschedule_for_queue(&mWorkQueue, &mBolusTask.work, K_NO_WAIT);
+        if (error)
+        {
+            mPumpDeviceCallback.hardwareFaultDetected(AnnunciationType::MECHANICAL_ISSUE);
+        }
     }
     else if (mState == State::PRIMING)
     {
@@ -281,6 +331,7 @@ void InsuBoxDevice::onMotorCompleted(float delivered, float position, bool stopp
         {
             LOG_ERR("Motor error during priming, returning to IDLE");
             exitPrimeToIdle();
+            mPumpDeviceCallback.hardwareFaultDetected(AnnunciationType::MECHANICAL_ISSUE);
         }
         else if (stopped || mPrimeState.stopRequested.load(std::memory_order_acquire))
         {

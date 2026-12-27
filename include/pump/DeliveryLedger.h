@@ -313,6 +313,24 @@ public:
     }
 
     /**
+     * @brief Persist the latched Class C fault lockout bitmask (`FaultLockoutFlags::PERSISTED_MASK`).
+     *
+     * @param faultMask Bitmask of persisted fault lockouts (`OCCLUSION`, `HARDWARE`, `RESERVOIR_EMPTY`).
+     * @return 0 on success, or a negative `errno` on invalid bits or storage failure.
+     */
+    int saveLatchedFaults(uint8_t faultMask);
+
+    /**
+     * @brief Return the currently persisted Class C fault lockout bitmask.
+     *
+     * @return Bitmask of persisted fault lockouts.
+     */
+    uint8_t getLatchedFaults() const
+    {
+        return mLatchedFaultMask;
+    }
+
+    /**
      * @brief Persist a Hall sensor calibration lookup table blob.
      *
      * @param data Pointer to serialized calibration bytes.
@@ -406,6 +424,7 @@ private:
     bool mBasalProfileClampedOnInit{false};
     bool mStorageInitFailed{false};
     uint8_t mCorruptKeysMask{0U};
+    uint8_t mLatchedFaultMask{FaultLockoutFlags::NONE};
 
     std::array<LedgerLogEntry, MAX_LOG_ENTRIES> mLogRing{};
     size_t mLogHead{0U};

@@ -4,6 +4,7 @@
 #include <atomic>
 #include <cstdint>
 #include <events/EventDispatcher.h>
+#include <pump/AlarmAudioManager.h>
 #include <pump/BasalScheduler.h>
 #include <pump/DeliveryLedger.h>
 #include <pump/IPumpDevice.h>
@@ -72,9 +73,24 @@ public:
     void tickBasal();
 
     /**
+     * @brief Evaluate one Class C alarm audio cadence / bounded snooze tick.
+     */
+    void tickAudio();
+
+    /**
      * @brief Block until all queued EventDispatcher commands have been processed on the service workqueue.
      */
     void flushCommands();
+
+    /**
+     * @brief Return a reference to the internal `AlarmAudioManager`.
+     *
+     * @return Const reference to the `AlarmAudioManager` instance.
+     */
+    const AlarmAudioManager &getAlarmAudioManager() const
+    {
+        return mAlarmAudio;
+    }
 
     /**
      * @brief Return a reference to the internal `SafetySupervisor`.
@@ -111,9 +127,11 @@ protected:
 
     void pumpStatusUpdate(const PumpStatus &status) override;
     void bolusProgressUpdate(const BolusProgressUpdate &update) override;
+    void hardwareFaultDetected(AnnunciationType fault) override;
 
 private:
     static constexpr int32_t BASAL_TICK_INTERVAL_SEC = 60;
+    static constexpr int32_t AUDIO_TICK_INTERVAL_SEC = 1;
     enum class CommandType : uint8_t
     {
         BOLUS_REQUEST = 0U,
@@ -125,7 +143,12 @@ private:
         SAFETY_LIMITS_UPDATE,
         CLOCK_JUMP_ACK,
         STORAGE_FAULT_RESET,
-        STATE_SNAPSHOT_REQUEST
+        STATE_SNAPSHOT_REQUEST,
+        ALARM_ACK,
+        HMI_AUDIO_REQUEST,
+        CLEAR_OCCLUSION_FAULT,
+        CLEAR_HARDWARE_FAULT,
+        PUMP_FAULT
     };
 
     struct ServiceCommand
@@ -138,6 +161,9 @@ private:
             TempBasalRequest tempBasal;
             BasalProfileUpdate basalProfile;
             SafetyLimitsUpdate safetyLimits;
+            AlarmAcknowledge alarmAck;
+            HmiAudioRequest hmiAudio;
+            PumpFaultEvent pumpFault;
         } payload{};
     };
 
@@ -176,6 +202,13 @@ private:
     void handleUsbStateSync();
     void handleClockJumpAcknowledge();
     void handleStorageFaultReset();
+    void handleAlarmAcknowledge(const AlarmAcknowledge &ack);
+    void handleHmiAudioRequest(const HmiAudioRequest &req);
+    void handleClearPersistedFault(uint8_t faultFlag, AnnunciationType annunciation);
+    void handlePumpFault(const PumpFaultEvent &faultEvent);
+    void emitAnnunciation(AnnunciationType type, bool cancel);
+    void executeAudioAction(const AlarmAudioAction &action, bool keepAudioTickerRunning);
+    void evaluateReservoirBoundsLocked(bool &hitEmpty, bool &lowChanged, bool &lowNow);
     PumpTherapySnapshot buildTherapySnapshotLocked() const;
     void publishTherapySnapshot();
     ClockSyncSideEffects syncPumpClockLocked(time_t now);
@@ -196,14 +229,19 @@ private:
     DeliveryLedger mLedger;
     SafetySupervisor mSafetySupervisor;
     BasalScheduler mBasalScheduler;
+    AlarmAudioManager mAlarmAudio;
     CommandWorkContainer mCommandWork{};
     CommandWorkContainer mUsbWork{};
     BasalWorkContainer mBasalWork{};
+    BasalWorkContainer mAudioWork{};
     struct k_msgq mCommandQueue{};
     alignas(4) uint8_t mCommandQueueBuf[COMMAND_QUEUE_DEPTH * sizeof(ServiceCommand)]{};
     std::atomic<uint32_t> mStopGeneration{0U};
     std::atomic<bool> mUsbConnected{false};
     int64_t mLastBasalUptimeSec{-1};
+    bool mLowReservoirActive{false};
+    bool mRetractedSinceEmpty{false};
+    float mPrimeStartReservoirUnits{0.0f};
 
     static IPumpDevice &getPumpDevice(IPumpDeviceCallback &pumpDeviceCallback);
     static IStorage &getDefaultStorage();
