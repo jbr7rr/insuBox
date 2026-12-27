@@ -11,8 +11,11 @@ set(SOURCES
     ../../../lib/hmi/insubox/ui/BolusScreen.cpp
     ../../../lib/hmi/insubox/ui/HoldConfirmScreen.cpp
     ../../../lib/hmi/insubox/ui/AlarmOverlay.cpp
+    ../../../lib/hmi/insubox/ui/TbrScreen.cpp
+    ../../../lib/hmi/insubox/ui/BasalEditorScreen.cpp
     tst_MainScreenVfb.cpp
     tst_SafetyUxVfb.cpp
+    tst_TherapyUxVfb.cpp
 )
 
 target_include_directories(app PRIVATE

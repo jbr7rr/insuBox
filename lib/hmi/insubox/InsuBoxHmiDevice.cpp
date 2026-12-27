@@ -13,9 +13,11 @@
 #include <zephyr/pm/device.h>
 
 #include "ui/AlarmOverlay.h"
+#include "ui/BasalEditorScreen.h"
 #include "ui/BolusScreen.h"
 #include "ui/HoldConfirmScreen.h"
 #include "ui/MainScreen.h"
+#include "ui/TbrScreen.h"
 #include "ui/UiTheme.h"
 #include "ui/WakeKeyFilter.h"
 
@@ -36,7 +38,8 @@ namespace
 InsuBoxHmiDevice::InsuBoxHmiDevice(IHmiCallback &hmiCallback, k_work_q &workQueue)
     : mHmiCallback(hmiCallback), mWorkQueue(workQueue), mMainScreen(createMainScreenInstance()),
       mBolusScreen(createBolusScreenInstance()), mHoldConfirmScreen(createHoldConfirmScreenInstance()),
-      mAlarmOverlay(createAlarmOverlayInstance())
+      mAlarmOverlay(createAlarmOverlayInstance()), mTbrScreen(createTbrScreenInstance()),
+      mBasalEditorScreen(createBasalEditorScreenInstance())
 {
     LOG_DBG("InsuBoxHmiDevice constructor");
 
@@ -245,6 +248,12 @@ void InsuBoxHmiDevice::onStateUpdated(const HmiState &state)
     {
         mMainScreen.update(mState);
     }
+    else if (mTbrScreen.isCreated() && mTbrScreen.viewMode() == hmi_ui::TbrScreen::ViewMode::ACTIVE)
+    {
+        struct timespec currentTime{};
+        clock_gettime(CLOCK_REALTIME, &currentTime);
+        mTbrScreen.updateState(mState, currentTime.tv_sec, mAlarmOverlay.isOpen());
+    }
     refreshNotifications();
 }
 
@@ -275,6 +284,8 @@ void InsuBoxHmiDevice::clearActiveScreen()
     mMainScreen.reset();
     mBolusScreen.reset();
     mHoldConfirmScreen.reset();
+    mTbrScreen.reset();
+    mBasalEditorScreen.reset();
     mOnMainScreen = false;
     lv_obj_clean(lv_screen_active());
 }
@@ -660,7 +671,18 @@ void InsuBoxHmiDevice::showMenu()
         return;
     }
 
-    lv_obj_t *resChangeItem = addMenuItem(
+    lv_obj_t *therapyItem = addMenuItem(
+        list, "Therapy",
+        [](lv_event_t *e) {
+            auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
+            if (device != nullptr)
+            {
+                device->showTherapyMenu();
+            }
+        },
+        true);
+
+    addMenuItem(
         list, "Reservoir change",
         [](lv_event_t *e) {
             auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
@@ -689,10 +711,121 @@ void InsuBoxHmiDevice::showMenu()
     {
         lv_group_focus_obj(alarmsItem);
     }
-    else if (resChangeItem != nullptr)
+    else if (therapyItem != nullptr)
     {
-        lv_group_focus_obj(resChangeItem);
+        lv_group_focus_obj(therapyItem);
     }
+}
+
+void InsuBoxHmiDevice::showTherapyMenu()
+{
+    lv_obj_t *list = createMenuPage("Therapy", [](lv_event_t *e) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
+        if (device != nullptr)
+        {
+            device->showMenu();
+        }
+    });
+    if (list == nullptr)
+    {
+        return;
+    }
+
+    const bool tbrActive = mState.hasPumpState && mState.pump.activeTbr.active;
+    lv_obj_t *tbrItem = addMenuItem(
+        list, tbrActive ? "Temp Basal (ACTIVE)" : "Temp Basal (TBR)",
+        [](lv_event_t *e) {
+            auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
+            if (device != nullptr)
+            {
+                device->showTbrScreen();
+            }
+        },
+        true);
+
+    addMenuItem(
+        list, "Basal Schedule",
+        [](lv_event_t *e) {
+            auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
+            if (device != nullptr)
+            {
+                device->showBasalEditorScreen();
+            }
+        },
+        true);
+
+    if (tbrItem != nullptr)
+    {
+        lv_group_focus_obj(tbrItem);
+    }
+}
+
+void InsuBoxHmiDevice::showTbrScreen()
+{
+    clearActiveScreen();
+
+    struct timespec currentTime{};
+    clock_gettime(CLOCK_REALTIME, &currentTime);
+
+    hmi_ui::TbrScreenCallbacks callbacks{};
+    callbacks.userData = this;
+    callbacks.onStartTbr = [](void *userData, float rateUph, uint16_t durationMinutes) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device == nullptr)
+        {
+            return;
+        }
+        struct timespec now{};
+        clock_gettime(CLOCK_REALTIME, &now);
+        LOG_INF("Temp basal confirmed: %.2f U/h for %u min", static_cast<double>(rateUph),
+                static_cast<unsigned>(durationMinutes));
+        device->mHmiCallback.tempBasalRequest(rateUph, durationMinutes, now.tv_sec);
+        device->showMainScreen();
+    };
+    callbacks.onCancelTbr = [](void *userData) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
+        {
+            LOG_INF("Temp basal cancel confirmed from HMI");
+            device->mHmiCallback.cancelTempBasalRequest();
+            device->showMainScreen();
+        }
+    };
+    callbacks.onClose = [](void *userData) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
+        {
+            device->showTherapyMenu();
+        }
+    };
+
+    mTbrScreen.create(lv_screen_active(), mState, currentTime.tv_sec, callbacks);
+}
+
+void InsuBoxHmiDevice::showBasalEditorScreen()
+{
+    clearActiveScreen();
+
+    hmi_ui::BasalEditorCallbacks callbacks{};
+    callbacks.userData = this;
+    callbacks.onSave = [](void *userData, const BasalProfile &profile) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
+        {
+            LOG_INF("Basal schedule save confirmed (%u segments)", static_cast<unsigned>(profile.segmentCount));
+            device->mHmiCallback.basalProfileUpdateRequest(profile);
+            device->showMainScreen();
+        }
+    };
+    callbacks.onClose = [](void *userData) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
+        {
+            device->showTherapyMenu();
+        }
+    };
+
+    mBasalEditorScreen.create(lv_screen_active(), mState, callbacks);
 }
 
 void InsuBoxHmiDevice::showReservoirChangeMenu()
@@ -1220,6 +1353,18 @@ hmi_ui::AlarmOverlay &InsuBoxHmiDevice::createAlarmOverlayInstance()
 {
     static hmi_ui::AlarmOverlay alarmOverlay;
     return alarmOverlay;
+}
+
+hmi_ui::TbrScreen &InsuBoxHmiDevice::createTbrScreenInstance()
+{
+    static hmi_ui::TbrScreen tbrScreen;
+    return tbrScreen;
+}
+
+hmi_ui::BasalEditorScreen &InsuBoxHmiDevice::createBasalEditorScreenInstance()
+{
+    static hmi_ui::BasalEditorScreen basalEditorScreen;
+    return basalEditorScreen;
 }
 
 /**** Display Splash Screen Initialization ****/

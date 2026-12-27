@@ -16,6 +16,7 @@ namespace
     constexpr int32_t W = hmi_ui::DISPLAY_WIDTH;
     constexpr int32_t H = hmi_ui::DISPLAY_HEIGHT;
 
+#if LV_USE_SNAPSHOT
     std::array<uint16_t, static_cast<size_t>(W *H)> sSafetyFb{};
 
     void renderCurrentScreenToPpm(const char *name)
@@ -79,6 +80,7 @@ namespace
         }
         return count;
     }
+#endif // LV_USE_SNAPSHOT
 
     HmiState makeSafetyState(float maxBolus = 15.0f, float delivered1h = 2.5f, float max1h = 20.0f)
     {
@@ -683,6 +685,7 @@ TEST(SafetyUxVfbTest, stopCallback_Should_ConfirmOnlyDuringBolusAndImmediateDuri
     lv_obj_clean(lv_screen_active());
 }
 
+#if LV_USE_SNAPSHOT
 TEST(SafetyUxVfbTest, renderPr2ContactSheetScreens)
 {
     // 1. Bolus entry (0.00 U)
@@ -827,3 +830,4 @@ TEST(SafetyUxVfbTest, renderPr2ContactSheetScreens)
         overlay.close();
     }
 }
+#endif // LV_USE_SNAPSHOT

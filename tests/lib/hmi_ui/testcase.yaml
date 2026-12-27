@@ -10,3 +10,12 @@ tests:
     platform_allow:
       - native_sim
       - native_sim/native/64
+  insubox.hmi.ui.heap_budget:
+    harness: gtest
+    platform_allow:
+      - native_sim
+      - native_sim/native/64
+    extra_configs:
+      - CONFIG_LV_Z_MEM_POOL_SIZE=32768
+      - CONFIG_LV_USE_SNAPSHOT=n
+      - CONFIG_SYS_HEAP_RUNTIME_STATS=y

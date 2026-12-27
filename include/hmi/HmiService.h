@@ -57,6 +57,9 @@ protected:
     void stopBolusRequest() override;
     void retractRequest() override;
     void primeRequest() override;
+    void tempBasalRequest(float rateUph, uint16_t durationMinutes, time_t timestamp) override;
+    void cancelTempBasalRequest() override;
+    void basalProfileUpdateRequest(const BasalProfile &profile) override;
     void clockJumpAcknowledgeRequest() override;
     void storageFaultResetRequest() override;
     void clearOcclusionFaultRequest() override;

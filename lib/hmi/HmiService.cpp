@@ -271,6 +271,21 @@ void HmiService::primeRequest()
     mDispatcher.dispatch<PrimeRequest>({});
 }
 
+void HmiService::tempBasalRequest(float rateUph, uint16_t durationMinutes, time_t timestamp)
+{
+    mDispatcher.dispatch<TempBasalRequest>({rateUph, durationMinutes, timestamp});
+}
+
+void HmiService::cancelTempBasalRequest()
+{
+    mDispatcher.dispatch<CancelTempBasal>({});
+}
+
+void HmiService::basalProfileUpdateRequest(const BasalProfile &profile)
+{
+    mDispatcher.dispatch<BasalProfileUpdate>({profile});
+}
+
 void HmiService::clockJumpAcknowledgeRequest()
 {
     mDispatcher.dispatch<ClockJumpAcknowledge>({});
