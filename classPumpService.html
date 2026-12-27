@@ -185,6 +185,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:ae5b6653659e424c8d54a35ab4860d970"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return a reference to the internal <span class="tt"><a class="el" href="classBasalScheduler.html">BasalScheduler</a></span>.  <br /></td></tr>
 <tr class="memitem:ac1d8c8511c0605c46959781725605beb" id="r_ac1d8c8511c0605c46959781725605beb"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classDeliveryLedger.html">DeliveryLedger</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac1d8c8511c0605c46959781725605beb">getDeliveryLedger</a> ()</td></tr>
 <tr class="memdesc:ac1d8c8511c0605c46959781725605beb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return a reference to the internal <span class="tt"><a class="el" href="classDeliveryLedger.html">DeliveryLedger</a></span>.  <br /></td></tr>
+<tr class="memitem:ad593cab336c5691f6d0f90705959244a" id="r_ad593cab336c5691f6d0f90705959244a"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad593cab336c5691f6d0f90705959244a">hasInitFailure</a> () const</td></tr>
+<tr class="memdesc:ad593cab336c5691f6d0f90705959244a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return whether <span class="tt"><a class="el" href="#acf416da6faabd3b3a9166beb6a16bd60" title="Initialize ledger, safety supervisor, basal scheduler, pump device, and event subscriptions.">PumpService::init()</a></span> encountered a storage/ledger initialization failure.  <br /></td></tr>
 <tr class="inherit_header pub_methods_classIPumpDeviceCallback"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classIPumpDeviceCallback')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="classIPumpDeviceCallback.html">IPumpDeviceCallback</a></td></tr>
 <tr class="memitem:ad176bc9862b9e7cd064e9487fea43b57 inherit pub_methods_classIPumpDeviceCallback" id="r_ad176bc9862b9e7cd064e9487fea43b57"><td class="memItemLeft" align="right" valign="top">virtual&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classIPumpDeviceCallback.html#ad176bc9862b9e7cd064e9487fea43b57">~IPumpDeviceCallback</a> ()=default</td></tr>
 <tr class="memdesc:ad176bc9862b9e7cd064e9487fea43b57 inherit pub_methods_classIPumpDeviceCallback"><td class="mdescLeft">&#160;</td><td class="mdescRight">Virtual destructor.  <br /></td></tr>
@@ -270,6 +272,7 @@ Private Attributes</h2></td></tr>
 <tr class="memitem:af7bf3494fa860897f1792d121d1960dc" id="r_af7bf3494fa860897f1792d121d1960dc"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af7bf3494fa860897f1792d121d1960dc">mCommandQueueBuf</a> [<a class="el" href="#ad75ed8312778c7022609d884aaa0e54e">COMMAND_QUEUE_DEPTH</a> *sizeof(<a class="el" href="structPumpService_1_1ServiceCommand.html">ServiceCommand</a>)] {}</td></tr>
 <tr class="memitem:aa7e851ef3d0a5da0ccef5e76470d7cf6" id="r_aa7e851ef3d0a5da0ccef5e76470d7cf6"><td class="memItemLeft" align="right" valign="top">std::atomic&lt; uint32_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa7e851ef3d0a5da0ccef5e76470d7cf6">mStopGeneration</a> {0U}</td></tr>
 <tr class="memitem:a94f2b5c426ec625cd4ddf4f37cb14ac9" id="r_a94f2b5c426ec625cd4ddf4f37cb14ac9"><td class="memItemLeft" align="right" valign="top">std::atomic&lt; bool &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a94f2b5c426ec625cd4ddf4f37cb14ac9">mUsbConnected</a> {false}</td></tr>
+<tr class="memitem:af271b19ad3af5c24c385d934848679c2" id="r_af271b19ad3af5c24c385d934848679c2"><td class="memItemLeft" align="right" valign="top">std::atomic&lt; bool &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af271b19ad3af5c24c385d934848679c2">mInitFailed</a> {false}</td></tr>
 <tr class="memitem:a41f4cc1d91b3a95558e469cb7882296d" id="r_a41f4cc1d91b3a95558e469cb7882296d"><td class="memItemLeft" align="right" valign="top">int64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a41f4cc1d91b3a95558e469cb7882296d">mLastBasalUptimeSec</a> {-1}</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-static-attribs" class="groupheader"><a id="pri-static-attribs" name="pri-static-attribs"></a>
@@ -1555,6 +1558,34 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
+<a id="ad593cab336c5691f6d0f90705959244a" name="ad593cab336c5691f6d0f90705959244a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad593cab336c5691f6d0f90705959244a">&#9670;&#160;</a></span>hasInitFailure()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool PumpService::hasInitFailure </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Return whether <span class="tt"><a class="el" href="#acf416da6faabd3b3a9166beb6a16bd60" title="Initialize ledger, safety supervisor, basal scheduler, pump device, and event subscriptions.">PumpService::init()</a></span> encountered a storage/ledger initialization failure. </p>
+<dl class="section return"><dt>Returns</dt><dd>True if <span class="tt"><a class="el" href="classDeliveryLedger.html#a025d9dc00bcea412004c358d304eaf99" title="Initialize storage and load persisted ledger state.">DeliveryLedger::init()</a></span> failed during startup, false otherwise. </dd></dl>
+
+</div>
+</div>
 <a id="acf416da6faabd3b3a9166beb6a16bd60" name="acf416da6faabd3b3a9166beb6a16bd60"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#acf416da6faabd3b3a9166beb6a16bd60">&#9670;&#160;</a></span>init()</h2>
 
@@ -2160,6 +2191,28 @@ Here is the caller graph for this function:</div>
       <table class="memname">
         <tr>
           <td class="memname"><a class="el" href="classEventDispatcher.html">EventDispatcher</a>&amp; PumpService::mDispatcher</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="af271b19ad3af5c24c385d934848679c2" name="af271b19ad3af5c24c385d934848679c2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af271b19ad3af5c24c385d934848679c2">&#9670;&#160;</a></span>mInitFailed</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::atomic&lt;bool&gt; PumpService::mInitFailed {false}</td>
         </tr>
       </table>
   </td>

@@ -1,7 +1,5 @@
 var searchData=
 [
-  ['layers_0',['4. Build &amp;amp; Configuration Layers',['../md_doc_2architecture.html#autotoc_md4-build--configuration-layers',1,'']]],
-  ['licensing_20compliance_1',['5. Licensing &amp;amp; Compliance',['../md_CONTRIBUTING.html#autotoc_md5-licensing--compliance',1,'']]],
-  ['local_2',['2. Automated Verification Gates (CI &amp;amp; Local)',['../md_doc_2test__plan.html#autotoc_md2-automated-verification-gates-ci--local',1,'']]],
-  ['loop_20dexcom_20g7_20aidservice_3',['Phase 4 — Standalone AID Loop (Dexcom G7 + &lt;span class=&quot;tt&quot;&gt;AidService&lt;/span&gt;)',['../md_doc_2roadmap.html#phase-4--standalone-aid-loop-dexcom-g7--aidservice',1,'']]]
+  ['key_20model_0',['1. Two-Tier Signing Key Model',['../md_doc_2usb__dfu.html#autotoc_md1-two-tier-signing-key-model',1,'']]],
+  ['key_20required_20for_20controlled_20personal_20units_1',['Generating Your Own Signing Key (Required for Controlled / Personal Units)',['../md_doc_2usb__dfu.html#generating-your-own-signing-key-required-for-controlled--personal-units',1,'']]]
 ];

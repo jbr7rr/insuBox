@@ -1,0 +1,16 @@
+<map id="ib_dfu_transport_enable" name="ib_dfu_transport_enable">
+<area shape="rect" id="Node000001" title="Initialize and enable the USB&#45;C MCUmgr CDC&#45;ACM transport on demand." alt="" coords="948,57,1126,85"/>
+<area shape="rect" id="Node000002" href="$tst__DfuService_8cpp.html#aa3d41f3479b7f95e000988667fbbe836" title=" " alt="" coords="685,5,900,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="951,53,861,36,861,31,956,54"/>
+<area shape="rect" id="Node000003" href="$tst__DfuService_8cpp.html#a12ce0d6e6abcdf3df51db0e31bee24f2" title=" " alt="" coords="692,57,893,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="929,71,894,74,894,69,935,71"/>
+<area shape="rect" id="Node000004" href="$classDfuService.html#a2ec73d89dc68111aa5c7bffd33cc0585" title=" " alt="" coords="690,109,895,137"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="956,89,862,111,861,106,951,89"/>
+<area shape="rect" id="Node000005" href="$classDfuService.html#ad15d95a5b7795c8107b254189dc8165c" title="Enable USB&#45;C firmware update mode if pump state is known, idle, and USB&#45;C is connected." alt="" coords="420,80,637,108"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="672,110,638,109,638,103,678,110"/>
+<area shape="rect" id="Node000007" href="$classDfuService.html#a181942ab75d32c6c4a0dd9d7ed583c3c" title="Subscribe to system events, request initial pump state, and optionally enable debug auto&#45;DFU." alt="" coords="5,105,127,133"/>
+<area shape="poly" id="edge7_Node000004_Node000007" title=" " alt="" coords="672,125,443,128,175,126,127,124,127,119,175,121,443,123,677,124"/>
+<area shape="rect" id="Node000006" href="$classDfuService.html#ae06bbec298098c8137b3a736bef158e9" title=" " alt="" coords="175,66,372,111"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="402,91,373,93,372,88,407,91"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="157,106,127,113,126,108,162,105"/>
+</map>

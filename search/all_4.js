@@ -6,5 +6,6 @@ var searchData=
   ['4_20build_20configuration_20layers_3',['4. Build &amp;amp; Configuration Layers',['../md_doc_2architecture.html#autotoc_md4-build--configuration-layers',1,'']]],
   ['4_20current_20time_20service_20cts_4',['4. Current Time Service (CTS)',['../md_doc_2ble__interface__spec.html#autotoc_md4-current-time-service-cts',1,'']]],
   ['4_20g7_20protocol_20verification_5',['Dexcom G7 Pairing Payload &lt;em&gt;(Pending Phase 4 G7 Protocol Verification)&lt;/em&gt;',['../md_doc_2ble__interface__spec.html#dexcom-g7-pairing-payload-pending-phase-4-g7-protocol-verification',1,'']]],
-  ['4_20pull_20request_20checklist_6',['4. Pull Request Checklist',['../md_CONTRIBUTING.html#autotoc_md4-pull-request-checklist',1,'']]]
+  ['4_20normal_20usb_20c_20update_20in_20app_20dual_20slot_20mcumgr_6',['4. Normal USB-C Update (In-App Dual-Slot MCUmgr)',['../md_doc_2usb__dfu.html#autotoc_md4-normal-usb-c-update-in-app-dual-slot-mcumgr',1,'']]],
+  ['4_20pull_20request_20checklist_7',['4. Pull Request Checklist',['../md_CONTRIBUTING.html#autotoc_md4-pull-request-checklist',1,'']]]
 ];

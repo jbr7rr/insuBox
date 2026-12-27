@@ -1,0 +1,5 @@
+<map id="DfuService::onPumpTherapySnapshot" name="DfuService::onPumpTherapySnapshot">
+<area shape="rect" id="Node000001" title=" " alt="" coords="175,5,381,50"/>
+<area shape="rect" id="Node000002" href="$classDfuService.html#a181942ab75d32c6c4a0dd9d7ed583c3c" title="Subscribe to system events, request initial pump state, and optionally enable debug auto&#45;DFU." alt="" coords="5,14,127,42"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="157,28,127,30,127,25,162,27"/>
+</map>

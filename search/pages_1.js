@@ -8,5 +8,6 @@ var searchData=
   ['1_20initialize_20workspace_5',['1. Initialize Workspace',['../index.html#autotoc_md1-initialize-workspace',1,'']]],
   ['1_20insubox_20settings_20control_20point_20procedures_6',['8.1 InsuBox Settings Control Point Procedures',['../md_doc_2ble__interface__spec.html#autotoc_md81-insubox-settings-control-point-procedures',1,'']]],
   ['1_20overview_20design_20principles_7',['1. Overview &amp;amp; Design Principles',['../md_doc_2ble__interface__spec.html#autotoc_md1-overview--design-principles',1,'']]],
-  ['1_20software_20safety_20classification_20coverage_20targets_8',['1. Software Safety Classification &amp;amp; Coverage Targets',['../md_doc_2test__plan.html#autotoc_md1-software-safety-classification--coverage-targets',1,'']]]
+  ['1_20software_20safety_20classification_20coverage_20targets_8',['1. Software Safety Classification &amp;amp; Coverage Targets',['../md_doc_2test__plan.html#autotoc_md1-software-safety-classification--coverage-targets',1,'']]],
+  ['1_20two_20tier_20signing_20key_20model_9',['1. Two-Tier Signing Key Model',['../md_doc_2usb__dfu.html#autotoc_md1-two-tier-signing-key-model',1,'']]]
 ];

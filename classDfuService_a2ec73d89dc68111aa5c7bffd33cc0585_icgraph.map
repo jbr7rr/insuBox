@@ -1,0 +1,10 @@
+<map id="DfuService::enableTransport" name="DfuService::enableTransport">
+<area shape="rect" id="Node000001" title=" " alt="" coords="685,48,890,76"/>
+<area shape="rect" id="Node000002" href="$classDfuService.html#ad15d95a5b7795c8107b254189dc8165c" title="Enable USB&#45;C firmware update mode if pump state is known, idle, and USB&#45;C is connected." alt="" coords="420,19,637,47"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="667,49,638,48,638,43,673,49"/>
+<area shape="rect" id="Node000004" href="$classDfuService.html#a181942ab75d32c6c4a0dd9d7ed583c3c" title="Subscribe to system events, request initial pump state, and optionally enable debug auto&#45;DFU." alt="" coords="5,44,127,72"/>
+<area shape="poly" id="edge4_Node000001_Node000004" title=" " alt="" coords="667,64,441,67,175,65,127,64,127,58,175,60,441,62,673,64"/>
+<area shape="rect" id="Node000003" href="$classDfuService.html#ae06bbec298098c8137b3a736bef158e9" title=" " alt="" coords="175,5,372,50"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="402,31,373,32,372,27,407,30"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="157,45,127,52,126,47,162,44"/>
+</map>

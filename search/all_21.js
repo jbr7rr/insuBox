@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['z_0',['z',['../structMagAxisPair.html#afbf8e0523af6d23b214d8c27f0c0afa5',1,'MagAxisPair']]],
-  ['zephyr_20v4_205_200_1',['Quickstart (Zephyr &lt;span class=&quot;tt&quot;&gt;v4.5.0&lt;/span&gt;)',['../index.html#quickstart-zephyr-v450',1,'']]]
+  ['your_20own_20signing_20key_20required_20for_20controlled_20personal_20units_0',['Generating Your Own Signing Key (Required for Controlled / Personal Units)',['../md_doc_2usb__dfu.html#generating-your-own-signing-key-required-for-controlled--personal-units',1,'']]]
 ];

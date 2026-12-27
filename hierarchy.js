@@ -35,8 +35,10 @@ var hierarchy =
     [ "ControlService", "classControlService.html", null ],
     [ "DeliveryLedger", "classDeliveryLedger.html", null ],
     [ "DeliveryRecord", "structDeliveryRecord.html", null ],
+    [ "DfuService", "classDfuService.html", null ],
     [ "Drv8426eConfig", "structDrv8426eConfig.html", null ],
     [ "Drv8428Config", "structDrv8428Config.html", null ],
+    [ "EnterUpdateModeRequest", "structEnterUpdateModeRequest.html", null ],
     [ "EventDispatcher", "classEventDispatcher.html", null ],
     [ "EventID&lt; T &gt;", "structEventID.html", null ],
     [ "FakeMotorEventLog", "classFakeMotorEventLog.html", null ],
@@ -167,6 +169,7 @@ var hierarchy =
       [ "SFloatToFloatTest", "classSFloatToFloatTest.html", null ]
     ] ],
     [ "Tune", "structTune.html", null ],
+    [ "UpdateModeStatusEvent", "structUpdateModeStatusEvent.html", null ],
     [ "UsbConnectionStateChanged", "structUsbConnectionStateChanged.html", null ],
     [ "hmi_test::VfbEncoderHarness", "classhmi__test_1_1VfbEncoderHarness.html", null ],
     [ "hmi_ui::WakeKeyFilter", "classhmi__ui_1_1WakeKeyFilter.html", null ],

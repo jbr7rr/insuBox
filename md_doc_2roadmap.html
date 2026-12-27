@@ -93,7 +93,7 @@ $(function(){initNavTree('md_doc_2roadmap.html','',''); });
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="insubox-firmware-roadmap"></a></p>
 <p>Sequenced <b>criticality-first</b>: governance/CI → existing code &amp; unit-test baseline → Class C safety core + <span class="tt">v0.3</span> hardware bring-up + IEC 60601-2-24 dosing verification → BLE/HMI/DFU → standalone Dexcom G7 + AID loop.</p>
-<p><b>Related Docs:</b> <a class="el" href="md_doc_2architecture.html">Architecture</a> · <a class="el" href="md_doc_2ble__interface__spec.html">BLE Interface Spec</a> · <a class="el" href="md_doc_2test__plan.html">Software Test Plan</a> · Hardware PCB Repo (<span class="tt">jbr7rr/insubox-pcb</span>, <em>To be released</em>) · <a href="https://github.com/jbr7rr/InsuBoxPump">Mechanical Housing Repo</a></p>
+<p><b>Related Docs:</b> <a class="el" href="md_doc_2architecture.html">Architecture</a> · <a class="el" href="md_doc_2usb__dfu.html">USB-C Firmware Updates</a> · <a class="el" href="md_doc_2ble__interface__spec.html">BLE Interface Spec</a> · <a class="el" href="md_doc_2test__plan.html">Software Test Plan</a> · Hardware PCB Repo (<a href="https://github.com/jbr7rr/insubox-pcb">jbr7rr/insubox-pcb</a>) · <a href="https://github.com/jbr7rr/InsuBoxPump">Mechanical Housing Repo</a></p>
 <hr  />
 <h1 class="doxsection"><a class="anchor" id="phase-0--governance-docs-cleanup--ci-foundation"></a>
 Phase 0 — Governance, Docs Cleanup &amp; CI Foundation</h1>
@@ -137,24 +137,29 @@ Phase 2 — Safety Core, <span class="tt">v0.3</span> Bring-Up &amp; IEC 60601-2
 <li><span class="tt"><a class="el" href="classIStorage.html">IStorage</a></span> + <span class="tt"><a class="el" href="classDeliveryLedger.html">DeliveryLedger</a></span> (NVS/Flash persistence for limits, basal profiles, calibration LUT, 2-bit <span class="tt">DRV8426E</span> electrical phase, plunger state recovery, delivery/alarm/fault ring log).</li>
 </ul>
 </li>
-<li class="unchecked"><b><span class="tt">DRV8426E</span> Driver, Occlusion Detection &amp; Safe State:</b><ul>
-<li><span class="tt"><a class="el" href="classDrv8426eDriver.html" title="TI DRV8426E PH/EN stepper driver supporting single-full-step sleep/wake with persisted 2-bit phase.">Drv8426eDriver</a></span> implementing PH/EN 2-bit Gray-code single-full-step sleep/wake (<span class="tt">0.00535 U/step</span>, <span class="tt">t_WAKE &gt;= 1.2 ms</span>), phase persistence, and <span class="tt">nFAULT</span> IRQ latched/handled <b>before</b> asserting <span class="tt">nSLEEP = 0</span>.</li>
+</ul>
+<ul class="check">
+<li class="checked"><b><span class="tt">DRV8426E</span> Driver &amp; Hardware <a class="el" href="classWatchdog.html" title="Hardware watchdog supervisor and boot reset-cause helper.">Watchdog</a> (<span class="tt">WDT</span>):</b><ul>
+<li><span class="tt"><a class="el" href="classDrv8426eDriver.html" title="TI DRV8426E PH/EN stepper driver supporting single-full-step sleep/wake with persisted 2-bit phase.">Drv8426eDriver</a></span> implementing PH/EN 2-bit Gray-code single-full-step sleep/wake (<span class="tt">0.00535 U/step</span>, <span class="tt">t_WAKE &gt;= 1.2 ms</span>), phase persistence, and <span class="tt">nFAULT</span> IRQ (<span class="tt">P3.03</span>) latched/handled <b>before</b> asserting <span class="tt">nSLEEP = 0</span>.</li>
+<li>Hardware watchdog (<span class="tt"><a class="el" href="classWatchdog.html" title="Hardware watchdog supervisor and boot reset-cause helper.">Watchdog</a></span>) integration ensuring stepper driver defaults to safe disabled/sleep state on MCU hang or unexpected reset.</li>
+</ul>
+</li>
+</ul>
+<ul class="check">
+<li class="checked"><b><span class="tt">insubox_v0_3</span> (<span class="tt">BM20C</span> / <span class="tt">nRF54LM20A</span>) Board Definition &amp; <span class="tt"><a class="el" href="classPowerService.html" title="Event-driven service coordinating battery status, annunciations, and USB wear-interlock.">PowerService</a></span> (SW complete; HIL bring-up pending PCBs):</b><ul>
+<li>Zephyr board definition (<span class="tt">boards/insubox/insubox_v0_3/</span>) with 3× <span class="tt">TMAG5273</span>, <span class="tt">DRV8426E</span>, <span class="tt">ST7789</span> <span class="tt">Q2</span> power gate, <span class="tt">BAT_MEAS</span> ADC, charger/<span class="tt">USB_VBUS</span> GPIOs, differential buzzer, buttons, and optional 8 MB SPI NOR flash.</li>
+<li><span class="tt"><a class="el" href="classPowerService.html" title="Event-driven service coordinating battery status, annunciations, and USB wear-interlock.">PowerService</a></span> + <span class="tt"><a class="el" href="classInsuBoxPowerDevice.html" title="Hardware power-sensing backend owning 1S 18650 SoC/hysteresis, BQ24074 status decoding,...">InsuBoxPowerDevice</a></span> (battery SoC &amp; low/critical alarms, fail-closed <span class="tt">CHRG_PG</span>/<span class="tt">CHRG_STAT</span>, USB-C wear-interlock event).</li>
+</ul>
+</li>
+<li class="unchecked"><b>Closed-Loop Occlusion Detection, Stray-Field Checks &amp; Class C Alarm Core:</b><ul>
 <li>Closed-loop step-vs-Hall discrepancy monitoring for real-time occlusion &amp; mechanical stall detection + 3-sensor stray magnetic field anomaly checks.</li>
-<li>Hardware watchdog (<span class="tt">WDT</span>) integration ensuring stepper driver defaults to safe disabled/sleep state on MCU hang or unexpected reset.</li>
-<li>Unified <span class="tt">Annunciation</span> / alarm dispatch to <span class="tt"><a class="el" href="classHmiService.html" title="Service managing display and keypad HMI interactions via EventDispatcher.">HmiService</a></span> (<span class="tt"><a class="el" href="classBuzzer.html">Buzzer</a></span> + screen) and <span class="tt"><a class="el" href="classControlService.html" title="Service managing external insulin delivery control (e.g. BLE IDS).">ControlService</a></span> (BLE).</li>
+<li>Move <span class="tt"><a class="el" href="classBuzzer.html">Buzzer</a></span> &amp; critical alarm cadence into Class C safety core, persist occlusion/mechanical/empty lockouts across reboot.</li>
 </ul>
 </li>
 </ul>
 <ul class="check">
-<li class="unchecked"><b><span class="tt">insubox_v0_3</span> (<span class="tt">BM20C</span> / <span class="tt">nRF54LM20A</span>) Board Bring-Up &amp; <span class="tt"><a class="el" href="classPowerService.html" title="Event-driven service coordinating battery status, annunciations, and USB wear-interlock.">PowerService</a></span>:</b><ul>
-<li>Add Zephyr board definition (<span class="tt">boards/insubox/insubox_v0_3/</span>) with 3× <span class="tt">TMAG5273</span>, <span class="tt">DRV8426E</span>, <span class="tt">ST7789</span> <span class="tt">Q2</span> power gate, <span class="tt">BAT_MEAS</span> ADC, charger/<span class="tt">USB_VBUS</span> GPIOs, buzzer, buttons, and optional 8 MB SPI NOR flash.</li>
-<li>Implement <span class="tt"><a class="el" href="classPowerService.html" title="Event-driven service coordinating battery status, annunciations, and USB wear-interlock.">PowerService</a></span> + <span class="tt"><a class="el" href="classInsuBoxPowerDevice.html" title="Hardware power-sensing backend owning 1S 18650 SoC/hysteresis, BQ24074 status decoding,...">InsuBoxPowerDevice</a></span> (battery SoC &amp; low/critical alarms, USB-C wear-interlock event, display sleep, Zephyr BLE light sleep targeting ≥ 3 days min / 5 days target).</li>
-</ul>
-</li>
-</ul>
-<ul class="check">
-<li class="unchecked"><b>Gravimetric Calibration &amp; Bench Verification:</b><ul>
-<li>Gravimetric fine-tuning of <span class="tt">FULL_STEPS_PER_UNIT</span> (<span class="tt">#10</span>) and IEC 60601-2-24 bolus/basal trumpet-curve &amp; occlusion verification on <span class="tt">v0.3</span> PETG hardware.</li>
+<li class="unchecked"><b>Gravimetric Calibration &amp; Bench Verification (<span class="tt">v0.3</span> Hardware):</b><ul>
+<li><span class="tt">v0.3</span> board bring-up, Zephyr BLE light-sleep tuning (≥ 3 days min / 5 days target), gravimetric fine-tuning of <span class="tt">FULL_STEPS_PER_UNIT</span> (<span class="tt">#10</span>), and IEC 60601-2-24 bolus/basal trumpet-curve &amp; occlusion verification on <span class="tt">v0.3</span> PETG hardware.</li>
 </ul>
 </li>
 </ul>
@@ -171,15 +176,15 @@ Phase 3 — BLE Companion Interface, HMI Safety UX &amp; DFU</h1>
 </li>
 </ul>
 <ul class="check">
-<li class="unchecked"><b>HMI Safety UX &amp; Visual Regression:</b><ul>
-<li>Hold-to-confirm bolus, immediately cancellable bolus showing partial delivered amount, clear text+icon alarm screens, <span class="tt">Q2</span> display backlight sleep/wake.</li>
+<li class="checked"><b>HMI Safety UX &amp; Visual Regression (Core complete; Update/Settings screens pending):</b><ul>
+<li>Hold-to-confirm bolus, immediately cancellable bolus showing partial delivered amount, priority alarm screens, recovery menu, <span class="tt">Q2</span> display backlight sleep/wake.</li>
 <li><span class="tt"><a class="el" href="classMockHmiDevice.html">MockHmiDevice</a></span> behavioral tests + <span class="tt">native_sim</span> virtual framebuffer contact-sheet export for layout regression review.</li>
 </ul>
 </li>
 </ul>
 <ul class="check">
-<li class="unchecked"><b>Firmware Update (DFU):</b><ul>
-<li>Signed MCUboot HS USB DFU (and optional BLE MCUmgr OTA evaluation) on <span class="tt">v0.3</span> with rollback protection.</li>
+<li class="checked"><b>USB-C Firmware Update (<span class="tt"><a class="el" href="classDfuService.html" title="Service gating on-demand USB-C firmware updates and MCUboot image self-confirmation.">DfuService</a></span> + MCUboot — SW complete; HIL verification pending <span class="tt">v0.3</span>):</b><ul>
+<li>Signed ECDSA-P256 MCUboot dual-slot swap on <span class="tt">insubox_v0_3</span> (<span class="tt">sysbuild</span>, <span class="tt">62 kB</span> bootloader, <span class="tt">968 kB</span> slots, preserved <span class="tt">36 kB</span> NVS <span class="tt">storage_partition</span>), HMI-gated USB-C MCUmgr (<span class="tt"><a class="el" href="classDfuService.html" title="Service gating on-demand USB-C firmware updates and MCUboot image self-confirmation.">DfuService</a></span>), automatic rollback self-confirmation, and button-hold / blank-devkit USB DFU recovery (<span class="tt">dfu-util</span>). See <a class="el" href="md_doc_2usb__dfu.html">USB-C Firmware Updates</a>.</li>
 </ul>
 </li>
 </ul>

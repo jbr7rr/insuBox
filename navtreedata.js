@@ -40,8 +40,9 @@ var NAVTREE =
       [ "2. System Component Diagram", "md_doc_2architecture.html#autotoc_md2-system-component-diagram", null ],
       [ "3. Subsystem Overview &amp; Status", "md_doc_2architecture.html#autotoc_md3-subsystem-overview--status", [
         [ "<span class=\"tt\">PumpService</span> &amp; <span class=\"tt\">IPumpDevice</span> (Class C)", "md_doc_2architecture.html#pumpservice--ipumpdevice-class-c", null ],
-        [ "<span class=\"tt\">PowerService</span> &amp; <span class=\"tt\">IPowerDevice</span> (Class B — Planned, Phase 2)", "md_doc_2architecture.html#powerservice--ipowerdevice-class-b--planned-phase-2", null ],
-        [ "<span class=\"tt\">HmiService</span> &amp; <span class=\"tt\">IHmiDevice</span> (Class B — Implemented; Safety UX Planned, Phase 3)", "md_doc_2architecture.html#hmiservice--ihmidevice-class-b--implemented-safety-ux-planned-phase-3", null ],
+        [ "<span class=\"tt\">PowerService</span> &amp; <span class=\"tt\">IPowerDevice</span> (Class B — Implemented)", "md_doc_2architecture.html#powerservice--ipowerdevice-class-b--implemented", null ],
+        [ "<span class=\"tt\">DfuService</span> &amp; MCUboot USB-C Updates (Class B — Implemented, HW HIL Pending <span class=\"tt\">v0.3</span>)", "md_doc_2architecture.html#dfuservice--mcuboot-usb-c-updates-class-b--implemented-hw-hil-pending-v03", null ],
+        [ "<span class=\"tt\">HmiService</span> &amp; <span class=\"tt\">IHmiDevice</span> (Class B — Implemented)", "md_doc_2architecture.html#hmiservice--ihmidevice-class-b--implemented", null ],
         [ "<span class=\"tt\">ControlService</span> &amp; <span class=\"tt\">BLEComm</span> (Class B/C — Skeleton Implemented; Full IDS Planned, Phase 3)", "md_doc_2architecture.html#controlservice--blecomm-class-bc--skeleton-implemented-full-ids-planned-phase-3", null ],
         [ "<span class=\"tt\">CgmService</span> &amp; <span class=\"tt\">AidService</span> (Class B — Planned, Phase 4)", "md_doc_2architecture.html#cgmservice--aidservice-class-b--planned-phase-4", null ],
         [ "<span class=\"tt\">ShellService</span> (Class A — Implemented, Dev/Bench Only)", "md_doc_2architecture.html#shellservice-class-a--implemented-devbench-only", null ]
@@ -91,6 +92,18 @@ var NAVTREE =
       ] ],
       [ "3. Writing New Unit Tests", "md_doc_2test__plan.html#autotoc_md3-writing-new-unit-tests", null ]
     ] ],
+    [ "USB-C Firmware Updates &amp; MCUboot (<span class=\"tt\">insubox_v0_3</span>)", "md_doc_2usb__dfu.html", [
+      [ "1. Two-Tier Signing Key Model", "md_doc_2usb__dfu.html#autotoc_md1-two-tier-signing-key-model", [
+        [ "Generating Your Own Signing Key (Required for Controlled / Personal Units)", "md_doc_2usb__dfu.html#generating-your-own-signing-key-required-for-controlled--personal-units", null ]
+      ] ],
+      [ "2. Building with <span class=\"tt\">sysbuild</span>", "md_doc_2usb__dfu.html#autotoc_md2-building-with-sysbuild", [
+        [ "Clinical Build (Default — USB MCUmgr Disabled Until HMI Confirmation)", "md_doc_2usb__dfu.html#clinical-build-default--usb-mcumgr-disabled-until-hmi-confirmation", null ],
+        [ "Bench Auto-DFU Build (Debug Only — Blocked in Clinical CI)", "md_doc_2usb__dfu.html#bench-auto-dfu-build-debug-only--blocked-in-clinical-ci", null ]
+      ] ],
+      [ "3. Initial Flash (SWD — Controlled Units or Blank Boards)", "md_doc_2usb__dfu.html#autotoc_md3-initial-flash-swd--controlled-units-or-blank-boards", null ],
+      [ "4. Normal USB-C Update (In-App Dual-Slot MCUmgr)", "md_doc_2usb__dfu.html#autotoc_md4-normal-usb-c-update-in-app-dual-slot-mcumgr", null ],
+      [ "5. Unbrick / Devkit First-Flash Recovery (MCUboot USB DFU)", "md_doc_2usb__dfu.html#autotoc_md5-unbrick--devkit-first-flash-recovery-mcuboot-usb-dfu", null ]
+    ] ],
     [ "Namespaces", "namespaces.html", [
       [ "Namespace List", "namespaces.html", "namespaces_dup" ],
       [ "Namespace Members", "namespacemembers.html", [
@@ -130,16 +143,16 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "AlarmOverlay_8cpp.html",
-"PowerServiceMessages_8h.html#ab3f0d1aaa7bb41b5927daaafbcab4cc2a1e23852820b9154316c7c06e2b7ba051",
-"classControlService.html#a593e7ff80aa5327ebbeb25a39e1aad35",
-"classIInsulinDeliveryDeviceCallback.html",
-"classPumpService.html#a1fde612afce6d5b8c7d5293940640876",
-"classhmi__ui_1_1BolusScreen.html#a531e629607d9296f9833b0b199dc2104",
-"dir_a4935814f13a540f683bf390f3273be3.html",
-"namespacehmi__ui.html#a60b53a248dbf0347249918f274a92ed4",
-"structFakeStepperDriver_1_1State.html#a66b38c373186e18255fe86be150301a0",
-"structhmi__ui_1_1HoldConfirmCallbacks.html",
-"tst__ShellService_8cpp.html#aa59fe6cb2dc1072c7a4d6062a5263d20"
+"PosSensor_8h.html#a37d1399765ada7182a06b62ba7c50d97",
+"classBuzzer.html#a9cbf3ea16351531a175cf3ced4b93355",
+"classIBLECallback.html",
+"classNvsStorage.html#ac80e5fa3712f205f48ed86a83cc683e2",
+"classhmi__ui_1_1AlarmOverlay.html#a443abd3299505893d0c6b67d47985664",
+"dir_07c15997d74445b9aa5d129e8351ce9c.html",
+"md_doc_2test__plan.html",
+"structClockSyncResult.html",
+"structTempBasalRate.html",
+"tst__PosSensorMath_8cpp.html#add3e23c5c3ced15609aa1954a56e7d4c"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

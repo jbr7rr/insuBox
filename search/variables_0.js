@@ -2,7 +2,7 @@ var searchData=
 [
   ['accept_0',['accept',['../structBtPassKeyConfirmResponse.html#a370084a52585ded2f5e2f528e55a7283',1,'BtPassKeyConfirmResponse']]],
   ['action_1',['action',['../structAlarmMetadata.html#a29e22dbec6a5993e7b552aadc39bdd63',1,'AlarmMetadata']]],
-  ['active_2',['active',['../structInFlightDelivery.html#a3edf4311b34114e1f4114d68c2e80bfb',1,'InFlightDelivery::active'],['../structTempBasalRate.html#aba3d155a59ce9fe32008c500167fd0ce',1,'TempBasalRate::active']]],
+  ['active_2',['active',['../structUpdateModeStatusEvent.html#a07f95796d841d5b9a7459fabfb71f505',1,'UpdateModeStatusEvent::active'],['../structInFlightDelivery.html#a3edf4311b34114e1f4114d68c2e80bfb',1,'InFlightDelivery::active'],['../structTempBasalRate.html#aba3d155a59ce9fe32008c500167fd0ce',1,'TempBasalRate::active']]],
   ['activeannunciationcount_3',['activeAnnunciationCount',['../structHmiState.html#a9199392add23d6c49e2dc0394073867a',1,'HmiState']]],
   ['activeannunciations_4',['activeAnnunciations',['../structHmiState.html#a80f5fabad43a283141292c852fd9005c',1,'HmiState']]],
   ['activemode_5',['activeMode',['../structPumpTherapySnapshot.html#a2eec81318465cfff2c8c9a55cb871bf7',1,'PumpTherapySnapshot']]],

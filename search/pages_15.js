@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['only_0',['&lt;span class=&quot;tt&quot;&gt;ShellService&lt;/span&gt; (Class A — Implemented, Dev/Bench Only)',['../md_doc_2architecture.html#shellservice-class-a--implemented-devbench-only',1,'']]],
-  ['overview_20design_20principles_1',['1. Overview &amp;amp; Design Principles',['../md_doc_2ble__interface__spec.html#autotoc_md1-overview--design-principles',1,'']]],
-  ['overview_20status_2',['3. Subsystem Overview &amp;amp; Status',['../md_doc_2architecture.html#autotoc_md3-subsystem-overview--status',1,'']]]
+  ['native_5fsim_0',['2. Run Unit Tests (&lt;span class=&quot;tt&quot;&gt;native_sim&lt;/span&gt;)',['../index.html#autotoc_md2-run-unit-tests-native_sim',1,'']]],
+  ['new_20unit_20tests_1',['3. Writing New Unit Tests',['../md_doc_2test__plan.html#autotoc_md3-writing-new-unit-tests',1,'']]],
+  ['normal_20usb_20c_20update_20in_20app_20dual_20slot_20mcumgr_2',['4. Normal USB-C Update (In-App Dual-Slot MCUmgr)',['../md_doc_2usb__dfu.html#autotoc_md4-normal-usb-c-update-in-app-dual-slot-mcumgr',1,'']]]
 ];

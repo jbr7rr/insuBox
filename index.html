@@ -109,6 +109,7 @@ Documentation</h1>
 <ul>
 <li><a class="el" href="md_doc_2architecture.html">Firmware Architecture</a> — peer-service <span class="tt"><a class="el" href="classEventDispatcher.html" title="Peer-to-peer typed event bus for inter-service coordination.">EventDispatcher</a></span> design, two-tier safety core, and board targets</li>
 <li><a class="el" href="md_doc_2roadmap.html">Firmware Roadmap</a> — criticality-first phased development plan</li>
+<li><a class="el" href="md_doc_2usb__dfu.html">USB-C Firmware Updates</a> — MCUboot dual-slot signing, HMI-gated USB-C MCUmgr, and <span class="tt">dfu-util</span> recovery</li>
 <li><a class="el" href="md_doc_2ble__interface__spec.html">BLE Interface Specification</a> — Bluetooth SIG IDS/CTS/DIS/BAS + custom IDAS &amp; Settings services</li>
 <li><a class="el" href="md_doc_2test__plan.html">Software Test Plan</a> — IEC 62304-aligned unit testing, coverage targets, and CI gates</li>
 <li><a class="el" href="md_CONTRIBUTING.html">Contributing Guide</a> — coding rules, AI contribution policy, and PR checklist</li>
@@ -138,6 +139,9 @@ Quickstart (Zephyr <span class="tt">v4.5.0</span>)</h1>
 3. Build Application</h2>
 <div class="fragment"><div class="line"># Native simulator (local development)</div>
 <div class="line">west build -d build_native -b native_sim/native/64 app -- -DOVERLAY_CONFIG=&quot;boards/native_sim.conf&quot;</div>
+<div class="line"> </div>
+<div class="line"># Hardware target (v0.3 — BM20C / nRF54LM20A with MCUboot dual-slot sysbuild)</div>
+<div class="line">west build -d build_v03 -b insubox_v0_3/nrf54lm20a/cpuapp --sysbuild app -- -DOVERLAY_CONFIG=&quot;hw_insubox.conf&quot;</div>
 <div class="line"> </div>
 <div class="line"># Hardware target (interim rev_zero bench rig — ESP32-S3)</div>
 <div class="line">west build -b insubox_rev_zero/esp32s3/procpu --sysbuild app -- -DOVERLAY_CONFIG=&quot;hw_insubox.conf&quot;</div>

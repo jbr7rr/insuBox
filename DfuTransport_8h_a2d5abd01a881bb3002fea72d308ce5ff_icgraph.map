@@ -1,0 +1,33 @@
+<map id="ib_dfu_transport_disable" name="ib_dfu_transport_disable">
+<area shape="rect" id="Node000001" title="Disable the USB&#45;C MCUmgr CDC&#45;ACM transport when leaving update mode." alt="" coords="967,84,1148,112"/>
+<area shape="rect" id="Node000002" href="$tst__DfuService_8cpp.html#a62952c53136a52008fce81ae93bcd5d9" title=" " alt="" coords="704,5,919,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1005,78,918,48,875,36,875,31,919,43,1010,78"/>
+<area shape="rect" id="Node000003" href="$tst__DfuService_8cpp.html#a385478f818773b6a0474c44ad7d54947" title=" " alt="" coords="711,57,912,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="949,87,913,85,912,79,954,86"/>
+<area shape="rect" id="Node000004" href="$classDfuService.html#a2ec73d89dc68111aa5c7bffd33cc0585" title=" " alt="" coords="709,109,914,137"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="948,109,915,115,914,110,953,108"/>
+<area shape="rect" id="Node000008" href="$classDfuService.html#a7589fde4f94c6d888911bebde3a3fb39" title=" " alt="" coords="444,233,652,278"/>
+<area shape="poly" id="edge8_Node000001_Node000008" title=" " alt="" coords="1007,117,920,151,770,197,636,235,634,230,768,192,918,146,1002,119"/>
+<area shape="rect" id="Node000005" href="$classDfuService.html#ad15d95a5b7795c8107b254189dc8165c" title="Enable USB&#45;C firmware update mode if pump state is known, idle, and USB&#45;C is connected." alt="" coords="439,55,656,82"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="724,106,618,86,618,80,729,105"/>
+<area shape="rect" id="Node000007" href="$classDfuService.html#a181942ab75d32c6c4a0dd9d7ed583c3c" title="Subscribe to system events, request initial pump state, and optionally enable debug auto&#45;DFU." alt="" coords="5,212,127,240"/>
+<area shape="poly" id="edge7_Node000004_Node000007" title=" " alt="" coords="691,109,582,104,450,104,381,109,311,118,242,132,176,151,148,164,123,180,83,213,79,210,119,176,145,159,174,146,241,127,310,113,380,104,450,99,582,98,696,107"/>
+<area shape="rect" id="Node000006" href="$classDfuService.html#ae06bbec298098c8137b3a736bef158e9" title=" " alt="" coords="184,41,382,86"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="421,67,383,68,381,63,426,65"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="193,95,176,107,145,132,118,162,79,213,74,210,114,158,141,129,173,102,197,91"/>
+<area shape="rect" id="Node000009" href="$classDfuService.html#a3c245a52927cb398f3d7f865815f90a8" title=" " alt="" coords="179,160,387,188"/>
+<area shape="poly" id="edge9_Node000008_Node000009" title=" " alt="" coords="469,228,390,203,346,191,346,186,392,198,474,227"/>
+<area shape="rect" id="Node000010" href="$classDfuService.html#aae34ac82b1a167b666435f4f53b03158" title=" " alt="" coords="186,212,380,240"/>
+<area shape="poly" id="edge11_Node000008_Node000010" title=" " alt="" coords="425,242,381,239,380,234,431,241"/>
+<area shape="rect" id="Node000011" href="$classDfuService.html#ae4590ea795fc0842a546b776715a3a18" title=" " alt="" coords="180,264,386,308"/>
+<area shape="poly" id="edge13_Node000008_Node000011" title=" " alt="" coords="426,270,387,276,386,271,431,268"/>
+<area shape="rect" id="Node000012" href="$classDfuService.html#a9786b855c326acf01bb9a824426706b4" title=" " alt="" coords="175,332,391,360"/>
+<area shape="poly" id="edge15_Node000008_Node000012" title=" " alt="" coords="487,283,392,323,353,334,352,329,390,318,482,285"/>
+<area shape="rect" id="Node000013" href="$classDfuService.html#a2cfd5bc3ec40c5e3284c191e72615445" title=" " alt="" coords="176,384,390,428"/>
+<area shape="poly" id="edge17_Node000008_Node000013" title=" " alt="" coords="512,287,457,333,392,374,365,385,364,380,390,369,454,329,507,289"/>
+<area shape="poly" id="edge10_Node000009_Node000007" title=" " alt="" coords="205,194,128,214,126,209,209,190"/>
+<area shape="poly" id="edge12_Node000010_Node000007" title=" " alt="" coords="168,227,128,228,126,223,172,224"/>
+<area shape="poly" id="edge14_Node000011_Node000007" title=" " alt="" coords="183,260,119,243,119,238,188,258"/>
+<area shape="poly" id="edge16_Node000012_Node000007" title=" " alt="" coords="185,327,173,323,144,304,117,282,79,243,80,237,121,278,147,300,176,318,190,326"/>
+<area shape="poly" id="edge18_Node000013_Node000007" title=" " alt="" coords="179,375,173,373,138,341,109,305,73,243,75,238,113,302,142,338,176,369,184,376"/>
+</map>

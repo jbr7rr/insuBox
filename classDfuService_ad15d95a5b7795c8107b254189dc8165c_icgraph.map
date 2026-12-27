@@ -1,0 +1,7 @@
+<map id="DfuService::enterUpdateMode" name="DfuService::enterUpdateMode">
+<area shape="rect" id="Node000001" title="Enable USB&#45;C firmware update mode if pump state is known, idle, and USB&#45;C is connected." alt="" coords="420,14,637,42"/>
+<area shape="rect" id="Node000002" href="$classDfuService.html#ae06bbec298098c8137b3a736bef158e9" title=" " alt="" coords="175,5,372,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="402,28,373,30,373,25,407,28"/>
+<area shape="rect" id="Node000003" href="$classDfuService.html#a181942ab75d32c6c4a0dd9d7ed583c3c" title="Subscribe to system events, request initial pump state, and optionally enable debug auto&#45;DFU." alt="" coords="5,14,127,42"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="157,28,127,30,127,25,162,27"/>
+</map>
