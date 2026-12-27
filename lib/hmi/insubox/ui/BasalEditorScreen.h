@@ -37,7 +37,7 @@ namespace hmi_ui
         };
 
         static constexpr float DEFAULT_MAX_BASAL_RATE_UPH = 5.0f;
-        static constexpr uint8_t SEGMENTS_PER_PAGE = 4U;
+        static constexpr uint8_t SEGMENTS_PER_PAGE = 3U;
 
         /**
          * @brief Build the basal schedule editor inside @p parent.
