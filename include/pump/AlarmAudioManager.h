@@ -131,6 +131,17 @@ public:
     }
 
     /**
+     * @brief Check whether a specific annunciation is currently tracked by the audio manager.
+     *
+     * @param type Annunciation type to check.
+     * @return True if @p type is currently tracked, false otherwise.
+     */
+    bool isTracking(AnnunciationType type) const
+    {
+        return findIndex(type) >= 0;
+    }
+
+    /**
      * @brief Return the number of currently tracked audible alarms.
      *
      * @return Count of tracked alarms (`0..MAX_TRACKED_ALARMS`).

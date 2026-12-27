@@ -539,6 +539,12 @@ void PumpService::syncPendingHardwareFaultsLocked()
     }
 }
 
+bool PumpService::hasAnySystemIssueCauseLocked() const
+{
+    return mSafetySupervisor.hasFault(FaultLockoutFlags::STORAGE) || mUsbSystemIssueActive ||
+           mReconcileSystemIssueActive;
+}
+
 void PumpService::executeAudioAction(const AlarmAudioAction &action, bool keepAudioTickerRunning)
 {
     if (action.stopTone)
@@ -873,9 +879,9 @@ void PumpService::handleUsbStateSync()
         else
         {
             mBasalScheduler.resetAnchor();
-            if (mUsbSystemIssueActive && !mSafetySupervisor.hasFault(FaultLockoutFlags::STORAGE))
+            mUsbSystemIssueActive = false;
+            if (!hasAnySystemIssueCauseLocked() && mAlarmAudio.isTracking(AnnunciationType::SYSTEM_ISSUE))
             {
-                mUsbSystemIssueActive = false;
                 clearUsbSystemIssue = true;
             }
         }
@@ -951,6 +957,26 @@ void PumpService::handleStorageFaultReset()
             LOG_ERR("StorageFaultReset failed (%d); remaining in fault lockout", rc);
             decision = SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE};
         }
+        else if (mFaultPersistDirty)
+        {
+            const uint8_t persistedMask =
+                static_cast<uint8_t>(mSafetySupervisor.getFaultLockoutMask() & FaultLockoutFlags::PERSISTED_MASK);
+            const int faultRc = mLedger.saveLatchedFaults(persistedMask);
+            if (faultRc != 0)
+            {
+                LOG_ERR("StorageFaultReset failed persisting dirty fault mask (%d); remaining in STORAGE lockout",
+                        faultRc);
+                decision = SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE};
+            }
+            else
+            {
+                mFaultPersistDirty = false;
+                mSafetySupervisor.clearFault(FaultLockoutFlags::STORAGE);
+                syncStateFromLedgerLocked();
+                clearedLockout = true;
+                LOG_WRN("StorageFaultReset succeeded: dirty faults persisted and storage lockout cleared");
+            }
+        }
         else
         {
             mSafetySupervisor.clearFault(FaultLockoutFlags::STORAGE);
@@ -966,7 +992,15 @@ void PumpService::handleStorageFaultReset()
     }
     else if (clearedLockout)
     {
-        emitAnnunciation(AnnunciationType::SYSTEM_ISSUE, true);
+        bool clearSystemIssue = false;
+        {
+            utils::lock_guard lock(mMutex);
+            clearSystemIssue = !hasAnySystemIssueCauseLocked();
+        }
+        if (clearSystemIssue)
+        {
+            emitAnnunciation(AnnunciationType::SYSTEM_ISSUE, true);
+        }
     }
     publishTherapySnapshot();
 }
@@ -978,13 +1012,17 @@ void PumpService::handleAlarmAcknowledge(const AlarmAcknowledge &ack)
     {
         utils::lock_guard lock(mMutex);
         const int64_t nowUptime = mClock.uptimeSeconds();
-        const bool transientSystemIssue = (ack.annunciation == AnnunciationType::SYSTEM_ISSUE) &&
-                                          !mSafetySupervisor.hasFault(FaultLockoutFlags::STORAGE) &&
-                                          !mSafetySupervisor.isUsbConnected();
-        if (transientSystemIssue)
+        if (ack.annunciation == AnnunciationType::SYSTEM_ISSUE)
         {
-            mUsbSystemIssueActive = false;
-            action = mAlarmAudio.onAlarmCleared(ack.annunciation, nowUptime);
+            mReconcileSystemIssueActive = false;
+            if (!hasAnySystemIssueCauseLocked() && !mSafetySupervisor.isUsbConnected())
+            {
+                action = mAlarmAudio.onAlarmCleared(ack.annunciation, nowUptime);
+            }
+            else
+            {
+                action = mAlarmAudio.onAlarmAcknowledged(ack.annunciation, nowUptime);
+            }
         }
         else
         {
@@ -1354,6 +1392,9 @@ void PumpService::pumpStatusUpdate(const PumpStatus &status)
     bool lowChanged = false;
     bool lowNow = false;
     bool clearedEmptyLockout = false;
+    bool clearReservoirIssue = false;
+    bool clearPrimingIssue = false;
+    bool clearInfusionSetIncomplete = false;
     bool storageError = false;
     {
         utils::lock_guard lock(mMutex);
@@ -1366,14 +1407,17 @@ void PumpService::pumpStatusUpdate(const PumpStatus &status)
         const float levelUnits = status.reservoirLevel.has_value() ? status.reservoirLevel->toFloat()
                                                                    : mSafetySupervisor.getReservoirLevelUnits();
 
-        if (mLedger.hasPendingReconciliation() && mSafetySupervisor.getActiveMode() == PumpActiveMode::IDLE &&
-            status.reservoirLevel.has_value())
+        const PumpActiveMode currentMode = mSafetySupervisor.getActiveMode();
+        const bool notInLiveMotion =
+            (currentMode == PumpActiveMode::IDLE || currentMode == PumpActiveMode::FAULT_LOCKOUT);
+        if (mLedger.hasPendingReconciliation() && notInLiveMotion && status.reservoirLevel.has_value())
         {
             const ReconciliationResult rec = mLedger.reconcileAfterReboot(levelUnits, mClock.now());
             if (rec.hadInFlight && !rec.alreadyCommitted)
             {
                 LOG_WRN("Reconciled interrupted delivery after reboot: %.2f U / %.2f U",
                         static_cast<double>(rec.reconciledUnits), static_cast<double>(rec.requestedUnits));
+                mReconcileSystemIssueActive = true;
                 emitReconcileAlert = true;
             }
         }
@@ -1382,6 +1426,22 @@ void PumpService::pumpStatusUpdate(const PumpStatus &status)
         if (status.primed.has_value())
         {
             mSafetySupervisor.setPrimed(*status.primed);
+        }
+
+        if (attached && mAlarmAudio.isTracking(AnnunciationType::RESERVOIR_ISSUE))
+        {
+            clearReservoirIssue = true;
+        }
+        if (mSafetySupervisor.isPrimed())
+        {
+            if (mAlarmAudio.isTracking(AnnunciationType::PRIMING_ISSUE))
+            {
+                clearPrimingIssue = true;
+            }
+            if (mAlarmAudio.isTracking(AnnunciationType::INFUSION_SET_INCOMPLETE))
+            {
+                clearInfusionSetIncomplete = true;
+            }
         }
 
         bool statePersisted = false;
@@ -1453,6 +1513,18 @@ void PumpService::pumpStatusUpdate(const PumpStatus &status)
     if (clearedEmptyLockout)
     {
         emitAnnunciation(AnnunciationType::RESERVOIR_EMPTY, true);
+    }
+    if (clearReservoirIssue)
+    {
+        emitAnnunciation(AnnunciationType::RESERVOIR_ISSUE, true);
+    }
+    if (clearPrimingIssue)
+    {
+        emitAnnunciation(AnnunciationType::PRIMING_ISSUE, true);
+    }
+    if (clearInfusionSetIncomplete)
+    {
+        emitAnnunciation(AnnunciationType::INFUSION_SET_INCOMPLETE, true);
     }
     if (storageError)
     {

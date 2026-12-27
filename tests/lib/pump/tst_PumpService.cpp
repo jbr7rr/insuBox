@@ -1683,3 +1683,213 @@ TEST_F(PumpServiceTest, FaultPersistenceFailureRetainsLockoutAndSurfacesStorageF
     EXPECT_TRUE(mService.getSafetySupervisor().hasFault(FaultLockoutFlags::STORAGE));
     mStorage.setFailAllWrites(false);
 }
+
+TEST(PumpServicePersistedLockoutTest, StorageFaultResetFlushesDirtyFaultMaskBeforeReboot)
+{
+    // Arrange
+    InMemoryStorage storage;
+    FakeClock clock{1700035200, 100};
+    {
+        EventDispatcher disp;
+        StrictMock<MockPumpDevice> dev;
+        allowAudioCalls(dev);
+        TestablePumpService svc(disp, dev, storage, clock);
+        EXPECT_CALL(dev, init()).Times(1);
+        svc.init();
+
+        // Fail writes during MECHANICAL_ISSUE callback -> HARDWARE latched in RAM, STORAGE latched, dirty flag set
+        storage.setFailAllWrites(true);
+        EXPECT_CALL(dev, onStopBolusRequest()).Times(1);
+        svc.emitHardwareFault(AnnunciationType::MECHANICAL_ISSUE);
+        svc.flushCommands();
+        ASSERT_TRUE(svc.getSafetySupervisor().hasFault(FaultLockoutFlags::HARDWARE));
+        ASSERT_TRUE(svc.getSafetySupervisor().hasFault(FaultLockoutFlags::STORAGE));
+
+        // Act — restore writes and dispatch StorageFaultReset WITHOUT any further status updates
+        storage.setFailAllWrites(false);
+        disp.dispatch(StorageFaultReset{});
+        svc.flushCommands();
+        EXPECT_FALSE(svc.getSafetySupervisor().hasFault(FaultLockoutFlags::STORAGE));
+        EXPECT_TRUE(svc.getSafetySupervisor().hasFault(FaultLockoutFlags::HARDWARE));
+    }
+
+    // Assert — immediate reboot sees persisted HARDWARE mask in flash
+    DeliveryLedger reloaded(storage);
+    ASSERT_EQ(reloaded.init(), 0);
+    EXPECT_EQ(reloaded.getLatchedFaults(), FaultLockoutFlags::HARDWARE);
+}
+
+TEST(PumpServicePersistedLockoutTest, BootReconciliationRunsWhilePersistedHardwareLockoutIsActive)
+{
+    // Arrange — seed 2 U in-flight bolus at 150 U + persisted HARDWARE lockout
+    InMemoryStorage storage;
+    FakeClock clock{1700035200, 100};
+    {
+        DeliveryLedger setup(storage);
+        ASSERT_EQ(setup.init(), 0);
+        PlungerState ps{};
+        ps.reservoirAttached = true;
+        ps.reservoirKnown = true;
+        ps.reservoirUnits = 150.0f;
+        ps.primed = true;
+        ASSERT_EQ(setup.savePlungerState(ps), 0);
+        ASSERT_EQ(setup.beginDelivery(DeliveryKind::BOLUS, 2.0f, 150.0f, clock.now()), 0);
+        ASSERT_EQ(setup.saveLatchedFaults(FaultLockoutFlags::HARDWARE), 0);
+    }
+
+    // Act — boot with persisted HARDWARE lockout, then receive first STANDBY reading (149 U)
+    EventDispatcher disp;
+    StrictMock<MockPumpDevice> dev;
+    allowAudioCalls(dev);
+    TestablePumpService svc(disp, dev, storage, clock);
+    std::vector<PumpAnnunciationStatus> anns;
+    disp.subscribe<PumpAnnunciationStatus>([&](const PumpAnnunciationStatus &a) { anns.push_back(a); });
+
+    EXPECT_CALL(dev, init()).Times(1);
+    svc.init();
+    ASSERT_TRUE(svc.getSafetySupervisor().hasFault(FaultLockoutFlags::HARDWARE));
+    ASSERT_TRUE(svc.getDeliveryLedger().hasPendingReconciliation());
+
+    PumpStatus bootStatus{};
+    bootStatus.reservoirAttached = true;
+    bootStatus.reservoirLevel = SFloat(149.0f);
+    bootStatus.operationalState = OperationalState::STANDBY;
+    bootStatus.primed = true;
+    svc.emitStatus(bootStatus);
+
+    // Assert — in-flight delivery reconciled immediately while HARDWARE lockout stays active
+    EXPECT_FALSE(svc.getDeliveryLedger().hasPendingReconciliation());
+    EXPECT_TRUE(svc.getSafetySupervisor().hasFault(FaultLockoutFlags::HARDWARE));
+    bool sawReconcileAlert = false;
+    for (const auto &a : anns)
+    {
+        if (a.annunciation == AnnunciationType::SYSTEM_ISSUE && !a.cancel)
+        {
+            sawReconcileAlert = true;
+        }
+    }
+    EXPECT_TRUE(sawReconcileAlert);
+
+    // Act — clear HARDWARE fault and deliver a new bolus (must NOT fail with -EBUSY)
+    disp.dispatch(ClearHardwareFault{});
+    svc.flushCommands();
+    EXPECT_FALSE(svc.getSafetySupervisor().isFaulted());
+
+    clock.advance(10);
+    EXPECT_CALL(dev, onBolusRequest(1.0f, clock.now())).Times(1);
+    disp.dispatch(BolusRequest{1.0f, clock.now()});
+    svc.flushCommands();
+}
+
+TEST(PumpServiceClassCAudioTest, MixedCauseSystemIssuePreservesUnackedRebootNoticeAndClearsOnUnplugAfterAck)
+{
+    // Arrange — Case 1: Reboot reconciliation SYSTEM_ISSUE + USB rejection -> unplug WITHOUT Ack
+    InMemoryStorage storage1;
+    FakeClock clock1{1700035200, 100};
+    {
+        DeliveryLedger setup(storage1);
+        ASSERT_EQ(setup.init(), 0);
+        ASSERT_EQ(setup.beginDelivery(DeliveryKind::BOLUS, 2.0f, 150.0f, clock1.now()), 0);
+    }
+
+    EventDispatcher disp1;
+    StrictMock<MockPumpDevice> dev1;
+    TestablePumpService svc1(disp1, dev1, storage1, clock1);
+    std::vector<PumpAnnunciationStatus> anns1;
+    disp1.subscribe<PumpAnnunciationStatus>([&](const PumpAnnunciationStatus &a) { anns1.push_back(a); });
+
+    EXPECT_CALL(dev1, init()).Times(1);
+    svc1.init();
+
+    // Trigger boot reconciliation SYSTEM_ISSUE
+    EXPECT_CALL(dev1, playAudioTone(AudioTone::CRITICAL_ALARM)).Times(1);
+    PumpStatus st1{};
+    st1.reservoirAttached = true;
+    st1.reservoirLevel = SFloat(149.0f);
+    st1.operationalState = OperationalState::READY;
+    st1.primed = true;
+    svc1.emitStatus(st1);
+
+    // Attach USB -> bolus rejected with USB_WEAR_INTERLOCK -> unplug WITHOUT Ack
+    disp1.dispatch(UsbConnectionStateChanged{true});
+    svc1.flushCommands();
+    disp1.dispatch(BolusRequest{1.0f, clock1.now()});
+    svc1.flushCommands();
+    anns1.clear();
+    disp1.dispatch(UsbConnectionStateChanged{false});
+    svc1.flushCommands();
+
+    // Assert — blanket SYSTEM_ISSUE cancel MUST NOT be emitted while reboot notice is unacknowledged
+    for (const auto &a : anns1)
+    {
+        EXPECT_FALSE(a.annunciation == AnnunciationType::SYSTEM_ISSUE && a.cancel);
+    }
+    EXPECT_TRUE(svc1.getAlarmAudioManager().isTracking(AnnunciationType::SYSTEM_ISSUE));
+
+    // Arrange — Case 2: Reboot notice -> attach USB -> Ack -> unplug (with no USB rejection)
+    InMemoryStorage storage2;
+    FakeClock clock2{1700035200, 100};
+    {
+        DeliveryLedger setup(storage2);
+        ASSERT_EQ(setup.init(), 0);
+        ASSERT_EQ(setup.beginDelivery(DeliveryKind::BOLUS, 2.0f, 150.0f, clock2.now()), 0);
+    }
+
+    EventDispatcher disp2;
+    StrictMock<MockPumpDevice> dev2;
+    TestablePumpService svc2(disp2, dev2, storage2, clock2);
+    EXPECT_CALL(dev2, init()).Times(1);
+    svc2.init();
+
+    EXPECT_CALL(dev2, playAudioTone(AudioTone::CRITICAL_ALARM)).Times(1);
+    svc2.emitStatus(st1);
+
+    disp2.dispatch(UsbConnectionStateChanged{true});
+    svc2.flushCommands();
+    EXPECT_CALL(dev2, stopAudioTone()).Times(1);
+    disp2.dispatch(AlarmAcknowledge{AnnunciationType::SYSTEM_ISSUE});
+    svc2.flushCommands();
+    disp2.dispatch(UsbConnectionStateChanged{false});
+    svc2.flushCommands();
+
+    // Assert — after 150 s past snooze, NO critical tone resumes
+    clock2.advance(150);
+    svc2.tickAudio();
+    EXPECT_FALSE(svc2.getAlarmAudioManager().isTracking(AnnunciationType::SYSTEM_ISSUE));
+}
+
+TEST(PumpServiceClassCAudioTest, ReservoirReattachmentClearsReservoirIssueAudioSoSnoozeDoesNotResume)
+{
+    // Arrange
+    EventDispatcher disp;
+    StrictMock<MockPumpDevice> dev;
+    InMemoryStorage storage;
+    FakeClock clock{1700035200, 100};
+    TestablePumpService svc(disp, dev, storage, clock);
+
+    EXPECT_CALL(dev, init()).Times(1);
+    svc.init();
+
+    // Detached reservoir -> bolus rejected with RESERVOIR_ISSUE -> CRITICAL_ALARM sounds
+    EXPECT_CALL(dev, playAudioTone(AudioTone::CRITICAL_ALARM)).Times(1);
+    disp.dispatch(BolusRequest{1.0f, clock.now()});
+    svc.flushCommands();
+
+    // Ack snoozes audio
+    EXPECT_CALL(dev, stopAudioTone()).Times(1);
+    disp.dispatch(AlarmAcknowledge{AnnunciationType::RESERVOIR_ISSUE});
+    svc.flushCommands();
+
+    // Act — reattach reservoir with 140 U -> clears RESERVOIR_ISSUE in audio consumer
+    PumpStatus reattached{};
+    reattached.reservoirAttached = true;
+    reattached.reservoirLevel = SFloat(140.0f);
+    reattached.operationalState = OperationalState::STANDBY;
+    reattached.primed = false;
+    svc.emitStatus(reattached);
+
+    // Assert — advance 150 s past snooze: NO second critical tone plays
+    clock.advance(150);
+    svc.tickAudio();
+    EXPECT_FALSE(svc.getAlarmAudioManager().isTracking(AnnunciationType::RESERVOIR_ISSUE));
+}

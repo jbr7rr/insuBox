@@ -209,6 +209,7 @@ private:
     void handlePendingHardwareFaults();
     void handleAnnunciationAudio(const PumpAnnunciationStatus &status);
     void syncPendingHardwareFaultsLocked();
+    bool hasAnySystemIssueCauseLocked() const;
     void emitAnnunciation(AnnunciationType type, bool cancel);
     void executeAudioAction(const AlarmAudioAction &action, bool keepAudioTickerRunning);
     void evaluateReservoirBoundsLocked(bool &hitEmpty, bool &lowChanged, bool &lowNow, bool &storageError);
@@ -247,6 +248,7 @@ private:
     bool mLowReservoirActive{false};
     bool mRetractedSinceEmpty{false};
     bool mUsbSystemIssueActive{false};
+    bool mReconcileSystemIssueActive{false};
     bool mFaultPersistDirty{false};
     float mPrimeStartReservoirUnits{0.0f};
 
