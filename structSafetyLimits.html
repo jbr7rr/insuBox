@@ -96,11 +96,23 @@ $(function(){initNavTree('structSafetyLimits.html','','structSafetyLimits-member
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
+<tr class="memitem:ae78f689a79f25a2973b044a3136b708b" id="r_ae78f689a79f25a2973b044a3136b708b"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae78f689a79f25a2973b044a3136b708b">raisesRiskComparedTo</a> (const <a class="el" href="structSafetyLimits.html">SafetyLimits</a> &amp;previous) const</td></tr>
+<tr class="memdesc:ae78f689a79f25a2973b044a3136b708b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether applying this configuration raises any insulin limit or patient tier above <code class="param">previous</code>.  <br /></td></tr>
 <tr class="memitem:a60a86e0f81b4d84e39e2e187b2a310c7" id="r_a60a86e0f81b4d84e39e2e187b2a310c7"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a60a86e0f81b4d84e39e2e187b2a310c7">isValid</a> () const</td></tr>
-<tr class="memdesc:a60a86e0f81b4d84e39e2e187b2a310c7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Validate that all runtime safety limits are finite and within compile-time hard ceilings.  <br /></td></tr>
+<tr class="memdesc:a60a86e0f81b4d84e39e2e187b2a310c7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Validate that all runtime safety limits are finite and within the selected tier's hard ceilings.  <br /></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
+Static Public Member Functions</h2></td></tr>
+<tr class="memitem:aeb8b2595a02f0d758956f4719726a587" id="r_aeb8b2595a02f0d758956f4719726a587"><td class="memItemLeft" align="right" valign="top">static constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aeb8b2595a02f0d758956f4719726a587">isValidPatientType</a> (<a class="el" href="SafetyTypes_8h.html#ac74ffe62dbf3dadeb865c401d6d3532c">PatientType</a> type)</td></tr>
+<tr class="memdesc:aeb8b2595a02f0d758956f4719726a587"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether a <span class="tt"><a class="el" href="SafetyTypes_8h.html#ac74ffe62dbf3dadeb865c401d6d3532c">PatientType</a></span> enum value is one of the defined clinical tiers.  <br /></td></tr>
+<tr class="memitem:a9136698ce44e59bd55f65b4d3146a09c" id="r_a9136698ce44e59bd55f65b4d3146a09c"><td class="memItemLeft" align="right" valign="top">static constexpr <a class="el" href="structPatientTypeCeilings.html">PatientTypeCeilings</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9136698ce44e59bd55f65b4d3146a09c">ceilingsFor</a> (<a class="el" href="SafetyTypes_8h.html#ac74ffe62dbf3dadeb865c401d6d3532c">PatientType</a> type)</td></tr>
+<tr class="memdesc:a9136698ce44e59bd55f65b4d3146a09c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the hard clinical ceiling values for a given <span class="tt"><a class="el" href="SafetyTypes_8h.html#ac74ffe62dbf3dadeb865c401d6d3532c">PatientType</a></span>.  <br /></td></tr>
+<tr class="memitem:adc22958256d3d38a2ace4de19bf90244" id="r_adc22958256d3d38a2ace4de19bf90244"><td class="memItemLeft" align="right" valign="top">static constexpr <a class="el" href="structSafetyLimits.html">SafetyLimits</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adc22958256d3d38a2ace4de19bf90244">defaultsFor</a> (<a class="el" href="SafetyTypes_8h.html#ac74ffe62dbf3dadeb865c401d6d3532c">PatientType</a> type)</td></tr>
+<tr class="memdesc:adc22958256d3d38a2ace4de19bf90244"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return conservative default <span class="tt"><a class="el" href="structSafetyLimits.html">SafetyLimits</a></span> for a given <span class="tt"><a class="el" href="SafetyTypes_8h.html#ac74ffe62dbf3dadeb865c401d6d3532c">PatientType</a></span>.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
+<tr class="memitem:aa6aaa0778d217d7e80018d22752bdf3e" id="r_aa6aaa0778d217d7e80018d22752bdf3e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="SafetyTypes_8h.html#ac74ffe62dbf3dadeb865c401d6d3532c">PatientType</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa6aaa0778d217d7e80018d22752bdf3e">patientType</a> {<a class="el" href="SafetyTypes_8h.html#ac74ffe62dbf3dadeb865c401d6d3532ca640aa90d8c9c7e9a88c5479a2787561a">PatientType::ADULT</a>}</td></tr>
 <tr class="memitem:abf928bf48a009d088fbd683855440d58" id="r_abf928bf48a009d088fbd683855440d58"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abf928bf48a009d088fbd683855440d58">maxSingleBolusUnits</a> {15.0f}</td></tr>
 <tr class="memitem:a7fcd5592478f42848ef75e62250e6325" id="r_a7fcd5592478f42848ef75e62250e6325"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7fcd5592478f42848ef75e62250e6325">maxBasalRateUph</a> {5.0f}</td></tr>
 <tr class="memitem:a46d1fbb700fe86e7c42750773f978ff7" id="r_a46d1fbb700fe86e7c42750773f978ff7"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a46d1fbb700fe86e7c42750773f978ff7">maxHourlyDeliveryUnits</a> {20.0f}</td></tr>
@@ -117,6 +129,198 @@ Static Public Attributes</h2></td></tr>
 <tr class="memitem:a18d015bbccb423e32355185ef7e53349" id="r_a18d015bbccb423e32355185ef7e53349"><td class="memItemLeft" align="right" valign="top">static constexpr int64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a18d015bbccb423e32355185ef7e53349">MAX_CLOCK_JUMP_SEC</a> = 3600</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a9136698ce44e59bd55f65b4d3146a09c" name="a9136698ce44e59bd55f65b4d3146a09c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9136698ce44e59bd55f65b4d3146a09c">&#9670;&#160;</a></span>ceilingsFor()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr <a class="el" href="structPatientTypeCeilings.html">PatientTypeCeilings</a> SafetyLimits::ceilingsFor </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="SafetyTypes_8h.html#ac74ffe62dbf3dadeb865c401d6d3532c">PatientType</a></td>          <td class="paramname"><span class="paramname"><em>type</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Return the hard clinical ceiling values for a given <span class="tt"><a class="el" href="SafetyTypes_8h.html#ac74ffe62dbf3dadeb865c401d6d3532c">PatientType</a></span>. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">type</td><td>Patient type tier. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Per-tier hard ceiling limits (defaults to <span class="tt">CHILD</span> if an invalid value is passed). </dd></dl>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="structSafetyLimits_a9136698ce44e59bd55f65b4d3146a09c_icgraph.png" border="0" usemap="#astructSafetyLimits_a9136698ce44e59bd55f65b4d3146a09c_icgraph" loading="lazy" alt=""/></div>
+<map name="astructSafetyLimits_a9136698ce44e59bd55f65b4d3146a09c_icgraph" id="astructSafetyLimits_a9136698ce44e59bd55f65b4d3146a09c_icgraph">
+<area shape="rect" title="Return the hard clinical ceiling values for a given PatientType." alt="" coords="1302,500,1483,528"/>
+<area shape="rect" href="classhmi__ui_1_1SafetyLimitsScreen.html#ad1ad6c3e721faffcd54ef8c2b405a0b1" title=" " alt="" coords="1055,364,1254,409"/>
+<area shape="poly" title=" " alt="" coords="1359,491,1311,458,1253,423,1228,412,1227,407,1255,419,1314,453,1364,491"/>
+<area shape="rect" href="classhmi__ui_1_1SafetyLimitsScreen.html#a581606d801f79d436e6120e89271996d" title=" " alt="" coords="1055,457,1254,502"/>
+<area shape="poly" title=" " alt="" coords="1284,499,1255,497,1254,492,1289,498"/>
+<area shape="rect" href="classhmi__ui_1_1SafetyLimitsScreen.html#af5938ba224cc05f16c2997f413ea1571" title=" " alt="" coords="1055,527,1254,571"/>
+<area shape="poly" title=" " alt="" coords="1284,531,1255,537,1254,532,1289,529"/>
+<area shape="rect" href="structSafetyLimits.html#a60a86e0f81b4d84e39e2e187b2a310c7" title="Validate that all runtime safety limits are finite and within the selected tier&#39;s hard ceilings." alt="" coords="830,595,984,623"/>
+<area shape="poly" title=" " alt="" coords="1359,535,1310,565,1255,586,1184,601,1112,610,985,614,984,609,1112,605,1183,596,1253,581,1308,560,1354,538"/>
+<area shape="poly" title=" " alt="" coords="1192,442,1179,438,1154,436,1132,438,1118,443,1113,449,1114,458,1109,456,1108,447,1115,438,1131,433,1154,431,1180,433,1197,442"/>
+<area shape="rect" href="classhmi__ui_1_1SafetyLimitsScreen.html#a9a459409ebc651953722a78b5333f7ad" title=" " alt="" coords="807,457,1007,502"/>
+<area shape="poly" title=" " alt="" coords="1037,481,1008,482,1006,477,1042,479"/>
+<area shape="rect" href="classhmi__ui_1_1SafetyLimitsScreen.html#aab8612b018e4387510a22df6b3eea03a" title="Build the safety limits editor inside parent." alt="" coords="556,467,755,511"/>
+<area shape="poly" title=" " alt="" coords="789,485,757,488,755,483,794,483"/>
+<area shape="rect" href="classhmi__ui_1_1SafetyLimitsScreen.html#a4d492f62fe0238cd90a4a9bf0b9de31a" title="Refresh baseline limits if pump state arrives or changes externally, invalidating stale drafts." alt="" coords="556,397,755,442"/>
+<area shape="poly" title=" " alt="" coords="794,454,753,445,751,440,799,452"/>
+<area shape="rect" href="tst__SettingsLimitsUxVfb_8cpp.html#a3314b8411db045ab1a430a6473ef87ca" title=" " alt="" coords="359,523,412,551"/>
+<area shape="poly" title=" " alt="" coords="539,511,414,535,412,530,543,508"/>
+<area shape="rect" href="tst__SettingsLimitsUxVfb_8cpp.html#aa0f8a7e68d30c5c0ab3c3ff349a0e3df" title=" " alt="" coords="359,471,412,499"/>
+<area shape="poly" title=" " alt="" coords="538,489,414,488,412,483,543,486"/>
+<area shape="rect" href="tst__SettingsLimitsUxVfb_8cpp.html#aee131cad1c5fe18b7dc048d04eac26c2" title=" " alt="" coords="359,411,412,439"/>
+<area shape="poly" title=" " alt="" coords="541,464,413,434,412,429,546,461"/>
+<area shape="poly" title=" " alt="" coords="538,424,414,427,412,422,543,420"/>
+<area shape="poly" title=" " alt="" coords="869,587,818,557,758,526,731,514,730,509,760,521,821,553,874,586"/>
+<area shape="poly" title=" " alt="" coords="876,585,805,516,783,484,773,470,758,457,739,445,739,440,761,452,777,467,787,481,809,513,881,584"/>
+<area shape="rect" href="classPumpService.html#a15a7db60bc3ffd5975f61432d2959de9" title=" " alt="" coords="556,587,756,631"/>
+<area shape="poly" title=" " alt="" coords="812,610,757,612,755,606,817,608"/>
+<area shape="rect" href="classDeliveryLedger.html#a30b35c705b101865c16a69f75ae93429" title=" " alt="" coords="552,706,759,734"/>
+<area shape="poly" title=" " alt="" coords="867,632,819,662,760,690,711,708,709,703,758,685,817,657,872,630"/>
+<area shape="rect" href="classDeliveryLedger.html#a99cdb091538908ebaee5162d8de2142a" title="Persist updated therapy safety limits to non&#45;volatile storage." alt="" coords="285,976,486,1021"/>
+<area shape="poly" title=" " alt="" coords="828,629,553,697,520,727,490,763,465,802,444,843,413,919,395,977,390,974,408,917,439,840,460,800,486,760,516,724,551,692,833,625"/>
+<area shape="rect" href="classSafetySupervisor.html#a75443c5824a5225d1ae1bbd0b84fda18" title="Validate and apply updated therapy safety limits." alt="" coords="556,758,756,786"/>
+<area shape="poly" title=" " alt="" coords="887,633,834,693,799,722,761,747,732,760,729,755,758,743,796,718,830,689,883,637"/>
+<area shape="rect" href="tst__SafetySupervisor_8cpp.html#a283733e799db10ffa42ca70f6381b163" title=" " alt="" coords="622,535,690,563"/>
+<area shape="poly" title=" " alt="" coords="829,592,691,560,690,554,834,590"/>
+<area shape="rect" href="classPumpService.html#a3744b6282e97defd0583e63592afafc4" title=" " alt="" coords="268,583,504,611"/>
+<area shape="poly" title=" " alt="" coords="537,605,505,605,503,600,542,603"/>
+<area shape="rect" href="classPumpService.html#a5d8631fffcc1289392576d95e207d4ec" title=" " alt="" coords="5,5,220,50"/>
+<area shape="poly" title=" " alt="" coords="278,575,266,564,243,532,228,499,220,468,217,436,224,374,240,312,256,251,263,190,261,159,253,128,239,96,218,64,208,53,206,48,222,61,244,93,258,126,266,158,269,190,261,252,245,314,230,375,223,436,225,467,233,498,248,529,270,561,284,574"/>
+<area shape="rect" href="classDeliveryLedger.html#a025d9dc00bcea412004c358d304eaf99" title="Initialize storage and load persisted ledger state." alt="" coords="311,672,460,700"/>
+<area shape="poly" title=" " alt="" coords="534,706,462,698,460,693,539,704"/>
+<area shape="rect" href="classDeliveryLedger.html#a74d82204334603c744141bd82d944743" title="Explicit user&#45;confirmed reset after a fatal storage/corruption lockout." alt="" coords="273,1131,498,1175"/>
+<area shape="poly" title=" " alt="" coords="557,741,554,748,530,782,519,816,517,848,520,882,525,917,527,953,522,992,506,1034,488,1064,466,1090,420,1132,417,1128,462,1086,484,1060,502,1032,517,991,521,953,519,917,515,883,511,849,513,815,525,780,550,745,554,745"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#ab82b230889ff2473c374672f08231b99" title=" " alt="" coords="86,490,139,518"/>
+<area shape="poly" title=" " alt="" coords="329,666,297,649,266,624,249,599,243,575,236,553,218,532,200,521,179,514,141,507,138,502,180,509,202,516,221,528,240,551,248,574,254,597,270,621,300,645,334,665"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#ab662f02cd977708886eb478969f9fb0a" title=" " alt="" coords="86,542,139,570"/>
+<area shape="poly" title=" " alt="" coords="339,666,266,624,243,603,218,585,178,570,141,561,138,557,179,565,221,580,246,599,269,620,344,664"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a92ab010f21831a4aa94c3e3075d9a60a" title=" " alt="" coords="86,594,139,622"/>
+<area shape="poly" title=" " alt="" coords="324,669,219,637,141,616,139,611,220,632,329,666"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a1b11be5aa482ba480e46fc48ddacd9de" title=" " alt="" coords="86,958,139,986"/>
+<area shape="poly" title=" " alt="" coords="376,713,356,766,323,829,278,893,251,922,221,947,201,958,180,966,141,973,138,968,179,961,199,953,218,943,248,918,274,890,318,826,351,764,373,717"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#aa00a24cf1c240b8586570fe4ef1e9fa5" title=" " alt="" coords="86,1010,139,1038"/>
+<area shape="poly" title=" " alt="" coords="379,713,362,776,331,853,309,893,284,932,255,968,221,999,202,1011,180,1019,141,1025,138,1021,179,1013,199,1006,218,995,251,964,280,929,305,890,326,850,357,774,376,718"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a26d923842d65a1ccaf2a5fc69945ef4d" title=" " alt="" coords="86,646,139,674"/>
+<area shape="poly" title=" " alt="" coords="294,679,140,665,138,660,297,676"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a4f7632639244824d388fde967263eb24" title=" " alt="" coords="86,698,139,726"/>
+<area shape="poly" title=" " alt="" coords="294,697,141,712,138,707,297,693"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#af5e83911c67ed19b0d76216c82481932" title=" " alt="" coords="86,750,139,778"/>
+<area shape="poly" title=" " alt="" coords="324,707,220,740,141,760,138,755,219,734,327,703"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a187ab63bdc5f5396583ba83a84316525" title=" " alt="" coords="86,1062,139,1090"/>
+<area shape="poly" title=" " alt="" coords="374,712,290,910,247,1005,222,1051,202,1063,181,1071,141,1078,139,1073,179,1066,200,1058,218,1047,242,1002,286,907,371,717"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a799b92302504ef6c84f8204a933384b8" title=" " alt="" coords="86,802,139,830"/>
+<area shape="poly" title=" " alt="" coords="352,712,295,752,221,791,179,805,141,814,138,809,177,800,219,787,292,748,356,708"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a2b45f81c47d877da4f6476b28037e90a" title=" " alt="" coords="86,74,139,102"/>
+<area shape="poly" title=" " alt="" coords="320,667,290,650,265,624,255,603,248,577,242,515,242,443,245,365,248,288,247,217,238,158,229,134,218,116,201,103,181,94,141,89,138,84,182,89,204,98,222,113,234,132,243,156,252,216,254,288,251,365,247,443,247,515,253,576,260,601,270,621,294,646,325,665"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a36a83e6cdc883cdf7362edcf220ea1b3" title=" " alt="" coords="86,854,139,882"/>
+<area shape="poly" title=" " alt="" coords="362,715,306,779,265,814,221,843,179,859,141,867,138,863,178,854,218,839,262,810,302,776,365,711"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a4121df1c03a2eeff4cb5053d9c72c940" title=" " alt="" coords="86,126,139,154"/>
+<area shape="poly" title=" " alt="" coords="320,667,291,650,265,624,256,605,250,582,243,526,245,391,247,322,245,258,236,205,228,184,218,168,201,155,181,147,141,141,138,136,182,141,204,150,222,165,233,182,241,204,250,258,252,322,250,391,248,526,255,581,261,603,270,621,294,646,325,665"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a41a3b422dc125c05b3799849dd5b7d56" title=" " alt="" coords="86,178,139,206"/>
+<area shape="poly" title=" " alt="" coords="321,667,291,650,266,624,249,596,239,568,233,541,232,515,237,464,248,415,258,366,261,318,257,294,249,270,237,245,218,220,201,207,181,199,141,193,138,188,182,194,204,202,222,216,241,242,254,268,262,293,266,318,263,367,253,416,242,465,237,515,239,541,244,567,254,593,270,621,294,646,326,665"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#ac7e8f8cbb07780ed4ff1ce93115bf372" title=" " alt="" coords="86,1166,139,1194"/>
+<area shape="poly" title=" " alt="" coords="373,712,325,823,270,964,263,993,260,1020,259,1066,257,1088,252,1110,240,1132,221,1155,203,1168,181,1177,140,1183,139,1178,180,1172,200,1164,218,1151,236,1129,247,1108,252,1087,254,1066,255,1019,258,992,265,963,320,821,370,716"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a3fcb990d366f0831fe45eb00d43c9ada" title=" " alt="" coords="86,1218,139,1246"/>
+<area shape="poly" title=" " alt="" coords="372,711,324,823,295,893,270,964,262,1001,260,1034,263,1094,262,1122,257,1149,244,1178,222,1207,203,1221,182,1229,140,1235,139,1230,180,1224,201,1216,218,1203,240,1175,252,1148,257,1121,257,1094,255,1034,257,1000,265,963,290,891,319,820,369,716"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a557b734a3881c02415899314b7d03674" title=" " alt="" coords="86,334,139,362"/>
+<area shape="poly" title=" " alt="" coords="322,667,292,650,266,624,247,590,240,557,241,525,245,495,249,465,248,435,239,406,218,376,201,363,180,355,141,349,138,345,182,350,203,359,222,372,244,404,253,434,254,465,250,495,246,526,246,557,252,588,270,621,295,646,327,665"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#ac4783d57d19df4fc4e16aed299215b20" title=" " alt="" coords="86,1114,139,1142"/>
+<area shape="poly" title=" " alt="" coords="374,712,327,824,270,965,260,1005,255,1039,246,1071,237,1087,221,1103,203,1116,181,1124,141,1130,139,1125,180,1119,200,1111,218,1099,232,1083,242,1069,250,1038,254,1004,265,963,323,822,371,716"/>
+<area shape="rect" href="tst__PumpService_8cpp.html#ae687334184b968958fb564867f4ca0cf" title=" " alt="" coords="86,386,139,414"/>
+<area shape="poly" title=" " alt="" coords="323,667,293,650,266,624,250,597,243,571,244,521,246,498,244,474,235,451,218,428,200,416,180,408,141,401,138,397,181,403,203,411,222,424,240,449,249,473,251,498,250,522,249,570,255,595,270,621,296,645,328,665"/>
+<area shape="rect" href="tst__PumpService_8cpp.html#aa33376c1ec4c66f3c4400afa098f0941" title=" " alt="" coords="86,438,139,466"/>
+<area shape="poly" title=" " alt="" coords="325,667,294,649,266,624,253,604,246,585,243,548,239,514,232,497,218,480,200,468,180,460,141,454,138,449,181,455,203,463,221,476,236,494,245,512,249,548,251,584,258,602,270,621,297,645,330,665"/>
+<area shape="rect" href="tst__PumpService_8cpp.html#a9059018897f3440bc785d6c6d6e2574f" title=" " alt="" coords="86,230,139,258"/>
+<area shape="poly" title=" " alt="" coords="321,667,291,650,266,624,251,599,242,575,235,529,238,484,247,441,255,399,256,357,246,315,234,294,218,272,201,259,181,251,141,245,138,240,182,246,204,254,222,268,239,291,251,313,262,356,260,399,252,442,244,485,240,529,247,574,256,597,270,621,294,646,326,665"/>
+<area shape="rect" href="tst__PumpService_8cpp.html#afb848c835e9a8d2d2e2850ea714a0a3c" title=" " alt="" coords="86,906,139,934"/>
+<area shape="poly" title=" " alt="" coords="372,712,349,756,315,805,272,854,221,895,180,913,141,920,138,916,178,908,218,891,268,850,311,801,344,753,369,716"/>
+<area shape="rect" href="tst__SafetySupervisor_8cpp.html#a09bdfc006ed63565ecd873b10673e2dd" title=" " alt="" coords="78,282,147,310"/>
+<area shape="poly" title=" " alt="" coords="322,667,292,650,266,624,244,583,237,543,240,505,246,468,252,432,252,396,242,360,218,324,203,312,185,304,149,297,146,293,186,299,205,308,222,321,247,358,257,395,257,432,251,469,245,505,243,543,250,581,270,621,295,646,327,665"/>
+<area shape="poly" title=" " alt="" coords="256,1167,140,1180,139,1175,260,1164"/>
+<area shape="poly" title=" " alt="" coords="303,1180,220,1208,140,1228,139,1223,219,1202,298,1181"/>
+<area shape="poly" title=" " alt="" coords="256,1143,140,1133,139,1127,260,1139"/>
+<area shape="poly" title=" " alt="" coords="268,989,140,977,139,972,272,985"/>
+<area shape="poly" title=" " alt="" coords="268,1011,141,1024,139,1019,272,1007"/>
+<area shape="poly" title=" " alt="" coords="296,1027,220,1052,141,1072,138,1067,219,1046,301,1024"/>
+<area shape="poly" title=" " alt="" coords="340,968,285,932,219,897,177,883,141,874,139,869,179,878,221,892,287,927,346,966"/>
+<area shape="poly" title=" " alt="" coords="355,1030,285,1103,249,1135,221,1155,179,1171,140,1179,139,1174,178,1166,218,1151,246,1131,281,1099,351,1033"/>
+<area shape="poly" title=" " alt="" coords="350,1029,310,1073,270,1120,256,1144,249,1166,240,1187,221,1207,202,1219,180,1226,140,1233,139,1228,179,1221,199,1214,218,1203,236,1184,244,1164,252,1142,265,1117,306,1069,346,1032"/>
+<area shape="poly" title=" " alt="" coords="298,972,219,949,140,928,139,923,220,944,303,970"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="adc22958256d3d38a2ace4de19bf90244" name="adc22958256d3d38a2ace4de19bf90244"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adc22958256d3d38a2ace4de19bf90244">&#9670;&#160;</a></span>defaultsFor()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr <a class="el" href="structSafetyLimits.html">SafetyLimits</a> SafetyLimits::defaultsFor </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="SafetyTypes_8h.html#ac74ffe62dbf3dadeb865c401d6d3532c">PatientType</a></td>          <td class="paramname"><span class="paramname"><em>type</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Return conservative default <span class="tt"><a class="el" href="structSafetyLimits.html">SafetyLimits</a></span> for a given <span class="tt"><a class="el" href="SafetyTypes_8h.html#ac74ffe62dbf3dadeb865c401d6d3532c">PatientType</a></span>. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">type</td><td>Patient type tier. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Default <span class="tt"><a class="el" href="structSafetyLimits.html">SafetyLimits</a></span> within the tier's hard ceilings. </dd></dl>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="structSafetyLimits_adc22958256d3d38a2ace4de19bf90244_icgraph.png" border="0" usemap="#astructSafetyLimits_adc22958256d3d38a2ace4de19bf90244_icgraph" loading="lazy" alt=""/></div>
+<map name="astructSafetyLimits_adc22958256d3d38a2ace4de19bf90244_icgraph" id="astructSafetyLimits_adc22958256d3d38a2ace4de19bf90244_icgraph">
+<area shape="rect" title="Return conservative default SafetyLimits for a given PatientType." alt="" coords="122,109,306,137"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a36a83e6cdc883cdf7362edcf220ea1b3" title=" " alt="" coords="13,5,66,33"/>
+<area shape="poly" title=" " alt="" coords="173,102,64,36,65,31,178,99"/>
+<area shape="rect" href="tst__SettingsLimitsUxVfb_8cpp.html#aee131cad1c5fe18b7dc048d04eac26c2" title=" " alt="" coords="13,57,66,85"/>
+<area shape="poly" title=" " alt="" coords="148,106,67,82,66,76,152,103"/>
+<area shape="rect" href="tst__HmiService_8cpp.html#afc414823a713e4acd58d71b17a98e800" title=" " alt="" coords="5,109,74,137"/>
+<area shape="poly" title=" " alt="" coords="104,125,75,126,73,121,108,122"/>
+<area shape="rect" href="tst__PumpService_8cpp.html#aef7c766bdf05e656b1dc2716b18fad8e" title=" " alt="" coords="5,161,74,189"/>
+<area shape="poly" title=" " alt="" coords="149,144,75,167,73,163,151,140"/>
+<area shape="rect" href="tst__SafetySupervisor_8cpp.html#a283733e799db10ffa42ca70f6381b163" title=" " alt="" coords="5,213,74,241"/>
+<area shape="poly" title=" " alt="" coords="177,148,66,215,63,211,174,143"/>
+</map>
+</div>
+
+</div>
+</div>
 <a id="a60a86e0f81b4d84e39e2e187b2a310c7" name="a60a86e0f81b4d84e39e2e187b2a310c7"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a60a86e0f81b4d84e39e2e187b2a310c7">&#9670;&#160;</a></span>isValid()</h2>
 
@@ -140,83 +344,274 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Validate that all runtime safety limits are finite and within compile-time hard ceilings. </p>
+<p>Validate that all runtime safety limits are finite and within the selected tier's hard ceilings. </p>
 <dl class="section return"><dt>Returns</dt><dd>True if all fields are within valid bounds, false otherwise. </dd></dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="structSafetyLimits_a60a86e0f81b4d84e39e2e187b2a310c7_icgraph.png" border="0" usemap="#astructSafetyLimits_a60a86e0f81b4d84e39e2e187b2a310c7_icgraph" loading="lazy" alt=""/></div>
 <map name="astructSafetyLimits_a60a86e0f81b4d84e39e2e187b2a310c7_icgraph" id="astructSafetyLimits_a60a86e0f81b4d84e39e2e187b2a310c7_icgraph">
-<area shape="rect" title="Validate that all runtime safety limits are finite and within compile&#45;time hard ceilings." alt="" coords="807,227,962,255"/>
-<area shape="rect" href="classPumpService.html#a15a7db60bc3ffd5975f61432d2959de9" title=" " alt="" coords="556,77,756,122"/>
-<area shape="poly" title=" " alt="" coords="845,220,694,125,694,120,850,218"/>
-<area shape="rect" href="classDeliveryLedger.html#a30b35c705b101865c16a69f75ae93429" title=" " alt="" coords="552,252,759,280"/>
-<area shape="poly" title=" " alt="" coords="790,252,761,257,758,252,795,250"/>
-<area shape="rect" href="classDeliveryLedger.html#a99cdb091538908ebaee5162d8de2142a" title="Persist updated therapy safety limits to non&#45;volatile storage." alt="" coords="285,221,486,266"/>
-<area shape="poly" title=" " alt="" coords="790,242,552,244,488,244,486,239,552,238,794,239"/>
-<area shape="rect" href="classSafetySupervisor.html#a75443c5824a5225d1ae1bbd0b84fda18" title="Validate and apply updated therapy safety limits." alt="" coords="556,304,756,332"/>
-<area shape="poly" title=" " alt="" coords="836,263,760,294,719,306,717,302,758,289,840,260"/>
-<area shape="rect" href="classPumpService.html#a3744b6282e97defd0583e63592afafc4" title=" " alt="" coords="268,58,504,86"/>
-<area shape="poly" title=" " alt="" coords="537,89,506,86,503,82,542,86"/>
-<area shape="rect" href="classPumpService.html#a5d8631fffcc1289392576d95e207d4ec" title=" " alt="" coords="5,5,220,50"/>
-<area shape="poly" title=" " alt="" coords="278,56,222,47,219,43,283,53"/>
-<area shape="rect" href="classDeliveryLedger.html#a025d9dc00bcea412004c358d304eaf99" title="Initialize storage and load persisted ledger state." alt="" coords="311,594,460,622"/>
-<area shape="poly" title=" " alt="" coords="557,290,554,295,517,330,486,370,460,413,439,457,408,538,393,594,388,592,403,536,434,455,456,410,482,366,514,326,550,291,561,286"/>
-<area shape="rect" href="classDeliveryLedger.html#a74d82204334603c744141bd82d944743" title="Explicit user&#45;confirmed reset after a fatal storage/corruption lockout." alt="" coords="273,135,498,179"/>
-<area shape="poly" title=" " alt="" coords="603,247,444,182,442,177,608,245"/>
-<area shape="rect" href="tst__DeliveryLedger_8cpp.html#ab82b230889ff2473c374672f08231b99" title=" " alt="" coords="86,906,139,934"/>
-<area shape="poly" title=" " alt="" coords="378,634,359,692,327,762,282,834,253,867,221,895,202,907,180,914,141,921,138,916,179,909,199,902,218,891,249,863,277,831,322,760,354,690,375,638"/>
-<area shape="rect" href="tst__DeliveryLedger_8cpp.html#ab662f02cd977708886eb478969f9fb0a" title=" " alt="" coords="86,958,139,986"/>
-<area shape="poly" title=" " alt="" coords="380,634,365,702,335,786,313,830,288,873,257,913,221,947,202,959,180,967,141,973,138,969,179,962,200,954,218,943,253,909,283,870,309,827,330,784,360,700,378,639"/>
-<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a92ab010f21831a4aa94c3e3075d9a60a" title=" " alt="" coords="86,1010,139,1038"/>
-<area shape="poly" title=" " alt="" coords="382,635,370,711,342,809,320,861,294,911,261,958,221,999,202,1011,181,1019,141,1026,138,1021,179,1014,200,1007,218,995,257,955,289,908,316,858,337,807,365,710,380,640"/>
-<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a1b11be5aa482ba480e46fc48ddacd9de" title=" " alt="" coords="86,282,139,310"/>
-<area shape="poly" title=" " alt="" coords="374,579,354,525,322,456,277,384,249,352,218,324,199,314,179,306,141,299,138,294,180,301,202,309,221,320,253,349,282,381,327,453,359,523,379,579"/>
-<area shape="rect" href="tst__DeliveryLedger_8cpp.html#aa00a24cf1c240b8586570fe4ef1e9fa5" title=" " alt="" coords="86,334,139,362"/>
-<area shape="poly" title=" " alt="" coords="370,580,348,536,315,480,271,424,246,398,218,377,199,366,178,359,141,351,138,347,180,354,201,361,221,372,249,394,275,420,319,477,353,533,376,580"/>
-<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a26d923842d65a1ccaf2a5fc69945ef4d" title=" " alt="" coords="86,1062,139,1090"/>
-<area shape="poly" title=" " alt="" coords="384,635,375,720,364,773,349,831,327,891,300,949,265,1004,221,1051,202,1064,181,1072,140,1078,139,1073,180,1067,200,1059,218,1047,261,1000,295,947,322,889,343,830,359,772,369,719,381,640"/>
-<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a4f7632639244824d388fde967263eb24" title=" " alt="" coords="86,1114,139,1142"/>
-<area shape="poly" title=" " alt="" coords="385,635,379,728,370,788,355,853,334,921,306,987,269,1049,221,1103,203,1116,181,1124,140,1130,139,1125,180,1119,200,1111,218,1099,264,1046,301,985,329,919,350,852,365,787,374,727,383,640"/>
-<area shape="rect" href="tst__DeliveryLedger_8cpp.html#af5e83911c67ed19b0d76216c82481932" title=" " alt="" coords="86,1166,139,1194"/>
-<area shape="poly" title=" " alt="" coords="386,635,383,736,375,803,362,876,341,951,312,1025,273,1094,249,1126,221,1155,203,1168,181,1176,140,1183,139,1177,180,1171,200,1163,218,1151,245,1123,268,1091,307,1023,336,949,357,874,370,802,378,736,384,640"/>
-<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a187ab63bdc5f5396583ba83a84316525" title=" " alt="" coords="86,386,139,414"/>
-<area shape="poly" title=" " alt="" coords="365,581,341,547,307,505,265,464,218,429,178,412,141,404,138,400,180,407,221,424,269,460,311,502,345,544,370,580"/>
-<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a799b92302504ef6c84f8204a933384b8" title=" " alt="" coords="86,438,139,466"/>
-<area shape="poly" title=" " alt="" coords="357,583,297,532,259,504,219,481,178,466,141,457,138,453,179,461,221,476,262,500,301,528,362,582"/>
-<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a2b45f81c47d877da4f6476b28037e90a" title=" " alt="" coords="86,490,139,518"/>
-<area shape="poly" title=" " alt="" coords="342,587,285,560,219,533,141,511,138,506,221,528,288,555,347,585"/>
-<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a4121df1c03a2eeff4cb5053d9c72c940" title=" " alt="" coords="86,542,139,570"/>
-<area shape="poly" title=" " alt="" coords="293,592,140,563,138,558,298,589"/>
-<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a41a3b422dc125c05b3799849dd5b7d56" title=" " alt="" coords="86,594,139,622"/>
-<area shape="poly" title=" " alt="" coords="294,610,141,610,138,605,297,606"/>
-<area shape="rect" href="tst__DeliveryLedger_8cpp.html#ac7e8f8cbb07780ed4ff1ce93115bf372" title=" " alt="" coords="86,178,139,206"/>
-<area shape="poly" title=" " alt="" coords="373,579,347,496,308,388,263,286,240,246,218,220,200,209,179,201,141,194,138,190,181,196,202,204,221,216,244,243,268,283,313,386,352,494,379,579"/>
-<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a3fcb990d366f0831fe45eb00d43c9ada" title=" " alt="" coords="86,74,139,102"/>
-<area shape="poly" title=" " alt="" coords="371,579,324,450,265,279,255,230,253,189,244,153,234,135,218,116,200,104,180,96,141,89,138,85,181,91,203,99,221,112,239,132,249,151,258,189,261,229,270,278,329,448,376,579"/>
-<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a557b734a3881c02415899314b7d03674" title=" " alt="" coords="86,646,139,674"/>
-<area shape="poly" title=" " alt="" coords="294,627,141,657,138,653,297,623"/>
-<area shape="rect" href="tst__DeliveryLedger_8cpp.html#ac4783d57d19df4fc4e16aed299215b20" title=" " alt="" coords="86,126,139,154"/>
-<area shape="poly" title=" " alt="" coords="372,579,288,343,244,225,218,168,200,156,180,149,141,142,138,137,181,144,202,152,222,165,249,223,293,342,377,579"/>
-<area shape="rect" href="tst__PumpService_8cpp.html#ae687334184b968958fb564867f4ca0cf" title=" " alt="" coords="86,698,139,726"/>
-<area shape="poly" title=" " alt="" coords="343,631,288,660,221,688,141,709,138,705,219,682,285,655,347,627"/>
-<area shape="rect" href="tst__PumpService_8cpp.html#aa33376c1ec4c66f3c4400afa098f0941" title=" " alt="" coords="86,750,139,778"/>
-<area shape="poly" title=" " alt="" coords="358,635,301,688,262,716,221,739,179,755,141,762,138,758,178,749,219,735,259,711,297,684,361,631"/>
-<area shape="rect" href="tst__PumpService_8cpp.html#a9059018897f3440bc785d6c6d6e2574f" title=" " alt="" coords="86,802,139,830"/>
-<area shape="poly" title=" " alt="" coords="366,637,345,672,311,714,269,756,221,791,180,808,141,816,138,811,178,803,218,787,265,752,307,710,341,668,369,632"/>
-<area shape="rect" href="tst__PumpService_8cpp.html#afb848c835e9a8d2d2e2850ea714a0a3c" title=" " alt="" coords="86,230,139,258"/>
-<area shape="poly" title=" " alt="" coords="376,578,360,515,330,432,309,388,283,346,253,306,218,272,200,261,179,254,141,246,138,242,180,248,202,256,221,268,257,303,288,343,313,386,335,430,365,514,382,579"/>
-<area shape="rect" href="tst__SafetySupervisor_8cpp.html#a09bdfc006ed63565ecd873b10673e2dd" title=" " alt="" coords="78,854,147,882"/>
-<area shape="poly" title=" " alt="" coords="374,633,353,682,319,738,275,795,249,821,221,843,185,860,149,867,146,863,183,855,218,839,246,817,271,792,315,735,348,679,372,638"/>
-<area shape="poly" title=" " alt="" coords="256,175,141,190,138,186,260,171"/>
-<area shape="poly" title=" " alt="" coords="279,132,219,117,141,96,138,92,220,112,284,129"/>
-<area shape="poly" title=" " alt="" coords="256,151,141,144,138,139,260,147"/>
-<area shape="poly" title=" " alt="" coords="268,268,141,293,138,289,272,264"/>
-<area shape="poly" title=" " alt="" coords="327,275,277,300,221,324,141,345,138,341,219,318,275,296,330,271"/>
-<area shape="poly" title=" " alt="" coords="350,279,294,329,258,354,221,375,179,391,142,398,138,394,178,385,219,371,256,349,291,325,352,275"/>
-<area shape="poly" title=" " alt="" coords="268,223,141,199,138,194,272,220"/>
-<area shape="poly" title=" " alt="" coords="299,215,266,194,250,173,242,153,234,134,218,116,199,106,179,98,141,91,138,87,180,93,202,101,221,112,239,131,247,151,254,170,269,190,304,213"/>
-<area shape="poly" title=" " alt="" coords="268,246,141,246,138,241,272,242"/>
+<area shape="rect" title="Validate that all runtime safety limits are finite and within the selected tier&#39;s hard ceilings." alt="" coords="807,251,962,278"/>
+<area shape="rect" href="classhmi__ui_1_1SafetyLimitsScreen.html#aab8612b018e4387510a22df6b3eea03a" title="Build the safety limits editor inside parent." alt="" coords="556,44,755,88"/>
+<area shape="poly" title=" " alt="" coords="867,237,824,171,793,134,758,103,740,91,738,86,761,98,797,130,828,167,872,237"/>
+<area shape="rect" href="classPumpService.html#a15a7db60bc3ffd5975f61432d2959de9" title=" " alt="" coords="556,182,756,227"/>
+<area shape="poly" title=" " alt="" coords="812,247,744,230,743,225,817,245"/>
+<area shape="rect" href="classDeliveryLedger.html#a30b35c705b101865c16a69f75ae93429" title=" " alt="" coords="552,251,759,278"/>
+<area shape="poly" title=" " alt="" coords="790,266,761,267,758,262,794,263"/>
+<area shape="rect" href="classhmi__ui_1_1SafetyLimitsScreen.html#a4d492f62fe0238cd90a4a9bf0b9de31a" title="Refresh baseline limits if pump state arrives or changes externally, invalidating stale drafts." alt="" coords="556,113,755,158"/>
+<area shape="poly" title=" " alt="" coords="854,240,811,207,758,172,734,161,733,155,761,167,814,202,859,240"/>
+<area shape="rect" href="classDeliveryLedger.html#a99cdb091538908ebaee5162d8de2142a" title="Persist updated therapy safety limits to non&#45;volatile storage." alt="" coords="285,342,486,387"/>
+<area shape="poly" title=" " alt="" coords="796,283,760,292,488,347,486,342,759,287,801,280"/>
+<area shape="rect" href="classSafetySupervisor.html#a75443c5824a5225d1ae1bbd0b84fda18" title="Validate and apply updated therapy safety limits." alt="" coords="556,352,756,380"/>
+<area shape="poly" title=" " alt="" coords="846,288,808,313,760,336,712,354,709,349,758,331,805,308,850,285"/>
+<area shape="rect" href="tst__SafetySupervisor_8cpp.html#a283733e799db10ffa42ca70f6381b163" title=" " alt="" coords="622,404,690,432"/>
+<area shape="poly" title=" " alt="" coords="863,293,822,344,793,371,761,394,725,408,691,416,689,412,724,403,758,389,790,367,818,341,866,289"/>
+<area shape="rect" href="tst__SettingsLimitsUxVfb_8cpp.html#a3314b8411db045ab1a430a6473ef87ca" title=" " alt="" coords="359,57,412,85"/>
+<area shape="poly" title=" " alt="" coords="538,70,415,73,412,68,543,66"/>
+<area shape="rect" href="tst__SettingsLimitsUxVfb_8cpp.html#aa0f8a7e68d30c5c0ab3c3ff349a0e3df" title=" " alt="" coords="359,5,412,33"/>
+<area shape="poly" title=" " alt="" coords="539,48,414,26,412,21,543,45"/>
+<area shape="rect" href="tst__SettingsLimitsUxVfb_8cpp.html#aee131cad1c5fe18b7dc048d04eac26c2" title=" " alt="" coords="359,117,412,145"/>
+<area shape="poly" title=" " alt="" coords="544,94,415,127,411,123,548,90"/>
+<area shape="rect" href="classPumpService.html#a3744b6282e97defd0583e63592afafc4" title=" " alt="" coords="268,177,504,205"/>
+<area shape="poly" title=" " alt="" coords="537,200,506,199,503,195,542,197"/>
+<area shape="rect" href="classPumpService.html#a5d8631fffcc1289392576d95e207d4ec" title=" " alt="" coords="5,100,220,144"/>
+<area shape="poly" title=" " alt="" coords="312,175,205,147,202,142,316,172"/>
+<area shape="rect" href="classDeliveryLedger.html#a025d9dc00bcea412004c358d304eaf99" title="Initialize storage and load persisted ledger state." alt="" coords="311,713,460,741"/>
+<area shape="poly" title=" " alt="" coords="613,289,584,313,554,342,519,392,489,445,441,554,410,650,393,714,388,712,405,649,436,552,484,443,515,389,550,339,580,309,616,285"/>
+<area shape="rect" href="classDeliveryLedger.html#a74d82204334603c744141bd82d944743" title="Explicit user&#45;confirmed reset after a fatal storage/corruption lockout." alt="" coords="273,238,498,283"/>
+<area shape="poly" title=" " alt="" coords="534,264,500,264,498,260,539,261"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#ab82b230889ff2473c374672f08231b99" title=" " alt="" coords="86,896,139,924"/>
+<area shape="poly" title=" " alt="" coords="363,755,306,821,266,856,221,886,179,902,141,909,138,905,178,897,218,881,262,852,302,817,366,751"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#ab662f02cd977708886eb478969f9fb0a" title=" " alt="" coords="86,948,139,976"/>
+<area shape="poly" title=" " alt="" coords="372,753,349,797,315,846,272,896,221,937,180,955,141,962,138,958,178,950,218,933,268,892,311,843,344,794,369,757"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a92ab010f21831a4aa94c3e3075d9a60a" title=" " alt="" coords="86,1000,139,1028"/>
+<area shape="poly" title=" " alt="" coords="376,753,356,807,323,870,279,935,251,964,221,989,202,1000,180,1008,141,1015,138,1010,179,1003,199,996,218,985,248,960,274,931,319,867,351,805,374,758"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a1b11be5aa482ba480e46fc48ddacd9de" title=" " alt="" coords="86,376,139,404"/>
+<area shape="poly" title=" " alt="" coords="375,698,357,639,326,563,305,523,280,485,251,449,218,419,199,407,179,400,141,393,138,388,180,395,202,403,221,414,255,446,284,482,309,521,331,561,362,637,380,698"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#aa00a24cf1c240b8586570fe4ef1e9fa5" title=" " alt="" coords="86,428,139,456"/>
+<area shape="poly" title=" " alt="" coords="372,698,351,649,318,587,274,524,248,495,218,471,199,460,179,453,141,445,138,441,180,448,201,455,221,466,251,491,278,520,323,584,356,647,377,698"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a26d923842d65a1ccaf2a5fc69945ef4d" title=" " alt="" coords="86,1052,139,1080"/>
+<area shape="poly" title=" " alt="" coords="379,754,362,817,331,894,310,934,285,974,255,1010,221,1041,202,1053,180,1061,141,1067,138,1063,179,1056,200,1048,218,1037,251,1006,280,970,305,932,326,892,357,815,377,759"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a4f7632639244824d388fde967263eb24" title=" " alt="" coords="86,1104,139,1132"/>
+<area shape="poly" title=" " alt="" coords="381,754,368,826,338,917,317,965,291,1012,259,1055,221,1093,202,1105,181,1113,141,1120,138,1115,179,1108,200,1101,218,1089,255,1052,286,1009,312,963,333,915,363,824,379,759"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#af5e83911c67ed19b0d76216c82481932" title=" " alt="" coords="86,1156,139,1184"/>
+<area shape="poly" title=" " alt="" coords="383,754,372,835,345,940,324,996,297,1050,263,1101,221,1145,202,1158,181,1166,141,1172,138,1167,179,1161,200,1153,218,1141,259,1098,292,1048,319,993,340,938,367,834,381,759"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a187ab63bdc5f5396583ba83a84316525" title=" " alt="" coords="86,480,139,508"/>
+<area shape="poly" title=" " alt="" coords="368,700,344,661,311,612,268,564,218,523,178,506,141,498,138,493,180,501,221,518,272,560,315,609,349,658,373,699"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a799b92302504ef6c84f8204a933384b8" title=" " alt="" coords="86,1208,139,1236"/>
+<area shape="poly" title=" " alt="" coords="384,754,377,844,367,900,352,962,331,1026,303,1088,267,1147,221,1197,203,1210,181,1218,141,1224,139,1219,180,1213,200,1205,218,1193,262,1143,298,1086,326,1024,347,961,362,899,372,843,382,759"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a2b45f81c47d877da4f6476b28037e90a" title=" " alt="" coords="86,1260,139,1288"/>
+<area shape="poly" title=" " alt="" coords="386,754,381,851,373,915,359,984,338,1056,309,1126,271,1192,221,1249,203,1262,181,1270,140,1277,139,1271,180,1265,200,1257,218,1245,266,1189,304,1124,333,1054,354,983,367,914,376,851,383,759"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a36a83e6cdc883cdf7362edcf220ea1b3" title=" " alt="" coords="86,532,139,560"/>
+<area shape="poly" title=" " alt="" coords="361,701,302,638,262,604,218,575,178,559,141,551,138,546,179,554,221,570,265,599,306,634,366,700"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a4121df1c03a2eeff4cb5053d9c72c940" title=" " alt="" coords="86,1312,139,1340"/>
+<area shape="poly" title=" " alt="" coords="387,754,385,859,378,929,365,1006,345,1085,315,1164,275,1237,250,1271,221,1301,203,1314,181,1323,140,1329,139,1324,180,1317,200,1310,218,1297,246,1267,270,1234,310,1162,340,1084,360,1005,373,928,380,859,384,759"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a41a3b422dc125c05b3799849dd5b7d56" title=" " alt="" coords="86,584,139,612"/>
+<area shape="poly" title=" " alt="" coords="351,705,292,666,219,627,177,613,141,604,138,600,179,608,221,622,295,661,356,703"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#ac7e8f8cbb07780ed4ff1ce93115bf372" title=" " alt="" coords="86,168,139,196"/>
+<area shape="poly" title=" " alt="" coords="371,699,323,571,265,400,258,370,255,343,255,296,253,274,247,254,236,232,218,210,200,198,180,190,141,183,138,179,181,185,203,193,221,207,241,230,252,252,258,273,260,296,261,343,263,369,270,398,328,569,376,699"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a3fcb990d366f0831fe45eb00d43c9ada" title=" " alt="" coords="86,220,139,248"/>
+<area shape="poly" title=" " alt="" coords="372,699,265,400,255,358,251,324,242,293,233,278,218,263,200,250,180,243,141,236,138,232,181,238,203,246,221,258,237,275,247,291,256,323,260,357,270,398,377,698"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a557b734a3881c02415899314b7d03674" title=" " alt="" coords="86,740,139,768"/>
+<area shape="poly" title=" " alt="" coords="294,738,141,754,138,749,297,734"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#ac4783d57d19df4fc4e16aed299215b20" title=" " alt="" coords="86,272,139,300"/>
+<area shape="poly" title=" " alt="" coords="372,699,295,483,250,373,232,335,218,314,200,303,179,295,141,288,138,284,181,290,202,298,222,311,236,332,255,371,300,481,377,698"/>
+<area shape="rect" href="tst__PumpService_8cpp.html#ae687334184b968958fb564867f4ca0cf" title=" " alt="" coords="86,792,139,820"/>
+<area shape="poly" title=" " alt="" coords="325,748,220,782,141,802,138,798,219,777,328,744"/>
+<area shape="rect" href="tst__PumpService_8cpp.html#aa33376c1ec4c66f3c4400afa098f0941" title=" " alt="" coords="86,844,139,872"/>
+<area shape="poly" title=" " alt="" coords="353,752,295,794,221,834,179,848,142,856,138,852,177,843,219,829,293,789,356,748"/>
+<area shape="rect" href="tst__PumpService_8cpp.html#a9059018897f3440bc785d6c6d6e2574f" title=" " alt="" coords="86,636,139,664"/>
+<area shape="poly" title=" " alt="" coords="323,710,219,679,141,658,138,654,220,674,328,707"/>
+<area shape="rect" href="tst__PumpService_8cpp.html#afb848c835e9a8d2d2e2850ea714a0a3c" title=" " alt="" coords="86,324,139,352"/>
+<area shape="poly" title=" " alt="" coords="377,698,362,630,333,540,312,492,286,446,255,403,218,367,200,355,179,348,141,340,138,336,181,342,202,350,221,362,259,400,291,443,317,490,338,538,367,628,383,698"/>
+<area shape="rect" href="tst__SafetySupervisor_8cpp.html#a09bdfc006ed63565ecd873b10673e2dd" title=" " alt="" coords="78,688,147,716"/>
+<area shape="poly" title=" " alt="" coords="294,721,148,707,146,703,298,717"/>
+<area shape="poly" title=" " alt="" coords="298,234,219,211,141,190,138,186,220,206,303,232"/>
+<area shape="poly" title=" " alt="" coords="256,250,141,239,138,234,260,246"/>
+<area shape="poly" title=" " alt="" coords="256,274,141,286,138,281,260,270"/>
+<area shape="poly" title=" " alt="" coords="538,135,414,134,412,129,543,132"/>
+<area shape="poly" title=" " alt="" coords="268,377,141,390,138,385,272,373"/>
+<area shape="poly" title=" " alt="" coords="297,394,220,418,141,438,138,434,219,413,300,390"/>
+<area shape="poly" title=" " alt="" coords="340,398,287,435,221,470,179,484,142,492,138,488,177,478,219,465,284,431,344,394"/>
+<area shape="poly" title=" " alt="" coords="356,401,300,463,262,495,221,522,179,538,141,545,138,541,178,533,218,517,259,490,296,459,358,397"/>
+<area shape="poly" title=" " alt="" coords="318,335,291,319,266,297,250,273,243,251,235,230,218,211,199,200,179,192,141,185,138,180,180,187,202,195,221,206,240,228,248,249,255,271,270,293,294,314,323,333"/>
+<area shape="poly" title=" " alt="" coords="329,335,266,297,243,279,218,263,177,248,141,240,138,235,179,243,221,258,246,274,269,293,334,333"/>
+<area shape="poly" title=" " alt="" coords="268,355,141,343,138,338,272,351"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="aeb8b2595a02f0d758956f4719726a587" name="aeb8b2595a02f0d758956f4719726a587"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aeb8b2595a02f0d758956f4719726a587">&#9670;&#160;</a></span>isValidPatientType()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr bool SafetyLimits::isValidPatientType </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="SafetyTypes_8h.html#ac74ffe62dbf3dadeb865c401d6d3532c">PatientType</a></td>          <td class="paramname"><span class="paramname"><em>type</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Check whether a <span class="tt"><a class="el" href="SafetyTypes_8h.html#ac74ffe62dbf3dadeb865c401d6d3532c">PatientType</a></span> enum value is one of the defined clinical tiers. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">type</td><td>Patient type enum value to validate. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>True if <code class="param">type</code> is <span class="tt">CHILD</span>, <span class="tt">ADULT</span>, or <span class="tt">INSULIN_RESISTANT</span>. </dd></dl>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="structSafetyLimits_aeb8b2595a02f0d758956f4719726a587_icgraph.png" border="0" usemap="#astructSafetyLimits_aeb8b2595a02f0d758956f4719726a587_icgraph" loading="lazy" alt=""/></div>
+<map name="astructSafetyLimits_aeb8b2595a02f0d758956f4719726a587_icgraph" id="astructSafetyLimits_aeb8b2595a02f0d758956f4719726a587_icgraph">
+<area shape="rect" title="Check whether a PatientType enum value is one of the defined clinical tiers." alt="" coords="1055,221,1284,249"/>
+<area shape="rect" href="classhmi__ui_1_1SafetyLimitsScreen.html#ad1ad6c3e721faffcd54ef8c2b405a0b1" title=" " alt="" coords="807,182,1007,227"/>
+<area shape="poly" title=" " alt="" coords="1036,221,1008,219,1006,214,1041,219"/>
+<area shape="rect" href="structSafetyLimits.html#a60a86e0f81b4d84e39e2e187b2a310c7" title="Validate that all runtime safety limits are finite and within the selected tier&#39;s hard ceilings." alt="" coords="830,251,984,278"/>
+<area shape="poly" title=" " alt="" coords="1037,251,986,258,984,253,1042,248"/>
+<area shape="rect" href="classhmi__ui_1_1SafetyLimitsScreen.html#aab8612b018e4387510a22df6b3eea03a" title="Build the safety limits editor inside parent." alt="" coords="556,44,755,88"/>
+<area shape="poly" title=" " alt="" coords="813,246,805,241,791,224,784,206,780,171,777,136,770,119,757,102,745,91,744,86,761,99,775,117,782,135,785,170,789,205,796,221,809,237,819,246"/>
+<area shape="rect" href="classPumpService.html#a15a7db60bc3ffd5975f61432d2959de9" title=" " alt="" coords="556,182,756,227"/>
+<area shape="poly" title=" " alt="" coords="829,248,753,230,751,225,834,246"/>
+<area shape="rect" href="classDeliveryLedger.html#a30b35c705b101865c16a69f75ae93429" title=" " alt="" coords="552,251,759,278"/>
+<area shape="poly" title=" " alt="" coords="812,266,761,267,759,262,816,263"/>
+<area shape="rect" href="classhmi__ui_1_1SafetyLimitsScreen.html#a4d492f62fe0238cd90a4a9bf0b9de31a" title="Refresh baseline limits if pump state arrives or changes externally, invalidating stale drafts." alt="" coords="556,113,755,158"/>
+<area shape="poly" title=" " alt="" coords="813,245,806,241,789,224,781,206,773,189,758,172,740,161,739,155,761,168,777,186,785,204,793,221,809,237,819,244"/>
+<area shape="rect" href="classDeliveryLedger.html#a99cdb091538908ebaee5162d8de2142a" title="Persist updated therapy safety limits to non&#45;volatile storage." alt="" coords="285,342,486,387"/>
+<area shape="poly" title=" " alt="" coords="814,284,488,348,486,343,818,280"/>
+<area shape="rect" href="classSafetySupervisor.html#a75443c5824a5225d1ae1bbd0b84fda18" title="Validate and apply updated therapy safety limits." alt="" coords="556,352,756,380"/>
+<area shape="poly" title=" " alt="" coords="862,288,760,336,710,354,706,349,758,331,866,284"/>
+<area shape="rect" href="tst__SafetySupervisor_8cpp.html#a283733e799db10ffa42ca70f6381b163" title=" " alt="" coords="622,404,690,432"/>
+<area shape="poly" title=" " alt="" coords="882,292,832,343,798,370,761,394,725,408,692,415,689,411,724,402,758,389,795,366,828,339,885,288"/>
+<area shape="rect" href="tst__SettingsLimitsUxVfb_8cpp.html#a3314b8411db045ab1a430a6473ef87ca" title=" " alt="" coords="359,57,412,85"/>
+<area shape="poly" title=" " alt="" coords="538,70,415,73,412,68,543,66"/>
+<area shape="rect" href="tst__SettingsLimitsUxVfb_8cpp.html#aa0f8a7e68d30c5c0ab3c3ff349a0e3df" title=" " alt="" coords="359,5,412,33"/>
+<area shape="poly" title=" " alt="" coords="539,48,414,26,412,21,543,45"/>
+<area shape="rect" href="tst__SettingsLimitsUxVfb_8cpp.html#aee131cad1c5fe18b7dc048d04eac26c2" title=" " alt="" coords="359,117,412,145"/>
+<area shape="poly" title=" " alt="" coords="544,94,415,127,411,123,548,90"/>
+<area shape="rect" href="classPumpService.html#a3744b6282e97defd0583e63592afafc4" title=" " alt="" coords="268,177,504,205"/>
+<area shape="poly" title=" " alt="" coords="537,200,506,199,503,195,542,197"/>
+<area shape="rect" href="classPumpService.html#a5d8631fffcc1289392576d95e207d4ec" title=" " alt="" coords="5,100,220,144"/>
+<area shape="poly" title=" " alt="" coords="312,175,205,147,202,142,316,172"/>
+<area shape="rect" href="classDeliveryLedger.html#a025d9dc00bcea412004c358d304eaf99" title="Initialize storage and load persisted ledger state." alt="" coords="311,713,460,741"/>
+<area shape="poly" title=" " alt="" coords="613,289,584,313,554,342,519,392,489,445,441,554,410,650,393,714,388,712,405,649,436,552,484,443,515,389,550,339,580,309,616,285"/>
+<area shape="rect" href="classDeliveryLedger.html#a74d82204334603c744141bd82d944743" title="Explicit user&#45;confirmed reset after a fatal storage/corruption lockout." alt="" coords="273,238,498,283"/>
+<area shape="poly" title=" " alt="" coords="534,264,500,264,498,260,539,261"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#ab82b230889ff2473c374672f08231b99" title=" " alt="" coords="86,896,139,924"/>
+<area shape="poly" title=" " alt="" coords="363,755,306,821,266,856,221,886,179,902,141,909,138,905,178,897,218,881,262,852,302,817,366,751"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#ab662f02cd977708886eb478969f9fb0a" title=" " alt="" coords="86,948,139,976"/>
+<area shape="poly" title=" " alt="" coords="372,753,349,797,315,846,272,896,221,937,180,955,141,962,138,958,178,950,218,933,268,892,311,843,344,794,369,757"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a92ab010f21831a4aa94c3e3075d9a60a" title=" " alt="" coords="86,1000,139,1028"/>
+<area shape="poly" title=" " alt="" coords="376,753,356,807,323,870,279,935,251,964,221,989,202,1000,180,1008,141,1015,138,1010,179,1003,199,996,218,985,248,960,274,931,319,867,351,805,374,758"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a1b11be5aa482ba480e46fc48ddacd9de" title=" " alt="" coords="86,376,139,404"/>
+<area shape="poly" title=" " alt="" coords="375,698,357,639,326,563,305,523,280,485,251,449,218,419,199,407,179,400,141,393,138,388,180,395,202,403,221,414,255,446,284,482,309,521,331,561,362,637,380,698"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#aa00a24cf1c240b8586570fe4ef1e9fa5" title=" " alt="" coords="86,428,139,456"/>
+<area shape="poly" title=" " alt="" coords="372,698,351,649,318,587,274,524,248,495,218,471,199,460,179,453,141,445,138,441,180,448,201,455,221,466,251,491,278,520,323,584,356,647,377,698"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a26d923842d65a1ccaf2a5fc69945ef4d" title=" " alt="" coords="86,1052,139,1080"/>
+<area shape="poly" title=" " alt="" coords="379,754,362,817,331,894,310,934,285,974,255,1010,221,1041,202,1053,180,1061,141,1067,138,1063,179,1056,200,1048,218,1037,251,1006,280,970,305,932,326,892,357,815,377,759"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a4f7632639244824d388fde967263eb24" title=" " alt="" coords="86,1104,139,1132"/>
+<area shape="poly" title=" " alt="" coords="381,754,368,826,338,917,317,965,291,1012,259,1055,221,1093,202,1105,181,1113,141,1120,138,1115,179,1108,200,1101,218,1089,255,1052,286,1009,312,963,333,915,363,824,379,759"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#af5e83911c67ed19b0d76216c82481932" title=" " alt="" coords="86,1156,139,1184"/>
+<area shape="poly" title=" " alt="" coords="383,754,372,835,345,940,324,996,297,1050,263,1101,221,1145,202,1158,181,1166,141,1172,138,1167,179,1161,200,1153,218,1141,259,1098,292,1048,319,993,340,938,367,834,381,759"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a187ab63bdc5f5396583ba83a84316525" title=" " alt="" coords="86,480,139,508"/>
+<area shape="poly" title=" " alt="" coords="368,700,344,661,311,612,268,564,218,523,178,506,141,498,138,493,180,501,221,518,272,560,315,609,349,658,373,699"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a799b92302504ef6c84f8204a933384b8" title=" " alt="" coords="86,1208,139,1236"/>
+<area shape="poly" title=" " alt="" coords="384,754,377,844,367,900,352,962,331,1026,303,1088,267,1147,221,1197,203,1210,181,1218,141,1224,139,1219,180,1213,200,1205,218,1193,262,1143,298,1086,326,1024,347,961,362,899,372,843,382,759"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a2b45f81c47d877da4f6476b28037e90a" title=" " alt="" coords="86,1260,139,1288"/>
+<area shape="poly" title=" " alt="" coords="386,754,381,851,373,915,359,984,338,1056,309,1126,271,1192,221,1249,203,1262,181,1270,140,1277,139,1271,180,1265,200,1257,218,1245,266,1189,304,1124,333,1054,354,983,367,914,376,851,383,759"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a36a83e6cdc883cdf7362edcf220ea1b3" title=" " alt="" coords="86,532,139,560"/>
+<area shape="poly" title=" " alt="" coords="361,701,302,638,262,604,218,575,178,559,141,551,138,546,179,554,221,570,265,599,306,634,366,700"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a4121df1c03a2eeff4cb5053d9c72c940" title=" " alt="" coords="86,1312,139,1340"/>
+<area shape="poly" title=" " alt="" coords="387,754,385,859,378,929,365,1006,345,1085,315,1164,275,1237,250,1271,221,1301,203,1314,181,1323,140,1329,139,1324,180,1317,200,1310,218,1297,246,1267,270,1234,310,1162,340,1084,360,1005,373,928,380,859,384,759"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a41a3b422dc125c05b3799849dd5b7d56" title=" " alt="" coords="86,584,139,612"/>
+<area shape="poly" title=" " alt="" coords="351,705,292,666,219,627,177,613,141,604,138,600,179,608,221,622,295,661,356,703"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#ac7e8f8cbb07780ed4ff1ce93115bf372" title=" " alt="" coords="86,168,139,196"/>
+<area shape="poly" title=" " alt="" coords="371,699,323,571,265,400,258,370,255,343,255,296,253,274,247,254,236,232,218,210,200,198,180,190,141,183,138,179,181,185,203,193,221,207,241,230,252,252,258,273,260,296,261,343,263,369,270,398,328,569,376,699"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a3fcb990d366f0831fe45eb00d43c9ada" title=" " alt="" coords="86,220,139,248"/>
+<area shape="poly" title=" " alt="" coords="372,699,265,400,255,358,251,324,242,293,233,278,218,263,200,250,180,243,141,236,138,232,181,238,203,246,221,258,237,275,247,291,256,323,260,357,270,398,377,698"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a557b734a3881c02415899314b7d03674" title=" " alt="" coords="86,740,139,768"/>
+<area shape="poly" title=" " alt="" coords="294,738,141,754,138,749,297,734"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#ac4783d57d19df4fc4e16aed299215b20" title=" " alt="" coords="86,272,139,300"/>
+<area shape="poly" title=" " alt="" coords="372,699,295,483,250,373,232,335,218,314,200,303,179,295,141,288,138,284,181,290,202,298,222,311,236,332,255,371,300,481,377,698"/>
+<area shape="rect" href="tst__PumpService_8cpp.html#ae687334184b968958fb564867f4ca0cf" title=" " alt="" coords="86,792,139,820"/>
+<area shape="poly" title=" " alt="" coords="325,748,220,782,141,802,138,798,219,777,328,744"/>
+<area shape="rect" href="tst__PumpService_8cpp.html#aa33376c1ec4c66f3c4400afa098f0941" title=" " alt="" coords="86,844,139,872"/>
+<area shape="poly" title=" " alt="" coords="353,752,295,794,221,834,179,848,142,856,138,852,177,843,219,829,293,789,356,748"/>
+<area shape="rect" href="tst__PumpService_8cpp.html#a9059018897f3440bc785d6c6d6e2574f" title=" " alt="" coords="86,636,139,664"/>
+<area shape="poly" title=" " alt="" coords="323,710,219,679,141,658,138,654,220,674,328,707"/>
+<area shape="rect" href="tst__PumpService_8cpp.html#afb848c835e9a8d2d2e2850ea714a0a3c" title=" " alt="" coords="86,324,139,352"/>
+<area shape="poly" title=" " alt="" coords="377,698,362,630,333,540,312,492,286,446,255,403,218,367,200,355,179,348,141,340,138,336,181,342,202,350,221,362,259,400,291,443,317,490,338,538,367,628,383,698"/>
+<area shape="rect" href="tst__SafetySupervisor_8cpp.html#a09bdfc006ed63565ecd873b10673e2dd" title=" " alt="" coords="78,688,147,716"/>
+<area shape="poly" title=" " alt="" coords="294,721,148,707,146,703,298,717"/>
+<area shape="poly" title=" " alt="" coords="298,234,219,211,141,190,138,186,220,206,303,232"/>
+<area shape="poly" title=" " alt="" coords="256,250,141,239,138,234,260,246"/>
+<area shape="poly" title=" " alt="" coords="256,274,141,286,138,281,260,270"/>
+<area shape="poly" title=" " alt="" coords="538,135,414,134,412,129,543,132"/>
+<area shape="poly" title=" " alt="" coords="268,377,141,390,138,385,272,373"/>
+<area shape="poly" title=" " alt="" coords="297,394,220,418,141,438,138,434,219,413,300,390"/>
+<area shape="poly" title=" " alt="" coords="340,398,287,435,221,470,179,484,142,492,138,488,177,478,219,465,284,431,344,394"/>
+<area shape="poly" title=" " alt="" coords="356,401,300,463,262,495,221,522,179,538,141,545,138,541,178,533,218,517,259,490,296,459,358,397"/>
+<area shape="poly" title=" " alt="" coords="318,335,291,319,266,297,250,273,243,251,235,230,218,211,199,200,179,192,141,185,138,180,180,187,202,195,221,206,240,228,248,249,255,271,270,293,294,314,323,333"/>
+<area shape="poly" title=" " alt="" coords="329,335,266,297,243,279,218,263,177,248,141,240,138,235,179,243,221,258,246,274,269,293,334,333"/>
+<area shape="poly" title=" " alt="" coords="268,355,141,343,138,338,272,351"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="ae78f689a79f25a2973b044a3136b708b" name="ae78f689a79f25a2973b044a3136b708b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae78f689a79f25a2973b044a3136b708b">&#9670;&#160;</a></span>raisesRiskComparedTo()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool SafetyLimits::raisesRiskComparedTo </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structSafetyLimits.html">SafetyLimits</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>previous</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Check whether applying this configuration raises any insulin limit or patient tier above <code class="param">previous</code>. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">previous</td><td>Currently active <span class="tt"><a class="el" href="structSafetyLimits.html">SafetyLimits</a></span>. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>True if patient tier or any insulin delivery cap increases, requiring hold-to-confirm. </dd></dl>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="structSafetyLimits_ae78f689a79f25a2973b044a3136b708b_icgraph.png" border="0" usemap="#astructSafetyLimits_ae78f689a79f25a2973b044a3136b708b_icgraph" loading="lazy" alt=""/></div>
+<map name="astructSafetyLimits_ae78f689a79f25a2973b044a3136b708b_icgraph" id="astructSafetyLimits_ae78f689a79f25a2973b044a3136b708b_icgraph">
+<area shape="rect" title="Check whether applying this configuration raises any insulin limit or patient tier above previous." alt="" coords="122,5,300,50"/>
+<area shape="rect" href="tst__SafetySupervisor_8cpp.html#a283733e799db10ffa42ca70f6381b163" title=" " alt="" coords="5,14,74,42"/>
+<area shape="poly" title=" " alt="" coords="103,28,74,30,74,25,109,27"/>
 </map>
 </div>
 
@@ -421,6 +816,20 @@ Here is the caller graph for this function:</div>
 <span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
   </tr>
 </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aa6aaa0778d217d7e80018d22752bdf3e" name="aa6aaa0778d217d7e80018d22752bdf3e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa6aaa0778d217d7e80018d22752bdf3e">&#9670;&#160;</a></span>patientType</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="SafetyTypes_8h.html#ac74ffe62dbf3dadeb865c401d6d3532c">PatientType</a> SafetyLimits::patientType {<a class="el" href="SafetyTypes_8h.html#ac74ffe62dbf3dadeb865c401d6d3532ca640aa90d8c9c7e9a88c5479a2787561a">PatientType::ADULT</a>}</td>
+        </tr>
+      </table>
 </div><div class="memdoc">
 
 </div>

@@ -1,0 +1,29 @@
+<map id="hmi_ui::SettingsScreen::createHeader" name="hmi_ui::SettingsScreen::createHeader">
+<area shape="rect" id="Node000001" title=" " alt="" coords="788,192,958,237"/>
+<area shape="rect" id="Node000002" href="$classhmi__ui_1_1SettingsScreen.html#af83611233dc015a7075c024ddcacd96f" title=" " alt="" coords="556,29,727,74"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="841,179,796,134,738,89,717,77,717,72,741,84,799,130,846,180"/>
+<area shape="rect" id="Node000007" href="$classhmi__ui_1_1SettingsScreen.html#ac0ec1eedcb0adf3921f287db34921afa" title=" " alt="" coords="543,123,740,167"/>
+<area shape="poly" id="edge7_Node000001_Node000007" title=" " alt="" coords="779,187,719,171,719,165,784,187"/>
+<area shape="rect" id="Node000008" href="$classhmi__ui_1_1SettingsScreen.html#a955a87a9102aec115496a053f9289389" title=" " alt="" coords="556,192,727,237"/>
+<area shape="poly" id="edge10_Node000001_Node000008" title=" " alt="" coords="769,215,727,217,727,212,775,214"/>
+<area shape="rect" id="Node000009" href="$classhmi__ui_1_1SettingsScreen.html#a6437103599f1d3c020735407967164d9" title=" " alt="" coords="545,285,738,330"/>
+<area shape="poly" id="edge12_Node000001_Node000009" title=" " alt="" coords="804,242,700,287,698,282,799,244"/>
+<area shape="rect" id="Node000010" href="$classhmi__ui_1_1SettingsScreen.html#aab3040bdc46961ce8d64aec3fac47070" title=" " alt="" coords="550,379,733,423"/>
+<area shape="poly" id="edge15_Node000001_Node000010" title=" " alt="" coords="843,247,796,297,741,344,686,381,684,376,738,340,793,293,838,249"/>
+<area shape="poly" id="edge2_Node000002_Node000002" title=" " alt="" coords="678,14,665,10,641,8,620,10,607,15,601,21,602,30,597,28,596,19,603,10,619,5,642,3,667,5,683,14"/>
+<area shape="rect" id="Node000003" href="$classhmi__ui_1_1SettingsScreen.html#a54143fc19b1d0c10c2ba1f120cb4a8d1" title=" " alt="" coords="325,192,495,237"/>
+<area shape="poly" id="edge3_Node000002_Node000003" title=" " alt="" coords="550,83,545,89,511,113,480,141,431,193,428,189,476,137,508,109,542,84,554,80"/>
+<area shape="rect" id="Node000004" href="$classhmi__ui_1_1SettingsScreen.html#a7a5ccb3514297a9c92f52fb771e0fa17" title="Build the settings screen inside parent." alt="" coords="107,192,277,237"/>
+<area shape="poly" id="edge4_Node000003_Node000004" title=" " alt="" coords="307,215,278,217,277,212,312,213"/>
+<area shape="rect" id="Node000005" href="$tst__SettingsLimitsUxVfb_8cpp.html#a3314b8411db045ab1a430a6473ef87ca" title=" " alt="" coords="5,174,59,202"/>
+<area shape="poly" id="edge5_Node000004_Node000005" title=" " alt="" coords="90,199,60,194,58,190,94,196"/>
+<area shape="rect" id="Node000006" href="$tst__SettingsLimitsUxVfb_8cpp.html#aeb40a48cbf71d699c03ec8e11cddd4d3" title=" " alt="" coords="5,226,59,254"/>
+<area shape="poly" id="edge6_Node000004_Node000006" title=" " alt="" coords="90,232,61,238,58,233,93,228"/>
+<area shape="poly" id="edge9_Node000007_Node000003" title=" " alt="" coords="548,173,488,194,486,189,553,171"/>
+<area shape="poly" id="edge8_Node000007_Node000007" title=" " alt="" coords="678,108,665,104,641,101,620,103,607,108,601,114,602,123,598,121,596,113,603,104,619,98,642,96,667,99,683,107"/>
+<area shape="poly" id="edge11_Node000008_Node000003" title=" " alt="" coords="538,215,496,217,495,212,543,214"/>
+<area shape="poly" id="edge14_Node000009_Node000003" title=" " alt="" coords="567,279,467,240,468,235,573,279"/>
+<area shape="poly" id="edge13_Node000009_Node000009" title=" " alt="" coords="678,270,665,266,641,264,620,266,607,271,601,277,602,286,598,283,596,275,603,266,619,261,642,259,667,261,683,270"/>
+<area shape="poly" id="edge17_Node000010_Node000003" title=" " alt="" coords="582,370,542,344,479,289,431,240,433,235,483,286,545,340,587,371"/>
+<area shape="poly" id="edge16_Node000010_Node000010" title=" " alt="" coords="678,363,665,360,641,357,620,359,607,364,601,370,602,380,598,376,596,369,603,360,619,354,642,352,667,355,683,364"/>
+</map>

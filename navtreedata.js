@@ -144,17 +144,18 @@ var NAVTREEINDEX =
 [
 "AlarmAudioManager_8cpp.html",
 "PosSensorMath_8h_source.html",
-"classAlarmAudioManager.html#aecf4e207e12c3e702c42b68db527e82e",
-"classFakeMotorEventLog.html#ad5cad0ec57f2e93cdbc069bc4c2479f1",
-"classMockPumpDevice.html#ae189918cc58d0dd5f64d28c1c9b8ac96",
-"classSafetySupervisor.html#acdb7789da45fc9f9d286ca3b98d78e00",
-"classhmi__ui_1_1BolusScreen.html",
-"classhmi__ui_1_1TbrScreen.html#ada8c05df52998e248a9846959cac2412ac9136423ef8dcaa66a5e8d34e4705818",
-"hierarchy.html",
-"sfloat_8h.html",
-"structPlungerState.html#a5948341da52767c71a9284539cfb030e",
-"tst__BasalScheduleDraft_8cpp.html#abc3cc0676dcb2c16c7dd9e1aa8918ba2",
-"tst__sfloat_8cpp.html#a504e374bd0b21a2f67b100ebd7c87519"
+"classAlarmAudioManager.html#a29dcca78e40b3aa45d3e73c05d696081",
+"classFakeClock.html#a03537eefd47a7ea4a58d79d9a4d5a851",
+"classMainScreenVfbTest.html#a649c7ba36724cd3ae4515f06d439b4e3",
+"classSafetySupervisor.html#a6dbf756468d72f8c73858c1ff82aa001",
+"classhmi__ui_1_1BasalEditorScreen.html#ac1d9f490b54e68ef212f9184dfd2344e",
+"classhmi__ui_1_1SafetyLimitsScreen.html#a9a459409ebc651953722a78b5333f7ad",
+"classhmi__ui_1_1TbrScreen.html#af96a9a2d8363a76823d870703e35250c",
+"logo__flat__displ_8c.html#a6b77dcb22fcdc624952dc307331e5db6",
+"structAlarmAcknowledge.html#ab5491c37965f4826749e9fd36b4cb0e6",
+"structPlungerState.html#ad0770adfdce2927b406a2012050b8081",
+"structvirtual__buzzer__state.html#ab1629b3ac294e1000047fc387d9fc506",
+"tst__SafetyUxVfb_8cpp.html#a61730eaba7cc7682a13eeaeb8de05727"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

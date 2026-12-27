@@ -124,6 +124,16 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:afb7d584f1cd628666b484c0b7d9fe57e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Request cancelling the active temporary basal rate.  <br /></td></tr>
 <tr class="memitem:a46e39b1da64d22d550e1886cba1e6423" id="r_a46e39b1da64d22d550e1886cba1e6423"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a46e39b1da64d22d550e1886cba1e6423">basalProfileUpdateRequest</a> (const <a class="el" href="structBasalProfile.html">BasalProfile</a> &amp;profile)=0</td></tr>
 <tr class="memdesc:a46e39b1da64d22d550e1886cba1e6423"><td class="mdescLeft">&#160;</td><td class="mdescRight">Request saving an updated 24-hour basal schedule profile.  <br /></td></tr>
+<tr class="memitem:a5d45271077bd792e3e233b8ead5671ef" id="r_a5d45271077bd792e3e233b8ead5671ef"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5d45271077bd792e3e233b8ead5671ef">safetyLimitsUpdateRequest</a> (const <a class="el" href="structSafetyLimits.html">SafetyLimits</a> &amp;limits)=0</td></tr>
+<tr class="memdesc:a5d45271077bd792e3e233b8ead5671ef"><td class="mdescLeft">&#160;</td><td class="mdescRight">Request updating persisted patient-type and therapy safety limits.  <br /></td></tr>
+<tr class="memitem:a449f3b7a510e9c83999b37f2e9f76241" id="r_a449f3b7a510e9c83999b37f2e9f76241"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a449f3b7a510e9c83999b37f2e9f76241">enterUpdateModeRequest</a> ()=0</td></tr>
+<tr class="memdesc:a449f3b7a510e9c83999b37f2e9f76241"><td class="mdescLeft">&#160;</td><td class="mdescRight">Request entering USB-C firmware update mode after explicit HMI confirmation.  <br /></td></tr>
+<tr class="memitem:a3b97746bc2dfbecd32a479acdb2cbcbf" id="r_a3b97746bc2dfbecd32a479acdb2cbcbf"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3b97746bc2dfbecd32a479acdb2cbcbf">setDateTimeRequest</a> (time_t unixTimestamp)=0</td></tr>
+<tr class="memdesc:a3b97746bc2dfbecd32a479acdb2cbcbf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Manually set the pump wall clock (UTC seconds) as a fallback after battery replacement.  <br /></td></tr>
+<tr class="memitem:af565324fa5d2bc961a464f4013ced700" id="r_af565324fa5d2bc961a464f4013ced700"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af565324fa5d2bc961a464f4013ced700">setHmiChimesMuted</a> (bool muted)=0</td></tr>
+<tr class="memdesc:af565324fa5d2bc961a464f4013ced700"><td class="mdescLeft">&#160;</td><td class="mdescRight">Mute or unmute non-critical HMI chimes (Class C critical alarms always sound).  <br /></td></tr>
+<tr class="memitem:adbddbdb799083765b8ed0f428e5c2180" id="r_adbddbdb799083765b8ed0f428e5c2180"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adbddbdb799083765b8ed0f428e5c2180">setDisplayTimeoutSec</a> (uint16_t timeoutSec)=0</td></tr>
+<tr class="memdesc:adbddbdb799083765b8ed0f428e5c2180"><td class="mdescLeft">&#160;</td><td class="mdescRight">Update the display inactivity sleep timeout in seconds.  <br /></td></tr>
 <tr class="memitem:ad48f9445331efaebaea022d5737b8359" id="r_ad48f9445331efaebaea022d5737b8359"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad48f9445331efaebaea022d5737b8359">clockJumpAcknowledgeRequest</a> ()=0</td></tr>
 <tr class="memdesc:ad48f9445331efaebaea022d5737b8359"><td class="mdescLeft">&#160;</td><td class="mdescRight">Acknowledge a latched clock jump after reviewing pump time.  <br /></td></tr>
 <tr class="memitem:a88e8d48c78b2fc70bddfd07755ae1792" id="r_a88e8d48c78b2fc70bddfd07755ae1792"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a88e8d48c78b2fc70bddfd07755ae1792">storageFaultResetRequest</a> ()=0</td></tr>
@@ -412,6 +422,35 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
+<a id="a449f3b7a510e9c83999b37f2e9f76241" name="a449f3b7a510e9c83999b37f2e9f76241"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a449f3b7a510e9c83999b37f2e9f76241">&#9670;&#160;</a></span>enterUpdateModeRequest()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void IHmiCallback::enterUpdateModeRequest </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel pure-virtual">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Request entering USB-C firmware update mode after explicit HMI confirmation. </p>
+
+<p>Implemented in <a class="el" href="classHmiService.html#a7e9126d8b10e7fd8161b32b87ba24436">HmiService</a>.</p>
+
+</div>
+</div>
 <a id="ac90351a5f54cce347e25b9ea20cd89a0" name="ac90351a5f54cce347e25b9ea20cd89a0"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ac90351a5f54cce347e25b9ea20cd89a0">&#9670;&#160;</a></span>playChime()</h2>
 
@@ -502,6 +541,156 @@ Here is the caller graph for this function:</div>
 <p>Request to retract the last bolus delivery. </p>
 
 <p>Implemented in <a class="el" href="classHmiService.html#a2808211713b9fef64c20b38cc85a4b15">HmiService</a>.</p>
+
+</div>
+</div>
+<a id="a5d45271077bd792e3e233b8ead5671ef" name="a5d45271077bd792e3e233b8ead5671ef"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5d45271077bd792e3e233b8ead5671ef">&#9670;&#160;</a></span>safetyLimitsUpdateRequest()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void IHmiCallback::safetyLimitsUpdateRequest </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structSafetyLimits.html">SafetyLimits</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>limits</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel pure-virtual">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Request updating persisted patient-type and therapy safety limits. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">limits</td><td>Validated safety limits configuration to persist and enforce. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p>Implemented in <a class="el" href="classHmiService.html#a53ab99cf98b6807124af73bd750aba17">HmiService</a>.</p>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classIHmiCallback_a5d45271077bd792e3e233b8ead5671ef_icgraph.png" border="0" usemap="#aclassIHmiCallback_a5d45271077bd792e3e233b8ead5671ef_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassIHmiCallback_a5d45271077bd792e3e233b8ead5671ef_icgraph" id="aclassIHmiCallback_a5d45271077bd792e3e233b8ead5671ef_icgraph">
+<area shape="rect" title="Request updating persisted patient&#45;type and therapy safety limits." alt="" coords="122,5,319,50"/>
+<area shape="rect" href="tst__HmiService_8cpp.html#afc414823a713e4acd58d71b17a98e800" title=" " alt="" coords="5,14,74,42"/>
+<area shape="poly" title=" " alt="" coords="103,28,75,30,74,25,108,27"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="a3b97746bc2dfbecd32a479acdb2cbcbf" name="a3b97746bc2dfbecd32a479acdb2cbcbf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3b97746bc2dfbecd32a479acdb2cbcbf">&#9670;&#160;</a></span>setDateTimeRequest()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void IHmiCallback::setDateTimeRequest </td>
+          <td>(</td>
+          <td class="paramtype">time_t</td>          <td class="paramname"><span class="paramname"><em>unixTimestamp</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel pure-virtual">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Manually set the pump wall clock (UTC seconds) as a fallback after battery replacement. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">unixTimestamp</td><td>Target UTC Unix timestamp in seconds. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p>Implemented in <a class="el" href="classHmiService.html#afd8a5c77b804fafc85f5b3cffaeacbcb">HmiService</a>.</p>
+
+</div>
+</div>
+<a id="adbddbdb799083765b8ed0f428e5c2180" name="adbddbdb799083765b8ed0f428e5c2180"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adbddbdb799083765b8ed0f428e5c2180">&#9670;&#160;</a></span>setDisplayTimeoutSec()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void IHmiCallback::setDisplayTimeoutSec </td>
+          <td>(</td>
+          <td class="paramtype">uint16_t</td>          <td class="paramname"><span class="paramname"><em>timeoutSec</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel pure-virtual">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Update the display inactivity sleep timeout in seconds. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">timeoutSec</td><td>Desired timeout in seconds (clamped to valid bounds). </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p>Implemented in <a class="el" href="classHmiService.html#ae9430ea452e0421b519a9f4c301c0e4e">HmiService</a>.</p>
+
+</div>
+</div>
+<a id="af565324fa5d2bc961a464f4013ced700" name="af565324fa5d2bc961a464f4013ced700"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af565324fa5d2bc961a464f4013ced700">&#9670;&#160;</a></span>setHmiChimesMuted()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void IHmiCallback::setHmiChimesMuted </td>
+          <td>(</td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>muted</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel pure-virtual">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Mute or unmute non-critical HMI chimes (Class C critical alarms always sound). </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">muted</td><td>True to mute non-critical HMI chimes, false to enable them. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p>Implemented in <a class="el" href="classHmiService.html#a7dca37c558293c6248035ec2046f9da6">HmiService</a>.</p>
 
 </div>
 </div>

@@ -1,0 +1,7 @@
+<map id="hmi_ui::SafetyLimitsScreen" name="hmi_ui::SafetyLimitsScreen">
+<area shape="rect" id="Node000001" title="Patient&#45;type and therapy safety limits editor screen (284 x 76 px)." alt="" coords="45,145,245,173"/>
+<area shape="rect" id="Node000002" href="$structSafetyLimits.html" title=" " alt="" coords="5,14,109,42"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="76,52,139,144,133,145,73,57"/>
+<area shape="rect" id="Node000003" href="$structhmi__ui_1_1SafetyLimitsScreenCallbacks.html" title="Callbacks invoked by SafetyLimitsScreen user actions." alt="" coords="133,5,333,50"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="226,63,215,95,198,123,170,147,167,143,194,120,210,93,222,67"/>
+</map>

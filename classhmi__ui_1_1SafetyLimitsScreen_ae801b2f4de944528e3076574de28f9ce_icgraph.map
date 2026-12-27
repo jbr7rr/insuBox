@@ -1,0 +1,7 @@
+<map id="hmi_ui::SafetyLimitsScreen::viewMode" name="hmi_ui::SafetyLimitsScreen::viewMode">
+<area shape="rect" id="Node000001" title="Return the current sub&#45;view mode." alt="" coords="107,24,306,68"/>
+<area shape="rect" id="Node000002" href="$tst__SettingsLimitsUxVfb_8cpp.html#aa0f8a7e68d30c5c0ab3c3ff349a0e3df" title=" " alt="" coords="5,5,59,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="89,30,60,26,59,21,93,27"/>
+<area shape="rect" id="Node000003" href="$tst__SettingsLimitsUxVfb_8cpp.html#aee131cad1c5fe18b7dc048d04eac26c2" title=" " alt="" coords="5,57,59,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="88,64,60,70,59,65,94,62"/>
+</map>

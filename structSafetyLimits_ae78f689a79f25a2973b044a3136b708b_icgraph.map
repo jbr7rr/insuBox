@@ -1,0 +1,5 @@
+<map id="SafetyLimits::raisesRiskComparedTo" name="SafetyLimits::raisesRiskComparedTo">
+<area shape="rect" id="Node000001" title="Check whether applying this configuration raises any insulin limit or patient tier above previous." alt="" coords="122,5,300,50"/>
+<area shape="rect" id="Node000002" href="$tst__SafetySupervisor_8cpp.html#a283733e799db10ffa42ca70f6381b163" title=" " alt="" coords="5,14,74,42"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="103,28,74,30,74,25,109,27"/>
+</map>

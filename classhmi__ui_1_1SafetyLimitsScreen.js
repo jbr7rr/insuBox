@@ -1,0 +1,47 @@
+var classhmi__ui_1_1SafetyLimitsScreen =
+[
+    [ "LimitField", "classhmi__ui_1_1SafetyLimitsScreen.html#a82c4624553fd8d091ab3385683133a4f", [
+      [ "MAX_BOLUS", "classhmi__ui_1_1SafetyLimitsScreen.html#a82c4624553fd8d091ab3385683133a4fa70e41236784c7fba36454cd09e945c0b", null ],
+      [ "MAX_BASAL", "classhmi__ui_1_1SafetyLimitsScreen.html#a82c4624553fd8d091ab3385683133a4fafc0e8d1f6d13acc6e87c35a108b2374f", null ],
+      [ "MAX_HOURLY", "classhmi__ui_1_1SafetyLimitsScreen.html#a82c4624553fd8d091ab3385683133a4fa95f6e752b3094548c1d846ecd6c05d5c", null ],
+      [ "LOW_RESERVOIR", "classhmi__ui_1_1SafetyLimitsScreen.html#a82c4624553fd8d091ab3385683133a4fa411ee2cdb8fddcb0f0850b7433516d84", null ]
+    ] ],
+    [ "ViewMode", "classhmi__ui_1_1SafetyLimitsScreen.html#a72db7c70e2b7a26c8f2145b1e64e0c6d", [
+      [ "OVERVIEW", "classhmi__ui_1_1SafetyLimitsScreen.html#a72db7c70e2b7a26c8f2145b1e64e0c6da3b9ae4ee5ef6dced299692fd7b1ffc24", null ],
+      [ "EDIT_PATIENT_TYPE", "classhmi__ui_1_1SafetyLimitsScreen.html#a72db7c70e2b7a26c8f2145b1e64e0c6da12a0166f12d4ede85e63b650af3f6e4c", null ],
+      [ "EDIT_LIMIT", "classhmi__ui_1_1SafetyLimitsScreen.html#a72db7c70e2b7a26c8f2145b1e64e0c6dad4c8d2240372f18a63c2a91105523a3a", null ],
+      [ "CONFIRM_SAVE", "classhmi__ui_1_1SafetyLimitsScreen.html#a72db7c70e2b7a26c8f2145b1e64e0c6daf58cbe7e961e56bf28e1944c5ef92dcd", null ]
+    ] ],
+    [ "addRow", "classhmi__ui_1_1SafetyLimitsScreen.html#a5890074eccdfe0d92f89dacc8e45c666", null ],
+    [ "applyPatientType", "classhmi__ui_1_1SafetyLimitsScreen.html#ad1ad6c3e721faffcd54ef8c2b405a0b1", null ],
+    [ "buildConfirmSaveView", "classhmi__ui_1_1SafetyLimitsScreen.html#a72870b31006f718613cb5484e7d5294c", null ],
+    [ "buildEditLimitView", "classhmi__ui_1_1SafetyLimitsScreen.html#a581606d801f79d436e6120e89271996d", null ],
+    [ "buildOverview", "classhmi__ui_1_1SafetyLimitsScreen.html#ab4fc32d3d0c77bf0bf345a406d23fdeb", null ],
+    [ "buildPatientTypeView", "classhmi__ui_1_1SafetyLimitsScreen.html#a9e83c536cae644e7bfa95c3613e5cb63", null ],
+    [ "buildUnavailableView", "classhmi__ui_1_1SafetyLimitsScreen.html#a825a10e797c10ed9a4a61e51f815b845", null ],
+    [ "commitSpinboxValue", "classhmi__ui_1_1SafetyLimitsScreen.html#af5938ba224cc05f16c2997f413ea1571", null ],
+    [ "create", "classhmi__ui_1_1SafetyLimitsScreen.html#aab8612b018e4387510a22df6b3eea03a", null ],
+    [ "createHeader", "classhmi__ui_1_1SafetyLimitsScreen.html#a93332150564346455ce549b94fc751ad", null ],
+    [ "draft", "classhmi__ui_1_1SafetyLimitsScreen.html#a3eda49030c9edebd57453c5207de7da4", null ],
+    [ "hasBaseline", "classhmi__ui_1_1SafetyLimitsScreen.html#a44705e3eb992c97aed137f6f11ec17c4", null ],
+    [ "isCreated", "classhmi__ui_1_1SafetyLimitsScreen.html#a1a579257504492d59d1525004d311d57", null ],
+    [ "isDirty", "classhmi__ui_1_1SafetyLimitsScreen.html#abb6530905fd5651ddc57c7ea314e0123", null ],
+    [ "onStateUpdated", "classhmi__ui_1_1SafetyLimitsScreen.html#a4d492f62fe0238cd90a4a9bf0b9de31a", null ],
+    [ "primaryButton", "classhmi__ui_1_1SafetyLimitsScreen.html#ac64bbf0d39733b173e78b81a0a469403", null ],
+    [ "rebuildView", "classhmi__ui_1_1SafetyLimitsScreen.html#a9a459409ebc651953722a78b5333f7ad", null ],
+    [ "reset", "classhmi__ui_1_1SafetyLimitsScreen.html#a6804f38834bfc8fc547823d6d16c0024", null ],
+    [ "root", "classhmi__ui_1_1SafetyLimitsScreen.html#a19ab31deea1024b4baad1ad9772bd6ab", null ],
+    [ "spinbox", "classhmi__ui_1_1SafetyLimitsScreen.html#afe38f7830ee939b8c3cfac8ec9c76e22", null ],
+    [ "viewMode", "classhmi__ui_1_1SafetyLimitsScreen.html#ae801b2f4de944528e3076574de28f9ce", null ],
+    [ "mCallbacks", "classhmi__ui_1_1SafetyLimitsScreen.html#ad1e790a7d2da150424087128c29acd98", null ],
+    [ "mDraft", "classhmi__ui_1_1SafetyLimitsScreen.html#a4c6269ae5a842f608a47bcd84fe43f8e", null ],
+    [ "mEditingField", "classhmi__ui_1_1SafetyLimitsScreen.html#ae093eff38d88bb82a00b296d19804d24", null ],
+    [ "mHasBaseline", "classhmi__ui_1_1SafetyLimitsScreen.html#ac236f352ed86ac622e2db4406747a74d", null ],
+    [ "mOriginal", "classhmi__ui_1_1SafetyLimitsScreen.html#a2e8162eac17ca0d70d30ee75c31c5653", null ],
+    [ "mParent", "classhmi__ui_1_1SafetyLimitsScreen.html#a122a65498e41b9234ce093781758d475", null ],
+    [ "mPreserveModalFocus", "classhmi__ui_1_1SafetyLimitsScreen.html#a18ef8dba01d0856a65677c37981f6877", null ],
+    [ "mPrimaryBtn", "classhmi__ui_1_1SafetyLimitsScreen.html#a0fc9a27db1c185432aa3277ac0f1d945", null ],
+    [ "mRoot", "classhmi__ui_1_1SafetyLimitsScreen.html#ab7a4ea8a912895d880b791d41a81a714", null ],
+    [ "mSpinbox", "classhmi__ui_1_1SafetyLimitsScreen.html#ab2771926a55bab337741ec0497d75121", null ],
+    [ "mViewMode", "classhmi__ui_1_1SafetyLimitsScreen.html#a9d501fc0a3ce221efacc97060525d280", null ]
+];

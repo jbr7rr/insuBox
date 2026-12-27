@@ -1,0 +1,5 @@
+<map id="hmi_ui::SafetyLimitsScreen::onStateUpdated" name="hmi_ui::SafetyLimitsScreen::onStateUpdated">
+<area shape="rect" id="Node000001" title="Refresh baseline limits if pump state arrives or changes externally, invalidating stale drafts." alt="" coords="107,5,306,50"/>
+<area shape="rect" id="Node000002" href="$tst__SettingsLimitsUxVfb_8cpp.html#aee131cad1c5fe18b7dc048d04eac26c2" title=" " alt="" coords="5,14,59,42"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="89,29,60,30,59,25,93,27"/>
+</map>

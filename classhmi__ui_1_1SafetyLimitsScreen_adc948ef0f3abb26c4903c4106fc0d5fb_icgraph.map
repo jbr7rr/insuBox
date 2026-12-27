@@ -1,0 +1,10 @@
+<map id="hmi_ui::SafetyLimitsScreen::limitsEqual" name="hmi_ui::SafetyLimitsScreen::limitsEqual">
+<area shape="rect" id="Node000001" title="Compare two SafetyLimits structs for equality of user&#45;editable safety fields." alt="" coords="354,40,553,85"/>
+<area shape="rect" id="Node000002" href="$classhmi__ui_1_1SafetyLimitsScreen.html#abb6530905fd5651ddc57c7ea314e0123" title="Return whether the draft differs from the original active limits." alt="" coords="107,5,306,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="336,46,307,44,306,39,341,46"/>
+<area shape="rect" id="Node000004" href="$classhmi__ui_1_1SafetyLimitsScreen.html#a4d492f62fe0238cd90a4a9bf0b9de31a" title="Refresh baseline limits if pump state arrives or changes externally, invalidating stale drafts." alt="" coords="107,75,306,119"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="341,78,307,86,306,80,336,79"/>
+<area shape="rect" id="Node000003" href="$tst__SettingsLimitsUxVfb_8cpp.html#aee131cad1c5fe18b7dc048d04eac26c2" title=" " alt="" coords="5,48,59,76"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="89,52,60,60,58,55,93,49"/>
+<area shape="poly" id="edge4_Node000004_Node000003" title=" " alt="" coords="89,75,59,70,59,65,94,73"/>
+</map>

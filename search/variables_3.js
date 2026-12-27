@@ -29,10 +29,11 @@ var searchData=
   ['dispatcher_26',['dispatcher',['../classEventDispatcherTest.html#a553c53a902b8f0e373d0872b3dd8581d',1,'EventDispatcherTest::dispatcher'],['../classEventDispatcherParameterizedTest.html#a9fd6446d07548f65b413ea686e74e033',1,'EventDispatcherParameterizedTest::dispatcher']]],
   ['display_5fheight_27',['DISPLAY_HEIGHT',['../namespacehmi__ui.html#a60b53a248dbf0347249918f274a92ed4',1,'hmi_ui']]],
   ['display_5fwidth_28',['DISPLAY_WIDTH',['../namespacehmi__ui.html#ae4799c996d5f32488bdc48dde5a35e52',1,'hmi_ui']]],
-  ['driver_29',['driver',['../structDrv8426eDriver_1_1FaultCallback.html#ae1da7b273caa9586ff8c5312b0af0b13',1,'Drv8426eDriver::FaultCallback::driver'],['../structDrv8428Driver_1_1FaultCallback.html#a3439b6e36d7b251e70450540287db0e5',1,'Drv8428Driver::FaultCallback::driver']]],
-  ['driver_5fhold_5ftime_5fms_30',['DRIVER_HOLD_TIME_MS',['../classMotor.html#a174cfbf0c2f9a370a4c996905ddb2907',1,'Motor']]],
-  ['dt_5fflags_31',['dt_flags',['../structgpio__dt__spec.html#ae3b90e7e22708798c67da94f72ad1ab0',1,'gpio_dt_spec']]],
-  ['duration_5fms_32',['duration_ms',['../structTune.html#a953dba9b28db590e7aff27aae0e35643',1,'Tune']]],
-  ['duration_5fstep_5fmin_33',['DURATION_STEP_MIN',['../classhmi__ui_1_1TbrScreen.html#a856a929497afa62c4d7cfdf8cf8d2562',1,'hmi_ui::TbrScreen']]],
-  ['durationminutes_34',['durationMinutes',['../structTempBasalRequest.html#aecb5e8daab6f62f7b96ccaa6e6f7372f',1,'TempBasalRequest']]]
+  ['displaytimeoutsec_29',['displayTimeoutSec',['../structHmiState.html#a2b2e697259a3597f783995e8bcb389b3',1,'HmiState']]],
+  ['driver_30',['driver',['../structDrv8426eDriver_1_1FaultCallback.html#ae1da7b273caa9586ff8c5312b0af0b13',1,'Drv8426eDriver::FaultCallback::driver'],['../structDrv8428Driver_1_1FaultCallback.html#a3439b6e36d7b251e70450540287db0e5',1,'Drv8428Driver::FaultCallback::driver']]],
+  ['driver_5fhold_5ftime_5fms_31',['DRIVER_HOLD_TIME_MS',['../classMotor.html#a174cfbf0c2f9a370a4c996905ddb2907',1,'Motor']]],
+  ['dt_5fflags_32',['dt_flags',['../structgpio__dt__spec.html#ae3b90e7e22708798c67da94f72ad1ab0',1,'gpio_dt_spec']]],
+  ['duration_5fms_33',['duration_ms',['../structTune.html#a953dba9b28db590e7aff27aae0e35643',1,'Tune']]],
+  ['duration_5fstep_5fmin_34',['DURATION_STEP_MIN',['../classhmi__ui_1_1TbrScreen.html#a856a929497afa62c4d7cfdf8cf8d2562',1,'hmi_ui::TbrScreen']]],
+  ['durationminutes_35',['durationMinutes',['../structTempBasalRequest.html#aecb5e8daab6f62f7b96ccaa6e6f7372f',1,'TempBasalRequest']]]
 ];

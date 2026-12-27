@@ -1,6 +1,7 @@
 var SafetyTypes_8h =
 [
     [ "SafetyDecision", "structSafetyDecision.html", "structSafetyDecision" ],
+    [ "PatientTypeCeilings", "structPatientTypeCeilings.html", "structPatientTypeCeilings" ],
     [ "SafetyLimits", "structSafetyLimits.html", "structSafetyLimits" ],
     [ "BasalSegment", "structBasalSegment.html", "structBasalSegment" ],
     [ "BasalProfile", "structBasalProfile.html", "structBasalProfile" ],
@@ -8,6 +9,11 @@ var SafetyTypes_8h =
     [ "DeliveryKind", "SafetyTypes_8h.html#ad2f153c5045815d65de86d78378488b4", [
       [ "BOLUS", "SafetyTypes_8h.html#ad2f153c5045815d65de86d78378488b4aaae0d6e6de59c9db30421746bbd87831", null ],
       [ "BASAL", "SafetyTypes_8h.html#ad2f153c5045815d65de86d78378488b4a4c150c11066764ec59f6a8b69b0d625f", null ]
+    ] ],
+    [ "PatientType", "SafetyTypes_8h.html#ac74ffe62dbf3dadeb865c401d6d3532c", [
+      [ "CHILD", "SafetyTypes_8h.html#ac74ffe62dbf3dadeb865c401d6d3532cae168bc64857ebc16cd1ece91aad8b626", null ],
+      [ "ADULT", "SafetyTypes_8h.html#ac74ffe62dbf3dadeb865c401d6d3532ca640aa90d8c9c7e9a88c5479a2787561a", null ],
+      [ "INSULIN_RESISTANT", "SafetyTypes_8h.html#ac74ffe62dbf3dadeb865c401d6d3532cabc1ee55ef720f49e433d3499d231c3bc", null ]
     ] ],
     [ "PumpActiveMode", "SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aa", [
       [ "IDLE", "SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aaaa5daf7f2ebbba4975d61dab1c40188c7", null ],

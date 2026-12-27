@@ -1,0 +1,8 @@
+<map id="hmi_ui::SettingsScreen::refreshMenuLabels" name="hmi_ui::SettingsScreen::refreshMenuLabels">
+<area shape="rect" id="Node000001" title=" " alt="" coords="325,29,495,74"/>
+<area shape="poly" id="edge1_Node000001_Node000001" title=" " alt="" coords="444,14,432,10,410,8,390,10,377,15,372,21,373,30,369,27,367,19,374,10,389,5,410,3,434,5,449,14"/>
+<area shape="rect" id="Node000002" href="$classhmi__ui_1_1SettingsScreen.html#acc262c1b8e1a4bc85358d0c630f10a9a" title="Refresh live settings and USB Update Mode status in&#45;place." alt="" coords="107,29,277,74"/>
+<area shape="poly" id="edge2_Node000001_Node000002" title=" " alt="" coords="307,52,278,54,278,49,312,52"/>
+<area shape="rect" id="Node000003" href="$tst__SettingsLimitsUxVfb_8cpp.html#aeb40a48cbf71d699c03ec8e11cddd4d3" title=" " alt="" coords="5,38,59,66"/>
+<area shape="poly" id="edge3_Node000002_Node000003" title=" " alt="" coords="89,53,59,54,59,49,94,51"/>
+</map>

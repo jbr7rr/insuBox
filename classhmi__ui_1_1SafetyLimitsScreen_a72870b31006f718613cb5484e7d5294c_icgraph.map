@@ -1,0 +1,17 @@
+<map id="hmi_ui::SafetyLimitsScreen::buildConfirmSaveView" name="hmi_ui::SafetyLimitsScreen::buildConfirmSaveView">
+<area shape="rect" id="Node000001" title=" " alt="" coords="601,78,801,123"/>
+<area shape="poly" id="edge1_Node000001_Node000001" title=" " alt="" coords="740,63,726,59,701,57,678,59,663,64,658,70,659,79,654,76,653,68,661,59,677,53,701,52,728,54,745,63"/>
+<area shape="rect" id="Node000002" href="$classhmi__ui_1_1SafetyLimitsScreen.html#a9a459409ebc651953722a78b5333f7ad" title=" " alt="" coords="354,78,553,123"/>
+<area shape="poly" id="edge2_Node000001_Node000002" title=" " alt="" coords="583,101,554,103,554,98,588,100"/>
+<area shape="rect" id="Node000003" href="$classhmi__ui_1_1SafetyLimitsScreen.html#aab8612b018e4387510a22df6b3eea03a" title="Build the safety limits editor inside parent." alt="" coords="107,44,306,88"/>
+<area shape="poly" id="edge3_Node000002_Node000003" title=" " alt="" coords="336,85,307,82,306,77,341,84"/>
+<area shape="rect" id="Node000007" href="$classhmi__ui_1_1SafetyLimitsScreen.html#a4d492f62fe0238cd90a4a9bf0b9de31a" title="Refresh baseline limits if pump state arrives or changes externally, invalidating stale drafts." alt="" coords="107,113,306,158"/>
+<area shape="poly" id="edge7_Node000002_Node000007" title=" " alt="" coords="341,116,307,124,306,119,336,117"/>
+<area shape="rect" id="Node000004" href="$tst__SettingsLimitsUxVfb_8cpp.html#a3314b8411db045ab1a430a6473ef87ca" title=" " alt="" coords="5,5,59,33"/>
+<area shape="poly" id="edge4_Node000003_Node000004" title=" " alt="" coords="104,40,60,29,59,24,108,37"/>
+<area shape="rect" id="Node000005" href="$tst__SettingsLimitsUxVfb_8cpp.html#aa0f8a7e68d30c5c0ab3c3ff349a0e3df" title=" " alt="" coords="5,57,59,85"/>
+<area shape="poly" id="edge5_Node000003_Node000005" title=" " alt="" coords="89,71,60,73,58,68,93,68"/>
+<area shape="rect" id="Node000006" href="$tst__SettingsLimitsUxVfb_8cpp.html#aee131cad1c5fe18b7dc048d04eac26c2" title=" " alt="" coords="5,113,59,141"/>
+<area shape="poly" id="edge6_Node000003_Node000006" title=" " alt="" coords="123,95,108,103,60,120,58,115,106,98,128,93"/>
+<area shape="poly" id="edge8_Node000007_Node000006" title=" " alt="" coords="89,131,60,131,59,126,93,129"/>
+</map>

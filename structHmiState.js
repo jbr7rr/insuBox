@@ -16,15 +16,22 @@ var structHmiState =
     [ "battery", "structHmiState.html#ab3f4e40dad0945c819914ef76ba17098", null ],
     [ "bolusProgress", "structHmiState.html#a3162e9e5677be4c5f6d08c25038bf6a1", null ],
     [ "btConnected", "structHmiState.html#af4e6fd85d69a3cd451a854379ab3a025", null ],
+    [ "displayTimeoutSec", "structHmiState.html#a2b2e697259a3597f783995e8bcb389b3", null ],
     [ "hasBatteryState", "structHmiState.html#a7873534ffda8b1a903f1b1105a0c0e9e", null ],
     [ "hasBolusProgress", "structHmiState.html#a8d94e09cca4efaf042fa184c367d4ff8", null ],
     [ "hasLastBolus", "structHmiState.html#af7cc63e3ca240b466b5f40d83bfe3c5e", null ],
     [ "hasPumpState", "structHmiState.html#aa6521e0b24efadafaa04fce1e0ed2d7e", null ],
+    [ "hasTherapySnapshot", "structHmiState.html#a869502e59ecc0d9d012bb5804c018ff7", null ],
+    [ "hmiChimesMuted", "structHmiState.html#accd581f62d3b6e1b1e0db847c12090d6", null ],
     [ "lastBolusTimestamp", "structHmiState.html#a45d6a985c3547a6643d0e0ffb037ac36", null ],
     [ "lastBolusUnits", "structHmiState.html#a40e51ac28029a15f3dd40687daea04dd", null ],
     [ "lastCanceledBolus", "structHmiState.html#aca784c7da50ad1dc33b83b8f3070c17a", null ],
     [ "lastRejection", "structHmiState.html#a985361832e32bc28e6d8361cdca27887", null ],
     [ "pump", "structHmiState.html#a4c761f1f84856da1ebd4c9debd3d4779", null ],
     [ "rejectionSequence", "structHmiState.html#a1b11718927b713669afd1430a66b6355", null ],
-    [ "systemIssueFromUsb", "structHmiState.html#aaab7e1ae51503492d4a76246d814bde7", null ]
+    [ "systemIssueFromUsb", "structHmiState.html#aaab7e1ae51503492d4a76246d814bde7", null ],
+    [ "updateModeActive", "structHmiState.html#a9371e5133dc8b5dedd9f8b3648860ab1", null ],
+    [ "updateModeRejected", "structHmiState.html#a2514e7a837ab7785c429a9bd4d3caa48", null ],
+    [ "updateModeSequence", "structHmiState.html#adbd47120ce65b69bbdc8ee8bef1b991c", null ],
+    [ "updateModeSupported", "structHmiState.html#a2fd950a25a8a15cb7c0bb7f81c9d13b2", null ]
 ];

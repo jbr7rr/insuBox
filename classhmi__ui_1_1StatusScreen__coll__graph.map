@@ -1,0 +1,5 @@
+<map id="hmi_ui::StatusScreen" name="hmi_ui::StatusScreen">
+<area shape="rect" id="Node000001" title="Read&#45;only pump status and therapy summary screen (284 x 76 px)." alt="" coords="37,106,195,134"/>
+<area shape="rect" id="Node000002" href="$structhmi__ui_1_1StatusScreenCallbacks.html" title="Callbacks invoked by StatusScreen user actions." alt="" coords="5,5,227,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="118,47,119,106,113,105,114,50"/>
+</map>

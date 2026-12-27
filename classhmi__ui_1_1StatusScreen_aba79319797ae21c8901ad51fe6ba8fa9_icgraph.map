@@ -1,0 +1,5 @@
+<map id="hmi_ui::StatusScreen::create" name="hmi_ui::StatusScreen::create">
+<area shape="rect" id="Node000001" title="Build the status screen inside parent." alt="" coords="107,5,265,50"/>
+<area shape="rect" id="Node000002" href="$tst__SettingsLimitsUxVfb_8cpp.html#a3314b8411db045ab1a430a6473ef87ca" title=" " alt="" coords="5,14,59,42"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="89,29,59,30,59,25,94,27"/>
+</map>

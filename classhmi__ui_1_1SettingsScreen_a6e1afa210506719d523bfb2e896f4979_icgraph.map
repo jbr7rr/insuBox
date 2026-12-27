@@ -1,0 +1,17 @@
+<map id="hmi_ui::SettingsScreen::addRow" name="hmi_ui::SettingsScreen::addRow">
+<area shape="rect" id="Node000001" title=" " alt="" coords="788,64,958,109"/>
+<area shape="rect" id="Node000002" href="$classhmi__ui_1_1SettingsScreen.html#ac0ec1eedcb0adf3921f287db34921afa" title=" " alt="" coords="543,29,740,74"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="769,71,740,69,740,64,775,71"/>
+<area shape="rect" id="Node000007" href="$classhmi__ui_1_1SettingsScreen.html#a955a87a9102aec115496a053f9289389" title=" " alt="" coords="556,99,727,143"/>
+<area shape="poly" id="edge7_Node000001_Node000007" title=" " alt="" coords="775,101,727,111,727,106,769,102"/>
+<area shape="poly" id="edge2_Node000002_Node000002" title=" " alt="" coords="678,14,665,10,641,8,620,10,607,15,601,21,602,30,598,27,596,19,603,10,619,5,642,3,667,5,683,14"/>
+<area shape="rect" id="Node000003" href="$classhmi__ui_1_1SettingsScreen.html#a54143fc19b1d0c10c2ba1f120cb4a8d1" title=" " alt="" coords="325,64,495,109"/>
+<area shape="poly" id="edge3_Node000002_Node000003" title=" " alt="" coords="531,68,496,76,496,71,526,69"/>
+<area shape="rect" id="Node000004" href="$classhmi__ui_1_1SettingsScreen.html#a7a5ccb3514297a9c92f52fb771e0fa17" title="Build the settings screen inside parent." alt="" coords="107,64,277,109"/>
+<area shape="poly" id="edge4_Node000003_Node000004" title=" " alt="" coords="307,87,278,89,277,84,312,86"/>
+<area shape="rect" id="Node000005" href="$tst__SettingsLimitsUxVfb_8cpp.html#a3314b8411db045ab1a430a6473ef87ca" title=" " alt="" coords="5,46,59,74"/>
+<area shape="poly" id="edge5_Node000004_Node000005" title=" " alt="" coords="89,71,60,67,59,61,94,68"/>
+<area shape="rect" id="Node000006" href="$tst__SettingsLimitsUxVfb_8cpp.html#aeb40a48cbf71d699c03ec8e11cddd4d3" title=" " alt="" coords="5,98,59,126"/>
+<area shape="poly" id="edge6_Node000004_Node000006" title=" " alt="" coords="89,104,60,110,58,105,94,101"/>
+<area shape="poly" id="edge8_Node000007_Node000003" title=" " alt="" coords="538,106,496,102,496,96,543,106"/>
+</map>

@@ -29,7 +29,7 @@ var searchData=
   ['onreadiddstatuschanged_26',['onReadIddStatusChanged',['../classIInsulinDeliveryDeviceCallback.html#a1b992aebbe5e6eaacc5ba9b57d069bfe',1,'IInsulinDeliveryDeviceCallback::onReadIddStatusChanged()'],['../classInsulinDeliveryDevice.html#a8772582a3d7cd9a57eed798630ff76f4',1,'InsulinDeliveryDevice::onReadIddStatusChanged()']]],
   ['onretractrequest_27',['onRetractRequest',['../classDfuService.html#a9786b855c326acf01bb9a824426706b4',1,'DfuService::onRetractRequest()'],['../classIPumpDevice.html#a096e963de9956c1d1beb1288219cdb02',1,'IPumpDevice::onRetractRequest()']]],
   ['onsecuritychanged_28',['onSecurityChanged',['../classIBLECallback.html#acc461ce7c2e55aa205982992db31edf2',1,'IBLECallback']]],
-  ['onstateupdated_29',['onStateUpdated',['../classIHmiDevice.html#a38023432417d5ccd8cad2ccf86bb6f3d',1,'IHmiDevice::onStateUpdated()'],['../classVirtualHmiDevice.html#a482ee3e6645cd9941c8fbd0b36cb140c',1,'VirtualHmiDevice::onStateUpdated()']]],
+  ['onstateupdated_29',['onStateUpdated',['../classIHmiDevice.html#a38023432417d5ccd8cad2ccf86bb6f3d',1,'IHmiDevice::onStateUpdated()'],['../classVirtualHmiDevice.html#a482ee3e6645cd9941c8fbd0b36cb140c',1,'VirtualHmiDevice::onStateUpdated()'],['../classhmi__ui_1_1SafetyLimitsScreen.html#a4d492f62fe0238cd90a4a9bf0b9de31a',1,'hmi_ui::SafetyLimitsScreen::onStateUpdated()']]],
   ['onsteptimertick_30',['onStepTimerTick',['../classMotor.html#ad5c23866a3a26a45788eeec510a71475',1,'Motor']]],
   ['onstopbolusrequest_31',['onStopBolusRequest',['../classIPumpDevice.html#a515355ac9fb35c96fe77f6ee959de82d',1,'IPumpDevice']]],
   ['onusbconnectionstatechanged_32',['onUsbConnectionStateChanged',['../classDfuService.html#a2cfd5bc3ec40c5e3284c191e72615445',1,'DfuService']]],
