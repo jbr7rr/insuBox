@@ -1,0 +1,5 @@
+<map id="hmi_ui::WakeKeyFilter::mapEditDirection" name="hmi_ui::WakeKeyFilter::mapEditDirection">
+<area shape="rect" id="Node000001" title="Swap UP/DOWN direction while editing numeric widgets so physical UP increments and DOWN decrements." alt="" coords="267,5,432,50"/>
+<area shape="rect" id="Node000002" href="$classhmi__test_1_1VfbEncoderHarness.html#a3f0cdbe932a1c4ad386cf0f3862dd842" title=" " alt="" coords="5,5,219,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="249,28,219,30,219,25,254,28"/>
+</map>

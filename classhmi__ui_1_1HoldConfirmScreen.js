@@ -1,0 +1,25 @@
+var classhmi__ui_1_1HoldConfirmScreen =
+[
+    [ "cancelButton", "classhmi__ui_1_1HoldConfirmScreen.html#afe569868e51d47b431f0dd500fd93993", null ],
+    [ "cancelHold", "classhmi__ui_1_1HoldConfirmScreen.html#aa1584727f025e543b628e042e35819f3", null ],
+    [ "create", "classhmi__ui_1_1HoldConfirmScreen.html#af920d473e2f2879ffcea9ac46bd6d96b", null ],
+    [ "deleteTimer", "classhmi__ui_1_1HoldConfirmScreen.html#a08fafecede067de8254a54c56d8b9760", null ],
+    [ "holdButton", "classhmi__ui_1_1HoldConfirmScreen.html#ab6d825d6f20b8ef12589886f787487d1", null ],
+    [ "isCreated", "classhmi__ui_1_1HoldConfirmScreen.html#a78b7965cd2d4552b307a2dcb96727f8a", null ],
+    [ "isHolding", "classhmi__ui_1_1HoldConfirmScreen.html#a27b9e6540333ffc868c6f9381e79fff1", null ],
+    [ "progressPercent", "classhmi__ui_1_1HoldConfirmScreen.html#a812c815dec10f14176efbcd5ecb16427", null ],
+    [ "reset", "classhmi__ui_1_1HoldConfirmScreen.html#ab494f0ee1f2f99e8b71130f2fdf848b7", null ],
+    [ "setPreviewProgress", "classhmi__ui_1_1HoldConfirmScreen.html#af729d85f842ba83985422d254e242bce", null ],
+    [ "startHold", "classhmi__ui_1_1HoldConfirmScreen.html#af51bb945e0d1df5a99fffaeedc556593", null ],
+    [ "tickHold", "classhmi__ui_1_1HoldConfirmScreen.html#a22e6852f7e6ebb48a9da7a0a78e2e37d", null ],
+    [ "mCallbacks", "classhmi__ui_1_1HoldConfirmScreen.html#a4c85f07e640169bf3fc91f59d74ab765", null ],
+    [ "mCancelBtn", "classhmi__ui_1_1HoldConfirmScreen.html#a3cbf50552b8a35abc69d1e291ede1c96", null ],
+    [ "mConfirmed", "classhmi__ui_1_1HoldConfirmScreen.html#a9c923f52784ac6a62d4e5791e92d5e05", null ],
+    [ "mHoldBtn", "classhmi__ui_1_1HoldConfirmScreen.html#a8d53f746871ae387f0e770492efe2fc6", null ],
+    [ "mHoldDurationMs", "classhmi__ui_1_1HoldConfirmScreen.html#ab72daa4ece1d4f5e710e11028a2652ff", null ],
+    [ "mHolding", "classhmi__ui_1_1HoldConfirmScreen.html#a41197dc761b8d6cd9ea4a90c6d0529f7", null ],
+    [ "mHoldStartTick", "classhmi__ui_1_1HoldConfirmScreen.html#a476e585ad4b21a2ff411109859959f0f", null ],
+    [ "mHoldTimer", "classhmi__ui_1_1HoldConfirmScreen.html#a276fb451f06cc4ee83c6dd49d6071c43", null ],
+    [ "mProgressBar", "classhmi__ui_1_1HoldConfirmScreen.html#ac2685f3605a2843f581406fdf07c23fa", null ],
+    [ "mRoot", "classhmi__ui_1_1HoldConfirmScreen.html#a510f81f0fe42031805f68a0fcdf89f96", null ]
+];

@@ -1,0 +1,5 @@
+<map id="hmi_test::VfbEncoderHarness::setRawKey" name="hmi_test::VfbEncoderHarness::setRawKey">
+<area shape="rect" id="Node000001" title="Inject a raw keypad sample (key + pressed/released state) matching Zephyr lvgl_keypad_input." alt="" coords="107,5,320,50"/>
+<area shape="rect" id="Node000002" href="$tst__SafetyUxVfb_8cpp.html#a61730eaba7cc7682a13eeaeb8de05727" title=" " alt="" coords="5,14,59,42"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="88,29,59,30,59,25,93,27"/>
+</map>

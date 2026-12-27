@@ -1,12 +1,18 @@
 <map id="hmi_ui::MainScreen::formatTime" name="hmi_ui::MainScreen::formatTime">
-<area shape="rect" id="Node000001" title=" " alt="" coords="606,41,756,86"/>
-<area shape="rect" id="Node000002" href="$classhmi__ui_1_1MainScreen.html#aef6f7f71ea561ad09e655177d355ef3b" title=" " alt="" coords="409,8,558,53"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="588,48,559,46,559,40,594,48"/>
-<area shape="rect" id="Node000005" href="$classhmi__ui_1_1MainScreen.html#a35fb0f98c3d1edeed52dafcbd856b314" title=" " alt="" coords="207,75,356,119"/>
-<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="594,71,357,93,357,88,588,71"/>
-<area shape="rect" id="Node000003" href="$classhmi__ui_1_1MainScreen.html#a518aab1e3a3ee9eeed554ae9dbe2d318" title=" " alt="" coords="203,5,361,50"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="391,29,362,31,361,26,396,29"/>
-<area shape="rect" id="Node000004" href="$classhmi__ui_1_1MainScreen.html#a149f08584fcc713ecd6b09ed2f021c05" title="Refresh all labels, colors, progress bars, plot points, and action buttons from state." alt="" coords="5,40,155,85"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="185,45,155,52,154,47,190,43"/>
-<area shape="poly" id="edge5_Node000005_Node000004" title=" " alt="" coords="189,82,155,78,155,73,195,81"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="708,50,857,95"/>
+<area shape="rect" id="Node000002" href="$classhmi__ui_1_1MainScreen.html#aef6f7f71ea561ad09e655177d355ef3b" title=" " alt="" coords="510,17,660,62"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="690,57,660,54,660,49,695,57"/>
+<area shape="rect" id="Node000008" href="$classhmi__ui_1_1MainScreen.html#a35fb0f98c3d1edeed52dafcbd856b314" title=" " alt="" coords="308,84,458,128"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="695,80,459,102,458,97,690,80"/>
+<area shape="rect" id="Node000003" href="$classhmi__ui_1_1MainScreen.html#a518aab1e3a3ee9eeed554ae9dbe2d318" title=" " alt="" coords="304,14,462,59"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="492,38,463,40,463,35,498,38"/>
+<area shape="rect" id="Node000004" href="$classhmi__ui_1_1MainScreen.html#a149f08584fcc713ecd6b09ed2f021c05" title="Refresh all labels, colors, progress bars, plot points, and action buttons from state." alt="" coords="107,49,256,94"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="286,53,257,61,255,56,291,52"/>
+<area shape="rect" id="Node000005" href="$tst__SafetyUxVfb_8cpp.html#aaa4e3602d97d8abf1898a2df7f9ab4ce" title=" " alt="" coords="5,5,59,33"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="99,45,59,31,59,26,103,42"/>
+<area shape="rect" id="Node000006" href="$tst__SafetyUxVfb_8cpp.html#a92e043c3a6e61f7d9fe8778c87dad34e" title=" " alt="" coords="5,57,59,85"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="89,73,60,74,58,69,93,70"/>
+<area shape="rect" id="Node000007" href="$tst__SafetyUxVfb_8cpp.html#ad3983c076b6bd5b9666de5475bc6cf23" title=" " alt="" coords="5,109,59,137"/>
+<area shape="poly" id="edge6_Node000004_Node000007" title=" " alt="" coords="98,100,60,117,58,111,103,98"/>
+<area shape="poly" id="edge8_Node000008_Node000004" title=" " alt="" coords="291,91,257,87,257,81,296,90"/>
 </map>

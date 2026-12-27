@@ -1,0 +1,21 @@
+<map id="hmi_ui::colorSurface" name="hmi_ui::colorSurface">
+<area shape="rect" id="Node000001" title=" " alt="" coords="353,109,507,137"/>
+<area shape="rect" id="Node000002" href="$classhmi__ui_1_1BolusScreen.html#a1853855df9a4eeb68bf4205dbc7fa709" title="Build the bolus entry screen inside parent." alt="" coords="129,58,282,103"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="336,107,283,98,283,92,342,105"/>
+<area shape="rect" id="Node000006" href="$classhmi__ui_1_1HoldConfirmScreen.html#af920d473e2f2879ffcea9ac46bd6d96b" title="Build the hold&#45;to&#45;confirm screen inside parent." alt="" coords="107,136,305,180"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="335,138,306,145,305,140,340,137"/>
+<area shape="rect" id="Node000003" href="$tst__SafetyUxVfb_8cpp.html#ab20ca8e356ed43ab64bc63d2a84d102a" title=" " alt="" coords="5,5,59,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="124,54,60,31,58,26,129,51"/>
+<area shape="rect" id="Node000004" href="$tst__SafetyUxVfb_8cpp.html#a92e043c3a6e61f7d9fe8778c87dad34e" title=" " alt="" coords="5,57,59,85"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="112,77,60,75,58,70,116,74"/>
+<area shape="rect" id="Node000005" href="$tst__SafetyUxVfb_8cpp.html#ab454ec96737ca079f8ef9b3b15b8007e" title=" " alt="" coords="5,109,59,137"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="113,105,60,119,58,115,116,101"/>
+<area shape="poly" id="edge6_Node000006_Node000004" title=" " alt="" coords="132,130,105,118,56,88,55,83,108,113,137,128"/>
+<area shape="poly" id="edge10_Node000006_Node000005" title=" " alt="" coords="89,137,60,131,58,126,94,133"/>
+<area shape="rect" id="Node000007" href="$tst__SafetyUxVfb_8cpp.html#a61730eaba7cc7682a13eeaeb8de05727" title=" " alt="" coords="5,161,59,189"/>
+<area shape="poly" id="edge7_Node000006_Node000007" title=" " alt="" coords="90,171,60,175,58,170,93,167"/>
+<area shape="rect" id="Node000008" href="$tst__SafetyUxVfb_8cpp.html#a92685e8219c71c6f4a0309adab82a704" title=" " alt="" coords="5,213,59,241"/>
+<area shape="poly" id="edge8_Node000006_Node000008" title=" " alt="" coords="133,189,60,219,58,214,135,184"/>
+<area shape="rect" id="Node000009" href="$tst__SafetyUxVfb_8cpp.html#aeb1b53dcfc456072024a53027fc9c041" title=" " alt="" coords="5,265,59,293"/>
+<area shape="poly" id="edge9_Node000006_Node000009" title=" " alt="" coords="162,191,55,267,52,263,159,187"/>
+</map>

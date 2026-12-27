@@ -14,7 +14,8 @@ var searchData=
   ['tst_5fpowerservice_2ecpp_11',['tst_PowerService.cpp',['../tst__PowerService_8cpp.html',1,'']]],
   ['tst_5fpumpservice_2ecpp_12',['tst_PumpService.cpp',['../tst__PumpService_8cpp.html',1,'']]],
   ['tst_5fsafetysupervisor_2ecpp_13',['tst_SafetySupervisor.cpp',['../tst__SafetySupervisor_8cpp.html',1,'']]],
-  ['tst_5fsfloat_2ecpp_14',['tst_sfloat.cpp',['../tst__sfloat_8cpp.html',1,'']]],
-  ['tst_5fshellservice_2ecpp_15',['tst_ShellService.cpp',['../tst__ShellService_8cpp.html',1,'']]],
-  ['tunes_2eh_16',['Tunes.h',['../Tunes_8h.html',1,'']]]
+  ['tst_5fsafetyuxvfb_2ecpp_14',['tst_SafetyUxVfb.cpp',['../tst__SafetyUxVfb_8cpp.html',1,'']]],
+  ['tst_5fsfloat_2ecpp_15',['tst_sfloat.cpp',['../tst__sfloat_8cpp.html',1,'']]],
+  ['tst_5fshellservice_2ecpp_16',['tst_ShellService.cpp',['../tst__ShellService_8cpp.html',1,'']]],
+  ['tunes_2eh_17',['Tunes.h',['../Tunes_8h.html',1,'']]]
 ];

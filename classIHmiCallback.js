@@ -1,9 +1,12 @@
 var classIHmiCallback =
 [
     [ "~IHmiCallback", "classIHmiCallback.html#a0f365f245efa605d07535a227536e8e5", null ],
+    [ "acknowledgeAlarm", "classIHmiCallback.html#a07ca6fe9be2833cb15eb121db00b7477", null ],
     [ "bolusRequest", "classIHmiCallback.html#a14f3f9c9228ae3b24d88f4fb1671f9af", null ],
+    [ "clockJumpAcknowledgeRequest", "classIHmiCallback.html#ad48f9445331efaebaea022d5737b8359", null ],
     [ "primeRequest", "classIHmiCallback.html#a1a057980303dad6df50ceed52e7b4f85", null ],
     [ "retractRequest", "classIHmiCallback.html#aaccd7b411926d3fa7570baa04d413d54", null ],
     [ "stopBolusRequest", "classIHmiCallback.html#a478888ff3bddf7f88b2bba75389e4fdb", null ],
+    [ "storageFaultResetRequest", "classIHmiCallback.html#a88e8d48c78b2fc70bddfd07755ae1792", null ],
     [ "userBtPairingResponse", "classIHmiCallback.html#aa13b957d3a58d46d70ddc664cd8c722b", null ]
 ];

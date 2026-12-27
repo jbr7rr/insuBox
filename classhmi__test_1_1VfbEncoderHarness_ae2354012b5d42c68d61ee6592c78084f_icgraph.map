@@ -1,0 +1,5 @@
+<map id="hmi_test::VfbEncoderHarness::swallowUntilReleaseIfHeld" name="hmi_test::VfbEncoderHarness::swallowUntilReleaseIfHeld">
+<area shape="rect" id="Node000001" title="Engage release swallowing if any key is currently held (matching modal takeover)." alt="" coords="107,5,320,50"/>
+<area shape="rect" id="Node000002" href="$tst__SafetyUxVfb_8cpp.html#aeb1b53dcfc456072024a53027fc9c041" title=" " alt="" coords="5,14,59,42"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="88,29,59,30,59,25,93,27"/>
+</map>

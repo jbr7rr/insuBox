@@ -1,0 +1,5 @@
+<map id="IHmiCallback::bolusRequest" name="IHmiCallback::bolusRequest">
+<area shape="rect" id="Node000001" title="Request a bolus from the pump." alt="" coords="122,5,326,33"/>
+<area shape="rect" id="Node000002" href="$tst__HmiService_8cpp.html#a8c743bf7d1ae6ae293c670c0ff2aa013" title=" " alt="" coords="5,5,74,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="103,20,74,22,74,17,108,19"/>
+</map>

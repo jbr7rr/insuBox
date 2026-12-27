@@ -23,6 +23,9 @@ var searchData=
   ['haslatchedfault_20',['hasLatchedFault',['../classIStepperDriver.html#a0ca5a3c17bcc5c8637077e87f447a75d',1,'IStepperDriver::hasLatchedFault()'],['../classDrv8426eDriver.html#a6e4e256e4742e2fadc7d69689d1c76b5',1,'Drv8426eDriver::hasLatchedFault()']]],
   ['haspendingreconciliation_21',['hasPendingReconciliation',['../classDeliveryLedger.html#a3c0951565021763c081df3b5b156d813',1,'DeliveryLedger']]],
   ['hasseenclock_22',['hasSeenClock',['../classSafetySupervisor.html#ae90f3a8683a248a6d6a72de70cb64357',1,'SafetySupervisor']]],
-  ['hmiservice_23',['HmiService',['../classHmiService.html#a41b09bd49184bcf39ee65e95c7641d11',1,'HmiService::HmiService(EventDispatcher &amp;dispatcher)'],['../classHmiService.html#a1778b16fa43871cf3cabb0abc79d018d',1,'HmiService::HmiService(EventDispatcher &amp;dispatcher, IHmiDevice &amp;hmiDevice)']]],
-  ['hmiservicetest_24',['HmiServiceTest',['../classHmiServiceTest.html#ac00f2657039a609983f1f7d8bec2b2f4',1,'HmiServiceTest']]]
+  ['highestactivealarm_23',['highestActiveAlarm',['../structHmiState.html#ac1d1d464974a8d82bce06c3f1118c35a',1,'HmiState']]],
+  ['highestunacknowledgedalarm_24',['highestUnacknowledgedAlarm',['../structHmiState.html#aea96da67b1a996b647c946f185281cf2',1,'HmiState']]],
+  ['hmiservice_25',['HmiService',['../classHmiService.html#a41b09bd49184bcf39ee65e95c7641d11',1,'HmiService::HmiService(EventDispatcher &amp;dispatcher)'],['../classHmiService.html#a1778b16fa43871cf3cabb0abc79d018d',1,'HmiService::HmiService(EventDispatcher &amp;dispatcher, IHmiDevice &amp;hmiDevice)']]],
+  ['hmiservicetest_26',['HmiServiceTest',['../classHmiServiceTest.html#ac00f2657039a609983f1f7d8bec2b2f4',1,'HmiServiceTest']]],
+  ['holdbutton_27',['holdButton',['../classhmi__ui_1_1HoldConfirmScreen.html#ab6d825d6f20b8ef12589886f787487d1',1,'hmi_ui::HoldConfirmScreen']]]
 ];

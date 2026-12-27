@@ -1,0 +1,5 @@
+<map id="hmi_test::VfbEncoderHarness::longPressEnter" name="hmi_test::VfbEncoderHarness::longPressEnter">
+<area shape="rect" id="Node000001" title="Perform an ENTER long&#45;press (e.g. to exit spinbox edit mode)." alt="" coords="107,5,320,50"/>
+<area shape="rect" id="Node000002" href="$tst__SafetyUxVfb_8cpp.html#a92e043c3a6e61f7d9fe8778c87dad34e" title=" " alt="" coords="5,14,59,42"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="88,29,59,30,59,25,93,27"/>
+</map>

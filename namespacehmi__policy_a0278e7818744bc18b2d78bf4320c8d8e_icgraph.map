@@ -1,0 +1,36 @@
+<map id="hmi_policy::getAlarmMetadata" name="hmi_policy::getAlarmMetadata">
+<area shape="rect" id="Node000001" title="Look up severity, priority, title, and actionable text for an annunciation." alt="" coords="1063,127,1284,155"/>
+<area shape="rect" id="Node000002" href="$structHmiState.html#a759153607415d72a222ab7851b46393b" title="Acknowledge an active annunciation on the HMI (clearing one&#45;shot notices, silencing persistent faults..." alt="" coords="754,44,1015,72"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1120,121,1014,88,965,75,965,70,1016,82,1125,121"/>
+<area shape="rect" id="Node000003" href="$structHmiState.html#ac1d1d464974a8d82bce06c3f1118c35a" title="Return metadata for the highest&#45;priority active annunciation (acknowledged or not)." alt="" coords="775,96,994,124"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="1045,128,994,125,994,119,1050,128"/>
+<area shape="rect" id="Node000015" href="$structHmiState.html#aea96da67b1a996b647c946f185281cf2" title="Return metadata for the highest&#45;priority unacknowledged active annunciation." alt="" coords="759,148,1010,193"/>
+<area shape="poly" id="edge15_Node000001_Node000015" title=" " alt="" coords="1050,154,1010,160,1010,155,1045,154"/>
+<area shape="rect" id="Node000016" href="$tst__HmiService_8cpp.html#afaea3beb11c49dfd3992c5cb4124bf51" title=" " alt="" coords="858,216,911,244"/>
+<area shape="poly" id="edge18_Node000001_Node000016" title=" " alt="" coords="1131,161,1076,187,1016,208,960,221,912,229,911,224,959,216,1014,202,1074,182,1126,162"/>
+<area shape="rect" id="Node000004" href="$structHmiState.html#af15da5abd9ab9665800d9dc8cc6e7e6f" title="Check whether starting a new bolus is currently blocked by pump lockouts or any active CRITICAL alarm..." alt="" coords="517,96,706,124"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="757,111,706,113,706,108,762,110"/>
+<area shape="rect" id="Node000013" href="$tst__HmiService_8cpp.html#a5fdfc997f3cc2858c042f40f6e076951" title=" " alt="" coords="577,152,646,180"/>
+<area shape="poly" id="edge12_Node000003_Node000013" title=" " alt="" coords="796,127,754,138,646,162,645,156,753,133,790,128"/>
+<area shape="rect" id="Node000014" href="$classhmi__ui_1_1MainScreen.html#a518aab1e3a3ee9eeed554ae9dbe2d318" title=" " alt="" coords="532,5,691,50"/>
+<area shape="poly" id="edge13_Node000003_Node000014" title=" " alt="" coords="784,92,753,86,664,53,665,48,754,81,790,93"/>
+<area shape="rect" id="Node000005" href="$tst__HmiService_8cpp.html#ad2851ade7a1e324d74de55486879dc45" title=" " alt="" coords="352,210,421,238"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="539,130,519,143,504,157,496,171,487,186,471,201,447,213,422,220,421,215,445,208,468,196,483,183,491,168,500,154,516,139,534,131"/>
+<area shape="rect" id="Node000006" href="$tst__HmiService_8cpp.html#ac9305496d55e3b004bc4e6e5086c77b7" title=" " alt="" coords="352,90,421,118"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="499,108,422,107,421,102,505,107"/>
+<area shape="rect" id="Node000007" href="$tst__HmiService_8cpp.html#a42b920d8b6f80dbf1665b8d7157a6b76" title=" " alt="" coords="352,38,421,66"/>
+<area shape="poly" id="edge6_Node000004_Node000007" title=" " alt="" coords="538,93,421,63,421,58,544,92"/>
+<area shape="rect" id="Node000008" href="$classhmi__ui_1_1MainScreen.html#a51a2ddcde7ebbef06472d99f8488bd23" title=" " alt="" coords="304,141,469,186"/>
+<area shape="poly" id="edge7_Node000004_Node000008" title=" " alt="" coords="538,128,470,147,469,141,533,129"/>
+<area shape="rect" id="Node000009" href="$classhmi__ui_1_1MainScreen.html#a149f08584fcc713ecd6b09ed2f021c05" title="Refresh all labels, colors, progress bars, plot points, and action buttons from state." alt="" coords="107,60,256,105"/>
+<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="312,136,240,108,240,103,317,135"/>
+<area shape="rect" id="Node000010" href="$tst__SafetyUxVfb_8cpp.html#aaa4e3602d97d8abf1898a2df7f9ab4ce" title=" " alt="" coords="5,16,59,44"/>
+<area shape="poly" id="edge9_Node000009_Node000010" title=" " alt="" coords="99,56,60,42,58,37,103,53"/>
+<area shape="rect" id="Node000011" href="$tst__SafetyUxVfb_8cpp.html#a92e043c3a6e61f7d9fe8778c87dad34e" title=" " alt="" coords="5,68,59,96"/>
+<area shape="poly" id="edge10_Node000009_Node000011" title=" " alt="" coords="89,84,60,85,58,80,93,81"/>
+<area shape="rect" id="Node000012" href="$tst__SafetyUxVfb_8cpp.html#ad3983c076b6bd5b9666de5475bc6cf23" title=" " alt="" coords="5,120,59,148"/>
+<area shape="poly" id="edge11_Node000009_Node000012" title=" " alt="" coords="99,113,61,127,58,123,102,108"/>
+<area shape="poly" id="edge14_Node000014_Node000009" title=" " alt="" coords="514,18,414,17,359,20,305,29,261,43,222,62,220,57,259,38,303,24,358,15,414,11,519,16"/>
+<area shape="poly" id="edge17_Node000015_Node000005" title=" " alt="" coords="746,187,706,194,422,223,421,218,705,189,741,188"/>
+<area shape="poly" id="edge16_Node000015_Node000013" title=" " alt="" coords="741,168,646,169,646,164,746,168"/>
+</map>

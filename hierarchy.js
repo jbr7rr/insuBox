@@ -1,6 +1,10 @@
 var hierarchy =
 [
     [ "AidDisplayState", "structAidDisplayState.html", null ],
+    [ "AlarmMetadata", "structAlarmMetadata.html", null ],
+    [ "hmi_ui::AlarmOverlay", "classhmi__ui_1_1AlarmOverlay.html", null ],
+    [ "hmi_ui::AlarmOverlayCallbacks", "structhmi__ui_1_1AlarmOverlayCallbacks.html", null ],
+    [ "hmi_ui::AlarmOverlayContent", "structhmi__ui_1_1AlarmOverlayContent.html", null ],
     [ "BasalBucket", "structBasalBucket.html", null ],
     [ "BasalProfile", "structBasalProfile.html", null ],
     [ "BasalProfileUpdate", "structBasalProfileUpdate.html", null ],
@@ -14,10 +18,13 @@ var hierarchy =
     [ "BolusProgressUpdate", "structBolusProgressUpdate.html", null ],
     [ "HmiService::BolusProgressUpdateTask", "structHmiService_1_1BolusProgressUpdateTask.html", null ],
     [ "BolusRequest", "structBolusRequest.html", null ],
+    [ "hmi_ui::BolusScreen", "classhmi__ui_1_1BolusScreen.html", null ],
+    [ "hmi_ui::BolusScreenCallbacks", "structhmi__ui_1_1BolusScreenCallbacks.html", null ],
     [ "BtBluetoothStateChanged", "structBtBluetoothStateChanged.html", null ],
     [ "BtPassKeyConfirmRequest", "structBtPassKeyConfirmRequest.html", null ],
     [ "BtPassKeyConfirmResponse", "structBtPassKeyConfirmResponse.html", null ],
     [ "Buzzer", "classBuzzer.html", null ],
+    [ "CanceledBolusSummary", "structCanceledBolusSummary.html", null ],
     [ "CancelTempBasal", "structCancelTempBasal.html", null ],
     [ "ClockJumpAcknowledge", "structClockJumpAcknowledge.html", null ],
     [ "ClockSyncResult", "structClockSyncResult.html", null ],
@@ -38,6 +45,9 @@ var hierarchy =
     [ "gpio_callback", "structgpio__callback.html", null ],
     [ "gpio_dt_spec", "structgpio__dt__spec.html", null ],
     [ "HmiState", "structHmiState.html", null ],
+    [ "hmi_ui::HoldConfirmCallbacks", "structhmi__ui_1_1HoldConfirmCallbacks.html", null ],
+    [ "hmi_ui::HoldConfirmConfig", "structhmi__ui_1_1HoldConfirmConfig.html", null ],
+    [ "hmi_ui::HoldConfirmScreen", "classhmi__ui_1_1HoldConfirmScreen.html", null ],
     [ "IBLECallback", "classIBLECallback.html", null ],
     [ "ICallbackHolder", "classICallbackHolder.html", [
       [ "CallbackHolder< Event >", "classCallbackHolder.html", null ]
@@ -121,6 +131,7 @@ var hierarchy =
     [ "PumpTherapySnapshot", "structPumpTherapySnapshot.html", null ],
     [ "pwm_dt_spec", "structpwm__dt__spec.html", null ],
     [ "ReconciliationResult", "structReconciliationResult.html", null ],
+    [ "RejectionMessage", "structRejectionMessage.html", null ],
     [ "RequestPowerState", "structRequestPowerState.html", null ],
     [ "RequestPumpState", "structRequestPumpState.html", null ],
     [ "RetractRequest", "structRetractRequest.html", null ],
@@ -157,6 +168,7 @@ var hierarchy =
     ] ],
     [ "Tune", "structTune.html", null ],
     [ "UsbConnectionStateChanged", "structUsbConnectionStateChanged.html", null ],
+    [ "hmi_test::VfbEncoderHarness", "classhmi__test_1_1VfbEncoderHarness.html", null ],
     [ "hmi_ui::WakeKeyFilter", "classhmi__ui_1_1WakeKeyFilter.html", null ],
     [ "Watchdog", "classWatchdog.html", null ]
 ];

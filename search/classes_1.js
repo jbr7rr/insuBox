@@ -13,8 +13,10 @@ var searchData=
   ['bolusprogressupdate_10',['BolusProgressUpdate',['../structBolusProgressUpdate.html',1,'']]],
   ['bolusprogressupdatetask_11',['BolusProgressUpdateTask',['../structHmiService_1_1BolusProgressUpdateTask.html',1,'HmiService']]],
   ['bolusrequest_12',['BolusRequest',['../structBolusRequest.html',1,'']]],
-  ['btbluetoothstatechanged_13',['BtBluetoothStateChanged',['../structBtBluetoothStateChanged.html',1,'']]],
-  ['btpasskeyconfirmrequest_14',['BtPassKeyConfirmRequest',['../structBtPassKeyConfirmRequest.html',1,'']]],
-  ['btpasskeyconfirmresponse_15',['BtPassKeyConfirmResponse',['../structBtPassKeyConfirmResponse.html',1,'']]],
-  ['buzzer_16',['Buzzer',['../classBuzzer.html',1,'']]]
+  ['bolusscreen_13',['BolusScreen',['../classhmi__ui_1_1BolusScreen.html',1,'hmi_ui']]],
+  ['bolusscreencallbacks_14',['BolusScreenCallbacks',['../structhmi__ui_1_1BolusScreenCallbacks.html',1,'hmi_ui']]],
+  ['btbluetoothstatechanged_15',['BtBluetoothStateChanged',['../structBtBluetoothStateChanged.html',1,'']]],
+  ['btpasskeyconfirmrequest_16',['BtPassKeyConfirmRequest',['../structBtPassKeyConfirmRequest.html',1,'']]],
+  ['btpasskeyconfirmresponse_17',['BtPassKeyConfirmResponse',['../structBtPassKeyConfirmResponse.html',1,'']]],
+  ['buzzer_18',['Buzzer',['../classBuzzer.html',1,'']]]
 ];

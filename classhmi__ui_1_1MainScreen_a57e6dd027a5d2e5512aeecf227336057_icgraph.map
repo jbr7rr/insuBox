@@ -1,5 +1,14 @@
 <map id="hmi_ui::MainScreen::reset" name="hmi_ui::MainScreen::reset">
-<area shape="rect" id="Node000001" title="Clear internal widget pointers (call before lv_obj_clean(screen))." alt="" coords="203,5,352,50"/>
-<area shape="rect" id="Node000002" href="$classhmi__ui_1_1MainScreen.html#a000e786186379ea7f50088c447533a02" title="Build the main screen widgets on parent." alt="" coords="5,5,155,50"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="185,28,155,30,155,25,190,27"/>
+<area shape="rect" id="Node000001" title="Clear internal widget pointers (call before lv_obj_clean(screen))." alt="" coords="304,58,453,102"/>
+<area shape="rect" id="Node000002" href="$classhmi__ui_1_1MainScreen.html#a000e786186379ea7f50088c447533a02" title="Build the main screen widgets on parent." alt="" coords="107,27,256,72"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="286,66,256,64,256,58,291,66"/>
+<area shape="rect" id="Node000003" href="$tst__SafetyUxVfb_8cpp.html#aaa4e3602d97d8abf1898a2df7f9ab4ce" title=" " alt="" coords="5,9,59,36"/>
+<area shape="poly" id="edge5_Node000001_Node000003" title=" " alt="" coords="330,49,295,32,255,17,202,9,147,9,60,20,58,15,147,4,202,4,257,12,297,27,335,49"/>
+<area shape="rect" id="Node000004" href="$tst__SafetyUxVfb_8cpp.html#a92e043c3a6e61f7d9fe8778c87dad34e" title=" " alt="" coords="5,62,59,90"/>
+<area shape="poly" id="edge6_Node000001_Node000004" title=" " alt="" coords="286,85,201,89,107,87,59,82,59,77,107,81,201,83,291,84"/>
+<area shape="rect" id="Node000005" href="$tst__SafetyUxVfb_8cpp.html#ad3983c076b6bd5b9666de5475bc6cf23" title=" " alt="" coords="5,117,59,144"/>
+<area shape="poly" id="edge7_Node000001_Node000005" title=" " alt="" coords="289,96,60,129,59,124,288,90"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="89,35,60,30,58,25,93,32"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="89,67,60,74,58,69,93,64"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="127,82,60,119,58,114,124,77"/>
 </map>

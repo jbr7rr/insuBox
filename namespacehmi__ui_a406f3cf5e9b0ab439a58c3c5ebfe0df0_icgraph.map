@@ -1,5 +1,26 @@
 <map id="hmi_ui::colorCyan" name="hmi_ui::colorCyan">
-<area shape="rect" id="Node000001" title=" " alt="" coords="263,5,401,33"/>
-<area shape="rect" id="Node000002" href="$namespacehmi__ui.html#a8473cafdbfefd0551159d240f58d79ce" title=" " alt="" coords="5,5,215,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="245,19,215,22,215,17,250,19"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="575,165,714,193"/>
+<area shape="rect" id="Node000002" href="$classhmi__ui_1_1BolusScreen.html#a1853855df9a4eeb68bf4205dbc7fa709" title="Build the bolus entry screen inside parent." alt="" coords="346,62,499,107"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="594,159,477,110,477,105,599,159"/>
+<area shape="rect" id="Node000006" href="$classhmi__ui_1_1AlarmOverlay.html#aaa610e934b4bfe7fa84790178ba404f3" title=" " alt="" coords="341,157,504,202"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="557,180,505,182,504,177,563,179"/>
+<area shape="rect" id="Node000012" href="$namespacehmi__ui.html#a8473cafdbfefd0551159d240f58d79ce" title=" " alt="" coords="318,225,527,253"/>
+<area shape="poly" id="edge12_Node000001_Node000012" title=" " alt="" coords="585,197,528,216,486,227,485,222,527,211,580,199"/>
+<area shape="rect" id="Node000003" href="$tst__SafetyUxVfb_8cpp.html#ab20ca8e356ed43ab64bc63d2a84d102a" title=" " alt="" coords="162,5,215,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="329,60,216,29,215,24,333,58"/>
+<area shape="rect" id="Node000004" href="$tst__SafetyUxVfb_8cpp.html#a92e043c3a6e61f7d9fe8778c87dad34e" title=" " alt="" coords="162,57,215,85"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="328,81,216,75,215,70,333,78"/>
+<area shape="rect" id="Node000005" href="$tst__SafetyUxVfb_8cpp.html#ab454ec96737ca079f8ef9b3b15b8007e" title=" " alt="" coords="5,96,59,124"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="328,93,270,99,60,111,59,106,270,94,333,91"/>
+<area shape="rect" id="Node000007" href="$classhmi__ui_1_1AlarmOverlay.html#ac86e347a3bd0a2a6733c116432f79078" title="Display or replace the modal overlay on parent." alt="" coords="107,170,270,215"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="323,186,271,190,270,185,328,184"/>
+<area shape="poly" id="edge11_Node000007_Node000005" title=" " alt="" coords="129,164,59,126,59,121,134,161"/>
+<area shape="rect" id="Node000008" href="$tst__SafetyUxVfb_8cpp.html#ad086ffa9c0f4a1bcc81bd693878cb466" title=" " alt="" coords="5,148,59,176"/>
+<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="89,175,60,169,58,164,93,172"/>
+<area shape="rect" id="Node000009" href="$tst__SafetyUxVfb_8cpp.html#aaa4e3602d97d8abf1898a2df7f9ab4ce" title=" " alt="" coords="5,200,59,228"/>
+<area shape="poly" id="edge8_Node000007_Node000009" title=" " alt="" coords="89,208,60,213,58,208,93,204"/>
+<area shape="rect" id="Node000010" href="$tst__SafetyUxVfb_8cpp.html#a367251af6e24963ac53ade39dced6361" title=" " alt="" coords="5,252,59,280"/>
+<area shape="poly" id="edge9_Node000007_Node000010" title=" " alt="" coords="125,224,61,256,58,251,127,219"/>
+<area shape="rect" id="Node000011" href="$tst__SafetyUxVfb_8cpp.html#aeb1b53dcfc456072024a53027fc9c041" title=" " alt="" coords="5,304,59,332"/>
+<area shape="poly" id="edge10_Node000007_Node000011" title=" " alt="" coords="149,227,52,306,49,301,145,223"/>
 </map>

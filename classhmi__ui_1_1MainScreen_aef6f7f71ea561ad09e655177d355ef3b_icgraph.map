@@ -1,7 +1,13 @@
 <map id="hmi_ui::MainScreen::updateRate" name="hmi_ui::MainScreen::updateRate">
-<area shape="rect" id="Node000001" title=" " alt="" coords="409,5,558,50"/>
-<area shape="rect" id="Node000002" href="$classhmi__ui_1_1MainScreen.html#a518aab1e3a3ee9eeed554ae9dbe2d318" title=" " alt="" coords="203,5,361,50"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="391,28,362,30,361,25,396,28"/>
-<area shape="rect" id="Node000003" href="$classhmi__ui_1_1MainScreen.html#a149f08584fcc713ecd6b09ed2f021c05" title="Refresh all labels, colors, progress bars, plot points, and action buttons from state." alt="" coords="5,5,155,50"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="184,28,155,30,155,25,190,27"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="510,49,660,94"/>
+<area shape="rect" id="Node000002" href="$classhmi__ui_1_1MainScreen.html#a518aab1e3a3ee9eeed554ae9dbe2d318" title=" " alt="" coords="304,49,462,94"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="492,71,463,74,463,69,498,71"/>
+<area shape="rect" id="Node000003" href="$classhmi__ui_1_1MainScreen.html#a149f08584fcc713ecd6b09ed2f021c05" title="Refresh all labels, colors, progress bars, plot points, and action buttons from state." alt="" coords="107,49,256,94"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="286,72,256,74,256,69,291,71"/>
+<area shape="rect" id="Node000004" href="$tst__SafetyUxVfb_8cpp.html#aaa4e3602d97d8abf1898a2df7f9ab4ce" title=" " alt="" coords="5,5,59,33"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="99,45,59,31,59,26,103,42"/>
+<area shape="rect" id="Node000005" href="$tst__SafetyUxVfb_8cpp.html#a92e043c3a6e61f7d9fe8778c87dad34e" title=" " alt="" coords="5,57,59,85"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="89,73,60,74,58,69,93,70"/>
+<area shape="rect" id="Node000006" href="$tst__SafetyUxVfb_8cpp.html#ad3983c076b6bd5b9666de5475bc6cf23" title=" " alt="" coords="5,109,59,137"/>
+<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="98,100,60,117,58,111,103,98"/>
 </map>

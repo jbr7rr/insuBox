@@ -1,0 +1,36 @@
+<map id="lib/hmi/insubox/ui/AlarmOverlay.h" name="lib/hmi/insubox/ui/AlarmOverlay.h">
+<area shape="rect" id="Node000001" title=" " alt="" coords="724,5,861,50"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="568,401,633,428"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="794,48,795,186,795,265,791,291,780,315,763,336,743,354,695,383,648,402,647,397,693,378,740,350,759,332,775,312,786,290,790,264,790,186,790,52"/>
+<area shape="rect" id="Node000003" href="$AlarmPolicy_8h.html" title=" " alt="" coords="616,98,755,126"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="766,49,716,90,713,86,762,52"/>
+<area shape="rect" id="Node000014" title=" " alt="" coords="830,98,888,126"/>
+<area shape="poly" id="edge20_Node000001_Node000014" title=" " alt="" coords="810,48,841,86,836,85,809,53"/>
+<area shape="poly" id="edge3_Node000003_Node000002" title=" " alt="" coords="694,124,708,153,720,192,725,235,724,257,719,278,701,313,679,344,630,393,627,388,674,341,697,310,714,276,719,256,720,235,715,193,703,155,691,129"/>
+<area shape="rect" id="Node000004" href="$PumpServiceMessages_8h.html" title=" " alt="" coords="312,174,536,201"/>
+<area shape="poly" id="edge4_Node000003_Node000004" title=" " alt="" coords="636,127,486,172,485,167,641,125"/>
+<area shape="rect" id="Node000005" href="$IdsEnums_8h.html" title=" " alt="" coords="21,325,166,353"/>
+<area shape="poly" id="edge5_Node000004_Node000005" title=" " alt="" coords="345,203,277,223,205,252,158,283,119,316,115,312,154,278,203,247,276,218,350,201"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="190,325,248,353"/>
+<area shape="poly" id="edge8_Node000004_Node000007" title=" " alt="" coords="309,198,262,218,240,232,222,251,215,264,212,279,214,311,209,309,207,279,210,262,218,248,237,228,260,213,314,195"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="488,325,563,353"/>
+<area shape="poly" id="edge9_Node000004_Node000008" title=" " alt="" coords="427,200,435,237,452,276,470,297,492,317,487,316,466,300,447,278,430,238,424,204"/>
+<area shape="rect" id="Node000009" href="$SafetyTypes_8h.html" title=" " alt="" coords="233,249,386,277"/>
+<area shape="poly" id="edge10_Node000004_Node000009" title=" " alt="" coords="406,201,344,243,341,238,401,203"/>
+<area shape="rect" id="Node000012" href="$sfloat_8h.html" title=" " alt="" coords="462,249,563,277"/>
+<area shape="poly" id="edge17_Node000004_Node000012" title=" " alt="" coords="440,199,488,239,482,239,439,204"/>
+<area shape="rect" id="Node000013" title=" " alt="" coords="587,249,704,277"/>
+<area shape="poly" id="edge19_Node000004_Node000013" title=" " alt="" coords="464,199,594,244,589,244,464,205"/>
+<area shape="poly" id="edge6_Node000005_Node000002" title=" " alt="" coords="166,348,178,350,553,404,551,409,177,355,167,354"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="5,401,182,428"/>
+<area shape="poly" id="edge7_Node000005_Node000006" title=" " alt="" coords="95,351,96,386,91,384,92,355"/>
+<area shape="poly" id="edge14_Node000009_Node000002" title=" " alt="" coords="307,276,302,314,304,334,313,351,328,363,352,374,415,390,488,401,555,410,549,410,487,407,414,396,350,379,325,368,309,354,299,335,297,314,303,280"/>
+<area shape="poly" id="edge13_Node000009_Node000005" title=" " alt="" coords="269,280,147,322,145,317,273,276"/>
+<area shape="poly" id="edge15_Node000009_Node000007" title=" " alt="" coords="296,276,248,317,245,313,291,279"/>
+<area shape="poly" id="edge16_Node000009_Node000008" title=" " alt="" coords="348,275,476,320,471,321,348,280"/>
+<area shape="rect" id="Node000010" title=" " alt="" coords="323,325,378,353"/>
+<area shape="poly" id="edge11_Node000009_Node000010" title=" " alt="" coords="318,275,339,312,333,311,316,280"/>
+<area shape="rect" id="Node000011" title=" " alt="" coords="402,325,465,353"/>
+<area shape="poly" id="edge12_Node000009_Node000011" title=" " alt="" coords="332,275,401,317,396,317,331,280"/>
+<area shape="poly" id="edge18_Node000012_Node000002" title=" " alt="" coords="531,275,555,296,577,324,591,355,598,387,594,384,586,356,573,326,551,300,529,280"/>
+</map>

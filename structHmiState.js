@@ -1,10 +1,18 @@
 var structHmiState =
 [
+    [ "acknowledgeAnnunciation", "structHmiState.html#a759153607415d72a222ab7851b46393b", null ],
     [ "hasAnnunciation", "structHmiState.html#a1352b5b0475d3ab9bde33098a1394c58", null ],
+    [ "highestActiveAlarm", "structHmiState.html#ac1d1d464974a8d82bce06c3f1118c35a", null ],
+    [ "highestUnacknowledgedAlarm", "structHmiState.html#aea96da67b1a996b647c946f185281cf2", null ],
+    [ "isAnnunciationAcknowledged", "structHmiState.html#a22319a6877062b2a54ddabd2478551ba", null ],
+    [ "isBolusBlocked", "structHmiState.html#af15da5abd9ab9665800d9dc8cc6e7e6f", null ],
+    [ "reconcilePumpState", "structHmiState.html#a0f77d5818febda1ef93c7564d5304a9a", null ],
+    [ "unacknowledgedAlarmCount", "structHmiState.html#a1620f25cf0037c5cce311c6f8eea1bcf", null ],
     [ "updateAnnunciation", "structHmiState.html#a2e6c2ed862d01e0c29a578651c22d511", null ],
     [ "activeAnnunciationCount", "structHmiState.html#a9199392add23d6c49e2dc0394073867a", null ],
     [ "activeAnnunciations", "structHmiState.html#a80f5fabad43a283141292c852fd9005c", null ],
     [ "aid", "structHmiState.html#a3184461c1398048aa4b0df17d5971295", null ],
+    [ "annunciationAcknowledged", "structHmiState.html#ae00b64daa83dbacfd10f68021e35b2a0", null ],
     [ "battery", "structHmiState.html#ab3f4e40dad0945c819914ef76ba17098", null ],
     [ "bolusProgress", "structHmiState.html#a3162e9e5677be4c5f6d08c25038bf6a1", null ],
     [ "btConnected", "structHmiState.html#af4e6fd85d69a3cd451a854379ab3a025", null ],
@@ -14,7 +22,9 @@ var structHmiState =
     [ "hasPumpState", "structHmiState.html#aa6521e0b24efadafaa04fce1e0ed2d7e", null ],
     [ "lastBolusTimestamp", "structHmiState.html#a45d6a985c3547a6643d0e0ffb037ac36", null ],
     [ "lastBolusUnits", "structHmiState.html#a40e51ac28029a15f3dd40687daea04dd", null ],
+    [ "lastCanceledBolus", "structHmiState.html#aca784c7da50ad1dc33b83b8f3070c17a", null ],
     [ "lastRejection", "structHmiState.html#a985361832e32bc28e6d8361cdca27887", null ],
     [ "pump", "structHmiState.html#a4c761f1f84856da1ebd4c9debd3d4779", null ],
-    [ "rejectionSequence", "structHmiState.html#a1b11718927b713669afd1430a66b6355", null ]
+    [ "rejectionSequence", "structHmiState.html#a1b11718927b713669afd1430a66b6355", null ],
+    [ "systemIssueFromUsb", "structHmiState.html#aaab7e1ae51503492d4a76246d814bde7", null ]
 ];

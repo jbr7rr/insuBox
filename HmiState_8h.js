@@ -1,6 +1,7 @@
 var HmiState_8h =
 [
     [ "AidDisplayState", "structAidDisplayState.html", "structAidDisplayState" ],
+    [ "CanceledBolusSummary", "structCanceledBolusSummary.html", "structCanceledBolusSummary" ],
     [ "HmiState", "structHmiState.html", "structHmiState" ],
     [ "AidMode", "HmiState_8h.html#a72d7a0980ec2cb8dd32844a52a7fabae", [
       [ "NONE", "HmiState_8h.html#a72d7a0980ec2cb8dd32844a52a7fabaeab50339a10e1de285ac99d4c3990b8693", null ],

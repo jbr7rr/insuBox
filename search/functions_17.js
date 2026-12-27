@@ -31,5 +31,6 @@ var searchData=
   ['_7epowerservice_28',['~PowerService',['../classPowerService.html#a51f407d855538540d02905a73fdbf7c6',1,'PowerService']]],
   ['_7epumpservice_29',['~PumpService',['../classPumpService.html#acc849f4c44f4691cc4749c3f22fce054',1,'PumpService']]],
   ['_7eshellservice_30',['~ShellService',['../classShellService.html#a12298e8248c6fa6ac2b72d46cc8f5452',1,'ShellService']]],
-  ['_7evirtualhmidevice_31',['~VirtualHmiDevice',['../classVirtualHmiDevice.html#a64de91b27deebb2b32b09bd623a18ce2',1,'VirtualHmiDevice']]]
+  ['_7evfbencoderharness_31',['~VfbEncoderHarness',['../classhmi__test_1_1VfbEncoderHarness.html#a5e3cc7dcbdb9299df8d41ea90621d9cc',1,'hmi_test::VfbEncoderHarness']]],
+  ['_7evirtualhmidevice_32',['~VirtualHmiDevice',['../classVirtualHmiDevice.html#a64de91b27deebb2b32b09bd623a18ce2',1,'VirtualHmiDevice']]]
 ];

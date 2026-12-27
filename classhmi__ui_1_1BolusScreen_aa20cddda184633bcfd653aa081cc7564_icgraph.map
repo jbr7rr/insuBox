@@ -1,0 +1,5 @@
+<map id="hmi_ui::BolusScreen::spinbox" name="hmi_ui::BolusScreen::spinbox">
+<area shape="rect" id="Node000001" title="Return the underlying LVGL spinbox widget (for tests)." alt="" coords="107,5,260,50"/>
+<area shape="rect" id="Node000002" href="$tst__SafetyUxVfb_8cpp.html#ab20ca8e356ed43ab64bc63d2a84d102a" title=" " alt="" coords="5,14,59,42"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="89,29,59,30,59,25,94,27"/>
+</map>

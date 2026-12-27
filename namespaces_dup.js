@@ -10,6 +10,11 @@ var namespaces_dup =
       [ "init", "namespacebt__ids.html#af75c395ef2cf030d3e1226b5cb26b690", null ],
       [ "mInsulinDeliveryDevice", "namespacebt__ids.html#a8a103a2b8d763c1b40c81f0ab73d16ea", null ]
     ] ],
+    [ "hmi_policy", "namespacehmi__policy.html", [
+      [ "getAlarmMetadata", "namespacehmi__policy.html#a0278e7818744bc18b2d78bf4320c8d8e", null ],
+      [ "getRejectionMessage", "namespacehmi__policy.html#aab7f77c063fae1852a64b610eefbc3f8", null ]
+    ] ],
+    [ "hmi_test", "namespacehmi__test.html", "namespacehmi__test" ],
     [ "hmi_ui", "namespacehmi__ui.html", "namespacehmi__ui" ],
     [ "PosSensorMath", "namespacePosSensorMath.html", [
       [ "interpolateLUTPosition", "namespacePosSensorMath.html#a84c2f4060c1239317d4d171ab868c02b", null ],

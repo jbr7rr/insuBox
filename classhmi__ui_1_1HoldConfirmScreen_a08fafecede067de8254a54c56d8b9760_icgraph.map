@@ -1,0 +1,28 @@
+<map id="hmi_ui::HoldConfirmScreen::deleteTimer" name="hmi_ui::HoldConfirmScreen::deleteTimer">
+<area shape="rect" id="Node000001" title=" " alt="" coords="599,77,798,122"/>
+<area shape="rect" id="Node000002" href="$classhmi__ui_1_1HoldConfirmScreen.html#aa1584727f025e543b628e042e35819f3" title="Explicitly cancel an in&#45;progress hold and reset progress to 0% (e.g. on modal takeover)." alt="" coords="353,17,551,62"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="587,74,547,65,546,60,592,73"/>
+<area shape="rect" id="Node000004" href="$classhmi__ui_1_1HoldConfirmScreen.html#a22e6852f7e6ebb48a9da7a0a78e2e37d" title=" " alt="" coords="107,47,305,91"/>
+<area shape="poly" id="edge16_Node000001_Node000004" title=" " alt="" coords="582,94,306,78,305,73,586,91"/>
+<area shape="rect" id="Node000005" href="$classhmi__ui_1_1HoldConfirmScreen.html#ab494f0ee1f2f99e8b71130f2fdf848b7" title="Stop any active hold timer and clear widget pointers." alt="" coords="353,208,551,253"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="644,129,497,210,495,205,639,131"/>
+<area shape="rect" id="Node000003" href="$tst__SafetyUxVfb_8cpp.html#aeb1b53dcfc456072024a53027fc9c041" title=" " alt="" coords="5,115,59,143"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="343,15,289,10,227,9,166,17,108,37,85,53,66,74,42,116,37,114,62,71,81,49,105,32,165,12,227,4,289,5,348,13"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="335,55,307,60,304,55,340,52"/>
+<area shape="poly" id="edge14_Node000005_Node000003" title=" " alt="" coords="353,204,304,193,59,137,59,132,306,188,358,203"/>
+<area shape="rect" id="Node000006" href="$classhmi__ui_1_1HoldConfirmScreen.html#af920d473e2f2879ffcea9ac46bd6d96b" title="Build the hold&#45;to&#45;confirm screen inside parent." alt="" coords="107,268,305,313"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="340,258,301,270,299,265,345,256"/>
+<area shape="rect" id="Node000007" href="$tst__SafetyUxVfb_8cpp.html#a92e043c3a6e61f7d9fe8778c87dad34e" title=" " alt="" coords="5,195,59,223"/>
+<area shape="poly" id="edge11_Node000005_Node000007" title=" " alt="" coords="335,215,305,214,166,210,60,211,58,206,166,205,305,209,340,214"/>
+<area shape="rect" id="Node000008" href="$tst__SafetyUxVfb_8cpp.html#a61730eaba7cc7682a13eeaeb8de05727" title=" " alt="" coords="5,262,59,290"/>
+<area shape="poly" id="edge12_Node000005_Node000008" title=" " alt="" coords="335,235,226,243,107,258,61,270,58,265,106,253,225,238,340,232"/>
+<area shape="rect" id="Node000009" href="$tst__SafetyUxVfb_8cpp.html#a92685e8219c71c6f4a0309adab82a704" title=" " alt="" coords="5,315,59,343"/>
+<area shape="poly" id="edge13_Node000005_Node000009" title=" " alt="" coords="417,262,366,300,337,316,306,328,237,341,168,344,106,341,59,336,59,331,106,336,168,339,237,336,304,323,334,311,363,295,412,264"/>
+<area shape="rect" id="Node000010" href="$tst__SafetyUxVfb_8cpp.html#ab454ec96737ca079f8ef9b3b15b8007e" title=" " alt="" coords="5,370,59,398"/>
+<area shape="poly" id="edge15_Node000005_Node000010" title=" " alt="" coords="422,263,371,311,339,333,306,350,239,372,169,383,107,387,59,388,59,382,107,382,169,378,237,366,304,345,337,328,367,307,417,265"/>
+<area shape="poly" id="edge9_Node000006_Node000003" title=" " alt="" coords="167,259,47,146,49,141,172,256"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="140,263,59,224,59,219,145,259"/>
+<area shape="poly" id="edge7_Node000006_Node000008" title=" " alt="" coords="89,282,60,280,58,275,94,279"/>
+<area shape="poly" id="edge8_Node000006_Node000009" title=" " alt="" coords="90,318,60,326,58,321,93,314"/>
+<area shape="poly" id="edge10_Node000006_Node000010" title=" " alt="" coords="150,323,60,372,58,367,148,318"/>
+</map>

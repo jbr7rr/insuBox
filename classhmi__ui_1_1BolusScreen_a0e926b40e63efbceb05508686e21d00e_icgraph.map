@@ -1,0 +1,14 @@
+<map id="hmi_ui::BolusScreen::reset" name="hmi_ui::BolusScreen::reset">
+<area shape="rect" id="Node000001" title="Clear internal widget pointers before the parent screen is cleaned." alt="" coords="308,58,461,102"/>
+<area shape="rect" id="Node000002" href="$classhmi__ui_1_1BolusScreen.html#a1853855df9a4eeb68bf4205dbc7fa709" title="Build the bolus entry screen inside parent." alt="" coords="107,27,260,72"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="290,66,260,64,260,58,295,66"/>
+<area shape="rect" id="Node000003" href="$tst__SafetyUxVfb_8cpp.html#ab20ca8e356ed43ab64bc63d2a84d102a" title=" " alt="" coords="5,9,59,37"/>
+<area shape="poly" id="edge5_Node000001_Node000003" title=" " alt="" coords="336,50,300,32,259,17,205,9,149,9,60,20,58,15,149,4,205,4,261,12,302,27,341,50"/>
+<area shape="rect" id="Node000004" href="$tst__SafetyUxVfb_8cpp.html#a92e043c3a6e61f7d9fe8778c87dad34e" title=" " alt="" coords="5,62,59,90"/>
+<area shape="poly" id="edge6_Node000001_Node000004" title=" " alt="" coords="290,85,202,89,107,87,59,82,59,77,107,81,202,84,295,84"/>
+<area shape="rect" id="Node000005" href="$tst__SafetyUxVfb_8cpp.html#ab454ec96737ca079f8ef9b3b15b8007e" title=" " alt="" coords="5,117,59,145"/>
+<area shape="poly" id="edge7_Node000001_Node000005" title=" " alt="" coords="293,96,60,130,59,124,292,91"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="89,35,60,30,58,25,93,32"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="89,67,60,74,58,69,93,64"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="128,82,60,119,58,114,126,77"/>
+</map>

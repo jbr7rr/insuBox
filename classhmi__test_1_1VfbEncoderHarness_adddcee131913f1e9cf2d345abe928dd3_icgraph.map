@@ -1,0 +1,14 @@
+<map id="hmi_test::VfbEncoderHarness::step" name="hmi_test::VfbEncoderHarness::step">
+<area shape="rect" id="Node000001" title="Inject encoder rotation steps (+1 = DOWN/next, &#45;1 = UP/prev)." alt="" coords="368,75,581,119"/>
+<area shape="rect" id="Node000002" href="$classhmi__test_1_1VfbEncoderHarness.html#af7aca9aa707db8d8cea7237eb9f49515" title="Press physical DOWN button (LV_KEY_RIGHT in DTS: next item in menus, decrement in edit mode)." alt="" coords="107,5,320,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="370,70,300,53,300,48,375,70"/>
+<area shape="rect" id="Node000004" href="$classhmi__test_1_1VfbEncoderHarness.html#ae1c68319be5d96972445b3ebb0905cc1" title="Press physical UP button (LV_KEY_LEFT in DTS: previous item in menus, increment in edit mode)." alt="" coords="107,75,320,119"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="350,97,321,100,320,94,355,97"/>
+<area shape="rect" id="Node000006" href="$tst__SafetyUxVfb_8cpp.html#a367251af6e24963ac53ade39dced6361" title=" " alt="" coords="187,143,240,171"/>
+<area shape="poly" id="edge6_Node000001_Node000006" title=" " alt="" coords="362,123,241,154,240,148,357,124"/>
+<area shape="rect" id="Node000003" href="$tst__SafetyUxVfb_8cpp.html#a92e043c3a6e61f7d9fe8778c87dad34e" title=" " alt="" coords="5,23,59,51"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="89,36,60,38,58,33,93,32"/>
+<area shape="poly" id="edge4_Node000004_Node000003" title=" " alt="" coords="125,70,106,65,59,49,59,43,108,60,130,68"/>
+<area shape="rect" id="Node000005" href="$tst__SafetyUxVfb_8cpp.html#ad3983c076b6bd5b9666de5475bc6cf23" title=" " alt="" coords="5,83,59,111"/>
+<area shape="poly" id="edge5_Node000004_Node000005" title=" " alt="" coords="89,99,60,100,58,94,93,95"/>
+</map>

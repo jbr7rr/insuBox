@@ -1,0 +1,22 @@
+<map id="hmi_test::VfbEncoderHarness::pressEnter" name="hmi_test::VfbEncoderHarness::pressEnter">
+<area shape="rect" id="Node000001" title="Press and hold ENTER without releasing yet." alt="" coords="368,92,581,136"/>
+<area shape="rect" id="Node000002" href="$classhmi__test_1_1VfbEncoderHarness.html#ada6785a7cbefeccd0380f6717b315785" title="Perform a short ENTER click (press, 30 ms, release)." alt="" coords="107,126,320,171"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="350,131,321,137,320,132,355,129"/>
+<area shape="rect" id="Node000004" href="$tst__SafetyUxVfb_8cpp.html#a92e043c3a6e61f7d9fe8778c87dad34e" title=" " alt="" coords="5,5,59,33"/>
+<area shape="poly" id="edge10_Node000001_Node000004" title=" " alt="" coords="417,84,371,65,319,47,246,33,173,25,60,21,58,16,174,19,247,27,321,42,373,60,422,84"/>
+<area shape="rect" id="Node000007" href="$tst__SafetyUxVfb_8cpp.html#aeb1b53dcfc456072024a53027fc9c041" title=" " alt="" coords="5,265,59,293"/>
+<area shape="poly" id="edge11_Node000001_Node000007" title=" " alt="" coords="415,142,321,186,174,238,60,274,58,269,172,233,319,181,410,144"/>
+<area shape="rect" id="Node000009" href="$classhmi__test_1_1VfbEncoderHarness.html#a6d5d877b572448c7d79f66815e8428dd" title="Perform an ENTER long&#45;press (e.g. to exit spinbox edit mode)." alt="" coords="107,57,320,102"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="350,98,321,96,320,91,355,97"/>
+<area shape="rect" id="Node000003" href="$tst__SafetyUxVfb_8cpp.html#aaa4e3602d97d8abf1898a2df7f9ab4ce" title=" " alt="" coords="5,57,59,85"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="119,121,106,116,56,88,55,83,108,111,124,119"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="111,119,105,116,88,100,78,84,70,67,57,47,48,36,47,31,61,44,74,64,83,81,92,96,108,112,116,118"/>
+<area shape="rect" id="Node000005" href="$tst__SafetyUxVfb_8cpp.html#a367251af6e24963ac53ade39dced6361" title=" " alt="" coords="5,109,59,137"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="89,133,60,129,58,124,93,130"/>
+<area shape="rect" id="Node000006" href="$tst__SafetyUxVfb_8cpp.html#ad3983c076b6bd5b9666de5475bc6cf23" title=" " alt="" coords="5,161,59,189"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="89,168,60,174,58,169,93,165"/>
+<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="170,179,108,227,54,267,51,263,105,222,165,182"/>
+<area shape="rect" id="Node000008" href="$tst__SafetyUxVfb_8cpp.html#a75ad889e80cb1bcccc971f0fac3d2537" title=" " alt="" coords="5,213,59,241"/>
+<area shape="poly" id="edge7_Node000002_Node000008" title=" " alt="" coords="145,180,60,218,58,214,146,175"/>
+<area shape="poly" id="edge9_Node000009_Node000004" title=" " alt="" coords="127,53,60,30,59,25,132,50"/>
+</map>

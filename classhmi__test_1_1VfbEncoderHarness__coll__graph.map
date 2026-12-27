@@ -1,0 +1,5 @@
+<map id="hmi_test::VfbEncoderHarness" name="hmi_test::VfbEncoderHarness">
+<area shape="rect" id="Node000001" title="Reusable headless LV_INDEV_TYPE_ENCODER driver for VFB click&#45;through tests." alt="" coords="5,106,219,134"/>
+<area shape="rect" id="Node000002" href="$classhmi__ui_1_1WakeKeyFilter.html" title="Intercepts keypad/encoder wake presses (Left, Right, Enter) before LVGL processes navigation or click..." alt="" coords="29,5,195,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="114,47,115,106,109,105,110,50"/>
+</map>

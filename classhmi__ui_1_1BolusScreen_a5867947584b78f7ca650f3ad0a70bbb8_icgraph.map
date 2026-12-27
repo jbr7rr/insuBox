@@ -1,0 +1,5 @@
+<map id="hmi_ui::BolusScreen::isLimitWarningVisible" name="hmi_ui::BolusScreen::isLimitWarningVisible">
+<area shape="rect" id="Node000001" title="Return whether the near&#45;limit warning label below the entry is currently visible." alt="" coords="107,5,277,50"/>
+<area shape="rect" id="Node000002" href="$tst__SafetyUxVfb_8cpp.html#ab20ca8e356ed43ab64bc63d2a84d102a" title=" " alt="" coords="5,14,59,42"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="89,29,59,30,59,25,94,27"/>
+</map>

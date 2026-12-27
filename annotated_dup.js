@@ -1,6 +1,17 @@
 var annotated_dup =
 [
+    [ "hmi_test", "namespacehmi__test.html", [
+      [ "VfbEncoderHarness", "classhmi__test_1_1VfbEncoderHarness.html", "classhmi__test_1_1VfbEncoderHarness" ]
+    ] ],
     [ "hmi_ui", "namespacehmi__ui.html", [
+      [ "AlarmOverlayContent", "structhmi__ui_1_1AlarmOverlayContent.html", "structhmi__ui_1_1AlarmOverlayContent" ],
+      [ "AlarmOverlayCallbacks", "structhmi__ui_1_1AlarmOverlayCallbacks.html", "structhmi__ui_1_1AlarmOverlayCallbacks" ],
+      [ "AlarmOverlay", "classhmi__ui_1_1AlarmOverlay.html", "classhmi__ui_1_1AlarmOverlay" ],
+      [ "BolusScreenCallbacks", "structhmi__ui_1_1BolusScreenCallbacks.html", "structhmi__ui_1_1BolusScreenCallbacks" ],
+      [ "BolusScreen", "classhmi__ui_1_1BolusScreen.html", "classhmi__ui_1_1BolusScreen" ],
+      [ "HoldConfirmConfig", "structhmi__ui_1_1HoldConfirmConfig.html", "structhmi__ui_1_1HoldConfirmConfig" ],
+      [ "HoldConfirmCallbacks", "structhmi__ui_1_1HoldConfirmCallbacks.html", "structhmi__ui_1_1HoldConfirmCallbacks" ],
+      [ "HoldConfirmScreen", "classhmi__ui_1_1HoldConfirmScreen.html", "classhmi__ui_1_1HoldConfirmScreen" ],
       [ "MainScreenCallbacks", "structhmi__ui_1_1MainScreenCallbacks.html", "structhmi__ui_1_1MainScreenCallbacks" ],
       [ "MainScreen", "classhmi__ui_1_1MainScreen.html", "classhmi__ui_1_1MainScreen" ],
       [ "WakeKeyFilter", "classhmi__ui_1_1WakeKeyFilter.html", "classhmi__ui_1_1WakeKeyFilter" ]
@@ -10,6 +21,7 @@ var annotated_dup =
       [ "lock_guard", "classutils_1_1lock__guard.html", "classutils_1_1lock__guard" ]
     ] ],
     [ "AidDisplayState", "structAidDisplayState.html", "structAidDisplayState" ],
+    [ "AlarmMetadata", "structAlarmMetadata.html", "structAlarmMetadata" ],
     [ "BasalBucket", "structBasalBucket.html", "structBasalBucket" ],
     [ "BasalProfile", "structBasalProfile.html", "structBasalProfile" ],
     [ "BasalProfileUpdate", "structBasalProfileUpdate.html", "structBasalProfileUpdate" ],
@@ -26,6 +38,7 @@ var annotated_dup =
     [ "BtPassKeyConfirmResponse", "structBtPassKeyConfirmResponse.html", "structBtPassKeyConfirmResponse" ],
     [ "Buzzer", "classBuzzer.html", "classBuzzer" ],
     [ "CallbackHolder", "classCallbackHolder.html", "classCallbackHolder" ],
+    [ "CanceledBolusSummary", "structCanceledBolusSummary.html", "structCanceledBolusSummary" ],
     [ "CancelTempBasal", "structCancelTempBasal.html", null ],
     [ "ClockJumpAcknowledge", "structClockJumpAcknowledge.html", null ],
     [ "ClockSyncResult", "structClockSyncResult.html", "structClockSyncResult" ],
@@ -95,6 +108,7 @@ var annotated_dup =
     [ "PumpTherapySnapshot", "structPumpTherapySnapshot.html", "structPumpTherapySnapshot" ],
     [ "pwm_dt_spec", "structpwm__dt__spec.html", "structpwm__dt__spec" ],
     [ "ReconciliationResult", "structReconciliationResult.html", "structReconciliationResult" ],
+    [ "RejectionMessage", "structRejectionMessage.html", "structRejectionMessage" ],
     [ "RequestPowerState", "structRequestPowerState.html", null ],
     [ "RequestPumpState", "structRequestPumpState.html", null ],
     [ "RetractRequest", "structRetractRequest.html", null ],

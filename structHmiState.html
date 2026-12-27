@@ -101,23 +101,25 @@ Collaboration diagram for HmiState:</div>
 <div class="dyncontent">
 <div class="center"><img src="structHmiState__coll__graph.png" border="0" usemap="#aHmiState_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="aHmiState_coll__map" id="aHmiState_coll__map">
-<area shape="rect" title="Coherent, thread&#45;safe HMI view&#45;model snapshot pushed from HmiService to IHmiDevice." alt="" coords="583,173,665,201"/>
-<area shape="rect" href="structPumpTherapySnapshot.html" title=" " alt="" coords="265,61,436,89"/>
-<area shape="poly" title=" " alt="" coords="451,76,507,87,560,109,579,123,595,139,618,174,612,172,591,143,575,127,558,113,506,92,452,81"/>
+<area shape="rect" title="Coherent, thread&#45;safe HMI view&#45;model snapshot pushed from HmiService to IHmiDevice." alt="" coords="621,201,703,229"/>
+<area shape="rect" href="structPumpTherapySnapshot.html" title=" " alt="" coords="269,61,440,89"/>
+<area shape="poly" title=" " alt="" coords="456,66,492,68,529,75,565,86,599,104,622,125,640,152,659,202,655,200,635,154,618,129,595,108,563,91,528,80,492,74,457,71"/>
 <area shape="rect" href="structTempBasalRate.html" title=" " alt="" coords="5,5,128,33"/>
-<area shape="poly" title=" " alt="" coords="142,28,241,46,296,60,291,62,240,51,144,33"/>
+<area shape="poly" title=" " alt="" coords="142,28,241,46,298,60,293,62,240,51,144,33"/>
 <area shape="rect" href="structBasalProfile.html" title=" " alt="" coords="17,61,116,89"/>
-<area shape="poly" title=" " alt="" coords="130,73,266,73,263,77,132,78"/>
+<area shape="poly" title=" " alt="" coords="130,73,271,73,267,77,132,78"/>
 <area shape="rect" href="structSafetyLimits.html" title=" " alt="" coords="15,117,118,145"/>
-<area shape="poly" title=" " alt="" coords="133,121,240,103,305,88,300,91,241,108,135,126"/>
-<area shape="rect" href="structBatteryStatus.html" title=" " alt="" coords="295,117,406,145"/>
-<area shape="poly" title=" " alt="" coords="421,134,489,143,560,158,596,173,590,173,558,163,488,148,421,139"/>
-<area shape="rect" href="structBolusProgressUpdate.html" title=" " alt="" coords="270,173,430,201"/>
-<area shape="poly" title=" " alt="" coords="445,185,585,187,580,188,446,190"/>
-<area shape="rect" href="structSafetyRejectionEvent.html" title=" " alt="" coords="270,229,431,257"/>
-<area shape="poly" title=" " alt="" coords="446,235,502,228,558,215,595,202,600,201,560,220,503,233,447,240"/>
-<area shape="rect" href="structAidDisplayState.html" title="Phase 4 CGM/AID display view&#45;model rendered on the main screen when active." alt="" coords="288,285,413,313"/>
-<area shape="poly" title=" " alt="" coords="429,298,494,289,527,279,558,265,576,251,592,233,614,202,618,200,596,237,580,255,560,269,529,284,495,294,429,303"/>
+<area shape="poly" title=" " alt="" coords="132,121,240,103,307,88,303,91,241,108,135,126"/>
+<area shape="rect" href="structBatteryStatus.html" title=" " alt="" coords="300,117,410,145"/>
+<area shape="poly" title=" " alt="" coords="425,130,509,140,555,150,598,165,626,181,649,201,644,201,623,185,596,170,553,155,509,145,425,135"/>
+<area shape="rect" href="structBolusProgressUpdate.html" title=" " alt="" coords="275,173,435,201"/>
+<area shape="poly" title=" " alt="" coords="450,193,623,211,618,212,451,198"/>
+<area shape="rect" href="structCanceledBolusSummary.html" title="Summary of the most recently stopped/partially&#45;delivered user bolus." alt="" coords="265,229,445,257"/>
+<area shape="poly" title=" " alt="" coords="461,246,528,244,596,236,626,230,631,229,598,241,529,250,461,252"/>
+<area shape="rect" href="structSafetyRejectionEvent.html" title=" " alt="" coords="274,285,436,313"/>
+<area shape="poly" title=" " alt="" coords="451,303,524,297,561,289,596,276,627,254,649,230,654,228,631,258,598,281,562,294,525,303,452,309"/>
+<area shape="rect" href="structAidDisplayState.html" title="Phase 4 CGM/AID display view&#45;model rendered on the main screen when active." alt="" coords="292,341,418,369"/>
+<area shape="poly" title=" " alt="" coords="433,364,473,366,516,362,557,352,595,334,620,311,637,282,656,231,660,228,642,284,624,314,599,338,559,357,516,368,473,371,433,370"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
@@ -125,6 +127,20 @@ Collaboration diagram for HmiState:</div>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a1352b5b0475d3ab9bde33098a1394c58" id="r_a1352b5b0475d3ab9bde33098a1394c58"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1352b5b0475d3ab9bde33098a1394c58">hasAnnunciation</a> (<a class="el" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a> type) const</td></tr>
 <tr class="memdesc:a1352b5b0475d3ab9bde33098a1394c58"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether a given annunciation is currently active.  <br /></td></tr>
+<tr class="memitem:a22319a6877062b2a54ddabd2478551ba" id="r_a22319a6877062b2a54ddabd2478551ba"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a22319a6877062b2a54ddabd2478551ba">isAnnunciationAcknowledged</a> (<a class="el" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a> type) const</td></tr>
+<tr class="memdesc:a22319a6877062b2a54ddabd2478551ba"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether an active annunciation has been acknowledged on the HMI.  <br /></td></tr>
+<tr class="memitem:a759153607415d72a222ab7851b46393b" id="r_a759153607415d72a222ab7851b46393b"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a759153607415d72a222ab7851b46393b">acknowledgeAnnunciation</a> (<a class="el" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a> type)</td></tr>
+<tr class="memdesc:a759153607415d72a222ab7851b46393b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Acknowledge an active annunciation on the HMI (clearing one-shot notices, silencing persistent faults).  <br /></td></tr>
+<tr class="memitem:a1620f25cf0037c5cce311c6f8eea1bcf" id="r_a1620f25cf0037c5cce311c6f8eea1bcf"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1620f25cf0037c5cce311c6f8eea1bcf">unacknowledgedAlarmCount</a> () const</td></tr>
+<tr class="memdesc:a1620f25cf0037c5cce311c6f8eea1bcf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Count how many active annunciations are not yet acknowledged.  <br /></td></tr>
+<tr class="memitem:aea96da67b1a996b647c946f185281cf2" id="r_aea96da67b1a996b647c946f185281cf2"><td class="memItemLeft" align="right" valign="top">std::optional&lt; <a class="el" href="structAlarmMetadata.html">AlarmMetadata</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aea96da67b1a996b647c946f185281cf2">highestUnacknowledgedAlarm</a> () const</td></tr>
+<tr class="memdesc:aea96da67b1a996b647c946f185281cf2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return metadata for the highest-priority unacknowledged active annunciation.  <br /></td></tr>
+<tr class="memitem:ac1d1d464974a8d82bce06c3f1118c35a" id="r_ac1d1d464974a8d82bce06c3f1118c35a"><td class="memItemLeft" align="right" valign="top">std::optional&lt; <a class="el" href="structAlarmMetadata.html">AlarmMetadata</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac1d1d464974a8d82bce06c3f1118c35a">highestActiveAlarm</a> () const</td></tr>
+<tr class="memdesc:ac1d1d464974a8d82bce06c3f1118c35a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return metadata for the highest-priority active annunciation (acknowledged or not).  <br /></td></tr>
+<tr class="memitem:af15da5abd9ab9665800d9dc8cc6e7e6f" id="r_af15da5abd9ab9665800d9dc8cc6e7e6f"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af15da5abd9ab9665800d9dc8cc6e7e6f">isBolusBlocked</a> () const</td></tr>
+<tr class="memdesc:af15da5abd9ab9665800d9dc8cc6e7e6f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether starting a new bolus is currently blocked by pump lockouts or any active CRITICAL alarm.  <br /></td></tr>
+<tr class="memitem:a0f77d5818febda1ef93c7564d5304a9a" id="r_a0f77d5818febda1ef93c7564d5304a9a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0f77d5818febda1ef93c7564d5304a9a">reconcilePumpState</a> ()</td></tr>
+<tr class="memdesc:a0f77d5818febda1ef93c7564d5304a9a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clear condition-based annunciations whose underlying pump state has recovered.  <br /></td></tr>
 <tr class="memitem:a2e6c2ed862d01e0c29a578651c22d511" id="r_a2e6c2ed862d01e0c29a578651c22d511"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2e6c2ed862d01e0c29a578651c22d511">updateAnnunciation</a> (<a class="el" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a> type, bool cancel)</td></tr>
 <tr class="memdesc:a2e6c2ed862d01e0c29a578651c22d511"><td class="mdescLeft">&#160;</td><td class="mdescRight">Record or clear an active annunciation in the fixed-size list.  <br /></td></tr>
 </table><table class="memberdecls">
@@ -139,9 +155,12 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:af7cc63e3ca240b466b5f40d83bfe3c5e" id="r_af7cc63e3ca240b466b5f40d83bfe3c5e"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af7cc63e3ca240b466b5f40d83bfe3c5e">hasLastBolus</a> {false}</td></tr>
 <tr class="memitem:a40e51ac28029a15f3dd40687daea04dd" id="r_a40e51ac28029a15f3dd40687daea04dd"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a40e51ac28029a15f3dd40687daea04dd">lastBolusUnits</a> {0.0f}</td></tr>
 <tr class="memitem:a45d6a985c3547a6643d0e0ffb037ac36" id="r_a45d6a985c3547a6643d0e0ffb037ac36"><td class="memItemLeft" align="right" valign="top">time_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a45d6a985c3547a6643d0e0ffb037ac36">lastBolusTimestamp</a> {0}</td></tr>
+<tr class="memitem:aca784c7da50ad1dc33b83b8f3070c17a" id="r_aca784c7da50ad1dc33b83b8f3070c17a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structCanceledBolusSummary.html">CanceledBolusSummary</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aca784c7da50ad1dc33b83b8f3070c17a">lastCanceledBolus</a> {}</td></tr>
 <tr class="memitem:af4e6fd85d69a3cd451a854379ab3a025" id="r_af4e6fd85d69a3cd451a854379ab3a025"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af4e6fd85d69a3cd451a854379ab3a025">btConnected</a> {false}</td></tr>
 <tr class="memitem:a80f5fabad43a283141292c852fd9005c" id="r_a80f5fabad43a283141292c852fd9005c"><td class="memItemLeft" align="right" valign="top">std::array&lt; <a class="el" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a>, <a class="el" href="#a93b9fc1ae042b7665fbf7be14293a851">MAX_ACTIVE_ANNUNCIATIONS</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a80f5fabad43a283141292c852fd9005c">activeAnnunciations</a> {}</td></tr>
+<tr class="memitem:ae00b64daa83dbacfd10f68021e35b2a0" id="r_ae00b64daa83dbacfd10f68021e35b2a0"><td class="memItemLeft" align="right" valign="top">std::array&lt; bool, <a class="el" href="#a93b9fc1ae042b7665fbf7be14293a851">MAX_ACTIVE_ANNUNCIATIONS</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae00b64daa83dbacfd10f68021e35b2a0">annunciationAcknowledged</a> {}</td></tr>
 <tr class="memitem:a9199392add23d6c49e2dc0394073867a" id="r_a9199392add23d6c49e2dc0394073867a"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9199392add23d6c49e2dc0394073867a">activeAnnunciationCount</a> {0U}</td></tr>
+<tr class="memitem:aaab7e1ae51503492d4a76246d814bde7" id="r_aaab7e1ae51503492d4a76246d814bde7"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaab7e1ae51503492d4a76246d814bde7">systemIssueFromUsb</a> {false}</td></tr>
 <tr class="memitem:a985361832e32bc28e6d8361cdca27887" id="r_a985361832e32bc28e6d8361cdca27887"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structSafetyRejectionEvent.html">SafetyRejectionEvent</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a985361832e32bc28e6d8361cdca27887">lastRejection</a> {}</td></tr>
 <tr class="memitem:a1b11718927b713669afd1430a66b6355" id="r_a1b11718927b713669afd1430a66b6355"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1b11718927b713669afd1430a66b6355">rejectionSequence</a> {0U}</td></tr>
 <tr class="memitem:a3184461c1398048aa4b0df17d5971295" id="r_a3184461c1398048aa4b0df17d5971295"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structAidDisplayState.html">AidDisplayState</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3184461c1398048aa4b0df17d5971295">aid</a> {}</td></tr>
@@ -153,6 +172,40 @@ Static Public Attributes</h2></td></tr>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Coherent, thread-safe HMI view-model snapshot pushed from <span class="tt"><a class="el" href="classHmiService.html" title="Service managing display and keypad HMI interactions via EventDispatcher.">HmiService</a></span> to <span class="tt"><a class="el" href="classIHmiDevice.html">IHmiDevice</a></span>. </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a759153607415d72a222ab7851b46393b" name="a759153607415d72a222ab7851b46393b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a759153607415d72a222ab7851b46393b">&#9670;&#160;</a></span>acknowledgeAnnunciation()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool HmiState::acknowledgeAnnunciation </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a></td>          <td class="paramname"><span class="paramname"><em>type</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Acknowledge an active annunciation on the HMI (clearing one-shot notices, silencing persistent faults). </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">type</td><td>Annunciation type to acknowledge. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>True if found and updated, false if not active. </dd></dl>
+
+</div>
+</div>
 <a id="a1352b5b0475d3ab9bde33098a1394c58" name="a1352b5b0475d3ab9bde33098a1394c58"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a1352b5b0475d3ab9bde33098a1394c58">&#9670;&#160;</a></span>hasAnnunciation()</h2>
 
@@ -189,11 +242,288 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="structHmiState_a1352b5b0475d3ab9bde33098a1394c58_icgraph.png" border="0" usemap="#astructHmiState_a1352b5b0475d3ab9bde33098a1394c58_icgraph" loading="lazy" alt=""/></div>
 <map name="astructHmiState_a1352b5b0475d3ab9bde33098a1394c58_icgraph" id="astructHmiState_a1352b5b0475d3ab9bde33098a1394c58_icgraph">
-<area shape="rect" title="Check whether a given annunciation is currently active." alt="" coords="274,32,472,60"/>
-<area shape="rect" href="tst__HmiService_8cpp.html#a4dd58f5e876d0e04c692f7a59df8a89a" title=" " alt="" coords="81,5,150,33"/>
-<area shape="poly" title=" " alt="" coords="256,35,150,25,150,20,260,33"/>
-<area shape="rect" href="structHmiState.html#a2e6c2ed862d01e0c29a578651c22d511" title="Record or clear an active annunciation in the fixed&#45;size list." alt="" coords="5,57,226,85"/>
-<area shape="poly" title=" " alt="" coords="255,57,226,63,226,58,261,57"/>
+<area shape="rect" title="Check whether a given annunciation is currently active." alt="" coords="583,136,781,164"/>
+<area shape="rect" href="tst__HmiService_8cpp.html#a5fdfc997f3cc2858c042f40f6e076951" title=" " alt="" coords="391,5,459,33"/>
+<area shape="poly" title=" " alt="" coords="651,125,599,87,534,48,496,35,460,27,459,21,497,30,536,43,602,82,656,126"/>
+<area shape="rect" href="tst__HmiService_8cpp.html#a4dd58f5e876d0e04c692f7a59df8a89a" title=" " alt="" coords="391,57,459,85"/>
+<area shape="poly" title=" " alt="" coords="627,131,534,100,459,81,459,76,536,95,632,130"/>
+<area shape="rect" href="tst__HmiService_8cpp.html#ad2851ade7a1e324d74de55486879dc45" title=" " alt="" coords="391,109,459,137"/>
+<area shape="poly" title=" " alt="" coords="565,139,460,129,459,124,570,137"/>
+<area shape="rect" href="tst__HmiService_8cpp.html#ac9305496d55e3b004bc4e6e5086c77b7" title=" " alt="" coords="391,161,459,189"/>
+<area shape="poly" title=" " alt="" coords="565,162,460,174,459,169,570,160"/>
+<area shape="rect" href="tst__HmiService_8cpp.html#a42b920d8b6f80dbf1665b8d7157a6b76" title=" " alt="" coords="391,213,459,241"/>
+<area shape="poly" title=" " alt="" coords="631,169,536,203,460,222,459,217,534,198,626,170"/>
+<area shape="rect" href="structHmiState.html#a2e6c2ed862d01e0c29a578651c22d511" title="Record or clear an active annunciation in the fixed&#45;size list." alt="" coords="315,265,535,293"/>
+<area shape="poly" title=" " alt="" coords="656,173,602,216,536,255,502,267,500,262,534,250,599,212,651,175"/>
+<area shape="rect" href="structHmiState.html#a759153607415d72a222ab7851b46393b" title="Acknowledge an active annunciation on the HMI (clearing one&#45;shot notices, silencing persistent faults..." alt="" coords="5,213,267,241"/>
+<area shape="poly" title=" " alt="" coords="327,263,217,244,217,239,332,261"/>
+<area shape="rect" href="structHmiState.html#a0f77d5818febda1ef93c7564d5304a9a" title="Clear condition&#45;based annunciations whose underlying pump state has recovered." alt="" coords="26,265,246,293"/>
+<area shape="poly" title=" " alt="" coords="296,280,247,282,246,277,302,279"/>
+<area shape="rect" href="tst__SafetyUxVfb_8cpp.html#ad3983c076b6bd5b9666de5475bc6cf23" title=" " alt="" coords="109,317,163,345"/>
+<area shape="poly" title=" " alt="" coords="330,299,163,329,162,324,327,294"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="ac1d1d464974a8d82bce06c3f1118c35a" name="ac1d1d464974a8d82bce06c3f1118c35a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac1d1d464974a8d82bce06c3f1118c35a">&#9670;&#160;</a></span>highestActiveAlarm()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::optional&lt; <a class="el" href="structAlarmMetadata.html">AlarmMetadata</a> &gt; HmiState::highestActiveAlarm </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Return metadata for the highest-priority active annunciation (acknowledged or not). </p>
+<dl class="section return"><dt>Returns</dt><dd>Highest-priority active alarm metadata, or <span class="tt">std::nullopt</span> if none. </dd></dl>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="structHmiState_ac1d1d464974a8d82bce06c3f1118c35a_icgraph.png" border="0" usemap="#astructHmiState_ac1d1d464974a8d82bce06c3f1118c35a_icgraph" loading="lazy" alt=""/></div>
+<map name="astructHmiState_ac1d1d464974a8d82bce06c3f1118c35a_icgraph" id="astructHmiState_ac1d1d464974a8d82bce06c3f1118c35a_icgraph">
+<area shape="rect" title="Return metadata for the highest&#45;priority active annunciation (acknowledged or not)." alt="" coords="754,163,972,190"/>
+<area shape="rect" href="structHmiState.html#af15da5abd9ab9665800d9dc8cc6e7e6f" title="Check whether starting a new bolus is currently blocked by pump lockouts or any active CRITICAL alarm..." alt="" coords="517,109,706,137"/>
+<area shape="poly" title=" " alt="" coords="777,159,680,140,680,135,782,159"/>
+<area shape="rect" href="tst__HmiService_8cpp.html#a5fdfc997f3cc2858c042f40f6e076951" title=" " alt="" coords="577,163,646,190"/>
+<area shape="poly" title=" " alt="" coords="735,177,646,179,646,174,741,176"/>
+<area shape="rect" href="classhmi__ui_1_1MainScreen.html#a518aab1e3a3ee9eeed554ae9dbe2d318" title=" " alt="" coords="532,218,691,263"/>
+<area shape="poly" title=" " alt="" coords="794,194,692,223,691,218,788,195"/>
+<area shape="rect" href="tst__HmiService_8cpp.html#ad2851ade7a1e324d74de55486879dc45" title=" " alt="" coords="352,5,421,33"/>
+<area shape="poly" title=" " alt="" coords="572,101,524,76,468,48,421,31,421,26,470,43,527,71,577,101"/>
+<area shape="rect" href="tst__HmiService_8cpp.html#ac9305496d55e3b004bc4e6e5086c77b7" title=" " alt="" coords="352,57,421,85"/>
+<area shape="poly" title=" " alt="" coords="531,106,421,82,421,76,536,105"/>
+<area shape="rect" href="tst__HmiService_8cpp.html#a42b920d8b6f80dbf1665b8d7157a6b76" title=" " alt="" coords="352,109,421,137"/>
+<area shape="poly" title=" " alt="" coords="499,124,422,126,421,121,505,123"/>
+<area shape="rect" href="classhmi__ui_1_1MainScreen.html#a51a2ddcde7ebbef06472d99f8488bd23" title=" " alt="" coords="304,161,469,206"/>
+<area shape="poly" title=" " alt="" coords="545,141,471,164,469,158,540,142"/>
+<area shape="rect" href="classhmi__ui_1_1MainScreen.html#a149f08584fcc713ecd6b09ed2f021c05" title="Refresh all labels, colors, progress bars, plot points, and action buttons from state." alt="" coords="107,192,256,236"/>
+<area shape="poly" title=" " alt="" coords="286,198,257,205,256,200,291,197"/>
+<area shape="rect" href="tst__SafetyUxVfb_8cpp.html#aaa4e3602d97d8abf1898a2df7f9ab4ce" title=" " alt="" coords="5,148,59,176"/>
+<area shape="poly" title=" " alt="" coords="99,187,59,174,59,168,103,184"/>
+<area shape="rect" href="tst__SafetyUxVfb_8cpp.html#a92e043c3a6e61f7d9fe8778c87dad34e" title=" " alt="" coords="5,200,59,228"/>
+<area shape="poly" title=" " alt="" coords="89,215,60,216,58,211,93,212"/>
+<area shape="rect" href="tst__SafetyUxVfb_8cpp.html#ad3983c076b6bd5b9666de5475bc6cf23" title=" " alt="" coords="5,252,59,280"/>
+<area shape="poly" title=" " alt="" coords="98,243,60,259,58,254,103,241"/>
+<area shape="poly" title=" " alt="" coords="515,237,257,221,257,216,518,233"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="aea96da67b1a996b647c946f185281cf2" name="aea96da67b1a996b647c946f185281cf2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aea96da67b1a996b647c946f185281cf2">&#9670;&#160;</a></span>highestUnacknowledgedAlarm()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::optional&lt; <a class="el" href="structAlarmMetadata.html">AlarmMetadata</a> &gt; HmiState::highestUnacknowledgedAlarm </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Return metadata for the highest-priority unacknowledged active annunciation. </p>
+<dl class="section return"><dt>Returns</dt><dd>Highest-priority unacknowledged alarm metadata, or <span class="tt">std::nullopt</span> if none. </dd></dl>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="structHmiState_aea96da67b1a996b647c946f185281cf2_icgraph.png" border="0" usemap="#astructHmiState_aea96da67b1a996b647c946f185281cf2_icgraph" loading="lazy" alt=""/></div>
+<map name="astructHmiState_aea96da67b1a996b647c946f185281cf2_icgraph" id="astructHmiState_aea96da67b1a996b647c946f185281cf2_icgraph">
+<area shape="rect" title="Return metadata for the highest&#45;priority unacknowledged active annunciation." alt="" coords="122,24,372,68"/>
+<area shape="rect" href="tst__HmiService_8cpp.html#a5fdfc997f3cc2858c042f40f6e076951" title=" " alt="" coords="5,5,74,33"/>
+<area shape="poly" title=" " alt="" coords="104,29,74,26,74,21,108,26"/>
+<area shape="rect" href="tst__HmiService_8cpp.html#ad2851ade7a1e324d74de55486879dc45" title=" " alt="" coords="5,57,74,85"/>
+<area shape="poly" title=" " alt="" coords="103,64,75,70,74,64,109,62"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="a22319a6877062b2a54ddabd2478551ba" name="a22319a6877062b2a54ddabd2478551ba"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a22319a6877062b2a54ddabd2478551ba">&#9670;&#160;</a></span>isAnnunciationAcknowledged()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool HmiState::isAnnunciationAcknowledged </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a></td>          <td class="paramname"><span class="paramname"><em>type</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Check whether an active annunciation has been acknowledged on the HMI. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">type</td><td>Annunciation type to query. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>True if active and acknowledged, false otherwise. </dd></dl>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="structHmiState_a22319a6877062b2a54ddabd2478551ba_icgraph.png" border="0" usemap="#astructHmiState_a22319a6877062b2a54ddabd2478551ba_icgraph" loading="lazy" alt=""/></div>
+<map name="astructHmiState_a22319a6877062b2a54ddabd2478551ba_icgraph" id="astructHmiState_a22319a6877062b2a54ddabd2478551ba_icgraph">
+<area shape="rect" title="Check whether an active annunciation has been acknowledged on the HMI." alt="" coords="274,24,460,68"/>
+<area shape="rect" href="structHmiState.html#a0f77d5818febda1ef93c7564d5304a9a" title="Clear condition&#45;based annunciations whose underlying pump state has recovered." alt="" coords="5,5,226,33"/>
+<area shape="poly" title=" " alt="" coords="256,35,226,34,226,28,261,34"/>
+<area shape="rect" href="tst__HmiService_8cpp.html#a5fdfc997f3cc2858c042f40f6e076951" title=" " alt="" coords="81,57,150,85"/>
+<area shape="poly" title=" " alt="" coords="256,57,150,70,150,65,261,56"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="af15da5abd9ab9665800d9dc8cc6e7e6f" name="af15da5abd9ab9665800d9dc8cc6e7e6f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af15da5abd9ab9665800d9dc8cc6e7e6f">&#9670;&#160;</a></span>isBolusBlocked()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool HmiState::isBolusBlocked </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Check whether starting a new bolus is currently blocked by pump lockouts or any active CRITICAL alarm. </p>
+<dl class="section return"><dt>Returns</dt><dd>True if bolus initiation must be prevented, false if eligible. </dd></dl>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="structHmiState_af15da5abd9ab9665800d9dc8cc6e7e6f_icgraph.png" border="0" usemap="#astructHmiState_af15da5abd9ab9665800d9dc8cc6e7e6f_icgraph" loading="lazy" alt=""/></div>
+<map name="astructHmiState_af15da5abd9ab9665800d9dc8cc6e7e6f_icgraph" id="astructHmiState_af15da5abd9ab9665800d9dc8cc6e7e6f_icgraph">
+<area shape="rect" title="Check whether starting a new bolus is currently blocked by pump lockouts or any active CRITICAL alarm..." alt="" coords="517,84,706,112"/>
+<area shape="rect" href="tst__HmiService_8cpp.html#ad2851ade7a1e324d74de55486879dc45" title=" " alt="" coords="352,5,421,33"/>
+<area shape="poly" title=" " alt="" coords="556,79,468,48,421,32,421,27,470,43,561,78"/>
+<area shape="rect" href="tst__HmiService_8cpp.html#ac9305496d55e3b004bc4e6e5086c77b7" title=" " alt="" coords="352,57,421,85"/>
+<area shape="poly" title=" " alt="" coords="500,85,422,78,421,73,505,84"/>
+<area shape="rect" href="tst__HmiService_8cpp.html#a42b920d8b6f80dbf1665b8d7157a6b76" title=" " alt="" coords="352,109,421,137"/>
+<area shape="poly" title=" " alt="" coords="500,111,422,122,421,117,505,110"/>
+<area shape="rect" href="classhmi__ui_1_1MainScreen.html#a51a2ddcde7ebbef06472d99f8488bd23" title=" " alt="" coords="304,161,469,206"/>
+<area shape="poly" title=" " alt="" coords="561,117,448,163,447,158,556,118"/>
+<area shape="rect" href="classhmi__ui_1_1MainScreen.html#a149f08584fcc713ecd6b09ed2f021c05" title="Refresh all labels, colors, progress bars, plot points, and action buttons from state." alt="" coords="107,161,256,206"/>
+<area shape="poly" title=" " alt="" coords="286,184,257,186,256,181,291,183"/>
+<area shape="rect" href="tst__SafetyUxVfb_8cpp.html#aaa4e3602d97d8abf1898a2df7f9ab4ce" title=" " alt="" coords="5,117,59,145"/>
+<area shape="poly" title=" " alt="" coords="99,157,59,143,59,138,103,154"/>
+<area shape="rect" href="tst__SafetyUxVfb_8cpp.html#a92e043c3a6e61f7d9fe8778c87dad34e" title=" " alt="" coords="5,169,59,197"/>
+<area shape="poly" title=" " alt="" coords="89,185,60,186,58,181,93,182"/>
+<area shape="rect" href="tst__SafetyUxVfb_8cpp.html#ad3983c076b6bd5b9666de5475bc6cf23" title=" " alt="" coords="5,221,59,249"/>
+<area shape="poly" title=" " alt="" coords="98,212,60,229,58,223,103,210"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="a0f77d5818febda1ef93c7564d5304a9a" name="a0f77d5818febda1ef93c7564d5304a9a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0f77d5818febda1ef93c7564d5304a9a">&#9670;&#160;</a></span>reconcilePumpState()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void HmiState::reconcilePumpState </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Clear condition-based annunciations whose underlying pump state has recovered. </p>
+<p>Retains <span class="tt">SYSTEM_ISSUE</span> while <span class="tt">pump.faultLockout</span> is true, and never clears hardware/sensor faults without a matching recovery condition (e.g. <span class="tt">OCCLUSION_DETECTED</span>). </p>
+
+</div>
+</div>
+<a id="a1620f25cf0037c5cce311c6f8eea1bcf" name="a1620f25cf0037c5cce311c6f8eea1bcf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1620f25cf0037c5cce311c6f8eea1bcf">&#9670;&#160;</a></span>unacknowledgedAlarmCount()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint8_t HmiState::unacknowledgedAlarmCount </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Count how many active annunciations are not yet acknowledged. </p>
+<dl class="section return"><dt>Returns</dt><dd>Number of unacknowledged active annunciations. </dd></dl>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="structHmiState_a1620f25cf0037c5cce311c6f8eea1bcf_icgraph.png" border="0" usemap="#astructHmiState_a1620f25cf0037c5cce311c6f8eea1bcf_icgraph" loading="lazy" alt=""/></div>
+<map name="astructHmiState_a1620f25cf0037c5cce311c6f8eea1bcf_icgraph" id="astructHmiState_a1620f25cf0037c5cce311c6f8eea1bcf_icgraph">
+<area shape="rect" title="Count how many active annunciations are not yet acknowledged." alt="" coords="122,5,322,50"/>
+<area shape="rect" href="tst__HmiService_8cpp.html#a5fdfc997f3cc2858c042f40f6e076951" title=" " alt="" coords="5,14,74,42"/>
+<area shape="poly" title=" " alt="" coords="104,28,74,30,74,25,109,27"/>
 </map>
 </div>
 
@@ -234,6 +564,20 @@ Here is the caller graph for this function:</div>
   </table>
   </dd>
 </dl>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="structHmiState_a2e6c2ed862d01e0c29a578651c22d511_icgraph.png" border="0" usemap="#astructHmiState_a2e6c2ed862d01e0c29a578651c22d511_icgraph" loading="lazy" alt=""/></div>
+<map name="astructHmiState_a2e6c2ed862d01e0c29a578651c22d511_icgraph" id="astructHmiState_a2e6c2ed862d01e0c29a578651c22d511_icgraph">
+<area shape="rect" title="Record or clear an active annunciation in the fixed&#45;size list." alt="" coords="315,57,535,85"/>
+<area shape="rect" href="structHmiState.html#a759153607415d72a222ab7851b46393b" title="Acknowledge an active annunciation on the HMI (clearing one&#45;shot notices, silencing persistent faults..." alt="" coords="5,5,267,33"/>
+<area shape="poly" title=" " alt="" coords="327,55,217,36,217,31,332,53"/>
+<area shape="rect" href="structHmiState.html#a0f77d5818febda1ef93c7564d5304a9a" title="Clear condition&#45;based annunciations whose underlying pump state has recovered." alt="" coords="26,57,246,85"/>
+<area shape="poly" title=" " alt="" coords="296,72,247,74,246,69,302,71"/>
+<area shape="rect" href="tst__SafetyUxVfb_8cpp.html#ad3983c076b6bd5b9666de5475bc6cf23" title=" " alt="" coords="109,109,163,137"/>
+<area shape="poly" title=" " alt="" coords="330,91,163,121,162,116,327,86"/>
+</map>
+</div>
 
 </div>
 </div>
@@ -274,6 +618,20 @@ Here is the caller graph for this function:</div>
       <table class="memname">
         <tr>
           <td class="memname"><a class="el" href="structAidDisplayState.html">AidDisplayState</a> HmiState::aid {}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ae00b64daa83dbacfd10f68021e35b2a0" name="ae00b64daa83dbacfd10f68021e35b2a0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae00b64daa83dbacfd10f68021e35b2a0">&#9670;&#160;</a></span>annunciationAcknowledged</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::array&lt;bool, <a class="el" href="#a93b9fc1ae042b7665fbf7be14293a851">MAX_ACTIVE_ANNUNCIATIONS</a>&gt; HmiState::annunciationAcknowledged {}</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -406,6 +764,20 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
+<a id="aca784c7da50ad1dc33b83b8f3070c17a" name="aca784c7da50ad1dc33b83b8f3070c17a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aca784c7da50ad1dc33b83b8f3070c17a">&#9670;&#160;</a></span>lastCanceledBolus</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structCanceledBolusSummary.html">CanceledBolusSummary</a> HmiState::lastCanceledBolus {}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a985361832e32bc28e6d8361cdca27887" name="a985361832e32bc28e6d8361cdca27887"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a985361832e32bc28e6d8361cdca27887">&#9670;&#160;</a></span>lastRejection</h2>
 
@@ -464,6 +836,20 @@ Here is the caller graph for this function:</div>
       <table class="memname">
         <tr>
           <td class="memname">uint32_t HmiState::rejectionSequence {0U}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aaab7e1ae51503492d4a76246d814bde7" name="aaab7e1ae51503492d4a76246d814bde7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaab7e1ae51503492d4a76246d814bde7">&#9670;&#160;</a></span>systemIssueFromUsb</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool HmiState::systemIssueFromUsb {false}</td>
         </tr>
       </table>
 </div><div class="memdoc">

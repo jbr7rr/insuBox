@@ -118,6 +118,12 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:aaccd7b411926d3fa7570baa04d413d54"><td class="mdescLeft">&#160;</td><td class="mdescRight">Request to retract the last bolus delivery.  <br /></td></tr>
 <tr class="memitem:a1a057980303dad6df50ceed52e7b4f85" id="r_a1a057980303dad6df50ceed52e7b4f85"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1a057980303dad6df50ceed52e7b4f85">primeRequest</a> ()=0</td></tr>
 <tr class="memdesc:a1a057980303dad6df50ceed52e7b4f85"><td class="mdescLeft">&#160;</td><td class="mdescRight">Request to prime the pump.  <br /></td></tr>
+<tr class="memitem:ad48f9445331efaebaea022d5737b8359" id="r_ad48f9445331efaebaea022d5737b8359"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad48f9445331efaebaea022d5737b8359">clockJumpAcknowledgeRequest</a> ()=0</td></tr>
+<tr class="memdesc:ad48f9445331efaebaea022d5737b8359"><td class="mdescLeft">&#160;</td><td class="mdescRight">Acknowledge a latched clock jump after reviewing pump time.  <br /></td></tr>
+<tr class="memitem:a88e8d48c78b2fc70bddfd07755ae1792" id="r_a88e8d48c78b2fc70bddfd07755ae1792"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a88e8d48c78b2fc70bddfd07755ae1792">storageFaultResetRequest</a> ()=0</td></tr>
+<tr class="memdesc:a88e8d48c78b2fc70bddfd07755ae1792"><td class="mdescLeft">&#160;</td><td class="mdescRight">Request an explicit storage fault lockout reset.  <br /></td></tr>
+<tr class="memitem:a07ca6fe9be2833cb15eb121db00b7477" id="r_a07ca6fe9be2833cb15eb121db00b7477"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a07ca6fe9be2833cb15eb121db00b7477">acknowledgeAlarm</a> (<a class="el" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a> type)=0</td></tr>
+<tr class="memdesc:a07ca6fe9be2833cb15eb121db00b7477"><td class="mdescLeft">&#160;</td><td class="mdescRight">Acknowledge or silence an active pump annunciation on the HMI.  <br /></td></tr>
 </table>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a0f365f245efa605d07535a227536e8e5" name="a0f365f245efa605d07535a227536e8e5"></a>
@@ -148,6 +154,51 @@ Public Member Functions</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a07ca6fe9be2833cb15eb121db00b7477" name="a07ca6fe9be2833cb15eb121db00b7477"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a07ca6fe9be2833cb15eb121db00b7477">&#9670;&#160;</a></span>acknowledgeAlarm()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void IHmiCallback::acknowledgeAlarm </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a></td>          <td class="paramname"><span class="paramname"><em>type</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel pure-virtual">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Acknowledge or silence an active pump annunciation on the HMI. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">type</td><td>Annunciation type to acknowledge. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p>Implemented in <a class="el" href="classHmiService.html#a93129caec80ca8448ccae37d65c7c8c2">HmiService</a>.</p>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classIHmiCallback_a07ca6fe9be2833cb15eb121db00b7477_icgraph.png" border="0" usemap="#aclassIHmiCallback_a07ca6fe9be2833cb15eb121db00b7477_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassIHmiCallback_a07ca6fe9be2833cb15eb121db00b7477_icgraph" id="aclassIHmiCallback_a07ca6fe9be2833cb15eb121db00b7477_icgraph">
+<area shape="rect" title="Acknowledge or silence an active pump annunciation on the HMI." alt="" coords="122,5,324,50"/>
+<area shape="rect" href="tst__HmiService_8cpp.html#a5fdfc997f3cc2858c042f40f6e076951" title=" " alt="" coords="5,14,74,42"/>
+<area shape="poly" title=" " alt="" coords="103,28,74,30,74,25,108,27"/>
+</map>
+</div>
+
+</div>
+</div>
 <a id="a14f3f9c9228ae3b24d88f4fb1671f9af" name="a14f3f9c9228ae3b24d88f4fb1671f9af"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a14f3f9c9228ae3b24d88f4fb1671f9af">&#9670;&#160;</a></span>bolusRequest()</h2>
 
@@ -185,6 +236,45 @@ Public Member Functions</h2></td></tr>
 </dl>
 
 <p>Implemented in <a class="el" href="classHmiService.html#a196e227f462d57db883259e9e8de5b41">HmiService</a>.</p>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classIHmiCallback_a14f3f9c9228ae3b24d88f4fb1671f9af_icgraph.png" border="0" usemap="#aclassIHmiCallback_a14f3f9c9228ae3b24d88f4fb1671f9af_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassIHmiCallback_a14f3f9c9228ae3b24d88f4fb1671f9af_icgraph" id="aclassIHmiCallback_a14f3f9c9228ae3b24d88f4fb1671f9af_icgraph">
+<area shape="rect" title="Request a bolus from the pump." alt="" coords="122,5,326,33"/>
+<area shape="rect" href="tst__HmiService_8cpp.html#a8c743bf7d1ae6ae293c670c0ff2aa013" title=" " alt="" coords="5,5,74,33"/>
+<area shape="poly" title=" " alt="" coords="103,20,74,22,74,17,108,19"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="ad48f9445331efaebaea022d5737b8359" name="ad48f9445331efaebaea022d5737b8359"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad48f9445331efaebaea022d5737b8359">&#9670;&#160;</a></span>clockJumpAcknowledgeRequest()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void IHmiCallback::clockJumpAcknowledgeRequest </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel pure-virtual">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Acknowledge a latched clock jump after reviewing pump time. </p>
+
+<p>Implemented in <a class="el" href="classHmiService.html#a0bafa6ed249f0c97d27f85875ea68fa1">HmiService</a>.</p>
 
 </div>
 </div>
@@ -272,6 +362,35 @@ Public Member Functions</h2></td></tr>
 <p>Request to stop the current bolus delivery. </p>
 
 <p>Implemented in <a class="el" href="classHmiService.html#a54956d3eabd768c952cbe5e614a391ec">HmiService</a>.</p>
+
+</div>
+</div>
+<a id="a88e8d48c78b2fc70bddfd07755ae1792" name="a88e8d48c78b2fc70bddfd07755ae1792"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a88e8d48c78b2fc70bddfd07755ae1792">&#9670;&#160;</a></span>storageFaultResetRequest()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void IHmiCallback::storageFaultResetRequest </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel pure-virtual">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Request an explicit storage fault lockout reset. </p>
+
+<p>Implemented in <a class="el" href="classHmiService.html#a51ef4a5879dd902fe91fb027dcabb45c">HmiService</a>.</p>
 
 </div>
 </div>

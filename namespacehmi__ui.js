@@ -1,8 +1,21 @@
 var namespacehmi__ui =
 [
+    [ "AlarmOverlayContent", "structhmi__ui_1_1AlarmOverlayContent.html", "structhmi__ui_1_1AlarmOverlayContent" ],
+    [ "AlarmOverlayCallbacks", "structhmi__ui_1_1AlarmOverlayCallbacks.html", "structhmi__ui_1_1AlarmOverlayCallbacks" ],
+    [ "AlarmOverlay", "classhmi__ui_1_1AlarmOverlay.html", "classhmi__ui_1_1AlarmOverlay" ],
+    [ "BolusScreenCallbacks", "structhmi__ui_1_1BolusScreenCallbacks.html", "structhmi__ui_1_1BolusScreenCallbacks" ],
+    [ "BolusScreen", "classhmi__ui_1_1BolusScreen.html", "classhmi__ui_1_1BolusScreen" ],
+    [ "HoldConfirmConfig", "structhmi__ui_1_1HoldConfirmConfig.html", "structhmi__ui_1_1HoldConfirmConfig" ],
+    [ "HoldConfirmCallbacks", "structhmi__ui_1_1HoldConfirmCallbacks.html", "structhmi__ui_1_1HoldConfirmCallbacks" ],
+    [ "HoldConfirmScreen", "classhmi__ui_1_1HoldConfirmScreen.html", "classhmi__ui_1_1HoldConfirmScreen" ],
     [ "MainScreenCallbacks", "structhmi__ui_1_1MainScreenCallbacks.html", "structhmi__ui_1_1MainScreenCallbacks" ],
     [ "MainScreen", "classhmi__ui_1_1MainScreen.html", "classhmi__ui_1_1MainScreen" ],
     [ "WakeKeyFilter", "classhmi__ui_1_1WakeKeyFilter.html", "classhmi__ui_1_1WakeKeyFilter" ],
+    [ "HoldConfirmTone", "namespacehmi__ui.html#a202da104419bc00dfa8a465eaae9f4fc", [
+      [ "NORMAL", "namespacehmi__ui.html#a202da104419bc00dfa8a465eaae9f4fca1e23852820b9154316c7c06e2b7ba051", null ],
+      [ "WARNING", "namespacehmi__ui.html#a202da104419bc00dfa8a465eaae9f4fca059e9861e0400dfbe05c98a841f3f96b", null ],
+      [ "DANGER", "namespacehmi__ui.html#a202da104419bc00dfa8a465eaae9f4fca707e893c1db5175432f341eb5d6d1ca7", null ]
+    ] ],
     [ "colorAccent", "namespacehmi__ui.html#a80ec011224316d73ce85f49bdc9fa243", null ],
     [ "colorAmber", "namespacehmi__ui.html#a53df2f12a94fdedb51395c7d3aa648f4", null ],
     [ "colorBg", "namespacehmi__ui.html#ab2d7788e6d8590f6f8d446fffddb3710", null ],

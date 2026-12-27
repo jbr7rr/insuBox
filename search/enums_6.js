@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['notes_0',['notes',['../Tunes_8h.html#adfbdbc36baee852981842d731e0ccf6d',1,'Tunes.h']]]
+  ['microstepmode_0',['MicrostepMode',['../IStepperDriver_8h.html#adce571876d817ee309d07e335590a0ac',1,'IStepperDriver.h']]],
+  ['motionstate_1',['MotionState',['../classMotor.html#a21eb0295fa95c878c096d3ce65664acd',1,'Motor']]]
 ];

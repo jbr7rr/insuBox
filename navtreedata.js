@@ -96,7 +96,8 @@ var NAVTREE =
       [ "Namespace Members", "namespacemembers.html", [
         [ "All", "namespacemembers.html", null ],
         [ "Functions", "namespacemembers_func.html", null ],
-        [ "Variables", "namespacemembers_vars.html", null ]
+        [ "Variables", "namespacemembers_vars.html", null ],
+        [ "Enumerations", "namespacemembers_enum.html", null ]
       ] ]
     ] ],
     [ "Classes", "annotated.html", [
@@ -128,15 +129,17 @@ var NAVTREE =
 
 var NAVTREEINDEX =
 [
-"BLEComm_8cpp.html",
-"PumpService_8h_source.html",
-"classCounterStepTimer.html#aae8ce6d11088996c398f69a8f9e551da",
-"classIPowerDevice.html#ac023fd59b7f2184657f05844ee13077b",
-"classPumpService.html#a9c18b4e0e4054c607fec8bd91bcfd577",
-"classutils_1_1mutex.html#aaf1bb0807593cc148d13d3f7e2ef9525",
-"md_doc_2roadmap.html",
-"structDrv8428Config.html#a608ce1fdea3056dad0cbbdafcb581b51",
-"structhmi__ui_1_1MainScreenCallbacks.html#a8b6e1153d73d78039737dd81fa201a6f"
+"AlarmOverlay_8cpp.html",
+"PowerServiceMessages_8h.html#ab3f0d1aaa7bb41b5927daaafbcab4cc2a1e23852820b9154316c7c06e2b7ba051",
+"classControlService.html#a593e7ff80aa5327ebbeb25a39e1aad35",
+"classIInsulinDeliveryDeviceCallback.html",
+"classPumpService.html#a1fde612afce6d5b8c7d5293940640876",
+"classhmi__ui_1_1BolusScreen.html#a531e629607d9296f9833b0b199dc2104",
+"dir_a4935814f13a540f683bf390f3273be3.html",
+"namespacehmi__ui.html#a60b53a248dbf0347249918f274a92ed4",
+"structFakeStepperDriver_1_1State.html#a66b38c373186e18255fe86be150301a0",
+"structhmi__ui_1_1HoldConfirmCallbacks.html",
+"tst__ShellService_8cpp.html#aa59fe6cb2dc1072c7a4d6062a5263d20"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

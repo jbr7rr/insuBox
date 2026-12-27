@@ -1,22 +1,61 @@
 <map id="hmi_ui::colorViolet" name="hmi_ui::colorViolet">
-<area shape="rect" id="Node000001" title="High&#45;contrast light violet for focus borders, TBR rate, and bolus progress." alt="" coords="653,101,797,129"/>
-<area shape="rect" id="Node000002" href="$classhmi__ui_1_1MainScreen.html#a000e786186379ea7f50088c447533a02" title="Build the main screen widgets on parent." alt="" coords="5,12,155,56"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="694,91,654,64,604,40,545,25,484,15,422,10,361,8,248,13,156,23,154,19,247,8,361,3,423,4,485,10,547,20,606,35,657,60,699,92"/>
-<area shape="rect" id="Node000003" href="$namespacehmi__ui.html#ae3febeff7c5b84bcb54c2f6866f32f08" title="Style a home&#45;screen encoder action button with minimalist outline focus." alt="" coords="416,49,605,77"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="647,97,571,80,571,75,653,97"/>
-<area shape="rect" id="Node000007" href="$tst__MainScreenVfb_8cpp.html#a25ecb8656894307462f5e13cff9a97aa" title=" " alt="" coords="476,101,545,129"/>
-<area shape="poly" id="edge7_Node000001_Node000007" title=" " alt="" coords="635,116,546,118,545,113,641,115"/>
-<area shape="rect" id="Node000008" href="$classhmi__ui_1_1MainScreen.html#a518aab1e3a3ee9eeed554ae9dbe2d318" title=" " alt="" coords="206,180,364,224"/>
-<area shape="poly" id="edge8_Node000001_Node000008" title=" " alt="" coords="645,132,606,143,365,190,364,185,605,138,640,133"/>
-<area shape="rect" id="Node000009" href="$classhmi__ui_1_1MainScreen.html#aef6f7f71ea561ad09e655177d355ef3b" title=" " alt="" coords="436,204,585,248"/>
-<area shape="poly" id="edge10_Node000001_Node000009" title=" " alt="" coords="691,137,607,187,567,206,566,201,604,182,686,138"/>
-<area shape="rect" id="Node000004" href="$classhmi__ui_1_1MainScreen.html#a62ac6a9f741c81e6239db80219849dea" title=" " alt="" coords="211,41,360,86"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="398,64,361,66,360,61,403,63"/>
-<area shape="rect" id="Node000005" href="$classhmi__ui_1_1MainScreen.html#a51a2ddcde7ebbef06472d99f8488bd23" title=" " alt="" coords="203,110,368,155"/>
-<area shape="poly" id="edge5_Node000003_Node000005" title=" " alt="" coords="441,83,417,92,356,112,354,107,415,87,446,81"/>
-<area shape="poly" id="edge4_Node000004_Node000002" title=" " alt="" coords="193,52,156,47,154,42,198,49"/>
-<area shape="rect" id="Node000006" href="$classhmi__ui_1_1MainScreen.html#a149f08584fcc713ecd6b09ed2f021c05" title="Refresh all labels, colors, progress bars, plot points, and action buttons from state." alt="" coords="5,145,155,190"/>
-<area shape="poly" id="edge6_Node000005_Node000006" title=" " alt="" coords="185,150,156,157,154,152,190,148"/>
-<area shape="poly" id="edge9_Node000008_Node000006" title=" " alt="" coords="188,186,155,182,155,177,193,185"/>
-<area shape="poly" id="edge11_Node000009_Node000008" title=" " alt="" coords="418,216,365,213,365,208,423,216"/>
+<area shape="rect" id="Node000001" title="High&#45;contrast light violet for focus borders, TBR rate, and bolus progress." alt="" coords="797,469,940,497"/>
+<area shape="rect" id="Node000002" href="$classhmi__ui_1_1BolusScreen.html#a1853855df9a4eeb68bf4205dbc7fa709" title="Build the bolus entry screen inside parent." alt="" coords="326,98,480,143"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="857,453,843,411,820,357,789,302,769,276,747,253,717,229,684,208,613,175,543,151,481,135,480,130,544,146,615,170,686,204,720,225,750,249,773,272,793,299,825,355,848,409,862,456"/>
+<area shape="rect" id="Node000006" href="$classhmi__ui_1_1MainScreen.html#a000e786186379ea7f50088c447533a02" title="Build the main screen widgets on parent." alt="" coords="107,586,256,631"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="847,507,805,548,778,566,750,580,685,601,618,615,549,624,482,629,357,629,257,621,257,616,357,623,482,624,549,619,617,610,684,596,748,575,776,562,801,544,842,509"/>
+<area shape="rect" id="Node000009" href="$namespacehmi__ui.html#ae3febeff7c5b84bcb54c2f6866f32f08" title="Style a home&#45;screen encoder action button with minimalist outline focus." alt="" coords="555,371,744,398"/>
+<area shape="poly" id="edge9_Node000001_Node000009" title=" " alt="" coords="819,463,682,402,683,396,824,462"/>
+<area shape="rect" id="Node000020" href="$tst__MainScreenVfb_8cpp.html#a25ecb8656894307462f5e13cff9a97aa" title=" " alt="" coords="615,640,684,668"/>
+<area shape="poly" id="edge30_Node000001_Node000020" title=" " alt="" coords="853,509,811,568,782,598,750,624,718,640,685,650,684,645,716,635,747,620,779,594,806,565,848,512"/>
+<area shape="rect" id="Node000021" href="$classhmi__ui_1_1HoldConfirmScreen.html#a3fc79e5691e32c6f6d81f1e0b92af7ba" title=" " alt="" coords="550,264,749,308"/>
+<area shape="poly" id="edge31_Node000001_Node000021" title=" " alt="" coords="842,457,800,412,747,361,684,311,685,306,750,357,803,409,847,458"/>
+<area shape="rect" id="Node000022" href="$classhmi__ui_1_1MainScreen.html#a518aab1e3a3ee9eeed554ae9dbe2d318" title=" " alt="" coords="324,521,482,566"/>
+<area shape="poly" id="edge33_Node000001_Node000022" title=" " alt="" coords="778,487,671,497,551,511,483,525,482,520,550,506,670,491,784,486"/>
+<area shape="rect" id="Node000023" href="$classhmi__ui_1_1MainScreen.html#aef6f7f71ea561ad09e655177d355ef3b" title=" " alt="" coords="575,521,724,566"/>
+<area shape="poly" id="edge35_Node000001_Node000023" title=" " alt="" coords="803,501,725,525,724,520,798,502"/>
+<area shape="rect" id="Node000003" href="$tst__SafetyUxVfb_8cpp.html#ab20ca8e356ed43ab64bc63d2a84d102a" title=" " alt="" coords="155,5,208,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="339,92,255,54,209,33,208,28,257,49,344,90"/>
+<area shape="rect" id="Node000004" href="$tst__SafetyUxVfb_8cpp.html#a92e043c3a6e61f7d9fe8778c87dad34e" title=" " alt="" coords="5,316,59,344"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="335,93,283,79,223,69,192,69,162,73,134,82,108,97,85,120,67,147,54,178,45,210,36,271,35,316,30,315,31,271,39,209,48,176,62,145,81,117,105,93,132,78,161,68,192,64,223,64,284,73,340,91"/>
+<area shape="rect" id="Node000005" href="$tst__SafetyUxVfb_8cpp.html#ab454ec96737ca079f8ef9b3b15b8007e" title=" " alt="" coords="155,107,208,134"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="309,122,209,123,207,118,313,119"/>
+<area shape="poly" id="edge7_Node000006_Node000004" title=" " alt="" coords="106,576,105,576,84,547,68,515,46,448,35,387,34,346,34,341,40,387,51,447,72,513,88,544,109,572,111,576"/>
+<area shape="rect" id="Node000007" href="$tst__SafetyUxVfb_8cpp.html#aaa4e3602d97d8abf1898a2df7f9ab4ce" title=" " alt="" coords="5,525,59,553"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="116,581,59,554,59,549,120,578"/>
+<area shape="rect" id="Node000008" href="$tst__SafetyUxVfb_8cpp.html#ad3983c076b6bd5b9666de5475bc6cf23" title=" " alt="" coords="5,585,59,613"/>
+<area shape="poly" id="edge8_Node000006_Node000008" title=" " alt="" coords="89,604,60,603,58,598,93,601"/>
+<area shape="poly" id="edge10_Node000009_Node000002" title=" " alt="" coords="603,363,575,346,548,322,531,299,522,278,514,257,500,233,462,185,427,146,428,141,466,181,505,230,519,255,527,276,536,296,552,319,578,342,608,363"/>
+<area shape="rect" id="Node000010" href="$classhmi__ui_1_1HoldConfirmScreen.html#af920d473e2f2879ffcea9ac46bd6d96b" title="Build the hold&#45;to&#45;confirm screen inside parent." alt="" coords="304,244,502,288"/>
+<area shape="poly" id="edge11_Node000009_Node000010" title=" " alt="" coords="611,362,561,334,501,303,474,291,474,286,503,298,563,329,616,362"/>
+<area shape="rect" id="Node000014" href="$classhmi__ui_1_1MainScreen.html#a62ac6a9f741c81e6239db80219849dea" title=" " alt="" coords="328,452,478,496"/>
+<area shape="poly" id="edge17_Node000009_Node000014" title=" " alt="" coords="594,405,503,442,471,453,469,448,501,437,599,403"/>
+<area shape="rect" id="Node000015" href="$classhmi__ui_1_1AlarmOverlay.html#ac86e347a3bd0a2a6733c116432f79078" title="Display or replace the modal overlay on parent." alt="" coords="322,313,485,358"/>
+<area shape="poly" id="edge19_Node000009_Node000015" title=" " alt="" coords="560,368,485,354,485,349,565,366"/>
+<area shape="rect" id="Node000018" href="$classhmi__ui_1_1MainScreen.html#a51a2ddcde7ebbef06472d99f8488bd23" title=" " alt="" coords="320,382,486,427"/>
+<area shape="poly" id="edge25_Node000009_Node000018" title=" " alt="" coords="537,394,487,400,486,395,542,393"/>
+<area shape="poly" id="edge12_Node000010_Node000004" title=" " alt="" coords="353,236,301,210,237,187,204,181,171,180,138,186,108,199,80,224,60,256,46,290,39,316,34,315,41,288,55,254,76,220,105,194,137,181,170,175,204,176,239,182,303,205,358,234"/>
+<area shape="poly" id="edge16_Node000010_Node000005" title=" " alt="" coords="362,234,313,195,255,155,209,133,208,127,257,150,316,190,368,232"/>
+<area shape="rect" id="Node000011" href="$tst__SafetyUxVfb_8cpp.html#a61730eaba7cc7682a13eeaeb8de05727" title=" " alt="" coords="155,260,208,288"/>
+<area shape="poly" id="edge13_Node000010_Node000011" title=" " alt="" coords="286,272,209,275,207,270,291,268"/>
+<area shape="rect" id="Node000012" href="$tst__SafetyUxVfb_8cpp.html#a92685e8219c71c6f4a0309adab82a704" title=" " alt="" coords="155,208,208,236"/>
+<area shape="poly" id="edge14_Node000010_Node000012" title=" " alt="" coords="287,245,209,230,207,224,291,242"/>
+<area shape="rect" id="Node000013" href="$tst__SafetyUxVfb_8cpp.html#aeb1b53dcfc456072024a53027fc9c041" title=" " alt="" coords="155,312,208,340"/>
+<area shape="poly" id="edge15_Node000010_Node000013" title=" " alt="" coords="302,294,210,321,207,317,306,291"/>
+<area shape="poly" id="edge18_Node000014_Node000006" title=" " alt="" coords="317,500,306,511,290,526,282,542,273,558,258,576,240,588,238,583,254,572,269,555,277,539,286,523,302,506,313,503"/>
+<area shape="poly" id="edge24_Node000015_Node000005" title=" " alt="" coords="306,305,302,302,282,277,274,252,268,227,254,198,226,164,200,138,199,132,230,160,258,195,273,225,279,251,287,274,306,299,312,304"/>
+<area shape="poly" id="edge21_Node000015_Node000007" title=" " alt="" coords="304,350,191,373,142,388,108,404,81,432,61,466,39,526,34,524,56,464,77,429,105,400,140,383,190,368,308,346"/>
+<area shape="poly" id="edge23_Node000015_Node000013" title=" " alt="" coords="304,333,209,329,208,324,308,330"/>
+<area shape="rect" id="Node000016" href="$tst__SafetyUxVfb_8cpp.html#ad086ffa9c0f4a1bcc81bd693878cb466" title=" " alt="" coords="155,413,208,441"/>
+<area shape="poly" id="edge20_Node000015_Node000016" title=" " alt="" coords="317,365,305,372,257,398,210,419,207,414,255,393,303,367,321,362"/>
+<area shape="rect" id="Node000017" href="$tst__SafetyUxVfb_8cpp.html#a367251af6e24963ac53ade39dced6361" title=" " alt="" coords="155,465,208,493"/>
+<area shape="poly" id="edge22_Node000015_Node000017" title=" " alt="" coords="307,368,306,372,290,392,282,412,275,433,258,455,234,469,210,477,207,472,232,464,254,450,270,431,277,410,285,389,302,368,311,364"/>
+<area shape="rect" id="Node000019" href="$classhmi__ui_1_1MainScreen.html#a149f08584fcc713ecd6b09ed2f021c05" title="Refresh all labels, colors, progress bars, plot points, and action buttons from state." alt="" coords="107,517,256,562"/>
+<area shape="poly" id="edge26_Node000018_Node000019" title=" " alt="" coords="308,436,306,441,290,457,282,473,273,489,258,507,240,518,237,514,254,502,269,486,277,470,286,454,302,437,312,433"/>
+<area shape="poly" id="edge28_Node000019_Node000004" title=" " alt="" coords="106,507,105,506,75,465,54,419,40,377,36,347,36,341,46,375,59,417,79,462,109,503,112,507"/>
+<area shape="poly" id="edge27_Node000019_Node000007" title=" " alt="" coords="89,541,60,542,58,537,93,537"/>
+<area shape="poly" id="edge29_Node000019_Node000008" title=" " alt="" coords="109,570,61,591,58,586,112,565"/>
+<area shape="poly" id="edge32_Node000021_Node000010" title=" " alt="" coords="532,277,504,276,502,271,537,276"/>
+<area shape="poly" id="edge34_Node000022_Node000019" title=" " alt="" coords="306,542,257,543,256,538,311,541"/>
+<area shape="poly" id="edge36_Node000023_Node000022" title=" " alt="" coords="556,544,483,546,482,541,562,543"/>
 </map>

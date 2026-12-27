@@ -1,0 +1,5 @@
+<map id="hmi_ui::HoldConfirmScreen::isHolding" name="hmi_ui::HoldConfirmScreen::isHolding">
+<area shape="rect" id="Node000001" title="Return whether a hold gesture is currently in progress." alt="" coords="107,5,305,50"/>
+<area shape="rect" id="Node000002" href="$tst__SafetyUxVfb_8cpp.html#aeb1b53dcfc456072024a53027fc9c041" title=" " alt="" coords="5,14,59,42"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="89,29,59,30,59,25,94,27"/>
+</map>

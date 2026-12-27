@@ -1,0 +1,5 @@
+<map id="hmi_ui::AlarmOverlay::secondaryButton" name="hmi_ui::AlarmOverlay::secondaryButton">
+<area shape="rect" id="Node000001" title="Return the secondary (Cancel) button widget when present (for tests)." alt="" coords="107,5,270,50"/>
+<area shape="rect" id="Node000002" href="$tst__SafetyUxVfb_8cpp.html#a367251af6e24963ac53ade39dced6361" title=" " alt="" coords="5,14,59,42"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="89,29,59,30,59,25,94,27"/>
+</map>

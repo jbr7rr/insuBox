@@ -1,0 +1,7 @@
+<map id="lib/hmi/insubox/ui/HoldConfirmScreen.h" name="lib/hmi/insubox/ui/HoldConfirmScreen.h">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,5,168,50"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="11,98,76,126"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="77,49,60,85,56,82,73,52"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="100,98,158,126"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="99,48,118,84,113,84,96,53"/>
+</map>

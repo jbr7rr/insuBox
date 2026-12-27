@@ -1,0 +1,15 @@
+<map id="lib/hmi/insubox/ui/HoldConfirmScreen.cpp" name="lib/hmi/insubox/ui/HoldConfirmScreen.cpp">
+<area shape="rect" id="Node000001" title=" " alt="" coords="112,5,290,50"/>
+<area shape="rect" id="Node000002" href="$HoldConfirmScreen_8h.html" title=" " alt="" coords="122,98,280,126"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="202,48,203,83,198,81,199,53"/>
+<area shape="rect" id="Node000005" href="$UiTheme_8h.html" title=" " alt="" coords="5,98,98,126"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="160,53,90,93,87,88,163,48"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="304,98,388,126"/>
+<area shape="poly" id="edge7_Node000001_Node000006" title=" " alt="" coords="240,48,312,90,307,91,239,53"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="51,174,116,201"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="182,126,118,168,115,163,177,127"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="156,174,214,201"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="200,124,193,160,189,157,196,128"/>
+<area shape="poly" id="edge5_Node000005_Node000003" title=" " alt="" coords="59,124,74,159,69,160,56,129"/>
+<area shape="poly" id="edge6_Node000005_Node000004" title=" " alt="" coords="76,124,151,165,146,168,75,129"/>
+</map>

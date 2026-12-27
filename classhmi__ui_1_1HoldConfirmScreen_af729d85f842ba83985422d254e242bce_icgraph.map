@@ -1,0 +1,5 @@
+<map id="hmi_ui::HoldConfirmScreen::setPreviewProgress" name="hmi_ui::HoldConfirmScreen::setPreviewProgress">
+<area shape="rect" id="Node000001" title="Set progress bar value directly for deterministic visual snapshots." alt="" coords="107,5,305,50"/>
+<area shape="rect" id="Node000002" href="$tst__SafetyUxVfb_8cpp.html#ab454ec96737ca079f8ef9b3b15b8007e" title=" " alt="" coords="5,14,59,42"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="89,29,59,30,59,25,94,27"/>
+</map>

@@ -1,0 +1,19 @@
+<map id="HmiState::isBolusBlocked" name="HmiState::isBolusBlocked">
+<area shape="rect" id="Node000001" title="Check whether starting a new bolus is currently blocked by pump lockouts or any active CRITICAL alarm..." alt="" coords="517,84,706,112"/>
+<area shape="rect" id="Node000002" href="$tst__HmiService_8cpp.html#ad2851ade7a1e324d74de55486879dc45" title=" " alt="" coords="352,5,421,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="556,79,468,48,421,32,421,27,470,43,561,78"/>
+<area shape="rect" id="Node000003" href="$tst__HmiService_8cpp.html#ac9305496d55e3b004bc4e6e5086c77b7" title=" " alt="" coords="352,57,421,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="500,85,422,78,421,73,505,84"/>
+<area shape="rect" id="Node000004" href="$tst__HmiService_8cpp.html#a42b920d8b6f80dbf1665b8d7157a6b76" title=" " alt="" coords="352,109,421,137"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="500,111,422,122,421,117,505,110"/>
+<area shape="rect" id="Node000005" href="$classhmi__ui_1_1MainScreen.html#a51a2ddcde7ebbef06472d99f8488bd23" title=" " alt="" coords="304,161,469,206"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="561,117,448,163,447,158,556,118"/>
+<area shape="rect" id="Node000006" href="$classhmi__ui_1_1MainScreen.html#a149f08584fcc713ecd6b09ed2f021c05" title="Refresh all labels, colors, progress bars, plot points, and action buttons from state." alt="" coords="107,161,256,206"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="286,184,257,186,256,181,291,183"/>
+<area shape="rect" id="Node000007" href="$tst__SafetyUxVfb_8cpp.html#aaa4e3602d97d8abf1898a2df7f9ab4ce" title=" " alt="" coords="5,117,59,145"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="99,157,59,143,59,138,103,154"/>
+<area shape="rect" id="Node000008" href="$tst__SafetyUxVfb_8cpp.html#a92e043c3a6e61f7d9fe8778c87dad34e" title=" " alt="" coords="5,169,59,197"/>
+<area shape="poly" id="edge7_Node000006_Node000008" title=" " alt="" coords="89,185,60,186,58,181,93,182"/>
+<area shape="rect" id="Node000009" href="$tst__SafetyUxVfb_8cpp.html#ad3983c076b6bd5b9666de5475bc6cf23" title=" " alt="" coords="5,221,59,249"/>
+<area shape="poly" id="edge8_Node000006_Node000009" title=" " alt="" coords="98,212,60,229,58,223,103,210"/>
+</map>

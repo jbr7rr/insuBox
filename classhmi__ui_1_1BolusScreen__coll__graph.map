@@ -1,0 +1,5 @@
+<map id="hmi_ui::BolusScreen" name="hmi_ui::BolusScreen">
+<area shape="rect" id="Node000001" title="Safety&#45;capped bolus dose entry screen (284 x 76 px, 0.05 U step, no rollover)." alt="" coords="37,106,190,134"/>
+<area shape="rect" id="Node000002" href="$structhmi__ui_1_1BolusScreenCallbacks.html" title="Callbacks invoked by BolusScreen user actions." alt="" coords="5,5,222,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="116,47,116,106,111,105,111,50"/>
+</map>

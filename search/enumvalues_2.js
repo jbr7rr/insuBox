@@ -8,5 +8,5 @@ var searchData=
   ['completed_5',['Completed',['../classMotor.html#aa2b5e5cf4daaabd532d082da25b5032ba07ca5050e697392c9ed47e6453f1453f',1,'Motor']]],
   ['completing_6',['Completing',['../classMotor.html#a21eb0295fa95c878c096d3ce65664acda3e589a999568bf6d0c72b491f20f758b',1,'Motor']]],
   ['confirmed_7',['CONFIRMED',['../IdsEnums_8h.html#ae8f470184a265f34212f951ed7108beca1e314c89b115f3a21ca40f76d231bcd0',1,'IdsEnums.h']]],
-  ['critical_8',['CRITICAL',['../PowerServiceMessages_8h.html#ab3f0d1aaa7bb41b5927daaafbcab4cc2a99cd1c61610c76a57cb8d10d6df6b870',1,'PowerServiceMessages.h']]]
+  ['critical_8',['CRITICAL',['../AlarmPolicy_8h.html#a24a5a8f2c4cbaece9d3adc38f8e09153a99cd1c61610c76a57cb8d10d6df6b870',1,'CRITICAL:&#160;AlarmPolicy.h'],['../PowerServiceMessages_8h.html#ab3f0d1aaa7bb41b5927daaafbcab4cc2a99cd1c61610c76a57cb8d10d6df6b870',1,'CRITICAL:&#160;PowerServiceMessages.h']]]
 ];

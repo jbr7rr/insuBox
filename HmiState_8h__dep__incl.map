@@ -1,11 +1,13 @@
 <map id="include/hmi/HmiState.h" name="include/hmi/HmiState.h">
-<area shape="rect" id="Node000001" title=" " alt="" coords="360,5,535,33"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="546,5,720,33"/>
 <area shape="rect" id="Node000002" href="$HmiService_8h.html" title=" " alt="" coords="221,182,410,210"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="392,42,367,59,343,83,330,107,322,135,318,183,313,180,317,134,325,106,339,79,364,55,396,38"/>
-<area shape="rect" id="Node000007" href="$IHmiDevice_8h.html" title=" " alt="" coords="353,90,542,117"/>
-<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="449,47,450,90,445,88,446,51"/>
-<area shape="rect" id="Node000009" href="$MainScreen_8h.html" title=" " alt="" coords="790,81,927,126"/>
-<area shape="poly" id="edge11_Node000001_Node000009" title=" " alt="" coords="528,34,791,87,786,89,528,39"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="528,29,457,48,421,63,388,83,364,106,345,134,322,183,318,180,340,131,360,103,385,79,418,59,455,43,533,27"/>
+<area shape="rect" id="Node000007" href="$IHmiDevice_8h.html" title=" " alt="" coords="398,90,588,117"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="600,40,517,91,514,87,595,42"/>
+<area shape="rect" id="Node000009" href="$BolusScreen_8h.html" title=" " alt="" coords="756,81,894,126"/>
+<area shape="poly" id="edge11_Node000001_Node000009" title=" " alt="" coords="678,37,776,80,771,81,677,42"/>
+<area shape="rect" id="Node000013" href="$MainScreen_8h.html" title=" " alt="" coords="1051,81,1188,126"/>
+<area shape="poly" id="edge15_Node000001_Node000013" title=" " alt="" coords="726,33,1053,90,1048,91,726,39"/>
 <area shape="rect" id="Node000003" href="$VirtualHmiDevice_8h.html" title=" " alt="" coords="201,266,430,294"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="317,224,318,267,313,265,314,228"/>
 <area shape="rect" id="Node000005" href="$HmiService_8cpp.html" title=" " alt="" coords="5,266,178,294"/>
@@ -14,15 +16,21 @@
 <area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="371,212,532,265,527,266,370,218"/>
 <area shape="rect" id="Node000004" href="$VirtualHmiDevice_8cpp.html" title=" " alt="" coords="209,342,422,370"/>
 <area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="317,308,318,343,313,340,314,312"/>
-<area shape="poly" id="edge7_Node000007_Node000002" title=" " alt="" coords="418,125,336,184,333,179,414,128"/>
-<area shape="poly" id="edge8_Node000007_Node000003" title=" " alt="" coords="449,131,444,176,436,199,424,220,410,236,392,249,356,268,354,263,390,245,406,232,420,217,431,197,439,175,446,135"/>
+<area shape="poly" id="edge7_Node000007_Node000002" title=" " alt="" coords="451,126,343,184,340,179,456,123"/>
+<area shape="poly" id="edge8_Node000007_Node000003" title=" " alt="" coords="483,130,459,176,424,220,387,248,349,268,347,263,384,244,420,216,455,173,479,133"/>
 <area shape="rect" id="Node000008" href="$MockHmiDevice_8h.html" title=" " alt="" coords="485,174,634,218"/>
-<area shape="poly" id="edge9_Node000007_Node000008" title=" " alt="" coords="476,124,535,173,530,173,475,130"/>
+<area shape="poly" id="edge9_Node000007_Node000008" title=" " alt="" coords="512,127,546,174,541,173,510,132"/>
 <area shape="poly" id="edge10_Node000008_Node000006" title=" " alt="" coords="566,232,571,267,566,264,563,236"/>
-<area shape="rect" id="Node000010" href="$InsuBoxHmiDevice_8cpp.html" title=" " alt="" coords="659,174,863,218"/>
-<area shape="poly" id="edge12_Node000009_Node000010" title=" " alt="" coords="826,135,785,175,783,171,822,137"/>
-<area shape="rect" id="Node000011" href="$MainScreen_8cpp.html" title=" " alt="" coords="887,174,1024,218"/>
-<area shape="poly" id="edge13_Node000009_Node000011" title=" " alt="" coords="893,134,935,174,930,173,892,139"/>
-<area shape="rect" id="Node000012" href="$tst__MainScreenVfb_8cpp.html" title=" " alt="" coords="1048,174,1202,218"/>
-<area shape="poly" id="edge14_Node000009_Node000012" title=" " alt="" coords="937,128,1064,173,1058,173,936,134"/>
+<area shape="rect" id="Node000010" href="$InsuBoxHmiDevice_8cpp.html" title=" " alt="" coords="820,174,1024,218"/>
+<area shape="poly" id="edge12_Node000009_Node000010" title=" " alt="" coords="860,134,902,174,896,173,858,139"/>
+<area shape="rect" id="Node000011" href="$BolusScreen_8cpp.html" title=" " alt="" coords="659,174,796,218"/>
+<area shape="poly" id="edge13_Node000009_Node000011" title=" " alt="" coords="793,135,752,175,749,171,788,137"/>
+<area shape="rect" id="Node000012" href="$tst__SafetyUxVfb_8cpp.html" title=" " alt="" coords="1048,174,1191,218"/>
+<area shape="poly" id="edge14_Node000009_Node000012" title=" " alt="" coords="909,128,1051,173,1046,173,908,133"/>
+<area shape="poly" id="edge16_Node000013_Node000010" title=" " alt="" coords="1061,132,970,176,969,171,1056,133"/>
+<area shape="poly" id="edge19_Node000013_Node000012" title=" " alt="" coords="1121,139,1122,175,1117,172,1118,143"/>
+<area shape="rect" id="Node000014" href="$MainScreen_8cpp.html" title=" " alt="" coords="1215,174,1352,218"/>
+<area shape="poly" id="edge17_Node000013_Node000014" title=" " alt="" coords="1173,131,1247,174,1242,173,1172,136"/>
+<area shape="rect" id="Node000015" href="$tst__MainScreenVfb_8cpp.html" title=" " alt="" coords="1376,174,1530,218"/>
+<area shape="poly" id="edge18_Node000013_Node000015" title=" " alt="" coords="1203,125,1378,174,1373,174,1203,130"/>
 </map>
