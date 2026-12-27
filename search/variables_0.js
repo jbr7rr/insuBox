@@ -20,6 +20,7 @@ var searchData=
   ['annunciation_17',['annunciation',['../structPumpAnnunciationStatus.html#ad630fa230eed068e110c4fefe248d567',1,'PumpAnnunciationStatus::annunciation'],['../structAlarmAcknowledge.html#ab5491c37965f4826749e9fd36b4cb0e6',1,'AlarmAcknowledge::annunciation'],['../structSafetyDecision.html#a9ac1d7c11a8696a5e32300adfe8e89e9',1,'SafetyDecision::annunciation']]],
   ['annunciationacknowledged_18',['annunciationAcknowledged',['../structHmiState.html#ae00b64daa83dbacfd10f68021e35b2a0',1,'HmiState']]],
   ['aphpin_19',['aphPin',['../structDrv8426eConfig.html#accfc447cd2668535a17364d38aab2964',1,'Drv8426eConfig']]],
-  ['audio_5ftick_5finterval_5fsec_20',['AUDIO_TICK_INTERVAL_SEC',['../classPumpService.html#ac9cf27e040965b97b967d5c7bf4115be',1,'PumpService']]],
-  ['aux_21',['aux',['../structInsulinDeliveryDevice_1_1IddAnnunciationChar.html#a11eab9dc83186aac884592d574c8bb8f',1,'InsulinDeliveryDevice::IddAnnunciationChar']]]
+  ['audio_5favailable_20',['audio_available',['../structvirtual__buzzer__state.html#af257e34e0a7a9c40758e01d6016301f7',1,'virtual_buzzer_state']]],
+  ['audio_5ftick_5finterval_5fsec_21',['AUDIO_TICK_INTERVAL_SEC',['../classPumpService.html#ac9cf27e040965b97b967d5c7bf4115be',1,'PumpService']]],
+  ['aux_22',['aux',['../structInsulinDeliveryDevice_1_1IddAnnunciationChar.html#a11eab9dc83186aac884592d574c8bb8f',1,'InsulinDeliveryDevice::IddAnnunciationChar']]]
 ];

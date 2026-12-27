@@ -1,5 +1,7 @@
 var NAVTREEINDEX8 =
 {
+"pwm_8h.html#a82f8efe8f0bc088fdda58c09dd4be4ff":[9,0,4,0,5,0,0,0,1,1],
+"pwm_8h.html#ab44a8220e1ccc1da87e10d48810d00bf":[9,0,4,0,5,0,0,0,1,4],
 "pwm_8h.html#ad2cb91350fab4913ed0e4241cceb5816":[9,0,4,0,5,0,0,0,1,3],
 "pwm_8h_source.html":[9,0,4,0,5,0,0,0,1],
 "sfloat_8cpp.html":[9,0,3,7,0,0],
@@ -247,7 +249,5 @@ var NAVTREEINDEX8 =
 "structMagAxisPair.html#afbf8e0523af6d23b214d8c27f0c0afa5":[8,0,76,1],
 "structMotor_1_1CompletionWork.html":[8,0,85,1],
 "structMotor_1_1CompletionWork.html#ab09bda55bec7423256d85e0696e597de":[8,0,85,1,1],
-"structMotor_1_1CompletionWork.html#abc4c1774bcbdb928d797e3472180bdba":[8,0,85,1,0],
-"structMotor_1_1SettleWork.html":[8,0,85,0],
-"structMotor_1_1SettleWork.html#a3dc0f51377e8e97e7ecc8c53988e449f":[8,0,85,0,1]
+"structMotor_1_1CompletionWork.html#abc4c1774bcbdb928d797e3472180bdba":[8,0,85,1,0]
 };

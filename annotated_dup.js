@@ -142,6 +142,8 @@ var annotated_dup =
     [ "Tune", "structTune.html", "structTune" ],
     [ "UpdateModeStatusEvent", "structUpdateModeStatusEvent.html", "structUpdateModeStatusEvent" ],
     [ "UsbConnectionStateChanged", "structUsbConnectionStateChanged.html", "structUsbConnectionStateChanged" ],
+    [ "virtual_buzzer_note", "structvirtual__buzzer__note.html", "structvirtual__buzzer__note" ],
+    [ "virtual_buzzer_state", "structvirtual__buzzer__state.html", "structvirtual__buzzer__state" ],
     [ "VirtualHmiDevice", "classVirtualHmiDevice.html", "classVirtualHmiDevice" ],
     [ "VirtualPowerDevice", "classVirtualPowerDevice.html", "classVirtualPowerDevice" ],
     [ "Watchdog", "classWatchdog.html", null ]

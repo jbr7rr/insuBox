@@ -1,7 +1,9 @@
 var NAVTREEINDEX7 =
 {
+"globals_s.html":[9,1,0,14],
 "globals_t.html":[9,1,0,15],
 "globals_type.html":[9,1,3],
+"globals_v.html":[9,1,0,16],
 "globals_vars.html":[9,1,2],
 "hierarchy.html":[8,2],
 "index.html":[],
@@ -247,7 +249,5 @@ var NAVTREEINDEX7 =
 "pump_2mocks_2MockGpio_8h.html#ad90d5398cba2d1cef6f00ee28cc3197d":[9,0,4,0,5,1,4,4],
 "pump_2mocks_2MockGpio_8h_source.html":[9,0,4,0,5,1,4],
 "pwm_8h.html":[9,0,4,0,5,0,0,0,1],
-"pwm_8h.html#a0ec21c2ce60e82a13af9c73d2b41bbc4":[9,0,4,0,5,0,0,0,1,2],
-"pwm_8h.html#a82f8efe8f0bc088fdda58c09dd4be4ff":[9,0,4,0,5,0,0,0,1,1],
-"pwm_8h.html#ab44a8220e1ccc1da87e10d48810d00bf":[9,0,4,0,5,0,0,0,1,4]
+"pwm_8h.html#a0ec21c2ce60e82a13af9c73d2b41bbc4":[9,0,4,0,5,0,0,0,1,2]
 };

@@ -149,10 +149,10 @@ var NAVTREEINDEX =
 "classMotor.html#a84ce431f4e367dece57964a4fc1ac9a7",
 "classShellService.html#ae1c1a7d90565155c8f1ffa668828c6a4",
 "classhmi__ui_1_1MainScreen.html#a7f27c34338095c891ccaf095cecc8a72",
-"globals_t.html",
-"pwm_8h.html#ad2cb91350fab4913ed0e4241cceb5816",
-"structMotor_1_1SettleWork.html#a73d24766d85b2e69b3f20293a65bcb6e",
-"tst__DfuService_8cpp.html#a5ab7a3e494493e82b575d424d0b71985"
+"globals_s.html",
+"pwm_8h.html#a82f8efe8f0bc088fdda58c09dd4be4ff",
+"structMotor_1_1SettleWork.html",
+"tst__DeliveryLedger_8cpp.html#a4f7632639244824d388fde967263eb24"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

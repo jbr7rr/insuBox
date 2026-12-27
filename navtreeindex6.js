@@ -240,6 +240,7 @@ var NAVTREEINDEX6 =
 "globals_func_p.html":[9,1,1,6],
 "globals_func_s.html":[9,1,1,7],
 "globals_func_t.html":[9,1,1,8],
+"globals_func_v.html":[9,1,1,9],
 "globals_g.html":[9,1,0,5],
 "globals_h.html":[9,1,0,6],
 "globals_i.html":[9,1,0,7],
@@ -248,6 +249,5 @@ var NAVTREEINDEX6 =
 "globals_m.html":[9,1,0,10],
 "globals_n.html":[9,1,0,11],
 "globals_o.html":[9,1,0,12],
-"globals_p.html":[9,1,0,13],
-"globals_s.html":[9,1,0,14]
+"globals_p.html":[9,1,0,13]
 };

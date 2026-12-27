@@ -179,6 +179,8 @@ var hierarchy =
     [ "UpdateModeStatusEvent", "structUpdateModeStatusEvent.html", null ],
     [ "UsbConnectionStateChanged", "structUsbConnectionStateChanged.html", null ],
     [ "hmi_test::VfbEncoderHarness", "classhmi__test_1_1VfbEncoderHarness.html", null ],
+    [ "virtual_buzzer_note", "structvirtual__buzzer__note.html", null ],
+    [ "virtual_buzzer_state", "structvirtual__buzzer__state.html", null ],
     [ "hmi_ui::WakeKeyFilter", "classhmi__ui_1_1WakeKeyFilter.html", null ],
     [ "Watchdog", "classWatchdog.html", null ]
 ];

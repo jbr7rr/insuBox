@@ -7,5 +7,7 @@ var dir_7989cad77e5ba20de9542f5f965439d8 =
     [ "NvsStorage.cpp", "NvsStorage_8cpp.html", "NvsStorage_8cpp" ],
     [ "PumpService.cpp", "PumpService_8cpp.html", "PumpService_8cpp" ],
     [ "SafetySupervisor.cpp", "SafetySupervisor_8cpp.html", null ],
+    [ "virtual_buzzer_sdl_bottom.c", "virtual__buzzer__sdl__bottom_8c.html", "virtual__buzzer__sdl__bottom_8c" ],
+    [ "virtual_buzzer_sdl_bottom.h", "virtual__buzzer__sdl__bottom_8h.html", "virtual__buzzer__sdl__bottom_8h" ],
     [ "VirtualPumpDevice.cpp", "VirtualPumpDevice_8cpp.html", "VirtualPumpDevice_8cpp" ]
 ];
