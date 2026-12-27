@@ -1,5 +1,5 @@
 #include "Buzzer.h"
-#include "mocks/MockPwm.h"
+#include "mocks/MockGpio.h"
 
 #include <errno.h>
 #include <gtest/gtest.h>
@@ -89,7 +89,7 @@ namespace
 TEST(BuzzerDifferentialTest, ConsecutiveNotesAtDifferentFrequenciesUpdateSharedPeriodAndIdleLowAtEnd)
 {
     // Arrange
-    MockPwm mockPwm;
+    MockZephyrGpioPwm mockPwm;
     mockPwm.setup();
     SharedPwmNrfxSim sim;
     sPwmSim = &sim;

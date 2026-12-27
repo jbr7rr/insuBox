@@ -207,13 +207,17 @@ namespace
         return service.handleBtPairCmd(sh, accept);
     }
 
-    constexpr std::array<EventDescriptor, 12> EVENT_TABLE = {{
+    constexpr std::array<EventDescriptor, 16> EVENT_TABLE = {{
         makeEvent<StopBolus>("StopBolus", ""),
         makeEvent<RetractRequest>("RetractRequest", ""),
         makeEvent<PrimeRequest>("PrimeRequest", ""),
         makeEvent<ClockJumpAcknowledge>("ClockJumpAcknowledge", ""),
         makeEvent<StorageFaultReset>("StorageFaultReset", ""),
         makeEvent<EnterUpdateModeRequest>("EnterUpdateModeRequest", ""),
+        makeEvent<ClearOcclusionFault>("ClearOcclusionFault", ""),
+        makeEvent<ClearHardwareFault>("ClearHardwareFault", ""),
+        makeEvent<AlarmAcknowledge, &AlarmAcknowledge::annunciation>("AlarmAcknowledge", "<annunciation:u16>"),
+        makeEvent<PumpFaultEvent, &PumpFaultEvent::fault>("PumpFaultEvent", "<fault:u16>"),
         makeEvent<UsbConnectionStateChanged, &UsbConnectionStateChanged::connected>("UsbConnectionStateChanged",
                                                                                     "<connected:0|1>"),
         makeEvent<BolusRequest, &BolusRequest::amount, &BolusRequest::timestamp>("BolusRequest",

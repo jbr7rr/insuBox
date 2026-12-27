@@ -1,9 +1,35 @@
+#include <algorithm>
 #include <pump/VirtualPumpDevice.h>
 
 #define LOG_LEVEL LOG_LEVEL_DBG
 #include <zephyr/logging/log.h>
 
 LOG_MODULE_REGISTER(ib_virtual_pump_device);
+
+namespace
+{
+    const char *audioToneName(AudioTone tone)
+    {
+        switch (tone)
+        {
+        case AudioTone::CRITICAL_ALARM:
+            return "CRITICAL_ALARM";
+        case AudioTone::WARNING_ALARM:
+            return "WARNING_ALARM";
+        case AudioTone::HMI_WELCOME:
+            return "HMI_WELCOME";
+        case AudioTone::HMI_KEY_CLICK:
+            return "HMI_KEY_CLICK";
+        case AudioTone::HMI_CONFIRM:
+            return "HMI_CONFIRM";
+        case AudioTone::HMI_SUCCESS:
+            return "HMI_SUCCESS";
+        case AudioTone::NONE:
+        default:
+            return "NONE";
+        }
+    }
+} // namespace
 
 VirtualPumpDevice::VirtualPumpDevice(IPumpDeviceCallback &pumpDeviceCallback) : mPumpDeviceCallback(pumpDeviceCallback)
 {
@@ -36,6 +62,7 @@ void VirtualPumpDevice::init()
 void VirtualPumpDevice::onBolusRequest(float amount, time_t timestamp)
 {
     LOG_DBG("Bolus request: %.2f at %lld", static_cast<double>(amount), static_cast<long long>(timestamp));
+    mRetractCompleted = false;
     mSubContainer.requestedBolus = amount;
     mSubContainer.deliveredBolus = 0.0f;
     mSubContainer.requestedTimestamp = timestamp;
@@ -64,6 +91,7 @@ void VirtualPumpDevice::onRetractRequest()
     LOG_DBG("Retract request");
     mReservoirLevel = 300.0f;
     mPrimed = false;
+    mRetractCompleted = true;
     mSubContainer.requestedBolus = 0.0f;
     mSubContainer.deliveredBolus = 0.0f;
     k_work_reschedule(&mSubContainer.statusWork, K_NO_WAIT);
@@ -76,9 +104,43 @@ void VirtualPumpDevice::onPrimeRequest()
     mReservoirLevel =
         (mReservoirLevel > kPrimeReservoirConsumption) ? (mReservoirLevel - kPrimeReservoirConsumption) : 0.0f;
     mPrimed = true;
+    mRetractCompleted = false;
     mSubContainer.requestedBolus = 0.0f;
     mSubContainer.deliveredBolus = 0.0f;
     k_work_reschedule(&mSubContainer.statusWork, K_NO_WAIT);
+}
+
+void VirtualPumpDevice::playAudioTone(AudioTone tone)
+{
+    if (tone == AudioTone::NONE)
+    {
+        stopAudioTone();
+        return;
+    }
+
+    mActiveAudioTone = tone;
+    ++mAudioPlayCount;
+    if (tone == AudioTone::CRITICAL_ALARM)
+    {
+        LOG_WRN("[VIRTUAL BUZZER] PLAY %s (count=%u)", audioToneName(tone), mAudioPlayCount);
+    }
+    else if (tone == AudioTone::WARNING_ALARM)
+    {
+        LOG_INF("[VIRTUAL BUZZER] PLAY %s (count=%u)", audioToneName(tone), mAudioPlayCount);
+    }
+    else
+    {
+        LOG_DBG("[VIRTUAL BUZZER] PLAY %s (count=%u)", audioToneName(tone), mAudioPlayCount);
+    }
+}
+
+void VirtualPumpDevice::stopAudioTone()
+{
+    if (mActiveAudioTone != AudioTone::NONE)
+    {
+        LOG_INF("[VIRTUAL BUZZER] STOP (was %s)", audioToneName(mActiveAudioTone));
+        mActiveAudioTone = AudioTone::NONE;
+    }
 }
 
 void VirtualPumpDevice::_updateStatus()
@@ -93,6 +155,7 @@ void VirtualPumpDevice::_updateStatus()
         .reservoirLevel = SFloat(mReservoirLevel),
         .reservoirAttached = true,
         .primed = mPrimed,
+        .retractCompleted = mRetractCompleted ? std::optional<bool>(true) : std::nullopt,
     };
 
     mPumpDeviceCallback.pumpStatusUpdate(status);
@@ -100,16 +163,25 @@ void VirtualPumpDevice::_updateStatus()
     if (mSubContainer.deliveredBolus < mSubContainer.requestedBolus)
     {
         intervalSec = 2;
-        mSubContainer.deliveredBolus += 0.1f;
-        mReservoirLevel -= 0.1f;
+        const float origRequested = mSubContainer.requestedBolus;
+        const float remainingReq = origRequested - mSubContainer.deliveredBolus;
+        const float step = std::min({0.1f, remainingReq, std::max(0.0f, mReservoirLevel)});
+        mSubContainer.deliveredBolus += step;
+        mReservoirLevel = std::max(0.0f, mReservoirLevel - step);
+        const bool emptyStop = (mReservoirLevel <= 1e-4f);
+        const bool done = emptyStop || (mSubContainer.deliveredBolus >= origRequested);
+        if (done)
+        {
+            mSubContainer.requestedBolus = 0.0f;
+        }
         struct timespec currentTime;
         clock_gettime(CLOCK_REALTIME, &currentTime);
         BolusProgressUpdate progress = {
-            .requestedAmount = mSubContainer.requestedBolus,
+            .requestedAmount = origRequested,
             .requestedTimestamp = mSubContainer.requestedTimestamp,
             .deliveredAmount = mSubContainer.deliveredBolus,
             .deliveredTimestamp = currentTime.tv_sec,
-            .completed = (mSubContainer.deliveredBolus >= mSubContainer.requestedBolus),
+            .completed = done,
         };
         mPumpDeviceCallback.bolusProgressUpdate(progress);
     }

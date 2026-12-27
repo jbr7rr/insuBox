@@ -248,7 +248,9 @@ struct HmiState
         {
             return;
         }
-        if (!pump.faultLockout && !pump.usbConnected &&
+        const bool storageFault = (pump.faultLockoutMask & FaultLockoutFlags::STORAGE) != 0U ||
+                                  (pump.faultLockout && pump.faultLockoutMask == FaultLockoutFlags::NONE);
+        if (!storageFault && !pump.usbConnected &&
             (systemIssueFromUsb || isAnnunciationAcknowledged(AnnunciationType::SYSTEM_ISSUE)))
         {
             updateAnnunciation(AnnunciationType::SYSTEM_ISSUE, true);
@@ -257,7 +259,8 @@ struct HmiState
         {
             updateAnnunciation(AnnunciationType::RESERVOIR_ISSUE, true);
         }
-        if (pump.reservoirLevelKnown && pump.reservoirLevelUnits > 0.0f)
+        const bool emptyLatched = (pump.faultLockoutMask & FaultLockoutFlags::RESERVOIR_EMPTY) != 0U;
+        if (!emptyLatched && pump.reservoirLevelKnown && pump.reservoirLevelUnits > 0.0f)
         {
             updateAnnunciation(AnnunciationType::RESERVOIR_EMPTY, true);
         }

@@ -53,6 +53,38 @@ public:
      */
     void onPrimeRequest() override;
 
+    /**
+     * @brief Play an audible tone on the virtual buzzer (logged on `native_sim`).
+     *
+     * @param tone Semantic tone to play.
+     */
+    void playAudioTone(AudioTone tone) override;
+
+    /**
+     * @brief Stop any active tone on the virtual buzzer.
+     */
+    void stopAudioTone() override;
+
+    /**
+     * @brief Return the currently active virtual buzzer tone (`AudioTone::NONE` if stopped).
+     *
+     * @return Active `AudioTone`.
+     */
+    AudioTone getActiveAudioTone() const
+    {
+        return mActiveAudioTone;
+    }
+
+    /**
+     * @brief Return the total number of tones played on the virtual buzzer since boot.
+     *
+     * @return Play count.
+     */
+    uint32_t getAudioPlayCount() const
+    {
+        return mAudioPlayCount;
+    }
+
 private:
     struct SubContainer
     {
@@ -68,6 +100,9 @@ private:
 
     float mReservoirLevel = 300.0f;
     bool mPrimed = false;
+    bool mRetractCompleted = false;
+    AudioTone mActiveAudioTone = AudioTone::NONE;
+    uint32_t mAudioPlayCount = 0U;
 
     void _updateStatus();
 };

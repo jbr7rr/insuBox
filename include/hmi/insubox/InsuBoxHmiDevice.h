@@ -10,7 +10,6 @@
 #include <zephyr/device.h>
 #include <zephyr/drivers/display.h>
 
-class Buzzer;
 namespace hmi_ui
 {
     class AlarmOverlay;
@@ -60,7 +59,9 @@ private:
         NONE = 0U,
         BOLUS,
         PRIME,
-        STORAGE_RESET
+        STORAGE_RESET,
+        OCCLUSION_CLEAR,
+        HARDWARE_CLEAR
     };
 
     struct DisplayUpdateTask
@@ -92,7 +93,6 @@ private:
 
     IHmiCallback &mHmiCallback;
     k_work_q &mWorkQueue;
-    Buzzer &mBuzzer;
     hmi_ui::MainScreen &mMainScreen;
     hmi_ui::BolusScreen &mBolusScreen;
     hmi_ui::HoldConfirmScreen &mHoldConfirmScreen;
@@ -109,6 +109,8 @@ private:
     void showBolusConfirmScreen();
     void showPrimeConfirmScreen();
     void showStorageResetConfirmScreen();
+    void showOcclusionClearConfirmScreen();
+    void showHardwareClearConfirmScreen();
     void showMenu();
     void showReservoirChangeMenu();
     void showAlarmsRecoveryMenu();
@@ -129,7 +131,6 @@ private:
     void setBacklight(bool on);
     void handleInputRead(lv_indev_t *indev, lv_indev_data_t *data);
 
-    static Buzzer &createBuzzerInstance();
     static hmi_ui::MainScreen &createMainScreenInstance();
     static hmi_ui::BolusScreen &createBolusScreenInstance();
     static hmi_ui::HoldConfirmScreen &createHoldConfirmScreenInstance();

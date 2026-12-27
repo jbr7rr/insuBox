@@ -59,7 +59,10 @@ protected:
     void primeRequest() override;
     void clockJumpAcknowledgeRequest() override;
     void storageFaultResetRequest() override;
+    void clearOcclusionFaultRequest() override;
+    void clearHardwareFaultRequest() override;
     void acknowledgeAlarm(AnnunciationType type) override;
+    void playChime(AudioTone tone) override;
 
 private:
     EventDispatcher &mDispatcher;

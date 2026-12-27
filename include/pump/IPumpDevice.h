@@ -25,6 +25,16 @@ public:
      * @param update The updated bolus progress.
      */
     virtual void bolusProgressUpdate(const BolusProgressUpdate &update) = 0;
+
+    /**
+     * @brief Callback for hardware/actuation faults detected by the pump device.
+     *
+     * @param fault Fault annunciation type (e.g. `OCCLUSION_DETECTED`, `MECHANICAL_ISSUE`).
+     */
+    virtual void hardwareFaultDetected(AnnunciationType fault)
+    {
+        (void)fault;
+    }
 };
 
 class IPumpDevice
@@ -61,6 +71,21 @@ public:
      * @brief Handle a request to prime the pump.
      */
     virtual void onPrimeRequest() = 0;
+
+    /**
+     * @brief Play an audible tone on the Class C-owned pump buzzer (or virtual buzzer on `native_sim`).
+     *
+     * @param tone Semantic tone to play.
+     */
+    virtual void playAudioTone(AudioTone tone)
+    {
+        (void)tone;
+    }
+
+    /**
+     * @brief Stop any currently playing audible tone on the pump buzzer.
+     */
+    virtual void stopAudioTone() {}
 };
 
 #endif // IPUMP_DEVICE_H

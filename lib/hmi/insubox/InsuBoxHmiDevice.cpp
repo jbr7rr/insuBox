@@ -12,8 +12,6 @@
 #include <zephyr/kernel.h>
 #include <zephyr/pm/device.h>
 
-#include "buzzer/Buzzer.h"
-#include "buzzer/Tunes.h"
 #include "ui/AlarmOverlay.h"
 #include "ui/BolusScreen.h"
 #include "ui/HoldConfirmScreen.h"
@@ -36,9 +34,9 @@ namespace
 } // namespace
 
 InsuBoxHmiDevice::InsuBoxHmiDevice(IHmiCallback &hmiCallback, k_work_q &workQueue)
-    : mHmiCallback(hmiCallback), mWorkQueue(workQueue), mBuzzer(createBuzzerInstance()),
-      mMainScreen(createMainScreenInstance()), mBolusScreen(createBolusScreenInstance()),
-      mHoldConfirmScreen(createHoldConfirmScreenInstance()), mAlarmOverlay(createAlarmOverlayInstance())
+    : mHmiCallback(hmiCallback), mWorkQueue(workQueue), mMainScreen(createMainScreenInstance()),
+      mBolusScreen(createBolusScreenInstance()), mHoldConfirmScreen(createHoldConfirmScreenInstance()),
+      mAlarmOverlay(createAlarmOverlayInstance())
 {
     LOG_DBG("InsuBoxHmiDevice constructor");
 
@@ -76,7 +74,7 @@ void InsuBoxHmiDevice::init()
 
     lvgl_init();
 
-    mBuzzer.playTune(hmiTuneWelcome);
+    mHmiCallback.playChime(AudioTone::HMI_WELCOME);
 
     lv_group_t *keypad = lv_group_create();
     lv_group_set_default(keypad);
@@ -106,7 +104,7 @@ void InsuBoxHmiDevice::init()
             auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
             if (device != nullptr && device->mDisplayOn)
             {
-                device->mBuzzer.playTune(hmiTuneKeyClick, 0.6f);
+                device->mHmiCallback.playChime(AudioTone::HMI_KEY_CLICK);
             }
         },
         LV_EVENT_PRESSED, this);
@@ -221,7 +219,7 @@ void InsuBoxHmiDevice::onUserBtPairingRequest(struct bt_conn *conn, uint32_t pas
     lv_group_add_obj(lv_group_get_default(), cont);
     lv_group_focus_obj(acceptBtn);
     lv_disp_trig_activity(nullptr);
-    mBuzzer.playTune(hmiTuneKeyRequest, 0.6f);
+    mHmiCallback.playChime(AudioTone::HMI_CONFIRM);
 }
 
 void InsuBoxHmiDevice::onBtBluetoothStateChanged(struct bt_conn *conn, BtState state)
@@ -261,7 +259,7 @@ void InsuBoxHmiDevice::onBolusProgressUpdate(BolusProgressUpdate &update)
     {
         if ((update.deliveredAmount + 0.005f) >= update.requestedAmount)
         {
-            mBuzzer.playTune(hmiTuneSuccess, 0.6f);
+            mHmiCallback.playChime(AudioTone::HMI_SUCCESS);
         }
         return;
     }
@@ -487,6 +485,82 @@ void InsuBoxHmiDevice::showStorageResetConfirmScreen()
     mHoldConfirmScreen.create(lv_screen_active(), config, callbacks);
 }
 
+void InsuBoxHmiDevice::showOcclusionClearConfirmScreen()
+{
+    clearActiveScreen();
+    mPendingConfirmKind = PendingConfirmKind::OCCLUSION_CLEAR;
+
+    hmi_ui::HoldConfirmConfig config{};
+    config.title = "Clear Occlusion";
+    config.subtitle = "Disconnect & inspect set!";
+    config.tone = hmi_ui::HoldConfirmTone::DANGER;
+
+    hmi_ui::HoldConfirmCallbacks callbacks{};
+    callbacks.userData = this;
+    callbacks.isEnterStillHeld = [](void *) { return sWakeFilter.isEnterHeldContinuously(); };
+    callbacks.onConfirmed = [](void *userData) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
+        {
+            sWakeFilter.swallowUntilRelease();
+            if (device->mInputDevice != nullptr)
+            {
+                lv_indev_wait_release(device->mInputDevice);
+            }
+            LOG_WRN("Occlusion fault clear confirmed from HMI");
+            device->mHmiCallback.clearOcclusionFaultRequest();
+            device->showMainScreen();
+        }
+    };
+    callbacks.onCancel = [](void *userData) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
+        {
+            device->showAlarmsRecoveryMenu();
+        }
+    };
+
+    mHoldConfirmScreen.create(lv_screen_active(), config, callbacks);
+}
+
+void InsuBoxHmiDevice::showHardwareClearConfirmScreen()
+{
+    clearActiveScreen();
+    mPendingConfirmKind = PendingConfirmKind::HARDWARE_CLEAR;
+
+    hmi_ui::HoldConfirmConfig config{};
+    config.title = "Clear Hardware Fault";
+    config.subtitle = "Inspect plunger & drive!";
+    config.tone = hmi_ui::HoldConfirmTone::DANGER;
+
+    hmi_ui::HoldConfirmCallbacks callbacks{};
+    callbacks.userData = this;
+    callbacks.isEnterStillHeld = [](void *) { return sWakeFilter.isEnterHeldContinuously(); };
+    callbacks.onConfirmed = [](void *userData) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
+        {
+            sWakeFilter.swallowUntilRelease();
+            if (device->mInputDevice != nullptr)
+            {
+                lv_indev_wait_release(device->mInputDevice);
+            }
+            LOG_WRN("Hardware fault clear confirmed from HMI");
+            device->mHmiCallback.clearHardwareFaultRequest();
+            device->showMainScreen();
+        }
+    };
+    callbacks.onCancel = [](void *userData) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
+        {
+            device->showAlarmsRecoveryMenu();
+        }
+    };
+
+    mHoldConfirmScreen.create(lv_screen_active(), config, callbacks);
+}
+
 lv_obj_t *InsuBoxHmiDevice::createMenuPage(const char *title, lv_event_cb_t backCb)
 {
     if (title == nullptr || backCb == nullptr)
@@ -694,7 +768,46 @@ void InsuBoxHmiDevice::showAlarmsRecoveryMenu()
         }
     }
 
-    if (mState.hasPumpState && mState.pump.faultLockout)
+    if (mState.hasPumpState && (mState.pump.faultLockoutMask & FaultLockoutFlags::OCCLUSION) != 0U)
+    {
+        lv_obj_t *item = addMenuItem(
+            list, "Clear Occlusion Fault",
+            [](lv_event_t *e) {
+                auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
+                if (device != nullptr)
+                {
+                    device->showOcclusionClearConfirmScreen();
+                }
+            },
+            true);
+        if (firstItem == nullptr)
+        {
+            firstItem = item;
+        }
+    }
+
+    if (mState.hasPumpState && (mState.pump.faultLockoutMask & FaultLockoutFlags::HARDWARE) != 0U)
+    {
+        lv_obj_t *item = addMenuItem(
+            list, "Clear Hardware Fault",
+            [](lv_event_t *e) {
+                auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
+                if (device != nullptr)
+                {
+                    device->showHardwareClearConfirmScreen();
+                }
+            },
+            true);
+        if (firstItem == nullptr)
+        {
+            firstItem = item;
+        }
+    }
+
+    const bool storageFaultLatched =
+        mState.hasPumpState && ((mState.pump.faultLockoutMask & FaultLockoutFlags::STORAGE) != 0U ||
+                                (mState.pump.faultLockout && mState.pump.faultLockoutMask == FaultLockoutFlags::NONE));
+    if (storageFaultLatched)
     {
         lv_obj_t *item = addMenuItem(
             list, "Reset Storage Fault",
@@ -823,18 +936,6 @@ void InsuBoxHmiDevice::showAlarmOverlay(const AlarmMetadata &alarm, uint8_t unac
 {
     prepareModalTakeover();
     setDisplayPower(true);
-    if (alarm.severity == AlarmSeverity::CRITICAL)
-    {
-        mBuzzer.playTune(hmiTuneError, 1.0f);
-    }
-    else if (alarm.severity == AlarmSeverity::WARNING)
-    {
-        mBuzzer.playTune(hmiTuneWarning, 0.8f);
-    }
-    else
-    {
-        mBuzzer.playTune(hmiTuneKeyRequest, 0.6f);
-    }
 
     char badgeBuf[12] = {};
     if (unackCount > 1U)
@@ -873,7 +974,7 @@ void InsuBoxHmiDevice::showCanceledBolusOverlay(const CanceledBolusSummary &summ
 {
     prepareModalTakeover();
     setDisplayPower(true);
-    mBuzzer.playTune(hmiTuneWarning, 0.7f);
+    mHmiCallback.playChime(AudioTone::HMI_CONFIRM);
 
     char detailBuf[40];
     snprintf(detailBuf, sizeof(detailBuf), "Delivered %.2f / %.2f U", static_cast<double>(summary.deliveredUnits),
@@ -907,7 +1008,7 @@ void InsuBoxHmiDevice::showRejectionOverlay(const SafetyRejectionEvent &rejectio
 {
     prepareModalTakeover();
     setDisplayPower(true);
-    mBuzzer.playTune(hmiTuneWarning, 0.7f);
+    mHmiCallback.playChime(AudioTone::HMI_CONFIRM);
 
     const RejectionMessage msg = hmi_policy::getRejectionMessage(rejection.reason);
     hmi_ui::AlarmOverlayContent content{};
@@ -1095,12 +1196,6 @@ void InsuBoxHmiDevice::displayUpdateTask()
 
     uint32_t sleepMs = lv_timer_handler();
     k_work_schedule_for_queue(&mWorkQueue, &mDisplayUpdateTask.work, K_MSEC(sleepMs));
-}
-
-Buzzer &InsuBoxHmiDevice::createBuzzerInstance()
-{
-    static Buzzer buzzer;
-    return buzzer;
 }
 
 hmi_ui::MainScreen &InsuBoxHmiDevice::createMainScreenInstance()

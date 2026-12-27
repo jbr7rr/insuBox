@@ -7,15 +7,8 @@ project(tst)
 
 set(SOURCES
     src/main.cpp
-    mocks/MockPwm.cpp
-    ../../../lib/hmi/insubox/buzzer/Buzzer.cpp
     tst_HmiService.cpp
-    tst_Buzzer.cpp
 )
 
-target_include_directories(app PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/fakeInclude
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../../lib/hmi/insubox/buzzer
-)
 target_sources(app PRIVATE ${SOURCES})
 target_link_libraries(app PUBLIC gtest_main gmock_main)

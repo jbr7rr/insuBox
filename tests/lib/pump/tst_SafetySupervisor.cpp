@@ -122,7 +122,17 @@ TEST_F(SafetySupervisorTest, EnforcesReservoirAttachedPrimedAndVolumeChecks)
 
     // Assert
     EXPECT_EQ(lowRes.reason, SafetyRejectReason::INSUFFICIENT_RESERVOIR);
-    EXPECT_EQ(lowRes.annunciation, AnnunciationType::RESERVOIR_EMPTY);
+    EXPECT_EQ(lowRes.annunciation, AnnunciationType::RESERVOIR_LOW);
+
+    // Arrange
+    mSupervisor.setReservoirState(true, true, 0.0f);
+
+    // Act
+    const SafetyDecision emptyRes = mSupervisor.evaluateBolus(0.5f, mClock.now());
+
+    // Assert
+    EXPECT_EQ(emptyRes.reason, SafetyRejectReason::INSUFFICIENT_RESERVOIR);
+    EXPECT_EQ(emptyRes.annunciation, AnnunciationType::RESERVOIR_EMPTY);
 
     // Arrange
     mSupervisor.setReservoirState(true, false, 0.0f);
@@ -417,4 +427,65 @@ TEST_F(SafetySupervisorTest, BackwardClockCorrectionAcknowledgeAllowsDeliveryAnd
     EXPECT_TRUE(mSupervisor.evaluateBolus(5.0f, mClock.now()).allowed);
     // 11 U is rejected because the future-dated 10 U bolus is conservatively counted in the hourly cap
     EXPECT_EQ(mSupervisor.evaluateBolus(11.0f, mClock.now()).reason, SafetyRejectReason::EXCEEDS_MAX_HOURLY_DELIVERY);
+}
+
+TEST_F(SafetySupervisorTest, MultiFaultLockoutMaskBlocksDeliveryAndAllowsRetractPrimeOnlyForEmpty)
+{
+    // Arrange — latch RESERVOIR_EMPTY only
+    mSupervisor.latchFault(FaultLockoutFlags::RESERVOIR_EMPTY);
+
+    // Assert — therapy is blocked, but Retract and Prime are allowed for cartridge change
+    const SafetyDecision bolusBlocked = mSupervisor.evaluateBolus(1.0f, mClock.now());
+    EXPECT_FALSE(bolusBlocked.allowed);
+    EXPECT_EQ(bolusBlocked.reason, SafetyRejectReason::FAULT_LOCKOUT);
+    EXPECT_EQ(bolusBlocked.annunciation, AnnunciationType::RESERVOIR_EMPTY);
+    EXPECT_FALSE(mSupervisor.evaluateTempBasal(1.0f, 30U, mClock.now()).allowed);
+    EXPECT_TRUE(mSupervisor.evaluateRetract().allowed);
+    EXPECT_TRUE(mSupervisor.evaluatePrime().allowed);
+
+    // Act — also latch OCCLUSION: now Retract and Prime are blocked too
+    mSupervisor.latchFault(FaultLockoutFlags::OCCLUSION);
+    EXPECT_FALSE(mSupervisor.evaluateRetract().allowed);
+    EXPECT_EQ(mSupervisor.evaluateRetract().annunciation, AnnunciationType::OCCLUSION_DETECTED);
+    EXPECT_FALSE(mSupervisor.evaluatePrime().allowed);
+
+    // Act — clear OCCLUSION, latch HARDWARE
+    mSupervisor.clearFault(FaultLockoutFlags::OCCLUSION);
+    mSupervisor.latchFault(FaultLockoutFlags::HARDWARE);
+    EXPECT_EQ(mSupervisor.evaluateBolus(1.0f, mClock.now()).annunciation, AnnunciationType::MECHANICAL_ISSUE);
+    EXPECT_FALSE(mSupervisor.evaluateRetract().allowed);
+
+    // Act — clear HARDWARE and RESERVOIR_EMPTY -> back to IDLE
+    mSupervisor.clearFault(FaultLockoutFlags::HARDWARE | FaultLockoutFlags::RESERVOIR_EMPTY);
+    EXPECT_FALSE(mSupervisor.isFaulted());
+    EXPECT_EQ(mSupervisor.getActiveMode(), PumpActiveMode::IDLE);
+    EXPECT_TRUE(mSupervisor.evaluateBolus(1.0f, mClock.now()).allowed);
+}
+
+TEST_F(SafetySupervisorTest, LowReservoirAndEmptyBoundsRespectConfigurableThreshold)
+{
+    // Arrange — default 20 U low-reservoir warning
+    mSupervisor.setReservoirState(true, true, 25.0f);
+    EXPECT_FALSE(mSupervisor.isReservoirLow());
+    EXPECT_FALSE(mSupervisor.isReservoirEmpty());
+
+    mSupervisor.setReservoirState(true, true, 20.0f);
+    EXPECT_TRUE(mSupervisor.isReservoirLow());
+    EXPECT_FALSE(mSupervisor.isReservoirEmpty());
+
+    mSupervisor.setReservoirState(true, true, 0.0f);
+    EXPECT_FALSE(mSupervisor.isReservoirLow());
+    EXPECT_TRUE(mSupervisor.isReservoirEmpty());
+
+    // Act — customize lowReservoirWarningUnits to 30 U and reject out-of-range values
+    SafetyLimits custom = mSupervisor.getLimits();
+    custom.lowReservoirWarningUnits = -1.0f;
+    EXPECT_FALSE(mSupervisor.setLimits(custom));
+    custom.lowReservoirWarningUnits = SafetyLimits::HARD_MAX_LOW_RESERVOIR_WARNING_U + 1.0f;
+    EXPECT_FALSE(mSupervisor.setLimits(custom));
+
+    custom.lowReservoirWarningUnits = 30.0f;
+    ASSERT_TRUE(mSupervisor.setLimits(custom));
+    mSupervisor.setReservoirState(true, true, 25.0f);
+    EXPECT_TRUE(mSupervisor.isReservoirLow());
 }

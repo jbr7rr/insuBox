@@ -23,13 +23,20 @@ namespace
     constexpr char KEY_HISTORY[] = "hist";
     constexpr char KEY_LOG[] = "log";
     constexpr char KEY_CAL_LUT[] = "calLut";
+    constexpr char KEY_FAULTS[] = "faults";
 
     constexpr uint8_t CORRUPT_LIMITS = 1U << 0;
     constexpr uint8_t CORRUPT_BASAL = 1U << 1;
     constexpr uint8_t CORRUPT_PLUNGER = 1U << 2;
     constexpr uint8_t CORRUPT_INFLIGHT = 1U << 3;
     constexpr uint8_t CORRUPT_HISTORY = 1U << 4;
+    constexpr uint8_t CORRUPT_FAULTS = 1U << 5;
     constexpr int64_t ONE_HOUR_SECONDS = 3600;
+
+    struct FaultLockoutBlob
+    {
+        uint8_t latchedFaultMask{FaultLockoutFlags::NONE};
+    };
 
     enum class BlobStatus : uint8_t
     {
@@ -122,6 +129,7 @@ DeliveryLedger::DeliveryLedger(IStorage &storage) : mStorage(storage)
     static_assert(sizeof(VersionedBlob<InFlightDelivery>) <= SCRATCH_BUFFER_BYTES, "InFlight exceeds scratch");
     static_assert(sizeof(VersionedBlob<HistoryBlob>) <= SCRATCH_BUFFER_BYTES, "HistoryBlob exceeds scratch");
     static_assert(sizeof(VersionedBlob<LogBlob>) <= SCRATCH_BUFFER_BYTES, "LogBlob exceeds scratch");
+    static_assert(sizeof(VersionedBlob<FaultLockoutBlob>) <= SCRATCH_BUFFER_BYTES, "FaultLockoutBlob exceeds scratch");
     static_assert(SCRATCH_BUFFER_BYTES <= IStorage::MAX_BLOB_BYTES, "Scratch exceeds NVS sector limit");
 
     mBasalProfile.segmentCount = 1U;
@@ -212,6 +220,18 @@ int DeliveryLedger::loadAllState()
     if (loadHistoryAndLog())
     {
         mCorruptKeysMask |= CORRUPT_HISTORY;
+    }
+
+    FaultLockoutBlob loadedFaults{};
+    const BlobStatus faultsStatus =
+        readVersionedFromScratch(mStorage, mScratch, sizeof(mScratch), KEY_FAULTS, loadedFaults);
+    if (faultsStatus == BlobStatus::OK && (loadedFaults.latchedFaultMask & ~FaultLockoutFlags::PERSISTED_MASK) == 0U)
+    {
+        mLatchedFaultMask = loadedFaults.latchedFaultMask;
+    }
+    else if (faultsStatus != BlobStatus::NOT_FOUND)
+    {
+        mCorruptKeysMask |= CORRUPT_FAULTS;
     }
 
     if (mInFlight.active && mInFlight.deliveryId >= mNextDeliveryId)
@@ -370,6 +390,17 @@ int DeliveryLedger::resetCorruptedState(time_t now)
         mPersistedCommittedDeliveryId = 0U;
         mTotalConfirmedUnits = 0.0f;
         const int rc = persistHistory();
+        if (firstErr == 0)
+        {
+            firstErr = rc;
+        }
+    }
+
+    if ((mCorruptKeysMask & CORRUPT_FAULTS) != 0U)
+    {
+        mLatchedFaultMask = FaultLockoutFlags::NONE;
+        const FaultLockoutBlob cleared{FaultLockoutFlags::NONE};
+        const int rc = writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), KEY_FAULTS, cleared);
         if (firstErr == 0)
         {
             firstErr = rc;
@@ -782,6 +813,24 @@ int DeliveryLedger::savePlungerState(const PlungerState &state)
         return rc;
     }
     mPlungerState = state;
+    return 0;
+}
+
+int DeliveryLedger::saveLatchedFaults(uint8_t faultMask)
+{
+    if ((faultMask & ~FaultLockoutFlags::PERSISTED_MASK) != 0U)
+    {
+        LOG_ERR("Rejecting invalid latched fault mask (0x%02x)", static_cast<unsigned>(faultMask));
+        return -EINVAL;
+    }
+
+    const FaultLockoutBlob blob{faultMask};
+    const int rc = writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), KEY_FAULTS, blob);
+    if (rc != 0)
+    {
+        return rc;
+    }
+    mLatchedFaultMask = faultMask;
     return 0;
 }
 
