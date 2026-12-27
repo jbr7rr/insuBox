@@ -250,11 +250,17 @@ void PumpService::subscribeEvents()
         enqueueCommand(cmd);
     }) && ok;
     ok = mDispatcher.subscribe<UsbConnectionStateChanged>([this](const UsbConnectionStateChanged &event) {
-        // Update atomic flag immediately so a full command queue can never drop the wear-interlock
+        // Update atomic flag immediately so a full command queue can never drop the wear-interlock,
+        // and stop any active delivery/priming immediately without waiting for the worker or flash I/O.
         mUsbConnected.store(event.connected, std::memory_order_release);
         if (event.connected)
         {
             mStopGeneration.fetch_add(1U, std::memory_order_acq_rel);
+            if (mDeliveryOrPrimeActive.load(std::memory_order_acquire))
+            {
+                mUsbAbortObserved.store(true, std::memory_order_release);
+                mPumpDevice.onStopBolusRequest();
+            }
         }
         const int submitRc = k_work_submit_to_queue(&mWorkQueue, &mUsbWork.work);
         if (submitRc < 0)
@@ -460,6 +466,7 @@ bool PumpService::beginDeliveryLocked(DeliveryKind kind, float units, time_t now
     const PumpActiveMode mode =
         (kind == DeliveryKind::BOLUS) ? PumpActiveMode::DELIVERING_BOLUS : PumpActiveMode::DELIVERING_BASAL;
     mSafetySupervisor.setActiveMode(mode);
+    mDeliveryOrPrimeActive.store(true, std::memory_order_release);
     return true;
 }
 
@@ -694,6 +701,7 @@ void PumpService::handlePrimeRequest(uint32_t stopGeneration)
             {
                 mPrimeStartReservoirUnits = mSafetySupervisor.getReservoirLevelUnits();
                 mSafetySupervisor.setActiveMode(PumpActiveMode::PRIMING);
+                mDeliveryOrPrimeActive.store(true, std::memory_order_release);
             }
         }
     }
@@ -854,7 +862,9 @@ void PumpService::handleSafetyLimitsUpdate(const SafetyLimitsUpdate &update)
 void PumpService::handleUsbStateSync()
 {
     const bool connected = mUsbConnected.load(std::memory_order_acquire);
+    const bool abortedOnAttach = mUsbAbortObserved.exchange(false, std::memory_order_acq_rel);
     bool shouldAbortActive = false;
+    bool needLateStop = false;
     bool clearUsbSystemIssue = false;
     {
         utils::lock_guard lock(mMutex);
@@ -862,18 +872,20 @@ void PumpService::handleUsbStateSync()
         mSafetySupervisor.setUsbConnected(connected);
         if (connected)
         {
+            const PumpActiveMode mode = mSafetySupervisor.getActiveMode();
+            const bool activeNow = (mode == PumpActiveMode::DELIVERING_BOLUS ||
+                                    mode == PumpActiveMode::DELIVERING_BASAL || mode == PumpActiveMode::PRIMING);
+            shouldAbortActive = abortedOnAttach || activeNow;
+            needLateStop = activeNow && !abortedOnAttach;
+            if (shouldAbortActive)
+            {
+                mUsbSystemIssueActive = true;
+            }
             if (!wasConnected)
             {
                 const time_t now = mClock.now();
                 (void)mLedger.appendLog(LedgerEventType::ALARM, 0.0f,
                                         static_cast<uint16_t>(AnnunciationType::SYSTEM_ISSUE), (now > 0) ? now : 0);
-            }
-            const PumpActiveMode mode = mSafetySupervisor.getActiveMode();
-            shouldAbortActive = (mode == PumpActiveMode::DELIVERING_BOLUS || mode == PumpActiveMode::DELIVERING_BASAL ||
-                                 mode == PumpActiveMode::PRIMING);
-            if (shouldAbortActive)
-            {
-                mUsbSystemIssueActive = true;
             }
         }
         else
@@ -890,9 +902,12 @@ void PumpService::handleUsbStateSync()
     if (connected)
     {
         LOG_WRN("USB-C connected: wear interlock engaged");
-        if (shouldAbortActive)
+        if (needLateStop)
         {
             mPumpDevice.onStopBolusRequest();
+        }
+        if (shouldAbortActive)
+        {
             emitAnnunciation(AnnunciationType::SYSTEM_ISSUE, false);
         }
     }
@@ -1490,6 +1505,7 @@ void PumpService::pumpStatusUpdate(const PumpStatus &status)
                     }
                 }
                 mSafetySupervisor.setActiveMode(PumpActiveMode::IDLE);
+                mDeliveryOrPrimeActive.store(false, std::memory_order_release);
                 syncPlungerStateToLedger();
                 statePersisted = true;
             }
@@ -1570,6 +1586,7 @@ void PumpService::bolusProgressUpdate(const BolusProgressUpdate &update)
                 const bool aborted = (update.deliveredAmount + 1e-4f) < update.requestedAmount;
                 (void)mLedger.commitDelivery(update.deliveredAmount, remainingReservoir, aborted, effectiveTs);
                 mSafetySupervisor.setActiveMode(PumpActiveMode::IDLE);
+                mDeliveryOrPrimeActive.store(false, std::memory_order_release);
             }
             else
             {
@@ -1583,12 +1600,14 @@ void PumpService::bolusProgressUpdate(const BolusProgressUpdate &update)
             if (update.completed)
             {
                 mSafetySupervisor.setActiveMode(PumpActiveMode::IDLE);
+                mDeliveryOrPrimeActive.store(false, std::memory_order_release);
             }
         }
         else if (update.completed && mSafetySupervisor.getActiveMode() == PumpActiveMode::DELIVERING_BOLUS)
         {
             enriched.kind = DeliveryKind::BOLUS;
             mSafetySupervisor.setActiveMode(PumpActiveMode::IDLE);
+            mDeliveryOrPrimeActive.store(false, std::memory_order_release);
         }
     }
 

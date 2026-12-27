@@ -243,6 +243,8 @@ private:
     alignas(4) uint8_t mCommandQueueBuf[COMMAND_QUEUE_DEPTH * sizeof(ServiceCommand)]{};
     std::atomic<uint32_t> mStopGeneration{0U};
     std::atomic<bool> mUsbConnected{false};
+    std::atomic<bool> mDeliveryOrPrimeActive{false};
+    std::atomic<bool> mUsbAbortObserved{false};
     std::atomic<uint8_t> mPendingHardwareFaultMask{FaultLockoutFlags::NONE};
     int64_t mLastBasalUptimeSec{-1};
     bool mLowReservoirActive{false};

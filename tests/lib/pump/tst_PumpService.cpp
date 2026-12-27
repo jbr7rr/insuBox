@@ -1893,3 +1893,26 @@ TEST(PumpServiceClassCAudioTest, ReservoirReattachmentClearsReservoirIssueAudioS
     svc.tickAudio();
     EXPECT_FALSE(svc.getAlarmAudioManager().isTracking(AnnunciationType::RESERVOIR_ISSUE));
 }
+
+TEST_F(PumpServiceTest, UsbAttachStopsActiveBolusImmediatelyEvenWhenWorkerStalledAndRapidlyDetached)
+{
+    // Arrange
+    makePumpReady(150.0f);
+    EXPECT_CALL(mMockDevice, onBolusRequest(2.0f, mClock.now())).Times(1);
+    dispatchAndFlush(BolusRequest{2.0f, mClock.now()});
+
+    // Act — prevent worker from running while rapid attach -> detach occurs
+    int stopCalls = 0;
+    EXPECT_CALL(mMockDevice, onStopBolusRequest()).WillOnce([&]() { ++stopCalls; });
+
+    k_sched_lock();
+    mDispatcher.dispatch(UsbConnectionStateChanged{true});
+    const int stopCallsAtAttach = stopCalls;
+    mDispatcher.dispatch(UsbConnectionStateChanged{false});
+    k_sched_unlock();
+    mService.flushCommands();
+
+    // Assert — stop fired synchronously on attach before worker ran or USB detached
+    EXPECT_EQ(stopCallsAtAttach, 1);
+    EXPECT_EQ(stopCalls, 1);
+}
