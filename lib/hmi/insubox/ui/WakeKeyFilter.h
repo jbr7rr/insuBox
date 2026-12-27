@@ -26,14 +26,17 @@ namespace hmi_ui
         bool filter(lv_indev_data_t &data, bool displayOn, bool &shouldWake)
         {
             shouldWake = false;
-            const bool hasActivity = (data.state == LV_INDEV_STATE_PRESSED) || (data.enc_diff != 0);
+            const bool pressed = (data.state == LV_INDEV_STATE_PRESSED);
+            const bool hasActivity = pressed || (data.enc_diff != 0);
+            mAnyKeyHeld = pressed;
 
             if (!displayOn)
             {
+                mEnterHeldContinuously = false;
                 if (hasActivity)
                 {
                     shouldWake = true;
-                    if (data.state == LV_INDEV_STATE_PRESSED)
+                    if (pressed)
                     {
                         mSwallowUntilRelease = true;
                     }
@@ -45,6 +48,7 @@ namespace hmi_ui
 
             if (mSwallowUntilRelease)
             {
+                mEnterHeldContinuously = false;
                 if (data.state == LV_INDEV_STATE_RELEASED)
                 {
                     mSwallowUntilRelease = false;
@@ -53,7 +57,72 @@ namespace hmi_ui
                 return true;
             }
 
+            // Continuous ENTER hold is true ONLY while ENTER is pressed with no other key or encoder step.
+            mEnterHeldContinuously = pressed && (data.key == LV_KEY_ENTER) && (data.enc_diff == 0);
             return false;
+        }
+
+        /**
+         * @brief Return whether ENTER is continuously held with no intervening key press or swallow.
+         *
+         * @return True only when the latest raw input sample is an unswallowed ENTER press.
+         */
+        bool isEnterHeldContinuously() const
+        {
+            return mEnterHeldContinuously;
+        }
+
+        /**
+         * @brief Return whether any physical key is currently held down.
+         *
+         * @return True if the latest raw input sample had `LV_INDEV_STATE_PRESSED`.
+         */
+        bool isAnyKeyHeld() const
+        {
+            return mAnyKeyHeld;
+        }
+
+        /**
+         * @brief Swallow all input until the currently pressed key is released.
+         *
+         * @details Used after a hold-to-confirm action completes or when a modal overlay takes over while a key
+         * is physically held down, preventing the lingering press/release from triggering widgets on the new screen.
+         */
+        void swallowUntilRelease()
+        {
+            mSwallowUntilRelease = true;
+            mEnterHeldContinuously = false;
+        }
+
+        /**
+         * @brief Swap UP/DOWN direction while editing numeric widgets so physical UP increments and DOWN decrements.
+         *
+         * @details Keypad DTS maps physical UP -> LV_KEY_LEFT (focus prev) and DOWN -> LV_KEY_RIGHT (focus next).
+         * In LVGL encoder edit mode, LV_KEY_LEFT decrements spinboxes while LV_KEY_RIGHT increments them. Swapping
+         * them while editing restores natural UP = increase, DOWN = decrease semantics without changing menu
+         * navigation.
+         *
+         * @param data Input sample to adjust in place.
+         * @param editing True when the active LVGL group is in edit mode.
+         */
+        static void mapEditDirection(lv_indev_data_t &data, bool editing)
+        {
+            if (!editing)
+            {
+                return;
+            }
+            if (data.key == LV_KEY_LEFT)
+            {
+                data.key = LV_KEY_RIGHT;
+            }
+            else if (data.key == LV_KEY_RIGHT)
+            {
+                data.key = LV_KEY_LEFT;
+            }
+            if (data.enc_diff != 0)
+            {
+                data.enc_diff = static_cast<int16_t>(-data.enc_diff);
+            }
         }
 
         /**
@@ -62,6 +131,8 @@ namespace hmi_ui
         void reset()
         {
             mSwallowUntilRelease = false;
+            mEnterHeldContinuously = false;
+            mAnyKeyHeld = false;
         }
 
     private:
@@ -73,6 +144,8 @@ namespace hmi_ui
         }
 
         bool mSwallowUntilRelease{false};
+        bool mEnterHeldContinuously{false};
+        bool mAnyKeyHeld{false};
     };
 } // namespace hmi_ui
 

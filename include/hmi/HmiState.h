@@ -3,6 +3,7 @@
 
 #include <array>
 #include <cstdint>
+#include <hmi/AlarmPolicy.h>
 #include <optional>
 #include <power/PowerServiceMessages.h>
 #include <pump/PumpServiceMessages.h>
@@ -52,6 +53,16 @@ struct AidDisplayState
 };
 
 /**
+ * @brief Summary of the most recently stopped/partially-delivered user bolus.
+ */
+struct CanceledBolusSummary
+{
+    float requestedUnits{0.0f};
+    float deliveredUnits{0.0f};
+    uint32_t sequence{0U};
+};
+
+/**
  * @brief Coherent, thread-safe HMI view-model snapshot pushed from `HmiService` to `IHmiDevice`.
  */
 struct HmiState
@@ -71,10 +82,14 @@ struct HmiState
     float lastBolusUnits{0.0f};
     time_t lastBolusTimestamp{0};
 
+    CanceledBolusSummary lastCanceledBolus{};
+
     bool btConnected{false};
 
     std::array<AnnunciationType, MAX_ACTIVE_ANNUNCIATIONS> activeAnnunciations{};
+    std::array<bool, MAX_ACTIVE_ANNUNCIATIONS> annunciationAcknowledged{};
     uint8_t activeAnnunciationCount{0U};
+    bool systemIssueFromUsb{false};
 
     SafetyRejectionEvent lastRejection{};
     uint32_t rejectionSequence{0U};
@@ -100,6 +115,164 @@ struct HmiState
     }
 
     /**
+     * @brief Check whether an active annunciation has been acknowledged on the HMI.
+     *
+     * @param type Annunciation type to query.
+     * @return True if active and acknowledged, false otherwise.
+     */
+    bool isAnnunciationAcknowledged(AnnunciationType type) const
+    {
+        for (uint8_t i = 0U; i < activeAnnunciationCount; ++i)
+        {
+            if (activeAnnunciations[i] == type)
+            {
+                return annunciationAcknowledged[i];
+            }
+        }
+        return false;
+    }
+
+    /**
+     * @brief Acknowledge an active annunciation on the HMI (clearing one-shot notices, silencing persistent faults).
+     *
+     * @param type Annunciation type to acknowledge.
+     * @return True if found and updated, false if not active.
+     */
+    bool acknowledgeAnnunciation(AnnunciationType type)
+    {
+        for (uint8_t i = 0U; i < activeAnnunciationCount; ++i)
+        {
+            if (activeAnnunciations[i] == type)
+            {
+                const bool clearNonLockoutSystemIssue = (type == AnnunciationType::SYSTEM_ISSUE) && hasPumpState &&
+                                                        !pump.faultLockout && !pump.usbConnected;
+                if (hmi_policy::getAlarmMetadata(type).clearOnAcknowledge || clearNonLockoutSystemIssue)
+                {
+                    updateAnnunciation(type, true);
+                }
+                else
+                {
+                    annunciationAcknowledged[i] = true;
+                }
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * @brief Count how many active annunciations are not yet acknowledged.
+     *
+     * @return Number of unacknowledged active annunciations.
+     */
+    uint8_t unacknowledgedAlarmCount() const
+    {
+        uint8_t count = 0U;
+        for (uint8_t i = 0U; i < activeAnnunciationCount; ++i)
+        {
+            if (!annunciationAcknowledged[i])
+            {
+                ++count;
+            }
+        }
+        return count;
+    }
+
+    /**
+     * @brief Return metadata for the highest-priority unacknowledged active annunciation.
+     *
+     * @return Highest-priority unacknowledged alarm metadata, or `std::nullopt` if none.
+     */
+    std::optional<AlarmMetadata> highestUnacknowledgedAlarm() const
+    {
+        std::optional<AlarmMetadata> best{};
+        for (uint8_t i = 0U; i < activeAnnunciationCount; ++i)
+        {
+            if (annunciationAcknowledged[i])
+            {
+                continue;
+            }
+            const AlarmMetadata meta = hmi_policy::getAlarmMetadata(activeAnnunciations[i]);
+            if (!best.has_value() || meta.priority > best->priority)
+            {
+                best = meta;
+            }
+        }
+        return best;
+    }
+
+    /**
+     * @brief Return metadata for the highest-priority active annunciation (acknowledged or not).
+     *
+     * @return Highest-priority active alarm metadata, or `std::nullopt` if none.
+     */
+    std::optional<AlarmMetadata> highestActiveAlarm() const
+    {
+        std::optional<AlarmMetadata> best{};
+        for (uint8_t i = 0U; i < activeAnnunciationCount; ++i)
+        {
+            const AlarmMetadata meta = hmi_policy::getAlarmMetadata(activeAnnunciations[i]);
+            if (!best.has_value() || meta.priority > best->priority)
+            {
+                best = meta;
+            }
+        }
+        return best;
+    }
+
+    /**
+     * @brief Check whether starting a new bolus is currently blocked by pump lockouts or any active CRITICAL alarm.
+     *
+     * @return True if bolus initiation must be prevented, false if eligible.
+     */
+    bool isBolusBlocked() const
+    {
+        if (!hasPumpState || pump.faultLockout || pump.activeMode == PumpActiveMode::FAULT_LOCKOUT ||
+            pump.clockJumpLatched || pump.usbConnected || !pump.primed)
+        {
+            return true;
+        }
+        const auto top = highestActiveAlarm();
+        return top.has_value() && top->severity == AlarmSeverity::CRITICAL;
+    }
+
+    /**
+     * @brief Clear condition-based annunciations whose underlying pump state has recovered.
+     *
+     * @details Retains `SYSTEM_ISSUE` while `pump.faultLockout` is true, and never clears
+     * hardware/sensor faults without a matching recovery condition (e.g. `OCCLUSION_DETECTED`).
+     */
+    void reconcilePumpState()
+    {
+        if (!hasPumpState)
+        {
+            return;
+        }
+        if (!pump.faultLockout && !pump.usbConnected &&
+            (systemIssueFromUsb || isAnnunciationAcknowledged(AnnunciationType::SYSTEM_ISSUE)))
+        {
+            updateAnnunciation(AnnunciationType::SYSTEM_ISSUE, true);
+        }
+        if (pump.reservoirAttached)
+        {
+            updateAnnunciation(AnnunciationType::RESERVOIR_ISSUE, true);
+        }
+        if (pump.reservoirLevelKnown && pump.reservoirLevelUnits > 0.0f)
+        {
+            updateAnnunciation(AnnunciationType::RESERVOIR_EMPTY, true);
+        }
+        if (!pump.clockJumpLatched)
+        {
+            updateAnnunciation(AnnunciationType::DATE_TIME_ISSUE, true);
+        }
+        if (pump.primed)
+        {
+            updateAnnunciation(AnnunciationType::PRIMING_ISSUE, true);
+            updateAnnunciation(AnnunciationType::INFUSION_SET_INCOMPLETE, true);
+        }
+    }
+
+    /**
      * @brief Record or clear an active annunciation in the fixed-size list.
      *
      * @param type Annunciation type.
@@ -109,6 +282,10 @@ struct HmiState
     {
         if (cancel)
         {
+            if (type == AnnunciationType::SYSTEM_ISSUE)
+            {
+                systemIssueFromUsb = false;
+            }
             for (uint8_t i = 0U; i < activeAnnunciationCount; ++i)
             {
                 if (activeAnnunciations[i] == type)
@@ -116,8 +293,11 @@ struct HmiState
                     for (uint8_t j = i; j + 1U < activeAnnunciationCount; ++j)
                     {
                         activeAnnunciations[j] = activeAnnunciations[j + 1U];
+                        annunciationAcknowledged[j] = annunciationAcknowledged[j + 1U];
                     }
                     --activeAnnunciationCount;
+                    activeAnnunciations[activeAnnunciationCount] = AnnunciationType::SYSTEM_ISSUE;
+                    annunciationAcknowledged[activeAnnunciationCount] = false;
                     return;
                 }
             }
@@ -130,7 +310,13 @@ struct HmiState
         }
         if (activeAnnunciationCount < MAX_ACTIVE_ANNUNCIATIONS)
         {
-            activeAnnunciations[activeAnnunciationCount++] = type;
+            activeAnnunciations[activeAnnunciationCount] = type;
+            annunciationAcknowledged[activeAnnunciationCount] = false;
+            ++activeAnnunciationCount;
+            if (type == AnnunciationType::SYSTEM_ISSUE)
+            {
+                systemIssueFromUsb = hasPumpState && pump.usbConnected && !pump.faultLockout;
+            }
         }
     }
 };

@@ -57,6 +57,9 @@ protected:
     void stopBolusRequest() override;
     void retractRequest() override;
     void primeRequest() override;
+    void clockJumpAcknowledgeRequest() override;
+    void storageFaultResetRequest() override;
+    void acknowledgeAlarm(AnnunciationType type) override;
 
 private:
     EventDispatcher &mDispatcher;

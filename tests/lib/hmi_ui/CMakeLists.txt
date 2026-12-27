@@ -8,7 +8,11 @@ project(tst_hmi_ui)
 set(SOURCES
     src/main.cpp
     ../../../lib/hmi/insubox/ui/MainScreen.cpp
+    ../../../lib/hmi/insubox/ui/BolusScreen.cpp
+    ../../../lib/hmi/insubox/ui/HoldConfirmScreen.cpp
+    ../../../lib/hmi/insubox/ui/AlarmOverlay.cpp
     tst_MainScreenVfb.cpp
+    tst_SafetyUxVfb.cpp
 )
 
 target_include_directories(app PRIVATE

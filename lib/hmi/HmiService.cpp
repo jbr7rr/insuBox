@@ -128,12 +128,21 @@ void HmiService::subscribeEvents()
             {
                 mState.hasBolusProgress = true;
                 mState.bolusProgress = update;
-                if (update.completed && update.deliveredAmount > 0.0f)
+                if (update.completed)
                 {
-                    mState.hasLastBolus = true;
-                    mState.lastBolusUnits = update.deliveredAmount;
-                    mState.lastBolusTimestamp =
-                        (update.deliveredTimestamp > 0) ? update.deliveredTimestamp : update.requestedTimestamp;
+                    if (update.deliveredAmount > 0.0f)
+                    {
+                        mState.hasLastBolus = true;
+                        mState.lastBolusUnits = update.deliveredAmount;
+                        mState.lastBolusTimestamp =
+                            (update.deliveredTimestamp > 0) ? update.deliveredTimestamp : update.requestedTimestamp;
+                    }
+                    if (update.requestedAmount > 0.0f && (update.deliveredAmount + 0.005f) < update.requestedAmount)
+                    {
+                        mState.lastCanceledBolus.requestedUnits = update.requestedAmount;
+                        mState.lastCanceledBolus.deliveredUnits = update.deliveredAmount;
+                        ++mState.lastCanceledBolus.sequence;
+                    }
                 }
             }
         }
@@ -149,6 +158,7 @@ void HmiService::subscribeEvents()
             utils::lock_guard lock(mStateMutex);
             mState.hasPumpState = true;
             mState.pump = snapshot;
+            mState.reconcilePumpState();
         }
         k_work_submit_to_queue(&mWorkQueue, &mStateUpdateTask.work);
     }) && ok;
@@ -170,6 +180,7 @@ void HmiService::subscribeEvents()
             {
                 mState.pump.primed = *status.primed;
             }
+            mState.reconcilePumpState();
         }
         k_work_submit_to_queue(&mWorkQueue, &mStateUpdateTask.work);
     }) && ok;
@@ -258,6 +269,29 @@ void HmiService::retractRequest()
 void HmiService::primeRequest()
 {
     mDispatcher.dispatch<PrimeRequest>({});
+}
+
+void HmiService::clockJumpAcknowledgeRequest()
+{
+    mDispatcher.dispatch<ClockJumpAcknowledge>({});
+}
+
+void HmiService::storageFaultResetRequest()
+{
+    mDispatcher.dispatch<StorageFaultReset>({});
+}
+
+void HmiService::acknowledgeAlarm(AnnunciationType type)
+{
+    bool updated = false;
+    {
+        utils::lock_guard lock(mStateMutex);
+        updated = mState.acknowledgeAnnunciation(type);
+    }
+    if (updated)
+    {
+        k_work_submit_to_queue(&mWorkQueue, &mStateUpdateTask.work);
+    }
 }
 
 IHmiDevice &HmiService::getHmiDevice(IHmiCallback &hmiCallback)
