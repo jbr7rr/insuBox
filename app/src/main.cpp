@@ -1,5 +1,8 @@
 #include <ble/BLEComm.h>
 #include <control/ControlService.h>
+#ifdef CONFIG_IB_DFU
+#include <dfu/DfuService.h>
+#endif
 #ifdef CONFIG_IB_HMI
 #include <hmi/HmiService.h>
 #endif
@@ -20,6 +23,9 @@ namespace
 #ifdef CONFIG_IB_POWER
     PowerService powerService(eventDispatcher);
 #endif
+#ifdef CONFIG_IB_DFU
+    DfuService dfuService(eventDispatcher);
+#endif
 #ifdef CONFIG_IB_HMI
     HmiService hmiService(eventDispatcher);
 #endif
@@ -30,15 +36,25 @@ namespace
 
 int main(void)
 {
-    (void)Watchdog::init();
+    const int watchdogRc = Watchdog::init();
     BLEComm::init(&eventDispatcher);
     pumpService.init();
 #ifdef CONFIG_IB_POWER
-    (void)powerService.init();
+    const int powerRc = powerService.init();
+#else
+    const int powerRc = 0;
 #endif
     controlService.init();
 #ifdef CONFIG_IB_HMI
     hmiService.init();
+#endif
+#ifdef CONFIG_IB_DFU
+    const int dfuRc = dfuService.init();
+    const bool systemHealthy = (watchdogRc == 0) && !pumpService.hasInitFailure() && (powerRc == 0) && (dfuRc == 0);
+    (void)dfuService.confirmBootImage(systemHealthy);
+#else
+    (void)watchdogRc;
+    (void)powerRc;
 #endif
 #ifdef CONFIG_IB_SHELL
     shellService.init();

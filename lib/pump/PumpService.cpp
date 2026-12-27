@@ -355,6 +355,8 @@ void PumpService::init()
         persistedFaults = mLedger.getLatchedFaults();
     }
 
+    mInitFailed.store(initFailed);
+
     if (initFailed)
     {
         emitAnnunciation(AnnunciationType::SYSTEM_ISSUE, false);

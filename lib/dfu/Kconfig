@@ -1,0 +1,22 @@
+config IB_DFU
+	bool "InsuBox USB-C firmware update (DFU/MCUmgr) gating service"
+	default n
+	help
+	  Enables DfuService for HMI-gated USB-C MCUmgr firmware updates and
+	  MCUboot boot-image self-confirmation.
+
+if IB_DFU
+
+config IB_DEBUG_USB_DFU_AUTO
+	bool "DEBUG ONLY: Automatically enable USB-C MCUmgr transport at boot"
+	default n
+	help
+	  Bench-only convenience option that enables the USB-C MCUmgr transport
+	  automatically during boot without requiring HMI confirmation.
+	  Must remain disabled in clinical builds (enforced by CI).
+
+module = IB_DFU
+module-str = InsuBox DFU Service
+source "subsys/logging/Kconfig.template.log_config"
+
+endif # IB_DFU

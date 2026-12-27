@@ -75,6 +75,14 @@ BOUNDARY_RULES: list[tuple[str, set[str], tuple[str, ...], tuple[str, ...]]] = [
         ("lib/power/",),
         ("include/power/", "lib/power/", "tests/lib/power/"),
     ),
+    (
+        "dfu-internals",
+        {
+            "DfuTransport.h",
+        },
+        ("lib/dfu/",),
+        ("include/dfu/", "lib/dfu/", "tests/lib/dfu/"),
+    ),
 ]
 
 SOURCE_DIRS = ("app", "include", "lib", "tests")
