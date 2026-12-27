@@ -25,6 +25,8 @@ int DfuService::init()
 
     const bool subEnter = mDispatcher.subscribe<EnterUpdateModeRequest>(
         [this](const EnterUpdateModeRequest &request) { onEnterUpdateModeRequest(request); });
+    const bool subRetract =
+        mDispatcher.subscribe<RetractRequest>([this](const RetractRequest &request) { onRetractRequest(request); });
     const bool subPumpStatus =
         mDispatcher.subscribe<PumpStatus>([this](const PumpStatus &status) { onPumpStatus(status); });
     const bool subBolus = mDispatcher.subscribe<BolusProgressUpdate>(
@@ -34,7 +36,7 @@ int DfuService::init()
     const bool subUsb = mDispatcher.subscribe<UsbConnectionStateChanged>(
         [this](const UsbConnectionStateChanged &event) { onUsbConnectionStateChanged(event); });
 
-    if (!subEnter || !subPumpStatus || !subBolus || !subSnapshot || !subUsb)
+    if (!subEnter || !subRetract || !subPumpStatus || !subBolus || !subSnapshot || !subUsb)
     {
         LOG_ERR("Failed to subscribe DfuService to system events");
         return -ENOMEM;
@@ -96,7 +98,17 @@ int DfuService::enableTransport(bool enforceSafetyGate)
     if (gateViolated)
     {
         LOG_WRN("USB-C unplugged or pump motion started during DFU enable; disabling transport");
-        (void)ib_dfu_transport_disable();
+        const int disableRc = ib_dfu_transport_disable();
+        if (disableRc != 0)
+        {
+            LOG_ERR("Failed to disable USB-C DFU transport during rollback: %d", disableRc);
+            {
+                utils::lock_guard<utils::mutex> lock(mMutex);
+                mUpdateModeActive = true;
+            }
+            mDispatcher.dispatch<UpdateModeStatusEvent>({true, true});
+            return disableRc;
+        }
         mDispatcher.dispatch<UpdateModeStatusEvent>({false, true});
         return -EBUSY;
     }
@@ -109,22 +121,32 @@ int DfuService::enableTransport(bool enforceSafetyGate)
 void DfuService::exitUpdateModeIfActive()
 {
 #ifndef CONFIG_IB_DEBUG_USB_DFU_AUTO
-    bool wasActive = false;
+    bool isActive = false;
     {
         utils::lock_guard<utils::mutex> lock(mMutex);
-        if (mUpdateModeActive)
-        {
-            mUpdateModeActive = false;
-            wasActive = true;
-        }
+        isActive = mUpdateModeActive;
     }
 
-    if (wasActive)
+    if (!isActive)
     {
-        LOG_INF("Ending USB-C firmware update mode and disabling transport");
-        (void)ib_dfu_transport_disable();
-        mDispatcher.dispatch<UpdateModeStatusEvent>({false, false});
+        return;
     }
+
+    const int rc = ib_dfu_transport_disable();
+    if (rc != 0)
+    {
+        LOG_ERR("Failed to disable USB-C DFU transport: %d (keeping active state)", rc);
+        mDispatcher.dispatch<UpdateModeStatusEvent>({true, true});
+        return;
+    }
+
+    {
+        utils::lock_guard<utils::mutex> lock(mMutex);
+        mUpdateModeActive = false;
+    }
+
+    LOG_INF("Ended USB-C firmware update mode and disabled transport");
+    mDispatcher.dispatch<UpdateModeStatusEvent>({false, false});
 #endif
 }
 
@@ -164,6 +186,12 @@ void DfuService::onEnterUpdateModeRequest(const EnterUpdateModeRequest &request)
 {
     (void)request;
     (void)enterUpdateMode();
+}
+
+void DfuService::onRetractRequest(const RetractRequest &request)
+{
+    (void)request;
+    exitUpdateModeIfActive();
 }
 
 void DfuService::onPumpStatus(const PumpStatus &status)

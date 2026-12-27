@@ -387,6 +387,79 @@ namespace
         EXPECT_TRUE(mEvents[0].rejected);
     }
 
+    TEST_F(DfuServiceTest, RetractRequestSynchronouslyDisablesTransport)
+    {
+        // Arrange
+        DfuService service(mDispatcher);
+        ASSERT_EQ(service.init(), 0);
+        publishSafeIdleWithUsb();
+        ASSERT_EQ(service.enterUpdateMode(), 0);
+        ASSERT_TRUE(service.isUpdateModeActive());
+
+        // Act
+        mDispatcher.dispatch<RetractRequest>({});
+
+        // Assert
+        EXPECT_FALSE(service.isUpdateModeActive());
+        EXPECT_EQ(ib_dfu_transport_disable_fake.call_count, 1U);
+        ASSERT_EQ(mEvents.size(), 2U);
+        EXPECT_FALSE(mEvents[1].active);
+        EXPECT_FALSE(mEvents[1].rejected);
+    }
+
+    TEST_F(DfuServiceTest, DisableFailureKeepsActiveStateReportsErrorAndRetries)
+    {
+        // Arrange
+        DfuService service(mDispatcher);
+        ASSERT_EQ(service.init(), 0);
+        publishSafeIdleWithUsb();
+        ASSERT_EQ(service.enterUpdateMode(), 0);
+        ib_dfu_transport_disable_fake.return_val = -EIO;
+
+        // Act (disconnect fails to disable transport)
+        mDispatcher.dispatch<UsbConnectionStateChanged>({false});
+
+        // Assert (remains active, reports error status)
+        EXPECT_TRUE(service.isUpdateModeActive());
+        EXPECT_EQ(ib_dfu_transport_disable_fake.call_count, 1U);
+        ASSERT_EQ(mEvents.size(), 2U);
+        EXPECT_TRUE(mEvents[1].active);
+        EXPECT_TRUE(mEvents[1].rejected);
+
+        // Act (subsequent exit event retries and succeeds)
+        ib_dfu_transport_disable_fake.return_val = 0;
+        mDispatcher.dispatch<UsbConnectionStateChanged>({false});
+
+        // Assert
+        EXPECT_FALSE(service.isUpdateModeActive());
+        EXPECT_EQ(ib_dfu_transport_disable_fake.call_count, 2U);
+        ASSERT_EQ(mEvents.size(), 3U);
+        EXPECT_FALSE(mEvents[2].active);
+        EXPECT_FALSE(mEvents[2].rejected);
+    }
+
+    TEST_F(DfuServiceTest, UnplugDuringEnableWithDisableFailureKeepsActiveAndReturnsError)
+    {
+        // Arrange
+        DfuService service(mDispatcher);
+        ASSERT_EQ(service.init(), 0);
+        publishSafeIdleWithUsb();
+        gActiveDispatcherForFake = &mDispatcher;
+        ib_dfu_transport_enable_fake.custom_fake = unplugDuringEnableFake;
+        ib_dfu_transport_disable_fake.return_val = -EIO;
+
+        // Act
+        const int rc = service.enterUpdateMode();
+
+        // Assert
+        EXPECT_EQ(rc, -EIO);
+        EXPECT_TRUE(service.isUpdateModeActive());
+        EXPECT_EQ(ib_dfu_transport_disable_fake.call_count, 1U);
+        ASSERT_EQ(mEvents.size(), 1U);
+        EXPECT_TRUE(mEvents[0].active);
+        EXPECT_TRUE(mEvents[0].rejected);
+    }
+
     TEST_F(DfuServiceTest, InitFailsWhenDispatcherListenerSlotsAreFull)
     {
         // Arrange
