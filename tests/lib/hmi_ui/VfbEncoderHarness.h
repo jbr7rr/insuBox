@@ -27,6 +27,7 @@ namespace hmi_test
             cleanup();
             mWakeFilter.reset();
             mPressed = false;
+            mKey = LV_KEY_ENTER;
             mPendingDiff = 0;
             mDisplayOn = true;
 
@@ -133,10 +134,49 @@ namespace hmi_test
         }
 
         /**
+         * @brief Inject a raw keypad sample (key + pressed/released state) matching Zephyr `lvgl_keypad_input`.
+         *
+         * @param key LVGL key code (`LV_KEY_ENTER`, `LV_KEY_LEFT`, `LV_KEY_RIGHT`).
+         * @param state Pressed or released state.
+         */
+        void setRawKey(uint32_t key, lv_indev_state_t state)
+        {
+            mKey = key;
+            mPressed = (state == LV_INDEV_STATE_PRESSED);
+            if (mIndev != nullptr)
+            {
+                lv_indev_read(mIndev);
+            }
+            lv_timer_handler();
+        }
+
+        /**
+         * @brief Return whether ENTER is continuously held with no intervening key or swallow.
+         *
+         * @return True only while raw ENTER is continuously held.
+         */
+        bool isEnterHeldContinuously() const
+        {
+            return mWakeFilter.isEnterHeldContinuously();
+        }
+
+        /**
+         * @brief Engage release swallowing if any key is currently held (matching modal takeover).
+         */
+        void swallowUntilReleaseIfHeld()
+        {
+            if (mWakeFilter.isAnyKeyHeld())
+            {
+                mWakeFilter.swallowUntilRelease();
+            }
+        }
+
+        /**
          * @brief Press and hold ENTER without releasing yet.
          */
         void pressEnter()
         {
+            mKey = LV_KEY_ENTER;
             mPressed = true;
             if (mIndev != nullptr)
             {
@@ -150,6 +190,7 @@ namespace hmi_test
          */
         void releaseEnter()
         {
+            mKey = LV_KEY_ENTER;
             mPressed = false;
             if (mIndev != nullptr)
             {
@@ -199,12 +240,13 @@ namespace hmi_test
         lv_indev_t *mIndev{nullptr};
         hmi_ui::WakeKeyFilter mWakeFilter{};
         bool mPressed{false};
+        uint32_t mKey{LV_KEY_ENTER};
         int16_t mPendingDiff{0};
         bool mDisplayOn{true};
 
         void readInput(lv_indev_data_t *data)
         {
-            data->key = LV_KEY_ENTER;
+            data->key = mKey;
             data->state = mPressed ? LV_INDEV_STATE_PRESSED : LV_INDEV_STATE_RELEASED;
             data->enc_diff = mPendingDiff;
             mPendingDiff = 0;

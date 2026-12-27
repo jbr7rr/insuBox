@@ -507,6 +507,182 @@ TEST(SafetyUxVfbTest, mainScreen_Should_ShowCriticalAlarmAndBlockBolusUntilClear
     lv_obj_clean(lv_screen_active());
 }
 
+TEST(SafetyUxVfbTest, holdConfirm_Should_CancelWhenInterleavedKeyBreaksEnterHold)
+{
+    // Arrange — raw keypad samples matching board driver: ENTER down -> LEFT down -> LEFT up -> ENTER up
+    resetScreen();
+    hmi_test::VfbEncoderHarness encoder{};
+    encoder.init(lv_group_get_default());
+
+    int confirmed = 0;
+    struct Ctx
+    {
+        hmi_test::VfbEncoderHarness *enc;
+        int *confirmed;
+    } ctx{&encoder, &confirmed};
+
+    hmi_ui::HoldConfirmScreen screen{};
+    hmi_ui::HoldConfirmConfig cfg{"Bolus 2.00 U", "Hold ENTER 1.5s to deliver", hmi_ui::HoldConfirmTone::NORMAL, 1500U};
+    hmi_ui::HoldConfirmCallbacks cbs{};
+    cbs.userData = &ctx;
+    cbs.onConfirmed = [](void *ud) { ++(*(static_cast<Ctx *>(ud)->confirmed)); };
+    cbs.isEnterStillHeld = [](void *ud) { return static_cast<Ctx *>(ud)->enc->isEnterHeldContinuously(); };
+    screen.create(lv_screen_active(), cfg, cbs);
+
+    // Act — ENTER down at 0 ms, LEFT down at 100 ms, LEFT up at 150 ms, ENTER up at 200 ms, then wait 2000 ms
+    encoder.setRawKey(LV_KEY_ENTER, LV_INDEV_STATE_PRESSED);
+    encoder.tick(100U);
+    encoder.setRawKey(LV_KEY_LEFT, LV_INDEV_STATE_PRESSED);
+    encoder.tick(50U);
+    encoder.setRawKey(LV_KEY_LEFT, LV_INDEV_STATE_RELEASED);
+    encoder.tick(50U);
+    encoder.setRawKey(LV_KEY_ENTER, LV_INDEV_STATE_RELEASED);
+    encoder.tick(2000U);
+
+    // Assert — interrupted hold must NEVER confirm
+    EXPECT_EQ(confirmed, 0);
+    EXPECT_EQ(screen.progressPercent(), 0);
+
+    // Act — a fresh uninterrupted 1.5 s ENTER hold confirms normally
+    lv_group_focus_obj(screen.holdButton());
+    encoder.setRawKey(LV_KEY_ENTER, LV_INDEV_STATE_PRESSED);
+    encoder.tick(1550U);
+    encoder.setRawKey(LV_KEY_ENTER, LV_INDEV_STATE_RELEASED);
+    EXPECT_EQ(confirmed, 1);
+
+    screen.reset();
+    encoder.cleanup();
+    lv_obj_clean(lv_screen_active());
+}
+
+TEST(SafetyUxVfbTest, modalTakeoverDuringHold_Should_CancelHoldAndNotAutoAcknowledge)
+{
+    // Arrange
+    resetScreen();
+    hmi_test::VfbEncoderHarness encoder{};
+    encoder.init(lv_group_get_default());
+
+    int confirmed = 0;
+    int dismissed = 0;
+    struct Ctx
+    {
+        hmi_test::VfbEncoderHarness *enc;
+        int *confirmed;
+        int *dismissed;
+    } ctx{&encoder, &confirmed, &dismissed};
+
+    hmi_ui::HoldConfirmScreen holdScreen{};
+    hmi_ui::HoldConfirmConfig cfg{"Prime Pump", "Disconnect infusion set!", hmi_ui::HoldConfirmTone::WARNING, 1500U};
+    hmi_ui::HoldConfirmCallbacks holdCbs{};
+    holdCbs.userData = &ctx;
+    holdCbs.onConfirmed = [](void *ud) { ++(*(static_cast<Ctx *>(ud)->confirmed)); };
+    holdCbs.isEnterStillHeld = [](void *ud) { return static_cast<Ctx *>(ud)->enc->isEnterHeldContinuously(); };
+    holdScreen.create(lv_screen_active(), cfg, holdCbs);
+
+    // Act 1 — press ENTER on Hold, tick 300 ms, then modal AlarmOverlay takes over (matching prepareModalTakeover)
+    encoder.pressEnter();
+    encoder.tick(300U);
+    EXPECT_TRUE(holdScreen.isHolding());
+
+    holdScreen.cancelHold();
+    encoder.swallowUntilReleaseIfHeld();
+    hmi_ui::AlarmOverlay overlay{};
+    hmi_ui::AlarmOverlayContent content{AlarmSeverity::CRITICAL, "Battery Empty", "Charge immediately", nullptr, "Ack"};
+    hmi_ui::AlarmOverlayCallbacks overlayCbs{};
+    overlayCbs.userData = &ctx;
+    overlayCbs.onDismiss = [](void *ud) { ++(*(static_cast<Ctx *>(ud)->dismissed)); };
+    overlay.show(lv_screen_active(), encoder.indev(), content, overlayCbs);
+
+    // Release ENTER and advance 1500 ms -> neither Ack nor Hold confirmation may fire
+    encoder.releaseEnter();
+    encoder.tick(1500U);
+    EXPECT_EQ(dismissed, 0);
+    EXPECT_EQ(confirmed, 0);
+    EXPECT_TRUE(overlay.isOpen());
+
+    // Act 2 — fresh click acknowledges alarm; fresh 1.5 s hold confirms
+    encoder.clickEnter();
+    EXPECT_EQ(dismissed, 1);
+    EXPECT_FALSE(overlay.isOpen());
+    EXPECT_EQ(confirmed, 0);
+
+    encoder.pressEnter();
+    encoder.tick(1550U);
+    encoder.releaseEnter();
+    EXPECT_EQ(confirmed, 1);
+
+    holdScreen.reset();
+    encoder.cleanup();
+    lv_obj_clean(lv_screen_active());
+}
+
+TEST(SafetyUxVfbTest, stopCallback_Should_ConfirmOnlyDuringBolusAndImmediateDuringPrimeAndRetract)
+{
+    // Arrange
+    resetScreen();
+    hmi_test::VfbEncoderHarness encoder{};
+    encoder.init(lv_group_get_default());
+
+    struct StopCtx
+    {
+        HmiState state{};
+        hmi_ui::MainScreen mainScreen{};
+        hmi_ui::AlarmOverlay overlay{};
+        hmi_test::VfbEncoderHarness *enc{nullptr};
+        int immediateStops{0};
+        int confirmDialogs{0};
+    } ctx{};
+    ctx.enc = &encoder;
+    ctx.state = makeSafetyState();
+    ctx.state.pump.primed = true;
+    ctx.state.pump.reservoirAttached = true;
+
+    hmi_ui::MainScreenCallbacks cbs{};
+    cbs.userData = &ctx;
+    cbs.onStop = [](void *ud) {
+        auto *c = static_cast<StopCtx *>(ud);
+        if (c->state.pump.activeMode == PumpActiveMode::DELIVERING_BOLUS)
+        {
+            ++c->confirmDialogs;
+            hmi_ui::AlarmOverlayContent content{
+                AlarmSeverity::CRITICAL, "Stop Bolus?", "Delivered 1.00 / 3.00 U", nullptr, "Stop", "Cancel"};
+            c->overlay.show(lv_screen_active(), c->enc->indev(), content, {});
+        }
+        else
+        {
+            ++c->immediateStops;
+        }
+    };
+    ctx.mainScreen.create(lv_screen_active(), cbs);
+
+    // Act & Assert — PRIMING stops immediately
+    ctx.state.pump.activeMode = PumpActiveMode::PRIMING;
+    ctx.mainScreen.update(ctx.state);
+    encoder.clickEnter();
+    EXPECT_EQ(ctx.immediateStops, 1);
+    EXPECT_EQ(ctx.confirmDialogs, 0);
+
+    // Act & Assert — RETRACTING stops immediately
+    ctx.state.pump.activeMode = PumpActiveMode::RETRACTING;
+    ctx.mainScreen.update(ctx.state);
+    encoder.clickEnter();
+    EXPECT_EQ(ctx.immediateStops, 2);
+    EXPECT_EQ(ctx.confirmDialogs, 0);
+
+    // Act & Assert — DELIVERING_BOLUS opens Stop Bolus? confirmation dialog
+    ctx.state.pump.activeMode = PumpActiveMode::DELIVERING_BOLUS;
+    ctx.mainScreen.update(ctx.state);
+    encoder.clickEnter();
+    EXPECT_EQ(ctx.immediateStops, 2);
+    EXPECT_EQ(ctx.confirmDialogs, 1);
+    EXPECT_TRUE(ctx.overlay.isOpen());
+
+    ctx.overlay.close();
+    ctx.mainScreen.reset();
+    encoder.cleanup();
+    lv_obj_clean(lv_screen_active());
+}
+
 TEST(SafetyUxVfbTest, renderPr2ContactSheetScreens)
 {
     // 1. Bolus entry (0.00 U)

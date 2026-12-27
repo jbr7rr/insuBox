@@ -35,6 +35,13 @@ namespace hmi_ui
         void *userData{nullptr};
         void (*onConfirmed)(void *userData){nullptr};
         void (*onCancel)(void *userData){nullptr};
+        /**
+         * @brief Optional input-boundary check verifying ENTER is still continuously held.
+         *
+         * @details When set, `HoldConfirmScreen` cancels the hold immediately if this returns false
+         * (e.g. when another key interrupts an ENTER hold and LVGL does not emit `LV_EVENT_RELEASED`).
+         */
+        bool (*isEnterStillHeld)(void *userData){nullptr};
     };
 
     /**
@@ -58,6 +65,21 @@ namespace hmi_ui
          * @brief Stop any active hold timer and clear widget pointers.
          */
         void reset();
+
+        /**
+         * @brief Explicitly cancel an in-progress hold and reset progress to 0% (e.g. on modal takeover).
+         */
+        void cancelHold();
+
+        /**
+         * @brief Return whether a hold gesture is currently in progress.
+         *
+         * @return True while holding ENTER before confirmation, false otherwise.
+         */
+        bool isHolding() const
+        {
+            return mHolding;
+        }
 
         /**
          * @brief Return whether the screen widgets are currently instantiated.
@@ -117,7 +139,6 @@ namespace hmi_ui
         HoldConfirmCallbacks mCallbacks{};
 
         void startHold();
-        void cancelHold();
         void tickHold();
         void deleteTimer();
         static lv_color_t toneColor(HoldConfirmTone tone);

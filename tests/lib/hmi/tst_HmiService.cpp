@@ -380,3 +380,84 @@ TEST(AlarmPolicyTest, allRejectReasonsAndAnnunciations_Should_HaveValidMessages)
         EXPECT_GT(std::strlen(meta.action), 0U);
     }
 }
+
+TEST_F(HmiServiceTest, transientRejections_Should_ClearOnRecoveryWhileRetainingRealFaultLockout)
+{
+    // Arrange — Prime rejected while USB attached: PumpService raises SYSTEM_ISSUE with usbConnected=true,
+    // faultLockout=false
+    PumpTherapySnapshot usbSnap{};
+    usbSnap.usbConnected = true;
+    usbSnap.faultLockout = false;
+    usbSnap.reservoirAttached = true;
+    usbSnap.reservoirLevelKnown = true;
+    usbSnap.reservoirLevelUnits = 150.0f;
+    usbSnap.primed = false;
+    mEventDispatcher.dispatch(usbSnap);
+    mEventDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::SYSTEM_ISSUE, false});
+    mHmiService.flushWork();
+
+    // Act — Ack while USB is still attached, then unplug USB and complete priming
+    static_cast<IHmiCallback &>(mHmiService).acknowledgeAlarm(AnnunciationType::SYSTEM_ISSUE);
+    mHmiService.flushWork();
+
+    PumpTherapySnapshot recoveredSnap = usbSnap;
+    recoveredSnap.usbConnected = false;
+    recoveredSnap.primed = true;
+    mEventDispatcher.dispatch(recoveredSnap);
+    mHmiService.flushWork();
+
+    // Assert — transient SYSTEM_ISSUE cleared on recovery; Bolus is eligible again
+    const HmiState recovered = mHmiService.getState();
+    EXPECT_FALSE(recovered.hasAnnunciation(AnnunciationType::SYSTEM_ISSUE));
+    EXPECT_FALSE(recovered.isBolusBlocked());
+
+    // Act — RESERVOIR_ISSUE and RESERVOIR_EMPTY clear once reservoir is reattached with insulin
+    mEventDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::RESERVOIR_ISSUE, false});
+    mEventDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::RESERVOIR_EMPTY, false});
+    mHmiService.flushWork();
+    EXPECT_TRUE(mHmiService.getState().isBolusBlocked());
+
+    mEventDispatcher.dispatch(recoveredSnap);
+    mHmiService.flushWork();
+    EXPECT_FALSE(mHmiService.getState().hasAnnunciation(AnnunciationType::RESERVOIR_ISSUE));
+    EXPECT_FALSE(mHmiService.getState().hasAnnunciation(AnnunciationType::RESERVOIR_EMPTY));
+    EXPECT_FALSE(mHmiService.getState().isBolusBlocked());
+
+    // Act — Real storage fault lockout MUST retain SYSTEM_ISSUE and keep Bolus blocked
+    PumpTherapySnapshot faultSnap = recoveredSnap;
+    faultSnap.faultLockout = true;
+    mEventDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::SYSTEM_ISSUE, false});
+    mEventDispatcher.dispatch(faultSnap);
+    mHmiService.flushWork();
+
+    const HmiState locked = mHmiService.getState();
+    EXPECT_TRUE(locked.hasAnnunciation(AnnunciationType::SYSTEM_ISSUE));
+    EXPECT_TRUE(locked.isBolusBlocked());
+}
+
+TEST_F(HmiServiceTest, criticalBatteryAlarm_Should_BlockBolusEligibility)
+{
+    // Arrange — healthy primed pump
+    PumpTherapySnapshot healthy{};
+    healthy.reservoirAttached = true;
+    healthy.reservoirLevelKnown = true;
+    healthy.reservoirLevelUnits = 150.0f;
+    healthy.primed = true;
+    mEventDispatcher.dispatch(healthy);
+    mHmiService.flushWork();
+    EXPECT_FALSE(mHmiService.getState().isBolusBlocked());
+
+    // Act — BATTERY_EMPTY arrives (even after Ack, it remains active until cleared)
+    mEventDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::BATTERY_EMPTY, false});
+    mHmiService.flushWork();
+    EXPECT_TRUE(mHmiService.getState().isBolusBlocked());
+
+    static_cast<IHmiCallback &>(mHmiService).acknowledgeAlarm(AnnunciationType::BATTERY_EMPTY);
+    mHmiService.flushWork();
+    EXPECT_TRUE(mHmiService.getState().isBolusBlocked());
+
+    // Act — BATTERY_EMPTY clears -> eligible again
+    mEventDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::BATTERY_EMPTY, true});
+    mHmiService.flushWork();
+    EXPECT_FALSE(mHmiService.getState().isBolusBlocked());
+}

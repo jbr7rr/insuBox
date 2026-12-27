@@ -55,6 +55,14 @@ private:
         STOP_CONFIRM
     };
 
+    enum class PendingConfirmKind : uint8_t
+    {
+        NONE = 0U,
+        BOLUS,
+        PRIME,
+        STORAGE_RESET
+    };
+
     struct DisplayUpdateTask
     {
         InsuBoxHmiDevice *device;
@@ -74,6 +82,7 @@ private:
     HmiState mState{};
 
     ActiveOverlayKind mActiveOverlayKind{ActiveOverlayKind::NONE};
+    PendingConfirmKind mPendingConfirmKind{PendingConfirmKind::NONE};
     AnnunciationType mActiveAlarmType{AnnunciationType::SYSTEM_ISSUE};
     uint8_t mActiveAlarmPriority{0U};
     uint32_t mLastHandledRejectionSeq{0U};
@@ -104,6 +113,7 @@ private:
     void showReservoirChangeMenu();
     void showAlarmsRecoveryMenu();
     void refreshNotifications();
+    void prepareModalTakeover();
     void showAlarmOverlay(const AlarmMetadata &alarm, uint8_t unackCount);
     void showCanceledBolusOverlay(const CanceledBolusSummary &summary);
     void showRejectionOverlay(const SafetyRejectionEvent &rejection);

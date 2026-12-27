@@ -179,6 +179,10 @@ namespace hmi_ui
         {
             return;
         }
+        if (mCallbacks.isEnterStillHeld != nullptr && !mCallbacks.isEnterStillHeld(mCallbacks.userData))
+        {
+            return;
+        }
         mHolding = true;
         mHoldStartTick = lv_tick_get();
         lv_bar_set_value(mProgressBar, 0, LV_ANIM_OFF);
@@ -214,6 +218,12 @@ namespace hmi_ui
     {
         if (!mHolding || mConfirmed || mProgressBar == nullptr)
         {
+            return;
+        }
+
+        if (mCallbacks.isEnterStillHeld != nullptr && !mCallbacks.isEnterStillHeld(mCallbacks.userData))
+        {
+            cancelHold();
             return;
         }
 

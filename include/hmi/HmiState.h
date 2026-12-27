@@ -218,6 +218,57 @@ struct HmiState
     }
 
     /**
+     * @brief Check whether starting a new bolus is currently blocked by pump lockouts or any active CRITICAL alarm.
+     *
+     * @return True if bolus initiation must be prevented, false if eligible.
+     */
+    bool isBolusBlocked() const
+    {
+        if (!hasPumpState || pump.faultLockout || pump.activeMode == PumpActiveMode::FAULT_LOCKOUT ||
+            pump.clockJumpLatched || pump.usbConnected || !pump.primed)
+        {
+            return true;
+        }
+        const auto top = highestActiveAlarm();
+        return top.has_value() && top->severity == AlarmSeverity::CRITICAL;
+    }
+
+    /**
+     * @brief Clear condition-based annunciations whose underlying pump state has recovered.
+     *
+     * @details Retains `SYSTEM_ISSUE` while `pump.faultLockout` is true, and never clears
+     * hardware/sensor faults without a matching recovery condition (e.g. `OCCLUSION_DETECTED`).
+     */
+    void reconcilePumpState()
+    {
+        if (!hasPumpState)
+        {
+            return;
+        }
+        if (!pump.faultLockout && !pump.usbConnected)
+        {
+            updateAnnunciation(AnnunciationType::SYSTEM_ISSUE, true);
+        }
+        if (pump.reservoirAttached)
+        {
+            updateAnnunciation(AnnunciationType::RESERVOIR_ISSUE, true);
+        }
+        if (pump.reservoirLevelKnown && pump.reservoirLevelUnits > 0.0f)
+        {
+            updateAnnunciation(AnnunciationType::RESERVOIR_EMPTY, true);
+        }
+        if (!pump.clockJumpLatched)
+        {
+            updateAnnunciation(AnnunciationType::DATE_TIME_ISSUE, true);
+        }
+        if (pump.primed)
+        {
+            updateAnnunciation(AnnunciationType::PRIMING_ISSUE, true);
+            updateAnnunciation(AnnunciationType::INFUSION_SET_INCOMPLETE, true);
+        }
+    }
+
+    /**
      * @brief Record or clear an active annunciation in the fixed-size list.
      *
      * @param type Annunciation type.

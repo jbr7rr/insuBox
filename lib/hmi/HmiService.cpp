@@ -158,6 +158,7 @@ void HmiService::subscribeEvents()
             utils::lock_guard lock(mStateMutex);
             mState.hasPumpState = true;
             mState.pump = snapshot;
+            mState.reconcilePumpState();
         }
         k_work_submit_to_queue(&mWorkQueue, &mStateUpdateTask.work);
     }) && ok;
@@ -179,6 +180,7 @@ void HmiService::subscribeEvents()
             {
                 mState.pump.primed = *status.primed;
             }
+            mState.reconcilePumpState();
         }
         k_work_submit_to_queue(&mWorkQueue, &mStateUpdateTask.work);
     }) && ok;

@@ -706,12 +706,7 @@ namespace hmi_ui
         const PumpActiveMode mode = state.pump.activeMode;
         const bool activeDelivery = (mode == PumpActiveMode::DELIVERING_BOLUS || mode == PumpActiveMode::PRIMING ||
                                      mode == PumpActiveMode::RETRACTING);
-        const auto topAlarm = state.highestActiveAlarm();
-        const bool criticalAlarm = topAlarm.has_value() && topAlarm->severity == AlarmSeverity::CRITICAL;
-        const bool blocked =
-            !activeDelivery &&
-            (!state.hasPumpState || state.pump.faultLockout || mode == PumpActiveMode::FAULT_LOCKOUT || criticalAlarm ||
-             state.pump.clockJumpLatched || state.pump.usbConnected || !state.pump.primed);
+        const bool blocked = !activeDelivery && state.isBolusBlocked();
         // A lockout removes Bolus from encoder navigation, but must never hide an active Stop.
         if (blocked != mBlocked)
         {

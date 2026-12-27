@@ -176,6 +176,10 @@ namespace hmi_ui
             }
             if (mInputDevice != nullptr)
             {
+                if (lv_indev_get_state(mInputDevice) == LV_INDEV_STATE_PRESSED)
+                {
+                    lv_indev_wait_release(mInputDevice);
+                }
                 lv_indev_set_group(mInputDevice, mOverlayGroup);
             }
             lv_group_focus_obj(mActionBtn);
