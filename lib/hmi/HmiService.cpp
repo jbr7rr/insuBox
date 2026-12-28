@@ -318,7 +318,7 @@ void HmiService::btPairingModeRequest(bool enable)
 
 void HmiService::bolusRequest(float amount, time_t timestamp)
 {
-    mDispatcher.dispatch(BolusRequest{amount, timestamp, FROM_SCREEN});
+    mDispatcher.dispatch(BolusRequest{amount, timestamp, FROM_SCREEN, BolusActivationType::MANUAL});
 }
 
 void HmiService::stopBolusRequest()

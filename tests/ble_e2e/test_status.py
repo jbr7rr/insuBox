@@ -35,7 +35,7 @@ DAILY_TOTAL = bytes.fromhex("9503")
 DELIVERED_INSULIN = bytes.fromhex("C003")
 ACTIVE_BOLUS_IDS = bytes.fromhex("3003")
 NO_BOLUS = bytes.fromhex("3F03 00")
-UNKNOWN_REQUEST = bytes.fromhex("5603")  # Get Active Bolus Delivery
+UNKNOWN_REQUEST = bytes.fromhex("A603")  # Get Counter
 
 
 async def raise_alarm(pump, alarm):
@@ -114,7 +114,7 @@ async def test_features(pump, new_phone):
     await pair(pump, phone)
     features = await phone.read(IDD_FEATURES)
     assert features[:3] == bytes.fromhex("FFFF00")
-    assert features[5:] == bytes([0x06, 0, 0])  # Basal rate and absolute TBR.
+    assert features[5:] == bytes([0x26, 0x04, 0])  # Basal rate, absolute TBR, fast bolus, activation type.
 
 
 async def test_alarms_come_most_serious_first(pump, new_phone):
@@ -186,7 +186,7 @@ async def test_requests_the_pump_cannot_answer(pump, new_phone):
     for malformed in (b"", b"\x0c", bytes(18)):
         with pytest.raises(ATT_Error):
             await reader[0].write_value(malformed, with_response=True)
-    assert await ask(reader, UNKNOWN_REQUEST) == bytes.fromhex("0303 5603 70")
+    assert await ask(reader, UNKNOWN_REQUEST) == bytes.fromhex("0303 A603 70")
     assert await ask(reader, RESET_STATUS[:3]) == bytes.fromhex("0303 0C03 71")
     assert await ask(reader, RESET_STATUS) == RESET_DONE
 

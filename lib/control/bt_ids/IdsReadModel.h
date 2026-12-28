@@ -94,6 +94,23 @@ public:
     uint8_t onAcknowledge(AnnunciationType type);
 
     /**
+     * @brief Take over how much of a bolus was delivered.
+     *
+     * @param update Progress of a bolus or basal dose.
+     */
+    void onBolusProgress(const BolusProgressUpdate &update);
+
+    /**
+     * @brief Get the last therapy snapshot. Nothing is ready to deliver before the first one.
+     *
+     * @return Therapy snapshot.
+     */
+    const PumpTherapySnapshot &pump() const
+    {
+        return mAnnunciations.pump;
+    }
+
+    /**
      * @brief Set the instance ID of the first annunciation since boot, so IDs are not reused after a restart.
      *
      * @param firstId Instance ID.
@@ -148,6 +165,7 @@ public:
 private:
     TherapyControlState therapyState() const;
     IdsPacket activeBolusIds() const;
+    IdsPacket activeBolusDelivery(uint16_t bolusId, BolusValueSelection selection) const;
     IdsPacket activeBasalRate(time_t now) const;
     IdsPacket totalDailyInsulin() const;
     IdsPacket deliveredInsulin() const;
@@ -157,6 +175,8 @@ private:
     TherapyControlState mDeviceTherapyState{TherapyControlState::UNDETERMINED};
     OperationalState mOperationalState{OperationalState::UNDETERMINED};
     uint16_t mStatusChangedFlags{0U};
+    uint16_t mProgressBolusId{0U}; ///< Bolus that `mBolusDeliveredUnits` belongs to.
+    float mBolusDeliveredUnits{0.0f};
     uint16_t mFirstAnnunciationId{0U};
 };
 

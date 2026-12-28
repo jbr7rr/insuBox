@@ -12,6 +12,7 @@ namespace
     constexpr uint8_t RESERVOIR_ATTACHED = BIT(0);
     constexpr uint8_t ANNUNCIATION_PRESENT = BIT(0);
     constexpr uint8_t TBR_PRESENT = BIT(0);
+    constexpr uint8_t BOLUS_ACTIVATION_TYPE_PRESENT = BIT(2);
     constexpr uint8_t BASAL_PROFILE_NUMBER = 1U; // The pump has one basal profile.
     constexpr float INSULIN_CONCENTRATION = 100.0f;
     constexpr size_t OP_CODE_LENGTH = sizeof(uint16_t);
@@ -175,6 +176,15 @@ uint8_t IdsReadModel::onAcknowledge(AnnunciationType type)
     return apply([this, type]() { (void)mAnnunciations.acknowledgeAnnunciation(type); });
 }
 
+void IdsReadModel::onBolusProgress(const BolusProgressUpdate &update)
+{
+    if (update.bolusId != 0U)
+    {
+        mProgressBolusId = update.bolusId;
+        mBolusDeliveredUnits = update.deliveredAmount;
+    }
+}
+
 void IdsReadModel::setFirstAnnunciationId(uint16_t firstId)
 {
     mFirstAnnunciationId = firstId;
@@ -232,8 +242,10 @@ IdsPacket IdsReadModel::annunciation() const
 
 IdsPacket IdsReadModel::features()
 {
-    constexpr uint32_t FLAGS =
-        static_cast<uint32_t>(IddFeatureFlags::BASAL_RATE) | static_cast<uint32_t>(IddFeatureFlags::TBR_ABSOLUTE);
+    constexpr uint32_t FLAGS = static_cast<uint32_t>(IddFeatureFlags::BASAL_RATE) |
+                               static_cast<uint32_t>(IddFeatureFlags::TBR_ABSOLUTE) |
+                               static_cast<uint32_t>(IddFeatureFlags::FAST_BOLUS) |
+                               static_cast<uint32_t>(IddFeatureFlags::BOLUS_ACTIVATION_TYPE);
     IdsPacket packet{};
     packet.add16(0xFFFF); // No E2E-Protection: fixed CRC and counter (IDS 3.5.1.1).
     packet.add8(0U);
@@ -264,6 +276,13 @@ IdsPacket IdsReadModel::handleStatusReader(const uint8_t *request, size_t length
     }
     case StatusReaderOpCode::GET_ACTIVE_BOLUS_IDS:
         return (operandLength == 0U) ? activeBolusIds() : responseCode(opCode, StatusReaderResponse::INVALID_OPERAND);
+    case StatusReaderOpCode::GET_ACTIVE_BOLUS_DELIVERY:
+        if (operandLength != sizeof(uint16_t) + sizeof(uint8_t))
+        {
+            return responseCode(opCode, StatusReaderResponse::INVALID_OPERAND);
+        }
+        return activeBolusDelivery(sys_get_le16(&request[OP_CODE_LENGTH]),
+                                   static_cast<BolusValueSelection>(request[OP_CODE_LENGTH + sizeof(uint16_t)]));
     case StatusReaderOpCode::GET_ACTIVE_BASAL_RATE:
         return (operandLength == 0U) ? activeBasalRate(now)
                                      : responseCode(opCode, StatusReaderResponse::INVALID_OPERAND);
@@ -292,6 +311,43 @@ IdsPacket IdsReadModel::activeBolusIds() const
     {
         packet.add16(bolusId);
     }
+    return packet;
+}
+
+IdsPacket IdsReadModel::activeBolusDelivery(uint16_t bolusId, BolusValueSelection selection) const
+{
+    constexpr auto OP_CODE = static_cast<uint16_t>(StatusReaderOpCode::GET_ACTIVE_BOLUS_DELIVERY);
+    const PumpTherapySnapshot &pump = mAnnunciations.pump;
+    const float delivered = (mProgressBolusId == bolusId) ? mBolusDeliveredUnits : 0.0f;
+    float units = 0.0f;
+    switch (selection)
+    {
+    case BolusValueSelection::PROGRAMMED:
+        units = pump.activeBolus.units;
+        break;
+    case BolusValueSelection::REMAINING:
+        units = std::max(0.0f, pump.activeBolus.units - delivered);
+        break;
+    case BolusValueSelection::DELIVERED:
+        units = delivered;
+        break;
+    default:
+        return responseCode(OP_CODE, StatusReaderResponse::INVALID_OPERAND);
+    }
+    if (bolusId == 0U || bolusId != pump.activeBolusId)
+    {
+        return responseCode(OP_CODE, StatusReaderResponse::PROCEDURE_NOT_APPLICABLE);
+    }
+
+    IdsPacket packet{};
+    packet.add16(static_cast<uint16_t>(StatusReaderOpCode::GET_ACTIVE_BOLUS_DELIVERY_RESPONSE));
+    packet.add8(BOLUS_ACTIVATION_TYPE_PRESENT);
+    packet.add16(bolusId);
+    packet.add8(static_cast<uint8_t>(BolusType::FAST));
+    packet.add16(SFloat(units).value());
+    packet.add16(0U); // Extended amount
+    packet.add16(0U); // Duration
+    packet.add8(static_cast<uint8_t>(pump.activeBolus.activationType));
     return packet;
 }
 
