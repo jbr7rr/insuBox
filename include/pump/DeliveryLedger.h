@@ -586,10 +586,11 @@ private:
     TimeZoneSetting mTimeZone{};
     bool mBasalProfileClampedOnInit{false};
     bool mStorageInitFailed{false};
-    int64_t mMissedShiftSec{0};  ///< Total of the clock corrections in flash that the history missed.
-    int64_t mAppliedShiftSec{0}; ///< Part of that total that the history already contains.
-    int64_t mUnsavedShiftSec{0}; ///< Missed corrections that are not in flash.
-    bool mMissedShiftLoaded{false};
+    int64_t mMissedShiftSec{0};     ///< Total of the clock corrections in flash that the history missed.
+    int64_t mAppliedShiftSec{0};    ///< Part of that total that the history already contains.
+    int64_t mUnsavedShiftSec{0};    ///< Missed corrections that are not in flash.
+    bool mMissedShiftLoaded{false}; ///< The total was read, or there is none.
+    bool mMissedShiftStored{false}; ///< There is a total in flash.
     bool mClockConfirmationMissed{false};
     bool mClockTrusted{true};
     bool mDayIncomplete{false}; ///< Insulin given earlier today was lost with the history.

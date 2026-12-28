@@ -1591,3 +1591,35 @@ TEST(DeliveryLedgerTest, clockCorrection_Should_AddUp_When_TheHistoryIsUnreadabl
     ASSERT_EQ(rebooted.init(), 0);
     expectSixUnits(rebooted);
 }
+
+TEST(DeliveryLedgerTest, history_Should_KeepItsTimestamps_When_TheAppliedCorrectionIsDamaged)
+{
+    // Arrange: one flipped bit in the last field, without any clock correction
+    InMemoryStorage storage;
+    storeSixUnits(storage);
+    std::vector<uint8_t> raw(4000U);
+    size_t length = 0U;
+    ASSERT_EQ(storage.read("hist", raw.data(), raw.size(), length), 0);
+    raw.resize(length);
+    raw[length - sizeof(int64_t) + 1U] ^= 0x10U; // 4096 s
+    storage.corruptKey("hist", raw);
+
+    // Act and assert: also after a restart, and a later correction still works
+    for (int boot = 0; boot < 2; ++boot)
+    {
+        DeliveryLedger ledger(storage);
+        ASSERT_EQ(ledger.init(), 0);
+        EXPECT_FLOAT_EQ(ledger.getDeliveredWithinWindow(CORRECTED_AT, 3600), 6.0f);
+        EXPECT_FLOAT_EQ(ledger.getDeliveredWithinWindow(CORRECTED_AT + 121, 3600), 0.0f);
+    }
+    storage.setFailReadKey("hist");
+    {
+        DeliveryLedger broken(storage);
+        ASSERT_NE(broken.init(), 0);
+        ASSERT_EQ(broken.shiftDeliveryTimestamps(CORRECTION, CORRECTED_AT + CORRECTION), 0);
+    }
+    storage.setFailReadKey("");
+    DeliveryLedger recovered(storage);
+    ASSERT_EQ(recovered.init(), 0);
+    expectSixUnits(recovered);
+}

@@ -342,6 +342,17 @@ int DeliveryLedger::loadHistory()
         mUnsavedShiftSec = 0;
         return historyRc;
     }
+    if (!mMissedShiftStored && mAppliedShiftSec != 0)
+    {
+        // Without a total nothing is missing: the total was lost or this field is damaged. Keep the timestamps.
+        LOG_ERR("Ignoring an applied clock correction without a total");
+        mAppliedShiftSec = 0;
+        const int rc = persistHistory();
+        if (rc != 0)
+        {
+            return rc;
+        }
+    }
     return applyMissedShift();
 }
 
@@ -361,6 +372,7 @@ int DeliveryLedger::loadMissedShift()
         return -EILSEQ;
     }
     mMissedShiftSec = loaded.totalSec;
+    mMissedShiftStored = status == BlobStatus::OK;
     mMissedShiftLoaded = true;
     return 0;
 }
@@ -372,6 +384,7 @@ int DeliveryLedger::storeMissedShift(int64_t totalSec)
     if (rc == 0)
     {
         mMissedShiftSec = totalSec;
+        mMissedShiftStored = true;
         mMissedShiftLoaded = true;
     }
     return rc;
