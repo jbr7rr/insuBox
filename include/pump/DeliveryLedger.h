@@ -541,7 +541,15 @@ private:
     int persistInFlight();
     int loadAllState();
     int loadHistory();
-    int recoverHistory();
+    int readHistory();
+    int loadInFlight();
+    int recoverInFlight();
+    int loadStoredShift();
+    int storeShift(int64_t deltaSec, uint8_t id);
+    int rememberShift(int64_t deltaSec);
+    int applyMissedShift();
+    bool moveHistory(int64_t deltaSec, int64_t latestSec);
+    int recoverHistory(time_t now);
     void keepNextDeliveryIdAfterInFlight();
     void loadLogPages();
     void loadTimeZone();
@@ -578,6 +586,12 @@ private:
     TimeZoneSetting mTimeZone{};
     bool mBasalProfileClampedOnInit{false};
     bool mStorageInitFailed{false};
+    int64_t mStoredShiftSec{0};  ///< Clock corrections in flash that the history missed.
+    int64_t mUnsavedShiftSec{0}; ///< The same, but not in flash.
+    uint8_t mStoredShiftId{0U};
+    uint8_t mAppliedShiftId{0U};
+    bool mShiftLoaded{false};
+    bool mClockConfirmationMissed{false};
     bool mClockTrusted{true};
     bool mDayIncomplete{false}; ///< Insulin given earlier today was lost with the history.
     uint8_t mCorruptKeysMask{0U};

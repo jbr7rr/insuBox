@@ -1335,3 +1335,233 @@ TEST(DeliveryLedgerTest, unreadableHistory_Should_StayInFlash_And_KeepTheHourlyC
         }
     }
 }
+
+namespace
+{
+    constexpr time_t CORRECTED_AT = AMSTERDAM_MIDNIGHT + 10 * ONE_HOUR;
+    constexpr int64_t CORRECTION = 300;
+
+    /// 6 U delivered 58 minutes before the clock is moved forward by 5 minutes.
+    void storeSixUnits(IStorage &storage)
+    {
+        DeliveryLedger ledger(storage);
+        ASSERT_EQ(ledger.init(), 0);
+        ASSERT_EQ(ledger.setTimeZoneSetting(placeSetting("Europe/Amsterdam")), 0);
+        deliver(ledger, DeliveryKind::BOLUS, 6.0f, CORRECTED_AT - 58 * 60);
+    }
+
+    void expectSixUnits(const DeliveryLedger &ledger)
+    {
+        EXPECT_FLOAT_EQ(ledger.getDeliveredWithinWindow(CORRECTED_AT + CORRECTION, 3600), 6.0f);
+        EXPECT_FLOAT_EQ(ledger.getDeliveredWithinWindow(CORRECTED_AT + CORRECTION + 121, 3600), 0.0f); // Moved once
+        EXPECT_FLOAT_EQ(ledger.getDeliveredTotals().bolusUnits, 6.0f);
+    }
+} // namespace
+
+TEST(DeliveryLedgerTest, clockCorrection_Should_ReachTheHistory_When_ItWasUnreadable)
+{
+    for (const bool recoverFirst : {false, true})
+    {
+        for (const bool restart : {false, true})
+        {
+            // Arrange
+            InMemoryStorage storage;
+            storeSixUnits(storage);
+            storage.setFailReadKey("hist");
+            DeliveryLedger ledger(storage);
+            ASSERT_NE(ledger.init(), 0);
+
+            // Act: two corrections that add up, before or after the recovery, or a restart instead
+            if (recoverFirst)
+            {
+                storage.setFailReadKey("");
+                ASSERT_EQ(ledger.resetCorruptedState(CORRECTED_AT), 0);
+            }
+            (void)ledger.shiftDeliveryTimestamps(CORRECTION + 60, CORRECTED_AT + CORRECTION + 60);
+            (void)ledger.shiftDeliveryTimestamps(-60, CORRECTED_AT + CORRECTION);
+            storage.setFailReadKey("");
+            if (!restart)
+            {
+                ASSERT_EQ(ledger.resetCorruptedState(CORRECTED_AT + CORRECTION), 0);
+                expectSixUnits(ledger);
+            }
+
+            // Assert: once, also after more restarts
+            for (int boot = 0; boot < 2; ++boot)
+            {
+                DeliveryLedger rebooted(storage);
+                ASSERT_EQ(rebooted.init(), 0);
+                expectSixUnits(rebooted);
+            }
+        }
+    }
+}
+
+TEST(DeliveryLedgerTest, clockCorrection_Should_BeAppliedOnce_When_PowerFailsAtAnyWrite)
+{
+    // Arrange: a correction that waits in flash
+    InMemoryStorage original;
+    storeSixUnits(original);
+    original.setFailReadKey("hist");
+    {
+        DeliveryLedger broken(original);
+        ASSERT_NE(broken.init(), 0);
+        ASSERT_EQ(broken.shiftDeliveryTimestamps(CORRECTION, CORRECTED_AT + CORRECTION), 0);
+    }
+    original.setFailReadKey("");
+
+    for (int writesBeforeFailure = 0; writesBeforeFailure < 3; ++writesBeforeFailure)
+    {
+        // Act
+        InMemoryStorage storage = original;
+        int writes = 0;
+        storage.setFailAllWrites(writesBeforeFailure == 0);
+        storage.setOnWrite([&](const std::string &) { storage.setFailAllWrites(++writes >= writesBeforeFailure); });
+        {
+            DeliveryLedger interrupted(storage);
+            const int rc = interrupted.init();
+            EXPECT_EQ(rc == 0, writesBeforeFailure > 0); // Blocked until the moved history is saved
+            EXPECT_EQ(interrupted.isDeliveredTotalValid(), writesBeforeFailure > 0);
+        }
+        storage.setOnWrite(nullptr);
+        storage.setFailAllWrites(false);
+
+        // Assert
+        DeliveryLedger rebooted(storage);
+        ASSERT_EQ(rebooted.init(), 0);
+        expectSixUnits(rebooted);
+    }
+}
+
+TEST(DeliveryLedgerTest, clockCorrection_Should_BeKept_When_StorageDoesNotStart)
+{
+    // Arrange
+    InMemoryStorage storage;
+    storeSixUnits(storage);
+    storage.setFailInit(true);
+    DeliveryLedger ledger(storage);
+    ASSERT_NE(ledger.init(), 0);
+
+    // Act
+    (void)ledger.shiftDeliveryTimestamps(CORRECTION, CORRECTED_AT + CORRECTION);
+    storage.setFailInit(false);
+    ASSERT_EQ(ledger.resetCorruptedState(CORRECTED_AT + CORRECTION), 0);
+
+    // Assert
+    expectSixUnits(ledger);
+    DeliveryLedger rebooted(storage);
+    ASSERT_EQ(rebooted.init(), 0);
+    expectSixUnits(rebooted);
+}
+
+TEST(DeliveryLedgerTest, storageReset_Should_KeepTheHistoryAndTheBlock_When_ReadingStillFails)
+{
+    for (const char *key : {"hist", "shift"})
+    {
+        // Arrange
+        InMemoryStorage storage;
+        storeSixUnits(storage);
+        storage.setFailReadKey(key);
+        DeliveryLedger ledger(storage);
+        ASSERT_NE(ledger.init(), 0);
+        (void)ledger.shiftDeliveryTimestamps(CORRECTION, CORRECTED_AT + CORRECTION);
+
+        // Act and assert
+        EXPECT_NE(ledger.resetCorruptedState(CORRECTED_AT + CORRECTION), 0);
+        EXPECT_FALSE(ledger.isDeliveredTotalValid());
+        EXPECT_NE(ledger.beginDelivery(DeliveryKind::BOLUS, 1.0f, 100.0f, CORRECTED_AT + CORRECTION), 0);
+        storage.setFailReadKey("");
+        EXPECT_EQ(ledger.resetCorruptedState(CORRECTED_AT + CORRECTION), 0);
+        expectSixUnits(ledger);
+    }
+}
+
+TEST(DeliveryLedgerTest, storageReset_Should_StartEmpty_When_TheCorrectionIsDamaged)
+{
+    // Arrange: the age of the insulin cannot be established
+    InMemoryStorage storage;
+    storeSixUnits(storage);
+    storage.corruptKey("shift", {0xDE, 0xAD});
+    DeliveryLedger ledger(storage);
+    ASSERT_NE(ledger.init(), 0);
+
+    // Act: the user confirms that the history is lost
+    ASSERT_EQ(ledger.resetCorruptedState(CORRECTED_AT), 0);
+
+    // Assert
+    EXPECT_FALSE(ledger.isDailyTotalValid());
+    EXPECT_FLOAT_EQ(ledger.getDeliveredTotals().bolusUnits, 0.0f);
+    DeliveryLedger rebooted(storage);
+    EXPECT_EQ(rebooted.init(), 0);
+}
+
+TEST(DeliveryLedgerTest, storageReset_Should_KeepAnInterruptedDelivery_When_ReadingItFailed)
+{
+    // Arrange
+    InMemoryStorage storage;
+    storeSixUnits(storage);
+    {
+        DeliveryLedger ledger(storage);
+        ASSERT_EQ(ledger.init(), 0);
+        ASSERT_EQ(ledger.beginDelivery(DeliveryKind::BOLUS, 5.0f, 100.0f, CORRECTED_AT), 0);
+    }
+    storage.setFailReadKey("inflt");
+    DeliveryLedger ledger(storage);
+    ASSERT_NE(ledger.init(), 0);
+
+    // Act and assert: still unreadable, then readable
+    EXPECT_NE(ledger.resetCorruptedState(CORRECTED_AT + 10), 0);
+    storage.setFailReadKey("");
+    EXPECT_EQ(ledger.resetCorruptedState(CORRECTED_AT + 20), 0);
+    EXPECT_TRUE(ledger.hasPendingReconciliation());
+    EXPECT_FLOAT_EQ(ledger.reconcileAfterReboot(95.0f, CORRECTED_AT + 30).reconciledUnits, 5.0f);
+    EXPECT_FLOAT_EQ(ledger.getDeliveredTotals().bolusUnits, 11.0f);
+}
+
+TEST(DeliveryLedgerTest, clockCorrection_Should_NotMoveLaterInsulin_When_TheHistoryIsGone)
+{
+    // Arrange: a correction waits, but the history has disappeared
+    InMemoryStorage storage;
+    storeSixUnits(storage);
+    storage.setFailReadKey("hist");
+    {
+        DeliveryLedger broken(storage);
+        ASSERT_NE(broken.init(), 0);
+        ASSERT_EQ(broken.shiftDeliveryTimestamps(-CORRECTION, CORRECTED_AT), 0);
+    }
+    storage.setFailReadKey("");
+    ASSERT_EQ(storage.remove("hist"), 0);
+
+    // Act
+    {
+        DeliveryLedger ledger(storage);
+        ASSERT_EQ(ledger.init(), 0);
+        deliver(ledger, DeliveryKind::BOLUS, 2.0f, CORRECTED_AT);
+    }
+
+    // Assert
+    DeliveryLedger rebooted(storage);
+    ASSERT_EQ(rebooted.init(), 0);
+    EXPECT_FLOAT_EQ(rebooted.getDeliveredWithinWindow(CORRECTED_AT + 3590, 3600), 2.0f);
+}
+
+TEST(DeliveryLedgerTest, clockConfirmation_Should_ReachTheHistory_When_ItWasUnreadable)
+{
+    // Arrange: the clock ran a day ahead when the insulin was delivered
+    InMemoryStorage storage;
+    storeSixUnits(storage);
+    const time_t dayEarlier = CORRECTED_AT - 24 * ONE_HOUR;
+    storage.setFailReadKey("hist");
+    DeliveryLedger ledger(storage);
+    ASSERT_NE(ledger.init(), 0);
+
+    // Act: the user confirms the right time while the history is unavailable
+    (void)ledger.clampFutureDeliveryTimestamps(dayEarlier);
+    ledger.restartDayAfterClockCorrection(dayEarlier);
+    storage.setFailReadKey("");
+    ASSERT_EQ(ledger.resetCorruptedState(dayEarlier + 60), 0);
+
+    // Assert: counted for an hour from now, not for a day
+    EXPECT_FLOAT_EQ(ledger.getDeliveredWithinWindow(dayEarlier + 60, 3600), 6.0f);
+    EXPECT_FLOAT_EQ(ledger.getDeliveredWithinWindow(dayEarlier + 60 + 3601, 3600), 0.0f);
+}

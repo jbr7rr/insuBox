@@ -6,6 +6,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <limits>
 
 #define LOG_LEVEL LOG_LEVEL_WRN
 #include <zephyr/logging/log.h>
@@ -23,6 +24,7 @@ namespace
     constexpr char KEY_PLUNGER[] = "plunger";
     constexpr char KEY_INFLIGHT[] = "inflt";
     constexpr char KEY_HISTORY[] = "hist";
+    constexpr char KEY_HISTORY_SHIFT[] = "shift";
     constexpr char KEY_CAL_LUT[] = "calLut";
     constexpr char KEY_FAULTS[] = "faults";
     constexpr char KEY_TIME_ZONE[] = "zone";
@@ -39,6 +41,7 @@ namespace
     constexpr uint8_t CORRUPT_INFLIGHT = 1U << 3;
     constexpr uint8_t CORRUPT_HISTORY = 1U << 4;
     constexpr uint16_t HISTORY_DAY_INCOMPLETE = 1U; ///< In the reserved field of the history blob.
+    constexpr uint32_t HISTORY_SHIFT_ID_POS = 8U;   ///< Upper byte of the reserved field: last applied shift.
     constexpr uint8_t CORRUPT_FAULTS = 1U << 5;
     constexpr int64_t ONE_HOUR_SECONDS = 3600;
 
@@ -51,7 +54,8 @@ namespace
     {
         OK = 0U,
         NOT_FOUND = 1U,
-        ERROR = 2U
+        ERROR = 2U,
+        READ_FAILED = 3U ///< Can be temporary: the data may still be good
     };
 
     template <typename T> struct VersionedBlob
@@ -84,6 +88,13 @@ namespace
     {
         double deliveredBolusUnits;
         double deliveredBasalUnits;
+    };
+
+    /// Clock corrections made while the history could not be read. It still has to be moved by this much.
+    struct HistoryShiftBlob
+    {
+        int64_t deltaSec;
+        uint32_t id; // The history stores the ID it was moved by, so a power loss never moves it twice
     };
 
     struct TimeZoneBlob
@@ -135,6 +146,11 @@ namespace
         if (rc == -ENOENT)
         {
             return BlobStatus::NOT_FOUND;
+        }
+        if (rc != 0 && rc != -ENOSPC)
+        {
+            LOG_ERR("Storage read failed for key %s (rc=%d)", key, rc);
+            return BlobStatus::READ_FAILED;
         }
         if (rc != 0 || actualLen != sizeof(VersionedBlob<T>))
         {
@@ -239,15 +255,8 @@ int DeliveryLedger::loadAllState()
         mCorruptKeysMask |= CORRUPT_PLUNGER;
     }
 
-    InFlightDelivery loadedInFlight{};
-    const BlobStatus inFlightStatus =
-        readVersionedFromScratch(mStorage, mScratch, sizeof(mScratch), KEY_INFLIGHT, loadedInFlight);
-    if (inFlightStatus == BlobStatus::OK && std::isfinite(loadedInFlight.requestedUnits) &&
-        std::isfinite(loadedInFlight.reportedDeliveredUnits) && std::isfinite(loadedInFlight.startReservoirUnits))
-    {
-        mInFlight = loadedInFlight;
-    }
-    else if (inFlightStatus != BlobStatus::NOT_FOUND)
+    const int inFlightRc = loadInFlight();
+    if (inFlightRc != 0 && inFlightRc != -ENOENT)
     {
         mCorruptKeysMask |= CORRUPT_INFLIGHT;
     }
@@ -278,7 +287,166 @@ int DeliveryLedger::loadAllState()
     return (mCorruptKeysMask != 0U) ? -EIO : 0;
 }
 
+int DeliveryLedger::loadInFlight()
+{
+    InFlightDelivery loaded{};
+    const BlobStatus status = readVersionedFromScratch(mStorage, mScratch, sizeof(mScratch), KEY_INFLIGHT, loaded);
+    if (status == BlobStatus::NOT_FOUND)
+    {
+        return -ENOENT;
+    }
+    if (status == BlobStatus::READ_FAILED)
+    {
+        return -EIO;
+    }
+    if (status != BlobStatus::OK || !std::isfinite(loaded.requestedUnits) ||
+        !std::isfinite(loaded.reportedDeliveredUnits) || !std::isfinite(loaded.startReservoirUnits))
+    {
+        return -EILSEQ;
+    }
+    mInFlight = loaded;
+    return 0;
+}
+
+int DeliveryLedger::recoverInFlight()
+{
+    const int loadRc = loadInFlight();
+    if (loadRc == 0)
+    {
+        keepNextDeliveryIdAfterInFlight();
+        return 0;
+    }
+    if (loadRc == -EIO)
+    {
+        LOG_ERR("Interrupted delivery still not readable; delivery stays blocked");
+        return loadRc;
+    }
+    mInFlight = InFlightDelivery{};
+    return persistInFlight();
+}
+
 int DeliveryLedger::loadHistory()
+{
+    const int shiftRc = loadStoredShift();
+    const int historyRc = readHistory();
+    if (historyRc != 0 && historyRc != -ENOENT)
+    {
+        return historyRc;
+    }
+    if (shiftRc != 0)
+    {
+        return shiftRc; // The age of the insulin is not known
+    }
+    if (historyRc == -ENOENT)
+    {
+        mAppliedShiftId = mStoredShiftId; // Nothing to move: never apply it to later insulin
+        mUnsavedShiftSec = 0;
+        return historyRc;
+    }
+    return applyMissedShift();
+}
+
+int DeliveryLedger::loadStoredShift()
+{
+    mShiftLoaded = false;
+    mStoredShiftSec = 0;
+    mStoredShiftId = 0U;
+
+    auto *blob = reinterpret_cast<VersionedBlob<HistoryShiftBlob> *>(mScratch);
+    size_t length = 0U;
+    const int rc = mStorage.read(KEY_HISTORY_SHIFT, blob, sizeof(VersionedBlob<HistoryShiftBlob>), length);
+    if (rc == -ENOSPC || (rc == 0 && (length != sizeof(VersionedBlob<HistoryShiftBlob>) ||
+                                      blob->magic != LEDGER_MAGIC || blob->version != LEDGER_VERSION)))
+    {
+        LOG_ERR("Corrupted clock correction in storage");
+        return -EILSEQ;
+    }
+    if (rc != 0 && rc != -ENOENT)
+    {
+        LOG_ERR("Failed reading the clock correction: %d", rc);
+        return rc;
+    }
+    if (rc == 0)
+    {
+        mStoredShiftSec = blob->payload.deltaSec;
+        mStoredShiftId = static_cast<uint8_t>(blob->payload.id);
+    }
+    mShiftLoaded = true;
+    return 0;
+}
+
+int DeliveryLedger::storeShift(int64_t deltaSec, uint8_t id)
+{
+    const int rc = writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), KEY_HISTORY_SHIFT,
+                                           HistoryShiftBlob{deltaSec, id});
+    if (rc == 0)
+    {
+        mStoredShiftSec = deltaSec;
+        mStoredShiftId = id;
+        mShiftLoaded = true;
+    }
+    return rc;
+}
+
+int DeliveryLedger::rememberShift(int64_t deltaSec)
+{
+    mUnsavedShiftSec += deltaSec;
+    if (mStorageInitFailed || !mShiftLoaded)
+    {
+        return -EIO; // Kept in RAM: there may be an older correction that cannot be read
+    }
+    const uint8_t id = (mStoredShiftSec == 0) ? static_cast<uint8_t>(mStoredShiftId + 1U) : mStoredShiftId;
+    const int rc = storeShift(mStoredShiftSec + mUnsavedShiftSec, id);
+    if (rc == 0)
+    {
+        mUnsavedShiftSec = 0;
+    }
+    return rc;
+}
+
+int DeliveryLedger::applyMissedShift()
+{
+    const bool isStoredShiftNew = mStoredShiftId != mAppliedShiftId;
+    if (isStoredShiftNew || mUnsavedShiftSec != 0)
+    {
+        const int64_t deltaSec = (isStoredShiftNew ? mStoredShiftSec : 0) + mUnsavedShiftSec;
+        LOG_WRN("Moving the history by %lld s for missed clock corrections", static_cast<long long>(deltaSec));
+        (void)moveHistory(deltaSec, std::numeric_limits<int64_t>::max());
+        mAppliedShiftId = mStoredShiftId;
+        const int rc = persistHistory();
+        if (rc != 0)
+        {
+            return rc;
+        }
+        mUnsavedShiftSec = 0;
+    }
+    if (mStoredShiftSec != 0)
+    {
+        (void)storeShift(0, mStoredShiftId); // Done. Its ID prevents a second time if this fails
+    }
+    return 0;
+}
+
+bool DeliveryLedger::moveHistory(int64_t deltaSec, int64_t latestSec)
+{
+    bool modified = false;
+    for (size_t i = 0U; i < mBolusCount; ++i)
+    {
+        if (mRecentBoluses[i].timestamp > 0)
+        {
+            mRecentBoluses[i].timestamp = std::clamp<int64_t>(mRecentBoluses[i].timestamp + deltaSec, 1, latestSec);
+            modified = true;
+        }
+    }
+    for (size_t i = 0U; i < mBasalBucketCount; ++i)
+    {
+        mBasalBuckets[i].bucketStart = std::clamp<int64_t>(mBasalBuckets[i].bucketStart + deltaSec, 0, latestSec);
+        modified = true;
+    }
+    return modified;
+}
+
+int DeliveryLedger::readHistory()
 {
     size_t histLen = 0U;
     auto *histBlob = reinterpret_cast<VersionedBlob<HistoryBlob> *>(mScratch);
@@ -308,6 +476,7 @@ int DeliveryLedger::loadHistory()
             mPersistedCommittedDeliveryId = history.lastCommittedDeliveryId;
             mCurrentLocalDay = history.currentLocalDay;
             mDayIncomplete = (histBlob->reserved & HISTORY_DAY_INCOMPLETE) != 0U;
+            mAppliedShiftId = static_cast<uint8_t>(histBlob->reserved >> HISTORY_SHIFT_ID_POS);
             mDailyBolusUnits = history.dailyBolusUnits;
             mDailyBasalUnits = history.dailyBasalUnits;
             mDeliveredBolusUnits = history.deliveredBolusUnits;
@@ -329,7 +498,7 @@ int DeliveryLedger::loadHistory()
     {
         LOG_ERR("Failed reading history blob: %d", histRc);
     }
-    return histRc;
+    return (histRc == -ENOSPC) ? -EILSEQ : histRc; // Larger than any history: damaged, not a read error
 }
 
 void DeliveryLedger::loadLogPages()
@@ -398,14 +567,27 @@ void DeliveryLedger::loadLogPages()
     }
 }
 
-int DeliveryLedger::recoverHistory()
+int DeliveryLedger::recoverHistory(time_t now)
 {
     mCorruptKeysMask = static_cast<uint8_t>(mCorruptKeysMask & ~CORRUPT_HISTORY);
     // A read error can be temporary: never throw away recent insulin that is still in flash
-    if (loadHistory() == 0)
+    const int loadRc = loadHistory();
+    if (loadRc == 0)
     {
         keepNextDeliveryIdAfterInFlight();
+        if (mClockConfirmationMissed)
+        {
+            mClockConfirmationMissed = false;
+            (void)clampFutureDeliveryTimestamps(now);
+            restartDayAfterClockCorrection(now);
+        }
         return 0;
+    }
+    if (loadRc != -ENOENT && loadRc != -EILSEQ)
+    {
+        LOG_ERR("History still not available (%d); delivery stays blocked", loadRc);
+        mCorruptKeysMask |= CORRUPT_HISTORY;
+        return loadRc;
     }
 
     mRecentBoluses = {};
@@ -424,6 +606,13 @@ int DeliveryLedger::recoverHistory()
     mDailyBasalUnits = 0.0f;
     mDeliveredBolusUnits = 0.0;
     mDeliveredBasalUnits = 0.0;
+    mUnsavedShiftSec = 0;
+    mClockConfirmationMissed = false;
+    if (!mShiftLoaded)
+    {
+        (void)storeShift(0, 0U);
+    }
+    mAppliedShiftId = mStoredShiftId;
     keepNextDeliveryIdAfterInFlight();
     const int rc = persistHistory();
     if (rc != 0)
@@ -490,8 +679,7 @@ int DeliveryLedger::resetCorruptedState(time_t now)
 
     if ((mCorruptKeysMask & CORRUPT_INFLIGHT) != 0U)
     {
-        mInFlight = InFlightDelivery{};
-        const int rc = persistInFlight();
+        const int rc = recoverInFlight();
         if (firstErr == 0)
         {
             firstErr = rc;
@@ -500,7 +688,7 @@ int DeliveryLedger::resetCorruptedState(time_t now)
 
     if ((mCorruptKeysMask & CORRUPT_HISTORY) != 0U)
     {
-        const int rc = recoverHistory();
+        const int rc = recoverHistory(now);
         if (firstErr == 0)
         {
             firstErr = rc;
@@ -541,25 +729,12 @@ int DeliveryLedger::shiftDeliveryTimestamps(int64_t deltaSec, time_t now)
     }
 
     const int64_t nowSec = static_cast<int64_t>(now);
-    bool modifiedHistory = false;
-    for (size_t i = 0U; i < mBolusCount; ++i)
-    {
-        if (mRecentBoluses[i].timestamp > 0)
-        {
-            const int64_t shifted = mRecentBoluses[i].timestamp + deltaSec;
-            mRecentBoluses[i].timestamp = std::clamp<int64_t>(shifted, 1, nowSec);
-            modifiedHistory = true;
-        }
-    }
-    for (size_t i = 0U; i < mBasalBucketCount; ++i)
-    {
-        const int64_t shifted = mBasalBuckets[i].bucketStart + deltaSec;
-        mBasalBuckets[i].bucketStart = std::clamp<int64_t>(shifted, 0, nowSec);
-        modifiedHistory = true;
-    }
-
     int rc = 0;
-    if (modifiedHistory)
+    if (!isDeliveredTotalValid())
+    {
+        rc = rememberShift(deltaSec);
+    }
+    else if (moveHistory(deltaSec, nowSec))
     {
         rc = persistHistory();
     }
@@ -1317,6 +1492,11 @@ void DeliveryLedger::restartDayAfterClockCorrection(time_t now)
     {
         return;
     }
+    if (!isDeliveredTotalValid())
+    {
+        mClockConfirmationMissed = true; // Done when the history is back
+        return;
+    }
     const int32_t localDay = local_time::dayNumber(mTimeZone.zone(), now);
     if (localDay < mCurrentLocalDay)
     {
@@ -1474,7 +1654,8 @@ int DeliveryLedger::persistHistory()
     auto *blob = reinterpret_cast<VersionedBlob<HistoryBlob> *>(mScratch);
     blob->magic = LEDGER_MAGIC;
     blob->version = LEDGER_VERSION;
-    blob->reserved = mDayIncomplete ? HISTORY_DAY_INCOMPLETE : 0U;
+    blob->reserved = static_cast<uint16_t>((static_cast<uint32_t>(mAppliedShiftId) << HISTORY_SHIFT_ID_POS) |
+                                           (mDayIncomplete ? HISTORY_DAY_INCOMPLETE : 0U));
     blob->payload.totalConfirmedUnits = mTotalConfirmedUnits;
     blob->payload.nextDeliveryId = mNextDeliveryId;
     blob->payload.lastCommittedDeliveryId = mLastCommittedDeliveryId;

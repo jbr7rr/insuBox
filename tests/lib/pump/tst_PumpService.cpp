@@ -2501,3 +2501,48 @@ TEST(PumpServiceNoTimeZoneTest, delivery_Should_StartOnlyAfterATimeZoneIsChosen)
     dispatcher.dispatch(BolusRequest{1.0f, clock.now()});
     service.flushCommands();
 }
+
+TEST(PumpServiceRecoveryTest, hourlyCap_Should_CountInsulin_When_TheClockIsCorrectedDuringTheStorageLockout)
+{
+    // Arrange: 6 U 58 minutes ago, then one failed read at boot
+    InMemoryStorage storage;
+    storeUtcTimeZone(storage);
+    {
+        DeliveryLedger ledger(storage);
+        ASSERT_EQ(ledger.init(), 0);
+        ASSERT_EQ(ledger.beginDelivery(DeliveryKind::BOLUS, 6.0f, 100.0f, SUMMER_NIGHT - 58 * 60), 0);
+        ASSERT_EQ(ledger.commitDelivery(6.0f, 94.0f, false, SUMMER_NIGHT - 58 * 60), 0);
+    }
+    storage.setFailReadKey("hist");
+    EventDispatcher dispatcher;
+    StrictMock<MockPumpDevice> device;
+    FakeClock clock{SUMMER_NIGHT};
+    TestablePumpService service(dispatcher, device, storage, clock);
+    std::vector<SafetyRejectionEvent> rejections;
+    dispatcher.subscribe<SafetyRejectionEvent>([&](const SafetyRejectionEvent &event) { rejections.push_back(event); });
+    allowAudioCalls(device);
+    EXPECT_CALL(device, init()).Times(1);
+    service.init();
+    storage.setFailReadKey("");
+    service.tickBasal();
+
+    // Act: 5 minutes forward is no jump, so nobody has to acknowledge it
+    dispatcher.dispatch(SetClock{SUMMER_NIGHT + 300});
+    service.flushCommands();
+    dispatcher.dispatch(StorageFaultReset{});
+    service.flushCommands();
+    PumpStatus ready{};
+    ready.reservoirAttached = true;
+    ready.reservoirLevel = SFloat(94.0f);
+    ready.primed = true;
+    ready.calibrated = true;
+    service.emitStatus(ready);
+    service.getSafetySupervisor().setPrimed(true);
+    rejections.clear();
+    dispatcher.dispatch(BolusRequest{15.0f, clock.now()});
+    service.flushCommands();
+
+    // Assert
+    ASSERT_EQ(rejections.size(), 1U);
+    EXPECT_EQ(rejections[0].reason, SafetyRejectReason::EXCEEDS_MAX_HOURLY_DELIVERY);
+}
