@@ -7,6 +7,7 @@
 #include <ctime>
 #include <pump/IStorage.h>
 #include <pump/SafetyTypes.h>
+#include <pump/TimeZoneSetting.h>
 
 enum class LedgerEventType : uint8_t
 {
@@ -27,6 +28,13 @@ enum class LedgerEventType : uint8_t
     THERAPY_STATE_CHANGED = 15U,
     DAILY_TOTAL = 16U
 };
+
+namespace ReferenceTimeCode
+{
+    constexpr uint16_t CLOCK_SET = 0U;          ///< First valid time since boot
+    constexpr uint16_t CLOCK_ACKNOWLEDGED = 1U; ///< The user accepted a clock jump
+    constexpr uint16_t OFFSET_CHANGED = 2U;     ///< Other time zone, or daylight saving time started or ended
+} // namespace ReferenceTimeCode
 
 namespace DailyTotalCode
 {
@@ -437,12 +445,57 @@ public:
                                bool *outGapDetected = nullptr) const;
 
     /**
-     * @brief Flush any completed UTC day's bolus and basal subtotals into `DAILY_TOTAL` log entries.
+     * @brief Flush any completed local day's bolus and basal subtotals into `DAILY_TOTAL` log entries.
      *
      * @param now Current UTC wall-clock timestamp in seconds.
-     * @return 0 on success (or if still on the same UTC day), or a negative `errno` on persistence failure.
+     * @return 0 on success (or if still on the same local day), or a negative `errno` on persistence failure.
      */
     int checkDailyRollover(time_t now);
+
+    /**
+     * @brief Continue the running daily total on today's date after the clock was corrected backward.
+     *
+     * @param now Trusted UTC wall-clock timestamp in seconds.
+     */
+    void restartDayAfterClockCorrection(time_t now);
+
+    /**
+     * @brief Return the insulin delivered since local midnight.
+     *
+     * @return Bolus and basal subtotals in Units. Call `checkDailyRollover()` first.
+     */
+    InsulinTotals getDailyTotals() const
+    {
+        return InsulinTotals{mDailyBolusUnits, mDailyBasalUnits};
+    }
+
+    /**
+     * @brief Return the insulin delivered since this counter was introduced or the history was reset.
+     *
+     * @return Bolus and basal totals in Units.
+     */
+    InsulinTotals getDeliveredTotals() const
+    {
+        return InsulinTotals{static_cast<float>(mDeliveredBolusUnits), static_cast<float>(mDeliveredBasalUnits)};
+    }
+
+    /**
+     * @brief Return the time zone in use.
+     *
+     * @return Setting. `NOT_SET` if none was stored, it is damaged, or its place is no longer in the list.
+     */
+    const TimeZoneSetting &getTimeZoneSetting() const
+    {
+        return mTimeZone;
+    }
+
+    /**
+     * @brief Use and persist a time zone.
+     *
+     * @param setting New setting.
+     * @return 0 on success, or a negative `errno` if it is not valid or could not be saved. Nothing changes then.
+     */
+    int setTimeZoneSetting(const TimeZoneSetting &setting);
 
 private:
     static constexpr size_t SCRATCH_BUFFER_BYTES = 2048U;
@@ -460,6 +513,7 @@ private:
     int loadAllState();
     bool loadHistoryAndLog();
     void loadLogPages();
+    void loadTimeZone();
     void collectOrderedLogPages(std::array<uint8_t, LOG_PAGE_COUNT> &outOrder, size_t &outPageCount) const;
     bool readLogEntryFromPage(uint8_t pageIdx, size_t offset, LedgerLogEntry &outEntry) const;
     bool loadPageIntoReadCache(uint8_t pageIdx) const;
@@ -485,9 +539,12 @@ private:
     uint32_t mLastCommittedDeliveryId{0U};
     uint32_t mPersistedCommittedDeliveryId{0U};
     float mTotalConfirmedUnits{0.0f};
-    int32_t mCurrentUtcDay{-1};
+    int32_t mCurrentLocalDay{-1};
     float mDailyBolusUnits{0.0f};
     float mDailyBasalUnits{0.0f};
+    double mDeliveredBolusUnits{0.0};
+    double mDeliveredBasalUnits{0.0};
+    TimeZoneSetting mTimeZone{};
     bool mBasalProfileClampedOnInit{false};
     bool mStorageInitFailed{false};
     uint8_t mCorruptKeysMask{0U};

@@ -8,6 +8,9 @@ zephyr_library_sources(
     DeliveryLedger.cpp
     SafetySupervisor.cpp
     BasalScheduler.cpp
+    LocalTime.cpp
+    TimeZoneManager.cpp
+    TimeZonePlaces.cpp
     AlarmAudioManager.cpp
 )
 zephyr_library_sources(insubox/posSensor/PosSensorMath.cpp)

@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <ctime>
 #include <zephyr/kernel.h>
+#include <zephyr/sys/clock.h>
 
 class IClock
 {
@@ -26,23 +27,33 @@ public:
      * @return Monotonic uptime in whole seconds.
      */
     virtual int64_t uptimeSeconds() const = 0;
+
+    /**
+     * @brief Set the wall clock.
+     *
+     * @param time Unix timestamp in seconds.
+     * @return True on success.
+     */
+    virtual bool set(time_t time) = 0;
 };
 
 /**
- * @brief Production `IClock` implementation backed by Zephyr `CLOCK_REALTIME` and `k_uptime_get()`.
+ * @brief Production `IClock` implementation backed by Zephyr's real-time clock and `k_uptime_get()`.
+ *
+ * @details Uses Zephyr's own calls, not `clock_gettime()`: on `native_sim` that one reads the computer's clock.
  */
 class SystemClock final : public IClock
 {
 public:
     /**
-     * @brief Read current wall-clock Unix timestamp from `CLOCK_REALTIME`.
+     * @brief Read the current wall-clock Unix timestamp.
      *
      * @return Wall-clock Unix epoch timestamp in seconds, or 0 on clock read failure.
      */
     time_t now() const override
     {
         struct timespec ts = {};
-        if (clock_gettime(CLOCK_REALTIME, &ts) != 0)
+        if (sys_clock_gettime(SYS_CLOCK_REALTIME, &ts) != 0)
         {
             return 0;
         }
@@ -57,6 +68,19 @@ public:
     int64_t uptimeSeconds() const override
     {
         return k_uptime_get() / 1000;
+    }
+
+    /**
+     * @brief Set the wall clock.
+     *
+     * @param time Unix timestamp in seconds.
+     * @return True on success.
+     */
+    bool set(time_t time) override
+    {
+        struct timespec ts = {};
+        ts.tv_sec = time;
+        return sys_clock_settime(SYS_CLOCK_REALTIME, &ts) == 0;
     }
 };
 

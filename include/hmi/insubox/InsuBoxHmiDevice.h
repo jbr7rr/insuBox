@@ -21,6 +21,7 @@ namespace hmi_ui
     class SettingsScreen;
     class StatusScreen;
     class TbrScreen;
+    class TimeScreen;
     class PairPhoneScreen;
 }
 
@@ -58,7 +59,9 @@ private:
         ALARM,
         REJECTION,
         CANCELED_BOLUS,
-        STOP_CONFIRM
+        STOP_CONFIRM,
+        PHONE_ZONE,
+        PHONE_ZONE_CHANGED
     };
 
     enum class PendingConfirmKind : uint8_t
@@ -90,6 +93,7 @@ private:
     uint8_t mActiveAlarmPriority{0U};
     uint32_t mLastHandledRejectionSeq{0U};
     uint32_t mLastHandledCanceledBolusSeq{0U};
+    uint32_t mLastHandledPhoneZoneChange{0U};
     float mPendingBolusUnits{0.0f};
     SafetyLimits mPendingSafetyLimits{};
     SafetyLimits mPendingSafetyLimitsBaseline{};
@@ -107,6 +111,7 @@ private:
     hmi_ui::StatusScreen &mStatusScreen;
     hmi_ui::SettingsScreen &mSettingsScreen;
     hmi_ui::PairPhoneScreen &mPairPhoneScreen;
+    hmi_ui::TimeScreen &mTimeScreen;
 
     const struct device *mDisplayDevice;
     const struct device *mKeypadDevice;
@@ -129,6 +134,14 @@ private:
     void showSafetyLimitsHoldConfirmScreen(const SafetyLimits &limits);
     void showStatusScreen();
     void showSettingsScreen();
+    void showTimeScreen();
+    void showTimeZoneScreen();
+    void showPhoneZoneScreen();
+    void openTimeScreen(uint8_t firstView, void (*onClose)(void *userData));
+    bool updateSettingsPages();
+    void refreshTimeZoneNotice();
+    void showPhoneZoneOverlay();
+    void showPhoneZoneChangedOverlay();
     void showReservoirChangeMenu();
     void showAlarmsRecoveryMenu();
     void showPairPhoneScreen();
@@ -160,6 +173,7 @@ private:
     static hmi_ui::SafetyLimitsScreen &createSafetyLimitsScreenInstance();
     static hmi_ui::StatusScreen &createStatusScreenInstance();
     static hmi_ui::SettingsScreen &createSettingsScreenInstance();
+    static hmi_ui::TimeScreen &createTimeScreenInstance();
 };
 
 #endif // CONFIG_IB_HMI_INSUBOX

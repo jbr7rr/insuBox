@@ -232,7 +232,7 @@ void VirtualPumpDevice::_updateStatus()
             mSubContainer.requestedBolus = 0.0f;
         }
         struct timespec currentTime;
-        clock_gettime(CLOCK_REALTIME, &currentTime);
+        (void)sys_clock_gettime(SYS_CLOCK_REALTIME, &currentTime);
         BolusProgressUpdate progress = {
             .requestedAmount = origRequested,
             .requestedTimestamp = mSubContainer.requestedTimestamp,

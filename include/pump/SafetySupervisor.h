@@ -19,6 +19,10 @@ struct ClockSyncResult
 class SafetySupervisor
 {
 public:
+    /// Any earlier time means the clock was never set.
+    static constexpr time_t MIN_PLAUSIBLE_EPOCH =
+        1672531200; // 2023-01-01 00:00:00 UTC (distinguishes unsynced 1970 RTC)
+
     /**
      * @brief Construct a SafetySupervisor bound to a clock and delivery ledger.
      *
@@ -249,9 +253,27 @@ public:
      * @brief Check whether the clock is good enough to deliver by.
      *
      * @param now Current wall-clock time in UTC seconds.
-     * @return False while a clock jump is latched or the clock has not been set since boot.
+     * @return False while the time is not valid or no time zone has been set: the basal schedule needs both.
      */
     bool isClockReady(time_t now) const;
+
+    /**
+     * @brief Check whether the UTC time can be trusted, whatever the time zone is.
+     *
+     * @param now Current wall-clock time in UTC seconds.
+     * @return False while a clock jump is latched or the clock has not been set since boot.
+     */
+    bool isTimeValid(time_t now) const;
+
+    /**
+     * @brief Tell whether a time zone has been set. Nothing is delivered without one.
+     *
+     * @param known True if the pump has a time zone.
+     */
+    void setTimeZoneKnown(bool known)
+    {
+        mTimeZoneKnown = known;
+    }
 
     /**
      * @brief Check whether anything blocks all insulin delivery, with the same checks as a real delivery.
@@ -339,8 +361,6 @@ public:
 private:
     static constexpr int64_t ONE_HOUR_SECONDS = 3600;
     static constexpr int64_t BACKWARD_SYNC_TOLERANCE_SEC = 60;
-    static constexpr time_t MIN_PLAUSIBLE_EPOCH =
-        1672531200; // 2023-01-01 00:00:00 UTC (distinguishes unsynced 1970 RTC)
     static constexpr float VOLUME_EPSILON_U = 1e-4f;
 
     SafetyDecision checkClockAndTimestamp(time_t now);
@@ -363,6 +383,7 @@ private:
     bool mCalibrated{false};
     bool mUsbConnected{false};
     bool mClockJumpLatched{false};
+    bool mTimeZoneKnown{false};
     time_t mMinValidTimestamp{0};
     time_t mLastSeenTimestamp{0};
     int64_t mLastSeenUptimeSec{0};

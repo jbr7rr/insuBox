@@ -251,7 +251,7 @@ namespace hmi_ui
         }
         else
         {
-            formatTime(state.pump.timestamp, timeBuf, sizeof(timeBuf));
+            formatTime(state.pump.timeZone, state.pump.timestamp, timeBuf, sizeof(timeBuf));
             lv_obj_set_style_text_color(mTimeLabel, colorTextPrimary(), LV_PART_MAIN);
         }
         lv_label_set_text(mTimeLabel, timeBuf);
@@ -586,12 +586,15 @@ namespace hmi_ui
         const bool criticalAlarm = topAlarm.has_value() && topAlarm->severity == AlarmSeverity::CRITICAL;
         const bool fault = state.pump.faultLockout || mode == PumpActiveMode::FAULT_LOCKOUT;
         const bool clock = state.pump.clockJumpLatched;
+        const bool noZone = state.hasPumpState && !state.pump.timeZone.isValid();
         const bool usb = state.pump.usbConnected;
-        if (fault || criticalAlarm || clock || usb || (state.hasPumpState && !state.pump.primed) || !state.hasPumpState)
+        if (fault || criticalAlarm || clock || noZone || usb || (state.hasPumpState && !state.pump.primed) ||
+            !state.hasPumpState)
         {
             const char *reason = fault                 ? "Fault lockout"
                                  : criticalAlarm       ? topAlarm->title
                                  : clock               ? "Clock changed"
+                                 : noZone              ? "Set time zone"
                                  : usb                 ? "USB lock"
                                  : !state.hasPumpState ? "Pump unavailable"
                                                        : "Unprimed";
@@ -601,7 +604,7 @@ namespace hmi_ui
             {
                 lv_label_set_text(mSubLabel, fault                ? "Menu > Alarms"
                                              : criticalAlarm      ? topAlarm->action
-                                             : clock              ? "Menu > Alarms"
+                                             : clock || noZone    ? "Menu > Alarms"
                                              : usb                ? "Unplug USB-C"
                                              : state.hasPumpState ? "Menu > Reservoir"
                                                                   : "");
@@ -654,7 +657,7 @@ namespace hmi_ui
                 }
             }
             char time[12];
-            formatTime(state.lastBolusTimestamp, time, sizeof(time));
+            formatTime(state.pump.timeZone, state.lastBolusTimestamp, time, sizeof(time));
             snprintf(text, sizeof(text), "Last %.2fU @ %s", static_cast<double>(state.lastBolusUnits), time);
             if (!state.hasLastBolus)
             {
@@ -743,16 +746,15 @@ namespace hmi_ui
         lv_obj_set_pos(mMenuBtn, 223, 56);
     }
 
-    void MainScreen::formatTime(time_t ts, char *buf, size_t bufSize)
+    void MainScreen::formatTime(const TimeZoneSetting &timeZone, time_t ts, char *buf, size_t bufSize)
     {
-        if (ts <= 0)
+        if (ts <= 0 || !timeZone.isValid())
         {
             snprintf(buf, bufSize, "--:--");
             return;
         }
-        struct tm tmVal{};
-        gmtime_r(&ts, &tmVal);
-        snprintf(buf, bufSize, "%02d:%02d", tmVal.tm_hour, tmVal.tm_min);
+        const CivilTime local = local_time::fromUtc(timeZone.zone(), ts);
+        snprintf(buf, bufSize, "%02u:%02u", static_cast<unsigned>(local.hour), static_cast<unsigned>(local.minute));
     }
 
     void MainScreen::formatRemainingMinutes(time_t now, time_t endTs, char *buf, size_t bufSize)

@@ -1,3 +1,4 @@
+#include "mocks/TestTimeZone.h"
 #include <gtest/gtest.h>
 #include <pump/BasalScheduler.h>
 
@@ -254,4 +255,126 @@ TEST(BasalSchedulerTest, ZeroRateTbrStartingBetweenTicksPreventsOldRateDelivery)
     // Only 1 s accrued at 3 U/h (0.00083 U < 0.05 U step), so nothing is delivered
     EXPECT_FLOAT_EQ(result.unitsToDeliver, 0.0f);
     EXPECT_LT(scheduler.getAccumulatedUnits(), 0.01f);
+}
+
+namespace
+{
+    /// 1.2 U/h from 02:00 to 03:00, otherwise 0.6 U/h
+    BasalProfile makeNightHourProfile()
+    {
+        BasalProfile profile{};
+        profile.segmentCount = 3U;
+        profile.segments[0] = BasalSegment{0U, 0.6f};
+        profile.segments[1] = BasalSegment{120U, 1.2f};
+        profile.segments[2] = BasalSegment{180U, 0.6f};
+        return profile;
+    }
+
+    /// Run the scheduler every minute and add up what it delivers.
+    float deliverBetween(BasalScheduler &scheduler, time_t from, time_t until)
+    {
+        float total = 0.0f;
+        (void)scheduler.tick(from);
+        for (time_t now = from + 60; now <= until; now += 60)
+        {
+            const BasalTickResult result = scheduler.tick(now);
+            EXPECT_FALSE(result.clockJumpDetected);
+            total += result.unitsToDeliver;
+        }
+        return total + scheduler.getAccumulatedUnits();
+    }
+
+    constexpr time_t SPRING_CHANGE = 1806195600; // 2027-03-28 01:00 UTC, Amsterdam 02:00 -> 03:00
+    constexpr time_t AUTUMN_CHANGE = 1824944400; // 2027-10-31 01:00 UTC, Amsterdam 03:00 -> 02:00
+} // namespace
+
+TEST(BasalSchedulerTest, schedule_Should_FollowLocalTime)
+{
+    // Arrange
+    BasalScheduler scheduler(0.05f, 600);
+    ASSERT_TRUE(scheduler.setProfile(makeNightHourProfile()));
+    const time_t summerNight = 1814572800; // 2027-07-03 00:00 UTC, Amsterdam 02:00
+
+    // Act
+    scheduler.setTimeZone(placeSetting("Europe/Amsterdam").zone());
+
+    // Assert
+    EXPECT_FLOAT_EQ(scheduler.getScheduledRateAt(summerNight - 1), 0.6f);
+    EXPECT_FLOAT_EQ(scheduler.getScheduledRateAt(summerNight), 1.2f);
+    EXPECT_FLOAT_EQ(scheduler.getScheduledRateAt(summerNight + 3600), 0.6f);
+
+    // Act
+    scheduler.setTimeZone(placeSetting("America/New_York").zone());
+
+    // Assert
+    EXPECT_FLOAT_EQ(scheduler.getScheduledRateAt(summerNight), 0.6f);
+    EXPECT_FLOAT_EQ(scheduler.getScheduledRateAt(summerNight + 6 * 3600), 1.2f);
+}
+
+TEST(BasalSchedulerTest, schedule_Should_SkipTheMissingHour_When_DstStarts)
+{
+    // Arrange
+    BasalScheduler scheduler(0.05f, 600);
+    ASSERT_TRUE(scheduler.setProfile(makeNightHourProfile()));
+    scheduler.setTimeZone(placeSetting("Europe/Amsterdam").zone());
+
+    // Act
+    const float delivered = deliverBetween(scheduler, SPRING_CHANGE - 7200, SPRING_CHANGE + 7200);
+
+    // Assert
+    EXPECT_NEAR(delivered, 4 * 0.6f, 1e-3f); // Four real hours, none of them between 02:00 and 03:00
+}
+
+TEST(BasalSchedulerTest, schedule_Should_RunTheDoubleHourTwice_When_DstEnds)
+{
+    // Arrange
+    BasalScheduler scheduler(0.05f, 600);
+    ASSERT_TRUE(scheduler.setProfile(makeNightHourProfile()));
+    scheduler.setTimeZone(placeSetting("Europe/Amsterdam").zone());
+
+    // Act
+    const float delivered = deliverBetween(scheduler, AUTUMN_CHANGE - 7200, AUTUMN_CHANGE + 7200);
+
+    // Assert
+    EXPECT_NEAR(delivered, 2 * 1.2f + 2 * 0.6f, 1e-3f);
+}
+
+TEST(BasalSchedulerTest, tick_Should_SplitAtTheChange_When_DstStartsBetweenTicks)
+{
+    // Arrange
+    BasalScheduler scheduler(1.0f, 600);
+    BasalProfile profile{};
+    profile.segmentCount = 2U;
+    profile.segments[0] = BasalSegment{0U, 0.6f};
+    profile.segments[1] = BasalSegment{180U, 6.0f};
+    ASSERT_TRUE(scheduler.setProfile(profile));
+    scheduler.setTimeZone(placeSetting("Europe/Amsterdam").zone());
+
+    // Act
+    (void)scheduler.tick(SPRING_CHANGE - 300);
+    (void)scheduler.tick(SPRING_CHANGE + 300);
+
+    // Assert
+    EXPECT_NEAR(scheduler.getAccumulatedUnits(), 0.05f + 0.5f, 1e-4f);
+}
+
+TEST(BasalSchedulerTest, tempBasal_Should_KeepItsDuration_When_DstOrTheTimeZoneChanges)
+{
+    for (const time_t change : {SPRING_CHANGE, AUTUMN_CHANGE})
+    {
+        // Arrange
+        BasalScheduler scheduler(0.05f, 600);
+        ASSERT_TRUE(scheduler.setProfile(makeNightHourProfile()));
+        scheduler.setTimeZone(placeSetting("Europe/Amsterdam").zone());
+        ASSERT_TRUE(scheduler.startTbr(3.0f, 60U, change - 1800));
+
+        // Act
+        const float untilChange = deliverBetween(scheduler, change - 1800, change);
+        scheduler.setTimeZone(placeSetting("Asia/Tokyo").zone());
+
+        // Assert
+        EXPECT_NEAR(untilChange, 1.5f, 1e-3f);
+        EXPECT_FLOAT_EQ(scheduler.getEffectiveRateAt(change + 1799), 3.0f);
+        EXPECT_FLOAT_EQ(scheduler.getEffectiveRateAt(change + 1800), 0.6f);
+    }
 }

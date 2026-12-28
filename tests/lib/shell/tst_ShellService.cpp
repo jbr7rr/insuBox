@@ -1,4 +1,5 @@
 #include <gtest/gtest.h>
+#include <pump/TimeZonePlaces.h>
 #include <shell/ShellService.h>
 #include <zephyr/shell/shell_dummy.h>
 
@@ -242,6 +243,31 @@ TEST_F(ShellServiceTest, dispatch_Should_DispatchEmptyEvents)
     EXPECT_EQ(stopCount, 1);
     EXPECT_EQ(retractCount, 1);
     EXPECT_EQ(primeCount, 1);
+}
+
+TEST_F(ShellServiceTest, dispatch_Should_SetTimeZone_When_PlaceOrOffsetIsKnown)
+{
+    // Arrange
+    int count = 0;
+    TimeZoneSetting received{};
+    mEventDispatcher.subscribe<SetTimeZone>([&](const SetTimeZone &request) {
+        count++;
+        received = request.setting;
+    });
+
+    // Act + Assert
+    EXPECT_EQ(shell_execute_cmd(mShell, "ib dispatch SetTimeZone Europe/Amsterdam"), 0);
+    EXPECT_EQ(received.source, TimeZoneSource::PLACE);
+    EXPECT_STREQ(TIME_ZONE_PLACES[received.placeIndex].name, "Europe/Amsterdam");
+
+    EXPECT_EQ(shell_execute_cmd(mShell, "ib dispatch SetTimeZone -210"), 0);
+    EXPECT_EQ(received.source, TimeZoneSource::OTHER);
+    EXPECT_EQ(received.offsets.standardOffsetMinutes, -210);
+
+    EXPECT_NE(shell_execute_cmd(mShell, "ib dispatch SetTimeZone Mars/Base"), 0);
+    EXPECT_NE(shell_execute_cmd(mShell, "ib dispatch SetTimeZone 5000"), 0);
+    EXPECT_NE(shell_execute_cmd(mShell, "ib dispatch SetTimeZone"), 0);
+    EXPECT_EQ(count, 2);
 }
 
 TEST_F(ShellServiceTest, dispatch_Should_DispatchBolusRequestWithFields)

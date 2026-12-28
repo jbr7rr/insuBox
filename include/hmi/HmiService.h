@@ -64,6 +64,9 @@ protected:
     void safetyLimitsUpdateRequest(const SafetyLimits &limits) override;
     void enterUpdateModeRequest() override;
     void setDateTimeRequest(time_t unixTimestamp) override;
+    void setTimeZoneRequest(const TimeZoneSetting &setting) override;
+    void refusePhoneTimeZoneRequest() override;
+    void setConfirmPhoneTimeZoneRequest(bool confirm) override;
     void setHmiChimesMuted(bool muted) override;
     void setDisplayTimeoutSec(uint16_t timeoutSec) override;
     void clockJumpAcknowledgeRequest() override;

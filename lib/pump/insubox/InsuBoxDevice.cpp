@@ -1096,7 +1096,7 @@ void InsuBoxDevice::sendBolusProgressUpdate()
 {
     LOG_DBG("Sending bolus progress update");
     struct timespec currentTime;
-    clock_gettime(CLOCK_REALTIME, &currentTime);
+    (void)sys_clock_gettime(SYS_CLOCK_REALTIME, &currentTime);
     BolusProgressUpdate progress = {
         .requestedAmount = mBolusTask.requestedBolus,
         .requestedTimestamp = mBolusTask.requestedTimestamp,

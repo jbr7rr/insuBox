@@ -69,7 +69,7 @@ namespace hmi_ui
         static void drawTrend(lv_event_t *event);
         static void drawInsulinIcons(lv_event_t *event);
         static void drawAutoLoop(lv_event_t *event);
-        static void formatTime(time_t ts, char *buf, size_t bufSize);
+        static void formatTime(const TimeZoneSetting &timeZone, time_t ts, char *buf, size_t bufSize);
         static void formatRemainingMinutes(time_t now, time_t endTs, char *buf, size_t bufSize);
 
         MainScreenCallbacks mCallbacks{};

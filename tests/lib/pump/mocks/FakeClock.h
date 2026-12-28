@@ -20,9 +20,18 @@ public:
         return mUptimeSec;
     }
 
-    void set(time_t ts)
+    bool set(time_t ts) override
     {
+        if (mFailSet)
+        {
+            return false;
+        }
         mNow = ts;
+        return true;
+    }
+    void setFailSet(bool fail)
+    {
+        mFailSet = fail;
     }
     void setUptime(int64_t sec)
     {
@@ -49,6 +58,7 @@ public:
 private:
     time_t mNow;
     int64_t mUptimeSec;
+    bool mFailSet{false};
 };
 
 #endif // FAKE_CLOCK_H

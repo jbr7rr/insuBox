@@ -1,4 +1,5 @@
 #include <pump/DeliveryLedger.h>
+#include <pump/TimeZonePlaces.h>
 
 #include <algorithm>
 #include <cerrno>
@@ -24,6 +25,7 @@ namespace
     constexpr char KEY_HISTORY[] = "hist";
     constexpr char KEY_CAL_LUT[] = "calLut";
     constexpr char KEY_FAULTS[] = "faults";
+    constexpr char KEY_TIME_ZONE[] = "zone";
     constexpr int64_t SECONDS_PER_DAY = 86400;
 
     void formatLogPageKey(uint8_t pageIdx, char *outKey, size_t outSize)
@@ -59,12 +61,13 @@ namespace
         T payload;
     };
 
-    struct HistoryBlob
+    /// History as written by firmware without separate bolus and basal totals.
+    struct HistoryBlobV1
     {
         float totalConfirmedUnits;
         uint32_t nextDeliveryId;
         uint32_t lastCommittedDeliveryId;
-        int32_t currentUtcDay;
+        int32_t currentLocalDay;
         float dailyBolusUnits;
         float dailyBasalUnits;
         uint16_t bolusHead;
@@ -73,6 +76,24 @@ namespace
         uint16_t basalCount;
         std::array<DeliveryRecord, DeliveryLedger::MAX_RECENT_BOLUSES> boluses;
         std::array<BasalBucket, DeliveryLedger::MAX_BASAL_BUCKETS> basalBuckets;
+    };
+
+    /// New fields go at the end, so history from before an update still loads.
+    struct HistoryBlob : HistoryBlobV1
+    {
+        double deliveredBolusUnits;
+        double deliveredBasalUnits;
+    };
+
+    struct TimeZoneBlob
+    {
+        static constexpr size_t NAME_SIZE = 32U;
+
+        std::array<char, NAME_SIZE> placeName; // IANA name: the index changes when the list is updated
+        int16_t standardOffsetMinutes;
+        int16_t dstOffsetMinutes;
+        TimeZoneSource source;
+        uint8_t confirmPhoneZone;
     };
 
     struct LogPageBlob
@@ -136,6 +157,10 @@ DeliveryLedger::DeliveryLedger(IStorage &storage) : mStorage(storage)
     static_assert(sizeof(VersionedBlob<BasalProfile>) <= SCRATCH_BUFFER_BYTES, "BasalProfile exceeds scratch");
     static_assert(sizeof(VersionedBlob<PlungerState>) <= SCRATCH_BUFFER_BYTES, "PlungerState exceeds scratch");
     static_assert(sizeof(VersionedBlob<InFlightDelivery>) <= SCRATCH_BUFFER_BYTES, "InFlight exceeds scratch");
+    static_assert(sizeof(VersionedBlob<TimeZoneBlob>) <= SCRATCH_BUFFER_BYTES, "TimeZoneBlob exceeds scratch");
+    static_assert(alignof(HistoryBlob) == alignof(HistoryBlobV1) &&
+                      sizeof(HistoryBlob) == sizeof(HistoryBlobV1) + 2U * sizeof(double),
+                  "Old history must keep its place");
     static_assert(sizeof(VersionedBlob<HistoryBlob>) <= SCRATCH_BUFFER_BYTES, "HistoryBlob exceeds scratch");
     static_assert(sizeof(VersionedBlob<LogPageBlob>) <= SCRATCH_BUFFER_BYTES, "LogPageBlob exceeds scratch");
     static_assert(sizeof(VersionedBlob<FaultLockoutBlob>) <= SCRATCH_BUFFER_BYTES, "FaultLockoutBlob exceeds scratch");
@@ -226,6 +251,8 @@ int DeliveryLedger::loadAllState()
         mCorruptKeysMask |= CORRUPT_INFLIGHT;
     }
 
+    loadTimeZone();
+
     if (loadHistoryAndLog())
     {
         mCorruptKeysMask |= CORRUPT_HISTORY;
@@ -260,22 +287,32 @@ bool DeliveryLedger::loadHistoryAndLog()
     const int histRc = mStorage.read(KEY_HISTORY, histBlob, sizeof(VersionedBlob<HistoryBlob>), histLen);
     if (histRc == 0)
     {
-        const HistoryBlob &history = histBlob->payload;
-        if (histLen == sizeof(VersionedBlob<HistoryBlob>) && histBlob->magic == LEDGER_MAGIC &&
+        HistoryBlob &history = histBlob->payload;
+        const bool isOldBlob = histLen == sizeof(VersionedBlob<HistoryBlobV1>);
+        if (isOldBlob)
+        {
+            history.deliveredBolusUnits = 0.0;
+            history.deliveredBasalUnits = 0.0;
+        }
+        if ((isOldBlob || histLen == sizeof(VersionedBlob<HistoryBlob>)) && histBlob->magic == LEDGER_MAGIC &&
             histBlob->version == LEDGER_VERSION && history.bolusCount <= MAX_RECENT_BOLUSES &&
             history.bolusHead < MAX_RECENT_BOLUSES && history.basalCount <= MAX_BASAL_BUCKETS &&
             history.basalHead < MAX_BASAL_BUCKETS && std::isfinite(history.totalConfirmedUnits) &&
             history.totalConfirmedUnits >= 0.0f && std::isfinite(history.dailyBolusUnits) &&
             history.dailyBolusUnits >= 0.0f && std::isfinite(history.dailyBasalUnits) &&
-            history.dailyBasalUnits >= 0.0f && history.nextDeliveryId >= 1U)
+            history.dailyBasalUnits >= 0.0f && history.nextDeliveryId >= 1U &&
+            std::isfinite(history.deliveredBolusUnits) && history.deliveredBolusUnits >= 0.0 &&
+            std::isfinite(history.deliveredBasalUnits) && history.deliveredBasalUnits >= 0.0)
         {
             mTotalConfirmedUnits = history.totalConfirmedUnits;
             mNextDeliveryId = history.nextDeliveryId;
             mLastCommittedDeliveryId = history.lastCommittedDeliveryId;
             mPersistedCommittedDeliveryId = history.lastCommittedDeliveryId;
-            mCurrentUtcDay = history.currentUtcDay;
+            mCurrentLocalDay = history.currentLocalDay;
             mDailyBolusUnits = history.dailyBolusUnits;
             mDailyBasalUnits = history.dailyBasalUnits;
+            mDeliveredBolusUnits = history.deliveredBolusUnits;
+            mDeliveredBasalUnits = history.deliveredBasalUnits;
             mBolusHead = history.bolusHead;
             mBolusCount = history.bolusCount;
             mRecentBoluses = history.boluses;
@@ -434,9 +471,11 @@ int DeliveryLedger::resetCorruptedState(time_t now)
         mLastCommittedDeliveryId = 0U;
         mPersistedCommittedDeliveryId = 0U;
         mTotalConfirmedUnits = 0.0f;
-        mCurrentUtcDay = -1;
+        mCurrentLocalDay = -1;
         mDailyBolusUnits = 0.0f;
         mDailyBasalUnits = 0.0f;
+        mDeliveredBolusUnits = 0.0;
+        mDeliveredBasalUnits = 0.0;
         const int rc = persistHistory();
         if (firstErr == 0)
         {
@@ -627,7 +666,7 @@ int DeliveryLedger::commitDelivery(float finalDeliveredUnits, float finalReservo
     const uint32_t committedDeliveryId = mInFlight.deliveryId;
     const float confirmedUnits = std::max(finalDeliveredUnits, mInFlight.reportedDeliveredUnits);
 
-    // Flush any completed UTC day's totals before accumulating today's delivery
+    // Flush any completed local day's totals before accumulating today's delivery
     (void)checkDailyRollover(timestamp);
 
     // 1. Persist history FIRST so power loss cannot erase a completed bolus
@@ -736,7 +775,7 @@ ReconciliationResult DeliveryLedger::reconcileAfterReboot(float measuredReservoi
     const time_t effectiveTs =
         (now >= static_cast<time_t>(mInFlight.timestamp)) ? now : static_cast<time_t>(mInFlight.timestamp);
 
-    // Apply UTC day rollover before accumulating recovered units so day-2 deliveries stay on day 2
+    // Apply local day rollover before accumulating recovered units so day-2 deliveries stay on day 2
     (void)checkDailyRollover(effectiveTs);
 
     // Persist history FIRST, then clear in-flight
@@ -914,7 +953,8 @@ int DeliveryLedger::loadCalibrationLut(void *data, size_t maxLen, size_t &actual
 
 int DeliveryLedger::appendLog(LedgerEventType type, float units, uint16_t code, time_t timestamp)
 {
-    if (!std::isfinite(units) || units < 0.0f)
+    // Only a time offset can be negative (west of UTC)
+    if (!std::isfinite(units) || (units < 0.0f && type != LedgerEventType::REFERENCE_TIME))
     {
         LOG_ERR("Invalid log entry units");
         return -EINVAL;
@@ -1197,13 +1237,14 @@ int DeliveryLedger::checkDailyRollover(time_t now)
         return 0;
     }
 
-    const int32_t utcDay = static_cast<int32_t>(static_cast<int64_t>(now) / SECONDS_PER_DAY);
-    if (mCurrentUtcDay < 0)
+    const TimeZone zone = mTimeZone.zone();
+    const int32_t localDay = local_time::dayNumber(zone, now);
+    if (mCurrentLocalDay < 0)
     {
-        mCurrentUtcDay = utcDay;
+        mCurrentLocalDay = localDay;
         return 0;
     }
-    if (utcDay <= mCurrentUtcDay)
+    if (localDay <= mCurrentLocalDay)
     {
         return 0;
     }
@@ -1211,7 +1252,10 @@ int DeliveryLedger::checkDailyRollover(time_t now)
     int rc = 0;
     if (mDailyBolusUnits > 0.0f || mDailyBasalUnits > 0.0f)
     {
-        const time_t endOfDayTs = static_cast<time_t>((static_cast<int64_t>(mCurrentUtcDay) + 1) * SECONDS_PER_DAY - 1);
+        // Never later than now, also when the offset changed since that midnight
+        const int64_t localMidnight = (static_cast<int64_t>(mCurrentLocalDay) + 1) * SECONDS_PER_DAY;
+        const time_t endOfDayTs =
+            std::min(static_cast<time_t>(localMidnight - local_time::offsetSeconds(zone, now) - 1), now);
         const int bolusRc =
             appendLog(LedgerEventType::DAILY_TOTAL, mDailyBolusUnits, DailyTotalCode::BOLUS, endOfDayTs);
         const int basalRc =
@@ -1219,11 +1263,92 @@ int DeliveryLedger::checkDailyRollover(time_t now)
         rc = (bolusRc != 0) ? bolusRc : basalRc;
     }
 
-    mCurrentUtcDay = utcDay;
+    mCurrentLocalDay = localDay;
     mDailyBolusUnits = 0.0f;
     mDailyBasalUnits = 0.0f;
     const int histRc = persistHistory();
     return (rc != 0) ? rc : histRc;
+}
+
+void DeliveryLedger::restartDayAfterClockCorrection(time_t now)
+{
+    if (now <= 0)
+    {
+        return;
+    }
+    const int32_t localDay = local_time::dayNumber(mTimeZone.zone(), now);
+    if (localDay < mCurrentLocalDay)
+    {
+        mCurrentLocalDay = localDay; // Otherwise the total would keep running until the wrong date is reached
+        (void)persistHistory();
+    }
+}
+
+int DeliveryLedger::setTimeZoneSetting(const TimeZoneSetting &setting)
+{
+    if (setting.source != TimeZoneSource::NOT_SET && !setting.isValid())
+    {
+        LOG_ERR("Refusing an invalid time zone");
+        return -EINVAL;
+    }
+    TimeZoneBlob blob{};
+    if (setting.source == TimeZoneSource::PLACE)
+    {
+        (void)std::strncpy(blob.placeName.data(), TIME_ZONE_PLACES[setting.placeIndex].name,
+                           blob.placeName.size() - 1U);
+    }
+    blob.standardOffsetMinutes = setting.offsets.standardOffsetMinutes;
+    blob.dstOffsetMinutes = setting.offsets.dstOffsetMinutes;
+    blob.source = setting.source;
+    blob.confirmPhoneZone = setting.confirmPhoneZone ? 1U : 0U;
+    const int rc = writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), KEY_TIME_ZONE, blob);
+    if (rc != 0)
+    {
+        LOG_ERR("Failed to save the time zone: %d", rc);
+        return rc;
+    }
+    mTimeZone = setting;
+    return 0;
+}
+
+void DeliveryLedger::loadTimeZone()
+{
+    TimeZoneBlob blob{};
+    const BlobStatus status = readVersionedFromScratch(mStorage, mScratch, sizeof(mScratch), KEY_TIME_ZONE, blob);
+    if (status == BlobStatus::NOT_FOUND)
+    {
+        return;
+    }
+
+    // Anything that cannot be used counts as not set: delivery then waits until the user chooses a time zone again
+    mTimeZone = TimeZoneSetting{};
+    if (status != BlobStatus::OK)
+    {
+        return;
+    }
+    TimeZoneSetting loaded{};
+    loaded.source = blob.source;
+    loaded.offsets = PhoneTimeZone{blob.standardOffsetMinutes, blob.dstOffsetMinutes};
+    loaded.confirmPhoneZone = blob.confirmPhoneZone != 0U;
+    if (loaded.source == TimeZoneSource::PLACE)
+    {
+        blob.placeName.back() = '\0';
+        size_t index = 0U;
+        while (index < TIME_ZONE_PLACES.size() && std::strcmp(TIME_ZONE_PLACES[index].name, blob.placeName.data()) != 0)
+        {
+            ++index;
+        }
+        loaded.placeIndex = static_cast<uint8_t>(index); // Not in the list any more: not valid
+    }
+    if (loaded.isValid())
+    {
+        mTimeZone = loaded;
+    }
+    else
+    {
+        LOG_WRN("Stored time zone cannot be used");
+        mTimeZone.confirmPhoneZone = loaded.confirmPhoneZone;
+    }
 }
 
 void DeliveryLedger::recordBasalBucket(float units, int64_t timestampSec)
@@ -1257,6 +1382,7 @@ void DeliveryLedger::recordConfirmedDelivery(DeliveryKind kind, float units, tim
     {
         recordBasalBucket(units, static_cast<int64_t>(timestamp));
         mDailyBasalUnits += units;
+        mDeliveredBasalUnits += static_cast<double>(units);
     }
     else
     {
@@ -1284,11 +1410,12 @@ void DeliveryLedger::recordConfirmedDelivery(DeliveryKind kind, float units, tim
             ++mBolusCount;
         }
         mDailyBolusUnits += units;
+        mDeliveredBolusUnits += static_cast<double>(units);
     }
 
-    if (mCurrentUtcDay < 0)
+    if (mCurrentLocalDay < 0)
     {
-        mCurrentUtcDay = static_cast<int32_t>(static_cast<int64_t>(timestamp) / SECONDS_PER_DAY);
+        mCurrentLocalDay = local_time::dayNumber(mTimeZone.zone(), timestamp);
     }
 
     mTotalConfirmedUnits += units;
@@ -1303,9 +1430,11 @@ int DeliveryLedger::persistHistory()
     blob->payload.totalConfirmedUnits = mTotalConfirmedUnits;
     blob->payload.nextDeliveryId = mNextDeliveryId;
     blob->payload.lastCommittedDeliveryId = mLastCommittedDeliveryId;
-    blob->payload.currentUtcDay = mCurrentUtcDay;
+    blob->payload.currentLocalDay = mCurrentLocalDay;
     blob->payload.dailyBolusUnits = mDailyBolusUnits;
     blob->payload.dailyBasalUnits = mDailyBasalUnits;
+    blob->payload.deliveredBolusUnits = mDeliveredBolusUnits;
+    blob->payload.deliveredBasalUnits = mDeliveredBasalUnits;
     blob->payload.bolusHead = static_cast<uint16_t>(mBolusHead);
     blob->payload.bolusCount = static_cast<uint16_t>(mBolusCount);
     blob->payload.basalHead = static_cast<uint16_t>(mBasalBucketHead);

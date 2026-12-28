@@ -18,6 +18,8 @@ set(SOURCES
     tst_DeliveryLedger.cpp
     tst_SafetySupervisor.cpp
     tst_BasalScheduler.cpp
+    tst_LocalTime.cpp
+    tst_TimeZoneManager.cpp
     tst_AlarmAudioManager.cpp
     tst_PumpService.cpp
     tst_ActiveAnnunciations.cpp

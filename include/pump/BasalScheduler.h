@@ -2,6 +2,7 @@
 #define BASAL_SCHEDULER_H
 
 #include <ctime>
+#include <pump/LocalTime.h>
 #include <pump/SafetyTypes.h>
 
 struct BasalTickResult
@@ -46,6 +47,16 @@ public:
     const BasalProfile &getProfile() const
     {
         return mProfile;
+    }
+
+    /**
+     * @brief Set the time zone of the 24-hour profile. Temporary rates keep their duration.
+     *
+     * @param zone Time zone of the pump.
+     */
+    void setTimeZone(const TimeZone &zone)
+    {
+        mZone = zone;
     }
 
     /**
@@ -155,11 +166,12 @@ public:
                          int64_t maxElapsedSec = -1);
 
 private:
-    static uint16_t minuteOfDayFromTimestamp(time_t timestamp);
+    uint16_t minuteOfDayFromTimestamp(time_t timestamp) const;
     time_t nextBoundaryAfter(time_t timestamp) const;
 
     BasalProfile mProfile{};
     TempBasalRate mTbr{};
+    TimeZone mZone{};
     float mMinStepUnits{DEFAULT_MIN_STEP_UNITS};
     int64_t mMaxTickDeltaSec{DEFAULT_MAX_TICK_DELTA_SEC};
     time_t mLastTickTimestamp{0};

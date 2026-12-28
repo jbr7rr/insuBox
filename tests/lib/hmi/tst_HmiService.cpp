@@ -83,6 +83,7 @@ TEST_F(HmiServiceTest, pumpTherapySnapshot_Should_UpdateViewModelAndNotifyDevice
     HmiState captured{};
     EXPECT_CALL(mMockHmiDevice, onStateUpdated(_)).WillRepeatedly(SaveArg<0>(&captured));
     PumpTherapySnapshot snap{};
+    snap.timeZone.source = TimeZoneSource::OTHER;
     snap.activeMode = PumpActiveMode::IDLE;
     snap.reservoirAttached = true;
     snap.reservoirLevelKnown = true;
@@ -433,6 +434,7 @@ TEST_F(HmiServiceTest, transientRejections_Should_ClearOnRecoveryWhileRetainingR
     // Arrange — Prime rejected while USB attached: PumpService raises SYSTEM_ISSUE with usbConnected=true,
     // faultLockout=false
     PumpTherapySnapshot usbSnap{};
+    usbSnap.timeZone.source = TimeZoneSource::OTHER;
     usbSnap.usbConnected = true;
     usbSnap.faultLockout = false;
     usbSnap.reservoirAttached = true;
@@ -486,6 +488,7 @@ TEST_F(HmiServiceTest, criticalBatteryAlarm_Should_BlockBolusEligibility)
 {
     // Arrange — healthy primed pump
     PumpTherapySnapshot healthy{};
+    healthy.timeZone.source = TimeZoneSource::OTHER;
     healthy.reservoirAttached = true;
     healthy.reservoirLevelKnown = true;
     healthy.reservoirLevelUnits = 150.0f;
@@ -521,6 +524,7 @@ TEST_F(HmiServiceTest, rebootReconciliationSystemIssue_Should_SurvivePumpStatusA
     mEventDispatcher.dispatch(status);
 
     PumpTherapySnapshot snap{};
+    snap.timeZone.source = TimeZoneSource::OTHER;
     snap.reservoirAttached = true;
     snap.reservoirLevelKnown = true;
     snap.reservoirLevelUnits = 100.0f;
@@ -548,6 +552,7 @@ TEST_F(HmiServiceTest, usbAbortOrdering_Should_ClearAfterAckAndUnplugWithoutClea
 {
     // Arrange — Case 1: USB interrupts active bolus (SYSTEM_ISSUE arrives BEFORE usbConnected=true)
     PumpTherapySnapshot delivering{};
+    delivering.timeZone.source = TimeZoneSource::OTHER;
     delivering.activeMode = PumpActiveMode::DELIVERING_BOLUS;
     delivering.reservoirAttached = true;
     delivering.reservoirLevelKnown = true;
@@ -638,6 +643,7 @@ TEST_F(HmiServiceTest, reconcilePumpState_Should_PreservePersistedReservoirEmpty
 {
     // Arrange — RESERVOIR_EMPTY is latched in faultLockoutMask even if status reports >0 U
     PumpTherapySnapshot emptyLocked{};
+    emptyLocked.timeZone.source = TimeZoneSource::OTHER;
     emptyLocked.reservoirAttached = true;
     emptyLocked.reservoirLevelKnown = true;
     emptyLocked.reservoirLevelUnits = 100.0f;
@@ -720,11 +726,22 @@ TEST_F(HmiServiceTest, safetyLimitsAndSettingsCallbacks_Should_DispatchAndUpdate
     cb.setDisplayTimeoutSec(999U);
     EXPECT_EQ(mHmiService.getState().displayTimeoutSec, 120U);
 
-    // Act — date/time rejects pre-2024 and accepts valid UTC timestamp
-    const int beforeReq = pumpStateRequests;
-    cb.setDateTimeRequest(100000);
-    EXPECT_EQ(pumpStateRequests, beforeReq);
+    // Act — time and time zone go to PumpService, which checks them
+    std::vector<SetClock> clocks;
+    std::vector<SetTimeZone> zones;
+    std::vector<SetConfirmPhoneTimeZone> confirms;
+    int refusals = 0;
+    mEventDispatcher.subscribe<SetClock>([&](const SetClock &ev) { clocks.push_back(ev); });
+    mEventDispatcher.subscribe<SetTimeZone>([&](const SetTimeZone &ev) { zones.push_back(ev); });
+    mEventDispatcher.subscribe<SetConfirmPhoneTimeZone>(
+        [&](const SetConfirmPhoneTimeZone &ev) { confirms.push_back(ev); });
+    mEventDispatcher.subscribe<RefusePhoneTimeZone>([&](const RefusePhoneTimeZone &) { ++refusals; });
+    TimeZoneSetting zone{};
+    zone.source = TimeZoneSource::OTHER;
     cb.setDateTimeRequest(1767268800); // 2026-01-01 12:00:00 UTC
+    cb.setTimeZoneRequest(zone);
+    cb.setConfirmPhoneTimeZoneRequest(false);
+    cb.refusePhoneTimeZoneRequest();
 
     mHmiService.flushWork();
 
@@ -735,7 +752,13 @@ TEST_F(HmiServiceTest, safetyLimitsAndSettingsCallbacks_Should_DispatchAndUpdate
     ASSERT_EQ(chimes.size(), 1U);
     EXPECT_EQ(chimes[0].tone, AudioTone::HMI_CONFIRM);
     EXPECT_FALSE(mHmiService.getState().hmiChimesMuted);
-    EXPECT_EQ(pumpStateRequests, beforeReq + 1);
+    ASSERT_EQ(clocks.size(), 1U);
+    EXPECT_EQ(clocks[0].time, 1767268800);
+    ASSERT_EQ(zones.size(), 1U);
+    EXPECT_EQ(zones[0].setting.source, TimeZoneSource::OTHER);
+    ASSERT_EQ(confirms.size(), 1U);
+    EXPECT_FALSE(confirms[0].confirm);
+    EXPECT_EQ(refusals, 1);
 }
 
 TEST_F(HmiServiceTest, clinicalUsbUpdateModePath_Should_WorkWithoutShellOrAutoDfu)

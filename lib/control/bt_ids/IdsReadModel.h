@@ -34,6 +34,13 @@ struct IdsPacket
     void add16(uint16_t value);
 
     /**
+     * @brief Append a 32-bit value, least significant byte first. Ignored when it does not fit.
+     *
+     * @param value Value to append.
+     */
+    void add32(uint32_t value);
+
+    /**
      * @brief Compare length and contents.
      *
      * @param other Packet to compare with.
@@ -141,6 +148,8 @@ public:
 private:
     TherapyControlState therapyState() const;
     IdsPacket activeBasalRate(time_t now) const;
+    IdsPacket totalDailyInsulin() const;
+    IdsPacket deliveredInsulin() const;
     template <typename Update> uint8_t apply(Update update);
 
     ActiveAnnunciations mAnnunciations{};

@@ -17,7 +17,7 @@ LOG_MODULE_REGISTER(ib_insulin_delivery_device);
 namespace
 {
     constexpr k_timeout_t INDICATION_RETRY = K_MSEC(100);
-    constexpr k_timeout_t RESERVATION_RETRY = K_SECONDS(10);
+    constexpr int64_t RESERVATION_RETRY_MS = 10 * MSEC_PER_SEC;
     constexpr size_t MIN_REQUEST_LENGTH = 2U;
     constexpr size_t MAX_REQUEST_LENGTH = 17U; // Op code and the longest operand (IDS 4.5).
 
@@ -57,8 +57,9 @@ namespace
     std::array<Indication, VALUES.size()> sValues{};
     Indication sReader{};
     struct bt_conn *sReaderConn = nullptr;
-    bool sIdsStarted = false; // Alarms can come in before init().
-    AnnunciationIds sIds;     // Used by init() and afterwards only by the work item.
+    bool sIdsStarted = false;        // Alarms can come in before init().
+    AnnunciationIds sIds;            // Used by init() and afterwards only by the work item.
+    int64_t sReservationRetryAt = 0; // Uptime in ms, 0 = no failed save. Only used by the work item.
 
     void indicationWorkHandler(struct k_work *work);
     K_WORK_DELAYABLE_DEFINE(sIndicationWork, indicationWorkHandler);
@@ -176,20 +177,28 @@ namespace
 
     /**
      * @brief Keep enough annunciation IDs reserved.
-     * @return False when saving failed and has to be tried again.
+     * @details After a failure it waits, also when this is called more often, so flash is not written all the time.
+     * @return Milliseconds until it has to be tried again, or 0 when nothing is left to do.
      */
-    bool reserveAnnunciationIds()
+    int64_t reserveAnnunciationIds()
     {
+        const int64_t now = k_uptime_get();
+        if (sReservationRetryAt > now)
+        {
+            return sReservationRetryAt - now;
+        }
         uint16_t used = 0U;
         {
             utils::lock_guard lock(sMutex);
             if (!sIdsStarted)
             {
-                return true;
+                return 0;
             }
             used = sModel.annunciationIdsUsed();
         }
-        return sIds.reserve(used); // Flash is slow: not while holding the lock.
+        const bool reserved = sIds.reserve(used); // Flash is slow: not while holding the lock.
+        sReservationRetryAt = reserved ? 0 : now + RESERVATION_RETRY_MS;
+        return reserved ? 0 : RESERVATION_RETRY_MS;
     }
 
     void indicationWorkHandler(struct k_work *work)
@@ -200,10 +209,10 @@ namespace
         {
             retry = sendValue(i) || retry;
         }
-        const bool reserved = reserveAnnunciationIds();
-        if (retry || !reserved)
+        const int64_t reservationDelayMs = reserveAnnunciationIds();
+        if (retry || reservationDelayMs > 0)
         {
-            (void)k_work_schedule(&sIndicationWork, retry ? INDICATION_RETRY : RESERVATION_RETRY);
+            (void)k_work_schedule(&sIndicationWork, retry ? INDICATION_RETRY : K_MSEC(reservationDelayMs));
         }
     }
 

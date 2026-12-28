@@ -85,6 +85,7 @@ namespace
     HmiState makeSafetyState(float maxBolus = 15.0f, float delivered1h = 2.5f, float max1h = 20.0f)
     {
         HmiState st{};
+        st.pump.timeZone.source = TimeZoneSource::OTHER; // UTC
         st.hasPumpState = true;
         st.pump.safetyLimits.maxSingleBolusUnits = maxBolus;
         st.pump.safetyLimits.maxHourlyDeliveryUnits = max1h;
@@ -777,7 +778,7 @@ TEST(SafetyUxVfbTest, renderPr2ContactSheetScreens)
     {
         resetScreen();
         hmi_ui::AlarmOverlay overlay{};
-        hmi_ui::AlarmOverlayContent c{AlarmSeverity::WARNING, "Clock Jump", "Ack in Alarms menu", nullptr, "Ack"};
+        hmi_ui::AlarmOverlayContent c{AlarmSeverity::WARNING, "Check Clock", "Menu > Alarms", nullptr, "Ack"};
         overlay.show(lv_screen_active(), nullptr, c, {});
         renderCurrentScreenToPpm("08_alarm_warning");
         EXPECT_GT(countNonBlackSafetyPixels(), 500U);

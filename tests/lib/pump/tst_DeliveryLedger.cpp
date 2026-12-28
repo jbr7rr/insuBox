@@ -1,4 +1,5 @@
 #include "mocks/InMemoryStorage.h"
+#include "mocks/TestTimeZone.h"
 #include <gtest/gtest.h>
 #include <pump/DeliveryLedger.h>
 #include <pump/NvsStorage.h>
@@ -981,4 +982,207 @@ TEST(DeliveryLedgerTest, RebootReconciliationAcrossUtcMidnightRollsOverDay1Befor
         EXPECT_NEAR(dailyBasalTotals[0], 1.0f, 1e-4f); // Day 1 total
         EXPECT_NEAR(dailyBasalTotals[1], 0.5f, 1e-4f); // Day 2 reconciled total
     }
+}
+
+namespace
+{
+    constexpr time_t AMSTERDAM_MIDNIGHT = 1814565600; // 2027-07-02 22:00 UTC, 00:00 in summer
+    constexpr time_t ONE_HOUR = 3600;
+
+    void deliver(DeliveryLedger &ledger, DeliveryKind kind, float units, time_t now)
+    {
+        ASSERT_EQ(ledger.beginDelivery(kind, units, 100.0f, now), 0);
+        ASSERT_EQ(ledger.commitDelivery(units, 100.0f, false, now), 0);
+    }
+
+    size_t countDailyTotals(const DeliveryLedger &ledger)
+    {
+        size_t count = 0U;
+        for (size_t i = 0U; i < ledger.getLogCount(); ++i)
+        {
+            LedgerLogEntry entry{};
+            EXPECT_TRUE(ledger.getLogEntry(i, entry));
+            count += (entry.type == LedgerEventType::DAILY_TOTAL) ? 1U : 0U;
+        }
+        return count;
+    }
+} // namespace
+
+TEST(DeliveryLedgerTest, dailyTotal_Should_StartAgainAtLocalMidnight)
+{
+    // Arrange
+    InMemoryStorage storage;
+    DeliveryLedger ledger(storage);
+    ASSERT_EQ(ledger.init(), 0);
+    ASSERT_EQ(ledger.setTimeZoneSetting(placeSetting("Europe/Amsterdam")), 0);
+    deliver(ledger, DeliveryKind::BOLUS, 2.0f, AMSTERDAM_MIDNIGHT - ONE_HOUR);
+    deliver(ledger, DeliveryKind::BASAL, 0.5f, AMSTERDAM_MIDNIGHT - 1);
+    EXPECT_FLOAT_EQ(ledger.getDailyTotals().bolusUnits, 2.0f);
+    EXPECT_FLOAT_EQ(ledger.getDailyTotals().basalUnits, 0.5f);
+
+    // Act
+    deliver(ledger, DeliveryKind::BOLUS, 1.0f, AMSTERDAM_MIDNIGHT);
+
+    // Assert
+    EXPECT_FLOAT_EQ(ledger.getDailyTotals().bolusUnits, 1.0f);
+    EXPECT_FLOAT_EQ(ledger.getDailyTotals().basalUnits, 0.0f);
+    EXPECT_FLOAT_EQ(ledger.getDeliveredTotals().bolusUnits, 3.0f);
+    EXPECT_FLOAT_EQ(ledger.getDeliveredTotals().basalUnits, 0.5f);
+    EXPECT_EQ(countDailyTotals(ledger), 2U);
+    for (size_t i = 0U; i < ledger.getLogCount(); ++i)
+    {
+        LedgerLogEntry entry{};
+        ASSERT_TRUE(ledger.getLogEntry(i, entry));
+        if (entry.type == LedgerEventType::DAILY_TOTAL)
+        {
+            EXPECT_EQ(entry.timestamp, AMSTERDAM_MIDNIGHT - 1);
+        }
+    }
+}
+
+TEST(DeliveryLedgerTest, dailyTotal_Should_NotCloseADayTwice_When_TravellingWestOverMidnight)
+{
+    // Arrange
+    InMemoryStorage storage;
+    DeliveryLedger ledger(storage);
+    ASSERT_EQ(ledger.init(), 0);
+    ASSERT_EQ(ledger.setTimeZoneSetting(placeSetting("Europe/Amsterdam")), 0);
+    deliver(ledger, DeliveryKind::BOLUS, 2.0f, AMSTERDAM_MIDNIGHT - ONE_HOUR);
+    deliver(ledger, DeliveryKind::BOLUS, 1.0f, AMSTERDAM_MIDNIGHT + ONE_HOUR);
+    ASSERT_EQ(countDailyTotals(ledger), 2U);
+
+    // Act: 19:00 on the day before in New York
+    ASSERT_EQ(ledger.setTimeZoneSetting(placeSetting("America/New_York")), 0);
+    deliver(ledger, DeliveryKind::BOLUS, 0.5f, AMSTERDAM_MIDNIGHT + 2 * ONE_HOUR);
+
+    // Assert: the running day goes on until the next midnight that was not there yet
+    EXPECT_EQ(countDailyTotals(ledger), 2U);
+    EXPECT_FLOAT_EQ(ledger.getDailyTotals().bolusUnits, 1.5f);
+    ASSERT_EQ(ledger.checkDailyRollover(AMSTERDAM_MIDNIGHT + 30 * ONE_HOUR), 0);
+    EXPECT_EQ(countDailyTotals(ledger), 4U);
+    EXPECT_FLOAT_EQ(ledger.getDailyTotals().bolusUnits, 0.0f);
+}
+
+TEST(DeliveryLedgerTest, dailyTotal_Should_RunOnToday_When_AWrongFutureDateIsCorrected)
+{
+    // Arrange
+    InMemoryStorage storage;
+    DeliveryLedger ledger(storage);
+    ASSERT_EQ(ledger.init(), 0);
+    ASSERT_EQ(ledger.setTimeZoneSetting(placeSetting("Europe/Amsterdam")), 0);
+    ASSERT_EQ(ledger.checkDailyRollover(AMSTERDAM_MIDNIGHT + 1000 * 24 * ONE_HOUR), 0);
+
+    // Act
+    ledger.restartDayAfterClockCorrection(0);
+    ledger.restartDayAfterClockCorrection(AMSTERDAM_MIDNIGHT);
+    deliver(ledger, DeliveryKind::BOLUS, 2.0f, AMSTERDAM_MIDNIGHT + ONE_HOUR);
+    ASSERT_EQ(ledger.checkDailyRollover(AMSTERDAM_MIDNIGHT + 24 * ONE_HOUR), 0);
+
+    // Assert
+    EXPECT_EQ(countDailyTotals(ledger), 2U);
+    EXPECT_FLOAT_EQ(ledger.getDailyTotals().bolusUnits, 0.0f);
+}
+
+TEST(DeliveryLedgerTest, timeZone_Should_SurviveARestart)
+{
+    // Arrange
+    InMemoryStorage storage;
+    TimeZoneSetting byPhone{};
+    byPhone.source = TimeZoneSource::PHONE;
+    byPhone.offsets = PhoneTimeZone{-300, 60};
+    byPhone.confirmPhoneZone = false;
+
+    for (const TimeZoneSetting &saved : {placeSetting("Pacific/Auckland"), byPhone})
+    {
+        // Act
+        DeliveryLedger before(storage);
+        ASSERT_EQ(before.init(), 0);
+        ASSERT_EQ(before.setTimeZoneSetting(saved), 0);
+        DeliveryLedger after(storage);
+        ASSERT_EQ(after.init(), 0);
+
+        // Assert
+        const TimeZoneSetting &loaded = after.getTimeZoneSetting();
+        EXPECT_EQ(loaded.source, saved.source);
+        EXPECT_EQ(loaded.placeIndex, saved.placeIndex);
+        EXPECT_EQ(loaded.offsets.standardOffsetMinutes, saved.offsets.standardOffsetMinutes);
+        EXPECT_EQ(loaded.offsets.dstOffsetMinutes, saved.offsets.dstOffsetMinutes);
+        EXPECT_EQ(loaded.confirmPhoneZone, saved.confirmPhoneZone);
+    }
+}
+
+TEST(DeliveryLedgerTest, timeZone_Should_CountAsNotSet_When_ItIsDamagedOrUnknown)
+{
+    // Arrange
+    InMemoryStorage storage;
+    DeliveryLedger ledger(storage);
+    ASSERT_EQ(ledger.init(), 0);
+    ASSERT_EQ(ledger.setTimeZoneSetting(placeSetting("Europe/Amsterdam")), 0);
+    std::vector<uint8_t> raw(256U);
+    size_t length = 0U;
+    ASSERT_EQ(storage.read("zone", raw.data(), raw.size(), length), 0);
+    raw.resize(length);
+    std::vector<uint8_t> otherName = raw;
+    otherName[8] = 'X'; // First letter of the place, after the 8 byte header
+
+    for (const std::vector<uint8_t> &stored : {otherName, std::vector<uint8_t>{1U, 2U, 3U}})
+    {
+        // Act
+        storage.corruptKey("zone", stored);
+        DeliveryLedger loaded(storage);
+
+        // Assert: no storage fault, the user only has to choose again
+        EXPECT_EQ(loaded.init(), 0);
+        EXPECT_EQ(loaded.getTimeZoneSetting().source, TimeZoneSource::NOT_SET);
+        EXPECT_TRUE(loaded.getTimeZoneSetting().confirmPhoneZone);
+    }
+}
+
+TEST(DeliveryLedgerTest, timeZone_Should_StayTheSame_When_SavingFails)
+{
+    // Arrange
+    InMemoryStorage storage;
+    DeliveryLedger ledger(storage);
+    ASSERT_EQ(ledger.init(), 0);
+    ASSERT_EQ(ledger.setTimeZoneSetting(placeSetting("Europe/Amsterdam")), 0);
+    TimeZoneSetting invalid{};
+    invalid.source = TimeZoneSource::OTHER;
+    invalid.offsets.standardOffsetMinutes = 7;
+
+    // Act
+    storage.setFailNextWrite(true);
+    const int failed = ledger.setTimeZoneSetting(placeSetting("Asia/Tokyo"));
+    const int refused = ledger.setTimeZoneSetting(invalid);
+
+    // Assert
+    EXPECT_EQ(failed, -EIO);
+    EXPECT_EQ(refused, -EINVAL);
+    EXPECT_EQ(ledger.getTimeZoneSetting().placeIndex, placeSetting("Europe/Amsterdam").placeIndex);
+}
+
+TEST(DeliveryLedgerTest, history_Should_StillLoad_When_ItWasWrittenBeforeTheNewCounters)
+{
+    // Arrange
+    InMemoryStorage storage;
+    {
+        DeliveryLedger ledger(storage);
+        ASSERT_EQ(ledger.init(), 0);
+        deliver(ledger, DeliveryKind::BOLUS, 2.0f, AMSTERDAM_MIDNIGHT);
+    }
+    std::vector<uint8_t> raw(4000U);
+    size_t length = 0U;
+    ASSERT_EQ(storage.read("hist", raw.data(), raw.size(), length), 0);
+    raw.resize(length - 2U * sizeof(double));
+    storage.corruptKey("hist", raw);
+
+    // Act
+    DeliveryLedger updated(storage);
+
+    // Assert
+    ASSERT_EQ(updated.init(), 0);
+    EXPECT_FLOAT_EQ(updated.getTotalConfirmedUnits(), 2.0f);
+    EXPECT_FLOAT_EQ(updated.getDailyTotals().bolusUnits, 2.0f);
+    EXPECT_FLOAT_EQ(updated.getDeliveredTotals().bolusUnits, 0.0f);
+    deliver(updated, DeliveryKind::BASAL, 0.5f, AMSTERDAM_MIDNIGHT + 60);
+    EXPECT_FLOAT_EQ(updated.getDeliveredTotals().basalUnits, 0.5f);
 }

@@ -10,6 +10,7 @@
 #include <pump/IPumpDevice.h>
 #include <pump/IStorage.h>
 #include <pump/SafetySupervisor.h>
+#include <pump/TimeZoneManager.h>
 #include <utils/IClock.h>
 #include <utils/mutex.h>
 #include <zephyr/kernel.h>
@@ -158,7 +159,11 @@ private:
         HMI_AUDIO_REQUEST,
         CLEAR_OCCLUSION_FAULT,
         CLEAR_HARDWARE_FAULT,
-        PUMP_FAULT
+        PUMP_FAULT,
+        SET_TIME_ZONE,
+        PHONE_TIME_ZONE_REPORT,
+        REFUSE_PHONE_TIME_ZONE,
+        SET_CONFIRM_PHONE_TIME_ZONE
     };
 
     struct ServiceCommand
@@ -174,6 +179,9 @@ private:
             AlarmAcknowledge alarmAck;
             HmiAudioRequest hmiAudio;
             PumpFaultEvent pumpFault;
+            TimeZoneSetting timeZone;
+            PhoneTimeZone phoneZone;
+            bool confirmPhoneZone;
         } payload{};
     };
 
@@ -190,6 +198,7 @@ private:
     };
 
     void subscribeEvents();
+    bool subscribeTimeEvents();
     void enqueueCommand(const ServiceCommand &cmd);
     void enqueueCommand(CommandType type);
     void processQueuedCommands();
@@ -211,6 +220,15 @@ private:
     void handleSafetyLimitsUpdate(const SafetyLimitsUpdate &update);
     void handleUsbStateSync();
     void handleClockJumpAcknowledge();
+    void handleSetClock(const SetClock &request);
+    void handleTimeZoneCommand(const ServiceCommand &cmd);
+    void handleStateRequest();
+    bool saveTimeZoneLocked(const TimeZoneManager &updated, time_t now);
+    bool evaluatePhoneTimeZoneLocked(time_t now);
+    void reportTimeZoneSaveFailure();
+    void logOffsetIfChangedLocked(time_t now);
+    bool updateLocalTimeLocked(time_t now);
+    void logBasalRateLocked(bool tbrExpired, time_t now);
     void handleStorageFaultReset();
     void handleAlarmAcknowledge(const AlarmAcknowledge &ack);
     void handleHmiAudioRequest(const HmiAudioRequest &req);
@@ -245,6 +263,7 @@ private:
     SafetySupervisor mSafetySupervisor;
     BasalScheduler mBasalScheduler;
     AlarmAudioManager mAlarmAudio;
+    TimeZoneManager mTimeZones;
     CommandWorkContainer mCommandWork{};
     CommandWorkContainer mUsbWork{};
     CommandWorkContainer mFaultWork{};
@@ -267,6 +286,8 @@ private:
     bool mFaultPersistDirty{false};
     bool mReferenceTimeLogged{false};
     std::optional<float> mLastLoggedBasalRateUph{std::nullopt};
+    std::optional<int32_t> mLastOffsetSec{std::nullopt};
+    uint32_t mPhoneZoneChanges{0U};
     float mPrimeStartReservoirUnits{0.0f};
 
     static IPumpDevice &getPumpDevice(IPumpDeviceCallback &pumpDeviceCallback);

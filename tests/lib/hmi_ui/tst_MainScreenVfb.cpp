@@ -7,6 +7,7 @@
 #include <cstring>
 #include <gtest/gtest.h>
 #include <lvgl.h>
+#include <string>
 #include <sys/stat.h>
 
 namespace
@@ -105,6 +106,7 @@ namespace
     HmiState makeBaseState()
     {
         HmiState st{};
+        st.pump.timeZone.source = TimeZoneSource::OTHER; // UTC
         st.hasPumpState = true;
         st.pump.activeMode = PumpActiveMode::IDLE;
         st.pump.reservoirAttached = true;
@@ -738,4 +740,42 @@ TEST_F(MainScreenVfbTest, wakeKeyFilter_Should_ConsumeAllThreeKeysAndRepeatsWith
     EXPECT_EQ(menus, 0);
 
     lv_indev_delete(indev);
+}
+
+TEST_F(MainScreenVfbTest, time_Should_BeLocal_AndMissing_When_NoTimeZoneIsSet)
+{
+    // Arrange
+    const auto shows = [](const char *text) {
+        auto *root = lv_obj_get_child(lv_screen_active(), 0);
+        for (uint32_t i = 0U; i < lv_obj_get_child_count(root); ++i)
+        {
+            auto *obj = lv_obj_get_child(root, i);
+            if (!lv_obj_is_hidden(obj) && lv_obj_check_type(obj, &lv_label_class) &&
+                std::string(lv_label_get_text(obj)) == text)
+            {
+                return true;
+            }
+        }
+        return false;
+    };
+    HmiState state = makeBaseState();
+    state.btConnected = false;
+    state.aid = {};
+
+    // Act and assert: UTC
+    renderState(mScreen, state, "time_utc");
+    EXPECT_TRUE(shows("14:32"));
+
+    // Act and assert: New York in winter
+    state.pump.timeZone.offsets.standardOffsetMinutes = -300;
+    renderState(mScreen, state, "time_local");
+    EXPECT_TRUE(shows("09:32"));
+    EXPECT_FALSE(state.isBolusBlocked());
+
+    // Act and assert: not set
+    state.pump.timeZone = {};
+    renderState(mScreen, state, "time_zone_not_set");
+    EXPECT_TRUE(shows("--:--"));
+    EXPECT_TRUE(shows("Set time zone"));
+    EXPECT_TRUE(state.isBolusBlocked());
 }
