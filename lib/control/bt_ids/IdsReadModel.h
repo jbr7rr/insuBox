@@ -140,7 +140,6 @@ public:
 
 private:
     TherapyControlState therapyState() const;
-    bool isDeliveryBlocked() const;
     IdsPacket activeBasalRate(time_t now) const;
     template <typename Update> uint8_t apply(Update update);
 

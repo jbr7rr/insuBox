@@ -246,6 +246,24 @@ public:
     }
 
     /**
+     * @brief Check whether the clock is good enough to deliver by.
+     *
+     * @param now Current wall-clock time in UTC seconds.
+     * @return False while a clock jump is latched or the clock has not been set since boot.
+     */
+    bool isClockReady(time_t now) const;
+
+    /**
+     * @brief Check whether anything blocks all insulin delivery, with the same checks as a real delivery.
+     *
+     * @details A busy pump and the dose limits do not count: they only refuse or postpone a single dose.
+     *
+     * @param now Current wall-clock time in UTC seconds.
+     * @return True if the pump can deliver.
+     */
+    bool isDeliveryReady(time_t now) const;
+
+    /**
      * @brief Compare current wall clock against monotonic uptime to detect drift or jumps.
      *
      * @param now Current UTC wall-clock timestamp in seconds.
@@ -327,6 +345,8 @@ private:
 
     SafetyDecision checkClockAndTimestamp(time_t now);
     SafetyDecision checkCommonDeliveryPreconditions(float amountUnits, time_t now);
+    SafetyDecision checkLockouts() const;
+    SafetyDecision checkReservoirReady() const;
     SafetyDecision checkCumulativeDeliveryCaps(float amountUnits, time_t now) const;
     AnnunciationType primaryFaultAnnunciation() const;
 

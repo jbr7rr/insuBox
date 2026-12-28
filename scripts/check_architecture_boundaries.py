@@ -58,6 +58,7 @@ BOUNDARY_RULES: list[tuple[str, set[str], tuple[str, ...], tuple[str, ...]]] = [
     (
         "control-internals",
         {
+            "AnnunciationIds.h",
             "IdsReadModel.h",
             "InsulinDeliveryDevice.h",
             "bt_bas.h",

@@ -144,13 +144,6 @@ uint16_t IdsReadModel::annunciationIdsUsed() const
     return mAnnunciations.nextAnnunciationSequence;
 }
 
-bool IdsReadModel::isDeliveryBlocked() const
-{
-    const PumpTherapySnapshot &pump = mAnnunciations.pump;
-    return pump.faultLockout || pump.clockJumpLatched || pump.usbConnected || !pump.calibrated ||
-           !pump.reservoirAttached || !pump.primed;
-}
-
 TherapyControlState IdsReadModel::therapyState() const
 {
     if (!mAnnunciations.hasPumpState)
@@ -158,7 +151,7 @@ TherapyControlState IdsReadModel::therapyState() const
         return TherapyControlState::UNDETERMINED;
     }
     // Stop, not Pause: a paused pump delivers the missed insulin afterwards (IDS 4.2.1.1).
-    return isDeliveryBlocked() ? TherapyControlState::STOP : mDeviceTherapyState;
+    return mAnnunciations.pump.deliveryReady ? mDeviceTherapyState : TherapyControlState::STOP;
 }
 
 IdsPacket IdsReadModel::status() const

@@ -56,9 +56,9 @@ Implements the [Bluetooth Insulin Delivery Service 1.0.1](https://www.bluetooth.
 
 ### Status (available now)
 
-- **IDD Status:** Therapy Control State is `Stop` whenever something blocks delivery (fault, clock change, USB, not calibrated, no reservoir, not primed). `Pause` is never used. An unknown reservoir level is sent as `NaN`.
+- **IDD Status:** Therapy Control State is `Stop` whenever something blocks delivery (fault, clock changed or not set, USB, not calibrated, reservoir missing, empty or at an unknown level, not primed). `Pause` is never used. An unknown reservoir level is sent as `NaN`.
 - **IDD Status Changed:** a flag stays set until the phone resets it with Reset Status.
-- **IDD Annunciation Status:** the most serious alarm that is not acknowledged. Acknowledging on the pump or the phone counts for both, and never lifts a delivery block. An Annunciation Instance ID is not reused after a restart.
+- **IDD Annunciation Status:** the most serious alarm that is not acknowledged. Acknowledging on the pump or the phone counts for both, and never lifts a delivery block. An Annunciation Instance ID is not reused after a restart. If storage fails at boot, the IDs start at a random number; the alarm is always sent.
 - **IDD Features:** basal rate and absolute TBR. No E2E protection.
 - **IDD Status Reader Control Point:** Reset Status and Get Active Basal Rate Delivery. Get Delivered Insulin answers `Procedure not completed` until daily totals exist. Everything else answers `Op Code not supported`.
 - The phone reads the status after it reconnects. Changes it missed are not indicated again.

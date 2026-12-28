@@ -31,7 +31,7 @@ namespace
         pump.reservoirLevelKnown = true;
         pump.reservoirLevelUnits = 150.0f;
         pump.primed = true;
-        pump.calibrated = true;
+        pump.deliveryReady = true;
         pump.scheduledBasalRateUph = 0.8f;
         pump.effectiveBasalRateUph = 0.8f;
         return pump;
@@ -83,28 +83,17 @@ TEST_F(IdsReadModelTest, status_Should_ShowRunningPumpWithReservoir)
     EXPECT_EQ(bytes(mModel.status()), expected);
 }
 
-TEST_F(IdsReadModelTest, status_Should_BeStop_When_AnythingBlocksDelivery)
+TEST_F(IdsReadModelTest, status_Should_BeStop_When_SafetyChecksBlockDelivery)
 {
-    const std::vector<void (*)(PumpTherapySnapshot &)> blockers = {
-        [](PumpTherapySnapshot &pump) { pump.faultLockout = true; },
-        [](PumpTherapySnapshot &pump) { pump.clockJumpLatched = true; },
-        [](PumpTherapySnapshot &pump) { pump.usbConnected = true; },
-        [](PumpTherapySnapshot &pump) { pump.primed = false; },
-        [](PumpTherapySnapshot &pump) { pump.calibrated = false; },
-        [](PumpTherapySnapshot &pump) { pump.reservoirAttached = false; },
-    };
-    for (const auto &block : blockers)
-    {
-        // arrange
-        PumpTherapySnapshot pump = readyPump();
-        block(pump);
+    // arrange: the motor still reports that it is ready
+    PumpTherapySnapshot pump = readyPump();
+    pump.deliveryReady = false;
 
-        // act and assert, although the motor reports that it is ready
-        (void)mModel.onTherapySnapshot(pump);
-        EXPECT_EQ(therapyState(), STOP);
-        (void)mModel.onTherapySnapshot(readyPump());
-        EXPECT_EQ(therapyState(), RUN);
-    }
+    // act and assert
+    (void)mModel.onTherapySnapshot(pump);
+    EXPECT_EQ(therapyState(), STOP);
+    (void)mModel.onTherapySnapshot(readyPump());
+    EXPECT_EQ(therapyState(), RUN);
 }
 
 TEST_F(IdsReadModelTest, status_Should_BeStop_When_MotorIsNotReady)
@@ -125,7 +114,7 @@ TEST_F(IdsReadModelTest, status_Should_SendNan_When_ReservoirLevelIsUnknown)
     pump.reservoirLevelKnown = true;
     pump.reservoirAttached = false;
     (void)mModel.onTherapySnapshot(pump);
-    EXPECT_EQ(bytes(mModel.status()), (Bytes{STOP, 0x96, 0xFF, 0x07, 0x00}));
+    EXPECT_EQ(bytes(mModel.status()), (Bytes{RUN, 0x96, 0xFF, 0x07, 0x00}));
 }
 
 TEST_F(IdsReadModelTest, updates_Should_ReportNothing_When_NothingChanged)
@@ -165,7 +154,7 @@ TEST_F(IdsReadModelTest, statusChanged_Should_BeSentAgain_When_FlagWasNotResetYe
 TEST_F(IdsReadModelTest, statusChanged_Should_FlagTherapyAndBasal_When_DeliveryIsBlocked)
 {
     PumpTherapySnapshot pump = readyPump();
-    pump.clockJumpLatched = true;
+    pump.deliveryReady = false;
     (void)mModel.onTherapySnapshot(pump);
     EXPECT_EQ(bytes(mModel.statusChanged()), (Bytes{0x21, 0x00}));
 }
@@ -257,7 +246,7 @@ TEST_F(IdsReadModelTest, activeBasal_Should_AddTempBasalWithRemainingTime)
 TEST_F(IdsReadModelTest, activeBasal_Should_BeNotApplicable_When_DeliveryIsBlocked)
 {
     PumpTherapySnapshot pump = readyPump();
-    pump.faultLockout = true;
+    pump.deliveryReady = false;
     (void)mModel.onTherapySnapshot(pump);
     EXPECT_EQ(ask({0x65, 0x03}), (Bytes{0x03, 0x03, 0x65, 0x03, 0x74}));
 }

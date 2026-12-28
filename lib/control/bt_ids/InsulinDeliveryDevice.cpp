@@ -1,3 +1,4 @@
+#include "AnnunciationIds.h"
 #include "IdsReadModel.h"
 #include "bt_ids.h"
 #include <control/bt_ids/InsulinDeliveryDevice.h>
@@ -6,7 +7,6 @@
 #include <utils/IClock.h>
 #include <utils/mutex.h>
 #include <zephyr/bluetooth/att.h>
-#include <zephyr/settings/settings.h>
 #include <zephyr/sys/byteorder.h>
 
 #define LOG_LEVEL LOG_LEVEL_DBG
@@ -16,11 +16,8 @@ LOG_MODULE_REGISTER(ib_insulin_delivery_device);
 
 namespace
 {
-    constexpr char NEXT_ANNUNCIATION_ID_KEY[] = "ids/next_id";
-    // IDs are reserved in blocks, so not every alarm writes to flash.
-    constexpr uint16_t ANNUNCIATION_ID_BLOCK = 32U;
-    constexpr uint16_t ANNUNCIATION_ID_MARGIN = 8U;
     constexpr k_timeout_t INDICATION_RETRY = K_MSEC(100);
+    constexpr k_timeout_t RESERVATION_RETRY = K_SECONDS(10);
     constexpr size_t MIN_REQUEST_LENGTH = 2U;
     constexpr size_t MAX_REQUEST_LENGTH = 17U; // Op code and the longest operand (IDS 4.5).
 
@@ -60,21 +57,19 @@ namespace
     std::array<Indication, VALUES.size()> sValues{};
     Indication sReader{};
     struct bt_conn *sReaderConn = nullptr;
-    uint16_t sReservedIds = 0U;
-    uint16_t sFirstId = 0U;
-    bool sFirstIdLoaded = false; // Alarms can come in before init().
+    bool sIdsStarted = false; // Alarms can come in before init().
+    AnnunciationIds sIds;     // Used by init() and afterwards only by the work item.
 
     void indicationWorkHandler(struct k_work *work);
     K_WORK_DELAYABLE_DEFINE(sIndicationWork, indicationWorkHandler);
 
-    void onIndicationDone(struct bt_gatt_indicate_params *params)
+    void release(Indication &indication)
     {
-        auto *indication = reinterpret_cast<Indication *>(params);
         struct bt_conn *conn = nullptr;
         {
             utils::lock_guard lock(sMutex);
-            indication->inFlight = false;
-            if (indication == &sReader)
+            indication.inFlight = false;
+            if (&indication == &sReader)
             {
                 conn = sReaderConn;
                 sReaderConn = nullptr;
@@ -84,14 +79,19 @@ namespace
         {
             bt_conn_unref(conn);
         }
+    }
+
+    void onIndicationDone(struct bt_gatt_indicate_params *params)
+    {
+        release(*reinterpret_cast<Indication *>(params));
         (void)k_work_reschedule(&sIndicationWork, K_NO_WAIT);
     }
 
     /**
      * @brief Send a prepared indication. `inFlight` must already be set.
-     * @return True when it has to be tried again later.
+     * @return 0 when sent; `onIndicationDone` follows. Otherwise nothing was sent and no callback comes.
      */
-    bool send(struct bt_conn *conn, Indication &indication)
+    int send(struct bt_conn *conn, Indication &indication)
     {
         indication.params = {};
         indication.params.attr = indication.attr;
@@ -99,23 +99,20 @@ namespace
         indication.params.data = indication.packet.data.data();
         indication.params.len = static_cast<uint16_t>(indication.packet.length);
         const int err = bt_gatt_indicate(conn, &indication.params);
-        // With two phones connected, one may have failed while the other still has to confirm.
-        if (err == 0 || indication.params._ref > 0U)
-        {
-            return false;
-        }
-        onIndicationDone(&indication.params);
-        if (err == -ENOMEM)
-        {
-            return true;
-        }
-        if (err != -ENOTCONN && err != -EINVAL && err != -EPERM)
+        // Without a connection it goes to every phone: one may have failed while another still has to confirm. With
+        // one, Zephyr counts a reference even when sending failed, so only the error says what happened.
+        const bool partlySent = (conn == nullptr) && indication.params._ref > 0U;
+        if (err != 0 && !partlySent && err != -ENOMEM && err != -ENOTCONN && err != -EINVAL && err != -EPERM)
         {
             LOG_WRN("Indication failed (err %d)", err);
         }
-        return false; // Nobody is listening. The phone reads the value when it comes back.
+        return partlySent ? 0 : err;
     }
 
+    /**
+     * @brief Send a changed value to the phone.
+     * @return True when it has to be tried again later.
+     */
     bool sendValue(size_t index)
     {
         Indication &indication = sValues[index];
@@ -129,21 +126,31 @@ namespace
             indication.pending = false;
             indication.inFlight = true;
         }
-        if (!send(nullptr, indication))
+        const int err = send(nullptr, indication);
+        if (err == 0)
         {
             return false;
+        }
+        release(indication);
+        if (err != -ENOMEM)
+        {
+            return false; // Nobody is listening. The phone reads the value when it comes back.
         }
         utils::lock_guard lock(sMutex);
         indication.pending = true;
         return true;
     }
 
+    /**
+     * @brief Answer the phone's last request.
+     * @return True when it has to be tried again later.
+     */
     bool sendReaderResponse()
     {
         struct bt_conn *conn = nullptr;
         {
             utils::lock_guard lock(sMutex);
-            if (!sReader.pending)
+            if (!sReader.pending || sReaderConn == nullptr)
             {
                 return false;
             }
@@ -151,51 +158,52 @@ namespace
             sReader.inFlight = true;
             conn = bt_conn_ref(sReaderConn);
         }
-        // Out of buffers: the phone gets no answer and the procedure ends, so it can ask again.
-        if (send(conn, sReader))
-        {
-            LOG_ERR("No buffer for the status response");
-        }
+        const int err = send(conn, sReader);
         bt_conn_unref(conn);
+        if (err == -ENOMEM)
+        {
+            utils::lock_guard lock(sMutex);
+            sReader.inFlight = false;
+            sReader.pending = true;
+            return true;
+        }
+        if (err != 0)
+        {
+            release(sReader); // The phone left or stopped listening. Allow the next request.
+        }
         return false;
     }
 
-    void reserveAnnunciationIds()
+    /**
+     * @brief Keep enough annunciation IDs reserved.
+     * @return False when saving failed and has to be tried again.
+     */
+    bool reserveAnnunciationIds()
     {
-        uint16_t next = 0U;
+        uint16_t used = 0U;
         {
             utils::lock_guard lock(sMutex);
-            if (!sFirstIdLoaded)
+            if (!sIdsStarted)
             {
-                return;
+                return true;
             }
-            const auto left = static_cast<uint16_t>(sReservedIds - sModel.annunciationIdsUsed());
-            if (left > ANNUNCIATION_ID_MARGIN && left <= ANNUNCIATION_ID_BLOCK)
-            {
-                return;
-            }
-            sReservedIds = static_cast<uint16_t>(sModel.annunciationIdsUsed() + ANNUNCIATION_ID_BLOCK);
-            next = static_cast<uint16_t>(sFirstId + sReservedIds);
+            used = sModel.annunciationIdsUsed();
         }
-        const int err = settings_save_one(NEXT_ANNUNCIATION_ID_KEY, &next, sizeof(next));
-        if (err != 0)
-        {
-            LOG_ERR("Failed to reserve annunciation IDs (err %d)", err);
-        }
+        return sIds.reserve(used); // Flash is slow: not while holding the lock.
     }
 
     void indicationWorkHandler(struct k_work *work)
     {
         ARG_UNUSED(work);
-        reserveAnnunciationIds();
         bool retry = sendReaderResponse();
         for (size_t i = 0U; i < sValues.size(); ++i)
         {
             retry = sendValue(i) || retry;
         }
-        if (retry)
+        const bool reserved = reserveAnnunciationIds();
+        if (retry || !reserved)
         {
-            (void)k_work_schedule(&sIndicationWork, INDICATION_RETRY);
+            (void)k_work_schedule(&sIndicationWork, retry ? INDICATION_RETRY : RESERVATION_RETRY);
         }
     }
 
@@ -248,17 +256,16 @@ InsulinDeliveryDevice::~InsulinDeliveryDevice() {}
 void InsulinDeliveryDevice::init()
 {
     LOG_DBG("Initializing IDS device");
-    uint16_t firstId = 0U;
-    const ssize_t length = settings_load_one(NEXT_ANNUNCIATION_ID_KEY, &firstId, sizeof(firstId));
-    if (length < 0 && length != -ENOENT)
-    {
-        LOG_ERR("Failed to load the next annunciation ID (err %d)", static_cast<int>(length));
-    }
+    uint16_t used = 0U;
     {
         utils::lock_guard lock(sMutex);
-        sFirstId = (length == sizeof(firstId)) ? firstId : 0U;
-        sFirstIdLoaded = true;
-        sModel.setFirstAnnunciationId(sFirstId);
+        used = sModel.annunciationIdsUsed();
+    }
+    const uint16_t firstId = sIds.start(used);
+    {
+        utils::lock_guard lock(sMutex);
+        sIdsStarted = true;
+        sModel.setFirstAnnunciationId(firstId);
         for (size_t i = 0U; i < sValues.size(); ++i)
         {
             sValues[i].attr = findValue(VALUES[i].uuid);

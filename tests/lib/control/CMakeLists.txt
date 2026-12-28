@@ -9,10 +9,14 @@ set(SOURCES
     src/main.cpp
     ../../../lib/control/bt_cts/CurrentTimeCodec.cpp
     ../../../lib/control/bt_cts/CurrentTimeWriter.cpp
+    ../../../lib/control/bt_ids/AnnunciationIds.cpp
     ../../../lib/control/bt_ids/IdsReadModel.cpp
+    ../../../lib/control/bt_ids/InsulinDeliveryDevice.cpp
+    tst_AnnunciationIds.cpp
     tst_CurrentTimeCodec.cpp
     tst_CurrentTimeWriter.cpp
     tst_IdsReadModel.cpp
+    tst_InsulinDeliveryDevice.cpp
 )
 
 target_include_directories(app PRIVATE

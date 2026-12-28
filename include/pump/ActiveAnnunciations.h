@@ -158,10 +158,6 @@ struct ActiveAnnunciations
         {
             updateAnnunciation(AnnunciationType::RESERVOIR_EMPTY, true);
         }
-        if (!pump.clockJumpLatched)
-        {
-            updateAnnunciation(AnnunciationType::DATE_TIME_ISSUE, true);
-        }
         if (pump.primed)
         {
             updateAnnunciation(AnnunciationType::PRIMING_ISSUE, true);

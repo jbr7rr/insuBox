@@ -402,6 +402,7 @@ PumpTherapySnapshot PumpService::buildTherapySnapshotLocked() const
     snap.primed = mSafetySupervisor.isPrimed();
     snap.calibrated = mSafetySupervisor.isCalibrated();
     snap.usbConnected = mSafetySupervisor.isUsbConnected();
+    snap.deliveryReady = mSafetySupervisor.isDeliveryReady(now);
     snap.clockJumpLatched = mSafetySupervisor.isClockJumpLatched();
     snap.faultLockout = mSafetySupervisor.isFaulted();
     snap.faultLockoutMask = mSafetySupervisor.getFaultLockoutMask();
@@ -418,9 +419,16 @@ PumpTherapySnapshot PumpService::buildTherapySnapshotLocked() const
 void PumpService::publishTherapySnapshot()
 {
     PumpTherapySnapshot snap{};
+    bool clockReady = false;
     {
         utils::lock_guard lock(mMutex);
         snap = buildTherapySnapshotLocked();
+        clockReady = mSafetySupervisor.isClockReady(snap.timestamp);
+    }
+    if (clockReady && mClockAlarmActive.load(std::memory_order_acquire))
+    {
+        // A clock that was never set recovers without an acknowledgment, so end its alarm here.
+        emitAnnunciation(AnnunciationType::DATE_TIME_ISSUE, true);
     }
     mDispatcher.dispatch(snap);
 }
@@ -540,6 +548,10 @@ void PumpService::startDeviceBolus(float units, time_t timestamp, uint32_t stopG
 
 void PumpService::emitAnnunciation(AnnunciationType type, bool cancel)
 {
+    if (type == AnnunciationType::DATE_TIME_ISSUE)
+    {
+        mClockAlarmActive.store(!cancel, std::memory_order_release);
+    }
     // PumpService's PumpAnnunciationStatus subscriber drives mAlarmAudio once for every
     // annunciation source (PumpService, PowerService, etc.).
     mDispatcher.dispatch(PumpAnnunciationStatus{type, cancel});

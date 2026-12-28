@@ -220,6 +220,16 @@ bool SafetySupervisor::acknowledgeClockJump(time_t newReferenceTimestamp)
     return true;
 }
 
+bool SafetySupervisor::isClockReady(time_t now) const
+{
+    if (now <= 0 || mClockJumpLatched)
+    {
+        return false;
+    }
+    return mLastSeenTimestamp > 0 ||
+           (now >= MIN_PLAUSIBLE_EPOCH && (mMinValidTimestamp <= 0 || now >= mMinValidTimestamp));
+}
+
 SafetyDecision SafetySupervisor::checkClockAndTimestamp(time_t now)
 {
     if (now <= 0)
@@ -234,7 +244,7 @@ SafetyDecision SafetySupervisor::checkClockAndTimestamp(time_t now)
         return reject(SafetyRejectReason::CLOCK_JUMP, AnnunciationType::DATE_TIME_ISSUE);
     }
 
-    if (mLastSeenTimestamp <= 0 && (now < MIN_PLAUSIBLE_EPOCH || (mMinValidTimestamp > 0 && now < mMinValidTimestamp)))
+    if (!isClockReady(now))
     {
         // Unsynced clock (e.g. 1970 epoch on fresh boot or post-reboot): reject without latching so CTS sync unblocks
         return reject(SafetyRejectReason::CLOCK_JUMP, AnnunciationType::DATE_TIME_ISSUE);
@@ -256,6 +266,33 @@ SafetyDecision SafetySupervisor::checkCommonDeliveryPreconditions(float amountUn
         return clockDecision;
     }
 
+    const SafetyDecision lockoutDecision = checkLockouts();
+    if (!lockoutDecision.allowed)
+    {
+        return lockoutDecision;
+    }
+
+    if (mActiveMode != PumpActiveMode::IDLE)
+    {
+        return reject(SafetyRejectReason::PUMP_BUSY);
+    }
+
+    const SafetyDecision reservoirDecision = checkReservoirReady();
+    if (!reservoirDecision.allowed)
+    {
+        return reservoirDecision;
+    }
+
+    if (amountUnits > mReservoirLevelUnits + VOLUME_EPSILON_U)
+    {
+        return reject(SafetyRejectReason::INSUFFICIENT_RESERVOIR, AnnunciationType::RESERVOIR_LOW);
+    }
+
+    return allow();
+}
+
+SafetyDecision SafetySupervisor::checkLockouts() const
+{
     if (isFaulted())
     {
         return reject(SafetyRejectReason::FAULT_LOCKOUT, primaryFaultAnnunciation());
@@ -271,11 +308,11 @@ SafetyDecision SafetySupervisor::checkCommonDeliveryPreconditions(float amountUn
         return reject(SafetyRejectReason::NOT_CALIBRATED, AnnunciationType::SYSTEM_ISSUE);
     }
 
-    if (mActiveMode != PumpActiveMode::IDLE)
-    {
-        return reject(SafetyRejectReason::PUMP_BUSY);
-    }
+    return allow();
+}
 
+SafetyDecision SafetySupervisor::checkReservoirReady() const
+{
     if (!mReservoirAttached)
     {
         return reject(SafetyRejectReason::RESERVOIR_DETACHED, AnnunciationType::RESERVOIR_ISSUE);
@@ -286,15 +323,17 @@ SafetyDecision SafetySupervisor::checkCommonDeliveryPreconditions(float amountUn
         return reject(SafetyRejectReason::NOT_PRIMED, AnnunciationType::PRIMING_ISSUE);
     }
 
-    if (!mReservoirLevelKnown || (amountUnits > mReservoirLevelUnits + VOLUME_EPSILON_U))
+    if (!mReservoirLevelKnown || mReservoirLevelUnits <= VOLUME_EPSILON_U)
     {
-        const AnnunciationType ann = (mReservoirLevelKnown && mReservoirLevelUnits > VOLUME_EPSILON_U)
-                                         ? AnnunciationType::RESERVOIR_LOW
-                                         : AnnunciationType::RESERVOIR_EMPTY;
-        return reject(SafetyRejectReason::INSUFFICIENT_RESERVOIR, ann);
+        return reject(SafetyRejectReason::INSUFFICIENT_RESERVOIR, AnnunciationType::RESERVOIR_EMPTY);
     }
 
     return allow();
+}
+
+bool SafetySupervisor::isDeliveryReady(time_t now) const
+{
+    return isClockReady(now) && checkLockouts().allowed && checkReservoirReady().allowed;
 }
 
 SafetyDecision SafetySupervisor::checkCumulativeDeliveryCaps(float amountUnits, time_t now) const
