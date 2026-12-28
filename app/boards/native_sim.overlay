@@ -43,3 +43,7 @@
 	height = <76>;
 	width = <284>;
 };
+
+&storage_partition {
+	reg = <0x000fc000 DT_SIZE_K(96)>;
+};

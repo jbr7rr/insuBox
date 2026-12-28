@@ -108,6 +108,8 @@ namespace hmi_policy
         {
         case SafetyRejectReason::USB_WEAR_INTERLOCK:
             return {"USB Connected", "Unplug USB to deliver"};
+        case SafetyRejectReason::NOT_CALIBRATED:
+            return {"Not Calibrated", "Retract to calibrate"};
         case SafetyRejectReason::CLOCK_JUMP:
             return {"Clock Jump", "Ack in Alarms menu"};
         case SafetyRejectReason::FAULT_LOCKOUT:

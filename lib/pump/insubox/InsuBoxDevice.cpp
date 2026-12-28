@@ -164,6 +164,12 @@ void InsuBoxDevice::init()
 void InsuBoxDevice::onBolusRequest(float amount, time_t timestamp)
 {
     LOG_DBG("Bolus request: %.2f units at %lld", static_cast<double>(amount), timestamp);
+    if (!mPosSensor.isCalibrated())
+    {
+        LOG_ERR("Position sensor not calibrated; blocking bolus request");
+        sendPumpStatusUpdate(OperationalState::STANDBY, false, false);
+        return;
+    }
     if (!tryAcquireState(State::DELIVERING_BOLUS))
     {
         LOG_ERR("Cannot handle bolus request, device is busy");
@@ -380,12 +386,32 @@ void InsuBoxDevice::bolusTask()
 {
     LOG_DBG("Bolus work");
 
+    if (!mPosSensor.isCalibrated())
+    {
+        LOG_ERR("Position sensor not calibrated; aborting bolus");
+        mState = State::IDLE;
+        mBolusTask.completed = true;
+        sendBolusProgressUpdate();
+        sendPumpStatusUpdate(OperationalState::STANDBY, false, false);
+        return;
+    }
+
     // Validate sensor pos
     auto currentMotorposition = mMotor.getPosition();
     auto currentSensorPosition = mPosSensor.getPosition();
     constexpr float POSITION_TOLERANCE = 1.5f;
 
-    float posDiff = std::fabs(currentMotorposition.value_or(0.0f) - currentSensorPosition.value_or(0.0f));
+    if (!currentMotorposition.has_value() || !currentSensorPosition.has_value())
+    {
+        LOG_ERR("Missing motor or sensor position during bolus; aborting");
+        mState = State::IDLE;
+        mBolusTask.completed = true;
+        sendBolusProgressUpdate();
+        sendPumpStatusUpdate(OperationalState::STANDBY);
+        return;
+    }
+
+    float posDiff = std::fabs(currentMotorposition.value() - currentSensorPosition.value());
     if (posDiff > mMaxPlungerDifference)
     {
         LOG_WRN("Max plunger difference exceeded: %.2f > %.2f", static_cast<double>(posDiff),
@@ -651,13 +677,20 @@ void InsuBoxDevice::finishRetract()
     }
 
     mRetractState.phase = HomingPhase::IDLE;
-    const auto position = mPosSensor.getPosition();
-    if (!position.has_value())
+    if (!mPosSensor.isCalibrated())
     {
         LOG_DBG("Position sensor not calibrated, starting calibration");
         mCalState = {};
         mState = State::CAL_SENSOR;
         k_work_reschedule_for_queue(&mWorkQueue, &mCalSensorTask.work, K_NO_WAIT);
+        return;
+    }
+
+    const auto position = mPosSensor.getPosition();
+    if (!position.has_value())
+    {
+        LOG_ERR("Sensor read failed after homing on calibrated unit; aborting retract");
+        exitRetractOrCalToIdle(true);
     }
     else if (position.value() > POSITION_TOLERANCE)
     {
@@ -1054,6 +1087,7 @@ void InsuBoxDevice::sendPumpStatusUpdate(OperationalState opState, std::optional
         .reservoirAttached = true,
         .primed = primed,
         .retractCompleted = retractCompleted,
+        .calibrated = mPosSensor.isCalibrated(),
     };
     mPumpDeviceCallback.pumpStatusUpdate(status);
 }

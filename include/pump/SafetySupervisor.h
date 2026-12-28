@@ -119,6 +119,23 @@ public:
     }
 
     /**
+     * @brief Update whether the Hall position sensor array has passed its calibration self-test.
+     *
+     * @param calibrated True if a validated calibration LUT is active, false otherwise.
+     */
+    void setCalibrated(bool calibrated);
+
+    /**
+     * @brief Check whether the pump has a validated Hall sensor calibration LUT.
+     *
+     * @return True if calibrated, false otherwise.
+     */
+    bool isCalibrated() const
+    {
+        return mCalibrated;
+    }
+
+    /**
      * @brief Update the USB-C wear-interlock connection state.
      *
      * @param connected True when USB VBUS is present (blocks therapy), false when disconnected.
@@ -323,6 +340,7 @@ private:
     bool mReservoirLevelKnown{false};
     float mReservoirLevelUnits{0.0f};
     bool mPrimed{false};
+    bool mCalibrated{false};
     bool mUsbConnected{false};
     bool mClockJumpLatched{false};
     time_t mMinValidTimestamp{0};

@@ -394,3 +394,34 @@ zephyr_udc0: &usbhs {
 };
 
 #include <vendor/nordic/nrf54lm20a_cpuapp_partition.dtsi>
+
+/*
+ * Expand NVS storage_partition from 36 kB to 100 kB to comfortably hold the
+ * 1,024-entry paged DeliveryLedger history ring (>= 7 days / target 30 days),
+ * 3-sensor TMAG5273 calibration LUT, and BLE bonds without NVS GC thrashing.
+ */
+/delete-node/ &slot0_partition;
+/delete-node/ &slot1_partition;
+/delete-node/ &storage_partition;
+
+&cpuapp_rram {
+	partitions {
+		slot0_partition: partition@10000 {
+			compatible = "zephyr,mapped-partition";
+			label = "image-0";
+			reg = <0x10000 DT_SIZE_K(936)>;
+		};
+
+		slot1_partition: partition@fa000 {
+			compatible = "zephyr,mapped-partition";
+			label = "image-1";
+			reg = <0xfa000 DT_SIZE_K(936)>;
+		};
+
+		storage_partition: partition@1e4000 {
+			compatible = "zephyr,mapped-partition";
+			label = "storage";
+			reg = <0x1e4000 DT_SIZE_K(100)>;
+		};
+	};
+};

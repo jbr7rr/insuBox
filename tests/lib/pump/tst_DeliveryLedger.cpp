@@ -461,8 +461,8 @@ TEST(DeliveryLedgerTest, CorruptLogResetsCleanlyAndProfileAboveLimitClampsAtBoot
         ASSERT_EQ(ledger.saveSafetyLimits(tighter), 0);
     }
 
-    // Corrupt only the event log
-    storage.corruptKey("log", {0xBA, 0xAD, 0xF0, 0x0D});
+    // Corrupt only the event log page
+    storage.corruptKey("lg00", {0xBA, 0xAD, 0xF0, 0x0D});
 
     // Act
     DeliveryLedger rebooted(storage);
@@ -692,4 +692,293 @@ TEST(DeliveryLedgerTest, PatientTypePersistsAcrossRebootAndRejectsTierOverflow)
     EXPECT_FLOAT_EQ(rebooted.getSafetyLimits().maxSingleBolusUnits, 40.0f);
     EXPECT_FLOAT_EQ(rebooted.getSafetyLimits().maxBasalRateUph, 18.0f);
     EXPECT_FLOAT_EQ(rebooted.getSafetyLimits().maxHourlyDeliveryUnits, 58.0f);
+}
+
+TEST(DeliveryLedgerTest, PagedHistoryRetains1024EventsAcrossRebootWithSinglePageWritesAndRacpPagination)
+{
+    // Arrange
+    static_assert(DeliveryLedger::MAX_LOG_ENTRIES >= 1000U, "History ring must hold at least 1000 events");
+    InMemoryStorage storage;
+    const size_t totalWrites = DeliveryLedger::MAX_LOG_ENTRIES + 50U;
+    {
+        DeliveryLedger ledger(storage);
+        ASSERT_EQ(ledger.init(), 0);
+        EXPECT_EQ(ledger.getOldestLogSequence(), 0U);
+
+        for (size_t i = 0U; i < totalWrites; ++i)
+        {
+            const size_t writesBefore = storage.getWriteCount();
+            ASSERT_EQ(ledger.appendLog(LedgerEventType::BOLUS_DELIVERED, 1.0f, static_cast<uint16_t>(i),
+                                       1700000000 + static_cast<time_t>(i * 60U)),
+                      0);
+            // Each append writes exactly one compact page (< 1024 B), never the whole ring
+            EXPECT_EQ(storage.getWriteCount() - writesBefore, 1U);
+            EXPECT_LT(storage.getLastWriteBytes(), 1024U);
+        }
+
+        EXPECT_EQ(ledger.getLogCount(), DeliveryLedger::MAX_LOG_ENTRIES);
+        EXPECT_EQ(ledger.getOldestLogSequence(), 51U);
+    }
+
+    // Act — reload across reboot and paginate via readLogPageBySequence
+    DeliveryLedger rebooted(storage);
+    ASSERT_EQ(rebooted.init(), 0);
+
+    // Assert
+    EXPECT_EQ(rebooted.getLogCount(), DeliveryLedger::MAX_LOG_ENTRIES);
+    EXPECT_EQ(rebooted.getOldestLogSequence(), 51U);
+    EXPECT_EQ(rebooted.getNextLogSequence(), totalWrites + 1U);
+
+    // Invalid args
+    size_t count = 99U;
+    std::array<LedgerLogEntry, 16> pageBuf{};
+    EXPECT_FALSE(rebooted.readLogPageBySequence(1U, nullptr, 16U, count));
+    EXPECT_FALSE(rebooted.readLogPageBySequence(1U, pageBuf.data(), 0U, count));
+
+    // Export all 1024 entries in 16-entry RACP pages and verify strict ascending sequence order
+    uint32_t cursor = 1U; // Below oldest -> clamps to oldest (51)
+    size_t exported = 0U;
+    uint32_t expectedSeq = 51U;
+    while (exported < DeliveryLedger::MAX_LOG_ENTRIES + 16U)
+    {
+        ASSERT_TRUE(rebooted.readLogPageBySequence(cursor, pageBuf.data(), pageBuf.size(), count));
+        if (count == 0U)
+        {
+            break;
+        }
+        for (size_t i = 0U; i < count; ++i)
+        {
+            EXPECT_EQ(pageBuf[i].sequence, expectedSeq);
+            EXPECT_EQ(pageBuf[i].code, static_cast<uint16_t>(expectedSeq - 1U));
+            ++expectedSeq;
+        }
+        exported += count;
+        cursor = pageBuf[count - 1U].sequence + 1U;
+    }
+    EXPECT_EQ(exported, DeliveryLedger::MAX_LOG_ENTRIES);
+}
+
+TEST(DeliveryLedgerTest, BasalMicroBolusesDoNotFloodLogAndDailyRolloverEmitsDailyTotals)
+{
+    // Arrange
+    InMemoryStorage storage;
+    DeliveryLedger ledger(storage);
+    ASSERT_EQ(ledger.init(), 0);
+
+    constexpr time_t day1Start = 1700006400; // 2023-11-15 00:00:00 UTC
+    // Deliver 20 routine basal micro-boluses + 1 bolus on Day 1
+    for (int i = 0; i < 20; ++i)
+    {
+        const time_t ts = day1Start + i * 300;
+        ASSERT_EQ(ledger.beginDelivery(DeliveryKind::BASAL, 0.1f, 200.0f - i * 0.1f, ts), 0);
+        ASSERT_EQ(ledger.commitDelivery(0.1f, 200.0f - (i + 1) * 0.1f, false, ts + 5), 0);
+    }
+    ASSERT_EQ(ledger.beginDelivery(DeliveryKind::BOLUS, 4.5f, 198.0f, day1Start + 7200), 0);
+    ASSERT_EQ(ledger.commitDelivery(4.5f, 193.5f, false, day1Start + 7210), 0);
+
+    // Assert — only the 1 bolus was logged (not 20 routine basal micro-boluses)
+    EXPECT_EQ(ledger.getLogCount(), 1U);
+
+    // Act — roll over to Day 2
+    const time_t day2Start = day1Start + 86400;
+    ASSERT_EQ(ledger.checkDailyRollover(day2Start), 0);
+
+    // Assert — DAILY_TOTAL bolus (4.5 U) and basal (2.0 U) emitted
+    ASSERT_EQ(ledger.getLogCount(), 3U);
+    LedgerLogEntry bolusTotal{};
+    LedgerLogEntry basalTotal{};
+    ASSERT_TRUE(ledger.getLogEntry(1U, bolusTotal));
+    ASSERT_TRUE(ledger.getLogEntry(2U, basalTotal));
+    EXPECT_EQ(bolusTotal.type, LedgerEventType::DAILY_TOTAL);
+    EXPECT_EQ(bolusTotal.code, DailyTotalCode::BOLUS);
+    EXPECT_NEAR(bolusTotal.units, 4.5f, 1e-4f);
+    EXPECT_EQ(basalTotal.type, LedgerEventType::DAILY_TOTAL);
+    EXPECT_EQ(basalTotal.code, DailyTotalCode::BASAL);
+    EXPECT_NEAR(basalTotal.units, 2.0f, 1e-4f);
+
+    // Same-day or invalid timestamps are no-ops; empty-log readLogPageBySequence returns 0 entries
+    EXPECT_EQ(ledger.checkDailyRollover(0), 0);
+    EXPECT_EQ(ledger.checkDailyRollover(day2Start + 3600), 0);
+    EXPECT_EQ(ledger.checkDailyRollover(day2Start + 86400), 0); // Day 2 had 0 U -> no empty DAILY_TOTAL
+    EXPECT_EQ(ledger.getLogCount(), 3U);
+
+    InMemoryStorage emptyStorage;
+    DeliveryLedger emptyLedger(emptyStorage);
+    ASSERT_EQ(emptyLedger.init(), 0);
+    std::array<LedgerLogEntry, 4> buf{};
+    size_t outCount = 99U;
+    ASSERT_TRUE(emptyLedger.readLogPageBySequence(1U, buf.data(), buf.size(), outCount));
+    EXPECT_EQ(outCount, 0U);
+}
+
+TEST(DeliveryLedgerTest, MissingMiddlePagePreservesSurvivingHistoryAndTransientReadErrorDoesNotDeletePage)
+{
+    // Arrange — write 96 entries across 3 pages (lg00: 1..32, lg01: 33..64, lg02: 65..96)
+    InMemoryStorage storage;
+    {
+        DeliveryLedger ledger(storage);
+        ASSERT_EQ(ledger.init(), 0);
+        for (size_t i = 0U; i < 96U; ++i)
+        {
+            ASSERT_EQ(ledger.appendLog(LedgerEventType::ALARM, 0.0f, static_cast<uint16_t>(i + 1U),
+                                       1700000000 + static_cast<time_t>(i * 60U)),
+                      0);
+        }
+        EXPECT_FALSE(ledger.hasLogGaps());
+    }
+
+    // Act — remove middle page lg01 and reboot
+    ASSERT_EQ(storage.remove("lg01"), 0);
+    DeliveryLedger rebooted(storage);
+    ASSERT_EQ(rebooted.init(), 0);
+
+    // Assert — surviving 64 entries remain readable with accurate oldest sequence and gap flag
+    EXPECT_EQ(rebooted.getLogCount(), 64U);
+    EXPECT_EQ(rebooted.getOldestLogSequence(), 1U);
+    EXPECT_TRUE(rebooted.hasLogGaps());
+
+    LedgerLogEntry entry{};
+    ASSERT_TRUE(rebooted.getLogEntry(0U, entry));
+    EXPECT_EQ(entry.sequence, 1U);
+    ASSERT_TRUE(rebooted.getLogEntry(31U, entry));
+    EXPECT_EQ(entry.sequence, 32U);
+    ASSERT_TRUE(rebooted.getLogEntry(32U, entry));
+    EXPECT_EQ(entry.sequence, 65U);
+    ASSERT_TRUE(rebooted.getLogEntry(63U, entry));
+    EXPECT_EQ(entry.sequence, 96U);
+
+    // Paginate across the missing middle page via readLogPageBySequence
+    std::array<LedgerLogEntry, 64> exported{};
+    size_t outCount = 0U;
+    bool gapDetected = false;
+    ASSERT_TRUE(rebooted.readLogPageBySequence(1U, exported.data(), exported.size(), outCount, &gapDetected));
+    EXPECT_EQ(outCount, 64U);
+    EXPECT_TRUE(gapDetected);
+    EXPECT_EQ(exported[0].sequence, 1U);
+    EXPECT_EQ(exported[31].sequence, 32U);
+    EXPECT_EQ(exported[32].sequence, 65U);
+    EXPECT_EQ(exported[63].sequence, 96U);
+
+    // Act — transient I/O error on lg00 during boot must NOT delete lg00 from storage
+    storage.setFailReadKey("lg00");
+    DeliveryLedger transientFail(storage);
+    ASSERT_EQ(transientFail.init(), 0);
+    EXPECT_TRUE(storage.hasKey("lg00"));
+    EXPECT_EQ(transientFail.getLogCount(), 32U);
+
+    // Clear transient error and reload -> lg00 is still intact
+    storage.setFailReadKey("");
+    DeliveryLedger recovered(storage);
+    ASSERT_EQ(recovered.init(), 0);
+    EXPECT_EQ(recovered.getLogCount(), 64U);
+    EXPECT_EQ(recovered.getOldestLogSequence(), 1U);
+
+    // Arrange — 48 events across lg00 (1..32) + lg01 (33..48), transient read error on newest page lg01 at init
+    InMemoryStorage storage2;
+    {
+        DeliveryLedger setup(storage2);
+        ASSERT_EQ(setup.init(), 0);
+        for (size_t i = 0U; i < 48U; ++i)
+        {
+            ASSERT_EQ(setup.appendLog(LedgerEventType::ALARM, 0.0f, static_cast<uint16_t>(i + 1U),
+                                      1700000000 + static_cast<time_t>(i * 60U)),
+                      0);
+        }
+    }
+
+    storage2.setFailReadKey("lg01");
+    DeliveryLedger postBoot(storage2);
+    ASSERT_EQ(postBoot.init(), 0);
+    // While lg01 is still unreadable, append must fail closed instead of overwriting lg01 with seq 33
+    EXPECT_EQ(postBoot.appendLog(LedgerEventType::REFERENCE_TIME, 0.0f, 0U, 1700010000), -EIO);
+
+    // Clear transient error, append before reboot -> rescans lg01, preserves all 48 entries, assigns seq 49
+    storage2.setFailReadKey("");
+    ASSERT_EQ(postBoot.appendLog(LedgerEventType::REFERENCE_TIME, 0.0f, 0U, 1700010000), 0);
+    EXPECT_EQ(postBoot.getLogCount(), 49U);
+    EXPECT_EQ(postBoot.getNextLogSequence(), 50U);
+
+    DeliveryLedger afterReboot(storage2);
+    ASSERT_EQ(afterReboot.init(), 0);
+    EXPECT_EQ(afterReboot.getLogCount(), 49U);
+    EXPECT_FALSE(afterReboot.hasLogGaps());
+    LedgerLogEntry last{};
+    ASSERT_TRUE(afterReboot.getLogEntry(48U, last));
+    EXPECT_EQ(last.sequence, 49U);
+    EXPECT_EQ(last.type, LedgerEventType::REFERENCE_TIME);
+}
+
+TEST(DeliveryLedgerTest, RebootReconciliationAcrossUtcMidnightRollsOverDay1BeforeAccumulatingDay2)
+{
+    constexpr time_t day1Ts = 1700006400 + 3600;       // Day 1 01:00:00 UTC
+    constexpr time_t day2Ts = 1700006400 + 86400 + 10; // Day 2 00:00:10 UTC
+    constexpr time_t day3Ts = 1700006400 + 2 * 86400 + 10;
+
+    // Case 1: Bolus reconciliation across midnight
+    {
+        InMemoryStorage storage;
+        {
+            DeliveryLedger ledger(storage);
+            ASSERT_EQ(ledger.init(), 0);
+            ASSERT_EQ(ledger.beginDelivery(DeliveryKind::BOLUS, 2.0f, 200.0f, day1Ts), 0);
+            ASSERT_EQ(ledger.commitDelivery(2.0f, 198.0f, false, day1Ts + 10), 0);
+            ASSERT_EQ(ledger.beginDelivery(DeliveryKind::BOLUS, 3.0f, 198.0f, day2Ts), 0);
+        }
+
+        DeliveryLedger rebooted(storage);
+        ASSERT_EQ(rebooted.init(), 0);
+        const ReconciliationResult rec = rebooted.reconcileAfterReboot(195.0f, day2Ts + 5);
+        EXPECT_TRUE(rec.hadInFlight);
+        EXPECT_NEAR(rec.reconciledUnits, 3.0f, 1e-4f);
+
+        ASSERT_EQ(rebooted.checkDailyRollover(day3Ts), 0);
+
+        std::vector<float> dailyBolusTotals;
+        for (size_t i = 0U; i < rebooted.getLogCount(); ++i)
+        {
+            LedgerLogEntry e{};
+            ASSERT_TRUE(rebooted.getLogEntry(i, e));
+            if (e.type == LedgerEventType::DAILY_TOTAL && e.code == DailyTotalCode::BOLUS)
+            {
+                dailyBolusTotals.push_back(e.units);
+            }
+        }
+        ASSERT_EQ(dailyBolusTotals.size(), 2U);
+        EXPECT_NEAR(dailyBolusTotals[0], 2.0f, 1e-4f); // Day 1 total
+        EXPECT_NEAR(dailyBolusTotals[1], 3.0f, 1e-4f); // Day 2 reconciled total
+    }
+
+    // Case 2: Basal reconciliation across midnight
+    {
+        InMemoryStorage storage;
+        {
+            DeliveryLedger ledger(storage);
+            ASSERT_EQ(ledger.init(), 0);
+            ASSERT_EQ(ledger.beginDelivery(DeliveryKind::BASAL, 1.0f, 200.0f, day1Ts), 0);
+            ASSERT_EQ(ledger.commitDelivery(1.0f, 199.0f, false, day1Ts + 10), 0);
+            ASSERT_EQ(ledger.beginDelivery(DeliveryKind::BASAL, 0.5f, 199.0f, day2Ts), 0);
+        }
+
+        DeliveryLedger rebooted(storage);
+        ASSERT_EQ(rebooted.init(), 0);
+        const ReconciliationResult rec = rebooted.reconcileAfterReboot(198.5f, day2Ts + 5);
+        EXPECT_TRUE(rec.hadInFlight);
+        EXPECT_NEAR(rec.reconciledUnits, 0.5f, 1e-4f);
+
+        ASSERT_EQ(rebooted.checkDailyRollover(day3Ts), 0);
+
+        std::vector<float> dailyBasalTotals;
+        for (size_t i = 0U; i < rebooted.getLogCount(); ++i)
+        {
+            LedgerLogEntry e{};
+            ASSERT_TRUE(rebooted.getLogEntry(i, e));
+            if (e.type == LedgerEventType::DAILY_TOTAL && e.code == DailyTotalCode::BASAL)
+            {
+                dailyBasalTotals.push_back(e.units);
+            }
+        }
+        ASSERT_EQ(dailyBasalTotals.size(), 2U);
+        EXPECT_NEAR(dailyBasalTotals[0], 1.0f, 1e-4f); // Day 1 total
+        EXPECT_NEAR(dailyBasalTotals[1], 0.5f, 1e-4f); // Day 2 reconciled total
+    }
 }

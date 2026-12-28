@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cerrno>
 #include <cmath>
+#include <cstdio>
 #include <cstring>
 
 #define LOG_LEVEL LOG_LEVEL_WRN
@@ -13,7 +14,7 @@ LOG_MODULE_REGISTER(ib_delivery_ledger);
 namespace
 {
     constexpr uint32_t LEDGER_MAGIC = 0x49424C32U; // "IBL2"
-    constexpr uint16_t LEDGER_VERSION = 1U;        // Bump whenever any persisted struct layout changes
+    constexpr uint16_t LEDGER_VERSION = 2U;        // Bump whenever any persisted struct layout changes
     constexpr float HALL_DISCREPANCY_TOLERANCE_U = 0.05f;
 
     constexpr char KEY_LIMITS[] = "limits";
@@ -21,9 +22,14 @@ namespace
     constexpr char KEY_PLUNGER[] = "plunger";
     constexpr char KEY_INFLIGHT[] = "inflt";
     constexpr char KEY_HISTORY[] = "hist";
-    constexpr char KEY_LOG[] = "log";
     constexpr char KEY_CAL_LUT[] = "calLut";
     constexpr char KEY_FAULTS[] = "faults";
+    constexpr int64_t SECONDS_PER_DAY = 86400;
+
+    void formatLogPageKey(uint8_t pageIdx, char *outKey, size_t outSize)
+    {
+        (void)std::snprintf(outKey, outSize, "lg%02u", static_cast<unsigned>(pageIdx));
+    }
 
     constexpr uint8_t CORRUPT_LIMITS = 1U << 0;
     constexpr uint8_t CORRUPT_BASAL = 1U << 1;
@@ -58,6 +64,9 @@ namespace
         float totalConfirmedUnits;
         uint32_t nextDeliveryId;
         uint32_t lastCommittedDeliveryId;
+        int32_t currentUtcDay;
+        float dailyBolusUnits;
+        float dailyBasalUnits;
         uint16_t bolusHead;
         uint16_t bolusCount;
         uint16_t basalHead;
@@ -66,12 +75,12 @@ namespace
         std::array<BasalBucket, DeliveryLedger::MAX_BASAL_BUCKETS> basalBuckets;
     };
 
-    struct LogBlob
+    struct LogPageBlob
     {
-        uint32_t nextSequence;
-        uint16_t head;
+        uint32_t firstSequence;
         uint16_t count;
-        std::array<LedgerLogEntry, DeliveryLedger::MAX_LOG_ENTRIES> entries;
+        uint16_t pageIndex;
+        std::array<LedgerLogEntry, DeliveryLedger::LOG_PAGE_ENTRIES> entries;
     };
 
     template <typename T>
@@ -128,7 +137,7 @@ DeliveryLedger::DeliveryLedger(IStorage &storage) : mStorage(storage)
     static_assert(sizeof(VersionedBlob<PlungerState>) <= SCRATCH_BUFFER_BYTES, "PlungerState exceeds scratch");
     static_assert(sizeof(VersionedBlob<InFlightDelivery>) <= SCRATCH_BUFFER_BYTES, "InFlight exceeds scratch");
     static_assert(sizeof(VersionedBlob<HistoryBlob>) <= SCRATCH_BUFFER_BYTES, "HistoryBlob exceeds scratch");
-    static_assert(sizeof(VersionedBlob<LogBlob>) <= SCRATCH_BUFFER_BYTES, "LogBlob exceeds scratch");
+    static_assert(sizeof(VersionedBlob<LogPageBlob>) <= SCRATCH_BUFFER_BYTES, "LogPageBlob exceeds scratch");
     static_assert(sizeof(VersionedBlob<FaultLockoutBlob>) <= SCRATCH_BUFFER_BYTES, "FaultLockoutBlob exceeds scratch");
     static_assert(SCRATCH_BUFFER_BYTES <= IStorage::MAX_BLOB_BYTES, "Scratch exceeds NVS sector limit");
 
@@ -256,12 +265,17 @@ bool DeliveryLedger::loadHistoryAndLog()
             histBlob->version == LEDGER_VERSION && history.bolusCount <= MAX_RECENT_BOLUSES &&
             history.bolusHead < MAX_RECENT_BOLUSES && history.basalCount <= MAX_BASAL_BUCKETS &&
             history.basalHead < MAX_BASAL_BUCKETS && std::isfinite(history.totalConfirmedUnits) &&
-            history.totalConfirmedUnits >= 0.0f && history.nextDeliveryId >= 1U)
+            history.totalConfirmedUnits >= 0.0f && std::isfinite(history.dailyBolusUnits) &&
+            history.dailyBolusUnits >= 0.0f && std::isfinite(history.dailyBasalUnits) &&
+            history.dailyBasalUnits >= 0.0f && history.nextDeliveryId >= 1U)
         {
             mTotalConfirmedUnits = history.totalConfirmedUnits;
             mNextDeliveryId = history.nextDeliveryId;
             mLastCommittedDeliveryId = history.lastCommittedDeliveryId;
             mPersistedCommittedDeliveryId = history.lastCommittedDeliveryId;
+            mCurrentUtcDay = history.currentUtcDay;
+            mDailyBolusUnits = history.dailyBolusUnits;
+            mDailyBasalUnits = history.dailyBasalUnits;
             mBolusHead = history.bolusHead;
             mBolusCount = history.bolusCount;
             mRecentBoluses = history.boluses;
@@ -281,43 +295,74 @@ bool DeliveryLedger::loadHistoryAndLog()
         hadError = true;
     }
 
-    size_t logLen = 0U;
-    auto *logBlob = reinterpret_cast<VersionedBlob<LogBlob> *>(mScratch);
-    const int logRc = mStorage.read(KEY_LOG, logBlob, sizeof(VersionedBlob<LogBlob>), logLen);
-    if (logRc == 0)
+    loadLogPages();
+    return hadError;
+}
+
+void DeliveryLedger::loadLogPages()
+{
+    mLogPageMeta = {};
+    mActiveLogPage = {};
+    mReadCachePage = {};
+    mReadCachePageIdx = static_cast<uint8_t>(LOG_PAGE_COUNT);
+    mActiveLogPageIdx = 0U;
+    mActiveLogPageCount = 0U;
+    mPhysicalLogCount = 0U;
+    mNextSequence = 1U;
+    mLogLoadIncomplete = false;
+
+    uint32_t maxLastSeq = 0U;
+    bool foundAny = false;
+    char key[8] = {};
+
+    for (size_t p = 0U; p < LOG_PAGE_COUNT; ++p)
     {
-        const LogBlob &log = logBlob->payload;
-        if (logLen == sizeof(VersionedBlob<LogBlob>) && logBlob->magic == LEDGER_MAGIC &&
-            logBlob->version == LEDGER_VERSION && log.count <= MAX_LOG_ENTRIES && log.head < MAX_LOG_ENTRIES &&
-            log.nextSequence >= 1U)
+        formatLogPageKey(static_cast<uint8_t>(p), key, sizeof(key));
+        size_t pageLen = 0U;
+        auto *pageBlob = reinterpret_cast<VersionedBlob<LogPageBlob> *>(mScratch);
+        const int rc = mStorage.read(key, pageBlob, sizeof(VersionedBlob<LogPageBlob>), pageLen);
+        if (rc == -ENOENT)
         {
-            mNextSequence = log.nextSequence;
-            mLogHead = log.head;
-            mLogCount = log.count;
-            mLogRing = log.entries;
+            continue;
         }
-        else
+        if (rc != 0)
         {
-            // Event log is diagnostic/audit only: reset cleanly instead of latching permanent lockout
-            LOG_WRN("Corrupted log blob in storage; resetting event log");
-            mNextSequence = 1U;
-            mLogHead = 0U;
-            mLogCount = 0U;
-            mLogRing = {};
-            (void)persistLog();
+            // Transient storage read error: preserve intact flash data and defer appends until rescan succeeds
+            LOG_WRN("Transient read error on log page %s (rc=%d); preserving page", key, rc);
+            mLogLoadIncomplete = true;
+            continue;
         }
-    }
-    else if (logRc != -ENOENT)
-    {
-        LOG_WRN("Failed reading log blob (%d); resetting event log", logRc);
-        mNextSequence = 1U;
-        mLogHead = 0U;
-        mLogCount = 0U;
-        mLogRing = {};
-        (void)persistLog();
+
+        const LogPageBlob &page = pageBlob->payload;
+        if (pageLen != sizeof(VersionedBlob<LogPageBlob>) || pageBlob->magic != LEDGER_MAGIC ||
+            pageBlob->version != LEDGER_VERSION || page.count == 0U || page.count > LOG_PAGE_ENTRIES ||
+            page.pageIndex != p || page.firstSequence == 0U)
+        {
+            LOG_WRN("Corrupted log page %s (len=%zu); removing page", key, pageLen);
+            (void)mStorage.remove(key);
+            continue;
+        }
+
+        mLogPageMeta[p].firstSequence = page.firstSequence;
+        mLogPageMeta[p].count = page.count;
+        mLogPageMeta[p].valid = true;
+        mPhysicalLogCount += page.count;
+
+        const uint32_t lastSeq = page.firstSequence + static_cast<uint32_t>(page.count) - 1U;
+        if (!foundAny || lastSeq > maxLastSeq)
+        {
+            foundAny = true;
+            maxLastSeq = lastSeq;
+            mActiveLogPageIdx = static_cast<uint8_t>(p);
+            mActiveLogPageCount = page.count;
+            mActiveLogPage = page.entries;
+        }
     }
 
-    return hadError;
+    if (foundAny)
+    {
+        mNextSequence = maxLastSeq + 1U;
+    }
 }
 
 int DeliveryLedger::resetCorruptedState(time_t now)
@@ -389,6 +434,9 @@ int DeliveryLedger::resetCorruptedState(time_t now)
         mLastCommittedDeliveryId = 0U;
         mPersistedCommittedDeliveryId = 0U;
         mTotalConfirmedUnits = 0.0f;
+        mCurrentUtcDay = -1;
+        mDailyBolusUnits = 0.0f;
+        mDailyBasalUnits = 0.0f;
         const int rc = persistHistory();
         if (firstErr == 0)
         {
@@ -576,16 +624,20 @@ int DeliveryLedger::commitDelivery(float finalDeliveredUnits, float finalReservo
     }
 
     const DeliveryKind kind = mInFlight.kind;
+    const uint32_t committedDeliveryId = mInFlight.deliveryId;
     const float confirmedUnits = std::max(finalDeliveredUnits, mInFlight.reportedDeliveredUnits);
 
+    // Flush any completed UTC day's totals before accumulating today's delivery
+    (void)checkDailyRollover(timestamp);
+
     // 1. Persist history FIRST so power loss cannot erase a completed bolus
-    if (mInFlight.deliveryId != mLastCommittedDeliveryId)
+    if (committedDeliveryId != mLastCommittedDeliveryId)
     {
         if (confirmedUnits > 0.0f)
         {
             recordConfirmedDelivery(kind, confirmedUnits, timestamp);
         }
-        mLastCommittedDeliveryId = mInFlight.deliveryId;
+        mLastCommittedDeliveryId = committedDeliveryId;
     }
 
     const int histRc = persistHistory();
@@ -606,10 +658,13 @@ int DeliveryLedger::commitDelivery(float finalDeliveredUnits, float finalReservo
     mPlungerState.reservoirKnown = true;
     const int plungerRc = savePlungerState(mPlungerState);
 
-    const LedgerEventType logType =
-        aborted ? LedgerEventType::BOLUS_ABORTED
-                : ((kind == DeliveryKind::BOLUS) ? LedgerEventType::BOLUS_DELIVERED : LedgerEventType::BASAL_DELIVERED);
-    const int logRc = appendLog(logType, confirmedUnits, 0U, timestamp);
+    int logRc = 0;
+    if (kind == DeliveryKind::BOLUS || aborted)
+    {
+        const LedgerEventType logType = aborted ? LedgerEventType::BOLUS_ABORTED : LedgerEventType::BOLUS_DELIVERED;
+        const uint16_t bolusIdCode = static_cast<uint16_t>(committedDeliveryId & 0xFFFFU);
+        logRc = appendLog(logType, confirmedUnits, bolusIdCode, timestamp);
+    }
 
     if (inflightRc != 0)
     {
@@ -680,6 +735,9 @@ ReconciliationResult DeliveryLedger::reconcileAfterReboot(float measuredReservoi
     const DeliveryKind kind = mInFlight.kind;
     const time_t effectiveTs =
         (now >= static_cast<time_t>(mInFlight.timestamp)) ? now : static_cast<time_t>(mInFlight.timestamp);
+
+    // Apply UTC day rollover before accumulating recovered units so day-2 deliveries stay on day 2
+    (void)checkDailyRollover(effectiveTs);
 
     // Persist history FIRST, then clear in-flight
     if (reconciledUnits > 0.0f)
@@ -866,6 +924,33 @@ int DeliveryLedger::appendLog(LedgerEventType type, float units, uint16_t code, 
         LOG_ERR("Invalid log entry timestamp");
         return -EINVAL;
     }
+    if (mLogLoadIncomplete)
+    {
+        loadLogPages();
+        if (mLogLoadIncomplete)
+        {
+            LOG_ERR("Refusing log append while unreadable log page makes newest sequence uncertain");
+            return -EIO;
+        }
+    }
+
+    if (mActiveLogPageCount >= LOG_PAGE_ENTRIES)
+    {
+        mActiveLogPageIdx = static_cast<uint8_t>((mActiveLogPageIdx + 1U) % LOG_PAGE_COUNT);
+        if (mLogPageMeta[mActiveLogPageIdx].valid)
+        {
+            mPhysicalLogCount = (mPhysicalLogCount >= mLogPageMeta[mActiveLogPageIdx].count)
+                                    ? (mPhysicalLogCount - mLogPageMeta[mActiveLogPageIdx].count)
+                                    : 0U;
+        }
+        mLogPageMeta[mActiveLogPageIdx] = {};
+        mActiveLogPage = {};
+        mActiveLogPageCount = 0U;
+        if (mReadCachePageIdx == mActiveLogPageIdx)
+        {
+            mReadCachePageIdx = static_cast<uint8_t>(LOG_PAGE_COUNT);
+        }
+    }
 
     LedgerLogEntry entry{};
     entry.sequence = mNextSequence;
@@ -874,28 +959,271 @@ int DeliveryLedger::appendLog(LedgerEventType type, float units, uint16_t code, 
     entry.code = code;
     entry.type = type;
 
-    mLogRing[mLogHead] = entry;
-    mLogHead = (mLogHead + 1U) % MAX_LOG_ENTRIES;
-    if (mLogCount < MAX_LOG_ENTRIES)
+    if (mActiveLogPageCount == 0U)
     {
-        ++mLogCount;
+        mLogPageMeta[mActiveLogPageIdx].firstSequence = entry.sequence;
+        mLogPageMeta[mActiveLogPageIdx].valid = true;
     }
+
+    mActiveLogPage[mActiveLogPageCount] = entry;
+    ++mActiveLogPageCount;
+    mLogPageMeta[mActiveLogPageIdx].count = mActiveLogPageCount;
+    ++mPhysicalLogCount;
     ++mNextSequence;
 
-    return persistLog();
+    return persistActiveLogPage();
+}
+
+bool DeliveryLedger::loadPageIntoReadCache(uint8_t pageIdx) const
+{
+    if (pageIdx >= LOG_PAGE_COUNT || !mLogPageMeta[pageIdx].valid)
+    {
+        return false;
+    }
+    if (mReadCachePageIdx == pageIdx)
+    {
+        return true;
+    }
+
+    char key[8] = {};
+    formatLogPageKey(pageIdx, key, sizeof(key));
+    size_t pageLen = 0U;
+    auto *pageBlob = reinterpret_cast<VersionedBlob<LogPageBlob> *>(mScratch);
+    const int rc = mStorage.read(key, pageBlob, sizeof(VersionedBlob<LogPageBlob>), pageLen);
+    if (rc != 0 || pageLen != sizeof(VersionedBlob<LogPageBlob>) || pageBlob->magic != LEDGER_MAGIC ||
+        pageBlob->version != LEDGER_VERSION || pageBlob->payload.pageIndex != pageIdx)
+    {
+        LOG_ERR("Failed reading log page %s (rc=%d)", key, rc);
+        return false;
+    }
+
+    mReadCachePage = pageBlob->payload.entries;
+    mReadCachePageIdx = pageIdx;
+    return true;
+}
+
+void DeliveryLedger::collectOrderedLogPages(std::array<uint8_t, LOG_PAGE_COUNT> &outOrder, size_t &outPageCount) const
+{
+    outPageCount = 0U;
+    for (size_t p = 0U; p < LOG_PAGE_COUNT; ++p)
+    {
+        if (!mLogPageMeta[p].valid || mLogPageMeta[p].count == 0U)
+        {
+            continue;
+        }
+        size_t insertPos = outPageCount;
+        while (insertPos > 0U && mLogPageMeta[outOrder[insertPos - 1U]].firstSequence > mLogPageMeta[p].firstSequence)
+        {
+            outOrder[insertPos] = outOrder[insertPos - 1U];
+            --insertPos;
+        }
+        outOrder[insertPos] = static_cast<uint8_t>(p);
+        ++outPageCount;
+    }
+}
+
+bool DeliveryLedger::readLogEntryFromPage(uint8_t pageIdx, size_t offset, LedgerLogEntry &outEntry) const
+{
+    if (pageIdx >= LOG_PAGE_COUNT || !mLogPageMeta[pageIdx].valid || offset >= mLogPageMeta[pageIdx].count ||
+        offset >= LOG_PAGE_ENTRIES)
+    {
+        return false;
+    }
+    if (pageIdx == mActiveLogPageIdx)
+    {
+        outEntry = mActiveLogPage[offset];
+        return true;
+    }
+    if (!loadPageIntoReadCache(pageIdx))
+    {
+        return false;
+    }
+    outEntry = mReadCachePage[offset];
+    return true;
+}
+
+uint32_t DeliveryLedger::getOldestLogSequence() const
+{
+    const size_t logicalCount = getLogCount();
+    if (logicalCount == 0U)
+    {
+        return 0U;
+    }
+
+    std::array<uint8_t, LOG_PAGE_COUNT> order{};
+    size_t pageCount = 0U;
+    collectOrderedLogPages(order, pageCount);
+
+    size_t skip = (mPhysicalLogCount > MAX_LOG_ENTRIES) ? (mPhysicalLogCount - MAX_LOG_ENTRIES) : 0U;
+    for (size_t i = 0U; i < pageCount; ++i)
+    {
+        const LogPageMeta &meta = mLogPageMeta[order[i]];
+        if (skip >= meta.count)
+        {
+            skip -= meta.count;
+            continue;
+        }
+        return meta.firstSequence + static_cast<uint32_t>(skip);
+    }
+    return 0U;
+}
+
+bool DeliveryLedger::hasLogGaps() const
+{
+    std::array<uint8_t, LOG_PAGE_COUNT> order{};
+    size_t pageCount = 0U;
+    collectOrderedLogPages(order, pageCount);
+
+    size_t skip = (mPhysicalLogCount > MAX_LOG_ENTRIES) ? (mPhysicalLogCount - MAX_LOG_ENTRIES) : 0U;
+    uint32_t expectedNextSeq = 0U;
+    for (size_t i = 0U; i < pageCount; ++i)
+    {
+        const LogPageMeta &meta = mLogPageMeta[order[i]];
+        if (skip >= meta.count)
+        {
+            skip -= meta.count;
+            continue;
+        }
+        const uint32_t startSeq = meta.firstSequence + static_cast<uint32_t>(skip);
+        skip = 0U;
+        if (expectedNextSeq != 0U && startSeq != expectedNextSeq)
+        {
+            return true;
+        }
+        expectedNextSeq = meta.firstSequence + static_cast<uint32_t>(meta.count);
+    }
+    return false;
 }
 
 bool DeliveryLedger::getLogEntry(size_t indexFromOldest, LedgerLogEntry &outEntry) const
 {
-    if (indexFromOldest >= mLogCount || mLogCount > MAX_LOG_ENTRIES)
+    const size_t logicalCount = getLogCount();
+    if (indexFromOldest >= logicalCount || logicalCount == 0U)
     {
         return false;
     }
 
-    const size_t oldestIndex = (mLogCount < MAX_LOG_ENTRIES) ? 0U : mLogHead;
-    const size_t idx = (oldestIndex + indexFromOldest) % MAX_LOG_ENTRIES;
-    outEntry = mLogRing[idx];
+    std::array<uint8_t, LOG_PAGE_COUNT> order{};
+    size_t pageCount = 0U;
+    collectOrderedLogPages(order, pageCount);
+
+    size_t targetOffset =
+        ((mPhysicalLogCount > MAX_LOG_ENTRIES) ? (mPhysicalLogCount - MAX_LOG_ENTRIES) : 0U) + indexFromOldest;
+    for (size_t i = 0U; i < pageCount; ++i)
+    {
+        const uint8_t pageIdx = order[i];
+        const LogPageMeta &meta = mLogPageMeta[pageIdx];
+        if (targetOffset >= meta.count)
+        {
+            targetOffset -= meta.count;
+            continue;
+        }
+        return readLogEntryFromPage(pageIdx, targetOffset, outEntry);
+    }
+    return false;
+}
+
+bool DeliveryLedger::readLogPageBySequence(uint32_t minSequence, LedgerLogEntry *outEntries, size_t maxEntries,
+                                           size_t &outCount, bool *outGapDetected) const
+{
+    outCount = 0U;
+    if (outGapDetected != nullptr)
+    {
+        *outGapDetected = false;
+    }
+    if (outEntries == nullptr || maxEntries == 0U)
+    {
+        return false;
+    }
+
+    const size_t logicalCount = getLogCount();
+    if (logicalCount == 0U)
+    {
+        return true;
+    }
+
+    std::array<uint8_t, LOG_PAGE_COUNT> order{};
+    size_t pageCount = 0U;
+    collectOrderedLogPages(order, pageCount);
+
+    size_t skip = (mPhysicalLogCount > MAX_LOG_ENTRIES) ? (mPhysicalLogCount - MAX_LOG_ENTRIES) : 0U;
+    uint32_t expectedNextSeq = 0U;
+
+    for (size_t i = 0U; i < pageCount && outCount < maxEntries; ++i)
+    {
+        const uint8_t pageIdx = order[i];
+        const LogPageMeta &meta = mLogPageMeta[pageIdx];
+        if (skip >= meta.count)
+        {
+            skip -= meta.count;
+            continue;
+        }
+
+        const size_t startOffset = skip;
+        skip = 0U;
+        const uint32_t pageLastSeq = meta.firstSequence + static_cast<uint32_t>(meta.count) - 1U;
+        if (pageLastSeq < minSequence)
+        {
+            continue;
+        }
+
+        const size_t seqOffset =
+            (minSequence > meta.firstSequence) ? static_cast<size_t>(minSequence - meta.firstSequence) : 0U;
+        const size_t beginOffset = (seqOffset > startOffset) ? seqOffset : startOffset;
+
+        for (size_t off = beginOffset; off < meta.count && outCount < maxEntries; ++off)
+        {
+            LedgerLogEntry entry{};
+            if (!readLogEntryFromPage(pageIdx, off, entry))
+            {
+                return false;
+            }
+            if (expectedNextSeq != 0U && entry.sequence != expectedNextSeq && outGapDetected != nullptr)
+            {
+                *outGapDetected = true;
+            }
+            expectedNextSeq = entry.sequence + 1U;
+            outEntries[outCount] = entry;
+            ++outCount;
+        }
+    }
     return true;
+}
+
+int DeliveryLedger::checkDailyRollover(time_t now)
+{
+    if (now <= 0)
+    {
+        return 0;
+    }
+
+    const int32_t utcDay = static_cast<int32_t>(static_cast<int64_t>(now) / SECONDS_PER_DAY);
+    if (mCurrentUtcDay < 0)
+    {
+        mCurrentUtcDay = utcDay;
+        return 0;
+    }
+    if (utcDay <= mCurrentUtcDay)
+    {
+        return 0;
+    }
+
+    int rc = 0;
+    if (mDailyBolusUnits > 0.0f || mDailyBasalUnits > 0.0f)
+    {
+        const time_t endOfDayTs = static_cast<time_t>((static_cast<int64_t>(mCurrentUtcDay) + 1) * SECONDS_PER_DAY - 1);
+        const int bolusRc =
+            appendLog(LedgerEventType::DAILY_TOTAL, mDailyBolusUnits, DailyTotalCode::BOLUS, endOfDayTs);
+        const int basalRc =
+            appendLog(LedgerEventType::DAILY_TOTAL, mDailyBasalUnits, DailyTotalCode::BASAL, endOfDayTs);
+        rc = (bolusRc != 0) ? bolusRc : basalRc;
+    }
+
+    mCurrentUtcDay = utcDay;
+    mDailyBolusUnits = 0.0f;
+    mDailyBasalUnits = 0.0f;
+    const int histRc = persistHistory();
+    return (rc != 0) ? rc : histRc;
 }
 
 void DeliveryLedger::recordBasalBucket(float units, int64_t timestampSec)
@@ -928,6 +1256,7 @@ void DeliveryLedger::recordConfirmedDelivery(DeliveryKind kind, float units, tim
     if (kind == DeliveryKind::BASAL)
     {
         recordBasalBucket(units, static_cast<int64_t>(timestamp));
+        mDailyBasalUnits += units;
     }
     else
     {
@@ -954,6 +1283,12 @@ void DeliveryLedger::recordConfirmedDelivery(DeliveryKind kind, float units, tim
         {
             ++mBolusCount;
         }
+        mDailyBolusUnits += units;
+    }
+
+    if (mCurrentUtcDay < 0)
+    {
+        mCurrentUtcDay = static_cast<int32_t>(static_cast<int64_t>(timestamp) / SECONDS_PER_DAY);
     }
 
     mTotalConfirmedUnits += units;
@@ -968,6 +1303,9 @@ int DeliveryLedger::persistHistory()
     blob->payload.totalConfirmedUnits = mTotalConfirmedUnits;
     blob->payload.nextDeliveryId = mNextDeliveryId;
     blob->payload.lastCommittedDeliveryId = mLastCommittedDeliveryId;
+    blob->payload.currentUtcDay = mCurrentUtcDay;
+    blob->payload.dailyBolusUnits = mDailyBolusUnits;
+    blob->payload.dailyBasalUnits = mDailyBasalUnits;
     blob->payload.bolusHead = static_cast<uint16_t>(mBolusHead);
     blob->payload.bolusCount = static_cast<uint16_t>(mBolusCount);
     blob->payload.basalHead = static_cast<uint16_t>(mBasalBucketHead);
@@ -977,17 +1315,25 @@ int DeliveryLedger::persistHistory()
     return mStorage.write(KEY_HISTORY, blob, sizeof(VersionedBlob<HistoryBlob>));
 }
 
-int DeliveryLedger::persistLog()
+int DeliveryLedger::persistActiveLogPage()
 {
-    auto *blob = reinterpret_cast<VersionedBlob<LogBlob> *>(mScratch);
+    if (mActiveLogPageIdx >= LOG_PAGE_COUNT || mActiveLogPageCount == 0U || mActiveLogPageCount > LOG_PAGE_ENTRIES)
+    {
+        return -EINVAL;
+    }
+
+    char key[8] = {};
+    formatLogPageKey(mActiveLogPageIdx, key, sizeof(key));
+
+    auto *blob = reinterpret_cast<VersionedBlob<LogPageBlob> *>(mScratch);
     blob->magic = LEDGER_MAGIC;
     blob->version = LEDGER_VERSION;
     blob->reserved = 0U;
-    blob->payload.nextSequence = mNextSequence;
-    blob->payload.head = static_cast<uint16_t>(mLogHead);
-    blob->payload.count = static_cast<uint16_t>(mLogCount);
-    blob->payload.entries = mLogRing;
-    return mStorage.write(KEY_LOG, blob, sizeof(VersionedBlob<LogBlob>));
+    blob->payload.firstSequence = mLogPageMeta[mActiveLogPageIdx].firstSequence;
+    blob->payload.count = mActiveLogPageCount;
+    blob->payload.pageIndex = mActiveLogPageIdx;
+    blob->payload.entries = mActiveLogPage;
+    return mStorage.write(key, blob, sizeof(VersionedBlob<LogPageBlob>));
 }
 
 int DeliveryLedger::persistInFlight()

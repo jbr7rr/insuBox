@@ -374,6 +374,7 @@ TEST(AlarmPolicyTest, allRejectReasonsAndAnnunciations_Should_HaveValidMessages)
         SafetyRejectReason::CLOCK_JUMP,
         SafetyRejectReason::FAULT_LOCKOUT,
         SafetyRejectReason::USB_WEAR_INTERLOCK,
+        SafetyRejectReason::NOT_CALIBRATED,
         SafetyRejectReason::RESERVOIR_DETACHED,
         SafetyRejectReason::NOT_PRIMED,
         SafetyRejectReason::INSUFFICIENT_RESERVOIR,

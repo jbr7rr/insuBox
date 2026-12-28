@@ -47,6 +47,7 @@ namespace
             allowAudioCalls(mMockDevice);
             EXPECT_CALL(mMockDevice, init()).Times(1);
             mService.init();
+            mService.getSafetySupervisor().setCalibrated(true);
 
             mDispatcher.subscribe<SafetyRejectionEvent>(
                 [this](const SafetyRejectionEvent &ev) { mRejections.push_back(ev); });
@@ -66,6 +67,7 @@ namespace
             attached.reservoirAttached = true;
             attached.reservoirLevel = SFloat(reservoirUnits);
             attached.operationalState = OperationalState::STANDBY;
+            attached.calibrated = true;
             mService.emitStatus(attached);
 
             EXPECT_CALL(mMockDevice, onPrimeRequest()).Times(1);
@@ -375,6 +377,7 @@ TEST(PumpServiceBrownoutTest, RebootMidBolusReconcilesAndBlocksUnsynced1970Clock
         st.reservoirAttached = true;
         st.reservoirLevel = SFloat(100.0f);
         st.operationalState = OperationalState::STANDBY;
+        st.calibrated = true;
         svc1.emitStatus(st);
 
         EXPECT_CALL(dev1, onPrimeRequest()).Times(1);
@@ -410,6 +413,7 @@ TEST(PumpServiceBrownoutTest, RebootMidBolusReconcilesAndBlocksUnsynced1970Clock
     allowAudioCalls(dev2);
     EXPECT_CALL(dev2, init()).Times(1);
     svc2.init();
+    svc2.getSafetySupervisor().setCalibrated(true);
 
     // Assert
     ASSERT_TRUE(svc2.getDeliveryLedger().hasPendingReconciliation());
@@ -419,6 +423,7 @@ TEST(PumpServiceBrownoutTest, RebootMidBolusReconcilesAndBlocksUnsynced1970Clock
     postBootStatus.reservoirAttached = true;
     postBootStatus.reservoirLevel = SFloat(96.5f);
     postBootStatus.operationalState = OperationalState::READY;
+    postBootStatus.calibrated = true;
     svc2.emitStatus(postBootStatus);
 
     // Assert
@@ -460,6 +465,7 @@ TEST(PumpServiceDetachPersistenceTest, DetachedReservoirPersistsClearedPrimedSta
         st.reservoirAttached = true;
         st.reservoirLevel = SFloat(100.0f);
         st.operationalState = OperationalState::STANDBY;
+        st.calibrated = true;
         svc.emitStatus(st);
 
         EXPECT_CALL(dev, onPrimeRequest()).Times(1);
@@ -565,6 +571,7 @@ TEST(PumpServiceRecoveryTest, StorageFaultResetPreservesHealthyLimitsAndRequires
     st.reservoirAttached = true;
     st.reservoirLevel = SFloat(100.0f);
     st.operationalState = OperationalState::STANDBY;
+    st.calibrated = true;
     svc.emitStatus(st);
     EXPECT_CALL(dev, onPrimeRequest()).Times(1);
     disp.dispatch(PrimeRequest{});
@@ -610,6 +617,7 @@ TEST(PumpServiceClockShiftTest, ClockJumpAckShiftsTimestampsAndSurvivesReboot)
         st.reservoirLevel = SFloat(200.0f);
         st.operationalState = OperationalState::READY;
         st.primed = true;
+        st.calibrated = true;
         svc.emitStatus(st);
 
         // Act
@@ -694,6 +702,7 @@ TEST(PumpServiceClockShiftTest, ClockJumpAckShiftsTimestampsAndSurvivesReboot)
     TestablePumpService svc2(disp2, dev2, storage, clock);
     EXPECT_CALL(dev2, init()).Times(1);
     svc2.init();
+    svc2.getSafetySupervisor().setCalibrated(true);
 
     // Act & Assert
     EXPECT_CALL(dev2, onBolusRequest(1.0f, clock.now())).Times(1);
@@ -939,6 +948,7 @@ TEST_F(PumpServiceTest, ForwardClockJumpThenRebootDoesNotFreeHourlyCap)
     ready.reservoirLevel = SFloat(135.0f);
     ready.operationalState = OperationalState::READY;
     ready.primed = true;
+    ready.calibrated = true;
     rebootSvc.emitStatus(ready);
 
     // Act
@@ -1072,6 +1082,7 @@ TEST_F(PumpServiceTest, FirstCtsTimeSyncAfterIdleEpochTickDoesNotLockOutTherapy)
     ready.reservoirLevel = SFloat(150.0f);
     ready.operationalState = OperationalState::READY;
     ready.primed = true;
+    ready.calibrated = true;
     service.emitStatus(ready);
 
     // Act
@@ -1269,6 +1280,7 @@ TEST(PumpServicePersistedLockoutTest, OcclusionAndHardwareFaultsSurviveRebootAnd
     disp2.subscribe<PumpAnnunciationStatus>([&](const PumpAnnunciationStatus &a) { bootAnns.push_back(a); });
     EXPECT_CALL(dev2, init()).Times(1);
     svc2.init();
+    svc2.getSafetySupervisor().setCalibrated(true);
 
     // Assert — both faults survived reboot and re-announced on boot
     EXPECT_TRUE(svc2.getSafetySupervisor().hasFault(FaultLockoutFlags::OCCLUSION));
@@ -1492,6 +1504,7 @@ TEST(PumpServiceClassCAudioTest, TransientUsbAbortAndRebootReconcileDoNotResumeA
     ready.reservoirLevel = SFloat(150.0f);
     ready.operationalState = OperationalState::READY;
     ready.primed = true;
+    ready.calibrated = true;
     svc.emitStatus(ready);
 
     EXPECT_CALL(dev, onBolusRequest(2.0f, clock.now())).Times(1);
@@ -1544,6 +1557,7 @@ TEST(PumpServiceClassCAudioTest, BasalTickDuringOcclusionSnoozeDoesNotResetSnooz
     ready.reservoirLevel = SFloat(150.0f);
     ready.operationalState = OperationalState::READY;
     ready.primed = true;
+    ready.calibrated = true;
     svc.emitStatus(ready);
 
     BasalProfile profile{};
@@ -1597,6 +1611,7 @@ TEST(PumpServicePersistedLockoutTest, HardwareFaultIsNotDroppedWhenCommandQueueI
     ready.reservoirLevel = SFloat(150.0f);
     ready.operationalState = OperationalState::READY;
     ready.primed = true;
+    ready.calibrated = true;
     svc.emitStatus(ready);
 
     struct k_sem started = {};
@@ -1755,6 +1770,7 @@ TEST(PumpServicePersistedLockoutTest, BootReconciliationRunsWhilePersistedHardwa
     bootStatus.reservoirLevel = SFloat(149.0f);
     bootStatus.operationalState = OperationalState::STANDBY;
     bootStatus.primed = true;
+    bootStatus.calibrated = true;
     svc.emitStatus(bootStatus);
 
     // Assert — in-flight delivery reconciled immediately while HARDWARE lockout stays active
@@ -1840,6 +1856,7 @@ TEST(PumpServiceClassCAudioTest, MixedCauseSystemIssuePreservesUnackedRebootNoti
     TestablePumpService svc2(disp2, dev2, storage2, clock2);
     EXPECT_CALL(dev2, init()).Times(1);
     svc2.init();
+    svc2.getSafetySupervisor().setCalibrated(true);
 
     EXPECT_CALL(dev2, playAudioTone(AudioTone::CRITICAL_ALARM)).Times(1);
     svc2.emitStatus(st1);
@@ -1869,6 +1886,7 @@ TEST(PumpServiceClassCAudioTest, ReservoirReattachmentClearsReservoirIssueAudioS
 
     EXPECT_CALL(dev, init()).Times(1);
     svc.init();
+    svc.getSafetySupervisor().setCalibrated(true);
 
     // Detached reservoir -> bolus rejected with RESERVOIR_ISSUE -> CRITICAL_ALARM sounds
     EXPECT_CALL(dev, playAudioTone(AudioTone::CRITICAL_ALARM)).Times(1);
@@ -1983,4 +2001,111 @@ TEST_F(PumpServiceTest, RequestPumpStateReconcilesClockJumpImmediately)
     }
     EXPECT_TRUE(sawDateTimeIssue);
     EXPECT_TRUE(sawTbrCanceled);
+}
+
+TEST_F(PumpServiceTest, UncalibratedStatusBlocksTherapyUntilCalibrationPassesAndLogsIdsHistory)
+{
+    // Arrange — fresh uncalibrated unit
+    PumpStatus uncal{};
+    uncal.reservoirAttached = true;
+    uncal.reservoirLevel = SFloat(200.0f);
+    uncal.operationalState = OperationalState::STANDBY;
+    uncal.calibrated = false;
+    mService.emitStatus(uncal);
+
+    // Act — prime and bolus rejected with NOT_CALIBRATED, retract allowed
+    dispatchAndFlush(PrimeRequest{});
+    ASSERT_FALSE(mRejections.empty());
+    EXPECT_EQ(mRejections.back().reason, SafetyRejectReason::NOT_CALIBRATED);
+
+    EXPECT_CALL(mMockDevice, onRetractRequest()).Times(1);
+    dispatchAndFlush(RetractRequest{});
+
+    // Complete retract + calibration -> calibrated=true
+    PumpStatus calDone{};
+    calDone.reservoirAttached = true;
+    calDone.reservoirLevel = SFloat(200.0f);
+    calDone.operationalState = OperationalState::STANDBY;
+    calDone.retractCompleted = true;
+    calDone.calibrated = true;
+    mService.emitStatus(calDone);
+
+    // Prime and deliver bolus + start/cancel TBR -> verify IDS history records
+    makePumpReady(200.0f);
+    const time_t t0 = mClock.now();
+    EXPECT_CALL(mMockDevice, onBolusRequest(2.5f, t0)).Times(1);
+    dispatchAndFlush(BolusRequest{2.5f, t0});
+    mService.emitBolusProgress(BolusProgressUpdate{2.5f, t0, 2.5f, t0, true, DeliveryKind::BOLUS});
+    mService.flushCommands();
+
+    dispatchAndFlush(TempBasalRequest{1.5f, 30U, t0});
+    dispatchAndFlush(CancelTempBasal{});
+
+    // Assert — log contains REFERENCE_TIME, BOLUS_PROGRAMMED, BOLUS_DELIVERED, TBR_STARTED, TBR_ENDED,
+    // BASAL_RATE_CHANGED
+    bool sawRefTime = false;
+    bool sawBolusProg = false;
+    bool sawBolusDeliv = false;
+    bool sawTbrStart = false;
+    bool sawTbrEnd = false;
+    bool sawBasalRate = false;
+    const size_t count = mService.getDeliveryLedger().getLogCount();
+    for (size_t i = 0U; i < count; ++i)
+    {
+        LedgerLogEntry entry{};
+        ASSERT_TRUE(mService.getDeliveryLedger().getLogEntry(i, entry));
+        sawRefTime = sawRefTime || (entry.type == LedgerEventType::REFERENCE_TIME);
+        sawBolusProg = sawBolusProg || (entry.type == LedgerEventType::BOLUS_PROGRAMMED);
+        sawBolusDeliv = sawBolusDeliv || (entry.type == LedgerEventType::BOLUS_DELIVERED);
+        sawTbrStart = sawTbrStart || (entry.type == LedgerEventType::TBR_STARTED);
+        sawTbrEnd = sawTbrEnd || (entry.type == LedgerEventType::TBR_ENDED);
+        sawBasalRate = sawBasalRate || (entry.type == LedgerEventType::BASAL_RATE_CHANGED);
+    }
+    EXPECT_TRUE(sawRefTime);
+    EXPECT_TRUE(sawBolusProg);
+    EXPECT_TRUE(sawBolusDeliv);
+    EXPECT_TRUE(sawTbrStart);
+    EXPECT_TRUE(sawTbrEnd);
+    EXPECT_TRUE(sawBasalRate);
+}
+
+TEST_F(PumpServiceTest, StopAndUsbAttachDuringBolusProgrammedLogWritePreventDeviceStart)
+{
+    // Case 1: StopBolus arrives during the lg00 write in beginDeliveryLocked -> 0 onBolusRequest calls
+    makePumpReady(200.0f);
+    bool injectedStop = false;
+    mStorage.setOnWrite([&](const std::string &key) {
+        if (!injectedStop && key == "lg00")
+        {
+            injectedStop = true;
+            mDispatcher.dispatch(StopBolus{});
+        }
+    });
+
+    EXPECT_CALL(mMockDevice, onBolusRequest(_, _)).Times(0);
+    EXPECT_CALL(mMockDevice, onStopBolusRequest()).Times(::testing::AtLeast(1));
+    dispatchAndFlush(BolusRequest{2.0f, mClock.now()});
+    mStorage.setOnWrite(nullptr);
+
+    EXPECT_TRUE(injectedStop);
+    EXPECT_FALSE(mService.getDeliveryLedger().hasPendingReconciliation());
+    EXPECT_EQ(mService.getSafetySupervisor().getActiveMode(), PumpActiveMode::IDLE);
+
+    // Case 2: USB attach arrives during the lg00 write in beginDeliveryLocked -> 0 onBolusRequest calls
+    bool injectedUsb = false;
+    mStorage.setOnWrite([&](const std::string &key) {
+        if (!injectedUsb && key == "lg00")
+        {
+            injectedUsb = true;
+            mDispatcher.dispatch(UsbConnectionStateChanged{true});
+        }
+    });
+
+    EXPECT_CALL(mMockDevice, onBolusRequest(_, _)).Times(0);
+    dispatchAndFlush(BolusRequest{2.0f, mClock.now()});
+    mStorage.setOnWrite(nullptr);
+
+    EXPECT_TRUE(injectedUsb);
+    EXPECT_FALSE(mService.getDeliveryLedger().hasPendingReconciliation());
+    EXPECT_EQ(mService.getSafetySupervisor().getActiveMode(), PumpActiveMode::IDLE);
 }

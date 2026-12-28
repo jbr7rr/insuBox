@@ -2,6 +2,7 @@
 #include <pump/insubox/posSensor/PosSensorMath.h>
 #include <zephyr/settings/settings.h>
 
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstring>
@@ -483,4 +484,214 @@ TEST(PosSensorMathTest, CompactPackedLUTFitsInSingleNvsSectorAndRoundTrips)
     EXPECT_FALSE(corruptedUnpackOk);
 
     (void)settings_delete("ibs/posLUT_test");
+}
+
+namespace
+{
+    std::vector<PosSensorReading> makeSyntheticThreeSensorDipoleLut(size_t entries = 301U)
+    {
+        // Collinear 3-sensor dipole sweep: peaks at u = 260 (top), 150 (middle), 40 (bottom)
+        constexpr std::array<float, 3> sensorCenters = {260.0f, 150.0f, 40.0f};
+        constexpr float standoffU = 45.0f;
+        constexpr float peakGauss = 450.0f;
+
+        std::vector<PosSensorReading> lut(entries);
+        for (size_t i = 0U; i < entries; ++i)
+        {
+            PosSensorReading reading{};
+            reading.sensorCount = 3U;
+            const float u = static_cast<float>(i);
+            for (size_t s = 0U; s < 3U; ++s)
+            {
+                const float dz = u - sensorCenters[s];
+                const float r2 = dz * dz + standoffU * standoffU;
+                const float norm = (standoffU * standoffU) / r2;
+                const float bx = peakGauss * norm;
+                const float bz = peakGauss * (dz * standoffU) / r2;
+                reading.sensors[s].x =
+                    static_cast<uint16_t>(std::clamp(std::lround((bx + GAUSS_OFFSET) * GAUSS_SCALE), 1L, 39999L));
+                reading.sensors[s].z =
+                    static_cast<uint16_t>(std::clamp(std::lround((bz + GAUSS_OFFSET) * GAUSS_SCALE), 1L, 39999L));
+            }
+            lut[i] = reading;
+        }
+        return lut;
+    }
+} // namespace
+
+TEST(PosSensorMathTest, ValidateCalibrationLutPassesValidThreeSensorDipoleSweep)
+{
+    // Arrange
+    const auto lut = makeSyntheticThreeSensorDipoleLut();
+
+    // Act
+    const CalibrationSelfTestResult res = validateCalibrationLUT(lut.data(), lut.size(), 3U);
+
+    // Assert
+    EXPECT_TRUE(res.passed);
+    EXPECT_EQ(res.reason, CalibrationFailReason::NONE);
+    EXPECT_LE(res.p95StepJitterPct, MAX_CALIBRATION_P95_JITTER_PCT);
+    EXPECT_GE(res.minPeakGauss, MIN_CALIBRATION_PEAK_GAUSS);
+    EXPECT_GE(res.minSpanGauss, MIN_CALIBRATION_SPAN_GAUSS);
+}
+
+TEST(PosSensorMathTest, ValidateCalibrationLutRejectsInvalidInputsAndSensorMismatch)
+{
+    // Arrange
+    auto lut = makeSyntheticThreeSensorDipoleLut();
+
+    // Act & Assert — null, tiny, bad sensor count
+    EXPECT_EQ(validateCalibrationLUT(nullptr, lut.size(), 3U).reason, CalibrationFailReason::INVALID_INPUT);
+    EXPECT_EQ(validateCalibrationLUT(lut.data(), 1U, 3U).reason, CalibrationFailReason::INVALID_INPUT);
+    EXPECT_EQ(validateCalibrationLUT(lut.data(), lut.size(), 1U).reason, CalibrationFailReason::INVALID_INPUT);
+    EXPECT_EQ(validateCalibrationLUT(lut.data(), lut.size(), 4U).reason, CalibrationFailReason::INVALID_INPUT);
+
+    // Sensor count mismatch at entry 12
+    lut[12].sensorCount = 2U;
+    const auto mismatch = validateCalibrationLUT(lut.data(), lut.size(), 3U);
+    EXPECT_FALSE(mismatch.passed);
+    EXPECT_EQ(mismatch.reason, CalibrationFailReason::SENSOR_COUNT_MISMATCH);
+    EXPECT_EQ(mismatch.failingPositionIndex, 12U);
+
+    // Zero reading at entry 12
+    lut[12] = PosSensorReading{};
+    lut[12].sensorCount = 3U;
+    const auto zeroEntry = validateCalibrationLUT(lut.data(), lut.size(), 3U);
+    EXPECT_FALSE(zeroEntry.passed);
+    EXPECT_EQ(zeroEntry.reason, CalibrationFailReason::INVALID_INPUT);
+}
+
+TEST(PosSensorMathTest, ValidateCalibrationLutRejectsWeakFrozenSaturatedOrSwappedSensors)
+{
+    // Arrange & Act — Weak magnet on sensor 1 (< 50 G)
+    auto weakLut = makeSyntheticThreeSensorDipoleLut();
+    for (auto &entry : weakLut)
+    {
+        entry.sensors[1].x = 20050U; // 5 G
+        entry.sensors[1].z = 20020U;
+    }
+    const auto weakRes = validateCalibrationLUT(weakLut.data(), weakLut.size(), 3U);
+    EXPECT_FALSE(weakRes.passed);
+    EXPECT_EQ(weakRes.reason, CalibrationFailReason::WEAK_MAGNET_SIGNAL);
+    EXPECT_EQ(weakRes.failingSensorIndex, 1U);
+
+    // Arrange & Act — Frozen sensor 2 (constant 200 G, 0 G span)
+    auto frozenLut = makeSyntheticThreeSensorDipoleLut();
+    for (auto &entry : frozenLut)
+    {
+        entry.sensors[2].x = 22000U;
+        entry.sensors[2].z = 20000U;
+    }
+    const auto frozenRes = validateCalibrationLUT(frozenLut.data(), frozenLut.size(), 3U);
+    EXPECT_FALSE(frozenRes.passed);
+    EXPECT_EQ(frozenRes.reason, CalibrationFailReason::INSUFFICIENT_SENSOR_SPAN);
+    EXPECT_EQ(frozenRes.failingSensorIndex, 2U);
+
+    // Arrange & Act — Saturated/railed sensor 0 (> 50% at SCALED_MAX)
+    auto satLut = makeSyntheticThreeSensorDipoleLut();
+    for (size_t i = 0U; i < 200U; ++i)
+    {
+        satLut[i].sensors[0].x = SCALED_MAX;
+    }
+    const auto satRes = validateCalibrationLUT(satLut.data(), satLut.size(), 3U);
+    EXPECT_FALSE(satRes.passed);
+    EXPECT_EQ(satRes.reason, CalibrationFailReason::SATURATED_SENSOR);
+    EXPECT_EQ(satRes.failingSensorIndex, 0U);
+
+    // Arrange & Act — Swapped sensor addresses (middle and top swapped -> non-monotonic peak order)
+    auto swappedLut = makeSyntheticThreeSensorDipoleLut();
+    for (auto &entry : swappedLut)
+    {
+        std::swap(entry.sensors[0], entry.sensors[1]);
+    }
+    const auto swappedRes = validateCalibrationLUT(swappedLut.data(), swappedLut.size(), 3U);
+    EXPECT_FALSE(swappedRes.passed);
+    EXPECT_EQ(swappedRes.reason, CalibrationFailReason::NON_MONOTONIC_SENSOR_ORDER);
+}
+
+TEST(PosSensorMathTest, ValidateCalibrationLutRejectsStalledStrokeAndExcessiveStickSlipJitter)
+{
+    // Arrange & Act — Stalled/duplicated adjacent entry
+    auto stalledLut = makeSyntheticThreeSensorDipoleLut();
+    stalledLut[100] = stalledLut[99];
+    const auto stalledRes = validateCalibrationLUT(stalledLut.data(), stalledLut.size(), 3U);
+    EXPECT_FALSE(stalledRes.passed);
+    EXPECT_EQ(stalledRes.reason, CalibrationFailReason::NON_MONOTONIC_STROKE);
+    EXPECT_EQ(stalledRes.failingPositionIndex, 99U);
+
+    // Arrange & Act — Alternating stick-slip jitter (> 20% p95)
+    auto jitterLut = makeSyntheticThreeSensorDipoleLut();
+    const auto cleanLut = jitterLut;
+    for (size_t i = 2U; i + 2U < jitterLut.size(); i += 2U)
+    {
+        // Pull every even point 40% toward its previous neighbor -> alternating 0.6x / 1.4x steps (~40% jitter)
+        for (size_t s = 0U; s < 3U; ++s)
+        {
+            jitterLut[i].sensors[s].x = static_cast<uint16_t>(
+                std::lround(0.4f * cleanLut[i - 1U].sensors[s].x + 0.6f * cleanLut[i].sensors[s].x));
+            jitterLut[i].sensors[s].z = static_cast<uint16_t>(
+                std::lround(0.4f * cleanLut[i - 1U].sensors[s].z + 0.6f * cleanLut[i].sensors[s].z));
+        }
+    }
+    const auto jitterRes = validateCalibrationLUT(jitterLut.data(), jitterLut.size(), 3U);
+    EXPECT_FALSE(jitterRes.passed);
+    EXPECT_EQ(jitterRes.reason, CalibrationFailReason::EXCESSIVE_STEP_JITTER);
+    EXPECT_GT(jitterRes.p95StepJitterPct, MAX_CALIBRATION_P95_JITTER_PCT);
+}
+
+TEST(PosSensorMathTest, ValidateCalibrationLutRejectsReversedMidStrokeOnRawAndSmoothedTables)
+{
+    // Arrange — reverse indices 70..100 inclusive in a valid 3-sensor dipole sweep
+    auto foldedLut = makeSyntheticThreeSensorDipoleLut();
+    std::reverse(foldedLut.begin() + 70, foldedLut.begin() + 101);
+
+    // Act
+    const auto rawRes = validateCalibrationLUT(foldedLut.data(), foldedLut.size(), 3U);
+    ASSERT_TRUE(smoothLUT(foldedLut.data(), foldedLut.size()));
+    const auto smoothedRes = validateCalibrationLUT(foldedLut.data(), foldedLut.size(), 3U);
+
+    // Assert
+    EXPECT_FALSE(rawRes.passed);
+    EXPECT_EQ(rawRes.reason, CalibrationFailReason::NON_MONOTONIC_STROKE);
+    EXPECT_FALSE(smoothedRes.passed);
+    EXPECT_EQ(smoothedRes.reason, CalibrationFailReason::NON_MONOTONIC_STROKE);
+}
+
+TEST(PosSensorMathTest, ValidateCalibrationLutRejectsTmag5273HardwareRailSaturationBothPolarities)
+{
+    // Arrange & Act — positive TMAG5273 x2 rail (+1330 G => 33300) for 175/301 samples
+    auto posSatLut = makeSyntheticThreeSensorDipoleLut();
+    for (size_t i = 0U; i < 175U; ++i)
+    {
+        posSatLut[i].sensors[2].x = 33300U;
+    }
+    const auto posRawRes = validateCalibrationLUT(posSatLut.data(), posSatLut.size(), 3U);
+    ASSERT_TRUE(smoothLUT(posSatLut.data(), posSatLut.size()));
+    const auto posSmoothRes = validateCalibrationLUT(posSatLut.data(), posSatLut.size(), 3U);
+
+    // Assert
+    EXPECT_FALSE(posRawRes.passed);
+    EXPECT_EQ(posRawRes.reason, CalibrationFailReason::SATURATED_SENSOR);
+    EXPECT_EQ(posRawRes.failingSensorIndex, 2U);
+    EXPECT_FALSE(posSmoothRes.passed);
+    EXPECT_EQ(posSmoothRes.reason, CalibrationFailReason::SATURATED_SENSOR);
+    EXPECT_EQ(posSmoothRes.failingSensorIndex, 2U);
+
+    // Arrange & Act — negative TMAG5273 x2 rail (-1330 G => 6700) for 175/301 samples
+    auto negSatLut = makeSyntheticThreeSensorDipoleLut();
+    for (size_t i = 0U; i < 175U; ++i)
+    {
+        negSatLut[i].sensors[2].z = 6700U;
+    }
+    const auto negRawRes = validateCalibrationLUT(negSatLut.data(), negSatLut.size(), 3U);
+    ASSERT_TRUE(smoothLUT(negSatLut.data(), negSatLut.size()));
+    const auto negSmoothRes = validateCalibrationLUT(negSatLut.data(), negSatLut.size(), 3U);
+
+    // Assert
+    EXPECT_FALSE(negRawRes.passed);
+    EXPECT_EQ(negRawRes.reason, CalibrationFailReason::SATURATED_SENSOR);
+    EXPECT_EQ(negRawRes.failingSensorIndex, 2U);
+    EXPECT_FALSE(negSmoothRes.passed);
+    EXPECT_EQ(negSmoothRes.reason, CalibrationFailReason::SATURATED_SENSOR);
+    EXPECT_EQ(negSmoothRes.failingSensorIndex, 2U);
 }

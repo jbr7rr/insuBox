@@ -18,8 +18,22 @@ enum class LedgerEventType : uint8_t
     ALARM = 6U,
     FAULT = 7U,
     BROWNOUT_RECONCILED = 8U,
-    BASAL_MISSED = 9U
+    BASAL_MISSED = 9U,
+    REFERENCE_TIME = 10U,
+    BASAL_RATE_CHANGED = 11U,
+    TBR_STARTED = 12U,
+    TBR_ENDED = 13U,
+    BOLUS_PROGRAMMED = 14U,
+    THERAPY_STATE_CHANGED = 15U,
+    DAILY_TOTAL = 16U
 };
+
+namespace DailyTotalCode
+{
+    constexpr uint16_t TOTAL = 0U; ///< Combined daily insulin total
+    constexpr uint16_t BOLUS = 1U; ///< Daily bolus subtotal
+    constexpr uint16_t BASAL = 2U; ///< Daily basal subtotal
+} // namespace DailyTotalCode
 
 struct LedgerLogEntry
 {
@@ -78,7 +92,9 @@ public:
     static constexpr size_t MAX_RECENT_BOLUSES = 32U;
     static constexpr size_t MAX_BASAL_BUCKETS = 32U; // 32 x 15 min = 480 min rolling history (basal + overflow boluses)
     static constexpr int64_t BASAL_BUCKET_SECONDS = 900;
-    static constexpr size_t MAX_LOG_ENTRIES = 64U;
+    static constexpr size_t LOG_PAGE_ENTRIES = 32U;
+    static constexpr size_t LOG_PAGE_COUNT = 33U; // 32 full pages + 1 active page guarantees >= 1024 retained events
+    static constexpr size_t MAX_LOG_ENTRIES = 1024U;
     static constexpr uint8_t MAX_MOTOR_PHASE = 3U;
 
     /**
@@ -363,14 +379,28 @@ public:
     int appendLog(LedgerEventType type, float units, uint16_t code, time_t timestamp);
 
     /**
-     * @brief Return the number of entries currently stored in the event ring log.
+     * @brief Return the number of entries currently retained in the logical event ring log (`0..MAX_LOG_ENTRIES`).
      *
-     * @return Entry count (0..`MAX_LOG_ENTRIES`).
+     * @return Retained entry count (`0..MAX_LOG_ENTRIES`).
      */
     size_t getLogCount() const
     {
-        return mLogCount;
+        return (mPhysicalLogCount < MAX_LOG_ENTRIES) ? mPhysicalLogCount : MAX_LOG_ENTRIES;
     }
+
+    /**
+     * @brief Return the oldest retained monotonic sequence number, or `0` if the log is empty.
+     *
+     * @return Oldest retained log sequence number, or `0`.
+     */
+    uint32_t getOldestLogSequence() const;
+
+    /**
+     * @brief Report whether any missing sequence gap exists between surviving log pages in the retained window.
+     *
+     * @return True if one or more intermediate log pages are missing, false if sequences are contiguous.
+     */
+    bool hasLogGaps() const;
 
     /**
      * @brief Return the next monotonic sequence number that will be assigned to a log entry.
@@ -391,14 +421,48 @@ public:
      */
     bool getLogEntry(size_t indexFromOldest, LedgerLogEntry &outEntry) const;
 
+    /**
+     * @brief Read a page of surviving log entries starting at or after @p minSequence (for BLE IDS RACP export).
+     *
+     * Traverses surviving pages in ascending sequence order, preserving sequence numbers across any missing page gaps.
+     *
+     * @param minSequence Inclusive minimum monotonic sequence number to start reading from.
+     * @param outEntries Destination array for returned log entries.
+     * @param maxEntries Capacity of @p outEntries.
+     * @param outCount Output parameter receiving the number of entries written to @p outEntries.
+     * @param outGapDetected Optional output flag set to true if a sequence gap was crossed during the read.
+     * @return True if arguments are valid (even if 0 entries match), false on invalid pointers or read error.
+     */
+    bool readLogPageBySequence(uint32_t minSequence, LedgerLogEntry *outEntries, size_t maxEntries, size_t &outCount,
+                               bool *outGapDetected = nullptr) const;
+
+    /**
+     * @brief Flush any completed UTC day's bolus and basal subtotals into `DAILY_TOTAL` log entries.
+     *
+     * @param now Current UTC wall-clock timestamp in seconds.
+     * @return 0 on success (or if still on the same UTC day), or a negative `errno` on persistence failure.
+     */
+    int checkDailyRollover(time_t now);
+
 private:
     static constexpr size_t SCRATCH_BUFFER_BYTES = 2048U;
 
+    struct LogPageMeta
+    {
+        uint32_t firstSequence{0U};
+        uint16_t count{0U};
+        bool valid{false};
+    };
+
     int persistHistory();
-    int persistLog();
+    int persistActiveLogPage();
     int persistInFlight();
     int loadAllState();
     bool loadHistoryAndLog();
+    void loadLogPages();
+    void collectOrderedLogPages(std::array<uint8_t, LOG_PAGE_COUNT> &outOrder, size_t &outPageCount) const;
+    bool readLogEntryFromPage(uint8_t pageIdx, size_t offset, LedgerLogEntry &outEntry) const;
+    bool loadPageIntoReadCache(uint8_t pageIdx) const;
     void recordConfirmedDelivery(DeliveryKind kind, float units, time_t timestamp);
     void recordBasalBucket(float units, int64_t timestampSec);
 
@@ -421,18 +485,26 @@ private:
     uint32_t mLastCommittedDeliveryId{0U};
     uint32_t mPersistedCommittedDeliveryId{0U};
     float mTotalConfirmedUnits{0.0f};
+    int32_t mCurrentUtcDay{-1};
+    float mDailyBolusUnits{0.0f};
+    float mDailyBasalUnits{0.0f};
     bool mBasalProfileClampedOnInit{false};
     bool mStorageInitFailed{false};
     uint8_t mCorruptKeysMask{0U};
     uint8_t mLatchedFaultMask{FaultLockoutFlags::NONE};
 
-    std::array<LedgerLogEntry, MAX_LOG_ENTRIES> mLogRing{};
-    size_t mLogHead{0U};
-    size_t mLogCount{0U};
+    std::array<LogPageMeta, LOG_PAGE_COUNT> mLogPageMeta{};
+    std::array<LedgerLogEntry, LOG_PAGE_ENTRIES> mActiveLogPage{};
+    mutable std::array<LedgerLogEntry, LOG_PAGE_ENTRIES> mReadCachePage{};
+    mutable uint8_t mReadCachePageIdx{static_cast<uint8_t>(LOG_PAGE_COUNT)};
+    uint8_t mActiveLogPageIdx{0U};
+    uint16_t mActiveLogPageCount{0U};
+    size_t mPhysicalLogCount{0U};
     uint32_t mNextSequence{1U};
+    bool mLogLoadIncomplete{false};
 
     // Member scratch buffer keeps all NVS serialization off thread stacks (ESP32-S3 safe)
-    alignas(8) uint8_t mScratch[SCRATCH_BUFFER_BYTES]{};
+    alignas(8) mutable uint8_t mScratch[SCRATCH_BUFFER_BYTES]{};
 };
 
 #endif // DELIVERY_LEDGER_H

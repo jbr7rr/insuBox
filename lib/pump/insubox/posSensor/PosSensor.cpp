@@ -36,6 +36,18 @@ PosSensor::PosSensor()
 
 PosSensor::~PosSensor() {}
 
+bool PosSensor::areAllSensorsReady() const
+{
+    for (size_t i = 0U; i < SENSOR_COUNT; ++i)
+    {
+        if (mSensors[i] == nullptr || !device_is_ready(mSensors[i]))
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
 std::optional<float> PosSensor::getPosition() const
 {
     if (!mLUTReady)
@@ -82,6 +94,9 @@ bool PosSensor::storePositionToLUT(int position, const PosSensorReading &reading
         return false;
     }
 
+    // Invalidate calibration readiness before mutating any entry so an interrupted replacement sweep
+    // can never leave a partially overwritten LUT marked calibrated.
+    mLUTReady = false;
     mSensorLUT[static_cast<size_t>(position)] = reading;
 
     if (position == CONFIG_IB_PUMP_RESERVOIR_VOLUME)
@@ -100,9 +115,37 @@ bool PosSensor::postProcessLUT()
         return true;
     }
 
+    if (!areAllSensorsReady())
+    {
+        LOG_ERR("Calibration self-test failed: not all %zu TMAG5273 sensors are ready", SENSOR_COUNT);
+        return false;
+    }
+
+    const PosSensorMath::CalibrationSelfTestResult selfTest =
+        PosSensorMath::validateCalibrationLUT(mSensorLUT.data(), mSensorLUT.size(), static_cast<uint8_t>(SENSOR_COUNT));
+    if (!selfTest.passed)
+    {
+        LOG_ERR("Calibration self-test failed (reason=%u, sensor=%u, pos=%u, p95Jitter=%.1f%%, minPeak=%.1f G, "
+                "minSpan=%.1f G)",
+                static_cast<unsigned>(selfTest.reason), static_cast<unsigned>(selfTest.failingSensorIndex),
+                static_cast<unsigned>(selfTest.failingPositionIndex), static_cast<double>(selfTest.p95StepJitterPct),
+                static_cast<double>(selfTest.minPeakGauss), static_cast<double>(selfTest.minSpanGauss));
+        return false;
+    }
+
     if (!PosSensorMath::smoothLUT(mSensorLUT.data(), mSensorLUT.size()))
     {
         LOG_ERR("Position sensor LUT incomplete or invalid");
+        return false;
+    }
+
+    const PosSensorMath::CalibrationSelfTestResult smoothedTest =
+        PosSensorMath::validateCalibrationLUT(mSensorLUT.data(), mSensorLUT.size(), static_cast<uint8_t>(SENSOR_COUNT));
+    if (!smoothedTest.passed)
+    {
+        LOG_ERR("Smoothed calibration LUT failed self-test (reason=%u, sensor=%u, pos=%u)",
+                static_cast<unsigned>(smoothedTest.reason), static_cast<unsigned>(smoothedTest.failingSensorIndex),
+                static_cast<unsigned>(smoothedTest.failingPositionIndex));
         return false;
     }
 
@@ -118,11 +161,12 @@ bool PosSensor::postProcessLUT()
     if (saveErr < 0)
     {
         LOG_ERR("Failed to save position LUT to settings: %d", saveErr);
+        return false;
     }
 
-    // Mark as ready even if persistent storage fails, so the LUT remains usable until power-off
     mLUTReady = true;
-    LOG_INF("Position sensor LUT post-processed successfully (%zu sensors, %zu bytes)", SENSOR_COUNT, PACKED_LUT_BYTES);
+    LOG_INF("Position sensor LUT self-test passed and saved (%zu sensors, %zu bytes, p95Jitter=%.1f%%)", SENSOR_COUNT,
+            PACKED_LUT_BYTES, static_cast<double>(selfTest.p95StepJitterPct));
     return true;
 }
 
@@ -203,10 +247,25 @@ int PosSensor::loadCb(const char *key, size_t len, settings_read_cb read_cb, voi
             return 0;
         }
 
+        if (!areAllSensorsReady())
+        {
+            LOG_WRN("Not all %zu TMAG5273 sensors are ready; blocking calibration ready state", SENSOR_COUNT);
+            return 0;
+        }
+
+        const PosSensorMath::CalibrationSelfTestResult selfTest = PosSensorMath::validateCalibrationLUT(
+            mSensorLUT.data(), mSensorLUT.size(), static_cast<uint8_t>(SENSOR_COUNT));
+        if (!selfTest.passed)
+        {
+            LOG_WRN("Loaded position LUT failed self-test (reason=%u); recalibration required",
+                    static_cast<unsigned>(selfTest.reason));
+            return 0;
+        }
+
         mLUTReady = true;
         LOG_INF("Position sensor LUT loaded successfully (%zu sensors, %zu bytes)", SENSOR_COUNT, PACKED_LUT_BYTES);
         return 0;
     }
 
-    return -ENOENT;
+    return 0;
 }
