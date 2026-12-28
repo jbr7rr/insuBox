@@ -1,7 +1,9 @@
 var dir_67741886f696d468ea8c7777bd0d7877 =
 [
     [ "insubox", "dir_1d4e0841bf724bfe2160488ad6fd9838.html", "dir_1d4e0841bf724bfe2160488ad6fd9838" ],
+    [ "ActiveAnnunciations.h", "ActiveAnnunciations_8h.html", "ActiveAnnunciations_8h" ],
     [ "AlarmAudioManager.h", "AlarmAudioManager_8h.html", "AlarmAudioManager_8h" ],
+    [ "AnnunciationPolicy.h", "AnnunciationPolicy_8h.html", "AnnunciationPolicy_8h" ],
     [ "BasalScheduler.h", "BasalScheduler_8h.html", "BasalScheduler_8h" ],
     [ "DeliveryLedger.h", "DeliveryLedger_8h.html", "DeliveryLedger_8h" ],
     [ "IPumpDevice.h", "IPumpDevice_8h.html", "IPumpDevice_8h" ],

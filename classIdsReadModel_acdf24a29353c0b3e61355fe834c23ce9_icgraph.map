@@ -1,0 +1,5 @@
+<map id="IdsReadModel::onAcknowledge" name="IdsReadModel::onAcknowledge">
+<area shape="rect" id="Node000001" title="Mark an annunciation as acknowledged, on the pump or by a phone." alt="" coords="233,14,457,42"/>
+<area shape="rect" id="Node000002" href="$classInsulinDeliveryDevice.html#ac8f64240c81ab3cc1528b9986ea5e858" title="Handle an alarm acknowledged on the pump or by a phone." alt="" coords="5,5,185,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="214,28,185,30,185,25,220,27"/>
+</map>

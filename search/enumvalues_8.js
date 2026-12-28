@@ -1,4 +1,14 @@
 var searchData=
 [
-  ['known_5fphone_0',['KNOWN_PHONE',['../namespaceble__pairing__policy.html#af644d9f6784dddc4f479637696feb037ab952d5d3ce1be5b6e0bc3275d6a98a65',1,'ble_pairing_policy']]]
+  ['idle_0',['IDLE',['../SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aaaa5daf7f2ebbba4975d61dab1c40188c7',1,'SafetyTypes.h']]],
+  ['idle_1',['Idle',['../classMotor.html#a21eb0295fa95c878c096d3ce65664acdae599161956d626eda4cb0a5ffb85271c',1,'Motor']]],
+  ['info_2',['INFO',['../AlarmPolicy_8h.html#a24a5a8f2c4cbaece9d3adc38f8e09153a551b723eafd6a31d444fcb2f5920fbd3',1,'AlarmPolicy.h']]],
+  ['infusion_5fset_5fdetached_3',['INFUSION_SET_DETACHED',['../IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6a808343fbda8da0786aff472b88ff6411',1,'IdsEnums.h']]],
+  ['infusion_5fset_5fincomplete_4',['INFUSION_SET_INCOMPLETE',['../IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6ad645791a2b4dbadbf330055e55d272e4',1,'IdsEnums.h']]],
+  ['insufficient_5freservoir_5',['INSUFFICIENT_RESERVOIR',['../SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba2cb53217bd30824159ae812becc6b535',1,'SafetyTypes.h']]],
+  ['insufficient_5fsensor_5fspan_6',['INSUFFICIENT_SENSOR_SPAN',['../namespacePosSensorMath.html#afb910d62bbc23851fd4549ef989539adadb23fe23e3e7eb87256f2d00c61c2862',1,'PosSensorMath']]],
+  ['insulin_5fresistant_7',['INSULIN_RESISTANT',['../SafetyTypes_8h.html#ac74ffe62dbf3dadeb865c401d6d3532cabc1ee55ef720f49e433d3499d231c3bc',1,'SafetyTypes.h']]],
+  ['invalid_5finput_8',['INVALID_INPUT',['../namespacePosSensorMath.html#afb910d62bbc23851fd4549ef989539adac063281d4adc16ebccfec66aa885b4dd',1,'PosSensorMath::INVALID_INPUT'],['../SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817bac063281d4adc16ebccfec66aa885b4dd',1,'INVALID_INPUT:&#160;SafetyTypes.h']]],
+  ['invalid_5foperand_9',['INVALID_OPERAND',['../IdsEnums_8h.html#af6ed55dcfbb667aca1e8cf46ce8308c3a6bf179afa8f7fba18cf39bc0ca6fe043',1,'IdsEnums.h']]],
+  ['invalid_5ftime_10',['INVALID_TIME',['../namespacebt__cts.html#a2a6907802df868f9d8e6e7fb7952ae42a6be3f973e3405e8720ed050a3e52a482',1,'bt_cts']]]
 ];

@@ -1,5 +1,6 @@
 var pump_8py =
 [
+    [ "pump.PrivateLink", "classpump_1_1PrivateLink.html", "classpump_1_1PrivateLink" ],
     [ "pump.PumpController", "classpump_1_1PumpController.html", "classpump_1_1PumpController" ],
     [ "pump.Pump", "classpump_1_1Pump.html", "classpump_1_1Pump" ],
     [ "pump.VirtualPump", "classpump_1_1VirtualPump.html", "classpump_1_1VirtualPump" ],

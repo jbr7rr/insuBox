@@ -1,5 +1,9 @@
 var namespaces_dup =
 [
+    [ "annunciation_policy", "namespaceannunciation__policy.html", [
+      [ "clearsOnAcknowledge", "namespaceannunciation__policy.html#abe55a0cc1466d4b71836844563a2bb10", null ],
+      [ "priority", "namespaceannunciation__policy.html#afc0c3cd4434341090572bdf125471845", null ]
+    ] ],
     [ "ble_pairing_policy", "namespaceble__pairing__policy.html", [
       [ "AdvertisingMode", "namespaceble__pairing__policy.html#af644d9f6784dddc4f479637696feb037", [
         [ "OFF", "namespaceble__pairing__policy.html#af644d9f6784dddc4f479637696feb037a88559a0cfd8250c9d65970cc145c92d4", null ],
@@ -10,6 +14,9 @@ var namespaces_dup =
       [ "mayConnect", "namespaceble__pairing__policy.html#a74a9da08408a10518cc7d389fb0c5bfe", null ],
       [ "mayPair", "namespaceble__pairing__policy.html#ac10a7896b96734652d3a01049a90f08f", null ],
       [ "shouldRequestSecurity", "namespaceble__pairing__policy.html#a02c6a534769613c22cb6029c331789f3", null ]
+    ] ],
+    [ "bt_bas", "namespacebt__bas.html", [
+      [ "update", "namespacebt__bas.html#a7ab80e3d538cba6e0d1ada56f982507b", null ]
     ] ],
     [ "bt_cts", "namespacebt__cts.html", [
       [ "CurrentTimeValue", "namespacebt__cts.html#a759c3ea144bdcd1e407d8aba4bb214bd", null ],
@@ -48,6 +55,13 @@ var namespaces_dup =
       [ "BOLUS", "namespaceDailyTotalCode.html#a08ddae333110ccda5afca94b5064e5f0", null ],
       [ "TOTAL", "namespaceDailyTotalCode.html#ae59a7d2adcd60fa1154d969c3a8db7b8", null ]
     ] ],
+    [ "device_identity", "namespacedevice__identity.html", [
+      [ "publish", "namespacedevice__identity.html#a00f109459f3bebe46a7765a3fd962ffe", null ],
+      [ "serialNumber", "namespacedevice__identity.html#aa6427b56cfc5d8057fa97355388f7b67", null ],
+      [ "systemIdentifier", "namespacedevice__identity.html#a52c3981c895385202495cfb5ea15fb9a", null ],
+      [ "MAX_ID_LENGTH", "namespacedevice__identity.html#a136176f43a5fc4559b82287a7ec4f3f5", null ],
+      [ "SERIAL_LENGTH", "namespacedevice__identity.html#a5cb0e3cbf84eb01ae6534d95902a01e4", null ]
+    ] ],
     [ "FaultLockoutFlags", "namespaceFaultLockoutFlags.html", [
       [ "HARDWARE", "namespaceFaultLockoutFlags.html#a8dc556db7d4824d56b3bf8a24a310bd7", null ],
       [ "NONE", "namespaceFaultLockoutFlags.html#a5954b28e3291fddda5bc207cadb2fc18", null ],
@@ -68,7 +82,7 @@ var namespaces_dup =
     [ "steps", "namespacesteps.html", [
       [ "find_pump", "namespacesteps.html#a9cf0ec172f899b837ddaa1edb2e17895", null ],
       [ "pair", "namespacesteps.html#af6c6fef0547598e9b244bb25920fc330", null ],
-      [ "reconnect", "namespacesteps.html#a933d62694f8d6883406f21b388e87961", null ]
+      [ "reconnect", "namespacesteps.html#adb6e7c1e491809832b85bcfaf2520fdf", null ]
     ] ],
     [ "test_pairing", "namespacetest__pairing.html", [
       [ "test_advertising_is_not_restarted_while_waiting", "namespacetest__pairing.html#ad52332af96e6dfddf904a013cad77dba", null ],
@@ -85,6 +99,7 @@ var namespaces_dup =
       [ "test_phone_that_forgot_the_pump_can_pair_again", "namespacetest__pairing.html#a03e82b5008883aae21ee2e19e733c1e5", null ],
       [ "test_phone_with_rotating_address_reconnects", "namespacetest__pairing.html#a759c401f2bf37d1113e9efefd9ae97b6", null ],
       [ "test_pump_asks_its_known_phone_to_encrypt", "namespacetest__pairing.html#aea938cf87cd0278453f477ff33204d04", null ],
+      [ "test_pump_hides_its_fixed_address", "namespacetest__pairing.html#a9700d43ccb0fe3ce1493c7fd337700c0", null ],
       [ "test_pump_leaves_pairing_to_a_new_phone", "namespacetest__pairing.html#ae2c610f89e386d35e6cb836dafbf31e3", null ],
       [ "test_pump_leaves_pairing_to_a_phone_that_forgot_it", "namespacetest__pairing.html#a0b6d2ec854de12499c33bca9b099929c", null ],
       [ "test_pump_without_a_phone_is_silent", "namespacetest__pairing.html#a4ff7635fcb3afcb9737f729e9faa62ba", null ],
@@ -96,6 +111,40 @@ var namespaces_dup =
       [ "REQUEST_WAIT_SEC", "namespacetest__pairing.html#aceb60028b2058965dcdaf7805295b3ab", null ],
       [ "UNSECURED_SEC", "namespacetest__pairing.html#a699424a141aa0508d96c2654ecd76b3b", null ],
       [ "WINDOW_SEC", "namespacetest__pairing.html#a2d0ce5c59d344123b63635649c507a18", null ]
+    ] ],
+    [ "test_status", "namespacetest__status.html", [
+      [ "alarm_id", "namespacetest__status.html#a47cc0644a199e4ef0be7811c162bb94b", null ],
+      [ "alarm_type", "namespacetest__status.html#a6b0f56f03ac3f51ec4a6c5f3a70da86b", null ],
+      [ "ask", "namespacetest__status.html#a1fe7629a882e06a1d948a71ac37b6fdf", null ],
+      [ "clear_alarms", "namespacetest__status.html#a68d33b473a82e38259dac28dab225188", null ],
+      [ "next_value", "namespacetest__status.html#a53d7bdfd0ea56fd02e8e1c9985c18edf", null ],
+      [ "raise_alarm", "namespacetest__status.html#a6819453ebe881399dea870447b82efef", null ],
+      [ "read_alarm_type", "namespacetest__status.html#aefbd598a30e7c62bc90d773defc3ac8e", null ],
+      [ "set_battery", "namespacetest__status.html#ae60fcb334230ec7502597b76fe60c5ab", null ],
+      [ "test_alarm_ids_are_not_reused_after_a_restart", "namespacetest__status.html#ac7bef5419786fb918af8c23cdad9ebac", null ],
+      [ "test_alarms_come_most_serious_first", "namespacetest__status.html#a4e3c2d69c9e6d090dc08eb50eca98dd2", null ],
+      [ "test_battery_change_is_sent_after_reconnecting", "namespacetest__status.html#af1cec1af9a150522cf20af2382371d95", null ],
+      [ "test_battery_level", "namespacetest__status.html#a1ea83155e4990b122feb0d6139db09bb", null ],
+      [ "test_changes_are_kept_until_the_phone_resets_them", "namespacetest__status.html#a473dfc2b39d71de0e11915e86a72160b", null ],
+      [ "test_device_information", "namespacetest__status.html#ab197fd5b944b36d1295f780ecfaada9d", null ],
+      [ "test_features", "namespacetest__status.html#a1d0cf06c2e14bc7c7e0e2a5224431d72", null ],
+      [ "test_reading_needs_a_paired_phone", "namespacetest__status.html#aa0471271ff81d6f3d501f27a6d64389a", null ],
+      [ "test_requests_the_pump_cannot_answer", "namespacetest__status.html#a7f73f84ca9244857211604b7c596cac1", null ],
+      [ "test_status_follows_what_blocks_delivery", "namespacetest__status.html#a49290b96220c7f8ed7b5541bc6a13c29", null ],
+      [ "wait_until", "namespacetest__status.html#aea668b47267d2d3cd1ed5955b444ca64", null ],
+      [ "ACTIVE_BASAL", "namespacetest__status.html#a5732500872b1a9f475846e6366532c5d", null ],
+      [ "ACTIVE_BOLUS_IDS", "namespacetest__status.html#a16370dd50742e677b06a667b8271d640", null ],
+      [ "BATTERY_LOW", "namespacetest__status.html#a3c5b2cb1d6c7aebe4d922b875cd3ac6f", null ],
+      [ "CCCD_IMPROPERLY_CONFIGURED", "namespacetest__status.html#ae65d6ad5b5f100f5151b9d28ebc13a97", null ],
+      [ "DAILY_TOTAL", "namespacetest__status.html#addaa8e80e47c8d20973a1411eafdb650", null ],
+      [ "NO_ALARM", "namespacetest__status.html#a7dfe9b87b1cdead839e5a56780e6e4b8", null ],
+      [ "OCCLUSION", "namespacetest__status.html#afe6d57988a594f06f515e8abbd7a8712", null ],
+      [ "pytestmark", "namespacetest__status.html#abd2b3bd6beb709b6f1dab02c54b51c31", null ],
+      [ "RESET_DONE", "namespacetest__status.html#a23d4379d3ca3d43b2bdfd840c8aacd0e", null ],
+      [ "RESET_STATUS", "namespacetest__status.html#a2561d7b4952003b285426b9222a0f7f2", null ],
+      [ "RUN", "namespacetest__status.html#acbd1e00589710d360d86120a6db3ffe7", null ],
+      [ "STOP", "namespacetest__status.html#a6fab214ce02be99cc4623feafa8f1686", null ],
+      [ "TBR_OVER", "namespacetest__status.html#a8e2a7fadba8d71d4748b0f2b846d58fa", null ]
     ] ],
     [ "test_time", "namespacetest__time.html", [
       [ "as_current_time", "namespacetest__time.html#a0d4e4be77cc96ac059a07e37e4215bce", null ],

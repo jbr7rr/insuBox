@@ -1,0 +1,5 @@
+<map id="IdsReadModel::onTherapySnapshot" name="IdsReadModel::onTherapySnapshot">
+<area shape="rect" id="Node000001" title="Take over the therapy state, including anything that blocks delivery." alt="" coords="218,14,468,42"/>
+<area shape="rect" id="Node000002" href="$classInsulinDeliveryDevice.html#a0fa5654a129e17dc23b3c8528c9aeadb" title="Handle a new therapy state, including basal rates and anything that blocks delivery." alt="" coords="5,5,170,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="199,28,170,30,170,25,204,27"/>
+</map>

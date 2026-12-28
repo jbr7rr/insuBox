@@ -1,0 +1,15 @@
+<map id="lib/control/bt_ids/AnnunciationIds.cpp" name="lib/control/bt_ids/AnnunciationIds.cpp">
+<area shape="rect" id="Node000001" title=" " alt="" coords="268,5,424,50"/>
+<area shape="rect" id="Node000002" href="$AnnunciationIds_8h.html" title=" " alt="" coords="5,98,143,126"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="272,53,133,96,131,91,275,48"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="167,98,229,126"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="309,49,236,92,234,88,304,52"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="253,98,439,126"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="348,48,348,84,344,81,344,53"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="463,98,653,126"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="403,48,513,92,507,92,402,53"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="677,98,831,126"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="425,42,676,94,671,95,424,47"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="41,174,107,201"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="76,124,77,159,71,157,72,128"/>
+</map>

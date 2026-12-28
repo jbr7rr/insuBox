@@ -1,9 +1,0 @@
-<map id="HmiState::updateAnnunciation" name="HmiState::updateAnnunciation">
-<area shape="rect" id="Node000001" title="Record or clear an active annunciation in the fixed&#45;size list." alt="" coords="315,57,535,85"/>
-<area shape="rect" id="Node000002" href="$structHmiState.html#a759153607415d72a222ab7851b46393b" title="Acknowledge an active annunciation on the HMI (clearing one&#45;shot notices, silencing persistent faults..." alt="" coords="5,5,267,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="327,55,217,36,217,31,332,53"/>
-<area shape="rect" id="Node000003" href="$structHmiState.html#a0f77d5818febda1ef93c7564d5304a9a" title="Clear condition&#45;based annunciations whose underlying pump state has recovered." alt="" coords="26,57,246,85"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="296,72,247,74,246,69,302,71"/>
-<area shape="rect" id="Node000004" href="$tst__SafetyUxVfb_8cpp.html#ad3983c076b6bd5b9666de5475bc6cf23" title=" " alt="" coords="109,109,163,137"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="330,91,163,121,162,116,327,86"/>
-</map>

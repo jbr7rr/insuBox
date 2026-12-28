@@ -1,0 +1,26 @@
+<map id="AnnunciationIds::reserve" name="AnnunciationIds::reserve">
+<area shape="rect" id="Node000001" title="Reserve the next block when the current one is almost used up." alt="" coords="453,308,635,336"/>
+<area shape="rect" id="Node000002" href="$classAnnunciationIds.html#a9344aeb922e910017e046274cf3c0aba" title="Load the first free ID and reserve the first block. Call once, after the settings are loaded." alt="" coords="242,252,405,280"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="469,304,381,283,381,278,475,303"/>
+<area shape="rect" id="Node000005" href="$tst__AnnunciationIds_8cpp.html#a34dbaa1d132650afedb0629a037fbad5" title=" " alt="" coords="65,5,134,33"/>
+<area shape="poly" id="edge11_Node000001_Node000005" title=" " alt="" coords="516,297,462,247,385,180,293,109,243,77,193,48,163,36,135,28,133,23,165,31,195,43,246,72,296,105,389,175,466,243,521,297"/>
+<area shape="rect" id="Node000006" href="$tst__AnnunciationIds_8cpp.html#a58681ee427b0152a0ce20d4b8455a207" title=" " alt="" coords="65,385,134,413"/>
+<area shape="poly" id="edge12_Node000001_Node000006" title=" " alt="" coords="446,342,135,396,134,391,445,336"/>
+<area shape="rect" id="Node000010" href="$tst__AnnunciationIds_8cpp.html#a567a95f29106fbeb44f6f84e86b1024a" title=" " alt="" coords="65,437,134,465"/>
+<area shape="poly" id="edge13_Node000001_Node000010" title=" " alt="" coords="501,342,406,382,255,422,135,448,134,442,254,417,404,377,496,343"/>
+<area shape="rect" id="Node000003" href="$classInsulinDeliveryDevice.html#a2d40d7c887012605a98ed6baee2824c9" title="Initialize the insulin delivery device and register its GATT service." alt="" coords="17,213,182,258"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="224,254,183,249,181,244,229,251"/>
+<area shape="rect" id="Node000004" href="$classpump_1_1VirtualPump.html#af531216ae73ea80ab060fdf5183a3723" title=" " alt="" coords="5,281,194,309"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="224,280,195,285,193,280,229,277"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="304,239,239,124,192,48,164,33,135,25,133,20,166,28,195,44,244,122,309,238"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="300,289,254,335,195,375,165,387,135,396,133,391,163,382,192,370,250,331,296,292"/>
+<area shape="rect" id="Node000007" href="$tst__AnnunciationIds_8cpp.html#aa4d8cc5b1734949852e43d381b2fd99c" title=" " alt="" coords="65,333,134,361"/>
+<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="275,288,195,323,135,341,133,336,193,318,280,285"/>
+<area shape="rect" id="Node000008" href="$tst__AnnunciationIds_8cpp.html#aaa09e7c49f773eafa1135ad0ca330306" title=" " alt="" coords="65,57,134,85"/>
+<area shape="poly" id="edge7_Node000002_Node000008" title=" " alt="" coords="306,239,262,169,230,132,192,100,163,86,135,78,133,73,165,81,195,96,233,128,266,166,311,238"/>
+<area shape="rect" id="Node000009" href="$tst__AnnunciationIds_8cpp.html#aa73e2970aa977e93cac9177f97d2cd8c" title=" " alt="" coords="65,109,134,137"/>
+<area shape="poly" id="edge8_Node000002_Node000009" title=" " alt="" coords="297,240,252,196,223,172,192,152,163,140,135,131,133,126,165,135,195,147,227,168,256,192,303,240"/>
+<area shape="poly" id="edge9_Node000002_Node000010" title=" " alt="" coords="309,292,264,361,232,396,195,427,165,441,135,449,134,444,163,436,192,422,228,393,260,358,305,295"/>
+<area shape="rect" id="Node000011" href="$tst__AnnunciationIds_8cpp.html#aabe82af1e9076e15792cb847a4157365" title=" " alt="" coords="65,161,134,189"/>
+<area shape="poly" id="edge10_Node000002_Node000011" title=" " alt="" coords="282,245,240,224,193,203,135,185,133,180,195,198,243,219,287,243"/>
+</map>

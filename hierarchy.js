@@ -1,5 +1,8 @@
 var hierarchy =
 [
+    [ "ActiveAnnunciations", "structActiveAnnunciations.html", [
+      [ "HmiState", "structHmiState.html", null ]
+    ] ],
     [ "AidDisplayState", "structAidDisplayState.html", null ],
     [ "AlarmAcknowledge", "structAlarmAcknowledge.html", null ],
     [ "AlarmAudioAction", "structAlarmAudioAction.html", null ],
@@ -8,6 +11,7 @@ var hierarchy =
     [ "hmi_ui::AlarmOverlay", "classhmi__ui_1_1AlarmOverlay.html", null ],
     [ "hmi_ui::AlarmOverlayCallbacks", "structhmi__ui_1_1AlarmOverlayCallbacks.html", null ],
     [ "hmi_ui::AlarmOverlayContent", "structhmi__ui_1_1AlarmOverlayContent.html", null ],
+    [ "AnnunciationIds", "classAnnunciationIds.html", null ],
     [ "BasalBucket", "structBasalBucket.html", null ],
     [ "hmi_ui::BasalEditorCallbacks", "structhmi__ui_1_1BasalEditorCallbacks.html", null ],
     [ "hmi_ui::BasalEditorScreen", "classhmi__ui_1_1BasalEditorScreen.html", null ],
@@ -57,13 +61,13 @@ var hierarchy =
     [ "EventDispatcher", "classEventDispatcher.html", null ],
     [ "EventID&lt; T &gt;", "structEventID.html", null ],
     [ "FakeMotorEventLog", "classFakeMotorEventLog.html", null ],
+    [ "FakeSettings", "structFakeSettings.html", null ],
     [ "Drv8426eDriver::FaultCallback", "structDrv8426eDriver_1_1FaultCallback.html", null ],
     [ "Drv8428Driver::FaultCallback", "structDrv8428Driver_1_1FaultCallback.html", null ],
     [ "gpio_callback", "structgpio__callback.html", null ],
     [ "gpio_dt_spec", "structgpio__dt__spec.html", null ],
     [ "phone.HciAdapters", "classphone_1_1HciAdapters.html", null ],
     [ "HmiAudioRequest", "structHmiAudioRequest.html", null ],
-    [ "HmiState", "structHmiState.html", null ],
     [ "hmi_ui::HoldConfirmCallbacks", "structhmi__ui_1_1HoldConfirmCallbacks.html", null ],
     [ "hmi_ui::HoldConfirmConfig", "structhmi__ui_1_1HoldConfirmConfig.html", null ],
     [ "hmi_ui::HoldConfirmScreen", "classhmi__ui_1_1HoldConfirmScreen.html", null ],
@@ -75,9 +79,8 @@ var hierarchy =
       [ "FakeClock", "classFakeClock.html", null ],
       [ "SystemClock", "classSystemClock.html", null ]
     ] ],
-    [ "InsulinDeliveryDevice::IddAnnunciationChar", "structInsulinDeliveryDevice_1_1IddAnnunciationChar.html", null ],
-    [ "InsulinDeliveryDevice::IddStatusChangedChar", "structInsulinDeliveryDevice_1_1IddStatusChangedChar.html", null ],
-    [ "InsulinDeliveryDevice::IddStatusChar", "structInsulinDeliveryDevice_1_1IddStatusChar.html", null ],
+    [ "IdsPacket", "structIdsPacket.html", null ],
+    [ "IdsReadModel", "classIdsReadModel.html", null ],
     [ "IHmiCallback", "classIHmiCallback.html", [
       [ "HmiService", "classHmiService.html", null ]
     ] ],
@@ -86,7 +89,9 @@ var hierarchy =
       [ "VirtualHmiDevice", "classVirtualHmiDevice.html", null ]
     ] ],
     [ "IInsulinDeliveryDevice", "classIInsulinDeliveryDevice.html", [
-      [ "InsulinDeliveryDevice", "classInsulinDeliveryDevice.html", null ]
+      [ "InsulinDeliveryDevice", "classInsulinDeliveryDevice.html", [
+        [ "TestDevice", "classTestDevice.html", null ]
+      ] ]
     ] ],
     [ "IInsulinDeliveryDeviceCallback", "classIInsulinDeliveryDeviceCallback.html", [
       [ "InsulinDeliveryDevice", "classInsulinDeliveryDevice.html", null ]
@@ -128,6 +133,9 @@ var hierarchy =
       [ "NvsStorage", "classNvsStorage.html", null ]
     ] ],
     [ "LedgerLogEntry", "structLedgerLogEntry.html", null ],
+    [ "LocalLink", null, [
+      [ "pump.PrivateLink", "classpump_1_1PrivateLink.html", null ]
+    ] ],
     [ "utils::lock_guard&lt; Mutex &gt;", "classutils_1_1lock__guard.html", null ],
     [ "DeliveryLedger::LogPageMeta", "structDeliveryLedger_1_1LogPageMeta.html", null ],
     [ "utils::mutex::m_mutex", "structutils_1_1mutex_1_1m__mutex.html", null ],
@@ -194,8 +202,11 @@ var hierarchy =
     [ "TempBasalRate", "structTempBasalRate.html", null ],
     [ "TempBasalRequest", "structTempBasalRequest.html", null ],
     [ "testing::Test", null, [
+      [ "AnnunciationIdsTest", "classAnnunciationIdsTest.html", null ],
       [ "EventDispatcherTest", "classEventDispatcherTest.html", null ],
       [ "HmiServiceTest", "classHmiServiceTest.html", null ],
+      [ "IdsReadModelTest", "classIdsReadModelTest.html", null ],
+      [ "InsulinDeliveryDeviceTest", "classInsulinDeliveryDeviceTest.html", null ],
       [ "MainScreenVfbTest", "classMainScreenVfbTest.html", null ],
       [ "ShellServiceTest", "classShellServiceTest.html", null ]
     ] ],

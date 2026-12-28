@@ -17,10 +17,13 @@ var searchData=
   ['reservoir_5fempty_14',['RESERVOIR_EMPTY',['../namespaceFaultLockoutFlags.html#a5b071342a30fddf7425403aed18c3cca',1,'FaultLockoutFlags']]],
   ['reservoirattached_15',['reservoirAttached',['../structPlungerState.html#a217811f6967eff24d4bfb26552d2730d',1,'PlungerState::reservoirAttached'],['../structPumpStatus.html#ad4f63bd838cc3b8127b6f7803fc76906',1,'PumpStatus::reservoirAttached'],['../structPumpTherapySnapshot.html#aabb6dedbf48c18860d6f706bebba2a78',1,'PumpTherapySnapshot::reservoirAttached']]],
   ['reservoirknown_16',['reservoirKnown',['../structPlungerState.html#a5948341da52767c71a9284539cfb030e',1,'PlungerState']]],
-  ['reservoirlevel_17',['reservoirLevel',['../structInsulinDeliveryDevice_1_1IddStatusChar.html#a5c4fc4cf8b09b68c4fe0871ba9da290d',1,'InsulinDeliveryDevice::IddStatusChar::reservoirLevel'],['../structPumpStatus.html#a5c4f572e4532425ea09c5e856ddff4c2',1,'PumpStatus::reservoirLevel']]],
+  ['reservoirlevel_17',['reservoirLevel',['../structPumpStatus.html#a5c4f572e4532425ea09c5e856ddff4c2',1,'PumpStatus']]],
   ['reservoirlevelknown_18',['reservoirLevelKnown',['../structPumpTherapySnapshot.html#a0a413f4dca4972d8adf983432b1b5e7f',1,'PumpTherapySnapshot']]],
   ['reservoirlevelunits_19',['reservoirLevelUnits',['../structPumpTherapySnapshot.html#a15b2a4905318d48fae5284a0c05bcf96',1,'PumpTherapySnapshot']]],
   ['reservoirunits_20',['reservoirUnits',['../structPlungerState.html#aaa42821261ec7e87f610be1adf15c553',1,'PlungerState']]],
-  ['retractcompleted_21',['retractCompleted',['../structPumpStatus.html#a23609105e0a2259d8594c46f3b2f73fd',1,'PumpStatus']]],
-  ['running_22',['running',['../structFakeStepTimer_1_1State.html#a5fb8e9087265dec55fbafc175c78fe7e',1,'FakeStepTimer::State']]]
+  ['reset_5fdone_21',['RESET_DONE',['../namespacetest__status.html#a23d4379d3ca3d43b2bdfd840c8aacd0e',1,'test_status']]],
+  ['reset_5fstatus_22',['RESET_STATUS',['../namespacetest__status.html#a2561d7b4952003b285426b9222a0f7f2',1,'test_status']]],
+  ['retractcompleted_23',['retractCompleted',['../structPumpStatus.html#a23609105e0a2259d8594c46f3b2f73fd',1,'PumpStatus']]],
+  ['run_24',['RUN',['../namespacetest__status.html#acbd1e00589710d360d86120a6db3ffe7',1,'test_status']]],
+  ['running_25',['running',['../structFakeStepTimer_1_1State.html#a5fb8e9087265dec55fbafc175c78fe7e',1,'FakeStepTimer::State']]]
 ];

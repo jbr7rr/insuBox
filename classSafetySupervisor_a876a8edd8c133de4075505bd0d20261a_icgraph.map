@@ -1,7 +1,9 @@
 <map id="SafetySupervisor::evaluateBolus" name="SafetySupervisor::evaluateBolus">
-<area shape="rect" id="Node000001" title="Evaluate whether a user or AID bolus request is safe to execute." alt="" coords="122,24,319,68"/>
+<area shape="rect" id="Node000001" title="Evaluate whether a user or AID bolus request is safe to execute." alt="" coords="122,49,319,94"/>
 <area shape="rect" id="Node000002" href="$tst__SafetySupervisor_8cpp.html#a09bdfc006ed63565ecd873b10673e2dd" title=" " alt="" coords="5,5,74,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="104,30,75,27,74,22,109,28"/>
-<area shape="rect" id="Node000003" href="$tst__SafetySupervisor_8cpp.html#ae2ae3f3c2d4f44778d5041162eef3b27" title=" " alt="" coords="5,57,74,85"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="103,63,75,69,74,64,108,61"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="124,45,74,32,74,26,128,43"/>
+<area shape="rect" id="Node000003" href="$tst__SafetySupervisor_8cpp.html#a40321b6d24973370c8075814e5b33a2c" title=" " alt="" coords="5,57,74,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="104,73,75,74,74,69,108,70"/>
+<area shape="rect" id="Node000004" href="$tst__SafetySupervisor_8cpp.html#ae2ae3f3c2d4f44778d5041162eef3b27" title=" " alt="" coords="5,109,74,137"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="124,99,75,116,73,111,129,97"/>
 </map>

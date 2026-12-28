@@ -1,0 +1,13 @@
+<map id="device_identity::systemIdentifier" name="device_identity::systemIdentifier">
+<area shape="rect" id="Node000001" title="Make the 40&#45;bit manufacturer part of the System ID." alt="" coords="496,57,731,85"/>
+<area shape="rect" id="Node000002" href="$namespacedevice__identity.html#a00f109459f3bebe46a7765a3fd962ffe" title="Read the chip ID and hand both values to the Device Information Service." alt="" coords="273,5,448,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="525,54,432,36,432,31,530,53"/>
+<area shape="rect" id="Node000005" href="$tst__DeviceIdentity_8cpp.html#a073debe44930ad28e24b78b655bb6947" title=" " alt="" coords="334,57,387,85"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="478,71,388,74,387,69,483,71"/>
+<area shape="rect" id="Node000006" href="$tst__DeviceIdentity_8cpp.html#a12bdbb8dcd1e651690acae2ba32e384c" title=" " alt="" coords="334,109,387,137"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="530,89,388,120,387,115,525,89"/>
+<area shape="rect" id="Node000003" href="$classBLEComm.html#a61c5b252f1f8a5a33ba7eba5a33b9cd2" title="Initialize the Zephyr BLE stack, register callbacks, and start advertising." alt="" coords="108,5,225,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="255,20,226,22,225,17,260,18"/>
+<area shape="rect" id="Node000004" href="$app_2src_2main_8cpp.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="5,5,60,33"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="90,21,61,22,59,17,94,17"/>
+</map>

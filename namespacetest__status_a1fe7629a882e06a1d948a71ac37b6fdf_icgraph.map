@@ -1,0 +1,9 @@
+<map id="test_status.ask" name="test_status.ask">
+<area shape="rect" id="Node000001" title=" " alt="" coords="277,100,397,127"/>
+<area shape="rect" id="Node000002" href="$namespacetest__status.html#a473dfc2b39d71de0e11915e86a72160b" title=" " alt="" coords="19,5,215,67"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="278,95,206,70,207,65,284,93"/>
+<area shape="rect" id="Node000003" href="$namespacetest__status.html#a7f73f84ca9244857211604b7c596cac1" title=" " alt="" coords="18,91,216,136"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="258,114,217,116,216,111,264,113"/>
+<area shape="rect" id="Node000004" href="$namespacetest__status.html#a49290b96220c7f8ed7b5541bc6a13c29" title=" " alt="" coords="5,160,229,205"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="279,132,229,151,192,163,191,157,228,146,274,133"/>
+</map>

@@ -5,5 +5,6 @@ var dir_7027c30fd26e9385c7c184b608bef92f =
     [ "pump.py", "pump_8py.html", "pump_8py" ],
     [ "steps.py", "steps_8py.html", "steps_8py" ],
     [ "test_pairing.py", "test__pairing_8py.html", "test__pairing_8py" ],
+    [ "test_status.py", "test__status_8py.html", "test__status_8py" ],
     [ "test_time.py", "test__time_8py.html", "test__time_8py" ]
 ];

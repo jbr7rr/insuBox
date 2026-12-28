@@ -97,7 +97,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a557f263b1189bebe780e4374372b1e46" id="r_a557f263b1189bebe780e4374372b1e46"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a557f263b1189bebe780e4374372b1e46">__init__</a> (self, adapter, <a class="el" href="#a622689b0567b1812d3f28fd00ec2b4cc">address</a>=None, <a class="el" href="#aed69f41c09f6bb84de29b44d76eb7d15">private</a>=False)</td></tr>
 <tr class="memitem:a6111eaf94df4164541f5c99066717dbf" id="r_a6111eaf94df4164541f5c99066717dbf"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6111eaf94df4164541f5c99066717dbf">turn_on</a> (self)</td></tr>
 <tr class="memitem:aa00fa9ebb8bd4aaf9a783ed69a5107c3" id="r_aa00fa9ebb8bd4aaf9a783ed69a5107c3"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa00fa9ebb8bd4aaf9a783ed69a5107c3">turn_off</a> (self)</td></tr>
-<tr class="memitem:a0a88af307469bcef13654d9d04eca735" id="r_a0a88af307469bcef13654d9d04eca735"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0a88af307469bcef13654d9d04eca735">scan</a> (self, seconds, pump_address=None)</td></tr>
+<tr class="memitem:a8008a98d4f86a0819b7f45bbe22a912d" id="r_a8008a98d4f86a0819b7f45bbe22a912d"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8008a98d4f86a0819b7f45bbe22a912d">pump_identity</a> (self)</td></tr>
+<tr class="memitem:acef4bb0c1f0eeae9ba782616cbaeeab0" id="r_acef4bb0c1f0eeae9ba782616cbaeeab0"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acef4bb0c1f0eeae9ba782616cbaeeab0">scan</a> (self, seconds)</td></tr>
 <tr class="memitem:a5b526b5236177fcda7f7d3c0e6958389" id="r_a5b526b5236177fcda7f7d3c0e6958389"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5b526b5236177fcda7f7d3c0e6958389">connect</a> (self, pump_address, timeout=8)</td></tr>
 <tr class="memitem:a171736beef23b3953c399873f4c4036f" id="r_a171736beef23b3953c399873f4c4036f"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a171736beef23b3953c399873f4c4036f">disconnect</a> (self)</td></tr>
 <tr class="memitem:a243bb6f8d4e82166b40d1d65ac5d76b5" id="r_a243bb6f8d4e82166b40d1d65ac5d76b5"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a243bb6f8d4e82166b40d1d65ac5d76b5">connected</a> (self)</td></tr>
@@ -106,6 +107,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ab3bbbd8ecdf9a545ea6ea7c4639c2a96" id="r_ab3bbbd8ecdf9a545ea6ea7c4639c2a96"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab3bbbd8ecdf9a545ea6ea7c4639c2a96">encrypt</a> (self, timeout=8)</td></tr>
 <tr class="memitem:aaaeca50a9163c177f8d6f773267dfad8" id="r_aaaeca50a9163c177f8d6f773267dfad8"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaaeca50a9163c177f8d6f773267dfad8">characteristic</a> (self, uuid)</td></tr>
 <tr class="memitem:acb7e12e1981d8f20209d37603ecf3cd0" id="r_acb7e12e1981d8f20209d37603ecf3cd0"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acb7e12e1981d8f20209d37603ecf3cd0">read</a> (self, uuid)</td></tr>
+<tr class="memitem:a1fbe4fe7e61d8b04d34e2c53e81b50b8" id="r_a1fbe4fe7e61d8b04d34e2c53e81b50b8"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1fbe4fe7e61d8b04d34e2c53e81b50b8">subscribe</a> (self, uuid)</td></tr>
 <tr class="memitem:a6651854f0a609683f858e7a06168b185" id="r_a6651854f0a609683f858e7a06168b185"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6651854f0a609683f858e7a06168b185">write</a> (self, uuid, value)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
@@ -118,6 +120,11 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a4a8d329ba167dcd43cd03097d3bc704b" id="r_a4a8d329ba167dcd43cd03097d3bc704b"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4a8d329ba167dcd43cd03097d3bc704b">connection</a> = None</td></tr>
 <tr class="memitem:aed97288adf3628dda6f4f315348707aa" id="r_aed97288adf3628dda6f4f315348707aa"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aed97288adf3628dda6f4f315348707aa">security_requests</a> = 0</td></tr>
 <tr class="memitem:aeae3e5830e2cfe9ba8828481c13f6993" id="r_aeae3e5830e2cfe9ba8828481c13f6993"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aeae3e5830e2cfe9ba8828481c13f6993">connected</a></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
+Protected Member Functions</h2></td></tr>
+<tr class="memitem:a7a2cce275d0a0b91f5bcbbdc0a2b9ebc" id="r_a7a2cce275d0a0b91f5bcbbdc0a2b9ebc"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7a2cce275d0a0b91f5bcbbdc0a2b9ebc">_is_paired_pump</a> (self, <a class="el" href="#a622689b0567b1812d3f28fd00ec2b4cc">address</a>)</td></tr>
+<tr class="memitem:adad40082ff457477c3cea1cf62df597c" id="r_adad40082ff457477c3cea1cf62df597c"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adad40082ff457477c3cea1cf62df597c">_connect_once</a> (self, pump_address, timeout)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
@@ -158,6 +165,90 @@ Protected Attributes</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="adad40082ff457477c3cea1cf62df597c" name="adad40082ff457477c3cea1cf62df597c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adad40082ff457477c3cea1cf62df597c">&#9670;&#160;</a></span>_connect_once()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">phone.Phone._connect_once </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>pump_address</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>timeout</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<pre class="fragment">Returns False when the link was never established, which the controller reports a moment later.</pre> <div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classphone_1_1Phone_adad40082ff457477c3cea1cf62df597c_icgraph.png" border="0" usemap="#aclassphone_1_1Phone_adad40082ff457477c3cea1cf62df597c_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassphone_1_1Phone_adad40082ff457477c3cea1cf62df597c_icgraph" id="aclassphone_1_1Phone_adad40082ff457477c3cea1cf62df597c_icgraph">
+<area shape="rect" title=" " alt="" coords="214,5,419,33"/>
+<area shape="rect" href="classphone_1_1Phone.html#a5b526b5236177fcda7f7d3c0e6958389" title=" " alt="" coords="5,5,166,33"/>
+<area shape="poly" title=" " alt="" coords="196,28,166,30,166,25,201,28"/>
+<area shape="poly" title=" " alt="" coords="181,8,216,10,211,10,181,13"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="a7a2cce275d0a0b91f5bcbbdc0a2b9ebc" name="a7a2cce275d0a0b91f5bcbbdc0a2b9ebc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7a2cce275d0a0b91f5bcbbdc0a2b9ebc">&#9670;&#160;</a></span>_is_paired_pump()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">phone.Phone._is_paired_pump </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>address</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classphone_1_1Phone_a7a2cce275d0a0b91f5bcbbdc0a2b9ebc_icgraph.png" border="0" usemap="#aclassphone_1_1Phone_a7a2cce275d0a0b91f5bcbbdc0a2b9ebc_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassphone_1_1Phone_a7a2cce275d0a0b91f5bcbbdc0a2b9ebc_icgraph" id="aclassphone_1_1Phone_a7a2cce275d0a0b91f5bcbbdc0a2b9ebc_icgraph">
+<area shape="rect" title=" " alt="" coords="193,5,412,33"/>
+<area shape="rect" href="classphone_1_1Phone.html#acef4bb0c1f0eeae9ba782616cbaeeab0" title=" " alt="" coords="5,5,145,33"/>
+<area shape="poly" title=" " alt="" coords="175,19,145,22,145,17,180,19"/>
+</map>
+</div>
+
+</div>
+</div>
 <a id="aaaeca50a9163c177f8d6f773267dfad8" name="aaaeca50a9163c177f8d6f773267dfad8"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aaaeca50a9163c177f8d6f773267dfad8">&#9670;&#160;</a></span>characteristic()</h2>
 
@@ -181,11 +272,13 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classphone_1_1Phone_aaaeca50a9163c177f8d6f773267dfad8_icgraph.png" border="0" usemap="#aclassphone_1_1Phone_aaaeca50a9163c177f8d6f773267dfad8_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassphone_1_1Phone_aaaeca50a9163c177f8d6f773267dfad8_icgraph" id="aclassphone_1_1Phone_aaaeca50a9163c177f8d6f773267dfad8_icgraph">
-<area shape="rect" title=" " alt="" coords="196,32,393,60"/>
-<area shape="rect" href="classphone_1_1Phone.html#acb7e12e1981d8f20209d37603ecf3cd0" title=" " alt="" coords="7,5,146,33"/>
-<area shape="poly" title=" " alt="" coords="178,32,146,30,146,25,183,31"/>
-<area shape="rect" href="classphone_1_1Phone.html#a6651854f0a609683f858e7a06168b185" title=" " alt="" coords="5,57,148,85"/>
-<area shape="poly" title=" " alt="" coords="178,59,148,66,148,60,183,59"/>
+<area shape="rect" title=" " alt="" coords="225,57,422,85"/>
+<area shape="rect" href="classphone_1_1Phone.html#acb7e12e1981d8f20209d37603ecf3cd0" title=" " alt="" coords="22,5,160,33"/>
+<area shape="poly" title=" " alt="" coords="241,54,156,36,156,31,246,52"/>
+<area shape="rect" href="classphone_1_1Phone.html#a1fbe4fe7e61d8b04d34e2c53e81b50b8" title=" " alt="" coords="5,57,177,85"/>
+<area shape="poly" title=" " alt="" coords="207,72,178,74,177,69,212,71"/>
+<area shape="rect" href="classphone_1_1Phone.html#a6651854f0a609683f858e7a06168b185" title=" " alt="" coords="20,109,162,137"/>
+<area shape="poly" title=" " alt="" coords="246,89,157,111,156,106,240,89"/>
 </map>
 </div>
 
@@ -214,13 +307,15 @@ Here is the caller graph for this function:</div>
         </tr>
       </table>
 </div><div class="memdoc">
-<div class="dynheader">
+<pre class="fragment">Connect, and like a real phone try once more when the first packets got lost on air.</pre> <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classphone_1_1Phone_a5b526b5236177fcda7f7d3c0e6958389_icgraph.png" border="0" usemap="#aclassphone_1_1Phone_a5b526b5236177fcda7f7d3c0e6958389_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassphone_1_1Phone_a5b526b5236177fcda7f7d3c0e6958389_icgraph" id="aclassphone_1_1Phone_a5b526b5236177fcda7f7d3c0e6958389_icgraph">
-<area shape="rect" title=" " alt="" coords="5,29,166,57"/>
-<area shape="poly" title=" " alt="" coords="111,14,103,10,85,8,69,10,60,15,58,20,62,29,57,28,53,20,56,11,68,5,86,3,105,5,116,14"/>
+<area shape="rect" title=" " alt="" coords="259,5,419,33"/>
+<area shape="rect" href="classphone_1_1Phone.html#adad40082ff457477c3cea1cf62df597c" title=" " alt="" coords="5,5,211,33"/>
+<area shape="poly" title=" " alt="" coords="240,28,211,31,211,25,246,28"/>
+<area shape="poly" title=" " alt="" coords="226,8,261,10,256,11,227,13"/>
 </map>
 </div>
 
@@ -335,6 +430,23 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
+<a id="a8008a98d4f86a0819b7f45bbe22a912d" name="a8008a98d4f86a0819b7f45bbe22a912d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8008a98d4f86a0819b7f45bbe22a912d">&#9670;&#160;</a></span>pump_identity()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">phone.Phone.pump_identity </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<pre class="fragment">Fixed address of the paired pump. It is only exchanged during pairing, never advertised.</pre> 
+</div>
+</div>
 <a id="acb7e12e1981d8f20209d37603ecf3cd0" name="acb7e12e1981d8f20209d37603ecf3cd0"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#acb7e12e1981d8f20209d37603ecf3cd0">&#9670;&#160;</a></span>read()</h2>
 
@@ -356,8 +468,8 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
-<a id="a0a88af307469bcef13654d9d04eca735" name="a0a88af307469bcef13654d9d04eca735"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0a88af307469bcef13654d9d04eca735">&#9670;&#160;</a></span>scan()</h2>
+<a id="acef4bb0c1f0eeae9ba782616cbaeeab0" name="acef4bb0c1f0eeae9ba782616cbaeeab0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acef4bb0c1f0eeae9ba782616cbaeeab0">&#9670;&#160;</a></span>scan()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -370,16 +482,32 @@ Here is the caller graph for this function:</div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>seconds</em></span>, </td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>seconds</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<pre class="fragment">Return the advertisements seen from the pump, found by name or, once paired, by its identity key.</pre> 
+</div>
+</div>
+<a id="a1fbe4fe7e61d8b04d34e2c53e81b50b8" name="a1fbe4fe7e61d8b04d34e2c53e81b50b8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1fbe4fe7e61d8b04d34e2c53e81b50b8">&#9670;&#160;</a></span>subscribe()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">phone.Phone.subscribe </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>pump_address</em></span><span class="paramdefsep"> = </span><span class="paramdefval">None</span>&#160;)</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>uuid</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
-<pre class="fragment">Return the advertisements seen from the pump, found by name or by its known address.</pre> 
+<pre class="fragment">Switch on indications or notifications. Returns the characteristic and a queue with the values.</pre> 
 </div>
 </div>
 <a id="aa00fa9ebb8bd4aaf9a783ed69a5107c3" name="aa00fa9ebb8bd4aaf9a783ed69a5107c3"></a>
@@ -434,7 +562,20 @@ Here is the caller graph for this function:</div>
         </tr>
       </table>
 </div><div class="memdoc">
-<pre class="fragment">Wait until the pump closes the link. Returns False if it stays up.</pre> 
+<pre class="fragment">Wait until the pump closes the link. Returns False if it stays up.</pre> <div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classphone_1_1Phone_a196c91112eccb1739c150d90cd1ba4a0_icgraph.png" border="0" usemap="#aclassphone_1_1Phone_a196c91112eccb1739c150d90cd1ba4a0_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassphone_1_1Phone_a196c91112eccb1739c150d90cd1ba4a0_icgraph" id="aclassphone_1_1Phone_a196c91112eccb1739c150d90cd1ba4a0_icgraph">
+<area shape="rect" title=" " alt="" coords="467,5,697,33"/>
+<area shape="rect" href="classphone_1_1Phone.html#adad40082ff457477c3cea1cf62df597c" title=" " alt="" coords="214,5,419,33"/>
+<area shape="poly" title=" " alt="" coords="449,19,419,22,419,17,454,19"/>
+<area shape="rect" href="classphone_1_1Phone.html#a5b526b5236177fcda7f7d3c0e6958389" title=" " alt="" coords="5,5,166,33"/>
+<area shape="poly" title=" " alt="" coords="196,28,166,30,166,25,201,28"/>
+<area shape="poly" title=" " alt="" coords="181,8,216,10,211,10,181,13"/>
+</map>
+</div>
+
 </div>
 </div>
 <a id="a6651854f0a609683f858e7a06168b185" name="a6651854f0a609683f858e7a06168b185"></a>

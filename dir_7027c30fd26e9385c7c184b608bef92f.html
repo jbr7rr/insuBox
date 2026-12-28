@@ -108,6 +108,7 @@ Files</h2></td></tr>
 <tr class="memitem:pump_2Epy" id="r_pump_2Epy"><td class="memItemLeft" align="right" valign="top"><span class="icondoc"><div class="doc-icon"></div></span>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="pump_8py.html">pump.py</a></td></tr>
 <tr class="memitem:steps_2Epy" id="r_steps_2Epy"><td class="memItemLeft" align="right" valign="top"><span class="icondoc"><div class="doc-icon"></div></span>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="steps_8py.html">steps.py</a></td></tr>
 <tr class="memitem:test_5Fpairing_2Epy" id="r_test_5Fpairing_2Epy"><td class="memItemLeft" align="right" valign="top"><span class="icondoc"><div class="doc-icon"></div></span>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="test__pairing_8py.html">test_pairing.py</a></td></tr>
+<tr class="memitem:test_5Fstatus_2Epy" id="r_test_5Fstatus_2Epy"><td class="memItemLeft" align="right" valign="top"><span class="icondoc"><div class="doc-icon"></div></span>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="test__status_8py.html">test_status.py</a></td></tr>
 <tr class="memitem:test_5Ftime_2Epy" id="r_test_5Ftime_2Epy"><td class="memItemLeft" align="right" valign="top"><span class="icondoc"><div class="doc-icon"></div></span>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="test__time_8py.html">test_time.py</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
@@ -122,7 +123,7 @@ BLE End-to-End Tests</h1>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">Hardware  </td><td class="markdownTableBodyNone">InsuBox v0.2  </td><td class="markdownTableBodyNone">Devkit running Zephyr's <span class="tt">hci_uart</span>  </td><td class="markdownTableBodyNone">Bench  </td></tr>
 </table>
-<p>Tests marked <span class="tt">two_phones</span> need a second Bluetooth adapter on hardware: give <span class="tt">--phone-hci</span> twice. Tests marked <span class="tt">hardware_only</span> need something <span class="tt">native_sim</span> cannot do, such as setting the clock.</p>
+<p>Tests marked <span class="tt">two_phones</span> need a second Bluetooth adapter on hardware: give <span class="tt">--phone-hci</span> twice. Tests marked <span class="tt">hardware_only</span> need something <span class="tt">native_sim</span> cannot do, such as setting the clock. Tests marked <span class="tt">virtual_only</span> need the simulated pump or battery and never run on hardware.</p>
 <blockquote class="doxtable">
 <p><span class="tt">e2e.conf</span> shortens the pairing timeouts and enables the shell. Never use this build on a worn pump. </p>
 </blockquote>

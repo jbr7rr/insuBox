@@ -54,7 +54,9 @@ var NAVTREE =
         [ "Phone Access", "md_doc_2ble__interface__spec.html#phone-access", null ],
         [ "Bluetooth Device Profile", "md_doc_2ble__interface__spec.html#bluetooth-device-profile", null ]
       ] ],
-      [ "2. Insulin Delivery Service (IDS)", "md_doc_2ble__interface__spec.html#autotoc_md2-insulin-delivery-service-ids", null ],
+      [ "2. Insulin Delivery Service (IDS)", "md_doc_2ble__interface__spec.html#autotoc_md2-insulin-delivery-service-ids", [
+        [ "Status (available now)", "md_doc_2ble__interface__spec.html#status-available-now", null ]
+      ] ],
       [ "3. Device Information Service (DIS)", "md_doc_2ble__interface__spec.html#autotoc_md3-device-information-service-dis", null ],
       [ "4. Current Time Service (CTS)", "md_doc_2ble__interface__spec.html#autotoc_md4-current-time-service-cts", null ],
       [ "5. Battery Service (BAS)", "md_doc_2ble__interface__spec.html#autotoc_md5-battery-service-bas", null ],
@@ -145,22 +147,23 @@ var NAVTREE =
 
 var NAVTREEINDEX =
 [
-"AlarmAudioManager_8cpp.html",
-"MainScreen_8h_source.html",
-"bt__cts_8h.html#a004b31e09785cfe037f0012345d631d0",
-"classDrv8426eDriver.html#a6d7248cf97d504c5c995a9b63fd36a3c",
-"classInMemoryStorage.html#a45ac2dc8dade7c23bb977032b4e807d4",
-"classPumpService.html#ad16c509c77d8dd2ccb7695bbdd2fd6dea0c1982599f9fe8c9ef1cf0ee80263e3d",
-"classhmi__ui_1_1BasalEditorScreen.html#a346a28de0c4a88b5c7947c11cfa1bf86",
-"classhmi__ui_1_1MainScreen.html#a8cbdb9a580774371738f56eac02fd2c7",
-"classhmi__ui_1_1SettingsScreen.html#ad29065fda211bdb0d6d51ceeaa114511",
-"classpump_1_1PumpController.html",
-"globals_defs.html",
-"namespacetest__pairing.html#a0b6d2ec854de12499c33bca9b099929c",
-"structDrv8426eConfig.html#af4319a5e33c54f9e949216e6cce65464",
-"structSFloatTestParams.html",
-"tst__Buzzer_8cpp.html#a21397709652f941615d21a05eee6ae25",
-"tst__SafetyUxVfb_8cpp.html#a367251af6e24963ac53ade39dced6361"
+"ActiveAnnunciations_8h.html",
+"IdsEnums_8h.html#af6ed55dcfbb667aca1e8cf46ce8308c3ad0749aaba8b833466dfcbb0428e4f89c",
+"UiTheme_8h.html",
+"classDeliveryLedger.html#af6b63861b383b9d065b145ec7622ab3f",
+"classIPowerDevice.html#ac023fd59b7f2184657f05844ee13077b",
+"classPowerService.html#a2bb7582a0ff47b2a9ac0ae70c58757a0",
+"classhmi__test_1_1VfbEncoderHarness.html#a3fdb27ee1b94e093e07905ef2d9228fc",
+"classhmi__ui_1_1HoldConfirmScreen.html#a9c923f52784ac6a62d4e5791e92d5e05",
+"classhmi__ui_1_1SettingsScreen.html#a08cd92fdede2519d7ae8274c3bba1a21",
+"classphone_1_1Phone.html#a171736beef23b3953c399873f4c4036f",
+"dir_ddc9dcae817fb35eadc901aaf7e2e71b.html",
+"namespacePosSensorMath.html#afb910d62bbc23851fd4549ef989539ada0294d561d6a0e9f9f8162dab6d58a2cb",
+"pump_2fakeInclude_2zephyr_2drivers_2gpio_8h.html#a67dca34319b1f14eab4013d41a636492",
+"structHmiService_1_1PassKeyDisplayTask.html#a2cdff381002717fb14c1aedd1834f7c3",
+"structhmi__ui_1_1BasalEditorCallbacks.html#a7c89329d1deb937e3c4e7c80ee68fd69",
+"tst__HmiService_8cpp.html",
+"tst__ShellService_8cpp.html#aa59fe6cb2dc1072c7a4d6062a5263d20"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

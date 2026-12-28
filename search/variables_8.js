@@ -11,7 +11,7 @@ var searchData=
   ['hasbolusprogress_8',['hasBolusProgress',['../structHmiState.html#a8d94e09cca4efaf042fa184c367d4ff8',1,'HmiState']]],
   ['hasbondedphone_9',['hasBondedPhone',['../structBtPairingStateChanged.html#a5c2137cf9db9962450d1015a3328e08e',1,'BtPairingStateChanged']]],
   ['haslastbolus_10',['hasLastBolus',['../structHmiState.html#af7cc63e3ca240b466b5f40d83bfe3c5e',1,'HmiState']]],
-  ['haspumpstate_11',['hasPumpState',['../structHmiState.html#aa6521e0b24efadafaa04fce1e0ed2d7e',1,'HmiState']]],
+  ['haspumpstate_11',['hasPumpState',['../structActiveAnnunciations.html#a35690ce4202fa6a21384b790b6d95edb',1,'ActiveAnnunciations']]],
   ['hastherapysnapshot_12',['hasTherapySnapshot',['../structHmiState.html#a869502e59ecc0d9d012bb5804c018ff7',1,'HmiState']]],
   ['hmiaudio_13',['hmiAudio',['../structPumpService_1_1ServiceCommand.html#a8fb7e9516567be4712a274d8373fc3b8',1,'PumpService::ServiceCommand']]],
   ['hmichimesmuted_14',['hmiChimesMuted',['../structHmiState.html#accd581f62d3b6e1b1e0db847c12090d6',1,'HmiState']]],

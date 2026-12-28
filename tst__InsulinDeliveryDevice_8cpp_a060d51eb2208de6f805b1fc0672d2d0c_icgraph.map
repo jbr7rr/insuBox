@@ -1,0 +1,21 @@
+<map id="bt_conn_ref" name="bt_conn_ref">
+<area shape="rect" id="Node000001" title=" " alt="" coords="837,75,934,102"/>
+<area shape="rect" id="Node000002" href="$classBLEComm.html#a3b2fda19e53837569cf643e7a87747af" title=" " alt="" coords="544,5,789,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="840,67,788,48,744,36,745,31,790,43,845,68"/>
+<area shape="rect" id="Node000006" href="$classInsulinDeliveryDevice.html#a1b0fc6eacff20a5810be1947b0a331f8" title="Handle GATT write to the IDD Status Reader Control Point characteristic." alt="" coords="549,58,784,119"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="818,89,784,91,784,86,823,88"/>
+<area shape="rect" id="Node000007" href="$classBLEComm.html#a1b19ca8c460a83da424429d44b5cd698" title=" " alt="" coords="554,144,779,172"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="845,109,790,134,745,146,744,141,788,129,840,110"/>
+<area shape="rect" id="Node000003" href="$classBLEComm.html#a0e992073f3c387b2b0d184d1de1f4ca4" title=" " alt="" coords="332,5,483,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="526,20,484,22,483,17,531,19"/>
+<area shape="rect" id="Node000004" href="$classBLEComm.html#a61c5b252f1f8a5a33ba7eba5a33b9cd2" title="Initialize the Zephyr BLE stack, register callbacks, and start advertising." alt="" coords="131,5,248,33"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="315,20,249,22,248,17,320,18"/>
+<area shape="rect" id="Node000005" href="$app_2src_2main_8cpp.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="5,5,60,33"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="113,21,61,22,59,17,117,17"/>
+<area shape="rect" id="Node000008" href="$classBLEComm.html#ac24fc7fca967f275b390418bf2675e8b" title=" " alt="" coords="319,117,496,145"/>
+<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="536,145,497,143,497,138,542,145"/>
+<area shape="rect" id="Node000010" href="$classBLEComm.html#af50847fe35fba732aed2bfe79c9bc3a3" title="Initiate an outgoing BLE connection to a peer device." alt="" coords="334,169,481,197"/>
+<area shape="poly" id="edge9_Node000007_Node000010" title=" " alt="" coords="542,170,482,179,482,173,536,170"/>
+<area shape="rect" id="Node000009" href="$classBLEComm.html#a351a87dde4318148076d29c7786af120" title=" " alt="" coords="108,117,271,145"/>
+<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="301,132,272,134,271,129,306,131"/>
+</map>

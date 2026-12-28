@@ -6,6 +6,7 @@ var structPumpTherapySnapshot =
     [ "calibrated", "structPumpTherapySnapshot.html#a70bf4c808b69496ffc49746df57e7c16", null ],
     [ "clockJumpLatched", "structPumpTherapySnapshot.html#a24ebcf3dfa00016c0a75fdd994b24632", null ],
     [ "deliveredLastHourUnits", "structPumpTherapySnapshot.html#ada8ee59d1f524adb6d3041918acf6dbe", null ],
+    [ "deliveryReady", "structPumpTherapySnapshot.html#af9c195f3cbbb840ff232748c2dc0c592", null ],
     [ "effectiveBasalRateUph", "structPumpTherapySnapshot.html#a566f86478179dee8a9b7e0b28c684de0", null ],
     [ "faultLockout", "structPumpTherapySnapshot.html#a1c92f5cdc8e68d67790b96fb0ab67781", null ],
     [ "faultLockoutMask", "structPumpTherapySnapshot.html#a6be6bf20063065e22ba1352c6946ceb3", null ],

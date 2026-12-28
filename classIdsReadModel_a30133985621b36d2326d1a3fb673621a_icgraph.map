@@ -1,0 +1,5 @@
+<map id="IdsReadModel::statusChanged" name="IdsReadModel::statusChanged">
+<area shape="rect" id="Node000001" title="Encode IDD Status Changed (IDS 4.1)." alt="" coords="250,14,468,42"/>
+<area shape="rect" id="Node000002" href="$classInsulinDeliveryDevice.html#a8772582a3d7cd9a57eed798630ff76f4" title="Handle GATT read of the IDD Status Changed characteristic." alt="" coords="5,5,202,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="231,28,202,30,202,25,237,27"/>
+</map>

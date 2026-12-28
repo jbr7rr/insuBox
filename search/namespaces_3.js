@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['faultlockoutflags_0',['FaultLockoutFlags',['../namespaceFaultLockoutFlags.html',1,'']]]
+  ['dailytotalcode_0',['DailyTotalCode',['../namespaceDailyTotalCode.html',1,'']]],
+  ['device_5fidentity_1',['device_identity',['../namespacedevice__identity.html',1,'']]]
 ];

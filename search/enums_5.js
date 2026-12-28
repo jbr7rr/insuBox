@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['ledgereventtype_0',['LedgerEventType',['../DeliveryLedger_8h.html#a86e2dcc9f719cd1f254ea424b4c7a4bc',1,'DeliveryLedger.h']]],
-  ['limitfield_1',['LimitField',['../classhmi__ui_1_1SafetyLimitsScreen.html#a82c4624553fd8d091ab3385683133a4f',1,'hmi_ui::SafetyLimitsScreen']]]
+  ['iddfeatureflags_0',['IddFeatureFlags',['../IdsEnums_8h.html#a08a01d7ee9d84cdb157b940cb84d4ead',1,'IdsEnums.h']]]
 ];

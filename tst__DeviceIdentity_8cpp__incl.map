@@ -1,0 +1,15 @@
+<map id="tests/lib/ble/tst_DeviceIdentity.cpp" name="tests/lib/ble/tst_DeviceIdentity.cpp">
+<area shape="rect" id="Node000001" title=" " alt="" coords="173,5,344,50"/>
+<area shape="rect" id="Node000002" href="$DeviceIdentity_8h.html" title=" " alt="" coords="56,98,183,126"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="219,52,156,92,154,87,224,49"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="207,98,310,126"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="260,48,261,84,256,81,257,53"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="334,98,393,126"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="287,48,338,88,332,88,285,53"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="5,174,61,201"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="107,125,61,166,58,162,102,127"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="85,174,154,201"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="121,124,122,159,117,157,118,128"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="179,174,244,201"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="137,124,186,164,181,164,135,129"/>
+</map>

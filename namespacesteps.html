@@ -96,7 +96,7 @@ $(function(){initNavTree('namespacesteps.html','',''); });
 Functions</h2></td></tr>
 <tr class="memitem:a9cf0ec172f899b837ddaa1edb2e17895" id="r_a9cf0ec172f899b837ddaa1edb2e17895"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9cf0ec172f899b837ddaa1edb2e17895">find_pump</a> (<a class="el" href="namespacephone.html">phone</a>)</td></tr>
 <tr class="memitem:af6c6fef0547598e9b244bb25920fc330" id="r_af6c6fef0547598e9b244bb25920fc330"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af6c6fef0547598e9b244bb25920fc330">pair</a> (<a class="el" href="namespacepump.html">pump</a>, <a class="el" href="namespacephone.html">phone</a>)</td></tr>
-<tr class="memitem:a933d62694f8d6883406f21b388e87961" id="r_a933d62694f8d6883406f21b388e87961"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a933d62694f8d6883406f21b388e87961">reconnect</a> (<a class="el" href="namespacepump.html">pump</a>, <a class="el" href="namespacephone.html">phone</a>, address)</td></tr>
+<tr class="memitem:adb6e7c1e491809832b85bcfaf2520fdf" id="r_adb6e7c1e491809832b85bcfaf2520fdf"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adb6e7c1e491809832b85bcfaf2520fdf">reconnect</a> (<a class="el" href="namespacephone.html">phone</a>)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><pre class="fragment">Steps shared by the tests.</pre> </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
@@ -114,7 +114,7 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<pre class="fragment">Open pairing must make the pump visible by name. Returns its address.</pre> <div class="dynheader">
+<pre class="fragment">Look for the open pairing window or the paired pump. Returns the address it uses right now.</pre> <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="namespacesteps_a9cf0ec172f899b837ddaa1edb2e17895_icgraph.png" border="0" usemap="#anamespacesteps_a9cf0ec172f899b837ddaa1edb2e17895_icgraph" loading="lazy" alt=""/></div>
@@ -145,11 +145,11 @@ Here is the caller graph for this function:</div>
         </tr>
       </table>
 </div><div class="memdoc">
-<pre class="fragment">Pair `phone` through the pairing window, accepting on both sides. Returns the pump address.</pre> 
+<pre class="fragment">Pair `phone` through the pairing window, accepting on both sides. Returns the pump's address on this link.</pre> 
 </div>
 </div>
-<a id="a933d62694f8d6883406f21b388e87961" name="a933d62694f8d6883406f21b388e87961"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a933d62694f8d6883406f21b388e87961">&#9670;&#160;</a></span>reconnect()</h2>
+<a id="adb6e7c1e491809832b85bcfaf2520fdf" name="adb6e7c1e491809832b85bcfaf2520fdf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adb6e7c1e491809832b85bcfaf2520fdf">&#9670;&#160;</a></span>reconnect()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -157,21 +157,12 @@ Here is the caller graph for this function:</div>
         <tr>
           <td class="memname">steps.reconnect </td>
           <td>(</td>
-          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>pump</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>phone</em></span></td><td>)</td>
           <td></td>
-          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>phone</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>address</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
-<pre class="fragment">Connect a bonded phone again and encrypt with the stored key.</pre> 
+<pre class="fragment">Find the paired pump behind its changing address, connect and encrypt with the stored key.</pre> 
 </div>
 </div>
 </div><!-- contents -->

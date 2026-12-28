@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['patienttype_0',['PatientType',['../SafetyTypes_8h.html#ac74ffe62dbf3dadeb865c401d6d3532c',1,'SafetyTypes.h']]],
-  ['pumpactivemode_1',['PumpActiveMode',['../SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aa',1,'SafetyTypes.h']]]
+  ['operationalstate_0',['OperationalState',['../IdsEnums_8h.html#a450fa252027a1c5239a242d66770f581',1,'IdsEnums.h']]]
 ];

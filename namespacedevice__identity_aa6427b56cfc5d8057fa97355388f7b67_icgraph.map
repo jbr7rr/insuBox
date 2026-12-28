@@ -1,0 +1,13 @@
+<map id="device_identity::serialNumber" name="device_identity::serialNumber">
+<area shape="rect" id="Node000001" title="Format the serial number." alt="" coords="496,57,713,85"/>
+<area shape="rect" id="Node000002" href="$namespacedevice__identity.html#a00f109459f3bebe46a7765a3fd962ffe" title="Read the chip ID and hand both values to the Device Information Service." alt="" coords="273,5,448,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="518,54,429,36,429,31,524,53"/>
+<area shape="rect" id="Node000005" href="$tst__DeviceIdentity_8cpp.html#a073debe44930ad28e24b78b655bb6947" title=" " alt="" coords="334,57,387,85"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="478,71,388,74,388,69,484,71"/>
+<area shape="rect" id="Node000006" href="$tst__DeviceIdentity_8cpp.html#a86515ac39248f6718e902ab16246fc92" title=" " alt="" coords="334,109,387,137"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="524,89,388,120,388,115,519,89"/>
+<area shape="rect" id="Node000003" href="$classBLEComm.html#a61c5b252f1f8a5a33ba7eba5a33b9cd2" title="Initialize the Zephyr BLE stack, register callbacks, and start advertising." alt="" coords="108,5,225,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="255,20,226,22,225,17,260,18"/>
+<area shape="rect" id="Node000004" href="$app_2src_2main_8cpp.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="5,5,60,33"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="90,21,61,22,59,17,94,17"/>
+</map>

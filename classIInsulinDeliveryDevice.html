@@ -100,7 +100,9 @@ Inheritance diagram for IInsulinDeliveryDevice:</div>
 <map name="aIInsulinDeliveryDevice_inherit__map" id="aIInsulinDeliveryDevice_inherit__map">
 <area shape="rect" title=" " alt="" coords="5,5,174,33"/>
 <area shape="rect" href="classInsulinDeliveryDevice.html" title=" " alt="" coords="7,81,172,109"/>
-<area shape="poly" title=" " alt="" coords="91,47,92,82,87,80,88,51"/>
+<area shape="poly" title=" " alt="" coords="91,46,92,81,87,80,88,51"/>
+<area shape="rect" href="classTestDevice.html" title=" " alt="" coords="43,157,136,184"/>
+<area shape="poly" title=" " alt="" coords="91,123,92,157,87,155,88,126"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
@@ -114,6 +116,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a4f907fe61a0eb2f1625609afb95f8b9e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle updates to the insulin delivery device status.  <br /></td></tr>
 <tr class="memitem:a6fe2c76c9415bd745212ec32980a274f" id="r_a6fe2c76c9415bd745212ec32980a274f"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6fe2c76c9415bd745212ec32980a274f">onIddAnnunciationStatusUpdated</a> (const <a class="el" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a> &amp;annunciation, bool cancel=false)=0</td></tr>
 <tr class="memdesc:a6fe2c76c9415bd745212ec32980a274f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle updates to the insulin delivery device annunciation status.  <br /></td></tr>
+<tr class="memitem:ac99c9d70173d4cd50f483b11b6e38b8f" id="r_ac99c9d70173d4cd50f483b11b6e38b8f"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac99c9d70173d4cd50f483b11b6e38b8f">onTherapySnapshot</a> (const <a class="el" href="structPumpTherapySnapshot.html">PumpTherapySnapshot</a> &amp;snapshot)=0</td></tr>
+<tr class="memdesc:ac99c9d70173d4cd50f483b11b6e38b8f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle a new therapy state, including basal rates and anything that blocks delivery.  <br /></td></tr>
+<tr class="memitem:a2776100ad41654f340845497f0aeb504" id="r_a2776100ad41654f340845497f0aeb504"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2776100ad41654f340845497f0aeb504">onAlarmAcknowledged</a> (<a class="el" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a> annunciation)=0</td></tr>
+<tr class="memdesc:a2776100ad41654f340845497f0aeb504"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle an alarm acknowledged on the pump or by a phone.  <br /></td></tr>
 </table>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="ac4fb50d3d120de6da20dd2df7312f8d7" name="ac4fb50d3d120de6da20dd2df7312f8d7"></a>
@@ -169,7 +175,42 @@ Public Member Functions</h2></td></tr>
 
 <p>Initialize the insulin delivery device and register its GATT service. </p>
 
-<p>Implemented in <a class="el" href="classInsulinDeliveryDevice.html#a2d40d7c887012605a98ed6baee2824c9">InsulinDeliveryDevice</a>.</p>
+<p>Implemented in <a class="el" href="classInsulinDeliveryDevice.html#a2d40d7c887012605a98ed6baee2824c9">InsulinDeliveryDevice</a>, and <a class="el" href="classTestDevice.html#a2d40d7c887012605a98ed6baee2824c9">TestDevice</a>.</p>
+
+</div>
+</div>
+<a id="a2776100ad41654f340845497f0aeb504" name="a2776100ad41654f340845497f0aeb504"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2776100ad41654f340845497f0aeb504">&#9670;&#160;</a></span>onAlarmAcknowledged()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void IInsulinDeliveryDevice::onAlarmAcknowledged </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a></td>          <td class="paramname"><span class="paramname"><em>annunciation</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel pure-virtual">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Handle an alarm acknowledged on the pump or by a phone. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">annunciation</td><td>The acknowledged annunciation. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p>Implemented in <a class="el" href="classInsulinDeliveryDevice.html#ac8f64240c81ab3cc1528b9986ea5e858">InsulinDeliveryDevice</a>.</p>
 
 </div>
 </div>
@@ -209,7 +250,7 @@ Public Member Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p>Implemented in <a class="el" href="classInsulinDeliveryDevice.html#a2e45e103fcfef3c79d54acb81c2696e4">InsulinDeliveryDevice</a>.</p>
+<p>Implemented in <a class="el" href="classInsulinDeliveryDevice.html#a2e45e103fcfef3c79d54acb81c2696e4">InsulinDeliveryDevice</a>, and <a class="el" href="classTestDevice.html#a2e45e103fcfef3c79d54acb81c2696e4">TestDevice</a>.</p>
 
 </div>
 </div>
@@ -245,6 +286,41 @@ Public Member Functions</h2></td></tr>
 </dl>
 
 <p>Implemented in <a class="el" href="classInsulinDeliveryDevice.html#a09db30e91f7ab009c73ec4ba670a66bd">InsulinDeliveryDevice</a>.</p>
+
+</div>
+</div>
+<a id="ac99c9d70173d4cd50f483b11b6e38b8f" name="ac99c9d70173d4cd50f483b11b6e38b8f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac99c9d70173d4cd50f483b11b6e38b8f">&#9670;&#160;</a></span>onTherapySnapshot()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void IInsulinDeliveryDevice::onTherapySnapshot </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structPumpTherapySnapshot.html">PumpTherapySnapshot</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>snapshot</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel pure-virtual">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Handle a new therapy state, including basal rates and anything that blocks delivery. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">snapshot</td><td>Therapy snapshot from the pump. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p>Implemented in <a class="el" href="classInsulinDeliveryDevice.html#a0fa5654a129e17dc23b3c8528c9aeadb">InsulinDeliveryDevice</a>.</p>
 
 </div>
 </div>

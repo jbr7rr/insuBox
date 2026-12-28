@@ -30,6 +30,10 @@ var IdsEnums_8h =
       [ "DATE_TIME_ISSUE", "IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6a41ad417ee07a933554195c3fabadf6e7", null ],
       [ "TEMPERATURE", "IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6ab976538812ef6e3e5881e245d5fc3c76", null ]
     ] ],
+    [ "IddFeatureFlags", "IdsEnums_8h.html#a08a01d7ee9d84cdb157b940cb84d4ead", [
+      [ "BASAL_RATE", "IdsEnums_8h.html#a08a01d7ee9d84cdb157b940cb84d4eadaa4bb771d61d83c3e5d901632ef44d493", null ],
+      [ "TBR_ABSOLUTE", "IdsEnums_8h.html#a08a01d7ee9d84cdb157b940cb84d4eada6d8add9aa53fc79e5f58a20fbbfccd09", null ]
+    ] ],
     [ "OperationalState", "IdsEnums_8h.html#a450fa252027a1c5239a242d66770f581", [
       [ "UNDETERMINED", "IdsEnums_8h.html#a450fa252027a1c5239a242d66770f581ada2177f2ae8cc1092278858168601205", null ],
       [ "OFF", "IdsEnums_8h.html#a450fa252027a1c5239a242d66770f581a88559a0cfd8250c9d65970cc145c92d4", null ],
@@ -48,6 +52,24 @@ var IdsEnums_8h =
       [ "ACTIVE_BASAL_RATE_CHANGED", "IdsEnums_8h.html#ad91823b3e43beef5ccd12321e1d0e0c4aa72ac502d7b51996f2c96c1fe1e931ef", null ],
       [ "ACTIVE_BOLUS_CHANGED", "IdsEnums_8h.html#ad91823b3e43beef5ccd12321e1d0e0c4acdaa0f16f7784bb6c1ec3675b3501239", null ],
       [ "HISTORY_EVENT_RECORDED", "IdsEnums_8h.html#ad91823b3e43beef5ccd12321e1d0e0c4a001d98a279743b9d327fc308a4115e43", null ]
+    ] ],
+    [ "StatusReaderOpCode", "IdsEnums_8h.html#a1caf4252d77aae1b6ba7ff80a3ac6a4f", [
+      [ "RESPONSE_CODE", "IdsEnums_8h.html#a1caf4252d77aae1b6ba7ff80a3ac6a4fa2119d6f2d458bf390f92dca0ca902c57", null ],
+      [ "RESET_STATUS", "IdsEnums_8h.html#a1caf4252d77aae1b6ba7ff80a3ac6a4faae5151b9b117c9a71eb1dfe71320346f", null ],
+      [ "GET_ACTIVE_BOLUS_IDS", "IdsEnums_8h.html#a1caf4252d77aae1b6ba7ff80a3ac6a4fa108d76767c3ba6588128a614b5c0c1ce", null ],
+      [ "GET_ACTIVE_BASAL_RATE", "IdsEnums_8h.html#a1caf4252d77aae1b6ba7ff80a3ac6a4fa121ab244da42e8106b4ae02ace76aed6", null ],
+      [ "GET_ACTIVE_BASAL_RATE_RESPONSE", "IdsEnums_8h.html#a1caf4252d77aae1b6ba7ff80a3ac6a4fae7f32b6f38ef30b80002f615fa30fb92", null ],
+      [ "GET_TOTAL_DAILY_INSULIN", "IdsEnums_8h.html#a1caf4252d77aae1b6ba7ff80a3ac6a4fa4e4d0e37e44a86a7f903f20c1249d6bb", null ]
+    ] ],
+    [ "StatusReaderResponse", "IdsEnums_8h.html#af6ed55dcfbb667aca1e8cf46ce8308c3", [
+      [ "SUCCESS", "IdsEnums_8h.html#af6ed55dcfbb667aca1e8cf46ce8308c3ad0749aaba8b833466dfcbb0428e4f89c", null ],
+      [ "OP_CODE_NOT_SUPPORTED", "IdsEnums_8h.html#af6ed55dcfbb667aca1e8cf46ce8308c3abead668a8c7000ee8d863e62dc23d04d", null ],
+      [ "INVALID_OPERAND", "IdsEnums_8h.html#af6ed55dcfbb667aca1e8cf46ce8308c3a6bf179afa8f7fba18cf39bc0ca6fe043", null ],
+      [ "PROCEDURE_NOT_COMPLETED", "IdsEnums_8h.html#af6ed55dcfbb667aca1e8cf46ce8308c3a359f5d6bfe52aa1b230531a66a48c893", null ],
+      [ "PROCEDURE_NOT_APPLICABLE", "IdsEnums_8h.html#af6ed55dcfbb667aca1e8cf46ce8308c3accb8a0f2c9be26baf5a2a23d25b2509d", null ]
+    ] ],
+    [ "TbrType", "IdsEnums_8h.html#ad34e763a29c5cde7cd05e69851034da4", [
+      [ "ABSOLUTE", "IdsEnums_8h.html#ad34e763a29c5cde7cd05e69851034da4a3a0bc063b6db8cae0361657958be836f", null ]
     ] ],
     [ "TherapyControlState", "IdsEnums_8h.html#ad323b6c1ea460eb65119cf369f7fd88e", [
       [ "UNDETERMINED", "IdsEnums_8h.html#ad323b6c1ea460eb65119cf369f7fd88eada2177f2ae8cc1092278858168601205", null ],

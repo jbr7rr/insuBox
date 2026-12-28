@@ -1,4 +1,6 @@
 <map id="phone.Phone.connect" name="phone.Phone.connect">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,29,166,57"/>
-<area shape="poly" id="edge1_Node000001_Node000001" title=" " alt="" coords="111,14,103,10,85,8,69,10,60,15,58,20,62,29,57,28,53,20,56,11,68,5,86,3,105,5,116,14"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="259,5,419,33"/>
+<area shape="rect" id="Node000002" href="$classphone_1_1Phone.html#adad40082ff457477c3cea1cf62df597c" title=" " alt="" coords="5,5,211,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="240,28,211,31,211,25,246,28"/>
+<area shape="poly" id="edge2_Node000002_Node000001" title=" " alt="" coords="226,8,261,10,256,11,227,13"/>
 </map>

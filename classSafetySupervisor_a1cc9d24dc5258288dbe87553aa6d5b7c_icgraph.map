@@ -1,0 +1,5 @@
+<map id="SafetySupervisor::seedMinValidTimestamp" name="SafetySupervisor::seedMinValidTimestamp">
+<area shape="rect" id="Node000001" title="Seed the minimum plausible wall&#45;clock floor from persisted ledger history at boot." alt="" coords="122,5,317,50"/>
+<area shape="rect" id="Node000002" href="$tst__SafetySupervisor_8cpp.html#a40321b6d24973370c8075814e5b33a2c" title=" " alt="" coords="5,14,74,42"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="103,28,74,30,74,25,108,27"/>
+</map>

@@ -18,5 +18,6 @@ var searchData=
   ['automation_20command_20data_15',['7.3 IDD Automation Command Data',['../md_doc_2ble__interface__spec.html#autotoc_md73-idd-automation-command-data',1,'']]],
   ['automation_20control_20point_16',['7.2 IDD Automation Control Point',['../md_doc_2ble__interface__spec.html#autotoc_md72-idd-automation-control-point',1,'']]],
   ['automation_20service_20idas_17',['7. Insulin Delivery Automation Service (IDAS)',['../md_doc_2ble__interface__spec.html#autotoc_md7-insulin-delivery-automation-service-idas',1,'']]],
-  ['automation_20status_18',['7.1 IDD Automation Status',['../md_doc_2ble__interface__spec.html#autotoc_md71-idd-automation-status',1,'']]]
+  ['automation_20status_18',['7.1 IDD Automation Status',['../md_doc_2ble__interface__spec.html#autotoc_md71-idd-automation-status',1,'']]],
+  ['available_20now_19',['Status (available now)',['../md_doc_2ble__interface__spec.html#status-available-now',1,'']]]
 ];

@@ -1,5 +1,6 @@
 var namespacepump =
 [
+    [ "PrivateLink", "classpump_1_1PrivateLink.html", "classpump_1_1PrivateLink" ],
     [ "PumpController", "classpump_1_1PumpController.html", "classpump_1_1PumpController" ],
     [ "Pump", "classpump_1_1Pump.html", "classpump_1_1Pump" ],
     [ "VirtualPump", "classpump_1_1VirtualPump.html", "classpump_1_1VirtualPump" ],

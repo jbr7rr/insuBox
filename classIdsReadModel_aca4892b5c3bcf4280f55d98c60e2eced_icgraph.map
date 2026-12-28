@@ -1,0 +1,19 @@
+<map id="IdsReadModel::apply" name="IdsReadModel::apply">
+<area shape="rect" id="Node000001" title=" " alt="" coords="598,123,755,151"/>
+<area shape="rect" id="Node000002" href="$classIdsReadModel.html#acdf24a29353c0b3e61355fe834c23ce9" title="Mark an annunciation as acknowledged, on the pump or by a phone." alt="" coords="313,23,537,51"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="632,116,549,79,476,54,476,49,551,75,637,116"/>
+<area shape="rect" id="Node000004" href="$classIdsReadModel.html#a124857091cddf652fb2d078f0c8f5dc9" title="Record or clear an annunciation." alt="" coords="314,88,536,116"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="580,124,530,119,530,114,585,124"/>
+<area shape="rect" id="Node000006" href="$classIdsReadModel.html#a0bd7b8a33403051fbff5e5d4dc260003" title="Take over the state reported by the pump device." alt="" coords="317,148,532,176"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="580,147,533,154,533,149,585,146"/>
+<area shape="rect" id="Node000008" href="$classIdsReadModel.html#aa1af99a49c4ceb8c85c54f5ca649a451" title="Take over the therapy state, including anything that blocks delivery." alt="" coords="300,208,550,236"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="632,157,551,190,483,211,482,205,549,185,626,158"/>
+<area shape="rect" id="Node000003" href="$classInsulinDeliveryDevice.html#ac8f64240c81ab3cc1528b9986ea5e858" title="Handle an alarm acknowledged on the pump or by a phone." alt="" coords="39,5,218,50"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="294,34,219,33,218,28,299,32"/>
+<area shape="rect" id="Node000005" href="$classInsulinDeliveryDevice.html#a2e45e103fcfef3c79d54acb81c2696e4" title="Handle updates to the insulin delivery device annunciation status." alt="" coords="5,75,252,119"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="296,101,253,102,251,97,301,99"/>
+<area shape="rect" id="Node000007" href="$classInsulinDeliveryDevice.html#a09db30e91f7ab009c73ec4ba670a66bd" title="Handle updates to the insulin delivery device status." alt="" coords="46,144,211,189"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="299,165,212,168,211,163,304,163"/>
+<area shape="rect" id="Node000009" href="$classInsulinDeliveryDevice.html#a0fa5654a129e17dc23b3c8528c9aeadb" title="Handle a new therapy state, including basal rates and anything that blocks delivery." alt="" coords="46,213,211,258"/>
+<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="282,229,211,235,211,229,287,228"/>
+</map>

@@ -1,0 +1,56 @@
+<map id="settings_save_one" name="settings_save_one">
+<area shape="rect" id="Node000001" title=" " alt="" coords="767,467,910,494"/>
+<area shape="rect" id="Node000002" href="$classPosSensor.html#aee09fe1db48f2f5cb912401bca94fccb" title=" " alt="" coords="508,252,707,280"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="808,456,624,283,625,278,813,455"/>
+<area shape="rect" id="Node000004" href="$classAnnunciationIds.html#a60d3a293c0c656a324500ab095b6a8fe" title="Reserve the next block when the current one is almost used up." alt="" coords="516,385,699,413"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="780,462,650,416,650,411,785,460"/>
+<area shape="rect" id="Node000015" href="$classDrv8426eDriver.html#a9f498d51a1a6e9bae4addf0a12b39d11" title=" " alt="" coords="496,458,719,503"/>
+<area shape="poly" id="edge17_Node000001_Node000015" title=" " alt="" coords="749,481,720,483,719,478,754,480"/>
+<area shape="rect" id="Node000024" href="$tst__PosSensorMath_8cpp.html#a1c5795e3d7604ecebab74edfafa44f94" title=" " alt="" coords="581,527,634,554"/>
+<area shape="poly" id="edge26_Node000001_Node000024" title=" " alt="" coords="773,500,720,518,636,538,634,532,719,513,778,498"/>
+<area shape="rect" id="Node000025" href="$classNvsStorage.html#a903fb3bc27ea613382c09693becd1112" title="Persist a binary blob under &lt;subtreePrefix&gt;/&lt;key&gt;." alt="" coords="539,623,676,650"/>
+<area shape="poly" id="edge27_Node000001_Node000025" title=" " alt="" coords="809,502,721,568,633,625,631,620,718,564,804,505"/>
+<area shape="rect" id="Node000003" href="$classPosSensor.html#a0bcc19af11c61e2b6b079e3a63687a20" title="Store a validated sensor reading in the lookup table (LUT)." alt="" coords="263,162,444,207"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="545,248,427,210,426,205,550,246"/>
+<area shape="rect" id="Node000005" href="$classAnnunciationIds.html#a9344aeb922e910017e046274cf3c0aba" title="Load the first free ID and reserve the first block. Call once, after the settings are loaded." alt="" coords="272,281,436,309"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="555,380,390,312,390,307,560,378"/>
+<area shape="rect" id="Node000008" href="$tst__AnnunciationIds_8cpp.html#a34dbaa1d132650afedb0629a037fbad5" title=" " alt="" coords="74,5,143,33"/>
+<area shape="poly" id="edge14_Node000004_Node000008" title=" " alt="" coords="580,374,522,323,486,296,447,272,420,261,394,256,348,255,326,254,303,250,281,240,258,221,241,199,234,176,233,132,233,88,226,67,210,46,195,36,178,28,145,21,142,17,180,23,198,31,214,43,230,65,238,87,239,132,239,175,246,196,262,217,284,235,305,245,326,249,348,250,395,251,421,256,449,267,489,291,526,319,585,374"/>
+<area shape="rect" id="Node000009" href="$tst__AnnunciationIds_8cpp.html#a58681ee427b0152a0ce20d4b8455a207" title=" " alt="" coords="74,385,143,413"/>
+<area shape="poly" id="edge15_Node000004_Node000009" title=" " alt="" coords="499,401,144,402,142,397,502,397"/>
+<area shape="rect" id="Node000013" href="$tst__AnnunciationIds_8cpp.html#a567a95f29106fbeb44f6f84e86b1024a" title=" " alt="" coords="74,437,143,465"/>
+<area shape="poly" id="edge16_Node000004_Node000013" title=" " alt="" coords="499,413,144,450,142,445,502,408"/>
+<area shape="rect" id="Node000006" href="$classInsulinDeliveryDevice.html#a2d40d7c887012605a98ed6baee2824c9" title="Initialize the insulin delivery device and register its GATT service." alt="" coords="26,57,191,102"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="270,274,258,265,243,246,236,226,233,189,230,152,223,134,210,116,192,101,191,96,214,112,228,131,236,151,238,188,241,225,248,243,262,261,275,273"/>
+<area shape="rect" id="Node000007" href="$classpump_1_1VirtualPump.html#af531216ae73ea80ab060fdf5183a3723" title=" " alt="" coords="14,125,203,153"/>
+<area shape="poly" id="edge6_Node000005_Node000007" title=" " alt="" coords="273,275,258,265,247,253,240,240,234,215,227,190,221,179,210,168,192,156,190,151,213,164,225,176,232,188,239,213,245,238,251,250,261,261,278,273"/>
+<area shape="poly" id="edge7_Node000005_Node000008" title=" " alt="" coords="268,274,258,265,239,236,231,208,231,180,234,152,237,125,236,99,229,73,210,46,195,35,178,28,145,21,142,17,180,23,198,31,214,43,233,70,242,98,243,126,240,153,236,180,237,207,244,234,262,261,274,273"/>
+<area shape="poly" id="edge8_Node000005_Node000009" title=" " alt="" coords="316,320,270,348,213,375,145,395,141,391,211,370,267,343,319,316"/>
+<area shape="rect" id="Node000010" href="$tst__AnnunciationIds_8cpp.html#aa4d8cc5b1734949852e43d381b2fd99c" title=" " alt="" coords="74,177,143,205"/>
+<area shape="poly" id="edge9_Node000005_Node000010" title=" " alt="" coords="282,276,258,265,243,254,234,242,225,231,210,220,176,206,144,198,142,193,178,201,213,216,228,227,238,238,247,250,261,261,286,274"/>
+<area shape="rect" id="Node000011" href="$tst__AnnunciationIds_8cpp.html#aaa09e7c49f773eafa1135ad0ca330306" title=" " alt="" coords="74,229,143,257"/>
+<area shape="poly" id="edge10_Node000005_Node000011" title=" " alt="" coords="268,279,144,253,142,248,273,276"/>
+<area shape="rect" id="Node000012" href="$tst__AnnunciationIds_8cpp.html#aa73e2970aa977e93cac9177f97d2cd8c" title=" " alt="" coords="74,281,143,309"/>
+<area shape="poly" id="edge11_Node000005_Node000012" title=" " alt="" coords="255,297,144,298,142,293,258,293"/>
+<area shape="poly" id="edge12_Node000005_Node000013" title=" " alt="" coords="330,323,282,376,249,403,213,427,178,441,145,449,141,445,176,436,210,422,246,399,279,372,333,319"/>
+<area shape="rect" id="Node000014" href="$tst__AnnunciationIds_8cpp.html#aabe82af1e9076e15792cb847a4157365" title=" " alt="" coords="74,333,143,361"/>
+<area shape="poly" id="edge13_Node000005_Node000014" title=" " alt="" coords="269,315,144,342,141,338,272,311"/>
+<area shape="rect" id="Node000016" href="$classDrv8426eDriver.html#a77911c71e8a91e2b8eebd2128f718ffe" title="Enter or exit driver low&#45;power sleep mode (nSLEEP)." alt="" coords="260,593,448,621"/>
+<area shape="poly" id="edge18_Node000015_Node000016" title=" " alt="" coords="508,510,497,518,428,557,375,595,372,591,425,553,495,513,513,508"/>
+<area shape="rect" id="Node000017" href="$tst__Drv8426eDriver_8cpp.html#a7e4ef1574ae3f003ed3542a2e5c577ea" title=" " alt="" coords="74,489,143,517"/>
+<area shape="poly" id="edge19_Node000016_Node000017" title=" " alt="" coords="315,585,267,559,211,532,144,512,142,507,213,527,270,554,320,584"/>
+<area shape="rect" id="Node000018" href="$tst__Drv8426eDriver_8cpp.html#a84c763325bccb396485a6a940a955a57" title=" " alt="" coords="74,541,143,569"/>
+<area shape="poly" id="edge20_Node000016_Node000018" title=" " alt="" coords="268,591,143,565,143,560,273,588"/>
+<area shape="rect" id="Node000019" href="$tst__Drv8426eDriver_8cpp.html#a01ee1dfbf5156e0a08bc0c65c3ff0b88" title=" " alt="" coords="74,593,143,621"/>
+<area shape="poly" id="edge21_Node000016_Node000019" title=" " alt="" coords="242,609,144,610,142,605,246,605"/>
+<area shape="rect" id="Node000020" href="$tst__Drv8426eDriver_8cpp.html#a0bb2eb725a2144516c9551612596d5f9" title=" " alt="" coords="74,645,143,673"/>
+<area shape="poly" id="edge22_Node000016_Node000020" title=" " alt="" coords="269,627,144,655,142,650,272,623"/>
+<area shape="rect" id="Node000021" href="$tst__Drv8426eDriver_8cpp.html#ab96903475147089ec43de9d01eeaed18" title=" " alt="" coords="74,697,143,725"/>
+<area shape="poly" id="edge23_Node000016_Node000021" title=" " alt="" coords="270,629,261,636,247,648,238,661,229,674,213,687,178,702,144,710,142,705,177,697,210,682,225,670,234,658,243,645,258,632,274,626"/>
+<area shape="rect" id="Node000022" href="$tst__Drv8426eDriver_8cpp.html#aa188efd1e61e4756943d7ab31f6e2967" title=" " alt="" coords="74,749,143,777"/>
+<area shape="poly" id="edge24_Node000016_Node000022" title=" " alt="" coords="264,631,261,636,250,648,244,660,238,686,233,712,225,726,213,739,179,757,144,764,142,759,177,752,210,734,221,723,228,711,233,685,239,658,246,645,258,632,268,627"/>
+<area shape="rect" id="Node000023" href="$classDrv8426eDriver.html#a0f2a5b9f74f5637580b2a1307558395f" title="Destroy the driver and place hardware in a safe disabled state." alt="" coords="5,801,212,846"/>
+<area shape="poly" id="edge25_Node000016_Node000023" title=" " alt="" coords="266,628,262,636,247,654,240,673,238,711,236,750,228,770,214,790,198,803,196,798,210,787,224,768,230,749,233,711,235,671,243,652,258,632,262,632"/>
+<area shape="rect" id="Node000026" href="$tst__DeliveryLedger_8cpp.html#a56a1cfd3ee79a0ecc664dd44db35b800" title=" " alt="" coords="327,645,380,673"/>
+<area shape="poly" id="edge28_Node000025_Node000026" title=" " alt="" coords="521,645,381,659,380,654,526,643"/>
+</map>

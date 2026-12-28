@@ -1,0 +1,13 @@
+<map id="IdsReadModel" name="IdsReadModel">
+<area shape="rect" id="Node000001" title="What a phone can read over IDS, built from pump events. No Bluetooth calls and no locking." alt="" coords="144,307,258,335"/>
+<area shape="rect" id="Node000002" href="$structActiveAnnunciations.html" title="Active annunciations, whether they were acknowledged, and the pump state that ends them." alt="" coords="124,207,278,234"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="203,248,204,308,199,305,199,252"/>
+<area shape="rect" id="Node000003" href="$structPumpTherapySnapshot.html" title=" " alt="" coords="116,106,287,134"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="203,147,204,207,199,205,200,152"/>
+<area shape="rect" id="Node000004" href="$structTempBasalRate.html" title=" " alt="" coords="5,5,128,33"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="87,42,128,80,171,104,166,106,125,84,87,47"/>
+<area shape="rect" id="Node000005" href="$structBasalProfile.html" title=" " alt="" coords="152,5,250,33"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="202,46,204,106,199,105,200,51"/>
+<area shape="rect" id="Node000006" href="$structSafetyLimits.html" title=" " alt="" coords="275,5,378,33"/>
+<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="317,45,307,67,292,84,272,98,251,108,248,103,270,93,289,80,303,64,314,49"/>
+</map>

@@ -1,7 +1,9 @@
 <map id="phone.Phone.characteristic" name="phone.Phone.characteristic">
-<area shape="rect" id="Node000001" title=" " alt="" coords="196,32,393,60"/>
-<area shape="rect" id="Node000002" href="$classphone_1_1Phone.html#acb7e12e1981d8f20209d37603ecf3cd0" title=" " alt="" coords="7,5,146,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="178,32,146,30,146,25,183,31"/>
-<area shape="rect" id="Node000003" href="$classphone_1_1Phone.html#a6651854f0a609683f858e7a06168b185" title=" " alt="" coords="5,57,148,85"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="178,59,148,66,148,60,183,59"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="225,57,422,85"/>
+<area shape="rect" id="Node000002" href="$classphone_1_1Phone.html#acb7e12e1981d8f20209d37603ecf3cd0" title=" " alt="" coords="22,5,160,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="241,54,156,36,156,31,246,52"/>
+<area shape="rect" id="Node000003" href="$classphone_1_1Phone.html#a1fbe4fe7e61d8b04d34e2c53e81b50b8" title=" " alt="" coords="5,57,177,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="207,72,178,74,177,69,212,71"/>
+<area shape="rect" id="Node000004" href="$classphone_1_1Phone.html#a6651854f0a609683f858e7a06168b185" title=" " alt="" coords="20,109,162,137"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="246,89,157,111,156,106,240,89"/>
 </map>

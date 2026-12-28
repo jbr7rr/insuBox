@@ -1,0 +1,34 @@
+<map id="ActiveAnnunciations::hasAnnunciation" name="ActiveAnnunciations::hasAnnunciation">
+<area shape="rect" id="Node000001" title="Check whether a given annunciation is currently active." alt="" coords="562,279,717,324"/>
+<area shape="rect" id="Node000002" href="$tst__ActiveAnnunciations_8cpp.html#adb4dc318fce3d989210a564749d25cb1" title=" " alt="" coords="5,88,59,115"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="622,264,605,228,580,185,550,141,513,103,462,68,418,49,369,38,307,28,250,17,205,9,161,11,108,28,87,40,69,56,44,89,39,86,65,53,84,36,106,23,160,6,205,4,251,11,307,23,370,33,419,44,465,63,516,99,554,138,585,182,609,226,627,266"/>
+<area shape="rect" id="Node000003" href="$tst__ActiveAnnunciations_8cpp.html#abd3051e3f641becf91cef7c70b9af559" title=" " alt="" coords="180,37,234,65"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="613,265,571,211,543,183,513,158,477,136,438,118,360,88,288,69,235,57,233,52,289,63,361,83,441,113,479,132,516,154,547,179,575,208,619,266"/>
+<area shape="rect" id="Node000004" href="$tst__ActiveAnnunciations_8cpp.html#a3ddf06474ffa5b5a6d0a8e6ac750a7d6" title=" " alt="" coords="180,380,234,407"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="567,274,519,263,464,255,408,259,381,266,356,278,345,287,338,297,332,320,327,345,320,357,309,369,291,380,271,387,235,395,233,390,270,382,289,375,305,365,316,354,322,343,327,319,334,295,341,284,354,274,379,261,407,254,464,250,520,258,572,273"/>
+<area shape="rect" id="Node000005" href="$tst__HmiService_8cpp.html#a5fdfc997f3cc2858c042f40f6e076951" title=" " alt="" coords="400,288,469,315"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="544,302,470,304,469,299,549,301"/>
+<area shape="rect" id="Node000006" href="$tst__HmiService_8cpp.html#a4dd58f5e876d0e04c692f7a59df8a89a" title=" " alt="" coords="400,340,469,367"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="544,326,470,347,468,342,549,324"/>
+<area shape="rect" id="Node000007" href="$tst__HmiService_8cpp.html#ad2851ade7a1e324d74de55486879dc45" title=" " alt="" coords="400,392,469,419"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="597,331,515,381,470,398,469,393,513,376,592,333"/>
+<area shape="rect" id="Node000008" href="$tst__HmiService_8cpp.html#ac9305496d55e3b004bc4e6e5086c77b7" title=" " alt="" coords="400,444,469,471"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="615,335,572,387,545,411,516,433,493,444,470,453,469,447,491,440,513,428,541,407,568,383,610,338"/>
+<area shape="rect" id="Node000009" href="$tst__HmiService_8cpp.html#a42b920d8b6f80dbf1665b8d7157a6b76" title=" " alt="" coords="400,496,469,523"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="624,336,582,413,552,451,516,485,493,498,470,506,469,501,491,493,513,481,548,448,578,410,620,339"/>
+<area shape="rect" id="Node000010" href="$structActiveAnnunciations.html#ab59c96ce0fe255ca93e6380e9e66b431" title="Record or clear an active annunciation in the fixed&#45;size list." alt="" coords="355,168,514,213"/>
+<area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="582,272,513,234,480,216,480,211,516,230,588,271"/>
+<area shape="poly" id="edge14_Node000010_Node000002" title=" " alt="" coords="382,161,346,144,306,129,238,114,168,107,60,103,58,98,169,101,238,109,308,124,348,139,387,160"/>
+<area shape="poly" id="edge16_Node000010_Node000003" title=" " alt="" coords="399,158,357,121,306,85,269,69,235,59,233,54,271,64,308,80,361,117,405,157"/>
+<area shape="poly" id="edge17_Node000010_Node000004" title=" " alt="" coords="367,221,357,234,345,251,339,268,336,302,331,335,323,352,309,369,292,381,272,389,235,395,233,390,271,383,289,376,305,365,319,349,326,334,330,301,334,267,341,249,353,230,363,224"/>
+<area shape="rect" id="Node000011" href="$structActiveAnnunciations.html#ac19a029d459cb1b9a84e96c520b04dd8" title="Acknowledge an active annunciation (clearing one&#45;shot notices, silencing persistent faults)." alt="" coords="107,139,307,184"/>
+<area shape="poly" id="edge10_Node000010_Node000011" title=" " alt="" coords="337,180,308,177,307,172,342,178"/>
+<area shape="rect" id="Node000012" href="$tst__ActiveAnnunciations_8cpp.html#a26d1a556c4671ea63b804c66ca3a8d75" title=" " alt="" coords="5,177,59,205"/>
+<area shape="poly" id="edge15_Node000010_Node000012" title=" " alt="" coords="337,196,307,199,207,201,107,199,60,195,58,191,107,193,207,195,307,193,342,194"/>
+<area shape="rect" id="Node000013" href="$structActiveAnnunciations.html#a5e2ba2e86b461b94879b2103e9ec02e2" title="Clear condition&#45;based annunciations whose underlying pump state has recovered." alt="" coords="127,259,286,304"/>
+<area shape="poly" id="edge13_Node000010_Node000013" title=" " alt="" coords="360,221,266,261,264,256,365,218"/>
+<area shape="rect" id="Node000014" href="$tst__SafetyUxVfb_8cpp.html#ad3983c076b6bd5b9666de5475bc6cf23" title=" " alt="" coords="180,328,234,355"/>
+<area shape="poly" id="edge18_Node000010_Node000014" title=" " alt="" coords="365,224,357,234,342,255,335,276,327,298,309,318,291,329,271,336,235,343,233,338,270,331,289,324,305,314,322,295,330,275,337,253,353,230,369,220"/>
+<area shape="poly" id="edge11_Node000011_Node000002" title=" " alt="" coords="123,135,60,113,58,108,128,132"/>
+<area shape="poly" id="edge12_Node000011_Node000012" title=" " alt="" coords="90,183,61,188,57,184,93,179"/>
+</map>

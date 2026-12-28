@@ -14,6 +14,7 @@ var test__pairing_8py =
     [ "test_pairing.test_phone_that_forgot_the_pump_can_pair_again", "namespacetest__pairing.html#a03e82b5008883aae21ee2e19e733c1e5", null ],
     [ "test_pairing.test_phone_with_rotating_address_reconnects", "namespacetest__pairing.html#a759c401f2bf37d1113e9efefd9ae97b6", null ],
     [ "test_pairing.test_pump_asks_its_known_phone_to_encrypt", "namespacetest__pairing.html#aea938cf87cd0278453f477ff33204d04", null ],
+    [ "test_pairing.test_pump_hides_its_fixed_address", "namespacetest__pairing.html#a9700d43ccb0fe3ce1493c7fd337700c0", null ],
     [ "test_pairing.test_pump_leaves_pairing_to_a_new_phone", "namespacetest__pairing.html#ae2c610f89e386d35e6cb836dafbf31e3", null ],
     [ "test_pairing.test_pump_leaves_pairing_to_a_phone_that_forgot_it", "namespacetest__pairing.html#a0b6d2ec854de12499c33bca9b099929c", null ],
     [ "test_pairing.test_pump_without_a_phone_is_silent", "namespacetest__pairing.html#a4ff7635fcb3afcb9737f729e9faa62ba", null ],

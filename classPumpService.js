@@ -82,6 +82,7 @@ var classPumpService =
     [ "mBasalScheduler", "classPumpService.html#a8510d5910b00e01f8d366dceaf94d078", null ],
     [ "mBasalWork", "classPumpService.html#a4253386871c7d7496a3e805519ca0805", null ],
     [ "mClock", "classPumpService.html#a612de2ba3fe1627bbfe0cb4c84efaf72", null ],
+    [ "mClockAlarmActive", "classPumpService.html#ae5ac8eedcd1b156ba653b2d095b90ddf", null ],
     [ "mCommandQueueBuf", "classPumpService.html#af7bf3494fa860897f1792d121d1960dc", null ],
     [ "mCommandWork", "classPumpService.html#a2367e8cfbe77ddd4ccd7a0cd6d40d256", null ],
     [ "mDeliveryOrPrimeActive", "classPumpService.html#a9e13318bc19ffc4421577a78a9021522", null ],

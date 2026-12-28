@@ -124,6 +124,7 @@ Phone Access</h2>
 <li>The current phone stays connected during the window. It is removed only after the new phone has paired.</li>
 <li>A failed pairing or encryption attempt never deletes a bond.</li>
 <li>A link that is not encrypted with an authenticated bond within 60 seconds is closed.</li>
+<li>The pump uses a changing address (Resolvable Private Address, new at least every 15 minutes). Its fixed address is only given to a phone during pairing. A phone that was paired before can still recognise the pump, but cannot connect.</li>
 </ul>
 <h2 class="doxsection"><a class="anchor" id="bluetooth-device-profile"></a>
 Bluetooth Device Profile</h2>
@@ -152,6 +153,16 @@ Bluetooth Device Profile</h2>
 </ul>
 </li>
 </ul>
+<h2 class="doxsection"><a class="anchor" id="status-available-now"></a>
+Status (available now)</h2>
+<ul>
+<li><b>IDD Status:</b> Therapy Control State is <span class="tt">Stop</span> whenever something blocks delivery (fault, clock changed or not set, USB, not calibrated, reservoir missing, empty or at an unknown level, not primed). <span class="tt">Pause</span> is never used. An unknown reservoir level is sent as <span class="tt">NaN</span>.</li>
+<li><b>IDD Status Changed:</b> a flag stays set until the phone resets it with Reset Status.</li>
+<li><b>IDD Annunciation Status:</b> the most serious alarm that is not acknowledged. Acknowledging on the pump or the phone counts for both, and never lifts a delivery block. An Annunciation Instance ID is not reused after a restart. If storage fails at boot, the IDs start at a random number; the alarm is always sent.</li>
+<li><b>IDD Features:</b> basal rate and absolute TBR. No E2E protection.</li>
+<li><b>IDD Status Reader Control Point:</b> Reset Status and Get Active Basal Rate Delivery. Get Delivered Insulin answers <span class="tt">Procedure not completed</span> until daily totals exist. Everything else answers <span class="tt">Op Code not supported</span>.</li>
+<li>The phone reads the status after it reconnects. Changes it missed are not indicated again.</li>
+</ul>
 <hr  />
 <h1 class="doxsection"><a class="anchor" id="autotoc_md3-device-information-service-dis"></a>
 3. Device Information Service (DIS)</h1>
@@ -159,8 +170,10 @@ Bluetooth Device Profile</h2>
 <li>Manufacturer Name String</li>
 <li>Model Number String</li>
 <li>Firmware / Software Revision String</li>
-<li>Serial Number String</li>
+<li>Serial Number String (<span class="tt">IB-</span> and the chip ID)</li>
+<li>System ID (from the chip ID, with a locally administered OUI)</li>
 </ul>
+<p>Readable without pairing, which is only possible while the pairing window is open.</p>
 <hr  />
 <h1 class="doxsection"><a class="anchor" id="autotoc_md4-current-time-service-cts"></a>
 4. Current Time Service (CTS)</h1>
@@ -174,6 +187,10 @@ Bluetooth Device Profile</h2>
 <h1 class="doxsection"><a class="anchor" id="autotoc_md5-battery-service-bas"></a>
 5. Battery Service (BAS)</h1>
 <p>Implements the standard <a href="https://www.bluetooth.com/specifications/specs/battery-service/">Bluetooth Battery Service</a> reporting battery state-of-charge percentage derived from <span class="tt"><a class="el" href="classPowerService.html" title="Event-driven service coordinating battery status, annunciations, and USB wear-interlock.">PowerService</a></span>.</p>
+<ul>
+<li>Reading and notifications require the authenticated bond, as the Insulin Delivery Profile (6.1) recommends.</li>
+<li>Changes are notified, also after a reconnect. Reading fails while the battery is not measured.</li>
+</ul>
 <hr  />
 <h1 class="doxsection"><a class="anchor" id="autotoc_md6-bond-management-service-bms"></a>
 6. Bond Management Service (BMS)</h1>

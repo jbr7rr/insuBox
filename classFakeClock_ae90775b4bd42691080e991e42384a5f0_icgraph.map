@@ -1,7 +1,9 @@
 <map id="FakeClock::set" name="FakeClock::set">
-<area shape="rect" id="Node000001" title=" " alt="" coords="122,32,236,60"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="122,57,236,85"/>
 <area shape="rect" id="Node000002" href="$tst__PumpService_8cpp.html#a0b8831f2a2e3b0136aa21d987e31f15f" title=" " alt="" coords="13,5,66,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="104,33,67,27,66,22,109,31"/>
-<area shape="rect" id="Node000003" href="$tst__PumpService_8cpp.html#ac608d54a586f5c7574c54bd3f080a361" title=" " alt="" coords="5,57,74,85"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="104,60,75,68,73,62,109,58"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="123,53,67,32,67,26,127,50"/>
+<area shape="rect" id="Node000003" href="$tst__PumpService_8cpp.html#aec0a0bb4a88c645919964cf1336f5d89" title=" " alt="" coords="5,57,74,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="104,73,75,74,73,69,108,70"/>
+<area shape="rect" id="Node000004" href="$tst__PumpService_8cpp.html#ac608d54a586f5c7574c54bd3f080a361" title=" " alt="" coords="5,109,74,137"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="123,92,75,113,73,108,128,90"/>
 </map>

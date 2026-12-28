@@ -1,7 +1,0 @@
-<map id="HmiState::isAnnunciationAcknowledged" name="HmiState::isAnnunciationAcknowledged">
-<area shape="rect" id="Node000001" title="Check whether an active annunciation has been acknowledged on the HMI." alt="" coords="274,24,460,68"/>
-<area shape="rect" id="Node000002" href="$structHmiState.html#a0f77d5818febda1ef93c7564d5304a9a" title="Clear condition&#45;based annunciations whose underlying pump state has recovered." alt="" coords="5,5,226,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="256,35,226,34,226,28,261,34"/>
-<area shape="rect" id="Node000003" href="$tst__HmiService_8cpp.html#a5fdfc997f3cc2858c042f40f6e076951" title=" " alt="" coords="81,57,150,85"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="256,57,150,70,150,65,261,56"/>
-</map>
