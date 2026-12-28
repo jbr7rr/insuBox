@@ -123,7 +123,7 @@ config IB_PUMP_INSUBOX_MOTOR_HAS_HW_BACKEND
 
 choice IB_PUMP_INSUBOX_MOTOR_SPEC
 	prompt "InsuBox motor specification"
-	default IB_PUMP_INSUBOX_MOTOR_M3_1_298
+	default IB_PUMP_INSUBOX_MOTOR_M3_1_50
 
 config IB_PUMP_INSUBOX_MOTOR_M3_1_298
 	bool "M3-1:298"
