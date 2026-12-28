@@ -161,7 +161,7 @@ void InsuBoxDevice::init()
     sendPumpStatusUpdate(OperationalState::STANDBY, std::nullopt, true);
 }
 
-void InsuBoxDevice::onBolusRequest(float amount, time_t timestamp)
+void InsuBoxDevice::onBolusRequest(float amount, time_t timestamp, uint32_t deliveryId)
 {
     LOG_DBG("Bolus request: %.2f units at %lld", static_cast<double>(amount), timestamp);
     if (!mPosSensor.isCalibrated())
@@ -170,7 +170,15 @@ void InsuBoxDevice::onBolusRequest(float amount, time_t timestamp)
         sendPumpStatusUpdate(OperationalState::STANDBY, false, false);
         return;
     }
-    if (!tryAcquireState(State::DELIVERING_BOLUS))
+    k_spinlock_key_t key = k_spin_lock(&mCancelLock);
+    const bool acquired = tryAcquireState(State::DELIVERING_BOLUS);
+    if (acquired)
+    {
+        mBolusTask.deliveryId = deliveryId;
+        mBolusTask.stopRequested.store(false, std::memory_order_release);
+    }
+    k_spin_unlock(&mCancelLock, key);
+    if (!acquired)
     {
         LOG_ERR("Cannot handle bolus request, device is busy");
         return;
@@ -186,7 +194,6 @@ void InsuBoxDevice::onBolusRequest(float amount, time_t timestamp)
     mBolusTask.requestedTimestamp = timestamp;
     mBolusTask.deliveredBolus = 0.0f;
     mBolusTask.completed = false;
-    mBolusTask.stopRequested.store(false, std::memory_order_release);
     mBolusTask.takingUpEndPlay = false;
     k_work_reschedule_for_queue(&mWorkQueue, &mBolusTask.work, K_NO_WAIT);
 }
@@ -216,6 +223,17 @@ void InsuBoxDevice::onStopBolusRequest()
     }
 
     mMotor.stop();
+}
+
+void InsuBoxDevice::onCancelDelivery(uint32_t deliveryId)
+{
+    k_spinlock_key_t key = k_spin_lock(&mCancelLock);
+    if (mState.load(std::memory_order_acquire) == State::DELIVERING_BOLUS && mBolusTask.deliveryId == deliveryId)
+    {
+        mBolusTask.stopRequested.store(true, std::memory_order_release);
+        mMotor.stop();
+    }
+    k_spin_unlock(&mCancelLock, key);
 }
 
 void InsuBoxDevice::onRetractRequest()

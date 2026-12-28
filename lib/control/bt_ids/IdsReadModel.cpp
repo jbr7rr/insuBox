@@ -114,6 +114,7 @@ template <typename Update> uint8_t IdsReadModel::apply(Update update)
     const OperationalState oldOperational = mOperationalState;
     const InsulinTotals oldToday = mAnnunciations.pump.today;
     const InsulinTotals oldDelivered = mAnnunciations.pump.delivered;
+    const uint16_t oldBolusId = mAnnunciations.pump.activeBolusId;
     const bool oldTodayValid = mAnnunciations.pump.todayValid;
     const bool oldDeliveredValid = mAnnunciations.pump.deliveredValid;
 
@@ -137,6 +138,7 @@ template <typename Update> uint8_t IdsReadModel::apply(Update update)
               mAnnunciations.pump.deliveredValid != oldDeliveredValid,
           StatusChangedFlags::TOTAL_DAILY_INSULIN_CHANGED);
     setIf(!isSameBasal(basal(), oldBasal), StatusChangedFlags::ACTIVE_BASAL_RATE_CHANGED);
+    setIf(mAnnunciations.pump.activeBolusId != oldBolusId, StatusChangedFlags::ACTIVE_BOLUS_CHANGED);
 
     // Tell the phone about every change, also when its flag was still set from the previous one.
     mStatusChangedFlags |= flags;
@@ -260,6 +262,8 @@ IdsPacket IdsReadModel::handleStatusReader(const uint8_t *request, size_t length
         mStatusChangedFlags &= static_cast<uint16_t>(~flags);
         return responseCode(opCode, StatusReaderResponse::SUCCESS);
     }
+    case StatusReaderOpCode::GET_ACTIVE_BOLUS_IDS:
+        return (operandLength == 0U) ? activeBolusIds() : responseCode(opCode, StatusReaderResponse::INVALID_OPERAND);
     case StatusReaderOpCode::GET_ACTIVE_BASAL_RATE:
         return (operandLength == 0U) ? activeBasalRate(now)
                                      : responseCode(opCode, StatusReaderResponse::INVALID_OPERAND);
@@ -271,6 +275,24 @@ IdsPacket IdsReadModel::handleStatusReader(const uint8_t *request, size_t length
     default:
         return responseCode(opCode, StatusReaderResponse::OP_CODE_NOT_SUPPORTED);
     }
+}
+
+IdsPacket IdsReadModel::activeBolusIds() const
+{
+    if (!mAnnunciations.hasPumpState)
+    {
+        return responseCode(static_cast<uint16_t>(StatusReaderOpCode::GET_ACTIVE_BOLUS_IDS),
+                            StatusReaderResponse::PROCEDURE_NOT_COMPLETED);
+    }
+    const uint16_t bolusId = mAnnunciations.pump.activeBolusId; // The pump gives one bolus at a time
+    IdsPacket packet{};
+    packet.add16(static_cast<uint16_t>(StatusReaderOpCode::GET_ACTIVE_BOLUS_IDS_RESPONSE));
+    packet.add8((bolusId != 0U) ? 1U : 0U);
+    if (bolusId != 0U)
+    {
+        packet.add16(bolusId);
+    }
+    return packet;
 }
 
 IdsPacket IdsReadModel::totalDailyInsulin() const

@@ -3,7 +3,7 @@
 #include <cstring>
 #include <gtest/gtest.h>
 #include <pump/PumpServiceMessages.h>
-#include <pump/TimeZonePlaces.h>
+#include <utils/TimeZonePlaces.h>
 #include <vector>
 
 using namespace bt_cts;

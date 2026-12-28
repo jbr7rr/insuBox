@@ -24,7 +24,10 @@ enum class SafetyRejectReason : uint8_t
     EXCEEDS_MAX_BASAL_RATE,
     EXCEEDS_MAX_HOURLY_DELIVERY,
     STORAGE_ERROR,
-    TIME_ZONE_NOT_SET
+    TIME_ZONE_NOT_SET,
+    THERAPY_STOPPED,  ///< The user stopped the therapy
+    UNKNOWN_BOLUS_ID, ///< Not the bolus that is running
+    CANCELED          ///< Stopped before it started
 };
 
 enum class PumpActiveMode : uint8_t

@@ -1,5 +1,5 @@
 #include <pump/DeliveryLedger.h>
-#include <pump/TimeZonePlaces.h>
+#include <utils/TimeZonePlaces.h>
 
 #include <algorithm>
 #include <cerrno>
@@ -28,6 +28,7 @@ namespace
     constexpr char KEY_CAL_LUT[] = "calLut";
     constexpr char KEY_FAULTS[] = "faults";
     constexpr char KEY_TIME_ZONE[] = "zone";
+    constexpr char KEY_THERAPY_STOPPED[] = "stopped";
     constexpr int64_t SECONDS_PER_DAY = 86400;
 
     void formatLogPageKey(uint8_t pageIdx, char *outKey, size_t outSize)
@@ -97,6 +98,15 @@ namespace
         int64_t totalSec;
         int64_t check; // ~totalSec: a damaged value would move every delivery timestamp
     };
+
+    struct TherapyStateBlob
+    {
+        uint32_t code;
+    };
+
+    // All bits differ, so damaged data cannot turn a stop into a resume
+    constexpr uint32_t THERAPY_RUNNING_CODE = 0xA5C33C5AU;
+    constexpr uint32_t THERAPY_STOPPED_CODE = ~THERAPY_RUNNING_CODE;
 
     struct TimeZoneBlob
     {
@@ -263,6 +273,7 @@ int DeliveryLedger::loadAllState()
     }
 
     loadTimeZone();
+    loadTherapyStopped();
 
     const int historyRc = loadHistory();
     loadLogPages();
@@ -822,6 +833,10 @@ int DeliveryLedger::beginDelivery(DeliveryKind kind, float requestedUnits, float
         return -EBUSY;
     }
 
+    if (bolusId(mNextDeliveryId) == 0U)
+    {
+        ++mNextDeliveryId;
+    }
     mInFlight.active = true;
     mInFlight.kind = kind;
     mInFlight.deliveryId = mNextDeliveryId;
@@ -918,7 +933,7 @@ int DeliveryLedger::commitDelivery(float finalDeliveredUnits, float finalReservo
     if (kind == DeliveryKind::BOLUS || aborted)
     {
         const LedgerEventType logType = aborted ? LedgerEventType::BOLUS_ABORTED : LedgerEventType::BOLUS_DELIVERED;
-        const uint16_t bolusIdCode = static_cast<uint16_t>(committedDeliveryId & 0xFFFFU);
+        const uint16_t bolusIdCode = bolusId(committedDeliveryId);
         logRc = appendLog(logType, confirmedUnits, bolusIdCode, timestamp);
     }
 
@@ -1545,6 +1560,29 @@ int DeliveryLedger::setTimeZoneSetting(const TimeZoneSetting &setting)
         (void)persistHistory();
     }
     return 0;
+}
+
+int DeliveryLedger::saveTherapyStopped(bool stopped)
+{
+    const int rc = writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), KEY_THERAPY_STOPPED,
+                                           TherapyStateBlob{stopped ? THERAPY_STOPPED_CODE : THERAPY_RUNNING_CODE});
+    mTherapyStopSaved = stopped && rc == 0;
+    if (rc == 0)
+    {
+        mTherapyStopped = stopped;
+    }
+    return rc;
+}
+
+void DeliveryLedger::loadTherapyStopped()
+{
+    TherapyStateBlob blob{};
+    const BlobStatus status = readVersionedFromScratch(mStorage, mScratch, sizeof(mScratch), KEY_THERAPY_STOPPED, blob);
+    // Stopped if it cannot be read or is damaged: only the user may start the insulin again
+    const bool isRunning = (status == BlobStatus::NOT_FOUND) || // Never stopped
+                           (status == BlobStatus::OK && blob.code == THERAPY_RUNNING_CODE);
+    mTherapyStopped = !isRunning;
+    mTherapyStopSaved = status == BlobStatus::OK && blob.code == THERAPY_STOPPED_CODE;
 }
 
 void DeliveryLedger::loadTimeZone()

@@ -20,6 +20,8 @@ k_work_q HmiService::mWorkQueue;
 
 namespace
 {
+    constexpr RequestId FROM_SCREEN{RequestSource::PUMP_SCREEN, 0U};
+
     K_MSGQ_DEFINE(bluetoothStateChangeQueue, sizeof(BtBluetoothStateChanged), CONFIG_BT_MAX_CONN, 4);
     K_MSGQ_DEFINE(pairingStateQueue, sizeof(BtPairingStateChanged), 4, 4);
     constexpr uint16_t MIN_DISPLAY_TIMEOUT_SEC = 15U;
@@ -316,7 +318,7 @@ void HmiService::btPairingModeRequest(bool enable)
 
 void HmiService::bolusRequest(float amount, time_t timestamp)
 {
-    mDispatcher.dispatch<BolusRequest>({amount, timestamp});
+    mDispatcher.dispatch(BolusRequest{amount, timestamp, FROM_SCREEN});
 }
 
 void HmiService::stopBolusRequest()
@@ -336,12 +338,22 @@ void HmiService::primeRequest()
 
 void HmiService::tempBasalRequest(float rateUph, uint16_t durationMinutes, time_t timestamp)
 {
-    mDispatcher.dispatch<TempBasalRequest>({rateUph, durationMinutes, timestamp});
+    mDispatcher.dispatch(TempBasalRequest{rateUph, durationMinutes, timestamp, FROM_SCREEN});
 }
 
 void HmiService::cancelTempBasalRequest()
 {
-    mDispatcher.dispatch<CancelTempBasal>({});
+    mDispatcher.dispatch(CancelTempBasal{FROM_SCREEN});
+}
+
+void HmiService::stopTherapyRequest()
+{
+    mDispatcher.dispatch(StopTherapy{FROM_SCREEN});
+}
+
+void HmiService::resumeTherapyRequest()
+{
+    mDispatcher.dispatch(ResumeTherapy{FROM_SCREEN});
 }
 
 void HmiService::basalProfileUpdateRequest(const BasalProfile &profile)

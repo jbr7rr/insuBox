@@ -14,6 +14,8 @@ namespace
     {
     public:
         int stops{0};
+        int therapyStops{0};
+        int therapyResumes{0};
         int refused{0};
 
         void stopBolusRequest() override
@@ -31,6 +33,14 @@ namespace
         void primeRequest() override {}
         void tempBasalRequest(float, uint16_t, time_t) override {}
         void cancelTempBasalRequest() override {}
+        void stopTherapyRequest() override
+        {
+            ++therapyStops;
+        }
+        void resumeTherapyRequest() override
+        {
+            ++therapyResumes;
+        }
         void basalProfileUpdateRequest(const BasalProfile &) override {}
         void safetyLimitsUpdateRequest(const SafetyLimits &) override {}
         void enterUpdateModeRequest() override {}
@@ -240,4 +250,52 @@ TEST_F(InsuBoxHmiDeviceTest, phoneZoneQuestion_Should_ShowTheLatestZone)
     EXPECT_EQ(sCallback.refused, 1);
     mState.pump.waitingPhoneZone.reset();
     update();
+}
+
+TEST_F(InsuBoxHmiDeviceTest, therapyMenu_Should_StopAndResume_When_EnterIsHeld)
+{
+    // Arrange
+    const auto hold = []() {
+        (void)input_report_key(nullptr, INPUT_KEY_ENTER, 1, true, K_FOREVER);
+        k_msleep(4000);
+        (void)input_report_key(nullptr, INPUT_KEY_ENTER, 0, true, K_FOREVER);
+        k_msleep(200);
+    };
+    const auto openTherapyMenu = [this]() {
+        press(INPUT_KEY_DOWN);
+        press(INPUT_KEY_ENTER);
+        ASSERT_TRUE(shows("Therapy"));
+        press(INPUT_KEY_ENTER);
+    };
+    mState.pump.deliveryReady = false; // Only the menu can be chosen
+    update();
+
+    // Act: a short press is not enough
+    openTherapyMenu();
+    for (int i = 0; i < 6 && !shows("Stop Therapy"); ++i)
+    {
+        press(INPUT_KEY_DOWN);
+    }
+    ASSERT_TRUE(shows("Stop Therapy"));
+    press(INPUT_KEY_ENTER);
+    ASSERT_TRUE(shows("No insulin until you resume"));
+    press(INPUT_KEY_ENTER);
+    EXPECT_EQ(sCallback.therapyStops, 0);
+    hold();
+
+    // Assert
+    EXPECT_EQ(sCallback.therapyStops, 1);
+
+    // Act
+    mState.pump.therapyStopped = true;
+    update();
+    openTherapyMenu();
+    ASSERT_TRUE(shows("Resume Therapy"));
+    press(INPUT_KEY_ENTER);
+    ASSERT_TRUE(shows("Insulin starts again"));
+    hold();
+
+    // Assert
+    EXPECT_EQ(sCallback.therapyResumes, 1);
+    EXPECT_EQ(sCallback.therapyStops, 1);
 }

@@ -117,6 +117,8 @@ namespace hmi_policy
             return {"Clock Jump", "Ack in Alarms menu"};
         case SafetyRejectReason::TIME_ZONE_NOT_SET:
             return {"No Time Zone", "Set it in Alarms menu"};
+        case SafetyRejectReason::THERAPY_STOPPED:
+            return {"Therapy Stopped", "Resume in Therapy menu"};
         case SafetyRejectReason::FAULT_LOCKOUT:
             return {"Fault Lockout", "Reset in Alarms menu"};
         case SafetyRejectReason::RESERVOIR_DETACHED:

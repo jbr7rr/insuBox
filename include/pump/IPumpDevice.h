@@ -51,11 +51,20 @@ public:
     virtual void init() = 0;
 
     /**
-     * @brief Handle a bolus request.
-     * @param amount The amount of insulin to deliver.
-     * @param timestamp The timestamp of the request.
+     * @brief Handle a bolus or basal delivery request
+     *
+     * @param amount Amount of insulin to deliver
+     * @param timestamp Timestamp of the request
+     * @param deliveryId ID that `onCancelDelivery()` can use to stop this delivery
      */
-    virtual void onBolusRequest(float amount, time_t timestamp) = 0;
+    virtual void onBolusRequest(float amount, time_t timestamp, uint32_t deliveryId) = 0;
+
+    /**
+     * @brief Stop one delivery. Must do nothing if another delivery is running.
+     *
+     * @param deliveryId ID given to `onBolusRequest()`
+     */
+    virtual void onCancelDelivery(uint32_t deliveryId) = 0;
 
     /**
      * @brief Handle a request to stop the bolus delivery.

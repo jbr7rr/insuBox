@@ -143,6 +143,7 @@ protected:
 private:
     static constexpr int32_t BASAL_TICK_INTERVAL_SEC = 60;
     static constexpr int32_t AUDIO_TICK_INTERVAL_SEC = 1;
+    static constexpr int64_t STOP_REMINDER_INTERVAL_SEC = 15 * 60;
     enum class CommandType : uint8_t
     {
         BOLUS_REQUEST = 0U,
@@ -150,6 +151,7 @@ private:
         PRIME_REQUEST,
         TEMP_BASAL_REQUEST,
         CANCEL_TEMP_BASAL,
+        RESUME_THERAPY,
         BASAL_PROFILE_UPDATE,
         SAFETY_LIMITS_UPDATE,
         CLOCK_JUMP_ACK,
@@ -174,6 +176,7 @@ private:
         {
             BolusRequest bolus;
             TempBasalRequest tempBasal;
+            RequestId request;
             BasalProfileUpdate basalProfile;
             SafetyLimitsUpdate safetyLimits;
             AlarmAcknowledge alarmAck;
@@ -215,7 +218,21 @@ private:
     void handleRetractRequest();
     void handlePrimeRequest(uint32_t stopGeneration);
     void handleTempBasalRequest(const TempBasalRequest &request);
-    void handleCancelTempBasal();
+    void handleCancelTempBasal(const RequestId &request);
+    void handleCancelBolus(const CancelBolus &request);
+    void handleStopTherapy(const StopTherapy &request);
+    void handleStopTherapySync();
+    void handleResumeTherapy(const RequestId &request, uint32_t stopGeneration);
+    void applyTherapyStopLocked();
+    void saveTherapyStopLocked();
+    void updateUnsavedStopAlarm();
+    bool isStopReminderDueLocked();
+    void answer(const RequestId &request, RequestKind kind, const SafetyDecision &decision, uint16_t bolusId = 0U);
+    void answerQueueFull(const ServiceCommand &cmd);
+    void subscribeTherapyEvents(bool &ok);
+    BasalTickResult tickSchedulerLocked(time_t now);
+    float effectiveBasalRateLocked(time_t now) const;
+    bool cancelTbrLocked(time_t now);
     void handleBasalProfileUpdate(const BasalProfileUpdate &update);
     void handleSafetyLimitsUpdate(const SafetyLimitsUpdate &update);
     void handleUsbStateSync();
@@ -238,7 +255,7 @@ private:
     void handlePumpFault(const PumpFaultEvent &faultEvent);
     void handlePendingHardwareFaults();
     void handleAnnunciationAudio(const PumpAnnunciationStatus &status);
-    void syncPendingHardwareFaultsLocked();
+    void syncPendingSafetyStateLocked();
     bool hasAnySystemIssueCauseLocked() const;
     void emitAnnunciation(AnnunciationType type, bool cancel);
     void executeAudioAction(const AlarmAudioAction &action, bool keepAudioTickerRunning);
@@ -251,7 +268,7 @@ private:
                              bool &canceledBeforeStart, SafetyDecision &decision);
     void logRejectionAlarmLocked(const SafetyDecision &decision, float value, time_t now);
     void dispatchClockSyncEvents(const ClockSyncSideEffects &clockSync, bool dispatchJump);
-    void startDeviceBolus(float units, time_t timestamp, uint32_t stopGeneration);
+    void startDeviceBolus(float units, time_t timestamp, uint32_t deliveryId, uint32_t stopGeneration);
     void emitRejection(const SafetyDecision &decision, float requestedUnits);
     void syncPlungerStateToLedger();
     void logEffectiveBasalRateIfChangedLocked(time_t now);
@@ -269,6 +286,7 @@ private:
     CommandWorkContainer mCommandWork{};
     CommandWorkContainer mUsbWork{};
     CommandWorkContainer mFaultWork{};
+    CommandWorkContainer mStopTherapyWork{};
     BasalWorkContainer mBasalWork{};
     BasalWorkContainer mAudioWork{};
     struct k_msgq mCommandQueue{};
@@ -280,6 +298,13 @@ private:
     std::atomic<bool> mUsbAbortObserved{false};
     std::atomic<uint8_t> mPendingHardwareFaultMask{FaultLockoutFlags::NONE};
     std::atomic<bool> mInitFailed{false};
+    std::atomic<bool> mStopTherapyPending{false}; ///< Stopped by the user, not handled by the work queue yet.
+    std::atomic<uint32_t> mActiveBolusId{0U};     ///< Delivery ID of the running bolus, 0 for none.
+    std::atomic<uint32_t> mCanceledBolusId{0U};   ///< Delivery ID of the last cancelled bolus.
+    bool mTherapyStopUnsaved{false};
+    bool mTherapyStopUnlogged{false};
+    bool mUnsavedStopAlarm{false}; ///< The alarm for an unsaved stop was handled.
+    int64_t mLastStopReminderUptimeSec{-1};
     int64_t mLastBasalUptimeSec{-1};
     bool mLowReservoirActive{false};
     bool mRetractedSinceEmpty{false};

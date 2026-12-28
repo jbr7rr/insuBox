@@ -1,6 +1,7 @@
 """What a paired phone can read: status, alarms, basal rate, battery and device information."""
 
 import asyncio
+import re
 import time
 
 import pytest
@@ -33,6 +34,8 @@ ACTIVE_BASAL = bytes.fromhex("6503")
 DAILY_TOTAL = bytes.fromhex("9503")
 DELIVERED_INSULIN = bytes.fromhex("C003")
 ACTIVE_BOLUS_IDS = bytes.fromhex("3003")
+NO_BOLUS = bytes.fromhex("3F03 00")
+UNKNOWN_REQUEST = bytes.fromhex("5603")  # Get Active Bolus Delivery
 
 
 async def raise_alarm(pump, alarm):
@@ -183,7 +186,7 @@ async def test_requests_the_pump_cannot_answer(pump, new_phone):
     for malformed in (b"", b"\x0c", bytes(18)):
         with pytest.raises(ATT_Error):
             await reader[0].write_value(malformed, with_response=True)
-    assert await ask(reader, ACTIVE_BOLUS_IDS) == bytes.fromhex("0303 3003 70")
+    assert await ask(reader, UNKNOWN_REQUEST) == bytes.fromhex("0303 5603 70")
     assert await ask(reader, RESET_STATUS[:3]) == bytes.fromhex("0303 0C03 71")
     assert await ask(reader, RESET_STATUS) == RESET_DONE
 
@@ -301,3 +304,48 @@ async def test_battery_change_is_sent_after_reconnecting(pump, new_phone):
     phone.device.once("connection", on_connection)
     await reconnect(phone)
     assert await next_value(received) == bytes([40])
+
+
+@pytest.mark.virtual_only
+async def test_phone_sees_the_bolus_until_it_is_cancelled(pump, new_phone):
+    phone = await new_phone()
+    await pair(pump, phone)
+    reader = await phone.subscribe(IDD_STATUS_READER)
+    await set_time_zone(pump, 0)
+    await pump.command("ib dispatch PrimeRequest", r"[Dd]ispatched")
+    await wait_until(lambda: read_therapy(phone), RUN)
+    assert await ask(reader, ACTIVE_BOLUS_IDS) == NO_BOLUS
+
+    since = pump.mark()
+    await pump.command("ib bolus 5", r"[Dd]ispatched")
+    line = await pump.wait_log(r"answered: accepted \(kind=0 reason=0 bolus=\d+\)", since)
+    bolus_id = int(re.search(r"bolus=(\d+)", str(line)).group(1))
+    expected = bytes.fromhex("3F03 01") + bolus_id.to_bytes(2, "little")
+    await wait_until(lambda: ask(reader, ACTIVE_BOLUS_IDS), expected)
+    assert (await phone.read(IDD_STATUS_CHANGED))[0] & 0x40
+
+    since = pump.mark()
+    await pump.command(f"ib dispatch CancelBolus {bolus_id + 1}", r"[Dd]ispatched")
+    await pump.wait_log(r"answered: refused \(kind=1", since)
+    assert await ask(reader, ACTIVE_BOLUS_IDS) == expected
+    await pump.command(f"ib dispatch CancelBolus {bolus_id}", r"[Dd]ispatched")
+    await wait_until(lambda: ask(reader, ACTIVE_BOLUS_IDS), NO_BOLUS)
+
+
+@pytest.mark.virtual_only
+async def test_stop_is_kept_after_a_restart(pump, new_phone):
+    phone = await new_phone()
+    await pair(pump, phone)
+    await set_time_zone(pump, 0)
+    await pump.command("ib dispatch PrimeRequest", r"[Dd]ispatched")
+    await wait_until(lambda: read_therapy(phone), RUN)
+
+    await pump.command("ib dispatch StopTherapy", r"[Dd]ispatched")
+    await wait_until(lambda: read_therapy(phone), STOP)
+    await pump.reboot()
+    await reconnect(phone)
+    assert await read_therapy(phone) == STOP
+
+    await pump.command("ib dispatch ResumeTherapy", r"[Dd]ispatched")
+    await pump.command("ib dispatch PrimeRequest", r"[Dd]ispatched")
+    await wait_until(lambda: read_therapy(phone), RUN)

@@ -36,7 +36,9 @@ public:
      * @param amount Insulin amount to deliver in Units.
      * @param timestamp Wall-clock timestamp of the request.
      */
-    void onBolusRequest(float amount, time_t timestamp) override;
+    void onBolusRequest(float amount, time_t timestamp, uint32_t deliveryId) override;
+
+    void onCancelDelivery(uint32_t deliveryId) override;
 
     /**
      * @brief Cancel any in-progress simulated bolus delivery.
@@ -93,6 +95,7 @@ private:
         float requestedBolus;
         float deliveredBolus;
         time_t requestedTimestamp;
+        uint32_t deliveryId = 0U;
     };
 
     SubContainer mSubContainer;

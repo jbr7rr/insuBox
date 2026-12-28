@@ -60,6 +60,8 @@ protected:
     void primeRequest() override;
     void tempBasalRequest(float rateUph, uint16_t durationMinutes, time_t timestamp) override;
     void cancelTempBasalRequest() override;
+    void stopTherapyRequest() override;
+    void resumeTherapyRequest() override;
     void basalProfileUpdateRequest(const BasalProfile &profile) override;
     void safetyLimitsUpdateRequest(const SafetyLimits &limits) override;
     void enterUpdateModeRequest() override;

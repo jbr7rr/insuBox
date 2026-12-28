@@ -132,15 +132,14 @@ struct HmiState : ActiveAnnunciations
     }
 
     /**
-     * @brief Check whether starting a new bolus is currently blocked by pump lockouts or any active CRITICAL alarm.
+     * @brief Check whether starting a new bolus is currently blocked by the pump's safety checks or any active CRITICAL
+     * alarm.
      *
      * @return True if bolus initiation must be prevented, false if eligible.
      */
     bool isBolusBlocked() const
     {
-        if (!hasPumpState || pump.faultLockout || pump.activeMode == PumpActiveMode::FAULT_LOCKOUT ||
-            pump.clockJumpLatched || pump.timeZone.source == TimeZoneSource::NOT_SET || pump.usbConnected ||
-            !pump.primed)
+        if (!hasPumpState || !pump.deliveryReady)
         {
             return true;
         }

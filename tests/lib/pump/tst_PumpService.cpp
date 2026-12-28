@@ -3,6 +3,7 @@
 #include "mocks/MockPumpDevice.h"
 #include "mocks/TestTimeZone.h"
 #include <gtest/gtest.h>
+#include <pump/ActiveAnnunciations.h>
 #include <pump/PumpService.h>
 #include <pump/VirtualPumpDevice.h>
 #include <zephyr/kernel.h>
@@ -103,7 +104,7 @@ TEST_F(PumpServiceTest, OffloadsEventsToDedicatedWorkqueueWhileStopRunsImmediate
     k_tid_t bolusThread = nullptr;
     k_tid_t stopThread = nullptr;
 
-    EXPECT_CALL(mMockDevice, onBolusRequest(1.5f, mClock.now())).WillOnce([&](float, time_t) {
+    EXPECT_CALL(mMockDevice, onBolusRequest(1.5f, mClock.now(), _)).WillOnce([&](float, time_t, uint32_t) {
         bolusThread = k_current_get();
     });
 
@@ -153,7 +154,7 @@ TEST_F(PumpServiceTest, StopDispatchedRightAfterQueuedBolusOrPrimeSupersedesQueu
 
     // Arrange
     // Also verify post-start re-check: if StopBolus fires during onBolusRequest(), a follow-up stop is sent
-    EXPECT_CALL(mMockDevice, onBolusRequest(2.0f, mClock.now())).WillOnce([&](float, time_t) {
+    EXPECT_CALL(mMockDevice, onBolusRequest(2.0f, mClock.now(), _)).WillOnce([&](float, time_t, uint32_t) {
         mDispatcher.dispatch(StopBolus{});
     });
     EXPECT_CALL(mMockDevice, onStopBolusRequest()).Times(2); // 1 immediate + 1 post-start follow-up
@@ -186,7 +187,7 @@ TEST_F(PumpServiceTest, BlocksBolusUntilAttachedAndPrimedThenDeliversWithoutDoub
 
     // Arrange
     makePumpReady(120.0f);
-    EXPECT_CALL(mMockDevice, onBolusRequest(2.5f, mClock.now())).Times(1);
+    EXPECT_CALL(mMockDevice, onBolusRequest(2.5f, mClock.now(), _)).Times(1);
 
     // Act
     dispatchAndFlush(BolusRequest{2.5f, mClock.now()});
@@ -257,7 +258,7 @@ TEST_F(PumpServiceTest, UsbConnectAbortsActiveBolusAndUnplugReAnchorsBasal)
     dispatchAndFlush(BasalProfileUpdate{profile});
     mService.tickBasal();
 
-    EXPECT_CALL(mMockDevice, onBolusRequest(2.0f, mClock.now())).Times(1);
+    EXPECT_CALL(mMockDevice, onBolusRequest(2.0f, mClock.now(), _)).Times(1);
     dispatchAndFlush(BolusRequest{2.0f, mClock.now()});
 
     EXPECT_CALL(mMockDevice, onStopBolusRequest()).Times(1);
@@ -295,7 +296,7 @@ TEST_F(PumpServiceTest, BasalCarriesOverDuringBusyBolusAndClampsOnLoweredLimit)
     dispatchAndFlush(BasalProfileUpdate{profile});
     mService.tickBasal();
 
-    EXPECT_CALL(mMockDevice, onBolusRequest(1.0f, mClock.now())).Times(1);
+    EXPECT_CALL(mMockDevice, onBolusRequest(1.0f, mClock.now(), _)).Times(1);
     dispatchAndFlush(BolusRequest{1.0f, mClock.now()});
 
     // Act
@@ -308,7 +309,7 @@ TEST_F(PumpServiceTest, BasalCarriesOverDuringBusyBolusAndClampsOnLoweredLimit)
     // Act
     mService.emitBolusProgress(BolusProgressUpdate{1.0f, mClock.now(), 1.0f, mClock.now() + 1, true});
     mClock.advance(60);
-    EXPECT_CALL(mMockDevice, onBolusRequest(::testing::FloatNear(0.10f, 0.05f), mClock.now())).Times(1);
+    EXPECT_CALL(mMockDevice, onBolusRequest(::testing::FloatNear(0.10f, 0.05f), mClock.now(), _)).Times(1);
     mService.tickBasal();
     mService.emitBolusProgress(BolusProgressUpdate{0.10f, mClock.now(), 0.10f, mClock.now() + 1, true});
 
@@ -341,7 +342,7 @@ TEST_F(PumpServiceTest, ClockJumpAcknowledgeClearsLatch)
 {
     // Arrange
     makePumpReady(100.0f);
-    EXPECT_CALL(mMockDevice, onBolusRequest(1.0f, mClock.now())).Times(1);
+    EXPECT_CALL(mMockDevice, onBolusRequest(1.0f, mClock.now(), _)).Times(1);
     dispatchAndFlush(BolusRequest{1.0f, mClock.now()});
     mService.emitBolusProgress(BolusProgressUpdate{1.0f, mClock.now(), 1.0f, mClock.now() + 1, true});
 
@@ -359,7 +360,7 @@ TEST_F(PumpServiceTest, ClockJumpAcknowledgeClearsLatch)
     EXPECT_FALSE(mService.getSafetySupervisor().isClockJumpLatched());
 
     // Act & Assert
-    EXPECT_CALL(mMockDevice, onBolusRequest(1.0f, mClock.now())).Times(1);
+    EXPECT_CALL(mMockDevice, onBolusRequest(1.0f, mClock.now(), _)).Times(1);
     dispatchAndFlush(BolusRequest{1.0f, mClock.now()});
 }
 
@@ -397,7 +398,7 @@ TEST(PumpServiceBrownoutTest, RebootMidBolusReconcilesAndBlocksUnsynced1970Clock
         disp1.dispatch(SafetyLimitsUpdate{limits});
         svc1.flushCommands();
 
-        EXPECT_CALL(dev1, onBolusRequest(6.0f, clock.now())).Times(1);
+        EXPECT_CALL(dev1, onBolusRequest(6.0f, clock.now(), _)).Times(1);
         disp1.dispatch(BolusRequest{6.0f, clock.now()});
         svc1.flushCommands();
         svc1.emitBolusProgress(BolusProgressUpdate{6.0f, clock.now(), 1.0f, clock.now() + 2, false});
@@ -597,7 +598,7 @@ TEST(PumpServiceRecoveryTest, StorageFaultResetPreservesHealthyLimitsAndRequires
     EXPECT_EQ(rejections[0].reason, SafetyRejectReason::EXCEEDS_MAX_SINGLE_BOLUS);
 
     // Act & Assert
-    EXPECT_CALL(dev, onBolusRequest(1.0f, clock.now())).Times(1);
+    EXPECT_CALL(dev, onBolusRequest(1.0f, clock.now(), _)).Times(1);
     disp.dispatch(BolusRequest{1.0f, clock.now()});
     svc.flushCommands();
 }
@@ -630,7 +631,7 @@ TEST(PumpServiceClockShiftTest, ClockJumpAckShiftsTimestampsAndSurvivesReboot)
 
         // Act
         // Case 1: 15 U given 10 min ago, clock set back 1 hour, acknowledge -> still counts for 50 min
-        EXPECT_CALL(dev, onBolusRequest(15.0f, clock.now())).Times(1);
+        EXPECT_CALL(dev, onBolusRequest(15.0f, clock.now(), _)).Times(1);
         disp.dispatch(BolusRequest{15.0f, clock.now()});
         svc.flushCommands();
         svc.emitBolusProgress(BolusProgressUpdate{15.0f, clock.now(), 15.0f, clock.now() + 1, true});
@@ -659,7 +660,7 @@ TEST(PumpServiceClockShiftTest, ClockJumpAckShiftsTimestampsAndSurvivesReboot)
         // Act & Assert
         // 51 min later -> original 15 U is now 61 min old -> 6 U allowed
         clock.advance(3060);
-        EXPECT_CALL(dev, onBolusRequest(6.0f, clock.now())).Times(1);
+        EXPECT_CALL(dev, onBolusRequest(6.0f, clock.now(), _)).Times(1);
         disp.dispatch(BolusRequest{6.0f, clock.now()});
         svc.flushCommands();
         svc.emitBolusProgress(BolusProgressUpdate{6.0f, clock.now(), 6.0f, clock.now() + 1, true});
@@ -677,7 +678,7 @@ TEST(PumpServiceClockShiftTest, ClockJumpAckShiftsTimestampsAndSurvivesReboot)
         // Act & Assert
         disp.dispatch(ClockJumpAcknowledge{});
         svc.flushCommands();
-        EXPECT_CALL(dev, onBolusRequest(15.0f, clock.now())).Times(1);
+        EXPECT_CALL(dev, onBolusRequest(15.0f, clock.now(), _)).Times(1);
         disp.dispatch(BolusRequest{15.0f, clock.now()});
         svc.flushCommands();
         svc.emitBolusProgress(BolusProgressUpdate{15.0f, clock.now(), 15.0f, clock.now() + 1, true});
@@ -713,7 +714,7 @@ TEST(PumpServiceClockShiftTest, ClockJumpAckShiftsTimestampsAndSurvivesReboot)
     svc2.getSafetySupervisor().setCalibrated(true);
 
     // Act & Assert
-    EXPECT_CALL(dev2, onBolusRequest(1.0f, clock.now())).Times(1);
+    EXPECT_CALL(dev2, onBolusRequest(1.0f, clock.now(), _)).Times(1);
     disp2.dispatch(BolusRequest{1.0f, clock.now()});
     svc2.flushCommands();
 }
@@ -891,7 +892,7 @@ TEST_F(PumpServiceTest, MidBolusBackwardClockJumpDoesNotFreeHourlyCap)
 
     // Start a 15 U bolus
     const time_t startTs = mClock.now();
-    EXPECT_CALL(mMockDevice, onBolusRequest(15.0f, startTs)).Times(1);
+    EXPECT_CALL(mMockDevice, onBolusRequest(15.0f, startTs, _)).Times(1);
     dispatchAndFlush(BolusRequest{15.0f, startTs});
 
     // Act
@@ -927,7 +928,7 @@ TEST_F(PumpServiceTest, ForwardClockJumpThenRebootDoesNotFreeHourlyCap)
     dispatchAndFlush(SafetyLimitsUpdate{limits});
 
     const time_t startTs = mClock.now();
-    EXPECT_CALL(mMockDevice, onBolusRequest(15.0f, startTs)).Times(1);
+    EXPECT_CALL(mMockDevice, onBolusRequest(15.0f, startTs, _)).Times(1);
     dispatchAndFlush(BolusRequest{15.0f, startTs});
     mService.emitBolusProgress(BolusProgressUpdate{15.0f, startTs, 15.0f, mClock.now(), true});
 
@@ -981,7 +982,7 @@ TEST_F(PumpServiceTest, RepeatedSmallForwardClockNudgesDoNotFreeHourlyCap)
     dispatchAndFlush(SafetyLimitsUpdate{limits});
 
     const time_t startTs = mClock.now();
-    EXPECT_CALL(mMockDevice, onBolusRequest(15.0f, startTs)).Times(1);
+    EXPECT_CALL(mMockDevice, onBolusRequest(15.0f, startTs, _)).Times(1);
     dispatchAndFlush(BolusRequest{15.0f, startTs});
     mService.emitBolusProgress(BolusProgressUpdate{15.0f, startTs, 15.0f, mClock.now(), true});
 
@@ -1045,7 +1046,7 @@ TEST_F(PumpServiceTest, SmallForwardTimeCorrectionDoesNotOverDeliverBasal)
     // No clock jump latched, basal re-anchored cleanly, and next real 60 s delivers exactly 0.05 U
     EXPECT_FALSE(mService.getSafetySupervisor().isClockJumpLatched());
     mClock.advance(60);
-    EXPECT_CALL(mMockDevice, onBolusRequest(::testing::FloatNear(0.05f, 1e-4f), mClock.now())).Times(1);
+    EXPECT_CALL(mMockDevice, onBolusRequest(::testing::FloatNear(0.05f, 1e-4f), mClock.now(), _)).Times(1);
     mService.tickBasal();
 }
 
@@ -1064,7 +1065,7 @@ TEST_F(PumpServiceTest, SubToleranceForwardTimeCorrectionBoundsBasalByUptime)
     // Advance uptime by 60 s and wall clock by +30 s (90 s wall delta, within 60 s drift tolerance)
     mClock.advance(60);
     mClock.jumpWallClock(30);
-    EXPECT_CALL(mMockDevice, onBolusRequest(::testing::FloatNear(0.05f, 1e-4f), mClock.now())).Times(1);
+    EXPECT_CALL(mMockDevice, onBolusRequest(::testing::FloatNear(0.05f, 1e-4f), mClock.now(), _)).Times(1);
     mService.tickBasal();
 
     // Assert
@@ -1159,7 +1160,7 @@ TEST_F(PumpServiceTest, FirstCtsTimeSyncAfterIdleEpochTickDoesNotLockOutTherapy)
     // Act
     // BLE CTS syncs real wall clock for the first time
     clock.set(1700006400 + 8 * 3600);
-    EXPECT_CALL(device, onBolusRequest(1.0f, clock.now())).Times(1);
+    EXPECT_CALL(device, onBolusRequest(1.0f, clock.now(), _)).Times(1);
     dispatcher.dispatch(BolusRequest{1.0f, clock.now()});
     service.flushCommands();
 
@@ -1232,14 +1233,14 @@ TEST_F(PumpServiceTest, BolusProgressCarriesDeliveryKindForBolusAndBasal)
 
     // Act — user bolus completes
     const time_t bolusTs = mClock.now();
-    EXPECT_CALL(mMockDevice, onBolusRequest(3.0f, bolusTs)).Times(1);
+    EXPECT_CALL(mMockDevice, onBolusRequest(3.0f, bolusTs, _)).Times(1);
     dispatchAndFlush(BolusRequest{3.0f, bolusTs});
     mService.emitBolusProgress(BolusProgressUpdate{3.0f, bolusTs, 3.0f, bolusTs + 10, true});
 
     // Act — scheduled basal micro-bolus triggers and completes
     mService.tickBasal(); // anchor
     mClock.advance(60);   // 3.0 U/h * 1 min = 0.05 U
-    EXPECT_CALL(mMockDevice, onBolusRequest(::testing::FloatNear(0.05f, 1e-4f), mClock.now())).Times(1);
+    EXPECT_CALL(mMockDevice, onBolusRequest(::testing::FloatNear(0.05f, 1e-4f), mClock.now(), _)).Times(1);
     mService.tickBasal();
     mService.emitBolusProgress(BolusProgressUpdate{0.05f, mClock.now(), 0.05f, mClock.now() + 1, true});
 
@@ -1373,7 +1374,7 @@ TEST_F(PumpServiceTest, ReservoirLowWarningHardEmptyStopAndRetractPlusPrimeClear
     mAnnunciations.clear();
 
     // Act — deliver 6 U -> remaining 19 U (<= 20 U default low warning)
-    EXPECT_CALL(mMockDevice, onBolusRequest(6.0f, mClock.now())).Times(1);
+    EXPECT_CALL(mMockDevice, onBolusRequest(6.0f, mClock.now(), _)).Times(1);
     dispatchAndFlush(BolusRequest{6.0f, mClock.now()});
     mService.emitBolusProgress(BolusProgressUpdate{6.0f, mClock.now(), 6.0f, mClock.now() + 5, true});
 
@@ -1488,7 +1489,7 @@ TEST_F(PumpServiceTest, PrimeVolumeIsExcludedFromTherapeuticHourlyCap)
     EXPECT_FLOAT_EQ(mService.getSafetySupervisor().getReservoirLevelUnits(), 285.0f);
 
     // Act — full 15 U single bolus is still allowed under 20 U hourly cap
-    EXPECT_CALL(mMockDevice, onBolusRequest(15.0f, mClock.now())).Times(1);
+    EXPECT_CALL(mMockDevice, onBolusRequest(15.0f, mClock.now(), _)).Times(1);
     dispatchAndFlush(BolusRequest{15.0f, mClock.now()});
 }
 
@@ -1571,7 +1572,7 @@ TEST(PumpServiceClassCAudioTest, TransientUsbAbortAndRebootReconcileDoNotResumeA
     ready.calibrated = true;
     svc.emitStatus(ready);
 
-    EXPECT_CALL(dev, onBolusRequest(2.0f, clock.now())).Times(1);
+    EXPECT_CALL(dev, onBolusRequest(2.0f, clock.now(), _)).Times(1);
     disp.dispatch(BolusRequest{2.0f, clock.now()});
     svc.flushCommands();
 
@@ -1860,7 +1861,7 @@ TEST(PumpServicePersistedLockoutTest, BootReconciliationRunsWhilePersistedHardwa
     EXPECT_FALSE(svc.getSafetySupervisor().isFaulted());
 
     clock.advance(10);
-    EXPECT_CALL(dev, onBolusRequest(1.0f, clock.now())).Times(1);
+    EXPECT_CALL(dev, onBolusRequest(1.0f, clock.now(), _)).Times(1);
     disp.dispatch(BolusRequest{1.0f, clock.now()});
     svc.flushCommands();
 }
@@ -1987,7 +1988,7 @@ TEST_F(PumpServiceTest, UsbAttachStopsActiveBolusImmediatelyEvenWhenWorkerStalle
 {
     // Arrange
     makePumpReady(150.0f);
-    EXPECT_CALL(mMockDevice, onBolusRequest(2.0f, mClock.now())).Times(1);
+    EXPECT_CALL(mMockDevice, onBolusRequest(2.0f, mClock.now(), _)).Times(1);
     dispatchAndFlush(BolusRequest{2.0f, mClock.now()});
 
     // Act — prevent worker from running while rapid attach -> detach occurs
@@ -2010,7 +2011,7 @@ TEST_F(PumpServiceTest, SafetyLimitsUpdateRejectedWhileBolusInFlight)
 {
     // Arrange — start a 10 U bolus under Adult limits
     makePumpReady(150.0f);
-    EXPECT_CALL(mMockDevice, onBolusRequest(10.0f, mClock.now())).Times(1);
+    EXPECT_CALL(mMockDevice, onBolusRequest(10.0f, mClock.now(), _)).Times(1);
     dispatchAndFlush(BolusRequest{10.0f, mClock.now()});
     ASSERT_EQ(mService.getSafetySupervisor().getActiveMode(), PumpActiveMode::DELIVERING_BOLUS);
 
@@ -2033,7 +2034,7 @@ TEST_F(PumpServiceTest, RequestPumpStateReconcilesClockJumpImmediately)
     // Arrange — record a 3 U delivery and start an active TBR
     makePumpReady(150.0f);
     const time_t t0 = mClock.now();
-    EXPECT_CALL(mMockDevice, onBolusRequest(3.0f, t0)).Times(1);
+    EXPECT_CALL(mMockDevice, onBolusRequest(3.0f, t0, _)).Times(1);
     dispatchAndFlush(BolusRequest{3.0f, t0});
     mService.emitBolusProgress(BolusProgressUpdate{3.0f, t0, 3.0f, t0, true, DeliveryKind::BOLUS});
     mService.flushCommands();
@@ -2104,7 +2105,7 @@ TEST_F(PumpServiceTest, UncalibratedStatusBlocksTherapyUntilCalibrationPassesAnd
     // Prime and deliver bolus + start/cancel TBR -> verify IDS history records
     makePumpReady(200.0f);
     const time_t t0 = mClock.now();
-    EXPECT_CALL(mMockDevice, onBolusRequest(2.5f, t0)).Times(1);
+    EXPECT_CALL(mMockDevice, onBolusRequest(2.5f, t0, _)).Times(1);
     dispatchAndFlush(BolusRequest{2.5f, t0});
     mService.emitBolusProgress(BolusProgressUpdate{2.5f, t0, 2.5f, t0, true, DeliveryKind::BOLUS});
     mService.flushCommands();
@@ -2153,7 +2154,7 @@ TEST_F(PumpServiceTest, StopAndUsbAttachDuringBolusProgrammedLogWritePreventDevi
         }
     });
 
-    EXPECT_CALL(mMockDevice, onBolusRequest(_, _)).Times(0);
+    EXPECT_CALL(mMockDevice, onBolusRequest(_, _, _)).Times(0);
     EXPECT_CALL(mMockDevice, onStopBolusRequest()).Times(::testing::AtLeast(1));
     dispatchAndFlush(BolusRequest{2.0f, mClock.now()});
     mStorage.setOnWrite(nullptr);
@@ -2172,7 +2173,7 @@ TEST_F(PumpServiceTest, StopAndUsbAttachDuringBolusProgrammedLogWritePreventDevi
         }
     });
 
-    EXPECT_CALL(mMockDevice, onBolusRequest(_, _)).Times(0);
+    EXPECT_CALL(mMockDevice, onBolusRequest(_, _, _)).Times(0);
     dispatchAndFlush(BolusRequest{2.0f, mClock.now()});
     mStorage.setOnWrite(nullptr);
 
@@ -2251,7 +2252,7 @@ TEST_F(PumpServiceTimeTest, dstChange_Should_KeepDeliveringAndBeLogged)
     dispatchAndFlush(ClockJumpAcknowledge{});
     makePumpReady();
     const size_t before = countOffsetChanges();
-    EXPECT_CALL(mMockDevice, onBolusRequest(_, _)).Times(::testing::AnyNumber());
+    EXPECT_CALL(mMockDevice, onBolusRequest(_, _, _)).Times(::testing::AnyNumber());
 
     // Act
     mService.tickBasal();
@@ -2386,7 +2387,7 @@ TEST_F(PumpServiceTimeTest, newTimeZone_Should_NotChangeTheRateOfTimeThatPassed)
     mClock.advance(59);
     dispatchAndFlush(SetTimeZone{placeSetting("Europe/Amsterdam")});
     ASSERT_FLOAT_EQ(mSnapshot->effectiveBasalRateUph, 4.8f);
-    EXPECT_CALL(mMockDevice, onBolusRequest(_, _)).Times(0);
+    EXPECT_CALL(mMockDevice, onBolusRequest(_, _, _)).Times(0);
     mClock.advance(1);
     mService.tickBasal();
     ::testing::Mock::VerifyAndClearExpectations(&mMockDevice);
@@ -2395,7 +2396,7 @@ TEST_F(PumpServiceTimeTest, newTimeZone_Should_NotChangeTheRateOfTimeThatPassed)
     allowAudioCalls(mMockDevice);
     mClock.advance(59);
     dispatchAndFlush(SetTimeZone{placeSetting("Europe/London")});
-    EXPECT_CALL(mMockDevice, onBolusRequest(::testing::FloatEq(0.05f), _)).Times(1);
+    EXPECT_CALL(mMockDevice, onBolusRequest(::testing::FloatEq(0.05f), _, _)).Times(1);
     mClock.advance(1);
     mService.tickBasal();
 }
@@ -2413,7 +2414,7 @@ TEST_F(PumpServiceTimeTest, phoneSetting_Should_NotDelayTheBasalDose)
 
     // Act and assert
     dispatchAndFlush(SetConfirmPhoneTimeZone{false});
-    EXPECT_CALL(mMockDevice, onBolusRequest(::testing::FloatEq(0.05f), _)).Times(1);
+    EXPECT_CALL(mMockDevice, onBolusRequest(::testing::FloatEq(0.05f), _, _)).Times(1);
     mService.tickBasal();
     mService.tickBasal();
 }
@@ -2422,7 +2423,7 @@ TEST_F(PumpServiceTimeTest, todaysInsulin_Should_Survive_When_AWrongDateIsCorrec
 {
     // Arrange
     makePumpReady();
-    EXPECT_CALL(mMockDevice, onBolusRequest(2.0f, _)).Times(1);
+    EXPECT_CALL(mMockDevice, onBolusRequest(2.0f, _, _)).Times(1);
     dispatchAndFlush(BolusRequest{2.0f, mClock.now()});
     BolusProgressUpdate done{};
     done.requestedAmount = 2.0f;
@@ -2497,7 +2498,7 @@ TEST(PumpServiceNoTimeZoneTest, delivery_Should_StartOnlyAfterATimeZoneIsChosen)
     EXPECT_TRUE(annunciations.back().cancel);
     ASSERT_TRUE(snapshot.has_value());
     EXPECT_TRUE(snapshot->deliveryReady);
-    EXPECT_CALL(device, onBolusRequest(1.0f, _)).Times(1);
+    EXPECT_CALL(device, onBolusRequest(1.0f, _, _)).Times(1);
     dispatcher.dispatch(BolusRequest{1.0f, clock.now()});
     service.flushCommands();
 }
@@ -2545,4 +2546,593 @@ TEST(PumpServiceRecoveryTest, hourlyCap_Should_CountInsulin_When_TheClockIsCorre
     // Assert
     ASSERT_EQ(rejections.size(), 1U);
     EXPECT_EQ(rejections[0].reason, SafetyRejectReason::EXCEEDS_MAX_HOURLY_DELIVERY);
+}
+
+namespace
+{
+    constexpr RequestId PHONE_REQUEST{RequestSource::PHONE, 42U};
+
+    class TherapyRequestTest : public PumpServiceTest
+    {
+    protected:
+        void SetUp() override
+        {
+            PumpServiceTest::SetUp();
+            mDispatcher.subscribe<RequestAnswer>([this](const RequestAnswer &answer) { mAnswers.push_back(answer); });
+            mDispatcher.subscribe<PumpTherapySnapshot>([this](const PumpTherapySnapshot &snap) { mSnapshot = snap; });
+            BasalProfile profile{};
+            profile.segmentCount = 1U;
+            profile.segments[0] = BasalSegment{0U, 3.0f}; // One 0.05 U dose a minute
+            dispatchAndFlush(BasalProfileUpdate{profile});
+            makePumpReady();
+            mAnnunciations.clear();
+        }
+
+        void expectAnswer(RequestKind kind, SafetyRejectReason reason)
+        {
+            ASSERT_EQ(mAnswers.size(), 1U);
+            EXPECT_EQ(mAnswers[0].request.source, RequestSource::PHONE);
+            EXPECT_EQ(mAnswers[0].request.number, 42U);
+            EXPECT_EQ(mAnswers[0].kind, kind);
+            EXPECT_EQ(mAnswers[0].accepted, reason == SafetyRejectReason::NONE);
+            EXPECT_EQ(mAnswers[0].reason, reason);
+            mAnswers.clear();
+        }
+
+        /// Start a bolus and return its ID.
+        uint16_t startBolus(float units)
+        {
+            EXPECT_CALL(mMockDevice, onBolusRequest(units, _, _)).WillOnce(::testing::SaveArg<2>(&mDeliveryId));
+            dispatchAndFlush(BolusRequest{units, mClock.now(), PHONE_REQUEST});
+            const uint16_t id = mAnswers.empty() ? 0U : mAnswers.back().bolusId;
+            mAnswers.clear();
+            return id;
+        }
+
+        void finishDelivery(float requested, float delivered)
+        {
+            BolusProgressUpdate done{};
+            done.requestedAmount = requested;
+            done.deliveredAmount = delivered;
+            done.deliveredTimestamp = mClock.now();
+            done.completed = true;
+            mService.emitBolusProgress(done);
+        }
+
+        void tickMinutes(int minutes)
+        {
+            for (int i = 0; i < minutes; ++i)
+            {
+                mClock.advance(60);
+                mService.tickBasal();
+            }
+        }
+
+        /// Keep a copy of the storage after every write from now on.
+        void recordWrites()
+        {
+            mStorage.setOnWrite([this](const std::string &key) {
+                mWrittenKeys.push_back(key);
+                mPowerCuts.push_back(mStorage);
+            });
+        }
+
+        /// Therapy must stay stopped if the power is cut after any of the recorded writes.
+        void expectStoppedAfterEveryPowerCut()
+        {
+            mStorage.setOnWrite(nullptr);
+            ASSERT_GT(mWrittenKeys.size(), 1U);
+            EXPECT_EQ(mWrittenKeys[0], "stopped");
+            for (InMemoryStorage &storage : mPowerCuts)
+            {
+                storage.setOnWrite(nullptr);
+                DeliveryLedger restarted(storage);
+                (void)restarted.init();
+                EXPECT_TRUE(restarted.isTherapyStopped());
+            }
+        }
+
+        int countStopLogs()
+        {
+            const DeliveryLedger &ledger = mService.getDeliveryLedger();
+            int count = 0;
+            for (size_t i = 0U; i < ledger.getLogCount(); ++i)
+            {
+                LedgerLogEntry entry{};
+                EXPECT_TRUE(ledger.getLogEntry(i, entry));
+                count +=
+                    (entry.type == LedgerEventType::THERAPY_STATE_CHANGED && entry.code == TherapyStateCode::STOPPED)
+                        ? 1
+                        : 0;
+            }
+            return count;
+        }
+
+        std::vector<RequestAnswer> mAnswers;
+        std::vector<std::string> mWrittenKeys;
+        std::vector<InMemoryStorage> mPowerCuts;
+        PumpTherapySnapshot mSnapshot{};
+        uint32_t mDeliveryId{0U};
+    };
+} // namespace
+
+TEST_F(TherapyRequestTest, bolus_Should_BeAnsweredWithItsId_When_Accepted)
+{
+    // Arrange
+    std::vector<BolusProgressUpdate> progress;
+    mDispatcher.subscribe<BolusProgressUpdate>([&](const BolusProgressUpdate &update) { progress.push_back(update); });
+
+    // Act
+    const uint16_t id = startBolus(2.0f);
+    const uint16_t activeId = mSnapshot.activeBolusId;
+    finishDelivery(2.0f, 2.0f);
+
+    // Assert
+    EXPECT_NE(id, 0U);
+    EXPECT_EQ(id, DeliveryLedger::bolusId(mDeliveryId));
+    EXPECT_EQ(activeId, id);
+    EXPECT_EQ(mSnapshot.activeBolusId, 0U);
+    ASSERT_EQ(progress.size(), 1U);
+    EXPECT_EQ(progress[0].bolusId, id);
+}
+
+TEST_F(TherapyRequestTest, request_Should_BeAnsweredWithTheReason_When_Refused)
+{
+    // Act and assert
+    dispatchAndFlush(BolusRequest{50.0f, mClock.now(), PHONE_REQUEST});
+    expectAnswer(RequestKind::BOLUS, SafetyRejectReason::EXCEEDS_MAX_SINGLE_BOLUS);
+    dispatchAndFlush(TempBasalRequest{20.0f, 30U, mClock.now(), PHONE_REQUEST});
+    expectAnswer(RequestKind::TEMP_BASAL, SafetyRejectReason::EXCEEDS_MAX_BASAL_RATE);
+    dispatchAndFlush(TempBasalRequest{1.0f, 30U, mClock.now(), PHONE_REQUEST});
+    expectAnswer(RequestKind::TEMP_BASAL, SafetyRejectReason::NONE);
+    dispatchAndFlush(CancelTempBasal{PHONE_REQUEST});
+    expectAnswer(RequestKind::CANCEL_TEMP_BASAL, SafetyRejectReason::NONE);
+}
+
+TEST_F(TherapyRequestTest, everyRequest_Should_BeAnswered_When_TheQueueIsFull)
+{
+    // Arrange: keep the pump from handling anything
+    k_sched_lock();
+    for (size_t i = 0U; i < TestablePumpService::COMMAND_QUEUE_DEPTH; ++i)
+    {
+        mDispatcher.dispatch(RequestPumpState{});
+    }
+
+    // Act
+    mDispatcher.dispatch(BolusRequest{1.0f, mClock.now(), PHONE_REQUEST});
+    mDispatcher.dispatch(TempBasalRequest{1.0f, 30U, mClock.now(), PHONE_REQUEST});
+    mDispatcher.dispatch(CancelTempBasal{PHONE_REQUEST});
+    mDispatcher.dispatch(ResumeTherapy{PHONE_REQUEST});
+    const std::vector<RequestAnswer> answers = mAnswers;
+    mDispatcher.dispatch(StopTherapy{PHONE_REQUEST});
+    k_sched_unlock();
+    mService.flushCommands();
+
+    // Assert: everything is refused, except stop
+    ASSERT_EQ(answers.size(), 4U);
+    for (const RequestAnswer &answer : answers)
+    {
+        EXPECT_FALSE(answer.accepted);
+        EXPECT_EQ(answer.reason, SafetyRejectReason::PUMP_BUSY);
+        EXPECT_EQ(answer.request.number, 42U);
+    }
+    EXPECT_TRUE(mSnapshot.therapyStopped);
+}
+
+TEST_F(TherapyRequestTest, cancel_Should_OnlyStopTheBolusWithThatId)
+{
+    // Arrange
+    const uint16_t first = startBolus(1.0f);
+    finishDelivery(1.0f, 1.0f);
+    const uint16_t second = startBolus(2.0f);
+    ASSERT_NE(first, second);
+
+    // Act and assert: an old ID, no ID and the right one. The strict mock refuses any other stop.
+    dispatchAndFlush(CancelBolus{first, PHONE_REQUEST});
+    expectAnswer(RequestKind::CANCEL_BOLUS, SafetyRejectReason::UNKNOWN_BOLUS_ID);
+    dispatchAndFlush(CancelBolus{0U, PHONE_REQUEST});
+    expectAnswer(RequestKind::CANCEL_BOLUS, SafetyRejectReason::UNKNOWN_BOLUS_ID);
+    EXPECT_CALL(mMockDevice, onCancelDelivery(mDeliveryId)).Times(1);
+    dispatchAndFlush(CancelBolus{second, PHONE_REQUEST});
+    expectAnswer(RequestKind::CANCEL_BOLUS, SafetyRejectReason::NONE);
+    finishDelivery(2.0f, 0.5f);
+    EXPECT_FLOAT_EQ(mService.getDeliveryLedger().getDeliveredTotals().bolusUnits, 1.5f);
+
+    // A late cancel must not touch the next basal dose
+    EXPECT_CALL(mMockDevice, onBolusRequest(::testing::FloatNear(0.05f, 1e-4f), _, _)).Times(1);
+    tickMinutes(2);
+    dispatchAndFlush(CancelBolus{second, PHONE_REQUEST});
+    expectAnswer(RequestKind::CANCEL_BOLUS, SafetyRejectReason::UNKNOWN_BOLUS_ID);
+}
+
+TEST_F(TherapyRequestTest, bolus_Should_NeverReachTheDevice_When_CanceledFirst)
+{
+    // Arrange: the sender cancels, or stops everything, as soon as it gets the answer
+    bool stopAll = false;
+    mDispatcher.subscribe<RequestAnswer>([&](const RequestAnswer &answer) {
+        if (answer.kind == RequestKind::BOLUS && stopAll)
+        {
+            mDispatcher.dispatch(StopTherapy{PHONE_REQUEST});
+        }
+        else if (answer.kind == RequestKind::BOLUS)
+        {
+            mDispatcher.dispatch(CancelBolus{answer.bolusId, PHONE_REQUEST});
+        }
+    });
+    std::vector<BolusProgressUpdate> progress;
+    mDispatcher.subscribe<BolusProgressUpdate>([&](const BolusProgressUpdate &update) { progress.push_back(update); });
+    EXPECT_CALL(mMockDevice, onCancelDelivery(_)).Times(1);
+    EXPECT_CALL(mMockDevice, onStopBolusRequest()).Times(1);
+    EXPECT_CALL(mMockDevice, onBolusRequest(_, _, _)).Times(0);
+
+    for (const bool stop : {false, true})
+    {
+        // Act
+        stopAll = stop;
+        progress.clear();
+        dispatchAndFlush(BolusRequest{2.0f, mClock.now(), PHONE_REQUEST});
+
+        // Assert: closed once, with nothing delivered
+        ASSERT_EQ(progress.size(), 1U);
+        EXPECT_TRUE(progress[0].completed);
+        EXPECT_NE(progress[0].bolusId, 0U);
+        EXPECT_FLOAT_EQ(progress[0].deliveredAmount, 0.0f);
+        EXPECT_EQ(mSnapshot.activeBolusId, 0U);
+        EXPECT_EQ(mSnapshot.activeMode, PumpActiveMode::IDLE);
+        EXPECT_FALSE(mService.getDeliveryLedger().hasPendingReconciliation());
+        EXPECT_FLOAT_EQ(mService.getDeliveryLedger().getDeliveredTotals().bolusUnits, 0.0f);
+    }
+}
+
+TEST_F(TherapyRequestTest, stop_Should_EndBolusAndTempBasal_And_BlockAllInsulin)
+{
+    // Arrange
+    dispatchAndFlush(TempBasalRequest{1.0f, 60U, mClock.now()});
+    (void)startBolus(5.0f);
+
+    // Act
+    EXPECT_CALL(mMockDevice, onStopBolusRequest()).Times(1);
+    dispatchAndFlush(StopTherapy{PHONE_REQUEST});
+    expectAnswer(RequestKind::STOP_THERAPY, SafetyRejectReason::NONE);
+    finishDelivery(5.0f, 1.0f);
+
+    // Assert: the strict mock refuses any delivery
+    EXPECT_TRUE(mSnapshot.therapyStopped);
+    EXPECT_FALSE(mSnapshot.deliveryReady);
+    EXPECT_FALSE(mSnapshot.activeTbr.active);
+    EXPECT_FLOAT_EQ(mSnapshot.effectiveBasalRateUph, 0.0f);
+    dispatchAndFlush(BolusRequest{1.0f, mClock.now(), PHONE_REQUEST});
+    expectAnswer(RequestKind::BOLUS, SafetyRejectReason::THERAPY_STOPPED);
+    dispatchAndFlush(TempBasalRequest{1.0f, 60U, mClock.now(), PHONE_REQUEST});
+    expectAnswer(RequestKind::TEMP_BASAL, SafetyRejectReason::THERAPY_STOPPED);
+    mRejections.clear();
+    tickMinutes(10);
+    EXPECT_TRUE(mRejections.empty()); // Not an alarm every minute
+}
+
+TEST_F(TherapyRequestTest, primeAndRetract_Should_Work_When_TherapyIsStopped)
+{
+    // Arrange
+    dispatchAndFlush(StopTherapy{});
+
+    // Act and assert
+    EXPECT_CALL(mMockDevice, onRetractRequest()).Times(1);
+    dispatchAndFlush(RetractRequest{});
+    PumpStatus retracted{};
+    retracted.reservoirAttached = true;
+    retracted.reservoirLevel = SFloat(200.0f);
+    retracted.retractCompleted = true;
+    retracted.operationalState = OperationalState::STANDBY;
+    mService.emitStatus(retracted);
+    EXPECT_CALL(mMockDevice, onPrimeRequest()).Times(1);
+    dispatchAndFlush(PrimeRequest{});
+    EXPECT_TRUE(mRejections.empty());
+    EXPECT_TRUE(mSnapshot.therapyStopped);
+}
+
+TEST_F(TherapyRequestTest, resume_Should_NotDeliverMissedInsulin)
+{
+    // Arrange
+    dispatchAndFlush(StopTherapy{});
+    tickMinutes(12);
+    mAnswers.clear();
+
+    // Act
+    dispatchAndFlush(ResumeTherapy{PHONE_REQUEST});
+    expectAnswer(RequestKind::RESUME_THERAPY, SafetyRejectReason::NONE);
+
+    // Assert: the first tick starts counting again, the second gives one minute
+    EXPECT_FALSE(mSnapshot.therapyStopped);
+    EXPECT_FLOAT_EQ(mSnapshot.effectiveBasalRateUph, 3.0f);
+    EXPECT_CALL(mMockDevice, onBolusRequest(::testing::FloatNear(0.05f, 1e-4f), _, _)).Times(1);
+    tickMinutes(2);
+}
+
+TEST_F(TherapyRequestTest, lastOneOfStopAndResume_Should_Win)
+{
+    // Act: resume waits in the queue when the user presses stop
+    dispatchAndFlush(StopTherapy{});
+    k_sched_lock();
+    mDispatcher.dispatch(ResumeTherapy{PHONE_REQUEST});
+    mDispatcher.dispatch(StopTherapy{});
+    k_sched_unlock();
+    mService.flushCommands();
+
+    // Assert
+    EXPECT_TRUE(mSnapshot.therapyStopped);
+    ASSERT_EQ(mAnswers.size(), 3U);
+    EXPECT_EQ(mAnswers.back().reason, SafetyRejectReason::CANCELED);
+
+    // Act: and the other way around
+    k_sched_lock();
+    mDispatcher.dispatch(StopTherapy{});
+    mDispatcher.dispatch(ResumeTherapy{});
+    k_sched_unlock();
+    mService.flushCommands();
+
+    // Assert
+    EXPECT_FALSE(mSnapshot.therapyStopped);
+}
+
+TEST_F(TherapyRequestTest, stop_Should_ActAtOnce_And_BeSavedLater_When_StorageFails)
+{
+    // Arrange
+    mStorage.setFailAllWrites(true);
+
+    // Act
+    dispatchAndFlush(StopTherapy{});
+
+    // Assert: stopped, with one alarm
+    EXPECT_TRUE(mSnapshot.therapyStopped);
+    EXPECT_FALSE(mService.getDeliveryLedger().isTherapyStopped());
+    ASSERT_EQ(mAnnunciations.size(), 1U);
+    EXPECT_EQ(mAnnunciations[0].annunciation, AnnunciationType::SYSTEM_ISSUE);
+
+    // Act: resume cannot be saved either
+    dispatchAndFlush(ResumeTherapy{PHONE_REQUEST});
+    EXPECT_EQ(mAnswers.back().reason, SafetyRejectReason::STORAGE_ERROR);
+    EXPECT_TRUE(mSnapshot.therapyStopped);
+    mAnnunciations.clear();
+    mStorage.setFailAllWrites(false);
+    tickMinutes(1);
+
+    // Assert: saved, and the alarm is over
+    EXPECT_TRUE(mService.getDeliveryLedger().isTherapyStopped());
+    ASSERT_EQ(mAnnunciations.size(), 1U);
+    EXPECT_TRUE(mAnnunciations[0].cancel);
+}
+
+TEST_F(TherapyRequestTest, resume_Should_KeepAFaultLockout)
+{
+    // Arrange
+    dispatchAndFlush(StopTherapy{});
+    mService.getSafetySupervisor().latchFault(FaultLockoutFlags::OCCLUSION);
+
+    // Act
+    dispatchAndFlush(ResumeTherapy{});
+
+    // Assert
+    EXPECT_FALSE(mSnapshot.therapyStopped);
+    EXPECT_TRUE(mSnapshot.faultLockout);
+    EXPECT_FALSE(mSnapshot.deliveryReady);
+}
+
+TEST_F(TherapyRequestTest, reminder_Should_SoundEvery15Minutes_While_Stopped)
+{
+    // Arrange
+    dispatchAndFlush(StopTherapy{});
+    ::testing::Mock::VerifyAndClearExpectations(&mMockDevice);
+
+    // Act and assert
+    EXPECT_CALL(mMockDevice, playAudioTone(_)).Times(0);
+    tickMinutes(14);
+    ::testing::Mock::VerifyAndClearExpectations(&mMockDevice);
+    EXPECT_CALL(mMockDevice, playAudioTone(AudioTone::WARNING_ALARM)).Times(2);
+    tickMinutes(16);
+    ::testing::Mock::VerifyAndClearExpectations(&mMockDevice);
+    dispatchAndFlush(ResumeTherapy{});
+    EXPECT_CALL(mMockDevice, playAudioTone(_)).Times(0);
+    EXPECT_CALL(mMockDevice, onBolusRequest(_, _, _)).Times(::testing::AnyNumber());
+    tickMinutes(20);
+}
+
+TEST(TherapyStopRestartTest, therapy_Should_StayStopped_After_ARestart)
+{
+    for (const bool readable : {true, false})
+    {
+        // Arrange
+        InMemoryStorage storage;
+        storeUtcTimeZone(storage);
+        {
+            DeliveryLedger ledger(storage);
+            ASSERT_EQ(ledger.init(), 0);
+            ASSERT_FALSE(ledger.isTherapyStopped());
+            ASSERT_EQ(ledger.saveTherapyStopped(readable), 0);
+        }
+        storage.setFailReadKey(readable ? "" : "stopped"); // Unknown counts as stopped
+        EventDispatcher dispatcher;
+        StrictMock<MockPumpDevice> device;
+        FakeClock clock{SUMMER_NIGHT};
+        TestablePumpService service(dispatcher, device, storage, clock);
+        PumpTherapySnapshot snapshot{};
+        dispatcher.subscribe<PumpTherapySnapshot>([&](const PumpTherapySnapshot &snap) { snapshot = snap; });
+        allowAudioCalls(device);
+        EXPECT_CALL(device, init()).Times(1);
+
+        // Act
+        service.init();
+
+        // Assert
+        EXPECT_TRUE(snapshot.therapyStopped);
+        dispatcher.dispatch(ResumeTherapy{});
+        service.flushCommands();
+        EXPECT_FALSE(snapshot.therapyStopped);
+    }
+}
+
+TEST_F(TherapyRequestTest, stop_Should_BeSavedAgain_After_AStorageReset)
+{
+    // Arrange
+    dispatchAndFlush(StopTherapy{});
+    ASSERT_TRUE(mService.getDeliveryLedger().isTherapyStopped());
+    mService.getSafetySupervisor().latchFault(FaultLockoutFlags::STORAGE);
+
+    // Act
+    dispatchAndFlush(StorageFaultReset{});
+    tickMinutes(1);
+
+    // Assert: a restart from this storage stays stopped
+    EXPECT_TRUE(mSnapshot.therapyStopped);
+    DeliveryLedger restarted(mStorage);
+    ASSERT_EQ(restarted.init(), 0);
+    EXPECT_TRUE(restarted.isTherapyStopped());
+}
+
+TEST_F(TherapyRequestTest, stop_Should_BeTheFirstWrite_When_TempBasalIsActive)
+{
+    // Arrange
+    dispatchAndFlush(TempBasalRequest{1.0f, 60U, mClock.now()});
+    recordWrites();
+
+    // Act
+    dispatchAndFlush(StopTherapy{});
+
+    // Assert
+    expectStoppedAfterEveryPowerCut();
+}
+
+TEST_F(TherapyRequestTest, stop_Should_BeTheFirstWrite_When_ItInterruptsABolus)
+{
+    // Arrange: the device reports the result before the stop is handled
+    (void)startBolus(5.0f);
+    EXPECT_CALL(mMockDevice, onStopBolusRequest()).WillOnce([this]() { finishDelivery(5.0f, 1.0f); });
+    recordWrites();
+
+    // Act
+    dispatchAndFlush(StopTherapy{});
+
+    // Assert: the bolus and the stop are both recorded
+    expectStoppedAfterEveryPowerCut();
+    EXPECT_FLOAT_EQ(mService.getDeliveryLedger().getDeliveredTotals().bolusUnits, 1.0f);
+    EXPECT_EQ(countStopLogs(), 1);
+}
+
+TEST_F(TherapyRequestTest, stop_Should_BeTheFirstWrite_When_TheBolusHasNotStarted)
+{
+    // Arrange
+    mDispatcher.subscribe<RequestAnswer>([this](const RequestAnswer &answer) {
+        if (answer.kind == RequestKind::BOLUS)
+        {
+            recordWrites();
+            mDispatcher.dispatch(StopTherapy{});
+        }
+    });
+    EXPECT_CALL(mMockDevice, onStopBolusRequest()).Times(1);
+
+    // Act
+    dispatchAndFlush(BolusRequest{2.0f, mClock.now(), PHONE_REQUEST});
+    mService.flushCommands(); // The stop came in while the bolus was handled
+
+    // Assert
+    expectStoppedAfterEveryPowerCut();
+    EXPECT_EQ(countStopLogs(), 1);
+}
+
+TEST_F(TherapyRequestTest, unsavedStopAlarm_Should_StayUntilTheStopIsSaved)
+{
+    // Arrange: what the screen and the phone show
+    ActiveAnnunciations shown{};
+    mDispatcher.subscribe<PumpTherapySnapshot>([&](const PumpTherapySnapshot &snap) {
+        shown.pump = snap;
+        shown.hasPumpState = true;
+        shown.reconcilePumpState();
+    });
+    mDispatcher.subscribe<PumpAnnunciationStatus>(
+        [&](const PumpAnnunciationStatus &status) { shown.updateAnnunciation(status.annunciation, status.cancel); });
+    const auto acknowledge = [&]() {
+        (void)shown.acknowledgeAnnunciation(AnnunciationType::SYSTEM_ISSUE);
+        dispatchAndFlush(AlarmAcknowledge{AnnunciationType::SYSTEM_ISSUE});
+    };
+
+    // Act
+    mStorage.setFailAllWrites(true);
+    dispatchAndFlush(StopTherapy{});
+    ASSERT_TRUE(shown.hasAnnunciation(AnnunciationType::SYSTEM_ISSUE));
+    acknowledge();
+    tickMinutes(3);
+
+    // Assert: silent, but still there
+    EXPECT_TRUE(shown.isAnnunciationAcknowledged(AnnunciationType::SYSTEM_ISSUE));
+
+    // Act and assert: gone once it is saved
+    mStorage.setFailAllWrites(false);
+    tickMinutes(1);
+    EXPECT_FALSE(shown.hasAnnunciation(AnnunciationType::SYSTEM_ISSUE));
+
+    // Act and assert: or once the user resumes, before the next try to save
+    dispatchAndFlush(ResumeTherapy{});
+    mStorage.setFailAllWrites(true);
+    dispatchAndFlush(StopTherapy{});
+    ASSERT_TRUE(shown.hasAnnunciation(AnnunciationType::SYSTEM_ISSUE));
+    mStorage.setFailAllWrites(false);
+    dispatchAndFlush(ResumeTherapy{});
+    EXPECT_FALSE(mSnapshot.therapyStopped);
+    EXPECT_FALSE(shown.hasAnnunciation(AnnunciationType::SYSTEM_ISSUE));
+}
+
+TEST(TherapyStopRestartTest, stop_Should_BeSaved_When_TheOldStateCouldNotBeRead)
+{
+    // Arrange: running is saved, but cannot be read at the start
+    InMemoryStorage storage;
+    storeUtcTimeZone(storage);
+    {
+        DeliveryLedger ledger(storage);
+        ASSERT_EQ(ledger.init(), 0);
+        ASSERT_EQ(ledger.saveTherapyStopped(false), 0);
+    }
+    storage.setFailReadKey("stopped");
+    EventDispatcher dispatcher;
+    StrictMock<MockPumpDevice> device;
+    FakeClock clock{SUMMER_NIGHT};
+    TestablePumpService service(dispatcher, device, storage, clock);
+    allowAudioCalls(device);
+    EXPECT_CALL(device, init()).Times(1);
+    service.init();
+    storage.setFailReadKey("");
+
+    // Act
+    dispatcher.dispatch(StopTherapy{});
+    service.flushCommands();
+
+    // Assert
+    DeliveryLedger restarted(storage);
+    ASSERT_EQ(restarted.init(), 0);
+    EXPECT_TRUE(restarted.isTherapyStopped());
+}
+
+TEST(VirtualPumpDeviceTest, stop_Should_ReportNothing_When_NothingIsRunning)
+{
+    // Arrange
+    class Callback : public IPumpDeviceCallback
+    {
+    public:
+        void pumpStatusUpdate(const PumpStatus &) override {}
+        void bolusProgressUpdate(const BolusProgressUpdate &update) override
+        {
+            completed += update.completed ? 1 : 0;
+        }
+        int completed{0};
+    } callback;
+    VirtualPumpDevice device(callback);
+    IPumpDevice &pump = device;
+    pump.onPrimeRequest();
+    pump.onBolusRequest(0.1f, 1000, 1U);
+    k_msleep(100);
+    ASSERT_EQ(callback.completed, 1);
+
+    // Act
+    pump.onStopBolusRequest();
+
+    // Assert: the old dose is not reported again
+    EXPECT_EQ(callback.completed, 1);
 }

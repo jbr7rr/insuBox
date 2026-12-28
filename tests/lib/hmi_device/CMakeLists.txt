@@ -14,9 +14,7 @@ target_sources(app PRIVATE
     ${LIB_DIR}/hmi/insubox/InsuBoxHmiDevice.cpp
     ${LIB_DIR}/hmi/insubox/assets/logo_flat_displ.c
     ${UI_SOURCES}
-    ${LIB_DIR}/pump/LocalTime.cpp
     ${LIB_DIR}/pump/TimeZoneManager.cpp
-    ${LIB_DIR}/pump/TimeZonePlaces.cpp
 )
 # The device itself, without the Bluetooth stack that CONFIG_IB_HMI_INSUBOX depends on
 target_compile_definitions(app PRIVATE

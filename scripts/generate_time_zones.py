@@ -29,8 +29,8 @@ CHECK_START = datetime(2026, 12, 1, tzinfo=timezone.utc)
 LAST_YEAR = 2099
 
 ROOT = Path(__file__).resolve().parent.parent
-TABLE_FILE = ROOT / "lib/pump/TimeZonePlaces.cpp"
-TEST_FILE = ROOT / "tests/lib/pump/TimeZoneChanges.h"
+TABLE_FILE = ROOT / "lib/utils/TimeZonePlaces.cpp"
+TEST_FILE = ROOT / "tests/lib/utils/local_time/TimeZoneChanges.h"
 
 # (region, label on the pump, IANA name, other IANA names that must behave the same)
 PLACES = [
@@ -246,7 +246,7 @@ def render() -> dict[Path, str]:
 
     table = (
         header
-        + "// clang-format off\n#include <pump/TimeZonePlaces.h>\n\n"
+        + "// clang-format off\n#include <utils/TimeZonePlaces.h>\n\n"
         + "namespace\n{\n    constexpr DstChange NONE{};\n} // namespace\n\n"
         + f"const std::array<TimeZonePlace, TIME_ZONE_PLACE_COUNT> TIME_ZONE_PLACES = {{{{\n"
         + "\n".join(rows)
