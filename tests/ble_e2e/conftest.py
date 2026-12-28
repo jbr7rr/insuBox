@@ -5,12 +5,11 @@ from pathlib import Path
 
 import pytest
 import pytest_asyncio
-from bumble.link import LocalLink
 
 sys.path.insert(0, str(Path(__file__).parent))
 
 from phone import HciAdapters, Phone, VirtualAdapter  # noqa: E402
-from pump import SerialPump, VirtualPump  # noqa: E402
+from pump import PrivateLink, SerialPump, VirtualPump  # noqa: E402
 
 DEFAULT_FIRMWARE = Path(__file__).parents[2] / "build_ble_e2e/zephyr/zephyr.exe"
 
@@ -46,7 +45,7 @@ def pytest_collection_modifyitems(config, items):
 
 @pytest.fixture
 def link():
-    return LocalLink()
+    return PrivateLink()
 
 
 @pytest_asyncio.fixture

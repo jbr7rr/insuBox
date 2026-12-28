@@ -7,7 +7,9 @@ import socket
 
 import serial
 from bumble.controller import Controller
+from bumble.core import PhysicalTransport
 from bumble.hci import HCI_Command_Complete_Event, HCI_ErrorCode, HCI_StatusReturnParameters
+from bumble.link import LocalLink
 from bumble.transport import open_transport
 
 ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
@@ -20,6 +22,18 @@ def uptime_ms(line):
     """Pump uptime of a log line. Log lines can be printed up to a second late, so do not time them here."""
     hours, minutes, seconds, ms = map(int, TIMESTAMP.search(line).groups())
     return ((hours * 60 + minutes) * 60 + seconds) * 1000 + ms
+
+
+class PrivateLink(LocalLink):
+    """Keeps a connection on the address it started with. Bumble 0.0.236 would switch it to the next random one."""
+
+    def send_acl_data(self, sender_controller, destination_address, transport, data):
+        connection = sender_controller.le_connections.get(destination_address)
+        receiver = self.find_le_controller(destination_address)
+        if transport != PhysicalTransport.LE or connection is None or receiver is None:
+            super().send_acl_data(sender_controller, destination_address, transport, data)
+            return
+        asyncio.get_running_loop().call_soon(receiver.on_link_acl_data, connection.self_address, transport, data)
 
 
 class PumpController(Controller):
@@ -119,8 +133,6 @@ class VirtualPump(Pump):
             link=self._link,
             public_address=PUMP_ADDRESS,
         )
-        # The simulated link sends from the random address, but the firmware advertises from its public one.
-        self._controller.random_address = self._controller.public_address
 
         since = self.mark()
         self._process = await asyncio.create_subprocess_exec(

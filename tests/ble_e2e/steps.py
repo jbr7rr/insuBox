@@ -4,14 +4,14 @@ import asyncio
 
 
 async def find_pump(phone):
-    """Open pairing must make the pump visible by name. Returns its address."""
+    """Look for the open pairing window or the paired pump. Returns the address it uses right now."""
     seen = await phone.scan(5)
     assert seen, "pump is not advertising"
     return seen[0].address
 
 
 async def pair(pump, phone):
-    """Pair `phone` through the pairing window, accepting on both sides. Returns the pump address."""
+    """Pair `phone` through the pairing window, accepting on both sides. Returns the pump's address on this link."""
     await pump.open_pairing_window()
     address = await find_pump(phone)
     await phone.connect(address)
@@ -22,7 +22,7 @@ async def pair(pump, phone):
     return address
 
 
-async def reconnect(pump, phone, address):
-    """Connect a bonded phone again and encrypt with the stored key."""
-    await phone.connect(address)
+async def reconnect(phone):
+    """Find the paired pump behind its changing address, connect and encrypt with the stored key."""
+    await phone.connect(await phone.pump_identity())
     await phone.encrypt()

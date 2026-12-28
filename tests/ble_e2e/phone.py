@@ -6,7 +6,7 @@ import secrets
 from bumble.controller import Controller
 from bumble.core import AdvertisingData, UUID
 from bumble.device import Device, DeviceConfiguration, Peer
-from bumble.hci import Address, OwnAddressType
+from bumble.hci import Address, HCI_ErrorCode, OwnAddressType
 from bumble.host import Host
 from bumble.keys import MemoryKeyStore
 from bumble.pairing import PairingConfig, PairingDelegate
@@ -24,6 +24,8 @@ MANUFACTURER_NAME = UUID.from_16_bits(0x2A29)
 MODEL_NUMBER = UUID.from_16_bits(0x2A24)
 SYSTEM_ID = UUID.from_16_bits(0x2A23)
 CURRENT_TIME = UUID.from_16_bits(0x2A2B)
+
+LINK_ESTABLISHMENT_SEC = 0.5
 
 
 class VirtualAdapter:
@@ -107,14 +109,21 @@ class Phone:
         self._release()
         self.device = None
 
-    async def scan(self, seconds, pump_address=None):
-        """Return the advertisements seen from the pump, found by name or by its known address."""
+    async def pump_identity(self):
+        """Fixed address of the paired pump. It is only exchanged during pairing, never advertised."""
+        return (await self.keys.get_resolving_keys())[0][1]
+
+    def _is_paired_pump(self, address):
+        resolver = self.device.address_resolver
+        return address.is_resolvable and resolver is not None and resolver.resolve(address) is not None
+
+    async def scan(self, seconds):
+        """Return the advertisements seen from the pump, found by name or, once paired, by its identity key."""
         seen = []
 
         def on_advertisement(advertisement):
             name = advertisement.data.get(AdvertisingData.COMPLETE_LOCAL_NAME)
-            by_address = pump_address is not None and advertisement.address == pump_address
-            if name == "InsuBox" or by_address:
+            if name == "InsuBox" or self._is_paired_pump(advertisement.address):
                 seen.append(advertisement)
 
         self.device.on("advertisement", on_advertisement)
@@ -127,20 +136,31 @@ class Phone:
         return seen
 
     async def connect(self, pump_address, timeout=8):
+        """Connect, and like a real phone try once more when the first packets got lost on air."""
+        if not await self._connect_once(pump_address, timeout):
+            await self._connect_once(pump_address, timeout)
+        return self.connection
+
+    async def _connect_once(self, pump_address, timeout):
+        """Returns False when the link was never established, which the controller reports a moment later."""
         self.security_requests = 0
+        reasons = []
 
         def on_security_request(_auth_req):
             self.security_requests += 1
 
         def on_connection(connection):
             connection.on(connection.EVENT_SECURITY_REQUEST, on_security_request)
+            connection.on(connection.EVENT_DISCONNECTION, reasons.append)
 
         # Listen from the first moment: the pump may ask before connect() returns.
         self.device.once("connection", on_connection)
-        self.connection = await self.device.connect(
-            pump_address, own_address_type=OwnAddressType.RANDOM, timeout=timeout
+        # Bumble has no timeout of its own while it looks for the current address of a paired pump.
+        self.connection = await asyncio.wait_for(
+            self.device.connect(pump_address, own_address_type=OwnAddressType.RANDOM, timeout=timeout), timeout + 1
         )
-        return self.connection
+        await self.wait_disconnected(LINK_ESTABLISHMENT_SEC)
+        return HCI_ErrorCode.CONNECTION_FAILED_TO_BE_ESTABLISHED_ERROR not in reasons
 
     async def disconnect(self):
         if self.connected:

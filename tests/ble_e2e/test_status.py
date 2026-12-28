@@ -134,13 +134,13 @@ async def read_alarm_type(phone):
 
 async def test_alarm_ids_are_not_reused_after_a_restart(pump, new_phone):
     phone = await new_phone()
-    address = await pair(pump, phone)
+    await pair(pump, phone)
     await raise_alarm(pump, OCCLUSION)
     before = await phone.read(IDD_ANNUNCIATION)
     await phone.turn_off()
     await pump.reboot()
     await phone.turn_on()
-    await reconnect(pump, phone, address)
+    await reconnect(phone)
     await raise_alarm(pump, OCCLUSION)
     after = await phone.read(IDD_ANNUNCIATION)
     await clear_alarms(pump, OCCLUSION)
@@ -233,7 +233,7 @@ async def test_battery_level(pump, new_phone):
 async def test_battery_change_is_sent_after_reconnecting(pump, new_phone):
     """Battery Service 3.1.1: a paired phone must hear about a change it missed."""
     phone = await new_phone()
-    address = await pair(pump, phone)
+    await pair(pump, phone)
     await set_battery(pump, 60)
     await phone.subscribe(BATTERY_LEVEL)
     await phone.disconnect()
@@ -251,5 +251,5 @@ async def test_battery_change_is_sent_after_reconnecting(pump, new_phone):
         connection.gatt_client.on_gatt_pdu = on_pdu
 
     phone.device.once("connection", on_connection)
-    await reconnect(pump, phone, address)
+    await reconnect(phone)
     assert await next_value(received) == bytes([40])

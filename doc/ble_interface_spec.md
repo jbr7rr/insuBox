@@ -26,6 +26,7 @@ One phone is bonded at a time. The rules live in `include/ble/BlePairingPolicy.h
 - The current phone stays connected during the window. It is removed only after the new phone has paired.
 - A failed pairing or encryption attempt never deletes a bond.
 - A link that is not encrypted with an authenticated bond within 60 seconds is closed.
+- The pump uses a changing address (Resolvable Private Address, new at least every 15 minutes). Its fixed address is only given to a phone during pairing. A phone that was paired before can still recognise the pump, but cannot connect.
 
 ### Bluetooth Device Profile
 
