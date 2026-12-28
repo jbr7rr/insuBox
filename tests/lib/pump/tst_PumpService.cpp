@@ -3,6 +3,7 @@
 #include "mocks/MockPumpDevice.h"
 #include "mocks/TestTimeZone.h"
 #include <gtest/gtest.h>
+#include <pump/ActiveAnnunciations.h>
 #include <pump/PumpService.h>
 #include <pump/VirtualPumpDevice.h>
 #include <zephyr/kernel.h>
@@ -2702,22 +2703,43 @@ TEST_F(TherapyRequestTest, cancel_Should_OnlyStopTheBolusWithThatId)
     expectAnswer(RequestKind::CANCEL_BOLUS, SafetyRejectReason::UNKNOWN_BOLUS_ID);
 }
 
-TEST_F(TherapyRequestTest, cancel_Should_ReachTheDevice_When_ItComesBeforeTheDeviceStarted)
+TEST_F(TherapyRequestTest, bolus_Should_NeverReachTheDevice_When_CanceledFirst)
 {
-    // Arrange: the sender cancels as soon as it knows the ID, so before the device gets the bolus
-    mDispatcher.subscribe<RequestAnswer>([this](const RequestAnswer &answer) {
-        if (answer.kind == RequestKind::BOLUS)
+    // Arrange: the sender cancels, or stops everything, as soon as it gets the answer
+    bool stopAll = false;
+    mDispatcher.subscribe<RequestAnswer>([&](const RequestAnswer &answer) {
+        if (answer.kind == RequestKind::BOLUS && stopAll)
+        {
+            mDispatcher.dispatch(StopTherapy{PHONE_REQUEST});
+        }
+        else if (answer.kind == RequestKind::BOLUS)
         {
             mDispatcher.dispatch(CancelBolus{answer.bolusId, PHONE_REQUEST});
         }
     });
+    std::vector<BolusProgressUpdate> progress;
+    mDispatcher.subscribe<BolusProgressUpdate>([&](const BolusProgressUpdate &update) { progress.push_back(update); });
+    EXPECT_CALL(mMockDevice, onCancelDelivery(_)).Times(1);
+    EXPECT_CALL(mMockDevice, onStopBolusRequest()).Times(1);
+    EXPECT_CALL(mMockDevice, onBolusRequest(_, _, _)).Times(0);
 
-    // Act and assert: once too early, once after the start
-    ::testing::InSequence order;
-    EXPECT_CALL(mMockDevice, onCancelDelivery(_)).Times(1);
-    EXPECT_CALL(mMockDevice, onBolusRequest(2.0f, _, _)).Times(1);
-    EXPECT_CALL(mMockDevice, onCancelDelivery(_)).Times(1);
-    dispatchAndFlush(BolusRequest{2.0f, mClock.now(), PHONE_REQUEST});
+    for (const bool stop : {false, true})
+    {
+        // Act
+        stopAll = stop;
+        progress.clear();
+        dispatchAndFlush(BolusRequest{2.0f, mClock.now(), PHONE_REQUEST});
+
+        // Assert: closed once, with nothing delivered
+        ASSERT_EQ(progress.size(), 1U);
+        EXPECT_TRUE(progress[0].completed);
+        EXPECT_NE(progress[0].bolusId, 0U);
+        EXPECT_FLOAT_EQ(progress[0].deliveredAmount, 0.0f);
+        EXPECT_EQ(mSnapshot.activeBolusId, 0U);
+        EXPECT_EQ(mSnapshot.activeMode, PumpActiveMode::IDLE);
+        EXPECT_FALSE(mService.getDeliveryLedger().hasPendingReconciliation());
+        EXPECT_FLOAT_EQ(mService.getDeliveryLedger().getDeliveredTotals().bolusUnits, 0.0f);
+    }
 }
 
 TEST_F(TherapyRequestTest, stop_Should_EndBolusAndTempBasal_And_BlockAllInsulin)
@@ -2922,4 +2944,130 @@ TEST_F(TherapyRequestTest, stop_Should_BeSavedAgain_After_AStorageReset)
     DeliveryLedger restarted(mStorage);
     ASSERT_EQ(restarted.init(), 0);
     EXPECT_TRUE(restarted.isTherapyStopped());
+}
+
+TEST_F(TherapyRequestTest, stop_Should_BeTheFirstWrite)
+{
+    // Arrange: a power cut after every write
+    dispatchAndFlush(TempBasalRequest{1.0f, 60U, mClock.now()});
+    std::vector<std::string> keys;
+    std::vector<InMemoryStorage> powerCuts;
+    mStorage.setOnWrite([&](const std::string &key) {
+        keys.push_back(key);
+        powerCuts.push_back(mStorage);
+    });
+
+    // Act
+    dispatchAndFlush(StopTherapy{});
+    mStorage.setOnWrite(nullptr);
+
+    // Assert
+    ASSERT_GT(keys.size(), 1U);
+    EXPECT_EQ(keys[0], "stopped");
+    for (InMemoryStorage &storage : powerCuts)
+    {
+        storage.setOnWrite(nullptr);
+        DeliveryLedger restarted(storage);
+        (void)restarted.init();
+        EXPECT_TRUE(restarted.isTherapyStopped());
+    }
+}
+
+TEST_F(TherapyRequestTest, unsavedStopAlarm_Should_StayUntilTheStopIsSaved)
+{
+    // Arrange: what the screen and the phone show
+    ActiveAnnunciations shown{};
+    mDispatcher.subscribe<PumpTherapySnapshot>([&](const PumpTherapySnapshot &snap) {
+        shown.pump = snap;
+        shown.hasPumpState = true;
+        shown.reconcilePumpState();
+    });
+    mDispatcher.subscribe<PumpAnnunciationStatus>(
+        [&](const PumpAnnunciationStatus &status) { shown.updateAnnunciation(status.annunciation, status.cancel); });
+    const auto acknowledge = [&]() {
+        (void)shown.acknowledgeAnnunciation(AnnunciationType::SYSTEM_ISSUE);
+        dispatchAndFlush(AlarmAcknowledge{AnnunciationType::SYSTEM_ISSUE});
+    };
+
+    // Act
+    mStorage.setFailAllWrites(true);
+    dispatchAndFlush(StopTherapy{});
+    ASSERT_TRUE(shown.hasAnnunciation(AnnunciationType::SYSTEM_ISSUE));
+    acknowledge();
+    tickMinutes(3);
+
+    // Assert: silent, but still there
+    EXPECT_TRUE(shown.isAnnunciationAcknowledged(AnnunciationType::SYSTEM_ISSUE));
+
+    // Act and assert: gone once it is saved
+    mStorage.setFailAllWrites(false);
+    tickMinutes(1);
+    EXPECT_FALSE(shown.hasAnnunciation(AnnunciationType::SYSTEM_ISSUE));
+
+    // Act and assert: or once the user resumes, before the next try to save
+    dispatchAndFlush(ResumeTherapy{});
+    mStorage.setFailAllWrites(true);
+    dispatchAndFlush(StopTherapy{});
+    ASSERT_TRUE(shown.hasAnnunciation(AnnunciationType::SYSTEM_ISSUE));
+    mStorage.setFailAllWrites(false);
+    dispatchAndFlush(ResumeTherapy{});
+    EXPECT_FALSE(mSnapshot.therapyStopped);
+    EXPECT_FALSE(shown.hasAnnunciation(AnnunciationType::SYSTEM_ISSUE));
+}
+
+TEST(TherapyStopRestartTest, stop_Should_BeSaved_When_TheOldStateCouldNotBeRead)
+{
+    // Arrange: running is saved, but cannot be read at the start
+    InMemoryStorage storage;
+    storeUtcTimeZone(storage);
+    {
+        DeliveryLedger ledger(storage);
+        ASSERT_EQ(ledger.init(), 0);
+        ASSERT_EQ(ledger.saveTherapyStopped(false), 0);
+    }
+    storage.setFailReadKey("stopped");
+    EventDispatcher dispatcher;
+    StrictMock<MockPumpDevice> device;
+    FakeClock clock{SUMMER_NIGHT};
+    TestablePumpService service(dispatcher, device, storage, clock);
+    allowAudioCalls(device);
+    EXPECT_CALL(device, init()).Times(1);
+    service.init();
+    storage.setFailReadKey("");
+
+    // Act
+    dispatcher.dispatch(StopTherapy{});
+    service.flushCommands();
+
+    // Assert
+    DeliveryLedger restarted(storage);
+    ASSERT_EQ(restarted.init(), 0);
+    EXPECT_TRUE(restarted.isTherapyStopped());
+}
+
+TEST(VirtualPumpDeviceTest, stop_Should_ReportNothing_When_NothingIsRunning)
+{
+    // Arrange
+    class Callback : public IPumpDeviceCallback
+    {
+    public:
+        void pumpStatusUpdate(const PumpStatus &) override {}
+        void bolusProgressUpdate(const BolusProgressUpdate &update) override
+        {
+            completed += update.completed ? 1 : 0;
+        }
+        int completed{0};
+    } callback;
+    VirtualPumpDevice device(callback);
+    IPumpDevice &pump = device;
+    pump.onPrimeRequest();
+    pump.onBolusRequest(0.1f, 1000, 1U);
+    k_msleep(100);
+    ASSERT_EQ(callback.completed, 1);
+
+    // Act
+    pump.onStopBolusRequest();
+
+    // Assert: the old dose is not reported again
+    EXPECT_EQ(callback.completed, 1);
 }

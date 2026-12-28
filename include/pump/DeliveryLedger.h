@@ -223,6 +223,14 @@ public:
     }
 
     /**
+     * @brief Check whether the stop is certainly in storage, so not only assumed after a failed read.
+     */
+    bool isTherapyStopSaved() const
+    {
+        return mTherapyStopSaved;
+    }
+
+    /**
      * @brief Check whether an interrupted in-flight delivery is awaiting brownout reconciliation.
      *
      * @return True if an active in-flight marker was loaded from storage, false otherwise.
@@ -626,6 +634,7 @@ private:
     bool mMissedShiftStored{false}; ///< There is a total in flash.
     bool mClockConfirmationMissed{false};
     bool mTherapyStopped{false};
+    bool mTherapyStopSaved{false};
     bool mClockTrusted{true};
     bool mDayIncomplete{false}; ///< Insulin given earlier today was lost with the history.
     uint8_t mCorruptKeysMask{0U};

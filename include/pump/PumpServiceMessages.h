@@ -229,8 +229,9 @@ struct PumpTherapySnapshot
     bool deliveryReady{false}; ///< False while the safety checks refuse every delivery.
     bool clockJumpLatched{false};
     bool faultLockout{false};
-    bool therapyStopped{false}; ///< The user stopped the therapy.
-    uint16_t activeBolusId{0U}; ///< 0 while no bolus is running.
+    bool therapyStopped{false};     ///< The user stopped the therapy.
+    bool therapyStopUnsaved{false}; ///< The stop is not in storage yet, a restart would lose it.
+    uint16_t activeBolusId{0U};     ///< 0 while no bolus is running.
     uint8_t faultLockoutMask{FaultLockoutFlags::NONE};
     float scheduledBasalRateUph{0.0f};
     float effectiveBasalRateUph{0.0f};

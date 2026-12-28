@@ -81,6 +81,10 @@ void VirtualPumpDevice::onBolusRequest(float amount, time_t timestamp, uint32_t 
 void VirtualPumpDevice::onStopBolusRequest()
 {
     LOG_DBG("Stop bolus request");
+    if (mSubContainer.requestedBolus <= 0.0f)
+    {
+        return; // Nothing is running, so there is nothing to report
+    }
     BolusProgressUpdate progress = {
         .requestedAmount = mSubContainer.requestedBolus,
         .requestedTimestamp = mSubContainer.requestedTimestamp,

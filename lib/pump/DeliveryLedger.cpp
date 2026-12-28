@@ -99,10 +99,14 @@ namespace
         int64_t check; // ~totalSec: a damaged value would move every delivery timestamp
     };
 
-    struct TherapyStoppedBlob
+    struct TherapyStateBlob
     {
-        uint32_t stopped;
+        uint32_t code;
     };
+
+    // All bits differ, so damaged data cannot turn a stop into a resume
+    constexpr uint32_t THERAPY_RUNNING_CODE = 0xA5C33C5AU;
+    constexpr uint32_t THERAPY_STOPPED_CODE = ~THERAPY_RUNNING_CODE;
 
     struct TimeZoneBlob
     {
@@ -1561,7 +1565,8 @@ int DeliveryLedger::setTimeZoneSetting(const TimeZoneSetting &setting)
 int DeliveryLedger::saveTherapyStopped(bool stopped)
 {
     const int rc = writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), KEY_THERAPY_STOPPED,
-                                           TherapyStoppedBlob{stopped ? 1U : 0U});
+                                           TherapyStateBlob{stopped ? THERAPY_STOPPED_CODE : THERAPY_RUNNING_CODE});
+    mTherapyStopSaved = stopped && rc == 0;
     if (rc == 0)
     {
         mTherapyStopped = stopped;
@@ -1571,10 +1576,13 @@ int DeliveryLedger::saveTherapyStopped(bool stopped)
 
 void DeliveryLedger::loadTherapyStopped()
 {
-    TherapyStoppedBlob blob{};
+    TherapyStateBlob blob{};
     const BlobStatus status = readVersionedFromScratch(mStorage, mScratch, sizeof(mScratch), KEY_THERAPY_STOPPED, blob);
-    // Stopped if it cannot be read: only the user may start the insulin again
-    mTherapyStopped = (status == BlobStatus::OK) ? (blob.stopped != 0U) : (status != BlobStatus::NOT_FOUND);
+    // Stopped if it cannot be read or is damaged: only the user may start the insulin again
+    const bool isRunning = (status == BlobStatus::NOT_FOUND) || // Never stopped
+                           (status == BlobStatus::OK && blob.code == THERAPY_RUNNING_CODE);
+    mTherapyStopped = !isRunning;
+    mTherapyStopSaved = status == BlobStatus::OK && blob.code == THERAPY_STOPPED_CODE;
 }
 
 void DeliveryLedger::loadTimeZone()

@@ -478,6 +478,7 @@ PumpTherapySnapshot PumpService::buildTherapySnapshotLocked() const
     snap.scheduledBasalRateUph = mBasalScheduler.getScheduledRateAt(now);
     snap.effectiveBasalRateUph = effectiveBasalRateLocked(now);
     snap.therapyStopped = mSafetySupervisor.isTherapyStopped();
+    snap.therapyStopUnsaved = mTherapyStopUnsaved;
     snap.activeBolusId = DeliveryLedger::bolusId(mActiveBolusId.load(std::memory_order_acquire));
     snap.deliveredLastHourUnits = (now > 0) ? mLedger.getDeliveredWithinWindow(now, 3600) : 0.0f;
     snap.activeTbr = mBasalScheduler.getTempBasalRate();
@@ -620,10 +621,22 @@ void PumpService::dispatchClockSyncEvents(const ClockSyncSideEffects &clockSync,
 
 void PumpService::startDeviceBolus(float units, time_t timestamp, uint32_t deliveryId, uint32_t stopGeneration)
 {
+    if (mCanceledBolusId.load(std::memory_order_acquire) == deliveryId ||
+        mStopGeneration.load(std::memory_order_acquire) != stopGeneration)
+    {
+        // Never reached the device, so close it here
+        BolusProgressUpdate canceled{};
+        canceled.requestedAmount = units;
+        canceled.requestedTimestamp = timestamp;
+        canceled.completed = true;
+        bolusProgressUpdate(canceled);
+        return;
+    }
+
     mPumpDevice.onBolusRequest(units, timestamp, deliveryId);
     if (mCanceledBolusId.load(std::memory_order_acquire) == deliveryId)
     {
-        mPumpDevice.onCancelDelivery(deliveryId); // Cancelled before the device had started
+        mPumpDevice.onCancelDelivery(deliveryId); // Cancelled while the device started
     }
     if (mStopGeneration.load(std::memory_order_acquire) != stopGeneration)
     {
@@ -871,11 +884,13 @@ void PumpService::handleStopTherapySync()
         }
         const time_t now = mClock.now();
         mSafetySupervisor.setTherapyStopped(true);
+        const bool isNewStop = !mLedger.isTherapyStopSaved();
+        mTherapyStopUnsaved = isNewStop;
+        saveTherapyStopLocked(); // Before all other writes, so a power cut cannot lose the stop
         tbrCanceled = cancelTbrLocked(now);
         mBasalScheduler.resetAnchor();
         mLastStopReminderUptimeSec = mClock.uptimeSeconds();
-        mTherapyStopUnsaved = !mLedger.isTherapyStopped();
-        if (mTherapyStopUnsaved)
+        if (isNewStop)
         {
             (void)mLedger.appendLog(LedgerEventType::THERAPY_STATE_CHANGED, 0.0f, TherapyStateCode::STOPPED,
                                     (now > 0) ? now : 0);
@@ -886,33 +901,37 @@ void PumpService::handleStopTherapySync()
     {
         emitAnnunciation(AnnunciationType::TBR_CANCELED, false);
     }
-    saveTherapyStopIfNeeded();
+    updateUnsavedStopAlarm();
     publishTherapySnapshot();
 }
 
-void PumpService::saveTherapyStopIfNeeded()
+void PumpService::saveTherapyStopLocked()
 {
-    bool alarmChanged = false;
-    bool failed = false;
+    if (!mTherapyStopUnsaved)
     {
-        utils::lock_guard lock(mMutex);
-        if (!mTherapyStopUnsaved)
-        {
-            return;
-        }
-        failed = mLedger.saveTherapyStopped(true) != 0;
-        mTherapyStopUnsaved = failed;
-        alarmChanged =
-            failed ? !mAlarmAudio.isTracking(AnnunciationType::SYSTEM_ISSUE)
-                   : (mAlarmAudio.isTracking(AnnunciationType::SYSTEM_ISSUE) && !hasAnySystemIssueCauseLocked());
+        return;
     }
-    if (failed)
+    mTherapyStopUnsaved = mLedger.saveTherapyStopped(true) != 0;
+    if (mTherapyStopUnsaved)
     {
         LOG_ERR("Therapy is stopped, but this could not be saved. Trying again");
     }
-    if (alarmChanged)
+}
+
+void PumpService::updateUnsavedStopAlarm()
+{
+    bool raise = false;
+    bool clear = false;
     {
-        emitAnnunciation(AnnunciationType::SYSTEM_ISSUE, !failed);
+        utils::lock_guard lock(mMutex);
+        const bool isTracking = mAlarmAudio.isTracking(AnnunciationType::SYSTEM_ISSUE);
+        raise = mTherapyStopUnsaved && !isTracking;
+        clear = mUnsavedStopAlarm && !hasAnySystemIssueCauseLocked() && isTracking;
+        mUnsavedStopAlarm = mTherapyStopUnsaved;
+    }
+    if (raise || clear)
+    {
+        emitAnnunciation(AnnunciationType::SYSTEM_ISSUE, clear);
     }
 }
 
@@ -944,6 +963,7 @@ void PumpService::handleResumeTherapy(const RequestId &request, uint32_t stopGen
             }
         }
     }
+    updateUnsavedStopAlarm();
     if (decision.reason == SafetyRejectReason::STORAGE_ERROR)
     {
         emitRejection(decision, 0.0f);
@@ -1891,6 +1911,7 @@ void PumpService::tickBasal()
         mSafetySupervisor.setUsbConnected(mUsbConnected.load(std::memory_order_acquire));
         now = mClock.now();
         clockSync = syncPumpClockLocked(now);
+        saveTherapyStopLocked();
         tickResult = tickSchedulerLocked(now);
         stopReminderDue = isStopReminderDueLocked();
         if (now > 0)
@@ -1931,7 +1952,7 @@ void PumpService::tickBasal()
         }
     }
 
-    saveTherapyStopIfNeeded();
+    updateUnsavedStopAlarm();
     if (stopReminderDue)
     {
         mPumpDevice.playAudioTone(AudioTone::WARNING_ALARM);
