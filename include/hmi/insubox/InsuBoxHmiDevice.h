@@ -62,7 +62,7 @@ private:
         CANCELED_BOLUS,
         STOP_CONFIRM,
         PHONE_ZONE,
-        PHONE_ZONE_CHANGED
+        PHONE_NOTICE
     };
 
     enum class PendingConfirmKind : uint8_t
@@ -99,6 +99,7 @@ private:
     uint32_t mLastHandledRejectionSeq{0U};
     uint32_t mLastHandledCanceledBolusSeq{0U};
     uint32_t mLastHandledPhoneZoneChange{0U};
+    uint32_t mLastHandledPhoneProfileChange{0U};
     std::optional<PhoneTimeZone> mAskedPhoneZone{}; ///< The phone's zone in the open question.
     float mPendingBolusUnits{0.0f};
     bool mPendingTherapyStop{false};
@@ -150,9 +151,9 @@ private:
     void showPhoneZoneScreen();
     void openTimeScreen(uint8_t firstView, void (*onClose)(void *userData));
     bool updateSettingsPages();
-    void refreshTimeZoneNotice();
+    void refreshPhoneNotices();
     void showPhoneZoneOverlay();
-    void showPhoneZoneChangedOverlay();
+    void showPhoneNotice(const char *title, const char *detail);
     void showReservoirChangeMenu();
     void showAlarmsRecoveryMenu();
     void showPairPhoneScreen();

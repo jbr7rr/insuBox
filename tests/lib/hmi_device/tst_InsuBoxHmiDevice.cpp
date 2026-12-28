@@ -97,6 +97,7 @@ namespace
         static FakeHmiCallback sCallback;
         static TestableHmiDevice *sDevice;
         static uint32_t sZoneChanges;
+        static uint32_t sProfileChanges;
         HmiState mState{};
 
         static void SetUpTestSuite()
@@ -118,6 +119,7 @@ namespace
             mState.hasTherapySnapshot = true;
             mState.pump.timeZone.source = TimeZoneSource::OTHER;
             mState.pump.phoneZoneChanges = sZoneChanges;
+            mState.pump.phoneProfileChanges = sProfileChanges;
             update();
         }
 
@@ -185,6 +187,7 @@ namespace
     FakeHmiCallback InsuBoxHmiDeviceTest::sCallback{};
     TestableHmiDevice *InsuBoxHmiDeviceTest::sDevice{nullptr};
     uint32_t InsuBoxHmiDeviceTest::sZoneChanges{0U};
+    uint32_t InsuBoxHmiDeviceTest::sProfileChanges{0U};
 } // namespace
 
 TEST_F(InsuBoxHmiDeviceTest, stopDialog_Should_StayInCharge_When_ThePhoneChangesTheZone)
@@ -341,4 +344,23 @@ TEST_F(InsuBoxHmiDeviceTest, therapyMenu_Should_StopAndResume_When_EnterIsHeld)
     // Assert
     EXPECT_EQ(sCallback.therapyResumes, 1);
     EXPECT_EQ(sCallback.therapyStops, 1);
+}
+
+TEST_F(InsuBoxHmiDeviceTest, basalProfileNotice_Should_FollowTheTimeNotice)
+{
+    // Act: both while a bolus runs
+    openStopDialog();
+    changeZoneFromPhone();
+    mState.pump.phoneProfileChanges = ++sProfileChanges;
+    update();
+    press(INPUT_KEY_ENTER);
+    finishDelivery();
+
+    // Assert
+    EXPECT_TRUE(shows("Time changed"));
+    press(INPUT_KEY_ENTER);
+    EXPECT_TRUE(shows("Basal changed"));
+    EXPECT_TRUE(shows("New profile, from phone"));
+    press(INPUT_KEY_ENTER);
+    EXPECT_FALSE(shows("Basal changed"));
 }

@@ -193,12 +193,23 @@ void HmiService::subscribeEvents()
     }) && ok;
 
     ok = mDispatcher.subscribe<PumpTherapySnapshot>([this](const PumpTherapySnapshot &snapshot) {
+        bool phoneActed = false;
         {
             utils::lock_guard lock(mStateMutex);
+            const bool phoneBolusStarted = snapshot.activeBolusId != 0U &&
+                                           snapshot.activeBolusId != mState.pump.activeBolusId &&
+                                           snapshot.activeBolus.source == RequestSource::PHONE;
+            // A closed loop gives small boluses all day long: no tone for those
+            phoneActed = (phoneBolusStarted && snapshot.activeBolus.activationType != BolusActivationType::COMMANDED) ||
+                         snapshot.phoneProfileChanges != mState.pump.phoneProfileChanges;
             mState.hasPumpState = true;
             mState.hasTherapySnapshot = true;
             mState.pump = snapshot;
             mState.reconcilePumpState();
+        }
+        if (phoneActed)
+        {
+            playChime(AudioTone::HMI_CONFIRM);
         }
         k_work_submit_to_queue(&mWorkQueue, &mStateUpdateTask.work);
     }) && ok;

@@ -1428,10 +1428,10 @@ void InsuBoxHmiDevice::refreshNotifications()
         showRejectionOverlay(mState.lastRejection);
         return;
     }
-    refreshTimeZoneNotice();
+    refreshPhoneNotices();
 }
 
-void InsuBoxHmiDevice::refreshTimeZoneNotice()
+void InsuBoxHmiDevice::refreshPhoneNotices()
 {
     const PumpActiveMode mode = mState.pump.activeMode;
     const bool delivering = mode == PumpActiveMode::DELIVERING_BOLUS || mode == PumpActiveMode::PRIMING ||
@@ -1450,7 +1450,16 @@ void InsuBoxHmiDevice::refreshTimeZoneNotice()
     if (mState.pump.phoneZoneChanges != mLastHandledPhoneZoneChange)
     {
         mLastHandledPhoneZoneChange = mState.pump.phoneZoneChanges;
-        showPhoneZoneChangedOverlay();
+        char zone[32];
+        hmi_ui::formatTimeZone(mState.pump.timeZone, zone, sizeof(zone));
+        char detail[48];
+        snprintf(detail, sizeof(detail), "Now %s, from phone", zone);
+        showPhoneNotice("Time changed", detail);
+    }
+    else if (mState.pump.phoneProfileChanges != mLastHandledPhoneProfileChange)
+    {
+        mLastHandledPhoneProfileChange = mState.pump.phoneProfileChanges;
+        showPhoneNotice("Basal changed", "New profile, from phone");
     }
     else if (waiting.has_value())
     {
@@ -1500,20 +1509,16 @@ void InsuBoxHmiDevice::showPhoneZoneOverlay()
     mAlarmOverlay.show(lv_screen_active(), mInputDevice, content, callbacks);
 }
 
-void InsuBoxHmiDevice::showPhoneZoneChangedOverlay()
+void InsuBoxHmiDevice::showPhoneNotice(const char *title, const char *detail)
 {
     prepareModalTakeover();
-    char zone[32];
-    hmi_ui::formatTimeZone(mState.pump.timeZone, zone, sizeof(zone));
-    char detail[48];
-    snprintf(detail, sizeof(detail), "Now %s, from phone", zone);
 
     hmi_ui::AlarmOverlayContent content{};
     content.severity = AlarmSeverity::WARNING;
-    content.title = "Time changed";
+    content.title = title;
     content.detail = detail;
     content.buttonText = "OK";
-    mActiveOverlayKind = ActiveOverlayKind::PHONE_ZONE_CHANGED;
+    mActiveOverlayKind = ActiveOverlayKind::PHONE_NOTICE;
 
     hmi_ui::AlarmOverlayCallbacks callbacks{};
     callbacks.userData = this;
