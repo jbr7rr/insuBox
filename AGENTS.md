@@ -87,7 +87,7 @@ west espressif monitor -p /dev/ttyACM0
 
 # Convenience scripts
 ./run_insubox.sh   # build + flash + monitor
-./run_native.sh    # build + run on native_sim (uses host BLE hci0)
+./run_native.sh    # build + run on native_sim (nRF devkit as BLE controller, see --help)
 ```
 
 ### Configuration Layers
