@@ -121,10 +121,20 @@ trap 'exit 130' INT TERM
 run_sim() {
     "${run[@]}" "$@" &
     sim_pid=$!
-    # When its window is closed, the simulator can hang half-stopped (state Z), and "wait" would never return.
-    while [[ "$(ps -o stat= -p "$sim_pid")" == [^Z]* ]]; do
+    # When its window is closed, the simulator can hang half-stopped: state Z, but with threads left (l).
+    # "wait" would then never return, so only use it for the exit status once all threads are gone.
+    local state hung=0
+    while state=$(ps -o stat= -p "$sim_pid") && [ "$hung" -lt 3 ]; do
+        case "$state" in
+            Z*l*) hung=$((hung + 1)) ;;
+            Z*) break ;;
+        esac
         sleep 0.5
     done
+    if [ "$hung" -ge 3 ]; then
+        return 0
+    fi
+    wait "$sim_pid"
 }
 
 echo "Bluetooth controller: $controller"
