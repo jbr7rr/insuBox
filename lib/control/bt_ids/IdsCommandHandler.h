@@ -12,7 +12,7 @@
 
 /// What a command asks of the rest of the pump. `std::monostate`: nothing.
 using IdsCommandEvent = std::variant<std::monostate, BolusRequest, CancelBolus, TempBasalRequest, CancelTempBasal,
-                                     StopTherapy, ResumeTherapy, BasalProfileUpdate>;
+                                     StopTherapy, ResumeTherapy, BasalProfileUpdate, AlarmSnooze, AlarmAcknowledge>;
 
 /**
  * @brief Runs the procedures of the IDD Command Control Point (IDS 3.7), one at a time. No Bluetooth calls, no locking.
@@ -43,11 +43,11 @@ public:
      *
      * @param request Bytes written by the phone.
      * @param length Number of bytes in @p request.
-     * @param pump Last known state of the pump.
+     * @param model State of the pump as the phone sees it.
      * @param now Wall-clock time in seconds.
      * @return What to send to the phone and to the pump.
      */
-    Outcome handle(const uint8_t *request, size_t length, const PumpTherapySnapshot &pump, time_t now);
+    Outcome handle(const uint8_t *request, size_t length, const IdsReadModel &model, time_t now);
 
     /**
      * @brief Take the pump's answer to the running command.
@@ -91,7 +91,9 @@ public:
 
 private:
     RequestId startRequest(const IdsCommand &command);
-    void run(const IdsCommand &command, const PumpTherapySnapshot &pump, time_t now, Outcome &outcome);
+    void run(const IdsCommand &command, const IdsReadModel &model, time_t now, Outcome &outcome);
+    void answerAlarm(const IdsCommand &command, const IdsReadModel &model, Outcome &outcome) const;
+    void query(const IdsCommand &command, const PumpTherapySnapshot &pump, Outcome &outcome);
     void writeProfile(const IdsCommand &command, Outcome &outcome);
     CommandResponse readProfile(const BasalProfile &profile, Outcome &outcome);
     IdsPacket templateStatus(const PumpTherapySnapshot &pump) const;

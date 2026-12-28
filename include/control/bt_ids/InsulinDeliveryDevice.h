@@ -50,6 +50,13 @@ public:
     virtual void onAlarmAcknowledged(AnnunciationType annunciation) = 0;
 
     /**
+     * @brief Handle an alarm that is silenced for a short time.
+     *
+     * @param annunciation The snoozed annunciation type.
+     */
+    virtual void onAlarmSnoozed(AnnunciationType annunciation) = 0;
+
+    /**
      * @brief Handle the pump's answer to a request, possibly from another sender.
      *
      * @param answer The answer.
@@ -196,6 +203,7 @@ protected:
     void onIddAnnunciationStatusUpdated(const AnnunciationType &annunciation, bool cancel = false) override;
     void onTherapySnapshot(const PumpTherapySnapshot &snapshot) override;
     void onAlarmAcknowledged(AnnunciationType annunciation) override;
+    void onAlarmSnoozed(AnnunciationType annunciation) override;
     void onRequestAnswer(const RequestAnswer &answer) override;
     void onBolusProgress(const BolusProgressUpdate &update) override;
     void onPhoneDisconnected(struct bt_conn *conn) override;

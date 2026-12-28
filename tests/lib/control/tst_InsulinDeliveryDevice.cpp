@@ -118,6 +118,7 @@ class TestDevice : public InsulinDeliveryDevice
 {
 public:
     using InsulinDeliveryDevice::init;
+    using InsulinDeliveryDevice::onAlarmSnoozed;
     using InsulinDeliveryDevice::onIddAnnunciationStatusUpdated;
     using InsulinDeliveryDevice::onPhoneDisconnected;
     using InsulinDeliveryDevice::onRequestAnswer;
@@ -380,4 +381,38 @@ TEST_F(InsulinDeliveryDeviceTest, badWrites_Should_BeRefusedAtOnce)
     sSubscribed = false;
     EXPECT_EQ(command(BOLUS), BT_GATT_ERR(BT_ATT_ERR_CCC_IMPROPER_CONF));
     EXPECT_EQ(sConnRefs, 0);
+}
+
+TEST_F(InsulinDeliveryDeviceTest, snoozedAlarm_Should_BeSentAgain_When_TheTimeIsOver)
+{
+    // Arrange
+    mDevice.onIddAnnunciationStatusUpdated(AnnunciationType::MAX_DELIVERY, false);
+    runWork();
+    confirmAll();
+    runWork();
+    confirmAll();
+    const auto lastStatus = [] {
+        for (auto sent = sSent.rbegin(); sent != sSent.rend(); ++sent)
+        {
+            if (sent->data.size() == 6U)
+            {
+                return sent->data[5];
+            }
+        }
+        return uint8_t{0U};
+    };
+
+    // Act
+    mDevice.onAlarmSnoozed(AnnunciationType::MAX_DELIVERY);
+    runWork();
+    const uint8_t snoozed = lastStatus();
+    confirmAll();
+    runWork();
+    confirmAll();
+    k_sleep(K_SECONDS(121));
+    runWork();
+
+    // Assert
+    EXPECT_EQ(snoozed, 0x3C);
+    EXPECT_EQ(lastStatus(), 0x33);
 }

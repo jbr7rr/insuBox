@@ -73,8 +73,8 @@ RequestId IdsCommandHandler::startRequest(const IdsCommand &command)
     return RequestId{RequestSource::PHONE, mRequestNumber};
 }
 
-IdsCommandHandler::Outcome IdsCommandHandler::handle(const uint8_t *request, size_t length,
-                                                     const PumpTherapySnapshot &pump, time_t now)
+IdsCommandHandler::Outcome IdsCommandHandler::handle(const uint8_t *request, size_t length, const IdsReadModel &model,
+                                                     time_t now)
 {
     Outcome outcome{};
     const IdsCommand command = ids_command_codec::parse(request, length);
@@ -88,14 +88,12 @@ IdsCommandHandler::Outcome IdsCommandHandler::handle(const uint8_t *request, siz
         outcome.response = ids_command_codec::responseCode(command.opCode, command.result);
         return outcome;
     }
-    run(command, pump, now, outcome);
+    run(command, model, now, outcome);
     return outcome;
 }
 
-void IdsCommandHandler::run(const IdsCommand &command, const PumpTherapySnapshot &pump, time_t now, Outcome &outcome)
+void IdsCommandHandler::run(const IdsCommand &command, const IdsReadModel &model, time_t now, Outcome &outcome)
 {
-    const bool hasProfile = pump.basalProfile.segmentCount > 0U;
-    CommandResponse refusal = CommandResponse::PROCEDURE_NOT_APPLICABLE;
     switch (static_cast<CommandOpCode>(command.opCode))
     {
     case CommandOpCode::SET_THERAPY_CONTROL_STATE:
@@ -124,6 +122,41 @@ void IdsCommandHandler::run(const IdsCommand &command, const PumpTherapySnapshot
     case CommandOpCode::WRITE_BASAL_PROFILE:
         writeProfile(command, outcome);
         return;
+    case CommandOpCode::SNOOZE_ANNUNCIATION:
+    case CommandOpCode::CONFIRM_ANNUNCIATION:
+        answerAlarm(command, model, outcome);
+        return;
+    default:
+        query(command, model.pump(), outcome);
+        return;
+    }
+}
+
+void IdsCommandHandler::answerAlarm(const IdsCommand &command, const IdsReadModel &model, Outcome &outcome) const
+{
+    const auto alarm = model.findAnnunciation(command.annunciationId);
+    if (!alarm.has_value())
+    {
+        outcome.response = ids_command_codec::responseCode(command.opCode, CommandResponse::PROCEDURE_NOT_APPLICABLE);
+    }
+    else if (command.opCode == static_cast<uint16_t>(CommandOpCode::SNOOZE_ANNUNCIATION))
+    {
+        outcome.event = AlarmSnooze{*alarm};
+        outcome.response = withId(CommandOpCode::SNOOZE_ANNUNCIATION_RESPONSE, command.annunciationId);
+    }
+    else
+    {
+        outcome.event = AlarmAcknowledge{*alarm};
+        outcome.response = withId(CommandOpCode::CONFIRM_ANNUNCIATION_RESPONSE, command.annunciationId);
+    }
+}
+
+void IdsCommandHandler::query(const IdsCommand &command, const PumpTherapySnapshot &pump, Outcome &outcome)
+{
+    const bool hasProfile = pump.basalProfile.segmentCount > 0U;
+    CommandResponse result = CommandResponse::PROCEDURE_NOT_APPLICABLE;
+    switch (static_cast<CommandOpCode>(command.opCode))
+    {
     case CommandOpCode::GET_AVAILABLE_BOLUSES:
         outcome.response = availableBoluses(pump);
         return;
@@ -138,17 +171,17 @@ void IdsCommandHandler::run(const IdsCommand &command, const PumpTherapySnapshot
         }
         break;
     case CommandOpCode::READ_BASAL_PROFILE:
-        refusal = readProfile(pump.basalProfile, outcome);
+        result = readProfile(pump.basalProfile, outcome);
         break;
     case CommandOpCode::GET_TEMPLATE_STATUS:
         mData[0] = templateStatus(pump);
         outcome.dataPackets = 1U;
-        refusal = CommandResponse::SUCCESS;
+        result = CommandResponse::SUCCESS;
         break;
     default:
         break; // Resetting the template: the active one cannot be reset (IDS 3.7.2.18)
     }
-    outcome.response = ids_command_codec::responseCode(command.opCode, refusal);
+    outcome.response = ids_command_codec::responseCode(command.opCode, result);
 }
 
 void IdsCommandHandler::writeProfile(const IdsCommand &command, Outcome &outcome)

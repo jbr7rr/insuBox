@@ -439,3 +439,38 @@ TEST_F(IdsReadModelTest, activeBolus_Should_BeRefused_When_UnknownOrWrong)
     EXPECT_EQ(ask({0x56, 0x03, 0x01, 0x00, 0x10}), (Bytes{0x03, 0x03, 0x56, 0x03, 0x71}));
     EXPECT_EQ(ask({0x56, 0x03, 0x01, 0x00}), (Bytes{0x03, 0x03, 0x56, 0x03, 0x71}));
 }
+
+TEST_F(IdsReadModelTest, snoozedAlarm_Should_BePendingAgain_When_TheTimeIsOver)
+{
+    // Arrange
+    (void)mModel.onAnnunciation(AnnunciationType::OCCLUSION_DETECTED, false);
+    const Bytes pending{0x01, 0x00, 0x00, 0x3C, 0x00, 0x33};
+    const Bytes snoozed{0x01, 0x00, 0x00, 0x3C, 0x00, 0x3C};
+    EXPECT_FALSE(mModel.nextSnoozeEnd().has_value());
+
+    // Act and assert
+    EXPECT_EQ(mModel.onSnooze(AnnunciationType::OCCLUSION_DETECTED, 100),
+              IdsReadModel::ANNUNCIATION | IdsReadModel::STATUS_CHANGED);
+    EXPECT_EQ(bytes(mModel.annunciation()), snoozed);
+    EXPECT_EQ(mModel.onSnooze(AnnunciationType::OCCLUSION_DETECTED, 150), 0U); // Not extended
+    EXPECT_EQ(mModel.nextSnoozeEnd(), std::optional<int64_t>(220));
+    EXPECT_EQ(mModel.endSnoozes(219), 0U);
+    EXPECT_EQ(mModel.endSnoozes(220), IdsReadModel::ANNUNCIATION | IdsReadModel::STATUS_CHANGED);
+    EXPECT_EQ(bytes(mModel.annunciation()), pending);
+    EXPECT_FALSE(mModel.nextSnoozeEnd().has_value());
+}
+
+TEST_F(IdsReadModelTest, snoozedAlarm_Should_NotHideAnotherOne)
+{
+    (void)mModel.onAnnunciation(AnnunciationType::OCCLUSION_DETECTED, false);
+    (void)mModel.onSnooze(AnnunciationType::OCCLUSION_DETECTED, 100);
+    (void)mModel.onAnnunciation(AnnunciationType::BATTERY_LOW, false);
+    EXPECT_EQ(bytes(mModel.annunciation()), (Bytes{0x01, 0x01, 0x00, 0xC3, 0x00, 0x33}));
+    (void)mModel.onAcknowledge(AnnunciationType::BATTERY_LOW);
+    EXPECT_EQ(bytes(mModel.annunciation()), (Bytes{0x01, 0x00, 0x00, 0x3C, 0x00, 0x3C}));
+
+    // The same alarm again, after its cause was gone, is a new one
+    (void)mModel.onAnnunciation(AnnunciationType::OCCLUSION_DETECTED, true);
+    (void)mModel.onAnnunciation(AnnunciationType::OCCLUSION_DETECTED, false);
+    EXPECT_EQ(bytes(mModel.annunciation()), (Bytes{0x01, 0x02, 0x00, 0x3C, 0x00, 0x33}));
+}

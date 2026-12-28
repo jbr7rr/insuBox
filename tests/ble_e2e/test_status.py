@@ -20,12 +20,27 @@ from phone import (
     SERIAL_NUMBER,
     SYSTEM_ID,
 )
-from steps import find_pump, pair, reconnect, set_time_zone
+from steps import (
+    RUN,
+    STOP,
+    alarm_id,
+    alarm_type,
+    ask,
+    clear_alarms,
+    find_pump,
+    get_ready,
+    next_value,
+    pair,
+    raise_alarm,
+    read_therapy,
+    reconnect,
+    set_time_zone,
+    sfloat,
+    wait_until,
+)
 
 pytestmark = pytest.mark.asyncio
 
-RUN, STOP = 0x55, 0x33
-NO_ALARM = b"\x00"
 OCCLUSION, BATTERY_LOW, TBR_OVER = 0x003C, 0x00C3, 0x0330
 CCCD_IMPROPERLY_CONFIGURED = 0xFD  # Common Profile and Service Error Codes
 RESET_STATUS = bytes.fromhex("0C03 FF00")
@@ -38,52 +53,8 @@ NO_BOLUS = bytes.fromhex("3F03 00")
 UNKNOWN_REQUEST = bytes.fromhex("A603")  # Get Counter
 
 
-async def raise_alarm(pump, alarm):
-    await pump.command(f"ib dispatch PumpAnnunciationStatus {alarm} 0", f"Annunciation 0x{alarm:04x} raised")
-
-
-async def clear_alarms(pump, *alarms):
-    for alarm in alarms:
-        await pump.command(f"ib dispatch PumpAnnunciationStatus {alarm} 1", f"Annunciation 0x{alarm:04x} cleared")
-
-
 async def set_battery(pump, percent):
     await pump.command(f"ib dispatch BatteryStatus {percent} 1", r"Dispatched BatteryStatus")
-
-
-async def next_value(values, timeout=5):
-    return bytes(await asyncio.wait_for(values.get(), timeout))
-
-
-async def ask(reader, request):
-    characteristic, answers = reader
-    await characteristic.write_value(request, with_response=True)
-    return await next_value(answers)
-
-
-async def wait_until(read, expected, timeout=5):
-    deadline = time.monotonic() + timeout
-    while (value := await read()) != expected:
-        assert time.monotonic() < deadline, f"still {value!r}, expected {expected!r}"
-        await asyncio.sleep(0.1)
-
-
-async def read_therapy(phone):
-    return (await phone.read(IDD_STATUS))[0]
-
-
-def sfloat(raw):
-    value = int.from_bytes(raw, "little")
-    exponent = (value >> 12) - 16 if value & 0x8000 else value >> 12
-    return (value & 0x0FFF) * 10**exponent
-
-
-def alarm_type(value):
-    return int.from_bytes(value[3:5], "little") if value != NO_ALARM else None
-
-
-def alarm_id(value):
-    return int.from_bytes(value[1:3], "little")
 
 
 @pytest.mark.parametrize("uuid", [IDD_ANNUNCIATION, IDD_FEATURES, IDD_STATUS_CHANGED, BATTERY_LEVEL])
@@ -212,9 +183,7 @@ async def test_delivered_insulin_is_counted(pump, new_phone):
     assert await ask(reader, DELIVERED_INSULIN) == bytes.fromhex("CF03 000000FE 000000FE")
     assert await ask(reader, RESET_STATUS) == RESET_DONE
 
-    await set_time_zone(pump, 0)
-    await pump.command("ib dispatch PrimeRequest", r"[Dd]ispatched")
-    await wait_until(lambda: read_therapy(phone), RUN)
+    await get_ready(pump, phone)
     await pump.command("ib bolus 1", r"[Dd]ispatched")
 
     async def bolus_total():
@@ -311,9 +280,7 @@ async def test_phone_sees_the_bolus_until_it_is_cancelled(pump, new_phone):
     phone = await new_phone()
     await pair(pump, phone)
     reader = await phone.subscribe(IDD_STATUS_READER)
-    await set_time_zone(pump, 0)
-    await pump.command("ib dispatch PrimeRequest", r"[Dd]ispatched")
-    await wait_until(lambda: read_therapy(phone), RUN)
+    await get_ready(pump, phone)
     assert await ask(reader, ACTIVE_BOLUS_IDS) == NO_BOLUS
 
     since = pump.mark()
@@ -336,9 +303,7 @@ async def test_phone_sees_the_bolus_until_it_is_cancelled(pump, new_phone):
 async def test_stop_is_kept_after_a_restart(pump, new_phone):
     phone = await new_phone()
     await pair(pump, phone)
-    await set_time_zone(pump, 0)
-    await pump.command("ib dispatch PrimeRequest", r"[Dd]ispatched")
-    await wait_until(lambda: read_therapy(phone), RUN)
+    await get_ready(pump, phone)
 
     await pump.command("ib dispatch StopTherapy", r"[Dd]ispatched")
     await wait_until(lambda: read_therapy(phone), STOP)

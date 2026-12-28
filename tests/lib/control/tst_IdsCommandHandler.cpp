@@ -78,7 +78,8 @@ class IdsCommandHandlerTest : public ::testing::Test
 protected:
     IdsCommandHandler::Outcome send(const Bytes &request)
     {
-        return mHandler.handle(request.data(), request.size(), mPump, NOW);
+        (void)mModel.onTherapySnapshot(mPump);
+        return mHandler.handle(request.data(), request.size(), mModel, NOW);
     }
 
     /// A command that must be refused without asking the pump.
@@ -106,6 +107,7 @@ protected:
     }
 
     IdsCommandHandler mHandler;
+    IdsReadModel mModel;
     PumpTherapySnapshot mPump{};
 };
 
@@ -129,12 +131,12 @@ TEST_F(IdsCommandHandlerTest, bolus_Should_BeRefused_When_TheOperandIsWrong)
     {
         expectRefused(bolus(flags, 1.0f), INVALID);
     }
-    expectRefused(bolus(0, 1.0f, {0, 0, 0, 0}, 0x3C), INVALID);          // Extended
-    expectRefused(bolus(0, 1.0f, {0x01, 0, 0, 0}), INVALID);             // Extended amount
-    expectRefused(bolus(0, 1.0f, {0, 0, 0x01, 0}), INVALID);             // Duration
-    expectRefused(bolus(0, 1.0f, {0, 0, 0, 0, 0x5A}), INVALID);          // Type without its flag
-    expectRefused(bolus(0x04, 1.0f, {0, 0, 0, 0}), INVALID);             // Flag without its type
-    expectRefused(bolus(0x04, 1.0f, {0, 0, 0, 0, 0x5B}), INVALID);       // Unknown type
+    expectRefused(bolus(0, 1.0f, {0, 0, 0, 0}, 0x3C), INVALID);    // Extended
+    expectRefused(bolus(0, 1.0f, {0x01, 0, 0, 0}), INVALID);       // Extended amount
+    expectRefused(bolus(0, 1.0f, {0, 0, 0x01, 0}), INVALID);       // Duration
+    expectRefused(bolus(0, 1.0f, {0, 0, 0, 0, 0x5A}), INVALID);    // Type without its flag
+    expectRefused(bolus(0x04, 1.0f, {0, 0, 0, 0}), INVALID);       // Flag without its type
+    expectRefused(bolus(0x04, 1.0f, {0, 0, 0, 0, 0x5B}), INVALID); // Unknown type
     expectRefused(Bytes{0x4B, 0x11, 0, 0x33} + le16(SFLOAT_NAN) + Bytes(4), INVALID);
     expectRefused(Bytes{0x4B, 0x11, 0, 0x33} + le16(0x07FE) + Bytes(4), INVALID); // Infinite
     expectRefused(bolus(0, 0.0f), OUT_OF_RANGE);
@@ -172,10 +174,10 @@ TEST_F(IdsCommandHandlerTest, tempBasal_Should_BePassedOn)
 
 TEST_F(IdsCommandHandlerTest, tempBasal_Should_BeRefused_When_TheOperandIsWrong)
 {
-    expectRefused(tbr(0x01, 1.0f, 30, {1}), INVALID);    // Template
-    expectRefused(tbr(0x08, 1.0f, 30), INVALID);         // Reserved
-    expectRefused(tbr(0x02, 1.0f, 30, {0x34}), INVALID); // Unknown context
-    expectRefused(tbr(0x02, 1.0f, 30), INVALID);         // Context missing
+    expectRefused(tbr(0x01, 1.0f, 30, {1}), INVALID);                            // Template
+    expectRefused(tbr(0x08, 1.0f, 30), INVALID);                                 // Reserved
+    expectRefused(tbr(0x02, 1.0f, 30, {0x34}), INVALID);                         // Unknown context
+    expectRefused(tbr(0x02, 1.0f, 30), INVALID);                                 // Context missing
     expectRefused(Bytes{0xFF, 0x0F, 0, 0x3C} + units(1.0f) + le16(30), INVALID); // Relative
     expectRefused(Bytes{0xFF, 0x0F, 0, 0x33} + le16(SFLOAT_NAN) + le16(30), INVALID);
     expectRefused(tbr(0, 1.0f, 0), OUT_OF_RANGE);
@@ -378,13 +380,13 @@ TEST_F(IdsCommandHandlerTest, unknownCommands_Should_BeRefused)
     expectRefused({0x66, 0x0F}, NOT_SUPPORTED); // Flight mode
     expectRefused({0x00, 0x00}, NOT_SUPPORTED);
     expectRefused({0x7B, 0x12, 0, 0}, NOT_SUPPORTED); // Start priming
-    EXPECT_EQ(mHandler.handle(nullptr, 0U, mPump, NOW).response.length, 5U);
+    EXPECT_EQ(mHandler.handle(nullptr, 0U, mModel, NOW).response.length, 5U);
 }
 
 TEST_F(IdsCommandHandlerTest, randomBytes_Should_NeverGiveAnInvalidRequest)
 {
-    const std::vector<uint16_t> opCodes = {0x0F5A, 0x0FAA, 0x0FCC, 0x0FFF, 0x1111, 0x114B, 0x1178,
-                                           0x1188, 0x11EE, 0x121D, 0x122E, 0x1248, 0x0F66};
+    const std::vector<uint16_t> opCodes = {0x0F5A, 0x0F69, 0x0F99, 0x0FAA, 0x0FCC, 0x0FFF, 0x1111, 0x114B,
+                                           0x1178, 0x1188, 0x11EE, 0x121D, 0x122E, 0x1248, 0x0F66};
     std::mt19937 random(1);
     for (int round = 0; round < 200000; ++round)
     {
@@ -414,4 +416,31 @@ TEST_F(IdsCommandHandlerTest, randomBytes_Should_NeverGiveAnInvalidRequest)
         }
         mHandler.abandon();
     }
+}
+
+TEST_F(IdsCommandHandlerTest, alarms_Should_BeSnoozedAndConfirmedById)
+{
+    // Arrange
+    mModel.setFirstAnnunciationId(0x1234);
+    (void)mModel.onAnnunciation(AnnunciationType::OCCLUSION_DETECTED, false);
+
+    // Act and assert
+    const auto snooze = send({0x69, 0x0F, 0x34, 0x12});
+    EXPECT_EQ(bytes(snooze.response), (Bytes{0x96, 0x0F, 0x34, 0x12}));
+    ASSERT_TRUE(std::holds_alternative<AlarmSnooze>(snooze.event));
+    EXPECT_EQ(std::get<AlarmSnooze>(snooze.event).annunciation, AnnunciationType::OCCLUSION_DETECTED);
+
+    const auto confirm = send({0x99, 0x0F, 0x34, 0x12});
+    EXPECT_EQ(bytes(confirm.response), (Bytes{0xA5, 0x0F, 0x34, 0x12}));
+    ASSERT_TRUE(std::holds_alternative<AlarmAcknowledge>(confirm.event));
+    EXPECT_EQ(std::get<AlarmAcknowledge>(confirm.event).annunciation, AnnunciationType::OCCLUSION_DETECTED);
+
+    for (const uint8_t opCode : {0x69, 0x99})
+    {
+        expectRefused({opCode, 0x0F, 0x35, 0x12}, NOT_APPLICABLE); // Never given out
+        expectRefused({opCode, 0x0F, 0x34}, INVALID);
+    }
+    (void)mModel.onAcknowledge(AnnunciationType::OCCLUSION_DETECTED);
+    expectRefused({0x69, 0x0F, 0x34, 0x12}, NOT_APPLICABLE); // Confirmed already
+    expectRefused({0x99, 0x0F, 0x34, 0x12}, NOT_APPLICABLE);
 }

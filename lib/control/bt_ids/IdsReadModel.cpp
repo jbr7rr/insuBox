@@ -176,6 +176,79 @@ uint8_t IdsReadModel::onAcknowledge(AnnunciationType type)
     return apply([this, type]() { (void)mAnnunciations.acknowledgeAnnunciation(type); });
 }
 
+uint8_t IdsReadModel::onSnooze(AnnunciationType type, int64_t uptimeSec)
+{
+    return apply([this, type, uptimeSec]() {
+        for (uint8_t i = 0U; i < mAnnunciations.activeAnnunciationCount; ++i)
+        {
+            if (mAnnunciations.activeAnnunciations[i] != type || mAnnunciations.annunciationAcknowledged[i])
+            {
+                continue;
+            }
+            const uint16_t sequence = mAnnunciations.annunciationSequence[i];
+            Snooze *entry = &mSnoozes[0];
+            for (Snooze &snooze : mSnoozes)
+            {
+                if (snooze.untilSec != 0 && snooze.sequence == sequence)
+                {
+                    return; // The pump does not extend it either
+                }
+                // A free entry, or else the oldest: that alarm is gone already
+                entry = (snooze.untilSec < entry->untilSec) ? &snooze : entry;
+            }
+            *entry = Snooze{sequence, uptimeSec + annunciation_policy::SNOOZE_SEC};
+            return;
+        }
+    });
+}
+
+uint8_t IdsReadModel::endSnoozes(int64_t uptimeSec)
+{
+    return apply([this, uptimeSec]() {
+        for (Snooze &snooze : mSnoozes)
+        {
+            if (uptimeSec >= snooze.untilSec)
+            {
+                snooze = {};
+            }
+        }
+    });
+}
+
+std::optional<int64_t> IdsReadModel::nextSnoozeEnd() const
+{
+    std::optional<int64_t> next{};
+    for (const Snooze &snooze : mSnoozes)
+    {
+        if (snooze.untilSec != 0 && (!next.has_value() || snooze.untilSec < *next))
+        {
+            next = snooze.untilSec;
+        }
+    }
+    return next;
+}
+
+bool IdsReadModel::isSnoozed(uint8_t index) const
+{
+    const uint16_t sequence = mAnnunciations.annunciationSequence[index];
+    return std::any_of(mSnoozes.begin(), mSnoozes.end(), [sequence](const Snooze &snooze) {
+        return snooze.untilSec != 0 && snooze.sequence == sequence;
+    });
+}
+
+std::optional<AnnunciationType> IdsReadModel::findAnnunciation(uint16_t instanceId) const
+{
+    for (uint8_t i = 0U; i < mAnnunciations.activeAnnunciationCount; ++i)
+    {
+        const auto id = static_cast<uint16_t>(mFirstAnnunciationId + mAnnunciations.annunciationSequence[i]);
+        if (id == instanceId && !mAnnunciations.annunciationAcknowledged[i])
+        {
+            return mAnnunciations.activeAnnunciations[i];
+        }
+    }
+    return std::nullopt;
+}
+
 void IdsReadModel::onBolusProgress(const BolusProgressUpdate &update)
 {
     if (update.bolusId != 0U)
@@ -227,7 +300,13 @@ IdsPacket IdsReadModel::statusChanged() const
 IdsPacket IdsReadModel::annunciation() const
 {
     IdsPacket packet{};
-    const auto index = mAnnunciations.highestUnacknowledgedIndex();
+    ActiveAnnunciations pending = mAnnunciations;
+    for (uint8_t i = 0U; i < pending.activeAnnunciationCount; ++i)
+    {
+        pending.annunciationAcknowledged[i] = pending.annunciationAcknowledged[i] || isSnoozed(i);
+    }
+    const auto firstPending = pending.highestUnacknowledgedIndex();
+    const auto index = firstPending.has_value() ? firstPending : mAnnunciations.highestUnacknowledgedIndex();
     if (!index.has_value())
     {
         packet.add8(0U);
@@ -236,7 +315,8 @@ IdsPacket IdsReadModel::annunciation() const
     packet.add8(ANNUNCIATION_PRESENT);
     packet.add16(static_cast<uint16_t>(mFirstAnnunciationId + mAnnunciations.annunciationSequence[*index]));
     packet.add16(static_cast<uint16_t>(mAnnunciations.activeAnnunciations[*index]));
-    packet.add8(static_cast<uint8_t>(AnnunciationStatus::PENDING));
+    packet.add8(
+        static_cast<uint8_t>(firstPending.has_value() ? AnnunciationStatus::PENDING : AnnunciationStatus::SNOOZED));
     return packet;
 }
 

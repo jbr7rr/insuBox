@@ -17,6 +17,7 @@ struct IdsCommand
     CommandResponse result{CommandResponse::SUCCESS}; ///< Anything else: refuse with this, the fields are not valid.
     TherapyControlState therapyState{TherapyControlState::UNDETERMINED};
     uint16_t bolusId{0U};
+    uint16_t annunciationId{0U};
     float bolusUnits{0.0f};
     BolusActivationType activationType{BolusActivationType::UNDETERMINED};
     float tbrRateUph{0.0f};

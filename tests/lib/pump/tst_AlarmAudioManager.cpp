@@ -165,3 +165,40 @@ TEST(AlarmAudioManagerTest, IgnoresNonAudibleInfoAlarmsAndUnknownClears)
     EXPECT_FALSE(mgr.canPlayHmiChime(AudioTone::WARNING_ALARM));
     EXPECT_TRUE(mgr.canPlayHmiChime(AudioTone::HMI_WELCOME));
 }
+
+TEST(AlarmAudioManagerTest, snooze_Should_EndByItself_ForEveryTier)
+{
+    for (const auto &[type, tone] : {std::pair{AnnunciationType::OCCLUSION_DETECTED, AudioTone::CRITICAL_ALARM},
+                                     std::pair{AnnunciationType::RESERVOIR_LOW, AudioTone::WARNING_ALARM}})
+    {
+        // Arrange
+        AlarmAudioManager mgr;
+        (void)mgr.onAlarmRaised(type, 0);
+
+        // Act and assert
+        EXPECT_TRUE(mgr.onAlarmSnoozed(type, 10).stopTone);
+        EXPECT_FALSE(mgr.onAlarmSnoozed(type, 100).stopTone); // Does not make it longer
+        EXPECT_EQ(mgr.tick(129).playTone, AudioTone::NONE);
+        EXPECT_EQ(mgr.tick(130).playTone, tone);
+    }
+}
+
+TEST(AlarmAudioManagerTest, acknowledge_Should_SilenceASnoozedWarningForGood)
+{
+    AlarmAudioManager mgr;
+    (void)mgr.onAlarmRaised(AnnunciationType::RESERVOIR_LOW, 0);
+    (void)mgr.onAlarmSnoozed(AnnunciationType::RESERVOIR_LOW, 10);
+    (void)mgr.onAlarmAcknowledged(AnnunciationType::RESERVOIR_LOW, 20);
+    EXPECT_EQ(mgr.tick(1000).playTone, AudioTone::NONE);
+    (void)mgr.onAlarmSnoozed(AnnunciationType::RESERVOIR_LOW, 1001);
+    EXPECT_EQ(mgr.tick(2000).playTone, AudioTone::NONE);
+}
+
+TEST(AlarmAudioManagerTest, snooze_Should_NotStopAnotherAlarm)
+{
+    AlarmAudioManager mgr;
+    (void)mgr.onAlarmRaised(AnnunciationType::OCCLUSION_DETECTED, 0);
+    (void)mgr.onAlarmRaised(AnnunciationType::RESERVOIR_LOW, 0);
+    EXPECT_FALSE(mgr.onAlarmSnoozed(AnnunciationType::RESERVOIR_LOW, 1).stopTone);
+    EXPECT_EQ(mgr.tick(5).playTone, AudioTone::CRITICAL_ALARM);
+}

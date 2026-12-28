@@ -186,6 +186,12 @@ struct AlarmAcknowledge
     AnnunciationType annunciation{AnnunciationType::SYSTEM_ISSUE};
 };
 
+/// Silence an alarm for a short time. Unlike `AlarmAcknowledge`, it stays open on the pump screen.
+struct AlarmSnooze
+{
+    AnnunciationType annunciation{AnnunciationType::SYSTEM_ISSUE};
+};
+
 struct ClearOcclusionFault
 {
 };

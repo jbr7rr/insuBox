@@ -159,6 +159,7 @@ private:
         STORAGE_FAULT_RESET,
         STATE_SNAPSHOT_REQUEST,
         ALARM_ACK,
+        ALARM_SNOOZE,
         HMI_AUDIO_REQUEST,
         CLEAR_OCCLUSION_FAULT,
         CLEAR_HARDWARE_FAULT,
@@ -182,6 +183,7 @@ private:
             BasalProfileUpdate basalProfile;
             SafetyLimitsUpdate safetyLimits;
             AlarmAcknowledge alarmAck;
+            AlarmSnooze alarmSnooze;
             HmiAudioRequest hmiAudio;
             PumpFaultEvent pumpFault;
             TimeZoneSetting timeZone;
@@ -261,6 +263,7 @@ private:
     void logBasalRateLocked(bool tbrExpired, time_t now);
     void handleStorageFaultReset();
     void handleAlarmAcknowledge(const AlarmAcknowledge &ack);
+    void handleAlarmSnooze(const AlarmSnooze &snooze);
     void handleHmiAudioRequest(const HmiAudioRequest &req);
     void handleClearPersistedFault(uint8_t faultFlag, AnnunciationType annunciation);
     void handlePumpFault(const PumpFaultEvent &faultEvent);

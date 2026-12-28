@@ -190,6 +190,10 @@ namespace
         case CommandOpCode::CANCEL_BOLUS:
             command.bolusId = reader.get16();
             break;
+        case CommandOpCode::SNOOZE_ANNUNCIATION:
+        case CommandOpCode::CONFIRM_ANNUNCIATION:
+            command.annunciationId = reader.get16();
+            break;
         case CommandOpCode::SET_TBR:
             return parseTbr(reader, command);
         case CommandOpCode::WRITE_BASAL_PROFILE:

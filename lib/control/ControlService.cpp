@@ -31,6 +31,9 @@ ControlService::ControlService(EventDispatcher &dispatcher, IInsulinDeliveryDevi
     ok = mDispatcher.subscribe<AlarmAcknowledge>([this](const AlarmAcknowledge &ack) {
         mInsulinDeliveryDevice.onAlarmAcknowledged(ack.annunciation);
     }) && ok;
+    ok = mDispatcher.subscribe<AlarmSnooze>([this](const AlarmSnooze &snooze) {
+        mInsulinDeliveryDevice.onAlarmSnoozed(snooze.annunciation);
+    }) && ok;
     ok = mDispatcher.subscribe<RequestAnswer>([this](const RequestAnswer &answer) {
         mInsulinDeliveryDevice.onRequestAnswer(answer);
     }) && ok;

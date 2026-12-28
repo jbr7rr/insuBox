@@ -4,7 +4,9 @@
 #include "bt_ids.h"
 #include <control/bt_ids/InsulinDeliveryDevice.h>
 
+#include <algorithm>
 #include <array>
+#include <optional>
 #include <type_traits>
 #include <utils/IClock.h>
 #include <utils/mutex.h>
@@ -278,6 +280,30 @@ namespace
         }
     }
 
+    void endSnoozes(struct k_work *work);
+    K_WORK_DELAYABLE_DEFINE(sSnoozeWork, endSnoozes);
+
+    void scheduleSnoozeEnd()
+    {
+        std::optional<int64_t> end{};
+        {
+            utils::lock_guard lock(sMutex);
+            end = sModel.nextSnoozeEnd();
+        }
+        if (end.has_value())
+        {
+            const int64_t seconds = std::max<int64_t>(0, *end - k_uptime_seconds());
+            (void)k_work_reschedule(&sSnoozeWork, K_SECONDS(seconds));
+        }
+    }
+
+    void endSnoozes(struct k_work *work)
+    {
+        ARG_UNUSED(work);
+        updateModel([](IdsReadModel &model) { return model.endSnoozes(k_uptime_seconds()); });
+        scheduleSnoozeEnd();
+    }
+
     /**
      * @brief End a procedure whose response is not on its way. The caller holds `sMutex`.
      */
@@ -407,6 +433,12 @@ void InsulinDeliveryDevice::onAlarmAcknowledged(AnnunciationType annunciation)
     updateModel([annunciation](IdsReadModel &model) { return model.onAcknowledge(annunciation); });
 }
 
+void InsulinDeliveryDevice::onAlarmSnoozed(AnnunciationType annunciation)
+{
+    updateModel([annunciation](IdsReadModel &model) { return model.onSnooze(annunciation, k_uptime_seconds()); });
+    scheduleSnoozeEnd();
+}
+
 void InsulinDeliveryDevice::onRequestAnswer(const RequestAnswer &answer)
 {
     {
@@ -513,7 +545,7 @@ ssize_t InsulinDeliveryDevice::onWriteCommandControlPoint(struct bt_conn *conn, 
             return BT_GATT_ERR(BT_ATT_ERR_PROCEDURE_IN_PROGRESS);
         }
         const SystemClock clock{};
-        const IdsCommandHandler::Outcome outcome = sHandler.handle(request, len, sModel.pump(), clock.now());
+        const IdsCommandHandler::Outcome outcome = sHandler.handle(request, len, sModel, clock.now());
         sDataNext = 0U;
         sDataEnd = outcome.dataPackets;
         sCommand.packet = outcome.response;

@@ -6,6 +6,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <ctime>
+#include <optional>
 #include <pump/ActiveAnnunciations.h>
 #include <pump/PumpServiceMessages.h>
 
@@ -94,6 +95,38 @@ public:
     uint8_t onAcknowledge(AnnunciationType type);
 
     /**
+     * @brief Mark an annunciation as snoozed for `annunciation_policy::SNOOZE_SEC`.
+     *
+     * @param type Annunciation type. Ignored if it is not active or already acknowledged.
+     * @param uptimeSec Uptime in seconds.
+     * @return Mask of the characteristics that changed.
+     */
+    uint8_t onSnooze(AnnunciationType type, int64_t uptimeSec);
+
+    /**
+     * @brief Make annunciations pending again whose snooze time is over.
+     *
+     * @param uptimeSec Uptime in seconds.
+     * @return Mask of the characteristics that changed.
+     */
+    uint8_t endSnoozes(int64_t uptimeSec);
+
+    /**
+     * @brief Get when `endSnoozes()` has to run next.
+     *
+     * @return Uptime in seconds, or `std::nullopt` if nothing is snoozed.
+     */
+    std::optional<int64_t> nextSnoozeEnd() const;
+
+    /**
+     * @brief Find an annunciation that is not acknowledged yet.
+     *
+     * @param instanceId Instance ID that the phone received.
+     * @return Annunciation type, or `std::nullopt` if there is none.
+     */
+    std::optional<AnnunciationType> findAnnunciation(uint16_t instanceId) const;
+
+    /**
      * @brief Take over how much of a bolus was delivered.
      *
      * @param update Progress of a bolus or basal dose.
@@ -141,6 +174,8 @@ public:
     /**
      * @brief Encode IDD Annunciation Status (IDS 4.3): the most serious one that is not acknowledged.
      *
+     * @details A snoozed one only comes after all others, so it cannot hide a new alarm.
+     *
      * @return Characteristic value.
      */
     IdsPacket annunciation() const;
@@ -169,9 +204,17 @@ private:
     IdsPacket activeBasalRate(time_t now) const;
     IdsPacket totalDailyInsulin() const;
     IdsPacket deliveredInsulin() const;
+    bool isSnoozed(uint8_t index) const;
     template <typename Update> uint8_t apply(Update update);
 
+    struct Snooze
+    {
+        uint16_t sequence{0U}; ///< Annunciation it belongs to.
+        int64_t untilSec{0};   ///< Uptime; 0 for a free entry.
+    };
+
     ActiveAnnunciations mAnnunciations{};
+    std::array<Snooze, ActiveAnnunciations::MAX_ACTIVE_ANNUNCIATIONS> mSnoozes{};
     TherapyControlState mDeviceTherapyState{TherapyControlState::UNDETERMINED};
     OperationalState mOperationalState{OperationalState::UNDETERMINED};
     uint16_t mStatusChangedFlags{0U};

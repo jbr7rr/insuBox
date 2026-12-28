@@ -3326,3 +3326,26 @@ TEST_F(TherapyRequestTest, resumeFromThePhone_Should_BeRefused_While_SomethingEl
     EXPECT_FALSE(mSnapshot.therapyStopped);
     EXPECT_FALSE(mSnapshot.deliveryReady);
 }
+
+TEST(PumpServiceClassCAudioTest, snooze_Should_SilenceTheAlarmAndKeepTheLockout)
+{
+    // Arrange
+    EventDispatcher disp;
+    testing::NiceMock<MockPumpDevice> dev;
+    InMemoryStorage storage;
+    storeUtcTimeZone(storage);
+    FakeClock clock{1700035200, 100};
+    TestablePumpService svc(disp, dev, storage, clock);
+    svc.init();
+    disp.dispatch(PumpFaultEvent{AnnunciationType::OCCLUSION_DETECTED});
+    svc.flushCommands();
+
+    // Act and assert
+    EXPECT_CALL(dev, stopAudioTone()).Times(1);
+    disp.dispatch(AlarmSnooze{AnnunciationType::OCCLUSION_DETECTED});
+    svc.flushCommands();
+    EXPECT_TRUE(svc.getSafetySupervisor().hasFault(FaultLockoutFlags::OCCLUSION));
+    clock.advance(annunciation_policy::SNOOZE_SEC);
+    EXPECT_CALL(dev, playAudioTone(AudioTone::CRITICAL_ALARM)).Times(1);
+    svc.tickAudio();
+}

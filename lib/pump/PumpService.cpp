@@ -215,6 +215,9 @@ void PumpService::dispatchCommand(const ServiceCommand &cmd)
     case CommandType::ALARM_ACK:
         handleAlarmAcknowledge(cmd.payload.alarmAck);
         break;
+    case CommandType::ALARM_SNOOZE:
+        handleAlarmSnooze(cmd.payload.alarmSnooze);
+        break;
     case CommandType::HMI_AUDIO_REQUEST:
         handleHmiAudioRequest(cmd.payload.hmiAudio);
         break;
@@ -305,6 +308,12 @@ void PumpService::subscribeEvents()
         ServiceCommand cmd{};
         cmd.type = CommandType::ALARM_ACK;
         cmd.payload.alarmAck = ack;
+        enqueueCommand(cmd);
+    }) && ok;
+    ok = mDispatcher.subscribe<AlarmSnooze>([this](const AlarmSnooze &snooze) {
+        ServiceCommand cmd{};
+        cmd.type = CommandType::ALARM_SNOOZE;
+        cmd.payload.alarmSnooze = snooze;
         enqueueCommand(cmd);
     }) && ok;
     ok = mDispatcher.subscribe<HmiAudioRequest>([this](const HmiAudioRequest &req) {
@@ -1678,6 +1687,18 @@ void PumpService::handleAlarmAcknowledge(const AlarmAcknowledge &ack)
         {
             action = mAlarmAudio.onAlarmAcknowledged(ack.annunciation, nowUptime);
         }
+        keepTicker = mAlarmAudio.hasAnyTrackedAlarm();
+    }
+    executeAudioAction(action, keepTicker);
+}
+
+void PumpService::handleAlarmSnooze(const AlarmSnooze &snooze)
+{
+    AlarmAudioAction action{};
+    bool keepTicker = false;
+    {
+        utils::lock_guard lock(mMutex);
+        action = mAlarmAudio.onAlarmSnoozed(snooze.annunciation, mClock.uptimeSeconds());
         keepTicker = mAlarmAudio.hasAnyTrackedAlarm();
     }
     executeAudioAction(action, keepTicker);
