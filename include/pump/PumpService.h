@@ -223,6 +223,7 @@ private:
     void handleStopTherapy(const StopTherapy &request);
     void handleStopTherapySync();
     void handleResumeTherapy(const RequestId &request, uint32_t stopGeneration);
+    void applyTherapyStopLocked();
     void saveTherapyStopLocked();
     void updateUnsavedStopAlarm();
     bool isStopReminderDueLocked();
@@ -301,6 +302,7 @@ private:
     std::atomic<uint32_t> mActiveBolusId{0U};     ///< Delivery ID of the running bolus, 0 for none.
     std::atomic<uint32_t> mCanceledBolusId{0U};   ///< Delivery ID of the last cancelled bolus.
     bool mTherapyStopUnsaved{false};
+    bool mTherapyStopUnlogged{false};
     bool mUnsavedStopAlarm{false}; ///< The alarm for an unsaved stop was handled.
     int64_t mLastStopReminderUptimeSec{-1};
     int64_t mLastBasalUptimeSec{-1};

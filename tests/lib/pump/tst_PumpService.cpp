@@ -2608,7 +2608,49 @@ namespace
             }
         }
 
+        /// Keep a copy of the storage after every write from now on.
+        void recordWrites()
+        {
+            mStorage.setOnWrite([this](const std::string &key) {
+                mWrittenKeys.push_back(key);
+                mPowerCuts.push_back(mStorage);
+            });
+        }
+
+        /// Therapy must stay stopped if the power is cut after any of the recorded writes.
+        void expectStoppedAfterEveryPowerCut()
+        {
+            mStorage.setOnWrite(nullptr);
+            ASSERT_GT(mWrittenKeys.size(), 1U);
+            EXPECT_EQ(mWrittenKeys[0], "stopped");
+            for (InMemoryStorage &storage : mPowerCuts)
+            {
+                storage.setOnWrite(nullptr);
+                DeliveryLedger restarted(storage);
+                (void)restarted.init();
+                EXPECT_TRUE(restarted.isTherapyStopped());
+            }
+        }
+
+        int countStopLogs()
+        {
+            const DeliveryLedger &ledger = mService.getDeliveryLedger();
+            int count = 0;
+            for (size_t i = 0U; i < ledger.getLogCount(); ++i)
+            {
+                LedgerLogEntry entry{};
+                EXPECT_TRUE(ledger.getLogEntry(i, entry));
+                count +=
+                    (entry.type == LedgerEventType::THERAPY_STATE_CHANGED && entry.code == TherapyStateCode::STOPPED)
+                        ? 1
+                        : 0;
+            }
+            return count;
+        }
+
         std::vector<RequestAnswer> mAnswers;
+        std::vector<std::string> mWrittenKeys;
+        std::vector<InMemoryStorage> mPowerCuts;
         PumpTherapySnapshot mSnapshot{};
         uint32_t mDeliveryId{0U};
     };
@@ -2946,31 +2988,54 @@ TEST_F(TherapyRequestTest, stop_Should_BeSavedAgain_After_AStorageReset)
     EXPECT_TRUE(restarted.isTherapyStopped());
 }
 
-TEST_F(TherapyRequestTest, stop_Should_BeTheFirstWrite)
+TEST_F(TherapyRequestTest, stop_Should_BeTheFirstWrite_When_TempBasalIsActive)
 {
-    // Arrange: a power cut after every write
+    // Arrange
     dispatchAndFlush(TempBasalRequest{1.0f, 60U, mClock.now()});
-    std::vector<std::string> keys;
-    std::vector<InMemoryStorage> powerCuts;
-    mStorage.setOnWrite([&](const std::string &key) {
-        keys.push_back(key);
-        powerCuts.push_back(mStorage);
-    });
+    recordWrites();
 
     // Act
     dispatchAndFlush(StopTherapy{});
-    mStorage.setOnWrite(nullptr);
 
     // Assert
-    ASSERT_GT(keys.size(), 1U);
-    EXPECT_EQ(keys[0], "stopped");
-    for (InMemoryStorage &storage : powerCuts)
-    {
-        storage.setOnWrite(nullptr);
-        DeliveryLedger restarted(storage);
-        (void)restarted.init();
-        EXPECT_TRUE(restarted.isTherapyStopped());
-    }
+    expectStoppedAfterEveryPowerCut();
+}
+
+TEST_F(TherapyRequestTest, stop_Should_BeTheFirstWrite_When_ItInterruptsABolus)
+{
+    // Arrange: the device reports the result before the stop is handled
+    (void)startBolus(5.0f);
+    EXPECT_CALL(mMockDevice, onStopBolusRequest()).WillOnce([this]() { finishDelivery(5.0f, 1.0f); });
+    recordWrites();
+
+    // Act
+    dispatchAndFlush(StopTherapy{});
+
+    // Assert: the bolus and the stop are both recorded
+    expectStoppedAfterEveryPowerCut();
+    EXPECT_FLOAT_EQ(mService.getDeliveryLedger().getDeliveredTotals().bolusUnits, 1.0f);
+    EXPECT_EQ(countStopLogs(), 1);
+}
+
+TEST_F(TherapyRequestTest, stop_Should_BeTheFirstWrite_When_TheBolusHasNotStarted)
+{
+    // Arrange
+    mDispatcher.subscribe<RequestAnswer>([this](const RequestAnswer &answer) {
+        if (answer.kind == RequestKind::BOLUS)
+        {
+            recordWrites();
+            mDispatcher.dispatch(StopTherapy{});
+        }
+    });
+    EXPECT_CALL(mMockDevice, onStopBolusRequest()).Times(1);
+
+    // Act
+    dispatchAndFlush(BolusRequest{2.0f, mClock.now(), PHONE_REQUEST});
+    mService.flushCommands(); // The stop came in while the bolus was handled
+
+    // Assert
+    expectStoppedAfterEveryPowerCut();
+    EXPECT_EQ(countStopLogs(), 1);
 }
 
 TEST_F(TherapyRequestTest, unsavedStopAlarm_Should_StayUntilTheStopIsSaved)

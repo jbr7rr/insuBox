@@ -693,7 +693,7 @@ void PumpService::syncPendingSafetyStateLocked()
     }
     if (mStopTherapyPending.load(std::memory_order_acquire))
     {
-        mSafetySupervisor.setTherapyStopped(true);
+        applyTherapyStopLocked();
     }
 }
 
@@ -883,15 +883,13 @@ void PumpService::handleStopTherapySync()
             return;
         }
         const time_t now = mClock.now();
-        mSafetySupervisor.setTherapyStopped(true);
-        const bool isNewStop = !mLedger.isTherapyStopSaved();
-        mTherapyStopUnsaved = isNewStop;
-        saveTherapyStopLocked(); // Before all other writes, so a power cut cannot lose the stop
+        applyTherapyStopLocked();
         tbrCanceled = cancelTbrLocked(now);
         mBasalScheduler.resetAnchor();
         mLastStopReminderUptimeSec = mClock.uptimeSeconds();
-        if (isNewStop)
+        if (mTherapyStopUnlogged)
         {
+            mTherapyStopUnlogged = false;
             (void)mLedger.appendLog(LedgerEventType::THERAPY_STATE_CHANGED, 0.0f, TherapyStateCode::STOPPED,
                                     (now > 0) ? now : 0);
             logEffectiveBasalRateIfChangedLocked(now);
@@ -903,6 +901,15 @@ void PumpService::handleStopTherapySync()
     }
     updateUnsavedStopAlarm();
     publishTherapySnapshot();
+}
+
+void PumpService::applyTherapyStopLocked()
+{
+    // Before all other writes, so a power cut cannot lose the stop
+    mSafetySupervisor.setTherapyStopped(true);
+    mTherapyStopUnsaved = !mLedger.isTherapyStopSaved();
+    mTherapyStopUnlogged = mTherapyStopUnlogged || mTherapyStopUnsaved;
+    saveTherapyStopLocked();
 }
 
 void PumpService::saveTherapyStopLocked()
@@ -2171,6 +2178,7 @@ void PumpService::bolusProgressUpdate(const BolusProgressUpdate &update)
     bool storageError = false;
     {
         utils::lock_guard lock(mMutex);
+        syncPendingSafetyStateLocked(); // Saves a stop before the result of the delivery that it ended
         const time_t effectiveTs = (update.deliveredTimestamp > 0) ? update.deliveredTimestamp : mClock.now();
         clockSync = syncPumpClockLocked(effectiveTs);
         if (mLedger.hasPendingReconciliation())
