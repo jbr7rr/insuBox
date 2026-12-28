@@ -1,3 +1,4 @@
+#include "DeviceIdentity.h"
 #include <ble/BLEComm.h>
 #include <ble/BlePairingPolicy.h>
 
@@ -410,6 +411,10 @@ void BLEComm::init(EventDispatcher *dispatcher)
     if (IS_ENABLED(CONFIG_SETTINGS))
     {
         settings_load();
+    }
+    if (device_identity::publish() != 0)
+    {
+        LOG_ERR("The phone cannot read this pump's serial number");
     }
     LOG_DBG("Bluetooth initialized");
 

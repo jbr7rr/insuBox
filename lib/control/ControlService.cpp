@@ -1,8 +1,10 @@
 
+#include "bt_bas/bt_bas.h"
 #include "bt_cts/bt_cts.h"
 #include <control/ControlService.h>
 #include <control/IdsEnums.h>
-#include <pump/PumpService.h>
+#include <power/PowerServiceMessages.h>
+#include <pump/PumpServiceMessages.h>
 
 #define LOG_LEVEL LOG_LEVEL_DBG
 #include <zephyr/logging/log.h>
@@ -16,11 +18,21 @@ ControlService::ControlService(EventDispatcher &dispatcher, IInsulinDeliveryDevi
 {
     LOG_DBG("ControlService constructor");
 
-    const bool subStatus = mDispatcher.subscribe<PumpStatus>(
-        [this](const PumpStatus &status) { this->mInsulinDeliveryDevice.onIddStatusUpdated(status); });
-    if (!subStatus)
+    bool ok = mDispatcher.subscribe<PumpStatus>(
+        [this](const PumpStatus &status) { mInsulinDeliveryDevice.onIddStatusUpdated(status); });
+    ok = mDispatcher.subscribe<PumpTherapySnapshot>([this](const PumpTherapySnapshot &snapshot) {
+        mInsulinDeliveryDevice.onTherapySnapshot(snapshot);
+    }) && ok;
+    ok = mDispatcher.subscribe<PumpAnnunciationStatus>([this](const PumpAnnunciationStatus &status) {
+        mInsulinDeliveryDevice.onIddAnnunciationStatusUpdated(status.annunciation, status.cancel);
+    }) && ok;
+    ok = mDispatcher.subscribe<AlarmAcknowledge>([this](const AlarmAcknowledge &ack) {
+        mInsulinDeliveryDevice.onAlarmAcknowledged(ack.annunciation);
+    }) && ok;
+    ok = mDispatcher.subscribe<BatteryStatus>([](const BatteryStatus &status) { bt_bas::update(status); }) && ok;
+    if (!ok)
     {
-        LOG_ERR("ControlService failed to subscribe to PumpStatus");
+        LOG_ERR("ControlService failed to subscribe to all events");
     }
 }
 

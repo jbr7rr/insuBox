@@ -1,0 +1,154 @@
+#ifndef IDS_READ_MODEL_H
+#define IDS_READ_MODEL_H
+
+#include <array>
+#include <control/IdsEnums.h>
+#include <cstddef>
+#include <cstdint>
+#include <ctime>
+#include <pump/ActiveAnnunciations.h>
+#include <pump/PumpServiceMessages.h>
+
+/**
+ * @brief An encoded characteristic value. Every IDS value fits in the default MTU.
+ */
+struct IdsPacket
+{
+    static constexpr size_t MAX_LENGTH = 20U;
+
+    std::array<uint8_t, MAX_LENGTH> data{};
+    size_t length{0U};
+
+    /**
+     * @brief Append one byte. Ignored when the packet is full.
+     *
+     * @param value Byte to append.
+     */
+    void add8(uint8_t value);
+
+    /**
+     * @brief Append a 16-bit value, least significant byte first. Ignored when it does not fit.
+     *
+     * @param value Value to append.
+     */
+    void add16(uint16_t value);
+
+    /**
+     * @brief Compare length and contents.
+     *
+     * @param other Packet to compare with.
+     * @return True if both hold the same bytes.
+     */
+    bool operator==(const IdsPacket &other) const;
+};
+
+/**
+ * @brief What a phone can read over IDS, built from pump events. No Bluetooth calls and no locking.
+ */
+class IdsReadModel
+{
+public:
+    /// Characteristics whose value changed, as a bit mask.
+    static constexpr uint8_t STATUS = BIT(0);
+    static constexpr uint8_t STATUS_CHANGED = BIT(1);
+    static constexpr uint8_t ANNUNCIATION = BIT(2);
+
+    /**
+     * @brief Take over the state reported by the pump device.
+     *
+     * @param status Pump status; absent fields keep their value.
+     * @return Mask of the characteristics that changed.
+     */
+    uint8_t onPumpStatus(const PumpStatus &status);
+
+    /**
+     * @brief Take over the therapy state, including anything that blocks delivery.
+     *
+     * @param snapshot Therapy snapshot.
+     * @return Mask of the characteristics that changed.
+     */
+    uint8_t onTherapySnapshot(const PumpTherapySnapshot &snapshot);
+
+    /**
+     * @brief Record or clear an annunciation.
+     *
+     * @param type Annunciation type.
+     * @param cancel True when its cause is gone.
+     * @return Mask of the characteristics that changed.
+     */
+    uint8_t onAnnunciation(AnnunciationType type, bool cancel);
+
+    /**
+     * @brief Mark an annunciation as acknowledged, on the pump or by a phone.
+     *
+     * @param type Annunciation type.
+     * @return Mask of the characteristics that changed.
+     */
+    uint8_t onAcknowledge(AnnunciationType type);
+
+    /**
+     * @brief Set the instance ID of the first annunciation since boot, so IDs are not reused after a restart.
+     *
+     * @param firstId Instance ID.
+     */
+    void setFirstAnnunciationId(uint16_t firstId);
+
+    /**
+     * @brief Count the instance IDs used since boot.
+     *
+     * @return Number of annunciations raised.
+     */
+    uint16_t annunciationIdsUsed() const;
+
+    /**
+     * @brief Encode IDD Status (IDS 4.2).
+     *
+     * @return Characteristic value.
+     */
+    IdsPacket status() const;
+
+    /**
+     * @brief Encode IDD Status Changed (IDS 4.1).
+     *
+     * @return Characteristic value.
+     */
+    IdsPacket statusChanged() const;
+
+    /**
+     * @brief Encode IDD Annunciation Status (IDS 4.3): the most serious one that is not acknowledged.
+     *
+     * @return Characteristic value.
+     */
+    IdsPacket annunciation() const;
+
+    /**
+     * @brief Encode IDD Features (IDS 4.4).
+     *
+     * @return Characteristic value.
+     */
+    static IdsPacket features();
+
+    /**
+     * @brief Run an IDD Status Reader Control Point procedure (IDS 3.6).
+     *
+     * @param request Bytes written by the phone; at least an op code.
+     * @param length Number of bytes in @p request.
+     * @param now Wall-clock time in seconds, for the remaining TBR time.
+     * @return Response to indicate. Empty if @p request holds no op code.
+     */
+    IdsPacket handleStatusReader(const uint8_t *request, size_t length, time_t now);
+
+private:
+    TherapyControlState therapyState() const;
+    bool isDeliveryBlocked() const;
+    IdsPacket activeBasalRate(time_t now) const;
+    template <typename Update> uint8_t apply(Update update);
+
+    ActiveAnnunciations mAnnunciations{};
+    TherapyControlState mDeviceTherapyState{TherapyControlState::UNDETERMINED};
+    OperationalState mOperationalState{OperationalState::UNDETERMINED};
+    uint16_t mStatusChangedFlags{0U};
+    uint16_t mFirstAnnunciationId{0U};
+};
+
+#endif // IDS_READ_MODEL_H

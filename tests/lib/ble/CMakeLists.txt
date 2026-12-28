@@ -7,8 +7,11 @@ project(tst)
 
 set(SOURCES
     src/main.cpp
+    ../../../lib/ble/DeviceIdentity.cpp
     tst_BlePairingPolicy.cpp
+    tst_DeviceIdentity.cpp
 )
 
+target_include_directories(app PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../../../lib/ble)
 target_sources(app PRIVATE ${SOURCES})
 target_link_libraries(app PUBLIC gtest_main gmock_main)

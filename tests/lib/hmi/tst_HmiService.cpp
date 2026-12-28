@@ -591,6 +591,21 @@ TEST_F(HmiServiceTest, usbAbortOrdering_Should_ClearAfterAckAndUnplugWithoutClea
     EXPECT_TRUE(mHmiService.getState().highestUnacknowledgedAlarm().has_value());
 }
 
+TEST_F(HmiServiceTest, alarmAcknowledge_Should_CloseAlarm_When_ItComesFromThePhone)
+{
+    // Arrange
+    mEventDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::OCCLUSION_DETECTED, false});
+    ASSERT_TRUE(mHmiService.getState().highestUnacknowledgedAlarm().has_value());
+
+    // Act
+    mEventDispatcher.dispatch(AlarmAcknowledge{AnnunciationType::OCCLUSION_DETECTED});
+    mHmiService.flushWork();
+
+    // Assert: the popup goes, the alarm stays listed because its cause is still there
+    EXPECT_FALSE(mHmiService.getState().highestUnacknowledgedAlarm().has_value());
+    EXPECT_TRUE(mHmiService.getState().hasAnnunciation(AnnunciationType::OCCLUSION_DETECTED));
+}
+
 TEST_F(HmiServiceTest, recoveryAndChimeCallbacks_Should_DispatchClassCEvents)
 {
     // Arrange

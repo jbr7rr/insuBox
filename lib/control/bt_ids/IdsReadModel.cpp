@@ -1,0 +1,267 @@
+#include "IdsReadModel.h"
+
+#include <algorithm>
+#include <utils/sfloat.h>
+#include <zephyr/sys/byteorder.h>
+
+namespace
+{
+    constexpr uint16_t SFLOAT_NAN = 0x07FF;
+    constexpr uint16_t VALID_STATUS_FLAGS = 0x00FF;
+    constexpr uint8_t RESERVOIR_ATTACHED = BIT(0);
+    constexpr uint8_t ANNUNCIATION_PRESENT = BIT(0);
+    constexpr uint8_t TBR_PRESENT = BIT(0);
+    constexpr uint8_t BASAL_PROFILE_NUMBER = 1U; // The pump has one basal profile.
+    constexpr float INSULIN_CONCENTRATION = 100.0f;
+    constexpr size_t OP_CODE_LENGTH = sizeof(uint16_t);
+    constexpr time_t SECONDS_PER_MINUTE = 60;
+
+    struct BasalState
+    {
+        bool running;
+        float scheduledRateUph;
+        float effectiveRateUph;
+        TempBasalRate tbr;
+    };
+
+    bool isSameBasal(const BasalState &a, const BasalState &b)
+    {
+        return a.running == b.running && a.scheduledRateUph == b.scheduledRateUph &&
+               a.effectiveRateUph == b.effectiveRateUph && a.tbr.active == b.tbr.active &&
+               a.tbr.startTimestamp == b.tbr.startTimestamp && a.tbr.endTimestamp == b.tbr.endTimestamp;
+    }
+
+    uint16_t minutesRoundedUp(time_t seconds)
+    {
+        const time_t minutes = (std::max<time_t>(seconds, 0) + SECONDS_PER_MINUTE - 1) / SECONDS_PER_MINUTE;
+        return static_cast<uint16_t>(std::min<time_t>(minutes, UINT16_MAX));
+    }
+
+    IdsPacket responseCode(uint16_t requestOpCode, StatusReaderResponse result)
+    {
+        IdsPacket packet{};
+        packet.add16(static_cast<uint16_t>(StatusReaderOpCode::RESPONSE_CODE));
+        packet.add16(requestOpCode);
+        packet.add8(static_cast<uint8_t>(result));
+        return packet;
+    }
+} // namespace
+
+void IdsPacket::add8(uint8_t value)
+{
+    if (length < data.size())
+    {
+        data[length] = value;
+        ++length;
+    }
+}
+
+void IdsPacket::add16(uint16_t value)
+{
+    if (length + sizeof(value) <= data.size())
+    {
+        sys_put_le16(value, &data[length]);
+        length += sizeof(value);
+    }
+}
+
+bool IdsPacket::operator==(const IdsPacket &other) const
+{
+    return length == other.length && data == other.data;
+}
+
+template <typename Update> uint8_t IdsReadModel::apply(Update update)
+{
+    const auto basal = [this]() {
+        const PumpTherapySnapshot &pump = mAnnunciations.pump;
+        return BasalState{therapyState() == TherapyControlState::RUN, pump.scheduledBasalRateUph,
+                          pump.effectiveBasalRateUph, pump.activeTbr};
+    };
+    const IdsPacket oldStatus = status();
+    const IdsPacket oldAnnunciation = annunciation();
+    const BasalState oldBasal = basal();
+    const TherapyControlState oldTherapy = therapyState();
+    const OperationalState oldOperational = mOperationalState;
+
+    update();
+
+    const IdsPacket newStatus = status();
+    uint16_t flags = 0U;
+    const auto setIf = [&flags](bool changed, StatusChangedFlags flag) {
+        flags |= changed ? static_cast<uint16_t>(flag) : 0U;
+    };
+    setIf(therapyState() != oldTherapy, StatusChangedFlags::THERAPY_CONTROL_STATE_CHANGED);
+    setIf(mOperationalState != oldOperational, StatusChangedFlags::OPERATIONAL_STATE_CHANGED);
+    // Everything after the two states belongs to the reservoir.
+    setIf(!std::equal(newStatus.data.begin() + 2, newStatus.data.end(), oldStatus.data.begin() + 2),
+          StatusChangedFlags::RESERVOIR_CHANGED);
+    const bool annunciationChanged = !(annunciation() == oldAnnunciation);
+    setIf(annunciationChanged, StatusChangedFlags::ANNUNCIATION_CHANGED);
+    setIf(!isSameBasal(basal(), oldBasal), StatusChangedFlags::ACTIVE_BASAL_RATE_CHANGED);
+
+    // Tell the phone about every change, also when its flag was still set from the previous one.
+    mStatusChangedFlags |= flags;
+    uint8_t changed = (flags != 0U) ? STATUS_CHANGED : 0U;
+    changed |= (newStatus == oldStatus) ? 0U : STATUS;
+    changed |= annunciationChanged ? ANNUNCIATION : 0U;
+    return changed;
+}
+
+uint8_t IdsReadModel::onPumpStatus(const PumpStatus &status)
+{
+    return apply([this, &status]() {
+        mDeviceTherapyState = status.therapyControlState.value_or(mDeviceTherapyState);
+        mOperationalState = status.operationalState.value_or(mOperationalState);
+    });
+}
+
+uint8_t IdsReadModel::onTherapySnapshot(const PumpTherapySnapshot &snapshot)
+{
+    return apply([this, &snapshot]() {
+        mAnnunciations.hasPumpState = true;
+        mAnnunciations.pump = snapshot;
+        mAnnunciations.reconcilePumpState();
+    });
+}
+
+uint8_t IdsReadModel::onAnnunciation(AnnunciationType type, bool cancel)
+{
+    return apply([this, type, cancel]() { mAnnunciations.updateAnnunciation(type, cancel); });
+}
+
+uint8_t IdsReadModel::onAcknowledge(AnnunciationType type)
+{
+    return apply([this, type]() { (void)mAnnunciations.acknowledgeAnnunciation(type); });
+}
+
+void IdsReadModel::setFirstAnnunciationId(uint16_t firstId)
+{
+    mFirstAnnunciationId = firstId;
+}
+
+uint16_t IdsReadModel::annunciationIdsUsed() const
+{
+    return mAnnunciations.nextAnnunciationSequence;
+}
+
+bool IdsReadModel::isDeliveryBlocked() const
+{
+    const PumpTherapySnapshot &pump = mAnnunciations.pump;
+    return pump.faultLockout || pump.clockJumpLatched || pump.usbConnected || !pump.calibrated ||
+           !pump.reservoirAttached || !pump.primed;
+}
+
+TherapyControlState IdsReadModel::therapyState() const
+{
+    if (!mAnnunciations.hasPumpState)
+    {
+        return TherapyControlState::UNDETERMINED;
+    }
+    // Stop, not Pause: a paused pump delivers the missed insulin afterwards (IDS 4.2.1.1).
+    return isDeliveryBlocked() ? TherapyControlState::STOP : mDeviceTherapyState;
+}
+
+IdsPacket IdsReadModel::status() const
+{
+    const PumpTherapySnapshot &pump = mAnnunciations.pump;
+    const bool levelKnown = pump.reservoirAttached && pump.reservoirLevelKnown;
+    IdsPacket packet{};
+    packet.add8(static_cast<uint8_t>(therapyState()));
+    packet.add8(static_cast<uint8_t>(mOperationalState));
+    packet.add16(levelKnown ? SFloat(pump.reservoirLevelUnits).value() : SFLOAT_NAN);
+    packet.add8(pump.reservoirAttached ? RESERVOIR_ATTACHED : 0U);
+    return packet;
+}
+
+IdsPacket IdsReadModel::statusChanged() const
+{
+    IdsPacket packet{};
+    packet.add16(mStatusChangedFlags);
+    return packet;
+}
+
+IdsPacket IdsReadModel::annunciation() const
+{
+    IdsPacket packet{};
+    const auto index = mAnnunciations.highestUnacknowledgedIndex();
+    if (!index.has_value())
+    {
+        packet.add8(0U);
+        return packet;
+    }
+    packet.add8(ANNUNCIATION_PRESENT);
+    packet.add16(static_cast<uint16_t>(mFirstAnnunciationId + mAnnunciations.annunciationSequence[*index]));
+    packet.add16(static_cast<uint16_t>(mAnnunciations.activeAnnunciations[*index]));
+    packet.add8(static_cast<uint8_t>(AnnunciationStatus::PENDING));
+    return packet;
+}
+
+IdsPacket IdsReadModel::features()
+{
+    constexpr uint32_t FLAGS =
+        static_cast<uint32_t>(IddFeatureFlags::BASAL_RATE) | static_cast<uint32_t>(IddFeatureFlags::TBR_ABSOLUTE);
+    IdsPacket packet{};
+    packet.add16(0xFFFF); // No E2E-Protection: fixed CRC and counter (IDS 3.5.1.1).
+    packet.add8(0U);
+    packet.add16(SFloat(INSULIN_CONCENTRATION).value());
+    packet.add16(static_cast<uint16_t>(FLAGS & 0xFFFFU));
+    packet.add8(static_cast<uint8_t>(FLAGS >> 16U));
+    return packet;
+}
+
+IdsPacket IdsReadModel::handleStatusReader(const uint8_t *request, size_t length, time_t now)
+{
+    if (request == nullptr || length < OP_CODE_LENGTH)
+    {
+        return {};
+    }
+    const uint16_t opCode = sys_get_le16(request);
+    const size_t operandLength = length - OP_CODE_LENGTH;
+    switch (static_cast<StatusReaderOpCode>(opCode))
+    {
+    case StatusReaderOpCode::RESET_STATUS: {
+        const uint16_t flags = (operandLength == sizeof(uint16_t)) ? sys_get_le16(&request[OP_CODE_LENGTH]) : 0U;
+        if (operandLength != sizeof(uint16_t) || (flags & ~VALID_STATUS_FLAGS) != 0U)
+        {
+            return responseCode(opCode, StatusReaderResponse::INVALID_OPERAND);
+        }
+        mStatusChangedFlags &= static_cast<uint16_t>(~flags);
+        return responseCode(opCode, StatusReaderResponse::SUCCESS);
+    }
+    case StatusReaderOpCode::GET_ACTIVE_BASAL_RATE:
+        return (operandLength == 0U) ? activeBasalRate(now)
+                                     : responseCode(opCode, StatusReaderResponse::INVALID_OPERAND);
+    case StatusReaderOpCode::GET_TOTAL_DAILY_INSULIN:
+        // The pump does not keep daily totals yet. An error is safer than a total that is too low.
+        return responseCode(opCode, (operandLength == 0U) ? StatusReaderResponse::PROCEDURE_NOT_COMPLETED
+                                                          : StatusReaderResponse::INVALID_OPERAND);
+    default:
+        return responseCode(opCode, StatusReaderResponse::OP_CODE_NOT_SUPPORTED);
+    }
+}
+
+IdsPacket IdsReadModel::activeBasalRate(time_t now) const
+{
+    if (therapyState() != TherapyControlState::RUN)
+    {
+        return responseCode(static_cast<uint16_t>(StatusReaderOpCode::GET_ACTIVE_BASAL_RATE),
+                            StatusReaderResponse::PROCEDURE_NOT_APPLICABLE);
+    }
+    const PumpTherapySnapshot &pump = mAnnunciations.pump;
+    const TempBasalRate &tbr = pump.activeTbr;
+    const bool tbrRunning = tbr.active && tbr.endTimestamp > now;
+
+    IdsPacket packet{};
+    packet.add16(static_cast<uint16_t>(StatusReaderOpCode::GET_ACTIVE_BASAL_RATE_RESPONSE));
+    packet.add8(tbrRunning ? TBR_PRESENT : 0U);
+    packet.add8(BASAL_PROFILE_NUMBER);
+    packet.add16(SFloat(pump.scheduledBasalRateUph).value());
+    if (tbrRunning)
+    {
+        packet.add8(static_cast<uint8_t>(TbrType::ABSOLUTE));
+        packet.add16(SFloat(pump.effectiveBasalRateUph).value()); // After the safety limits.
+        packet.add16(minutesRoundedUp(tbr.endTimestamp - tbr.startTimestamp));
+        packet.add16(minutesRoundedUp(tbr.endTimestamp - now));
+    }
+    return packet;
+}

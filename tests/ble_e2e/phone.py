@@ -12,7 +12,17 @@ from bumble.keys import MemoryKeyStore
 from bumble.pairing import PairingConfig, PairingDelegate
 from bumble.transport import open_transport
 
+IDD_STATUS_CHANGED = UUID.from_16_bits(0x2B20)
 IDD_STATUS = UUID.from_16_bits(0x2B21)
+IDD_ANNUNCIATION = UUID.from_16_bits(0x2B22)
+IDD_FEATURES = UUID.from_16_bits(0x2B23)
+IDD_STATUS_READER = UUID.from_16_bits(0x2B24)
+BATTERY_LEVEL = UUID.from_16_bits(0x2A19)
+SERIAL_NUMBER = UUID.from_16_bits(0x2A25)
+FIRMWARE_REVISION = UUID.from_16_bits(0x2A26)
+MANUFACTURER_NAME = UUID.from_16_bits(0x2A29)
+MODEL_NUMBER = UUID.from_16_bits(0x2A24)
+SYSTEM_ID = UUID.from_16_bits(0x2A23)
 CURRENT_TIME = UUID.from_16_bits(0x2A2B)
 
 
@@ -174,6 +184,13 @@ class Phone:
 
     async def read(self, uuid):
         return bytes(await asyncio.wait_for((await self.characteristic(uuid)).read_value(), 5))
+
+    async def subscribe(self, uuid):
+        """Switch on indications or notifications. Returns the characteristic and a queue with the values."""
+        characteristic = await self.characteristic(uuid)
+        values = asyncio.Queue()
+        await asyncio.wait_for(characteristic.subscribe(values.put_nowait), 5)
+        return characteristic, values
 
     async def write(self, uuid, value):
         characteristic = await self.characteristic(uuid)

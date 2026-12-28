@@ -9,10 +9,15 @@ set(SOURCES
     src/main.cpp
     ../../../lib/control/bt_cts/CurrentTimeCodec.cpp
     ../../../lib/control/bt_cts/CurrentTimeWriter.cpp
+    ../../../lib/control/bt_ids/IdsReadModel.cpp
     tst_CurrentTimeCodec.cpp
     tst_CurrentTimeWriter.cpp
+    tst_IdsReadModel.cpp
 )
 
-target_include_directories(app PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../../../lib/control/bt_cts)
+target_include_directories(app PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../../lib/control/bt_cts
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../../lib/control/bt_ids
+)
 target_sources(app PRIVATE ${SOURCES})
 target_link_libraries(app PUBLIC gtest_main gmock_main)

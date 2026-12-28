@@ -53,6 +53,15 @@ Implements the [Bluetooth Insulin Delivery Service 1.0.1](https://www.bluetooth.
   - **IDD Record Access Control Point (RACP)**
   - **IDD History Data**
 
+### Status (available now)
+
+- **IDD Status:** Therapy Control State is `Stop` whenever something blocks delivery (fault, clock change, USB, not calibrated, no reservoir, not primed). `Pause` is never used. An unknown reservoir level is sent as `NaN`.
+- **IDD Status Changed:** a flag stays set until the phone resets it with Reset Status.
+- **IDD Annunciation Status:** the most serious alarm that is not acknowledged. Acknowledging on the pump or the phone counts for both, and never lifts a delivery block. An Annunciation Instance ID is not reused after a restart.
+- **IDD Features:** basal rate and absolute TBR. No E2E protection.
+- **IDD Status Reader Control Point:** Reset Status and Get Active Basal Rate Delivery. Get Delivered Insulin answers `Procedure not completed` until daily totals exist. Everything else answers `Op Code not supported`.
+- The phone reads the status after it reconnects. Changes it missed are not indicated again.
+
 ---
 
 ## 3. Device Information Service (DIS)
@@ -61,7 +70,10 @@ Implements [Device Information Service 1.1](https://www.bluetooth.com/specificat
 - Manufacturer Name String
 - Model Number String
 - Firmware / Software Revision String
-- Serial Number String
+- Serial Number String (`IB-` and the chip ID)
+- System ID (from the chip ID, with a locally administered OUI)
+
+Readable without pairing, which is only possible while the pairing window is open.
 
 ---
 
@@ -78,6 +90,9 @@ Implements [Current Time Service 1.1](https://www.bluetooth.com/specifications/s
 ## 5. Battery Service (BAS)
 
 Implements the standard [Bluetooth Battery Service](https://www.bluetooth.com/specifications/specs/battery-service/) reporting battery state-of-charge percentage derived from `PowerService`.
+
+- Reading and notifications require the authenticated bond, as the Insulin Delivery Profile (6.1) recommends.
+- Changes are notified, also after a reconnect. Reading fails while the battery is not measured.
 
 ---
 

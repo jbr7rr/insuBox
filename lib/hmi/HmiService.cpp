@@ -242,6 +242,15 @@ void HmiService::subscribeEvents()
         k_work_submit_to_queue(&mWorkQueue, &mStateUpdateTask.work);
     }) && ok;
 
+    // From this screen or from the phone: either way the popup closes.
+    ok = mDispatcher.subscribe<AlarmAcknowledge>([this](const AlarmAcknowledge &ack) {
+        {
+            utils::lock_guard lock(mStateMutex);
+            (void)mState.acknowledgeAnnunciation(ack.annunciation);
+        }
+        k_work_submit_to_queue(&mWorkQueue, &mStateUpdateTask.work);
+    }) && ok;
+
     ok = mDispatcher.subscribe<SafetyRejectionEvent>([this](const SafetyRejectionEvent &rejection) {
         {
             utils::lock_guard lock(mStateMutex);
@@ -411,16 +420,7 @@ void HmiService::clearHardwareFaultRequest()
 
 void HmiService::acknowledgeAlarm(AnnunciationType type)
 {
-    bool updated = false;
-    {
-        utils::lock_guard lock(mStateMutex);
-        updated = mState.acknowledgeAnnunciation(type);
-    }
     mDispatcher.dispatch<AlarmAcknowledge>({type});
-    if (updated)
-    {
-        k_work_submit_to_queue(&mWorkQueue, &mStateUpdateTask.work);
-    }
 }
 
 void HmiService::playChime(AudioTone tone)

@@ -7,7 +7,7 @@ A test phone ([Bumble](https://google.github.io/bumble/)) pairs with the real fi
 | Virtual | `native_sim` build | Simulated controller | CI and locally |
 | Hardware | InsuBox v0.2 | Devkit running Zephyr's `hci_uart` | Bench |
 
-Tests marked `two_phones` need a second Bluetooth adapter on hardware: give `--phone-hci` twice. Tests marked `hardware_only` need something `native_sim` cannot do, such as setting the clock.
+Tests marked `two_phones` need a second Bluetooth adapter on hardware: give `--phone-hci` twice. Tests marked `hardware_only` need something `native_sim` cannot do, such as setting the clock. Tests marked `virtual_only` need the simulated pump or battery and never run on hardware.
 
 > `e2e.conf` shortens the pairing timeouts and enables the shell. Never use this build on a worn pump.
 

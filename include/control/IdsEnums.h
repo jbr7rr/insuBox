@@ -19,8 +19,38 @@ enum class OperationalState : uint8_t
     STANDBY = 0x3C,
     PREPARING = 0x55,
     PRIMING = 0X5A,
-    WAITING = 0x56,
+    WAITING = 0x66,
     READY = 0x96
+};
+
+enum class IddFeatureFlags : uint32_t
+{
+    BASAL_RATE = BIT(1),
+    TBR_ABSOLUTE = BIT(2)
+};
+
+enum class StatusReaderOpCode : uint16_t
+{
+    RESPONSE_CODE = 0x0303,
+    RESET_STATUS = 0x030C,
+    GET_ACTIVE_BOLUS_IDS = 0x0330,
+    GET_ACTIVE_BASAL_RATE = 0x0365,
+    GET_ACTIVE_BASAL_RATE_RESPONSE = 0x036A,
+    GET_TOTAL_DAILY_INSULIN = 0x0395
+};
+
+enum class StatusReaderResponse : uint8_t
+{
+    SUCCESS = 0x0F,
+    OP_CODE_NOT_SUPPORTED = 0x70,
+    INVALID_OPERAND = 0x71,
+    PROCEDURE_NOT_COMPLETED = 0x72,
+    PROCEDURE_NOT_APPLICABLE = 0x74
+};
+
+enum class TbrType : uint8_t
+{
+    ABSOLUTE = 0x33
 };
 
 enum class StatusChangedFlags : uint8_t

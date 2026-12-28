@@ -20,6 +20,7 @@ set(SOURCES
     tst_BasalScheduler.cpp
     tst_AlarmAudioManager.cpp
     tst_PumpService.cpp
+    tst_ActiveAnnunciations.cpp
 )
 
 target_include_directories(app PRIVATE

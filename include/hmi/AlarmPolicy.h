@@ -2,6 +2,7 @@
 #define HMI_ALARM_POLICY_H
 
 #include <cstdint>
+#include <pump/AnnunciationPolicy.h>
 #include <pump/PumpServiceMessages.h>
 
 /**
@@ -46,53 +47,55 @@ namespace hmi_policy
      */
     constexpr AlarmMetadata getAlarmMetadata(AnnunciationType type)
     {
+        const uint8_t priority = annunciation_policy::priority(type);
+        const bool clears = annunciation_policy::clearsOnAcknowledge(type);
         switch (type)
         {
         case AnnunciationType::OCCLUSION_DETECTED:
-            return {type, AlarmSeverity::CRITICAL, 100U, "Occlusion", "Check tubing & site"};
+            return {type, AlarmSeverity::CRITICAL, priority, "Occlusion", "Check tubing & site", clears};
         case AnnunciationType::MECHANICAL_ISSUE:
-            return {type, AlarmSeverity::CRITICAL, 95U, "Motor Fault", "Check plunger & drive"};
+            return {type, AlarmSeverity::CRITICAL, priority, "Motor Fault", "Check plunger & drive", clears};
         case AnnunciationType::SYSTEM_ISSUE:
-            return {type, AlarmSeverity::CRITICAL, 92U, "System Fault", "Check Alarms menu"};
+            return {type, AlarmSeverity::CRITICAL, priority, "System Fault", "Check Alarms menu", clears};
         case AnnunciationType::RESERVOIR_EMPTY:
-            return {type, AlarmSeverity::CRITICAL, 90U, "Reservoir Empty", "Replace reservoir"};
+            return {type, AlarmSeverity::CRITICAL, priority, "Reservoir Empty", "Replace reservoir", clears};
         case AnnunciationType::BATTERY_EMPTY:
-            return {type, AlarmSeverity::CRITICAL, 88U, "Battery Empty", "Charge immediately"};
+            return {type, AlarmSeverity::CRITICAL, priority, "Battery Empty", "Charge immediately", clears};
         case AnnunciationType::RESERVOIR_ISSUE:
-            return {type, AlarmSeverity::CRITICAL, 85U, "Reservoir Issue", "Reattach reservoir"};
+            return {type, AlarmSeverity::CRITICAL, priority, "Reservoir Issue", "Reattach reservoir", clears};
         case AnnunciationType::INFUSION_SET_DETACHED:
-            return {type, AlarmSeverity::CRITICAL, 84U, "Set Detached", "Check infusion set"};
+            return {type, AlarmSeverity::CRITICAL, priority, "Set Detached", "Check infusion set", clears};
         case AnnunciationType::INFUSION_SET_INCOMPLETE:
-            return {type, AlarmSeverity::WARNING, 70U, "Set Incomplete", "Complete prime flow"};
+            return {type, AlarmSeverity::WARNING, priority, "Set Incomplete", "Complete prime flow", clears};
         case AnnunciationType::PRIMING_ISSUE:
-            return {type, AlarmSeverity::WARNING, 68U, "Prime Issue", "Retry priming"};
+            return {type, AlarmSeverity::WARNING, priority, "Prime Issue", "Retry priming", clears};
         case AnnunciationType::DATE_TIME_ISSUE:
-            return {type, AlarmSeverity::WARNING, 65U, "Clock Jump", "Ack in Alarms menu"};
+            return {type, AlarmSeverity::WARNING, priority, "Clock Jump", "Ack in Alarms menu", clears};
         case AnnunciationType::MAX_DELIVERY:
-            return {type, AlarmSeverity::WARNING, 60U, "Max Delivery", "Hourly limit reached", true};
+            return {type, AlarmSeverity::WARNING, priority, "Max Delivery", "Hourly limit reached", clears};
         case AnnunciationType::RESERVOIR_LOW:
-            return {type, AlarmSeverity::WARNING, 55U, "Reservoir Low", "Prepare new cartridge"};
+            return {type, AlarmSeverity::WARNING, priority, "Reservoir Low", "Prepare new cartridge", clears};
         case AnnunciationType::BATTERY_LOW:
-            return {type, AlarmSeverity::WARNING, 50U, "Battery Low", "Charge pump soon"};
+            return {type, AlarmSeverity::WARNING, priority, "Battery Low", "Charge pump soon", clears};
         case AnnunciationType::POWER_SOURCE_INSUFFICIENT:
-            return {type, AlarmSeverity::WARNING, 48U, "Power Low", "Check charger"};
+            return {type, AlarmSeverity::WARNING, priority, "Power Low", "Check charger", clears};
         case AnnunciationType::TEMPERATURE_OUT_OF_RANGE:
         case AnnunciationType::TEMPERATURE:
-            return {type, AlarmSeverity::WARNING, 45U, "Temp Range", "Move to room temp"};
+            return {type, AlarmSeverity::WARNING, priority, "Temp Range", "Move to room temp", clears};
         case AnnunciationType::AIR_PRESSURE_OUT_OF_RANGE:
-            return {type, AlarmSeverity::WARNING, 42U, "Pressure Alert", "Check altitude/site"};
+            return {type, AlarmSeverity::WARNING, priority, "Pressure Alert", "Check altitude/site", clears};
         case AnnunciationType::BOLUS_CANCELED:
-            return {type, AlarmSeverity::INFO, 25U, "Bolus Canceled", "Check delivered dose", true};
+            return {type, AlarmSeverity::INFO, priority, "Bolus Canceled", "Check delivered dose", clears};
         case AnnunciationType::TBR_CANCELED:
-            return {type, AlarmSeverity::INFO, 20U, "TBR Canceled", "Scheduled basal active", true};
+            return {type, AlarmSeverity::INFO, priority, "TBR Canceled", "Scheduled basal active", clears};
         case AnnunciationType::TBR_OVER:
-            return {type, AlarmSeverity::INFO, 15U, "TBR Ended", "Scheduled basal active", true};
+            return {type, AlarmSeverity::INFO, priority, "TBR Ended", "Scheduled basal active", clears};
         case AnnunciationType::BATTERY_MEDIUM:
-            return {type, AlarmSeverity::INFO, 10U, "Battery Medium", "Charge when convenient", true};
+            return {type, AlarmSeverity::INFO, priority, "Battery Medium", "Charge when convenient", clears};
         case AnnunciationType::BATTERY_FULL:
-            return {type, AlarmSeverity::INFO, 5U, "Battery Full", "Unplug USB to bolus", true};
+            return {type, AlarmSeverity::INFO, priority, "Battery Full", "Unplug USB to bolus", clears};
         default:
-            return {type, AlarmSeverity::WARNING, 40U, "Pump Alert", "Check pump status"};
+            return {type, AlarmSeverity::WARNING, priority, "Pump Alert", "Check pump status", clears};
         }
     }
 

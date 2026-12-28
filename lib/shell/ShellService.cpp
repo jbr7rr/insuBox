@@ -1,3 +1,4 @@
+#include <power/PowerServiceMessages.h>
 #include <shell/ShellService.h>
 
 #include <array>
@@ -207,7 +208,7 @@ namespace
         return service.handleBtPairCmd(sh, accept);
     }
 
-    constexpr std::array<EventDescriptor, 16> EVENT_TABLE = {{
+    constexpr std::array<EventDescriptor, 19> EVENT_TABLE = {{
         makeEvent<StopBolus>("StopBolus", ""),
         makeEvent<RetractRequest>("RetractRequest", ""),
         makeEvent<PrimeRequest>("PrimeRequest", ""),
@@ -222,6 +223,9 @@ namespace
                                                                                     "<connected:0|1>"),
         makeEvent<BolusRequest, &BolusRequest::amount, &BolusRequest::timestamp>("BolusRequest",
                                                                                  "<amount:float> <timestamp:int>"),
+        makeEvent<TempBasalRequest, &TempBasalRequest::rateUph, &TempBasalRequest::durationMinutes,
+                  &TempBasalRequest::timestamp>("TempBasalRequest", "<rate:float> <minutes:u16> <timestamp:int>"),
+        makeEvent<CancelTempBasal>("CancelTempBasal", ""),
         makeEvent<BolusProgressUpdate, &BolusProgressUpdate::requestedAmount, &BolusProgressUpdate::requestedTimestamp,
                   &BolusProgressUpdate::deliveredAmount, &BolusProgressUpdate::deliveredTimestamp,
                   &BolusProgressUpdate::completed>(
@@ -229,6 +233,8 @@ namespace
         makeEvent<PumpStatus, &PumpStatus::therapyControlState, &PumpStatus::operationalState,
                   &PumpStatus::reservoirLevel, &PumpStatus::reservoirAttached>(
             "PumpStatus", "<therapy:u8|-> <op:u8|-> <reservoir:float|-> <attached:0|1|->"),
+        makeEvent<BatteryStatus, &BatteryStatus::socPercent, &BatteryStatus::batteryValid>("BatteryStatus",
+                                                                                           "<soc:u8> <valid:0|1>"),
         makeEvent<PumpAnnunciationStatus, &PumpAnnunciationStatus::annunciation, &PumpAnnunciationStatus::cancel>(
             "PumpAnnunciationStatus", "<annunciation:u16> <cancel:0|1>"),
         {"BtPassKeyConfirmResponse", "<accept:0|1>", &dispatchBtPairResponse},
