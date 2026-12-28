@@ -468,12 +468,13 @@ ShellService::ShellService(EventDispatcher &dispatcher) : mDispatcher(dispatcher
         [this](const BolusProgressUpdate &update) { onBolusProgressUpdate(update); });
     const bool subPumpStatus =
         mDispatcher.subscribe<PumpStatus>([this](const PumpStatus &status) { onPumpStatusUpdate(status); });
+    const bool subAnnunciation = mDispatcher.subscribe<PumpAnnunciationStatus>(onPumpAnnunciation);
 
     if (!subPasskey || !subBtState || !subPairing)
     {
         LOG_ERR("Failed to subscribe ShellService to BT events");
     }
-    if (!subBolusProgress || !subPumpStatus)
+    if (!subBolusProgress || !subPumpStatus || !subAnnunciation)
     {
         LOG_ERR("Failed to subscribe ShellService to pump events");
     }
@@ -800,6 +801,11 @@ void ShellService::onPumpStatusUpdate(const PumpStatus &status)
     k_spinlock_key_t key = k_spin_lock(&mLock);
     mLastPumpStatus = status;
     k_spin_unlock(&mLock, key);
+}
+
+void ShellService::onPumpAnnunciation(const PumpAnnunciationStatus &status)
+{
+    LOG_INF("Annunciation 0x%04x %s", static_cast<unsigned>(status.annunciation), status.cancel ? "cleared" : "raised");
 }
 
 time_t ShellService::getCurrentTimestamp() const

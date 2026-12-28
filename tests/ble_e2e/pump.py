@@ -11,8 +11,15 @@ from bumble.hci import HCI_Command_Complete_Event, HCI_ErrorCode, HCI_StatusRetu
 from bumble.transport import open_transport
 
 ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
+TIMESTAMP = re.compile(r"\[(\d+):(\d+):(\d+)\.(\d+),\d+\]")
 PUMP_ADDRESS = "C0:00:00:00:00:01"
 LE_REMOVE_DEVICE_FROM_RESOLVING_LIST = 0x2028
+
+
+def uptime_ms(line):
+    """Pump uptime of a log line. Log lines can be printed up to a second late, so do not time them here."""
+    hours, minutes, seconds, ms = map(int, TIMESTAMP.search(line).groups())
+    return ((hours * 60 + minutes) * 60 + seconds) * 1000 + ms
 
 
 class PumpController(Controller):

@@ -158,6 +158,7 @@ private:
     void clearPendingPairing(const struct bt_conn *conn);
     void onBolusProgressUpdate(const BolusProgressUpdate &update);
     void onPumpStatusUpdate(const PumpStatus &status);
+    static void onPumpAnnunciation(const PumpAnnunciationStatus &status);
 
     time_t getCurrentTimestamp() const;
 };
