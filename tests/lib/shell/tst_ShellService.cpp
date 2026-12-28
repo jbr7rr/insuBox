@@ -424,3 +424,22 @@ TEST_F(ShellServiceTest, dispatch_Should_RejectUnknownEventsAndBadArgs)
     EXPECT_EQ(extraArgRet, -EINVAL);
     EXPECT_EQ(count, 0);
 }
+
+TEST_F(ShellServiceTest, dispatch_Should_SendTherapyRequests)
+{
+    // Arrange
+    int stops = 0;
+    int resumes = 0;
+    uint16_t canceledId = 0U;
+    mEventDispatcher.subscribe<StopTherapy>([&](const StopTherapy &) { ++stops; });
+    mEventDispatcher.subscribe<ResumeTherapy>([&](const ResumeTherapy &) { ++resumes; });
+    mEventDispatcher.subscribe<CancelBolus>([&](const CancelBolus &request) { canceledId = request.bolusId; });
+
+    // Act and assert
+    EXPECT_EQ(shell_execute_cmd(mShell, "ib dispatch StopTherapy"), 0);
+    EXPECT_EQ(shell_execute_cmd(mShell, "ib dispatch ResumeTherapy"), 0);
+    EXPECT_EQ(shell_execute_cmd(mShell, "ib dispatch CancelBolus 513"), 0);
+    EXPECT_EQ(stops, 1);
+    EXPECT_EQ(resumes, 1);
+    EXPECT_EQ(canceledId, 513U);
+}

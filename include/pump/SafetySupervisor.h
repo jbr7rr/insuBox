@@ -266,6 +266,24 @@ public:
     bool isTimeValid(time_t now) const;
 
     /**
+     * @brief Refuse all insulin until the user resumes. Prime and retract stay possible.
+     *
+     * @param stopped True while the user has stopped the therapy.
+     */
+    void setTherapyStopped(bool stopped)
+    {
+        mTherapyStopped = stopped;
+    }
+
+    /**
+     * @brief Check whether the user has stopped the therapy.
+     */
+    bool isTherapyStopped() const
+    {
+        return mTherapyStopped;
+    }
+
+    /**
      * @brief Tell whether a time zone has been set. Nothing is delivered without one.
      *
      * @param known True if the pump has a time zone.
@@ -384,6 +402,7 @@ private:
     bool mUsbConnected{false};
     bool mClockJumpLatched{false};
     bool mTimeZoneKnown{false};
+    bool mTherapyStopped{false};
     time_t mMinValidTimestamp{0};
     time_t mLastSeenTimestamp{0};
     int64_t mLastSeenUptimeSec{0};

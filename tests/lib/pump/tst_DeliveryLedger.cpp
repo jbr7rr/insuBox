@@ -1672,3 +1672,29 @@ TEST(DeliveryLedgerTest, delivery_Should_StayBlocked_When_AStoredClockCorrection
         }
     }
 }
+
+TEST(DeliveryLedgerTest, bolusId_Should_NeverBeZero)
+{
+    // Arrange: a saved history whose next delivery would get ID 65536
+    InMemoryStorage storage;
+    {
+        DeliveryLedger ledger(storage);
+        ASSERT_EQ(ledger.init(), 0);
+        deliver(ledger, DeliveryKind::BOLUS, 1.0f, AMSTERDAM_MIDNIGHT);
+    }
+    std::vector<uint8_t> raw(4000U);
+    size_t length = 0U;
+    ASSERT_EQ(storage.read("hist", raw.data(), raw.size(), length), 0);
+    raw.resize(length);
+    const uint32_t nextId = 65536U;
+    std::memcpy(&raw[12], &nextId, sizeof(nextId)); // After the 8-byte header and the total
+    storage.corruptKey("hist", raw);
+    DeliveryLedger ledger(storage);
+    ASSERT_EQ(ledger.init(), 0);
+
+    // Act
+    ASSERT_EQ(ledger.beginDelivery(DeliveryKind::BOLUS, 1.0f, 100.0f, AMSTERDAM_MIDNIGHT + 60), 0);
+
+    // Assert
+    EXPECT_EQ(DeliveryLedger::bolusId(ledger.getInFlightDelivery().deliveryId), 1U);
+}

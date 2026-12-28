@@ -118,7 +118,8 @@ public:
 protected:
     void init() override;
 
-    void onBolusRequest(float amount, time_t timestamp) override;
+    void onBolusRequest(float amount, time_t timestamp, uint32_t deliveryId) override;
+    void onCancelDelivery(uint32_t deliveryId) override;
     void onStopBolusRequest() override;
     void onRetractRequest() override;
     void onPrimeRequest() override;
@@ -174,10 +175,12 @@ private:
         float requestedBolus;
         float deliveredBolus;
         time_t requestedTimestamp;
+        uint32_t deliveryId;
         std::atomic<bool> completed;
         std::atomic<bool> stopRequested;
         bool takingUpEndPlay;
     } mBolusTask = {};
+    struct k_spinlock mCancelLock = {}; ///< Keeps the next delivery from starting while one is cancelled.
 
     struct RetractState
     {

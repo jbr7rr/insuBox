@@ -28,6 +28,7 @@ namespace
     constexpr char KEY_CAL_LUT[] = "calLut";
     constexpr char KEY_FAULTS[] = "faults";
     constexpr char KEY_TIME_ZONE[] = "zone";
+    constexpr char KEY_THERAPY_STOPPED[] = "stopped";
     constexpr int64_t SECONDS_PER_DAY = 86400;
 
     void formatLogPageKey(uint8_t pageIdx, char *outKey, size_t outSize)
@@ -96,6 +97,11 @@ namespace
     {
         int64_t totalSec;
         int64_t check; // ~totalSec: a damaged value would move every delivery timestamp
+    };
+
+    struct TherapyStoppedBlob
+    {
+        uint32_t stopped;
     };
 
     struct TimeZoneBlob
@@ -263,6 +269,7 @@ int DeliveryLedger::loadAllState()
     }
 
     loadTimeZone();
+    loadTherapyStopped();
 
     const int historyRc = loadHistory();
     loadLogPages();
@@ -822,6 +829,10 @@ int DeliveryLedger::beginDelivery(DeliveryKind kind, float requestedUnits, float
         return -EBUSY;
     }
 
+    if (bolusId(mNextDeliveryId) == 0U)
+    {
+        ++mNextDeliveryId;
+    }
     mInFlight.active = true;
     mInFlight.kind = kind;
     mInFlight.deliveryId = mNextDeliveryId;
@@ -918,7 +929,7 @@ int DeliveryLedger::commitDelivery(float finalDeliveredUnits, float finalReservo
     if (kind == DeliveryKind::BOLUS || aborted)
     {
         const LedgerEventType logType = aborted ? LedgerEventType::BOLUS_ABORTED : LedgerEventType::BOLUS_DELIVERED;
-        const uint16_t bolusIdCode = static_cast<uint16_t>(committedDeliveryId & 0xFFFFU);
+        const uint16_t bolusIdCode = bolusId(committedDeliveryId);
         logRc = appendLog(logType, confirmedUnits, bolusIdCode, timestamp);
     }
 
@@ -1545,6 +1556,25 @@ int DeliveryLedger::setTimeZoneSetting(const TimeZoneSetting &setting)
         (void)persistHistory();
     }
     return 0;
+}
+
+int DeliveryLedger::saveTherapyStopped(bool stopped)
+{
+    const int rc = writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), KEY_THERAPY_STOPPED,
+                                           TherapyStoppedBlob{stopped ? 1U : 0U});
+    if (rc == 0)
+    {
+        mTherapyStopped = stopped;
+    }
+    return rc;
+}
+
+void DeliveryLedger::loadTherapyStopped()
+{
+    TherapyStoppedBlob blob{};
+    const BlobStatus status = readVersionedFromScratch(mStorage, mScratch, sizeof(mScratch), KEY_THERAPY_STOPPED, blob);
+    // Stopped if it cannot be read: only the user may start the insulin again
+    mTherapyStopped = (status == BlobStatus::OK) ? (blob.stopped != 0U) : (status != BlobStatus::NOT_FOUND);
 }
 
 void DeliveryLedger::loadTimeZone()

@@ -36,6 +36,12 @@ namespace ReferenceTimeCode
     constexpr uint16_t OFFSET_CHANGED = 2U;     ///< Other time zone, or daylight saving time started or ended
 } // namespace ReferenceTimeCode
 
+namespace TherapyStateCode
+{
+    constexpr uint16_t STOPPED = 0U; ///< By the user
+    constexpr uint16_t RESUMED = 1U;
+} // namespace TherapyStateCode
+
 namespace DailyTotalCode
 {
     constexpr uint16_t TOTAL = 0U; ///< Combined daily insulin total
@@ -190,6 +196,31 @@ public:
      * @return 0 on success, or a negative `errno` if persistence fails.
      */
     int commitDelivery(float finalDeliveredUnits, float finalReservoirUnits, bool aborted, time_t timestamp);
+
+    /**
+     * @brief Return the 16-bit bolus ID that the log and the phone use for a delivery. Never 0.
+     *
+     * @param deliveryId ID of a bolus from `getInFlightDelivery()`.
+     */
+    static constexpr uint16_t bolusId(uint32_t deliveryId)
+    {
+        return static_cast<uint16_t>(deliveryId & 0xFFFFU);
+    }
+
+    /**
+     * @brief Save whether the user stopped the therapy.
+     *
+     * @return 0 on success, negative errno on failure. The saved state is then unchanged.
+     */
+    int saveTherapyStopped(bool stopped);
+
+    /**
+     * @brief Check whether the therapy was stopped at the last save. True if the saved state cannot be read.
+     */
+    bool isTherapyStopped() const
+    {
+        return mTherapyStopped;
+    }
 
     /**
      * @brief Check whether an interrupted in-flight delivery is awaiting brownout reconciliation.
@@ -543,6 +574,7 @@ private:
     int loadHistory();
     int readHistory();
     int loadInFlight();
+    void loadTherapyStopped();
     int recoverInFlight();
     int loadMissedShift();
     int storeMissedShift(int64_t totalSec);
@@ -593,6 +625,7 @@ private:
     bool mMissedShiftLoaded{false}; ///< The total was read, or there is none.
     bool mMissedShiftStored{false}; ///< There is a total in flash.
     bool mClockConfirmationMissed{false};
+    bool mTherapyStopped{false};
     bool mClockTrusted{true};
     bool mDayIncomplete{false}; ///< Insulin given earlier today was lost with the history.
     uint8_t mCorruptKeysMask{0U};

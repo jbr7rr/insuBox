@@ -73,7 +73,8 @@ private:
         STORAGE_RESET,
         OCCLUSION_CLEAR,
         HARDWARE_CLEAR,
-        SAFETY_LIMITS
+        SAFETY_LIMITS,
+        THERAPY
     };
 
     struct DisplayUpdateTask
@@ -97,6 +98,7 @@ private:
     uint32_t mLastHandledPhoneZoneChange{0U};
     std::optional<PhoneTimeZone> mAskedPhoneZone{}; ///< The phone's zone in the open question.
     float mPendingBolusUnits{0.0f};
+    bool mPendingTherapyStop{false};
     SafetyLimits mPendingSafetyLimits{};
     SafetyLimits mPendingSafetyLimitsBaseline{};
     std::array<AnnunciationType, HmiState::MAX_ACTIVE_ANNUNCIATIONS> mMenuAlarmTypes{};
@@ -130,6 +132,8 @@ private:
     void showHardwareClearConfirmScreen();
     void showMenu();
     void showTherapyMenu();
+    void showTherapyConfirmScreen(bool stop);
+    lv_obj_t *addTherapyStateItem(lv_obj_t *list);
     void showTbrScreen();
     void showBasalEditorScreen();
     void showSafetyLimitsScreen();

@@ -588,22 +588,25 @@ namespace hmi_ui
         const bool clock = state.pump.clockJumpLatched;
         const bool noZone = state.hasPumpState && !state.pump.timeZone.isValid();
         const bool usb = state.pump.usbConnected;
-        if (fault || criticalAlarm || clock || noZone || usb || (state.hasPumpState && !state.pump.primed) ||
-            !state.hasPumpState)
+        const bool stopped = state.pump.therapyStopped;
+        if (fault || criticalAlarm || !state.hasPumpState || !state.pump.deliveryReady)
         {
             const char *reason = fault                 ? "Fault lockout"
                                  : criticalAlarm       ? topAlarm->title
+                                 : stopped             ? "Stopped"
                                  : clock               ? "Clock changed"
                                  : noZone              ? "Set time zone"
                                  : usb                 ? "USB lock"
                                  : !state.hasPumpState ? "Pump unavailable"
-                                                       : "Unprimed";
+                                 : !state.pump.primed  ? "Unprimed"
+                                                       : "Not ready";
             lv_label_set_text(mBadgeLabel, reason);
             lv_obj_set_style_text_color(mBadgeLabel, (fault || criticalAlarm) ? colorRed() : colorAmber(), 0);
             if (!paired)
             {
                 lv_label_set_text(mSubLabel, fault                ? "Menu > Alarms"
                                              : criticalAlarm      ? topAlarm->action
+                                             : stopped            ? "Menu > Therapy"
                                              : clock || noZone    ? "Menu > Alarms"
                                              : usb                ? "Unplug USB-C"
                                              : state.hasPumpState ? "Menu > Reservoir"

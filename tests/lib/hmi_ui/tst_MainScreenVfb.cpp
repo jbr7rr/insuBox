@@ -113,6 +113,7 @@ namespace
         st.pump.reservoirLevelKnown = true;
         st.pump.reservoirLevelUnits = 185.0f;
         st.pump.primed = true;
+        st.pump.deliveryReady = true;
         st.pump.scheduledBasalRateUph = 0.85f;
         st.pump.effectiveBasalRateUph = 0.85f;
         st.pump.timestamp = 1700058720; // 14:32 UTC
@@ -216,6 +217,7 @@ TEST_F(MainScreenVfbTest, renderMainScreenStates_Should_DrawNonEmptyNonOverlappi
 
     HmiState usbLock = makeBaseState();
     usbLock.pump.usbConnected = true;
+    usbLock.pump.deliveryReady = false;
     usbLock.battery.usbConnected = true;
     usbLock.battery.chargeState = ChargeState::CHARGING;
     usbLock.battery.socPercent = 100U;
@@ -278,6 +280,7 @@ TEST_F(MainScreenVfbTest, renderMainScreenStates_Should_DrawNonEmptyNonOverlappi
     unprimedNoCgm.aid.cgmValid = false;
     unprimedNoCgm.aid.mode = AidMode::OPEN_LOOP;
     unprimedNoCgm.pump.primed = false;
+    unprimedNoCgm.pump.deliveryReady = false;
 
     // Act & Assert
     renderState(mScreen, rising, "01_Rising");
@@ -300,13 +303,16 @@ TEST_F(MainScreenVfbTest, renderFaultAndUnprimedStates_Should_Succeed)
     // Arrange
     HmiState unprimed = makeBaseState();
     unprimed.pump.primed = false;
+    unprimed.pump.deliveryReady = false;
 
     HmiState fault = makeBaseState();
     fault.pump.faultLockout = true;
+    fault.pump.deliveryReady = false;
     fault.pump.activeMode = PumpActiveMode::FAULT_LOCKOUT;
 
     HmiState clockJump = makeBaseState();
     clockJump.pump.clockJumpLatched = true;
+    clockJump.pump.deliveryReady = false;
 
     // Act & Assert
     renderState(mScreen, unprimed, "14_unprimed");
@@ -622,6 +628,7 @@ TEST_F(MainScreenVfbTest, lockout_Should_LeaveOnlyMenuAndAllowStopDuringSmb)
 
     // Act: lock, navigate in both directions and simulate a delayed click.
     state.pump.usbConnected = true;
+    state.pump.deliveryReady = false;
     mScreen.update(state);
     auto *menu = lv_group_get_focused(sGroup);
     ASSERT_NE(menu, nullptr);
@@ -636,6 +643,7 @@ TEST_F(MainScreenVfbTest, lockout_Should_LeaveOnlyMenuAndAllowStopDuringSmb)
 
     // Assert: on unlock, an SMB can be stopped even before its first progress event.
     state.pump.usbConnected = false;
+    state.pump.deliveryReady = true;
     mScreen.update(state);
     EXPECT_FALSE(lv_obj_is_hidden(primary));
     state.pump.activeMode = PumpActiveMode::DELIVERING_BOLUS;
@@ -774,8 +782,20 @@ TEST_F(MainScreenVfbTest, time_Should_BeLocal_AndMissing_When_NoTimeZoneIsSet)
 
     // Act and assert: not set
     state.pump.timeZone = {};
+    state.pump.deliveryReady = false;
     renderState(mScreen, state, "time_zone_not_set");
     EXPECT_TRUE(shows("--:--"));
     EXPECT_TRUE(shows("Set time zone"));
+    EXPECT_TRUE(state.isBolusBlocked());
+
+    // Act and assert: stopped by the user
+    state = makeBaseState();
+    state.btConnected = false;
+    state.aid = {};
+    state.pump.therapyStopped = true;
+    state.pump.deliveryReady = false;
+    renderState(mScreen, state, "therapy_stopped");
+    EXPECT_TRUE(shows("Stopped"));
+    EXPECT_TRUE(shows("Menu > Therapy"));
     EXPECT_TRUE(state.isBolusBlocked());
 }

@@ -147,6 +147,7 @@ public:
 
 private:
     TherapyControlState therapyState() const;
+    IdsPacket activeBolusIds() const;
     IdsPacket activeBasalRate(time_t now) const;
     IdsPacket totalDailyInsulin() const;
     IdsPacket deliveredInsulin() const;

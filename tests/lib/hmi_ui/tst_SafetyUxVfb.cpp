@@ -324,6 +324,7 @@ TEST(SafetyUxVfbTest, encoderClickThrough_BolusDigitSelectAndHoldConfirm_Should_
     flow.encoder = &encoder;
     flow.state = makeSafetyState(15.0f, 2.5f, 20.0f);
     flow.state.pump.primed = true;
+    flow.state.pump.deliveryReady = true;
     flow.state.pump.reservoirAttached = true;
     flow.state.pump.reservoirLevelKnown = true;
     flow.state.pump.reservoirLevelUnits = 150.0f;
@@ -393,6 +394,7 @@ TEST(SafetyUxVfbTest, encoderClickThrough_AlarmOverlay_Should_AcknowledgeAndRest
     mainScreen.create(lv_screen_active(), mainCbs);
     HmiState st = makeSafetyState();
     st.pump.primed = true;
+    st.pump.deliveryReady = true;
     st.pump.reservoirAttached = true;
     mainScreen.update(st);
 
@@ -486,6 +488,7 @@ TEST(SafetyUxVfbTest, mainScreen_Should_ShowCriticalAlarmAndBlockBolusUntilClear
 
     HmiState st = makeSafetyState();
     st.pump.primed = true;
+    st.pump.deliveryReady = true;
     st.pump.reservoirAttached = true;
     st.pump.reservoirLevelKnown = true;
     st.pump.reservoirLevelUnits = 150.0f;
@@ -638,6 +641,7 @@ TEST(SafetyUxVfbTest, stopCallback_Should_ConfirmOnlyDuringBolusAndImmediateDuri
     ctx.enc = &encoder;
     ctx.state = makeSafetyState();
     ctx.state.pump.primed = true;
+    ctx.state.pump.deliveryReady = true;
     ctx.state.pump.reservoirAttached = true;
 
     hmi_ui::MainScreenCallbacks cbs{};
