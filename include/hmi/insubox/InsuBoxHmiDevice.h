@@ -79,13 +79,7 @@ private:
     };
     DisplayUpdateTask mDisplayUpdateTask;
 
-    struct PairingScreenEntry
-    {
-        InsuBoxHmiDevice *device;
-        bt_conn *conn = nullptr;
-        lv_obj_t *screen = nullptr;
-    };
-    PairingScreenEntry mPairingScreens[CONFIG_IB_BT_MAX_CLIENT_CONNECTIONS];
+    bt_conn *mPairingConn{nullptr}; ///< Phone waiting for the passkey answer.
     bool mDisplayOn = true;
     bool mOnMainScreen = false;
     HmiState mState{};
@@ -149,8 +143,8 @@ private:
     lv_obj_t *addMenuItem(lv_obj_t *list, const char *text, lv_event_cb_t clickCb, bool hasSubmenu = false,
                           void *userData = nullptr);
 
-    PairingScreenEntry *storePairingScreen(bt_conn *conn, lv_obj_t *screen);
-    void removePairingScreen(bt_conn *conn);
+    void answerPairingRequest(bool accept);
+    void dropPairingRequest(const bt_conn *conn);
     void displayUpdateTask();
     void setDisplayPower(bool on);
     void setBacklight(bool on);

@@ -8,7 +8,9 @@ project(tst)
 set(SOURCES
     src/main.cpp
     ../../../lib/control/bt_cts/CurrentTimeCodec.cpp
+    ../../../lib/control/bt_cts/CurrentTimeWriter.cpp
     tst_CurrentTimeCodec.cpp
+    tst_CurrentTimeWriter.cpp
 )
 
 target_include_directories(app PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../../../lib/control/bt_cts)

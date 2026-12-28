@@ -29,38 +29,58 @@ namespace hmi_ui
     }
 
     /**
-     * @brief Status text for the "Pair phone" page.
+     * @brief Texts on the "Pair phone" page.
+     */
+    struct PairingText
+    {
+        const char *status;
+        const char *detail;
+    };
+
+    /**
+     * @brief Choose the texts for the "Pair phone" page.
      *
-     * @param out Output buffer.
-     * @param size Size of `out`.
      * @param state Latest pairing state.
      * @param remainingSec Seconds left in the pairing window.
      * @param hasBondedPhone True if a phone is already paired and would be replaced.
+     * @return Status and detail text.
      */
-    inline void formatPairingStatus(char *out, size_t size, BtPairingState state, uint32_t remainingSec,
-                                    bool hasBondedPhone)
+    constexpr PairingText pairingText(BtPairingState state, uint32_t remainingSec, bool hasBondedPhone)
+    {
+        if (state == BtPairingState::SUCCEEDED)
+        {
+            return {"Phone paired", "Go back to finish"};
+        }
+        if (state == BtPairingState::CLOSED || remainingSec == 0U)
+        {
+            return {"Pairing closed", "Go back to try again"};
+        }
+        if (state == BtPairingState::FAILED)
+        {
+            return {"Pairing failed", "Try again on your phone"};
+        }
+        return {"Waiting for phone", hasBondedPhone ? "Replaces the current phone" : "Select InsuBox on your phone"};
+    }
+
+    /**
+     * @brief Format the time left in the pairing window as minutes and seconds.
+     *
+     * @param out Output buffer, set to an empty string when no time is left.
+     * @param size Size of `out`.
+     * @param remainingSec Seconds left.
+     */
+    inline void formatCountdown(char *out, size_t size, uint32_t remainingSec)
     {
         if (out == nullptr || size == 0U)
         {
             return;
         }
-        if (state == BtPairingState::SUCCEEDED)
+        out[0] = '\0';
+        if (remainingSec > 0U)
         {
-            snprintf(out, size, "Phone paired");
-            return;
+            snprintf(out, size, "%u:%02u", static_cast<unsigned>(remainingSec / 60U),
+                     static_cast<unsigned>(remainingSec % 60U));
         }
-        if (state == BtPairingState::CLOSED || remainingSec == 0U)
-        {
-            snprintf(out, size, "Pairing closed.\nGo back to try again.");
-            return;
-        }
-        const char *hint = hasBondedPhone ? "Replaces current phone" : "Select InsuBox on phone";
-        if (state == BtPairingState::FAILED)
-        {
-            hint = "Pairing failed, try again";
-        }
-        snprintf(out, size, "%s\nOpen for %u:%02u", hint, static_cast<unsigned>(remainingSec / 60U),
-                 static_cast<unsigned>(remainingSec % 60U));
     }
 } // namespace hmi_ui
 
