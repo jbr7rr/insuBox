@@ -79,10 +79,10 @@ async def test_unpaired_link_is_closed_after_a_while(pump, new_phone):
 
 async def test_known_phone_reconnects_without_pairing(pump, new_phone):
     phone = await new_phone()
-    address = await pair(pump, phone)
+    await pair(pump, phone)
     await phone.disconnect()
     since = pump.mark()
-    await reconnect(pump, phone, address)
+    await reconnect(phone)
     assert len(await phone.read(IDD_STATUS)) == 5
     assert not [line for line in pump.log[since:] if "BT pairing request" in line]
 
@@ -98,29 +98,31 @@ async def test_pump_leaves_pairing_to_a_new_phone(pump, new_phone):
 
 async def test_pump_leaves_pairing_to_a_phone_that_forgot_it(pump, new_phone):
     phone = await new_phone()
-    address = await pair(pump, phone)
+    await pair(pump, phone)
+    since = pump.mark()
     await phone.disconnect()
+    await pump.wait_log(r"Advertising: known phone", since)  # Every restart of advertising changes the address.
     await phone.keys.delete_all()
     await pump.open_pairing_window()
-    await phone.connect(address)
+    await phone.connect(await find_pump(phone))
     await asyncio.sleep(REQUEST_WAIT_SEC)
     assert phone.security_requests == 0
 
 
 async def test_pump_asks_its_known_phone_to_encrypt(pump, new_phone):
     phone = await new_phone()
-    address = await pair(pump, phone)
+    await pair(pump, phone)
     await phone.disconnect()
-    await phone.connect(address)
+    await phone.connect(await phone.pump_identity())
     await asyncio.sleep(REQUEST_WAIT_SEC)
     assert phone.security_requests == 1
 
 
 async def test_bonded_pump_does_not_reveal_what_it_is(pump, new_phone):
     phone = await new_phone()
-    address = await pair(pump, phone)
+    await pair(pump, phone)
     await phone.disconnect()
-    seen = await phone.scan(5, pump_address=address)
+    seen = await phone.scan(5)
     assert seen, "pump must stay reachable for its phone"
     data = seen[0].data
     assert data.get(AdvertisingData.COMPLETE_LOCAL_NAME) is None
@@ -142,28 +144,42 @@ async def test_advertising_is_not_restarted_while_waiting(pump, new_phone):
 
 async def test_phone_with_rotating_address_reconnects(pump, new_phone):
     phone = await new_phone(private=True)
-    address = await pair(pump, phone)
+    await pair(pump, phone)
     first_address = phone.device.random_address
     await phone.turn_off()
     await phone.turn_on()
     assert phone.device.random_address != first_address
-    await reconnect(pump, phone, address)
+    await reconnect(phone)
     assert len(await phone.read(IDD_STATUS)) == 5
+
+
+async def test_pump_hides_its_fixed_address(pump, new_phone):
+    phone = await new_phone()
+    address = await pair(pump, phone)
+    assert address.is_resolvable and address != await phone.pump_identity()
+    await phone.turn_off()
+    await pump.reboot()
+    await phone.turn_on()
+    seen = await phone.scan(5)
+    assert seen, "a paired phone must still recognise the pump"
+    assert seen[0].address.is_resolvable and seen[0].address != address
 
 
 async def test_bond_survives_a_pump_restart(pump, new_phone):
     phone = await new_phone()
-    address = await pair(pump, phone)
+    await pair(pump, phone)
     await phone.turn_off()
     await pump.reboot()
     await phone.turn_on()
-    await reconnect(pump, phone, address)
+    await reconnect(phone)
     assert len(await phone.read(IDD_STATUS)) == 5
 
 
 async def test_unknown_phone_is_refused_when_window_is_closed(pump, new_phone):
     owner = await new_phone()
-    address = await pair(pump, owner)
+    await pair(pump, owner)
+    await owner.disconnect()
+    address = await find_pump(owner)
     await owner.turn_off()
     stranger = await new_phone()
     try:
@@ -176,7 +192,9 @@ async def test_unknown_phone_is_refused_when_window_is_closed(pump, new_phone):
 @pytest.mark.two_phones
 async def test_failed_attempt_under_the_phones_address_keeps_the_bond(pump, new_phone):
     owner = await new_phone(address="F0:F1:F2:F3:F4:F5")
-    address = await pair(pump, owner)
+    await pair(pump, owner)
+    await owner.disconnect()
+    address = await find_pump(owner)
     await owner.turn_off()
 
     impostor = await new_phone(address="F0:F1:F2:F3:F4:F5")
@@ -187,14 +205,15 @@ async def test_failed_attempt_under_the_phones_address_keeps_the_bond(pump, new_
     await impostor.turn_off()
 
     await owner.turn_on()
-    await reconnect(pump, owner, address)
+    await reconnect(owner)
     assert len(await owner.read(IDD_STATUS)) == 5
 
 
 async def test_phone_that_forgot_the_pump_can_pair_again(pump, new_phone):
     phone = await new_phone()
-    address = await pair(pump, phone)
+    await pair(pump, phone)
     await phone.disconnect()
+    address = await find_pump(phone)
     await phone.keys.delete_all()
 
     await phone.connect(address)
@@ -209,7 +228,7 @@ async def test_phone_that_forgot_the_pump_can_pair_again(pump, new_phone):
 @pytest.mark.two_phones
 async def test_new_phone_replaces_the_connected_one(pump, new_phone):
     old = await new_phone()
-    address = await pair(pump, old)
+    await pair(pump, old)
     new = await new_phone()
     await pair(pump, new)
     assert await old.wait_disconnected(3), "the old phone must lose its link"
@@ -217,7 +236,7 @@ async def test_new_phone_replaces_the_connected_one(pump, new_phone):
     await new.disconnect()
 
     # Its stored key no longer works: the pump refuses the link before or during encryption.
-    await old.connect(address)
+    await old.connect(await old.pump_identity())
     with pytest.raises((HCI_Error, asyncio.CancelledError)):
         await old.encrypt()
     assert await old.wait_disconnected(3)
@@ -239,7 +258,7 @@ async def test_failed_replacement_keeps_the_current_phone(pump, new_phone):
 
 async def test_forgetting_the_phone_makes_the_pump_silent(pump, new_phone):
     phone = await new_phone()
-    address = await pair(pump, phone)
+    await pair(pump, phone)
     await pump.command("ib bt forget", r"Forgetting 1 bonded phone")
     assert await phone.wait_disconnected(3)
-    assert not await phone.scan(3, pump_address=address)
+    assert not await phone.scan(3)

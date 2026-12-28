@@ -3,6 +3,8 @@
 #include <gtest/gtest.h>
 #include <pump/DeliveryLedger.h>
 #include <pump/SafetySupervisor.h>
+#include <utility>
+#include <vector>
 
 #include <limits>
 
@@ -238,6 +240,54 @@ TEST_F(SafetySupervisorTest, EnforcesUsbWearInterlock)
 
     // Assert
     EXPECT_TRUE(mSupervisor.evaluateBolus(1.0f, mClock.now()).allowed);
+}
+
+TEST_F(SafetySupervisorTest, isClockReady_Should_MatchDeliveryGate_When_ClockIsNotSet)
+{
+    // Arrange: delivery is refused without latching a clock jump
+    SafetySupervisor supervisor(mClock, mLedger);
+    supervisor.seedMinValidTimestamp(1700000500);
+    EXPECT_EQ(supervisor.evaluateBolus(1.0f, 120).reason, SafetyRejectReason::CLOCK_JUMP);
+
+    // Assert
+    EXPECT_FALSE(supervisor.isClockJumpLatched());
+    EXPECT_FALSE(supervisor.isClockReady(0));
+    EXPECT_FALSE(supervisor.isClockReady(120));
+    EXPECT_FALSE(supervisor.isClockReady(1700000400));
+    EXPECT_TRUE(supervisor.isClockReady(1700000600));
+}
+
+TEST_F(SafetySupervisorTest, isDeliveryReady_Should_MatchDeliveryGate_When_AnythingBlocksDelivery)
+{
+    // Arrange
+    const time_t now = mClock.now();
+    ASSERT_TRUE(mSupervisor.isDeliveryReady(now));
+    const std::vector<std::pair<void (*)(SafetySupervisor &), void (*)(SafetySupervisor &)>> blockers = {
+        {[](SafetySupervisor &s) { s.setUsbConnected(true); }, [](SafetySupervisor &s) { s.setUsbConnected(false); }},
+        {[](SafetySupervisor &s) { s.setCalibrated(false); }, [](SafetySupervisor &s) { s.setCalibrated(true); }},
+        {[](SafetySupervisor &s) { s.setPrimed(false); }, [](SafetySupervisor &s) { s.setPrimed(true); }},
+        {[](SafetySupervisor &s) { s.setReservoirState(false, false, 0.0f); },
+         [](SafetySupervisor &s) {
+             s.setReservoirState(true, true, 100.0f);
+             s.setPrimed(true);
+         }},
+        {[](SafetySupervisor &s) { s.setReservoirState(true, false, 0.0f); },
+         [](SafetySupervisor &s) {
+             s.setReservoirState(true, true, 100.0f);
+             s.setPrimed(true);
+         }},
+    };
+
+    for (const auto &[block, recover] : blockers)
+    {
+        // Act and assert
+        block(mSupervisor);
+        EXPECT_FALSE(mSupervisor.isDeliveryReady(now));
+        EXPECT_FALSE(mSupervisor.evaluateBasalMicroBolus(0.05f, now).allowed);
+        recover(mSupervisor);
+        EXPECT_TRUE(mSupervisor.isDeliveryReady(now));
+        EXPECT_TRUE(mSupervisor.evaluateBasalMicroBolus(0.05f, now).allowed);
+    }
 }
 
 TEST_F(SafetySupervisorTest, DetectsWallClockJumpsAndPostRebootUnsyncedClock)

@@ -140,6 +140,7 @@ struct PumpTherapySnapshot
     bool primed{false};
     bool calibrated{false};
     bool usbConnected{false};
+    bool deliveryReady{false}; ///< False while the safety checks refuse every delivery.
     bool clockJumpLatched{false};
     bool faultLockout{false};
     uint8_t faultLockoutMask{FaultLockoutFlags::NONE};

@@ -1,7 +1,7 @@
 #ifndef INSULIN_DELIVERY_DEVICE_H
 #define INSULIN_DELIVERY_DEVICE_H
 
-#include <pump/PumpServiceMessages.h> // PumpStatusUpdated
+#include <pump/PumpServiceMessages.h>
 #include <zephyr/bluetooth/gatt.h>
 
 class IInsulinDeliveryDevice
@@ -31,6 +31,20 @@ public:
      * @param cancel If true, the annunciation is being cancelled.
      */
     virtual void onIddAnnunciationStatusUpdated(const AnnunciationType &annunciation, bool cancel = false) = 0;
+
+    /**
+     * @brief Handle a new therapy state, including basal rates and anything that blocks delivery.
+     *
+     * @param snapshot Therapy snapshot from the pump.
+     */
+    virtual void onTherapySnapshot(const PumpTherapySnapshot &snapshot) = 0;
+
+    /**
+     * @brief Handle an alarm acknowledged on the pump or by a phone.
+     *
+     * @param annunciation The acknowledged annunciation.
+     */
+    virtual void onAlarmAcknowledged(AnnunciationType annunciation) = 0;
 };
 
 class IInsulinDeliveryDeviceCallback
@@ -156,6 +170,8 @@ protected:
 
     void onIddStatusUpdated(const PumpStatus &status) override;
     void onIddAnnunciationStatusUpdated(const AnnunciationType &annunciation, bool cancel = false) override;
+    void onTherapySnapshot(const PumpTherapySnapshot &snapshot) override;
+    void onAlarmAcknowledged(AnnunciationType annunciation) override;
 
     ssize_t onReadIddStatusChanged(struct bt_conn *conn, const struct bt_gatt_attr *attr, void *buf, uint16_t len,
                                    uint16_t offset) override;
@@ -171,33 +187,6 @@ protected:
                                        uint16_t len, uint16_t offset, uint8_t flags) override;
     ssize_t onWriteIddRecordAccessControlPoint(struct bt_conn *conn, const struct bt_gatt_attr *attr, const void *buf,
                                                uint16_t len, uint16_t offset, uint8_t flags) override;
-
-private:
-    struct IddStatusChangedChar
-    {
-        uint8_t flags[2]; // LE 16 flags
-    };
-
-    struct IddStatusChar
-    {
-        uint8_t therapyControlState;
-        uint8_t operationalState;
-        uint8_t reservoirLevel[2]; // LE 16 sfloat reservoir level
-        uint8_t flags;
-    };
-
-    struct IddAnnunciationChar
-    {
-        uint8_t flags;
-        uint16_t id;
-        AnnunciationType type;
-        AnnunciationStatus status;
-        uint8_t aux[10];
-    };
-
-    IddStatusChangedChar mStatusChangedCharData = {};
-    IddStatusChar mStatusCharData = {};
-    IddAnnunciationChar mAnnunciationCharData = {};
 };
 
 #endif // INSULIN_DELIVERY_DEVICE_H

@@ -1062,6 +1062,53 @@ TEST_F(PumpServiceTest, SubToleranceForwardTimeCorrectionBoundsBasalByUptime)
     EXPECT_FALSE(mService.getSafetySupervisor().isClockJumpLatched());
 }
 
+TEST_F(PumpServiceTest, clockAlarm_Should_EndOnScreenPhoneAndBuzzer_When_ClockIsSet)
+{
+    // Arrange: the clock was never set and a bolus is refused
+    EventDispatcher dispatcher;
+    StrictMock<MockPumpDevice> device;
+    InMemoryStorage storage;
+    FakeClock clock{10, 10};
+    TestablePumpService service(dispatcher, device, storage, clock);
+    std::vector<PumpAnnunciationStatus> clockAlarms;
+    std::vector<PumpTherapySnapshot> snapshots;
+    dispatcher.subscribe<PumpAnnunciationStatus>([&](const PumpAnnunciationStatus &status) {
+        if (status.annunciation == AnnunciationType::DATE_TIME_ISSUE)
+        {
+            clockAlarms.push_back(status);
+        }
+    });
+    dispatcher.subscribe<PumpTherapySnapshot>([&](const PumpTherapySnapshot &snap) { snapshots.push_back(snap); });
+    EXPECT_CALL(device, init()).Times(1);
+    allowAudioCalls(device);
+    service.init();
+    PumpStatus ready{};
+    ready.reservoirAttached = true;
+    ready.reservoirLevel = SFloat(150.0f);
+    ready.operationalState = OperationalState::READY;
+    ready.primed = true;
+    ready.calibrated = true;
+    service.emitStatus(ready);
+    dispatcher.dispatch(BolusRequest{1.0f, clock.now()});
+    service.flushCommands();
+    ASSERT_FALSE(clockAlarms.empty());
+    EXPECT_FALSE(clockAlarms.back().cancel);
+    EXPECT_FALSE(snapshots.back().deliveryReady);
+
+    // Act
+    clock.set(1700006400 + 8 * 3600);
+    dispatcher.dispatch(RequestPumpState{});
+    service.flushCommands();
+
+    // Assert
+    EXPECT_TRUE(clockAlarms.back().cancel);
+    EXPECT_TRUE(snapshots.back().deliveryReady);
+    const size_t count = clockAlarms.size();
+    dispatcher.dispatch(RequestPumpState{});
+    service.flushCommands();
+    EXPECT_EQ(clockAlarms.size(), count);
+}
+
 TEST_F(PumpServiceTest, FirstCtsTimeSyncAfterIdleEpochTickDoesNotLockOutTherapy)
 {
     // Arrange
