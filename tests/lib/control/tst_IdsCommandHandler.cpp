@@ -103,7 +103,7 @@ protected:
 
     Bytes answer(const RequestId &request, RequestKind kind, SafetyRejectReason reason, uint16_t bolusId = 0U)
     {
-        return bytes(mHandler.onAnswer({request, kind, reason == SafetyRejectReason::NONE, reason, bolusId}));
+        return bytes(mHandler.onAnswer({request, kind, reason == SafetyRejectReason::NONE, reason, bolusId}, mPump));
     }
 
     IdsCommandHandler mHandler;
@@ -206,7 +206,7 @@ TEST_F(IdsCommandHandlerTest, reasons_Should_BecomeTheRightResponse)
         {SafetyRejectReason::EXCEEDS_MAX_SINGLE_BOLUS, OUT_OF_RANGE},
         {SafetyRejectReason::EXCEEDS_MAX_BASAL_RATE, OUT_OF_RANGE},
         {SafetyRejectReason::EXCEEDS_MAX_HOURLY_DELIVERY, OUT_OF_RANGE},
-        {SafetyRejectReason::PUMP_BUSY, MAX_BOLUSES},
+        {SafetyRejectReason::PUMP_BUSY, NOT_COMPLETED}, // A basal dose or a full queue
         {SafetyRejectReason::INVALID_INPUT, INVALID},
         {SafetyRejectReason::STORAGE_ERROR, NOT_COMPLETED},
         {SafetyRejectReason::CANCELED, NOT_COMPLETED},
@@ -222,6 +222,9 @@ TEST_F(IdsCommandHandlerTest, reasons_Should_BecomeTheRightResponse)
         const auto request = expectEvent<BolusRequest>(bolus(0, 1.0f));
         EXPECT_EQ(answer(request.request, RequestKind::BOLUS, reason), code(0x114B, result));
     }
+    mPump.activeBolusId = 5U;
+    const auto second = expectEvent<BolusRequest>(bolus(0, 1.0f));
+    EXPECT_EQ(answer(second.request, RequestKind::BOLUS, SafetyRejectReason::PUMP_BUSY), code(0x114B, MAX_BOLUSES));
     const auto cancel = expectEvent<CancelTempBasal>({0x11, 0x11});
     EXPECT_EQ(answer(cancel.request, RequestKind::CANCEL_TEMP_BASAL, SafetyRejectReason::PUMP_BUSY),
               code(0x1111, NOT_COMPLETED));

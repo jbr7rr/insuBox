@@ -56,11 +56,11 @@ namespace ids_command_codec
     /**
      * @brief Choose the response for a request that the pump refused.
      *
-     * @param kind Kind of request.
      * @param reason Reason from the pump.
+     * @param isSecondBolus True for a bolus request while another bolus runs.
      * @return Response code value.
      */
-    CommandResponse toResponse(RequestKind kind, SafetyRejectReason reason);
+    CommandResponse toResponse(SafetyRejectReason reason, bool isSecondBolus);
 
     /**
      * @brief Encode up to three time blocks of a basal profile (IDS 3.8.1.4).

@@ -229,7 +229,7 @@ IdsPacket IdsCommandHandler::templateStatus(const PumpTherapySnapshot &pump) con
     return packet;
 }
 
-IdsPacket IdsCommandHandler::onAnswer(const RequestAnswer &answer)
+IdsPacket IdsCommandHandler::onAnswer(const RequestAnswer &answer, const PumpTherapySnapshot &pump)
 {
     if (!isWaiting() || answer.request.source != RequestSource::PHONE || answer.request.number != mRequestNumber)
     {
@@ -239,7 +239,9 @@ IdsPacket IdsCommandHandler::onAnswer(const RequestAnswer &answer)
     mPendingOpCode = 0U;
     if (!answer.accepted)
     {
-        return ids_command_codec::responseCode(opCode, ids_command_codec::toResponse(answer.kind, answer.reason));
+        // The pump is also busy during a basal dose or with a full queue
+        const bool isSecondBolus = answer.kind == RequestKind::BOLUS && pump.activeBolusId != 0U;
+        return ids_command_codec::responseCode(opCode, ids_command_codec::toResponse(answer.reason, isSecondBolus));
     }
     switch (static_cast<CommandOpCode>(opCode))
     {

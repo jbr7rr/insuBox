@@ -53,9 +53,10 @@ public:
      * @brief Take the pump's answer to the running command.
      *
      * @param answer Answer from the pump, possibly to another sender or an abandoned command.
+     * @param pump Last known state of the pump.
      * @return Response to indicate. Empty if the answer does not belong to the running command.
      */
-    IdsPacket onAnswer(const RequestAnswer &answer);
+    IdsPacket onAnswer(const RequestAnswer &answer, const PumpTherapySnapshot &pump);
 
     /**
      * @brief Check whether a command waits for an answer of the pump.

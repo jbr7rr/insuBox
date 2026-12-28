@@ -243,7 +243,7 @@ IdsPacket ids_command_codec::responseCode(uint16_t requestOpCode, CommandRespons
     return packet;
 }
 
-CommandResponse ids_command_codec::toResponse(RequestKind kind, SafetyRejectReason reason)
+CommandResponse ids_command_codec::toResponse(SafetyRejectReason reason, bool isSecondBolus)
 {
     switch (reason)
     {
@@ -256,8 +256,7 @@ CommandResponse ids_command_codec::toResponse(RequestKind kind, SafetyRejectReas
     case SafetyRejectReason::EXCEEDS_MAX_HOURLY_DELIVERY:
         return CommandResponse::PARAMETER_OUT_OF_RANGE;
     case SafetyRejectReason::PUMP_BUSY:
-        return (kind == RequestKind::BOLUS) ? CommandResponse::MAXIMUM_BOLUS_NUMBER_REACHED
-                                            : CommandResponse::PROCEDURE_NOT_COMPLETED;
+        return isSecondBolus ? CommandResponse::MAXIMUM_BOLUS_NUMBER_REACHED : CommandResponse::PROCEDURE_NOT_COMPLETED;
     case SafetyRejectReason::STORAGE_ERROR:
     case SafetyRejectReason::CANCELED:
     case SafetyRejectReason::REQUEST_TOO_OLD:

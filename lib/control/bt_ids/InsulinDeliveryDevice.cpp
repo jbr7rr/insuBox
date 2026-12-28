@@ -443,7 +443,7 @@ void InsulinDeliveryDevice::onRequestAnswer(const RequestAnswer &answer)
 {
     {
         utils::lock_guard lock(sMutex);
-        const IdsPacket response = sHandler.onAnswer(answer);
+        const IdsPacket response = sHandler.onAnswer(answer, sModel.pump());
         if (response.length == 0U || sProcedureConn == nullptr)
         {
             return;
