@@ -1167,7 +1167,7 @@ TEST(DeliveryLedgerTest, timeZone_Should_StayTheSame_When_SavingFails)
 
 TEST(DeliveryLedgerTest, history_Should_StillLoad_When_ItWasWrittenBeforeTheNewCounters)
 {
-    // Arrange
+    // Arrange: without the counters and the applied clock correction
     InMemoryStorage storage;
     {
         DeliveryLedger ledger(storage);
@@ -1177,7 +1177,7 @@ TEST(DeliveryLedgerTest, history_Should_StillLoad_When_ItWasWrittenBeforeTheNewC
     std::vector<uint8_t> raw(4000U);
     size_t length = 0U;
     ASSERT_EQ(storage.read("hist", raw.data(), raw.size(), length), 0);
-    raw.resize(length - 2U * sizeof(double));
+    raw.resize(length - 2U * sizeof(double) - sizeof(int64_t));
     storage.corruptKey("hist", raw);
 
     // Act
@@ -1410,7 +1410,7 @@ TEST(DeliveryLedgerTest, clockCorrection_Should_BeAppliedOnce_When_PowerFailsAtA
     }
     original.setFailReadKey("");
 
-    for (int writesBeforeFailure = 0; writesBeforeFailure < 3; ++writesBeforeFailure)
+    for (int writesBeforeFailure = 0; writesBeforeFailure < 2; ++writesBeforeFailure)
     {
         // Act
         InMemoryStorage storage = original;
@@ -1564,4 +1564,30 @@ TEST(DeliveryLedgerTest, clockConfirmation_Should_ReachTheHistory_When_ItWasUnre
     // Assert: counted for an hour from now, not for a day
     EXPECT_FLOAT_EQ(ledger.getDeliveredWithinWindow(dayEarlier + 60, 3600), 6.0f);
     EXPECT_FLOAT_EQ(ledger.getDeliveredWithinWindow(dayEarlier + 60 + 3601, 3600), 0.0f);
+}
+
+TEST(DeliveryLedgerTest, clockCorrection_Should_AddUp_When_TheHistoryIsUnreadableAgain)
+{
+    // Arrange
+    InMemoryStorage storage;
+    storeSixUnits(storage);
+
+    // Act: twice a failed read with half of the correction, each time recovered by a restart
+    for (int round = 1; round <= 2; ++round)
+    {
+        storage.setFailReadKey("hist");
+        {
+            DeliveryLedger broken(storage);
+            ASSERT_NE(broken.init(), 0);
+            ASSERT_EQ(broken.shiftDeliveryTimestamps(CORRECTION / 2, CORRECTED_AT + round * CORRECTION / 2), 0);
+        }
+        storage.setFailReadKey("");
+        DeliveryLedger recovered(storage);
+        ASSERT_EQ(recovered.init(), 0);
+    }
+
+    // Assert
+    DeliveryLedger rebooted(storage);
+    ASSERT_EQ(rebooted.init(), 0);
+    expectSixUnits(rebooted);
 }

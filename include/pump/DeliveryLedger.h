@@ -544,8 +544,8 @@ private:
     int readHistory();
     int loadInFlight();
     int recoverInFlight();
-    int loadStoredShift();
-    int storeShift(int64_t deltaSec, uint8_t id);
+    int loadMissedShift();
+    int storeMissedShift(int64_t totalSec);
     int rememberShift(int64_t deltaSec);
     int applyMissedShift();
     bool moveHistory(int64_t deltaSec, int64_t latestSec);
@@ -586,11 +586,10 @@ private:
     TimeZoneSetting mTimeZone{};
     bool mBasalProfileClampedOnInit{false};
     bool mStorageInitFailed{false};
-    int64_t mStoredShiftSec{0};  ///< Clock corrections in flash that the history missed.
-    int64_t mUnsavedShiftSec{0}; ///< The same, but not in flash.
-    uint8_t mStoredShiftId{0U};
-    uint8_t mAppliedShiftId{0U};
-    bool mShiftLoaded{false};
+    int64_t mMissedShiftSec{0};  ///< Total of the clock corrections in flash that the history missed.
+    int64_t mAppliedShiftSec{0}; ///< Part of that total that the history already contains.
+    int64_t mUnsavedShiftSec{0}; ///< Missed corrections that are not in flash.
+    bool mMissedShiftLoaded{false};
     bool mClockConfirmationMissed{false};
     bool mClockTrusted{true};
     bool mDayIncomplete{false}; ///< Insulin given earlier today was lost with the history.
