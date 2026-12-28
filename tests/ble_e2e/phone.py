@@ -73,6 +73,7 @@ class Phone:
         self.private = private
         self.device = None
         self.connection = None
+        self.security_requests = 0  # Received on the current link.
         self._release = None
 
     async def turn_on(self):
@@ -116,6 +117,16 @@ class Phone:
         return seen
 
     async def connect(self, pump_address, timeout=8):
+        self.security_requests = 0
+
+        def on_security_request(_auth_req):
+            self.security_requests += 1
+
+        def on_connection(connection):
+            connection.on(connection.EVENT_SECURITY_REQUEST, on_security_request)
+
+        # Listen from the first moment: the pump may ask before connect() returns.
+        self.device.once("connection", on_connection)
         self.connection = await self.device.connect(
             pump_address, own_address_type=OwnAddressType.RANDOM, timeout=timeout
         )

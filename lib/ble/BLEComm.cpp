@@ -227,11 +227,15 @@ void BLEComm::connected(struct bt_conn *conn, uint8_t err)
         return;
     }
 
-    // Ask the phone to encrypt (known phone) or pair (new phone) right away.
-    const int secErr = bt_conn_set_security(conn, REQUIRED_SECURITY);
-    if (secErr)
+    // Without a request, the phone starts pairing or encryption itself. A link left unsecured is closed.
+    const bool bonded = bt_le_bond_exists(BT_ID_DEFAULT, bt_conn_get_dst(conn));
+    if (ble_pairing_policy::shouldRequestSecurity(atomic_get(&mPairingOpen) != 0, bonded))
     {
-        LOG_WRN("Security request failed (err %d)", secErr);
+        const int secErr = bt_conn_set_security(conn, REQUIRED_SECURITY);
+        if (secErr)
+        {
+            LOG_WRN("Security request failed (err %d)", secErr);
+        }
     }
 
     if (mDispatcher)

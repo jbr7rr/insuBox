@@ -63,6 +63,21 @@ namespace ble_pairing_policy
     {
         return pairingOpen || !isPeripheral;
     }
+
+    /**
+     * @brief Decide whether the pump asks a phone that just connected to secure the link.
+     *
+     * Only a phone that should still have its key is asked. Android shows an extra "pair?" prompt when the
+     * request reaches a phone without a key, so while the pairing window is open the phone starts by itself.
+     *
+     * @param pairingOpen True while the pairing window is open.
+     * @param isBonded True if the device's identity address is bonded.
+     * @return True if the pump should send a security request.
+     */
+    constexpr bool shouldRequestSecurity(bool pairingOpen, bool isBonded)
+    {
+        return isBonded && !pairingOpen;
+    }
 } // namespace ble_pairing_policy
 
 #endif // BLE_PAIRING_POLICY_H

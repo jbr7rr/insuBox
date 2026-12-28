@@ -14,6 +14,7 @@ pytestmark = pytest.mark.asyncio
 
 WINDOW_SEC = 10  # CONFIG_IB_BT_PAIRING_WINDOW_SEC in e2e.conf
 UNSECURED_SEC = 6  # CONFIG_IB_BT_UNSECURED_LINK_TIMEOUT_SEC in e2e.conf
+REQUEST_WAIT_SEC = 1.5  # The pump sends its security request right after connecting.
 
 
 async def test_pump_without_a_phone_is_silent(pump, new_phone):
@@ -84,6 +85,35 @@ async def test_known_phone_reconnects_without_pairing(pump, new_phone):
     await reconnect(pump, phone, address)
     assert len(await phone.read(IDD_STATUS)) == 5
     assert not [line for line in pump.log[since:] if "BT pairing request" in line]
+
+
+async def test_pump_leaves_pairing_to_a_new_phone(pump, new_phone):
+    """A security request makes Android show a second prompt."""
+    phone = await new_phone()
+    await pump.open_pairing_window()
+    await phone.connect(await find_pump(phone))
+    await asyncio.sleep(REQUEST_WAIT_SEC)
+    assert phone.security_requests == 0
+
+
+async def test_pump_leaves_pairing_to_a_phone_that_forgot_it(pump, new_phone):
+    phone = await new_phone()
+    address = await pair(pump, phone)
+    await phone.disconnect()
+    await phone.keys.delete_all()
+    await pump.open_pairing_window()
+    await phone.connect(address)
+    await asyncio.sleep(REQUEST_WAIT_SEC)
+    assert phone.security_requests == 0
+
+
+async def test_pump_asks_its_known_phone_to_encrypt(pump, new_phone):
+    phone = await new_phone()
+    address = await pair(pump, phone)
+    await phone.disconnect()
+    await phone.connect(address)
+    await asyncio.sleep(REQUEST_WAIT_SEC)
+    assert phone.security_requests == 1
 
 
 async def test_bonded_pump_does_not_reveal_what_it_is(pump, new_phone):

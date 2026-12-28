@@ -39,3 +39,11 @@ TEST(BlePairingPolicyTest, mayPair_Should_RefusePhones_When_WindowIsClosed)
     EXPECT_TRUE(mayPair(true, true));
     EXPECT_TRUE(mayPair(false, false));
 }
+
+TEST(BlePairingPolicyTest, shouldRequestSecurity_Should_AskOnlyTheKnownPhone_When_WindowIsClosed)
+{
+    EXPECT_TRUE(shouldRequestSecurity(false, true));
+    EXPECT_FALSE(shouldRequestSecurity(false, false));
+    EXPECT_FALSE(shouldRequestSecurity(true, true));
+    EXPECT_FALSE(shouldRequestSecurity(true, false));
+}

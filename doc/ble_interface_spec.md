@@ -22,6 +22,7 @@ One phone is bonded at a time. The rules live in `include/ble/BlePairingPolicy.h
 | Pairing window open (`Menu → Pair phone`, 2 minutes) | Discoverable, with name and services | Any phone, to pair |
 
 - Pairing is refused while the window is closed, also for a phone that lost its bond.
+- The phone starts pairing: by itself, or after a protected read is refused. The pump only sends a security request to its bonded phone, and only while the window is closed.
 - The current phone stays connected during the window. It is removed only after the new phone has paired.
 - A failed pairing or encryption attempt never deletes a bond.
 - A link that is not encrypted with an authenticated bond within 60 seconds is closed.
