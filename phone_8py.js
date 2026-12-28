@@ -13,6 +13,7 @@ var phone_8py =
     [ "phone.IDD_STATUS_CHANGED", "namespacephone.html#a2c5d3e38e608eade3079b476910fd88e", null ],
     [ "phone.IDD_STATUS_READER", "namespacephone.html#af8613de6316f37ac11cc7c93af507b1b", null ],
     [ "phone.LINK_ESTABLISHMENT_SEC", "namespacephone.html#a379c34579a62fe648c631b97d7768061", null ],
+    [ "phone.LOCAL_TIME", "namespacephone.html#a9ff56a5c5c63980f1d4594961954e2be", null ],
     [ "phone.MANUFACTURER_NAME", "namespacephone.html#a4681c27a1e5ce6e03164f15fab02f46d", null ],
     [ "phone.MODEL_NUMBER", "namespacephone.html#a5ed0f1cbab11731d6cb8e6f70ebdaa73", null ],
     [ "phone.SERIAL_NUMBER", "namespacephone.html#a09233d895ab97b1e16cd3ff92848c9c9", null ],

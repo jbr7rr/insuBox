@@ -28,5 +28,8 @@ var DeliveryLedger_8h =
     ] ],
     [ "DailyTotalCode::BASAL", "namespaceDailyTotalCode.html#a139b3d9122380e8213ba1bc7b501d08b", null ],
     [ "DailyTotalCode::BOLUS", "namespaceDailyTotalCode.html#a08ddae333110ccda5afca94b5064e5f0", null ],
+    [ "ReferenceTimeCode::CLOCK_ACKNOWLEDGED", "namespaceReferenceTimeCode.html#a0cf0edcbde6f9a5bff37b4c72cfd9e94", null ],
+    [ "ReferenceTimeCode::CLOCK_SET", "namespaceReferenceTimeCode.html#a5fe33bc38b3d3e6e79923aa6af0b00f8", null ],
+    [ "ReferenceTimeCode::OFFSET_CHANGED", "namespaceReferenceTimeCode.html#ace5477bbe19dd5cfbd2f8ffa167c0371", null ],
     [ "DailyTotalCode::TOTAL", "namespaceDailyTotalCode.html#ae59a7d2adcd60fa1154d969c3a8db7b8", null ]
 ];

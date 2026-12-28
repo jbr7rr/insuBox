@@ -95,23 +95,29 @@ $(function(){initNavTree('bt__cts_8h_source.html','',''); });
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="preprocessor">#define BT_CTS_H</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
 <div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#include &lt;<a class="code" href="EventDispatcher_8h.html">events/EventDispatcher.h</a>&gt;</span></div>
-<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#include &lt;zephyr/bluetooth/gatt.h&gt;</span></div>
-<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span> </div>
-<div class="line"><a id="l00007" name="l00007"></a><span class="lineno"><a class="line" href="bt__cts_8h.html#a2618c49f2a482b2972123edbf1d485d2">    7</a></span><span class="preprocessor">#define BT_UUID_CTS_LOCAL_TIME_INFO_VAL 0x2A0F</span></div>
-<div class="line"><a id="l00008" name="l00008"></a><span class="lineno"><a class="line" href="bt__cts_8h.html#a004b31e09785cfe037f0012345d631d0">    8</a></span><span class="preprocessor">#define BT_UUID_CTS_LOCAL_TIME_INFO BT_UUID_DECLARE_16(BT_UUID_CTS_LOCAL_TIME_INFO_VAL)</span></div>
-<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span> </div>
-<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacebt__cts.html">bt_cts</a></div>
-<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span>{</div>
-<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span></div>
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>    <span class="keywordtype">void</span> <a class="code hl_function" href="namespacebt__cts.html#a7b651974fb194384e68bdaef75a2a9f6">init</a>(<a class="code hl_class" href="classEventDispatcher.html">EventDispatcher</a> &amp;dispatcher);</div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span> </div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>} <span class="comment">// namespace bt_cts</span></div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span> </div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="preprocessor">#endif </span><span class="comment">// BT_CTS_H</span></div>
+<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#include &lt;<a class="code" href="TimeZoneSetting_8h.html">pump/TimeZoneSetting.h</a>&gt;</span></div>
+<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="preprocessor">#include &lt;zephyr/bluetooth/gatt.h&gt;</span></div>
+<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span> </div>
+<div class="line"><a id="l00008" name="l00008"></a><span class="lineno"><a class="line" href="bt__cts_8h.html#a2618c49f2a482b2972123edbf1d485d2">    8</a></span><span class="preprocessor">#define BT_UUID_CTS_LOCAL_TIME_INFO_VAL 0x2A0F</span></div>
+<div class="line"><a id="l00009" name="l00009"></a><span class="lineno"><a class="line" href="bt__cts_8h.html#a004b31e09785cfe037f0012345d631d0">    9</a></span><span class="preprocessor">#define BT_UUID_CTS_LOCAL_TIME_INFO BT_UUID_DECLARE_16(BT_UUID_CTS_LOCAL_TIME_INFO_VAL)</span></div>
+<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span> </div>
+<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacebt__cts.html">bt_cts</a></div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span>{</div>
+<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span></div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>    <span class="keywordtype">void</span> <a class="code hl_function" href="namespacebt__cts.html#a7b651974fb194384e68bdaef75a2a9f6">init</a>(<a class="code hl_class" href="classEventDispatcher.html">EventDispatcher</a> &amp;dispatcher);</div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span></div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>    <span class="keywordtype">void</span> <a class="code hl_function" href="namespacebt__cts.html#a7387c7ac89932296fbf33cd0d0d11354">update</a>(<span class="keyword">const</span> <a class="code hl_struct" href="structTimeZoneSetting.html">TimeZoneSetting</a> &amp;timeZone);</div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span> </div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>} <span class="comment">// namespace bt_cts</span></div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span> </div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span><span class="preprocessor">#endif </span><span class="comment">// BT_CTS_H</span></div>
 <div class="ttc" id="aEventDispatcher_8h_html"><div class="ttname"><a href="EventDispatcher_8h.html">EventDispatcher.h</a></div></div>
+<div class="ttc" id="aTimeZoneSetting_8h_html"><div class="ttname"><a href="TimeZoneSetting_8h.html">TimeZoneSetting.h</a></div></div>
 <div class="ttc" id="aclassEventDispatcher_html"><div class="ttname"><a href="classEventDispatcher.html">EventDispatcher</a></div><div class="ttdoc">Peer-to-peer typed event bus for inter-service coordination.</div><div class="ttdef"><b>Definition</b> EventDispatcher.h:62</div></div>
-<div class="ttc" id="anamespacebt__cts_html"><div class="ttname"><a href="namespacebt__cts.html">bt_cts</a></div><div class="ttdoc">Conversion between Unix time and the CTS &quot;Current Time&quot; value (0x2A2B).</div><div class="ttdef"><b>Definition</b> bt_cts.cpp:13</div></div>
-<div class="ttc" id="anamespacebt__cts_html_a7b651974fb194384e68bdaef75a2a9f6"><div class="ttname"><a href="namespacebt__cts.html#a7b651974fb194384e68bdaef75a2a9f6">bt_cts::init</a></div><div class="ttdeci">void init(EventDispatcher &amp;dispatcher)</div><div class="ttdoc">Prepare the Current Time Service. The clock cannot be set by a phone before this.</div><div class="ttdef"><b>Definition</b> bt_cts.cpp:22</div></div>
+<div class="ttc" id="anamespacebt__cts_html"><div class="ttname"><a href="namespacebt__cts.html">bt_cts</a></div><div class="ttdoc">Conversion between Unix time and the CTS &quot;Current Time&quot; value (0x2A2B).</div><div class="ttdef"><b>Definition</b> bt_cts.cpp:14</div></div>
+<div class="ttc" id="anamespacebt__cts_html_a7387c7ac89932296fbf33cd0d0d11354"><div class="ttname"><a href="namespacebt__cts.html#a7387c7ac89932296fbf33cd0d0d11354">bt_cts::update</a></div><div class="ttdeci">void update(const TimeZoneSetting &amp;timeZone)</div><div class="ttdoc">Take over the pump&#39;s time zone, so a phone can read it.</div><div class="ttdef"><b>Definition</b> bt_cts.cpp:20</div></div>
+<div class="ttc" id="anamespacebt__cts_html_a7b651974fb194384e68bdaef75a2a9f6"><div class="ttname"><a href="namespacebt__cts.html#a7b651974fb194384e68bdaef75a2a9f6">bt_cts::init</a></div><div class="ttdeci">void init(EventDispatcher &amp;dispatcher)</div><div class="ttdoc">Prepare the Current Time Service. The clock cannot be set by a phone before this.</div><div class="ttdef"><b>Definition</b> bt_cts.cpp:26</div></div>
+<div class="ttc" id="astructTimeZoneSetting_html"><div class="ttname"><a href="structTimeZoneSetting.html">TimeZoneSetting</a></div><div class="ttdoc">The time zone of the pump.</div><div class="ttdef"><b>Definition</b> TimeZoneSetting.h:51</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->

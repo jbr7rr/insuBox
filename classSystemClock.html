@@ -92,7 +92,7 @@ $(function(){initNavTree('classSystemClock.html','','classSystemClock-members');
 </div><!--header-->
 <div class="contents">
 
-<p>Production <span class="tt"><a class="el" href="classIClock.html">IClock</a></span> implementation backed by Zephyr <span class="tt">CLOCK_REALTIME</span> and <span class="tt">k_uptime_get()</span>.  
+<p>Production <span class="tt"><a class="el" href="classIClock.html">IClock</a></span> implementation backed by Zephyr's real-time clock and <span class="tt">k_uptime_get()</span>.  
  <a href="#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="IClock_8h_source.html">IClock.h</a>&gt;</code></p>
@@ -101,7 +101,7 @@ Inheritance diagram for SystemClock:</div>
 <div class="dyncontent">
 <div class="center"><img src="classSystemClock__inherit__graph.png" border="0" usemap="#aSystemClock_inherit__map" loading="lazy" alt="Inheritance graph"/></div>
 <map name="aSystemClock_inherit__map" id="aSystemClock_inherit__map">
-<area shape="rect" title="Production IClock implementation backed by Zephyr CLOCK_REALTIME and k_uptime_get()." alt="" coords="5,81,112,109"/>
+<area shape="rect" title="Production IClock implementation backed by Zephyr&#39;s real&#45;time clock and k_uptime_get()." alt="" coords="5,81,112,109"/>
 <area shape="rect" href="classIClock.html" title=" " alt="" coords="28,5,89,33"/>
 <area shape="poly" title=" " alt="" coords="60,47,61,81,56,80,57,51"/>
 </map>
@@ -111,7 +111,7 @@ Collaboration diagram for SystemClock:</div>
 <div class="dyncontent">
 <div class="center"><img src="classSystemClock__coll__graph.png" border="0" usemap="#aSystemClock_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="aSystemClock_coll__map" id="aSystemClock_coll__map">
-<area shape="rect" title="Production IClock implementation backed by Zephyr CLOCK_REALTIME and k_uptime_get()." alt="" coords="5,81,112,109"/>
+<area shape="rect" title="Production IClock implementation backed by Zephyr&#39;s real&#45;time clock and k_uptime_get()." alt="" coords="5,81,112,109"/>
 <area shape="rect" href="classIClock.html" title=" " alt="" coords="28,5,89,33"/>
 <area shape="poly" title=" " alt="" coords="60,47,61,81,56,80,57,51"/>
 </map>
@@ -120,15 +120,18 @@ Collaboration diagram for SystemClock:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:aa9ca1b881283f420f20b06c59462b750" id="r_aa9ca1b881283f420f20b06c59462b750"><td class="memItemLeft" align="right" valign="top">time_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa9ca1b881283f420f20b06c59462b750">now</a> () const override</td></tr>
-<tr class="memdesc:aa9ca1b881283f420f20b06c59462b750"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read current wall-clock Unix timestamp from <span class="tt">CLOCK_REALTIME</span>.  <br /></td></tr>
+<tr class="memdesc:aa9ca1b881283f420f20b06c59462b750"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read the current wall-clock Unix timestamp.  <br /></td></tr>
 <tr class="memitem:a9183bec452e05c4a9006f31638665f62" id="r_a9183bec452e05c4a9006f31638665f62"><td class="memItemLeft" align="right" valign="top">int64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9183bec452e05c4a9006f31638665f62">uptimeSeconds</a> () const override</td></tr>
 <tr class="memdesc:a9183bec452e05c4a9006f31638665f62"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read monotonic uptime in seconds from <span class="tt">k_uptime_get()</span>.  <br /></td></tr>
+<tr class="memitem:a6d728fe9f3b8a6d94fc8ba0835f342b9" id="r_a6d728fe9f3b8a6d94fc8ba0835f342b9"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6d728fe9f3b8a6d94fc8ba0835f342b9">set</a> (time_t time) override</td></tr>
+<tr class="memdesc:a6d728fe9f3b8a6d94fc8ba0835f342b9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the wall clock.  <br /></td></tr>
 <tr class="inherit_header pub_methods_classIClock"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classIClock')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="classIClock.html">IClock</a></td></tr>
 <tr class="memitem:a9973f02ba2e70d1f5e2f88a75c712be0 inherit pub_methods_classIClock" id="r_a9973f02ba2e70d1f5e2f88a75c712be0"><td class="memItemLeft" align="right" valign="top">virtual&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classIClock.html#a9973f02ba2e70d1f5e2f88a75c712be0">~IClock</a> ()=default</td></tr>
 <tr class="memdesc:a9973f02ba2e70d1f5e2f88a75c712be0 inherit pub_methods_classIClock"><td class="mdescLeft">&#160;</td><td class="mdescRight">Virtual destructor.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Production <span class="tt"><a class="el" href="classIClock.html">IClock</a></span> implementation backed by Zephyr <span class="tt">CLOCK_REALTIME</span> and <span class="tt">k_uptime_get()</span>. </p>
+<div class="textblock"><p>Production <span class="tt"><a class="el" href="classIClock.html">IClock</a></span> implementation backed by Zephyr's real-time clock and <span class="tt">k_uptime_get()</span>. </p>
+<p>Uses Zephyr's own calls, not <span class="tt">clock_gettime()</span>: on <span class="tt">native_sim</span> that one reads the computer's clock. </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="aa9ca1b881283f420f20b06c59462b750" name="aa9ca1b881283f420f20b06c59462b750"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aa9ca1b881283f420f20b06c59462b750">&#9670;&#160;</a></span>now()</h2>
@@ -153,7 +156,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Read current wall-clock Unix timestamp from <span class="tt">CLOCK_REALTIME</span>. </p>
+<p>Read the current wall-clock Unix timestamp. </p>
 <dl class="section return"><dt>Returns</dt><dd>Wall-clock Unix epoch timestamp in seconds, or 0 on clock read failure. </dd></dl>
 
 <p>Implements <a class="el" href="classIClock.html#a002a8408bbdbedaf2baccfb7729b9ed6">IClock</a>.</p>
@@ -162,9 +165,55 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classSystemClock_aa9ca1b881283f420f20b06c59462b750_icgraph.png" border="0" usemap="#aclassSystemClock_aa9ca1b881283f420f20b06c59462b750_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassSystemClock_aa9ca1b881283f420f20b06c59462b750_icgraph" id="aclassSystemClock_aa9ca1b881283f420f20b06c59462b750_icgraph">
-<area shape="rect" title="Read current wall&#45;clock Unix timestamp from CLOCK_REALTIME." alt="" coords="288,22,429,50"/>
+<area shape="rect" title="Read the current wall&#45;clock Unix timestamp." alt="" coords="288,22,429,50"/>
 <area shape="rect" href="classInsulinDeliveryDevice.html#a1b0fc6eacff20a5810be1947b0a331f8" title="Handle GATT write to the IDD Status Reader Control Point characteristic." alt="" coords="5,5,240,67"/>
 <area shape="poly" title=" " alt="" coords="269,36,240,39,240,34,275,36"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="a6d728fe9f3b8a6d94fc8ba0835f342b9" name="a6d728fe9f3b8a6d94fc8ba0835f342b9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6d728fe9f3b8a6d94fc8ba0835f342b9">&#9670;&#160;</a></span>set()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool SystemClock::set </td>
+          <td>(</td>
+          <td class="paramtype">time_t</td>          <td class="paramname"><span class="paramname"><em>time</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Set the wall clock. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">time</td><td>Unix timestamp in seconds. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>True on success. </dd></dl>
+
+<p>Implements <a class="el" href="classIClock.html#a4a2f39d604c0bb4f704b8241be724bf7">IClock</a>.</p>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classSystemClock_a6d728fe9f3b8a6d94fc8ba0835f342b9_icgraph.png" border="0" usemap="#aclassSystemClock_a6d728fe9f3b8a6d94fc8ba0835f342b9_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassSystemClock_a6d728fe9f3b8a6d94fc8ba0835f342b9_icgraph" id="aclassSystemClock_a6d728fe9f3b8a6d94fc8ba0835f342b9_icgraph">
+<area shape="rect" title="Set the wall clock." alt="" coords="108,5,242,33"/>
+<area shape="rect" href="app_2src_2main_8cpp.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="5,5,60,33"/>
+<area shape="poly" title=" " alt="" coords="89,20,60,22,60,17,95,18"/>
 </map>
 </div>
 

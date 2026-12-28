@@ -121,7 +121,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a557c31f18ca945333237622fefd9b55a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return current wall-clock Unix timestamp in seconds.  <br /></td></tr>
 <tr class="memitem:a56c4416a08f7284d90b7ec71a78b1b92" id="r_a56c4416a08f7284d90b7ec71a78b1b92"><td class="memItemLeft" align="right" valign="top">int64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a56c4416a08f7284d90b7ec71a78b1b92">uptimeSeconds</a> () const override</td></tr>
 <tr class="memdesc:a56c4416a08f7284d90b7ec71a78b1b92"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return monotonic uptime in seconds since boot.  <br /></td></tr>
-<tr class="memitem:ae90775b4bd42691080e991e42384a5f0" id="r_ae90775b4bd42691080e991e42384a5f0"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae90775b4bd42691080e991e42384a5f0">set</a> (time_t ts)</td></tr>
+<tr class="memitem:ad2398070824487eeee2c215c557a1b67" id="r_ad2398070824487eeee2c215c557a1b67"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad2398070824487eeee2c215c557a1b67">set</a> (time_t ts) override</td></tr>
+<tr class="memdesc:ad2398070824487eeee2c215c557a1b67"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the wall clock.  <br /></td></tr>
+<tr class="memitem:adeb00b63f780c3717921ed0fc49bb7e2" id="r_adeb00b63f780c3717921ed0fc49bb7e2"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adeb00b63f780c3717921ed0fc49bb7e2">setFailSet</a> (bool fail)</td></tr>
 <tr class="memitem:a49aa807b8353daad48c4abb301fd88b8" id="r_a49aa807b8353daad48c4abb301fd88b8"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a49aa807b8353daad48c4abb301fd88b8">setUptime</a> (int64_t sec)</td></tr>
 <tr class="memitem:aacdf7062c30801f54f6c7dfd74e26b6c" id="r_aacdf7062c30801f54f6c7dfd74e26b6c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aacdf7062c30801f54f6c7dfd74e26b6c">advance</a> (time_t seconds)</td></tr>
 <tr class="memdesc:aacdf7062c30801f54f6c7dfd74e26b6c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Advance both wall clock and monotonic uptime together (normal passage of time).  <br /></td></tr>
@@ -135,6 +137,7 @@ Public Member Functions</h2></td></tr>
 Private Attributes</h2></td></tr>
 <tr class="memitem:aa2c326f880a9e09b6741317ed8c37d19" id="r_aa2c326f880a9e09b6741317ed8c37d19"><td class="memItemLeft" align="right" valign="top">time_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa2c326f880a9e09b6741317ed8c37d19">mNow</a></td></tr>
 <tr class="memitem:a03537eefd47a7ea4a58d79d9a4d5a851" id="r_a03537eefd47a7ea4a58d79d9a4d5a851"><td class="memItemLeft" align="right" valign="top">int64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a03537eefd47a7ea4a58d79d9a4d5a851">mUptimeSec</a></td></tr>
+<tr class="memitem:ad59276a467c90d116c5b2b37810464e8" id="r_ad59276a467c90d116c5b2b37810464e8"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad59276a467c90d116c5b2b37810464e8">mFailSet</a> {false}</td></tr>
 </table>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="aa6c5f6aaf2b676c151ff5ff61a92e334" name="aa6c5f6aaf2b676c151ff5ff61a92e334"></a>
@@ -291,42 +294,46 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classFakeClock_a557c31f18ca945333237622fefd9b55a_icgraph.png" border="0" usemap="#aclassFakeClock_a557c31f18ca945333237622fefd9b55a_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassFakeClock_a557c31f18ca945333237622fefd9b55a_icgraph" id="aclassFakeClock_a557c31f18ca945333237622fefd9b55a_icgraph">
-<area shape="rect" title="Return current wall&#45;clock Unix timestamp in seconds." alt="" coords="122,344,243,372"/>
+<area shape="rect" title="Return current wall&#45;clock Unix timestamp in seconds." alt="" coords="122,396,243,424"/>
 <area shape="rect" href="tst__PumpService_8cpp.html#a0b8831f2a2e3b0136aa21d987e31f15f" title=" " alt="" coords="13,5,66,33"/>
-<area shape="poly" title=" " alt="" coords="174,328,163,273,143,200,113,121,94,83,72,47,63,36,61,31,76,44,98,81,118,119,148,199,168,272,179,329"/>
+<area shape="poly" title=" " alt="" coords="176,380,166,316,148,230,117,136,96,90,72,47,63,36,62,31,76,44,101,88,122,134,153,229,172,315,181,380"/>
 <area shape="rect" href="tst__PumpService_8cpp.html#ae687334184b968958fb564867f4ca0cf" title=" " alt="" coords="13,57,66,85"/>
-<area shape="poly" title=" " alt="" coords="172,329,158,283,137,223,109,159,72,99,63,88,61,83,76,96,113,157,142,221,163,281,177,329"/>
+<area shape="poly" title=" " alt="" coords="174,380,163,325,143,252,113,173,94,135,72,99,63,88,61,83,76,96,98,133,118,171,148,251,168,324,179,381"/>
 <area shape="rect" href="tst__PumpService_8cpp.html#ab05cc086ba1d31387e872b60a6c3ecba" title=" " alt="" coords="13,109,66,137"/>
-<area shape="poly" title=" " alt="" coords="168,330,131,246,104,197,72,152,62,140,60,135,76,148,108,195,136,244,173,329"/>
+<area shape="poly" title=" " alt="" coords="172,381,158,335,137,275,109,211,72,151,63,140,61,135,76,148,113,209,142,273,163,333,177,381"/>
 <area shape="rect" href="tst__PumpService_8cpp.html#ad7141e4d704bbe06372cfd63f9adcd3a" title=" " alt="" coords="13,161,66,189"/>
-<area shape="poly" title=" " alt="" coords="163,331,124,271,72,204,61,192,60,187,76,200,129,268,168,330"/>
+<area shape="poly" title=" " alt="" coords="168,382,131,298,104,249,72,204,62,192,60,187,76,200,108,247,136,296,173,381"/>
 <area shape="rect" href="tst__PumpService_8cpp.html#a07617b6e4ced5f6d1e71a91dc83d3d56" title=" " alt="" coords="13,213,66,241"/>
-<area shape="poly" title=" " alt="" coords="154,334,72,256,60,244,58,239,75,252,159,332"/>
-<area shape="rect" href="tst__PumpService_8cpp.html#aa33376c1ec4c66f3c4400afa098f0941" title=" " alt="" coords="13,265,66,293"/>
-<area shape="poly" title=" " alt="" coords="140,337,67,296,66,291,145,335"/>
-<area shape="rect" href="tst__PumpService_8cpp.html#ae8e9e94c3cc356390fe9067ebe789cd0" title=" " alt="" coords="13,317,66,345"/>
-<area shape="poly" title=" " alt="" coords="104,345,68,338,65,334,108,342"/>
-<area shape="rect" href="tst__PumpService_8cpp.html#acdb0edd13a891c09dcd3f3223b21b9cb" title=" " alt="" coords="13,369,66,397"/>
-<area shape="poly" title=" " alt="" coords="105,373,68,381,65,376,108,369"/>
-<area shape="rect" href="tst__PumpService_8cpp.html#afb848c835e9a8d2d2e2850ea714a0a3c" title=" " alt="" coords="13,421,66,449"/>
-<area shape="poly" title=" " alt="" coords="141,382,68,423,65,419,143,377"/>
-<area shape="rect" href="tst__PumpService_8cpp.html#a6f11ee83b46348100e51a5797c25f55c" title=" " alt="" coords="13,473,66,501"/>
-<area shape="poly" title=" " alt="" coords="155,385,75,462,61,474,57,471,72,459,157,380"/>
-<area shape="rect" href="tst__PumpService_8cpp.html#aec0a0bb4a88c645919964cf1336f5d89" title=" " alt="" coords="5,525,74,553"/>
-<area shape="poly" title=" " alt="" coords="164,388,129,447,76,514,63,526,58,523,72,511,124,444,167,383"/>
-<area shape="rect" href="tst__PumpService_8cpp.html#ac608d54a586f5c7574c54bd3f080a361" title=" " alt="" coords="5,577,74,605"/>
-<area shape="poly" title=" " alt="" coords="172,384,136,471,108,520,76,566,63,578,59,575,72,563,104,517,131,469,169,388"/>
-<area shape="rect" href="tst__PumpService_8cpp.html#a1e9cdc5084be71bf9257044e69736e63" title=" " alt="" coords="5,629,74,657"/>
-<area shape="poly" title=" " alt="" coords="175,384,163,435,142,494,113,558,76,618,64,631,60,627,72,615,108,555,137,492,158,433,173,389"/>
-<area shape="rect" href="tst__SafetySupervisor_8cpp.html#a09bdfc006ed63565ecd873b10673e2dd" title=" " alt="" coords="5,681,74,709"/>
-<area shape="poly" title=" " alt="" coords="178,385,168,443,148,516,118,595,98,634,76,670,64,683,60,679,72,667,94,631,113,593,143,515,162,442,175,389"/>
+<area shape="poly" title=" " alt="" coords="163,383,124,323,72,256,61,244,60,239,76,252,129,320,168,382"/>
+<area shape="rect" href="tst__PumpService_8cpp.html#a6f4d7516fd3289526091f2d6b18b6d2e" title=" " alt="" coords="13,265,66,293"/>
+<area shape="poly" title=" " alt="" coords="154,386,72,308,60,296,58,291,75,304,159,384"/>
+<area shape="rect" href="tst__PumpService_8cpp.html#aa33376c1ec4c66f3c4400afa098f0941" title=" " alt="" coords="13,317,66,345"/>
+<area shape="poly" title=" " alt="" coords="140,389,67,348,66,343,145,387"/>
+<area shape="rect" href="tst__PumpService_8cpp.html#ae8e9e94c3cc356390fe9067ebe789cd0" title=" " alt="" coords="13,369,66,397"/>
+<area shape="poly" title=" " alt="" coords="104,397,68,390,65,386,108,394"/>
+<area shape="rect" href="tst__PumpService_8cpp.html#acdb0edd13a891c09dcd3f3223b21b9cb" title=" " alt="" coords="13,421,66,449"/>
+<area shape="poly" title=" " alt="" coords="105,425,68,433,65,428,108,421"/>
+<area shape="rect" href="tst__PumpService_8cpp.html#a7199892256421140b090240f91c3f767" title=" " alt="" coords="13,473,66,501"/>
+<area shape="poly" title=" " alt="" coords="141,434,68,475,64,471,143,429"/>
+<area shape="rect" href="tst__PumpService_8cpp.html#afb848c835e9a8d2d2e2850ea714a0a3c" title=" " alt="" coords="13,525,66,553"/>
+<area shape="poly" title=" " alt="" coords="155,437,75,514,61,526,57,523,72,511,157,432"/>
+<area shape="rect" href="tst__PumpService_8cpp.html#a6f11ee83b46348100e51a5797c25f55c" title=" " alt="" coords="13,577,66,605"/>
+<area shape="poly" title=" " alt="" coords="164,440,129,499,76,566,63,578,58,575,72,563,124,496,166,435"/>
+<area shape="rect" href="tst__PumpService_8cpp.html#aec0a0bb4a88c645919964cf1336f5d89" title=" " alt="" coords="5,629,74,657"/>
+<area shape="poly" title=" " alt="" coords="170,441,136,523,108,572,76,618,63,630,59,627,72,615,104,569,131,521,172,436"/>
+<area shape="rect" href="tst__PumpService_8cpp.html#ac608d54a586f5c7574c54bd3f080a361" title=" " alt="" coords="5,681,74,709"/>
+<area shape="poly" title=" " alt="" coords="175,436,163,487,142,546,113,610,76,670,64,682,60,679,72,667,108,607,137,544,158,485,173,441"/>
+<area shape="rect" href="tst__PumpService_8cpp.html#a1e9cdc5084be71bf9257044e69736e63" title=" " alt="" coords="5,733,74,761"/>
+<area shape="poly" title=" " alt="" coords="177,437,168,495,148,568,118,647,98,686,76,722,64,735,60,731,72,719,94,683,113,645,143,567,162,494,176,442"/>
+<area shape="rect" href="tst__SafetySupervisor_8cpp.html#a09bdfc006ed63565ecd873b10673e2dd" title=" " alt="" coords="5,785,74,813"/>
+<area shape="poly" title=" " alt="" coords="179,437,172,504,153,590,122,685,101,731,76,774,64,787,61,783,72,771,96,728,117,683,148,589,166,503,177,442"/>
 </map>
 </div>
 
 </div>
 </div>
-<a id="ae90775b4bd42691080e991e42384a5f0" name="ae90775b4bd42691080e991e42384a5f0"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae90775b4bd42691080e991e42384a5f0">&#9670;&#160;</a></span>set()</h2>
+<a id="ad2398070824487eeee2c215c557a1b67" name="ad2398070824487eeee2c215c557a1b67"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad2398070824487eeee2c215c557a1b67">&#9670;&#160;</a></span>set()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -335,9 +342,59 @@ Here is the caller graph for this function:</div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">void FakeClock::set </td>
+          <td class="memname">bool FakeClock::set </td>
           <td>(</td>
-          <td class="paramtype">time_t</td>          <td class="paramname"><span class="paramname"><em>ts</em></span></td><td>)</td>
+          <td class="paramtype">time_t</td>          <td class="paramname"><span class="paramname"><em>time</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Set the wall clock. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">time</td><td>Unix timestamp in seconds. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>True on success. </dd></dl>
+
+<p>Implements <a class="el" href="classIClock.html#a4a2f39d604c0bb4f704b8241be724bf7">IClock</a>.</p>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classFakeClock_ad2398070824487eeee2c215c557a1b67_icgraph.png" border="0" usemap="#aclassFakeClock_ad2398070824487eeee2c215c557a1b67_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassFakeClock_ad2398070824487eeee2c215c557a1b67_icgraph" id="aclassFakeClock_ad2398070824487eeee2c215c557a1b67_icgraph">
+<area shape="rect" title="Set the wall clock." alt="" coords="122,57,236,85"/>
+<area shape="rect" href="tst__PumpService_8cpp.html#a0b8831f2a2e3b0136aa21d987e31f15f" title=" " alt="" coords="13,5,66,33"/>
+<area shape="poly" title=" " alt="" coords="123,53,67,32,67,26,127,50"/>
+<area shape="rect" href="tst__PumpService_8cpp.html#aec0a0bb4a88c645919964cf1336f5d89" title=" " alt="" coords="5,57,74,85"/>
+<area shape="poly" title=" " alt="" coords="104,73,75,74,73,69,108,70"/>
+<area shape="rect" href="tst__PumpService_8cpp.html#ac608d54a586f5c7574c54bd3f080a361" title=" " alt="" coords="5,109,74,137"/>
+<area shape="poly" title=" " alt="" coords="123,92,75,113,73,108,128,90"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="adeb00b63f780c3717921ed0fc49bb7e2" name="adeb00b63f780c3717921ed0fc49bb7e2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adeb00b63f780c3717921ed0fc49bb7e2">&#9670;&#160;</a></span>setFailSet()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void FakeClock::setFailSet </td>
+          <td>(</td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>fail</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -347,20 +404,6 @@ Here is the caller graph for this function:</div>
   </tr>
 </table>
 </div><div class="memdoc">
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><img src="classFakeClock_ae90775b4bd42691080e991e42384a5f0_icgraph.png" border="0" usemap="#aclassFakeClock_ae90775b4bd42691080e991e42384a5f0_icgraph" loading="lazy" alt=""/></div>
-<map name="aclassFakeClock_ae90775b4bd42691080e991e42384a5f0_icgraph" id="aclassFakeClock_ae90775b4bd42691080e991e42384a5f0_icgraph">
-<area shape="rect" title=" " alt="" coords="122,57,236,85"/>
-<area shape="rect" href="tst__PumpService_8cpp.html#a0b8831f2a2e3b0136aa21d987e31f15f" title=" " alt="" coords="13,5,66,33"/>
-<area shape="poly" title=" " alt="" coords="123,53,67,32,67,26,127,50"/>
-<area shape="rect" href="tst__PumpService_8cpp.html#aec0a0bb4a88c645919964cf1336f5d89" title=" " alt="" coords="5,57,74,85"/>
-<area shape="poly" title=" " alt="" coords="104,73,75,74,73,69,108,70"/>
-<area shape="rect" href="tst__PumpService_8cpp.html#ac608d54a586f5c7574c54bd3f080a361" title=" " alt="" coords="5,109,74,137"/>
-<area shape="poly" title=" " alt="" coords="123,92,75,113,73,108,128,90"/>
-</map>
-</div>
 
 </div>
 </div>
@@ -420,6 +463,28 @@ Here is the caller graph for this function:</div>
 </div>
 </div>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="ad59276a467c90d116c5b2b37810464e8" name="ad59276a467c90d116c5b2b37810464e8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad59276a467c90d116c5b2b37810464e8">&#9670;&#160;</a></span>mFailSet</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool FakeClock::mFailSet {false}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="aa2c326f880a9e09b6741317ed8c37d19" name="aa2c326f880a9e09b6741317ed8c37d19"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aa2c326f880a9e09b6741317ed8c37d19">&#9670;&#160;</a></span>mNow</h2>
 

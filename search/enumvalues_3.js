@@ -2,7 +2,7 @@ var searchData=
 [
   ['daily_5ftotal_0',['DAILY_TOTAL',['../DeliveryLedger_8h.html#a86e2dcc9f719cd1f254ea424b4c7a4bca012f53b4bdb102cb8345c5f60ddaafd9',1,'DeliveryLedger.h']]],
   ['danger_1',['DANGER',['../namespacehmi__ui.html#a202da104419bc00dfa8a465eaae9f4fca707e893c1db5175432f341eb5d6d1ca7',1,'hmi_ui']]],
-  ['date_5ftime_2',['DATE_TIME',['../classhmi__ui_1_1SettingsScreen.html#ab8e84dbb5e8c56ef586b51fb7e6b816ba43354b9116100a9ffc05d385bd6eb65a',1,'hmi_ui::SettingsScreen']]],
+  ['date_5ftime_2',['DATE_TIME',['../classhmi__ui_1_1TimeScreen.html#a8a4e6df8cec6d9e84c2c27d5b945db46a43354b9116100a9ffc05d385bd6eb65a',1,'hmi_ui::TimeScreen']]],
   ['date_5ftime_5fissue_3',['DATE_TIME_ISSUE',['../IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6a41ad417ee07a933554195c3fabadf6e7',1,'IdsEnums.h']]],
   ['delivering_5fbasal_4',['DELIVERING_BASAL',['../SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aaa62948ce3f8f0bbe9759b40d1a8020823',1,'SafetyTypes.h']]],
   ['delivering_5fbolus_5',['DELIVERING_BOLUS',['../SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aaa176a9d153569aecbd24dba74742c3170',1,'SafetyTypes.h']]],

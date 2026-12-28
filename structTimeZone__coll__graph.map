@@ -1,0 +1,5 @@
+<map id="TimeZone" name="TimeZone">
+<area shape="rect" id="Node000001" title="Offset from UTC and the yearly daylight saving time (DST) rule." alt="" coords="8,128,95,156"/>
+<area shape="rect" id="Node000002" href="$structDstChange.html" title="When daylight saving time starts or ends: the nth weekday of a month, at a local time." alt="" coords="5,5,98,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="54,48,54,128,49,127,49,50"/>
+</map>

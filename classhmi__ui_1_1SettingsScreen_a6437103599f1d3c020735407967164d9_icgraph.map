@@ -3,10 +3,8 @@
 <area shape="poly" id="edge1_Node000001_Node000001" title=" " alt="" coords="675,14,663,10,639,8,618,10,605,15,599,21,600,30,596,27,594,19,602,10,617,5,640,3,664,5,681,15"/>
 <area shape="rect" id="Node000002" href="$classhmi__ui_1_1SettingsScreen.html#a54143fc19b1d0c10c2ba1f120cb4a8d1" title=" " alt="" coords="325,29,495,74"/>
 <area shape="poly" id="edge2_Node000001_Node000002" title=" " alt="" coords="525,52,496,54,496,49,530,52"/>
-<area shape="rect" id="Node000003" href="$classhmi__ui_1_1SettingsScreen.html#a7a5ccb3514297a9c92f52fb771e0fa17" title="Build the settings screen inside parent." alt="" coords="107,29,277,74"/>
-<area shape="poly" id="edge3_Node000002_Node000003" title=" " alt="" coords="307,52,278,54,277,49,312,51"/>
-<area shape="rect" id="Node000004" href="$tst__SettingsLimitsUxVfb_8cpp.html#a3314b8411db045ab1a430a6473ef87ca" title=" " alt="" coords="5,11,59,39"/>
-<area shape="poly" id="edge4_Node000003_Node000004" title=" " alt="" coords="89,36,59,32,59,27,94,34"/>
-<area shape="rect" id="Node000005" href="$tst__SettingsLimitsUxVfb_8cpp.html#aeb40a48cbf71d699c03ec8e11cddd4d3" title=" " alt="" coords="5,63,59,91"/>
-<area shape="poly" id="edge5_Node000003_Node000005" title=" " alt="" coords="89,69,60,75,59,70,94,67"/>
+<area shape="rect" id="Node000003" href="$classhmi__ui_1_1SettingsScreen.html#ab15d446f7361bffa3cc19305e03db911" title="Build the settings screen inside parent." alt="" coords="107,29,277,74"/>
+<area shape="poly" id="edge3_Node000002_Node000003" title=" " alt="" coords="307,52,278,54,278,49,312,52"/>
+<area shape="rect" id="Node000004" href="$tst__SettingsLimitsUxVfb_8cpp.html#a5134e0f74b79b2d9e69470d951d96a27" title=" " alt="" coords="5,38,59,66"/>
+<area shape="poly" id="edge4_Node000003_Node000004" title=" " alt="" coords="89,53,59,54,59,49,94,51"/>
 </map>

@@ -1,9 +1,0 @@
-<map id="bt_cts::writeCurrentTime" name="bt_cts::writeCurrentTime">
-<area shape="rect" id="Node000001" title="Set the pump clock from a Current Time value and tell PumpService about it." alt="" coords="122,57,304,85"/>
-<area shape="rect" id="Node000002" href="$tst__CurrentTimeWriter_8cpp.html#a29418f284f9c81bec7d26dafdc6a3f00" title=" " alt="" coords="5,5,74,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="147,54,74,32,74,27,151,51"/>
-<area shape="rect" id="Node000003" href="$tst__CurrentTimeWriter_8cpp.html#a166a3d5945d948fb88906922ed934b26" title=" " alt="" coords="5,57,74,85"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="104,73,75,74,74,69,108,70"/>
-<area shape="rect" id="Node000004" href="$tst__CurrentTimeWriter_8cpp.html#ab0e3651c2dd5617b675a1f498dfdbf95" title=" " alt="" coords="5,109,74,137"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="150,93,75,116,73,110,149,87"/>
-</map>

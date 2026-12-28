@@ -1,7 +1,11 @@
 <map id="test_status.wait_until" name="test_status.wait_until">
-<area shape="rect" id="Node000001" title=" " alt="" coords="277,48,438,76"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="277,122,438,150"/>
 <area shape="rect" id="Node000002" href="$namespacetest__status.html#a4e3c2d69c9e6d090dc08eb50eca98dd2" title=" " alt="" coords="22,5,212,50"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="259,49,213,44,213,39,264,48"/>
-<area shape="rect" id="Node000003" href="$namespacetest__status.html#a49290b96220c7f8ed7b5541bc6a13c29" title=" " alt="" coords="5,75,229,119"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="258,77,230,83,229,78,264,76"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="319,114,277,90,228,65,199,53,198,48,230,60,280,85,325,113"/>
+<area shape="rect" id="Node000003" href="$namespacetest__status.html#a5705335801aae0d2f03b7f63afb4ff4c" title=" " alt="" coords="22,75,212,119"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="259,121,213,115,212,110,264,119"/>
+<area shape="rect" id="Node000004" href="$namespacetest__status.html#aa88969a385ea084077dca41ec143f056" title=" " alt="" coords="27,144,207,205"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="259,152,208,162,207,157,264,150"/>
+<area shape="rect" id="Node000005" href="$namespacetest__status.html#a49290b96220c7f8ed7b5541bc6a13c29" title=" " alt="" coords="5,229,229,274"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="327,158,282,191,230,219,201,231,199,226,228,215,279,186,322,160"/>
 </map>

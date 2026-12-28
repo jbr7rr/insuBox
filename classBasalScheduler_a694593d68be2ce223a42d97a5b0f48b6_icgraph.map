@@ -1,0 +1,11 @@
+<map id="BasalScheduler::isAnchored" name="BasalScheduler::isAnchored">
+<area shape="rect" id="Node000001" title="Return whether the scheduler currently has a valid tick anchor timestamp." alt="" coords="397,57,598,85"/>
+<area shape="rect" id="Node000002" href="$classBasalScheduler.html#a9b50397ea44c579c422380ccc42b0781" title="Change the time zone while running: the time until now still counts at the old zone&#39;s rate." alt="" coords="107,57,349,85"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="379,71,350,74,349,69,384,71"/>
+<area shape="rect" id="Node000003" href="$tst__BasalScheduler_8cpp.html#af12a32fa1081f647a5fd2aa0628d844c" title=" " alt="" coords="5,5,59,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="156,55,59,29,59,23,160,51"/>
+<area shape="rect" id="Node000004" href="$tst__BasalScheduler_8cpp.html#a74efec80f95ef15f0252b36f8460da22" title=" " alt="" coords="5,57,59,85"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="89,73,60,74,59,69,94,70"/>
+<area shape="rect" id="Node000005" href="$tst__BasalScheduler_8cpp.html#a6d9f2facbe7139effe132d2a5cac152e" title=" " alt="" coords="5,109,59,137"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="158,92,60,119,58,114,157,87"/>
+</map>

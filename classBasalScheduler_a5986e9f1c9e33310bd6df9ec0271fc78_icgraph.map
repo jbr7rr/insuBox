@@ -1,26 +1,45 @@
 <map id="BasalScheduler::getScheduledRateAt" name="BasalScheduler::getScheduledRateAt">
-<area shape="rect" id="Node000001" title="Look up the scheduled basal profile rate at a given UTC timestamp (read&#45;only query)." alt="" coords="563,257,781,302"/>
-<area shape="rect" id="Node000002" href="$classBasalScheduler.html#a49050d8080c207e2c7d5e28f1393dccd" title="Look up the effective basal rate at a given UTC timestamp, accounting for an active TBR and safety ca..." alt="" coords="308,153,515,198"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="597,251,469,201,470,195,603,250"/>
-<area shape="rect" id="Node000005" href="$tst__BasalScheduler_8cpp.html#a901f19f9642e515bcb8e1bca588788f8" title=" " alt="" coords="5,265,59,293"/>
-<area shape="poly" id="edge14_Node000001_Node000005" title=" " alt="" coords="548,282,59,282,59,277,548,277"/>
-<area shape="rect" id="Node000007" href="$tst__BasalScheduler_8cpp.html#af8f53a3cdcacde2cdbaa5507813765f1" title=" " alt="" coords="5,317,59,345"/>
-<area shape="poly" id="edge13_Node000001_Node000007" title=" " alt="" coords="548,292,59,332,59,326,548,287"/>
-<area shape="rect" id="Node000003" href="$tst__BasalScheduler_8cpp.html#accd028f6e2b7087e73dff5e6c136247d" title=" " alt="" coords="5,57,59,85"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="311,150,59,81,59,76,314,146"/>
-<area shape="rect" id="Node000004" href="$tst__BasalScheduler_8cpp.html#a8863bee19b983ed39110956d6e22ab51" title=" " alt="" coords="5,5,59,33"/>
-<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="357,146,259,96,148,55,60,29,58,23,150,50,261,91,363,144"/>
-<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="313,205,60,275,58,270,312,199"/>
-<area shape="rect" id="Node000006" href="$classBasalScheduler.html#a149f11f44108889d31bef77a086e77f6" title="Advance basal scheduler to now, clamping effective rate to maxBasalRateUph." alt="" coords="107,161,260,189"/>
-<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="290,176,261,178,260,173,295,174"/>
-<area shape="poly" id="edge6_Node000006_Node000003" title=" " alt="" coords="147,153,54,88,54,83,151,151"/>
-<area shape="poly" id="edge9_Node000006_Node000004" title=" " alt="" coords="155,151,46,36,48,31,160,149"/>
-<area shape="poly" id="edge10_Node000006_Node000005" title=" " alt="" coords="127,198,108,211,49,267,45,263,105,206,131,194"/>
-<area shape="poly" id="edge7_Node000006_Node000007" title=" " alt="" coords="160,202,49,319,45,315,156,199"/>
-<area shape="rect" id="Node000008" href="$tst__BasalScheduler_8cpp.html#ab80e4d051d5c87b8ab33ebe5c36d131d" title=" " alt="" coords="5,213,59,241"/>
-<area shape="poly" id="edge8_Node000006_Node000008" title=" " alt="" coords="125,197,60,220,58,216,128,192"/>
-<area shape="rect" id="Node000009" href="$tst__BasalScheduler_8cpp.html#a1a54fcaf8d0a809120c10270eb906e22" title=" " alt="" coords="5,109,59,137"/>
-<area shape="poly" id="edge11_Node000006_Node000009" title=" " alt="" coords="124,157,60,135,59,130,129,154"/>
-<area shape="rect" id="Node000010" href="$tst__BasalScheduler_8cpp.html#adf03802802d346b87823f0e5d3dbc513" title=" " alt="" coords="5,161,59,189"/>
-<area shape="poly" id="edge12_Node000006_Node000010" title=" " alt="" coords="89,177,60,178,58,173,93,173"/>
+<area shape="rect" id="Node000001" title="Look up the scheduled basal profile rate at a given UTC timestamp (read&#45;only query)." alt="" coords="904,306,1121,351"/>
+<area shape="rect" id="Node000002" href="$classBasalScheduler.html#a49050d8080c207e2c7d5e28f1393dccd" title="Look up the effective basal rate at a given UTC timestamp, accounting for an active TBR and safety ca..." alt="" coords="648,174,856,219"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="950,299,798,222,799,217,955,299"/>
+<area shape="rect" id="Node000010" href="$tst__BasalScheduler_8cpp.html#af8f53a3cdcacde2cdbaa5507813765f1" title=" " alt="" coords="5,525,59,553"/>
+<area shape="poly" id="edge23_Node000001_Node000010" title=" " alt="" coords="890,357,60,536,59,531,889,352"/>
+<area shape="rect" id="Node000013" href="$tst__BasalScheduler_8cpp.html#a901f19f9642e515bcb8e1bca588788f8" title=" " alt="" coords="5,5,59,33"/>
+<area shape="poly" id="edge24_Node000001_Node000013" title=" " alt="" coords="984,293,929,229,893,194,854,164,802,133,748,107,691,85,632,66,513,39,397,22,288,15,191,13,61,19,58,14,191,8,288,9,397,17,514,33,634,61,693,80,750,102,805,129,857,160,897,190,933,225,989,294"/>
+<area shape="rect" id="Node000018" href="$tst__BasalScheduler_8cpp.html#ae61364d98624a1ea9683ff5ebbd9ea49" title=" " alt="" coords="725,471,779,498"/>
+<area shape="poly" id="edge25_Node000001_Node000018" title=" " alt="" coords="980,361,924,410,857,455,817,471,780,482,779,477,815,466,854,450,921,406,975,363"/>
+<area shape="rect" id="Node000003" href="$classBasalScheduler.html#ae7bb9d99487891671d00770ac44d3e26" title=" " alt="" coords="397,265,600,293"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="665,225,545,267,543,262,670,223"/>
+<area shape="rect" id="Node000009" href="$tst__BasalScheduler_8cpp.html#accd028f6e2b7087e73dff5e6c136247d" title=" " alt="" coords="5,57,59,85"/>
+<area shape="poly" id="edge19_Node000002_Node000009" title=" " alt="" coords="675,169,600,148,463,125,354,116,245,109,106,91,61,80,58,76,107,86,246,104,354,111,463,119,601,143,681,168"/>
+<area shape="rect" id="Node000012" href="$tst__BasalScheduler_8cpp.html#a8863bee19b983ed39110956d6e22ab51" title=" " alt="" coords="5,109,59,137"/>
+<area shape="poly" id="edge20_Node000002_Node000012" title=" " alt="" coords="630,203,518,206,397,199,314,189,250,176,106,142,60,131,58,127,107,137,252,170,315,183,397,194,518,200,635,201"/>
+<area shape="poly" id="edge21_Node000002_Node000013" title=" " alt="" coords="703,166,655,139,599,115,527,93,465,79,356,67,246,61,181,53,106,40,61,29,58,24,107,35,182,48,246,55,357,62,466,74,528,88,601,110,657,135,708,166"/>
+<area shape="rect" id="Node000017" href="$tst__BasalScheduler_8cpp.html#a1831b4a8c43ad94739628ac853708042" title=" " alt="" coords="472,157,525,185"/>
+<area shape="poly" id="edge22_Node000002_Node000017" title=" " alt="" coords="631,185,526,176,525,171,636,184"/>
+<area shape="rect" id="Node000004" href="$classBasalScheduler.html#a9b50397ea44c579c422380ccc42b0781" title="Change the time zone while running: the time until now still counts at the old zone&#39;s rate." alt="" coords="107,369,349,397"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="444,301,267,371,265,366,448,297"/>
+<area shape="rect" id="Node000008" href="$classBasalScheduler.html#a149f11f44108889d31bef77a086e77f6" title="Advance basal scheduler to now, clamping effective rate to maxBasalRateUph." alt="" coords="151,265,304,293"/>
+<area shape="poly" id="edge7_Node000003_Node000008" title=" " alt="" coords="379,280,305,282,304,277,384,278"/>
+<area shape="rect" id="Node000005" href="$tst__BasalScheduler_8cpp.html#af12a32fa1081f647a5fd2aa0628d844c" title=" " alt="" coords="5,473,59,501"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="132,404,108,417,49,475,45,471,105,413,136,401"/>
+<area shape="rect" id="Node000006" href="$tst__BasalScheduler_8cpp.html#a74efec80f95ef15f0252b36f8460da22" title=" " alt="" coords="5,369,59,397"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="89,385,61,386,58,381,93,381"/>
+<area shape="rect" id="Node000007" href="$tst__BasalScheduler_8cpp.html#a6d9f2facbe7139effe132d2a5cac152e" title=" " alt="" coords="5,421,59,449"/>
+<area shape="poly" id="edge6_Node000004_Node000007" title=" " alt="" coords="156,403,107,418,60,430,58,426,106,413,160,400"/>
+<area shape="poly" id="edge9_Node000008_Node000005" title=" " alt="" coords="180,303,144,327,109,360,92,385,83,409,76,433,61,462,51,474,47,471,56,459,71,431,78,407,87,383,105,356,141,323,184,299"/>
+<area shape="poly" id="edge10_Node000008_Node000006" title=" " alt="" coords="186,303,60,372,57,367,187,298"/>
+<area shape="poly" id="edge15_Node000008_Node000007" title=" " alt="" coords="186,303,149,329,108,360,84,384,61,410,49,423,45,420,57,407,80,380,105,356,146,325,190,299"/>
+<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="201,255,57,100,48,88,46,83,61,96,206,253"/>
+<area shape="poly" id="edge11_Node000008_Node000010" title=" " alt="" coords="177,303,142,327,109,360,96,380,89,398,83,434,78,471,72,491,61,514,51,527,47,523,56,511,67,489,73,470,77,433,83,397,91,377,105,356,139,323,181,299"/>
+<area shape="rect" id="Node000011" href="$tst__BasalScheduler_8cpp.html#ab80e4d051d5c87b8ab33ebe5c36d131d" title=" " alt="" coords="5,213,59,241"/>
+<area shape="poly" id="edge12_Node000008_Node000011" title=" " alt="" coords="156,262,60,237,58,232,160,259"/>
+<area shape="poly" id="edge13_Node000008_Node000012" title=" " alt="" coords="135,260,105,243,86,221,77,199,70,177,56,151,49,140,47,135,61,148,75,174,82,197,90,218,108,238,140,258"/>
+<area shape="poly" id="edge14_Node000008_Node000013" title=" " alt="" coords="206,253,143,161,57,48,48,36,47,31,61,44,147,158,212,252"/>
+<area shape="rect" id="Node000014" href="$tst__BasalScheduler_8cpp.html#a55959671a608615764b68a4021bb2c9f" title=" " alt="" coords="5,265,59,293"/>
+<area shape="poly" id="edge16_Node000008_Node000014" title=" " alt="" coords="134,281,60,282,58,277,137,277"/>
+<area shape="rect" id="Node000015" href="$tst__BasalScheduler_8cpp.html#a1a54fcaf8d0a809120c10270eb906e22" title=" " alt="" coords="5,317,59,345"/>
+<area shape="poly" id="edge17_Node000008_Node000015" title=" " alt="" coords="157,300,61,326,58,322,159,295"/>
+<area shape="rect" id="Node000016" href="$tst__BasalScheduler_8cpp.html#adf03802802d346b87823f0e5d3dbc513" title=" " alt="" coords="5,161,59,189"/>
+<area shape="poly" id="edge18_Node000008_Node000016" title=" " alt="" coords="149,261,105,243,77,221,48,192,47,187,81,216,108,238,153,259"/>
 </map>

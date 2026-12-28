@@ -92,29 +92,39 @@ $(function(){initNavTree('bt__cts_8h.html','',''); });
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><code>#include &lt;<a class="el" href="EventDispatcher_8h_source.html">events/EventDispatcher.h</a>&gt;</code><br />
+<code>#include &lt;<a class="el" href="TimeZoneSetting_8h_source.html">pump/TimeZoneSetting.h</a>&gt;</code><br />
 <code>#include &lt;zephyr/bluetooth/gatt.h&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for bt_cts.h:</div>
 <div class="dyncontent">
 <div class="center"><img src="bt__cts_8h__incl.png" border="0" usemap="#alib_2control_2bt__cts_2bt__cts_8h" loading="lazy" alt=""/></div>
 <map name="alib_2control_2bt__cts_2bt__cts_8h" id="alib_2control_2bt__cts_2bt__cts_8h">
-<area shape="rect" title=" " alt="" coords="345,5,474,50"/>
-<area shape="rect" href="EventDispatcher_8h.html" title=" " alt="" coords="214,98,402,126"/>
-<area shape="poly" title=" " alt="" coords="385,49,338,90,335,86,380,52"/>
-<area shape="rect" title=" " alt="" coords="425,98,599,126"/>
-<area shape="poly" title=" " alt="" coords="437,48,486,88,481,88,436,53"/>
+<area shape="rect" title=" " alt="" coords="575,5,705,50"/>
+<area shape="rect" href="EventDispatcher_8h.html" title=" " alt="" coords="277,98,464,126"/>
+<area shape="poly" title=" " alt="" coords="572,50,429,96,427,91,577,48"/>
+<area shape="rect" href="TimeZoneSetting_8h.html" title=" " alt="" coords="547,98,733,126"/>
+<area shape="poly" title=" " alt="" coords="642,48,642,84,638,81,638,53"/>
+<area shape="rect" title=" " alt="" coords="757,98,931,126"/>
+<area shape="poly" title=" " alt="" coords="694,48,800,92,794,92,694,53"/>
 <area shape="rect" title=" " alt="" coords="5,174,75,201"/>
-<area shape="poly" title=" " alt="" coords="261,129,90,175,89,170,259,124"/>
+<area shape="poly" title=" " alt="" coords="304,129,90,176,89,171,305,124"/>
 <area shape="rect" title=" " alt="" coords="98,174,184,201"/>
-<area shape="poly" title=" " alt="" coords="281,126,186,170,184,165,276,127"/>
+<area shape="poly" title=" " alt="" coords="327,128,198,171,196,166,332,125"/>
 <area shape="rect" title=" " alt="" coords="208,174,285,201"/>
-<area shape="poly" title=" " alt="" coords="299,125,269,164,266,160,295,127"/>
+<area shape="poly" title=" " alt="" coords="351,125,283,168,281,163,346,127"/>
 <area shape="rect" title=" " alt="" coords="309,174,432,201"/>
-<area shape="poly" title=" " alt="" coords="320,124,352,162,347,161,318,129"/>
+<area shape="poly" title=" " alt="" coords="372,124,373,159,368,157,369,128"/>
 <area shape="rect" title=" " alt="" coords="457,174,516,201"/>
-<area shape="poly" title=" " alt="" coords="340,124,446,168,440,168,339,129"/>
+<area shape="poly" title=" " alt="" coords="392,124,456,165,451,165,391,129"/>
 <area shape="rect" title=" " alt="" coords="541,174,603,201"/>
-<area shape="poly" title=" " alt="" coords="356,124,528,173,523,173,356,129"/>
+<area shape="poly" title=" " alt="" coords="407,124,529,169,524,170,406,129"/>
+<area shape="rect" title=" " alt="" coords="619,249,685,277"/>
+<area shape="poly" title=" " alt="" coords="643,124,652,235,647,232,639,128"/>
+<area shape="rect" href="LocalTime_8h.html" title=" " alt="" coords="677,174,819,201"/>
+<area shape="poly" title=" " alt="" coords="660,124,719,165,714,164,659,129"/>
+<area shape="poly" title=" " alt="" coords="733,201,682,242,680,237,728,203"/>
+<area shape="rect" title=" " alt="" coords="719,249,777,277"/>
+<area shape="poly" title=" " alt="" coords="750,200,750,235,746,232,746,204"/>
 </map>
 </div>
 </div><div class="textblock"><div class="dynheader">
@@ -146,6 +156,8 @@ Macros</h2></td></tr>
 Functions</h2></td></tr>
 <tr class="memitem:a7b651974fb194384e68bdaef75a2a9f6" id="r_a7b651974fb194384e68bdaef75a2a9f6"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebt__cts.html#a7b651974fb194384e68bdaef75a2a9f6">bt_cts::init</a> (<a class="el" href="classEventDispatcher.html">EventDispatcher</a> &amp;dispatcher)</td></tr>
 <tr class="memdesc:a7b651974fb194384e68bdaef75a2a9f6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Prepare the Current Time Service. The clock cannot be set by a phone before this.  <br /></td></tr>
+<tr class="memitem:a7387c7ac89932296fbf33cd0d0d11354" id="r_a7387c7ac89932296fbf33cd0d0d11354"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebt__cts.html#a7387c7ac89932296fbf33cd0d0d11354">bt_cts::update</a> (const <a class="el" href="structTimeZoneSetting.html">TimeZoneSetting</a> &amp;timeZone)</td></tr>
+<tr class="memdesc:a7387c7ac89932296fbf33cd0d0d11354"><td class="mdescLeft">&#160;</td><td class="mdescRight">Take over the pump's time zone, so a phone can read it.  <br /></td></tr>
 </table>
 <a name="doc-define-members" id="doc-define-members"></a><h2 id="header-doc-define-members" class="groupheader">Macro Definition Documentation</h2>
 <a id="a004b31e09785cfe037f0012345d631d0" name="a004b31e09785cfe037f0012345d631d0"></a>

@@ -1,5 +1,7 @@
 <map id="InMemoryStorage::remove" name="InMemoryStorage::remove">
-<area shape="rect" id="Node000001" title="Delete a persisted key." alt="" coords="107,5,302,33"/>
-<area shape="rect" id="Node000002" href="$tst__DeliveryLedger_8cpp.html#ab4083a669f533d4c19dd43d00a1dcff4" title=" " alt="" coords="5,5,59,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="88,20,59,22,59,17,94,18"/>
+<area shape="rect" id="Node000001" title="Delete a persisted key." alt="" coords="107,32,302,60"/>
+<area shape="rect" id="Node000002" href="$tst__DeliveryLedger_8cpp.html#a7279bd44188693a172861dca50e59238" title=" " alt="" coords="5,5,59,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="94,31,59,26,59,21,98,28"/>
+<area shape="rect" id="Node000003" href="$tst__DeliveryLedger_8cpp.html#ab4083a669f533d4c19dd43d00a1dcff4" title=" " alt="" coords="5,57,59,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="89,63,60,70,59,65,94,62"/>
 </map>

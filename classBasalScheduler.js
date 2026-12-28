@@ -1,7 +1,9 @@
 var classBasalScheduler =
 [
     [ "BasalScheduler", "classBasalScheduler.html#aaa1ba866b3ee1258b92ae9586ecf13fd", null ],
+    [ "accrueUntil", "classBasalScheduler.html#ae7bb9d99487891671d00770ac44d3e26", null ],
     [ "cancelTbr", "classBasalScheduler.html#a95284293dbd2d0503c95b5ab9dbb09b2", null ],
+    [ "changeTimeZone", "classBasalScheduler.html#a9b50397ea44c579c422380ccc42b0781", null ],
     [ "enforceMaxBasalRate", "classBasalScheduler.html#a8657e8f99f65ec930fc8e7de392b78f6", null ],
     [ "getAccumulatedUnits", "classBasalScheduler.html#a5338b84dc8c1714af20ba931a45a39fa", null ],
     [ "getEffectiveRateAt", "classBasalScheduler.html#a49050d8080c207e2c7d5e28f1393dccd", null ],
@@ -10,10 +12,12 @@ var classBasalScheduler =
     [ "getTempBasalRate", "classBasalScheduler.html#a87fd688608761a164e6cf1a3e7564b8f", null ],
     [ "isAnchored", "classBasalScheduler.html#a694593d68be2ce223a42d97a5b0f48b6", null ],
     [ "isTbrActive", "classBasalScheduler.html#a72601c537ef53ee41aa1a9fb14d70fa2", null ],
+    [ "minuteOfDayFromTimestamp", "classBasalScheduler.html#a1878046b06c16bcd5a988acaaa8feecf", null ],
     [ "nextBoundaryAfter", "classBasalScheduler.html#a971556417ca5552e0ac3e0275b5b7d2d", null ],
     [ "refundUnits", "classBasalScheduler.html#aeb2e7c5a93abe0886009d10e6b7771f5", null ],
     [ "resetAnchor", "classBasalScheduler.html#ac27a02b6a046ba4e02c027f2441245d6", null ],
     [ "setProfile", "classBasalScheduler.html#a7380694c12626ab37d6d584d6d8deef1", null ],
+    [ "setTimeZone", "classBasalScheduler.html#aec0d99a3c1841f26d394d5e7025ccce4", null ],
     [ "startTbr", "classBasalScheduler.html#a39dcbc17f901f4eddad565510eb5a9b3", null ],
     [ "tick", "classBasalScheduler.html#a149f11f44108889d31bef77a086e77f6", null ],
     [ "mAccumulatedUnits", "classBasalScheduler.html#ac739be242888bccbe6f3971a6fa6ecb2", null ],
@@ -21,5 +25,7 @@ var classBasalScheduler =
     [ "mMaxTickDeltaSec", "classBasalScheduler.html#ab43a7b34457eb08dc131565c49e9ecd6", null ],
     [ "mMinStepUnits", "classBasalScheduler.html#a4d2f784bc83b8bac64226cad50487fcb", null ],
     [ "mProfile", "classBasalScheduler.html#aa387f396287d4ad34d96d0434814c38b", null ],
-    [ "mTbr", "classBasalScheduler.html#a2003acbc617cdd6faef91f89168cfe65", null ]
+    [ "mTbr", "classBasalScheduler.html#a2003acbc617cdd6faef91f89168cfe65", null ],
+    [ "mTbrExpired", "classBasalScheduler.html#a126a3edcdfde77ac9235d4b8e901998f", null ],
+    [ "mZone", "classBasalScheduler.html#a230bc5e764db10d5bb773e48d95a08a7", null ]
 ];

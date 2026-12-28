@@ -132,6 +132,12 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a449f3b7a510e9c83999b37f2e9f76241"><td class="mdescLeft">&#160;</td><td class="mdescRight">Request entering USB-C firmware update mode after explicit HMI confirmation.  <br /></td></tr>
 <tr class="memitem:a3b97746bc2dfbecd32a479acdb2cbcbf" id="r_a3b97746bc2dfbecd32a479acdb2cbcbf"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3b97746bc2dfbecd32a479acdb2cbcbf">setDateTimeRequest</a> (time_t unixTimestamp)=0</td></tr>
 <tr class="memdesc:a3b97746bc2dfbecd32a479acdb2cbcbf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Manually set the pump wall clock (UTC seconds) as a fallback after battery replacement.  <br /></td></tr>
+<tr class="memitem:a4a1ae03784e9e1cf27f2972ad5c1915d" id="r_a4a1ae03784e9e1cf27f2972ad5c1915d"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4a1ae03784e9e1cf27f2972ad5c1915d">setTimeZoneRequest</a> (const <a class="el" href="structTimeZoneSetting.html">TimeZoneSetting</a> &amp;setting)=0</td></tr>
+<tr class="memdesc:a4a1ae03784e9e1cf27f2972ad5c1915d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the time zone the user chose. Also answers a waiting time zone from the phone.  <br /></td></tr>
+<tr class="memitem:abbe6ccf4a7885fc7b4ea7811be27d781" id="r_abbe6ccf4a7885fc7b4ea7811be27d781"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abbe6ccf4a7885fc7b4ea7811be27d781">refusePhoneTimeZoneRequest</a> ()=0</td></tr>
+<tr class="memdesc:abbe6ccf4a7885fc7b4ea7811be27d781"><td class="mdescLeft">&#160;</td><td class="mdescRight">Keep the pump's time zone instead of the phone's.  <br /></td></tr>
+<tr class="memitem:a17ee561416571047ba6bbd9ea47a564e" id="r_a17ee561416571047ba6bbd9ea47a564e"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a17ee561416571047ba6bbd9ea47a564e">setConfirmPhoneTimeZoneRequest</a> (bool confirm)=0</td></tr>
+<tr class="memdesc:a17ee561416571047ba6bbd9ea47a564e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Choose whether a new time zone from the phone has to be confirmed on the pump.  <br /></td></tr>
 <tr class="memitem:af565324fa5d2bc961a464f4013ced700" id="r_af565324fa5d2bc961a464f4013ced700"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af565324fa5d2bc961a464f4013ced700">setHmiChimesMuted</a> (bool muted)=0</td></tr>
 <tr class="memdesc:af565324fa5d2bc961a464f4013ced700"><td class="mdescLeft">&#160;</td><td class="mdescRight">Mute or unmute non-critical HMI chimes (Class C critical alarms always sound).  <br /></td></tr>
 <tr class="memitem:adbddbdb799083765b8ed0f428e5c2180" id="r_adbddbdb799083765b8ed0f428e5c2180"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adbddbdb799083765b8ed0f428e5c2180">setDisplayTimeoutSec</a> (uint16_t timeoutSec)=0</td></tr>
@@ -552,6 +558,35 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
+<a id="abbe6ccf4a7885fc7b4ea7811be27d781" name="abbe6ccf4a7885fc7b4ea7811be27d781"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abbe6ccf4a7885fc7b4ea7811be27d781">&#9670;&#160;</a></span>refusePhoneTimeZoneRequest()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void IHmiCallback::refusePhoneTimeZoneRequest </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel pure-virtual">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Keep the pump's time zone instead of the phone's. </p>
+
+<p>Implemented in <a class="el" href="classHmiService.html#aa65ea69c369bb66ac740b28be5558c68">HmiService</a>.</p>
+
+</div>
+</div>
 <a id="aaccd7b411926d3fa7570baa04d413d54" name="aaccd7b411926d3fa7570baa04d413d54"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aaccd7b411926d3fa7570baa04d413d54">&#9670;&#160;</a></span>retractRequest()</h2>
 
@@ -623,6 +658,41 @@ Here is the caller graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="103,28,75,30,74,25,108,27"/>
 </map>
 </div>
+
+</div>
+</div>
+<a id="a17ee561416571047ba6bbd9ea47a564e" name="a17ee561416571047ba6bbd9ea47a564e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a17ee561416571047ba6bbd9ea47a564e">&#9670;&#160;</a></span>setConfirmPhoneTimeZoneRequest()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void IHmiCallback::setConfirmPhoneTimeZoneRequest </td>
+          <td>(</td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>confirm</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel pure-virtual">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Choose whether a new time zone from the phone has to be confirmed on the pump. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">confirm</td><td>True to ask the user, false to use it at once. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p>Implemented in <a class="el" href="classHmiService.html#a9be364689bb489ec2c6fb263fd754052">HmiService</a>.</p>
 
 </div>
 </div>
@@ -728,6 +798,41 @@ Here is the caller graph for this function:</div>
 </dl>
 
 <p>Implemented in <a class="el" href="classHmiService.html#a7dca37c558293c6248035ec2046f9da6">HmiService</a>.</p>
+
+</div>
+</div>
+<a id="a4a1ae03784e9e1cf27f2972ad5c1915d" name="a4a1ae03784e9e1cf27f2972ad5c1915d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4a1ae03784e9e1cf27f2972ad5c1915d">&#9670;&#160;</a></span>setTimeZoneRequest()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void IHmiCallback::setTimeZoneRequest </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structTimeZoneSetting.html">TimeZoneSetting</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>setting</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel pure-virtual">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Set the time zone the user chose. Also answers a waiting time zone from the phone. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">setting</td><td>Chosen time zone. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p>Implemented in <a class="el" href="classHmiService.html#aee7de43abf673038e89473e1675bfe34">HmiService</a>.</p>
 
 </div>
 </div>

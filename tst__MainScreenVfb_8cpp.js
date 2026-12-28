@@ -11,5 +11,6 @@ var tst__MainScreenVfb_8cpp =
     [ "TEST_F", "tst__MainScreenVfb_8cpp.html#a25ecb8656894307462f5e13cff9a97aa", null ],
     [ "TEST_F", "tst__MainScreenVfb_8cpp.html#ab6c94a1ba4a0201b5e4112ebaa2123c4", null ],
     [ "TEST_F", "tst__MainScreenVfb_8cpp.html#a87848476d8c7b4339da1c970ae495010", null ],
+    [ "TEST_F", "tst__MainScreenVfb_8cpp.html#ae430c28bc43639a2778736b835ada9fc", null ],
     [ "TEST_F", "tst__MainScreenVfb_8cpp.html#a5ea4be7178745d059bb9398311f2e668", null ]
 ];

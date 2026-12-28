@@ -137,7 +137,7 @@ Static Private Member Functions</h2></td></tr>
 <tr class="memitem:ac2bbf3f16cc4a63d95098063f27cfb02" id="r_ac2bbf3f16cc4a63d95098063f27cfb02"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac2bbf3f16cc4a63d95098063f27cfb02">drawTrend</a> (lv_event_t *event)</td></tr>
 <tr class="memitem:a0a09df8c217a69bf8a1ff738977bc969" id="r_a0a09df8c217a69bf8a1ff738977bc969"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0a09df8c217a69bf8a1ff738977bc969">drawInsulinIcons</a> (lv_event_t *event)</td></tr>
 <tr class="memitem:adcb623ef9c4b278c16957047b5eb798c" id="r_adcb623ef9c4b278c16957047b5eb798c"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adcb623ef9c4b278c16957047b5eb798c">drawAutoLoop</a> (lv_event_t *event)</td></tr>
-<tr class="memitem:ab11216addf6734eed1143cfdd36e2847" id="r_ab11216addf6734eed1143cfdd36e2847"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab11216addf6734eed1143cfdd36e2847">formatTime</a> (time_t ts, char *buf, size_t bufSize)</td></tr>
+<tr class="memitem:a86bc894e89eac3b155ec17999f86f53d" id="r_a86bc894e89eac3b155ec17999f86f53d"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a86bc894e89eac3b155ec17999f86f53d">formatTime</a> (const <a class="el" href="structTimeZoneSetting.html">TimeZoneSetting</a> &amp;timeZone, time_t ts, char *buf, size_t bufSize)</td></tr>
 <tr class="memitem:ac3f4ea2fe708c492e2e4a46f10d3ac07" id="r_ac3f4ea2fe708c492e2e4a46f10d3ac07"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac3f4ea2fe708c492e2e4a46f10d3ac07">formatRemainingMinutes</a> (time_t now, time_t endTs, char *buf, size_t bufSize)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-attribs" class="groupheader"><a id="pri-attribs" name="pri-attribs"></a>
@@ -480,8 +480,8 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
-<a id="ab11216addf6734eed1143cfdd36e2847" name="ab11216addf6734eed1143cfdd36e2847"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab11216addf6734eed1143cfdd36e2847">&#9670;&#160;</a></span>formatTime()</h2>
+<a id="a86bc894e89eac3b155ec17999f86f53d" name="a86bc894e89eac3b155ec17999f86f53d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a86bc894e89eac3b155ec17999f86f53d">&#9670;&#160;</a></span>formatTime()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -492,6 +492,11 @@ Here is the caller graph for this function:</div>
         <tr>
           <td class="memname">void hmi_ui::MainScreen::formatTime </td>
           <td>(</td>
+          <td class="paramtype">const <a class="el" href="structTimeZoneSetting.html">TimeZoneSetting</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>timeZone</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
           <td class="paramtype">time_t</td>          <td class="paramname"><span class="paramname"><em>ts</em></span>, </td>
         </tr>
         <tr>
@@ -514,8 +519,8 @@ Here is the caller graph for this function:</div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><img src="classhmi__ui_1_1MainScreen_ab11216addf6734eed1143cfdd36e2847_icgraph.png" border="0" usemap="#aclasshmi__ui_1_1MainScreen_ab11216addf6734eed1143cfdd36e2847_icgraph" loading="lazy" alt=""/></div>
-<map name="aclasshmi__ui_1_1MainScreen_ab11216addf6734eed1143cfdd36e2847_icgraph" id="aclasshmi__ui_1_1MainScreen_ab11216addf6734eed1143cfdd36e2847_icgraph">
+<div class="center"><img src="classhmi__ui_1_1MainScreen_a86bc894e89eac3b155ec17999f86f53d_icgraph.png" border="0" usemap="#aclasshmi__ui_1_1MainScreen_a86bc894e89eac3b155ec17999f86f53d_icgraph" loading="lazy" alt=""/></div>
+<map name="aclasshmi__ui_1_1MainScreen_a86bc894e89eac3b155ec17999f86f53d_icgraph" id="aclasshmi__ui_1_1MainScreen_a86bc894e89eac3b155ec17999f86f53d_icgraph">
 <area shape="rect" title=" " alt="" coords="708,50,857,95"/>
 <area shape="rect" href="classhmi__ui_1_1MainScreen.html#aef6f7f71ea561ad09e655177d355ef3b" title=" " alt="" coords="510,17,660,62"/>
 <area shape="poly" title=" " alt="" coords="690,57,660,54,660,49,695,57"/>

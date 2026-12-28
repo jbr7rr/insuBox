@@ -8,5 +8,6 @@ var dir_6fc6814421682ddfe3b702fc2490587b =
     [ "MockMotorCallback.h", "MockMotorCallback_8h.html", "MockMotorCallback_8h" ],
     [ "MockPosSensor.h", "MockPosSensor_8h.html", "MockPosSensor_8h" ],
     [ "MockPumpDevice.h", "MockPumpDevice_8h.html", "MockPumpDevice_8h" ],
-    [ "MockPumpDeviceCallback.h", "MockPumpDeviceCallback_8h.html", "MockPumpDeviceCallback_8h" ]
+    [ "MockPumpDeviceCallback.h", "MockPumpDeviceCallback_8h.html", "MockPumpDeviceCallback_8h" ],
+    [ "TestTimeZone.h", "TestTimeZone_8h.html", "TestTimeZone_8h" ]
 ];

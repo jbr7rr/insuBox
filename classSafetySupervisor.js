@@ -31,6 +31,7 @@ var classSafetySupervisor =
     [ "isReservoirEmpty", "classSafetySupervisor.html#a551a83dada1b6f607b050950637d6d00", null ],
     [ "isReservoirLevelKnown", "classSafetySupervisor.html#a87b8faaa72d4c07c043e529ecdc4e4e0", null ],
     [ "isReservoirLow", "classSafetySupervisor.html#a92685957238d8874a9c4c4f86561dc54", null ],
+    [ "isTimeValid", "classSafetySupervisor.html#a907206390bfdcf83ce87530765ae121c", null ],
     [ "isUsbConnected", "classSafetySupervisor.html#a991b7dcf01e90800c725f90e90b35f6b", null ],
     [ "latchFault", "classSafetySupervisor.html#a3784f4040a134a713a012f872721801e", null ],
     [ "primaryFaultAnnunciation", "classSafetySupervisor.html#a91f522b1cad6c6ad7a9904dc841d4aed", null ],
@@ -41,6 +42,7 @@ var classSafetySupervisor =
     [ "setLimits", "classSafetySupervisor.html#a75443c5824a5225d1ae1bbd0b84fda18", null ],
     [ "setPrimed", "classSafetySupervisor.html#a940dca224f9076abcd6220ec925f8d32", null ],
     [ "setReservoirState", "classSafetySupervisor.html#ac000511a54261f29503a72f3b1474106", null ],
+    [ "setTimeZoneKnown", "classSafetySupervisor.html#a8246dc952aeca06bb06b5e7550ade80f", null ],
     [ "setUsbConnected", "classSafetySupervisor.html#a4fecd3bc57a62bcf59ce7f092e0cf100", null ],
     [ "syncClock", "classSafetySupervisor.html#acdb7789da45fc9f9d286ca3b98d78e00", null ],
     [ "mActiveMode", "classSafetySupervisor.html#aa4d461283077e689e010e34aa1e54fe4", null ],
@@ -57,5 +59,6 @@ var classSafetySupervisor =
     [ "mReservoirAttached", "classSafetySupervisor.html#a956db1291b6483870a37d6da42497462", null ],
     [ "mReservoirLevelKnown", "classSafetySupervisor.html#a61f687bc06c50526e001f6e6ce174592", null ],
     [ "mReservoirLevelUnits", "classSafetySupervisor.html#a59bef1c2154fc80b3ed97fe0c19e40be", null ],
+    [ "mTimeZoneKnown", "classSafetySupervisor.html#a16428ed23b79a9510ab94a211aa7e6e4", null ],
     [ "mUsbConnected", "classSafetySupervisor.html#ae40169851ed99891a7c526385c8454af", null ]
 ];

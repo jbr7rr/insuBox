@@ -11,6 +11,7 @@ var searchData=
   ['therapy_5fcontrol_5fstate_5fchanged_8',['THERAPY_CONTROL_STATE_CHANGED',['../IdsEnums_8h.html#ad91823b3e43beef5ccd12321e1d0e0c4a1395b346a66c255b96bb98c1ed7950da',1,'IdsEnums.h']]],
   ['therapy_5fstate_5fchanged_9',['THERAPY_STATE_CHANGED',['../DeliveryLedger_8h.html#a86e2dcc9f719cd1f254ea424b4c7a4bca95bdd080f66d013c41e2ba37fbb7e19a',1,'DeliveryLedger.h']]],
   ['thirtysecond_10',['ThirtySecond',['../IStepperDriver_8h.html#adce571876d817ee309d07e335590a0aca210db55b81063b95867bd864b4c01855',1,'IStepperDriver.h']]],
-  ['timererror_11',['TimerError',['../classMotor.html#aa2b5e5cf4daaabd532d082da25b5032ba5797db7763f154e35bdfb65a5710d222',1,'Motor']]],
-  ['total_5fdaily_5finsulin_5fchanged_12',['TOTAL_DAILY_INSULIN_CHANGED',['../IdsEnums_8h.html#ad91823b3e43beef5ccd12321e1d0e0c4a912750521e0bc4aec306dedff02a3218',1,'IdsEnums.h']]]
+  ['time_5fzone_5fnot_5fset_11',['TIME_ZONE_NOT_SET',['../SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba2b7b47f1ea25f92bf8fd1cedf8b70c96',1,'SafetyTypes.h']]],
+  ['timererror_12',['TimerError',['../classMotor.html#aa2b5e5cf4daaabd532d082da25b5032ba5797db7763f154e35bdfb65a5710d222',1,'Motor']]],
+  ['total_5fdaily_5finsulin_5fchanged_13',['TOTAL_DAILY_INSULIN_CHANGED',['../IdsEnums_8h.html#ad91823b3e43beef5ccd12321e1d0e0c4a912750521e0bc4aec306dedff02a3218',1,'IdsEnums.h']]]
 ];

@@ -114,6 +114,8 @@ $(function(){initNavTree('functions_m.html','',''); });
 <li>mAnnunciations&#160;:&#160;<a class="el" href="classIdsReadModel.html#a1c921df4cba672f93e332e7ee4bb0a94">IdsReadModel</a></li>
 <li>mAnyKeyHeld&#160;:&#160;<a class="el" href="classhmi__ui_1_1WakeKeyFilter.html#a57d0c00e7816b49a714f19ba729b93ee">hmi_ui::WakeKeyFilter</a></li>
 <li>mapEditDirection()&#160;:&#160;<a class="el" href="classhmi__ui_1_1WakeKeyFilter.html#a4d58d393a3e89635c00128e9cd452729">hmi_ui::WakeKeyFilter</a></li>
+<li>mAppliedShiftDamaged&#160;:&#160;<a class="el" href="classDeliveryLedger.html#ab3d81ef5c2c26087bc0707922f1578a4">DeliveryLedger</a></li>
+<li>mAppliedShiftSec&#160;:&#160;<a class="el" href="classDeliveryLedger.html#a8fcb322376548f786c67c8e8271d675c">DeliveryLedger</a></li>
 <li>MARGIN&#160;:&#160;<a class="el" href="classAnnunciationIds.html#a4cdf5444a87addcc9acc0c491ba5821d">AnnunciationIds</a></li>
 <li>mark()&#160;:&#160;<a class="el" href="classpump_1_1Pump.html#a4cf420ad7edd5d7f1c161acfed26bb53">pump.Pump</a></li>
 <li>mAudioWork&#160;:&#160;<a class="el" href="classPumpService.html#a8a78606fe4666fcd04edceb7b4c89d0f">PumpService</a></li>
@@ -135,6 +137,7 @@ $(function(){initNavTree('functions_m.html','',''); });
 <li>MAX_LISTENERS_PER_EVENT&#160;:&#160;<a class="el" href="classEventDispatcher.html#af8ff81087a4fb35c1fa706a4a0acddb9">EventDispatcher</a></li>
 <li>MAX_LOG_ENTRIES&#160;:&#160;<a class="el" href="classDeliveryLedger.html#a69d33556069c469b0aac19425b6e49ba">DeliveryLedger</a></li>
 <li>MAX_MOTOR_PHASE&#160;:&#160;<a class="el" href="classDeliveryLedger.html#a462446ca593fd337a1c76671ea96eabb">DeliveryLedger</a></li>
+<li>MAX_OFFSET_MINUTES&#160;:&#160;<a class="el" href="structTimeZone.html#a7539d6ace9d2b6bbde040fc10a67def6">TimeZone</a></li>
 <li>MAX_PREFIX_LEN&#160;:&#160;<a class="el" href="classNvsStorage.html#a328b9139f57addc350d09df355233e4a">NvsStorage</a></li>
 <li>MAX_RECENT_BOLUSES&#160;:&#160;<a class="el" href="classDeliveryLedger.html#ac500fffce75229d4f77b4f8cf0596ba4">DeliveryLedger</a></li>
 <li>MAX_SEGMENTS&#160;:&#160;<a class="el" href="structBasalProfile.html#a712359ce41c3a77be9955ef996798697">BasalProfile</a>, <a class="el" href="classBasalScheduleDraft.html#a8e6a4c65eac8edf35bed4e29fa4f4ca3">BasalScheduleDraft</a></li>
@@ -168,18 +171,21 @@ $(function(){initNavTree('functions_m.html','',''); });
 <li>mBtPairingStateTask&#160;:&#160;<a class="el" href="classHmiService.html#a7e2411e6190b8e575a647d6c475fc3cc">HmiService</a></li>
 <li>mCalibrated&#160;:&#160;<a class="el" href="classSafetySupervisor.html#a63c53f61ce134fd586fc4f94bddea7ab">SafetySupervisor</a></li>
 <li>mCallback&#160;:&#160;<a class="el" href="classInsuBoxPowerDevice.html#a24af22642ac33a9b5948a41129e8ffd3">InsuBoxPowerDevice</a>, <a class="el" href="classMotor.html#a78e13927f43a67ac92dec9d0ec33cc50">Motor</a></li>
-<li>mCallbacks&#160;:&#160;<a class="el" href="classhmi__ui_1_1AlarmOverlay.html#a4ad614f5405c7742179b719f870394a4">hmi_ui::AlarmOverlay</a>, <a class="el" href="classhmi__ui_1_1BasalEditorScreen.html#ac460f24f31a54f942319eb769a69203c">hmi_ui::BasalEditorScreen</a>, <a class="el" href="classhmi__ui_1_1BolusScreen.html#ac5de0451363cc05fdd1406387a734291">hmi_ui::BolusScreen</a>, <a class="el" href="classhmi__ui_1_1HoldConfirmScreen.html#a4c85f07e640169bf3fc91f59d74ab765">hmi_ui::HoldConfirmScreen</a>, <a class="el" href="classhmi__ui_1_1MainScreen.html#ab5512971423f8e4e77dc3b48752972b3">hmi_ui::MainScreen</a>, <a class="el" href="classhmi__ui_1_1PairPhoneScreen.html#ad0d584288f4f441d571207e5287df0ac">hmi_ui::PairPhoneScreen</a>, <a class="el" href="classhmi__ui_1_1SafetyLimitsScreen.html#ad1e790a7d2da150424087128c29acd98">hmi_ui::SafetyLimitsScreen</a>, <a class="el" href="classhmi__ui_1_1SettingsScreen.html#a08cd92fdede2519d7ae8274c3bba1a21">hmi_ui::SettingsScreen</a>, <a class="el" href="classhmi__ui_1_1StatusScreen.html#a97c14304dbada4bad4e4fb65cd152129">hmi_ui::StatusScreen</a>, <a class="el" href="classhmi__ui_1_1TbrScreen.html#a07fa4d1132f38eb1ef078fc562e794dc">hmi_ui::TbrScreen</a></li>
+<li>mCallbacks&#160;:&#160;<a class="el" href="classhmi__ui_1_1AlarmOverlay.html#a4ad614f5405c7742179b719f870394a4">hmi_ui::AlarmOverlay</a>, <a class="el" href="classhmi__ui_1_1BasalEditorScreen.html#ac460f24f31a54f942319eb769a69203c">hmi_ui::BasalEditorScreen</a>, <a class="el" href="classhmi__ui_1_1BolusScreen.html#ac5de0451363cc05fdd1406387a734291">hmi_ui::BolusScreen</a>, <a class="el" href="classhmi__ui_1_1HoldConfirmScreen.html#a4c85f07e640169bf3fc91f59d74ab765">hmi_ui::HoldConfirmScreen</a>, <a class="el" href="classhmi__ui_1_1MainScreen.html#ab5512971423f8e4e77dc3b48752972b3">hmi_ui::MainScreen</a>, <a class="el" href="classhmi__ui_1_1PairPhoneScreen.html#ad0d584288f4f441d571207e5287df0ac">hmi_ui::PairPhoneScreen</a>, <a class="el" href="classhmi__ui_1_1SafetyLimitsScreen.html#ad1e790a7d2da150424087128c29acd98">hmi_ui::SafetyLimitsScreen</a>, <a class="el" href="classhmi__ui_1_1SettingsScreen.html#a08cd92fdede2519d7ae8274c3bba1a21">hmi_ui::SettingsScreen</a>, <a class="el" href="classhmi__ui_1_1StatusScreen.html#a97c14304dbada4bad4e4fb65cd152129">hmi_ui::StatusScreen</a>, <a class="el" href="classhmi__ui_1_1TbrScreen.html#a07fa4d1132f38eb1ef078fc562e794dc">hmi_ui::TbrScreen</a>, <a class="el" href="classhmi__ui_1_1TimeScreen.html#a369b60136c48b70354c7c66d870a5faf">hmi_ui::TimeScreen</a></li>
 <li>mCancelBtn&#160;:&#160;<a class="el" href="classhmi__ui_1_1BolusScreen.html#ad83d00bcc5244a6f0d71f911c0bd8c29">hmi_ui::BolusScreen</a>, <a class="el" href="classhmi__ui_1_1HoldConfirmScreen.html#a3cbf50552b8a35abc69d1e291ede1c96">hmi_ui::HoldConfirmScreen</a></li>
 <li>mChimeValueLabel&#160;:&#160;<a class="el" href="classhmi__ui_1_1SettingsScreen.html#a662ee83ffa687ec9159209abf4fab8c8">hmi_ui::SettingsScreen</a></li>
 <li>mClientConnections&#160;:&#160;<a class="el" href="classBLEComm.html#a7324791c26c006def1042b4027c45239">BLEComm</a></li>
 <li>mClock&#160;:&#160;<a class="el" href="classPumpService.html#a612de2ba3fe1627bbfe0cb4c84efaf72">PumpService</a>, <a class="el" href="classSafetySupervisor.html#a7938d75e3a50ad266dc7c072dfa13c59">SafetySupervisor</a></li>
 <li>mClockAlarmActive&#160;:&#160;<a class="el" href="classPumpService.html#ae5ac8eedcd1b156ba653b2d095b90ddf">PumpService</a></li>
+<li>mClockConfirmationMissed&#160;:&#160;<a class="el" href="classDeliveryLedger.html#a432d87432fea4593f9bb26f47731022a">DeliveryLedger</a></li>
 <li>mClockJumpLatched&#160;:&#160;<a class="el" href="classSafetySupervisor.html#a097b15b59c740df8967462b313ee4ab1">SafetySupervisor</a></li>
+<li>mClockTrusted&#160;:&#160;<a class="el" href="classDeliveryLedger.html#aa6ccd13ec5454ecc25a84a7a1c2849be">DeliveryLedger</a></li>
 <li>mCommandQueueBuf&#160;:&#160;<a class="el" href="classPumpService.html#af7bf3494fa860897f1792d121d1960dc">PumpService</a></li>
 <li>mCommandWork&#160;:&#160;<a class="el" href="classPumpService.html#a2367e8cfbe77ddd4ccd7a0cd6d40d256">PumpService</a></li>
 <li>mCompletionWork&#160;:&#160;<a class="el" href="classMotor.html#ad6a2063d7468eb33a4265eef57f6156b">Motor</a></li>
 <li>mConfig&#160;:&#160;<a class="el" href="classDrv8426eDriver.html#a5ca4559bb6997b4325d0eb696aea2b32">Drv8426eDriver</a>, <a class="el" href="classDrv8428Driver.html#a5cba925caf2f083ecfd937f7a416cfc4">Drv8428Driver</a></li>
 <li>mConfirmed&#160;:&#160;<a class="el" href="classhmi__ui_1_1HoldConfirmScreen.html#a9c923f52784ac6a62d4e5791e92d5e05">hmi_ui::HoldConfirmScreen</a></li>
+<li>mConfirmLabel&#160;:&#160;<a class="el" href="classhmi__ui_1_1TimeScreen.html#a547a7638229769e6eab0b1c3fc21e059">hmi_ui::TimeScreen</a></li>
 <li>mConnectionsArray&#160;:&#160;<a class="el" href="classBLEComm.html#a2db266458446ee603c18c96ae285da61">BLEComm</a></li>
 <li>mConnectionsMutex&#160;:&#160;<a class="el" href="classBLEComm.html#a616a349037bd4dbfec2de6a493d562c5">BLEComm</a></li>
 <li>mCorruptKeysMask&#160;:&#160;<a class="el" href="classDeliveryLedger.html#af277d743081452585ec7750e1b3e0559">DeliveryLedger</a></li>
@@ -188,13 +194,16 @@ $(function(){initNavTree('functions_m.html','',''); });
 <li>mCounterDev&#160;:&#160;<a class="el" href="classCounterStepTimer.html#a485f3718e189879e041a1b7a5ffb4aa3">CounterStepTimer</a></li>
 <li>mCriticalAnnunciationActive&#160;:&#160;<a class="el" href="classPowerService.html#a5a4db6f114ceb5f27b60553094fae7ba">PowerService</a></li>
 <li>mCriticalConsecutiveCount&#160;:&#160;<a class="el" href="classInsuBoxPowerDevice.html#a5046daa99bd5f57668c9a62c7cb0f6d0">InsuBoxPowerDevice</a></li>
+<li>mCurrentLocalDay&#160;:&#160;<a class="el" href="classDeliveryLedger.html#a1e05414db3b443799d0119ef82763857">DeliveryLedger</a></li>
 <li>mCurrentPosition&#160;:&#160;<a class="el" href="classMotor.html#a436f5043d6c55121111d1ccfeabe957d">Motor</a></li>
 <li>mCurrentTune&#160;:&#160;<a class="el" href="classBuzzer.html#a96a257437079ce5b6f6bd5aa443370a6">Buzzer</a></li>
-<li>mCurrentUtcDay&#160;:&#160;<a class="el" href="classDeliveryLedger.html#a999f159327b578152ccc7c0f32bb4f5b">DeliveryLedger</a></li>
 <li>mDailyBasalUnits&#160;:&#160;<a class="el" href="classDeliveryLedger.html#a245b53770ae442e77dd39ee8e0737eab">DeliveryLedger</a></li>
 <li>mDailyBolusUnits&#160;:&#160;<a class="el" href="classDeliveryLedger.html#a5594f35259e13cdc677903e18a620509">DeliveryLedger</a></li>
-<li>mDaySpin&#160;:&#160;<a class="el" href="classhmi__ui_1_1SettingsScreen.html#a868377b33fdd0ae78942bf044bc8b905">hmi_ui::SettingsScreen</a></li>
+<li>mDayIncomplete&#160;:&#160;<a class="el" href="classDeliveryLedger.html#a632204f77e61d3e3d66e5be8ab88c878">DeliveryLedger</a></li>
+<li>mDaySpin&#160;:&#160;<a class="el" href="classhmi__ui_1_1TimeScreen.html#a30e45deeb478bcd29943d5d6ea53b891">hmi_ui::TimeScreen</a></li>
 <li>mDeleteBtn&#160;:&#160;<a class="el" href="classhmi__ui_1_1BasalEditorScreen.html#ad0c085cd7f7507dc19000f676e5cc9f4">hmi_ui::BasalEditorScreen</a></li>
+<li>mDeliveredBasalUnits&#160;:&#160;<a class="el" href="classDeliveryLedger.html#a58c16705c878a3af012c37af37a882b4">DeliveryLedger</a></li>
+<li>mDeliveredBolusUnits&#160;:&#160;<a class="el" href="classDeliveryLedger.html#a46721364db48bf7ca7b41c11b850d3f2">DeliveryLedger</a></li>
 <li>mDeliveredLastHour&#160;:&#160;<a class="el" href="classhmi__ui_1_1BolusScreen.html#a531e629607d9296f9833b0b199dc2104">hmi_ui::BolusScreen</a></li>
 <li>mDeliveryActive&#160;:&#160;<a class="el" href="classDfuService.html#a81823135880842c3802f07243506cbe9">DfuService</a></li>
 <li>mDeliveryOrPrimeActive&#160;:&#160;<a class="el" href="classPumpService.html#a9e13318bc19ffc4421577a78a9021522">PumpService</a></li>
@@ -208,13 +217,8 @@ $(function(){initNavTree('functions_m.html','',''); });
 <li>mDispatcher&#160;:&#160;<a class="el" href="classBLEComm.html#aa5a42f0a444dda9be0b57552f5d25257">BLEComm</a>, <a class="el" href="classControlService.html#aa66c89b0fb0d8abda6201e6811d7dbad">ControlService</a>, <a class="el" href="classDfuService.html#a939d2b020e9b4a5fcfdd1aa8952332e8">DfuService</a>, <a class="el" href="classHmiService.html#a4fd3a0d7c1d386d8aef1260c7dbe5899">HmiService</a>, <a class="el" href="classPowerService.html#ad32870ca403581c89f680e810668ae14">PowerService</a>, <a class="el" href="classPumpService.html#a0db98d9922cdbeedf65f4b0e76c9bb83">PumpService</a>, <a class="el" href="classShellService.html#ae1c1a7d90565155c8f1ffa668828c6a4">ShellService</a></li>
 <li>mDisplayOn&#160;:&#160;<a class="el" href="classhmi__test_1_1VfbEncoderHarness.html#ac1353d6218a3baf2072df59789c0f27d">hmi_test::VfbEncoderHarness</a></li>
 <li>mDraft&#160;:&#160;<a class="el" href="classhmi__ui_1_1BasalEditorScreen.html#a89fa662e72c07ec08184e5a762829a95">hmi_ui::BasalEditorScreen</a>, <a class="el" href="classhmi__ui_1_1SafetyLimitsScreen.html#a4c6269ae5a842f608a47bcd84fe43f8e">hmi_ui::SafetyLimitsScreen</a></li>
-<li>mDraftDay&#160;:&#160;<a class="el" href="classhmi__ui_1_1SettingsScreen.html#a4002a1ebe76bdda79e1cd30f83dd08f1">hmi_ui::SettingsScreen</a></li>
 <li>mDraftDurationMin&#160;:&#160;<a class="el" href="classhmi__ui_1_1TbrScreen.html#af3ab959520c40a6c893316b84a2248a3">hmi_ui::TbrScreen</a></li>
-<li>mDraftHour&#160;:&#160;<a class="el" href="classhmi__ui_1_1SettingsScreen.html#a3f2aad57cdf8e2cd69acf19f1e0bdeef">hmi_ui::SettingsScreen</a></li>
-<li>mDraftMinute&#160;:&#160;<a class="el" href="classhmi__ui_1_1SettingsScreen.html#a679d26d9ebac04ac068833e76c810702">hmi_ui::SettingsScreen</a></li>
-<li>mDraftMonth&#160;:&#160;<a class="el" href="classhmi__ui_1_1SettingsScreen.html#aae0ac63882f5b28334a4e21c1437ea67">hmi_ui::SettingsScreen</a></li>
 <li>mDraftRateCentiUph&#160;:&#160;<a class="el" href="classhmi__ui_1_1TbrScreen.html#ac98e5d658eb006e8578db07ac051b829">hmi_ui::TbrScreen</a></li>
-<li>mDraftYear&#160;:&#160;<a class="el" href="classhmi__ui_1_1SettingsScreen.html#a4f3cf69803adde058fa34957fbe51e83">hmi_ui::SettingsScreen</a></li>
 <li>mDriver&#160;:&#160;<a class="el" href="classMotor.html#a84ce431f4e367dece57964a4fc1ac9a7">Motor</a></li>
 <li>mDriverEnergized&#160;:&#160;<a class="el" href="classMotor.html#a349e058cd0595cda8fea8a4369bab621">Motor</a></li>
 <li>mDurationRoller&#160;:&#160;<a class="el" href="classhmi__ui_1_1TbrScreen.html#a40360b367350cc897688dd53df22fcef">hmi_ui::TbrScreen</a></li>
@@ -227,6 +231,7 @@ $(function(){initNavTree('functions_m.html','',''); });
 <li>mFailInit&#160;:&#160;<a class="el" href="classInMemoryStorage.html#a94279177d89f058699240faacf33c7b6">InMemoryStorage</a></li>
 <li>mFailNextWrite&#160;:&#160;<a class="el" href="classInMemoryStorage.html#a678d5e4e3c516dda15bf68da72ef4a87">InMemoryStorage</a></li>
 <li>mFailReadKey&#160;:&#160;<a class="el" href="classInMemoryStorage.html#a3bd371d8692664b9a18690322d3c7481">InMemoryStorage</a></li>
+<li>mFailSet&#160;:&#160;<a class="el" href="classFakeClock.html#ad59276a467c90d116c5b2b37810464e8">FakeClock</a></li>
 <li>mFaultCb&#160;:&#160;<a class="el" href="classDrv8426eDriver.html#a636488236ba1e08f208f198f7b029c0d">Drv8426eDriver</a>, <a class="el" href="classDrv8428Driver.html#ae90be044050eeea5bee96cb5835e47b3">Drv8428Driver</a></li>
 <li>mFaultCtx&#160;:&#160;<a class="el" href="classDrv8426eDriver.html#a1999d60df2affc02af4023f6c58ddd98">Drv8426eDriver</a>, <a class="el" href="classDrv8428Driver.html#a1c4c4170b8390592665a95c3e5f1f154">Drv8428Driver</a></li>
 <li>mFaultLatched&#160;:&#160;<a class="el" href="classDrv8426eDriver.html#a5bb0de1c7e7afaaa39ec670cc393d794">Drv8426eDriver</a></li>
@@ -258,10 +263,11 @@ $(function(){initNavTree('functions_m.html','',''); });
 <li>mHourlyValue&#160;:&#160;<a class="el" href="classhmi__ui_1_1StatusScreen.html#a54de328bbe214be327b0af45a307bac6">hmi_ui::StatusScreen</a></li>
 <li>mHourOptionsBuf&#160;:&#160;<a class="el" href="classhmi__ui_1_1BasalEditorScreen.html#aabb91742e089fd77fb2526302566455d">hmi_ui::BasalEditorScreen</a></li>
 <li>mHourRoller&#160;:&#160;<a class="el" href="classhmi__ui_1_1BasalEditorScreen.html#ac1d9f490b54e68ef212f9184dfd2344e">hmi_ui::BasalEditorScreen</a></li>
-<li>mHourSpin&#160;:&#160;<a class="el" href="classhmi__ui_1_1SettingsScreen.html#ac7a562a54e30899ddf2969ba881fa25e">hmi_ui::SettingsScreen</a></li>
+<li>mHourSpin&#160;:&#160;<a class="el" href="classhmi__ui_1_1TimeScreen.html#ae025bfdbc8ea2c18af81a43e3496a19e">hmi_ui::TimeScreen</a></li>
 <li>mIconsLabel&#160;:&#160;<a class="el" href="classhmi__ui_1_1MainScreen.html#a3b344b1d93bb72c16fc3746c9eb782d3">hmi_ui::MainScreen</a></li>
 <li>MIN_CLOCK_JUMP_SEC&#160;:&#160;<a class="el" href="structSafetyLimits.html#aa31dfbc37d1269b6ebf6e32b3e00f57b">SafetyLimits</a></li>
 <li>MIN_DURATION_MIN&#160;:&#160;<a class="el" href="classhmi__ui_1_1TbrScreen.html#a385447c9923f3f934509bb856a4719be">hmi_ui::TbrScreen</a></li>
+<li>MIN_OFFSET_MINUTES&#160;:&#160;<a class="el" href="structTimeZone.html#aab6ef2a42a191e4d9851ebdcbb6c1481">TimeZone</a></li>
 <li>MIN_PLAUSIBLE_EPOCH&#160;:&#160;<a class="el" href="classSafetySupervisor.html#ae08147f0c5844b3d93829eb4c95e7306">SafetySupervisor</a></li>
 <li>mIndev&#160;:&#160;<a class="el" href="classhmi__test_1_1VfbEncoderHarness.html#ad38c353d0f89dfd855e6008d8f87f973">hmi_test::VfbEncoderHarness</a></li>
 <li>mInFlight&#160;:&#160;<a class="el" href="classDeliveryLedger.html#ac05d38a732114a3f3fd84d416b33dab5">DeliveryLedger</a></li>
@@ -273,7 +279,9 @@ $(function(){initNavTree('functions_m.html','',''); });
 <li>minSpanGauss&#160;:&#160;<a class="el" href="structPosSensorMath_1_1CalibrationSelfTestResult.html#a614f01fbc9e1ccd8e7ec6d04cd27eee9">PosSensorMath::CalibrationSelfTestResult</a></li>
 <li>mInstance&#160;:&#160;<a class="el" href="classShellService.html#ab3e839c2930a2453d1e1fe026eee674e">ShellService</a></li>
 <li>mInsulinDeliveryDevice&#160;:&#160;<a class="el" href="classControlService.html#a15a9cea13a5ea2276e9f1b3ad87446f3">ControlService</a></li>
-<li>minuteOfDayFromTimestamp()&#160;:&#160;<a class="el" href="classBasalScheduler.html#acca817b44122b60401a59bfeab95aac3">BasalScheduler</a></li>
+<li>minute&#160;:&#160;<a class="el" href="structCivilTime.html#a7c655ece636f547182895d9dfe9aa17d">CivilTime</a></li>
+<li>minuteOfDayFromTimestamp()&#160;:&#160;<a class="el" href="classBasalScheduler.html#a1878046b06c16bcd5a988acaaa8feecf">BasalScheduler</a></li>
+<li>minutes&#160;:&#160;<a class="el" href="structDstChange.html#ac2a24f210f59c7f9c72b0ff16e2deefd">DstChange</a></li>
 <li>MINUTES_PER_DAY&#160;:&#160;<a class="el" href="structBasalProfile.html#ae55fb86818c5ce516dee35656c25fed3">BasalProfile</a>, <a class="el" href="classBasalScheduleDraft.html#a7bc1477931aae39d008d2779b0915525">BasalScheduleDraft</a></li>
 <li>MINUTES_PER_HOUR&#160;:&#160;<a class="el" href="classBasalScheduleDraft.html#afde53f44462cfe85503751d701018041">BasalScheduleDraft</a></li>
 <li>mIobLabel&#160;:&#160;<a class="el" href="classhmi__ui_1_1MainScreen.html#ad6ee7f3804604ac31f2b64f1806bd410">hmi_ui::MainScreen</a></li>
@@ -283,6 +291,7 @@ $(function(){initNavTree('functions_m.html','',''); });
 <li>mLastBtState&#160;:&#160;<a class="el" href="classShellService.html#a1cf49b295e7c14c37769abac3b4b0fe4">ShellService</a></li>
 <li>mLastCommittedDeliveryId&#160;:&#160;<a class="el" href="classDeliveryLedger.html#a98cfba658095c0fbe58cbf23bae0920b">DeliveryLedger</a></li>
 <li>mLastLoggedBasalRateUph&#160;:&#160;<a class="el" href="classPumpService.html#aecb9d95231aa679b65108ad8c5bfa5ab">PumpService</a></li>
+<li>mLastOffsetSec&#160;:&#160;<a class="el" href="classPumpService.html#aeacdbadc6419ebec460f595a326851df">PumpService</a></li>
 <li>mLastPairingState&#160;:&#160;<a class="el" href="classShellService.html#a12027b3356c6b8e5eef6942b42d0ab4a">ShellService</a></li>
 <li>mLastPlayedTone&#160;:&#160;<a class="el" href="classAlarmAudioManager.html#a17cfde667b95c60a88c5e32f683ef0ff">AlarmAudioManager</a></li>
 <li>mLastPlayUptimeSec&#160;:&#160;<a class="el" href="classAlarmAudioManager.html#a7604eef60b8f457fc8bcb95e2587357f">AlarmAudioManager</a></li>
@@ -307,17 +316,21 @@ $(function(){initNavTree('functions_m.html','',''); });
 <li>mLowReservoirActive&#160;:&#160;<a class="el" href="classPumpService.html#ae107b9d4e745279dd040c6782222ff18">PumpService</a></li>
 <li>mLowSeries&#160;:&#160;<a class="el" href="classhmi__ui_1_1MainScreen.html#a9b59ccd2feded0c40c465eb90c30249f">hmi_ui::MainScreen</a></li>
 <li>mLUTReady&#160;:&#160;<a class="el" href="classPosSensor.html#af48da739ed75d9b48e5e5009253147d9">PosSensor</a></li>
+<li>mMatches&#160;:&#160;<a class="el" href="classhmi__ui_1_1TimeScreen.html#ac753d064ef536646be64f933fd8f2d3e">hmi_ui::TimeScreen</a></li>
 <li>mMaxCentiUnits&#160;:&#160;<a class="el" href="classhmi__ui_1_1BolusScreen.html#af508dbb950b9dd3c79a9d69de709f1ff">hmi_ui::BolusScreen</a></li>
 <li>mMaxHourlyUnits&#160;:&#160;<a class="el" href="classhmi__ui_1_1BolusScreen.html#adf72eaf410ba9571a21ce0589e14eac6">hmi_ui::BolusScreen</a></li>
 <li>mMaxRateCentiUph&#160;:&#160;<a class="el" href="classhmi__ui_1_1BasalEditorScreen.html#afeb62d6fcd944355ba9811579eb9490b">hmi_ui::BasalEditorScreen</a>, <a class="el" href="classhmi__ui_1_1TbrScreen.html#a2438689a786fe773a82ba34e99d6db3f">hmi_ui::TbrScreen</a></li>
 <li>mMaxTickDeltaSec&#160;:&#160;<a class="el" href="classBasalScheduler.html#ab43a7b34457eb08dc131565c49e9ecd6">BasalScheduler</a></li>
 <li>mMenuBtn&#160;:&#160;<a class="el" href="classhmi__ui_1_1MainScreen.html#a2d2438dc5abf8cf24ef7a569ee3e4461">hmi_ui::MainScreen</a></li>
-<li>mMinSpin&#160;:&#160;<a class="el" href="classhmi__ui_1_1SettingsScreen.html#a5a9ac39e5995f46c2d8bf651f671183f">hmi_ui::SettingsScreen</a></li>
+<li>mMinSpin&#160;:&#160;<a class="el" href="classhmi__ui_1_1TimeScreen.html#a13764c77a79c367407a6cedc08b5933d">hmi_ui::TimeScreen</a></li>
 <li>mMinStepUnits&#160;:&#160;<a class="el" href="classBasalScheduler.html#a4d2f784bc83b8bac64226cad50487fcb">BasalScheduler</a></li>
 <li>mMinValidTimestamp&#160;:&#160;<a class="el" href="classSafetySupervisor.html#a92effb9130dbdd153ed3c2821c8f05f2">SafetySupervisor</a></li>
+<li>mMissedShiftLoaded&#160;:&#160;<a class="el" href="classDeliveryLedger.html#a4961e31c30793d48ef62df6ea36e2539">DeliveryLedger</a></li>
+<li>mMissedShiftSec&#160;:&#160;<a class="el" href="classDeliveryLedger.html#a2291911ea662fa594249e993329cd963">DeliveryLedger</a></li>
+<li>mMissedShiftStored&#160;:&#160;<a class="el" href="classDeliveryLedger.html#ac500ee71b375ed2b91e3a3c29e94409e">DeliveryLedger</a></li>
 <li>mMockHmiDevice&#160;:&#160;<a class="el" href="classHmiServiceTest.html#a9ac064e19d4915e4a864341633d62c82">HmiServiceTest</a></li>
 <li>mModel&#160;:&#160;<a class="el" href="classIdsReadModelTest.html#a322ed79d8d9d7afe9ceed04a1fd54d55">IdsReadModelTest</a></li>
-<li>mMonthSpin&#160;:&#160;<a class="el" href="classhmi__ui_1_1SettingsScreen.html#abff54935014d59adbd1b8d059f4a566f">hmi_ui::SettingsScreen</a></li>
+<li>mMonthSpin&#160;:&#160;<a class="el" href="classhmi__ui_1_1TimeScreen.html#ac8cdfb36b7bd6df437664fb8bbe0b993">hmi_ui::TimeScreen</a></li>
 <li>mMutex&#160;:&#160;<a class="el" href="classDfuService.html#a4e9cc7ab214ef71f638ce36fbaf7d626">DfuService</a>, <a class="el" href="classPowerService.html#a2bb7582a0ff47b2a9ac0ae70c58757a0">PowerService</a>, <a class="el" href="classPumpService.html#a0384afa35a0ed48e2936c263537758ed">PumpService</a></li>
 <li>mNextAlarmTicks&#160;:&#160;<a class="el" href="classCounterStepTimer.html#aae8ce6d11088996c398f69a8f9e551da">CounterStepTimer</a></li>
 <li>mNextBtn&#160;:&#160;<a class="el" href="classhmi__ui_1_1BolusScreen.html#a80d3e46e341cea5af75c1f495d940cdd">hmi_ui::BolusScreen</a></li>
@@ -325,10 +338,11 @@ $(function(){initNavTree('functions_m.html','',''); });
 <li>mNextPageBtn&#160;:&#160;<a class="el" href="classhmi__ui_1_1BasalEditorScreen.html#a346a28de0c4a88b5c7947c11cfa1bf86">hmi_ui::BasalEditorScreen</a></li>
 <li>mNextSequence&#160;:&#160;<a class="el" href="classDeliveryLedger.html#a09724008ac813f38a3e0cc3c9af2d3d6">DeliveryLedger</a></li>
 <li>mNoteIndex&#160;:&#160;<a class="el" href="classBuzzer.html#a9cbf3ea16351531a175cf3ced4b93355">Buzzer</a></li>
-<li>mNow&#160;:&#160;<a class="el" href="classFakeClock.html#aa2c326f880a9e09b6741317ed8c37d19">FakeClock</a>, <a class="el" href="classhmi__ui_1_1TbrScreen.html#aa4c2574400d21a277a1e470643eec9df">hmi_ui::TbrScreen</a></li>
+<li>mNow&#160;:&#160;<a class="el" href="classFakeClock.html#aa2c326f880a9e09b6741317ed8c37d19">FakeClock</a>, <a class="el" href="classhmi__ui_1_1TbrScreen.html#aa4c2574400d21a277a1e470643eec9df">hmi_ui::TbrScreen</a>, <a class="el" href="classhmi__ui_1_1TimeScreen.html#a0108b5df056ec3b5d5ef43923d7593b3">hmi_ui::TimeScreen</a></li>
 <li>MOCK_METHOD()&#160;:&#160;<a class="el" href="classMockHmiDevice.html#a0eb77c2a54572d8ccd15b98d8d064748">MockHmiDevice</a>, <a class="el" href="classMockMotorCallback.html#ad5a2da64ea00592abca88d35355f6c24">MockMotorCallback</a>, <a class="el" href="classMockPosSensor.html#af5d8dc25e4d4b0012c323a3442f52c8b">MockPosSensor</a>, <a class="el" href="classMockPumpDevice.html#afa54b1194761bcaec8692572519089f8">MockPumpDevice</a>, <a class="el" href="classMockPumpDeviceCallback.html#a5d9175a01d342dc701002d4ee25ded16">MockPumpDeviceCallback</a></li>
 <li>mode&#160;:&#160;<a class="el" href="structAidDisplayState.html#af39a8c96172132043066e2fabc8f6964">AidDisplayState</a></li>
 <li>mOnFault&#160;:&#160;<a class="el" href="classDrv8426eDriver.html#af33409cd0fd7445de50d8b2c78fb506c">Drv8426eDriver</a>, <a class="el" href="classDrv8428Driver.html#a4c110edc4bdbaa1d42e9f13d0567c110">Drv8428Driver</a></li>
+<li>month&#160;:&#160;<a class="el" href="structCivilTime.html#aa27cd0e72a65b9c88876c3fe6e28a96c">CivilTime</a>, <a class="el" href="structDstChange.html#a26b139aa4a5082edea44994f53fdf3ee">DstChange</a></li>
 <li>mOnTick&#160;:&#160;<a class="el" href="classCounterStepTimer.html#a853f2bb6fb763490a9c922e60a172da7">CounterStepTimer</a></li>
 <li>mOnWrite&#160;:&#160;<a class="el" href="classInMemoryStorage.html#a070d2c3fcb3a99b7866270b19b9b473b">InMemoryStorage</a></li>
 <li>mOperationalState&#160;:&#160;<a class="el" href="classIdsReadModel.html#aa719687c36a7a4fdfd998ca002443dc5">IdsReadModel</a></li>
@@ -337,12 +351,13 @@ $(function(){initNavTree('functions_m.html','',''); });
 <li>Motor()&#160;:&#160;<a class="el" href="classMotor.html#a654b06ff0339f51ff122f295d4c798ce">Motor</a></li>
 <li>motor&#160;:&#160;<a class="el" href="structMotor_1_1CompletionWork.html#abc4c1774bcbdb928d797e3472180bdba">Motor::CompletionWork</a>, <a class="el" href="structMotor_1_1SettleWork.html#a73d24766d85b2e69b3f20293a65bcb6e">Motor::SettleWork</a></li>
 <li>motorPhase&#160;:&#160;<a class="el" href="structPlungerState.html#ad0770adfdce2927b406a2012050b8081">PlungerState</a></li>
+<li>moveHistory()&#160;:&#160;<a class="el" href="classDeliveryLedger.html#a894f21a3bfe789a788a285ace9f8c08b">DeliveryLedger</a></li>
 <li>mOverlayGroup&#160;:&#160;<a class="el" href="classhmi__ui_1_1AlarmOverlay.html#a5d472dc35bdcd8c316bda0b850851a75">hmi_ui::AlarmOverlay</a></li>
 <li>moveToPosition()&#160;:&#160;<a class="el" href="classMotor.html#a64060b2f1aaa23af3bfa01669949bc77">Motor</a></li>
 <li>mPageIndex&#160;:&#160;<a class="el" href="classhmi__ui_1_1BasalEditorScreen.html#a3f495fa602b342c315609a3d42c972dc">hmi_ui::BasalEditorScreen</a></li>
 <li>mPairedPhone&#160;:&#160;<a class="el" href="classBLEComm.html#a243f81ec30c602c676511381b0c5e9bd">BLEComm</a></li>
 <li>mPairingOpen&#160;:&#160;<a class="el" href="classBLEComm.html#ae3efcf65741708929b4731466899aabe">BLEComm</a></li>
-<li>mParent&#160;:&#160;<a class="el" href="classhmi__ui_1_1BasalEditorScreen.html#a4c24b12704ff23ecd77d5e558d0d2c35">hmi_ui::BasalEditorScreen</a>, <a class="el" href="classhmi__ui_1_1SafetyLimitsScreen.html#a122a65498e41b9234ce093781758d475">hmi_ui::SafetyLimitsScreen</a>, <a class="el" href="classhmi__ui_1_1SettingsScreen.html#a0b1e5c3f529ece336633ea9012deef7a">hmi_ui::SettingsScreen</a>, <a class="el" href="classhmi__ui_1_1TbrScreen.html#a079f19fc90643f91be7c2ab8769d5485">hmi_ui::TbrScreen</a></li>
+<li>mParent&#160;:&#160;<a class="el" href="classhmi__ui_1_1BasalEditorScreen.html#a4c24b12704ff23ecd77d5e558d0d2c35">hmi_ui::BasalEditorScreen</a>, <a class="el" href="classhmi__ui_1_1SafetyLimitsScreen.html#a122a65498e41b9234ce093781758d475">hmi_ui::SafetyLimitsScreen</a>, <a class="el" href="classhmi__ui_1_1SettingsScreen.html#a0b1e5c3f529ece336633ea9012deef7a">hmi_ui::SettingsScreen</a>, <a class="el" href="classhmi__ui_1_1TbrScreen.html#a079f19fc90643f91be7c2ab8769d5485">hmi_ui::TbrScreen</a>, <a class="el" href="classhmi__ui_1_1TimeScreen.html#ac0b4aa0b4ad34b553fb9d718cfc65952">hmi_ui::TimeScreen</a></li>
 <li>mPassKeyDisplayTask&#160;:&#160;<a class="el" href="classHmiService.html#a235c80f6cee67d2f9d6fb1a6e57523a6">HmiService</a></li>
 <li>mPasskeyView&#160;:&#160;<a class="el" href="classhmi__ui_1_1PairPhoneScreen.html#a6420fd4367db2ab6e8430833d4049d2b">hmi_ui::PairPhoneScreen</a></li>
 <li>mPendingDiff&#160;:&#160;<a class="el" href="classhmi__test_1_1VfbEncoderHarness.html#a6af1902077efc7ab1f84c203db044376">hmi_test::VfbEncoderHarness</a></li>
@@ -355,6 +370,7 @@ $(function(){initNavTree('functions_m.html','',''); });
 <li>mPgInputReady&#160;:&#160;<a class="el" href="classInsuBoxPowerDevice.html#a83da45df4dc2cf5dd7eb8f7042b0bad7">InsuBoxPowerDevice</a></li>
 <li>mPgIrqReady&#160;:&#160;<a class="el" href="classInsuBoxPowerDevice.html#a20cdb934ee6e883022d0e43cc9b4ff36">InsuBoxPowerDevice</a></li>
 <li>mPhase&#160;:&#160;<a class="el" href="classDrv8426eDriver.html#a2e4b99bc1ea23a15dc02183856c24787">Drv8426eDriver</a></li>
+<li>mPhoneZoneChanges&#160;:&#160;<a class="el" href="classPumpService.html#a84a1623da72cd61219c5f7115496a2fc">PumpService</a></li>
 <li>mPhysicalLogCount&#160;:&#160;<a class="el" href="classDeliveryLedger.html#a461345c1882c762f3e3787dd28101a70">DeliveryLedger</a></li>
 <li>mPlotMax&#160;:&#160;<a class="el" href="classhmi__ui_1_1MainScreen.html#a1d850901f7479e65c9bee671e5ad056f">hmi_ui::MainScreen</a></li>
 <li>mPlungerState&#160;:&#160;<a class="el" href="classDeliveryLedger.html#a8ba531a8b35bcbf0d039a75b4b264744">DeliveryLedger</a></li>
@@ -362,7 +378,7 @@ $(function(){initNavTree('functions_m.html','',''); });
 <li>mPollWork&#160;:&#160;<a class="el" href="classInsuBoxPowerDevice.html#a8b40b6aece603876d1da20f1684c478e">InsuBoxPowerDevice</a></li>
 <li>mPrefix&#160;:&#160;<a class="el" href="classNvsStorage.html#ac77cfaa6b6612d1aec5e7b0280ac1c18">NvsStorage</a></li>
 <li>mPreMoveSteps&#160;:&#160;<a class="el" href="classMotor.html#a6530d1a930db05f701ab2d2ad816564e">Motor</a></li>
-<li>mPreserveModalFocus&#160;:&#160;<a class="el" href="classhmi__ui_1_1SafetyLimitsScreen.html#a18ef8dba01d0856a65677c37981f6877">hmi_ui::SafetyLimitsScreen</a>, <a class="el" href="classhmi__ui_1_1SettingsScreen.html#a70aeb090fc5a66d91746b262c7d346cd">hmi_ui::SettingsScreen</a>, <a class="el" href="classhmi__ui_1_1TbrScreen.html#a3166e41caf979baf091fedd65d828109">hmi_ui::TbrScreen</a></li>
+<li>mPreserveModalFocus&#160;:&#160;<a class="el" href="classhmi__ui_1_1SafetyLimitsScreen.html#a18ef8dba01d0856a65677c37981f6877">hmi_ui::SafetyLimitsScreen</a>, <a class="el" href="classhmi__ui_1_1SettingsScreen.html#a70aeb090fc5a66d91746b262c7d346cd">hmi_ui::SettingsScreen</a>, <a class="el" href="classhmi__ui_1_1TbrScreen.html#a3166e41caf979baf091fedd65d828109">hmi_ui::TbrScreen</a>, <a class="el" href="classhmi__ui_1_1TimeScreen.html#a510e6bedef71038352e899ba6dee017c">hmi_ui::TimeScreen</a></li>
 <li>mPressed&#160;:&#160;<a class="el" href="classhmi__test_1_1VfbEncoderHarness.html#af108652cdc581444ce499f3d31a94226">hmi_test::VfbEncoderHarness</a></li>
 <li>mPrevPageBtn&#160;:&#160;<a class="el" href="classhmi__ui_1_1BasalEditorScreen.html#ad8e51576d528fbbaa4435240bf1efdd9">hmi_ui::BasalEditorScreen</a></li>
 <li>mPrimaryActionIsStop&#160;:&#160;<a class="el" href="classhmi__ui_1_1MainScreen.html#a35443ebdc473dbf398f74b5bcb6f3672">hmi_ui::MainScreen</a></li>
@@ -390,9 +406,12 @@ $(function(){initNavTree('functions_m.html','',''); });
 <li>mReconcileSystemIssueActive&#160;:&#160;<a class="el" href="classPumpService.html#ad38c9c72f7b6d3afac82064926870384">PumpService</a></li>
 <li>mRecoveryConsecutiveCount&#160;:&#160;<a class="el" href="classInsuBoxPowerDevice.html#a8396b6a9a4d609b52b7a0d9d56d3f402">InsuBoxPowerDevice</a></li>
 <li>mReferenceTimeLogged&#160;:&#160;<a class="el" href="classPumpService.html#a0c6136355d39c8a08337126c1a41145e">PumpService</a></li>
+<li>mRefusedStandardOffset&#160;:&#160;<a class="el" href="classTimeZoneManager.html#a613e452d1f91fea1d62019dbcbc849ae">TimeZoneManager</a></li>
+<li>mRegion&#160;:&#160;<a class="el" href="classhmi__ui_1_1TimeScreen.html#a1f6a254d58ee5f7d7b12a92a058a2f69">hmi_ui::TimeScreen</a></li>
 <li>mRemainingSteps&#160;:&#160;<a class="el" href="classMotor.html#a4a28f0c837bb3f2d2d236b515e967d32">Motor</a></li>
 <li>mReplacesPhone&#160;:&#160;<a class="el" href="classhmi__ui_1_1PairPhoneScreen.html#a3024f78a6f5da3dc8a2420445cf6835f">hmi_ui::PairPhoneScreen</a></li>
 <li>mReplacingActive&#160;:&#160;<a class="el" href="classhmi__ui_1_1TbrScreen.html#aa9eabf8732c17ff363a487a4fce9bf40">hmi_ui::TbrScreen</a></li>
+<li>mReport&#160;:&#160;<a class="el" href="classTimeZoneManager.html#ad1a9532be8ffcb1e5200d2663efb196c">TimeZoneManager</a></li>
 <li>mReserved&#160;:&#160;<a class="el" href="classAnnunciationIds.html#a6ba4494c6ebe761eec87990460dc2443">AnnunciationIds</a></li>
 <li>mReservoirAttached&#160;:&#160;<a class="el" href="classSafetySupervisor.html#a956db1291b6483870a37d6da42497462">SafetySupervisor</a></li>
 <li>mReservoirLabel&#160;:&#160;<a class="el" href="classhmi__ui_1_1MainScreen.html#a24f34d9ace484fc81a77a820dc347f19">hmi_ui::MainScreen</a></li>
@@ -400,7 +419,7 @@ $(function(){initNavTree('functions_m.html','',''); });
 <li>mReservoirLevelUnits&#160;:&#160;<a class="el" href="classSafetySupervisor.html#a59bef1c2154fc80b3ed97fe0c19e40be">SafetySupervisor</a></li>
 <li>mReservoirValue&#160;:&#160;<a class="el" href="classhmi__ui_1_1StatusScreen.html#ab32c6855768dc7a88c19944b076b939b">hmi_ui::StatusScreen</a></li>
 <li>mRetractedSinceEmpty&#160;:&#160;<a class="el" href="classPumpService.html#a07b36536780f259fdafccfa53f9d4eea">PumpService</a></li>
-<li>mRoot&#160;:&#160;<a class="el" href="classhmi__ui_1_1AlarmOverlay.html#a75d59c7e28cfdae339a4521979b4345d">hmi_ui::AlarmOverlay</a>, <a class="el" href="classhmi__ui_1_1BasalEditorScreen.html#ada330cd5c3be47a276115b81e2a027ae">hmi_ui::BasalEditorScreen</a>, <a class="el" href="classhmi__ui_1_1BolusScreen.html#a17f5c07567eca9e4d10cb3f3c2fe013d">hmi_ui::BolusScreen</a>, <a class="el" href="classhmi__ui_1_1HoldConfirmScreen.html#a510f81f0fe42031805f68a0fcdf89f96">hmi_ui::HoldConfirmScreen</a>, <a class="el" href="classhmi__ui_1_1MainScreen.html#a76dfa0fc347d0cb2d6c417f9196f49b3">hmi_ui::MainScreen</a>, <a class="el" href="classhmi__ui_1_1PairPhoneScreen.html#a8e7f1dc7bb7edc6a94d2997d91d7b4c8">hmi_ui::PairPhoneScreen</a>, <a class="el" href="classhmi__ui_1_1SafetyLimitsScreen.html#ab7a4ea8a912895d880b791d41a81a714">hmi_ui::SafetyLimitsScreen</a>, <a class="el" href="classhmi__ui_1_1SettingsScreen.html#aa20ab8937cd685964520214342df2aeb">hmi_ui::SettingsScreen</a>, <a class="el" href="classhmi__ui_1_1StatusScreen.html#acbed50211031f4e2e0172d29c62d27c3">hmi_ui::StatusScreen</a>, <a class="el" href="classhmi__ui_1_1TbrScreen.html#af96a9a2d8363a76823d870703e35250c">hmi_ui::TbrScreen</a></li>
+<li>mRoot&#160;:&#160;<a class="el" href="classhmi__ui_1_1AlarmOverlay.html#a75d59c7e28cfdae339a4521979b4345d">hmi_ui::AlarmOverlay</a>, <a class="el" href="classhmi__ui_1_1BasalEditorScreen.html#ada330cd5c3be47a276115b81e2a027ae">hmi_ui::BasalEditorScreen</a>, <a class="el" href="classhmi__ui_1_1BolusScreen.html#a17f5c07567eca9e4d10cb3f3c2fe013d">hmi_ui::BolusScreen</a>, <a class="el" href="classhmi__ui_1_1HoldConfirmScreen.html#a510f81f0fe42031805f68a0fcdf89f96">hmi_ui::HoldConfirmScreen</a>, <a class="el" href="classhmi__ui_1_1MainScreen.html#a76dfa0fc347d0cb2d6c417f9196f49b3">hmi_ui::MainScreen</a>, <a class="el" href="classhmi__ui_1_1PairPhoneScreen.html#a8e7f1dc7bb7edc6a94d2997d91d7b4c8">hmi_ui::PairPhoneScreen</a>, <a class="el" href="classhmi__ui_1_1SafetyLimitsScreen.html#ab7a4ea8a912895d880b791d41a81a714">hmi_ui::SafetyLimitsScreen</a>, <a class="el" href="classhmi__ui_1_1SettingsScreen.html#aa20ab8937cd685964520214342df2aeb">hmi_ui::SettingsScreen</a>, <a class="el" href="classhmi__ui_1_1StatusScreen.html#acbed50211031f4e2e0172d29c62d27c3">hmi_ui::StatusScreen</a>, <a class="el" href="classhmi__ui_1_1TbrScreen.html#af96a9a2d8363a76823d870703e35250c">hmi_ui::TbrScreen</a>, <a class="el" href="classhmi__ui_1_1TimeScreen.html#a019c99fea187f8f0e5e53fc07c3cf94f">hmi_ui::TimeScreen</a></li>
 <li>mSafetySupervisor&#160;:&#160;<a class="el" href="classPumpService.html#affbd7baa6ed69c9d80f8ab25e93287d9">PumpService</a></li>
 <li>mSaveBtn&#160;:&#160;<a class="el" href="classhmi__ui_1_1BasalEditorScreen.html#a18d716286633c36178a3adec5e71291b">hmi_ui::BasalEditorScreen</a></li>
 <li>mScratch&#160;:&#160;<a class="el" href="classDeliveryLedger.html#a059b1f71c0767d1355710f63d8e2c2cf">DeliveryLedger</a></li>
@@ -409,12 +428,15 @@ $(function(){initNavTree('functions_m.html','',''); });
 <li>mSecureDeadlinesMs&#160;:&#160;<a class="el" href="classBLEComm.html#a11a82afe5e89f291069e570ec5340c60">BLEComm</a></li>
 <li>mSensorLUT&#160;:&#160;<a class="el" href="classPosSensor.html#a3d8b355a33b8a0a400c07d93c9249754">PosSensor</a></li>
 <li>mSensors&#160;:&#160;<a class="el" href="classPosSensor.html#a6ca2a7d0d22bea22580574e1b888a57d">PosSensor</a></li>
+<li>mSetting&#160;:&#160;<a class="el" href="classTimeZoneManager.html#a35f5139e1ef0d73bf2dec456a2a1b9b0">TimeZoneManager</a></li>
 <li>mSettleWork&#160;:&#160;<a class="el" href="classMotor.html#a7e7a92982d48c082e75f78e0bd1a1405">Motor</a></li>
 <li>mShell&#160;:&#160;<a class="el" href="classShellServiceTest.html#aa9601821226c19747c6f1e2a6334d784">ShellServiceTest</a></li>
 <li>mShellService&#160;:&#160;<a class="el" href="classShellServiceTest.html#a40b456ea1cf9e28147e911b872fdfc99">ShellServiceTest</a></li>
+<li>mShownPhoneZone&#160;:&#160;<a class="el" href="classhmi__ui_1_1TimeScreen.html#ad59305c98d7119d18690863d7187eb8c">hmi_ui::TimeScreen</a></li>
+<li>mShownZone&#160;:&#160;<a class="el" href="classhmi__ui_1_1TimeScreen.html#aa98d42d7edc10f5404245c4516dba1bd">hmi_ui::TimeScreen</a></li>
 <li>mSpinbox&#160;:&#160;<a class="el" href="classhmi__ui_1_1BolusScreen.html#a678be7e81f682fddf949b1e0a8c794df">hmi_ui::BolusScreen</a>, <a class="el" href="classhmi__ui_1_1SafetyLimitsScreen.html#ab2771926a55bab337741ec0497d75121">hmi_ui::SafetyLimitsScreen</a></li>
 <li>mStartedSem&#160;:&#160;<a class="el" href="classFakeStepTimer.html#ad9ba8ce85da3bc40aab42ad93054ab1b">FakeStepTimer</a></li>
-<li>mState&#160;:&#160;<a class="el" href="classhmi__ui_1_1PairPhoneScreen.html#a39c4df96a7c5ee2d6ad397d3e83925ef">hmi_ui::PairPhoneScreen</a>, <a class="el" href="classhmi__ui_1_1SettingsScreen.html#a3c029aae70a2a3b788c29f7d94ee645d">hmi_ui::SettingsScreen</a>, <a class="el" href="classhmi__ui_1_1TbrScreen.html#a902ca97b9f36c9c79c9a31692a6a7ea8">hmi_ui::TbrScreen</a>, <a class="el" href="classHmiService.html#a16332c72360837587f8054d3781e9178">HmiService</a>, <a class="el" href="classMotor.html#aa62d92be1f8201325594da5d95d3dbe7">Motor</a></li>
+<li>mState&#160;:&#160;<a class="el" href="classhmi__ui_1_1PairPhoneScreen.html#a39c4df96a7c5ee2d6ad397d3e83925ef">hmi_ui::PairPhoneScreen</a>, <a class="el" href="classhmi__ui_1_1SettingsScreen.html#a3c029aae70a2a3b788c29f7d94ee645d">hmi_ui::SettingsScreen</a>, <a class="el" href="classhmi__ui_1_1TbrScreen.html#a902ca97b9f36c9c79c9a31692a6a7ea8">hmi_ui::TbrScreen</a>, <a class="el" href="classhmi__ui_1_1TimeScreen.html#acfcb20bc9670548efaa810ca8b5a61e6">hmi_ui::TimeScreen</a>, <a class="el" href="classHmiService.html#a16332c72360837587f8054d3781e9178">HmiService</a>, <a class="el" href="classMotor.html#aa62d92be1f8201325594da5d95d3dbe7">Motor</a></li>
 <li>mStateMutex&#160;:&#160;<a class="el" href="classHmiService.html#a22a270afafccf98634de9f499bcc86cb">HmiService</a></li>
 <li>mStateUpdateTask&#160;:&#160;<a class="el" href="classHmiService.html#a69fcada72e2a3a03bcbfb0162b8631b1">HmiService</a></li>
 <li>mStatReady&#160;:&#160;<a class="el" href="classInsuBoxPowerDevice.html#a99e4412bea9fc88fc5c41710c74a618f">InsuBoxPowerDevice</a></li>
@@ -430,6 +452,7 @@ $(function(){initNavTree('functions_m.html','',''); });
 <li>mSwallowUntilRelease&#160;:&#160;<a class="el" href="classhmi__ui_1_1WakeKeyFilter.html#a3fd607f0c2905c3523b456ea21992e7d">hmi_ui::WakeKeyFilter</a></li>
 <li>mTargetIntervalNs&#160;:&#160;<a class="el" href="classMotor.html#a9415ac68e94d8fe3f33e77365b6c97f9">Motor</a></li>
 <li>mTbr&#160;:&#160;<a class="el" href="classBasalScheduler.html#a2003acbc617cdd6faef91f89168cfe65">BasalScheduler</a></li>
+<li>mTbrExpired&#160;:&#160;<a class="el" href="classBasalScheduler.html#a126a3edcdfde77ac9235d4b8e901998f">BasalScheduler</a></li>
 <li>mTdbValue&#160;:&#160;<a class="el" href="classhmi__ui_1_1StatusScreen.html#ae697d2a01b9108bd72296ef52b301cd1">hmi_ui::StatusScreen</a></li>
 <li>mThresholds&#160;:&#160;<a class="el" href="classInsuBoxPowerDevice.html#ac36aa56fd5a8de434c31a054635d9b25">InsuBoxPowerDevice</a></li>
 <li>mTickCtx&#160;:&#160;<a class="el" href="classCounterStepTimer.html#a5bba80960aaaeef96044215db72616c8">CounterStepTimer</a></li>
@@ -437,10 +460,15 @@ $(function(){initNavTree('functions_m.html','',''); });
 <li>mTimeoutValueLabel&#160;:&#160;<a class="el" href="classhmi__ui_1_1SettingsScreen.html#ab368e92fd48734bf871a3a6c6b08bd46">hmi_ui::SettingsScreen</a></li>
 <li>mTimer&#160;:&#160;<a class="el" href="classhmi__ui_1_1PairPhoneScreen.html#a02541a7560460242877300590aaf304f">hmi_ui::PairPhoneScreen</a>, <a class="el" href="classMotor.html#a2f3c973bcdeb54bbb4f68db66493aacb">Motor</a></li>
 <li>mTimerFreqHz&#160;:&#160;<a class="el" href="classCounterStepTimer.html#a1ec9fd14c1e4e3e067002bc8ce8d0686">CounterStepTimer</a></li>
+<li>mTimeZone&#160;:&#160;<a class="el" href="classDeliveryLedger.html#a08cacfd3ffbcd064061f618c0fd3c63f">DeliveryLedger</a></li>
+<li>mTimeZoneKnown&#160;:&#160;<a class="el" href="classSafetySupervisor.html#a16428ed23b79a9510ab94a211aa7e6e4">SafetySupervisor</a></li>
+<li>mTimeZones&#160;:&#160;<a class="el" href="classPumpService.html#aa89f8d0588fafc672071be3b47d10332">PumpService</a></li>
+<li>mTitle&#160;:&#160;<a class="el" href="classhmi__ui_1_1TimeScreen.html#a2f740dd8732c764d647b258bc1fa519b">hmi_ui::TimeScreen</a></li>
 <li>mTopValue&#160;:&#160;<a class="el" href="classCounterStepTimer.html#a9947db3ea257b85e0f9080503f424321">CounterStepTimer</a></li>
 <li>mTotalConfirmedUnits&#160;:&#160;<a class="el" href="classDeliveryLedger.html#a5d95ec3558107df7aa2c4d7e53b0648c">DeliveryLedger</a></li>
 <li>mTrend&#160;:&#160;<a class="el" href="classhmi__ui_1_1MainScreen.html#a1c03c450fd6122a372a1b9d716d69aa2">hmi_ui::MainScreen</a></li>
 <li>mTrendArrow&#160;:&#160;<a class="el" href="classhmi__ui_1_1MainScreen.html#aea6713e783721d51b39143c9d032bf04">hmi_ui::MainScreen</a></li>
+<li>mUnsavedShiftSec&#160;:&#160;<a class="el" href="classDeliveryLedger.html#a3ff843f821cdb4074364a73f90345027">DeliveryLedger</a></li>
 <li>mUpdatedTick&#160;:&#160;<a class="el" href="classhmi__ui_1_1PairPhoneScreen.html#ab45e8720d722f121933fb549abe95b4a">hmi_ui::PairPhoneScreen</a></li>
 <li>mUpdateModeActive&#160;:&#160;<a class="el" href="classDfuService.html#aea81b1ea4a65c84b22be8078facd171e">DfuService</a></li>
 <li>mUptimeSec&#160;:&#160;<a class="el" href="classFakeClock.html#a03537eefd47a7ea4a58d79d9a4d5a851">FakeClock</a></li>
@@ -449,14 +477,17 @@ $(function(){initNavTree('functions_m.html','',''); });
 <li>mUsbSystemIssueActive&#160;:&#160;<a class="el" href="classPumpService.html#a5d3c866414199a0b7407447c12c48db3">PumpService</a></li>
 <li>mUsbWork&#160;:&#160;<a class="el" href="classPumpService.html#a098ca2b132e25843373b24ba919950b0">PumpService</a></li>
 <li>mutex()&#160;:&#160;<a class="el" href="classutils_1_1mutex.html#ac7104ae5624d25a80be8fac416a45c18">utils::mutex</a></li>
-<li>mViewMode&#160;:&#160;<a class="el" href="classhmi__ui_1_1BasalEditorScreen.html#aa5394ec9d0feb158ef93d995c7591432">hmi_ui::BasalEditorScreen</a>, <a class="el" href="classhmi__ui_1_1SafetyLimitsScreen.html#a9d501fc0a3ce221efacc97060525d280">hmi_ui::SafetyLimitsScreen</a>, <a class="el" href="classhmi__ui_1_1SettingsScreen.html#aaec01181ee2262ac4f31f06e75024cc4">hmi_ui::SettingsScreen</a>, <a class="el" href="classhmi__ui_1_1TbrScreen.html#ad41ab9a8d59b0441a1a525169cf49974">hmi_ui::TbrScreen</a></li>
+<li>mViewMode&#160;:&#160;<a class="el" href="classhmi__ui_1_1BasalEditorScreen.html#aa5394ec9d0feb158ef93d995c7591432">hmi_ui::BasalEditorScreen</a>, <a class="el" href="classhmi__ui_1_1SafetyLimitsScreen.html#a9d501fc0a3ce221efacc97060525d280">hmi_ui::SafetyLimitsScreen</a>, <a class="el" href="classhmi__ui_1_1SettingsScreen.html#aaec01181ee2262ac4f31f06e75024cc4">hmi_ui::SettingsScreen</a>, <a class="el" href="classhmi__ui_1_1TbrScreen.html#ad41ab9a8d59b0441a1a525169cf49974">hmi_ui::TbrScreen</a>, <a class="el" href="classhmi__ui_1_1TimeScreen.html#a873e50fdc12d71f7b603fc3c475e0921">hmi_ui::TimeScreen</a></li>
 <li>mVolume&#160;:&#160;<a class="el" href="classBuzzer.html#ab23b966316b84a517b1d76b4a5112d28">Buzzer</a></li>
+<li>mWaiting&#160;:&#160;<a class="el" href="classTimeZoneManager.html#a8526d64b123a72d38509f4fb12542226">TimeZoneManager</a></li>
 <li>mWakeFilter&#160;:&#160;<a class="el" href="classhmi__test_1_1VfbEncoderHarness.html#a7f18a2a4aa9607761900c31034fd1f56">hmi_test::VfbEncoderHarness</a></li>
 <li>mWindowMs&#160;:&#160;<a class="el" href="classhmi__ui_1_1PairPhoneScreen.html#a3d875801eccd1ee49d246c46ffb7b48b">hmi_ui::PairPhoneScreen</a></li>
 <li>mWork&#160;:&#160;<a class="el" href="classBuzzer.html#a9e069078216b3577c80d080ea7569349">Buzzer</a></li>
 <li>mWorkQueue&#160;:&#160;<a class="el" href="classHmiService.html#a43b96a718bf9fe5e6880eef33a1f2a23">HmiService</a>, <a class="el" href="classInsuBoxPowerDevice.html#a7a2bac958539afbd1ae6b151f222724e">InsuBoxPowerDevice</a>, <a class="el" href="classMotor.html#adc1d92aa98f55f417fa5d6ff7a54db40">Motor</a>, <a class="el" href="classPumpService.html#ad93a90c35133116b708fa66a77a316a1">PumpService</a></li>
 <li>mWriteCount&#160;:&#160;<a class="el" href="classInMemoryStorage.html#acaee6c79787cdb0dc81aa03ae9142eea">InMemoryStorage</a></li>
-<li>mYearSpin&#160;:&#160;<a class="el" href="classhmi__ui_1_1SettingsScreen.html#a8ccb325a90e4eaaf5f75c9d553bdb2ec">hmi_ui::SettingsScreen</a></li>
+<li>mYearSpin&#160;:&#160;<a class="el" href="classhmi__ui_1_1TimeScreen.html#a8964eb654119b0e62f777a1338cc691d">hmi_ui::TimeScreen</a></li>
+<li>mZone&#160;:&#160;<a class="el" href="classBasalScheduler.html#a230bc5e764db10d5bb773e48d95a08a7">BasalScheduler</a></li>
+<li>mZoneLabel&#160;:&#160;<a class="el" href="classhmi__ui_1_1TimeScreen.html#afb6d2327206f3f72912d3ed4bba1f538">hmi_ui::TimeScreen</a></li>
 </ul>
 </div><!-- contents -->
 </div><!-- doc-content -->

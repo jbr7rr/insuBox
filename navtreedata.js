@@ -111,7 +111,7 @@ var NAVTREE =
     [ "Namespaces", "namespaces.html", [
       [ "Namespace List", "namespaces.html", "namespaces_dup" ],
       [ "Namespace Members", "namespacemembers.html", [
-        [ "All", "namespacemembers.html", null ],
+        [ "All", "namespacemembers.html", "namespacemembers_dup" ],
         [ "Functions", "namespacemembers_func.html", null ],
         [ "Variables", "namespacemembers_vars.html", null ],
         [ "Typedefs", "namespacemembers_type.html", null ],
@@ -148,22 +148,24 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "ActiveAnnunciations_8h.html",
-"IdsEnums_8h.html#af6ed55dcfbb667aca1e8cf46ce8308c3ad0749aaba8b833466dfcbb0428e4f89c",
-"UiTheme_8h.html",
-"classDeliveryLedger.html#af6b63861b383b9d065b145ec7622ab3f",
-"classIPowerDevice.html#ac023fd59b7f2184657f05844ee13077b",
-"classPowerService.html#a2bb7582a0ff47b2a9ac0ae70c58757a0",
-"classhmi__test_1_1VfbEncoderHarness.html#a3fdb27ee1b94e093e07905ef2d9228fc",
-"classhmi__ui_1_1HoldConfirmScreen.html#a9c923f52784ac6a62d4e5791e92d5e05",
-"classhmi__ui_1_1SettingsScreen.html#a08cd92fdede2519d7ae8274c3bba1a21",
-"classphone_1_1Phone.html#a171736beef23b3953c399873f4c4036f",
-"dir_ddc9dcae817fb35eadc901aaf7e2e71b.html",
-"namespacePosSensorMath.html#afb910d62bbc23851fd4549ef989539ada0294d561d6a0e9f9f8162dab6d58a2cb",
-"pump_2fakeInclude_2zephyr_2drivers_2gpio_8h.html#a67dca34319b1f14eab4013d41a636492",
-"structHmiService_1_1PassKeyDisplayTask.html#a2cdff381002717fb14c1aedd1834f7c3",
-"structhmi__ui_1_1BasalEditorCallbacks.html#a7c89329d1deb937e3c4e7c80ee68fd69",
-"tst__HmiService_8cpp.html",
-"tst__ShellService_8cpp.html#aa59fe6cb2dc1072c7a4d6062a5263d20"
+"IdsEnums_8h.html#af6ed55dcfbb667aca1e8cf46ce8308c3a6bf179afa8f7fba18cf39bc0ca6fe043",
+"Tunes_8h.html#adfbdbc36baee852981842d731e0ccf6da841fde920b948362be8652dcf4dde579",
+"classDeliveryLedger.html#a2291911ea662fa594249e993329cd963",
+"classHmiService.html#a9be364689bb489ec2c6fb263fd754052",
+"classMockPumpDevice.html",
+"classSafetySupervisor.html#a318615cdfbc5b7e0a0f468b726276c4a",
+"classhmi__ui_1_1BasalEditorScreen.html#a65a5ebf8ece225cd8ce23bf0de860147",
+"classhmi__ui_1_1PairPhoneScreen.html#a0e1a4226d88281fc55e43cf17bfaf559",
+"classhmi__ui_1_1TbrScreen.html#a33bb84bbea434721af77e8fc6bbf8767",
+"classphone_1_1Phone.html#a8008a98d4f86a0819b7f45bbe22a912d",
+"functions_f.html",
+"namespaceble__pairing__policy.html#af644d9f6784dddc4f479637696feb037",
+"power_2fakeInclude_2zephyr_2drivers_2gpio_8h.html#a67dca34319b1f14eab4013d41a636492",
+"structEnterUpdateModeRequest.html",
+"structRetractRequest.html",
+"tests_2lib_2events_2src_2main_8cpp.html",
+"tst__InsuBoxDevice_8cpp.html#ae609622180b2807f02f4b2456ae9d711",
+"virtual__buzzer__sdl__bottom_8c.html#a5c5aef656b382892c8898593783f9fd5"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

@@ -17,10 +17,15 @@ var dir_30083c1aa0d1443ee0cb4bef0b232df7 =
     [ "SafetyLimitsScreen.h", "SafetyLimitsScreen_8h.html", "SafetyLimitsScreen_8h" ],
     [ "SettingsScreen.cpp", "SettingsScreen_8cpp.html", null ],
     [ "SettingsScreen.h", "SettingsScreen_8h.html", "SettingsScreen_8h" ],
+    [ "SettingsWidgets.cpp", "SettingsWidgets_8cpp.html", "SettingsWidgets_8cpp" ],
+    [ "SettingsWidgets.h", "SettingsWidgets_8h.html", "SettingsWidgets_8h" ],
     [ "StatusScreen.cpp", "StatusScreen_8cpp.html", null ],
     [ "StatusScreen.h", "StatusScreen_8h.html", "StatusScreen_8h" ],
     [ "TbrScreen.cpp", "TbrScreen_8cpp.html", null ],
     [ "TbrScreen.h", "TbrScreen_8h.html", "TbrScreen_8h" ],
+    [ "TimeScreen.cpp", "TimeScreen_8cpp.html", null ],
+    [ "TimeScreen.h", "TimeScreen_8h.html", "TimeScreen_8h" ],
+    [ "TimeText.h", "TimeText_8h.html", "TimeText_8h" ],
     [ "UiTheme.h", "UiTheme_8h.html", "UiTheme_8h" ],
     [ "WakeKeyFilter.h", "WakeKeyFilter_8h.html", "WakeKeyFilter_8h" ]
 ];

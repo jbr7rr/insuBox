@@ -1,0 +1,9 @@
+<map id="TimeZoneManager::choose" name="TimeZoneManager::choose">
+<area shape="rect" id="Node000001" title="Use the time zone the user chose. The choice between asking and automatic stays the same." alt="" coords="824,14,1023,42"/>
+<area shape="rect" id="Node000002" href="$classPumpService.html#a3789ed1db30ed9f1d835caf3b22a1ad0" title=" " alt="" coords="552,5,776,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="806,28,777,30,777,25,811,28"/>
+<area shape="rect" id="Node000003" href="$classPumpService.html#a3744b6282e97defd0583e63592afafc4" title=" " alt="" coords="268,14,504,42"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="534,28,504,30,504,25,539,28"/>
+<area shape="rect" id="Node000004" href="$classPumpService.html#a5d8631fffcc1289392576d95e207d4ec" title=" " alt="" coords="5,5,220,50"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="250,28,220,30,220,25,255,28"/>
+</map>

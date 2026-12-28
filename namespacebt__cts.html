@@ -98,35 +98,44 @@ $(function(){initNavTree('namespacebt__cts.html','',''); });
 <tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
 Typedefs</h2></td></tr>
 <tr class="memitem:a759c3ea144bdcd1e407d8aba4bb214bd" id="r_a759c3ea144bdcd1e407d8aba4bb214bd"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a759c3ea144bdcd1e407d8aba4bb214bd">CurrentTimeValue</a> = std::array&lt;uint8_t, <a class="el" href="#ad251f895941ce707686e9e28aa04b971">CURRENT_TIME_LEN</a>&gt;</td></tr>
+<tr class="memitem:a7eb6259aee469a33b1988405ba5f247e" id="r_a7eb6259aee469a33b1988405ba5f247e"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7eb6259aee469a33b1988405ba5f247e">LocalTimeValue</a> = std::array&lt;uint8_t, <a class="el" href="#a9e5ef6bdaf075a7880a4a03557517e76">LOCAL_TIME_LEN</a>&gt;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
 Enumerations</h2></td></tr>
 <tr class="memitem:a2a6907802df868f9d8e6e7fb7952ae42" id="r_a2a6907802df868f9d8e6e7fb7952ae42"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2a6907802df868f9d8e6e7fb7952ae42">SetTimeResult</a> : uint8_t { <a class="el" href="#a2a6907802df868f9d8e6e7fb7952ae42ae0aa021e21dddbd6d8cecec71e9cf564">OK</a>
 , <a class="el" href="#a2a6907802df868f9d8e6e7fb7952ae42af3c9f9a1f7eafc1a010035114f950fbc">WRONG_LENGTH</a>
-, <a class="el" href="#a2a6907802df868f9d8e6e7fb7952ae42a6be3f973e3405e8720ed050a3e52a482">INVALID_TIME</a>
+, <a class="el" href="#a2a6907802df868f9d8e6e7fb7952ae42ad8f24f388e990b9ccf8905b7993b99ae">INVALID_VALUE</a>
 , <a class="el" href="#a2a6907802df868f9d8e6e7fb7952ae42a4e97debad10c3c9f735c00eda8677bfa">CLOCK_FAILED</a>
  }</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:a7387c7ac89932296fbf33cd0d0d11354" id="r_a7387c7ac89932296fbf33cd0d0d11354"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7387c7ac89932296fbf33cd0d0d11354">update</a> (const <a class="el" href="structTimeZoneSetting.html">TimeZoneSetting</a> &amp;timeZone)</td></tr>
+<tr class="memdesc:a7387c7ac89932296fbf33cd0d0d11354"><td class="mdescLeft">&#160;</td><td class="mdescRight">Take over the pump's time zone, so a phone can read it.  <br /></td></tr>
 <tr class="memitem:a7b651974fb194384e68bdaef75a2a9f6" id="r_a7b651974fb194384e68bdaef75a2a9f6"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7b651974fb194384e68bdaef75a2a9f6">init</a> (<a class="el" href="classEventDispatcher.html">EventDispatcher</a> &amp;dispatcher)</td></tr>
 <tr class="memdesc:a7b651974fb194384e68bdaef75a2a9f6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Prepare the Current Time Service. The clock cannot be set by a phone before this.  <br /></td></tr>
-<tr class="memitem:a9fd23e40bb5638e7540d858803463e3b" id="r_a9fd23e40bb5638e7540d858803463e3b"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9fd23e40bb5638e7540d858803463e3b">BT_GATT_SERVICE_DEFINE</a> (<a class="el" href="namespacebt__cts.html">bt_cts</a>, BT_GATT_PRIMARY_SERVICE(BT_UUID_CTS), BT_GATT_CHARACTERISTIC(BT_UUID_CTS_CURRENT_TIME, BT_GATT_CHRC_READ|BT_GATT_CHRC_WRITE|BT_GATT_CHRC_NOTIFY, BT_GATT_PERM_READ_AUTHEN|BT_GATT_PERM_WRITE_AUTHEN, readCurrentTime, onCurrentTimeWrite, NULL), BT_GATT_CCC(NULL, BT_GATT_PERM_READ_AUTHEN|BT_GATT_PERM_WRITE_AUTHEN), BT_GATT_CHARACTERISTIC(<a class="el" href="bt__cts_8h.html#a004b31e09785cfe037f0012345d631d0">BT_UUID_CTS_LOCAL_TIME_INFO</a>, BT_GATT_CHRC_READ, BT_GATT_PERM_READ_AUTHEN, readLocalTimeInfo, NULL, NULL))</td></tr>
+<tr class="memitem:a7ff3d6bcbb163a0b84b711f133139a42" id="r_a7ff3d6bcbb163a0b84b711f133139a42"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7ff3d6bcbb163a0b84b711f133139a42">BT_GATT_SERVICE_DEFINE</a> (<a class="el" href="namespacebt__cts.html">bt_cts</a>, BT_GATT_PRIMARY_SERVICE(BT_UUID_CTS), BT_GATT_CHARACTERISTIC(BT_UUID_CTS_CURRENT_TIME, BT_GATT_CHRC_READ|BT_GATT_CHRC_WRITE|BT_GATT_CHRC_NOTIFY, BT_GATT_PERM_READ_AUTHEN|BT_GATT_PERM_WRITE_AUTHEN, readCurrentTime, onCurrentTimeWrite, NULL), BT_GATT_CCC(NULL, BT_GATT_PERM_READ_AUTHEN|BT_GATT_PERM_WRITE_AUTHEN), BT_GATT_CHARACTERISTIC(<a class="el" href="bt__cts_8h.html#a004b31e09785cfe037f0012345d631d0">BT_UUID_CTS_LOCAL_TIME_INFO</a>, BT_GATT_CHRC_READ|BT_GATT_CHRC_WRITE, BT_GATT_PERM_READ_AUTHEN|BT_GATT_PERM_WRITE_AUTHEN, readLocalTimeInfo, onLocalTimeWrite, NULL))</td></tr>
 <tr class="memitem:af5e8538b824e847bd3c30d9ed9500432" id="r_af5e8538b824e847bd3c30d9ed9500432"><td class="memItemLeft" align="right" valign="top">std::optional&lt; <a class="el" href="#a759c3ea144bdcd1e407d8aba4bb214bd">CurrentTimeValue</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af5e8538b824e847bd3c30d9ed9500432">encodeCurrentTime</a> (time_t time)</td></tr>
 <tr class="memdesc:af5e8538b824e847bd3c30d9ed9500432"><td class="mdescLeft">&#160;</td><td class="mdescRight">Encode a Unix time as a CTS Current Time value.  <br /></td></tr>
 <tr class="memitem:a7c778d0774d3d8b9e1a61dad667155f9" id="r_a7c778d0774d3d8b9e1a61dad667155f9"><td class="memItemLeft" align="right" valign="top">std::optional&lt; time_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7c778d0774d3d8b9e1a61dad667155f9">decodeCurrentTime</a> (const uint8_t *data, size_t len)</td></tr>
 <tr class="memdesc:a7c778d0774d3d8b9e1a61dad667155f9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Decode and range-check a CTS Current Time value.  <br /></td></tr>
-<tr class="memitem:af4f877bd942ac1f434ad965656648339" id="r_af4f877bd942ac1f434ad965656648339"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#a2a6907802df868f9d8e6e7fb7952ae42">SetTimeResult</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af4f877bd942ac1f434ad965656648339">writeCurrentTime</a> (const uint8_t *data, size_t len, <a class="el" href="classEventDispatcher.html">EventDispatcher</a> &amp;dispatcher, int(*setClock)(time_t time))</td></tr>
-<tr class="memdesc:af4f877bd942ac1f434ad965656648339"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the pump clock from a Current Time value and tell <a class="el" href="classPumpService.html" title="Class C pump service coordinating safety gating, basal scheduling, persistence, and actuation.">PumpService</a> about it.  <br /></td></tr>
+<tr class="memitem:aaf2e6e56a51d95b6693c0a46e393ae2e" id="r_aaf2e6e56a51d95b6693c0a46e393ae2e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#a2a6907802df868f9d8e6e7fb7952ae42">SetTimeResult</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaf2e6e56a51d95b6693c0a46e393ae2e">writeCurrentTime</a> (const uint8_t *data, size_t len, <a class="el" href="classEventDispatcher.html">EventDispatcher</a> &amp;dispatcher, const <a class="el" href="classIClock.html">IClock</a> &amp;clock)</td></tr>
+<tr class="memdesc:aaf2e6e56a51d95b6693c0a46e393ae2e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Ask <a class="el" href="classPumpService.html" title="Class C pump service coordinating safety gating, basal scheduling, persistence, and actuation.">PumpService</a> to set the clock to a Current Time value.  <br /></td></tr>
+<tr class="memitem:a252ea01dacae8c36c5180b8d49a633e6" id="r_a252ea01dacae8c36c5180b8d49a633e6"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#a2a6907802df868f9d8e6e7fb7952ae42">SetTimeResult</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a252ea01dacae8c36c5180b8d49a633e6">writeLocalTime</a> (const uint8_t *data, size_t len, <a class="el" href="classEventDispatcher.html">EventDispatcher</a> &amp;dispatcher)</td></tr>
+<tr class="memdesc:a252ea01dacae8c36c5180b8d49a633e6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pass a Local Time Information value (0x2A0F) on to <a class="el" href="classPumpService.html" title="Class C pump service coordinating safety gating, basal scheduling, persistence, and actuation.">PumpService</a>.  <br /></td></tr>
+<tr class="memitem:a837ad727cb9a65f42e238c6f495c259c" id="r_a837ad727cb9a65f42e238c6f495c259c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#a7eb6259aee469a33b1988405ba5f247e">LocalTimeValue</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a837ad727cb9a65f42e238c6f495c259c">encodeLocalTime</a> (const <a class="el" href="structTimeZoneSetting.html">TimeZoneSetting</a> &amp;setting, time_t now)</td></tr>
+<tr class="memdesc:a837ad727cb9a65f42e238c6f495c259c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Encode the time zone the pump uses now as Local Time Information.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
 <tr class="memitem:ad251f895941ce707686e9e28aa04b971" id="r_ad251f895941ce707686e9e28aa04b971"><td class="memItemLeft" align="right" valign="top">constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad251f895941ce707686e9e28aa04b971">CURRENT_TIME_LEN</a> = 10U</td></tr>
 <tr class="memitem:a51a88fe4d0a8cf96d3173ec8dfe55291" id="r_a51a88fe4d0a8cf96d3173ec8dfe55291"><td class="memItemLeft" align="right" valign="top">constexpr uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a51a88fe4d0a8cf96d3173ec8dfe55291">MIN_YEAR</a> = 2025U</td></tr>
 <tr class="memitem:a16d1e6b56710d9df7d17feb925c6c10d" id="r_a16d1e6b56710d9df7d17feb925c6c10d"><td class="memItemLeft" align="right" valign="top">constexpr uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a16d1e6b56710d9df7d17feb925c6c10d">MAX_YEAR</a> = 2099U</td></tr>
+<tr class="memitem:a9e5ef6bdaf075a7880a4a03557517e76" id="r_a9e5ef6bdaf075a7880a4a03557517e76"><td class="memItemLeft" align="right" valign="top">constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9e5ef6bdaf075a7880a4a03557517e76">LOCAL_TIME_LEN</a> = 2U</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Conversion between Unix time and the CTS "Current Time" value (0x2A2B). </p>
+<p>Time and time zone from the phone. <a class="el" href="classPumpService.html" title="Class C pump service coordinating safety gating, basal scheduling, persistence, and actuation.">PumpService</a> decides what to do with them. </p>
 </div><a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
 <a id="a759c3ea144bdcd1e407d8aba4bb214bd" name="a759c3ea144bdcd1e407d8aba4bb214bd"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a759c3ea144bdcd1e407d8aba4bb214bd">&#9670;&#160;</a></span>CurrentTimeValue</h2>
@@ -136,6 +145,20 @@ Variables</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">using <a class="el" href="#a759c3ea144bdcd1e407d8aba4bb214bd">bt_cts::CurrentTimeValue</a> = std::array&lt;uint8_t, <a class="el" href="#ad251f895941ce707686e9e28aa04b971">CURRENT_TIME_LEN</a>&gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a7eb6259aee469a33b1988405ba5f247e" name="a7eb6259aee469a33b1988405ba5f247e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7eb6259aee469a33b1988405ba5f247e">&#9670;&#160;</a></span>LocalTimeValue</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#a7eb6259aee469a33b1988405ba5f247e">bt_cts::LocalTimeValue</a> = std::array&lt;uint8_t, <a class="el" href="#a9e5ef6bdaf075a7880a4a03557517e76">LOCAL_TIME_LEN</a>&gt;</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -165,15 +188,15 @@ Variables</h2></td></tr>
 <table class="fieldtable">
 <tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a2a6907802df868f9d8e6e7fb7952ae42ae0aa021e21dddbd6d8cecec71e9cf564" name="a2a6907802df868f9d8e6e7fb7952ae42ae0aa021e21dddbd6d8cecec71e9cf564"></a>OK&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="a2a6907802df868f9d8e6e7fb7952ae42af3c9f9a1f7eafc1a010035114f950fbc" name="a2a6907802df868f9d8e6e7fb7952ae42af3c9f9a1f7eafc1a010035114f950fbc"></a>WRONG_LENGTH&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a2a6907802df868f9d8e6e7fb7952ae42a6be3f973e3405e8720ed050a3e52a482" name="a2a6907802df868f9d8e6e7fb7952ae42a6be3f973e3405e8720ed050a3e52a482"></a>INVALID_TIME&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a2a6907802df868f9d8e6e7fb7952ae42ad8f24f388e990b9ccf8905b7993b99ae" name="a2a6907802df868f9d8e6e7fb7952ae42ad8f24f388e990b9ccf8905b7993b99ae"></a>INVALID_VALUE&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="a2a6907802df868f9d8e6e7fb7952ae42a4e97debad10c3c9f735c00eda8677bfa" name="a2a6907802df868f9d8e6e7fb7952ae42a4e97debad10c3c9f735c00eda8677bfa"></a>CLOCK_FAILED&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
-<a id="a9fd23e40bb5638e7540d858803463e3b" name="a9fd23e40bb5638e7540d858803463e3b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9fd23e40bb5638e7540d858803463e3b">&#9670;&#160;</a></span>BT_GATT_SERVICE_DEFINE()</h2>
+<a id="a7ff3d6bcbb163a0b84b711f133139a42" name="a7ff3d6bcbb163a0b84b711f133139a42"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7ff3d6bcbb163a0b84b711f133139a42">&#9670;&#160;</a></span>BT_GATT_SERVICE_DEFINE()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -201,7 +224,7 @@ Variables</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">BT_GATT_CHARACTERISTIC(<a class="el" href="bt__cts_8h.html#a004b31e09785cfe037f0012345d631d0">BT_UUID_CTS_LOCAL_TIME_INFO</a>, BT_GATT_CHRC_READ, BT_GATT_PERM_READ_AUTHEN, readLocalTimeInfo, NULL, NULL)</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+          <td class="paramtype">BT_GATT_CHARACTERISTIC(<a class="el" href="bt__cts_8h.html#a004b31e09785cfe037f0012345d631d0">BT_UUID_CTS_LOCAL_TIME_INFO</a>, BT_GATT_CHRC_READ|BT_GATT_CHRC_WRITE, BT_GATT_PERM_READ_AUTHEN|BT_GATT_PERM_WRITE_AUTHEN, readLocalTimeInfo, onLocalTimeWrite, NULL)</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -247,13 +270,13 @@ Here is the caller graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="366,54,240,28,240,22,371,52"/>
 <area shape="rect" href="tst__CurrentTimeCodec_8cpp.html#a4f218a8a891024a43233a988481a5b30" title=" " alt="" coords="186,57,240,85"/>
 <area shape="poly" title=" " alt="" coords="334,72,240,74,240,69,339,70"/>
-<area shape="rect" href="namespacebt__cts.html#af4f877bd942ac1f434ad965656648339" title="Set the pump clock from a Current Time value and tell PumpService about it." alt="" coords="122,109,304,137"/>
+<area shape="rect" href="namespacebt__cts.html#aaf2e6e56a51d95b6693c0a46e393ae2e" title="Ask PumpService to set the clock to a Current Time value." alt="" coords="122,109,304,137"/>
 <area shape="poly" title=" " alt="" coords="366,90,280,111,279,106,371,88"/>
-<area shape="rect" href="tst__CurrentTimeWriter_8cpp.html#a29418f284f9c81bec7d26dafdc6a3f00" title=" " alt="" coords="5,57,74,85"/>
+<area shape="rect" href="tst__CurrentTimeWriter_8cpp.html#acfd3d95ce74d9a3609db9ea6890af3da" title=" " alt="" coords="5,57,74,85"/>
 <area shape="poly" title=" " alt="" coords="145,105,121,99,74,84,74,79,122,94,150,104"/>
-<area shape="rect" href="tst__CurrentTimeWriter_8cpp.html#a166a3d5945d948fb88906922ed934b26" title=" " alt="" coords="5,109,74,137"/>
+<area shape="rect" href="tst__CurrentTimeWriter_8cpp.html#a23274b6cf03448a96600280ec1d64dba" title=" " alt="" coords="5,109,74,137"/>
 <area shape="poly" title=" " alt="" coords="104,125,75,126,74,121,108,122"/>
-<area shape="rect" href="tst__CurrentTimeWriter_8cpp.html#ab0e3651c2dd5617b675a1f498dfdbf95" title=" " alt="" coords="5,161,74,189"/>
+<area shape="rect" href="tst__CurrentTimeWriter_8cpp.html#a506344419735b21a45e6749317c3d5f5" title=" " alt="" coords="5,161,74,189"/>
 <area shape="poly" title=" " alt="" coords="150,145,75,168,73,162,149,139"/>
 </map>
 </div>
@@ -293,12 +316,53 @@ Here is the caller graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="179,103,65,36,66,31,183,100"/>
 <area shape="rect" href="tst__CurrentTimeCodec_8cpp.html#a46d6cec346aee022bf3ec4d0769657ab" title=" " alt="" coords="13,57,66,85"/>
 <area shape="poly" title=" " alt="" coords="152,106,67,81,66,76,157,103"/>
-<area shape="rect" href="tst__CurrentTimeWriter_8cpp.html#a29418f284f9c81bec7d26dafdc6a3f00" title=" " alt="" coords="5,109,74,137"/>
+<area shape="rect" href="tst__CurrentTimeWriter_8cpp.html#acfd3d95ce74d9a3609db9ea6890af3da" title=" " alt="" coords="5,109,74,137"/>
 <area shape="poly" title=" " alt="" coords="104,125,75,126,73,121,109,122"/>
-<area shape="rect" href="tst__CurrentTimeWriter_8cpp.html#a166a3d5945d948fb88906922ed934b26" title=" " alt="" coords="5,161,74,189"/>
+<area shape="rect" href="tst__CurrentTimeWriter_8cpp.html#a23274b6cf03448a96600280ec1d64dba" title=" " alt="" coords="5,161,74,189"/>
 <area shape="poly" title=" " alt="" coords="153,144,75,168,73,163,156,140"/>
-<area shape="rect" href="tst__CurrentTimeWriter_8cpp.html#ab0e3651c2dd5617b675a1f498dfdbf95" title=" " alt="" coords="5,213,74,241"/>
+<area shape="rect" href="tst__CurrentTimeWriter_8cpp.html#a506344419735b21a45e6749317c3d5f5" title=" " alt="" coords="5,213,74,241"/>
 <area shape="poly" title=" " alt="" coords="182,147,67,215,64,211,179,143"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="a837ad727cb9a65f42e238c6f495c259c" name="a837ad727cb9a65f42e238c6f495c259c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a837ad727cb9a65f42e238c6f495c259c">&#9670;&#160;</a></span>encodeLocalTime()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#a7eb6259aee469a33b1988405ba5f247e">LocalTimeValue</a> bt_cts::encodeLocalTime </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structTimeZoneSetting.html">TimeZoneSetting</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>setting</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">time_t</td>          <td class="paramname"><span class="paramname"><em>now</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Encode the time zone the pump uses now as Local Time Information. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">setting</td><td>Time zone of the pump. </td></tr>
+    <tr><td class="paramname">now</td><td>UTC time in seconds. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Encoded value; "unknown" if no time zone is set. </dd></dl>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="namespacebt__cts_a837ad727cb9a65f42e238c6f495c259c_icgraph.png" border="0" usemap="#anamespacebt__cts_a837ad727cb9a65f42e238c6f495c259c_icgraph" loading="lazy" alt=""/></div>
+<map name="anamespacebt__cts_a837ad727cb9a65f42e238c6f495c259c_icgraph" id="anamespacebt__cts_a837ad727cb9a65f42e238c6f495c259c_icgraph">
+<area shape="rect" title="Encode the time zone the pump uses now as Local Time Information." alt="" coords="122,5,304,33"/>
+<area shape="rect" href="tst__CurrentTimeWriter_8cpp.html#ae8a99d02857d95bf13cfbbacbbd4b6c0" title=" " alt="" coords="5,5,74,33"/>
+<area shape="poly" title=" " alt="" coords="103,20,74,22,74,17,109,19"/>
 </map>
 </div>
 
@@ -322,7 +386,7 @@ Here is the caller graph for this function:</div>
 <p>Prepare the Current Time Service. The clock cannot be set by a phone before this. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">dispatcher</td><td>Dispatcher used to tell <a class="el" href="classPumpService.html" title="Class C pump service coordinating safety gating, basal scheduling, persistence, and actuation.">PumpService</a> that the clock was set. </td></tr>
+    <tr><td class="paramname">dispatcher</td><td>Dispatcher used to ask <a class="el" href="classPumpService.html" title="Class C pump service coordinating safety gating, basal scheduling, persistence, and actuation.">PumpService</a> to set the clock or the time zone. </td></tr>
   </table>
   </dd>
 </dl>
@@ -339,8 +403,43 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
-<a id="af4f877bd942ac1f434ad965656648339" name="af4f877bd942ac1f434ad965656648339"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af4f877bd942ac1f434ad965656648339">&#9670;&#160;</a></span>writeCurrentTime()</h2>
+<a id="a7387c7ac89932296fbf33cd0d0d11354" name="a7387c7ac89932296fbf33cd0d0d11354"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7387c7ac89932296fbf33cd0d0d11354">&#9670;&#160;</a></span>update()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void bt_cts::update </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structTimeZoneSetting.html">TimeZoneSetting</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>timeZone</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Take over the pump's time zone, so a phone can read it. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">timeZone</td><td>Time zone the pump uses now. </td></tr>
+  </table>
+  </dd>
+</dl>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="namespacebt__cts_a7387c7ac89932296fbf33cd0d0d11354_icgraph.png" border="0" usemap="#anamespacebt__cts_a7387c7ac89932296fbf33cd0d0d11354_icgraph" loading="lazy" alt=""/></div>
+<map name="anamespacebt__cts_a7387c7ac89932296fbf33cd0d0d11354_icgraph" id="anamespacebt__cts_a7387c7ac89932296fbf33cd0d0d11354_icgraph">
+<area shape="rect" title="Take over the pump&#39;s time zone, so a phone can read it." alt="" coords="273,5,386,33"/>
+<area shape="rect" href="classControlService.html#a4a5035536e502cba983921741bf60aff" title="Construct ControlService with an explicitly injected insulin delivery device." alt="" coords="5,5,225,33"/>
+<area shape="poly" title=" " alt="" coords="255,19,225,22,225,17,260,19"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="aaf2e6e56a51d95b6693c0a46e393ae2e" name="aaf2e6e56a51d95b6693c0a46e393ae2e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaf2e6e56a51d95b6693c0a46e393ae2e">&#9670;&#160;</a></span>writeCurrentTime()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -363,35 +462,83 @@ Here is the caller graph for this function:</div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">int(*</td>          <td class="paramname"><span class="paramname"><em>setClock&#160;</em></span>)(time_t time)&#160;)</td>
+          <td class="paramtype">const <a class="el" href="classIClock.html">IClock</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>clock</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p>Set the pump clock from a Current Time value and tell <a class="el" href="classPumpService.html" title="Class C pump service coordinating safety gating, basal scheduling, persistence, and actuation.">PumpService</a> about it. </p>
-<p><a class="el" href="classPumpService.html" title="Class C pump service coordinating safety gating, basal scheduling, persistence, and actuation.">PumpService</a> checks for clock jumps when it handles the request. Without it, dose totals and the active TBR would rely on the wrong time until its next periodic check.</p>
+<p>Ask <a class="el" href="classPumpService.html" title="Class C pump service coordinating safety gating, basal scheduling, persistence, and actuation.">PumpService</a> to set the clock to a Current Time value. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">data</td><td>Received Current Time value. </td></tr>
     <tr><td class="paramname">len</td><td>Length of <code class="param">data</code>. </td></tr>
-    <tr><td class="paramname">dispatcher</td><td>Dispatcher that receives <span class="tt"><a class="el" href="structRequestPumpState.html">RequestPumpState</a></span> after the clock was set. </td></tr>
-    <tr><td class="paramname">setClock</td><td>Sets the system clock, returns 0 on success. </td></tr>
+    <tr><td class="paramname">dispatcher</td><td>Dispatcher that receives <span class="tt"><a class="el" href="structSetClock.html" title="Set the UTC clock, from the pump&#39;s screen or the phone. A jump still has to be acknowledged.">SetClock</a></span>. </td></tr>
+    <tr><td class="paramname">clock</td><td>Pump clock, read back to tell the phone whether it was set. </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd><span class="tt">OK</span> if the clock was set. Nothing is dispatched otherwise. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd><span class="tt">OK</span> if the clock was set. Nothing is dispatched for a wrong value. </dd></dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><img src="namespacebt__cts_af4f877bd942ac1f434ad965656648339_icgraph.png" border="0" usemap="#anamespacebt__cts_af4f877bd942ac1f434ad965656648339_icgraph" loading="lazy" alt=""/></div>
-<map name="anamespacebt__cts_af4f877bd942ac1f434ad965656648339_icgraph" id="anamespacebt__cts_af4f877bd942ac1f434ad965656648339_icgraph">
-<area shape="rect" title="Set the pump clock from a Current Time value and tell PumpService about it." alt="" coords="122,57,304,85"/>
-<area shape="rect" href="tst__CurrentTimeWriter_8cpp.html#a29418f284f9c81bec7d26dafdc6a3f00" title=" " alt="" coords="5,5,74,33"/>
+<div class="center"><img src="namespacebt__cts_aaf2e6e56a51d95b6693c0a46e393ae2e_icgraph.png" border="0" usemap="#anamespacebt__cts_aaf2e6e56a51d95b6693c0a46e393ae2e_icgraph" loading="lazy" alt=""/></div>
+<map name="anamespacebt__cts_aaf2e6e56a51d95b6693c0a46e393ae2e_icgraph" id="anamespacebt__cts_aaf2e6e56a51d95b6693c0a46e393ae2e_icgraph">
+<area shape="rect" title="Ask PumpService to set the clock to a Current Time value." alt="" coords="122,57,304,85"/>
+<area shape="rect" href="tst__CurrentTimeWriter_8cpp.html#acfd3d95ce74d9a3609db9ea6890af3da" title=" " alt="" coords="5,5,74,33"/>
 <area shape="poly" title=" " alt="" coords="147,54,74,32,74,27,151,51"/>
-<area shape="rect" href="tst__CurrentTimeWriter_8cpp.html#a166a3d5945d948fb88906922ed934b26" title=" " alt="" coords="5,57,74,85"/>
+<area shape="rect" href="tst__CurrentTimeWriter_8cpp.html#a23274b6cf03448a96600280ec1d64dba" title=" " alt="" coords="5,57,74,85"/>
 <area shape="poly" title=" " alt="" coords="104,73,75,74,74,69,108,70"/>
-<area shape="rect" href="tst__CurrentTimeWriter_8cpp.html#ab0e3651c2dd5617b675a1f498dfdbf95" title=" " alt="" coords="5,109,74,137"/>
+<area shape="rect" href="tst__CurrentTimeWriter_8cpp.html#a506344419735b21a45e6749317c3d5f5" title=" " alt="" coords="5,109,74,137"/>
 <area shape="poly" title=" " alt="" coords="150,93,75,116,73,110,149,87"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="a252ea01dacae8c36c5180b8d49a633e6" name="a252ea01dacae8c36c5180b8d49a633e6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a252ea01dacae8c36c5180b8d49a633e6">&#9670;&#160;</a></span>writeLocalTime()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#a2a6907802df868f9d8e6e7fb7952ae42">SetTimeResult</a> bt_cts::writeLocalTime </td>
+          <td>(</td>
+          <td class="paramtype">const uint8_t *</td>          <td class="paramname"><span class="paramname"><em>data</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>len</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classEventDispatcher.html">EventDispatcher</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>dispatcher</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Pass a Local Time Information value (0x2A0F) on to <a class="el" href="classPumpService.html" title="Class C pump service coordinating safety gating, basal scheduling, persistence, and actuation.">PumpService</a>. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">data</td><td>Received value: time zone and daylight saving time offset, both in steps of 15 minutes. </td></tr>
+    <tr><td class="paramname">len</td><td>Length of <code class="param">data</code>. </td></tr>
+    <tr><td class="paramname">dispatcher</td><td>Dispatcher that receives <span class="tt"><a class="el" href="structPhoneTimeZoneReport.html" title="The phone told which time zone it is in.">PhoneTimeZoneReport</a></span>. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><span class="tt">OK</span> if the value was passed on. The pump may still ask the user before using it. </dd></dl>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="namespacebt__cts_a252ea01dacae8c36c5180b8d49a633e6_icgraph.png" border="0" usemap="#anamespacebt__cts_a252ea01dacae8c36c5180b8d49a633e6_icgraph" loading="lazy" alt=""/></div>
+<map name="anamespacebt__cts_a252ea01dacae8c36c5180b8d49a633e6_icgraph" id="anamespacebt__cts_a252ea01dacae8c36c5180b8d49a633e6_icgraph">
+<area shape="rect" title="Pass a Local Time Information value (0x2A0F) on to PumpService." alt="" coords="122,32,290,60"/>
+<area shape="rect" href="tst__CurrentTimeWriter_8cpp.html#ad7c8dbe3b367b2cebf682960525caf76" title=" " alt="" coords="5,5,74,33"/>
+<area shape="poly" title=" " alt="" coords="104,31,74,27,74,22,109,29"/>
+<area shape="rect" href="tst__CurrentTimeWriter_8cpp.html#a1e9985c2181617bd7d1933ef6f3e5b00" title=" " alt="" coords="5,57,74,85"/>
+<area shape="poly" title=" " alt="" coords="104,62,75,69,74,63,109,60"/>
 </map>
 </div>
 
@@ -409,6 +556,28 @@ Here is the caller graph for this function:</div>
       <table class="memname">
         <tr>
           <td class="memname">size_t bt_cts::CURRENT_TIME_LEN = 10U</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a9e5ef6bdaf075a7880a4a03557517e76" name="a9e5ef6bdaf075a7880a4a03557517e76"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9e5ef6bdaf075a7880a4a03557517e76">&#9670;&#160;</a></span>LOCAL_TIME_LEN</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">size_t bt_cts::LOCAL_TIME_LEN = 2U</td>
         </tr>
       </table>
   </td>

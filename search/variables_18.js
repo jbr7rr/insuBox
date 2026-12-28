@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['z_0',['z',['../structMagAxisPair.html#afbf8e0523af6d23b214d8c27f0c0afa5',1,'MagAxisPair']]]
+  ['year_0',['year',['../structCivilTime.html#a617ffef591cd2db43f5ed6cb17b22f80',1,'CivilTime']]]
 ];

@@ -1,5 +1,17 @@
 <map id="test_time.as_current_time" name="test_time.as_current_time">
-<area shape="rect" id="Node000001" title=" " alt="" coords="267,14,459,42"/>
-<area shape="rect" id="Node000002" href="$namespacetest__time.html#a80bc67c165bf28b82d76363c8172e0b3" title=" " alt="" coords="5,5,219,50"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="249,28,219,30,219,25,254,28"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="509,207,701,235"/>
+<area shape="rect" id="Node000002" href="$namespacetest__time.html#a7cb7dc8dd58fcbb9f871d79e7bd74cca" title=" " alt="" coords="267,176,442,204"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="491,208,442,204,442,198,496,207"/>
+<area shape="rect" id="Node000008" href="$namespacetest__time.html#a80bc67c165bf28b82d76363c8172e0b3" title=" " alt="" coords="248,228,461,273"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="491,235,462,240,461,235,496,233"/>
+<area shape="rect" id="Node000003" href="$namespacetest__time.html#a1f77c40eb891eb1203c0bc780ac2f175" title=" " alt="" coords="9,5,196,50"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="326,166,271,116,236,89,198,65,176,53,175,48,201,60,239,85,274,112,332,165"/>
+<area shape="rect" id="Node000004" href="$namespacetest__time.html#a3fbf416eace25cc38f5fc436a3822d0e" title=" " alt="" coords="15,74,190,136"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="294,172,190,137,190,132,299,170"/>
+<area shape="rect" id="Node000005" href="$namespacetest__time.html#a9bfadac6338278cfa3c5f523c206f91d" title=" " alt="" coords="21,160,184,221"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="249,192,185,193,184,188,254,189"/>
+<area shape="rect" id="Node000006" href="$namespacetest__time.html#a9945fd87f4d094da2683e741a1cba340" title=" " alt="" coords="5,245,200,306"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="269,210,249,218,174,247,172,242,247,213,274,207"/>
+<area shape="rect" id="Node000007" href="$namespacetest__time.html#a555dfc354592dbfbf62c1dfd51103421" title=" " alt="" coords="9,331,196,375"/>
+<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="255,210,249,218,238,229,231,241,226,267,220,293,213,307,201,320,184,333,182,328,198,316,209,304,215,292,220,266,226,239,234,226,246,214,251,213"/>
 </map>

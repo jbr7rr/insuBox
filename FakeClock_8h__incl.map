@@ -1,11 +1,13 @@
 <map id="tests/lib/pump/mocks/FakeClock.h" name="tests/lib/pump/mocks/FakeClock.h">
-<area shape="rect" id="Node000001" title=" " alt="" coords="43,5,204,50"/>
-<area shape="rect" id="Node000002" href="$IClock_8h.html" title=" " alt="" coords="71,98,176,126"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="125,48,126,83,121,82,122,53"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="99,5,260,50"/>
+<area shape="rect" id="Node000002" href="$IClock_8h.html" title=" " alt="" coords="127,98,232,126"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="181,48,182,83,177,81,178,53"/>
 <area shape="rect" id="Node000003" title=" " alt="" coords="5,174,71,201"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="111,125,66,165,63,161,106,127"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="156,128,78,169,75,164,153,124"/>
 <area shape="rect" id="Node000004" title=" " alt="" coords="94,174,152,201"/>
-<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="125,124,126,159,121,157,122,128"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="172,125,144,163,141,159,167,127"/>
 <area shape="rect" id="Node000005" title=" " alt="" coords="176,174,297,201"/>
-<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="144,124,207,165,201,166,143,129"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="191,124,220,162,215,161,188,129"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="322,174,463,201"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="218,124,343,167,338,169,217,129"/>
 </map>

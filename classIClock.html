@@ -101,7 +101,7 @@ Inheritance diagram for IClock:</div>
 <area shape="rect" title=" " alt="" coords="78,5,139,33"/>
 <area shape="rect" href="classFakeClock.html" title=" " alt="" coords="5,81,92,109"/>
 <area shape="poly" title=" " alt="" coords="91,45,61,82,57,79,85,46"/>
-<area shape="rect" href="classSystemClock.html" title="Production IClock implementation backed by Zephyr CLOCK_REALTIME and k_uptime_get()." alt="" coords="115,81,222,109"/>
+<area shape="rect" href="classSystemClock.html" title="Production IClock implementation backed by Zephyr&#39;s real&#45;time clock and k_uptime_get()." alt="" coords="115,81,222,109"/>
 <area shape="poly" title=" " alt="" coords="130,43,161,81,155,80,128,48"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
@@ -114,6 +114,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a002a8408bbdbedaf2baccfb7729b9ed6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return current wall-clock Unix timestamp in seconds.  <br /></td></tr>
 <tr class="memitem:a16c1ad66ab60db3924e0b4b37f1887b5" id="r_a16c1ad66ab60db3924e0b4b37f1887b5"><td class="memItemLeft" align="right" valign="top">virtual int64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a16c1ad66ab60db3924e0b4b37f1887b5">uptimeSeconds</a> () const =0</td></tr>
 <tr class="memdesc:a16c1ad66ab60db3924e0b4b37f1887b5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return monotonic uptime in seconds since boot.  <br /></td></tr>
+<tr class="memitem:a4a2f39d604c0bb4f704b8241be724bf7" id="r_a4a2f39d604c0bb4f704b8241be724bf7"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4a2f39d604c0bb4f704b8241be724bf7">set</a> (time_t time)=0</td></tr>
+<tr class="memdesc:a4a2f39d604c0bb4f704b8241be724bf7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the wall clock.  <br /></td></tr>
 </table>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a9973f02ba2e70d1f5e2f88a75c712be0" name="a9973f02ba2e70d1f5e2f88a75c712be0"></a>
@@ -171,6 +173,58 @@ Public Member Functions</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>Wall-clock Unix epoch timestamp in seconds, or 0 if unavailable. </dd></dl>
 
 <p>Implemented in <a class="el" href="classFakeClock.html#a557c31f18ca945333237622fefd9b55a">FakeClock</a>, and <a class="el" href="classSystemClock.html#aa9ca1b881283f420f20b06c59462b750">SystemClock</a>.</p>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classIClock_a002a8408bbdbedaf2baccfb7729b9ed6_icgraph.png" border="0" usemap="#aclassIClock_a002a8408bbdbedaf2baccfb7729b9ed6_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassIClock_a002a8408bbdbedaf2baccfb7729b9ed6_icgraph" id="aclassIClock_a002a8408bbdbedaf2baccfb7729b9ed6_icgraph">
+<area shape="rect" title="Return current wall&#45;clock Unix timestamp in seconds." alt="" coords="352,57,448,85"/>
+<area shape="rect" href="namespacebt__cts.html#aaf2e6e56a51d95b6693c0a46e393ae2e" title="Ask PumpService to set the clock to a Current Time value." alt="" coords="122,57,304,85"/>
+<area shape="poly" title=" " alt="" coords="334,71,305,74,304,69,339,71"/>
+<area shape="rect" href="tst__CurrentTimeWriter_8cpp.html#acfd3d95ce74d9a3609db9ea6890af3da" title=" " alt="" coords="5,5,74,33"/>
+<area shape="poly" title=" " alt="" coords="147,54,74,32,74,27,151,51"/>
+<area shape="rect" href="tst__CurrentTimeWriter_8cpp.html#a23274b6cf03448a96600280ec1d64dba" title=" " alt="" coords="5,57,74,85"/>
+<area shape="poly" title=" " alt="" coords="104,73,75,74,74,69,108,70"/>
+<area shape="rect" href="tst__CurrentTimeWriter_8cpp.html#a506344419735b21a45e6749317c3d5f5" title=" " alt="" coords="5,109,74,137"/>
+<area shape="poly" title=" " alt="" coords="150,93,75,116,73,110,149,87"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="a4a2f39d604c0bb4f704b8241be724bf7" name="a4a2f39d604c0bb4f704b8241be724bf7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4a2f39d604c0bb4f704b8241be724bf7">&#9670;&#160;</a></span>set()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual bool IClock::set </td>
+          <td>(</td>
+          <td class="paramtype">time_t</td>          <td class="paramname"><span class="paramname"><em>time</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel pure-virtual">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Set the wall clock. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">time</td><td>Unix timestamp in seconds. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>True on success. </dd></dl>
+
+<p>Implemented in <a class="el" href="classFakeClock.html#ad2398070824487eeee2c215c557a1b67">FakeClock</a>, and <a class="el" href="classSystemClock.html#a6d728fe9f3b8a6d94fc8ba0835f342b9">SystemClock</a>.</p>
 
 </div>
 </div>

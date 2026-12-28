@@ -7,5 +7,9 @@ var searchData=
   ['enablefaultirqerr_4',['enableFaultIrqErr',['../structFakeStepperDriver_1_1State.html#a3dd3e532546019f32e1886680a4c1def',1,'FakeStepperDriver::State']]],
   ['endtimestamp_5',['endTimestamp',['../structTempBasalRate.html#a0d2c07af718f5d7ac9216cfb30768fd3',1,'TempBasalRate']]],
   ['enpin_6',['enPin',['../structDrv8428Config.html#ad3f71b80dbe2eadd48d6dd0e12336037',1,'Drv8428Config']]],
-  ['eventid_3c_20t_20_3e_3a_3aid_7',['id',['../EventDispatcher_8h.html#a61ebce489e4d779a22494a707e4460df',1,'EventDispatcher.h']]]
+  ['eventid_3c_20t_20_3e_3a_3aid_7',['id',['../EventDispatcher_8h.html#a61ebce489e4d779a22494a707e4460df',1,'EventDispatcher.h']]],
+  ['expected_5fchanges_8',['EXPECTED_CHANGES',['../TimeZoneChanges_8h.html#a514093f2c85ac62d497613910fcae3e9',1,'TimeZoneChanges.h']]],
+  ['expected_5ffrom_9',['EXPECTED_FROM',['../TimeZoneChanges_8h.html#a8a07925b90afa28a411d6558301c41f8',1,'TimeZoneChanges.h']]],
+  ['expected_5fplaces_10',['EXPECTED_PLACES',['../TimeZoneChanges_8h.html#abe84b61faf80cef5108de82e2e4ffb5a',1,'TimeZoneChanges.h']]],
+  ['expected_5funtil_11',['EXPECTED_UNTIL',['../TimeZoneChanges_8h.html#a1a38e428adc042dab22b93e603080670',1,'TimeZoneChanges.h']]]
 ];

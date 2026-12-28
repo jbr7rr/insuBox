@@ -91,7 +91,8 @@ $(function(){initNavTree('tst__BasalScheduler_8cpp.html','',''); });
   <div class="headertitle"><div class="title">tst_BasalScheduler.cpp File Reference</div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><code>#include &lt;gtest/gtest.h&gt;</code><br />
+<div class="textblock"><code>#include &quot;<a class="el" href="TestTimeZone_8h_source.html">mocks/TestTimeZone.h</a>&quot;</code><br />
+<code>#include &lt;gtest/gtest.h&gt;</code><br />
 <code>#include &lt;<a class="el" href="BasalScheduler_8h_source.html">pump/BasalScheduler.h</a>&gt;</code><br />
 <code>#include &lt;limits&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
@@ -99,31 +100,61 @@ Include dependency graph for tst_BasalScheduler.cpp:</div>
 <div class="dyncontent">
 <div class="center"><img src="tst__BasalScheduler_8cpp__incl.png" border="0" usemap="#atests_2lib_2pump_2tst__BasalScheduler_8cpp" loading="lazy" alt=""/></div>
 <map name="atests_2lib_2pump_2tst__BasalScheduler_8cpp" id="atests_2lib_2pump_2tst__BasalScheduler_8cpp">
-<area shape="rect" title=" " alt="" coords="142,5,297,50"/>
-<area shape="rect" title=" " alt="" coords="5,98,109,126"/>
-<area shape="poly" title=" " alt="" coords="175,53,98,93,95,89,178,48"/>
-<area shape="rect" href="BasalScheduler_8h.html" title=" " alt="" coords="133,98,306,126"/>
-<area shape="poly" title=" " alt="" coords="221,48,222,83,217,82,219,53"/>
-<area shape="rect" title=" " alt="" coords="330,98,389,126"/>
-<area shape="poly" title=" " alt="" coords="257,48,327,89,322,91,257,53"/>
-<area shape="rect" title=" " alt="" coords="96,249,154,277"/>
-<area shape="poly" title=" " alt="" coords="214,124,144,238,139,235,209,127"/>
-<area shape="rect" href="SafetyTypes_8h.html" title=" " alt="" coords="212,174,366,201"/>
-<area shape="poly" title=" " alt="" coords="232,124,269,162,264,162,232,129"/>
-<area shape="poly" title=" " alt="" coords="257,203,169,245,167,240,262,200"/>
-<area shape="rect" title=" " alt="" coords="179,249,234,277"/>
-<area shape="poly" title=" " alt="" coords="276,200,234,241,231,237,272,203"/>
-<area shape="rect" title=" " alt="" coords="258,249,320,277"/>
-<area shape="poly" title=" " alt="" coords="291,200,291,235,287,232,287,204"/>
-<area shape="rect" href="IdsEnums_8h.html" title=" " alt="" coords="395,249,540,277"/>
-<area shape="poly" title=" " alt="" coords="321,199,424,243,419,244,321,205"/>
-<area shape="rect" title=" " alt="" coords="324,325,390,353"/>
-<area shape="poly" title=" " alt="" coords="301,199,319,222,334,248,346,279,354,311,349,309,341,281,329,250,314,225,299,204"/>
-<area shape="rect" title=" " alt="" coords="564,249,638,277"/>
-<area shape="poly" title=" " alt="" coords="349,199,551,247,546,249,348,205"/>
-<area shape="poly" title=" " alt="" coords="450,277,390,319,388,314,445,278"/>
-<area shape="rect" title=" " alt="" coords="414,325,590,353"/>
-<area shape="poly" title=" " alt="" coords="475,275,492,312,487,310,472,280"/>
+<area shape="rect" title=" " alt="" coords="374,5,528,50"/>
+<area shape="rect" href="TestTimeZone_8h.html" title=" " alt="" coords="303,98,476,126"/>
+<area shape="poly" title=" " alt="" coords="437,48,410,87,406,84,433,52"/>
+<area shape="rect" title=" " alt="" coords="106,174,209,201"/>
+<area shape="poly" title=" " alt="" coords="392,52,292,100,236,134,189,166,185,162,233,129,290,96,396,49"/>
+<area shape="rect" href="BasalScheduler_8h.html" title=" " alt="" coords="676,174,849,201"/>
+<area shape="poly" title=" " alt="" coords="465,48,498,87,518,107,540,123,600,151,664,171,659,172,598,156,537,128,514,111,494,91,464,53"/>
+<area shape="rect" title=" " alt="" coords="551,98,609,126"/>
+<area shape="poly" title=" " alt="" coords="485,48,549,89,544,90,485,53"/>
+<area shape="rect" title=" " alt="" coords="429,174,494,201"/>
+<area shape="poly" title=" " alt="" coords="403,124,441,163,435,162,402,129"/>
+<area shape="poly" title=" " alt="" coords="346,128,215,171,212,166,350,124"/>
+<area shape="rect" href="DeliveryLedger_8h.html" title=" " alt="" coords="233,174,405,201"/>
+<area shape="poly" title=" " alt="" coords="379,124,343,164,340,161,375,128"/>
+<area shape="rect" href="TimeZonePlaces_8h.html" title=" " alt="" coords="436,249,618,277"/>
+<area shape="poly" title=" " alt="" coords="435,124,475,143,493,156,509,172,523,202,529,235,524,233,518,204,505,175,490,160,472,147,435,129"/>
+<area shape="rect" title=" " alt="" coords="543,325,598,353"/>
+<area shape="poly" title=" " alt="" coords="405,197,545,220,602,233,631,248,638,266,633,284,620,302,604,317,601,313,616,298,628,282,633,266,627,251,600,239,544,225,406,203"/>
+<area shape="rect" title=" " alt="" coords="153,325,223,353"/>
+<area shape="poly" title=" " alt="" coords="280,203,247,223,216,251,200,280,193,311,188,309,195,278,211,248,244,219,284,200"/>
+<area shape="rect" title=" " alt="" coords="362,401,427,428"/>
+<area shape="poly" title=" " alt="" coords="231,202,95,226,40,239,13,251,8,263,13,276,43,315,81,345,125,369,172,386,221,398,267,406,350,414,344,414,267,411,220,403,171,391,123,374,78,350,39,318,8,278,3,263,9,248,38,234,94,220,233,198"/>
+<area shape="rect" title=" " alt="" coords="994,401,1052,428"/>
+<area shape="poly" title=" " alt="" coords="405,197,418,199,557,208,666,210,774,218,837,229,910,247,1001,268,1036,286,1052,302,1068,324,1073,341,1070,359,1049,392,1046,387,1065,357,1068,341,1063,326,1048,306,1033,291,999,273,909,252,836,234,774,223,666,215,557,213,417,204,406,203"/>
+<area shape="rect" href="IStorage_8h.html" title=" " alt="" coords="23,249,151,277"/>
+<area shape="poly" title=" " alt="" coords="276,204,144,247,142,242,279,200"/>
+<area shape="rect" href="SafetyTypes_8h.html" title=" " alt="" coords="743,249,897,277"/>
+<area shape="poly" title=" " alt="" coords="406,199,730,247,726,250,406,204"/>
+<area shape="rect" href="TimeZoneSetting_8h.html" title=" " alt="" coords="226,249,412,277"/>
+<area shape="poly" title=" " alt="" coords="320,200,321,235,316,233,317,204"/>
+<area shape="poly" title=" " alt="" coords="105,275,160,315,155,317,105,280"/>
+<area shape="poly" title=" " alt="" coords="778,277,614,328,613,322,773,278"/>
+<area shape="poly" title=" " alt="" coords="785,277,664,327,638,342,612,355,523,385,443,405,442,400,522,380,610,350,636,337,662,323,779,278"/>
+<area shape="poly" title=" " alt="" coords="849,275,889,296,931,323,970,355,1003,390,998,388,966,359,928,327,886,301,848,280"/>
+<area shape="rect" title=" " alt="" coords="992,325,1054,353"/>
+<area shape="poly" title=" " alt="" coords="857,275,980,321,975,321,856,280"/>
+<area shape="rect" href="IdsEnums_8h.html" title=" " alt="" coords="674,325,819,353"/>
+<area shape="poly" title=" " alt="" coords="809,276,772,316,769,312,805,279"/>
+<area shape="rect" title=" " alt="" coords="843,325,917,353"/>
+<area shape="poly" title=" " alt="" coords="832,275,862,314,857,312,830,280"/>
+<area shape="poly" title=" " alt="" coords="686,353,443,406,442,401,681,353"/>
+<area shape="rect" title=" " alt="" coords="659,401,835,428"/>
+<area shape="poly" title=" " alt="" coords="749,351,749,387,745,383,745,355"/>
+<area shape="poly" title=" " alt="" coords="318,275,316,312,318,333,324,351,339,373,360,393,355,391,335,376,319,354,312,334,310,313,314,279"/>
+<area shape="rect" href="LocalTime_8h.html" title=" " alt="" coords="377,325,519,353"/>
+<area shape="poly" title=" " alt="" coords="342,275,415,317,409,317,341,280"/>
+<area shape="poly" title=" " alt="" coords="441,352,415,390,412,386,436,354"/>
+<area shape="poly" title=" " alt="" coords="519,348,531,350,981,407,976,409,530,355,519,354"/>
+<area shape="poly" title=" " alt="" coords="536,275,558,312,553,311,533,280"/>
+<area shape="poly" title=" " alt="" coords="464,280,239,329,237,324,468,276"/>
+<area shape="poly" title=" " alt="" coords="440,277,399,298,382,311,368,326,362,341,363,356,377,389,373,387,358,357,357,340,363,324,378,307,396,293,435,279"/>
+<area shape="poly" title=" " alt="" coords="515,276,475,317,472,312,510,279"/>
+<area shape="poly" title=" " alt="" coords="850,189,925,195,1002,205,1069,222,1094,234,1111,248,1127,274,1131,299,1125,325,1112,354,1092,379,1066,397,1065,392,1088,375,1107,351,1120,323,1126,299,1122,275,1107,251,1091,238,1067,227,1001,210,924,200,850,194"/>
+<area shape="poly" title=" " alt="" coords="774,199,803,238,798,236,772,204"/>
+<area shape="poly" title=" " alt="" coords="749,201,697,240,631,279,572,304,514,323,513,318,570,299,628,275,694,236,744,203"/>
 </map>
 </div>
 </div><table class="memberdecls">
@@ -136,10 +167,18 @@ Functions</h2></td></tr>
 <tr class="memitem:a901f19f9642e515bcb8e1bca588788f8" id="r_a901f19f9642e515bcb8e1bca588788f8"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a901f19f9642e515bcb8e1bca588788f8">TEST</a> (BasalSchedulerTest, RejectsInvalidProfilesAndTbrParameters)</td></tr>
 <tr class="memitem:accd028f6e2b7087e73dff5e6c136247d" id="r_accd028f6e2b7087e73dff5e6c136247d"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#accd028f6e2b7087e73dff5e6c136247d">TEST</a> (BasalSchedulerTest, BackwardClockJumpCancelsActiveTbr)</td></tr>
 <tr class="memitem:a1a54fcaf8d0a809120c10270eb906e22" id="r_a1a54fcaf8d0a809120c10270eb906e22"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1a54fcaf8d0a809120c10270eb906e22">TEST</a> (BasalSchedulerTest, ZeroRateTbrStartingBetweenTicksPreventsOldRateDelivery)</td></tr>
+<tr class="memitem:ae61364d98624a1ea9683ff5ebbd9ea49" id="r_ae61364d98624a1ea9683ff5ebbd9ea49"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae61364d98624a1ea9683ff5ebbd9ea49">TEST</a> (BasalSchedulerTest, schedule_Should_FollowLocalTime)</td></tr>
+<tr class="memitem:adaa2b8e023a9c2597121de22a5451107" id="r_adaa2b8e023a9c2597121de22a5451107"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adaa2b8e023a9c2597121de22a5451107">TEST</a> (BasalSchedulerTest, schedule_Should_SkipTheMissingHour_When_DstStarts)</td></tr>
+<tr class="memitem:a21c192c44369fa83d8103f2f11ea7bef" id="r_a21c192c44369fa83d8103f2f11ea7bef"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a21c192c44369fa83d8103f2f11ea7bef">TEST</a> (BasalSchedulerTest, schedule_Should_RunTheDoubleHourTwice_When_DstEnds)</td></tr>
+<tr class="memitem:a55959671a608615764b68a4021bb2c9f" id="r_a55959671a608615764b68a4021bb2c9f"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a55959671a608615764b68a4021bb2c9f">TEST</a> (BasalSchedulerTest, tick_Should_SplitAtTheChange_When_DstStartsBetweenTicks)</td></tr>
+<tr class="memitem:a1831b4a8c43ad94739628ac853708042" id="r_a1831b4a8c43ad94739628ac853708042"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1831b4a8c43ad94739628ac853708042">TEST</a> (BasalSchedulerTest, tempBasal_Should_KeepItsDuration_When_DstOrTheTimeZoneChanges)</td></tr>
+<tr class="memitem:af12a32fa1081f647a5fd2aa0628d844c" id="r_af12a32fa1081f647a5fd2aa0628d844c"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af12a32fa1081f647a5fd2aa0628d844c">TEST</a> (BasalSchedulerTest, changeTimeZone_Should_KeepTheFractionAndReportAnExpiredTbrOnce)</td></tr>
+<tr class="memitem:a74efec80f95ef15f0252b36f8460da22" id="r_a74efec80f95ef15f0252b36f8460da22"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a74efec80f95ef15f0252b36f8460da22">TEST</a> (BasalSchedulerTest, changeTimeZone_Should_LeaveAClockJumpToTheNextTick)</td></tr>
+<tr class="memitem:a6d9f2facbe7139effe132d2a5cac152e" id="r_a6d9f2facbe7139effe132d2a5cac152e"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6d9f2facbe7139effe132d2a5cac152e">TEST</a> (BasalSchedulerTest, tick_Should_DeliverStepsOnce_When_AZoneWasSavedInTheSameSecond)</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="accd028f6e2b7087e73dff5e6c136247d" name="accd028f6e2b7087e73dff5e6c136247d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#accd028f6e2b7087e73dff5e6c136247d">&#9670;&#160;</a></span>TEST() <span class="overload">[1/7]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#accd028f6e2b7087e73dff5e6c136247d">&#9670;&#160;</a></span>TEST() <span class="overload">[1/15]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -159,8 +198,50 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="af12a32fa1081f647a5fd2aa0628d844c" name="af12a32fa1081f647a5fd2aa0628d844c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af12a32fa1081f647a5fd2aa0628d844c">&#9670;&#160;</a></span>TEST() <span class="overload">[2/15]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST </td>
+          <td>(</td>
+          <td class="paramtype">BasalSchedulerTest</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">changeTimeZone_Should_KeepTheFractionAndReportAnExpiredTbrOnce</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a74efec80f95ef15f0252b36f8460da22" name="a74efec80f95ef15f0252b36f8460da22"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a74efec80f95ef15f0252b36f8460da22">&#9670;&#160;</a></span>TEST() <span class="overload">[3/15]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST </td>
+          <td>(</td>
+          <td class="paramtype">BasalSchedulerTest</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">changeTimeZone_Should_LeaveAClockJumpToTheNextTick</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="af8f53a3cdcacde2cdbaa5507813765f1" name="af8f53a3cdcacde2cdbaa5507813765f1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af8f53a3cdcacde2cdbaa5507813765f1">&#9670;&#160;</a></span>TEST() <span class="overload">[2/7]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#af8f53a3cdcacde2cdbaa5507813765f1">&#9670;&#160;</a></span>TEST() <span class="overload">[4/15]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -181,7 +262,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="ab80e4d051d5c87b8ab33ebe5c36d131d" name="ab80e4d051d5c87b8ab33ebe5c36d131d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab80e4d051d5c87b8ab33ebe5c36d131d">&#9670;&#160;</a></span>TEST() <span class="overload">[3/7]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ab80e4d051d5c87b8ab33ebe5c36d131d">&#9670;&#160;</a></span>TEST() <span class="overload">[5/15]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -202,7 +283,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a8863bee19b983ed39110956d6e22ab51" name="a8863bee19b983ed39110956d6e22ab51"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8863bee19b983ed39110956d6e22ab51">&#9670;&#160;</a></span>TEST() <span class="overload">[4/7]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a8863bee19b983ed39110956d6e22ab51">&#9670;&#160;</a></span>TEST() <span class="overload">[6/15]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -223,7 +304,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a901f19f9642e515bcb8e1bca588788f8" name="a901f19f9642e515bcb8e1bca588788f8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a901f19f9642e515bcb8e1bca588788f8">&#9670;&#160;</a></span>TEST() <span class="overload">[5/7]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a901f19f9642e515bcb8e1bca588788f8">&#9670;&#160;</a></span>TEST() <span class="overload">[7/15]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -243,8 +324,134 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="ae61364d98624a1ea9683ff5ebbd9ea49" name="ae61364d98624a1ea9683ff5ebbd9ea49"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae61364d98624a1ea9683ff5ebbd9ea49">&#9670;&#160;</a></span>TEST() <span class="overload">[8/15]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST </td>
+          <td>(</td>
+          <td class="paramtype">BasalSchedulerTest</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">schedule_Should_FollowLocalTime</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a21c192c44369fa83d8103f2f11ea7bef" name="a21c192c44369fa83d8103f2f11ea7bef"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a21c192c44369fa83d8103f2f11ea7bef">&#9670;&#160;</a></span>TEST() <span class="overload">[9/15]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST </td>
+          <td>(</td>
+          <td class="paramtype">BasalSchedulerTest</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">schedule_Should_RunTheDoubleHourTwice_When_DstEnds</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="adaa2b8e023a9c2597121de22a5451107" name="adaa2b8e023a9c2597121de22a5451107"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adaa2b8e023a9c2597121de22a5451107">&#9670;&#160;</a></span>TEST() <span class="overload">[10/15]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST </td>
+          <td>(</td>
+          <td class="paramtype">BasalSchedulerTest</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">schedule_Should_SkipTheMissingHour_When_DstStarts</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a1831b4a8c43ad94739628ac853708042" name="a1831b4a8c43ad94739628ac853708042"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1831b4a8c43ad94739628ac853708042">&#9670;&#160;</a></span>TEST() <span class="overload">[11/15]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST </td>
+          <td>(</td>
+          <td class="paramtype">BasalSchedulerTest</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">tempBasal_Should_KeepItsDuration_When_DstOrTheTimeZoneChanges</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a6d9f2facbe7139effe132d2a5cac152e" name="a6d9f2facbe7139effe132d2a5cac152e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6d9f2facbe7139effe132d2a5cac152e">&#9670;&#160;</a></span>TEST() <span class="overload">[12/15]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST </td>
+          <td>(</td>
+          <td class="paramtype">BasalSchedulerTest</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">tick_Should_DeliverStepsOnce_When_AZoneWasSavedInTheSameSecond</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a55959671a608615764b68a4021bb2c9f" name="a55959671a608615764b68a4021bb2c9f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a55959671a608615764b68a4021bb2c9f">&#9670;&#160;</a></span>TEST() <span class="overload">[13/15]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST </td>
+          <td>(</td>
+          <td class="paramtype">BasalSchedulerTest</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">tick_Should_SplitAtTheChange_When_DstStartsBetweenTicks</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a1a54fcaf8d0a809120c10270eb906e22" name="a1a54fcaf8d0a809120c10270eb906e22"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1a54fcaf8d0a809120c10270eb906e22">&#9670;&#160;</a></span>TEST() <span class="overload">[6/7]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a1a54fcaf8d0a809120c10270eb906e22">&#9670;&#160;</a></span>TEST() <span class="overload">[14/15]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -265,7 +472,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="adf03802802d346b87823f0e5d3dbc513" name="adf03802802d346b87823f0e5d3dbc513"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#adf03802802d346b87823f0e5d3dbc513">&#9670;&#160;</a></span>TEST() <span class="overload">[7/7]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#adf03802802d346b87823f0e5d3dbc513">&#9670;&#160;</a></span>TEST() <span class="overload">[15/15]</span></h2>
 
 <div class="memitem">
 <div class="memproto">

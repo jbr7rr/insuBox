@@ -1,0 +1,17 @@
+<map id="tests/lib/hmi_device/tst_InsuBoxHmiDevice.cpp" name="tests/lib/hmi_device/tst_InsuBoxHmiDevice.cpp">
+<area shape="rect" id="Node000001" title=" " alt="" coords="415,5,616,50"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,98,71,126"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="412,42,264,67,87,100,85,95,263,61,417,41"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="94,98,198,126"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="420,52,213,98,212,93,415,49"/>
+<area shape="rect" id="Node000004" href="$InsuBoxHmiDevice_8h.html" title=" " alt="" coords="221,98,463,126"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="472,50,384,93,383,88,467,51"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="487,98,544,126"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="517,49,517,84,513,81,513,52"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="568,98,626,126"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="538,48,576,88,570,86,536,53"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="650,98,802,126"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="572,48,681,92,675,92,571,53"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="825,98,947,126"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="614,48,815,94,809,94,613,53"/>
+</map>

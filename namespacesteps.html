@@ -96,6 +96,8 @@ $(function(){initNavTree('namespacesteps.html','',''); });
 Functions</h2></td></tr>
 <tr class="memitem:a9cf0ec172f899b837ddaa1edb2e17895" id="r_a9cf0ec172f899b837ddaa1edb2e17895"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9cf0ec172f899b837ddaa1edb2e17895">find_pump</a> (<a class="el" href="namespacephone.html">phone</a>)</td></tr>
 <tr class="memitem:af6c6fef0547598e9b244bb25920fc330" id="r_af6c6fef0547598e9b244bb25920fc330"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af6c6fef0547598e9b244bb25920fc330">pair</a> (<a class="el" href="namespacepump.html">pump</a>, <a class="el" href="namespacephone.html">phone</a>)</td></tr>
+<tr class="memitem:abadd5a725fbdd1776b33ca74db7d58bb" id="r_abadd5a725fbdd1776b33ca74db7d58bb"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abadd5a725fbdd1776b33ca74db7d58bb">set_time_zone</a> (<a class="el" href="namespacepump.html">pump</a>, zone)</td></tr>
+<tr class="memitem:a172e9b68afa75b0d1239f6bd833ec605" id="r_a172e9b68afa75b0d1239f6bd833ec605"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a172e9b68afa75b0d1239f6bd833ec605">save_zone_setting</a> (<a class="el" href="namespacepump.html">pump</a>, command)</td></tr>
 <tr class="memitem:adb6e7c1e491809832b85bcfaf2520fdf" id="r_adb6e7c1e491809832b85bcfaf2520fdf"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adb6e7c1e491809832b85bcfaf2520fdf">reconnect</a> (<a class="el" href="namespacephone.html">phone</a>)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
@@ -163,6 +165,58 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 <pre class="fragment">Find the paired pump behind its changing address, connect and encrypt with the stored key.</pre> 
+</div>
+</div>
+<a id="a172e9b68afa75b0d1239f6bd833ec605" name="a172e9b68afa75b0d1239f6bd833ec605"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a172e9b68afa75b0d1239f6bd833ec605">&#9670;&#160;</a></span>save_zone_setting()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">steps.save_zone_setting </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>pump</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>command</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<pre class="fragment">Run a command that changes the time zone setting and wait until it is in flash.</pre> <div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="namespacesteps_a172e9b68afa75b0d1239f6bd833ec605_icgraph.png" border="0" usemap="#anamespacesteps_a172e9b68afa75b0d1239f6bd833ec605_icgraph" loading="lazy" alt=""/></div>
+<map name="anamespacesteps_a172e9b68afa75b0d1239f6bd833ec605_icgraph" id="anamespacesteps_a172e9b68afa75b0d1239f6bd833ec605_icgraph">
+<area shape="rect" title=" " alt="" coords="209,5,390,33"/>
+<area shape="rect" href="namespacesteps.html#abadd5a725fbdd1776b33ca74db7d58bb" title=" " alt="" coords="5,5,161,33"/>
+<area shape="poly" title=" " alt="" coords="190,19,161,22,161,17,195,19"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="abadd5a725fbdd1776b33ca74db7d58bb" name="abadd5a725fbdd1776b33ca74db7d58bb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abadd5a725fbdd1776b33ca74db7d58bb">&#9670;&#160;</a></span>set_time_zone()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">steps.set_time_zone </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>pump</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>zone</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<pre class="fragment">Choose a time zone on the pump: an IANA name or minutes from UTC.</pre> 
 </div>
 </div>
 </div><!-- contents -->

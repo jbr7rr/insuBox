@@ -1,3 +1,5 @@
 <map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
-<area shape="rect" id="Node000000" href="$structLedgerLogEntry.html" title=" " alt="" coords="5,5,128,33"/>
+<area shape="rect" id="Node000000" href="$classIPowerCallback.html" title="Callback interface invoked by an IPowerDevice whenever updated battery/charger/USB status is availabl..." alt="" coords="5,5,127,33"/>
+<area shape="rect" id="Node000001" href="$classPowerService.html" title="Event&#45;driven service coordinating battery status, annunciations, and USB wear&#45;interlock." alt="" coords="175,5,284,33"/>
+<area shape="poly" id="edge15_Node000000_Node000001" title=" " alt="" coords="142,17,177,19,172,19,142,22"/>
 </map>

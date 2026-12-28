@@ -7,11 +7,13 @@ var searchData=
   ['safetytypes_2eh_4',['SafetyTypes.h',['../SafetyTypes_8h.html',1,'']]],
   ['settingsscreen_2ecpp_5',['SettingsScreen.cpp',['../SettingsScreen_8cpp.html',1,'']]],
   ['settingsscreen_2eh_6',['SettingsScreen.h',['../SettingsScreen_8h.html',1,'']]],
-  ['sfloat_2ecpp_7',['sfloat.cpp',['../sfloat_8cpp.html',1,'']]],
-  ['sfloat_2eh_8',['sfloat.h',['../sfloat_8h.html',1,'']]],
-  ['shellservice_2ecpp_9',['ShellService.cpp',['../ShellService_8cpp.html',1,'']]],
-  ['shellservice_2eh_10',['ShellService.h',['../ShellService_8h.html',1,'']]],
-  ['statusscreen_2ecpp_11',['StatusScreen.cpp',['../StatusScreen_8cpp.html',1,'']]],
-  ['statusscreen_2eh_12',['StatusScreen.h',['../StatusScreen_8h.html',1,'']]],
-  ['steps_2epy_13',['steps.py',['../steps_8py.html',1,'']]]
+  ['settingswidgets_2ecpp_7',['SettingsWidgets.cpp',['../SettingsWidgets_8cpp.html',1,'']]],
+  ['settingswidgets_2eh_8',['SettingsWidgets.h',['../SettingsWidgets_8h.html',1,'']]],
+  ['sfloat_2ecpp_9',['sfloat.cpp',['../sfloat_8cpp.html',1,'']]],
+  ['sfloat_2eh_10',['sfloat.h',['../sfloat_8h.html',1,'']]],
+  ['shellservice_2ecpp_11',['ShellService.cpp',['../ShellService_8cpp.html',1,'']]],
+  ['shellservice_2eh_12',['ShellService.h',['../ShellService_8h.html',1,'']]],
+  ['statusscreen_2ecpp_13',['StatusScreen.cpp',['../StatusScreen_8cpp.html',1,'']]],
+  ['statusscreen_2eh_14',['StatusScreen.h',['../StatusScreen_8h.html',1,'']]],
+  ['steps_2epy_15',['steps.py',['../steps_8py.html',1,'']]]
 ];

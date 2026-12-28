@@ -1,9 +1,7 @@
 <map id="hmi_ui::SettingsScreen::rebuildView" name="hmi_ui::SettingsScreen::rebuildView">
-<area shape="rect" id="Node000001" title=" " alt="" coords="325,24,495,68"/>
-<area shape="rect" id="Node000002" href="$classhmi__ui_1_1SettingsScreen.html#a7a5ccb3514297a9c92f52fb771e0fa17" title="Build the settings screen inside parent." alt="" coords="107,24,277,68"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="307,46,278,48,277,43,312,46"/>
-<area shape="rect" id="Node000003" href="$tst__SettingsLimitsUxVfb_8cpp.html#a3314b8411db045ab1a430a6473ef87ca" title=" " alt="" coords="5,5,59,33"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="89,30,59,26,59,21,94,28"/>
-<area shape="rect" id="Node000004" href="$tst__SettingsLimitsUxVfb_8cpp.html#aeb40a48cbf71d699c03ec8e11cddd4d3" title=" " alt="" coords="5,57,59,85"/>
-<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="89,63,60,70,59,64,94,61"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="325,5,495,50"/>
+<area shape="rect" id="Node000002" href="$classhmi__ui_1_1SettingsScreen.html#ab15d446f7361bffa3cc19305e03db911" title="Build the settings screen inside parent." alt="" coords="107,5,277,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="307,28,278,30,278,25,312,28"/>
+<area shape="rect" id="Node000003" href="$tst__SettingsLimitsUxVfb_8cpp.html#a5134e0f74b79b2d9e69470d951d96a27" title=" " alt="" coords="5,14,59,42"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="89,29,59,30,59,25,94,27"/>
 </map>

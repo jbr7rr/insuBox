@@ -1,0 +1,5 @@
+<map id="DeliveryLedger::setClockTrusted" name="DeliveryLedger::setClockTrusted">
+<area shape="rect" id="Node000001" title="Tell whether the date can be used to close a day. Insulin keeps counting for the running day." alt="" coords="107,5,291,50"/>
+<area shape="rect" id="Node000002" href="$tst__DeliveryLedger_8cpp.html#a4ff2ff0462c75c14a4dc170a431fc83f" title=" " alt="" coords="5,14,59,42"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="89,29,59,30,59,25,94,27"/>
+</map>

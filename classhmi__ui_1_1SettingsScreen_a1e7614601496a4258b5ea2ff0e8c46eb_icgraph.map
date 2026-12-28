@@ -1,5 +1,5 @@
 <map id="hmi_ui::SettingsScreen::root" name="hmi_ui::SettingsScreen::root">
 <area shape="rect" id="Node000001" title="Return the root container widget (for tests)." alt="" coords="107,5,277,50"/>
-<area shape="rect" id="Node000002" href="$tst__SettingsLimitsUxVfb_8cpp.html#aeb40a48cbf71d699c03ec8e11cddd4d3" title=" " alt="" coords="5,14,59,42"/>
+<area shape="rect" id="Node000002" href="$tst__SettingsLimitsUxVfb_8cpp.html#a5134e0f74b79b2d9e69470d951d96a27" title=" " alt="" coords="5,14,59,42"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="89,29,59,30,59,25,94,27"/>
 </map>

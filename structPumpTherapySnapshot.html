@@ -98,13 +98,19 @@ Collaboration diagram for PumpTherapySnapshot:</div>
 <div class="dyncontent">
 <div class="center"><img src="structPumpTherapySnapshot__coll__graph.png" border="0" usemap="#aPumpTherapySnapshot_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="aPumpTherapySnapshot_coll__map" id="aPumpTherapySnapshot_coll__map">
-<area shape="rect" title=" " alt="" coords="116,106,287,134"/>
-<area shape="rect" href="structTempBasalRate.html" title=" " alt="" coords="5,5,128,33"/>
-<area shape="poly" title=" " alt="" coords="88,42,128,80,171,105,166,106,125,84,86,47"/>
-<area shape="rect" href="structBasalProfile.html" title=" " alt="" coords="152,5,250,33"/>
-<area shape="poly" title=" " alt="" coords="203,47,204,107,199,104,199,50"/>
-<area shape="rect" href="structSafetyLimits.html" title=" " alt="" coords="275,5,378,33"/>
-<area shape="poly" title=" " alt="" coords="318,46,307,67,292,84,272,98,250,108,249,103,270,93,289,80,303,64,313,49"/>
+<area shape="rect" title=" " alt="" coords="241,229,412,257"/>
+<area shape="rect" href="structTempBasalRate.html" title=" " alt="" coords="5,106,128,134"/>
+<area shape="poly" title=" " alt="" coords="81,144,106,176,138,203,188,224,243,237,238,238,186,229,135,207,102,179,80,149"/>
+<area shape="rect" href="structBasalProfile.html" title=" " alt="" coords="152,106,250,134"/>
+<area shape="poly" title=" " alt="" coords="209,147,221,177,239,203,257,216,278,229,273,228,254,221,235,207,216,179,206,151"/>
+<area shape="rect" href="structSafetyLimits.html" title=" " alt="" coords="275,106,378,134"/>
+<area shape="poly" title=" " alt="" coords="329,148,329,230,324,227,324,151"/>
+<area shape="rect" href="structTimeZoneSetting.html" title="The time zone of the pump." alt="" coords="402,106,536,134"/>
+<area shape="poly" title=" " alt="" coords="462,146,446,179,423,207,402,221,380,231,378,226,400,216,419,203,442,176,457,149"/>
+<area shape="rect" href="structPhoneTimeZone.html" title="Offsets reported by the phone: standard time and the daylight saving time that applies right now." alt="" coords="406,5,533,33"/>
+<area shape="poly" title=" " alt="" coords="471,47,471,107,467,104,467,51"/>
+<area shape="rect" href="structInsulinTotals.html" title="Insulin delivered in a period, split by kind." alt="" coords="559,106,662,134"/>
+<area shape="poly" title=" " alt="" coords="596,145,568,179,532,207,473,230,413,241,412,235,472,225,529,203,565,175,591,147"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
@@ -128,6 +134,19 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:acc148b5015ea8925816a603adbb04c28" id="r_acc148b5015ea8925816a603adbb04c28"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structTempBasalRate.html">TempBasalRate</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acc148b5015ea8925816a603adbb04c28">activeTbr</a> {}</td></tr>
 <tr class="memitem:a6a0daf1f3125e6e851553acea3f1c6d7" id="r_a6a0daf1f3125e6e851553acea3f1c6d7"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structBasalProfile.html">BasalProfile</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6a0daf1f3125e6e851553acea3f1c6d7">basalProfile</a> {}</td></tr>
 <tr class="memitem:a3cbd97501e65d2738c42f30f57741d3a" id="r_a3cbd97501e65d2738c42f30f57741d3a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structSafetyLimits.html">SafetyLimits</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3cbd97501e65d2738c42f30f57741d3a">safetyLimits</a> {}</td></tr>
+<tr class="memitem:a9220d59c7b6814b28ed9192268ea8117" id="r_a9220d59c7b6814b28ed9192268ea8117"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structTimeZoneSetting.html">TimeZoneSetting</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9220d59c7b6814b28ed9192268ea8117">timeZone</a> {}</td></tr>
+<tr class="memitem:a6924062bbb6907f73c23f810ae7a90f3" id="r_a6924062bbb6907f73c23f810ae7a90f3"><td class="memItemLeft" align="right" valign="top">std::optional&lt; <a class="el" href="structPhoneTimeZone.html">PhoneTimeZone</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6924062bbb6907f73c23f810ae7a90f3">waitingPhoneZone</a> {}</td></tr>
+<tr class="memdesc:a6924062bbb6907f73c23f810ae7a90f3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set while the user has to accept or refuse it.  <br /></td></tr>
+<tr class="memitem:a3cf2d8ac0b108a69e59a8ae639d533a5" id="r_a3cf2d8ac0b108a69e59a8ae639d533a5"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3cf2d8ac0b108a69e59a8ae639d533a5">phoneZoneChanges</a> {0U}</td></tr>
+<tr class="memdesc:a3cf2d8ac0b108a69e59a8ae639d533a5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Counts changes by the phone since boot, for a notice.  <br /></td></tr>
+<tr class="memitem:a55b3cc1324854b709aa6adbe1d20af82" id="r_a55b3cc1324854b709aa6adbe1d20af82"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structInsulinTotals.html">InsulinTotals</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a55b3cc1324854b709aa6adbe1d20af82">today</a> {}</td></tr>
+<tr class="memdesc:a55b3cc1324854b709aa6adbe1d20af82"><td class="mdescLeft">&#160;</td><td class="mdescRight">Since local midnight.  <br /></td></tr>
+<tr class="memitem:a1c4e11a871dbd3f795d79582f08d1b95" id="r_a1c4e11a871dbd3f795d79582f08d1b95"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structInsulinTotals.html">InsulinTotals</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1c4e11a871dbd3f795d79582f08d1b95">delivered</a> {}</td></tr>
+<tr class="memdesc:a1c4e11a871dbd3f795d79582f08d1b95"><td class="mdescLeft">&#160;</td><td class="mdescRight">Lifetime counters.  <br /></td></tr>
+<tr class="memitem:aa54c0fa3d6cf2734f434df18306f39b2" id="r_aa54c0fa3d6cf2734f434df18306f39b2"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa54c0fa3d6cf2734f434df18306f39b2">todayValid</a> {false}</td></tr>
+<tr class="memdesc:aa54c0fa3d6cf2734f434df18306f39b2"><td class="mdescLeft">&#160;</td><td class="mdescRight">False if insulin given today can be missing from <span class="tt"><a class="el" href="#a55b3cc1324854b709aa6adbe1d20af82" title="Since local midnight.">today</a></span>.  <br /></td></tr>
+<tr class="memitem:a58644e0a27681ac4dd5024055d0cc3ae" id="r_a58644e0a27681ac4dd5024055d0cc3ae"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a58644e0a27681ac4dd5024055d0cc3ae">deliveredValid</a> {false}</td></tr>
+<tr class="memdesc:a58644e0a27681ac4dd5024055d0cc3ae"><td class="mdescLeft">&#160;</td><td class="mdescRight">False if the lifetime counters could not be read.  <br /></td></tr>
 <tr class="memitem:a2239f20441609be88c4b2c1cfdb40375" id="r_a2239f20441609be88c4b2c1cfdb40375"><td class="memItemLeft" align="right" valign="top">time_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2239f20441609be88c4b2c1cfdb40375">timestamp</a> {0}</td></tr>
 </table>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
@@ -201,6 +220,22 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a1c4e11a871dbd3f795d79582f08d1b95" name="a1c4e11a871dbd3f795d79582f08d1b95"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1c4e11a871dbd3f795d79582f08d1b95">&#9670;&#160;</a></span>delivered</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structInsulinTotals.html">InsulinTotals</a> PumpTherapySnapshot::delivered {}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Lifetime counters. </p>
+
+</div>
+</div>
 <a id="ada8ee59d1f524adb6d3041918acf6dbe" name="ada8ee59d1f524adb6d3041918acf6dbe"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ada8ee59d1f524adb6d3041918acf6dbe">&#9670;&#160;</a></span>deliveredLastHourUnits</h2>
 
@@ -212,6 +247,22 @@ Public Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="a58644e0a27681ac4dd5024055d0cc3ae" name="a58644e0a27681ac4dd5024055d0cc3ae"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a58644e0a27681ac4dd5024055d0cc3ae">&#9670;&#160;</a></span>deliveredValid</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool PumpTherapySnapshot::deliveredValid {false}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>False if the lifetime counters could not be read. </p>
 
 </div>
 </div>
@@ -270,6 +321,22 @@ Public Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="a3cf2d8ac0b108a69e59a8ae639d533a5" name="a3cf2d8ac0b108a69e59a8ae639d533a5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3cf2d8ac0b108a69e59a8ae639d533a5">&#9670;&#160;</a></span>phoneZoneChanges</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint32_t PumpTherapySnapshot::phoneZoneChanges {0U}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Counts changes by the phone since boot, for a notice. </p>
 
 </div>
 </div>
@@ -371,6 +438,52 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a9220d59c7b6814b28ed9192268ea8117" name="a9220d59c7b6814b28ed9192268ea8117"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9220d59c7b6814b28ed9192268ea8117">&#9670;&#160;</a></span>timeZone</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structTimeZoneSetting.html">TimeZoneSetting</a> PumpTherapySnapshot::timeZone {}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a55b3cc1324854b709aa6adbe1d20af82" name="a55b3cc1324854b709aa6adbe1d20af82"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a55b3cc1324854b709aa6adbe1d20af82">&#9670;&#160;</a></span>today</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structInsulinTotals.html">InsulinTotals</a> PumpTherapySnapshot::today {}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Since local midnight. </p>
+
+</div>
+</div>
+<a id="aa54c0fa3d6cf2734f434df18306f39b2" name="aa54c0fa3d6cf2734f434df18306f39b2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa54c0fa3d6cf2734f434df18306f39b2">&#9670;&#160;</a></span>todayValid</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool PumpTherapySnapshot::todayValid {false}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>False if insulin given today can be missing from <span class="tt"><a class="el" href="#a55b3cc1324854b709aa6adbe1d20af82" title="Since local midnight.">today</a></span>. </p>
+
+</div>
+</div>
 <a id="a25594f204edfa6498e0350114aefc628" name="a25594f204edfa6498e0350114aefc628"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a25594f204edfa6498e0350114aefc628">&#9670;&#160;</a></span>usbConnected</h2>
 
@@ -382,6 +495,22 @@ Public Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="a6924062bbb6907f73c23f810ae7a90f3" name="a6924062bbb6907f73c23f810ae7a90f3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6924062bbb6907f73c23f810ae7a90f3">&#9670;&#160;</a></span>waitingPhoneZone</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::optional&lt;<a class="el" href="structPhoneTimeZone.html">PhoneTimeZone</a>&gt; PumpTherapySnapshot::waitingPhoneZone {}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set while the user has to accept or refuse it. </p>
 
 </div>
 </div>

@@ -1,27 +1,33 @@
 <map id="hmi_ui::TbrScreen" name="hmi_ui::TbrScreen">
-<area shape="rect" id="Node000001" title="Temporary Basal Rate (TBR) management and editor screen (284 x 76 px)." alt="" coords="1219,225,1357,253"/>
-<area shape="rect" id="Node000002" href="$structHmiState.html" title="Coherent, thread&#45;safe HMI view&#45;model snapshot pushed from HmiService to IHmiDevice." alt="" coords="945,197,1027,225"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1043,214,1221,233,1216,233,1043,219"/>
-<area shape="rect" id="Node000003" href="$structActiveAnnunciations.html" title="Active annunciations, whether they were acknowledged, and the pump state that ends them." alt="" coords="542,61,696,89"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="711,73,787,83,825,93,862,106,897,126,929,150,975,198,970,196,925,154,894,130,860,111,824,98,786,88,712,79"/>
-<area shape="rect" id="Node000004" href="$structPumpTherapySnapshot.html" title=" " alt="" coords="265,61,436,89"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="451,73,544,74,539,76,452,78"/>
-<area shape="rect" id="Node000005" href="$structTempBasalRate.html" title=" " alt="" coords="5,5,128,33"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="142,28,241,46,296,60,291,62,240,51,144,33"/>
-<area shape="rect" id="Node000006" href="$structBasalProfile.html" title=" " alt="" coords="17,61,116,89"/>
-<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="130,73,266,73,263,77,132,78"/>
-<area shape="rect" id="Node000007" href="$structSafetyLimits.html" title=" " alt="" coords="15,117,118,145"/>
-<area shape="poly" id="edge6_Node000004_Node000007" title=" " alt="" coords="133,121,240,103,305,88,300,91,241,108,135,126"/>
-<area shape="rect" id="Node000008" href="$structBatteryStatus.html" title=" " alt="" coords="564,113,674,141"/>
-<area shape="poly" id="edge7_Node000002_Node000008" title=" " alt="" coords="690,130,773,141,862,159,912,176,957,197,952,197,910,181,861,164,772,146,690,135"/>
-<area shape="rect" id="Node000009" href="$structBolusProgressUpdate.html" title=" " alt="" coords="539,169,699,197"/>
-<area shape="poly" id="edge8_Node000002_Node000009" title=" " alt="" coords="715,188,947,208,942,208,715,193"/>
-<area shape="rect" id="Node000010" href="$structCanceledBolusSummary.html" title="Summary of the most recently stopped/partially&#45;delivered user bolus." alt="" coords="529,225,709,253"/>
-<area shape="poly" id="edge9_Node000002_Node000010" title=" " alt="" coords="725,237,861,230,947,219,942,220,862,235,725,242"/>
-<area shape="rect" id="Node000011" href="$structSafetyRejectionEvent.html" title=" " alt="" coords="538,281,700,309"/>
-<area shape="poly" id="edge10_Node000002_Node000011" title=" " alt="" coords="715,298,789,291,825,282,860,267,867,261,871,255,884,240,913,225,942,219,947,218,915,230,887,244,876,258,871,265,863,272,827,287,790,296,716,304"/>
-<area shape="rect" id="Node000012" href="$structAidDisplayState.html" title="Phase 4 CGM/AID display view&#45;model rendered on the main screen when active." alt="" coords="556,337,682,365"/>
-<area shape="poly" id="edge11_Node000002_Node000012" title=" " alt="" coords="697,363,738,365,781,362,823,350,860,329,868,319,872,309,872,288,871,264,875,252,883,240,912,221,942,215,947,214,914,226,887,244,880,254,877,265,877,288,877,310,873,322,863,333,825,355,782,367,738,370,697,368"/>
-<area shape="rect" id="Node000013" href="$structhmi__ui_1_1TbrScreenCallbacks.html" title="Callbacks invoked by TbrScreen user actions." alt="" coords="885,253,1087,281"/>
-<area shape="poly" id="edge12_Node000001_Node000013" title=" " alt="" coords="1102,265,1194,258,1228,254,1234,253,1195,263,1103,270"/>
+<area shape="rect" id="Node000001" title="Temporary Basal Rate (TBR) management and editor screen (284 x 76 px)." alt="" coords="1457,281,1595,309"/>
+<area shape="rect" id="Node000002" href="$structHmiState.html" title="Coherent, thread&#45;safe HMI view&#45;model snapshot pushed from HmiService to IHmiDevice." alt="" coords="1183,253,1266,281"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1281,270,1459,289,1454,289,1281,275"/>
+<area shape="rect" id="Node000003" href="$structActiveAnnunciations.html" title="Active annunciations, whether they were acknowledged, and the pump state that ends them." alt="" coords="780,117,935,145"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="950,129,1025,139,1064,149,1101,162,1136,182,1167,206,1214,254,1208,252,1164,210,1133,186,1099,167,1062,154,1024,144,950,135"/>
+<area shape="rect" id="Node000004" href="$structPumpTherapySnapshot.html" title=" " alt="" coords="503,117,674,145"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="690,129,782,131,777,132,691,134"/>
+<area shape="rect" id="Node000005" href="$structTempBasalRate.html" title=" " alt="" coords="238,5,360,33"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="375,26,428,38,480,55,532,84,573,117,568,117,529,89,478,60,427,43,377,32"/>
+<area shape="rect" id="Node000006" href="$structBasalProfile.html" title=" " alt="" coords="250,61,348,89"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="364,82,480,102,535,116,530,117,478,107,364,87"/>
+<area shape="rect" id="Node000007" href="$structSafetyLimits.html" title=" " alt="" coords="248,117,351,145"/>
+<area shape="poly" id="edge6_Node000004_Node000007" title=" " alt="" coords="366,129,505,130,500,132,367,134"/>
+<area shape="rect" id="Node000008" href="$structTimeZoneSetting.html" title="The time zone of the pump." alt="" coords="233,173,366,201"/>
+<area shape="poly" id="edge7_Node000004_Node000008" title=" " alt="" coords="381,175,478,159,543,145,538,147,480,164,383,180"/>
+<area shape="rect" id="Node000009" href="$structPhoneTimeZone.html" title="Offsets reported by the phone: standard time and the daylight saving time that applies right now." alt="" coords="5,173,133,201"/>
+<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="148,185,234,186,230,189,149,190"/>
+<area shape="rect" id="Node000010" href="$structInsulinTotals.html" title="Insulin delivered in a period, split by kind." alt="" coords="248,252,350,280"/>
+<area shape="poly" id="edge9_Node000004_Node000010" title=" " alt="" coords="365,258,422,247,478,227,508,208,534,186,574,147,578,144,538,190,511,212,480,232,423,252,367,263"/>
+<area shape="rect" id="Node000011" href="$structBatteryStatus.html" title=" " alt="" coords="802,169,913,197"/>
+<area shape="poly" id="edge10_Node000002_Node000011" title=" " alt="" coords="928,186,1011,197,1100,215,1150,232,1195,253,1190,252,1148,237,1099,220,1010,202,928,191"/>
+<area shape="rect" id="Node000012" href="$structBolusProgressUpdate.html" title=" " alt="" coords="777,225,938,253"/>
+<area shape="poly" id="edge11_Node000002_Node000012" title=" " alt="" coords="953,244,1185,264,1180,264,953,249"/>
+<area shape="rect" id="Node000013" href="$structCanceledBolusSummary.html" title="Summary of the most recently stopped/partially&#45;delivered user bolus." alt="" coords="767,281,948,309"/>
+<area shape="poly" id="edge12_Node000002_Node000013" title=" " alt="" coords="963,293,1099,286,1180,276,1185,275,1100,291,964,298"/>
+<area shape="rect" id="Node000014" href="$structSafetyRejectionEvent.html" title=" " alt="" coords="777,337,938,365"/>
+<area shape="poly" id="edge13_Node000002_Node000014" title=" " alt="" coords="954,354,1027,347,1064,338,1098,323,1106,317,1110,311,1122,296,1152,281,1180,275,1185,274,1154,286,1125,300,1114,314,1110,321,1101,328,1066,343,1028,352,954,360"/>
+<area shape="rect" id="Node000015" href="$structAidDisplayState.html" title="Phase 4 CGM/AID display view&#45;model rendered on the main screen when active." alt="" coords="795,393,920,421"/>
+<area shape="poly" id="edge14_Node000002_Node000015" title=" " alt="" coords="935,419,977,421,1020,418,1061,406,1098,385,1106,375,1110,365,1110,344,1110,320,1113,308,1122,296,1150,277,1180,271,1186,270,1153,282,1126,300,1118,310,1115,321,1115,344,1115,366,1111,378,1101,389,1063,411,1021,423,977,426,935,424"/>
+<area shape="rect" id="Node000016" href="$structhmi__ui_1_1TbrScreenCallbacks.html" title="Callbacks invoked by TbrScreen user actions." alt="" coords="1124,309,1325,337"/>
+<area shape="poly" id="edge15_Node000001_Node000016" title=" " alt="" coords="1340,321,1433,314,1467,310,1472,309,1433,319,1341,326"/>
 </map>

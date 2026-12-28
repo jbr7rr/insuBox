@@ -1,11 +1,17 @@
 <map id="ActiveAnnunciations" name="ActiveAnnunciations">
-<area shape="rect" id="Node000001" title="Active annunciations, whether they were acknowledged, and the pump state that ends them." alt="" coords="124,207,278,234"/>
-<area shape="rect" id="Node000002" href="$structPumpTherapySnapshot.html" title=" " alt="" coords="116,106,287,134"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="203,148,204,207,199,205,199,151"/>
-<area shape="rect" id="Node000003" href="$structTempBasalRate.html" title=" " alt="" coords="5,5,128,33"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="87,42,128,80,171,105,166,106,125,84,87,47"/>
-<area shape="rect" id="Node000004" href="$structBasalProfile.html" title=" " alt="" coords="152,5,250,33"/>
-<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="203,46,204,106,199,104,200,51"/>
-<area shape="rect" id="Node000005" href="$structSafetyLimits.html" title=" " alt="" coords="275,5,378,33"/>
-<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="318,45,307,67,292,84,272,98,251,108,248,103,270,93,289,80,303,64,314,49"/>
+<area shape="rect" id="Node000001" title="Active annunciations, whether they were acknowledged, and the pump state that ends them." alt="" coords="249,330,404,357"/>
+<area shape="rect" id="Node000002" href="$structPumpTherapySnapshot.html" title=" " alt="" coords="241,229,412,257"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="328,271,329,330,324,328,325,274"/>
+<area shape="rect" id="Node000003" href="$structTempBasalRate.html" title=" " alt="" coords="5,106,128,134"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="81,144,106,176,138,203,188,224,243,237,238,238,186,229,135,207,102,179,81,149"/>
+<area shape="rect" id="Node000004" href="$structBasalProfile.html" title=" " alt="" coords="152,106,250,134"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="208,147,221,177,239,203,257,216,278,228,273,229,254,221,235,207,216,179,207,152"/>
+<area shape="rect" id="Node000005" href="$structSafetyLimits.html" title=" " alt="" coords="275,106,378,134"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="328,147,329,229,324,227,325,151"/>
+<area shape="rect" id="Node000006" href="$structTimeZoneSetting.html" title="The time zone of the pump." alt="" coords="402,106,536,134"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="462,146,446,179,423,207,402,221,380,231,378,226,400,216,419,203,442,176,458,149"/>
+<area shape="rect" id="Node000007" href="$structPhoneTimeZone.html" title="Offsets reported by the phone: standard time and the daylight saving time that applies right now." alt="" coords="406,5,533,33"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="471,46,472,107,467,104,468,51"/>
+<area shape="rect" id="Node000008" href="$structInsulinTotals.html" title="Insulin delivered in a period, split by kind." alt="" coords="559,106,662,134"/>
+<area shape="poly" id="edge7_Node000002_Node000008" title=" " alt="" coords="596,144,568,179,532,207,473,230,413,241,412,235,472,225,529,203,565,175,592,147"/>
 </map>

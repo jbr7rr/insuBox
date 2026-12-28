@@ -22,5 +22,6 @@ var searchData=
   ['hmitunewarning_19',['hmiTuneWarning',['../Tunes_8h.html#a9fc8e3e4f50ace36cd3a372eb7385732',1,'Tunes.h']]],
   ['hmitunewelcome_20',['hmiTuneWelcome',['../Tunes_8h.html#a1f8b4587fd632dea555bc26a83d878a3',1,'Tunes.h']]],
   ['holddurationms_21',['holdDurationMs',['../structhmi__ui_1_1HoldConfirmConfig.html#ae09d79057ac381028cf3649796b586aa',1,'hmi_ui::HoldConfirmConfig']]],
-  ['hours_5fper_5fday_22',['HOURS_PER_DAY',['../classBasalScheduleDraft.html#ae8a700bca62012b8e1da95bdc360dd7b',1,'BasalScheduleDraft']]]
+  ['hour_22',['hour',['../structCivilTime.html#a4c9de45ddf38f4610b467d58e701a806',1,'CivilTime']]],
+  ['hours_5fper_5fday_23',['HOURS_PER_DAY',['../classBasalScheduleDraft.html#ae8a700bca62012b8e1da95bdc360dd7b',1,'BasalScheduleDraft']]]
 ];

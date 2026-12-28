@@ -99,6 +99,7 @@ $(function(){initNavTree('functions_b.html','',''); });
 <li>basalProfileUpdateRequest()&#160;:&#160;<a class="el" href="classHmiService.html#a1654b7320a12a5cb973e863e0f14162a">HmiService</a>, <a class="el" href="classIHmiCallback.html#a46e39b1da64d22d550e1886cba1e6423">IHmiCallback</a></li>
 <li>BasalScheduleDraft()&#160;:&#160;<a class="el" href="classBasalScheduleDraft.html#a29882157f46b3b55d95c40631d72f1f4">BasalScheduleDraft</a></li>
 <li>BasalScheduler()&#160;:&#160;<a class="el" href="classBasalScheduler.html#aaa1ba866b3ee1258b92ae9586ecf13fd">BasalScheduler</a></li>
+<li>basalUnits&#160;:&#160;<a class="el" href="structInsulinTotals.html#a3cc4e093a10ae0cedcbb2d87aabca568">InsulinTotals</a></li>
 <li>battery&#160;:&#160;<a class="el" href="structHmiState.html#ab3f4e40dad0945c819914ef76ba17098">HmiState</a></li>
 <li>batteryValid&#160;:&#160;<a class="el" href="structBatteryStatus.html#a99ca51e754b443b36533b65ef53c80cf">BatteryStatus</a></li>
 <li>beginDelivery()&#160;:&#160;<a class="el" href="classDeliveryLedger.html#ab11eb49625c709e8e493641b63872f40">DeliveryLedger</a></li>
@@ -113,6 +114,7 @@ $(function(){initNavTree('functions_b.html','',''); });
 <li>bolusProgress&#160;:&#160;<a class="el" href="structHmiState.html#a3162e9e5677be4c5f6d08c25038bf6a1">HmiState</a></li>
 <li>bolusProgressUpdate()&#160;:&#160;<a class="el" href="classIPumpDeviceCallback.html#a4e0522d8971ec5f8a22c32c865029e23">IPumpDeviceCallback</a>, <a class="el" href="classPumpService.html#ae60c45bb994538cb9757d74079554f39">PumpService</a></li>
 <li>bolusRequest()&#160;:&#160;<a class="el" href="classHmiService.html#a196e227f462d57db883259e9e8de5b41">HmiService</a>, <a class="el" href="classIHmiCallback.html#a14f3f9c9228ae3b24d88f4fb1671f9af">IHmiCallback</a></li>
+<li>bolusUnits&#160;:&#160;<a class="el" href="structInsulinTotals.html#ae6ee6ed2dc557f241ce26c25b5ff1d5e">InsulinTotals</a></li>
 <li>bphPin&#160;:&#160;<a class="el" href="structDrv8426eConfig.html#a2147fb525d3a256db72c09c4a8100022">Drv8426eConfig</a></li>
 <li>btConnected&#160;:&#160;<a class="el" href="structHmiState.html#af4e6fd85d69a3cd451a854379ab3a025">HmiState</a></li>
 <li>btPairingModeRequest()&#160;:&#160;<a class="el" href="classHmiService.html#a48832a7bbb7c0040f4f0bef1e8871534">HmiService</a>, <a class="el" href="classIHmiCallback.html#a2af6e1e728b313dced2dce997966506a">IHmiCallback</a></li>
@@ -122,7 +124,8 @@ $(function(){initNavTree('functions_b.html','',''); });
 <li>buildConfirmCancelView()&#160;:&#160;<a class="el" href="classhmi__ui_1_1TbrScreen.html#a1bfe0b2b1a49dd8a1878d32894a394b0">hmi_ui::TbrScreen</a></li>
 <li>buildConfirmSaveView()&#160;:&#160;<a class="el" href="classhmi__ui_1_1BasalEditorScreen.html#aae1c059bd9a64e367d14b7542e4a95e7">hmi_ui::BasalEditorScreen</a>, <a class="el" href="classhmi__ui_1_1SafetyLimitsScreen.html#a72870b31006f718613cb5484e7d5294c">hmi_ui::SafetyLimitsScreen</a></li>
 <li>buildConfirmStartView()&#160;:&#160;<a class="el" href="classhmi__ui_1_1TbrScreen.html#ae027fc8a8572fd1d750bfb89e9fb765f">hmi_ui::TbrScreen</a></li>
-<li>buildDateTimeView()&#160;:&#160;<a class="el" href="classhmi__ui_1_1SettingsScreen.html#af83611233dc015a7075c024ddcacd96f">hmi_ui::SettingsScreen</a></li>
+<li>buildDateFields()&#160;:&#160;<a class="el" href="classhmi__ui_1_1TimeScreen.html#ab834c0e94264be45503183a2eae7c4ba">hmi_ui::TimeScreen</a></li>
+<li>buildDateTimeView()&#160;:&#160;<a class="el" href="classhmi__ui_1_1TimeScreen.html#a17068d8f447c1d3add8e8d8ab9041d95">hmi_ui::TimeScreen</a></li>
 <li>buildDisplayTimeoutView()&#160;:&#160;<a class="el" href="classhmi__ui_1_1SettingsScreen.html#ac0ec1eedcb0adf3921f287db34921afa">hmi_ui::SettingsScreen</a></li>
 <li>buildEditLimitView()&#160;:&#160;<a class="el" href="classhmi__ui_1_1SafetyLimitsScreen.html#a581606d801f79d436e6120e89271996d">hmi_ui::SafetyLimitsScreen</a></li>
 <li>buildEditSegmentView()&#160;:&#160;<a class="el" href="classhmi__ui_1_1BasalEditorScreen.html#a8ac069545eb4c7a005d21c146d39d87d">hmi_ui::BasalEditorScreen</a></li>
@@ -130,13 +133,18 @@ $(function(){initNavTree('functions_b.html','',''); });
 <li>buildFullKey()&#160;:&#160;<a class="el" href="classNvsStorage.html#a5901da974fd246b2dda3f4b6837f2a0a">NvsStorage</a></li>
 <li>buildListHeader()&#160;:&#160;<a class="el" href="classhmi__ui_1_1BasalEditorScreen.html#ab900525b1334fc92989d4b4ab6098cd1">hmi_ui::BasalEditorScreen</a></li>
 <li>buildListView()&#160;:&#160;<a class="el" href="classhmi__ui_1_1BasalEditorScreen.html#a6602915326df8aaa4e1033f317216ad9">hmi_ui::BasalEditorScreen</a></li>
-<li>buildMenuView()&#160;:&#160;<a class="el" href="classhmi__ui_1_1SettingsScreen.html#a955a87a9102aec115496a053f9289389">hmi_ui::SettingsScreen</a></li>
+<li>buildMenuView()&#160;:&#160;<a class="el" href="classhmi__ui_1_1SettingsScreen.html#a955a87a9102aec115496a053f9289389">hmi_ui::SettingsScreen</a>, <a class="el" href="classhmi__ui_1_1TimeScreen.html#a1bf8ae3d23209f92e603e6e3a0b60dbb">hmi_ui::TimeScreen</a></li>
+<li>buildOffsetView()&#160;:&#160;<a class="el" href="classhmi__ui_1_1TimeScreen.html#a119ec622793a35b073a7462cb306a9c0">hmi_ui::TimeScreen</a></li>
 <li>buildOverview()&#160;:&#160;<a class="el" href="classhmi__ui_1_1SafetyLimitsScreen.html#ab4fc32d3d0c77bf0bf345a406d23fdeb">hmi_ui::SafetyLimitsScreen</a></li>
 <li>buildPatientTypeView()&#160;:&#160;<a class="el" href="classhmi__ui_1_1SafetyLimitsScreen.html#a9e83c536cae644e7bfa95c3613e5cb63">hmi_ui::SafetyLimitsScreen</a></li>
+<li>buildPhoneZoneView()&#160;:&#160;<a class="el" href="classhmi__ui_1_1TimeScreen.html#a38d89716b9730c1632d3bd8022b3f1aa">hmi_ui::TimeScreen</a></li>
+<li>buildPlaceView()&#160;:&#160;<a class="el" href="classhmi__ui_1_1TimeScreen.html#a3351fae643e2dff5cbc4f7a89f941df1">hmi_ui::TimeScreen</a></li>
+<li>buildRegionView()&#160;:&#160;<a class="el" href="classhmi__ui_1_1TimeScreen.html#abcaee495530f480a10c5f594b71dee2f">hmi_ui::TimeScreen</a></li>
 <li>buildTherapySnapshotLocked()&#160;:&#160;<a class="el" href="classPumpService.html#a189ac9ab5ddc395ca9209d3cc42b6d56">PumpService</a></li>
 <li>buildUnavailableView()&#160;:&#160;<a class="el" href="classhmi__ui_1_1SafetyLimitsScreen.html#a825a10e797c10ed9a4a61e51f815b845">hmi_ui::SafetyLimitsScreen</a></li>
 <li>buildUsbDfuConfirmView()&#160;:&#160;<a class="el" href="classhmi__ui_1_1SettingsScreen.html#a6437103599f1d3c020735407967164d9">hmi_ui::SettingsScreen</a></li>
 <li>buildUsbDfuStatusView()&#160;:&#160;<a class="el" href="classhmi__ui_1_1SettingsScreen.html#aab3040bdc46961ce8d64aec3fac47070">hmi_ui::SettingsScreen</a></li>
+<li>buildWhichHourView()&#160;:&#160;<a class="el" href="classhmi__ui_1_1TimeScreen.html#a243e08b01fbf8d9c7f1f0182f45032ae">hmi_ui::TimeScreen</a></li>
 <li>buttonText&#160;:&#160;<a class="el" href="structhmi__ui_1_1AlarmOverlayContent.html#a8630a8cc37955bdb018445be1d9f7661">hmi_ui::AlarmOverlayContent</a></li>
 <li>Buzzer()&#160;:&#160;<a class="el" href="classBuzzer.html#a8faf4fbbb7085ebdbb24d3681a727733">Buzzer</a></li>
 </ul>

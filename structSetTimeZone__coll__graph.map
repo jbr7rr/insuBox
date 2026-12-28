@@ -1,0 +1,7 @@
+<map id="SetTimeZone" name="SetTimeZone">
+<area shape="rect" id="Node000001" title="The user chose a time zone on the pump. This also answers a waiting time zone from the phone." alt="" coords="18,207,126,234"/>
+<area shape="rect" id="Node000002" href="$structTimeZoneSetting.html" title="The time zone of the pump." alt="" coords="5,106,139,134"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="74,148,75,207,69,205,70,151"/>
+<area shape="rect" id="Node000003" href="$structPhoneTimeZone.html" title="Offsets reported by the phone: standard time and the daylight saving time that applies right now." alt="" coords="8,5,136,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="73,46,75,106,69,105,71,51"/>
+</map>

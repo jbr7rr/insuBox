@@ -1,0 +1,14 @@
+<map id="hmi_ui::TimeScreen::reset" name="hmi_ui::TimeScreen::reset">
+<area shape="rect" id="Node000001" title="Forget the widgets before the parent screen is cleaned." alt="" coords="305,116,455,161"/>
+<area shape="rect" id="Node000002" href="$classhmi__ui_1_1TimeScreen.html#af5d9038827d13c5bcdfe34f031f58bac" title="Build the pages inside parent." alt="" coords="107,5,257,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="323,109,256,71,224,53,224,48,258,67,329,108"/>
+<area shape="rect" id="Node000003" href="$tst__SettingsLimitsUxVfb_8cpp.html#a3314b8411db045ab1a430a6473ef87ca" title=" " alt="" coords="5,44,59,72"/>
+<area shape="poly" id="edge3_Node000001_Node000003" title=" " alt="" coords="288,120,59,67,59,62,291,115"/>
+<area shape="rect" id="Node000004" href="$tst__TimeScreenVfb_8cpp.html#a7c1552a7da599669a4119b50531bb3a6" title=" " alt="" coords="148,124,216,152"/>
+<area shape="poly" id="edge4_Node000001_Node000004" title=" " alt="" coords="287,139,217,141,216,136,292,137"/>
+<area shape="rect" id="Node000005" href="$tst__TimeScreenVfb_8cpp.html#ae2ad95455d5ffe44cecf348fe7999ae9" title=" " alt="" coords="148,176,216,204"/>
+<area shape="poly" id="edge5_Node000001_Node000005" title=" " alt="" coords="288,163,217,184,216,179,293,161"/>
+<area shape="rect" id="Node000006" href="$tst__TimeScreenVfb_8cpp.html#a486d3d5e5a8bc6b323674b40325ba388" title=" " alt="" coords="148,228,216,256"/>
+<area shape="poly" id="edge6_Node000001_Node000006" title=" " alt="" coords="337,169,258,218,217,235,216,229,256,213,332,170"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="89,48,61,55,58,51,93,44"/>
+</map>

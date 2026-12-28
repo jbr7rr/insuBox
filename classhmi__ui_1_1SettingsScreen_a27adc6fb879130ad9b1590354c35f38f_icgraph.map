@@ -1,18 +1,16 @@
 <map id="hmi_ui::SettingsScreen::refreshDfuStatusLabels" name="hmi_ui::SettingsScreen::refreshDfuStatusLabels">
 <area shape="rect" id="Node000001" title=" " alt="" coords="774,63,955,107"/>
-<area shape="poly" id="edge7_Node000001_Node000001" title=" " alt="" coords="900,47,888,44,864,41,843,43,830,48,824,54,825,64,821,61,819,53,827,44,842,38,864,36,889,39,906,48"/>
+<area shape="poly" id="edge6_Node000001_Node000001" title=" " alt="" coords="900,47,888,44,864,41,843,43,830,48,824,54,825,64,821,61,819,53,827,44,842,38,864,36,889,39,906,48"/>
 <area shape="rect" id="Node000002" href="$classhmi__ui_1_1SettingsScreen.html#aab3040bdc46961ce8d64aec3fac47070" title=" " alt="" coords="543,29,726,74"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="756,70,726,68,726,62,761,70"/>
-<area shape="rect" id="Node000007" href="$classhmi__ui_1_1SettingsScreen.html#acc262c1b8e1a4bc85358d0c630f10a9a" title="Refresh live settings and USB Update Mode status in&#45;place." alt="" coords="325,96,495,141"/>
-<area shape="poly" id="edge8_Node000001_Node000007" title=" " alt="" coords="761,93,496,115,496,109,756,93"/>
+<area shape="rect" id="Node000006" href="$classhmi__ui_1_1SettingsScreen.html#acc262c1b8e1a4bc85358d0c630f10a9a" title="Refresh live settings and USB Update Mode status in&#45;place." alt="" coords="325,96,495,141"/>
+<area shape="poly" id="edge7_Node000001_Node000006" title=" " alt="" coords="761,93,496,115,496,109,756,93"/>
 <area shape="poly" id="edge2_Node000002_Node000002" title=" " alt="" coords="670,14,657,10,634,8,614,10,601,15,595,21,596,30,592,27,590,19,598,10,612,5,635,3,659,5,675,14"/>
 <area shape="rect" id="Node000003" href="$classhmi__ui_1_1SettingsScreen.html#a54143fc19b1d0c10c2ba1f120cb4a8d1" title=" " alt="" coords="325,27,495,71"/>
 <area shape="poly" id="edge3_Node000002_Node000003" title=" " alt="" coords="525,51,496,53,496,47,531,50"/>
-<area shape="rect" id="Node000004" href="$classhmi__ui_1_1SettingsScreen.html#a7a5ccb3514297a9c92f52fb771e0fa17" title="Build the settings screen inside parent." alt="" coords="107,29,277,74"/>
+<area shape="rect" id="Node000004" href="$classhmi__ui_1_1SettingsScreen.html#ab15d446f7361bffa3cc19305e03db911" title="Build the settings screen inside parent." alt="" coords="107,29,277,74"/>
 <area shape="poly" id="edge4_Node000003_Node000004" title=" " alt="" coords="307,51,278,53,277,48,312,50"/>
-<area shape="rect" id="Node000005" href="$tst__SettingsLimitsUxVfb_8cpp.html#a3314b8411db045ab1a430a6473ef87ca" title=" " alt="" coords="5,38,59,66"/>
-<area shape="poly" id="edge5_Node000004_Node000005" title=" " alt="" coords="89,53,60,54,58,49,93,50"/>
-<area shape="rect" id="Node000006" href="$tst__SettingsLimitsUxVfb_8cpp.html#aeb40a48cbf71d699c03ec8e11cddd4d3" title=" " alt="" coords="5,94,59,122"/>
-<area shape="poly" id="edge6_Node000004_Node000006" title=" " alt="" coords="111,82,60,101,58,96,114,77"/>
-<area shape="poly" id="edge9_Node000007_Node000006" title=" " alt="" coords="309,118,59,111,59,106,310,113"/>
+<area shape="rect" id="Node000005" href="$tst__SettingsLimitsUxVfb_8cpp.html#a5134e0f74b79b2d9e69470d951d96a27" title=" " alt="" coords="5,71,59,99"/>
+<area shape="poly" id="edge5_Node000004_Node000005" title=" " alt="" coords="90,74,60,82,58,77,94,71"/>
+<area shape="poly" id="edge8_Node000006_Node000005" title=" " alt="" coords="309,112,59,90,59,85,310,107"/>
 </map>
