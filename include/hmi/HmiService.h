@@ -53,6 +53,7 @@ public:
 
 protected:
     void userBtPairingResponse(struct bt_conn *conn, bool accepted) override;
+    void btPairingModeRequest(bool enable) override;
     void bolusRequest(float amount, time_t timestamp) override;
     void stopBolusRequest() override;
     void retractRequest() override;
@@ -83,6 +84,7 @@ private:
     };
     SimpleTask mInitTask;
     SimpleTask mBtBluetoothStateChangedTask;
+    SimpleTask mBtPairingStateTask;
     SimpleTask mStateUpdateTask;
     mutable utils::mutex mStateMutex;
     HmiState mState{};
@@ -115,6 +117,7 @@ private:
      */
     static IHmiDevice &getHmiDevice(IHmiCallback &hmiCallback);
     void subscribeEvents();
+    void initBtPairingTask();
 };
 
 #endif // HMI_SERVICE_H

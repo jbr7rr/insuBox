@@ -30,7 +30,7 @@ void ControlService::init()
 {
     LOG_DBG("Initializing ControlService");
     mInsulinDeliveryDevice.init();
-    bt_cts::init();
+    bt_cts::init(mDispatcher);
 }
 
 IInsulinDeliveryDevice &ControlService::getInsulinDeliveryDevice()

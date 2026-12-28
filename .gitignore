@@ -14,6 +14,9 @@ doc/latex
 debug*/
 build*/
 twister-out*/
+ble-e2e-out/
+.venv-e2e/
+.pytest_cache/
 flash.bin
 
 __pycache__/

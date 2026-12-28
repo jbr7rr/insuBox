@@ -324,6 +324,40 @@ TEST_F(ShellServiceTest, dispatch_Should_DispatchPumpAnnunciationStatus)
     EXPECT_TRUE(received.cancel);
 }
 
+TEST_F(ShellServiceTest, btPairCancelForget_Should_DispatchRequests)
+{
+    // arrange
+    int opened = 0;
+    int closed = 0;
+    int forgotten = 0;
+    mEventDispatcher.subscribe<BtPairingModeRequest>(
+        [&](const BtPairingModeRequest &request) { request.enable ? opened++ : closed++; });
+    mEventDispatcher.subscribe<BtForgetPhoneRequest>([&](const BtForgetPhoneRequest &) { forgotten++; });
+
+    // act
+    EXPECT_EQ(shell_execute_cmd(mShell, "ib bt pair"), 0);
+    EXPECT_EQ(shell_execute_cmd(mShell, "ib bt cancel"), 0);
+    EXPECT_EQ(shell_execute_cmd(mShell, "ib bt forget"), 0);
+
+    // assert
+    EXPECT_EQ(opened, 1);
+    EXPECT_EQ(closed, 1);
+    EXPECT_EQ(forgotten, 1);
+}
+
+TEST_F(ShellServiceTest, btAccept_Should_Fail_When_PairingAlreadyFailed)
+{
+    // arrange
+    struct bt_conn *fakeConn = reinterpret_cast<struct bt_conn *>(0x1357);
+    mEventDispatcher.dispatch<BtPassKeyConfirmRequest>({fakeConn, 1234});
+
+    // act
+    mEventDispatcher.dispatch<BtPairingStateChanged>({BtPairingState::FAILED, fakeConn, 60U, false});
+
+    // assert
+    EXPECT_EQ(shell_execute_cmd(mShell, "ib bt accept"), -ENOENT);
+}
+
 TEST_F(ShellServiceTest, dispatch_Should_DispatchBtPassKeyConfirmResponse)
 {
     // Arrange

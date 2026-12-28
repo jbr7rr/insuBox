@@ -13,6 +13,7 @@ set(SOURCES
     ../../../lib/hmi/insubox/ui/AlarmOverlay.cpp
     ../../../lib/hmi/insubox/ui/TbrScreen.cpp
     ../../../lib/hmi/insubox/ui/BasalEditorScreen.cpp
+    ../../../lib/hmi/insubox/ui/PairPhoneScreen.cpp
     ../../../lib/hmi/insubox/ui/SafetyLimitsScreen.cpp
     ../../../lib/hmi/insubox/ui/StatusScreen.cpp
     ../../../lib/hmi/insubox/ui/SettingsScreen.cpp
@@ -20,6 +21,8 @@ set(SOURCES
     tst_SafetyUxVfb.cpp
     tst_TherapyUxVfb.cpp
     tst_SettingsLimitsUxVfb.cpp
+    tst_PairingText.cpp
+    tst_PairPhoneVfb.cpp
 )
 
 target_include_directories(app PRIVATE

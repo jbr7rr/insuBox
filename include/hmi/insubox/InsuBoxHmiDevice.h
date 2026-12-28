@@ -21,6 +21,7 @@ namespace hmi_ui
     class SettingsScreen;
     class StatusScreen;
     class TbrScreen;
+    class PairPhoneScreen;
 }
 
 /**
@@ -46,6 +47,7 @@ protected:
     void init() override;
     void onUserBtPairingRequest(struct bt_conn *conn, uint32_t passkey) override;
     void onBtBluetoothStateChanged(struct bt_conn *conn, BtState state) override;
+    void onBtPairingStateChanged(const BtPairingStateChanged &pairing) override;
     void onBolusProgressUpdate(BolusProgressUpdate &update) override;
     void onStateUpdated(const HmiState &state) override;
 
@@ -77,13 +79,7 @@ private:
     };
     DisplayUpdateTask mDisplayUpdateTask;
 
-    struct PairingScreenEntry
-    {
-        InsuBoxHmiDevice *device;
-        bt_conn *conn = nullptr;
-        lv_obj_t *screen = nullptr;
-    };
-    PairingScreenEntry mPairingScreens[CONFIG_IB_BT_MAX_CLIENT_CONNECTIONS];
+    bt_conn *mPairingConn{nullptr}; ///< Phone waiting for the passkey answer.
     bool mDisplayOn = true;
     bool mOnMainScreen = false;
     HmiState mState{};
@@ -110,6 +106,7 @@ private:
     hmi_ui::SafetyLimitsScreen &mSafetyLimitsScreen;
     hmi_ui::StatusScreen &mStatusScreen;
     hmi_ui::SettingsScreen &mSettingsScreen;
+    hmi_ui::PairPhoneScreen &mPairPhoneScreen;
 
     const struct device *mDisplayDevice;
     const struct device *mKeypadDevice;
@@ -134,6 +131,8 @@ private:
     void showSettingsScreen();
     void showReservoirChangeMenu();
     void showAlarmsRecoveryMenu();
+    void showPairPhoneScreen();
+    void leavePairPhoneScreen();
     void refreshNotifications();
     void prepareModalTakeover();
     void showAlarmOverlay(const AlarmMetadata &alarm, uint8_t unackCount);
@@ -144,8 +143,8 @@ private:
     lv_obj_t *addMenuItem(lv_obj_t *list, const char *text, lv_event_cb_t clickCb, bool hasSubmenu = false,
                           void *userData = nullptr);
 
-    PairingScreenEntry *storePairingScreen(bt_conn *conn, lv_obj_t *screen);
-    void removePairingScreen(bt_conn *conn);
+    void answerPairingRequest(bool accept);
+    void dropPairingRequest(const bt_conn *conn);
     void displayUpdateTask();
     void setDisplayPower(bool on);
     void setBacklight(bool on);
@@ -157,6 +156,7 @@ private:
     static hmi_ui::AlarmOverlay &createAlarmOverlayInstance();
     static hmi_ui::TbrScreen &createTbrScreenInstance();
     static hmi_ui::BasalEditorScreen &createBasalEditorScreenInstance();
+    static hmi_ui::PairPhoneScreen &createPairPhoneScreenInstance();
     static hmi_ui::SafetyLimitsScreen &createSafetyLimitsScreenInstance();
     static hmi_ui::StatusScreen &createStatusScreenInstance();
     static hmi_ui::SettingsScreen &createSettingsScreenInstance();

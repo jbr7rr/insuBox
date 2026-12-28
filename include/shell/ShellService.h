@@ -84,6 +84,23 @@ public:
     int handleBtPairCmd(const struct shell *sh, bool accept);
 
     /**
+     * @brief Handle the `insubox bt pair|cancel` pairing window shell commands.
+     *
+     * @param sh Zephyr shell instance for output formatting.
+     * @param enable True to open the pairing window, false to close it.
+     * @return 0 on success, or a negative `errno` code.
+     */
+    int handleBtPairingModeCmd(const struct shell *sh, bool enable);
+
+    /**
+     * @brief Handle the `insubox bt forget` shell command, which removes the bonded phone.
+     *
+     * @param sh Zephyr shell instance for output formatting.
+     * @return 0 on success, or a negative `errno` code.
+     */
+    int handleBtForgetCmd(const struct shell *sh);
+
+    /**
      * @brief Handle the `insubox bt status` shell command.
      *
      * @param sh Zephyr shell instance for output formatting.
@@ -129,6 +146,7 @@ private:
     bool mHasPendingPairing = false;
 
     std::optional<BtState> mLastBtState;
+    std::optional<BtPairingStateChanged> mLastPairingState;
     std::optional<BolusProgressUpdate> mLastBolusProgress;
     std::optional<PumpStatus> mLastPumpStatus;
 
@@ -136,8 +154,11 @@ private:
 
     void onPassKeyConfirmRequest(const BtPassKeyConfirmRequest &request);
     void onBtBluetoothStateChanged(const BtBluetoothStateChanged &state);
+    void onBtPairingStateChanged(const BtPairingStateChanged &pairing);
+    void clearPendingPairing(const struct bt_conn *conn);
     void onBolusProgressUpdate(const BolusProgressUpdate &update);
     void onPumpStatusUpdate(const PumpStatus &status);
+    static void onPumpAnnunciation(const PumpAnnunciationStatus &status);
 
     time_t getCurrentTimestamp() const;
 };

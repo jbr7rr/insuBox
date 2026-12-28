@@ -1,6 +1,7 @@
 #ifndef BT_CTS_H
 #define BT_CTS_H
 
+#include <events/EventDispatcher.h>
 #include <zephyr/bluetooth/gatt.h>
 
 #define BT_UUID_CTS_LOCAL_TIME_INFO_VAL 0x2A0F
@@ -9,7 +10,12 @@
 namespace bt_cts
 {
 
-    void init();
+    /**
+     * @brief Prepare the Current Time Service. The clock cannot be set by a phone before this.
+     *
+     * @param dispatcher Dispatcher used to tell PumpService that the clock was set.
+     */
+    void init(EventDispatcher &dispatcher);
 
 } // namespace bt_cts
 

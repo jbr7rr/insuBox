@@ -10,10 +10,27 @@ if IB_BLE_COMM
 
 config IB_BT_MAX_CLIENT_CONNECTIONS
 	int "Maximum number of BLE client connections"
-	default 1
+	default 2
 	range 1 5
 	help
-	  Set the maximum number of BLE client connections. This is the maximum number of devices that can be connected to the device at the same time.
+	  Maximum number of phone links at the same time. Only one phone is bonded; the
+	  second link lets a new phone pair while the current one stays connected.
+
+config IB_BT_PAIRING_WINDOW_SEC
+	int "Pairing window in seconds"
+	default 120
+	range 5 300
+	help
+	  How long the pump accepts a new phone after the user opens the pairing window.
+
+config IB_BT_UNSECURED_LINK_TIMEOUT_SEC
+	int "Time a phone gets to encrypt or pair, in seconds"
+	default 60
+	range 5 120
+	help
+	  A phone link that is not encrypted with an authenticated bond in this time is
+	  closed, so an unknown device cannot keep the real phone out. Must be longer than
+	  the 30 s SMP pairing timeout in clinical builds.
 
 config BT_RX_STACK_SIZE
 	default 4096

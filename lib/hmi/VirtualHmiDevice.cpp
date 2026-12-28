@@ -31,6 +31,11 @@ void VirtualHmiDevice::onBtBluetoothStateChanged(struct bt_conn *conn, BtState s
     LOG_DBG("state=%d", static_cast<int>(state));
 }
 
+void VirtualHmiDevice::onBtPairingStateChanged(const BtPairingStateChanged &pairing)
+{
+    LOG_DBG("pairing state=%u, window %u s", static_cast<unsigned>(pairing.state), pairing.remainingSec);
+}
+
 void VirtualHmiDevice::onBolusProgressUpdate(BolusProgressUpdate &update)
 {
     LOG_DBG("onBolusProgressUpdate: requestedAmount=%f, deliveredAmount=%f, completed=%d",

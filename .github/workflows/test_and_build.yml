@@ -138,6 +138,60 @@ jobs:
             insuBox/twister-out/coverage_summary.json
           retention-days: 14
 
+  ble-e2e-tests:
+    runs-on: ubuntu-24.04
+    container: ghcr.io/zephyrproject-rtos/ci-base:v0.29.4
+    env:
+      ZEPHYR_TOOLCHAIN_VARIANT: host
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          path: insuBox
+
+      - name: Cache west workspace
+        id: west-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            .west
+            zephyr
+            modules
+            bootloader
+            tools
+            googletest
+          key: west-v1-${{ hashFiles('insuBox/west.yml', 'insuBox/zephyr/patches.yml', 'insuBox/zephyr/patches/**') }}
+
+      - name: Initialize west workspace
+        if: steps.west-cache.outputs.cache-hit != 'true'
+        working-directory: insuBox
+        run: |
+          west init -l .
+          west update -o=--depth=1 -n
+          west patch apply
+
+      - name: Install Python dependencies
+        run: |
+          pip install -r zephyr/scripts/requirements.txt
+
+      - name: BLE end-to-end tests (native_sim)
+        working-directory: insuBox
+        run: |
+          west build -d build_ble_e2e -b native_sim/native/64 app -- \
+            -DOVERLAY_CONFIG="boards/native_sim.conf;shell.conf;$PWD/tests/ble_e2e/e2e.conf" \
+            -DCONFIG_SDL_DISPLAY_USE_HARDWARE_ACCELERATOR=n
+          python3 -m venv /tmp/ble_e2e_venv
+          /tmp/ble_e2e_venv/bin/pip install -r tests/ble_e2e/requirements.txt
+          /tmp/ble_e2e_venv/bin/pytest tests/ble_e2e -n 4 --basetemp=ble-e2e-out
+
+      - name: Upload pump logs
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ble-e2e-logs
+          path: insuBox/ble-e2e-out/**/pump.log
+          retention-days: 5
+
   build-hw:
     name: build-${{ matrix.name }}
     runs-on: ubuntu-24.04

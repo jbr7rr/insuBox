@@ -10,6 +10,23 @@
 - Structure custom services using the same Control Point + Command Data + Status pattern as the Bluetooth SIG Insulin Delivery Service (IDS).
 - Enforce **BLE LE Secure Connections with mandatory MITM numeric passkey confirmation** (`CONFIG_BT_SMP_ENFORCE_MITM=y`). All therapy control and configuration characteristics require an encrypted, authenticated bond.
 
+### Phone Access
+
+One phone is bonded at a time. The rules live in `include/ble/BlePairingPolicy.h`:
+
+| Pump state | Advertising | Who may connect |
+|---|---|---|
+| No phone paired | Off | Nobody |
+| Phone paired, not connected | Not discoverable, no name or service UUIDs | Only the bonded phone (controller accept list, checked again by the host) |
+| Phone paired and connected | Off | Nobody else |
+| Pairing window open (`Menu → Pair phone`, 2 minutes) | Discoverable, with name and services | Any phone, to pair |
+
+- Pairing is refused while the window is closed, also for a phone that lost its bond.
+- The phone starts pairing: by itself, or after a protected read is refused. The pump only sends a security request to its bonded phone, and only while the window is closed.
+- The current phone stays connected during the window. It is removed only after the new phone has paired.
+- A failed pairing or encryption attempt never deletes a bond.
+- A link that is not encrypted with an authenticated bond within 60 seconds is closed.
+
 ### Bluetooth Device Profile
 
 **Standard Bluetooth SIG Services:**
@@ -51,6 +68,10 @@ Implements [Device Information Service 1.1](https://www.bluetooth.com/specificat
 ## 4. Current Time Service (CTS)
 
 Implements [Current Time Service 1.1](https://www.bluetooth.com/specifications/specs/current-time-service-1-1/) for pump RTC synchronization and basal schedule alignment.
+
+- Reading and writing both require the authenticated bond.
+- Current Time is UTC. Dates outside 2025–2099, impossible dates and impossible times are refused with `Out of Range` (`0xFF`).
+- Local Time Information always reports UTC for now.
 
 ---
 
