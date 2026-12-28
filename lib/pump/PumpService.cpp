@@ -123,6 +123,7 @@ void PumpService::enqueueCommand(const ServiceCommand &cmd)
 {
     ServiceCommand stamped = cmd;
     stamped.stopGeneration = mStopGeneration.load(std::memory_order_acquire);
+    stamped.receivedUptimeSec = mClock.uptimeSeconds();
     const int rc = k_msgq_put(&mCommandQueue, &stamped, K_NO_WAIT);
     if (rc != 0)
     {
@@ -178,7 +179,8 @@ void PumpService::dispatchCommand(const ServiceCommand &cmd)
     switch (cmd.type)
     {
     case CommandType::BOLUS_REQUEST:
-        handleBolusRequest(cmd.payload.bolus, cmd.stopGeneration);
+        handleBolusRequest(cmd.payload.bolus,
+                           StartConditions{cmd.stopGeneration, cmd.receivedUptimeSec + MAX_BOLUS_WAIT_SEC});
         break;
     case CommandType::RETRACT_REQUEST:
         handleRetractRequest();
@@ -479,6 +481,7 @@ PumpTherapySnapshot PumpService::buildTherapySnapshotLocked() const
     snap.effectiveBasalRateUph = effectiveBasalRateLocked(now);
     snap.therapyStopped = mSafetySupervisor.isTherapyStopped();
     snap.therapyStopUnsaved = mTherapyStopUnsaved;
+    snap.activeBolus = mActiveBolus;
     snap.activeBolusId = DeliveryLedger::bolusId(mActiveBolusId.load(std::memory_order_acquire));
     snap.deliveredLastHourUnits = (now > 0) ? mLedger.getDeliveredWithinWindow(now, 3600) : 0.0f;
     snap.activeTbr = mBasalScheduler.getTempBasalRate();
@@ -487,6 +490,7 @@ PumpTherapySnapshot PumpService::buildTherapySnapshotLocked() const
     snap.timeZone = mTimeZones.setting();
     snap.waitingPhoneZone = mTimeZones.waitingPhoneZone();
     snap.phoneZoneChanges = mPhoneZoneChanges;
+    snap.phoneProfileChanges = mPhoneProfileChanges;
     snap.today = mLedger.getDailyTotals();
     snap.delivered = mLedger.getDeliveredTotals();
     snap.todayValid = mLedger.isDailyTotalValid();
@@ -566,7 +570,7 @@ void PumpService::logEffectiveBasalRateIfChangedLocked(time_t now)
     }
 }
 
-bool PumpService::beginDeliveryLocked(DeliveryKind kind, float units, time_t now, uint32_t stopGeneration,
+bool PumpService::beginDeliveryLocked(DeliveryKind kind, float units, time_t now, const StartConditions &conditions,
                                       bool &canceledBeforeStart, SafetyDecision &decision)
 {
     const float startReservoir = mSafetySupervisor.getReservoirLevelUnits();
@@ -582,10 +586,17 @@ bool PumpService::beginDeliveryLocked(DeliveryKind kind, float units, time_t now
         const uint16_t bolusIdCode = DeliveryLedger::bolusId(mLedger.getInFlightDelivery().deliveryId);
         (void)mLedger.appendLog(LedgerEventType::BOLUS_PROGRAMMED, units, bolusIdCode, now);
     }
-    if (mStopGeneration.load(std::memory_order_acquire) != stopGeneration)
+    if (mStopGeneration.load(std::memory_order_acquire) != conditions.stopGeneration)
     {
         (void)mLedger.commitDelivery(0.0f, startReservoir, true, now);
         canceledBeforeStart = true;
+        return false;
+    }
+    if (mClock.uptimeSeconds() > conditions.latestUptimeSec)
+    {
+        // After the flash writes above, because those are the most likely to be slow
+        (void)mLedger.commitDelivery(0.0f, startReservoir, true, now);
+        decision = SafetyDecision{false, SafetyRejectReason::REQUEST_TOO_OLD, AnnunciationType::BOLUS_CANCELED};
         return false;
     }
     const PumpActiveMode mode =
@@ -738,7 +749,7 @@ void PumpService::emitRejection(const SafetyDecision &decision, float requestedU
     }
 }
 
-void PumpService::handleBolusRequest(const BolusRequest &request, uint32_t stopGeneration)
+void PumpService::handleBolusRequest(const BolusRequest &request, const StartConditions &conditions)
 {
     LOG_DBG("Bolus request received: %.2f", static_cast<double>(request.amount));
     SafetyDecision decision{};
@@ -750,7 +761,7 @@ void PumpService::handleBolusRequest(const BolusRequest &request, uint32_t stopG
         utils::lock_guard lock(mMutex);
         syncPendingSafetyStateLocked();
         mSafetySupervisor.setUsbConnected(mUsbConnected.load(std::memory_order_acquire));
-        if (mStopGeneration.load(std::memory_order_acquire) != stopGeneration)
+        if (mStopGeneration.load(std::memory_order_acquire) != conditions.stopGeneration)
         {
             canceledBeforeStart = true;
         }
@@ -761,9 +772,10 @@ void PumpService::handleBolusRequest(const BolusRequest &request, uint32_t stopG
             decision = mSafetySupervisor.evaluateBolus(request.amount, request.timestamp);
             if (decision.allowed)
             {
-                shouldDeliver = beginDeliveryLocked(DeliveryKind::BOLUS, request.amount, now, stopGeneration,
+                shouldDeliver = beginDeliveryLocked(DeliveryKind::BOLUS, request.amount, now, conditions,
                                                     canceledBeforeStart, decision);
                 deliveryId = mLedger.getInFlightDelivery().deliveryId;
+                mActiveBolus = ActiveBolus{request.amount, request.request.source, request.activationType};
             }
             else
             {
@@ -796,7 +808,7 @@ void PumpService::handleBolusRequest(const BolusRequest &request, uint32_t stopG
 
     // Before the first progress update, so the sender knows which bolus that is about
     answer(request.request, RequestKind::BOLUS, decision, DeliveryLedger::bolusId(deliveryId));
-    startDeviceBolus(request.amount, request.timestamp, deliveryId, stopGeneration);
+    startDeviceBolus(request.amount, request.timestamp, deliveryId, conditions.stopGeneration);
     publishTherapySnapshot();
 }
 
@@ -835,6 +847,9 @@ void PumpService::answerQueueFull(const ServiceCommand &cmd)
         break;
     case CommandType::RESUME_THERAPY:
         answer(cmd.payload.request, RequestKind::RESUME_THERAPY, busy);
+        break;
+    case CommandType::BASAL_PROFILE_UPDATE:
+        answer(cmd.payload.basalProfile.request, RequestKind::BASAL_PROFILE, busy);
         break;
     default:
         break;
@@ -946,15 +961,24 @@ void PumpService::handleResumeTherapy(const RequestId &request, uint32_t stopGen
 {
     handleStopTherapySync(); // A stop just before this may not be handled yet
     SafetyDecision decision = ACCEPTED;
+    ClockSyncSideEffects clockSync{};
     {
         utils::lock_guard lock(mMutex);
+        syncPendingSafetyStateLocked();
+        mSafetySupervisor.setUsbConnected(mUsbConnected.load(std::memory_order_acquire));
+        const time_t now = mClock.now();
+        if (request.source == RequestSource::PHONE)
+        {
+            // The phone must not show a running therapy while something else still blocks it
+            clockSync = syncPumpClockLocked(now);
+            decision = mSafetySupervisor.evaluateResume(now);
+        }
         if (mStopGeneration.load(std::memory_order_acquire) != stopGeneration)
         {
             decision = refuse(SafetyRejectReason::CANCELED); // The user pressed stop after this
         }
-        else if (mSafetySupervisor.isTherapyStopped())
+        else if (decision.allowed && mSafetySupervisor.isTherapyStopped())
         {
-            const time_t now = mClock.now();
             if (mLedger.saveTherapyStopped(false) != 0)
             {
                 decision = refuse(SafetyRejectReason::STORAGE_ERROR);
@@ -970,6 +994,7 @@ void PumpService::handleResumeTherapy(const RequestId &request, uint32_t stopGen
             }
         }
     }
+    dispatchClockSyncEvents(clockSync, false);
     updateUnsavedStopAlarm();
     if (decision.reason == SafetyRejectReason::STORAGE_ERROR)
     {
@@ -1107,6 +1132,10 @@ void PumpService::handleTempBasalRequest(const TempBasalRequest &request)
         decision = mSafetySupervisor.evaluateTempBasal(request.rateUph, request.durationMinutes, now);
         if (decision.allowed)
         {
+            decision = checkTempBasalStartLocked(request.start, now);
+        }
+        if (decision.allowed)
+        {
             const float maxRate = mSafetySupervisor.getLimits().maxBasalRateUph;
             if (!mBasalScheduler.startTbr(request.rateUph, request.durationMinutes, now, maxRate))
             {
@@ -1114,6 +1143,7 @@ void PumpService::handleTempBasalRequest(const TempBasalRequest &request)
             }
             else
             {
+                mTbrFromPhone = request.request.source == RequestSource::PHONE;
                 (void)mLedger.appendLog(LedgerEventType::TBR_STARTED, request.rateUph, request.durationMinutes, now);
                 logEffectiveBasalRateIfChangedLocked(now);
             }
@@ -1125,12 +1155,34 @@ void PumpService::handleTempBasalRequest(const TempBasalRequest &request)
     }
 
     dispatchClockSyncEvents(clockSync, false);
-    if (!decision.allowed)
+    const bool isStartConflict =
+        decision.reason == SafetyRejectReason::TBR_ACTIVE || decision.reason == SafetyRejectReason::NO_ACTIVE_TBR;
+    if (!decision.allowed && !isStartConflict) // The answer is enough for the sender to solve that
     {
         emitRejection(decision, request.rateUph);
     }
     answer(request.request, RequestKind::TEMP_BASAL, decision);
     publishTherapySnapshot();
+}
+
+bool PumpService::isTempBasalRunningLocked(time_t now) const
+{
+    // One that has just run out stays active until the next basal tick
+    return mBasalScheduler.isTbrActive() && mBasalScheduler.getTempBasalRate().endTimestamp > now;
+}
+
+SafetyDecision PumpService::checkTempBasalStartLocked(TempBasalStart start, time_t now) const
+{
+    const bool isRunning = isTempBasalRunningLocked(now);
+    if (start == TempBasalStart::NEW_ONLY && isRunning)
+    {
+        return refuse(SafetyRejectReason::TBR_ACTIVE);
+    }
+    if (start == TempBasalStart::CHANGE_ONLY && !isRunning)
+    {
+        return refuse(SafetyRejectReason::NO_ACTIVE_TBR);
+    }
+    return ACCEPTED;
 }
 
 bool PumpService::cancelTbrLocked(time_t now)
@@ -1147,16 +1199,25 @@ bool PumpService::cancelTbrLocked(time_t now)
 
 void PumpService::handleCancelTempBasal(const RequestId &request)
 {
+    const bool isFromPhone = request.source == RequestSource::PHONE;
+    SafetyDecision decision = ACCEPTED;
     {
         utils::lock_guard lock(mMutex);
         const time_t now = mClock.now();
-        if (cancelTbrLocked(now))
+        if (isFromPhone && !isTempBasalRunningLocked(now))
+        {
+            decision = refuse(SafetyRejectReason::NO_ACTIVE_TBR);
+        }
+        else if (cancelTbrLocked(now))
         {
             logEffectiveBasalRateIfChangedLocked(now);
         }
     }
-    emitAnnunciation(AnnunciationType::TBR_CANCELED, false);
-    answer(request, RequestKind::CANCEL_TEMP_BASAL, ACCEPTED);
+    if (!isFromPhone) // The phone does this often, a notice every time would teach the user to ignore them
+    {
+        emitAnnunciation(AnnunciationType::TBR_CANCELED, false);
+    }
+    answer(request, RequestKind::CANCEL_TEMP_BASAL, decision);
     publishTherapySnapshot();
 }
 
@@ -1176,6 +1237,7 @@ void PumpService::handleBasalProfileUpdate(const BasalProfileUpdate &update)
             else
             {
                 (void)mBasalScheduler.setProfile(update.profile, mSafetySupervisor.getLimits().maxBasalRateUph);
+                mPhoneProfileChanges += (update.request.source == RequestSource::PHONE) ? 1U : 0U;
                 logEffectiveBasalRateIfChangedLocked(mClock.now());
             }
         }
@@ -1185,7 +1247,8 @@ void PumpService::handleBasalProfileUpdate(const BasalProfileUpdate &update)
     {
         emitRejection(decision, 0.0f);
     }
-    else
+    answer(update.request, RequestKind::BASAL_PROFILE, decision);
+    if (decision.allowed)
     {
         publishTherapySnapshot();
     }
@@ -1909,6 +1972,7 @@ void PumpService::tickBasal()
     bool shouldDeliver = false;
     bool zoneSaved = true;
     bool stopReminderDue = false;
+    bool tbrEndNotice = false;
     uint32_t deliveryId = 0U;
     time_t now = 0;
 
@@ -1920,6 +1984,8 @@ void PumpService::tickBasal()
         clockSync = syncPumpClockLocked(now);
         saveTherapyStopLocked();
         tickResult = tickSchedulerLocked(now);
+        tbrEndNotice =
+            clockSync.tbrCanceled || (tickResult.tbrExpired && (!mTbrFromPhone || tickResult.clockJumpDetected));
         stopReminderDue = isStopReminderDueLocked();
         if (now > 0)
         {
@@ -1947,7 +2013,7 @@ void PumpService::tickBasal()
                 else
                 {
                     shouldDeliver = beginDeliveryLocked(DeliveryKind::BASAL, tickResult.unitsToDeliver, now,
-                                                        stopGeneration, canceledBeforeStart, decision);
+                                                        StartConditions{stopGeneration}, canceledBeforeStart, decision);
                     deliveryId = mLedger.getInFlightDelivery().deliveryId;
                 }
             }
@@ -1968,7 +2034,7 @@ void PumpService::tickBasal()
     {
         reportTimeZoneSaveFailure();
     }
-    if (tickResult.tbrExpired || clockSync.tbrCanceled)
+    if (tbrEndNotice)
     {
         emitAnnunciation(AnnunciationType::TBR_OVER, false);
     }

@@ -2566,6 +2566,7 @@ namespace
             dispatchAndFlush(BasalProfileUpdate{profile});
             makePumpReady();
             mAnnunciations.clear();
+            mAnswers.clear();
         }
 
         void expectAnswer(RequestKind kind, SafetyRejectReason reason)
@@ -2703,13 +2704,14 @@ TEST_F(TherapyRequestTest, everyRequest_Should_BeAnswered_When_TheQueueIsFull)
     mDispatcher.dispatch(TempBasalRequest{1.0f, 30U, mClock.now(), PHONE_REQUEST});
     mDispatcher.dispatch(CancelTempBasal{PHONE_REQUEST});
     mDispatcher.dispatch(ResumeTherapy{PHONE_REQUEST});
+    mDispatcher.dispatch(BasalProfileUpdate{BasalProfile{}, PHONE_REQUEST});
     const std::vector<RequestAnswer> answers = mAnswers;
     mDispatcher.dispatch(StopTherapy{PHONE_REQUEST});
     k_sched_unlock();
     mService.flushCommands();
 
     // Assert: everything is refused, except stop
-    ASSERT_EQ(answers.size(), 4U);
+    ASSERT_EQ(answers.size(), 5U);
     for (const RequestAnswer &answer : answers)
     {
         EXPECT_FALSE(answer.accepted);
@@ -3135,4 +3137,192 @@ TEST(VirtualPumpDeviceTest, stop_Should_ReportNothing_When_NothingIsRunning)
 
     // Assert: the old dose is not reported again
     EXPECT_EQ(callback.completed, 1);
+}
+
+TEST_F(TherapyRequestTest, bolus_Should_NotStart_When_ItWaitedTooLong)
+{
+    // Arrange
+    mClock.setUptime(100);
+    k_sched_lock();
+    mDispatcher.dispatch(BolusRequest{1.0f, mClock.now(), PHONE_REQUEST});
+
+    // Act: the strict mock refuses any delivery
+    mClock.setUptime(111);
+    k_sched_unlock();
+    mService.flushCommands();
+
+    // Assert
+    expectAnswer(RequestKind::BOLUS, SafetyRejectReason::REQUEST_TOO_OLD);
+    EXPECT_FALSE(mService.getDeliveryLedger().hasPendingReconciliation());
+    EXPECT_FLOAT_EQ(mService.getDeliveryLedger().getDeliveredTotals().bolusUnits, 0.0f);
+    EXPECT_EQ(mSnapshot.activeMode, PumpActiveMode::IDLE);
+    ASSERT_EQ(mAnnunciations.size(), 1U);
+    EXPECT_EQ(mAnnunciations[0].annunciation, AnnunciationType::BOLUS_CANCELED);
+    EXPECT_NE(startBolus(1.0f), 0U);
+}
+
+TEST_F(TherapyRequestTest, bolus_Should_Start_When_ItWaitedForTheMaximumTime)
+{
+    // Arrange
+    mClock.setUptime(100);
+    EXPECT_CALL(mMockDevice, onBolusRequest(1.0f, _, _)).Times(1);
+    k_sched_lock();
+    mDispatcher.dispatch(BolusRequest{1.0f, mClock.now(), PHONE_REQUEST});
+
+    // Act
+    mClock.setUptime(110);
+    k_sched_unlock();
+    mService.flushCommands();
+
+    // Assert
+    expectAnswer(RequestKind::BOLUS, SafetyRejectReason::NONE);
+}
+
+TEST_F(TherapyRequestTest, bolus_Should_NotStart_When_SavingItTakesTooLong)
+{
+    // Arrange
+    mClock.setUptime(100);
+    mStorage.setOnWrite([this](const std::string &) { mClock.setUptime(120); });
+
+    // Act
+    dispatchAndFlush(BolusRequest{1.0f, mClock.now(), PHONE_REQUEST});
+    mStorage.setOnWrite(nullptr);
+
+    // Assert
+    expectAnswer(RequestKind::BOLUS, SafetyRejectReason::REQUEST_TOO_OLD);
+    EXPECT_FALSE(mService.getDeliveryLedger().hasPendingReconciliation());
+    EXPECT_FLOAT_EQ(mService.getDeliveryLedger().getDeliveredTotals().bolusUnits, 0.0f);
+}
+
+TEST_F(TherapyRequestTest, runningBolus_Should_BeInTheSnapshot)
+{
+    // Act
+    EXPECT_CALL(mMockDevice, onBolusRequest(1.5f, _, _)).Times(1);
+    dispatchAndFlush(BolusRequest{1.5f, mClock.now(), PHONE_REQUEST, BolusActivationType::COMMANDED});
+
+    // Assert
+    EXPECT_NE(mSnapshot.activeBolusId, 0U);
+    EXPECT_FLOAT_EQ(mSnapshot.activeBolus.units, 1.5f);
+    EXPECT_EQ(mSnapshot.activeBolus.source, RequestSource::PHONE);
+    EXPECT_EQ(mSnapshot.activeBolus.activationType, BolusActivationType::COMMANDED);
+}
+
+TEST_F(TherapyRequestTest, tempBasal_Should_FollowTheStartRule)
+{
+    // Arrange
+    const auto request = [this](float rate, TempBasalStart start) {
+        dispatchAndFlush(TempBasalRequest{rate, 30U, mClock.now(), PHONE_REQUEST, start});
+    };
+
+    // Act and assert: nothing to change yet
+    request(1.0f, TempBasalStart::CHANGE_ONLY);
+    expectAnswer(RequestKind::TEMP_BASAL, SafetyRejectReason::NO_ACTIVE_TBR);
+    EXPECT_FALSE(mSnapshot.activeTbr.active);
+    request(1.0f, TempBasalStart::NEW_ONLY);
+    expectAnswer(RequestKind::TEMP_BASAL, SafetyRejectReason::NONE);
+
+    // A second one only as a change
+    request(2.0f, TempBasalStart::NEW_ONLY);
+    expectAnswer(RequestKind::TEMP_BASAL, SafetyRejectReason::TBR_ACTIVE);
+    EXPECT_FLOAT_EQ(mSnapshot.activeTbr.rateUph, 1.0f);
+    request(2.0f, TempBasalStart::CHANGE_ONLY);
+    expectAnswer(RequestKind::TEMP_BASAL, SafetyRejectReason::NONE);
+    EXPECT_FLOAT_EQ(mSnapshot.activeTbr.rateUph, 2.0f);
+    EXPECT_TRUE(mRejections.empty());
+
+    // It has run out, but the basal tick has not seen that yet
+    mClock.advance(30 * 60);
+    request(1.5f, TempBasalStart::CHANGE_ONLY);
+    expectAnswer(RequestKind::TEMP_BASAL, SafetyRejectReason::NO_ACTIVE_TBR);
+    request(1.5f, TempBasalStart::NEW_ONLY);
+    expectAnswer(RequestKind::TEMP_BASAL, SafetyRejectReason::NONE);
+}
+
+TEST_F(TherapyRequestTest, tempBasalFromThePhone_Should_EndWithoutANotice)
+{
+    // Arrange
+    EXPECT_CALL(mMockDevice, onBolusRequest(_, _, _)).Times(::testing::AnyNumber());
+    dispatchAndFlush(CancelTempBasal{PHONE_REQUEST});
+    expectAnswer(RequestKind::CANCEL_TEMP_BASAL, SafetyRejectReason::NO_ACTIVE_TBR);
+
+    // Act: cancelled by the phone, then one that runs out
+    dispatchAndFlush(TempBasalRequest{0.0f, 30U, mClock.now(), PHONE_REQUEST});
+    dispatchAndFlush(CancelTempBasal{PHONE_REQUEST});
+    EXPECT_FALSE(mSnapshot.activeTbr.active);
+    dispatchAndFlush(TempBasalRequest{0.0f, 2U, mClock.now(), PHONE_REQUEST});
+    tickMinutes(3);
+
+    // Assert
+    EXPECT_FALSE(mSnapshot.activeTbr.active);
+    EXPECT_TRUE(mAnnunciations.empty());
+
+    // One set on the pump still gives a notice
+    dispatchAndFlush(TempBasalRequest{0.0f, 2U, mClock.now()});
+    tickMinutes(3);
+    ASSERT_EQ(mAnnunciations.size(), 1U);
+    EXPECT_EQ(mAnnunciations[0].annunciation, AnnunciationType::TBR_OVER);
+}
+
+TEST_F(TherapyRequestTest, tempBasalFromThePhone_Should_GiveANotice_When_AClockJumpEndsIt)
+{
+    // Arrange
+    dispatchAndFlush(TempBasalRequest{0.0f, 60U, mClock.now(), PHONE_REQUEST});
+
+    // Act
+    mClock.jumpWallClock(2 * 3600);
+    mService.tickBasal();
+
+    // Assert
+    ASSERT_FALSE(mAnnunciations.empty());
+    EXPECT_EQ(mAnnunciations[0].annunciation, AnnunciationType::TBR_OVER);
+}
+
+TEST_F(TherapyRequestTest, basalProfile_Should_BeAnswered_And_CountedForThePhone)
+{
+    // Arrange
+    BasalProfile profile{};
+    profile.segmentCount = 1U;
+    profile.segments[0] = BasalSegment{0U, 1.0f};
+    BasalProfile tooHigh = profile;
+    tooHigh.segments[0].rateUph = 20.0f;
+
+    // Act and assert
+    dispatchAndFlush(BasalProfileUpdate{tooHigh, PHONE_REQUEST});
+    expectAnswer(RequestKind::BASAL_PROFILE, SafetyRejectReason::EXCEEDS_MAX_BASAL_RATE);
+    EXPECT_FLOAT_EQ(mSnapshot.basalProfile.segments[0].rateUph, 3.0f);
+    EXPECT_EQ(mSnapshot.phoneProfileChanges, 0U);
+
+    dispatchAndFlush(BasalProfileUpdate{profile, PHONE_REQUEST});
+    expectAnswer(RequestKind::BASAL_PROFILE, SafetyRejectReason::NONE);
+    EXPECT_FLOAT_EQ(mSnapshot.basalProfile.segments[0].rateUph, 1.0f);
+    EXPECT_EQ(mSnapshot.phoneProfileChanges, 1U);
+
+    dispatchAndFlush(BasalProfileUpdate{profile});
+    EXPECT_EQ(mSnapshot.phoneProfileChanges, 1U);
+}
+
+TEST_F(TherapyRequestTest, resumeFromThePhone_Should_BeRefused_While_SomethingElseBlocks)
+{
+    // Arrange
+    dispatchAndFlush(StopTherapy{});
+    dispatchAndFlush(UsbConnectionStateChanged{true});
+    mAnswers.clear();
+
+    // Act and assert
+    dispatchAndFlush(ResumeTherapy{PHONE_REQUEST});
+    expectAnswer(RequestKind::RESUME_THERAPY, SafetyRejectReason::USB_WEAR_INTERLOCK);
+    EXPECT_TRUE(mSnapshot.therapyStopped);
+
+    dispatchAndFlush(UsbConnectionStateChanged{false});
+    PumpStatus detached{};
+    detached.reservoirAttached = false;
+    mService.emitStatus(detached);
+    dispatchAndFlush(ResumeTherapy{PHONE_REQUEST});
+    expectAnswer(RequestKind::RESUME_THERAPY, SafetyRejectReason::RESERVOIR_DETACHED);
+    EXPECT_TRUE(mSnapshot.therapyStopped);
+
+    // The pump's own screen can resume first and solve the rest later
+    dispatchAndFlush(ResumeTherapy{RequestId{RequestSource::PUMP_SCREEN, 0U}});
+    EXPECT_FALSE(mSnapshot.therapyStopped);
+    EXPECT_FALSE(mSnapshot.deliveryReady);
 }

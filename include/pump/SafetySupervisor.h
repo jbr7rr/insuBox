@@ -370,6 +370,14 @@ public:
     SafetyDecision evaluateRetract() const;
 
     /**
+     * @brief Check whether insulin could be delivered if the user had not stopped the therapy.
+     *
+     * @param now Current wall-clock time in UTC seconds.
+     * @return `SafetyDecision` with the first other reason that blocks delivery.
+     */
+    SafetyDecision evaluateResume(time_t now);
+
+    /**
      * @brief Evaluate whether a stop command is permitted (always allowed as a safety-critical abort).
      *
      * @return `SafetyDecision` allowing the stop command.
@@ -383,7 +391,7 @@ private:
 
     SafetyDecision checkClockAndTimestamp(time_t now);
     SafetyDecision checkCommonDeliveryPreconditions(float amountUnits, time_t now);
-    SafetyDecision checkLockouts() const;
+    SafetyDecision checkLockouts(bool ignoreTherapyStop = false) const;
     SafetyDecision checkReservoirReady() const;
     SafetyDecision checkCumulativeDeliveryCaps(float amountUnits, time_t now) const;
     AnnunciationType primaryFaultAnnunciation() const;

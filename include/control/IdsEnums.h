@@ -57,6 +57,16 @@ enum class TbrType : uint8_t
     ABSOLUTE = 0x33
 };
 
+/// Where a bolus comes from, as told by the sender (IDS 4.6.2.18.3). Never use it for a safety decision.
+enum class BolusActivationType : uint8_t
+{
+    UNDETERMINED = 0x0F,
+    MANUAL = 0x33,
+    RECOMMENDED = 0x3C,
+    RECOMMENDED_CHANGED = 0x55,
+    COMMANDED = 0x5A ///< Without user interaction, by an automated system
+};
+
 enum class StatusChangedFlags : uint8_t
 {
     THERAPY_CONTROL_STATE_CHANGED = BIT(0),

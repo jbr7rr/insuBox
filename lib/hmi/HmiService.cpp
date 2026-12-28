@@ -358,7 +358,7 @@ void HmiService::resumeTherapyRequest()
 
 void HmiService::basalProfileUpdateRequest(const BasalProfile &profile)
 {
-    mDispatcher.dispatch<BasalProfileUpdate>({profile});
+    mDispatcher.dispatch(BasalProfileUpdate{profile, FROM_SCREEN});
 }
 
 void HmiService::safetyLimitsUpdateRequest(const SafetyLimits &limits)

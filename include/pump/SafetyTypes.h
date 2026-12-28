@@ -27,7 +27,10 @@ enum class SafetyRejectReason : uint8_t
     TIME_ZONE_NOT_SET,
     THERAPY_STOPPED,  ///< The user stopped the therapy
     UNKNOWN_BOLUS_ID, ///< Not the bolus that is running
-    CANCELED          ///< Stopped before it started
+    CANCELED,         ///< Stopped before it started
+    TBR_ACTIVE,       ///< A new temp basal was asked for while one is running
+    NO_ACTIVE_TBR,    ///< There is no temp basal to change or cancel
+    REQUEST_TOO_OLD   ///< Waited too long, the sender may have tried again already
 };
 
 enum class PumpActiveMode : uint8_t

@@ -302,14 +302,14 @@ SafetyDecision SafetySupervisor::checkCommonDeliveryPreconditions(float amountUn
     return allow();
 }
 
-SafetyDecision SafetySupervisor::checkLockouts() const
+SafetyDecision SafetySupervisor::checkLockouts(bool ignoreTherapyStop) const
 {
     if (isFaulted())
     {
         return reject(SafetyRejectReason::FAULT_LOCKOUT, primaryFaultAnnunciation());
     }
 
-    if (mTherapyStopped)
+    if (mTherapyStopped && !ignoreTherapyStop)
     {
         return reject(SafetyRejectReason::THERAPY_STOPPED);
     }
@@ -516,6 +516,17 @@ SafetyDecision SafetySupervisor::evaluateRetract() const
     }
 
     return allow();
+}
+
+SafetyDecision SafetySupervisor::evaluateResume(time_t now)
+{
+    const SafetyDecision clockDecision = checkClockAndTimestamp(now);
+    if (!clockDecision.allowed)
+    {
+        return clockDecision;
+    }
+    const SafetyDecision lockoutDecision = checkLockouts(true);
+    return lockoutDecision.allowed ? checkReservoirReady() : lockoutDecision;
 }
 
 SafetyDecision SafetySupervisor::evaluateStop() const
