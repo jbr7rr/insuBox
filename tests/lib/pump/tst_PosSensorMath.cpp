@@ -639,6 +639,39 @@ TEST(PosSensorMathTest, ValidateCalibrationLutRejectsStalledStrokeAndExcessiveSt
     EXPECT_GT(jitterRes.p95StepJitterPct, MAX_CALIBRATION_P95_JITTER_PCT);
 }
 
+TEST(PosSensorMathTest, ValidateCalibrationLutBenchLimitOnlyRelaxesJitter)
+{
+    // Arrange - alternating 0.88x / 1.12x steps (0.24 / 0.88 = ~27% jitter, as measured on v0.2 hardware)
+    const auto cleanLut = makeSyntheticThreeSensorDipoleLut();
+    auto jitterLut = cleanLut;
+    for (size_t i = 2U; i + 2U < jitterLut.size(); i += 2U)
+    {
+        for (size_t s = 0U; s < 3U; ++s)
+        {
+            jitterLut[i].sensors[s].x = static_cast<uint16_t>(
+                std::lround(0.12f * cleanLut[i - 1U].sensors[s].x + 0.88f * cleanLut[i].sensors[s].x));
+            jitterLut[i].sensors[s].z = static_cast<uint16_t>(
+                std::lround(0.12f * cleanLut[i - 1U].sensors[s].z + 0.88f * cleanLut[i].sensors[s].z));
+        }
+    }
+    auto stalledLut = cleanLut;
+    stalledLut[100] = stalledLut[99];
+
+    // Act
+    const auto strictRes = validateCalibrationLUT(jitterLut.data(), jitterLut.size(), 3U);
+    const auto benchRes =
+        validateCalibrationLUT(jitterLut.data(), jitterLut.size(), 3U, BENCH_CALIBRATION_P95_JITTER_PCT);
+    const auto stalledRes =
+        validateCalibrationLUT(stalledLut.data(), stalledLut.size(), 3U, BENCH_CALIBRATION_P95_JITTER_PCT);
+    const auto badLimitRes = validateCalibrationLUT(cleanLut.data(), cleanLut.size(), 3U, 0.0f);
+
+    // Assert
+    EXPECT_EQ(strictRes.reason, CalibrationFailReason::EXCESSIVE_STEP_JITTER);
+    EXPECT_TRUE(benchRes.passed);
+    EXPECT_EQ(stalledRes.reason, CalibrationFailReason::NON_MONOTONIC_STROKE);
+    EXPECT_EQ(badLimitRes.reason, CalibrationFailReason::INVALID_INPUT);
+}
+
 TEST(PosSensorMathTest, ValidateCalibrationLutRejectsReversedMidStrokeOnRawAndSmoothedTables)
 {
     // Arrange — reverse indices 70..100 inclusive in a valid 3-sensor dipole sweep

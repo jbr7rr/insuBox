@@ -67,6 +67,8 @@ namespace PosSensorMath
     constexpr float MAX_CALIBRATION_AXIS_GAUSS =
         1320.0f; // TMAG5273 x2 low range (+/-1330 G) minus conversion tolerance
     constexpr float MAX_CALIBRATION_P95_JITTER_PCT = 20.0f;
+    // Bench-only limit for v0.2 hardware (CONFIG_IB_DEBUG_RELAX_CALIBRATION_JITTER)
+    constexpr float BENCH_CALIBRATION_P95_JITTER_PCT = 40.0f;
     constexpr float MAX_CALIBRATION_SELF_INTERP_ERR_U = 1.0f;
 
     /**
@@ -202,15 +204,17 @@ namespace PosSensorMath
      *
      * Verifies sensor count consistency, per-sensor peak magnetic field magnitude, per-sensor dynamic span,
      * non-saturation, monotonic collinear sensor peak ordering, monotonic non-folding stroke trajectory, and p95
-     * step-size jitter (`<= MAX_CALIBRATION_P95_JITTER_PCT`).
+     * step-size jitter (`<= maxP95JitterPct`).
      *
      * @param lut Pointer to full-stroke LUT entries (`0..RESERVOIR_VOLUME`).
      * @param size Number of entries in @p lut.
      * @param expectedSensorCount Expected number of collinear Hall sensors (`2..MAX_SENSORS`).
+     * @param maxP95JitterPct Highest accepted p95 step-size jitter in percent (finite, `> 0`).
      * @return `CalibrationSelfTestResult` detailing pass/fail status and diagnostic metrics.
      */
     CalibrationSelfTestResult validateCalibrationLUT(const PosSensorReading *lut, size_t size,
-                                                     uint8_t expectedSensorCount);
+                                                     uint8_t expectedSensorCount,
+                                                     float maxP95JitterPct = MAX_CALIBRATION_P95_JITTER_PCT);
 } // namespace PosSensorMath
 
 #endif // POS_SENSOR_MATH_H

@@ -14,8 +14,12 @@ Modes (mutually exclusive):
   --headless    Headless build with shell, no HMI/display (hw_insubox_headless.conf;shell.conf -> build_headless/)
   --shell       Full hardware build with shell enabled (hw_insubox.conf;shell.conf -> build_shell/)
 
+By default the calibration jitter limit is relaxed for the v0.2 bench rig
+(adds bench_relax_cal.conf, builds in <build dir>_relax_cal/). BENCH ONLY.
+
 Options:
   -p, --pristine  Force a pristine rebuild
+  --strict-cal    Use the normal 20% calibration jitter limit
   -h, --help      Show this help message
 
 Arguments:
@@ -25,6 +29,7 @@ EOF
 
 mode="default"
 pristine=false
+relax_cal=true
 port="/dev/ttyACM0"
 
 while [ $# -gt 0 ]; do
@@ -39,6 +44,10 @@ while [ $# -gt 0 ]; do
             ;;
         -p|--pristine)
             pristine=true
+            shift
+            ;;
+        --strict-cal)
+            relax_cal=false
             shift
             ;;
         -h|--help)
@@ -71,6 +80,11 @@ case "$mode" in
         overlay="hw_insubox.conf;shell.conf"
         ;;
 esac
+
+if [ "$relax_cal" = true ]; then
+    build_dir="${build_dir}_relax_cal"
+    overlay="$overlay;bench_relax_cal.conf"
+fi
 
 if [ "$pristine" = true ] || [ ! -f "$build_dir/build.ninja" ]; then
     west build -d "$build_dir" -p always -b insubox_rev_zero/esp32s3/procpu --sysbuild app -- -DOVERLAY_CONFIG="$overlay"

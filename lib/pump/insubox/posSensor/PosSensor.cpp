@@ -13,10 +13,21 @@ namespace
     constexpr char SETTINGS_SUB_KEY[] = "ibs";
     constexpr char SETTINGS_POS_LUT_KEY[] = "posLUT";
     constexpr char SETTINGS_POS_LUT_FULL_KEY[] = "ibs/posLUT";
+
+#ifdef CONFIG_IB_DEBUG_RELAX_CALIBRATION_JITTER
+    constexpr float CAL_JITTER_LIMIT_PCT = PosSensorMath::BENCH_CALIBRATION_P95_JITTER_PCT;
+#else
+    constexpr float CAL_JITTER_LIMIT_PCT = PosSensorMath::MAX_CALIBRATION_P95_JITTER_PCT;
+#endif
 } // namespace
 
 PosSensor::PosSensor()
 {
+#ifdef CONFIG_IB_DEBUG_RELAX_CALIBRATION_JITTER
+    LOG_WRN("DEBUG BUILD: calibration jitter limit relaxed to %.0f%% (BENCH ONLY)",
+            static_cast<double>(CAL_JITTER_LIMIT_PCT));
+#endif
+
     for (size_t i = 0; i < SENSOR_COUNT; ++i)
     {
         if (!device_is_ready(mSensors[i]))
@@ -121,8 +132,8 @@ bool PosSensor::postProcessLUT()
         return false;
     }
 
-    const PosSensorMath::CalibrationSelfTestResult selfTest =
-        PosSensorMath::validateCalibrationLUT(mSensorLUT.data(), mSensorLUT.size(), static_cast<uint8_t>(SENSOR_COUNT));
+    const PosSensorMath::CalibrationSelfTestResult selfTest = PosSensorMath::validateCalibrationLUT(
+        mSensorLUT.data(), mSensorLUT.size(), static_cast<uint8_t>(SENSOR_COUNT), CAL_JITTER_LIMIT_PCT);
     if (!selfTest.passed)
     {
         LOG_ERR("Calibration self-test failed (reason=%u, sensor=%u, pos=%u, p95Jitter=%.1f%%, minPeak=%.1f G, "
@@ -139,8 +150,8 @@ bool PosSensor::postProcessLUT()
         return false;
     }
 
-    const PosSensorMath::CalibrationSelfTestResult smoothedTest =
-        PosSensorMath::validateCalibrationLUT(mSensorLUT.data(), mSensorLUT.size(), static_cast<uint8_t>(SENSOR_COUNT));
+    const PosSensorMath::CalibrationSelfTestResult smoothedTest = PosSensorMath::validateCalibrationLUT(
+        mSensorLUT.data(), mSensorLUT.size(), static_cast<uint8_t>(SENSOR_COUNT), CAL_JITTER_LIMIT_PCT);
     if (!smoothedTest.passed)
     {
         LOG_ERR("Smoothed calibration LUT failed self-test (reason=%u, sensor=%u, pos=%u)",
@@ -165,8 +176,10 @@ bool PosSensor::postProcessLUT()
     }
 
     mLUTReady = true;
-    LOG_INF("Position sensor LUT self-test passed and saved (%zu sensors, %zu bytes, p95Jitter=%.1f%%)", SENSOR_COUNT,
-            PACKED_LUT_BYTES, static_cast<double>(selfTest.p95StepJitterPct));
+    LOG_INF(
+        "Position sensor LUT self-test passed and saved (%zu sensors, %zu bytes, p95Jitter=%.1f%%, smoothed=%.1f%%)",
+        SENSOR_COUNT, PACKED_LUT_BYTES, static_cast<double>(selfTest.p95StepJitterPct),
+        static_cast<double>(smoothedTest.p95StepJitterPct));
     return true;
 }
 
@@ -254,7 +267,7 @@ int PosSensor::loadCb(const char *key, size_t len, settings_read_cb read_cb, voi
         }
 
         const PosSensorMath::CalibrationSelfTestResult selfTest = PosSensorMath::validateCalibrationLUT(
-            mSensorLUT.data(), mSensorLUT.size(), static_cast<uint8_t>(SENSOR_COUNT));
+            mSensorLUT.data(), mSensorLUT.size(), static_cast<uint8_t>(SENSOR_COUNT), CAL_JITTER_LIMIT_PCT);
         if (!selfTest.passed)
         {
             LOG_WRN("Loaded position LUT failed self-test (reason=%u); recalibration required",

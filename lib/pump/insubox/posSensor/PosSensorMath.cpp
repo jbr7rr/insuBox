@@ -269,7 +269,7 @@ namespace PosSensorMath
             return true;
         }
 
-        bool checkStrokeMonotonicityAndJitter(const PosSensorReading *lut, size_t size,
+        bool checkStrokeMonotonicityAndJitter(const PosSensorReading *lut, size_t size, float maxP95JitterPct,
                                               CalibrationSelfTestResult &result)
         {
             constexpr float MIN_STEP_FEATURE_DIST = 1e-6f;
@@ -342,7 +342,7 @@ namespace PosSensorMath
                     }
                 }
                 result.p95StepJitterPct = p95Pct;
-                if (p95Pct > MAX_CALIBRATION_P95_JITTER_PCT)
+                if (p95Pct > maxP95JitterPct)
                 {
                     result.reason = CalibrationFailReason::EXCESSIVE_STEP_JITTER;
                     return false;
@@ -609,11 +609,12 @@ namespace PosSensorMath
     }
 
     CalibrationSelfTestResult validateCalibrationLUT(const PosSensorReading *lut, size_t size,
-                                                     uint8_t expectedSensorCount)
+                                                     uint8_t expectedSensorCount, float maxP95JitterPct)
     {
         CalibrationSelfTestResult result{};
         if (lut == nullptr || size < 2U || expectedSensorCount < 2U ||
-            expectedSensorCount > PosSensorReading::MAX_SENSORS)
+            expectedSensorCount > PosSensorReading::MAX_SENSORS || !std::isfinite(maxP95JitterPct) ||
+            maxP95JitterPct <= 0.0f)
         {
             result.reason = CalibrationFailReason::INVALID_INPUT;
             return result;
@@ -646,7 +647,7 @@ namespace PosSensorMath
             return result;
         }
 
-        if (!checkStrokeMonotonicityAndJitter(lut, size, result))
+        if (!checkStrokeMonotonicityAndJitter(lut, size, maxP95JitterPct, result))
         {
             return result;
         }

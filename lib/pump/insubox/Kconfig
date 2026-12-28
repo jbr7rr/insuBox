@@ -64,6 +64,17 @@ config IB_PUMP_INSUBOX_WORKQ_PRIORITY
 	  Default (-2) is higher priority than the system workqueue (-1) and HMI (0),
 	  while remaining below BLE controller/HCI real-time threads.
 
+config IB_DEBUG_RELAX_CALIBRATION_JITTER
+	bool "DEBUG: Relax the calibration jitter limit (v0.2 bench testing only)"
+	depends on BOARD_INSUBOX_REV_ZERO
+	default n
+	help
+	  WARNING: For bench testing only; NEVER enable in clinical builds.
+	  Raises the p95 step jitter limit of the position sensor calibration
+	  self-test from 20% to 40% for v0.2 hardware. All other self-test checks
+	  stay active. The saved calibration survives a reflash, so recalibrate
+	  after going back to a build without this option.
+
 endif
 
 config IB_PUMP_INSUBOX_MOTOR_SHELL
