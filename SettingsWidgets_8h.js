@@ -1,8 +1,13 @@
 var SettingsWidgets_8h =
 [
     [ "hmi_ui::addSeparatorLabel", "namespacehmi__ui.html#a0ffbdd8f46705f2298930a7e02732a9d", null ],
-    [ "hmi_ui::addSettingsRow", "namespacehmi__ui.html#a161316ad21d47eaf3cbd3f60fc507c88", null ],
-    [ "hmi_ui::createScrollList", "namespacehmi__ui.html#a93a897f0314f67482c07138c83b61f8c", null ],
-    [ "hmi_ui::createSettingsHeader", "namespacehmi__ui.html#a7a3e90214a1dac0571800b755b0fcca8", null ],
-    [ "hmi_ui::styleCompactSpinbox", "namespacehmi__ui.html#ad1a643ef3d3bdcf39c843ff46918b9c6", null ]
+    [ "hmi_ui::addSettingsRow", "namespacehmi__ui.html#a19585f446dd1ff4a0900bf8112c2dbb8", null ],
+    [ "hmi_ui::createActionBtn", "namespacehmi__ui.html#a85b325cac82ad70c18cd5c03fd9d7955", null ],
+    [ "hmi_ui::createPageRoot", "namespacehmi__ui.html#a767fa7cf375ec4af08bbb836f67fe22d", null ],
+    [ "hmi_ui::createScrollList", "namespacehmi__ui.html#a4b081016182f3abaa79ed30c2a4b823b", null ],
+    [ "hmi_ui::createSettingsHeader", "namespacehmi__ui.html#ab329ee03d92b5db90c086a8d0aaa74c6", null ],
+    [ "hmi_ui::styleCompactSpinbox", "namespacehmi__ui.html#ad1a643ef3d3bdcf39c843ff46918b9c6", null ],
+    [ "hmi_ui::styleStandardRoller", "namespacehmi__ui.html#a17383a7f02b7845e6927e28a8bf8bb22", null ],
+    [ "hmi_ui::styleStandardSpinbox", "namespacehmi__ui.html#abccf81d6ca94325de8c795d48e0202cf", null ],
+    [ "hmi_ui::updateListCounterForRow", "namespacehmi__ui.html#a3b303020f73b6326cb7d4a6fee7c01d8", null ]
 ];

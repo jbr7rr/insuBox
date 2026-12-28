@@ -1,0 +1,64 @@
+<map id="hmi_ui::createPageRoot" name="hmi_ui::createPageRoot">
+<area shape="rect" id="Node000001" title="Create a full&#45;screen black flex&#45;column page container (284 x 76 px, zero padding)." alt="" coords="927,178,1102,206"/>
+<area shape="rect" id="Node000002" href="$classhmi__ui_1_1StatusScreen.html#aba79319797ae21c8901ad51fe6ba8fa9" title="Build the status screen inside parent." alt="" coords="700,135,858,179"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="909,177,859,171,858,166,914,176"/>
+<area shape="rect" id="Node000004" href="$classhmi__ui_1_1SafetyLimitsScreen.html#a9a459409ebc651953722a78b5333f7ad" title=" " alt="" coords="679,65,879,110"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="972,170,878,125,849,113,849,108,880,120,977,170"/>
+<area shape="rect" id="Node000009" href="$classhmi__ui_1_1SettingsScreen.html#a54143fc19b1d0c10c2ba1f120cb4a8d1" title=" " alt="" coords="694,204,864,249"/>
+<area shape="poly" id="edge10_Node000001_Node000009" title=" " alt="" coords="909,208,866,216,864,211,914,206"/>
+<area shape="rect" id="Node000012" href="$classhmi__ui_1_1TimeScreen.html#a40d7b1d95cef211790654a37d3a32cd2" title=" " alt="" coords="704,453,854,498"/>
+<area shape="poly" id="edge13_Node000001_Node000012" title=" " alt="" coords="994,216,801,455,797,451,989,220"/>
+<area shape="rect" id="Node000003" href="$tst__SettingsLimitsUxVfb_8cpp.html#a3314b8411db045ab1a430a6473ef87ca" title=" " alt="" coords="275,143,328,171"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="682,159,329,160,328,154,686,155"/>
+<area shape="rect" id="Node000005" href="$classhmi__ui_1_1SafetyLimitsScreen.html#aab8612b018e4387510a22df6b3eea03a" title="Build the safety limits editor inside parent." alt="" coords="432,75,631,119"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="661,93,633,96,631,91,666,91"/>
+<area shape="rect" id="Node000008" href="$classhmi__ui_1_1SafetyLimitsScreen.html#a4d492f62fe0238cd90a4a9bf0b9de31a" title="Refresh baseline limits if pump state arrives or changes externally, invalidating stale drafts." alt="" coords="432,5,631,50"/>
+<area shape="poly" id="edge8_Node000004_Node000008" title=" " alt="" coords="667,62,627,53,626,48,672,60"/>
+<area shape="poly" id="edge5_Node000005_Node000003" title=" " alt="" coords="427,126,330,152,327,148,431,122"/>
+<area shape="rect" id="Node000006" href="$tst__SettingsLimitsUxVfb_8cpp.html#aa0f8a7e68d30c5c0ab3c3ff349a0e3df" title=" " alt="" coords="275,83,328,111"/>
+<area shape="poly" id="edge6_Node000005_Node000006" title=" " alt="" coords="414,99,330,99,328,95,418,95"/>
+<area shape="rect" id="Node000007" href="$tst__SettingsLimitsUxVfb_8cpp.html#aee131cad1c5fe18b7dc048d04eac26c2" title=" " alt="" coords="275,23,328,51"/>
+<area shape="poly" id="edge7_Node000005_Node000007" title=" " alt="" coords="427,72,330,46,328,41,431,69"/>
+<area shape="poly" id="edge9_Node000008_Node000007" title=" " alt="" coords="414,34,330,38,328,34,418,31"/>
+<area shape="rect" id="Node000010" href="$classhmi__ui_1_1SettingsScreen.html#ab15d446f7361bffa3cc19305e03db911" title="Build the settings screen inside parent." alt="" coords="446,195,617,239"/>
+<area shape="poly" id="edge11_Node000009_Node000010" title=" " alt="" coords="676,224,618,223,616,218,681,221"/>
+<area shape="rect" id="Node000011" href="$tst__SettingsLimitsUxVfb_8cpp.html#a5134e0f74b79b2d9e69470d951d96a27" title=" " alt="" coords="275,203,328,231"/>
+<area shape="poly" id="edge12_Node000010_Node000011" title=" " alt="" coords="429,219,330,219,328,215,434,215"/>
+<area shape="rect" id="Node000013" href="$classhmi__ui_1_1TimeScreen.html#a1bf8ae3d23209f92e603e6e3a0b60dbb" title=" " alt="" coords="456,453,607,498"/>
+<area shape="poly" id="edge14_Node000012_Node000013" title=" " alt="" coords="686,485,608,487,607,481,691,483"/>
+<area shape="rect" id="Node000014" href="$classhmi__ui_1_1TimeScreen.html#a85a40a3b92c868baa96ca37eec526b85" title=" " alt="" coords="227,624,377,669"/>
+<area shape="poly" id="edge16_Node000012_Node000014" title=" " alt="" coords="752,508,700,563,668,587,632,607,568,630,500,644,435,650,378,652,377,647,435,645,499,638,566,625,630,603,665,583,697,559,748,511"/>
+<area shape="rect" id="Node000018" href="$classhmi__ui_1_1TimeScreen.html#af5d9038827d13c5bcdfe34f031f58bac" title="Build the pages inside parent." alt="" coords="456,264,607,309"/>
+<area shape="poly" id="edge21_Node000012_Node000018" title=" " alt="" coords="748,441,696,386,664,356,630,330,598,312,598,307,633,325,668,352,700,382,753,441"/>
+<area shape="rect" id="Node000019" href="$classhmi__ui_1_1TimeScreen.html#a28da32c153380f121854d5c8f65b6cae" title=" " alt="" coords="456,675,607,719"/>
+<area shape="poly" id="edge23_Node000012_Node000019" title=" " alt="" coords="759,509,707,585,672,624,633,658,601,677,599,672,630,654,668,620,703,582,754,513"/>
+<area shape="rect" id="Node000020" href="$classhmi__ui_1_1TimeScreen.html#a0906d1b32916f6d632c62b1e76d70b18" title="Show new values. A page that asks about a time zone never applies to another one than it shows." alt="" coords="227,771,377,815"/>
+<area shape="poly" id="edge35_Node000012_Node000020" title=" " alt="" coords="769,511,752,565,724,625,684,684,660,711,633,734,603,752,571,767,504,786,437,796,378,799,377,794,436,791,503,781,569,762,601,747,630,730,656,707,680,681,719,622,747,563,765,515"/>
+<area shape="rect" id="Node000025" href="$classhmi__ui_1_1TimeScreen.html#a9ed845b287b931b9d59ef356d229b62a" title=" " alt="" coords="222,355,382,399"/>
+<area shape="poly" id="edge30_Node000012_Node000025" title=" " alt="" coords="742,443,692,405,662,388,631,374,567,360,501,356,438,358,383,364,381,359,438,353,501,351,568,355,632,369,665,383,695,401,747,443"/>
+<area shape="rect" id="Node000026" href="$classhmi__ui_1_1TimeScreen.html#af8fab612b74cc279a25d9d1a54bf7a71" title=" " alt="" coords="456,384,607,429"/>
+<area shape="poly" id="edge31_Node000012_Node000026" title=" " alt="" coords="686,451,608,430,607,425,692,450"/>
+<area shape="poly" id="edge15_Node000013_Node000012" title=" " alt="" coords="622,464,706,466,701,468,623,470"/>
+<area shape="rect" id="Node000015" href="$classhmi__ui_1_1TimeScreen.html#a38d89716b9730c1632d3bd8022b3f1aa" title=" " alt="" coords="5,520,172,565"/>
+<area shape="poly" id="edge17_Node000014_Node000015" title=" " alt="" coords="239,617,218,607,170,579,147,568,146,563,173,575,221,603,244,616"/>
+<area shape="rect" id="Node000016" href="$classhmi__ui_1_1TimeScreen.html#ac05893d2158d913a5eed99ebe5695be2" title=" " alt="" coords="13,589,164,634"/>
+<area shape="poly" id="edge19_Node000014_Node000016" title=" " alt="" coords="209,633,165,626,163,621,214,630"/>
+<area shape="rect" id="Node000017" href="$classhmi__ui_1_1TimeScreen.html#af024d572c135e3cf3ca8cdaa32565d44" title=" " alt="" coords="13,659,164,703"/>
+<area shape="poly" id="edge20_Node000014_Node000017" title=" " alt="" coords="209,663,165,671,163,666,213,659"/>
+<area shape="poly" id="edge18_Node000015_Node000012" title=" " alt="" coords="187,545,281,547,393,546,512,538,631,522,678,511,725,497,720,500,679,516,632,528,513,543,393,551,281,552,188,550"/>
+<area shape="poly" id="edge22_Node000018_Node000003" title=" " alt="" coords="440,259,430,254,414,239,405,223,397,209,382,194,355,178,330,167,328,162,358,173,386,190,401,205,410,221,419,235,434,250,445,258"/>
+<area shape="poly" id="edge24_Node000019_Node000014" title=" " alt="" coords="439,678,378,666,377,660,444,677"/>
+<area shape="poly" id="edge25_Node000019_Node000020" title=" " alt="" coords="464,725,433,741,358,773,356,768,431,736,459,727"/>
+<area shape="rect" id="Node000021" href="$tst__TimeScreenVfb_8cpp.html#ae2ad95455d5ffe44cecf348fe7999ae9" title=" " alt="" coords="54,779,123,807"/>
+<area shape="poly" id="edge26_Node000020_Node000021" title=" " alt="" coords="209,795,123,796,122,790,213,791"/>
+<area shape="rect" id="Node000022" href="$tst__TimeScreenVfb_8cpp.html#a1c22d597ec67da6b7492c418293bf780" title=" " alt="" coords="54,831,123,859"/>
+<area shape="poly" id="edge27_Node000020_Node000022" title=" " alt="" coords="209,817,124,839,122,834,214,813"/>
+<area shape="rect" id="Node000023" href="$tst__TimeScreenVfb_8cpp.html#a23a50451480a856cb5955a8a6e0d653a" title=" " alt="" coords="54,883,123,911"/>
+<area shape="poly" id="edge28_Node000020_Node000023" title=" " alt="" coords="257,823,173,873,124,891,122,885,171,868,252,825"/>
+<area shape="rect" id="Node000024" href="$tst__TimeScreenVfb_8cpp.html#a5723a476adc46fd1616ea4ba8d43167d" title=" " alt="" coords="54,727,123,755"/>
+<area shape="poly" id="edge29_Node000020_Node000024" title=" " alt="" coords="209,773,123,752,123,747,214,770"/>
+<area shape="poly" id="edge34_Node000026_Node000025" title=" " alt="" coords="439,396,383,390,381,385,444,394"/>
+<area shape="rect" id="Node000027" href="$classhmi__ui_1_1TimeScreen.html#a243e08b01fbf8d9c7f1f0182f45032ae" title=" " alt="" coords="220,449,384,494"/>
+<area shape="poly" id="edge32_Node000026_Node000027" title=" " alt="" coords="439,433,384,451,381,446,444,430"/>
+<area shape="poly" id="edge33_Node000027_Node000012" title=" " alt="" coords="380,496,432,508,488,515,531,516,631,508,706,496,701,498,632,513,532,522,488,520,432,513,381,501"/>
+</map>

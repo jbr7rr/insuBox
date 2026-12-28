@@ -1,9 +1,5 @@
 var NAVTREEINDEX11 =
 {
-"dir_783d83055e14949c1f3188789857d8a1.html":[9,0,4,1,7,1],
-"dir_7989cad77e5ba20de9542f5f965439d8.html":[9,0,3,5],
-"dir_809cee05ead42b166de98dfdcb52ca96.html":[9,0,3,5,0,1],
-"dir_821002d4f10779a80d4fb17bc32f21f1.html":[9,0,2,8],
 "dir_848cfb7514804a2e7dcf492d1cc2d660.html":[9,0,2,6,0,0],
 "dir_8985d803f2e8f660bcb28d029a595113.html":[9,0,4,1,4,1],
 "dir_92931473ab1fc1b3b1000144aa955fc4.html":[9,0,2,0],
@@ -249,5 +245,9 @@ var NAVTREEINDEX11 =
 "md_doc_2usb__dfu.html#autotoc_md4-normal-usb-c-update-in-app-dual-slot-mcumgr":[6,3],
 "md_doc_2usb__dfu.html#autotoc_md5-unbrick--devkit-first-flash-recovery-mcuboot-usb-dfu":[6,4],
 "md_doc_2usb__dfu.html#bench-auto-dfu-build-debug-only--blocked-in-clinical-ci":[6,1,1],
-"md_doc_2usb__dfu.html#clinical-build-default--usb-mcumgr-disabled-until-hmi-confirmation":[6,1,0]
+"md_doc_2usb__dfu.html#clinical-build-default--usb-mcumgr-disabled-until-hmi-confirmation":[6,1,0],
+"md_doc_2usb__dfu.html#generating-your-own-signing-key-required-for-controlled--personal-units":[6,0,0],
+"mutex_8h.html":[9,0,2,8,2],
+"mutex_8h_source.html":[9,0,2,8,2],
+"namespaceDailyTotalCode.html":[7,0,6]
 };

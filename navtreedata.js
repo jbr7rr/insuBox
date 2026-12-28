@@ -156,16 +156,16 @@ var NAVTREEINDEX =
 "classPumpService.html#ad38c9c72f7b6d3afac82064926870384",
 "classhmi__ui_1_1AlarmOverlay.html#ac3a7873825f0128a4ab059340eef3e8c",
 "classhmi__ui_1_1MainScreen.html#a401e97bf9ae05958f25a042694bb1b37",
-"classhmi__ui_1_1SettingsScreen.html#ad29065fda211bdb0d6d51ceeaa114511",
-"classhmi__ui_1_1WakeKeyFilter.html#a3fd607f0c2905c3523b456ea21992e7d",
-"dir_783d83055e14949c1f3188789857d8a1.html",
-"md_doc_2usb__dfu.html#generating-your-own-signing-key-required-for-controlled--personal-units",
-"namespacetest__status.html#a501afacd1f1d9347e8ef54c8c7ca9090",
-"structBtPairingStateChanged.html",
-"structPumpService_1_1BasalWorkContainer.html",
-"structhmi__ui_1_1PairPhoneCallbacks.html#afaf37a2b3e141a000546236d245d39c9",
-"tst__EventDispatcher_8cpp.html#ab2d57e4ac9f07dde76855a9b13b4f67f",
-"tst__PumpService_8cpp.html#ac8ff1df2ff07faf2b4cd37470e6ea319"
+"classhmi__ui_1_1SettingsScreen.html#af73e243c0fb1f7eab1221a75886a82c6",
+"classhmi__ui_1_1WakeKeyFilter.html#a4f2466845934f4e37d054b2c18194da8",
+"dir_848cfb7514804a2e7dcf492d1cc2d660.html",
+"namespaceDailyTotalCode.html#a08ddae333110ccda5afca94b5064e5f0",
+"namespacetest__status.html#a1fe7629a882e06a1d948a71ac37b6fdf",
+"structBolusRequest.html#aa41bed4beb98ae6cf632ea8a9edd9490",
+"structPosSensorReading.html",
+"structhmi__ui_1_1MainScreenCallbacks.html#a60e8402197199dcc0991da7f3288aec4",
+"tst__Drv8426eDriver_8cpp.html#a84c763325bccb396485a6a940a955a57",
+"tst__PumpService_8cpp.html#aa9cc31466526e32026528f7fcf2f3191"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

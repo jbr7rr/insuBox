@@ -1,5 +1,14 @@
 var NAVTREEINDEX14 =
 {
+"structBolusRequest.html#aa41bed4beb98ae6cf632ea8a9edd9490":[8,0,25,2],
+"structBolusRequest.html#abfbb4fb99442c2deedf654f1b76fe75e":[8,0,25,1],
+"structBtBluetoothStateChanged.html":[8,0,26],
+"structBtBluetoothStateChanged.html#a246bb31118d96b6669157f76d7e74161":[8,0,26,1],
+"structBtBluetoothStateChanged.html#a9d65d8d66770db8f62c82908dd7fbc52":[8,0,26,2],
+"structBtBluetoothStateChanged.html#ad3e70c5549c313f61acd0f03225ed6bb":[8,0,26,0],
+"structBtForgetPhoneRequest.html":[8,0,27],
+"structBtPairingModeRequest.html":[8,0,28],
+"structBtPairingModeRequest.html#aebe480c79501aa9bd33c8f7b1901b3d3":[8,0,28,0],
 "structBtPairingStateChanged.html":[8,0,29],
 "structBtPairingStateChanged.html#a4c7b2a9d8d9860b301ec8d42ac321170":[8,0,29,3],
 "structBtPairingStateChanged.html#a5674831e7c1e9459387e9e57945de427":[8,0,29,0],
@@ -240,14 +249,5 @@ var NAVTREEINDEX14 =
 "structPosSensorMath_1_1CalibrationSelfTestResult.html#a84432ba1faa53092c1a2d94250ad5bfc":[7,0,14,0,2],
 "structPosSensorMath_1_1CalibrationSelfTestResult.html#a84432ba1faa53092c1a2d94250ad5bfc":[8,0,3,0,2],
 "structPosSensorMath_1_1CalibrationSelfTestResult.html#ad3cc1cc5b6310dab44623a61623ab4a2":[7,0,14,0,0],
-"structPosSensorMath_1_1CalibrationSelfTestResult.html#ad3cc1cc5b6310dab44623a61623ab4a2":[8,0,3,0,0],
-"structPosSensorReading.html":[8,0,113],
-"structPosSensorReading.html#a2a8fe5ef525b9523ae9bd91dc3377b67":[8,0,113,1],
-"structPosSensorReading.html#adbec7352d1c1e6cafe1b1d64a0d0f76a":[8,0,113,0],
-"structPrimeRequest.html":[8,0,115],
-"structPumpAnnunciationStatus.html":[8,0,116],
-"structPumpAnnunciationStatus.html#a074e54a75a13ec1dd49297e665d1994c":[8,0,116,1],
-"structPumpAnnunciationStatus.html#ad630fa230eed068e110c4fefe248d567":[8,0,116,0],
-"structPumpFaultEvent.html":[8,0,117],
-"structPumpFaultEvent.html#ac2a7bbdcf1e2748f95015b68bd937b3d":[8,0,117,0]
+"structPosSensorMath_1_1CalibrationSelfTestResult.html#ad3cc1cc5b6310dab44623a61623ab4a2":[8,0,3,0,0]
 };

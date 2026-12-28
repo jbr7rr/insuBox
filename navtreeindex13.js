@@ -1,5 +1,14 @@
 var NAVTREEINDEX13 =
 {
+"namespacetest__status.html#a1fe7629a882e06a1d948a71ac37b6fdf":[7,0,19,2],
+"namespacetest__status.html#a23d4379d3ca3d43b2bdfd840c8aacd0e":[7,0,19,35],
+"namespacetest__status.html#a2561d7b4952003b285426b9222a0f7f2":[7,0,19,36],
+"namespacetest__status.html#a3b8f3e6e5171d2320dd978bb09dc85f9":[7,0,19,40],
+"namespacetest__status.html#a3c5b2cb1d6c7aebe4d922b875cd3ac6f":[7,0,19,27],
+"namespacetest__status.html#a473dfc2b39d71de0e11915e86a72160b":[7,0,19,14],
+"namespacetest__status.html#a47cc0644a199e4ef0be7811c162bb94b":[7,0,19,0],
+"namespacetest__status.html#a49290b96220c7f8ed7b5541bc6a13c29":[7,0,19,22],
+"namespacetest__status.html#a4e3c2d69c9e6d090dc08eb50eca98dd2":[7,0,19,11],
 "namespacetest__status.html#a501afacd1f1d9347e8ef54c8c7ca9090":[7,0,19,18],
 "namespacetest__status.html#a53d7bdfd0ea56fd02e8e1c9985c18edf":[7,0,19,4],
 "namespacetest__status.html#a5705335801aae0d2f03b7f63afb4ff4c":[7,0,19,15],
@@ -240,14 +249,5 @@ var NAVTREEINDEX13 =
 "structBolusProgressUpdate.html#ad630b0e77eb9e5d179e836414a157d6b":[8,0,24,2],
 "structBolusProgressUpdate.html#add817c0600f73419e113bfd82f0d2914":[8,0,24,0],
 "structBolusRequest.html":[8,0,25],
-"structBolusRequest.html#a8dd4abad00d766e8dc645c55bd417a29":[8,0,25,0],
-"structBolusRequest.html#aa41bed4beb98ae6cf632ea8a9edd9490":[8,0,25,2],
-"structBolusRequest.html#abfbb4fb99442c2deedf654f1b76fe75e":[8,0,25,1],
-"structBtBluetoothStateChanged.html":[8,0,26],
-"structBtBluetoothStateChanged.html#a246bb31118d96b6669157f76d7e74161":[8,0,26,1],
-"structBtBluetoothStateChanged.html#a9d65d8d66770db8f62c82908dd7fbc52":[8,0,26,2],
-"structBtBluetoothStateChanged.html#ad3e70c5549c313f61acd0f03225ed6bb":[8,0,26,0],
-"structBtForgetPhoneRequest.html":[8,0,27],
-"structBtPairingModeRequest.html":[8,0,28],
-"structBtPairingModeRequest.html#aebe480c79501aa9bd33c8f7b1901b3d3":[8,0,28,0]
+"structBolusRequest.html#a8dd4abad00d766e8dc645c55bd417a29":[8,0,25,0]
 };

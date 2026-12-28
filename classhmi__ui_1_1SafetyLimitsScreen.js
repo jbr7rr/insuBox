@@ -12,7 +12,6 @@ var classhmi__ui_1_1SafetyLimitsScreen =
       [ "EDIT_LIMIT", "classhmi__ui_1_1SafetyLimitsScreen.html#a72db7c70e2b7a26c8f2145b1e64e0c6dad4c8d2240372f18a63c2a91105523a3a", null ],
       [ "CONFIRM_SAVE", "classhmi__ui_1_1SafetyLimitsScreen.html#a72db7c70e2b7a26c8f2145b1e64e0c6daf58cbe7e961e56bf28e1944c5ef92dcd", null ]
     ] ],
-    [ "addRow", "classhmi__ui_1_1SafetyLimitsScreen.html#a5890074eccdfe0d92f89dacc8e45c666", null ],
     [ "applyPatientType", "classhmi__ui_1_1SafetyLimitsScreen.html#ad1ad6c3e721faffcd54ef8c2b405a0b1", null ],
     [ "buildConfirmSaveView", "classhmi__ui_1_1SafetyLimitsScreen.html#a72870b31006f718613cb5484e7d5294c", null ],
     [ "buildEditLimitView", "classhmi__ui_1_1SafetyLimitsScreen.html#a581606d801f79d436e6120e89271996d", null ],
@@ -21,7 +20,6 @@ var classhmi__ui_1_1SafetyLimitsScreen =
     [ "buildUnavailableView", "classhmi__ui_1_1SafetyLimitsScreen.html#a825a10e797c10ed9a4a61e51f815b845", null ],
     [ "commitSpinboxValue", "classhmi__ui_1_1SafetyLimitsScreen.html#af5938ba224cc05f16c2997f413ea1571", null ],
     [ "create", "classhmi__ui_1_1SafetyLimitsScreen.html#aab8612b018e4387510a22df6b3eea03a", null ],
-    [ "createHeader", "classhmi__ui_1_1SafetyLimitsScreen.html#a93332150564346455ce549b94fc751ad", null ],
     [ "draft", "classhmi__ui_1_1SafetyLimitsScreen.html#a3eda49030c9edebd57453c5207de7da4", null ],
     [ "hasBaseline", "classhmi__ui_1_1SafetyLimitsScreen.html#a44705e3eb992c97aed137f6f11ec17c4", null ],
     [ "isCreated", "classhmi__ui_1_1SafetyLimitsScreen.html#a1a579257504492d59d1525004d311d57", null ],

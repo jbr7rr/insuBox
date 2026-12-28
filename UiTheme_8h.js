@@ -19,6 +19,14 @@ var UiTheme_8h =
     [ "hmi_ui::fontXs", "namespacehmi__ui.html#aad5d54eb495beeb42dc69f983d755bd1", null ],
     [ "hmi_ui::styleActionButton", "namespacehmi__ui.html#ae3febeff7c5b84bcb54c2f6866f32f08", null ],
     [ "hmi_ui::styleFlatMenuButton", "namespacehmi__ui.html#a8473cafdbfefd0551159d240f58d79ce", null ],
+    [ "hmi_ui::ACTION_BOT_Y", "namespacehmi__ui.html#a0afd9aced8694c8f56cebf3236e33dbd", null ],
+    [ "hmi_ui::ACTION_BTN_COMPACT_HEIGHT", "namespacehmi__ui.html#af6be3ce65c9e6de24ae4b442fb47b397", null ],
+    [ "hmi_ui::ACTION_BTN_HEIGHT", "namespacehmi__ui.html#a1a193ee823c86c0d9bbf4d41a3a7f6e7", null ],
+    [ "hmi_ui::ACTION_BTN_INLINE_WIDTH", "namespacehmi__ui.html#a487f330d6a1b5b2d6c3f0e87661e510a", null ],
+    [ "hmi_ui::ACTION_BTN_WIDTH", "namespacehmi__ui.html#a83fa0e7c0a1d632541beccecc84bba19", null ],
+    [ "hmi_ui::ACTION_COL_X", "namespacehmi__ui.html#a824fca874bdfc64d9200902b7c8ff36a", null ],
+    [ "hmi_ui::ACTION_MID_Y", "namespacehmi__ui.html#a8786fb7656e9998025f45a9e1a106e45", null ],
+    [ "hmi_ui::ACTION_TOP_Y", "namespacehmi__ui.html#a41c37fbd51233bcf861481590d7b8bd9", null ],
     [ "hmi_ui::DISPLAY_HEIGHT", "namespacehmi__ui.html#a60b53a248dbf0347249918f274a92ed4", null ],
     [ "hmi_ui::DISPLAY_WIDTH", "namespacehmi__ui.html#ae4799c996d5f32488bdc48dde5a35e52", null ]
 ];
