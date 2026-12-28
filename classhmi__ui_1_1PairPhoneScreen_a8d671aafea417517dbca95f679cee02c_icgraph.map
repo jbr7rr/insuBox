@@ -1,0 +1,17 @@
+<map id="hmi_ui::PairPhoneScreen::createAnswerButton" name="hmi_ui::PairPhoneScreen::createAnswerButton">
+<area shape="rect" id="Node000001" title=" " alt="" coords="336,128,517,172"/>
+<area shape="rect" id="Node000002" href="$classhmi__ui_1_1PairPhoneScreen.html#ab2548aa6d1d14e90978fc8288657fc85" title="Ask the user to compare the passkey. &quot;Reject&quot; is focused, so a stray press cannot accept." alt="" coords="107,128,288,172"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="318,151,289,152,288,147,323,149"/>
+<area shape="rect" id="Node000003" href="$tst__PairPhoneVfb_8cpp.html#aa21711bc2f204f928fa9f1d85358a30d" title=" " alt="" coords="5,5,59,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="154,119,51,36,52,31,158,116"/>
+<area shape="rect" id="Node000004" href="$tst__PairPhoneVfb_8cpp.html#acf7f1a466839e15ac68688b5de9339dc" title=" " alt="" coords="5,57,59,85"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="133,122,59,86,59,81,137,119"/>
+<area shape="rect" id="Node000005" href="$tst__PairPhoneVfb_8cpp.html#a009639be1d597ff4be1c841f6285e0b0" title=" " alt="" coords="5,109,59,137"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="89,134,60,130,58,125,93,131"/>
+<area shape="rect" id="Node000006" href="$tst__PairPhoneVfb_8cpp.html#a49b8a90ef1f5f0412485a9313bec3fdd" title=" " alt="" coords="5,161,59,189"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="89,168,60,173,58,169,93,164"/>
+<area shape="rect" id="Node000007" href="$tst__PairPhoneVfb_8cpp.html#a8a9e3fba03cd635b032caa4a5a90a949" title=" " alt="" coords="5,213,59,241"/>
+<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="133,182,60,217,58,213,135,177"/>
+<area shape="rect" id="Node000008" href="$tst__PairPhoneVfb_8cpp.html#aadf87cd7db358d4d718b50221162f367" title=" " alt="" coords="5,265,59,293"/>
+<area shape="poly" id="edge7_Node000002_Node000008" title=" " alt="" coords="157,184,53,267,50,263,154,180"/>
+</map>

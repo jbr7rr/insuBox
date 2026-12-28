@@ -1,0 +1,20 @@
+<map id="hmi_ui::PairPhoneScreen::hidePasskey" name="hmi_ui::PairPhoneScreen::hidePasskey">
+<area shape="rect" id="Node000001" title="Remove the passkey check and return to the countdown. Does nothing if it is not shown." alt="" coords="336,65,517,110"/>
+<area shape="rect" id="Node000002" href="$classhmi__ui_1_1PairPhoneScreen.html#a5a17a30ff237d63da459045967b4e681" title=" " alt="" coords="107,5,288,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="322,62,286,53,285,48,327,60"/>
+<area shape="rect" id="Node000003" href="$classhmi__ui_1_1PairPhoneScreen.html#ab2548aa6d1d14e90978fc8288657fc85" title="Ask the user to compare the passkey. &quot;Reject&quot; is focused, so a stray press cannot accept." alt="" coords="107,147,288,191"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="345,117,264,148,262,144,350,114"/>
+<area shape="rect" id="Node000006" href="$tst__PairPhoneVfb_8cpp.html#a009639be1d597ff4be1c841f6285e0b0" title=" " alt="" coords="5,51,59,79"/>
+<area shape="poly" id="edge9_Node000001_Node000006" title=" " alt="" coords="319,84,59,69,59,64,322,79"/>
+<area shape="rect" id="Node000004" href="$tst__PairPhoneVfb_8cpp.html#aa21711bc2f204f928fa9f1d85358a30d" title=" " alt="" coords="5,103,59,131"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="108,143,60,128,59,123,112,140"/>
+<area shape="rect" id="Node000005" href="$tst__PairPhoneVfb_8cpp.html#acf7f1a466839e15ac68688b5de9339dc" title=" " alt="" coords="5,155,59,183"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="89,171,60,171,58,167,93,167"/>
+<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="145,139,56,82,56,77,150,136"/>
+<area shape="rect" id="Node000007" href="$tst__PairPhoneVfb_8cpp.html#a49b8a90ef1f5f0412485a9313bec3fdd" title=" " alt="" coords="5,207,59,235"/>
+<area shape="poly" id="edge6_Node000003_Node000007" title=" " alt="" coords="108,199,61,215,58,210,112,194"/>
+<area shape="rect" id="Node000008" href="$tst__PairPhoneVfb_8cpp.html#a8a9e3fba03cd635b032caa4a5a90a949" title=" " alt="" coords="5,259,59,287"/>
+<area shape="poly" id="edge7_Node000003_Node000008" title=" " alt="" coords="147,203,58,261,54,256,147,197"/>
+<area shape="rect" id="Node000009" href="$tst__PairPhoneVfb_8cpp.html#aadf87cd7db358d4d718b50221162f367" title=" " alt="" coords="5,311,59,339"/>
+<area shape="poly" id="edge8_Node000003_Node000009" title=" " alt="" coords="164,204,50,313,46,309,160,200"/>
+</map>

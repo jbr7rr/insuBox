@@ -1,8 +1,26 @@
 var searchData=
 [
-  ['value_0',['value',['../classSFloat.html#a56d055145a6366962b233edac4c175b9',1,'SFloat']]],
-  ['viewmode_1',['viewMode',['../classhmi__ui_1_1BasalEditorScreen.html#a26c5efc314cf4af35515f7f58753cbc0',1,'hmi_ui::BasalEditorScreen::viewMode()'],['../classhmi__ui_1_1SafetyLimitsScreen.html#ae801b2f4de944528e3076574de28f9ce',1,'hmi_ui::SafetyLimitsScreen::viewMode()'],['../classhmi__ui_1_1SettingsScreen.html#a08d5e19e4e79b428e619a26316b2e00c',1,'hmi_ui::SettingsScreen::viewMode()'],['../classhmi__ui_1_1TbrScreen.html#ad3f20aea87dc35817f0494a97b162488',1,'hmi_ui::TbrScreen::viewMode()']]],
-  ['virtual_5fbuzzer_5fsdl_5fplay_5fnotes_2',['virtual_buzzer_sdl_play_notes',['../virtual__buzzer__sdl__bottom_8c.html#a5c5aef656b382892c8898593783f9fd5',1,'virtual_buzzer_sdl_play_notes(const int *frequencies, const int *durations_ms, size_t count, float volume):&#160;virtual_buzzer_sdl_bottom.c'],['../virtual__buzzer__sdl__bottom_8h.html#a5c5aef656b382892c8898593783f9fd5',1,'virtual_buzzer_sdl_play_notes(const int *frequencies, const int *durations_ms, size_t count, float volume):&#160;virtual_buzzer_sdl_bottom.c']]],
-  ['virtual_5fbuzzer_5fsdl_5fstop_3',['virtual_buzzer_sdl_stop',['../virtual__buzzer__sdl__bottom_8c.html#a1b3be074b06e1256b6b4b0e00e1ad406',1,'virtual_buzzer_sdl_stop(void):&#160;virtual_buzzer_sdl_bottom.c'],['../virtual__buzzer__sdl__bottom_8h.html#a1b3be074b06e1256b6b4b0e00e1ad406',1,'virtual_buzzer_sdl_stop(void):&#160;virtual_buzzer_sdl_bottom.c']]],
-  ['virtualhmidevice_4',['VirtualHmiDevice',['../classVirtualHmiDevice.html#a44b41826276d67b0a068c43502c4f0e7',1,'VirtualHmiDevice']]]
+  ['unacknowledgedalarmcount_0',['unacknowledgedAlarmCount',['../structHmiState.html#a1620f25cf0037c5cce311c6f8eea1bcf',1,'HmiState']]],
+  ['unitstoalignedsteps_1',['unitsToAlignedSteps',['../classMotor.html#aca73e7b7a03ccb5c3434c1c955883df2',1,'Motor']]],
+  ['unlock_2',['unlock',['../classutils_1_1mutex.html#a7763092594e6af0e686ad2ff179db2f1',1,'utils::mutex']]],
+  ['unpacklut_3',['unpackLUT',['../namespacePosSensorMath.html#a6010f27ba741bc6d24de3a8ace1d7e97',1,'PosSensorMath']]],
+  ['update_4',['update',['../classhmi__ui_1_1MainScreen.html#a149f08584fcc713ecd6b09ed2f021c05',1,'hmi_ui::MainScreen::update()'],['../classhmi__ui_1_1PairPhoneScreen.html#a16276a14984d14c5d04a9ded7a8606a1',1,'hmi_ui::PairPhoneScreen::update()'],['../classhmi__ui_1_1StatusScreen.html#a7362238bc205c048dd4b52242f2b07cb',1,'hmi_ui::StatusScreen::update()']]],
+  ['updateactionbuttons_5',['updateActionButtons',['../classhmi__ui_1_1MainScreen.html#a51a2ddcde7ebbef06472d99f8488bd23',1,'hmi_ui::MainScreen']]],
+  ['updateactivelabels_6',['updateActiveLabels',['../classhmi__ui_1_1TbrScreen.html#a4f4954fc7241ad6c645a511e434fcc0d',1,'hmi_ui::TbrScreen']]],
+  ['updateannunciation_7',['updateAnnunciation',['../structHmiState.html#a2e6c2ed862d01e0c29a578651c22d511',1,'HmiState']]],
+  ['updatedelivery_8',['updateDelivery',['../classhmi__ui_1_1MainScreen.html#a9cf41962cd51e12789d411c36423f699',1,'hmi_ui::MainScreen']]],
+  ['updateeditfooter_9',['updateEditFooter',['../classhmi__ui_1_1BasalEditorScreen.html#a59c41343e4a5ca0be6cf8ce029b4f718',1,'hmi_ui::BasalEditorScreen::updateEditFooter()'],['../classhmi__ui_1_1TbrScreen.html#a07b2f893ff6bd77791888ce8d645bdec',1,'hmi_ui::TbrScreen::updateEditFooter()']]],
+  ['updateglucose_10',['updateGlucose',['../classhmi__ui_1_1MainScreen.html#a7f27c34338095c891ccaf095cecc8a72',1,'hmi_ui::MainScreen']]],
+  ['updateinflightdelivery_11',['updateInFlightDelivery',['../classDeliveryLedger.html#a8092d61c97fc99f23cf47628a9a8c914',1,'DeliveryLedger']]],
+  ['updateiob_12',['updateIob',['../classhmi__ui_1_1MainScreen.html#a66fc6e6c6045ac588ddd519c1684c558',1,'hmi_ui::MainScreen']]],
+  ['updatelimitwarning_13',['updateLimitWarning',['../classhmi__ui_1_1BolusScreen.html#a5b3c2b205e13c18368d009b5b8a6e3bf',1,'hmi_ui::BolusScreen']]],
+  ['updatepower_14',['updatePower',['../classhmi__ui_1_1MainScreen.html#a4e0db5888bbb3289089469695393e0d9',1,'hmi_ui::MainScreen']]],
+  ['updateprimaryzone_15',['updatePrimaryZone',['../classhmi__ui_1_1MainScreen.html#a518aab1e3a3ee9eeed554ae9dbe2d318',1,'hmi_ui::MainScreen']]],
+  ['updaterate_16',['updateRate',['../classhmi__ui_1_1MainScreen.html#aef6f7f71ea561ad09e655177d355ef3b',1,'hmi_ui::MainScreen']]],
+  ['updatesegment_17',['updateSegment',['../classBasalScheduleDraft.html#a32f7721a0d502cfba7bb7e8f00c207a0',1,'BasalScheduleDraft']]],
+  ['updatestate_18',['updateState',['../classhmi__ui_1_1SettingsScreen.html#acc262c1b8e1a4bc85358d0c630f10a9a',1,'hmi_ui::SettingsScreen::updateState()'],['../classhmi__ui_1_1TbrScreen.html#ac1f99b4117ef41ab1e52aa9654bc5ba3',1,'hmi_ui::TbrScreen::updateState()']]],
+  ['updatetelemetry_19',['updateTelemetry',['../classhmi__ui_1_1MainScreen.html#a35fb0f98c3d1edeed52dafcbd856b314',1,'hmi_ui::MainScreen']]],
+  ['uptime_5fms_20',['uptime_ms',['../namespacepump.html#a0ca9b28e21e94ea542bbe539be4d7a25',1,'pump']]],
+  ['uptimeseconds_21',['uptimeSeconds',['../classIClock.html#a16c1ad66ab60db3924e0b4b37f1887b5',1,'IClock::uptimeSeconds()'],['../classSystemClock.html#a9183bec452e05c4a9006f31638665f62',1,'SystemClock::uptimeSeconds()'],['../classFakeClock.html#a56c4416a08f7284d90b7ec71a78b1b92',1,'FakeClock::uptimeSeconds()']]],
+  ['userbtpairingresponse_22',['userBtPairingResponse',['../classHmiService.html#a1be5bc0c3202dd6be5b0660cce13bc99',1,'HmiService::userBtPairingResponse()'],['../classIHmiCallback.html#aa13b957d3a58d46d70ddc664cd8c722b',1,'IHmiCallback::userBtPairingResponse()']]]
 ];

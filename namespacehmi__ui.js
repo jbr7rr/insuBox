@@ -12,6 +12,9 @@ var namespacehmi__ui =
     [ "HoldConfirmScreen", "classhmi__ui_1_1HoldConfirmScreen.html", "classhmi__ui_1_1HoldConfirmScreen" ],
     [ "MainScreenCallbacks", "structhmi__ui_1_1MainScreenCallbacks.html", "structhmi__ui_1_1MainScreenCallbacks" ],
     [ "MainScreen", "classhmi__ui_1_1MainScreen.html", "classhmi__ui_1_1MainScreen" ],
+    [ "PairingText", "structhmi__ui_1_1PairingText.html", "structhmi__ui_1_1PairingText" ],
+    [ "PairPhoneCallbacks", "structhmi__ui_1_1PairPhoneCallbacks.html", "structhmi__ui_1_1PairPhoneCallbacks" ],
+    [ "PairPhoneScreen", "classhmi__ui_1_1PairPhoneScreen.html", "classhmi__ui_1_1PairPhoneScreen" ],
     [ "SafetyLimitsScreenCallbacks", "structhmi__ui_1_1SafetyLimitsScreenCallbacks.html", "structhmi__ui_1_1SafetyLimitsScreenCallbacks" ],
     [ "SafetyLimitsScreen", "classhmi__ui_1_1SafetyLimitsScreen.html", "classhmi__ui_1_1SafetyLimitsScreen" ],
     [ "SettingsScreenCallbacks", "structhmi__ui_1_1SettingsScreenCallbacks.html", "structhmi__ui_1_1SettingsScreenCallbacks" ],
@@ -43,10 +46,14 @@ var namespacehmi__ui =
     [ "fontSm", "namespacehmi__ui.html#a8cc217ec127526540acf588c473f8ef2", null ],
     [ "fontXl", "namespacehmi__ui.html#adb76e5cf040e955ee03e8b4b66f9db99", null ],
     [ "fontXs", "namespacehmi__ui.html#aad5d54eb495beeb42dc69f983d755bd1", null ],
+    [ "formatCountdown", "namespacehmi__ui.html#a53893f5e19cdfc8fee60f3f1c3cd58c3", null ],
+    [ "formatPasskey", "namespacehmi__ui.html#ad673397acbd0df235a4cc03838482313", null ],
+    [ "pairingText", "namespacehmi__ui.html#a7da526a23695fc10904d053f27d80247", null ],
     [ "styleActionButton", "namespacehmi__ui.html#ae3febeff7c5b84bcb54c2f6866f32f08", null ],
     [ "styleFlatMenuButton", "namespacehmi__ui.html#a8473cafdbfefd0551159d240f58d79ce", null ],
     [ "BG_HIGH", "namespacehmi__ui.html#a7e4637763d6417c8283d9aa1c8c1076a", null ],
     [ "BG_LOW", "namespacehmi__ui.html#ab1cbb6ea698c19cfb85c78da505fb8d1", null ],
     [ "DISPLAY_HEIGHT", "namespacehmi__ui.html#a60b53a248dbf0347249918f274a92ed4", null ],
-    [ "DISPLAY_WIDTH", "namespacehmi__ui.html#ae4799c996d5f32488bdc48dde5a35e52", null ]
+    [ "DISPLAY_WIDTH", "namespacehmi__ui.html#ae4799c996d5f32488bdc48dde5a35e52", null ],
+    [ "MAX_PASSKEY", "namespacehmi__ui.html#a5a2e75daa394f558cbb1952b66910018", null ]
 ];

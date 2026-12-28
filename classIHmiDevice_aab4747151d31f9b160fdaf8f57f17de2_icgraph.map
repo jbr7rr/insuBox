@@ -1,0 +1,5 @@
+<map id="IHmiDevice::onBtPairingStateChanged" name="IHmiDevice::onBtPairingStateChanged">
+<area shape="rect" id="Node000001" title="Handle progress of the pairing window or of a pairing attempt." alt="" coords="230,5,443,50"/>
+<area shape="rect" id="Node000002" href="$classMockHmiDevice.html#aebb4bff671a061a2a46dedff6149c429" title=" " alt="" coords="5,5,182,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="211,28,182,30,182,25,217,27"/>
+</map>

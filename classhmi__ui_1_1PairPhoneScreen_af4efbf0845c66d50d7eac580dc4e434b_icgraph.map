@@ -1,0 +1,26 @@
+<map id="hmi_ui::PairPhoneScreen::reset" name="hmi_ui::PairPhoneScreen::reset">
+<area shape="rect" id="Node000001" title="Stop the countdown and clear widget pointers. The widgets are deleted with their parent." alt="" coords="336,181,517,226"/>
+<area shape="rect" id="Node000002" href="$classhmi__ui_1_1PairPhoneScreen.html#a0e1a4226d88281fc55e43cf17bfaf559" title="Build the page inside parent." alt="" coords="107,150,288,195"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="318,190,289,187,288,182,323,188"/>
+<area shape="rect" id="Node000003" href="$tst__PairPhoneVfb_8cpp.html#aa21711bc2f204f928fa9f1d85358a30d" title=" " alt="" coords="5,5,59,33"/>
+<area shape="poly" id="edge9_Node000001_Node000003" title=" " alt="" coords="394,169,347,124,318,101,287,82,226,56,162,39,104,29,60,23,58,19,104,24,163,34,227,51,289,77,321,97,351,120,400,169"/>
+<area shape="rect" id="Node000004" href="$tst__PairPhoneVfb_8cpp.html#acf7f1a466839e15ac68688b5de9339dc" title=" " alt="" coords="5,72,59,100"/>
+<area shape="poly" id="edge10_Node000001_Node000004" title=" " alt="" coords="384,171,340,141,287,115,225,99,161,90,60,87,58,82,162,85,226,93,289,110,343,137,390,170"/>
+<area shape="rect" id="Node000005" href="$tst__PairPhoneVfb_8cpp.html#a79754d5b64ffc996501bb4cda6840828" title=" " alt="" coords="5,152,59,180"/>
+<area shape="poly" id="edge11_Node000001_Node000005" title=" " alt="" coords="373,173,333,155,287,140,237,131,198,128,158,132,107,140,61,155,57,151,106,135,157,127,198,123,238,126,289,135,335,150,378,173"/>
+<area shape="rect" id="Node000006" href="$tst__PairPhoneVfb_8cpp.html#a009639be1d597ff4be1c841f6285e0b0" title=" " alt="" coords="5,204,59,232"/>
+<area shape="poly" id="edge12_Node000001_Node000006" title=" " alt="" coords="320,210,60,219,59,214,321,205"/>
+<area shape="rect" id="Node000007" href="$tst__PairPhoneVfb_8cpp.html#a49b8a90ef1f5f0412485a9313bec3fdd" title=" " alt="" coords="5,256,59,284"/>
+<area shape="poly" id="edge13_Node000001_Node000007" title=" " alt="" coords="320,224,60,268,58,263,321,218"/>
+<area shape="rect" id="Node000008" href="$tst__PairPhoneVfb_8cpp.html#a8a9e3fba03cd635b032caa4a5a90a949" title=" " alt="" coords="5,309,59,337"/>
+<area shape="poly" id="edge14_Node000001_Node000008" title=" " alt="" coords="361,233,289,264,161,300,60,321,58,316,160,294,287,259,366,231"/>
+<area shape="rect" id="Node000009" href="$tst__PairPhoneVfb_8cpp.html#aadf87cd7db358d4d718b50221162f367" title=" " alt="" coords="5,363,59,390"/>
+<area shape="poly" id="edge15_Node000001_Node000009" title=" " alt="" coords="395,235,347,279,289,316,227,341,163,359,60,377,59,371,162,354,225,336,287,311,344,275,391,237"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="158,140,48,36,49,31,163,138"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="137,144,59,102,59,97,142,141"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="89,170,61,169,58,165,93,166"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="98,201,61,213,58,208,101,197"/>
+<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="144,206,59,258,55,254,146,201"/>
+<area shape="poly" id="edge7_Node000002_Node000008" title=" " alt="" coords="162,208,51,311,47,307,159,203"/>
+<area shape="poly" id="edge8_Node000002_Node000009" title=" " alt="" coords="172,209,61,350,48,364,45,361,57,347,168,206"/>
+</map>

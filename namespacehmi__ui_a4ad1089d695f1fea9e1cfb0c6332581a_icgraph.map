@@ -1,17 +1,31 @@
 <map id="hmi_ui::fontGlucose" name="hmi_ui::fontGlucose">
-<area shape="rect" id="Node000001" title="Large glucose digits font." alt="" coords="905,57,1056,85"/>
-<area shape="rect" id="Node000002" href="$classhmi__ui_1_1MainScreen.html#ad984beed484fa1bbd9b88c4cba217f17" title=" " alt="" coords="708,49,857,94"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="887,71,857,74,857,69,892,71"/>
+<area shape="rect" id="Node000001" title="Large glucose digits font." alt="" coords="937,187,1088,214"/>
+<area shape="rect" id="Node000002" href="$classhmi__ui_1_1MainScreen.html#ad984beed484fa1bbd9b88c4cba217f17" title=" " alt="" coords="724,97,873,142"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="957,181,859,145,860,139,962,181"/>
+<area shape="rect" id="Node000009" href="$classhmi__ui_1_1PairPhoneScreen.html#ab2548aa6d1d14e90978fc8288657fc85" title="Ask the user to compare the passkey. &quot;Reject&quot; is focused, so a stray press cannot accept." alt="" coords="708,213,889,258"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="919,216,890,223,889,218,924,215"/>
 <area shape="rect" id="Node000003" href="$classhmi__ui_1_1MainScreen.html#a7f27c34338095c891ccaf095cecc8a72" title=" " alt="" coords="510,49,660,94"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="690,71,660,74,660,69,695,71"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="706,99,661,91,660,85,711,99"/>
 <area shape="rect" id="Node000004" href="$classhmi__ui_1_1MainScreen.html#a518aab1e3a3ee9eeed554ae9dbe2d318" title=" " alt="" coords="304,49,462,94"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="492,71,463,74,463,69,498,71"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="493,72,464,74,462,69,498,70"/>
 <area shape="rect" id="Node000005" href="$classhmi__ui_1_1MainScreen.html#a149f08584fcc713ecd6b09ed2f021c05" title="Refresh all labels, colors, progress bars, plot points, and action buttons from state." alt="" coords="107,49,256,94"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="286,72,256,74,256,69,291,71"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="286,72,257,74,255,69,291,70"/>
 <area shape="rect" id="Node000006" href="$tst__SafetyUxVfb_8cpp.html#aaa4e3602d97d8abf1898a2df7f9ab4ce" title=" " alt="" coords="5,5,59,33"/>
-<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="99,45,59,31,59,26,103,42"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="99,45,60,31,58,26,103,42"/>
 <area shape="rect" id="Node000007" href="$tst__SafetyUxVfb_8cpp.html#a92e043c3a6e61f7d9fe8778c87dad34e" title=" " alt="" coords="5,57,59,85"/>
-<area shape="poly" id="edge6_Node000005_Node000007" title=" " alt="" coords="89,73,60,74,58,69,93,70"/>
+<area shape="poly" id="edge6_Node000005_Node000007" title=" " alt="" coords="89,73,61,73,57,69,93,69"/>
 <area shape="rect" id="Node000008" href="$tst__SafetyUxVfb_8cpp.html#ad3983c076b6bd5b9666de5475bc6cf23" title=" " alt="" coords="5,109,59,137"/>
-<area shape="poly" id="edge7_Node000005_Node000008" title=" " alt="" coords="98,100,60,117,58,111,103,98"/>
+<area shape="poly" id="edge7_Node000005_Node000008" title=" " alt="" coords="99,101,61,116,57,112,102,97"/>
+<area shape="rect" id="Node000010" href="$tst__PairPhoneVfb_8cpp.html#aa21711bc2f204f928fa9f1d85358a30d" title=" " alt="" coords="558,117,612,145"/>
+<area shape="poly" id="edge9_Node000009_Node000010" title=" " alt="" coords="745,205,659,160,612,142,612,137,661,155,750,205"/>
+<area shape="rect" id="Node000011" href="$tst__PairPhoneVfb_8cpp.html#acf7f1a466839e15ac68688b5de9339dc" title=" " alt="" coords="558,169,612,197"/>
+<area shape="poly" id="edge10_Node000009_Node000011" title=" " alt="" coords="690,210,612,192,612,187,695,209"/>
+<area shape="rect" id="Node000012" href="$tst__PairPhoneVfb_8cpp.html#a009639be1d597ff4be1c841f6285e0b0" title=" " alt="" coords="558,221,612,249"/>
+<area shape="poly" id="edge11_Node000009_Node000012" title=" " alt="" coords="689,236,612,238,612,233,695,235"/>
+<area shape="rect" id="Node000013" href="$tst__PairPhoneVfb_8cpp.html#a49b8a90ef1f5f0412485a9313bec3fdd" title=" " alt="" coords="558,273,612,301"/>
+<area shape="poly" id="edge12_Node000009_Node000013" title=" " alt="" coords="695,260,613,283,612,278,690,262"/>
+<area shape="rect" id="Node000014" href="$tst__PairPhoneVfb_8cpp.html#a8a9e3fba03cd635b032caa4a5a90a949" title=" " alt="" coords="558,325,612,353"/>
+<area shape="poly" id="edge13_Node000009_Node000014" title=" " alt="" coords="750,265,661,315,613,333,612,328,659,310,745,266"/>
+<area shape="rect" id="Node000015" href="$tst__PairPhoneVfb_8cpp.html#aadf87cd7db358d4d718b50221162f367" title=" " alt="" coords="558,377,612,405"/>
+<area shape="poly" id="edge14_Node000009_Node000015" title=" " alt="" coords="771,268,722,320,661,367,613,387,612,382,658,362,718,316,766,270"/>
 </map>

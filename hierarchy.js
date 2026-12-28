@@ -27,6 +27,9 @@ var hierarchy =
     [ "hmi_ui::BolusScreen", "classhmi__ui_1_1BolusScreen.html", null ],
     [ "hmi_ui::BolusScreenCallbacks", "structhmi__ui_1_1BolusScreenCallbacks.html", null ],
     [ "BtBluetoothStateChanged", "structBtBluetoothStateChanged.html", null ],
+    [ "BtForgetPhoneRequest", "structBtForgetPhoneRequest.html", null ],
+    [ "BtPairingModeRequest", "structBtPairingModeRequest.html", null ],
+    [ "BtPairingStateChanged", "structBtPairingStateChanged.html", null ],
     [ "BtPassKeyConfirmRequest", "structBtPassKeyConfirmRequest.html", null ],
     [ "BtPassKeyConfirmResponse", "structBtPassKeyConfirmResponse.html", null ],
     [ "Buzzer", "classBuzzer.html", null ],
@@ -40,6 +43,9 @@ var hierarchy =
     [ "PumpService::CommandWorkContainer", "structPumpService_1_1CommandWorkContainer.html", null ],
     [ "BLEComm::CompareBtAddr", "structBLEComm_1_1CompareBtAddr.html", null ],
     [ "Motor::CompletionWork", "structMotor_1_1CompletionWork.html", null ],
+    [ "Controller", null, [
+      [ "pump.PumpController", "classpump_1_1PumpController.html", null ]
+    ] ],
     [ "ControlService", "classControlService.html", null ],
     [ "DeliveryLedger", "classDeliveryLedger.html", null ],
     [ "DeliveryRecord", "structDeliveryRecord.html", null ],
@@ -54,6 +60,7 @@ var hierarchy =
     [ "Drv8428Driver::FaultCallback", "structDrv8428Driver_1_1FaultCallback.html", null ],
     [ "gpio_callback", "structgpio__callback.html", null ],
     [ "gpio_dt_spec", "structgpio__dt__spec.html", null ],
+    [ "phone.HciAdapters", "classphone_1_1HciAdapters.html", null ],
     [ "HmiAudioRequest", "structHmiAudioRequest.html", null ],
     [ "HmiState", "structHmiState.html", null ],
     [ "hmi_ui::HoldConfirmCallbacks", "structhmi__ui_1_1HoldConfirmCallbacks.html", null ],
@@ -130,13 +137,24 @@ var hierarchy =
     [ "MockZephyrGpioPwm", "classMockZephyrGpioPwm.html", null ],
     [ "Motor", "classMotor.html", null ],
     [ "utils::mutex", "classutils_1_1mutex.html", null ],
+    [ "PairingDelegate", null, [
+      [ "phone._Prompt", "classphone_1_1__Prompt.html", null ]
+    ] ],
+    [ "hmi_ui::PairingText", "structhmi__ui_1_1PairingText.html", null ],
+    [ "hmi_ui::PairPhoneCallbacks", "structhmi__ui_1_1PairPhoneCallbacks.html", null ],
+    [ "hmi_ui::PairPhoneScreen", "classhmi__ui_1_1PairPhoneScreen.html", null ],
     [ "HmiService::PassKeyDisplayTask", "structHmiService_1_1PassKeyDisplayTask.html", null ],
     [ "PatientTypeCeilings", "structPatientTypeCeilings.html", null ],
     [ "InsuBoxPowerDevice::PgCallback", "structInsuBoxPowerDevice_1_1PgCallback.html", null ],
+    [ "phone.Phone", "classphone_1_1Phone.html", null ],
     [ "PlungerState", "structPlungerState.html", null ],
     [ "InsuBoxPowerDevice::PollWork", "structInsuBoxPowerDevice_1_1PollWork.html", null ],
     [ "PosSensorReading", "structPosSensorReading.html", null ],
     [ "PrimeRequest", "structPrimeRequest.html", null ],
+    [ "pump.Pump", "classpump_1_1Pump.html", [
+      [ "pump.SerialPump", "classpump_1_1SerialPump.html", null ],
+      [ "pump.VirtualPump", "classpump_1_1VirtualPump.html", null ]
+    ] ],
     [ "PumpAnnunciationStatus", "structPumpAnnunciationStatus.html", null ],
     [ "PumpFaultEvent", "structPumpFaultEvent.html", null ],
     [ "PumpStatus", "structPumpStatus.html", null ],
@@ -193,6 +211,7 @@ var hierarchy =
     [ "hmi_test::VfbEncoderHarness", "classhmi__test_1_1VfbEncoderHarness.html", null ],
     [ "virtual_buzzer_note", "structvirtual__buzzer__note.html", null ],
     [ "virtual_buzzer_state", "structvirtual__buzzer__state.html", null ],
+    [ "phone.VirtualAdapter", "classphone_1_1VirtualAdapter.html", null ],
     [ "hmi_ui::WakeKeyFilter", "classhmi__ui_1_1WakeKeyFilter.html", null ],
     [ "Watchdog", "classWatchdog.html", null ]
 ];

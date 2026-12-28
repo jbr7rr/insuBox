@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['your_20own_20signing_20key_20required_20for_20controlled_20personal_20units_0',['Generating Your Own Signing Key (Required for Controlled / Personal Units)',['../md_doc_2usb__dfu.html#generating-your-own-signing-key-required-for-controlled--personal-units',1,'']]]
+  ['x_0',['x',['../structMagAxisPair.html#a263f3c901850bcf5ebe1014c220c5a27',1,'MagAxisPair']]]
 ];

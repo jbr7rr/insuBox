@@ -1,6 +1,10 @@
 var searchData=
 [
-  ['wake_5ftime_5fus_0',['WAKE_TIME_US',['../classDrv8426eDriver.html#a41ff40218cac497fac5f13626abf34fd',1,'Drv8426eDriver']]],
-  ['warning_5frepeat_5finterval_5fsec_1',['WARNING_REPEAT_INTERVAL_SEC',['../classAlarmAudioManager.html#a5528865f85a6ca21f3e8c656da52e194',1,'AlarmAudioManager']]],
-  ['work_2',['work',['../structHmiService_1_1SimpleTask.html#a37f58da24e1b7db8f0eac13406c253c1',1,'HmiService::SimpleTask::work'],['../structHmiService_1_1PassKeyDisplayTask.html#a109c7e877366bc5e11261c74779294ed',1,'HmiService::PassKeyDisplayTask::work'],['../structHmiService_1_1BolusProgressUpdateTask.html#ade96222c62ef8317418057379b0bd5dd',1,'HmiService::BolusProgressUpdateTask::work'],['../structMotor_1_1SettleWork.html#a3dc0f51377e8e97e7ecc8c53988e449f',1,'Motor::SettleWork::work'],['../structMotor_1_1CompletionWork.html#ab09bda55bec7423256d85e0696e597de',1,'Motor::CompletionWork::work'],['../structPumpService_1_1CommandWorkContainer.html#af1a643c88c60e923bc796bb6998795e4',1,'PumpService::CommandWorkContainer::work'],['../structPumpService_1_1BasalWorkContainer.html#a612b33b6b1b87e709fddd45228fa3fce',1,'PumpService::BasalWorkContainer::work'],['../structInsuBoxPowerDevice_1_1PollWork.html#ac0bccd73a009d8e04c1753501d4e7224',1,'InsuBoxPowerDevice::PollWork::work']]]
+  ['val_0',['val',['../classSFloat.html#ad1c833ccaf824641de99d9c81e494833',1,'SFloat']]],
+  ['vaux_5fsettle_5ftime_5fus_1',['VAUX_SETTLE_TIME_US',['../classDrv8426eDriver.html#a7e1660863be80f239e4983536d6b265b',1,'Drv8426eDriver']]],
+  ['vauxenablepin_2',['vauxEnablePin',['../structDrv8426eConfig.html#a8591f44270e6ad6cf956ed6013ac4d03',1,'Drv8426eConfig']]],
+  ['voltagemv_3',['voltageMv',['../structBatteryStatus.html#ae979097fc63bea52951ef8b41ce8bf5f',1,'BatteryStatus']]],
+  ['volume_4',['volume',['../structvirtual__buzzer__state.html#a0de69bdbaec8e081b383b45a8de1ebbd',1,'virtual_buzzer_state']]],
+  ['volume_5fepsilon_5fu_5',['VOLUME_EPSILON_U',['../classSafetySupervisor.html#a0cd6d519a338ed251ab18b3c56f63ca3',1,'SafetySupervisor']]],
+  ['vrefpwm_6',['vrefPwm',['../structDrv8426eConfig.html#a2cab17855db44335d3a5ca256b1023a6',1,'Drv8426eConfig::vrefPwm'],['../structDrv8428Config.html#a86baacb3e70f06d274435a4cd97ef674',1,'Drv8428Config::vrefPwm']]]
 ];

@@ -114,130 +114,130 @@ $(function(){initNavTree('InsuBoxHmiDevice_8h_source.html','',''); });
 <div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>    <span class="keyword">class </span><a class="code hl_class" href="classhmi__ui_1_1SettingsScreen.html">SettingsScreen</a>;</div>
 <div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>    <span class="keyword">class </span><a class="code hl_class" href="classhmi__ui_1_1StatusScreen.html">StatusScreen</a>;</div>
 <div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>    <span class="keyword">class </span><a class="code hl_class" href="classhmi__ui_1_1TbrScreen.html">TbrScreen</a>;</div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>}</div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span></div>
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span><span class="keyword">class </span>InsuBoxHmiDevice : <span class="keyword">public</span> <a class="code hl_class" href="classIHmiDevice.html">IHmiDevice</a></div>
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>{</div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span><span class="keyword">public</span>:</div>
-<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>    InsuBoxHmiDevice(IHmiCallback &amp;hmiCallback, k_work_q &amp;workQueue);</div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span></div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>    ~InsuBoxHmiDevice() <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span> </div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span><span class="keyword">protected</span>:</div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classIHmiDevice.html#ae48db2570c06903e96e7570903a9b09e">init</a>() <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classIHmiDevice.html#a105efc905a90fb3f8e25966ad036fef8">onUserBtPairingRequest</a>(<span class="keyword">struct</span> bt_conn *conn, uint32_t passkey) <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classIHmiDevice.html#a35418f609b548ab859024be1043b79cd">onBtBluetoothStateChanged</a>(<span class="keyword">struct</span> bt_conn *conn, <a class="code hl_enumeration" href="BLEComm_8h.html#aa971fd9e627491cdc6e9026e0afbd2ec">BtState</a> state) <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classIHmiDevice.html#af1da6385c51b0a74b0601585c89df59a">onBolusProgressUpdate</a>(BolusProgressUpdate &amp;update) <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classIHmiDevice.html#a38023432417d5ccd8cad2ccf86bb6f3d">onStateUpdated</a>(<span class="keyword">const</span> HmiState &amp;state) <span class="keyword">override</span>;</div>
-<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span> </div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span><span class="keyword">private</span>:</div>
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>    <span class="keyword">enum class</span> ActiveOverlayKind : uint8_t</div>
-<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>    {</div>
-<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>        <a class="code hl_enumvalue" href="HmiState_8h.html#a72d7a0980ec2cb8dd32844a52a7fabaeab50339a10e1de285ac99d4c3990b8693">NONE</a> = 0U,</div>
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>        <a class="code hl_enumvalue" href="DeliveryLedger_8h.html#a86e2dcc9f719cd1f254ea424b4c7a4bca9de6d0a670ae5a0dee31a6318aa00e8d">ALARM</a>,</div>
-<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>        REJECTION,</div>
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>        CANCELED_BOLUS,</div>
-<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>        STOP_CONFIRM</div>
-<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>    };</div>
-<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span> </div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>    <span class="keyword">enum class</span> PendingConfirmKind : uint8_t</div>
-<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>    {</div>
-<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>        <a class="code hl_enumvalue" href="HmiState_8h.html#a72d7a0980ec2cb8dd32844a52a7fabaeab50339a10e1de285ac99d4c3990b8693">NONE</a> = 0U,</div>
-<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>        <a class="code hl_enumvalue" href="SafetyTypes_8h.html#ad2f153c5045815d65de86d78378488b4aaae0d6e6de59c9db30421746bbd87831">BOLUS</a>,</div>
-<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>        <a class="code hl_enumvalue" href="DeliveryLedger_8h.html#a86e2dcc9f719cd1f254ea424b4c7a4bcaef327881c320b3ce3a61b1a3b83ca16c">PRIME</a>,</div>
-<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>        STORAGE_RESET,</div>
-<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>        OCCLUSION_CLEAR,</div>
-<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>        HARDWARE_CLEAR,</div>
-<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>        SAFETY_LIMITS</div>
-<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>    };</div>
-<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span> </div>
-<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>    <span class="keyword">struct </span>DisplayUpdateTask</div>
-<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>    {</div>
-<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>        InsuBoxHmiDevice *device;</div>
-<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>        <span class="keyword">struct </span>k_work_delayable work;</div>
-<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>    };</div>
-<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>    DisplayUpdateTask mDisplayUpdateTask;</div>
-<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span> </div>
-<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>    <span class="keyword">struct </span>PairingScreenEntry</div>
-<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>    {</div>
-<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>        InsuBoxHmiDevice *device;</div>
-<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>        bt_conn *conn = <span class="keyword">nullptr</span>;</div>
-<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>        lv_obj_t *screen = <span class="keyword">nullptr</span>;</div>
-<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>    };</div>
-<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>    PairingScreenEntry mPairingScreens[CONFIG_IB_BT_MAX_CLIENT_CONNECTIONS];</div>
-<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>    <span class="keywordtype">bool</span> mDisplayOn = <span class="keyword">true</span>;</div>
-<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>    <span class="keywordtype">bool</span> mOnMainScreen = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>    HmiState mState{};</div>
-<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span> </div>
-<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>    ActiveOverlayKind mActiveOverlayKind{ActiveOverlayKind::NONE};</div>
-<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>    PendingConfirmKind mPendingConfirmKind{PendingConfirmKind::NONE};</div>
-<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>    <a class="code hl_enumeration" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a> mActiveAlarmType{<a class="code hl_enumvalue" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6a377c371c05f6fc96166bf0570140877c">AnnunciationType::SYSTEM_ISSUE</a>};</div>
-<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>    uint8_t mActiveAlarmPriority{0U};</div>
-<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>    uint32_t mLastHandledRejectionSeq{0U};</div>
-<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>    uint32_t mLastHandledCanceledBolusSeq{0U};</div>
-<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>    <span class="keywordtype">float</span> mPendingBolusUnits{0.0f};</div>
-<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>    SafetyLimits mPendingSafetyLimits{};</div>
-<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>    SafetyLimits mPendingSafetyLimitsBaseline{};</div>
-<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>    std::array&lt;AnnunciationType, HmiState::MAX_ACTIVE_ANNUNCIATIONS&gt; mMenuAlarmTypes{};</div>
-<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span> </div>
-<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>    IHmiCallback &amp;mHmiCallback;</div>
-<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>    k_work_q &amp;mWorkQueue;</div>
-<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>    hmi_ui::MainScreen &amp;mMainScreen;</div>
-<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>    hmi_ui::BolusScreen &amp;mBolusScreen;</div>
-<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>    hmi_ui::HoldConfirmScreen &amp;mHoldConfirmScreen;</div>
-<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>    hmi_ui::AlarmOverlay &amp;mAlarmOverlay;</div>
-<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>    hmi_ui::TbrScreen &amp;mTbrScreen;</div>
-<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>    hmi_ui::BasalEditorScreen &amp;mBasalEditorScreen;</div>
-<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>    hmi_ui::SafetyLimitsScreen &amp;mSafetyLimitsScreen;</div>
-<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>    hmi_ui::StatusScreen &amp;mStatusScreen;</div>
-<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>    hmi_ui::SettingsScreen &amp;mSettingsScreen;</div>
-<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span> </div>
-<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>    <span class="keyword">const</span> <span class="keyword">struct </span>device *mDisplayDevice;</div>
-<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>    <span class="keyword">const</span> <span class="keyword">struct </span>device *mKeypadDevice;</div>
-<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>    lv_indev_t *mInputDevice = <span class="keyword">nullptr</span>;</div>
-<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>    lv_indev_read_cb_t mOrigInputReadCb = <span class="keyword">nullptr</span>;</div>
-<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span> </div>
-<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>    <span class="keywordtype">void</span> clearActiveScreen();</div>
-<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>    <span class="keywordtype">void</span> showMainScreen();</div>
-<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>    <span class="keywordtype">void</span> showBolusScreen();</div>
-<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>    <span class="keywordtype">void</span> showBolusConfirmScreen();</div>
-<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>    <span class="keywordtype">void</span> showPrimeConfirmScreen();</div>
-<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>    <span class="keywordtype">void</span> showStorageResetConfirmScreen();</div>
-<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>    <span class="keywordtype">void</span> showOcclusionClearConfirmScreen();</div>
-<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>    <span class="keywordtype">void</span> showHardwareClearConfirmScreen();</div>
-<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>    <span class="keywordtype">void</span> showMenu();</div>
-<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>    <span class="keywordtype">void</span> showTherapyMenu();</div>
-<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>    <span class="keywordtype">void</span> showTbrScreen();</div>
-<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>    <span class="keywordtype">void</span> showBasalEditorScreen();</div>
-<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>    <span class="keywordtype">void</span> showSafetyLimitsScreen();</div>
-<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span>    <span class="keywordtype">void</span> showSafetyLimitsHoldConfirmScreen(<span class="keyword">const</span> SafetyLimits &amp;limits);</div>
-<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span>    <span class="keywordtype">void</span> showStatusScreen();</div>
-<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span>    <span class="keywordtype">void</span> showSettingsScreen();</div>
-<div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span>    <span class="keywordtype">void</span> showReservoirChangeMenu();</div>
-<div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span>    <span class="keywordtype">void</span> showAlarmsRecoveryMenu();</div>
-<div class="line"><a id="l00137" name="l00137"></a><span class="lineno">  137</span>    <span class="keywordtype">void</span> refreshNotifications();</div>
-<div class="line"><a id="l00138" name="l00138"></a><span class="lineno">  138</span>    <span class="keywordtype">void</span> prepareModalTakeover();</div>
-<div class="line"><a id="l00139" name="l00139"></a><span class="lineno">  139</span>    <span class="keywordtype">void</span> showAlarmOverlay(<span class="keyword">const</span> AlarmMetadata &amp;alarm, uint8_t unackCount);</div>
-<div class="line"><a id="l00140" name="l00140"></a><span class="lineno">  140</span>    <span class="keywordtype">void</span> showCanceledBolusOverlay(<span class="keyword">const</span> CanceledBolusSummary &amp;summary);</div>
-<div class="line"><a id="l00141" name="l00141"></a><span class="lineno">  141</span>    <span class="keywordtype">void</span> showRejectionOverlay(<span class="keyword">const</span> SafetyRejectionEvent &amp;rejection);</div>
-<div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span>    <span class="keywordtype">void</span> showStopConfirmOverlay();</div>
-<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span>    lv_obj_t *createMenuPage(<span class="keyword">const</span> <span class="keywordtype">char</span> *title, lv_event_cb_t backCb);</div>
-<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>    lv_obj_t *addMenuItem(lv_obj_t *list, <span class="keyword">const</span> <span class="keywordtype">char</span> *text, lv_event_cb_t clickCb, <span class="keywordtype">bool</span> hasSubmenu = <span class="keyword">false</span>,</div>
-<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span>                          <span class="keywordtype">void</span> *userData = <span class="keyword">nullptr</span>);</div>
-<div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span> </div>
-<div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span>    PairingScreenEntry *storePairingScreen(bt_conn *conn, lv_obj_t *screen);</div>
-<div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span>    <span class="keywordtype">void</span> removePairingScreen(bt_conn *conn);</div>
-<div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span>    <span class="keywordtype">void</span> displayUpdateTask();</div>
-<div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span>    <span class="keywordtype">void</span> setDisplayPower(<span class="keywordtype">bool</span> on);</div>
-<div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span>    <span class="keywordtype">void</span> setBacklight(<span class="keywordtype">bool</span> on);</div>
-<div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span>    <span class="keywordtype">void</span> handleInputRead(lv_indev_t *indev, lv_indev_data_t *data);</div>
-<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span> </div>
-<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span>    <span class="keyword">static</span> hmi_ui::MainScreen &amp;createMainScreenInstance();</div>
-<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span>    <span class="keyword">static</span> hmi_ui::BolusScreen &amp;createBolusScreenInstance();</div>
-<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>    <span class="keyword">static</span> hmi_ui::HoldConfirmScreen &amp;createHoldConfirmScreenInstance();</div>
-<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span>    <span class="keyword">static</span> hmi_ui::AlarmOverlay &amp;createAlarmOverlayInstance();</div>
-<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span>    <span class="keyword">static</span> hmi_ui::TbrScreen &amp;createTbrScreenInstance();</div>
-<div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span>    <span class="keyword">static</span> hmi_ui::BasalEditorScreen &amp;createBasalEditorScreenInstance();</div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>    <span class="keyword">class </span><a class="code hl_class" href="classhmi__ui_1_1PairPhoneScreen.html">PairPhoneScreen</a>;</div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>}</div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span></div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span><span class="keyword">class </span>InsuBoxHmiDevice : <span class="keyword">public</span> <a class="code hl_class" href="classIHmiDevice.html">IHmiDevice</a></div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>{</div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span><span class="keyword">public</span>:</div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>    InsuBoxHmiDevice(IHmiCallback &amp;hmiCallback, k_work_q &amp;workQueue);</div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span></div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>    ~InsuBoxHmiDevice() <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span> </div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span><span class="keyword">protected</span>:</div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classIHmiDevice.html#ae48db2570c06903e96e7570903a9b09e">init</a>() <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classIHmiDevice.html#a105efc905a90fb3f8e25966ad036fef8">onUserBtPairingRequest</a>(<span class="keyword">struct</span> bt_conn *conn, uint32_t passkey) <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classIHmiDevice.html#a35418f609b548ab859024be1043b79cd">onBtBluetoothStateChanged</a>(<span class="keyword">struct</span> bt_conn *conn, <a class="code hl_enumeration" href="BLEComm_8h.html#aa971fd9e627491cdc6e9026e0afbd2ec">BtState</a> state) <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classIHmiDevice.html#aab4747151d31f9b160fdaf8f57f17de2">onBtPairingStateChanged</a>(<span class="keyword">const</span> BtPairingStateChanged &amp;pairing) <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classIHmiDevice.html#af1da6385c51b0a74b0601585c89df59a">onBolusProgressUpdate</a>(BolusProgressUpdate &amp;update) <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classIHmiDevice.html#a38023432417d5ccd8cad2ccf86bb6f3d">onStateUpdated</a>(<span class="keyword">const</span> HmiState &amp;state) <span class="keyword">override</span>;</div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span> </div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span><span class="keyword">private</span>:</div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>    <span class="keyword">enum class</span> ActiveOverlayKind : uint8_t</div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>    {</div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>        <a class="code hl_enumvalue" href="HmiState_8h.html#a72d7a0980ec2cb8dd32844a52a7fabaeab50339a10e1de285ac99d4c3990b8693">NONE</a> = 0U,</div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>        <a class="code hl_enumvalue" href="DeliveryLedger_8h.html#a86e2dcc9f719cd1f254ea424b4c7a4bca9de6d0a670ae5a0dee31a6318aa00e8d">ALARM</a>,</div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>        REJECTION,</div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>        CANCELED_BOLUS,</div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>        STOP_CONFIRM</div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>    };</div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span> </div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>    <span class="keyword">enum class</span> PendingConfirmKind : uint8_t</div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>    {</div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>        <a class="code hl_enumvalue" href="HmiState_8h.html#a72d7a0980ec2cb8dd32844a52a7fabaeab50339a10e1de285ac99d4c3990b8693">NONE</a> = 0U,</div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>        <a class="code hl_enumvalue" href="SafetyTypes_8h.html#ad2f153c5045815d65de86d78378488b4aaae0d6e6de59c9db30421746bbd87831">BOLUS</a>,</div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>        <a class="code hl_enumvalue" href="DeliveryLedger_8h.html#a86e2dcc9f719cd1f254ea424b4c7a4bcaef327881c320b3ce3a61b1a3b83ca16c">PRIME</a>,</div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>        STORAGE_RESET,</div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>        OCCLUSION_CLEAR,</div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>        HARDWARE_CLEAR,</div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>        SAFETY_LIMITS</div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>    };</div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span> </div>
+<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>    <span class="keyword">struct </span>DisplayUpdateTask</div>
+<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>    {</div>
+<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>        InsuBoxHmiDevice *device;</div>
+<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>        <span class="keyword">struct </span>k_work_delayable work;</div>
+<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>    };</div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>    DisplayUpdateTask mDisplayUpdateTask;</div>
+<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span> </div>
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>    bt_conn *mPairingConn{<span class="keyword">nullptr</span>}; </div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>    <span class="keywordtype">bool</span> mDisplayOn = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>    <span class="keywordtype">bool</span> mOnMainScreen = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>    HmiState mState{};</div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span> </div>
+<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>    ActiveOverlayKind mActiveOverlayKind{ActiveOverlayKind::NONE};</div>
+<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>    PendingConfirmKind mPendingConfirmKind{PendingConfirmKind::NONE};</div>
+<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>    <a class="code hl_enumeration" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a> mActiveAlarmType{<a class="code hl_enumvalue" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6a377c371c05f6fc96166bf0570140877c">AnnunciationType::SYSTEM_ISSUE</a>};</div>
+<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>    uint8_t mActiveAlarmPriority{0U};</div>
+<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>    uint32_t mLastHandledRejectionSeq{0U};</div>
+<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>    uint32_t mLastHandledCanceledBolusSeq{0U};</div>
+<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>    <span class="keywordtype">float</span> mPendingBolusUnits{0.0f};</div>
+<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>    SafetyLimits mPendingSafetyLimits{};</div>
+<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>    SafetyLimits mPendingSafetyLimitsBaseline{};</div>
+<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>    std::array&lt;AnnunciationType, HmiState::MAX_ACTIVE_ANNUNCIATIONS&gt; mMenuAlarmTypes{};</div>
+<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span> </div>
+<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>    IHmiCallback &amp;mHmiCallback;</div>
+<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>    k_work_q &amp;mWorkQueue;</div>
+<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>    hmi_ui::MainScreen &amp;mMainScreen;</div>
+<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>    hmi_ui::BolusScreen &amp;mBolusScreen;</div>
+<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>    hmi_ui::HoldConfirmScreen &amp;mHoldConfirmScreen;</div>
+<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>    hmi_ui::AlarmOverlay &amp;mAlarmOverlay;</div>
+<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>    hmi_ui::TbrScreen &amp;mTbrScreen;</div>
+<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>    hmi_ui::BasalEditorScreen &amp;mBasalEditorScreen;</div>
+<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>    hmi_ui::SafetyLimitsScreen &amp;mSafetyLimitsScreen;</div>
+<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>    hmi_ui::StatusScreen &amp;mStatusScreen;</div>
+<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>    hmi_ui::SettingsScreen &amp;mSettingsScreen;</div>
+<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>    hmi_ui::PairPhoneScreen &amp;mPairPhoneScreen;</div>
+<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span> </div>
+<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>    <span class="keyword">const</span> <span class="keyword">struct </span>device *mDisplayDevice;</div>
+<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>    <span class="keyword">const</span> <span class="keyword">struct </span>device *mKeypadDevice;</div>
+<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>    lv_indev_t *mInputDevice = <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>    lv_indev_read_cb_t mOrigInputReadCb = <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span> </div>
+<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>    <span class="keywordtype">void</span> clearActiveScreen();</div>
+<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>    <span class="keywordtype">void</span> showMainScreen();</div>
+<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>    <span class="keywordtype">void</span> showBolusScreen();</div>
+<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>    <span class="keywordtype">void</span> showBolusConfirmScreen();</div>
+<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>    <span class="keywordtype">void</span> showPrimeConfirmScreen();</div>
+<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>    <span class="keywordtype">void</span> showStorageResetConfirmScreen();</div>
+<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>    <span class="keywordtype">void</span> showOcclusionClearConfirmScreen();</div>
+<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>    <span class="keywordtype">void</span> showHardwareClearConfirmScreen();</div>
+<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>    <span class="keywordtype">void</span> showMenu();</div>
+<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>    <span class="keywordtype">void</span> showTherapyMenu();</div>
+<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>    <span class="keywordtype">void</span> showTbrScreen();</div>
+<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>    <span class="keywordtype">void</span> showBasalEditorScreen();</div>
+<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>    <span class="keywordtype">void</span> showSafetyLimitsScreen();</div>
+<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>    <span class="keywordtype">void</span> showSafetyLimitsHoldConfirmScreen(<span class="keyword">const</span> SafetyLimits &amp;limits);</div>
+<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>    <span class="keywordtype">void</span> showStatusScreen();</div>
+<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>    <span class="keywordtype">void</span> showSettingsScreen();</div>
+<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span>    <span class="keywordtype">void</span> showReservoirChangeMenu();</div>
+<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span>    <span class="keywordtype">void</span> showAlarmsRecoveryMenu();</div>
+<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span>    <span class="keywordtype">void</span> showPairPhoneScreen();</div>
+<div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span>    <span class="keywordtype">void</span> leavePairPhoneScreen();</div>
+<div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span>    <span class="keywordtype">void</span> refreshNotifications();</div>
+<div class="line"><a id="l00137" name="l00137"></a><span class="lineno">  137</span>    <span class="keywordtype">void</span> prepareModalTakeover();</div>
+<div class="line"><a id="l00138" name="l00138"></a><span class="lineno">  138</span>    <span class="keywordtype">void</span> showAlarmOverlay(<span class="keyword">const</span> AlarmMetadata &amp;alarm, uint8_t unackCount);</div>
+<div class="line"><a id="l00139" name="l00139"></a><span class="lineno">  139</span>    <span class="keywordtype">void</span> showCanceledBolusOverlay(<span class="keyword">const</span> CanceledBolusSummary &amp;summary);</div>
+<div class="line"><a id="l00140" name="l00140"></a><span class="lineno">  140</span>    <span class="keywordtype">void</span> showRejectionOverlay(<span class="keyword">const</span> SafetyRejectionEvent &amp;rejection);</div>
+<div class="line"><a id="l00141" name="l00141"></a><span class="lineno">  141</span>    <span class="keywordtype">void</span> showStopConfirmOverlay();</div>
+<div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span>    lv_obj_t *createMenuPage(<span class="keyword">const</span> <span class="keywordtype">char</span> *title, lv_event_cb_t backCb);</div>
+<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span>    lv_obj_t *addMenuItem(lv_obj_t *list, <span class="keyword">const</span> <span class="keywordtype">char</span> *text, lv_event_cb_t clickCb, <span class="keywordtype">bool</span> hasSubmenu = <span class="keyword">false</span>,</div>
+<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>                          <span class="keywordtype">void</span> *userData = <span class="keyword">nullptr</span>);</div>
+<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span> </div>
+<div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span>    <span class="keywordtype">void</span> answerPairingRequest(<span class="keywordtype">bool</span> accept);</div>
+<div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span>    <span class="keywordtype">void</span> dropPairingRequest(<span class="keyword">const</span> bt_conn *conn);</div>
+<div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span>    <span class="keywordtype">void</span> displayUpdateTask();</div>
+<div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span>    <span class="keywordtype">void</span> setDisplayPower(<span class="keywordtype">bool</span> on);</div>
+<div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span>    <span class="keywordtype">void</span> setBacklight(<span class="keywordtype">bool</span> on);</div>
+<div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span>    <span class="keywordtype">void</span> handleInputRead(lv_indev_t *indev, lv_indev_data_t *data);</div>
+<div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span> </div>
+<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span>    <span class="keyword">static</span> hmi_ui::MainScreen &amp;createMainScreenInstance();</div>
+<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span>    <span class="keyword">static</span> hmi_ui::BolusScreen &amp;createBolusScreenInstance();</div>
+<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span>    <span class="keyword">static</span> hmi_ui::HoldConfirmScreen &amp;createHoldConfirmScreenInstance();</div>
+<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>    <span class="keyword">static</span> hmi_ui::AlarmOverlay &amp;createAlarmOverlayInstance();</div>
+<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span>    <span class="keyword">static</span> hmi_ui::TbrScreen &amp;createTbrScreenInstance();</div>
+<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span>    <span class="keyword">static</span> hmi_ui::BasalEditorScreen &amp;createBasalEditorScreenInstance();</div>
+<div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span>    <span class="keyword">static</span> hmi_ui::PairPhoneScreen &amp;createPairPhoneScreenInstance();</div>
 <div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span>    <span class="keyword">static</span> hmi_ui::SafetyLimitsScreen &amp;createSafetyLimitsScreenInstance();</div>
 <div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span>    <span class="keyword">static</span> hmi_ui::StatusScreen &amp;createStatusScreenInstance();</div>
 <div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span>    <span class="keyword">static</span> hmi_ui::SettingsScreen &amp;createSettingsScreenInstance();</div>
@@ -245,7 +245,7 @@ $(function(){initNavTree('InsuBoxHmiDevice_8h_source.html','',''); });
 <div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span> </div>
 <div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span><span class="preprocessor">#endif </span><span class="comment">// CONFIG_IB_HMI_INSUBOX</span></div>
 <div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span><span class="preprocessor">#endif </span><span class="comment">// INSUBOX_HMI_DEVICE_H</span></div>
-<div class="ttc" id="aBLEComm_8h_html_aa971fd9e627491cdc6e9026e0afbd2ec"><div class="ttname"><a href="BLEComm_8h.html#aa971fd9e627491cdc6e9026e0afbd2ec">BtState</a></div><div class="ttdeci">BtState</div><div class="ttdef"><b>Definition</b> BLEComm.h:15</div></div>
+<div class="ttc" id="aBLEComm_8h_html_aa971fd9e627491cdc6e9026e0afbd2ec"><div class="ttname"><a href="BLEComm_8h.html#aa971fd9e627491cdc6e9026e0afbd2ec">BtState</a></div><div class="ttdeci">BtState</div><div class="ttdef"><b>Definition</b> BLEComm.h:17</div></div>
 <div class="ttc" id="aDeliveryLedger_8h_html_a86e2dcc9f719cd1f254ea424b4c7a4bca9de6d0a670ae5a0dee31a6318aa00e8d"><div class="ttname"><a href="DeliveryLedger_8h.html#a86e2dcc9f719cd1f254ea424b4c7a4bca9de6d0a670ae5a0dee31a6318aa00e8d">LedgerEventType::ALARM</a></div><div class="ttdeci">@ ALARM</div><div class="ttdef"><b>Definition</b> DeliveryLedger.h:18</div></div>
 <div class="ttc" id="aDeliveryLedger_8h_html_a86e2dcc9f719cd1f254ea424b4c7a4bcaef327881c320b3ce3a61b1a3b83ca16c"><div class="ttname"><a href="DeliveryLedger_8h.html#a86e2dcc9f719cd1f254ea424b4c7a4bcaef327881c320b3ce3a61b1a3b83ca16c">LedgerEventType::PRIME</a></div><div class="ttdeci">@ PRIME</div><div class="ttdef"><b>Definition</b> DeliveryLedger.h:16</div></div>
 <div class="ttc" id="aHmiService_8h_html"><div class="ttname"><a href="HmiService_8h.html">HmiService.h</a></div></div>
@@ -254,10 +254,11 @@ $(function(){initNavTree('InsuBoxHmiDevice_8h_source.html','',''); });
 <div class="ttc" id="aIdsEnums_8h_html_a087c597e7803bb4bec3d80631c2a3bd6"><div class="ttname"><a href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a></div><div class="ttdeci">AnnunciationType</div><div class="ttdef"><b>Definition</b> IdsEnums.h:39</div></div>
 <div class="ttc" id="aIdsEnums_8h_html_a087c597e7803bb4bec3d80631c2a3bd6a377c371c05f6fc96166bf0570140877c"><div class="ttname"><a href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6a377c371c05f6fc96166bf0570140877c">AnnunciationType::SYSTEM_ISSUE</a></div><div class="ttdeci">@ SYSTEM_ISSUE</div><div class="ttdef"><b>Definition</b> IdsEnums.h:40</div></div>
 <div class="ttc" id="aSafetyTypes_8h_html_ad2f153c5045815d65de86d78378488b4aaae0d6e6de59c9db30421746bbd87831"><div class="ttname"><a href="SafetyTypes_8h.html#ad2f153c5045815d65de86d78378488b4aaae0d6e6de59c9db30421746bbd87831">DeliveryKind::BOLUS</a></div><div class="ttdeci">@ BOLUS</div><div class="ttdef"><b>Definition</b> SafetyTypes.h:40</div></div>
-<div class="ttc" id="aclassIHmiDevice_html"><div class="ttname"><a href="classIHmiDevice.html">IHmiDevice</a></div><div class="ttdef"><b>Definition</b> IHmiDevice.h:138</div></div>
+<div class="ttc" id="aclassIHmiDevice_html"><div class="ttname"><a href="classIHmiDevice.html">IHmiDevice</a></div><div class="ttdef"><b>Definition</b> IHmiDevice.h:145</div></div>
 <div class="ttc" id="aclassIHmiDevice_html_a105efc905a90fb3f8e25966ad036fef8"><div class="ttname"><a href="classIHmiDevice.html#a105efc905a90fb3f8e25966ad036fef8">IHmiDevice::onUserBtPairingRequest</a></div><div class="ttdeci">virtual void onUserBtPairingRequest(struct bt_conn *conn, uint32_t passkey)=0</div><div class="ttdoc">Handle the pairing request from the BLE stack.</div></div>
 <div class="ttc" id="aclassIHmiDevice_html_a35418f609b548ab859024be1043b79cd"><div class="ttname"><a href="classIHmiDevice.html#a35418f609b548ab859024be1043b79cd">IHmiDevice::onBtBluetoothStateChanged</a></div><div class="ttdeci">virtual void onBtBluetoothStateChanged(struct bt_conn *conn, BtState state)=0</div><div class="ttdoc">Handle changes in Bluetooth state.</div></div>
 <div class="ttc" id="aclassIHmiDevice_html_a38023432417d5ccd8cad2ccf86bb6f3d"><div class="ttname"><a href="classIHmiDevice.html#a38023432417d5ccd8cad2ccf86bb6f3d">IHmiDevice::onStateUpdated</a></div><div class="ttdeci">virtual void onStateUpdated(const HmiState &amp;state)=0</div><div class="ttdoc">Handle a refreshed HMI view-model state snapshot.</div></div>
+<div class="ttc" id="aclassIHmiDevice_html_aab4747151d31f9b160fdaf8f57f17de2"><div class="ttname"><a href="classIHmiDevice.html#aab4747151d31f9b160fdaf8f57f17de2">IHmiDevice::onBtPairingStateChanged</a></div><div class="ttdeci">virtual void onBtPairingStateChanged(const BtPairingStateChanged &amp;pairing)=0</div><div class="ttdoc">Handle progress of the pairing window or of a pairing attempt.</div></div>
 <div class="ttc" id="aclassIHmiDevice_html_ae48db2570c06903e96e7570903a9b09e"><div class="ttname"><a href="classIHmiDevice.html#ae48db2570c06903e96e7570903a9b09e">IHmiDevice::init</a></div><div class="ttdeci">virtual void init()=0</div><div class="ttdoc">Initialize the HMI display and input hardware.</div></div>
 <div class="ttc" id="aclassIHmiDevice_html_af1da6385c51b0a74b0601585c89df59a"><div class="ttname"><a href="classIHmiDevice.html#af1da6385c51b0a74b0601585c89df59a">IHmiDevice::onBolusProgressUpdate</a></div><div class="ttdeci">virtual void onBolusProgressUpdate(BolusProgressUpdate &amp;update)=0</div><div class="ttdoc">Handle updates to the bolus progress.</div></div>
 <div class="ttc" id="aclasshmi__ui_1_1AlarmOverlay_html"><div class="ttname"><a href="classhmi__ui_1_1AlarmOverlay.html">hmi_ui::AlarmOverlay</a></div><div class="ttdoc">Full-width 284 x 76 px modal overlay for priority alarms, safety rejections, and partial-cancel summa...</div><div class="ttdef"><b>Definition</b> AlarmOverlay.h:38</div></div>
@@ -265,6 +266,7 @@ $(function(){initNavTree('InsuBoxHmiDevice_8h_source.html','',''); });
 <div class="ttc" id="aclasshmi__ui_1_1BolusScreen_html"><div class="ttname"><a href="classhmi__ui_1_1BolusScreen.html">hmi_ui::BolusScreen</a></div><div class="ttdoc">Safety-capped bolus dose entry screen (284 x 76 px, 0.05 U step, no rollover).</div><div class="ttdef"><b>Definition</b> BolusScreen.h:24</div></div>
 <div class="ttc" id="aclasshmi__ui_1_1HoldConfirmScreen_html"><div class="ttname"><a href="classhmi__ui_1_1HoldConfirmScreen.html">hmi_ui::HoldConfirmScreen</a></div><div class="ttdoc">Reusable 1.5 s ENTER hold-to-confirm screen with live fill bar (284 x 76 px).</div><div class="ttdef"><b>Definition</b> HoldConfirmScreen.h:51</div></div>
 <div class="ttc" id="aclasshmi__ui_1_1MainScreen_html"><div class="ttname"><a href="classhmi__ui_1_1MainScreen.html">hmi_ui::MainScreen</a></div><div class="ttdoc">Main 284 x 76 px home screen showing telemetry, CGM glucose/plot (when paired), pump status,...</div><div class="ttdef"><b>Definition</b> MainScreen.h:24</div></div>
+<div class="ttc" id="aclasshmi__ui_1_1PairPhoneScreen_html"><div class="ttname"><a href="classhmi__ui_1_1PairPhoneScreen.html">hmi_ui::PairPhoneScreen</a></div><div class="ttdoc">&quot;Pair phone&quot; page: countdown of the pairing window, passkey check and result (284 x 76 px).</div><div class="ttdef"><b>Definition</b> PairPhoneScreen.h:28</div></div>
 <div class="ttc" id="aclasshmi__ui_1_1SafetyLimitsScreen_html"><div class="ttname"><a href="classhmi__ui_1_1SafetyLimitsScreen.html">hmi_ui::SafetyLimitsScreen</a></div><div class="ttdoc">Patient-type and therapy safety limits editor screen (284 x 76 px).</div><div class="ttdef"><b>Definition</b> SafetyLimitsScreen.h:31</div></div>
 <div class="ttc" id="aclasshmi__ui_1_1SettingsScreen_html"><div class="ttname"><a href="classhmi__ui_1_1SettingsScreen.html">hmi_ui::SettingsScreen</a></div><div class="ttdoc">Device settings screen (284 x 76 px): Date &amp; Time fallback, USB Update Mode, Chimes,...</div><div class="ttdef"><b>Definition</b> SettingsScreen.h:28</div></div>
 <div class="ttc" id="aclasshmi__ui_1_1StatusScreen_html"><div class="ttname"><a href="classhmi__ui_1_1StatusScreen.html">hmi_ui::StatusScreen</a></div><div class="ttdoc">Read-only pump status and therapy summary screen (284 x 76 px).</div><div class="ttdef"><b>Definition</b> StatusScreen.h:25</div></div>

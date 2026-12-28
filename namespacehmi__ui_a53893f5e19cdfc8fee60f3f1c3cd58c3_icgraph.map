@@ -1,0 +1,13 @@
+<map id="hmi_ui::formatCountdown" name="hmi_ui::formatCountdown">
+<area shape="rect" id="Node000001" title="Format the time left in the pairing window as minutes and seconds." alt="" coords="565,63,756,90"/>
+<area shape="rect" id="Node000002" href="$classhmi__ui_1_1PairPhoneScreen.html#ad5427551a4b22d52836c3d3d132df44b" title=" " alt="" coords="336,24,517,68"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="547,62,518,60,518,55,552,62"/>
+<area shape="rect" id="Node000006" href="$tst__PairingText_8cpp.html#a6b03c682f4ab4c2a49c0ff58d0a43733" title=" " alt="" coords="400,92,453,120"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="552,90,454,105,454,100,547,91"/>
+<area shape="rect" id="Node000003" href="$classhmi__ui_1_1PairPhoneScreen.html#a16276a14984d14c5d04a9ded7a8606a1" title="Show a new pairing state." alt="" coords="107,24,288,68"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="318,46,289,48,288,43,323,45"/>
+<area shape="rect" id="Node000004" href="$tst__PairPhoneVfb_8cpp.html#a009639be1d597ff4be1c841f6285e0b0" title=" " alt="" coords="5,5,59,33"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="89,30,60,26,59,21,93,27"/>
+<area shape="rect" id="Node000005" href="$tst__PairPhoneVfb_8cpp.html#a49b8a90ef1f5f0412485a9313bec3fdd" title=" " alt="" coords="5,57,59,85"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="89,64,60,70,58,65,93,61"/>
+</map>

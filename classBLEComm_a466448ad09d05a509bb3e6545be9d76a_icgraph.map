@@ -1,0 +1,11 @@
+<map id="BLEComm::setSecureDeadline" name="BLEComm::setSecureDeadline">
+<area shape="rect" id="Node000001" title=" " alt="" coords="470,57,688,85"/>
+<area shape="rect" id="Node000002" href="$classBLEComm.html#ac24fc7fca967f275b390418bf2675e8b" title=" " alt="" coords="231,5,408,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="489,54,392,36,392,31,494,53"/>
+<area shape="rect" id="Node000004" href="$classBLEComm.html#a54d712becbf6ed129f04b6b5933de0cc" title=" " alt="" coords="230,57,409,85"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="452,71,410,74,409,69,457,71"/>
+<area shape="rect" id="Node000005" href="$classBLEComm.html#a538ead40d87b3978fd509895a1b37383" title=" " alt="" coords="217,109,422,137"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="494,88,393,111,392,106,489,89"/>
+<area shape="rect" id="Node000003" href="$classBLEComm.html#a351a87dde4318148076d29c7786af120" title=" " alt="" coords="5,5,169,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="213,20,170,22,169,17,218,18"/>
+</map>

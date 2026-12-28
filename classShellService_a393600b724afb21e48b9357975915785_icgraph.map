@@ -1,0 +1,12 @@
+<map id="ShellService::clearPendingPairing" name="ShellService::clearPendingPairing">
+<area shape="rect" id="Node000001" title=" " alt="" coords="726,40,920,85"/>
+<area shape="rect" id="Node000002" href="$classShellService.html#a0423f018ffe29ac50d282b57c064d979" title=" " alt="" coords="476,5,678,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="708,47,679,45,679,39,714,47"/>
+<area shape="rect" id="Node000005" href="$classShellService.html#af40e5167c539c34026677bf151c83dbe" title=" " alt="" coords="486,75,669,119"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="714,78,670,87,669,81,708,78"/>
+<area shape="rect" id="Node000003" href="$classShellService.html#aaf2779b07c41fae5f4fae047863e124a" title="Construct ShellService bound to the given event dispatcher." alt="" coords="239,48,428,76"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="458,45,429,52,428,46,463,44"/>
+<area shape="rect" id="Node000004" href="$classShellService.html#a199e4e21aa414e58e605b84dd08e641f" title="Return the active ShellService singleton instance." alt="" coords="5,48,191,76"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="220,63,191,65,191,60,226,62"/>
+<area shape="poly" id="edge5_Node000005_Node000003" title=" " alt="" coords="467,82,429,79,429,73,473,82"/>
+</map>

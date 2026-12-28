@@ -1,0 +1,9 @@
+<map id="ble_pairing_policy::mayConnect" name="ble_pairing_policy::mayConnect">
+<area shape="rect" id="Node000001" title="Decide whether a device that just connected may stay." alt="" coords="442,24,581,68"/>
+<area shape="rect" id="Node000002" href="$classBLEComm.html#ac24fc7fca967f275b390418bf2675e8b" title=" " alt="" coords="217,5,394,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="424,35,394,33,394,28,429,35"/>
+<area shape="rect" id="Node000004" href="$tst__BlePairingPolicy_8cpp.html#ad9d30da4bcc5155f5e604de23dde07aa" title=" " alt="" coords="279,57,332,85"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="429,56,332,71,332,65,424,56"/>
+<area shape="rect" id="Node000003" href="$classBLEComm.html#a351a87dde4318148076d29c7786af120" title=" " alt="" coords="5,5,169,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="199,20,169,22,169,17,204,19"/>
+</map>

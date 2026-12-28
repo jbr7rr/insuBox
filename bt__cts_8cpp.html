@@ -92,31 +92,62 @@ $(function(){initNavTree('bt__cts_8cpp.html','',''); });
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><code>#include &quot;<a class="el" href="bt__cts_8h_source.html">bt_cts.h</a>&quot;</code><br />
-<code>#include &lt;zephyr/sys/byteorder.h&gt;</code><br />
-<code>#include &lt;zephyr/sys/timeutil.h&gt;</code><br />
+<code>#include &quot;<a class="el" href="CurrentTimeCodec_8h_source.html">CurrentTimeCodec.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="CurrentTimeWriter_8h_source.html">CurrentTimeWriter.h</a>&quot;</code><br />
+<code>#include &lt;cerrno&gt;</code><br />
 <code>#include &lt;zephyr/logging/log.h&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for bt_cts.cpp:</div>
 <div class="dyncontent">
 <div class="center"><img src="bt__cts_8cpp__incl.png" border="0" usemap="#alib_2control_2bt__cts_2bt__cts_8cpp" loading="lazy" alt=""/></div>
 <map name="alib_2control_2bt__cts_2bt__cts_8cpp" id="alib_2control_2bt__cts_2bt__cts_8cpp">
-<area shape="rect" title=" " alt="" coords="266,5,395,50"/>
-<area shape="rect" href="bt__cts_8h.html" title=" " alt="" coords="56,98,128,126"/>
-<area shape="poly" title=" " alt="" coords="266,53,144,96,142,91,269,49"/>
-<area shape="rect" title=" " alt="" coords="153,98,322,126"/>
-<area shape="poly" title=" " alt="" coords="308,49,265,90,262,85,304,52"/>
-<area shape="rect" title=" " alt="" coords="346,98,504,126"/>
-<area shape="poly" title=" " alt="" coords="356,48,401,88,396,87,355,53"/>
-<area shape="rect" title=" " alt="" coords="529,98,682,126"/>
-<area shape="poly" title=" " alt="" coords="396,46,550,93,544,94,395,51"/>
-<area shape="rect" title=" " alt="" coords="5,174,179,201"/>
-<area shape="poly" title=" " alt="" coords="94,124,95,159,89,157,90,128"/>
+<area shape="rect" title=" " alt="" coords="363,5,493,50"/>
+<area shape="rect" href="bt__cts_8h.html" title=" " alt="" coords="392,98,464,126"/>
+<area shape="poly" title=" " alt="" coords="430,48,430,84,426,81,427,53"/>
+<area shape="rect" href="CurrentTimeCodec_8h.html" title=" " alt="" coords="206,98,360,126"/>
+<area shape="poly" title=" " alt="" coords="387,52,321,92,318,88,392,49"/>
+<area shape="rect" href="CurrentTimeWriter_8h.html" title=" " alt="" coords="29,98,182,126"/>
+<area shape="poly" title=" " alt="" coords="361,48,173,96,171,91,364,43"/>
+<area shape="rect" title=" " alt="" coords="489,98,551,126"/>
+<area shape="poly" title=" " alt="" coords="453,48,497,88,492,87,452,53"/>
+<area shape="rect" title=" " alt="" coords="575,98,729,126"/>
+<area shape="poly" title=" " alt="" coords="488,48,605,92,599,93,487,53"/>
+<area shape="rect" href="EventDispatcher_8h.html" title=" " alt="" coords="344,174,531,201"/>
+<area shape="poly" title=" " alt="" coords="431,124,436,160,432,157,428,128"/>
+<area shape="rect" title=" " alt="" coords="635,174,808,201"/>
+<area shape="poly" title=" " alt="" coords="465,120,478,123,656,169,651,170,477,128,465,125"/>
+<area shape="rect" title=" " alt="" coords="124,249,193,277"/>
+<area shape="poly" title=" " alt="" coords="389,202,209,251,208,246,384,201"/>
+<area shape="rect" title=" " alt="" coords="536,249,622,277"/>
+<area shape="poly" title=" " alt="" coords="463,199,543,242,537,242,462,204"/>
+<area shape="rect" title=" " alt="" coords="646,249,722,277"/>
+<area shape="poly" title=" " alt="" coords="482,199,634,246,629,246,481,205"/>
+<area shape="rect" title=" " alt="" coords="217,249,340,277"/>
+<area shape="poly" title=" " alt="" coords="412,201,322,245,320,240,407,202"/>
+<area shape="rect" title=" " alt="" coords="365,249,424,277"/>
+<area shape="poly" title=" " alt="" coords="432,201,412,238,408,234,428,203"/>
+<area shape="rect" title=" " alt="" coords="449,249,511,277"/>
+<area shape="poly" title=" " alt="" coords="446,200,467,237,463,235,444,204"/>
+<area shape="poly" title=" " alt="" coords="275,126,181,239,177,235,270,126"/>
+<area shape="rect" title=" " alt="" coords="555,174,610,201"/>
+<area shape="poly" title=" " alt="" coords="345,124,542,172,537,174,345,129"/>
+<area shape="rect" title=" " alt="" coords="105,174,170,201"/>
+<area shape="poly" title=" " alt="" coords="255,128,178,169,176,164,259,125"/>
+<area shape="rect" title=" " alt="" coords="23,174,81,201"/>
+<area shape="poly" title=" " alt="" coords="241,129,97,175,95,170,242,124"/>
+<area shape="rect" title=" " alt="" coords="246,174,320,201"/>
+<area shape="poly" title=" " alt="" coords="284,124,285,159,280,157,281,128"/>
+<area shape="poly" title=" " alt="" coords="165,124,365,168,361,172,165,129"/>
+<area shape="poly" title=" " alt="" coords="71,128,46,142,22,160,9,179,9,189,13,200,32,220,57,236,83,246,112,255,106,256,82,251,54,240,29,225,9,203,3,190,4,178,19,156,43,138,74,124"/>
+<area shape="poly" title=" " alt="" coords="112,124,128,160,123,159,110,129"/>
+<area shape="poly" title=" " alt="" coords="95,129,73,163,68,160,97,124"/>
 </map>
 </div>
 </div><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
 Namespaces</h2></td></tr>
 <tr class="memitem:bt_5Fcts" id="r_bt_5Fcts"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebt__cts.html">bt_cts</a></td></tr>
+<tr class="memdesc:namespacebt__cts"><td class="mdescLeft">&#160;</td><td class="mdescRight">Conversion between Unix time and the CTS "Current Time" value (0x2A2B). <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-define-members" class="groupheader"><a id="define-members" name="define-members"></a>
 Macros</h2></td></tr>
@@ -125,8 +156,9 @@ Macros</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a26137ecedf5556fa155ae41ceb9a3c0c" id="r_a26137ecedf5556fa155ae41ceb9a3c0c"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a26137ecedf5556fa155ae41ceb9a3c0c">LOG_MODULE_REGISTER</a> (ib_bt_cts)</td></tr>
-<tr class="memitem:a86888135e009e54483ef6652b25cbdbf" id="r_a86888135e009e54483ef6652b25cbdbf"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebt__cts.html#a86888135e009e54483ef6652b25cbdbf">bt_cts::init</a> ()</td></tr>
-<tr class="memitem:a85caf1a58d5df7d4d67278d7400d0046" id="r_a85caf1a58d5df7d4d67278d7400d0046"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebt__cts.html#a85caf1a58d5df7d4d67278d7400d0046">bt_cts::BT_GATT_SERVICE_DEFINE</a> (<a class="el" href="namespacebt__cts.html">bt_cts</a>, BT_GATT_PRIMARY_SERVICE(BT_UUID_CTS), BT_GATT_CHARACTERISTIC(BT_UUID_CTS_CURRENT_TIME, BT_GATT_CHRC_READ|BT_GATT_CHRC_WRITE|BT_GATT_CHRC_NOTIFY, BT_GATT_PERM_READ|BT_GATT_PERM_WRITE_AUTHEN, readCurrentTime, writeCurrentTime, NULL), BT_GATT_CCC(NULL, BT_GATT_PERM_READ|BT_GATT_PERM_WRITE), BT_GATT_CHARACTERISTIC(<a class="el" href="bt__cts_8h.html#a004b31e09785cfe037f0012345d631d0">BT_UUID_CTS_LOCAL_TIME_INFO</a>, BT_GATT_CHRC_READ, BT_GATT_PERM_READ, readLocalTimeInfo, NULL, NULL))</td></tr>
+<tr class="memitem:a7b651974fb194384e68bdaef75a2a9f6" id="r_a7b651974fb194384e68bdaef75a2a9f6"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebt__cts.html#a7b651974fb194384e68bdaef75a2a9f6">bt_cts::init</a> (<a class="el" href="classEventDispatcher.html">EventDispatcher</a> &amp;dispatcher)</td></tr>
+<tr class="memdesc:a7b651974fb194384e68bdaef75a2a9f6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Prepare the Current Time Service. The clock cannot be set by a phone before this.  <br /></td></tr>
+<tr class="memitem:a9fd23e40bb5638e7540d858803463e3b" id="r_a9fd23e40bb5638e7540d858803463e3b"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebt__cts.html#a9fd23e40bb5638e7540d858803463e3b">bt_cts::BT_GATT_SERVICE_DEFINE</a> (<a class="el" href="namespacebt__cts.html">bt_cts</a>, BT_GATT_PRIMARY_SERVICE(BT_UUID_CTS), BT_GATT_CHARACTERISTIC(BT_UUID_CTS_CURRENT_TIME, BT_GATT_CHRC_READ|BT_GATT_CHRC_WRITE|BT_GATT_CHRC_NOTIFY, BT_GATT_PERM_READ_AUTHEN|BT_GATT_PERM_WRITE_AUTHEN, readCurrentTime, onCurrentTimeWrite, NULL), BT_GATT_CCC(NULL, BT_GATT_PERM_READ_AUTHEN|BT_GATT_PERM_WRITE_AUTHEN), BT_GATT_CHARACTERISTIC(<a class="el" href="bt__cts_8h.html#a004b31e09785cfe037f0012345d631d0">BT_UUID_CTS_LOCAL_TIME_INFO</a>, BT_GATT_CHRC_READ, BT_GATT_PERM_READ_AUTHEN, readLocalTimeInfo, NULL, NULL))</td></tr>
 </table>
 <a name="doc-define-members" id="doc-define-members"></a><h2 id="header-doc-define-members" class="groupheader">Macro Definition Documentation</h2>
 <a id="a0b87e0d3bf5853bcbb0b66a7c48fdc05" name="a0b87e0d3bf5853bcbb0b66a7c48fdc05"></a>

@@ -1,10 +1,14 @@
 var searchData=
 [
-  ['val_0',['val',['../classSFloat.html#ad1c833ccaf824641de99d9c81e494833',1,'SFloat']]],
-  ['vaux_5fsettle_5ftime_5fus_1',['VAUX_SETTLE_TIME_US',['../classDrv8426eDriver.html#a7e1660863be80f239e4983536d6b265b',1,'Drv8426eDriver']]],
-  ['vauxenablepin_2',['vauxEnablePin',['../structDrv8426eConfig.html#a8591f44270e6ad6cf956ed6013ac4d03',1,'Drv8426eConfig']]],
-  ['voltagemv_3',['voltageMv',['../structBatteryStatus.html#ae979097fc63bea52951ef8b41ce8bf5f',1,'BatteryStatus']]],
-  ['volume_4',['volume',['../structvirtual__buzzer__state.html#a0de69bdbaec8e081b383b45a8de1ebbd',1,'virtual_buzzer_state']]],
-  ['volume_5fepsilon_5fu_5',['VOLUME_EPSILON_U',['../classSafetySupervisor.html#a0cd6d519a338ed251ab18b3c56f63ca3',1,'SafetySupervisor']]],
-  ['vrefpwm_6',['vrefPwm',['../structDrv8426eConfig.html#a2cab17855db44335d3a5ca256b1023a6',1,'Drv8426eConfig::vrefPwm'],['../structDrv8428Config.html#a86baacb3e70f06d274435a4cd97ef674',1,'Drv8428Config::vrefPwm']]]
+  ['units_0',['units',['../structLedgerLogEntry.html#a31dcd7e91d16ae02f529a5c9514bed42',1,'LedgerLogEntry::units'],['../structDeliveryRecord.html#a6a98506ba1bbbfeed599f3320e7daaae',1,'DeliveryRecord::units'],['../structBasalBucket.html#a200d64da7764fa6808ca489f8646e0b6',1,'BasalBucket::units']]],
+  ['unitstodeliver_1',['unitsToDeliver',['../structBasalTickResult.html#ac1cd6e4289821176d32831345141b492',1,'BasalTickResult']]],
+  ['unsecured_5fsec_2',['UNSECURED_SEC',['../namespacetest__pairing.html#a699424a141aa0508d96c2654ecd76b3b',1,'test_pairing']]],
+  ['update_3',['update',['../structHmiService_1_1BolusProgressUpdateTask.html#a1dfc374abe6dc9398f669a1526bf8f88',1,'HmiService::BolusProgressUpdateTask']]],
+  ['updatemodeactive_4',['updateModeActive',['../structHmiState.html#a9371e5133dc8b5dedd9f8b3648860ab1',1,'HmiState']]],
+  ['updatemoderejected_5',['updateModeRejected',['../structHmiState.html#a2514e7a837ab7785c429a9bd4d3caa48',1,'HmiState']]],
+  ['updatemodesequence_6',['updateModeSequence',['../structHmiState.html#adbd47120ce65b69bbdc8ee8bef1b991c',1,'HmiState']]],
+  ['updatemodesupported_7',['updateModeSupported',['../structHmiState.html#a2fd950a25a8a15cb7c0bb7f81c9d13b2',1,'HmiState']]],
+  ['usb_5firq_5fdebounce_5fms_8',['USB_IRQ_DEBOUNCE_MS',['../classInsuBoxPowerDevice.html#a1656670f9f0a790a2f0a5178ddbf68a1',1,'InsuBoxPowerDevice']]],
+  ['usbconnected_9',['usbConnected',['../structBatteryStatus.html#a9131d431d2073bbeefc3659982c37f71',1,'BatteryStatus::usbConnected'],['../structPumpTherapySnapshot.html#a25594f204edfa6498e0350114aefc628',1,'PumpTherapySnapshot::usbConnected']]],
+  ['userdata_10',['userData',['../structhmi__ui_1_1AlarmOverlayCallbacks.html#a2c4f46d1d46a4bb07b505110269ab13a',1,'hmi_ui::AlarmOverlayCallbacks::userData'],['../structhmi__ui_1_1BasalEditorCallbacks.html#a7c89329d1deb937e3c4e7c80ee68fd69',1,'hmi_ui::BasalEditorCallbacks::userData'],['../structhmi__ui_1_1BolusScreenCallbacks.html#a8b4e9c267306497a16ceff045b204d79',1,'hmi_ui::BolusScreenCallbacks::userData'],['../structhmi__ui_1_1HoldConfirmCallbacks.html#afd3aac50f7f0c274ef1ebfde728c8a3d',1,'hmi_ui::HoldConfirmCallbacks::userData'],['../structhmi__ui_1_1MainScreenCallbacks.html#a60e8402197199dcc0991da7f3288aec4',1,'hmi_ui::MainScreenCallbacks::userData'],['../structhmi__ui_1_1PairPhoneCallbacks.html#afaf37a2b3e141a000546236d245d39c9',1,'hmi_ui::PairPhoneCallbacks::userData'],['../structhmi__ui_1_1SafetyLimitsScreenCallbacks.html#a2eea87f57e65ad511cc7f4695da6ce9c',1,'hmi_ui::SafetyLimitsScreenCallbacks::userData'],['../structhmi__ui_1_1SettingsScreenCallbacks.html#a45244d8bf7f4ca10113ab20603ee7c9b',1,'hmi_ui::SettingsScreenCallbacks::userData'],['../structhmi__ui_1_1StatusScreenCallbacks.html#a1729601842519348519c18adbf7e6e04',1,'hmi_ui::StatusScreenCallbacks::userData'],['../structhmi__ui_1_1TbrScreenCallbacks.html#ae44eaab9ae7002bebe366b0c3ff6b702',1,'hmi_ui::TbrScreenCallbacks::userData']]]
 ];

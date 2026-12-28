@@ -103,6 +103,28 @@ $(function(){initNavTree('md_doc_2ble__interface__spec.html','',''); });
 <li>Structure custom services using the same Control Point + Command Data + Status pattern as the Bluetooth SIG Insulin Delivery Service (IDS).</li>
 <li>Enforce <b>BLE LE Secure Connections with mandatory MITM numeric passkey confirmation</b> (<span class="tt">CONFIG_BT_SMP_ENFORCE_MITM=y</span>). All therapy control and configuration characteristics require an encrypted, authenticated bond.</li>
 </ul>
+<h2 class="doxsection"><a class="anchor" id="phone-access"></a>
+Phone Access</h2>
+<p>One phone is bonded at a time. The rules live in <span class="tt"><a class="el" href="BlePairingPolicy_8h.html">include/ble/BlePairingPolicy.h</a></span>:</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Pump state  </th><th class="markdownTableHeadNone">Advertising  </th><th class="markdownTableHeadNone">Who may connect  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">No phone paired  </td><td class="markdownTableBodyNone">Off  </td><td class="markdownTableBodyNone">Nobody  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Phone paired, not connected  </td><td class="markdownTableBodyNone">Not discoverable, no name or service UUIDs  </td><td class="markdownTableBodyNone">Only the bonded phone (controller accept list, checked again by the host)  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Phone paired and connected  </td><td class="markdownTableBodyNone">Off  </td><td class="markdownTableBodyNone">Nobody else  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Pairing window open (<span class="tt">Menu → Pair <a class="el" href="namespacephone.html">phone</a></span>, 2 minutes)  </td><td class="markdownTableBodyNone">Discoverable, with name and services  </td><td class="markdownTableBodyNone">Any phone, to pair  </td></tr>
+</table>
+<ul>
+<li>Pairing is refused while the window is closed, also for a phone that lost its bond.</li>
+<li>The phone starts pairing: by itself, or after a protected read is refused. The pump only sends a security request to its bonded phone, and only while the window is closed.</li>
+<li>The current phone stays connected during the window. It is removed only after the new phone has paired.</li>
+<li>A failed pairing or encryption attempt never deletes a bond.</li>
+<li>A link that is not encrypted with an authenticated bond within 60 seconds is closed.</li>
+</ul>
 <h2 class="doxsection"><a class="anchor" id="bluetooth-device-profile"></a>
 Bluetooth Device Profile</h2>
 <p><b>Standard Bluetooth SIG Services:</b></p><ul>
@@ -143,6 +165,11 @@ Bluetooth Device Profile</h2>
 <h1 class="doxsection"><a class="anchor" id="autotoc_md4-current-time-service-cts"></a>
 4. Current Time Service (CTS)</h1>
 <p>Implements <a href="https://www.bluetooth.com/specifications/specs/current-time-service-1-1/">Current Time Service 1.1</a> for pump RTC synchronization and basal schedule alignment.</p>
+<ul>
+<li>Reading and writing both require the authenticated bond.</li>
+<li>Current Time is UTC. Dates outside 2025–2099, impossible dates and impossible times are refused with <span class="tt">Out of Range</span> (<span class="tt">0xFF</span>).</li>
+<li>Local Time Information always reports UTC for now.</li>
+</ul>
 <hr  />
 <h1 class="doxsection"><a class="anchor" id="autotoc_md5-battery-service-bas"></a>
 5. Battery Service (BAS)</h1>

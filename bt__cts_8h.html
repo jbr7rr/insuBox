@@ -91,15 +91,30 @@ $(function(){initNavTree('bt__cts_8h.html','',''); });
   <div class="headertitle"><div class="title">bt_cts.h File Reference</div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><code>#include &lt;zephyr/bluetooth/gatt.h&gt;</code><br />
+<div class="textblock"><code>#include &lt;<a class="el" href="EventDispatcher_8h_source.html">events/EventDispatcher.h</a>&gt;</code><br />
+<code>#include &lt;zephyr/bluetooth/gatt.h&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for bt_cts.h:</div>
 <div class="dyncontent">
 <div class="center"><img src="bt__cts_8h__incl.png" border="0" usemap="#alib_2control_2bt__cts_2bt__cts_8h" loading="lazy" alt=""/></div>
 <map name="alib_2control_2bt__cts_2bt__cts_8h" id="alib_2control_2bt__cts_2bt__cts_8h">
-<area shape="rect" title=" " alt="" coords="27,5,157,50"/>
-<area shape="rect" title=" " alt="" coords="5,98,179,126"/>
-<area shape="poly" title=" " alt="" coords="94,48,95,83,89,81,90,52"/>
+<area shape="rect" title=" " alt="" coords="345,5,474,50"/>
+<area shape="rect" href="EventDispatcher_8h.html" title=" " alt="" coords="214,98,402,126"/>
+<area shape="poly" title=" " alt="" coords="385,49,338,90,335,86,380,52"/>
+<area shape="rect" title=" " alt="" coords="425,98,599,126"/>
+<area shape="poly" title=" " alt="" coords="437,48,486,88,481,88,436,53"/>
+<area shape="rect" title=" " alt="" coords="5,174,75,201"/>
+<area shape="poly" title=" " alt="" coords="261,129,90,175,89,170,259,124"/>
+<area shape="rect" title=" " alt="" coords="98,174,184,201"/>
+<area shape="poly" title=" " alt="" coords="281,126,186,170,184,165,276,127"/>
+<area shape="rect" title=" " alt="" coords="208,174,285,201"/>
+<area shape="poly" title=" " alt="" coords="299,125,269,164,266,160,295,127"/>
+<area shape="rect" title=" " alt="" coords="309,174,432,201"/>
+<area shape="poly" title=" " alt="" coords="320,124,352,162,347,161,318,129"/>
+<area shape="rect" title=" " alt="" coords="457,174,516,201"/>
+<area shape="poly" title=" " alt="" coords="340,124,446,168,440,168,339,129"/>
+<area shape="rect" title=" " alt="" coords="541,174,603,201"/>
+<area shape="poly" title=" " alt="" coords="356,124,528,173,523,173,356,129"/>
 </map>
 </div>
 </div><div class="textblock"><div class="dynheader">
@@ -120,6 +135,7 @@ This graph shows which files directly or indirectly include this file:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
 Namespaces</h2></td></tr>
 <tr class="memitem:bt_5Fcts" id="r_bt_5Fcts"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebt__cts.html">bt_cts</a></td></tr>
+<tr class="memdesc:namespacebt__cts"><td class="mdescLeft">&#160;</td><td class="mdescRight">Conversion between Unix time and the CTS "Current Time" value (0x2A2B). <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-define-members" class="groupheader"><a id="define-members" name="define-members"></a>
 Macros</h2></td></tr>
@@ -128,7 +144,8 @@ Macros</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a86888135e009e54483ef6652b25cbdbf" id="r_a86888135e009e54483ef6652b25cbdbf"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebt__cts.html#a86888135e009e54483ef6652b25cbdbf">bt_cts::init</a> ()</td></tr>
+<tr class="memitem:a7b651974fb194384e68bdaef75a2a9f6" id="r_a7b651974fb194384e68bdaef75a2a9f6"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacebt__cts.html#a7b651974fb194384e68bdaef75a2a9f6">bt_cts::init</a> (<a class="el" href="classEventDispatcher.html">EventDispatcher</a> &amp;dispatcher)</td></tr>
+<tr class="memdesc:a7b651974fb194384e68bdaef75a2a9f6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Prepare the Current Time Service. The clock cannot be set by a phone before this.  <br /></td></tr>
 </table>
 <a name="doc-define-members" id="doc-define-members"></a><h2 id="header-doc-define-members" class="groupheader">Macro Definition Documentation</h2>
 <a id="a004b31e09785cfe037f0012345d631d0" name="a004b31e09785cfe037f0012345d631d0"></a>

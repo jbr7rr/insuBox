@@ -1,10 +1,26 @@
 var searchData=
 [
-  ['id_0',['id',['../structInsulinDeliveryDevice_1_1IddAnnunciationChar.html#a4a433e20aacb79eda4c0845524cb112a',1,'InsulinDeliveryDevice::IddAnnunciationChar::id'],['../structEventID.html#a22160b8110ad6c8f6a293aca87ac471d',1,'EventID::id']]],
-  ['initialized_1',['initialized',['../structvirtual__buzzer__state.html#aa04a92d141169c5bf4d2d6a9ff9a32de',1,'virtual_buzzer_state']]],
-  ['intervalhistoryns_2',['intervalHistoryNs',['../structFakeStepTimer_1_1State.html#a565f6a1e6b4e64b0316378d8b20505a8',1,'FakeStepTimer::State']]],
-  ['iobunits_3',['iobUnits',['../structAidDisplayState.html#accdd76e379f7790ac5bd10f1ea64b473',1,'AidDisplayState']]],
-  ['isenterstillheld_4',['isEnterStillHeld',['../structhmi__ui_1_1HoldConfirmCallbacks.html#ad9fc2bffc15c2b28e1a7382e0baf0633',1,'hmi_ui::HoldConfirmCallbacks']]],
-  ['isfaultactivecallcount_5',['isFaultActiveCallCount',['../structFakeStepperDriver_1_1State.html#adf051f770fbe41bcb18fa1c1192a7e9a',1,'FakeStepperDriver::State']]],
-  ['isfaultactiveerr_6',['isFaultActiveErr',['../structFakeStepperDriver_1_1State.html#a14df401a46e36361ad40bc11fe013143',1,'FakeStepperDriver::State']]]
+  ['hadinflight_0',['hadInFlight',['../structReconciliationResult.html#af8376896567172452ca09fb1dbe0d6b7',1,'ReconciliationResult']]],
+  ['handler_1',['handler',['../structgpio__callback.html#af89dc41cbd610d81ac03cae7ab764ceb',1,'gpio_callback']]],
+  ['hard_5fmax_5fbasal_5frate_5fuph_2',['HARD_MAX_BASAL_RATE_UPH',['../structSafetyLimits.html#a0b1d902145d120b03ea0787e69757fa7',1,'SafetyLimits']]],
+  ['hard_5fmax_5fhourly_5fdelivery_5fu_3',['HARD_MAX_HOURLY_DELIVERY_U',['../structSafetyLimits.html#adc1950479d8acc59a30b838e98a71e01',1,'SafetyLimits']]],
+  ['hard_5fmax_5flow_5freservoir_5fwarning_5fu_4',['HARD_MAX_LOW_RESERVOIR_WARNING_U',['../structSafetyLimits.html#a12ee307d466f3c8991160f135b01e216',1,'SafetyLimits']]],
+  ['hard_5fmax_5fsingle_5fbolus_5fu_5',['HARD_MAX_SINGLE_BOLUS_U',['../structSafetyLimits.html#a01068d07fd994d762e60e9cbd3fb0464',1,'SafetyLimits']]],
+  ['hardware_6',['HARDWARE',['../namespaceFaultLockoutFlags.html#a8dc556db7d4824d56b3bf8a24a310bd7',1,'FaultLockoutFlags']]],
+  ['hasbatterystate_7',['hasBatteryState',['../structHmiState.html#a7873534ffda8b1a903f1b1105a0c0e9e',1,'HmiState']]],
+  ['hasbolusprogress_8',['hasBolusProgress',['../structHmiState.html#a8d94e09cca4efaf042fa184c367d4ff8',1,'HmiState']]],
+  ['hasbondedphone_9',['hasBondedPhone',['../structBtPairingStateChanged.html#a5c2137cf9db9962450d1015a3328e08e',1,'BtPairingStateChanged']]],
+  ['haslastbolus_10',['hasLastBolus',['../structHmiState.html#af7cc63e3ca240b466b5f40d83bfe3c5e',1,'HmiState']]],
+  ['haspumpstate_11',['hasPumpState',['../structHmiState.html#aa6521e0b24efadafaa04fce1e0ed2d7e',1,'HmiState']]],
+  ['hastherapysnapshot_12',['hasTherapySnapshot',['../structHmiState.html#a869502e59ecc0d9d012bb5804c018ff7',1,'HmiState']]],
+  ['hmiaudio_13',['hmiAudio',['../structPumpService_1_1ServiceCommand.html#a8fb7e9516567be4712a274d8373fc3b8',1,'PumpService::ServiceCommand']]],
+  ['hmichimesmuted_14',['hmiChimesMuted',['../structHmiState.html#accd581f62d3b6e1b1e0db847c12090d6',1,'HmiState']]],
+  ['hmituneerror_15',['hmiTuneError',['../Tunes_8h.html#ad0802a39686bbbfbc5264ff5b43b3eee',1,'Tunes.h']]],
+  ['hmitunekeyclick_16',['hmiTuneKeyClick',['../Tunes_8h.html#a669dbd15cc96c24e383c740a2c7663ab',1,'Tunes.h']]],
+  ['hmitunekeyrequest_17',['hmiTuneKeyRequest',['../Tunes_8h.html#aa3e4b504cf65345c00322a24934cb4e4',1,'Tunes.h']]],
+  ['hmitunesuccess_18',['hmiTuneSuccess',['../Tunes_8h.html#ac7b21bf1f197123c9c7f34a3b3e77585',1,'Tunes.h']]],
+  ['hmitunewarning_19',['hmiTuneWarning',['../Tunes_8h.html#a9fc8e3e4f50ace36cd3a372eb7385732',1,'Tunes.h']]],
+  ['hmitunewelcome_20',['hmiTuneWelcome',['../Tunes_8h.html#a1f8b4587fd632dea555bc26a83d878a3',1,'Tunes.h']]],
+  ['holddurationms_21',['holdDurationMs',['../structhmi__ui_1_1HoldConfirmConfig.html#ae09d79057ac381028cf3649796b586aa',1,'hmi_ui::HoldConfirmConfig']]],
+  ['hours_5fper_5fday_22',['HOURS_PER_DAY',['../classBasalScheduleDraft.html#ae8a700bca62012b8e1da95bdc360dd7b',1,'BasalScheduleDraft']]]
 ];

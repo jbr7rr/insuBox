@@ -1,0 +1,7 @@
+<map id="ble_pairing_policy::mayPair" name="ble_pairing_policy::mayPair">
+<area shape="rect" id="Node000001" title="Decide whether a pairing procedure may start." alt="" coords="239,24,378,68"/>
+<area shape="rect" id="Node000002" href="$classBLEComm.html#ab684ccdb81123a4c24e01e03fa68456d" title=" " alt="" coords="5,5,191,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="221,35,191,34,191,28,226,35"/>
+<area shape="rect" id="Node000003" href="$tst__BlePairingPolicy_8cpp.html#a530c12a786d778a413d7360a3c2a5a91" title=" " alt="" coords="71,57,125,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="221,56,126,71,125,65,226,56"/>
+</map>

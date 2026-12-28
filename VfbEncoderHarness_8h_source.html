@@ -187,10 +187,10 @@ $(function(){initNavTree('VfbEncoderHarness_8h_source.html','',''); });
 </div>
 <div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span></div>
 <div class="foldopen" id="foldopen00120" data-start="{" data-end="}">
-<div class="line"><a id="l00120" name="l00120"></a><span class="lineno"><a class="line" href="classhmi__test_1_1VfbEncoderHarness.html#adddcee131913f1e9cf2d345abe928dd3">  120</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="classhmi__test_1_1VfbEncoderHarness.html#adddcee131913f1e9cf2d345abe928dd3">step</a>(int16_t steps)</div>
+<div class="line"><a id="l00120" name="l00120"></a><span class="lineno"><a class="line" href="classhmi__test_1_1VfbEncoderHarness.html#adddcee131913f1e9cf2d345abe928dd3">  120</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="classhmi__test_1_1VfbEncoderHarness.html#adddcee131913f1e9cf2d345abe928dd3">step</a>(int16_t <a class="code hl_namespace" href="namespacesteps.html">steps</a>)</div>
 <div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>        {</div>
-<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>            <span class="keyword">const</span> int16_t dir = (steps &gt;= 0) ? 1 : -1;</div>
-<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>            <span class="keyword">const</span> int16_t count = (steps &gt;= 0) ? steps : <span class="keyword">static_cast&lt;</span>int16_t<span class="keyword">&gt;</span>(-steps);</div>
+<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>            <span class="keyword">const</span> int16_t dir = (<a class="code hl_namespace" href="namespacesteps.html">steps</a> &gt;= 0) ? 1 : -1;</div>
+<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>            <span class="keyword">const</span> int16_t count = (<a class="code hl_namespace" href="namespacesteps.html">steps</a> &gt;= 0) ? <a class="code hl_namespace" href="namespacesteps.html">steps</a> : <span class="keyword">static_cast&lt;</span>int16_t<span class="keyword">&gt;</span>(-<a class="code hl_namespace" href="namespacesteps.html">steps</a>);</div>
 <div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>            <span class="keywordflow">for</span> (int16_t i = 0; i &lt; count; ++i)</div>
 <div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>            {</div>
 <div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>                <a class="code hl_variable" href="classhmi__test_1_1VfbEncoderHarness.html#a6af1902077efc7ab1f84c203db044376">mPendingDiff</a> = dir;</div>
@@ -355,6 +355,7 @@ $(function(){initNavTree('VfbEncoderHarness_8h_source.html','',''); });
 <div class="ttc" id="aclasshmi__ui_1_1WakeKeyFilter_html"><div class="ttname"><a href="classhmi__ui_1_1WakeKeyFilter.html">hmi_ui::WakeKeyFilter</a></div><div class="ttdoc">Intercepts keypad/encoder wake presses (Left, Right, Enter) before LVGL processes navigation or click...</div><div class="ttdef"><b>Definition</b> WakeKeyFilter.h:16</div></div>
 <div class="ttc" id="aclasshmi__ui_1_1WakeKeyFilter_html_a4d58d393a3e89635c00128e9cd452729"><div class="ttname"><a href="classhmi__ui_1_1WakeKeyFilter.html#a4d58d393a3e89635c00128e9cd452729">hmi_ui::WakeKeyFilter::mapEditDirection</a></div><div class="ttdeci">static void mapEditDirection(lv_indev_data_t &amp;data, bool editing)</div><div class="ttdoc">Swap UP/DOWN direction while editing numeric widgets so physical UP increments and DOWN decrements.</div><div class="ttdef"><b>Definition</b> WakeKeyFilter.h:108</div></div>
 <div class="ttc" id="anamespacehmi__test_html"><div class="ttname"><a href="namespacehmi__test.html">hmi_test</a></div><div class="ttdef"><b>Definition</b> VfbEncoderHarness.h:9</div></div>
+<div class="ttc" id="anamespacesteps_html"><div class="ttname"><a href="namespacesteps.html">steps</a></div><div class="ttdef"><b>Definition</b> steps.py:1</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->

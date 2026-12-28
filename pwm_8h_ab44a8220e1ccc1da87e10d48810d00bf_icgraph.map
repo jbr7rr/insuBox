@@ -1,42 +1,44 @@
 <map id="pwm_set_dt" name="pwm_set_dt">
-<area shape="rect" id="Node000001" title=" " alt="" coords="932,246,1032,274"/>
-<area shape="rect" id="Node000002" href="$classDrv8426eDriver.html#a6d7248cf97d504c5c995a9b63fd36a3c" title=" " alt="" coords="680,5,873,50"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="972,230,960,194,942,149,916,103,882,64,867,53,867,48,885,60,920,100,947,147,965,192,976,232"/>
-<area shape="rect" id="Node000004" href="$classDrv8428Driver.html#a461e6c7fa351be645afdc5933810959d" title=" " alt="" coords="684,75,869,119"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="964,232,931,183,908,156,882,134,863,122,863,117,885,129,912,153,935,180,969,233"/>
-<area shape="rect" id="Node000006" href="$pump_2mocks_2MockGpio_8h.html#a2066c66f0ba89f965b760f1f01e12855" title=" " alt="" coords="669,143,884,171"/>
-<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="953,235,921,210,882,186,852,174,852,169,885,181,925,206,958,236"/>
-<area shape="rect" id="Node000007" href="$pump_2mocks_2MockGpio_8cpp.html#a7e0390b26b2c2a33931ababbb61ca646" title=" " alt="" coords="676,195,877,223"/>
-<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="914,244,836,226,836,221,919,243"/>
-<area shape="rect" id="Node000008" href="$classMockZephyrGpioPwm.html#a390fd7c99314b05c2d71896487701d03" title=" " alt="" coords="171,311,343,355"/>
-<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="914,257,814,256,683,258,537,267,392,288,350,299,311,312,309,308,349,293,390,282,537,262,683,252,814,251,919,256"/>
-<area shape="rect" id="Node000010" href="$classDrv8426eDriver.html#a66dbc305ff65b3499cbad763d4351b73" title="Configure the current&#45;regulation VREF PWM signal." alt="" coords="671,296,882,324"/>
-<area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="914,276,837,298,835,293,919,275"/>
-<area shape="rect" id="Node000013" href="$classDrv8428Driver.html#acc8c5c198f84ea99e7c0dedfffa598f5" title="Configure the current&#45;regulation VREF PWM signal." alt="" coords="675,382,878,410"/>
-<area shape="poly" id="edge12_Node000001_Node000013" title=" " alt="" coords="955,282,885,338,807,384,805,379,882,333,950,285"/>
-<area shape="rect" id="Node000015" href="$classBuzzer.html#a6e1ac3ca87403712a6b0b02a19cee312" title=" " alt="" coords="691,468,862,496"/>
-<area shape="poly" id="edge14_Node000001_Node000015" title=" " alt="" coords="971,286,938,354,914,390,886,423,850,450,813,470,811,465,847,446,882,419,910,387,933,351,967,289"/>
-<area shape="rect" id="Node000018" href="$classBuzzer.html#abafa714910d32d642c76be15dd2060ea" title=" " alt="" coords="179,519,335,547"/>
-<area shape="poly" id="edge21_Node000001_Node000018" title=" " alt="" coords="980,287,974,339,958,399,946,430,930,460,910,487,885,510,851,533,814,551,736,577,654,589,571,592,492,586,418,576,305,550,306,545,419,570,492,581,571,586,653,584,734,572,812,546,848,528,882,506,906,483,925,457,941,428,953,398,969,338,977,291"/>
-<area shape="rect" id="Node000003" href="$classDrv8426eDriver.html#a848178f72598a079f5dd3d68688dc54a" title="Construct a DRV8426E driver bound to Zephyr Devicetree GPIO/PWM specs." alt="" coords="408,5,604,50"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="662,29,605,30,603,25,667,27"/>
-<area shape="rect" id="Node000005" href="$classDrv8428Driver.html#a341b957332488f3b3b9cee9bba051f8d" title=" " alt="" coords="396,83,616,111"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="666,98,617,100,616,94,671,96"/>
-<area shape="rect" id="Node000009" href="$tst__Buzzer_8cpp.html#a21397709652f941615d21a05eee6ae25" title=" " alt="" coords="37,438,91,466"/>
-<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="205,366,90,440,87,435,207,361"/>
-<area shape="rect" id="Node000011" href="$tst__Drv8426eDriver_8cpp.html#ae060188c1e72675fffbe3bf2dbdd939e" title=" " alt="" coords="472,296,540,324"/>
-<area shape="poly" id="edge10_Node000010_Node000011" title=" " alt="" coords="653,311,541,313,540,308,658,310"/>
-<area shape="rect" id="Node000012" href="$classDrv8426eDriver.html#a0f2a5b9f74f5637580b2a1307558395f" title="Destroy the driver and place hardware in a safe disabled state." alt="" coords="403,348,609,393"/>
-<area shape="poly" id="edge11_Node000010_Node000012" title=" " alt="" coords="694,329,610,350,609,345,699,327"/>
-<area shape="rect" id="Node000014" href="$classDrv8428Driver.html#a914c338fd49033fa564ae83afb921c21" title=" " alt="" coords="391,416,621,444"/>
-<area shape="poly" id="edge13_Node000013_Node000014" title=" " alt="" coords="657,411,620,418,619,413,662,410"/>
-<area shape="rect" id="Node000016" href="$classBuzzer.html#acbb32df95ae1af7d4ba9bb01dc9e3b20" title="Stop playing the current tune." alt="" coords="456,468,557,496"/>
-<area shape="poly" id="edge15_Node000015_Node000016" title=" " alt="" coords="673,483,557,485,557,480,678,482"/>
-<area shape="poly" id="edge20_Node000015_Node000018" title=" " alt="" coords="684,499,622,510,469,524,336,532,335,527,469,519,621,505,679,500"/>
-<area shape="rect" id="Node000017" href="$classBuzzer.html#ac9380686a8aa8ed9ec7ab32ff658d4b6" title="Play a tune on the buzzer. (async)." alt="" coords="191,452,322,480"/>
-<area shape="poly" id="edge16_Node000016_Node000017" title=" " alt="" coords="437,479,323,473,323,468,443,477"/>
-<area shape="poly" id="edge18_Node000016_Node000018" title=" " alt="" coords="438,496,329,521,328,516,443,495"/>
-<area shape="poly" id="edge17_Node000017_Node000009" title=" " alt="" coords="173,462,91,456,90,451,177,458"/>
-<area shape="rect" id="Node000019" href="$classBuzzer.html#a52a27bcf1c3c794dcd58af9648d8a1d6" title=" " alt="" coords="5,519,123,547"/>
-<area shape="poly" id="edge19_Node000018_Node000019" title=" " alt="" coords="160,534,123,536,122,530,165,532"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="948,246,1048,274"/>
+<area shape="rect" id="Node000002" href="$classDrv8426eDriver.html#a6d7248cf97d504c5c995a9b63fd36a3c" title=" " alt="" coords="696,5,889,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="988,230,976,194,958,149,932,103,898,64,883,53,883,48,901,60,936,100,963,147,981,192,992,232"/>
+<area shape="rect" id="Node000004" href="$classDrv8428Driver.html#a461e6c7fa351be645afdc5933810959d" title=" " alt="" coords="700,75,885,119"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="980,232,947,183,924,156,898,134,879,122,879,117,901,129,928,153,951,180,985,233"/>
+<area shape="rect" id="Node000006" href="$pump_2mocks_2MockGpio_8h.html#a2066c66f0ba89f965b760f1f01e12855" title=" " alt="" coords="685,143,900,171"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="969,235,937,210,898,186,868,174,868,169,901,181,941,206,974,236"/>
+<area shape="rect" id="Node000007" href="$pump_2mocks_2MockGpio_8cpp.html#a7e0390b26b2c2a33931ababbb61ca646" title=" " alt="" coords="692,195,893,223"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="930,244,852,226,852,221,935,243"/>
+<area shape="rect" id="Node000008" href="$classMockZephyrGpioPwm.html#a390fd7c99314b05c2d71896487701d03" title=" " alt="" coords="179,265,351,310"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="931,265,352,287,351,282,933,260"/>
+<area shape="rect" id="Node000010" href="$classDrv8426eDriver.html#a66dbc305ff65b3499cbad763d4351b73" title="Configure the current&#45;regulation VREF PWM signal." alt="" coords="687,296,898,324"/>
+<area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="930,276,853,298,851,293,935,275"/>
+<area shape="rect" id="Node000013" href="$classDrv8428Driver.html#acc8c5c198f84ea99e7c0dedfffa598f5" title="Configure the current&#45;regulation VREF PWM signal." alt="" coords="691,382,894,410"/>
+<area shape="poly" id="edge12_Node000001_Node000013" title=" " alt="" coords="971,282,901,338,823,384,821,379,898,333,966,285"/>
+<area shape="rect" id="Node000015" href="$classBuzzer.html#a6e1ac3ca87403712a6b0b02a19cee312" title=" " alt="" coords="707,468,878,496"/>
+<area shape="poly" id="edge14_Node000001_Node000015" title=" " alt="" coords="987,286,954,354,930,390,902,423,866,450,829,470,827,465,863,446,898,419,926,387,949,351,983,289"/>
+<area shape="rect" id="Node000019" href="$classBuzzer.html#abafa714910d32d642c76be15dd2060ea" title=" " alt="" coords="187,520,343,548"/>
+<area shape="poly" id="edge22_Node000001_Node000019" title=" " alt="" coords="996,287,990,339,974,399,962,430,946,460,926,487,901,510,866,533,829,552,790,567,750,578,666,591,583,593,502,588,428,577,314,551,314,546,429,572,503,583,583,588,666,586,749,573,788,562,827,547,864,528,898,506,922,483,941,457,957,428,969,397,985,338,993,291"/>
+<area shape="rect" id="Node000003" href="$classDrv8426eDriver.html#a848178f72598a079f5dd3d68688dc54a" title="Construct a DRV8426E driver bound to Zephyr Devicetree GPIO/PWM specs." alt="" coords="424,5,620,50"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="678,29,621,30,619,25,683,27"/>
+<area shape="rect" id="Node000005" href="$classDrv8428Driver.html#a341b957332488f3b3b9cee9bba051f8d" title=" " alt="" coords="412,83,632,111"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="682,98,633,100,632,94,687,96"/>
+<area shape="rect" id="Node000009" href="$tst__Buzzer_8cpp.html#a21397709652f941615d21a05eee6ae25" title=" " alt="" coords="37,318,91,346"/>
+<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="162,312,93,328,90,324,165,308"/>
+<area shape="rect" id="Node000011" href="$tst__Drv8426eDriver_8cpp.html#ae060188c1e72675fffbe3bf2dbdd939e" title=" " alt="" coords="488,296,556,324"/>
+<area shape="poly" id="edge10_Node000010_Node000011" title=" " alt="" coords="669,311,557,313,556,308,674,310"/>
+<area shape="rect" id="Node000012" href="$classDrv8426eDriver.html#a0f2a5b9f74f5637580b2a1307558395f" title="Destroy the driver and place hardware in a safe disabled state." alt="" coords="419,348,625,393"/>
+<area shape="poly" id="edge11_Node000010_Node000012" title=" " alt="" coords="710,329,626,350,625,345,715,327"/>
+<area shape="rect" id="Node000014" href="$classDrv8428Driver.html#a914c338fd49033fa564ae83afb921c21" title=" " alt="" coords="407,416,637,444"/>
+<area shape="poly" id="edge13_Node000013_Node000014" title=" " alt="" coords="673,411,636,418,635,413,678,410"/>
+<area shape="rect" id="Node000016" href="$classBuzzer.html#acbb32df95ae1af7d4ba9bb01dc9e3b20" title="Stop playing the current tune." alt="" coords="472,468,573,496"/>
+<area shape="poly" id="edge15_Node000015_Node000016" title=" " alt="" coords="689,483,573,485,573,480,694,482"/>
+<area shape="poly" id="edge21_Node000015_Node000019" title=" " alt="" coords="700,499,638,510,481,525,344,533,343,528,480,520,637,505,694,500"/>
+<area shape="rect" id="Node000017" href="$classBuzzer.html#ac9380686a8aa8ed9ec7ab32ff658d4b6" title="Play a tune on the buzzer. (async)." alt="" coords="199,362,330,390"/>
+<area shape="poly" id="edge16_Node000016_Node000017" title=" " alt="" coords="454,471,406,458,339,425,287,393,287,388,341,421,408,453,459,470"/>
+<area shape="rect" id="Node000018" href="$classpump_1_1VirtualPump.html#af531216ae73ea80ab060fdf5183a3723" title=" " alt="" coords="171,468,359,496"/>
+<area shape="poly" id="edge18_Node000016_Node000018" title=" " alt="" coords="453,483,360,485,359,480,459,482"/>
+<area shape="poly" id="edge19_Node000016_Node000019" title=" " alt="" coords="454,496,337,522,336,517,459,495"/>
+<area shape="poly" id="edge17_Node000017_Node000009" title=" " alt="" coords="182,360,92,340,91,335,186,356"/>
+<area shape="rect" id="Node000020" href="$classBuzzer.html#a52a27bcf1c3c794dcd58af9648d8a1d6" title=" " alt="" coords="5,520,123,548"/>
+<area shape="poly" id="edge20_Node000019_Node000020" title=" " alt="" coords="169,535,123,537,123,532,174,533"/>
 </map>

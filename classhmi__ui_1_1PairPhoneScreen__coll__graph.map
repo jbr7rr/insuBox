@@ -1,0 +1,5 @@
+<map id="hmi_ui::PairPhoneScreen" name="hmi_ui::PairPhoneScreen">
+<area shape="rect" id="Node000001" title="&quot;Pair phone&quot; page: countdown of the pairing window, passkey check and result (284 x 76 px)." alt="" coords="15,106,196,134"/>
+<area shape="rect" id="Node000002" href="$structhmi__ui_1_1PairPhoneCallbacks.html" title="Callbacks invoked by PairPhoneScreen." alt="" coords="5,5,206,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="108,47,108,106,103,105,103,50"/>
+</map>

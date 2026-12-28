@@ -16,6 +16,9 @@ var annotated_dup =
       [ "HoldConfirmScreen", "classhmi__ui_1_1HoldConfirmScreen.html", "classhmi__ui_1_1HoldConfirmScreen" ],
       [ "MainScreenCallbacks", "structhmi__ui_1_1MainScreenCallbacks.html", "structhmi__ui_1_1MainScreenCallbacks" ],
       [ "MainScreen", "classhmi__ui_1_1MainScreen.html", "classhmi__ui_1_1MainScreen" ],
+      [ "PairingText", "structhmi__ui_1_1PairingText.html", "structhmi__ui_1_1PairingText" ],
+      [ "PairPhoneCallbacks", "structhmi__ui_1_1PairPhoneCallbacks.html", "structhmi__ui_1_1PairPhoneCallbacks" ],
+      [ "PairPhoneScreen", "classhmi__ui_1_1PairPhoneScreen.html", "classhmi__ui_1_1PairPhoneScreen" ],
       [ "SafetyLimitsScreenCallbacks", "structhmi__ui_1_1SafetyLimitsScreenCallbacks.html", "structhmi__ui_1_1SafetyLimitsScreenCallbacks" ],
       [ "SafetyLimitsScreen", "classhmi__ui_1_1SafetyLimitsScreen.html", "classhmi__ui_1_1SafetyLimitsScreen" ],
       [ "SettingsScreenCallbacks", "structhmi__ui_1_1SettingsScreenCallbacks.html", "structhmi__ui_1_1SettingsScreenCallbacks" ],
@@ -25,6 +28,18 @@ var annotated_dup =
       [ "TbrScreenCallbacks", "structhmi__ui_1_1TbrScreenCallbacks.html", "structhmi__ui_1_1TbrScreenCallbacks" ],
       [ "TbrScreen", "classhmi__ui_1_1TbrScreen.html", "classhmi__ui_1_1TbrScreen" ],
       [ "WakeKeyFilter", "classhmi__ui_1_1WakeKeyFilter.html", "classhmi__ui_1_1WakeKeyFilter" ]
+    ] ],
+    [ "phone", "namespacephone.html", [
+      [ "VirtualAdapter", "classphone_1_1VirtualAdapter.html", "classphone_1_1VirtualAdapter" ],
+      [ "HciAdapters", "classphone_1_1HciAdapters.html", "classphone_1_1HciAdapters" ],
+      [ "_Prompt", "classphone_1_1__Prompt.html", "classphone_1_1__Prompt" ],
+      [ "Phone", "classphone_1_1Phone.html", "classphone_1_1Phone" ]
+    ] ],
+    [ "pump", "namespacepump.html", [
+      [ "PumpController", "classpump_1_1PumpController.html", "classpump_1_1PumpController" ],
+      [ "Pump", "classpump_1_1Pump.html", "classpump_1_1Pump" ],
+      [ "VirtualPump", "classpump_1_1VirtualPump.html", "classpump_1_1VirtualPump" ],
+      [ "SerialPump", "classpump_1_1SerialPump.html", "classpump_1_1SerialPump" ]
     ] ],
     [ "utils", "namespaceutils.html", [
       [ "mutex", "classutils_1_1mutex.html", "classutils_1_1mutex" ],
@@ -48,6 +63,9 @@ var annotated_dup =
     [ "BolusProgressUpdate", "structBolusProgressUpdate.html", "structBolusProgressUpdate" ],
     [ "BolusRequest", "structBolusRequest.html", "structBolusRequest" ],
     [ "BtBluetoothStateChanged", "structBtBluetoothStateChanged.html", "structBtBluetoothStateChanged" ],
+    [ "BtForgetPhoneRequest", "structBtForgetPhoneRequest.html", null ],
+    [ "BtPairingModeRequest", "structBtPairingModeRequest.html", "structBtPairingModeRequest" ],
+    [ "BtPairingStateChanged", "structBtPairingStateChanged.html", "structBtPairingStateChanged" ],
     [ "BtPassKeyConfirmRequest", "structBtPassKeyConfirmRequest.html", "structBtPassKeyConfirmRequest" ],
     [ "BtPassKeyConfirmResponse", "structBtPassKeyConfirmResponse.html", "structBtPassKeyConfirmResponse" ],
     [ "Buzzer", "classBuzzer.html", "classBuzzer" ],

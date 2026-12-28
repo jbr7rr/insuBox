@@ -1,0 +1,7 @@
+<map id="pump.Pump" name="pump.Pump">
+<area shape="rect" id="Node000001" title=" " alt="" coords="105,5,204,33"/>
+<area shape="rect" id="Node000002" href="$classpump_1_1SerialPump.html" title=" " alt="" coords="5,81,142,109"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="132,43,90,83,86,78,127,44"/>
+<area shape="rect" id="Node000003" href="$classpump_1_1VirtualPump.html" title=" " alt="" coords="166,81,309,109"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="182,41,226,81,220,80,180,46"/>
+</map>

@@ -7,5 +7,6 @@ var searchData=
   ['infusion_5fset_5fincomplete_4',['INFUSION_SET_INCOMPLETE',['../IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6ad645791a2b4dbadbf330055e55d272e4',1,'IdsEnums.h']]],
   ['insufficient_5freservoir_5',['INSUFFICIENT_RESERVOIR',['../SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba2cb53217bd30824159ae812becc6b535',1,'SafetyTypes.h']]],
   ['insulin_5fresistant_6',['INSULIN_RESISTANT',['../SafetyTypes_8h.html#ac74ffe62dbf3dadeb865c401d6d3532cabc1ee55ef720f49e433d3499d231c3bc',1,'SafetyTypes.h']]],
-  ['invalid_5finput_7',['INVALID_INPUT',['../SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817bac063281d4adc16ebccfec66aa885b4dd',1,'SafetyTypes.h']]]
+  ['invalid_5finput_7',['INVALID_INPUT',['../SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817bac063281d4adc16ebccfec66aa885b4dd',1,'SafetyTypes.h']]],
+  ['invalid_5ftime_8',['INVALID_TIME',['../namespacebt__cts.html#a2a6907802df868f9d8e6e7fb7952ae42a6be3f973e3405e8720ed050a3e52a482',1,'bt_cts']]]
 ];

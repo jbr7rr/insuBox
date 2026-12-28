@@ -1,0 +1,12 @@
+<map id="test_time.current_time" name="test_time.current_time">
+<area shape="rect" id="Node000001" title=" " alt="" coords="507,87,677,114"/>
+<area shape="rect" id="Node000002" href="$namespacetest__time.html#a0d4e4be77cc96ac059a07e37e4215bce" title=" " alt="" coords="267,5,459,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="537,81,458,54,408,36,408,31,460,49,542,81"/>
+<area shape="rect" id="Node000003" href="$namespacetest__time.html#a80bc67c165bf28b82d76363c8172e0b3" title=" " alt="" coords="5,22,219,67"/>
+<area shape="poly" id="edge3_Node000001_Node000003" title=" " alt="" coords="490,91,219,60,219,54,493,87"/>
+<area shape="rect" id="Node000004" href="$namespacetest__time.html#a6a8c0d859f7af6a2ef14efed79fe516d" title=" " alt="" coords="281,108,444,152"/>
+<area shape="poly" id="edge4_Node000001_Node000004" title=" " alt="" coords="489,114,445,122,444,117,494,113"/>
+<area shape="rect" id="Node000005" href="$namespacetest__time.html#a8e40d809aa181e6db17a193421636955" title=" " alt="" coords="288,177,438,222"/>
+<area shape="poly" id="edge5_Node000001_Node000005" title=" " alt="" coords="553,121,460,167,430,179,429,174,458,162,547,122"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="249,32,220,36,218,31,254,29"/>
+</map>

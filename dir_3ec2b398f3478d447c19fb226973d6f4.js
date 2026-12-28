@@ -1,5 +1,7 @@
 var dir_3ec2b398f3478d447c19fb226973d6f4 =
 [
+    [ "ble", "dir_f3dc52404334f118155e7de6195049cd.html", "dir_f3dc52404334f118155e7de6195049cd" ],
+    [ "control", "dir_2dbb83f8763ba633558ed0f9d312fdee.html", "dir_2dbb83f8763ba633558ed0f9d312fdee" ],
     [ "dfu", "dir_5046f7995b5bb9ab7a03850c10d7e519.html", "dir_5046f7995b5bb9ab7a03850c10d7e519" ],
     [ "events", "dir_bd9c9ffbbe4028b5c08de4d56a03104c.html", "dir_bd9c9ffbbe4028b5c08de4d56a03104c" ],
     [ "hmi", "dir_e48eb2d2e6a33181e1afd2a0e7df6bb2.html", "dir_e48eb2d2e6a33181e1afd2a0e7df6bb2" ],

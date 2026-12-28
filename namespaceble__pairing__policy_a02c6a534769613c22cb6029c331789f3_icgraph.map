@@ -1,0 +1,7 @@
+<map id="ble_pairing_policy::shouldRequestSecurity" name="ble_pairing_policy::shouldRequestSecurity">
+<area shape="rect" id="Node000001" title="Decide whether the pump asks a phone that just connected to secure the link." alt="" coords="217,24,395,68"/>
+<area shape="rect" id="Node000002" href="$classBLEComm.html#a351a87dde4318148076d29c7786af120" title=" " alt="" coords="5,5,169,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="199,34,169,32,169,26,204,33"/>
+<area shape="rect" id="Node000003" href="$tst__BlePairingPolicy_8cpp.html#adbec2b313fce83cda3e1efc8c5f495cc" title=" " alt="" coords="60,57,114,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="199,58,114,71,114,66,204,57"/>
+</map>

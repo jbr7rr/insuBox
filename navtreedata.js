@@ -51,6 +51,7 @@ var NAVTREE =
     ] ],
     [ "InsuBox Bluetooth Interface Specification", "md_doc_2ble__interface__spec.html", [
       [ "1. Overview &amp; Design Principles", "md_doc_2ble__interface__spec.html#autotoc_md1-overview--design-principles", [
+        [ "Phone Access", "md_doc_2ble__interface__spec.html#phone-access", null ],
         [ "Bluetooth Device Profile", "md_doc_2ble__interface__spec.html#bluetooth-device-profile", null ]
       ] ],
       [ "2. Insulin Delivery Service (IDS)", "md_doc_2ble__interface__spec.html#autotoc_md2-insulin-delivery-service-ids", null ],
@@ -88,7 +89,8 @@ var NAVTREE =
         [ "2.1 Code Formatting (<span class=\"tt\">clang-format</span>)", "md_doc_2test__plan.html#autotoc_md21-code-formatting-clang-format", null ],
         [ "2.2 Unit Tests (<span class=\"tt\">west twister</span>)", "md_doc_2test__plan.html#autotoc_md22-unit-tests-west-twister", null ],
         [ "2.3 Code Coverage (<span class=\"tt\">gcovr</span> — Matches CI)", "md_doc_2test__plan.html#autotoc_md23-code-coverage-gcovr--matches-ci", null ],
-        [ "2.4 Build &amp; Clinical Config Segregation Checks", "md_doc_2test__plan.html#autotoc_md24-build--clinical-config-segregation-checks", null ]
+        [ "2.4 BLE End-to-End Tests", "md_doc_2test__plan.html#autotoc_md24-ble-end-to-end-tests", null ],
+        [ "2.5 Build &amp; Clinical Config Segregation Checks", "md_doc_2test__plan.html#autotoc_md25-build--clinical-config-segregation-checks", null ]
       ] ],
       [ "3. Writing New Unit Tests", "md_doc_2test__plan.html#autotoc_md3-writing-new-unit-tests", null ]
     ] ],
@@ -110,6 +112,7 @@ var NAVTREE =
         [ "All", "namespacemembers.html", null ],
         [ "Functions", "namespacemembers_func.html", null ],
         [ "Variables", "namespacemembers_vars.html", null ],
+        [ "Typedefs", "namespacemembers_type.html", null ],
         [ "Enumerations", "namespacemembers_enum.html", null ]
       ] ]
     ] ],
@@ -143,19 +146,20 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "AlarmAudioManager_8cpp.html",
-"PosSensorMath_8h_source.html",
-"classAlarmAudioManager.html#a29dcca78e40b3aa45d3e73c05d696081",
-"classFakeClock.html#a03537eefd47a7ea4a58d79d9a4d5a851",
-"classMainScreenVfbTest.html#a649c7ba36724cd3ae4515f06d439b4e3",
-"classSafetySupervisor.html#a6dbf756468d72f8c73858c1ff82aa001",
-"classhmi__ui_1_1BasalEditorScreen.html#ac1d9f490b54e68ef212f9184dfd2344e",
-"classhmi__ui_1_1SafetyLimitsScreen.html#a9a459409ebc651953722a78b5333f7ad",
-"classhmi__ui_1_1TbrScreen.html#af96a9a2d8363a76823d870703e35250c",
-"logo__flat__displ_8c.html#a6b77dcb22fcdc624952dc307331e5db6",
-"structAlarmAcknowledge.html#ab5491c37965f4826749e9fd36b4cb0e6",
-"structPlungerState.html#ad0770adfdce2927b406a2012050b8081",
-"structvirtual__buzzer__state.html#ab1629b3ac294e1000047fc387d9fc506",
-"tst__SafetyUxVfb_8cpp.html#a61730eaba7cc7682a13eeaeb8de05727"
+"MockPumpDeviceCallback_8h.html",
+"bt__ids_8cpp.html#a3736535b1b8dac391b90f9dd05116156",
+"classDrv8428Driver.html#a732e02960c0306924f173621ed841bc5",
+"classInsuBoxPowerDevice.html#a91f46d216486bace2e52270710a37141",
+"classPumpService.html#affbd7baa6ed69c9d80f8ab25e93287d9",
+"classhmi__ui_1_1BasalEditorScreen.html#a828c5971de97064cee844070cfcb95a2af58cbe7e961e56bf28e1944c5ef92dcd",
+"classhmi__ui_1_1PairPhoneScreen.html#a504de57fc93acd6fdf33ea08658380ed",
+"classhmi__ui_1_1TbrScreen.html#a079f19fc90643f91be7c2ab8769d5485",
+"classpump_1_1VirtualPump.html#a8883a9f10d7e868afad50063ca5088ab",
+"logo__flat__displ_8c.html#a3b8ed2fc79f6afb0442c6986f9d46e26",
+"power_2mocks_2MockGpio_8cpp.html#a2ea1126c58645491ecdca6590fe50b2f",
+"structHmiService_1_1BolusProgressUpdateTask.html#ade96222c62ef8317418057379b0bd5dd",
+"structhmi__ui_1_1BasalEditorCallbacks.html#a58def90d826648ff36cd806f50f14fe4",
+"tst__HmiService_8cpp.html#adc92147bd3dc5dce82e381fc8bce516e"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

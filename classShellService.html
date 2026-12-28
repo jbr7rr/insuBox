@@ -126,6 +126,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a20e2cb9584e414e62f0155e2ca2cce3d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle the <span class="tt">insubox prime</span> shell command.  <br /></td></tr>
 <tr class="memitem:a3daa833f0d208ebd344bc2543d915f54" id="r_a3daa833f0d208ebd344bc2543d915f54"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3daa833f0d208ebd344bc2543d915f54">handleBtPairCmd</a> (const struct shell *sh, bool accept)</td></tr>
 <tr class="memdesc:a3daa833f0d208ebd344bc2543d915f54"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle the <span class="tt">insubox bt accept|reject</span> pairing shell command.  <br /></td></tr>
+<tr class="memitem:afc07e6f367ccb754ec04d33756f8038f" id="r_afc07e6f367ccb754ec04d33756f8038f"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afc07e6f367ccb754ec04d33756f8038f">handleBtPairingModeCmd</a> (const struct shell *sh, bool enable)</td></tr>
+<tr class="memdesc:afc07e6f367ccb754ec04d33756f8038f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle the <span class="tt">insubox bt pair|cancel</span> pairing window shell commands.  <br /></td></tr>
+<tr class="memitem:ae7de6143b08119243b4654e9cf828f42" id="r_ae7de6143b08119243b4654e9cf828f42"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae7de6143b08119243b4654e9cf828f42">handleBtForgetCmd</a> (const struct shell *sh)</td></tr>
+<tr class="memdesc:ae7de6143b08119243b4654e9cf828f42"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle the <span class="tt">insubox bt forget</span> shell command, which removes the bonded phone.  <br /></td></tr>
 <tr class="memitem:adb371b7491ee7e3273ca5970565ed10b" id="r_adb371b7491ee7e3273ca5970565ed10b"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adb371b7491ee7e3273ca5970565ed10b">handleBtStatusCmd</a> (const struct shell *sh)</td></tr>
 <tr class="memdesc:adb371b7491ee7e3273ca5970565ed10b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle the <span class="tt">insubox bt status</span> shell command.  <br /></td></tr>
 <tr class="memitem:a3ad1898956c6e04405e334cddd99f0c5" id="r_a3ad1898956c6e04405e334cddd99f0c5"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3ad1898956c6e04405e334cddd99f0c5">handleStatusCmd</a> (const struct shell *sh)</td></tr>
@@ -145,9 +149,15 @@ Static Public Member Functions</h2></td></tr>
 Private Member Functions</h2></td></tr>
 <tr class="memitem:ad71f15db20d930874f2610b23f52644b" id="r_ad71f15db20d930874f2610b23f52644b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad71f15db20d930874f2610b23f52644b">onPassKeyConfirmRequest</a> (const <a class="el" href="structBtPassKeyConfirmRequest.html">BtPassKeyConfirmRequest</a> &amp;request)</td></tr>
 <tr class="memitem:a0423f018ffe29ac50d282b57c064d979" id="r_a0423f018ffe29ac50d282b57c064d979"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0423f018ffe29ac50d282b57c064d979">onBtBluetoothStateChanged</a> (const <a class="el" href="structBtBluetoothStateChanged.html">BtBluetoothStateChanged</a> &amp;state)</td></tr>
+<tr class="memitem:af40e5167c539c34026677bf151c83dbe" id="r_af40e5167c539c34026677bf151c83dbe"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af40e5167c539c34026677bf151c83dbe">onBtPairingStateChanged</a> (const <a class="el" href="structBtPairingStateChanged.html">BtPairingStateChanged</a> &amp;pairing)</td></tr>
+<tr class="memitem:a393600b724afb21e48b9357975915785" id="r_a393600b724afb21e48b9357975915785"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a393600b724afb21e48b9357975915785">clearPendingPairing</a> (const struct bt_conn *conn)</td></tr>
 <tr class="memitem:ac5dbc6e4bf75e048340b9b6714bb504f" id="r_ac5dbc6e4bf75e048340b9b6714bb504f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac5dbc6e4bf75e048340b9b6714bb504f">onBolusProgressUpdate</a> (const <a class="el" href="structBolusProgressUpdate.html">BolusProgressUpdate</a> &amp;update)</td></tr>
 <tr class="memitem:a8154f5ce132fba017c17be08f21fe250" id="r_a8154f5ce132fba017c17be08f21fe250"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8154f5ce132fba017c17be08f21fe250">onPumpStatusUpdate</a> (const <a class="el" href="structPumpStatus.html">PumpStatus</a> &amp;status)</td></tr>
 <tr class="memitem:a04212be986c9510dfb5b353629b2a758" id="r_a04212be986c9510dfb5b353629b2a758"><td class="memItemLeft" align="right" valign="top">time_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a04212be986c9510dfb5b353629b2a758">getCurrentTimestamp</a> () const</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pri-static-methods" class="groupheader"><a id="pri-static-methods" name="pri-static-methods"></a>
+Static Private Member Functions</h2></td></tr>
+<tr class="memitem:a9d3b688ddc1bd734da1c0e978aaf1b21" id="r_a9d3b688ddc1bd734da1c0e978aaf1b21"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9d3b688ddc1bd734da1c0e978aaf1b21">onPumpAnnunciation</a> (const <a class="el" href="structPumpAnnunciationStatus.html">PumpAnnunciationStatus</a> &amp;status)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-attribs" class="groupheader"><a id="pri-attribs" name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
@@ -157,6 +167,7 @@ Private Attributes</h2></td></tr>
 <tr class="memitem:a9f532514ec40e96b3d5dbfd4450d7b5e" id="r_a9f532514ec40e96b3d5dbfd4450d7b5e"><td class="memItemLeft" align="right" valign="top">unsigned int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9f532514ec40e96b3d5dbfd4450d7b5e">mPendingPasskey</a> = 0</td></tr>
 <tr class="memitem:a62a32b48b15e39735a0ae35bb9a288e3" id="r_a62a32b48b15e39735a0ae35bb9a288e3"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a62a32b48b15e39735a0ae35bb9a288e3">mHasPendingPairing</a> = false</td></tr>
 <tr class="memitem:a1cf49b295e7c14c37769abac3b4b0fe4" id="r_a1cf49b295e7c14c37769abac3b4b0fe4"><td class="memItemLeft" align="right" valign="top">std::optional&lt; <a class="el" href="BLEComm_8h.html#aa971fd9e627491cdc6e9026e0afbd2ec">BtState</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1cf49b295e7c14c37769abac3b4b0fe4">mLastBtState</a></td></tr>
+<tr class="memitem:a12027b3356c6b8e5eef6942b42d0ab4a" id="r_a12027b3356c6b8e5eef6942b42d0ab4a"><td class="memItemLeft" align="right" valign="top">std::optional&lt; <a class="el" href="structBtPairingStateChanged.html">BtPairingStateChanged</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a12027b3356c6b8e5eef6942b42d0ab4a">mLastPairingState</a></td></tr>
 <tr class="memitem:a057e69d72afc2b7057108e9d12f55353" id="r_a057e69d72afc2b7057108e9d12f55353"><td class="memItemLeft" align="right" valign="top">std::optional&lt; <a class="el" href="structBolusProgressUpdate.html">BolusProgressUpdate</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a057e69d72afc2b7057108e9d12f55353">mLastBolusProgress</a></td></tr>
 <tr class="memitem:a76b821b969c3d43971ac65d267154841" id="r_a76b821b969c3d43971ac65d267154841"><td class="memItemLeft" align="right" valign="top">std::optional&lt; <a class="el" href="structPumpStatus.html">PumpStatus</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a76b821b969c3d43971ac65d267154841">mLastPumpStatus</a></td></tr>
 </table><table class="memberdecls">
@@ -230,6 +241,48 @@ Here is the caller graph for this function:</div>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a393600b724afb21e48b9357975915785" name="a393600b724afb21e48b9357975915785"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a393600b724afb21e48b9357975915785">&#9670;&#160;</a></span>clearPendingPairing()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void ShellService::clearPendingPairing </td>
+          <td>(</td>
+          <td class="paramtype">const struct bt_conn *</td>          <td class="paramname"><span class="paramname"><em>conn</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classShellService_a393600b724afb21e48b9357975915785_icgraph.png" border="0" usemap="#aclassShellService_a393600b724afb21e48b9357975915785_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassShellService_a393600b724afb21e48b9357975915785_icgraph" id="aclassShellService_a393600b724afb21e48b9357975915785_icgraph">
+<area shape="rect" title=" " alt="" coords="726,40,920,85"/>
+<area shape="rect" href="classShellService.html#a0423f018ffe29ac50d282b57c064d979" title=" " alt="" coords="476,5,678,50"/>
+<area shape="poly" title=" " alt="" coords="708,47,679,45,679,39,714,47"/>
+<area shape="rect" href="classShellService.html#af40e5167c539c34026677bf151c83dbe" title=" " alt="" coords="486,75,669,119"/>
+<area shape="poly" title=" " alt="" coords="714,78,670,87,669,81,708,78"/>
+<area shape="rect" href="classShellService.html#aaf2779b07c41fae5f4fae047863e124a" title="Construct ShellService bound to the given event dispatcher." alt="" coords="239,48,428,76"/>
+<area shape="poly" title=" " alt="" coords="458,45,429,52,428,46,463,44"/>
+<area shape="rect" href="classShellService.html#a199e4e21aa414e58e605b84dd08e641f" title="Return the active ShellService singleton instance." alt="" coords="5,48,191,76"/>
+<area shape="poly" title=" " alt="" coords="220,63,191,65,191,60,226,62"/>
+<area shape="poly" title=" " alt="" coords="467,82,429,79,429,73,473,82"/>
+</map>
+</div>
+
+</div>
+</div>
 <a id="a4dabb68f8fe85ab6e7cc0cbb353f9fe1" name="a4dabb68f8fe85ab6e7cc0cbb353f9fe1"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a4dabb68f8fe85ab6e7cc0cbb353f9fe1">&#9670;&#160;</a></span>dispatchEvent()</h2>
 
@@ -371,6 +424,32 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
+<a id="ae7de6143b08119243b4654e9cf828f42" name="ae7de6143b08119243b4654e9cf828f42"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae7de6143b08119243b4654e9cf828f42">&#9670;&#160;</a></span>handleBtForgetCmd()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int ShellService::handleBtForgetCmd </td>
+          <td>(</td>
+          <td class="paramtype">const struct shell *</td>          <td class="paramname"><span class="paramname"><em>sh</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Handle the <span class="tt">insubox bt forget</span> shell command, which removes the bonded phone. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">sh</td><td>Zephyr shell instance for output formatting. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> code. </dd></dl>
+
+</div>
+</div>
 <a id="a3daa833f0d208ebd344bc2543d915f54" name="a3daa833f0d208ebd344bc2543d915f54"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a3daa833f0d208ebd344bc2543d915f54">&#9670;&#160;</a></span>handleBtPairCmd()</h2>
 
@@ -399,6 +478,37 @@ Here is the caller graph for this function:</div>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> code if no pairing request is pending. </dd></dl>
+
+</div>
+</div>
+<a id="afc07e6f367ccb754ec04d33756f8038f" name="afc07e6f367ccb754ec04d33756f8038f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afc07e6f367ccb754ec04d33756f8038f">&#9670;&#160;</a></span>handleBtPairingModeCmd()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int ShellService::handleBtPairingModeCmd </td>
+          <td>(</td>
+          <td class="paramtype">const struct shell *</td>          <td class="paramname"><span class="paramname"><em>sh</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>enable</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Handle the <span class="tt">insubox bt pair|cancel</span> pairing window shell commands. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">sh</td><td>Zephyr shell instance for output formatting. </td></tr>
+    <tr><td class="paramname">enable</td><td>True to open the pairing window, false to close it. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> code. </dd></dl>
 
 </div>
 </div>
@@ -672,6 +782,43 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
+<a id="af40e5167c539c34026677bf151c83dbe" name="af40e5167c539c34026677bf151c83dbe"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af40e5167c539c34026677bf151c83dbe">&#9670;&#160;</a></span>onBtPairingStateChanged()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void ShellService::onBtPairingStateChanged </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structBtPairingStateChanged.html">BtPairingStateChanged</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>pairing</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classShellService_af40e5167c539c34026677bf151c83dbe_icgraph.png" border="0" usemap="#aclassShellService_af40e5167c539c34026677bf151c83dbe_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassShellService_af40e5167c539c34026677bf151c83dbe_icgraph" id="aclassShellService_af40e5167c539c34026677bf151c83dbe_icgraph">
+<area shape="rect" title=" " alt="" coords="476,5,659,50"/>
+<area shape="rect" href="classShellService.html#aaf2779b07c41fae5f4fae047863e124a" title="Construct ShellService bound to the given event dispatcher." alt="" coords="239,14,428,42"/>
+<area shape="poly" title=" " alt="" coords="458,28,428,30,428,25,463,28"/>
+<area shape="rect" href="classShellService.html#a199e4e21aa414e58e605b84dd08e641f" title="Return the active ShellService singleton instance." alt="" coords="5,14,191,42"/>
+<area shape="poly" title=" " alt="" coords="220,28,191,30,191,25,226,27"/>
+</map>
+</div>
+
+</div>
+</div>
 <a id="ad71f15db20d930874f2610b23f52644b" name="ad71f15db20d930874f2610b23f52644b"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ad71f15db20d930874f2610b23f52644b">&#9670;&#160;</a></span>onPassKeyConfirmRequest()</h2>
 
@@ -704,6 +851,43 @@ Here is the caller graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="458,28,429,30,429,25,463,28"/>
 <area shape="rect" href="classShellService.html#a199e4e21aa414e58e605b84dd08e641f" title="Return the active ShellService singleton instance." alt="" coords="5,14,191,42"/>
 <area shape="poly" title=" " alt="" coords="220,28,191,30,191,25,226,27"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="a9d3b688ddc1bd734da1c0e978aaf1b21" name="a9d3b688ddc1bd734da1c0e978aaf1b21"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9d3b688ddc1bd734da1c0e978aaf1b21">&#9670;&#160;</a></span>onPumpAnnunciation()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void ShellService::onPumpAnnunciation </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structPumpAnnunciationStatus.html">PumpAnnunciationStatus</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>status</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classShellService_a9d3b688ddc1bd734da1c0e978aaf1b21_icgraph.png" border="0" usemap="#aclassShellService_a9d3b688ddc1bd734da1c0e978aaf1b21_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassShellService_a9d3b688ddc1bd734da1c0e978aaf1b21_icgraph" id="aclassShellService_a9d3b688ddc1bd734da1c0e978aaf1b21_icgraph">
+<area shape="rect" title=" " alt="" coords="476,5,723,33"/>
+<area shape="rect" href="classShellService.html#aaf2779b07c41fae5f4fae047863e124a" title="Construct ShellService bound to the given event dispatcher." alt="" coords="239,5,428,33"/>
+<area shape="poly" title=" " alt="" coords="458,19,429,22,429,17,463,19"/>
+<area shape="rect" href="classShellService.html#a199e4e21aa414e58e605b84dd08e641f" title="Return the active ShellService singleton instance." alt="" coords="5,5,191,33"/>
+<area shape="poly" title=" " alt="" coords="220,19,191,22,191,17,226,19"/>
 </map>
 </div>
 
@@ -846,6 +1030,28 @@ Here is the caller graph for this function:</div>
       <table class="memname">
         <tr>
           <td class="memname">std::optional&lt;<a class="el" href="BLEComm_8h.html#aa971fd9e627491cdc6e9026e0afbd2ec">BtState</a>&gt; ShellService::mLastBtState</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a12027b3356c6b8e5eef6942b42d0ab4a" name="a12027b3356c6b8e5eef6942b42d0ab4a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a12027b3356c6b8e5eef6942b42d0ab4a">&#9670;&#160;</a></span>mLastPairingState</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::optional&lt;<a class="el" href="structBtPairingStateChanged.html">BtPairingStateChanged</a>&gt; ShellService::mLastPairingState</td>
         </tr>
       </table>
   </td>
