@@ -89,6 +89,7 @@ TEST_F(HmiServiceTest, pumpTherapySnapshot_Should_UpdateViewModelAndNotifyDevice
     snap.reservoirLevelKnown = true;
     snap.reservoirLevelUnits = 185.0f;
     snap.primed = true;
+    snap.deliveryReady = true;
     snap.scheduledBasalRateUph = 0.85f;
     snap.effectiveBasalRateUph = 1.50f;
     snap.activeTbr.active = true;
@@ -436,11 +437,14 @@ TEST_F(HmiServiceTest, transientRejections_Should_ClearOnRecoveryWhileRetainingR
     PumpTherapySnapshot usbSnap{};
     usbSnap.timeZone.source = TimeZoneSource::OTHER;
     usbSnap.usbConnected = true;
+    usbSnap.deliveryReady = false;
     usbSnap.faultLockout = false;
+    usbSnap.deliveryReady = true;
     usbSnap.reservoirAttached = true;
     usbSnap.reservoirLevelKnown = true;
     usbSnap.reservoirLevelUnits = 150.0f;
     usbSnap.primed = false;
+    usbSnap.deliveryReady = false;
     mEventDispatcher.dispatch(usbSnap);
     mEventDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::SYSTEM_ISSUE, false});
     mHmiService.flushWork();
@@ -451,7 +455,9 @@ TEST_F(HmiServiceTest, transientRejections_Should_ClearOnRecoveryWhileRetainingR
 
     PumpTherapySnapshot recoveredSnap = usbSnap;
     recoveredSnap.usbConnected = false;
+    recoveredSnap.deliveryReady = true;
     recoveredSnap.primed = true;
+    recoveredSnap.deliveryReady = true;
     mEventDispatcher.dispatch(recoveredSnap);
     mHmiService.flushWork();
 
@@ -475,6 +481,7 @@ TEST_F(HmiServiceTest, transientRejections_Should_ClearOnRecoveryWhileRetainingR
     // Act — Real storage fault lockout MUST retain SYSTEM_ISSUE and keep Bolus blocked
     PumpTherapySnapshot faultSnap = recoveredSnap;
     faultSnap.faultLockout = true;
+    faultSnap.deliveryReady = false;
     mEventDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::SYSTEM_ISSUE, false});
     mEventDispatcher.dispatch(faultSnap);
     mHmiService.flushWork();
@@ -493,6 +500,7 @@ TEST_F(HmiServiceTest, criticalBatteryAlarm_Should_BlockBolusEligibility)
     healthy.reservoirLevelKnown = true;
     healthy.reservoirLevelUnits = 150.0f;
     healthy.primed = true;
+    healthy.deliveryReady = true;
     mEventDispatcher.dispatch(healthy);
     mHmiService.flushWork();
     EXPECT_FALSE(mHmiService.getState().isBolusBlocked());
@@ -529,8 +537,11 @@ TEST_F(HmiServiceTest, rebootReconciliationSystemIssue_Should_SurvivePumpStatusA
     snap.reservoirLevelKnown = true;
     snap.reservoirLevelUnits = 100.0f;
     snap.primed = true;
+    snap.deliveryReady = true;
     snap.usbConnected = false;
+    snap.deliveryReady = true;
     snap.faultLockout = false;
+    snap.deliveryReady = true;
     mEventDispatcher.dispatch(snap);
     mHmiService.flushWork();
 
@@ -558,8 +569,11 @@ TEST_F(HmiServiceTest, usbAbortOrdering_Should_ClearAfterAckAndUnplugWithoutClea
     delivering.reservoirLevelKnown = true;
     delivering.reservoirLevelUnits = 150.0f;
     delivering.primed = true;
+    delivering.deliveryReady = true;
     delivering.usbConnected = false;
+    delivering.deliveryReady = true;
     delivering.faultLockout = false;
+    delivering.deliveryReady = true;
     mEventDispatcher.dispatch(delivering);
     mHmiService.flushWork();
 
@@ -568,6 +582,7 @@ TEST_F(HmiServiceTest, usbAbortOrdering_Should_ClearAfterAckAndUnplugWithoutClea
     PumpTherapySnapshot usbIdle = delivering;
     usbIdle.activeMode = PumpActiveMode::IDLE;
     usbIdle.usbConnected = true;
+    usbIdle.deliveryReady = false;
     mEventDispatcher.dispatch(usbIdle);
     mHmiService.flushWork();
 
@@ -577,6 +592,7 @@ TEST_F(HmiServiceTest, usbAbortOrdering_Should_ClearAfterAckAndUnplugWithoutClea
 
     PumpTherapySnapshot unplugged = usbIdle;
     unplugged.usbConnected = false;
+    unplugged.deliveryReady = true;
     mEventDispatcher.dispatch(unplugged);
     mHmiService.flushWork();
 
@@ -648,7 +664,9 @@ TEST_F(HmiServiceTest, reconcilePumpState_Should_PreservePersistedReservoirEmpty
     emptyLocked.reservoirLevelKnown = true;
     emptyLocked.reservoirLevelUnits = 100.0f;
     emptyLocked.primed = false;
+    emptyLocked.deliveryReady = false;
     emptyLocked.faultLockout = true;
+    emptyLocked.deliveryReady = false;
     emptyLocked.faultLockoutMask = FaultLockoutFlags::RESERVOIR_EMPTY;
 
     // Act
@@ -806,4 +824,22 @@ TEST_F(HmiServiceTest, clinicalUsbUpdateModePath_Should_WorkWithoutShellOrAutoDf
     EXPECT_TRUE(mHmiService.getState().updateModeActive);
     EXPECT_FALSE(mHmiService.getState().updateModeRejected);
     EXPECT_GT(mHmiService.getState().updateModeSequence, rejectedSeq);
+}
+
+TEST_F(HmiServiceTest, therapyRequests_Should_SayTheyComeFromTheScreen)
+{
+    // Arrange
+    std::vector<RequestSource> sources;
+    mEventDispatcher.subscribe<StopTherapy>([&](const StopTherapy &r) { sources.push_back(r.request.source); });
+    mEventDispatcher.subscribe<ResumeTherapy>([&](const ResumeTherapy &r) { sources.push_back(r.request.source); });
+    mEventDispatcher.subscribe<BolusRequest>([&](const BolusRequest &r) { sources.push_back(r.request.source); });
+    auto &cb = static_cast<IHmiCallback &>(mHmiService);
+
+    // Act
+    cb.stopTherapyRequest();
+    cb.resumeTherapyRequest();
+    cb.bolusRequest(1.0f, 1700000100);
+
+    // Assert
+    EXPECT_EQ(sources, std::vector<RequestSource>(3U, RequestSource::PUMP_SCREEN));
 }

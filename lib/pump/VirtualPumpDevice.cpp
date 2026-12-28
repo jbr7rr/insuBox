@@ -66,13 +66,14 @@ void VirtualPumpDevice::init()
     k_work_reschedule(&mSubContainer.statusWork, K_NO_WAIT);
 }
 
-void VirtualPumpDevice::onBolusRequest(float amount, time_t timestamp)
+void VirtualPumpDevice::onBolusRequest(float amount, time_t timestamp, uint32_t deliveryId)
 {
     LOG_DBG("Bolus request: %.2f at %lld", static_cast<double>(amount), static_cast<long long>(timestamp));
     mRetractCompleted = false;
     mSubContainer.requestedBolus = amount;
     mSubContainer.deliveredBolus = 0.0f;
     mSubContainer.requestedTimestamp = timestamp;
+    mSubContainer.deliveryId = deliveryId;
 
     k_work_reschedule(&mSubContainer.statusWork, K_NO_WAIT);
 }
@@ -80,6 +81,10 @@ void VirtualPumpDevice::onBolusRequest(float amount, time_t timestamp)
 void VirtualPumpDevice::onStopBolusRequest()
 {
     LOG_DBG("Stop bolus request");
+    if (mSubContainer.requestedBolus <= 0.0f)
+    {
+        return; // Nothing is running, so there is nothing to report
+    }
     BolusProgressUpdate progress = {
         .requestedAmount = mSubContainer.requestedBolus,
         .requestedTimestamp = mSubContainer.requestedTimestamp,
@@ -91,6 +96,14 @@ void VirtualPumpDevice::onStopBolusRequest()
 
     mSubContainer.requestedBolus = 0.0f;
     k_work_reschedule(&mSubContainer.statusWork, K_NO_WAIT);
+}
+
+void VirtualPumpDevice::onCancelDelivery(uint32_t deliveryId)
+{
+    if (mSubContainer.requestedBolus > 0.0f && mSubContainer.deliveryId == deliveryId)
+    {
+        onStopBolusRequest();
+    }
 }
 
 void VirtualPumpDevice::onRetractRequest()

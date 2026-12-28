@@ -317,7 +317,7 @@ TEST_F(IdsReadModelTest, statusReader_Should_ReportDeliveredInsulin_WithRollover
 
 TEST_F(IdsReadModelTest, statusReader_Should_RefuseUnsupportedProcedures)
 {
-    EXPECT_EQ(ask({0x30, 0x03}), (Bytes{0x03, 0x03, 0x30, 0x03, 0x70})); // Active bolus IDs
+    EXPECT_EQ(ask({0x56, 0x03}), (Bytes{0x03, 0x03, 0x56, 0x03, 0x70})); // Active bolus delivery
     EXPECT_EQ(ask({0xFF, 0xFF}), (Bytes{0x03, 0x03, 0xFF, 0xFF, 0x70}));
 }
 
@@ -361,4 +361,26 @@ TEST(IdsPacketTest, add_Should_NeverWritePastTheEnd)
     packet.add8(1U);
     packet.add8(1U);
     EXPECT_EQ(packet.length, IdsPacket::MAX_LENGTH);
+}
+
+TEST_F(IdsReadModelTest, activeBolusIds_Should_ListTheRunningBolus)
+{
+    // Act and assert: none
+    EXPECT_EQ(ask({0x30, 0x03}), (Bytes{0x3F, 0x03, 0x00}));
+
+    // Act
+    PumpTherapySnapshot pump = readyPump();
+    pump.activeBolusId = 0x1234U;
+    (void)mModel.onTherapySnapshot(pump);
+
+    // Assert
+    EXPECT_EQ(ask({0x30, 0x03}), (Bytes{0x3F, 0x03, 0x01, 0x34, 0x12}));
+    EXPECT_EQ(bytes(mModel.statusChanged()), (Bytes{0x40, 0x00}));
+    EXPECT_EQ(ask({0x30, 0x03, 0x00}), (Bytes{0x03, 0x03, 0x30, 0x03, 0x71}));
+
+    // Act and assert: unknown until the pump has reported
+    IdsReadModel fresh;
+    const Bytes request{0x30, 0x03};
+    EXPECT_EQ(bytes(fresh.handleStatusReader(request.data(), request.size(), NOW)),
+              (Bytes{0x03, 0x03, 0x30, 0x03, 0x72}));
 }

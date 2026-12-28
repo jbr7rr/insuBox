@@ -111,6 +111,7 @@ namespace
         st.pump.reservoirLevelKnown = true;
         st.pump.reservoirLevelUnits = 142.5f;
         st.pump.primed = true;
+        st.pump.deliveryReady = true;
         st.pump.deliveredLastHourUnits = 4.35f;
         st.pump.safetyLimits = SafetyLimits::defaultsFor(PatientType::ADULT);
         st.pump.basalProfile.segmentCount = 2U;
@@ -590,6 +591,7 @@ TEST(SettingsLimitsUxVfbTest, RenderPr4ContactSheetFrames)
         input.init(lv_group_get_default());
         HmiState dfuReady = st;
         dfuReady.pump.usbConnected = true;
+        dfuReady.pump.deliveryReady = false;
         hmi_ui::SettingsScreen screen{};
         screen.create(lv_screen_active(), dfuReady, {});
         input.pressDown(4);
@@ -611,6 +613,7 @@ TEST(SettingsLimitsUxVfbTest, RenderPr4ContactSheetFrames)
         input.init(lv_group_get_default());
         HmiState dfuRej = st;
         dfuRej.pump.usbConnected = false;
+        dfuRej.pump.deliveryReady = true;
         hmi_ui::SettingsScreen screen{};
         screen.create(lv_screen_active(), dfuRej, {});
         input.pressDown(4);
@@ -632,6 +635,7 @@ TEST(SettingsLimitsUxVfbTest, RenderPr4ContactSheetFrames)
         input.init(lv_group_get_default());
         HmiState dfuStopFail = st;
         dfuStopFail.pump.usbConnected = true;
+        dfuStopFail.pump.deliveryReady = false;
         hmi_ui::SettingsScreen screen{};
         screen.create(lv_screen_active(), dfuStopFail, {});
         input.pressDown(4);

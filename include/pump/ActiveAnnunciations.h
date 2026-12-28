@@ -77,7 +77,8 @@ struct ActiveAnnunciations
             if (activeAnnunciations[i] == type)
             {
                 const bool clearNonLockoutSystemIssue = (type == AnnunciationType::SYSTEM_ISSUE) && hasPumpState &&
-                                                        !pump.faultLockout && !pump.usbConnected;
+                                                        !pump.faultLockout && !pump.usbConnected &&
+                                                        !pump.therapyStopUnsaved;
                 if (annunciation_policy::clearsOnAcknowledge(type) || clearNonLockoutSystemIssue)
                 {
                     updateAnnunciation(type, true);
@@ -144,7 +145,7 @@ struct ActiveAnnunciations
         }
         const bool storageFault = (pump.faultLockoutMask & FaultLockoutFlags::STORAGE) != 0U ||
                                   (pump.faultLockout && pump.faultLockoutMask == FaultLockoutFlags::NONE);
-        if (!storageFault && !pump.usbConnected &&
+        if (!storageFault && !pump.usbConnected && !pump.therapyStopUnsaved &&
             (systemIssueFromUsb || isAnnunciationAcknowledged(AnnunciationType::SYSTEM_ISSUE)))
         {
             updateAnnunciation(AnnunciationType::SYSTEM_ISSUE, true);

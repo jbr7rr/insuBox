@@ -12,9 +12,7 @@ set(SOURCES
     ../../../lib/control/bt_ids/AnnunciationIds.cpp
     ../../../lib/control/bt_ids/IdsReadModel.cpp
     ../../../lib/control/bt_ids/InsulinDeliveryDevice.cpp
-    ../../../lib/pump/LocalTime.cpp
     ../../../lib/pump/TimeZoneManager.cpp
-    ../../../lib/pump/TimeZonePlaces.cpp
     tst_AnnunciationIds.cpp
     tst_CurrentTimeCodec.cpp
     tst_CurrentTimeWriter.cpp

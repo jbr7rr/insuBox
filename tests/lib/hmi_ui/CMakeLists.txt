@@ -19,9 +19,7 @@ set(SOURCES
     ../../../lib/hmi/insubox/ui/SettingsScreen.cpp
     ../../../lib/hmi/insubox/ui/SettingsWidgets.cpp
     ../../../lib/hmi/insubox/ui/TimeScreen.cpp
-    ../../../lib/pump/LocalTime.cpp
     ../../../lib/pump/TimeZoneManager.cpp
-    ../../../lib/pump/TimeZonePlaces.cpp
     tst_MainScreenVfb.cpp
     tst_SafetyUxVfb.cpp
     tst_TherapyUxVfb.cpp

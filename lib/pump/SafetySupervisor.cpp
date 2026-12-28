@@ -309,6 +309,11 @@ SafetyDecision SafetySupervisor::checkLockouts() const
         return reject(SafetyRejectReason::FAULT_LOCKOUT, primaryFaultAnnunciation());
     }
 
+    if (mTherapyStopped)
+    {
+        return reject(SafetyRejectReason::THERAPY_STOPPED);
+    }
+
     if (mUsbConnected)
     {
         return reject(SafetyRejectReason::USB_WEAR_INTERLOCK, AnnunciationType::SYSTEM_ISSUE);
@@ -413,6 +418,11 @@ SafetyDecision SafetySupervisor::evaluateTempBasal(float rateUph, uint16_t durat
     if (isFaulted())
     {
         return reject(SafetyRejectReason::FAULT_LOCKOUT, primaryFaultAnnunciation());
+    }
+
+    if (mTherapyStopped)
+    {
+        return reject(SafetyRejectReason::THERAPY_STOPPED);
     }
 
     if (mUsbConnected)

@@ -8,7 +8,8 @@ class MockPumpDevice : public IPumpDevice
 {
 public:
     MOCK_METHOD(void, init, (), (override));
-    MOCK_METHOD(void, onBolusRequest, (float amount, time_t timestamp), (override));
+    MOCK_METHOD(void, onBolusRequest, (float amount, time_t timestamp, uint32_t deliveryId), (override));
+    MOCK_METHOD(void, onCancelDelivery, (uint32_t deliveryId), (override));
     MOCK_METHOD(void, onStopBolusRequest, (), (override));
     MOCK_METHOD(void, onRetractRequest, (), (override));
     MOCK_METHOD(void, onPrimeRequest, (), (override));

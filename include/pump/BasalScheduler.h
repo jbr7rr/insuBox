@@ -2,8 +2,8 @@
 #define BASAL_SCHEDULER_H
 
 #include <ctime>
-#include <pump/LocalTime.h>
 #include <pump/SafetyTypes.h>
+#include <utils/LocalTime.h>
 
 struct BasalTickResult
 {

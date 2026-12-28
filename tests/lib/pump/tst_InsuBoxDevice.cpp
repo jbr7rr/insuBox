@@ -46,9 +46,14 @@ namespace
             init();
         }
 
-        void startBolus(float amount, time_t timestamp = 1000)
+        void startBolus(float amount, time_t timestamp = 1000, uint32_t deliveryId = 1U)
         {
-            onBolusRequest(amount, timestamp);
+            onBolusRequest(amount, timestamp, deliveryId);
+        }
+
+        void cancel(uint32_t deliveryId)
+        {
+            onCancelDelivery(deliveryId);
         }
 
         void startPrime()
@@ -592,6 +597,35 @@ TEST_F(InsuBoxDevicePrimeTest, BolusCanBeCancelledMidDelivery)
         device.tickStep();
     }
     device.stop();
+
+    // Assert
+    ASSERT_TRUE(waitForIdle(device, 1000));
+    EXPECT_TRUE(lastUpdate.completed);
+    EXPECT_LT(lastUpdate.deliveredAmount, 1.0f);
+}
+
+TEST_F(InsuBoxDevicePrimeTest, cancel_Should_OnlyStopTheDeliveryWithThatId)
+{
+    // Arrange
+    TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+    ASSERT_EQ(device.setMotorPosition(10.0f), 0);
+    ON_CALL(mPosSensor, getPosition()).WillByDefault([&]() { return device.getMotorPosition(); });
+    BolusProgressUpdate lastUpdate = {};
+    EXPECT_CALL(mCallback, bolusProgressUpdate(_)).WillRepeatedly([&](const BolusProgressUpdate &u) {
+        lastUpdate = u;
+    });
+    device.startBolus(2.0f, 1000, 8U);
+    ASSERT_EQ(mTimer.waitForStart(500), 0);
+
+    // Act: a late cancel of the delivery before this one
+    device.cancel(7U);
+
+    // Assert
+    EXPECT_TRUE(mTimer.state.running);
+    EXPECT_FALSE(lastUpdate.completed);
+
+    // Act
+    device.cancel(8U);
 
     // Assert
     ASSERT_TRUE(waitForIdle(device, 1000));

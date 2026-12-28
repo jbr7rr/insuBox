@@ -1672,3 +1672,60 @@ TEST(DeliveryLedgerTest, delivery_Should_StayBlocked_When_AStoredClockCorrection
         }
     }
 }
+
+TEST(DeliveryLedgerTest, bolusId_Should_NeverBeZero)
+{
+    // Arrange: a saved history whose next delivery would get ID 65536
+    InMemoryStorage storage;
+    {
+        DeliveryLedger ledger(storage);
+        ASSERT_EQ(ledger.init(), 0);
+        deliver(ledger, DeliveryKind::BOLUS, 1.0f, AMSTERDAM_MIDNIGHT);
+    }
+    std::vector<uint8_t> raw(4000U);
+    size_t length = 0U;
+    ASSERT_EQ(storage.read("hist", raw.data(), raw.size(), length), 0);
+    raw.resize(length);
+    const uint32_t nextId = 65536U;
+    std::memcpy(&raw[12], &nextId, sizeof(nextId)); // After the 8-byte header and the total
+    storage.corruptKey("hist", raw);
+    DeliveryLedger ledger(storage);
+    ASSERT_EQ(ledger.init(), 0);
+
+    // Act
+    ASSERT_EQ(ledger.beginDelivery(DeliveryKind::BOLUS, 1.0f, 100.0f, AMSTERDAM_MIDNIGHT + 60), 0);
+
+    // Assert
+    EXPECT_EQ(DeliveryLedger::bolusId(ledger.getInFlightDelivery().deliveryId), 1U);
+}
+
+TEST(DeliveryLedgerTest, damagedTherapyState_Should_NeverResume)
+{
+    // Arrange
+    InMemoryStorage storage;
+    DeliveryLedger ledger(storage);
+    ASSERT_EQ(ledger.init(), 0);
+    for (const bool stopped : {true, false})
+    {
+        ASSERT_EQ(ledger.saveTherapyStopped(stopped), 0);
+        std::vector<uint8_t> raw(64U);
+        size_t length = 0U;
+        ASSERT_EQ(storage.read("stopped", raw.data(), raw.size(), length), 0);
+        raw.resize(length);
+
+        for (size_t bit = 0U; bit < length * 8U; ++bit)
+        {
+            // Act
+            std::vector<uint8_t> damaged = raw;
+            damaged[bit / 8U] ^= static_cast<uint8_t>(1U << (bit % 8U));
+            storage.corruptKey("stopped", damaged);
+            DeliveryLedger restarted(storage);
+            (void)restarted.init();
+
+            // Assert: a stop always holds, and a damaged state counts as stopped
+            const bool isStateDamaged = bit >= (length - sizeof(uint32_t)) * 8U;
+            EXPECT_TRUE(restarted.isTherapyStopped() || (!stopped && !isStateDamaged)) << "bit " << bit;
+            EXPECT_FALSE(isStateDamaged && restarted.isTherapyStopSaved()) << "bit " << bit;
+        }
+    }
+}

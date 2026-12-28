@@ -26,10 +26,63 @@ struct PumpAnnunciationStatus
     bool cancel;
 };
 
+enum class RequestSource : uint8_t
+{
+    OTHER = 0U, ///< Shell and tests
+    PUMP_SCREEN,
+    PHONE
+};
+
+/// Chosen by the sender, so it can recognise the answer.
+struct RequestId
+{
+    RequestSource source{RequestSource::OTHER};
+    uint16_t number{0U};
+};
+
+enum class RequestKind : uint8_t
+{
+    BOLUS = 0U,
+    CANCEL_BOLUS,
+    TEMP_BASAL,
+    CANCEL_TEMP_BASAL,
+    STOP_THERAPY,
+    RESUME_THERAPY
+};
+
+/// Every request that has a `RequestId` gets exactly one answer.
+struct RequestAnswer
+{
+    RequestId request{};
+    RequestKind kind{RequestKind::BOLUS};
+    bool accepted{false};
+    SafetyRejectReason reason{SafetyRejectReason::NONE}; ///< Why it was refused.
+    uint16_t bolusId{0U};                                ///< Only for a bolus. 0 is never a bolus.
+};
+
 struct BolusRequest
 {
     float amount;
     time_t timestamp;
+    RequestId request{};
+};
+
+/// Stop one bolus. Has no effect on any other delivery, also if this bolus has just finished.
+struct CancelBolus
+{
+    uint16_t bolusId{0U};
+    RequestId request{};
+};
+
+/// Stop all insulin until the user resumes. Also ends a temporary basal rate.
+struct StopTherapy
+{
+    RequestId request{};
+};
+
+struct ResumeTherapy
+{
+    RequestId request{};
 };
 
 struct StopBolus
@@ -52,6 +105,7 @@ struct BolusProgressUpdate
     time_t deliveredTimestamp{0};
     bool completed{false};
     DeliveryKind kind{DeliveryKind::BOLUS};
+    uint16_t bolusId{0U}; ///< 0 for a basal dose.
 };
 
 struct TempBasalRequest
@@ -59,10 +113,12 @@ struct TempBasalRequest
     float rateUph{0.0f};
     uint16_t durationMinutes{0U};
     time_t timestamp{0};
+    RequestId request{};
 };
 
 struct CancelTempBasal
 {
+    RequestId request{};
 };
 
 struct ClockJumpAcknowledge
@@ -173,6 +229,9 @@ struct PumpTherapySnapshot
     bool deliveryReady{false}; ///< False while the safety checks refuse every delivery.
     bool clockJumpLatched{false};
     bool faultLockout{false};
+    bool therapyStopped{false};     ///< The user stopped the therapy.
+    bool therapyStopUnsaved{false}; ///< The stop is not in storage yet, a restart would lose it.
+    uint16_t activeBolusId{0U};     ///< 0 while no bolus is running.
     uint8_t faultLockoutMask{FaultLockoutFlags::NONE};
     float scheduledBasalRateUph{0.0f};
     float effectiveBasalRateUph{0.0f};

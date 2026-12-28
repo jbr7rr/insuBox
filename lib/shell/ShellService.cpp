@@ -1,6 +1,6 @@
 #include <power/PowerServiceMessages.h>
-#include <pump/TimeZonePlaces.h>
 #include <shell/ShellService.h>
+#include <utils/TimeZonePlaces.h>
 
 #include <array>
 #include <cerrno>
@@ -243,7 +243,7 @@ namespace
         return 0;
     }
 
-    constexpr std::array<EventDescriptor, 22> EVENT_TABLE = {{
+    constexpr std::array<EventDescriptor, 25> EVENT_TABLE = {{
         makeEvent<StopBolus>("StopBolus", ""),
         makeEvent<RetractRequest>("RetractRequest", ""),
         makeEvent<PrimeRequest>("PrimeRequest", ""),
@@ -261,6 +261,9 @@ namespace
         makeEvent<TempBasalRequest, &TempBasalRequest::rateUph, &TempBasalRequest::durationMinutes,
                   &TempBasalRequest::timestamp>("TempBasalRequest", "<rate:float> <minutes:u16> <timestamp:int>"),
         makeEvent<CancelTempBasal>("CancelTempBasal", ""),
+        makeEvent<CancelBolus, &CancelBolus::bolusId>("CancelBolus", "<bolus id:u16>"),
+        makeEvent<StopTherapy>("StopTherapy", ""),
+        makeEvent<ResumeTherapy>("ResumeTherapy", ""),
         makeEvent<BolusProgressUpdate, &BolusProgressUpdate::requestedAmount, &BolusProgressUpdate::requestedTimestamp,
                   &BolusProgressUpdate::deliveredAmount, &BolusProgressUpdate::deliveredTimestamp,
                   &BolusProgressUpdate::completed>(

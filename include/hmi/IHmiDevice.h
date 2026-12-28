@@ -67,6 +67,16 @@ public:
     virtual void cancelTempBasalRequest() = 0;
 
     /**
+     * @brief Stop all insulin until the user resumes.
+     */
+    virtual void stopTherapyRequest() = 0;
+
+    /**
+     * @brief Allow insulin again after `stopTherapyRequest()`.
+     */
+    virtual void resumeTherapyRequest() = 0;
+
+    /**
      * @brief Request saving an updated 24-hour basal schedule profile.
      *
      * @param profile Validated basal profile to persist and activate.

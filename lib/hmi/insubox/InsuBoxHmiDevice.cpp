@@ -746,6 +746,9 @@ void InsuBoxHmiDevice::showTherapyMenu()
         return;
     }
 
+    const bool stopped = mState.pump.therapyStopped;
+    lv_obj_t *resumeItem = stopped ? addTherapyStateItem(list) : nullptr;
+
     const bool tbrActive = mState.hasPumpState && mState.pump.activeTbr.active;
     lv_obj_t *tbrItem = addMenuItem(
         list, tbrActive ? "Temp Basal (Active)" : "Temp Basal",
@@ -780,11 +783,78 @@ void InsuBoxHmiDevice::showTherapyMenu()
         },
         true);
 
-    if (tbrItem != nullptr)
+    if (!stopped)
     {
-        lv_group_focus_obj(tbrItem);
-        hmi_ui::updateListCounterForRow(tbrItem);
+        (void)addTherapyStateItem(list);
     }
+
+    lv_obj_t *firstItem = stopped ? resumeItem : tbrItem;
+    if (firstItem != nullptr)
+    {
+        lv_group_focus_obj(firstItem);
+        hmi_ui::updateListCounterForRow(firstItem);
+    }
+}
+
+lv_obj_t *InsuBoxHmiDevice::addTherapyStateItem(lv_obj_t *list)
+{
+    return addMenuItem(
+        list, mState.pump.therapyStopped ? "Resume Therapy" : "Stop Therapy",
+        [](lv_event_t *e) {
+            auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
+            if (device != nullptr)
+            {
+                device->showTherapyConfirmScreen(!device->mState.pump.therapyStopped);
+            }
+        },
+        true, nullptr, !mState.pump.therapyStopped);
+}
+
+void InsuBoxHmiDevice::showTherapyConfirmScreen(bool stop)
+{
+    clearActiveScreen();
+    mPendingConfirmKind = PendingConfirmKind::THERAPY;
+    mPendingTherapyStop = stop;
+
+    hmi_ui::HoldConfirmConfig config{};
+    config.title = stop ? "Stop Therapy" : "Resume Therapy";
+    config.subtitle = stop ? "No insulin until you resume" : "Insulin starts again";
+    config.tone = stop ? hmi_ui::HoldConfirmTone::DANGER : hmi_ui::HoldConfirmTone::NORMAL;
+
+    hmi_ui::HoldConfirmCallbacks callbacks{};
+    callbacks.userData = this;
+    callbacks.isEnterStillHeld = [](void *) { return sWakeFilter.isEnterHeldContinuously(); };
+    callbacks.onConfirmed = [](void *userData) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device == nullptr)
+        {
+            return;
+        }
+        sWakeFilter.swallowUntilRelease();
+        if (device->mInputDevice != nullptr)
+        {
+            lv_indev_wait_release(device->mInputDevice);
+        }
+        LOG_INF("Therapy %s confirmed from HMI", device->mPendingTherapyStop ? "stop" : "resume");
+        if (device->mPendingTherapyStop)
+        {
+            device->mHmiCallback.stopTherapyRequest();
+        }
+        else
+        {
+            device->mHmiCallback.resumeTherapyRequest();
+        }
+        device->showMainScreen();
+    };
+    callbacks.onCancel = [](void *userData) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
+        {
+            device->showTherapyMenu();
+        }
+    };
+
+    mHoldConfirmScreen.create(lv_screen_active(), config, callbacks);
 }
 
 void InsuBoxHmiDevice::showTbrScreen()
