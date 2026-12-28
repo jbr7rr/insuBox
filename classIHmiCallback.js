@@ -13,6 +13,7 @@ var classIHmiCallback =
     [ "playChime", "classIHmiCallback.html#ac90351a5f54cce347e25b9ea20cd89a0", null ],
     [ "primeRequest", "classIHmiCallback.html#a1a057980303dad6df50ceed52e7b4f85", null ],
     [ "refusePhoneTimeZoneRequest", "classIHmiCallback.html#abbe6ccf4a7885fc7b4ea7811be27d781", null ],
+    [ "resumeTherapyRequest", "classIHmiCallback.html#a42daa27bf3db1e44de65a8c42bc60371", null ],
     [ "retractRequest", "classIHmiCallback.html#aaccd7b411926d3fa7570baa04d413d54", null ],
     [ "safetyLimitsUpdateRequest", "classIHmiCallback.html#a5d45271077bd792e3e233b8ead5671ef", null ],
     [ "setConfirmPhoneTimeZoneRequest", "classIHmiCallback.html#a17ee561416571047ba6bbd9ea47a564e", null ],
@@ -21,6 +22,7 @@ var classIHmiCallback =
     [ "setHmiChimesMuted", "classIHmiCallback.html#af565324fa5d2bc961a464f4013ced700", null ],
     [ "setTimeZoneRequest", "classIHmiCallback.html#a4a1ae03784e9e1cf27f2972ad5c1915d", null ],
     [ "stopBolusRequest", "classIHmiCallback.html#a478888ff3bddf7f88b2bba75389e4fdb", null ],
+    [ "stopTherapyRequest", "classIHmiCallback.html#a3cdce050ceb9449e3a9e3ac9ae7b1c97", null ],
     [ "storageFaultResetRequest", "classIHmiCallback.html#a88e8d48c78b2fc70bddfd07755ae1792", null ],
     [ "tempBasalRequest", "classIHmiCallback.html#ab216177b00c8abdf734f37b283781512", null ],
     [ "userBtPairingResponse", "classIHmiCallback.html#aa13b957d3a58d46d70ddc664cd8c722b", null ]

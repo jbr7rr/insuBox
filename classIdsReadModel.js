@@ -1,6 +1,7 @@
 var classIdsReadModel =
 [
     [ "activeBasalRate", "classIdsReadModel.html#adbd02ec708d87bb6dde94b3c2012625f", null ],
+    [ "activeBolusIds", "classIdsReadModel.html#a2e61573bfd69345a8bccda8c0712d7c9", null ],
     [ "annunciation", "classIdsReadModel.html#aa186bdc54599aa2d6b58964dafabfbd4", null ],
     [ "annunciationIdsUsed", "classIdsReadModel.html#a686dabc071299fb55df04f9f86f37a34", null ],
     [ "apply", "classIdsReadModel.html#aca4892b5c3bcf4280f55d98c60e2eced", null ],

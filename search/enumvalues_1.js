@@ -10,7 +10,7 @@ var searchData=
   ['battery_5ffull_7',['BATTERY_FULL',['../IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6ad981d3185e9d7b7308d3409980480039',1,'IdsEnums.h']]],
   ['battery_5flow_8',['BATTERY_LOW',['../IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6ae1869b53e8a70e7c8a8984386313fa18',1,'IdsEnums.h']]],
   ['battery_5fmedium_9',['BATTERY_MEDIUM',['../IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6a884aa5ceee5e4f9816871bcf0f9ca6b8',1,'IdsEnums.h']]],
-  ['bolus_10',['BOLUS',['../SafetyTypes_8h.html#ad2f153c5045815d65de86d78378488b4aaae0d6e6de59c9db30421746bbd87831',1,'SafetyTypes.h']]],
+  ['bolus_10',['BOLUS',['../PumpServiceMessages_8h.html#a88069e36c3ca41da4820efbe43c78a07aaae0d6e6de59c9db30421746bbd87831',1,'BOLUS:&#160;PumpServiceMessages.h'],['../SafetyTypes_8h.html#ad2f153c5045815d65de86d78378488b4aaae0d6e6de59c9db30421746bbd87831',1,'BOLUS:&#160;SafetyTypes.h']]],
   ['bolus_5faborted_11',['BOLUS_ABORTED',['../DeliveryLedger_8h.html#a86e2dcc9f719cd1f254ea424b4c7a4bca5a172d5498d92cd1da7098b5665ef298',1,'DeliveryLedger.h']]],
   ['bolus_5fcanceled_12',['BOLUS_CANCELED',['../IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6abdfc92150183b3e2db8deb8508034c0b',1,'IdsEnums.h']]],
   ['bolus_5fdelivered_13',['BOLUS_DELIVERED',['../DeliveryLedger_8h.html#a86e2dcc9f719cd1f254ea424b4c7a4bcaa89fcb967445314185c5932b2bb2f747',1,'DeliveryLedger.h']]],

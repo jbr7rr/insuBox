@@ -16,6 +16,7 @@ var tst__ShellService_8cpp =
     [ "TEST_F", "tst__ShellService_8cpp.html#aec01088d66732ea3c0b6c299f7da67d1", null ],
     [ "TEST_F", "tst__ShellService_8cpp.html#aa266d4ab7c8ed85542dbeddcadbb5928", null ],
     [ "TEST_F", "tst__ShellService_8cpp.html#af05c169a1b7215d8065b145cdaf37a6a", null ],
+    [ "TEST_F", "tst__ShellService_8cpp.html#a1c8169850209177c65dc76ea35199bcb", null ],
     [ "TEST_F", "tst__ShellService_8cpp.html#ab484c91fdb97d214774f33b7e6eb573d", null ],
     [ "TEST_F", "tst__ShellService_8cpp.html#a8c9370527a8c1bd48c91abd245c95ed1", null ],
     [ "TEST_F", "tst__ShellService_8cpp.html#aaed4d23a31840a75b1e0346137f48240", null ],

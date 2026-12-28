@@ -7,6 +7,6 @@ var searchData=
   ['key_20model_4',['1. Two-Tier Signing Key Model',['../md_doc_2usb__dfu.html#autotoc_md1-two-tier-signing-key-model',1,'']]],
   ['key_20required_20for_20controlled_20personal_20units_5',['Generating Your Own Signing Key (Required for Controlled / Personal Units)',['../md_doc_2usb__dfu.html#generating-your-own-signing-key-required-for-controlled--personal-units',1,'']]],
   ['keys_6',['keys',['../classphone_1_1Phone.html#a550caca6384531064eeb9e8cda46fd28',1,'phone::Phone']]],
-  ['kind_7',['kind',['../structDeliveryRecord.html#a0c5ff0594255c4ee9fdc07950c5b3f22',1,'DeliveryRecord::kind'],['../structInFlightDelivery.html#aeddba6a051af1b5a708bb750281f6dd4',1,'InFlightDelivery::kind'],['../structBolusProgressUpdate.html#a9623c6dc4b9d91a78b36750377e4ba93',1,'BolusProgressUpdate::kind']]],
+  ['kind_7',['kind',['../structDeliveryRecord.html#a0c5ff0594255c4ee9fdc07950c5b3f22',1,'DeliveryRecord::kind'],['../structInFlightDelivery.html#aeddba6a051af1b5a708bb750281f6dd4',1,'InFlightDelivery::kind'],['../structRequestAnswer.html#aee3bf6d3ef41b32872fff0ae9cfa0788',1,'RequestAnswer::kind'],['../structBolusProgressUpdate.html#a9623c6dc4b9d91a78b36750377e4ba93',1,'BolusProgressUpdate::kind']]],
   ['known_5fphone_8',['KNOWN_PHONE',['../namespaceble__pairing__policy.html#af644d9f6784dddc4f479637696feb037ab952d5d3ce1be5b6e0bc3275d6a98a65',1,'ble_pairing_policy']]]
 ];

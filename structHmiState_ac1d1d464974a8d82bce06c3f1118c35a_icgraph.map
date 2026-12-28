@@ -1,6 +1,6 @@
 <map id="HmiState::highestActiveAlarm" name="HmiState::highestActiveAlarm">
 <area shape="rect" id="Node000001" title="Return metadata for the highest&#45;priority active annunciation (acknowledged or not)." alt="" coords="754,189,972,217"/>
-<area shape="rect" id="Node000002" href="$structHmiState.html#af15da5abd9ab9665800d9dc8cc6e7e6f" title="Check whether starting a new bolus is currently blocked by pump lockouts or any active CRITICAL alarm..." alt="" coords="517,136,706,164"/>
+<area shape="rect" id="Node000002" href="$structHmiState.html#af15da5abd9ab9665800d9dc8cc6e7e6f" title="Check whether starting a new bolus is currently blocked by the pump&#39;s safety checks or any active CRI..." alt="" coords="517,136,706,164"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="777,186,680,167,680,162,782,185"/>
 <area shape="rect" id="Node000012" href="$tst__HmiService_8cpp.html#a5fdfc997f3cc2858c042f40f6e076951" title=" " alt="" coords="577,189,646,217"/>
 <area shape="poly" id="edge11_Node000001_Node000012" title=" " alt="" coords="735,203,646,206,646,201,741,203"/>

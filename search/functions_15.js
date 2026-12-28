@@ -21,8 +21,9 @@ var searchData=
   ['updatesegment_18',['updateSegment',['../classBasalScheduleDraft.html#a32f7721a0d502cfba7bb7e8f00c207a0',1,'BasalScheduleDraft']]],
   ['updatestate_19',['updateState',['../classhmi__ui_1_1SettingsScreen.html#acc262c1b8e1a4bc85358d0c630f10a9a',1,'hmi_ui::SettingsScreen::updateState()'],['../classhmi__ui_1_1TbrScreen.html#ac1f99b4117ef41ab1e52aa9654bc5ba3',1,'hmi_ui::TbrScreen::updateState()'],['../classhmi__ui_1_1TimeScreen.html#a0906d1b32916f6d632c62b1e76d70b18',1,'hmi_ui::TimeScreen::updateState()']]],
   ['updatetelemetry_20',['updateTelemetry',['../classhmi__ui_1_1MainScreen.html#a35fb0f98c3d1edeed52dafcbd856b314',1,'hmi_ui::MainScreen']]],
-  ['uptime_5fms_21',['uptime_ms',['../namespacepump.html#a0ca9b28e21e94ea542bbe539be4d7a25',1,'pump']]],
-  ['uptimeseconds_22',['uptimeSeconds',['../classIClock.html#a16c1ad66ab60db3924e0b4b37f1887b5',1,'IClock::uptimeSeconds()'],['../classSystemClock.html#a9183bec452e05c4a9006f31638665f62',1,'SystemClock::uptimeSeconds()'],['../classFakeClock.html#a56c4416a08f7284d90b7ec71a78b1b92',1,'FakeClock::uptimeSeconds()']]],
-  ['usephone_23',['usePhone',['../classTimeZoneManager.html#adf999ab0dae7d6adb2f9c8058eb33510',1,'TimeZoneManager']]],
-  ['userbtpairingresponse_24',['userBtPairingResponse',['../classHmiService.html#a1be5bc0c3202dd6be5b0660cce13bc99',1,'HmiService::userBtPairingResponse()'],['../classIHmiCallback.html#aa13b957d3a58d46d70ddc664cd8c722b',1,'IHmiCallback::userBtPairingResponse()']]]
+  ['updateunsavedstopalarm_21',['updateUnsavedStopAlarm',['../classPumpService.html#a3a70a5cffdfa8b1446066ce7ad06097a',1,'PumpService']]],
+  ['uptime_5fms_22',['uptime_ms',['../namespacepump.html#a0ca9b28e21e94ea542bbe539be4d7a25',1,'pump']]],
+  ['uptimeseconds_23',['uptimeSeconds',['../classIClock.html#a16c1ad66ab60db3924e0b4b37f1887b5',1,'IClock::uptimeSeconds()'],['../classSystemClock.html#a9183bec452e05c4a9006f31638665f62',1,'SystemClock::uptimeSeconds()'],['../classFakeClock.html#a56c4416a08f7284d90b7ec71a78b1b92',1,'FakeClock::uptimeSeconds()']]],
+  ['usephone_24',['usePhone',['../classTimeZoneManager.html#adf999ab0dae7d6adb2f9c8058eb33510',1,'TimeZoneManager']]],
+  ['userbtpairingresponse_25',['userBtPairingResponse',['../classHmiService.html#a1be5bc0c3202dd6be5b0660cce13bc99',1,'HmiService::userBtPairingResponse()'],['../classIHmiCallback.html#aa13b957d3a58d46d70ddc664cd8c722b',1,'IHmiCallback::userBtPairingResponse()']]]
 ];

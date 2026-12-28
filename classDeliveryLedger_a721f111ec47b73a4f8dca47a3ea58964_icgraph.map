@@ -1,0 +1,5 @@
+<map id="DeliveryLedger::isTherapyStopSaved" name="DeliveryLedger::isTherapyStopSaved">
+<area shape="rect" id="Node000001" title="Check whether the stop is certainly in storage, so not only assumed after a failed read." alt="" coords="107,5,299,50"/>
+<area shape="rect" id="Node000002" href="$tst__DeliveryLedger_8cpp.html#aa615ba7a40b7e99e25b74209d73d0f5b" title=" " alt="" coords="5,14,59,42"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="88,29,59,30,59,25,93,27"/>
+</map>

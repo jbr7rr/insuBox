@@ -124,6 +124,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:ab216177b00c8abdf734f37b283781512"><td class="mdescLeft">&#160;</td><td class="mdescRight">Request starting or replacing a temporary basal rate (TBR).  <br /></td></tr>
 <tr class="memitem:afb7d584f1cd628666b484c0b7d9fe57e" id="r_afb7d584f1cd628666b484c0b7d9fe57e"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afb7d584f1cd628666b484c0b7d9fe57e">cancelTempBasalRequest</a> ()=0</td></tr>
 <tr class="memdesc:afb7d584f1cd628666b484c0b7d9fe57e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Request cancelling the active temporary basal rate.  <br /></td></tr>
+<tr class="memitem:a3cdce050ceb9449e3a9e3ac9ae7b1c97" id="r_a3cdce050ceb9449e3a9e3ac9ae7b1c97"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3cdce050ceb9449e3a9e3ac9ae7b1c97">stopTherapyRequest</a> ()=0</td></tr>
+<tr class="memdesc:a3cdce050ceb9449e3a9e3ac9ae7b1c97"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stop all insulin until the user resumes.  <br /></td></tr>
+<tr class="memitem:a42daa27bf3db1e44de65a8c42bc60371" id="r_a42daa27bf3db1e44de65a8c42bc60371"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a42daa27bf3db1e44de65a8c42bc60371">resumeTherapyRequest</a> ()=0</td></tr>
+<tr class="memdesc:a42daa27bf3db1e44de65a8c42bc60371"><td class="mdescLeft">&#160;</td><td class="mdescRight">Allow insulin again after <span class="tt"><a class="el" href="#a3cdce050ceb9449e3a9e3ac9ae7b1c97" title="Stop all insulin until the user resumes.">stopTherapyRequest()</a></span>.  <br /></td></tr>
 <tr class="memitem:a46e39b1da64d22d550e1886cba1e6423" id="r_a46e39b1da64d22d550e1886cba1e6423"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a46e39b1da64d22d550e1886cba1e6423">basalProfileUpdateRequest</a> (const <a class="el" href="structBasalProfile.html">BasalProfile</a> &amp;profile)=0</td></tr>
 <tr class="memdesc:a46e39b1da64d22d550e1886cba1e6423"><td class="mdescLeft">&#160;</td><td class="mdescRight">Request saving an updated 24-hour basal schedule profile.  <br /></td></tr>
 <tr class="memitem:a5d45271077bd792e3e233b8ead5671ef" id="r_a5d45271077bd792e3e233b8ead5671ef"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5d45271077bd792e3e233b8ead5671ef">safetyLimitsUpdateRequest</a> (const <a class="el" href="structSafetyLimits.html">SafetyLimits</a> &amp;limits)=0</td></tr>
@@ -587,6 +591,35 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
+<a id="a42daa27bf3db1e44de65a8c42bc60371" name="a42daa27bf3db1e44de65a8c42bc60371"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a42daa27bf3db1e44de65a8c42bc60371">&#9670;&#160;</a></span>resumeTherapyRequest()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void IHmiCallback::resumeTherapyRequest </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel pure-virtual">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Allow insulin again after <span class="tt"><a class="el" href="#a3cdce050ceb9449e3a9e3ac9ae7b1c97" title="Stop all insulin until the user resumes.">stopTherapyRequest()</a></span>. </p>
+
+<p>Implemented in <a class="el" href="classHmiService.html#ae91c655243b704adde3869561efa08e1">HmiService</a>.</p>
+
+</div>
+</div>
 <a id="aaccd7b411926d3fa7570baa04d413d54" name="aaccd7b411926d3fa7570baa04d413d54"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aaccd7b411926d3fa7570baa04d413d54">&#9670;&#160;</a></span>retractRequest()</h2>
 
@@ -862,6 +895,35 @@ Here is the caller graph for this function:</div>
 <p>Request to stop the current bolus delivery. </p>
 
 <p>Implemented in <a class="el" href="classHmiService.html#a54956d3eabd768c952cbe5e614a391ec">HmiService</a>.</p>
+
+</div>
+</div>
+<a id="a3cdce050ceb9449e3a9e3ac9ae7b1c97" name="a3cdce050ceb9449e3a9e3ac9ae7b1c97"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3cdce050ceb9449e3a9e3ac9ae7b1c97">&#9670;&#160;</a></span>stopTherapyRequest()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void IHmiCallback::stopTherapyRequest </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel pure-virtual">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Stop all insulin until the user resumes. </p>
+
+<p>Implemented in <a class="el" href="classHmiService.html#a9c2dbc2535630022d27b199c6262338d">HmiService</a>.</p>
 
 </div>
 </div>

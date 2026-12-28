@@ -1,5 +1,5 @@
 <map id="HmiState::isBolusBlocked" name="HmiState::isBolusBlocked">
-<area shape="rect" id="Node000001" title="Check whether starting a new bolus is currently blocked by pump lockouts or any active CRITICAL alarm..." alt="" coords="517,109,706,137"/>
+<area shape="rect" id="Node000001" title="Check whether starting a new bolus is currently blocked by the pump&#39;s safety checks or any active CRI..." alt="" coords="517,109,706,137"/>
 <area shape="rect" id="Node000002" href="$tst__HmiService_8cpp.html#ad2851ade7a1e324d74de55486879dc45" title=" " alt="" coords="352,5,421,33"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="572,101,524,76,468,48,421,31,421,26,470,43,527,71,577,101"/>
 <area shape="rect" id="Node000003" href="$tst__HmiService_8cpp.html#ac9305496d55e3b004bc4e6e5086c77b7" title=" " alt="" coords="352,57,421,85"/>

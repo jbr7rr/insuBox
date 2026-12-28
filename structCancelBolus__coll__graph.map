@@ -1,0 +1,5 @@
+<map id="CancelBolus" name="CancelBolus">
+<area shape="rect" id="Node000001" title="Stop one bolus. Has no effect on any other delivery, also if this bolus has just finished." alt="" coords="5,106,107,134"/>
+<area shape="rect" id="Node000002" href="$structRequestId.html" title="Chosen by the sender, so it can recognise the answer." alt="" coords="13,5,99,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="58,47,59,106,53,105,54,50"/>
+</map>

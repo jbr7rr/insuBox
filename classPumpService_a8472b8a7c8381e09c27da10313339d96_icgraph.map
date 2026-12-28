@@ -1,13 +1,20 @@
 <map id="PumpService::evaluateReservoirBoundsLocked" name="PumpService::evaluateReservoirBoundsLocked">
-<area shape="rect" id="Node000001" title=" " alt="" coords="839,75,1073,119"/>
-<area shape="rect" id="Node000002" href="$classPumpService.html#ae60c45bb994538cb9757d74079554f39" title="Callback for bolus progress updates." alt="" coords="569,5,774,50"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="844,70,766,53,766,48,849,70"/>
-<area shape="rect" id="Node000003" href="$classPumpService.html#a15a7db60bc3ffd5975f61432d2959de9" title=" " alt="" coords="572,75,772,119"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="821,97,772,100,772,94,826,97"/>
-<area shape="rect" id="Node000006" href="$classPumpService.html#a1fde612afce6d5b8c7d5293940640876" title="Callback for pump status updates." alt="" coords="552,143,791,171"/>
-<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="835,123,741,145,740,140,830,123"/>
-<area shape="rect" id="Node000004" href="$classPumpService.html#a3744b6282e97defd0583e63592afafc4" title=" " alt="" coords="268,83,504,111"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="553,97,504,100,504,94,558,97"/>
-<area shape="rect" id="Node000005" href="$classPumpService.html#a5d8631fffcc1289392576d95e207d4ec" title=" " alt="" coords="5,75,220,119"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="250,98,220,100,220,94,255,96"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="1330,113,1563,158"/>
+<area shape="rect" id="Node000002" href="$classPumpService.html#ae60c45bb994538cb9757d74079554f39" title="Callback for bolus progress updates." alt="" coords="1060,49,1265,94"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1327,109,1265,97,1265,92,1332,110"/>
+<area shape="rect" id="Node000008" href="$classPumpService.html#a15a7db60bc3ffd5975f61432d2959de9" title=" " alt="" coords="794,116,995,161"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="1312,136,995,141,995,135,1317,136"/>
+<area shape="rect" id="Node000009" href="$classPumpService.html#a1fde612afce6d5b8c7d5293940640876" title="Callback for pump status updates." alt="" coords="1043,172,1282,200"/>
+<area shape="poly" id="edge9_Node000001_Node000009" title=" " alt="" coords="1317,159,1244,175,1244,169,1312,159"/>
+<area shape="rect" id="Node000003" href="$classPumpService.html#ae6589fafa129a067fb9e91157f52207b" title=" " alt="" coords="800,47,989,91"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="1041,71,990,73,989,67,1047,70"/>
+<area shape="rect" id="Node000004" href="$classPumpService.html#afd90fe076fa8f360ce26ff4f85053f86" title=" " alt="" coords="552,5,746,50"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="782,51,747,47,747,41,787,50"/>
+<area shape="rect" id="Node000007" href="$classPumpService.html#a76108da5010037e9ae0a1e1971024604" title="Evaluate one periodic basal scheduling tick and trigger a micro&#45;bolus if due." alt="" coords="562,74,736,102"/>
+<area shape="poly" id="edge6_Node000003_Node000007" title=" " alt="" coords="782,78,737,84,737,78,787,77"/>
+<area shape="rect" id="Node000005" href="$classPumpService.html#a3744b6282e97defd0583e63592afafc4" title=" " alt="" coords="268,70,504,98"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="534,52,455,72,454,67,539,51"/>
+<area shape="rect" id="Node000006" href="$classPumpService.html#a5d8631fffcc1289392576d95e207d4ec" title=" " alt="" coords="5,61,220,106"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="250,84,221,86,220,81,255,83"/>
+<area shape="poly" id="edge8_Node000008_Node000005" title=" " alt="" coords="776,133,669,128,552,116,459,101,459,95,552,110,669,122,782,133"/>
 </map>

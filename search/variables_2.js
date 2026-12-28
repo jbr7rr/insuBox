@@ -21,10 +21,11 @@ var searchData=
   ['block_18',['BLOCK',['../classAnnunciationIds.html#a9087d3dfeba15219a946c9394b40c1e9',1,'AnnunciationIds']]],
   ['bolus_19',['BOLUS',['../namespaceDailyTotalCode.html#a08ddae333110ccda5afca94b5064e5f0',1,'DailyTotalCode']]],
   ['bolus_20',['bolus',['../structPumpService_1_1ServiceCommand.html#a78ff0467a64dfdb70430c4f1a3b612f9',1,'PumpService::ServiceCommand']]],
-  ['bolusprogress_21',['bolusProgress',['../structHmiState.html#a3162e9e5677be4c5f6d08c25038bf6a1',1,'HmiState']]],
-  ['bolusunits_22',['bolusUnits',['../structInsulinTotals.html#ae6ee6ed2dc557f241ce26c25b5ff1d5e',1,'InsulinTotals']]],
-  ['bphpin_23',['bphPin',['../structDrv8426eConfig.html#a2147fb525d3a256db72c09c4a8100022',1,'Drv8426eConfig']]],
-  ['btconnected_24',['btConnected',['../structHmiState.html#af4e6fd85d69a3cd451a854379ab3a025',1,'HmiState']]],
-  ['bucketstart_25',['bucketStart',['../structBasalBucket.html#a9270d134d22229b69edf8b44b3e63d4f',1,'BasalBucket']]],
-  ['buttontext_26',['buttonText',['../structhmi__ui_1_1AlarmOverlayContent.html#a8630a8cc37955bdb018445be1d9f7661',1,'hmi_ui::AlarmOverlayContent']]]
+  ['bolusid_21',['bolusId',['../structRequestAnswer.html#a0387bf001144ad917221ecda7214166c',1,'RequestAnswer::bolusId'],['../structCancelBolus.html#a79450cde0371ae47ef29cff18d7d225f',1,'CancelBolus::bolusId'],['../structBolusProgressUpdate.html#add817c0600f73419e113bfd82f0d2914',1,'BolusProgressUpdate::bolusId']]],
+  ['bolusprogress_22',['bolusProgress',['../structHmiState.html#a3162e9e5677be4c5f6d08c25038bf6a1',1,'HmiState']]],
+  ['bolusunits_23',['bolusUnits',['../structInsulinTotals.html#ae6ee6ed2dc557f241ce26c25b5ff1d5e',1,'InsulinTotals']]],
+  ['bphpin_24',['bphPin',['../structDrv8426eConfig.html#a2147fb525d3a256db72c09c4a8100022',1,'Drv8426eConfig']]],
+  ['btconnected_25',['btConnected',['../structHmiState.html#af4e6fd85d69a3cd451a854379ab3a025',1,'HmiState']]],
+  ['bucketstart_26',['bucketStart',['../structBasalBucket.html#a9270d134d22229b69edf8b44b3e63d4f',1,'BasalBucket']]],
+  ['buttontext_27',['buttonText',['../structhmi__ui_1_1AlarmOverlayContent.html#a8630a8cc37955bdb018445be1d9f7661',1,'hmi_ui::AlarmOverlayContent']]]
 ];

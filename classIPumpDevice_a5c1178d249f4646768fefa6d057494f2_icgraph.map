@@ -1,0 +1,5 @@
+<map id="IPumpDevice::onBolusRequest" name="IPumpDevice::onBolusRequest">
+<area shape="rect" id="Node000001" title="Handle a bolus or basal delivery request." alt="" coords="240,14,460,42"/>
+<area shape="rect" id="Node000002" href="$classMockPumpDevice.html#a6af5bbb75e1a7188e34fa60fd752dbe5" title=" " alt="" coords="5,5,192,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="221,28,192,30,192,25,227,27"/>
+</map>

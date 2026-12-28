@@ -31,5 +31,7 @@ var DeliveryLedger_8h =
     [ "ReferenceTimeCode::CLOCK_ACKNOWLEDGED", "namespaceReferenceTimeCode.html#a0cf0edcbde6f9a5bff37b4c72cfd9e94", null ],
     [ "ReferenceTimeCode::CLOCK_SET", "namespaceReferenceTimeCode.html#a5fe33bc38b3d3e6e79923aa6af0b00f8", null ],
     [ "ReferenceTimeCode::OFFSET_CHANGED", "namespaceReferenceTimeCode.html#ace5477bbe19dd5cfbd2f8ffa167c0371", null ],
+    [ "TherapyStateCode::RESUMED", "namespaceTherapyStateCode.html#a2acaf32b5f4a215afd48dad43041842f", null ],
+    [ "TherapyStateCode::STOPPED", "namespaceTherapyStateCode.html#afa47b53fd3c590f54def6f55d6dde499", null ],
     [ "DailyTotalCode::TOTAL", "namespaceDailyTotalCode.html#ae59a7d2adcd60fa1154d969c3a8db7b8", null ]
 ];

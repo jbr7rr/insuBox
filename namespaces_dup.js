@@ -152,10 +152,12 @@ var namespaces_dup =
       [ "test_delivered_insulin_is_counted", "namespacetest__status.html#a5705335801aae0d2f03b7f63afb4ff4c", null ],
       [ "test_device_information", "namespacetest__status.html#ab197fd5b944b36d1295f780ecfaada9d", null ],
       [ "test_features", "namespacetest__status.html#a1d0cf06c2e14bc7c7e0e2a5224431d72", null ],
+      [ "test_phone_sees_the_bolus_until_it_is_cancelled", "namespacetest__status.html#a501afacd1f1d9347e8ef54c8c7ca9090", null ],
       [ "test_pump_only_runs_after_a_time_zone_is_chosen", "namespacetest__status.html#aa88969a385ea084077dca41ec143f056", null ],
       [ "test_reading_needs_a_paired_phone", "namespacetest__status.html#aa0471271ff81d6f3d501f27a6d64389a", null ],
       [ "test_requests_the_pump_cannot_answer", "namespacetest__status.html#a7f73f84ca9244857211604b7c596cac1", null ],
       [ "test_status_follows_what_blocks_delivery", "namespacetest__status.html#a49290b96220c7f8ed7b5541bc6a13c29", null ],
+      [ "test_stop_is_kept_after_a_restart", "namespacetest__status.html#acfa8d218e2756e5db2ecc0f56cde03e2", null ],
       [ "wait_until", "namespacetest__status.html#aea668b47267d2d3cd1ed5955b444ca64", null ],
       [ "ACTIVE_BASAL", "namespacetest__status.html#a5732500872b1a9f475846e6366532c5d", null ],
       [ "ACTIVE_BOLUS_IDS", "namespacetest__status.html#a16370dd50742e677b06a667b8271d640", null ],
@@ -164,13 +166,15 @@ var namespaces_dup =
       [ "DAILY_TOTAL", "namespacetest__status.html#addaa8e80e47c8d20973a1411eafdb650", null ],
       [ "DELIVERED_INSULIN", "namespacetest__status.html#a7d1761ed8d0f3a7ced064fb5c158c4b1", null ],
       [ "NO_ALARM", "namespacetest__status.html#a7dfe9b87b1cdead839e5a56780e6e4b8", null ],
+      [ "NO_BOLUS", "namespacetest__status.html#ace61b372428ad663bfb1e37ce8213569", null ],
       [ "OCCLUSION", "namespacetest__status.html#afe6d57988a594f06f515e8abbd7a8712", null ],
       [ "pytestmark", "namespacetest__status.html#abd2b3bd6beb709b6f1dab02c54b51c31", null ],
       [ "RESET_DONE", "namespacetest__status.html#a23d4379d3ca3d43b2bdfd840c8aacd0e", null ],
       [ "RESET_STATUS", "namespacetest__status.html#a2561d7b4952003b285426b9222a0f7f2", null ],
       [ "RUN", "namespacetest__status.html#acbd1e00589710d360d86120a6db3ffe7", null ],
       [ "STOP", "namespacetest__status.html#a6fab214ce02be99cc4623feafa8f1686", null ],
-      [ "TBR_OVER", "namespacetest__status.html#a8e2a7fadba8d71d4748b0f2b846d58fa", null ]
+      [ "TBR_OVER", "namespacetest__status.html#a8e2a7fadba8d71d4748b0f2b846d58fa", null ],
+      [ "UNKNOWN_REQUEST", "namespacetest__status.html#a3b8f3e6e5171d2320dd978bb09dc85f9", null ]
     ] ],
     [ "test_time", "namespacetest__time.html", [
       [ "as_current_time", "namespacetest__time.html#a0d4e4be77cc96ac059a07e37e4215bce", null ],
@@ -195,6 +199,10 @@ var namespaces_dup =
       [ "OUT_OF_RANGE", "namespacetest__time.html#a43bf56a4b07091b5a464938fe9ebb1b7", null ],
       [ "pytestmark", "namespacetest__time.html#a43135ad88bad33c2098300e0befd49d3", null ],
       [ "TOKYO", "namespacetest__time.html#a2c8a5b9b05ae36b8ecaba58bc49cf3ba", null ]
+    ] ],
+    [ "TherapyStateCode", "namespaceTherapyStateCode.html", [
+      [ "RESUMED", "namespaceTherapyStateCode.html#a2acaf32b5f4a215afd48dad43041842f", null ],
+      [ "STOPPED", "namespaceTherapyStateCode.html#afa47b53fd3c590f54def6f55d6dde499", null ]
     ] ],
     [ "utils", "namespaceutils.html", "namespaceutils" ]
 ];

@@ -8,6 +8,7 @@ var structPumpService_1_1ServiceCommand =
     [ "payload", "structPumpService_1_1ServiceCommand.html#acd8bedc386252d74939f6cf7242f1100", null ],
     [ "phoneZone", "structPumpService_1_1ServiceCommand.html#ada46b40a005c5d016c3826282aad77d8", null ],
     [ "pumpFault", "structPumpService_1_1ServiceCommand.html#a2a88d281d2714ffb520d9ec62592102c", null ],
+    [ "request", "structPumpService_1_1ServiceCommand.html#a98808bb0cb52d5222c935babc4518df6", null ],
     [ "safetyLimits", "structPumpService_1_1ServiceCommand.html#ac877f72aeede14bfc3ce516d8b03ae6d", null ],
     [ "stopGeneration", "structPumpService_1_1ServiceCommand.html#a500ea0d03bc46e16490363f7b6ce42b7", null ],
     [ "tempBasal", "structPumpService_1_1ServiceCommand.html#aa7c4ada935a099d153bc0faa5ff84649", null ],

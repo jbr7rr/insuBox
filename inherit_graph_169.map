@@ -1,3 +1,17 @@
 <map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
-<area shape="rect" id="Node000000" href="$structTimeZoneSetting.html" title="The time zone of the pump." alt="" coords="5,5,139,33"/>
+<area shape="rect" id="Node000000" title=" " alt="" coords="5,161,106,189"/>
+<area shape="rect" id="Node000001" href="$classAnnunciationIdsTest.html" title=" " alt="" coords="173,5,324,33"/>
+<area shape="poly" id="edge32_Node000000_Node000001" title=" " alt="" coords="68,146,102,94,125,67,152,44,179,32,175,36,155,48,129,70,106,97,73,149"/>
+<area shape="rect" id="Node000002" href="$classEventDispatcherTest.html" title=" " alt="" coords="172,57,326,85"/>
+<area shape="poly" id="edge33_Node000000_Node000002" title=" " alt="" coords="79,149,113,121,152,95,186,84,182,87,155,100,116,125,84,153"/>
+<area shape="rect" id="Node000003" href="$classHmiServiceTest.html" title=" " alt="" coords="188,109,310,137"/>
+<area shape="poly" id="edge34_Node000000_Node000003" title=" " alt="" coords="119,155,196,136,193,140,122,160"/>
+<area shape="rect" id="Node000004" href="$classIdsReadModelTest.html" title=" " alt="" coords="179,161,318,189"/>
+<area shape="poly" id="edge35_Node000000_Node000004" title=" " alt="" coords="120,173,181,174,177,177,122,178"/>
+<area shape="rect" id="Node000005" href="$classInsulinDeliveryDeviceTest.html" title=" " alt="" coords="154,213,344,241"/>
+<area shape="poly" id="edge36_Node000000_Node000005" title=" " alt="" coords="120,190,197,211,192,214,121,195"/>
+<area shape="rect" id="Node000006" href="$classMainScreenVfbTest.html" title=" " alt="" coords="176,265,322,293"/>
+<area shape="poly" id="edge37_Node000000_Node000006" title=" " alt="" coords="82,197,116,225,155,250,186,264,181,265,152,255,113,229,81,202"/>
+<area shape="rect" id="Node000007" href="$classShellServiceTest.html" title=" " alt="" coords="185,317,312,345"/>
+<area shape="poly" id="edge38_Node000000_Node000007" title=" " alt="" coords="72,201,106,253,129,280,155,302,188,320,182,320,152,307,125,284,102,257,70,206"/>
 </map>

@@ -15,12 +15,13 @@ var searchData=
   ['starting_12',['Starting',['../classMotor.html#a21eb0295fa95c878c096d3ce65664acdac2efe4bbd13e6cb0db293e72884273c0',1,'Motor']]],
   ['state_5fsnapshot_5frequest_13',['STATE_SNAPSHOT_REQUEST',['../classPumpService.html#ad16c509c77d8dd2ccb7695bbdd2fd6deadc829041dddf3b74acdf8ba4e4ae29a7',1,'PumpService']]],
   ['stop_14',['STOP',['../IdsEnums_8h.html#ad323b6c1ea460eb65119cf369f7fd88ea615a46af313786fc4e349f34118be111',1,'IdsEnums.h']]],
-  ['stopped_15',['STOPPED',['../structTestEvent2.html#a4f446204a943a437a339882c1946746da09d4d696b4e935115b9313e3c412509a',1,'TestEvent2']]],
-  ['stopped_16',['Stopped',['../classMotor.html#aa2b5e5cf4daaabd532d082da25b5032bac23e2b09ebe6bf4cb5e2a9abe85c0be2',1,'Motor']]],
-  ['storage_5ferror_17',['STORAGE_ERROR',['../SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba7ae7f2a13f0d5a18b0db91af9c5aef34',1,'SafetyTypes.h']]],
-  ['storage_5ffault_5freset_18',['STORAGE_FAULT_RESET',['../classPumpService.html#ad16c509c77d8dd2ccb7695bbdd2fd6dea2a3aa3bb097ca419e0460d3310385e37',1,'PumpService']]],
-  ['succeeded_19',['SUCCEEDED',['../BtPairingState_8h.html#adaf5edb45c331a06a874582c5ab7c100afd9f6519d3f45276829fe74eb2c4bb85',1,'BtPairingState.h']]],
-  ['success_20',['SUCCESS',['../IdsEnums_8h.html#af6ed55dcfbb667aca1e8cf46ce8308c3ad0749aaba8b833466dfcbb0428e4f89c',1,'IdsEnums.h']]],
-  ['suspended_21',['SUSPENDED',['../HmiState_8h.html#a72d7a0980ec2cb8dd32844a52a7fabaea0cb707127aebaa0023eb38363993843a',1,'HmiState.h']]],
-  ['system_5fissue_22',['SYSTEM_ISSUE',['../IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6a377c371c05f6fc96166bf0570140877c',1,'IdsEnums.h']]]
+  ['stop_5ftherapy_15',['STOP_THERAPY',['../PumpServiceMessages_8h.html#a88069e36c3ca41da4820efbe43c78a07ad6c843bd5252d0c68328bc28661cca6a',1,'PumpServiceMessages.h']]],
+  ['stopped_16',['STOPPED',['../structTestEvent2.html#a4f446204a943a437a339882c1946746da09d4d696b4e935115b9313e3c412509a',1,'TestEvent2']]],
+  ['stopped_17',['Stopped',['../classMotor.html#aa2b5e5cf4daaabd532d082da25b5032bac23e2b09ebe6bf4cb5e2a9abe85c0be2',1,'Motor']]],
+  ['storage_5ferror_18',['STORAGE_ERROR',['../SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba7ae7f2a13f0d5a18b0db91af9c5aef34',1,'SafetyTypes.h']]],
+  ['storage_5ffault_5freset_19',['STORAGE_FAULT_RESET',['../classPumpService.html#ad16c509c77d8dd2ccb7695bbdd2fd6dea2a3aa3bb097ca419e0460d3310385e37',1,'PumpService']]],
+  ['succeeded_20',['SUCCEEDED',['../BtPairingState_8h.html#adaf5edb45c331a06a874582c5ab7c100afd9f6519d3f45276829fe74eb2c4bb85',1,'BtPairingState.h']]],
+  ['success_21',['SUCCESS',['../IdsEnums_8h.html#af6ed55dcfbb667aca1e8cf46ce8308c3ad0749aaba8b833466dfcbb0428e4f89c',1,'IdsEnums.h']]],
+  ['suspended_22',['SUSPENDED',['../HmiState_8h.html#a72d7a0980ec2cb8dd32844a52a7fabaea0cb707127aebaa0023eb38363993843a',1,'HmiState.h']]],
+  ['system_5fissue_23',['SYSTEM_ISSUE',['../IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6a377c371c05f6fc96166bf0570140877c',1,'IdsEnums.h']]]
 ];

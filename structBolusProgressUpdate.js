@@ -1,5 +1,6 @@
 var structBolusProgressUpdate =
 [
+    [ "bolusId", "structBolusProgressUpdate.html#add817c0600f73419e113bfd82f0d2914", null ],
     [ "completed", "structBolusProgressUpdate.html#a443951e3027b0a5e3c49d357325038b9", null ],
     [ "deliveredAmount", "structBolusProgressUpdate.html#ad630b0e77eb9e5d179e836414a157d6b", null ],
     [ "deliveredTimestamp", "structBolusProgressUpdate.html#aba0082d40689c4c16d91cbe7dfd15c6b", null ],

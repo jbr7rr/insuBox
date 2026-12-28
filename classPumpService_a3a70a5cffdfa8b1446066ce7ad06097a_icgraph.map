@@ -1,0 +1,14 @@
+<map id="PumpService::updateUnsavedStopAlarm" name="PumpService::updateUnsavedStopAlarm">
+<area shape="rect" id="Node000001" title=" " alt="" coords="1131,31,1347,75"/>
+<area shape="rect" id="Node000002" href="$classPumpService.html#ace53384f0a8c981671fb9706a717c932" title=" " alt="" coords="552,5,763,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1113,31,1082,30,915,24,764,26,764,20,915,18,1083,25,1118,31"/>
+<area shape="rect" id="Node000005" href="$classPumpService.html#a097f23d557a6020bd98668defe07b538" title=" " alt="" coords="811,39,1083,67"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="1113,53,1083,56,1083,50,1118,53"/>
+<area shape="rect" id="Node000006" href="$classPumpService.html#a76108da5010037e9ae0a1e1971024604" title="Evaluate one periodic basal scheduling tick and trigger a micro&#45;bolus if due." alt="" coords="860,91,1034,119"/>
+<area shape="poly" id="edge6_Node000001_Node000006" title=" " alt="" coords="1118,75,1029,93,1028,88,1113,75"/>
+<area shape="rect" id="Node000003" href="$classPumpService.html#a3744b6282e97defd0583e63592afafc4" title=" " alt="" coords="268,14,504,42"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="534,28,505,30,504,25,539,27"/>
+<area shape="rect" id="Node000004" href="$classPumpService.html#a5d8631fffcc1289392576d95e207d4ec" title=" " alt="" coords="5,5,220,50"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="250,28,220,30,220,25,255,27"/>
+<area shape="poly" id="edge5_Node000005_Node000002" title=" " alt="" coords="793,40,764,40,764,34,798,40"/>
+</map>

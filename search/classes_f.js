@@ -26,7 +26,8 @@ var searchData=
   ['statusscreen_23',['StatusScreen',['../classhmi__ui_1_1StatusScreen.html',1,'hmi_ui']]],
   ['statusscreencallbacks_24',['StatusScreenCallbacks',['../structhmi__ui_1_1StatusScreenCallbacks.html',1,'hmi_ui']]],
   ['stopbolus_25',['StopBolus',['../structStopBolus.html',1,'']]],
-  ['storagefaultreset_26',['StorageFaultReset',['../structStorageFaultReset.html',1,'']]],
-  ['subscribeparams_27',['SubscribeParams',['../structSubscribeParams.html',1,'']]],
-  ['systemclock_28',['SystemClock',['../classSystemClock.html',1,'']]]
+  ['stoptherapy_26',['StopTherapy',['../structStopTherapy.html',1,'']]],
+  ['storagefaultreset_27',['StorageFaultReset',['../structStorageFaultReset.html',1,'']]],
+  ['subscribeparams_28',['SubscribeParams',['../structSubscribeParams.html',1,'']]],
+  ['systemclock_29',['SystemClock',['../classSystemClock.html',1,'']]]
 ];

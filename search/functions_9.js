@@ -40,12 +40,15 @@ var searchData=
   ['isreservoirlevelknown_37',['isReservoirLevelKnown',['../classSafetySupervisor.html#a87b8faaa72d4c07c043e529ecdc4e4e0',1,'SafetySupervisor']]],
   ['isreservoirlow_38',['isReservoirLow',['../classSafetySupervisor.html#a92685957238d8874a9c4c4f86561dc54',1,'SafetySupervisor']]],
   ['issamezone_39',['isSameZone',['../structTimeZoneSetting.html#a2e9766d09c077454d62d7a14e49faef6',1,'TimeZoneSetting']]],
-  ['istbractive_40',['isTbrActive',['../classBasalScheduler.html#a72601c537ef53ee41aa1a9fb14d70fa2',1,'BasalScheduler']]],
-  ['istimevalid_41',['isTimeValid',['../classSafetySupervisor.html#a907206390bfdcf83ce87530765ae121c',1,'SafetySupervisor']]],
-  ['istracking_42',['isTracking',['../classAlarmAudioManager.html#a29dcca78e40b3aa45d3e73c05d696081',1,'AlarmAudioManager']]],
-  ['isupdatemodeactive_43',['isUpdateModeActive',['../classDfuService.html#a3ffa5a9e70c35004a6c1c0459e255db1',1,'DfuService']]],
-  ['isusbconnected_44',['isUsbConnected',['../classSafetySupervisor.html#a991b7dcf01e90800c725f90e90b35f6b',1,'SafetySupervisor']]],
-  ['isvalid_45',['isValid',['../classBasalScheduleDraft.html#ae82e272ec6263c123c5f783ebdbcc705',1,'BasalScheduleDraft::isValid()'],['../structSafetyLimits.html#a60a86e0f81b4d84e39e2e187b2a310c7',1,'SafetyLimits::isValid()'],['../structBasalProfile.html#aa4615c0e449790d980e4edbe0b72fbcb',1,'BasalProfile::isValid()'],['../structPhoneTimeZone.html#a6bac1cc911709fddf993f49d06c7dec0',1,'PhoneTimeZone::isValid()'],['../structTimeZoneSetting.html#a17ec09fe1dad3cc6dd17ccc4f7fce056',1,'TimeZoneSetting::isValid()']]],
-  ['isvalidpatienttype_46',['isValidPatientType',['../structSafetyLimits.html#aeb8b2595a02f0d758956f4719726a587',1,'SafetyLimits']]],
-  ['isvalidreading_47',['isValidReading',['../namespacePosSensorMath.html#adbbd956afce1e97ace35e3beaee2cbfc',1,'PosSensorMath']]]
+  ['isstopreminderduelocked_40',['isStopReminderDueLocked',['../classPumpService.html#a3c0d0625c903ab94cf5ae536c3db1e33',1,'PumpService']]],
+  ['istbractive_41',['isTbrActive',['../classBasalScheduler.html#a72601c537ef53ee41aa1a9fb14d70fa2',1,'BasalScheduler']]],
+  ['istherapystopped_42',['isTherapyStopped',['../classDeliveryLedger.html#ad8d6b54f656d8df9c3eaa3d1b984e59b',1,'DeliveryLedger::isTherapyStopped()'],['../classSafetySupervisor.html#ae24113f24066fd0c6a009d799f9b0707',1,'SafetySupervisor::isTherapyStopped()']]],
+  ['istherapystopsaved_43',['isTherapyStopSaved',['../classDeliveryLedger.html#a721f111ec47b73a4f8dca47a3ea58964',1,'DeliveryLedger']]],
+  ['istimevalid_44',['isTimeValid',['../classSafetySupervisor.html#a907206390bfdcf83ce87530765ae121c',1,'SafetySupervisor']]],
+  ['istracking_45',['isTracking',['../classAlarmAudioManager.html#a29dcca78e40b3aa45d3e73c05d696081',1,'AlarmAudioManager']]],
+  ['isupdatemodeactive_46',['isUpdateModeActive',['../classDfuService.html#a3ffa5a9e70c35004a6c1c0459e255db1',1,'DfuService']]],
+  ['isusbconnected_47',['isUsbConnected',['../classSafetySupervisor.html#a991b7dcf01e90800c725f90e90b35f6b',1,'SafetySupervisor']]],
+  ['isvalid_48',['isValid',['../classBasalScheduleDraft.html#ae82e272ec6263c123c5f783ebdbcc705',1,'BasalScheduleDraft::isValid()'],['../structSafetyLimits.html#a60a86e0f81b4d84e39e2e187b2a310c7',1,'SafetyLimits::isValid()'],['../structBasalProfile.html#aa4615c0e449790d980e4edbe0b72fbcb',1,'BasalProfile::isValid()'],['../structPhoneTimeZone.html#a6bac1cc911709fddf993f49d06c7dec0',1,'PhoneTimeZone::isValid()'],['../structTimeZoneSetting.html#a17ec09fe1dad3cc6dd17ccc4f7fce056',1,'TimeZoneSetting::isValid()']]],
+  ['isvalidpatienttype_49',['isValidPatientType',['../structSafetyLimits.html#aeb8b2595a02f0d758956f4719726a587',1,'SafetyLimits']]],
+  ['isvalidreading_50',['isValidReading',['../namespacePosSensorMath.html#adbbd956afce1e97ace35e3beaee2cbfc',1,'PosSensorMath']]]
 ];

@@ -2,13 +2,18 @@ var PumpServiceMessages_8h =
 [
     [ "PumpStatus", "structPumpStatus.html", "structPumpStatus" ],
     [ "PumpAnnunciationStatus", "structPumpAnnunciationStatus.html", "structPumpAnnunciationStatus" ],
+    [ "RequestId", "structRequestId.html", "structRequestId" ],
+    [ "RequestAnswer", "structRequestAnswer.html", "structRequestAnswer" ],
     [ "BolusRequest", "structBolusRequest.html", "structBolusRequest" ],
+    [ "CancelBolus", "structCancelBolus.html", "structCancelBolus" ],
+    [ "StopTherapy", "structStopTherapy.html", "structStopTherapy" ],
+    [ "ResumeTherapy", "structResumeTherapy.html", "structResumeTherapy" ],
     [ "StopBolus", "structStopBolus.html", null ],
     [ "RetractRequest", "structRetractRequest.html", null ],
     [ "PrimeRequest", "structPrimeRequest.html", null ],
     [ "BolusProgressUpdate", "structBolusProgressUpdate.html", "structBolusProgressUpdate" ],
     [ "TempBasalRequest", "structTempBasalRequest.html", "structTempBasalRequest" ],
-    [ "CancelTempBasal", "structCancelTempBasal.html", null ],
+    [ "CancelTempBasal", "structCancelTempBasal.html", "structCancelTempBasal" ],
     [ "ClockJumpAcknowledge", "structClockJumpAcknowledge.html", null ],
     [ "SetClock", "structSetClock.html", "structSetClock" ],
     [ "SetTimeZone", "structSetTimeZone.html", "structSetTimeZone" ],
@@ -35,5 +40,18 @@ var PumpServiceMessages_8h =
       [ "HMI_KEY_CLICK", "PumpServiceMessages_8h.html#ae31b3446d67c1a514fa79b83824e2aada8d83659133e5b81f823000c217a5f326", null ],
       [ "HMI_CONFIRM", "PumpServiceMessages_8h.html#ae31b3446d67c1a514fa79b83824e2aada3368ea8aaa0765fb7f8bbec630569ef1", null ],
       [ "HMI_SUCCESS", "PumpServiceMessages_8h.html#ae31b3446d67c1a514fa79b83824e2aada7e7f88f431482db16b41fddff07c6283", null ]
+    ] ],
+    [ "RequestKind", "PumpServiceMessages_8h.html#a88069e36c3ca41da4820efbe43c78a07", [
+      [ "BOLUS", "PumpServiceMessages_8h.html#a88069e36c3ca41da4820efbe43c78a07aaae0d6e6de59c9db30421746bbd87831", null ],
+      [ "CANCEL_BOLUS", "PumpServiceMessages_8h.html#a88069e36c3ca41da4820efbe43c78a07af6c396a092a7e395fc4e692714e18017", null ],
+      [ "TEMP_BASAL", "PumpServiceMessages_8h.html#a88069e36c3ca41da4820efbe43c78a07ab839e4c598bc86f6026c75099aad6ce9", null ],
+      [ "CANCEL_TEMP_BASAL", "PumpServiceMessages_8h.html#a88069e36c3ca41da4820efbe43c78a07a6498b58495746b4c4ec06edbd55769bb", null ],
+      [ "STOP_THERAPY", "PumpServiceMessages_8h.html#a88069e36c3ca41da4820efbe43c78a07ad6c843bd5252d0c68328bc28661cca6a", null ],
+      [ "RESUME_THERAPY", "PumpServiceMessages_8h.html#a88069e36c3ca41da4820efbe43c78a07a4936f06cf2b2e9d2abdb7f6baa0a8307", null ]
+    ] ],
+    [ "RequestSource", "PumpServiceMessages_8h.html#a80309ec0fafc0cde2d58ddce61943c6f", [
+      [ "OTHER", "PumpServiceMessages_8h.html#a80309ec0fafc0cde2d58ddce61943c6fa03570470bad94692ce93e32700d2e1cb", null ],
+      [ "PUMP_SCREEN", "PumpServiceMessages_8h.html#a80309ec0fafc0cde2d58ddce61943c6faeacae2fddab3386845a8bcd3da600c3c", null ],
+      [ "PHONE", "PumpServiceMessages_8h.html#a80309ec0fafc0cde2d58ddce61943c6faf9dd946cc89c1f3b41a0edbe0f36931d", null ]
     ] ]
 ];

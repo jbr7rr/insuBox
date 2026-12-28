@@ -110,8 +110,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a5d151401ce60fefe112e4de750300d4d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Virtual destructor.  <br /></td></tr>
 <tr class="memitem:aa04d76a0528b91dd4a6ab3a006563010" id="r_aa04d76a0528b91dd4a6ab3a006563010"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa04d76a0528b91dd4a6ab3a006563010">init</a> ()=0</td></tr>
 <tr class="memdesc:aa04d76a0528b91dd4a6ab3a006563010"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initialize the pump device hardware or simulator.  <br /></td></tr>
-<tr class="memitem:ab79b3dfb27a0a800ee6113c9c12887fc" id="r_ab79b3dfb27a0a800ee6113c9c12887fc"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab79b3dfb27a0a800ee6113c9c12887fc">onBolusRequest</a> (float amount, time_t timestamp)=0</td></tr>
-<tr class="memdesc:ab79b3dfb27a0a800ee6113c9c12887fc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle a bolus request.  <br /></td></tr>
+<tr class="memitem:a5c1178d249f4646768fefa6d057494f2" id="r_a5c1178d249f4646768fefa6d057494f2"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5c1178d249f4646768fefa6d057494f2">onBolusRequest</a> (float amount, time_t timestamp, uint32_t deliveryId)=0</td></tr>
+<tr class="memdesc:a5c1178d249f4646768fefa6d057494f2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle a bolus or basal delivery request.  <br /></td></tr>
+<tr class="memitem:a3aca358b2f8ef639c98d37da9af38d97" id="r_a3aca358b2f8ef639c98d37da9af38d97"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3aca358b2f8ef639c98d37da9af38d97">onCancelDelivery</a> (uint32_t deliveryId)=0</td></tr>
+<tr class="memdesc:a3aca358b2f8ef639c98d37da9af38d97"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stop one delivery. Must do nothing if another delivery is running.  <br /></td></tr>
 <tr class="memitem:a515355ac9fb35c96fe77f6ee959de82d" id="r_a515355ac9fb35c96fe77f6ee959de82d"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a515355ac9fb35c96fe77f6ee959de82d">onStopBolusRequest</a> ()=0</td></tr>
 <tr class="memdesc:a515355ac9fb35c96fe77f6ee959de82d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle a request to stop the bolus delivery.  <br /></td></tr>
 <tr class="memitem:a096e963de9956c1d1beb1288219cdb02" id="r_a096e963de9956c1d1beb1288219cdb02"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a096e963de9956c1d1beb1288219cdb02">onRetractRequest</a> ()=0</td></tr>
@@ -189,8 +191,8 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
-<a id="ab79b3dfb27a0a800ee6113c9c12887fc" name="ab79b3dfb27a0a800ee6113c9c12887fc"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab79b3dfb27a0a800ee6113c9c12887fc">&#9670;&#160;</a></span>onBolusRequest()</h2>
+<a id="a5c1178d249f4646768fefa6d057494f2" name="a5c1178d249f4646768fefa6d057494f2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5c1178d249f4646768fefa6d057494f2">&#9670;&#160;</a></span>onBolusRequest()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -206,7 +208,12 @@ Here is the caller graph for this function:</div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">time_t</td>          <td class="paramname"><span class="paramname"><em>timestamp</em></span>&#160;)</td>
+          <td class="paramtype">time_t</td>          <td class="paramname"><span class="paramname"><em>timestamp</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>deliveryId</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -216,21 +223,65 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p>Handle a bolus request. </p>
+<p>Handle a bolus or basal delivery request. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">amount</td><td>The amount of insulin to deliver. </td></tr>
-    <tr><td class="paramname">timestamp</td><td>The timestamp of the request. </td></tr>
+    <tr><td class="paramname">amount</td><td>Amount of insulin to deliver </td></tr>
+    <tr><td class="paramname">timestamp</td><td>Timestamp of the request </td></tr>
+    <tr><td class="paramname">deliveryId</td><td>ID that <span class="tt"><a class="el" href="#a3aca358b2f8ef639c98d37da9af38d97" title="Stop one delivery. Must do nothing if another delivery is running.">onCancelDelivery()</a></span> can use to stop this delivery </td></tr>
   </table>
   </dd>
 </dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><img src="classIPumpDevice_ab79b3dfb27a0a800ee6113c9c12887fc_icgraph.png" border="0" usemap="#aclassIPumpDevice_ab79b3dfb27a0a800ee6113c9c12887fc_icgraph" loading="lazy" alt=""/></div>
-<map name="aclassIPumpDevice_ab79b3dfb27a0a800ee6113c9c12887fc_icgraph" id="aclassIPumpDevice_ab79b3dfb27a0a800ee6113c9c12887fc_icgraph">
-<area shape="rect" title="Handle a bolus request." alt="" coords="240,14,460,42"/>
-<area shape="rect" href="classMockPumpDevice.html#a8519829bd5d10913e4bb13500b2ea36d" title=" " alt="" coords="5,5,192,50"/>
+<div class="center"><img src="classIPumpDevice_a5c1178d249f4646768fefa6d057494f2_icgraph.png" border="0" usemap="#aclassIPumpDevice_a5c1178d249f4646768fefa6d057494f2_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassIPumpDevice_a5c1178d249f4646768fefa6d057494f2_icgraph" id="aclassIPumpDevice_a5c1178d249f4646768fefa6d057494f2_icgraph">
+<area shape="rect" title="Handle a bolus or basal delivery request." alt="" coords="240,14,460,42"/>
+<area shape="rect" href="classMockPumpDevice.html#a6af5bbb75e1a7188e34fa60fd752dbe5" title=" " alt="" coords="5,5,192,50"/>
+<area shape="poly" title=" " alt="" coords="221,28,192,30,192,25,227,27"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="a3aca358b2f8ef639c98d37da9af38d97" name="a3aca358b2f8ef639c98d37da9af38d97"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3aca358b2f8ef639c98d37da9af38d97">&#9670;&#160;</a></span>onCancelDelivery()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void IPumpDevice::onCancelDelivery </td>
+          <td>(</td>
+          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>deliveryId</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel pure-virtual">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Stop one delivery. Must do nothing if another delivery is running. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">deliveryId</td><td>ID given to <span class="tt"><a class="el" href="#a5c1178d249f4646768fefa6d057494f2" title="Handle a bolus or basal delivery request.">onBolusRequest()</a></span> </td></tr>
+  </table>
+  </dd>
+</dl>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classIPumpDevice_a3aca358b2f8ef639c98d37da9af38d97_icgraph.png" border="0" usemap="#aclassIPumpDevice_a3aca358b2f8ef639c98d37da9af38d97_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassIPumpDevice_a3aca358b2f8ef639c98d37da9af38d97_icgraph" id="aclassIPumpDevice_a3aca358b2f8ef639c98d37da9af38d97_icgraph">
+<area shape="rect" title="Stop one delivery. Must do nothing if another delivery is running." alt="" coords="240,14,470,42"/>
+<area shape="rect" href="classMockPumpDevice.html#ad2888cd9731ab93ffed6fdcd33f4893e" title=" " alt="" coords="5,5,192,50"/>
 <area shape="poly" title=" " alt="" coords="221,28,192,30,192,25,227,27"/>
 </map>
 </div>

@@ -127,6 +127,12 @@ Public Attributes</h2></td></tr>
 <tr class="memdesc:af9c195f3cbbb840ff232748c2dc0c592"><td class="mdescLeft">&#160;</td><td class="mdescRight">False while the safety checks refuse every delivery.  <br /></td></tr>
 <tr class="memitem:a24ebcf3dfa00016c0a75fdd994b24632" id="r_a24ebcf3dfa00016c0a75fdd994b24632"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a24ebcf3dfa00016c0a75fdd994b24632">clockJumpLatched</a> {false}</td></tr>
 <tr class="memitem:a1c92f5cdc8e68d67790b96fb0ab67781" id="r_a1c92f5cdc8e68d67790b96fb0ab67781"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1c92f5cdc8e68d67790b96fb0ab67781">faultLockout</a> {false}</td></tr>
+<tr class="memitem:a91dea19e87e4d06acd3d7987e6ba8582" id="r_a91dea19e87e4d06acd3d7987e6ba8582"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a91dea19e87e4d06acd3d7987e6ba8582">therapyStopped</a> {false}</td></tr>
+<tr class="memdesc:a91dea19e87e4d06acd3d7987e6ba8582"><td class="mdescLeft">&#160;</td><td class="mdescRight">The user stopped the therapy.  <br /></td></tr>
+<tr class="memitem:a1dd47b428960739b99d0f9c6c7d4b5d4" id="r_a1dd47b428960739b99d0f9c6c7d4b5d4"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1dd47b428960739b99d0f9c6c7d4b5d4">therapyStopUnsaved</a> {false}</td></tr>
+<tr class="memdesc:a1dd47b428960739b99d0f9c6c7d4b5d4"><td class="mdescLeft">&#160;</td><td class="mdescRight">The stop is not in storage yet, a restart would lose it.  <br /></td></tr>
+<tr class="memitem:abd6383f6b0d5253c2a80e728bdb01e04" id="r_abd6383f6b0d5253c2a80e728bdb01e04"><td class="memItemLeft" align="right" valign="top">uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abd6383f6b0d5253c2a80e728bdb01e04">activeBolusId</a> {0U}</td></tr>
+<tr class="memdesc:abd6383f6b0d5253c2a80e728bdb01e04"><td class="mdescLeft">&#160;</td><td class="mdescRight">0 while no bolus is running.  <br /></td></tr>
 <tr class="memitem:a6be6bf20063065e22ba1352c6946ceb3" id="r_a6be6bf20063065e22ba1352c6946ceb3"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6be6bf20063065e22ba1352c6946ceb3">faultLockoutMask</a> {<a class="el" href="namespaceFaultLockoutFlags.html#a5954b28e3291fddda5bc207cadb2fc18">FaultLockoutFlags::NONE</a>}</td></tr>
 <tr class="memitem:a40097392df42fea4ee9fd4ea46faaca4" id="r_a40097392df42fea4ee9fd4ea46faaca4"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a40097392df42fea4ee9fd4ea46faaca4">scheduledBasalRateUph</a> {0.0f}</td></tr>
 <tr class="memitem:a566f86478179dee8a9b7e0b28c684de0" id="r_a566f86478179dee8a9b7e0b28c684de0"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a566f86478179dee8a9b7e0b28c684de0">effectiveBasalRateUph</a> {0.0f}</td></tr>
@@ -150,6 +156,22 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a2239f20441609be88c4b2c1cfdb40375" id="r_a2239f20441609be88c4b2c1cfdb40375"><td class="memItemLeft" align="right" valign="top">time_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2239f20441609be88c4b2c1cfdb40375">timestamp</a> {0}</td></tr>
 </table>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="abd6383f6b0d5253c2a80e728bdb01e04" name="abd6383f6b0d5253c2a80e728bdb01e04"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abd6383f6b0d5253c2a80e728bdb01e04">&#9670;&#160;</a></span>activeBolusId</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint16_t PumpTherapySnapshot::activeBolusId {0U}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>0 while no bolus is running. </p>
+
+</div>
+</div>
 <a id="a2eec81318465cfff2c8c9a55cb871bf7" name="a2eec81318465cfff2c8c9a55cb871bf7"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a2eec81318465cfff2c8c9a55cb871bf7">&#9670;&#160;</a></span>activeMode</h2>
 
@@ -421,6 +443,38 @@ Public Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="a91dea19e87e4d06acd3d7987e6ba8582" name="a91dea19e87e4d06acd3d7987e6ba8582"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a91dea19e87e4d06acd3d7987e6ba8582">&#9670;&#160;</a></span>therapyStopped</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool PumpTherapySnapshot::therapyStopped {false}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The user stopped the therapy. </p>
+
+</div>
+</div>
+<a id="a1dd47b428960739b99d0f9c6c7d4b5d4" name="a1dd47b428960739b99d0f9c6c7d4b5d4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1dd47b428960739b99d0f9c6c7d4b5d4">&#9670;&#160;</a></span>therapyStopUnsaved</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool PumpTherapySnapshot::therapyStopUnsaved {false}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The stop is not in storage yet, a restart would lose it. </p>
 
 </div>
 </div>

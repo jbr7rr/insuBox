@@ -1,5 +1,5 @@
-<map id="tests/lib/pump/TimeZoneChanges.h" name="tests/lib/pump/TimeZoneChanges.h">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,5,258,33"/>
-<area shape="rect" id="Node000002" href="$tst__LocalTime_8cpp.html" title=" " alt="" coords="64,81,199,126"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="133,47,134,81,129,79,130,51"/>
+<map id="tests/lib/utils/local_time/TimeZoneChanges.h" name="tests/lib/utils/local_time/TimeZoneChanges.h">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,5,202,50"/>
+<area shape="rect" id="Node000002" href="$tst__LocalTime_8cpp.html" title=" " alt="" coords="13,98,194,143"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="105,64,106,99,101,97,102,68"/>
 </map>

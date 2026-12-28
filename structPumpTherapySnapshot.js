@@ -1,5 +1,6 @@
 var structPumpTherapySnapshot =
 [
+    [ "activeBolusId", "structPumpTherapySnapshot.html#abd6383f6b0d5253c2a80e728bdb01e04", null ],
     [ "activeMode", "structPumpTherapySnapshot.html#a2eec81318465cfff2c8c9a55cb871bf7", null ],
     [ "activeTbr", "structPumpTherapySnapshot.html#acc148b5015ea8925816a603adbb04c28", null ],
     [ "basalProfile", "structPumpTherapySnapshot.html#a6a0daf1f3125e6e851553acea3f1c6d7", null ],
@@ -19,6 +20,8 @@ var structPumpTherapySnapshot =
     [ "reservoirLevelUnits", "structPumpTherapySnapshot.html#a15b2a4905318d48fae5284a0c05bcf96", null ],
     [ "safetyLimits", "structPumpTherapySnapshot.html#a3cbd97501e65d2738c42f30f57741d3a", null ],
     [ "scheduledBasalRateUph", "structPumpTherapySnapshot.html#a40097392df42fea4ee9fd4ea46faaca4", null ],
+    [ "therapyStopped", "structPumpTherapySnapshot.html#a91dea19e87e4d06acd3d7987e6ba8582", null ],
+    [ "therapyStopUnsaved", "structPumpTherapySnapshot.html#a1dd47b428960739b99d0f9c6c7d4b5d4", null ],
     [ "timestamp", "structPumpTherapySnapshot.html#a2239f20441609be88c4b2c1cfdb40375", null ],
     [ "timeZone", "structPumpTherapySnapshot.html#a9220d59c7b6814b28ed9192268ea8117", null ],
     [ "today", "structPumpTherapySnapshot.html#a55b3cc1324854b709aa6adbe1d20af82", null ],

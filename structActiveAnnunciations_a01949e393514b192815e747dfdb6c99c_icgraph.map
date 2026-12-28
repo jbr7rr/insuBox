@@ -1,9 +1,12 @@
 <map id="ActiveAnnunciations::isAnnunciationAcknowledged" name="ActiveAnnunciations::isAnnunciationAcknowledged">
-<area shape="rect" id="Node000001" title="Check whether an active annunciation has been acknowledged." alt="" coords="213,65,433,110"/>
-<area shape="rect" id="Node000002" href="$structActiveAnnunciations.html#a5e2ba2e86b461b94879b2103e9ec02e2" title="Clear condition&#45;based annunciations whose underlying pump state has recovered." alt="" coords="5,5,165,50"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="214,62,165,50,165,45,220,60"/>
-<area shape="rect" id="Node000003" href="$tst__ActiveAnnunciations_8cpp.html#a26d1a556c4671ea63b804c66ca3a8d75" title=" " alt="" coords="58,74,112,102"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="195,89,113,90,112,85,199,86"/>
-<area shape="rect" id="Node000004" href="$tst__HmiService_8cpp.html#a5fdfc997f3cc2858c042f40f6e076951" title=" " alt="" coords="51,126,119,154"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="206,113,120,135,119,130,200,114"/>
+<area shape="rect" id="Node000001" title="Check whether an active annunciation has been acknowledged." alt="" coords="329,91,549,135"/>
+<area shape="rect" id="Node000002" href="$structActiveAnnunciations.html#a5e2ba2e86b461b94879b2103e9ec02e2" title="Clear condition&#45;based annunciations whose underlying pump state has recovered." alt="" coords="122,5,281,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="358,86,266,53,266,48,363,84"/>
+<area shape="rect" id="Node000003" href="$tst__PumpService_8cpp.html#a686ca99548fe8712ca8990e7758bd8e1" title=" " alt="" coords="5,44,74,72"/>
+<area shape="poly" id="edge5_Node000001_Node000003" title=" " alt="" coords="313,98,74,66,74,60,315,94"/>
+<area shape="rect" id="Node000004" href="$tst__ActiveAnnunciations_8cpp.html#a26d1a556c4671ea63b804c66ca3a8d75" title=" " alt="" coords="175,124,228,152"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="311,127,229,138,228,133,316,126"/>
+<area shape="rect" id="Node000005" href="$tst__HmiService_8cpp.html#a5fdfc997f3cc2858c042f40f6e076951" title=" " alt="" coords="167,176,236,204"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="356,140,237,182,235,177,351,141"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="105,47,76,54,73,50,109,44"/>
 </map>

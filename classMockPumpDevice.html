@@ -117,7 +117,8 @@ Collaboration diagram for MockPumpDevice:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:afa54b1194761bcaec8692572519089f8" id="r_afa54b1194761bcaec8692572519089f8"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afa54b1194761bcaec8692572519089f8">MOCK_METHOD</a> (void, <a class="el" href="classIPumpDevice.html#aa04d76a0528b91dd4a6ab3a006563010">init</a>,(),(override))</td></tr>
-<tr class="memitem:a8519829bd5d10913e4bb13500b2ea36d" id="r_a8519829bd5d10913e4bb13500b2ea36d"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8519829bd5d10913e4bb13500b2ea36d">MOCK_METHOD</a> (void, <a class="el" href="classIPumpDevice.html#ab79b3dfb27a0a800ee6113c9c12887fc">onBolusRequest</a>,(float amount, time_t timestamp),(override))</td></tr>
+<tr class="memitem:a6af5bbb75e1a7188e34fa60fd752dbe5" id="r_a6af5bbb75e1a7188e34fa60fd752dbe5"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6af5bbb75e1a7188e34fa60fd752dbe5">MOCK_METHOD</a> (void, <a class="el" href="classIPumpDevice.html#a5c1178d249f4646768fefa6d057494f2">onBolusRequest</a>,(float amount, time_t timestamp, uint32_t deliveryId),(override))</td></tr>
+<tr class="memitem:ad2888cd9731ab93ffed6fdcd33f4893e" id="r_ad2888cd9731ab93ffed6fdcd33f4893e"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad2888cd9731ab93ffed6fdcd33f4893e">MOCK_METHOD</a> (void, <a class="el" href="classIPumpDevice.html#a3aca358b2f8ef639c98d37da9af38d97">onCancelDelivery</a>,(uint32_t deliveryId),(override))</td></tr>
 <tr class="memitem:ae189918cc58d0dd5f64d28c1c9b8ac96" id="r_ae189918cc58d0dd5f64d28c1c9b8ac96"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae189918cc58d0dd5f64d28c1c9b8ac96">MOCK_METHOD</a> (void, <a class="el" href="classIPumpDevice.html#a515355ac9fb35c96fe77f6ee959de82d">onStopBolusRequest</a>,(),(override))</td></tr>
 <tr class="memitem:ad2c312aeb964c89609a892b5e4cfe3c3" id="r_ad2c312aeb964c89609a892b5e4cfe3c3"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad2c312aeb964c89609a892b5e4cfe3c3">MOCK_METHOD</a> (void, <a class="el" href="classIPumpDevice.html#a096e963de9956c1d1beb1288219cdb02">onRetractRequest</a>,(),(override))</td></tr>
 <tr class="memitem:ab3886058f400888d657b5343c11f7671" id="r_ab3886058f400888d657b5343c11f7671"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab3886058f400888d657b5343c11f7671">MOCK_METHOD</a> (void, <a class="el" href="classIPumpDevice.html#ab8242651e58e7c3549d7f5e33b5e774a">onPrimeRequest</a>,(),(override))</td></tr>
@@ -128,8 +129,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a5d151401ce60fefe112e4de750300d4d inherit pub_methods_classIPumpDevice"><td class="mdescLeft">&#160;</td><td class="mdescRight">Virtual destructor.  <br /></td></tr>
 <tr class="memitem:aa04d76a0528b91dd4a6ab3a006563010 inherit pub_methods_classIPumpDevice" id="r_aa04d76a0528b91dd4a6ab3a006563010"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classIPumpDevice.html#aa04d76a0528b91dd4a6ab3a006563010">init</a> ()=0</td></tr>
 <tr class="memdesc:aa04d76a0528b91dd4a6ab3a006563010 inherit pub_methods_classIPumpDevice"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initialize the pump device hardware or simulator.  <br /></td></tr>
-<tr class="memitem:ab79b3dfb27a0a800ee6113c9c12887fc inherit pub_methods_classIPumpDevice" id="r_ab79b3dfb27a0a800ee6113c9c12887fc"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classIPumpDevice.html#ab79b3dfb27a0a800ee6113c9c12887fc">onBolusRequest</a> (float amount, time_t timestamp)=0</td></tr>
-<tr class="memdesc:ab79b3dfb27a0a800ee6113c9c12887fc inherit pub_methods_classIPumpDevice"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle a bolus request.  <br /></td></tr>
+<tr class="memitem:a5c1178d249f4646768fefa6d057494f2 inherit pub_methods_classIPumpDevice" id="r_a5c1178d249f4646768fefa6d057494f2"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classIPumpDevice.html#a5c1178d249f4646768fefa6d057494f2">onBolusRequest</a> (float amount, time_t timestamp, uint32_t deliveryId)=0</td></tr>
+<tr class="memdesc:a5c1178d249f4646768fefa6d057494f2 inherit pub_methods_classIPumpDevice"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle a bolus or basal delivery request.  <br /></td></tr>
+<tr class="memitem:a3aca358b2f8ef639c98d37da9af38d97 inherit pub_methods_classIPumpDevice" id="r_a3aca358b2f8ef639c98d37da9af38d97"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classIPumpDevice.html#a3aca358b2f8ef639c98d37da9af38d97">onCancelDelivery</a> (uint32_t deliveryId)=0</td></tr>
+<tr class="memdesc:a3aca358b2f8ef639c98d37da9af38d97 inherit pub_methods_classIPumpDevice"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stop one delivery. Must do nothing if another delivery is running.  <br /></td></tr>
 <tr class="memitem:a515355ac9fb35c96fe77f6ee959de82d inherit pub_methods_classIPumpDevice" id="r_a515355ac9fb35c96fe77f6ee959de82d"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classIPumpDevice.html#a515355ac9fb35c96fe77f6ee959de82d">onStopBolusRequest</a> ()=0</td></tr>
 <tr class="memdesc:a515355ac9fb35c96fe77f6ee959de82d inherit pub_methods_classIPumpDevice"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle a request to stop the bolus delivery.  <br /></td></tr>
 <tr class="memitem:a096e963de9956c1d1beb1288219cdb02 inherit pub_methods_classIPumpDevice" id="r_a096e963de9956c1d1beb1288219cdb02"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classIPumpDevice.html#a096e963de9956c1d1beb1288219cdb02">onRetractRequest</a> ()=0</td></tr>
@@ -143,7 +146,7 @@ Public Member Functions</h2></td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="afa54b1194761bcaec8692572519089f8" name="afa54b1194761bcaec8692572519089f8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#afa54b1194761bcaec8692572519089f8">&#9670;&#160;</a></span>MOCK_METHOD() <span class="overload">[1/7]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#afa54b1194761bcaec8692572519089f8">&#9670;&#160;</a></span>MOCK_METHOD() <span class="overload">[1/8]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -173,8 +176,8 @@ Public Member Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a8519829bd5d10913e4bb13500b2ea36d" name="a8519829bd5d10913e4bb13500b2ea36d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8519829bd5d10913e4bb13500b2ea36d">&#9670;&#160;</a></span>MOCK_METHOD() <span class="overload">[2/7]</span></h2>
+<a id="a6af5bbb75e1a7188e34fa60fd752dbe5" name="a6af5bbb75e1a7188e34fa60fd752dbe5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6af5bbb75e1a7188e34fa60fd752dbe5">&#9670;&#160;</a></span>MOCK_METHOD() <span class="overload">[2/8]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -187,12 +190,43 @@ Public Member Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="classIPumpDevice.html#ab79b3dfb27a0a800ee6113c9c12887fc">onBolusRequest</a></td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+          <td class="paramtype"><a class="el" href="classIPumpDevice.html#a5c1178d249f4646768fefa6d057494f2">onBolusRequest</a></td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">(float amount, time_t timestamp)</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+          <td class="paramtype">(float amount, time_t timestamp, uint32_t deliveryId)</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">(override)</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ad2888cd9731ab93ffed6fdcd33f4893e" name="ad2888cd9731ab93ffed6fdcd33f4893e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad2888cd9731ab93ffed6fdcd33f4893e">&#9670;&#160;</a></span>MOCK_METHOD() <span class="overload">[3/8]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">MockPumpDevice::MOCK_METHOD </td>
+          <td>(</td>
+          <td class="paramtype">void</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classIPumpDevice.html#a3aca358b2f8ef639c98d37da9af38d97">onCancelDelivery</a></td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">(uint32_t deliveryId)</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -205,7 +239,7 @@ Public Member Functions</h2></td></tr>
 </div>
 </div>
 <a id="ab3886058f400888d657b5343c11f7671" name="ab3886058f400888d657b5343c11f7671"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab3886058f400888d657b5343c11f7671">&#9670;&#160;</a></span>MOCK_METHOD() <span class="overload">[3/7]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ab3886058f400888d657b5343c11f7671">&#9670;&#160;</a></span>MOCK_METHOD() <span class="overload">[4/8]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -236,7 +270,7 @@ Public Member Functions</h2></td></tr>
 </div>
 </div>
 <a id="ad2c312aeb964c89609a892b5e4cfe3c3" name="ad2c312aeb964c89609a892b5e4cfe3c3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad2c312aeb964c89609a892b5e4cfe3c3">&#9670;&#160;</a></span>MOCK_METHOD() <span class="overload">[4/7]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ad2c312aeb964c89609a892b5e4cfe3c3">&#9670;&#160;</a></span>MOCK_METHOD() <span class="overload">[5/8]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -267,7 +301,7 @@ Public Member Functions</h2></td></tr>
 </div>
 </div>
 <a id="ae189918cc58d0dd5f64d28c1c9b8ac96" name="ae189918cc58d0dd5f64d28c1c9b8ac96"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae189918cc58d0dd5f64d28c1c9b8ac96">&#9670;&#160;</a></span>MOCK_METHOD() <span class="overload">[5/7]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ae189918cc58d0dd5f64d28c1c9b8ac96">&#9670;&#160;</a></span>MOCK_METHOD() <span class="overload">[6/8]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -298,7 +332,7 @@ Public Member Functions</h2></td></tr>
 </div>
 </div>
 <a id="abca857a5c2dbe76a095ac25dc2de37fe" name="abca857a5c2dbe76a095ac25dc2de37fe"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#abca857a5c2dbe76a095ac25dc2de37fe">&#9670;&#160;</a></span>MOCK_METHOD() <span class="overload">[6/7]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#abca857a5c2dbe76a095ac25dc2de37fe">&#9670;&#160;</a></span>MOCK_METHOD() <span class="overload">[7/8]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -329,7 +363,7 @@ Public Member Functions</h2></td></tr>
 </div>
 </div>
 <a id="aa55eb74936b4ad7be6cbb25f1aaea1eb" name="aa55eb74936b4ad7be6cbb25f1aaea1eb"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa55eb74936b4ad7be6cbb25f1aaea1eb">&#9670;&#160;</a></span>MOCK_METHOD() <span class="overload">[7/7]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aa55eb74936b4ad7be6cbb25f1aaea1eb">&#9670;&#160;</a></span>MOCK_METHOD() <span class="overload">[8/8]</span></h2>
 
 <div class="memitem">
 <div class="memproto">

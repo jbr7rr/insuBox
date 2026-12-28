@@ -57,6 +57,7 @@ var IdsEnums_8h =
       [ "RESPONSE_CODE", "IdsEnums_8h.html#a1caf4252d77aae1b6ba7ff80a3ac6a4fa2119d6f2d458bf390f92dca0ca902c57", null ],
       [ "RESET_STATUS", "IdsEnums_8h.html#a1caf4252d77aae1b6ba7ff80a3ac6a4faae5151b9b117c9a71eb1dfe71320346f", null ],
       [ "GET_ACTIVE_BOLUS_IDS", "IdsEnums_8h.html#a1caf4252d77aae1b6ba7ff80a3ac6a4fa108d76767c3ba6588128a614b5c0c1ce", null ],
+      [ "GET_ACTIVE_BOLUS_IDS_RESPONSE", "IdsEnums_8h.html#a1caf4252d77aae1b6ba7ff80a3ac6a4faef5d89e1d1c0fda16450c824b3d21672", null ],
       [ "GET_ACTIVE_BASAL_RATE", "IdsEnums_8h.html#a1caf4252d77aae1b6ba7ff80a3ac6a4fa121ab244da42e8106b4ae02ace76aed6", null ],
       [ "GET_ACTIVE_BASAL_RATE_RESPONSE", "IdsEnums_8h.html#a1caf4252d77aae1b6ba7ff80a3ac6a4fae7f32b6f38ef30b80002f615fa30fb92", null ],
       [ "GET_TOTAL_DAILY_INSULIN", "IdsEnums_8h.html#a1caf4252d77aae1b6ba7ff80a3ac6a4fa4e4d0e37e44a86a7f903f20c1249d6bb", null ],

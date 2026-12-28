@@ -182,6 +182,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a49795ee0b22786c544c4de6ab52a2e01"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether the clock is good enough to deliver by.  <br /></td></tr>
 <tr class="memitem:a907206390bfdcf83ce87530765ae121c" id="r_a907206390bfdcf83ce87530765ae121c"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a907206390bfdcf83ce87530765ae121c">isTimeValid</a> (time_t now) const</td></tr>
 <tr class="memdesc:a907206390bfdcf83ce87530765ae121c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether the UTC time can be trusted, whatever the time zone is.  <br /></td></tr>
+<tr class="memitem:ab4402a543b3037af11da6f7d599212d9" id="r_ab4402a543b3037af11da6f7d599212d9"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab4402a543b3037af11da6f7d599212d9">setTherapyStopped</a> (bool stopped)</td></tr>
+<tr class="memdesc:ab4402a543b3037af11da6f7d599212d9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Refuse all insulin until the user resumes. Prime and retract stay possible.  <br /></td></tr>
+<tr class="memitem:ae24113f24066fd0c6a009d799f9b0707" id="r_ae24113f24066fd0c6a009d799f9b0707"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae24113f24066fd0c6a009d799f9b0707">isTherapyStopped</a> () const</td></tr>
+<tr class="memdesc:ae24113f24066fd0c6a009d799f9b0707"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether the user has stopped the therapy.  <br /></td></tr>
 <tr class="memitem:a8246dc952aeca06bb06b5e7550ade80f" id="r_a8246dc952aeca06bb06b5e7550ade80f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8246dc952aeca06bb06b5e7550ade80f">setTimeZoneKnown</a> (bool known)</td></tr>
 <tr class="memdesc:a8246dc952aeca06bb06b5e7550ade80f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tell whether a time zone has been set. Nothing is delivered without one.  <br /></td></tr>
 <tr class="memitem:a087273ba1de4b603d9fc55df28bb2352" id="r_a087273ba1de4b603d9fc55df28bb2352"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a087273ba1de4b603d9fc55df28bb2352">isDeliveryReady</a> (time_t now) const</td></tr>
@@ -234,6 +238,7 @@ Private Attributes</h2></td></tr>
 <tr class="memitem:ae40169851ed99891a7c526385c8454af" id="r_ae40169851ed99891a7c526385c8454af"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae40169851ed99891a7c526385c8454af">mUsbConnected</a> {false}</td></tr>
 <tr class="memitem:a097b15b59c740df8967462b313ee4ab1" id="r_a097b15b59c740df8967462b313ee4ab1"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a097b15b59c740df8967462b313ee4ab1">mClockJumpLatched</a> {false}</td></tr>
 <tr class="memitem:a16428ed23b79a9510ab94a211aa7e6e4" id="r_a16428ed23b79a9510ab94a211aa7e6e4"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a16428ed23b79a9510ab94a211aa7e6e4">mTimeZoneKnown</a> {false}</td></tr>
+<tr class="memitem:a6cbf5df67eb179ecd770f5cef5a5f1c1" id="r_a6cbf5df67eb179ecd770f5cef5a5f1c1"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6cbf5df67eb179ecd770f5cef5a5f1c1">mTherapyStopped</a> {false}</td></tr>
 <tr class="memitem:a92effb9130dbdd153ed3c2821c8f05f2" id="r_a92effb9130dbdd153ed3c2821c8f05f2"><td class="memItemLeft" align="right" valign="top">time_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a92effb9130dbdd153ed3c2821c8f05f2">mMinValidTimestamp</a> {0}</td></tr>
 <tr class="memitem:a0ba55f38cd17c267a2746fde42131a70" id="r_a0ba55f38cd17c267a2746fde42131a70"><td class="memItemLeft" align="right" valign="top">time_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0ba55f38cd17c267a2746fde42131a70">mLastSeenTimestamp</a> {0}</td></tr>
 <tr class="memitem:aedf7a7d6bbff0d18f30f480c60a83796" id="r_aedf7a7d6bbff0d18f30f480c60a83796"><td class="memItemLeft" align="right" valign="top">int64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aedf7a7d6bbff0d18f30f480c60a83796">mLastSeenUptimeSec</a> {0}</td></tr>
@@ -1376,6 +1381,33 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
+<a id="ae24113f24066fd0c6a009d799f9b0707" name="ae24113f24066fd0c6a009d799f9b0707"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae24113f24066fd0c6a009d799f9b0707">&#9670;&#160;</a></span>isTherapyStopped()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool SafetySupervisor::isTherapyStopped </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Check whether the user has stopped the therapy. </p>
+
+</div>
+</div>
 <a id="a907206390bfdcf83ce87530765ae121c" name="a907206390bfdcf83ce87530765ae121c"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a907206390bfdcf83ce87530765ae121c">&#9670;&#160;</a></span>isTimeValid()</h2>
 
@@ -1795,6 +1827,39 @@ Here is the caller graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="130,99,75,117,73,112,135,97"/>
 </map>
 </div>
+
+</div>
+</div>
+<a id="ab4402a543b3037af11da6f7d599212d9" name="ab4402a543b3037af11da6f7d599212d9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab4402a543b3037af11da6f7d599212d9">&#9670;&#160;</a></span>setTherapyStopped()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void SafetySupervisor::setTherapyStopped </td>
+          <td>(</td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>stopped</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Refuse all insulin until the user resumes. Prime and retract stay possible. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">stopped</td><td>True while the user has stopped the therapy. </td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>
@@ -2272,6 +2337,28 @@ Here is the caller graph for this function:</div>
       <table class="memname">
         <tr>
           <td class="memname">float SafetySupervisor::mReservoirLevelUnits {0.0f}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a6cbf5df67eb179ecd770f5cef5a5f1c1" name="a6cbf5df67eb179ecd770f5cef5a5f1c1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6cbf5df67eb179ecd770f5cef5a5f1c1">&#9670;&#160;</a></span>mTherapyStopped</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool SafetySupervisor::mTherapyStopped {false}</td>
         </tr>
       </table>
   </td>
