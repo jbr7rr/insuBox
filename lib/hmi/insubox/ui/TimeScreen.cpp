@@ -76,9 +76,15 @@ namespace hmi_ui
         {
             refreshMenuLabels();
         }
-        else if (mViewMode == ViewMode::PHONE_ZONE && !mState.pump.waitingPhoneZone.has_value())
+        else if (mViewMode == ViewMode::PHONE_ZONE && !(mState.pump.waitingPhoneZone == mShownPhoneZone))
         {
-            goBack();
+            goBack(); // Answered elsewhere, or the phone moved on: then the main screen asks again
+        }
+        else if ((mViewMode == ViewMode::DATE_TIME || mViewMode == ViewMode::WHICH_HOUR) &&
+                 !mState.pump.timeZone.isSameZone(mShownZone))
+        {
+            show(ViewMode::DATE_TIME);
+            showProblem("Zone changed, check time");
         }
     }
 
@@ -291,7 +297,8 @@ namespace hmi_ui
 
     void TimeScreen::buildPhoneZoneView()
     {
-        const auto &waiting = mState.pump.waitingPhoneZone;
+        mShownPhoneZone = mState.pump.waitingPhoneZone;
+        const auto &waiting = mShownPhoneZone;
         const int32_t minutes = waiting.has_value() ? waiting->totalMinutes() : 0;
         char offset[16];
         formatUtcOffset(minutes, offset, sizeof(offset));
@@ -313,11 +320,11 @@ namespace hmi_ui
         }
         lv_obj_t *follow = addSettingsRow(list, this, "Other: follow phone", offset, [](lv_event_t *e) {
             TimeScreen *self = screenOf(e);
-            if (self->mState.pump.waitingPhoneZone.has_value())
+            if (self->mShownPhoneZone.has_value())
             {
                 TimeZoneSetting setting{};
                 setting.source = TimeZoneSource::PHONE;
-                setting.offsets = *self->mState.pump.waitingPhoneZone;
+                setting.offsets = *self->mShownPhoneZone;
                 self->chooseZone(setting);
             }
         });
@@ -431,7 +438,8 @@ namespace hmi_ui
     void TimeScreen::buildDateTimeView()
     {
         createSettingsHeader(mRoot, this, "Local date & time", [](lv_event_t *e) { screenOf(e)->goBack(); }, &mTitle);
-        const CivilTime local = local_time::fromUtc(mState.pump.timeZone.zone(), mNow);
+        mShownZone = mState.pump.timeZone;
+        const CivilTime local = local_time::fromUtc(mShownZone.zone(), mNow);
         lv_obj_t *row = createFieldRow();
         buildDateFields(row, local);
         addSeparatorLabel(row, " ");
@@ -479,7 +487,7 @@ namespace hmi_ui
         local.day = static_cast<uint8_t>(lv_spinbox_get_value(mDaySpin));
         local.hour = static_cast<uint8_t>(lv_spinbox_get_value(mHourSpin));
         local.minute = static_cast<uint8_t>(lv_spinbox_get_value(mMinSpin));
-        mMatches = local_time::toUtc(mState.pump.timeZone.zone(), local);
+        mMatches = local_time::toUtc(mShownZone.zone(), local);
         if (mMatches.count == 0U)
         {
             showProblem("Skipped: summer time starts");
@@ -496,7 +504,7 @@ namespace hmi_ui
 
     void TimeScreen::buildWhichHourView()
     {
-        const TimeZone zone = mState.pump.timeZone.zone();
+        const TimeZone zone = mShownZone.zone();
         const CivilTime local = local_time::fromUtc(zone, mMatches.first);
         char text[32];
         snprintf(text, sizeof(text), "%02u:%02u comes twice", static_cast<unsigned>(local.hour),

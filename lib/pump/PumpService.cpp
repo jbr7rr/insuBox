@@ -448,6 +448,8 @@ PumpTherapySnapshot PumpService::buildTherapySnapshotLocked() const
     snap.phoneZoneChanges = mPhoneZoneChanges;
     snap.today = mLedger.getDailyTotals();
     snap.delivered = mLedger.getDeliveredTotals();
+    snap.todayValid = mLedger.isDailyTotalValid();
+    snap.deliveredValid = mLedger.isDeliveredTotalValid();
     snap.timestamp = now;
     return snap;
 }
@@ -479,6 +481,7 @@ PumpService::ClockSyncSideEffects PumpService::syncPumpClockLocked(time_t now)
 
     const bool hadClock = mSafetySupervisor.hasSeenClock();
     const ClockSyncResult sync = mSafetySupervisor.syncClock(now);
+    mLedger.setClockTrusted(mSafetySupervisor.isTimeValid(now));
     if (!hadClock && mSafetySupervisor.hasSeenClock() && !mReferenceTimeLogged)
     {
         mReferenceTimeLogged = true;
@@ -1048,7 +1051,9 @@ void PumpService::handleClockJumpAcknowledge()
         if (mSafetySupervisor.acknowledgeClockJump(now))
         {
             mBasalScheduler.resetAnchor();
+            mLedger.setClockTrusted(true);
             mLedger.restartDayAfterClockCorrection(now);
+            (void)mLedger.checkDailyRollover(now);
             mReferenceTimeLogged = true;
             (void)mLedger.appendLog(LedgerEventType::REFERENCE_TIME, 0.0f, ReferenceTimeCode::CLOCK_ACKNOWLEDGED, now);
             clearedJump = true;
@@ -1142,6 +1147,30 @@ void PumpService::handleTimeZoneCommand(const ServiceCommand &cmd)
     publishTherapySnapshot();
 }
 
+int64_t PumpService::elapsedSinceBasalLocked(int64_t nowUptime) const
+{
+    return (mBasalScheduler.isAnchored() && mLastBasalUptimeSec >= 0)
+               ? std::max<int64_t>(0, nowUptime - mLastBasalUptimeSec)
+               : -1;
+}
+
+void PumpService::changeBasalTimeZoneLocked(const TimeZoneSetting &setting, time_t now)
+{
+    if (!mTimeZones.setting().isValid())
+    {
+        // The rate was not known before the first time zone, so nothing from that time counts
+        mBasalScheduler.resetAnchor();
+        mBasalScheduler.setTimeZone(setting.zone());
+        return;
+    }
+    const int64_t nowUptime = mClock.uptimeSeconds();
+    if (mBasalScheduler.changeTimeZone(setting.zone(), now, mSafetySupervisor.getLimits().maxBasalRateUph,
+                                       elapsedSinceBasalLocked(nowUptime)))
+    {
+        mLastBasalUptimeSec = nowUptime;
+    }
+}
+
 bool PumpService::saveTimeZoneLocked(const TimeZoneManager &updated, time_t now)
 {
     (void)mLedger.checkDailyRollover(now); // Close a finished day before midnight moves
@@ -1149,10 +1178,10 @@ bool PumpService::saveTimeZoneLocked(const TimeZoneManager &updated, time_t now)
     {
         return false; // Keep the old one: after a restart the pump would go back to it anyway
     }
+    changeBasalTimeZoneLocked(updated.setting(), now);
     mTimeZones = updated;
     LOG_INF("Time zone saved, now %d min from UTC",
             static_cast<int>(local_time::offsetSeconds(updated.setting().zone(), now) / 60));
-    mBasalScheduler.setTimeZone(updated.setting().zone());
     mSafetySupervisor.setTimeZoneKnown(updated.setting().isValid());
     logOffsetIfChangedLocked(now);
     logEffectiveBasalRateIfChangedLocked(now);
@@ -1598,10 +1627,8 @@ void PumpService::tickBasal()
         now = mClock.now();
         const int64_t nowUptime = mClock.uptimeSeconds();
         clockSync = syncPumpClockLocked(now);
-        const int64_t maxElapsedSec = (mBasalScheduler.isAnchored() && mLastBasalUptimeSec >= 0)
-                                          ? std::max<int64_t>(0, nowUptime - mLastBasalUptimeSec)
-                                          : -1;
-        tickResult = mBasalScheduler.tick(now, mSafetySupervisor.getLimits().maxBasalRateUph, maxElapsedSec);
+        tickResult = mBasalScheduler.tick(now, mSafetySupervisor.getLimits().maxBasalRateUph,
+                                          elapsedSinceBasalLocked(nowUptime));
         if (now > 0)
         {
             mLastBasalUptimeSec = nowUptime;
@@ -1704,6 +1731,7 @@ void PumpService::pumpStatusUpdate(const PumpStatus &status)
             (currentMode == PumpActiveMode::IDLE || currentMode == PumpActiveMode::FAULT_LOCKOUT);
         if (mLedger.hasPendingReconciliation() && notInLiveMotion && status.reservoirLevel.has_value())
         {
+            mLedger.setClockTrusted(mSafetySupervisor.isTimeValid(mClock.now()));
             const ReconciliationResult rec = mLedger.reconcileAfterReboot(levelUnits, mClock.now());
             if (rec.hadInFlight && !rec.alreadyCommitted)
             {

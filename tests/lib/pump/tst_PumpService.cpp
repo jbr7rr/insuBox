@@ -2367,6 +2367,74 @@ TEST_F(PumpServiceTimeTest, invalidZones_Should_BeIgnored)
     EXPECT_FALSE(mSnapshot->waitingPhoneZone.has_value());
 }
 
+TEST_F(PumpServiceTimeTest, newTimeZone_Should_NotChangeTheRateOfTimeThatPassed)
+{
+    // Arrange: 01:00 in London is 02:00 in Amsterdam. From 02:00 the rate is much higher.
+    constexpr time_t LONDON_0100 = SUMMER_NIGHT;
+    BasalProfile profile{};
+    profile.segmentCount = 2U;
+    profile.segments[0] = BasalSegment{0U, 0.0f};
+    profile.segments[1] = BasalSegment{120U, 4.8f};
+    makePumpReady();
+    dispatchAndFlush(BasalProfileUpdate{profile});
+    ASSERT_EQ(mClock.now(), LONDON_0100);
+
+    // Act: one second at 4.8 U/h is less than a step
+    dispatchAndFlush(SetTimeZone{placeSetting("Europe/London")});
+    ASSERT_FLOAT_EQ(mSnapshot->effectiveBasalRateUph, 0.0f);
+    mService.tickBasal();
+    mClock.advance(59);
+    dispatchAndFlush(SetTimeZone{placeSetting("Europe/Amsterdam")});
+    ASSERT_FLOAT_EQ(mSnapshot->effectiveBasalRateUph, 4.8f);
+    EXPECT_CALL(mMockDevice, onBolusRequest(_, _)).Times(0);
+    mClock.advance(1);
+    mService.tickBasal();
+    ::testing::Mock::VerifyAndClearExpectations(&mMockDevice);
+
+    // Act: the other way around, the minute at 4.8 U/h still counts
+    allowAudioCalls(mMockDevice);
+    mClock.advance(59);
+    dispatchAndFlush(SetTimeZone{placeSetting("Europe/London")});
+    EXPECT_CALL(mMockDevice, onBolusRequest(::testing::FloatEq(0.05f), _)).Times(1);
+    mClock.advance(1);
+    mService.tickBasal();
+}
+
+TEST_F(PumpServiceTimeTest, todaysInsulin_Should_Survive_When_AWrongDateIsCorrected)
+{
+    // Arrange
+    makePumpReady();
+    EXPECT_CALL(mMockDevice, onBolusRequest(2.0f, _)).Times(1);
+    dispatchAndFlush(BolusRequest{2.0f, mClock.now()});
+    BolusProgressUpdate done{};
+    done.requestedAmount = 2.0f;
+    done.deliveredAmount = 2.0f;
+    done.deliveredTimestamp = mClock.now();
+    done.completed = true;
+    mService.emitBolusProgress(done);
+
+    // Act: a day ahead, also while the zone is saved, and back
+    dispatchAndFlush(SetClock{SUMMER_NIGHT + 86400});
+    ASSERT_TRUE(mSnapshot->clockJumpLatched);
+    mService.tickBasal();
+    dispatchAndFlush(SetConfirmPhoneTimeZone{false});
+    dispatchAndFlush(SetClock{SUMMER_NIGHT});
+    dispatchAndFlush(ClockJumpAcknowledge{});
+
+    // Assert
+    EXPECT_FLOAT_EQ(mSnapshot->today.bolusUnits, 2.0f);
+    EXPECT_FLOAT_EQ(mSnapshot->delivered.bolusUnits, 2.0f);
+
+    // Act: this time it really is the next day
+    dispatchAndFlush(SetClock{SUMMER_NIGHT + 86400});
+    EXPECT_FLOAT_EQ(mSnapshot->today.bolusUnits, 2.0f);
+    dispatchAndFlush(ClockJumpAcknowledge{});
+
+    // Assert
+    EXPECT_FLOAT_EQ(mSnapshot->today.bolusUnits, 0.0f);
+    EXPECT_FLOAT_EQ(mSnapshot->delivered.bolusUnits, 2.0f);
+}
+
 TEST(PumpServiceNoTimeZoneTest, delivery_Should_StartOnlyAfterATimeZoneIsChosen)
 {
     // Arrange

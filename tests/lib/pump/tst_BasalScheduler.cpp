@@ -378,3 +378,34 @@ TEST(BasalSchedulerTest, tempBasal_Should_KeepItsDuration_When_DstOrTheTimeZoneC
         EXPECT_FLOAT_EQ(scheduler.getEffectiveRateAt(change + 1800), 0.6f);
     }
 }
+
+TEST(BasalSchedulerTest, changeTimeZone_Should_KeepTheFractionAndReportAnExpiredTbrOnce)
+{
+    // Arrange
+    constexpr time_t START = 1700006400;
+    BasalScheduler scheduler(0.05f);
+    (void)scheduler.tick(START);
+    ASSERT_TRUE(scheduler.startTbr(1.2f, 1U, START, 10.0f));
+
+    // Act: the TBR ends 30 s before the change
+    ASSERT_TRUE(scheduler.changeTimeZone(TimeZone{60}, START + 90, 10.0f, 90));
+
+    // Assert
+    EXPECT_FALSE(scheduler.isTbrActive());
+    EXPECT_NEAR(scheduler.getAccumulatedUnits(), 0.02f, 1e-5f);
+    EXPECT_TRUE(scheduler.tick(START + 90, 10.0f).tbrExpired);
+    EXPECT_FALSE(scheduler.tick(START + 120, 10.0f).tbrExpired);
+}
+
+TEST(BasalSchedulerTest, changeTimeZone_Should_LeaveAClockJumpToTheNextTick)
+{
+    constexpr time_t START = 1700006400;
+    BasalScheduler scheduler(0.05f);
+    EXPECT_FALSE(scheduler.changeTimeZone(TimeZone{60}, START, 10.0f, -1)); // Not started
+    (void)scheduler.tick(START);
+
+    EXPECT_FALSE(scheduler.changeTimeZone(TimeZone{0}, START - 5, 10.0f, -1));
+    EXPECT_FALSE(scheduler.changeTimeZone(TimeZone{60}, START + 7200, 10.0f, -1));
+
+    EXPECT_TRUE(scheduler.tick(START + 7200, 10.0f).clockJumpDetected);
+}

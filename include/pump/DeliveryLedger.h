@@ -447,10 +447,22 @@ public:
     /**
      * @brief Flush any completed local day's bolus and basal subtotals into `DAILY_TOTAL` log entries.
      *
+     * @details Does nothing while the clock is not trusted or no time zone is set: the date can be wrong then.
+     *
      * @param now Current UTC wall-clock timestamp in seconds.
      * @return 0 on success (or if still on the same local day), or a negative `errno` on persistence failure.
      */
     int checkDailyRollover(time_t now);
+
+    /**
+     * @brief Tell whether the date can be used to close a day. Insulin keeps counting for the running day.
+     *
+     * @param trusted False while a clock jump waits for the user or the clock is not set.
+     */
+    void setClockTrusted(bool trusted)
+    {
+        mClockTrusted = trusted;
+    }
 
     /**
      * @brief Continue the running daily total on today's date after the clock was corrected backward.
@@ -468,6 +480,23 @@ public:
     {
         return InsulinTotals{mDailyBolusUnits, mDailyBasalUnits};
     }
+
+    /**
+     * @brief Check whether today's totals are complete.
+     *
+     * @return False if the history could not be read, and until the next local midnight after it was reset.
+     */
+    bool isDailyTotalValid() const
+    {
+        return isDeliveredTotalValid() && !mDayIncomplete;
+    }
+
+    /**
+     * @brief Check whether the delivered totals were loaded.
+     *
+     * @return False while the history could not be read.
+     */
+    bool isDeliveredTotalValid() const;
 
     /**
      * @brief Return the insulin delivered since this counter was introduced or the history was reset.
@@ -547,6 +576,8 @@ private:
     TimeZoneSetting mTimeZone{};
     bool mBasalProfileClampedOnInit{false};
     bool mStorageInitFailed{false};
+    bool mClockTrusted{true};
+    bool mDayIncomplete{false}; ///< Insulin given earlier today was lost with the history.
     uint8_t mCorruptKeysMask{0U};
     uint8_t mLatchedFaultMask{FaultLockoutFlags::NONE};
 

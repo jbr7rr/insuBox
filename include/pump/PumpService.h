@@ -223,6 +223,8 @@ private:
     void handleSetClock(const SetClock &request);
     void handleTimeZoneCommand(const ServiceCommand &cmd);
     void handleStateRequest();
+    int64_t elapsedSinceBasalLocked(int64_t nowUptime) const;
+    void changeBasalTimeZoneLocked(const TimeZoneSetting &setting, time_t now);
     bool saveTimeZoneLocked(const TimeZoneManager &updated, time_t now);
     bool evaluatePhoneTimeZoneLocked(time_t now);
     void reportTimeZoneSaveFailure();

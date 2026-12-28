@@ -6,6 +6,7 @@
 #include <hmi/HmiService.h>
 #include <hmi/IHmiDevice.h>
 #include <lvgl.h>
+#include <optional>
 
 #include <zephyr/device.h>
 #include <zephyr/drivers/display.h>
@@ -94,6 +95,7 @@ private:
     uint32_t mLastHandledRejectionSeq{0U};
     uint32_t mLastHandledCanceledBolusSeq{0U};
     uint32_t mLastHandledPhoneZoneChange{0U};
+    std::optional<PhoneTimeZone> mAskedPhoneZone{}; ///< The phone's zone in the open question.
     float mPendingBolusUnits{0.0f};
     SafetyLimits mPendingSafetyLimits{};
     SafetyLimits mPendingSafetyLimitsBaseline{};

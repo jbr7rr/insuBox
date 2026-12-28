@@ -53,7 +53,7 @@ BOUNDARY_RULES: list[tuple[str, set[str], tuple[str, ...], tuple[str, ...]]] = [
             "VirtualHmiDevice.h",
         },
         ("lib/hmi/",),
-        ("include/hmi/", "lib/hmi/", "tests/lib/hmi/"),
+        ("include/hmi/", "lib/hmi/", "tests/lib/hmi/", "tests/lib/hmi_device/"),
     ),
     (
         "control-internals",

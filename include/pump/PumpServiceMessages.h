@@ -185,6 +185,8 @@ struct PumpTherapySnapshot
     uint32_t phoneZoneChanges{0U};                   ///< Counts changes by the phone since boot, for a notice.
     InsulinTotals today{};                           ///< Since local midnight.
     InsulinTotals delivered{};                       ///< Lifetime counters.
+    bool todayValid{false};                          ///< False if insulin given today can be missing from `today`.
+    bool deliveredValid{false};                      ///< False if the lifetime counters could not be read.
     time_t timestamp{0};
 };
 

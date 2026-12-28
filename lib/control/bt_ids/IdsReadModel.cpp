@@ -114,6 +114,8 @@ template <typename Update> uint8_t IdsReadModel::apply(Update update)
     const OperationalState oldOperational = mOperationalState;
     const InsulinTotals oldToday = mAnnunciations.pump.today;
     const InsulinTotals oldDelivered = mAnnunciations.pump.delivered;
+    const bool oldTodayValid = mAnnunciations.pump.todayValid;
+    const bool oldDeliveredValid = mAnnunciations.pump.deliveredValid;
 
     update();
 
@@ -130,7 +132,9 @@ template <typename Update> uint8_t IdsReadModel::apply(Update update)
     const bool annunciationChanged = !(annunciation() == oldAnnunciation);
     setIf(annunciationChanged, StatusChangedFlags::ANNUNCIATION_CHANGED);
     setIf(!isSameTotal(mAnnunciations.pump.today, oldToday) ||
-              !isSameTotal(mAnnunciations.pump.delivered, oldDelivered),
+              !isSameTotal(mAnnunciations.pump.delivered, oldDelivered) ||
+              mAnnunciations.pump.todayValid != oldTodayValid ||
+              mAnnunciations.pump.deliveredValid != oldDeliveredValid,
           StatusChangedFlags::TOTAL_DAILY_INSULIN_CHANGED);
     setIf(!isSameBasal(basal(), oldBasal), StatusChangedFlags::ACTIVE_BASAL_RATE_CHANGED);
 
@@ -271,7 +275,7 @@ IdsPacket IdsReadModel::handleStatusReader(const uint8_t *request, size_t length
 
 IdsPacket IdsReadModel::totalDailyInsulin() const
 {
-    if (!mAnnunciations.hasPumpState)
+    if (!mAnnunciations.hasPumpState || !mAnnunciations.pump.todayValid)
     {
         // An error is safer than a total that is too low
         return responseCode(static_cast<uint16_t>(StatusReaderOpCode::GET_TOTAL_DAILY_INSULIN),
@@ -288,7 +292,7 @@ IdsPacket IdsReadModel::totalDailyInsulin() const
 
 IdsPacket IdsReadModel::deliveredInsulin() const
 {
-    if (!mAnnunciations.hasPumpState)
+    if (!mAnnunciations.hasPumpState || !mAnnunciations.pump.deliveredValid)
     {
         return responseCode(static_cast<uint16_t>(StatusReaderOpCode::GET_DELIVERED_INSULIN),
                             StatusReaderResponse::PROCEDURE_NOT_COMPLETED);

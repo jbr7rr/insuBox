@@ -763,6 +763,7 @@ TEST(DeliveryLedgerTest, BasalMicroBolusesDoNotFloodLogAndDailyRolloverEmitsDail
 {
     // Arrange
     InMemoryStorage storage;
+    storeUtcTimeZone(storage);
     DeliveryLedger ledger(storage);
     ASSERT_EQ(ledger.init(), 0);
 
@@ -918,6 +919,7 @@ TEST(DeliveryLedgerTest, RebootReconciliationAcrossUtcMidnightRollsOverDay1Befor
     // Case 1: Bolus reconciliation across midnight
     {
         InMemoryStorage storage;
+        storeUtcTimeZone(storage);
         {
             DeliveryLedger ledger(storage);
             ASSERT_EQ(ledger.init(), 0);
@@ -952,6 +954,7 @@ TEST(DeliveryLedgerTest, RebootReconciliationAcrossUtcMidnightRollsOverDay1Befor
     // Case 2: Basal reconciliation across midnight
     {
         InMemoryStorage storage;
+        storeUtcTimeZone(storage);
         {
             DeliveryLedger ledger(storage);
             ASSERT_EQ(ledger.init(), 0);
@@ -1185,4 +1188,87 @@ TEST(DeliveryLedgerTest, history_Should_StillLoad_When_ItWasWrittenBeforeTheNewC
     EXPECT_FLOAT_EQ(updated.getDeliveredTotals().bolusUnits, 0.0f);
     deliver(updated, DeliveryKind::BASAL, 0.5f, AMSTERDAM_MIDNIGHT + 60);
     EXPECT_FLOAT_EQ(updated.getDeliveredTotals().basalUnits, 0.5f);
+}
+
+TEST(DeliveryLedgerTest, dailyTotal_Should_WaitForATrustedClock)
+{
+    // Arrange
+    InMemoryStorage storage;
+    DeliveryLedger ledger(storage);
+    ASSERT_EQ(ledger.init(), 0);
+    ASSERT_EQ(ledger.setTimeZoneSetting(placeSetting("Europe/Amsterdam")), 0);
+    deliver(ledger, DeliveryKind::BOLUS, 2.0f, AMSTERDAM_MIDNIGHT + ONE_HOUR);
+
+    // Act: also a delivery that finishes while the date is wrong
+    ledger.setClockTrusted(false);
+    ASSERT_EQ(ledger.checkDailyRollover(AMSTERDAM_MIDNIGHT + 30 * ONE_HOUR), 0);
+    deliver(ledger, DeliveryKind::BOLUS, 1.0f, AMSTERDAM_MIDNIGHT + 30 * ONE_HOUR);
+
+    // Assert
+    EXPECT_FLOAT_EQ(ledger.getDailyTotals().bolusUnits, 3.0f);
+    EXPECT_EQ(countDailyTotals(ledger), 0U);
+}
+
+TEST(DeliveryLedgerTest, dailyTotal_Should_NotCountDays_Before_ATimeZoneIsSet)
+{
+    // Arrange: 20:00 the day before in New York
+    constexpr time_t UTC_MIDNIGHT = AMSTERDAM_MIDNIGHT + 2 * ONE_HOUR;
+    constexpr time_t NEW_YORK_MIDNIGHT = UTC_MIDNIGHT + 4 * ONE_HOUR;
+    InMemoryStorage storage;
+    {
+        DeliveryLedger ledger(storage);
+        ASSERT_EQ(ledger.init(), 0);
+        ASSERT_EQ(ledger.checkDailyRollover(UTC_MIDNIGHT), 0);
+        ASSERT_EQ(ledger.setTimeZoneSetting(placeSetting("America/New_York")), 0);
+        deliver(ledger, DeliveryKind::BOLUS, 2.0f, UTC_MIDNIGHT + 60);
+    }
+
+    // Act
+    DeliveryLedger rebooted(storage);
+    ASSERT_EQ(rebooted.init(), 0);
+    ASSERT_EQ(rebooted.checkDailyRollover(NEW_YORK_MIDNIGHT - 1), 0);
+    EXPECT_FLOAT_EQ(rebooted.getDailyTotals().bolusUnits, 2.0f);
+    ASSERT_EQ(rebooted.checkDailyRollover(NEW_YORK_MIDNIGHT), 0);
+
+    // Assert
+    EXPECT_FLOAT_EQ(rebooted.getDailyTotals().bolusUnits, 0.0f);
+    EXPECT_FLOAT_EQ(rebooted.getDeliveredTotals().bolusUnits, 2.0f);
+}
+
+TEST(DeliveryLedgerTest, totals_Should_BeInvalid_While_InsulinCanBeMissing)
+{
+    // Arrange
+    InMemoryStorage storage;
+    {
+        DeliveryLedger ledger(storage);
+        ASSERT_EQ(ledger.init(), 0);
+        ASSERT_EQ(ledger.setTimeZoneSetting(placeSetting("Europe/Amsterdam")), 0);
+        EXPECT_TRUE(ledger.isDailyTotalValid()); // Nothing delivered yet is a real zero
+        EXPECT_TRUE(ledger.isDeliveredTotalValid());
+        deliver(ledger, DeliveryKind::BOLUS, 2.0f, AMSTERDAM_MIDNIGHT + ONE_HOUR);
+    }
+
+    // Act: the history cannot be read
+    storage.setFailReadKey("hist");
+    {
+        DeliveryLedger broken(storage);
+        ASSERT_NE(broken.init(), 0);
+        EXPECT_FALSE(broken.isDailyTotalValid());
+        EXPECT_FALSE(broken.isDeliveredTotalValid());
+
+        // Act: the user resets it
+        storage.setFailReadKey("");
+        ASSERT_EQ(broken.resetCorruptedState(AMSTERDAM_MIDNIGHT + 2 * ONE_HOUR), 0);
+        ASSERT_EQ(broken.checkDailyRollover(AMSTERDAM_MIDNIGHT + 2 * ONE_HOUR), 0);
+        EXPECT_FALSE(broken.isDailyTotalValid());
+        EXPECT_TRUE(broken.isDeliveredTotalValid());
+    }
+
+    // Assert: today stays incomplete after a restart, tomorrow is right again
+    DeliveryLedger rebooted(storage);
+    ASSERT_EQ(rebooted.init(), 0);
+    ASSERT_EQ(rebooted.checkDailyRollover(AMSTERDAM_MIDNIGHT + 3 * ONE_HOUR), 0);
+    EXPECT_FALSE(rebooted.isDailyTotalValid());
+    ASSERT_EQ(rebooted.checkDailyRollover(AMSTERDAM_MIDNIGHT + 24 * ONE_HOUR), 0);
+    EXPECT_TRUE(rebooted.isDailyTotalValid());
 }

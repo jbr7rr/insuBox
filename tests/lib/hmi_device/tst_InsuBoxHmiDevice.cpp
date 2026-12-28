@@ -1,0 +1,243 @@
+#include <cstring>
+#include <gtest/gtest.h>
+#include <hmi/insubox/InsuBoxHmiDevice.h>
+#include <lvgl.h>
+#include <string>
+#include <zephyr/input/input.h>
+#include <zephyr/kernel.h>
+
+namespace
+{
+    K_THREAD_STACK_DEFINE(sQueueStack, 32768);
+
+    class FakeHmiCallback : public IHmiCallback
+    {
+    public:
+        int stops{0};
+        int refused{0};
+
+        void stopBolusRequest() override
+        {
+            ++stops;
+        }
+        void refusePhoneTimeZoneRequest() override
+        {
+            ++refused;
+        }
+        void userBtPairingResponse(struct bt_conn *, bool) override {}
+        void btPairingModeRequest(bool) override {}
+        void bolusRequest(float, time_t) override {}
+        void retractRequest() override {}
+        void primeRequest() override {}
+        void tempBasalRequest(float, uint16_t, time_t) override {}
+        void cancelTempBasalRequest() override {}
+        void basalProfileUpdateRequest(const BasalProfile &) override {}
+        void safetyLimitsUpdateRequest(const SafetyLimits &) override {}
+        void enterUpdateModeRequest() override {}
+        void setDateTimeRequest(time_t) override {}
+        void setTimeZoneRequest(const TimeZoneSetting &) override {}
+        void setConfirmPhoneTimeZoneRequest(bool) override {}
+        void setHmiChimesMuted(bool) override {}
+        void setDisplayTimeoutSec(uint16_t) override {}
+        void clockJumpAcknowledgeRequest() override {}
+        void storageFaultResetRequest() override {}
+        void clearOcclusionFaultRequest() override {}
+        void clearHardwareFaultRequest() override {}
+        void acknowledgeAlarm(AnnunciationType) override {}
+        void playChime(AudioTone) override {}
+    };
+
+    class TestableHmiDevice : public InsuBoxHmiDevice
+    {
+    public:
+        using InsuBoxHmiDevice::init;
+        using InsuBoxHmiDevice::InsuBoxHmiDevice;
+        using InsuBoxHmiDevice::onStateUpdated;
+    };
+
+    bool isShown(lv_obj_t *obj, const char *text)
+    {
+        if (lv_obj_check_type(obj, &lv_label_class) && std::strstr(lv_label_get_text(obj), text) != nullptr)
+        {
+            return lv_obj_is_visible(obj);
+        }
+        for (uint32_t i = 0U; i < lv_obj_get_child_count(obj); ++i)
+        {
+            if (isShown(lv_obj_get_child(obj, static_cast<int32_t>(i)), text))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /// The real screen device on a dummy display. LVGL only runs on the queue, as in the firmware.
+    class InsuBoxHmiDeviceTest : public ::testing::Test
+    {
+    protected:
+        static k_work_q sQueue;
+        static FakeHmiCallback sCallback;
+        static TestableHmiDevice *sDevice;
+        static uint32_t sZoneChanges;
+        HmiState mState{};
+
+        static void SetUpTestSuite()
+        {
+            k_work_queue_init(&sQueue);
+            k_work_queue_start(&sQueue, sQueueStack, K_THREAD_STACK_SIZEOF(sQueueStack), 5, nullptr);
+            static TestableHmiDevice device(sCallback, sQueue);
+            sDevice = &device;
+            onQueue([]() { sDevice->init(); });
+        }
+
+        void SetUp() override
+        {
+            sCallback.stops = 0;
+            sCallback.refused = 0;
+            mState.hasPumpState = true;
+            mState.hasTherapySnapshot = true;
+            mState.pump.timeZone.source = TimeZoneSource::OTHER;
+            mState.pump.phoneZoneChanges = sZoneChanges;
+            update();
+        }
+
+        template <typename Function> static void onQueue(Function function)
+        {
+            struct Job
+            {
+                k_work work;
+                Function *function;
+            } job{};
+            job.function = &function;
+            k_work_init(&job.work, [](k_work *work) { (*CONTAINER_OF(work, Job, work)->function)(); });
+            (void)k_work_submit_to_queue(&sQueue, &job.work);
+            k_work_sync sync{};
+            (void)k_work_flush(&job.work, &sync);
+        }
+
+        void update()
+        {
+            onQueue([this]() { sDevice->onStateUpdated(mState); });
+            k_msleep(100);
+        }
+
+        void press(uint16_t key)
+        {
+            (void)input_report_key(nullptr, key, 1, true, K_FOREVER);
+            k_msleep(100);
+            (void)input_report_key(nullptr, key, 0, true, K_FOREVER);
+            k_msleep(100);
+        }
+
+        static bool shows(const char *text)
+        {
+            bool found = false;
+            onQueue([&found, text]() { found = isShown(lv_screen_active(), text); });
+            return found;
+        }
+
+        void changeZoneFromPhone()
+        {
+            mState.pump.phoneZoneChanges = ++sZoneChanges;
+        }
+
+        void openStopDialog()
+        {
+            mState.pump.activeMode = PumpActiveMode::DELIVERING_BOLUS;
+            mState.hasBolusProgress = true;
+            mState.bolusProgress.kind = DeliveryKind::BOLUS;
+            mState.bolusProgress.requestedAmount = 2.0f;
+            mState.bolusProgress.deliveredAmount = 0.5f;
+            update();
+            press(INPUT_KEY_ENTER);
+            ASSERT_TRUE(shows("Stop Bolus?"));
+        }
+
+        void finishDelivery()
+        {
+            mState.pump.activeMode = PumpActiveMode::IDLE;
+            mState.hasBolusProgress = false;
+            update();
+        }
+    };
+
+    k_work_q InsuBoxHmiDeviceTest::sQueue{};
+    FakeHmiCallback InsuBoxHmiDeviceTest::sCallback{};
+    TestableHmiDevice *InsuBoxHmiDeviceTest::sDevice{nullptr};
+    uint32_t InsuBoxHmiDeviceTest::sZoneChanges{0U};
+} // namespace
+
+TEST_F(InsuBoxHmiDeviceTest, stopDialog_Should_StayInCharge_When_ThePhoneChangesTheZone)
+{
+    // Arrange
+    openStopDialog();
+
+    // Act
+    changeZoneFromPhone();
+    update();
+    ASSERT_TRUE(shows("Stop Bolus?"));
+    press(INPUT_KEY_ENTER);
+
+    // Assert
+    EXPECT_EQ(sCallback.stops, 1);
+    EXPECT_FALSE(shows("Time changed"));
+
+    // Act
+    finishDelivery();
+
+    // Assert: the notice was kept for later
+    EXPECT_TRUE(shows("Time changed"));
+    press(INPUT_KEY_ENTER);
+    EXPECT_FALSE(shows("Time changed"));
+}
+
+TEST_F(InsuBoxHmiDeviceTest, phoneZoneQuestion_Should_WaitUntilTheDeliveryIsDone)
+{
+    // Arrange
+    mState.pump.activeMode = PumpActiveMode::DELIVERING_BOLUS;
+    mState.pump.waitingPhoneZone = PhoneTimeZone{540, 0};
+
+    // Act and assert
+    update();
+    EXPECT_FALSE(shows("New time zone?"));
+    finishDelivery();
+    EXPECT_TRUE(shows("New time zone?"));
+
+    // Act and assert: a delivery takes the screen back
+    mState.pump.activeMode = PumpActiveMode::PRIMING;
+    update();
+    EXPECT_FALSE(shows("New time zone?"));
+    press(INPUT_KEY_ENTER);
+    EXPECT_EQ(sCallback.stops, 1);
+
+    mState.pump.waitingPhoneZone.reset();
+    finishDelivery();
+}
+
+TEST_F(InsuBoxHmiDeviceTest, phoneZoneQuestion_Should_ShowTheLatestZone)
+{
+    // Arrange
+    mState.pump.waitingPhoneZone = PhoneTimeZone{540, 0};
+    update();
+    ASSERT_TRUE(shows("Phone is on UTC+9"));
+
+    // Act and assert: the open question
+    mState.pump.waitingPhoneZone = PhoneTimeZone{-300, 0};
+    update();
+    EXPECT_TRUE(shows("Phone is on UTC-5"));
+    EXPECT_FALSE(shows("UTC+9"));
+
+    // Act and assert: the page to choose the place goes back to the question
+    press(INPUT_KEY_ENTER);
+    ASSERT_TRUE(shows("Phone's zone: UTC-5"));
+    mState.pump.waitingPhoneZone = PhoneTimeZone{540, 0};
+    update();
+    EXPECT_TRUE(shows("Phone is on UTC+9"));
+
+    // Act and assert
+    press(INPUT_KEY_DOWN);
+    press(INPUT_KEY_ENTER);
+    EXPECT_EQ(sCallback.refused, 1);
+    mState.pump.waitingPhoneZone.reset();
+    update();
+}

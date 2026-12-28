@@ -261,6 +261,52 @@ TEST_F(TimeScreenVfbTest, phoneZone_Should_Close_When_ItIsNoLongerWaiting)
     EXPECT_FALSE(mZone.has_value());
 }
 
+TEST_F(TimeScreenVfbTest, phoneZone_Should_NeverConfirmAnotherZoneThanItShows)
+{
+    // Arrange
+    mState.pump.waitingPhoneZone = PhoneTimeZone{540, 0};
+    open(WINTER, View::PHONE_ZONE);
+    mInput.pressDown();
+
+    // Act: the phone moves on, then the user presses Enter
+    mState.pump.waitingPhoneZone = PhoneTimeZone{-300, 0};
+    mScreen.updateState(mState);
+
+    // Assert: the page is left, so the user is asked again
+    EXPECT_EQ(mClosed, 1);
+    EXPECT_FALSE(mZone.has_value());
+}
+
+TEST_F(TimeScreenVfbTest, dateTime_Should_StartAgain_When_TheTimeZoneChanges)
+{
+    for (const bool chooser : {false, true})
+    {
+        // Arrange
+        mState.pump.timeZone.placeIndex = placeIndex("Europe/Amsterdam");
+        const time_t start = chooser ? (AUTUMN_CHANGE - 1800) : WINTER;
+        open(start, View::DATE_TIME);
+        if (chooser)
+        {
+            pressSetWithoutChanges();
+            ASSERT_EQ(mScreen.viewMode(), View::WHICH_HOUR);
+        }
+
+        // Act
+        mState.pump.timeZone.placeIndex = placeIndex("Asia/Tokyo");
+        mScreen.updateState(mState);
+
+        // Assert: the same moment, shown in the new zone
+        EXPECT_FALSE(mTime.has_value());
+        ASSERT_EQ(mScreen.viewMode(), View::DATE_TIME);
+        EXPECT_EQ(title(), "Zone changed, check time");
+        pressSetWithoutChanges();
+        EXPECT_EQ(mTime, start);
+        mTime.reset();
+        mScreen.reset();
+        lv_obj_clean(lv_screen_active());
+    }
+}
+
 TEST_F(TimeScreenVfbTest, travelSetting_Should_Toggle)
 {
     open(WINTER);

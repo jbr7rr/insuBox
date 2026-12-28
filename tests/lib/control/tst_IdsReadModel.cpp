@@ -32,6 +32,8 @@ namespace
         pump.reservoirLevelUnits = 150.0f;
         pump.primed = true;
         pump.deliveryReady = true;
+        pump.todayValid = true;
+        pump.deliveredValid = true;
         pump.scheduledBasalRateUph = 0.8f;
         pump.effectiveBasalRateUph = 0.8f;
         return pump;
@@ -278,6 +280,27 @@ TEST_F(IdsReadModelTest, statusReader_Should_ReportTotalDailyInsulin)
     addSFloat(expected, 16.75f);
     EXPECT_EQ(answer, expected);
     EXPECT_EQ(bytes(mModel.statusChanged()), (Bytes{0x10, 0x00}));
+}
+
+TEST_F(IdsReadModelTest, statusReader_Should_NotReportTotals_That_CanBeTooLow)
+{
+    // Arrange
+    PumpTherapySnapshot pump = readyPump();
+    pump.todayValid = false;
+
+    // Act and assert: only today is incomplete
+    EXPECT_NE(mModel.onTherapySnapshot(pump) & IdsReadModel::STATUS_CHANGED, 0U);
+    EXPECT_EQ(ask({0x95, 0x03}), (Bytes{0x03, 0x03, 0x95, 0x03, 0x72}));
+    EXPECT_EQ(ask({0xC0, 0x03}).size(), 10U);
+
+    // Act and assert: the whole history is missing
+    pump.deliveredValid = false;
+    (void)mModel.onTherapySnapshot(pump);
+    EXPECT_EQ(ask({0xC0, 0x03}), (Bytes{0x03, 0x03, 0xC0, 0x03, 0x72}));
+
+    // Act and assert: recovered
+    (void)mModel.onTherapySnapshot(readyPump());
+    EXPECT_EQ(ask({0x95, 0x03}), (Bytes{0x9A, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}));
 }
 
 TEST_F(IdsReadModelTest, statusReader_Should_ReportDeliveredInsulin_WithRollover)

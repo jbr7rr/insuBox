@@ -5,6 +5,7 @@
 #include <ctime>
 #include <hmi/HmiState.h>
 #include <lvgl.h>
+#include <optional>
 #include <pump/TimeZonePlaces.h>
 
 namespace hmi_ui
@@ -51,7 +52,7 @@ namespace hmi_ui
                     ViewMode firstView = ViewMode::MENU);
 
         /**
-         * @brief Show new values. Leaves the phone's page when its question was answered elsewhere.
+         * @brief Show new values. A page that asks about a time zone never applies to another one than it shows.
          *
          * @param state Updated HMI state snapshot.
          * @param preserveModalFocus True when an overlay above this screen owns the buttons.
@@ -112,6 +113,8 @@ namespace hmi_ui
         bool mPreserveModalFocus{false};
         time_t mNow{0};
         UtcMatches mMatches{};
+        std::optional<PhoneTimeZone> mShownPhoneZone{}; ///< The phone's zone on the screen.
+        TimeZoneSetting mShownZone{};                   ///< Time zone of the date and time on the screen.
 
         void forgetWidgets();
         void show(ViewMode view);

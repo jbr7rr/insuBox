@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <utility>
 
 #define LOG_LEVEL LOG_LEVEL_WRN
 #include <zephyr/logging/log.h>
@@ -199,6 +200,54 @@ time_t BasalScheduler::nextBoundaryAfter(time_t timestamp) const
     return static_cast<time_t>(nextBoundary);
 }
 
+void BasalScheduler::accrueUntil(time_t now, float maxBasalRateUph, int64_t maxElapsedSec)
+{
+    const int64_t dt = static_cast<int64_t>(now) - static_cast<int64_t>(mLastTickTimestamp);
+    const int64_t integrationSec = (maxElapsedSec >= 0 && dt > maxElapsedSec) ? maxElapsedSec : dt;
+    const time_t integrationEnd = static_cast<time_t>(static_cast<int64_t>(mLastTickTimestamp) + integrationSec);
+
+    time_t cursor = mLastTickTimestamp;
+    for (uint8_t iter = 0U; iter < MAX_SUBINTERVALS_PER_TICK && cursor < integrationEnd; ++iter)
+    {
+        const time_t boundary = nextBoundaryAfter(cursor);
+        const time_t subEnd = (boundary < integrationEnd) ? boundary : integrationEnd;
+        const int64_t subDt = static_cast<int64_t>(subEnd) - static_cast<int64_t>(cursor);
+
+        const float rateUph = getEffectiveRateAt(cursor, maxBasalRateUph);
+        if (rateUph > 0.0f && subDt > 0)
+        {
+            mAccumulatedUnits += rateUph * (static_cast<float>(subDt) / static_cast<float>(SECONDS_PER_HOUR));
+        }
+
+        cursor = subEnd;
+        if (mTbr.active && cursor >= mTbr.endTimestamp)
+        {
+            cancelTbr();
+            mTbrExpired = true;
+        }
+    }
+
+    if (mTbr.active && now >= mTbr.endTimestamp)
+    {
+        cancelTbr();
+        mTbrExpired = true;
+    }
+    mLastTickTimestamp = now;
+}
+
+bool BasalScheduler::changeTimeZone(const TimeZone &zone, time_t now, float maxBasalRateUph, int64_t maxElapsedSec)
+{
+    const int64_t dt = static_cast<int64_t>(now) - static_cast<int64_t>(mLastTickTimestamp);
+    const bool canAccrue =
+        isAnchored() && dt >= 0 && dt <= mMaxTickDeltaSec && std::isfinite(maxBasalRateUph) && maxBasalRateUph >= 0.0f;
+    if (canAccrue)
+    {
+        accrueUntil(now, maxBasalRateUph, maxElapsedSec);
+    }
+    mZone = zone;
+    return canAccrue;
+}
+
 BasalTickResult BasalScheduler::tick(time_t now, float maxBasalRateUph, int64_t maxElapsedSec)
 {
     BasalTickResult result{};
@@ -223,6 +272,7 @@ BasalTickResult BasalScheduler::tick(time_t now, float maxBasalRateUph, int64_t 
     const int64_t dt = static_cast<int64_t>(now) - static_cast<int64_t>(mLastTickTimestamp);
     if (dt == 0)
     {
+        result.tbrExpired = std::exchange(mTbrExpired, false);
         return result;
     }
 
@@ -241,37 +291,8 @@ BasalTickResult BasalScheduler::tick(time_t now, float maxBasalRateUph, int64_t 
         return result;
     }
 
-    const int64_t integrationSec = (maxElapsedSec >= 0 && dt > maxElapsedSec) ? maxElapsedSec : dt;
-    const time_t integrationEnd = static_cast<time_t>(static_cast<int64_t>(mLastTickTimestamp) + integrationSec);
-
-    time_t cursor = mLastTickTimestamp;
-    for (uint8_t iter = 0U; iter < MAX_SUBINTERVALS_PER_TICK && cursor < integrationEnd; ++iter)
-    {
-        const time_t boundary = nextBoundaryAfter(cursor);
-        const time_t subEnd = (boundary < integrationEnd) ? boundary : integrationEnd;
-        const int64_t subDt = static_cast<int64_t>(subEnd) - static_cast<int64_t>(cursor);
-
-        const float rateUph = getEffectiveRateAt(cursor, maxBasalRateUph);
-        if (rateUph > 0.0f && subDt > 0)
-        {
-            mAccumulatedUnits += rateUph * (static_cast<float>(subDt) / static_cast<float>(SECONDS_PER_HOUR));
-        }
-
-        cursor = subEnd;
-        if (mTbr.active && cursor >= mTbr.endTimestamp)
-        {
-            cancelTbr();
-            result.tbrExpired = true;
-        }
-    }
-
-    if (mTbr.active && now >= mTbr.endTimestamp)
-    {
-        cancelTbr();
-        result.tbrExpired = true;
-    }
-
-    mLastTickTimestamp = now;
+    accrueUntil(now, maxBasalRateUph, maxElapsedSec);
+    result.tbrExpired = std::exchange(mTbrExpired, false);
 
     if ((mAccumulatedUnits + 1e-6f) >= mMinStepUnits)
     {

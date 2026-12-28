@@ -1384,20 +1384,26 @@ void InsuBoxHmiDevice::refreshNotifications()
 
 void InsuBoxHmiDevice::refreshTimeZoneNotice()
 {
-    if (mState.pump.phoneZoneChanges != mLastHandledPhoneZoneChange)
-    {
-        mLastHandledPhoneZoneChange = mState.pump.phoneZoneChanges;
-        showPhoneZoneChangedOverlay();
-        return;
-    }
-    const bool waiting = mState.pump.waitingPhoneZone.has_value();
-    if (mActiveOverlayKind == ActiveOverlayKind::PHONE_ZONE && !waiting)
+    const PumpActiveMode mode = mState.pump.activeMode;
+    const bool delivering = mode == PumpActiveMode::DELIVERING_BOLUS || mode == PumpActiveMode::PRIMING ||
+                            mode == PumpActiveMode::RETRACTING;
+    const auto &waiting = mState.pump.waitingPhoneZone;
+    if (mActiveOverlayKind == ActiveOverlayKind::PHONE_ZONE && (delivering || !(waiting == mAskedPhoneZone)))
     {
         mAlarmOverlay.close();
         mActiveOverlayKind = ActiveOverlayKind::NONE;
     }
-    // Not urgent: do not interrupt the user in a menu or while entering a bolus
-    if (waiting && mOnMainScreen && !mAlarmOverlay.isOpen())
+    // Not urgent: never cover Stop or another message, nor interrupt the user in a menu. It is shown later.
+    if (delivering || !mOnMainScreen || mAlarmOverlay.isOpen())
+    {
+        return;
+    }
+    if (mState.pump.phoneZoneChanges != mLastHandledPhoneZoneChange)
+    {
+        mLastHandledPhoneZoneChange = mState.pump.phoneZoneChanges;
+        showPhoneZoneChangedOverlay();
+    }
+    else if (waiting.has_value())
     {
         showPhoneZoneOverlay();
     }
@@ -1409,6 +1415,7 @@ void InsuBoxHmiDevice::showPhoneZoneOverlay()
     {
         return;
     }
+    mAskedPhoneZone = mState.pump.waitingPhoneZone;
     prepareModalTakeover();
     char offset[16];
     hmi_ui::formatUtcOffset(mState.pump.waitingPhoneZone->totalMinutes(), offset, sizeof(offset));

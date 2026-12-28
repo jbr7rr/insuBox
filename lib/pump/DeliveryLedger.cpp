@@ -38,6 +38,7 @@ namespace
     constexpr uint8_t CORRUPT_PLUNGER = 1U << 2;
     constexpr uint8_t CORRUPT_INFLIGHT = 1U << 3;
     constexpr uint8_t CORRUPT_HISTORY = 1U << 4;
+    constexpr uint16_t HISTORY_DAY_INCOMPLETE = 1U; ///< In the reserved field of the history blob.
     constexpr uint8_t CORRUPT_FAULTS = 1U << 5;
     constexpr int64_t ONE_HOUR_SECONDS = 3600;
 
@@ -309,6 +310,7 @@ bool DeliveryLedger::loadHistoryAndLog()
             mLastCommittedDeliveryId = history.lastCommittedDeliveryId;
             mPersistedCommittedDeliveryId = history.lastCommittedDeliveryId;
             mCurrentLocalDay = history.currentLocalDay;
+            mDayIncomplete = (histBlob->reserved & HISTORY_DAY_INCOMPLETE) != 0U;
             mDailyBolusUnits = history.dailyBolusUnits;
             mDailyBasalUnits = history.dailyBasalUnits;
             mDeliveredBolusUnits = history.deliveredBolusUnits;
@@ -472,6 +474,7 @@ int DeliveryLedger::resetCorruptedState(time_t now)
         mPersistedCommittedDeliveryId = 0U;
         mTotalConfirmedUnits = 0.0f;
         mCurrentLocalDay = -1;
+        mDayIncomplete = true;
         mDailyBolusUnits = 0.0f;
         mDailyBasalUnits = 0.0f;
         mDeliveredBolusUnits = 0.0;
@@ -1232,7 +1235,7 @@ bool DeliveryLedger::readLogPageBySequence(uint32_t minSequence, LedgerLogEntry 
 
 int DeliveryLedger::checkDailyRollover(time_t now)
 {
-    if (now <= 0)
+    if (now <= 0 || !mClockTrusted || !mTimeZone.isValid())
     {
         return 0;
     }
@@ -1264,10 +1267,16 @@ int DeliveryLedger::checkDailyRollover(time_t now)
     }
 
     mCurrentLocalDay = localDay;
+    mDayIncomplete = false;
     mDailyBolusUnits = 0.0f;
     mDailyBasalUnits = 0.0f;
     const int histRc = persistHistory();
     return (rc != 0) ? rc : histRc;
+}
+
+bool DeliveryLedger::isDeliveredTotalValid() const
+{
+    return !mStorageInitFailed && (mCorruptKeysMask & CORRUPT_HISTORY) == 0U;
 }
 
 void DeliveryLedger::restartDayAfterClockCorrection(time_t now)
@@ -1307,7 +1316,14 @@ int DeliveryLedger::setTimeZoneSetting(const TimeZoneSetting &setting)
         LOG_ERR("Failed to save the time zone: %d", rc);
         return rc;
     }
+    const bool firstZone = !mTimeZone.isValid() && setting.isValid();
     mTimeZone = setting;
+    if (firstZone && mCurrentLocalDay >= 0 && mDailyBolusUnits <= 0.0f && mDailyBasalUnits <= 0.0f)
+    {
+        // Older firmware counted UTC days. That date can be a day ahead of the local one.
+        mCurrentLocalDay = -1;
+        (void)persistHistory();
+    }
     return 0;
 }
 
@@ -1413,11 +1429,6 @@ void DeliveryLedger::recordConfirmedDelivery(DeliveryKind kind, float units, tim
         mDeliveredBolusUnits += static_cast<double>(units);
     }
 
-    if (mCurrentLocalDay < 0)
-    {
-        mCurrentLocalDay = local_time::dayNumber(mTimeZone.zone(), timestamp);
-    }
-
     mTotalConfirmedUnits += units;
 }
 
@@ -1426,7 +1437,7 @@ int DeliveryLedger::persistHistory()
     auto *blob = reinterpret_cast<VersionedBlob<HistoryBlob> *>(mScratch);
     blob->magic = LEDGER_MAGIC;
     blob->version = LEDGER_VERSION;
-    blob->reserved = 0U;
+    blob->reserved = mDayIncomplete ? HISTORY_DAY_INCOMPLETE : 0U;
     blob->payload.totalConfirmedUnits = mTotalConfirmedUnits;
     blob->payload.nextDeliveryId = mNextDeliveryId;
     blob->payload.lastCommittedDeliveryId = mLastCommittedDeliveryId;

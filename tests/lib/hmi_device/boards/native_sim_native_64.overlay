@@ -1,0 +1,21 @@
+#include <zephyr/dt-bindings/input/input-event-codes.h>
+#include <zephyr/dt-bindings/lvgl/lvgl.h>
+
+/ {
+	chosen {
+		zephyr,display = &test_display;
+	};
+
+	test_display: test_display {
+		compatible = "zephyr,dummy-dc";
+		width = <284>;
+		height = <76>;
+	};
+
+
+	lvgl_keypad_input {
+		compatible = "zephyr,lvgl-keypad-input";
+		input-codes = <INPUT_KEY_UP INPUT_KEY_DOWN INPUT_KEY_ENTER>;
+		lvgl-codes = <LV_KEY_LEFT LV_KEY_RIGHT LV_KEY_ENTER>;
+	};
+};

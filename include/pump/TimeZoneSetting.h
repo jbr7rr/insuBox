@@ -36,6 +36,12 @@ struct PhoneTimeZone
      * @return True if the pump can use them.
      */
     bool isValid() const;
+
+    /// Same offsets.
+    bool operator==(const PhoneTimeZone &other) const
+    {
+        return standardOffsetMinutes == other.standardOffsetMinutes && dstOffsetMinutes == other.dstOffsetMinutes;
+    }
 };
 
 /**
@@ -61,6 +67,17 @@ struct TimeZoneSetting
      * @return Time zone; UTC if the setting is not valid.
      */
     TimeZone zone() const;
+
+    /**
+     * @brief Check whether both settings are the same time zone. Ignores `confirmPhoneZone`.
+     *
+     * @param other Setting to compare with.
+     * @return True if local time is the same.
+     */
+    bool isSameZone(const TimeZoneSetting &other) const
+    {
+        return source == other.source && placeIndex == other.placeIndex && offsets == other.offsets;
+    }
 };
 
 #endif // TIME_ZONE_SETTING_H
