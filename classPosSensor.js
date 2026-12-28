@@ -2,6 +2,7 @@ var classPosSensor =
 [
     [ "PosSensor", "classPosSensor.html#a3d50a571d6460c2aca1dfd63a7e8e38b", null ],
     [ "~PosSensor", "classPosSensor.html#ae13271dab324003d6694d8abe34b7a64", null ],
+    [ "areAllSensorsReady", "classPosSensor.html#a412d760ab883473d7aa9dd08f88d041b", null ],
     [ "getPosition", "classPosSensor.html#a4256a6198bf7a2fbb207578fb007f4dd", null ],
     [ "isCalibrated", "classPosSensor.html#a03e6f93cc3bd869336f4cee2786d5ffc", null ],
     [ "loadCb", "classPosSensor.html#a4ec76d4af1371ebd1d8996d231497807", null ],

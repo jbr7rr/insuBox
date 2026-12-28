@@ -92,6 +92,29 @@ $(function(){initNavTree('namespacePosSensorMath.html','',''); });
 </div><!--header-->
 <div class="contents">
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Classes</h2></td></tr>
+<tr class="memitem:CalibrationSelfTestResult" id="r_CalibrationSelfTestResult"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structPosSensorMath_1_1CalibrationSelfTestResult.html">CalibrationSelfTestResult</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Diagnostic result from <span class="tt"><a class="el" href="#a558faf0b7bbce32a0b8707af757be8a0" title="Run mandatory automated calibration self-test checks on a full-stroke LUT.">validateCalibrationLUT()</a></span>.  <a href="structPosSensorMath_1_1CalibrationSelfTestResult.html#details">More...</a><br /></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
+Enumerations</h2></td></tr>
+<tr class="memitem:afb910d62bbc23851fd4549ef989539ad" id="r_afb910d62bbc23851fd4549ef989539ad"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afb910d62bbc23851fd4549ef989539ad">CalibrationFailReason</a> : uint8_t { <br />
+&#160;&#160;<a class="el" href="#afb910d62bbc23851fd4549ef989539adab50339a10e1de285ac99d4c3990b8693">NONE</a> = 0U
+, <a class="el" href="#afb910d62bbc23851fd4549ef989539adac063281d4adc16ebccfec66aa885b4dd">INVALID_INPUT</a>
+, <a class="el" href="#afb910d62bbc23851fd4549ef989539ada0294d561d6a0e9f9f8162dab6d58a2cb">SENSOR_COUNT_MISMATCH</a>
+, <a class="el" href="#afb910d62bbc23851fd4549ef989539adaac5030bd0cefcba848a005149a2c6971">WEAK_MAGNET_SIGNAL</a>
+, <br />
+&#160;&#160;<a class="el" href="#afb910d62bbc23851fd4549ef989539adadb23fe23e3e7eb87256f2d00c61c2862">INSUFFICIENT_SENSOR_SPAN</a>
+, <a class="el" href="#afb910d62bbc23851fd4549ef989539adafe675420da6395cdb2fc07d928380450">SATURATED_SENSOR</a>
+, <a class="el" href="#afb910d62bbc23851fd4549ef989539ada991e6809620e0671e360547afc7a0f02">NON_MONOTONIC_SENSOR_ORDER</a>
+, <a class="el" href="#afb910d62bbc23851fd4549ef989539ada0b5908f1e3057c20de61abbe0ffcc111">NON_MONOTONIC_STROKE</a>
+, <br />
+&#160;&#160;<a class="el" href="#afb910d62bbc23851fd4549ef989539ada910dc88bcf2f03c1ff4a77ebdd3d316d">EXCESSIVE_STEP_JITTER</a>
+<br />
+ }</td></tr>
+<tr class="memdesc:afb910d62bbc23851fd4549ef989539ad"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reason why an automated calibration LUT self-test failed.  <a href="#afb910d62bbc23851fd4549ef989539ad">More...</a><br /></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:ad25dec48c7b294932cc34f720553a7cd" id="r_ad25dec48c7b294932cc34f720553a7cd"><td class="memItemLeft" align="right" valign="top">constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad25dec48c7b294932cc34f720553a7cd">packedLutByteSize</a> (size_t lutEntries, size_t sensorCount)</td></tr>
@@ -112,6 +135,8 @@ Functions</h2></td></tr>
 <tr class="memdesc:a6010f27ba741bc6d24de3a8ace1d7e97"><td class="mdescLeft">&#160;</td><td class="mdescRight">Unpack and validate every entry of a compact NVS LUT buffer into <span class="tt">lut[0..lutEntries-1]</span>.  <br /></td></tr>
 <tr class="memitem:a84c2f4060c1239317d4d171ab868c02b" id="r_a84c2f4060c1239317d4d171ab868c02b"><td class="memItemLeft" align="right" valign="top">std::optional&lt; float &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a84c2f4060c1239317d4d171ab868c02b">interpolateLUTPosition</a> (const <a class="el" href="structPosSensorReading.html">PosSensorReading</a> *lut, size_t size, const <a class="el" href="structPosSensorReading.html">PosSensorReading</a> &amp;sample)</td></tr>
 <tr class="memdesc:a84c2f4060c1239317d4d171ab868c02b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Estimate plunger position from an N-sensor LUT using nearest-point lookup and clamped segment projection.  <br /></td></tr>
+<tr class="memitem:a558faf0b7bbce32a0b8707af757be8a0" id="r_a558faf0b7bbce32a0b8707af757be8a0"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structPosSensorMath_1_1CalibrationSelfTestResult.html">CalibrationSelfTestResult</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a558faf0b7bbce32a0b8707af757be8a0">validateCalibrationLUT</a> (const <a class="el" href="structPosSensorReading.html">PosSensorReading</a> *lut, size_t size, uint8_t expectedSensorCount)</td></tr>
+<tr class="memdesc:a558faf0b7bbce32a0b8707af757be8a0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Run mandatory automated calibration self-test checks on a full-stroke LUT.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
@@ -120,7 +145,48 @@ Variables</h2></td></tr>
 <tr class="memitem:a723a19f3725dd058a6e4aa17751cc111" id="r_a723a19f3725dd058a6e4aa17751cc111"><td class="memItemLeft" align="right" valign="top">constexpr float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a723a19f3725dd058a6e4aa17751cc111">SOFT_NORM_RADIUS_GAUSS</a> = 100.0f</td></tr>
 <tr class="memitem:ab9ca15322d1a70c4d45fda0b352faebd" id="r_ab9ca15322d1a70c4d45fda0b352faebd"><td class="memItemLeft" align="right" valign="top">constexpr uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab9ca15322d1a70c4d45fda0b352faebd">SCALED_MAX</a> = 40000</td></tr>
 <tr class="memitem:ad021d22fc8749049bbc68591e61fbdf1" id="r_ad021d22fc8749049bbc68591e61fbdf1"><td class="memItemLeft" align="right" valign="top">constexpr int32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad021d22fc8749049bbc68591e61fbdf1">MICRO_GAUSS_PER_GAUSS</a> = 1000000</td></tr>
+<tr class="memitem:abfb3afac21a52c08a30dc58075cc0907" id="r_abfb3afac21a52c08a30dc58075cc0907"><td class="memItemLeft" align="right" valign="top">constexpr float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abfb3afac21a52c08a30dc58075cc0907">MIN_CALIBRATION_PEAK_GAUSS</a> = 50.0f</td></tr>
+<tr class="memitem:a05a2f74fa02e45f0ddb40627b74e0319" id="r_a05a2f74fa02e45f0ddb40627b74e0319"><td class="memItemLeft" align="right" valign="top">constexpr float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a05a2f74fa02e45f0ddb40627b74e0319">MIN_CALIBRATION_SPAN_GAUSS</a> = 30.0f</td></tr>
+<tr class="memitem:a5153148aff7fbbad14a8a091071cc498" id="r_a5153148aff7fbbad14a8a091071cc498"><td class="memItemLeft" align="right" valign="top">constexpr float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5153148aff7fbbad14a8a091071cc498">MAX_CALIBRATION_AXIS_GAUSS</a></td></tr>
+<tr class="memitem:abbd50ecb670210e3d7cbcde5d73f9ccf" id="r_abbd50ecb670210e3d7cbcde5d73f9ccf"><td class="memItemLeft" align="right" valign="top">constexpr float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abbd50ecb670210e3d7cbcde5d73f9ccf">MAX_CALIBRATION_P95_JITTER_PCT</a> = 20.0f</td></tr>
+<tr class="memitem:ae57a9a8afacbed4a9898b46768844957" id="r_ae57a9a8afacbed4a9898b46768844957"><td class="memItemLeft" align="right" valign="top">constexpr float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae57a9a8afacbed4a9898b46768844957">MAX_CALIBRATION_SELF_INTERP_ERR_U</a> = 1.0f</td></tr>
 </table>
+<a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Enumeration Type Documentation</h2>
+<a id="afb910d62bbc23851fd4549ef989539ad" name="afb910d62bbc23851fd4549ef989539ad"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afb910d62bbc23851fd4549ef989539ad">&#9670;&#160;</a></span>CalibrationFailReason</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="#afb910d62bbc23851fd4549ef989539ad">PosSensorMath::CalibrationFailReason</a> : uint8_t</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel strong">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reason why an automated calibration LUT self-test failed. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="afb910d62bbc23851fd4549ef989539adab50339a10e1de285ac99d4c3990b8693" name="afb910d62bbc23851fd4549ef989539adab50339a10e1de285ac99d4c3990b8693"></a>NONE&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="afb910d62bbc23851fd4549ef989539adac063281d4adc16ebccfec66aa885b4dd" name="afb910d62bbc23851fd4549ef989539adac063281d4adc16ebccfec66aa885b4dd"></a>INVALID_INPUT&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="afb910d62bbc23851fd4549ef989539ada0294d561d6a0e9f9f8162dab6d58a2cb" name="afb910d62bbc23851fd4549ef989539ada0294d561d6a0e9f9f8162dab6d58a2cb"></a>SENSOR_COUNT_MISMATCH&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="afb910d62bbc23851fd4549ef989539adaac5030bd0cefcba848a005149a2c6971" name="afb910d62bbc23851fd4549ef989539adaac5030bd0cefcba848a005149a2c6971"></a>WEAK_MAGNET_SIGNAL&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="afb910d62bbc23851fd4549ef989539adadb23fe23e3e7eb87256f2d00c61c2862" name="afb910d62bbc23851fd4549ef989539adadb23fe23e3e7eb87256f2d00c61c2862"></a>INSUFFICIENT_SENSOR_SPAN&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="afb910d62bbc23851fd4549ef989539adafe675420da6395cdb2fc07d928380450" name="afb910d62bbc23851fd4549ef989539adafe675420da6395cdb2fc07d928380450"></a>SATURATED_SENSOR&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="afb910d62bbc23851fd4549ef989539ada991e6809620e0671e360547afc7a0f02" name="afb910d62bbc23851fd4549ef989539ada991e6809620e0671e360547afc7a0f02"></a>NON_MONOTONIC_SENSOR_ORDER&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="afb910d62bbc23851fd4549ef989539ada0b5908f1e3057c20de61abbe0ffcc111" name="afb910d62bbc23851fd4549ef989539ada0b5908f1e3057c20de61abbe0ffcc111"></a>NON_MONOTONIC_STROKE&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="afb910d62bbc23851fd4549ef989539ada910dc88bcf2f03c1ff4a77ebdd3d316d" name="afb910d62bbc23851fd4549ef989539ada910dc88bcf2f03c1ff4a77ebdd3d316d"></a>EXCESSIVE_STEP_JITTER&#160;</td><td class="fielddoc"></td></tr>
+</table>
+
+</div>
+</div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="a84c2f4060c1239317d4d171ab868c02b" name="a84c2f4060c1239317d4d171ab868c02b"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a84c2f4060c1239317d4d171ab868c02b">&#9670;&#160;</a></span>interpolateLUTPosition()</h2>
@@ -214,56 +280,74 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="namespacePosSensorMath_adbbd956afce1e97ace35e3beaee2cbfc_icgraph.png" border="0" usemap="#anamespacePosSensorMath_adbbd956afce1e97ace35e3beaee2cbfc_icgraph" loading="lazy" alt=""/></div>
 <map name="anamespacePosSensorMath_adbbd956afce1e97ace35e3beaee2cbfc_icgraph" id="anamespacePosSensorMath_adbbd956afce1e97ace35e3beaee2cbfc_icgraph">
-<area shape="rect" title="Validate sensorCount (1..MAX_SENSORS) and check all active X/Z channels are &lt;= SCALED_MAX." alt="" coords="733,549,959,577"/>
-<area shape="rect" href="namespacePosSensorMath.html#a84c2f4060c1239317d4d171ab868c02b" title="Estimate plunger position from an N&#45;sensor LUT using nearest&#45;point lookup and clamped segment project..." alt="" coords="484,232,684,276"/>
-<area shape="poly" title=" " alt="" coords="820,538,603,279,605,274,826,537"/>
-<area shape="rect" href="namespacePosSensorMath.html#a108b8ef2a73fcf5c941212a15ccf6f0e" title="Pack a validated LUT into a compact NVS buffer (1&#45;byte sensorCount + active MagAxisPairs)." alt="" coords="491,601,676,629"/>
-<area shape="poly" title=" " alt="" coords="755,581,658,603,657,598,760,580"/>
+<area shape="rect" title="Validate sensorCount (1..MAX_SENSORS) and check all active X/Z channels are &lt;= SCALED_MAX." alt="" coords="808,653,1034,681"/>
+<area shape="rect" href="namespacePosSensorMath.html#a84c2f4060c1239317d4d171ab868c02b" title="Estimate plunger position from an N&#45;sensor LUT using nearest&#45;point lookup and clamped segment project..." alt="" coords="521,232,721,276"/>
+<area shape="poly" title=" " alt="" coords="898,641,638,279,640,274,903,640"/>
+<area shape="rect" href="namespacePosSensorMath.html#a108b8ef2a73fcf5c941212a15ccf6f0e" title="Pack a validated LUT into a compact NVS buffer (1&#45;byte sensorCount + active MagAxisPairs)." alt="" coords="528,679,714,706"/>
+<area shape="poly" title=" " alt="" coords="790,679,715,687,714,682,795,677"/>
 <area shape="rect" href="classPosSensor.html#a0bcc19af11c61e2b6b079e3a63687a20" title="Store a validated sensor reading in the lookup table (LUT)." alt="" coords="5,541,187,586"/>
-<area shape="poly" title=" " alt="" coords="772,546,669,526,534,508,461,502,385,500,309,504,235,514,189,526,147,542,144,538,187,521,234,509,309,499,385,495,461,497,535,502,670,521,778,545"/>
-<area shape="rect" href="classPosSensor.html#ad68c2d1bcc6d1d72252af77f2d1ffe1c" title="Read all configured collinear magnetic sensors (counted via Devicetree) and return scaled 0...." alt="" coords="486,80,682,108"/>
-<area shape="poly" title=" " alt="" coords="832,534,774,397,732,308,683,221,637,157,598,111,599,105,642,154,688,218,737,305,779,395,837,535"/>
-<area shape="rect" href="namespacePosSensorMath.html#a1c89f99d4d0c96f86b31042b78ba9f5f" title="Smooth interior LUT entries with a symmetric [0.3, 0.4, 0.3] kernel while keeping endpoints unshifted..." alt="" coords="482,549,685,577"/>
-<area shape="poly" title=" " alt="" coords="715,564,686,566,686,561,721,563"/>
-<area shape="rect" href="tst__PosSensorMath_8cpp.html#a783feee7d34b58f5a16943f1a8caf412" title=" " alt="" coords="557,653,610,681"/>
-<area shape="poly" title=" " alt="" coords="808,584,750,616,686,643,612,664,610,659,684,638,748,611,803,586"/>
-<area shape="rect" href="namespacePosSensorMath.html#a6010f27ba741bc6d24de3a8ace1d7e97" title="Unpack and validate every entry of a compact NVS LUT buffer into lut[0..lutEntries&#45;1]." alt="" coords="483,705,684,733"/>
-<area shape="poly" title=" " alt="" coords="823,587,764,643,726,671,687,695,655,707,654,702,684,690,723,667,760,639,818,590"/>
+<area shape="poly" title=" " alt="" coords="871,647,791,617,683,578,560,541,434,514,378,506,334,503,291,505,235,514,189,526,147,542,143,538,187,521,234,509,290,500,334,497,378,501,434,509,562,536,685,573,793,612,876,647"/>
+<area shape="rect" href="classPosSensor.html#ad68c2d1bcc6d1d72252af77f2d1ffe1c" title="Read all configured collinear magnetic sensors (counted via Devicetree) and return scaled 0...." alt="" coords="523,80,719,108"/>
+<area shape="poly" title=" " alt="" coords="912,637,895,562,865,454,820,335,791,276,758,221,731,186,700,156,644,111,644,106,703,152,735,183,763,218,796,273,824,333,870,453,900,560,917,639"/>
+<area shape="rect" href="namespacePosSensorMath.html#a1c89f99d4d0c96f86b31042b78ba9f5f" title="Smooth interior LUT entries with a symmetric [0.3, 0.4, 0.3] kernel while keeping endpoints unshifted..." alt="" coords="520,627,723,654"/>
+<area shape="poly" title=" " alt="" coords="790,656,724,652,723,647,795,655"/>
+<area shape="rect" href="tst__PosSensorMath_8cpp.html#a783feee7d34b58f5a16943f1a8caf412" title=" " alt="" coords="594,887,648,914"/>
+<area shape="poly" title=" " alt="" coords="909,693,886,737,854,787,812,836,762,876,733,889,703,898,649,903,648,898,702,892,731,884,759,872,808,832,850,783,882,735,904,697"/>
+<area shape="rect" href="namespacePosSensorMath.html#a6010f27ba741bc6d24de3a8ace1d7e97" title="Unpack and validate every entry of a compact NVS LUT buffer into lut[0..lutEntries&#45;1]." alt="" coords="520,783,722,810"/>
+<area shape="poly" title=" " alt="" coords="870,689,657,785,655,780,875,687"/>
+<area shape="rect" href="namespacePosSensorMath.html#a558faf0b7bbce32a0b8707af757be8a0" title="Run mandatory automated calibration self&#45;test checks on a full&#45;stroke LUT." alt="" coords="482,835,760,862"/>
+<area shape="poly" title=" " alt="" coords="903,692,845,761,805,796,762,824,731,837,729,832,759,819,802,791,841,757,898,695"/>
 <area shape="rect" href="classPosSensor.html#a4256a6198bf7a2fbb207578fb007f4dd" title="Read all sensors and interpolate the current plunger position in Units from the LUT." alt="" coords="250,5,419,33"/>
-<area shape="poly" title=" " alt="" coords="553,220,480,121,459,80,450,64,432,48,412,36,411,31,436,44,454,61,464,78,484,118,558,219"/>
+<area shape="poly" title=" " alt="" coords="579,221,531,176,480,121,466,99,458,81,449,64,432,48,412,36,410,31,436,44,453,61,463,79,471,97,484,118,535,172,585,221"/>
 <area shape="rect" href="tst__PosSensorMath_8cpp.html#a4d7c6380c2283442524e1d15d877c45a" title=" " alt="" coords="308,421,361,449"/>
-<area shape="poly" title=" " alt="" coords="560,287,507,352,473,384,435,411,398,427,363,434,360,430,396,421,433,406,470,380,504,348,556,290"/>
+<area shape="poly" title=" " alt="" coords="587,289,523,351,481,383,435,411,398,426,363,433,360,429,396,420,433,406,478,379,520,347,591,285"/>
 <area shape="rect" href="tst__PosSensorMath_8cpp.html#a9a0a4e7bee69bf72c0a3694d7a717a43" title=" " alt="" coords="308,57,361,85"/>
-<area shape="poly" title=" " alt="" coords="555,219,504,158,470,127,433,100,396,85,362,77,360,72,398,80,435,96,473,123,508,155,561,219"/>
+<area shape="poly" title=" " alt="" coords="586,221,520,160,478,128,433,100,396,86,363,77,360,73,398,81,435,95,481,123,523,156,592,220"/>
 <area shape="rect" href="tst__PosSensorMath_8cpp.html#a825e9871c8b91c64955102577fdabf80" title=" " alt="" coords="308,109,361,137"/>
-<area shape="poly" title=" " alt="" coords="542,222,492,186,433,152,396,139,363,130,361,125,397,134,435,147,495,182,547,221"/>
+<area shape="poly" title=" " alt="" coords="570,224,507,188,433,152,362,131,360,126,435,147,509,183,575,222"/>
 <area shape="rect" href="tst__PosSensorMath_8cpp.html#ade7e02d6a4e505ad611779ce55ed4201" title=" " alt="" coords="308,161,361,189"/>
-<area shape="poly" title=" " alt="" coords="504,227,433,204,362,184,361,179,435,199,509,225"/>
+<area shape="poly" title=" " alt="" coords="522,228,433,204,363,185,361,180,435,199,526,226"/>
 <area shape="rect" href="tst__PosSensorMath_8cpp.html#ab076ce5eb28ba8066f87ef977781270d" title=" " alt="" coords="308,213,361,241"/>
-<area shape="poly" title=" " alt="" coords="466,243,362,233,361,227,470,240"/>
+<area shape="poly" title=" " alt="" coords="503,245,362,232,360,227,507,242"/>
 <area shape="rect" href="tst__PosSensorMath_8cpp.html#ace85315345238eea790ddcfb3189c526" title=" " alt="" coords="308,265,361,293"/>
-<area shape="poly" title=" " alt="" coords="466,267,363,279,360,274,470,264"/>
+<area shape="poly" title=" " alt="" coords="503,266,363,279,360,275,507,262"/>
 <area shape="rect" href="tst__PosSensorMath_8cpp.html#aa5c788af16a2a37053ab8adb13ce7f5d" title=" " alt="" coords="308,317,361,345"/>
-<area shape="poly" title=" " alt="" coords="501,283,435,307,363,327,360,322,433,302,506,280"/>
+<area shape="poly" title=" " alt="" coords="519,282,435,307,363,326,360,322,433,302,523,279"/>
 <area shape="rect" href="tst__PosSensorMath_8cpp.html#ab5425746732943c08b6239ee98f0cc25" title=" " alt="" coords="308,369,361,397"/>
-<area shape="poly" title=" " alt="" coords="542,288,495,325,435,359,397,373,363,381,360,376,396,368,433,354,492,320,546,284"/>
+<area shape="poly" title=" " alt="" coords="570,287,509,324,435,359,363,380,360,376,433,354,506,319,574,283"/>
 <area shape="rect" href="classPosSensor.html#aee09fe1db48f2f5cb912401bca94fccb" title=" " alt="" coords="235,627,434,654"/>
-<area shape="poly" title=" " alt="" coords="473,627,435,633,434,628,478,626"/>
-<area shape="rect" href="tst__PosSensorMath_8cpp.html#a1c5795e3d7604ecebab74edfafa44f94" title=" " alt="" coords="308,679,361,706"/>
-<area shape="poly" title=" " alt="" coords="508,633,483,644,435,668,362,690,361,684,433,663,481,639,503,635"/>
-<area shape="poly" title=" " alt="" coords="260,623,234,616,156,589,156,583,235,611,265,622"/>
-<area shape="poly" title=" " alt="" coords="523,76,433,48,392,36,390,31,435,43,528,74"/>
-<area shape="poly" title=" " alt="" coords="503,583,483,592,435,616,397,629,396,623,433,611,481,587,508,581"/>
+<area shape="poly" title=" " alt="" coords="523,676,415,658,414,652,528,674"/>
+<area shape="rect" href="tst__PosSensorMath_8cpp.html#a1c5795e3d7604ecebab74edfafa44f94" title=" " alt="" coords="308,783,361,810"/>
+<area shape="poly" title=" " alt="" coords="573,714,510,744,435,772,363,793,360,788,433,767,508,739,577,712"/>
+<area shape="poly" title=" " alt="" coords="260,623,234,616,157,589,155,584,235,611,265,621"/>
+<area shape="poly" title=" " alt="" coords="548,77,392,36,390,31,552,74"/>
+<area shape="poly" title=" " alt="" coords="501,642,435,643,434,638,506,639"/>
 <area shape="rect" href="tst__PosSensorMath_8cpp.html#a5a597e774896d68527482bb0dd09337b" title=" " alt="" coords="308,575,361,602"/>
-<area shape="poly" title=" " alt="" coords="464,576,362,588,361,583,469,574"/>
+<area shape="poly" title=" " alt="" coords="524,625,362,596,361,591,528,622"/>
 <area shape="rect" href="tst__PosSensorMath_8cpp.html#ae9264b960ad2b40256788ce39a34fc9c" title=" " alt="" coords="308,523,361,550"/>
-<area shape="poly" title=" " alt="" coords="464,551,362,542,361,537,469,550"/>
-<area shape="poly" title=" " alt="" coords="465,707,361,698,361,693,470,706"/>
-<area shape="rect" href="classPosSensor.html#a4ec76d4af1371ebd1d8996d231497807" title=" " alt="" coords="264,731,405,758"/>
-<area shape="poly" title=" " alt="" coords="470,731,406,740,405,735,464,731"/>
-<area shape="rect" href="classPosSensor.html#a3d50a571d6460c2aca1dfd63a7e8e38b" title="Construct PosSensor, verify Devicetree sensor devices, and load any persisted calibration LUT." alt="" coords="14,731,178,758"/>
-<area shape="poly" title=" " alt="" coords="246,745,178,747,178,742,251,744"/>
-<area shape="poly" title=" " alt="" coords="135,715,123,712,96,709,71,711,57,716,54,721,60,730,55,730,49,722,54,712,70,706,96,704,124,707,141,715"/>
+<area shape="poly" title=" " alt="" coords="572,620,508,594,433,566,362,545,361,540,435,561,510,589,577,619"/>
+<area shape="rect" href="tst__PosSensorMath_8cpp.html#a137dc9683d5fea268d338f5469a131fd" title=" " alt="" coords="308,679,361,706"/>
+<area shape="poly" title=" " alt="" coords="524,659,362,690,361,685,528,656"/>
+<area shape="rect" href="tst__PosSensorMath_8cpp.html#a957b0d883cea4c31db7469bd6f78bb12" title=" " alt="" coords="308,731,361,758"/>
+<area shape="poly" title=" " alt="" coords="502,658,483,669,469,681,460,694,451,707,435,720,398,736,363,744,360,739,396,731,433,716,447,704,456,691,465,677,481,665,507,656"/>
+<area shape="poly" title=" " alt="" coords="503,798,362,799,361,794,507,795"/>
+<area shape="rect" href="classPosSensor.html#a4ec76d4af1371ebd1d8996d231497807" title=" " alt="" coords="264,835,405,862"/>
+<area shape="poly" title=" " alt="" coords="523,815,406,838,404,833,528,813"/>
+<area shape="rect" href="classPosSensor.html#a3d50a571d6460c2aca1dfd63a7e8e38b" title="Construct PosSensor, verify Devicetree sensor devices, and load any persisted calibration LUT." alt="" coords="14,835,178,862"/>
+<area shape="poly" title=" " alt="" coords="247,850,179,851,177,846,251,847"/>
+<area shape="poly" title=" " alt="" coords="135,820,123,816,96,813,71,815,57,820,54,825,60,834,55,835,49,826,54,816,70,810,96,808,124,811,140,818"/>
+<area shape="poly" title=" " alt="" coords="485,826,480,824,464,805,457,785,455,745,453,706,446,687,432,669,417,658,417,652,436,665,451,685,458,705,460,745,462,784,469,802,484,820,490,826"/>
+<area shape="poly" title=" " alt="" coords="487,827,480,824,468,811,461,798,455,772,450,745,443,733,432,721,416,711,397,703,362,696,361,691,399,698,418,706,436,717,448,730,455,744,460,770,466,796,472,808,484,820,492,827"/>
+<area shape="poly" title=" " alt="" coords="494,829,481,824,465,812,456,798,447,785,433,773,396,758,362,750,361,745,398,753,435,769,451,782,460,795,469,808,483,820,499,829"/>
+<area shape="poly" title=" " alt="" coords="464,849,406,851,405,846,469,848"/>
+<area shape="rect" href="tst__PosSensorMath_8cpp.html#a9782286f2986e5196786b1cde8309612" title=" " alt="" coords="308,1043,361,1070"/>
+<area shape="poly" title=" " alt="" coords="490,869,484,877,469,895,462,913,460,952,458,992,451,1012,436,1032,419,1044,400,1052,362,1059,361,1053,398,1047,416,1039,432,1028,446,1010,453,991,455,952,457,912,464,892,480,873,485,872"/>
+<area shape="rect" href="tst__PosSensorMath_8cpp.html#ad08d02fbaa9db6ea77cff1323b7ad982" title=" " alt="" coords="308,887,361,914"/>
+<area shape="poly" title=" " alt="" coords="523,867,362,898,361,893,528,865"/>
+<area shape="rect" href="tst__PosSensorMath_8cpp.html#a783b4a60849c0905e9108620ff73a610" title=" " alt="" coords="308,939,361,966"/>
+<area shape="poly" title=" " alt="" coords="499,867,483,877,469,889,460,902,451,915,435,928,398,944,362,952,361,947,396,939,433,924,447,912,456,899,465,885,481,873,494,869"/>
+<area shape="rect" href="tst__PosSensorMath_8cpp.html#a895079a1b421c0ef16c70c2f86d225bd" title=" " alt="" coords="308,991,361,1018"/>
+<area shape="poly" title=" " alt="" coords="492,869,484,877,472,889,466,901,460,927,455,953,448,967,436,980,418,991,399,999,362,1006,361,1001,397,994,416,986,432,976,443,964,450,952,455,925,461,899,468,886,480,873,487,871"/>
 </map>
 </div>
 
@@ -515,15 +599,19 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="namespacePosSensorMath_a1c89f99d4d0c96f86b31042b78ba9f5f_icgraph.png" border="0" usemap="#anamespacePosSensorMath_a1c89f99d4d0c96f86b31042b78ba9f5f_icgraph" loading="lazy" alt=""/></div>
 <map name="anamespacePosSensorMath_a1c89f99d4d0c96f86b31042b78ba9f5f_icgraph" id="anamespacePosSensorMath_a1c89f99d4d0c96f86b31042b78ba9f5f_icgraph">
-<area shape="rect" title="Smooth interior LUT entries with a symmetric [0.3, 0.4, 0.3] kernel while keeping endpoints unshifted..." alt="" coords="482,66,685,94"/>
+<area shape="rect" title="Smooth interior LUT entries with a symmetric [0.3, 0.4, 0.3] kernel while keeping endpoints unshifted..." alt="" coords="482,118,685,146"/>
 <area shape="rect" href="classPosSensor.html#aee09fe1db48f2f5cb912401bca94fccb" title=" " alt="" coords="235,14,434,42"/>
-<area shape="poly" title=" " alt="" coords="496,62,404,45,405,40,502,62"/>
+<area shape="poly" title=" " alt="" coords="543,110,493,84,433,57,397,45,397,39,435,52,495,79,549,110"/>
 <area shape="rect" href="tst__PosSensorMath_8cpp.html#a5a597e774896d68527482bb0dd09337b" title=" " alt="" coords="308,66,361,94"/>
-<area shape="poly" title=" " alt="" coords="464,80,361,82,361,77,469,79"/>
+<area shape="poly" title=" " alt="" coords="496,115,362,88,362,82,502,113"/>
 <area shape="rect" href="tst__PosSensorMath_8cpp.html#ae9264b960ad2b40256788ce39a34fc9c" title=" " alt="" coords="308,118,361,146"/>
-<area shape="poly" title=" " alt="" coords="502,97,362,129,361,124,496,97"/>
+<area shape="poly" title=" " alt="" coords="464,132,361,134,361,129,469,131"/>
+<area shape="rect" href="tst__PosSensorMath_8cpp.html#a137dc9683d5fea268d338f5469a131fd" title=" " alt="" coords="308,170,361,198"/>
+<area shape="poly" title=" " alt="" coords="502,149,362,181,361,176,496,150"/>
+<area shape="rect" href="tst__PosSensorMath_8cpp.html#a957b0d883cea4c31db7469bd6f78bb12" title=" " alt="" coords="308,222,361,250"/>
+<area shape="poly" title=" " alt="" coords="549,153,495,184,435,211,362,233,361,228,433,207,493,179,543,154"/>
 <area shape="rect" href="classPosSensor.html#a0bcc19af11c61e2b6b079e3a63687a20" title="Store a validated sensor reading in the lookup table (LUT)." alt="" coords="5,5,187,50"/>
-<area shape="poly" title=" " alt="" coords="216,29,188,30,186,25,221,27"/>
+<area shape="poly" title=" " alt="" coords="217,29,188,30,186,25,221,26"/>
 </map>
 </div>
 
@@ -640,6 +728,73 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
+<a id="a558faf0b7bbce32a0b8707af757be8a0" name="a558faf0b7bbce32a0b8707af757be8a0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a558faf0b7bbce32a0b8707af757be8a0">&#9670;&#160;</a></span>validateCalibrationLUT()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structPosSensorMath_1_1CalibrationSelfTestResult.html">CalibrationSelfTestResult</a> PosSensorMath::validateCalibrationLUT </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structPosSensorReading.html">PosSensorReading</a> *</td>          <td class="paramname"><span class="paramname"><em>lut</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>size</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>expectedSensorCount</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Run mandatory automated calibration self-test checks on a full-stroke LUT. </p>
+<p>Verifies sensor count consistency, per-sensor peak magnetic field magnitude, per-sensor dynamic span, non-saturation, monotonic collinear sensor peak ordering, monotonic non-folding stroke trajectory, and p95 step-size jitter (<span class="tt">&lt;= <a class="el" href="#abbd50ecb670210e3d7cbcde5d73f9ccf">MAX_CALIBRATION_P95_JITTER_PCT</a></span>).</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">lut</td><td>Pointer to full-stroke LUT entries (<span class="tt">0..RESERVOIR_VOLUME</span>). </td></tr>
+    <tr><td class="paramname">size</td><td>Number of entries in <code class="param">lut</code>. </td></tr>
+    <tr><td class="paramname">expectedSensorCount</td><td>Expected number of collinear Hall sensors (<span class="tt">2..MAX_SENSORS</span>). </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd><span class="tt"><a class="el" href="structPosSensorMath_1_1CalibrationSelfTestResult.html" title="Diagnostic result from validateCalibrationLUT().">CalibrationSelfTestResult</a></span> detailing pass/fail status and diagnostic metrics. </dd></dl>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="namespacePosSensorMath_a558faf0b7bbce32a0b8707af757be8a0_icgraph.png" border="0" usemap="#anamespacePosSensorMath_a558faf0b7bbce32a0b8707af757be8a0_icgraph" loading="lazy" alt=""/></div>
+<map name="anamespacePosSensorMath_a558faf0b7bbce32a0b8707af757be8a0_icgraph" id="anamespacePosSensorMath_a558faf0b7bbce32a0b8707af757be8a0_icgraph">
+<area shape="rect" title="Run mandatory automated calibration self&#45;test checks on a full&#45;stroke LUT." alt="" coords="482,217,760,245"/>
+<area shape="rect" href="classPosSensor.html#a4ec76d4af1371ebd1d8996d231497807" title=" " alt="" coords="264,31,405,58"/>
+<area shape="poly" title=" " alt="" coords="594,206,526,143,481,108,433,78,396,62,395,56,435,73,484,104,529,139,599,206"/>
+<area shape="rect" href="classPosSensor.html#aee09fe1db48f2f5cb912401bca94fccb" title=" " alt="" coords="235,87,434,114"/>
+<area shape="poly" title=" " alt="" coords="583,209,516,170,433,130,398,118,398,112,435,125,518,165,588,209"/>
+<area shape="rect" href="tst__PosSensorMath_8cpp.html#a9782286f2986e5196786b1cde8309612" title=" " alt="" coords="308,139,361,166"/>
+<area shape="poly" title=" " alt="" coords="551,213,433,182,362,162,361,157,435,177,557,212"/>
+<area shape="rect" href="tst__PosSensorMath_8cpp.html#ad08d02fbaa9db6ea77cff1323b7ad982" title=" " alt="" coords="308,191,361,218"/>
+<area shape="poly" title=" " alt="" coords="464,218,362,210,361,204,469,216"/>
+<area shape="rect" href="tst__PosSensorMath_8cpp.html#a137dc9683d5fea268d338f5469a131fd" title=" " alt="" coords="308,243,361,270"/>
+<area shape="poly" title=" " alt="" coords="464,246,362,257,361,252,469,244"/>
+<area shape="rect" href="tst__PosSensorMath_8cpp.html#a783b4a60849c0905e9108620ff73a610" title=" " alt="" coords="308,295,361,322"/>
+<area shape="poly" title=" " alt="" coords="550,250,435,284,362,304,361,299,433,279,555,249"/>
+<area shape="rect" href="tst__PosSensorMath_8cpp.html#a957b0d883cea4c31db7469bd6f78bb12" title=" " alt="" coords="308,347,361,374"/>
+<area shape="poly" title=" " alt="" coords="588,253,518,296,435,336,362,358,361,353,433,331,515,292,583,255"/>
+<area shape="rect" href="tst__PosSensorMath_8cpp.html#a895079a1b421c0ef16c70c2f86d225bd" title=" " alt="" coords="308,399,361,426"/>
+<area shape="poly" title=" " alt="" coords="599,255,529,323,484,358,435,388,398,403,362,411,361,406,396,398,433,383,481,354,526,319,594,257"/>
+<area shape="rect" href="classPosSensor.html#a3d50a571d6460c2aca1dfd63a7e8e38b" title="Construct PosSensor, verify Devicetree sensor devices, and load any persisted calibration LUT." alt="" coords="14,29,178,57"/>
+<area shape="poly" title=" " alt="" coords="247,46,179,46,177,41,251,42"/>
+<area shape="poly" title=" " alt="" coords="136,15,123,10,96,8,71,10,57,15,54,20,60,28,55,30,49,20,54,11,70,5,96,3,124,5,140,13"/>
+<area shape="rect" href="classPosSensor.html#a0bcc19af11c61e2b6b079e3a63687a20" title="Store a validated sensor reading in the lookup table (LUT)." alt="" coords="5,81,187,126"/>
+<area shape="poly" title=" " alt="" coords="217,103,188,105,186,100,221,100"/>
+</map>
+</div>
+
+</div>
+</div>
 <a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
 <a id="a1a0074feddd6f8c78e8abfa112c51cab" name="a1a0074feddd6f8c78e8abfa112c51cab"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a1a0074feddd6f8c78e8abfa112c51cab">&#9670;&#160;</a></span>GAUSS_OFFSET</h2>
@@ -685,6 +840,74 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
+<a id="a5153148aff7fbbad14a8a091071cc498" name="a5153148aff7fbbad14a8a091071cc498"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5153148aff7fbbad14a8a091071cc498">&#9670;&#160;</a></span>MAX_CALIBRATION_AXIS_GAUSS</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">float PosSensorMath::MAX_CALIBRATION_AXIS_GAUSS</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<b>Initial value:</b><div class="fragment"><div class="line">=</div>
+<div class="line">        1320.0f</div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="abbd50ecb670210e3d7cbcde5d73f9ccf" name="abbd50ecb670210e3d7cbcde5d73f9ccf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abbd50ecb670210e3d7cbcde5d73f9ccf">&#9670;&#160;</a></span>MAX_CALIBRATION_P95_JITTER_PCT</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">float PosSensorMath::MAX_CALIBRATION_P95_JITTER_PCT = 20.0f</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ae57a9a8afacbed4a9898b46768844957" name="ae57a9a8afacbed4a9898b46768844957"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae57a9a8afacbed4a9898b46768844957">&#9670;&#160;</a></span>MAX_CALIBRATION_SELF_INTERP_ERR_U</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">float PosSensorMath::MAX_CALIBRATION_SELF_INTERP_ERR_U = 1.0f</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="ad021d22fc8749049bbc68591e61fbdf1" name="ad021d22fc8749049bbc68591e61fbdf1"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ad021d22fc8749049bbc68591e61fbdf1">&#9670;&#160;</a></span>MICRO_GAUSS_PER_GAUSS</h2>
 
@@ -696,6 +919,50 @@ Here is the caller graph for this function:</div>
       <table class="memname">
         <tr>
           <td class="memname">int32_t PosSensorMath::MICRO_GAUSS_PER_GAUSS = 1000000</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="abfb3afac21a52c08a30dc58075cc0907" name="abfb3afac21a52c08a30dc58075cc0907"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abfb3afac21a52c08a30dc58075cc0907">&#9670;&#160;</a></span>MIN_CALIBRATION_PEAK_GAUSS</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">float PosSensorMath::MIN_CALIBRATION_PEAK_GAUSS = 50.0f</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a05a2f74fa02e45f0ddb40627b74e0319" name="a05a2f74fa02e45f0ddb40627b74e0319"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a05a2f74fa02e45f0ddb40627b74e0319">&#9670;&#160;</a></span>MIN_CALIBRATION_SPAN_GAUSS</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">float PosSensorMath::MIN_CALIBRATION_SPAN_GAUSS = 30.0f</td>
         </tr>
       </table>
   </td>

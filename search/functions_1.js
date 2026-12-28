@@ -19,7 +19,8 @@ var searchData=
   ['appendlog_16',['appendLog',['../classDeliveryLedger.html#a4539dfab6d7a0c247083744a3dd89a7a',1,'DeliveryLedger']]],
   ['applypatienttype_17',['applyPatientType',['../classhmi__ui_1_1SafetyLimitsScreen.html#ad1ad6c3e721faffcd54ef8c2b405a0b1',1,'hmi_ui::SafetyLimitsScreen']]],
   ['applyphasepins_18',['applyPhasePins',['../classDrv8426eDriver.html#a2c559157d2ef058506e4f1972418b740',1,'Drv8426eDriver']]],
-  ['armabsolutealarm_19',['armAbsoluteAlarm',['../classCounterStepTimer.html#a7804badcb52bc2c3c5b18e76e416d6bd',1,'CounterStepTimer']]],
-  ['as_5fcurrent_5ftime_20',['as_current_time',['../namespacetest__time.html#a0d4e4be77cc96ac059a07e37e4215bce',1,'test_time']]],
-  ['authcancel_21',['authCancel',['../classBLEComm.html#a9b65a891b9767491bdd511806347bfbc',1,'BLEComm']]]
+  ['areallsensorsready_19',['areAllSensorsReady',['../classPosSensor.html#a412d760ab883473d7aa9dd08f88d041b',1,'PosSensor']]],
+  ['armabsolutealarm_20',['armAbsoluteAlarm',['../classCounterStepTimer.html#a7804badcb52bc2c3c5b18e76e416d6bd',1,'CounterStepTimer']]],
+  ['as_5fcurrent_5ftime_21',['as_current_time',['../namespacetest__time.html#a0d4e4be77cc96ac059a07e37e4215bce',1,'test_time']]],
+  ['authcancel_22',['authCancel',['../classBLEComm.html#a9b65a891b9767491bdd511806347bfbc',1,'BLEComm']]]
 ];

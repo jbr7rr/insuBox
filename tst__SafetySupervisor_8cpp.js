@@ -12,5 +12,6 @@ var tst__SafetySupervisor_8cpp =
     [ "TEST_F", "tst__SafetySupervisor_8cpp.html#a1d7c9379ffe42214013fabd733773e56", null ],
     [ "TEST_F", "tst__SafetySupervisor_8cpp.html#a283733e799db10ffa42ca70f6381b163", null ],
     [ "TEST_F", "tst__SafetySupervisor_8cpp.html#a621733a230dbe67ad097a649ac10b397", null ],
+    [ "TEST_F", "tst__SafetySupervisor_8cpp.html#ae2ae3f3c2d4f44778d5041162eef3b27", null ],
     [ "TEST_F", "tst__SafetySupervisor_8cpp.html#af4365b2a494d8d997db114d6ca75ed02", null ]
 ];

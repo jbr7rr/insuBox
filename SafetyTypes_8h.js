@@ -29,6 +29,7 @@ var SafetyTypes_8h =
       [ "CLOCK_JUMP", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817bad82b842f910ee6249dbc01759fa9811b", null ],
       [ "FAULT_LOCKOUT", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba900488f548aac524adf948ce9f88058c", null ],
       [ "USB_WEAR_INTERLOCK", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817bab3c95d0314cfd500d22c826fd2b8e904", null ],
+      [ "NOT_CALIBRATED", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba7e7f0e59c65e9f56837c401018dc70d4", null ],
       [ "RESERVOIR_DETACHED", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba03e5f84f149aa200327ec0fa9f14072d", null ],
       [ "NOT_PRIMED", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba6585db93643a301155ea88a2a6762e54", null ],
       [ "INSUFFICIENT_RESERVOIR", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba2cb53217bd30824159ae812becc6b535", null ],

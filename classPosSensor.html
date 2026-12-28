@@ -122,6 +122,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:ae13271dab324003d6694d8abe34b7a64"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destroy the <a class="el" href="classPosSensor.html">PosSensor</a> instance.  <br /></td></tr>
 <tr class="memitem:a03e6f93cc3bd869336f4cee2786d5ffc" id="r_a03e6f93cc3bd869336f4cee2786d5ffc"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a03e6f93cc3bd869336f4cee2786d5ffc">isCalibrated</a> () const override</td></tr>
 <tr class="memdesc:a03e6f93cc3bd869336f4cee2786d5ffc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Report whether a valid calibration lookup table is loaded and ready.  <br /></td></tr>
+<tr class="memitem:a412d760ab883473d7aa9dd08f88d041b" id="r_a412d760ab883473d7aa9dd08f88d041b"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a412d760ab883473d7aa9dd08f88d041b">areAllSensorsReady</a> () const</td></tr>
+<tr class="memdesc:a412d760ab883473d7aa9dd08f88d041b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Report whether all Devicetree-configured collinear TMAG5273 sensors are ready.  <br /></td></tr>
 <tr class="memitem:a4256a6198bf7a2fbb207578fb007f4dd" id="r_a4256a6198bf7a2fbb207578fb007f4dd"><td class="memItemLeft" align="right" valign="top">std::optional&lt; float &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4256a6198bf7a2fbb207578fb007f4dd">getPosition</a> () const override</td></tr>
 <tr class="memdesc:a4256a6198bf7a2fbb207578fb007f4dd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read all sensors and interpolate the current plunger position in Units from the LUT.  <br /></td></tr>
 <tr class="memitem:ad68c2d1bcc6d1d72252af77f2d1ffe1c" id="r_ad68c2d1bcc6d1d72252af77f2d1ffe1c"><td class="memItemLeft" align="right" valign="top">std::optional&lt; <a class="el" href="structPosSensorReading.html">PosSensorReading</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad68c2d1bcc6d1d72252af77f2d1ffe1c">readRawValues</a> () const override</td></tr>
@@ -206,6 +208,43 @@ Here is the caller graph for this function:</div>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a412d760ab883473d7aa9dd08f88d041b" name="a412d760ab883473d7aa9dd08f88d041b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a412d760ab883473d7aa9dd08f88d041b">&#9670;&#160;</a></span>areAllSensorsReady()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool PosSensor::areAllSensorsReady </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Report whether all Devicetree-configured collinear TMAG5273 sensors are ready. </p>
+<dl class="section return"><dt>Returns</dt><dd>True if every configured sensor reports <span class="tt">device_is_ready() == true</span>, false otherwise. </dd></dl>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classPosSensor_a412d760ab883473d7aa9dd08f88d041b_icgraph.png" border="0" usemap="#aclassPosSensor_a412d760ab883473d7aa9dd08f88d041b_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassPosSensor_a412d760ab883473d7aa9dd08f88d041b_icgraph" id="aclassPosSensor_a412d760ab883473d7aa9dd08f88d041b_icgraph">
+<area shape="rect" title="Report whether all Devicetree&#45;configured collinear TMAG5273 sensors are ready." alt="" coords="482,52,667,96"/>
+<area shape="rect" href="classPosSensor.html#a4ec76d4af1371ebd1d8996d231497807" title=" " alt="" coords="264,32,405,60"/>
+<area shape="poly" title=" " alt="" coords="464,61,406,57,406,51,469,61"/>
+<area shape="rect" href="classPosSensor.html#aee09fe1db48f2f5cb912401bca94fccb" title=" " alt="" coords="235,85,434,113"/>
+<area shape="poly" title=" " alt="" coords="469,85,435,91,434,86,464,85"/>
+<area shape="rect" href="classPosSensor.html#a3d50a571d6460c2aca1dfd63a7e8e38b" title="Construct PosSensor, verify Devicetree sensor devices, and load any persisted calibration LUT." alt="" coords="14,29,178,57"/>
+<area shape="poly" title=" " alt="" coords="246,46,179,47,178,41,251,44"/>
+<area shape="poly" title=" " alt="" coords="135,15,123,10,96,8,71,10,57,15,54,20,60,28,55,29,49,20,54,11,70,5,96,3,124,5,141,13"/>
+<area shape="rect" href="classPosSensor.html#a0bcc19af11c61e2b6b079e3a63687a20" title="Store a validated sensor reading in the lookup table (LUT)." alt="" coords="5,81,187,126"/>
+<area shape="poly" title=" " alt="" coords="216,101,187,104,187,99,222,101"/>
+</map>
+</div>
+
+</div>
+</div>
 <a id="a4256a6198bf7a2fbb207578fb007f4dd" name="a4256a6198bf7a2fbb207578fb007f4dd"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a4256a6198bf7a2fbb207578fb007f4dd">&#9670;&#160;</a></span>getPosition()</h2>
 

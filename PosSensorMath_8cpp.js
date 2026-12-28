@@ -7,5 +7,6 @@ var PosSensorMath_8cpp =
     [ "PosSensorMath::sensorDistanceSquared", "namespacePosSensorMath.html#a7fd0156f00663dff87adbd2e3cf9ff49", null ],
     [ "PosSensorMath::smoothLUT", "namespacePosSensorMath.html#a1c89f99d4d0c96f86b31042b78ba9f5f", null ],
     [ "PosSensorMath::transformGaussToScaled", "namespacePosSensorMath.html#a29e7e140cdfae7abc464fa3041b0ca12", null ],
-    [ "PosSensorMath::unpackLUT", "namespacePosSensorMath.html#a6010f27ba741bc6d24de3a8ace1d7e97", null ]
+    [ "PosSensorMath::unpackLUT", "namespacePosSensorMath.html#a6010f27ba741bc6d24de3a8ace1d7e97", null ],
+    [ "PosSensorMath::validateCalibrationLUT", "namespacePosSensorMath.html#a558faf0b7bbce32a0b8707af757be8a0", null ]
 ];

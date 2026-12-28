@@ -7,5 +7,6 @@ var searchData=
   ['eighth_4',['Eighth',['../IStepperDriver_8h.html#adce571876d817ee309d07e335590a0aca454165bf233bafb701ab35d62383576e',1,'IStepperDriver.h']]],
   ['exceeds_5fmax_5fbasal_5frate_5',['EXCEEDS_MAX_BASAL_RATE',['../SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817babf6f1a3bfb599c1112acd59d361a516b',1,'SafetyTypes.h']]],
   ['exceeds_5fmax_5fhourly_5fdelivery_6',['EXCEEDS_MAX_HOURLY_DELIVERY',['../SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817bad2cf743531410a666ae76552e13af8bb',1,'SafetyTypes.h']]],
-  ['exceeds_5fmax_5fsingle_5fbolus_7',['EXCEEDS_MAX_SINGLE_BOLUS',['../SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba780ce918020207bcb0d6b838b60d51f9',1,'SafetyTypes.h']]]
+  ['exceeds_5fmax_5fsingle_5fbolus_7',['EXCEEDS_MAX_SINGLE_BOLUS',['../SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba780ce918020207bcb0d6b838b60d51f9',1,'SafetyTypes.h']]],
+  ['excessive_5fstep_5fjitter_8',['EXCESSIVE_STEP_JITTER',['../namespacePosSensorMath.html#afb910d62bbc23851fd4549ef989539ada910dc88bcf2f03c1ff4a77ebdd3d316d',1,'PosSensorMath']]]
 ];

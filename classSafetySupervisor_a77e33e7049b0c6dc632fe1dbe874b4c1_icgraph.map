@@ -1,0 +1,5 @@
+<map id="SafetySupervisor::evaluateStop" name="SafetySupervisor::evaluateStop">
+<area shape="rect" id="Node000001" title="Evaluate whether a stop command is permitted (always allowed as a safety&#45;critical abort)." alt="" coords="122,5,348,33"/>
+<area shape="rect" id="Node000002" href="$tst__SafetySupervisor_8cpp.html#ae2ae3f3c2d4f44778d5041162eef3b27" title=" " alt="" coords="5,5,74,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="104,20,74,22,74,17,109,19"/>
+</map>

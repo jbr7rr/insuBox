@@ -43,6 +43,11 @@ var namespaces_dup =
       [ "pytest_configure", "namespaceconftest.html#a23b76e9713a93d6d152156503536229f", null ],
       [ "DEFAULT_FIRMWARE", "namespaceconftest.html#af5ae81345f63fd49e5feea621dac47e3", null ]
     ] ],
+    [ "DailyTotalCode", "namespaceDailyTotalCode.html", [
+      [ "BASAL", "namespaceDailyTotalCode.html#a139b3d9122380e8213ba1bc7b501d08b", null ],
+      [ "BOLUS", "namespaceDailyTotalCode.html#a08ddae333110ccda5afca94b5064e5f0", null ],
+      [ "TOTAL", "namespaceDailyTotalCode.html#ae59a7d2adcd60fa1154d969c3a8db7b8", null ]
+    ] ],
     [ "FaultLockoutFlags", "namespaceFaultLockoutFlags.html", [
       [ "HARDWARE", "namespaceFaultLockoutFlags.html#a8dc556db7d4824d56b3bf8a24a310bd7", null ],
       [ "NONE", "namespaceFaultLockoutFlags.html#a5954b28e3291fddda5bc207cadb2fc18", null ],
@@ -58,22 +63,7 @@ var namespaces_dup =
     [ "hmi_test", "namespacehmi__test.html", "namespacehmi__test" ],
     [ "hmi_ui", "namespacehmi__ui.html", "namespacehmi__ui" ],
     [ "phone", "namespacephone.html", "namespacephone" ],
-    [ "PosSensorMath", "namespacePosSensorMath.html", [
-      [ "interpolateLUTPosition", "namespacePosSensorMath.html#a84c2f4060c1239317d4d171ab868c02b", null ],
-      [ "isValidReading", "namespacePosSensorMath.html#adbbd956afce1e97ace35e3beaee2cbfc", null ],
-      [ "packedLutByteSize", "namespacePosSensorMath.html#ad25dec48c7b294932cc34f720553a7cd", null ],
-      [ "packLUT", "namespacePosSensorMath.html#a108b8ef2a73fcf5c941212a15ccf6f0e", null ],
-      [ "sensorDistance", "namespacePosSensorMath.html#af6d9a6431023daf9605b31e69690bd57", null ],
-      [ "sensorDistanceSquared", "namespacePosSensorMath.html#a7fd0156f00663dff87adbd2e3cf9ff49", null ],
-      [ "smoothLUT", "namespacePosSensorMath.html#a1c89f99d4d0c96f86b31042b78ba9f5f", null ],
-      [ "transformGaussToScaled", "namespacePosSensorMath.html#a29e7e140cdfae7abc464fa3041b0ca12", null ],
-      [ "unpackLUT", "namespacePosSensorMath.html#a6010f27ba741bc6d24de3a8ace1d7e97", null ],
-      [ "GAUSS_OFFSET", "namespacePosSensorMath.html#a1a0074feddd6f8c78e8abfa112c51cab", null ],
-      [ "GAUSS_SCALE", "namespacePosSensorMath.html#a51a11ab4d356928ac3878924caa082c6", null ],
-      [ "MICRO_GAUSS_PER_GAUSS", "namespacePosSensorMath.html#ad021d22fc8749049bbc68591e61fbdf1", null ],
-      [ "SCALED_MAX", "namespacePosSensorMath.html#ab9ca15322d1a70c4d45fda0b352faebd", null ],
-      [ "SOFT_NORM_RADIUS_GAUSS", "namespacePosSensorMath.html#a723a19f3725dd058a6e4aa17751cc111", null ]
-    ] ],
+    [ "PosSensorMath", "namespacePosSensorMath.html", "namespacePosSensorMath" ],
     [ "pump", "namespacepump.html", "namespacepump" ],
     [ "steps", "namespacesteps.html", [
       [ "find_pump", "namespacesteps.html#a9cf0ec172f899b837ddaa1edb2e17895", null ],

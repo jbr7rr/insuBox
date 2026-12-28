@@ -172,6 +172,11 @@ Classes</h2></td></tr>
 <tr class="memitem:PlungerState" id="r_PlungerState"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structPlungerState.html">PlungerState</a></td></tr>
 <tr class="memitem:ReconciliationResult" id="r_ReconciliationResult"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structReconciliationResult.html">ReconciliationResult</a></td></tr>
 <tr class="memitem:DeliveryLedger" id="r_DeliveryLedger"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classDeliveryLedger.html">DeliveryLedger</a></td></tr>
+<tr class="memitem:DeliveryLedger_3A_3ALogPageMeta" id="r_DeliveryLedger_3A_3ALogPageMeta"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structDeliveryLedger_1_1LogPageMeta.html">DeliveryLedger::LogPageMeta</a></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
+Namespaces</h2></td></tr>
+<tr class="memitem:DailyTotalCode" id="r_DailyTotalCode"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceDailyTotalCode.html">DailyTotalCode</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
 Enumerations</h2></td></tr>
@@ -187,8 +192,25 @@ Enumerations</h2></td></tr>
 , <a class="el" href="#a86e2dcc9f719cd1f254ea424b4c7a4bca3ea3b1b2b98105069c81758238681b30">BROWNOUT_RECONCILED</a> = 8U
 , <br />
 &#160;&#160;<a class="el" href="#a86e2dcc9f719cd1f254ea424b4c7a4bca70aecfb23b418ddb9fc161c097440ca1">BASAL_MISSED</a> = 9U
+, <a class="el" href="#a86e2dcc9f719cd1f254ea424b4c7a4bca4f8036eafdc25d873b5e531c16f58ad9">REFERENCE_TIME</a> = 10U
+, <a class="el" href="#a86e2dcc9f719cd1f254ea424b4c7a4bca65ee75315812a5b1157e6f467a8a95eb">BASAL_RATE_CHANGED</a> = 11U
+, <a class="el" href="#a86e2dcc9f719cd1f254ea424b4c7a4bcae148e40939b15ae34c18dced9f35609f">TBR_STARTED</a> = 12U
+, <br />
+&#160;&#160;<a class="el" href="#a86e2dcc9f719cd1f254ea424b4c7a4bcab1182a90185e801b872d161808c1a171">TBR_ENDED</a> = 13U
+, <a class="el" href="#a86e2dcc9f719cd1f254ea424b4c7a4bca7da1a836e3b09e1b840d0317e1658319">BOLUS_PROGRAMMED</a> = 14U
+, <a class="el" href="#a86e2dcc9f719cd1f254ea424b4c7a4bca95bdd080f66d013c41e2ba37fbb7e19a">THERAPY_STATE_CHANGED</a> = 15U
+, <a class="el" href="#a86e2dcc9f719cd1f254ea424b4c7a4bca012f53b4bdb102cb8345c5f60ddaafd9">DAILY_TOTAL</a> = 16U
 <br />
  }</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
+Variables</h2></td></tr>
+<tr class="memitem:ae59a7d2adcd60fa1154d969c3a8db7b8" id="r_ae59a7d2adcd60fa1154d969c3a8db7b8"><td class="memItemLeft" align="right" valign="top">constexpr uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceDailyTotalCode.html#ae59a7d2adcd60fa1154d969c3a8db7b8">DailyTotalCode::TOTAL</a> = 0U</td></tr>
+<tr class="memdesc:ae59a7d2adcd60fa1154d969c3a8db7b8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Combined daily insulin total.  <br /></td></tr>
+<tr class="memitem:a08ddae333110ccda5afca94b5064e5f0" id="r_a08ddae333110ccda5afca94b5064e5f0"><td class="memItemLeft" align="right" valign="top">constexpr uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceDailyTotalCode.html#a08ddae333110ccda5afca94b5064e5f0">DailyTotalCode::BOLUS</a> = 1U</td></tr>
+<tr class="memdesc:a08ddae333110ccda5afca94b5064e5f0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Daily bolus subtotal.  <br /></td></tr>
+<tr class="memitem:a139b3d9122380e8213ba1bc7b501d08b" id="r_a139b3d9122380e8213ba1bc7b501d08b"><td class="memItemLeft" align="right" valign="top">constexpr uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceDailyTotalCode.html#a139b3d9122380e8213ba1bc7b501d08b">DailyTotalCode::BASAL</a> = 2U</td></tr>
+<tr class="memdesc:a139b3d9122380e8213ba1bc7b501d08b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Daily basal subtotal.  <br /></td></tr>
 </table>
 <a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Enumeration Type Documentation</h2>
 <a id="a86e2dcc9f719cd1f254ea424b4c7a4bc" name="a86e2dcc9f719cd1f254ea424b4c7a4bc"></a>
@@ -220,6 +242,13 @@ Enumerations</h2></td></tr>
 <tr><td class="fieldname"><a id="a86e2dcc9f719cd1f254ea424b4c7a4bca893b3aaf1661e3717b18e8335ff93a72" name="a86e2dcc9f719cd1f254ea424b4c7a4bca893b3aaf1661e3717b18e8335ff93a72"></a>FAULT&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="a86e2dcc9f719cd1f254ea424b4c7a4bca3ea3b1b2b98105069c81758238681b30" name="a86e2dcc9f719cd1f254ea424b4c7a4bca3ea3b1b2b98105069c81758238681b30"></a>BROWNOUT_RECONCILED&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="a86e2dcc9f719cd1f254ea424b4c7a4bca70aecfb23b418ddb9fc161c097440ca1" name="a86e2dcc9f719cd1f254ea424b4c7a4bca70aecfb23b418ddb9fc161c097440ca1"></a>BASAL_MISSED&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a86e2dcc9f719cd1f254ea424b4c7a4bca4f8036eafdc25d873b5e531c16f58ad9" name="a86e2dcc9f719cd1f254ea424b4c7a4bca4f8036eafdc25d873b5e531c16f58ad9"></a>REFERENCE_TIME&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a86e2dcc9f719cd1f254ea424b4c7a4bca65ee75315812a5b1157e6f467a8a95eb" name="a86e2dcc9f719cd1f254ea424b4c7a4bca65ee75315812a5b1157e6f467a8a95eb"></a>BASAL_RATE_CHANGED&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a86e2dcc9f719cd1f254ea424b4c7a4bcae148e40939b15ae34c18dced9f35609f" name="a86e2dcc9f719cd1f254ea424b4c7a4bcae148e40939b15ae34c18dced9f35609f"></a>TBR_STARTED&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a86e2dcc9f719cd1f254ea424b4c7a4bcab1182a90185e801b872d161808c1a171" name="a86e2dcc9f719cd1f254ea424b4c7a4bcab1182a90185e801b872d161808c1a171"></a>TBR_ENDED&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a86e2dcc9f719cd1f254ea424b4c7a4bca7da1a836e3b09e1b840d0317e1658319" name="a86e2dcc9f719cd1f254ea424b4c7a4bca7da1a836e3b09e1b840d0317e1658319"></a>BOLUS_PROGRAMMED&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a86e2dcc9f719cd1f254ea424b4c7a4bca95bdd080f66d013c41e2ba37fbb7e19a" name="a86e2dcc9f719cd1f254ea424b4c7a4bca95bdd080f66d013c41e2ba37fbb7e19a"></a>THERAPY_STATE_CHANGED&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a86e2dcc9f719cd1f254ea424b4c7a4bca012f53b4bdb102cb8345c5f60ddaafd9" name="a86e2dcc9f719cd1f254ea424b4c7a4bca012f53b4bdb102cb8345c5f60ddaafd9"></a>DAILY_TOTAL&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
 </div>

@@ -1,0 +1,24 @@
+<map id="PosSensorMath::validateCalibrationLUT" name="PosSensorMath::validateCalibrationLUT">
+<area shape="rect" id="Node000001" title="Run mandatory automated calibration self&#45;test checks on a full&#45;stroke LUT." alt="" coords="482,217,760,245"/>
+<area shape="rect" id="Node000002" href="$classPosSensor.html#a4ec76d4af1371ebd1d8996d231497807" title=" " alt="" coords="264,31,405,58"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="594,206,526,143,481,108,433,78,396,62,395,56,435,73,484,104,529,139,599,206"/>
+<area shape="rect" id="Node000004" href="$classPosSensor.html#aee09fe1db48f2f5cb912401bca94fccb" title=" " alt="" coords="235,87,434,114"/>
+<area shape="poly" id="edge4_Node000001_Node000004" title=" " alt="" coords="583,209,516,170,433,130,398,118,398,112,435,125,518,165,588,209"/>
+<area shape="rect" id="Node000006" href="$tst__PosSensorMath_8cpp.html#a9782286f2986e5196786b1cde8309612" title=" " alt="" coords="308,139,361,166"/>
+<area shape="poly" id="edge6_Node000001_Node000006" title=" " alt="" coords="551,213,433,182,362,162,361,157,435,177,557,212"/>
+<area shape="rect" id="Node000007" href="$tst__PosSensorMath_8cpp.html#ad08d02fbaa9db6ea77cff1323b7ad982" title=" " alt="" coords="308,191,361,218"/>
+<area shape="poly" id="edge7_Node000001_Node000007" title=" " alt="" coords="464,218,362,210,361,204,469,216"/>
+<area shape="rect" id="Node000008" href="$tst__PosSensorMath_8cpp.html#a137dc9683d5fea268d338f5469a131fd" title=" " alt="" coords="308,243,361,270"/>
+<area shape="poly" id="edge8_Node000001_Node000008" title=" " alt="" coords="464,246,362,257,361,252,469,244"/>
+<area shape="rect" id="Node000009" href="$tst__PosSensorMath_8cpp.html#a783b4a60849c0905e9108620ff73a610" title=" " alt="" coords="308,295,361,322"/>
+<area shape="poly" id="edge9_Node000001_Node000009" title=" " alt="" coords="550,250,435,284,362,304,361,299,433,279,555,249"/>
+<area shape="rect" id="Node000010" href="$tst__PosSensorMath_8cpp.html#a957b0d883cea4c31db7469bd6f78bb12" title=" " alt="" coords="308,347,361,374"/>
+<area shape="poly" id="edge10_Node000001_Node000010" title=" " alt="" coords="588,253,518,296,435,336,362,358,361,353,433,331,515,292,583,255"/>
+<area shape="rect" id="Node000011" href="$tst__PosSensorMath_8cpp.html#a895079a1b421c0ef16c70c2f86d225bd" title=" " alt="" coords="308,399,361,426"/>
+<area shape="poly" id="edge11_Node000001_Node000011" title=" " alt="" coords="599,255,529,323,484,358,435,388,398,403,362,411,361,406,396,398,433,383,481,354,526,319,594,257"/>
+<area shape="rect" id="Node000003" href="$classPosSensor.html#a3d50a571d6460c2aca1dfd63a7e8e38b" title="Construct PosSensor, verify Devicetree sensor devices, and load any persisted calibration LUT." alt="" coords="14,29,178,57"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="247,46,179,46,177,41,251,42"/>
+<area shape="poly" id="edge3_Node000003_Node000003" title=" " alt="" coords="136,15,123,10,96,8,71,10,57,15,54,20,60,28,55,30,49,20,54,11,70,5,96,3,124,5,140,13"/>
+<area shape="rect" id="Node000005" href="$classPosSensor.html#a0bcc19af11c61e2b6b079e3a63687a20" title="Store a validated sensor reading in the lookup table (LUT)." alt="" coords="5,81,187,126"/>
+<area shape="poly" id="edge5_Node000004_Node000005" title=" " alt="" coords="217,103,188,105,186,100,221,100"/>
+</map>

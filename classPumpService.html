@@ -273,6 +273,7 @@ Private Member Functions</h2></td></tr>
 <tr class="memitem:a5914e217ea23c8d40308c294fd8ae2eb" id="r_a5914e217ea23c8d40308c294fd8ae2eb"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5914e217ea23c8d40308c294fd8ae2eb">startDeviceBolus</a> (float units, time_t timestamp, uint32_t stopGeneration)</td></tr>
 <tr class="memitem:a66b6851bdf2a053378b42b392830bf8d" id="r_a66b6851bdf2a053378b42b392830bf8d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a66b6851bdf2a053378b42b392830bf8d">emitRejection</a> (const <a class="el" href="structSafetyDecision.html">SafetyDecision</a> &amp;decision, float requestedUnits)</td></tr>
 <tr class="memitem:ad213a5ac9cd283b6b77e4cb6b0976384" id="r_ad213a5ac9cd283b6b77e4cb6b0976384"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad213a5ac9cd283b6b77e4cb6b0976384">syncPlungerStateToLedger</a> ()</td></tr>
+<tr class="memitem:ac25483f265ca93f7aee4551886e33755" id="r_ac25483f265ca93f7aee4551886e33755"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac25483f265ca93f7aee4551886e33755">logEffectiveBasalRateIfChangedLocked</a> (time_t now)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-static-methods" class="groupheader"><a id="pri-static-methods" name="pri-static-methods"></a>
 Static Private Member Functions</h2></td></tr>
@@ -310,6 +311,8 @@ Private Attributes</h2></td></tr>
 <tr class="memitem:a5d3c866414199a0b7407447c12c48db3" id="r_a5d3c866414199a0b7407447c12c48db3"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5d3c866414199a0b7407447c12c48db3">mUsbSystemIssueActive</a> {false}</td></tr>
 <tr class="memitem:ad38c9c72f7b6d3afac82064926870384" id="r_ad38c9c72f7b6d3afac82064926870384"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad38c9c72f7b6d3afac82064926870384">mReconcileSystemIssueActive</a> {false}</td></tr>
 <tr class="memitem:adfd742586a250743b9b1a939cbf388b3" id="r_adfd742586a250743b9b1a939cbf388b3"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adfd742586a250743b9b1a939cbf388b3">mFaultPersistDirty</a> {false}</td></tr>
+<tr class="memitem:a0c6136355d39c8a08337126c1a41145e" id="r_a0c6136355d39c8a08337126c1a41145e"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0c6136355d39c8a08337126c1a41145e">mReferenceTimeLogged</a> {false}</td></tr>
+<tr class="memitem:aecb9d95231aa679b65108ad8c5bfa5ab" id="r_aecb9d95231aa679b65108ad8c5bfa5ab"><td class="memItemLeft" align="right" valign="top">std::optional&lt; float &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aecb9d95231aa679b65108ad8c5bfa5ab">mLastLoggedBasalRateUph</a> {std::nullopt}</td></tr>
 <tr class="memitem:a801b58a9ca8a5ec0089c9e0f39046a14" id="r_a801b58a9ca8a5ec0089c9e0f39046a14"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a801b58a9ca8a5ec0089c9e0f39046a14">mPrimeStartReservoirUnits</a> {0.0f}</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-static-attribs" class="groupheader"><a id="pri-static-attribs" name="pri-static-attribs"></a>
@@ -2197,6 +2200,53 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
+<a id="ac25483f265ca93f7aee4551886e33755" name="ac25483f265ca93f7aee4551886e33755"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac25483f265ca93f7aee4551886e33755">&#9670;&#160;</a></span>logEffectiveBasalRateIfChangedLocked()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void PumpService::logEffectiveBasalRateIfChangedLocked </td>
+          <td>(</td>
+          <td class="paramtype">time_t</td>          <td class="paramname"><span class="paramname"><em>now</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classPumpService_ac25483f265ca93f7aee4551886e33755_icgraph.png" border="0" usemap="#aclassPumpService_ac25483f265ca93f7aee4551886e33755_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassPumpService_ac25483f265ca93f7aee4551886e33755_icgraph" id="aclassPumpService_ac25483f265ca93f7aee4551886e33755_icgraph">
+<area shape="rect" title=" " alt="" coords="829,109,1028,154"/>
+<area shape="rect" href="classPumpService.html#aafc9666f322c235ff2dd40efa6c063ee" title=" " alt="" coords="570,5,764,50"/>
+<area shape="poly" title=" " alt="" coords="867,102,780,65,748,53,749,48,782,60,872,102"/>
+<area shape="rect" href="classPumpService.html#a35d2fe2a2afed85b9428dfd71711a783" title=" " alt="" coords="566,75,768,119"/>
+<area shape="poly" title=" " alt="" coords="811,117,768,113,768,108,817,116"/>
+<area shape="rect" href="classPumpService.html#a9b8687e5f824adb96c69b1640fa3cce2" title=" " alt="" coords="552,144,781,189"/>
+<area shape="poly" title=" " alt="" coords="817,146,782,154,782,148,811,147"/>
+<area shape="rect" href="classPumpService.html#a76108da5010037e9ae0a1e1971024604" title="Evaluate one periodic basal scheduling tick and trigger a micro&#45;bolus if due." alt="" coords="580,212,754,240"/>
+<area shape="poly" title=" " alt="" coords="875,161,782,204,744,215,743,209,780,198,869,162"/>
+<area shape="rect" href="classPumpService.html#a3744b6282e97defd0583e63592afafc4" title=" " alt="" coords="268,83,504,111"/>
+<area shape="poly" title=" " alt="" coords="556,55,446,85,444,80,561,53"/>
+<area shape="rect" href="classPumpService.html#a5d8631fffcc1289392576d95e207d4ec" title=" " alt="" coords="5,75,220,119"/>
+<area shape="poly" title=" " alt="" coords="250,98,221,100,219,94,255,96"/>
+<area shape="poly" title=" " alt="" coords="547,97,505,100,504,94,553,97"/>
+<area shape="poly" title=" " alt="" coords="556,140,445,114,445,109,561,139"/>
+</map>
+</div>
+
+</div>
+</div>
 <a id="ab27b262486688364b3415b176c110dc7" name="ab27b262486688364b3415b176c110dc7"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ab27b262486688364b3415b176c110dc7">&#9670;&#160;</a></span>logRejectionAlarmLocked()</h2>
 
@@ -3050,6 +3100,28 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
+<a id="aecb9d95231aa679b65108ad8c5bfa5ab" name="aecb9d95231aa679b65108ad8c5bfa5ab"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aecb9d95231aa679b65108ad8c5bfa5ab">&#9670;&#160;</a></span>mLastLoggedBasalRateUph</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::optional&lt;float&gt; PumpService::mLastLoggedBasalRateUph {std::nullopt}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="abae0031b7d1646a57502bde377d602aa" name="abae0031b7d1646a57502bde377d602aa"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#abae0031b7d1646a57502bde377d602aa">&#9670;&#160;</a></span>mLedger</h2>
 
@@ -3193,6 +3265,28 @@ Here is the caller graph for this function:</div>
       <table class="memname">
         <tr>
           <td class="memname">bool PumpService::mReconcileSystemIssueActive {false}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a0c6136355d39c8a08337126c1a41145e" name="a0c6136355d39c8a08337126c1a41145e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0c6136355d39c8a08337126c1a41145e">&#9670;&#160;</a></span>mReferenceTimeLogged</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool PumpService::mReferenceTimeLogged {false}</td>
         </tr>
       </table>
   </td>

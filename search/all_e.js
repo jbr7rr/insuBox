@@ -48,8 +48,9 @@ var searchData=
   ['exceeds_5fmax_5fbasal_5frate_45',['EXCEEDS_MAX_BASAL_RATE',['../SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817babf6f1a3bfb599c1112acd59d361a516b',1,'SafetyTypes.h']]],
   ['exceeds_5fmax_5fhourly_5fdelivery_46',['EXCEEDS_MAX_HOURLY_DELIVERY',['../SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817bad2cf743531410a666ae76552e13af8bb',1,'SafetyTypes.h']]],
   ['exceeds_5fmax_5fsingle_5fbolus_47',['EXCEEDS_MAX_SINGLE_BOLUS',['../SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba780ce918020207bcb0d6b838b60d51f9',1,'SafetyTypes.h']]],
-  ['executeaudioaction_48',['executeAudioAction',['../classPumpService.html#a3bd5b0520ad1ccb05412b6b527768aa2',1,'PumpService']]],
-  ['existing_20code_20cleanup_20hardware_20driver_20polish_20unit_20test_20baseline_49',['Phase 1 — Existing Code Cleanup, Hardware-Driver Polish &amp;amp; Unit Test Baseline',['../md_doc_2roadmap.html#phase-1--existing-code-cleanup-hardware-driver-polish--unit-test-baseline',1,'']]],
-  ['exitupdatemodeifactive_50',['exitUpdateModeIfActive',['../classDfuService.html#a7589fde4f94c6d888911bebde3a3fb39',1,'DfuService']]],
-  ['expireunsecuredclients_51',['expireUnsecuredClients',['../classBLEComm.html#accc8a84fa3b42b04460332943540cf6e',1,'BLEComm']]]
+  ['excessive_5fstep_5fjitter_48',['EXCESSIVE_STEP_JITTER',['../namespacePosSensorMath.html#afb910d62bbc23851fd4549ef989539ada910dc88bcf2f03c1ff4a77ebdd3d316d',1,'PosSensorMath']]],
+  ['executeaudioaction_49',['executeAudioAction',['../classPumpService.html#a3bd5b0520ad1ccb05412b6b527768aa2',1,'PumpService']]],
+  ['existing_20code_20cleanup_20hardware_20driver_20polish_20unit_20test_20baseline_50',['Phase 1 — Existing Code Cleanup, Hardware-Driver Polish &amp;amp; Unit Test Baseline',['../md_doc_2roadmap.html#phase-1--existing-code-cleanup-hardware-driver-polish--unit-test-baseline',1,'']]],
+  ['exitupdatemodeifactive_51',['exitUpdateModeIfActive',['../classDfuService.html#a7589fde4f94c6d888911bebde3a3fb39',1,'DfuService']]],
+  ['expireunsecuredclients_52',['expireUnsecuredClients',['../classBLEComm.html#accc8a84fa3b42b04460332943540cf6e',1,'BLEComm']]]
 ];

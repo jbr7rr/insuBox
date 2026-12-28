@@ -3,5 +3,6 @@ var searchData=
   ['waiting_0',['WAITING',['../IdsEnums_8h.html#a450fa252027a1c5239a242d66770f581a1869d56535e8b1449a6da54ff5e11f50',1,'IdsEnums.h']]],
   ['warning_1',['WARNING',['../AlarmPolicy_8h.html#a24a5a8f2c4cbaece9d3adc38f8e09153a059e9861e0400dfbe05c98a841f3f96b',1,'WARNING:&#160;AlarmPolicy.h'],['../AlarmAudioManager_8h.html#a8d48bf75c133cecd1e251df696c57c92a059e9861e0400dfbe05c98a841f3f96b',1,'WARNING:&#160;AlarmAudioManager.h'],['../namespacehmi__ui.html#a202da104419bc00dfa8a465eaae9f4fca059e9861e0400dfbe05c98a841f3f96b',1,'hmi_ui::WARNING']]],
   ['warning_5falarm_2',['WARNING_ALARM',['../PumpServiceMessages_8h.html#ae31b3446d67c1a514fa79b83824e2aadaed1e3fa4e5f04ecb2358e6ee08f478b7',1,'PumpServiceMessages.h']]],
-  ['wrong_5flength_3',['WRONG_LENGTH',['../namespacebt__cts.html#a2a6907802df868f9d8e6e7fb7952ae42af3c9f9a1f7eafc1a010035114f950fbc',1,'bt_cts']]]
+  ['weak_5fmagnet_5fsignal_3',['WEAK_MAGNET_SIGNAL',['../namespacePosSensorMath.html#afb910d62bbc23851fd4549ef989539adaac5030bd0cefcba848a005149a2c6971',1,'PosSensorMath']]],
+  ['wrong_5flength_4',['WRONG_LENGTH',['../namespacebt__cts.html#a2a6907802df868f9d8e6e7fb7952ae42af3c9f9a1f7eafc1a010035114f950fbc',1,'bt_cts']]]
 ];

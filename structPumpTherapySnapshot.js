@@ -3,6 +3,7 @@ var structPumpTherapySnapshot =
     [ "activeMode", "structPumpTherapySnapshot.html#a2eec81318465cfff2c8c9a55cb871bf7", null ],
     [ "activeTbr", "structPumpTherapySnapshot.html#acc148b5015ea8925816a603adbb04c28", null ],
     [ "basalProfile", "structPumpTherapySnapshot.html#a6a0daf1f3125e6e851553acea3f1c6d7", null ],
+    [ "calibrated", "structPumpTherapySnapshot.html#a70bf4c808b69496ffc49746df57e7c16", null ],
     [ "clockJumpLatched", "structPumpTherapySnapshot.html#a24ebcf3dfa00016c0a75fdd994b24632", null ],
     [ "deliveredLastHourUnits", "structPumpTherapySnapshot.html#ada8ee59d1f524adb6d3041918acf6dbe", null ],
     [ "effectiveBasalRateUph", "structPumpTherapySnapshot.html#a566f86478179dee8a9b7e0b28c684de0", null ],

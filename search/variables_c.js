@@ -16,10 +16,12 @@ var searchData=
   ['limits_13',['limits',['../structSafetyLimitsUpdate.html#a20071405ca3c82a09130e7417705c3f3',1,'SafetyLimitsUpdate']]],
   ['linkcheckwork_14',['linkCheckWork',['../classBLEComm.html#a5661b59069a3dde1dc9e38d0489485da',1,'BLEComm']]],
   ['log_15',['log',['../classpump_1_1Pump.html#a2c0727e87403dd6d82aebb205d9a9781',1,'pump::Pump']]],
-  ['logo_5fflat_5fdispl_16',['logo_flat_displ',['../logo__flat__displ_8c.html#a3b8ed2fc79f6afb0442c6986f9d46e26',1,'logo_flat_displ:&#160;logo_flat_displ.c'],['../InsuBoxHmiDevice_8cpp.html#a3b8ed2fc79f6afb0442c6986f9d46e26',1,'logo_flat_displ:&#160;logo_flat_displ.c']]],
-  ['logo_5fflat_5fdispl_5fmap_17',['logo_flat_displ_map',['../logo__flat__displ_8c.html#ab610230ae1d8f884c67a887350ff95fc',1,'logo_flat_displ_map:&#160;logo_flat_displ.c'],['../InsuBoxHmiDevice_8cpp.html#afc6f66cf6dbf4031e8d2515cb5178e2f',1,'logo_flat_displ_map:&#160;logo_flat_displ.c']]],
-  ['lowassertmv_18',['lowAssertMv',['../structInsuBoxBatteryThresholds.html#ad1095941e5fdc98c46c11cc73b82c847',1,'InsuBoxBatteryThresholds']]],
-  ['lowclearmv_19',['lowClearMv',['../structInsuBoxBatteryThresholds.html#a282b9617de9901ca914381f3a661d4f5',1,'InsuBoxBatteryThresholds']]],
-  ['lowreservoirwarningunits_20',['lowReservoirWarningUnits',['../structSafetyLimits.html#a3393675bdfa5762083f6a75eeaf2709c',1,'SafetyLimits']]],
-  ['lut_5fentries_21',['LUT_ENTRIES',['../classPosSensor.html#aafdbce8627f410efcccac95d565d0e39',1,'PosSensor']]]
+  ['log_5fpage_5fcount_16',['LOG_PAGE_COUNT',['../classDeliveryLedger.html#a5e5626cbd103963518f9fb7137012e2a',1,'DeliveryLedger']]],
+  ['log_5fpage_5fentries_17',['LOG_PAGE_ENTRIES',['../classDeliveryLedger.html#af3390475afea5d2223a30f761a74d8e3',1,'DeliveryLedger']]],
+  ['logo_5fflat_5fdispl_18',['logo_flat_displ',['../logo__flat__displ_8c.html#a3b8ed2fc79f6afb0442c6986f9d46e26',1,'logo_flat_displ:&#160;logo_flat_displ.c'],['../InsuBoxHmiDevice_8cpp.html#a3b8ed2fc79f6afb0442c6986f9d46e26',1,'logo_flat_displ:&#160;logo_flat_displ.c']]],
+  ['logo_5fflat_5fdispl_5fmap_19',['logo_flat_displ_map',['../logo__flat__displ_8c.html#ab610230ae1d8f884c67a887350ff95fc',1,'logo_flat_displ_map:&#160;logo_flat_displ.c'],['../InsuBoxHmiDevice_8cpp.html#afc6f66cf6dbf4031e8d2515cb5178e2f',1,'logo_flat_displ_map:&#160;logo_flat_displ.c']]],
+  ['lowassertmv_20',['lowAssertMv',['../structInsuBoxBatteryThresholds.html#ad1095941e5fdc98c46c11cc73b82c847',1,'InsuBoxBatteryThresholds']]],
+  ['lowclearmv_21',['lowClearMv',['../structInsuBoxBatteryThresholds.html#a282b9617de9901ca914381f3a661d4f5',1,'InsuBoxBatteryThresholds']]],
+  ['lowreservoirwarningunits_22',['lowReservoirWarningUnits',['../structSafetyLimits.html#a3393675bdfa5762083f6a75eeaf2709c',1,'SafetyLimits']]],
+  ['lut_5fentries_23',['LUT_ENTRIES',['../classPosSensor.html#aafdbce8627f410efcccac95d565d0e39',1,'PosSensor']]]
 ];

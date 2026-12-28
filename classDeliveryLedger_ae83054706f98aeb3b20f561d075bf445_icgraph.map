@@ -1,0 +1,7 @@
+<map id="DeliveryLedger::getOldestLogSequence" name="DeliveryLedger::getOldestLogSequence">
+<area shape="rect" id="Node000001" title="Return the oldest retained monotonic sequence number, or 0 if the log is empty." alt="" coords="107,24,298,68"/>
+<area shape="rect" id="Node000002" href="$tst__DeliveryLedger_8cpp.html#ab4083a669f533d4c19dd43d00a1dcff4" title=" " alt="" coords="5,5,59,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="89,30,60,26,59,21,94,27"/>
+<area shape="rect" id="Node000003" href="$tst__DeliveryLedger_8cpp.html#aac1de0a24d72b75b86061b881d358040" title=" " alt="" coords="5,57,59,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="89,63,60,70,59,65,94,61"/>
+</map>

@@ -1,5 +1,6 @@
 var structPumpStatus =
 [
+    [ "calibrated", "structPumpStatus.html#ad032d5d88670d1136bbeda1bdf528da9", null ],
     [ "operationalState", "structPumpStatus.html#a90c165dc4497c9e4f6323ae79c3c0e69", null ],
     [ "primed", "structPumpStatus.html#a395a33ecdb0c854789f5f5b25c96869f", null ],
     [ "reservoirAttached", "structPumpStatus.html#ad4f63bd838cc3b8127b6f7803fc76906", null ],

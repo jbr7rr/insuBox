@@ -1,0 +1,35 @@
+var namespacePosSensorMath =
+[
+    [ "CalibrationSelfTestResult", "structPosSensorMath_1_1CalibrationSelfTestResult.html", "structPosSensorMath_1_1CalibrationSelfTestResult" ],
+    [ "CalibrationFailReason", "namespacePosSensorMath.html#afb910d62bbc23851fd4549ef989539ad", [
+      [ "NONE", "namespacePosSensorMath.html#afb910d62bbc23851fd4549ef989539adab50339a10e1de285ac99d4c3990b8693", null ],
+      [ "INVALID_INPUT", "namespacePosSensorMath.html#afb910d62bbc23851fd4549ef989539adac063281d4adc16ebccfec66aa885b4dd", null ],
+      [ "SENSOR_COUNT_MISMATCH", "namespacePosSensorMath.html#afb910d62bbc23851fd4549ef989539ada0294d561d6a0e9f9f8162dab6d58a2cb", null ],
+      [ "WEAK_MAGNET_SIGNAL", "namespacePosSensorMath.html#afb910d62bbc23851fd4549ef989539adaac5030bd0cefcba848a005149a2c6971", null ],
+      [ "INSUFFICIENT_SENSOR_SPAN", "namespacePosSensorMath.html#afb910d62bbc23851fd4549ef989539adadb23fe23e3e7eb87256f2d00c61c2862", null ],
+      [ "SATURATED_SENSOR", "namespacePosSensorMath.html#afb910d62bbc23851fd4549ef989539adafe675420da6395cdb2fc07d928380450", null ],
+      [ "NON_MONOTONIC_SENSOR_ORDER", "namespacePosSensorMath.html#afb910d62bbc23851fd4549ef989539ada991e6809620e0671e360547afc7a0f02", null ],
+      [ "NON_MONOTONIC_STROKE", "namespacePosSensorMath.html#afb910d62bbc23851fd4549ef989539ada0b5908f1e3057c20de61abbe0ffcc111", null ],
+      [ "EXCESSIVE_STEP_JITTER", "namespacePosSensorMath.html#afb910d62bbc23851fd4549ef989539ada910dc88bcf2f03c1ff4a77ebdd3d316d", null ]
+    ] ],
+    [ "interpolateLUTPosition", "namespacePosSensorMath.html#a84c2f4060c1239317d4d171ab868c02b", null ],
+    [ "isValidReading", "namespacePosSensorMath.html#adbbd956afce1e97ace35e3beaee2cbfc", null ],
+    [ "packedLutByteSize", "namespacePosSensorMath.html#ad25dec48c7b294932cc34f720553a7cd", null ],
+    [ "packLUT", "namespacePosSensorMath.html#a108b8ef2a73fcf5c941212a15ccf6f0e", null ],
+    [ "sensorDistance", "namespacePosSensorMath.html#af6d9a6431023daf9605b31e69690bd57", null ],
+    [ "sensorDistanceSquared", "namespacePosSensorMath.html#a7fd0156f00663dff87adbd2e3cf9ff49", null ],
+    [ "smoothLUT", "namespacePosSensorMath.html#a1c89f99d4d0c96f86b31042b78ba9f5f", null ],
+    [ "transformGaussToScaled", "namespacePosSensorMath.html#a29e7e140cdfae7abc464fa3041b0ca12", null ],
+    [ "unpackLUT", "namespacePosSensorMath.html#a6010f27ba741bc6d24de3a8ace1d7e97", null ],
+    [ "validateCalibrationLUT", "namespacePosSensorMath.html#a558faf0b7bbce32a0b8707af757be8a0", null ],
+    [ "GAUSS_OFFSET", "namespacePosSensorMath.html#a1a0074feddd6f8c78e8abfa112c51cab", null ],
+    [ "GAUSS_SCALE", "namespacePosSensorMath.html#a51a11ab4d356928ac3878924caa082c6", null ],
+    [ "MAX_CALIBRATION_AXIS_GAUSS", "namespacePosSensorMath.html#a5153148aff7fbbad14a8a091071cc498", null ],
+    [ "MAX_CALIBRATION_P95_JITTER_PCT", "namespacePosSensorMath.html#abbd50ecb670210e3d7cbcde5d73f9ccf", null ],
+    [ "MAX_CALIBRATION_SELF_INTERP_ERR_U", "namespacePosSensorMath.html#ae57a9a8afacbed4a9898b46768844957", null ],
+    [ "MICRO_GAUSS_PER_GAUSS", "namespacePosSensorMath.html#ad021d22fc8749049bbc68591e61fbdf1", null ],
+    [ "MIN_CALIBRATION_PEAK_GAUSS", "namespacePosSensorMath.html#abfb3afac21a52c08a30dc58075cc0907", null ],
+    [ "MIN_CALIBRATION_SPAN_GAUSS", "namespacePosSensorMath.html#a05a2f74fa02e45f0ddb40627b74e0319", null ],
+    [ "SCALED_MAX", "namespacePosSensorMath.html#ab9ca15322d1a70c4d45fda0b352faebd", null ],
+    [ "SOFT_NORM_RADIUS_GAUSS", "namespacePosSensorMath.html#a723a19f3725dd058a6e4aa17751cc111", null ]
+];

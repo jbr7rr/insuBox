@@ -94,6 +94,7 @@ $(function(){initNavTree('tst__PosSensorMath_8cpp.html','',''); });
 <div class="textblock"><code>#include &lt;gtest/gtest.h&gt;</code><br />
 <code>#include &lt;<a class="el" href="PosSensorMath_8h_source.html">pump/insubox/posSensor/PosSensorMath.h</a>&gt;</code><br />
 <code>#include &lt;zephyr/settings/settings.h&gt;</code><br />
+<code>#include &lt;algorithm&gt;</code><br />
 <code>#include &lt;array&gt;</code><br />
 <code>#include &lt;cmath&gt;</code><br />
 <code>#include &lt;cstring&gt;</code><br />
@@ -103,21 +104,23 @@ Include dependency graph for tst_PosSensorMath.cpp:</div>
 <div class="dyncontent">
 <div class="center"><img src="tst__PosSensorMath_8cpp__incl.png" border="0" usemap="#atests_2lib_2pump_2tst__PosSensorMath_8cpp" loading="lazy" alt=""/></div>
 <map name="atests_2lib_2pump_2tst__PosSensorMath_8cpp" id="atests_2lib_2pump_2tst__PosSensorMath_8cpp">
-<area shape="rect" title=" " alt="" coords="409,5,564,50"/>
+<area shape="rect" title=" " alt="" coords="489,5,644,50"/>
 <area shape="rect" title=" " alt="" coords="5,106,109,134"/>
-<area shape="poly" title=" " alt="" coords="406,43,277,68,128,101,114,104,112,99,127,95,276,63,411,41"/>
+<area shape="poly" title=" " alt="" coords="486,39,322,64,128,101,114,104,111,99,127,95,321,59,491,37"/>
 <area shape="rect" href="PosSensorMath_8h.html" title=" " alt="" coords="184,98,368,143"/>
-<area shape="poly" title=" " alt="" coords="438,50,341,94,339,89,433,52"/>
+<area shape="poly" title=" " alt="" coords="494,51,360,96,359,90,499,50"/>
 <area shape="rect" title=" " alt="" coords="119,191,174,218"/>
-<area shape="poly" title=" " alt="" coords="406,38,342,48,272,61,212,79,189,89,174,100,161,116,154,136,148,176,143,173,149,134,157,114,170,96,187,84,210,74,271,56,341,43,411,36"/>
+<area shape="poly" title=" " alt="" coords="486,33,402,42,309,55,226,74,195,86,173,100,161,116,153,136,147,177,143,174,148,134,156,114,170,96,193,81,225,68,308,49,402,37,491,32"/>
 <area shape="rect" title=" " alt="" coords="392,106,581,134"/>
-<area shape="poly" title=" " alt="" coords="488,48,489,92,484,89,485,52"/>
-<area shape="rect" title=" " alt="" coords="604,106,667,134"/>
-<area shape="poly" title=" " alt="" coords="523,48,604,98,598,98,522,53"/>
-<area shape="rect" title=" " alt="" coords="691,106,756,134"/>
-<area shape="poly" title=" " alt="" coords="551,48,679,96,685,100,680,100,677,100,551,53"/>
-<area shape="rect" title=" " alt="" coords="780,106,843,134"/>
-<area shape="poly" title=" " alt="" coords="565,41,664,63,770,95,776,100,771,99,768,101,662,68,564,46"/>
+<area shape="poly" title=" " alt="" coords="550,49,509,97,506,93,545,52"/>
+<area shape="rect" title=" " alt="" coords="606,106,690,134"/>
+<area shape="poly" title=" " alt="" coords="587,48,628,95,623,94,585,53"/>
+<area shape="rect" title=" " alt="" coords="714,106,776,134"/>
+<area shape="poly" title=" " alt="" coords="610,48,708,99,703,99,609,53"/>
+<area shape="rect" title=" " alt="" coords="800,106,866,134"/>
+<area shape="poly" title=" " alt="" coords="645,48,789,95,795,100,790,100,787,101,644,53"/>
+<area shape="rect" title=" " alt="" coords="890,106,952,134"/>
+<area shape="poly" title=" " alt="" coords="644,38,757,61,879,95,886,100,880,99,878,101,755,66,644,44"/>
 <area shape="poly" title=" " alt="" coords="244,143,181,184,179,180,239,144"/>
 <area shape="rect" title=" " alt="" coords="198,191,268,218"/>
 <area shape="poly" title=" " alt="" coords="267,142,249,179,245,175,262,145"/>
@@ -145,10 +148,16 @@ Functions</h2></td></tr>
 <tr class="memitem:ab5425746732943c08b6239ee98f0cc25" id="r_ab5425746732943c08b6239ee98f0cc25"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab5425746732943c08b6239ee98f0cc25">TEST</a> (PosSensorMathTest, InterpolateLUTSupportsThreeCollinearSensors)</td></tr>
 <tr class="memitem:a825e9871c8b91c64955102577fdabf80" id="r_a825e9871c8b91c64955102577fdabf80"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a825e9871c8b91c64955102577fdabf80">TEST</a> (PosSensorMathTest, InterpolateLUTHandlesFlatDuplicateSegmentSafely)</td></tr>
 <tr class="memitem:a1c5795e3d7604ecebab74edfafa44f94" id="r_a1c5795e3d7604ecebab74edfafa44f94"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1c5795e3d7604ecebab74edfafa44f94">TEST</a> (PosSensorMathTest, CompactPackedLUTFitsInSingleNvsSectorAndRoundTrips)</td></tr>
+<tr class="memitem:a9782286f2986e5196786b1cde8309612" id="r_a9782286f2986e5196786b1cde8309612"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9782286f2986e5196786b1cde8309612">TEST</a> (PosSensorMathTest, ValidateCalibrationLutPassesValidThreeSensorDipoleSweep)</td></tr>
+<tr class="memitem:ad08d02fbaa9db6ea77cff1323b7ad982" id="r_ad08d02fbaa9db6ea77cff1323b7ad982"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad08d02fbaa9db6ea77cff1323b7ad982">TEST</a> (PosSensorMathTest, ValidateCalibrationLutRejectsInvalidInputsAndSensorMismatch)</td></tr>
+<tr class="memitem:a895079a1b421c0ef16c70c2f86d225bd" id="r_a895079a1b421c0ef16c70c2f86d225bd"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a895079a1b421c0ef16c70c2f86d225bd">TEST</a> (PosSensorMathTest, ValidateCalibrationLutRejectsWeakFrozenSaturatedOrSwappedSensors)</td></tr>
+<tr class="memitem:a783b4a60849c0905e9108620ff73a610" id="r_a783b4a60849c0905e9108620ff73a610"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a783b4a60849c0905e9108620ff73a610">TEST</a> (PosSensorMathTest, ValidateCalibrationLutRejectsStalledStrokeAndExcessiveStickSlipJitter)</td></tr>
+<tr class="memitem:a137dc9683d5fea268d338f5469a131fd" id="r_a137dc9683d5fea268d338f5469a131fd"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a137dc9683d5fea268d338f5469a131fd">TEST</a> (PosSensorMathTest, ValidateCalibrationLutRejectsReversedMidStrokeOnRawAndSmoothedTables)</td></tr>
+<tr class="memitem:a957b0d883cea4c31db7469bd6f78bb12" id="r_a957b0d883cea4c31db7469bd6f78bb12"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a957b0d883cea4c31db7469bd6f78bb12">TEST</a> (PosSensorMathTest, ValidateCalibrationLutRejectsTmag5273HardwareRailSaturationBothPolarities)</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="a1c5795e3d7604ecebab74edfafa44f94" name="a1c5795e3d7604ecebab74edfafa44f94"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1c5795e3d7604ecebab74edfafa44f94">&#9670;&#160;</a></span>TEST() <span class="overload">[1/15]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a1c5795e3d7604ecebab74edfafa44f94">&#9670;&#160;</a></span>TEST() <span class="overload">[1/21]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -169,7 +178,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a4d7c6380c2283442524e1d15d877c45a" name="a4d7c6380c2283442524e1d15d877c45a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4d7c6380c2283442524e1d15d877c45a">&#9670;&#160;</a></span>TEST() <span class="overload">[2/15]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a4d7c6380c2283442524e1d15d877c45a">&#9670;&#160;</a></span>TEST() <span class="overload">[2/21]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -190,7 +199,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a9a0a4e7bee69bf72c0a3694d7a717a43" name="a9a0a4e7bee69bf72c0a3694d7a717a43"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9a0a4e7bee69bf72c0a3694d7a717a43">&#9670;&#160;</a></span>TEST() <span class="overload">[3/15]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a9a0a4e7bee69bf72c0a3694d7a717a43">&#9670;&#160;</a></span>TEST() <span class="overload">[3/21]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -211,7 +220,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a825e9871c8b91c64955102577fdabf80" name="a825e9871c8b91c64955102577fdabf80"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a825e9871c8b91c64955102577fdabf80">&#9670;&#160;</a></span>TEST() <span class="overload">[4/15]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a825e9871c8b91c64955102577fdabf80">&#9670;&#160;</a></span>TEST() <span class="overload">[4/21]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -232,7 +241,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="ade7e02d6a4e505ad611779ce55ed4201" name="ade7e02d6a4e505ad611779ce55ed4201"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ade7e02d6a4e505ad611779ce55ed4201">&#9670;&#160;</a></span>TEST() <span class="overload">[5/15]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ade7e02d6a4e505ad611779ce55ed4201">&#9670;&#160;</a></span>TEST() <span class="overload">[5/21]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -253,7 +262,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="ab076ce5eb28ba8066f87ef977781270d" name="ab076ce5eb28ba8066f87ef977781270d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab076ce5eb28ba8066f87ef977781270d">&#9670;&#160;</a></span>TEST() <span class="overload">[6/15]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ab076ce5eb28ba8066f87ef977781270d">&#9670;&#160;</a></span>TEST() <span class="overload">[6/21]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -274,7 +283,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="ace85315345238eea790ddcfb3189c526" name="ace85315345238eea790ddcfb3189c526"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ace85315345238eea790ddcfb3189c526">&#9670;&#160;</a></span>TEST() <span class="overload">[7/15]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ace85315345238eea790ddcfb3189c526">&#9670;&#160;</a></span>TEST() <span class="overload">[7/21]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -295,7 +304,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="aa5c788af16a2a37053ab8adb13ce7f5d" name="aa5c788af16a2a37053ab8adb13ce7f5d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa5c788af16a2a37053ab8adb13ce7f5d">&#9670;&#160;</a></span>TEST() <span class="overload">[8/15]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aa5c788af16a2a37053ab8adb13ce7f5d">&#9670;&#160;</a></span>TEST() <span class="overload">[8/21]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -316,7 +325,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="ab5425746732943c08b6239ee98f0cc25" name="ab5425746732943c08b6239ee98f0cc25"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab5425746732943c08b6239ee98f0cc25">&#9670;&#160;</a></span>TEST() <span class="overload">[9/15]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ab5425746732943c08b6239ee98f0cc25">&#9670;&#160;</a></span>TEST() <span class="overload">[9/21]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -337,7 +346,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a783feee7d34b58f5a16943f1a8caf412" name="a783feee7d34b58f5a16943f1a8caf412"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a783feee7d34b58f5a16943f1a8caf412">&#9670;&#160;</a></span>TEST() <span class="overload">[10/15]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a783feee7d34b58f5a16943f1a8caf412">&#9670;&#160;</a></span>TEST() <span class="overload">[10/21]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -358,7 +367,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="add3e23c5c3ced15609aa1954a56e7d4c" name="add3e23c5c3ced15609aa1954a56e7d4c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#add3e23c5c3ced15609aa1954a56e7d4c">&#9670;&#160;</a></span>TEST() <span class="overload">[11/15]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#add3e23c5c3ced15609aa1954a56e7d4c">&#9670;&#160;</a></span>TEST() <span class="overload">[11/21]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -379,7 +388,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a5a597e774896d68527482bb0dd09337b" name="a5a597e774896d68527482bb0dd09337b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5a597e774896d68527482bb0dd09337b">&#9670;&#160;</a></span>TEST() <span class="overload">[12/15]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a5a597e774896d68527482bb0dd09337b">&#9670;&#160;</a></span>TEST() <span class="overload">[12/21]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -400,7 +409,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="ae9264b960ad2b40256788ce39a34fc9c" name="ae9264b960ad2b40256788ce39a34fc9c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae9264b960ad2b40256788ce39a34fc9c">&#9670;&#160;</a></span>TEST() <span class="overload">[13/15]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ae9264b960ad2b40256788ce39a34fc9c">&#9670;&#160;</a></span>TEST() <span class="overload">[13/21]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -421,7 +430,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a2b728ecdc4f1f100b87ac7dc044c827f" name="a2b728ecdc4f1f100b87ac7dc044c827f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2b728ecdc4f1f100b87ac7dc044c827f">&#9670;&#160;</a></span>TEST() <span class="overload">[14/15]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a2b728ecdc4f1f100b87ac7dc044c827f">&#9670;&#160;</a></span>TEST() <span class="overload">[14/21]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -442,7 +451,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a28f4c250ecd6c53175c617b8d323d5bc" name="a28f4c250ecd6c53175c617b8d323d5bc"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a28f4c250ecd6c53175c617b8d323d5bc">&#9670;&#160;</a></span>TEST() <span class="overload">[15/15]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a28f4c250ecd6c53175c617b8d323d5bc">&#9670;&#160;</a></span>TEST() <span class="overload">[15/21]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -456,6 +465,132 @@ Functions</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">TransformGaussToScaledPreservesFractionalResolution</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a9782286f2986e5196786b1cde8309612" name="a9782286f2986e5196786b1cde8309612"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9782286f2986e5196786b1cde8309612">&#9670;&#160;</a></span>TEST() <span class="overload">[16/21]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST </td>
+          <td>(</td>
+          <td class="paramtype">PosSensorMathTest</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">ValidateCalibrationLutPassesValidThreeSensorDipoleSweep</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ad08d02fbaa9db6ea77cff1323b7ad982" name="ad08d02fbaa9db6ea77cff1323b7ad982"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad08d02fbaa9db6ea77cff1323b7ad982">&#9670;&#160;</a></span>TEST() <span class="overload">[17/21]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST </td>
+          <td>(</td>
+          <td class="paramtype">PosSensorMathTest</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">ValidateCalibrationLutRejectsInvalidInputsAndSensorMismatch</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a137dc9683d5fea268d338f5469a131fd" name="a137dc9683d5fea268d338f5469a131fd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a137dc9683d5fea268d338f5469a131fd">&#9670;&#160;</a></span>TEST() <span class="overload">[18/21]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST </td>
+          <td>(</td>
+          <td class="paramtype">PosSensorMathTest</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">ValidateCalibrationLutRejectsReversedMidStrokeOnRawAndSmoothedTables</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a783b4a60849c0905e9108620ff73a610" name="a783b4a60849c0905e9108620ff73a610"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a783b4a60849c0905e9108620ff73a610">&#9670;&#160;</a></span>TEST() <span class="overload">[19/21]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST </td>
+          <td>(</td>
+          <td class="paramtype">PosSensorMathTest</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">ValidateCalibrationLutRejectsStalledStrokeAndExcessiveStickSlipJitter</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a957b0d883cea4c31db7469bd6f78bb12" name="a957b0d883cea4c31db7469bd6f78bb12"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a957b0d883cea4c31db7469bd6f78bb12">&#9670;&#160;</a></span>TEST() <span class="overload">[20/21]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST </td>
+          <td>(</td>
+          <td class="paramtype">PosSensorMathTest</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">ValidateCalibrationLutRejectsTmag5273HardwareRailSaturationBothPolarities</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a895079a1b421c0ef16c70c2f86d225bd" name="a895079a1b421c0ef16c70c2f86d225bd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a895079a1b421c0ef16c70c2f86d225bd">&#9670;&#160;</a></span>TEST() <span class="overload">[21/21]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST </td>
+          <td>(</td>
+          <td class="paramtype">PosSensorMathTest</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">ValidateCalibrationLutRejectsWeakFrozenSaturatedOrSwappedSensors</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">

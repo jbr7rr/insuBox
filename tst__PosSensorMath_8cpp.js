@@ -14,5 +14,11 @@ var tst__PosSensorMath_8cpp =
     [ "TEST", "tst__PosSensorMath_8cpp.html#a5a597e774896d68527482bb0dd09337b", null ],
     [ "TEST", "tst__PosSensorMath_8cpp.html#ae9264b960ad2b40256788ce39a34fc9c", null ],
     [ "TEST", "tst__PosSensorMath_8cpp.html#a2b728ecdc4f1f100b87ac7dc044c827f", null ],
-    [ "TEST", "tst__PosSensorMath_8cpp.html#a28f4c250ecd6c53175c617b8d323d5bc", null ]
+    [ "TEST", "tst__PosSensorMath_8cpp.html#a28f4c250ecd6c53175c617b8d323d5bc", null ],
+    [ "TEST", "tst__PosSensorMath_8cpp.html#a9782286f2986e5196786b1cde8309612", null ],
+    [ "TEST", "tst__PosSensorMath_8cpp.html#ad08d02fbaa9db6ea77cff1323b7ad982", null ],
+    [ "TEST", "tst__PosSensorMath_8cpp.html#a137dc9683d5fea268d338f5469a131fd", null ],
+    [ "TEST", "tst__PosSensorMath_8cpp.html#a783b4a60849c0905e9108620ff73a610", null ],
+    [ "TEST", "tst__PosSensorMath_8cpp.html#a957b0d883cea4c31db7469bd6f78bb12", null ],
+    [ "TEST", "tst__PosSensorMath_8cpp.html#a895079a1b421c0ef16c70c2f86d225bd", null ]
 ];

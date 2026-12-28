@@ -35,6 +35,9 @@ var annotated_dup =
       [ "_Prompt", "classphone_1_1__Prompt.html", "classphone_1_1__Prompt" ],
       [ "Phone", "classphone_1_1Phone.html", "classphone_1_1Phone" ]
     ] ],
+    [ "PosSensorMath", "namespacePosSensorMath.html", [
+      [ "CalibrationSelfTestResult", "structPosSensorMath_1_1CalibrationSelfTestResult.html", "structPosSensorMath_1_1CalibrationSelfTestResult" ]
+    ] ],
     [ "pump", "namespacepump.html", [
       [ "PumpController", "classpump_1_1PumpController.html", "classpump_1_1PumpController" ],
       [ "Pump", "classpump_1_1Pump.html", "classpump_1_1Pump" ],

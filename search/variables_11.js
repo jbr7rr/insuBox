@@ -2,7 +2,7 @@ var searchData=
 [
   ['rated_5fvref_5fduty_5fper_5fmille_0',['RATED_VREF_DUTY_PER_MILLE',['../classDrv8426eDriver.html#a423b659e9719196458694e99b7cd3bf2',1,'Drv8426eDriver']]],
   ['rateuph_1',['rateUph',['../structTempBasalRequest.html#a34d12acf7482aeaf58eafbc5af7d1e0a',1,'TempBasalRequest::rateUph'],['../structBasalSegment.html#a833a1c77a68fd4a48ba4334f9fe48a31',1,'BasalSegment::rateUph'],['../structTempBasalRate.html#a97bba817a5b97d8d7a429f0028d660fb',1,'TempBasalRate::rateUph']]],
-  ['reason_2',['reason',['../structSafetyRejectionEvent.html#a3cbd798f13eed6d67f2dade8008e1f02',1,'SafetyRejectionEvent::reason'],['../structSafetyDecision.html#a79ae80dfa57d0fbcfd0d787cd4caa2a9',1,'SafetyDecision::reason']]],
+  ['reason_2',['reason',['../structPosSensorMath_1_1CalibrationSelfTestResult.html#a1e9c6f66e4759af3bc5366f5c67c2d36',1,'PosSensorMath::CalibrationSelfTestResult::reason'],['../structSafetyRejectionEvent.html#a3cbd798f13eed6d67f2dade8008e1f02',1,'SafetyRejectionEvent::reason'],['../structSafetyDecision.html#a79ae80dfa57d0fbcfd0d787cd4caa2a9',1,'SafetyDecision::reason']]],
   ['reconciledunits_3',['reconciledUnits',['../structReconciliationResult.html#a6496155734b1495effea2b641f77054d',1,'ReconciliationResult']]],
   ['refresh_5fms_4',['REFRESH_MS',['../classhmi__ui_1_1PairPhoneScreen.html#a80ea59c3cee81c146465e193481213ab',1,'hmi_ui::PairPhoneScreen']]],
   ['rejected_5',['rejected',['../structUpdateModeStatusEvent.html#aa4dbe47e251f9437b1c0cbc352b8148f',1,'UpdateModeStatusEvent']]],

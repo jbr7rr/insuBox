@@ -144,6 +144,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a940dca224f9076abcd6220ec925f8d32"><td class="mdescLeft">&#160;</td><td class="mdescRight">Update whether the infusion set / reservoir is primed.  <br /></td></tr>
 <tr class="memitem:a4fa3ef6ca1502a0402a574efe6a59586" id="r_a4fa3ef6ca1502a0402a574efe6a59586"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4fa3ef6ca1502a0402a574efe6a59586">isPrimed</a> () const</td></tr>
 <tr class="memdesc:a4fa3ef6ca1502a0402a574efe6a59586"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether the pump is currently primed.  <br /></td></tr>
+<tr class="memitem:a519ceb519c70849a4594e95ff4d69ffc" id="r_a519ceb519c70849a4594e95ff4d69ffc"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a519ceb519c70849a4594e95ff4d69ffc">setCalibrated</a> (bool calibrated)</td></tr>
+<tr class="memdesc:a519ceb519c70849a4594e95ff4d69ffc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Update whether the Hall position sensor array has passed its calibration self-test.  <br /></td></tr>
+<tr class="memitem:af2e1077d2d31fecb830872615af71d97" id="r_af2e1077d2d31fecb830872615af71d97"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af2e1077d2d31fecb830872615af71d97">isCalibrated</a> () const</td></tr>
+<tr class="memdesc:af2e1077d2d31fecb830872615af71d97"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether the pump has a validated Hall sensor calibration LUT.  <br /></td></tr>
 <tr class="memitem:a4fecd3bc57a62bcf59ce7f092e0cf100" id="r_a4fecd3bc57a62bcf59ce7f092e0cf100"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4fecd3bc57a62bcf59ce7f092e0cf100">setUsbConnected</a> (bool connected)</td></tr>
 <tr class="memdesc:a4fecd3bc57a62bcf59ce7f092e0cf100"><td class="mdescLeft">&#160;</td><td class="mdescRight">Update the USB-C wear-interlock connection state.  <br /></td></tr>
 <tr class="memitem:a991b7dcf01e90800c725f90e90b35f6b" id="r_a991b7dcf01e90800c725f90e90b35f6b"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a991b7dcf01e90800c725f90e90b35f6b">isUsbConnected</a> () const</td></tr>
@@ -207,6 +211,7 @@ Private Attributes</h2></td></tr>
 <tr class="memitem:a61f687bc06c50526e001f6e6ce174592" id="r_a61f687bc06c50526e001f6e6ce174592"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a61f687bc06c50526e001f6e6ce174592">mReservoirLevelKnown</a> {false}</td></tr>
 <tr class="memitem:a59bef1c2154fc80b3ed97fe0c19e40be" id="r_a59bef1c2154fc80b3ed97fe0c19e40be"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a59bef1c2154fc80b3ed97fe0c19e40be">mReservoirLevelUnits</a> {0.0f}</td></tr>
 <tr class="memitem:a25742c6c663e8c3a31f041664f11ea14" id="r_a25742c6c663e8c3a31f041664f11ea14"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a25742c6c663e8c3a31f041664f11ea14">mPrimed</a> {false}</td></tr>
+<tr class="memitem:a63c53f61ce134fd586fc4f94bddea7ab" id="r_a63c53f61ce134fd586fc4f94bddea7ab"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a63c53f61ce134fd586fc4f94bddea7ab">mCalibrated</a> {false}</td></tr>
 <tr class="memitem:ae40169851ed99891a7c526385c8454af" id="r_ae40169851ed99891a7c526385c8454af"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae40169851ed99891a7c526385c8454af">mUsbConnected</a> {false}</td></tr>
 <tr class="memitem:a097b15b59c740df8967462b313ee4ab1" id="r_a097b15b59c740df8967462b313ee4ab1"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a097b15b59c740df8967462b313ee4ab1">mClockJumpLatched</a> {false}</td></tr>
 <tr class="memitem:a92effb9130dbdd153ed3c2821c8f05f2" id="r_a92effb9130dbdd153ed3c2821c8f05f2"><td class="memItemLeft" align="right" valign="top">time_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a92effb9130dbdd153ed3c2821c8f05f2">mMinValidTimestamp</a> {0}</td></tr>
@@ -307,17 +312,21 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classSafetySupervisor_a6281ff59e8abbf70c2c74eec2166c28f_icgraph.png" border="0" usemap="#aclassSafetySupervisor_a6281ff59e8abbf70c2c74eec2166c28f_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassSafetySupervisor_a6281ff59e8abbf70c2c74eec2166c28f_icgraph" id="aclassSafetySupervisor_a6281ff59e8abbf70c2c74eec2166c28f_icgraph">
-<area shape="rect" title=" " alt="" coords="652,75,867,119"/>
-<area shape="rect" href="classSafetySupervisor.html#a97b0887ad9726d8ffec51a10393459cd" title=" " alt="" coords="367,40,604,85"/>
-<area shape="poly" title=" " alt="" coords="634,82,605,80,605,75,639,81"/>
-<area shape="rect" href="classSafetySupervisor.html#a73e7da41735ad017882a415f1b975972" title="Evaluate whether a temporary basal rate request is safe to start." alt="" coords="387,109,584,154"/>
-<area shape="poly" title=" " alt="" coords="639,112,585,122,584,117,634,113"/>
-<area shape="rect" href="classSafetySupervisor.html#a318615cdfbc5b7e0a0f468b726276c4a" title="Evaluate whether a scheduled basal micro&#45;bolus is safe to execute." alt="" coords="122,5,319,50"/>
-<area shape="poly" title=" " alt="" coords="349,45,320,43,319,38,354,44"/>
-<area shape="rect" href="classSafetySupervisor.html#a876a8edd8c133de4075505bd0d20261a" title="Evaluate whether a user or AID bolus request is safe to execute." alt="" coords="122,75,319,119"/>
-<area shape="poly" title=" " alt="" coords="349,80,320,87,319,81,354,79"/>
-<area shape="rect" href="tst__SafetySupervisor_8cpp.html#a09bdfc006ed63565ecd873b10673e2dd" title=" " alt="" coords="5,83,74,111"/>
+<area shape="rect" title=" " alt="" coords="652,100,867,145"/>
+<area shape="rect" href="classSafetySupervisor.html#a97b0887ad9726d8ffec51a10393459cd" title=" " alt="" coords="367,65,604,110"/>
+<area shape="poly" title=" " alt="" coords="634,107,605,105,605,100,639,107"/>
+<area shape="rect" href="classSafetySupervisor.html#a73e7da41735ad017882a415f1b975972" title="Evaluate whether a temporary basal rate request is safe to start." alt="" coords="387,135,584,179"/>
+<area shape="poly" title=" " alt="" coords="639,138,585,147,584,142,634,138"/>
+<area shape="rect" href="classSafetySupervisor.html#a318615cdfbc5b7e0a0f468b726276c4a" title="Evaluate whether a scheduled basal micro&#45;bolus is safe to execute." alt="" coords="122,75,319,119"/>
+<area shape="poly" title=" " alt="" coords="349,93,320,96,319,91,354,92"/>
+<area shape="rect" href="classSafetySupervisor.html#a876a8edd8c133de4075505bd0d20261a" title="Evaluate whether a user or AID bolus request is safe to execute." alt="" coords="122,5,319,50"/>
+<area shape="poly" title=" " alt="" coords="367,62,319,53,319,47,372,61"/>
+<area shape="rect" href="tst__SafetySupervisor_8cpp.html#ae2ae3f3c2d4f44778d5041162eef3b27" title=" " alt="" coords="5,83,74,111"/>
 <area shape="poly" title=" " alt="" coords="104,98,75,100,74,94,108,96"/>
+<area shape="poly" title=" " alt="" coords="136,57,123,65,75,85,72,80,121,60,141,54"/>
+<area shape="rect" href="tst__SafetySupervisor_8cpp.html#a09bdfc006ed63565ecd873b10673e2dd" title=" " alt="" coords="5,14,74,42"/>
+<area shape="poly" title=" " alt="" coords="104,29,75,30,73,25,108,26"/>
+<area shape="poly" title=" " alt="" coords="369,159,250,155,185,147,121,134,68,114,68,109,122,129,186,141,250,150,374,158"/>
 </map>
 </div>
 
@@ -359,6 +368,9 @@ Here is the caller graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="349,45,320,43,319,38,354,45"/>
 <area shape="rect" href="classSafetySupervisor.html#a876a8edd8c133de4075505bd0d20261a" title="Evaluate whether a user or AID bolus request is safe to execute." alt="" coords="122,75,319,119"/>
 <area shape="poly" title=" " alt="" coords="354,80,320,87,319,81,349,80"/>
+<area shape="rect" href="tst__SafetySupervisor_8cpp.html#ae2ae3f3c2d4f44778d5041162eef3b27" title=" " alt="" coords="5,23,74,51"/>
+<area shape="poly" title=" " alt="" coords="104,35,75,38,73,33,108,32"/>
+<area shape="poly" title=" " alt="" coords="135,71,74,51,74,46,139,68"/>
 <area shape="rect" href="tst__SafetySupervisor_8cpp.html#a09bdfc006ed63565ecd873b10673e2dd" title=" " alt="" coords="5,83,74,111"/>
 <area shape="poly" title=" " alt="" coords="103,98,75,100,74,94,108,96"/>
 </map>
@@ -402,6 +414,9 @@ Here is the caller graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="349,44,320,43,320,38,354,44"/>
 <area shape="rect" href="classSafetySupervisor.html#a876a8edd8c133de4075505bd0d20261a" title="Evaluate whether a user or AID bolus request is safe to execute." alt="" coords="122,75,319,119"/>
 <area shape="poly" title=" " alt="" coords="354,80,320,87,319,82,349,81"/>
+<area shape="rect" href="tst__SafetySupervisor_8cpp.html#ae2ae3f3c2d4f44778d5041162eef3b27" title=" " alt="" coords="5,23,74,51"/>
+<area shape="poly" title=" " alt="" coords="104,35,75,38,73,33,108,32"/>
+<area shape="poly" title=" " alt="" coords="135,71,74,51,74,46,139,68"/>
 <area shape="rect" href="tst__SafetySupervisor_8cpp.html#a09bdfc006ed63565ecd873b10673e2dd" title=" " alt="" coords="5,83,74,111"/>
 <area shape="poly" title=" " alt="" coords="103,98,75,100,74,94,108,96"/>
 </map>
@@ -472,6 +487,16 @@ Here is the caller graph for this function:</div>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd><span class="tt"><a class="el" href="structSafetyDecision.html">SafetyDecision</a></span> allowing or rejecting delivery. </dd></dl>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classSafetySupervisor_a318615cdfbc5b7e0a0f468b726276c4a_icgraph.png" border="0" usemap="#aclassSafetySupervisor_a318615cdfbc5b7e0a0f468b726276c4a_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassSafetySupervisor_a318615cdfbc5b7e0a0f468b726276c4a_icgraph" id="aclassSafetySupervisor_a318615cdfbc5b7e0a0f468b726276c4a_icgraph">
+<area shape="rect" title="Evaluate whether a scheduled basal micro&#45;bolus is safe to execute." alt="" coords="122,5,319,50"/>
+<area shape="rect" href="tst__SafetySupervisor_8cpp.html#ae2ae3f3c2d4f44778d5041162eef3b27" title=" " alt="" coords="5,14,74,42"/>
+<area shape="poly" title=" " alt="" coords="103,28,75,30,74,25,108,27"/>
+</map>
+</div>
 
 </div>
 </div>
@@ -534,9 +559,11 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classSafetySupervisor_a876a8edd8c133de4075505bd0d20261a_icgraph.png" border="0" usemap="#aclassSafetySupervisor_a876a8edd8c133de4075505bd0d20261a_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassSafetySupervisor_a876a8edd8c133de4075505bd0d20261a_icgraph" id="aclassSafetySupervisor_a876a8edd8c133de4075505bd0d20261a_icgraph">
-<area shape="rect" title="Evaluate whether a user or AID bolus request is safe to execute." alt="" coords="122,5,319,50"/>
-<area shape="rect" href="tst__SafetySupervisor_8cpp.html#a09bdfc006ed63565ecd873b10673e2dd" title=" " alt="" coords="5,14,74,42"/>
-<area shape="poly" title=" " alt="" coords="103,28,75,30,74,25,108,27"/>
+<area shape="rect" title="Evaluate whether a user or AID bolus request is safe to execute." alt="" coords="122,24,319,68"/>
+<area shape="rect" href="tst__SafetySupervisor_8cpp.html#a09bdfc006ed63565ecd873b10673e2dd" title=" " alt="" coords="5,5,74,33"/>
+<area shape="poly" title=" " alt="" coords="104,30,75,27,74,22,109,28"/>
+<area shape="rect" href="tst__SafetySupervisor_8cpp.html#ae2ae3f3c2d4f44778d5041162eef3b27" title=" " alt="" coords="5,57,74,85"/>
+<area shape="poly" title=" " alt="" coords="103,63,75,69,74,64,108,61"/>
 </map>
 </div>
 
@@ -559,6 +586,16 @@ Here is the caller graph for this function:</div>
 
 <p>Evaluate whether a prime command is permitted in the current state. </p>
 <dl class="section return"><dt>Returns</dt><dd><span class="tt"><a class="el" href="structSafetyDecision.html">SafetyDecision</a></span> allowing or rejecting the prime command. </dd></dl>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classSafetySupervisor_add1ff57f92686357bdf869a6d17dab5a_icgraph.png" border="0" usemap="#aclassSafetySupervisor_add1ff57f92686357bdf869a6d17dab5a_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassSafetySupervisor_add1ff57f92686357bdf869a6d17dab5a_icgraph" id="aclassSafetySupervisor_add1ff57f92686357bdf869a6d17dab5a_icgraph">
+<area shape="rect" title="Evaluate whether a prime command is permitted in the current state." alt="" coords="122,5,319,50"/>
+<area shape="rect" href="tst__SafetySupervisor_8cpp.html#ae2ae3f3c2d4f44778d5041162eef3b27" title=" " alt="" coords="5,14,74,42"/>
+<area shape="poly" title=" " alt="" coords="103,28,75,30,74,25,108,27"/>
+</map>
+</div>
 
 </div>
 </div>
@@ -579,6 +616,16 @@ Here is the caller graph for this function:</div>
 
 <p>Evaluate whether a plunger retract command is permitted in the current state. </p>
 <dl class="section return"><dt>Returns</dt><dd><span class="tt"><a class="el" href="structSafetyDecision.html">SafetyDecision</a></span> allowing or rejecting the retract command. </dd></dl>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classSafetySupervisor_ac026dd111071dc32575c51c334b243a1_icgraph.png" border="0" usemap="#aclassSafetySupervisor_ac026dd111071dc32575c51c334b243a1_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassSafetySupervisor_ac026dd111071dc32575c51c334b243a1_icgraph" id="aclassSafetySupervisor_ac026dd111071dc32575c51c334b243a1_icgraph">
+<area shape="rect" title="Evaluate whether a plunger retract command is permitted in the current state." alt="" coords="122,5,319,50"/>
+<area shape="rect" href="tst__SafetySupervisor_8cpp.html#ae2ae3f3c2d4f44778d5041162eef3b27" title=" " alt="" coords="5,14,74,42"/>
+<area shape="poly" title=" " alt="" coords="103,28,75,30,74,25,108,27"/>
+</map>
+</div>
 
 </div>
 </div>
@@ -599,6 +646,16 @@ Here is the caller graph for this function:</div>
 
 <p>Evaluate whether a stop command is permitted (always allowed as a safety-critical abort). </p>
 <dl class="section return"><dt>Returns</dt><dd><span class="tt"><a class="el" href="structSafetyDecision.html">SafetyDecision</a></span> allowing the stop command. </dd></dl>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classSafetySupervisor_a77e33e7049b0c6dc632fe1dbe874b4c1_icgraph.png" border="0" usemap="#aclassSafetySupervisor_a77e33e7049b0c6dc632fe1dbe874b4c1_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassSafetySupervisor_a77e33e7049b0c6dc632fe1dbe874b4c1_icgraph" id="aclassSafetySupervisor_a77e33e7049b0c6dc632fe1dbe874b4c1_icgraph">
+<area shape="rect" title="Evaluate whether a stop command is permitted (always allowed as a safety&#45;critical abort)." alt="" coords="122,5,348,33"/>
+<area shape="rect" href="tst__SafetySupervisor_8cpp.html#ae2ae3f3c2d4f44778d5041162eef3b27" title=" " alt="" coords="5,5,74,33"/>
+<area shape="poly" title=" " alt="" coords="104,20,74,22,74,17,109,19"/>
+</map>
+</div>
 
 </div>
 </div>
@@ -636,6 +693,16 @@ Here is the caller graph for this function:</div>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd><span class="tt"><a class="el" href="structSafetyDecision.html">SafetyDecision</a></span> allowing or rejecting the TBR request. </dd></dl>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classSafetySupervisor_a73e7da41735ad017882a415f1b975972_icgraph.png" border="0" usemap="#aclassSafetySupervisor_a73e7da41735ad017882a415f1b975972_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassSafetySupervisor_a73e7da41735ad017882a415f1b975972_icgraph" id="aclassSafetySupervisor_a73e7da41735ad017882a415f1b975972_icgraph">
+<area shape="rect" title="Evaluate whether a temporary basal rate request is safe to start." alt="" coords="122,5,319,50"/>
+<area shape="rect" href="tst__SafetySupervisor_8cpp.html#ae2ae3f3c2d4f44778d5041162eef3b27" title=" " alt="" coords="5,14,74,42"/>
+<area shape="poly" title=" " alt="" coords="103,28,75,30,74,25,108,27"/>
+</map>
+</div>
 
 </div>
 </div>
@@ -787,23 +854,29 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classSafetySupervisor_af4a168e8313a136e1484c8d419ea0035_icgraph.png" border="0" usemap="#aclassSafetySupervisor_af4a168e8313a136e1484c8d419ea0035_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassSafetySupervisor_af4a168e8313a136e1484c8d419ea0035_icgraph" id="aclassSafetySupervisor_af4a168e8313a136e1484c8d419ea0035_icgraph">
-<area shape="rect" title="Check whether a specific fault lockout flag is latched." alt="" coords="892,152,1086,180"/>
-<area shape="rect" href="classSafetySupervisor.html#a91f522b1cad6c6ad7a9904dc841d4aed" title=" " alt="" coords="652,144,844,189"/>
-<area shape="poly" title=" " alt="" coords="874,167,845,169,844,164,879,166"/>
-<area shape="rect" href="classSafetySupervisor.html#a97b0887ad9726d8ffec51a10393459cd" title=" " alt="" coords="367,40,604,85"/>
-<area shape="poly" title=" " alt="" coords="688,137,603,99,571,88,571,83,605,95,694,137"/>
-<area shape="rect" href="classSafetySupervisor.html#add1ff57f92686357bdf869a6d17dab5a" title="Evaluate whether a prime command is permitted in the current state." alt="" coords="387,109,584,154"/>
-<area shape="poly" title=" " alt="" coords="634,152,585,147,585,142,639,151"/>
-<area shape="rect" href="classSafetySupervisor.html#ac026dd111071dc32575c51c334b243a1" title="Evaluate whether a plunger retract command is permitted in the current state." alt="" coords="387,179,584,223"/>
-<area shape="poly" title=" " alt="" coords="634,181,585,191,584,185,639,181"/>
-<area shape="rect" href="classSafetySupervisor.html#a73e7da41735ad017882a415f1b975972" title="Evaluate whether a temporary basal rate request is safe to start." alt="" coords="387,248,584,293"/>
-<area shape="poly" title=" " alt="" coords="694,195,605,238,571,250,570,245,603,233,689,197"/>
-<area shape="rect" href="classSafetySupervisor.html#a318615cdfbc5b7e0a0f468b726276c4a" title="Evaluate whether a scheduled basal micro&#45;bolus is safe to execute." alt="" coords="122,5,319,50"/>
-<area shape="poly" title=" " alt="" coords="349,46,320,43,319,38,354,44"/>
-<area shape="rect" href="classSafetySupervisor.html#a876a8edd8c133de4075505bd0d20261a" title="Evaluate whether a user or AID bolus request is safe to execute." alt="" coords="122,75,319,119"/>
-<area shape="poly" title=" " alt="" coords="349,81,320,87,319,82,354,79"/>
-<area shape="rect" href="tst__SafetySupervisor_8cpp.html#a09bdfc006ed63565ecd873b10673e2dd" title=" " alt="" coords="5,83,74,111"/>
-<area shape="poly" title=" " alt="" coords="104,99,76,99,73,95,108,95"/>
+<area shape="rect" title="Check whether a specific fault lockout flag is latched." alt="" coords="892,178,1086,206"/>
+<area shape="rect" href="classSafetySupervisor.html#a91f522b1cad6c6ad7a9904dc841d4aed" title=" " alt="" coords="652,169,844,214"/>
+<area shape="poly" title=" " alt="" coords="874,192,845,194,844,189,879,191"/>
+<area shape="rect" href="classSafetySupervisor.html#a97b0887ad9726d8ffec51a10393459cd" title=" " alt="" coords="367,75,604,119"/>
+<area shape="poly" title=" " alt="" coords="667,164,549,123,550,117,672,163"/>
+<area shape="rect" href="classSafetySupervisor.html#add1ff57f92686357bdf869a6d17dab5a" title="Evaluate whether a prime command is permitted in the current state." alt="" coords="122,144,319,189"/>
+<area shape="poly" title=" " alt="" coords="635,188,319,174,319,168,639,185"/>
+<area shape="rect" href="classSafetySupervisor.html#ac026dd111071dc32575c51c334b243a1" title="Evaluate whether a plunger retract command is permitted in the current state." alt="" coords="387,199,584,243"/>
+<area shape="poly" title=" " alt="" coords="634,204,585,213,584,207,639,204"/>
+<area shape="rect" href="classSafetySupervisor.html#a73e7da41735ad017882a415f1b975972" title="Evaluate whether a temporary basal rate request is safe to start." alt="" coords="387,268,584,313"/>
+<area shape="poly" title=" " alt="" coords="689,220,605,258,570,270,569,265,603,253,684,222"/>
+<area shape="rect" href="classSafetySupervisor.html#a318615cdfbc5b7e0a0f468b726276c4a" title="Evaluate whether a scheduled basal micro&#45;bolus is safe to execute." alt="" coords="122,75,319,119"/>
+<area shape="poly" title=" " alt="" coords="349,98,320,100,319,94,354,96"/>
+<area shape="rect" href="classSafetySupervisor.html#a876a8edd8c133de4075505bd0d20261a" title="Evaluate whether a user or AID bolus request is safe to execute." alt="" coords="122,5,319,50"/>
+<area shape="poly" title=" " alt="" coords="380,71,309,53,308,48,385,69"/>
+<area shape="rect" href="tst__SafetySupervisor_8cpp.html#ae2ae3f3c2d4f44778d5041162eef3b27" title=" " alt="" coords="5,152,74,180"/>
+<area shape="poly" title=" " alt="" coords="137,127,123,134,75,154,72,150,121,129,141,123"/>
+<area shape="poly" title=" " alt="" coords="126,60,123,64,99,86,79,110,51,153,46,151,75,107,96,82,120,60,130,56"/>
+<area shape="rect" href="tst__SafetySupervisor_8cpp.html#a09bdfc006ed63565ecd873b10673e2dd" title=" " alt="" coords="5,14,74,42"/>
+<area shape="poly" title=" " alt="" coords="104,29,76,30,73,25,108,26"/>
+<area shape="poly" title=" " alt="" coords="104,168,75,169,73,164,108,165"/>
+<area shape="poly" title=" " alt="" coords="369,226,250,223,185,215,121,204,68,183,68,178,122,198,186,210,250,217,374,224"/>
+<area shape="poly" title=" " alt="" coords="369,286,312,281,248,270,183,254,121,231,82,208,55,183,55,178,86,204,123,227,185,249,249,265,313,276,374,285"/>
 </map>
 </div>
 
@@ -834,6 +907,44 @@ Here is the caller graph for this function:</div>
 
 <p>Check whether the supervisor has observed a plausible wall-clock timestamp since boot. </p>
 <dl class="section return"><dt>Returns</dt><dd>True if a valid clock reference has been established, false otherwise. </dd></dl>
+
+</div>
+</div>
+<a id="af2e1077d2d31fecb830872615af71d97" name="af2e1077d2d31fecb830872615af71d97"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af2e1077d2d31fecb830872615af71d97">&#9670;&#160;</a></span>isCalibrated()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool SafetySupervisor::isCalibrated </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Check whether the pump has a validated Hall sensor calibration LUT. </p>
+<dl class="section return"><dt>Returns</dt><dd>True if calibrated, false otherwise. </dd></dl>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classSafetySupervisor_af2e1077d2d31fecb830872615af71d97_icgraph.png" border="0" usemap="#aclassSafetySupervisor_af2e1077d2d31fecb830872615af71d97_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassSafetySupervisor_af2e1077d2d31fecb830872615af71d97_icgraph" id="aclassSafetySupervisor_af2e1077d2d31fecb830872615af71d97_icgraph">
+<area shape="rect" title="Check whether the pump has a validated Hall sensor calibration LUT." alt="" coords="122,5,340,33"/>
+<area shape="rect" href="tst__SafetySupervisor_8cpp.html#ae2ae3f3c2d4f44778d5041162eef3b27" title=" " alt="" coords="5,5,74,33"/>
+<area shape="poly" title=" " alt="" coords="104,20,74,22,74,17,109,19"/>
+</map>
+</div>
 
 </div>
 </div>
@@ -895,17 +1006,21 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classSafetySupervisor_a9c9bd936dd799f33c9b2e068d07066d1_icgraph.png" border="0" usemap="#aclassSafetySupervisor_a9c9bd936dd799f33c9b2e068d07066d1_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassSafetySupervisor_a9c9bd936dd799f33c9b2e068d07066d1_icgraph" id="aclassSafetySupervisor_a9c9bd936dd799f33c9b2e068d07066d1_icgraph">
-<area shape="rect" title="Check whether any fault lockout is currently active." alt="" coords="652,83,851,111"/>
-<area shape="rect" href="classSafetySupervisor.html#a97b0887ad9726d8ffec51a10393459cd" title=" " alt="" coords="367,40,604,85"/>
-<area shape="poly" title=" " alt="" coords="634,82,605,81,605,75,640,82"/>
-<area shape="rect" href="classSafetySupervisor.html#a73e7da41735ad017882a415f1b975972" title="Evaluate whether a temporary basal rate request is safe to start." alt="" coords="387,109,584,154"/>
-<area shape="poly" title=" " alt="" coords="639,112,585,121,585,116,634,112"/>
-<area shape="rect" href="classSafetySupervisor.html#a318615cdfbc5b7e0a0f468b726276c4a" title="Evaluate whether a scheduled basal micro&#45;bolus is safe to execute." alt="" coords="122,5,319,50"/>
-<area shape="poly" title=" " alt="" coords="349,45,320,43,319,38,354,44"/>
-<area shape="rect" href="classSafetySupervisor.html#a876a8edd8c133de4075505bd0d20261a" title="Evaluate whether a user or AID bolus request is safe to execute." alt="" coords="122,75,319,119"/>
-<area shape="poly" title=" " alt="" coords="349,80,320,87,319,81,354,79"/>
-<area shape="rect" href="tst__SafetySupervisor_8cpp.html#a09bdfc006ed63565ecd873b10673e2dd" title=" " alt="" coords="5,83,74,111"/>
+<area shape="rect" title="Check whether any fault lockout is currently active." alt="" coords="652,108,851,136"/>
+<area shape="rect" href="classSafetySupervisor.html#a97b0887ad9726d8ffec51a10393459cd" title=" " alt="" coords="367,65,604,110"/>
+<area shape="poly" title=" " alt="" coords="634,107,605,106,605,101,640,107"/>
+<area shape="rect" href="classSafetySupervisor.html#a73e7da41735ad017882a415f1b975972" title="Evaluate whether a temporary basal rate request is safe to start." alt="" coords="387,135,584,179"/>
+<area shape="poly" title=" " alt="" coords="639,137,585,147,585,141,634,138"/>
+<area shape="rect" href="classSafetySupervisor.html#a318615cdfbc5b7e0a0f468b726276c4a" title="Evaluate whether a scheduled basal micro&#45;bolus is safe to execute." alt="" coords="122,75,319,119"/>
+<area shape="poly" title=" " alt="" coords="349,93,320,96,319,91,354,92"/>
+<area shape="rect" href="classSafetySupervisor.html#a876a8edd8c133de4075505bd0d20261a" title="Evaluate whether a user or AID bolus request is safe to execute." alt="" coords="122,5,319,50"/>
+<area shape="poly" title=" " alt="" coords="367,62,319,53,319,47,372,61"/>
+<area shape="rect" href="tst__SafetySupervisor_8cpp.html#ae2ae3f3c2d4f44778d5041162eef3b27" title=" " alt="" coords="5,83,74,111"/>
 <area shape="poly" title=" " alt="" coords="104,98,75,100,74,94,108,96"/>
+<area shape="poly" title=" " alt="" coords="136,57,123,65,75,85,72,80,121,60,141,54"/>
+<area shape="rect" href="tst__SafetySupervisor_8cpp.html#a09bdfc006ed63565ecd873b10673e2dd" title=" " alt="" coords="5,14,74,42"/>
+<area shape="poly" title=" " alt="" coords="104,29,75,30,73,25,108,26"/>
+<area shape="poly" title=" " alt="" coords="369,159,250,155,185,147,121,134,68,114,68,109,122,129,186,141,250,150,374,158"/>
 </map>
 </div>
 
@@ -1125,21 +1240,27 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classSafetySupervisor_a91f522b1cad6c6ad7a9904dc841d4aed_icgraph.png" border="0" usemap="#aclassSafetySupervisor_a91f522b1cad6c6ad7a9904dc841d4aed_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassSafetySupervisor_a91f522b1cad6c6ad7a9904dc841d4aed_icgraph" id="aclassSafetySupervisor_a91f522b1cad6c6ad7a9904dc841d4aed_icgraph">
-<area shape="rect" title=" " alt="" coords="652,144,844,189"/>
-<area shape="rect" href="classSafetySupervisor.html#a97b0887ad9726d8ffec51a10393459cd" title=" " alt="" coords="367,40,604,85"/>
-<area shape="poly" title=" " alt="" coords="688,137,603,99,571,88,571,83,605,95,694,137"/>
-<area shape="rect" href="classSafetySupervisor.html#add1ff57f92686357bdf869a6d17dab5a" title="Evaluate whether a prime command is permitted in the current state." alt="" coords="387,109,584,154"/>
-<area shape="poly" title=" " alt="" coords="634,152,585,147,585,142,639,151"/>
-<area shape="rect" href="classSafetySupervisor.html#ac026dd111071dc32575c51c334b243a1" title="Evaluate whether a plunger retract command is permitted in the current state." alt="" coords="387,179,584,223"/>
-<area shape="poly" title=" " alt="" coords="634,181,585,191,584,185,639,181"/>
-<area shape="rect" href="classSafetySupervisor.html#a73e7da41735ad017882a415f1b975972" title="Evaluate whether a temporary basal rate request is safe to start." alt="" coords="387,248,584,293"/>
-<area shape="poly" title=" " alt="" coords="694,195,605,238,571,250,570,245,603,233,689,197"/>
-<area shape="rect" href="classSafetySupervisor.html#a318615cdfbc5b7e0a0f468b726276c4a" title="Evaluate whether a scheduled basal micro&#45;bolus is safe to execute." alt="" coords="122,5,319,50"/>
-<area shape="poly" title=" " alt="" coords="349,46,320,43,319,38,354,44"/>
-<area shape="rect" href="classSafetySupervisor.html#a876a8edd8c133de4075505bd0d20261a" title="Evaluate whether a user or AID bolus request is safe to execute." alt="" coords="122,75,319,119"/>
-<area shape="poly" title=" " alt="" coords="349,81,320,87,319,82,354,79"/>
-<area shape="rect" href="tst__SafetySupervisor_8cpp.html#a09bdfc006ed63565ecd873b10673e2dd" title=" " alt="" coords="5,83,74,111"/>
-<area shape="poly" title=" " alt="" coords="104,99,76,99,73,95,108,95"/>
+<area shape="rect" title=" " alt="" coords="652,169,844,214"/>
+<area shape="rect" href="classSafetySupervisor.html#a97b0887ad9726d8ffec51a10393459cd" title=" " alt="" coords="367,75,604,119"/>
+<area shape="poly" title=" " alt="" coords="667,164,549,123,550,117,672,163"/>
+<area shape="rect" href="classSafetySupervisor.html#add1ff57f92686357bdf869a6d17dab5a" title="Evaluate whether a prime command is permitted in the current state." alt="" coords="122,144,319,189"/>
+<area shape="poly" title=" " alt="" coords="635,188,319,174,319,168,639,185"/>
+<area shape="rect" href="classSafetySupervisor.html#ac026dd111071dc32575c51c334b243a1" title="Evaluate whether a plunger retract command is permitted in the current state." alt="" coords="387,199,584,243"/>
+<area shape="poly" title=" " alt="" coords="634,204,585,213,584,207,639,204"/>
+<area shape="rect" href="classSafetySupervisor.html#a73e7da41735ad017882a415f1b975972" title="Evaluate whether a temporary basal rate request is safe to start." alt="" coords="387,268,584,313"/>
+<area shape="poly" title=" " alt="" coords="689,220,605,258,570,270,569,265,603,253,684,222"/>
+<area shape="rect" href="classSafetySupervisor.html#a318615cdfbc5b7e0a0f468b726276c4a" title="Evaluate whether a scheduled basal micro&#45;bolus is safe to execute." alt="" coords="122,75,319,119"/>
+<area shape="poly" title=" " alt="" coords="349,98,320,100,319,94,354,96"/>
+<area shape="rect" href="classSafetySupervisor.html#a876a8edd8c133de4075505bd0d20261a" title="Evaluate whether a user or AID bolus request is safe to execute." alt="" coords="122,5,319,50"/>
+<area shape="poly" title=" " alt="" coords="380,71,309,53,308,48,385,69"/>
+<area shape="rect" href="tst__SafetySupervisor_8cpp.html#ae2ae3f3c2d4f44778d5041162eef3b27" title=" " alt="" coords="5,152,74,180"/>
+<area shape="poly" title=" " alt="" coords="137,127,123,134,75,154,72,150,121,129,141,123"/>
+<area shape="poly" title=" " alt="" coords="126,60,123,64,99,86,79,110,51,153,46,151,75,107,96,82,120,60,130,56"/>
+<area shape="rect" href="tst__SafetySupervisor_8cpp.html#a09bdfc006ed63565ecd873b10673e2dd" title=" " alt="" coords="5,14,74,42"/>
+<area shape="poly" title=" " alt="" coords="104,29,76,30,73,25,108,26"/>
+<area shape="poly" title=" " alt="" coords="104,168,75,169,73,164,108,165"/>
+<area shape="poly" title=" " alt="" coords="369,226,250,223,185,215,121,204,68,183,68,178,122,198,186,210,250,217,374,224"/>
+<area shape="poly" title=" " alt="" coords="369,286,312,281,248,270,183,254,121,231,82,208,55,183,55,178,86,204,123,227,185,249,249,265,313,276,374,285"/>
 </map>
 </div>
 
@@ -1192,6 +1313,43 @@ Here is the caller graph for this function:</div>
   </table>
   </dd>
 </dl>
+
+</div>
+</div>
+<a id="a519ceb519c70849a4594e95ff4d69ffc" name="a519ceb519c70849a4594e95ff4d69ffc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a519ceb519c70849a4594e95ff4d69ffc">&#9670;&#160;</a></span>setCalibrated()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void SafetySupervisor::setCalibrated </td>
+          <td>(</td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>calibrated</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Update whether the Hall position sensor array has passed its calibration self-test. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">calibrated</td><td>True if a validated calibration LUT is active, false otherwise. </td></tr>
+  </table>
+  </dd>
+</dl>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classSafetySupervisor_a519ceb519c70849a4594e95ff4d69ffc_icgraph.png" border="0" usemap="#aclassSafetySupervisor_a519ceb519c70849a4594e95ff4d69ffc_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassSafetySupervisor_a519ceb519c70849a4594e95ff4d69ffc_icgraph" id="aclassSafetySupervisor_a519ceb519c70849a4594e95ff4d69ffc_icgraph">
+<area shape="rect" title="Update whether the Hall position sensor array has passed its calibration self&#45;test." alt="" coords="122,32,349,60"/>
+<area shape="rect" href="tst__SafetySupervisor_8cpp.html#a09bdfc006ed63565ecd873b10673e2dd" title=" " alt="" coords="5,5,74,33"/>
+<area shape="poly" title=" " alt="" coords="112,31,74,26,74,21,117,28"/>
+<area shape="rect" href="tst__SafetySupervisor_8cpp.html#ae2ae3f3c2d4f44778d5041162eef3b27" title=" " alt="" coords="5,57,74,85"/>
+<area shape="poly" title=" " alt="" coords="106,63,74,69,74,64,111,62"/>
+</map>
+</div>
 
 </div>
 </div>
@@ -1273,9 +1431,11 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classSafetySupervisor_a940dca224f9076abcd6220ec925f8d32_icgraph.png" border="0" usemap="#aclassSafetySupervisor_a940dca224f9076abcd6220ec925f8d32_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassSafetySupervisor_a940dca224f9076abcd6220ec925f8d32_icgraph" id="aclassSafetySupervisor_a940dca224f9076abcd6220ec925f8d32_icgraph">
-<area shape="rect" title="Update whether the infusion set / reservoir is primed." alt="" coords="122,5,328,33"/>
+<area shape="rect" title="Update whether the infusion set / reservoir is primed." alt="" coords="122,32,328,60"/>
 <area shape="rect" href="tst__SafetySupervisor_8cpp.html#a09bdfc006ed63565ecd873b10673e2dd" title=" " alt="" coords="5,5,74,33"/>
-<area shape="poly" title=" " alt="" coords="104,20,74,22,74,17,109,19"/>
+<area shape="poly" title=" " alt="" coords="107,30,75,27,74,21,112,28"/>
+<area shape="rect" href="tst__SafetySupervisor_8cpp.html#ae2ae3f3c2d4f44778d5041162eef3b27" title=" " alt="" coords="5,57,74,85"/>
+<area shape="poly" title=" " alt="" coords="104,63,74,69,74,64,109,61"/>
 </map>
 </div>
 
@@ -1319,9 +1479,11 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classSafetySupervisor_ac000511a54261f29503a72f3b1474106_icgraph.png" border="0" usemap="#aclassSafetySupervisor_ac000511a54261f29503a72f3b1474106_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassSafetySupervisor_ac000511a54261f29503a72f3b1474106_icgraph" id="aclassSafetySupervisor_ac000511a54261f29503a72f3b1474106_icgraph">
-<area shape="rect" title="Update the cached reservoir attachment and volume measurement state." alt="" coords="122,5,344,50"/>
-<area shape="rect" href="tst__SafetySupervisor_8cpp.html#a09bdfc006ed63565ecd873b10673e2dd" title=" " alt="" coords="5,14,74,42"/>
-<area shape="poly" title=" " alt="" coords="104,28,74,30,74,25,109,27"/>
+<area shape="rect" title="Update the cached reservoir attachment and volume measurement state." alt="" coords="122,24,344,68"/>
+<area shape="rect" href="tst__SafetySupervisor_8cpp.html#a09bdfc006ed63565ecd873b10673e2dd" title=" " alt="" coords="5,5,74,33"/>
+<area shape="poly" title=" " alt="" coords="104,29,74,26,74,21,109,27"/>
+<area shape="rect" href="tst__SafetySupervisor_8cpp.html#ae2ae3f3c2d4f44778d5041162eef3b27" title=" " alt="" coords="5,57,74,85"/>
+<area shape="poly" title=" " alt="" coords="104,63,74,69,74,64,109,62"/>
 </map>
 </div>
 
@@ -1380,19 +1542,23 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classSafetySupervisor_acdb7789da45fc9f9d286ca3b98d78e00_icgraph.png" border="0" usemap="#aclassSafetySupervisor_acdb7789da45fc9f9d286ca3b98d78e00_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassSafetySupervisor_acdb7789da45fc9f9d286ca3b98d78e00_icgraph" id="aclassSafetySupervisor_acdb7789da45fc9f9d286ca3b98d78e00_icgraph">
-<area shape="rect" title="Compare current wall clock against monotonic uptime to detect drift or jumps." alt="" coords="915,83,1121,111"/>
-<area shape="rect" href="classSafetySupervisor.html#a6281ff59e8abbf70c2c74eec2166c28f" title=" " alt="" coords="652,75,867,119"/>
-<area shape="poly" title=" " alt="" coords="897,97,867,100,867,94,902,97"/>
-<area shape="rect" href="classSafetySupervisor.html#a97b0887ad9726d8ffec51a10393459cd" title=" " alt="" coords="367,40,604,85"/>
-<area shape="poly" title=" " alt="" coords="634,82,605,80,605,75,639,81"/>
-<area shape="rect" href="classSafetySupervisor.html#a73e7da41735ad017882a415f1b975972" title="Evaluate whether a temporary basal rate request is safe to start." alt="" coords="387,109,584,154"/>
-<area shape="poly" title=" " alt="" coords="639,112,585,122,584,117,634,113"/>
-<area shape="rect" href="classSafetySupervisor.html#a318615cdfbc5b7e0a0f468b726276c4a" title="Evaluate whether a scheduled basal micro&#45;bolus is safe to execute." alt="" coords="122,5,319,50"/>
-<area shape="poly" title=" " alt="" coords="349,45,320,43,319,38,354,44"/>
-<area shape="rect" href="classSafetySupervisor.html#a876a8edd8c133de4075505bd0d20261a" title="Evaluate whether a user or AID bolus request is safe to execute." alt="" coords="122,75,319,119"/>
-<area shape="poly" title=" " alt="" coords="349,80,320,87,319,81,354,79"/>
-<area shape="rect" href="tst__SafetySupervisor_8cpp.html#a09bdfc006ed63565ecd873b10673e2dd" title=" " alt="" coords="5,83,74,111"/>
+<area shape="rect" title="Compare current wall clock against monotonic uptime to detect drift or jumps." alt="" coords="915,108,1121,136"/>
+<area shape="rect" href="classSafetySupervisor.html#a6281ff59e8abbf70c2c74eec2166c28f" title=" " alt="" coords="652,100,867,145"/>
+<area shape="poly" title=" " alt="" coords="897,122,867,125,867,120,902,122"/>
+<area shape="rect" href="classSafetySupervisor.html#a97b0887ad9726d8ffec51a10393459cd" title=" " alt="" coords="367,65,604,110"/>
+<area shape="poly" title=" " alt="" coords="634,107,605,105,605,100,639,107"/>
+<area shape="rect" href="classSafetySupervisor.html#a73e7da41735ad017882a415f1b975972" title="Evaluate whether a temporary basal rate request is safe to start." alt="" coords="387,135,584,179"/>
+<area shape="poly" title=" " alt="" coords="639,138,585,147,584,142,634,138"/>
+<area shape="rect" href="classSafetySupervisor.html#a318615cdfbc5b7e0a0f468b726276c4a" title="Evaluate whether a scheduled basal micro&#45;bolus is safe to execute." alt="" coords="122,75,319,119"/>
+<area shape="poly" title=" " alt="" coords="349,93,320,96,319,91,354,92"/>
+<area shape="rect" href="classSafetySupervisor.html#a876a8edd8c133de4075505bd0d20261a" title="Evaluate whether a user or AID bolus request is safe to execute." alt="" coords="122,5,319,50"/>
+<area shape="poly" title=" " alt="" coords="367,62,319,53,319,47,372,61"/>
+<area shape="rect" href="tst__SafetySupervisor_8cpp.html#ae2ae3f3c2d4f44778d5041162eef3b27" title=" " alt="" coords="5,83,74,111"/>
 <area shape="poly" title=" " alt="" coords="104,98,75,100,74,94,108,96"/>
+<area shape="poly" title=" " alt="" coords="136,57,123,65,75,85,72,80,121,60,141,54"/>
+<area shape="rect" href="tst__SafetySupervisor_8cpp.html#a09bdfc006ed63565ecd873b10673e2dd" title=" " alt="" coords="5,14,74,42"/>
+<area shape="poly" title=" " alt="" coords="104,29,75,30,73,25,108,26"/>
+<area shape="poly" title=" " alt="" coords="369,159,250,155,185,147,121,134,68,114,68,109,122,129,186,141,250,150,374,158"/>
 </map>
 </div>
 
@@ -1432,6 +1598,28 @@ Here is the caller graph for this function:</div>
       <table class="memname">
         <tr>
           <td class="memname"><a class="el" href="SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aa">PumpActiveMode</a> SafetySupervisor::mActiveMode {<a class="el" href="SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aaaa5daf7f2ebbba4975d61dab1c40188c7">PumpActiveMode::IDLE</a>}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a63c53f61ce134fd586fc4f94bddea7ab" name="a63c53f61ce134fd586fc4f94bddea7ab"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a63c53f61ce134fd586fc4f94bddea7ab">&#9670;&#160;</a></span>mCalibrated</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool SafetySupervisor::mCalibrated {false}</td>
         </tr>
       </table>
   </td>
