@@ -60,6 +60,16 @@ public:
     }
 
     /**
+     * @brief Count the time until @p now at the current rates. Call it before every change of the schedule.
+     *
+     * @param now Current UTC wall-clock timestamp in seconds.
+     * @param maxBasalRateUph Upper safety clamp in U/h.
+     * @param maxElapsedSec Optional monotonic uptime ceiling in seconds (negative = unbounded).
+     * @return True if time was accrued up to @p now, false if the next `tick()` has to judge the clock.
+     */
+    bool accrue(time_t now, float maxBasalRateUph, int64_t maxElapsedSec);
+
+    /**
      * @brief Change the time zone while running: the time until @p now still counts at the old zone's rate.
      *
      * @param zone New time zone of the pump.

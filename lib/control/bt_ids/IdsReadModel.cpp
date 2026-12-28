@@ -67,6 +67,14 @@ namespace
         packet.add8(static_cast<uint8_t>(result));
         return packet;
     }
+
+    bool dependsOnBolus(StatusReaderOpCode opCode)
+    {
+        return opCode == StatusReaderOpCode::GET_ACTIVE_BOLUS_IDS ||
+               opCode == StatusReaderOpCode::GET_ACTIVE_BOLUS_DELIVERY ||
+               opCode == StatusReaderOpCode::GET_TOTAL_DAILY_INSULIN ||
+               opCode == StatusReaderOpCode::GET_DELIVERED_INSULIN;
+    }
 } // namespace
 
 void IdsPacket::add8(uint8_t value)
@@ -163,7 +171,33 @@ uint8_t IdsReadModel::onTherapySnapshot(const PumpTherapySnapshot &snapshot)
         mAnnunciations.hasPumpState = true;
         mAnnunciations.pump = snapshot;
         mAnnunciations.reconcilePumpState();
+        if (mPhoneBolus.bolusId != 0U && snapshot.lastBolusId == mPhoneBolus.bolusId)
+        {
+            mPhoneBolus = {}; // The active bolus or the totals include it now
+        }
     });
+}
+
+void IdsReadModel::expectBolus(uint16_t requestNumber)
+{
+    mPhoneBolus = PhoneBolus{requestNumber, 0U, true};
+}
+
+void IdsReadModel::onBolusAnswer(const RequestAnswer &answer)
+{
+    if (!mPhoneBolus.isUnaccounted || answer.kind != RequestKind::BOLUS ||
+        answer.request.source != RequestSource::PHONE || answer.request.number != mPhoneBolus.requestNumber)
+    {
+        return;
+    }
+    if (answer.accepted)
+    {
+        mPhoneBolus.bolusId = answer.bolusId;
+    }
+    else
+    {
+        mPhoneBolus = {};
+    }
 }
 
 uint8_t IdsReadModel::onAnnunciation(AnnunciationType type, bool cancel)
@@ -343,6 +377,11 @@ IdsPacket IdsReadModel::handleStatusReader(const uint8_t *request, size_t length
     }
     const uint16_t opCode = sys_get_le16(request);
     const size_t operandLength = length - OP_CODE_LENGTH;
+    if (mPhoneBolus.isUnaccounted && dependsOnBolus(static_cast<StatusReaderOpCode>(opCode)))
+    {
+        // The phone would conclude that the bolus was not given, and send it again
+        return responseCode(opCode, StatusReaderResponse::PROCEDURE_NOT_COMPLETED);
+    }
     switch (static_cast<StatusReaderOpCode>(opCode))
     {
     case StatusReaderOpCode::RESET_STATUS: {

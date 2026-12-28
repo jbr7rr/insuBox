@@ -222,6 +222,13 @@ bool InsuBoxHmiDevice::updateSettingsPages()
     return false;
 }
 
+bool InsuBoxHmiDevice::isTherapyChoiceOutdated() const
+{
+    const bool isConfirming = mHoldConfirmScreen.isCreated() && mPendingConfirmKind == PendingConfirmKind::THERAPY;
+    return (mOnTherapyMenu && mTherapyMenuStopped != mState.pump.therapyStopped) ||
+           (isConfirming && mPendingTherapyStop == mState.pump.therapyStopped);
+}
+
 void InsuBoxHmiDevice::onStateUpdated(const HmiState &state)
 {
     mState = state;
@@ -230,6 +237,12 @@ void InsuBoxHmiDevice::onStateUpdated(const HmiState &state)
     if (inBolusFlow && mState.isBolusBlocked())
     {
         showMainScreen();
+    }
+    else if (isTherapyChoiceOutdated())
+    {
+        // The phone stopped or resumed the therapy: the same key press would now do something else
+        mHoldConfirmScreen.cancelHold();
+        showTherapyMenu();
     }
     else if (mOnMainScreen && mMainScreen.isCreated())
     {
@@ -310,6 +323,7 @@ void InsuBoxHmiDevice::clearActiveScreen()
     mTimeScreen.reset();
     mOnMainScreen = false;
     mOnMenuScreen = false;
+    mOnTherapyMenu = false;
     mMenuHasAlerts = false;
     mMenuList = nullptr;
     lv_obj_clean(lv_screen_active());
@@ -747,6 +761,8 @@ void InsuBoxHmiDevice::showTherapyMenu()
     }
 
     const bool stopped = mState.pump.therapyStopped;
+    mOnTherapyMenu = true;
+    mTherapyMenuStopped = stopped;
     lv_obj_t *resumeItem = stopped ? addTherapyStateItem(list) : nullptr;
 
     const bool tbrActive = mState.hasPumpState && mState.pump.activeTbr.active;

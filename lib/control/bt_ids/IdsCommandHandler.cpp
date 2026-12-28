@@ -107,6 +107,13 @@ void IdsCommandHandler::run(const IdsCommand &command, const IdsReadModel &model
         }
         return;
     case CommandOpCode::SET_BOLUS:
+        if (model.isBolusUnaccounted())
+        {
+            // Maybe the same bolus again, after the phone lost the answer
+            outcome.response =
+                ids_command_codec::responseCode(command.opCode, CommandResponse::PROCEDURE_NOT_COMPLETED);
+            return;
+        }
         outcome.event = BolusRequest{command.bolusUnits, now, startRequest(command), command.activationType};
         return;
     case CommandOpCode::CANCEL_BOLUS:

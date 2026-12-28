@@ -144,7 +144,7 @@ private:
     static constexpr int32_t BASAL_TICK_INTERVAL_SEC = 60;
     static constexpr int32_t AUDIO_TICK_INTERVAL_SEC = 1;
     static constexpr int64_t STOP_REMINDER_INTERVAL_SEC = 15 * 60;
-    static constexpr int64_t MAX_BOLUS_WAIT_SEC = 10; ///< The phone gives up after 30 s and may ask again.
+    static constexpr int64_t MAX_REQUEST_WAIT_SEC = 10; ///< The phone gives up after 30 s and may ask again.
     enum class CommandType : uint8_t
     {
         BOLUS_REQUEST = 0U,
@@ -241,7 +241,8 @@ private:
     void updateUnsavedStopAlarm();
     bool isStopReminderDueLocked();
     void answer(const RequestId &request, RequestKind kind, const SafetyDecision &decision, uint16_t bolusId = 0U);
-    void answerQueueFull(const ServiceCommand &cmd);
+    void refuseCommand(const ServiceCommand &cmd, SafetyRejectReason reason);
+    bool isExpiredPhoneRequest(const ServiceCommand &cmd) const;
     void subscribeTherapyEvents(bool &ok);
     BasalTickResult tickSchedulerLocked(time_t now);
     float effectiveBasalRateLocked(time_t now) const;
@@ -254,6 +255,7 @@ private:
     void handleTimeZoneCommand(const ServiceCommand &cmd);
     void handleStateRequest();
     int64_t elapsedSinceBasalLocked(int64_t nowUptime) const;
+    void accrueBasalLocked(time_t now);
     void changeBasalTimeZoneLocked(const TimeZoneSetting &setting, time_t now);
     bool saveTimeZoneLocked(const TimeZoneManager &updated, time_t now);
     bool evaluatePhoneTimeZoneLocked(time_t now);
@@ -316,6 +318,7 @@ private:
     std::atomic<uint32_t> mActiveBolusId{0U};     ///< Delivery ID of the running bolus, 0 for none.
     std::atomic<uint32_t> mCanceledBolusId{0U};   ///< Delivery ID of the last cancelled bolus.
     ActiveBolus mActiveBolus{};
+    uint16_t mLastBolusId{0U};
     bool mTbrFromPhone{false};
     bool mTherapyStopUnsaved{false};
     bool mTherapyStopUnlogged{false};

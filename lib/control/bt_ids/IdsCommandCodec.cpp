@@ -251,6 +251,7 @@ CommandResponse ids_command_codec::toResponse(SafetyRejectReason reason, bool is
         return CommandResponse::SUCCESS;
     case SafetyRejectReason::INVALID_INPUT:
         return CommandResponse::INVALID_OPERAND;
+    case SafetyRejectReason::BELOW_MIN_BOLUS:
     case SafetyRejectReason::EXCEEDS_MAX_SINGLE_BOLUS:
     case SafetyRejectReason::EXCEEDS_MAX_BASAL_RATE:
     case SafetyRejectReason::EXCEEDS_MAX_HOURLY_DELIVERY:

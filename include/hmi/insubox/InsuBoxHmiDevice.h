@@ -88,6 +88,8 @@ private:
     bool mDisplayOn = true;
     bool mOnMainScreen = false;
     bool mOnMenuScreen = false;
+    bool mOnTherapyMenu = false;
+    bool mTherapyMenuStopped = false; ///< What the open Therapy menu shows.
     bool mMenuHasAlerts = false;
     lv_obj_t *mMenuList{nullptr};
     HmiState mState{};
@@ -151,6 +153,7 @@ private:
     void showPhoneZoneScreen();
     void openTimeScreen(uint8_t firstView, void (*onClose)(void *userData));
     bool updateSettingsPages();
+    bool isTherapyChoiceOutdated() const;
     void refreshPhoneNotices();
     void showPhoneZoneOverlay();
     void showPhoneNotice(const char *title, const char *detail);

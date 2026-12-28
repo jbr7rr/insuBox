@@ -82,6 +82,7 @@ bool BasalScheduler::startTbr(float rateUph, uint16_t durationMinutes, time_t no
         return false;
     }
 
+    mTbrExpired = false; // About the one that this replaces
     mTbr.active = true;
     mTbr.rateUph = rateUph;
     mTbr.startTimestamp = now;
@@ -235,7 +236,7 @@ void BasalScheduler::accrueUntil(time_t now, float maxBasalRateUph, int64_t maxE
     mLastTickTimestamp = now;
 }
 
-bool BasalScheduler::changeTimeZone(const TimeZone &zone, time_t now, float maxBasalRateUph, int64_t maxElapsedSec)
+bool BasalScheduler::accrue(time_t now, float maxBasalRateUph, int64_t maxElapsedSec)
 {
     const int64_t dt = static_cast<int64_t>(now) - static_cast<int64_t>(mLastTickTimestamp);
     const bool canAccrue =
@@ -244,8 +245,14 @@ bool BasalScheduler::changeTimeZone(const TimeZone &zone, time_t now, float maxB
     {
         accrueUntil(now, maxBasalRateUph, maxElapsedSec);
     }
-    mZone = zone;
     return canAccrue;
+}
+
+bool BasalScheduler::changeTimeZone(const TimeZone &zone, time_t now, float maxBasalRateUph, int64_t maxElapsedSec)
+{
+    const bool accrued = accrue(now, maxBasalRateUph, maxElapsedSec);
+    mZone = zone;
+    return accrued;
 }
 
 BasalTickResult BasalScheduler::tick(time_t now, float maxBasalRateUph, int64_t maxElapsedSec)
@@ -285,7 +292,7 @@ BasalTickResult BasalScheduler::tick(time_t now, float maxBasalRateUph, int64_t 
         return result;
     }
 
-    // Adds nothing when a time zone change already counted this second, but its steps still have to be paid out
+    // Adds nothing when a change of the schedule already counted this second, but its steps still have to be paid out
     accrueUntil(now, maxBasalRateUph, maxElapsedSec);
     result.tbrExpired = std::exchange(mTbrExpired, false);
 

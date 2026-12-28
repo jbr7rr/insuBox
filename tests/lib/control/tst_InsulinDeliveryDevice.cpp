@@ -22,6 +22,7 @@ namespace
     std::vector<Sent> sSent;
     int sIndicateError = 0;
     int sNotifyError = 0;
+    int sNotifySuccesses = 0; // Before the error
     bool sSubscribed = true;
     std::vector<std::vector<uint8_t>> sNotified;
     int sAttempts = 0;
@@ -86,10 +87,12 @@ bool bt_gatt_is_subscribed(struct bt_conn *, const struct bt_gatt_attr *, uint16
 
 int bt_gatt_notify_cb(struct bt_conn *, struct bt_gatt_notify_params *params)
 {
-    if (sNotifyError == 0)
+    if (sNotifyError == 0 || sNotifySuccesses > 0)
     {
+        sNotifySuccesses -= (sNotifyError == 0) ? 0 : 1;
         const auto *data = static_cast<const uint8_t *>(params->data);
         sNotified.push_back({data, data + params->len});
+        return 0;
     }
     return sNotifyError;
 }
@@ -138,6 +141,7 @@ protected:
         sSubscribed = true;
         sNotified.clear();
         mDevice.init(mDispatcher);
+        mDispatcher.subscribe<BolusRequest>([this](const BolusRequest &request) { mBoluses.push_back(request); });
         runWork();
         confirmAll();
         runWork();
@@ -150,6 +154,10 @@ protected:
     {
         sIndicateError = 0;
         gSettings.saveError = 0;
+        for (const BolusRequest &bolus : mBoluses)
+        {
+            answerBolus(bolus, SafetyRejectReason::CANCELED); // The state of the device outlives the test
+        }
         k_msleep(150);
         confirmAll();
         mDevice.onIddAnnunciationStatusUpdated(AnnunciationType::BATTERY_LOW, true);
@@ -171,6 +179,30 @@ protected:
                                                   0U);
     }
 
+    void answerBolus(const BolusRequest &bolus, SafetyRejectReason reason, uint16_t id = 0U)
+    {
+        mDevice.onRequestAnswer({bolus.request, RequestKind::BOLUS, reason == SafetyRejectReason::NONE, reason, id});
+    }
+
+    /// Ask the status reader and return its response.
+    std::vector<uint8_t> read(const std::vector<uint8_t> &request)
+    {
+        sSent.clear();
+        (void)mDevice.onWriteIddStatusReaderControlPoint(phone(), nullptr, request.data(),
+                                                         static_cast<uint16_t>(request.size()), 0U, 0U);
+        runWork();
+        std::vector<uint8_t> response{};
+        for (const Sent &sent : sSent)
+        {
+            response = sent.toOnePhone ? sent.data : response;
+        }
+        confirmAll();
+        runWork();
+        confirmAll();
+        return response;
+    }
+
+    std::vector<BolusRequest> mBoluses;
     EventDispatcher mDispatcher;
     TestDevice mDevice;
 };
@@ -415,4 +447,117 @@ TEST_F(InsulinDeliveryDeviceTest, snoozedAlarm_Should_BeSentAgain_When_TheTimeIs
     // Assert
     EXPECT_EQ(snoozed, 0x3C);
     EXPECT_EQ(lastStatus(), 0x33);
+}
+
+TEST_F(InsulinDeliveryDeviceTest, bolus_Should_NotBeRepeated_While_TheFirstMayStillStart)
+{
+    // Arrange: the phone leaves before the pump answers
+    const std::vector<uint8_t> getIds = {0x30, 0x03};
+    const std::vector<uint8_t> getDelivered = {0xC0, 0x03};
+    PumpTherapySnapshot pump{};
+    pump.deliveredValid = true;
+    mDevice.onTherapySnapshot(pump);
+    (void)command(BOLUS);
+    mDevice.onPhoneDisconnected(phone());
+    const auto expectPending = [&]() {
+        EXPECT_EQ(read(getIds), (std::vector<uint8_t>{0x03, 0x03, 0x30, 0x03, 0x72}));
+        EXPECT_EQ(read(getDelivered), (std::vector<uint8_t>{0x03, 0x03, 0xC0, 0x03, 0x72}));
+        (void)command(BOLUS);
+        runWork();
+        confirmAll();
+        EXPECT_EQ(mBoluses.size(), 1U);
+    };
+
+    // Act and assert: no answer yet, then accepted but not in a snapshot
+    expectPending();
+    answerBolus(mBoluses[0], SafetyRejectReason::NONE, 7U);
+    mDevice.onTherapySnapshot(pump);
+    expectPending();
+
+    pump.activeBolusId = 7U;
+    pump.lastBolusId = 7U;
+    mDevice.onTherapySnapshot(pump);
+    EXPECT_EQ(read(getIds), (std::vector<uint8_t>{0x3F, 0x03, 0x01, 0x07, 0x00}));
+    EXPECT_GT(read(getDelivered).size(), 5U); // Longer than an error
+}
+
+TEST_F(InsulinDeliveryDeviceTest, bolus_Should_BePossibleAgain_When_ThePumpRefusedTheFirst)
+{
+    // Arrange
+    (void)command(BOLUS);
+    mDevice.onPhoneDisconnected(phone());
+
+    // Act
+    answerBolus(mBoluses[0], SafetyRejectReason::REQUEST_TOO_OLD);
+    (void)command(BOLUS);
+
+    // Assert
+    EXPECT_EQ(mBoluses.size(), 2U);
+    mDevice.onPhoneDisconnected(phone());
+    EXPECT_EQ(sConnRefs, 0);
+}
+
+TEST_F(InsulinDeliveryDeviceTest, unsentResponse_Should_NotBlockAStopForever)
+{
+    // Arrange
+    int stops = 0;
+    mDispatcher.subscribe<StopTherapy>([&stops](const StopTherapy &) { ++stops; });
+    sIndicateError = -ENOMEM;
+    EXPECT_EQ(askStatusReader(), 4);
+    k_msleep(31000);
+
+    // Act
+    sIndicateError = 0;
+    const ssize_t result = command({0x5A, 0x0F, 0x33});
+
+    // Assert
+    EXPECT_EQ(result, 3);
+    EXPECT_EQ(stops, 1);
+    mDevice.onPhoneDisconnected(phone());
+    EXPECT_EQ(sConnRefs, 0);
+}
+
+TEST_F(InsulinDeliveryDeviceTest, unconfirmedResponse_Should_KeepTheControlPoints)
+{
+    // Arrange
+    EXPECT_EQ(askStatusReader(), 4);
+    runWork();
+
+    // Act
+    k_msleep(31000);
+
+    // Assert: its buffer is still in use
+    EXPECT_EQ(command(CANCEL_TBR), BT_GATT_ERR(BT_ATT_ERR_PROCEDURE_IN_PROGRESS));
+    confirmAll();
+    EXPECT_EQ(sConnRefs, 0);
+}
+
+TEST_F(InsulinDeliveryDeviceTest, basalProfile_Should_ReportAnError_When_PartOfItIsLost)
+{
+    // Arrange: 4 blocks need two notifications
+    PumpTherapySnapshot pump{};
+    pump.basalProfile.segmentCount = 4U;
+    mDevice.onTherapySnapshot(pump);
+    runWork();
+    confirmAll();
+    runWork();
+    confirmAll();
+
+    for (const size_t successes : {0U, 1U})
+    {
+        sNotified.clear();
+        sNotifySuccesses = static_cast<int>(successes);
+        sNotifyError = -EIO;
+
+        // Act
+        EXPECT_EQ(command({0xAA, 0x0F, 0x01}), 3);
+        runWork();
+
+        // Assert
+        EXPECT_EQ(sNotified.size(), successes);
+        ASSERT_EQ(sSent.size(), 1U);
+        EXPECT_EQ(sSent[0].data, (std::vector<uint8_t>{0x55, 0x0F, 0xAA, 0x0F, 0x72}));
+        confirmAll();
+    }
+    sNotifySuccesses = 0;
 }

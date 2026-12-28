@@ -67,6 +67,7 @@ namespace
     Indication sCommand{};
     struct bt_conn *sProcedureConn = nullptr; // Set while a procedure runs, on either control point (IDS 3.11.1).
     int64_t sProcedureStart = 0;              // Uptime in ms.
+    uint32_t sProcedureNumber = 0U;           // Tells the work item that its procedure was replaced.
     const struct bt_gatt_attr *sCommandDataAttr = nullptr;
     size_t sDataNext = 0U;
     size_t sDataEnd = 0U;
@@ -166,8 +167,10 @@ namespace
         {
             struct bt_conn *conn = nullptr;
             IdsPacket packet{};
+            uint32_t procedure = 0U;
             {
                 utils::lock_guard lock(sMutex);
+                procedure = sProcedureNumber;
                 if (sProcedureConn == nullptr || sDataNext >= sDataEnd)
                 {
                     return false;
@@ -183,7 +186,18 @@ namespace
                 return true;
             }
             utils::lock_guard lock(sMutex);
-            sDataNext = (err == 0) ? sDataNext + 1U : sDataEnd; // The phone left: sending the response ends it.
+            if (procedure != sProcedureNumber || sProcedureConn == nullptr)
+            {
+                return false; // Abandoned in the meantime
+            }
+            ++sDataNext;
+            if (err != 0)
+            {
+                sDataNext = sDataEnd;
+                sCommand.packet = ids_command_codec::responseCode(
+                    sys_get_le16(&sCommand.packet.data[ids_command_codec::OP_CODE_LENGTH]),
+                    CommandResponse::PROCEDURE_NOT_COMPLETED);
+            }
         }
     }
 
@@ -343,10 +357,12 @@ namespace
     bool startProcedureLocked(struct bt_conn *conn)
     {
         const int64_t now = k_uptime_get();
-        const bool isTimedOut = sHandler.isWaiting() && now - sProcedureStart >= PROCEDURE_TIMEOUT_MS;
+        // An indication on its way still uses its buffer. Bluetooth itself ends that one after 30 s
+        const bool isOnItsWay = sReader.inFlight || sCommand.inFlight;
+        const bool isTimedOut = !isOnItsWay && now - sProcedureStart >= PROCEDURE_TIMEOUT_MS;
         if (sProcedureConn != nullptr && isTimedOut)
         {
-            LOG_WRN("The pump did not answer the phone in time");
+            LOG_WRN("The phone got no answer in time");
             abandonProcedureLocked();
         }
         if (sProcedureConn != nullptr)
@@ -355,6 +371,7 @@ namespace
         }
         sProcedureConn = bt_conn_ref(conn);
         sProcedureStart = now;
+        ++sProcedureNumber;
         return true;
     }
 
@@ -443,6 +460,7 @@ void InsulinDeliveryDevice::onRequestAnswer(const RequestAnswer &answer)
 {
     {
         utils::lock_guard lock(sMutex);
+        sModel.onBolusAnswer(answer);
         const IdsPacket response = sHandler.onAnswer(answer, sModel.pump());
         if (response.length == 0U || sProcedureConn == nullptr)
         {
@@ -551,6 +569,10 @@ ssize_t InsulinDeliveryDevice::onWriteCommandControlPoint(struct bt_conn *conn, 
         sCommand.packet = outcome.response;
         sCommand.pending = outcome.response.length > 0U;
         event = outcome.event;
+        if (const auto *bolus = std::get_if<BolusRequest>(&event))
+        {
+            sModel.expectBolus(bolus->request.number);
+        }
     }
     LOG_INF("Command 0x%04x from the phone", static_cast<unsigned>(sys_get_le16(request)));
     // Without the lock: stop and cancel are answered before this returns

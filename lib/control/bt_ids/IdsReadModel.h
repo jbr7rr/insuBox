@@ -134,6 +134,30 @@ public:
     void onBolusProgress(const BolusProgressUpdate &update);
 
     /**
+     * @brief Note that the phone's bolus is on its way to the pump. Totals and IDs may be too low from now on.
+     *
+     * @param requestNumber Number of the request.
+     */
+    void expectBolus(uint16_t requestNumber);
+
+    /**
+     * @brief Take over the pump's answer to a bolus, also when the phone that sent it is gone.
+     *
+     * @param answer Answer from the pump, possibly to another request.
+     */
+    void onBolusAnswer(const RequestAnswer &answer);
+
+    /**
+     * @brief Check whether a bolus from the phone may have started without being in the last snapshot.
+     *
+     * @return True until the pump refused it or reported it in a snapshot.
+     */
+    bool isBolusUnaccounted() const
+    {
+        return mPhoneBolus.isUnaccounted;
+    }
+
+    /**
      * @brief Get the last therapy snapshot. Nothing is ready to deliver before the first one.
      *
      * @return Therapy snapshot.
@@ -213,7 +237,15 @@ private:
         int64_t untilSec{0};   ///< Uptime; 0 for a free entry.
     };
 
+    struct PhoneBolus
+    {
+        uint16_t requestNumber{0U};
+        uint16_t bolusId{0U}; ///< 0 until the pump accepted it.
+        bool isUnaccounted{false};
+    };
+
     ActiveAnnunciations mAnnunciations{};
+    PhoneBolus mPhoneBolus{};
     std::array<Snooze, ActiveAnnunciations::MAX_ACTIVE_ANNUNCIATIONS> mSnoozes{};
     TherapyControlState mDeviceTherapyState{TherapyControlState::UNDETERMINED};
     OperationalState mOperationalState{OperationalState::UNDETERMINED};

@@ -211,6 +211,7 @@ TEST_F(IdsCommandHandlerTest, reasons_Should_BecomeTheRightResponse)
         {SafetyRejectReason::STORAGE_ERROR, NOT_COMPLETED},
         {SafetyRejectReason::CANCELED, NOT_COMPLETED},
         {SafetyRejectReason::REQUEST_TOO_OLD, NOT_COMPLETED},
+        {SafetyRejectReason::BELOW_MIN_BOLUS, OUT_OF_RANGE},
         {SafetyRejectReason::THERAPY_STOPPED, NOT_APPLICABLE},
         {SafetyRejectReason::USB_WEAR_INTERLOCK, NOT_APPLICABLE},
         {SafetyRejectReason::CLOCK_JUMP, NOT_APPLICABLE},

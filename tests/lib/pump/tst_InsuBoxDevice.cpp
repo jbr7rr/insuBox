@@ -530,6 +530,25 @@ TEST_F(InsuBoxDevicePrimeTest, BolusDeliversInChunksAndReportsProgress)
     EXPECT_EQ(updates.back().requestedTimestamp, 12345);
 }
 
+TEST_F(InsuBoxDevicePrimeTest, SmallestAllowedBolusMovesTheMotor)
+{
+    // Arrange
+    TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+    ASSERT_EQ(device.setMotorPosition(10.0f), 0);
+    ON_CALL(mPosSensor, getPosition()).WillByDefault([&]() { return device.getMotorPosition(); });
+    BolusProgressUpdate last{};
+    EXPECT_CALL(mCallback, bolusProgressUpdate(_)).WillRepeatedly([&](const BolusProgressUpdate &u) { last = u; });
+
+    // Act
+    device.startBolus(SafetyLimits::MIN_BOLUS_UNITS, 12345);
+    runOneMotorStep(device);
+
+    // Assert
+    ASSERT_TRUE(waitForIdle(device, 1000));
+    EXPECT_TRUE(last.completed);
+    EXPECT_NEAR(last.deliveredAmount, SafetyLimits::MIN_BOLUS_UNITS, 0.01f);
+}
+
 TEST_F(InsuBoxDevicePrimeTest, BolusClampsToRemainingReservoirVolume)
 {
     // Arrange

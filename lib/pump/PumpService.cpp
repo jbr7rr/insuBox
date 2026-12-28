@@ -138,7 +138,7 @@ void PumpService::enqueueCommand(const ServiceCommand &cmd)
             requestedUnits = cmd.payload.tempBasal.rateUph;
         }
         mDispatcher.dispatch(SafetyRejectionEvent{SafetyRejectReason::PUMP_BUSY, requestedUnits});
-        answerQueueFull(cmd);
+        refuseCommand(cmd, SafetyRejectReason::PUMP_BUSY);
         return;
     }
 
@@ -174,13 +174,39 @@ void PumpService::processQueuedCommands()
     }
 }
 
+bool PumpService::isExpiredPhoneRequest(const ServiceCommand &cmd) const
+{
+    RequestSource source = RequestSource::OTHER;
+    switch (cmd.type)
+    {
+    case CommandType::TEMP_BASAL_REQUEST:
+        source = cmd.payload.tempBasal.request.source;
+        break;
+    case CommandType::CANCEL_TEMP_BASAL:
+    case CommandType::RESUME_THERAPY:
+        source = cmd.payload.request.source;
+        break;
+    case CommandType::BASAL_PROFILE_UPDATE:
+        source = cmd.payload.basalProfile.request.source;
+        break;
+    default:
+        break; // A bolus is checked right before it starts
+    }
+    return source == RequestSource::PHONE && mClock.uptimeSeconds() > cmd.receivedUptimeSec + MAX_REQUEST_WAIT_SEC;
+}
+
 void PumpService::dispatchCommand(const ServiceCommand &cmd)
 {
+    if (isExpiredPhoneRequest(cmd))
+    {
+        refuseCommand(cmd, SafetyRejectReason::REQUEST_TOO_OLD);
+        return;
+    }
     switch (cmd.type)
     {
     case CommandType::BOLUS_REQUEST:
         handleBolusRequest(cmd.payload.bolus,
-                           StartConditions{cmd.stopGeneration, cmd.receivedUptimeSec + MAX_BOLUS_WAIT_SEC});
+                           StartConditions{cmd.stopGeneration, cmd.receivedUptimeSec + MAX_REQUEST_WAIT_SEC});
         break;
     case CommandType::RETRACT_REQUEST:
         handleRetractRequest();
@@ -492,6 +518,7 @@ PumpTherapySnapshot PumpService::buildTherapySnapshotLocked() const
     snap.therapyStopUnsaved = mTherapyStopUnsaved;
     snap.activeBolus = mActiveBolus;
     snap.activeBolusId = DeliveryLedger::bolusId(mActiveBolusId.load(std::memory_order_acquire));
+    snap.lastBolusId = mLastBolusId;
     snap.deliveredLastHourUnits = (now > 0) ? mLedger.getDeliveredWithinWindow(now, 3600) : 0.0f;
     snap.activeTbr = mBasalScheduler.getTempBasalRate();
     snap.basalProfile = mBasalScheduler.getProfile();
@@ -610,6 +637,10 @@ bool PumpService::beginDeliveryLocked(DeliveryKind kind, float units, time_t now
     }
     const PumpActiveMode mode =
         (kind == DeliveryKind::BOLUS) ? PumpActiveMode::DELIVERING_BOLUS : PumpActiveMode::DELIVERING_BASAL;
+    if (kind == DeliveryKind::BOLUS)
+    {
+        mLastBolusId = DeliveryLedger::bolusId(mLedger.getInFlightDelivery().deliveryId);
+    }
     mSafetySupervisor.setActiveMode(mode);
     mActiveBolusId.store((kind == DeliveryKind::BOLUS) ? mLedger.getInFlightDelivery().deliveryId : 0U,
                          std::memory_order_release);
@@ -840,25 +871,25 @@ void PumpService::answer(const RequestId &request, RequestKind kind, const Safet
     mDispatcher.dispatch(RequestAnswer{request, kind, decision.allowed, decision.reason, bolusId});
 }
 
-void PumpService::answerQueueFull(const ServiceCommand &cmd)
+void PumpService::refuseCommand(const ServiceCommand &cmd, SafetyRejectReason reason)
 {
-    const SafetyDecision busy = refuse(SafetyRejectReason::PUMP_BUSY);
+    const SafetyDecision refused = refuse(reason);
     switch (cmd.type)
     {
     case CommandType::BOLUS_REQUEST:
-        answer(cmd.payload.bolus.request, RequestKind::BOLUS, busy);
+        answer(cmd.payload.bolus.request, RequestKind::BOLUS, refused);
         break;
     case CommandType::TEMP_BASAL_REQUEST:
-        answer(cmd.payload.tempBasal.request, RequestKind::TEMP_BASAL, busy);
+        answer(cmd.payload.tempBasal.request, RequestKind::TEMP_BASAL, refused);
         break;
     case CommandType::CANCEL_TEMP_BASAL:
-        answer(cmd.payload.request, RequestKind::CANCEL_TEMP_BASAL, busy);
+        answer(cmd.payload.request, RequestKind::CANCEL_TEMP_BASAL, refused);
         break;
     case CommandType::RESUME_THERAPY:
-        answer(cmd.payload.request, RequestKind::RESUME_THERAPY, busy);
+        answer(cmd.payload.request, RequestKind::RESUME_THERAPY, refused);
         break;
     case CommandType::BASAL_PROFILE_UPDATE:
-        answer(cmd.payload.basalProfile.request, RequestKind::BASAL_PROFILE, busy);
+        answer(cmd.payload.basalProfile.request, RequestKind::BASAL_PROFILE, refused);
         break;
     default:
         break;
@@ -1146,6 +1177,7 @@ void PumpService::handleTempBasalRequest(const TempBasalRequest &request)
         if (decision.allowed)
         {
             const float maxRate = mSafetySupervisor.getLimits().maxBasalRateUph;
+            accrueBasalLocked(now);
             if (!mBasalScheduler.startTbr(request.rateUph, request.durationMinutes, now, maxRate))
             {
                 decision = SafetyDecision{false, SafetyRejectReason::INVALID_INPUT, std::nullopt};
@@ -1196,6 +1228,7 @@ SafetyDecision PumpService::checkTempBasalStartLocked(TempBasalStart start, time
 
 bool PumpService::cancelTbrLocked(time_t now)
 {
+    accrueBasalLocked(now);
     const bool wasActive = mBasalScheduler.isTbrActive();
     const float endedRate = mBasalScheduler.getTempBasalRate().rateUph;
     mBasalScheduler.cancelTbr();
@@ -1245,6 +1278,7 @@ void PumpService::handleBasalProfileUpdate(const BasalProfileUpdate &update)
             }
             else
             {
+                accrueBasalLocked(mClock.now());
                 (void)mBasalScheduler.setProfile(update.profile, mSafetySupervisor.getLimits().maxBasalRateUph);
                 mPhoneProfileChanges += (update.request.source == RequestSource::PHONE) ? 1U : 0U;
                 logEffectiveBasalRateIfChangedLocked(mClock.now());
@@ -1287,6 +1321,7 @@ void PumpService::handleSafetyLimitsUpdate(const SafetyLimitsUpdate &update)
             }
             else
             {
+                accrueBasalLocked(mClock.now());
                 (void)mSafetySupervisor.setLimits(update.limits);
                 clampedActiveBasal = mBasalScheduler.enforceMaxBasalRate(update.limits.maxBasalRateUph);
                 if (clampedActiveBasal)
@@ -1514,6 +1549,19 @@ int64_t PumpService::elapsedSinceBasalLocked(int64_t nowUptime) const
     return (mBasalScheduler.isAnchored() && mLastBasalUptimeSec >= 0)
                ? std::max<int64_t>(0, nowUptime - mLastBasalUptimeSec)
                : -1;
+}
+
+void PumpService::accrueBasalLocked(time_t now)
+{
+    if (mSafetySupervisor.isTherapyStopped())
+    {
+        return; // No insulin for this time
+    }
+    const int64_t nowUptime = mClock.uptimeSeconds();
+    if (mBasalScheduler.accrue(now, mSafetySupervisor.getLimits().maxBasalRateUph, elapsedSinceBasalLocked(nowUptime)))
+    {
+        mLastBasalUptimeSec = nowUptime;
+    }
 }
 
 void PumpService::changeBasalTimeZoneLocked(const TimeZoneSetting &setting, time_t now)

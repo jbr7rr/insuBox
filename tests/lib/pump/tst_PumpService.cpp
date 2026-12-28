@@ -3349,3 +3349,119 @@ TEST(PumpServiceClassCAudioTest, snooze_Should_SilenceTheAlarmAndKeepTheLockout)
     EXPECT_CALL(dev, playAudioTone(AudioTone::CRITICAL_ALARM)).Times(1);
     svc.tickAudio();
 }
+
+TEST_F(TherapyRequestTest, zeroTempBasal_Should_DeliverNothing_When_ItIsRenewedBetweenTicks)
+{
+    // Arrange
+    mService.tickBasal();
+    dispatchAndFlush(TempBasalRequest{0.0f, 30U, mClock.now(), PHONE_REQUEST});
+    mAnswers.clear();
+
+    // Act: the strict mock refuses any delivery
+    for (int i = 0; i < 5; ++i)
+    {
+        mClock.advance(59);
+        dispatchAndFlush(TempBasalRequest{0.0f, 30U, mClock.now(), PHONE_REQUEST, TempBasalStart::CHANGE_ONLY});
+        expectAnswer(RequestKind::TEMP_BASAL, SafetyRejectReason::NONE);
+        mClock.advance(1);
+        mService.tickBasal();
+    }
+
+    // Assert: also not when it is cancelled
+    mClock.advance(59);
+    dispatchAndFlush(CancelTempBasal{PHONE_REQUEST});
+    mClock.advance(1);
+    mService.tickBasal();
+    EXPECT_FLOAT_EQ(mService.getDeliveryLedger().getDeliveredTotals().basalUnits, 0.0f);
+}
+
+TEST_F(TherapyRequestTest, tempBasal_Should_KeepTheInsulinFromBeforeIt)
+{
+    // Arrange: 58 s at 3 U/h
+    mService.tickBasal();
+    mClock.advance(58);
+
+    // Act: 30 s without insulin, then the last 2 s. The strict mock refuses a delivery that comes too early
+    dispatchAndFlush(TempBasalRequest{0.0f, 30U, mClock.now(), PHONE_REQUEST});
+    mClock.advance(30);
+    dispatchAndFlush(CancelTempBasal{PHONE_REQUEST});
+    mClock.advance(1);
+    mService.tickBasal();
+    mClock.advance(1);
+    EXPECT_CALL(mMockDevice, onBolusRequest(::testing::FloatNear(0.05f, 1e-4f), _, _)).Times(1);
+    mService.tickBasal();
+}
+
+TEST_F(TherapyRequestTest, basalProfile_Should_OnlyCountFromTheChange)
+{
+    // Arrange
+    BasalProfile profile{};
+    profile.segmentCount = 1U;
+    dispatchAndFlush(BasalProfileUpdate{profile, PHONE_REQUEST});
+    mAnswers.clear();
+    mService.tickBasal();
+
+    // Act: from 0 to 3 U/h, one second before the tick. The strict mock refuses any delivery
+    mClock.advance(59);
+    profile.segments[0].rateUph = 3.0f;
+    dispatchAndFlush(BasalProfileUpdate{profile, PHONE_REQUEST});
+    expectAnswer(RequestKind::BASAL_PROFILE, SafetyRejectReason::NONE);
+    mClock.advance(1);
+    mService.tickBasal();
+
+    // Assert
+    EXPECT_FLOAT_EQ(mService.getDeliveryLedger().getDeliveredTotals().basalUnits, 0.0f);
+}
+
+TEST_F(TherapyRequestTest, phoneRequests_Should_BeRefused_When_TheyWaitedTooLong)
+{
+    // Arrange
+    dispatchAndFlush(StopTherapy{});
+    mAnswers.clear();
+    BasalProfile profile{};
+    profile.segmentCount = 1U;
+    const auto sendLate = [this](const auto &event) {
+        k_sched_lock();
+        mDispatcher.dispatch(event);
+        mClock.advance(11);
+        k_sched_unlock();
+        mService.flushCommands();
+    };
+
+    // Act and assert
+    sendLate(ResumeTherapy{PHONE_REQUEST});
+    expectAnswer(RequestKind::RESUME_THERAPY, SafetyRejectReason::REQUEST_TOO_OLD);
+    EXPECT_TRUE(mSnapshot.therapyStopped);
+    sendLate(BasalProfileUpdate{profile, PHONE_REQUEST});
+    expectAnswer(RequestKind::BASAL_PROFILE, SafetyRejectReason::REQUEST_TOO_OLD);
+    EXPECT_FLOAT_EQ(mSnapshot.basalProfile.segments[0].rateUph, 3.0f);
+    dispatchAndFlush(ResumeTherapy{PHONE_REQUEST});
+    expectAnswer(RequestKind::RESUME_THERAPY, SafetyRejectReason::NONE);
+    sendLate(TempBasalRequest{1.0f, 30U, mClock.now(), PHONE_REQUEST});
+    expectAnswer(RequestKind::TEMP_BASAL, SafetyRejectReason::REQUEST_TOO_OLD);
+    EXPECT_FALSE(mSnapshot.activeTbr.active);
+    dispatchAndFlush(TempBasalRequest{1.0f, 30U, mClock.now(), PHONE_REQUEST});
+    mAnswers.clear();
+    sendLate(CancelTempBasal{PHONE_REQUEST});
+    expectAnswer(RequestKind::CANCEL_TEMP_BASAL, SafetyRejectReason::REQUEST_TOO_OLD);
+    EXPECT_TRUE(mSnapshot.activeTbr.active);
+
+    // The user at the pump is still there
+    sendLate(CancelTempBasal{});
+    EXPECT_FALSE(mSnapshot.activeTbr.active);
+}
+
+TEST_F(TherapyRequestTest, bolus_Should_BeAtLeastTheMinimum)
+{
+    // Act and assert
+    for (const float amount : {0.01f, 0.04f})
+    {
+        dispatchAndFlush(BolusRequest{amount, mClock.now(), PHONE_REQUEST});
+        expectAnswer(RequestKind::BOLUS, SafetyRejectReason::BELOW_MIN_BOLUS);
+    }
+    EXPECT_EQ(mSnapshot.lastBolusId, 0U);
+    EXPECT_CALL(mMockDevice, onBolusRequest(SafetyLimits::MIN_BOLUS_UNITS, _, _)).Times(1);
+    dispatchAndFlush(BolusRequest{SafetyLimits::MIN_BOLUS_UNITS, mClock.now(), PHONE_REQUEST});
+    expectAnswer(RequestKind::BOLUS, SafetyRejectReason::NONE);
+    EXPECT_EQ(mSnapshot.lastBolusId, mSnapshot.activeBolusId);
+}

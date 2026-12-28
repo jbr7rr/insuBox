@@ -258,6 +258,7 @@ struct PumpTherapySnapshot
     bool therapyStopped{false};     ///< The user stopped the therapy.
     bool therapyStopUnsaved{false}; ///< The stop is not in storage yet, a restart would lose it.
     uint16_t activeBolusId{0U};     ///< 0 while no bolus is running.
+    uint16_t lastBolusId{0U};       ///< Last bolus that started since boot, also when it is finished.
     ActiveBolus activeBolus{};      ///< Only valid while `activeBolusId` is not 0.
     uint8_t faultLockoutMask{FaultLockoutFlags::NONE};
     float scheduledBasalRateUph{0.0f};

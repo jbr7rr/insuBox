@@ -364,3 +364,36 @@ TEST_F(InsuBoxHmiDeviceTest, basalProfileNotice_Should_FollowTheTimeNotice)
     press(INPUT_KEY_ENTER);
     EXPECT_FALSE(shows("Basal changed"));
 }
+
+TEST_F(InsuBoxHmiDeviceTest, therapyMenu_Should_FollowAStopFromThePhone)
+{
+    // Arrange
+    mState.pump.deliveryReady = false;
+    update();
+    press(INPUT_KEY_DOWN);
+    press(INPUT_KEY_ENTER);
+    press(INPUT_KEY_ENTER);
+    for (int i = 0; i < 6 && !shows("Stop Therapy"); ++i)
+    {
+        press(INPUT_KEY_DOWN);
+    }
+    ASSERT_TRUE(shows("Stop Therapy"));
+
+    // Act
+    mState.pump.therapyStopped = true;
+    update();
+
+    // Assert: the menu changed with it
+    EXPECT_FALSE(shows("Stop Therapy"));
+    EXPECT_TRUE(shows("Resume Therapy"));
+
+    // Act: the phone resumes while the pump asks to confirm the resume
+    press(INPUT_KEY_ENTER);
+    ASSERT_TRUE(shows("Insulin starts again"));
+    mState.pump.therapyStopped = false;
+    update();
+
+    // Assert
+    EXPECT_FALSE(shows("Insulin starts again"));
+    EXPECT_TRUE(shows("Therapy"));
+}

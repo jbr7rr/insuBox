@@ -377,6 +377,11 @@ SafetyDecision SafetySupervisor::evaluateBolus(float amountUnits, time_t request
         return pre;
     }
 
+    if (amountUnits < (SafetyLimits::MIN_BOLUS_UNITS - VOLUME_EPSILON_U))
+    {
+        return reject(SafetyRejectReason::BELOW_MIN_BOLUS);
+    }
+
     if (amountUnits > (mLimits.maxSingleBolusUnits + VOLUME_EPSILON_U))
     {
         return reject(SafetyRejectReason::EXCEEDS_MAX_SINGLE_BOLUS, AnnunciationType::MAX_DELIVERY);
