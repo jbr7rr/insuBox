@@ -409,3 +409,26 @@ TEST(BasalSchedulerTest, changeTimeZone_Should_LeaveAClockJumpToTheNextTick)
 
     EXPECT_TRUE(scheduler.tick(START + 7200, 10.0f).clockJumpDetected);
 }
+
+TEST(BasalSchedulerTest, tick_Should_DeliverStepsOnce_When_AZoneWasSavedInTheSameSecond)
+{
+    // Arrange: 3 U/h is one step of 0.05 U per minute
+    constexpr time_t START = 1700006400;
+    BasalScheduler scheduler(0.05f);
+    BasalProfile profile{};
+    profile.segmentCount = 1U;
+    profile.segments[0] = BasalSegment{0U, 3.0f};
+    ASSERT_TRUE(scheduler.setProfile(profile));
+    (void)scheduler.tick(START);
+
+    for (int minute = 1; minute <= 4; ++minute)
+    {
+        // Act: the same zone again, as when only the phone setting changes
+        const time_t now = START + minute * 60;
+        ASSERT_TRUE(scheduler.changeTimeZone(TimeZone{}, now, 10.0f, 60));
+
+        // Assert
+        EXPECT_NEAR(scheduler.tick(now, 10.0f, 0).unitsToDeliver, 0.05f, 1e-5f);
+        EXPECT_FLOAT_EQ(scheduler.tick(now, 10.0f, 0).unitsToDeliver, 0.0f);
+    }
+}

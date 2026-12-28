@@ -270,12 +270,6 @@ BasalTickResult BasalScheduler::tick(time_t now, float maxBasalRateUph, int64_t 
     }
 
     const int64_t dt = static_cast<int64_t>(now) - static_cast<int64_t>(mLastTickTimestamp);
-    if (dt == 0)
-    {
-        result.tbrExpired = std::exchange(mTbrExpired, false);
-        return result;
-    }
-
     // Backward jump or excessive forward jump: re-anchor with zero silent catch-up
     if (dt < 0 || dt > mMaxTickDeltaSec)
     {
@@ -291,6 +285,7 @@ BasalTickResult BasalScheduler::tick(time_t now, float maxBasalRateUph, int64_t 
         return result;
     }
 
+    // Adds nothing when a time zone change already counted this second, but its steps still have to be paid out
     accrueUntil(now, maxBasalRateUph, maxElapsedSec);
     result.tbrExpired = std::exchange(mTbrExpired, false);
 

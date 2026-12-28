@@ -540,7 +540,9 @@ private:
     int persistActiveLogPage();
     int persistInFlight();
     int loadAllState();
-    bool loadHistoryAndLog();
+    int loadHistory();
+    int recoverHistory();
+    void keepNextDeliveryIdAfterInFlight();
     void loadLogPages();
     void loadTimeZone();
     void collectOrderedLogPages(std::array<uint8_t, LOG_PAGE_COUNT> &outOrder, size_t &outPageCount) const;

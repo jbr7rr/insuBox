@@ -254,7 +254,9 @@ int DeliveryLedger::loadAllState()
 
     loadTimeZone();
 
-    if (loadHistoryAndLog())
+    const int historyRc = loadHistory();
+    loadLogPages();
+    if (historyRc != 0 && historyRc != -ENOENT)
     {
         mCorruptKeysMask |= CORRUPT_HISTORY;
     }
@@ -271,18 +273,13 @@ int DeliveryLedger::loadAllState()
         mCorruptKeysMask |= CORRUPT_FAULTS;
     }
 
-    if (mInFlight.active && mInFlight.deliveryId >= mNextDeliveryId)
-    {
-        mNextDeliveryId = mInFlight.deliveryId + 1U;
-    }
+    keepNextDeliveryIdAfterInFlight();
 
     return (mCorruptKeysMask != 0U) ? -EIO : 0;
 }
 
-bool DeliveryLedger::loadHistoryAndLog()
+int DeliveryLedger::loadHistory()
 {
-    bool hadError = false;
-
     size_t histLen = 0U;
     auto *histBlob = reinterpret_cast<VersionedBlob<HistoryBlob> *>(mScratch);
     const int histRc = mStorage.read(KEY_HISTORY, histBlob, sizeof(VersionedBlob<HistoryBlob>), histLen);
@@ -325,17 +322,14 @@ bool DeliveryLedger::loadHistoryAndLog()
         else
         {
             LOG_ERR("Corrupted history blob in storage");
-            hadError = true;
+            return -EILSEQ;
         }
     }
     else if (histRc != -ENOENT)
     {
         LOG_ERR("Failed reading history blob: %d", histRc);
-        hadError = true;
     }
-
-    loadLogPages();
-    return hadError;
+    return histRc;
 }
 
 void DeliveryLedger::loadLogPages()
@@ -404,6 +398,49 @@ void DeliveryLedger::loadLogPages()
     }
 }
 
+int DeliveryLedger::recoverHistory()
+{
+    mCorruptKeysMask = static_cast<uint8_t>(mCorruptKeysMask & ~CORRUPT_HISTORY);
+    // A read error can be temporary: never throw away recent insulin that is still in flash
+    if (loadHistory() == 0)
+    {
+        keepNextDeliveryIdAfterInFlight();
+        return 0;
+    }
+
+    mRecentBoluses = {};
+    mBolusHead = 0U;
+    mBolusCount = 0U;
+    mBasalBuckets = {};
+    mBasalBucketHead = 0U;
+    mBasalBucketCount = 0U;
+    mNextDeliveryId = 1U;
+    mLastCommittedDeliveryId = 0U;
+    mPersistedCommittedDeliveryId = 0U;
+    mTotalConfirmedUnits = 0.0f;
+    mCurrentLocalDay = -1;
+    mDayIncomplete = true;
+    mDailyBolusUnits = 0.0f;
+    mDailyBasalUnits = 0.0f;
+    mDeliveredBolusUnits = 0.0;
+    mDeliveredBasalUnits = 0.0;
+    keepNextDeliveryIdAfterInFlight();
+    const int rc = persistHistory();
+    if (rc != 0)
+    {
+        mCorruptKeysMask |= CORRUPT_HISTORY;
+    }
+    return rc;
+}
+
+void DeliveryLedger::keepNextDeliveryIdAfterInFlight()
+{
+    if (mInFlight.active && mInFlight.deliveryId >= mNextDeliveryId)
+    {
+        mNextDeliveryId = mInFlight.deliveryId + 1U;
+    }
+}
+
 int DeliveryLedger::resetCorruptedState(time_t now)
 {
     if (mStorageInitFailed)
@@ -463,23 +500,7 @@ int DeliveryLedger::resetCorruptedState(time_t now)
 
     if ((mCorruptKeysMask & CORRUPT_HISTORY) != 0U)
     {
-        mRecentBoluses = {};
-        mBolusHead = 0U;
-        mBolusCount = 0U;
-        mBasalBuckets = {};
-        mBasalBucketHead = 0U;
-        mBasalBucketCount = 0U;
-        mNextDeliveryId = 1U;
-        mLastCommittedDeliveryId = 0U;
-        mPersistedCommittedDeliveryId = 0U;
-        mTotalConfirmedUnits = 0.0f;
-        mCurrentLocalDay = -1;
-        mDayIncomplete = true;
-        mDailyBolusUnits = 0.0f;
-        mDailyBasalUnits = 0.0f;
-        mDeliveredBolusUnits = 0.0;
-        mDeliveredBasalUnits = 0.0;
-        const int rc = persistHistory();
+        const int rc = recoverHistory();
         if (firstErr == 0)
         {
             firstErr = rc;
@@ -607,6 +628,11 @@ int DeliveryLedger::beginDelivery(DeliveryKind kind, float requestedUnits, float
         LOG_ERR("Invalid beginDelivery parameters");
         return -EINVAL;
     }
+    if (!isDeliveredTotalValid())
+    {
+        LOG_ERR("Cannot begin a delivery without the history");
+        return -EIO;
+    }
     if (timestamp <= 0 || mInFlight.active)
     {
         LOG_ERR("Cannot begin delivery (ts=%lld active=%d)", static_cast<long long>(timestamp), mInFlight.active);
@@ -663,6 +689,11 @@ int DeliveryLedger::commitDelivery(float finalDeliveredUnits, float finalReservo
     {
         LOG_ERR("Invalid commitDelivery parameters");
         return -EINVAL;
+    }
+    if (!isDeliveredTotalValid())
+    {
+        LOG_ERR("Keeping the delivery in-flight until the history is available");
+        return -EIO;
     }
 
     const DeliveryKind kind = mInFlight.kind;
@@ -722,7 +753,8 @@ int DeliveryLedger::commitDelivery(float finalDeliveredUnits, float finalReservo
 ReconciliationResult DeliveryLedger::reconcileAfterReboot(float measuredReservoirUnits, time_t now)
 {
     ReconciliationResult result{};
-    if (!mInFlight.active)
+    // Without the history this would replace the insulin that is still in flash. The delivery stays pending.
+    if (!mInFlight.active || !isDeliveredTotalValid())
     {
         return result;
     }
@@ -1235,7 +1267,7 @@ bool DeliveryLedger::readLogPageBySequence(uint32_t minSequence, LedgerLogEntry 
 
 int DeliveryLedger::checkDailyRollover(time_t now)
 {
-    if (now <= 0 || !mClockTrusted || !mTimeZone.isValid())
+    if (now <= 0 || !mClockTrusted || !mTimeZone.isValid() || !isDeliveredTotalValid())
     {
         return 0;
     }
@@ -1434,6 +1466,11 @@ void DeliveryLedger::recordConfirmedDelivery(DeliveryKind kind, float units, tim
 
 int DeliveryLedger::persistHistory()
 {
+    if (!isDeliveredTotalValid())
+    {
+        LOG_ERR("Not overwriting a history that could not be read");
+        return -EIO;
+    }
     auto *blob = reinterpret_cast<VersionedBlob<HistoryBlob> *>(mScratch);
     blob->magic = LEDGER_MAGIC;
     blob->version = LEDGER_VERSION;

@@ -2400,6 +2400,24 @@ TEST_F(PumpServiceTimeTest, newTimeZone_Should_NotChangeTheRateOfTimeThatPassed)
     mService.tickBasal();
 }
 
+TEST_F(PumpServiceTimeTest, phoneSetting_Should_NotDelayTheBasalDose)
+{
+    // Arrange: one step per minute
+    BasalProfile profile{};
+    profile.segmentCount = 1U;
+    profile.segments[0] = BasalSegment{0U, 3.0f};
+    makePumpReady();
+    dispatchAndFlush(BasalProfileUpdate{profile});
+    mService.tickBasal();
+    mClock.advance(60);
+
+    // Act and assert
+    dispatchAndFlush(SetConfirmPhoneTimeZone{false});
+    EXPECT_CALL(mMockDevice, onBolusRequest(::testing::FloatEq(0.05f), _)).Times(1);
+    mService.tickBasal();
+    mService.tickBasal();
+}
+
 TEST_F(PumpServiceTimeTest, todaysInsulin_Should_Survive_When_AWrongDateIsCorrected)
 {
     // Arrange

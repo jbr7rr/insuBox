@@ -1,8 +1,10 @@
+#include "mocks/FakeClock.h"
 #include "mocks/InMemoryStorage.h"
 #include "mocks/TestTimeZone.h"
 #include <gtest/gtest.h>
 #include <pump/DeliveryLedger.h>
 #include <pump/NvsStorage.h>
+#include <pump/SafetySupervisor.h>
 
 #include <cerrno>
 #include <cmath>
@@ -1248,8 +1250,8 @@ TEST(DeliveryLedgerTest, totals_Should_BeInvalid_While_InsulinCanBeMissing)
         deliver(ledger, DeliveryKind::BOLUS, 2.0f, AMSTERDAM_MIDNIGHT + ONE_HOUR);
     }
 
-    // Act: the history cannot be read
-    storage.setFailReadKey("hist");
+    // Act: the history is damaged
+    storage.corruptKey("hist", {0xDE, 0xAD});
     {
         DeliveryLedger broken(storage);
         ASSERT_NE(broken.init(), 0);
@@ -1257,7 +1259,6 @@ TEST(DeliveryLedgerTest, totals_Should_BeInvalid_While_InsulinCanBeMissing)
         EXPECT_FALSE(broken.isDeliveredTotalValid());
 
         // Act: the user resets it
-        storage.setFailReadKey("");
         ASSERT_EQ(broken.resetCorruptedState(AMSTERDAM_MIDNIGHT + 2 * ONE_HOUR), 0);
         ASSERT_EQ(broken.checkDailyRollover(AMSTERDAM_MIDNIGHT + 2 * ONE_HOUR), 0);
         EXPECT_FALSE(broken.isDailyTotalValid());
@@ -1271,4 +1272,66 @@ TEST(DeliveryLedgerTest, totals_Should_BeInvalid_While_InsulinCanBeMissing)
     EXPECT_FALSE(rebooted.isDailyTotalValid());
     ASSERT_EQ(rebooted.checkDailyRollover(AMSTERDAM_MIDNIGHT + 24 * ONE_HOUR), 0);
     EXPECT_TRUE(rebooted.isDailyTotalValid());
+}
+
+TEST(DeliveryLedgerTest, unreadableHistory_Should_StayInFlash_And_KeepTheHourlyCap)
+{
+    constexpr time_t DELIVERED = AMSTERDAM_MIDNIGHT - 60;
+    for (const bool pending : {false, true})
+    {
+        for (const bool userResets : {false, true})
+        {
+            // Arrange: 6 U just before midnight, and maybe a delivery that was cut off
+            InMemoryStorage storage;
+            {
+                DeliveryLedger ledger(storage);
+                ASSERT_EQ(ledger.init(), 0);
+                ASSERT_EQ(ledger.setTimeZoneSetting(placeSetting("Europe/Amsterdam")), 0);
+                deliver(ledger, DeliveryKind::BOLUS, 6.0f, DELIVERED);
+                if (pending)
+                {
+                    ASSERT_EQ(ledger.beginDelivery(DeliveryKind::BOLUS, 1.0f, 100.0f, DELIVERED + 10), 0);
+                }
+            }
+
+            // Act: one failed read at boot, and everything the pump does by itself afterwards
+            {
+                storage.setFailReadKey("hist");
+                DeliveryLedger broken(storage);
+                ASSERT_NE(broken.init(), 0);
+                storage.setFailReadKey("");
+                (void)broken.checkDailyRollover(DELIVERED + 30);
+                (void)broken.checkDailyRollover(AMSTERDAM_MIDNIGHT);
+                (void)broken.shiftDeliveryTimestamps(5, AMSTERDAM_MIDNIGHT);
+                (void)broken.clampFutureDeliveryTimestamps(AMSTERDAM_MIDNIGHT);
+                broken.restartDayAfterClockCorrection(AMSTERDAM_MIDNIGHT);
+                ASSERT_EQ(broken.setTimeZoneSetting(placeSetting("Europe/Berlin")), 0);
+                EXPECT_FALSE(broken.reconcileAfterReboot(99.0f, AMSTERDAM_MIDNIGHT).hadInFlight);
+                EXPECT_EQ(broken.hasPendingReconciliation(), pending);
+                EXPECT_NE(broken.beginDelivery(DeliveryKind::BOLUS, 1.0f, 100.0f, AMSTERDAM_MIDNIGHT), 0);
+                if (userResets)
+                {
+                    ASSERT_EQ(broken.resetCorruptedState(AMSTERDAM_MIDNIGHT), 0);
+                    EXPECT_FLOAT_EQ(broken.getDeliveredWithinWindow(AMSTERDAM_MIDNIGHT, 3600), pending ? 7.0f : 6.0f);
+                }
+            }
+
+            // Assert: nothing is lost after a restart
+            DeliveryLedger rebooted(storage);
+            ASSERT_EQ(rebooted.init(), 0);
+            EXPECT_EQ(rebooted.reconcileAfterReboot(99.0f, AMSTERDAM_MIDNIGHT).hadInFlight, pending);
+            const float expected = pending ? 7.0f : 6.0f;
+            EXPECT_FLOAT_EQ(rebooted.getDeliveredWithinWindow(AMSTERDAM_MIDNIGHT, 3600), expected);
+            EXPECT_FLOAT_EQ(rebooted.getDeliveredTotals().bolusUnits, expected);
+
+            FakeClock clock{AMSTERDAM_MIDNIGHT};
+            SafetySupervisor supervisor(clock, rebooted);
+            supervisor.setTimeZoneKnown(true);
+            supervisor.setCalibrated(true);
+            supervisor.setReservoirState(true, true, 100.0f);
+            supervisor.setPrimed(true);
+            EXPECT_EQ(supervisor.evaluateBolus(15.0f, AMSTERDAM_MIDNIGHT).reason,
+                      SafetyRejectReason::EXCEEDS_MAX_HOURLY_DELIVERY);
+        }
+    }
 }
