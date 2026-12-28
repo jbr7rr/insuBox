@@ -39,6 +39,8 @@ public:
 
         const auto *bytes = static_cast<const uint8_t *>(data);
         mStore[std::string(key)] = std::vector<uint8_t>(bytes, bytes + len);
+        ++mWriteCount;
+        mLastWriteBytes = len;
         return 0;
     }
 
@@ -94,10 +96,22 @@ public:
     void clear()
     {
         mStore.clear();
+        mWriteCount = 0U;
+        mLastWriteBytes = 0U;
+    }
+    size_t getWriteCount() const
+    {
+        return mWriteCount;
+    }
+    size_t getLastWriteBytes() const
+    {
+        return mLastWriteBytes;
     }
 
 private:
     std::map<std::string, std::vector<uint8_t>> mStore;
+    size_t mWriteCount{0U};
+    size_t mLastWriteBytes{0U};
     bool mFailInit{false};
     bool mFailNextWrite{false};
     bool mFailAllWrites{false};

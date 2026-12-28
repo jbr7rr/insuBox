@@ -400,6 +400,7 @@ PumpTherapySnapshot PumpService::buildTherapySnapshotLocked() const
     snap.reservoirLevelKnown = mSafetySupervisor.isReservoirLevelKnown();
     snap.reservoirLevelUnits = mSafetySupervisor.getReservoirLevelUnits();
     snap.primed = mSafetySupervisor.isPrimed();
+    snap.calibrated = mSafetySupervisor.isCalibrated();
     snap.usbConnected = mSafetySupervisor.isUsbConnected();
     snap.clockJumpLatched = mSafetySupervisor.isClockJumpLatched();
     snap.faultLockout = mSafetySupervisor.isFaulted();
@@ -432,7 +433,13 @@ PumpService::ClockSyncSideEffects PumpService::syncPumpClockLocked(time_t now)
         return effects;
     }
 
+    const bool hadClock = mSafetySupervisor.hasSeenClock();
     const ClockSyncResult sync = mSafetySupervisor.syncClock(now);
+    if (!hadClock && mSafetySupervisor.hasSeenClock() && !mReferenceTimeLogged)
+    {
+        mReferenceTimeLogged = true;
+        (void)mLedger.appendLog(LedgerEventType::REFERENCE_TIME, 0.0f, 0U, now);
+    }
     if (sync.shiftDeltaSec != 0)
     {
         (void)mLedger.shiftDeliveryTimestamps(sync.shiftDeltaSec, now);
@@ -445,14 +452,30 @@ PumpService::ClockSyncSideEffects PumpService::syncPumpClockLocked(time_t now)
         effects.jumpLatched = true;
         if (mBasalScheduler.isTbrActive())
         {
+            const float endedRate = mBasalScheduler.getTempBasalRate().rateUph;
             mBasalScheduler.cancelTbr();
             effects.tbrCanceled = true;
+            (void)mLedger.appendLog(LedgerEventType::TBR_ENDED, endedRate, 1U, now);
         }
         mBasalScheduler.resetAnchor();
         (void)mLedger.appendLog(LedgerEventType::ALARM, 0.0f, static_cast<uint16_t>(AnnunciationType::DATE_TIME_ISSUE),
                                 now);
     }
     return effects;
+}
+
+void PumpService::logEffectiveBasalRateIfChangedLocked(time_t now)
+{
+    if (now <= 0)
+    {
+        return;
+    }
+    const float effectiveRate = mBasalScheduler.getEffectiveRateAt(now, mSafetySupervisor.getLimits().maxBasalRateUph);
+    if (!mLastLoggedBasalRateUph.has_value() || std::fabs(effectiveRate - *mLastLoggedBasalRateUph) > 1e-4f)
+    {
+        mLastLoggedBasalRateUph = effectiveRate;
+        (void)mLedger.appendLog(LedgerEventType::BASAL_RATE_CHANGED, effectiveRate, 0U, now);
+    }
 }
 
 bool PumpService::beginDeliveryLocked(DeliveryKind kind, float units, time_t now, uint32_t stopGeneration,
@@ -476,6 +499,11 @@ bool PumpService::beginDeliveryLocked(DeliveryKind kind, float units, time_t now
         (kind == DeliveryKind::BOLUS) ? PumpActiveMode::DELIVERING_BOLUS : PumpActiveMode::DELIVERING_BASAL;
     mSafetySupervisor.setActiveMode(mode);
     mDeliveryOrPrimeActive.store(true, std::memory_order_release);
+    if (kind == DeliveryKind::BOLUS)
+    {
+        const uint16_t bolusIdCode = static_cast<uint16_t>(mLedger.getInFlightDelivery().deliveryId & 0xFFFFU);
+        (void)mLedger.appendLog(LedgerEventType::BOLUS_PROGRAMMED, units, bolusIdCode, now);
+    }
     return true;
 }
 
@@ -753,6 +781,11 @@ void PumpService::handleTempBasalRequest(const TempBasalRequest &request)
             {
                 decision = SafetyDecision{false, SafetyRejectReason::INVALID_INPUT, std::nullopt};
             }
+            else
+            {
+                (void)mLedger.appendLog(LedgerEventType::TBR_STARTED, request.rateUph, request.durationMinutes, now);
+                logEffectiveBasalRateIfChangedLocked(now);
+            }
         }
         else
         {
@@ -772,7 +805,15 @@ void PumpService::handleCancelTempBasal()
 {
     {
         utils::lock_guard lock(mMutex);
+        const bool wasActive = mBasalScheduler.isTbrActive();
+        const float endedRate = mBasalScheduler.getTempBasalRate().rateUph;
         mBasalScheduler.cancelTbr();
+        if (wasActive)
+        {
+            const time_t now = mClock.now();
+            (void)mLedger.appendLog(LedgerEventType::TBR_ENDED, endedRate, 1U, (now > 0) ? now : 0);
+            logEffectiveBasalRateIfChangedLocked(now);
+        }
     }
     emitAnnunciation(AnnunciationType::TBR_CANCELED, false);
     publishTherapySnapshot();
@@ -794,6 +835,7 @@ void PumpService::handleBasalProfileUpdate(const BasalProfileUpdate &update)
             else
             {
                 (void)mBasalScheduler.setProfile(update.profile, mSafetySupervisor.getLimits().maxBasalRateUph);
+                logEffectiveBasalRateIfChangedLocked(mClock.now());
             }
         }
     }
@@ -958,6 +1000,8 @@ void PumpService::handleClockJumpAcknowledge()
         if (mSafetySupervisor.acknowledgeClockJump(now))
         {
             mBasalScheduler.resetAnchor();
+            mReferenceTimeLogged = true;
+            (void)mLedger.appendLog(LedgerEventType::REFERENCE_TIME, 0.0f, 1U, now);
             clearedJump = true;
         }
     }
@@ -1348,6 +1392,12 @@ void PumpService::tickBasal()
         if (now > 0)
         {
             mLastBasalUptimeSec = nowUptime;
+            (void)mLedger.checkDailyRollover(now);
+            if (tickResult.tbrExpired)
+            {
+                (void)mLedger.appendLog(LedgerEventType::TBR_ENDED, 0.0f, 0U, now);
+            }
+            logEffectiveBasalRateIfChangedLocked(now);
         }
         if (tickResult.unitsToDeliver > 0.0f)
         {
@@ -1452,6 +1502,10 @@ void PumpService::pumpStatusUpdate(const PumpStatus &status)
         }
 
         mSafetySupervisor.setReservoirState(attached, levelKnown, levelUnits);
+        if (status.calibrated.has_value())
+        {
+            mSafetySupervisor.setCalibrated(*status.calibrated);
+        }
         if (status.primed.has_value())
         {
             mSafetySupervisor.setPrimed(*status.primed);

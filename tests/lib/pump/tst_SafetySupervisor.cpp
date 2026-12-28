@@ -14,6 +14,7 @@ namespace
         void SetUp() override
         {
             ASSERT_EQ(mLedger.init(), 0);
+            mSupervisor.setCalibrated(true);
             mSupervisor.setReservoirState(true, true, 100.0f);
             mSupervisor.setPrimed(true);
         }
@@ -381,6 +382,7 @@ TEST_F(SafetySupervisorTest, CoversRemainingBranchesForBasalMicroBolusTbrAndProf
     ASSERT_EQ(freshLedger.init(), 0);
     FakeClock backClock{1700000000, 100};
     SafetySupervisor freshSup(backClock, freshLedger);
+    freshSup.setCalibrated(true);
     freshSup.setReservoirState(true, true, 50.0f);
     freshSup.setPrimed(true);
     ASSERT_TRUE(freshSup.evaluateBolus(1.0f, backClock.now()).allowed);
@@ -547,4 +549,44 @@ TEST_F(SafetySupervisorTest, PatientTypeCeilingsAndRiskComparisonAreEnforced)
     invalidType.patientType = static_cast<PatientType>(99U);
     EXPECT_FALSE(invalidType.isValid());
     EXPECT_FALSE(mSupervisor.setLimits(invalidType));
+}
+
+TEST_F(SafetySupervisorTest, UncalibratedUnitBlocksTherapyAndPrimeButAllowsRetractAndStop)
+{
+    // Arrange — fresh supervisor defaults fail-closed to uncalibrated
+    InMemoryStorage freshStorage;
+    DeliveryLedger freshLedger(freshStorage);
+    ASSERT_EQ(freshLedger.init(), 0);
+    SafetySupervisor uncalibratedSup(mClock, freshLedger);
+    uncalibratedSup.setReservoirState(true, true, 150.0f);
+    uncalibratedSup.setPrimed(true);
+
+    // Act & Assert
+    EXPECT_FALSE(uncalibratedSup.isCalibrated());
+    const SafetyDecision bolusDec = uncalibratedSup.evaluateBolus(1.0f, mClock.now());
+    EXPECT_FALSE(bolusDec.allowed);
+    EXPECT_EQ(bolusDec.reason, SafetyRejectReason::NOT_CALIBRATED);
+    EXPECT_EQ(bolusDec.annunciation, AnnunciationType::SYSTEM_ISSUE);
+
+    const SafetyDecision basalDec = uncalibratedSup.evaluateBasalMicroBolus(0.05f, mClock.now());
+    EXPECT_FALSE(basalDec.allowed);
+    EXPECT_EQ(basalDec.reason, SafetyRejectReason::NOT_CALIBRATED);
+
+    const SafetyDecision tbrDec = uncalibratedSup.evaluateTempBasal(1.0f, 30U, mClock.now());
+    EXPECT_FALSE(tbrDec.allowed);
+    EXPECT_EQ(tbrDec.reason, SafetyRejectReason::NOT_CALIBRATED);
+
+    const SafetyDecision primeDec = uncalibratedSup.evaluatePrime();
+    EXPECT_FALSE(primeDec.allowed);
+    EXPECT_EQ(primeDec.reason, SafetyRejectReason::NOT_CALIBRATED);
+
+    // Retract (which triggers calibration sweep) and Stop remain permitted
+    EXPECT_TRUE(uncalibratedSup.evaluateRetract().allowed);
+    EXPECT_TRUE(uncalibratedSup.evaluateStop().allowed);
+
+    // Act — mark calibrated
+    uncalibratedSup.setCalibrated(true);
+    EXPECT_TRUE(uncalibratedSup.isCalibrated());
+    EXPECT_TRUE(uncalibratedSup.evaluateBolus(1.0f, mClock.now()).allowed);
+    EXPECT_TRUE(uncalibratedSup.evaluatePrime().allowed);
 }

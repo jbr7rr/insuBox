@@ -212,6 +212,7 @@ void VirtualPumpDevice::_updateStatus()
         .reservoirAttached = true,
         .primed = mPrimed,
         .retractCompleted = mRetractCompleted ? std::optional<bool>(true) : std::nullopt,
+        .calibrated = true,
     };
 
     mPumpDeviceCallback.pumpStatusUpdate(status);

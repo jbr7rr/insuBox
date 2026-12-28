@@ -461,8 +461,8 @@ TEST(DeliveryLedgerTest, CorruptLogResetsCleanlyAndProfileAboveLimitClampsAtBoot
         ASSERT_EQ(ledger.saveSafetyLimits(tighter), 0);
     }
 
-    // Corrupt only the event log
-    storage.corruptKey("log", {0xBA, 0xAD, 0xF0, 0x0D});
+    // Corrupt only the event log page
+    storage.corruptKey("lg00", {0xBA, 0xAD, 0xF0, 0x0D});
 
     // Act
     DeliveryLedger rebooted(storage);
@@ -692,4 +692,121 @@ TEST(DeliveryLedgerTest, PatientTypePersistsAcrossRebootAndRejectsTierOverflow)
     EXPECT_FLOAT_EQ(rebooted.getSafetyLimits().maxSingleBolusUnits, 40.0f);
     EXPECT_FLOAT_EQ(rebooted.getSafetyLimits().maxBasalRateUph, 18.0f);
     EXPECT_FLOAT_EQ(rebooted.getSafetyLimits().maxHourlyDeliveryUnits, 58.0f);
+}
+
+TEST(DeliveryLedgerTest, PagedHistoryRetains1024EventsAcrossRebootWithSinglePageWritesAndRacpPagination)
+{
+    // Arrange
+    static_assert(DeliveryLedger::MAX_LOG_ENTRIES >= 1000U, "History ring must hold at least 1000 events");
+    InMemoryStorage storage;
+    const size_t totalWrites = DeliveryLedger::MAX_LOG_ENTRIES + 50U;
+    {
+        DeliveryLedger ledger(storage);
+        ASSERT_EQ(ledger.init(), 0);
+        EXPECT_EQ(ledger.getOldestLogSequence(), 0U);
+
+        for (size_t i = 0U; i < totalWrites; ++i)
+        {
+            const size_t writesBefore = storage.getWriteCount();
+            ASSERT_EQ(ledger.appendLog(LedgerEventType::BOLUS_DELIVERED, 1.0f, static_cast<uint16_t>(i),
+                                       1700000000 + static_cast<time_t>(i * 60U)),
+                      0);
+            // Each append writes exactly one compact page (< 1024 B), never the whole ring
+            EXPECT_EQ(storage.getWriteCount() - writesBefore, 1U);
+            EXPECT_LT(storage.getLastWriteBytes(), 1024U);
+        }
+
+        EXPECT_EQ(ledger.getLogCount(), DeliveryLedger::MAX_LOG_ENTRIES);
+        EXPECT_EQ(ledger.getOldestLogSequence(), 51U);
+    }
+
+    // Act — reload across reboot and paginate via readLogPageBySequence
+    DeliveryLedger rebooted(storage);
+    ASSERT_EQ(rebooted.init(), 0);
+
+    // Assert
+    EXPECT_EQ(rebooted.getLogCount(), DeliveryLedger::MAX_LOG_ENTRIES);
+    EXPECT_EQ(rebooted.getOldestLogSequence(), 51U);
+    EXPECT_EQ(rebooted.getNextLogSequence(), totalWrites + 1U);
+
+    // Invalid args
+    size_t count = 99U;
+    std::array<LedgerLogEntry, 16> pageBuf{};
+    EXPECT_FALSE(rebooted.readLogPageBySequence(1U, nullptr, 16U, count));
+    EXPECT_FALSE(rebooted.readLogPageBySequence(1U, pageBuf.data(), 0U, count));
+
+    // Export all 1024 entries in 16-entry RACP pages and verify strict ascending sequence order
+    uint32_t cursor = 1U; // Below oldest -> clamps to oldest (51)
+    size_t exported = 0U;
+    uint32_t expectedSeq = 51U;
+    while (exported < DeliveryLedger::MAX_LOG_ENTRIES + 16U)
+    {
+        ASSERT_TRUE(rebooted.readLogPageBySequence(cursor, pageBuf.data(), pageBuf.size(), count));
+        if (count == 0U)
+        {
+            break;
+        }
+        for (size_t i = 0U; i < count; ++i)
+        {
+            EXPECT_EQ(pageBuf[i].sequence, expectedSeq);
+            EXPECT_EQ(pageBuf[i].code, static_cast<uint16_t>(expectedSeq - 1U));
+            ++expectedSeq;
+        }
+        exported += count;
+        cursor = pageBuf[count - 1U].sequence + 1U;
+    }
+    EXPECT_EQ(exported, DeliveryLedger::MAX_LOG_ENTRIES);
+}
+
+TEST(DeliveryLedgerTest, BasalMicroBolusesDoNotFloodLogAndDailyRolloverEmitsDailyTotals)
+{
+    // Arrange
+    InMemoryStorage storage;
+    DeliveryLedger ledger(storage);
+    ASSERT_EQ(ledger.init(), 0);
+
+    constexpr time_t day1Start = 1700006400; // 2023-11-15 00:00:00 UTC
+    // Deliver 20 routine basal micro-boluses + 1 bolus on Day 1
+    for (int i = 0; i < 20; ++i)
+    {
+        const time_t ts = day1Start + i * 300;
+        ASSERT_EQ(ledger.beginDelivery(DeliveryKind::BASAL, 0.1f, 200.0f - i * 0.1f, ts), 0);
+        ASSERT_EQ(ledger.commitDelivery(0.1f, 200.0f - (i + 1) * 0.1f, false, ts + 5), 0);
+    }
+    ASSERT_EQ(ledger.beginDelivery(DeliveryKind::BOLUS, 4.5f, 198.0f, day1Start + 7200), 0);
+    ASSERT_EQ(ledger.commitDelivery(4.5f, 193.5f, false, day1Start + 7210), 0);
+
+    // Assert — only the 1 bolus was logged (not 20 routine basal micro-boluses)
+    EXPECT_EQ(ledger.getLogCount(), 1U);
+
+    // Act — roll over to Day 2
+    const time_t day2Start = day1Start + 86400;
+    ASSERT_EQ(ledger.checkDailyRollover(day2Start), 0);
+
+    // Assert — DAILY_TOTAL bolus (4.5 U) and basal (2.0 U) emitted
+    ASSERT_EQ(ledger.getLogCount(), 3U);
+    LedgerLogEntry bolusTotal{};
+    LedgerLogEntry basalTotal{};
+    ASSERT_TRUE(ledger.getLogEntry(1U, bolusTotal));
+    ASSERT_TRUE(ledger.getLogEntry(2U, basalTotal));
+    EXPECT_EQ(bolusTotal.type, LedgerEventType::DAILY_TOTAL);
+    EXPECT_EQ(bolusTotal.code, DailyTotalCode::BOLUS);
+    EXPECT_NEAR(bolusTotal.units, 4.5f, 1e-4f);
+    EXPECT_EQ(basalTotal.type, LedgerEventType::DAILY_TOTAL);
+    EXPECT_EQ(basalTotal.code, DailyTotalCode::BASAL);
+    EXPECT_NEAR(basalTotal.units, 2.0f, 1e-4f);
+
+    // Same-day or invalid timestamps are no-ops; empty-log readLogPageBySequence returns 0 entries
+    EXPECT_EQ(ledger.checkDailyRollover(0), 0);
+    EXPECT_EQ(ledger.checkDailyRollover(day2Start + 3600), 0);
+    EXPECT_EQ(ledger.checkDailyRollover(day2Start + 86400), 0); // Day 2 had 0 U -> no empty DAILY_TOTAL
+    EXPECT_EQ(ledger.getLogCount(), 3U);
+
+    InMemoryStorage emptyStorage;
+    DeliveryLedger emptyLedger(emptyStorage);
+    ASSERT_EQ(emptyLedger.init(), 0);
+    std::array<LedgerLogEntry, 4> buf{};
+    size_t outCount = 99U;
+    ASSERT_TRUE(emptyLedger.readLogPageBySequence(1U, buf.data(), buf.size(), outCount));
+    EXPECT_EQ(outCount, 0U);
 }

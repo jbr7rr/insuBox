@@ -390,7 +390,7 @@ TEST_F(InsuBoxDevicePrimeTest, RejectsUncalibratedSensor)
     // Arrange
     TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
     ASSERT_EQ(device.setMotorPosition(0.0f), 0);
-    EXPECT_CALL(mPosSensor, isCalibrated()).WillOnce(Return(false));
+    EXPECT_CALL(mPosSensor, isCalibrated()).WillRepeatedly(Return(false));
 
     // Act
     device.startPrime();
@@ -770,7 +770,7 @@ TEST_F(InsuBoxDevicePrimeTest, UncalibratedRetractTransitionsToCalibrationAndAbo
     TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
     ASSERT_EQ(device.setMotorPosition(2.0f), 0);
 
-    EXPECT_CALL(mPosSensor, isCalibrated()).WillOnce(Return(false));
+    EXPECT_CALL(mPosSensor, isCalibrated()).WillRepeatedly(Return(false));
     EXPECT_CALL(mPosSensor, getPosition()).WillOnce(Return(std::nullopt));
     EXPECT_CALL(mPosSensor, readRawValues())
         .WillOnce(Return(r2(20000, 20000, 18500, 21000)))
@@ -795,7 +795,7 @@ TEST_F(InsuBoxDevicePrimeTest, CalibrationDetectsFlatStallAndAborts)
     TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
     ASSERT_EQ(device.setMotorPosition(2.0f), 0);
 
-    EXPECT_CALL(mPosSensor, isCalibrated()).WillOnce(Return(false));
+    EXPECT_CALL(mPosSensor, isCalibrated()).WillRepeatedly(Return(false));
     EXPECT_CALL(mPosSensor, getPosition()).WillOnce(Return(std::nullopt));
 
     // Homing stalls immediately (3 identical readings), then calibration runs pos 0..8
@@ -826,7 +826,7 @@ TEST_F(InsuBoxDevicePrimeTest, CalibrationAbortsOnSensorReadFailureAndMotorFault
     device.initDevice();
     ASSERT_EQ(device.setMotorPosition(2.0f), 0);
 
-    EXPECT_CALL(mPosSensor, isCalibrated()).WillOnce(Return(false));
+    EXPECT_CALL(mPosSensor, isCalibrated()).WillRepeatedly(Return(false));
     EXPECT_CALL(mPosSensor, getPosition()).WillOnce(Return(std::nullopt));
     EXPECT_CALL(mPosSensor, readRawValues())
         .WillOnce(Return(r2(20000, 20000, 18500, 21000)))
@@ -1124,4 +1124,31 @@ TEST_F(InsuBoxDevicePrimeTest, FailedRetractSensorReadReportsStandbyStatus)
     // Assert
     ASSERT_TRUE(waitForIdle(device, 1000));
     EXPECT_TRUE(sawStandbyUnprimed);
+}
+
+TEST_F(InsuBoxDevicePrimeTest, UncalibratedDeviceBlocksBolusAndReportsCalibratedFalse)
+{
+    // Arrange
+    TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+    ASSERT_EQ(device.setMotorPosition(0.0f), 0);
+    ON_CALL(mPosSensor, isCalibrated()).WillByDefault(Return(false));
+    ON_CALL(mPosSensor, getPosition()).WillByDefault(Return(std::nullopt));
+
+    bool sawUncalibratedStatus = false;
+    EXPECT_CALL(mCallback, pumpStatusUpdate(_)).WillRepeatedly([&](const PumpStatus &st) {
+        if (st.calibrated.has_value() && !(*st.calibrated))
+        {
+            sawUncalibratedStatus = true;
+        }
+    });
+
+    // Act — bolus must be blocked without moving the motor
+    const uint32_t startsBefore = mTimer.state.startCount;
+    device.startBolus(2.0f, 1700000000);
+    k_sleep(K_MSEC(50));
+
+    // Assert
+    EXPECT_STREQ(device.getStateName(), "IDLE");
+    EXPECT_EQ(mTimer.state.startCount, startsBefore);
+    EXPECT_TRUE(sawUncalibratedStatus);
 }

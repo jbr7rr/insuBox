@@ -146,6 +146,206 @@ namespace PosSensorMath
 
             return {t, distSq};
         }
+
+        float medianOfThree(float a, float b, float c)
+        {
+            if (a > b)
+            {
+                std::swap(a, b);
+            }
+            if (b > c)
+            {
+                std::swap(b, c);
+            }
+            if (a > b)
+            {
+                std::swap(a, b);
+            }
+            return b;
+        }
+
+        bool isRailedAxis(uint16_t val)
+        {
+            return (val == 0U || val == SCALED_MAX);
+        }
+
+        bool checkSensorSignals(const PosSensorReading *lut, size_t size, uint8_t expectedSensorCount,
+                                std::array<size_t, PosSensorReading::MAX_SENSORS> &peakIndices,
+                                CalibrationSelfTestResult &result)
+        {
+            float globalMinPeak = std::numeric_limits<float>::max();
+            float globalMinSpan = std::numeric_limits<float>::max();
+
+            for (uint8_t s = 0U; s < expectedSensorCount; ++s)
+            {
+                float maxMag = 0.0f;
+                size_t peakIdx = 0U;
+                size_t railedCount = 0U;
+                float minBx = std::numeric_limits<float>::max();
+                float maxBx = std::numeric_limits<float>::lowest();
+                float minBz = std::numeric_limits<float>::max();
+                float maxBz = std::numeric_limits<float>::lowest();
+
+                for (size_t i = 0U; i < size; ++i)
+                {
+                    const uint16_t rawX = lut[i].sensors[s].x;
+                    const uint16_t rawZ = lut[i].sensors[s].z;
+                    if (isRailedAxis(rawX) || isRailedAxis(rawZ))
+                    {
+                        ++railedCount;
+                    }
+                    const float bx = (static_cast<float>(rawX) - SCALED_ZERO) / GAUSS_SCALE;
+                    const float bz = (static_cast<float>(rawZ) - SCALED_ZERO) / GAUSS_SCALE;
+                    const float mag = std::sqrt(bx * bx + bz * bz);
+                    if (mag > maxMag)
+                    {
+                        maxMag = mag;
+                        peakIdx = i;
+                    }
+                    minBx = std::min(minBx, bx);
+                    maxBx = std::max(maxBx, bx);
+                    minBz = std::min(minBz, bz);
+                    maxBz = std::max(maxBz, bz);
+                }
+
+                const float spanX = maxBx - minBx;
+                const float spanZ = maxBz - minBz;
+                const float spanGauss = std::sqrt(spanX * spanX + spanZ * spanZ);
+                globalMinPeak = std::min(globalMinPeak, maxMag);
+                globalMinSpan = std::min(globalMinSpan, spanGauss);
+                peakIndices[s] = peakIdx;
+
+                if (railedCount * 2U > size)
+                {
+                    result.reason = CalibrationFailReason::SATURATED_SENSOR;
+                    result.failingSensorIndex = s;
+                    return false;
+                }
+                if (maxMag < MIN_CALIBRATION_PEAK_GAUSS)
+                {
+                    result.reason = CalibrationFailReason::WEAK_MAGNET_SIGNAL;
+                    result.failingSensorIndex = s;
+                    result.minPeakGauss = maxMag;
+                    return false;
+                }
+                if (spanGauss < MIN_CALIBRATION_SPAN_GAUSS)
+                {
+                    result.reason = CalibrationFailReason::INSUFFICIENT_SENSOR_SPAN;
+                    result.failingSensorIndex = s;
+                    result.minSpanGauss = spanGauss;
+                    return false;
+                }
+            }
+
+            result.minPeakGauss = globalMinPeak;
+            result.minSpanGauss = globalMinSpan;
+            return true;
+        }
+
+        bool checkSensorOrdering(const std::array<size_t, PosSensorReading::MAX_SENSORS> &peakIndices,
+                                 uint8_t expectedSensorCount, size_t size, CalibrationSelfTestResult &result)
+        {
+            const size_t minSep = (size >= 30U) ? 5U : 1U;
+            bool strictlyIncreasing = true;
+            bool strictlyDecreasing = true;
+
+            for (uint8_t s = 1U; s < expectedSensorCount; ++s)
+            {
+                if (peakIndices[s] < peakIndices[s - 1U] + minSep)
+                {
+                    strictlyIncreasing = false;
+                }
+                if (peakIndices[s - 1U] < peakIndices[s] + minSep)
+                {
+                    strictlyDecreasing = false;
+                }
+            }
+
+            if (!strictlyIncreasing && !strictlyDecreasing)
+            {
+                result.reason = CalibrationFailReason::NON_MONOTONIC_SENSOR_ORDER;
+                return false;
+            }
+            return true;
+        }
+
+        bool checkStrokeMonotonicityAndJitter(const PosSensorReading *lut, size_t size,
+                                              CalibrationSelfTestResult &result)
+        {
+            constexpr float MIN_STEP_FEATURE_DIST = 1e-6f;
+            constexpr size_t JITTER_HIST_BINS = 101U;
+            std::array<uint16_t, JITTER_HIST_BINS> jitterBins = {};
+            size_t jitterSamples = 0U;
+
+            float prevStep = 0.0f;
+            float currStep = 0.0f;
+            FeatureVector prevFeat = toFeatureVector(lut[0]);
+
+            for (size_t i = 0U; i + 1U < size; ++i)
+            {
+                const FeatureVector nextFeat = toFeatureVector(lut[i + 1U]);
+                const float distSq = featureDistanceSquared(prevFeat, nextFeat);
+                const float stepDist = std::sqrt(distSq);
+                if (!std::isfinite(stepDist) || stepDist <= MIN_STEP_FEATURE_DIST)
+                {
+                    result.reason = CalibrationFailReason::NON_MONOTONIC_STROKE;
+                    result.failingPositionIndex = static_cast<uint16_t>(i);
+                    return false;
+                }
+
+                if (i >= 2U)
+                {
+                    const float med = medianOfThree(prevStep, currStep, stepDist);
+                    const float jitterPct =
+                        (med > MIN_STEP_FEATURE_DIST) ? (std::fabs(currStep - med) / med) * 100.0f : 100.0f;
+                    const size_t bin = static_cast<size_t>(std::clamp(std::lround(jitterPct), 0L, 100L));
+                    ++jitterBins[bin];
+                    ++jitterSamples;
+                }
+                prevStep = currStep;
+                currStep = stepDist;
+                prevFeat = nextFeat;
+            }
+
+            if (jitterSamples > 0U)
+            {
+                const size_t p95Rank = (jitterSamples * 95U + 99U) / 100U;
+                size_t cumulative = 0U;
+                float p95Pct = 0.0f;
+                for (size_t b = 0U; b < JITTER_HIST_BINS; ++b)
+                {
+                    cumulative += jitterBins[b];
+                    if (cumulative >= p95Rank)
+                    {
+                        p95Pct = static_cast<float>(b);
+                        break;
+                    }
+                }
+                result.p95StepJitterPct = p95Pct;
+                if (p95Pct > MAX_CALIBRATION_P95_JITTER_PCT)
+                {
+                    result.reason = CalibrationFailReason::EXCESSIVE_STEP_JITTER;
+                    return false;
+                }
+            }
+
+            float prevInterpPos = -1.0f;
+            for (size_t i = 0U; i < size; ++i)
+            {
+                const auto interp = interpolateLUTPosition(lut, size, lut[i]);
+                if (!interp.has_value() ||
+                    std::fabs(*interp - static_cast<float>(i)) > MAX_CALIBRATION_SELF_INTERP_ERR_U ||
+                    *interp < prevInterpPos - 0.5f)
+                {
+                    result.reason = CalibrationFailReason::NON_MONOTONIC_STROKE;
+                    result.failingPositionIndex = static_cast<uint16_t>(i);
+                    return false;
+                }
+                prevInterpPos = *interp;
+            }
+
+            return true;
+        }
     } // namespace
 
     bool isValidReading(const PosSensorReading &reading)
@@ -374,5 +574,53 @@ namespace PosSensorMath
             return std::nullopt;
         }
         return bestPos;
+    }
+
+    CalibrationSelfTestResult validateCalibrationLUT(const PosSensorReading *lut, size_t size,
+                                                     uint8_t expectedSensorCount)
+    {
+        CalibrationSelfTestResult result{};
+        if (lut == nullptr || size < 2U || expectedSensorCount < 2U ||
+            expectedSensorCount > PosSensorReading::MAX_SENSORS)
+        {
+            result.reason = CalibrationFailReason::INVALID_INPUT;
+            return result;
+        }
+
+        for (size_t i = 0U; i < size; ++i)
+        {
+            if (lut[i].sensorCount != expectedSensorCount)
+            {
+                result.reason = CalibrationFailReason::SENSOR_COUNT_MISMATCH;
+                result.failingPositionIndex = static_cast<uint16_t>(i);
+                return result;
+            }
+            if (!isValidReading(lut[i]) || isZeroReading(lut[i]))
+            {
+                result.reason = CalibrationFailReason::INVALID_INPUT;
+                result.failingPositionIndex = static_cast<uint16_t>(i);
+                return result;
+            }
+        }
+
+        std::array<size_t, PosSensorReading::MAX_SENSORS> peakIndices = {};
+        if (!checkSensorSignals(lut, size, expectedSensorCount, peakIndices, result))
+        {
+            return result;
+        }
+
+        if (!checkSensorOrdering(peakIndices, expectedSensorCount, size, result))
+        {
+            return result;
+        }
+
+        if (!checkStrokeMonotonicityAndJitter(lut, size, result))
+        {
+            return result;
+        }
+
+        result.passed = true;
+        result.reason = CalibrationFailReason::NONE;
+        return result;
     }
 } // namespace PosSensorMath

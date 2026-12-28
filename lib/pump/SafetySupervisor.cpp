@@ -77,6 +77,11 @@ void SafetySupervisor::setPrimed(bool primed)
     mPrimed = primed;
 }
 
+void SafetySupervisor::setCalibrated(bool calibrated)
+{
+    mCalibrated = calibrated;
+}
+
 void SafetySupervisor::setUsbConnected(bool connected)
 {
     mUsbConnected = connected;
@@ -261,6 +266,11 @@ SafetyDecision SafetySupervisor::checkCommonDeliveryPreconditions(float amountUn
         return reject(SafetyRejectReason::USB_WEAR_INTERLOCK, AnnunciationType::SYSTEM_ISSUE);
     }
 
+    if (!mCalibrated)
+    {
+        return reject(SafetyRejectReason::NOT_CALIBRATED, AnnunciationType::SYSTEM_ISSUE);
+    }
+
     if (mActiveMode != PumpActiveMode::IDLE)
     {
         return reject(SafetyRejectReason::PUMP_BUSY);
@@ -360,6 +370,11 @@ SafetyDecision SafetySupervisor::evaluateTempBasal(float rateUph, uint16_t durat
         return reject(SafetyRejectReason::USB_WEAR_INTERLOCK, AnnunciationType::SYSTEM_ISSUE);
     }
 
+    if (!mCalibrated)
+    {
+        return reject(SafetyRejectReason::NOT_CALIBRATED, AnnunciationType::SYSTEM_ISSUE);
+    }
+
     if (!mReservoirAttached)
     {
         return reject(SafetyRejectReason::RESERVOIR_DETACHED, AnnunciationType::RESERVOIR_ISSUE);
@@ -408,6 +423,11 @@ SafetyDecision SafetySupervisor::evaluatePrime() const
     if (mUsbConnected)
     {
         return reject(SafetyRejectReason::USB_WEAR_INTERLOCK, AnnunciationType::SYSTEM_ISSUE);
+    }
+
+    if (!mCalibrated)
+    {
+        return reject(SafetyRejectReason::NOT_CALIBRATED, AnnunciationType::SYSTEM_ISSUE);
     }
 
     if (mActiveMode != PumpActiveMode::IDLE && mActiveMode != PumpActiveMode::FAULT_LOCKOUT)

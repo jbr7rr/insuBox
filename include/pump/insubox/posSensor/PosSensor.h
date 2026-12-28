@@ -52,6 +52,13 @@ public:
     }
 
     /**
+     * @brief Report whether all Devicetree-configured collinear TMAG5273 sensors are ready.
+     *
+     * @return True if every configured sensor reports `device_is_ready() == true`, false otherwise.
+     */
+    bool areAllSensorsReady() const;
+
+    /**
      * @brief Read all sensors and interpolate the current plunger position in Units from the LUT.
      *
      * @return Estimated plunger position in Units, or `std::nullopt` if uncalibrated or read fails.

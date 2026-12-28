@@ -234,6 +234,7 @@ private:
     void startDeviceBolus(float units, time_t timestamp, uint32_t stopGeneration);
     void emitRejection(const SafetyDecision &decision, float requestedUnits);
     void syncPlungerStateToLedger();
+    void logEffectiveBasalRateIfChangedLocked(time_t now);
 
     EventDispatcher &mDispatcher;
     IPumpDevice &mPumpDevice;
@@ -263,6 +264,8 @@ private:
     bool mUsbSystemIssueActive{false};
     bool mReconcileSystemIssueActive{false};
     bool mFaultPersistDirty{false};
+    bool mReferenceTimeLogged{false};
+    std::optional<float> mLastLoggedBasalRateUph{std::nullopt};
     float mPrimeStartReservoirUnits{0.0f};
 
     static IPumpDevice &getPumpDevice(IPumpDeviceCallback &pumpDeviceCallback);

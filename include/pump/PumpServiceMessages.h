@@ -16,6 +16,7 @@ struct PumpStatus
     std::optional<bool> reservoirAttached;
     std::optional<bool> primed;
     std::optional<bool> retractCompleted;
+    std::optional<bool> calibrated;
 };
 
 struct PumpAnnunciationStatus
@@ -137,6 +138,7 @@ struct PumpTherapySnapshot
     bool reservoirLevelKnown{false};
     float reservoirLevelUnits{0.0f};
     bool primed{false};
+    bool calibrated{false};
     bool usbConnected{false};
     bool clockJumpLatched{false};
     bool faultLockout{false};

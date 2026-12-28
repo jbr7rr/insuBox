@@ -62,6 +62,40 @@ namespace PosSensorMath
     constexpr float SOFT_NORM_RADIUS_GAUSS = 100.0f;
     constexpr uint16_t SCALED_MAX = 40000;
     constexpr int32_t MICRO_GAUSS_PER_GAUSS = 1000000;
+    constexpr float MIN_CALIBRATION_PEAK_GAUSS = 50.0f;
+    constexpr float MIN_CALIBRATION_SPAN_GAUSS = 30.0f;
+    constexpr float MAX_CALIBRATION_P95_JITTER_PCT = 20.0f;
+    constexpr float MAX_CALIBRATION_SELF_INTERP_ERR_U = 1.0f;
+
+    /**
+     * @brief Reason why an automated calibration LUT self-test failed.
+     */
+    enum class CalibrationFailReason : uint8_t
+    {
+        NONE = 0U,
+        INVALID_INPUT,
+        SENSOR_COUNT_MISMATCH,
+        WEAK_MAGNET_SIGNAL,
+        INSUFFICIENT_SENSOR_SPAN,
+        SATURATED_SENSOR,
+        NON_MONOTONIC_SENSOR_ORDER,
+        NON_MONOTONIC_STROKE,
+        EXCESSIVE_STEP_JITTER
+    };
+
+    /**
+     * @brief Diagnostic result from `validateCalibrationLUT()`.
+     */
+    struct CalibrationSelfTestResult
+    {
+        bool passed = false;
+        CalibrationFailReason reason = CalibrationFailReason::INVALID_INPUT;
+        float p95StepJitterPct = 0.0f;
+        float minPeakGauss = 0.0f;
+        float minSpanGauss = 0.0f;
+        uint8_t failingSensorIndex = 0U;
+        uint16_t failingPositionIndex = 0U;
+    };
 
     /**
      * @brief Compute the byte size of the compact NVS LUT representation.
@@ -160,6 +194,21 @@ namespace PosSensorMath
      */
     std::optional<float> interpolateLUTPosition(const PosSensorReading *lut, size_t size,
                                                 const PosSensorReading &sample);
+
+    /**
+     * @brief Run mandatory automated calibration self-test checks on a full-stroke LUT.
+     *
+     * Verifies sensor count consistency, per-sensor peak magnetic field magnitude, per-sensor dynamic span,
+     * non-saturation, monotonic collinear sensor peak ordering, monotonic non-folding stroke trajectory, and p95
+     * step-size jitter (`<= MAX_CALIBRATION_P95_JITTER_PCT`).
+     *
+     * @param lut Pointer to full-stroke LUT entries (`0..RESERVOIR_VOLUME`).
+     * @param size Number of entries in @p lut.
+     * @param expectedSensorCount Expected number of collinear Hall sensors (`2..MAX_SENSORS`).
+     * @return `CalibrationSelfTestResult` detailing pass/fail status and diagnostic metrics.
+     */
+    CalibrationSelfTestResult validateCalibrationLUT(const PosSensorReading *lut, size_t size,
+                                                     uint8_t expectedSensorCount);
 } // namespace PosSensorMath
 
 #endif // POS_SENSOR_MATH_H
