@@ -87,13 +87,15 @@ namespace
     {
         double deliveredBolusUnits;
         double deliveredBasalUnits;
-        int64_t appliedShiftSec; // Part of MissedShiftBlob::totalSec that these timestamps already contain
+        int64_t appliedShiftSec;   // Part of MissedShiftBlob::totalSec that these timestamps already contain
+        int64_t appliedShiftCheck; // ~appliedShiftSec
     };
 
     /// Total of all clock corrections made while the history could not be read.
     struct MissedShiftBlob
     {
         int64_t totalSec;
+        int64_t check; // ~totalSec: a damaged value would move every delivery timestamp
     };
 
     struct TimeZoneBlob
@@ -175,7 +177,7 @@ DeliveryLedger::DeliveryLedger(IStorage &storage) : mStorage(storage)
     static_assert(sizeof(VersionedBlob<InFlightDelivery>) <= SCRATCH_BUFFER_BYTES, "InFlight exceeds scratch");
     static_assert(sizeof(VersionedBlob<TimeZoneBlob>) <= SCRATCH_BUFFER_BYTES, "TimeZoneBlob exceeds scratch");
     static_assert(alignof(HistoryBlob) == alignof(HistoryBlobV1) &&
-                      sizeof(HistoryBlob) == sizeof(HistoryBlobV1) + 2U * sizeof(double) + sizeof(int64_t),
+                      sizeof(HistoryBlob) == sizeof(HistoryBlobV1) + 2U * sizeof(double) + 2U * sizeof(int64_t),
                   "Old history must keep its place");
     static_assert(sizeof(VersionedBlob<HistoryBlob>) <= SCRATCH_BUFFER_BYTES, "HistoryBlob exceeds scratch");
     static_assert(sizeof(VersionedBlob<LogPageBlob>) <= SCRATCH_BUFFER_BYTES, "LogPageBlob exceeds scratch");
@@ -342,7 +344,12 @@ int DeliveryLedger::loadHistory()
         mUnsavedShiftSec = 0;
         return historyRc;
     }
-    if (!mMissedShiftStored && mAppliedShiftSec != 0)
+    if (mMissedShiftStored && mAppliedShiftDamaged)
+    {
+        LOG_ERR("Damaged applied clock correction: the age of the insulin is not known");
+        return -EILSEQ;
+    }
+    if (!mMissedShiftStored && (mAppliedShiftSec != 0 || mAppliedShiftDamaged))
     {
         // Without a total nothing is missing: the total was lost or this field is damaged. Keep the timestamps.
         LOG_ERR("Ignoring an applied clock correction without a total");
@@ -367,8 +374,9 @@ int DeliveryLedger::loadMissedShift()
     {
         return -EIO;
     }
-    if (status == BlobStatus::ERROR)
+    if (status == BlobStatus::ERROR || (status == BlobStatus::OK && loaded.check != ~loaded.totalSec))
     {
+        LOG_ERR("Damaged clock correction total");
         return -EILSEQ;
     }
     mMissedShiftSec = loaded.totalSec;
@@ -379,8 +387,8 @@ int DeliveryLedger::loadMissedShift()
 
 int DeliveryLedger::storeMissedShift(int64_t totalSec)
 {
-    const int rc =
-        writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), KEY_HISTORY_SHIFT, MissedShiftBlob{totalSec});
+    const int rc = writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), KEY_HISTORY_SHIFT,
+                                           MissedShiftBlob{totalSec, ~totalSec});
     if (rc == 0)
     {
         mMissedShiftSec = totalSec;
@@ -474,7 +482,9 @@ int DeliveryLedger::readHistory()
             mPersistedCommittedDeliveryId = history.lastCommittedDeliveryId;
             mCurrentLocalDay = history.currentLocalDay;
             mDayIncomplete = (histBlob->reserved & HISTORY_DAY_INCOMPLETE) != 0U;
-            mAppliedShiftSec = history.appliedShiftSec;
+            const bool hasShift = histLen == sizeof(VersionedBlob<HistoryBlob>);
+            mAppliedShiftSec = hasShift ? history.appliedShiftSec : 0;
+            mAppliedShiftDamaged = hasShift && history.appliedShiftCheck != ~history.appliedShiftSec;
             mDailyBolusUnits = history.dailyBolusUnits;
             mDailyBasalUnits = history.dailyBasalUnits;
             mDeliveredBolusUnits = history.deliveredBolusUnits;
@@ -1662,6 +1672,7 @@ int DeliveryLedger::persistHistory()
     blob->payload.deliveredBolusUnits = mDeliveredBolusUnits;
     blob->payload.deliveredBasalUnits = mDeliveredBasalUnits;
     blob->payload.appliedShiftSec = mAppliedShiftSec;
+    blob->payload.appliedShiftCheck = ~mAppliedShiftSec;
     blob->payload.bolusHead = static_cast<uint16_t>(mBolusHead);
     blob->payload.bolusCount = static_cast<uint16_t>(mBolusCount);
     blob->payload.basalHead = static_cast<uint16_t>(mBasalBucketHead);

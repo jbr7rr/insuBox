@@ -1177,7 +1177,7 @@ TEST(DeliveryLedgerTest, history_Should_StillLoad_When_ItWasWrittenBeforeTheNewC
     std::vector<uint8_t> raw(4000U);
     size_t length = 0U;
     ASSERT_EQ(storage.read("hist", raw.data(), raw.size(), length), 0);
-    raw.resize(length - 2U * sizeof(double) - sizeof(int64_t));
+    raw.resize(length - 2U * sizeof(double) - 2U * sizeof(int64_t));
     storage.corruptKey("hist", raw);
 
     // Act
@@ -1594,14 +1594,14 @@ TEST(DeliveryLedgerTest, clockCorrection_Should_AddUp_When_TheHistoryIsUnreadabl
 
 TEST(DeliveryLedgerTest, history_Should_KeepItsTimestamps_When_TheAppliedCorrectionIsDamaged)
 {
-    // Arrange: one flipped bit in the last field, without any clock correction
+    // Arrange: one flipped bit in the applied correction, without any clock correction
     InMemoryStorage storage;
     storeSixUnits(storage);
     std::vector<uint8_t> raw(4000U);
     size_t length = 0U;
     ASSERT_EQ(storage.read("hist", raw.data(), raw.size(), length), 0);
     raw.resize(length);
-    raw[length - sizeof(int64_t) + 1U] ^= 0x10U; // 4096 s
+    raw[length - 2U * sizeof(int64_t) + 1U] ^= 0x10U; // 4096 s
     storage.corruptKey("hist", raw);
 
     // Act and assert: also after a restart, and a later correction still works
@@ -1622,4 +1622,53 @@ TEST(DeliveryLedgerTest, history_Should_KeepItsTimestamps_When_TheAppliedCorrect
     DeliveryLedger recovered(storage);
     ASSERT_EQ(recovered.init(), 0);
     expectSixUnits(recovered);
+}
+
+TEST(DeliveryLedgerTest, delivery_Should_StayBlocked_When_AStoredClockCorrectionIsDamaged)
+{
+    for (const char *key : {"hist", "shift"})
+    {
+        // Both the value and its check are the last two fields
+        for (const size_t fieldFromEnd : {1U, 2U})
+        {
+            // Arrange: a correction that was saved and applied, then one flipped bit
+            InMemoryStorage storage;
+            storeSixUnits(storage);
+            storage.setFailReadKey("hist");
+            {
+                DeliveryLedger broken(storage);
+                ASSERT_NE(broken.init(), 0);
+                ASSERT_EQ(broken.shiftDeliveryTimestamps(CORRECTION, CORRECTED_AT + CORRECTION), 0);
+            }
+            storage.setFailReadKey("");
+            {
+                DeliveryLedger recovered(storage);
+                ASSERT_EQ(recovered.init(), 0);
+                expectSixUnits(recovered);
+            }
+            std::vector<uint8_t> raw(4000U);
+            size_t length = 0U;
+            ASSERT_EQ(storage.read(key, raw.data(), raw.size(), length), 0);
+            raw.resize(length);
+            raw[length - fieldFromEnd * sizeof(int64_t) + 1U] ^= 0x10U;
+            storage.corruptKey(key, raw);
+            std::vector<uint8_t> before(4000U);
+            size_t beforeLength = 0U;
+            ASSERT_EQ(storage.read("hist", before.data(), before.size(), beforeLength), 0);
+
+            // Act
+            DeliveryLedger ledger(storage);
+            const int rc = ledger.init();
+
+            // Assert: blocked, and the history in flash is untouched
+            EXPECT_NE(rc, 0);
+            EXPECT_FALSE(ledger.isDeliveredTotalValid());
+            EXPECT_NE(ledger.beginDelivery(DeliveryKind::BOLUS, 1.0f, 100.0f, CORRECTED_AT + CORRECTION), 0);
+            std::vector<uint8_t> after(4000U);
+            size_t afterLength = 0U;
+            ASSERT_EQ(storage.read("hist", after.data(), after.size(), afterLength), 0);
+            EXPECT_EQ(afterLength, beforeLength);
+            EXPECT_EQ(after, before);
+        }
+    }
 }
