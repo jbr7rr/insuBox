@@ -121,7 +121,10 @@ trap 'exit 130' INT TERM
 run_sim() {
     "${run[@]}" "$@" &
     sim_pid=$!
-    wait "$sim_pid"
+    # When its window is closed, the simulator can hang half-stopped (state Z), and "wait" would never return.
+    while [[ "$(ps -o stat= -p "$sim_pid")" == [^Z]* ]]; do
+        sleep 0.5
+    done
 }
 
 echo "Bluetooth controller: $controller"
