@@ -39,8 +39,6 @@ def pytest_collection_modifyitems(config, items):
             item.add_marker(pytest.mark.skip(reason="needs a second --phone-hci"))
         if on_hardware and "virtual_only" in item.keywords:
             item.add_marker(pytest.mark.skip(reason="needs the simulated pump or battery"))
-        if not on_hardware and "hardware_only" in item.keywords:
-            item.add_marker(pytest.mark.skip(reason="hardware only"))
 
 
 @pytest.fixture

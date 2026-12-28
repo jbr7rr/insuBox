@@ -1,11 +1,13 @@
 #include "mocks/FakeClock.h"
 #include "mocks/InMemoryStorage.h"
 #include "mocks/MockPumpDevice.h"
+#include "mocks/TestTimeZone.h"
 #include <gtest/gtest.h>
 #include <pump/PumpService.h>
 #include <pump/VirtualPumpDevice.h>
 #include <zephyr/kernel.h>
 
+#include <optional>
 #include <vector>
 
 using ::testing::_;
@@ -46,6 +48,7 @@ namespace
         {
             allowAudioCalls(mMockDevice);
             EXPECT_CALL(mMockDevice, init()).Times(1);
+            storeUtcTimeZone(mStorage);
             mService.init();
             mService.getSafetySupervisor().setCalibrated(true);
 
@@ -364,6 +367,7 @@ TEST(PumpServiceBrownoutTest, RebootMidBolusReconcilesAndBlocksUnsynced1970Clock
 {
     // Arrange
     InMemoryStorage persistentStorage;
+    storeUtcTimeZone(persistentStorage);
     FakeClock clock{1700006400 + 9 * 3600};
 
     {
@@ -452,6 +456,7 @@ TEST(PumpServiceDetachPersistenceTest, DetachedReservoirPersistsClearedPrimedSta
 {
     // Arrange
     InMemoryStorage storage;
+    storeUtcTimeZone(storage);
     FakeClock clock{1700006400 + 8 * 3600};
 
     {
@@ -500,6 +505,7 @@ TEST(PumpServiceInitFailureTest, StorageInitFailureLatchesFaultLockout)
     EventDispatcher disp;
     StrictMock<MockPumpDevice> dev;
     InMemoryStorage failingStorage;
+    storeUtcTimeZone(failingStorage);
     failingStorage.setFailInit(true);
     FakeClock clock{1700006400};
 
@@ -532,6 +538,7 @@ TEST(PumpServiceRecoveryTest, StorageFaultResetPreservesHealthyLimitsAndRequires
 {
     // Arrange
     InMemoryStorage storage;
+    storeUtcTimeZone(storage);
     FakeClock clock{1700006400 + 8 * 3600};
 
     // Persist a tight 2.0 U maxSingleBolusUnits limit before corrupting only "hist"
@@ -599,6 +606,7 @@ TEST(PumpServiceClockShiftTest, ClockJumpAckShiftsTimestampsAndSurvivesReboot)
 {
     // Arrange
     InMemoryStorage storage;
+    storeUtcTimeZone(storage);
     FakeClock clock{1700006400 + 8 * 3600};
 
     {
@@ -732,6 +740,7 @@ TEST(PumpServiceQueueFullTest, FullCommandQueueEmitsRejectionAndNeverDropsUsbInt
     EventDispatcher disp;
     StrictMock<MockPumpDevice> dev;
     InMemoryStorage storage;
+    storeUtcTimeZone(storage);
     FakeClock clock{1700006400 + 8 * 3600};
     TestablePumpService svc(disp, dev, storage, clock, wq);
 
@@ -825,6 +834,7 @@ TEST(PumpServiceVirtualDeviceTest, VirtualPumpDevicePrimesAndDeliversBolus)
 
     EventDispatcher disp;
     InMemoryStorage storage;
+    storeUtcTimeZone(storage);
     FakeClock clock{1700006400 + 8 * 3600};
     VirtualBridge bridge;
     VirtualPumpDevice virtualDevice(bridge);
@@ -1068,6 +1078,7 @@ TEST_F(PumpServiceTest, clockAlarm_Should_EndOnScreenPhoneAndBuzzer_When_ClockIs
     EventDispatcher dispatcher;
     StrictMock<MockPumpDevice> device;
     InMemoryStorage storage;
+    storeUtcTimeZone(storage);
     FakeClock clock{10, 10};
     TestablePumpService service(dispatcher, device, storage, clock);
     std::vector<PumpAnnunciationStatus> clockAlarms;
@@ -1116,6 +1127,7 @@ TEST_F(PumpServiceTest, FirstCtsTimeSyncAfterIdleEpochTickDoesNotLockOutTherapy)
     EventDispatcher dispatcher;
     StrictMock<MockPumpDevice> device;
     InMemoryStorage storage;
+    storeUtcTimeZone(storage);
     FakeClock clock{10, 10};
     TestablePumpService service(dispatcher, device, storage, clock);
     std::vector<SafetyRejectionEvent> rejections;
@@ -1245,6 +1257,7 @@ TEST(PumpServiceClassCAudioTest, CriticalCadenceBoundedSnoozeAndHmiPreemption)
     EventDispatcher disp;
     StrictMock<MockPumpDevice> dev;
     InMemoryStorage storage;
+    storeUtcTimeZone(storage);
     FakeClock clock{1700035200, 100};
     TestablePumpService svc(disp, dev, storage, clock);
 
@@ -1299,6 +1312,7 @@ TEST(PumpServicePersistedLockoutTest, OcclusionAndHardwareFaultsSurviveRebootAnd
 {
     // Arrange
     InMemoryStorage storage;
+    storeUtcTimeZone(storage);
     FakeClock clock{1700035200, 100};
     {
         EventDispatcher disp;
@@ -1483,6 +1497,7 @@ TEST(PumpServiceVirtualDeviceTest, VirtualBuzzerTracksPlayAndStopState)
     // Arrange
     EventDispatcher disp;
     InMemoryStorage storage;
+    storeUtcTimeZone(storage);
     FakeClock clock{1700035200, 10};
     struct DummyCb : IPumpDeviceCallback
     {
@@ -1506,6 +1521,7 @@ TEST(PumpServiceClassCAudioTest, ExternalPowerServiceBatteryAlarmDrivesAudioRepe
     EventDispatcher disp;
     StrictMock<MockPumpDevice> dev;
     InMemoryStorage storage;
+    storeUtcTimeZone(storage);
     FakeClock clock{1700035200, 100};
     TestablePumpService svc(disp, dev, storage, clock);
 
@@ -1540,6 +1556,7 @@ TEST(PumpServiceClassCAudioTest, TransientUsbAbortAndRebootReconcileDoNotResumeA
     EventDispatcher disp;
     StrictMock<MockPumpDevice> dev;
     InMemoryStorage storage;
+    storeUtcTimeZone(storage);
     FakeClock clock{1700035200, 100};
     TestablePumpService svc(disp, dev, storage, clock);
 
@@ -1593,6 +1610,7 @@ TEST(PumpServiceClassCAudioTest, BasalTickDuringOcclusionSnoozeDoesNotResetSnooz
     EventDispatcher disp;
     StrictMock<MockPumpDevice> dev;
     InMemoryStorage storage;
+    storeUtcTimeZone(storage);
     FakeClock clock{1700035200, 100};
     TestablePumpService svc(disp, dev, storage, clock);
 
@@ -1647,6 +1665,7 @@ TEST(PumpServicePersistedLockoutTest, HardwareFaultIsNotDroppedWhenCommandQueueI
     StrictMock<MockPumpDevice> dev;
     allowAudioCalls(dev);
     InMemoryStorage storage;
+    storeUtcTimeZone(storage);
     FakeClock clock{1700035200, 100};
     TestablePumpService svc(disp, dev, storage, clock, wq);
 
@@ -1750,6 +1769,7 @@ TEST(PumpServicePersistedLockoutTest, StorageFaultResetFlushesDirtyFaultMaskBefo
 {
     // Arrange
     InMemoryStorage storage;
+    storeUtcTimeZone(storage);
     FakeClock clock{1700035200, 100};
     {
         EventDispatcher disp;
@@ -1785,6 +1805,7 @@ TEST(PumpServicePersistedLockoutTest, BootReconciliationRunsWhilePersistedHardwa
 {
     // Arrange — seed 2 U in-flight bolus at 150 U + persisted HARDWARE lockout
     InMemoryStorage storage;
+    storeUtcTimeZone(storage);
     FakeClock clock{1700035200, 100};
     {
         DeliveryLedger setup(storage);
@@ -1848,6 +1869,7 @@ TEST(PumpServiceClassCAudioTest, MixedCauseSystemIssuePreservesUnackedRebootNoti
 {
     // Arrange — Case 1: Reboot reconciliation SYSTEM_ISSUE + USB rejection -> unplug WITHOUT Ack
     InMemoryStorage storage1;
+    storeUtcTimeZone(storage1);
     FakeClock clock1{1700035200, 100};
     {
         DeliveryLedger setup(storage1);
@@ -1891,6 +1913,7 @@ TEST(PumpServiceClassCAudioTest, MixedCauseSystemIssuePreservesUnackedRebootNoti
 
     // Arrange — Case 2: Reboot notice -> attach USB -> Ack -> unplug (with no USB rejection)
     InMemoryStorage storage2;
+    storeUtcTimeZone(storage2);
     FakeClock clock2{1700035200, 100};
     {
         DeliveryLedger setup(storage2);
@@ -1928,6 +1951,7 @@ TEST(PumpServiceClassCAudioTest, ReservoirReattachmentClearsReservoirIssueAudioS
     EventDispatcher disp;
     StrictMock<MockPumpDevice> dev;
     InMemoryStorage storage;
+    storeUtcTimeZone(storage);
     FakeClock clock{1700035200, 100};
     TestablePumpService svc(disp, dev, storage, clock);
 
@@ -2155,4 +2179,370 @@ TEST_F(PumpServiceTest, StopAndUsbAttachDuringBolusProgrammedLogWritePreventDevi
     EXPECT_TRUE(injectedUsb);
     EXPECT_FALSE(mService.getDeliveryLedger().hasPendingReconciliation());
     EXPECT_EQ(mService.getSafetySupervisor().getActiveMode(), PumpActiveMode::IDLE);
+}
+
+namespace
+{
+    constexpr time_t SUMMER_NIGHT = 1814572800; // 2027-07-03 00:00 UTC, Amsterdam 02:00
+
+    class PumpServiceTimeTest : public PumpServiceTest
+    {
+    protected:
+        std::optional<PumpTherapySnapshot> mSnapshot;
+
+        void SetUp() override
+        {
+            mClock.set(SUMMER_NIGHT);
+            PumpServiceTest::SetUp();
+            ASSERT_TRUE(mDispatcher.subscribe<PumpTherapySnapshot>(
+                [this](const PumpTherapySnapshot &snapshot) { mSnapshot = snapshot; }));
+            BasalProfile profile{};
+            profile.segmentCount = 2U;
+            profile.segments[0] = BasalSegment{0U, 0.6f};
+            profile.segments[1] = BasalSegment{120U, 1.2f};
+            dispatchAndFlush(BasalProfileUpdate{profile});
+            dispatchAndFlush(RequestPumpState{}); // The pump has seen a valid clock
+            dispatchAndFlush(SetTimeZone{placeSetting("Europe/Amsterdam")});
+            ASSERT_TRUE(mSnapshot.has_value());
+        }
+
+        size_t countOffsetChanges()
+        {
+            size_t count = 0U;
+            const DeliveryLedger &ledger = mService.getDeliveryLedger();
+            for (size_t i = 0U; i < ledger.getLogCount(); ++i)
+            {
+                LedgerLogEntry entry{};
+                EXPECT_TRUE(ledger.getLogEntry(i, entry));
+                count +=
+                    (entry.type == LedgerEventType::REFERENCE_TIME && entry.code == ReferenceTimeCode::OFFSET_CHANGED)
+                        ? 1U
+                        : 0U;
+            }
+            return count;
+        }
+    };
+} // namespace
+
+TEST_F(PumpServiceTimeTest, timeZone_Should_MoveTheBasalSchedule_WithoutBlockingDelivery)
+{
+    // Arrange
+    makePumpReady();
+    EXPECT_FLOAT_EQ(mSnapshot->scheduledBasalRateUph, 1.2f);
+
+    // Act
+    dispatchAndFlush(SetTimeZone{placeSetting("America/New_York")});
+
+    // Assert
+    EXPECT_FLOAT_EQ(mSnapshot->scheduledBasalRateUph, 1.2f); // 20:00
+    dispatchAndFlush(SetTimeZone{placeSetting("Europe/London")});
+    EXPECT_FLOAT_EQ(mSnapshot->scheduledBasalRateUph, 0.6f); // 01:00
+    EXPECT_FALSE(mSnapshot->clockJumpLatched);
+    EXPECT_TRUE(mSnapshot->deliveryReady);
+    EXPECT_GE(countOffsetChanges(), 2U);
+}
+
+TEST_F(PumpServiceTimeTest, dstChange_Should_KeepDeliveringAndBeLogged)
+{
+    // Arrange
+    constexpr time_t AUTUMN_CHANGE = 1824944400; // 2027-10-31 01:00 UTC
+    mClock.set(AUTUMN_CHANGE - 60);
+    dispatchAndFlush(RequestPumpState{});
+    dispatchAndFlush(ClockJumpAcknowledge{});
+    makePumpReady();
+    const size_t before = countOffsetChanges();
+    EXPECT_CALL(mMockDevice, onBolusRequest(_, _)).Times(::testing::AnyNumber());
+
+    // Act
+    mService.tickBasal();
+    mClock.advance(60);
+    mService.tickBasal();
+
+    // Assert
+    EXPECT_EQ(countOffsetChanges(), before + 1U);
+    EXPECT_FALSE(mSnapshot->clockJumpLatched);
+    EXPECT_TRUE(mSnapshot->deliveryReady);
+}
+
+TEST_F(PumpServiceTimeTest, setClock_Should_SetTheTimeAtOnce_AndStillDetectAJump)
+{
+    // Act
+    mDispatcher.dispatch(SetClock{SUMMER_NIGHT + 7200});
+    const time_t readBack = mClock.now();
+    mService.flushCommands();
+
+    // Assert
+    EXPECT_EQ(readBack, SUMMER_NIGHT + 7200);
+    EXPECT_TRUE(mSnapshot->clockJumpLatched);
+}
+
+TEST_F(PumpServiceTimeTest, setClock_Should_ChangeNothing_When_TheTimeIsImpossibleOrTheClockFails)
+{
+    // Act
+    dispatchAndFlush(SetClock{1000});
+    mClock.setFailSet(true);
+    dispatchAndFlush(SetClock{SUMMER_NIGHT + 7200});
+
+    // Assert
+    EXPECT_EQ(mClock.now(), SUMMER_NIGHT);
+    EXPECT_FALSE(mSnapshot->clockJumpLatched);
+}
+
+TEST_F(PumpServiceTimeTest, phoneZone_Should_WaitForTheUser_WhileTheOldZoneKeepsRunning)
+{
+    // Act
+    dispatchAndFlush(PhoneTimeZoneReport{PhoneTimeZone{540, 0}});
+
+    // Assert
+    ASSERT_TRUE(mSnapshot->waitingPhoneZone.has_value());
+    EXPECT_EQ(mSnapshot->waitingPhoneZone->standardOffsetMinutes, 540);
+    EXPECT_FLOAT_EQ(mSnapshot->scheduledBasalRateUph, 1.2f);
+    EXPECT_EQ(mSnapshot->phoneZoneChanges, 0U);
+
+    // Act
+    dispatchAndFlush(RefusePhoneTimeZone{});
+
+    // Assert
+    EXPECT_FALSE(mSnapshot->waitingPhoneZone.has_value());
+    EXPECT_EQ(mSnapshot->timeZone.source, TimeZoneSource::PLACE);
+}
+
+TEST_F(PumpServiceTimeTest, phoneZone_Should_BeUsedAndSaved_When_TheUserChoseAutomatic)
+{
+    // Act
+    dispatchAndFlush(SetConfirmPhoneTimeZone{false});
+    dispatchAndFlush(PhoneTimeZoneReport{PhoneTimeZone{540, 0}});
+
+    // Assert
+    EXPECT_EQ(mSnapshot->timeZone.source, TimeZoneSource::PHONE);
+    EXPECT_EQ(mSnapshot->phoneZoneChanges, 1U);
+    DeliveryLedger stored(mStorage);
+    ASSERT_EQ(stored.init(), 0);
+    EXPECT_EQ(stored.getTimeZoneSetting().offsets.standardOffsetMinutes, 540);
+    EXPECT_FALSE(stored.getTimeZoneSetting().confirmPhoneZone);
+}
+
+TEST_F(PumpServiceTimeTest, phoneZone_Should_WaitUntilTheClockIsAccepted)
+{
+    // Arrange: January, while it really is July
+    mDispatcher.dispatch(SetClock{SUMMER_NIGHT - 180 * 86400});
+    mService.flushCommands();
+    ASSERT_TRUE(mSnapshot->clockJumpLatched);
+
+    // Act
+    dispatchAndFlush(PhoneTimeZoneReport{PhoneTimeZone{60, 60}});
+    EXPECT_EQ(mSnapshot->timeZone.source, TimeZoneSource::PLACE);
+    dispatchAndFlush(SetClock{SUMMER_NIGHT});
+    dispatchAndFlush(ClockJumpAcknowledge{});
+    mService.tickBasal();
+
+    // Assert: with the right date the phone and the pump agree
+    EXPECT_EQ(mSnapshot->timeZone.source, TimeZoneSource::PLACE);
+    EXPECT_EQ(mSnapshot->phoneZoneChanges, 0U);
+}
+
+TEST_F(PumpServiceTimeTest, timeZone_Should_StayTheSame_When_SavingFails)
+{
+    // Act
+    mStorage.setFailAllWrites(true);
+    dispatchAndFlush(SetTimeZone{placeSetting("Asia/Tokyo")});
+    dispatchAndFlush(PhoneTimeZoneReport{PhoneTimeZone{60, 0}});
+    mStorage.setFailAllWrites(false);
+
+    // Assert
+    EXPECT_EQ(mSnapshot->timeZone.placeIndex, placeSetting("Europe/Amsterdam").placeIndex);
+    ASSERT_EQ(mRejections.size(), 2U);
+    EXPECT_EQ(mRejections[0].reason, SafetyRejectReason::STORAGE_ERROR);
+    EXPECT_EQ(mRejections[1].reason, SafetyRejectReason::STORAGE_ERROR);
+}
+
+TEST_F(PumpServiceTimeTest, invalidZones_Should_BeIgnored)
+{
+    // Act
+    dispatchAndFlush(SetTimeZone{});
+    dispatchAndFlush(PhoneTimeZoneReport{PhoneTimeZone{7, 0}});
+
+    // Assert
+    EXPECT_EQ(mSnapshot->timeZone.source, TimeZoneSource::PLACE);
+    EXPECT_FALSE(mSnapshot->waitingPhoneZone.has_value());
+}
+
+TEST_F(PumpServiceTimeTest, newTimeZone_Should_NotChangeTheRateOfTimeThatPassed)
+{
+    // Arrange: 01:00 in London is 02:00 in Amsterdam. From 02:00 the rate is much higher.
+    constexpr time_t LONDON_0100 = SUMMER_NIGHT;
+    BasalProfile profile{};
+    profile.segmentCount = 2U;
+    profile.segments[0] = BasalSegment{0U, 0.0f};
+    profile.segments[1] = BasalSegment{120U, 4.8f};
+    makePumpReady();
+    dispatchAndFlush(BasalProfileUpdate{profile});
+    ASSERT_EQ(mClock.now(), LONDON_0100);
+
+    // Act: one second at 4.8 U/h is less than a step
+    dispatchAndFlush(SetTimeZone{placeSetting("Europe/London")});
+    ASSERT_FLOAT_EQ(mSnapshot->effectiveBasalRateUph, 0.0f);
+    mService.tickBasal();
+    mClock.advance(59);
+    dispatchAndFlush(SetTimeZone{placeSetting("Europe/Amsterdam")});
+    ASSERT_FLOAT_EQ(mSnapshot->effectiveBasalRateUph, 4.8f);
+    EXPECT_CALL(mMockDevice, onBolusRequest(_, _)).Times(0);
+    mClock.advance(1);
+    mService.tickBasal();
+    ::testing::Mock::VerifyAndClearExpectations(&mMockDevice);
+
+    // Act: the other way around, the minute at 4.8 U/h still counts
+    allowAudioCalls(mMockDevice);
+    mClock.advance(59);
+    dispatchAndFlush(SetTimeZone{placeSetting("Europe/London")});
+    EXPECT_CALL(mMockDevice, onBolusRequest(::testing::FloatEq(0.05f), _)).Times(1);
+    mClock.advance(1);
+    mService.tickBasal();
+}
+
+TEST_F(PumpServiceTimeTest, phoneSetting_Should_NotDelayTheBasalDose)
+{
+    // Arrange: one step per minute
+    BasalProfile profile{};
+    profile.segmentCount = 1U;
+    profile.segments[0] = BasalSegment{0U, 3.0f};
+    makePumpReady();
+    dispatchAndFlush(BasalProfileUpdate{profile});
+    mService.tickBasal();
+    mClock.advance(60);
+
+    // Act and assert
+    dispatchAndFlush(SetConfirmPhoneTimeZone{false});
+    EXPECT_CALL(mMockDevice, onBolusRequest(::testing::FloatEq(0.05f), _)).Times(1);
+    mService.tickBasal();
+    mService.tickBasal();
+}
+
+TEST_F(PumpServiceTimeTest, todaysInsulin_Should_Survive_When_AWrongDateIsCorrected)
+{
+    // Arrange
+    makePumpReady();
+    EXPECT_CALL(mMockDevice, onBolusRequest(2.0f, _)).Times(1);
+    dispatchAndFlush(BolusRequest{2.0f, mClock.now()});
+    BolusProgressUpdate done{};
+    done.requestedAmount = 2.0f;
+    done.deliveredAmount = 2.0f;
+    done.deliveredTimestamp = mClock.now();
+    done.completed = true;
+    mService.emitBolusProgress(done);
+
+    // Act: a day ahead, also while the zone is saved, and back
+    dispatchAndFlush(SetClock{SUMMER_NIGHT + 86400});
+    ASSERT_TRUE(mSnapshot->clockJumpLatched);
+    mService.tickBasal();
+    dispatchAndFlush(SetConfirmPhoneTimeZone{false});
+    dispatchAndFlush(SetClock{SUMMER_NIGHT});
+    dispatchAndFlush(ClockJumpAcknowledge{});
+
+    // Assert
+    EXPECT_FLOAT_EQ(mSnapshot->today.bolusUnits, 2.0f);
+    EXPECT_FLOAT_EQ(mSnapshot->delivered.bolusUnits, 2.0f);
+
+    // Act: this time it really is the next day
+    dispatchAndFlush(SetClock{SUMMER_NIGHT + 86400});
+    EXPECT_FLOAT_EQ(mSnapshot->today.bolusUnits, 2.0f);
+    dispatchAndFlush(ClockJumpAcknowledge{});
+
+    // Assert
+    EXPECT_FLOAT_EQ(mSnapshot->today.bolusUnits, 0.0f);
+    EXPECT_FLOAT_EQ(mSnapshot->delivered.bolusUnits, 2.0f);
+}
+
+TEST(PumpServiceNoTimeZoneTest, delivery_Should_StartOnlyAfterATimeZoneIsChosen)
+{
+    // Arrange
+    EventDispatcher dispatcher;
+    StrictMock<MockPumpDevice> device;
+    InMemoryStorage storage;
+    FakeClock clock{SUMMER_NIGHT};
+    TestablePumpService service(dispatcher, device, storage, clock);
+    std::optional<PumpTherapySnapshot> snapshot;
+    std::vector<SafetyRejectionEvent> rejections;
+    std::vector<PumpAnnunciationStatus> annunciations;
+    dispatcher.subscribe<PumpTherapySnapshot>([&](const PumpTherapySnapshot &state) { snapshot = state; });
+    dispatcher.subscribe<SafetyRejectionEvent>([&](const SafetyRejectionEvent &event) { rejections.push_back(event); });
+    dispatcher.subscribe<PumpAnnunciationStatus>(
+        [&](const PumpAnnunciationStatus &status) { annunciations.push_back(status); });
+    allowAudioCalls(device);
+    EXPECT_CALL(device, init()).Times(1);
+    service.init();
+    PumpStatus ready{};
+    ready.reservoirAttached = true;
+    ready.reservoirLevel = SFloat(100.0f);
+    ready.primed = true;
+    ready.calibrated = true;
+    service.emitStatus(ready);
+    service.getSafetySupervisor().setPrimed(true);
+
+    // Act
+    dispatcher.dispatch(BolusRequest{1.0f, clock.now()});
+    service.flushCommands();
+
+    // Assert
+    ASSERT_EQ(rejections.size(), 1U);
+    EXPECT_EQ(rejections[0].reason, SafetyRejectReason::TIME_ZONE_NOT_SET);
+    ASSERT_FALSE(annunciations.empty());
+    EXPECT_EQ(annunciations.back().annunciation, AnnunciationType::DATE_TIME_ISSUE);
+
+    // Act
+    dispatcher.dispatch(SetTimeZone{placeSetting("Europe/Amsterdam")});
+    service.flushCommands();
+
+    // Assert
+    EXPECT_TRUE(annunciations.back().cancel);
+    ASSERT_TRUE(snapshot.has_value());
+    EXPECT_TRUE(snapshot->deliveryReady);
+    EXPECT_CALL(device, onBolusRequest(1.0f, _)).Times(1);
+    dispatcher.dispatch(BolusRequest{1.0f, clock.now()});
+    service.flushCommands();
+}
+
+TEST(PumpServiceRecoveryTest, hourlyCap_Should_CountInsulin_When_TheClockIsCorrectedDuringTheStorageLockout)
+{
+    // Arrange: 6 U 58 minutes ago, then one failed read at boot
+    InMemoryStorage storage;
+    storeUtcTimeZone(storage);
+    {
+        DeliveryLedger ledger(storage);
+        ASSERT_EQ(ledger.init(), 0);
+        ASSERT_EQ(ledger.beginDelivery(DeliveryKind::BOLUS, 6.0f, 100.0f, SUMMER_NIGHT - 58 * 60), 0);
+        ASSERT_EQ(ledger.commitDelivery(6.0f, 94.0f, false, SUMMER_NIGHT - 58 * 60), 0);
+    }
+    storage.setFailReadKey("hist");
+    EventDispatcher dispatcher;
+    StrictMock<MockPumpDevice> device;
+    FakeClock clock{SUMMER_NIGHT};
+    TestablePumpService service(dispatcher, device, storage, clock);
+    std::vector<SafetyRejectionEvent> rejections;
+    dispatcher.subscribe<SafetyRejectionEvent>([&](const SafetyRejectionEvent &event) { rejections.push_back(event); });
+    allowAudioCalls(device);
+    EXPECT_CALL(device, init()).Times(1);
+    service.init();
+    storage.setFailReadKey("");
+    service.tickBasal();
+
+    // Act: 5 minutes forward is no jump, so nobody has to acknowledge it
+    dispatcher.dispatch(SetClock{SUMMER_NIGHT + 300});
+    service.flushCommands();
+    dispatcher.dispatch(StorageFaultReset{});
+    service.flushCommands();
+    PumpStatus ready{};
+    ready.reservoirAttached = true;
+    ready.reservoirLevel = SFloat(94.0f);
+    ready.primed = true;
+    ready.calibrated = true;
+    service.emitStatus(ready);
+    service.getSafetySupervisor().setPrimed(true);
+    rejections.clear();
+    dispatcher.dispatch(BolusRequest{15.0f, clock.now()});
+    service.flushCommands();
+
+    // Assert
+    ASSERT_EQ(rejections.size(), 1U);
+    EXPECT_EQ(rejections[0].reason, SafetyRejectReason::EXCEEDS_MAX_HOURLY_DELIVERY);
 }

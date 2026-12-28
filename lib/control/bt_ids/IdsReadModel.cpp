@@ -1,6 +1,7 @@
 #include "IdsReadModel.h"
 
 #include <algorithm>
+#include <cmath>
 #include <utils/sfloat.h>
 #include <zephyr/sys/byteorder.h>
 
@@ -37,6 +38,26 @@ namespace
         return static_cast<uint16_t>(std::min<time_t>(minutes, UINT16_MAX));
     }
 
+    bool isSameTotal(const InsulinTotals &a, const InsulinTotals &b)
+    {
+        return a.bolusUnits == b.bolusUnits && a.basalUnits == b.basalUnits;
+    }
+
+    /**
+     * @brief Encode an amount as IEEE-11073 FLOAT with two decimals. Starts again from 0 at 80,000 U (IDS 3.6.2.7).
+     */
+    uint32_t encodeDelivered(float units)
+    {
+        constexpr double ROLLOVER_UNITS = 80000.0;
+        constexpr uint32_t EXPONENT_MINUS_2 = 0xFE000000U;
+        if (!std::isfinite(units) || units < 0.0f)
+        {
+            return 0x007FFFFFU; // NaN
+        }
+        const double sinceRollover = std::fmod(static_cast<double>(units), ROLLOVER_UNITS);
+        return EXPONENT_MINUS_2 | static_cast<uint32_t>(std::lround(sinceRollover * 100.0));
+    }
+
     IdsPacket responseCode(uint16_t requestOpCode, StatusReaderResponse result)
     {
         IdsPacket packet{};
@@ -65,6 +86,15 @@ void IdsPacket::add16(uint16_t value)
     }
 }
 
+void IdsPacket::add32(uint32_t value)
+{
+    if (length + sizeof(value) <= data.size())
+    {
+        sys_put_le32(value, &data[length]);
+        length += sizeof(value);
+    }
+}
+
 bool IdsPacket::operator==(const IdsPacket &other) const
 {
     return length == other.length && data == other.data;
@@ -82,6 +112,10 @@ template <typename Update> uint8_t IdsReadModel::apply(Update update)
     const BasalState oldBasal = basal();
     const TherapyControlState oldTherapy = therapyState();
     const OperationalState oldOperational = mOperationalState;
+    const InsulinTotals oldToday = mAnnunciations.pump.today;
+    const InsulinTotals oldDelivered = mAnnunciations.pump.delivered;
+    const bool oldTodayValid = mAnnunciations.pump.todayValid;
+    const bool oldDeliveredValid = mAnnunciations.pump.deliveredValid;
 
     update();
 
@@ -97,6 +131,11 @@ template <typename Update> uint8_t IdsReadModel::apply(Update update)
           StatusChangedFlags::RESERVOIR_CHANGED);
     const bool annunciationChanged = !(annunciation() == oldAnnunciation);
     setIf(annunciationChanged, StatusChangedFlags::ANNUNCIATION_CHANGED);
+    setIf(!isSameTotal(mAnnunciations.pump.today, oldToday) ||
+              !isSameTotal(mAnnunciations.pump.delivered, oldDelivered) ||
+              mAnnunciations.pump.todayValid != oldTodayValid ||
+              mAnnunciations.pump.deliveredValid != oldDeliveredValid,
+          StatusChangedFlags::TOTAL_DAILY_INSULIN_CHANGED);
     setIf(!isSameBasal(basal(), oldBasal), StatusChangedFlags::ACTIVE_BASAL_RATE_CHANGED);
 
     // Tell the phone about every change, also when its flag was still set from the previous one.
@@ -225,12 +264,45 @@ IdsPacket IdsReadModel::handleStatusReader(const uint8_t *request, size_t length
         return (operandLength == 0U) ? activeBasalRate(now)
                                      : responseCode(opCode, StatusReaderResponse::INVALID_OPERAND);
     case StatusReaderOpCode::GET_TOTAL_DAILY_INSULIN:
-        // The pump does not keep daily totals yet. An error is safer than a total that is too low.
-        return responseCode(opCode, (operandLength == 0U) ? StatusReaderResponse::PROCEDURE_NOT_COMPLETED
-                                                          : StatusReaderResponse::INVALID_OPERAND);
+        return (operandLength == 0U) ? totalDailyInsulin()
+                                     : responseCode(opCode, StatusReaderResponse::INVALID_OPERAND);
+    case StatusReaderOpCode::GET_DELIVERED_INSULIN:
+        return (operandLength == 0U) ? deliveredInsulin() : responseCode(opCode, StatusReaderResponse::INVALID_OPERAND);
     default:
         return responseCode(opCode, StatusReaderResponse::OP_CODE_NOT_SUPPORTED);
     }
+}
+
+IdsPacket IdsReadModel::totalDailyInsulin() const
+{
+    if (!mAnnunciations.hasPumpState || !mAnnunciations.pump.todayValid)
+    {
+        // An error is safer than a total that is too low
+        return responseCode(static_cast<uint16_t>(StatusReaderOpCode::GET_TOTAL_DAILY_INSULIN),
+                            StatusReaderResponse::PROCEDURE_NOT_COMPLETED);
+    }
+    const InsulinTotals &today = mAnnunciations.pump.today;
+    IdsPacket packet{};
+    packet.add16(static_cast<uint16_t>(StatusReaderOpCode::GET_TOTAL_DAILY_INSULIN_RESPONSE));
+    packet.add16(SFloat(today.bolusUnits).value());
+    packet.add16(SFloat(today.basalUnits).value());
+    packet.add16(SFloat(today.bolusUnits + today.basalUnits).value());
+    return packet;
+}
+
+IdsPacket IdsReadModel::deliveredInsulin() const
+{
+    if (!mAnnunciations.hasPumpState || !mAnnunciations.pump.deliveredValid)
+    {
+        return responseCode(static_cast<uint16_t>(StatusReaderOpCode::GET_DELIVERED_INSULIN),
+                            StatusReaderResponse::PROCEDURE_NOT_COMPLETED);
+    }
+    const InsulinTotals &delivered = mAnnunciations.pump.delivered;
+    IdsPacket packet{};
+    packet.add16(static_cast<uint16_t>(StatusReaderOpCode::GET_DELIVERED_INSULIN_RESPONSE));
+    packet.add32(encodeDelivered(delivered.bolusUnits));
+    packet.add32(encodeDelivered(delivered.basalUnits));
+    return packet;
 }
 
 IdsPacket IdsReadModel::activeBasalRate(time_t now) const

@@ -70,7 +70,7 @@ namespace hmi_policy
         case AnnunciationType::PRIMING_ISSUE:
             return {type, AlarmSeverity::WARNING, priority, "Prime Issue", "Retry priming", clears};
         case AnnunciationType::DATE_TIME_ISSUE:
-            return {type, AlarmSeverity::WARNING, priority, "Clock Jump", "Ack in Alarms menu", clears};
+            return {type, AlarmSeverity::WARNING, priority, "Check Clock", "Menu > Alarms", clears};
         case AnnunciationType::MAX_DELIVERY:
             return {type, AlarmSeverity::WARNING, priority, "Max Delivery", "Hourly limit reached", clears};
         case AnnunciationType::RESERVOIR_LOW:
@@ -115,6 +115,8 @@ namespace hmi_policy
             return {"Not Calibrated", "Retract to calibrate"};
         case SafetyRejectReason::CLOCK_JUMP:
             return {"Clock Jump", "Ack in Alarms menu"};
+        case SafetyRejectReason::TIME_ZONE_NOT_SET:
+            return {"No Time Zone", "Set it in Alarms menu"};
         case SafetyRejectReason::FAULT_LOCKOUT:
             return {"Fault Lockout", "Reset in Alarms menu"};
         case SafetyRejectReason::RESERVOIR_DETACHED:

@@ -17,12 +17,18 @@ set(SOURCES
     ../../../lib/hmi/insubox/ui/SafetyLimitsScreen.cpp
     ../../../lib/hmi/insubox/ui/StatusScreen.cpp
     ../../../lib/hmi/insubox/ui/SettingsScreen.cpp
+    ../../../lib/hmi/insubox/ui/SettingsWidgets.cpp
+    ../../../lib/hmi/insubox/ui/TimeScreen.cpp
+    ../../../lib/pump/LocalTime.cpp
+    ../../../lib/pump/TimeZoneManager.cpp
+    ../../../lib/pump/TimeZonePlaces.cpp
     tst_MainScreenVfb.cpp
     tst_SafetyUxVfb.cpp
     tst_TherapyUxVfb.cpp
     tst_SettingsLimitsUxVfb.cpp
     tst_PairingText.cpp
     tst_PairPhoneVfb.cpp
+    tst_TimeScreenVfb.cpp
 )
 
 target_include_directories(app PRIVATE

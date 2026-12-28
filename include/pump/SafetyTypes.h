@@ -23,7 +23,8 @@ enum class SafetyRejectReason : uint8_t
     EXCEEDS_MAX_SINGLE_BOLUS,
     EXCEEDS_MAX_BASAL_RATE,
     EXCEEDS_MAX_HOURLY_DELIVERY,
-    STORAGE_ERROR
+    STORAGE_ERROR,
+    TIME_ZONE_NOT_SET
 };
 
 enum class PumpActiveMode : uint8_t
@@ -271,6 +272,15 @@ struct BasalProfile
         }
         return true;
     }
+};
+
+/**
+ * @brief Insulin delivered in a period, split by kind.
+ */
+struct InsulinTotals
+{
+    float bolusUnits{0.0f};
+    float basalUnits{0.0f};
 };
 
 struct TempBasalRate

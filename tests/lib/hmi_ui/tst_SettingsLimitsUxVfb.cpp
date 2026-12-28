@@ -4,6 +4,7 @@
 #include <SafetyLimitsScreen.h>
 #include <SettingsScreen.h>
 #include <StatusScreen.h>
+#include <TimeScreen.h>
 #include <UiTheme.h>
 #include <array>
 #include <cstdio>
@@ -119,6 +120,7 @@ namespace
         st.battery.socPercent = 84U;
         st.battery.voltageMv = 3980U;
         st.displayTimeoutSec = 30U;
+        st.pump.timeZone.source = TimeZoneSource::OTHER;
         return st;
     }
 } // namespace
@@ -249,14 +251,8 @@ TEST(SettingsLimitsUxVfbTest, SafetyLimitsRaisingTierRequestsHoldToConfirm)
     input.cleanup();
 }
 
-TEST(SettingsLimitsUxVfbTest, SettingsDateTimeConversionAndClickThrough)
+TEST(SettingsLimitsUxVfbTest, SettingsMenuClickThrough)
 {
-    // Assert — leap year and civil-to-UTC math
-    EXPECT_EQ(hmi_ui::SettingsScreen::daysInMonth(2026, 2), 28);
-    EXPECT_EQ(hmi_ui::SettingsScreen::daysInMonth(2028, 2), 29);
-    EXPECT_EQ(hmi_ui::SettingsScreen::civilToUnixUtc(2026, 1, 1, 12, 0), 1767268800);
-    EXPECT_EQ(hmi_ui::SettingsScreen::civilToUnixUtc(2028, 2, 29, 0, 0), 1835395200);
-
     // Arrange
     ensureLvglInitialized();
     VfbEncoderHarness input{};
@@ -264,8 +260,7 @@ TEST(SettingsLimitsUxVfbTest, SettingsDateTimeConversionAndClickThrough)
 
     struct Ctx
     {
-        int dateSetCount{0};
-        time_t lastTs{0};
+        int openTimeCount{0};
         int dfuCount{0};
         int chimeCount{0};
         bool lastMuted{false};
@@ -275,11 +270,7 @@ TEST(SettingsLimitsUxVfbTest, SettingsDateTimeConversionAndClickThrough)
 
     hmi_ui::SettingsScreenCallbacks cb{};
     cb.userData = &ctx;
-    cb.onSetDateTime = [](void *u, time_t ts) {
-        auto *c = static_cast<Ctx *>(u);
-        ++c->dateSetCount;
-        c->lastTs = ts;
-    };
+    cb.onOpenTime = [](void *u) { ++static_cast<Ctx *>(u)->openTimeCount; };
     cb.onEnterUpdateMode = [](void *u) { ++static_cast<Ctx *>(u)->dfuCount; };
     cb.onSetHmiChimesMuted = [](void *u, bool m) {
         auto *c = static_cast<Ctx *>(u);
@@ -294,21 +285,13 @@ TEST(SettingsLimitsUxVfbTest, SettingsDateTimeConversionAndClickThrough)
 
     HmiState st = makePr4State();
     hmi_ui::SettingsScreen screen{};
-    screen.create(lv_screen_active(), st, 1767268800, cb); // 2026-01-01 12:00 UTC
+    screen.create(lv_screen_active(), st, cb);
 
-    // Act 1 — open Date & Time (focused by default), advance to Set button (5 spinboxes -> Set), click
+    // Act 1 — open the time page (focused by default)
     input.clickEnter();
-    ASSERT_EQ(screen.viewMode(), hmi_ui::SettingsScreen::ViewMode::DATE_TIME);
-    for (int i = 0; i < 5; ++i)
-    {
-        input.pressDown();
-    }
-    input.clickEnter();
-    EXPECT_EQ(ctx.dateSetCount, 1);
-    EXPECT_EQ(ctx.lastTs, 1767268800);
-    ASSERT_EQ(screen.viewMode(), hmi_ui::SettingsScreen::ViewMode::MENU);
+    EXPECT_EQ(ctx.openTimeCount, 1);
 
-    // Act 2 — navigate to HMI Chimes (2x DOWN from Set Date & Time) and toggle mute
+    // Act 2 — navigate to HMI Chimes (2x DOWN from Time & Time Zone) and toggle mute
     input.pressDown();
     input.pressDown();
     input.clickEnter();
@@ -325,7 +308,7 @@ TEST(SettingsLimitsUxVfbTest, SettingsDateTimeConversionAndClickThrough)
     EXPECT_EQ(ctx.lastTimeout, 60U);
     ASSERT_EQ(screen.viewMode(), hmi_ui::SettingsScreen::ViewMode::MENU);
 
-    // Act 4 — navigate to USB Update Mode (1x DOWN from Set Date & Time), click Enter DFU
+    // Act 4 — navigate to USB Update Mode (1x DOWN from Time & Time Zone), click Enter DFU
     input.pressDown();
     input.clickEnter();
     ASSERT_EQ(screen.viewMode(), hmi_ui::SettingsScreen::ViewMode::USB_DFU_CONFIRM);
@@ -368,7 +351,7 @@ TEST(SettingsLimitsUxVfbTest, SettingsDateTimeConversionAndClickThrough)
     // Act 6 — when updateModeSupported is false, USB Update Mode shows "Not supported" and does not dispatch DFU
     HmiState noDfu = makePr4State();
     noDfu.updateModeSupported = false;
-    screen.create(lv_screen_active(), noDfu, 1767268800, cb);
+    screen.create(lv_screen_active(), noDfu, cb);
     input.pressDown();
     input.clickEnter();
     ASSERT_EQ(screen.viewMode(), hmi_ui::SettingsScreen::ViewMode::USB_DFU_CONFIRM);
@@ -417,12 +400,10 @@ TEST(SettingsLimitsUxVfbTest, Pr4ScreensStayWithinAppLvglHeapBudgetWithAlarmOver
         lv_obj_clean(lv_screen_active());
     }
 
-    // 3. SettingsScreen DATE_TIME (5 spinboxes) + AlarmOverlay
+    // 3. TimeScreen DATE_TIME (5 spinboxes) + AlarmOverlay
     {
-        hmi_ui::SettingsScreen screen{};
-        screen.create(lv_screen_active(), st, 1767268800, {});
-        input.clickEnter(); // open DATE_TIME
-        ASSERT_EQ(screen.viewMode(), hmi_ui::SettingsScreen::ViewMode::DATE_TIME);
+        hmi_ui::TimeScreen screen{};
+        screen.create(lv_screen_active(), st, 1767268800, {}, hmi_ui::TimeScreen::ViewMode::DATE_TIME);
         lv_refr_now(lv_display_get_default());
 
         hmi_ui::AlarmOverlay overlay{};
@@ -520,23 +501,53 @@ TEST(SettingsLimitsUxVfbTest, RenderPr4ContactSheetFrames)
     {
         ensureLvglInitialized();
         hmi_ui::SettingsScreen screen{};
-        screen.create(lv_screen_active(), st, 1767268800, {});
+        screen.create(lv_screen_active(), st, {});
         renderPr4ScreenToPpm("06_settings_menu");
         EXPECT_GT(countNonBlackPr4Pixels(), 500U);
         screen.reset();
     }
 
-    // 7. Manual Date & Time (UTC)
+    // 7. Local date & time
     {
         ensureLvglInitialized();
-        input.init(lv_group_get_default());
-        hmi_ui::SettingsScreen screen{};
-        screen.create(lv_screen_active(), st, 1767268800, {});
-        input.clickEnter();
+        hmi_ui::TimeScreen screen{};
+        screen.create(lv_screen_active(), st, 1767268800, {}, hmi_ui::TimeScreen::ViewMode::DATE_TIME);
         renderPr4ScreenToPpm("07_settings_datetime");
         EXPECT_GT(countNonBlackPr4Pixels(), 500U);
         screen.reset();
-        input.cleanup();
+    }
+
+    // 7b. The other time pages
+    {
+        using View = hmi_ui::TimeScreen::ViewMode;
+        struct Page
+        {
+            View view;
+            const char *name;
+        };
+        constexpr std::array<Page, 4> PAGES = {{{View::MENU, "12_time_menu"},
+                                                {View::REGION, "13_time_region"},
+                                                {View::OFFSET, "14_time_offset"},
+                                                {View::PHONE_ZONE, "15_time_phone_zone"}}};
+        HmiState traveling = st;
+        traveling.pump.waitingPhoneZone = PhoneTimeZone{60, 0};
+        for (const Page &page : PAGES)
+        {
+            ensureLvglInitialized();
+            input.init(lv_group_get_default());
+            hmi_ui::TimeScreen screen{};
+            screen.create(lv_screen_active(), traveling, 1767268800, {}, page.view);
+            renderPr4ScreenToPpm(page.name);
+            EXPECT_GT(countNonBlackPr4Pixels(), 500U);
+            if (page.view == View::REGION)
+            {
+                input.clickEnter();
+                input.pressDown(11);
+                renderPr4ScreenToPpm("16_time_place");
+            }
+            screen.reset();
+            input.cleanup();
+        }
     }
 
     // 8. USB Update Mode — Confirm
@@ -544,7 +555,7 @@ TEST(SettingsLimitsUxVfbTest, RenderPr4ContactSheetFrames)
         ensureLvglInitialized();
         input.init(lv_group_get_default());
         hmi_ui::SettingsScreen screen{};
-        screen.create(lv_screen_active(), st, 1767268800, {});
+        screen.create(lv_screen_active(), st, {});
         input.pressDown();
         input.clickEnter(); // USB_DFU_CONFIRM
         renderPr4ScreenToPpm("08_settings_usb_dfu_confirm");
@@ -560,7 +571,7 @@ TEST(SettingsLimitsUxVfbTest, RenderPr4ContactSheetFrames)
         HmiState dfuReady = st;
         dfuReady.pump.usbConnected = true;
         hmi_ui::SettingsScreen screen{};
-        screen.create(lv_screen_active(), dfuReady, 1767268800, {});
+        screen.create(lv_screen_active(), dfuReady, {});
         input.pressDown();
         input.clickEnter(); // USB_DFU_CONFIRM
         input.clickEnter(); // Enter DFU -> USB_DFU_STATUS
@@ -581,7 +592,7 @@ TEST(SettingsLimitsUxVfbTest, RenderPr4ContactSheetFrames)
         HmiState dfuRej = st;
         dfuRej.pump.usbConnected = false;
         hmi_ui::SettingsScreen screen{};
-        screen.create(lv_screen_active(), dfuRej, 1767268800, {});
+        screen.create(lv_screen_active(), dfuRej, {});
         input.pressDown();
         input.clickEnter(); // USB_DFU_CONFIRM
         input.clickEnter(); // Enter DFU -> USB_DFU_STATUS
@@ -602,7 +613,7 @@ TEST(SettingsLimitsUxVfbTest, RenderPr4ContactSheetFrames)
         HmiState dfuStopFail = st;
         dfuStopFail.pump.usbConnected = true;
         hmi_ui::SettingsScreen screen{};
-        screen.create(lv_screen_active(), dfuStopFail, 1767268800, {});
+        screen.create(lv_screen_active(), dfuStopFail, {});
         input.pressDown();
         input.clickEnter(); // USB_DFU_CONFIRM
         input.clickEnter(); // Enter DFU -> USB_DFU_STATUS

@@ -19,7 +19,7 @@ from phone import (
     SERIAL_NUMBER,
     SYSTEM_ID,
 )
-from steps import find_pump, pair, reconnect
+from steps import find_pump, pair, reconnect, set_time_zone
 
 pytestmark = pytest.mark.asyncio
 
@@ -31,6 +31,7 @@ RESET_STATUS = bytes.fromhex("0C03 FF00")
 RESET_DONE = bytes.fromhex("0303 0C03 0F")
 ACTIVE_BASAL = bytes.fromhex("6503")
 DAILY_TOTAL = bytes.fromhex("9503")
+DELIVERED_INSULIN = bytes.fromhex("C003")
 ACTIVE_BOLUS_IDS = bytes.fromhex("3003")
 
 
@@ -62,6 +63,16 @@ async def wait_until(read, expected, timeout=5):
     while (value := await read()) != expected:
         assert time.monotonic() < deadline, f"still {value!r}, expected {expected!r}"
         await asyncio.sleep(0.1)
+
+
+async def read_therapy(phone):
+    return (await phone.read(IDD_STATUS))[0]
+
+
+def sfloat(raw):
+    value = int.from_bytes(raw, "little")
+    exponent = (value >> 12) - 16 if value & 0x8000 else value >> 12
+    return (value & 0x0FFF) * 10**exponent
 
 
 def alarm_type(value):
@@ -172,10 +183,46 @@ async def test_requests_the_pump_cannot_answer(pump, new_phone):
     for malformed in (b"", b"\x0c", bytes(18)):
         with pytest.raises(ATT_Error):
             await reader[0].write_value(malformed, with_response=True)
-    assert await ask(reader, DAILY_TOTAL) == bytes.fromhex("0303 9503 72")
     assert await ask(reader, ACTIVE_BOLUS_IDS) == bytes.fromhex("0303 3003 70")
     assert await ask(reader, RESET_STATUS[:3]) == bytes.fromhex("0303 0C03 71")
     assert await ask(reader, RESET_STATUS) == RESET_DONE
+
+
+@pytest.mark.virtual_only
+async def test_pump_only_runs_after_a_time_zone_is_chosen(pump, new_phone):
+    phone = await new_phone()
+    await pair(pump, phone)
+    await pump.command("ib dispatch PrimeRequest", r"[Dd]ispatched")
+    await asyncio.sleep(2)
+    assert (await phone.read(IDD_STATUS))[0] == STOP
+
+    await set_time_zone(pump, "Europe/Amsterdam")
+    await wait_until(lambda: read_therapy(phone), RUN)
+
+
+@pytest.mark.virtual_only
+async def test_delivered_insulin_is_counted(pump, new_phone):
+    phone = await new_phone()
+    await pair(pump, phone)
+    reader = await phone.subscribe(IDD_STATUS_READER)
+    assert await ask(reader, DAILY_TOTAL) == bytes.fromhex("9A03 0000 0000 0000")
+    assert await ask(reader, DELIVERED_INSULIN) == bytes.fromhex("CF03 000000FE 000000FE")
+    assert await ask(reader, RESET_STATUS) == RESET_DONE
+
+    await set_time_zone(pump, 0)
+    await pump.command("ib dispatch PrimeRequest", r"[Dd]ispatched")
+    await wait_until(lambda: read_therapy(phone), RUN)
+    await pump.command("ib bolus 1", r"[Dd]ispatched")
+
+    async def bolus_total():
+        return (await ask(reader, DELIVERED_INSULIN))[:6]
+
+    await wait_until(bolus_total, bytes.fromhex("CF03 640000FE"), timeout=30)
+    daily = await ask(reader, DAILY_TOTAL)
+    assert daily[:2] == bytes.fromhex("9A03")
+    assert sfloat(daily[2:4]) == pytest.approx(1.0)
+    assert sfloat(daily[6:8]) == pytest.approx(sfloat(daily[2:4]) + sfloat(daily[4:6]), abs=0.01)
+    assert (await phone.read(IDD_STATUS_CHANGED))[0] & 0x10
 
 
 @pytest.mark.virtual_only
@@ -183,6 +230,7 @@ async def test_status_follows_what_blocks_delivery(pump, new_phone):
     phone = await new_phone()
     await pair(pump, phone)
     reader = await phone.subscribe(IDD_STATUS_READER)
+    await set_time_zone(pump, 0)
     await pump.command("ib dispatch PrimeRequest", r"[Dd]ispatched")
 
     async def therapy():

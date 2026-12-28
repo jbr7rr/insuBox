@@ -222,6 +222,11 @@ bool SafetySupervisor::acknowledgeClockJump(time_t newReferenceTimestamp)
 
 bool SafetySupervisor::isClockReady(time_t now) const
 {
+    return isTimeValid(now) && mTimeZoneKnown;
+}
+
+bool SafetySupervisor::isTimeValid(time_t now) const
+{
     if (now <= 0 || mClockJumpLatched)
     {
         return false;
@@ -244,10 +249,16 @@ SafetyDecision SafetySupervisor::checkClockAndTimestamp(time_t now)
         return reject(SafetyRejectReason::CLOCK_JUMP, AnnunciationType::DATE_TIME_ISSUE);
     }
 
-    if (!isClockReady(now))
+    if (!isTimeValid(now))
     {
         // Unsynced clock (e.g. 1970 epoch on fresh boot or post-reboot): reject without latching so CTS sync unblocks
         return reject(SafetyRejectReason::CLOCK_JUMP, AnnunciationType::DATE_TIME_ISSUE);
+    }
+
+    if (!mTimeZoneKnown)
+    {
+        // The basal schedule would run hours off, so the user has to choose a time zone first
+        return reject(SafetyRejectReason::TIME_ZONE_NOT_SET, AnnunciationType::DATE_TIME_ISSUE);
     }
 
     return allow();

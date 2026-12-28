@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <utility>
 
 #define LOG_LEVEL LOG_LEVEL_WRN
 #include <zephyr/logging/log.h>
@@ -10,7 +11,7 @@ LOG_MODULE_REGISTER(ib_basal_scheduler);
 
 namespace
 {
-    constexpr uint8_t MAX_SUBINTERVALS_PER_TICK = BasalProfile::MAX_SEGMENTS + 4U;
+    constexpr uint8_t MAX_SUBINTERVALS_PER_TICK = BasalProfile::MAX_SEGMENTS + 5U;
     constexpr float MIN_VALID_STEP_UNITS = 0.001f;
     constexpr float MAX_VALID_STEP_UNITS = 1.0f;
 } // namespace
@@ -111,13 +112,14 @@ void BasalScheduler::refundUnits(float units, float maxCarryoverUnits)
     mAccumulatedUnits = std::min(mAccumulatedUnits + units, maxCarryoverUnits);
 }
 
-uint16_t BasalScheduler::minuteOfDayFromTimestamp(time_t timestamp)
+uint16_t BasalScheduler::minuteOfDayFromTimestamp(time_t timestamp) const
 {
     if (timestamp <= 0)
     {
         return 0U;
     }
-    const int64_t secOfDay = static_cast<int64_t>(timestamp) % SECONDS_PER_DAY;
+    const int64_t localSec = static_cast<int64_t>(timestamp) + local_time::offsetSeconds(mZone, timestamp);
+    const int64_t secOfDay = std::max<int64_t>(localSec, 0) % SECONDS_PER_DAY;
     return static_cast<uint16_t>(secOfDay / 60);
 }
 
@@ -160,9 +162,16 @@ float BasalScheduler::getEffectiveRateAt(time_t timestamp, float maxBasalRateUph
 time_t BasalScheduler::nextBoundaryAfter(time_t timestamp) const
 {
     const int64_t cursorSec = static_cast<int64_t>(timestamp);
-    const int64_t dayStart = cursorSec - (cursorSec % SECONDS_PER_DAY);
-    const int64_t secOfDay = cursorSec - dayStart;
+    const int64_t localSec = std::max<int64_t>(cursorSec + local_time::offsetSeconds(mZone, timestamp), 0);
+    const int64_t secOfDay = localSec % SECONDS_PER_DAY;
+    const int64_t dayStart = cursorSec - secOfDay;     // Local midnight in UTC
     int64_t nextBoundary = dayStart + SECONDS_PER_DAY; // Midnight rollover boundary
+
+    const int64_t offsetChange = static_cast<int64_t>(local_time::nextOffsetChange(mZone, timestamp));
+    if (offsetChange > cursorSec)
+    {
+        nextBoundary = std::min(nextBoundary, offsetChange); // Daylight saving time starts or ends
+    }
 
     for (uint8_t i = 0U; i < mProfile.segmentCount; ++i)
     {
@@ -191,6 +200,54 @@ time_t BasalScheduler::nextBoundaryAfter(time_t timestamp) const
     return static_cast<time_t>(nextBoundary);
 }
 
+void BasalScheduler::accrueUntil(time_t now, float maxBasalRateUph, int64_t maxElapsedSec)
+{
+    const int64_t dt = static_cast<int64_t>(now) - static_cast<int64_t>(mLastTickTimestamp);
+    const int64_t integrationSec = (maxElapsedSec >= 0 && dt > maxElapsedSec) ? maxElapsedSec : dt;
+    const time_t integrationEnd = static_cast<time_t>(static_cast<int64_t>(mLastTickTimestamp) + integrationSec);
+
+    time_t cursor = mLastTickTimestamp;
+    for (uint8_t iter = 0U; iter < MAX_SUBINTERVALS_PER_TICK && cursor < integrationEnd; ++iter)
+    {
+        const time_t boundary = nextBoundaryAfter(cursor);
+        const time_t subEnd = (boundary < integrationEnd) ? boundary : integrationEnd;
+        const int64_t subDt = static_cast<int64_t>(subEnd) - static_cast<int64_t>(cursor);
+
+        const float rateUph = getEffectiveRateAt(cursor, maxBasalRateUph);
+        if (rateUph > 0.0f && subDt > 0)
+        {
+            mAccumulatedUnits += rateUph * (static_cast<float>(subDt) / static_cast<float>(SECONDS_PER_HOUR));
+        }
+
+        cursor = subEnd;
+        if (mTbr.active && cursor >= mTbr.endTimestamp)
+        {
+            cancelTbr();
+            mTbrExpired = true;
+        }
+    }
+
+    if (mTbr.active && now >= mTbr.endTimestamp)
+    {
+        cancelTbr();
+        mTbrExpired = true;
+    }
+    mLastTickTimestamp = now;
+}
+
+bool BasalScheduler::changeTimeZone(const TimeZone &zone, time_t now, float maxBasalRateUph, int64_t maxElapsedSec)
+{
+    const int64_t dt = static_cast<int64_t>(now) - static_cast<int64_t>(mLastTickTimestamp);
+    const bool canAccrue =
+        isAnchored() && dt >= 0 && dt <= mMaxTickDeltaSec && std::isfinite(maxBasalRateUph) && maxBasalRateUph >= 0.0f;
+    if (canAccrue)
+    {
+        accrueUntil(now, maxBasalRateUph, maxElapsedSec);
+    }
+    mZone = zone;
+    return canAccrue;
+}
+
 BasalTickResult BasalScheduler::tick(time_t now, float maxBasalRateUph, int64_t maxElapsedSec)
 {
     BasalTickResult result{};
@@ -213,11 +270,6 @@ BasalTickResult BasalScheduler::tick(time_t now, float maxBasalRateUph, int64_t 
     }
 
     const int64_t dt = static_cast<int64_t>(now) - static_cast<int64_t>(mLastTickTimestamp);
-    if (dt == 0)
-    {
-        return result;
-    }
-
     // Backward jump or excessive forward jump: re-anchor with zero silent catch-up
     if (dt < 0 || dt > mMaxTickDeltaSec)
     {
@@ -233,37 +285,9 @@ BasalTickResult BasalScheduler::tick(time_t now, float maxBasalRateUph, int64_t 
         return result;
     }
 
-    const int64_t integrationSec = (maxElapsedSec >= 0 && dt > maxElapsedSec) ? maxElapsedSec : dt;
-    const time_t integrationEnd = static_cast<time_t>(static_cast<int64_t>(mLastTickTimestamp) + integrationSec);
-
-    time_t cursor = mLastTickTimestamp;
-    for (uint8_t iter = 0U; iter < MAX_SUBINTERVALS_PER_TICK && cursor < integrationEnd; ++iter)
-    {
-        const time_t boundary = nextBoundaryAfter(cursor);
-        const time_t subEnd = (boundary < integrationEnd) ? boundary : integrationEnd;
-        const int64_t subDt = static_cast<int64_t>(subEnd) - static_cast<int64_t>(cursor);
-
-        const float rateUph = getEffectiveRateAt(cursor, maxBasalRateUph);
-        if (rateUph > 0.0f && subDt > 0)
-        {
-            mAccumulatedUnits += rateUph * (static_cast<float>(subDt) / static_cast<float>(SECONDS_PER_HOUR));
-        }
-
-        cursor = subEnd;
-        if (mTbr.active && cursor >= mTbr.endTimestamp)
-        {
-            cancelTbr();
-            result.tbrExpired = true;
-        }
-    }
-
-    if (mTbr.active && now >= mTbr.endTimestamp)
-    {
-        cancelTbr();
-        result.tbrExpired = true;
-    }
-
-    mLastTickTimestamp = now;
+    // Adds nothing when a time zone change already counted this second, but its steps still have to be paid out
+    accrueUntil(now, maxBasalRateUph, maxElapsedSec);
+    result.tbrExpired = std::exchange(mTbrExpired, false);
 
     if ((mAccumulatedUnits + 1e-6f) >= mMinStepUnits)
     {

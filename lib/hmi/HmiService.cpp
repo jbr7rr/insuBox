@@ -4,7 +4,6 @@
 #include <dfu/DfuServiceMessages.h>
 #include <hmi/HmiService.h>
 #include <power/PowerServiceMessages.h>
-#include <zephyr/sys/clock.h>
 
 #ifdef CONFIG_IB_HMI_VIRTUAL
 #include <hmi/VirtualHmiDevice.h>
@@ -23,7 +22,6 @@ namespace
 {
     K_MSGQ_DEFINE(bluetoothStateChangeQueue, sizeof(BtBluetoothStateChanged), CONFIG_BT_MAX_CONN, 4);
     K_MSGQ_DEFINE(pairingStateQueue, sizeof(BtPairingStateChanged), 4, 4);
-    constexpr time_t MIN_VALID_UNIX_TIMESTAMP = 1704067200; // 2024-01-01 00:00:00 UTC
     constexpr uint16_t MIN_DISPLAY_TIMEOUT_SEC = 15U;
     constexpr uint16_t MAX_DISPLAY_TIMEOUT_SEC = 120U;
 }
@@ -363,20 +361,22 @@ void HmiService::enterUpdateModeRequest()
 
 void HmiService::setDateTimeRequest(time_t unixTimestamp)
 {
-    if (unixTimestamp < MIN_VALID_UNIX_TIMESTAMP)
-    {
-        LOG_WRN("Ignoring invalid HMI date/time timestamp: %lld", static_cast<long long>(unixTimestamp));
-        return;
-    }
-    struct timespec ts{};
-    ts.tv_sec = unixTimestamp;
-    ts.tv_nsec = 0;
-    if (sys_clock_settime(SYS_CLOCK_REALTIME, &ts) != 0)
-    {
-        LOG_ERR("Failed to set system wall clock from HMI");
-        return;
-    }
-    mDispatcher.dispatch(RequestPumpState{});
+    mDispatcher.dispatch(SetClock{unixTimestamp});
+}
+
+void HmiService::setTimeZoneRequest(const TimeZoneSetting &setting)
+{
+    mDispatcher.dispatch(SetTimeZone{setting});
+}
+
+void HmiService::refusePhoneTimeZoneRequest()
+{
+    mDispatcher.dispatch(RefusePhoneTimeZone{});
+}
+
+void HmiService::setConfirmPhoneTimeZoneRequest(bool confirm)
+{
+    mDispatcher.dispatch(SetConfirmPhoneTimeZone{confirm});
 }
 
 void HmiService::setHmiChimesMuted(bool muted)

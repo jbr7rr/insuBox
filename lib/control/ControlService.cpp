@@ -22,6 +22,7 @@ ControlService::ControlService(EventDispatcher &dispatcher, IInsulinDeliveryDevi
         [this](const PumpStatus &status) { mInsulinDeliveryDevice.onIddStatusUpdated(status); });
     ok = mDispatcher.subscribe<PumpTherapySnapshot>([this](const PumpTherapySnapshot &snapshot) {
         mInsulinDeliveryDevice.onTherapySnapshot(snapshot);
+        bt_cts::update(snapshot.timeZone);
     }) && ok;
     ok = mDispatcher.subscribe<PumpAnnunciationStatus>([this](const PumpAnnunciationStatus &status) {
         mInsulinDeliveryDevice.onIddAnnunciationStatusUpdated(status.annunciation, status.cancel);

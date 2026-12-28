@@ -2,7 +2,6 @@
 #define HMI_UI_SETTINGS_SCREEN_H
 
 #include <cstdint>
-#include <ctime>
 #include <hmi/HmiState.h>
 #include <lvgl.h>
 
@@ -14,7 +13,7 @@ namespace hmi_ui
     struct SettingsScreenCallbacks
     {
         void *userData{nullptr};
-        void (*onSetDateTime)(void *userData, time_t unixTimestamp){nullptr};
+        void (*onOpenTime)(void *userData){nullptr};
         void (*onEnterUpdateMode)(void *userData){nullptr};
         void (*onSetHmiChimesMuted)(void *userData, bool muted){nullptr};
         void (*onSetDisplayTimeout)(void *userData, uint16_t timeoutSec){nullptr};
@@ -22,7 +21,7 @@ namespace hmi_ui
     };
 
     /**
-     * @brief Device settings screen (`284 x 76 px`): Date & Time fallback, USB Update Mode, Chimes, Display Timeout.
+     * @brief Device settings screen (`284 x 76 px`): USB Update Mode, Chimes, Display Timeout.
      */
     class SettingsScreen
     {
@@ -30,7 +29,6 @@ namespace hmi_ui
         enum class ViewMode : uint8_t
         {
             MENU = 0U,
-            DATE_TIME,
             USB_DFU_CONFIRM,
             USB_DFU_STATUS,
             DISPLAY_TIMEOUT
@@ -41,10 +39,9 @@ namespace hmi_ui
          *
          * @param parent Active LVGL screen object.
          * @param state Current HMI state snapshot.
-         * @param now Current UTC Unix timestamp used to seed the Date & Time editor.
          * @param callbacks User action callbacks.
          */
-        void create(lv_obj_t *parent, const HmiState &state, time_t now, const SettingsScreenCallbacks &callbacks);
+        void create(lv_obj_t *parent, const HmiState &state, const SettingsScreenCallbacks &callbacks);
 
         /**
          * @brief Refresh live settings and USB Update Mode status in-place.
@@ -99,27 +96,6 @@ namespace hmi_ui
             return mPrimaryBtn;
         }
 
-        /**
-         * @brief Return the number of days in the given Gregorian calendar month.
-         *
-         * @param year Full 4-digit year (e.g. 2026).
-         * @param month Month number (`1..12`).
-         * @return Days in month (`28..31`).
-         */
-        static int daysInMonth(int year, int month);
-
-        /**
-         * @brief Convert UTC civil date/time components to Unix epoch seconds.
-         *
-         * @param year Full 4-digit year (`>= 2024`).
-         * @param month Month (`1..12`).
-         * @param day Day of month (`1..31`, clamped to month length).
-         * @param hour Hour (`0..23`).
-         * @param minute Minute (`0..59`).
-         * @return UTC Unix timestamp in seconds.
-         */
-        static time_t civilToUnixUtc(int year, int month, int day, int hour, int minute);
-
     private:
         lv_obj_t *mParent{nullptr};
         lv_obj_t *mRoot{nullptr};
@@ -128,11 +104,6 @@ namespace hmi_ui
         lv_obj_t *mDfuStatusTitle{nullptr};
         lv_obj_t *mDfuStatusDetail{nullptr};
         lv_obj_t *mDfuRetryBtn{nullptr};
-        lv_obj_t *mYearSpin{nullptr};
-        lv_obj_t *mMonthSpin{nullptr};
-        lv_obj_t *mDaySpin{nullptr};
-        lv_obj_t *mHourSpin{nullptr};
-        lv_obj_t *mMinSpin{nullptr};
         lv_obj_t *mPrimaryBtn{nullptr};
 
         HmiState mState{};
@@ -141,25 +112,13 @@ namespace hmi_ui
         bool mPreserveModalFocus{false};
         uint32_t mDfuRequestSeq{0U};
 
-        int mDraftYear{2026};
-        int mDraftMonth{1};
-        int mDraftDay{1};
-        int mDraftHour{12};
-        int mDraftMinute{0};
-
-        void seedDateTime(time_t now);
         void rebuildView();
         void buildMenuView();
-        void buildDateTimeView();
         void buildUsbDfuConfirmView();
         void buildUsbDfuStatusView();
         void buildDisplayTimeoutView();
         void refreshMenuLabels();
         void refreshDfuStatusLabels();
-        void clampDaySpinbox();
-        lv_obj_t *createHeader(const char *title, lv_event_cb_t backCb);
-        lv_obj_t *addRow(lv_obj_t *list, const char *leftText, const char *rightText, lv_event_cb_t clickCb,
-                         lv_obj_t **outRightLabel = nullptr);
     };
 } // namespace hmi_ui
 

@@ -1,77 +1,150 @@
 #include <CurrentTimeCodec.h>
 #include <CurrentTimeWriter.h>
+#include <cstring>
 #include <gtest/gtest.h>
 #include <pump/PumpServiceMessages.h>
+#include <pump/TimeZonePlaces.h>
+#include <vector>
 
 using namespace bt_cts;
 
 namespace
 {
     constexpr time_t VALID_TIME = 1798448400; // 2026-12-28 09:00:00 UTC
-    time_t sClock = 0;
+    constexpr time_t SUMMER = 1814572800;     // 2027-07-03 00:00:00 UTC
 
-    int setClock(time_t time)
+    class TestClock final : public IClock
     {
-        sClock = time;
-        return 0;
-    }
+    public:
+        time_t mNow{0};
 
-    int failToSetClock(time_t)
-    {
-        return -1;
-    }
+        time_t now() const override
+        {
+            return mNow;
+        }
+        int64_t uptimeSeconds() const override
+        {
+            return 0;
+        }
+        bool set(time_t time) override
+        {
+            mNow = time;
+            return true;
+        }
+    };
 
     class CurrentTimeWriterTest : public ::testing::Test
     {
     protected:
         EventDispatcher mDispatcher{};
+        TestClock mClock{};
+        bool mClockWorks{true};
         int mRequests{0};
-        time_t mClockAtRequest{0};
+        std::vector<PhoneTimeZone> mZones{};
 
         void SetUp() override
         {
-            sClock = 0;
-            ASSERT_TRUE(mDispatcher.subscribe<RequestPumpState>([this](const RequestPumpState &) {
+            ASSERT_TRUE(mDispatcher.subscribe<SetClock>([this](const SetClock &request) {
                 ++mRequests;
-                mClockAtRequest = sClock;
+                if (mClockWorks)
+                {
+                    (void)mClock.set(request.time);
+                }
             }));
+            ASSERT_TRUE(mDispatcher.subscribe<PhoneTimeZoneReport>(
+                [this](const PhoneTimeZoneReport &report) { mZones.push_back(report.zone); }));
         }
     };
-}
 
-TEST_F(CurrentTimeWriterTest, write_Should_TellPumpService_After_TheClockIsSet)
+    TimeZoneSetting place(const char *name)
+    {
+        TimeZoneSetting setting{};
+        for (size_t i = 0U; i < TIME_ZONE_PLACES.size(); ++i)
+        {
+            if (std::strcmp(TIME_ZONE_PLACES[i].name, name) == 0)
+            {
+                setting.source = TimeZoneSource::PLACE;
+                setting.placeIndex = static_cast<uint8_t>(i);
+            }
+        }
+        return setting;
+    }
+} // namespace
+
+TEST_F(CurrentTimeWriterTest, time_Should_BeSetByPumpService)
 {
     const auto value = encodeCurrentTime(VALID_TIME);
     ASSERT_TRUE(value.has_value());
 
-    EXPECT_EQ(writeCurrentTime(value->data(), value->size(), mDispatcher, setClock), SetTimeResult::OK);
+    EXPECT_EQ(writeCurrentTime(value->data(), value->size(), mDispatcher, mClock), SetTimeResult::OK);
 
-    EXPECT_EQ(sClock, VALID_TIME);
+    EXPECT_EQ(mClock.now(), VALID_TIME);
     EXPECT_EQ(mRequests, 1);
-    EXPECT_EQ(mClockAtRequest, VALID_TIME);
 }
 
-TEST_F(CurrentTimeWriterTest, write_Should_NotTellPumpService_When_TheValueIsRefused)
+TEST_F(CurrentTimeWriterTest, time_Should_NotReachPumpService_When_TheValueIsRefused)
 {
     auto value = encodeCurrentTime(VALID_TIME);
     ASSERT_TRUE(value.has_value());
 
-    EXPECT_EQ(writeCurrentTime(nullptr, value->size(), mDispatcher, setClock), SetTimeResult::WRONG_LENGTH);
-    EXPECT_EQ(writeCurrentTime(value->data(), value->size() - 1U, mDispatcher, setClock), SetTimeResult::WRONG_LENGTH);
+    EXPECT_EQ(writeCurrentTime(nullptr, value->size(), mDispatcher, mClock), SetTimeResult::WRONG_LENGTH);
+    EXPECT_EQ(writeCurrentTime(value->data(), value->size() - 1U, mDispatcher, mClock), SetTimeResult::WRONG_LENGTH);
     (*value)[2] = 13U; // Month
-    EXPECT_EQ(writeCurrentTime(value->data(), value->size(), mDispatcher, setClock), SetTimeResult::INVALID_TIME);
+    EXPECT_EQ(writeCurrentTime(value->data(), value->size(), mDispatcher, mClock), SetTimeResult::INVALID_VALUE);
 
-    EXPECT_EQ(sClock, 0);
     EXPECT_EQ(mRequests, 0);
 }
 
-TEST_F(CurrentTimeWriterTest, write_Should_NotTellPumpService_When_TheClockCannotBeSet)
+TEST_F(CurrentTimeWriterTest, phone_Should_GetAnError_When_TheClockCannotBeSet)
 {
     const auto value = encodeCurrentTime(VALID_TIME);
     ASSERT_TRUE(value.has_value());
+    mClockWorks = false;
 
-    EXPECT_EQ(writeCurrentTime(value->data(), value->size(), mDispatcher, failToSetClock), SetTimeResult::CLOCK_FAILED);
-    EXPECT_EQ(writeCurrentTime(value->data(), value->size(), mDispatcher, nullptr), SetTimeResult::CLOCK_FAILED);
+    EXPECT_EQ(writeCurrentTime(value->data(), value->size(), mDispatcher, mClock), SetTimeResult::CLOCK_FAILED);
+}
 
-    EXPECT_EQ(mRequests, 0);
+TEST_F(CurrentTimeWriterTest, zone_Should_ReachPumpServiceInMinutes)
+{
+    const std::vector<LocalTimeValue> values = {{4U, 4U}, {static_cast<uint8_t>(-20), 0U}, {42U, 2U}, {56U, 0U}};
+
+    for (const LocalTimeValue &value : values)
+    {
+        EXPECT_EQ(writeLocalTime(value.data(), value.size(), mDispatcher), SetTimeResult::OK);
+    }
+
+    ASSERT_EQ(mZones.size(), 4U);
+    EXPECT_EQ(mZones[0].standardOffsetMinutes, 60);
+    EXPECT_EQ(mZones[0].dstOffsetMinutes, 60);
+    EXPECT_EQ(mZones[1].standardOffsetMinutes, -300);
+    EXPECT_EQ(mZones[2].standardOffsetMinutes, 630);
+    EXPECT_EQ(mZones[2].dstOffsetMinutes, 30);
+    EXPECT_EQ(mZones[3].standardOffsetMinutes, 840);
+}
+
+TEST_F(CurrentTimeWriterTest, zone_Should_BeRefused_When_UnknownOrOutOfRange)
+{
+    const std::vector<LocalTimeValue> values = {
+        {0x80U, 0U}, {4U, 255U}, {4U, 1U}, {57U, 0U}, {static_cast<uint8_t>(-49), 0U}, {56U, 4U}};
+
+    for (const LocalTimeValue &value : values)
+    {
+        EXPECT_EQ(writeLocalTime(value.data(), value.size(), mDispatcher), SetTimeResult::INVALID_VALUE);
+    }
+    EXPECT_EQ(writeLocalTime(values[0].data(), 1U, mDispatcher), SetTimeResult::WRONG_LENGTH);
+    EXPECT_EQ(writeLocalTime(nullptr, 2U, mDispatcher), SetTimeResult::WRONG_LENGTH);
+
+    EXPECT_TRUE(mZones.empty());
+}
+
+TEST_F(CurrentTimeWriterTest, zone_Should_BeReadableWithTheCurrentDst)
+{
+    TimeZoneSetting phone{};
+    phone.source = TimeZoneSource::PHONE;
+    phone.offsets = PhoneTimeZone{-300, 60};
+
+    EXPECT_EQ(encodeLocalTime(place("Europe/Amsterdam"), VALID_TIME), (LocalTimeValue{4U, 0U}));
+    EXPECT_EQ(encodeLocalTime(place("Europe/Amsterdam"), SUMMER), (LocalTimeValue{4U, 4U}));
+    EXPECT_EQ(encodeLocalTime(phone, VALID_TIME), (LocalTimeValue{static_cast<uint8_t>(-20), 4U}));
+    EXPECT_EQ(encodeLocalTime(TimeZoneSetting{}, VALID_TIME), (LocalTimeValue{0x80U, 0xFFU}));
 }

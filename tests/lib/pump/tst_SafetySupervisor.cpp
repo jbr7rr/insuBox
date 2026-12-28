@@ -17,6 +17,7 @@ namespace
         {
             ASSERT_EQ(mLedger.init(), 0);
             mSupervisor.setCalibrated(true);
+            mSupervisor.setTimeZoneKnown(true);
             mSupervisor.setReservoirState(true, true, 100.0f);
             mSupervisor.setPrimed(true);
         }
@@ -246,6 +247,7 @@ TEST_F(SafetySupervisorTest, isClockReady_Should_MatchDeliveryGate_When_ClockIsN
 {
     // Arrange: delivery is refused without latching a clock jump
     SafetySupervisor supervisor(mClock, mLedger);
+    supervisor.setTimeZoneKnown(true);
     supervisor.seedMinValidTimestamp(1700000500);
     EXPECT_EQ(supervisor.evaluateBolus(1.0f, 120).reason, SafetyRejectReason::CLOCK_JUMP);
 
@@ -433,6 +435,7 @@ TEST_F(SafetySupervisorTest, CoversRemainingBranchesForBasalMicroBolusTbrAndProf
     FakeClock backClock{1700000000, 100};
     SafetySupervisor freshSup(backClock, freshLedger);
     freshSup.setCalibrated(true);
+    freshSup.setTimeZoneKnown(true);
     freshSup.setReservoirState(true, true, 50.0f);
     freshSup.setPrimed(true);
     ASSERT_TRUE(freshSup.evaluateBolus(1.0f, backClock.now()).allowed);
@@ -608,6 +611,7 @@ TEST_F(SafetySupervisorTest, UncalibratedUnitBlocksTherapyAndPrimeButAllowsRetra
     DeliveryLedger freshLedger(freshStorage);
     ASSERT_EQ(freshLedger.init(), 0);
     SafetySupervisor uncalibratedSup(mClock, freshLedger);
+    uncalibratedSup.setTimeZoneKnown(true);
     uncalibratedSup.setReservoirState(true, true, 150.0f);
     uncalibratedSup.setPrimed(true);
 
@@ -639,4 +643,34 @@ TEST_F(SafetySupervisorTest, UncalibratedUnitBlocksTherapyAndPrimeButAllowsRetra
     EXPECT_TRUE(uncalibratedSup.isCalibrated());
     EXPECT_TRUE(uncalibratedSup.evaluateBolus(1.0f, mClock.now()).allowed);
     EXPECT_TRUE(uncalibratedSup.evaluatePrime().allowed);
+}
+
+TEST_F(SafetySupervisorTest, delivery_Should_BeRefused_When_NoTimeZoneIsSet)
+{
+    // Arrange
+    mSupervisor.setTimeZoneKnown(false);
+    const time_t now = mClock.now();
+
+    // Act
+    const SafetyDecision bolus = mSupervisor.evaluateBolus(1.0f, now);
+    const SafetyDecision basal = mSupervisor.evaluateBasalMicroBolus(0.05f, now);
+    const SafetyDecision tempBasal = mSupervisor.evaluateTempBasal(1.0f, 30U, now);
+
+    // Assert
+    for (const SafetyDecision &decision : {bolus, basal, tempBasal})
+    {
+        EXPECT_FALSE(decision.allowed);
+        EXPECT_EQ(decision.reason, SafetyRejectReason::TIME_ZONE_NOT_SET);
+        EXPECT_EQ(decision.annunciation, AnnunciationType::DATE_TIME_ISSUE);
+    }
+    EXPECT_FALSE(mSupervisor.isDeliveryReady(now));
+    EXPECT_FALSE(mSupervisor.isClockReady(now));
+    EXPECT_TRUE(mSupervisor.isTimeValid(now));
+
+    // Act
+    mSupervisor.setTimeZoneKnown(true);
+
+    // Assert
+    EXPECT_TRUE(mSupervisor.evaluateBolus(1.0f, now).allowed);
+    EXPECT_TRUE(mSupervisor.isDeliveryReady(now));
 }

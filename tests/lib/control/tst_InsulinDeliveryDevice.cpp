@@ -1,3 +1,4 @@
+#include "AnnunciationIds.h"
 #include "bt_ids.h"
 #include "fakes.h"
 
@@ -124,6 +125,7 @@ protected:
     void TearDown() override
     {
         sIndicateError = 0;
+        gSettings.saveError = 0;
         k_msleep(150);
         confirmAll();
         mDevice.onIddAnnunciationStatusUpdated(AnnunciationType::BATTERY_LOW, true);
@@ -198,6 +200,30 @@ TEST_F(InsulinDeliveryDeviceTest, values_Should_RetryTenTimesPerSecond_When_NoBu
     sIndicateError = 0;
     k_msleep(150);
     EXPECT_EQ(sSent.size(), 2U);
+}
+
+TEST_F(InsulinDeliveryDeviceTest, saving_Should_NotFollowTheFastRetry_When_StorageAndBuffersBothFail)
+{
+    // Arrange: enough alarms to need the next block of IDs
+    gSettings.saveError = -EIO;
+    sIndicateError = -ENOMEM;
+    const int savesBefore = gSettings.saves;
+
+    // Act
+    for (uint16_t i = 0U; i < AnnunciationIds::BLOCK; ++i)
+    {
+        mDevice.onIddAnnunciationStatusUpdated(AnnunciationType::BATTERY_LOW, false);
+        mDevice.onIddAnnunciationStatusUpdated(AnnunciationType::BATTERY_LOW, true);
+    }
+    mDevice.onIddAnnunciationStatusUpdated(AnnunciationType::BATTERY_LOW, false);
+    k_msleep(1000);
+    const int savesInFirstSecond = gSettings.saves - savesBefore;
+    k_msleep(10000);
+
+    // Assert
+    EXPECT_GE(sAttempts, 10);
+    EXPECT_EQ(savesInFirstSecond, 1);
+    EXPECT_EQ(gSettings.saves - savesBefore, 2);
 }
 
 TEST_F(InsulinDeliveryDeviceTest, alarm_Should_ReachPhone_When_StorageFails)

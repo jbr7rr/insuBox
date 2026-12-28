@@ -1,4 +1,5 @@
 #include <power/PowerServiceMessages.h>
+#include <pump/TimeZonePlaces.h>
 #include <shell/ShellService.h>
 
 #include <array>
@@ -208,7 +209,41 @@ namespace
         return service.handleBtPairCmd(sh, accept);
     }
 
-    constexpr std::array<EventDescriptor, 19> EVENT_TABLE = {{
+    int dispatchSetTimeZone(ShellService &service, const struct shell *sh, size_t argc, char **argv)
+    {
+        if (sh == nullptr || (argc > 0 && argv == nullptr))
+        {
+            LOG_ERR("Invalid time zone arguments");
+            return -EINVAL;
+        }
+        if (argc != 1)
+        {
+            shell_error(sh, "Expected 1 argument (<place|minutes from UTC>), got %zu", argc);
+            return -EINVAL;
+        }
+        TimeZoneSetting setting{};
+        for (size_t i = 0U; i < TIME_ZONE_PLACES.size(); ++i)
+        {
+            if (std::strcmp(argv[0], TIME_ZONE_PLACES[i].name) == 0)
+            {
+                setting.source = TimeZoneSource::PLACE;
+                setting.placeIndex = static_cast<uint8_t>(i);
+            }
+        }
+        if (setting.source == TimeZoneSource::NOT_SET && parseField(argv[0], setting.offsets.standardOffsetMinutes))
+        {
+            setting.source = TimeZoneSource::OTHER;
+        }
+        if (!setting.isValid())
+        {
+            shell_error(sh, "Unknown time zone: '%s'", argv[0]);
+            return -EINVAL;
+        }
+        service.dispatchEvent(SetTimeZone{setting});
+        return 0;
+    }
+
+    constexpr std::array<EventDescriptor, 22> EVENT_TABLE = {{
         makeEvent<StopBolus>("StopBolus", ""),
         makeEvent<RetractRequest>("RetractRequest", ""),
         makeEvent<PrimeRequest>("PrimeRequest", ""),
@@ -237,6 +272,10 @@ namespace
                                                                                            "<soc:u8> <valid:0|1>"),
         makeEvent<PumpAnnunciationStatus, &PumpAnnunciationStatus::annunciation, &PumpAnnunciationStatus::cancel>(
             "PumpAnnunciationStatus", "<annunciation:u16> <cancel:0|1>"),
+        {"SetTimeZone", "<place, e.g. Europe/Amsterdam|minutes from UTC>", &dispatchSetTimeZone},
+        makeEvent<RefusePhoneTimeZone>("RefusePhoneTimeZone", ""),
+        makeEvent<SetConfirmPhoneTimeZone, &SetConfirmPhoneTimeZone::confirm>("SetConfirmPhoneTimeZone",
+                                                                              "<confirm:0|1>"),
         {"BtPassKeyConfirmResponse", "<accept:0|1>", &dispatchBtPairResponse},
     }};
 
@@ -818,7 +857,7 @@ time_t ShellService::getCurrentTimestamp() const
 {
 #ifdef CONFIG_POSIX_TIMERS
     struct timespec currentTime = {};
-    if (clock_gettime(CLOCK_REALTIME, &currentTime) == 0)
+    if (sys_clock_gettime(SYS_CLOCK_REALTIME, &currentTime) == 0)
     {
         return currentTime.tv_sec;
     }

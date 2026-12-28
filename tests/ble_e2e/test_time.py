@@ -8,9 +8,9 @@ import time
 import pytest
 from bumble.att import ATT_Error, ErrorCode
 
-from phone import CURRENT_TIME
+from phone import CURRENT_TIME, LOCAL_TIME
 from pump import uptime_ms
-from steps import find_pump, pair
+from steps import find_pump, pair, reconnect, save_zone_setting, set_time_zone
 
 pytestmark = pytest.mark.asyncio
 
@@ -57,8 +57,6 @@ async def test_invalid_times_are_refused(pump, new_phone):
     assert (await phone.read(CURRENT_TIME))[:5] == before[:5]
 
 
-# On native_sim the firmware reads the host clock, which it may not change.
-@pytest.mark.hardware_only
 async def test_time_can_be_set(pump, new_phone):
     phone = await new_phone()
     await pair(pump, phone)
@@ -73,7 +71,6 @@ async def test_time_can_be_set(pump, new_phone):
     await phone.write(CURRENT_TIME, current_time(now.tm_year, now.tm_mon, now.tm_mday, *now[3:6]))
 
 
-@pytest.mark.hardware_only
 async def test_clock_jump_is_noticed_right_away(pump, new_phone):
     """Without a request from the Current Time Service, the pump only checks its clock every 60 s."""
     phone = await new_phone()
@@ -98,9 +95,107 @@ async def test_clock_jump_is_noticed_right_away(pump, new_phone):
             with pytest.raises(ATT_Error):  # Logged right away: marks the moment of the write.
                 await clock.write_value(current_time(2027, 13, 1), with_response=True)
             await clock.write_value(as_current_time(time.time() + hours * 3600), with_response=True)
-            written = await pump.wait_log(r"not a valid date", since)
+            written = await pump.wait_log(r"Time value is out of range", since)
             raised = await pump.wait_log(CLOCK_ALARM_RAISED, since)
             assert uptime_ms(raised.string) - uptime_ms(written.string) < 1000
     finally:
         await clock.write_value(as_current_time(time.time()), with_response=True)
         await pump.command("ib dispatch ClockJumpAcknowledge", CLOCK_ALARM_CLEARED)
+
+
+AMSTERDAM_WINTER, AMSTERDAM_SUMMER, TOKYO = bytes([4, 0]), bytes([4, 4]), bytes([36, 0])
+ASKS_USER = r"the user has to confirm it"
+
+
+def zone_saved(minutes):
+    return f"Time zone saved, now {minutes} min from UTC"
+
+
+async def paired_in_amsterdam(pump, new_phone, now=(2027, 1, 4)):
+    phone = await new_phone()
+    await pair(pump, phone)
+    await phone.write(CURRENT_TIME, current_time(*now))
+    await pump.command("ib dispatch ClockJumpAcknowledge", r"[Dd]ispatched")
+    await save_zone_setting(pump, "ib dispatch SetConfirmPhoneTimeZone 1")
+    await set_time_zone(pump, "Europe/Amsterdam")
+    return phone
+
+
+async def restore_clock(pump, phone):
+    await phone.write(CURRENT_TIME, as_current_time(time.time()))
+    await pump.command("ib dispatch ClockJumpAcknowledge", r"[Dd]ispatched")
+
+
+async def test_new_time_zone_waits_for_the_user(pump, new_phone):
+    phone = await paired_in_amsterdam(pump, new_phone)
+    try:
+        assert await phone.read(LOCAL_TIME) == AMSTERDAM_WINTER
+
+        since = pump.mark()
+        await phone.write(LOCAL_TIME, TOKYO)
+        await pump.wait_log(ASKS_USER, since)
+        assert await phone.read(LOCAL_TIME) == AMSTERDAM_WINTER
+
+        # Refused: the same zone does not ask again.
+        await pump.command("ib dispatch RefusePhoneTimeZone", r"[Dd]ispatched")
+        since = pump.mark()
+        await phone.write(LOCAL_TIME, TOKYO)
+        await asyncio.sleep(1)
+        assert not [line for line in pump.log[since:] if re.search(ASKS_USER, line)]
+
+        await set_time_zone(pump, "Asia/Tokyo")
+        assert await phone.read(LOCAL_TIME) == TOKYO
+    finally:
+        await restore_clock(pump, phone)
+
+
+async def test_new_time_zone_is_used_at_once_when_automatic(pump, new_phone):
+    phone = await paired_in_amsterdam(pump, new_phone)
+    try:
+        await save_zone_setting(pump, "ib dispatch SetConfirmPhoneTimeZone 0")
+        since = pump.mark()
+        await phone.write(LOCAL_TIME, TOKYO)
+        await pump.wait_log(zone_saved(540), since)
+        assert await phone.read(LOCAL_TIME) == TOKYO
+    finally:
+        await save_zone_setting(pump, "ib dispatch SetConfirmPhoneTimeZone 1")
+        await restore_clock(pump, phone)
+
+
+async def test_summer_time_is_automatic_and_the_phone_can_correct_it(pump, new_phone):
+    phone = await paired_in_amsterdam(pump, new_phone, now=(2027, 7, 1))
+    try:
+        assert await phone.read(LOCAL_TIME) == AMSTERDAM_SUMMER
+        since = pump.mark()
+        await phone.write(LOCAL_TIME, AMSTERDAM_WINTER)
+        await pump.wait_log(zone_saved(60), since)
+        assert await phone.read(LOCAL_TIME) == AMSTERDAM_WINTER
+    finally:
+        await restore_clock(pump, phone)
+
+
+async def test_time_zone_survives_a_restart(pump, new_phone):
+    phone = await paired_in_amsterdam(pump, new_phone)
+    try:
+        await phone.turn_off()
+        await pump.reboot()
+        await phone.turn_on()
+        await reconnect(phone)
+        assert (await phone.read(LOCAL_TIME))[0] == AMSTERDAM_WINTER[0]
+    finally:
+        await restore_clock(pump, phone)
+
+
+async def test_invalid_time_zones_are_refused(pump, new_phone):
+    phone = await paired_in_amsterdam(pump, new_phone)
+    try:
+        for value in (b"\x80\x00", b"\x04\xff", b"\x04\x01", b"\x39\x00"):
+            with pytest.raises(ATT_Error) as refused:
+                await phone.write(LOCAL_TIME, value)
+            assert refused.value.error_code == OUT_OF_RANGE
+        with pytest.raises(ATT_Error) as refused:
+            await phone.write(LOCAL_TIME, b"\x04")
+        assert refused.value.error_code == ErrorCode.INVALID_ATTRIBUTE_LENGTH
+        assert await phone.read(LOCAL_TIME) == AMSTERDAM_WINTER
+    finally:
+        await restore_clock(pump, phone)

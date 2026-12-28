@@ -99,6 +99,7 @@ namespace
     HmiState makeTherapyState(bool activeTbr = false)
     {
         HmiState st{};
+        st.pump.timeZone.source = TimeZoneSource::OTHER; // UTC
         st.hasPumpState = true;
         st.pump.safetyLimits.maxBasalRateUph = 5.0f;
         st.pump.scheduledBasalRateUph = 0.85f;

@@ -188,16 +188,9 @@ void PumpService::dispatchCommand(const ServiceCommand &cmd)
     case CommandType::STORAGE_FAULT_RESET:
         handleStorageFaultReset();
         break;
-    case CommandType::STATE_SNAPSHOT_REQUEST: {
-        ClockSyncSideEffects clockSync{};
-        {
-            utils::lock_guard lock(mMutex);
-            clockSync = syncPumpClockLocked(mClock.now());
-        }
-        dispatchClockSyncEvents(clockSync, true);
-        publishTherapySnapshot();
+    case CommandType::STATE_SNAPSHOT_REQUEST:
+        handleStateRequest();
         break;
-    }
     case CommandType::ALARM_ACK:
         handleAlarmAcknowledge(cmd.payload.alarmAck);
         break;
@@ -212,6 +205,12 @@ void PumpService::dispatchCommand(const ServiceCommand &cmd)
         break;
     case CommandType::PUMP_FAULT:
         handlePumpFault(cmd.payload.pumpFault);
+        break;
+    case CommandType::SET_TIME_ZONE:
+    case CommandType::PHONE_TIME_ZONE_REPORT:
+    case CommandType::REFUSE_PHONE_TIME_ZONE:
+    case CommandType::SET_CONFIRM_PHONE_TIME_ZONE:
+        handleTimeZoneCommand(cmd);
         break;
     default:
         LOG_ERR("Unknown PumpService command type: %u", static_cast<unsigned>(cmd.type));
@@ -311,6 +310,7 @@ void PumpService::subscribeEvents()
     ok = mDispatcher.subscribe<PumpAnnunciationStatus>([this](const PumpAnnunciationStatus &status) {
         handleAnnunciationAudio(status);
     }) && ok;
+    ok = subscribeTimeEvents() && ok;
 
     if (!ok)
     {
@@ -318,8 +318,39 @@ void PumpService::subscribeEvents()
     }
 }
 
+bool PumpService::subscribeTimeEvents()
+{
+    bool ok = mDispatcher.subscribe<SetClock>([this](const SetClock &request) { handleSetClock(request); });
+    ok = mDispatcher.subscribe<SetTimeZone>([this](const SetTimeZone &request) {
+        ServiceCommand cmd{};
+        cmd.type = CommandType::SET_TIME_ZONE;
+        cmd.payload.timeZone = request.setting;
+        enqueueCommand(cmd);
+    }) && ok;
+    ok = mDispatcher.subscribe<PhoneTimeZoneReport>([this](const PhoneTimeZoneReport &report) {
+        ServiceCommand cmd{};
+        cmd.type = CommandType::PHONE_TIME_ZONE_REPORT;
+        cmd.payload.phoneZone = report.zone;
+        enqueueCommand(cmd);
+    }) && ok;
+    ok = mDispatcher.subscribe<RefusePhoneTimeZone>([this](const RefusePhoneTimeZone &) {
+        enqueueCommand(CommandType::REFUSE_PHONE_TIME_ZONE);
+    }) && ok;
+    ok = mDispatcher.subscribe<SetConfirmPhoneTimeZone>([this](const SetConfirmPhoneTimeZone &request) {
+        ServiceCommand cmd{};
+        cmd.type = CommandType::SET_CONFIRM_PHONE_TIME_ZONE;
+        cmd.payload.confirmPhoneZone = request.confirm;
+        enqueueCommand(cmd);
+    }) && ok;
+    return ok;
+}
+
 void PumpService::syncStateFromLedgerLocked()
 {
+    mTimeZones.restore(mLedger.getTimeZoneSetting());
+    mBasalScheduler.setTimeZone(mTimeZones.setting().zone());
+    mSafetySupervisor.setTimeZoneKnown(mTimeZones.setting().isValid());
+
     (void)mSafetySupervisor.setLimits(mLedger.getSafetyLimits());
     mSafetySupervisor.seedMinValidTimestamp(mLedger.getNewestDeliveryTimestamp());
     (void)mBasalScheduler.setProfile(mLedger.getBasalProfile(), mSafetySupervisor.getLimits().maxBasalRateUph);
@@ -412,6 +443,13 @@ PumpTherapySnapshot PumpService::buildTherapySnapshotLocked() const
     snap.activeTbr = mBasalScheduler.getTempBasalRate();
     snap.basalProfile = mBasalScheduler.getProfile();
     snap.safetyLimits = limits;
+    snap.timeZone = mTimeZones.setting();
+    snap.waitingPhoneZone = mTimeZones.waitingPhoneZone();
+    snap.phoneZoneChanges = mPhoneZoneChanges;
+    snap.today = mLedger.getDailyTotals();
+    snap.delivered = mLedger.getDeliveredTotals();
+    snap.todayValid = mLedger.isDailyTotalValid();
+    snap.deliveredValid = mLedger.isDeliveredTotalValid();
     snap.timestamp = now;
     return snap;
 }
@@ -443,10 +481,11 @@ PumpService::ClockSyncSideEffects PumpService::syncPumpClockLocked(time_t now)
 
     const bool hadClock = mSafetySupervisor.hasSeenClock();
     const ClockSyncResult sync = mSafetySupervisor.syncClock(now);
+    mLedger.setClockTrusted(mSafetySupervisor.isTimeValid(now));
     if (!hadClock && mSafetySupervisor.hasSeenClock() && !mReferenceTimeLogged)
     {
         mReferenceTimeLogged = true;
-        (void)mLedger.appendLog(LedgerEventType::REFERENCE_TIME, 0.0f, 0U, now);
+        (void)mLedger.appendLog(LedgerEventType::REFERENCE_TIME, 0.0f, ReferenceTimeCode::CLOCK_SET, now);
     }
     if (sync.shiftDeltaSec != 0)
     {
@@ -1012,8 +1051,11 @@ void PumpService::handleClockJumpAcknowledge()
         if (mSafetySupervisor.acknowledgeClockJump(now))
         {
             mBasalScheduler.resetAnchor();
+            mLedger.setClockTrusted(true);
+            mLedger.restartDayAfterClockCorrection(now);
+            (void)mLedger.checkDailyRollover(now);
             mReferenceTimeLogged = true;
-            (void)mLedger.appendLog(LedgerEventType::REFERENCE_TIME, 0.0f, 1U, now);
+            (void)mLedger.appendLog(LedgerEventType::REFERENCE_TIME, 0.0f, ReferenceTimeCode::CLOCK_ACKNOWLEDGED, now);
             clearedJump = true;
         }
     }
@@ -1024,6 +1066,176 @@ void PumpService::handleClockJumpAcknowledge()
         emitAnnunciation(AnnunciationType::DATE_TIME_ISSUE, true);
     }
     publishTherapySnapshot();
+}
+
+void PumpService::handleSetClock(const SetClock &request)
+{
+    if (request.time < SafetySupervisor::MIN_PLAUSIBLE_EPOCH)
+    {
+        LOG_ERR("Refusing to set the clock to %lld", static_cast<long long>(request.time));
+        return;
+    }
+    // At once, so whoever set the clock reads the new time back. The worker then checks for a jump.
+    if (!mClock.set(request.time))
+    {
+        LOG_ERR("Failed to set the clock");
+        emitAnnunciation(AnnunciationType::DATE_TIME_ISSUE, false);
+        return;
+    }
+    enqueueCommand(CommandType::STATE_SNAPSHOT_REQUEST);
+}
+
+void PumpService::handleStateRequest()
+{
+    ClockSyncSideEffects clockSync{};
+    bool saved = true;
+    {
+        utils::lock_guard lock(mMutex);
+        const time_t now = mClock.now();
+        clockSync = syncPumpClockLocked(now);
+        saved = evaluatePhoneTimeZoneLocked(now);
+    }
+    dispatchClockSyncEvents(clockSync, true);
+    if (!saved)
+    {
+        reportTimeZoneSaveFailure();
+    }
+    publishTherapySnapshot();
+}
+
+void PumpService::handleTimeZoneCommand(const ServiceCommand &cmd)
+{
+    bool saved = true;
+    {
+        utils::lock_guard lock(mMutex);
+        const time_t now = mClock.now();
+        TimeZoneManager updated = mTimeZones;
+        switch (cmd.type)
+        {
+        case CommandType::SET_TIME_ZONE:
+            if (!updated.choose(cmd.payload.timeZone))
+            {
+                LOG_ERR("Refusing an invalid time zone");
+                return;
+            }
+            saved = saveTimeZoneLocked(updated, now);
+            break;
+        case CommandType::SET_CONFIRM_PHONE_TIME_ZONE:
+            updated.setConfirmPhoneZone(cmd.payload.confirmPhoneZone);
+            saved = saveTimeZoneLocked(updated, now);
+            break;
+        case CommandType::REFUSE_PHONE_TIME_ZONE:
+            mTimeZones.refusePhoneZone();
+            break;
+        case CommandType::PHONE_TIME_ZONE_REPORT:
+            if (!mTimeZones.onPhoneReport(cmd.payload.phoneZone))
+            {
+                LOG_ERR("Ignoring an invalid time zone from the phone");
+                return;
+            }
+            saved = evaluatePhoneTimeZoneLocked(now);
+            break;
+        default:
+            LOG_ERR("Not a time zone command: %u", static_cast<unsigned>(cmd.type));
+            return;
+        }
+    }
+    if (!saved)
+    {
+        reportTimeZoneSaveFailure();
+    }
+    publishTherapySnapshot();
+}
+
+int64_t PumpService::elapsedSinceBasalLocked(int64_t nowUptime) const
+{
+    return (mBasalScheduler.isAnchored() && mLastBasalUptimeSec >= 0)
+               ? std::max<int64_t>(0, nowUptime - mLastBasalUptimeSec)
+               : -1;
+}
+
+void PumpService::changeBasalTimeZoneLocked(const TimeZoneSetting &setting, time_t now)
+{
+    if (!mTimeZones.setting().isValid())
+    {
+        // The rate was not known before the first time zone, so nothing from that time counts
+        mBasalScheduler.resetAnchor();
+        mBasalScheduler.setTimeZone(setting.zone());
+        return;
+    }
+    const int64_t nowUptime = mClock.uptimeSeconds();
+    if (mBasalScheduler.changeTimeZone(setting.zone(), now, mSafetySupervisor.getLimits().maxBasalRateUph,
+                                       elapsedSinceBasalLocked(nowUptime)))
+    {
+        mLastBasalUptimeSec = nowUptime;
+    }
+}
+
+bool PumpService::saveTimeZoneLocked(const TimeZoneManager &updated, time_t now)
+{
+    (void)mLedger.checkDailyRollover(now); // Close a finished day before midnight moves
+    if (mLedger.setTimeZoneSetting(updated.setting()) != 0)
+    {
+        return false; // Keep the old one: after a restart the pump would go back to it anyway
+    }
+    changeBasalTimeZoneLocked(updated.setting(), now);
+    mTimeZones = updated;
+    LOG_INF("Time zone saved, now %d min from UTC",
+            static_cast<int>(local_time::offsetSeconds(updated.setting().zone(), now) / 60));
+    mSafetySupervisor.setTimeZoneKnown(updated.setting().isValid());
+    logOffsetIfChangedLocked(now);
+    logEffectiveBasalRateIfChangedLocked(now);
+    return true;
+}
+
+bool PumpService::evaluatePhoneTimeZoneLocked(time_t now)
+{
+    // Whether daylight saving time applies depends on the date, so wait until the clock is right
+    if (!mSafetySupervisor.isTimeValid(now))
+    {
+        return true;
+    }
+    TimeZoneManager updated = mTimeZones;
+    const TimeZoneManager::PhoneResult result = updated.evaluatePhone(now);
+    if (result == TimeZoneManager::PhoneResult::NOTHING || result == TimeZoneManager::PhoneResult::ASK_USER)
+    {
+        if (result == TimeZoneManager::PhoneResult::ASK_USER)
+        {
+            LOG_INF("The phone is in another time zone: the user has to confirm it");
+        }
+        mTimeZones = updated;
+        return true;
+    }
+    if (!saveTimeZoneLocked(updated, now))
+    {
+        mTimeZones.discardReport();
+        return false;
+    }
+    if (result == TimeZoneManager::PhoneResult::CHANGED)
+    {
+        ++mPhoneZoneChanges;
+    }
+    return true;
+}
+
+void PumpService::reportTimeZoneSaveFailure()
+{
+    emitRejection(SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE}, 0.0f);
+}
+
+void PumpService::logOffsetIfChangedLocked(time_t now)
+{
+    if (!mSafetySupervisor.isClockReady(now))
+    {
+        return;
+    }
+    const int32_t offsetSec = local_time::offsetSeconds(mTimeZones.setting().zone(), now);
+    if (mLastOffsetSec.has_value() && *mLastOffsetSec != offsetSec)
+    {
+        const float minutes = static_cast<float>(offsetSec / 60);
+        (void)mLedger.appendLog(LedgerEventType::REFERENCE_TIME, minutes, ReferenceTimeCode::OFFSET_CHANGED, now);
+    }
+    mLastOffsetSec = offsetSec;
 }
 
 void PumpService::handleStorageFaultReset()
@@ -1381,6 +1593,23 @@ void PumpService::evaluateReservoirBoundsLocked(bool &hitEmpty, bool &lowChanged
     }
 }
 
+bool PumpService::updateLocalTimeLocked(time_t now)
+{
+    (void)mLedger.checkDailyRollover(now);
+    const bool saved = evaluatePhoneTimeZoneLocked(now);
+    logOffsetIfChangedLocked(now);
+    return saved;
+}
+
+void PumpService::logBasalRateLocked(bool tbrExpired, time_t now)
+{
+    if (tbrExpired)
+    {
+        (void)mLedger.appendLog(LedgerEventType::TBR_ENDED, 0.0f, 0U, now);
+    }
+    logEffectiveBasalRateIfChangedLocked(now);
+}
+
 void PumpService::tickBasal()
 {
     const uint32_t stopGeneration = mStopGeneration.load(std::memory_order_acquire);
@@ -1388,6 +1617,7 @@ void PumpService::tickBasal()
     ClockSyncSideEffects clockSync{};
     SafetyDecision decision{true, SafetyRejectReason::NONE, std::nullopt};
     bool shouldDeliver = false;
+    bool zoneSaved = true;
     time_t now = 0;
 
     {
@@ -1397,19 +1627,13 @@ void PumpService::tickBasal()
         now = mClock.now();
         const int64_t nowUptime = mClock.uptimeSeconds();
         clockSync = syncPumpClockLocked(now);
-        const int64_t maxElapsedSec = (mBasalScheduler.isAnchored() && mLastBasalUptimeSec >= 0)
-                                          ? std::max<int64_t>(0, nowUptime - mLastBasalUptimeSec)
-                                          : -1;
-        tickResult = mBasalScheduler.tick(now, mSafetySupervisor.getLimits().maxBasalRateUph, maxElapsedSec);
+        tickResult = mBasalScheduler.tick(now, mSafetySupervisor.getLimits().maxBasalRateUph,
+                                          elapsedSinceBasalLocked(nowUptime));
         if (now > 0)
         {
             mLastBasalUptimeSec = nowUptime;
-            (void)mLedger.checkDailyRollover(now);
-            if (tickResult.tbrExpired)
-            {
-                (void)mLedger.appendLog(LedgerEventType::TBR_ENDED, 0.0f, 0U, now);
-            }
-            logEffectiveBasalRateIfChangedLocked(now);
+            zoneSaved = updateLocalTimeLocked(now);
+            logBasalRateLocked(tickResult.tbrExpired, now);
         }
         if (tickResult.unitsToDeliver > 0.0f)
         {
@@ -1443,6 +1667,10 @@ void PumpService::tickBasal()
         }
     }
 
+    if (!zoneSaved)
+    {
+        reportTimeZoneSaveFailure();
+    }
     if (tickResult.tbrExpired || clockSync.tbrCanceled)
     {
         emitAnnunciation(AnnunciationType::TBR_OVER, false);
@@ -1503,6 +1731,7 @@ void PumpService::pumpStatusUpdate(const PumpStatus &status)
             (currentMode == PumpActiveMode::IDLE || currentMode == PumpActiveMode::FAULT_LOCKOUT);
         if (mLedger.hasPendingReconciliation() && notInLiveMotion && status.reservoirLevel.has_value())
         {
+            mLedger.setClockTrusted(mSafetySupervisor.isTimeValid(mClock.now()));
             const ReconciliationResult rec = mLedger.reconcileAfterReboot(levelUnits, mClock.now());
             if (rec.hadInFlight && !rec.alreadyCommitted)
             {

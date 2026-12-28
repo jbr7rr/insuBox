@@ -93,6 +93,25 @@ public:
     virtual void setDateTimeRequest(time_t unixTimestamp) = 0;
 
     /**
+     * @brief Set the time zone the user chose. Also answers a waiting time zone from the phone.
+     *
+     * @param setting Chosen time zone.
+     */
+    virtual void setTimeZoneRequest(const TimeZoneSetting &setting) = 0;
+
+    /**
+     * @brief Keep the pump's time zone instead of the phone's.
+     */
+    virtual void refusePhoneTimeZoneRequest() = 0;
+
+    /**
+     * @brief Choose whether a new time zone from the phone has to be confirmed on the pump.
+     *
+     * @param confirm True to ask the user, false to use it at once.
+     */
+    virtual void setConfirmPhoneTimeZoneRequest(bool confirm) = 0;
+
+    /**
      * @brief Mute or unmute non-critical HMI chimes (Class C critical alarms always sound).
      *
      * @param muted True to mute non-critical HMI chimes, false to enable them.

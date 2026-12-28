@@ -5,6 +5,7 @@
 #include <lvgl.h>
 #include <lvgl_input_device.h>
 #include <lvgl_zephyr.h>
+#include <utils/IClock.h>
 #include <zephyr/devicetree.h>
 #include <zephyr/drivers/display.h>
 #include <zephyr/drivers/pwm.h>
@@ -22,6 +23,8 @@
 #include "ui/SettingsScreen.h"
 #include "ui/StatusScreen.h"
 #include "ui/TbrScreen.h"
+#include "ui/TimeScreen.h"
+#include "ui/TimeText.h"
 #include "ui/UiTheme.h"
 #include "ui/WakeKeyFilter.h"
 
@@ -45,7 +48,7 @@ InsuBoxHmiDevice::InsuBoxHmiDevice(IHmiCallback &hmiCallback, k_work_q &workQueu
       mAlarmOverlay(createAlarmOverlayInstance()), mTbrScreen(createTbrScreenInstance()),
       mBasalEditorScreen(createBasalEditorScreenInstance()), mSafetyLimitsScreen(createSafetyLimitsScreenInstance()),
       mStatusScreen(createStatusScreenInstance()), mSettingsScreen(createSettingsScreenInstance()),
-      mPairPhoneScreen(createPairPhoneScreenInstance())
+      mPairPhoneScreen(createPairPhoneScreenInstance()), mTimeScreen(createTimeScreenInstance())
 {
     LOG_DBG("InsuBoxHmiDevice constructor");
 
@@ -203,6 +206,21 @@ void InsuBoxHmiDevice::onBtPairingStateChanged(const BtPairingStateChanged &pair
     mPairPhoneScreen.update(pairing.state, pairing.remainingSec, pairing.hasBondedPhone);
 }
 
+bool InsuBoxHmiDevice::updateSettingsPages()
+{
+    if (mSettingsScreen.isCreated())
+    {
+        mSettingsScreen.updateState(mState, mAlarmOverlay.isOpen());
+        return true;
+    }
+    if (mTimeScreen.isCreated())
+    {
+        mTimeScreen.updateState(mState, mAlarmOverlay.isOpen());
+        return true;
+    }
+    return false;
+}
+
 void InsuBoxHmiDevice::onStateUpdated(const HmiState &state)
 {
     mState = state;
@@ -219,16 +237,16 @@ void InsuBoxHmiDevice::onStateUpdated(const HmiState &state)
     else if (mTbrScreen.isCreated() && mTbrScreen.viewMode() == hmi_ui::TbrScreen::ViewMode::ACTIVE)
     {
         struct timespec currentTime{};
-        clock_gettime(CLOCK_REALTIME, &currentTime);
+        (void)sys_clock_gettime(SYS_CLOCK_REALTIME, &currentTime);
         mTbrScreen.updateState(mState, currentTime.tv_sec, mAlarmOverlay.isOpen());
     }
     else if (mStatusScreen.isCreated())
     {
         mStatusScreen.update(mState);
     }
-    else if (mSettingsScreen.isCreated())
+    else if (updateSettingsPages())
     {
-        mSettingsScreen.updateState(mState, mAlarmOverlay.isOpen());
+        // Nothing else to update
     }
     else if (mSafetyLimitsScreen.isCreated())
     {
@@ -279,6 +297,7 @@ void InsuBoxHmiDevice::clearActiveScreen()
     mSafetyLimitsScreen.reset();
     mStatusScreen.reset();
     mSettingsScreen.reset();
+    mTimeScreen.reset();
     mOnMainScreen = false;
     lv_obj_clean(lv_screen_active());
 }
@@ -396,7 +415,7 @@ void InsuBoxHmiDevice::showBolusConfirmScreen()
             return;
         }
         struct timespec currentTime{};
-        clock_gettime(CLOCK_REALTIME, &currentTime);
+        (void)sys_clock_gettime(SYS_CLOCK_REALTIME, &currentTime);
         LOG_INF("Bolus confirmed: %.2f U, time: %lld", static_cast<double>(device->mPendingBolusUnits),
                 static_cast<long long>(currentTime.tv_sec));
         device->mHmiCallback.bolusRequest(device->mPendingBolusUnits, currentTime.tv_sec);
@@ -687,7 +706,8 @@ void InsuBoxHmiDevice::showMenu()
         true);
 
     const bool hasAlerts = (mState.activeAnnunciationCount > 0U) ||
-                           (mState.hasPumpState && (mState.pump.clockJumpLatched || mState.pump.faultLockout));
+                           (mState.hasPumpState && (mState.pump.clockJumpLatched || mState.pump.faultLockout ||
+                                                    !mState.pump.timeZone.isValid()));
     const char *alarmsLabel = hasAlerts ? "Alarms & Recovery (!)" : "Alarms & Recovery";
     lv_obj_t *alarmsItem = addMenuItem(
         list, alarmsLabel,
@@ -802,7 +822,7 @@ void InsuBoxHmiDevice::showTbrScreen()
     clearActiveScreen();
 
     struct timespec currentTime{};
-    clock_gettime(CLOCK_REALTIME, &currentTime);
+    (void)sys_clock_gettime(SYS_CLOCK_REALTIME, &currentTime);
 
     hmi_ui::TbrScreenCallbacks callbacks{};
     callbacks.userData = this;
@@ -813,7 +833,7 @@ void InsuBoxHmiDevice::showTbrScreen()
             return;
         }
         struct timespec now{};
-        clock_gettime(CLOCK_REALTIME, &now);
+        (void)sys_clock_gettime(SYS_CLOCK_REALTIME, &now);
         LOG_INF("Temp basal confirmed: %.2f U/h for %u min", static_cast<double>(rateUph),
                 static_cast<unsigned>(durationMinutes));
         device->mHmiCallback.tempBasalRequest(rateUph, durationMinutes, now.tv_sec);
@@ -975,17 +995,13 @@ void InsuBoxHmiDevice::showSettingsScreen()
 {
     clearActiveScreen();
 
-    struct timespec currentTime{};
-    clock_gettime(CLOCK_REALTIME, &currentTime);
-
     hmi_ui::SettingsScreenCallbacks callbacks{};
     callbacks.userData = this;
-    callbacks.onSetDateTime = [](void *userData, time_t unixTimestamp) {
+    callbacks.onOpenTime = [](void *userData) {
         auto *device = static_cast<InsuBoxHmiDevice *>(userData);
         if (device != nullptr)
         {
-            LOG_INF("Manual date/time set from HMI: %lld", static_cast<long long>(unixTimestamp));
-            device->mHmiCallback.setDateTimeRequest(unixTimestamp);
+            device->showTimeScreen();
         }
     };
     callbacks.onEnterUpdateMode = [](void *userData) {
@@ -1018,7 +1034,74 @@ void InsuBoxHmiDevice::showSettingsScreen()
         }
     };
 
-    mSettingsScreen.create(lv_screen_active(), mState, currentTime.tv_sec, callbacks);
+    mSettingsScreen.create(lv_screen_active(), mState, callbacks);
+}
+
+void InsuBoxHmiDevice::showTimeScreen()
+{
+    openTimeScreen(static_cast<uint8_t>(hmi_ui::TimeScreen::ViewMode::MENU), [](void *userData) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
+        {
+            device->showSettingsScreen();
+        }
+    });
+}
+
+void InsuBoxHmiDevice::showTimeZoneScreen()
+{
+    openTimeScreen(static_cast<uint8_t>(hmi_ui::TimeScreen::ViewMode::REGION), [](void *userData) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
+        {
+            device->showMainScreen();
+        }
+    });
+}
+
+void InsuBoxHmiDevice::showPhoneZoneScreen()
+{
+    openTimeScreen(static_cast<uint8_t>(hmi_ui::TimeScreen::ViewMode::PHONE_ZONE), [](void *userData) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
+        {
+            device->showMainScreen();
+        }
+    });
+}
+
+void InsuBoxHmiDevice::openTimeScreen(uint8_t firstView, void (*onClose)(void *userData))
+{
+    clearActiveScreen();
+
+    hmi_ui::TimeScreenCallbacks callbacks{};
+    callbacks.userData = this;
+    callbacks.onSetDateTime = [](void *userData, time_t utc) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
+        {
+            LOG_INF("Date and time set from HMI: %lld", static_cast<long long>(utc));
+            device->mHmiCallback.setDateTimeRequest(utc);
+        }
+    };
+    callbacks.onSetTimeZone = [](void *userData, const TimeZoneSetting &setting) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
+        {
+            device->mHmiCallback.setTimeZoneRequest(setting);
+        }
+    };
+    callbacks.onSetConfirmPhoneZone = [](void *userData, bool confirm) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
+        {
+            device->mHmiCallback.setConfirmPhoneTimeZoneRequest(confirm);
+        }
+    };
+    callbacks.onClose = onClose;
+
+    mTimeScreen.create(lv_screen_active(), mState, SystemClock{}.now(), callbacks,
+                       static_cast<hmi_ui::TimeScreen::ViewMode>(firstView));
 }
 
 void InsuBoxHmiDevice::showReservoirChangeMenu()
@@ -1077,6 +1160,20 @@ void InsuBoxHmiDevice::showAlarmsRecoveryMenu()
     }
 
     lv_obj_t *firstItem = nullptr;
+
+    if (mState.hasPumpState && !mState.pump.timeZone.isValid())
+    {
+        firstItem = addMenuItem(
+            list, "Set Time Zone",
+            [](lv_event_t *e) {
+                auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
+                if (device != nullptr)
+                {
+                    device->showTimeZoneScreen();
+                }
+            },
+            true);
+    }
 
     if (mState.hasPumpState && mState.pump.clockJumpLatched)
     {
@@ -1280,7 +1377,106 @@ void InsuBoxHmiDevice::refreshNotifications()
     {
         mLastHandledRejectionSeq = mState.rejectionSequence;
         showRejectionOverlay(mState.lastRejection);
+        return;
     }
+    refreshTimeZoneNotice();
+}
+
+void InsuBoxHmiDevice::refreshTimeZoneNotice()
+{
+    const PumpActiveMode mode = mState.pump.activeMode;
+    const bool delivering = mode == PumpActiveMode::DELIVERING_BOLUS || mode == PumpActiveMode::PRIMING ||
+                            mode == PumpActiveMode::RETRACTING;
+    const auto &waiting = mState.pump.waitingPhoneZone;
+    if (mActiveOverlayKind == ActiveOverlayKind::PHONE_ZONE && (delivering || !(waiting == mAskedPhoneZone)))
+    {
+        mAlarmOverlay.close();
+        mActiveOverlayKind = ActiveOverlayKind::NONE;
+    }
+    // Not urgent: never cover Stop or another message, nor interrupt the user in a menu. It is shown later.
+    if (delivering || !mOnMainScreen || mAlarmOverlay.isOpen())
+    {
+        return;
+    }
+    if (mState.pump.phoneZoneChanges != mLastHandledPhoneZoneChange)
+    {
+        mLastHandledPhoneZoneChange = mState.pump.phoneZoneChanges;
+        showPhoneZoneChangedOverlay();
+    }
+    else if (waiting.has_value())
+    {
+        showPhoneZoneOverlay();
+    }
+}
+
+void InsuBoxHmiDevice::showPhoneZoneOverlay()
+{
+    if (!mState.pump.waitingPhoneZone.has_value())
+    {
+        return;
+    }
+    mAskedPhoneZone = mState.pump.waitingPhoneZone;
+    prepareModalTakeover();
+    char offset[16];
+    hmi_ui::formatUtcOffset(mState.pump.waitingPhoneZone->totalMinutes(), offset, sizeof(offset));
+    char detail[32];
+    snprintf(detail, sizeof(detail), "Phone is on %s", offset);
+
+    hmi_ui::AlarmOverlayContent content{};
+    content.severity = AlarmSeverity::WARNING;
+    content.title = "New time zone?";
+    content.detail = detail;
+    content.buttonText = "Change";
+    content.secondaryButtonText = "Keep";
+    mActiveOverlayKind = ActiveOverlayKind::PHONE_ZONE;
+
+    hmi_ui::AlarmOverlayCallbacks callbacks{};
+    callbacks.userData = this;
+    callbacks.onDismiss = [](void *userData) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
+        {
+            device->mActiveOverlayKind = ActiveOverlayKind::NONE;
+            device->showPhoneZoneScreen();
+        }
+    };
+    callbacks.onSecondary = [](void *userData) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
+        {
+            device->mActiveOverlayKind = ActiveOverlayKind::NONE;
+            device->mHmiCallback.refusePhoneTimeZoneRequest();
+        }
+    };
+    mAlarmOverlay.show(lv_screen_active(), mInputDevice, content, callbacks);
+}
+
+void InsuBoxHmiDevice::showPhoneZoneChangedOverlay()
+{
+    prepareModalTakeover();
+    char zone[32];
+    hmi_ui::formatTimeZone(mState.pump.timeZone, zone, sizeof(zone));
+    char detail[48];
+    snprintf(detail, sizeof(detail), "Now %s, from phone", zone);
+
+    hmi_ui::AlarmOverlayContent content{};
+    content.severity = AlarmSeverity::WARNING;
+    content.title = "Time changed";
+    content.detail = detail;
+    content.buttonText = "OK";
+    mActiveOverlayKind = ActiveOverlayKind::PHONE_ZONE_CHANGED;
+
+    hmi_ui::AlarmOverlayCallbacks callbacks{};
+    callbacks.userData = this;
+    callbacks.onDismiss = [](void *userData) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
+        {
+            device->mActiveOverlayKind = ActiveOverlayKind::NONE;
+            device->refreshNotifications();
+        }
+    };
+    mAlarmOverlay.show(lv_screen_active(), mInputDevice, content, callbacks);
 }
 
 void InsuBoxHmiDevice::prepareModalTakeover()
@@ -1578,6 +1774,12 @@ hmi_ui::StatusScreen &InsuBoxHmiDevice::createStatusScreenInstance()
 {
     static hmi_ui::StatusScreen statusScreen;
     return statusScreen;
+}
+
+hmi_ui::TimeScreen &InsuBoxHmiDevice::createTimeScreenInstance()
+{
+    static hmi_ui::TimeScreen timeScreen;
+    return timeScreen;
 }
 
 hmi_ui::SettingsScreen &InsuBoxHmiDevice::createSettingsScreenInstance()

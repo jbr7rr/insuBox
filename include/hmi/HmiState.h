@@ -139,7 +139,8 @@ struct HmiState : ActiveAnnunciations
     bool isBolusBlocked() const
     {
         if (!hasPumpState || pump.faultLockout || pump.activeMode == PumpActiveMode::FAULT_LOCKOUT ||
-            pump.clockJumpLatched || pump.usbConnected || !pump.primed)
+            pump.clockJumpLatched || pump.timeZone.source == TimeZoneSource::NOT_SET || pump.usbConnected ||
+            !pump.primed)
         {
             return true;
         }

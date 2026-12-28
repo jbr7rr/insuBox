@@ -13,6 +13,7 @@
 #ifdef CONFIG_IB_SHELL
 #include <shell/ShellService.h>
 #endif
+#include <utils/IClock.h>
 #include <utils/Watchdog.h>
 
 namespace
@@ -37,6 +38,14 @@ namespace
 int main(void)
 {
     const int watchdogRc = Watchdog::init();
+#ifdef CONFIG_ARCH_POSIX
+    // The simulator has no clock of its own: start with the computer's time. It can be changed afterwards.
+    struct timespec hostTime = {};
+    if (clock_gettime(CLOCK_REALTIME, &hostTime) == 0)
+    {
+        (void)SystemClock{}.set(hostTime.tv_sec);
+    }
+#endif
     BLEComm::init(&eventDispatcher);
     pumpService.init();
 #ifdef CONFIG_IB_POWER

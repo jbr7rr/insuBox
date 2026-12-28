@@ -2,6 +2,7 @@
 #define BASAL_SCHEDULER_H
 
 #include <ctime>
+#include <pump/LocalTime.h>
 #include <pump/SafetyTypes.h>
 
 struct BasalTickResult
@@ -47,6 +48,27 @@ public:
     {
         return mProfile;
     }
+
+    /**
+     * @brief Set the time zone of the 24-hour profile. Temporary rates keep their duration.
+     *
+     * @param zone Time zone of the pump.
+     */
+    void setTimeZone(const TimeZone &zone)
+    {
+        mZone = zone;
+    }
+
+    /**
+     * @brief Change the time zone while running: the time until @p now still counts at the old zone's rate.
+     *
+     * @param zone New time zone of the pump.
+     * @param now Current UTC wall-clock timestamp in seconds.
+     * @param maxBasalRateUph Upper safety clamp in U/h.
+     * @param maxElapsedSec Optional monotonic uptime ceiling in seconds (negative = unbounded).
+     * @return True if time was accrued up to @p now, false if the next `tick()` has to judge the clock.
+     */
+    bool changeTimeZone(const TimeZone &zone, time_t now, float maxBasalRateUph, int64_t maxElapsedSec);
 
     /**
      * @brief Clamp stored profile segments and active TBR to a newly lowered max basal rate.
@@ -155,15 +177,18 @@ public:
                          int64_t maxElapsedSec = -1);
 
 private:
-    static uint16_t minuteOfDayFromTimestamp(time_t timestamp);
+    uint16_t minuteOfDayFromTimestamp(time_t timestamp) const;
     time_t nextBoundaryAfter(time_t timestamp) const;
+    void accrueUntil(time_t now, float maxBasalRateUph, int64_t maxElapsedSec);
 
     BasalProfile mProfile{};
     TempBasalRate mTbr{};
+    TimeZone mZone{};
     float mMinStepUnits{DEFAULT_MIN_STEP_UNITS};
     int64_t mMaxTickDeltaSec{DEFAULT_MAX_TICK_DELTA_SEC};
     time_t mLastTickTimestamp{0};
     float mAccumulatedUnits{0.0f};
+    bool mTbrExpired{false}; ///< Expired since the last tick, not reported yet.
 };
 
 #endif // BASAL_SCHEDULER_H

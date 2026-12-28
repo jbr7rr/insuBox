@@ -5,6 +5,7 @@
 #include <ctime>
 #include <optional>
 #include <pump/SafetyTypes.h>
+#include <pump/TimeZoneSetting.h>
 #include <utils/sfloat.h>
 #include <zephyr/types.h>
 
@@ -66,6 +67,35 @@ struct CancelTempBasal
 
 struct ClockJumpAcknowledge
 {
+};
+
+/// Set the UTC clock, from the pump's screen or the phone. A jump still has to be acknowledged.
+struct SetClock
+{
+    time_t time{0};
+};
+
+/// The user chose a time zone on the pump. This also answers a waiting time zone from the phone.
+struct SetTimeZone
+{
+    TimeZoneSetting setting{};
+};
+
+/// The phone told which time zone it is in.
+struct PhoneTimeZoneReport
+{
+    PhoneTimeZone zone{};
+};
+
+/// The user keeps the pump's time zone instead of the phone's.
+struct RefusePhoneTimeZone
+{
+};
+
+/// Choose whether a new time zone from the phone needs confirmation on the pump.
+struct SetConfirmPhoneTimeZone
+{
+    bool confirm{true};
 };
 
 enum class AudioTone : uint8_t
@@ -150,6 +180,13 @@ struct PumpTherapySnapshot
     TempBasalRate activeTbr{};
     BasalProfile basalProfile{};
     SafetyLimits safetyLimits{};
+    TimeZoneSetting timeZone{};
+    std::optional<PhoneTimeZone> waitingPhoneZone{}; ///< Set while the user has to accept or refuse it.
+    uint32_t phoneZoneChanges{0U};                   ///< Counts changes by the phone since boot, for a notice.
+    InsulinTotals today{};                           ///< Since local midnight.
+    InsulinTotals delivered{};                       ///< Lifetime counters.
+    bool todayValid{false};                          ///< False if insulin given today can be missing from `today`.
+    bool deliveredValid{false};                      ///< False if the lifetime counters could not be read.
     time_t timestamp{0};
 };
 

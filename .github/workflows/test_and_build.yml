@@ -34,6 +34,11 @@ jobs:
           python3 scripts/check_architecture_boundaries.py --self-test
           python3 scripts/check_architecture_boundaries.py
 
+      - name: Check generated time zones
+        run: |
+          pip install --break-system-packages tzdata==2026.6
+          python3 scripts/generate_time_zones.py --check
+
   unit-tests:
     runs-on: ubuntu-24.04
     container: ghcr.io/zephyrproject-rtos/ci-base:v0.29.4
