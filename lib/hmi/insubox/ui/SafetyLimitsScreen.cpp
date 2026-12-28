@@ -1,4 +1,5 @@
 #include "SafetyLimitsScreen.h"
+#include "SettingsWidgets.h"
 #include "UiTheme.h"
 
 #include <algorithm>
@@ -9,89 +10,9 @@ namespace hmi_ui
 {
     namespace
     {
-        bool sStylesInit = false;
-        lv_style_t sRowBtnStyle{};
-        lv_style_t sRowBtnFocusStyle{};
-        lv_style_t sRowBtnPressStyle{};
-        lv_style_t sRowLeftStyle{};
-        lv_style_t sRowRightStyle{};
-
-        void ensureStyles()
-        {
-            if (sStylesInit)
-            {
-                return;
-            }
-            sStylesInit = true;
-
-            lv_style_init(&sRowBtnStyle);
-            lv_style_set_bg_opa(&sRowBtnStyle, LV_OPA_TRANSP);
-            lv_style_set_shadow_opa(&sRowBtnStyle, LV_OPA_TRANSP);
-            lv_style_set_border_width(&sRowBtnStyle, 0);
-            lv_style_set_radius(&sRowBtnStyle, 4);
-            lv_style_set_text_color(&sRowBtnStyle, colorTextPrimary());
-            lv_style_set_pad_hor(&sRowBtnStyle, 8);
-            lv_style_set_pad_ver(&sRowBtnStyle, 3);
-            lv_style_set_layout(&sRowBtnStyle, LV_LAYOUT_FLEX);
-            lv_style_set_flex_flow(&sRowBtnStyle, LV_FLEX_FLOW_ROW);
-            lv_style_set_flex_main_place(&sRowBtnStyle, LV_FLEX_ALIGN_SPACE_BETWEEN);
-            lv_style_set_flex_cross_place(&sRowBtnStyle, LV_FLEX_ALIGN_CENTER);
-            lv_style_set_flex_track_place(&sRowBtnStyle, LV_FLEX_ALIGN_CENTER);
-
-            lv_style_init(&sRowBtnFocusStyle);
-            lv_style_set_bg_opa(&sRowBtnFocusStyle, LV_OPA_40);
-            lv_style_set_bg_color(&sRowBtnFocusStyle, colorAccent());
-            lv_style_set_outline_width(&sRowBtnFocusStyle, 1);
-            lv_style_set_outline_color(&sRowBtnFocusStyle, colorCyan());
-            lv_style_set_outline_pad(&sRowBtnFocusStyle, 0);
-
-            lv_style_init(&sRowBtnPressStyle);
-            lv_style_set_bg_opa(&sRowBtnPressStyle, LV_OPA_70);
-            lv_style_set_bg_color(&sRowBtnPressStyle, colorAccent());
-
-            lv_style_init(&sRowLeftStyle);
-            lv_style_set_text_font(&sRowLeftStyle, fontSm());
-
-            lv_style_init(&sRowRightStyle);
-            lv_style_set_text_font(&sRowRightStyle, fontSm());
-            lv_style_set_text_color(&sRowRightStyle, colorViolet());
-        }
-
-        void styleLimitSpinbox(lv_obj_t *spinbox)
-        {
-            lv_obj_set_style_bg_color(spinbox, colorSurface(), LV_PART_MAIN);
-            lv_obj_set_style_bg_opa(spinbox, LV_OPA_COVER, LV_PART_MAIN);
-            lv_obj_set_style_border_width(spinbox, 2, LV_PART_MAIN);
-            lv_obj_set_style_border_color(spinbox, colorDivider(), LV_PART_MAIN);
-            lv_obj_set_style_border_color(spinbox, colorViolet(), LV_PART_MAIN | LV_STATE_FOCUSED);
-            lv_obj_set_style_border_color(spinbox, colorCyan(), LV_PART_MAIN | LV_STATE_EDITED);
-            lv_obj_set_style_radius(spinbox, 4, LV_PART_MAIN);
-            lv_obj_set_style_pad_ver(spinbox, 3, LV_PART_MAIN);
-            lv_obj_set_style_pad_hor(spinbox, 6, LV_PART_MAIN);
-            lv_obj_set_style_text_font(spinbox, fontLg(), LV_PART_MAIN);
-            lv_obj_set_style_text_color(spinbox, colorTextPrimary(), LV_PART_MAIN);
-            lv_obj_set_style_bg_color(spinbox, colorViolet(), LV_PART_CURSOR);
-            lv_obj_set_style_bg_opa(spinbox, LV_OPA_COVER, LV_PART_CURSOR);
-            lv_obj_set_style_text_color(spinbox, colorBg(), LV_PART_CURSOR);
-        }
-
         int32_t floatToDeci(float value)
         {
             return static_cast<int32_t>(std::lround(static_cast<double>(value) * 10.0));
-        }
-
-        lv_obj_t *createScrollList(lv_obj_t *root)
-        {
-            lv_obj_t *list = lv_obj_create(root);
-            lv_obj_set_width(list, lv_pct(100));
-            lv_obj_set_flex_grow(list, 1);
-            lv_obj_set_style_bg_opa(list, LV_OPA_TRANSP, LV_PART_MAIN);
-            lv_obj_set_style_border_width(list, 0, LV_PART_MAIN);
-            lv_obj_set_style_pad_all(list, 0, LV_PART_MAIN);
-            lv_obj_set_style_pad_gap(list, 2, LV_PART_MAIN);
-            lv_obj_set_flex_flow(list, LV_FLEX_FLOW_COLUMN);
-            lv_obj_set_scroll_dir(list, LV_DIR_VER);
-            return list;
         }
     } // namespace
 
@@ -122,7 +43,6 @@ namespace hmi_ui
     void SafetyLimitsScreen::create(lv_obj_t *parent, const HmiState &state,
                                     const SafetyLimitsScreenCallbacks &callbacks)
     {
-        ensureStyles();
         mParent = parent;
         mCallbacks = callbacks;
         mPreserveModalFocus = false;
@@ -227,20 +147,12 @@ namespace hmi_ui
         }
         if (mRoot == nullptr)
         {
-            mRoot = lv_obj_create(mParent);
-            lv_obj_set_size(mRoot, DISPLAY_WIDTH, DISPLAY_HEIGHT);
-            lv_obj_set_style_bg_color(mRoot, colorBg(), LV_PART_MAIN);
-            lv_obj_set_style_bg_opa(mRoot, LV_OPA_COVER, LV_PART_MAIN);
-            lv_obj_set_style_border_width(mRoot, 0, LV_PART_MAIN);
-            lv_obj_set_style_radius(mRoot, 0, LV_PART_MAIN);
-            lv_obj_set_style_pad_all(mRoot, 2, LV_PART_MAIN);
-            lv_obj_set_style_pad_gap(mRoot, 2, LV_PART_MAIN);
-            lv_obj_set_flex_flow(mRoot, LV_FLEX_FLOW_COLUMN);
-            lv_obj_set_scrollable(mRoot, false);
+            mRoot = createPageRoot(mParent);
         }
         else
         {
             lv_obj_clean(mRoot);
+            lv_obj_set_flex_flow(mRoot, LV_FLEX_FLOW_COLUMN);
         }
 
         mSpinbox = nullptr;
@@ -274,62 +186,9 @@ namespace hmi_ui
         }
     }
 
-    lv_obj_t *SafetyLimitsScreen::createHeader(const char *title, lv_event_cb_t backCb)
-    {
-        lv_obj_t *header = lv_obj_create(mRoot);
-        lv_obj_set_size(header, lv_pct(100), LV_SIZE_CONTENT);
-        lv_obj_set_style_bg_opa(header, LV_OPA_TRANSP, LV_PART_MAIN);
-        lv_obj_set_style_border_width(header, 1, LV_PART_MAIN);
-        lv_obj_set_style_border_side(header, LV_BORDER_SIDE_BOTTOM, LV_PART_MAIN);
-        lv_obj_set_style_border_color(header, colorDivider(), LV_PART_MAIN);
-        lv_obj_set_style_radius(header, 0, LV_PART_MAIN);
-        lv_obj_set_style_pad_hor(header, 4, LV_PART_MAIN);
-        lv_obj_set_style_pad_ver(header, 1, LV_PART_MAIN);
-        lv_obj_set_style_pad_gap(header, 6, LV_PART_MAIN);
-        lv_obj_set_flex_flow(header, LV_FLEX_FLOW_ROW);
-        lv_obj_set_flex_align(header, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-        lv_obj_set_scrollable(header, false);
-
-        lv_obj_t *backBtn = lv_button_create(header);
-        styleFlatMenuButton(backBtn);
-        lv_obj_set_style_pad_hor(backBtn, 6, LV_PART_MAIN);
-        lv_obj_set_style_pad_ver(backBtn, 1, LV_PART_MAIN);
-        lv_label_set_text(lv_label_create(backBtn), LV_SYMBOL_LEFT);
-        lv_obj_add_event_cb(backBtn, backCb, LV_EVENT_CLICKED, this);
-
-        lv_obj_t *titleLabel = lv_label_create(header);
-        lv_label_set_text(titleLabel, title);
-        lv_obj_set_style_text_font(titleLabel, fontSm(), LV_PART_MAIN);
-        lv_obj_set_style_text_color(titleLabel, colorViolet(), LV_PART_MAIN);
-        return backBtn;
-    }
-
-    lv_obj_t *SafetyLimitsScreen::addRow(lv_obj_t *list, const char *leftText, const char *rightText,
-                                         lv_event_cb_t clickCb)
-    {
-        lv_obj_t *btn = lv_button_create(list);
-        lv_obj_remove_style_all(btn);
-        lv_obj_add_style(btn, &sRowBtnStyle, LV_PART_MAIN);
-        lv_obj_add_style(btn, &sRowBtnFocusStyle, LV_PART_MAIN | LV_STATE_FOCUSED);
-        lv_obj_add_style(btn, &sRowBtnPressStyle, LV_PART_MAIN | LV_STATE_PRESSED);
-        lv_obj_set_size(btn, lv_pct(100), LV_SIZE_CONTENT);
-        lv_obj_set_scroll_on_focus(btn, true);
-
-        lv_obj_t *left = lv_label_create(btn);
-        lv_obj_add_style(left, &sRowLeftStyle, LV_PART_MAIN);
-        lv_label_set_text(left, leftText);
-
-        lv_obj_t *right = lv_label_create(btn);
-        lv_obj_add_style(right, &sRowRightStyle, LV_PART_MAIN);
-        lv_label_set_text(right, rightText);
-
-        lv_obj_add_event_cb(btn, clickCb, LV_EVENT_CLICKED, this);
-        return btn;
-    }
-
     void SafetyLimitsScreen::buildUnavailableView()
     {
-        lv_obj_t *backBtn = createHeader("Safety Limits", [](lv_event_t *e) {
+        lv_obj_t *backBtn = createSettingsHeader(mRoot, this, "Safety Limits", [](lv_event_t *e) {
             auto *self = static_cast<SafetyLimitsScreen *>(lv_event_get_user_data(e));
             if (self != nullptr && self->mCallbacks.onClose != nullptr)
             {
@@ -342,6 +201,7 @@ namespace hmi_ui
         lv_obj_set_style_text_font(title, fontSm(), LV_PART_MAIN);
         lv_obj_set_style_text_color(title, colorAmber(), LV_PART_MAIN);
         lv_obj_set_style_pad_hor(title, 6, LV_PART_MAIN);
+        lv_obj_set_style_pad_top(title, 6, LV_PART_MAIN);
 
         lv_obj_t *detail = lv_label_create(mRoot);
         lv_label_set_text(detail, "Waiting for pump state...");
@@ -358,28 +218,33 @@ namespace hmi_ui
 
     void SafetyLimitsScreen::buildOverview()
     {
-        createHeader("Safety Limits", [](lv_event_t *e) {
-            auto *self = static_cast<SafetyLimitsScreen *>(lv_event_get_user_data(e));
-            if (self != nullptr && self->mCallbacks.onClose != nullptr)
-            {
-                self->mCallbacks.onClose(self->mCallbacks.userData);
-            }
-        });
+        lv_obj_t *counter = nullptr;
+        createSettingsHeader(
+            mRoot, this, "Safety Limits",
+            [](lv_event_t *e) {
+                auto *self = static_cast<SafetyLimitsScreen *>(lv_event_get_user_data(e));
+                if (self != nullptr && self->mCallbacks.onClose != nullptr)
+                {
+                    self->mCallbacks.onClose(self->mCallbacks.userData);
+                }
+            },
+            nullptr, &counter);
 
-        lv_obj_t *list = createScrollList(mRoot);
+        lv_obj_t *list = createScrollList(mRoot, counter);
 
-        lv_obj_t *profileRow = addRow(list, "Profile", patientTypeLabel(mDraft.patientType), [](lv_event_t *e) {
-            auto *self = static_cast<SafetyLimitsScreen *>(lv_event_get_user_data(e));
-            if (self != nullptr)
-            {
-                self->mViewMode = ViewMode::EDIT_PATIENT_TYPE;
-                self->rebuildView();
-            }
-        });
+        lv_obj_t *profileRow =
+            addSettingsRow(list, this, "Profile", patientTypeLabel(mDraft.patientType), [](lv_event_t *e) {
+                auto *self = static_cast<SafetyLimitsScreen *>(lv_event_get_user_data(e));
+                if (self != nullptr)
+                {
+                    self->mViewMode = ViewMode::EDIT_PATIENT_TYPE;
+                    self->rebuildView();
+                }
+            });
 
         char valBuf[24];
         snprintf(valBuf, sizeof(valBuf), "%.1f U", static_cast<double>(mDraft.maxSingleBolusUnits));
-        addRow(list, "Max Bolus", valBuf, [](lv_event_t *e) {
+        addSettingsRow(list, this, "Max Bolus", valBuf, [](lv_event_t *e) {
             auto *self = static_cast<SafetyLimitsScreen *>(lv_event_get_user_data(e));
             if (self != nullptr)
             {
@@ -390,7 +255,7 @@ namespace hmi_ui
         });
 
         snprintf(valBuf, sizeof(valBuf), "%.1f U/h", static_cast<double>(mDraft.maxBasalRateUph));
-        addRow(list, "Max Basal", valBuf, [](lv_event_t *e) {
+        addSettingsRow(list, this, "Max Basal", valBuf, [](lv_event_t *e) {
             auto *self = static_cast<SafetyLimitsScreen *>(lv_event_get_user_data(e));
             if (self != nullptr)
             {
@@ -401,7 +266,7 @@ namespace hmi_ui
         });
 
         snprintf(valBuf, sizeof(valBuf), "%.1f U", static_cast<double>(mDraft.maxHourlyDeliveryUnits));
-        addRow(list, "Max Hourly", valBuf, [](lv_event_t *e) {
+        addSettingsRow(list, this, "Max Hourly", valBuf, [](lv_event_t *e) {
             auto *self = static_cast<SafetyLimitsScreen *>(lv_event_get_user_data(e));
             if (self != nullptr)
             {
@@ -412,7 +277,7 @@ namespace hmi_ui
         });
 
         snprintf(valBuf, sizeof(valBuf), "%.0f U", static_cast<double>(mDraft.lowReservoirWarningUnits));
-        addRow(list, "Low Resv", valBuf, [](lv_event_t *e) {
+        addSettingsRow(list, this, "Low Reservoir", valBuf, [](lv_event_t *e) {
             auto *self = static_cast<SafetyLimitsScreen *>(lv_event_get_user_data(e));
             if (self != nullptr)
             {
@@ -425,47 +290,54 @@ namespace hmi_ui
         if (isDirty() && mDraft.isValid())
         {
             const bool raises = mDraft.raisesRiskComparedTo(mOriginal);
-            mPrimaryBtn = addRow(list, "Save Limits", raises ? "Hold 1.5s" : "Confirm", [](lv_event_t *e) {
-                auto *self = static_cast<SafetyLimitsScreen *>(lv_event_get_user_data(e));
-                if (self == nullptr || !self->mDraft.isValid())
-                {
-                    return;
-                }
-                if (self->mDraft.raisesRiskComparedTo(self->mOriginal))
-                {
-                    if (self->mCallbacks.onRequestHoldConfirm != nullptr)
+            mPrimaryBtn =
+                addSettingsRow(list, this, "Save Limits", raises ? "Hold 1.5s" : "Confirm", [](lv_event_t *e) {
+                    auto *self = static_cast<SafetyLimitsScreen *>(lv_event_get_user_data(e));
+                    if (self == nullptr || !self->mDraft.isValid())
                     {
-                        self->mCallbacks.onRequestHoldConfirm(self->mCallbacks.userData, self->mDraft);
+                        return;
                     }
-                }
-                else
-                {
-                    self->mViewMode = ViewMode::CONFIRM_SAVE;
-                    self->rebuildView();
-                }
-            });
+                    if (self->mDraft.raisesRiskComparedTo(self->mOriginal))
+                    {
+                        if (self->mCallbacks.onRequestHoldConfirm != nullptr)
+                        {
+                            self->mCallbacks.onRequestHoldConfirm(self->mCallbacks.userData, self->mDraft);
+                        }
+                    }
+                    else
+                    {
+                        self->mViewMode = ViewMode::CONFIRM_SAVE;
+                        self->rebuildView();
+                    }
+                });
             lv_group_focus_obj(mPrimaryBtn);
+            updateListCounterForRow(mPrimaryBtn);
         }
         else if (profileRow != nullptr)
         {
             lv_group_focus_obj(profileRow);
+            updateListCounterForRow(profileRow);
         }
     }
 
     void SafetyLimitsScreen::buildPatientTypeView()
     {
-        createHeader("Patient Profile", [](lv_event_t *e) {
-            auto *self = static_cast<SafetyLimitsScreen *>(lv_event_get_user_data(e));
-            if (self != nullptr)
-            {
-                self->mViewMode = ViewMode::OVERVIEW;
-                self->rebuildView();
-            }
-        });
+        lv_obj_t *counter = nullptr;
+        createSettingsHeader(
+            mRoot, this, "Patient Profile",
+            [](lv_event_t *e) {
+                auto *self = static_cast<SafetyLimitsScreen *>(lv_event_get_user_data(e));
+                if (self != nullptr)
+                {
+                    self->mViewMode = ViewMode::OVERVIEW;
+                    self->rebuildView();
+                }
+            },
+            nullptr, &counter);
 
-        lv_obj_t *list = createScrollList(mRoot);
+        lv_obj_t *list = createScrollList(mRoot, counter);
 
-        lv_obj_t *childBtn = addRow(list, "Child", "5U / 2U/h", [](lv_event_t *e) {
+        lv_obj_t *childBtn = addSettingsRow(list, this, "Child", "5U / 2U/h", [](lv_event_t *e) {
             auto *self = static_cast<SafetyLimitsScreen *>(lv_event_get_user_data(e));
             if (self != nullptr)
             {
@@ -475,7 +347,7 @@ namespace hmi_ui
             }
         });
 
-        lv_obj_t *adultBtn = addRow(list, "Adult", "17U / 10U/h", [](lv_event_t *e) {
+        lv_obj_t *adultBtn = addSettingsRow(list, this, "Adult", "17U / 10U/h", [](lv_event_t *e) {
             auto *self = static_cast<SafetyLimitsScreen *>(lv_event_get_user_data(e));
             if (self != nullptr)
             {
@@ -485,7 +357,7 @@ namespace hmi_ui
             }
         });
 
-        lv_obj_t *irBtn = addRow(list, "Insulin Res.", "60U / 25U/h", [](lv_event_t *e) {
+        lv_obj_t *irBtn = addSettingsRow(list, this, "Insulin Res.", "60U / 25U/h", [](lv_event_t *e) {
             auto *self = static_cast<SafetyLimitsScreen *>(lv_event_get_user_data(e));
             if (self != nullptr)
             {
@@ -495,18 +367,11 @@ namespace hmi_ui
             }
         });
 
-        if (mDraft.patientType == PatientType::CHILD)
-        {
-            lv_group_focus_obj(childBtn);
-        }
-        else if (mDraft.patientType == PatientType::INSULIN_RESISTANT)
-        {
-            lv_group_focus_obj(irBtn);
-        }
-        else
-        {
-            lv_group_focus_obj(adultBtn);
-        }
+        lv_obj_t *focusTarget = (mDraft.patientType == PatientType::CHILD)               ? childBtn
+                                : (mDraft.patientType == PatientType::INSULIN_RESISTANT) ? irBtn
+                                                                                         : adultBtn;
+        lv_group_focus_obj(focusTarget);
+        updateListCounterForRow(focusTarget);
     }
 
     void SafetyLimitsScreen::buildEditLimitView()
@@ -546,7 +411,7 @@ namespace hmi_ui
             curVal = floatToDeci(mDraft.maxHourlyDeliveryUnits);
             break;
         case LimitField::LOW_RESERVOIR:
-            snprintf(headerBuf, sizeof(headerBuf), "Low Resv (0..100)");
+            snprintf(headerBuf, sizeof(headerBuf), "Low Reservoir (0..100)");
             unitText = "U";
             minVal = 0;
             maxVal = static_cast<int32_t>(SafetyLimits::HARD_MAX_LOW_RESERVOIR_WARNING_U);
@@ -556,7 +421,7 @@ namespace hmi_ui
             break;
         }
 
-        createHeader(headerBuf, [](lv_event_t *e) {
+        createSettingsHeader(mRoot, this, headerBuf, [](lv_event_t *e) {
             auto *self = static_cast<SafetyLimitsScreen *>(lv_event_get_user_data(e));
             if (self != nullptr)
             {
@@ -584,7 +449,7 @@ namespace hmi_ui
         lv_spinbox_set_value(mSpinbox, std::clamp(curVal, minVal, maxVal));
         lv_spinbox_set_cursor_pos(mSpinbox, (sepPos > 0U) ? 1U : 0U);
         lv_obj_set_width(mSpinbox, 88);
-        styleLimitSpinbox(mSpinbox);
+        styleStandardSpinbox(mSpinbox, fontLg());
 
         lv_obj_t *unitLabel = lv_label_create(row);
         lv_label_set_text(unitLabel, unitText);
@@ -593,9 +458,10 @@ namespace hmi_ui
 
         mPrimaryBtn = lv_button_create(row);
         styleActionButton(mPrimaryBtn, false);
-        lv_obj_set_style_pad_hor(mPrimaryBtn, 12, LV_PART_MAIN);
-        lv_obj_set_style_pad_ver(mPrimaryBtn, 4, LV_PART_MAIN);
-        lv_label_set_text(lv_label_create(mPrimaryBtn), "OK");
+        lv_obj_set_size(mPrimaryBtn, ACTION_BTN_INLINE_WIDTH, ACTION_BTN_HEIGHT);
+        lv_obj_t *okLbl = lv_label_create(mPrimaryBtn);
+        lv_label_set_text(okLbl, "OK");
+        lv_obj_center(okLbl);
         lv_obj_add_event_cb(
             mPrimaryBtn,
             [](lv_event_t *e) {
@@ -614,42 +480,34 @@ namespace hmi_ui
 
     void SafetyLimitsScreen::buildConfirmSaveView()
     {
-        createHeader("Save Limits?", [](lv_event_t *e) {
-            auto *self = static_cast<SafetyLimitsScreen *>(lv_event_get_user_data(e));
-            if (self != nullptr)
-            {
-                self->mViewMode = ViewMode::OVERVIEW;
-                self->rebuildView();
-            }
-        });
+        lv_obj_set_layout(mRoot, LV_LAYOUT_NONE);
 
+        lv_obj_t *title = lv_label_create(mRoot);
+        lv_label_set_text(title, "Save Safety Limits?");
+        lv_obj_set_style_text_font(title, fontSm(), LV_PART_MAIN);
+        lv_obj_set_style_text_color(title, colorViolet(), LV_PART_MAIN);
+        lv_obj_set_pos(title, 8, 6);
+
+        char mainBuf[36];
+        snprintf(mainBuf, sizeof(mainBuf), "%s  B:%.1f  R:%.1f", patientTypeLabel(mDraft.patientType),
+                 static_cast<double>(mDraft.maxSingleBolusUnits), static_cast<double>(mDraft.maxBasalRateUph));
         lv_obj_t *summary = lv_label_create(mRoot);
-        char buf[64];
-        snprintf(buf, sizeof(buf), "%s  B:%.1f  R:%.1f  1h:%.1f", patientTypeLabel(mDraft.patientType),
-                 static_cast<double>(mDraft.maxSingleBolusUnits), static_cast<double>(mDraft.maxBasalRateUph),
-                 static_cast<double>(mDraft.maxHourlyDeliveryUnits));
-        lv_label_set_text(summary, buf);
-        lv_obj_set_style_text_font(summary, fontXs(), LV_PART_MAIN);
+        lv_label_set_text(summary, mainBuf);
+        lv_obj_set_style_text_font(summary, fontSm(), LV_PART_MAIN);
         lv_obj_set_style_text_color(summary, colorTextPrimary(), LV_PART_MAIN);
-        lv_obj_set_style_pad_hor(summary, 4, LV_PART_MAIN);
+        lv_obj_set_pos(summary, 8, 28);
 
-        lv_obj_t *btnRow = lv_obj_create(mRoot);
-        lv_obj_set_size(btnRow, lv_pct(100), LV_SIZE_CONTENT);
-        lv_obj_set_style_bg_opa(btnRow, LV_OPA_TRANSP, LV_PART_MAIN);
-        lv_obj_set_style_border_width(btnRow, 0, LV_PART_MAIN);
-        lv_obj_set_style_pad_all(btnRow, 2, LV_PART_MAIN);
-        lv_obj_set_style_pad_gap(btnRow, 10, LV_PART_MAIN);
-        lv_obj_set_flex_flow(btnRow, LV_FLEX_FLOW_ROW);
-        lv_obj_set_flex_align(btnRow, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-        lv_obj_set_scrollable(btnRow, false);
+        char subBuf[36];
+        snprintf(subBuf, sizeof(subBuf), "1h: %.1f U  Low: %.0f U", static_cast<double>(mDraft.maxHourlyDeliveryUnits),
+                 static_cast<double>(mDraft.lowReservoirWarningUnits));
+        lv_obj_t *detail = lv_label_create(mRoot);
+        lv_label_set_text(detail, subBuf);
+        lv_obj_set_style_text_font(detail, fontXs(), LV_PART_MAIN);
+        lv_obj_set_style_text_color(detail, colorTextMuted(), LV_PART_MAIN);
+        lv_obj_set_pos(detail, 8, 54);
 
-        mPrimaryBtn = lv_button_create(btnRow);
-        styleActionButton(mPrimaryBtn, false);
-        lv_obj_set_style_pad_hor(mPrimaryBtn, 14, LV_PART_MAIN);
-        lv_obj_set_style_pad_ver(mPrimaryBtn, 3, LV_PART_MAIN);
-        lv_label_set_text(lv_label_create(mPrimaryBtn), "Save");
-        lv_obj_add_event_cb(
-            mPrimaryBtn,
+        mPrimaryBtn = createActionBtn(
+            mRoot, "Save", false, ACTION_COL_X, ACTION_TOP_Y, ACTION_BTN_WIDTH, ACTION_BTN_HEIGHT,
             [](lv_event_t *e) {
                 auto *self = static_cast<SafetyLimitsScreen *>(lv_event_get_user_data(e));
                 if (self != nullptr && self->mCallbacks.onSaveLimits != nullptr)
@@ -657,15 +515,10 @@ namespace hmi_ui
                     self->mCallbacks.onSaveLimits(self->mCallbacks.userData, self->mDraft);
                 }
             },
-            LV_EVENT_CLICKED, this);
+            this);
 
-        lv_obj_t *cancelBtn = lv_button_create(btnRow);
-        styleActionButton(cancelBtn, false);
-        lv_obj_set_style_pad_hor(cancelBtn, 12, LV_PART_MAIN);
-        lv_obj_set_style_pad_ver(cancelBtn, 3, LV_PART_MAIN);
-        lv_label_set_text(lv_label_create(cancelBtn), "Cancel");
-        lv_obj_add_event_cb(
-            cancelBtn,
+        createActionBtn(
+            mRoot, "Back", false, ACTION_COL_X, ACTION_BOT_Y, ACTION_BTN_WIDTH, ACTION_BTN_HEIGHT,
             [](lv_event_t *e) {
                 auto *self = static_cast<SafetyLimitsScreen *>(lv_event_get_user_data(e));
                 if (self != nullptr)
@@ -674,7 +527,7 @@ namespace hmi_ui
                     self->rebuildView();
                 }
             },
-            LV_EVENT_CLICKED, this);
+            this);
 
         lv_group_focus_obj(mPrimaryBtn);
     }

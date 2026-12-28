@@ -116,16 +116,7 @@ namespace hmi_ui
         mViewMode = view;
         if (mRoot == nullptr)
         {
-            mRoot = lv_obj_create(mParent);
-            lv_obj_set_size(mRoot, DISPLAY_WIDTH, DISPLAY_HEIGHT);
-            lv_obj_set_style_bg_color(mRoot, colorBg(), LV_PART_MAIN);
-            lv_obj_set_style_bg_opa(mRoot, LV_OPA_COVER, LV_PART_MAIN);
-            lv_obj_set_style_border_width(mRoot, 0, LV_PART_MAIN);
-            lv_obj_set_style_radius(mRoot, 0, LV_PART_MAIN);
-            lv_obj_set_style_pad_all(mRoot, 2, LV_PART_MAIN);
-            lv_obj_set_style_pad_gap(mRoot, 2, LV_PART_MAIN);
-            lv_obj_set_flex_flow(mRoot, LV_FLEX_FLOW_COLUMN);
-            lv_obj_set_scrollable(mRoot, false);
+            mRoot = createPageRoot(mParent);
         }
         else
         {
@@ -195,6 +186,7 @@ namespace hmi_ui
         if (!mPreserveModalFocus && obj != nullptr)
         {
             lv_group_focus_obj(obj);
+            updateListCounterForRow(obj);
         }
     }
 
@@ -209,17 +201,19 @@ namespace hmi_ui
 
     void TimeScreen::buildMenuView()
     {
-        createSettingsHeader(mRoot, this, "Time & Time Zone", [](lv_event_t *e) { screenOf(e)->goBack(); }, &mTitle);
-        lv_obj_t *list = createScrollList(mRoot);
+        lv_obj_t *counter = nullptr;
+        createSettingsHeader(
+            mRoot, this, "Time & Time Zone", [](lv_event_t *e) { screenOf(e)->goBack(); }, &mTitle, &counter);
+        lv_obj_t *list = createScrollList(mRoot, counter);
         lv_obj_t *zoneRow = addSettingsRow(
-            list, this, "Time zone", "", [](lv_event_t *e) { screenOf(e)->show(ViewMode::REGION); }, &mZoneLabel);
+            list, this, "Time Zone", "", [](lv_event_t *e) { screenOf(e)->show(ViewMode::REGION); }, &mZoneLabel);
         addSettingsRow(list, this, "Set Date & Time", LV_SYMBOL_RIGHT, [](lv_event_t *e) {
             // Local time means nothing without a time zone
             TimeScreen *self = screenOf(e);
             self->show(self->mState.pump.timeZone.isValid() ? ViewMode::DATE_TIME : ViewMode::REGION);
         });
         addSettingsRow(
-            list, this, "Zone from phone", "",
+            list, this, "Zone from Phone", "",
             [](lv_event_t *e) {
                 TimeScreen *self = screenOf(e);
                 if (self->mCallbacks.onSetConfirmPhoneZone != nullptr)
@@ -247,8 +241,10 @@ namespace hmi_ui
 
     void TimeScreen::buildRegionView()
     {
-        createSettingsHeader(mRoot, this, "Time zone: region", [](lv_event_t *e) { screenOf(e)->goBack(); }, &mTitle);
-        lv_obj_t *list = createScrollList(mRoot);
+        lv_obj_t *counter = nullptr;
+        createSettingsHeader(
+            mRoot, this, "Time Zone: Region", [](lv_event_t *e) { screenOf(e)->goBack(); }, &mTitle, &counter);
+        lv_obj_t *list = createScrollList(mRoot, counter);
         lv_obj_t *first = nullptr;
         for (const Region &region : REGIONS)
         {
@@ -277,9 +273,10 @@ namespace hmi_ui
 
     void TimeScreen::buildPlaceView()
     {
+        lv_obj_t *counter = nullptr;
         createSettingsHeader(
-            mRoot, this, "Choose a city in your zone", [](lv_event_t *e) { screenOf(e)->goBack(); }, &mTitle);
-        lv_obj_t *list = createScrollList(mRoot);
+            mRoot, this, "Choose City", [](lv_event_t *e) { screenOf(e)->goBack(); }, &mTitle, &counter);
+        lv_obj_t *list = createScrollList(mRoot, counter);
         lv_obj_t *focused = nullptr;
         const TimeZoneSetting &current = mState.pump.timeZone;
         for (size_t i = 0U; i < TIME_ZONE_PLACES.size(); ++i)
@@ -304,9 +301,10 @@ namespace hmi_ui
         formatUtcOffset(minutes, offset, sizeof(offset));
         char title[32];
         snprintf(title, sizeof(title), "Phone's zone: %s", offset);
-        createSettingsHeader(mRoot, this, title, [](lv_event_t *e) { screenOf(e)->goBack(); }, &mTitle);
+        lv_obj_t *counter = nullptr;
+        createSettingsHeader(mRoot, this, title, [](lv_event_t *e) { screenOf(e)->goBack(); }, &mTitle, &counter);
 
-        lv_obj_t *list = createScrollList(mRoot);
+        lv_obj_t *list = createScrollList(mRoot, counter);
         lv_obj_t *first = nullptr;
         for (size_t i = 0U; waiting.has_value() && i < TIME_ZONE_PLACES.size(); ++i)
         {
@@ -392,9 +390,10 @@ namespace hmi_ui
     {
         lv_obj_t *button = lv_button_create(row);
         styleActionButton(button, false);
-        lv_obj_set_style_pad_hor(button, 6, LV_PART_MAIN);
-        lv_obj_set_style_pad_ver(button, 3, LV_PART_MAIN);
-        lv_label_set_text(lv_label_create(button), "Set");
+        lv_obj_set_size(button, ACTION_BTN_INLINE_WIDTH, ACTION_BTN_HEIGHT);
+        lv_obj_t *lbl = lv_label_create(button);
+        lv_label_set_text(lbl, "Set");
+        lv_obj_center(lbl);
         lv_obj_add_event_cb(button, clickCb, LV_EVENT_CLICKED, this);
         return button;
     }

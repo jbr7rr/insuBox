@@ -55,20 +55,12 @@ namespace hmi_ui
         }
         if (mRoot == nullptr)
         {
-            mRoot = lv_obj_create(mParent);
-            lv_obj_set_size(mRoot, DISPLAY_WIDTH, DISPLAY_HEIGHT);
-            lv_obj_set_style_bg_color(mRoot, colorBg(), LV_PART_MAIN);
-            lv_obj_set_style_bg_opa(mRoot, LV_OPA_COVER, LV_PART_MAIN);
-            lv_obj_set_style_border_width(mRoot, 0, LV_PART_MAIN);
-            lv_obj_set_style_radius(mRoot, 0, LV_PART_MAIN);
-            lv_obj_set_style_pad_all(mRoot, 2, LV_PART_MAIN);
-            lv_obj_set_style_pad_gap(mRoot, 2, LV_PART_MAIN);
-            lv_obj_set_flex_flow(mRoot, LV_FLEX_FLOW_COLUMN);
-            lv_obj_set_scrollable(mRoot, false);
+            mRoot = createPageRoot(mParent);
         }
         else
         {
             lv_obj_clean(mRoot);
+            lv_obj_set_flex_flow(mRoot, LV_FLEX_FLOW_COLUMN);
         }
 
         mChimeValueLabel = nullptr;
@@ -102,30 +94,33 @@ namespace hmi_ui
 
     void SettingsScreen::buildMenuView()
     {
-        createSettingsHeader(mRoot, this, "Settings", [](lv_event_t *e) {
+        lv_obj_t *counter = nullptr;
+        createSettingsHeader(
+            mRoot, this, "Settings",
+            [](lv_event_t *e) {
+                auto *self = static_cast<SettingsScreen *>(lv_event_get_user_data(e));
+                if (self != nullptr && self->mCallbacks.onClose != nullptr)
+                {
+                    self->mCallbacks.onClose(self->mCallbacks.userData);
+                }
+            },
+            nullptr, &counter);
+
+        lv_obj_t *list = createScrollList(mRoot, counter);
+
+        lv_obj_t *firstRow = addSettingsRow(list, this, "Phone Pairing", LV_SYMBOL_RIGHT, [](lv_event_t *e) {
             auto *self = static_cast<SettingsScreen *>(lv_event_get_user_data(e));
-            if (self != nullptr && self->mCallbacks.onClose != nullptr)
+            if (self != nullptr && self->mCallbacks.onOpenPairPhone != nullptr)
             {
-                self->mCallbacks.onClose(self->mCallbacks.userData);
+                self->mCallbacks.onOpenPairPhone(self->mCallbacks.userData);
             }
         });
 
-        lv_obj_t *list = createScrollList(mRoot);
-
-        lv_obj_t *dtRow = addSettingsRow(list, this, "Time & Time Zone", LV_SYMBOL_RIGHT, [](lv_event_t *e) {
+        addSettingsRow(list, this, "Time & Time Zone", LV_SYMBOL_RIGHT, [](lv_event_t *e) {
             auto *self = static_cast<SettingsScreen *>(lv_event_get_user_data(e));
             if (self != nullptr && self->mCallbacks.onOpenTime != nullptr)
             {
                 self->mCallbacks.onOpenTime(self->mCallbacks.userData);
-            }
-        });
-
-        addSettingsRow(list, this, "USB Update Mode", LV_SYMBOL_RIGHT, [](lv_event_t *e) {
-            auto *self = static_cast<SettingsScreen *>(lv_event_get_user_data(e));
-            if (self != nullptr)
-            {
-                self->mViewMode = ViewMode::USB_DFU_CONFIRM;
-                self->rebuildView();
             }
         });
 
@@ -159,9 +154,19 @@ namespace hmi_ui
             },
             &mTimeoutValueLabel);
 
-        if (!mPreserveModalFocus && dtRow != nullptr)
+        addSettingsRow(list, this, "Software Update", LV_SYMBOL_RIGHT, [](lv_event_t *e) {
+            auto *self = static_cast<SettingsScreen *>(lv_event_get_user_data(e));
+            if (self != nullptr)
+            {
+                self->mViewMode = ViewMode::USB_DFU_CONFIRM;
+                self->rebuildView();
+            }
+        });
+
+        if (!mPreserveModalFocus && firstRow != nullptr)
         {
-            lv_group_focus_obj(dtRow);
+            lv_group_focus_obj(firstRow);
+            updateListCounterForRow(firstRow);
         }
     }
 
@@ -181,25 +186,26 @@ namespace hmi_ui
 
     void SettingsScreen::buildUsbDfuConfirmView()
     {
-        lv_obj_t *backBtn = createSettingsHeader(mRoot, this, "USB Update Mode", [](lv_event_t *e) {
-            auto *self = static_cast<SettingsScreen *>(lv_event_get_user_data(e));
-            if (self != nullptr)
-            {
-                self->mViewMode = ViewMode::MENU;
-                self->rebuildView();
-            }
-        });
-
         if (!mState.updateModeSupported)
         {
+            lv_obj_t *backBtn = createSettingsHeader(mRoot, this, "Software Update", [](lv_event_t *e) {
+                auto *self = static_cast<SettingsScreen *>(lv_event_get_user_data(e));
+                if (self != nullptr)
+                {
+                    self->mViewMode = ViewMode::MENU;
+                    self->rebuildView();
+                }
+            });
+
             lv_obj_t *title = lv_label_create(mRoot);
             lv_label_set_text(title, "Not supported");
             lv_obj_set_style_text_font(title, fontSm(), LV_PART_MAIN);
             lv_obj_set_style_text_color(title, colorAmber(), LV_PART_MAIN);
             lv_obj_set_style_pad_hor(title, 6, LV_PART_MAIN);
+            lv_obj_set_style_pad_top(title, 6, LV_PART_MAIN);
 
             lv_obj_t *detail = lv_label_create(mRoot);
-            lv_label_set_text(detail, "USB DFU unavailable on target");
+            lv_label_set_text(detail, "USB update unavailable on target");
             lv_obj_set_style_text_font(detail, fontXs(), LV_PART_MAIN);
             lv_obj_set_style_text_color(detail, colorTextMuted(), LV_PART_MAIN);
             lv_obj_set_style_pad_hor(detail, 6, LV_PART_MAIN);
@@ -212,32 +218,32 @@ namespace hmi_ui
             return;
         }
 
+        lv_obj_set_layout(mRoot, LV_LAYOUT_NONE);
+
         const bool usbReady =
             mState.hasPumpState && mState.pump.usbConnected &&
             (mState.pump.activeMode == PumpActiveMode::IDLE || mState.pump.activeMode == PumpActiveMode::FAULT_LOCKOUT);
-        lv_obj_t *info = lv_label_create(mRoot);
-        lv_label_set_text(info, usbReady ? "USB-C connected. Start DFU?" : "Connect USB-C & stop delivery");
-        lv_obj_set_style_text_font(info, fontXs(), LV_PART_MAIN);
-        lv_obj_set_style_text_color(info, usbReady ? colorGreen() : colorAmber(), LV_PART_MAIN);
-        lv_obj_set_style_pad_hor(info, 6, LV_PART_MAIN);
 
-        lv_obj_t *btnRow = lv_obj_create(mRoot);
-        lv_obj_set_size(btnRow, lv_pct(100), LV_SIZE_CONTENT);
-        lv_obj_set_style_bg_opa(btnRow, LV_OPA_TRANSP, LV_PART_MAIN);
-        lv_obj_set_style_border_width(btnRow, 0, LV_PART_MAIN);
-        lv_obj_set_style_pad_all(btnRow, 2, LV_PART_MAIN);
-        lv_obj_set_style_pad_gap(btnRow, 10, LV_PART_MAIN);
-        lv_obj_set_flex_flow(btnRow, LV_FLEX_FLOW_ROW);
-        lv_obj_set_flex_align(btnRow, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-        lv_obj_set_scrollable(btnRow, false);
+        lv_obj_t *title = lv_label_create(mRoot);
+        lv_label_set_text(title, "Software Update?");
+        lv_obj_set_style_text_font(title, fontSm(), LV_PART_MAIN);
+        lv_obj_set_style_text_color(title, colorViolet(), LV_PART_MAIN);
+        lv_obj_set_pos(title, 8, 6);
 
-        mPrimaryBtn = lv_button_create(btnRow);
-        styleActionButton(mPrimaryBtn, false);
-        lv_obj_set_style_pad_hor(mPrimaryBtn, 12, LV_PART_MAIN);
-        lv_obj_set_style_pad_ver(mPrimaryBtn, 3, LV_PART_MAIN);
-        lv_label_set_text(lv_label_create(mPrimaryBtn), "Enter DFU");
-        lv_obj_add_event_cb(
-            mPrimaryBtn,
+        lv_obj_t *mainText = lv_label_create(mRoot);
+        lv_label_set_text(mainText, usbReady ? "USB-C connected" : "Connect USB-C");
+        lv_obj_set_style_text_font(mainText, fontMd(), LV_PART_MAIN);
+        lv_obj_set_style_text_color(mainText, colorTextPrimary(), LV_PART_MAIN);
+        lv_obj_set_pos(mainText, 8, 28);
+
+        lv_obj_t *subText = lv_label_create(mRoot);
+        lv_label_set_text(subText, usbReady ? "Ready to update over USB" : "Stop delivery & plug in USB");
+        lv_obj_set_style_text_font(subText, fontXs(), LV_PART_MAIN);
+        lv_obj_set_style_text_color(subText, usbReady ? colorGreen() : colorAmber(), LV_PART_MAIN);
+        lv_obj_set_pos(subText, 8, 54);
+
+        mPrimaryBtn = createActionBtn(
+            mRoot, "Start", false, ACTION_COL_X, ACTION_TOP_Y, ACTION_BTN_WIDTH, ACTION_BTN_HEIGHT,
             [](lv_event_t *e) {
                 auto *self = static_cast<SettingsScreen *>(lv_event_get_user_data(e));
                 if (self != nullptr)
@@ -251,15 +257,10 @@ namespace hmi_ui
                     }
                 }
             },
-            LV_EVENT_CLICKED, this);
+            this);
 
-        lv_obj_t *cancelBtn = lv_button_create(btnRow);
-        styleActionButton(cancelBtn, false);
-        lv_obj_set_style_pad_hor(cancelBtn, 12, LV_PART_MAIN);
-        lv_obj_set_style_pad_ver(cancelBtn, 3, LV_PART_MAIN);
-        lv_label_set_text(lv_label_create(cancelBtn), "Cancel");
-        lv_obj_add_event_cb(
-            cancelBtn,
+        createActionBtn(
+            mRoot, "Cancel", false, ACTION_COL_X, ACTION_BOT_Y, ACTION_BTN_WIDTH, ACTION_BTN_HEIGHT,
             [](lv_event_t *e) {
                 auto *self = static_cast<SettingsScreen *>(lv_event_get_user_data(e));
                 if (self != nullptr)
@@ -268,7 +269,7 @@ namespace hmi_ui
                     self->rebuildView();
                 }
             },
-            LV_EVENT_CLICKED, this);
+            this);
 
         if (!mPreserveModalFocus)
         {
@@ -278,7 +279,7 @@ namespace hmi_ui
 
     void SettingsScreen::buildUsbDfuStatusView()
     {
-        lv_obj_t *backBtn = createSettingsHeader(mRoot, this, "USB Update Mode", [](lv_event_t *e) {
+        lv_obj_t *backBtn = createSettingsHeader(mRoot, this, "Software Update", [](lv_event_t *e) {
             auto *self = static_cast<SettingsScreen *>(lv_event_get_user_data(e));
             if (self != nullptr)
             {
@@ -318,9 +319,10 @@ namespace hmi_ui
 
         mDfuRetryBtn = lv_button_create(body);
         styleActionButton(mDfuRetryBtn, false);
-        lv_obj_set_style_pad_hor(mDfuRetryBtn, 10, LV_PART_MAIN);
-        lv_obj_set_style_pad_ver(mDfuRetryBtn, 3, LV_PART_MAIN);
-        lv_label_set_text(lv_label_create(mDfuRetryBtn), "Retry");
+        lv_obj_set_size(mDfuRetryBtn, ACTION_BTN_WIDTH, ACTION_BTN_HEIGHT);
+        lv_obj_t *retryLbl = lv_label_create(mDfuRetryBtn);
+        lv_label_set_text(retryLbl, "Retry");
+        lv_obj_center(retryLbl);
         lv_obj_add_event_cb(
             mDfuRetryBtn,
             [](lv_event_t *e) {
@@ -389,16 +391,20 @@ namespace hmi_ui
 
     void SettingsScreen::buildDisplayTimeoutView()
     {
-        createSettingsHeader(mRoot, this, "Screen Timeout", [](lv_event_t *e) {
-            auto *self = static_cast<SettingsScreen *>(lv_event_get_user_data(e));
-            if (self != nullptr)
-            {
-                self->mViewMode = ViewMode::MENU;
-                self->rebuildView();
-            }
-        });
+        lv_obj_t *counter = nullptr;
+        createSettingsHeader(
+            mRoot, this, "Screen Timeout",
+            [](lv_event_t *e) {
+                auto *self = static_cast<SettingsScreen *>(lv_event_get_user_data(e));
+                if (self != nullptr)
+                {
+                    self->mViewMode = ViewMode::MENU;
+                    self->rebuildView();
+                }
+            },
+            nullptr, &counter);
 
-        lv_obj_t *list = createScrollList(mRoot);
+        lv_obj_t *list = createScrollList(mRoot, counter);
         static constexpr uint16_t PRESETS[4] = {15U, 30U, 60U, 120U};
         lv_obj_t *focusBtn = nullptr;
 
@@ -433,6 +439,7 @@ namespace hmi_ui
         if (!mPreserveModalFocus && focusBtn != nullptr)
         {
             lv_group_focus_obj(focusBtn);
+            updateListCounterForRow(focusBtn);
         }
     }
 } // namespace hmi_ui

@@ -184,8 +184,6 @@ namespace hmi_ui
         void buildConfirmSaveView();
         void applyPatientType(PatientType newType);
         void commitSpinboxValue();
-        lv_obj_t *createHeader(const char *title, lv_event_cb_t backCb);
-        lv_obj_t *addRow(lv_obj_t *list, const char *leftText, const char *rightText, lv_event_cb_t clickCb);
     };
 } // namespace hmi_ui
 

@@ -1,4 +1,5 @@
 #include "BasalEditorScreen.h"
+#include "SettingsWidgets.h"
 #include "UiTheme.h"
 
 #include <algorithm>
@@ -9,110 +10,9 @@ namespace hmi_ui
 {
     namespace
     {
-        bool sRowStylesInit = false;
-        lv_style_t sRowBtnStyle{};
-        lv_style_t sRowBtnFocusStyle{};
-        lv_style_t sRowBtnPressStyle{};
-        lv_style_t sRowLeftStyle{};
-        lv_style_t sRowRightStyle{};
-
-        void ensureRowStyles()
-        {
-            if (sRowStylesInit)
-            {
-                return;
-            }
-            sRowStylesInit = true;
-
-            lv_style_init(&sRowBtnStyle);
-            lv_style_set_bg_opa(&sRowBtnStyle, LV_OPA_TRANSP);
-            lv_style_set_shadow_opa(&sRowBtnStyle, LV_OPA_TRANSP);
-            lv_style_set_border_width(&sRowBtnStyle, 0);
-            lv_style_set_radius(&sRowBtnStyle, 4);
-            lv_style_set_text_color(&sRowBtnStyle, colorTextPrimary());
-            lv_style_set_pad_hor(&sRowBtnStyle, 8);
-            lv_style_set_pad_ver(&sRowBtnStyle, 3);
-            lv_style_set_layout(&sRowBtnStyle, LV_LAYOUT_FLEX);
-            lv_style_set_flex_flow(&sRowBtnStyle, LV_FLEX_FLOW_ROW);
-            lv_style_set_flex_main_place(&sRowBtnStyle, LV_FLEX_ALIGN_SPACE_BETWEEN);
-            lv_style_set_flex_cross_place(&sRowBtnStyle, LV_FLEX_ALIGN_CENTER);
-            lv_style_set_flex_track_place(&sRowBtnStyle, LV_FLEX_ALIGN_CENTER);
-
-            lv_style_init(&sRowBtnFocusStyle);
-            lv_style_set_bg_opa(&sRowBtnFocusStyle, LV_OPA_40);
-            lv_style_set_bg_color(&sRowBtnFocusStyle, colorAccent());
-            lv_style_set_outline_width(&sRowBtnFocusStyle, 1);
-            lv_style_set_outline_color(&sRowBtnFocusStyle, colorCyan());
-            lv_style_set_outline_pad(&sRowBtnFocusStyle, 0);
-
-            lv_style_init(&sRowBtnPressStyle);
-            lv_style_set_bg_opa(&sRowBtnPressStyle, LV_OPA_70);
-            lv_style_set_bg_color(&sRowBtnPressStyle, colorAccent());
-
-            lv_style_init(&sRowLeftStyle);
-            lv_style_set_text_font(&sRowLeftStyle, fontSm());
-
-            lv_style_init(&sRowRightStyle);
-            lv_style_set_text_font(&sRowRightStyle, fontSm());
-            lv_style_set_text_color(&sRowRightStyle, colorViolet());
-        }
-
-        void styleBasalSpinbox(lv_obj_t *spinbox)
-        {
-            lv_obj_set_style_bg_color(spinbox, colorSurface(), LV_PART_MAIN);
-            lv_obj_set_style_bg_opa(spinbox, LV_OPA_COVER, LV_PART_MAIN);
-            lv_obj_set_style_border_width(spinbox, 2, LV_PART_MAIN);
-            lv_obj_set_style_border_color(spinbox, colorDivider(), LV_PART_MAIN);
-            lv_obj_set_style_border_color(spinbox, colorViolet(), LV_PART_MAIN | LV_STATE_FOCUSED);
-            lv_obj_set_style_border_color(spinbox, colorCyan(), LV_PART_MAIN | LV_STATE_EDITED);
-            lv_obj_set_style_radius(spinbox, 4, LV_PART_MAIN);
-            lv_obj_set_style_pad_ver(spinbox, 3, LV_PART_MAIN);
-            lv_obj_set_style_pad_hor(spinbox, 6, LV_PART_MAIN);
-            lv_obj_set_style_text_font(spinbox, fontLg(), LV_PART_MAIN);
-            lv_obj_set_style_text_color(spinbox, colorTextPrimary(), LV_PART_MAIN);
-            lv_obj_set_style_bg_color(spinbox, colorViolet(), LV_PART_CURSOR);
-            lv_obj_set_style_bg_opa(spinbox, LV_OPA_COVER, LV_PART_CURSOR);
-            lv_obj_set_style_text_color(spinbox, colorBg(), LV_PART_CURSOR);
-        }
-
-        void styleHourRoller(lv_obj_t *roller)
-        {
-            lv_obj_set_style_bg_color(roller, colorSurface(), LV_PART_MAIN);
-            lv_obj_set_style_bg_opa(roller, LV_OPA_COVER, LV_PART_MAIN);
-            lv_obj_set_style_border_width(roller, 2, LV_PART_MAIN);
-            lv_obj_set_style_border_color(roller, colorDivider(), LV_PART_MAIN);
-            lv_obj_set_style_border_color(roller, colorViolet(), LV_PART_MAIN | LV_STATE_FOCUSED);
-            lv_obj_set_style_border_color(roller, colorCyan(), LV_PART_MAIN | LV_STATE_EDITED);
-            lv_obj_set_style_radius(roller, 4, LV_PART_MAIN);
-            lv_obj_set_style_text_font(roller, fontSm(), LV_PART_MAIN);
-            lv_obj_set_style_text_color(roller, colorTextPrimary(), LV_PART_MAIN);
-            lv_obj_set_style_bg_opa(roller, LV_OPA_TRANSP, LV_PART_SELECTED);
-            lv_obj_set_style_text_color(roller, colorTextPrimary(), LV_PART_SELECTED);
-            lv_obj_set_style_text_color(roller, colorCyan(), LV_PART_SELECTED | LV_STATE_EDITED);
-        }
-
         lv_obj_t *createListRow(lv_obj_t *list, const char *leftText, const char *rightText)
         {
-            ensureRowStyles();
-            lv_obj_t *btn = lv_button_create(list);
-            lv_obj_remove_style_all(btn);
-            lv_obj_add_style(btn, &sRowBtnStyle, LV_PART_MAIN);
-            lv_obj_add_style(btn, &sRowBtnFocusStyle, LV_PART_MAIN | LV_STATE_FOCUSED);
-            lv_obj_add_style(btn, &sRowBtnPressStyle, LV_PART_MAIN | LV_STATE_PRESSED);
-            lv_obj_set_size(btn, lv_pct(100), LV_SIZE_CONTENT);
-            lv_obj_set_scroll_on_focus(btn, true);
-
-            lv_obj_t *leftLbl = lv_label_create(btn);
-            lv_obj_add_style(leftLbl, &sRowLeftStyle, LV_PART_MAIN);
-            lv_label_set_text(leftLbl, leftText);
-
-            if (rightText != nullptr)
-            {
-                lv_obj_t *rightLbl = lv_label_create(btn);
-                lv_obj_add_style(rightLbl, &sRowRightStyle, LV_PART_MAIN);
-                lv_label_set_text(rightLbl, rightText);
-            }
-            return btn;
+            return addSettingsRow(list, nullptr, leftText, rightText, nullptr);
         }
     } // namespace
 
@@ -272,43 +172,6 @@ namespace hmi_ui
 
     void BasalEditorScreen::buildListHeader()
     {
-        lv_obj_t *header = lv_obj_create(mRoot);
-        lv_obj_set_size(header, lv_pct(100), LV_SIZE_CONTENT);
-        lv_obj_set_style_bg_opa(header, LV_OPA_TRANSP, LV_PART_MAIN);
-        lv_obj_set_style_border_width(header, 1, LV_PART_MAIN);
-        lv_obj_set_style_border_side(header, LV_BORDER_SIDE_BOTTOM, LV_PART_MAIN);
-        lv_obj_set_style_border_color(header, colorDivider(), LV_PART_MAIN);
-        lv_obj_set_style_radius(header, 0, LV_PART_MAIN);
-        lv_obj_set_style_pad_hor(header, 4, LV_PART_MAIN);
-        lv_obj_set_style_pad_ver(header, 1, LV_PART_MAIN);
-        lv_obj_set_style_pad_gap(header, 6, LV_PART_MAIN);
-        lv_obj_set_flex_flow(header, LV_FLEX_FLOW_ROW);
-        lv_obj_set_flex_align(header, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-        lv_obj_set_scrollable(header, false);
-
-        lv_obj_t *leftHdr = lv_obj_create(header);
-        lv_obj_remove_style_all(leftHdr);
-        lv_obj_set_size(leftHdr, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
-        lv_obj_set_flex_flow(leftHdr, LV_FLEX_FLOW_ROW);
-        lv_obj_set_flex_align(leftHdr, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-        lv_obj_set_style_pad_gap(leftHdr, 6, LV_PART_MAIN);
-
-        lv_obj_t *backBtn = lv_button_create(leftHdr);
-        styleFlatMenuButton(backBtn);
-        lv_obj_set_style_pad_hor(backBtn, 6, LV_PART_MAIN);
-        lv_obj_set_style_pad_ver(backBtn, 1, LV_PART_MAIN);
-        lv_label_set_text(lv_label_create(backBtn), LV_SYMBOL_LEFT);
-        lv_obj_add_event_cb(
-            backBtn,
-            [](lv_event_t *e) {
-                auto *self = static_cast<BasalEditorScreen *>(lv_event_get_user_data(e));
-                if (self != nullptr && self->mCallbacks.onClose != nullptr)
-                {
-                    self->mCallbacks.onClose(self->mCallbacks.userData);
-                }
-            },
-            LV_EVENT_CLICKED, this);
-
         const uint8_t pages = pageCount();
         char titleBuf[24];
         if (pages > 1U)
@@ -320,17 +183,25 @@ namespace hmi_ui
         {
             snprintf(titleBuf, sizeof(titleBuf), "Basal Schedule");
         }
-        lv_obj_t *titleLbl = lv_label_create(leftHdr);
-        lv_label_set_text(titleLbl, titleBuf);
-        lv_obj_set_style_text_font(titleLbl, fontXs(), LV_PART_MAIN);
-        lv_obj_set_style_text_color(titleLbl, colorViolet(), LV_PART_MAIN);
 
-        char tdbBuf[20];
-        snprintf(tdbBuf, sizeof(tdbBuf), "TDB: %.1f U", static_cast<double>(mDraft.totalDailyBasalUnits()));
-        lv_obj_t *tdbLbl = lv_label_create(header);
-        lv_label_set_text(tdbLbl, tdbBuf);
-        lv_obj_set_style_text_font(tdbLbl, fontXs(), LV_PART_MAIN);
-        lv_obj_set_style_text_color(tdbLbl, colorTextMuted(), LV_PART_MAIN);
+        lv_obj_t *rightLbl = nullptr;
+        createSettingsHeader(
+            mRoot, this, titleBuf,
+            [](lv_event_t *e) {
+                auto *self = static_cast<BasalEditorScreen *>(lv_event_get_user_data(e));
+                if (self != nullptr && self->mCallbacks.onClose != nullptr)
+                {
+                    self->mCallbacks.onClose(self->mCallbacks.userData);
+                }
+            },
+            nullptr, &rightLbl);
+
+        if (rightLbl != nullptr)
+        {
+            char tdbBuf[20];
+            snprintf(tdbBuf, sizeof(tdbBuf), "Daily: %.1f U", static_cast<double>(mDraft.totalDailyBasalUnits()));
+            lv_label_set_text(rightLbl, tdbBuf);
+        }
     }
 
     void BasalEditorScreen::buildListView()
@@ -342,20 +213,12 @@ namespace hmi_ui
         }
 
         lv_obj_set_flex_flow(mRoot, LV_FLEX_FLOW_COLUMN);
-        lv_obj_set_style_pad_all(mRoot, 2, LV_PART_MAIN);
-        lv_obj_set_style_pad_gap(mRoot, 2, LV_PART_MAIN);
+        lv_obj_set_style_pad_all(mRoot, 0, LV_PART_MAIN);
+        lv_obj_set_style_pad_gap(mRoot, 0, LV_PART_MAIN);
 
         buildListHeader();
 
-        lv_obj_t *list = lv_obj_create(mRoot);
-        lv_obj_set_width(list, lv_pct(100));
-        lv_obj_set_flex_grow(list, 1);
-        lv_obj_set_style_bg_opa(list, LV_OPA_TRANSP, LV_PART_MAIN);
-        lv_obj_set_style_border_width(list, 0, LV_PART_MAIN);
-        lv_obj_set_style_pad_all(list, 0, LV_PART_MAIN);
-        lv_obj_set_style_pad_gap(list, 2, LV_PART_MAIN);
-        lv_obj_set_flex_flow(list, LV_FLEX_FLOW_COLUMN);
-        lv_obj_set_scroll_dir(list, LV_DIR_VER);
+        lv_obj_t *list = createScrollList(mRoot);
 
         if (mDraft.isReadOnly())
         {
@@ -530,7 +393,7 @@ namespace hmi_ui
         }
 
         lv_obj_t *title = lv_label_create(mRoot);
-        lv_label_set_text(title, mAddingSegment ? "ADD SEGMENT" : (lockedStart ? "SEG 00:00 (FIXED)" : "EDIT SEGMENT"));
+        lv_label_set_text(title, mAddingSegment ? "ADD SEGMENT" : "EDIT SEGMENT");
         lv_obj_set_style_text_font(title, fontXs(), LV_PART_MAIN);
         lv_obj_set_style_text_color(title, colorViolet(), LV_PART_MAIN);
         lv_obj_set_pos(title, 8, 4);
@@ -570,7 +433,7 @@ namespace hmi_ui
             lv_roller_set_selected(mHourRoller, selIdx, LV_ANIM_OFF);
             lv_obj_set_size(mHourRoller, 68, 32);
             lv_obj_set_pos(mHourRoller, 8, 20);
-            styleHourRoller(mHourRoller);
+            styleStandardRoller(mHourRoller);
         }
 
         const int32_t initialCenti =
@@ -583,7 +446,7 @@ namespace hmi_ui
         lv_spinbox_set_value(mRateSpinbox, initialCenti);
         lv_obj_set_size(mRateSpinbox, 86, 32);
         lv_obj_set_pos(mRateSpinbox, 82, 20);
-        styleBasalSpinbox(mRateSpinbox);
+        styleStandardSpinbox(mRateSpinbox, fontLg());
         lv_obj_add_event_cb(
             mRateSpinbox,
             [](lv_event_t *e) {
@@ -606,15 +469,9 @@ namespace hmi_ui
         lv_obj_set_pos(mFooterLabel, 8, 57);
         updateEditFooter();
 
-        const int32_t btnH = canDelete ? 22 : 28;
-        mPrimaryBtn = lv_button_create(mRoot);
-        styleActionButton(mPrimaryBtn, false);
-        lv_obj_set_size(mPrimaryBtn, 68, btnH);
-        lv_obj_set_pos(mPrimaryBtn, 208, canDelete ? 3 : 6);
-        lv_label_set_text(lv_label_create(mPrimaryBtn), "Done");
-        lv_obj_center(lv_obj_get_child(mPrimaryBtn, 0));
-        lv_obj_add_event_cb(
-            mPrimaryBtn,
+        const int32_t btnH = canDelete ? ACTION_BTN_COMPACT_HEIGHT : ACTION_BTN_HEIGHT;
+        mPrimaryBtn = createActionBtn(
+            mRoot, "Done", false, ACTION_COL_X, canDelete ? 3 : ACTION_TOP_Y, ACTION_BTN_WIDTH, btnH,
             [](lv_event_t *e) {
                 auto *self = static_cast<BasalEditorScreen *>(lv_event_get_user_data(e));
                 if (self != nullptr)
@@ -622,18 +479,12 @@ namespace hmi_ui
                     self->commitEditedSegment();
                 }
             },
-            LV_EVENT_CLICKED, this);
+            this);
 
         if (canDelete)
         {
-            mDeleteBtn = lv_button_create(mRoot);
-            styleActionButton(mDeleteBtn, true);
-            lv_obj_set_size(mDeleteBtn, 68, btnH);
-            lv_obj_set_pos(mDeleteBtn, 208, 27);
-            lv_label_set_text(lv_label_create(mDeleteBtn), "Delete");
-            lv_obj_center(lv_obj_get_child(mDeleteBtn, 0));
-            lv_obj_add_event_cb(
-                mDeleteBtn,
+            mDeleteBtn = createActionBtn(
+                mRoot, "Delete", true, ACTION_COL_X, 27, ACTION_BTN_WIDTH, btnH,
                 [](lv_event_t *e) {
                     auto *self = static_cast<BasalEditorScreen *>(lv_event_get_user_data(e));
                     if (self != nullptr)
@@ -648,17 +499,11 @@ namespace hmi_ui
                         self->rebuildView();
                     }
                 },
-                LV_EVENT_CLICKED, this);
+                this);
         }
 
-        mSecondaryBtn = lv_button_create(mRoot);
-        styleActionButton(mSecondaryBtn, false);
-        lv_obj_set_size(mSecondaryBtn, 68, btnH);
-        lv_obj_set_pos(mSecondaryBtn, 208, canDelete ? 51 : 42);
-        lv_label_set_text(lv_label_create(mSecondaryBtn), "Cancel");
-        lv_obj_center(lv_obj_get_child(mSecondaryBtn, 0));
-        lv_obj_add_event_cb(
-            mSecondaryBtn,
+        mSecondaryBtn = createActionBtn(
+            mRoot, "Cancel", false, ACTION_COL_X, canDelete ? 51 : ACTION_BOT_Y, ACTION_BTN_WIDTH, btnH,
             [](lv_event_t *e) {
                 auto *self = static_cast<BasalEditorScreen *>(lv_event_get_user_data(e));
                 if (self != nullptr)
@@ -667,7 +512,7 @@ namespace hmi_ui
                     self->rebuildView();
                 }
             },
-            LV_EVENT_CLICKED, this);
+            this);
 
         if (mHourRoller != nullptr)
         {
@@ -732,7 +577,7 @@ namespace hmi_ui
         }
         else
         {
-            snprintf(buf, sizeof(buf), "TDB: %.1f U", static_cast<double>(mDraft.totalDailyBasalUnits()));
+            snprintf(buf, sizeof(buf), "Daily: %.1f U", static_cast<double>(mDraft.totalDailyBasalUnits()));
             lv_obj_set_style_text_color(mFooterLabel, colorTextMuted(), LV_PART_MAIN);
         }
         lv_label_set_text(mFooterLabel, buf);
@@ -749,7 +594,7 @@ namespace hmi_ui
         lv_obj_set_pos(title, 8, 6);
 
         char tdbBuf[32];
-        snprintf(tdbBuf, sizeof(tdbBuf), "TDB: %.2f U/day", static_cast<double>(mDraft.totalDailyBasalUnits()));
+        snprintf(tdbBuf, sizeof(tdbBuf), "Daily: %.2f U/d", static_cast<double>(mDraft.totalDailyBasalUnits()));
         lv_obj_t *tdbLbl = lv_label_create(mRoot);
         lv_label_set_text(tdbLbl, tdbBuf);
         lv_obj_set_style_text_font(tdbLbl, fontMd(), LV_PART_MAIN);
@@ -772,14 +617,8 @@ namespace hmi_ui
         lv_obj_set_style_text_color(detail, valid ? colorTextMuted() : colorRed(), LV_PART_MAIN);
         lv_obj_set_pos(detail, 8, 54);
 
-        mPrimaryBtn = lv_button_create(mRoot);
-        styleActionButton(mPrimaryBtn, false);
-        lv_obj_set_size(mPrimaryBtn, 72, 28);
-        lv_obj_set_pos(mPrimaryBtn, 204, 6);
-        lv_label_set_text(lv_label_create(mPrimaryBtn), "Save");
-        lv_obj_center(lv_obj_get_child(mPrimaryBtn, 0));
-        lv_obj_add_event_cb(
-            mPrimaryBtn,
+        mPrimaryBtn = createActionBtn(
+            mRoot, "Save", false, ACTION_COL_X, ACTION_TOP_Y, ACTION_BTN_WIDTH, ACTION_BTN_HEIGHT,
             [](lv_event_t *e) {
                 auto *self = static_cast<BasalEditorScreen *>(lv_event_get_user_data(e));
                 if (self != nullptr && self->mDraft.isValid(self->maxRateUph()) && self->mCallbacks.onSave != nullptr)
@@ -787,16 +626,10 @@ namespace hmi_ui
                     self->mCallbacks.onSave(self->mCallbacks.userData, self->mDraft.profile());
                 }
             },
-            LV_EVENT_CLICKED, this);
+            this);
 
-        mSecondaryBtn = lv_button_create(mRoot);
-        styleActionButton(mSecondaryBtn, false);
-        lv_obj_set_size(mSecondaryBtn, 72, 28);
-        lv_obj_set_pos(mSecondaryBtn, 204, 42);
-        lv_label_set_text(lv_label_create(mSecondaryBtn), "Back");
-        lv_obj_center(lv_obj_get_child(mSecondaryBtn, 0));
-        lv_obj_add_event_cb(
-            mSecondaryBtn,
+        mSecondaryBtn = createActionBtn(
+            mRoot, "Back", false, ACTION_COL_X, ACTION_BOT_Y, ACTION_BTN_WIDTH, ACTION_BTN_HEIGHT,
             [](lv_event_t *e) {
                 auto *self = static_cast<BasalEditorScreen *>(lv_event_get_user_data(e));
                 if (self != nullptr)
@@ -805,7 +638,7 @@ namespace hmi_ui
                     self->rebuildView();
                 }
             },
-            LV_EVENT_CLICKED, this);
+            this);
 
         lv_group_focus_obj(valid ? mPrimaryBtn : mSecondaryBtn);
         lv_group_set_editing(lv_group_get_default(), false);

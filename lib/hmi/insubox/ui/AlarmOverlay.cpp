@@ -111,8 +111,8 @@ namespace hmi_ui
         styleActionButton(mActionBtn, content.severity == AlarmSeverity::CRITICAL);
         lv_obj_set_style_border_color(mActionBtn, accent, LV_STATE_FOCUSED);
         lv_obj_set_style_text_color(mActionBtn, accent, LV_STATE_FOCUSED);
-        lv_obj_set_size(mActionBtn, 58, hasSecondary ? 26 : 32);
-        lv_obj_set_pos(mActionBtn, 218, hasSecondary ? 8 : 22);
+        lv_obj_set_size(mActionBtn, ACTION_BTN_WIDTH, ACTION_BTN_HEIGHT);
+        lv_obj_set_pos(mActionBtn, ACTION_COL_X, hasSecondary ? ACTION_TOP_Y : ACTION_MID_Y);
 
         lv_obj_t *btnLabel = lv_label_create(mActionBtn);
         lv_label_set_text(btnLabel, (content.buttonText != nullptr) ? content.buttonText : "Ack");
@@ -141,8 +141,8 @@ namespace hmi_ui
         {
             mSecondaryBtn = lv_button_create(mRoot);
             styleActionButton(mSecondaryBtn, false);
-            lv_obj_set_size(mSecondaryBtn, 58, 26);
-            lv_obj_set_pos(mSecondaryBtn, 218, 42);
+            lv_obj_set_size(mSecondaryBtn, ACTION_BTN_WIDTH, ACTION_BTN_HEIGHT);
+            lv_obj_set_pos(mSecondaryBtn, ACTION_COL_X, ACTION_BOT_Y);
             lv_obj_t *secLabel = lv_label_create(mSecondaryBtn);
             lv_label_set_text(secLabel, content.secondaryButtonText);
             lv_obj_center(secLabel);

@@ -1,4 +1,5 @@
 #include "BolusScreen.h"
+#include "SettingsWidgets.h"
 #include "UiTheme.h"
 
 #include <algorithm>
@@ -69,20 +70,8 @@ namespace hmi_ui
         lv_spinbox_set_value(mSpinbox, 0);
         lv_obj_set_size(mSpinbox, 108, 34);
         lv_obj_set_pos(mSpinbox, 8, 20);
-        lv_obj_set_style_bg_color(mSpinbox, colorSurface(), LV_PART_MAIN);
-        lv_obj_set_style_bg_opa(mSpinbox, LV_OPA_COVER, LV_PART_MAIN);
-        lv_obj_set_style_border_width(mSpinbox, 2, LV_PART_MAIN);
-        lv_obj_set_style_border_color(mSpinbox, colorDivider(), LV_PART_MAIN);
-        lv_obj_set_style_border_color(mSpinbox, colorViolet(), LV_PART_MAIN | LV_STATE_FOCUSED);
-        lv_obj_set_style_border_color(mSpinbox, colorCyan(), LV_PART_MAIN | LV_STATE_EDITED);
-        lv_obj_set_style_radius(mSpinbox, 4, LV_PART_MAIN);
-        lv_obj_set_style_pad_ver(mSpinbox, 3, LV_PART_MAIN);
+        styleStandardSpinbox(mSpinbox, fontXl());
         lv_obj_set_style_pad_hor(mSpinbox, 8, LV_PART_MAIN);
-        lv_obj_set_style_text_font(mSpinbox, fontXl(), LV_PART_MAIN);
-        lv_obj_set_style_text_color(mSpinbox, colorTextPrimary(), LV_PART_MAIN);
-        lv_obj_set_style_bg_color(mSpinbox, colorViolet(), LV_PART_CURSOR);
-        lv_obj_set_style_bg_opa(mSpinbox, LV_OPA_COVER, LV_PART_CURSOR);
-        lv_obj_set_style_text_color(mSpinbox, colorBg(), LV_PART_CURSOR);
 
         lv_obj_t *unitLabel = lv_label_create(mRoot);
         lv_label_set_text(unitLabel, "U");
@@ -110,24 +99,8 @@ namespace hmi_ui
         updateLimitWarning();
 
         // Right-side action column
-        mNextBtn = lv_button_create(mRoot);
-        styleActionButton(mNextBtn, false);
-        lv_obj_set_size(mNextBtn, 68, 28);
-        lv_obj_set_pos(mNextBtn, 208, 6);
-        lv_obj_t *nextLabel = lv_label_create(mNextBtn);
-        lv_label_set_text(nextLabel, "Next");
-        lv_obj_center(nextLabel);
-
-        mCancelBtn = lv_button_create(mRoot);
-        styleActionButton(mCancelBtn, false);
-        lv_obj_set_size(mCancelBtn, 68, 28);
-        lv_obj_set_pos(mCancelBtn, 208, 42);
-        lv_obj_t *cancelLabel = lv_label_create(mCancelBtn);
-        lv_label_set_text(cancelLabel, "Cancel");
-        lv_obj_center(cancelLabel);
-
-        lv_obj_add_event_cb(
-            mNextBtn,
+        mNextBtn = createActionBtn(
+            mRoot, "Next", false, ACTION_COL_X, ACTION_TOP_Y, ACTION_BTN_WIDTH, ACTION_BTN_HEIGHT,
             [](lv_event_t *e) {
                 auto *self = static_cast<BolusScreen *>(lv_event_get_user_data(e));
                 if (self == nullptr)
@@ -149,10 +122,10 @@ namespace hmi_ui
                     self->mCallbacks.onNext(self->mCallbacks.userData, units);
                 }
             },
-            LV_EVENT_CLICKED, this);
+            this);
 
-        lv_obj_add_event_cb(
-            mCancelBtn,
+        mCancelBtn = createActionBtn(
+            mRoot, "Cancel", false, ACTION_COL_X, ACTION_BOT_Y, ACTION_BTN_WIDTH, ACTION_BTN_HEIGHT,
             [](lv_event_t *e) {
                 auto *self = static_cast<BolusScreen *>(lv_event_get_user_data(e));
                 if (self != nullptr && self->mCallbacks.onCancel != nullptr)
@@ -160,7 +133,7 @@ namespace hmi_ui
                     self->mCallbacks.onCancel(self->mCallbacks.userData);
                 }
             },
-            LV_EVENT_CLICKED, this);
+            this);
 
         lv_group_focus_obj(mSpinbox);
         lv_group_set_editing(lv_group_get_default(), true);

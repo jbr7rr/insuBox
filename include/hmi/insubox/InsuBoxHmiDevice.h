@@ -156,7 +156,7 @@ private:
     void showStopConfirmOverlay();
     lv_obj_t *createMenuPage(const char *title, lv_event_cb_t backCb);
     lv_obj_t *addMenuItem(lv_obj_t *list, const char *text, lv_event_cb_t clickCb, bool hasSubmenu = false,
-                          void *userData = nullptr);
+                          void *userData = nullptr, bool danger = false);
 
     void answerPairingRequest(bool accept);
     void dropPairingRequest(const bt_conn *conn);
