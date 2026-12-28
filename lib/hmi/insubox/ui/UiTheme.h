@@ -9,6 +9,15 @@ namespace hmi_ui
     constexpr int32_t DISPLAY_WIDTH = 284;
     constexpr int32_t DISPLAY_HEIGHT = 76;
 
+    constexpr int32_t ACTION_BTN_WIDTH = 64;
+    constexpr int32_t ACTION_BTN_HEIGHT = 24;
+    constexpr int32_t ACTION_BTN_COMPACT_HEIGHT = 22;
+    constexpr int32_t ACTION_BTN_INLINE_WIDTH = 44;
+    constexpr int32_t ACTION_COL_X = 212;
+    constexpr int32_t ACTION_TOP_Y = 10;
+    constexpr int32_t ACTION_BOT_Y = 42;
+    constexpr int32_t ACTION_MID_Y = 26;
+
     inline lv_color_t colorBg()
     {
         return lv_color_hex(0x000000);
@@ -128,22 +137,25 @@ namespace hmi_ui
 #endif
     }
 
+    /**
+     * @brief Style a compact header back button with Design K violet outline focus.
+     *
+     * @param btn Back button widget.
+     */
     inline void styleFlatMenuButton(lv_obj_t *btn)
     {
+        lv_obj_remove_style_all(btn);
+        lv_obj_set_style_radius(btn, 3, LV_PART_MAIN);
         lv_obj_set_style_bg_opa(btn, LV_OPA_TRANSP, LV_PART_MAIN);
-        lv_obj_set_style_shadow_opa(btn, LV_OPA_TRANSP, LV_PART_MAIN);
-        lv_obj_set_style_border_width(btn, 0, LV_PART_MAIN);
-        lv_obj_set_style_radius(btn, 4, LV_PART_MAIN);
-        lv_obj_set_style_text_color(btn, colorTextPrimary(), LV_PART_MAIN);
+        lv_obj_set_style_border_width(btn, 2, LV_PART_MAIN);
+        lv_obj_set_style_border_opa(btn, LV_OPA_TRANSP, LV_PART_MAIN);
+        lv_obj_set_style_text_font(btn, fontXs(), LV_PART_MAIN);
+        lv_obj_set_style_text_color(btn, colorTextMuted(), LV_PART_MAIN);
 
-        lv_obj_set_style_bg_opa(btn, LV_OPA_40, LV_PART_MAIN | LV_STATE_FOCUSED);
-        lv_obj_set_style_bg_color(btn, colorAccent(), LV_PART_MAIN | LV_STATE_FOCUSED);
-        lv_obj_set_style_outline_width(btn, 1, LV_PART_MAIN | LV_STATE_FOCUSED);
-        lv_obj_set_style_outline_color(btn, colorCyan(), LV_PART_MAIN | LV_STATE_FOCUSED);
-        lv_obj_set_style_outline_pad(btn, 0, LV_PART_MAIN | LV_STATE_FOCUSED);
-
-        lv_obj_set_style_bg_opa(btn, LV_OPA_70, LV_PART_MAIN | LV_STATE_PRESSED);
-        lv_obj_set_style_bg_color(btn, colorAccent(), LV_PART_MAIN | LV_STATE_PRESSED);
+        lv_obj_set_style_border_opa(btn, LV_OPA_COVER, LV_PART_MAIN | LV_STATE_FOCUSED);
+        lv_obj_set_style_border_color(btn, colorViolet(), LV_PART_MAIN | LV_STATE_FOCUSED);
+        lv_obj_set_style_text_color(btn, colorTextPrimary(), LV_PART_MAIN | LV_STATE_FOCUSED);
+        lv_obj_set_style_border_color(btn, colorTextPrimary(), LV_PART_MAIN | LV_STATE_PRESSED | LV_STATE_FOCUSED);
     }
 
     /**

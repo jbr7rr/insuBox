@@ -604,10 +604,10 @@ namespace hmi_ui
             lv_obj_set_style_text_color(mBadgeLabel, (fault || criticalAlarm) ? colorRed() : colorAmber(), 0);
             if (!paired)
             {
-                lv_label_set_text(mSubLabel, fault                ? "Menu > Alarms"
+                lv_label_set_text(mSubLabel, fault                ? "Menu > Alerts"
                                              : criticalAlarm      ? topAlarm->action
                                              : stopped            ? "Menu > Therapy"
-                                             : clock || noZone    ? "Menu > Alarms"
+                                             : clock || noZone    ? "Menu > Alerts"
                                              : usb                ? "Unplug USB-C"
                                              : state.hasPumpState ? "Menu > Reservoir"
                                                                   : "");

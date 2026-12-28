@@ -93,8 +93,8 @@ namespace hmi_ui
         styleActionButton(mHoldBtn, config.tone == HoldConfirmTone::DANGER);
         lv_obj_set_style_border_color(mHoldBtn, accent, LV_STATE_FOCUSED);
         lv_obj_set_style_text_color(mHoldBtn, accent, LV_STATE_FOCUSED);
-        lv_obj_set_size(mHoldBtn, 62, 24);
-        lv_obj_set_pos(mHoldBtn, 144, 45);
+        lv_obj_set_size(mHoldBtn, ACTION_BTN_WIDTH, ACTION_BTN_HEIGHT);
+        lv_obj_set_pos(mHoldBtn, 142, 45);
         lv_obj_t *holdLabel = lv_label_create(mHoldBtn);
         lv_label_set_text(holdLabel, "Hold");
         lv_obj_center(holdLabel);
@@ -102,8 +102,8 @@ namespace hmi_ui
         // Cancel button
         mCancelBtn = lv_button_create(mRoot);
         styleActionButton(mCancelBtn, false);
-        lv_obj_set_size(mCancelBtn, 64, 24);
-        lv_obj_set_pos(mCancelBtn, 212, 45);
+        lv_obj_set_size(mCancelBtn, ACTION_BTN_WIDTH, ACTION_BTN_HEIGHT);
+        lv_obj_set_pos(mCancelBtn, ACTION_COL_X, 45);
         lv_obj_t *cancelLabel = lv_label_create(mCancelBtn);
         lv_label_set_text(cancelLabel, "Cancel");
         lv_obj_center(cancelLabel);

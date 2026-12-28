@@ -87,6 +87,9 @@ private:
     bt_conn *mPairingConn{nullptr}; ///< Phone waiting for the passkey answer.
     bool mDisplayOn = true;
     bool mOnMainScreen = false;
+    bool mOnMenuScreen = false;
+    bool mMenuHasAlerts = false;
+    lv_obj_t *mMenuList{nullptr};
     HmiState mState{};
 
     ActiveOverlayKind mActiveOverlayKind{ActiveOverlayKind::NONE};
@@ -131,6 +134,8 @@ private:
     void showOcclusionClearConfirmScreen();
     void showHardwareClearConfirmScreen();
     void showMenu();
+    void populateMenuItems(lv_obj_t *list, bool hasAlerts);
+    bool hasMenuAlerts() const;
     void showTherapyMenu();
     void showTherapyConfirmScreen(bool stop);
     lv_obj_t *addTherapyStateItem(lv_obj_t *list);
@@ -160,7 +165,7 @@ private:
     void showStopConfirmOverlay();
     lv_obj_t *createMenuPage(const char *title, lv_event_cb_t backCb);
     lv_obj_t *addMenuItem(lv_obj_t *list, const char *text, lv_event_cb_t clickCb, bool hasSubmenu = false,
-                          void *userData = nullptr);
+                          void *userData = nullptr, bool danger = false);
 
     void answerPairingRequest(bool accept);
     void dropPairingRequest(const bt_conn *conn);

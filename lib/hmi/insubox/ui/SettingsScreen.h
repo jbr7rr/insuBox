@@ -13,6 +13,7 @@ namespace hmi_ui
     struct SettingsScreenCallbacks
     {
         void *userData{nullptr};
+        void (*onOpenPairPhone)(void *userData){nullptr};
         void (*onOpenTime)(void *userData){nullptr};
         void (*onEnterUpdateMode)(void *userData){nullptr};
         void (*onSetHmiChimesMuted)(void *userData, bool muted){nullptr};

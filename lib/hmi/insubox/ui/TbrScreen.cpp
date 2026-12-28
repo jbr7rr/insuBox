@@ -1,4 +1,5 @@
 #include "TbrScreen.h"
+#include "SettingsWidgets.h"
 #include "UiTheme.h"
 
 #include <algorithm>
@@ -9,40 +10,6 @@ namespace hmi_ui
 {
     namespace
     {
-        void styleRateSpinbox(lv_obj_t *spinbox)
-        {
-            lv_obj_set_style_bg_color(spinbox, colorSurface(), LV_PART_MAIN);
-            lv_obj_set_style_bg_opa(spinbox, LV_OPA_COVER, LV_PART_MAIN);
-            lv_obj_set_style_border_width(spinbox, 2, LV_PART_MAIN);
-            lv_obj_set_style_border_color(spinbox, colorDivider(), LV_PART_MAIN);
-            lv_obj_set_style_border_color(spinbox, colorViolet(), LV_PART_MAIN | LV_STATE_FOCUSED);
-            lv_obj_set_style_border_color(spinbox, colorCyan(), LV_PART_MAIN | LV_STATE_EDITED);
-            lv_obj_set_style_radius(spinbox, 4, LV_PART_MAIN);
-            lv_obj_set_style_pad_ver(spinbox, 3, LV_PART_MAIN);
-            lv_obj_set_style_pad_hor(spinbox, 6, LV_PART_MAIN);
-            lv_obj_set_style_text_font(spinbox, fontLg(), LV_PART_MAIN);
-            lv_obj_set_style_text_color(spinbox, colorTextPrimary(), LV_PART_MAIN);
-            lv_obj_set_style_bg_color(spinbox, colorViolet(), LV_PART_CURSOR);
-            lv_obj_set_style_bg_opa(spinbox, LV_OPA_COVER, LV_PART_CURSOR);
-            lv_obj_set_style_text_color(spinbox, colorBg(), LV_PART_CURSOR);
-        }
-
-        void styleCompactRoller(lv_obj_t *roller)
-        {
-            lv_obj_set_style_bg_color(roller, colorSurface(), LV_PART_MAIN);
-            lv_obj_set_style_bg_opa(roller, LV_OPA_COVER, LV_PART_MAIN);
-            lv_obj_set_style_border_width(roller, 2, LV_PART_MAIN);
-            lv_obj_set_style_border_color(roller, colorDivider(), LV_PART_MAIN);
-            lv_obj_set_style_border_color(roller, colorViolet(), LV_PART_MAIN | LV_STATE_FOCUSED);
-            lv_obj_set_style_border_color(roller, colorCyan(), LV_PART_MAIN | LV_STATE_EDITED);
-            lv_obj_set_style_radius(roller, 4, LV_PART_MAIN);
-            lv_obj_set_style_text_font(roller, fontSm(), LV_PART_MAIN);
-            lv_obj_set_style_text_color(roller, colorTextPrimary(), LV_PART_MAIN);
-            lv_obj_set_style_bg_opa(roller, LV_OPA_TRANSP, LV_PART_SELECTED);
-            lv_obj_set_style_text_color(roller, colorTextPrimary(), LV_PART_SELECTED);
-            lv_obj_set_style_text_color(roller, colorCyan(), LV_PART_SELECTED | LV_STATE_EDITED);
-        }
-
         uint16_t computeRemainingMinutes(const TempBasalRate &tbr, time_t now)
         {
             if (!tbr.active || now <= 0 || tbr.endTimestamp <= now)
@@ -233,29 +200,13 @@ namespace hmi_ui
 
     void TbrScreen::buildActiveView()
     {
-        lv_obj_t *backBtn = lv_button_create(mRoot);
-        styleFlatMenuButton(backBtn);
-        lv_obj_set_size(backBtn, 24, 18);
-        lv_obj_set_pos(backBtn, 4, 3);
-        lv_obj_t *backLbl = lv_label_create(backBtn);
-        lv_label_set_text(backLbl, LV_SYMBOL_LEFT);
-        lv_obj_center(backLbl);
-        lv_obj_add_event_cb(
-            backBtn,
-            [](lv_event_t *e) {
-                auto *self = static_cast<TbrScreen *>(lv_event_get_user_data(e));
-                if (self != nullptr && self->mCallbacks.onClose != nullptr)
-                {
-                    self->mCallbacks.onClose(self->mCallbacks.userData);
-                }
-            },
-            LV_EVENT_CLICKED, this);
-
-        lv_obj_t *title = lv_label_create(mRoot);
-        lv_label_set_text(title, "TEMP BASAL ACTIVE");
-        lv_obj_set_style_text_font(title, fontXs(), LV_PART_MAIN);
-        lv_obj_set_style_text_color(title, colorViolet(), LV_PART_MAIN);
-        lv_obj_set_pos(title, 34, 5);
+        createSettingsHeader(mRoot, this, "Temp Basal Active", [](lv_event_t *e) {
+            auto *self = static_cast<TbrScreen *>(lv_event_get_user_data(e));
+            if (self != nullptr && self->mCallbacks.onClose != nullptr)
+            {
+                self->mCallbacks.onClose(self->mCallbacks.userData);
+            }
+        });
 
         mActiveRateLabel = lv_label_create(mRoot);
         lv_obj_set_style_text_font(mActiveRateLabel, fontLg(), LV_PART_MAIN);
@@ -274,14 +225,8 @@ namespace hmi_ui
 
         updateActiveLabels();
 
-        mPrimaryBtn = lv_button_create(mRoot);
-        styleActionButton(mPrimaryBtn, true);
-        lv_obj_set_size(mPrimaryBtn, 78, 28);
-        lv_obj_set_pos(mPrimaryBtn, 200, 6);
-        lv_label_set_text(lv_label_create(mPrimaryBtn), "Cancel");
-        lv_obj_center(lv_obj_get_child(mPrimaryBtn, 0));
-        lv_obj_add_event_cb(
-            mPrimaryBtn,
+        mPrimaryBtn = createActionBtn(
+            mRoot, "Cancel", true, ACTION_COL_X, 22, ACTION_BTN_WIDTH, ACTION_BTN_HEIGHT,
             [](lv_event_t *e) {
                 auto *self = static_cast<TbrScreen *>(lv_event_get_user_data(e));
                 if (self != nullptr)
@@ -290,16 +235,10 @@ namespace hmi_ui
                     self->rebuildView();
                 }
             },
-            LV_EVENT_CLICKED, this);
+            this);
 
-        mSecondaryBtn = lv_button_create(mRoot);
-        styleActionButton(mSecondaryBtn, false);
-        lv_obj_set_size(mSecondaryBtn, 78, 28);
-        lv_obj_set_pos(mSecondaryBtn, 200, 42);
-        lv_label_set_text(lv_label_create(mSecondaryBtn), "Replace");
-        lv_obj_center(lv_obj_get_child(mSecondaryBtn, 0));
-        lv_obj_add_event_cb(
-            mSecondaryBtn,
+        mSecondaryBtn = createActionBtn(
+            mRoot, "Replace", false, ACTION_COL_X, 49, ACTION_BTN_WIDTH, ACTION_BTN_HEIGHT,
             [](lv_event_t *e) {
                 auto *self = static_cast<TbrScreen *>(lv_event_get_user_data(e));
                 if (self != nullptr)
@@ -309,7 +248,7 @@ namespace hmi_ui
                     self->rebuildView();
                 }
             },
-            LV_EVENT_CLICKED, this);
+            this);
 
         lv_group_focus_obj(mPrimaryBtn);
         lv_group_set_editing(lv_group_get_default(), false);
@@ -364,7 +303,7 @@ namespace hmi_ui
         lv_spinbox_set_value(mRateSpinbox, mDraftRateCentiUph);
         lv_obj_set_size(mRateSpinbox, 86, 32);
         lv_obj_set_pos(mRateSpinbox, 8, 20);
-        styleRateSpinbox(mRateSpinbox);
+        styleStandardSpinbox(mRateSpinbox, fontLg());
         lv_obj_add_event_cb(
             mRateSpinbox,
             [](lv_event_t *e) {
@@ -390,7 +329,7 @@ namespace hmi_ui
         lv_roller_set_selected(mDurationRoller, selIdx, LV_ANIM_OFF);
         lv_obj_set_size(mDurationRoller, 76, 32);
         lv_obj_set_pos(mDurationRoller, 124, 20);
-        styleCompactRoller(mDurationRoller);
+        styleStandardRoller(mDurationRoller);
         lv_obj_add_event_cb(
             mDurationRoller,
             [](lv_event_t *e) {
@@ -408,14 +347,8 @@ namespace hmi_ui
         lv_obj_set_pos(mFooterLabel, 8, 57);
         updateEditFooter();
 
-        mPrimaryBtn = lv_button_create(mRoot);
-        styleActionButton(mPrimaryBtn, false);
-        lv_obj_set_size(mPrimaryBtn, 68, 28);
-        lv_obj_set_pos(mPrimaryBtn, 208, 6);
-        lv_label_set_text(lv_label_create(mPrimaryBtn), "Next");
-        lv_obj_center(lv_obj_get_child(mPrimaryBtn, 0));
-        lv_obj_add_event_cb(
-            mPrimaryBtn,
+        mPrimaryBtn = createActionBtn(
+            mRoot, "Next", false, ACTION_COL_X, ACTION_TOP_Y, ACTION_BTN_WIDTH, ACTION_BTN_HEIGHT,
             [](lv_event_t *e) {
                 auto *self = static_cast<TbrScreen *>(lv_event_get_user_data(e));
                 if (self != nullptr)
@@ -424,16 +357,10 @@ namespace hmi_ui
                     self->rebuildView();
                 }
             },
-            LV_EVENT_CLICKED, this);
+            this);
 
-        mSecondaryBtn = lv_button_create(mRoot);
-        styleActionButton(mSecondaryBtn, false);
-        lv_obj_set_size(mSecondaryBtn, 68, 28);
-        lv_obj_set_pos(mSecondaryBtn, 208, 42);
-        lv_label_set_text(lv_label_create(mSecondaryBtn), "Cancel");
-        lv_obj_center(lv_obj_get_child(mSecondaryBtn, 0));
-        lv_obj_add_event_cb(
-            mSecondaryBtn,
+        mSecondaryBtn = createActionBtn(
+            mRoot, "Cancel", false, ACTION_COL_X, ACTION_BOT_Y, ACTION_BTN_WIDTH, ACTION_BTN_HEIGHT,
             [](lv_event_t *e) {
                 auto *self = static_cast<TbrScreen *>(lv_event_get_user_data(e));
                 if (self == nullptr)
@@ -450,7 +377,7 @@ namespace hmi_ui
                     self->mCallbacks.onClose(self->mCallbacks.userData);
                 }
             },
-            LV_EVENT_CLICKED, this);
+            this);
 
         lv_group_focus_obj(mRateSpinbox);
         if (!mPreserveModalFocus)
@@ -483,14 +410,8 @@ namespace hmi_ui
         lv_obj_set_style_text_color(hint, colorTextMuted(), LV_PART_MAIN);
         lv_obj_set_pos(hint, 8, 54);
 
-        mPrimaryBtn = lv_button_create(mRoot);
-        styleActionButton(mPrimaryBtn, false);
-        lv_obj_set_size(mPrimaryBtn, 72, 28);
-        lv_obj_set_pos(mPrimaryBtn, 204, 6);
-        lv_label_set_text(lv_label_create(mPrimaryBtn), "Start");
-        lv_obj_center(lv_obj_get_child(mPrimaryBtn, 0));
-        lv_obj_add_event_cb(
-            mPrimaryBtn,
+        mPrimaryBtn = createActionBtn(
+            mRoot, "Start", false, ACTION_COL_X, ACTION_TOP_Y, ACTION_BTN_WIDTH, ACTION_BTN_HEIGHT,
             [](lv_event_t *e) {
                 auto *self = static_cast<TbrScreen *>(lv_event_get_user_data(e));
                 if (self != nullptr && self->mCallbacks.onStartTbr != nullptr)
@@ -499,16 +420,10 @@ namespace hmi_ui
                                                 self->mDraftDurationMin);
                 }
             },
-            LV_EVENT_CLICKED, this);
+            this);
 
-        mSecondaryBtn = lv_button_create(mRoot);
-        styleActionButton(mSecondaryBtn, false);
-        lv_obj_set_size(mSecondaryBtn, 72, 28);
-        lv_obj_set_pos(mSecondaryBtn, 204, 42);
-        lv_label_set_text(lv_label_create(mSecondaryBtn), "Back");
-        lv_obj_center(lv_obj_get_child(mSecondaryBtn, 0));
-        lv_obj_add_event_cb(
-            mSecondaryBtn,
+        mSecondaryBtn = createActionBtn(
+            mRoot, "Back", false, ACTION_COL_X, ACTION_BOT_Y, ACTION_BTN_WIDTH, ACTION_BTN_HEIGHT,
             [](lv_event_t *e) {
                 auto *self = static_cast<TbrScreen *>(lv_event_get_user_data(e));
                 if (self != nullptr)
@@ -517,7 +432,7 @@ namespace hmi_ui
                     self->rebuildView();
                 }
             },
-            LV_EVENT_CLICKED, this);
+            this);
 
         lv_group_focus_obj(mPrimaryBtn);
         lv_group_set_editing(lv_group_get_default(), false);
@@ -548,14 +463,8 @@ namespace hmi_ui
         lv_obj_set_style_text_color(detail, colorTextMuted(), LV_PART_MAIN);
         lv_obj_set_pos(detail, 8, 54);
 
-        mPrimaryBtn = lv_button_create(mRoot);
-        styleActionButton(mPrimaryBtn, true);
-        lv_obj_set_size(mPrimaryBtn, 76, 28);
-        lv_obj_set_pos(mPrimaryBtn, 200, 6);
-        lv_label_set_text(lv_label_create(mPrimaryBtn), "Stop TBR");
-        lv_obj_center(lv_obj_get_child(mPrimaryBtn, 0));
-        lv_obj_add_event_cb(
-            mPrimaryBtn,
+        mPrimaryBtn = createActionBtn(
+            mRoot, "Stop", true, ACTION_COL_X, ACTION_TOP_Y, ACTION_BTN_WIDTH, ACTION_BTN_HEIGHT,
             [](lv_event_t *e) {
                 auto *self = static_cast<TbrScreen *>(lv_event_get_user_data(e));
                 if (self != nullptr && self->mCallbacks.onCancelTbr != nullptr)
@@ -563,16 +472,10 @@ namespace hmi_ui
                     self->mCallbacks.onCancelTbr(self->mCallbacks.userData);
                 }
             },
-            LV_EVENT_CLICKED, this);
+            this);
 
-        mSecondaryBtn = lv_button_create(mRoot);
-        styleActionButton(mSecondaryBtn, false);
-        lv_obj_set_size(mSecondaryBtn, 76, 28);
-        lv_obj_set_pos(mSecondaryBtn, 200, 42);
-        lv_label_set_text(lv_label_create(mSecondaryBtn), "Keep");
-        lv_obj_center(lv_obj_get_child(mSecondaryBtn, 0));
-        lv_obj_add_event_cb(
-            mSecondaryBtn,
+        mSecondaryBtn = createActionBtn(
+            mRoot, "Keep", false, ACTION_COL_X, ACTION_BOT_Y, ACTION_BTN_WIDTH, ACTION_BTN_HEIGHT,
             [](lv_event_t *e) {
                 auto *self = static_cast<TbrScreen *>(lv_event_get_user_data(e));
                 if (self != nullptr)
@@ -581,7 +484,7 @@ namespace hmi_ui
                     self->rebuildView();
                 }
             },
-            LV_EVENT_CLICKED, this);
+            this);
 
         lv_group_focus_obj(mPrimaryBtn);
         lv_group_set_editing(lv_group_get_default(), false);

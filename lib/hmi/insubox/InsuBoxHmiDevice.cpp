@@ -21,6 +21,7 @@
 #include "ui/PairPhoneScreen.h"
 #include "ui/SafetyLimitsScreen.h"
 #include "ui/SettingsScreen.h"
+#include "ui/SettingsWidgets.h"
 #include "ui/StatusScreen.h"
 #include "ui/TbrScreen.h"
 #include "ui/TimeScreen.h"
@@ -234,6 +235,15 @@ void InsuBoxHmiDevice::onStateUpdated(const HmiState &state)
     {
         mMainScreen.update(mState);
     }
+    else if (mOnMenuScreen && mMenuList != nullptr)
+    {
+        const bool hasAlerts = hasMenuAlerts();
+        if (hasAlerts != mMenuHasAlerts)
+        {
+            mMenuHasAlerts = hasAlerts;
+            populateMenuItems(mMenuList, hasAlerts);
+        }
+    }
     else if (mTbrScreen.isCreated() && mTbrScreen.viewMode() == hmi_ui::TbrScreen::ViewMode::ACTIVE)
     {
         struct timespec currentTime{};
@@ -299,6 +309,9 @@ void InsuBoxHmiDevice::clearActiveScreen()
     mSettingsScreen.reset();
     mTimeScreen.reset();
     mOnMainScreen = false;
+    mOnMenuScreen = false;
+    mMenuHasAlerts = false;
+    mMenuList = nullptr;
     lv_obj_clean(lv_screen_active());
 }
 
@@ -594,57 +607,17 @@ lv_obj_t *InsuBoxHmiDevice::createMenuPage(const char *title, lv_event_cb_t back
 
     clearActiveScreen();
 
-    lv_obj_t *root = lv_obj_create(lv_screen_active());
-    lv_obj_set_size(root, lv_pct(100), lv_pct(100));
-    lv_obj_set_style_bg_color(root, hmi_ui::colorBg(), LV_PART_MAIN);
-    lv_obj_set_style_border_width(root, 0, LV_PART_MAIN);
-    lv_obj_set_style_radius(root, 0, LV_PART_MAIN);
-    lv_obj_set_style_pad_all(root, 2, LV_PART_MAIN);
-    lv_obj_set_style_pad_gap(root, 2, LV_PART_MAIN);
-    lv_obj_set_flex_flow(root, LV_FLEX_FLOW_COLUMN);
-    lv_obj_set_scrollable(root, false);
-
-    lv_obj_t *header = lv_obj_create(root);
-    lv_obj_set_size(header, lv_pct(100), LV_SIZE_CONTENT);
-    lv_obj_set_style_bg_opa(header, LV_OPA_TRANSP, LV_PART_MAIN);
-    lv_obj_set_style_border_width(header, 1, LV_PART_MAIN);
-    lv_obj_set_style_border_side(header, LV_BORDER_SIDE_BOTTOM, LV_PART_MAIN);
-    lv_obj_set_style_border_color(header, hmi_ui::colorDivider(), LV_PART_MAIN);
-    lv_obj_set_style_radius(header, 0, LV_PART_MAIN);
-    lv_obj_set_style_pad_hor(header, 4, LV_PART_MAIN);
-    lv_obj_set_style_pad_ver(header, 2, LV_PART_MAIN);
-    lv_obj_set_style_pad_gap(header, 6, LV_PART_MAIN);
-    lv_obj_set_flex_flow(header, LV_FLEX_FLOW_ROW);
-    lv_obj_set_flex_align(header, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-    lv_obj_set_scrollable(header, false);
-
-    lv_obj_t *backBtn = lv_button_create(header);
-    hmi_ui::styleFlatMenuButton(backBtn);
-    lv_obj_set_style_pad_hor(backBtn, 6, LV_PART_MAIN);
-    lv_obj_set_style_pad_ver(backBtn, 1, LV_PART_MAIN);
-    lv_label_set_text(lv_label_create(backBtn), LV_SYMBOL_LEFT);
-    lv_obj_add_event_cb(backBtn, backCb, LV_EVENT_CLICKED, this);
-
-    lv_obj_t *titleLabel = lv_label_create(header);
-    lv_label_set_text(titleLabel, title);
-    lv_obj_set_style_text_color(titleLabel, hmi_ui::colorViolet(), LV_PART_MAIN);
-
-    lv_obj_t *list = lv_obj_create(root);
-    lv_obj_set_width(list, lv_pct(100));
-    lv_obj_set_flex_grow(list, 1);
-    lv_obj_set_style_bg_opa(list, LV_OPA_TRANSP, LV_PART_MAIN);
-    lv_obj_set_style_border_width(list, 0, LV_PART_MAIN);
-    lv_obj_set_style_pad_all(list, 0, LV_PART_MAIN);
-    lv_obj_set_style_pad_gap(list, 3, LV_PART_MAIN);
-    lv_obj_set_flex_flow(list, LV_FLEX_FLOW_COLUMN);
-    lv_obj_set_scroll_dir(list, LV_DIR_VER);
+    lv_obj_t *root = hmi_ui::createPageRoot(lv_screen_active());
+    lv_obj_t *counter = nullptr;
+    hmi_ui::createSettingsHeader(root, this, title, backCb, nullptr, &counter);
+    lv_obj_t *list = hmi_ui::createScrollList(root, counter);
 
     lv_group_set_editing(lv_group_get_default(), false);
     return list;
 }
 
 lv_obj_t *InsuBoxHmiDevice::addMenuItem(lv_obj_t *list, const char *text, lv_event_cb_t clickCb, bool hasSubmenu,
-                                        void *userData)
+                                        void *userData, bool danger)
 {
     if (list == nullptr || text == nullptr || clickCb == nullptr)
     {
@@ -652,35 +625,39 @@ lv_obj_t *InsuBoxHmiDevice::addMenuItem(lv_obj_t *list, const char *text, lv_eve
         return nullptr;
     }
 
-    lv_obj_t *item = lv_button_create(list);
-    hmi_ui::styleFlatMenuButton(item);
-    lv_obj_set_size(item, lv_pct(100), LV_SIZE_CONTENT);
-    lv_obj_set_flex_flow(item, LV_FLEX_FLOW_ROW);
-    lv_obj_set_flex_align(item, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-    lv_obj_set_style_pad_hor(item, 8, LV_PART_MAIN);
-    lv_obj_set_style_pad_ver(item, 4, LV_PART_MAIN);
-    lv_obj_set_scroll_on_focus(item, true);
-    lv_label_set_text(lv_label_create(item), text);
-    if (hasSubmenu)
-    {
-        lv_label_set_text(lv_label_create(item), LV_SYMBOL_RIGHT);
-    }
-    lv_obj_add_event_cb(item, clickCb, LV_EVENT_CLICKED, (userData != nullptr) ? userData : this);
-    return item;
+    return hmi_ui::addSettingsRow(list, (userData != nullptr) ? userData : this, text,
+                                  hasSubmenu ? LV_SYMBOL_RIGHT : nullptr, clickCb, nullptr, false, danger);
 }
 
-void InsuBoxHmiDevice::showMenu()
+bool InsuBoxHmiDevice::hasMenuAlerts() const
 {
-    lv_obj_t *list = createMenuPage("Menu", [](lv_event_t *e) {
-        auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
-        if (device != nullptr)
-        {
-            device->showMainScreen();
-        }
-    });
+    return (mState.activeAnnunciationCount > 0U) ||
+           (mState.hasPumpState &&
+            (mState.pump.clockJumpLatched || mState.pump.faultLockout || !mState.pump.timeZone.isValid()));
+}
+
+void InsuBoxHmiDevice::populateMenuItems(lv_obj_t *list, bool hasAlerts)
+{
     if (list == nullptr)
     {
         return;
+    }
+
+    lv_obj_clean(list);
+
+    lv_obj_t *alarmsItem = nullptr;
+    if (hasAlerts)
+    {
+        alarmsItem = addMenuItem(
+            list, "Alerts & Recovery (!)",
+            [](lv_event_t *e) {
+                auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
+                if (device != nullptr)
+                {
+                    device->showAlarmsRecoveryMenu();
+                }
+            },
+            true, nullptr, true);
     }
 
     lv_obj_t *therapyItem = addMenuItem(
@@ -695,7 +672,7 @@ void InsuBoxHmiDevice::showMenu()
         true);
 
     addMenuItem(
-        list, "Reservoir change",
+        list, "Reservoir",
         [](lv_event_t *e) {
             auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
             if (device != nullptr)
@@ -705,23 +682,8 @@ void InsuBoxHmiDevice::showMenu()
         },
         true);
 
-    const bool hasAlerts = (mState.activeAnnunciationCount > 0U) ||
-                           (mState.hasPumpState && (mState.pump.clockJumpLatched || mState.pump.faultLockout ||
-                                                    !mState.pump.timeZone.isValid()));
-    const char *alarmsLabel = hasAlerts ? "Alarms & Recovery (!)" : "Alarms & Recovery";
-    lv_obj_t *alarmsItem = addMenuItem(
-        list, alarmsLabel,
-        [](lv_event_t *e) {
-            auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
-            if (device != nullptr)
-            {
-                device->showAlarmsRecoveryMenu();
-            }
-        },
-        true);
-
     addMenuItem(
-        list, "Status / History",
+        list, "Status",
         [](lv_event_t *e) {
             auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
             if (device != nullptr)
@@ -742,25 +704,32 @@ void InsuBoxHmiDevice::showMenu()
         },
         true);
 
-    addMenuItem(
-        list, "Pair phone",
-        [](lv_event_t *e) {
-            auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
-            if (device != nullptr)
-            {
-                device->showPairPhoneScreen();
-            }
-        },
-        true);
+    lv_obj_t *focusItem = (hasAlerts && alarmsItem != nullptr) ? alarmsItem : therapyItem;
+    if (focusItem != nullptr)
+    {
+        lv_group_focus_obj(focusItem);
+        hmi_ui::updateListCounterForRow(focusItem);
+    }
+}
 
-    if (hasAlerts && alarmsItem != nullptr)
+void InsuBoxHmiDevice::showMenu()
+{
+    lv_obj_t *list = createMenuPage("Menu", [](lv_event_t *e) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
+        if (device != nullptr)
+        {
+            device->showMainScreen();
+        }
+    });
+    if (list == nullptr)
     {
-        lv_group_focus_obj(alarmsItem);
+        return;
     }
-    else if (therapyItem != nullptr)
-    {
-        lv_group_focus_obj(therapyItem);
-    }
+
+    mOnMenuScreen = true;
+    mMenuList = list;
+    mMenuHasAlerts = hasMenuAlerts();
+    populateMenuItems(list, mMenuHasAlerts);
 }
 
 void InsuBoxHmiDevice::showTherapyMenu()
@@ -782,7 +751,7 @@ void InsuBoxHmiDevice::showTherapyMenu()
 
     const bool tbrActive = mState.hasPumpState && mState.pump.activeTbr.active;
     lv_obj_t *tbrItem = addMenuItem(
-        list, tbrActive ? "Temp Basal (ACTIVE)" : "Temp Basal (TBR)",
+        list, tbrActive ? "Temp Basal (Active)" : "Temp Basal",
         [](lv_event_t *e) {
             auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
             if (device != nullptr)
@@ -823,6 +792,7 @@ void InsuBoxHmiDevice::showTherapyMenu()
     if (firstItem != nullptr)
     {
         lv_group_focus_obj(firstItem);
+        hmi_ui::updateListCounterForRow(firstItem);
     }
 }
 
@@ -837,7 +807,7 @@ lv_obj_t *InsuBoxHmiDevice::addTherapyStateItem(lv_obj_t *list)
                 device->showTherapyConfirmScreen(!device->mState.pump.therapyStopped);
             }
         },
-        true);
+        true, nullptr, !mState.pump.therapyStopped);
 }
 
 void InsuBoxHmiDevice::showTherapyConfirmScreen(bool stop)
@@ -1067,6 +1037,13 @@ void InsuBoxHmiDevice::showSettingsScreen()
 
     hmi_ui::SettingsScreenCallbacks callbacks{};
     callbacks.userData = this;
+    callbacks.onOpenPairPhone = [](void *userData) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
+        {
+            device->showPairPhoneScreen();
+        }
+    };
     callbacks.onOpenTime = [](void *userData) {
         auto *device = static_cast<InsuBoxHmiDevice *>(userData);
         if (device != nullptr)
@@ -1176,7 +1153,7 @@ void InsuBoxHmiDevice::openTimeScreen(uint8_t firstView, void (*onClose)(void *u
 
 void InsuBoxHmiDevice::showReservoirChangeMenu()
 {
-    lv_obj_t *list = createMenuPage("Reservoir change", [](lv_event_t *e) {
+    lv_obj_t *list = createMenuPage("Reservoir", [](lv_event_t *e) {
         auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
         if (device != nullptr)
         {
@@ -1188,7 +1165,7 @@ void InsuBoxHmiDevice::showReservoirChangeMenu()
         return;
     }
 
-    lv_obj_t *retractItem = addMenuItem(list, "Retract plunger", [](lv_event_t *e) {
+    lv_obj_t *retractItem = addMenuItem(list, "Retract Plunger", [](lv_event_t *e) {
         LOG_DBG("Retract plunger requested from HMI");
         auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
         if (device != nullptr)
@@ -1199,7 +1176,7 @@ void InsuBoxHmiDevice::showReservoirChangeMenu()
     });
 
     addMenuItem(
-        list, "Prime pump",
+        list, "Prime Pump",
         [](lv_event_t *e) {
             auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
             if (device != nullptr)
@@ -1212,12 +1189,13 @@ void InsuBoxHmiDevice::showReservoirChangeMenu()
     if (retractItem != nullptr)
     {
         lv_group_focus_obj(retractItem);
+        hmi_ui::updateListCounterForRow(retractItem);
     }
 }
 
 void InsuBoxHmiDevice::showAlarmsRecoveryMenu()
 {
-    lv_obj_t *list = createMenuPage("Alarms & Recovery", [](lv_event_t *e) {
+    lv_obj_t *list = createMenuPage("Alerts & Recovery", [](lv_event_t *e) {
         auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
         if (device != nullptr)
         {
@@ -1365,6 +1343,7 @@ void InsuBoxHmiDevice::showAlarmsRecoveryMenu()
     if (firstItem != nullptr)
     {
         lv_group_focus_obj(firstItem);
+        hmi_ui::updateListCounterForRow(firstItem);
     }
 }
 
@@ -1378,7 +1357,7 @@ void InsuBoxHmiDevice::showPairPhoneScreen()
         auto *device = static_cast<InsuBoxHmiDevice *>(userData);
         if (device != nullptr)
         {
-            device->showMenu();
+            device->showSettingsScreen();
         }
     };
     callbacks.onPasskeyAnswer = [](void *userData, bool accept) {

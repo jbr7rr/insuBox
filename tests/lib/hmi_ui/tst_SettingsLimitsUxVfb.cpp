@@ -261,6 +261,7 @@ TEST(SettingsLimitsUxVfbTest, SettingsMenuClickThrough)
 
     struct Ctx
     {
+        int openPairPhoneCount{0};
         int openTimeCount{0};
         int dfuCount{0};
         int chimeCount{0};
@@ -271,6 +272,7 @@ TEST(SettingsLimitsUxVfbTest, SettingsMenuClickThrough)
 
     hmi_ui::SettingsScreenCallbacks cb{};
     cb.userData = &ctx;
+    cb.onOpenPairPhone = [](void *u) { ++static_cast<Ctx *>(u)->openPairPhoneCount; };
     cb.onOpenTime = [](void *u) { ++static_cast<Ctx *>(u)->openTimeCount; };
     cb.onEnterUpdateMode = [](void *u) { ++static_cast<Ctx *>(u)->dfuCount; };
     cb.onSetHmiChimesMuted = [](void *u, bool m) {
@@ -288,12 +290,14 @@ TEST(SettingsLimitsUxVfbTest, SettingsMenuClickThrough)
     hmi_ui::SettingsScreen screen{};
     screen.create(lv_screen_active(), st, cb);
 
-    // Act 1 — open the time page (focused by default)
+    // Act 1 — open Phone Pairing (focused by default), then Time & Time Zone (1x DOWN)
+    input.clickEnter();
+    EXPECT_EQ(ctx.openPairPhoneCount, 1);
+    input.pressDown();
     input.clickEnter();
     EXPECT_EQ(ctx.openTimeCount, 1);
 
-    // Act 2 — navigate to HMI Chimes (2x DOWN from Time & Time Zone) and toggle mute
-    input.pressDown();
+    // Act 2 — navigate to Sounds (1x DOWN from Time & Time Zone) and toggle mute
     input.pressDown();
     input.clickEnter();
     EXPECT_EQ(ctx.chimeCount, 1);
@@ -309,8 +313,8 @@ TEST(SettingsLimitsUxVfbTest, SettingsMenuClickThrough)
     EXPECT_EQ(ctx.lastTimeout, 60U);
     ASSERT_EQ(screen.viewMode(), hmi_ui::SettingsScreen::ViewMode::MENU);
 
-    // Act 4 — navigate to USB Update Mode (1x DOWN from Time & Time Zone), click Enter DFU
-    input.pressDown();
+    // Act 4 — navigate to Software Update (4x DOWN from Phone Pairing), click Start
+    input.pressDown(4);
     input.clickEnter();
     ASSERT_EQ(screen.viewMode(), hmi_ui::SettingsScreen::ViewMode::USB_DFU_CONFIRM);
     input.clickEnter();
@@ -349,11 +353,11 @@ TEST(SettingsLimitsUxVfbTest, SettingsMenuClickThrough)
     overlay.close();
     screen.reset();
 
-    // Act 6 — when updateModeSupported is false, USB Update Mode shows "Not supported" and does not dispatch DFU
+    // Act 6 — when updateModeSupported is false, Software Update shows "Not supported" and does not dispatch DFU
     HmiState noDfu = makePr4State();
     noDfu.updateModeSupported = false;
     screen.create(lv_screen_active(), noDfu, cb);
-    input.pressDown();
+    input.pressDown(4);
     input.clickEnter();
     ASSERT_EQ(screen.viewMode(), hmi_ui::SettingsScreen::ViewMode::USB_DFU_CONFIRM);
     input.clickEnter(); // Back button is focused; must return to MENU without calling onEnterUpdateMode
@@ -488,6 +492,22 @@ TEST(SettingsLimitsUxVfbTest, RenderPr4ContactSheetFrames)
         screen.reset();
     }
 
+    // 4b. Lower Limits Click-to-Confirm
+    {
+        ensureLvglInitialized();
+        input.init(lv_group_get_default());
+        hmi_ui::SafetyLimitsScreen screen{};
+        screen.create(lv_screen_active(), st, {});
+        input.clickEnter(); // Profile -> EDIT_PATIENT_TYPE (focused on Adult)
+        input.pressUp();    // Child
+        input.clickEnter(); // Back to OVERVIEW (focused on Save Limits)
+        input.clickEnter(); // CONFIRM_SAVE
+        renderPr4ScreenToPpm("04b_limits_confirm_lower");
+        EXPECT_GT(countNonBlackPr4Pixels(), 500U);
+        screen.reset();
+        input.cleanup();
+    }
+
     // 5. Status / History Screen
     {
         ensureLvglInitialized();
@@ -551,13 +571,13 @@ TEST(SettingsLimitsUxVfbTest, RenderPr4ContactSheetFrames)
         }
     }
 
-    // 8. USB Update Mode — Confirm
+    // 8. Software Update — Confirm
     {
         ensureLvglInitialized();
         input.init(lv_group_get_default());
         hmi_ui::SettingsScreen screen{};
         screen.create(lv_screen_active(), st, {});
-        input.pressDown();
+        input.pressDown(4);
         input.clickEnter(); // USB_DFU_CONFIRM
         renderPr4ScreenToPpm("08_settings_usb_dfu_confirm");
         EXPECT_GT(countNonBlackPr4Pixels(), 500U);
@@ -565,7 +585,7 @@ TEST(SettingsLimitsUxVfbTest, RenderPr4ContactSheetFrames)
         input.cleanup();
     }
 
-    // 9. USB Update Mode — Ready
+    // 9. Software Update — Ready
     {
         ensureLvglInitialized();
         input.init(lv_group_get_default());
@@ -574,9 +594,9 @@ TEST(SettingsLimitsUxVfbTest, RenderPr4ContactSheetFrames)
         dfuReady.pump.deliveryReady = false;
         hmi_ui::SettingsScreen screen{};
         screen.create(lv_screen_active(), dfuReady, {});
-        input.pressDown();
+        input.pressDown(4);
         input.clickEnter(); // USB_DFU_CONFIRM
-        input.clickEnter(); // Enter DFU -> USB_DFU_STATUS
+        input.clickEnter(); // Start -> USB_DFU_STATUS
         dfuReady.updateModeActive = true;
         dfuReady.updateModeRejected = false;
         dfuReady.updateModeSequence = 1U;
@@ -587,7 +607,7 @@ TEST(SettingsLimitsUxVfbTest, RenderPr4ContactSheetFrames)
         input.cleanup();
     }
 
-    // 10. USB Update Mode — Rejected
+    // 10. Software Update — Rejected
     {
         ensureLvglInitialized();
         input.init(lv_group_get_default());
@@ -596,9 +616,9 @@ TEST(SettingsLimitsUxVfbTest, RenderPr4ContactSheetFrames)
         dfuRej.pump.deliveryReady = true;
         hmi_ui::SettingsScreen screen{};
         screen.create(lv_screen_active(), dfuRej, {});
-        input.pressDown();
+        input.pressDown(4);
         input.clickEnter(); // USB_DFU_CONFIRM
-        input.clickEnter(); // Enter DFU -> USB_DFU_STATUS
+        input.clickEnter(); // Start -> USB_DFU_STATUS
         dfuRej.updateModeActive = false;
         dfuRej.updateModeRejected = true;
         dfuRej.updateModeSequence = 1U;
@@ -609,7 +629,7 @@ TEST(SettingsLimitsUxVfbTest, RenderPr4ContactSheetFrames)
         input.cleanup();
     }
 
-    // 11. USB Update Mode — Stop Failed ({active=true, rejected=true})
+    // 11. Software Update — Stop Failed ({active=true, rejected=true})
     {
         ensureLvglInitialized();
         input.init(lv_group_get_default());
@@ -618,9 +638,9 @@ TEST(SettingsLimitsUxVfbTest, RenderPr4ContactSheetFrames)
         dfuStopFail.pump.deliveryReady = false;
         hmi_ui::SettingsScreen screen{};
         screen.create(lv_screen_active(), dfuStopFail, {});
-        input.pressDown();
+        input.pressDown(4);
         input.clickEnter(); // USB_DFU_CONFIRM
-        input.clickEnter(); // Enter DFU -> USB_DFU_STATUS
+        input.clickEnter(); // Start -> USB_DFU_STATUS
         dfuStopFail.updateModeActive = true;
         dfuStopFail.updateModeRejected = true;
         dfuStopFail.updateModeSequence = 1U;
