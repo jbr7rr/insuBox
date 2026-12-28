@@ -778,7 +778,7 @@ TEST(SafetyUxVfbTest, renderPr2ContactSheetScreens)
     {
         resetScreen();
         hmi_ui::AlarmOverlay overlay{};
-        hmi_ui::AlarmOverlayContent c{AlarmSeverity::WARNING, "Check Clock", "Menu > Alarms", nullptr, "Ack"};
+        hmi_ui::AlarmOverlayContent c{AlarmSeverity::WARNING, "Check Clock", "Menu > Alerts", nullptr, "Ack"};
         overlay.show(lv_screen_active(), nullptr, c, {});
         renderCurrentScreenToPpm("08_alarm_warning");
         EXPECT_GT(countNonBlackSafetyPixels(), 500U);

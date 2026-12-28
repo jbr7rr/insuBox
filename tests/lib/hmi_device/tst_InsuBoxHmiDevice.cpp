@@ -15,6 +15,8 @@ namespace
     public:
         int stops{0};
         int refused{0};
+        int clockJumpAcks{0};
+        int alarmAcks{0};
 
         void stopBolusRequest() override
         {
@@ -39,11 +41,17 @@ namespace
         void setConfirmPhoneTimeZoneRequest(bool) override {}
         void setHmiChimesMuted(bool) override {}
         void setDisplayTimeoutSec(uint16_t) override {}
-        void clockJumpAcknowledgeRequest() override {}
+        void clockJumpAcknowledgeRequest() override
+        {
+            ++clockJumpAcks;
+        }
         void storageFaultResetRequest() override {}
         void clearOcclusionFaultRequest() override {}
         void clearHardwareFaultRequest() override {}
-        void acknowledgeAlarm(AnnunciationType) override {}
+        void acknowledgeAlarm(AnnunciationType) override
+        {
+            ++alarmAcks;
+        }
         void playChime(AudioTone) override {}
     };
 
@@ -94,6 +102,8 @@ namespace
         {
             sCallback.stops = 0;
             sCallback.refused = 0;
+            sCallback.clockJumpAcks = 0;
+            sCallback.alarmAcks = 0;
             mState.hasPumpState = true;
             mState.hasTherapySnapshot = true;
             mState.pump.timeZone.source = TimeZoneSource::OTHER;
@@ -240,4 +250,36 @@ TEST_F(InsuBoxHmiDeviceTest, phoneZoneQuestion_Should_ShowTheLatestZone)
     EXPECT_EQ(sCallback.refused, 1);
     mState.pump.waitingPhoneZone.reset();
     update();
+}
+
+TEST_F(InsuBoxHmiDeviceTest, menu_Should_ShowRecoveryImmediately_When_ClockJumpArrivesWhileMenuIsOpen)
+{
+    // Arrange — open Menu with a valid time zone and no active alerts (MainScreen focuses Menu when unprimed)
+    mState.pump.primed = false;
+    update();
+    press(INPUT_KEY_ENTER);
+    ASSERT_TRUE(shows("Therapy"));
+    ASSERT_FALSE(shows("Alerts & Recovery"));
+
+    // Act 1 — latch a clock jump and raise DATE_TIME_ISSUE while Menu is already open
+    mState.pump.clockJumpLatched = true;
+    mState.updateAnnunciation(AnnunciationType::DATE_TIME_ISSUE, false);
+    update();
+
+    // Assert 1 — Check Clock overlay is on top and directs to Menu > Alerts
+    ASSERT_TRUE(shows("Check Clock"));
+    EXPECT_TRUE(shows("Menu > Alerts"));
+
+    // Act 2 — acknowledge Check Clock; recovery row must immediately be visible and focused in Menu
+    press(INPUT_KEY_ENTER);
+    EXPECT_EQ(sCallback.alarmAcks, 1);
+    ASSERT_TRUE(shows("Alerts & Recovery (!)"));
+
+    // Act 3 — open Alerts & Recovery and select Acknowledge Clock Jump without leaving Menu
+    press(INPUT_KEY_ENTER);
+    ASSERT_TRUE(shows("Acknowledge Clock Jump"));
+    press(INPUT_KEY_ENTER);
+
+    // Assert 3 — clock jump recovery request was dispatched
+    EXPECT_EQ(sCallback.clockJumpAcks, 1);
 }

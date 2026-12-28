@@ -235,6 +235,15 @@ void InsuBoxHmiDevice::onStateUpdated(const HmiState &state)
     {
         mMainScreen.update(mState);
     }
+    else if (mOnMenuScreen && mMenuList != nullptr)
+    {
+        const bool hasAlerts = hasMenuAlerts();
+        if (hasAlerts != mMenuHasAlerts)
+        {
+            mMenuHasAlerts = hasAlerts;
+            populateMenuItems(mMenuList, hasAlerts);
+        }
+    }
     else if (mTbrScreen.isCreated() && mTbrScreen.viewMode() == hmi_ui::TbrScreen::ViewMode::ACTIVE)
     {
         struct timespec currentTime{};
@@ -300,6 +309,9 @@ void InsuBoxHmiDevice::clearActiveScreen()
     mSettingsScreen.reset();
     mTimeScreen.reset();
     mOnMainScreen = false;
+    mOnMenuScreen = false;
+    mMenuHasAlerts = false;
+    mMenuList = nullptr;
     lv_obj_clean(lv_screen_active());
 }
 
@@ -617,23 +629,22 @@ lv_obj_t *InsuBoxHmiDevice::addMenuItem(lv_obj_t *list, const char *text, lv_eve
                                   hasSubmenu ? LV_SYMBOL_RIGHT : nullptr, clickCb, nullptr, false, danger);
 }
 
-void InsuBoxHmiDevice::showMenu()
+bool InsuBoxHmiDevice::hasMenuAlerts() const
 {
-    lv_obj_t *list = createMenuPage("Menu", [](lv_event_t *e) {
-        auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
-        if (device != nullptr)
-        {
-            device->showMainScreen();
-        }
-    });
+    return (mState.activeAnnunciationCount > 0U) ||
+           (mState.hasPumpState &&
+            (mState.pump.clockJumpLatched || mState.pump.faultLockout || !mState.pump.timeZone.isValid()));
+}
+
+void InsuBoxHmiDevice::populateMenuItems(lv_obj_t *list, bool hasAlerts)
+{
     if (list == nullptr)
     {
         return;
     }
 
-    const bool hasAlerts = (mState.activeAnnunciationCount > 0U) ||
-                           (mState.hasPumpState && (mState.pump.clockJumpLatched || mState.pump.faultLockout ||
-                                                    !mState.pump.timeZone.isValid()));
+    lv_obj_clean(list);
+
     lv_obj_t *alarmsItem = nullptr;
     if (hasAlerts)
     {
@@ -699,6 +710,26 @@ void InsuBoxHmiDevice::showMenu()
         lv_group_focus_obj(focusItem);
         hmi_ui::updateListCounterForRow(focusItem);
     }
+}
+
+void InsuBoxHmiDevice::showMenu()
+{
+    lv_obj_t *list = createMenuPage("Menu", [](lv_event_t *e) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
+        if (device != nullptr)
+        {
+            device->showMainScreen();
+        }
+    });
+    if (list == nullptr)
+    {
+        return;
+    }
+
+    mOnMenuScreen = true;
+    mMenuList = list;
+    mMenuHasAlerts = hasMenuAlerts();
+    populateMenuItems(list, mMenuHasAlerts);
 }
 
 void InsuBoxHmiDevice::showTherapyMenu()
