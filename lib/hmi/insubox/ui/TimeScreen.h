@@ -6,7 +6,7 @@
 #include <hmi/HmiState.h>
 #include <lvgl.h>
 #include <optional>
-#include <pump/TimeZonePlaces.h>
+#include <utils/TimeZonePlaces.h>
 
 namespace hmi_ui
 {

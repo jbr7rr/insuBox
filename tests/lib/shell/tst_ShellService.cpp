@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
-#include <pump/TimeZonePlaces.h>
 #include <shell/ShellService.h>
+#include <utils/TimeZonePlaces.h>
 #include <zephyr/shell/shell_dummy.h>
 
 #include <cstring>

@@ -8,9 +8,7 @@ project(tst)
 set(SOURCES
     src/main.cpp
     tst_ShellService.cpp
-    ../../../lib/pump/LocalTime.cpp
     ../../../lib/pump/TimeZoneManager.cpp
-    ../../../lib/pump/TimeZonePlaces.cpp
 )
 
 target_sources(app PRIVATE ${SOURCES})
