@@ -501,6 +501,7 @@ private:
     uint16_t mActiveLogPageCount{0U};
     size_t mPhysicalLogCount{0U};
     uint32_t mNextSequence{1U};
+    bool mLogLoadIncomplete{false};
 
     // Member scratch buffer keeps all NVS serialization off thread stacks (ESP32-S3 safe)
     alignas(8) mutable uint8_t mScratch[SCRATCH_BUFFER_BYTES]{};

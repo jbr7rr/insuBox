@@ -309,6 +309,7 @@ void DeliveryLedger::loadLogPages()
     mActiveLogPageCount = 0U;
     mPhysicalLogCount = 0U;
     mNextSequence = 1U;
+    mLogLoadIncomplete = false;
 
     uint32_t maxLastSeq = 0U;
     bool foundAny = false;
@@ -326,8 +327,9 @@ void DeliveryLedger::loadLogPages()
         }
         if (rc != 0)
         {
-            // Transient storage read error: skip page on this boot without deleting intact flash data
+            // Transient storage read error: preserve intact flash data and defer appends until rescan succeeds
             LOG_WRN("Transient read error on log page %s (rc=%d); preserving page", key, rc);
+            mLogLoadIncomplete = true;
             continue;
         }
 
@@ -921,6 +923,15 @@ int DeliveryLedger::appendLog(LedgerEventType type, float units, uint16_t code, 
     {
         LOG_ERR("Invalid log entry timestamp");
         return -EINVAL;
+    }
+    if (mLogLoadIncomplete)
+    {
+        loadLogPages();
+        if (mLogLoadIncomplete)
+        {
+            LOG_ERR("Refusing log append while unreadable log page makes newest sequence uncertain");
+            return -EIO;
+        }
     }
 
     if (mActiveLogPageCount >= LOG_PAGE_ENTRIES)

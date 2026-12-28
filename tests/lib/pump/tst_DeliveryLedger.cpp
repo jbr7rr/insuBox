@@ -872,6 +872,40 @@ TEST(DeliveryLedgerTest, MissingMiddlePagePreservesSurvivingHistoryAndTransientR
     ASSERT_EQ(recovered.init(), 0);
     EXPECT_EQ(recovered.getLogCount(), 64U);
     EXPECT_EQ(recovered.getOldestLogSequence(), 1U);
+
+    // Arrange — 48 events across lg00 (1..32) + lg01 (33..48), transient read error on newest page lg01 at init
+    InMemoryStorage storage2;
+    {
+        DeliveryLedger setup(storage2);
+        ASSERT_EQ(setup.init(), 0);
+        for (size_t i = 0U; i < 48U; ++i)
+        {
+            ASSERT_EQ(setup.appendLog(LedgerEventType::ALARM, 0.0f, static_cast<uint16_t>(i + 1U),
+                                      1700000000 + static_cast<time_t>(i * 60U)),
+                      0);
+        }
+    }
+
+    storage2.setFailReadKey("lg01");
+    DeliveryLedger postBoot(storage2);
+    ASSERT_EQ(postBoot.init(), 0);
+    // While lg01 is still unreadable, append must fail closed instead of overwriting lg01 with seq 33
+    EXPECT_EQ(postBoot.appendLog(LedgerEventType::REFERENCE_TIME, 0.0f, 0U, 1700010000), -EIO);
+
+    // Clear transient error, append before reboot -> rescans lg01, preserves all 48 entries, assigns seq 49
+    storage2.setFailReadKey("");
+    ASSERT_EQ(postBoot.appendLog(LedgerEventType::REFERENCE_TIME, 0.0f, 0U, 1700010000), 0);
+    EXPECT_EQ(postBoot.getLogCount(), 49U);
+    EXPECT_EQ(postBoot.getNextLogSequence(), 50U);
+
+    DeliveryLedger afterReboot(storage2);
+    ASSERT_EQ(afterReboot.init(), 0);
+    EXPECT_EQ(afterReboot.getLogCount(), 49U);
+    EXPECT_FALSE(afterReboot.hasLogGaps());
+    LedgerLogEntry last{};
+    ASSERT_TRUE(afterReboot.getLogEntry(48U, last));
+    EXPECT_EQ(last.sequence, 49U);
+    EXPECT_EQ(last.type, LedgerEventType::REFERENCE_TIME);
 }
 
 TEST(DeliveryLedgerTest, RebootReconciliationAcrossUtcMidnightRollsOverDay1BeforeAccumulatingDay2)
