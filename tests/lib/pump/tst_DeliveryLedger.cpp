@@ -662,3 +662,34 @@ TEST(DeliveryLedgerTest, StorageFaultResetPreservesHealthyPersistedFaultsAndRese
     ASSERT_EQ(corruptFaults.resetCorruptedState(1700006000), 0);
     EXPECT_EQ(corruptFaults.getLatchedFaults(), FaultLockoutFlags::NONE);
 }
+
+TEST(DeliveryLedgerTest, PatientTypePersistsAcrossRebootAndRejectsTierOverflow)
+{
+    // Arrange
+    InMemoryStorage storage;
+    {
+        DeliveryLedger ledger(storage);
+        ASSERT_EQ(ledger.init(), 0);
+        EXPECT_EQ(ledger.getSafetyLimits().patientType, PatientType::ADULT);
+
+        SafetyLimits childOver = SafetyLimits::defaultsFor(PatientType::CHILD);
+        childOver.maxSingleBolusUnits = 6.0f;
+        EXPECT_EQ(ledger.saveSafetyLimits(childOver), -EINVAL);
+
+        SafetyLimits ir = SafetyLimits::defaultsFor(PatientType::INSULIN_RESISTANT);
+        ir.maxSingleBolusUnits = 40.0f;
+        ir.maxBasalRateUph = 18.0f;
+        ir.maxHourlyDeliveryUnits = 58.0f;
+        ASSERT_EQ(ledger.saveSafetyLimits(ir), 0);
+    }
+
+    // Act — reload after reboot
+    DeliveryLedger rebooted(storage);
+    ASSERT_EQ(rebooted.init(), 0);
+
+    // Assert
+    EXPECT_EQ(rebooted.getSafetyLimits().patientType, PatientType::INSULIN_RESISTANT);
+    EXPECT_FLOAT_EQ(rebooted.getSafetyLimits().maxSingleBolusUnits, 40.0f);
+    EXPECT_FLOAT_EQ(rebooted.getSafetyLimits().maxBasalRateUph, 18.0f);
+    EXPECT_FLOAT_EQ(rebooted.getSafetyLimits().maxHourlyDeliveryUnits, 58.0f);
+}

@@ -21,6 +21,9 @@ namespace
             lv_display_t *disp = lv_display_create(W, H);
             lv_display_set_color_format(disp, LV_COLOR_FORMAT_RGB565);
             lv_display_set_buffers(disp, drawBuf.data(), nullptr, sizeof(drawBuf), LV_DISPLAY_RENDER_MODE_PARTIAL);
+            // Without this, LVGL waits forever for the first redraw to finish.
+            lv_display_set_flush_cb(disp,
+                                    [](lv_display_t *d, const lv_area_t *, uint8_t *) { lv_display_flush_ready(d); });
             lv_group_set_default(lv_group_create());
         }
         lv_obj_clean(lv_screen_active());

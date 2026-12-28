@@ -59,10 +59,24 @@ struct SafetyDecision
     std::optional<AnnunciationType> annunciation{std::nullopt};
 };
 
+enum class PatientType : uint8_t
+{
+    CHILD = 0U,            ///< Pediatric safety ceilings (5 U bolus, 2 U/h basal, 7 U/h hourly)
+    ADULT = 1U,            ///< Standard adult safety ceilings (17 U bolus, 10 U/h basal, 27 U/h hourly)
+    INSULIN_RESISTANT = 2U ///< High-dose / pregnancy ceilings (60 U bolus, 25 U/h basal, 85 U/h hourly)
+};
+
+struct PatientTypeCeilings
+{
+    float maxSingleBolusUnits{0.0f};
+    float maxBasalRateUph{0.0f};
+    float maxHourlyDeliveryUnits{0.0f};
+};
+
 struct SafetyLimits
 {
     // Compile-time hard clinical ceilings (max of AAPS insulin-resistant/pregnant ceilings;
-    // cannot be exceeded by runtime config; per-patient-type profiles tracked in a follow-up issue)
+    // cannot be exceeded by runtime config)
     static constexpr float HARD_MAX_SINGLE_BOLUS_U = 60.0f;
     static constexpr float HARD_MAX_BASAL_RATE_UPH = 25.0f;
     static constexpr float HARD_MAX_HOURLY_DELIVERY_U = 85.0f;
@@ -70,6 +84,7 @@ struct SafetyLimits
     static constexpr int64_t MIN_CLOCK_JUMP_SEC = 60;
     static constexpr int64_t MAX_CLOCK_JUMP_SEC = 3600;
 
+    PatientType patientType{PatientType::ADULT};
     float maxSingleBolusUnits{15.0f};
     float maxBasalRateUph{5.0f};
     float maxHourlyDeliveryUnits{20.0f};
@@ -77,23 +92,116 @@ struct SafetyLimits
     int64_t maxClockJumpSec{600};
 
     /**
-     * @brief Validate that all runtime safety limits are finite and within compile-time hard ceilings.
+     * @brief Check whether a `PatientType` enum value is one of the defined clinical tiers.
+     *
+     * @param type Patient type enum value to validate.
+     * @return True if @p type is `CHILD`, `ADULT`, or `INSULIN_RESISTANT`.
+     */
+    static constexpr bool isValidPatientType(PatientType type)
+    {
+        return type == PatientType::CHILD || type == PatientType::ADULT || type == PatientType::INSULIN_RESISTANT;
+    }
+
+    /**
+     * @brief Return the hard clinical ceiling values for a given `PatientType`.
+     *
+     * @param type Patient type tier.
+     * @return Per-tier hard ceiling limits (defaults to `CHILD` if an invalid value is passed).
+     */
+    static constexpr PatientTypeCeilings ceilingsFor(PatientType type)
+    {
+        switch (type)
+        {
+        case PatientType::CHILD:
+            return PatientTypeCeilings{5.0f, 2.0f, 7.0f};
+        case PatientType::ADULT:
+            return PatientTypeCeilings{17.0f, 10.0f, 27.0f};
+        case PatientType::INSULIN_RESISTANT:
+            return PatientTypeCeilings{HARD_MAX_SINGLE_BOLUS_U, HARD_MAX_BASAL_RATE_UPH, HARD_MAX_HOURLY_DELIVERY_U};
+        default:
+            return PatientTypeCeilings{5.0f, 2.0f, 7.0f};
+        }
+    }
+
+    /**
+     * @brief Return conservative default `SafetyLimits` for a given `PatientType`.
+     *
+     * @param type Patient type tier.
+     * @return Default `SafetyLimits` within the tier's hard ceilings.
+     */
+    static constexpr SafetyLimits defaultsFor(PatientType type)
+    {
+        SafetyLimits limits{};
+        switch (type)
+        {
+        case PatientType::CHILD:
+            limits.patientType = PatientType::CHILD;
+            limits.maxSingleBolusUnits = 3.0f;
+            limits.maxBasalRateUph = 1.5f;
+            limits.maxHourlyDeliveryUnits = 5.0f;
+            return limits;
+        case PatientType::ADULT:
+            limits.patientType = PatientType::ADULT;
+            limits.maxSingleBolusUnits = 15.0f;
+            limits.maxBasalRateUph = 5.0f;
+            limits.maxHourlyDeliveryUnits = 20.0f;
+            return limits;
+        case PatientType::INSULIN_RESISTANT:
+            limits.patientType = PatientType::INSULIN_RESISTANT;
+            limits.maxSingleBolusUnits = 25.0f;
+            limits.maxBasalRateUph = 12.0f;
+            limits.maxHourlyDeliveryUnits = 37.0f;
+            return limits;
+        default:
+            limits.patientType = PatientType::CHILD;
+            limits.maxSingleBolusUnits = 3.0f;
+            limits.maxBasalRateUph = 1.5f;
+            limits.maxHourlyDeliveryUnits = 5.0f;
+            return limits;
+        }
+    }
+
+    /**
+     * @brief Check whether applying this configuration raises any insulin limit or patient tier above @p previous.
+     *
+     * @param previous Currently active `SafetyLimits`.
+     * @return True if patient tier or any insulin delivery cap increases, requiring hold-to-confirm.
+     */
+    bool raisesRiskComparedTo(const SafetyLimits &previous) const
+    {
+        constexpr float EPS = 0.001f;
+        if (static_cast<uint8_t>(patientType) > static_cast<uint8_t>(previous.patientType))
+        {
+            return true;
+        }
+        return (maxSingleBolusUnits > previous.maxSingleBolusUnits + EPS) ||
+               (maxBasalRateUph > previous.maxBasalRateUph + EPS) ||
+               (maxHourlyDeliveryUnits > previous.maxHourlyDeliveryUnits + EPS);
+    }
+
+    /**
+     * @brief Validate that all runtime safety limits are finite and within the selected tier's hard ceilings.
      *
      * @return True if all fields are within valid bounds, false otherwise.
      */
     bool isValid() const
     {
-        if (!std::isfinite(maxSingleBolusUnits) || maxSingleBolusUnits <= 0.0f ||
-            maxSingleBolusUnits > HARD_MAX_SINGLE_BOLUS_U)
+        if (!isValidPatientType(patientType))
         {
             return false;
         }
-        if (!std::isfinite(maxBasalRateUph) || maxBasalRateUph <= 0.0f || maxBasalRateUph > HARD_MAX_BASAL_RATE_UPH)
+        const PatientTypeCeilings ceilings = ceilingsFor(patientType);
+        if (!std::isfinite(maxSingleBolusUnits) || maxSingleBolusUnits <= 0.0f ||
+            maxSingleBolusUnits > ceilings.maxSingleBolusUnits)
+        {
+            return false;
+        }
+        if (!std::isfinite(maxBasalRateUph) || maxBasalRateUph <= 0.0f || maxBasalRateUph > ceilings.maxBasalRateUph)
         {
             return false;
         }
         if (!std::isfinite(maxHourlyDeliveryUnits) || maxHourlyDeliveryUnits <= 0.0f ||
-            maxHourlyDeliveryUnits > HARD_MAX_HOURLY_DELIVERY_U)
+            maxHourlyDeliveryUnits > ceilings.maxHourlyDeliveryUnits)
         {
             return false;
         }

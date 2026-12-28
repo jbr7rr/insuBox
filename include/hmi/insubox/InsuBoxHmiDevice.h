@@ -17,6 +17,9 @@ namespace hmi_ui
     class BolusScreen;
     class HoldConfirmScreen;
     class MainScreen;
+    class SafetyLimitsScreen;
+    class SettingsScreen;
+    class StatusScreen;
     class TbrScreen;
     class PairPhoneScreen;
 }
@@ -65,7 +68,8 @@ private:
         PRIME,
         STORAGE_RESET,
         OCCLUSION_CLEAR,
-        HARDWARE_CLEAR
+        HARDWARE_CLEAR,
+        SAFETY_LIMITS
     };
 
     struct DisplayUpdateTask
@@ -93,6 +97,8 @@ private:
     uint32_t mLastHandledRejectionSeq{0U};
     uint32_t mLastHandledCanceledBolusSeq{0U};
     float mPendingBolusUnits{0.0f};
+    SafetyLimits mPendingSafetyLimits{};
+    SafetyLimits mPendingSafetyLimitsBaseline{};
     std::array<AnnunciationType, HmiState::MAX_ACTIVE_ANNUNCIATIONS> mMenuAlarmTypes{};
 
     IHmiCallback &mHmiCallback;
@@ -103,6 +109,9 @@ private:
     hmi_ui::AlarmOverlay &mAlarmOverlay;
     hmi_ui::TbrScreen &mTbrScreen;
     hmi_ui::BasalEditorScreen &mBasalEditorScreen;
+    hmi_ui::SafetyLimitsScreen &mSafetyLimitsScreen;
+    hmi_ui::StatusScreen &mStatusScreen;
+    hmi_ui::SettingsScreen &mSettingsScreen;
     hmi_ui::PairPhoneScreen &mPairPhoneScreen;
 
     const struct device *mDisplayDevice;
@@ -122,6 +131,10 @@ private:
     void showTherapyMenu();
     void showTbrScreen();
     void showBasalEditorScreen();
+    void showSafetyLimitsScreen();
+    void showSafetyLimitsHoldConfirmScreen(const SafetyLimits &limits);
+    void showStatusScreen();
+    void showSettingsScreen();
     void showReservoirChangeMenu();
     void showAlarmsRecoveryMenu();
     void showPairPhoneScreen();
@@ -150,6 +163,9 @@ private:
     static hmi_ui::TbrScreen &createTbrScreenInstance();
     static hmi_ui::BasalEditorScreen &createBasalEditorScreenInstance();
     static hmi_ui::PairPhoneScreen &createPairPhoneScreenInstance();
+    static hmi_ui::SafetyLimitsScreen &createSafetyLimitsScreenInstance();
+    static hmi_ui::StatusScreen &createStatusScreenInstance();
+    static hmi_ui::SettingsScreen &createSettingsScreenInstance();
 };
 
 #endif // CONFIG_IB_HMI_INSUBOX

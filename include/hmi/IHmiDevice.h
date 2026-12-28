@@ -74,6 +74,39 @@ public:
     virtual void basalProfileUpdateRequest(const BasalProfile &profile) = 0;
 
     /**
+     * @brief Request updating persisted patient-type and therapy safety limits.
+     *
+     * @param limits Validated safety limits configuration to persist and enforce.
+     */
+    virtual void safetyLimitsUpdateRequest(const SafetyLimits &limits) = 0;
+
+    /**
+     * @brief Request entering USB-C firmware update mode after explicit HMI confirmation.
+     */
+    virtual void enterUpdateModeRequest() = 0;
+
+    /**
+     * @brief Manually set the pump wall clock (UTC seconds) as a fallback after battery replacement.
+     *
+     * @param unixTimestamp Target UTC Unix timestamp in seconds.
+     */
+    virtual void setDateTimeRequest(time_t unixTimestamp) = 0;
+
+    /**
+     * @brief Mute or unmute non-critical HMI chimes (Class C critical alarms always sound).
+     *
+     * @param muted True to mute non-critical HMI chimes, false to enable them.
+     */
+    virtual void setHmiChimesMuted(bool muted) = 0;
+
+    /**
+     * @brief Update the display inactivity sleep timeout in seconds.
+     *
+     * @param timeoutSec Desired timeout in seconds (clamped to valid bounds).
+     */
+    virtual void setDisplayTimeoutSec(uint16_t timeoutSec) = 0;
+
+    /**
      * @brief Acknowledge a latched clock jump after reviewing pump time.
      */
     virtual void clockJumpAcknowledgeRequest() = 0;
