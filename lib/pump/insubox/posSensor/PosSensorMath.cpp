@@ -164,9 +164,9 @@ namespace PosSensorMath
             return b;
         }
 
-        bool isRailedAxis(uint16_t val)
+        bool isRailedAxisGauss(float axisGauss)
         {
-            return (val == 0U || val == SCALED_MAX);
+            return !std::isfinite(axisGauss) || (std::fabs(axisGauss) >= MAX_CALIBRATION_AXIS_GAUSS);
         }
 
         bool checkSensorSignals(const PosSensorReading *lut, size_t size, uint8_t expectedSensorCount,
@@ -190,12 +190,12 @@ namespace PosSensorMath
                 {
                     const uint16_t rawX = lut[i].sensors[s].x;
                     const uint16_t rawZ = lut[i].sensors[s].z;
-                    if (isRailedAxis(rawX) || isRailedAxis(rawZ))
+                    const float bx = (static_cast<float>(rawX) - SCALED_ZERO) / GAUSS_SCALE;
+                    const float bz = (static_cast<float>(rawZ) - SCALED_ZERO) / GAUSS_SCALE;
+                    if (isRailedAxisGauss(bx) || isRailedAxisGauss(bz))
                     {
                         ++railedCount;
                     }
-                    const float bx = (static_cast<float>(rawX) - SCALED_ZERO) / GAUSS_SCALE;
-                    const float bz = (static_cast<float>(rawZ) - SCALED_ZERO) / GAUSS_SCALE;
                     const float mag = std::sqrt(bx * bx + bz * bz);
                     if (mag > maxMag)
                     {
@@ -280,6 +280,8 @@ namespace PosSensorMath
             float prevStep = 0.0f;
             float currStep = 0.0f;
             FeatureVector prevFeat = toFeatureVector(lut[0]);
+            std::array<float, PosSensorReading::MAX_SENSORS * 2> prevDelta = {};
+            const size_t dims = static_cast<size_t>(lut[0].sensorCount) * 2U;
 
             for (size_t i = 0U; i + 1U < size; ++i)
             {
@@ -292,6 +294,24 @@ namespace PosSensorMath
                     result.failingPositionIndex = static_cast<uint16_t>(i);
                     return false;
                 }
+
+                std::array<float, PosSensorReading::MAX_SENSORS * 2> currDelta = {};
+                float dotPrevCurr = 0.0f;
+                for (size_t d = 0U; d < dims; ++d)
+                {
+                    currDelta[d] = nextFeat.values[d] - prevFeat.values[d];
+                    if (i > 0U)
+                    {
+                        dotPrevCurr += prevDelta[d] * currDelta[d];
+                    }
+                }
+                if (i > 0U && (!std::isfinite(dotPrevCurr) || dotPrevCurr <= 0.0f))
+                {
+                    result.reason = CalibrationFailReason::NON_MONOTONIC_STROKE;
+                    result.failingPositionIndex = static_cast<uint16_t>(i);
+                    return false;
+                }
+                prevDelta = currDelta;
 
                 if (i >= 2U)
                 {
@@ -329,19 +349,31 @@ namespace PosSensorMath
                 }
             }
 
-            float prevInterpPos = -1.0f;
-            for (size_t i = 0U; i < size; ++i)
+            // Midpoint interpolation validates continuity & non-folding independently of exact LUT samples
+            float prevMidPos = -1.0f;
+            for (size_t i = 0U; i + 1U < size; ++i)
             {
-                const auto interp = interpolateLUTPosition(lut, size, lut[i]);
-                if (!interp.has_value() ||
-                    std::fabs(*interp - static_cast<float>(i)) > MAX_CALIBRATION_SELF_INTERP_ERR_U ||
-                    *interp < prevInterpPos - 0.5f)
+                PosSensorReading mid{};
+                mid.sensorCount = lut[i].sensorCount;
+                for (uint8_t s = 0U; s < mid.sensorCount; ++s)
+                {
+                    mid.sensors[s].x = static_cast<uint16_t>(
+                        (static_cast<uint32_t>(lut[i].sensors[s].x) + static_cast<uint32_t>(lut[i + 1U].sensors[s].x)) /
+                        2U);
+                    mid.sensors[s].z = static_cast<uint16_t>(
+                        (static_cast<uint32_t>(lut[i].sensors[s].z) + static_cast<uint32_t>(lut[i + 1U].sensors[s].z)) /
+                        2U);
+                }
+                const auto interp = interpolateLUTPosition(lut, size, mid);
+                const float expectedPos = static_cast<float>(i) + 0.5f;
+                if (!interp.has_value() || std::fabs(*interp - expectedPos) > MAX_CALIBRATION_SELF_INTERP_ERR_U ||
+                    *interp < prevMidPos - 0.5f)
                 {
                     result.reason = CalibrationFailReason::NON_MONOTONIC_STROKE;
                     result.failingPositionIndex = static_cast<uint16_t>(i);
                     return false;
                 }
-                prevInterpPos = *interp;
+                prevMidPos = *interp;
             }
 
             return true;

@@ -489,6 +489,11 @@ bool PumpService::beginDeliveryLocked(DeliveryKind kind, float units, time_t now
         decision = SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE};
         return false;
     }
+    if (kind == DeliveryKind::BOLUS)
+    {
+        const uint16_t bolusIdCode = static_cast<uint16_t>(mLedger.getInFlightDelivery().deliveryId & 0xFFFFU);
+        (void)mLedger.appendLog(LedgerEventType::BOLUS_PROGRAMMED, units, bolusIdCode, now);
+    }
     if (mStopGeneration.load(std::memory_order_acquire) != stopGeneration)
     {
         (void)mLedger.commitDelivery(0.0f, startReservoir, true, now);
@@ -499,11 +504,6 @@ bool PumpService::beginDeliveryLocked(DeliveryKind kind, float units, time_t now
         (kind == DeliveryKind::BOLUS) ? PumpActiveMode::DELIVERING_BOLUS : PumpActiveMode::DELIVERING_BASAL;
     mSafetySupervisor.setActiveMode(mode);
     mDeliveryOrPrimeActive.store(true, std::memory_order_release);
-    if (kind == DeliveryKind::BOLUS)
-    {
-        const uint16_t bolusIdCode = static_cast<uint16_t>(mLedger.getInFlightDelivery().deliveryId & 0xFFFFU);
-        (void)mLedger.appendLog(LedgerEventType::BOLUS_PROGRAMMED, units, bolusIdCode, now);
-    }
     return true;
 }
 

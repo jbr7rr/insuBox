@@ -638,3 +638,60 @@ TEST(PosSensorMathTest, ValidateCalibrationLutRejectsStalledStrokeAndExcessiveSt
     EXPECT_EQ(jitterRes.reason, CalibrationFailReason::EXCESSIVE_STEP_JITTER);
     EXPECT_GT(jitterRes.p95StepJitterPct, MAX_CALIBRATION_P95_JITTER_PCT);
 }
+
+TEST(PosSensorMathTest, ValidateCalibrationLutRejectsReversedMidStrokeOnRawAndSmoothedTables)
+{
+    // Arrange — reverse indices 70..100 inclusive in a valid 3-sensor dipole sweep
+    auto foldedLut = makeSyntheticThreeSensorDipoleLut();
+    std::reverse(foldedLut.begin() + 70, foldedLut.begin() + 101);
+
+    // Act
+    const auto rawRes = validateCalibrationLUT(foldedLut.data(), foldedLut.size(), 3U);
+    ASSERT_TRUE(smoothLUT(foldedLut.data(), foldedLut.size()));
+    const auto smoothedRes = validateCalibrationLUT(foldedLut.data(), foldedLut.size(), 3U);
+
+    // Assert
+    EXPECT_FALSE(rawRes.passed);
+    EXPECT_EQ(rawRes.reason, CalibrationFailReason::NON_MONOTONIC_STROKE);
+    EXPECT_FALSE(smoothedRes.passed);
+    EXPECT_EQ(smoothedRes.reason, CalibrationFailReason::NON_MONOTONIC_STROKE);
+}
+
+TEST(PosSensorMathTest, ValidateCalibrationLutRejectsTmag5273HardwareRailSaturationBothPolarities)
+{
+    // Arrange & Act — positive TMAG5273 x2 rail (+1330 G => 33300) for 175/301 samples
+    auto posSatLut = makeSyntheticThreeSensorDipoleLut();
+    for (size_t i = 0U; i < 175U; ++i)
+    {
+        posSatLut[i].sensors[2].x = 33300U;
+    }
+    const auto posRawRes = validateCalibrationLUT(posSatLut.data(), posSatLut.size(), 3U);
+    ASSERT_TRUE(smoothLUT(posSatLut.data(), posSatLut.size()));
+    const auto posSmoothRes = validateCalibrationLUT(posSatLut.data(), posSatLut.size(), 3U);
+
+    // Assert
+    EXPECT_FALSE(posRawRes.passed);
+    EXPECT_EQ(posRawRes.reason, CalibrationFailReason::SATURATED_SENSOR);
+    EXPECT_EQ(posRawRes.failingSensorIndex, 2U);
+    EXPECT_FALSE(posSmoothRes.passed);
+    EXPECT_EQ(posSmoothRes.reason, CalibrationFailReason::SATURATED_SENSOR);
+    EXPECT_EQ(posSmoothRes.failingSensorIndex, 2U);
+
+    // Arrange & Act — negative TMAG5273 x2 rail (-1330 G => 6700) for 175/301 samples
+    auto negSatLut = makeSyntheticThreeSensorDipoleLut();
+    for (size_t i = 0U; i < 175U; ++i)
+    {
+        negSatLut[i].sensors[2].z = 6700U;
+    }
+    const auto negRawRes = validateCalibrationLUT(negSatLut.data(), negSatLut.size(), 3U);
+    ASSERT_TRUE(smoothLUT(negSatLut.data(), negSatLut.size()));
+    const auto negSmoothRes = validateCalibrationLUT(negSatLut.data(), negSatLut.size(), 3U);
+
+    // Assert
+    EXPECT_FALSE(negRawRes.passed);
+    EXPECT_EQ(negRawRes.reason, CalibrationFailReason::SATURATED_SENSOR);
+    EXPECT_EQ(negRawRes.failingSensorIndex, 2U);
+    EXPECT_FALSE(negSmoothRes.passed);
+    EXPECT_EQ(negSmoothRes.reason, CalibrationFailReason::SATURATED_SENSOR);
+    EXPECT_EQ(negSmoothRes.failingSensorIndex, 2U);
+}

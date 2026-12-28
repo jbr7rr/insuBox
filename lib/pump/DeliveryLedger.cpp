@@ -324,13 +324,19 @@ void DeliveryLedger::loadLogPages()
         {
             continue;
         }
+        if (rc != 0)
+        {
+            // Transient storage read error: skip page on this boot without deleting intact flash data
+            LOG_WRN("Transient read error on log page %s (rc=%d); preserving page", key, rc);
+            continue;
+        }
 
         const LogPageBlob &page = pageBlob->payload;
-        if (rc != 0 || pageLen != sizeof(VersionedBlob<LogPageBlob>) || pageBlob->magic != LEDGER_MAGIC ||
+        if (pageLen != sizeof(VersionedBlob<LogPageBlob>) || pageBlob->magic != LEDGER_MAGIC ||
             pageBlob->version != LEDGER_VERSION || page.count == 0U || page.count > LOG_PAGE_ENTRIES ||
             page.pageIndex != p || page.firstSequence == 0U)
         {
-            LOG_WRN("Corrupted log page %s (rc=%d); removing page", key, rc);
+            LOG_WRN("Corrupted log page %s (len=%zu); removing page", key, pageLen);
             (void)mStorage.remove(key);
             continue;
         }
@@ -728,6 +734,9 @@ ReconciliationResult DeliveryLedger::reconcileAfterReboot(float measuredReservoi
     const time_t effectiveTs =
         (now >= static_cast<time_t>(mInFlight.timestamp)) ? now : static_cast<time_t>(mInFlight.timestamp);
 
+    // Apply UTC day rollover before accumulating recovered units so day-2 deliveries stay on day 2
+    (void)checkDailyRollover(effectiveTs);
+
     // Persist history FIRST, then clear in-flight
     if (reconciledUnits > 0.0f)
     {
@@ -982,42 +991,95 @@ bool DeliveryLedger::loadPageIntoReadCache(uint8_t pageIdx) const
     return true;
 }
 
-bool DeliveryLedger::readLogEntryBySequence(uint32_t sequence, LedgerLogEntry &outEntry) const
+void DeliveryLedger::collectOrderedLogPages(std::array<uint8_t, LOG_PAGE_COUNT> &outOrder, size_t &outPageCount) const
 {
-    if (sequence == 0U || sequence >= mNextSequence)
+    outPageCount = 0U;
+    for (size_t p = 0U; p < LOG_PAGE_COUNT; ++p)
+    {
+        if (!mLogPageMeta[p].valid || mLogPageMeta[p].count == 0U)
+        {
+            continue;
+        }
+        size_t insertPos = outPageCount;
+        while (insertPos > 0U && mLogPageMeta[outOrder[insertPos - 1U]].firstSequence > mLogPageMeta[p].firstSequence)
+        {
+            outOrder[insertPos] = outOrder[insertPos - 1U];
+            --insertPos;
+        }
+        outOrder[insertPos] = static_cast<uint8_t>(p);
+        ++outPageCount;
+    }
+}
+
+bool DeliveryLedger::readLogEntryFromPage(uint8_t pageIdx, size_t offset, LedgerLogEntry &outEntry) const
+{
+    if (pageIdx >= LOG_PAGE_COUNT || !mLogPageMeta[pageIdx].valid || offset >= mLogPageMeta[pageIdx].count ||
+        offset >= LOG_PAGE_ENTRIES)
     {
         return false;
     }
-
-    for (size_t p = 0U; p < LOG_PAGE_COUNT; ++p)
+    if (pageIdx == mActiveLogPageIdx)
     {
-        const LogPageMeta &meta = mLogPageMeta[p];
-        if (!meta.valid || meta.count == 0U)
-        {
-            continue;
-        }
-        const uint32_t lastSeq = meta.firstSequence + static_cast<uint32_t>(meta.count) - 1U;
-        if (sequence < meta.firstSequence || sequence > lastSeq)
-        {
-            continue;
-        }
+        outEntry = mActiveLogPage[offset];
+        return true;
+    }
+    if (!loadPageIntoReadCache(pageIdx))
+    {
+        return false;
+    }
+    outEntry = mReadCachePage[offset];
+    return true;
+}
 
-        const size_t offset = static_cast<size_t>(sequence - meta.firstSequence);
-        if (offset >= LOG_PAGE_ENTRIES)
+uint32_t DeliveryLedger::getOldestLogSequence() const
+{
+    const size_t logicalCount = getLogCount();
+    if (logicalCount == 0U)
+    {
+        return 0U;
+    }
+
+    std::array<uint8_t, LOG_PAGE_COUNT> order{};
+    size_t pageCount = 0U;
+    collectOrderedLogPages(order, pageCount);
+
+    size_t skip = (mPhysicalLogCount > MAX_LOG_ENTRIES) ? (mPhysicalLogCount - MAX_LOG_ENTRIES) : 0U;
+    for (size_t i = 0U; i < pageCount; ++i)
+    {
+        const LogPageMeta &meta = mLogPageMeta[order[i]];
+        if (skip >= meta.count)
         {
-            return false;
+            skip -= meta.count;
+            continue;
         }
-        if (p == mActiveLogPageIdx)
+        return meta.firstSequence + static_cast<uint32_t>(skip);
+    }
+    return 0U;
+}
+
+bool DeliveryLedger::hasLogGaps() const
+{
+    std::array<uint8_t, LOG_PAGE_COUNT> order{};
+    size_t pageCount = 0U;
+    collectOrderedLogPages(order, pageCount);
+
+    size_t skip = (mPhysicalLogCount > MAX_LOG_ENTRIES) ? (mPhysicalLogCount - MAX_LOG_ENTRIES) : 0U;
+    uint32_t expectedNextSeq = 0U;
+    for (size_t i = 0U; i < pageCount; ++i)
+    {
+        const LogPageMeta &meta = mLogPageMeta[order[i]];
+        if (skip >= meta.count)
         {
-            outEntry = mActiveLogPage[offset];
+            skip -= meta.count;
+            continue;
+        }
+        const uint32_t startSeq = meta.firstSequence + static_cast<uint32_t>(skip);
+        skip = 0U;
+        if (expectedNextSeq != 0U && startSeq != expectedNextSeq)
+        {
             return true;
         }
-        if (!loadPageIntoReadCache(static_cast<uint8_t>(p)))
-        {
-            return false;
-        }
-        outEntry = mReadCachePage[offset];
-        return true;
+        expectedNextSeq = meta.firstSequence + static_cast<uint32_t>(meta.count);
     }
     return false;
 }
@@ -1030,14 +1092,34 @@ bool DeliveryLedger::getLogEntry(size_t indexFromOldest, LedgerLogEntry &outEntr
         return false;
     }
 
-    const uint32_t oldestSeq = getOldestLogSequence();
-    return readLogEntryBySequence(oldestSeq + static_cast<uint32_t>(indexFromOldest), outEntry);
+    std::array<uint8_t, LOG_PAGE_COUNT> order{};
+    size_t pageCount = 0U;
+    collectOrderedLogPages(order, pageCount);
+
+    size_t targetOffset =
+        ((mPhysicalLogCount > MAX_LOG_ENTRIES) ? (mPhysicalLogCount - MAX_LOG_ENTRIES) : 0U) + indexFromOldest;
+    for (size_t i = 0U; i < pageCount; ++i)
+    {
+        const uint8_t pageIdx = order[i];
+        const LogPageMeta &meta = mLogPageMeta[pageIdx];
+        if (targetOffset >= meta.count)
+        {
+            targetOffset -= meta.count;
+            continue;
+        }
+        return readLogEntryFromPage(pageIdx, targetOffset, outEntry);
+    }
+    return false;
 }
 
 bool DeliveryLedger::readLogPageBySequence(uint32_t minSequence, LedgerLogEntry *outEntries, size_t maxEntries,
-                                           size_t &outCount) const
+                                           size_t &outCount, bool *outGapDetected) const
 {
     outCount = 0U;
+    if (outGapDetected != nullptr)
+    {
+        *outGapDetected = false;
+    }
     if (outEntries == nullptr || maxEntries == 0U)
     {
         return false;
@@ -1049,18 +1131,50 @@ bool DeliveryLedger::readLogPageBySequence(uint32_t minSequence, LedgerLogEntry 
         return true;
     }
 
-    const uint32_t oldestSeq = getOldestLogSequence();
-    uint32_t seq = (minSequence > oldestSeq) ? minSequence : oldestSeq;
-    while (seq < mNextSequence && outCount < maxEntries)
+    std::array<uint8_t, LOG_PAGE_COUNT> order{};
+    size_t pageCount = 0U;
+    collectOrderedLogPages(order, pageCount);
+
+    size_t skip = (mPhysicalLogCount > MAX_LOG_ENTRIES) ? (mPhysicalLogCount - MAX_LOG_ENTRIES) : 0U;
+    uint32_t expectedNextSeq = 0U;
+
+    for (size_t i = 0U; i < pageCount && outCount < maxEntries; ++i)
     {
-        LedgerLogEntry entry{};
-        if (!readLogEntryBySequence(seq, entry))
+        const uint8_t pageIdx = order[i];
+        const LogPageMeta &meta = mLogPageMeta[pageIdx];
+        if (skip >= meta.count)
         {
-            return false;
+            skip -= meta.count;
+            continue;
         }
-        outEntries[outCount] = entry;
-        ++outCount;
-        ++seq;
+
+        const size_t startOffset = skip;
+        skip = 0U;
+        const uint32_t pageLastSeq = meta.firstSequence + static_cast<uint32_t>(meta.count) - 1U;
+        if (pageLastSeq < minSequence)
+        {
+            continue;
+        }
+
+        const size_t seqOffset =
+            (minSequence > meta.firstSequence) ? static_cast<size_t>(minSequence - meta.firstSequence) : 0U;
+        const size_t beginOffset = (seqOffset > startOffset) ? seqOffset : startOffset;
+
+        for (size_t off = beginOffset; off < meta.count && outCount < maxEntries; ++off)
+        {
+            LedgerLogEntry entry{};
+            if (!readLogEntryFromPage(pageIdx, off, entry))
+            {
+                return false;
+            }
+            if (expectedNextSeq != 0U && entry.sequence != expectedNextSeq && outGapDetected != nullptr)
+            {
+                *outGapDetected = true;
+            }
+            expectedNextSeq = entry.sequence + 1U;
+            outEntries[outCount] = entry;
+            ++outCount;
+        }
     }
     return true;
 }

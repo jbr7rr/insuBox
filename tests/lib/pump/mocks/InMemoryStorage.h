@@ -4,6 +4,7 @@
 #include <cerrno>
 #include <cstdint>
 #include <cstring>
+#include <functional>
 #include <map>
 #include <pump/IStorage.h>
 #include <string>
@@ -41,6 +42,10 @@ public:
         mStore[std::string(key)] = std::vector<uint8_t>(bytes, bytes + len);
         ++mWriteCount;
         mLastWriteBytes = len;
+        if (mOnWrite)
+        {
+            mOnWrite(std::string(key));
+        }
         return 0;
     }
 
@@ -50,6 +55,10 @@ public:
         if (key == nullptr || data == nullptr || maxLen == 0U)
         {
             return -EINVAL;
+        }
+        if (!mFailReadKey.empty() && mFailReadKey == key)
+        {
+            return -EIO;
         }
 
         const auto it = mStore.find(std::string(key));
@@ -93,11 +102,25 @@ public:
     {
         mFailAllWrites = fail;
     }
+    void setFailReadKey(const std::string &key)
+    {
+        mFailReadKey = key;
+    }
+    void setOnWrite(std::function<void(const std::string &)> cb)
+    {
+        mOnWrite = std::move(cb);
+    }
+    bool hasKey(const char *key) const
+    {
+        return (key != nullptr) && (mStore.find(std::string(key)) != mStore.end());
+    }
     void clear()
     {
         mStore.clear();
         mWriteCount = 0U;
         mLastWriteBytes = 0U;
+        mFailReadKey.clear();
+        mOnWrite = nullptr;
     }
     size_t getWriteCount() const
     {
@@ -115,6 +138,8 @@ private:
     bool mFailInit{false};
     bool mFailNextWrite{false};
     bool mFailAllWrites{false};
+    std::string mFailReadKey;
+    std::function<void(const std::string &)> mOnWrite;
 };
 
 #endif // IN_MEMORY_STORAGE_H

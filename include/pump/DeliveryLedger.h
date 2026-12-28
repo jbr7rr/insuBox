@@ -393,13 +393,14 @@ public:
      *
      * @return Oldest retained log sequence number, or `0`.
      */
-    uint32_t getOldestLogSequence() const
-    {
-        const size_t count = getLogCount();
-        return (count == 0U || mNextSequence <= static_cast<uint32_t>(count))
-                   ? 0U
-                   : (mNextSequence - static_cast<uint32_t>(count));
-    }
+    uint32_t getOldestLogSequence() const;
+
+    /**
+     * @brief Report whether any missing sequence gap exists between surviving log pages in the retained window.
+     *
+     * @return True if one or more intermediate log pages are missing, false if sequences are contiguous.
+     */
+    bool hasLogGaps() const;
 
     /**
      * @brief Return the next monotonic sequence number that will be assigned to a log entry.
@@ -421,16 +422,19 @@ public:
     bool getLogEntry(size_t indexFromOldest, LedgerLogEntry &outEntry) const;
 
     /**
-     * @brief Read a contiguous page of log entries starting at or after @p minSequence (for BLE IDS RACP export).
+     * @brief Read a page of surviving log entries starting at or after @p minSequence (for BLE IDS RACP export).
+     *
+     * Traverses surviving pages in ascending sequence order, preserving sequence numbers across any missing page gaps.
      *
      * @param minSequence Inclusive minimum monotonic sequence number to start reading from.
      * @param outEntries Destination array for returned log entries.
      * @param maxEntries Capacity of @p outEntries.
      * @param outCount Output parameter receiving the number of entries written to @p outEntries.
+     * @param outGapDetected Optional output flag set to true if a sequence gap was crossed during the read.
      * @return True if arguments are valid (even if 0 entries match), false on invalid pointers or read error.
      */
-    bool readLogPageBySequence(uint32_t minSequence, LedgerLogEntry *outEntries, size_t maxEntries,
-                               size_t &outCount) const;
+    bool readLogPageBySequence(uint32_t minSequence, LedgerLogEntry *outEntries, size_t maxEntries, size_t &outCount,
+                               bool *outGapDetected = nullptr) const;
 
     /**
      * @brief Flush any completed UTC day's bolus and basal subtotals into `DAILY_TOTAL` log entries.
@@ -456,7 +460,8 @@ private:
     int loadAllState();
     bool loadHistoryAndLog();
     void loadLogPages();
-    bool readLogEntryBySequence(uint32_t sequence, LedgerLogEntry &outEntry) const;
+    void collectOrderedLogPages(std::array<uint8_t, LOG_PAGE_COUNT> &outOrder, size_t &outPageCount) const;
+    bool readLogEntryFromPage(uint8_t pageIdx, size_t offset, LedgerLogEntry &outEntry) const;
     bool loadPageIntoReadCache(uint8_t pageIdx) const;
     void recordConfirmedDelivery(DeliveryKind kind, float units, time_t timestamp);
     void recordBasalBucket(float units, int64_t timestampSec);

@@ -94,6 +94,9 @@ bool PosSensor::storePositionToLUT(int position, const PosSensorReading &reading
         return false;
     }
 
+    // Invalidate calibration readiness before mutating any entry so an interrupted replacement sweep
+    // can never leave a partially overwritten LUT marked calibrated.
+    mLUTReady = false;
     mSensorLUT[static_cast<size_t>(position)] = reading;
 
     if (position == CONFIG_IB_PUMP_RESERVOIR_VOLUME)
@@ -133,6 +136,16 @@ bool PosSensor::postProcessLUT()
     if (!PosSensorMath::smoothLUT(mSensorLUT.data(), mSensorLUT.size()))
     {
         LOG_ERR("Position sensor LUT incomplete or invalid");
+        return false;
+    }
+
+    const PosSensorMath::CalibrationSelfTestResult smoothedTest =
+        PosSensorMath::validateCalibrationLUT(mSensorLUT.data(), mSensorLUT.size(), static_cast<uint8_t>(SENSOR_COUNT));
+    if (!smoothedTest.passed)
+    {
+        LOG_ERR("Smoothed calibration LUT failed self-test (reason=%u, sensor=%u, pos=%u)",
+                static_cast<unsigned>(smoothedTest.reason), static_cast<unsigned>(smoothedTest.failingSensorIndex),
+                static_cast<unsigned>(smoothedTest.failingPositionIndex));
         return false;
     }
 

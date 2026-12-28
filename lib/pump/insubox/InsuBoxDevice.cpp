@@ -677,13 +677,20 @@ void InsuBoxDevice::finishRetract()
     }
 
     mRetractState.phase = HomingPhase::IDLE;
-    const auto position = mPosSensor.getPosition();
-    if (!position.has_value())
+    if (!mPosSensor.isCalibrated())
     {
         LOG_DBG("Position sensor not calibrated, starting calibration");
         mCalState = {};
         mState = State::CAL_SENSOR;
         k_work_reschedule_for_queue(&mWorkQueue, &mCalSensorTask.work, K_NO_WAIT);
+        return;
+    }
+
+    const auto position = mPosSensor.getPosition();
+    if (!position.has_value())
+    {
+        LOG_ERR("Sensor read failed after homing on calibrated unit; aborting retract");
+        exitRetractOrCalToIdle(true);
     }
     else if (position.value() > POSITION_TOLERANCE)
     {

@@ -2068,3 +2068,44 @@ TEST_F(PumpServiceTest, UncalibratedStatusBlocksTherapyUntilCalibrationPassesAnd
     EXPECT_TRUE(sawTbrEnd);
     EXPECT_TRUE(sawBasalRate);
 }
+
+TEST_F(PumpServiceTest, StopAndUsbAttachDuringBolusProgrammedLogWritePreventDeviceStart)
+{
+    // Case 1: StopBolus arrives during the lg00 write in beginDeliveryLocked -> 0 onBolusRequest calls
+    makePumpReady(200.0f);
+    bool injectedStop = false;
+    mStorage.setOnWrite([&](const std::string &key) {
+        if (!injectedStop && key == "lg00")
+        {
+            injectedStop = true;
+            mDispatcher.dispatch(StopBolus{});
+        }
+    });
+
+    EXPECT_CALL(mMockDevice, onBolusRequest(_, _)).Times(0);
+    EXPECT_CALL(mMockDevice, onStopBolusRequest()).Times(::testing::AtLeast(1));
+    dispatchAndFlush(BolusRequest{2.0f, mClock.now()});
+    mStorage.setOnWrite(nullptr);
+
+    EXPECT_TRUE(injectedStop);
+    EXPECT_FALSE(mService.getDeliveryLedger().hasPendingReconciliation());
+    EXPECT_EQ(mService.getSafetySupervisor().getActiveMode(), PumpActiveMode::IDLE);
+
+    // Case 2: USB attach arrives during the lg00 write in beginDeliveryLocked -> 0 onBolusRequest calls
+    bool injectedUsb = false;
+    mStorage.setOnWrite([&](const std::string &key) {
+        if (!injectedUsb && key == "lg00")
+        {
+            injectedUsb = true;
+            mDispatcher.dispatch(UsbConnectionStateChanged{true});
+        }
+    });
+
+    EXPECT_CALL(mMockDevice, onBolusRequest(_, _)).Times(0);
+    dispatchAndFlush(BolusRequest{2.0f, mClock.now()});
+    mStorage.setOnWrite(nullptr);
+
+    EXPECT_TRUE(injectedUsb);
+    EXPECT_FALSE(mService.getDeliveryLedger().hasPendingReconciliation());
+    EXPECT_EQ(mService.getSafetySupervisor().getActiveMode(), PumpActiveMode::IDLE);
+}

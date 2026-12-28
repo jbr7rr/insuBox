@@ -64,6 +64,8 @@ namespace PosSensorMath
     constexpr int32_t MICRO_GAUSS_PER_GAUSS = 1000000;
     constexpr float MIN_CALIBRATION_PEAK_GAUSS = 50.0f;
     constexpr float MIN_CALIBRATION_SPAN_GAUSS = 30.0f;
+    constexpr float MAX_CALIBRATION_AXIS_GAUSS =
+        1320.0f; // TMAG5273 x2 low range (+/-1330 G) minus conversion tolerance
     constexpr float MAX_CALIBRATION_P95_JITTER_PCT = 20.0f;
     constexpr float MAX_CALIBRATION_SELF_INTERP_ERR_U = 1.0f;
 
