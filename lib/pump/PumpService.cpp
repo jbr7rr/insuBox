@@ -127,6 +127,9 @@ PumpService::~PumpService()
     k_msgq_purge(&mHistoryPageQueue);
     mPendingHmiAudioTone.store(NO_PENDING_HMI_TONE, std::memory_order_release);
     (void)k_work_queue_drain(&mWorkQueue, false);
+    // Drained work (e.g., fault/USB) may re-arm delayable audio/basal timers; cancel them again before destruction.
+    (void)k_work_cancel_delayable_sync(&mAudioWork.work, &sync);
+    (void)k_work_cancel_delayable_sync(&mBasalWork.work, &sync);
 }
 
 void PumpService::flushCommands()
