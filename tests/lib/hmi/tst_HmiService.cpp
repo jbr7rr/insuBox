@@ -755,3 +755,49 @@ TEST_F(HmiServiceTest, pairingSucceeded_Should_PlaySuccessChime)
     ASSERT_EQ(tones.size(), 1U);
     EXPECT_EQ(tones[0], AudioTone::HMI_SUCCESS);
 }
+
+TEST_F(HmiServiceTest, subscribeEvents_Should_KeepPumpSubscriptions_When_BluetoothSubscriptionFails)
+{
+    // Arrange — fill all BtPassKeyConfirmRequest listener slots on a local dispatcher
+    EventDispatcher fullDispatcher;
+    bool slotFilled = true;
+    for (int i = 0; i < 8; ++i)
+    {
+        slotFilled = fullDispatcher.subscribe<BtPassKeyConfirmRequest>([](const BtPassKeyConfirmRequest &) {});
+        ASSERT_TRUE(slotFilled);
+    }
+    NiceMock<MockHmiDevice> localMock;
+    HmiService localService(fullDispatcher, localMock);
+
+    PumpTherapySnapshot snap{};
+    snap.therapyStopped = true;
+    snap.annunciations.updateAnnunciation(AnnunciationType::BATTERY_EMPTY, false);
+
+    // Act
+    fullDispatcher.dispatch(snap);
+    localService.flushWork();
+    const HmiState state = localService.getState();
+
+    // Assert
+    EXPECT_TRUE(state.hasPumpState);
+    EXPECT_TRUE(state.pump.therapyStopped);
+    EXPECT_TRUE(state.hasAnnunciation(AnnunciationType::BATTERY_EMPTY));
+}
+
+TEST(HmiServiceLifetimeTest, destructor_Should_StopWorkerThreadBeforeReleasingStorage)
+{
+    // Arrange
+    k_tid_t workerThread = nullptr;
+    {
+        EventDispatcher dispatcher;
+        NiceMock<MockHmiDevice> mockDevice;
+        EXPECT_CALL(mockDevice, init()).WillOnce([&workerThread]() { workerThread = k_current_get(); });
+        HmiService service(dispatcher, mockDevice);
+        service.init();
+        service.flushWork();
+        ASSERT_NE(workerThread, nullptr);
+    }
+
+    // Assert — thread must already be stopped/joinable after ~HmiService() returns
+    EXPECT_EQ(k_thread_join(workerThread, K_NO_WAIT), 0);
+}

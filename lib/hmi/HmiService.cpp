@@ -25,10 +25,12 @@ namespace
     constexpr uint16_t MAX_DISPLAY_TIMEOUT_SEC = 120U;
 }
 
-HmiService::HmiService(EventDispatcher &dispatcher) : HmiService(dispatcher, getHmiDevice(*this, mWorkQueue)) {}
+HmiService::HmiService(EventDispatcher &dispatcher) : HmiService(dispatcher, getHmiDevice(*this, mWorkQueue), true) {}
 
-HmiService::HmiService(EventDispatcher &dispatcher, IHmiDevice &hmiDevice)
-    : mDispatcher(dispatcher), mHmiDevice(hmiDevice)
+HmiService::HmiService(EventDispatcher &dispatcher, IHmiDevice &hmiDevice) : HmiService(dispatcher, hmiDevice, false) {}
+
+HmiService::HmiService(EventDispatcher &dispatcher, IHmiDevice &hmiDevice, bool essentialQueue)
+    : mDispatcher(dispatcher), mHmiDevice(hmiDevice), mQueueEssential(essentialQueue)
 {
     LOG_DBG("HmiService constructor");
 #ifdef CONFIG_IB_HMI_DISPLAY_TIMEOUT_SEC
@@ -38,7 +40,7 @@ HmiService::HmiService(EventDispatcher &dispatcher, IHmiDevice &hmiDevice)
     mState.updateModeSupported = IS_ENABLED(CONFIG_IB_DFU);
 
     k_work_queue_init(&mWorkQueue);
-    static k_work_queue_config config = {.name = "hmi", .no_yield = false, .essential = true};
+    const k_work_queue_config config = {.name = "hmi", .no_yield = false, .essential = mQueueEssential};
     k_work_queue_start(&mWorkQueue, mWorkQueueBuffer, K_THREAD_STACK_SIZEOF(mWorkQueueBuffer), 0, &config);
 
     mInitTask.service = this;
@@ -120,8 +122,9 @@ void HmiService::initBtPairingTask()
 
 void HmiService::subscribeEvents()
 {
-    const bool ok = subscribeBluetoothEvents() && subscribePumpAndSystemEvents();
-    if (!ok)
+    const bool btOk = subscribeBluetoothEvents();
+    const bool pumpOk = subscribePumpAndSystemEvents();
+    if (!btOk || !pumpOk)
     {
         LOG_ERR("HmiService failed to subscribe to all events");
     }
@@ -282,7 +285,15 @@ bool HmiService::subscribePumpAndSystemEvents()
 
 HmiService::~HmiService()
 {
-    k_work_queue_drain(&mWorkQueue, true);
+    (void)k_work_queue_drain(&mWorkQueue, true);
+    if (!mQueueEssential)
+    {
+        const int err = k_work_queue_stop(&mWorkQueue, K_FOREVER);
+        if (err != 0)
+        {
+            LOG_ERR("Failed to stop HMI work queue: %d", err);
+        }
+    }
 }
 
 void HmiService::init()

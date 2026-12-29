@@ -100,7 +100,10 @@ private:
     unsigned int mPendingPassKey{0U};
 
     k_work_q mWorkQueue{};
+    bool mQueueEssential{true};
     K_KERNEL_STACK_MEMBER(mWorkQueueBuffer, CONFIG_IB_HMI_STACK_SIZE);
+
+    HmiService(EventDispatcher &dispatcher, IHmiDevice &hmiDevice, bool essentialQueue);
 
     /**
      * @brief Get the internal HMI device object of the selected type in Kconfig.
