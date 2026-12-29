@@ -4688,6 +4688,65 @@ TEST_F(PumpServiceTest, UncalibratedRetractResolvesPendingDeliveryBeforeCalibrat
     EXPECT_FLOAT_EQ(postCut.getDeliveryLedger().getDeliveredTotals().bolusUnits, 2.0f);
 }
 
+TEST_F(PumpServiceTest, UncalibratedRetractRetryPreservesSingleBrownoutReconciledHistoryEntry)
+{
+    // Arrange — 2.0 U in-flight bolus starting at 150.0 U, then reboot uncalibrated
+    {
+        DeliveryLedger preReboot(mStorage);
+        ASSERT_EQ(preReboot.init(), 0);
+        ASSERT_EQ(preReboot.savePlungerState(PlungerState{150.0f, true, true, true}), 0);
+        ASSERT_EQ(preReboot.beginDelivery(DeliveryKind::BOLUS, 2.0f, 150.0f, 1700000000), 0);
+    }
+
+    EventDispatcher dispatcher;
+    TestablePumpService rebooted(dispatcher, mMockDevice, mStorage, mClock);
+    EXPECT_CALL(mMockDevice, init()).Times(1);
+    rebooted.init();
+
+    PumpStatus uncalBoot{};
+    uncalBoot.operationalState = OperationalState::STANDBY;
+    uncalBoot.reservoirAttached = true;
+    uncalBoot.calibrated = false;
+    rebooted.emitStatus(uncalBoot);
+    ASSERT_TRUE(rebooted.getDeliveryLedger().hasPendingReconciliation());
+
+    // Act — first Retract fails persistHistory() once -> motion blocked, still pending
+    mStorage.setFailNextWrite(true);
+    dispatcher.dispatch(RetractRequest{});
+    rebooted.flushCommands();
+
+    // Assert — pending reconciliation remains active and onRetractRequest() was not called (StrictMock)
+    EXPECT_TRUE(rebooted.getDeliveryLedger().hasPendingReconciliation());
+
+    // Act — retry Retract without rebooting -> persists 2.0 U and logs BROWNOUT_RECONCILED once
+    EXPECT_CALL(mMockDevice, onRetractRequest()).Times(1);
+    dispatcher.dispatch(RetractRequest{});
+    rebooted.flushCommands();
+
+    // Assert — reload from storage and verify 2.0 U total and exactly 1 BROWNOUT_RECONCILED entry
+    EXPECT_FALSE(rebooted.getDeliveryLedger().hasPendingReconciliation());
+    {
+        DeliveryLedger reloaded(mStorage);
+        ASSERT_EQ(reloaded.init(), 0);
+        ASSERT_TRUE(reloaded.ensureLogComplete());
+        EXPECT_FALSE(reloaded.hasPendingReconciliation());
+        EXPECT_FLOAT_EQ(reloaded.getDeliveredTotals().bolusUnits, 2.0f);
+
+        size_t reconciledCount = 0U;
+        for (size_t i = 0U; i < reloaded.getLogCount(); ++i)
+        {
+            LedgerLogEntry entry{};
+            ASSERT_TRUE(reloaded.getLogEntry(i, entry));
+            if (entry.type == LedgerEventType::BROWNOUT_RECONCILED)
+            {
+                EXPECT_FLOAT_EQ(entry.units, 2.0f);
+                ++reconciledCount;
+            }
+        }
+        EXPECT_EQ(reconciledCount, 1U);
+    }
+}
+
 TEST_F(PumpServiceTest, ClearMagneticFaultRetainsDurableFaultWhenReconciliationPersistFails)
 {
     // Arrange — 2.0 U in-flight bolus at 150.0 U, reboot into magnetic anomaly and escalate to durable fault
