@@ -178,7 +178,7 @@ namespace hmi_ui
         });
 
         mActiveRateLabel = lv_label_create(mRoot);
-        lv_obj_set_style_text_font(mActiveRateLabel, fontLg(), LV_PART_MAIN);
+        lv_obj_set_style_text_font(mActiveRateLabel, fontXl(), LV_PART_MAIN);
         lv_obj_set_style_text_color(mActiveRateLabel, colorViolet(), LV_PART_MAIN);
         lv_obj_set_pos(mActiveRateLabel, 8, 25);
 
@@ -272,9 +272,9 @@ namespace hmi_ui
         lv_spinbox_set_digit_format(mRateSpinbox, 4, 2);
         lv_spinbox_set_cursor_pos(mRateSpinbox, 2);
         lv_spinbox_set_value(mRateSpinbox, mDraftRateCentiUph);
-        lv_obj_set_size(mRateSpinbox, 86, 32);
+        lv_obj_set_size(mRateSpinbox, 100, 34);
         lv_obj_set_pos(mRateSpinbox, 8, 20);
-        styleStandardSpinbox(mRateSpinbox, fontLg());
+        styleStandardSpinbox(mRateSpinbox, fontXl());
         lv_obj_add_event_cb(
             mRateSpinbox,
             [](lv_event_t *e) {
@@ -291,15 +291,15 @@ namespace hmi_ui
         lv_label_set_text(unitLbl, "U/h");
         lv_obj_set_style_text_font(unitLbl, fontXs(), LV_PART_MAIN);
         lv_obj_set_style_text_color(unitLbl, colorViolet(), LV_PART_MAIN);
-        lv_obj_set_pos(unitLbl, 97, 29);
+        lv_obj_set_pos(unitLbl, 111, 30);
 
         mDurationRoller = lv_roller_create(mRoot);
         lv_roller_set_options(mDurationRoller, durationRollerOptions(), LV_ROLLER_MODE_NORMAL);
         lv_roller_set_visible_row_count(mDurationRoller, 1);
         const uint32_t selIdx = static_cast<uint32_t>((mDraftDurationMin / DURATION_STEP_MIN) - 1U);
         lv_roller_set_selected(mDurationRoller, selIdx, LV_ANIM_OFF);
-        lv_obj_set_size(mDurationRoller, 76, 32);
-        lv_obj_set_pos(mDurationRoller, 124, 20);
+        lv_obj_set_size(mDurationRoller, 68, 34);
+        lv_obj_set_pos(mDurationRoller, 136, 20);
         styleStandardRoller(mDurationRoller);
         lv_obj_add_event_cb(
             mDurationRoller,
@@ -371,7 +371,7 @@ namespace hmi_ui
         snprintf(summaryBuf, sizeof(summaryBuf), "%.2f U/h for %s", static_cast<double>(selectedRateUph()), durBuf);
         lv_obj_t *summary = lv_label_create(mRoot);
         lv_label_set_text(summary, summaryBuf);
-        lv_obj_set_style_text_font(summary, fontMd(), LV_PART_MAIN);
+        lv_obj_set_style_text_font(summary, fontSm(), LV_PART_MAIN);
         lv_obj_set_style_text_color(summary, colorTextPrimary(), LV_PART_MAIN);
         lv_obj_set_pos(summary, 8, 28);
 
@@ -421,7 +421,7 @@ namespace hmi_ui
         snprintf(summaryBuf, sizeof(summaryBuf), "Resume %.2f U/h", static_cast<double>(mState.scheduledBasalRateUph));
         lv_obj_t *summary = lv_label_create(mRoot);
         lv_label_set_text(summary, summaryBuf);
-        lv_obj_set_style_text_font(summary, fontMd(), LV_PART_MAIN);
+        lv_obj_set_style_text_font(summary, fontSm(), LV_PART_MAIN);
         lv_obj_set_style_text_color(summary, colorTextPrimary(), LV_PART_MAIN);
         lv_obj_set_pos(summary, 8, 28);
 

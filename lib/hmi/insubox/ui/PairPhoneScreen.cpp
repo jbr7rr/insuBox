@@ -83,7 +83,7 @@ namespace hmi_ui
 
     void PairPhoneScreen::createStatus()
     {
-        mStatusLabel = createText(mStatusView, "", fontMd(), colorTextPrimary());
+        mStatusLabel = createText(mStatusView, "", fontSm(), colorTextPrimary());
         lv_obj_set_pos(mStatusLabel, 8, 31);
         mDetailLabel = createText(mStatusView, "", fontXs(), colorTextMuted());
         lv_obj_set_pos(mDetailLabel, 8, 54);

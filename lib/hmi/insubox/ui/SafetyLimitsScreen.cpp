@@ -448,8 +448,8 @@ namespace hmi_ui
         lv_spinbox_set_rollover(mSpinbox, false);
         lv_spinbox_set_value(mSpinbox, std::clamp(curVal, minVal, maxVal));
         lv_spinbox_set_cursor_pos(mSpinbox, (sepPos > 0U) ? 1U : 0U);
-        lv_obj_set_width(mSpinbox, 88);
-        styleStandardSpinbox(mSpinbox, fontLg());
+        lv_obj_set_width(mSpinbox, 100);
+        styleStandardSpinbox(mSpinbox, fontXl());
 
         lv_obj_t *unitLabel = lv_label_create(row);
         lv_label_set_text(unitLabel, unitText);

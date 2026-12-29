@@ -81,7 +81,7 @@ namespace hmi_ui
 
         lv_obj_t *titleLabel = lv_label_create(mRoot);
         lv_label_set_text(titleLabel, (content.title != nullptr) ? content.title : "Pump Alert");
-        lv_obj_set_style_text_font(titleLabel, fontMd(), LV_PART_MAIN);
+        lv_obj_set_style_text_font(titleLabel, fontSm(), LV_PART_MAIN);
         lv_obj_set_style_text_color(titleLabel, colorTextPrimary(), LV_PART_MAIN);
         lv_obj_set_width(titleLabel, titleWidth);
         lv_label_set_long_mode(titleLabel, LV_LABEL_LONG_DOT);

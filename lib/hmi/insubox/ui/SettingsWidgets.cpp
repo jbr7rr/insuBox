@@ -119,6 +119,7 @@ namespace hmi_ui
 
     void styleStandardSpinbox(lv_obj_t *spinbox, const lv_font_t *font)
     {
+        lv_obj_set_height(spinbox, 34);
         lv_obj_set_style_bg_color(spinbox, colorSurface(), LV_PART_MAIN);
         lv_obj_set_style_bg_opa(spinbox, LV_OPA_COVER, LV_PART_MAIN);
         lv_obj_set_style_border_width(spinbox, 2, LV_PART_MAIN);
@@ -129,6 +130,7 @@ namespace hmi_ui
         lv_obj_set_style_pad_ver(spinbox, 3, LV_PART_MAIN);
         lv_obj_set_style_pad_hor(spinbox, 6, LV_PART_MAIN);
         lv_obj_set_style_text_font(spinbox, font, LV_PART_MAIN);
+        lv_obj_set_style_text_align(spinbox, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
         lv_obj_set_style_text_color(spinbox, colorTextPrimary(), LV_PART_MAIN);
         lv_obj_set_style_bg_color(spinbox, colorViolet(), LV_PART_CURSOR);
         lv_obj_set_style_bg_opa(spinbox, LV_OPA_COVER, LV_PART_CURSOR);

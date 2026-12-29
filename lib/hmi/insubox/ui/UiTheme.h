@@ -4,6 +4,8 @@
 #include <cstdint>
 #include <lvgl.h>
 
+LV_FONT_DECLARE(ib_font_montserrat_32_digits);
+
 namespace hmi_ui
 {
     constexpr int32_t DISPLAY_WIDTH = 284;
@@ -80,61 +82,27 @@ namespace hmi_ui
 
     inline const lv_font_t *fontXs()
     {
-#if LV_FONT_MONTSERRAT_12
         return &lv_font_montserrat_12;
-#else
-        return LV_FONT_DEFAULT;
-#endif
     }
 
     inline const lv_font_t *fontSm()
     {
-#if LV_FONT_MONTSERRAT_14
         return &lv_font_montserrat_14;
-#else
-        return LV_FONT_DEFAULT;
-#endif
-    }
-
-    inline const lv_font_t *fontMd()
-    {
-#if LV_FONT_MONTSERRAT_16
-        return &lv_font_montserrat_16;
-#else
-        return LV_FONT_DEFAULT;
-#endif
-    }
-
-    inline const lv_font_t *fontLg()
-    {
-#if LV_FONT_MONTSERRAT_20
-        return &lv_font_montserrat_20;
-#else
-        return LV_FONT_DEFAULT;
-#endif
     }
 
     inline const lv_font_t *fontXl()
     {
-#if LV_FONT_MONTSERRAT_24
         return &lv_font_montserrat_24;
-#else
-        return fontLg();
-#endif
     }
 
     /**
      * @brief Large glucose digits font.
      *
-     * @return Montserrat 32 or the largest enabled fallback.
+     * @return 32 px digit-only Montserrat subset (falls back to 24 px for non-digits).
      */
     inline const lv_font_t *fontGlucose()
     {
-#if LV_FONT_MONTSERRAT_32
-        return &lv_font_montserrat_32;
-#else
-        return fontXl();
-#endif
+        return &ib_font_montserrat_32_digits;
     }
 
     /**

@@ -390,7 +390,7 @@ namespace hmi_ui
         {
             lv_obj_t *fixedBox = lv_obj_create(mRoot);
             lv_obj_remove_style_all(fixedBox);
-            lv_obj_set_size(fixedBox, 68, 32);
+            lv_obj_set_size(fixedBox, 62, 34);
             lv_obj_set_pos(fixedBox, 8, 20);
             lv_obj_set_style_bg_color(fixedBox, colorSurface(), LV_PART_MAIN);
             lv_obj_set_style_bg_opa(fixedBox, LV_OPA_COVER, LV_PART_MAIN);
@@ -419,7 +419,7 @@ namespace hmi_ui
                 }
             }
             lv_roller_set_selected(mHourRoller, selIdx, LV_ANIM_OFF);
-            lv_obj_set_size(mHourRoller, 68, 32);
+            lv_obj_set_size(mHourRoller, 62, 34);
             lv_obj_set_pos(mHourRoller, 8, 20);
             styleStandardRoller(mHourRoller);
         }
@@ -432,9 +432,9 @@ namespace hmi_ui
         lv_spinbox_set_digit_format(mRateSpinbox, 4, 2);
         lv_spinbox_set_cursor_pos(mRateSpinbox, 2);
         lv_spinbox_set_value(mRateSpinbox, initialCenti);
-        lv_obj_set_size(mRateSpinbox, 86, 32);
-        lv_obj_set_pos(mRateSpinbox, 82, 20);
-        styleStandardSpinbox(mRateSpinbox, fontLg());
+        lv_obj_set_size(mRateSpinbox, 100, 34);
+        lv_obj_set_pos(mRateSpinbox, 74, 20);
+        styleStandardSpinbox(mRateSpinbox, fontXl());
         lv_obj_add_event_cb(
             mRateSpinbox,
             [](lv_event_t *e) {
@@ -450,7 +450,7 @@ namespace hmi_ui
         lv_label_set_text(unitLbl, "U/h");
         lv_obj_set_style_text_font(unitLbl, fontXs(), LV_PART_MAIN);
         lv_obj_set_style_text_color(unitLbl, colorViolet(), LV_PART_MAIN);
-        lv_obj_set_pos(unitLbl, 171, 29);
+        lv_obj_set_pos(unitLbl, 177, 30);
 
         mFooterLabel = lv_label_create(mRoot);
         lv_obj_set_style_text_font(mFooterLabel, fontXs(), LV_PART_MAIN);
@@ -585,7 +585,7 @@ namespace hmi_ui
         snprintf(tdbBuf, sizeof(tdbBuf), "Daily: %.2f U/d", static_cast<double>(mDraft.totalDailyBasalUnits()));
         lv_obj_t *tdbLbl = lv_label_create(mRoot);
         lv_label_set_text(tdbLbl, tdbBuf);
-        lv_obj_set_style_text_font(tdbLbl, fontMd(), LV_PART_MAIN);
+        lv_obj_set_style_text_font(tdbLbl, fontSm(), LV_PART_MAIN);
         lv_obj_set_style_text_color(tdbLbl, colorTextPrimary(), LV_PART_MAIN);
         lv_obj_set_pos(tdbLbl, 8, 28);
 
