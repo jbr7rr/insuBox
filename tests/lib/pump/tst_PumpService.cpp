@@ -3451,6 +3451,36 @@ TEST_F(TherapyRequestTest, phoneRequests_Should_BeRefused_When_TheyWaitedTooLong
     EXPECT_FALSE(mSnapshot.activeTbr.active);
 }
 
+TEST_F(TherapyRequestTest, phoneResume_Should_BeRefused_When_SavingTheStopTakesTooLong)
+{
+    // Arrange: the tone puts the command work ahead of the stop work, so the resume handles the stop
+    int stopWrites = 0;
+    mStorage.setOnWrite([this, &stopWrites](const std::string &key) {
+        if (key == "stopped" && ++stopWrites == 1)
+        {
+            mClock.advance(45);
+        }
+    });
+    k_sched_lock();
+    mDispatcher.dispatch(HmiAudioRequest{AudioTone::HMI_CONFIRM});
+    mDispatcher.dispatch(StopTherapy{});
+    mAnswers.clear();
+    mDispatcher.dispatch(ResumeTherapy{PHONE_REQUEST});
+
+    // Act
+    k_sched_unlock();
+    mService.flushCommands();
+    mStorage.setOnWrite(nullptr);
+
+    // Assert: stopped now and after a restart
+    expectAnswer(RequestKind::RESUME_THERAPY, SafetyRejectReason::REQUEST_TOO_OLD);
+    EXPECT_EQ(stopWrites, 1);
+    EXPECT_TRUE(mSnapshot.therapyStopped);
+    DeliveryLedger restarted(mStorage);
+    EXPECT_EQ(restarted.init(), 0);
+    EXPECT_TRUE(restarted.isTherapyStopped());
+}
+
 TEST_F(TherapyRequestTest, bolus_Should_BeAtLeastTheMinimum)
 {
     // Act and assert

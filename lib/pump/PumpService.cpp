@@ -202,11 +202,11 @@ void PumpService::dispatchCommand(const ServiceCommand &cmd)
         refuseCommand(cmd, SafetyRejectReason::REQUEST_TOO_OLD);
         return;
     }
+    const StartConditions conditions{cmd.stopGeneration, cmd.receivedUptimeSec + MAX_REQUEST_WAIT_SEC};
     switch (cmd.type)
     {
     case CommandType::BOLUS_REQUEST:
-        handleBolusRequest(cmd.payload.bolus,
-                           StartConditions{cmd.stopGeneration, cmd.receivedUptimeSec + MAX_REQUEST_WAIT_SEC});
+        handleBolusRequest(cmd.payload.bolus, conditions);
         break;
     case CommandType::RETRACT_REQUEST:
         handleRetractRequest();
@@ -221,7 +221,7 @@ void PumpService::dispatchCommand(const ServiceCommand &cmd)
         handleCancelTempBasal(cmd.payload.request);
         break;
     case CommandType::RESUME_THERAPY:
-        handleResumeTherapy(cmd.payload.request, cmd.stopGeneration);
+        handleResumeTherapy(cmd.payload.request, conditions);
         break;
     case CommandType::BASAL_PROFILE_UPDATE:
         handleBasalProfileUpdate(cmd.payload.basalProfile);
@@ -997,7 +997,7 @@ void PumpService::updateUnsavedStopAlarm()
     }
 }
 
-void PumpService::handleResumeTherapy(const RequestId &request, uint32_t stopGeneration)
+void PumpService::handleResumeTherapy(const RequestId &request, const StartConditions &conditions)
 {
     handleStopTherapySync(); // A stop just before this may not be handled yet
     SafetyDecision decision = ACCEPTED;
@@ -1013,9 +1013,14 @@ void PumpService::handleResumeTherapy(const RequestId &request, uint32_t stopGen
             clockSync = syncPumpClockLocked(now);
             decision = mSafetySupervisor.evaluateResume(now);
         }
-        if (mStopGeneration.load(std::memory_order_acquire) != stopGeneration)
+        if (mStopGeneration.load(std::memory_order_acquire) != conditions.stopGeneration)
         {
             decision = refuse(SafetyRejectReason::CANCELED); // The user pressed stop after this
+        }
+        else if (request.source == RequestSource::PHONE && mClock.uptimeSeconds() > conditions.latestUptimeSec)
+        {
+            // Again, because saving the stop above can be slow and the phone may have given up by now
+            decision = refuse(SafetyRejectReason::REQUEST_TOO_OLD);
         }
         else if (decision.allowed && mSafetySupervisor.isTherapyStopped())
         {

@@ -211,7 +211,7 @@ private:
     void processQueuedCommands();
     void dispatchCommand(const ServiceCommand &cmd);
 
-    /// What can still stop a delivery between the safety checks and the motor.
+    /// What can still stop a delivery or a resume between the first checks and the moment it takes effect.
     struct StartConditions
     {
         uint32_t stopGeneration{0U};
@@ -235,7 +235,7 @@ private:
     void handleCancelBolus(const CancelBolus &request);
     void handleStopTherapy(const StopTherapy &request);
     void handleStopTherapySync();
-    void handleResumeTherapy(const RequestId &request, uint32_t stopGeneration);
+    void handleResumeTherapy(const RequestId &request, const StartConditions &conditions);
     void applyTherapyStopLocked();
     void saveTherapyStopLocked();
     void updateUnsavedStopAlarm();
