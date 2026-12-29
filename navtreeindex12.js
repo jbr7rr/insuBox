@@ -1,5 +1,6 @@
 var NAVTREEINDEX12 =
 {
+"dir_23f1da277272ff86849aa9a5cd962681.html":[9,0,4,1,8,0,0,0],
 "dir_24dd4a6b2614aef815caf661628be72f.html":[9,0,4,1,8,0,0],
 "dir_2dbb83f8763ba633558ed0f9d312fdee.html":[9,0,4,1,1],
 "dir_30083c1aa0d1443ee0cb4bef0b232df7.html":[9,0,3,3,0,1],
@@ -198,6 +199,8 @@ var NAVTREEINDEX12 =
 "globals_v.html":[9,1,0,18],
 "globals_vars.html":[9,1,2],
 "hierarchy.html":[8,2],
+"ib__font__montserrat__32__digits_8c.html":[9,0,3,3,0,0,0],
+"ib__font__montserrat__32__digits_8c.html#ac38a3fc617470dbe27d025a3ef997e45":[9,0,3,3,0,0,0,0],
 "index.html":[],
 "index.html":[0],
 "index.html#autotoc_md1-initialize-workspace":[0,2,0],
@@ -207,11 +210,11 @@ var NAVTREEINDEX12 =
 "index.html#contributing--support":[0,3],
 "index.html#documentation":[0,1],
 "index.html#quickstart-zephyr-v450":[0,2],
-"logo__flat__displ_8c.html":[9,0,3,3,0,0,0],
-"logo__flat__displ_8c.html#a3b8ed2fc79f6afb0442c6986f9d46e26":[9,0,3,3,0,0,0,2],
-"logo__flat__displ_8c.html#a3c051a03a2daee19440cc7e37f2ecf4f":[9,0,3,3,0,0,0,0],
-"logo__flat__displ_8c.html#a6b77dcb22fcdc624952dc307331e5db6":[9,0,3,3,0,0,0,1],
-"logo__flat__displ_8c.html#ab610230ae1d8f884c67a887350ff95fc":[9,0,3,3,0,0,0,3],
+"logo__flat__displ_8c.html":[9,0,3,3,0,0,1],
+"logo__flat__displ_8c.html#a3b8ed2fc79f6afb0442c6986f9d46e26":[9,0,3,3,0,0,1,2],
+"logo__flat__displ_8c.html#a3c051a03a2daee19440cc7e37f2ecf4f":[9,0,3,3,0,0,1,0],
+"logo__flat__displ_8c.html#a6b77dcb22fcdc624952dc307331e5db6":[9,0,3,3,0,0,1,1],
+"logo__flat__displ_8c.html#ab610230ae1d8f884c67a887350ff95fc":[9,0,3,3,0,0,1,3],
 "mcuboot_8h.html":[9,0,4,1,2,0,0,0,0],
 "mcuboot_8h.html#ae497649634e1a37ca20445efa39a5847":[9,0,4,1,2,0,0,0,0,0],
 "mcuboot_8h.html#ae9396f2f0a40aa24f8fb619fa106427d":[9,0,4,1,2,0,0,0,0,1],
@@ -246,8 +249,5 @@ var NAVTREEINDEX12 =
 "md_doc_2ble__interface__spec.html#autotoc_md6-bond-management-service-bms":[3,5],
 "md_doc_2ble__interface__spec.html#autotoc_md7-insulin-delivery-automation-service-idas":[3,6],
 "md_doc_2ble__interface__spec.html#autotoc_md71-idd-automation-status":[3,6,0],
-"md_doc_2ble__interface__spec.html#autotoc_md72-idd-automation-control-point":[3,6,1],
-"md_doc_2ble__interface__spec.html#autotoc_md73-idd-automation-command-data":[3,6,2],
-"md_doc_2ble__interface__spec.html#autotoc_md8-insubox-settings-service-iss":[3,7],
-"md_doc_2ble__interface__spec.html#autotoc_md81-insubox-settings-control-point-procedures":[3,7,0]
+"md_doc_2ble__interface__spec.html#autotoc_md72-idd-automation-control-point":[3,6,1]
 };

@@ -191,6 +191,7 @@ var NAVTREEINDEX2 =
 "Tunes_8h.html#adfbdbc36baee852981842d731e0ccf6dafb20a1e26bb1240a3cadfe4674249d0f":[9,0,3,5,0,0,2,1,30],
 "Tunes_8h_source.html":[9,0,3,5,0,0,2],
 "UiTheme_8h.html":[9,0,3,3,0,1,26],
+"UiTheme_8h.html#abd9b4e893677daae9c68aa025d351f2a":[9,0,3,3,0,1,26,15],
 "UiTheme_8h_source.html":[9,0,3,3,0,1,26],
 "UsbDfuTransport_8cpp.html":[9,0,3,2,2],
 "UsbDfuTransport_8cpp.html#a0bb00680b3d07858aaf4247cd75ac132":[9,0,3,2,2,2],
@@ -248,6 +249,5 @@ var NAVTREEINDEX2 =
 "bt__ids_8h.html":[9,0,3,1,2,5],
 "bt__ids_8h.html#a22eaeabe7da87333c70f96e404c17c7c":[9,0,3,1,2,5,3],
 "bt__ids_8h.html#a3736535b1b8dac391b90f9dd05116156":[9,0,3,1,2,5,4],
-"bt__ids_8h.html#a380a983406e810305babd3d875cadfdf":[9,0,3,1,2,5,8],
-"bt__ids_8h.html#a4920088a0f518e8a5bd713a793ec001e":[9,0,3,1,2,5,2]
+"bt__ids_8h.html#a380a983406e810305babd3d875cadfdf":[9,0,3,1,2,5,8]
 };

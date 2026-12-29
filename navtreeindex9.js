@@ -1,5 +1,6 @@
 var NAVTREEINDEX9 =
 {
+"classhmi__ui_1_1MainScreen.html#a35443ebdc473dbf398f74b5bcb6f3672":[8,0,1,11,31],
 "classhmi__ui_1_1MainScreen.html#a35fb0f98c3d1edeed52dafcbd856b314":[7,0,11,11,14],
 "classhmi__ui_1_1MainScreen.html#a35fb0f98c3d1edeed52dafcbd856b314":[8,0,1,11,14],
 "classhmi__ui_1_1MainScreen.html#a375a7e65d0f4a3da6ec1ae5d0f2ceaed":[7,0,11,11,33],
@@ -248,6 +249,5 @@ var NAVTREEINDEX9 =
 "classhmi__ui_1_1SettingsScreen.html#ab8e84dbb5e8c56ef586b51fb7e6b816ba7d95353deddb778b6b9738b505271893":[8,0,1,18,1,3],
 "classhmi__ui_1_1SettingsScreen.html#ab8e84dbb5e8c56ef586b51fb7e6b816ba8efb7b161cb2058df1fdb02039b1d835":[7,0,11,18,1,2],
 "classhmi__ui_1_1SettingsScreen.html#ab8e84dbb5e8c56ef586b51fb7e6b816ba8efb7b161cb2058df1fdb02039b1d835":[8,0,1,18,1,2],
-"classhmi__ui_1_1SettingsScreen.html#ac0ec1eedcb0adf3921f287db34921afa":[7,0,11,18,3],
-"classhmi__ui_1_1SettingsScreen.html#ac0ec1eedcb0adf3921f287db34921afa":[8,0,1,18,3]
+"classhmi__ui_1_1SettingsScreen.html#ac0ec1eedcb0adf3921f287db34921afa":[7,0,11,18,3]
 };

@@ -91,14 +91,14 @@ $(function(){initNavTree('logo__flat__displ_8c.html','',''); });
   <div class="headertitle"><div class="title">logo_flat_displ.c File Reference</div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><code>#include &quot;lvgl/lvgl.h&quot;</code><br />
+<div class="textblock"><code>#include &lt;lvgl.h&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for logo_flat_displ.c:</div>
 <div class="dyncontent">
 <div class="center"><img src="logo__flat__displ_8c__incl.png" border="0" usemap="#alib_2hmi_2insubox_2assets_2logo__flat__displ_8c" loading="lazy" alt=""/></div>
 <map name="alib_2hmi_2insubox_2assets_2logo__flat__displ_8c" id="alib_2hmi_2insubox_2assets_2logo__flat__displ_8c">
 <area shape="rect" title=" " alt="" coords="5,5,173,50"/>
-<area shape="rect" title=" " alt="" coords="46,98,132,126"/>
+<area shape="rect" title=" " alt="" coords="60,98,118,126"/>
 <area shape="poly" title=" " alt="" coords="91,48,92,83,86,82,87,52"/>
 </map>
 </div>
@@ -155,14 +155,19 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <b>Initial value:</b><div class="fragment"><div class="line">= {</div>
-<div class="line">    .header.cf = LV_COLOR_FORMAT_RGB565,</div>
 <div class="line">    .header.magic = LV_IMAGE_HEADER_MAGIC,</div>
+<div class="line">    .header.cf = LV_COLOR_FORMAT_I2,</div>
+<div class="line">    .header.flags = 0,</div>
 <div class="line">    .header.w = 284,</div>
 <div class="line">    .header.h = 76,</div>
-<div class="line">    .data_size = 21584 * 2,</div>
+<div class="line">    .header.stride = 71,</div>
+<div class="line">    .header.reserved_2 = 0,</div>
+<div class="line">    .data_size = <span class="keyword">sizeof</span>(<a class="code hl_variable" href="#ab610230ae1d8f884c67a887350ff95fc">logo_flat_displ_map</a>),</div>
 <div class="line">    .data = <a class="code hl_variable" href="#ab610230ae1d8f884c67a887350ff95fc">logo_flat_displ_map</a>,</div>
+<div class="line">    .reserved = NULL,</div>
+<div class="line">    .reserved_2 = NULL,</div>
 <div class="line">}</div>
-<div class="ttc" id="alogo__flat__displ_8c_html_ab610230ae1d8f884c67a887350ff95fc"><div class="ttname"><a href="#ab610230ae1d8f884c67a887350ff95fc">logo_flat_displ_map</a></div><div class="ttdeci">const LV_ATTRIBUTE_MEM_ALIGN LV_ATTRIBUTE_LARGE_CONST LV_ATTRIBUTE_IMAGE_LOGO_FLAT_DISPL uint8_t logo_flat_displ_map[]</div><div class="ttdef"><b>Definition</b> logo_flat_displ.c:24</div></div>
+<div class="ttc" id="alogo__flat__displ_8c_html_ab610230ae1d8f884c67a887350ff95fc"><div class="ttname"><a href="#ab610230ae1d8f884c67a887350ff95fc">logo_flat_displ_map</a></div><div class="ttdeci">const LV_ATTRIBUTE_MEM_ALIGN LV_ATTRIBUTE_LARGE_CONST LV_ATTRIBUTE_IMAGE_LOGO_FLAT_DISPL uint8_t logo_flat_displ_map[]</div><div class="ttdef"><b>Definition</b> logo_flat_displ.c:17</div></div>
 </div><!-- fragment -->
 </div>
 </div>

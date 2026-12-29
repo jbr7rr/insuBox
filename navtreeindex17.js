@@ -1,5 +1,6 @@
 var NAVTREEINDEX17 =
 {
+"structPumpTherapySnapshot.html#a1a943eee70c29473a485ec58f7abb1c7":[8,0,132,15],
 "structPumpTherapySnapshot.html#a1c4e11a871dbd3f795d79582f08d1b95":[8,0,132,8],
 "structPumpTherapySnapshot.html#a1c92f5cdc8e68d67790b96fb0ab67781":[8,0,132,13],
 "structPumpTherapySnapshot.html#a1dd47b428960739b99d0f9c6c7d4b5d4":[8,0,132,29],
@@ -248,6 +249,5 @@ var NAVTREEINDEX17 =
 "structhmi__ui_1_1SafetyLimitsScreenCallbacks.html#abb973202af46f6d584ec36e6330bce23":[8,0,1,15,1],
 "structhmi__ui_1_1SettingsScreenCallbacks.html":[7,0,11,17],
 "structhmi__ui_1_1SettingsScreenCallbacks.html":[8,0,1,17],
-"structhmi__ui_1_1SettingsScreenCallbacks.html#a2a33f12549a61103ff7bab04cb1d7536":[7,0,11,17,2],
-"structhmi__ui_1_1SettingsScreenCallbacks.html#a2a33f12549a61103ff7bab04cb1d7536":[8,0,1,17,2]
+"structhmi__ui_1_1SettingsScreenCallbacks.html#a2a33f12549a61103ff7bab04cb1d7536":[7,0,11,17,2]
 };

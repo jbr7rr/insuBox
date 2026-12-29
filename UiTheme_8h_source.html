@@ -97,228 +97,192 @@ $(function(){initNavTree('UiTheme_8h_source.html','',''); });
 <div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#include &lt;cstdint&gt;</span></div>
 <div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#include &lt;lvgl.h&gt;</span></div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span> </div>
-<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacehmi__ui.html">hmi_ui</a></div>
-<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span>{</div>
-<div class="line"><a id="l00009" name="l00009"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#ae4799c996d5f32488bdc48dde5a35e52">    9</a></span>    <span class="keyword">constexpr</span> int32_t <a class="code hl_variable" href="namespacehmi__ui.html#ae4799c996d5f32488bdc48dde5a35e52">DISPLAY_WIDTH</a> = 284;</div>
-<div class="line"><a id="l00010" name="l00010"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#a60b53a248dbf0347249918f274a92ed4">   10</a></span>    <span class="keyword">constexpr</span> int32_t <a class="code hl_variable" href="namespacehmi__ui.html#a60b53a248dbf0347249918f274a92ed4">DISPLAY_HEIGHT</a> = 76;</div>
-<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span> </div>
-<div class="line"><a id="l00012" name="l00012"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#a83fa0e7c0a1d632541beccecc84bba19">   12</a></span>    <span class="keyword">constexpr</span> int32_t <a class="code hl_variable" href="namespacehmi__ui.html#a83fa0e7c0a1d632541beccecc84bba19">ACTION_BTN_WIDTH</a> = 64;</div>
-<div class="line"><a id="l00013" name="l00013"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#a1a193ee823c86c0d9bbf4d41a3a7f6e7">   13</a></span>    <span class="keyword">constexpr</span> int32_t <a class="code hl_variable" href="namespacehmi__ui.html#a1a193ee823c86c0d9bbf4d41a3a7f6e7">ACTION_BTN_HEIGHT</a> = 24;</div>
-<div class="line"><a id="l00014" name="l00014"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#af6be3ce65c9e6de24ae4b442fb47b397">   14</a></span>    <span class="keyword">constexpr</span> int32_t <a class="code hl_variable" href="namespacehmi__ui.html#af6be3ce65c9e6de24ae4b442fb47b397">ACTION_BTN_COMPACT_HEIGHT</a> = 22;</div>
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#a487f330d6a1b5b2d6c3f0e87661e510a">   15</a></span>    <span class="keyword">constexpr</span> int32_t <a class="code hl_variable" href="namespacehmi__ui.html#a487f330d6a1b5b2d6c3f0e87661e510a">ACTION_BTN_INLINE_WIDTH</a> = 44;</div>
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#a824fca874bdfc64d9200902b7c8ff36a">   16</a></span>    <span class="keyword">constexpr</span> int32_t <a class="code hl_variable" href="namespacehmi__ui.html#a824fca874bdfc64d9200902b7c8ff36a">ACTION_COL_X</a> = 212;</div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#a41c37fbd51233bcf861481590d7b8bd9">   17</a></span>    <span class="keyword">constexpr</span> int32_t <a class="code hl_variable" href="namespacehmi__ui.html#a41c37fbd51233bcf861481590d7b8bd9">ACTION_TOP_Y</a> = 10;</div>
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#a0afd9aced8694c8f56cebf3236e33dbd">   18</a></span>    <span class="keyword">constexpr</span> int32_t <a class="code hl_variable" href="namespacehmi__ui.html#a0afd9aced8694c8f56cebf3236e33dbd">ACTION_BOT_Y</a> = 42;</div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#a8786fb7656e9998025f45a9e1a106e45">   19</a></span>    <span class="keyword">constexpr</span> int32_t <a class="code hl_variable" href="namespacehmi__ui.html#a8786fb7656e9998025f45a9e1a106e45">ACTION_MID_Y</a> = 26;</div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span> </div>
-<div class="foldopen" id="foldopen00021" data-start="{" data-end="}">
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#ab2d7788e6d8590f6f8d446fffddb3710">   21</a></span>    <span class="keyword">inline</span> lv_color_t <a class="code hl_function" href="namespacehmi__ui.html#ab2d7788e6d8590f6f8d446fffddb3710">colorBg</a>()</div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>    {</div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>        <span class="keywordflow">return</span> lv_color_hex(0x000000);</div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>    }</div>
+<div class="line"><a id="l00007" name="l00007"></a><span class="lineno"><a class="line" href="UiTheme_8h.html#abd9b4e893677daae9c68aa025d351f2a">    7</a></span><a class="code hl_function" href="UiTheme_8h.html#abd9b4e893677daae9c68aa025d351f2a">LV_FONT_DECLARE</a>(<a class="code hl_variable" href="ib__font__montserrat__32__digits_8c.html#ac38a3fc617470dbe27d025a3ef997e45">ib_font_montserrat_32_digits</a>);</div>
+<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span> </div>
+<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacehmi__ui.html">hmi_ui</a></div>
+<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span>{</div>
+<div class="line"><a id="l00011" name="l00011"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#ae4799c996d5f32488bdc48dde5a35e52">   11</a></span>    <span class="keyword">constexpr</span> int32_t <a class="code hl_variable" href="namespacehmi__ui.html#ae4799c996d5f32488bdc48dde5a35e52">DISPLAY_WIDTH</a> = 284;</div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#a60b53a248dbf0347249918f274a92ed4">   12</a></span>    <span class="keyword">constexpr</span> int32_t <a class="code hl_variable" href="namespacehmi__ui.html#a60b53a248dbf0347249918f274a92ed4">DISPLAY_HEIGHT</a> = 76;</div>
+<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span> </div>
+<div class="line"><a id="l00014" name="l00014"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#a83fa0e7c0a1d632541beccecc84bba19">   14</a></span>    <span class="keyword">constexpr</span> int32_t <a class="code hl_variable" href="namespacehmi__ui.html#a83fa0e7c0a1d632541beccecc84bba19">ACTION_BTN_WIDTH</a> = 64;</div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#a1a193ee823c86c0d9bbf4d41a3a7f6e7">   15</a></span>    <span class="keyword">constexpr</span> int32_t <a class="code hl_variable" href="namespacehmi__ui.html#a1a193ee823c86c0d9bbf4d41a3a7f6e7">ACTION_BTN_HEIGHT</a> = 24;</div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#af6be3ce65c9e6de24ae4b442fb47b397">   16</a></span>    <span class="keyword">constexpr</span> int32_t <a class="code hl_variable" href="namespacehmi__ui.html#af6be3ce65c9e6de24ae4b442fb47b397">ACTION_BTN_COMPACT_HEIGHT</a> = 22;</div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#a487f330d6a1b5b2d6c3f0e87661e510a">   17</a></span>    <span class="keyword">constexpr</span> int32_t <a class="code hl_variable" href="namespacehmi__ui.html#a487f330d6a1b5b2d6c3f0e87661e510a">ACTION_BTN_INLINE_WIDTH</a> = 44;</div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#a824fca874bdfc64d9200902b7c8ff36a">   18</a></span>    <span class="keyword">constexpr</span> int32_t <a class="code hl_variable" href="namespacehmi__ui.html#a824fca874bdfc64d9200902b7c8ff36a">ACTION_COL_X</a> = 212;</div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#a41c37fbd51233bcf861481590d7b8bd9">   19</a></span>    <span class="keyword">constexpr</span> int32_t <a class="code hl_variable" href="namespacehmi__ui.html#a41c37fbd51233bcf861481590d7b8bd9">ACTION_TOP_Y</a> = 10;</div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#a0afd9aced8694c8f56cebf3236e33dbd">   20</a></span>    <span class="keyword">constexpr</span> int32_t <a class="code hl_variable" href="namespacehmi__ui.html#a0afd9aced8694c8f56cebf3236e33dbd">ACTION_BOT_Y</a> = 42;</div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#a8786fb7656e9998025f45a9e1a106e45">   21</a></span>    <span class="keyword">constexpr</span> int32_t <a class="code hl_variable" href="namespacehmi__ui.html#a8786fb7656e9998025f45a9e1a106e45">ACTION_MID_Y</a> = 26;</div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span> </div>
+<div class="foldopen" id="foldopen00023" data-start="{" data-end="}">
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#ab2d7788e6d8590f6f8d446fffddb3710">   23</a></span>    <span class="keyword">inline</span> lv_color_t <a class="code hl_function" href="namespacehmi__ui.html#ab2d7788e6d8590f6f8d446fffddb3710">colorBg</a>()</div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>    {</div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>        <span class="keywordflow">return</span> lv_color_hex(0x000000);</div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>    }</div>
 </div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span> </div>
-<div class="foldopen" id="foldopen00026" data-start="{" data-end="}">
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#a9cafcc96fe9a0c9d6755374746045dfe">   26</a></span>    <span class="keyword">inline</span> lv_color_t <a class="code hl_function" href="namespacehmi__ui.html#a9cafcc96fe9a0c9d6755374746045dfe">colorSurface</a>()</div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>    {</div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>        <span class="keywordflow">return</span> lv_color_hex(0x14161D);</div>
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>    }</div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span> </div>
+<div class="foldopen" id="foldopen00028" data-start="{" data-end="}">
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#a9cafcc96fe9a0c9d6755374746045dfe">   28</a></span>    <span class="keyword">inline</span> lv_color_t <a class="code hl_function" href="namespacehmi__ui.html#a9cafcc96fe9a0c9d6755374746045dfe">colorSurface</a>()</div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>    {</div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>        <span class="keywordflow">return</span> lv_color_hex(0x14161D);</div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>    }</div>
 </div>
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span> </div>
-<div class="foldopen" id="foldopen00031" data-start="{" data-end="}">
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#a39c6b860808a47d431d5bfd0b987f000">   31</a></span>    <span class="keyword">inline</span> lv_color_t <a class="code hl_function" href="namespacehmi__ui.html#a39c6b860808a47d431d5bfd0b987f000">colorDivider</a>()</div>
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>    {</div>
-<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>        <span class="keywordflow">return</span> lv_color_hex(0x2E3342);</div>
-<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>    }</div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span> </div>
+<div class="foldopen" id="foldopen00033" data-start="{" data-end="}">
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#a39c6b860808a47d431d5bfd0b987f000">   33</a></span>    <span class="keyword">inline</span> lv_color_t <a class="code hl_function" href="namespacehmi__ui.html#a39c6b860808a47d431d5bfd0b987f000">colorDivider</a>()</div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>    {</div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>        <span class="keywordflow">return</span> lv_color_hex(0x2E3342);</div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>    }</div>
 </div>
-<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span> </div>
-<div class="foldopen" id="foldopen00036" data-start="{" data-end="}">
-<div class="line"><a id="l00036" name="l00036"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#af54c52f5318691c80a4331dbaa537fea">   36</a></span>    <span class="keyword">inline</span> lv_color_t <a class="code hl_function" href="namespacehmi__ui.html#af54c52f5318691c80a4331dbaa537fea">colorTextPrimary</a>()</div>
-<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>    {</div>
-<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>        <span class="keywordflow">return</span> lv_color_hex(0xFFFFFF);</div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>    }</div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span> </div>
+<div class="foldopen" id="foldopen00038" data-start="{" data-end="}">
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#af54c52f5318691c80a4331dbaa537fea">   38</a></span>    <span class="keyword">inline</span> lv_color_t <a class="code hl_function" href="namespacehmi__ui.html#af54c52f5318691c80a4331dbaa537fea">colorTextPrimary</a>()</div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>    {</div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>        <span class="keywordflow">return</span> lv_color_hex(0xFFFFFF);</div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>    }</div>
 </div>
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span> </div>
-<div class="foldopen" id="foldopen00041" data-start="{" data-end="}">
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#a2a979182797f69ba1261851602d24592">   41</a></span>    <span class="keyword">inline</span> lv_color_t <a class="code hl_function" href="namespacehmi__ui.html#a2a979182797f69ba1261851602d24592">colorTextMuted</a>()</div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>    {</div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>        <span class="keywordflow">return</span> lv_color_hex(0xA6B0C3);</div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>    }</div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span> </div>
+<div class="foldopen" id="foldopen00043" data-start="{" data-end="}">
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#a2a979182797f69ba1261851602d24592">   43</a></span>    <span class="keyword">inline</span> lv_color_t <a class="code hl_function" href="namespacehmi__ui.html#a2a979182797f69ba1261851602d24592">colorTextMuted</a>()</div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>    {</div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>        <span class="keywordflow">return</span> lv_color_hex(0xA6B0C3);</div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>    }</div>
 </div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span> </div>
-<div class="foldopen" id="foldopen00046" data-start="{" data-end="}">
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#a80ec011224316d73ce85f49bdc9fa243">   46</a></span>    <span class="keyword">inline</span> lv_color_t <a class="code hl_function" href="namespacehmi__ui.html#a80ec011224316d73ce85f49bdc9fa243">colorAccent</a>()</div>
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>    {</div>
-<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>        <span class="keywordflow">return</span> lv_color_hex(0xB967FF);</div>
-<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>    }</div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span> </div>
+<div class="foldopen" id="foldopen00048" data-start="{" data-end="}">
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#a80ec011224316d73ce85f49bdc9fa243">   48</a></span>    <span class="keyword">inline</span> lv_color_t <a class="code hl_function" href="namespacehmi__ui.html#a80ec011224316d73ce85f49bdc9fa243">colorAccent</a>()</div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>    {</div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>        <span class="keywordflow">return</span> lv_color_hex(0xB967FF);</div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>    }</div>
 </div>
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span></div>
-<div class="foldopen" id="foldopen00056" data-start="{" data-end="}">
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#a375ee871fe174a0d4d0c5858feb1fafa">   56</a></span>    <span class="keyword">inline</span> lv_color_t <a class="code hl_function" href="namespacehmi__ui.html#a375ee871fe174a0d4d0c5858feb1fafa">colorViolet</a>()</div>
-<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>    {</div>
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>        <span class="keywordflow">return</span> lv_color_hex(0xC1A0FF);</div>
-<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>    }</div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span></div>
+<div class="foldopen" id="foldopen00058" data-start="{" data-end="}">
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#a375ee871fe174a0d4d0c5858feb1fafa">   58</a></span>    <span class="keyword">inline</span> lv_color_t <a class="code hl_function" href="namespacehmi__ui.html#a375ee871fe174a0d4d0c5858feb1fafa">colorViolet</a>()</div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>    {</div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>        <span class="keywordflow">return</span> lv_color_hex(0xC1A0FF);</div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>    }</div>
 </div>
-<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span> </div>
-<div class="foldopen" id="foldopen00061" data-start="{" data-end="}">
-<div class="line"><a id="l00061" name="l00061"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#a406f3cf5e9b0ab439a58c3c5ebfe0df0">   61</a></span>    <span class="keyword">inline</span> lv_color_t <a class="code hl_function" href="namespacehmi__ui.html#a406f3cf5e9b0ab439a58c3c5ebfe0df0">colorCyan</a>()</div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>    {</div>
-<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>        <span class="keywordflow">return</span> lv_color_hex(0x00D8FF);</div>
-<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>    }</div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span> </div>
+<div class="foldopen" id="foldopen00063" data-start="{" data-end="}">
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#a406f3cf5e9b0ab439a58c3c5ebfe0df0">   63</a></span>    <span class="keyword">inline</span> lv_color_t <a class="code hl_function" href="namespacehmi__ui.html#a406f3cf5e9b0ab439a58c3c5ebfe0df0">colorCyan</a>()</div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>    {</div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>        <span class="keywordflow">return</span> lv_color_hex(0x00D8FF);</div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>    }</div>
 </div>
-<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span> </div>
-<div class="foldopen" id="foldopen00066" data-start="{" data-end="}">
-<div class="line"><a id="l00066" name="l00066"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#a5f8ebc25bbb1055bffcb6d57f4142b0c">   66</a></span>    <span class="keyword">inline</span> lv_color_t <a class="code hl_function" href="namespacehmi__ui.html#a5f8ebc25bbb1055bffcb6d57f4142b0c">colorGreen</a>()</div>
-<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>    {</div>
-<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>        <span class="keywordflow">return</span> lv_color_hex(0x2EE58D);</div>
-<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>    }</div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span> </div>
+<div class="foldopen" id="foldopen00068" data-start="{" data-end="}">
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#a5f8ebc25bbb1055bffcb6d57f4142b0c">   68</a></span>    <span class="keyword">inline</span> lv_color_t <a class="code hl_function" href="namespacehmi__ui.html#a5f8ebc25bbb1055bffcb6d57f4142b0c">colorGreen</a>()</div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>    {</div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>        <span class="keywordflow">return</span> lv_color_hex(0x2EE58D);</div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>    }</div>
 </div>
-<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span> </div>
-<div class="foldopen" id="foldopen00071" data-start="{" data-end="}">
-<div class="line"><a id="l00071" name="l00071"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#a53df2f12a94fdedb51395c7d3aa648f4">   71</a></span>    <span class="keyword">inline</span> lv_color_t <a class="code hl_function" href="namespacehmi__ui.html#a53df2f12a94fdedb51395c7d3aa648f4">colorAmber</a>()</div>
-<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>    {</div>
-<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>        <span class="keywordflow">return</span> lv_color_hex(0xFFB020);</div>
-<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>    }</div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span> </div>
+<div class="foldopen" id="foldopen00073" data-start="{" data-end="}">
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#a53df2f12a94fdedb51395c7d3aa648f4">   73</a></span>    <span class="keyword">inline</span> lv_color_t <a class="code hl_function" href="namespacehmi__ui.html#a53df2f12a94fdedb51395c7d3aa648f4">colorAmber</a>()</div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>    {</div>
+<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>        <span class="keywordflow">return</span> lv_color_hex(0xFFB020);</div>
+<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>    }</div>
 </div>
-<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span> </div>
-<div class="foldopen" id="foldopen00076" data-start="{" data-end="}">
-<div class="line"><a id="l00076" name="l00076"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#a635c46d2010dc991f2776719f93a8579">   76</a></span>    <span class="keyword">inline</span> lv_color_t <a class="code hl_function" href="namespacehmi__ui.html#a635c46d2010dc991f2776719f93a8579">colorRed</a>()</div>
-<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>    {</div>
-<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>        <span class="keywordflow">return</span> lv_color_hex(0xFF3B4E);</div>
-<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>    }</div>
+<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span> </div>
+<div class="foldopen" id="foldopen00078" data-start="{" data-end="}">
+<div class="line"><a id="l00078" name="l00078"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#a635c46d2010dc991f2776719f93a8579">   78</a></span>    <span class="keyword">inline</span> lv_color_t <a class="code hl_function" href="namespacehmi__ui.html#a635c46d2010dc991f2776719f93a8579">colorRed</a>()</div>
+<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>    {</div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>        <span class="keywordflow">return</span> lv_color_hex(0xFF3B4E);</div>
+<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>    }</div>
 </div>
-<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span> </div>
-<div class="foldopen" id="foldopen00081" data-start="{" data-end="}">
-<div class="line"><a id="l00081" name="l00081"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#aad5d54eb495beeb42dc69f983d755bd1">   81</a></span>    <span class="keyword">inline</span> <span class="keyword">const</span> lv_font_t *<a class="code hl_function" href="namespacehmi__ui.html#aad5d54eb495beeb42dc69f983d755bd1">fontXs</a>()</div>
-<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>    {</div>
-<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span><span class="preprocessor">#if LV_FONT_MONTSERRAT_12</span></div>
-<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>        <span class="keywordflow">return</span> &amp;lv_font_montserrat_12;</div>
-<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span><span class="preprocessor">#else</span></div>
-<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>        <span class="keywordflow">return</span> LV_FONT_DEFAULT;</div>
-<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span><span class="preprocessor">#endif</span></div>
-<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>    }</div>
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span> </div>
+<div class="foldopen" id="foldopen00083" data-start="{" data-end="}">
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#aad5d54eb495beeb42dc69f983d755bd1">   83</a></span>    <span class="keyword">inline</span> <span class="keyword">const</span> lv_font_t *<a class="code hl_function" href="namespacehmi__ui.html#aad5d54eb495beeb42dc69f983d755bd1">fontXs</a>()</div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>    {</div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>        <span class="keywordflow">return</span> &amp;lv_font_montserrat_12;</div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>    }</div>
 </div>
-<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span> </div>
-<div class="foldopen" id="foldopen00090" data-start="{" data-end="}">
-<div class="line"><a id="l00090" name="l00090"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#a8cc217ec127526540acf588c473f8ef2">   90</a></span>    <span class="keyword">inline</span> <span class="keyword">const</span> lv_font_t *<a class="code hl_function" href="namespacehmi__ui.html#a8cc217ec127526540acf588c473f8ef2">fontSm</a>()</div>
-<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>    {</div>
-<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span><span class="preprocessor">#if LV_FONT_MONTSERRAT_14</span></div>
-<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>        <span class="keywordflow">return</span> &amp;lv_font_montserrat_14;</div>
-<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span><span class="preprocessor">#else</span></div>
-<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>        <span class="keywordflow">return</span> LV_FONT_DEFAULT;</div>
-<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span><span class="preprocessor">#endif</span></div>
-<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>    }</div>
+<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span> </div>
+<div class="foldopen" id="foldopen00088" data-start="{" data-end="}">
+<div class="line"><a id="l00088" name="l00088"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#a8cc217ec127526540acf588c473f8ef2">   88</a></span>    <span class="keyword">inline</span> <span class="keyword">const</span> lv_font_t *<a class="code hl_function" href="namespacehmi__ui.html#a8cc217ec127526540acf588c473f8ef2">fontSm</a>()</div>
+<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>    {</div>
+<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>        <span class="keywordflow">return</span> &amp;lv_font_montserrat_14;</div>
+<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>    }</div>
 </div>
-<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span> </div>
-<div class="foldopen" id="foldopen00099" data-start="{" data-end="}">
-<div class="line"><a id="l00099" name="l00099"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#a9f26cd5c7b68229bb972e624af2631ef">   99</a></span>    <span class="keyword">inline</span> <span class="keyword">const</span> lv_font_t *<a class="code hl_function" href="namespacehmi__ui.html#a9f26cd5c7b68229bb972e624af2631ef">fontMd</a>()</div>
-<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>    {</div>
-<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span><span class="preprocessor">#if LV_FONT_MONTSERRAT_16</span></div>
-<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>        <span class="keywordflow">return</span> &amp;lv_font_montserrat_16;</div>
-<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span><span class="preprocessor">#else</span></div>
-<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>        <span class="keywordflow">return</span> LV_FONT_DEFAULT;</div>
-<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span> </div>
+<div class="foldopen" id="foldopen00093" data-start="{" data-end="}">
+<div class="line"><a id="l00093" name="l00093"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#adb76e5cf040e955ee03e8b4b66f9db99">   93</a></span>    <span class="keyword">inline</span> <span class="keyword">const</span> lv_font_t *<a class="code hl_function" href="namespacehmi__ui.html#adb76e5cf040e955ee03e8b4b66f9db99">fontXl</a>()</div>
+<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>    {</div>
+<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>        <span class="keywordflow">return</span> &amp;lv_font_montserrat_24;</div>
+<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>    }</div>
+</div>
+<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span></div>
+<div class="foldopen" id="foldopen00103" data-start="{" data-end="}">
+<div class="line"><a id="l00103" name="l00103"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#a4ad1089d695f1fea9e1cfb0c6332581a">  103</a></span>    <span class="keyword">inline</span> <span class="keyword">const</span> lv_font_t *<a class="code hl_function" href="namespacehmi__ui.html#a4ad1089d695f1fea9e1cfb0c6332581a">fontGlucose</a>()</div>
+<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>    {</div>
+<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>        <span class="keywordflow">return</span> &amp;<a class="code hl_variable" href="ib__font__montserrat__32__digits_8c.html#ac38a3fc617470dbe27d025a3ef997e45">ib_font_montserrat_32_digits</a>;</div>
 <div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>    }</div>
 </div>
-<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span> </div>
-<div class="foldopen" id="foldopen00108" data-start="{" data-end="}">
-<div class="line"><a id="l00108" name="l00108"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#a880899bdd7c96842b93c499db7f607c8">  108</a></span>    <span class="keyword">inline</span> <span class="keyword">const</span> lv_font_t *<a class="code hl_function" href="namespacehmi__ui.html#a880899bdd7c96842b93c499db7f607c8">fontLg</a>()</div>
-<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>    {</div>
-<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span><span class="preprocessor">#if LV_FONT_MONTSERRAT_20</span></div>
-<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>        <span class="keywordflow">return</span> &amp;lv_font_montserrat_20;</div>
-<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span><span class="preprocessor">#else</span></div>
-<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>        <span class="keywordflow">return</span> LV_FONT_DEFAULT;</div>
-<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span><span class="preprocessor">#endif</span></div>
-<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>    }</div>
+<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span></div>
+<div class="foldopen" id="foldopen00113" data-start="{" data-end="}">
+<div class="line"><a id="l00113" name="l00113"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#a8473cafdbfefd0551159d240f58d79ce">  113</a></span>    <span class="keyword">inline</span> <span class="keywordtype">void</span> <a class="code hl_function" href="namespacehmi__ui.html#a8473cafdbfefd0551159d240f58d79ce">styleFlatMenuButton</a>(lv_obj_t *btn)</div>
+<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>    {</div>
+<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>        lv_obj_remove_style_all(btn);</div>
+<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>        lv_obj_set_style_radius(btn, 3, LV_PART_MAIN);</div>
+<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>        lv_obj_set_style_bg_opa(btn, LV_OPA_TRANSP, LV_PART_MAIN);</div>
+<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>        lv_obj_set_style_border_width(btn, 2, LV_PART_MAIN);</div>
+<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>        lv_obj_set_style_border_opa(btn, LV_OPA_TRANSP, LV_PART_MAIN);</div>
+<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>        lv_obj_set_style_text_font(btn, <a class="code hl_function" href="namespacehmi__ui.html#aad5d54eb495beeb42dc69f983d755bd1">fontXs</a>(), LV_PART_MAIN);</div>
+<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>        lv_obj_set_style_text_color(btn, <a class="code hl_function" href="namespacehmi__ui.html#a2a979182797f69ba1261851602d24592">colorTextMuted</a>(), LV_PART_MAIN);</div>
+<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span> </div>
+<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>        lv_obj_set_style_border_opa(btn, LV_OPA_COVER, LV_PART_MAIN | LV_STATE_FOCUSED);</div>
+<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>        lv_obj_set_style_border_color(btn, <a class="code hl_function" href="namespacehmi__ui.html#a375ee871fe174a0d4d0c5858feb1fafa">colorViolet</a>(), LV_PART_MAIN | LV_STATE_FOCUSED);</div>
+<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>        lv_obj_set_style_text_color(btn, <a class="code hl_function" href="namespacehmi__ui.html#af54c52f5318691c80a4331dbaa537fea">colorTextPrimary</a>(), LV_PART_MAIN | LV_STATE_FOCUSED);</div>
+<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>        lv_obj_set_style_border_color(btn, <a class="code hl_function" href="namespacehmi__ui.html#af54c52f5318691c80a4331dbaa537fea">colorTextPrimary</a>(), LV_PART_MAIN | LV_STATE_PRESSED | LV_STATE_FOCUSED);</div>
+<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>    }</div>
 </div>
-<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span> </div>
-<div class="foldopen" id="foldopen00117" data-start="{" data-end="}">
-<div class="line"><a id="l00117" name="l00117"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#adb76e5cf040e955ee03e8b4b66f9db99">  117</a></span>    <span class="keyword">inline</span> <span class="keyword">const</span> lv_font_t *<a class="code hl_function" href="namespacehmi__ui.html#adb76e5cf040e955ee03e8b4b66f9db99">fontXl</a>()</div>
-<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>    {</div>
-<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span><span class="preprocessor">#if LV_FONT_MONTSERRAT_24</span></div>
-<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>        <span class="keywordflow">return</span> &amp;lv_font_montserrat_24;</div>
-<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span><span class="preprocessor">#else</span></div>
-<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>        <span class="keywordflow">return</span> <a class="code hl_function" href="namespacehmi__ui.html#a880899bdd7c96842b93c499db7f607c8">fontLg</a>();</div>
-<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span><span class="preprocessor">#endif</span></div>
-<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>    }</div>
+<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span></div>
+<div class="foldopen" id="foldopen00135" data-start="{" data-end="}">
+<div class="line"><a id="l00135" name="l00135"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#ae3febeff7c5b84bcb54c2f6866f32f08">  135</a></span>    <span class="keyword">inline</span> <span class="keywordtype">void</span> <a class="code hl_function" href="namespacehmi__ui.html#ae3febeff7c5b84bcb54c2f6866f32f08">styleActionButton</a>(lv_obj_t *btn, <span class="keywordtype">bool</span> stop)</div>
+<div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span>    {</div>
+<div class="line"><a id="l00137" name="l00137"></a><span class="lineno">  137</span>        lv_obj_remove_style_all(btn);</div>
+<div class="line"><a id="l00138" name="l00138"></a><span class="lineno">  138</span>        lv_obj_set_style_radius(btn, 4, LV_PART_MAIN);</div>
+<div class="line"><a id="l00139" name="l00139"></a><span class="lineno">  139</span>        lv_obj_set_style_bg_opa(btn, LV_OPA_TRANSP, LV_PART_MAIN);</div>
+<div class="line"><a id="l00140" name="l00140"></a><span class="lineno">  140</span>        lv_obj_set_style_text_color(btn, stop ? <a class="code hl_function" href="namespacehmi__ui.html#a635c46d2010dc991f2776719f93a8579">colorRed</a>() : <a class="code hl_function" href="namespacehmi__ui.html#a2a979182797f69ba1261851602d24592">colorTextMuted</a>(), LV_PART_MAIN);</div>
+<div class="line"><a id="l00141" name="l00141"></a><span class="lineno">  141</span>        lv_obj_set_style_text_font(btn, <a class="code hl_function" href="namespacehmi__ui.html#a8cc217ec127526540acf588c473f8ef2">fontSm</a>(), LV_PART_MAIN);</div>
+<div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span>        lv_obj_set_style_border_width(btn, 2, LV_STATE_FOCUSED);</div>
+<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span>        lv_obj_set_style_border_color(btn, stop ? <a class="code hl_function" href="namespacehmi__ui.html#a635c46d2010dc991f2776719f93a8579">colorRed</a>() : <a class="code hl_function" href="namespacehmi__ui.html#a375ee871fe174a0d4d0c5858feb1fafa">colorViolet</a>(), LV_STATE_FOCUSED);</div>
+<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>        lv_obj_set_style_text_color(btn, stop ? <a class="code hl_function" href="namespacehmi__ui.html#a635c46d2010dc991f2776719f93a8579">colorRed</a>() : <a class="code hl_function" href="namespacehmi__ui.html#af54c52f5318691c80a4331dbaa537fea">colorTextPrimary</a>(), LV_STATE_FOCUSED);</div>
+<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span>        lv_obj_set_style_border_color(btn, <a class="code hl_function" href="namespacehmi__ui.html#af54c52f5318691c80a4331dbaa537fea">colorTextPrimary</a>(), LV_STATE_PRESSED | LV_STATE_FOCUSED);</div>
+<div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span>    }</div>
 </div>
-<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span></div>
-<div class="foldopen" id="foldopen00131" data-start="{" data-end="}">
-<div class="line"><a id="l00131" name="l00131"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#a4ad1089d695f1fea9e1cfb0c6332581a">  131</a></span>    <span class="keyword">inline</span> <span class="keyword">const</span> lv_font_t *<a class="code hl_function" href="namespacehmi__ui.html#a4ad1089d695f1fea9e1cfb0c6332581a">fontGlucose</a>()</div>
-<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span>    {</div>
-<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span><span class="preprocessor">#if LV_FONT_MONTSERRAT_32</span></div>
-<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span>        <span class="keywordflow">return</span> &amp;lv_font_montserrat_32;</div>
-<div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span><span class="preprocessor">#else</span></div>
-<div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span>        <span class="keywordflow">return</span> <a class="code hl_function" href="namespacehmi__ui.html#adb76e5cf040e955ee03e8b4b66f9db99">fontXl</a>();</div>
-<div class="line"><a id="l00137" name="l00137"></a><span class="lineno">  137</span><span class="preprocessor">#endif</span></div>
-<div class="line"><a id="l00138" name="l00138"></a><span class="lineno">  138</span>    }</div>
-</div>
-<div class="line"><a id="l00139" name="l00139"></a><span class="lineno">  139</span></div>
-<div class="foldopen" id="foldopen00145" data-start="{" data-end="}">
-<div class="line"><a id="l00145" name="l00145"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#a8473cafdbfefd0551159d240f58d79ce">  145</a></span>    <span class="keyword">inline</span> <span class="keywordtype">void</span> <a class="code hl_function" href="namespacehmi__ui.html#a8473cafdbfefd0551159d240f58d79ce">styleFlatMenuButton</a>(lv_obj_t *btn)</div>
-<div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span>    {</div>
-<div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span>        lv_obj_remove_style_all(btn);</div>
-<div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span>        lv_obj_set_style_radius(btn, 3, LV_PART_MAIN);</div>
-<div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span>        lv_obj_set_style_bg_opa(btn, LV_OPA_TRANSP, LV_PART_MAIN);</div>
-<div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span>        lv_obj_set_style_border_width(btn, 2, LV_PART_MAIN);</div>
-<div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span>        lv_obj_set_style_border_opa(btn, LV_OPA_TRANSP, LV_PART_MAIN);</div>
-<div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span>        lv_obj_set_style_text_font(btn, <a class="code hl_function" href="namespacehmi__ui.html#aad5d54eb495beeb42dc69f983d755bd1">fontXs</a>(), LV_PART_MAIN);</div>
-<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span>        lv_obj_set_style_text_color(btn, <a class="code hl_function" href="namespacehmi__ui.html#a2a979182797f69ba1261851602d24592">colorTextMuted</a>(), LV_PART_MAIN);</div>
-<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span> </div>
-<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span>        lv_obj_set_style_border_opa(btn, LV_OPA_COVER, LV_PART_MAIN | LV_STATE_FOCUSED);</div>
-<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>        lv_obj_set_style_border_color(btn, <a class="code hl_function" href="namespacehmi__ui.html#a375ee871fe174a0d4d0c5858feb1fafa">colorViolet</a>(), LV_PART_MAIN | LV_STATE_FOCUSED);</div>
-<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span>        lv_obj_set_style_text_color(btn, <a class="code hl_function" href="namespacehmi__ui.html#af54c52f5318691c80a4331dbaa537fea">colorTextPrimary</a>(), LV_PART_MAIN | LV_STATE_FOCUSED);</div>
-<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span>        lv_obj_set_style_border_color(btn, <a class="code hl_function" href="namespacehmi__ui.html#af54c52f5318691c80a4331dbaa537fea">colorTextPrimary</a>(), LV_PART_MAIN | LV_STATE_PRESSED | LV_STATE_FOCUSED);</div>
-<div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span>    }</div>
-</div>
-<div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span></div>
-<div class="foldopen" id="foldopen00167" data-start="{" data-end="}">
-<div class="line"><a id="l00167" name="l00167"></a><span class="lineno"><a class="line" href="namespacehmi__ui.html#ae3febeff7c5b84bcb54c2f6866f32f08">  167</a></span>    <span class="keyword">inline</span> <span class="keywordtype">void</span> <a class="code hl_function" href="namespacehmi__ui.html#ae3febeff7c5b84bcb54c2f6866f32f08">styleActionButton</a>(lv_obj_t *btn, <span class="keywordtype">bool</span> stop)</div>
-<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span>    {</div>
-<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span>        lv_obj_remove_style_all(btn);</div>
-<div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span>        lv_obj_set_style_radius(btn, 4, LV_PART_MAIN);</div>
-<div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span>        lv_obj_set_style_bg_opa(btn, LV_OPA_TRANSP, LV_PART_MAIN);</div>
-<div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span>        lv_obj_set_style_text_color(btn, stop ? <a class="code hl_function" href="namespacehmi__ui.html#a635c46d2010dc991f2776719f93a8579">colorRed</a>() : <a class="code hl_function" href="namespacehmi__ui.html#a2a979182797f69ba1261851602d24592">colorTextMuted</a>(), LV_PART_MAIN);</div>
-<div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span>        lv_obj_set_style_text_font(btn, <a class="code hl_function" href="namespacehmi__ui.html#a8cc217ec127526540acf588c473f8ef2">fontSm</a>(), LV_PART_MAIN);</div>
-<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span>        lv_obj_set_style_border_width(btn, 2, LV_STATE_FOCUSED);</div>
-<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span>        lv_obj_set_style_border_color(btn, stop ? <a class="code hl_function" href="namespacehmi__ui.html#a635c46d2010dc991f2776719f93a8579">colorRed</a>() : <a class="code hl_function" href="namespacehmi__ui.html#a375ee871fe174a0d4d0c5858feb1fafa">colorViolet</a>(), LV_STATE_FOCUSED);</div>
-<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span>        lv_obj_set_style_text_color(btn, stop ? <a class="code hl_function" href="namespacehmi__ui.html#a635c46d2010dc991f2776719f93a8579">colorRed</a>() : <a class="code hl_function" href="namespacehmi__ui.html#af54c52f5318691c80a4331dbaa537fea">colorTextPrimary</a>(), LV_STATE_FOCUSED);</div>
-<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span>        lv_obj_set_style_border_color(btn, <a class="code hl_function" href="namespacehmi__ui.html#af54c52f5318691c80a4331dbaa537fea">colorTextPrimary</a>(), LV_STATE_PRESSED | LV_STATE_FOCUSED);</div>
-<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span>    }</div>
-</div>
-<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span>} <span class="comment">// namespace hmi_ui</span></div>
-<div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span> </div>
-<div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span><span class="preprocessor">#endif </span><span class="comment">// HMI_UI_THEME_H</span></div>
+<div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span>} <span class="comment">// namespace hmi_ui</span></div>
+<div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span> </div>
+<div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span><span class="preprocessor">#endif </span><span class="comment">// HMI_UI_THEME_H</span></div>
+<div class="ttc" id="aUiTheme_8h_html_abd9b4e893677daae9c68aa025d351f2a"><div class="ttname"><a href="UiTheme_8h.html#abd9b4e893677daae9c68aa025d351f2a">LV_FONT_DECLARE</a></div><div class="ttdeci">LV_FONT_DECLARE(ib_font_montserrat_32_digits)</div></div>
+<div class="ttc" id="aib__font__montserrat__32__digits_8c_html_ac38a3fc617470dbe27d025a3ef997e45"><div class="ttname"><a href="ib__font__montserrat__32__digits_8c.html#ac38a3fc617470dbe27d025a3ef997e45">ib_font_montserrat_32_digits</a></div><div class="ttdeci">const lv_font_t ib_font_montserrat_32_digits</div><div class="ttdef"><b>Definition</b> ib_font_montserrat_32_digits.c:165</div></div>
 <div class="ttc" id="anamespacehmi__ui_html"><div class="ttname"><a href="namespacehmi__ui.html">hmi_ui</a></div><div class="ttdoc">Shared UI primitives for headers, 3-row Design K lists, spinboxes, rollers, and action buttons.</div><div class="ttdef"><b>Definition</b> AlarmOverlay.cpp:5</div></div>
-<div class="ttc" id="anamespacehmi__ui_html_a0afd9aced8694c8f56cebf3236e33dbd"><div class="ttname"><a href="namespacehmi__ui.html#a0afd9aced8694c8f56cebf3236e33dbd">hmi_ui::ACTION_BOT_Y</a></div><div class="ttdeci">constexpr int32_t ACTION_BOT_Y</div><div class="ttdef"><b>Definition</b> UiTheme.h:18</div></div>
-<div class="ttc" id="anamespacehmi__ui_html_a1a193ee823c86c0d9bbf4d41a3a7f6e7"><div class="ttname"><a href="namespacehmi__ui.html#a1a193ee823c86c0d9bbf4d41a3a7f6e7">hmi_ui::ACTION_BTN_HEIGHT</a></div><div class="ttdeci">constexpr int32_t ACTION_BTN_HEIGHT</div><div class="ttdef"><b>Definition</b> UiTheme.h:13</div></div>
-<div class="ttc" id="anamespacehmi__ui_html_a2a979182797f69ba1261851602d24592"><div class="ttname"><a href="namespacehmi__ui.html#a2a979182797f69ba1261851602d24592">hmi_ui::colorTextMuted</a></div><div class="ttdeci">lv_color_t colorTextMuted()</div><div class="ttdef"><b>Definition</b> UiTheme.h:41</div></div>
-<div class="ttc" id="anamespacehmi__ui_html_a375ee871fe174a0d4d0c5858feb1fafa"><div class="ttname"><a href="namespacehmi__ui.html#a375ee871fe174a0d4d0c5858feb1fafa">hmi_ui::colorViolet</a></div><div class="ttdeci">lv_color_t colorViolet()</div><div class="ttdoc">High-contrast light violet for focus borders, TBR rate, and bolus progress.</div><div class="ttdef"><b>Definition</b> UiTheme.h:56</div></div>
-<div class="ttc" id="anamespacehmi__ui_html_a39c6b860808a47d431d5bfd0b987f000"><div class="ttname"><a href="namespacehmi__ui.html#a39c6b860808a47d431d5bfd0b987f000">hmi_ui::colorDivider</a></div><div class="ttdeci">lv_color_t colorDivider()</div><div class="ttdef"><b>Definition</b> UiTheme.h:31</div></div>
-<div class="ttc" id="anamespacehmi__ui_html_a406f3cf5e9b0ab439a58c3c5ebfe0df0"><div class="ttname"><a href="namespacehmi__ui.html#a406f3cf5e9b0ab439a58c3c5ebfe0df0">hmi_ui::colorCyan</a></div><div class="ttdeci">lv_color_t colorCyan()</div><div class="ttdef"><b>Definition</b> UiTheme.h:61</div></div>
-<div class="ttc" id="anamespacehmi__ui_html_a41c37fbd51233bcf861481590d7b8bd9"><div class="ttname"><a href="namespacehmi__ui.html#a41c37fbd51233bcf861481590d7b8bd9">hmi_ui::ACTION_TOP_Y</a></div><div class="ttdeci">constexpr int32_t ACTION_TOP_Y</div><div class="ttdef"><b>Definition</b> UiTheme.h:17</div></div>
-<div class="ttc" id="anamespacehmi__ui_html_a487f330d6a1b5b2d6c3f0e87661e510a"><div class="ttname"><a href="namespacehmi__ui.html#a487f330d6a1b5b2d6c3f0e87661e510a">hmi_ui::ACTION_BTN_INLINE_WIDTH</a></div><div class="ttdeci">constexpr int32_t ACTION_BTN_INLINE_WIDTH</div><div class="ttdef"><b>Definition</b> UiTheme.h:15</div></div>
-<div class="ttc" id="anamespacehmi__ui_html_a4ad1089d695f1fea9e1cfb0c6332581a"><div class="ttname"><a href="namespacehmi__ui.html#a4ad1089d695f1fea9e1cfb0c6332581a">hmi_ui::fontGlucose</a></div><div class="ttdeci">const lv_font_t * fontGlucose()</div><div class="ttdoc">Large glucose digits font.</div><div class="ttdef"><b>Definition</b> UiTheme.h:131</div></div>
-<div class="ttc" id="anamespacehmi__ui_html_a53df2f12a94fdedb51395c7d3aa648f4"><div class="ttname"><a href="namespacehmi__ui.html#a53df2f12a94fdedb51395c7d3aa648f4">hmi_ui::colorAmber</a></div><div class="ttdeci">lv_color_t colorAmber()</div><div class="ttdef"><b>Definition</b> UiTheme.h:71</div></div>
-<div class="ttc" id="anamespacehmi__ui_html_a5f8ebc25bbb1055bffcb6d57f4142b0c"><div class="ttname"><a href="namespacehmi__ui.html#a5f8ebc25bbb1055bffcb6d57f4142b0c">hmi_ui::colorGreen</a></div><div class="ttdeci">lv_color_t colorGreen()</div><div class="ttdef"><b>Definition</b> UiTheme.h:66</div></div>
-<div class="ttc" id="anamespacehmi__ui_html_a60b53a248dbf0347249918f274a92ed4"><div class="ttname"><a href="namespacehmi__ui.html#a60b53a248dbf0347249918f274a92ed4">hmi_ui::DISPLAY_HEIGHT</a></div><div class="ttdeci">constexpr int32_t DISPLAY_HEIGHT</div><div class="ttdef"><b>Definition</b> UiTheme.h:10</div></div>
-<div class="ttc" id="anamespacehmi__ui_html_a635c46d2010dc991f2776719f93a8579"><div class="ttname"><a href="namespacehmi__ui.html#a635c46d2010dc991f2776719f93a8579">hmi_ui::colorRed</a></div><div class="ttdeci">lv_color_t colorRed()</div><div class="ttdef"><b>Definition</b> UiTheme.h:76</div></div>
-<div class="ttc" id="anamespacehmi__ui_html_a80ec011224316d73ce85f49bdc9fa243"><div class="ttname"><a href="namespacehmi__ui.html#a80ec011224316d73ce85f49bdc9fa243">hmi_ui::colorAccent</a></div><div class="ttdeci">lv_color_t colorAccent()</div><div class="ttdef"><b>Definition</b> UiTheme.h:46</div></div>
-<div class="ttc" id="anamespacehmi__ui_html_a824fca874bdfc64d9200902b7c8ff36a"><div class="ttname"><a href="namespacehmi__ui.html#a824fca874bdfc64d9200902b7c8ff36a">hmi_ui::ACTION_COL_X</a></div><div class="ttdeci">constexpr int32_t ACTION_COL_X</div><div class="ttdef"><b>Definition</b> UiTheme.h:16</div></div>
-<div class="ttc" id="anamespacehmi__ui_html_a83fa0e7c0a1d632541beccecc84bba19"><div class="ttname"><a href="namespacehmi__ui.html#a83fa0e7c0a1d632541beccecc84bba19">hmi_ui::ACTION_BTN_WIDTH</a></div><div class="ttdeci">constexpr int32_t ACTION_BTN_WIDTH</div><div class="ttdef"><b>Definition</b> UiTheme.h:12</div></div>
-<div class="ttc" id="anamespacehmi__ui_html_a8473cafdbfefd0551159d240f58d79ce"><div class="ttname"><a href="namespacehmi__ui.html#a8473cafdbfefd0551159d240f58d79ce">hmi_ui::styleFlatMenuButton</a></div><div class="ttdeci">void styleFlatMenuButton(lv_obj_t *btn)</div><div class="ttdoc">Style a compact header back button with Design K violet outline focus.</div><div class="ttdef"><b>Definition</b> UiTheme.h:145</div></div>
-<div class="ttc" id="anamespacehmi__ui_html_a8786fb7656e9998025f45a9e1a106e45"><div class="ttname"><a href="namespacehmi__ui.html#a8786fb7656e9998025f45a9e1a106e45">hmi_ui::ACTION_MID_Y</a></div><div class="ttdeci">constexpr int32_t ACTION_MID_Y</div><div class="ttdef"><b>Definition</b> UiTheme.h:19</div></div>
-<div class="ttc" id="anamespacehmi__ui_html_a880899bdd7c96842b93c499db7f607c8"><div class="ttname"><a href="namespacehmi__ui.html#a880899bdd7c96842b93c499db7f607c8">hmi_ui::fontLg</a></div><div class="ttdeci">const lv_font_t * fontLg()</div><div class="ttdef"><b>Definition</b> UiTheme.h:108</div></div>
-<div class="ttc" id="anamespacehmi__ui_html_a8cc217ec127526540acf588c473f8ef2"><div class="ttname"><a href="namespacehmi__ui.html#a8cc217ec127526540acf588c473f8ef2">hmi_ui::fontSm</a></div><div class="ttdeci">const lv_font_t * fontSm()</div><div class="ttdef"><b>Definition</b> UiTheme.h:90</div></div>
-<div class="ttc" id="anamespacehmi__ui_html_a9cafcc96fe9a0c9d6755374746045dfe"><div class="ttname"><a href="namespacehmi__ui.html#a9cafcc96fe9a0c9d6755374746045dfe">hmi_ui::colorSurface</a></div><div class="ttdeci">lv_color_t colorSurface()</div><div class="ttdef"><b>Definition</b> UiTheme.h:26</div></div>
-<div class="ttc" id="anamespacehmi__ui_html_a9f26cd5c7b68229bb972e624af2631ef"><div class="ttname"><a href="namespacehmi__ui.html#a9f26cd5c7b68229bb972e624af2631ef">hmi_ui::fontMd</a></div><div class="ttdeci">const lv_font_t * fontMd()</div><div class="ttdef"><b>Definition</b> UiTheme.h:99</div></div>
-<div class="ttc" id="anamespacehmi__ui_html_aad5d54eb495beeb42dc69f983d755bd1"><div class="ttname"><a href="namespacehmi__ui.html#aad5d54eb495beeb42dc69f983d755bd1">hmi_ui::fontXs</a></div><div class="ttdeci">const lv_font_t * fontXs()</div><div class="ttdef"><b>Definition</b> UiTheme.h:81</div></div>
-<div class="ttc" id="anamespacehmi__ui_html_ab2d7788e6d8590f6f8d446fffddb3710"><div class="ttname"><a href="namespacehmi__ui.html#ab2d7788e6d8590f6f8d446fffddb3710">hmi_ui::colorBg</a></div><div class="ttdeci">lv_color_t colorBg()</div><div class="ttdef"><b>Definition</b> UiTheme.h:21</div></div>
-<div class="ttc" id="anamespacehmi__ui_html_adb76e5cf040e955ee03e8b4b66f9db99"><div class="ttname"><a href="namespacehmi__ui.html#adb76e5cf040e955ee03e8b4b66f9db99">hmi_ui::fontXl</a></div><div class="ttdeci">const lv_font_t * fontXl()</div><div class="ttdef"><b>Definition</b> UiTheme.h:117</div></div>
-<div class="ttc" id="anamespacehmi__ui_html_ae3febeff7c5b84bcb54c2f6866f32f08"><div class="ttname"><a href="namespacehmi__ui.html#ae3febeff7c5b84bcb54c2f6866f32f08">hmi_ui::styleActionButton</a></div><div class="ttdeci">void styleActionButton(lv_obj_t *btn, bool stop)</div><div class="ttdoc">Style a home-screen encoder action button with minimalist outline focus.</div><div class="ttdef"><b>Definition</b> UiTheme.h:167</div></div>
-<div class="ttc" id="anamespacehmi__ui_html_ae4799c996d5f32488bdc48dde5a35e52"><div class="ttname"><a href="namespacehmi__ui.html#ae4799c996d5f32488bdc48dde5a35e52">hmi_ui::DISPLAY_WIDTH</a></div><div class="ttdeci">constexpr int32_t DISPLAY_WIDTH</div><div class="ttdef"><b>Definition</b> UiTheme.h:9</div></div>
-<div class="ttc" id="anamespacehmi__ui_html_af54c52f5318691c80a4331dbaa537fea"><div class="ttname"><a href="namespacehmi__ui.html#af54c52f5318691c80a4331dbaa537fea">hmi_ui::colorTextPrimary</a></div><div class="ttdeci">lv_color_t colorTextPrimary()</div><div class="ttdef"><b>Definition</b> UiTheme.h:36</div></div>
-<div class="ttc" id="anamespacehmi__ui_html_af6be3ce65c9e6de24ae4b442fb47b397"><div class="ttname"><a href="namespacehmi__ui.html#af6be3ce65c9e6de24ae4b442fb47b397">hmi_ui::ACTION_BTN_COMPACT_HEIGHT</a></div><div class="ttdeci">constexpr int32_t ACTION_BTN_COMPACT_HEIGHT</div><div class="ttdef"><b>Definition</b> UiTheme.h:14</div></div>
+<div class="ttc" id="anamespacehmi__ui_html_a0afd9aced8694c8f56cebf3236e33dbd"><div class="ttname"><a href="namespacehmi__ui.html#a0afd9aced8694c8f56cebf3236e33dbd">hmi_ui::ACTION_BOT_Y</a></div><div class="ttdeci">constexpr int32_t ACTION_BOT_Y</div><div class="ttdef"><b>Definition</b> UiTheme.h:20</div></div>
+<div class="ttc" id="anamespacehmi__ui_html_a1a193ee823c86c0d9bbf4d41a3a7f6e7"><div class="ttname"><a href="namespacehmi__ui.html#a1a193ee823c86c0d9bbf4d41a3a7f6e7">hmi_ui::ACTION_BTN_HEIGHT</a></div><div class="ttdeci">constexpr int32_t ACTION_BTN_HEIGHT</div><div class="ttdef"><b>Definition</b> UiTheme.h:15</div></div>
+<div class="ttc" id="anamespacehmi__ui_html_a2a979182797f69ba1261851602d24592"><div class="ttname"><a href="namespacehmi__ui.html#a2a979182797f69ba1261851602d24592">hmi_ui::colorTextMuted</a></div><div class="ttdeci">lv_color_t colorTextMuted()</div><div class="ttdef"><b>Definition</b> UiTheme.h:43</div></div>
+<div class="ttc" id="anamespacehmi__ui_html_a375ee871fe174a0d4d0c5858feb1fafa"><div class="ttname"><a href="namespacehmi__ui.html#a375ee871fe174a0d4d0c5858feb1fafa">hmi_ui::colorViolet</a></div><div class="ttdeci">lv_color_t colorViolet()</div><div class="ttdoc">High-contrast light violet for focus borders, TBR rate, and bolus progress.</div><div class="ttdef"><b>Definition</b> UiTheme.h:58</div></div>
+<div class="ttc" id="anamespacehmi__ui_html_a39c6b860808a47d431d5bfd0b987f000"><div class="ttname"><a href="namespacehmi__ui.html#a39c6b860808a47d431d5bfd0b987f000">hmi_ui::colorDivider</a></div><div class="ttdeci">lv_color_t colorDivider()</div><div class="ttdef"><b>Definition</b> UiTheme.h:33</div></div>
+<div class="ttc" id="anamespacehmi__ui_html_a406f3cf5e9b0ab439a58c3c5ebfe0df0"><div class="ttname"><a href="namespacehmi__ui.html#a406f3cf5e9b0ab439a58c3c5ebfe0df0">hmi_ui::colorCyan</a></div><div class="ttdeci">lv_color_t colorCyan()</div><div class="ttdef"><b>Definition</b> UiTheme.h:63</div></div>
+<div class="ttc" id="anamespacehmi__ui_html_a41c37fbd51233bcf861481590d7b8bd9"><div class="ttname"><a href="namespacehmi__ui.html#a41c37fbd51233bcf861481590d7b8bd9">hmi_ui::ACTION_TOP_Y</a></div><div class="ttdeci">constexpr int32_t ACTION_TOP_Y</div><div class="ttdef"><b>Definition</b> UiTheme.h:19</div></div>
+<div class="ttc" id="anamespacehmi__ui_html_a487f330d6a1b5b2d6c3f0e87661e510a"><div class="ttname"><a href="namespacehmi__ui.html#a487f330d6a1b5b2d6c3f0e87661e510a">hmi_ui::ACTION_BTN_INLINE_WIDTH</a></div><div class="ttdeci">constexpr int32_t ACTION_BTN_INLINE_WIDTH</div><div class="ttdef"><b>Definition</b> UiTheme.h:17</div></div>
+<div class="ttc" id="anamespacehmi__ui_html_a4ad1089d695f1fea9e1cfb0c6332581a"><div class="ttname"><a href="namespacehmi__ui.html#a4ad1089d695f1fea9e1cfb0c6332581a">hmi_ui::fontGlucose</a></div><div class="ttdeci">const lv_font_t * fontGlucose()</div><div class="ttdoc">Large glucose digits font.</div><div class="ttdef"><b>Definition</b> UiTheme.h:103</div></div>
+<div class="ttc" id="anamespacehmi__ui_html_a53df2f12a94fdedb51395c7d3aa648f4"><div class="ttname"><a href="namespacehmi__ui.html#a53df2f12a94fdedb51395c7d3aa648f4">hmi_ui::colorAmber</a></div><div class="ttdeci">lv_color_t colorAmber()</div><div class="ttdef"><b>Definition</b> UiTheme.h:73</div></div>
+<div class="ttc" id="anamespacehmi__ui_html_a5f8ebc25bbb1055bffcb6d57f4142b0c"><div class="ttname"><a href="namespacehmi__ui.html#a5f8ebc25bbb1055bffcb6d57f4142b0c">hmi_ui::colorGreen</a></div><div class="ttdeci">lv_color_t colorGreen()</div><div class="ttdef"><b>Definition</b> UiTheme.h:68</div></div>
+<div class="ttc" id="anamespacehmi__ui_html_a60b53a248dbf0347249918f274a92ed4"><div class="ttname"><a href="namespacehmi__ui.html#a60b53a248dbf0347249918f274a92ed4">hmi_ui::DISPLAY_HEIGHT</a></div><div class="ttdeci">constexpr int32_t DISPLAY_HEIGHT</div><div class="ttdef"><b>Definition</b> UiTheme.h:12</div></div>
+<div class="ttc" id="anamespacehmi__ui_html_a635c46d2010dc991f2776719f93a8579"><div class="ttname"><a href="namespacehmi__ui.html#a635c46d2010dc991f2776719f93a8579">hmi_ui::colorRed</a></div><div class="ttdeci">lv_color_t colorRed()</div><div class="ttdef"><b>Definition</b> UiTheme.h:78</div></div>
+<div class="ttc" id="anamespacehmi__ui_html_a80ec011224316d73ce85f49bdc9fa243"><div class="ttname"><a href="namespacehmi__ui.html#a80ec011224316d73ce85f49bdc9fa243">hmi_ui::colorAccent</a></div><div class="ttdeci">lv_color_t colorAccent()</div><div class="ttdef"><b>Definition</b> UiTheme.h:48</div></div>
+<div class="ttc" id="anamespacehmi__ui_html_a824fca874bdfc64d9200902b7c8ff36a"><div class="ttname"><a href="namespacehmi__ui.html#a824fca874bdfc64d9200902b7c8ff36a">hmi_ui::ACTION_COL_X</a></div><div class="ttdeci">constexpr int32_t ACTION_COL_X</div><div class="ttdef"><b>Definition</b> UiTheme.h:18</div></div>
+<div class="ttc" id="anamespacehmi__ui_html_a83fa0e7c0a1d632541beccecc84bba19"><div class="ttname"><a href="namespacehmi__ui.html#a83fa0e7c0a1d632541beccecc84bba19">hmi_ui::ACTION_BTN_WIDTH</a></div><div class="ttdeci">constexpr int32_t ACTION_BTN_WIDTH</div><div class="ttdef"><b>Definition</b> UiTheme.h:14</div></div>
+<div class="ttc" id="anamespacehmi__ui_html_a8473cafdbfefd0551159d240f58d79ce"><div class="ttname"><a href="namespacehmi__ui.html#a8473cafdbfefd0551159d240f58d79ce">hmi_ui::styleFlatMenuButton</a></div><div class="ttdeci">void styleFlatMenuButton(lv_obj_t *btn)</div><div class="ttdoc">Style a compact header back button with Design K violet outline focus.</div><div class="ttdef"><b>Definition</b> UiTheme.h:113</div></div>
+<div class="ttc" id="anamespacehmi__ui_html_a8786fb7656e9998025f45a9e1a106e45"><div class="ttname"><a href="namespacehmi__ui.html#a8786fb7656e9998025f45a9e1a106e45">hmi_ui::ACTION_MID_Y</a></div><div class="ttdeci">constexpr int32_t ACTION_MID_Y</div><div class="ttdef"><b>Definition</b> UiTheme.h:21</div></div>
+<div class="ttc" id="anamespacehmi__ui_html_a8cc217ec127526540acf588c473f8ef2"><div class="ttname"><a href="namespacehmi__ui.html#a8cc217ec127526540acf588c473f8ef2">hmi_ui::fontSm</a></div><div class="ttdeci">const lv_font_t * fontSm()</div><div class="ttdef"><b>Definition</b> UiTheme.h:88</div></div>
+<div class="ttc" id="anamespacehmi__ui_html_a9cafcc96fe9a0c9d6755374746045dfe"><div class="ttname"><a href="namespacehmi__ui.html#a9cafcc96fe9a0c9d6755374746045dfe">hmi_ui::colorSurface</a></div><div class="ttdeci">lv_color_t colorSurface()</div><div class="ttdef"><b>Definition</b> UiTheme.h:28</div></div>
+<div class="ttc" id="anamespacehmi__ui_html_aad5d54eb495beeb42dc69f983d755bd1"><div class="ttname"><a href="namespacehmi__ui.html#aad5d54eb495beeb42dc69f983d755bd1">hmi_ui::fontXs</a></div><div class="ttdeci">const lv_font_t * fontXs()</div><div class="ttdef"><b>Definition</b> UiTheme.h:83</div></div>
+<div class="ttc" id="anamespacehmi__ui_html_ab2d7788e6d8590f6f8d446fffddb3710"><div class="ttname"><a href="namespacehmi__ui.html#ab2d7788e6d8590f6f8d446fffddb3710">hmi_ui::colorBg</a></div><div class="ttdeci">lv_color_t colorBg()</div><div class="ttdef"><b>Definition</b> UiTheme.h:23</div></div>
+<div class="ttc" id="anamespacehmi__ui_html_adb76e5cf040e955ee03e8b4b66f9db99"><div class="ttname"><a href="namespacehmi__ui.html#adb76e5cf040e955ee03e8b4b66f9db99">hmi_ui::fontXl</a></div><div class="ttdeci">const lv_font_t * fontXl()</div><div class="ttdef"><b>Definition</b> UiTheme.h:93</div></div>
+<div class="ttc" id="anamespacehmi__ui_html_ae3febeff7c5b84bcb54c2f6866f32f08"><div class="ttname"><a href="namespacehmi__ui.html#ae3febeff7c5b84bcb54c2f6866f32f08">hmi_ui::styleActionButton</a></div><div class="ttdeci">void styleActionButton(lv_obj_t *btn, bool stop)</div><div class="ttdoc">Style a home-screen encoder action button with minimalist outline focus.</div><div class="ttdef"><b>Definition</b> UiTheme.h:135</div></div>
+<div class="ttc" id="anamespacehmi__ui_html_ae4799c996d5f32488bdc48dde5a35e52"><div class="ttname"><a href="namespacehmi__ui.html#ae4799c996d5f32488bdc48dde5a35e52">hmi_ui::DISPLAY_WIDTH</a></div><div class="ttdeci">constexpr int32_t DISPLAY_WIDTH</div><div class="ttdef"><b>Definition</b> UiTheme.h:11</div></div>
+<div class="ttc" id="anamespacehmi__ui_html_af54c52f5318691c80a4331dbaa537fea"><div class="ttname"><a href="namespacehmi__ui.html#af54c52f5318691c80a4331dbaa537fea">hmi_ui::colorTextPrimary</a></div><div class="ttdeci">lv_color_t colorTextPrimary()</div><div class="ttdef"><b>Definition</b> UiTheme.h:38</div></div>
+<div class="ttc" id="anamespacehmi__ui_html_af6be3ce65c9e6de24ae4b442fb47b397"><div class="ttname"><a href="namespacehmi__ui.html#af6be3ce65c9e6de24ae4b442fb47b397">hmi_ui::ACTION_BTN_COMPACT_HEIGHT</a></div><div class="ttdeci">constexpr int32_t ACTION_BTN_COMPACT_HEIGHT</div><div class="ttdef"><b>Definition</b> UiTheme.h:16</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->

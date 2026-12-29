@@ -62,7 +62,7 @@ var searchData=
   ['logbasalratelocked_59',['logBasalRateLocked',['../classPumpService.html#ac7f8e19a54be9d38d7aa15e58d67443d',1,'PumpService']]],
   ['logeffectivebasalrateifchangedlocked_60',['logEffectiveBasalRateIfChangedLocked',['../classPumpService.html#ac25483f265ca93f7aee4551886e33755',1,'PumpService']]],
   ['loggedtbr_61',['LoggedTbr',['../structPumpService_1_1LoggedTbr.html',1,'PumpService']]],
-  ['logo_5fflat_5fdispl_62',['logo_flat_displ',['../logo__flat__displ_8c.html#a3b8ed2fc79f6afb0442c6986f9d46e26',1,'logo_flat_displ:&#160;logo_flat_displ.c'],['../InsuBoxHmiDevice_8cpp.html#a3b8ed2fc79f6afb0442c6986f9d46e26',1,'logo_flat_displ:&#160;logo_flat_displ.c']]],
+  ['logo_5fflat_5fdispl_62',['logo_flat_displ',['../logo__flat__displ_8c.html#a3b8ed2fc79f6afb0442c6986f9d46e26',1,'logo_flat_displ:&#160;logo_flat_displ.c'],['../InsuBoxHmiDevice_8cpp.html#a3b8ed2fc79f6afb0442c6986f9d46e26',1,'logo_flat_displ:&#160;logo_flat_displ.c'],['../tst__InsuBoxHmiDevice_8cpp.html#a3b8ed2fc79f6afb0442c6986f9d46e26',1,'logo_flat_displ:&#160;logo_flat_displ.c']]],
   ['logo_5fflat_5fdispl_2ec_63',['logo_flat_displ.c',['../logo__flat__displ_8c.html',1,'']]],
   ['logo_5fflat_5fdispl_5fmap_64',['logo_flat_displ_map',['../logo__flat__displ_8c.html#ab610230ae1d8f884c67a887350ff95fc',1,'logo_flat_displ_map:&#160;logo_flat_displ.c'],['../InsuBoxHmiDevice_8cpp.html#afc6f66cf6dbf4031e8d2515cb5178e2f',1,'logo_flat_displ_map:&#160;logo_flat_displ.c']]],
   ['logoffsetifchangedlocked_65',['logOffsetIfChangedLocked',['../classPumpService.html#a44a685b63a0e194a05507f7b078acea1',1,'PumpService']]],
@@ -81,5 +81,6 @@ var searchData=
   ['lowreservoirwarningunits_78',['lowReservoirWarningUnits',['../structSafetyLimits.html#a3393675bdfa5762083f6a75eeaf2709c',1,'SafetyLimits']]],
   ['lut_5fentries_79',['LUT_ENTRIES',['../classPosSensor.html#aafdbce8627f410efcccac95d565d0e39',1,'PosSensor']]],
   ['lv_5fattribute_5fimage_5flogo_5fflat_5fdispl_80',['LV_ATTRIBUTE_IMAGE_LOGO_FLAT_DISPL',['../logo__flat__displ_8c.html#a3c051a03a2daee19440cc7e37f2ecf4f',1,'logo_flat_displ.c']]],
-  ['lv_5fattribute_5fmem_5falign_81',['LV_ATTRIBUTE_MEM_ALIGN',['../logo__flat__displ_8c.html#a6b77dcb22fcdc624952dc307331e5db6',1,'logo_flat_displ.c']]]
+  ['lv_5fattribute_5fmem_5falign_81',['LV_ATTRIBUTE_MEM_ALIGN',['../logo__flat__displ_8c.html#a6b77dcb22fcdc624952dc307331e5db6',1,'logo_flat_displ.c']]],
+  ['lv_5ffont_5fdeclare_82',['LV_FONT_DECLARE',['../UiTheme_8h.html#abd9b4e893677daae9c68aa025d351f2a',1,'UiTheme.h']]]
 ];

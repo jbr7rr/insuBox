@@ -50,8 +50,6 @@ var namespacehmi__ui =
     [ "createScrollList", "namespacehmi__ui.html#a4b081016182f3abaa79ed30c2a4b823b", null ],
     [ "createSettingsHeader", "namespacehmi__ui.html#ab329ee03d92b5db90c086a8d0aaa74c6", null ],
     [ "fontGlucose", "namespacehmi__ui.html#a4ad1089d695f1fea9e1cfb0c6332581a", null ],
-    [ "fontLg", "namespacehmi__ui.html#a880899bdd7c96842b93c499db7f607c8", null ],
-    [ "fontMd", "namespacehmi__ui.html#a9f26cd5c7b68229bb972e624af2631ef", null ],
     [ "fontSm", "namespacehmi__ui.html#a8cc217ec127526540acf588c473f8ef2", null ],
     [ "fontXl", "namespacehmi__ui.html#adb76e5cf040e955ee03e8b4b66f9db99", null ],
     [ "fontXs", "namespacehmi__ui.html#aad5d54eb495beeb42dc69f983d755bd1", null ],

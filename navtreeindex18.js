@@ -1,5 +1,6 @@
 var NAVTREEINDEX18 =
 {
+"structhmi__ui_1_1SettingsScreenCallbacks.html#a2a33f12549a61103ff7bab04cb1d7536":[8,0,1,17,2],
 "structhmi__ui_1_1SettingsScreenCallbacks.html#a45244d8bf7f4ca10113ab20603ee7c9b":[7,0,11,17,6],
 "structhmi__ui_1_1SettingsScreenCallbacks.html#a45244d8bf7f4ca10113ab20603ee7c9b":[8,0,1,17,6],
 "structhmi__ui_1_1SettingsScreenCallbacks.html#a5731539be702970bca47bf0f0aa3730b":[7,0,11,17,0],
@@ -248,6 +249,5 @@ var NAVTREEINDEX18 =
 "tst__DeliveryLedger_8cpp.html#abe9ec0958c1bee4a1aa9e3681b396470":[9,0,4,1,8,7,18],
 "tst__DeliveryLedger_8cpp.html#ac4783d57d19df4fc4e16aed299215b20":[9,0,4,1,8,7,40],
 "tst__DeliveryLedger_8cpp.html#ac7e8f8cbb07780ed4ff1ce93115bf372":[9,0,4,1,8,7,37],
-"tst__DeliveryLedger_8cpp.html#accd5869c360ad5e528e24f0d86f8edaa":[9,0,4,1,8,7,13],
-"tst__DeliveryLedger_8cpp.html#ad2c7943031c637eb0b07c6d23bd7b915":[9,0,4,1,8,7,9]
+"tst__DeliveryLedger_8cpp.html#accd5869c360ad5e528e24f0d86f8edaa":[9,0,4,1,8,7,13]
 };

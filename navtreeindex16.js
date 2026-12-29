@@ -1,5 +1,6 @@
 var NAVTREEINDEX16 =
 {
+"structFakeStepTimer_1_1State.html#ad18da1ac416bbaa6a5de6b131ef74658":[8,0,71,0,5],
 "structFakeStepTimer_1_1State.html#ae47f21c504813ba9bc96857b25de7465":[8,0,71,0,1],
 "structFakeStepperDriver_1_1State.html":[8,0,70,0],
 "structFakeStepperDriver_1_1State.html#a04d92fe546721c6049f4eb70ade39b09":[8,0,70,0,26],
@@ -248,6 +249,5 @@ var NAVTREEINDEX16 =
 "structPumpStatus.html#ad4f63bd838cc3b8127b6f7803fc76906":[8,0,131,3],
 "structPumpTherapySnapshot.html":[8,0,132],
 "structPumpTherapySnapshot.html#a0a413f4dca4972d8adf983432b1b5e7f":[8,0,132,22],
-"structPumpTherapySnapshot.html#a15b2a4905318d48fae5284a0c05bcf96":[8,0,132,23],
-"structPumpTherapySnapshot.html#a1a943eee70c29473a485ec58f7abb1c7":[8,0,132,15]
+"structPumpTherapySnapshot.html#a15b2a4905318d48fae5284a0c05bcf96":[8,0,132,23]
 };
