@@ -1,0 +1,5 @@
+<map id="IdsCommandHandler::onAnswer" name="IdsCommandHandler::onAnswer">
+<area shape="rect" id="Node000001" title="Take the pump&#39;s answer to the running command." alt="" coords="218,5,384,50"/>
+<area shape="rect" id="Node000002" href="$classInsulinDeliveryDevice.html#aedc6fef1baa5bd388c2d38818e8b6485" title="Handle the pump&#39;s answer to a request, possibly from another sender." alt="" coords="5,5,170,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="200,28,170,30,170,25,205,27"/>
+</map>

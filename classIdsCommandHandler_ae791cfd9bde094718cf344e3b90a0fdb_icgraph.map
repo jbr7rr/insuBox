@@ -1,0 +1,7 @@
+<map id="IdsCommandHandler::usesCommandData" name="IdsCommandHandler::usesCommandData">
+<area shape="rect" id="Node000001" title="Check whether a command answers with Command Data, so the phone must have notifications switched on." alt="" coords="281,36,447,81"/>
+<area shape="rect" id="Node000002" href="$classInsulinDeliveryDevice.html#a5e6cf4fa2e18cee0f7dded7e447fd5f3" title="Handle GATT write to the IDD Command Control Point characteristic." alt="" coords="5,5,233,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="262,46,233,45,233,39,268,46"/>
+<area shape="rect" id="Node000003" href="$tst__IdsCommandHandler_8cpp.html#a972719f03ae64a4a285a8041cd9e6c5c" title=" " alt="" coords="85,74,153,102"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="268,70,154,86,153,81,263,70"/>
+</map>

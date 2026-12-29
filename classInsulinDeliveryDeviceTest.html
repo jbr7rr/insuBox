@@ -106,17 +106,19 @@ Collaboration diagram for InsulinDeliveryDeviceTest:</div>
 <div class="dyncontent">
 <div class="center"><img src="classInsulinDeliveryDeviceTest__coll__graph.png" border="0" usemap="#aInsulinDeliveryDeviceTest_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="aInsulinDeliveryDeviceTest_coll__map" id="aInsulinDeliveryDeviceTest_coll__map">
-<area shape="rect" title=" " alt="" coords="24,260,214,288"/>
-<area shape="rect" title=" " alt="" coords="29,159,129,187"/>
-<area shape="poly" title=" " alt="" coords="92,199,116,259,111,259,88,204"/>
-<area shape="rect" href="classTestDevice.html" title=" " alt="" coords="153,159,245,187"/>
-<area shape="poly" title=" " alt="" coords="182,198,131,261,128,257,176,199"/>
-<area shape="rect" href="classInsulinDeliveryDevice.html" title=" " alt="" coords="117,82,281,110"/>
-<area shape="poly" title=" " alt="" coords="200,123,201,160,196,158,197,128"/>
-<area shape="rect" href="classIInsulinDeliveryDevice.html" title=" " alt="" coords="5,5,174,33"/>
-<area shape="poly" title=" " alt="" coords="121,39,182,81,177,83,121,44"/>
-<area shape="rect" href="classIInsulinDeliveryDeviceCallback.html" title=" " alt="" coords="197,5,422,33"/>
-<area shape="poly" title=" " alt="" coords="276,44,220,84,217,80,280,40"/>
+<area shape="rect" title=" " alt="" coords="99,260,289,288"/>
+<area shape="rect" title=" " alt="" coords="5,159,106,187"/>
+<area shape="poly" title=" " alt="" coords="87,194,178,258,173,261,85,199"/>
+<area shape="rect" href="classEventDispatcher.html" title="Peer&#45;to&#45;peer typed event bus for inter&#45;service coordination." alt="" coords="130,159,258,187"/>
+<area shape="poly" title=" " alt="" coords="196,201,197,261,192,258,192,204"/>
+<area shape="rect" href="classTestDevice.html" title=" " alt="" coords="283,159,375,187"/>
+<area shape="poly" title=" " alt="" coords="319,200,308,221,292,238,271,252,248,262,246,257,268,247,288,234,303,218,315,203"/>
+<area shape="rect" href="classInsulinDeliveryDevice.html" title=" " alt="" coords="247,82,411,110"/>
+<area shape="poly" title=" " alt="" coords="330,123,331,160,327,158,327,128"/>
+<area shape="rect" href="classIInsulinDeliveryDevice.html" title=" " alt="" coords="135,5,304,33"/>
+<area shape="poly" title=" " alt="" coords="251,39,312,81,307,82,251,44"/>
+<area shape="rect" href="classIInsulinDeliveryDeviceCallback.html" title=" " alt="" coords="327,5,552,33"/>
+<area shape="poly" title=" " alt="" coords="410,40,350,84,347,80,406,43"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
@@ -125,12 +127,62 @@ Protected Member Functions</h2></td></tr>
 <tr class="memitem:a296635763950d29b1ec9b4a1fee126ac" id="r_a296635763950d29b1ec9b4a1fee126ac"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a296635763950d29b1ec9b4a1fee126ac">SetUp</a> () override</td></tr>
 <tr class="memitem:a5791414f34f5ab4bb82a83a52368da14" id="r_a5791414f34f5ab4bb82a83a52368da14"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5791414f34f5ab4bb82a83a52368da14">TearDown</a> () override</td></tr>
 <tr class="memitem:aaf3ca5f00af153cf488b223b8df2a3e6" id="r_aaf3ca5f00af153cf488b223b8df2a3e6"><td class="memItemLeft" align="right" valign="top">ssize_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaf3ca5f00af153cf488b223b8df2a3e6">askStatusReader</a> ()</td></tr>
+<tr class="memitem:a5b65ebdb3809fbba5cc4daafed4139d2" id="r_a5b65ebdb3809fbba5cc4daafed4139d2"><td class="memItemLeft" align="right" valign="top">ssize_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5b65ebdb3809fbba5cc4daafed4139d2">command</a> (const std::vector&lt; uint8_t &gt; &amp;data)</td></tr>
+<tr class="memitem:a11be1f39b841a2c446098adb9d20c775" id="r_a11be1f39b841a2c446098adb9d20c775"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a11be1f39b841a2c446098adb9d20c775">answerBolus</a> (const <a class="el" href="structBolusRequest.html">BolusRequest</a> &amp;bolus, <a class="el" href="SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817b">SafetyRejectReason</a> reason, uint16_t <a class="el" href="EventDispatcher_8h.html#a61ebce489e4d779a22494a707e4460df">id</a>=0U)</td></tr>
+<tr class="memitem:ac00c99a984c0f5fa5bedccf0b5142527" id="r_ac00c99a984c0f5fa5bedccf0b5142527"><td class="memItemLeft" align="right" valign="top">std::vector&lt; uint8_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac00c99a984c0f5fa5bedccf0b5142527">read</a> (const std::vector&lt; uint8_t &gt; &amp;request)</td></tr>
+<tr class="memdesc:ac00c99a984c0f5fa5bedccf0b5142527"><td class="mdescLeft">&#160;</td><td class="mdescRight">Ask the status reader and return its response.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
+<tr class="memitem:a939ca2922a538ad52305dc31f90c1f00" id="r_a939ca2922a538ad52305dc31f90c1f00"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structBolusRequest.html">BolusRequest</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a939ca2922a538ad52305dc31f90c1f00">mBoluses</a></td></tr>
+<tr class="memitem:a6f869a99a3332a94b97c1d1a55eda96d" id="r_a6f869a99a3332a94b97c1d1a55eda96d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classEventDispatcher.html">EventDispatcher</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6f869a99a3332a94b97c1d1a55eda96d">mDispatcher</a></td></tr>
 <tr class="memitem:ac6e65a279e43a49941534b88f59e99f3" id="r_ac6e65a279e43a49941534b88f59e99f3"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classTestDevice.html">TestDevice</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac6e65a279e43a49941534b88f59e99f3">mDevice</a></td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a11be1f39b841a2c446098adb9d20c775" name="a11be1f39b841a2c446098adb9d20c775"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a11be1f39b841a2c446098adb9d20c775">&#9670;&#160;</a></span>answerBolus()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void InsulinDeliveryDeviceTest::answerBolus </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structBolusRequest.html">BolusRequest</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>bolus</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817b">SafetyRejectReason</a></td>          <td class="paramname"><span class="paramname"><em>reason</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint16_t</td>          <td class="paramname"><span class="paramname"><em>id</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0U</span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classInsulinDeliveryDeviceTest_a11be1f39b841a2c446098adb9d20c775_icgraph.png" border="0" usemap="#aclassInsulinDeliveryDeviceTest_a11be1f39b841a2c446098adb9d20c775_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassInsulinDeliveryDeviceTest_a11be1f39b841a2c446098adb9d20c775_icgraph" id="aclassInsulinDeliveryDeviceTest_a11be1f39b841a2c446098adb9d20c775_icgraph">
+<area shape="rect" title=" " alt="" coords="244,5,434,50"/>
+<area shape="rect" href="classInsulinDeliveryDeviceTest.html#a5791414f34f5ab4bb82a83a52368da14" title=" " alt="" coords="5,5,196,50"/>
+<area shape="poly" title=" " alt="" coords="225,28,196,30,196,25,231,27"/>
+</map>
+</div>
+
+</div>
+</div>
 <a id="aaf3ca5f00af153cf488b223b8df2a3e6" name="aaf3ca5f00af153cf488b223b8df2a3e6"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aaf3ca5f00af153cf488b223b8df2a3e6">&#9670;&#160;</a></span>askStatusReader()</h2>
 
@@ -153,6 +205,58 @@ Protected Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="a5b65ebdb3809fbba5cc4daafed4139d2" name="a5b65ebdb3809fbba5cc4daafed4139d2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5b65ebdb3809fbba5cc4daafed4139d2">&#9670;&#160;</a></span>command()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">ssize_t InsulinDeliveryDeviceTest::command </td>
+          <td>(</td>
+          <td class="paramtype">const std::vector&lt; uint8_t &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>data</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ac00c99a984c0f5fa5bedccf0b5142527" name="ac00c99a984c0f5fa5bedccf0b5142527"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac00c99a984c0f5fa5bedccf0b5142527">&#9670;&#160;</a></span>read()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt; uint8_t &gt; InsulinDeliveryDeviceTest::read </td>
+          <td>(</td>
+          <td class="paramtype">const std::vector&lt; uint8_t &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>request</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Ask the status reader and return its response. </p>
 
 </div>
 </div>
@@ -207,6 +311,28 @@ Protected Attributes</h2></td></tr>
 </div>
 </div>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="a939ca2922a538ad52305dc31f90c1f00" name="a939ca2922a538ad52305dc31f90c1f00"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a939ca2922a538ad52305dc31f90c1f00">&#9670;&#160;</a></span>mBoluses</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt;<a class="el" href="structBolusRequest.html">BolusRequest</a>&gt; InsulinDeliveryDeviceTest::mBoluses</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="ac6e65a279e43a49941534b88f59e99f3" name="ac6e65a279e43a49941534b88f59e99f3"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ac6e65a279e43a49941534b88f59e99f3">&#9670;&#160;</a></span>mDevice</h2>
 
@@ -218,6 +344,28 @@ Protected Attributes</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname"><a class="el" href="classTestDevice.html">TestDevice</a> InsulinDeliveryDeviceTest::mDevice</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a6f869a99a3332a94b97c1d1a55eda96d" name="a6f869a99a3332a94b97c1d1a55eda96d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6f869a99a3332a94b97c1d1a55eda96d">&#9670;&#160;</a></span>mDispatcher</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classEventDispatcher.html">EventDispatcher</a> InsulinDeliveryDeviceTest::mDispatcher</td>
         </tr>
       </table>
   </td>

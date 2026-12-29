@@ -3,6 +3,7 @@ var hierarchy =
     [ "ActiveAnnunciations", "structActiveAnnunciations.html", [
       [ "HmiState", "structHmiState.html", null ]
     ] ],
+    [ "ActiveBolus", "structActiveBolus.html", null ],
     [ "AidDisplayState", "structAidDisplayState.html", null ],
     [ "AlarmAcknowledge", "structAlarmAcknowledge.html", null ],
     [ "AlarmAudioAction", "structAlarmAudioAction.html", null ],
@@ -11,11 +12,14 @@ var hierarchy =
     [ "hmi_ui::AlarmOverlay", "classhmi__ui_1_1AlarmOverlay.html", null ],
     [ "hmi_ui::AlarmOverlayCallbacks", "structhmi__ui_1_1AlarmOverlayCallbacks.html", null ],
     [ "hmi_ui::AlarmOverlayContent", "structhmi__ui_1_1AlarmOverlayContent.html", null ],
+    [ "AlarmSnooze", "structAlarmSnooze.html", null ],
     [ "AnnunciationIds", "classAnnunciationIds.html", null ],
     [ "BasalBucket", "structBasalBucket.html", null ],
     [ "hmi_ui::BasalEditorCallbacks", "structhmi__ui_1_1BasalEditorCallbacks.html", null ],
     [ "hmi_ui::BasalEditorScreen", "classhmi__ui_1_1BasalEditorScreen.html", null ],
     [ "BasalProfile", "structBasalProfile.html", null ],
+    [ "BasalProfileRecord", "structBasalProfileRecord.html", null ],
+    [ "BasalProfileTransfer", "classBasalProfileTransfer.html", null ],
     [ "BasalProfileUpdate", "structBasalProfileUpdate.html", null ],
     [ "BasalScheduleDraft", "classBasalScheduleDraft.html", null ],
     [ "BasalScheduler", "classBasalScheduler.html", null ],
@@ -25,6 +29,7 @@ var hierarchy =
     [ "BatteryStatus", "structBatteryStatus.html", null ],
     [ "BLEComm", "classBLEComm.html", null ],
     [ "BleConnection", "structBleConnection.html", null ],
+    [ "BasalProfileRecord::Block", "structBasalProfileRecord_1_1Block.html", null ],
     [ "BolusProgressUpdate", "structBolusProgressUpdate.html", null ],
     [ "HmiService::BolusProgressUpdateTask", "structHmiService_1_1BolusProgressUpdateTask.html", null ],
     [ "BolusRequest", "structBolusRequest.html", null ],
@@ -84,6 +89,8 @@ var hierarchy =
       [ "FakeClock", "classFakeClock.html", null ],
       [ "SystemClock", "classSystemClock.html", null ]
     ] ],
+    [ "IdsCommand", "structIdsCommand.html", null ],
+    [ "IdsCommandHandler", "classIdsCommandHandler.html", null ],
     [ "IdsPacket", "structIdsPacket.html", null ],
     [ "IdsReadModel", "classIdsReadModel.html", null ],
     [ "IHmiCallback", "classIHmiCallback.html", [
@@ -153,6 +160,7 @@ var hierarchy =
     [ "MockZephyrGpioPwm", "classMockZephyrGpioPwm.html", null ],
     [ "Motor", "classMotor.html", null ],
     [ "utils::mutex", "classutils_1_1mutex.html", null ],
+    [ "IdsCommandHandler::Outcome", "structIdsCommandHandler_1_1Outcome.html", null ],
     [ "PairingDelegate", null, [
       [ "phone._Prompt", "classphone_1_1__Prompt.html", null ]
     ] ],
@@ -163,6 +171,7 @@ var hierarchy =
     [ "PatientTypeCeilings", "structPatientTypeCeilings.html", null ],
     [ "InsuBoxPowerDevice::PgCallback", "structInsuBoxPowerDevice_1_1PgCallback.html", null ],
     [ "phone.Phone", "classphone_1_1Phone.html", null ],
+    [ "IdsReadModel::PhoneBolus", "structIdsReadModel_1_1PhoneBolus.html", null ],
     [ "PhoneTimeZone", "structPhoneTimeZone.html", null ],
     [ "PhoneTimeZoneReport", "structPhoneTimeZoneReport.html", null ],
     [ "PlungerState", "structPlungerState.html", null ],
@@ -205,6 +214,8 @@ var hierarchy =
     [ "SFloatTestParams", "structSFloatTestParams.html", null ],
     [ "ShellService", "classShellService.html", null ],
     [ "HmiService::SimpleTask", "structHmiService_1_1SimpleTask.html", null ],
+    [ "IdsReadModel::Snooze", "structIdsReadModel_1_1Snooze.html", null ],
+    [ "PumpService::StartConditions", "structPumpService_1_1StartConditions.html", null ],
     [ "FakeStepperDriver::State", "structFakeStepperDriver_1_1State.html", null ],
     [ "FakeStepTimer::State", "structFakeStepTimer_1_1State.html", null ],
     [ "hmi_ui::StatusScreen", "classhmi__ui_1_1StatusScreen.html", null ],
@@ -221,6 +232,7 @@ var hierarchy =
       [ "AnnunciationIdsTest", "classAnnunciationIdsTest.html", null ],
       [ "EventDispatcherTest", "classEventDispatcherTest.html", null ],
       [ "HmiServiceTest", "classHmiServiceTest.html", null ],
+      [ "IdsCommandHandlerTest", "classIdsCommandHandlerTest.html", null ],
       [ "IdsReadModelTest", "classIdsReadModelTest.html", null ],
       [ "InsulinDeliveryDeviceTest", "classInsulinDeliveryDeviceTest.html", null ],
       [ "MainScreenVfbTest", "classMainScreenVfbTest.html", null ],

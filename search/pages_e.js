@@ -12,6 +12,5 @@ var searchData=
   ['format_9',['2.1 Code Formatting (&lt;span class=&quot;tt&quot;&gt;clang-format&lt;/span&gt;)',['../md_doc_2test__plan.html#autotoc_md21-code-formatting-clang-format',1,'']]],
   ['formatting_10',['Code Style &amp;amp; Formatting',['../md_CONTRIBUTING.html#code-style--formatting',1,'']]],
   ['formatting_20clang_20format_11',['2.1 Code Formatting (&lt;span class=&quot;tt&quot;&gt;clang-format&lt;/span&gt;)',['../md_doc_2test__plan.html#autotoc_md21-code-formatting-clang-format',1,'']]],
-  ['foundation_12',['Phase 0 — Governance, Docs Cleanup &amp;amp; CI Foundation',['../md_doc_2roadmap.html#phase-0--governance-docs-cleanup--ci-foundation',1,'']]],
-  ['full_20ids_20planned_20phase_203_13',['&lt;span class=&quot;tt&quot;&gt;ControlService&lt;/span&gt; &amp;amp; &lt;span class=&quot;tt&quot;&gt;BLEComm&lt;/span&gt; (Class B/C — Skeleton Implemented; Full IDS Planned, Phase 3)',['../md_doc_2architecture.html#controlservice--blecomm-class-bc--skeleton-implemented-full-ids-planned-phase-3',1,'']]]
+  ['foundation_12',['Phase 0 — Governance, Docs Cleanup &amp;amp; CI Foundation',['../md_doc_2roadmap.html#phase-0--governance-docs-cleanup--ci-foundation',1,'']]]
 ];

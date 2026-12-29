@@ -1,0 +1,7 @@
+<map id="IdsCommandHandler::abortTransfer" name="IdsCommandHandler::abortTransfer">
+<area shape="rect" id="Node000001" title="Drop an unfinished basal profile, because another procedure came in between (IDS 3...." alt="" coords="288,44,454,89"/>
+<area shape="rect" id="Node000002" href="$classInsulinDeliveryDevice.html#a68d3a75d691bd3701274887a7e9f8ae0" title="Forget what a phone was doing." alt="" coords="36,5,209,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="270,52,210,44,209,38,275,50"/>
+<area shape="rect" id="Node000003" href="$classInsulinDeliveryDevice.html#a1b0fc6eacff20a5810be1947b0a331f8" title="Handle GATT write to the IDD Status Reader Control Point characteristic." alt="" coords="5,74,240,136"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="269,82,241,89,240,84,275,81"/>
+</map>

@@ -1,6 +1,7 @@
 var classBasalScheduler =
 [
     [ "BasalScheduler", "classBasalScheduler.html#aaa1ba866b3ee1258b92ae9586ecf13fd", null ],
+    [ "accrue", "classBasalScheduler.html#adc05c351d57d42b86660f5ed9f1ca934", null ],
     [ "accrueUntil", "classBasalScheduler.html#ae7bb9d99487891671d00770ac44d3e26", null ],
     [ "cancelTbr", "classBasalScheduler.html#a95284293dbd2d0503c95b5ab9dbb09b2", null ],
     [ "changeTimeZone", "classBasalScheduler.html#a9b50397ea44c579c422380ccc42b0781", null ],

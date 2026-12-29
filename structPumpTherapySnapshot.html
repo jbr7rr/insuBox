@@ -98,19 +98,21 @@ Collaboration diagram for PumpTherapySnapshot:</div>
 <div class="dyncontent">
 <div class="center"><img src="structPumpTherapySnapshot__coll__graph.png" border="0" usemap="#aPumpTherapySnapshot_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="aPumpTherapySnapshot_coll__map" id="aPumpTherapySnapshot_coll__map">
-<area shape="rect" title=" " alt="" coords="241,229,412,257"/>
-<area shape="rect" href="structTempBasalRate.html" title=" " alt="" coords="5,106,128,134"/>
-<area shape="poly" title=" " alt="" coords="81,144,106,176,138,203,188,224,243,237,238,238,186,229,135,207,102,179,80,149"/>
-<area shape="rect" href="structBasalProfile.html" title=" " alt="" coords="152,106,250,134"/>
-<area shape="poly" title=" " alt="" coords="209,147,221,177,239,203,257,216,278,229,273,228,254,221,235,207,216,179,206,151"/>
-<area shape="rect" href="structSafetyLimits.html" title=" " alt="" coords="275,106,378,134"/>
-<area shape="poly" title=" " alt="" coords="329,148,329,230,324,227,324,151"/>
-<area shape="rect" href="structTimeZoneSetting.html" title="The time zone of the pump." alt="" coords="402,106,536,134"/>
-<area shape="poly" title=" " alt="" coords="462,146,446,179,423,207,402,221,380,231,378,226,400,216,419,203,442,176,457,149"/>
-<area shape="rect" href="structPhoneTimeZone.html" title="Offsets reported by the phone: standard time and the daylight saving time that applies right now." alt="" coords="406,5,533,33"/>
-<area shape="poly" title=" " alt="" coords="471,47,471,107,467,104,467,51"/>
-<area shape="rect" href="structInsulinTotals.html" title="Insulin delivered in a period, split by kind." alt="" coords="559,106,662,134"/>
-<area shape="poly" title=" " alt="" coords="596,145,568,179,532,207,473,230,413,241,412,235,472,225,529,203,565,175,591,147"/>
+<area shape="rect" title=" " alt="" coords="301,229,472,257"/>
+<area shape="rect" href="structActiveBolus.html" title="The bolus that is running." alt="" coords="5,106,104,134"/>
+<area shape="poly" title=" " alt="" coords="68,145,90,177,120,203,151,214,196,223,303,236,298,237,195,228,150,219,117,207,86,180,66,150"/>
+<area shape="rect" href="structTempBasalRate.html" title=" " alt="" coords="128,106,250,134"/>
+<area shape="poly" title=" " alt="" coords="203,145,223,176,250,203,274,216,303,229,298,229,272,221,247,207,219,180,200,150"/>
+<area shape="rect" href="structBasalProfile.html" title=" " alt="" coords="275,106,373,134"/>
+<area shape="poly" title=" " alt="" coords="324,147,328,177,338,204,349,216,363,229,358,228,345,220,334,206,323,178,321,152"/>
+<area shape="rect" href="structSafetyLimits.html" title=" " alt="" coords="398,106,501,134"/>
+<area shape="poly" title=" " alt="" coords="445,147,436,177,422,206,402,231,400,226,418,204,431,175,441,150"/>
+<area shape="rect" href="structTimeZoneSetting.html" title="The time zone of the pump." alt="" coords="525,106,658,134"/>
+<area shape="poly" title=" " alt="" coords="582,146,563,180,536,207,506,223,473,234,472,229,504,218,533,203,559,176,578,149"/>
+<area shape="rect" href="structPhoneTimeZone.html" title="Offsets reported by the phone: standard time and the daylight saving time that applies right now." alt="" coords="528,5,656,33"/>
+<area shape="poly" title=" " alt="" coords="594,47,594,107,590,104,590,51"/>
+<area shape="rect" href="structInsulinTotals.html" title="Insulin delivered in a period, split by kind." alt="" coords="682,106,784,134"/>
+<area shape="poly" title=" " alt="" coords="718,145,689,180,652,207,620,218,575,227,473,238,473,233,574,221,618,213,649,203,686,176,713,147"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
@@ -133,6 +135,10 @@ Public Attributes</h2></td></tr>
 <tr class="memdesc:a1dd47b428960739b99d0f9c6c7d4b5d4"><td class="mdescLeft">&#160;</td><td class="mdescRight">The stop is not in storage yet, a restart would lose it.  <br /></td></tr>
 <tr class="memitem:abd6383f6b0d5253c2a80e728bdb01e04" id="r_abd6383f6b0d5253c2a80e728bdb01e04"><td class="memItemLeft" align="right" valign="top">uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abd6383f6b0d5253c2a80e728bdb01e04">activeBolusId</a> {0U}</td></tr>
 <tr class="memdesc:abd6383f6b0d5253c2a80e728bdb01e04"><td class="mdescLeft">&#160;</td><td class="mdescRight">0 while no bolus is running.  <br /></td></tr>
+<tr class="memitem:a1a943eee70c29473a485ec58f7abb1c7" id="r_a1a943eee70c29473a485ec58f7abb1c7"><td class="memItemLeft" align="right" valign="top">uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1a943eee70c29473a485ec58f7abb1c7">lastBolusId</a> {0U}</td></tr>
+<tr class="memdesc:a1a943eee70c29473a485ec58f7abb1c7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Last bolus that started since boot, also when it is finished.  <br /></td></tr>
+<tr class="memitem:a227e0b0741d31b78fce18f16556c52b5" id="r_a227e0b0741d31b78fce18f16556c52b5"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structActiveBolus.html">ActiveBolus</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a227e0b0741d31b78fce18f16556c52b5">activeBolus</a> {}</td></tr>
+<tr class="memdesc:a227e0b0741d31b78fce18f16556c52b5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Only valid while <span class="tt"><a class="el" href="#abd6383f6b0d5253c2a80e728bdb01e04" title="0 while no bolus is running.">activeBolusId</a></span> is not 0.  <br /></td></tr>
 <tr class="memitem:a6be6bf20063065e22ba1352c6946ceb3" id="r_a6be6bf20063065e22ba1352c6946ceb3"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6be6bf20063065e22ba1352c6946ceb3">faultLockoutMask</a> {<a class="el" href="namespaceFaultLockoutFlags.html#a5954b28e3291fddda5bc207cadb2fc18">FaultLockoutFlags::NONE</a>}</td></tr>
 <tr class="memitem:a40097392df42fea4ee9fd4ea46faaca4" id="r_a40097392df42fea4ee9fd4ea46faaca4"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a40097392df42fea4ee9fd4ea46faaca4">scheduledBasalRateUph</a> {0.0f}</td></tr>
 <tr class="memitem:a566f86478179dee8a9b7e0b28c684de0" id="r_a566f86478179dee8a9b7e0b28c684de0"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a566f86478179dee8a9b7e0b28c684de0">effectiveBasalRateUph</a> {0.0f}</td></tr>
@@ -145,6 +151,8 @@ Public Attributes</h2></td></tr>
 <tr class="memdesc:a6924062bbb6907f73c23f810ae7a90f3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set while the user has to accept or refuse it.  <br /></td></tr>
 <tr class="memitem:a3cf2d8ac0b108a69e59a8ae639d533a5" id="r_a3cf2d8ac0b108a69e59a8ae639d533a5"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3cf2d8ac0b108a69e59a8ae639d533a5">phoneZoneChanges</a> {0U}</td></tr>
 <tr class="memdesc:a3cf2d8ac0b108a69e59a8ae639d533a5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Counts changes by the phone since boot, for a notice.  <br /></td></tr>
+<tr class="memitem:a24ff5be15825e51651eb9e886ccc613b" id="r_a24ff5be15825e51651eb9e886ccc613b"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a24ff5be15825e51651eb9e886ccc613b">phoneProfileChanges</a> {0U}</td></tr>
+<tr class="memdesc:a24ff5be15825e51651eb9e886ccc613b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Counts basal profiles from the phone since boot.  <br /></td></tr>
 <tr class="memitem:a55b3cc1324854b709aa6adbe1d20af82" id="r_a55b3cc1324854b709aa6adbe1d20af82"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structInsulinTotals.html">InsulinTotals</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a55b3cc1324854b709aa6adbe1d20af82">today</a> {}</td></tr>
 <tr class="memdesc:a55b3cc1324854b709aa6adbe1d20af82"><td class="mdescLeft">&#160;</td><td class="mdescRight">Since local midnight.  <br /></td></tr>
 <tr class="memitem:a1c4e11a871dbd3f795d79582f08d1b95" id="r_a1c4e11a871dbd3f795d79582f08d1b95"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structInsulinTotals.html">InsulinTotals</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1c4e11a871dbd3f795d79582f08d1b95">delivered</a> {}</td></tr>
@@ -156,6 +164,22 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a2239f20441609be88c4b2c1cfdb40375" id="r_a2239f20441609be88c4b2c1cfdb40375"><td class="memItemLeft" align="right" valign="top">time_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2239f20441609be88c4b2c1cfdb40375">timestamp</a> {0}</td></tr>
 </table>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="a227e0b0741d31b78fce18f16556c52b5" name="a227e0b0741d31b78fce18f16556c52b5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a227e0b0741d31b78fce18f16556c52b5">&#9670;&#160;</a></span>activeBolus</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structActiveBolus.html">ActiveBolus</a> PumpTherapySnapshot::activeBolus {}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Only valid while <span class="tt"><a class="el" href="#abd6383f6b0d5253c2a80e728bdb01e04" title="0 while no bolus is running.">activeBolusId</a></span> is not 0. </p>
+
+</div>
+</div>
 <a id="abd6383f6b0d5253c2a80e728bdb01e04" name="abd6383f6b0d5253c2a80e728bdb01e04"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#abd6383f6b0d5253c2a80e728bdb01e04">&#9670;&#160;</a></span>activeBolusId</h2>
 
@@ -343,6 +367,38 @@ Public Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="a1a943eee70c29473a485ec58f7abb1c7" name="a1a943eee70c29473a485ec58f7abb1c7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1a943eee70c29473a485ec58f7abb1c7">&#9670;&#160;</a></span>lastBolusId</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint16_t PumpTherapySnapshot::lastBolusId {0U}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Last bolus that started since boot, also when it is finished. </p>
+
+</div>
+</div>
+<a id="a24ff5be15825e51651eb9e886ccc613b" name="a24ff5be15825e51651eb9e886ccc613b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a24ff5be15825e51651eb9e886ccc613b">&#9670;&#160;</a></span>phoneProfileChanges</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint32_t PumpTherapySnapshot::phoneProfileChanges {0U}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Counts basal profiles from the phone since boot. </p>
 
 </div>
 </div>

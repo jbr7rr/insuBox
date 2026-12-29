@@ -1,23 +1,29 @@
 <map id="IdsReadModel::annunciation" name="IdsReadModel::annunciation">
-<area shape="rect" id="Node000001" title="Encode IDD Annunciation Status (IDS 4.3): the most serious one that is not acknowledged." alt="" coords="870,150,1076,178"/>
-<area shape="rect" id="Node000002" href="$classIdsReadModel.html#aca4892b5c3bcf4280f55d98c60e2eced" title=" " alt="" coords="632,119,789,147"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="852,150,789,145,789,140,857,150"/>
-<area shape="rect" id="Node000011" href="$classInsulinDeliveryDevice.html#a334a082d359391ca3ca1fd99d1e5bbde" title="Handle GATT read of the IDD Annunciation Status characteristic." alt="" coords="598,171,822,215"/>
-<area shape="poly" id="edge10_Node000001_Node000011" title=" " alt="" coords="858,177,823,183,822,178,852,177"/>
-<area shape="rect" id="Node000003" href="$classIdsReadModel.html#acdf24a29353c0b3e61355fe834c23ce9" title="Mark an annunciation as acknowledged, on the pump or by a phone." alt="" coords="313,23,537,51"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="652,114,549,80,471,54,472,49,551,74,657,113"/>
-<area shape="rect" id="Node000005" href="$classIdsReadModel.html#a124857091cddf652fb2d078f0c8f5dc9" title="Record or clear an annunciation." alt="" coords="314,88,536,116"/>
-<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="613,123,536,117,536,112,618,123"/>
-<area shape="rect" id="Node000007" href="$classIdsReadModel.html#a0bd7b8a33403051fbff5e5d4dc260003" title="Take over the state reported by the pump device." alt="" coords="317,148,532,176"/>
-<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="613,143,533,154,533,149,618,142"/>
-<area shape="rect" id="Node000009" href="$classIdsReadModel.html#aa1af99a49c4ceb8c85c54f5ca649a451" title="Take over the therapy state, including anything that blocks delivery." alt="" coords="300,208,550,236"/>
-<area shape="poly" id="edge8_Node000002_Node000009" title=" " alt="" coords="619,151,599,161,575,175,551,190,491,211,490,205,549,185,573,171,597,156,614,152"/>
-<area shape="rect" id="Node000004" href="$classInsulinDeliveryDevice.html#ac8f64240c81ab3cc1528b9986ea5e858" title="Handle an alarm acknowledged on the pump or by a phone." alt="" coords="39,5,218,50"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="294,34,219,33,218,28,299,32"/>
-<area shape="rect" id="Node000006" href="$classInsulinDeliveryDevice.html#a2e45e103fcfef3c79d54acb81c2696e4" title="Handle updates to the insulin delivery device annunciation status." alt="" coords="5,75,252,119"/>
-<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="296,101,253,102,251,97,301,99"/>
-<area shape="rect" id="Node000008" href="$classInsulinDeliveryDevice.html#a09db30e91f7ab009c73ec4ba670a66bd" title="Handle updates to the insulin delivery device status." alt="" coords="46,144,211,189"/>
-<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="299,165,212,168,211,163,304,163"/>
-<area shape="rect" id="Node000010" href="$classInsulinDeliveryDevice.html#a0fa5654a129e17dc23b3c8528c9aeadb" title="Handle a new therapy state, including basal rates and anything that blocks delivery." alt="" coords="46,213,211,258"/>
-<area shape="poly" id="edge9_Node000009_Node000010" title=" " alt="" coords="282,229,211,235,211,229,287,228"/>
+<area shape="rect" id="Node000001" title="Encode IDD Annunciation Status (IDS 4.3): the most serious one that is not acknowledged." alt="" coords="870,167,1076,194"/>
+<area shape="rect" id="Node000002" href="$classIdsReadModel.html#aca4892b5c3bcf4280f55d98c60e2eced" title=" " alt="" coords="632,136,789,164"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="852,167,789,162,789,156,857,167"/>
+<area shape="rect" id="Node000014" href="$classInsulinDeliveryDevice.html#a334a082d359391ca3ca1fd99d1e5bbde" title="Handle GATT read of the IDD Annunciation Status characteristic." alt="" coords="598,188,822,232"/>
+<area shape="poly" id="edge13_Node000001_Node000014" title=" " alt="" coords="852,194,823,200,822,195,858,193"/>
+<area shape="rect" id="Node000003" href="$classIdsReadModel.html#a438e5a0b90e996b540c77b217b113aed" title="Make annunciations pending again whose snooze time is over." alt="" coords="325,5,524,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="678,126,621,87,586,66,549,48,513,36,513,31,551,43,588,61,624,83,683,127"/>
+<area shape="rect" id="Node000004" href="$classIdsReadModel.html#acdf24a29353c0b3e61355fe834c23ce9" title="Mark an annunciation as acknowledged, on the pump or by a phone." alt="" coords="313,57,537,85"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="652,131,549,100,499,88,499,83,551,95,657,130"/>
+<area shape="rect" id="Node000006" href="$classIdsReadModel.html#a124857091cddf652fb2d078f0c8f5dc9" title="Record or clear an annunciation." alt="" coords="314,109,536,137"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="613,142,536,136,536,131,618,141"/>
+<area shape="rect" id="Node000008" href="$classIdsReadModel.html#a0bd7b8a33403051fbff5e5d4dc260003" title="Take over the state reported by the pump device." alt="" coords="317,161,532,189"/>
+<area shape="poly" id="edge7_Node000002_Node000008" title=" " alt="" coords="613,159,533,168,533,163,618,158"/>
+<area shape="rect" id="Node000010" href="$classIdsReadModel.html#af76378f25e7271d4742ab2dec0c6c47e" title="Mark an annunciation as snoozed for annunciation_policy::SNOOZE_SEC." alt="" coords="333,223,517,250"/>
+<area shape="poly" id="edge9_Node000002_Node000010" title=" " alt="" coords="621,168,599,178,575,190,551,203,486,225,484,219,549,198,573,185,597,173,616,169"/>
+<area shape="rect" id="Node000012" href="$classIdsReadModel.html#aa1af99a49c4ceb8c85c54f5ca649a451" title="Take over the therapy state, including anything that blocks delivery." alt="" coords="300,283,550,310"/>
+<area shape="poly" id="edge11_Node000002_Node000012" title=" " alt="" coords="619,163,600,177,583,197,576,219,569,242,552,264,513,285,511,280,548,260,565,239,571,217,578,195,596,173,615,165"/>
+<area shape="rect" id="Node000005" href="$classInsulinDeliveryDevice.html#ac8f64240c81ab3cc1528b9986ea5e858" title="Handle an alarm acknowledged on the pump or by a phone." alt="" coords="39,14,218,59"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="295,58,219,50,218,44,299,55"/>
+<area shape="rect" id="Node000007" href="$classInsulinDeliveryDevice.html#a2e45e103fcfef3c79d54acb81c2696e4" title="Handle updates to the insulin delivery device annunciation status." alt="" coords="5,84,252,128"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="296,117,253,116,251,110,301,115"/>
+<area shape="rect" id="Node000009" href="$classInsulinDeliveryDevice.html#a09db30e91f7ab009c73ec4ba670a66bd" title="Handle updates to the insulin delivery device status." alt="" coords="46,153,211,198"/>
+<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="299,176,212,178,211,173,304,174"/>
+<area shape="rect" id="Node000011" href="$classInsulinDeliveryDevice.html#af3381bfa4617845abbaca973dd8c686c" title="Handle an alarm that is silenced for a short time." alt="" coords="46,222,211,267"/>
+<area shape="poly" id="edge10_Node000010_Node000011" title=" " alt="" coords="314,240,211,245,211,240,319,238"/>
+<area shape="rect" id="Node000013" href="$classInsulinDeliveryDevice.html#a0fa5654a129e17dc23b3c8528c9aeadb" title="Handle a new therapy state, including basal rates and anything that blocks delivery." alt="" coords="46,292,211,336"/>
+<area shape="poly" id="edge12_Node000012_Node000013" title=" " alt="" coords="282,305,211,312,211,306,287,304"/>
 </map>

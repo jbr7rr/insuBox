@@ -1,0 +1,9 @@
+<map id="AlarmAudioManager::onAlarmSnoozed" name="AlarmAudioManager::onAlarmSnoozed">
+<area shape="rect" id="Node000001" title="Silence an active alarm for annunciation_policy::SNOOZE_SEC, whatever its tier." alt="" coords="107,49,269,94"/>
+<area shape="rect" id="Node000002" href="$tst__AlarmAudioManager_8cpp.html#ac75b8fdb0915c5b9863a38d70869a083" title=" " alt="" coords="5,5,59,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="102,45,59,31,59,25,107,42"/>
+<area shape="rect" id="Node000003" href="$tst__AlarmAudioManager_8cpp.html#a2ec5d0b04ef29b09b68309a5d0505765" title=" " alt="" coords="5,57,59,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="89,73,60,74,59,69,93,70"/>
+<area shape="rect" id="Node000004" href="$tst__AlarmAudioManager_8cpp.html#aa623a1e057388933d8d3fc89e503d39c" title=" " alt="" coords="5,109,59,137"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="102,100,60,117,58,112,107,98"/>
+</map>

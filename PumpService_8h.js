@@ -4,6 +4,7 @@ var PumpService_8h =
     [ "PumpService::ServiceCommand", "structPumpService_1_1ServiceCommand.html", "structPumpService_1_1ServiceCommand" ],
     [ "PumpService::CommandWorkContainer", "structPumpService_1_1CommandWorkContainer.html", "structPumpService_1_1CommandWorkContainer" ],
     [ "PumpService::BasalWorkContainer", "structPumpService_1_1BasalWorkContainer.html", "structPumpService_1_1BasalWorkContainer" ],
+    [ "PumpService::StartConditions", "structPumpService_1_1StartConditions.html", "structPumpService_1_1StartConditions" ],
     [ "PumpService::ClockSyncSideEffects", "structPumpService_1_1ClockSyncSideEffects.html", "structPumpService_1_1ClockSyncSideEffects" ],
     [ "PumpService::mCommandQueue", "structPumpService_1_1mCommandQueue.html", null ]
 ];

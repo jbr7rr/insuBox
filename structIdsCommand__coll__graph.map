@@ -1,0 +1,5 @@
+<map id="IdsCommand" name="IdsCommand">
+<area shape="rect" id="Node000001" title="A command from the phone. Only the fields that belong to the op code are set." alt="" coords="23,106,131,134"/>
+<area shape="rect" id="Node000002" href="$structBasalProfileRecord.html" title="One write of up to three time blocks of a basal profile (IDS 4.6.2.10)." alt="" coords="5,5,149,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="79,47,80,106,74,105,75,50"/>
+</map>

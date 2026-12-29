@@ -109,8 +109,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a672a4e8350032f1c1dca4ffa0d340f2b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Remove a cleared alarm and return any immediate buzzer action.  <br /></td></tr>
 <tr class="memitem:a7d6eb8e7b52f8c70184015154f5d0e93" id="r_a7d6eb8e7b52f8c70184015154f5d0e93"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structAlarmAudioAction.html">AlarmAudioAction</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7d6eb8e7b52f8c70184015154f5d0e93">onAlarmAcknowledged</a> (<a class="el" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a> type, int64_t nowUptimeSec)</td></tr>
 <tr class="memdesc:a7d6eb8e7b52f8c70184015154f5d0e93"><td class="mdescLeft">&#160;</td><td class="mdescRight">Acknowledge an active alarm (bounded snooze for CRITICAL, silence for WARNING).  <br /></td></tr>
+<tr class="memitem:aaf99d59d2f236cc99da051352abba1b2" id="r_aaf99d59d2f236cc99da051352abba1b2"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structAlarmAudioAction.html">AlarmAudioAction</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaf99d59d2f236cc99da051352abba1b2">onAlarmSnoozed</a> (<a class="el" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a> type, int64_t nowUptimeSec)</td></tr>
+<tr class="memdesc:aaf99d59d2f236cc99da051352abba1b2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Silence an active alarm for <span class="tt"><a class="el" href="namespaceannunciation__policy.html#a41b656cdc3e09dd97a0688c744a83eeb" title="An alarm is never silent for longer than this while its cause is still there.">annunciation_policy::SNOOZE_SEC</a></span>, whatever its tier.  <br /></td></tr>
 <tr class="memitem:a97e38aa65c2e01e7d2e1bf058e712d57" id="r_a97e38aa65c2e01e7d2e1bf058e712d57"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structAlarmAudioAction.html">AlarmAudioAction</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a97e38aa65c2e01e7d2e1bf058e712d57">tick</a> (int64_t nowUptimeSec)</td></tr>
-<tr class="memdesc:a97e38aa65c2e01e7d2e1bf058e712d57"><td class="mdescLeft">&#160;</td><td class="mdescRight">Advance alarm repeat cadence and bounded critical snooze timers.  <br /></td></tr>
+<tr class="memdesc:a97e38aa65c2e01e7d2e1bf058e712d57"><td class="mdescLeft">&#160;</td><td class="mdescRight">Advance alarm repeat cadence and bounded snooze timers.  <br /></td></tr>
 <tr class="memitem:ac7cf76f0a57037cc0eeedeff9a00f303" id="r_ac7cf76f0a57037cc0eeedeff9a00f303"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac7cf76f0a57037cc0eeedeff9a00f303">canPlayHmiChime</a> (<a class="el" href="PumpServiceMessages_8h.html#ae31b3446d67c1a514fa79b83824e2aad">AudioTone</a> tone) const</td></tr>
 <tr class="memdesc:ac7cf76f0a57037cc0eeedeff9a00f303"><td class="mdescLeft">&#160;</td><td class="mdescRight">Determine whether a non-critical HMI chime is allowed or preempted by Class C alarms.  <br /></td></tr>
 <tr class="memitem:ae7238968c140a67cb2a0710a4e1edf32" id="r_ae7238968c140a67cb2a0710a4e1edf32"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae7238968c140a67cb2a0710a4e1edf32">hasSoundingCriticalAlarm</a> () const</td></tr>
@@ -138,11 +140,12 @@ Static Public Attributes</h2></td></tr>
 <tr class="memitem:a98d77b9fdeb8ca3169d49845e7d45b3e" id="r_a98d77b9fdeb8ca3169d49845e7d45b3e"><td class="memItemLeft" align="right" valign="top">static constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a98d77b9fdeb8ca3169d49845e7d45b3e">MAX_TRACKED_ALARMS</a> = 8U</td></tr>
 <tr class="memitem:aea92f0928d9c25d90a09c825cf90f31e" id="r_aea92f0928d9c25d90a09c825cf90f31e"><td class="memItemLeft" align="right" valign="top">static constexpr int64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aea92f0928d9c25d90a09c825cf90f31e">CRITICAL_REPEAT_INTERVAL_SEC</a> = 5</td></tr>
 <tr class="memitem:a5528865f85a6ca21f3e8c656da52e194" id="r_a5528865f85a6ca21f3e8c656da52e194"><td class="memItemLeft" align="right" valign="top">static constexpr int64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5528865f85a6ca21f3e8c656da52e194">WARNING_REPEAT_INTERVAL_SEC</a> = 30</td></tr>
-<tr class="memitem:a290042be214d826912025c5f1e543b30" id="r_a290042be214d826912025c5f1e543b30"><td class="memItemLeft" align="right" valign="top">static constexpr int64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a290042be214d826912025c5f1e543b30">CRITICAL_SNOOZE_SEC</a> = 120</td></tr>
+<tr class="memitem:a290042be214d826912025c5f1e543b30" id="r_a290042be214d826912025c5f1e543b30"><td class="memItemLeft" align="right" valign="top">static constexpr int64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a290042be214d826912025c5f1e543b30">CRITICAL_SNOOZE_SEC</a> = <a class="el" href="namespaceannunciation__policy.html#a41b656cdc3e09dd97a0688c744a83eeb">annunciation_policy::SNOOZE_SEC</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-methods" class="groupheader"><a id="pri-methods" name="pri-methods"></a>
 Private Member Functions</h2></td></tr>
 <tr class="memitem:aacf77e7fca8aee9459a889bb95c5a5e6" id="r_aacf77e7fca8aee9459a889bb95c5a5e6"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aacf77e7fca8aee9459a889bb95c5a5e6">findIndex</a> (<a class="el" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a> type) const</td></tr>
+<tr class="memitem:a09fb6b4a5159e1abecf4fb70cacb7fb4" id="r_a09fb6b4a5159e1abecf4fb70cacb7fb4"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structAlarmAudioAction.html">AlarmAudioAction</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a09fb6b4a5159e1abecf4fb70cacb7fb4">stopIfSilent</a> ()</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-attribs" class="groupheader"><a id="pri-attribs" name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
@@ -153,7 +156,7 @@ Private Attributes</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Class C alarm cadence, bounded snooze, and HMI-chime preemption manager. </p>
-<p>Pure C++ policy class with no Zephyr RTOS dependencies. <span class="tt"><a class="el" href="classPumpService.html" title="Class C pump service coordinating safety gating, basal scheduling, persistence, and actuation.">PumpService</a></span> drives <span class="tt"><a class="el" href="#a32b20adbb1e8d69fc5e9077af21a994c" title="Record a raised alarm and return any immediate buzzer action.">onAlarmRaised</a></span>, <span class="tt"><a class="el" href="#a672a4e8350032f1c1dca4ffa0d340f2b" title="Remove a cleared alarm and return any immediate buzzer action.">onAlarmCleared</a></span>, <span class="tt"><a class="el" href="#a7d6eb8e7b52f8c70184015154f5d0e93" title="Acknowledge an active alarm (bounded snooze for CRITICAL, silence for WARNING).">onAlarmAcknowledged</a></span>, <span class="tt"><a class="el" href="#a97e38aa65c2e01e7d2e1bf058e712d57" title="Advance alarm repeat cadence and bounded critical snooze timers.">tick</a></span>, and <span class="tt"><a class="el" href="#ac7cf76f0a57037cc0eeedeff9a00f303" title="Determine whether a non-critical HMI chime is allowed or preempted by Class C alarms.">canPlayHmiChime</a></span> under its service mutex and forwards the resulting <span class="tt"><a class="el" href="structAlarmAudioAction.html" title="Buzzer actuation decision returned by AlarmAudioManager.">AlarmAudioAction</a></span> to <span class="tt"><a class="el" href="classIPumpDevice.html">IPumpDevice</a></span>. </p>
+<p>Pure C++ policy class with no Zephyr RTOS dependencies. <span class="tt"><a class="el" href="classPumpService.html" title="Class C pump service coordinating safety gating, basal scheduling, persistence, and actuation.">PumpService</a></span> drives <span class="tt"><a class="el" href="#a32b20adbb1e8d69fc5e9077af21a994c" title="Record a raised alarm and return any immediate buzzer action.">onAlarmRaised</a></span>, <span class="tt"><a class="el" href="#a672a4e8350032f1c1dca4ffa0d340f2b" title="Remove a cleared alarm and return any immediate buzzer action.">onAlarmCleared</a></span>, <span class="tt"><a class="el" href="#a7d6eb8e7b52f8c70184015154f5d0e93" title="Acknowledge an active alarm (bounded snooze for CRITICAL, silence for WARNING).">onAlarmAcknowledged</a></span>, <span class="tt"><a class="el" href="#a97e38aa65c2e01e7d2e1bf058e712d57" title="Advance alarm repeat cadence and bounded snooze timers.">tick</a></span>, and <span class="tt"><a class="el" href="#ac7cf76f0a57037cc0eeedeff9a00f303" title="Determine whether a non-critical HMI chime is allowed or preempted by Class C alarms.">canPlayHmiChime</a></span> under its service mutex and forwards the resulting <span class="tt"><a class="el" href="structAlarmAudioAction.html" title="Buzzer actuation decision returned by AlarmAudioManager.">AlarmAudioAction</a></span> to <span class="tt"><a class="el" href="classIPumpDevice.html">IPumpDevice</a></span>. </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="ac7cf76f0a57037cc0eeedeff9a00f303" name="ac7cf76f0a57037cc0eeedeff9a00f303"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ac7cf76f0a57037cc0eeedeff9a00f303">&#9670;&#160;</a></span>canPlayHmiChime()</h2>
@@ -231,19 +234,25 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classAlarmAudioManager_a0666882daf9f0982d719e65aa2e3223d_icgraph.png" border="0" usemap="#aclassAlarmAudioManager_a0666882daf9f0982d719e65aa2e3223d_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassAlarmAudioManager_a0666882daf9f0982d719e65aa2e3223d_icgraph" id="aclassAlarmAudioManager_a0666882daf9f0982d719e65aa2e3223d_icgraph">
-<area shape="rect" title="Classify a pump annunciation into its Class C audible alarm tier." alt="" coords="317,106,479,151"/>
-<area shape="rect" href="classAlarmAudioManager.html#a32b20adbb1e8d69fc5e9077af21a994c" title="Record a raised alarm and return any immediate buzzer action." alt="" coords="107,76,269,120"/>
-<area shape="poly" title=" " alt="" coords="299,115,270,112,270,107,304,114"/>
-<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a6bb61ceb35a0bcffb8d892e23f76a639" title=" " alt="" coords="161,144,214,172"/>
-<area shape="poly" title=" " alt="" coords="299,142,215,157,215,152,304,142"/>
-<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a1c7c9a9464fac0998845f82193e2190e" title=" " alt="" coords="5,5,59,33"/>
-<area shape="poly" title=" " alt="" coords="126,69,59,35,59,30,130,66"/>
-<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a3e5d3b433bab2abab65248517050dbb7" title=" " alt="" coords="5,57,59,85"/>
-<area shape="poly" title=" " alt="" coords="89,83,60,78,58,73,93,80"/>
-<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#ac19a9d6c8d413d9116edd06ec3e71377" title=" " alt="" coords="5,109,59,137"/>
-<area shape="poly" title=" " alt="" coords="89,115,60,121,58,116,93,112"/>
-<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a136a96edf416b2fba7e257a5063d3c34" title=" " alt="" coords="5,161,59,189"/>
-<area shape="poly" title=" " alt="" coords="115,128,108,135,57,163,55,159,105,130,120,126"/>
+<area shape="rect" title="Classify a pump annunciation into its Class C audible alarm tier." alt="" coords="317,184,479,228"/>
+<area shape="rect" href="classAlarmAudioManager.html#a32b20adbb1e8d69fc5e9077af21a994c" title="Record a raised alarm and return any immediate buzzer action." alt="" coords="107,153,269,198"/>
+<area shape="poly" title=" " alt="" coords="299,192,270,190,269,184,304,191"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a6bb61ceb35a0bcffb8d892e23f76a639" title=" " alt="" coords="161,221,214,249"/>
+<area shape="poly" title=" " alt="" coords="299,220,216,234,214,229,304,218"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#ac75b8fdb0915c5b9863a38d70869a083" title=" " alt="" coords="5,5,59,33"/>
+<area shape="poly" title=" " alt="" coords="151,143,47,36,48,31,156,141"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a1c7c9a9464fac0998845f82193e2190e" title=" " alt="" coords="5,57,59,85"/>
+<area shape="poly" title=" " alt="" coords="138,145,55,88,55,83,143,142"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a3e5d3b433bab2abab65248517050dbb7" title=" " alt="" coords="5,109,59,137"/>
+<area shape="poly" title=" " alt="" coords="102,149,60,135,58,129,107,146"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#ac19a9d6c8d413d9116edd06ec3e71377" title=" " alt="" coords="5,161,59,189"/>
+<area shape="poly" title=" " alt="" coords="89,177,60,178,58,173,93,173"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a2ec5d0b04ef29b09b68309a5d0505765" title=" " alt="" coords="5,213,59,241"/>
+<area shape="poly" title=" " alt="" coords="103,205,61,221,58,216,106,201"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#aa623a1e057388933d8d3fc89e503d39c" title=" " alt="" coords="5,265,59,293"/>
+<area shape="poly" title=" " alt="" coords="112,207,108,212,49,267,45,263,105,208,116,203"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a136a96edf416b2fba7e257a5063d3c34" title=" " alt="" coords="5,317,59,345"/>
+<area shape="poly" title=" " alt="" coords="109,209,109,212,91,234,83,256,75,279,61,306,50,319,46,315,56,303,70,277,77,254,86,232,105,208,112,205"/>
 </map>
 </div>
 
@@ -276,29 +285,41 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classAlarmAudioManager_aacf77e7fca8aee9459a889bb95c5a5e6_icgraph.png" border="0" usemap="#aclassAlarmAudioManager_aacf77e7fca8aee9459a889bb95c5a5e6_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassAlarmAudioManager_aacf77e7fca8aee9459a889bb95c5a5e6_icgraph" id="aclassAlarmAudioManager_aacf77e7fca8aee9459a889bb95c5a5e6_icgraph">
-<area shape="rect" title=" " alt="" coords="326,109,488,154"/>
+<area shape="rect" title=" " alt="" coords="326,144,488,189"/>
 <area shape="rect" href="classAlarmAudioManager.html#a29dcca78e40b3aa45d3e73c05d696081" title="Check whether a specific annunciation is currently tracked by the audio manager." alt="" coords="111,5,274,50"/>
-<area shape="poly" title=" " alt="" coords="351,102,277,65,252,53,251,48,279,60,356,101"/>
-<area shape="rect" href="classAlarmAudioManager.html#a7d6eb8e7b52f8c70184015154f5d0e93" title="Acknowledge an active alarm (bounded snooze for CRITICAL, silence for WARNING)." alt="" coords="107,75,278,119"/>
-<area shape="poly" title=" " alt="" coords="308,117,279,114,278,108,313,116"/>
-<area shape="rect" href="classAlarmAudioManager.html#a672a4e8350032f1c1dca4ffa0d340f2b" title="Remove a cleared alarm and return any immediate buzzer action." alt="" coords="111,144,274,189"/>
-<area shape="poly" title=" " alt="" coords="308,148,275,156,273,151,313,146"/>
+<area shape="poly" title=" " alt="" coords="369,134,327,99,277,65,256,53,255,48,279,60,330,95,374,133"/>
+<area shape="rect" href="classAlarmAudioManager.html#a7d6eb8e7b52f8c70184015154f5d0e93" title="Acknowledge an active alarm (bounded snooze for CRITICAL, silence for WARNING)." alt="" coords="107,144,278,189"/>
+<area shape="poly" title=" " alt="" coords="308,167,279,169,278,164,313,165"/>
+<area shape="rect" href="classAlarmAudioManager.html#a672a4e8350032f1c1dca4ffa0d340f2b" title="Remove a cleared alarm and return any immediate buzzer action." alt="" coords="111,75,274,119"/>
+<area shape="poly" title=" " alt="" coords="319,140,264,123,264,117,324,138"/>
 <area shape="rect" href="classAlarmAudioManager.html#a32b20adbb1e8d69fc5e9077af21a994c" title="Record a raised alarm and return any immediate buzzer action." alt="" coords="111,213,274,258"/>
-<area shape="poly" title=" " alt="" coords="356,161,279,203,253,215,251,210,277,199,351,163"/>
-<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a1c7c9a9464fac0998845f82193e2190e" title=" " alt="" coords="5,91,59,119"/>
-<area shape="poly" title=" " alt="" coords="89,104,60,106,58,101,93,100"/>
-<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#ac19a9d6c8d413d9116edd06ec3e71377" title=" " alt="" coords="5,143,59,171"/>
-<area shape="poly" title=" " alt="" coords="115,127,61,149,58,145,118,123"/>
-<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a136a96edf416b2fba7e257a5063d3c34" title=" " alt="" coords="5,195,59,223"/>
-<area shape="poly" title=" " alt="" coords="112,129,108,134,83,157,61,184,49,197,45,193,57,181,79,153,105,130,116,125"/>
-<area shape="poly" title=" " alt="" coords="116,140,59,118,59,112,121,137"/>
-<area shape="poly" title=" " alt="" coords="93,162,60,161,58,156,98,159"/>
-<area shape="poly" title=" " alt="" coords="94,194,60,204,58,200,98,190"/>
-<area shape="poly" title=" " alt="" coords="109,205,105,203,88,186,78,170,70,153,57,133,48,122,47,117,61,130,74,150,83,167,92,183,108,199,115,205"/>
-<area shape="poly" title=" " alt="" coords="116,207,105,203,55,174,56,169,108,199,121,206"/>
-<area shape="poly" title=" " alt="" coords="94,221,59,216,59,211,98,218"/>
-<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a3e5d3b433bab2abab65248517050dbb7" title=" " alt="" coords="5,247,59,275"/>
-<area shape="poly" title=" " alt="" coords="94,252,60,259,59,254,98,250"/>
+<area shape="poly" title=" " alt="" coords="319,195,265,215,263,210,324,193"/>
+<area shape="rect" href="classAlarmAudioManager.html#aaf99d59d2f236cc99da051352abba1b2" title="Silence an active alarm for annunciation_policy::SNOOZE_SEC, whatever its tier." alt="" coords="111,291,274,335"/>
+<area shape="poly" title=" " alt="" coords="372,198,329,237,279,273,244,293,242,288,277,268,325,233,367,201"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#ac75b8fdb0915c5b9863a38d70869a083" title=" " alt="" coords="5,256,59,284"/>
+<area shape="poly" title=" " alt="" coords="113,198,108,203,49,258,45,254,105,199,116,194"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a1c7c9a9464fac0998845f82193e2190e" title=" " alt="" coords="5,48,59,76"/>
+<area shape="poly" title=" " alt="" coords="112,137,105,134,47,79,47,74,108,130,117,135"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#ac19a9d6c8d413d9116edd06ec3e71377" title=" " alt="" coords="5,100,59,128"/>
+<area shape="poly" title=" " alt="" coords="105,140,60,125,58,120,109,137"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a136a96edf416b2fba7e257a5063d3c34" title=" " alt="" coords="5,152,59,180"/>
+<area shape="poly" title=" " alt="" coords="89,168,60,169,58,164,93,165"/>
+<area shape="poly" title=" " alt="" coords="94,78,60,70,58,66,98,74"/>
+<area shape="poly" title=" " alt="" coords="94,109,61,114,58,109,97,106"/>
+<area shape="poly" title=" " alt="" coords="118,128,108,134,61,156,57,152,106,129,122,124"/>
+<area shape="poly" title=" " alt="" coords="94,259,61,267,58,262,98,255"/>
+<area shape="poly" title=" " alt="" coords="107,204,105,203,85,175,77,148,71,121,56,90,49,79,48,74,61,88,76,119,82,147,89,173,109,199,112,203"/>
+<area shape="poly" title=" " alt="" coords="110,206,105,203,89,188,79,175,57,143,48,131,47,126,61,139,83,171,93,185,108,199,115,205"/>
+<area shape="poly" title=" " alt="" coords="118,208,106,203,60,182,59,176,108,199,123,206"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a3e5d3b433bab2abab65248517050dbb7" title=" " alt="" coords="5,204,59,232"/>
+<area shape="poly" title=" " alt="" coords="93,227,60,224,58,219,98,223"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a2ec5d0b04ef29b09b68309a5d0505765" title=" " alt="" coords="5,360,59,388"/>
+<area shape="poly" title=" " alt="" coords="121,268,108,280,93,297,83,313,61,349,50,362,46,358,57,346,79,310,88,294,105,276,125,264"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#aa623a1e057388933d8d3fc89e503d39c" title=" " alt="" coords="5,308,59,336"/>
+<area shape="poly" title=" " alt="" coords="129,267,108,281,58,310,55,306,105,276,133,264"/>
+<area shape="poly" title=" " alt="" coords="94,289,60,280,59,275,98,286"/>
+<area shape="poly" title=" " alt="" coords="119,344,60,367,58,362,118,339"/>
+<area shape="poly" title=" " alt="" coords="93,320,60,323,58,318,98,317"/>
 </map>
 </div>
 
@@ -434,38 +455,55 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classAlarmAudioManager_ae7238968c140a67cb2a0710a4e1edf32_icgraph.png" border="0" usemap="#aclassAlarmAudioManager_ae7238968c140a67cb2a0710a4e1edf32_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassAlarmAudioManager_ae7238968c140a67cb2a0710a4e1edf32_icgraph" id="aclassAlarmAudioManager_ae7238968c140a67cb2a0710a4e1edf32_icgraph">
-<area shape="rect" title="Check whether any CRITICAL alarm is currently sounding (active and not snoozed)." alt="" coords="341,164,530,209"/>
-<area shape="rect" href="classAlarmAudioManager.html#ac7cf76f0a57037cc0eeedeff9a00f303" title="Determine whether a non&#45;critical HMI chime is allowed or preempted by Class C alarms." alt="" coords="119,164,281,209"/>
-<area shape="poly" title=" " alt="" coords="323,187,282,189,281,184,328,185"/>
-<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a1c7c9a9464fac0998845f82193e2190e" title=" " alt="" coords="5,113,59,140"/>
-<area shape="poly" title=" " alt="" coords="412,150,391,121,363,88,330,57,292,34,242,15,199,8,157,14,108,34,85,50,66,72,42,113,37,111,62,68,81,46,105,29,156,9,199,3,243,10,294,29,333,53,367,84,395,118,417,151"/>
-<area shape="rect" href="classAlarmAudioManager.html#a7d6eb8e7b52f8c70184015154f5d0e93" title="Acknowledge an active alarm (bounded snooze for CRITICAL, silence for WARNING)." alt="" coords="114,233,286,278"/>
-<area shape="poly" title=" " alt="" coords="340,215,279,235,278,230,345,213"/>
-<area shape="rect" href="classAlarmAudioManager.html#a672a4e8350032f1c1dca4ffa0d340f2b" title="Remove a cleared alarm and return any immediate buzzer action." alt="" coords="119,95,281,139"/>
-<area shape="poly" title=" " alt="" coords="340,160,279,143,278,137,345,158"/>
-<area shape="rect" href="classAlarmAudioManager.html#a32b20adbb1e8d69fc5e9077af21a994c" title="Record a raised alarm and return any immediate buzzer action." alt="" coords="119,303,281,347"/>
-<area shape="poly" title=" " alt="" coords="399,218,350,257,294,293,269,305,267,300,292,288,347,253,394,220"/>
-<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a3e5d3b433bab2abab65248517050dbb7" title=" " alt="" coords="5,341,59,368"/>
-<area shape="poly" title=" " alt="" coords="419,221,399,259,371,298,336,334,294,362,263,374,231,380,165,382,105,375,59,365,60,360,106,370,165,377,230,375,262,368,292,357,333,330,367,295,395,256,415,224"/>
-<area shape="rect" href="classAlarmAudioManager.html#a97e38aa65c2e01e7d2e1bf058e712d57" title="Advance alarm repeat cadence and bounded critical snooze timers." alt="" coords="107,43,293,71"/>
-<area shape="poly" title=" " alt="" coords="395,154,348,119,292,85,266,74,265,69,294,80,351,114,401,154"/>
-<area shape="poly" title=" " alt="" coords="120,160,60,138,58,133,124,157"/>
-<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#ac19a9d6c8d413d9116edd06ec3e71377" title=" " alt="" coords="5,234,59,262"/>
-<area shape="poly" title=" " alt="" coords="121,217,61,240,58,236,124,212"/>
-<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a136a96edf416b2fba7e257a5063d3c34" title=" " alt="" coords="5,173,59,200"/>
-<area shape="poly" title=" " alt="" coords="101,188,61,189,58,184,105,185"/>
-<area shape="poly" title=" " alt="" coords="110,226,105,223,43,143,44,138,108,219,116,225"/>
-<area shape="poly" title=" " alt="" coords="97,253,60,251,58,246,101,249"/>
-<area shape="poly" title=" " alt="" coords="120,228,106,224,60,202,59,197,108,219,125,226"/>
-<area shape="poly" title=" " alt="" coords="101,124,61,127,58,123,105,121"/>
-<area shape="poly" title=" " alt="" coords="111,149,108,154,81,187,46,235,41,232,77,184,105,150,115,145"/>
-<area shape="poly" title=" " alt="" coords="120,147,108,154,61,176,57,172,106,149,124,143"/>
-<area shape="poly" title=" " alt="" coords="107,293,105,292,83,261,75,230,70,199,56,162,45,143,45,138,61,160,75,197,80,229,87,258,109,289,112,293"/>
-<area shape="poly" title=" " alt="" coords="117,297,105,293,56,265,56,260,108,288,122,296"/>
-<area shape="poly" title=" " alt="" coords="109,295,105,292,42,203,45,198,109,289,115,294"/>
-<area shape="poly" title=" " alt="" coords="101,344,60,352,59,347,105,340"/>
-<area shape="poly" title=" " alt="" coords="121,78,108,85,56,114,52,110,106,80,124,74"/>
-<area shape="poly" title=" " alt="" coords="112,80,108,85,91,100,82,115,61,153,46,173,42,171,56,150,77,112,87,96,105,80,115,76"/>
+<area shape="rect" title="Check whether any CRITICAL alarm is currently sounding (active and not snoozed)." alt="" coords="551,217,741,261"/>
+<area shape="rect" href="classAlarmAudioManager.html#ac7cf76f0a57037cc0eeedeff9a00f303" title="Determine whether a non&#45;critical HMI chime is allowed or preempted by Class C alarms." alt="" coords="119,107,281,152"/>
+<area shape="poly" title=" " alt="" coords="535,214,281,152,281,147,539,211"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a1c7c9a9464fac0998845f82193e2190e" title=" " alt="" coords="5,97,59,125"/>
+<area shape="poly" title=" " alt="" coords="609,205,561,163,502,120,447,86,402,62,355,44,292,28,240,16,198,9,157,11,108,28,86,42,68,61,43,98,38,96,64,58,83,38,105,23,156,6,198,4,241,11,294,23,357,39,404,57,449,81,505,116,564,159,614,206"/>
+<area shape="rect" href="classAlarmAudioManager.html#a672a4e8350032f1c1dca4ffa0d340f2b" title="Remove a cleared alarm and return any immediate buzzer action." alt="" coords="119,38,281,83"/>
+<area shape="poly" title=" " alt="" coords="589,209,502,168,384,122,276,86,276,81,385,117,504,163,594,209"/>
+<area shape="rect" href="classAlarmAudioManager.html#a32b20adbb1e8d69fc5e9077af21a994c" title="Record a raised alarm and return any immediate buzzer action." alt="" coords="119,297,281,341"/>
+<area shape="poly" title=" " alt="" coords="534,260,282,307,281,302,538,257"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a3e5d3b433bab2abab65248517050dbb7" title=" " alt="" coords="5,421,59,449"/>
+<area shape="poly" title=" " alt="" coords="623,273,573,334,541,363,505,387,445,413,381,431,316,442,252,448,138,448,59,441,59,436,139,443,252,443,315,437,380,426,443,408,502,382,537,359,569,330,618,275"/>
+<area shape="rect" href="classAlarmAudioManager.html#a09fb6b4a5159e1abecf4fb70cacb7fb4" title=" " alt="" coords="341,327,503,372"/>
+<area shape="poly" title=" " alt="" coords="588,268,470,329,468,324,583,270"/>
+<area shape="rect" href="classAlarmAudioManager.html#a97e38aa65c2e01e7d2e1bf058e712d57" title="Advance alarm repeat cadence and bounded snooze timers." alt="" coords="107,245,293,273"/>
+<area shape="poly" title=" " alt="" coords="534,246,294,258,293,252,538,242"/>
+<area shape="poly" title=" " alt="" coords="101,121,61,116,58,112,105,117"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#ac19a9d6c8d413d9116edd06ec3e71377" title=" " alt="" coords="5,149,59,177"/>
+<area shape="poly" title=" " alt="" coords="102,151,61,160,58,156,105,147"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a136a96edf416b2fba7e257a5063d3c34" title=" " alt="" coords="5,201,59,229"/>
+<area shape="poly" title=" " alt="" coords="117,161,108,167,53,203,49,199,105,162,120,157"/>
+<area shape="poly" title=" " alt="" coords="108,90,61,105,57,101,111,86"/>
+<area shape="poly" title=" " alt="" coords="114,92,108,97,80,120,49,150,45,148,77,117,105,93,117,88"/>
+<area shape="poly" title=" " alt="" coords="109,94,109,97,91,119,82,140,75,163,61,190,50,202,46,200,56,187,70,161,77,138,86,116,105,93,112,90"/>
+<area shape="poly" title=" " alt="" coords="106,287,105,286,90,268,82,250,75,215,72,179,66,160,56,139,50,128,48,123,61,136,71,158,77,178,81,214,87,248,95,265,109,283,112,287"/>
+<area shape="poly" title=" " alt="" coords="108,288,105,286,86,263,77,241,70,217,56,191,49,180,48,174,61,188,75,215,82,239,90,260,109,283,113,287"/>
+<area shape="poly" title=" " alt="" coords="113,290,105,287,77,263,47,232,47,227,80,259,108,282,118,289"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#ac75b8fdb0915c5b9863a38d70869a083" title=" " alt="" coords="5,253,59,281"/>
+<area shape="poly" title=" " alt="" coords="109,293,60,278,59,273,113,290"/>
+<area shape="poly" title=" " alt="" coords="112,351,108,356,71,390,45,423,41,419,67,386,105,352,116,347"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a2ec5d0b04ef29b09b68309a5d0505765" title=" " alt="" coords="5,305,59,333"/>
+<area shape="poly" title=" " alt="" coords="101,321,60,322,58,317,105,317"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#aa623a1e057388933d8d3fc89e503d39c" title=" " alt="" coords="5,357,59,385"/>
+<area shape="poly" title=" " alt="" coords="109,349,60,365,58,361,113,344"/>
+<area shape="rect" href="classAlarmAudioManager.html#a7d6eb8e7b52f8c70184015154f5d0e93" title="Acknowledge an active alarm (bounded snooze for CRITICAL, silence for WARNING)." alt="" coords="114,177,286,221"/>
+<area shape="poly" title=" " alt="" coords="388,316,345,276,292,236,270,225,270,219,294,231,348,272,393,316"/>
+<area shape="rect" href="classAlarmAudioManager.html#aaf99d59d2f236cc99da051352abba1b2" title="Silence an active alarm for annunciation_policy::SNOOZE_SEC, whatever its tier." alt="" coords="119,366,281,411"/>
+<area shape="poly" title=" " alt="" coords="324,367,282,377,281,372,329,366"/>
+<area shape="poly" title=" " alt="" coords="115,171,105,167,50,128,49,123,108,162,120,169"/>
+<area shape="poly" title=" " alt="" coords="97,179,60,171,58,166,101,176"/>
+<area shape="poly" title=" " alt="" coords="97,211,61,215,58,210,101,207"/>
+<area shape="poly" title=" " alt="" coords="120,229,108,236,61,257,58,253,106,231,124,226"/>
+<area shape="poly" title=" " alt="" coords="110,358,105,356,89,341,79,327,57,295,48,284,47,279,61,292,83,324,93,338,108,352,116,358"/>
+<area shape="poly" title=" " alt="" coords="119,361,106,356,59,335,59,329,108,351,125,359"/>
+<area shape="poly" title=" " alt="" coords="101,380,60,376,59,371,105,377"/>
+<area shape="poly" title=" " alt="" coords="109,238,105,236,85,213,77,190,70,166,56,139,49,128,47,122,61,136,75,164,82,188,90,210,108,232,114,237"/>
+<area shape="poly" title=" " alt="" coords="128,242,60,225,59,219,132,239"/>
+<area shape="poly" title=" " alt="" coords="89,266,61,268,58,264,93,262"/>
+<area shape="poly" title=" " alt="" coords="124,280,108,287,61,308,57,304,106,282,128,276"/>
+<area shape="poly" title=" " alt="" coords="113,282,108,287,92,300,83,313,61,346,50,358,45,355,57,343,78,310,88,296,105,282,116,278"/>
 </map>
 </div>
 
@@ -493,30 +531,44 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classAlarmAudioManager_a7c887414a543523627ba13a56704835e_icgraph.png" border="0" usemap="#aclassAlarmAudioManager_a7c887414a543523627ba13a56704835e_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassAlarmAudioManager_a7c887414a543523627ba13a56704835e_icgraph" id="aclassAlarmAudioManager_a7c887414a543523627ba13a56704835e_icgraph">
-<area shape="rect" title="Check whether any WARNING alarm is currently sounding (active and unacknowledged)." alt="" coords="341,144,537,189"/>
+<area shape="rect" title="Check whether any WARNING alarm is currently sounding (active and unacknowledged)." alt="" coords="551,135,748,179"/>
 <area shape="rect" href="classAlarmAudioManager.html#ac7cf76f0a57037cc0eeedeff9a00f303" title="Determine whether a non&#45;critical HMI chime is allowed or preempted by Class C alarms." alt="" coords="119,5,281,50"/>
-<area shape="poly" title=" " alt="" coords="397,134,348,100,292,65,268,53,268,48,294,60,351,95,402,134"/>
-<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a136a96edf416b2fba7e257a5063d3c34" title=" " alt="" coords="5,170,59,198"/>
-<area shape="poly" title=" " alt="" coords="400,197,351,231,294,254,242,268,199,274,157,270,106,254,85,243,68,229,42,200,44,195,71,225,88,239,108,249,158,265,199,269,240,262,292,249,348,226,395,199"/>
-<area shape="rect" href="classAlarmAudioManager.html#a7d6eb8e7b52f8c70184015154f5d0e93" title="Acknowledge an active alarm (bounded snooze for CRITICAL, silence for WARNING)." alt="" coords="114,75,286,119"/>
-<area shape="poly" title=" " alt="" coords="342,140,280,123,280,117,348,139"/>
-<area shape="rect" href="classAlarmAudioManager.html#a672a4e8350032f1c1dca4ffa0d340f2b" title="Remove a cleared alarm and return any immediate buzzer action." alt="" coords="119,144,281,189"/>
-<area shape="poly" title=" " alt="" coords="323,167,282,169,281,164,328,166"/>
-<area shape="rect" href="classAlarmAudioManager.html#a97e38aa65c2e01e7d2e1bf058e712d57" title="Advance alarm repeat cadence and bounded critical snooze timers." alt="" coords="107,212,293,240"/>
-<area shape="poly" title=" " alt="" coords="335,192,259,215,257,209,330,194"/>
-<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a1c7c9a9464fac0998845f82193e2190e" title=" " alt="" coords="5,118,59,146"/>
-<area shape="poly" title=" " alt="" coords="114,59,108,65,80,88,49,119,45,116,77,84,105,60,117,55"/>
-<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#ac19a9d6c8d413d9116edd06ec3e71377" title=" " alt="" coords="5,66,59,94"/>
-<area shape="poly" title=" " alt="" coords="109,57,61,74,58,69,113,53"/>
-<area shape="poly" title=" " alt="" coords="109,61,109,64,90,86,82,108,75,131,61,158,50,171,46,168,56,156,70,129,77,106,86,84,105,60,112,57"/>
-<area shape="poly" title=" " alt="" coords="97,120,61,129,58,124,101,116"/>
-<area shape="poly" title=" " alt="" coords="97,88,60,85,58,80,101,85"/>
-<area shape="poly" title=" " alt="" coords="116,128,108,134,52,172,49,167,105,129,120,124"/>
-<area shape="poly" title=" " alt="" coords="101,148,60,140,59,135,105,145"/>
-<area shape="poly" title=" " alt="" coords="116,138,105,134,51,96,51,91,108,129,121,137"/>
-<area shape="poly" title=" " alt="" coords="101,178,60,183,58,178,105,174"/>
-<area shape="poly" title=" " alt="" coords="114,207,105,203,77,179,47,149,47,143,80,176,108,199,120,206"/>
-<area shape="poly" title=" " alt="" coords="126,210,59,193,59,188,130,206"/>
+<area shape="poly" title=" " alt="" coords="567,129,503,110,281,50,281,45,504,105,572,129"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a136a96edf416b2fba7e257a5063d3c34" title=" " alt="" coords="5,155,59,183"/>
+<area shape="poly" title=" " alt="" coords="535,162,59,171,59,166,536,157"/>
+<area shape="rect" href="classAlarmAudioManager.html#a672a4e8350032f1c1dca4ffa0d340f2b" title="Remove a cleared alarm and return any immediate buzzer action." alt="" coords="119,75,281,119"/>
+<area shape="poly" title=" " alt="" coords="534,144,282,110,281,105,538,140"/>
+<area shape="rect" href="classAlarmAudioManager.html#a09fb6b4a5159e1abecf4fb70cacb7fb4" title=" " alt="" coords="341,195,503,239"/>
+<area shape="poly" title=" " alt="" coords="545,185,504,198,503,193,550,183"/>
+<area shape="rect" href="classAlarmAudioManager.html#a97e38aa65c2e01e7d2e1bf058e712d57" title="Advance alarm repeat cadence and bounded snooze timers." alt="" coords="107,263,293,291"/>
+<area shape="poly" title=" " alt="" coords="613,188,563,226,504,254,451,269,396,278,294,284,293,278,396,272,450,263,502,249,560,221,608,190"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a1c7c9a9464fac0998845f82193e2190e" title=" " alt="" coords="5,103,59,131"/>
+<area shape="poly" title=" " alt="" coords="116,59,108,65,77,84,52,104,48,101,74,80,105,60,119,55"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#ac19a9d6c8d413d9116edd06ec3e71377" title=" " alt="" coords="5,51,59,79"/>
+<area shape="poly" title=" " alt="" coords="102,51,61,61,58,57,106,47"/>
+<area shape="poly" title=" " alt="" coords="110,60,108,64,91,83,83,101,75,121,61,144,50,156,46,154,57,141,70,118,78,99,87,80,105,60,113,56"/>
+<area shape="poly" title=" " alt="" coords="102,110,61,116,58,112,105,107"/>
+<area shape="poly" title=" " alt="" coords="101,80,60,72,58,68,105,77"/>
+<area shape="poly" title=" " alt="" coords="131,128,61,160,58,156,133,124"/>
+<area shape="rect" href="classAlarmAudioManager.html#a7d6eb8e7b52f8c70184015154f5d0e93" title="Acknowledge an active alarm (bounded snooze for CRITICAL, silence for WARNING)." alt="" coords="114,195,286,239"/>
+<area shape="poly" title=" " alt="" coords="323,218,286,220,285,214,328,216"/>
+<area shape="rect" href="classAlarmAudioManager.html#aaf99d59d2f236cc99da051352abba1b2" title="Silence an active alarm for annunciation_policy::SNOOZE_SEC, whatever its tier." alt="" coords="119,315,281,359"/>
+<area shape="poly" title=" " alt="" coords="382,247,340,278,294,305,268,317,266,312,292,300,337,274,377,249"/>
+<area shape="poly" title=" " alt="" coords="146,188,57,134,57,129,150,185"/>
+<area shape="poly" title=" " alt="" coords="161,186,48,82,49,77,165,183"/>
+<area shape="poly" title=" " alt="" coords="103,192,60,179,58,174,108,188"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#ac75b8fdb0915c5b9863a38d70869a083" title=" " alt="" coords="5,219,59,247"/>
+<area shape="poly" title=" " alt="" coords="97,229,60,233,58,228,101,225"/>
+<area shape="poly" title=" " alt="" coords="113,308,105,305,77,280,47,250,48,245,80,277,108,300,118,307"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a2ec5d0b04ef29b09b68309a5d0505765" title=" " alt="" coords="5,323,59,351"/>
+<area shape="poly" title=" " alt="" coords="101,338,60,340,59,334,106,336"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#aa623a1e057388933d8d3fc89e503d39c" title=" " alt="" coords="5,271,59,299"/>
+<area shape="poly" title=" " alt="" coords="109,311,59,296,59,290,113,308"/>
+<area shape="poly" title=" " alt="" coords="108,255,105,254,84,228,76,202,70,175,56,145,49,134,48,129,61,142,75,173,81,201,89,225,109,250,113,255"/>
+<area shape="poly" title=" " alt="" coords="112,257,105,254,84,238,66,219,42,186,42,180,70,216,88,234,108,249,118,256"/>
+<area shape="poly" title=" " alt="" coords="128,260,59,243,59,237,132,257"/>
+<area shape="poly" title=" " alt="" coords="123,297,108,305,60,326,58,321,106,300,128,295"/>
+<area shape="poly" title=" " alt="" coords="89,284,60,286,58,281,93,281"/>
 </map>
 </div>
 
@@ -639,13 +691,15 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classAlarmAudioManager_a7d6eb8e7b52f8c70184015154f5d0e93_icgraph.png" border="0" usemap="#aclassAlarmAudioManager_a7d6eb8e7b52f8c70184015154f5d0e93_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassAlarmAudioManager_a7d6eb8e7b52f8c70184015154f5d0e93_icgraph" id="aclassAlarmAudioManager_a7d6eb8e7b52f8c70184015154f5d0e93_icgraph">
-<area shape="rect" title="Acknowledge an active alarm (bounded snooze for CRITICAL, silence for WARNING)." alt="" coords="107,49,278,94"/>
-<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a1c7c9a9464fac0998845f82193e2190e" title=" " alt="" coords="5,5,59,33"/>
-<area shape="poly" title=" " alt="" coords="105,45,59,30,59,25,109,42"/>
-<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#ac19a9d6c8d413d9116edd06ec3e71377" title=" " alt="" coords="5,57,59,85"/>
-<area shape="poly" title=" " alt="" coords="89,73,60,74,58,69,93,70"/>
-<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a136a96edf416b2fba7e257a5063d3c34" title=" " alt="" coords="5,109,59,137"/>
-<area shape="poly" title=" " alt="" coords="105,100,60,117,58,112,109,97"/>
+<area shape="rect" title="Acknowledge an active alarm (bounded snooze for CRITICAL, silence for WARNING)." alt="" coords="107,76,278,120"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#ac75b8fdb0915c5b9863a38d70869a083" title=" " alt="" coords="5,5,59,33"/>
+<area shape="poly" title=" " alt="" coords="129,70,59,35,59,29,134,67"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a1c7c9a9464fac0998845f82193e2190e" title=" " alt="" coords="5,57,59,85"/>
+<area shape="poly" title=" " alt="" coords="89,82,60,78,58,73,93,79"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#ac19a9d6c8d413d9116edd06ec3e71377" title=" " alt="" coords="5,109,59,137"/>
+<area shape="poly" title=" " alt="" coords="89,116,60,122,58,117,93,112"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a136a96edf416b2fba7e257a5063d3c34" title=" " alt="" coords="5,161,59,189"/>
+<area shape="poly" title=" " alt="" coords="132,130,60,165,58,160,129,125"/>
 </map>
 </div>
 
@@ -729,15 +783,116 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classAlarmAudioManager_a32b20adbb1e8d69fc5e9077af21a994c_icgraph.png" border="0" usemap="#aclassAlarmAudioManager_a32b20adbb1e8d69fc5e9077af21a994c_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassAlarmAudioManager_a32b20adbb1e8d69fc5e9077af21a994c_icgraph" id="aclassAlarmAudioManager_a32b20adbb1e8d69fc5e9077af21a994c_icgraph">
-<area shape="rect" title="Record a raised alarm and return any immediate buzzer action." alt="" coords="107,76,269,120"/>
+<area shape="rect" title="Record a raised alarm and return any immediate buzzer action." alt="" coords="107,153,269,198"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#ac75b8fdb0915c5b9863a38d70869a083" title=" " alt="" coords="5,5,59,33"/>
+<area shape="poly" title=" " alt="" coords="151,143,47,36,48,31,156,141"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a1c7c9a9464fac0998845f82193e2190e" title=" " alt="" coords="5,57,59,85"/>
+<area shape="poly" title=" " alt="" coords="138,145,55,88,55,83,143,142"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a3e5d3b433bab2abab65248517050dbb7" title=" " alt="" coords="5,109,59,137"/>
+<area shape="poly" title=" " alt="" coords="102,149,60,135,58,129,107,146"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#ac19a9d6c8d413d9116edd06ec3e71377" title=" " alt="" coords="5,161,59,189"/>
+<area shape="poly" title=" " alt="" coords="89,177,60,178,58,173,93,173"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a2ec5d0b04ef29b09b68309a5d0505765" title=" " alt="" coords="5,213,59,241"/>
+<area shape="poly" title=" " alt="" coords="103,205,61,221,58,216,106,201"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#aa623a1e057388933d8d3fc89e503d39c" title=" " alt="" coords="5,265,59,293"/>
+<area shape="poly" title=" " alt="" coords="140,209,56,267,53,263,140,204"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a136a96edf416b2fba7e257a5063d3c34" title=" " alt="" coords="5,317,59,345"/>
+<area shape="poly" title=" " alt="" coords="156,210,49,319,46,315,152,207"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="aaf99d59d2f236cc99da051352abba1b2" name="aaf99d59d2f236cc99da051352abba1b2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaf99d59d2f236cc99da051352abba1b2">&#9670;&#160;</a></span>onAlarmSnoozed()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structAlarmAudioAction.html">AlarmAudioAction</a> AlarmAudioManager::onAlarmSnoozed </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a></td>          <td class="paramname"><span class="paramname"><em>type</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int64_t</td>          <td class="paramname"><span class="paramname"><em>nowUptimeSec</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Silence an active alarm for <span class="tt"><a class="el" href="namespaceannunciation__policy.html#a41b656cdc3e09dd97a0688c744a83eeb" title="An alarm is never silent for longer than this while its cause is still there.">annunciation_policy::SNOOZE_SEC</a></span>, whatever its tier. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">type</td><td>Annunciation type to snooze. Ignored if it is already silent. </td></tr>
+    <tr><td class="paramname">nowUptimeSec</td><td>Current monotonic uptime in seconds. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Immediate buzzer action (e.g. <span class="tt">stopTone = true</span> when no other alarm is sounding). </dd></dl>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classAlarmAudioManager_aaf99d59d2f236cc99da051352abba1b2_icgraph.png" border="0" usemap="#aclassAlarmAudioManager_aaf99d59d2f236cc99da051352abba1b2_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassAlarmAudioManager_aaf99d59d2f236cc99da051352abba1b2_icgraph" id="aclassAlarmAudioManager_aaf99d59d2f236cc99da051352abba1b2_icgraph">
+<area shape="rect" title="Silence an active alarm for annunciation_policy::SNOOZE_SEC, whatever its tier." alt="" coords="107,49,269,94"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#ac75b8fdb0915c5b9863a38d70869a083" title=" " alt="" coords="5,5,59,33"/>
+<area shape="poly" title=" " alt="" coords="102,45,59,31,59,25,107,42"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a2ec5d0b04ef29b09b68309a5d0505765" title=" " alt="" coords="5,57,59,85"/>
+<area shape="poly" title=" " alt="" coords="89,73,60,74,59,69,93,70"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#aa623a1e057388933d8d3fc89e503d39c" title=" " alt="" coords="5,109,59,137"/>
+<area shape="poly" title=" " alt="" coords="102,100,60,117,58,112,107,98"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="a09fb6b4a5159e1abecf4fb70cacb7fb4" name="a09fb6b4a5159e1abecf4fb70cacb7fb4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a09fb6b4a5159e1abecf4fb70cacb7fb4">&#9670;&#160;</a></span>stopIfSilent()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structAlarmAudioAction.html">AlarmAudioAction</a> AlarmAudioManager::stopIfSilent </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classAlarmAudioManager_a09fb6b4a5159e1abecf4fb70cacb7fb4_icgraph.png" border="0" usemap="#aclassAlarmAudioManager_a09fb6b4a5159e1abecf4fb70cacb7fb4_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassAlarmAudioManager_a09fb6b4a5159e1abecf4fb70cacb7fb4_icgraph" id="aclassAlarmAudioManager_a09fb6b4a5159e1abecf4fb70cacb7fb4_icgraph">
+<area shape="rect" title=" " alt="" coords="326,153,488,198"/>
+<area shape="rect" href="classAlarmAudioManager.html#a7d6eb8e7b52f8c70184015154f5d0e93" title="Acknowledge an active alarm (bounded snooze for CRITICAL, silence for WARNING)." alt="" coords="107,101,278,146"/>
+<area shape="poly" title=" " alt="" coords="308,152,279,147,278,141,314,151"/>
+<area shape="rect" href="classAlarmAudioManager.html#aaf99d59d2f236cc99da051352abba1b2" title="Silence an active alarm for annunciation_policy::SNOOZE_SEC, whatever its tier." alt="" coords="111,188,274,232"/>
+<area shape="poly" title=" " alt="" coords="308,191,275,199,273,194,313,190"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#ac75b8fdb0915c5b9863a38d70869a083" title=" " alt="" coords="5,161,59,189"/>
+<area shape="poly" title=" " alt="" coords="105,153,61,169,58,164,108,149"/>
 <area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a1c7c9a9464fac0998845f82193e2190e" title=" " alt="" coords="5,5,59,33"/>
-<area shape="poly" title=" " alt="" coords="126,69,59,35,59,30,130,66"/>
-<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a3e5d3b433bab2abab65248517050dbb7" title=" " alt="" coords="5,57,59,85"/>
-<area shape="poly" title=" " alt="" coords="89,83,60,78,58,73,93,80"/>
-<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#ac19a9d6c8d413d9116edd06ec3e71377" title=" " alt="" coords="5,109,59,137"/>
-<area shape="poly" title=" " alt="" coords="89,115,60,121,58,116,93,112"/>
-<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a136a96edf416b2fba7e257a5063d3c34" title=" " alt="" coords="5,161,59,189"/>
-<area shape="poly" title=" " alt="" coords="129,130,60,165,58,160,126,125"/>
+<area shape="poly" title=" " alt="" coords="142,93,55,36,55,31,146,91"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#ac19a9d6c8d413d9116edd06ec3e71377" title=" " alt="" coords="5,57,59,85"/>
+<area shape="poly" title=" " alt="" coords="105,97,60,82,58,77,109,94"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a136a96edf416b2fba7e257a5063d3c34" title=" " alt="" coords="5,109,59,137"/>
+<area shape="poly" title=" " alt="" coords="89,125,60,126,58,121,93,121"/>
+<area shape="poly" title=" " alt="" coords="94,190,60,183,59,178,98,187"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a2ec5d0b04ef29b09b68309a5d0505765" title=" " alt="" coords="5,213,59,241"/>
+<area shape="poly" title=" " alt="" coords="94,222,60,227,58,222,98,219"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#aa623a1e057388933d8d3fc89e503d39c" title=" " alt="" coords="5,265,59,293"/>
+<area shape="poly" title=" " alt="" coords="126,241,60,270,58,265,125,236"/>
 </map>
 </div>
 
@@ -758,7 +913,7 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 
-<p>Advance alarm repeat cadence and bounded critical snooze timers. </p>
+<p>Advance alarm repeat cadence and bounded snooze timers. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">nowUptimeSec</td><td>Current monotonic uptime in seconds. </td></tr>
@@ -771,11 +926,17 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classAlarmAudioManager_a97e38aa65c2e01e7d2e1bf058e712d57_icgraph.png" border="0" usemap="#aclassAlarmAudioManager_a97e38aa65c2e01e7d2e1bf058e712d57_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassAlarmAudioManager_a97e38aa65c2e01e7d2e1bf058e712d57_icgraph" id="aclassAlarmAudioManager_a97e38aa65c2e01e7d2e1bf058e712d57_icgraph">
-<area shape="rect" title="Advance alarm repeat cadence and bounded critical snooze timers." alt="" coords="107,32,293,60"/>
-<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a1c7c9a9464fac0998845f82193e2190e" title=" " alt="" coords="5,5,59,33"/>
-<area shape="poly" title=" " alt="" coords="92,30,59,26,59,21,96,28"/>
-<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a136a96edf416b2fba7e257a5063d3c34" title=" " alt="" coords="5,57,59,85"/>
-<area shape="poly" title=" " alt="" coords="89,63,60,70,59,65,94,61"/>
+<area shape="rect" title="Advance alarm repeat cadence and bounded snooze timers." alt="" coords="107,109,293,137"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#ac75b8fdb0915c5b9863a38d70869a083" title=" " alt="" coords="5,5,59,33"/>
+<area shape="poly" title=" " alt="" coords="160,102,56,36,56,31,165,99"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a1c7c9a9464fac0998845f82193e2190e" title=" " alt="" coords="5,57,59,85"/>
+<area shape="poly" title=" " alt="" coords="136,106,59,82,59,77,140,102"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a2ec5d0b04ef29b09b68309a5d0505765" title=" " alt="" coords="5,109,59,137"/>
+<area shape="poly" title=" " alt="" coords="89,125,60,126,58,121,93,121"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#aa623a1e057388933d8d3fc89e503d39c" title=" " alt="" coords="5,161,59,189"/>
+<area shape="poly" title=" " alt="" coords="137,145,60,169,58,165,139,140"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a136a96edf416b2fba7e257a5063d3c34" title=" " alt="" coords="5,213,59,241"/>
+<area shape="poly" title=" " alt="" coords="164,148,58,215,55,211,161,144"/>
 </map>
 </div>
 
@@ -814,7 +975,7 @@ Here is the caller graph for this function:</div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">int64_t AlarmAudioManager::CRITICAL_SNOOZE_SEC = 120</td>
+          <td class="memname">int64_t AlarmAudioManager::CRITICAL_SNOOZE_SEC = <a class="el" href="namespaceannunciation__policy.html#a41b656cdc3e09dd97a0688c744a83eeb">annunciation_policy::SNOOZE_SEC</a></td>
         </tr>
       </table>
   </td>

@@ -30,9 +30,63 @@ var IdsEnums_8h =
       [ "DATE_TIME_ISSUE", "IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6a41ad417ee07a933554195c3fabadf6e7", null ],
       [ "TEMPERATURE", "IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6ab976538812ef6e3e5881e245d5fc3c76", null ]
     ] ],
+    [ "BolusActivationType", "IdsEnums_8h.html#ad425c10842a7abff70958e2ad74f9e51", [
+      [ "UNDETERMINED", "IdsEnums_8h.html#ad425c10842a7abff70958e2ad74f9e51ada2177f2ae8cc1092278858168601205", null ],
+      [ "MANUAL", "IdsEnums_8h.html#ad425c10842a7abff70958e2ad74f9e51aa60a6a471c0681e5a49c4f5d00f6bc5a", null ],
+      [ "RECOMMENDED", "IdsEnums_8h.html#ad425c10842a7abff70958e2ad74f9e51a518cdfa32f1ed31b018005fe679a2167", null ],
+      [ "RECOMMENDED_CHANGED", "IdsEnums_8h.html#ad425c10842a7abff70958e2ad74f9e51a3aab671e8b933a8ff28b4f579d9ced55", null ],
+      [ "COMMANDED", "IdsEnums_8h.html#ad425c10842a7abff70958e2ad74f9e51a628f2ab11b61e1a38079c0830d2f1ec2", null ]
+    ] ],
+    [ "BolusType", "IdsEnums_8h.html#abf80bf91c7c8b143dacf99d768dcaed8", [
+      [ "FAST", "IdsEnums_8h.html#abf80bf91c7c8b143dacf99d768dcaed8adca6e617f6fb54033deb311e7e7c93cc", null ]
+    ] ],
+    [ "BolusValueSelection", "IdsEnums_8h.html#a4de6ec9da85cbeb8936ea22f3d5a4bd9", [
+      [ "PROGRAMMED", "IdsEnums_8h.html#a4de6ec9da85cbeb8936ea22f3d5a4bd9a821e4725e7485807e928f0657593fdd7", null ],
+      [ "REMAINING", "IdsEnums_8h.html#a4de6ec9da85cbeb8936ea22f3d5a4bd9ae93cb073813ef5a8dc25c8c2c914f0a7", null ],
+      [ "DELIVERED", "IdsEnums_8h.html#a4de6ec9da85cbeb8936ea22f3d5a4bd9ade843dd17a4d6e97207e279b4d8c727f", null ]
+    ] ],
+    [ "CommandOpCode", "IdsEnums_8h.html#af9a5f3a752d8f15d57687ea496cfdf7d", [
+      [ "RESPONSE_CODE", "IdsEnums_8h.html#af9a5f3a752d8f15d57687ea496cfdf7da2119d6f2d458bf390f92dca0ca902c57", null ],
+      [ "SET_THERAPY_CONTROL_STATE", "IdsEnums_8h.html#af9a5f3a752d8f15d57687ea496cfdf7dab0be78456210b980bd6d1c5d89d0f4f5", null ],
+      [ "SNOOZE_ANNUNCIATION", "IdsEnums_8h.html#af9a5f3a752d8f15d57687ea496cfdf7dacde827fb5d5f3f8e36a289c5996950b7", null ],
+      [ "SNOOZE_ANNUNCIATION_RESPONSE", "IdsEnums_8h.html#af9a5f3a752d8f15d57687ea496cfdf7da067374ee96028b1e9461620650f2a8e8", null ],
+      [ "CONFIRM_ANNUNCIATION", "IdsEnums_8h.html#af9a5f3a752d8f15d57687ea496cfdf7dadc85291c280148fa93236166f8ff257b", null ],
+      [ "CONFIRM_ANNUNCIATION_RESPONSE", "IdsEnums_8h.html#af9a5f3a752d8f15d57687ea496cfdf7da2571f292aa05bcecc928ab0ea9e788d1", null ],
+      [ "READ_BASAL_PROFILE", "IdsEnums_8h.html#af9a5f3a752d8f15d57687ea496cfdf7da7b566a08470162379f438e23cb6fdf87", null ],
+      [ "READ_BASAL_PROFILE_RESPONSE", "IdsEnums_8h.html#af9a5f3a752d8f15d57687ea496cfdf7daef7c6add519fac30d29bd838fe96738f", null ],
+      [ "WRITE_BASAL_PROFILE", "IdsEnums_8h.html#af9a5f3a752d8f15d57687ea496cfdf7daa8e1e5388c3c1a09968e6130df97108e", null ],
+      [ "WRITE_BASAL_PROFILE_RESPONSE", "IdsEnums_8h.html#af9a5f3a752d8f15d57687ea496cfdf7da7cb7379cd0320c6cf9ff3ea77c3c8b73", null ],
+      [ "SET_TBR", "IdsEnums_8h.html#af9a5f3a752d8f15d57687ea496cfdf7da0d75a0db3bc503e4a2b19222504fcbd8", null ],
+      [ "CANCEL_TBR", "IdsEnums_8h.html#af9a5f3a752d8f15d57687ea496cfdf7daa1f917a9550e5a274f21acbbe1f4c7f8", null ],
+      [ "SET_BOLUS", "IdsEnums_8h.html#af9a5f3a752d8f15d57687ea496cfdf7daf29b700c926c29a67de251793d327873", null ],
+      [ "SET_BOLUS_RESPONSE", "IdsEnums_8h.html#af9a5f3a752d8f15d57687ea496cfdf7da6cb9e3a6532640f98dbaf9f2f3f250cd", null ],
+      [ "CANCEL_BOLUS", "IdsEnums_8h.html#af9a5f3a752d8f15d57687ea496cfdf7daf6c396a092a7e395fc4e692714e18017", null ],
+      [ "CANCEL_BOLUS_RESPONSE", "IdsEnums_8h.html#af9a5f3a752d8f15d57687ea496cfdf7da00ed104c1ed1ed9107443c055de636ef", null ],
+      [ "GET_AVAILABLE_BOLUSES", "IdsEnums_8h.html#af9a5f3a752d8f15d57687ea496cfdf7da7eb83142ffbd56ac23c628c1c41c80ce", null ],
+      [ "GET_AVAILABLE_BOLUSES_RESPONSE", "IdsEnums_8h.html#af9a5f3a752d8f15d57687ea496cfdf7da619a308155a99e091ed930cb93dacef6", null ],
+      [ "GET_TEMPLATE_STATUS", "IdsEnums_8h.html#af9a5f3a752d8f15d57687ea496cfdf7da90861df86d11ded3079a47751b4edf92", null ],
+      [ "GET_TEMPLATE_STATUS_RESPONSE", "IdsEnums_8h.html#af9a5f3a752d8f15d57687ea496cfdf7da7b1657d7602bac90d8ebc0c34ca62434", null ],
+      [ "RESET_TEMPLATE_STATUS", "IdsEnums_8h.html#af9a5f3a752d8f15d57687ea496cfdf7dac09eb3828eda7c3c9de2c25882688c51", null ],
+      [ "ACTIVATE_PROFILE_TEMPLATES", "IdsEnums_8h.html#af9a5f3a752d8f15d57687ea496cfdf7da8a8689cd50318314bc1e81a0ada9c6f9", null ],
+      [ "ACTIVATE_PROFILE_TEMPLATES_RESPONSE", "IdsEnums_8h.html#af9a5f3a752d8f15d57687ea496cfdf7dadf7d4156e5f18e22f9a202fcc4cee0fc", null ],
+      [ "GET_ACTIVATED_PROFILE_TEMPLATES", "IdsEnums_8h.html#af9a5f3a752d8f15d57687ea496cfdf7da22f91368c80f7d7d48aa48646e82dc2c", null ],
+      [ "GET_ACTIVATED_PROFILE_TEMPLATES_RESPONSE", "IdsEnums_8h.html#af9a5f3a752d8f15d57687ea496cfdf7da00a70073c6b71147909f044712675cbd", null ]
+    ] ],
+    [ "CommandResponse", "IdsEnums_8h.html#ae1840f802ba4befa92b4b0f9e0ed7687", [
+      [ "SUCCESS", "IdsEnums_8h.html#ae1840f802ba4befa92b4b0f9e0ed7687ad0749aaba8b833466dfcbb0428e4f89c", null ],
+      [ "OP_CODE_NOT_SUPPORTED", "IdsEnums_8h.html#ae1840f802ba4befa92b4b0f9e0ed7687abead668a8c7000ee8d863e62dc23d04d", null ],
+      [ "INVALID_OPERAND", "IdsEnums_8h.html#ae1840f802ba4befa92b4b0f9e0ed7687a6bf179afa8f7fba18cf39bc0ca6fe043", null ],
+      [ "PROCEDURE_NOT_COMPLETED", "IdsEnums_8h.html#ae1840f802ba4befa92b4b0f9e0ed7687a359f5d6bfe52aa1b230531a66a48c893", null ],
+      [ "PARAMETER_OUT_OF_RANGE", "IdsEnums_8h.html#ae1840f802ba4befa92b4b0f9e0ed7687ae1c8381b7a3ef8da8b250b679603cfd1", null ],
+      [ "PROCEDURE_NOT_APPLICABLE", "IdsEnums_8h.html#ae1840f802ba4befa92b4b0f9e0ed7687accb8a0f2c9be26baf5a2a23d25b2509d", null ],
+      [ "PLAUSIBILITY_CHECK_FAILED", "IdsEnums_8h.html#ae1840f802ba4befa92b4b0f9e0ed7687a2e1a8a50a1f10b3957bc3c315ca3dbc4", null ],
+      [ "MAXIMUM_BOLUS_NUMBER_REACHED", "IdsEnums_8h.html#ae1840f802ba4befa92b4b0f9e0ed7687a2865c5ee42c34abaa12dc4f393e0c38b", null ]
+    ] ],
     [ "IddFeatureFlags", "IdsEnums_8h.html#a08a01d7ee9d84cdb157b940cb84d4ead", [
       [ "BASAL_RATE", "IdsEnums_8h.html#a08a01d7ee9d84cdb157b940cb84d4eadaa4bb771d61d83c3e5d901632ef44d493", null ],
-      [ "TBR_ABSOLUTE", "IdsEnums_8h.html#a08a01d7ee9d84cdb157b940cb84d4eada6d8add9aa53fc79e5f58a20fbbfccd09", null ]
+      [ "TBR_ABSOLUTE", "IdsEnums_8h.html#a08a01d7ee9d84cdb157b940cb84d4eada6d8add9aa53fc79e5f58a20fbbfccd09", null ],
+      [ "FAST_BOLUS", "IdsEnums_8h.html#a08a01d7ee9d84cdb157b940cb84d4eada2431eae29203d688f8429678fdf3266e", null ],
+      [ "BOLUS_ACTIVATION_TYPE", "IdsEnums_8h.html#a08a01d7ee9d84cdb157b940cb84d4eada263aac9d44a786a9d8f8edc2aa58f779", null ]
     ] ],
     [ "OperationalState", "IdsEnums_8h.html#a450fa252027a1c5239a242d66770f581", [
       [ "UNDETERMINED", "IdsEnums_8h.html#a450fa252027a1c5239a242d66770f581ada2177f2ae8cc1092278858168601205", null ],
@@ -58,6 +112,8 @@ var IdsEnums_8h =
       [ "RESET_STATUS", "IdsEnums_8h.html#a1caf4252d77aae1b6ba7ff80a3ac6a4faae5151b9b117c9a71eb1dfe71320346f", null ],
       [ "GET_ACTIVE_BOLUS_IDS", "IdsEnums_8h.html#a1caf4252d77aae1b6ba7ff80a3ac6a4fa108d76767c3ba6588128a614b5c0c1ce", null ],
       [ "GET_ACTIVE_BOLUS_IDS_RESPONSE", "IdsEnums_8h.html#a1caf4252d77aae1b6ba7ff80a3ac6a4faef5d89e1d1c0fda16450c824b3d21672", null ],
+      [ "GET_ACTIVE_BOLUS_DELIVERY", "IdsEnums_8h.html#a1caf4252d77aae1b6ba7ff80a3ac6a4fac14f6ae2c09037a031da513f675f2b22", null ],
+      [ "GET_ACTIVE_BOLUS_DELIVERY_RESPONSE", "IdsEnums_8h.html#a1caf4252d77aae1b6ba7ff80a3ac6a4fa0cbfdacd403048a06b7f8a0c6b0d65cf", null ],
       [ "GET_ACTIVE_BASAL_RATE", "IdsEnums_8h.html#a1caf4252d77aae1b6ba7ff80a3ac6a4fa121ab244da42e8106b4ae02ace76aed6", null ],
       [ "GET_ACTIVE_BASAL_RATE_RESPONSE", "IdsEnums_8h.html#a1caf4252d77aae1b6ba7ff80a3ac6a4fae7f32b6f38ef30b80002f615fa30fb92", null ],
       [ "GET_TOTAL_DAILY_INSULIN", "IdsEnums_8h.html#a1caf4252d77aae1b6ba7ff80a3ac6a4fa4e4d0e37e44a86a7f903f20c1249d6bb", null ],
@@ -72,8 +128,17 @@ var IdsEnums_8h =
       [ "PROCEDURE_NOT_COMPLETED", "IdsEnums_8h.html#af6ed55dcfbb667aca1e8cf46ce8308c3a359f5d6bfe52aa1b230531a66a48c893", null ],
       [ "PROCEDURE_NOT_APPLICABLE", "IdsEnums_8h.html#af6ed55dcfbb667aca1e8cf46ce8308c3accb8a0f2c9be26baf5a2a23d25b2509d", null ]
     ] ],
+    [ "TbrDeliveryContext", "IdsEnums_8h.html#a785be2b03bc8b94d056ce1c4be245d2d", [
+      [ "UNDETERMINED", "IdsEnums_8h.html#a785be2b03bc8b94d056ce1c4be245d2dada2177f2ae8cc1092278858168601205", null ],
+      [ "DEVICE_BASED", "IdsEnums_8h.html#a785be2b03bc8b94d056ce1c4be245d2daa84fd87c1c907dbce405c125a256e751", null ],
+      [ "REMOTE_CONTROL", "IdsEnums_8h.html#a785be2b03bc8b94d056ce1c4be245d2dabf93a2711fd75b37341df61a2325eb87", null ],
+      [ "AP_CONTROLLER", "IdsEnums_8h.html#a785be2b03bc8b94d056ce1c4be245d2da03d4f53722083e2f492782e1362400b3", null ]
+    ] ],
     [ "TbrType", "IdsEnums_8h.html#ad34e763a29c5cde7cd05e69851034da4", [
       [ "ABSOLUTE", "IdsEnums_8h.html#ad34e763a29c5cde7cd05e69851034da4a3a0bc063b6db8cae0361657958be836f", null ]
+    ] ],
+    [ "TemplateType", "IdsEnums_8h.html#a6652693ce90b2eaf8ebdbbb4d625ec31", [
+      [ "BASAL_RATE_PROFILE", "IdsEnums_8h.html#a6652693ce90b2eaf8ebdbbb4d625ec31ab3263f5019002998e25002c8d59c884a", null ]
     ] ],
     [ "TherapyControlState", "IdsEnums_8h.html#ad323b6c1ea460eb65119cf369f7fd88e", [
       [ "UNDETERMINED", "IdsEnums_8h.html#ad323b6c1ea460eb65119cf369f7fd88eada2177f2ae8cc1092278858168601205", null ],

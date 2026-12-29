@@ -1,5 +1,6 @@
 var structPumpTherapySnapshot =
 [
+    [ "activeBolus", "structPumpTherapySnapshot.html#a227e0b0741d31b78fce18f16556c52b5", null ],
     [ "activeBolusId", "structPumpTherapySnapshot.html#abd6383f6b0d5253c2a80e728bdb01e04", null ],
     [ "activeMode", "structPumpTherapySnapshot.html#a2eec81318465cfff2c8c9a55cb871bf7", null ],
     [ "activeTbr", "structPumpTherapySnapshot.html#acc148b5015ea8925816a603adbb04c28", null ],
@@ -13,6 +14,8 @@ var structPumpTherapySnapshot =
     [ "effectiveBasalRateUph", "structPumpTherapySnapshot.html#a566f86478179dee8a9b7e0b28c684de0", null ],
     [ "faultLockout", "structPumpTherapySnapshot.html#a1c92f5cdc8e68d67790b96fb0ab67781", null ],
     [ "faultLockoutMask", "structPumpTherapySnapshot.html#a6be6bf20063065e22ba1352c6946ceb3", null ],
+    [ "lastBolusId", "structPumpTherapySnapshot.html#a1a943eee70c29473a485ec58f7abb1c7", null ],
+    [ "phoneProfileChanges", "structPumpTherapySnapshot.html#a24ff5be15825e51651eb9e886ccc613b", null ],
     [ "phoneZoneChanges", "structPumpTherapySnapshot.html#a3cf2d8ac0b108a69e59a8ae639d533a5", null ],
     [ "primed", "structPumpTherapySnapshot.html#a5dd14c5543be7b15dfecc5a3e8eb3785", null ],
     [ "reservoirAttached", "structPumpTherapySnapshot.html#aabb6dedbf48c18860d6f706bebba2a78", null ],

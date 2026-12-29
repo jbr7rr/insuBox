@@ -1,16 +1,21 @@
 var searchData=
 [
   ['absolute_0',['ABSOLUTE',['../IdsEnums_8h.html#ad34e763a29c5cde7cd05e69851034da4a3a0bc063b6db8cae0361657958be836f',1,'IdsEnums.h']]],
-  ['active_1',['ACTIVE',['../classhmi__ui_1_1TbrScreen.html#ada8c05df52998e248a9846959cac2412a18ff74f43da410c5529f7d6fca84f115',1,'hmi_ui::TbrScreen']]],
-  ['active_5fbasal_5frate_5fchanged_2',['ACTIVE_BASAL_RATE_CHANGED',['../IdsEnums_8h.html#ad91823b3e43beef5ccd12321e1d0e0c4aa72ac502d7b51996f2c96c1fe1e931ef',1,'IdsEnums.h']]],
-  ['active_5fbolus_5fchanged_3',['ACTIVE_BOLUS_CHANGED',['../IdsEnums_8h.html#ad91823b3e43beef5ccd12321e1d0e0c4acdaa0f16f7784bb6c1ec3675b3501239',1,'IdsEnums.h']]],
-  ['adult_4',['ADULT',['../SafetyTypes_8h.html#ac74ffe62dbf3dadeb865c401d6d3532ca640aa90d8c9c7e9a88c5479a2787561a',1,'SafetyTypes.h']]],
-  ['africa_5',['AFRICA',['../TimeZonePlaces_8h.html#af580b521c7a0713d5ec2fd590e674eb8ae0d829a023d4407c9ddd6ebcf2037202',1,'TimeZonePlaces.h']]],
-  ['air_5fpressure_5fout_5fof_5frange_6',['AIR_PRESSURE_OUT_OF_RANGE',['../IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6acd9372a9e8935093fedc69c9d7b37b40',1,'IdsEnums.h']]],
-  ['alarm_7',['ALARM',['../DeliveryLedger_8h.html#a86e2dcc9f719cd1f254ea424b4c7a4bca9de6d0a670ae5a0dee31a6318aa00e8d',1,'DeliveryLedger.h']]],
-  ['alarm_5fack_8',['ALARM_ACK',['../classPumpService.html#ad16c509c77d8dd2ccb7695bbdd2fd6dea86e2928ec153c7260c71d675efc398af',1,'PumpService']]],
-  ['annunciation_5fchanged_9',['ANNUNCIATION_CHANGED',['../IdsEnums_8h.html#ad91823b3e43beef5ccd12321e1d0e0c4acb4d159cd29d94ddc3c56f5adbafbb04',1,'IdsEnums.h']]],
-  ['asia_10',['ASIA',['../TimeZonePlaces_8h.html#af580b521c7a0713d5ec2fd590e674eb8adc06162350dd5c2d97f13dea0264a61a',1,'TimeZonePlaces.h']]],
-  ['ask_5fuser_11',['ASK_USER',['../classTimeZoneManager.html#a85633822ab5781901503f6034327df32a31646b95e6ac4432e2211f3251c2dc97',1,'TimeZoneManager']]],
-  ['auto_12',['AUTO',['../HmiState_8h.html#a72d7a0980ec2cb8dd32844a52a7fabaeae1f2d5134ed2543d38a0de9751cf75d9',1,'HmiState.h']]]
+  ['activate_5fprofile_5ftemplates_1',['ACTIVATE_PROFILE_TEMPLATES',['../IdsEnums_8h.html#af9a5f3a752d8f15d57687ea496cfdf7da8a8689cd50318314bc1e81a0ada9c6f9',1,'IdsEnums.h']]],
+  ['activate_5fprofile_5ftemplates_5fresponse_2',['ACTIVATE_PROFILE_TEMPLATES_RESPONSE',['../IdsEnums_8h.html#af9a5f3a752d8f15d57687ea496cfdf7dadf7d4156e5f18e22f9a202fcc4cee0fc',1,'IdsEnums.h']]],
+  ['active_3',['ACTIVE',['../classhmi__ui_1_1TbrScreen.html#ada8c05df52998e248a9846959cac2412a18ff74f43da410c5529f7d6fca84f115',1,'hmi_ui::TbrScreen']]],
+  ['active_5fbasal_5frate_5fchanged_4',['ACTIVE_BASAL_RATE_CHANGED',['../IdsEnums_8h.html#ad91823b3e43beef5ccd12321e1d0e0c4aa72ac502d7b51996f2c96c1fe1e931ef',1,'IdsEnums.h']]],
+  ['active_5fbolus_5fchanged_5',['ACTIVE_BOLUS_CHANGED',['../IdsEnums_8h.html#ad91823b3e43beef5ccd12321e1d0e0c4acdaa0f16f7784bb6c1ec3675b3501239',1,'IdsEnums.h']]],
+  ['adult_6',['ADULT',['../SafetyTypes_8h.html#ac74ffe62dbf3dadeb865c401d6d3532ca640aa90d8c9c7e9a88c5479a2787561a',1,'SafetyTypes.h']]],
+  ['africa_7',['AFRICA',['../TimeZonePlaces_8h.html#af580b521c7a0713d5ec2fd590e674eb8ae0d829a023d4407c9ddd6ebcf2037202',1,'TimeZonePlaces.h']]],
+  ['air_5fpressure_5fout_5fof_5frange_8',['AIR_PRESSURE_OUT_OF_RANGE',['../IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6acd9372a9e8935093fedc69c9d7b37b40',1,'IdsEnums.h']]],
+  ['alarm_9',['ALARM',['../DeliveryLedger_8h.html#a86e2dcc9f719cd1f254ea424b4c7a4bca9de6d0a670ae5a0dee31a6318aa00e8d',1,'DeliveryLedger.h']]],
+  ['alarm_5fack_10',['ALARM_ACK',['../classPumpService.html#ad16c509c77d8dd2ccb7695bbdd2fd6dea86e2928ec153c7260c71d675efc398af',1,'PumpService']]],
+  ['alarm_5fsnooze_11',['ALARM_SNOOZE',['../classPumpService.html#ad16c509c77d8dd2ccb7695bbdd2fd6dea8ca4caf0f53b4166d05b595753418b34',1,'PumpService']]],
+  ['annunciation_5fchanged_12',['ANNUNCIATION_CHANGED',['../IdsEnums_8h.html#ad91823b3e43beef5ccd12321e1d0e0c4acb4d159cd29d94ddc3c56f5adbafbb04',1,'IdsEnums.h']]],
+  ['any_13',['ANY',['../PumpServiceMessages_8h.html#a916cc17d18a1d1fcd7060868971ab856a8e1bde3c3d303163521522cf1d62f21f',1,'PumpServiceMessages.h']]],
+  ['ap_5fcontroller_14',['AP_CONTROLLER',['../IdsEnums_8h.html#a785be2b03bc8b94d056ce1c4be245d2da03d4f53722083e2f492782e1362400b3',1,'IdsEnums.h']]],
+  ['asia_15',['ASIA',['../TimeZonePlaces_8h.html#af580b521c7a0713d5ec2fd590e674eb8adc06162350dd5c2d97f13dea0264a61a',1,'TimeZonePlaces.h']]],
+  ['ask_5fuser_16',['ASK_USER',['../classTimeZoneManager.html#a85633822ab5781901503f6034327df32a31646b95e6ac4432e2211f3251c2dc97',1,'TimeZoneManager']]],
+  ['auto_17',['AUTO',['../HmiState_8h.html#a72d7a0980ec2cb8dd32844a52a7fabaeae1f2d5134ed2543d38a0de9751cf75d9',1,'HmiState.h']]]
 ];

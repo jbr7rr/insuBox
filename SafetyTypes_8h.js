@@ -42,7 +42,11 @@ var SafetyTypes_8h =
       [ "TIME_ZONE_NOT_SET", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba2b7b47f1ea25f92bf8fd1cedf8b70c96", null ],
       [ "THERAPY_STOPPED", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba9235ebace9456bd7e7c1d067f758d317", null ],
       [ "UNKNOWN_BOLUS_ID", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba44d945b530ae0389bf9ff4c09ec0975a", null ],
-      [ "CANCELED", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817bad4539bffb6062bdcbd7e7cc1b1228926", null ]
+      [ "CANCELED", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817bad4539bffb6062bdcbd7e7cc1b1228926", null ],
+      [ "TBR_ACTIVE", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba7c783c7a84ff6897600ac5fbd7a428ed", null ],
+      [ "NO_ACTIVE_TBR", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba51dfeb63372a3204538c93b368011f24", null ],
+      [ "REQUEST_TOO_OLD", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba3e864cb7b5fa04528214a57f9f11fec4", null ],
+      [ "BELOW_MIN_BOLUS", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba6953f3d6ec3523b3b367deb13ce39106", null ]
     ] ],
     [ "FaultLockoutFlags::HARDWARE", "namespaceFaultLockoutFlags.html#a8dc556db7d4824d56b3bf8a24a310bd7", null ],
     [ "FaultLockoutFlags::NONE", "namespaceFaultLockoutFlags.html#a5954b28e3291fddda5bc207cadb2fc18", null ],

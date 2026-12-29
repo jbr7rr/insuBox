@@ -1,7 +1,5 @@
 <map id="IdsReadModel::annunciationIdsUsed" name="IdsReadModel::annunciationIdsUsed">
-<area shape="rect" id="Node000001" title="Count the instance IDs used since boot." alt="" coords="266,40,471,85"/>
-<area shape="rect" id="Node000002" href="$classInsulinDeliveryDevice.html#a2d40d7c887012605a98ed6baee2824c9" title="Initialize the insulin delivery device and register its GATT service." alt="" coords="29,5,194,50"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="247,47,194,41,194,36,253,46"/>
-<area shape="rect" id="Node000003" href="$classTestDevice.html#a1b0fc6eacff20a5810be1947b0a331f8" title="Handle GATT write to the IDD Status Reader Control Point characteristic." alt="" coords="5,75,218,119"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="247,79,218,85,218,80,253,78"/>
+<area shape="rect" id="Node000001" title="Count the instance IDs used since boot." alt="" coords="218,5,423,50"/>
+<area shape="rect" id="Node000002" href="$classInsulinDeliveryDevice.html#aaac6f97e115169796a31a084fb5154c9" title="Initialize the insulin delivery device and register its GATT service." alt="" coords="5,5,170,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="199,28,170,30,170,25,204,27"/>
 </map>

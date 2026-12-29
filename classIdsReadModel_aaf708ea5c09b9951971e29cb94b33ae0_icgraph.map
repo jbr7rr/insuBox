@@ -1,0 +1,11 @@
+<map id="IdsReadModel::pump" name="IdsReadModel::pump">
+<area shape="rect" id="Node000001" title="Get the last therapy snapshot. Nothing is ready to deliver before the first one." alt="" coords="730,44,889,72"/>
+<area shape="rect" id="Node000002" href="$classInsulinDeliveryDevice.html#aedc6fef1baa5bd388c2d38818e8b6485" title="Handle the pump&#39;s answer to a request, possibly from another sender." alt="" coords="506,5,671,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="712,45,671,42,671,36,718,45"/>
+<area shape="rect" id="Node000003" href="$classIdsCommandHandler.html#a291641492ca6ab00d5591c48bb07aba7" title=" " alt="" coords="495,74,682,102"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="718,71,683,78,683,73,712,71"/>
+<area shape="rect" id="Node000004" href="$classIdsCommandHandler.html#ab015b0e20cad8e9decd8b74fb602f8ff" title="Start a command. The previous one must be finished or abandoned." alt="" coords="281,65,447,110"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="477,88,448,90,447,85,482,88"/>
+<area shape="rect" id="Node000005" href="$classInsulinDeliveryDevice.html#a5e6cf4fa2e18cee0f7dded7e447fd5f3" title="Handle GATT write to the IDD Command Control Point characteristic." alt="" coords="5,65,233,110"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="262,88,233,90,233,85,268,88"/>
+</map>

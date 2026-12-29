@@ -1,0 +1,7 @@
+<map id="IdsCommandHandlerTest::send" name="IdsCommandHandlerTest::send">
+<area shape="rect" id="Node000001" title=" " alt="" coords="238,40,422,85"/>
+<area shape="rect" id="Node000002" href="$classIdsCommandHandlerTest.html#a72858a19788f366e220f9322a9ca0fcc" title=" " alt="" coords="5,5,190,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="220,47,190,44,190,39,225,46"/>
+<area shape="rect" id="Node000003" href="$classIdsCommandHandlerTest.html#a387eee1386dd51e1e7e0a9ad16c1f8b6" title="A command that must be refused without asking the pump." alt="" coords="5,75,190,119"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="220,79,191,86,190,81,225,78"/>
+</map>

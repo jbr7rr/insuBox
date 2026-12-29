@@ -1,0 +1,7 @@
+<map id="BasalProfileTransfer::reset" name="BasalProfileTransfer::reset">
+<area shape="rect" id="Node000001" title="Forget everything that was received." alt="" coords="236,28,386,72"/>
+<area shape="rect" id="Node000002" href="$classBasalProfileTransfer.html#a53aa3ccf290627616867a517c70dcc3b" title="Add the blocks of one write." alt="" coords="5,5,188,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="218,37,188,35,188,30,223,37"/>
+<area shape="rect" id="Node000003" href="$classBasalProfileTransfer.html#a45f12f567b4a68fe6cfccd3fedc04f02" title="Check and build the profile, and end the transfer." alt="" coords="21,57,172,102"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="218,63,173,71,172,66,223,62"/>
+</map>

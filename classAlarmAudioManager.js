@@ -12,6 +12,8 @@ var classAlarmAudioManager =
     [ "onAlarmAcknowledged", "classAlarmAudioManager.html#a7d6eb8e7b52f8c70184015154f5d0e93", null ],
     [ "onAlarmCleared", "classAlarmAudioManager.html#a672a4e8350032f1c1dca4ffa0d340f2b", null ],
     [ "onAlarmRaised", "classAlarmAudioManager.html#a32b20adbb1e8d69fc5e9077af21a994c", null ],
+    [ "onAlarmSnoozed", "classAlarmAudioManager.html#aaf99d59d2f236cc99da051352abba1b2", null ],
+    [ "stopIfSilent", "classAlarmAudioManager.html#a09fb6b4a5159e1abecf4fb70cacb7fb4", null ],
     [ "tick", "classAlarmAudioManager.html#a97e38aa65c2e01e7d2e1bf058e712d57", null ],
     [ "mAlarms", "classAlarmAudioManager.html#aecf4e207e12c3e702c42b68db527e82e", null ],
     [ "mCount", "classAlarmAudioManager.html#a2d634e56eb77a3064379d7206f8c939e", null ],

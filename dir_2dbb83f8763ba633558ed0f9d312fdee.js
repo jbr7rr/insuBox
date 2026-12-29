@@ -5,6 +5,7 @@ var dir_2dbb83f8763ba633558ed0f9d312fdee =
     [ "tst_AnnunciationIds.cpp", "tst__AnnunciationIds_8cpp.html", "tst__AnnunciationIds_8cpp" ],
     [ "tst_CurrentTimeCodec.cpp", "tst__CurrentTimeCodec_8cpp.html", "tst__CurrentTimeCodec_8cpp" ],
     [ "tst_CurrentTimeWriter.cpp", "tst__CurrentTimeWriter_8cpp.html", "tst__CurrentTimeWriter_8cpp" ],
+    [ "tst_IdsCommandHandler.cpp", "tst__IdsCommandHandler_8cpp.html", "tst__IdsCommandHandler_8cpp" ],
     [ "tst_IdsReadModel.cpp", "tst__IdsReadModel_8cpp.html", "tst__IdsReadModel_8cpp" ],
     [ "tst_InsulinDeliveryDevice.cpp", "tst__InsulinDeliveryDevice_8cpp.html", "tst__InsulinDeliveryDevice_8cpp" ]
 ];

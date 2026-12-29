@@ -1,25 +1,37 @@
 <map id="AlarmAudioManager::findIndex" name="AlarmAudioManager::findIndex">
-<area shape="rect" id="Node000001" title=" " alt="" coords="326,109,488,154"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="326,144,488,189"/>
 <area shape="rect" id="Node000002" href="$classAlarmAudioManager.html#a29dcca78e40b3aa45d3e73c05d696081" title="Check whether a specific annunciation is currently tracked by the audio manager." alt="" coords="111,5,274,50"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="351,102,277,65,252,53,251,48,279,60,356,101"/>
-<area shape="rect" id="Node000003" href="$classAlarmAudioManager.html#a7d6eb8e7b52f8c70184015154f5d0e93" title="Acknowledge an active alarm (bounded snooze for CRITICAL, silence for WARNING)." alt="" coords="107,75,278,119"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="308,117,279,114,278,108,313,116"/>
-<area shape="rect" id="Node000007" href="$classAlarmAudioManager.html#a672a4e8350032f1c1dca4ffa0d340f2b" title="Remove a cleared alarm and return any immediate buzzer action." alt="" coords="111,144,274,189"/>
-<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="308,148,275,156,273,151,313,146"/>
-<area shape="rect" id="Node000008" href="$classAlarmAudioManager.html#a32b20adbb1e8d69fc5e9077af21a994c" title="Record a raised alarm and return any immediate buzzer action." alt="" coords="111,213,274,258"/>
-<area shape="poly" id="edge10_Node000001_Node000008" title=" " alt="" coords="356,161,279,203,253,215,251,210,277,199,351,163"/>
-<area shape="rect" id="Node000004" href="$tst__AlarmAudioManager_8cpp.html#a1c7c9a9464fac0998845f82193e2190e" title=" " alt="" coords="5,91,59,119"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="89,104,60,106,58,101,93,100"/>
-<area shape="rect" id="Node000005" href="$tst__AlarmAudioManager_8cpp.html#ac19a9d6c8d413d9116edd06ec3e71377" title=" " alt="" coords="5,143,59,171"/>
-<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="115,127,61,149,58,145,118,123"/>
-<area shape="rect" id="Node000006" href="$tst__AlarmAudioManager_8cpp.html#a136a96edf416b2fba7e257a5063d3c34" title=" " alt="" coords="5,195,59,223"/>
-<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="112,129,108,134,83,157,61,184,49,197,45,193,57,181,79,153,105,130,116,125"/>
-<area shape="poly" id="edge7_Node000007_Node000004" title=" " alt="" coords="116,140,59,118,59,112,121,137"/>
-<area shape="poly" id="edge8_Node000007_Node000005" title=" " alt="" coords="93,162,60,161,58,156,98,159"/>
-<area shape="poly" id="edge9_Node000007_Node000006" title=" " alt="" coords="94,194,60,204,58,200,98,190"/>
-<area shape="poly" id="edge11_Node000008_Node000004" title=" " alt="" coords="109,205,105,203,88,186,78,170,70,153,57,133,48,122,47,117,61,130,74,150,83,167,92,183,108,199,115,205"/>
-<area shape="poly" id="edge13_Node000008_Node000005" title=" " alt="" coords="116,207,105,203,55,174,56,169,108,199,121,206"/>
-<area shape="poly" id="edge14_Node000008_Node000006" title=" " alt="" coords="94,221,59,216,59,211,98,218"/>
-<area shape="rect" id="Node000009" href="$tst__AlarmAudioManager_8cpp.html#a3e5d3b433bab2abab65248517050dbb7" title=" " alt="" coords="5,247,59,275"/>
-<area shape="poly" id="edge12_Node000008_Node000009" title=" " alt="" coords="94,252,60,259,59,254,98,250"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="369,134,327,99,277,65,256,53,255,48,279,60,330,95,374,133"/>
+<area shape="rect" id="Node000003" href="$classAlarmAudioManager.html#a7d6eb8e7b52f8c70184015154f5d0e93" title="Acknowledge an active alarm (bounded snooze for CRITICAL, silence for WARNING)." alt="" coords="107,144,278,189"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="308,167,279,169,278,164,313,165"/>
+<area shape="rect" id="Node000008" href="$classAlarmAudioManager.html#a672a4e8350032f1c1dca4ffa0d340f2b" title="Remove a cleared alarm and return any immediate buzzer action." alt="" coords="111,75,274,119"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="319,140,264,123,264,117,324,138"/>
+<area shape="rect" id="Node000009" href="$classAlarmAudioManager.html#a32b20adbb1e8d69fc5e9077af21a994c" title="Record a raised alarm and return any immediate buzzer action." alt="" coords="111,213,274,258"/>
+<area shape="poly" id="edge11_Node000001_Node000009" title=" " alt="" coords="319,195,265,215,263,210,324,193"/>
+<area shape="rect" id="Node000013" href="$classAlarmAudioManager.html#aaf99d59d2f236cc99da051352abba1b2" title="Silence an active alarm for annunciation_policy::SNOOZE_SEC, whatever its tier." alt="" coords="111,291,274,335"/>
+<area shape="poly" id="edge19_Node000001_Node000013" title=" " alt="" coords="372,198,329,237,279,273,244,293,242,288,277,268,325,233,367,201"/>
+<area shape="rect" id="Node000004" href="$tst__AlarmAudioManager_8cpp.html#ac75b8fdb0915c5b9863a38d70869a083" title=" " alt="" coords="5,256,59,284"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="113,198,108,203,49,258,45,254,105,199,116,194"/>
+<area shape="rect" id="Node000005" href="$tst__AlarmAudioManager_8cpp.html#a1c7c9a9464fac0998845f82193e2190e" title=" " alt="" coords="5,48,59,76"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="112,137,105,134,47,79,47,74,108,130,117,135"/>
+<area shape="rect" id="Node000006" href="$tst__AlarmAudioManager_8cpp.html#ac19a9d6c8d413d9116edd06ec3e71377" title=" " alt="" coords="5,100,59,128"/>
+<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="105,140,60,125,58,120,109,137"/>
+<area shape="rect" id="Node000007" href="$tst__AlarmAudioManager_8cpp.html#a136a96edf416b2fba7e257a5063d3c34" title=" " alt="" coords="5,152,59,180"/>
+<area shape="poly" id="edge6_Node000003_Node000007" title=" " alt="" coords="89,168,60,169,58,164,93,165"/>
+<area shape="poly" id="edge8_Node000008_Node000005" title=" " alt="" coords="94,78,60,70,58,66,98,74"/>
+<area shape="poly" id="edge9_Node000008_Node000006" title=" " alt="" coords="94,109,61,114,58,109,97,106"/>
+<area shape="poly" id="edge10_Node000008_Node000007" title=" " alt="" coords="118,128,108,134,61,156,57,152,106,129,122,124"/>
+<area shape="poly" id="edge12_Node000009_Node000004" title=" " alt="" coords="94,259,61,267,58,262,98,255"/>
+<area shape="poly" id="edge13_Node000009_Node000005" title=" " alt="" coords="107,204,105,203,85,175,77,148,71,121,56,90,49,79,48,74,61,88,76,119,82,147,89,173,109,199,112,203"/>
+<area shape="poly" id="edge15_Node000009_Node000006" title=" " alt="" coords="110,206,105,203,89,188,79,175,57,143,48,131,47,126,61,139,83,171,93,185,108,199,115,205"/>
+<area shape="poly" id="edge18_Node000009_Node000007" title=" " alt="" coords="118,208,106,203,60,182,59,176,108,199,123,206"/>
+<area shape="rect" id="Node000010" href="$tst__AlarmAudioManager_8cpp.html#a3e5d3b433bab2abab65248517050dbb7" title=" " alt="" coords="5,204,59,232"/>
+<area shape="poly" id="edge14_Node000009_Node000010" title=" " alt="" coords="93,227,60,224,58,219,98,223"/>
+<area shape="rect" id="Node000011" href="$tst__AlarmAudioManager_8cpp.html#a2ec5d0b04ef29b09b68309a5d0505765" title=" " alt="" coords="5,360,59,388"/>
+<area shape="poly" id="edge16_Node000009_Node000011" title=" " alt="" coords="121,268,108,280,93,297,83,313,61,349,50,362,46,358,57,346,79,310,88,294,105,276,125,264"/>
+<area shape="rect" id="Node000012" href="$tst__AlarmAudioManager_8cpp.html#aa623a1e057388933d8d3fc89e503d39c" title=" " alt="" coords="5,308,59,336"/>
+<area shape="poly" id="edge17_Node000009_Node000012" title=" " alt="" coords="129,267,108,281,58,310,55,306,105,276,133,264"/>
+<area shape="poly" id="edge20_Node000013_Node000004" title=" " alt="" coords="94,289,60,280,59,275,98,286"/>
+<area shape="poly" id="edge21_Node000013_Node000011" title=" " alt="" coords="119,344,60,367,58,362,118,339"/>
+<area shape="poly" id="edge22_Node000013_Node000012" title=" " alt="" coords="93,320,60,323,58,318,98,317"/>
 </map>

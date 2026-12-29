@@ -159,8 +159,17 @@ Status (available now)</h2>
 <li><b>IDD Status:</b> Therapy Control State is <span class="tt">Stop</span> whenever something blocks delivery (fault, clock changed or not set, no time zone chosen, USB, not calibrated, reservoir missing, empty or at an unknown level, not primed). <span class="tt">Pause</span> is never used. An unknown reservoir level is sent as <span class="tt">NaN</span>.</li>
 <li><b>IDD Status Changed:</b> a flag stays set until the phone resets it with Reset Status.</li>
 <li><b>IDD Annunciation Status:</b> the most serious alarm that is not acknowledged. Acknowledging on the pump or the phone counts for both, and never lifts a delivery block. An Annunciation Instance ID is not reused after a restart. If storage fails at boot, the IDs start at a random number; the alarm is always sent.</li>
-<li><b>IDD Features:</b> basal rate and absolute TBR. No E2E protection.</li>
-<li><b>IDD Status Reader Control Point:</b> Reset Status, Get Active Basal Rate Delivery, Get Total Daily Insulin Status (since local midnight) and Get Delivered Insulin (counts up, starts again at 0 after 80,000 IU). The totals answer <span class="tt">Procedure not completed</span> until the pump has reported them. Everything else answers <span class="tt">Op Code not supported</span>.</li>
+<li><b>IDD Features:</b> basal rate, absolute TBR, fast bolus and bolus activation type. No E2E protection.</li>
+<li><b>IDD Status Reader Control Point:</b> Reset Status, Get Active Bolus IDs, Get Active Bolus Delivery, Get Active Basal Rate Delivery, Get Total Daily Insulin Status (since local midnight) and Get Delivered Insulin (counts up, starts again at 0 after 80,000 IU). The totals answer <span class="tt">Procedure not completed</span> until the pump has reported them. Everything else answers <span class="tt">Op Code not supported</span>.</li>
+<li><b>IDD Command Control Point:</b> one request at a time, shared with the Status Reader Control Point. <span class="tt"><a class="el" href="classPumpService.html" title="Class C pump service coordinating safety gating, basal scheduling, persistence, and actuation.">PumpService</a></span> checks every request; the response comes when it has decided. A request that waited more than 10 s in the pump is refused; <span class="tt">Stop</span> always works at once.<ul>
+<li><b>Bolus:</b> fast bolus only, one at a time, at least 0.05 U. The Bolus Activation Type only decides whether the pump sounds a start tone (not for <span class="tt">Commanded Bolus</span>), never a safety check. After a lost response, read the Active Bolus IDs and the Delivered Insulin counter before sending a bolus again. While it is not known yet whether the first bolus started, these reads and a new bolus answer <span class="tt">Procedure not completed</span>: wait and read again.</li>
+<li><b>Temp basal:</b> absolute rates only. Starting a second one without the Change flag is refused.</li>
+<li><b>Therapy control:</b> <span class="tt">Stop</span> and <span class="tt">Run</span>; <span class="tt">Pause</span> is refused. <span class="tt">Run</span> is refused while anything else blocks delivery.</li>
+<li><b>Basal profile:</b> one template with up to 24 blocks. A complete, valid profile is saved and used at once, and the pump shows a notice. An unfinished write is dropped on any other request, error or disconnect.</li>
+<li><b>Alarms:</b> Confirm is the same as acknowledging on the pump. Snooze silences an alarm for 2 minutes; it stays open on the pump screen.</li>
+<li><b>Not supported:</b> flight mode, extended and multiwave bolus, relative temp basal, bolus and temp basal templates.</li>
+</ul>
+</li>
 <li>The phone reads the status after it reconnects. Changes it missed are not indicated again.</li>
 </ul>
 <hr  />

@@ -1,0 +1,5 @@
+<map id="HmiService::playChime" name="HmiService::playChime">
+<area shape="rect" id="Node000001" title="Request a non&#45;critical HMI audio chime (preempted by Class C alarms in PumpService)." alt="" coords="264,5,438,33"/>
+<area shape="rect" id="Node000002" href="$classHmiService.html#ae2cf0fd84cd19608aafd1d343afca1fd" title=" " alt="" coords="5,5,216,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="245,19,216,22,216,17,250,19"/>
+</map>

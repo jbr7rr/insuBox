@@ -43,7 +43,7 @@ var NAVTREE =
         [ "<span class=\"tt\">PowerService</span> &amp; <span class=\"tt\">IPowerDevice</span> (Class B — Implemented)", "md_doc_2architecture.html#powerservice--ipowerdevice-class-b--implemented", null ],
         [ "<span class=\"tt\">DfuService</span> &amp; MCUboot USB-C Updates (Class B — Implemented, HW HIL Pending <span class=\"tt\">v0.3</span>)", "md_doc_2architecture.html#dfuservice--mcuboot-usb-c-updates-class-b--implemented-hw-hil-pending-v03", null ],
         [ "<span class=\"tt\">HmiService</span> &amp; <span class=\"tt\">IHmiDevice</span> (Class B — Implemented)", "md_doc_2architecture.html#hmiservice--ihmidevice-class-b--implemented", null ],
-        [ "<span class=\"tt\">ControlService</span> &amp; <span class=\"tt\">BLEComm</span> (Class B/C — Skeleton Implemented; Full IDS Planned, Phase 3)", "md_doc_2architecture.html#controlservice--blecomm-class-bc--skeleton-implemented-full-ids-planned-phase-3", null ],
+        [ "<span class=\"tt\">ControlService</span> &amp; <span class=\"tt\">BLEComm</span> (Class B/C — Implemented; IDS History Data Planned, Phase 3)", "md_doc_2architecture.html#controlservice--blecomm-class-bc--implemented-ids-history-data-planned-phase-3", null ],
         [ "<span class=\"tt\">CgmService</span> &amp; <span class=\"tt\">AidService</span> (Class B — Planned, Phase 4)", "md_doc_2architecture.html#cgmservice--aidservice-class-b--planned-phase-4", null ],
         [ "<span class=\"tt\">ShellService</span> (Class A — Implemented, Dev/Bench Only)", "md_doc_2architecture.html#shellservice-class-a--implemented-devbench-only", null ]
       ] ],
@@ -148,24 +148,25 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "ActiveAnnunciations_8h.html",
-"IdsEnums_8h.html#af6ed55dcfbb667aca1e8cf46ce8308c3a359f5d6bfe52aa1b230531a66a48c893",
-"Tunes_8h.html#adfbdbc36baee852981842d731e0ccf6da49291515bc3e4da26c2b4036ca6bd2ad",
-"classDeliveryLedger.html#a08cacfd3ffbcd064061f618c0fd3c63f",
-"classHmiService.html#a235c80f6cee67d2f9d6fb1a6e57523a6",
-"classInsulinDeliveryDevice.html#ac8f64240c81ab3cc1528b9986ea5e858",
-"classPumpService.html#ad38c9c72f7b6d3afac82064926870384",
-"classhmi__ui_1_1AlarmOverlay.html#ac3a7873825f0128a4ab059340eef3e8c",
-"classhmi__ui_1_1MainScreen.html#a401e97bf9ae05958f25a042694bb1b37",
-"classhmi__ui_1_1SettingsScreen.html#af73e243c0fb1f7eab1221a75886a82c6",
-"classhmi__ui_1_1WakeKeyFilter.html#a4f2466845934f4e37d054b2c18194da8",
-"dir_848cfb7514804a2e7dcf492d1cc2d660.html",
-"namespaceDailyTotalCode.html#a08ddae333110ccda5afca94b5064e5f0",
-"namespacetest__status.html#a1fe7629a882e06a1d948a71ac37b6fdf",
-"structBolusRequest.html#aa41bed4beb98ae6cf632ea8a9edd9490",
-"structPosSensorReading.html",
-"structhmi__ui_1_1MainScreenCallbacks.html#a60e8402197199dcc0991da7f3288aec4",
-"tst__Drv8426eDriver_8cpp.html#a84c763325bccb396485a6a940a955a57",
-"tst__PumpService_8cpp.html#aa9cc31466526e32026528f7fcf2f3191"
+"IdsEnums_8h.html#a785be2b03bc8b94d056ce1c4be245d2daa84fd87c1c907dbce405c125a256e751",
+"StatusScreen_8h_source.html",
+"classBasalScheduleDraft.html#a5e1f966a4388d00536db36d0eb3ac78c",
+"classDrv8426eDriver.html#ae801bc854461b1031d77b0fb13e2b879",
+"classIStorage.html#aa9424a6cbc7c1a7561e83d67098f6c6f",
+"classPosSensor.html#a03e6f93cc3bd869336f4cee2786d5ffc",
+"classSafetySupervisor.html#ae90f3a8683a248a6d6a72de70cb64357",
+"classhmi__ui_1_1BasalEditorScreen.html#aaaab307648b92dc1eeaf9410d6113986",
+"classhmi__ui_1_1PairPhoneScreen.html#ad0d584288f4f441d571207e5287df0ac",
+"classhmi__ui_1_1TbrScreen.html#ac1f99b4117ef41ab1e52aa9654bc5ba3",
+"classphone_1_1__Prompt.html#a81098c2cf15073d524e65588c6405809",
+"functions_t.html",
+"namespaceconftest.html#a6f3d18943083f7c1cf563414a6cc6ecd",
+"namespacetest__time.html",
+"structCancelBolus.html#a7fb8599788d640cea391c50a9a634318",
+"structPosSensorMath_1_1CalibrationSelfTestResult.html#ad3cc1cc5b6310dab44623a61623ab4a2",
+"structhmi__ui_1_1HoldConfirmConfig.html#a85f7d99f0b3a64c9676bed81c3ac1beb",
+"tst__DeviceIdentity_8cpp.html#a12bdbb8dcd1e651690acae2ba32e384c",
+"tst__PowerService_8cpp.html#a310cc367551aec9bb43a8d4ca9bcf41a"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';
