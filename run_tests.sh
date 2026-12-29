@@ -146,7 +146,45 @@ else
     west build -d "$build_dir"
 fi
 
+xml_report="$build_dir/.gtest_report.$$.xml"
+rm -f "$xml_report"
+trap 'rm -f "$xml_report"' EXIT
+
+sim_env=("GTEST_OUTPUT=xml:$xml_report")
 if [ -n "$filter" ]; then
-    export GTEST_FILTER="$filter"
+    sim_env+=("GTEST_FILTER=$filter")
 fi
-exec "./$build_dir/zephyr/zephyr.exe"
+
+sim_rc=0
+env "${sim_env[@]}" "./$build_dir/zephyr/zephyr.exe" || sim_rc=$?
+if [ "$sim_rc" -ne 0 ]; then
+    exit "$sim_rc"
+fi
+
+python3 - "$xml_report" <<'PY'
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+report = Path(sys.argv[1])
+if not report.is_file() or report.stat().st_size == 0:
+    print("Error: missing or empty GTest XML report (simulator may have exited early)", file=sys.stderr)
+    sys.exit(1)
+
+try:
+    root = ET.parse(report).getroot()
+except ET.ParseError as exc:
+    print(f"Error: malformed GTest XML report: {exc}", file=sys.stderr)
+    sys.exit(1)
+
+tests = int(root.attrib.get("tests", "0"))
+failures = int(root.attrib.get("failures", "0"))
+errors = int(root.attrib.get("errors", "0"))
+
+if tests <= 0:
+    print("Error: 0 GTest cases executed (check --filter pattern)", file=sys.stderr)
+    sys.exit(1)
+if failures > 0 or errors > 0:
+    print(f"Error: GTest reported {failures} failure(s) and {errors} error(s) out of {tests} test(s)", file=sys.stderr)
+    sys.exit(1)
+PY

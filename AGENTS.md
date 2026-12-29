@@ -122,7 +122,7 @@ Underlying `west` commands (if running manually):
 # Full CI-equivalent Twister run with ccache
 west twister -T tests -p native_sim/native/64 --coverage --coverage-tool gcovr --coverage-basedir . --clobber-output -x=USE_CCACHE=1
 
-# Fast incremental single-module build + run
+# Fast incremental single-module build + run (prefer ./run_tests.sh, which verifies GTest XML results since native_sim exits 0 on test failures)
 west build -d build_tst_pump -b native_sim/native/64 tests/lib/pump -- -DUSE_CCACHE=1
 GTEST_FILTER='*Bolus*' ./build_tst_pump/zephyr/zephyr.exe
 ```
