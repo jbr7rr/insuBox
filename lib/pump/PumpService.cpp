@@ -56,12 +56,6 @@ PumpService::PumpService(EventDispatcher &dispatcher, IPumpDevice &pumpDevice, I
                 COMMAND_QUEUE_DEPTH);
     k_msgq_init(&mHistoryPageQueue, reinterpret_cast<char *>(mHistoryPageQueueBuf), sizeof(RequestHistoryPage),
                 HISTORY_PAGE_QUEUE_DEPTH);
-    k_msgq_init(&mDeviceStatusQueue, reinterpret_cast<char *>(mDeviceStatusQueueBuf), sizeof(PumpStatus),
-                DEVICE_STATUS_QUEUE_DEPTH);
-    k_msgq_init(&mBolusProgressQueue, reinterpret_cast<char *>(mBolusProgressQueueBuf), sizeof(BolusProgressUpdate),
-                BOLUS_PROGRESS_QUEUE_DEPTH);
-    k_msgq_init(&mAnnunciationQueue, reinterpret_cast<char *>(mAnnunciationQueueBuf), sizeof(PumpAnnunciationStatus),
-                ANNUNCIATION_QUEUE_DEPTH);
 
     mCommandWork.service = this;
     k_work_init(&mCommandWork.work, [](struct k_work *work) {
@@ -85,24 +79,6 @@ PumpService::PumpService(EventDispatcher &dispatcher, IPumpDevice &pumpDevice, I
     k_work_init(&mHistoryPageWork.work, [](struct k_work *work) {
         auto *container = CONTAINER_OF(work, CommandWorkContainer, work);
         container->service->processHistoryPageWork();
-    });
-
-    mDeviceStatusWork.service = this;
-    k_work_init(&mDeviceStatusWork.work, [](struct k_work *work) {
-        auto *container = CONTAINER_OF(work, CommandWorkContainer, work);
-        container->service->processDeviceStatusUpdates();
-    });
-
-    mBolusProgressWork.service = this;
-    k_work_init(&mBolusProgressWork.work, [](struct k_work *work) {
-        auto *container = CONTAINER_OF(work, CommandWorkContainer, work);
-        container->service->processBolusProgressUpdates();
-    });
-
-    mAnnunciationWork.service = this;
-    k_work_init(&mAnnunciationWork.work, [](struct k_work *work) {
-        auto *container = CONTAINER_OF(work, CommandWorkContainer, work);
-        container->service->processAnnunciationUpdates();
     });
 
     mUsbWork.service = this;
@@ -147,43 +123,20 @@ PumpService::~PumpService()
     struct k_work_sync sync = {};
     (void)k_work_cancel_delayable_sync(&mAudioWork.work, &sync);
     (void)k_work_cancel_delayable_sync(&mBasalWork.work, &sync);
-    (void)k_work_cancel_sync(&mFaultWork.work, &sync);
-    (void)k_work_cancel_sync(&mStopTherapyWork.work, &sync);
-    (void)k_work_cancel_sync(&mUsbWork.work, &sync);
-    (void)k_work_cancel_sync(&mDeviceStatusWork.work, &sync);
-    (void)k_work_cancel_sync(&mBolusProgressWork.work, &sync);
-    (void)k_work_cancel_sync(&mAnnunciationWork.work, &sync);
-    (void)k_work_cancel_sync(&mHmiAudioWork.work, &sync);
-    (void)k_work_cancel_sync(&mSnapshotWork.work, &sync);
-    (void)k_work_cancel_sync(&mHistoryPageWork.work, &sync);
-    (void)k_work_cancel_sync(&mCommandWork.work, &sync);
     k_msgq_purge(&mCommandQueue);
     k_msgq_purge(&mHistoryPageQueue);
-    k_msgq_purge(&mDeviceStatusQueue);
-    k_msgq_purge(&mBolusProgressQueue);
-    k_msgq_purge(&mAnnunciationQueue);
+    mPendingHmiAudioTone.store(NO_PENDING_HMI_TONE, std::memory_order_release);
+    (void)k_work_queue_drain(&mWorkQueue, false);
 }
 
 void PumpService::flushCommands()
 {
-    struct k_work_sync sync = {};
     for (uint8_t pass = 0U; pass < 8U; ++pass)
     {
-        (void)k_work_flush(&mFaultWork.work, &sync);
-        (void)k_work_flush(&mStopTherapyWork.work, &sync);
-        (void)k_work_flush(&mUsbWork.work, &sync);
-        (void)k_work_flush(&mDeviceStatusWork.work, &sync);
-        (void)k_work_flush(&mBolusProgressWork.work, &sync);
-        (void)k_work_flush(&mCommandWork.work, &sync);
-        (void)k_work_flush(&mAnnunciationWork.work, &sync);
-        (void)k_work_flush(&mHmiAudioWork.work, &sync);
-        (void)k_work_flush(&mSnapshotWork.work, &sync);
-        (void)k_work_flush(&mHistoryPageWork.work, &sync);
-        const bool anyQueued =
-            (k_msgq_num_used_get(&mCommandQueue) > 0U) || (k_msgq_num_used_get(&mDeviceStatusQueue) > 0U) ||
-            (k_msgq_num_used_get(&mBolusProgressQueue) > 0U) || (k_msgq_num_used_get(&mAnnunciationQueue) > 0U) ||
-            (k_msgq_num_used_get(&mHistoryPageQueue) > 0U) ||
-            (mPendingHmiAudioTone.load(std::memory_order_acquire) != NO_PENDING_HMI_TONE);
+        (void)k_work_queue_drain(&mWorkQueue, false);
+        const bool anyQueued = (k_msgq_num_used_get(&mCommandQueue) > 0U) ||
+                               (k_msgq_num_used_get(&mHistoryPageQueue) > 0U) ||
+                               (mPendingHmiAudioTone.load(std::memory_order_acquire) != NO_PENDING_HMI_TONE);
         if (!anyQueued)
         {
             break;
@@ -261,57 +214,6 @@ void PumpService::processHistoryPageWork()
     if (k_msgq_get(&mHistoryPageQueue, &request, K_NO_WAIT) == 0)
     {
         handleHistoryPageRequest(request);
-    }
-}
-
-void PumpService::processDeviceStatusUpdates()
-{
-    PumpStatus status{};
-    for (size_t i = 0U; i < DEVICE_STATUS_QUEUE_DEPTH; ++i)
-    {
-        if (k_msgq_get(&mDeviceStatusQueue, &status, K_NO_WAIT) != 0)
-        {
-            break;
-        }
-        handlePumpStatusUpdate(status);
-    }
-    if (k_msgq_num_used_get(&mDeviceStatusQueue) > 0U)
-    {
-        (void)k_work_submit_to_queue(&mWorkQueue, &mDeviceStatusWork.work);
-    }
-}
-
-void PumpService::processBolusProgressUpdates()
-{
-    BolusProgressUpdate update{};
-    for (size_t i = 0U; i < BOLUS_PROGRESS_QUEUE_DEPTH; ++i)
-    {
-        if (k_msgq_get(&mBolusProgressQueue, &update, K_NO_WAIT) != 0)
-        {
-            break;
-        }
-        handleBolusProgressUpdate(update);
-    }
-    if (k_msgq_num_used_get(&mBolusProgressQueue) > 0U)
-    {
-        (void)k_work_submit_to_queue(&mWorkQueue, &mBolusProgressWork.work);
-    }
-}
-
-void PumpService::processAnnunciationUpdates()
-{
-    PumpAnnunciationStatus status{};
-    for (size_t i = 0U; i < ANNUNCIATION_QUEUE_DEPTH; ++i)
-    {
-        if (k_msgq_get(&mAnnunciationQueue, &status, K_NO_WAIT) != 0)
-        {
-            break;
-        }
-        handleAnnunciationAudio(status);
-    }
-    if (k_msgq_num_used_get(&mAnnunciationQueue) > 0U)
-    {
-        (void)k_work_submit_to_queue(&mWorkQueue, &mAnnunciationWork.work);
     }
 }
 
@@ -533,17 +435,7 @@ void PumpService::subscribeEvents()
         hardwareFaultDetected(fault.fault);
     }) && ok;
     ok = mDispatcher.subscribe<PumpAnnunciationStatus>([this](const PumpAnnunciationStatus &status) {
-        if (k_msgq_put(&mAnnunciationQueue, &status, K_NO_WAIT) != 0)
-        {
-            PumpAnnunciationStatus dropped{};
-            (void)k_msgq_get(&mAnnunciationQueue, &dropped, K_NO_WAIT);
-            (void)k_msgq_put(&mAnnunciationQueue, &status, K_NO_WAIT);
-        }
-        const int submitRc = k_work_submit_to_queue(&mWorkQueue, &mAnnunciationWork.work);
-        if (submitRc < 0)
-        {
-            LOG_ERR("Failed to submit annunciation work: %d", submitRc);
-        }
+        handleAnnunciationAudio(status);
     }) && ok;
     ok = subscribeTimeEvents() && ok;
     subscribeTherapyEvents(ok);
@@ -920,7 +812,7 @@ void PumpService::startDeviceBolus(float units, time_t timestamp, uint32_t deliv
         canceled.requestedAmount = units;
         canceled.requestedTimestamp = timestamp;
         canceled.completed = true;
-        handleBolusProgressUpdate(canceled);
+        bolusProgressUpdate(canceled);
         return;
     }
 
@@ -2226,17 +2118,18 @@ void PumpService::handleAlarmAcknowledge(const AlarmAcknowledge &ack, bool hasEx
 void PumpService::handleAlarmSnooze(const AlarmSnooze &snooze, bool hasExpectedSequence, uint16_t expectedSequence)
 {
     AlarmAudioAction action{};
-    bool snoozeChanged = false;
     bool applied = false;
     {
         utils::lock_guard lock(mMutex);
         const auto currentSeq = mActiveAnnunciations.sequenceOf(snooze.annunciation);
         if (currentSeq.has_value() && (!hasExpectedSequence || *currentSeq == expectedSequence))
         {
-            applied = true;
             const int64_t nowUptime = mClock.uptimeSeconds();
-            action = mAlarmAudio.onAlarmSnoozed(snooze.annunciation, nowUptime);
-            snoozeChanged = snoozeAnnunciationLocked(snooze.annunciation, nowUptime);
+            if (snoozeAnnunciationLocked(snooze.annunciation, nowUptime))
+            {
+                applied = true;
+                action = mAlarmAudio.onAlarmSnoozed(snooze.annunciation, nowUptime);
+            }
         }
     }
     if (!applied)
@@ -2245,10 +2138,7 @@ void PumpService::handleAlarmSnooze(const AlarmSnooze &snooze, bool hasExpectedS
         return;
     }
     executeAudioAction(action);
-    if (snoozeChanged)
-    {
-        publishTherapySnapshot();
-    }
+    publishTherapySnapshot();
     answer(snooze.request, RequestKind::ALARM_SNOOZE, ACCEPTED);
 }
 
@@ -2601,32 +2491,6 @@ void PumpService::syncPlungerStateToLedger()
 
 void PumpService::pumpStatusUpdate(const PumpStatus &status)
 {
-    PumpStatus queued = status;
-    if (k_msgq_put(&mDeviceStatusQueue, &queued, K_NO_WAIT) != 0)
-    {
-        PumpStatus dropped{};
-        if (k_msgq_get(&mDeviceStatusQueue, &dropped, K_NO_WAIT) == 0)
-        {
-            if (!queued.retractCompleted.has_value() && dropped.retractCompleted.has_value())
-            {
-                queued.retractCompleted = dropped.retractCompleted;
-            }
-            if (!queued.primed.has_value() && dropped.primed.has_value())
-            {
-                queued.primed = dropped.primed;
-            }
-        }
-        (void)k_msgq_put(&mDeviceStatusQueue, &queued, K_NO_WAIT);
-    }
-    const int submitRc = k_work_submit_to_queue(&mWorkQueue, &mDeviceStatusWork.work);
-    if (submitRc < 0)
-    {
-        LOG_ERR("Failed to submit device status work: %d", submitRc);
-    }
-}
-
-void PumpService::handlePumpStatusUpdate(const PumpStatus &status)
-{
     bool emitReconcileAlert = false;
     bool hitEmpty = false;
     bool lowChanged = false;
@@ -2796,30 +2660,6 @@ void PumpService::handlePumpStatusUpdate(const PumpStatus &status)
 }
 
 void PumpService::bolusProgressUpdate(const BolusProgressUpdate &update)
-{
-    if (k_msgq_put(&mBolusProgressQueue, &update, K_NO_WAIT) != 0)
-    {
-        BolusProgressUpdate dropped{};
-        if (k_msgq_get(&mBolusProgressQueue, &dropped, K_NO_WAIT) == 0)
-        {
-            if (dropped.completed && !update.completed)
-            {
-                (void)k_msgq_put(&mBolusProgressQueue, &dropped, K_NO_WAIT);
-            }
-            else
-            {
-                (void)k_msgq_put(&mBolusProgressQueue, &update, K_NO_WAIT);
-            }
-        }
-    }
-    const int submitRc = k_work_submit_to_queue(&mWorkQueue, &mBolusProgressWork.work);
-    if (submitRc < 0)
-    {
-        LOG_ERR("Failed to submit bolus progress work: %d", submitRc);
-    }
-}
-
-void PumpService::handleBolusProgressUpdate(const BolusProgressUpdate &update)
 {
     LOG_DBG("Bolus progress update: requested %.2f, delivered %.2f, timestamp %lld",
             static_cast<double>(update.requestedAmount), static_cast<double>(update.deliveredAmount),

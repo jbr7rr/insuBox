@@ -25,12 +25,10 @@ namespace
         void emitStatus(const PumpStatus &status)
         {
             pumpStatusUpdate(status);
-            flushCommands();
         }
         void emitBolusProgress(const BolusProgressUpdate &update)
         {
             bolusProgressUpdate(update);
-            flushCommands();
         }
         void emitHardwareFault(AnnunciationType fault)
         {
@@ -832,14 +830,14 @@ TEST(PumpServiceVirtualDeviceTest, VirtualPumpDevicePrimesAndDeliversBolus)
         {
             if (mTarget != nullptr)
             {
-                static_cast<IPumpDeviceCallback *>(mTarget)->pumpStatusUpdate(status);
+                mTarget->emitStatus(status);
             }
         }
         void bolusProgressUpdate(const BolusProgressUpdate &update) override
         {
             if (mTarget != nullptr)
             {
-                static_cast<IPumpDeviceCallback *>(mTarget)->bolusProgressUpdate(update);
+                mTarget->emitBolusProgress(update);
             }
         }
 
@@ -1059,7 +1057,7 @@ TEST(PumpServiceQueueFullTest, FullCommandQueue_Should_ReturnBusyAnswerForPhoneA
     svc.flushCommands();
 }
 
-TEST(PumpServiceQueueFullTest, StorageStall_Should_NotBlockDeviceCallbacksOrEventDispatch)
+TEST(PumpServiceQueueFullTest, StorageStall_Should_NotBlockStopOrNonCriticalIngress)
 {
     // Arrange
     static K_THREAD_STACK_DEFINE(sStallWorkqStack, 4096);
@@ -1090,7 +1088,6 @@ TEST(PumpServiceQueueFullTest, StorageStall_Should_NotBlockDeviceCallbacksOrEven
     ready.calibrated = true;
     svc.emitStatus(ready);
     disp.dispatch(PumpAnnunciationStatus{AnnunciationType::BATTERY_LOW, false});
-    svc.flushCommands();
 
     struct k_sem inWrite = {};
     struct k_sem releaseWrite = {};
@@ -1112,14 +1109,10 @@ TEST(PumpServiceQueueFullTest, StorageStall_Should_NotBlockDeviceCallbacksOrEven
     disp.dispatch(SafetyLimitsUpdate{updatedLimits});
     ASSERT_EQ(k_sem_take(&inWrite, K_MSEC(500)), 0);
 
-    // Act: while mMutex is held inside a stalled NVS write, device callbacks and EventDispatcher calls must NOT block
-    PumpStatus statusDuringStall = ready;
-    statusDuringStall.reservoirLevel = SFloat(149.5f);
-    static_cast<IPumpDeviceCallback &>(svc).pumpStatusUpdate(statusDuringStall);
-    static_cast<IPumpDeviceCallback &>(svc).bolusProgressUpdate(
-        BolusProgressUpdate{0.0f, clock.now(), 0.0f, clock.now(), false});
+    // Act: while mMutex is held inside a stalled NVS write, stops and non-critical/alarm ingress must NOT block
     disp.dispatch(HmiAudioRequest{AudioTone::HMI_KEY_CLICK});
-    disp.dispatch(PumpAnnunciationStatus{AnnunciationType::BATTERY_EMPTY, false});
+    disp.dispatch(RequestPumpState{});
+    disp.dispatch(RequestHistoryPage{0U});
     disp.dispatch(AlarmAcknowledge{AnnunciationType::BATTERY_LOW});
     EXPECT_CALL(device, onStopBolusRequest()).Times(1);
     disp.dispatch(StopBolus{});
@@ -1128,8 +1121,7 @@ TEST(PumpServiceQueueFullTest, StorageStall_Should_NotBlockDeviceCallbacksOrEven
     k_sem_give(&releaseWrite);
     svc.flushCommands();
 
-    // Assert: queued updates applied after storage resumed
-    EXPECT_FLOAT_EQ(svc.getSafetySupervisor().getReservoirLevelUnits(), 149.5f);
+    // Assert: queued update applied after storage resumed
     EXPECT_FLOAT_EQ(svc.getSafetySupervisor().getLimits().maxSingleBolusUnits, 10.0f);
 }
 
@@ -3369,23 +3361,47 @@ TEST_F(TherapyRequestTest, failedSetClockOnValidClock_Should_KeepDateTimeIssueIn
 TEST_F(TherapyRequestTest, staleQueuedAcknowledge_Should_NotSilenceReRaisedAlarm)
 {
     // Arrange — raise BATTERY_EMPTY, dispatch Ack (captures original sequence), then clear & re-raise before drain
-    dispatchAndFlush(PumpAnnunciationStatus{AnnunciationType::BATTERY_EMPTY, false});
+    mDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::BATTERY_EMPTY, false});
     const auto firstSeq = mSnapshot.annunciations.sequenceOf(AnnunciationType::BATTERY_EMPTY);
     ASSERT_TRUE(firstSeq.has_value());
 
     mDispatcher.dispatch(AlarmAcknowledge{AnnunciationType::BATTERY_EMPTY});
     mDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::BATTERY_EMPTY, true});
     mDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::BATTERY_EMPTY, false});
-
-    // Act — drain queued Ack and re-raised alarm
-    mService.flushCommands();
-
-    // Assert — replacement instance has a new sequence and remains unacknowledged
     const auto secondSeq = mSnapshot.annunciations.sequenceOf(AnnunciationType::BATTERY_EMPTY);
     ASSERT_TRUE(secondSeq.has_value());
     ASSERT_NE(*secondSeq, *firstSeq);
+
+    // Act — drain queued Ack for the older instance
+    mService.flushCommands();
+
+    // Assert — replacement instance remains unacknowledged
     EXPECT_TRUE(mSnapshot.annunciations.hasAnnunciation(AnnunciationType::BATTERY_EMPTY));
     EXPECT_FALSE(mSnapshot.annunciations.isAnnunciationAcknowledged(AnnunciationType::BATTERY_EMPTY));
+}
+
+TEST_F(TherapyRequestTest, phoneSnoozeAfterLocalAck_Should_ReturnRefusedAnswer)
+{
+    // Arrange — raise BATTERY_EMPTY, then queue local Ack followed by phone Snooze before draining
+    dispatchAndFlush(PumpAnnunciationStatus{AnnunciationType::BATTERY_EMPTY, false});
+    ASSERT_TRUE(mSnapshot.annunciations.hasAnnunciation(AnnunciationType::BATTERY_EMPTY));
+
+    k_sched_lock();
+    mDispatcher.dispatch(AlarmAcknowledge{AnnunciationType::BATTERY_EMPTY});
+    mDispatcher.dispatch(AlarmSnooze{AnnunciationType::BATTERY_EMPTY, RequestId{RequestSource::PHONE, 42U}});
+    k_sched_unlock();
+
+    // Act
+    mService.flushCommands();
+
+    // Assert — alarm stays acknowledged and unsnoozed, and phone receives a refused ALARM_SNOOZE answer
+    EXPECT_TRUE(mSnapshot.annunciations.isAnnunciationAcknowledged(AnnunciationType::BATTERY_EMPTY));
+    EXPECT_FALSE(mSnapshot.annunciations.isAnnunciationSnoozed(AnnunciationType::BATTERY_EMPTY));
+    ASSERT_EQ(mAnswers.size(), 2U);
+    EXPECT_EQ(mAnswers[1].request.number, 42U);
+    EXPECT_EQ(mAnswers[1].kind, RequestKind::ALARM_SNOOZE);
+    EXPECT_FALSE(mAnswers[1].accepted);
+    EXPECT_EQ(mAnswers[1].reason, SafetyRejectReason::NO_ACTIVE_ANNUNCIATION);
 }
 
 TEST_F(TherapyRequestTest, safetyLimitsUpdate_Should_BeAllowedDuringBasalMicroBolus)
