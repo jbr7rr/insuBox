@@ -3,53 +3,73 @@
 ' After editing, re-export and commit the SVG with this file (no Graphviz needed):
 '   plantuml -charset UTF-8 -tsvg doc/diagrams/architecture.puml
 
-title InsuBox Target Component Architecture
+title InsuBox Component Architecture
 !pragma layout smetana
+top to bottom direction
 skinparam backgroundColor white
+skinparam packageStyle rectangle
 
-package "Coordination Bus (Init-only subscriptions, non-blocking dispatch)" {
+package "User, Companion & AID Services" as L_USER {
+    [ShellService\n(Dev/Bench Only)] as SHL
+    [AidService\n(IAlgorithm — Phase 4)] as AID
+    [HmiService] as HMI
+    [ControlService\n(BT SIG IDS/CTS/DIS/BAS;\nIDAS/Settings — Phase 3)] as CTL
+    [CgmService\n(ICgmDevice, Dexcom G7 — Phase 4)] as CGM
+}
+
+package "Coordination Bus (Init-only subscriptions, non-blocking dispatch)" as L_BUS {
     [EventDispatcher] as ED
 }
 
-package "Safety-Critical Pump Core (IEC 62304 Class C)" {
-    [PumpService\n(SafetySupervisor, BasalScheduler, DeliveryLedger — Phase 2)] as PS
-    [IPumpDevice\nInsuBoxDevice | VirtualPumpDevice] as PD
-    [Motor + IStepperDriver (DRV8428 / DRV8426E Ph2) + IStepTimer] as MTR
-    [PosSensor + PosSensorMath\n(2x / 3x TMAG5273 via DT — N-sensor Ph1)] as POS
-    [Hardware Watchdog & Safe-Boot Guard\n(Phase 2)] as WDT
+package "Core & Supporting Services" as L_CORE {
+    [PumpService (Class C)\n(SafetySupervisor, BasalScheduler,\nDeliveryLedger, AlarmAudioManager,\nTimeZoneManager)] as PS
+    [PowerService] as PWR
+    [DfuService] as DFU
+    [BLEComm\n(Connections, Pairing & Bonds)] as BLE
 }
 
-package "Platform & Supporting Services" {
-    [PowerService + IPowerDevice\n(BAT_MEAS, VBUS, PM Sleep — Phase 2)] as PWR
-    [DfuService + UsbDfuTransport\n(MCUboot Dual-Slot, HMI-Gated USB MCUmgr)] as DFU
-    [IStorage / HistoryLog\n(NVS Settings, Cal LUT, Ring Log — Phase 2)] as STO
-    [BLEComm\n(Zephyr BLE Central + Peripheral)] as BLE
+package "Devices, Drivers & Platform Stack" as L_DEV {
+    package "Pump Core Drivers (Class C)" as L_PUMP_DEV {
+        [IPumpDevice\n(InsuBoxDevice | VirtualPumpDevice)] as PD
+        [IStorage / NvsStorage\n(DeliveryLedger & Ring Log)] as STO
+        [Motor + IStepperDriver\n(DRV8428 / DRV8426E) + IStepTimer] as MTR
+        [PosSensor + PosSensorMath\n(2x / 3x TMAG5273 via DT)] as POS
+        [Buzzer\n(Alarms & HMI Chimes)] as BUZ
+        [Hardware Watchdog &\nSafe-Boot Guard] as WDT
+    }
+
+    package "Platform & UI Devices" as L_PLAT_DEV {
+        [IPowerDevice\n(BAT_MEAS, VBUS, Display Sleep)] as PWRDEV
+        [DfuTransport\n(MCUboot Dual-Slot, USB MCUmgr)] as DFUDEV
+        [IHmiDevice\n(ST7789/LVGL + Buttons | Virtual)] as HMIDEV
+        [Zephyr BLE Stack\n(GAP / GATT)] as ZBLE
+    }
 }
 
-package "User, Companion & AID Services" {
-    [HmiService + IHmiDevice\n(ST7789/LVGL + Buttons + Buzzer | Virtual/Mock)] as HMI
-    [ControlService + IInsulinDeliveryDevice\n(BT SIG IDS/CTS/DIS/BAS + Custom — Phase 3)] as CTL
-    [CgmService + ICgmDevice\n(Dexcom G7 Direct — Phase 4)] as CGM
-    [AidService + IAlgorithm\n(Pluggable Loop — Phase 4)] as AID
-    [ShellService\n(Dev / Bench Only — CONFIG_IB_SHELL=n in release)] as SHL
-}
-
-PS <--> ED
-PWR <--> ED
-DFU <--> ED
+' Services <-> EventDispatcher
+SHL <--> ED
+AID <--> ED
 HMI <--> ED
 CTL <--> ED
 CGM <--> ED
-AID <--> ED
-SHL <--> ED
-BLE <--> ED
 
+ED <--> PS
+ED <--> PWR
+ED <--> DFU
+ED <--> BLE
+
+' Vertical layering: Services -> Devices / Stack
 PS --> PD
 PS --> STO
 PD --> MTR
 PD --> POS
-PD --> STO
+PD --> BUZ
 WDT ..> MTR
-CTL --> BLE
-CGM --> BLE
+
+PWR --> PWRDEV
+DFU --> DFUDEV
+HMI --> HMIDEV
+BLE --> ZBLE
+CTL --> ZBLE
+CGM --> ZBLE
 @enduml

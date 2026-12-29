@@ -35,16 +35,17 @@ Sequenced **criticality-first**: governance/CI → existing code & unit-test bas
 - [x] **Safety & Therapy Core inside `PumpService`:**
   - `SafetySupervisor` (max single bolus, max basal rate, max hourly delivery cap, primed/attached reservoir checks, active mode mutex, USB-C wear-interlock hook) — ≥ 95% line & branch coverage.
   - `BasalScheduler` (24 h basal profiles + TBR, midnight rollover, zero silent missed-tick catch-up boluses) — ≥ 90% coverage.
-  - `IStorage` + `DeliveryLedger` (NVS/Flash persistence for limits, basal profiles, calibration LUT, 2-bit `DRV8426E` electrical phase, plunger state recovery, delivery/alarm/fault ring log).
+  - `IStorage` + `DeliveryLedger` (single-pass NVS/Flash persistence for limits, basal profiles, plunger state recovery, delivery/alarm/fault ring log; `Drv8426eDriver` and `PosSensor` persist electrical phase and calibration LUT directly via Zephyr `settings`).
 - [x] **`DRV8426E` Driver & Hardware Watchdog (`WDT`):**
   - `Drv8426eDriver` implementing PH/EN 2-bit Gray-code single-full-step sleep/wake (`0.00535 U/step`, `t_WAKE >= 1.2 ms`), phase persistence, and `nFAULT` IRQ (`P3.03`) latched/handled **before** asserting `nSLEEP = 0`.
   - Hardware watchdog (`Watchdog`) integration ensuring stepper driver defaults to safe disabled/sleep state on MCU hang or unexpected reset.
 - [x] **`insubox_v0_3` (`BM20C` / `nRF54LM20A`) Board Definition & `PowerService` (SW complete; HIL bring-up pending PCBs):**
   - Zephyr board definition (`boards/insubox/insubox_v0_3/`) with 3× `TMAG5273`, `DRV8426E`, `ST7789` `Q2` power gate, `BAT_MEAS` ADC, charger/`USB_VBUS` GPIOs, differential buzzer, buttons, and optional 8 MB SPI NOR flash.
   - `PowerService` + `InsuBoxPowerDevice` (battery SoC & low/critical alarms, fail-closed `CHRG_PG`/`CHRG_STAT`, USB-C wear-interlock event).
-- [ ] **Closed-Loop Occlusion Detection, Stray-Field Checks & Class C Alarm Core:**
+- [x] **Class C Alarm Audio Core:**
+  - `Buzzer`, `AlarmAudioManager`, and `ActiveAnnunciations` live inside Class C `PumpService` / `IPumpDevice`, with persistent occlusion/mechanical/empty lockouts across reboot.
+- [ ] **Closed-Loop Occlusion Detection & Stray-Field Checks:**
   - Closed-loop step-vs-Hall discrepancy monitoring for real-time occlusion & mechanical stall detection + 3-sensor stray magnetic field anomaly checks.
-  - Move `Buzzer` & critical alarm cadence into Class C safety core, persist occlusion/mechanical/empty lockouts across reboot.
 - [ ] **Gravimetric Calibration & Bench Verification (`v0.3` Hardware):**
   - `v0.3` board bring-up, Zephyr BLE light-sleep tuning (≥ 3 days min / 5 days target), gravimetric fine-tuning of `FULL_STEPS_PER_UNIT` (`#10`), and IEC 60601-2-24 bolus/basal trumpet-curve & occlusion verification on `v0.3` PETG hardware.
 
