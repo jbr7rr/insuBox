@@ -8,16 +8,6 @@
 #include <pump/PumpServiceMessages.h>
 
 /**
- * @brief Class C audible alarm tier.
- */
-enum class AlarmAudioTier : uint8_t
-{
-    NONE = 0U,
-    WARNING,
-    CRITICAL
-};
-
-/**
  * @brief Buzzer actuation decision returned by `AlarmAudioManager`.
  */
 struct AlarmAudioAction
@@ -40,14 +30,6 @@ public:
     static constexpr int64_t CRITICAL_REPEAT_INTERVAL_SEC = 5;
     static constexpr int64_t WARNING_REPEAT_INTERVAL_SEC = 30;
     static constexpr int64_t CRITICAL_SNOOZE_SEC = annunciation_policy::SNOOZE_SEC;
-
-    /**
-     * @brief Classify a pump annunciation into its Class C audible alarm tier.
-     *
-     * @param type Pump annunciation type.
-     * @return Audible tier (`CRITICAL`, `WARNING`, or `NONE`).
-     */
-    static AlarmAudioTier classify(AnnunciationType type);
 
     /**
      * @brief Check whether a tone is a non-critical HMI chime permitted from `HmiAudioRequest`.
@@ -165,7 +147,7 @@ private:
     struct TrackedAlarm
     {
         AnnunciationType type{AnnunciationType::SYSTEM_ISSUE};
-        AlarmAudioTier tier{AlarmAudioTier::NONE};
+        AnnunciationSeverity severity{AnnunciationSeverity::INFO};
         bool acknowledged{false};
         int64_t snoozeUntilUptimeSec{0};
     };

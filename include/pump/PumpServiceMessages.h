@@ -1,10 +1,10 @@
 #ifndef PUMP_SERVICE_MESSAGES_H
 #define PUMP_SERVICE_MESSAGES_H
 
+#include <control/IdsEnums.h>
 #include <ctime>
 #include <optional>
 #include <pump/HistoryTypes.h>
-#include <pump/PumpTypes.h>
 #include <pump/SafetyTypes.h>
 #include <pump/TimeZoneSetting.h>
 #include <zephyr/types.h>

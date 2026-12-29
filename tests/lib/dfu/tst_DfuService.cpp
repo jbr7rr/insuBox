@@ -391,6 +391,26 @@ namespace
         EXPECT_TRUE(mEvents[0].rejected);
     }
 
+    TEST_F(DfuServiceTest, RetractRequestSynchronouslyDisablesTransport)
+    {
+        // Arrange
+        DfuService service(mDispatcher);
+        ASSERT_EQ(service.init(), 0);
+        publishSafeIdleWithUsb();
+        ASSERT_EQ(service.enterUpdateMode(), 0);
+        ASSERT_TRUE(service.isUpdateModeActive());
+
+        // Act
+        mDispatcher.dispatch<RetractRequest>({});
+
+        // Assert
+        EXPECT_FALSE(service.isUpdateModeActive());
+        EXPECT_EQ(ib_dfu_transport_disable_fake.call_count, 1U);
+        ASSERT_EQ(mEvents.size(), 2U);
+        EXPECT_FALSE(mEvents[1].active);
+        EXPECT_FALSE(mEvents[1].rejected);
+    }
+
     TEST_F(DfuServiceTest, DisableFailureKeepsActiveStateReportsErrorAndRetries)
     {
         // Arrange

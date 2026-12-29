@@ -62,6 +62,7 @@ private:
     int enableTransport(bool enforceSafetyGate);
     void exitUpdateModeIfActive();
     void onEnterUpdateModeRequest(const EnterUpdateModeRequest &request);
+    void onRetractRequest(const RetractRequest &request);
     void onPumpTherapySnapshot(const PumpTherapySnapshot &snapshot);
     void onUsbConnectionStateChanged(const UsbConnectionStateChanged &event);
 

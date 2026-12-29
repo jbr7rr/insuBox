@@ -2,12 +2,12 @@
 #define DELIVERY_LEDGER_H
 
 #include <array>
+#include <control/IdsEnums.h>
 #include <cstddef>
 #include <cstdint>
 #include <ctime>
 #include <pump/HistoryTypes.h>
 #include <pump/IStorage.h>
-#include <pump/PumpTypes.h>
 #include <pump/SafetyTypes.h>
 #include <pump/TimeZoneSetting.h>
 

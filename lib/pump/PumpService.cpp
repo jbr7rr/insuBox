@@ -1173,8 +1173,8 @@ void PumpService::handleRetractRequest()
         return;
     }
 
-    mPumpDevice.onRetractRequest();
     publishTherapySnapshot();
+    mPumpDevice.onRetractRequest();
 }
 
 void PumpService::handlePrimeRequest(uint32_t stopGeneration)

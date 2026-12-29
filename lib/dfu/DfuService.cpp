@@ -25,12 +25,14 @@ int DfuService::init()
 
     const bool subEnter = mDispatcher.subscribe<EnterUpdateModeRequest>(
         [this](const EnterUpdateModeRequest &request) { onEnterUpdateModeRequest(request); });
+    const bool subRetract =
+        mDispatcher.subscribe<RetractRequest>([this](const RetractRequest &request) { onRetractRequest(request); });
     const bool subSnapshot = mDispatcher.subscribe<PumpTherapySnapshot>(
         [this](const PumpTherapySnapshot &snapshot) { onPumpTherapySnapshot(snapshot); });
     const bool subUsb = mDispatcher.subscribe<UsbConnectionStateChanged>(
         [this](const UsbConnectionStateChanged &event) { onUsbConnectionStateChanged(event); });
 
-    if (!subEnter || !subSnapshot || !subUsb)
+    if (!subEnter || !subRetract || !subSnapshot || !subUsb)
     {
         LOG_ERR("Failed to subscribe DfuService to system events");
         return -ENOMEM;
@@ -180,6 +182,12 @@ void DfuService::onEnterUpdateModeRequest(const EnterUpdateModeRequest &request)
 {
     (void)request;
     (void)enterUpdateMode();
+}
+
+void DfuService::onRetractRequest(const RetractRequest &request)
+{
+    (void)request;
+    exitUpdateModeIfActive();
 }
 
 void DfuService::onPumpTherapySnapshot(const PumpTherapySnapshot &snapshot)

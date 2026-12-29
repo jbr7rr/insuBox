@@ -1,8 +1,8 @@
 #ifndef ANNUNCIATION_POLICY_H
 #define ANNUNCIATION_POLICY_H
 
+#include <control/IdsEnums.h>
 #include <cstdint>
-#include <pump/PumpTypes.h>
 
 /**
  * @brief Severity tier for pump annunciations shared by Class C audio and HMI display.
