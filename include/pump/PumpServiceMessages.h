@@ -4,6 +4,7 @@
 #include <control/IdsEnums.h>
 #include <ctime>
 #include <optional>
+#include <pump/HistoryTypes.h>
 #include <pump/SafetyTypes.h>
 #include <pump/TimeZoneSetting.h>
 #include <utils/sfloat.h>
@@ -275,6 +276,7 @@ struct PumpTherapySnapshot
     InsulinTotals delivered{};                       ///< Lifetime counters.
     bool todayValid{false};                          ///< False if insulin given today can be missing from `today`.
     bool deliveredValid{false};                      ///< False if the lifetime counters could not be read.
+    uint32_t nextHistorySequence{0U};                ///< Changes with every entry in the pump history.
     time_t timestamp{0};
 };
 

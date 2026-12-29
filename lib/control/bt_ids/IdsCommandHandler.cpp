@@ -60,6 +60,13 @@ bool IdsCommandHandler::usesCommandData(const uint8_t *request, size_t length)
     return opCode == CommandOpCode::READ_BASAL_PROFILE || opCode == CommandOpCode::GET_TEMPLATE_STATUS;
 }
 
+bool IdsCommandHandler::isStop(const uint8_t *request, size_t length)
+{
+    return request != nullptr && length == ids_command_codec::OP_CODE_LENGTH + 1U &&
+           sys_get_le16(request) == static_cast<uint16_t>(CommandOpCode::SET_THERAPY_CONTROL_STATE) &&
+           request[ids_command_codec::OP_CODE_LENGTH] == static_cast<uint8_t>(TherapyControlState::STOP);
+}
+
 void IdsCommandHandler::abandon()
 {
     mPendingOpCode = 0U;

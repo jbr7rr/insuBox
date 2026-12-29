@@ -7,6 +7,9 @@ import time
 from phone import IDD_STATUS
 
 RUN, STOP = 0x55, 0x33
+COMMANDED = 0x5A
+STOP_THERAPY = bytes.fromhex("5A0F 33")
+CANCEL_TBR = bytes.fromhex("1111")
 NO_ALARM = b"\x00"
 
 
@@ -98,3 +101,30 @@ async def get_ready(pump, phone):
     await set_time_zone(pump, 0)
     await pump.command("ib dispatch PrimeRequest", r"[Dd]ispatched")
     await wait_until(lambda: read_therapy(phone), RUN)
+
+
+def le16(value):
+    return value.to_bytes(2, "little")
+
+
+def units(value):
+    """SFLOAT in steps of 0.01."""
+    return le16(0xE000 | round(value * 100))
+
+
+def set_bolus(amount, activation_type=COMMANDED):
+    return bytes.fromhex("4B11 04 33") + units(amount) + bytes(4) + bytes([activation_type])
+
+
+def set_tbr(rate, minutes, change=False):
+    return bytes([0xFF, 0x0F, 0x04 if change else 0, 0x33]) + units(rate) + le16(minutes)
+
+
+def result(request, code):
+    return bytes.fromhex("550F") + request[:2] + bytes([code])
+
+
+async def start_bolus(commands, amount):
+    answer = await ask(commands, set_bolus(amount))
+    assert answer[:2] == bytes.fromhex("7711")
+    return int.from_bytes(answer[2:], "little")

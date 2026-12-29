@@ -23,6 +23,16 @@ namespace
     }
 } // namespace
 
+namespace
+{
+    uint32_t oldestSequence(const DeliveryLedger &ledger)
+    {
+        LedgerLogEntry entry{};
+        (void)ledger.getLogEntry(0U, entry);
+        return entry.sequence;
+    }
+} // namespace
+
 TEST(DeliveryLedgerTest, InitAndPersistenceRoundTrip)
 {
     // Arrange
@@ -77,10 +87,13 @@ TEST(DeliveryLedgerTest, MidBolusBrownoutReconcilesAgainstHallPositionWithZeroDo
 {
     // Arrange
     InMemoryStorage storage;
+    uint16_t bolusId = 0U;
     {
         DeliveryLedger ledger(storage);
         ASSERT_EQ(ledger.init(), 0);
-        ASSERT_EQ(ledger.beginDelivery(DeliveryKind::BOLUS, 5.0f, 200.0f, 1700001000), 0);
+        ASSERT_EQ(ledger.beginDelivery(DeliveryKind::BOLUS, 5.0f, 200.0f, 1700001000, BolusActivationType::COMMANDED),
+                  0);
+        bolusId = DeliveryLedger::bolusId(ledger.getInFlightDelivery().deliveryId);
         ASSERT_EQ(ledger.updateInFlightDelivery(1.0f, 1700001005), 0);
     }
 
@@ -99,6 +112,11 @@ TEST(DeliveryLedgerTest, MidBolusBrownoutReconcilesAgainstHallPositionWithZeroDo
     EXPECT_NEAR(rec.reconciledUnits, 2.4f, 1e-4f);
     EXPECT_TRUE(rec.discrepancyDetected);
     EXPECT_FALSE(afterReboot.hasPendingReconciliation());
+
+    LedgerLogEntry reconciled{};
+    ASSERT_TRUE(afterReboot.getLogEntry(afterReboot.getLogCount() - 1U, reconciled));
+    EXPECT_EQ(reconciled.type, LedgerEventType::BROWNOUT_RECONCILED);
+    EXPECT_EQ(reconciled.detail, history_detail::pack(0x5AU, bolusId));
 
     EXPECT_NEAR(afterReboot.getDeliveredWithinWindow(1700001030, 3600), 2.4f, 1e-4f);
     EXPECT_FLOAT_EQ(afterReboot.getPlungerState().reservoirUnits, 197.6f);
@@ -706,7 +724,7 @@ TEST(DeliveryLedgerTest, PagedHistoryRetains1024EventsAcrossRebootWithSinglePage
     {
         DeliveryLedger ledger(storage);
         ASSERT_EQ(ledger.init(), 0);
-        EXPECT_EQ(ledger.getOldestLogSequence(), 0U);
+        EXPECT_EQ(oldestSequence(ledger), 0U);
 
         for (size_t i = 0U; i < totalWrites; ++i)
         {
@@ -720,7 +738,7 @@ TEST(DeliveryLedgerTest, PagedHistoryRetains1024EventsAcrossRebootWithSinglePage
         }
 
         EXPECT_EQ(ledger.getLogCount(), DeliveryLedger::MAX_LOG_ENTRIES);
-        EXPECT_EQ(ledger.getOldestLogSequence(), 51U);
+        EXPECT_EQ(oldestSequence(ledger), 51U);
     }
 
     // Act — reload across reboot and paginate via readLogPageBySequence
@@ -729,7 +747,7 @@ TEST(DeliveryLedgerTest, PagedHistoryRetains1024EventsAcrossRebootWithSinglePage
 
     // Assert
     EXPECT_EQ(rebooted.getLogCount(), DeliveryLedger::MAX_LOG_ENTRIES);
-    EXPECT_EQ(rebooted.getOldestLogSequence(), 51U);
+    EXPECT_EQ(oldestSequence(rebooted), 51U);
     EXPECT_EQ(rebooted.getNextLogSequence(), totalWrites + 1U);
 
     // Invalid args
@@ -787,24 +805,20 @@ TEST(DeliveryLedgerTest, BasalMicroBolusesDoNotFloodLogAndDailyRolloverEmitsDail
     const time_t day2Start = day1Start + 86400;
     ASSERT_EQ(ledger.checkDailyRollover(day2Start), 0);
 
-    // Assert — DAILY_TOTAL bolus (4.5 U) and basal (2.0 U) emitted
-    ASSERT_EQ(ledger.getLogCount(), 3U);
-    LedgerLogEntry bolusTotal{};
-    LedgerLogEntry basalTotal{};
-    ASSERT_TRUE(ledger.getLogEntry(1U, bolusTotal));
-    ASSERT_TRUE(ledger.getLogEntry(2U, basalTotal));
-    EXPECT_EQ(bolusTotal.type, LedgerEventType::DAILY_TOTAL);
-    EXPECT_EQ(bolusTotal.code, DailyTotalCode::BOLUS);
-    EXPECT_NEAR(bolusTotal.units, 4.5f, 1e-4f);
-    EXPECT_EQ(basalTotal.type, LedgerEventType::DAILY_TOTAL);
-    EXPECT_EQ(basalTotal.code, DailyTotalCode::BASAL);
-    EXPECT_NEAR(basalTotal.units, 2.0f, 1e-4f);
+    // Assert — one DAILY_TOTAL with bolus (4.5 U), basal (2.0 U) and the day it is about
+    ASSERT_EQ(ledger.getLogCount(), 2U);
+    LedgerLogEntry total{};
+    ASSERT_TRUE(ledger.getLogEntry(1U, total));
+    EXPECT_EQ(total.type, LedgerEventType::DAILY_TOTAL);
+    EXPECT_EQ(total.code, static_cast<uint16_t>(day1Start / 86400));
+    EXPECT_NEAR(total.units, 4.5f, 1e-4f);
+    EXPECT_EQ(total.detail, 2000U);
 
     // Same-day or invalid timestamps are no-ops; empty-log readLogPageBySequence returns 0 entries
     EXPECT_EQ(ledger.checkDailyRollover(0), 0);
     EXPECT_EQ(ledger.checkDailyRollover(day2Start + 3600), 0);
     EXPECT_EQ(ledger.checkDailyRollover(day2Start + 86400), 0); // Day 2 had 0 U -> no empty DAILY_TOTAL
-    EXPECT_EQ(ledger.getLogCount(), 3U);
+    EXPECT_EQ(ledger.getLogCount(), 2U);
 
     InMemoryStorage emptyStorage;
     DeliveryLedger emptyLedger(emptyStorage);
@@ -828,7 +842,6 @@ TEST(DeliveryLedgerTest, MissingMiddlePagePreservesSurvivingHistoryAndTransientR
                                        1700000000 + static_cast<time_t>(i * 60U)),
                       0);
         }
-        EXPECT_FALSE(ledger.hasLogGaps());
     }
 
     // Act — remove middle page lg01 and reboot
@@ -836,10 +849,9 @@ TEST(DeliveryLedgerTest, MissingMiddlePagePreservesSurvivingHistoryAndTransientR
     DeliveryLedger rebooted(storage);
     ASSERT_EQ(rebooted.init(), 0);
 
-    // Assert — surviving 64 entries remain readable with accurate oldest sequence and gap flag
+    // Assert — surviving 64 entries remain readable with accurate oldest sequence
     EXPECT_EQ(rebooted.getLogCount(), 64U);
-    EXPECT_EQ(rebooted.getOldestLogSequence(), 1U);
-    EXPECT_TRUE(rebooted.hasLogGaps());
+    EXPECT_EQ(oldestSequence(rebooted), 1U);
 
     LedgerLogEntry entry{};
     ASSERT_TRUE(rebooted.getLogEntry(0U, entry));
@@ -875,7 +887,7 @@ TEST(DeliveryLedgerTest, MissingMiddlePagePreservesSurvivingHistoryAndTransientR
     DeliveryLedger recovered(storage);
     ASSERT_EQ(recovered.init(), 0);
     EXPECT_EQ(recovered.getLogCount(), 64U);
-    EXPECT_EQ(recovered.getOldestLogSequence(), 1U);
+    EXPECT_EQ(oldestSequence(recovered), 1U);
 
     // Arrange — 48 events across lg00 (1..32) + lg01 (33..48), transient read error on newest page lg01 at init
     InMemoryStorage storage2;
@@ -905,7 +917,6 @@ TEST(DeliveryLedgerTest, MissingMiddlePagePreservesSurvivingHistoryAndTransientR
     DeliveryLedger afterReboot(storage2);
     ASSERT_EQ(afterReboot.init(), 0);
     EXPECT_EQ(afterReboot.getLogCount(), 49U);
-    EXPECT_FALSE(afterReboot.hasLogGaps());
     LedgerLogEntry last{};
     ASSERT_TRUE(afterReboot.getLogEntry(48U, last));
     EXPECT_EQ(last.sequence, 49U);
@@ -943,7 +954,7 @@ TEST(DeliveryLedgerTest, RebootReconciliationAcrossUtcMidnightRollsOverDay1Befor
         {
             LedgerLogEntry e{};
             ASSERT_TRUE(rebooted.getLogEntry(i, e));
-            if (e.type == LedgerEventType::DAILY_TOTAL && e.code == DailyTotalCode::BOLUS)
+            if (e.type == LedgerEventType::DAILY_TOTAL)
             {
                 dailyBolusTotals.push_back(e.units);
             }
@@ -978,9 +989,9 @@ TEST(DeliveryLedgerTest, RebootReconciliationAcrossUtcMidnightRollsOverDay1Befor
         {
             LedgerLogEntry e{};
             ASSERT_TRUE(rebooted.getLogEntry(i, e));
-            if (e.type == LedgerEventType::DAILY_TOTAL && e.code == DailyTotalCode::BASAL)
+            if (e.type == LedgerEventType::DAILY_TOTAL)
             {
-                dailyBasalTotals.push_back(e.units);
+                dailyBasalTotals.push_back(static_cast<float>(e.detail) / 1000.0f);
             }
         }
         ASSERT_EQ(dailyBasalTotals.size(), 2U);
@@ -1033,7 +1044,7 @@ TEST(DeliveryLedgerTest, dailyTotal_Should_StartAgainAtLocalMidnight)
     EXPECT_FLOAT_EQ(ledger.getDailyTotals().basalUnits, 0.0f);
     EXPECT_FLOAT_EQ(ledger.getDeliveredTotals().bolusUnits, 3.0f);
     EXPECT_FLOAT_EQ(ledger.getDeliveredTotals().basalUnits, 0.5f);
-    EXPECT_EQ(countDailyTotals(ledger), 2U);
+    EXPECT_EQ(countDailyTotals(ledger), 1U);
     for (size_t i = 0U; i < ledger.getLogCount(); ++i)
     {
         LedgerLogEntry entry{};
@@ -1054,17 +1065,17 @@ TEST(DeliveryLedgerTest, dailyTotal_Should_NotCloseADayTwice_When_TravellingWest
     ASSERT_EQ(ledger.setTimeZoneSetting(placeSetting("Europe/Amsterdam")), 0);
     deliver(ledger, DeliveryKind::BOLUS, 2.0f, AMSTERDAM_MIDNIGHT - ONE_HOUR);
     deliver(ledger, DeliveryKind::BOLUS, 1.0f, AMSTERDAM_MIDNIGHT + ONE_HOUR);
-    ASSERT_EQ(countDailyTotals(ledger), 2U);
+    ASSERT_EQ(countDailyTotals(ledger), 1U);
 
     // Act: 19:00 on the day before in New York
     ASSERT_EQ(ledger.setTimeZoneSetting(placeSetting("America/New_York")), 0);
     deliver(ledger, DeliveryKind::BOLUS, 0.5f, AMSTERDAM_MIDNIGHT + 2 * ONE_HOUR);
 
     // Assert: the running day goes on until the next midnight that was not there yet
-    EXPECT_EQ(countDailyTotals(ledger), 2U);
+    EXPECT_EQ(countDailyTotals(ledger), 1U);
     EXPECT_FLOAT_EQ(ledger.getDailyTotals().bolusUnits, 1.5f);
     ASSERT_EQ(ledger.checkDailyRollover(AMSTERDAM_MIDNIGHT + 30 * ONE_HOUR), 0);
-    EXPECT_EQ(countDailyTotals(ledger), 4U);
+    EXPECT_EQ(countDailyTotals(ledger), 2U);
     EXPECT_FLOAT_EQ(ledger.getDailyTotals().bolusUnits, 0.0f);
 }
 
@@ -1084,7 +1095,7 @@ TEST(DeliveryLedgerTest, dailyTotal_Should_RunOnToday_When_AWrongFutureDateIsCor
     ASSERT_EQ(ledger.checkDailyRollover(AMSTERDAM_MIDNIGHT + 24 * ONE_HOUR), 0);
 
     // Assert
-    EXPECT_EQ(countDailyTotals(ledger), 2U);
+    EXPECT_EQ(countDailyTotals(ledger), 1U);
     EXPECT_FLOAT_EQ(ledger.getDailyTotals().bolusUnits, 0.0f);
 }
 
@@ -1727,5 +1738,109 @@ TEST(DeliveryLedgerTest, damagedTherapyState_Should_NeverResume)
             EXPECT_TRUE(restarted.isTherapyStopped() || (!stopped && !isStateDamaged)) << "bit " << bit;
             EXPECT_FALSE(isStateDamaged && restarted.isTherapyStopSaved()) << "bit " << bit;
         }
+    }
+}
+
+namespace
+{
+    void appendBoluses(DeliveryLedger &ledger, uint16_t count)
+    {
+        for (uint16_t i = 0U; i < count; ++i)
+        {
+            ASSERT_EQ(ledger.appendLog(LedgerEventType::BOLUS_DELIVERED, 1.0f, i, 1700000000 + i), 0);
+        }
+    }
+
+    /// Read everything from `first` on, as a history export does.
+    std::vector<LedgerLogEntry> readLog(const DeliveryLedger &ledger, uint32_t first = 0U)
+    {
+        std::vector<LedgerLogEntry> all{};
+        std::array<LedgerLogEntry, 16> page{};
+        size_t count = 0U;
+        while (ledger.readLogPageBySequence(first, page.data(), page.size(), count) && count > 0U)
+        {
+            all.insert(all.end(), page.begin(), page.begin() + count);
+            const uint32_t next = all.back().sequence + 1U;
+            if (next <= first)
+            {
+                ADD_FAILURE() << "The log does not go on after " << first;
+                break;
+            }
+            first = next;
+        }
+        return all;
+    }
+} // namespace
+
+TEST(DeliveryLedgerTest, logComplete_Should_NeedEveryPage_And_RecoverWithoutAnAppend)
+{
+    // Arrange: three pages, the middle one cannot be read at boot
+    InMemoryStorage storage;
+    {
+        DeliveryLedger ledger(storage);
+        ASSERT_EQ(ledger.init(), 0);
+        appendBoluses(ledger, 65U);
+    }
+    storage.setFailReadKey("lg01");
+    DeliveryLedger ledger(storage);
+    ASSERT_EQ(ledger.init(), 0);
+
+    // Act + Assert
+    EXPECT_FALSE(ledger.ensureLogComplete());
+    storage.setFailReadKey("");
+    EXPECT_TRUE(ledger.ensureLogComplete());
+    EXPECT_EQ(readLog(ledger).size(), 65U);
+}
+
+TEST(DeliveryLedgerTest, logComplete_Should_SaveTheNewestEntry_So_ItsNumberIsNotUsedAgain)
+{
+    // Arrange
+    InMemoryStorage storage;
+    uint32_t unsaved = 0U;
+    {
+        DeliveryLedger ledger(storage);
+        ASSERT_EQ(ledger.init(), 0);
+        appendBoluses(ledger, 1U);
+        unsaved = ledger.getNextLogSequence();
+        storage.setFailAllWrites(true);
+        EXPECT_NE(ledger.appendLog(LedgerEventType::BOLUS_DELIVERED, 1.0f, 100U, 1700000100), 0);
+
+        // Act + Assert: not readable for a phone until it is saved
+        EXPECT_FALSE(ledger.ensureLogComplete());
+        storage.setFailAllWrites(false);
+        EXPECT_TRUE(ledger.ensureLogComplete());
+    }
+    DeliveryLedger ledger(storage);
+    ASSERT_EQ(ledger.init(), 0);
+    ASSERT_EQ(ledger.appendLog(LedgerEventType::BOLUS_DELIVERED, 2.0f, 101U, 1700000200), 0);
+    const auto entries = readLog(ledger, unsaved);
+    ASSERT_EQ(entries.size(), 2U);
+    EXPECT_EQ(entries[0].code, 100U);
+    EXPECT_EQ(entries[1].code, 101U);
+    EXPECT_EQ(entries[1].sequence, unsaved + 1U);
+}
+
+TEST(DeliveryLedgerTest, log_Should_NotStartANewPage_While_TheFullOneIsNotSaved)
+{
+    // Arrange: the last entry of the page is only in RAM
+    InMemoryStorage storage;
+    DeliveryLedger ledger(storage);
+    ASSERT_EQ(ledger.init(), 0);
+    appendBoluses(ledger, 31U);
+    storage.setFailAllWrites(true);
+    EXPECT_NE(ledger.appendLog(LedgerEventType::BOLUS_DELIVERED, 1.0f, 31U, 1700000100), 0);
+
+    // Act
+    EXPECT_NE(ledger.appendLog(LedgerEventType::BOLUS_DELIVERED, 1.0f, 99U, 1700000101), 0);
+    storage.setFailAllWrites(false);
+    EXPECT_EQ(ledger.appendLog(LedgerEventType::BOLUS_DELIVERED, 1.0f, 32U, 1700000102), 0);
+
+    // Assert
+    const auto entries = readLog(ledger);
+    ASSERT_EQ(entries.size(), 33U);
+    for (uint16_t i = 0U; i < entries.size(); ++i)
+    {
+        EXPECT_EQ(entries[i].code, i);
+        EXPECT_EQ(entries[i].sequence, i + 1U);
     }
 }

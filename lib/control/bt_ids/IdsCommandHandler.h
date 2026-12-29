@@ -39,6 +39,15 @@ public:
     static bool usesCommandData(const uint8_t *request, size_t length);
 
     /**
+     * @brief Check whether a command stops the therapy, which must also work while a history export runs.
+     *
+     * @param request Bytes written by the phone.
+     * @param length Number of bytes in @p request.
+     * @return True for Set Therapy Control State with Stop.
+     */
+    static bool isStop(const uint8_t *request, size_t length);
+
+    /**
      * @brief Start a command. The previous one must be finished or abandoned.
      *
      * @param request Bytes written by the phone.

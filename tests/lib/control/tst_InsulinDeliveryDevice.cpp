@@ -92,6 +92,10 @@ int bt_gatt_notify_cb(struct bt_conn *, struct bt_gatt_notify_params *params)
         sNotifySuccesses -= (sNotifyError == 0) ? 0 : 1;
         const auto *data = static_cast<const uint8_t *>(params->data);
         sNotified.push_back({data, data + params->len});
+        if (params->func != nullptr)
+        {
+            params->func(phone(), params->user_data);
+        }
         return 0;
     }
     return sNotifyError;
@@ -122,11 +126,13 @@ class TestDevice : public InsulinDeliveryDevice
 public:
     using InsulinDeliveryDevice::init;
     using InsulinDeliveryDevice::onAlarmSnoozed;
+    using InsulinDeliveryDevice::onHistoryPage;
     using InsulinDeliveryDevice::onIddAnnunciationStatusUpdated;
     using InsulinDeliveryDevice::onPhoneDisconnected;
     using InsulinDeliveryDevice::onRequestAnswer;
     using InsulinDeliveryDevice::onTherapySnapshot;
     using InsulinDeliveryDevice::onWriteCommandControlPoint;
+    using InsulinDeliveryDevice::onWriteIddRecordAccessControlPoint;
     using InsulinDeliveryDevice::onWriteIddStatusReaderControlPoint;
 };
 
@@ -560,4 +566,234 @@ TEST_F(InsulinDeliveryDeviceTest, basalProfile_Should_ReportAnError_When_PartOfI
         confirmAll();
     }
     sNotifySuccesses = 0;
+}
+
+namespace
+{
+    const std::vector<uint8_t> REPORT_ALL = {0x33, 0x33, 0x0F};
+    const std::vector<uint8_t> ABORT = {0x55, 0x0F};
+    const std::vector<uint8_t> STOP = {0x5A, 0x0F, 0x33};
+    const std::vector<uint8_t> REPORT_OK = {0x0F, 0x0F, 0x33, 0xF0};
+    const std::vector<uint8_t> REPORT_NOT_COMPLETED = {0x0F, 0x0F, 0x33, 0x08};
+    const std::vector<uint8_t> ABORT_OK = {0x0F, 0x0F, 0x55, 0xF0};
+    const std::vector<uint8_t> STOP_OK = {0x55, 0x0F, 0x5A, 0x0F, 0x0F};
+} // namespace
+
+class HistoryTest : public InsulinDeliveryDeviceTest
+{
+protected:
+    void SetUp() override
+    {
+        InsulinDeliveryDeviceTest::SetUp();
+        mDispatcher.subscribe<RequestHistoryPage>([this](const RequestHistoryPage &request) {
+            mPageRequests.push_back(request.firstSequence);
+            if (mAnswerPages)
+            {
+                mDevice.onHistoryPage(page(request.firstSequence));
+            }
+        });
+        mDispatcher.subscribe<StopTherapy>([this](const StopTherapy &stop) {
+            ++mStops;
+            mDevice.onRequestAnswer({stop.request, RequestKind::STOP_THERAPY, true});
+        });
+    }
+
+    void TearDown() override
+    {
+        sNotifyError = 0;
+        mDevice.onPhoneDisconnected(phone());
+        InsulinDeliveryDeviceTest::TearDown();
+    }
+
+    /// The pump has 20 entries that are one record each.
+    static HistoryPage page(uint32_t first)
+    {
+        HistoryPage page{first, true};
+        for (uint32_t i = first; i < 20U && page.count < page.entries.size(); ++i)
+        {
+            LedgerLogEntry &entry = page.entries[page.count++];
+            entry.sequence = i;
+            entry.timestamp = 1798968615;
+            entry.type = LedgerEventType::REFERENCE_TIME;
+        }
+        return page;
+    }
+
+    ssize_t access(const std::vector<uint8_t> &data)
+    {
+        return mDevice.onWriteIddRecordAccessControlPoint(phone(), nullptr, data.data(),
+                                                          static_cast<uint16_t>(data.size()), 0U, 0U);
+    }
+
+    static std::vector<std::vector<uint8_t>> responses()
+    {
+        std::vector<std::vector<uint8_t>> all{};
+        for (const Sent &sent : sSent)
+        {
+            if (sent.toOnePhone)
+            {
+                all.push_back(sent.data);
+            }
+        }
+        return all;
+    }
+
+    using Responses = std::vector<std::vector<uint8_t>>;
+    std::vector<uint32_t> mPageRequests;
+    bool mAnswerPages{true};
+    int mStops{0};
+};
+
+TEST_F(HistoryTest, export_Should_SendEveryRecordOnceBeforeTheResponse)
+{
+    // Act
+    EXPECT_EQ(access(REPORT_ALL), 3);
+    runWork();
+
+    // Assert
+    ASSERT_EQ(sNotified.size(), 20U);
+    for (size_t i = 0U; i < sNotified.size(); ++i)
+    {
+        EXPECT_EQ(sNotified[i][2], i * 4U);
+    }
+    EXPECT_EQ(mPageRequests, (std::vector<uint32_t>{0U, 16U, 20U}));
+    EXPECT_EQ(responses(), (Responses{REPORT_OK}));
+    confirmAll();
+    EXPECT_EQ(sConnRefs, 0);
+}
+
+TEST_F(HistoryTest, export_Should_GoOnWithoutLosingARecord_When_NoBufferIsFree)
+{
+    // Arrange
+    sNotifyError = -ENOMEM;
+    sNotifySuccesses = 6;
+
+    // Act
+    (void)access(REPORT_ALL);
+    runWork();
+    EXPECT_EQ(sNotified.size(), 6U);
+    sNotifyError = 0;
+    sNotifySuccesses = 0;
+    k_msleep(150);
+
+    // Assert
+    EXPECT_EQ(sNotified.size(), 20U);
+    EXPECT_EQ(responses(), (Responses{REPORT_OK}));
+}
+
+TEST_F(HistoryTest, export_Should_NotReportSuccess_When_ARecordIsLost)
+{
+    for (const int sentBefore : {0, 3, 5}) // 3: the record that should have continued the export
+    {
+        sSent.clear();
+        sNotifyError = -EINVAL;
+        sNotifySuccesses = sentBefore;
+        (void)access(REPORT_ALL);
+        runWork();
+        EXPECT_EQ(responses(), (Responses{REPORT_NOT_COMPLETED})) << sentBefore;
+        confirmAll();
+    }
+}
+
+TEST_F(HistoryTest, otherRequests_Should_BeRefused_While_AnExportRuns)
+{
+    // Arrange
+    mAnswerPages = false;
+    (void)access(REPORT_ALL);
+    runWork();
+
+    // Act + Assert
+    EXPECT_EQ(access(REPORT_ALL), BT_GATT_ERR(BT_ATT_ERR_PROCEDURE_IN_PROGRESS));
+    EXPECT_EQ(askStatusReader(), BT_GATT_ERR(BT_ATT_ERR_PROCEDURE_IN_PROGRESS));
+    EXPECT_EQ(command(CANCEL_TBR), BT_GATT_ERR(BT_ATT_ERR_PROCEDURE_IN_PROGRESS));
+    EXPECT_EQ(command(BOLUS), BT_GATT_ERR(BT_ATT_ERR_PROCEDURE_IN_PROGRESS));
+    EXPECT_TRUE(mBoluses.empty());
+}
+
+TEST_F(HistoryTest, abort_Should_EndTheExport_And_IgnoreItsLatePage)
+{
+    // Arrange
+    mAnswerPages = false;
+    (void)access(REPORT_ALL);
+    runWork();
+
+    // Act
+    EXPECT_EQ(access(ABORT), 2);
+    mDevice.onHistoryPage(page(0U));
+    runWork();
+
+    // Assert
+    EXPECT_TRUE(sNotified.empty());
+    EXPECT_EQ(responses(), (Responses{ABORT_OK}));
+    confirmAll();
+    EXPECT_EQ(sConnRefs, 0);
+    EXPECT_EQ(askStatusReader(), 4);
+}
+
+TEST_F(HistoryTest, stop_Should_WorkAtOnce_And_EndTheExport)
+{
+    // Arrange
+    mAnswerPages = false;
+    (void)access(REPORT_ALL);
+    runWork();
+
+    // Act
+    EXPECT_EQ(command(STOP), 3);
+
+    // Assert
+    EXPECT_EQ(mStops, 1);
+    runWork();
+    EXPECT_EQ(responses(), (Responses{REPORT_NOT_COMPLETED, STOP_OK}));
+    EXPECT_EQ(access(REPORT_ALL), BT_GATT_ERR(BT_ATT_ERR_PROCEDURE_IN_PROGRESS));
+    confirmAll();
+    EXPECT_EQ(sConnRefs, 0);
+    EXPECT_EQ(access(REPORT_ALL), 3);
+}
+
+TEST_F(HistoryTest, stop_Should_WorkAtOnce_When_TheExportIsWaitingForItsConfirmation)
+{
+    // Arrange
+    (void)access(REPORT_ALL);
+    runWork();
+    ASSERT_EQ(responses(), (Responses{REPORT_OK}));
+
+    // Act
+    EXPECT_EQ(command(STOP), 3);
+    runWork();
+
+    // Assert: the phone confirms the export first, which must not end the stop
+    EXPECT_EQ(mStops, 1);
+    EXPECT_EQ(responses(), (Responses{REPORT_OK, STOP_OK}));
+    std::vector<Sent> stop{sSent.back()};
+    sSent.pop_back();
+    confirmAll();
+    EXPECT_EQ(command(CANCEL_TBR), BT_GATT_ERR(BT_ATT_ERR_PROCEDURE_IN_PROGRESS));
+    sSent = stop;
+    confirmAll();
+    EXPECT_EQ(sConnRefs, 0);
+}
+
+TEST_F(HistoryTest, export_Should_BeForgotten_When_ThePhoneLeaves)
+{
+    // Arrange
+    mAnswerPages = false;
+    (void)access(REPORT_ALL);
+    runWork();
+
+    // Act
+    mDevice.onPhoneDisconnected(phone());
+    mDevice.onHistoryPage(page(0U));
+    runWork();
+
+    // Assert
+    EXPECT_TRUE(sNotified.empty());
+    EXPECT_TRUE(responses().empty());
+    EXPECT_EQ(sConnRefs, 0);
+}
+
+TEST_F(HistoryTest, badRequests_Should_BeRefusedAtOnce)
+{
+    EXPECT_EQ(access({0x33}), BT_GATT_ERR(BT_ATT_ERR_INVALID_ATTRIBUTE_LEN));
+    sSubscribed = false;
+    EXPECT_EQ(access(REPORT_ALL), BT_GATT_ERR(BT_ATT_ERR_CCC_IMPROPER_CONF));
 }

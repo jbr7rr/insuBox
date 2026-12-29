@@ -65,11 +65,12 @@
 ### `HmiService` & `IHmiDevice` (Class B — Implemented)
 - `HmiService`, `InsuBoxHmiDevice` (`ST7789`/LVGL + buttons + `Buzzer`), `VirtualHmiDevice`, hold-to-confirm bolus, cancellable bolus with partial delivered amount, priority alarms, recovery menu, `Q2` display backlight sleep, and `native_sim` virtual framebuffer regression tests are **Implemented**.
 
-### `ControlService` & `BLEComm` (Class B/C — Implemented; IDS History Data Planned, Phase 3)
+### `ControlService` & `BLEComm` (Class B/C — Implemented; IDAS and Settings Planned, Phase 3)
 - `BLEComm` and `ControlService` are **Implemented** with `CONFIG_BT_SMP_ENFORCE_MITM=y`.
 - Phone pairing window, single bonded phone and bonded-only advertising are **Implemented** (see [Phone Access](ble_interface_spec.md#phone-access)).
-- Bluetooth SIG **IDS** status and commands (bolus, temp basal, basal profile, stop/resume, alarms), **CTS**, **DIS** and **BAS** are **Implemented**.
-- IDS RACP/History Data, custom **IDAS**, and **InsuBox Settings** services are **Planned — Phase 3** (see [BLE Interface Spec](ble_interface_spec.md)).
+- Bluetooth SIG **IDS** status and commands (bolus, temp basal, basal profile, stop/resume, alarms) and history export, **CTS**, **DIS** and **BAS** are **Implemented**.
+- The history export reads `DeliveryLedger` through `PumpService`, up to 16 entries at a time (`RequestHistoryPage`, `HistoryPage`). Commands, basal and alarms run in between. `IdsHistoryCodec` turns the entries into IDS records; the pump stores nothing extra for it.
+- Custom **IDAS** and **InsuBox Settings** services are **Planned — Phase 3** (see [BLE Interface Spec](ble_interface_spec.md)).
 
 ### `CgmService` & `AidService` (Class B — Planned, Phase 4)
 - **`CgmService`:** Direct on-pump BLE Central connection to **Dexcom G7** (no G6 support) behind `ICgmDevice`, paired with `VirtualCgmDevice` for `native_sim` fault-injection tests.

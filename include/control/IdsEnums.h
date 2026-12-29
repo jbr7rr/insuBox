@@ -137,6 +137,64 @@ enum class BolusActivationType : uint8_t
     COMMANDED = 0x5A ///< Without user interaction, by an automated system
 };
 
+enum class RecordAccessOpCode : uint8_t
+{
+    RESPONSE_CODE = 0x0F,
+    REPORT_RECORDS = 0x33,
+    ABORT = 0x55,
+    REPORT_NUMBER_OF_RECORDS = 0x5A,
+    NUMBER_OF_RECORDS_RESPONSE = 0x66
+};
+
+enum class RecordAccessOperator : uint8_t
+{
+    NONE = 0x0F,
+    ALL_RECORDS = 0x33,
+    GREATER_OR_EQUAL = 0x55
+};
+
+enum class RecordAccessResponse : uint8_t
+{
+    OP_CODE_NOT_SUPPORTED = 0x02,
+    INVALID_OPERATOR = 0x03,
+    OPERATOR_NOT_SUPPORTED = 0x04,
+    INVALID_OPERAND = 0x05,
+    NO_RECORDS_FOUND = 0x06,
+    PROCEDURE_NOT_COMPLETED = 0x08,
+    OPERAND_NOT_SUPPORTED = 0x09,
+    SUCCESS = 0xF0
+};
+
+enum class HistoryEventType : uint16_t
+{
+    REFERENCE_TIME = 0x000F,
+    BOLUS_PROGRAMMED_1 = 0x005A,
+    BOLUS_PROGRAMMED_2 = 0x0066,
+    BOLUS_DELIVERED_1 = 0x0069,
+    BOLUS_DELIVERED_2 = 0x0096,
+    BASAL_RATE_CHANGED = 0x0099,
+    TBR_STARTED = 0x00A5,
+    TBR_ENDED = 0x00AA,
+    TBR_CHANGED = 0x00C3,
+    TOTAL_DAILY_INSULIN = 0x00FF,
+    THERAPY_CONTROL_STATE_CHANGED = 0x0303
+};
+
+enum class RecordingReason : uint8_t
+{
+    SET_DATE_TIME = 0x33,
+    PERIODIC = 0x3C,
+    DATE_TIME_LOSS = 0x55
+};
+
+/// Why a bolus or a temp basal ended.
+enum class DeliveryEndReason : uint8_t
+{
+    COMPLETED = 0x33,
+    CANCELED = 0x3C,
+    ERROR_ABORT = 0x55
+};
+
 enum class StatusChangedFlags : uint8_t
 {
     THERAPY_CONTROL_STATE_CHANGED = BIT(0),

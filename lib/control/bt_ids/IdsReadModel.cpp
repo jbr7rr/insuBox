@@ -124,6 +124,7 @@ template <typename Update> uint8_t IdsReadModel::apply(Update update)
     const InsulinTotals oldToday = mAnnunciations.pump.today;
     const InsulinTotals oldDelivered = mAnnunciations.pump.delivered;
     const uint16_t oldBolusId = mAnnunciations.pump.activeBolusId;
+    const uint32_t oldHistory = mAnnunciations.pump.nextHistorySequence;
     const bool oldTodayValid = mAnnunciations.pump.todayValid;
     const bool oldDeliveredValid = mAnnunciations.pump.deliveredValid;
 
@@ -148,6 +149,7 @@ template <typename Update> uint8_t IdsReadModel::apply(Update update)
           StatusChangedFlags::TOTAL_DAILY_INSULIN_CHANGED);
     setIf(!isSameBasal(basal(), oldBasal), StatusChangedFlags::ACTIVE_BASAL_RATE_CHANGED);
     setIf(mAnnunciations.pump.activeBolusId != oldBolusId, StatusChangedFlags::ACTIVE_BOLUS_CHANGED);
+    setIf(mAnnunciations.pump.nextHistorySequence != oldHistory, StatusChangedFlags::HISTORY_EVENT_RECORDED);
 
     // Tell the phone about every change, also when its flag was still set from the previous one.
     mStatusChangedFlags |= flags;
