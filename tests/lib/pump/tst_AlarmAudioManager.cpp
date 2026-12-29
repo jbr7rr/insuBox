@@ -189,8 +189,11 @@ TEST(AlarmAudioManagerTest, acknowledge_Should_SilenceASnoozedWarningForGood)
 {
     AlarmAudioManager mgr;
     (void)mgr.onAlarmRaised(AnnunciationType::RESERVOIR_LOW, 0);
+    EXPECT_TRUE(mgr.needsPeriodicTick());
     (void)mgr.onAlarmSnoozed(AnnunciationType::RESERVOIR_LOW, 10);
+    EXPECT_TRUE(mgr.needsPeriodicTick());
     (void)mgr.onAlarmAcknowledged(AnnunciationType::RESERVOIR_LOW, 20);
+    EXPECT_FALSE(mgr.needsPeriodicTick());
     EXPECT_EQ(mgr.tick(1000).playTone, AudioTone::NONE);
     (void)mgr.onAlarmSnoozed(AnnunciationType::RESERVOIR_LOW, 1001);
     EXPECT_EQ(mgr.tick(2000).playTone, AudioTone::NONE);

@@ -123,6 +123,13 @@ public:
     }
 
     /**
+     * @brief Check whether any tracked alarm requires periodic `tick()` wakeups (sounding or snoozed).
+     *
+     * @return True if at least one alarm is unacknowledged or has a pending snooze deadline.
+     */
+    bool needsPeriodicTick() const;
+
+    /**
      * @brief Check whether a specific annunciation is currently tracked by the audio manager.
      *
      * @param type Annunciation type to check.

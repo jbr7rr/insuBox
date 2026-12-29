@@ -87,18 +87,6 @@ void SafetySupervisor::setUsbConnected(bool connected)
     mUsbConnected = connected;
 }
 
-void SafetySupervisor::setFaultLockout(bool faulted)
-{
-    if (faulted)
-    {
-        latchFault(FaultLockoutFlags::STORAGE);
-    }
-    else
-    {
-        clearFault(FaultLockoutFlags::STORAGE);
-    }
-}
-
 void SafetySupervisor::latchFault(uint8_t faultFlags)
 {
     if (faultFlags == FaultLockoutFlags::NONE)

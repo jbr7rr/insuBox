@@ -389,6 +389,18 @@ bool Motor::quantizesToZeroSteps(float units) const
     return steps == 0;
 }
 
+float Motor::floorAlignedUnits(float units) const
+{
+    if (!std::isfinite(units) || units <= 0.0f)
+    {
+        return 0.0f;
+    }
+    const int64_t alignment = std::max<int64_t>(1, mDriver.stepAlignment());
+    const int64_t rawSteps = static_cast<int64_t>(std::floor(static_cast<double>(units) * STEPS_PER_UNIT));
+    const int64_t alignedSteps = (rawSteps / alignment) * alignment;
+    return static_cast<float>(static_cast<double>(alignedSteps) / STEPS_PER_UNIT);
+}
+
 int Motor::startMove(int64_t steps, bool absolute, uint8_t speed, uint8_t powerPct)
 {
     if (speed == 0U || speed > MAX_SPEED || powerPct == 0U || powerPct > MAX_POWER_PCT)

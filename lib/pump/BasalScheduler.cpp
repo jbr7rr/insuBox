@@ -113,6 +113,38 @@ void BasalScheduler::refundUnits(float units, float maxCarryoverUnits)
     mAccumulatedUnits = std::min(mAccumulatedUnits + units, maxCarryoverUnits);
 }
 
+float BasalScheduler::clearAccumulatedUnits()
+{
+    const float discarded = std::max(0.0f, mAccumulatedUnits);
+    mAccumulatedUnits = 0.0f;
+    return discarded;
+}
+
+void BasalScheduler::clampAccumulatedUnits(float maxCarryoverUnits)
+{
+    if (!std::isfinite(maxCarryoverUnits) || maxCarryoverUnits <= 0.0f)
+    {
+        return;
+    }
+    if (mAccumulatedUnits > maxCarryoverUnits)
+    {
+        mAccumulatedUnits = maxCarryoverUnits;
+    }
+}
+
+void BasalScheduler::applyQuantizationResidual(float residualUnits, float maxCarryoverUnits)
+{
+    if (!std::isfinite(residualUnits) || !std::isfinite(maxCarryoverUnits) || maxCarryoverUnits <= 0.0f)
+    {
+        return;
+    }
+    if (std::fabs(residualUnits) > mMinStepUnits)
+    {
+        return;
+    }
+    mAccumulatedUnits = std::clamp(mAccumulatedUnits + residualUnits, -mMinStepUnits, maxCarryoverUnits);
+}
+
 uint16_t BasalScheduler::minuteOfDayFromTimestamp(time_t timestamp) const
 {
     if (timestamp <= 0)
@@ -255,7 +287,8 @@ bool BasalScheduler::changeTimeZone(const TimeZone &zone, time_t now, float maxB
     return accrued;
 }
 
-BasalTickResult BasalScheduler::tick(time_t now, float maxBasalRateUph, int64_t maxElapsedSec)
+BasalTickResult BasalScheduler::tick(time_t now, float maxBasalRateUph, int64_t maxElapsedSec,
+                                     float maxSingleDeliveryUnits)
 {
     BasalTickResult result{};
     if (now <= 0 || !std::isfinite(maxBasalRateUph) || maxBasalRateUph < 0.0f)
@@ -298,10 +331,18 @@ BasalTickResult BasalScheduler::tick(time_t now, float maxBasalRateUph, int64_t 
 
     if ((mAccumulatedUnits + 1e-6f) >= mMinStepUnits)
     {
-        const float steps = std::floor((mAccumulatedUnits + 1e-6f) / mMinStepUnits);
-        const float deliver = steps * mMinStepUnits;
-        mAccumulatedUnits = std::max(0.0f, mAccumulatedUnits - deliver);
-        result.unitsToDeliver = deliver;
+        float steps = std::floor((mAccumulatedUnits + 1e-6f) / mMinStepUnits);
+        if (std::isfinite(maxSingleDeliveryUnits) && maxSingleDeliveryUnits > 0.0f)
+        {
+            const float maxSteps = std::floor((maxSingleDeliveryUnits + 1e-6f) / mMinStepUnits);
+            steps = std::min(steps, maxSteps);
+        }
+        if (steps > 0.0f)
+        {
+            const float deliver = steps * mMinStepUnits;
+            mAccumulatedUnits = std::max(0.0f, mAccumulatedUnits - deliver);
+            result.unitsToDeliver = deliver;
+        }
     }
 
     return result;

@@ -167,6 +167,11 @@ void InsuBoxDevice::onBolusRequest(float amount, time_t timestamp, uint32_t deli
     if (!mPosSensor.isCalibrated())
     {
         LOG_ERR("Position sensor not calibrated; blocking bolus request");
+        BolusProgressUpdate aborted{};
+        aborted.requestedAmount = amount;
+        aborted.requestedTimestamp = timestamp;
+        aborted.completed = true;
+        mPumpDeviceCallback.bolusProgressUpdate(aborted);
         sendPumpStatusUpdate(OperationalState::STANDBY, false, false);
         return;
     }
@@ -181,13 +186,12 @@ void InsuBoxDevice::onBolusRequest(float amount, time_t timestamp, uint32_t deli
     if (!acquired)
     {
         LOG_ERR("Cannot handle bolus request, device is busy");
+        BolusProgressUpdate aborted{};
+        aborted.requestedAmount = amount;
+        aborted.requestedTimestamp = timestamp;
+        aborted.completed = true;
+        mPumpDeviceCallback.bolusProgressUpdate(aborted);
         return;
-    }
-    auto totalDelivered = mMotor.getPosition();
-    if (totalDelivered.has_value() && totalDelivered.value() + amount > CONFIG_IB_PUMP_RESERVOIR_VOLUME)
-    {
-        amount = CONFIG_IB_PUMP_RESERVOIR_VOLUME - totalDelivered.value();
-        LOG_WRN("Requested bolus exceeds reservoir volume, adjusting to %.2f units", static_cast<double>(amount));
     }
 
     mBolusTask.requestedBolus = amount;
@@ -444,11 +448,11 @@ void InsuBoxDevice::bolusTask()
         LOG_ERR("Motor position %.2f does not match sensor position %.2f, cannot deliver bolus",
                 static_cast<double>(currentMotorposition.value_or(-99.0f)),
                 static_cast<double>(currentSensorPosition.value_or(-95.0f)));
-        // TODO: Error here
         mState = State::IDLE;
         mBolusTask.completed = true;
         sendBolusProgressUpdate();
-        sendPumpStatusUpdate(OperationalState::READY);
+        mPumpDeviceCallback.hardwareFaultDetected(AnnunciationType::MECHANICAL_ISSUE);
+        sendPumpStatusUpdate(OperationalState::STANDBY);
         return;
     }
 
@@ -497,7 +501,23 @@ void InsuBoxDevice::bolusTask()
         }
     }
 
+    const float maxTravelUnits =
+        mMotor.floorAlignedUnits(static_cast<float>(CONFIG_IB_PUMP_RESERVOIR_VOLUME) - currentMotorposition.value());
     float bolusToDeliver = (remainingBolus > BOLUS_DELIVERY_STEP) ? BOLUS_DELIVERY_STEP : remainingBolus;
+    if (bolusToDeliver > maxTravelUnits)
+    {
+        bolusToDeliver = maxTravelUnits;
+    }
+    if (bolusToDeliver <= 0.0f || mMotor.quantizesToZeroSteps(bolusToDeliver))
+    {
+        LOG_WRN("Motor reached reservoir travel limit (pos=%.2f / %d U); stopping bolus",
+                static_cast<double>(currentMotorposition.value()), CONFIG_IB_PUMP_RESERVOIR_VOLUME);
+        mState = State::IDLE;
+        mBolusTask.completed = true;
+        sendBolusProgressUpdate();
+        sendPumpStatusUpdate(OperationalState::STANDBY);
+        return;
+    }
     int err = mMotor.deliver(bolusToDeliver, BOLUS_SPEED, BOLUS_POWER);
     if (err)
     {
@@ -1239,7 +1259,7 @@ int InsuBoxDevice::loadEndPlayCb(const char *key, size_t len, settings_read_cb r
     }
     if (std::strcmp(key, SETTINGS_ENDPLAY_KEY) != 0)
     {
-        return -ENOENT;
+        return 0;
     }
     if (len != sizeof(mRemainingEndPlayUnits))
     {

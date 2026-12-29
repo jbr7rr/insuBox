@@ -261,9 +261,6 @@ void PumpService::dispatchCommand(const ServiceCommand &cmd)
     case CommandType::CLEAR_HARDWARE_FAULT:
         handleClearPersistedFault(FaultLockoutFlags::HARDWARE, AnnunciationType::MECHANICAL_ISSUE);
         break;
-    case CommandType::PUMP_FAULT:
-        handlePumpFault(cmd.payload.pumpFault);
-        break;
     case CommandType::SET_TIME_ZONE:
     case CommandType::PHONE_TIME_ZONE_REPORT:
     case CommandType::REFUSE_PHONE_TIME_ZONE:
@@ -394,10 +391,7 @@ void PumpService::subscribeEvents()
         enqueueCommand(CommandType::CLEAR_HARDWARE_FAULT);
     }) && ok;
     ok = mDispatcher.subscribe<PumpFaultEvent>([this](const PumpFaultEvent &fault) {
-        ServiceCommand cmd{};
-        cmd.type = CommandType::PUMP_FAULT;
-        cmd.payload.pumpFault = fault;
-        enqueueCommand(cmd);
+        hardwareFaultDetected(fault.fault);
     }) && ok;
     ok = mDispatcher.subscribe<PumpAnnunciationStatus>([this](const PumpAnnunciationStatus &status) {
         handleAnnunciationAudio(status);
@@ -699,6 +693,11 @@ void PumpService::logTbrEndedLocked(bool canceled, time_t now)
 bool PumpService::beginDeliveryLocked(DeliveryKind kind, float units, time_t now, const StartConditions &conditions,
                                       bool &canceledBeforeStart, SafetyDecision &decision)
 {
+    if (mClock.uptimeSeconds() > conditions.latestUptimeSec)
+    {
+        decision = SafetyDecision{false, SafetyRejectReason::REQUEST_TOO_OLD, AnnunciationType::BOLUS_CANCELED};
+        return false;
+    }
     const float startReservoir = mSafetySupervisor.getReservoirLevelUnits();
     const int ledgerRc = mLedger.beginDelivery(kind, units, startReservoir, now, conditions.activationType);
     if (ledgerRc != 0)
@@ -733,6 +732,7 @@ bool PumpService::beginDeliveryLocked(DeliveryKind kind, float units, time_t now
         mLastBolusId = DeliveryLedger::bolusId(mLedger.getInFlightDelivery().deliveryId);
     }
     mSafetySupervisor.setActiveMode(mode);
+    mInFlightStartStopGeneration = conditions.stopGeneration;
     mActiveBolusId.store((kind == DeliveryKind::BOLUS) ? mLedger.getInFlightDelivery().deliveryId : 0U,
                          std::memory_order_release);
     mDeliveryOrPrimeActive.store(true, std::memory_order_release);
@@ -796,7 +796,6 @@ void PumpService::emitAnnunciation(AnnunciationType type, bool cancel)
 void PumpService::handleAnnunciationAudio(const PumpAnnunciationStatus &status)
 {
     AlarmAudioAction action{};
-    bool keepTicker = false;
     bool listChanged = false;
     {
         utils::lock_guard lock(mMutex);
@@ -835,9 +834,8 @@ void PumpService::handleAnnunciationAudio(const PumpAnnunciationStatus &status)
         {
             clearSnoozeForLocked(status.annunciation);
         }
-        keepTicker = mAlarmAudio.hasAnyTrackedAlarm() || hasAnyActiveSnoozeLocked();
     }
-    executeAudioAction(action, keepTicker);
+    executeAudioAction(action);
     if (listChanged)
     {
         publishTherapySnapshot();
@@ -981,7 +979,7 @@ bool PumpService::hasAnySystemIssueCauseLocked() const
            mReconcileSystemIssueActive || mTherapyStopUnsaved;
 }
 
-void PumpService::executeAudioAction(const AlarmAudioAction &action, bool keepAudioTickerRunning)
+void PumpService::executeAudioAction(const AlarmAudioAction &action)
 {
     if (action.stopTone)
     {
@@ -992,6 +990,8 @@ void PumpService::executeAudioAction(const AlarmAudioAction &action, bool keepAu
         mPumpDevice.playAudioTone(action.playTone);
     }
 
+    utils::lock_guard lock(mMutex);
+    const bool keepAudioTickerRunning = mAlarmAudio.needsPeriodicTick() || hasAnyActiveSnoozeLocked();
     if (keepAudioTickerRunning)
     {
         (void)k_work_schedule_for_queue(&mWorkQueue, &mAudioWork.work, K_SECONDS(AUDIO_TICK_INTERVAL_SEC));
@@ -1286,8 +1286,9 @@ BasalTickResult PumpService::tickSchedulerLocked(time_t now)
     }
     else
     {
-        result = mBasalScheduler.tick(now, mSafetySupervisor.getLimits().maxBasalRateUph,
-                                      elapsedSinceBasalLocked(nowUptime));
+        const SafetyLimits &limits = mSafetySupervisor.getLimits();
+        result = mBasalScheduler.tick(now, limits.maxBasalRateUph, elapsedSinceBasalLocked(nowUptime),
+                                      limits.maxSingleBolusUnits);
     }
     if (now > 0)
     {
@@ -1550,7 +1551,8 @@ void PumpService::handleSafetyLimitsUpdate(const SafetyLimitsUpdate &update)
     {
         utils::lock_guard lock(mMutex);
         const PumpActiveMode activeMode = mSafetySupervisor.getActiveMode();
-        if (activeMode != PumpActiveMode::IDLE && activeMode != PumpActiveMode::FAULT_LOCKOUT)
+        if (activeMode != PumpActiveMode::IDLE && activeMode != PumpActiveMode::FAULT_LOCKOUT &&
+            activeMode != PumpActiveMode::DELIVERING_BASAL)
         {
             decision = SafetyDecision{false, SafetyRejectReason::PUMP_BUSY, std::nullopt};
         }
@@ -1985,7 +1987,6 @@ void PumpService::handleAlarmAcknowledge(const AlarmAcknowledge &ack, bool hasEx
                                          uint16_t expectedSequence)
 {
     AlarmAudioAction action{};
-    bool keepTicker = false;
     bool listChanged = false;
     {
         utils::lock_guard lock(mMutex);
@@ -2025,9 +2026,8 @@ void PumpService::handleAlarmAcknowledge(const AlarmAcknowledge &ack, bool hasEx
                           ? mActiveAnnunciations.updateAnnunciation(ack.annunciation, true)
                           : mActiveAnnunciations.acknowledgeAnnunciation(ack.annunciation, allowClearSystemIssue);
         clearSnoozeForLocked(ack.annunciation);
-        keepTicker = mAlarmAudio.hasAnyTrackedAlarm() || hasAnyActiveSnoozeLocked();
     }
-    executeAudioAction(action, keepTicker);
+    executeAudioAction(action);
     if (listChanged)
     {
         publishTherapySnapshot();
@@ -2037,7 +2037,6 @@ void PumpService::handleAlarmAcknowledge(const AlarmAcknowledge &ack, bool hasEx
 void PumpService::handleAlarmSnooze(const AlarmSnooze &snooze, bool hasExpectedSequence, uint16_t expectedSequence)
 {
     AlarmAudioAction action{};
-    bool keepTicker = false;
     bool snoozeChanged = false;
     {
         utils::lock_guard lock(mMutex);
@@ -2049,9 +2048,8 @@ void PumpService::handleAlarmSnooze(const AlarmSnooze &snooze, bool hasExpectedS
         const int64_t nowUptime = mClock.uptimeSeconds();
         action = mAlarmAudio.onAlarmSnoozed(snooze.annunciation, nowUptime);
         snoozeChanged = snoozeAnnunciationLocked(snooze.annunciation, nowUptime);
-        keepTicker = mAlarmAudio.hasAnyTrackedAlarm() || hasAnyActiveSnoozeLocked();
     }
-    executeAudioAction(action, keepTicker);
+    executeAudioAction(action);
     if (snoozeChanged)
     {
         publishTherapySnapshot();
@@ -2110,52 +2108,6 @@ void PumpService::handleClearPersistedFault(uint8_t faultFlag, AnnunciationType 
     {
         emitAnnunciation(annunciation, true);
     }
-    publishTherapySnapshot();
-}
-
-void PumpService::handlePumpFault(const PumpFaultEvent &faultEvent)
-{
-    uint8_t flag = FaultLockoutFlags::NONE;
-    switch (faultEvent.fault)
-    {
-    case AnnunciationType::OCCLUSION_DETECTED:
-        flag = FaultLockoutFlags::OCCLUSION;
-        break;
-    case AnnunciationType::MECHANICAL_ISSUE:
-        flag = FaultLockoutFlags::HARDWARE;
-        break;
-    case AnnunciationType::RESERVOIR_EMPTY:
-        flag = FaultLockoutFlags::RESERVOIR_EMPTY;
-        break;
-    default:
-        LOG_WRN("Ignoring non-lockout fault event: 0x%04x", static_cast<unsigned>(faultEvent.fault));
-        return;
-    }
-
-    mStopGeneration.fetch_add(1U, std::memory_order_acq_rel);
-    mPumpDevice.onStopBolusRequest();
-
-    {
-        utils::lock_guard lock(mMutex);
-        mSafetySupervisor.latchFault(flag);
-        if (flag == FaultLockoutFlags::RESERVOIR_EMPTY)
-        {
-            mRetractedSinceEmpty = false;
-        }
-        const uint8_t persistedMask =
-            static_cast<uint8_t>(mSafetySupervisor.getFaultLockoutMask() & FaultLockoutFlags::PERSISTED_MASK);
-        const int rc = mLedger.saveLatchedFaults(persistedMask);
-        if (rc != 0)
-        {
-            LOG_ERR("Failed persisting fault lockout (flag=0x%02x, rc=%d)", static_cast<unsigned>(flag), rc);
-            mSafetySupervisor.latchFault(FaultLockoutFlags::STORAGE);
-        }
-        const time_t now = mClock.now();
-        (void)mLedger.appendLog(LedgerEventType::FAULT, 0.0f, static_cast<uint16_t>(faultEvent.fault),
-                                (now > 0) ? now : 0);
-    }
-
-    emitAnnunciation(faultEvent.fault, false);
     publishTherapySnapshot();
 }
 
@@ -2261,16 +2213,14 @@ void PumpService::handlePendingHardwareFaults()
 void PumpService::tickAudio()
 {
     AlarmAudioAction action{};
-    bool keepTicker = false;
     bool snoozeExpired = false;
     {
         utils::lock_guard lock(mMutex);
         const int64_t nowUptime = mClock.uptimeSeconds();
         action = mAlarmAudio.tick(nowUptime);
         snoozeExpired = expireAnnunciationSnoozesLocked(nowUptime);
-        keepTicker = mAlarmAudio.hasAnyTrackedAlarm() || hasAnyActiveSnoozeLocked();
     }
-    executeAudioAction(action, keepTicker);
+    executeAudioAction(action);
     if (snoozeExpired)
     {
         publishTherapySnapshot();
@@ -2377,32 +2327,36 @@ void PumpService::tickBasal()
         if (tickResult.unitsToDeliver > 0.0f)
         {
             bool canceledBeforeStart = (mStopGeneration.load(std::memory_order_acquire) != stopGeneration);
+            const float carryoverCap =
+                std::min(BasalScheduler::MAX_BUSY_CARRYOVER_UNITS, mSafetySupervisor.getLimits().maxSingleBolusUnits);
             if (!canceledBeforeStart)
             {
                 decision = mSafetySupervisor.evaluateBasalMicroBolus(tickResult.unitsToDeliver, now);
-                if (!decision.allowed)
-                {
-                    if (decision.reason == SafetyRejectReason::PUMP_BUSY)
-                    {
-                        mBasalScheduler.refundUnits(tickResult.unitsToDeliver);
-                    }
-                    else
-                    {
-                        (void)mLedger.appendLog(LedgerEventType::BASAL_MISSED, tickResult.unitsToDeliver,
-                                                static_cast<uint16_t>(decision.reason), now);
-                    }
-                }
-                else
+                if (decision.allowed)
                 {
                     shouldDeliver = beginDeliveryLocked(DeliveryKind::BASAL, tickResult.unitsToDeliver, now,
                                                         StartConditions{stopGeneration}, canceledBeforeStart, decision);
                     deliveryId = mLedger.getInFlightDelivery().deliveryId;
                 }
             }
-            if (canceledBeforeStart)
+            if (shouldDeliver)
             {
-                mBasalScheduler.refundUnits(tickResult.unitsToDeliver);
+                mBasalScheduler.clampAccumulatedUnits(carryoverCap);
+            }
+            else if (canceledBeforeStart)
+            {
+                mBasalScheduler.refundUnits(tickResult.unitsToDeliver, carryoverCap);
                 decision = SafetyDecision{false, SafetyRejectReason::PUMP_BUSY, std::nullopt};
+            }
+            else if (decision.reason == SafetyRejectReason::PUMP_BUSY)
+            {
+                mBasalScheduler.refundUnits(tickResult.unitsToDeliver, carryoverCap);
+            }
+            else
+            {
+                const float totalMissed = tickResult.unitsToDeliver + mBasalScheduler.clearAccumulatedUnits();
+                (void)mLedger.appendLog(LedgerEventType::BASAL_MISSED, totalMissed,
+                                        static_cast<uint16_t>(decision.reason), now);
             }
         }
     }
@@ -2651,6 +2605,16 @@ void PumpService::bolusProgressUpdate(const BolusProgressUpdate &update)
                 const bool aborted = (update.deliveredAmount + 1e-4f) < update.requestedAmount;
                 const bool byFault = aborted && mSafetySupervisor.isFaulted();
                 (void)mLedger.commitDelivery(update.deliveredAmount, remainingReservoir, aborted, effectiveTs, byFault);
+                if (enriched.kind == DeliveryKind::BASAL && update.deliveredAmount > 0.0f &&
+                    mStopGeneration.load(std::memory_order_acquire) == mInFlightStartStopGeneration &&
+                    !mSafetySupervisor.isFaulted() && !mSafetySupervisor.isTherapyStopped() &&
+                    !mSafetySupervisor.isUsbConnected())
+                {
+                    const float carryoverCap = std::min(BasalScheduler::MAX_BUSY_CARRYOVER_UNITS,
+                                                        mSafetySupervisor.getLimits().maxSingleBolusUnits);
+                    mBasalScheduler.applyQuantizationResidual(update.requestedAmount - update.deliveredAmount,
+                                                              carryoverCap);
+                }
                 mSafetySupervisor.setActiveMode(PumpActiveMode::IDLE);
                 mDeliveryOrPrimeActive.store(false, std::memory_order_release);
             }

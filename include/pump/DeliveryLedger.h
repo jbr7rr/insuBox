@@ -43,7 +43,6 @@ struct PlungerState
     bool reservoirKnown{false};
     bool primed{false};
     bool reservoirAttached{false};
-    uint8_t motorPhase{0U}; // 2-bit DRV8426E electrical phase (0..3)
 };
 
 struct ReconciliationResult
@@ -64,7 +63,6 @@ public:
     static constexpr size_t LOG_PAGE_ENTRIES = 32U;
     static constexpr size_t LOG_PAGE_COUNT = 33U; // 32 full pages + 1 active page guarantees >= 1024 retained events
     static constexpr size_t MAX_LOG_ENTRIES = 1024U;
-    static constexpr uint8_t MAX_MOTOR_PHASE = 3U;
 
     /**
      * @brief Construct a DeliveryLedger backed by the given `IStorage` implementation.
@@ -278,7 +276,7 @@ public:
      */
     time_t getNewestDeliveryTimestamp() const;
 
-    // --- Safety limits, basal profile, plunger state, calibration LUT ---
+    // --- Safety limits, basal profile, plunger state ---
 
     /**
      * @brief Persist updated therapy safety limits to non-volatile storage.
@@ -351,25 +349,6 @@ public:
     {
         return mLatchedFaultMask;
     }
-
-    /**
-     * @brief Persist a Hall sensor calibration lookup table blob.
-     *
-     * @param data Pointer to serialized calibration bytes.
-     * @param len Length of calibration data in bytes.
-     * @return 0 on success, or a negative `errno` on invalid arguments or storage failure.
-     */
-    int saveCalibrationLut(const void *data, size_t len);
-
-    /**
-     * @brief Load a previously persisted Hall sensor calibration lookup table blob.
-     *
-     * @param data Destination buffer for calibration bytes.
-     * @param maxLen Capacity of @p data in bytes.
-     * @param actualLen Output parameter receiving the number of bytes loaded.
-     * @return 0 on success, `-ENOENT` if absent, or another negative `errno` on error.
-     */
-    int loadCalibrationLut(void *data, size_t maxLen, size_t &actualLen);
 
     // --- Append-only delivery/alarm/fault ring log ---
 

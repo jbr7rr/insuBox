@@ -121,6 +121,14 @@ public:
     bool quantizesToZeroSteps(float units) const;
 
     /**
+     * @brief Floor a positive volume to the largest driver-aligned motor step count not exceeding @p units.
+     *
+     * @param units Upper bound in Units.
+     * @return Floored volume in Units (`<= units`, or 0.0f if @p units <= 0 or non-finite).
+     */
+    float floorAlignedUnits(float units) const;
+
+    /**
      * @brief ISR entry point invoked by the step timer on each scheduled step tick.
      */
     void onStepTimerTick();

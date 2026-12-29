@@ -3142,6 +3142,184 @@ TEST_F(TherapyRequestTest, staleQueuedAcknowledge_Should_NotSilenceReRaisedAlarm
     EXPECT_FALSE(mSnapshot.annunciations.isAnnunciationAcknowledged(AnnunciationType::BATTERY_EMPTY));
 }
 
+TEST_F(TherapyRequestTest, safetyLimitsUpdate_Should_BeAllowedDuringBasalMicroBolus)
+{
+    // Arrange — start a basal micro-bolus without completing it yet (stays in DELIVERING_BASAL)
+    mService.tickBasal(); // Anchor scheduler
+    EXPECT_CALL(mMockDevice, onBolusRequest(_, _, _)).Times(1);
+    mClock.advance(360); // 6 min at 0.8 U/h -> 0.08 U >= 0.05 U
+    mService.tickBasal();
+    ASSERT_EQ(mSnapshot.activeMode, PumpActiveMode::DELIVERING_BASAL);
+
+    // Act — update safety limits while basal micro-bolus is active
+    SafetyLimits updated = mSnapshot.safetyLimits;
+    updated.lowReservoirWarningUnits = 25.0f;
+    dispatchAndFlush(SafetyLimitsUpdate{updated});
+
+    // Assert — accepted without PUMP_BUSY rejection
+    EXPECT_FLOAT_EQ(mSnapshot.safetyLimits.lowReservoirWarningUnits, 25.0f);
+}
+
+TEST_F(TherapyRequestTest, stoppedBasalMicroBolus_Should_NotCreditCanceledPortionAsQuantization)
+{
+    // Arrange — 1.5 U/h = 0.025 U/min -> 0.05 U every 2 min
+    BasalProfile profile{};
+    profile.segmentCount = 1U;
+    profile.segments[0] = BasalSegment{0U, 1.5f};
+    dispatchAndFlush(BasalProfileUpdate{profile});
+    mService.tickBasal(); // Anchor
+
+    std::vector<float> requestedUnits;
+    EXPECT_CALL(mMockDevice, onBolusRequest(_, _, _)).WillRepeatedly([&](float units, time_t, uint32_t) {
+        requestedUnits.push_back(units);
+    });
+
+    // Act — trigger a 0.05 U basal pulse, then interrupt via StopBolus at 0.02 U delivered
+    mClock.advance(120);
+    mService.tickBasal();
+    ASSERT_EQ(requestedUnits.size(), 1U);
+    ASSERT_FLOAT_EQ(requestedUnits[0], 0.05f);
+
+    EXPECT_CALL(mMockDevice, onStopBolusRequest()).Times(1);
+    dispatchAndFlush(StopBolus{});
+    static_cast<IPumpDeviceCallback &>(mService).bolusProgressUpdate(
+        BolusProgressUpdate{0.05f, mClock.now(), 0.02f, mClock.now(), true});
+
+    // Act — advance 1 min (only 0.025 U accrued, < 0.05 U); must NOT fire another 0.05 U pulse
+    mClock.advance(60);
+    mService.tickBasal();
+
+    // Assert
+    EXPECT_EQ(requestedUnits.size(), 1U);
+}
+
+TEST_F(TherapyRequestTest, busyCarryoverPlusAccrual_Should_StayWithinMaxSingleBolusCap)
+{
+    // Arrange — 3.0 U/h (0.05 U/min) with 0.10 U maxSingleBolusUnits
+    SafetyLimits limits = mSnapshot.safetyLimits;
+    limits.maxSingleBolusUnits = 0.10f;
+    dispatchAndFlush(SafetyLimitsUpdate{limits});
+
+    BasalProfile profile{};
+    profile.segmentCount = 1U;
+    profile.segments[0] = BasalSegment{0U, 3.0f};
+    dispatchAndFlush(BasalProfileUpdate{profile});
+    mService.tickBasal(); // Anchor
+
+    std::vector<float> basalRequests;
+    EXPECT_CALL(mMockDevice, onBolusRequest(_, _, _)).WillRepeatedly([&](float units, time_t, uint32_t) {
+        basalRequests.push_back(units);
+    });
+
+    // Hold pump busy with a 0.10 U user bolus across two 1-minute basal ticks (0.10 U carryover)
+    dispatchAndFlush(BolusRequest{0.10f, mClock.now()});
+    ASSERT_EQ(basalRequests.size(), 1U);
+    mClock.advance(60);
+    mService.tickBasal();
+    mClock.advance(60);
+    mService.tickBasal();
+
+    // Complete the user bolus, then advance 1 more minute (+0.05 U fresh accrual -> 0.15 U total accumulated)
+    static_cast<IPumpDeviceCallback &>(mService).bolusProgressUpdate(
+        BolusProgressUpdate{0.10f, mClock.now(), 0.10f, mClock.now(), true});
+    basalRequests.clear();
+
+    mClock.advance(60);
+    mService.tickBasal();
+
+    // Assert — bounded to 0.10 U (accepted, NOT rejected as EXCEEDS_MAX_SINGLE_BOLUS)
+    ASSERT_EQ(basalRequests.size(), 1U);
+    EXPECT_FLOAT_EQ(basalRequests[0], 0.10f);
+}
+
+TEST_F(TherapyRequestTest, faultLockoutBasalAccrual_Should_BeDiscardedAndNotDeliveredAfterRecovery)
+{
+    // Arrange — 5.0 U/h profile with 0.50 U single cap; anchor, then latch OCCLUSION_DETECTED
+    SafetyLimits limits = mSnapshot.safetyLimits;
+    limits.maxSingleBolusUnits = 0.50f;
+    dispatchAndFlush(SafetyLimitsUpdate{limits});
+
+    BasalProfile profile{};
+    profile.segmentCount = 1U;
+    profile.segments[0] = BasalSegment{0U, 5.0f};
+    dispatchAndFlush(BasalProfileUpdate{profile});
+    mService.tickBasal(); // Anchor
+
+    EXPECT_CALL(mMockDevice, onStopBolusRequest()).Times(1);
+    mDispatcher.dispatch(PumpFaultEvent{AnnunciationType::OCCLUSION_DETECTED});
+    mService.flushCommands();
+    ASSERT_TRUE(mSnapshot.faultLockout);
+
+    // Advance 540 s (= 0.75 U accrued, > 0.50 U cap) while locked out and tick once
+    mClock.advance(540);
+    mService.tickBasal();
+
+    // Clear occlusion and immediately set 0 U/h TBR for 30 min
+    dispatchAndFlush(ClearOcclusionFault{});
+    ASSERT_FALSE(mSnapshot.faultLockout);
+    dispatchAndFlush(TempBasalRequest{0.0f, 30U, mClock.now()});
+
+    // Act — advance 60 s and tick; must deliver ZERO insulin (no lockout catch-up)
+    EXPECT_CALL(mMockDevice, onBolusRequest(_, _, _)).Times(0);
+    mClock.advance(60);
+    mService.tickBasal();
+}
+
+TEST_F(TherapyRequestTest, storageErrorBasalAccrual_Should_BeDiscardedAndNotDeliveredAfterRecovery)
+{
+    // Arrange — 5.0 U/h profile with 0.50 U single cap; anchor, then fail storage writes
+    SafetyLimits limits = mSnapshot.safetyLimits;
+    limits.maxSingleBolusUnits = 0.50f;
+    dispatchAndFlush(SafetyLimitsUpdate{limits});
+
+    BasalProfile profile{};
+    profile.segmentCount = 1U;
+    profile.segments[0] = BasalSegment{0U, 5.0f};
+    dispatchAndFlush(BasalProfileUpdate{profile});
+    mService.tickBasal(); // Anchor
+
+    // Advance 540 s (= 0.75 U accrued, > 0.50 U cap) while writes fail so beginDeliveryLocked() fails
+    mStorage.setFailAllWrites(true);
+    EXPECT_CALL(mMockDevice, onBolusRequest(_, _, _)).Times(0);
+    mClock.advance(540);
+    mService.tickBasal();
+    ASSERT_FALSE(mRejections.empty());
+    ASSERT_EQ(mRejections.back().reason, SafetyRejectReason::STORAGE_ERROR);
+
+    // Restore writes and immediately set 0 U/h TBR for 30 min
+    mStorage.setFailAllWrites(false);
+    dispatchAndFlush(TempBasalRequest{0.0f, 30U, mClock.now()});
+
+    // Act — advance 60 s and tick; must deliver ZERO insulin (no post-storage-error catch-up)
+    EXPECT_CALL(mMockDevice, onBolusRequest(_, _, _)).Times(0);
+    mClock.advance(60);
+    mService.tickBasal();
+}
+
+TEST_F(TherapyRequestTest, warningAcknowledgeOverlap_Should_NotCancelNewCriticalAlarmTicker)
+{
+    // Arrange — raise BATTERY_LOW, then inject BATTERY_EMPTY during stopAudioTone()
+    mDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::BATTERY_LOW, false});
+    int criticalPlays = 0;
+    EXPECT_CALL(mMockDevice, playAudioTone(AudioTone::CRITICAL_ALARM)).WillRepeatedly([&](AudioTone) {
+        ++criticalPlays;
+    });
+    EXPECT_CALL(mMockDevice, stopAudioTone()).WillOnce([&]() {
+        mDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::BATTERY_EMPTY, false});
+    });
+
+    // Act — acknowledge BATTERY_LOW (triggers stopAudioTone -> raises BATTERY_EMPTY)
+    dispatchAndFlush(AlarmAcknowledge{AnnunciationType::BATTERY_LOW});
+    ASSERT_EQ(criticalPlays, 1);
+
+    // Advance 6 s and allow the 1 Hz audio ticker to fire
+    mClock.advance(6);
+    k_msleep(1500);
+
+    // Assert — CRITICAL_ALARM repeated (ticker was NOT canceled by stale keepTicker=false)
+    EXPECT_GE(criticalPlays, 2);
+}
+
 TEST(TherapyStopRestartTest, stop_Should_BeSaved_When_TheOldStateCouldNotBeRead)
 {
     // Arrange: running is saved, but cannot be read at the start

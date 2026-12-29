@@ -149,6 +149,41 @@ public:
     void refundUnits(float units, float maxCarryoverUnits = MAX_BUSY_CARRYOVER_UNITS);
 
     /**
+     * @brief Clear and return all accumulated undelivered basal units (e.g. on safety rejection/lockout).
+     *
+     * @return Previously accumulated units (`>= 0.0f`), or `0.0f` if negative/empty.
+     */
+    float clearAccumulatedUnits();
+
+    /**
+     * @brief Clamp positive accumulated units to @p maxCarryoverUnits.
+     *
+     * @param maxCarryoverUnits Upper bound on accumulated carryover in Units.
+     */
+    void clampAccumulatedUnits(float maxCarryoverUnits);
+
+    /**
+     * @brief Feed a small motor step-quantization residual (`requested - delivered`) back into the accumulator.
+     *
+     * @details Compensates both under-delivery (`residualUnits > 0`) and over-delivery (`residualUnits < 0`)
+     * so long-term basal delivery matches the scheduled rate without systematic rounding drift.
+     *
+     * @param residualUnits Difference `requestedUnits - deliveredUnits` in Units.
+     * @param maxCarryoverUnits Upper bound on accumulated carryover in Units.
+     */
+    void applyQuantizationResidual(float residualUnits, float maxCarryoverUnits = MAX_BUSY_CARRYOVER_UNITS);
+
+    /**
+     * @brief Return the minimum deliverable basal micro-bolus step in Units.
+     *
+     * @return Minimum step size in Units.
+     */
+    float getMinStepUnits() const
+    {
+        return mMinStepUnits;
+    }
+
+    /**
      * @brief Look up the scheduled basal profile rate at a given UTC timestamp (read-only query).
      *
      * @param timestamp UTC Unix timestamp in seconds.
@@ -181,10 +216,12 @@ public:
      * @param maxBasalRateUph Upper safety clamp in U/h.
      * @param maxElapsedSec Optional monotonic uptime ceiling in seconds (negative = unbounded). Bounds accrued
      * delivery time even when wall clock drifts forward within tolerance.
+     * @param maxSingleDeliveryUnits Optional upper bound on a single tick's payout in Units (`<= 0` = unbounded).
+     * Excess accumulated units stay in the accumulator for subsequent ticks.
      * @return BasalTickResult with quantized units to deliver, TBR expiration flag, and clock-jump flag.
      */
     BasalTickResult tick(time_t now, float maxBasalRateUph = SafetyLimits::HARD_MAX_BASAL_RATE_UPH,
-                         int64_t maxElapsedSec = -1);
+                         int64_t maxElapsedSec = -1, float maxSingleDeliveryUnits = 0.0f);
 
 private:
     uint16_t minuteOfDayFromTimestamp(time_t timestamp) const;
