@@ -90,6 +90,11 @@ namespace
         {
             motor().onDriverFault();
         }
+
+        MagneticCheckResult checkMagnetic()
+        {
+            return checkMagneticField();
+        }
     };
 
     class InsuBoxDevicePrimeTest : public ::testing::Test
@@ -110,6 +115,9 @@ namespace
             mDriver.reset();
             mTimer.reset();
             ON_CALL(mPosSensor, isCalibrated()).WillByDefault(Return(true));
+            ON_CALL(mPosSensor, estimatePosition()).WillByDefault([this]() {
+                return mPosSensor.IPosSensor::estimatePosition();
+            });
         }
 
         void TearDown() override
@@ -1248,4 +1256,100 @@ TEST_F(InsuBoxDevicePrimeTest, TransientSensorReadFailureAfterHomingOnCalibrated
     // Assert
     ASSERT_TRUE(waitForIdle(device, 1500));
     EXPECT_FALSE(device.getMotorPosition().has_value());
+}
+
+TEST_F(InsuBoxDevicePrimeTest, BolusEmitsOcclusionDetectedWhenPlungerLagsMotorByMoreThan1_25U)
+{
+    // Arrange
+    TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+    ASSERT_EQ(device.setMotorPosition(10.0f), 0);
+
+    // Plunger lags motor by 1.35 U (> 1.25 U occlusion tolerance)
+    EXPECT_CALL(mPosSensor, estimatePosition()).WillOnce(Return(PosSensorMath::PositionEstimate{8.65f, 0.02f, false}));
+
+    BolusProgressUpdate lastUpdate = {};
+    EXPECT_CALL(mCallback, bolusProgressUpdate(_)).WillOnce([&](const BolusProgressUpdate &u) { lastUpdate = u; });
+    EXPECT_CALL(mCallback, hardwareFaultDetected(AnnunciationType::OCCLUSION_DETECTED)).Times(1);
+
+    // Act
+    device.startBolus(1.0f);
+
+    // Assert
+    ASSERT_TRUE(waitForIdle(device, 1000));
+    EXPECT_EQ(mTimer.state.startCount, 0U);
+    EXPECT_TRUE(lastUpdate.completed);
+    EXPECT_FLOAT_EQ(lastUpdate.deliveredAmount, 0.0f);
+}
+
+TEST_F(InsuBoxDevicePrimeTest, BolusAllowsPlungerLagWithin1_25UTolerance)
+{
+    // Arrange
+    TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+    ASSERT_EQ(device.setMotorPosition(10.0f), 0);
+
+    // Plunger lags motor by 1.20 U (<= 1.25 U tolerance)
+    ON_CALL(mPosSensor, estimatePosition()).WillByDefault([&]() {
+        return PosSensorMath::PositionEstimate{device.getMotorPosition().value() - 1.20f, 0.02f, false};
+    });
+
+    EXPECT_CALL(mCallback, hardwareFaultDetected(_)).Times(0);
+
+    BolusProgressUpdate lastUpdate = {};
+    EXPECT_CALL(mCallback, bolusProgressUpdate(_)).WillRepeatedly([&](const BolusProgressUpdate &u) {
+        lastUpdate = u;
+    });
+
+    // Act
+    device.startBolus(0.25f);
+    runOneMotorStep(device);
+
+    // Assert
+    ASSERT_TRUE(waitForIdle(device, 1000));
+    EXPECT_TRUE(lastUpdate.completed);
+    EXPECT_NEAR(lastUpdate.deliveredAmount, 0.25f, 0.03f);
+}
+
+TEST_F(InsuBoxDevicePrimeTest, BolusEmitsMagneticFaultImmediatelyOnMagneticAnomaly)
+{
+    // Arrange
+    TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+    ASSERT_EQ(device.setMotorPosition(10.0f), 0);
+
+    EXPECT_CALL(mPosSensor, estimatePosition()).WillOnce(Return(PosSensorMath::PositionEstimate{10.0f, 0.40f, true}));
+
+    BolusProgressUpdate lastUpdate = {};
+    EXPECT_CALL(mCallback, bolusProgressUpdate(_)).WillOnce([&](const BolusProgressUpdate &u) { lastUpdate = u; });
+    EXPECT_CALL(mCallback, hardwareFaultDetected(AnnunciationType::MAGNETIC_FAULT)).Times(1);
+
+    // Act
+    device.startBolus(1.0f);
+
+    // Assert
+    ASSERT_TRUE(waitForIdle(device, 1000));
+    EXPECT_EQ(mTimer.state.startCount, 0U);
+    EXPECT_TRUE(lastUpdate.completed);
+    EXPECT_FLOAT_EQ(lastUpdate.deliveredAmount, 0.0f);
+}
+
+TEST_F(InsuBoxDevicePrimeTest, CheckMagneticFieldReturnsOkAnomalyAndPositionMismatch)
+{
+    // Arrange
+    TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+    ASSERT_EQ(device.setMotorPosition(10.0f), 0);
+
+    // Act & Assert — clean reading within tolerance
+    EXPECT_CALL(mPosSensor, estimatePosition()).WillOnce(Return(PosSensorMath::PositionEstimate{9.5f, 0.05f, false}));
+    EXPECT_EQ(device.checkMagnetic(), MagneticCheckResult::OK);
+
+    // Act & Assert — magnetic anomaly flagged
+    EXPECT_CALL(mPosSensor, estimatePosition()).WillOnce(Return(PosSensorMath::PositionEstimate{10.0f, 0.35f, true}));
+    EXPECT_EQ(device.checkMagnetic(), MagneticCheckResult::ANOMALY);
+
+    // Act & Assert — no magnetic anomaly, but motor/sensor disagree by > 1.25 U
+    EXPECT_CALL(mPosSensor, estimatePosition()).WillOnce(Return(PosSensorMath::PositionEstimate{8.0f, 0.05f, false}));
+    EXPECT_EQ(device.checkMagnetic(), MagneticCheckResult::POSITION_MISMATCH);
+
+    // Act & Assert — uncalibrated sensor returns OK (no LUT to compare against)
+    EXPECT_CALL(mPosSensor, isCalibrated()).WillOnce(Return(false));
+    EXPECT_EQ(device.checkMagnetic(), MagneticCheckResult::OK);
 }

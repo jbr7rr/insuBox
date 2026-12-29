@@ -319,6 +319,28 @@ void InsuBoxDevice::stopAudioTone()
 #endif
 }
 
+MagneticCheckResult InsuBoxDevice::checkMagneticField()
+{
+    if (mState.load(std::memory_order_acquire) != State::IDLE || !mPosSensor.isCalibrated())
+    {
+        return MagneticCheckResult::OK;
+    }
+
+    const auto estimate = mPosSensor.estimatePosition();
+    if (!estimate.has_value() || estimate->magneticAnomaly)
+    {
+        return MagneticCheckResult::ANOMALY;
+    }
+
+    const auto motorPos = mMotor.getPosition();
+    if (motorPos.has_value() && std::fabs(*motorPos - estimate->positionUnits) > OCCLUSION_TOLERANCE_UNITS)
+    {
+        return MagneticCheckResult::POSITION_MISMATCH;
+    }
+
+    return MagneticCheckResult::OK;
+}
+
 void InsuBoxDevice::onMotorCompleted(float delivered, float position, bool stopped, bool error)
 {
     LOG_DBG("Deliver completed: units: %.2f, position: %.2f, stopped: %d, error: %d", static_cast<double>(delivered),
@@ -405,6 +427,61 @@ void InsuBoxDevice::onMotorCompleted(float delivered, float position, bool stopp
     }
 }
 
+bool InsuBoxDevice::checkBolusPlungerHealth(float motorPos)
+{
+    const auto estimate = mPosSensor.estimatePosition();
+    if (!estimate.has_value())
+    {
+        LOG_ERR("Missing sensor position during bolus; aborting");
+        mState = State::IDLE;
+        mBolusTask.completed = true;
+        sendBolusProgressUpdate();
+        mPumpDeviceCallback.hardwareFaultDetected(AnnunciationType::MECHANICAL_ISSUE);
+        sendPumpStatusUpdate(OperationalState::STANDBY);
+        return false;
+    }
+
+    if (estimate->magneticAnomaly)
+    {
+        LOG_ERR("Magnetic anomaly during bolus (pos=%.2f U, residual=%.3f); halting delivery",
+                static_cast<double>(estimate->positionUnits), static_cast<double>(estimate->featureResidual));
+        mState = State::IDLE;
+        mBolusTask.completed = true;
+        sendBolusProgressUpdate();
+        mPumpDeviceCallback.hardwareFaultDetected(AnnunciationType::MAGNETIC_FAULT);
+        sendPumpStatusUpdate(OperationalState::STANDBY);
+        return false;
+    }
+
+    const float lagUnits = motorPos - estimate->positionUnits;
+    const float posDiff = std::fabs(lagUnits);
+    if (posDiff > mMaxPlungerDifference)
+    {
+        LOG_WRN("Max plunger difference exceeded: %.2f > %.2f", static_cast<double>(posDiff),
+                static_cast<double>(mMaxPlungerDifference));
+        mMaxPlungerDifference = posDiff;
+    }
+    LOG_WRN("Motor pos: %.2f, sensor pos %.3f, diff: %.3f", static_cast<double>(motorPos),
+            static_cast<double>(estimate->positionUnits), static_cast<double>(posDiff));
+
+    if (posDiff > OCCLUSION_TOLERANCE_UNITS)
+    {
+        const AnnunciationType fault = (lagUnits > OCCLUSION_TOLERANCE_UNITS) ? AnnunciationType::OCCLUSION_DETECTED
+                                                                              : AnnunciationType::MECHANICAL_ISSUE;
+        LOG_ERR("Motor position %.2f does not match sensor position %.2f (fault=0x%04x); aborting bolus",
+                static_cast<double>(motorPos), static_cast<double>(estimate->positionUnits),
+                static_cast<unsigned>(fault));
+        mState = State::IDLE;
+        mBolusTask.completed = true;
+        sendBolusProgressUpdate();
+        mPumpDeviceCallback.hardwareFaultDetected(fault);
+        sendPumpStatusUpdate(OperationalState::STANDBY);
+        return false;
+    }
+
+    return true;
+}
+
 void InsuBoxDevice::bolusTask()
 {
     LOG_DBG("Bolus work");
@@ -419,14 +496,10 @@ void InsuBoxDevice::bolusTask()
         return;
     }
 
-    // Validate sensor pos
-    auto currentMotorposition = mMotor.getPosition();
-    auto currentSensorPosition = mPosSensor.getPosition();
-    constexpr float POSITION_TOLERANCE = 1.5f;
-
-    if (!currentMotorposition.has_value() || !currentSensorPosition.has_value())
+    const auto currentMotorposition = mMotor.getPosition();
+    if (!currentMotorposition.has_value())
     {
-        LOG_ERR("Missing motor or sensor position during bolus; aborting");
+        LOG_ERR("Missing motor position during bolus; aborting");
         mState = State::IDLE;
         mBolusTask.completed = true;
         sendBolusProgressUpdate();
@@ -434,26 +507,8 @@ void InsuBoxDevice::bolusTask()
         return;
     }
 
-    float posDiff = std::fabs(currentMotorposition.value() - currentSensorPosition.value());
-    if (posDiff > mMaxPlungerDifference)
+    if (!checkBolusPlungerHealth(currentMotorposition.value()))
     {
-        LOG_WRN("Max plunger difference exceeded: %.2f > %.2f", static_cast<double>(posDiff),
-                static_cast<double>(mMaxPlungerDifference));
-        mMaxPlungerDifference = posDiff;
-    }
-    LOG_WRN("Motor pos: %.2f, sensor pos %.3f, diff: %.3f", static_cast<double>(currentMotorposition.value_or(0.0f)),
-            static_cast<double>(currentSensorPosition.value_or(0.0f)), static_cast<double>(posDiff));
-
-    if (posDiff > POSITION_TOLERANCE)
-    {
-        LOG_ERR("Motor position %.2f does not match sensor position %.2f, cannot deliver bolus",
-                static_cast<double>(currentMotorposition.value_or(-99.0f)),
-                static_cast<double>(currentSensorPosition.value_or(-95.0f)));
-        mState = State::IDLE;
-        mBolusTask.completed = true;
-        sendBolusProgressUpdate();
-        mPumpDeviceCallback.hardwareFaultDetected(AnnunciationType::MECHANICAL_ISSUE);
-        sendPumpStatusUpdate(OperationalState::STANDBY);
         return;
     }
 

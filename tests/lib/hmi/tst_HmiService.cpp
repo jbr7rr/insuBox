@@ -495,10 +495,12 @@ TEST_F(HmiServiceTest, recoveryAndChimeCallbacks_Should_DispatchClassCEvents)
     // Arrange
     int occlusionClearCount = 0;
     int hardwareClearCount = 0;
+    int magneticClearCount = 0;
     std::vector<AlarmAcknowledge> acks;
     std::vector<HmiAudioRequest> chimes;
     mEventDispatcher.subscribe<ClearOcclusionFault>([&](const ClearOcclusionFault &) { ++occlusionClearCount; });
     mEventDispatcher.subscribe<ClearHardwareFault>([&](const ClearHardwareFault &) { ++hardwareClearCount; });
+    mEventDispatcher.subscribe<ClearMagneticFault>([&](const ClearMagneticFault &) { ++magneticClearCount; });
     mEventDispatcher.subscribe<AlarmAcknowledge>([&](const AlarmAcknowledge &a) { acks.push_back(a); });
     mEventDispatcher.subscribe<HmiAudioRequest>([&](const HmiAudioRequest &r) { chimes.push_back(r); });
 
@@ -506,16 +508,33 @@ TEST_F(HmiServiceTest, recoveryAndChimeCallbacks_Should_DispatchClassCEvents)
     auto &cb = static_cast<IHmiCallback &>(mHmiService);
     cb.clearOcclusionFaultRequest();
     cb.clearHardwareFaultRequest();
+    cb.clearMagneticFaultRequest();
     cb.acknowledgeAlarm(AnnunciationType::OCCLUSION_DETECTED);
     cb.playChime(AudioTone::HMI_KEY_CLICK);
 
     // Assert
     EXPECT_EQ(occlusionClearCount, 1);
     EXPECT_EQ(hardwareClearCount, 1);
+    EXPECT_EQ(magneticClearCount, 1);
     ASSERT_EQ(acks.size(), 1U);
     EXPECT_EQ(acks[0].annunciation, AnnunciationType::OCCLUSION_DETECTED);
     ASSERT_EQ(chimes.size(), 1U);
     EXPECT_EQ(chimes[0].tone, AudioTone::HMI_KEY_CLICK);
+}
+
+TEST_F(HmiServiceTest, alarmPolicy_Should_MapMagneticInterferenceAndFaultMetadata)
+{
+    // Act
+    const AlarmMetadata warning = hmi_policy::getAlarmMetadata(AnnunciationType::MAGNETIC_INTERFERENCE);
+    const AlarmMetadata fault = hmi_policy::getAlarmMetadata(AnnunciationType::MAGNETIC_FAULT);
+    const RejectionMessage rej = hmi_policy::getRejectionMessage(SafetyRejectReason::MAGNETIC_INTERFERENCE);
+
+    // Assert
+    EXPECT_EQ(warning.severity, AlarmSeverity::WARNING);
+    EXPECT_STREQ(warning.title, "Magnetic Interference");
+    EXPECT_EQ(fault.severity, AlarmSeverity::CRITICAL);
+    EXPECT_STREQ(fault.title, "Magnetic Fault");
+    EXPECT_STREQ(rej.title, "Magnetic Field");
 }
 
 TEST_F(HmiServiceTest, therapyCallbacks_Should_DispatchTempBasalAndProfileEvents)

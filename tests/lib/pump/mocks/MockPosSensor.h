@@ -9,6 +9,7 @@ class MockPosSensor : public IPosSensor
 public:
     MOCK_METHOD(bool, isCalibrated, (), (const, override));
     MOCK_METHOD(std::optional<float>, getPosition, (), (const, override));
+    MOCK_METHOD(std::optional<PosSensorMath::PositionEstimate>, estimatePosition, (), (const, override));
     MOCK_METHOD(std::optional<PosSensorReading>, readRawValues, (), (const, override));
     MOCK_METHOD(bool, storePositionToLUT, (int position, const PosSensorReading &reading), (override));
 };

@@ -58,6 +58,7 @@ namespace
         void storageFaultResetRequest() override {}
         void clearOcclusionFaultRequest() override {}
         void clearHardwareFaultRequest() override {}
+        void clearMagneticFaultRequest() override {}
         void acknowledgeAlarm(AnnunciationType) override
         {
             ++alarmAcks;

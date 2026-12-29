@@ -156,6 +156,11 @@ public:
     virtual void clearHardwareFaultRequest() = 0;
 
     /**
+     * @brief Request clearing a persisted magnetic fault lockout after moving away from magnetic interference.
+     */
+    virtual void clearMagneticFaultRequest() = 0;
+
+    /**
      * @brief Acknowledge or silence an active pump annunciation on the HMI and snooze Class C buzzer.
      *
      * @param type Annunciation type to acknowledge.

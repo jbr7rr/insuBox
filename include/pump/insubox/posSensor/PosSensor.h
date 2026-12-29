@@ -66,6 +66,13 @@ public:
     std::optional<float> getPosition() const override;
 
     /**
+     * @brief Read all sensors, interpolate plunger position, and evaluate stray magnetic field checks.
+     *
+     * @return `PosSensorMath::PositionEstimate` on success, or `std::nullopt` if uncalibrated or read fails.
+     */
+    std::optional<PosSensorMath::PositionEstimate> estimatePosition() const override;
+
+    /**
      * @brief Read all configured collinear magnetic sensors (counted via Devicetree) and return scaled 0.1 Gauss data.
      *
      * @return Scaled `PosSensorReading` on success, or `std::nullopt` if any sensor fails.

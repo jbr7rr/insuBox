@@ -47,6 +47,8 @@ namespace hmi_policy
         {
         case AnnunciationType::OCCLUSION_DETECTED:
             return {type, severity, priority, "Occlusion", "Check tubing & site"};
+        case AnnunciationType::MAGNETIC_FAULT:
+            return {type, severity, priority, "Magnetic Fault", "Move away from magnet"};
         case AnnunciationType::MECHANICAL_ISSUE:
             return {type, severity, priority, "Motor Fault", "Check plunger & drive"};
         case AnnunciationType::SYSTEM_ISSUE:
@@ -59,6 +61,8 @@ namespace hmi_policy
             return {type, severity, priority, "Reservoir Issue", "Reattach reservoir"};
         case AnnunciationType::INFUSION_SET_DETACHED:
             return {type, severity, priority, "Set Detached", "Check infusion set"};
+        case AnnunciationType::MAGNETIC_INTERFERENCE:
+            return {type, severity, priority, "Magnetic Interference", "Move away from magnet"};
         case AnnunciationType::INFUSION_SET_INCOMPLETE:
             return {type, severity, priority, "Set Incomplete", "Complete prime flow"};
         case AnnunciationType::PRIMING_ISSUE:
@@ -115,6 +119,8 @@ namespace hmi_policy
             return {"Therapy Stopped", "Resume in Therapy menu"};
         case SafetyRejectReason::FAULT_LOCKOUT:
             return {"Fault Lockout", "Reset in Alerts menu"};
+        case SafetyRejectReason::MAGNETIC_INTERFERENCE:
+            return {"Magnetic Field", "Move away from magnet"};
         case SafetyRejectReason::RESERVOIR_DETACHED:
             return {"No Reservoir", "Attach cartridge first"};
         case SafetyRejectReason::NOT_PRIMED:

@@ -546,6 +546,23 @@ void InsuBoxHmiDevice::showHardwareClearConfirmScreen()
         [](InsuBoxHmiDevice *device) { device->showAlarmsRecoveryMenu(); });
 }
 
+void InsuBoxHmiDevice::showMagneticClearConfirmScreen()
+{
+    hmi_ui::HoldConfirmConfig config{};
+    config.title = "Clear Magnetic Fault";
+    config.subtitle = "Move away from magnet!";
+    config.tone = hmi_ui::HoldConfirmTone::DANGER;
+
+    openHoldConfirm(
+        PendingConfirmKind::MAGNETIC_CLEAR, config,
+        [](InsuBoxHmiDevice *device) {
+            LOG_WRN("Magnetic fault clear confirmed from HMI");
+            device->mHmiCallback.clearMagneticFaultRequest();
+            device->showMainScreen();
+        },
+        [](InsuBoxHmiDevice *device) { device->showAlarmsRecoveryMenu(); });
+}
+
 lv_obj_t *InsuBoxHmiDevice::createMenuPage(const char *title, lv_event_cb_t backCb)
 {
     if (title == nullptr || backCb == nullptr)
@@ -1194,6 +1211,20 @@ void InsuBoxHmiDevice::addRecoveryMenuItems(lv_obj_t *list, lv_obj_t *&firstItem
                 if (device != nullptr)
                 {
                     device->showHardwareClearConfirmScreen();
+                }
+            },
+            true));
+    }
+
+    if ((mState.pump.faultLockoutMask & FaultLockoutFlags::MAGNETIC) != 0U)
+    {
+        track(addMenuItem(
+            list, "Clear Magnetic Fault",
+            [](lv_event_t *e) {
+                auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
+                if (device != nullptr)
+                {
+                    device->showMagneticClearConfirmScreen();
                 }
             },
             true));

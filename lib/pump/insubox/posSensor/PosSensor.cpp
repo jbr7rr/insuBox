@@ -59,11 +59,11 @@ bool PosSensor::areAllSensorsReady() const
     return true;
 }
 
-std::optional<float> PosSensor::getPosition() const
+std::optional<PosSensorMath::PositionEstimate> PosSensor::estimatePosition() const
 {
     if (!mLUTReady)
     {
-        LOG_ERR("LUT is not ready, cannot get position");
+        LOG_ERR("LUT is not ready, cannot estimate position");
         return std::nullopt;
     }
 
@@ -74,21 +74,40 @@ std::optional<float> PosSensor::getPosition() const
         return std::nullopt;
     }
 
-    const auto position = PosSensorMath::interpolateLUTPosition(mSensorLUT.data(), mSensorLUT.size(), *currentVals);
-    if (!position.has_value())
+    const auto estimate = PosSensorMath::estimatePosition(mSensorLUT.data(), mSensorLUT.size(), *currentVals);
+    if (!estimate.has_value())
     {
-        LOG_ERR("Failed to interpolate position from LUT");
+        LOG_ERR("Failed to estimate position from LUT");
         return std::nullopt;
     }
 
-    if (*position < 0.0f || *position > static_cast<float>(CONFIG_IB_PUMP_RESERVOIR_VOLUME))
+    if (estimate->positionUnits < 0.0f || estimate->positionUnits > static_cast<float>(CONFIG_IB_PUMP_RESERVOIR_VOLUME))
     {
-        LOG_ERR("Interpolated position out of bounds: %.3f", static_cast<double>(*position));
+        LOG_ERR("Interpolated position out of bounds: %.3f", static_cast<double>(estimate->positionUnits));
         return std::nullopt;
     }
 
-    LOG_DBG("Interpolated position: %f", static_cast<double>(*position));
-    return position;
+    if (estimate->magneticAnomaly)
+    {
+        LOG_WRN("Magnetic field anomaly detected (pos=%.3f U, residual=%.3f)",
+                static_cast<double>(estimate->positionUnits), static_cast<double>(estimate->featureResidual));
+    }
+    else
+    {
+        LOG_DBG("Interpolated position: %f (residual=%.3f)", static_cast<double>(estimate->positionUnits),
+                static_cast<double>(estimate->featureResidual));
+    }
+    return estimate;
+}
+
+std::optional<float> PosSensor::getPosition() const
+{
+    const auto estimate = estimatePosition();
+    if (!estimate.has_value())
+    {
+        return std::nullopt;
+    }
+    return estimate->positionUnits;
 }
 
 bool PosSensor::storePositionToLUT(int position, const PosSensorReading &reading)

@@ -157,6 +157,23 @@ public:
     }
 
     /**
+     * @brief Update transient stray magnetic field interference pause state.
+     *
+     * @param active True while stray magnetic field interference blocks delivery fail-closed.
+     */
+    void setMagneticInterference(bool active);
+
+    /**
+     * @brief Check whether transient stray magnetic field interference is currently active.
+     *
+     * @return True if magnetic interference is blocking delivery, false otherwise.
+     */
+    bool isMagneticInterference() const
+    {
+        return mMagneticInterference;
+    }
+
+    /**
      * @brief Latch one or more fault lockout flags (`FaultLockoutFlags`).
      *
      * @param faultFlags Bitmask of fault flags to latch.
@@ -401,6 +418,7 @@ private:
     bool mPrimed{false};
     bool mCalibrated{false};
     bool mUsbConnected{false};
+    bool mMagneticInterference{false};
     bool mClockJumpLatched{false};
     bool mTimeZoneKnown{false};
     bool mTherapyStopped{false};

@@ -40,6 +40,8 @@ namespace
     {
         EXPECT_CALL(device, playAudioTone(_)).Times(::testing::AnyNumber());
         EXPECT_CALL(device, stopAudioTone()).Times(::testing::AnyNumber());
+        ON_CALL(device, checkMagneticField()).WillByDefault(::testing::Return(MagneticCheckResult::OK));
+        EXPECT_CALL(device, checkMagneticField()).Times(::testing::AnyNumber());
     }
 
     class PumpServiceTest : public ::testing::Test
@@ -558,6 +560,7 @@ TEST(PumpServiceRecoveryTest, StorageFaultResetPreservesHealthyLimitsAndRequires
     allowAudioCalls(dev);
 
     EXPECT_CALL(dev, init()).Times(1);
+    EXPECT_CALL(dev, checkMagneticField()).WillRepeatedly(::testing::Return(MagneticCheckResult::OK));
     svc.init();
     ASSERT_TRUE(svc.getSafetySupervisor().isFaulted());
 
@@ -1507,6 +1510,7 @@ TEST(PumpServiceClassCAudioTest, CriticalCadenceBoundedSnoozeAndHmiPreemption)
     TestablePumpService svc(disp, dev, storage, clock);
 
     EXPECT_CALL(dev, init()).Times(1);
+    EXPECT_CALL(dev, checkMagneticField()).WillRepeatedly(::testing::Return(MagneticCheckResult::OK));
     svc.init();
 
     // Non-critical HMI chime plays when no Class C alarm is sounding
@@ -1771,6 +1775,7 @@ TEST(PumpServiceClassCAudioTest, ExternalPowerServiceBatteryAlarmDrivesAudioRepe
     TestablePumpService svc(disp, dev, storage, clock);
 
     EXPECT_CALL(dev, init()).Times(1);
+    EXPECT_CALL(dev, checkMagneticField()).WillRepeatedly(::testing::Return(MagneticCheckResult::OK));
     svc.init();
 
     // Act — PowerService raises BATTERY_EMPTY directly on EventDispatcher
@@ -1808,6 +1813,7 @@ TEST(PumpServiceClassCAudioTest, TransientUsbAbortAndRebootReconcileDoNotResumeA
     TestablePumpService svc(disp, dev, storage, clock);
 
     EXPECT_CALL(dev, init()).Times(1);
+    EXPECT_CALL(dev, checkMagneticField()).WillRepeatedly(::testing::Return(MagneticCheckResult::OK));
     svc.init();
 
     PumpStatus ready{};
@@ -1863,6 +1869,7 @@ TEST(PumpServiceClassCAudioTest, BasalTickDuringOcclusionSnoozeDoesNotResetSnooz
     TestablePumpService svc(disp, dev, storage, clock);
 
     EXPECT_CALL(dev, init()).Times(1);
+    EXPECT_CALL(dev, checkMagneticField()).WillRepeatedly(::testing::Return(MagneticCheckResult::OK));
     svc.init();
 
     PumpStatus ready{};
@@ -1918,6 +1925,7 @@ TEST(PumpServicePersistedLockoutTest, HardwareFaultIsNotDroppedWhenCommandQueueI
     TestablePumpService svc(disp, dev, storage, clock, wq);
 
     EXPECT_CALL(dev, init()).Times(1);
+    EXPECT_CALL(dev, checkMagneticField()).WillRepeatedly(::testing::Return(MagneticCheckResult::OK));
     svc.init();
 
     PumpStatus ready{};
@@ -2077,6 +2085,7 @@ TEST(PumpServicePersistedLockoutTest, BootReconciliationRunsWhilePersistedHardwa
     disp.subscribe<PumpAnnunciationStatus>([&](const PumpAnnunciationStatus &a) { anns.push_back(a); });
 
     EXPECT_CALL(dev, init()).Times(1);
+    EXPECT_CALL(dev, checkMagneticField()).WillRepeatedly(::testing::Return(MagneticCheckResult::OK));
     svc.init();
     ASSERT_TRUE(svc.getSafetySupervisor().hasFault(FaultLockoutFlags::HARDWARE));
     ASSERT_TRUE(svc.getDeliveryLedger().hasPendingReconciliation());
@@ -2204,6 +2213,7 @@ TEST(PumpServiceClassCAudioTest, ReservoirReattachmentClearsReservoirIssueAudioS
     TestablePumpService svc(disp, dev, storage, clock);
 
     EXPECT_CALL(dev, init()).Times(1);
+    EXPECT_CALL(dev, checkMagneticField()).WillRepeatedly(::testing::Return(MagneticCheckResult::OK));
     svc.init();
     svc.getSafetySupervisor().setCalibrated(true);
 
@@ -3169,13 +3179,16 @@ TEST_F(TherapyRequestTest, reminder_Should_SoundEvery15Minutes_While_Stopped)
     ::testing::Mock::VerifyAndClearExpectations(&mMockDevice);
 
     // Act and assert
+    EXPECT_CALL(mMockDevice, checkMagneticField()).WillRepeatedly(::testing::Return(MagneticCheckResult::OK));
     EXPECT_CALL(mMockDevice, playAudioTone(_)).Times(0);
     tickMinutes(14);
     ::testing::Mock::VerifyAndClearExpectations(&mMockDevice);
+    EXPECT_CALL(mMockDevice, checkMagneticField()).WillRepeatedly(::testing::Return(MagneticCheckResult::OK));
     EXPECT_CALL(mMockDevice, playAudioTone(AudioTone::WARNING_ALARM)).Times(2);
     tickMinutes(16);
     ::testing::Mock::VerifyAndClearExpectations(&mMockDevice);
     dispatchAndFlush(ResumeTherapy{});
+    EXPECT_CALL(mMockDevice, checkMagneticField()).WillRepeatedly(::testing::Return(MagneticCheckResult::OK));
     EXPECT_CALL(mMockDevice, playAudioTone(_)).Times(0);
     EXPECT_CALL(mMockDevice, onBolusRequest(_, _, _)).Times(::testing::AnyNumber());
     tickMinutes(20);
@@ -4231,4 +4244,125 @@ TEST_F(HistoryTest, page_Should_ReturnTheEntriesInOrder)
     EXPECT_TRUE(mPages[1].valid);
     EXPECT_EQ(mPages[1].count, 0U);
     EXPECT_EQ(mSnapshot.nextHistorySequence, end);
+}
+
+TEST_F(PumpServiceTest, IdleMagneticInterferencePausesDeliveryAndAutoRecoversWhenClean)
+{
+    // Arrange
+    makePumpReady(120.0f);
+    EXPECT_CALL(mMockDevice, checkMagneticField()).WillOnce(::testing::Return(MagneticCheckResult::ANOMALY));
+
+    // Act — 60 s idle tick detects stray field
+    mService.tickBasal();
+
+    // Assert — fail-closed pause with WARNING, not yet persisted fault lockout
+    EXPECT_TRUE(mService.getSafetySupervisor().isMagneticInterference());
+    EXPECT_FALSE(mService.getSafetySupervisor().isFaulted());
+    EXPECT_FALSE(mService.getSafetySupervisor().isDeliveryReady(mClock.now()));
+    dispatchAndFlush(BolusRequest{1.0f, mClock.now()});
+    ASSERT_FALSE(mRejections.empty());
+    EXPECT_EQ(mRejections.back().reason, SafetyRejectReason::MAGNETIC_INTERFERENCE);
+
+    // Act — magnet gone, but motor/sensor still disagree: must NOT auto-clear
+    mClock.advance(60);
+    EXPECT_CALL(mMockDevice, checkMagneticField()).WillOnce(::testing::Return(MagneticCheckResult::POSITION_MISMATCH));
+    mService.tickBasal();
+
+    // Assert
+    EXPECT_TRUE(mService.getSafetySupervisor().isMagneticInterference());
+    EXPECT_FALSE(mService.getSafetySupervisor().isDeliveryReady(mClock.now()));
+
+    // Act — clean reading within tolerance: auto-clears warning and resumes delivery readiness
+    mClock.advance(60);
+    EXPECT_CALL(mMockDevice, checkMagneticField()).WillOnce(::testing::Return(MagneticCheckResult::OK));
+    mService.tickBasal();
+
+    // Assert
+    EXPECT_FALSE(mService.getSafetySupervisor().isMagneticInterference());
+    EXPECT_TRUE(mService.getSafetySupervisor().isDeliveryReady(mClock.now()));
+    bool sawCancel = false;
+    for (const auto &ann : mAnnunciations)
+    {
+        if (ann.annunciation == AnnunciationType::MAGNETIC_INTERFERENCE && ann.cancel)
+        {
+            sawCancel = true;
+        }
+    }
+    EXPECT_TRUE(sawCancel);
+}
+
+TEST_F(PumpServiceTest, IdleMagneticInterferenceEscalatesToPersistedMagneticFaultAtFiveMinutes)
+{
+    // Arrange
+    makePumpReady(120.0f);
+    EXPECT_CALL(mMockDevice, checkMagneticField()).WillRepeatedly(::testing::Return(MagneticCheckResult::ANOMALY));
+
+    // Act — t = 0: warning starts
+    mService.tickBasal();
+    EXPECT_TRUE(mService.getSafetySupervisor().isMagneticInterference());
+    EXPECT_FALSE(mService.getSafetySupervisor().hasFault(FaultLockoutFlags::MAGNETIC));
+
+    // Act — t = 240 s (< 5 min): still warning only
+    mClock.advance(240);
+    mService.tickBasal();
+    EXPECT_TRUE(mService.getSafetySupervisor().isMagneticInterference());
+    EXPECT_FALSE(mService.getSafetySupervisor().hasFault(FaultLockoutFlags::MAGNETIC));
+
+    // Act — t = 300 s (5 min): escalates to persisted MAGNETIC_FAULT
+    mClock.advance(60);
+    mService.tickBasal();
+
+    // Assert
+    EXPECT_FALSE(mService.getSafetySupervisor().isMagneticInterference());
+    EXPECT_TRUE(mService.getSafetySupervisor().hasFault(FaultLockoutFlags::MAGNETIC));
+    EXPECT_NE(mService.getDeliveryLedger().getLatchedFaults() & FaultLockoutFlags::MAGNETIC, 0U);
+    bool sawFault = false;
+    for (const auto &ann : mAnnunciations)
+    {
+        if (ann.annunciation == AnnunciationType::MAGNETIC_FAULT && !ann.cancel)
+        {
+            sawFault = true;
+        }
+    }
+    EXPECT_TRUE(sawFault);
+}
+
+TEST_F(PumpServiceTest, ActiveMagneticFaultLatchesImmediatelyAndClearMagneticFaultRequiresLiveSensorOk)
+{
+    // Arrange
+    makePumpReady(120.0f);
+    EXPECT_CALL(mMockDevice, onStopBolusRequest()).Times(1);
+
+    // Act — hardware reports active-delivery magnetic anomaly
+    mService.emitHardwareFault(AnnunciationType::MAGNETIC_FAULT);
+    mService.flushCommands();
+
+    // Assert
+    EXPECT_TRUE(mService.getSafetySupervisor().hasFault(FaultLockoutFlags::MAGNETIC));
+    EXPECT_NE(mService.getDeliveryLedger().getLatchedFaults() & FaultLockoutFlags::MAGNETIC, 0U);
+
+    // Act — ClearMagneticFault while magnet is still present -> refused
+    EXPECT_CALL(mMockDevice, checkMagneticField()).WillOnce(::testing::Return(MagneticCheckResult::ANOMALY));
+    dispatchAndFlush(ClearMagneticFault{});
+
+    // Assert
+    EXPECT_TRUE(mService.getSafetySupervisor().hasFault(FaultLockoutFlags::MAGNETIC));
+    ASSERT_FALSE(mRejections.empty());
+    EXPECT_EQ(mRejections.back().reason, SafetyRejectReason::MAGNETIC_INTERFERENCE);
+
+    // Act — ClearMagneticFault while plunger mismatch persists -> refused
+    EXPECT_CALL(mMockDevice, checkMagneticField()).WillOnce(::testing::Return(MagneticCheckResult::POSITION_MISMATCH));
+    dispatchAndFlush(ClearMagneticFault{});
+
+    // Assert
+    EXPECT_TRUE(mService.getSafetySupervisor().hasFault(FaultLockoutFlags::MAGNETIC));
+
+    // Act — ClearMagneticFault once sensor is clean and within tolerance -> clears lockout
+    EXPECT_CALL(mMockDevice, checkMagneticField()).WillOnce(::testing::Return(MagneticCheckResult::OK));
+    dispatchAndFlush(ClearMagneticFault{});
+
+    // Assert
+    EXPECT_FALSE(mService.getSafetySupervisor().hasFault(FaultLockoutFlags::MAGNETIC));
+    EXPECT_EQ(mService.getDeliveryLedger().getLatchedFaults() & FaultLockoutFlags::MAGNETIC, 0U);
+    EXPECT_TRUE(mService.getSafetySupervisor().isDeliveryReady(mClock.now()));
 }

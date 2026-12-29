@@ -444,6 +444,11 @@ void HmiService::clearHardwareFaultRequest()
     mDispatcher.dispatch<ClearHardwareFault>({});
 }
 
+void HmiService::clearMagneticFaultRequest()
+{
+    mDispatcher.dispatch<ClearMagneticFault>({});
+}
+
 void HmiService::acknowledgeAlarm(AnnunciationType type)
 {
     mDispatcher.dispatch<AlarmAcknowledge>({type});

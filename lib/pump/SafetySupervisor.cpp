@@ -87,6 +87,11 @@ void SafetySupervisor::setUsbConnected(bool connected)
     mUsbConnected = connected;
 }
 
+void SafetySupervisor::setMagneticInterference(bool active)
+{
+    mMagneticInterference = active;
+}
+
 void SafetySupervisor::latchFault(uint8_t faultFlags)
 {
     if (faultFlags == FaultLockoutFlags::NONE)
@@ -126,6 +131,10 @@ AnnunciationType SafetySupervisor::primaryFaultAnnunciation() const
     if (hasFault(FaultLockoutFlags::OCCLUSION))
     {
         return AnnunciationType::OCCLUSION_DETECTED;
+    }
+    if (hasFault(FaultLockoutFlags::MAGNETIC))
+    {
+        return AnnunciationType::MAGNETIC_FAULT;
     }
     if (hasFault(FaultLockoutFlags::HARDWARE))
     {
@@ -307,6 +316,11 @@ SafetyDecision SafetySupervisor::checkLockouts(bool ignoreTherapyStop) const
         return reject(SafetyRejectReason::USB_WEAR_INTERLOCK, AnnunciationType::SYSTEM_ISSUE);
     }
 
+    if (mMagneticInterference)
+    {
+        return reject(SafetyRejectReason::MAGNETIC_INTERFERENCE, AnnunciationType::MAGNETIC_INTERFERENCE);
+    }
+
     if (!mCalibrated)
     {
         return reject(SafetyRejectReason::NOT_CALIBRATED, AnnunciationType::SYSTEM_ISSUE);
@@ -423,6 +437,11 @@ SafetyDecision SafetySupervisor::evaluateTempBasal(float rateUph, uint16_t durat
         return reject(SafetyRejectReason::USB_WEAR_INTERLOCK, AnnunciationType::SYSTEM_ISSUE);
     }
 
+    if (mMagneticInterference)
+    {
+        return reject(SafetyRejectReason::MAGNETIC_INTERFERENCE, AnnunciationType::MAGNETIC_INTERFERENCE);
+    }
+
     if (!mCalibrated)
     {
         return reject(SafetyRejectReason::NOT_CALIBRATED, AnnunciationType::SYSTEM_ISSUE);
@@ -478,6 +497,11 @@ SafetyDecision SafetySupervisor::evaluatePrime() const
         return reject(SafetyRejectReason::USB_WEAR_INTERLOCK, AnnunciationType::SYSTEM_ISSUE);
     }
 
+    if (mMagneticInterference)
+    {
+        return reject(SafetyRejectReason::MAGNETIC_INTERFERENCE, AnnunciationType::MAGNETIC_INTERFERENCE);
+    }
+
     if (!mCalibrated)
     {
         return reject(SafetyRejectReason::NOT_CALIBRATED, AnnunciationType::SYSTEM_ISSUE);
@@ -501,6 +525,11 @@ SafetyDecision SafetySupervisor::evaluateRetract() const
     if ((mFaultLockoutMask & ~FaultLockoutFlags::RESERVOIR_EMPTY) != 0U)
     {
         return reject(SafetyRejectReason::FAULT_LOCKOUT, primaryFaultAnnunciation());
+    }
+
+    if (mMagneticInterference)
+    {
+        return reject(SafetyRejectReason::MAGNETIC_INTERFERENCE, AnnunciationType::MAGNETIC_INTERFERENCE);
     }
 
     if (mActiveMode != PumpActiveMode::IDLE && mActiveMode != PumpActiveMode::FAULT_LOCKOUT)

@@ -221,6 +221,7 @@ namespace
         makeEvent<EnterUpdateModeRequest>("EnterUpdateModeRequest", ""),
         makeEvent<ClearOcclusionFault>("ClearOcclusionFault", ""),
         makeEvent<ClearHardwareFault>("ClearHardwareFault", ""),
+        makeEvent<ClearMagneticFault>("ClearMagneticFault", ""),
         makeEvent<AlarmAcknowledge, &AlarmAcknowledge::annunciation>("AlarmAcknowledge", "<annunciation:u16>"),
         makeEvent<PumpFaultEvent, &PumpFaultEvent::fault>("PumpFaultEvent", "<fault:u16>"),
         makeEvent<UsbConnectionStateChanged, &UsbConnectionStateChanged::connected>("UsbConnectionStateChanged",

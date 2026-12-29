@@ -7,6 +7,16 @@
 #include <utils/sfloat.h>
 
 /**
+ * @brief Result of a live Hall-sensor stray magnetic field and plunger-agreement check.
+ */
+enum class MagneticCheckResult : uint8_t
+{
+    OK = 0U,          ///< No stray field detected and motor/sensor positions agree within tolerance.
+    ANOMALY,          ///< Stray magnetic field or sensor saturation detected.
+    POSITION_MISMATCH ///< No stray field, but motor and sensor positions disagree beyond tolerance.
+};
+
+/**
  * @brief Partial hardware status reported by an `IPumpDevice` to `PumpService`.
  */
 struct PumpStatus
@@ -111,6 +121,17 @@ public:
      * @brief Stop any currently playing audible tone on the pump buzzer.
      */
     virtual void stopAudioTone() {}
+
+    /**
+     * @brief Perform a live stray magnetic field and plunger-agreement check while idle.
+     *
+     * @return `MagneticCheckResult::OK` when clean (or unsupported by a virtual device), `ANOMALY` on stray field,
+     *         or `POSITION_MISMATCH` if the plunger position disagrees with the motor position.
+     */
+    virtual MagneticCheckResult checkMagneticField()
+    {
+        return MagneticCheckResult::OK;
+    }
 };
 
 #endif // IPUMP_DEVICE_H

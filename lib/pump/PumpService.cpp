@@ -302,6 +302,9 @@ void PumpService::dispatchCommand(const ServiceCommand &cmd)
     case CommandType::CLEAR_HARDWARE_FAULT:
         handleClearPersistedFault(FaultLockoutFlags::HARDWARE, AnnunciationType::MECHANICAL_ISSUE);
         break;
+    case CommandType::CLEAR_MAGNETIC_FAULT:
+        handleClearMagneticFault();
+        break;
     case CommandType::SET_TIME_ZONE:
     case CommandType::PHONE_TIME_ZONE_REPORT:
     case CommandType::REFUSE_PHONE_TIME_ZONE:
@@ -434,6 +437,9 @@ void PumpService::subscribeEvents()
     ok = mDispatcher.subscribe<ClearHardwareFault>([this](const ClearHardwareFault &) {
         enqueueCommand(CommandType::CLEAR_HARDWARE_FAULT);
     }) && ok;
+    ok = mDispatcher.subscribe<ClearMagneticFault>([this](const ClearMagneticFault &) {
+        enqueueCommand(CommandType::CLEAR_MAGNETIC_FAULT);
+    }) && ok;
     ok = mDispatcher.subscribe<PumpFaultEvent>([this](const PumpFaultEvent &fault) {
         hardwareFaultDetected(fault.fault);
     }) && ok;
@@ -563,6 +569,10 @@ void PumpService::init()
     {
         emitAnnunciation(AnnunciationType::RESERVOIR_EMPTY, false);
     }
+    if ((persistedFaults & FaultLockoutFlags::MAGNETIC) != 0U)
+    {
+        emitAnnunciation(AnnunciationType::MAGNETIC_FAULT, false);
+    }
     if (basalClamped)
     {
         emitAnnunciation(AnnunciationType::MAX_DELIVERY, false);
@@ -586,6 +596,7 @@ PumpTherapySnapshot PumpService::buildTherapySnapshotLocked() const
     snap.primed = mSafetySupervisor.isPrimed();
     snap.calibrated = mSafetySupervisor.isCalibrated();
     snap.usbConnected = mSafetySupervisor.isUsbConnected();
+    snap.magneticInterference = mSafetySupervisor.isMagneticInterference();
     snap.deliveryReady = mSafetySupervisor.isDeliveryReady(now);
     // Stop, not Pause: a paused pump delivers the missed insulin afterwards (IDS 4.2.1.1).
     snap.therapyControlState = snap.deliveryReady ? mDeviceTherapyState : TherapyControlState::STOP;
@@ -851,6 +862,8 @@ void PumpService::handleAnnunciationAudio(const PumpAnnunciationStatus &status)
                                        mSafetySupervisor.hasFault(FaultLockoutFlags::HARDWARE)) ||
                                       (status.annunciation == AnnunciationType::RESERVOIR_EMPTY &&
                                        mSafetySupervisor.hasFault(FaultLockoutFlags::RESERVOIR_EMPTY)) ||
+                                      (status.annunciation == AnnunciationType::MAGNETIC_FAULT &&
+                                       mSafetySupervisor.hasFault(FaultLockoutFlags::MAGNETIC)) ||
                                       (status.annunciation == AnnunciationType::SYSTEM_ISSUE &&
                                        mSafetySupervisor.hasFault(FaultLockoutFlags::STORAGE));
             if (stillLatched)
@@ -2200,6 +2213,115 @@ void PumpService::handleClearPersistedFault(uint8_t faultFlag, AnnunciationType 
     publishTherapySnapshot();
 }
 
+void PumpService::handleClearMagneticFault()
+{
+    {
+        utils::lock_guard lock(mMutex);
+        if (!mSafetySupervisor.hasFault(FaultLockoutFlags::MAGNETIC))
+        {
+            return;
+        }
+    }
+
+    const MagneticCheckResult check = mPumpDevice.checkMagneticField();
+    if (check != MagneticCheckResult::OK)
+    {
+        LOG_WRN("Refusing ClearMagneticFault: sensor check returned %u", static_cast<unsigned>(check));
+        emitRejection(
+            SafetyDecision{false, SafetyRejectReason::MAGNETIC_INTERFERENCE, AnnunciationType::MAGNETIC_FAULT}, 0.0f);
+        publishTherapySnapshot();
+        return;
+    }
+
+    handleClearPersistedFault(FaultLockoutFlags::MAGNETIC, AnnunciationType::MAGNETIC_FAULT);
+}
+
+void PumpService::checkIdleMagneticField()
+{
+    {
+        utils::lock_guard lock(mMutex);
+        const PumpActiveMode mode = mSafetySupervisor.getActiveMode();
+        const bool idleForCheck = (mode == PumpActiveMode::IDLE || mode == PumpActiveMode::FAULT_LOCKOUT);
+        if (!idleForCheck || mSafetySupervisor.hasFault(FaultLockoutFlags::MAGNETIC))
+        {
+            return;
+        }
+    }
+
+    const MagneticCheckResult check = mPumpDevice.checkMagneticField();
+    bool raiseWarning = false;
+    bool clearWarning = false;
+    bool escalateFault = false;
+    bool storageError = false;
+    {
+        utils::lock_guard lock(mMutex);
+        if (mSafetySupervisor.hasFault(FaultLockoutFlags::MAGNETIC))
+        {
+            return;
+        }
+        const int64_t nowUptime = mClock.uptimeSeconds();
+        const time_t now = mClock.now();
+
+        if (check == MagneticCheckResult::OK)
+        {
+            if (mMagneticInterferenceSinceUptimeSec.has_value())
+            {
+                mMagneticInterferenceSinceUptimeSec.reset();
+                mSafetySupervisor.setMagneticInterference(false);
+                mBasalScheduler.resetAnchor();
+                clearWarning = true;
+            }
+        }
+        else if (check == MagneticCheckResult::ANOMALY || mMagneticInterferenceSinceUptimeSec.has_value())
+        {
+            if (!mMagneticInterferenceSinceUptimeSec.has_value())
+            {
+                mMagneticInterferenceSinceUptimeSec = nowUptime;
+                mSafetySupervisor.setMagneticInterference(true);
+                (void)mLedger.appendLog(LedgerEventType::ALARM, 0.0f,
+                                        static_cast<uint16_t>(AnnunciationType::MAGNETIC_INTERFERENCE),
+                                        (now > 0) ? now : 0);
+                raiseWarning = true;
+            }
+            else if ((nowUptime - *mMagneticInterferenceSinceUptimeSec) >= MAGNETIC_ESCALATION_SEC)
+            {
+                mMagneticInterferenceSinceUptimeSec.reset();
+                mSafetySupervisor.setMagneticInterference(false);
+                mSafetySupervisor.latchFault(FaultLockoutFlags::MAGNETIC);
+                const uint8_t persistedMask =
+                    static_cast<uint8_t>(mSafetySupervisor.getFaultLockoutMask() & FaultLockoutFlags::PERSISTED_MASK);
+                if (mLedger.saveLatchedFaults(persistedMask) != 0)
+                {
+                    mSafetySupervisor.latchFault(FaultLockoutFlags::STORAGE);
+                    mFaultPersistDirty = true;
+                    storageError = true;
+                }
+                (void)mLedger.appendLog(LedgerEventType::FAULT, 0.0f,
+                                        static_cast<uint16_t>(AnnunciationType::MAGNETIC_FAULT), (now > 0) ? now : 0);
+                clearWarning = true;
+                escalateFault = true;
+            }
+        }
+    }
+
+    if (raiseWarning)
+    {
+        emitAnnunciation(AnnunciationType::MAGNETIC_INTERFERENCE, false);
+    }
+    if (clearWarning)
+    {
+        emitAnnunciation(AnnunciationType::MAGNETIC_INTERFERENCE, true);
+    }
+    if (escalateFault)
+    {
+        emitAnnunciation(AnnunciationType::MAGNETIC_FAULT, false);
+    }
+    if (storageError)
+    {
+        emitRejection(SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE}, 0.0f);
+    }
+}
+
 void PumpService::hardwareFaultDetected(AnnunciationType fault)
 {
     uint8_t flag = FaultLockoutFlags::NONE;
@@ -2214,6 +2336,10 @@ void PumpService::hardwareFaultDetected(AnnunciationType fault)
     else if (fault == AnnunciationType::RESERVOIR_EMPTY)
     {
         flag = FaultLockoutFlags::RESERVOIR_EMPTY;
+    }
+    else if (fault == AnnunciationType::MAGNETIC_FAULT)
+    {
+        flag = FaultLockoutFlags::MAGNETIC;
     }
     else
     {
@@ -2241,12 +2367,19 @@ void PumpService::handlePendingHardwareFaults()
     }
 
     bool storageError = false;
+    bool clearMagneticWarning = false;
     {
         utils::lock_guard lock(mMutex);
         mSafetySupervisor.latchFault(mask);
         if ((mask & FaultLockoutFlags::RESERVOIR_EMPTY) != 0U)
         {
             mRetractedSinceEmpty = false;
+        }
+        if ((mask & FaultLockoutFlags::MAGNETIC) != 0U)
+        {
+            clearMagneticWarning = mMagneticInterferenceSinceUptimeSec.has_value();
+            mMagneticInterferenceSinceUptimeSec.reset();
+            mSafetySupervisor.setMagneticInterference(false);
         }
         const uint8_t persistedMask =
             static_cast<uint8_t>(mSafetySupervisor.getFaultLockoutMask() & FaultLockoutFlags::PERSISTED_MASK);
@@ -2278,8 +2411,17 @@ void PumpService::handlePendingHardwareFaults()
             (void)mLedger.appendLog(LedgerEventType::FAULT, 0.0f,
                                     static_cast<uint16_t>(AnnunciationType::RESERVOIR_EMPTY), (now > 0) ? now : 0);
         }
+        if ((mask & FaultLockoutFlags::MAGNETIC) != 0U)
+        {
+            (void)mLedger.appendLog(LedgerEventType::FAULT, 0.0f,
+                                    static_cast<uint16_t>(AnnunciationType::MAGNETIC_FAULT), (now > 0) ? now : 0);
+        }
     }
 
+    if (clearMagneticWarning)
+    {
+        emitAnnunciation(AnnunciationType::MAGNETIC_INTERFERENCE, true);
+    }
     if ((mask & FaultLockoutFlags::OCCLUSION) != 0U)
     {
         emitAnnunciation(AnnunciationType::OCCLUSION_DETECTED, false);
@@ -2291,6 +2433,10 @@ void PumpService::handlePendingHardwareFaults()
     if ((mask & FaultLockoutFlags::RESERVOIR_EMPTY) != 0U)
     {
         emitAnnunciation(AnnunciationType::RESERVOIR_EMPTY, false);
+    }
+    if ((mask & FaultLockoutFlags::MAGNETIC) != 0U)
+    {
+        emitAnnunciation(AnnunciationType::MAGNETIC_FAULT, false);
     }
     if (storageError)
     {
@@ -2386,6 +2532,8 @@ void PumpService::logBasalRateLocked(bool tbrExpired, time_t now)
 
 void PumpService::tickBasal()
 {
+    checkIdleMagneticField();
+
     const uint32_t stopGeneration = mStopGeneration.load(std::memory_order_acquire);
     BasalTickResult tickResult{};
     ClockSyncSideEffects clockSync{};

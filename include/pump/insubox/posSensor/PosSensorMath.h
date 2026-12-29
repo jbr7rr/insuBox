@@ -66,10 +66,23 @@ namespace PosSensorMath
     constexpr float MIN_CALIBRATION_SPAN_GAUSS = 30.0f;
     constexpr float MAX_CALIBRATION_AXIS_GAUSS =
         1320.0f; // TMAG5273 x2 low range (+/-1330 G) minus conversion tolerance
+    constexpr float MAX_NORMAL_AXIS_GAUSS = MAX_CALIBRATION_AXIS_GAUSS;
+    constexpr float MAX_NORMAL_MAGNITUDE_GAUSS = 900.0f;
+    constexpr float MAX_NORMAL_FEATURE_RESIDUAL = 0.25f;
     constexpr float MAX_CALIBRATION_P95_JITTER_PCT = 20.0f;
     // Bench-only limit for v0.2 hardware (CONFIG_IB_DEBUG_RELAX_CALIBRATION_JITTER)
     constexpr float BENCH_CALIBRATION_P95_JITTER_PCT = 40.0f;
     constexpr float MAX_CALIBRATION_SELF_INTERP_ERR_U = 1.0f;
+
+    /**
+     * @brief Plunger position estimate and magnetic field sanity diagnostics from `estimatePosition()`.
+     */
+    struct PositionEstimate
+    {
+        float positionUnits = 0.0f;
+        float featureResidual = 0.0f;
+        bool magneticAnomaly = false;
+    };
 
     /**
      * @brief Reason why an automated calibration LUT self-test failed.
@@ -184,6 +197,22 @@ namespace PosSensorMath
      */
     bool unpackLUT(const uint8_t *inBuf, size_t inBufSize, uint8_t expectedSensorCount, PosSensorReading *lut,
                    size_t lutEntries);
+
+    /**
+     * @brief Estimate plunger position and detect stray magnetic fields from an N-sensor LUT.
+     *
+     * Projects onto adjacent LUT segments in soft-normalized per-sensor 2D vector space `f(b) = b / (||b|| + R0)` for
+     * radial/thermal robustness, and flags `magneticAnomaly` on axis saturation (`>= MAX_NORMAL_AXIS_GAUSS`), plunger
+     * magnitude envelope exceedance (`> MAX_NORMAL_MAGNITUDE_GAUSS`), or off-LUT feature residual
+     * (`> MAX_NORMAL_FEATURE_RESIDUAL`).
+     *
+     * @param lut Pointer to calibrated LUT array.
+     * @param size Number of entries in @p lut.
+     * @param sample Live scaled sensor reading.
+     * @return `PositionEstimate` on success, or `std::nullopt` on invalid inputs.
+     */
+    std::optional<PositionEstimate> estimatePosition(const PosSensorReading *lut, size_t size,
+                                                     const PosSensorReading &sample);
 
     /**
      * @brief Estimate plunger position from an N-sensor LUT using nearest-point lookup and clamped segment projection.
