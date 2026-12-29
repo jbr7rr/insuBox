@@ -396,3 +396,108 @@ TEST_F(InsuBoxHmiDeviceTest, therapyMenu_Should_FollowAStopFromThePhone)
     EXPECT_FALSE(shows("Insulin starts again"));
     EXPECT_TRUE(shows("Therapy"));
 }
+
+extern const lv_image_dsc_t logo_flat_displ;
+
+namespace
+{
+    struct FakeSplashDisplayData
+    {
+        enum display_pixel_format pixelFormat
+        {
+            PIXEL_FORMAT_RGB_565
+        };
+        uint32_t writeCalls{0U};
+        uint32_t pixelsWritten{0U};
+        uint32_t violetPixels{0U};
+        uint32_t greyPixels{0U};
+        uint32_t blackPixels{0U};
+        bool bufferSizeValid{true};
+        int failOnCall{-1};
+    };
+
+    int fakeSplashWrite(const struct device *dev, const uint16_t x, const uint16_t y,
+                        const struct display_buffer_descriptor *desc, const void *buf)
+    {
+        auto *data = static_cast<FakeSplashDisplayData *>(dev->data);
+        if (data->failOnCall >= 0 && static_cast<int>(data->writeCalls) == data->failOnCall)
+        {
+            return -EIO;
+        }
+        ++data->writeCalls;
+        const uint32_t expectedBytes = static_cast<uint32_t>(desc->width) * static_cast<uint32_t>(desc->height) * 2U;
+        if (desc->pitch != desc->width || desc->buf_size != expectedBytes || desc->buf_size > 128U ||
+            static_cast<uint32_t>(x) + desc->width > 284U || static_cast<uint32_t>(y) + desc->height > 76U)
+        {
+            data->bufferSizeValid = false;
+            return -EINVAL;
+        }
+        const auto *pixels = static_cast<const uint16_t *>(buf);
+        const uint32_t count = static_cast<uint32_t>(desc->width) * static_cast<uint32_t>(desc->height);
+        for (uint32_t i = 0U; i < count; ++i)
+        {
+            if (pixels[i] == 0x0000U)
+            {
+                ++data->blackPixels;
+            }
+            else if (pixels[i] == 0xA81FU)
+            {
+                ++data->violetPixels;
+            }
+            else if (pixels[i] == 0x528BU)
+            {
+                ++data->greyPixels;
+            }
+        }
+        data->pixelsWritten += count;
+        return 0;
+    }
+
+    void fakeSplashGetCaps(const struct device *dev, struct display_capabilities *caps)
+    {
+        const auto *data = static_cast<const FakeSplashDisplayData *>(dev->data);
+        std::memset(caps, 0, sizeof(*caps));
+        caps->x_resolution = 284U;
+        caps->y_resolution = 76U;
+        caps->current_pixel_format = data->pixelFormat;
+    }
+
+    static DEVICE_API(display, sFakeSplashApi) = {
+        .write = fakeSplashWrite,
+        .get_capabilities = fakeSplashGetCaps,
+    };
+} // namespace
+
+TEST(BootSplashTest, writeSplashImage_Should_ExpandIndexedLogoIntoRgb565RowsAndPropagateErrors)
+{
+    // Arrange
+    FakeSplashDisplayData fakeData{};
+    struct device_state fakeState{};
+    fakeState.initialized = true;
+    fakeState.init_res = 0U;
+    struct device fakeDev{};
+    fakeDev.name = "fake_splash_display";
+    fakeDev.api = &sFakeSplashApi;
+    fakeDev.state = &fakeState;
+    fakeDev.data = &fakeData;
+
+    // Act
+    const int rc = InsuBoxHmiDevice::writeSplashImage(&fakeDev, logo_flat_displ);
+
+    // Assert
+    EXPECT_EQ(rc, 0);
+    EXPECT_TRUE(fakeData.bufferSizeValid);
+    EXPECT_EQ(fakeData.pixelsWritten, 284U * 76U);
+    EXPECT_GT(fakeData.blackPixels, 15000U);
+    EXPECT_GT(fakeData.violetPixels, 3500U);
+    EXPECT_GT(fakeData.greyPixels, 1500U);
+
+    // Act: propagate display write error
+    FakeSplashDisplayData errData{};
+    errData.failOnCall = 3;
+    fakeDev.data = &errData;
+    const int errRc = InsuBoxHmiDevice::writeSplashImage(&fakeDev, logo_flat_displ);
+
+    // Assert
+    EXPECT_EQ(errRc, -EIO);
+}

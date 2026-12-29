@@ -68,14 +68,13 @@ namespace hmi_ui
         lv_spinbox_set_digit_format(mSpinbox, 4, 2);
         lv_spinbox_set_cursor_pos(mSpinbox, 2);
         lv_spinbox_set_value(mSpinbox, 0);
-        lv_obj_set_size(mSpinbox, 108, 34);
+        lv_obj_set_size(mSpinbox, 100, 34);
         lv_obj_set_pos(mSpinbox, 8, 20);
         styleStandardSpinbox(mSpinbox, fontXl());
-        lv_obj_set_style_pad_hor(mSpinbox, 8, LV_PART_MAIN);
 
         lv_obj_t *unitLabel = lv_label_create(mRoot);
         lv_label_set_text(unitLabel, "U");
-        lv_obj_set_style_text_font(unitLabel, fontLg(), LV_PART_MAIN);
+        lv_obj_set_style_text_font(unitLabel, fontXl(), LV_PART_MAIN);
         lv_obj_set_style_text_color(unitLabel, colorViolet(), LV_PART_MAIN);
         lv_obj_set_pos(unitLabel, 122, 27);
 

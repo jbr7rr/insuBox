@@ -7,6 +7,7 @@ project(tst_hmi_ui)
 
 set(SOURCES
     src/main.cpp
+    ../../../lib/hmi/insubox/assets/ib_font_montserrat_32_digits.c
     ../../../lib/hmi/insubox/ui/MainScreen.cpp
     ../../../lib/hmi/insubox/ui/BolusScreen.cpp
     ../../../lib/hmi/insubox/ui/HoldConfirmScreen.cpp

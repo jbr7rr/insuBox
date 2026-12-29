@@ -243,7 +243,7 @@ namespace hmi_ui
 
         lv_obj_t *mainText = lv_label_create(mRoot);
         lv_label_set_text(mainText, usbReady ? "USB-C connected" : "Connect USB-C");
-        lv_obj_set_style_text_font(mainText, fontMd(), LV_PART_MAIN);
+        lv_obj_set_style_text_font(mainText, fontSm(), LV_PART_MAIN);
         lv_obj_set_style_text_color(mainText, colorTextPrimary(), LV_PART_MAIN);
         lv_obj_set_pos(mainText, 8, 28);
 

@@ -612,7 +612,7 @@ namespace hmi_ui
                                              : usb                ? "Unplug USB-C"
                                              : state.hasPumpState ? "Menu > Reservoir"
                                                                   : "");
-                lv_obj_set_style_text_font(mBadgeLabel, fontLg(), 0);
+                lv_obj_set_style_text_font(mBadgeLabel, fontXl(), 0);
                 lv_obj_set_hidden(mSubLabel, false);
             }
             return;
@@ -698,7 +698,7 @@ namespace hmi_ui
         snprintf(text, sizeof(text), "%.2f / %.2f U", delivered, requested);
         lv_label_set_text(mBadgeLabel, "");
         lv_label_set_text(mHeroLabel, text);
-        lv_obj_set_style_text_font(mHeroLabel, paired ? fontXs() : fontLg(), 0);
+        lv_obj_set_style_text_font(mHeroLabel, paired ? fontXs() : fontXl(), 0);
         lv_obj_set_pos(mHeroLabel, 4, paired ? 55 : 20);
         lv_obj_set_pos(mBadgeLabel, 4, paired ? 54 : 24);
         lv_obj_set_size(mProgressBar, 150, paired ? 3 : 6);

@@ -12,6 +12,7 @@ target_sources(app PRIVATE
     src/main.cpp
     tst_InsuBoxHmiDevice.cpp
     ${LIB_DIR}/hmi/insubox/InsuBoxHmiDevice.cpp
+    ${LIB_DIR}/hmi/insubox/assets/ib_font_montserrat_32_digits.c
     ${LIB_DIR}/hmi/insubox/assets/logo_flat_displ.c
     ${UI_SOURCES}
     ${LIB_DIR}/pump/TimeZoneManager.cpp

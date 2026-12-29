@@ -47,6 +47,15 @@ public:
      */
     ~InsuBoxHmiDevice() override;
 
+    /**
+     * @brief Decode and write an indexed LVGL splash image to a Zephyr display device.
+     *
+     * @param display Target Zephyr display device.
+     * @param image LVGL 2-bit indexed (`LV_COLOR_FORMAT_I2`) splash image descriptor.
+     * @return 0 on success, or a negative errno value on failure.
+     */
+    static int writeSplashImage(const struct device *display, const lv_image_dsc_t &image);
+
 protected:
     void init() override;
     void onUserBtPairingRequest(struct bt_conn *conn, uint32_t passkey) override;

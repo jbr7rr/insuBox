@@ -59,7 +59,7 @@ namespace hmi_ui
         // Title line
         lv_obj_t *titleLabel = lv_label_create(mRoot);
         lv_label_set_text(titleLabel, (config.title != nullptr) ? config.title : "Confirm");
-        lv_obj_set_style_text_font(titleLabel, fontMd(), LV_PART_MAIN);
+        lv_obj_set_style_text_font(titleLabel, fontSm(), LV_PART_MAIN);
         lv_obj_set_style_text_color(titleLabel, accent, LV_PART_MAIN);
         lv_obj_set_width(titleLabel, DISPLAY_WIDTH - 16);
         lv_label_set_long_mode(titleLabel, LV_LABEL_LONG_DOT);
