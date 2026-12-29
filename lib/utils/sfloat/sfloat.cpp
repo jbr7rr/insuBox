@@ -25,10 +25,6 @@ namespace
     static constexpr uint16_t SFLOAT_SPECIAL_EXP = 0x0000;
     static constexpr uint16_t SFLOAT_SPECIAL_MANTISSA_MIN = 2046;
 
-    static constexpr float POW10_TABLE[16] = {
-        1e-8f, 1e-7f, 1e-6f, 1e-5f, 1e-4f, 1e-3f, 1e-2f, 1e-1f, 1.0f, 1e1f, 1e2f, 1e3f, 1e4f, 1e5f, 1e6f, 1e7f,
-    };
-
     constexpr int divAndCeil(int a, int b)
     {
         return (a + b - 1) / b;
@@ -70,13 +66,7 @@ float SFloat::toFloat() const
         mantissa = -((~mantissa & SFLOAT_MANTISSA_MASK) + 1);
     }
 
-    const int expIndex = exponent - SFLOAT_EXP_MIN;
-    if (expIndex < 0 || expIndex >= static_cast<int>(sizeof(POW10_TABLE) / sizeof(POW10_TABLE[0])))
-    {
-        return NAN;
-    }
-
-    return static_cast<float>(mantissa) * POW10_TABLE[expIndex];
+    return static_cast<float>(mantissa * std::pow(10.0f, exponent));
 }
 
 uint16_t SFloat::value() const

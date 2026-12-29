@@ -1682,6 +1682,98 @@ void InsuBoxHmiDevice::displayUpdateTask()
 extern const uint8_t logo_flat_displ_map[];
 extern const lv_image_dsc_t logo_flat_displ;
 
+int InsuBoxHmiDevice::writeSplashImage(const struct device *display, const lv_image_dsc_t &image)
+{
+    constexpr uint32_t PALETTE_COLORS = 4U;
+    constexpr uint32_t PALETTE_BYTES = PALETTE_COLORS * 4U;
+    constexpr uint16_t MAX_SPLASH_WIDTH = 284U;
+
+    if (display == nullptr || !device_is_ready(display))
+    {
+        return -ENODEV;
+    }
+    if (image.data == nullptr || image.header.cf != LV_COLOR_FORMAT_I2 || image.header.w == 0U ||
+        image.header.w > MAX_SPLASH_WIDTH || image.header.h == 0U)
+    {
+        return -EINVAL;
+    }
+
+    const uint16_t width = static_cast<uint16_t>(image.header.w);
+    const uint16_t height = static_cast<uint16_t>(image.header.h);
+    const uint32_t stride = image.header.stride;
+    if (stride < static_cast<uint32_t>((width + 3U) / 4U) ||
+        image.data_size < PALETTE_BYTES + stride * static_cast<uint32_t>(height))
+    {
+        return -EINVAL;
+    }
+
+    struct display_capabilities caps{};
+    display_get_capabilities(display, &caps);
+
+    uint16_t palette16[PALETTE_COLORS]{};
+    uint32_t palette32[PALETTE_COLORS]{};
+    for (uint32_t i = 0U; i < PALETTE_COLORS; ++i)
+    {
+        const uint8_t b = image.data[i * 4U + 0U];
+        const uint8_t g = image.data[i * 4U + 1U];
+        const uint8_t r = image.data[i * 4U + 2U];
+        const uint8_t a = image.data[i * 4U + 3U];
+        const uint16_t rgb565 =
+            static_cast<uint16_t>(((static_cast<uint16_t>(r) & 0xF8U) << 8U) |
+                                  ((static_cast<uint16_t>(g) & 0xFCU) << 3U) | (static_cast<uint16_t>(b) >> 3U));
+        palette16[i] = (caps.current_pixel_format == PIXEL_FORMAT_RGB_565X)
+                           ? static_cast<uint16_t>((rgb565 << 8U) | (rgb565 >> 8U))
+                           : rgb565;
+        palette32[i] = (static_cast<uint32_t>(a) << 24U) | (static_cast<uint32_t>(r) << 16U) |
+                       (static_cast<uint32_t>(g) << 8U) | static_cast<uint32_t>(b);
+    }
+
+    const bool isRgb565 =
+        (caps.current_pixel_format == PIXEL_FORMAT_RGB_565 || caps.current_pixel_format == PIXEL_FORMAT_RGB_565X);
+    const bool isArgb8888 = (caps.current_pixel_format == PIXEL_FORMAT_ARGB_8888);
+    if (!isRgb565 && !isArgb8888)
+    {
+        return -ENOTSUP;
+    }
+
+    uint16_t rowBuf16[MAX_SPLASH_WIDTH]{};
+    uint32_t rowBuf32[MAX_SPLASH_WIDTH]{};
+    const uint8_t *pixelData = image.data + PALETTE_BYTES;
+    const struct display_buffer_descriptor desc = {
+        .buf_size = static_cast<uint32_t>(width) * (isRgb565 ? 2U : 4U),
+        .width = width,
+        .height = 1U,
+        .pitch = width,
+    };
+
+    for (uint16_t y = 0U; y < height; ++y)
+    {
+        const uint8_t *srcRow = pixelData + static_cast<uint32_t>(y) * stride;
+        for (uint16_t x = 0U; x < width; ++x)
+        {
+            const uint8_t shift = static_cast<uint8_t>(6U - ((x & 3U) * 2U));
+            const uint8_t idx = static_cast<uint8_t>((srcRow[x >> 2U] >> shift) & 0x03U);
+            if (isRgb565)
+            {
+                rowBuf16[x] = palette16[idx];
+            }
+            else
+            {
+                rowBuf32[x] = palette32[idx];
+            }
+        }
+        const int rc =
+            display_write(display, 0U, y, &desc,
+                          isRgb565 ? static_cast<const void *>(rowBuf16) : static_cast<const void *>(rowBuf32));
+        if (rc != 0)
+        {
+            return rc;
+        }
+    }
+
+    return 0;
+}
+
 static int display_splash_init(void)
 {
     const struct device *display = DEVICE_DT_GET(DT_CHOSEN(zephyr_display));
@@ -1691,14 +1783,6 @@ static int display_splash_init(void)
     }
     display_blanking_off(display);
 
-    const struct display_buffer_descriptor desc = {
-        .buf_size = static_cast<uint32_t>(logo_flat_displ.data_size),
-        .width = static_cast<uint16_t>(logo_flat_displ.header.w),
-        .height = static_cast<uint16_t>(logo_flat_displ.header.h),
-        .pitch = static_cast<uint16_t>(logo_flat_displ.header.w),
-    };
-    display_write(display, 0, 0, &desc, logo_flat_displ_map);
-
-    return 0;
+    return InsuBoxHmiDevice::writeSplashImage(display, logo_flat_displ);
 }
 SYS_INIT(display_splash_init, POST_KERNEL, CONFIG_APPLICATION_INIT_PRIORITY);
