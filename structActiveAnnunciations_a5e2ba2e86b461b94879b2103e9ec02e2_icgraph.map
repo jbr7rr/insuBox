@@ -1,5 +1,0 @@
-<map id="ActiveAnnunciations::reconcilePumpState" name="ActiveAnnunciations::reconcilePumpState">
-<area shape="rect" id="Node000001" title="Clear condition&#45;based annunciations whose underlying pump state has recovered." alt="" coords="122,5,281,50"/>
-<area shape="rect" id="Node000002" href="$tst__PumpService_8cpp.html#a686ca99548fe8712ca8990e7758bd8e1" title=" " alt="" coords="5,14,74,42"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="104,28,74,30,74,25,109,27"/>
-</map>

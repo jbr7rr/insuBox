@@ -112,14 +112,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:ac4fb50d3d120de6da20dd2df7312f8d7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Virtual destructor.  <br /></td></tr>
 <tr class="memitem:a58be377295b50fe228d68c4bad78ade9" id="r_a58be377295b50fe228d68c4bad78ade9"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a58be377295b50fe228d68c4bad78ade9">init</a> (<a class="el" href="classEventDispatcher.html">EventDispatcher</a> &amp;dispatcher)=0</td></tr>
 <tr class="memdesc:a58be377295b50fe228d68c4bad78ade9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initialize the insulin delivery device and register its GATT service.  <br /></td></tr>
-<tr class="memitem:a6fe2c76c9415bd745212ec32980a274f" id="r_a6fe2c76c9415bd745212ec32980a274f"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6fe2c76c9415bd745212ec32980a274f">onIddAnnunciationStatusUpdated</a> (const <a class="el" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a> &amp;annunciation, bool cancel=false)=0</td></tr>
-<tr class="memdesc:a6fe2c76c9415bd745212ec32980a274f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle updates to the insulin delivery device annunciation status.  <br /></td></tr>
 <tr class="memitem:ac99c9d70173d4cd50f483b11b6e38b8f" id="r_ac99c9d70173d4cd50f483b11b6e38b8f"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac99c9d70173d4cd50f483b11b6e38b8f">onTherapySnapshot</a> (const <a class="el" href="structPumpTherapySnapshot.html">PumpTherapySnapshot</a> &amp;snapshot)=0</td></tr>
-<tr class="memdesc:ac99c9d70173d4cd50f483b11b6e38b8f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle a new therapy state, including basal rates and anything that blocks delivery.  <br /></td></tr>
-<tr class="memitem:a2776100ad41654f340845497f0aeb504" id="r_a2776100ad41654f340845497f0aeb504"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2776100ad41654f340845497f0aeb504">onAlarmAcknowledged</a> (<a class="el" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a> annunciation)=0</td></tr>
-<tr class="memdesc:a2776100ad41654f340845497f0aeb504"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle an alarm acknowledged on the pump or by a phone.  <br /></td></tr>
-<tr class="memitem:aeffaa03c68c5abdba08a24977cd57bb9" id="r_aeffaa03c68c5abdba08a24977cd57bb9"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aeffaa03c68c5abdba08a24977cd57bb9">onAlarmSnoozed</a> (<a class="el" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a> annunciation)=0</td></tr>
-<tr class="memdesc:aeffaa03c68c5abdba08a24977cd57bb9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle an alarm that is silenced for a short time.  <br /></td></tr>
+<tr class="memdesc:ac99c9d70173d4cd50f483b11b6e38b8f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle a new therapy state, including basal rates, annunciations, and anything that blocks delivery.  <br /></td></tr>
 <tr class="memitem:affb3c1fd39abacdee349f91a8efc8960" id="r_affb3c1fd39abacdee349f91a8efc8960"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#affb3c1fd39abacdee349f91a8efc8960">onRequestAnswer</a> (const <a class="el" href="structRequestAnswer.html">RequestAnswer</a> &amp;answer)=0</td></tr>
 <tr class="memdesc:affb3c1fd39abacdee349f91a8efc8960"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle the pump's answer to a request, possibly from another sender.  <br /></td></tr>
 <tr class="memitem:aa7e7d47e722e0f192b39a46a3c20a980" id="r_aa7e7d47e722e0f192b39a46a3c20a980"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa7e7d47e722e0f192b39a46a3c20a980">onBolusProgress</a> (const <a class="el" href="structBolusProgressUpdate.html">BolusProgressUpdate</a> &amp;update)=0</td></tr>
@@ -193,76 +187,6 @@ Public Member Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a2776100ad41654f340845497f0aeb504" name="a2776100ad41654f340845497f0aeb504"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2776100ad41654f340845497f0aeb504">&#9670;&#160;</a></span>onAlarmAcknowledged()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">virtual void IInsulinDeliveryDevice::onAlarmAcknowledged </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a></td>          <td class="paramname"><span class="paramname"><em>annunciation</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel pure-virtual">pure virtual</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Handle an alarm acknowledged on the pump or by a phone. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">annunciation</td><td>The acknowledged annunciation. </td></tr>
-  </table>
-  </dd>
-</dl>
-
-<p>Implemented in <a class="el" href="classInsulinDeliveryDevice.html#ac8f64240c81ab3cc1528b9986ea5e858">InsulinDeliveryDevice</a>.</p>
-
-</div>
-</div>
-<a id="aeffaa03c68c5abdba08a24977cd57bb9" name="aeffaa03c68c5abdba08a24977cd57bb9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aeffaa03c68c5abdba08a24977cd57bb9">&#9670;&#160;</a></span>onAlarmSnoozed()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">virtual void IInsulinDeliveryDevice::onAlarmSnoozed </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a></td>          <td class="paramname"><span class="paramname"><em>annunciation</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel pure-virtual">pure virtual</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Handle an alarm that is silenced for a short time. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">annunciation</td><td>The snoozed annunciation type. </td></tr>
-  </table>
-  </dd>
-</dl>
-
-<p>Implemented in <a class="el" href="classInsulinDeliveryDevice.html#af3381bfa4617845abbaca973dd8c686c">InsulinDeliveryDevice</a>, and <a class="el" href="classTestDevice.html#af3381bfa4617845abbaca973dd8c686c">TestDevice</a>.</p>
-
-</div>
-</div>
 <a id="aa7e7d47e722e0f192b39a46a3c20a980" name="aa7e7d47e722e0f192b39a46a3c20a980"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aa7e7d47e722e0f192b39a46a3c20a980">&#9670;&#160;</a></span>onBolusProgress()</h2>
 
@@ -330,46 +254,6 @@ Public Member Functions</h2></td></tr>
 </dl>
 
 <p>Implemented in <a class="el" href="classInsulinDeliveryDevice.html#af25209deaa8a9e7abf4d3579a2b5929b">InsulinDeliveryDevice</a>, and <a class="el" href="classTestDevice.html#af25209deaa8a9e7abf4d3579a2b5929b">TestDevice</a>.</p>
-
-</div>
-</div>
-<a id="a6fe2c76c9415bd745212ec32980a274f" name="a6fe2c76c9415bd745212ec32980a274f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6fe2c76c9415bd745212ec32980a274f">&#9670;&#160;</a></span>onIddAnnunciationStatusUpdated()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">virtual void IInsulinDeliveryDevice::onIddAnnunciationStatusUpdated </td>
-          <td>(</td>
-          <td class="paramtype">const <a class="el" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>annunciation</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>cancel</em></span><span class="paramdefsep"> = </span><span class="paramdefval">false</span>&#160;)</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel pure-virtual">pure virtual</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Handle updates to the insulin delivery device annunciation status. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">annunciation</td><td>The type of annunciation that has been updated. </td></tr>
-    <tr><td class="paramname">cancel</td><td>If true, the annunciation is being cancelled. </td></tr>
-  </table>
-  </dd>
-</dl>
-
-<p>Implemented in <a class="el" href="classInsulinDeliveryDevice.html#a2e45e103fcfef3c79d54acb81c2696e4">InsulinDeliveryDevice</a>, and <a class="el" href="classTestDevice.html#a2e45e103fcfef3c79d54acb81c2696e4">TestDevice</a>.</p>
 
 </div>
 </div>
@@ -466,7 +350,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Handle a new therapy state, including basal rates and anything that blocks delivery. </p>
+<p>Handle a new therapy state, including basal rates, annunciations, and anything that blocks delivery. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">snapshot</td><td>Therapy snapshot from the pump. </td></tr>

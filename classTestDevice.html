@@ -124,18 +124,14 @@ Collaboration diagram for TestDevice:</div>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:aaac6f97e115169796a31a084fb5154c9" id="r_aaac6f97e115169796a31a084fb5154c9"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaac6f97e115169796a31a084fb5154c9">init</a> (<a class="el" href="classEventDispatcher.html">EventDispatcher</a> &amp;dispatcher) override</td></tr>
 <tr class="memdesc:aaac6f97e115169796a31a084fb5154c9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initialize the insulin delivery device and register its GATT service.  <br /></td></tr>
-<tr class="memitem:af3381bfa4617845abbaca973dd8c686c" id="r_af3381bfa4617845abbaca973dd8c686c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af3381bfa4617845abbaca973dd8c686c">onAlarmSnoozed</a> (<a class="el" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a> annunciation) override</td></tr>
-<tr class="memdesc:af3381bfa4617845abbaca973dd8c686c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle an alarm that is silenced for a short time.  <br /></td></tr>
 <tr class="memitem:af25209deaa8a9e7abf4d3579a2b5929b" id="r_af25209deaa8a9e7abf4d3579a2b5929b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af25209deaa8a9e7abf4d3579a2b5929b">onHistoryPage</a> (const <a class="el" href="structHistoryPage.html">HistoryPage</a> &amp;page) override</td></tr>
 <tr class="memdesc:af25209deaa8a9e7abf4d3579a2b5929b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pass on a part of the pump history that was asked for with <span class="tt"><a class="el" href="structRequestHistoryPage.html" title="Ask for a part of the history. HistoryPage follows, also when it fails.">RequestHistoryPage</a></span>.  <br /></td></tr>
-<tr class="memitem:a2e45e103fcfef3c79d54acb81c2696e4" id="r_a2e45e103fcfef3c79d54acb81c2696e4"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2e45e103fcfef3c79d54acb81c2696e4">onIddAnnunciationStatusUpdated</a> (const <a class="el" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a> &amp;annunciation, bool cancel=false) override</td></tr>
-<tr class="memdesc:a2e45e103fcfef3c79d54acb81c2696e4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle updates to the insulin delivery device annunciation status.  <br /></td></tr>
 <tr class="memitem:a68d3a75d691bd3701274887a7e9f8ae0" id="r_a68d3a75d691bd3701274887a7e9f8ae0"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a68d3a75d691bd3701274887a7e9f8ae0">onPhoneDisconnected</a> (struct bt_conn *conn) override</td></tr>
 <tr class="memdesc:a68d3a75d691bd3701274887a7e9f8ae0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Forget what a phone was doing.  <br /></td></tr>
 <tr class="memitem:aedc6fef1baa5bd388c2d38818e8b6485" id="r_aedc6fef1baa5bd388c2d38818e8b6485"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aedc6fef1baa5bd388c2d38818e8b6485">onRequestAnswer</a> (const <a class="el" href="structRequestAnswer.html">RequestAnswer</a> &amp;answer) override</td></tr>
 <tr class="memdesc:aedc6fef1baa5bd388c2d38818e8b6485"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle the pump's answer to a request, possibly from another sender.  <br /></td></tr>
 <tr class="memitem:a0fa5654a129e17dc23b3c8528c9aeadb" id="r_a0fa5654a129e17dc23b3c8528c9aeadb"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0fa5654a129e17dc23b3c8528c9aeadb">onTherapySnapshot</a> (const <a class="el" href="structPumpTherapySnapshot.html">PumpTherapySnapshot</a> &amp;snapshot) override</td></tr>
-<tr class="memdesc:a0fa5654a129e17dc23b3c8528c9aeadb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle a new therapy state, including basal rates and anything that blocks delivery.  <br /></td></tr>
+<tr class="memdesc:a0fa5654a129e17dc23b3c8528c9aeadb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle a new therapy state, including basal rates, annunciations, and anything that blocks delivery.  <br /></td></tr>
 <tr class="memitem:a5e6cf4fa2e18cee0f7dded7e447fd5f3" id="r_a5e6cf4fa2e18cee0f7dded7e447fd5f3"><td class="memItemLeft" align="right" valign="top">ssize_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5e6cf4fa2e18cee0f7dded7e447fd5f3">onWriteCommandControlPoint</a> (struct bt_conn *conn, const struct bt_gatt_attr *attr, const void *buf, uint16_t len, uint16_t offset, uint8_t flags) override</td></tr>
 <tr class="memdesc:a5e6cf4fa2e18cee0f7dded7e447fd5f3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle GATT write to the IDD Command Control Point characteristic.  <br /></td></tr>
 <tr class="memitem:a20fbb4a21966123770a6470e17b191d4" id="r_a20fbb4a21966123770a6470e17b191d4"><td class="memItemLeft" align="right" valign="top">ssize_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a20fbb4a21966123770a6470e17b191d4">onWriteIddRecordAccessControlPoint</a> (struct bt_conn *conn, const struct bt_gatt_attr *attr, const void *buf, uint16_t len, uint16_t offset, uint8_t flags) override</td></tr>
@@ -157,8 +153,6 @@ Public Member Functions</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-inherited" class="groupheader"><a id="inherited" name="inherited"></a>
 Additional Inherited Members</h2></td></tr>
 <tr class="inherit_header pro_methods_classInsulinDeliveryDevice"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pro_methods_classInsulinDeliveryDevice')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Protected Member Functions inherited from <a class="el" href="classInsulinDeliveryDevice.html">InsulinDeliveryDevice</a></td></tr>
-<tr class="memitem:ac8f64240c81ab3cc1528b9986ea5e858 inherit pro_methods_classInsulinDeliveryDevice" id="r_ac8f64240c81ab3cc1528b9986ea5e858"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classInsulinDeliveryDevice.html#ac8f64240c81ab3cc1528b9986ea5e858">onAlarmAcknowledged</a> (<a class="el" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a> annunciation) override</td></tr>
-<tr class="memdesc:ac8f64240c81ab3cc1528b9986ea5e858 inherit pro_methods_classInsulinDeliveryDevice"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle an alarm acknowledged on the pump or by a phone.  <br /></td></tr>
 <tr class="memitem:a2499a042413949e4f3a3d5a869b28a5a inherit pro_methods_classInsulinDeliveryDevice" id="r_a2499a042413949e4f3a3d5a869b28a5a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classInsulinDeliveryDevice.html#a2499a042413949e4f3a3d5a869b28a5a">onBolusProgress</a> (const <a class="el" href="structBolusProgressUpdate.html">BolusProgressUpdate</a> &amp;update) override</td></tr>
 <tr class="memdesc:a2499a042413949e4f3a3d5a869b28a5a inherit pro_methods_classInsulinDeliveryDevice"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle the progress of a bolus or basal dose.  <br /></td></tr>
 <tr class="memitem:a8772582a3d7cd9a57eed798630ff76f4 inherit pro_methods_classInsulinDeliveryDevice" id="r_a8772582a3d7cd9a57eed798630ff76f4"><td class="memItemLeft" align="right" valign="top">ssize_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classInsulinDeliveryDevice.html#a8772582a3d7cd9a57eed798630ff76f4">onReadIddStatusChanged</a> (struct bt_conn *conn, const struct bt_gatt_attr *attr, void *buf, uint16_t len, uint16_t offset) override</td></tr>
@@ -206,41 +200,6 @@ Additional Inherited Members</h2></td></tr>
 
 </div>
 </div>
-<a id="af3381bfa4617845abbaca973dd8c686c" name="af3381bfa4617845abbaca973dd8c686c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af3381bfa4617845abbaca973dd8c686c">&#9670;&#160;</a></span>onAlarmSnoozed()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void <a class="el" href="classInsulinDeliveryDevice.html#af3381bfa4617845abbaca973dd8c686c">InsulinDeliveryDevice::onAlarmSnoozed</a> </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a></td>          <td class="paramname"><span class="paramname"><em>annunciation</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Handle an alarm that is silenced for a short time. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">annunciation</td><td>The snoozed annunciation type. </td></tr>
-  </table>
-  </dd>
-</dl>
-
-<p>Reimplemented from <a class="el" href="classInsulinDeliveryDevice.html#af3381bfa4617845abbaca973dd8c686c">InsulinDeliveryDevice</a>.</p>
-
-</div>
-</div>
 <a id="af25209deaa8a9e7abf4d3579a2b5929b" name="af25209deaa8a9e7abf4d3579a2b5929b"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#af25209deaa8a9e7abf4d3579a2b5929b">&#9670;&#160;</a></span>onHistoryPage()</h2>
 
@@ -273,46 +232,6 @@ Additional Inherited Members</h2></td></tr>
 </dl>
 
 <p>Reimplemented from <a class="el" href="classInsulinDeliveryDevice.html#af25209deaa8a9e7abf4d3579a2b5929b">InsulinDeliveryDevice</a>.</p>
-
-</div>
-</div>
-<a id="a2e45e103fcfef3c79d54acb81c2696e4" name="a2e45e103fcfef3c79d54acb81c2696e4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2e45e103fcfef3c79d54acb81c2696e4">&#9670;&#160;</a></span>onIddAnnunciationStatusUpdated()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void <a class="el" href="classInsulinDeliveryDevice.html#a2e45e103fcfef3c79d54acb81c2696e4">InsulinDeliveryDevice::onIddAnnunciationStatusUpdated</a> </td>
-          <td>(</td>
-          <td class="paramtype">const <a class="el" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>annunciation</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>cancel</em></span><span class="paramdefsep"> = </span><span class="paramdefval">false</span>&#160;)</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Handle updates to the insulin delivery device annunciation status. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">annunciation</td><td>The type of annunciation that has been updated. </td></tr>
-    <tr><td class="paramname">cancel</td><td>If true, the annunciation is being cancelled. </td></tr>
-  </table>
-  </dd>
-</dl>
-
-<p>Reimplemented from <a class="el" href="classInsulinDeliveryDevice.html#a2e45e103fcfef3c79d54acb81c2696e4">InsulinDeliveryDevice</a>.</p>
 
 </div>
 </div>
@@ -409,7 +328,7 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Handle a new therapy state, including basal rates and anything that blocks delivery. </p>
+<p>Handle a new therapy state, including basal rates, annunciations, and anything that blocks delivery. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">snapshot</td><td>Therapy snapshot from the pump. </td></tr>

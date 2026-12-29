@@ -98,21 +98,23 @@ Collaboration diagram for PumpTherapySnapshot:</div>
 <div class="dyncontent">
 <div class="center"><img src="structPumpTherapySnapshot__coll__graph.png" border="0" usemap="#aPumpTherapySnapshot_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="aPumpTherapySnapshot_coll__map" id="aPumpTherapySnapshot_coll__map">
-<area shape="rect" title=" " alt="" coords="301,229,472,257"/>
-<area shape="rect" href="structActiveBolus.html" title="The bolus that is running." alt="" coords="5,106,104,134"/>
-<area shape="poly" title=" " alt="" coords="68,145,90,177,120,203,151,214,196,223,303,236,298,237,195,228,150,219,117,207,86,180,66,150"/>
-<area shape="rect" href="structTempBasalRate.html" title=" " alt="" coords="128,106,250,134"/>
-<area shape="poly" title=" " alt="" coords="203,145,223,176,250,203,274,216,303,229,298,229,272,221,247,207,219,180,200,150"/>
-<area shape="rect" href="structBasalProfile.html" title=" " alt="" coords="275,106,373,134"/>
-<area shape="poly" title=" " alt="" coords="324,147,328,177,338,204,349,216,363,229,358,228,345,220,334,206,323,178,321,152"/>
-<area shape="rect" href="structSafetyLimits.html" title=" " alt="" coords="398,106,501,134"/>
-<area shape="poly" title=" " alt="" coords="445,147,436,177,422,206,402,231,400,226,418,204,431,175,441,150"/>
-<area shape="rect" href="structTimeZoneSetting.html" title="The time zone of the pump." alt="" coords="525,106,658,134"/>
-<area shape="poly" title=" " alt="" coords="582,146,563,180,536,207,506,223,473,234,472,229,504,218,533,203,559,176,578,149"/>
-<area shape="rect" href="structPhoneTimeZone.html" title="Offsets reported by the phone: standard time and the daylight saving time that applies right now." alt="" coords="528,5,656,33"/>
-<area shape="poly" title=" " alt="" coords="594,47,594,107,590,104,590,51"/>
-<area shape="rect" href="structInsulinTotals.html" title="Insulin delivered in a period, split by kind." alt="" coords="682,106,784,134"/>
-<area shape="poly" title=" " alt="" coords="718,145,689,180,652,207,620,218,575,227,473,238,473,233,574,221,618,213,649,203,686,176,713,147"/>
+<area shape="rect" title=" " alt="" coords="534,179,705,207"/>
+<area shape="rect" href="structActiveBolus.html" title="The bolus that is running." alt="" coords="261,11,359,39"/>
+<area shape="poly" title=" " alt="" coords="374,23,443,34,478,44,511,60,546,87,575,120,614,179,608,178,571,123,543,91,509,65,476,49,442,39,375,29"/>
+<area shape="rect" href="structTempBasalRate.html" title=" " alt="" coords="249,67,371,95"/>
+<area shape="poly" title=" " alt="" coords="386,86,448,97,511,117,563,146,605,179,599,179,560,151,509,122,447,103,386,91"/>
+<area shape="rect" href="structBasalProfile.html" title=" " alt="" coords="261,123,359,151"/>
+<area shape="poly" title=" " alt="" coords="374,142,511,164,567,178,561,179,509,169,375,148"/>
+<area shape="rect" href="structSafetyLimits.html" title=" " alt="" coords="258,179,362,207"/>
+<area shape="poly" title=" " alt="" coords="376,190,536,192,531,194,377,196"/>
+<area shape="rect" href="structTimeZoneSetting.html" title="The time zone of the pump." alt="" coords="243,235,376,263"/>
+<area shape="poly" title=" " alt="" coords="391,239,509,221,575,207,570,208,511,226,393,244"/>
+<area shape="rect" href="structPhoneTimeZone.html" title="Offsets reported by the phone: standard time and the daylight saving time that applies right now." alt="" coords="5,235,133,263"/>
+<area shape="poly" title=" " alt="" coords="147,246,245,247,240,251,149,252"/>
+<area shape="rect" href="structInsulinTotals.html" title="Insulin delivered in a period, split by kind." alt="" coords="259,314,361,342"/>
+<area shape="poly" title=" " alt="" coords="376,322,442,312,476,302,509,289,539,270,566,248,605,209,609,206,569,252,542,275,511,293,478,307,443,317,377,327"/>
+<area shape="rect" href="structActiveAnnunciations.html" title="Authoritative list of active annunciations, acknowledgement, and snooze state." alt="" coords="233,370,387,398"/>
+<area shape="poly" title=" " alt="" coords="402,381,457,370,484,361,508,348,546,315,576,276,597,237,611,209,615,206,602,239,580,279,550,319,512,352,486,366,459,375,403,386"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
@@ -165,6 +167,10 @@ Public Attributes</h2></td></tr>
 <tr class="memdesc:a58644e0a27681ac4dd5024055d0cc3ae"><td class="mdescLeft">&#160;</td><td class="mdescRight">False if the lifetime counters could not be read.  <br /></td></tr>
 <tr class="memitem:a5c5ac588b1b400389538fe9b680c4a87" id="r_a5c5ac588b1b400389538fe9b680c4a87"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5c5ac588b1b400389538fe9b680c4a87">nextHistorySequence</a> {0U}</td></tr>
 <tr class="memdesc:a5c5ac588b1b400389538fe9b680c4a87"><td class="mdescLeft">&#160;</td><td class="mdescRight">Changes with every entry in the pump history.  <br /></td></tr>
+<tr class="memitem:affa961e629b0a5a3a3c313ad466d1163" id="r_affa961e629b0a5a3a3c313ad466d1163"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#affa961e629b0a5a3a3c313ad466d1163">snapshotSequence</a> {0U}</td></tr>
+<tr class="memdesc:affa961e629b0a5a3a3c313ad466d1163"><td class="mdescLeft">&#160;</td><td class="mdescRight">Monotonic publish sequence (0 in synthetic unit tests).  <br /></td></tr>
+<tr class="memitem:a3fb858f61d3eb88dde6a93956a167d6a" id="r_a3fb858f61d3eb88dde6a93956a167d6a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structActiveAnnunciations.html">ActiveAnnunciations</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3fb858f61d3eb88dde6a93956a167d6a">annunciations</a> {}</td></tr>
+<tr class="memdesc:a3fb858f61d3eb88dde6a93956a167d6a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Authoritative active/acknowledged/snoozed annunciations.  <br /></td></tr>
 <tr class="memitem:a2239f20441609be88c4b2c1cfdb40375" id="r_a2239f20441609be88c4b2c1cfdb40375"><td class="memItemLeft" align="right" valign="top">time_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2239f20441609be88c4b2c1cfdb40375">timestamp</a> {0}</td></tr>
 </table>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
@@ -225,6 +231,22 @@ Public Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="a3fb858f61d3eb88dde6a93956a167d6a" name="a3fb858f61d3eb88dde6a93956a167d6a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3fb858f61d3eb88dde6a93956a167d6a">&#9670;&#160;</a></span>annunciations</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structActiveAnnunciations.html">ActiveAnnunciations</a> PumpTherapySnapshot::annunciations {}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Authoritative active/acknowledged/snoozed annunciations. </p>
 
 </div>
 </div>
@@ -533,6 +555,22 @@ Public Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="affa961e629b0a5a3a3c313ad466d1163" name="affa961e629b0a5a3a3c313ad466d1163"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#affa961e629b0a5a3a3c313ad466d1163">&#9670;&#160;</a></span>snapshotSequence</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint32_t PumpTherapySnapshot::snapshotSequence {0U}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Monotonic publish sequence (0 in synthetic unit tests). </p>
 
 </div>
 </div>

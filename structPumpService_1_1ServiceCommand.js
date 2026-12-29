@@ -5,6 +5,8 @@ var structPumpService_1_1ServiceCommand =
     [ "basalProfile", "structPumpService_1_1ServiceCommand.html#a0d121214bac4c2c360d7fd5de61c2b9a", null ],
     [ "bolus", "structPumpService_1_1ServiceCommand.html#a78ff0467a64dfdb70430c4f1a3b612f9", null ],
     [ "confirmPhoneZone", "structPumpService_1_1ServiceCommand.html#a3b47fe898ee9d10a01cf6237703a473a", null ],
+    [ "expectedAnnunciationSequence", "structPumpService_1_1ServiceCommand.html#a91c7486c581b94e36bd595d1ebb2bca8", null ],
+    [ "hasExpectedAnnunciationSequence", "structPumpService_1_1ServiceCommand.html#a056a4b5ee93415b36d5903b72979bf80", null ],
     [ "history", "structPumpService_1_1ServiceCommand.html#ac944ae07b5cb2496f633a50720ea82f9", null ],
     [ "hmiAudio", "structPumpService_1_1ServiceCommand.html#a8fb7e9516567be4712a274d8373fc3b8", null ],
     [ "payload", "structPumpService_1_1ServiceCommand.html#acd8bedc386252d74939f6cf7242f1100", null ],

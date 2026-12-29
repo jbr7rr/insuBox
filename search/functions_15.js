@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['unacknowledgedalarmcount_0',['unacknowledgedAlarmCount',['../structActiveAnnunciations.html#aba146d4fc0fbdb021764c24ffe6cf4f3',1,'ActiveAnnunciations']]],
+  ['unacknowledgedalarmcount_0',['unacknowledgedAlarmCount',['../structHmiState.html#a1620f25cf0037c5cce311c6f8eea1bcf',1,'HmiState::unacknowledgedAlarmCount()'],['../structActiveAnnunciations.html#aba146d4fc0fbdb021764c24ffe6cf4f3',1,'ActiveAnnunciations::unacknowledgedAlarmCount()']]],
   ['units_1',['units',['../namespacesteps.html#a3d6c0b25f1fdf14f5727b8d383cab44d',1,'steps']]],
   ['unitstoalignedsteps_2',['unitsToAlignedSteps',['../classMotor.html#aca73e7b7a03ccb5c3434c1c955883df2',1,'Motor']]],
   ['unlock_3',['unlock',['../classutils_1_1mutex.html#a7763092594e6af0e686ad2ff179db2f1',1,'utils::mutex']]],
@@ -8,7 +8,7 @@ var searchData=
   ['update_5',['update',['../classhmi__ui_1_1MainScreen.html#a149f08584fcc713ecd6b09ed2f021c05',1,'hmi_ui::MainScreen::update()'],['../classhmi__ui_1_1PairPhoneScreen.html#a16276a14984d14c5d04a9ded7a8606a1',1,'hmi_ui::PairPhoneScreen::update()'],['../classhmi__ui_1_1StatusScreen.html#a7362238bc205c048dd4b52242f2b07cb',1,'hmi_ui::StatusScreen::update()'],['../namespacebt__bas.html#a7ab80e3d538cba6e0d1ada56f982507b',1,'bt_bas::update()'],['../namespacebt__cts.html#a7387c7ac89932296fbf33cd0d0d11354',1,'bt_cts::update()']]],
   ['updateactionbuttons_6',['updateActionButtons',['../classhmi__ui_1_1MainScreen.html#a51a2ddcde7ebbef06472d99f8488bd23',1,'hmi_ui::MainScreen']]],
   ['updateactivelabels_7',['updateActiveLabels',['../classhmi__ui_1_1TbrScreen.html#a4f4954fc7241ad6c645a511e434fcc0d',1,'hmi_ui::TbrScreen']]],
-  ['updateannunciation_8',['updateAnnunciation',['../structActiveAnnunciations.html#ab59c96ce0fe255ca93e6380e9e66b431',1,'ActiveAnnunciations']]],
+  ['updateannunciation_8',['updateAnnunciation',['../structActiveAnnunciations.html#abd7fe186fa65f89591eb30d8040aafaa',1,'ActiveAnnunciations']]],
   ['updatedelivery_9',['updateDelivery',['../classhmi__ui_1_1MainScreen.html#a9cf41962cd51e12789d411c36423f699',1,'hmi_ui::MainScreen']]],
   ['updateeditfooter_10',['updateEditFooter',['../classhmi__ui_1_1BasalEditorScreen.html#a59c41343e4a5ca0be6cf8ce029b4f718',1,'hmi_ui::BasalEditorScreen::updateEditFooter()'],['../classhmi__ui_1_1TbrScreen.html#a07b2f893ff6bd77791888ce8d645bdec',1,'hmi_ui::TbrScreen::updateEditFooter()']]],
   ['updateglucose_11',['updateGlucose',['../classhmi__ui_1_1MainScreen.html#a7f27c34338095c891ccaf095cecc8a72',1,'hmi_ui::MainScreen']]],

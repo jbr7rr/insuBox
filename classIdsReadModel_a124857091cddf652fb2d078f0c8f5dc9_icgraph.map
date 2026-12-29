@@ -1,5 +1,0 @@
-<map id="IdsReadModel::onAnnunciation" name="IdsReadModel::onAnnunciation">
-<area shape="rect" id="Node000001" title="Record or clear an annunciation." alt="" coords="300,14,522,42"/>
-<area shape="rect" id="Node000002" href="$classInsulinDeliveryDevice.html#a2e45e103fcfef3c79d54acb81c2696e4" title="Handle updates to the insulin delivery device annunciation status." alt="" coords="5,5,252,50"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="282,28,252,30,252,25,287,28"/>
-</map>

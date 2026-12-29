@@ -1,32 +1,32 @@
 <map id="IdsCommandHandlerTest" name="IdsCommandHandlerTest">
-<area shape="rect" id="Node000001" title=" " alt="" coords="226,531,411,559"/>
-<area shape="rect" id="Node000002" title=" " alt="" coords="46,430,146,458"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="140,462,291,529,287,532,139,467"/>
-<area shape="rect" id="Node000003" href="$classIdsCommandHandler.html" title="Runs the procedures of the IDD Command Control Point (IDS 3.7), one at a time. No Bluetooth calls,..." alt="" coords="170,430,328,458"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="258,470,277,505,301,531,296,530,272,509,256,475"/>
-<area shape="rect" id="Node000004" href="$classBasalProfileTransfer.html" title="Collects a basal profile that a phone sends in several writes. Nothing is used until it is complete." alt="" coords="174,330,324,357"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="251,371,252,431,247,429,248,375"/>
-<area shape="rect" id="Node000005" href="$classIdsReadModel.html" title="What a phone can read over IDS, built from pump events. No Bluetooth calls and no locking." alt="" coords="423,430,536,458"/>
-<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="450,466,385,509,343,533,341,528,382,505,445,468"/>
-<area shape="rect" id="Node000006" href="$structActiveAnnunciations.html" title="Active annunciations, whether they were acknowledged, and the pump state that ends them." alt="" coords="403,330,557,357"/>
-<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="482,371,482,431,478,428,478,375"/>
-<area shape="rect" id="Node000007" href="$structPumpTherapySnapshot.html" title=" " alt="" coords="301,229,472,257"/>
-<area shape="poly" id="edge15_Node000001_Node000007" title=" " alt="" coords="388,270,388,318,382,378,370,444,349,508,333,533,330,528,344,506,365,443,377,377,382,318,385,274"/>
-<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="410,265,470,329,465,329,408,270"/>
-<area shape="rect" id="Node000008" href="$structActiveBolus.html" title="The bolus that is running." alt="" coords="5,106,104,134"/>
-<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="67,145,90,177,120,203,151,214,196,223,303,235,298,238,195,228,150,219,117,207,86,180,68,150"/>
-<area shape="rect" id="Node000009" href="$structTempBasalRate.html" title=" " alt="" coords="128,106,250,134"/>
-<area shape="poly" id="edge8_Node000007_Node000009" title=" " alt="" coords="202,145,223,176,250,203,274,216,303,228,298,230,272,221,247,207,219,180,201,150"/>
-<area shape="rect" id="Node000010" href="$structBasalProfile.html" title=" " alt="" coords="275,106,373,134"/>
-<area shape="poly" id="edge9_Node000007_Node000010" title=" " alt="" coords="323,147,328,177,338,204,349,216,363,228,358,229,345,220,334,206,323,178,322,152"/>
-<area shape="rect" id="Node000011" href="$structSafetyLimits.html" title=" " alt="" coords="398,106,501,134"/>
-<area shape="poly" id="edge10_Node000007_Node000011" title=" " alt="" coords="444,146,436,177,422,206,403,230,399,227,418,204,431,175,441,151"/>
-<area shape="rect" id="Node000012" href="$structTimeZoneSetting.html" title="The time zone of the pump." alt="" coords="525,106,658,134"/>
-<area shape="poly" id="edge11_Node000007_Node000012" title=" " alt="" coords="582,146,563,180,536,207,506,223,474,234,472,229,504,218,533,203,559,176,578,150"/>
-<area shape="rect" id="Node000013" href="$structPhoneTimeZone.html" title="Offsets reported by the phone: standard time and the daylight saving time that applies right now." alt="" coords="528,5,656,33"/>
-<area shape="poly" id="edge12_Node000012_Node000013" title=" " alt="" coords="593,46,594,106,589,104,591,51"/>
-<area shape="rect" id="Node000014" href="$structInsulinTotals.html" title="Insulin delivered in a period, split by kind." alt="" coords="682,106,784,134"/>
-<area shape="poly" id="edge13_Node000007_Node000014" title=" " alt="" coords="718,144,689,180,652,207,620,218,575,227,474,238,472,233,574,221,618,213,649,203,686,176,714,148"/>
-<area shape="rect" id="Node000015" href="$structIdsReadModel_1_1PhoneBolus.html" title=" " alt="" coords="581,330,778,357"/>
-<area shape="poly" id="edge14_Node000005_Node000015" title=" " alt="" coords="657,367,630,390,600,409,537,432,536,427,597,404,627,386,652,369"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="1155,131,1339,159"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="905,47,1006,75"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1021,67,1076,77,1131,91,1178,109,1221,131,1215,130,1176,114,1130,97,1075,82,1021,72"/>
+<area shape="rect" id="Node000003" href="$classIdsCommandHandler.html" title="Runs the procedures of the IDD Command Control Point (IDS 3.7), one at a time. No Bluetooth calls,..." alt="" coords="876,99,1035,127"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="1050,120,1157,134,1152,135,1050,126"/>
+<area shape="rect" id="Node000004" href="$classBasalProfileTransfer.html" title="Collects a basal profile that a phone sends in several writes. Nothing is used until it is complete." alt="" coords="558,99,708,127"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="723,110,878,112,873,113,724,115"/>
+<area shape="rect" id="Node000005" href="$classIdsReadModel.html" title="What a phone can read over IDS, built from pump events. No Bluetooth calls and no locking." alt="" coords="899,223,1012,251"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="1028,234,1079,229,1130,217,1158,204,1185,188,1227,160,1231,158,1188,193,1161,209,1132,222,1080,234,1028,240"/>
+<area shape="rect" id="Node000006" href="$structPumpTherapySnapshot.html" title=" " alt="" coords="547,184,718,212"/>
+<area shape="poly" id="edge15_Node000001_Node000006" title=" " alt="" coords="733,187,1157,152,1151,153,734,192"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="727,212,756,216,901,233,896,233,755,222,727,218"/>
+<area shape="rect" id="Node000007" href="$structActiveBolus.html" title="The bolus that is running." alt="" coords="261,16,359,44"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="374,24,409,27,445,34,481,46,512,67,524,84,526,102,528,119,536,136,565,163,599,184,593,184,562,167,532,140,523,120,521,102,519,86,508,71,478,51,444,39,408,32,376,29"/>
+<area shape="rect" id="Node000008" href="$structTempBasalRate.html" title=" " alt="" coords="249,72,371,100"/>
+<area shape="poly" id="edge7_Node000006_Node000008" title=" " alt="" coords="386,92,448,103,511,122,611,183,605,184,509,127,447,109,387,97"/>
+<area shape="rect" id="Node000009" href="$structBasalProfile.html" title=" " alt="" coords="261,128,359,156"/>
+<area shape="poly" id="edge8_Node000006_Node000009" title=" " alt="" coords="374,148,510,169,572,183,567,184,510,174,375,153"/>
+<area shape="rect" id="Node000010" href="$structSafetyLimits.html" title=" " alt="" coords="258,184,362,212"/>
+<area shape="poly" id="edge9_Node000006_Node000010" title=" " alt="" coords="377,195,549,197,544,199,378,201"/>
+<area shape="rect" id="Node000011" href="$structTimeZoneSetting.html" title="The time zone of the pump." alt="" coords="243,240,376,268"/>
+<area shape="poly" id="edge10_Node000006_Node000011" title=" " alt="" coords="391,243,510,226,582,212,577,213,510,231,393,248"/>
+<area shape="rect" id="Node000012" href="$structPhoneTimeZone.html" title="Offsets reported by the phone: standard time and the daylight saving time that applies right now." alt="" coords="5,240,133,268"/>
+<area shape="poly" id="edge11_Node000011_Node000012" title=" " alt="" coords="147,251,245,252,240,256,149,257"/>
+<area shape="rect" id="Node000013" href="$structInsulinTotals.html" title="Insulin delivered in a period, split by kind." alt="" coords="259,319,361,347"/>
+<area shape="poly" id="edge12_Node000006_Node000013" title=" " alt="" coords="376,332,444,322,478,311,508,294,517,284,520,274,524,262,532,250,561,227,591,213,596,211,564,231,536,253,529,264,525,276,522,287,512,298,480,316,445,328,377,337"/>
+<area shape="rect" id="Node000014" href="$structActiveAnnunciations.html" title="Authoritative list of active annunciations, acknowledgement, and snooze state." alt="" coords="233,375,387,403"/>
+<area shape="poly" id="edge13_Node000006_Node000014" title=" " alt="" coords="403,395,431,393,459,387,485,376,508,360,518,348,522,335,522,309,520,281,523,265,532,250,557,226,585,213,590,211,560,230,536,253,528,267,525,281,527,309,528,336,523,350,512,364,488,381,461,392,432,398,403,400"/>
+<area shape="rect" id="Node000015" href="$structIdsReadModel_1_1PhoneBolus.html" title=" " alt="" coords="534,263,731,291"/>
+<area shape="poly" id="edge14_Node000005_Node000015" title=" " alt="" coords="746,268,852,256,896,251,901,250,853,262,747,273"/>
 </map>

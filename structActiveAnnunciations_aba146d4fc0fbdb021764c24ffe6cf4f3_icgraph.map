@@ -1,5 +1,0 @@
-<map id="ActiveAnnunciations::unacknowledgedAlarmCount" name="ActiveAnnunciations::unacknowledgedAlarmCount">
-<area shape="rect" id="Node000001" title="Count how many active annunciations are not yet acknowledged." alt="" coords="122,5,338,50"/>
-<area shape="rect" id="Node000002" href="$tst__HmiService_8cpp.html#a5fdfc997f3cc2858c042f40f6e076951" title=" " alt="" coords="5,14,74,42"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="104,28,74,30,74,25,109,27"/>
-</map>

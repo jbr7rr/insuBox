@@ -1,17 +1,15 @@
 <map id="bt_conn_unref" name="bt_conn_unref">
-<area shape="rect" id="Node000001" title=" " alt="" coords="796,65,909,93"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="796,32,909,60"/>
 <area shape="rect" id="Node000002" href="$classBLEComm.html#a3b2fda19e53837569cf643e7a87747af" title=" " alt="" coords="503,5,748,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="795,60,747,47,702,36,703,31,748,42,800,60"/>
-<area shape="rect" id="Node000006" href="$classTestDevice.html#a20fbb4a21966123770a6470e17b191d4" title="Handle GATT write to the IDD Record Access Control Point characteristic." alt="" coords="517,57,734,102"/>
-<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="777,79,734,82,734,77,782,79"/>
-<area shape="rect" id="Node000007" href="$classBLEComm.html#a8f87047e95ccdba0c8dc1b2d2af08196" title=" " alt="" coords="505,125,746,153"/>
-<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="800,98,748,116,703,127,702,122,747,111,795,99"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="777,37,748,36,748,31,783,37"/>
+<area shape="rect" id="Node000006" href="$classBLEComm.html#a8f87047e95ccdba0c8dc1b2d2af08196" title=" " alt="" coords="505,57,746,85"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="782,54,747,60,746,55,777,54"/>
 <area shape="rect" id="Node000003" href="$classBLEComm.html#a0e992073f3c387b2b0d184d1de1f4ca4" title=" " alt="" coords="289,5,439,33"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="485,20,440,22,439,17,490,19"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="485,19,440,22,440,17,490,19"/>
 <area shape="rect" id="Node000004" href="$classBLEComm.html#a61c5b252f1f8a5a33ba7eba5a33b9cd2" title="Initialize the Zephyr BLE stack, register callbacks, and start advertising." alt="" coords="108,5,225,33"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="271,20,226,22,225,17,276,18"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="271,20,226,22,225,17,276,19"/>
 <area shape="rect" id="Node000005" href="$app_2src_2main_8cpp.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="5,5,60,33"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="90,21,61,22,59,17,94,17"/>
-<area shape="rect" id="Node000008" href="$classBLEComm.html#a6c6d0a936666548ec44440cc561f3854" title=" " alt="" coords="273,125,455,153"/>
-<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="486,139,456,142,456,137,492,139"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="90,21,61,22,60,17,94,18"/>
+<area shape="rect" id="Node000007" href="$classBLEComm.html#a6c6d0a936666548ec44440cc561f3854" title=" " alt="" coords="273,57,455,85"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="486,71,456,74,456,69,492,71"/>
 </map>

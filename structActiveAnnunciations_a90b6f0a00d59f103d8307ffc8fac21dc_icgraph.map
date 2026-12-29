@@ -1,0 +1,15 @@
+<map id="ActiveAnnunciations::acknowledgeAnnunciation" name="ActiveAnnunciations::acknowledgeAnnunciation">
+<area shape="rect" id="Node000001" title="Acknowledge an active annunciation (clearing one&#45;shot notices, silencing persistent faults)." alt="" coords="122,128,322,172"/>
+<area shape="rect" id="Node000002" href="$tst__ActiveAnnunciations_8cpp.html#adb4dc318fce3d989210a564749d25cb1" title=" " alt="" coords="13,5,66,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="175,120,60,36,61,31,180,117"/>
+<area shape="rect" id="Node000003" href="$tst__ActiveAnnunciations_8cpp.html#a24b6953a6f9448000f4faf80cb579a45" title=" " alt="" coords="13,57,66,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="152,122,67,85,66,80,157,119"/>
+<area shape="rect" id="Node000004" href="$tst__ActiveAnnunciations_8cpp.html#a26d1a556c4671ea63b804c66ca3a8d75" title=" " alt="" coords="13,109,66,137"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="104,134,67,129,66,124,108,131"/>
+<area shape="rect" id="Node000005" href="$tst__ActiveAnnunciations_8cpp.html#a086c635d08cbe503401bcda93291fffe" title=" " alt="" coords="13,161,66,189"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="104,168,68,174,65,169,108,164"/>
+<area shape="rect" id="Node000006" href="$tst__HmiService_8cpp.html#a5fdfc997f3cc2858c042f40f6e076951" title=" " alt="" coords="5,213,74,241"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="152,181,75,215,73,211,154,176"/>
+<area shape="rect" id="Node000007" href="$tst__HmiService_8cpp.html#a3d6d624e69a48f021c1ff61891c19592" title=" " alt="" coords="5,265,74,293"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="178,184,62,267,59,263,175,180"/>
+</map>

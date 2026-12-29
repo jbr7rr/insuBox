@@ -1,8 +1,6 @@
 var hierarchy =
 [
-    [ "ActiveAnnunciations", "structActiveAnnunciations.html", [
-      [ "HmiState", "structHmiState.html", null ]
-    ] ],
+    [ "ActiveAnnunciations", "structActiveAnnunciations.html", null ],
     [ "ActiveBolus", "structActiveBolus.html", null ],
     [ "AidDisplayState", "structAidDisplayState.html", null ],
     [ "AlarmAcknowledge", "structAlarmAcknowledge.html", null ],
@@ -14,6 +12,8 @@ var hierarchy =
     [ "hmi_ui::AlarmOverlayContent", "structhmi__ui_1_1AlarmOverlayContent.html", null ],
     [ "AlarmSnooze", "structAlarmSnooze.html", null ],
     [ "AnnunciationIds", "classAnnunciationIds.html", null ],
+    [ "AnnunciationReconcileState", "structAnnunciationReconcileState.html", null ],
+    [ "PumpService::AnnunciationSnooze", "structPumpService_1_1AnnunciationSnooze.html", null ],
     [ "BasalBucket", "structBasalBucket.html", null ],
     [ "hmi_ui::BasalEditorCallbacks", "structhmi__ui_1_1BasalEditorCallbacks.html", null ],
     [ "hmi_ui::BasalEditorScreen", "classhmi__ui_1_1BasalEditorScreen.html", null ],
@@ -81,6 +81,7 @@ var hierarchy =
     [ "HistoryExport", "classHistoryExport.html", null ],
     [ "HistoryPage", "structHistoryPage.html", null ],
     [ "HmiAudioRequest", "structHmiAudioRequest.html", null ],
+    [ "HmiState", "structHmiState.html", null ],
     [ "hmi_ui::HoldConfirmCallbacks", "structhmi__ui_1_1HoldConfirmCallbacks.html", null ],
     [ "hmi_ui::HoldConfirmConfig", "structhmi__ui_1_1HoldConfirmConfig.html", null ],
     [ "hmi_ui::HoldConfirmScreen", "classhmi__ui_1_1HoldConfirmScreen.html", null ],
@@ -221,7 +222,6 @@ var hierarchy =
     [ "SFloatTestParams", "structSFloatTestParams.html", null ],
     [ "ShellService", "classShellService.html", null ],
     [ "HmiService::SimpleTask", "structHmiService_1_1SimpleTask.html", null ],
-    [ "IdsReadModel::Snooze", "structIdsReadModel_1_1Snooze.html", null ],
     [ "PumpService::StartConditions", "structPumpService_1_1StartConditions.html", null ],
     [ "FakeStepperDriver::State", "structFakeStepperDriver_1_1State.html", null ],
     [ "FakeStepTimer::State", "structFakeStepTimer_1_1State.html", null ],

@@ -1,5 +1,0 @@
-<map id="IdsReadModel::onSnooze" name="IdsReadModel::onSnooze">
-<area shape="rect" id="Node000001" title="Mark an annunciation as snoozed for annunciation_policy::SNOOZE_SEC." alt="" coords="218,14,402,42"/>
-<area shape="rect" id="Node000002" href="$classInsulinDeliveryDevice.html#af3381bfa4617845abbaca973dd8c686c" title="Handle an alarm that is silenced for a short time." alt="" coords="5,5,170,50"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="200,28,170,30,170,25,205,27"/>
-</map>

@@ -67,6 +67,7 @@ var annotated_dup =
     [ "AlarmSnooze", "structAlarmSnooze.html", "structAlarmSnooze" ],
     [ "AnnunciationIds", "classAnnunciationIds.html", "classAnnunciationIds" ],
     [ "AnnunciationIdsTest", "classAnnunciationIdsTest.html", "classAnnunciationIdsTest" ],
+    [ "AnnunciationReconcileState", "structAnnunciationReconcileState.html", "structAnnunciationReconcileState" ],
     [ "BasalBucket", "structBasalBucket.html", "structBasalBucket" ],
     [ "BasalProfile", "structBasalProfile.html", "structBasalProfile" ],
     [ "BasalProfileRecord", "structBasalProfileRecord.html", "structBasalProfileRecord" ],

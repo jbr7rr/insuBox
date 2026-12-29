@@ -1,28 +1,22 @@
 <map id="HmiState::highestActiveAlarm" name="HmiState::highestActiveAlarm">
-<area shape="rect" id="Node000001" title="Return metadata for the highest&#45;priority active annunciation (acknowledged or not)." alt="" coords="754,189,972,217"/>
-<area shape="rect" id="Node000002" href="$structHmiState.html#af15da5abd9ab9665800d9dc8cc6e7e6f" title="Check whether starting a new bolus is currently blocked by the pump&#39;s safety checks or any active CRI..." alt="" coords="517,136,706,164"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="777,186,680,167,680,162,782,185"/>
-<area shape="rect" id="Node000012" href="$tst__HmiService_8cpp.html#a5fdfc997f3cc2858c042f40f6e076951" title=" " alt="" coords="577,189,646,217"/>
-<area shape="poly" id="edge11_Node000001_Node000012" title=" " alt="" coords="735,203,646,206,646,201,741,203"/>
-<area shape="rect" id="Node000013" href="$classhmi__ui_1_1MainScreen.html#a518aab1e3a3ee9eeed554ae9dbe2d318" title=" " alt="" coords="532,245,691,290"/>
-<area shape="poly" id="edge12_Node000001_Node000013" title=" " alt="" coords="794,221,692,250,691,244,788,222"/>
-<area shape="rect" id="Node000003" href="$tst__HmiService_8cpp.html#a0c1379fbb0c270e86115437f1b0775e6" title=" " alt="" coords="352,5,421,33"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="580,125,530,87,468,48,422,30,421,25,471,43,533,83,585,126"/>
-<area shape="rect" id="Node000004" href="$tst__HmiService_8cpp.html#ac9305496d55e3b004bc4e6e5086c77b7" title=" " alt="" coords="352,57,421,85"/>
-<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="556,131,468,100,421,84,421,79,470,95,561,130"/>
-<area shape="rect" id="Node000005" href="$tst__HmiService_8cpp.html#a42b920d8b6f80dbf1665b8d7157a6b76" title=" " alt="" coords="352,109,421,137"/>
-<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="500,137,422,130,421,125,505,136"/>
-<area shape="rect" id="Node000006" href="$tst__MainScreenVfb_8cpp.html#ae430c28bc43639a2778736b835ada9fc" title=" " alt="" coords="352,161,421,189"/>
-<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="500,163,422,174,421,169,505,161"/>
-<area shape="rect" id="Node000007" href="$classhmi__ui_1_1MainScreen.html#a51a2ddcde7ebbef06472d99f8488bd23" title=" " alt="" coords="304,213,469,258"/>
-<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="546,168,518,180,470,203,443,215,441,210,468,198,516,175,541,170"/>
-<area shape="rect" id="Node000008" href="$classhmi__ui_1_1MainScreen.html#a149f08584fcc713ecd6b09ed2f021c05" title="Refresh all labels, colors, progress bars, plot points, and action buttons from state." alt="" coords="107,244,256,288"/>
-<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="286,250,257,257,256,252,291,249"/>
-<area shape="rect" id="Node000009" href="$tst__SafetyUxVfb_8cpp.html#aaa4e3602d97d8abf1898a2df7f9ab4ce" title=" " alt="" coords="5,200,59,228"/>
-<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="99,239,59,226,59,220,103,236"/>
-<area shape="rect" id="Node000010" href="$tst__SafetyUxVfb_8cpp.html#a92e043c3a6e61f7d9fe8778c87dad34e" title=" " alt="" coords="5,252,59,280"/>
-<area shape="poly" id="edge9_Node000008_Node000010" title=" " alt="" coords="89,267,60,268,58,263,93,264"/>
-<area shape="rect" id="Node000011" href="$tst__SafetyUxVfb_8cpp.html#ad3983c076b6bd5b9666de5475bc6cf23" title=" " alt="" coords="5,304,59,332"/>
-<area shape="poly" id="edge10_Node000008_Node000011" title=" " alt="" coords="98,295,60,311,58,306,103,293"/>
-<area shape="poly" id="edge13_Node000013_Node000008" title=" " alt="" coords="515,270,304,272,257,271,256,266,304,267,520,268"/>
+<area shape="rect" id="Node000001" title="Return metadata for the highest&#45;priority active annunciation (acknowledged or not)." alt="" coords="754,84,972,112"/>
+<area shape="rect" id="Node000002" href="$structHmiState.html#af15da5abd9ab9665800d9dc8cc6e7e6f" title="Check whether starting a new bolus is currently blocked by the pump&#39;s safety checks or any active CRI..." alt="" coords="517,32,706,60"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="775,80,682,63,682,58,780,80"/>
+<area shape="rect" id="Node000009" href="$tst__HmiService_8cpp.html#a5fdfc997f3cc2858c042f40f6e076951" title=" " alt="" coords="577,84,646,112"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="735,98,646,100,646,95,741,98"/>
+<area shape="rect" id="Node000010" href="$classhmi__ui_1_1MainScreen.html#a518aab1e3a3ee9eeed554ae9dbe2d318" title=" " alt="" coords="308,126,466,171"/>
+<area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="768,114,706,126,580,138,466,147,466,141,579,133,705,121,763,115"/>
+<area shape="rect" id="Node000003" href="$tst__MainScreenVfb_8cpp.html#ae430c28bc43639a2778736b835ada9fc" title=" " alt="" coords="352,5,421,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="500,33,422,26,421,21,505,32"/>
+<area shape="rect" id="Node000004" href="$classhmi__ui_1_1MainScreen.html#a51a2ddcde7ebbef06472d99f8488bd23" title=" " alt="" coords="304,57,469,102"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="500,63,470,69,469,64,505,61"/>
+<area shape="rect" id="Node000005" href="$classhmi__ui_1_1MainScreen.html#a149f08584fcc713ecd6b09ed2f021c05" title="Refresh all labels, colors, progress bars, plot points, and action buttons from state." alt="" coords="107,92,256,136"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="286,96,257,104,256,99,291,95"/>
+<area shape="rect" id="Node000006" href="$tst__SafetyUxVfb_8cpp.html#aaa4e3602d97d8abf1898a2df7f9ab4ce" title=" " alt="" coords="5,48,59,76"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="99,87,59,74,59,68,103,84"/>
+<area shape="rect" id="Node000007" href="$tst__SafetyUxVfb_8cpp.html#a92e043c3a6e61f7d9fe8778c87dad34e" title=" " alt="" coords="5,100,59,128"/>
+<area shape="poly" id="edge6_Node000005_Node000007" title=" " alt="" coords="89,115,60,116,58,111,93,112"/>
+<area shape="rect" id="Node000008" href="$tst__SafetyUxVfb_8cpp.html#ad3983c076b6bd5b9666de5475bc6cf23" title=" " alt="" coords="5,152,59,180"/>
+<area shape="poly" id="edge7_Node000005_Node000008" title=" " alt="" coords="98,143,60,159,58,154,103,141"/>
+<area shape="poly" id="edge10_Node000010_Node000005" title=" " alt="" coords="289,133,256,129,256,124,295,132"/>
 </map>

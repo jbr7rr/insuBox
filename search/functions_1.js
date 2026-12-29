@@ -8,7 +8,7 @@ var searchData=
   ['accruebasallocked_5',['accrueBasalLocked',['../classPumpService.html#ae4edb6699fcc657b733c22be1e852589',1,'PumpService']]],
   ['accrueuntil_6',['accrueUntil',['../classBasalScheduler.html#ae7bb9d99487891671d00770ac44d3e26',1,'BasalScheduler']]],
   ['acknowledgealarm_7',['acknowledgeAlarm',['../classHmiService.html#a93129caec80ca8448ccae37d65c7c8c2',1,'HmiService::acknowledgeAlarm()'],['../classIHmiCallback.html#a07ca6fe9be2833cb15eb121db00b7477',1,'IHmiCallback::acknowledgeAlarm()']]],
-  ['acknowledgeannunciation_8',['acknowledgeAnnunciation',['../structActiveAnnunciations.html#ac19a029d459cb1b9a84e96c520b04dd8',1,'ActiveAnnunciations']]],
+  ['acknowledgeannunciation_8',['acknowledgeAnnunciation',['../structActiveAnnunciations.html#a90b6f0a00d59f103d8307ffc8fac21dc',1,'ActiveAnnunciations']]],
   ['acknowledgeclockjump_9',['acknowledgeClockJump',['../classSafetySupervisor.html#af2cbcb916e29e0d6bab8132473b8ea68',1,'SafetySupervisor']]],
   ['actionbutton_10',['actionButton',['../classhmi__ui_1_1AlarmOverlay.html#ad83aa084d737908dac718c3db9027b86',1,'hmi_ui::AlarmOverlay']]],
   ['activebasalrate_11',['activeBasalRate',['../classIdsReadModel.html#adbd02ec708d87bb6dde94b3c2012625f',1,'IdsReadModel']]],

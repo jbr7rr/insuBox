@@ -137,6 +137,8 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a8527c9dbb05303c8d815340fa7ef2db2" id="r_a8527c9dbb05303c8d815340fa7ef2db2"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classPumpService.html#ad16c509c77d8dd2ccb7695bbdd2fd6de">CommandType</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8527c9dbb05303c8d815340fa7ef2db2">type</a> {<a class="el" href="classPumpService.html#ad16c509c77d8dd2ccb7695bbdd2fd6deafdef8fd98e1d9fff624f960e11a525b5">CommandType::BOLUS_REQUEST</a>}</td></tr>
 <tr class="memitem:a500ea0d03bc46e16490363f7b6ce42b7" id="r_a500ea0d03bc46e16490363f7b6ce42b7"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a500ea0d03bc46e16490363f7b6ce42b7">stopGeneration</a> {0U}</td></tr>
 <tr class="memitem:ad781c2a3309276aae5c40cad614d399d" id="r_ad781c2a3309276aae5c40cad614d399d"><td class="memItemLeft" align="right" valign="top">int64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad781c2a3309276aae5c40cad614d399d">receivedUptimeSec</a> {0}</td></tr>
+<tr class="memitem:a91c7486c581b94e36bd595d1ebb2bca8" id="r_a91c7486c581b94e36bd595d1ebb2bca8"><td class="memItemLeft" align="right" valign="top">uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a91c7486c581b94e36bd595d1ebb2bca8">expectedAnnunciationSequence</a> {0U}</td></tr>
+<tr class="memitem:a056a4b5ee93415b36d5903b72979bf80" id="r_a056a4b5ee93415b36d5903b72979bf80"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a056a4b5ee93415b36d5903b72979bf80">hasExpectedAnnunciationSequence</a> {false}</td></tr>
 <tr class="memitem:"><td class="memItemLeft anon">union {&#160;</td><td class="memItemRight" valign="bottom"></td></tr>
 <tr class="memitem:a6c1ae62995248cecf81ec6d71210c977" id="r_a6c1ae62995248cecf81ec6d71210c977"><td class="memItemLeft anon">&#160;&#160;&#160;<a class="el" href="structBolusRequest.html">BolusRequest</a>&#160;&#160;&#160;<a class="el" href="#a78ff0467a64dfdb70430c4f1a3b612f9">bolus</a>&#160;</td><td class="memItemRight" valign="bottom"></td></tr>
 <tr class="memitem:a53b31d9a96ed7c9c301850bfc55a4cf8" id="r_a53b31d9a96ed7c9c301850bfc55a4cf8"><td class="memItemLeft anon">&#160;&#160;&#160;<a class="el" href="structTempBasalRequest.html">TempBasalRequest</a>&#160;&#160;&#160;<a class="el" href="#aa7c4ada935a099d153bc0faa5ff84649">tempBasal</a>&#160;</td><td class="memItemRight" valign="bottom"></td></tr>
@@ -218,6 +220,34 @@ Public Attributes</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">bool PumpService::ServiceCommand::confirmPhoneZone</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a91c7486c581b94e36bd595d1ebb2bca8" name="a91c7486c581b94e36bd595d1ebb2bca8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a91c7486c581b94e36bd595d1ebb2bca8">&#9670;&#160;</a></span>expectedAnnunciationSequence</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint16_t PumpService::ServiceCommand::expectedAnnunciationSequence {0U}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a056a4b5ee93415b36d5903b72979bf80" name="a056a4b5ee93415b36d5903b72979bf80"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a056a4b5ee93415b36d5903b72979bf80">&#9670;&#160;</a></span>hasExpectedAnnunciationSequence</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool PumpService::ServiceCommand::hasExpectedAnnunciationSequence {false}</td>
         </tr>
       </table>
 </div><div class="memdoc">

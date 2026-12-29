@@ -43,6 +43,7 @@ var classHmiService =
     [ "mDispatcher", "classHmiService.html#a4fd3a0d7c1d386d8aef1260c7dbe5899", null ],
     [ "mHmiDevice", "classHmiService.html#a8e593c1a7e3e4917c72f460e7b104694", null ],
     [ "mInitTask", "classHmiService.html#a923e2840cabffa728affa43c4fb678b5", null ],
+    [ "mLastSnapshotSequence", "classHmiService.html#a9032c80809a82a9e2b059a8a9ac44ae2", null ],
     [ "mPassKeyDisplayTask", "classHmiService.html#a235c80f6cee67d2f9d6fb1a6e57523a6", null ],
     [ "mState", "classHmiService.html#a16332c72360837587f8054d3781e9178", null ],
     [ "mStateMutex", "classHmiService.html#a22a270afafccf98634de9f499bcc86cb", null ],

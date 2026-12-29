@@ -1,0 +1,48 @@
+<map id="ActiveAnnunciations::updateAnnunciation" name="ActiveAnnunciations::updateAnnunciation">
+<area shape="rect" id="Node000001" title="Record or clear an active annunciation in the fixed&#45;size list." alt="" coords="370,484,529,529"/>
+<area shape="rect" id="Node000002" href="$structActiveAnnunciations.html#a90b6f0a00d59f103d8307ffc8fac21dc" title="Acknowledge an active annunciation (clearing one&#45;shot notices, silencing persistent faults)." alt="" coords="122,220,322,265"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="433,469,416,428,392,379,360,329,320,286,295,268,293,263,324,282,364,326,396,376,421,426,439,469"/>
+<area shape="rect" id="Node000003" href="$tst__ActiveAnnunciations_8cpp.html#adb4dc318fce3d989210a564749d25cb1" title=" " alt="" coords="13,33,66,60"/>
+<area shape="poly" id="edge10_Node000001_Node000003" title=" " alt="" coords="441,469,427,367,402,236,385,171,366,114,345,68,320,39,290,22,257,12,222,8,186,10,119,22,69,38,65,34,118,17,186,4,222,3,258,7,292,17,324,35,349,65,371,112,391,170,407,235,432,366,447,470"/>
+<area shape="rect" id="Node000004" href="$tst__ActiveAnnunciations_8cpp.html#a24b6953a6f9448000f4faf80cb579a45" title=" " alt="" coords="13,118,66,146"/>
+<area shape="poly" id="edge11_Node000001_Node000004" title=" " alt="" coords="443,468,434,404,413,324,398,283,377,243,351,207,320,177,290,157,257,143,222,134,186,128,119,126,68,130,65,126,119,121,186,123,223,128,259,138,293,152,324,172,356,204,382,241,402,281,419,322,439,403,448,469"/>
+<area shape="rect" id="Node000005" href="$tst__ActiveAnnunciations_8cpp.html#a26d1a556c4671ea63b804c66ca3a8d75" title=" " alt="" coords="13,203,66,231"/>
+<area shape="poly" id="edge12_Node000001_Node000005" title=" " alt="" coords="443,468,433,409,412,336,396,300,376,266,351,235,321,210,289,194,255,185,220,182,185,183,118,194,69,209,65,205,117,189,184,178,220,177,256,180,291,189,323,206,354,231,380,263,400,298,417,335,438,408,448,469"/>
+<area shape="rect" id="Node000006" href="$tst__ActiveAnnunciations_8cpp.html#a086c635d08cbe503401bcda93291fffe" title=" " alt="" coords="13,255,66,283"/>
+<area shape="poly" id="edge13_Node000001_Node000006" title=" " alt="" coords="428,471,385,405,355,372,321,343,272,323,201,303,68,276,65,271,202,298,274,318,323,339,359,368,389,402,433,470"/>
+<area shape="rect" id="Node000007" href="$tst__HmiService_8cpp.html#a5fdfc997f3cc2858c042f40f6e076951" title=" " alt="" coords="5,309,74,336"/>
+<area shape="poly" id="edge17_Node000001_Node000007" title=" " alt="" coords="418,473,376,430,349,408,321,390,255,363,187,344,124,333,75,327,72,322,125,328,188,339,257,357,323,385,352,404,379,426,424,472"/>
+<area shape="rect" id="Node000008" href="$tst__HmiService_8cpp.html#a3d6d624e69a48f021c1ff61891c19592" title=" " alt="" coords="5,363,74,391"/>
+<area shape="poly" id="edge19_Node000001_Node000008" title=" " alt="" coords="403,476,365,453,321,432,254,411,185,396,75,382,73,377,186,391,255,405,323,427,368,448,409,474"/>
+<area shape="rect" id="Node000009" href="$structActiveAnnunciations.html#a78a642006af93e96627ad5712be88394" title="Clear condition&#45;based annunciations whose underlying pump state has recovered." alt="" coords="142,49,302,94"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="444,468,435,395,415,301,399,252,378,203,352,156,320,115,299,97,297,92,324,111,357,153,383,200,404,250,420,300,440,395,449,469"/>
+<area shape="rect" id="Node000010" href="$tst__ActiveAnnunciations_8cpp.html#abd3051e3f641becf91cef7c70b9af559" title=" " alt="" coords="195,441,248,468"/>
+<area shape="poly" id="edge14_Node000001_Node000010" title=" " alt="" coords="353,486,250,463,248,458,357,484"/>
+<area shape="rect" id="Node000011" href="$tst__ActiveAnnunciations_8cpp.html#a3ddf06474ffa5b5a6d0a8e6ac750a7d6" title=" " alt="" coords="195,493,248,520"/>
+<area shape="poly" id="edge15_Node000001_Node000011" title=" " alt="" coords="352,508,250,509,248,504,357,505"/>
+<area shape="rect" id="Node000012" href="$tst__SafetyUxVfb_8cpp.html#ad3983c076b6bd5b9666de5475bc6cf23" title=" " alt="" coords="195,545,248,572"/>
+<area shape="poly" id="edge16_Node000001_Node000012" title=" " alt="" coords="353,530,250,555,248,550,357,526"/>
+<area shape="rect" id="Node000013" href="$tst__HmiService_8cpp.html#a4dd58f5e876d0e04c692f7a59df8a89a" title=" " alt="" coords="188,597,256,624"/>
+<area shape="poly" id="edge18_Node000001_Node000013" title=" " alt="" coords="403,539,367,564,323,586,258,606,255,602,321,581,364,560,407,536"/>
+<area shape="rect" id="Node000014" href="$tst__HmiService_8cpp.html#ac5f5ae81731fd1ea2385b5fb18142ede" title=" " alt="" coords="188,649,256,676"/>
+<area shape="poly" id="edge20_Node000001_Node000014" title=" " alt="" coords="425,539,381,592,354,617,323,638,290,652,258,660,255,656,288,647,321,633,350,613,378,588,421,543"/>
+<area shape="rect" id="Node000015" href="$tst__IdsReadModel_8cpp.html#a0bda67331f144c302ca465bbf65c6caa" title=" " alt="" coords="188,701,256,728"/>
+<area shape="poly" id="edge21_Node000001_Node000015" title=" " alt="" coords="434,541,417,579,392,618,361,657,323,690,290,706,258,714,255,709,289,701,321,686,357,653,387,615,412,576,431,545"/>
+<area shape="rect" id="Node000016" href="$tst__InsuBoxHmiDevice_8cpp.html#afebbce19645c736749bfb5445c239fdc" title=" " alt="" coords="188,753,256,780"/>
+<area shape="poly" id="edge22_Node000001_Node000016" title=" " alt="" coords="440,542,425,590,401,644,367,697,347,721,324,742,291,759,258,767,255,762,289,754,320,738,343,717,363,693,396,641,420,588,437,546"/>
+<area shape="rect" id="Node000017" href="$tst__InsulinDeliveryDevice_8cpp.html#a931272128f887bf17a790da9d66002fd" title=" " alt="" coords="188,805,256,832"/>
+<area shape="poly" id="edge23_Node000001_Node000017" title=" " alt="" coords="444,542,432,600,409,667,374,735,351,767,324,794,291,812,257,819,255,814,289,807,320,790,347,763,369,733,404,665,427,599,441,546"/>
+<area shape="rect" id="Node000018" href="$tst__InsulinDeliveryDevice_8cpp.html#a96d316820c11ea25c77993ef4a85ac87" title=" " alt="" coords="188,857,256,884"/>
+<area shape="poly" id="edge24_Node000001_Node000018" title=" " alt="" coords="447,542,438,610,416,691,400,733,380,774,355,812,324,846,309,856,291,864,257,872,256,866,290,859,306,852,320,842,350,809,375,771,395,731,411,689,433,609,444,547"/>
+<area shape="rect" id="Node000019" href="$tst__InsulinDeliveryDevice_8cpp.html#ac620d16daab13bde316ab7ec6686b1ce" title=" " alt="" coords="188,909,256,936"/>
+<area shape="poly" id="edge25_Node000001_Node000019" title=" " alt="" coords="449,542,443,619,424,714,408,764,386,812,358,858,324,898,309,909,291,916,257,924,256,919,290,911,306,904,320,894,354,855,381,810,403,762,419,712,438,618,446,546"/>
+<area shape="rect" id="Node000020" href="$tst__InsulinDeliveryDevice_8cpp.html#a07c3fef10f535ee2c53e043e811165fa" title=" " alt="" coords="188,961,256,988"/>
+<area shape="poly" id="edge26_Node000001_Node000020" title=" " alt="" coords="450,542,448,628,441,680,431,736,415,794,392,851,362,903,324,950,309,961,292,969,257,976,256,971,290,964,306,956,320,946,358,900,387,848,410,792,425,735,436,679,442,627,448,547"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="187,210,54,63,54,58,192,208"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="168,213,65,149,63,144,173,210"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="104,228,68,223,65,219,108,225"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="104,261,68,267,65,263,108,257"/>
+<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="154,274,75,310,71,306,157,269"/>
+<area shape="poly" id="edge7_Node000002_Node000008" title=" " alt="" coords="177,277,62,364,58,361,179,272"/>
+<area shape="poly" id="edge9_Node000009_Node000004" title=" " alt="" coords="136,102,68,125,65,121,139,97"/>
+</map>

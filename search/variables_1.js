@@ -38,11 +38,13 @@ var searchData=
   ['annunciation_35',['annunciation',['../structPumpAnnunciationStatus.html#ad630fa230eed068e110c4fefe248d567',1,'PumpAnnunciationStatus::annunciation'],['../structAlarmAcknowledge.html#ab5491c37965f4826749e9fd36b4cb0e6',1,'AlarmAcknowledge::annunciation'],['../structAlarmSnooze.html#a1e1b6beb88bea07ddf935d7a8ae7c5ad',1,'AlarmSnooze::annunciation'],['../structSafetyDecision.html#a9ac1d7c11a8696a5e32300adfe8e89e9',1,'SafetyDecision::annunciation']]],
   ['annunciationacknowledged_36',['annunciationAcknowledged',['../structActiveAnnunciations.html#aeae5a04be996473442f3551d8b34cb21',1,'ActiveAnnunciations']]],
   ['annunciationid_37',['annunciationId',['../structIdsCommand.html#a9955ad867921247497c496402676cac4',1,'IdsCommand']]],
-  ['annunciationsequence_38',['annunciationSequence',['../structActiveAnnunciations.html#aa5cd037fc5b0fef2db6419f69446f72f',1,'ActiveAnnunciations']]],
-  ['ansi_39',['ANSI',['../namespacepump.html#a78d27f6d952ad5d755073ead2c9e4cf8',1,'pump']]],
-  ['aphpin_40',['aphPin',['../structDrv8426eConfig.html#accfc447cd2668535a17364d38aab2964',1,'Drv8426eConfig']]],
-  ['asks_5fuser_41',['ASKS_USER',['../namespacetest__time.html#a3b512cc10c548027cb14347ce46837e1',1,'test_time']]],
-  ['audio_5favailable_42',['audio_available',['../structvirtual__buzzer__state.html#af257e34e0a7a9c40758e01d6016301f7',1,'virtual_buzzer_state']]],
-  ['audio_5ftick_5finterval_5fsec_43',['AUDIO_TICK_INTERVAL_SEC',['../classPumpService.html#ac9cf27e040965b97b967d5c7bf4115be',1,'PumpService']]],
-  ['available_5fboluses_44',['AVAILABLE_BOLUSES',['../namespacetest__commands.html#ad5fc0652082616e267c15f5e30c4fef8',1,'test_commands']]]
+  ['annunciations_38',['annunciations',['../structPumpTherapySnapshot.html#a3fb858f61d3eb88dde6a93956a167d6a',1,'PumpTherapySnapshot']]],
+  ['annunciationsequence_39',['annunciationSequence',['../structActiveAnnunciations.html#aa5cd037fc5b0fef2db6419f69446f72f',1,'ActiveAnnunciations']]],
+  ['annunciationsnoozed_40',['annunciationSnoozed',['../structActiveAnnunciations.html#a239eb165216a70e0ce8574fdcea7c228',1,'ActiveAnnunciations']]],
+  ['ansi_41',['ANSI',['../namespacepump.html#a78d27f6d952ad5d755073ead2c9e4cf8',1,'pump']]],
+  ['aphpin_42',['aphPin',['../structDrv8426eConfig.html#accfc447cd2668535a17364d38aab2964',1,'Drv8426eConfig']]],
+  ['asks_5fuser_43',['ASKS_USER',['../namespacetest__time.html#a3b512cc10c548027cb14347ce46837e1',1,'test_time']]],
+  ['audio_5favailable_44',['audio_available',['../structvirtual__buzzer__state.html#af257e34e0a7a9c40758e01d6016301f7',1,'virtual_buzzer_state']]],
+  ['audio_5ftick_5finterval_5fsec_45',['AUDIO_TICK_INTERVAL_SEC',['../classPumpService.html#ac9cf27e040965b97b967d5c7bf4115be',1,'PumpService']]],
+  ['available_5fboluses_46',['AVAILABLE_BOLUSES',['../namespacetest__commands.html#ad5fc0652082616e267c15f5e30c4fef8',1,'test_commands']]]
 ];

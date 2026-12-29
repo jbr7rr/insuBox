@@ -14,7 +14,7 @@ var searchData=
   ['therapycontrolstate_11',['therapyControlState',['../structPumpStatus.html#a84e14302e32e1326572bd1d044a378fe',1,'PumpStatus::therapyControlState'],['../structPumpTherapySnapshot.html#a6a5b907c3ee1702b6a85c5f81af8ac62',1,'PumpTherapySnapshot::therapyControlState'],['../structShellService_1_1ObservedPumpStatus.html#a35adacf8369e242a76a54c688b5e12aa',1,'ShellService::ObservedPumpStatus::therapyControlState']]],
   ['therapystate_12',['therapyState',['../structIdsCommand.html#ad84421c11cc41dae5aea61a311a9f11f',1,'IdsCommand']]],
   ['therapystopped_13',['therapyStopped',['../structPumpTherapySnapshot.html#a91dea19e87e4d06acd3d7987e6ba8582',1,'PumpTherapySnapshot']]],
-  ['therapystopunsaved_14',['therapyStopUnsaved',['../structPumpTherapySnapshot.html#a1dd47b428960739b99d0f9c6c7d4b5d4',1,'PumpTherapySnapshot']]],
+  ['therapystopunsaved_14',['therapyStopUnsaved',['../structAnnunciationReconcileState.html#abf8d507adc1ce417ca882caf974d81c1',1,'AnnunciationReconcileState::therapyStopUnsaved'],['../structPumpTherapySnapshot.html#a1dd47b428960739b99d0f9c6c7d4b5d4',1,'PumpTherapySnapshot::therapyStopUnsaved']]],
   ['time_15',['time',['../structSetClock.html#a69d555d6a91f2c115fcab052313afa94',1,'SetClock::time'],['../structExpectedChange.html#aadfa6157a5a955ccbc5244e7f2307ab4',1,'ExpectedChange::time']]],
   ['time_5fzone_5fplace_5fcount_16',['TIME_ZONE_PLACE_COUNT',['../TimeZonePlaces_8h.html#a6f604fc5f8c407742160867653ff5a5f',1,'TimeZonePlaces.h']]],
   ['time_5fzone_5fplaces_17',['TIME_ZONE_PLACES',['../TimeZonePlaces_8h.html#ac8f6c2399aa8df7d9c6a20993d1d2554',1,'TIME_ZONE_PLACES:&#160;TimeZonePlaces.cpp'],['../TimeZonePlaces_8cpp.html#ac8f6c2399aa8df7d9c6a20993d1d2554',1,'TIME_ZONE_PLACES:&#160;TimeZonePlaces.cpp']]],

@@ -1,0 +1,5 @@
+<map id="ActiveAnnunciations::isAnnunciationSnoozed" name="ActiveAnnunciations::isAnnunciationSnoozed">
+<area shape="rect" id="Node000001" title="Check whether an active annunciation is currently snoozed." alt="" coords="107,5,287,50"/>
+<area shape="rect" id="Node000002" href="$tst__ActiveAnnunciations_8cpp.html#a086c635d08cbe503401bcda93291fffe" title=" " alt="" coords="5,14,59,42"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="89,29,60,30,59,25,94,27"/>
+</map>
