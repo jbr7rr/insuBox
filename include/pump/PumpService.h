@@ -284,7 +284,7 @@ private:
     void syncPendingSafetyStateLocked();
     bool hasAnySystemIssueCauseLocked() const;
     void emitAnnunciation(AnnunciationType type, bool cancel);
-    void executeAudioAction(const AlarmAudioAction &action, bool keepAudioTickerRunning);
+    void executeAudioAction(const AlarmAudioAction &action);
     void evaluateReservoirBoundsLocked(bool &hitEmpty, bool &lowChanged, bool &lowNow, bool &storageError);
     PumpTherapySnapshot buildTherapySnapshotLocked() const;
     void publishTherapySnapshot();
@@ -365,6 +365,7 @@ private:
     uint32_t mPhoneZoneChanges{0U};
     uint32_t mPhoneProfileChanges{0U};
     uint32_t mSnapshotSequence{0U};
+    uint32_t mInFlightStartStopGeneration{0U};
     float mPrimeStartReservoirUnits{0.0f};
 
     static IPumpDevice &getPumpDevice(IPumpDeviceCallback &pumpDeviceCallback);

@@ -732,6 +732,7 @@ bool PumpService::beginDeliveryLocked(DeliveryKind kind, float units, time_t now
         mLastBolusId = DeliveryLedger::bolusId(mLedger.getInFlightDelivery().deliveryId);
     }
     mSafetySupervisor.setActiveMode(mode);
+    mInFlightStartStopGeneration = conditions.stopGeneration;
     mActiveBolusId.store((kind == DeliveryKind::BOLUS) ? mLedger.getInFlightDelivery().deliveryId : 0U,
                          std::memory_order_release);
     mDeliveryOrPrimeActive.store(true, std::memory_order_release);
@@ -795,7 +796,6 @@ void PumpService::emitAnnunciation(AnnunciationType type, bool cancel)
 void PumpService::handleAnnunciationAudio(const PumpAnnunciationStatus &status)
 {
     AlarmAudioAction action{};
-    bool keepTicker = false;
     bool listChanged = false;
     {
         utils::lock_guard lock(mMutex);
@@ -834,9 +834,8 @@ void PumpService::handleAnnunciationAudio(const PumpAnnunciationStatus &status)
         {
             clearSnoozeForLocked(status.annunciation);
         }
-        keepTicker = mAlarmAudio.needsPeriodicTick() || hasAnyActiveSnoozeLocked();
     }
-    executeAudioAction(action, keepTicker);
+    executeAudioAction(action);
     if (listChanged)
     {
         publishTherapySnapshot();
@@ -980,7 +979,7 @@ bool PumpService::hasAnySystemIssueCauseLocked() const
            mReconcileSystemIssueActive || mTherapyStopUnsaved;
 }
 
-void PumpService::executeAudioAction(const AlarmAudioAction &action, bool keepAudioTickerRunning)
+void PumpService::executeAudioAction(const AlarmAudioAction &action)
 {
     if (action.stopTone)
     {
@@ -991,6 +990,8 @@ void PumpService::executeAudioAction(const AlarmAudioAction &action, bool keepAu
         mPumpDevice.playAudioTone(action.playTone);
     }
 
+    utils::lock_guard lock(mMutex);
+    const bool keepAudioTickerRunning = mAlarmAudio.needsPeriodicTick() || hasAnyActiveSnoozeLocked();
     if (keepAudioTickerRunning)
     {
         (void)k_work_schedule_for_queue(&mWorkQueue, &mAudioWork.work, K_SECONDS(AUDIO_TICK_INTERVAL_SEC));
@@ -1285,8 +1286,9 @@ BasalTickResult PumpService::tickSchedulerLocked(time_t now)
     }
     else
     {
-        result = mBasalScheduler.tick(now, mSafetySupervisor.getLimits().maxBasalRateUph,
-                                      elapsedSinceBasalLocked(nowUptime));
+        const SafetyLimits &limits = mSafetySupervisor.getLimits();
+        result = mBasalScheduler.tick(now, limits.maxBasalRateUph, elapsedSinceBasalLocked(nowUptime),
+                                      limits.maxSingleBolusUnits);
     }
     if (now > 0)
     {
@@ -1985,7 +1987,6 @@ void PumpService::handleAlarmAcknowledge(const AlarmAcknowledge &ack, bool hasEx
                                          uint16_t expectedSequence)
 {
     AlarmAudioAction action{};
-    bool keepTicker = false;
     bool listChanged = false;
     {
         utils::lock_guard lock(mMutex);
@@ -2025,9 +2026,8 @@ void PumpService::handleAlarmAcknowledge(const AlarmAcknowledge &ack, bool hasEx
                           ? mActiveAnnunciations.updateAnnunciation(ack.annunciation, true)
                           : mActiveAnnunciations.acknowledgeAnnunciation(ack.annunciation, allowClearSystemIssue);
         clearSnoozeForLocked(ack.annunciation);
-        keepTicker = mAlarmAudio.needsPeriodicTick() || hasAnyActiveSnoozeLocked();
     }
-    executeAudioAction(action, keepTicker);
+    executeAudioAction(action);
     if (listChanged)
     {
         publishTherapySnapshot();
@@ -2037,7 +2037,6 @@ void PumpService::handleAlarmAcknowledge(const AlarmAcknowledge &ack, bool hasEx
 void PumpService::handleAlarmSnooze(const AlarmSnooze &snooze, bool hasExpectedSequence, uint16_t expectedSequence)
 {
     AlarmAudioAction action{};
-    bool keepTicker = false;
     bool snoozeChanged = false;
     {
         utils::lock_guard lock(mMutex);
@@ -2049,9 +2048,8 @@ void PumpService::handleAlarmSnooze(const AlarmSnooze &snooze, bool hasExpectedS
         const int64_t nowUptime = mClock.uptimeSeconds();
         action = mAlarmAudio.onAlarmSnoozed(snooze.annunciation, nowUptime);
         snoozeChanged = snoozeAnnunciationLocked(snooze.annunciation, nowUptime);
-        keepTicker = mAlarmAudio.needsPeriodicTick() || hasAnyActiveSnoozeLocked();
     }
-    executeAudioAction(action, keepTicker);
+    executeAudioAction(action);
     if (snoozeChanged)
     {
         publishTherapySnapshot();
@@ -2215,16 +2213,14 @@ void PumpService::handlePendingHardwareFaults()
 void PumpService::tickAudio()
 {
     AlarmAudioAction action{};
-    bool keepTicker = false;
     bool snoozeExpired = false;
     {
         utils::lock_guard lock(mMutex);
         const int64_t nowUptime = mClock.uptimeSeconds();
         action = mAlarmAudio.tick(nowUptime);
         snoozeExpired = expireAnnunciationSnoozesLocked(nowUptime);
-        keepTicker = mAlarmAudio.needsPeriodicTick() || hasAnyActiveSnoozeLocked();
     }
-    executeAudioAction(action, keepTicker);
+    executeAudioAction(action);
     if (snoozeExpired)
     {
         publishTherapySnapshot();
@@ -2608,6 +2604,7 @@ void PumpService::bolusProgressUpdate(const BolusProgressUpdate &update)
                 const bool byFault = aborted && mSafetySupervisor.isFaulted();
                 (void)mLedger.commitDelivery(update.deliveredAmount, remainingReservoir, aborted, effectiveTs, byFault);
                 if (enriched.kind == DeliveryKind::BASAL && update.deliveredAmount > 0.0f &&
+                    mStopGeneration.load(std::memory_order_acquire) == mInFlightStartStopGeneration &&
                     !mSafetySupervisor.isFaulted() && !mSafetySupervisor.isTherapyStopped() &&
                     !mSafetySupervisor.isUsbConnected())
                 {

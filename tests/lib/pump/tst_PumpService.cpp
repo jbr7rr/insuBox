@@ -3160,6 +3160,102 @@ TEST_F(TherapyRequestTest, safetyLimitsUpdate_Should_BeAllowedDuringBasalMicroBo
     EXPECT_FLOAT_EQ(mSnapshot.safetyLimits.lowReservoirWarningUnits, 25.0f);
 }
 
+TEST_F(TherapyRequestTest, stoppedBasalMicroBolus_Should_NotCreditCanceledPortionAsQuantization)
+{
+    // Arrange — 1.5 U/h = 0.025 U/min -> 0.05 U every 2 min
+    BasalProfile profile{};
+    profile.segmentCount = 1U;
+    profile.segments[0] = BasalSegment{0U, 1.5f};
+    dispatchAndFlush(BasalProfileUpdate{profile});
+    mService.tickBasal(); // Anchor
+
+    std::vector<float> requestedUnits;
+    EXPECT_CALL(mMockDevice, onBolusRequest(_, _, _)).WillRepeatedly([&](float units, time_t, uint32_t) {
+        requestedUnits.push_back(units);
+    });
+
+    // Act — trigger a 0.05 U basal pulse, then interrupt via StopBolus at 0.02 U delivered
+    mClock.advance(120);
+    mService.tickBasal();
+    ASSERT_EQ(requestedUnits.size(), 1U);
+    ASSERT_FLOAT_EQ(requestedUnits[0], 0.05f);
+
+    EXPECT_CALL(mMockDevice, onStopBolusRequest()).Times(1);
+    dispatchAndFlush(StopBolus{});
+    static_cast<IPumpDeviceCallback &>(mService).bolusProgressUpdate(
+        BolusProgressUpdate{0.05f, mClock.now(), 0.02f, mClock.now(), true});
+
+    // Act — advance 1 min (only 0.025 U accrued, < 0.05 U); must NOT fire another 0.05 U pulse
+    mClock.advance(60);
+    mService.tickBasal();
+
+    // Assert
+    EXPECT_EQ(requestedUnits.size(), 1U);
+}
+
+TEST_F(TherapyRequestTest, busyCarryoverPlusAccrual_Should_StayWithinMaxSingleBolusCap)
+{
+    // Arrange — 3.0 U/h (0.05 U/min) with 0.10 U maxSingleBolusUnits
+    SafetyLimits limits = mSnapshot.safetyLimits;
+    limits.maxSingleBolusUnits = 0.10f;
+    dispatchAndFlush(SafetyLimitsUpdate{limits});
+
+    BasalProfile profile{};
+    profile.segmentCount = 1U;
+    profile.segments[0] = BasalSegment{0U, 3.0f};
+    dispatchAndFlush(BasalProfileUpdate{profile});
+    mService.tickBasal(); // Anchor
+
+    std::vector<float> basalRequests;
+    EXPECT_CALL(mMockDevice, onBolusRequest(_, _, _)).WillRepeatedly([&](float units, time_t, uint32_t) {
+        basalRequests.push_back(units);
+    });
+
+    // Hold pump busy with a 0.10 U user bolus across two 1-minute basal ticks (0.10 U carryover)
+    dispatchAndFlush(BolusRequest{0.10f, mClock.now()});
+    ASSERT_EQ(basalRequests.size(), 1U);
+    mClock.advance(60);
+    mService.tickBasal();
+    mClock.advance(60);
+    mService.tickBasal();
+
+    // Complete the user bolus, then advance 1 more minute (+0.05 U fresh accrual -> 0.15 U total accumulated)
+    static_cast<IPumpDeviceCallback &>(mService).bolusProgressUpdate(
+        BolusProgressUpdate{0.10f, mClock.now(), 0.10f, mClock.now(), true});
+    basalRequests.clear();
+
+    mClock.advance(60);
+    mService.tickBasal();
+
+    // Assert — bounded to 0.10 U (accepted, NOT rejected as EXCEEDS_MAX_SINGLE_BOLUS)
+    ASSERT_EQ(basalRequests.size(), 1U);
+    EXPECT_FLOAT_EQ(basalRequests[0], 0.10f);
+}
+
+TEST_F(TherapyRequestTest, warningAcknowledgeOverlap_Should_NotCancelNewCriticalAlarmTicker)
+{
+    // Arrange — raise BATTERY_LOW, then inject BATTERY_EMPTY during stopAudioTone()
+    mDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::BATTERY_LOW, false});
+    int criticalPlays = 0;
+    EXPECT_CALL(mMockDevice, playAudioTone(AudioTone::CRITICAL_ALARM)).WillRepeatedly([&](AudioTone) {
+        ++criticalPlays;
+    });
+    EXPECT_CALL(mMockDevice, stopAudioTone()).WillOnce([&]() {
+        mDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::BATTERY_EMPTY, false});
+    });
+
+    // Act — acknowledge BATTERY_LOW (triggers stopAudioTone -> raises BATTERY_EMPTY)
+    dispatchAndFlush(AlarmAcknowledge{AnnunciationType::BATTERY_LOW});
+    ASSERT_EQ(criticalPlays, 1);
+
+    // Advance 6 s and allow the 1 Hz audio ticker to fire
+    mClock.advance(6);
+    k_msleep(1500);
+
+    // Assert — CRITICAL_ALARM repeated (ticker was NOT canceled by stale keepTicker=false)
+    EXPECT_GE(criticalPlays, 2);
+}
+
 TEST(TherapyStopRestartTest, stop_Should_BeSaved_When_TheOldStateCouldNotBeRead)
 {
     // Arrange: running is saved, but cannot be read at the start

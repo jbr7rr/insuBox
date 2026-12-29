@@ -202,10 +202,12 @@ public:
      * @param maxBasalRateUph Upper safety clamp in U/h.
      * @param maxElapsedSec Optional monotonic uptime ceiling in seconds (negative = unbounded). Bounds accrued
      * delivery time even when wall clock drifts forward within tolerance.
+     * @param maxSingleDeliveryUnits Optional upper bound on a single tick's payout in Units (`<= 0` = unbounded).
+     * Excess accumulated units stay in the accumulator for subsequent ticks.
      * @return BasalTickResult with quantized units to deliver, TBR expiration flag, and clock-jump flag.
      */
     BasalTickResult tick(time_t now, float maxBasalRateUph = SafetyLimits::HARD_MAX_BASAL_RATE_UPH,
-                         int64_t maxElapsedSec = -1);
+                         int64_t maxElapsedSec = -1, float maxSingleDeliveryUnits = 0.0f);
 
 private:
     uint16_t minuteOfDayFromTimestamp(time_t timestamp) const;

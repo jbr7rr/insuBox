@@ -567,6 +567,34 @@ TEST_F(InsuBoxDevicePrimeTest, BolusWhenUncalibrated_ReportsCompletedZeroDeliver
     EXPECT_FLOAT_EQ(lastUpdate.deliveredAmount, 0.0f);
 }
 
+TEST_F(InsuBoxDevicePrimeTest, BolusRespectsMotorTravelLimitWhenSensorLagsBehind)
+{
+    // Arrange — motor is at 299.90 U while Hall sensor lags 0.50 U behind (within 1.5 U tolerance)
+    TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+    const float startMotorPos = static_cast<float>(CONFIG_IB_PUMP_RESERVOIR_VOLUME) - 0.10f;
+    ASSERT_EQ(device.setMotorPosition(startMotorPos), 0);
+    const float alignedStartPos = device.getMotorPosition().value();
+    ON_CALL(mPosSensor, getPosition()).WillByDefault([&]() { return device.getMotorPosition().value() - 0.50f; });
+
+    BolusProgressUpdate lastUpdate = {};
+    EXPECT_CALL(mCallback, bolusProgressUpdate(_)).WillRepeatedly([&](const BolusProgressUpdate &u) {
+        lastUpdate = u;
+    });
+
+    // Act — request 0.25 U (which sensor-based reservoir would allow)
+    device.startBolus(0.25f, 999);
+    runOneMotorStep(device);
+
+    // Assert — motor never exceeds reservoir volume and preserves original requestedAmount
+    ASSERT_TRUE(waitForIdle(device, 1000));
+    ASSERT_TRUE(device.getMotorPosition().has_value());
+    EXPECT_LE(device.getMotorPosition().value(), static_cast<float>(CONFIG_IB_PUMP_RESERVOIR_VOLUME) + 1e-4f);
+    EXPECT_TRUE(lastUpdate.completed);
+    EXPECT_FLOAT_EQ(lastUpdate.requestedAmount, 0.25f);
+    EXPECT_LE(lastUpdate.deliveredAmount,
+              (static_cast<float>(CONFIG_IB_PUMP_RESERVOIR_VOLUME) - alignedStartPos) + 1e-4f);
+}
+
 TEST_F(InsuBoxDevicePrimeTest, BolusAbortsOnMotorSensorPositionMismatch)
 {
     // Arrange

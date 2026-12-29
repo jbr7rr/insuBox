@@ -501,7 +501,23 @@ void InsuBoxDevice::bolusTask()
         }
     }
 
+    const float maxTravelUnits =
+        mMotor.floorAlignedUnits(static_cast<float>(CONFIG_IB_PUMP_RESERVOIR_VOLUME) - currentMotorposition.value());
     float bolusToDeliver = (remainingBolus > BOLUS_DELIVERY_STEP) ? BOLUS_DELIVERY_STEP : remainingBolus;
+    if (bolusToDeliver > maxTravelUnits)
+    {
+        bolusToDeliver = maxTravelUnits;
+    }
+    if (bolusToDeliver <= 0.0f || mMotor.quantizesToZeroSteps(bolusToDeliver))
+    {
+        LOG_WRN("Motor reached reservoir travel limit (pos=%.2f / %d U); stopping bolus",
+                static_cast<double>(currentMotorposition.value()), CONFIG_IB_PUMP_RESERVOIR_VOLUME);
+        mState = State::IDLE;
+        mBolusTask.completed = true;
+        sendBolusProgressUpdate();
+        sendPumpStatusUpdate(OperationalState::STANDBY);
+        return;
+    }
     int err = mMotor.deliver(bolusToDeliver, BOLUS_SPEED, BOLUS_POWER);
     if (err)
     {

@@ -268,7 +268,8 @@ bool BasalScheduler::changeTimeZone(const TimeZone &zone, time_t now, float maxB
     return accrued;
 }
 
-BasalTickResult BasalScheduler::tick(time_t now, float maxBasalRateUph, int64_t maxElapsedSec)
+BasalTickResult BasalScheduler::tick(time_t now, float maxBasalRateUph, int64_t maxElapsedSec,
+                                     float maxSingleDeliveryUnits)
 {
     BasalTickResult result{};
     if (now <= 0 || !std::isfinite(maxBasalRateUph) || maxBasalRateUph < 0.0f)
@@ -311,10 +312,18 @@ BasalTickResult BasalScheduler::tick(time_t now, float maxBasalRateUph, int64_t 
 
     if ((mAccumulatedUnits + 1e-6f) >= mMinStepUnits)
     {
-        const float steps = std::floor((mAccumulatedUnits + 1e-6f) / mMinStepUnits);
-        const float deliver = steps * mMinStepUnits;
-        mAccumulatedUnits = std::max(0.0f, mAccumulatedUnits - deliver);
-        result.unitsToDeliver = deliver;
+        float steps = std::floor((mAccumulatedUnits + 1e-6f) / mMinStepUnits);
+        if (std::isfinite(maxSingleDeliveryUnits) && maxSingleDeliveryUnits > 0.0f)
+        {
+            const float maxSteps = std::floor((maxSingleDeliveryUnits + 1e-6f) / mMinStepUnits);
+            steps = std::min(steps, maxSteps);
+        }
+        if (steps > 0.0f)
+        {
+            const float deliver = steps * mMinStepUnits;
+            mAccumulatedUnits = std::max(0.0f, mAccumulatedUnits - deliver);
+            result.unitsToDeliver = deliver;
+        }
     }
 
     return result;
