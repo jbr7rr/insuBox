@@ -1,4 +1,5 @@
 #include "IdsReadModel.h"
+#include "IdsCommandCodec.h"
 
 #include <algorithm>
 #include <cmath>
@@ -13,9 +14,9 @@ namespace
     constexpr uint8_t ANNUNCIATION_PRESENT = BIT(0);
     constexpr uint8_t TBR_PRESENT = BIT(0);
     constexpr uint8_t BOLUS_ACTIVATION_TYPE_PRESENT = BIT(2);
-    constexpr uint8_t BASAL_PROFILE_NUMBER = 1U; // The pump has one basal profile.
+    constexpr uint8_t BASAL_PROFILE_NUMBER = ids_command_codec::BASAL_PROFILE_NUMBER;
     constexpr float INSULIN_CONCENTRATION = 100.0f;
-    constexpr size_t OP_CODE_LENGTH = sizeof(uint16_t);
+    constexpr size_t OP_CODE_LENGTH = ids_command_codec::OP_CODE_LENGTH;
     constexpr time_t SECONDS_PER_MINUTE = 60;
 
     struct BasalState

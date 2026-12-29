@@ -3,6 +3,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <vector>
 
 /// Settings storage in RAM. Set an error to make loading or saving fail.
 struct FakeSettings
@@ -14,5 +15,11 @@ struct FakeSettings
 };
 
 extern FakeSettings gSettings;
+
+/// Reset the fake GATT notification recorder and optional error injection.
+void resetFakeGattNotify(int error = 0, int successesBeforeError = 0);
+
+/// Return all payloads delivered through the fake `bt_gatt_notify_cb()`.
+const std::vector<std::vector<uint8_t>> &fakeGattNotifications();
 
 #endif // CONTROL_FAKES_H

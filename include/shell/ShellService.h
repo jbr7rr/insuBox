@@ -1,7 +1,7 @@
 #ifndef SHELL_SERVICE_H
 #define SHELL_SERVICE_H
 
-#include <ble/BLEComm.h>
+#include <ble/BleServiceMessages.h>
 #include <dfu/DfuServiceMessages.h>
 #include <events/EventDispatcher.h>
 #include <pump/PumpServiceMessages.h>

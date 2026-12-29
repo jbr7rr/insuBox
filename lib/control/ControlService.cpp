@@ -1,9 +1,7 @@
-
 #include "bt_bas/bt_bas.h"
 #include "bt_cts/bt_cts.h"
-#include <ble/BLEComm.h>
+#include <ble/BleServiceMessages.h>
 #include <control/ControlService.h>
-#include <control/IdsEnums.h>
 #include <power/PowerServiceMessages.h>
 #include <pump/PumpServiceMessages.h>
 
@@ -12,10 +10,7 @@
 
 LOG_MODULE_REGISTER(ib_control_service);
 
-ControlService::ControlService(EventDispatcher &dispatcher) : ControlService(dispatcher, getInsulinDeliveryDevice()) {}
-
-ControlService::ControlService(EventDispatcher &dispatcher, IInsulinDeliveryDevice &insulinDeliveryDevice)
-    : mDispatcher(dispatcher), mInsulinDeliveryDevice(insulinDeliveryDevice)
+ControlService::ControlService(EventDispatcher &dispatcher) : mDispatcher(dispatcher)
 {
     LOG_DBG("ControlService constructor");
 
@@ -52,10 +47,4 @@ void ControlService::init()
     LOG_DBG("Initializing ControlService");
     mInsulinDeliveryDevice.init(mDispatcher);
     bt_cts::init(mDispatcher);
-}
-
-IInsulinDeliveryDevice &ControlService::getInsulinDeliveryDevice()
-{
-    static InsulinDeliveryDevice insulinDeliveryDevice;
-    return insulinDeliveryDevice;
 }

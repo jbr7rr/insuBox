@@ -4,8 +4,8 @@
 
 #include <zephyr/bluetooth/bluetooth.h>
 #include <zephyr/bluetooth/conn.h>
-#include <zephyr/bluetooth/gatt.h>
 #include <zephyr/bluetooth/hci.h>
+#include <zephyr/bluetooth/uuid.h>
 #include <zephyr/settings/settings.h>
 #include <zephyr/sys/atomic.h>
 
@@ -15,8 +15,7 @@
 LOG_MODULE_REGISTER(ib_ble);
 
 EventDispatcher *BLEComm::mDispatcher = nullptr;
-std::array<BleConnection *, CONFIG_BT_MAX_CONN> BLEComm::mConnectionsArray = {};
-std::array<BleConnection, CONFIG_IB_BT_MAX_CLIENT_CONNECTIONS> BLEComm::mClientConnections = {};
+std::array<struct bt_conn *, CONFIG_IB_BT_MAX_CLIENT_CONNECTIONS> BLEComm::mClientConnections = {};
 
 std::array<int64_t, CONFIG_IB_BT_MAX_CLIENT_CONNECTIONS> BLEComm::mSecureDeadlinesMs = {};
 struct k_work BLEComm::advertisingWork;
@@ -33,9 +32,6 @@ K_SEM_DEFINE(BLEComm::semBtReady, 0, 1);
 
 namespace
 {
-    static struct bt_conn_le_create_param *create_param = BT_CONN_LE_CREATE_CONN;
-    static struct bt_le_conn_param *param = BT_LE_CONN_PARAM_DEFAULT;
-
     // Let the "pairing failed" reply reach the phone before the link is closed.
     constexpr k_timeout_t FAILED_LINK_GRACE = K_MSEC(500);
     constexpr k_timeout_t UNSECURED_LINK_TIMEOUT = K_SECONDS(CONFIG_IB_BT_UNSECURED_LINK_TIMEOUT_SEC);
@@ -106,95 +102,6 @@ struct bt_conn_auth_info_cb BLEComm::connAuthInfoCallbacks = {
     .pairing_failed = pairingFailed,
 };
 
-int BLEComm::connect(bt_addr_le_t &peer, BleConnection *connection)
-{
-    if (connection == nullptr || connection->callback == nullptr)
-    {
-        return -EINVAL;
-    }
-    int err = bt_conn_le_create(&peer, create_param, param, &connection->conn);
-    if (err)
-    {
-        LOG_ERR("Connect failed (err %d)", err);
-        return err;
-    }
-    // Save the connection object to the connection map
-    storeConnectionRef(connection);
-    return err;
-}
-
-void BLEComm::disconnect(BleConnection *connection)
-{
-    LOG_DBG("Disconnecting");
-    if (connection == nullptr)
-    {
-        return;
-    }
-    bt_conn_disconnect(connection->conn, BT_HCI_ERR_REMOTE_USER_TERM_CONN);
-}
-
-int BLEComm::discover(BleConnection *connection, struct bt_gatt_discover_params *params)
-{
-    if (connection == nullptr || connection->conn == nullptr || params == nullptr)
-    {
-        LOG_ERR("Connection or params is null");
-        return -EINVAL;
-    }
-    if (params->func == nullptr)
-    {
-        params->func = onDiscover;
-    }
-    return bt_gatt_discover(connection->conn, params);
-}
-
-uint8_t BLEComm::onDiscover(struct bt_conn *conn, const struct bt_gatt_attr *attr,
-                            struct bt_gatt_discover_params *params)
-{
-    auto connection = findStoredConnection(conn);
-    if (connection != nullptr && connection->callback != nullptr)
-    {
-        return connection->callback->onDiscover(conn, attr, params);
-    }
-    else
-    {
-        return BT_GATT_ITER_STOP;
-    }
-}
-
-int BLEComm::subscribe(BleConnection *connection, struct bt_gatt_subscribe_params *params)
-{
-    if (connection == nullptr || connection->conn == nullptr || params == nullptr)
-    {
-        LOG_ERR("Connection or params is null");
-        return -EINVAL;
-    }
-    if (params->notify == nullptr)
-    {
-        params->notify = onGattChanged;
-    }
-    return bt_gatt_subscribe(connection->conn, params);
-}
-
-uint8_t BLEComm::onGattChanged(struct bt_conn *conn, struct bt_gatt_subscribe_params *params, const void *data,
-                               uint16_t length)
-{
-    LOG_DBG("Gatt changed");
-    auto connection = findStoredConnection(conn);
-    if (connection != nullptr && connection->callback != nullptr)
-    {
-        connection->callback->onGattChanged(conn, params, data, length);
-    }
-    else
-    {
-        LOG_ERR("Connection object not found");
-    }
-    if (!data)
-    {
-        return BT_GATT_ITER_STOP;
-    }
-    return BT_GATT_ITER_CONTINUE;
-}
-
 void BLEComm::connected(struct bt_conn *conn, uint8_t err)
 {
     if (err)
@@ -206,21 +113,6 @@ void BLEComm::connected(struct bt_conn *conn, uint8_t err)
     char addr[BT_ADDR_LE_STR_LEN];
     bt_addr_le_to_str(bt_conn_get_dst(conn), addr, sizeof(addr));
     LOG_INF("Connected to %s", addr);
-
-    auto connection = findStoredConnection(conn);
-    if (connection)
-    {
-        if (connection->callback)
-        {
-            connection->callback->onConnected(conn, err);
-        }
-
-        if (mDispatcher)
-        {
-            mDispatcher->dispatch<BtBluetoothStateChanged>({conn, BtState::BT_STATE_CONNECTED});
-        }
-        return;
-    }
 
     if (!acceptClient(conn))
     {
@@ -261,14 +153,10 @@ bool BLEComm::acceptClient(struct bt_conn *conn)
     bool stored = false;
     for (auto &client : mClientConnections)
     {
-        if (client.conn == nullptr)
+        if (client == nullptr)
         {
-            client.conn = conn;
-            stored = storeConnectionRef(&client);
-            if (!stored)
-            {
-                client.conn = nullptr;
-            }
+            client = bt_conn_ref(conn);
+            stored = true;
             break;
         }
     }
@@ -283,26 +171,43 @@ bool BLEComm::acceptClient(struct bt_conn *conn)
     return true;
 }
 
+bool BLEComm::removeClient(struct bt_conn *conn)
+{
+    struct bt_conn *removed = nullptr;
+    k_mutex_lock(&mConnectionsMutex, K_FOREVER);
+    for (size_t i = 0U; i < mClientConnections.size(); ++i)
+    {
+        if (mClientConnections[i] == conn)
+        {
+            removed = mClientConnections[i];
+            mClientConnections[i] = nullptr;
+            mSecureDeadlinesMs[i] = 0;
+            break;
+        }
+    }
+    k_mutex_unlock(&mConnectionsMutex);
+
+    if (removed == nullptr)
+    {
+        return false;
+    }
+    bt_conn_unref(removed);
+    return true;
+}
+
 void BLEComm::disconnected(struct bt_conn *conn, uint8_t reason)
 {
     char addr[BT_ADDR_LE_STR_LEN];
     bt_addr_le_to_str(bt_conn_get_dst(conn), addr, sizeof(addr));
     LOG_INF("Disconnected (reason 0x%02x), dst: %s", reason, addr);
-    auto connection = findStoredConnection(conn);
-    if (connection != nullptr && connection->callback != nullptr)
-    {
-        connection->callback->onDisconnected(conn, reason);
-    }
 
-    if (connection == nullptr)
+    if (!removeClient(conn))
     {
         // A refused device was never announced as connected.
         k_work_submit(&advertisingWork);
         return;
     }
 
-    LOG_DBG("Removing connection object from map");
-    removeConnectionRef(connection);
     k_work_submit(&advertisingWork);
     if (mDispatcher)
     {
@@ -322,12 +227,6 @@ void BLEComm::securityChanged(struct bt_conn *conn, bt_security_t level, enum bt
         // Never delete the bond here: anyone using the phone's address could otherwise unpair the real phone.
         LOG_ERR("Security failed: level %u, err %d", level, err);
         setSecureDeadline(conn, FAILED_LINK_GRACE);
-    }
-
-    auto connection = findStoredConnection(conn);
-    if (connection != nullptr && connection->callback != nullptr)
-    {
-        connection->callback->onSecurityChanged(conn, level, err);
     }
 }
 
@@ -610,7 +509,7 @@ void BLEComm::linkCheckWorkHandler(struct k_work *work)
     k_mutex_lock(&mConnectionsMutex, K_FOREVER);
     for (size_t i = 0U; i < mClientConnections.size(); ++i)
     {
-        struct bt_conn *conn = mClientConnections[i].conn;
+        struct bt_conn *conn = mClientConnections[i];
         if (conn == nullptr || bt_conn_get_security(conn) >= REQUIRED_SECURITY)
         {
             continue;
@@ -652,7 +551,7 @@ void BLEComm::setSecureDeadline(struct bt_conn *conn, k_timeout_t timeout)
     k_mutex_lock(&mConnectionsMutex, K_FOREVER);
     for (size_t i = 0U; i < mClientConnections.size(); ++i)
     {
-        if (mClientConnections[i].conn == conn)
+        if (mClientConnections[i] == conn)
         {
             mSecureDeadlinesMs[i] = deadlineMs;
             // An earlier check reschedules itself for the remaining links.
@@ -675,9 +574,9 @@ bool BLEComm::isClient(struct bt_conn *conn)
 {
     bool found = false;
     k_mutex_lock(&mConnectionsMutex, K_FOREVER);
-    for (const auto &client : mClientConnections)
+    for (const auto *client : mClientConnections)
     {
-        found = found || (conn != nullptr && client.conn == conn);
+        found = found || (conn != nullptr && client == conn);
     }
     k_mutex_unlock(&mConnectionsMutex);
     return found;
@@ -687,9 +586,9 @@ size_t BLEComm::clientCount()
 {
     size_t count = 0U;
     k_mutex_lock(&mConnectionsMutex, K_FOREVER);
-    for (const auto &client : mClientConnections)
+    for (const auto *client : mClientConnections)
     {
-        count += (client.conn != nullptr) ? 1U : 0U;
+        count += (client != nullptr) ? 1U : 0U;
     }
     k_mutex_unlock(&mConnectionsMutex);
     return count;
@@ -776,55 +675,4 @@ void BLEComm::advertisingWorkHandler(struct k_work *work)
         return;
     }
     LOG_INF("Advertising: %s", (mode == ble_pairing_policy::AdvertisingMode::PAIRING) ? "pairing" : "known phone");
-}
-
-bool BLEComm::storeConnectionRef(BleConnection *connection)
-{
-    bool stored = false;
-    k_mutex_lock(&mConnectionsMutex, K_FOREVER);
-    for (auto &storedConnection : mConnectionsArray)
-    {
-        if (storedConnection == nullptr)
-        {
-            storedConnection = connection;
-            bt_conn_ref(connection->conn);
-            stored = true;
-            break;
-        }
-    }
-    k_mutex_unlock(&mConnectionsMutex);
-    return stored;
-}
-
-void BLEComm::removeConnectionRef(BleConnection *connection)
-{
-    k_mutex_lock(&mConnectionsMutex, K_FOREVER);
-    for (auto &storedConnection : mConnectionsArray)
-    {
-        if (storedConnection == connection)
-        {
-            bt_conn_unref(storedConnection->conn);
-            storedConnection->conn = nullptr;
-            storedConnection = nullptr;
-            LOG_DBG("Connection object removed from map");
-            break;
-        }
-    }
-    k_mutex_unlock(&mConnectionsMutex);
-}
-
-BleConnection *BLEComm::findStoredConnection(struct bt_conn *conn)
-{
-    BleConnection *found = nullptr;
-    k_mutex_lock(&mConnectionsMutex, K_FOREVER);
-    for (auto &connection : mConnectionsArray)
-    {
-        if (connection != nullptr && connection->conn == conn)
-        {
-            found = connection;
-            break;
-        }
-    }
-    k_mutex_unlock(&mConnectionsMutex);
-    return found;
 }

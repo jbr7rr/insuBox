@@ -7,6 +7,8 @@ project(tst)
 
 set(SOURCES
     src/main.cpp
+    ../../../lib/control/ControlService.cpp
+    ../../../lib/control/bt_bas/bt_bas.cpp
     ../../../lib/control/bt_cts/CurrentTimeCodec.cpp
     ../../../lib/control/bt_cts/CurrentTimeWriter.cpp
     ../../../lib/control/bt_ids/AnnunciationIds.cpp
@@ -19,6 +21,7 @@ set(SOURCES
     ../../../lib/control/bt_ids/InsulinDeliveryDevice.cpp
     ../../../lib/pump/TimeZoneManager.cpp
     tst_AnnunciationIds.cpp
+    tst_ControlService.cpp
     tst_CurrentTimeCodec.cpp
     tst_CurrentTimeWriter.cpp
     tst_HistoryExport.cpp
@@ -28,8 +31,13 @@ set(SOURCES
 )
 
 target_include_directories(app PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../../lib/control/bt_bas
     ${CMAKE_CURRENT_SOURCE_DIR}/../../../lib/control/bt_cts
     ${CMAKE_CURRENT_SOURCE_DIR}/../../../lib/control/bt_ids
 )
 target_sources(app PRIVATE ${SOURCES})
 target_link_libraries(app PUBLIC gtest_main gmock_main)
+set_source_files_properties(
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../../lib/control/bt_bas/bt_bas.cpp
+    PROPERTIES COMPILE_DEFINITIONS "CONFIG_BT_SMP=1"
+)
