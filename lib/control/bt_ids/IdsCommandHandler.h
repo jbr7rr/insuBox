@@ -102,7 +102,7 @@ public:
 private:
     RequestId startRequest(const IdsCommand &command);
     void run(const IdsCommand &command, const IdsReadModel &model, time_t now, Outcome &outcome);
-    void answerAlarm(const IdsCommand &command, const IdsReadModel &model, Outcome &outcome) const;
+    void answerAlarm(const IdsCommand &command, const IdsReadModel &model, Outcome &outcome);
     void query(const IdsCommand &command, const PumpTherapySnapshot &pump, Outcome &outcome);
     void writeProfile(const IdsCommand &command, Outcome &outcome);
     CommandResponse readProfile(const BasalProfile &profile, Outcome &outcome);
@@ -111,6 +111,7 @@ private:
     BasalProfileTransfer mTransfer{};
     std::array<IdsPacket, MAX_DATA_PACKETS> mData{};
     uint16_t mPendingOpCode{0U};
+    uint16_t mPendingAnnunciationId{0U};
     uint16_t mRequestNumber{0U};
     uint8_t mProfileFirstIndex{0U};
 };

@@ -1,8 +1,14 @@
 # AGENTS.md — InsuBox APS Firmware
 
+## Communication
+
+- Be concise, critical, and direct.
+- Do not guess when requirements or design points are open — ask.
+- Keep each fact in one place: link to docs or specs instead of copying them.
+
 ## Project Overview
 
-InsuBox is embedded firmware for an Artificial Pancreas System (APS) targeting vanilla Zephyr RTOS (`v4.5.0`). Supported hardware targets are `insubox_rev_zero` (`ESP32-S3`, `DRV8428`, 2× `TMAG5273`, interim v0.2 bench rig) and `insubox_v0_3` (`Fanstel BM20C` / `nRF54LM20A`, `DRV8426E`, 3× `TMAG5273`, differential buzzer, `BAT_MEAS` SAADC). It uses an event-driven, service-oriented C++17 architecture and builds for `native_sim/native/64` for local development and unit testing.
+InsuBox is embedded firmware for an Artificial Pancreas System (APS) targeting vanilla Zephyr RTOS (`v4.5.0`). Supported hardware targets are `insubox_rev_zero` (`ESP32-S3`, `DRV8428`, 2× `TMAG5273`, interim v0.2 bench rig) and `insubox_v0_3` (`Fanstel BM20C` / `nRF54LM20A`, `DRV8426E`, 3× `TMAG5273`, differential buzzer, `BAT_MEAS` SAADC, **968 KiB `slot0` flash budget**). It uses an event-driven, service-oriented C++17 architecture and builds for `native_sim/native/64` for local development and unit testing.
 
 ## Architecture
 
@@ -65,6 +71,7 @@ The same pattern applies to `ControlService` (`IInsulinDeliveryDevice`), `HmiSer
 ## Build System (Zephyr + West)
 
 - **SDK / RTOS**: Vanilla Zephyr `v4.5.0` and GoogleTest (`main`), managed via `west.yml`.
+- **Toolchain environment**: Use Python 3.12 and CMake 3.31 (Python 3.14 and CMake 4.x break `west twister`).
 - **Custom boards**:
   - `boards/insubox/insubox_v0_3/` (`BM20C` / `nRF54LM20A`, target `insubox_v0_3/nrf54lm20a/cpuapp`)
   - `boards/insubox/insubox_rev_zero/` (`ESP32-S3`, target `insubox_rev_zero/esp32s3/procpu`)
@@ -98,6 +105,8 @@ west espressif monitor -p /dev/ttyACM0
 - `app/boards/native_sim.conf`: Native simulator overlay (virtual pump/HMI)
 
 ## Testing
+
+- **TDD red**: Use TDD red for all code changes — write the failing test first, verify it fails, then make it pass.
 
 Unit tests use **GoogleTest / GMock** executed on `native_sim/native/64` via `./run_tests.sh` (with `ccache` enabled and automatic worktree detection) or **Zephyr Twister** directly:
 
@@ -187,8 +196,16 @@ HmiService mHmiService{mEventDispatcher, mMockHmiDevice};
 
 - Update the revision in `west.yml`, run `west update`, re-apply workspace patches with `west patch apply` (defined in `zephyr/patches.yml`), and verify both `west build` and `west twister -T tests --integration`.
 
+### Writing & Diagrams
+
+- Write all documentation, PR descriptions, and prose in **STE light** (STE-flavored Simplified Technical English).
+- Make documents **ADHD-friendly**: lead with the next action and number the steps.
+- After editing any `.puml` file under `doc/diagrams/`, re-render it with `plantuml -tsvg doc/diagrams/*.puml`.
+
 ### Pull Request & Review Conventions
 
+- **Commit messages**: Conventional-commit style (e.g., `fix(pump): ...`), one line, `< 80` characters, imperative, no body.
+- **Git safety**: Do not force-push to `dev` or `main`.
 - **Agent attribution on PR comments**: Prefix every GitHub PR comment, review summary, and inline review reply with your agent tag (e.g., `[Gemini] `, `[Claude] `) so automated and human feedback stay clearly distinguishable.
 
 ### Memory Analysis & Debugging

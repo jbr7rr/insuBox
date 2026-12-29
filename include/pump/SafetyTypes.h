@@ -25,13 +25,14 @@ enum class SafetyRejectReason : uint8_t
     EXCEEDS_MAX_HOURLY_DELIVERY,
     STORAGE_ERROR,
     TIME_ZONE_NOT_SET,
-    THERAPY_STOPPED,  ///< The user stopped the therapy
-    UNKNOWN_BOLUS_ID, ///< Not the bolus that is running
-    CANCELED,         ///< Stopped before it started
-    TBR_ACTIVE,       ///< A new temp basal was asked for while one is running
-    NO_ACTIVE_TBR,    ///< There is no temp basal to change or cancel
-    REQUEST_TOO_OLD,  ///< Waited too long, the sender may have tried again already
-    BELOW_MIN_BOLUS   ///< Less than the pump can deliver reliably
+    THERAPY_STOPPED,       ///< The user stopped the therapy
+    UNKNOWN_BOLUS_ID,      ///< Not the bolus that is running
+    CANCELED,              ///< Stopped before it started
+    TBR_ACTIVE,            ///< A new temp basal was asked for while one is running
+    NO_ACTIVE_TBR,         ///< There is no temp basal to change or cancel
+    REQUEST_TOO_OLD,       ///< Waited too long, the sender may have tried again already
+    BELOW_MIN_BOLUS,       ///< Less than the pump can deliver reliably
+    NO_ACTIVE_ANNUNCIATION ///< Annunciation is no longer active or already changed
 };
 
 enum class PumpActiveMode : uint8_t

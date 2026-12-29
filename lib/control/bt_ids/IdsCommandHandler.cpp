@@ -70,6 +70,7 @@ bool IdsCommandHandler::isStop(const uint8_t *request, size_t length)
 void IdsCommandHandler::abandon()
 {
     mPendingOpCode = 0U;
+    mPendingAnnunciationId = 0U;
     mTransfer.reset();
 }
 
@@ -146,22 +147,22 @@ void IdsCommandHandler::run(const IdsCommand &command, const IdsReadModel &model
     }
 }
 
-void IdsCommandHandler::answerAlarm(const IdsCommand &command, const IdsReadModel &model, Outcome &outcome) const
+void IdsCommandHandler::answerAlarm(const IdsCommand &command, const IdsReadModel &model, Outcome &outcome)
 {
     const auto alarm = model.findAnnunciation(command.annunciationId);
     if (!alarm.has_value())
     {
         outcome.response = ids_command_codec::responseCode(command.opCode, CommandResponse::PROCEDURE_NOT_APPLICABLE);
+        return;
     }
-    else if (command.opCode == static_cast<uint16_t>(CommandOpCode::SNOOZE_ANNUNCIATION))
+    mPendingAnnunciationId = command.annunciationId;
+    if (command.opCode == static_cast<uint16_t>(CommandOpCode::SNOOZE_ANNUNCIATION))
     {
-        outcome.event = AlarmSnooze{*alarm};
-        outcome.response = withId(CommandOpCode::SNOOZE_ANNUNCIATION_RESPONSE, command.annunciationId);
+        outcome.event = AlarmSnooze{*alarm, startRequest(command)};
     }
     else
     {
-        outcome.event = AlarmAcknowledge{*alarm};
-        outcome.response = withId(CommandOpCode::CONFIRM_ANNUNCIATION_RESPONSE, command.annunciationId);
+        outcome.event = AlarmAcknowledge{*alarm, startRequest(command)};
     }
 }
 
@@ -250,7 +251,9 @@ IdsPacket IdsCommandHandler::onAnswer(const RequestAnswer &answer, const PumpThe
         return {};
     }
     const uint16_t opCode = mPendingOpCode;
+    const uint16_t annunciationId = mPendingAnnunciationId;
     mPendingOpCode = 0U;
+    mPendingAnnunciationId = 0U;
     if (!answer.accepted)
     {
         // The pump is also busy during a basal dose or with a full queue
@@ -265,6 +268,10 @@ IdsPacket IdsCommandHandler::onAnswer(const RequestAnswer &answer, const PumpThe
         return withId(CommandOpCode::CANCEL_BOLUS_RESPONSE, answer.bolusId);
     case CommandOpCode::WRITE_BASAL_PROFILE:
         return profileWritten(PROFILE_COMPLETED, mProfileFirstIndex);
+    case CommandOpCode::SNOOZE_ANNUNCIATION:
+        return withId(CommandOpCode::SNOOZE_ANNUNCIATION_RESPONSE, annunciationId);
+    case CommandOpCode::CONFIRM_ANNUNCIATION:
+        return withId(CommandOpCode::CONFIRM_ANNUNCIATION_RESPONSE, annunciationId);
     default:
         return ids_command_codec::responseCode(opCode, CommandResponse::SUCCESS);
     }

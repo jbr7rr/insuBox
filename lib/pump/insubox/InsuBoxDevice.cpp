@@ -390,12 +390,13 @@ void InsuBoxDevice::onMotorCompleted(float delivered, float position, bool stopp
     }
     else if (mState == State::RETRACTING)
     {
-        k_work_reschedule_for_queue(&mWorkQueue, &mRetractTask.work, K_NO_WAIT);
+        const k_timeout_t delay = (mRetractState.phase == HomingPhase::SEEK_STOP) ? K_MSEC(50) : K_NO_WAIT;
+        k_work_reschedule_for_queue(&mWorkQueue, &mRetractTask.work, delay);
     }
     else if (mState == State::CAL_SENSOR)
     {
         consumeEndPlayTakeUp(delivered);
-        k_work_reschedule_for_queue(&mWorkQueue, &mCalSensorTask.work, K_NO_WAIT);
+        k_work_reschedule_for_queue(&mWorkQueue, &mCalSensorTask.work, K_MSEC(100));
     }
     else
     {
@@ -556,7 +557,7 @@ void InsuBoxDevice::retractTask()
         mRetractState.maxSeekSteps = KNOWN_POS_MAX_HOMING_STEPS;
         mRetractState.stallCount = 0;
         mRetractState.lastReading = std::nullopt;
-        stepBottomHoming();
+        k_work_reschedule_for_queue(&mWorkQueue, &mRetractTask.work, K_MSEC(50));
         return;
     }
 
@@ -627,7 +628,7 @@ void InsuBoxDevice::startRetract()
         currentPosition.has_value() ? KNOWN_POS_MAX_HOMING_STEPS : UNKNOWN_POS_MAX_HOMING_STEPS;
     mRetractState.stallCount = 0;
     mRetractState.lastReading = std::nullopt;
-    stepBottomHoming();
+    k_work_reschedule_for_queue(&mWorkQueue, &mRetractTask.work, K_MSEC(50));
 }
 
 void InsuBoxDevice::stepBottomHoming()
@@ -647,7 +648,6 @@ void InsuBoxDevice::stepBottomHoming()
         return;
     }
 
-    k_sleep(K_MSEC(50));
     const auto reading = mPosSensor.readRawValues();
     if (!reading.has_value())
     {
@@ -720,7 +720,7 @@ void InsuBoxDevice::finishRetract()
         LOG_DBG("Position sensor not calibrated, starting calibration");
         mCalState = {};
         mState = State::CAL_SENSOR;
-        k_work_reschedule_for_queue(&mWorkQueue, &mCalSensorTask.work, K_NO_WAIT);
+        k_work_reschedule_for_queue(&mWorkQueue, &mCalSensorTask.work, K_MSEC(100));
         return;
     }
 
@@ -815,7 +815,6 @@ void InsuBoxDevice::calSensorTask()
         return;
     }
 
-    k_sleep(K_MSEC(100)); // Wait for motor to stabilize
     const auto reading = mPosSensor.readRawValues();
     if (!reading.has_value() || isCalibrationStalled(posIndex, *reading))
     {

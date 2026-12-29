@@ -787,13 +787,16 @@ TEST(PumpServiceQueueFullTest, FullCommandQueueEmitsRejectionAndNeverDropsUsbInt
     ASSERT_EQ(rejections.size(), 1U);
     EXPECT_EQ(rejections[0].reason, SafetyRejectReason::PUMP_BUSY);
 
-    // A phone that reads the history must not cause a message on the pump
+    // A phone that reads the history uses its own 1-slot queue (not starved by a full clinical queue),
+    // and a second concurrent history request replies empty with no alarm on the pump.
     std::vector<HistoryPage> pages;
     disp.subscribe<HistoryPage>([&](const HistoryPage &page) { pages.push_back(page); });
     disp.dispatch(RequestHistoryPage{7U});
+    EXPECT_TRUE(pages.empty());
+    disp.dispatch(RequestHistoryPage{8U});
     ASSERT_EQ(pages.size(), 1U);
     EXPECT_FALSE(pages[0].valid);
-    EXPECT_EQ(pages[0].firstSequence, 7U);
+    EXPECT_EQ(pages[0].firstSequence, 8U);
     EXPECT_EQ(rejections.size(), 1U);
 
     // Act
@@ -857,6 +860,7 @@ TEST(PumpServiceVirtualDeviceTest, VirtualPumpDevicePrimesAndDeliversBolus)
     // Act
     svc.init();
     k_sleep(K_MSEC(50));
+    svc.flushCommands();
 
     // Assert
     EXPECT_TRUE(svc.getSafetySupervisor().isReservoirAttached());
@@ -866,6 +870,7 @@ TEST(PumpServiceVirtualDeviceTest, VirtualPumpDevicePrimesAndDeliversBolus)
     disp.dispatch(PrimeRequest{});
     svc.flushCommands();
     k_sleep(K_MSEC(50));
+    svc.flushCommands();
 
     // Assert
     EXPECT_TRUE(svc.getSafetySupervisor().isPrimed());
@@ -875,6 +880,7 @@ TEST(PumpServiceVirtualDeviceTest, VirtualPumpDevicePrimesAndDeliversBolus)
     disp.dispatch(BolusRequest{0.1f, clock.now()});
     svc.flushCommands();
     k_sleep(K_MSEC(50));
+    svc.flushCommands();
 
     // Assert
     EXPECT_TRUE(rejections.empty());
@@ -884,10 +890,239 @@ TEST(PumpServiceVirtualDeviceTest, VirtualPumpDevicePrimesAndDeliversBolus)
     disp.dispatch(RetractRequest{});
     svc.flushCommands();
     k_sleep(K_MSEC(50));
+    svc.flushCommands();
 
     // Assert
     EXPECT_FALSE(svc.getSafetySupervisor().isPrimed());
     EXPECT_EQ(svc.getSafetySupervisor().getActiveMode(), PumpActiveMode::IDLE);
+}
+
+TEST(PumpServiceQueueFullTest, NonCriticalTrafficFlood_Should_NotStarveClinicalCommands)
+{
+    // Arrange
+    struct BlockerWork
+    {
+        struct k_work work;
+        struct k_sem *started;
+        struct k_sem *release;
+    };
+
+    static K_THREAD_STACK_DEFINE(sFloodWorkqStack, 4096);
+    static struct k_work_q sFloodWorkq = {};
+    static bool sFloodWorkqStarted = false;
+    if (!sFloodWorkqStarted)
+    {
+        k_work_queue_init(&sFloodWorkq);
+        k_work_queue_start(&sFloodWorkq, sFloodWorkqStack, K_THREAD_STACK_SIZEOF(sFloodWorkqStack), 5, nullptr);
+        sFloodWorkqStarted = true;
+    }
+
+    EventDispatcher disp;
+    StrictMock<MockPumpDevice> device;
+    allowAudioCalls(device);
+    InMemoryStorage storage;
+    storeUtcTimeZone(storage);
+    FakeClock clock{1700006400 + 8 * 3600};
+    TestablePumpService svc(disp, device, storage, clock, sFloodWorkq);
+    EXPECT_CALL(device, init()).Times(1);
+    svc.init();
+
+    PumpStatus ready{};
+    ready.operationalState = OperationalState::READY;
+    ready.reservoirAttached = true;
+    ready.reservoirLevel = SFloat(150.0f);
+    ready.primed = true;
+    ready.calibrated = true;
+    svc.emitStatus(ready);
+
+    std::vector<SafetyRejectionEvent> rejections;
+    disp.subscribe<SafetyRejectionEvent>([&](const SafetyRejectionEvent &r) { rejections.push_back(r); });
+
+    struct k_sem started = {};
+    struct k_sem release = {};
+    k_sem_init(&started, 0, 1);
+    k_sem_init(&release, 0, 1);
+    BlockerWork blocker{};
+    blocker.started = &started;
+    blocker.release = &release;
+    k_work_init(&blocker.work, [](struct k_work *w) {
+        auto *b = CONTAINER_OF(w, BlockerWork, work);
+        k_sem_give(b->started);
+        (void)k_sem_take(b->release, K_FOREVER);
+    });
+    ASSERT_GE(k_work_submit_to_queue(&sFloodWorkq, &blocker.work), 0);
+    ASSERT_EQ(k_sem_take(&started, K_MSEC(500)), 0);
+
+    // Act: flood non-critical HMI chimes, snapshot requests, and history requests while worker is blocked
+    for (int i = 0; i < 50; ++i)
+    {
+        disp.dispatch(HmiAudioRequest{AudioTone::HMI_KEY_CLICK});
+    }
+    for (int i = 0; i < 20; ++i)
+    {
+        disp.dispatch(RequestPumpState{});
+    }
+    for (int i = 0; i < 10; ++i)
+    {
+        disp.dispatch(RequestHistoryPage{static_cast<uint32_t>(i + 1)});
+    }
+
+    // Clinical bolus must still fit cleanly in mCommandQueue with zero PUMP_BUSY rejections
+    EXPECT_CALL(device, onBolusRequest(1.0f, clock.now(), _)).Times(1);
+    disp.dispatch(BolusRequest{1.0f, clock.now()});
+
+    k_sem_give(&release);
+    svc.flushCommands();
+
+    // Assert
+    EXPECT_TRUE(rejections.empty());
+}
+
+TEST(PumpServiceQueueFullTest, FullCommandQueue_Should_ReturnBusyAnswerForPhoneAlarmCommands)
+{
+    // Arrange
+    struct BlockerWork
+    {
+        struct k_work work;
+        struct k_sem *started;
+        struct k_sem *release;
+    };
+
+    static K_THREAD_STACK_DEFINE(sAlarmBusyWorkqStack, 4096);
+    static struct k_work_q sAlarmBusyWorkq = {};
+    static bool sAlarmBusyWorkqStarted = false;
+    if (!sAlarmBusyWorkqStarted)
+    {
+        k_work_queue_init(&sAlarmBusyWorkq);
+        k_work_queue_start(&sAlarmBusyWorkq, sAlarmBusyWorkqStack, K_THREAD_STACK_SIZEOF(sAlarmBusyWorkqStack), 5,
+                           nullptr);
+        sAlarmBusyWorkqStarted = true;
+    }
+
+    EventDispatcher disp;
+    StrictMock<MockPumpDevice> device;
+    allowAudioCalls(device);
+    InMemoryStorage storage;
+    storeUtcTimeZone(storage);
+    FakeClock clock{1700006400 + 8 * 3600};
+    TestablePumpService svc(disp, device, storage, clock, sAlarmBusyWorkq);
+    EXPECT_CALL(device, init()).Times(1);
+    svc.init();
+
+    // Raise an active alarm so ingress sequence lookup succeeds
+    disp.dispatch(PumpAnnunciationStatus{AnnunciationType::BATTERY_LOW, false});
+    svc.flushCommands();
+
+    std::vector<RequestAnswer> answers;
+    disp.subscribe<RequestAnswer>([&](const RequestAnswer &a) { answers.push_back(a); });
+
+    struct k_sem started = {};
+    struct k_sem release = {};
+    k_sem_init(&started, 0, 1);
+    k_sem_init(&release, 0, 1);
+    BlockerWork blocker{};
+    blocker.started = &started;
+    blocker.release = &release;
+    k_work_init(&blocker.work, [](struct k_work *w) {
+        auto *b = CONTAINER_OF(w, BlockerWork, work);
+        k_sem_give(b->started);
+        (void)k_sem_take(b->release, K_FOREVER);
+    });
+    ASSERT_GE(k_work_submit_to_queue(&sAlarmBusyWorkq, &blocker.work), 0);
+    ASSERT_EQ(k_sem_take(&started, K_MSEC(500)), 0);
+
+    // Fill all 8 clinical command slots
+    for (size_t i = 0U; i < TestablePumpService::COMMAND_QUEUE_DEPTH; ++i)
+    {
+        disp.dispatch(ClockJumpAcknowledge{});
+    }
+
+    // Act: dispatch phone AlarmAcknowledge and AlarmSnooze while queue is full
+    disp.dispatch(AlarmAcknowledge{AnnunciationType::BATTERY_LOW, RequestId{RequestSource::PHONE, 41U}});
+    disp.dispatch(AlarmSnooze{AnnunciationType::BATTERY_LOW, RequestId{RequestSource::PHONE, 42U}});
+
+    // Assert: immediate PUMP_BUSY RequestAnswer for both
+    ASSERT_EQ(answers.size(), 2U);
+    EXPECT_EQ(answers[0].request.number, 41U);
+    EXPECT_EQ(answers[0].kind, RequestKind::ALARM_ACK);
+    EXPECT_FALSE(answers[0].accepted);
+    EXPECT_EQ(answers[0].reason, SafetyRejectReason::PUMP_BUSY);
+
+    EXPECT_EQ(answers[1].request.number, 42U);
+    EXPECT_EQ(answers[1].kind, RequestKind::ALARM_SNOOZE);
+    EXPECT_FALSE(answers[1].accepted);
+    EXPECT_EQ(answers[1].reason, SafetyRejectReason::PUMP_BUSY);
+
+    k_sem_give(&release);
+    svc.flushCommands();
+}
+
+TEST(PumpServiceQueueFullTest, StorageStall_Should_NotBlockStopOrNonCriticalIngress)
+{
+    // Arrange
+    static K_THREAD_STACK_DEFINE(sStallWorkqStack, 4096);
+    static struct k_work_q sStallWorkq = {};
+    static bool sStallWorkqStarted = false;
+    if (!sStallWorkqStarted)
+    {
+        k_work_queue_init(&sStallWorkq);
+        k_work_queue_start(&sStallWorkq, sStallWorkqStack, K_THREAD_STACK_SIZEOF(sStallWorkqStack), 5, nullptr);
+        sStallWorkqStarted = true;
+    }
+
+    EventDispatcher disp;
+    StrictMock<MockPumpDevice> device;
+    allowAudioCalls(device);
+    InMemoryStorage storage;
+    storeUtcTimeZone(storage);
+    FakeClock clock{1700006400 + 8 * 3600};
+    TestablePumpService svc(disp, device, storage, clock, sStallWorkq);
+    EXPECT_CALL(device, init()).Times(1);
+    svc.init();
+
+    PumpStatus ready{};
+    ready.operationalState = OperationalState::READY;
+    ready.reservoirAttached = true;
+    ready.reservoirLevel = SFloat(150.0f);
+    ready.primed = true;
+    ready.calibrated = true;
+    svc.emitStatus(ready);
+    disp.dispatch(PumpAnnunciationStatus{AnnunciationType::BATTERY_LOW, false});
+
+    struct k_sem inWrite = {};
+    struct k_sem releaseWrite = {};
+    k_sem_init(&inWrite, 0, 1);
+    k_sem_init(&releaseWrite, 0, 1);
+    bool stallArmed = true;
+    storage.setOnWrite([&](const std::string &) {
+        if (stallArmed)
+        {
+            stallArmed = false;
+            k_sem_give(&inWrite);
+            (void)k_sem_take(&releaseWrite, K_FOREVER);
+        }
+    });
+
+    // Trigger a command that acquires mMutex and performs a flash write, stalling sStallWorkq inside write()
+    SafetyLimits updatedLimits = svc.getSafetySupervisor().getLimits();
+    updatedLimits.maxSingleBolusUnits = 10.0f;
+    disp.dispatch(SafetyLimitsUpdate{updatedLimits});
+    ASSERT_EQ(k_sem_take(&inWrite, K_MSEC(500)), 0);
+
+    // Act: while mMutex is held inside a stalled NVS write, stops and non-critical/alarm ingress must NOT block
+    disp.dispatch(HmiAudioRequest{AudioTone::HMI_KEY_CLICK});
+    disp.dispatch(RequestPumpState{});
+    disp.dispatch(RequestHistoryPage{0U});
+    disp.dispatch(AlarmAcknowledge{AnnunciationType::BATTERY_LOW});
+    EXPECT_CALL(device, onStopBolusRequest()).Times(1);
+    disp.dispatch(StopBolus{});
+
+    // Unblock storage and drain cleanly
+    k_sem_give(&releaseWrite);
+    svc.flushCommands();
+
+    // Assert: queued update applied after storage resumed
+    EXPECT_FLOAT_EQ(svc.getSafetySupervisor().getLimits().maxSingleBolusUnits, 10.0f);
 }
 
 TEST_F(PumpServiceTest, MidBolusBackwardClockJumpDoesNotFreeHourlyCap)
@@ -1541,6 +1776,7 @@ TEST(PumpServiceClassCAudioTest, ExternalPowerServiceBatteryAlarmDrivesAudioRepe
     // Act — PowerService raises BATTERY_EMPTY directly on EventDispatcher
     EXPECT_CALL(dev, playAudioTone(AudioTone::CRITICAL_ALARM)).Times(1);
     disp.dispatch(PumpAnnunciationStatus{AnnunciationType::BATTERY_EMPTY, false});
+    svc.flushCommands();
 
     // Act — repeats after 5 s
     clock.advance(AlarmAudioManager::CRITICAL_REPEAT_INTERVAL_SEC);
@@ -1554,6 +1790,7 @@ TEST(PumpServiceClassCAudioTest, ExternalPowerServiceBatteryAlarmDrivesAudioRepe
 
     // Act — PowerService clears BATTERY_EMPTY on charger/battery recovery
     disp.dispatch(PumpAnnunciationStatus{AnnunciationType::BATTERY_EMPTY, true});
+    svc.flushCommands();
 
     // Assert — after 150 s (past 120 s snooze), no alarm resumes
     clock.advance(150);
@@ -1606,6 +1843,7 @@ TEST(PumpServiceClassCAudioTest, TransientUsbAbortAndRebootReconcileDoNotResumeA
     // Case 2: Reboot reconciliation transient SYSTEM_ISSUE -> Ack clears audio permanently
     EXPECT_CALL(dev, playAudioTone(AudioTone::CRITICAL_ALARM)).Times(1);
     disp.dispatch(PumpAnnunciationStatus{AnnunciationType::SYSTEM_ISSUE, false});
+    svc.flushCommands();
     EXPECT_CALL(dev, stopAudioTone()).Times(1);
     disp.dispatch(AlarmAcknowledge{AnnunciationType::SYSTEM_ISSUE});
     svc.flushCommands();
@@ -2701,7 +2939,7 @@ TEST_F(TherapyRequestTest, everyRequest_Should_BeAnswered_When_TheQueueIsFull)
     k_sched_lock();
     for (size_t i = 0U; i < TestablePumpService::COMMAND_QUEUE_DEPTH; ++i)
     {
-        mDispatcher.dispatch(RequestPumpState{});
+        mDispatcher.dispatch(ClockJumpAcknowledge{});
     }
 
     // Act
@@ -3076,7 +3314,7 @@ TEST_F(TherapyRequestTest, unsavedStopAlarm_Should_StayUntilTheStopIsSaved)
 TEST_F(TherapyRequestTest, alarmSnooze_Should_ReflectInSnapshotAndExpireOnAudioTick)
 {
     // Arrange
-    mDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::BATTERY_LOW, false});
+    dispatchAndFlush(PumpAnnunciationStatus{AnnunciationType::BATTERY_LOW, false});
     ASSERT_TRUE(mSnapshot.annunciations.hasAnnunciation(AnnunciationType::BATTERY_LOW));
     EXPECT_FALSE(mSnapshot.annunciations.isAnnunciationSnoozed(AnnunciationType::BATTERY_LOW));
 
@@ -3142,6 +3380,30 @@ TEST_F(TherapyRequestTest, staleQueuedAcknowledge_Should_NotSilenceReRaisedAlarm
     EXPECT_FALSE(mSnapshot.annunciations.isAnnunciationAcknowledged(AnnunciationType::BATTERY_EMPTY));
 }
 
+TEST_F(TherapyRequestTest, phoneSnoozeAfterLocalAck_Should_ReturnRefusedAnswer)
+{
+    // Arrange — raise BATTERY_EMPTY, then queue local Ack followed by phone Snooze before draining
+    dispatchAndFlush(PumpAnnunciationStatus{AnnunciationType::BATTERY_EMPTY, false});
+    ASSERT_TRUE(mSnapshot.annunciations.hasAnnunciation(AnnunciationType::BATTERY_EMPTY));
+
+    k_sched_lock();
+    mDispatcher.dispatch(AlarmAcknowledge{AnnunciationType::BATTERY_EMPTY});
+    mDispatcher.dispatch(AlarmSnooze{AnnunciationType::BATTERY_EMPTY, RequestId{RequestSource::PHONE, 42U}});
+    k_sched_unlock();
+
+    // Act
+    mService.flushCommands();
+
+    // Assert — alarm stays acknowledged and unsnoozed, and phone receives a refused ALARM_SNOOZE answer
+    EXPECT_TRUE(mSnapshot.annunciations.isAnnunciationAcknowledged(AnnunciationType::BATTERY_EMPTY));
+    EXPECT_FALSE(mSnapshot.annunciations.isAnnunciationSnoozed(AnnunciationType::BATTERY_EMPTY));
+    ASSERT_EQ(mAnswers.size(), 2U);
+    EXPECT_EQ(mAnswers[1].request.number, 42U);
+    EXPECT_EQ(mAnswers[1].kind, RequestKind::ALARM_SNOOZE);
+    EXPECT_FALSE(mAnswers[1].accepted);
+    EXPECT_EQ(mAnswers[1].reason, SafetyRejectReason::NO_ACTIVE_ANNUNCIATION);
+}
+
 TEST_F(TherapyRequestTest, safetyLimitsUpdate_Should_BeAllowedDuringBasalMicroBolus)
 {
     // Arrange — start a basal micro-bolus without completing it yet (stays in DELIVERING_BASAL)
@@ -3184,6 +3446,7 @@ TEST_F(TherapyRequestTest, stoppedBasalMicroBolus_Should_NotCreditCanceledPortio
     dispatchAndFlush(StopBolus{});
     static_cast<IPumpDeviceCallback &>(mService).bolusProgressUpdate(
         BolusProgressUpdate{0.05f, mClock.now(), 0.02f, mClock.now(), true});
+    mService.flushCommands();
 
     // Act — advance 1 min (only 0.025 U accrued, < 0.05 U); must NOT fire another 0.05 U pulse
     mClock.advance(60);
@@ -3222,6 +3485,7 @@ TEST_F(TherapyRequestTest, busyCarryoverPlusAccrual_Should_StayWithinMaxSingleBo
     // Complete the user bolus, then advance 1 more minute (+0.05 U fresh accrual -> 0.15 U total accumulated)
     static_cast<IPumpDeviceCallback &>(mService).bolusProgressUpdate(
         BolusProgressUpdate{0.10f, mClock.now(), 0.10f, mClock.now(), true});
+    mService.flushCommands();
     basalRequests.clear();
 
     mClock.advance(60);
@@ -3299,7 +3563,7 @@ TEST_F(TherapyRequestTest, storageErrorBasalAccrual_Should_BeDiscardedAndNotDeli
 TEST_F(TherapyRequestTest, warningAcknowledgeOverlap_Should_NotCancelNewCriticalAlarmTicker)
 {
     // Arrange — raise BATTERY_LOW, then inject BATTERY_EMPTY during stopAudioTone()
-    mDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::BATTERY_LOW, false});
+    dispatchAndFlush(PumpAnnunciationStatus{AnnunciationType::BATTERY_LOW, false});
     int criticalPlays = 0;
     EXPECT_CALL(mMockDevice, playAudioTone(AudioTone::CRITICAL_ALARM)).WillRepeatedly([&](AudioTone) {
         ++criticalPlays;

@@ -54,11 +54,31 @@ PumpService::PumpService(EventDispatcher &dispatcher, IPumpDevice &pumpDevice, I
     LOG_DBG("PumpService constructor");
     k_msgq_init(&mCommandQueue, reinterpret_cast<char *>(mCommandQueueBuf), sizeof(ServiceCommand),
                 COMMAND_QUEUE_DEPTH);
+    k_msgq_init(&mHistoryPageQueue, reinterpret_cast<char *>(mHistoryPageQueueBuf), sizeof(RequestHistoryPage),
+                HISTORY_PAGE_QUEUE_DEPTH);
 
     mCommandWork.service = this;
     k_work_init(&mCommandWork.work, [](struct k_work *work) {
         auto *container = CONTAINER_OF(work, CommandWorkContainer, work);
         container->service->processQueuedCommands();
+    });
+
+    mHmiAudioWork.service = this;
+    k_work_init(&mHmiAudioWork.work, [](struct k_work *work) {
+        auto *container = CONTAINER_OF(work, CommandWorkContainer, work);
+        container->service->processHmiAudioWork();
+    });
+
+    mSnapshotWork.service = this;
+    k_work_init(&mSnapshotWork.work, [](struct k_work *work) {
+        auto *container = CONTAINER_OF(work, CommandWorkContainer, work);
+        container->service->handleStateRequest();
+    });
+
+    mHistoryPageWork.service = this;
+    k_work_init(&mHistoryPageWork.work, [](struct k_work *work) {
+        auto *container = CONTAINER_OF(work, CommandWorkContainer, work);
+        container->service->processHistoryPageWork();
     });
 
     mUsbWork.service = this;
@@ -103,20 +123,28 @@ PumpService::~PumpService()
     struct k_work_sync sync = {};
     (void)k_work_cancel_delayable_sync(&mAudioWork.work, &sync);
     (void)k_work_cancel_delayable_sync(&mBasalWork.work, &sync);
-    (void)k_work_cancel_sync(&mFaultWork.work, &sync);
-    (void)k_work_cancel_sync(&mStopTherapyWork.work, &sync);
-    (void)k_work_cancel_sync(&mUsbWork.work, &sync);
-    (void)k_work_cancel_sync(&mCommandWork.work, &sync);
     k_msgq_purge(&mCommandQueue);
+    k_msgq_purge(&mHistoryPageQueue);
+    mPendingHmiAudioTone.store(NO_PENDING_HMI_TONE, std::memory_order_release);
+    (void)k_work_queue_drain(&mWorkQueue, false);
+    // Drained work (e.g., fault/USB) may re-arm delayable audio/basal timers; cancel them again before destruction.
+    (void)k_work_cancel_delayable_sync(&mAudioWork.work, &sync);
+    (void)k_work_cancel_delayable_sync(&mBasalWork.work, &sync);
 }
 
 void PumpService::flushCommands()
 {
-    struct k_work_sync sync = {};
-    (void)k_work_flush(&mFaultWork.work, &sync);
-    (void)k_work_flush(&mStopTherapyWork.work, &sync);
-    (void)k_work_flush(&mUsbWork.work, &sync);
-    (void)k_work_flush(&mCommandWork.work, &sync);
+    for (uint8_t pass = 0U; pass < 8U; ++pass)
+    {
+        (void)k_work_queue_drain(&mWorkQueue, false);
+        const bool anyQueued = (k_msgq_num_used_get(&mCommandQueue) > 0U) ||
+                               (k_msgq_num_used_get(&mHistoryPageQueue) > 0U) ||
+                               (mPendingHmiAudioTone.load(std::memory_order_acquire) != NO_PENDING_HMI_TONE);
+        if (!anyQueued)
+        {
+            break;
+        }
+    }
 }
 
 void PumpService::enqueueCommand(const ServiceCommand &cmd)
@@ -125,11 +153,6 @@ void PumpService::enqueueCommand(const ServiceCommand &cmd)
     stamped.stopGeneration = mStopGeneration.load(std::memory_order_acquire);
     stamped.receivedUptimeSec = mClock.uptimeSeconds();
     const int rc = k_msgq_put(&mCommandQueue, &stamped, K_NO_WAIT);
-    if (rc != 0 && cmd.type == CommandType::HISTORY_PAGE_REQUEST)
-    {
-        mDispatcher.dispatch(HistoryPage{cmd.payload.history.firstSequence}); // No alarm: the phone can ask again
-        return;
-    }
     if (rc != 0)
     {
         LOG_ERR("PumpService command queue full (cmd=%u, rc=%d)", static_cast<unsigned>(cmd.type), rc);
@@ -179,6 +202,24 @@ void PumpService::processQueuedCommands()
     }
 }
 
+void PumpService::processHmiAudioWork()
+{
+    const uint8_t tone = mPendingHmiAudioTone.exchange(NO_PENDING_HMI_TONE, std::memory_order_acq_rel);
+    if (tone != NO_PENDING_HMI_TONE)
+    {
+        handleHmiAudioRequest(HmiAudioRequest{static_cast<AudioTone>(tone)});
+    }
+}
+
+void PumpService::processHistoryPageWork()
+{
+    RequestHistoryPage request{};
+    if (k_msgq_get(&mHistoryPageQueue, &request, K_NO_WAIT) == 0)
+    {
+        handleHistoryPageRequest(request);
+    }
+}
+
 bool PumpService::isExpiredPhoneRequest(const ServiceCommand &cmd) const
 {
     RequestSource source = RequestSource::OTHER;
@@ -193,6 +234,12 @@ bool PumpService::isExpiredPhoneRequest(const ServiceCommand &cmd) const
         break;
     case CommandType::BASAL_PROFILE_UPDATE:
         source = cmd.payload.basalProfile.request.source;
+        break;
+    case CommandType::ALARM_ACK:
+        source = cmd.payload.alarmAck.request.source;
+        break;
+    case CommandType::ALARM_SNOOZE:
+        source = cmd.payload.alarmSnooze.request.source;
         break;
     default:
         break; // A bolus is checked right before it starts
@@ -241,9 +288,6 @@ void PumpService::dispatchCommand(const ServiceCommand &cmd)
     case CommandType::STORAGE_FAULT_RESET:
         handleStorageFaultReset();
         break;
-    case CommandType::STATE_SNAPSHOT_REQUEST:
-        handleStateRequest();
-        break;
     case CommandType::ALARM_ACK:
         handleAlarmAcknowledge(cmd.payload.alarmAck, cmd.hasExpectedAnnunciationSequence,
                                cmd.expectedAnnunciationSequence);
@@ -251,9 +295,6 @@ void PumpService::dispatchCommand(const ServiceCommand &cmd)
     case CommandType::ALARM_SNOOZE:
         handleAlarmSnooze(cmd.payload.alarmSnooze, cmd.hasExpectedAnnunciationSequence,
                           cmd.expectedAnnunciationSequence);
-        break;
-    case CommandType::HMI_AUDIO_REQUEST:
-        handleHmiAudioRequest(cmd.payload.hmiAudio);
         break;
     case CommandType::CLEAR_OCCLUSION_FAULT:
         handleClearPersistedFault(FaultLockoutFlags::OCCLUSION, AnnunciationType::OCCLUSION_DETECTED);
@@ -266,9 +307,6 @@ void PumpService::dispatchCommand(const ServiceCommand &cmd)
     case CommandType::REFUSE_PHONE_TIME_ZONE:
     case CommandType::SET_CONFIRM_PHONE_TIME_ZONE:
         handleTimeZoneCommand(cmd);
-        break;
-    case CommandType::HISTORY_PAGE_REQUEST:
-        handleHistoryPageRequest(cmd.payload.history);
         break;
     default:
         LOG_ERR("Unknown PumpService command type: %u", static_cast<unsigned>(cmd.type));
@@ -287,10 +325,16 @@ void PumpService::subscribeEvents()
     }) && ok;
     ok = mDispatcher.subscribe<StopBolus>([this](const StopBolus &) { handleStopBolus(); }) && ok;
     ok = mDispatcher.subscribe<RequestHistoryPage>([this](const RequestHistoryPage &request) {
-        ServiceCommand cmd{};
-        cmd.type = CommandType::HISTORY_PAGE_REQUEST;
-        cmd.payload.history = request;
-        enqueueCommand(cmd);
+        if (k_msgq_put(&mHistoryPageQueue, &request, K_NO_WAIT) != 0)
+        {
+            mDispatcher.dispatch(HistoryPage{request.firstSequence}); // No alarm: the phone can ask again
+            return;
+        }
+        const int submitRc = k_work_submit_to_queue(&mWorkQueue, &mHistoryPageWork.work);
+        if (submitRc < 0)
+        {
+            LOG_ERR("Failed to submit history page work: %d", submitRc);
+        }
     }) && ok;
     ok = mDispatcher.subscribe<RetractRequest>([this](const RetractRequest &) {
         enqueueCommand(CommandType::RETRACT_REQUEST);
@@ -342,16 +386,17 @@ void PumpService::subscribeEvents()
         enqueueCommand(CommandType::STORAGE_FAULT_RESET);
     }) && ok;
     ok = mDispatcher.subscribe<RequestPumpState>([this](const RequestPumpState &) {
-        enqueueCommand(CommandType::STATE_SNAPSHOT_REQUEST);
+        const int submitRc = k_work_submit_to_queue(&mWorkQueue, &mSnapshotWork.work);
+        if (submitRc < 0)
+        {
+            LOG_ERR("Failed to submit snapshot work: %d", submitRc);
+        }
     }) && ok;
     ok = mDispatcher.subscribe<AlarmAcknowledge>([this](const AlarmAcknowledge &ack) {
-        std::optional<uint16_t> seq{};
-        {
-            utils::lock_guard lock(mMutex);
-            seq = mActiveAnnunciations.sequenceOf(ack.annunciation);
-        }
+        const std::optional<uint16_t> seq = lookupAnnunciationSequence(ack.annunciation);
         if (!seq.has_value())
         {
+            answer(ack.request, RequestKind::ALARM_ACK, refuse(SafetyRejectReason::NO_ACTIVE_ANNUNCIATION));
             return;
         }
         ServiceCommand cmd{};
@@ -362,13 +407,10 @@ void PumpService::subscribeEvents()
         enqueueCommand(cmd);
     }) && ok;
     ok = mDispatcher.subscribe<AlarmSnooze>([this](const AlarmSnooze &snooze) {
-        std::optional<uint16_t> seq{};
-        {
-            utils::lock_guard lock(mMutex);
-            seq = mActiveAnnunciations.sequenceOf(snooze.annunciation);
-        }
+        const std::optional<uint16_t> seq = lookupAnnunciationSequence(snooze.annunciation);
         if (!seq.has_value())
         {
+            answer(snooze.request, RequestKind::ALARM_SNOOZE, refuse(SafetyRejectReason::NO_ACTIVE_ANNUNCIATION));
             return;
         }
         ServiceCommand cmd{};
@@ -379,10 +421,12 @@ void PumpService::subscribeEvents()
         enqueueCommand(cmd);
     }) && ok;
     ok = mDispatcher.subscribe<HmiAudioRequest>([this](const HmiAudioRequest &req) {
-        ServiceCommand cmd{};
-        cmd.type = CommandType::HMI_AUDIO_REQUEST;
-        cmd.payload.hmiAudio = req;
-        enqueueCommand(cmd);
+        mPendingHmiAudioTone.store(static_cast<uint8_t>(req.tone), std::memory_order_release);
+        const int submitRc = k_work_submit_to_queue(&mWorkQueue, &mHmiAudioWork.work);
+        if (submitRc < 0)
+        {
+            LOG_ERR("Failed to submit HMI audio work: %d", submitRc);
+        }
     }) && ok;
     ok = mDispatcher.subscribe<ClearOcclusionFault>([this](const ClearOcclusionFault &) {
         enqueueCommand(CommandType::CLEAR_OCCLUSION_FAULT);
@@ -834,12 +878,37 @@ void PumpService::handleAnnunciationAudio(const PumpAnnunciationStatus &status)
         {
             clearSnoozeForLocked(status.annunciation);
         }
+        syncAnnunciationSeqMirrorLocked();
     }
     executeAudioAction(action);
     if (listChanged)
     {
         publishTherapySnapshot();
     }
+}
+
+void PumpService::syncAnnunciationSeqMirrorLocked()
+{
+    utils::lock_guard lock(mAnnunciationSeqMutex);
+    mAnnunciationSeqMirrorCount = mActiveAnnunciations.activeAnnunciationCount;
+    for (uint8_t i = 0U; i < mAnnunciationSeqMirrorCount; ++i)
+    {
+        mAnnunciationSeqMirror[i] = AnnunciationSeqEntry{mActiveAnnunciations.activeAnnunciations[i],
+                                                         mActiveAnnunciations.annunciationSequence[i]};
+    }
+}
+
+std::optional<uint16_t> PumpService::lookupAnnunciationSequence(AnnunciationType type)
+{
+    utils::lock_guard lock(mAnnunciationSeqMutex);
+    for (uint8_t i = 0U; i < mAnnunciationSeqMirrorCount; ++i)
+    {
+        if (mAnnunciationSeqMirror[i].type == type)
+        {
+            return mAnnunciationSeqMirror[i].sequence;
+        }
+    }
+    return std::nullopt;
 }
 
 void PumpService::reconcileAnnunciationsLocked()
@@ -854,6 +923,7 @@ void PumpService::reconcileAnnunciationsLocked()
     state.reservoirLevelUnits = mSafetySupervisor.getReservoirLevelUnits();
     state.primed = mSafetySupervisor.isPrimed();
     mActiveAnnunciations.reconcilePumpState(state);
+    syncAnnunciationSeqMirrorLocked();
 
     for (AnnunciationSnooze &snooze : mAnnunciationSnoozes)
     {
@@ -1117,6 +1187,12 @@ void PumpService::refuseCommand(const ServiceCommand &cmd, SafetyRejectReason re
         break;
     case CommandType::BASAL_PROFILE_UPDATE:
         answer(cmd.payload.basalProfile.request, RequestKind::BASAL_PROFILE, refused);
+        break;
+    case CommandType::ALARM_ACK:
+        answer(cmd.payload.alarmAck.request, RequestKind::ALARM_ACK, refused);
+        break;
+    case CommandType::ALARM_SNOOZE:
+        answer(cmd.payload.alarmSnooze.request, RequestKind::ALARM_SNOOZE, refused);
         break;
     default:
         break;
@@ -1750,7 +1826,7 @@ void PumpService::handleSetClock(const SetClock &request)
     {
         emitAnnunciation(AnnunciationType::DATE_TIME_ISSUE, true);
     }
-    enqueueCommand(CommandType::STATE_SNAPSHOT_REQUEST);
+    (void)k_work_submit_to_queue(&mWorkQueue, &mSnapshotWork.work);
 }
 
 void PumpService::handleStateRequest()
@@ -1988,72 +2064,85 @@ void PumpService::handleAlarmAcknowledge(const AlarmAcknowledge &ack, bool hasEx
 {
     AlarmAudioAction action{};
     bool listChanged = false;
+    bool applied = false;
     {
         utils::lock_guard lock(mMutex);
         const auto currentSeq = mActiveAnnunciations.sequenceOf(ack.annunciation);
-        if (!currentSeq.has_value() || (hasExpectedSequence && *currentSeq != expectedSequence))
+        if (currentSeq.has_value() && (!hasExpectedSequence || *currentSeq == expectedSequence))
         {
-            return;
-        }
-        const int64_t nowUptime = mClock.uptimeSeconds();
-        bool clearWriteFailureAlarm = false;
-        if (ack.annunciation == AnnunciationType::SYSTEM_ISSUE)
-        {
-            mReconcileSystemIssueActive = false;
-            if (!hasAnySystemIssueCauseLocked() && !mSafetySupervisor.isUsbConnected())
+            applied = true;
+            const int64_t nowUptime = mClock.uptimeSeconds();
+            bool clearWriteFailureAlarm = false;
+            if (ack.annunciation == AnnunciationType::SYSTEM_ISSUE)
             {
+                mReconcileSystemIssueActive = false;
+                if (!hasAnySystemIssueCauseLocked() && !mSafetySupervisor.isUsbConnected())
+                {
+                    action = mAlarmAudio.onAlarmCleared(ack.annunciation, nowUptime);
+                }
+                else
+                {
+                    action = mAlarmAudio.onAlarmAcknowledged(ack.annunciation, nowUptime);
+                }
+            }
+            else if (ack.annunciation == AnnunciationType::DATE_TIME_ISSUE && mClockWriteFailed &&
+                     !mSafetySupervisor.isClockJumpLatched() && mSafetySupervisor.isClockReady(mClock.now()))
+            {
+                mClockWriteFailed = false;
+                clearWriteFailureAlarm = true;
                 action = mAlarmAudio.onAlarmCleared(ack.annunciation, nowUptime);
             }
             else
             {
                 action = mAlarmAudio.onAlarmAcknowledged(ack.annunciation, nowUptime);
             }
+            const bool allowClearSystemIssue =
+                !mSafetySupervisor.isFaulted() && !mSafetySupervisor.isUsbConnected() && !mTherapyStopUnsaved;
+            listChanged = clearWriteFailureAlarm
+                              ? mActiveAnnunciations.updateAnnunciation(ack.annunciation, true)
+                              : mActiveAnnunciations.acknowledgeAnnunciation(ack.annunciation, allowClearSystemIssue);
+            clearSnoozeForLocked(ack.annunciation);
+            syncAnnunciationSeqMirrorLocked();
         }
-        else if (ack.annunciation == AnnunciationType::DATE_TIME_ISSUE && mClockWriteFailed &&
-                 !mSafetySupervisor.isClockJumpLatched() && mSafetySupervisor.isClockReady(mClock.now()))
-        {
-            mClockWriteFailed = false;
-            clearWriteFailureAlarm = true;
-            action = mAlarmAudio.onAlarmCleared(ack.annunciation, nowUptime);
-        }
-        else
-        {
-            action = mAlarmAudio.onAlarmAcknowledged(ack.annunciation, nowUptime);
-        }
-        const bool allowClearSystemIssue =
-            !mSafetySupervisor.isFaulted() && !mSafetySupervisor.isUsbConnected() && !mTherapyStopUnsaved;
-        listChanged = clearWriteFailureAlarm
-                          ? mActiveAnnunciations.updateAnnunciation(ack.annunciation, true)
-                          : mActiveAnnunciations.acknowledgeAnnunciation(ack.annunciation, allowClearSystemIssue);
-        clearSnoozeForLocked(ack.annunciation);
+    }
+    if (!applied)
+    {
+        answer(ack.request, RequestKind::ALARM_ACK, refuse(SafetyRejectReason::NO_ACTIVE_ANNUNCIATION));
+        return;
     }
     executeAudioAction(action);
     if (listChanged)
     {
         publishTherapySnapshot();
     }
+    answer(ack.request, RequestKind::ALARM_ACK, ACCEPTED);
 }
 
 void PumpService::handleAlarmSnooze(const AlarmSnooze &snooze, bool hasExpectedSequence, uint16_t expectedSequence)
 {
     AlarmAudioAction action{};
-    bool snoozeChanged = false;
+    bool applied = false;
     {
         utils::lock_guard lock(mMutex);
         const auto currentSeq = mActiveAnnunciations.sequenceOf(snooze.annunciation);
-        if (!currentSeq.has_value() || (hasExpectedSequence && *currentSeq != expectedSequence))
+        if (currentSeq.has_value() && (!hasExpectedSequence || *currentSeq == expectedSequence))
         {
-            return;
+            const int64_t nowUptime = mClock.uptimeSeconds();
+            if (snoozeAnnunciationLocked(snooze.annunciation, nowUptime))
+            {
+                applied = true;
+                action = mAlarmAudio.onAlarmSnoozed(snooze.annunciation, nowUptime);
+            }
         }
-        const int64_t nowUptime = mClock.uptimeSeconds();
-        action = mAlarmAudio.onAlarmSnoozed(snooze.annunciation, nowUptime);
-        snoozeChanged = snoozeAnnunciationLocked(snooze.annunciation, nowUptime);
+    }
+    if (!applied)
+    {
+        answer(snooze.request, RequestKind::ALARM_SNOOZE, refuse(SafetyRejectReason::NO_ACTIVE_ANNUNCIATION));
+        return;
     }
     executeAudioAction(action);
-    if (snoozeChanged)
-    {
-        publishTherapySnapshot();
-    }
+    publishTherapySnapshot();
+    answer(snooze.request, RequestKind::ALARM_SNOOZE, ACCEPTED);
 }
 
 void PumpService::handleHmiAudioRequest(const HmiAudioRequest &req)
