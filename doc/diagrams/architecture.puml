@@ -17,7 +17,7 @@ package "User, Companion & AID Services" as L_USER {
     [CgmService\n(ICgmDevice, Dexcom G7 — Phase 4)] as CGM
 }
 
-package "Coordination Bus (Init-only subscriptions, non-blocking dispatch)" as L_BUS {
+package "Coordination Bus (Init-only subscriptions, synchronous caller-context dispatch)" as L_BUS {
     [EventDispatcher] as ED
 }
 

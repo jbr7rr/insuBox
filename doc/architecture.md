@@ -3,7 +3,11 @@
 **Target RTOS / Language:** Vanilla Zephyr RTOS (`v4.5.0`), C++17 (no exceptions, no RTTI)  
 **Related Docs:** [Roadmap](roadmap.md) · [USB-C Firmware Updates](usb_dfu.md) · [BLE Interface Spec](ble_interface_spec.md) · [Software Test Plan](test_plan.md) · [Contributing](../CONTRIBUTING.md)
 
-> **Implementation Status:** This document describes both the **implemented** architecture and the remaining **planned** work (marked **Implemented** vs. **Planned — Phase X**). `PumpService` (`SafetySupervisor`, `BasalScheduler`, `DeliveryLedger`, `AlarmAudioManager`, `TimeZoneManager`), `Drv8426eDriver`, `Watchdog`, `PowerService`, `DfuService` (MCUboot + USB-C MCUmgr/DFU), `ControlService` (BLE IDS/CTS/DIS/BAS + history export), `BLEComm`, `HmiService` + `InsuBoxHmiDevice`, and `insubox_v0_3` board DTS are **Implemented** and unit-tested on `native_sim`; `v0.3` HIL bring-up, gravimetric verification, closed-loop occlusion/stray-field checks, and custom IDAS/Settings services remain **Pending**.
+> **Implementation Status:** This document describes both the **implemented** architecture and the remaining **planned** work (marked **Implemented** vs. **Planned — Phase X**).
+> - **Implemented & unit-tested on `native_sim`:** `PumpService` (`SafetySupervisor`, `BasalScheduler`, `DeliveryLedger`, `AlarmAudioManager`, `TimeZoneManager`), `Drv8426eDriver`, `PowerService`, `DfuService`, `ControlService` (IDS/CTS/DIS/BAS + history export), and `HmiService` + `InsuBoxHmiDevice`.
+> - **Implemented & exercised via BLE E2E (`tests/ble_e2e`):** `BLEComm` and `ControlService` pairing, bonding, IDS commands, and history export on `native_sim`.
+> - **Implemented & CI-compiled for hardware:** `insubox_v0_3` board DTS, `Watchdog`, and MCUboot `--sysbuild` image.
+> - **Pending:** `v0.3` HIL bring-up, gravimetric verification, closed-loop occlusion/stray-field checks, and custom IDAS/Settings services.
 
 ---
 
@@ -15,10 +19,10 @@
 2. **Peer-to-Peer `EventDispatcher` (No Central `Controller`)** *(Implemented)*
    - Services never call each other directly; all inter-service communication uses typed plain-struct events on `EventDispatcher` (`include/events/EventDispatcher.h`), enforced in CI by `scripts/check_architecture_boundaries.py`.
    - `PumpService` broadcasts therapy state, operational state, and active/snoozed annunciations in a single authoritative `PumpTherapySnapshot` event.
-   - **Concurrency contract:** `dispatch()` is synchronous and non-blocking. Blocking I/O, flash writes, UI rendering, or motor actuation run on service workqueues:
-     - `PumpService` owns a dedicated `k_work_q` with a critical `mCommandQueue` (`k_msgq`), a non-critical `mHistoryPageQueue` (`k_msgq`), and three non-critical `k_work` items (`mHmiAudioWork`, `mSnapshotWork`, `mHistoryPageWork`).
+   - **Concurrency contract:** `dispatch()` invokes listeners **synchronously in caller context** and returns when all listeners finish. Long-running I/O, UI rendering, or motor actuation run on workqueues, though synchronous listeners that take a shared mutex (such as `PumpService::mMutex`) can still wait if another thread holds that mutex across flash persistence:
+     - `PumpService` runs a single dedicated `k_work_q` (shared worker, no preemption between its items) fed by a critical `mCommandQueue` (`k_msgq`), a non-critical `mHistoryPageQueue` (`k_msgq`), and three non-critical `k_work` items (`mHmiAudioWork`, `mSnapshotWork`, `mHistoryPageWork`). Emergency `StopBolus` and USB-attached interlock handlers notify `IPumpDevice` immediately upon event arrival before queuing follow-up work.
      - `HmiService` owns an instance `mWorkQueue` (`k_work_q`) shared with `InsuBoxHmiDevice`.
-     - `BLEComm` and `ControlService` use `k_sys_work_q` only for short, non-blocking BLE/GATT callbacks.
+     - `BLEComm`, `ControlService`, and `InsuBoxPowerDevice` (USB IRQ debounce and polling) share `k_sys_work_q`; `ControlService` (`InsulinDeliveryDevice`) occasionally calls `settings_save_one()` on `k_sys_work_q` when reserving a new annunciation ID block, which can briefly delay sibling `k_sys_work_q` work.
    - **Memory contract:** Subscriptions occur during initialization only (no dynamic allocation after init). Listener capacity (`MAX_LISTENERS_PER_EVENT = 8`) and checked `subscribe()` returns are enforced across services.
 3. **Two-Tier Defense in Depth for Insulin Delivery (IEC 62304 Class C Core)** *(Tier 1 Implemented; Tier 2 Partial)*
    - **Tier 1 — Inside `PumpService` (`SafetySupervisor` + `BasalScheduler` + `DeliveryLedger` + `AlarmAudioManager`, Implemented):** Acts as the single non-bypassable gatekeeper for all therapy requests (`BolusRequest`, `TempBasalRequest`, `BasalProfileUpdate`, `PrimeRequest`, `RetractRequest`, `StopBolus`), enforcing clinical and operational limits (max single bolus, max basal rate, max hourly delivery cap, primed/attached reservoir state, active mode mutex, clock-jump detection, USB-C wear-interlock policy) before invoking `IPumpDevice`. Full pharmacokinetic IOB modeling belongs in `AidService` (Phase 4).
