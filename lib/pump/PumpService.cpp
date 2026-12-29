@@ -2332,31 +2332,31 @@ void PumpService::tickBasal()
             if (!canceledBeforeStart)
             {
                 decision = mSafetySupervisor.evaluateBasalMicroBolus(tickResult.unitsToDeliver, now);
-                if (!decision.allowed)
+                if (decision.allowed)
                 {
-                    if (decision.reason == SafetyRejectReason::PUMP_BUSY)
-                    {
-                        mBasalScheduler.refundUnits(tickResult.unitsToDeliver, carryoverCap);
-                    }
-                    else
-                    {
-                        const float totalMissed = tickResult.unitsToDeliver + mBasalScheduler.clearAccumulatedUnits();
-                        (void)mLedger.appendLog(LedgerEventType::BASAL_MISSED, totalMissed,
-                                                static_cast<uint16_t>(decision.reason), now);
-                    }
-                }
-                else
-                {
-                    mBasalScheduler.clampAccumulatedUnits(carryoverCap);
                     shouldDeliver = beginDeliveryLocked(DeliveryKind::BASAL, tickResult.unitsToDeliver, now,
                                                         StartConditions{stopGeneration}, canceledBeforeStart, decision);
                     deliveryId = mLedger.getInFlightDelivery().deliveryId;
                 }
             }
-            if (canceledBeforeStart)
+            if (shouldDeliver)
+            {
+                mBasalScheduler.clampAccumulatedUnits(carryoverCap);
+            }
+            else if (canceledBeforeStart)
             {
                 mBasalScheduler.refundUnits(tickResult.unitsToDeliver, carryoverCap);
                 decision = SafetyDecision{false, SafetyRejectReason::PUMP_BUSY, std::nullopt};
+            }
+            else if (decision.reason == SafetyRejectReason::PUMP_BUSY)
+            {
+                mBasalScheduler.refundUnits(tickResult.unitsToDeliver, carryoverCap);
+            }
+            else
+            {
+                const float totalMissed = tickResult.unitsToDeliver + mBasalScheduler.clearAccumulatedUnits();
+                (void)mLedger.appendLog(LedgerEventType::BASAL_MISSED, totalMissed,
+                                        static_cast<uint16_t>(decision.reason), now);
             }
         }
     }

@@ -3265,6 +3265,37 @@ TEST_F(TherapyRequestTest, faultLockoutBasalAccrual_Should_BeDiscardedAndNotDeli
     mService.tickBasal();
 }
 
+TEST_F(TherapyRequestTest, storageErrorBasalAccrual_Should_BeDiscardedAndNotDeliveredAfterRecovery)
+{
+    // Arrange — 5.0 U/h profile with 0.50 U single cap; anchor, then fail storage writes
+    SafetyLimits limits = mSnapshot.safetyLimits;
+    limits.maxSingleBolusUnits = 0.50f;
+    dispatchAndFlush(SafetyLimitsUpdate{limits});
+
+    BasalProfile profile{};
+    profile.segmentCount = 1U;
+    profile.segments[0] = BasalSegment{0U, 5.0f};
+    dispatchAndFlush(BasalProfileUpdate{profile});
+    mService.tickBasal(); // Anchor
+
+    // Advance 540 s (= 0.75 U accrued, > 0.50 U cap) while writes fail so beginDeliveryLocked() fails
+    mStorage.setFailAllWrites(true);
+    EXPECT_CALL(mMockDevice, onBolusRequest(_, _, _)).Times(0);
+    mClock.advance(540);
+    mService.tickBasal();
+    ASSERT_FALSE(mRejections.empty());
+    ASSERT_EQ(mRejections.back().reason, SafetyRejectReason::STORAGE_ERROR);
+
+    // Restore writes and immediately set 0 U/h TBR for 30 min
+    mStorage.setFailAllWrites(false);
+    dispatchAndFlush(TempBasalRequest{0.0f, 30U, mClock.now()});
+
+    // Act — advance 60 s and tick; must deliver ZERO insulin (no post-storage-error catch-up)
+    EXPECT_CALL(mMockDevice, onBolusRequest(_, _, _)).Times(0);
+    mClock.advance(60);
+    mService.tickBasal();
+}
+
 TEST_F(TherapyRequestTest, warningAcknowledgeOverlap_Should_NotCancelNewCriticalAlarmTicker)
 {
     // Arrange — raise BATTERY_LOW, then inject BATTERY_EMPTY during stopAudioTone()
