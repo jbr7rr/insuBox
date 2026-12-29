@@ -7,6 +7,7 @@ project(tst)
 
 set(SOURCES
     src/main.cpp
+    ../../../lib/control/ControlService.cpp
     ../../../lib/control/bt_cts/CurrentTimeCodec.cpp
     ../../../lib/control/bt_cts/CurrentTimeWriter.cpp
     ../../../lib/control/bt_ids/AnnunciationIds.cpp
@@ -19,6 +20,7 @@ set(SOURCES
     ../../../lib/control/bt_ids/InsulinDeliveryDevice.cpp
     ../../../lib/pump/TimeZoneManager.cpp
     tst_AnnunciationIds.cpp
+    tst_ControlService.cpp
     tst_CurrentTimeCodec.cpp
     tst_CurrentTimeWriter.cpp
     tst_HistoryExport.cpp
@@ -28,6 +30,7 @@ set(SOURCES
 )
 
 target_include_directories(app PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../../lib/control/bt_bas
     ${CMAKE_CURRENT_SOURCE_DIR}/../../../lib/control/bt_cts
     ${CMAKE_CURRENT_SOURCE_DIR}/../../../lib/control/bt_ids
 )

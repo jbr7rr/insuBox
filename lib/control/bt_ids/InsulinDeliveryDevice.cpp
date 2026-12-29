@@ -47,14 +47,14 @@ namespace
         IdsPacket (IdsReadModel::*encode)() const;
     };
 
-    const struct bt_uuid_16 STATUS_UUID = BT_UUID_INIT_16(0x2b21);
-    const struct bt_uuid_16 STATUS_CHANGED_UUID = BT_UUID_INIT_16(0x2b20);
-    const struct bt_uuid_16 ANNUNCIATION_UUID = BT_UUID_INIT_16(0x2b22);
-    const struct bt_uuid_16 STATUS_READER_UUID = BT_UUID_INIT_16(0x2b24);
-    const struct bt_uuid_16 COMMAND_UUID = BT_UUID_INIT_16(0x2b25);
-    const struct bt_uuid_16 COMMAND_DATA_UUID = BT_UUID_INIT_16(0x2b26);
-    const struct bt_uuid_16 RECORD_ACCESS_UUID = BT_UUID_INIT_16(0x2b27);
-    const struct bt_uuid_16 HISTORY_DATA_UUID = BT_UUID_INIT_16(0x2b28);
+    const struct bt_uuid_16 STATUS_UUID = BT_UUID_INIT_16(BT_UUID_IDS_IDD_STATUS_VAL);
+    const struct bt_uuid_16 STATUS_CHANGED_UUID = BT_UUID_INIT_16(BT_UUID_IDS_IDD_STATUS_CHANGED_VAL);
+    const struct bt_uuid_16 ANNUNCIATION_UUID = BT_UUID_INIT_16(BT_UUID_IDS_IDD_ANNUNCIATION_STATUS_VAL);
+    const struct bt_uuid_16 STATUS_READER_UUID = BT_UUID_INIT_16(BT_UUID_IDS_IDD_STATUS_READER_CONTROL_POINT_VAL);
+    const struct bt_uuid_16 COMMAND_UUID = BT_UUID_INIT_16(BT_UUID_IDS_COMMAND_CONTROL_POINT_VAL);
+    const struct bt_uuid_16 COMMAND_DATA_UUID = BT_UUID_INIT_16(BT_UUID_IDS_COMMAND_DATA_VAL);
+    const struct bt_uuid_16 RECORD_ACCESS_UUID = BT_UUID_INIT_16(BT_UUID_IDS_IDD_RECORD_ACCESS_CONTROL_POINT_VAL);
+    const struct bt_uuid_16 HISTORY_DATA_UUID = BT_UUID_INIT_16(BT_UUID_IDS_IDD_HISTORY_DATA_VAL);
 
     // The details first, so they are up to date when the phone is told that something changed.
     const std::array<ValueIndication, 3> VALUES = {{

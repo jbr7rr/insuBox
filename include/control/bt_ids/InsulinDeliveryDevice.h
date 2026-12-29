@@ -5,163 +5,10 @@
 #include <pump/PumpServiceMessages.h>
 #include <zephyr/bluetooth/gatt.h>
 
-class IInsulinDeliveryDevice
-{
-public:
-    /**
-     * @brief Virtual destructor.
-     */
-    virtual ~IInsulinDeliveryDevice() = default;
-
-    /**
-     * @brief Initialize the insulin delivery device and register its GATT service.
-     *
-     * @param dispatcher Event dispatcher that takes the commands from the phone. Must outlive this object.
-     */
-    virtual void init(EventDispatcher &dispatcher) = 0;
-
-    /**
-     * @brief Handle a new therapy state, including basal rates, annunciations, and anything that blocks delivery.
-     *
-     * @param snapshot Therapy snapshot from the pump.
-     */
-    virtual void onTherapySnapshot(const PumpTherapySnapshot &snapshot) = 0;
-
-    /**
-     * @brief Handle the pump's answer to a request, possibly from another sender.
-     *
-     * @param answer The answer.
-     */
-    virtual void onRequestAnswer(const RequestAnswer &answer) = 0;
-
-    /**
-     * @brief Handle the progress of a bolus or basal dose.
-     *
-     * @param update The progress.
-     */
-    virtual void onBolusProgress(const BolusProgressUpdate &update) = 0;
-
-    /**
-     * @brief Pass on a part of the pump history that was asked for with `RequestHistoryPage`.
-     *
-     * @param page Part of the history.
-     */
-    virtual void onHistoryPage(const HistoryPage &page) = 0;
-
-    /**
-     * @brief Forget what a phone was doing.
-     *
-     * @param conn Connection that was lost.
-     */
-    virtual void onPhoneDisconnected(struct bt_conn *conn) = 0;
-};
-
-class IInsulinDeliveryDeviceCallback
-{
-public:
-    /**
-     * @brief Virtual destructor.
-     */
-    virtual ~IInsulinDeliveryDeviceCallback() = default;
-
-    /**
-     * @brief Handle GATT read of the IDD Status Changed characteristic.
-     *
-     * @param conn Zephyr Bluetooth connection handle.
-     * @param attr GATT attribute being read.
-     * @param buf Output buffer for characteristic data.
-     * @param len Maximum number of bytes to read.
-     * @param offset Byte offset into the attribute value.
-     * @return Number of bytes read on success, or a negative `BT_GATT_ERR` code.
-     */
-    virtual ssize_t onReadIddStatusChanged(struct bt_conn *conn, const struct bt_gatt_attr *attr, void *buf,
-                                           uint16_t len, uint16_t offset) = 0;
-
-    /**
-     * @brief Handle GATT read of the IDD Status characteristic.
-     *
-     * @param conn Zephyr Bluetooth connection handle.
-     * @param attr GATT attribute being read.
-     * @param buf Output buffer for characteristic data.
-     * @param len Maximum number of bytes to read.
-     * @param offset Byte offset into the attribute value.
-     * @return Number of bytes read on success, or a negative `BT_GATT_ERR` code.
-     */
-    virtual ssize_t onReadIddStatus(struct bt_conn *conn, const struct bt_gatt_attr *attr, void *buf, uint16_t len,
-                                    uint16_t offset) = 0;
-
-    /**
-     * @brief Handle GATT read of the IDD Annunciation Status characteristic.
-     *
-     * @param conn Zephyr Bluetooth connection handle.
-     * @param attr GATT attribute being read.
-     * @param buf Output buffer for characteristic data.
-     * @param len Maximum number of bytes to read.
-     * @param offset Byte offset into the attribute value.
-     * @return Number of bytes read on success, or a negative `BT_GATT_ERR` code.
-     */
-    virtual ssize_t onReadIddAnnunciationStatus(struct bt_conn *conn, const struct bt_gatt_attr *attr, void *buf,
-                                                uint16_t len, uint16_t offset) = 0;
-
-    /**
-     * @brief Handle GATT read of the IDD Features characteristic.
-     *
-     * @param conn Zephyr Bluetooth connection handle.
-     * @param attr GATT attribute being read.
-     * @param buf Output buffer for characteristic data.
-     * @param len Maximum number of bytes to read.
-     * @param offset Byte offset into the attribute value.
-     * @return Number of bytes read on success, or a negative `BT_GATT_ERR` code.
-     */
-    virtual ssize_t onReadIddFeatures(struct bt_conn *conn, const struct bt_gatt_attr *attr, void *buf, uint16_t len,
-                                      uint16_t offset) = 0;
-
-    /**
-     * @brief Handle GATT write to the IDD Status Reader Control Point characteristic.
-     *
-     * @param conn Zephyr Bluetooth connection handle.
-     * @param attr GATT attribute being written.
-     * @param buf Input buffer containing the control point request.
-     * @param len Length of input data in bytes.
-     * @param offset Byte offset into the attribute value.
-     * @param flags GATT write flags.
-     * @return Number of bytes consumed on success, or a negative `BT_GATT_ERR` code.
-     */
-    virtual ssize_t onWriteIddStatusReaderControlPoint(struct bt_conn *conn, const struct bt_gatt_attr *attr,
-                                                       const void *buf, uint16_t len, uint16_t offset,
-                                                       uint8_t flags) = 0;
-
-    /**
-     * @brief Handle GATT write to the IDD Command Control Point characteristic.
-     *
-     * @param conn Zephyr Bluetooth connection handle.
-     * @param attr GATT attribute being written.
-     * @param buf Input buffer containing the command payload.
-     * @param len Length of input data in bytes.
-     * @param offset Byte offset into the attribute value.
-     * @param flags GATT write flags.
-     * @return Number of bytes consumed on success, or a negative `BT_GATT_ERR` code.
-     */
-    virtual ssize_t onWriteCommandControlPoint(struct bt_conn *conn, const struct bt_gatt_attr *attr, const void *buf,
-                                               uint16_t len, uint16_t offset, uint8_t flags) = 0;
-
-    /**
-     * @brief Handle GATT write to the IDD Record Access Control Point characteristic.
-     *
-     * @param conn Zephyr Bluetooth connection handle.
-     * @param attr GATT attribute being written.
-     * @param buf Input buffer containing the RACP request.
-     * @param len Length of input data in bytes.
-     * @param offset Byte offset into the attribute value.
-     * @param flags GATT write flags.
-     * @return Number of bytes consumed on success, or a negative `BT_GATT_ERR` code.
-     */
-    virtual ssize_t onWriteIddRecordAccessControlPoint(struct bt_conn *conn, const struct bt_gatt_attr *attr,
-                                                       const void *buf, uint16_t len, uint16_t offset,
-                                                       uint8_t flags) = 0;
-};
-
-class InsulinDeliveryDevice : public IInsulinDeliveryDevice, public IInsulinDeliveryDeviceCallback
+/**
+ * @brief BLE Insulin Delivery Service (IDS) device adapter bridging GATT callbacks and `EventDispatcher`.
+ */
+class InsulinDeliveryDevice
 {
 public:
     /**
@@ -174,29 +21,141 @@ public:
      */
     ~InsulinDeliveryDevice();
 
-protected:
-    void init(EventDispatcher &dispatcher) override;
+    /**
+     * @brief Initialize the insulin delivery device and register its GATT service.
+     *
+     * @param dispatcher Event dispatcher that takes the commands from the phone. Must outlive this object.
+     */
+    void init(EventDispatcher &dispatcher);
 
-    void onTherapySnapshot(const PumpTherapySnapshot &snapshot) override;
-    void onRequestAnswer(const RequestAnswer &answer) override;
-    void onBolusProgress(const BolusProgressUpdate &update) override;
-    void onHistoryPage(const HistoryPage &page) override;
-    void onPhoneDisconnected(struct bt_conn *conn) override;
+    /**
+     * @brief Handle a new therapy state, including basal rates, annunciations, and anything that blocks delivery.
+     *
+     * @param snapshot Therapy snapshot from the pump.
+     */
+    void onTherapySnapshot(const PumpTherapySnapshot &snapshot);
 
+    /**
+     * @brief Handle the pump's answer to a request, possibly from another sender.
+     *
+     * @param answer The answer.
+     */
+    void onRequestAnswer(const RequestAnswer &answer);
+
+    /**
+     * @brief Handle the progress of a bolus or basal dose.
+     *
+     * @param update The progress.
+     */
+    void onBolusProgress(const BolusProgressUpdate &update);
+
+    /**
+     * @brief Pass on a part of the pump history that was asked for with `RequestHistoryPage`.
+     *
+     * @param page Part of the history.
+     */
+    void onHistoryPage(const HistoryPage &page);
+
+    /**
+     * @brief Forget what a phone was doing.
+     *
+     * @param conn Connection that was lost.
+     */
+    void onPhoneDisconnected(struct bt_conn *conn);
+
+    /**
+     * @brief Handle GATT read of the IDD Status Changed characteristic.
+     *
+     * @param conn Zephyr Bluetooth connection handle.
+     * @param attr GATT attribute being read.
+     * @param buf Output buffer for characteristic data.
+     * @param len Maximum number of bytes to read.
+     * @param offset Byte offset into the attribute value.
+     * @return Number of bytes read on success, or a negative `BT_GATT_ERR` code.
+     */
     ssize_t onReadIddStatusChanged(struct bt_conn *conn, const struct bt_gatt_attr *attr, void *buf, uint16_t len,
-                                   uint16_t offset) override;
+                                   uint16_t offset);
+
+    /**
+     * @brief Handle GATT read of the IDD Status characteristic.
+     *
+     * @param conn Zephyr Bluetooth connection handle.
+     * @param attr GATT attribute being read.
+     * @param buf Output buffer for characteristic data.
+     * @param len Maximum number of bytes to read.
+     * @param offset Byte offset into the attribute value.
+     * @return Number of bytes read on success, or a negative `BT_GATT_ERR` code.
+     */
     ssize_t onReadIddStatus(struct bt_conn *conn, const struct bt_gatt_attr *attr, void *buf, uint16_t len,
-                            uint16_t offset) override;
+                            uint16_t offset);
+
+    /**
+     * @brief Handle GATT read of the IDD Annunciation Status characteristic.
+     *
+     * @param conn Zephyr Bluetooth connection handle.
+     * @param attr GATT attribute being read.
+     * @param buf Output buffer for characteristic data.
+     * @param len Maximum number of bytes to read.
+     * @param offset Byte offset into the attribute value.
+     * @return Number of bytes read on success, or a negative `BT_GATT_ERR` code.
+     */
     ssize_t onReadIddAnnunciationStatus(struct bt_conn *conn, const struct bt_gatt_attr *attr, void *buf, uint16_t len,
-                                        uint16_t offset) override;
+                                        uint16_t offset);
+
+    /**
+     * @brief Handle GATT read of the IDD Features characteristic.
+     *
+     * @param conn Zephyr Bluetooth connection handle.
+     * @param attr GATT attribute being read.
+     * @param buf Output buffer for characteristic data.
+     * @param len Maximum number of bytes to read.
+     * @param offset Byte offset into the attribute value.
+     * @return Number of bytes read on success, or a negative `BT_GATT_ERR` code.
+     */
     ssize_t onReadIddFeatures(struct bt_conn *conn, const struct bt_gatt_attr *attr, void *buf, uint16_t len,
-                              uint16_t offset) override;
+                              uint16_t offset);
+
+    /**
+     * @brief Handle GATT write to the IDD Status Reader Control Point characteristic.
+     *
+     * @param conn Zephyr Bluetooth connection handle.
+     * @param attr GATT attribute being written.
+     * @param buf Input buffer containing the control point request.
+     * @param len Length of input data in bytes.
+     * @param offset Byte offset into the attribute value.
+     * @param flags GATT write flags.
+     * @return Number of bytes consumed on success, or a negative `BT_GATT_ERR` code.
+     */
     ssize_t onWriteIddStatusReaderControlPoint(struct bt_conn *conn, const struct bt_gatt_attr *attr, const void *buf,
-                                               uint16_t len, uint16_t offset, uint8_t flags) override;
+                                               uint16_t len, uint16_t offset, uint8_t flags);
+
+    /**
+     * @brief Handle GATT write to the IDD Command Control Point characteristic.
+     *
+     * @param conn Zephyr Bluetooth connection handle.
+     * @param attr GATT attribute being written.
+     * @param buf Input buffer containing the command payload.
+     * @param len Length of input data in bytes.
+     * @param offset Byte offset into the attribute value.
+     * @param flags GATT write flags.
+     * @return Number of bytes consumed on success, or a negative `BT_GATT_ERR` code.
+     */
     ssize_t onWriteCommandControlPoint(struct bt_conn *conn, const struct bt_gatt_attr *attr, const void *buf,
-                                       uint16_t len, uint16_t offset, uint8_t flags) override;
+                                       uint16_t len, uint16_t offset, uint8_t flags);
+
+    /**
+     * @brief Handle GATT write to the IDD Record Access Control Point characteristic.
+     *
+     * @param conn Zephyr Bluetooth connection handle.
+     * @param attr GATT attribute being written.
+     * @param buf Input buffer containing the RACP request.
+     * @param len Length of input data in bytes.
+     * @param offset Byte offset into the attribute value.
+     * @param flags GATT write flags.
+     * @return Number of bytes consumed on success, or a negative `BT_GATT_ERR` code.
+     */
     ssize_t onWriteIddRecordAccessControlPoint(struct bt_conn *conn, const struct bt_gatt_attr *attr, const void *buf,
-                                               uint16_t len, uint16_t offset, uint8_t flags) override;
+                                               uint16_t len, uint16_t offset, uint8_t flags);
 };
 
 #endif // INSULIN_DELIVERY_DEVICE_H

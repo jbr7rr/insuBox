@@ -1,7 +1,7 @@
 #ifndef IHMI_DEVICE_H
 #define IHMI_DEVICE_H
 
-#include <ble/BLEComm.h>
+#include <ble/BleServiceMessages.h>
 #include <cstdint>
 #include <hmi/HmiState.h>
 #include <pump/PumpServiceMessages.h>

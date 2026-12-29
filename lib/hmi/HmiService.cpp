@@ -1,5 +1,4 @@
 #include <algorithm>
-#include <ble/BLEComm.h>
 #include <ctime>
 #include <dfu/DfuServiceMessages.h>
 #include <hmi/HmiService.h>

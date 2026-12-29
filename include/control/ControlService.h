@@ -5,25 +5,17 @@
 #include <events/EventDispatcher.h>
 
 /**
- * @brief Service managing external insulin delivery control (e.g. BLE IDS).
+ * @brief Service managing external insulin delivery control (BLE IDS, CTS, and BAS).
  */
 class ControlService
 {
 public:
     /**
-     * @brief Construct ControlService with the Kconfig-selected insulin delivery device.
+     * @brief Construct ControlService bound to the given event dispatcher.
      *
      * @param dispatcher Event dispatcher used for inter-service communication.
      */
-    ControlService(EventDispatcher &dispatcher);
-
-    /**
-     * @brief Construct ControlService with an explicitly injected insulin delivery device.
-     *
-     * @param dispatcher Event dispatcher used for inter-service communication.
-     * @param insulinDeliveryDevice Concrete or mock insulin delivery device implementation.
-     */
-    ControlService(EventDispatcher &dispatcher, IInsulinDeliveryDevice &insulinDeliveryDevice);
+    explicit ControlService(EventDispatcher &dispatcher);
 
     /**
      * @brief Destroy the ControlService instance.
@@ -31,15 +23,13 @@ public:
     ~ControlService();
 
     /**
-     * @brief Initialize the underlying insulin delivery device and subscribe to events.
+     * @brief Initialize the underlying BLE control services and GATT handlers.
      */
     void init();
 
 private:
     EventDispatcher &mDispatcher;
-    IInsulinDeliveryDevice &mInsulinDeliveryDevice;
-
-    static IInsulinDeliveryDevice &getInsulinDeliveryDevice();
+    InsulinDeliveryDevice mInsulinDeliveryDevice;
 };
 
 #endif // CONTROL_SERVICE_H

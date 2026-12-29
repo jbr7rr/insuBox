@@ -1,7 +1,7 @@
 #ifndef HMI_SERVICE_H
 #define HMI_SERVICE_H
 
-#include <ble/BLEComm.h>
+#include <ble/BleServiceMessages.h>
 #include <events/EventDispatcher.h>
 #include <hmi/HmiState.h>
 #include <hmi/IHmiDevice.h>

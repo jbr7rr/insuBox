@@ -113,7 +113,7 @@ ssize_t bt_gatt_attr_read(struct bt_conn *, const struct bt_gatt_attr *, void *,
 }
 }
 
-void bt_ids::init(IInsulinDeliveryDeviceCallback &) {}
+void bt_ids::init(InsulinDeliveryDevice &) {}
 
 const bt_gatt_service_static &bt_ids::getService()
 {
@@ -121,18 +121,7 @@ const bt_gatt_service_static &bt_ids::getService()
     return service;
 }
 
-class TestDevice : public InsulinDeliveryDevice
-{
-public:
-    using InsulinDeliveryDevice::init;
-    using InsulinDeliveryDevice::onHistoryPage;
-    using InsulinDeliveryDevice::onPhoneDisconnected;
-    using InsulinDeliveryDevice::onRequestAnswer;
-    using InsulinDeliveryDevice::onTherapySnapshot;
-    using InsulinDeliveryDevice::onWriteCommandControlPoint;
-    using InsulinDeliveryDevice::onWriteIddRecordAccessControlPoint;
-    using InsulinDeliveryDevice::onWriteIddStatusReaderControlPoint;
-};
+using TestDevice = InsulinDeliveryDevice;
 
 class InsulinDeliveryDeviceTest : public ::testing::Test
 {
