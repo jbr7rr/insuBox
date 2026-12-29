@@ -21,33 +21,11 @@ public:
     virtual void init(EventDispatcher &dispatcher) = 0;
 
     /**
-     * @brief Handle updates to the insulin delivery device annunciation status.
-     *
-     * @param annunciation The type of annunciation that has been updated.
-     * @param cancel If true, the annunciation is being cancelled.
-     */
-    virtual void onIddAnnunciationStatusUpdated(const AnnunciationType &annunciation, bool cancel = false) = 0;
-
-    /**
-     * @brief Handle a new therapy state, including basal rates and anything that blocks delivery.
+     * @brief Handle a new therapy state, including basal rates, annunciations, and anything that blocks delivery.
      *
      * @param snapshot Therapy snapshot from the pump.
      */
     virtual void onTherapySnapshot(const PumpTherapySnapshot &snapshot) = 0;
-
-    /**
-     * @brief Handle an alarm acknowledged on the pump or by a phone.
-     *
-     * @param annunciation The acknowledged annunciation.
-     */
-    virtual void onAlarmAcknowledged(AnnunciationType annunciation) = 0;
-
-    /**
-     * @brief Handle an alarm that is silenced for a short time.
-     *
-     * @param annunciation The snoozed annunciation type.
-     */
-    virtual void onAlarmSnoozed(AnnunciationType annunciation) = 0;
 
     /**
      * @brief Handle the pump's answer to a request, possibly from another sender.
@@ -199,10 +177,7 @@ public:
 protected:
     void init(EventDispatcher &dispatcher) override;
 
-    void onIddAnnunciationStatusUpdated(const AnnunciationType &annunciation, bool cancel = false) override;
     void onTherapySnapshot(const PumpTherapySnapshot &snapshot) override;
-    void onAlarmAcknowledged(AnnunciationType annunciation) override;
-    void onAlarmSnoozed(AnnunciationType annunciation) override;
     void onRequestAnswer(const RequestAnswer &answer) override;
     void onBolusProgress(const BolusProgressUpdate &update) override;
     void onHistoryPage(const HistoryPage &page) override;

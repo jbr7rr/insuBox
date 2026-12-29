@@ -93,6 +93,7 @@ private:
     SimpleTask mStateUpdateTask;
     mutable utils::mutex mStateMutex;
     HmiState mState{};
+    uint32_t mLastSnapshotSequence{0U};
 
     struct PassKeyDisplayTask
     {

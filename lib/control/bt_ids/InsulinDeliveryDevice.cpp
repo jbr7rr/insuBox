@@ -385,30 +385,6 @@ namespace
         }
     }
 
-    void endSnoozes(struct k_work *work);
-    K_WORK_DELAYABLE_DEFINE(sSnoozeWork, endSnoozes);
-
-    void scheduleSnoozeEnd()
-    {
-        std::optional<int64_t> end{};
-        {
-            utils::lock_guard lock(sMutex);
-            end = sModel.nextSnoozeEnd();
-        }
-        if (end.has_value())
-        {
-            const int64_t seconds = std::max<int64_t>(0, *end - k_uptime_seconds());
-            (void)k_work_reschedule(&sSnoozeWork, K_SECONDS(seconds));
-        }
-    }
-
-    void endSnoozes(struct k_work *work)
-    {
-        ARG_UNUSED(work);
-        updateModel([](IdsReadModel &model) { return model.endSnoozes(k_uptime_seconds()); });
-        scheduleSnoozeEnd();
-    }
-
     /**
      * @brief End a procedure whose response is not on its way. The caller holds `sMutex`.
      */
@@ -548,22 +524,6 @@ void InsulinDeliveryDevice::init(EventDispatcher &dispatcher)
 void InsulinDeliveryDevice::onTherapySnapshot(const PumpTherapySnapshot &snapshot)
 {
     updateModel([&snapshot](IdsReadModel &model) { return model.onTherapySnapshot(snapshot); });
-}
-
-void InsulinDeliveryDevice::onIddAnnunciationStatusUpdated(const AnnunciationType &annunciation, bool cancel)
-{
-    updateModel([annunciation, cancel](IdsReadModel &model) { return model.onAnnunciation(annunciation, cancel); });
-}
-
-void InsulinDeliveryDevice::onAlarmAcknowledged(AnnunciationType annunciation)
-{
-    updateModel([annunciation](IdsReadModel &model) { return model.onAcknowledge(annunciation); });
-}
-
-void InsulinDeliveryDevice::onAlarmSnoozed(AnnunciationType annunciation)
-{
-    updateModel([annunciation](IdsReadModel &model) { return model.onSnooze(annunciation, k_uptime_seconds()); });
-    scheduleSnoozeEnd();
 }
 
 void InsulinDeliveryDevice::onRequestAnswer(const RequestAnswer &answer)

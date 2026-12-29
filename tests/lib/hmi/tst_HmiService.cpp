@@ -175,26 +175,49 @@ TEST_F(HmiServiceTest, btPairingModeRequest_Should_DispatchRequest)
 TEST_F(HmiServiceTest, annunciationsAndRejections_Should_TrackActiveList)
 {
     // Arrange
-    mEventDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::BATTERY_LOW, false});
-    mEventDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::DATE_TIME_ISSUE, false});
+    PumpTherapySnapshot snap{};
+    snap.annunciations.updateAnnunciation(AnnunciationType::BATTERY_LOW, false);
+    snap.annunciations.updateAnnunciation(AnnunciationType::DATE_TIME_ISSUE, false);
+    mEventDispatcher.dispatch(snap);
     mEventDispatcher.dispatch(SafetyRejectionEvent{SafetyRejectReason::USB_WEAR_INTERLOCK, 2.5f});
 
     // Act
     mHmiService.flushWork();
     const HmiState withAlarms = mHmiService.getState();
-    mEventDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::BATTERY_LOW, true});
+    snap.annunciations.updateAnnunciation(AnnunciationType::BATTERY_LOW, true);
+    mEventDispatcher.dispatch(snap);
     mHmiService.flushWork();
     const HmiState afterCancel = mHmiService.getState();
 
     // Assert
-    EXPECT_EQ(withAlarms.activeAnnunciationCount, 2U);
+    EXPECT_EQ(withAlarms.pump.annunciations.activeAnnunciationCount, 2U);
     EXPECT_TRUE(withAlarms.hasAnnunciation(AnnunciationType::BATTERY_LOW));
     EXPECT_TRUE(withAlarms.hasAnnunciation(AnnunciationType::DATE_TIME_ISSUE));
     EXPECT_EQ(withAlarms.lastRejection.reason, SafetyRejectReason::USB_WEAR_INTERLOCK);
     EXPECT_EQ(withAlarms.rejectionSequence, 1U);
-    EXPECT_EQ(afterCancel.activeAnnunciationCount, 1U);
+    EXPECT_EQ(afterCancel.pump.annunciations.activeAnnunciationCount, 1U);
     EXPECT_FALSE(afterCancel.hasAnnunciation(AnnunciationType::BATTERY_LOW));
     EXPECT_TRUE(afterCancel.hasAnnunciation(AnnunciationType::DATE_TIME_ISSUE));
+}
+
+TEST_F(HmiServiceTest, staleTherapySnapshot_Should_NotOverwriteNewerAlarm)
+{
+    // Arrange — newer snapshot (seq 10) carries BATTERY_EMPTY
+    PumpTherapySnapshot newer{};
+    newer.snapshotSequence = 10U;
+    newer.annunciations.updateAnnunciation(AnnunciationType::BATTERY_EMPTY, false);
+    mEventDispatcher.dispatch(newer);
+    mHmiService.flushWork();
+    ASSERT_TRUE(mHmiService.getState().hasAnnunciation(AnnunciationType::BATTERY_EMPTY));
+
+    // Act — older snapshot (seq 9) arrives late without the alarm
+    PumpTherapySnapshot stale{};
+    stale.snapshotSequence = 9U;
+    mEventDispatcher.dispatch(stale);
+    mHmiService.flushWork();
+
+    // Assert — BATTERY_EMPTY is preserved
+    EXPECT_TRUE(mHmiService.getState().hasAnnunciation(AnnunciationType::BATTERY_EMPTY));
 }
 
 TEST_F(HmiServiceTest, completedBolusProgress_Should_RecordLastBolus)
@@ -300,9 +323,11 @@ TEST_F(HmiServiceTest, hmiCallbacks_Should_DispatchPumpAndRecoveryCommands)
 TEST_F(HmiServiceTest, alarmPriorityAndAcknowledge_Should_SurfaceHighestUnacknowledgedFirst)
 {
     // Arrange
-    mEventDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::TBR_OVER, false});
-    mEventDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::BATTERY_LOW, false});
-    mEventDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::OCCLUSION_DETECTED, false});
+    PumpTherapySnapshot snap{};
+    snap.annunciations.updateAnnunciation(AnnunciationType::TBR_OVER, false);
+    snap.annunciations.updateAnnunciation(AnnunciationType::BATTERY_LOW, false);
+    snap.annunciations.updateAnnunciation(AnnunciationType::OCCLUSION_DETECTED, false);
+    mEventDispatcher.dispatch(snap);
     mHmiService.flushWork();
 
     // Act & Assert — CRITICAL surfaces first
@@ -312,9 +337,9 @@ TEST_F(HmiServiceTest, alarmPriorityAndAcknowledge_Should_SurfaceHighestUnacknow
     EXPECT_EQ(initial.highestUnacknowledgedAlarm()->severity, AlarmSeverity::CRITICAL);
     EXPECT_EQ(initial.unacknowledgedAlarmCount(), 3U);
 
-    // Acknowledge CRITICAL -> WARNING surfaces next
-    auto &cb = static_cast<IHmiCallback &>(mHmiService);
-    cb.acknowledgeAlarm(AnnunciationType::OCCLUSION_DETECTED);
+    // PumpService acknowledges CRITICAL -> WARNING surfaces next
+    (void)snap.annunciations.acknowledgeAnnunciation(AnnunciationType::OCCLUSION_DETECTED);
+    mEventDispatcher.dispatch(snap);
     mHmiService.flushWork();
     const HmiState afterFirstAck = mHmiService.getState();
     EXPECT_TRUE(afterFirstAck.isAnnunciationAcknowledged(AnnunciationType::OCCLUSION_DETECTED));
@@ -324,8 +349,9 @@ TEST_F(HmiServiceTest, alarmPriorityAndAcknowledge_Should_SurfaceHighestUnacknow
 
     // Acknowledge remaining -> TBR_OVER (one-shot INFO) clears completely; persistent faults remain active until
     // cleared
-    cb.acknowledgeAlarm(AnnunciationType::BATTERY_LOW);
-    cb.acknowledgeAlarm(AnnunciationType::TBR_OVER);
+    (void)snap.annunciations.acknowledgeAnnunciation(AnnunciationType::BATTERY_LOW);
+    (void)snap.annunciations.acknowledgeAnnunciation(AnnunciationType::TBR_OVER);
+    mEventDispatcher.dispatch(snap);
     mHmiService.flushWork();
     const HmiState allAcked = mHmiService.getState();
     EXPECT_FALSE(allAcked.highestUnacknowledgedAlarm().has_value());
@@ -337,8 +363,9 @@ TEST_F(HmiServiceTest, alarmPriorityAndAcknowledge_Should_SurfaceHighestUnacknow
     EXPECT_EQ(allAcked.highestActiveAlarm()->type, AnnunciationType::OCCLUSION_DETECTED);
 
     // Cancel and re-raise OCCLUSION_DETECTED -> re-armed as unacknowledged
-    mEventDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::OCCLUSION_DETECTED, true});
-    mEventDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::OCCLUSION_DETECTED, false});
+    snap.annunciations.updateAnnunciation(AnnunciationType::OCCLUSION_DETECTED, true);
+    snap.annunciations.updateAnnunciation(AnnunciationType::OCCLUSION_DETECTED, false);
+    mEventDispatcher.dispatch(snap);
     mHmiService.flushWork();
     const HmiState rearmed = mHmiService.getState();
     EXPECT_FALSE(rearmed.isAnnunciationAcknowledged(AnnunciationType::OCCLUSION_DETECTED));
@@ -431,67 +458,6 @@ TEST(AlarmPolicyTest, allRejectReasonsAndAnnunciations_Should_HaveValidMessages)
     }
 }
 
-TEST_F(HmiServiceTest, transientRejections_Should_ClearOnRecoveryWhileRetainingRealFaultLockout)
-{
-    // Arrange — Prime rejected while USB attached: PumpService raises SYSTEM_ISSUE with usbConnected=true,
-    // faultLockout=false
-    PumpTherapySnapshot usbSnap{};
-    usbSnap.timeZone.source = TimeZoneSource::OTHER;
-    usbSnap.usbConnected = true;
-    usbSnap.deliveryReady = false;
-    usbSnap.faultLockout = false;
-    usbSnap.deliveryReady = true;
-    usbSnap.reservoirAttached = true;
-    usbSnap.reservoirLevelKnown = true;
-    usbSnap.reservoirLevelUnits = 150.0f;
-    usbSnap.primed = false;
-    usbSnap.deliveryReady = false;
-    mEventDispatcher.dispatch(usbSnap);
-    mEventDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::SYSTEM_ISSUE, false});
-    mHmiService.flushWork();
-
-    // Act — Ack while USB is still attached, then unplug USB and complete priming
-    static_cast<IHmiCallback &>(mHmiService).acknowledgeAlarm(AnnunciationType::SYSTEM_ISSUE);
-    mHmiService.flushWork();
-
-    PumpTherapySnapshot recoveredSnap = usbSnap;
-    recoveredSnap.usbConnected = false;
-    recoveredSnap.deliveryReady = true;
-    recoveredSnap.primed = true;
-    recoveredSnap.deliveryReady = true;
-    mEventDispatcher.dispatch(recoveredSnap);
-    mHmiService.flushWork();
-
-    // Assert — transient SYSTEM_ISSUE cleared on recovery; Bolus is eligible again
-    const HmiState recovered = mHmiService.getState();
-    EXPECT_FALSE(recovered.hasAnnunciation(AnnunciationType::SYSTEM_ISSUE));
-    EXPECT_FALSE(recovered.isBolusBlocked());
-
-    // Act — RESERVOIR_ISSUE and RESERVOIR_EMPTY clear once reservoir is reattached with insulin
-    mEventDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::RESERVOIR_ISSUE, false});
-    mEventDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::RESERVOIR_EMPTY, false});
-    mHmiService.flushWork();
-    EXPECT_TRUE(mHmiService.getState().isBolusBlocked());
-
-    mEventDispatcher.dispatch(recoveredSnap);
-    mHmiService.flushWork();
-    EXPECT_FALSE(mHmiService.getState().hasAnnunciation(AnnunciationType::RESERVOIR_ISSUE));
-    EXPECT_FALSE(mHmiService.getState().hasAnnunciation(AnnunciationType::RESERVOIR_EMPTY));
-    EXPECT_FALSE(mHmiService.getState().isBolusBlocked());
-
-    // Act — Real storage fault lockout MUST retain SYSTEM_ISSUE and keep Bolus blocked
-    PumpTherapySnapshot faultSnap = recoveredSnap;
-    faultSnap.faultLockout = true;
-    faultSnap.deliveryReady = false;
-    mEventDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::SYSTEM_ISSUE, false});
-    mEventDispatcher.dispatch(faultSnap);
-    mHmiService.flushWork();
-
-    const HmiState locked = mHmiService.getState();
-    EXPECT_TRUE(locked.hasAnnunciation(AnnunciationType::SYSTEM_ISSUE));
-    EXPECT_TRUE(locked.isBolusBlocked());
-}
-
 TEST_F(HmiServiceTest, criticalBatteryAlarm_Should_BlockBolusEligibility)
 {
     // Arrange — healthy primed pump
@@ -507,118 +473,21 @@ TEST_F(HmiServiceTest, criticalBatteryAlarm_Should_BlockBolusEligibility)
     EXPECT_FALSE(mHmiService.getState().isBolusBlocked());
 
     // Act — BATTERY_EMPTY arrives (even after Ack, it remains active until cleared)
-    mEventDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::BATTERY_EMPTY, false});
+    PumpTherapySnapshot batteryEmpty = healthy;
+    batteryEmpty.annunciations.updateAnnunciation(AnnunciationType::BATTERY_EMPTY, false);
+    mEventDispatcher.dispatch(batteryEmpty);
     mHmiService.flushWork();
     EXPECT_TRUE(mHmiService.getState().isBolusBlocked());
 
-    static_cast<IHmiCallback &>(mHmiService).acknowledgeAlarm(AnnunciationType::BATTERY_EMPTY);
+    (void)batteryEmpty.annunciations.acknowledgeAnnunciation(AnnunciationType::BATTERY_EMPTY);
+    mEventDispatcher.dispatch(batteryEmpty);
     mHmiService.flushWork();
     EXPECT_TRUE(mHmiService.getState().isBolusBlocked());
 
     // Act — BATTERY_EMPTY clears -> eligible again
-    mEventDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::BATTERY_EMPTY, true});
+    mEventDispatcher.dispatch(healthy);
     mHmiService.flushWork();
     EXPECT_FALSE(mHmiService.getState().isBolusBlocked());
-}
-
-TEST_F(HmiServiceTest, rebootReconciliationSystemIssue_Should_SurviveTherapySnapshotAndClearOnExplicitAck)
-{
-    // Arrange — replay PumpService reboot reconciliation sequence: SYSTEM_ISSUE -> PumpTherapySnapshot
-    // with USB disconnected and no storage fault lockout
-    mEventDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::SYSTEM_ISSUE, false});
-
-    PumpTherapySnapshot snap{};
-    snap.timeZone.source = TimeZoneSource::OTHER;
-    snap.reservoirAttached = true;
-    snap.reservoirLevelKnown = true;
-    snap.reservoirLevelUnits = 100.0f;
-    snap.primed = true;
-    snap.usbConnected = false;
-    snap.faultLockout = false;
-    snap.deliveryReady = true;
-    mEventDispatcher.dispatch(snap);
-    mHmiService.flushWork();
-
-    // Assert — alert MUST survive snapshot/status updates until explicitly acknowledged
-    const HmiState beforeAck = mHmiService.getState();
-    EXPECT_TRUE(beforeAck.hasAnnunciation(AnnunciationType::SYSTEM_ISSUE));
-    EXPECT_TRUE(beforeAck.highestUnacknowledgedAlarm().has_value());
-
-    // Act — explicit user Ack clears non-lockout reconciliation alert
-    static_cast<IHmiCallback &>(mHmiService).acknowledgeAlarm(AnnunciationType::SYSTEM_ISSUE);
-    mHmiService.flushWork();
-
-    const HmiState afterAck = mHmiService.getState();
-    EXPECT_FALSE(afterAck.hasAnnunciation(AnnunciationType::SYSTEM_ISSUE));
-    EXPECT_FALSE(afterAck.isBolusBlocked());
-}
-
-TEST_F(HmiServiceTest, usbAbortOrdering_Should_ClearAfterAckAndUnplugWithoutClearingUnackedRebootAlert)
-{
-    // Arrange — Case 1: USB interrupts active bolus (SYSTEM_ISSUE arrives BEFORE usbConnected=true)
-    PumpTherapySnapshot delivering{};
-    delivering.timeZone.source = TimeZoneSource::OTHER;
-    delivering.activeMode = PumpActiveMode::DELIVERING_BOLUS;
-    delivering.reservoirAttached = true;
-    delivering.reservoirLevelKnown = true;
-    delivering.reservoirLevelUnits = 150.0f;
-    delivering.primed = true;
-    delivering.deliveryReady = true;
-    delivering.usbConnected = false;
-    delivering.deliveryReady = true;
-    delivering.faultLockout = false;
-    delivering.deliveryReady = true;
-    mEventDispatcher.dispatch(delivering);
-    mHmiService.flushWork();
-
-    // PumpService::handleUsbStateSync dispatches SYSTEM_ISSUE before publishing usbConnected=true
-    mEventDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::SYSTEM_ISSUE, false});
-    PumpTherapySnapshot usbIdle = delivering;
-    usbIdle.activeMode = PumpActiveMode::IDLE;
-    usbIdle.usbConnected = true;
-    usbIdle.deliveryReady = false;
-    mEventDispatcher.dispatch(usbIdle);
-    mHmiService.flushWork();
-
-    // User acknowledges while USB is still connected, then unplugs USB
-    static_cast<IHmiCallback &>(mHmiService).acknowledgeAlarm(AnnunciationType::SYSTEM_ISSUE);
-    mHmiService.flushWork();
-
-    PumpTherapySnapshot unplugged = usbIdle;
-    unplugged.usbConnected = false;
-    unplugged.deliveryReady = true;
-    mEventDispatcher.dispatch(unplugged);
-    mHmiService.flushWork();
-
-    // Assert — already-acknowledged USB abort alert clears cleanly on unplug
-    const HmiState afterUnplug = mHmiService.getState();
-    EXPECT_FALSE(afterUnplug.hasAnnunciation(AnnunciationType::SYSTEM_ISSUE));
-    EXPECT_FALSE(afterUnplug.isBolusBlocked());
-
-    // Arrange — Case 2: Unrelated unacknowledged reboot SYSTEM_ISSUE must NOT clear on USB plug/unplug
-    mEventDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::SYSTEM_ISSUE, false});
-    mEventDispatcher.dispatch(usbIdle);
-    mEventDispatcher.dispatch(unplugged);
-    mHmiService.flushWork();
-
-    // Assert — still present and unacknowledged until explicit user Ack
-    EXPECT_TRUE(mHmiService.getState().hasAnnunciation(AnnunciationType::SYSTEM_ISSUE));
-    EXPECT_TRUE(mHmiService.getState().highestUnacknowledgedAlarm().has_value());
-}
-
-TEST_F(HmiServiceTest, alarmAcknowledge_Should_CloseAlarm_When_ItComesFromThePhone)
-{
-    // Arrange
-    mEventDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::OCCLUSION_DETECTED, false});
-    ASSERT_TRUE(mHmiService.getState().highestUnacknowledgedAlarm().has_value());
-
-    // Act
-    mEventDispatcher.dispatch(AlarmAcknowledge{AnnunciationType::OCCLUSION_DETECTED});
-    mHmiService.flushWork();
-
-    // Assert: the popup goes, the alarm stays listed because its cause is still there
-    EXPECT_FALSE(mHmiService.getState().highestUnacknowledgedAlarm().has_value());
-    EXPECT_TRUE(mHmiService.getState().hasAnnunciation(AnnunciationType::OCCLUSION_DETECTED));
 }
 
 TEST_F(HmiServiceTest, recoveryAndChimeCallbacks_Should_DispatchClassCEvents)
@@ -647,30 +516,6 @@ TEST_F(HmiServiceTest, recoveryAndChimeCallbacks_Should_DispatchClassCEvents)
     EXPECT_EQ(acks[0].annunciation, AnnunciationType::OCCLUSION_DETECTED);
     ASSERT_EQ(chimes.size(), 1U);
     EXPECT_EQ(chimes[0].tone, AudioTone::HMI_KEY_CLICK);
-}
-
-TEST_F(HmiServiceTest, reconcilePumpState_Should_PreservePersistedReservoirEmptyLockout)
-{
-    // Arrange — RESERVOIR_EMPTY is latched in faultLockoutMask even if status reports >0 U
-    PumpTherapySnapshot emptyLocked{};
-    emptyLocked.timeZone.source = TimeZoneSource::OTHER;
-    emptyLocked.reservoirAttached = true;
-    emptyLocked.reservoirLevelKnown = true;
-    emptyLocked.reservoirLevelUnits = 100.0f;
-    emptyLocked.primed = false;
-    emptyLocked.deliveryReady = false;
-    emptyLocked.faultLockout = true;
-    emptyLocked.deliveryReady = false;
-    emptyLocked.faultLockoutMask = FaultLockoutFlags::RESERVOIR_EMPTY;
-
-    // Act
-    mEventDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::RESERVOIR_EMPTY, false});
-    mEventDispatcher.dispatch(emptyLocked);
-    mHmiService.flushWork();
-
-    // Assert — RESERVOIR_EMPTY remains active while persisted lockout bit is set
-    EXPECT_TRUE(mHmiService.getState().hasAnnunciation(AnnunciationType::RESERVOIR_EMPTY));
-    EXPECT_TRUE(mHmiService.getState().isBolusBlocked());
 }
 
 TEST_F(HmiServiceTest, therapyCallbacks_Should_DispatchTempBasalAndProfileEvents)

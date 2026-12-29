@@ -493,7 +493,7 @@ TEST(SafetyUxVfbTest, mainScreen_Should_ShowCriticalAlarmAndBlockBolusUntilClear
     st.pump.reservoirLevelKnown = true;
     st.pump.reservoirLevelUnits = 150.0f;
     st.pump.effectiveBasalRateUph = 0.85f;
-    st.updateAnnunciation(AnnunciationType::OCCLUSION_DETECTED, false);
+    st.pump.annunciations.updateAnnunciation(AnnunciationType::OCCLUSION_DETECTED, false);
 
     // Act — active CRITICAL alarm hides Bolus and focuses Menu even when pump.faultLockout is false
     mainScreen.update(st);
@@ -502,7 +502,7 @@ TEST(SafetyUxVfbTest, mainScreen_Should_ShowCriticalAlarmAndBlockBolusUntilClear
     EXPECT_EQ(menuClicks, 1);
 
     // Act — clearing the CRITICAL alarm restores Bolus
-    st.updateAnnunciation(AnnunciationType::OCCLUSION_DETECTED, true);
+    st.pump.annunciations.updateAnnunciation(AnnunciationType::OCCLUSION_DETECTED, true);
     mainScreen.update(st);
     encoder.pressUp(1);
     encoder.clickEnter();

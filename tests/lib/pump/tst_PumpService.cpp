@@ -3047,44 +3047,99 @@ TEST_F(TherapyRequestTest, stop_Should_BeTheFirstWrite_When_TheBolusHasNotStarte
 
 TEST_F(TherapyRequestTest, unsavedStopAlarm_Should_StayUntilTheStopIsSaved)
 {
-    // Arrange: what the screen and the phone show
-    ActiveAnnunciations shown{};
-    mDispatcher.subscribe<PumpTherapySnapshot>([&](const PumpTherapySnapshot &snap) {
-        shown.pump = snap;
-        shown.hasPumpState = true;
-        shown.reconcilePumpState();
-    });
-    mDispatcher.subscribe<PumpAnnunciationStatus>(
-        [&](const PumpAnnunciationStatus &status) { shown.updateAnnunciation(status.annunciation, status.cancel); });
-    const auto acknowledge = [&]() {
-        (void)shown.acknowledgeAnnunciation(AnnunciationType::SYSTEM_ISSUE);
-        dispatchAndFlush(AlarmAcknowledge{AnnunciationType::SYSTEM_ISSUE});
-    };
-
     // Act
     mStorage.setFailAllWrites(true);
     dispatchAndFlush(StopTherapy{});
-    ASSERT_TRUE(shown.hasAnnunciation(AnnunciationType::SYSTEM_ISSUE));
-    acknowledge();
+    ASSERT_TRUE(mSnapshot.annunciations.hasAnnunciation(AnnunciationType::SYSTEM_ISSUE));
+    dispatchAndFlush(AlarmAcknowledge{AnnunciationType::SYSTEM_ISSUE});
     tickMinutes(3);
 
     // Assert: silent, but still there
-    EXPECT_TRUE(shown.isAnnunciationAcknowledged(AnnunciationType::SYSTEM_ISSUE));
+    EXPECT_TRUE(mSnapshot.annunciations.isAnnunciationAcknowledged(AnnunciationType::SYSTEM_ISSUE));
 
     // Act and assert: gone once it is saved
     mStorage.setFailAllWrites(false);
     tickMinutes(1);
-    EXPECT_FALSE(shown.hasAnnunciation(AnnunciationType::SYSTEM_ISSUE));
+    EXPECT_FALSE(mSnapshot.annunciations.hasAnnunciation(AnnunciationType::SYSTEM_ISSUE));
 
     // Act and assert: or once the user resumes, before the next try to save
     dispatchAndFlush(ResumeTherapy{});
     mStorage.setFailAllWrites(true);
     dispatchAndFlush(StopTherapy{});
-    ASSERT_TRUE(shown.hasAnnunciation(AnnunciationType::SYSTEM_ISSUE));
+    ASSERT_TRUE(mSnapshot.annunciations.hasAnnunciation(AnnunciationType::SYSTEM_ISSUE));
     mStorage.setFailAllWrites(false);
     dispatchAndFlush(ResumeTherapy{});
     EXPECT_FALSE(mSnapshot.therapyStopped);
-    EXPECT_FALSE(shown.hasAnnunciation(AnnunciationType::SYSTEM_ISSUE));
+    EXPECT_FALSE(mSnapshot.annunciations.hasAnnunciation(AnnunciationType::SYSTEM_ISSUE));
+}
+
+TEST_F(TherapyRequestTest, alarmSnooze_Should_ReflectInSnapshotAndExpireOnAudioTick)
+{
+    // Arrange
+    mDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::BATTERY_LOW, false});
+    ASSERT_TRUE(mSnapshot.annunciations.hasAnnunciation(AnnunciationType::BATTERY_LOW));
+    EXPECT_FALSE(mSnapshot.annunciations.isAnnunciationSnoozed(AnnunciationType::BATTERY_LOW));
+
+    // Act — snooze alarm
+    dispatchAndFlush(AlarmSnooze{AnnunciationType::BATTERY_LOW});
+    EXPECT_TRUE(mSnapshot.annunciations.isAnnunciationSnoozed(AnnunciationType::BATTERY_LOW));
+
+    // Act — before snooze expiry, remains snoozed
+    mClock.advance(annunciation_policy::SNOOZE_SEC - 1);
+    mService.tickAudio();
+    EXPECT_TRUE(mSnapshot.annunciations.isAnnunciationSnoozed(AnnunciationType::BATTERY_LOW));
+
+    // Act — at snooze expiry, returns to pending in snapshot
+    mClock.advance(1);
+    mService.tickAudio();
+    EXPECT_FALSE(mSnapshot.annunciations.isAnnunciationSnoozed(AnnunciationType::BATTERY_LOW));
+    EXPECT_TRUE(mSnapshot.annunciations.hasAnnunciation(AnnunciationType::BATTERY_LOW));
+}
+
+TEST_F(TherapyRequestTest, failedSetClockOnValidClock_Should_KeepDateTimeIssueInSnapshot)
+{
+    // Arrange
+    mClock.setFailSet(true);
+
+    // Act — failed write raises DATE_TIME_ISSUE
+    dispatchAndFlush(SetClock{mClock.now() + 10});
+
+    // Assert — DATE_TIME_ISSUE is NOT auto-cleared just because the previous clock was valid
+    ASSERT_TRUE(mSnapshot.annunciations.hasAnnunciation(AnnunciationType::DATE_TIME_ISSUE));
+    EXPECT_GT(mSnapshot.snapshotSequence, 0U);
+
+    // Act — successful retry clears the failed-write warning
+    mClock.setFailSet(false);
+    dispatchAndFlush(SetClock{mClock.now() + 10});
+    EXPECT_FALSE(mSnapshot.annunciations.hasAnnunciation(AnnunciationType::DATE_TIME_ISSUE));
+
+    // Act — a later real clock jump raises a fresh unacknowledged DATE_TIME_ISSUE
+    dispatchAndFlush(SetClock{mClock.now() + 7200});
+    EXPECT_TRUE(mSnapshot.clockJumpLatched);
+    EXPECT_TRUE(mSnapshot.annunciations.hasAnnunciation(AnnunciationType::DATE_TIME_ISSUE));
+    EXPECT_FALSE(mSnapshot.annunciations.isAnnunciationAcknowledged(AnnunciationType::DATE_TIME_ISSUE));
+}
+
+TEST_F(TherapyRequestTest, staleQueuedAcknowledge_Should_NotSilenceReRaisedAlarm)
+{
+    // Arrange — raise BATTERY_EMPTY, dispatch Ack (captures original sequence), then clear & re-raise before drain
+    mDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::BATTERY_EMPTY, false});
+    const auto firstSeq = mSnapshot.annunciations.sequenceOf(AnnunciationType::BATTERY_EMPTY);
+    ASSERT_TRUE(firstSeq.has_value());
+
+    mDispatcher.dispatch(AlarmAcknowledge{AnnunciationType::BATTERY_EMPTY});
+    mDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::BATTERY_EMPTY, true});
+    mDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::BATTERY_EMPTY, false});
+    const auto secondSeq = mSnapshot.annunciations.sequenceOf(AnnunciationType::BATTERY_EMPTY);
+    ASSERT_TRUE(secondSeq.has_value());
+    ASSERT_NE(*secondSeq, *firstSeq);
+
+    // Act — drain queued Ack for the older instance
+    mService.flushCommands();
+
+    // Assert — replacement instance remains unacknowledged
+    EXPECT_TRUE(mSnapshot.annunciations.hasAnnunciation(AnnunciationType::BATTERY_EMPTY));
+    EXPECT_FALSE(mSnapshot.annunciations.isAnnunciationAcknowledged(AnnunciationType::BATTERY_EMPTY));
 }
 
 TEST(TherapyStopRestartTest, stop_Should_BeSaved_When_TheOldStateCouldNotBeRead)

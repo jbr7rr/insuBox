@@ -4,6 +4,7 @@
 #include <control/IdsEnums.h>
 #include <ctime>
 #include <optional>
+#include <pump/ActiveAnnunciations.h>
 #include <pump/HistoryTypes.h>
 #include <pump/SafetyTypes.h>
 #include <pump/TimeZoneSetting.h>
@@ -267,6 +268,8 @@ struct PumpTherapySnapshot
     bool todayValid{false};                          ///< False if insulin given today can be missing from `today`.
     bool deliveredValid{false};                      ///< False if the lifetime counters could not be read.
     uint32_t nextHistorySequence{0U};                ///< Changes with every entry in the pump history.
+    uint32_t snapshotSequence{0U};                   ///< Monotonic publish sequence (0 in synthetic unit tests).
+    ActiveAnnunciations annunciations{};             ///< Authoritative active/acknowledged/snoozed annunciations.
     time_t timestamp{0};
 };
 

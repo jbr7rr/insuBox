@@ -170,37 +170,48 @@ TEST_F(IdsReadModelTest, annunciation_Should_ShowMostSeriousUntilAcknowledged)
 {
     // arrange
     mModel.setFirstAnnunciationId(0x1234);
-    (void)mModel.onAnnunciation(AnnunciationType::BATTERY_LOW, false);
+    PumpTherapySnapshot pump = readyPump();
+    pump.annunciations.updateAnnunciation(AnnunciationType::BATTERY_LOW, false);
+    (void)mModel.onTherapySnapshot(pump);
 
     // act and assert: the occlusion takes over
-    EXPECT_EQ(mModel.onAnnunciation(AnnunciationType::OCCLUSION_DETECTED, false),
-              IdsReadModel::ANNUNCIATION | IdsReadModel::STATUS_CHANGED);
+    pump.annunciations.updateAnnunciation(AnnunciationType::OCCLUSION_DETECTED, false);
+    EXPECT_EQ(mModel.onTherapySnapshot(pump), IdsReadModel::ANNUNCIATION | IdsReadModel::STATUS_CHANGED);
     EXPECT_EQ(bytes(mModel.annunciation()), (Bytes{0x01, 0x35, 0x12, 0x3C, 0x00, 0x33}));
 
     // act and assert: a less serious one does not
-    EXPECT_EQ(mModel.onAnnunciation(AnnunciationType::TBR_OVER, false), 0U);
+    pump.annunciations.updateAnnunciation(AnnunciationType::TBR_OVER, false);
+    EXPECT_EQ(mModel.onTherapySnapshot(pump), 0U);
 
     // act and assert: acknowledging shows the next one, with its own ID
-    (void)mModel.onAcknowledge(AnnunciationType::OCCLUSION_DETECTED);
+    (void)pump.annunciations.acknowledgeAnnunciation(AnnunciationType::OCCLUSION_DETECTED);
+    (void)mModel.onTherapySnapshot(pump);
     EXPECT_EQ(bytes(mModel.annunciation()), (Bytes{0x01, 0x34, 0x12, 0xC3, 0x00, 0x33}));
     EXPECT_EQ(mModel.annunciationIdsUsed(), 3U);
 }
 
 TEST_F(IdsReadModelTest, annunciation_Should_StayAcknowledged_When_RaisedAgainWhileActive)
 {
-    (void)mModel.onAnnunciation(AnnunciationType::OCCLUSION_DETECTED, false);
-    (void)mModel.onAcknowledge(AnnunciationType::OCCLUSION_DETECTED);
-    EXPECT_EQ(mModel.onAnnunciation(AnnunciationType::OCCLUSION_DETECTED, false), 0U);
+    PumpTherapySnapshot pump = readyPump();
+    pump.annunciations.updateAnnunciation(AnnunciationType::OCCLUSION_DETECTED, false);
+    (void)pump.annunciations.acknowledgeAnnunciation(AnnunciationType::OCCLUSION_DETECTED);
+    (void)mModel.onTherapySnapshot(pump);
+    pump.annunciations.updateAnnunciation(AnnunciationType::OCCLUSION_DETECTED, false);
+    EXPECT_EQ(mModel.onTherapySnapshot(pump), 0U);
     EXPECT_EQ(bytes(mModel.annunciation()), (Bytes{0x00}));
 }
 
 TEST_F(IdsReadModelTest, annunciation_Should_GetNewId_When_CauseReturns)
 {
-    (void)mModel.onAnnunciation(AnnunciationType::BATTERY_LOW, false);
+    PumpTherapySnapshot pump = readyPump();
+    pump.annunciations.updateAnnunciation(AnnunciationType::BATTERY_LOW, false);
+    (void)mModel.onTherapySnapshot(pump);
     const Bytes first = bytes(mModel.annunciation());
-    (void)mModel.onAnnunciation(AnnunciationType::BATTERY_LOW, true);
+    pump.annunciations.updateAnnunciation(AnnunciationType::BATTERY_LOW, true);
+    (void)mModel.onTherapySnapshot(pump);
     EXPECT_EQ(bytes(mModel.annunciation()), (Bytes{0x00}));
-    (void)mModel.onAnnunciation(AnnunciationType::BATTERY_LOW, false);
+    pump.annunciations.updateAnnunciation(AnnunciationType::BATTERY_LOW, false);
+    (void)mModel.onTherapySnapshot(pump);
     EXPECT_NE(bytes(mModel.annunciation()), first);
 }
 
@@ -431,39 +442,63 @@ TEST_F(IdsReadModelTest, activeBolus_Should_BeRefused_When_UnknownOrWrong)
     EXPECT_EQ(ask({0x56, 0x03, 0x01, 0x00}), (Bytes{0x03, 0x03, 0x56, 0x03, 0x71}));
 }
 
-TEST_F(IdsReadModelTest, snoozedAlarm_Should_BePendingAgain_When_TheTimeIsOver)
+TEST_F(IdsReadModelTest, snoozedAlarm_Should_ReportSnoozedAndReturnToPending)
 {
     // Arrange
-    (void)mModel.onAnnunciation(AnnunciationType::OCCLUSION_DETECTED, false);
+    PumpTherapySnapshot pump = readyPump();
+    pump.annunciations.updateAnnunciation(AnnunciationType::OCCLUSION_DETECTED, false);
+    (void)mModel.onTherapySnapshot(pump);
     const Bytes pending{0x01, 0x00, 0x00, 0x3C, 0x00, 0x33};
     const Bytes snoozed{0x01, 0x00, 0x00, 0x3C, 0x00, 0x3C};
-    EXPECT_FALSE(mModel.nextSnoozeEnd().has_value());
+    EXPECT_EQ(bytes(mModel.annunciation()), pending);
 
     // Act and assert
-    EXPECT_EQ(mModel.onSnooze(AnnunciationType::OCCLUSION_DETECTED, 100),
-              IdsReadModel::ANNUNCIATION | IdsReadModel::STATUS_CHANGED);
+    (void)pump.annunciations.setAnnunciationSnoozed(AnnunciationType::OCCLUSION_DETECTED, true);
+    EXPECT_EQ(mModel.onTherapySnapshot(pump), IdsReadModel::ANNUNCIATION | IdsReadModel::STATUS_CHANGED);
     EXPECT_EQ(bytes(mModel.annunciation()), snoozed);
-    EXPECT_EQ(mModel.onSnooze(AnnunciationType::OCCLUSION_DETECTED, 150), 0U); // Not extended
-    EXPECT_EQ(mModel.nextSnoozeEnd(), std::optional<int64_t>(220));
-    EXPECT_EQ(mModel.endSnoozes(219), 0U);
-    EXPECT_EQ(mModel.endSnoozes(220), IdsReadModel::ANNUNCIATION | IdsReadModel::STATUS_CHANGED);
+    EXPECT_EQ(mModel.onTherapySnapshot(pump), 0U);
+
+    (void)pump.annunciations.setAnnunciationSnoozed(AnnunciationType::OCCLUSION_DETECTED, false);
+    EXPECT_EQ(mModel.onTherapySnapshot(pump), IdsReadModel::ANNUNCIATION | IdsReadModel::STATUS_CHANGED);
     EXPECT_EQ(bytes(mModel.annunciation()), pending);
-    EXPECT_FALSE(mModel.nextSnoozeEnd().has_value());
 }
 
 TEST_F(IdsReadModelTest, snoozedAlarm_Should_NotHideAnotherOne)
 {
-    (void)mModel.onAnnunciation(AnnunciationType::OCCLUSION_DETECTED, false);
-    (void)mModel.onSnooze(AnnunciationType::OCCLUSION_DETECTED, 100);
-    (void)mModel.onAnnunciation(AnnunciationType::BATTERY_LOW, false);
+    PumpTherapySnapshot pump = readyPump();
+    pump.annunciations.updateAnnunciation(AnnunciationType::OCCLUSION_DETECTED, false);
+    (void)pump.annunciations.setAnnunciationSnoozed(AnnunciationType::OCCLUSION_DETECTED, true);
+    pump.annunciations.updateAnnunciation(AnnunciationType::BATTERY_LOW, false);
+    (void)mModel.onTherapySnapshot(pump);
     EXPECT_EQ(bytes(mModel.annunciation()), (Bytes{0x01, 0x01, 0x00, 0xC3, 0x00, 0x33}));
-    (void)mModel.onAcknowledge(AnnunciationType::BATTERY_LOW);
+
+    (void)pump.annunciations.acknowledgeAnnunciation(AnnunciationType::BATTERY_LOW);
+    (void)mModel.onTherapySnapshot(pump);
     EXPECT_EQ(bytes(mModel.annunciation()), (Bytes{0x01, 0x00, 0x00, 0x3C, 0x00, 0x3C}));
 
     // The same alarm again, after its cause was gone, is a new one
-    (void)mModel.onAnnunciation(AnnunciationType::OCCLUSION_DETECTED, true);
-    (void)mModel.onAnnunciation(AnnunciationType::OCCLUSION_DETECTED, false);
+    pump.annunciations.updateAnnunciation(AnnunciationType::OCCLUSION_DETECTED, true);
+    pump.annunciations.updateAnnunciation(AnnunciationType::OCCLUSION_DETECTED, false);
+    (void)mModel.onTherapySnapshot(pump);
     EXPECT_EQ(bytes(mModel.annunciation()), (Bytes{0x01, 0x02, 0x00, 0x3C, 0x00, 0x33}));
+}
+
+TEST_F(IdsReadModelTest, staleTherapySnapshot_Should_NotOverwriteNewerAlarm)
+{
+    // Arrange — newer snapshot (seq 10) raises BATTERY_EMPTY
+    PumpTherapySnapshot newer = readyPump();
+    newer.snapshotSequence = 10U;
+    newer.annunciations.updateAnnunciation(AnnunciationType::BATTERY_EMPTY, false);
+    ASSERT_NE(mModel.onTherapySnapshot(newer), 0U);
+    const Bytes expected = bytes(mModel.annunciation());
+
+    // Act — older snapshot (seq 9) arrives late without the alarm
+    PumpTherapySnapshot stale = readyPump();
+    stale.snapshotSequence = 9U;
+    EXPECT_EQ(mModel.onTherapySnapshot(stale), 0U);
+
+    // Assert — BATTERY_EMPTY is preserved
+    EXPECT_EQ(bytes(mModel.annunciation()), expected);
 }
 
 TEST(IdsHistoryFlagTest, statusChanged_Should_TellThePhone_When_TheHistoryGrew)

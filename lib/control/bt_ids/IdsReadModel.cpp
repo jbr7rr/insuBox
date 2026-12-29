@@ -112,21 +112,20 @@ bool IdsPacket::operator==(const IdsPacket &other) const
 template <typename Update> uint8_t IdsReadModel::apply(Update update)
 {
     const auto basal = [this]() {
-        const PumpTherapySnapshot &pump = mAnnunciations.pump;
-        return BasalState{therapyState() == TherapyControlState::RUN, pump.scheduledBasalRateUph,
-                          pump.effectiveBasalRateUph, pump.activeTbr};
+        return BasalState{therapyState() == TherapyControlState::RUN, mPump.scheduledBasalRateUph,
+                          mPump.effectiveBasalRateUph, mPump.activeTbr};
     };
     const IdsPacket oldStatus = status();
     const IdsPacket oldAnnunciation = annunciation();
     const BasalState oldBasal = basal();
     const TherapyControlState oldTherapy = therapyState();
-    const OperationalState oldOperational = mAnnunciations.pump.operationalState;
-    const InsulinTotals oldToday = mAnnunciations.pump.today;
-    const InsulinTotals oldDelivered = mAnnunciations.pump.delivered;
-    const uint16_t oldBolusId = mAnnunciations.pump.activeBolusId;
-    const uint32_t oldHistory = mAnnunciations.pump.nextHistorySequence;
-    const bool oldTodayValid = mAnnunciations.pump.todayValid;
-    const bool oldDeliveredValid = mAnnunciations.pump.deliveredValid;
+    const OperationalState oldOperational = mPump.operationalState;
+    const InsulinTotals oldToday = mPump.today;
+    const InsulinTotals oldDelivered = mPump.delivered;
+    const uint16_t oldBolusId = mPump.activeBolusId;
+    const uint32_t oldHistory = mPump.nextHistorySequence;
+    const bool oldTodayValid = mPump.todayValid;
+    const bool oldDeliveredValid = mPump.deliveredValid;
 
     update();
 
@@ -136,20 +135,18 @@ template <typename Update> uint8_t IdsReadModel::apply(Update update)
         flags |= changed ? static_cast<uint16_t>(flag) : 0U;
     };
     setIf(therapyState() != oldTherapy, StatusChangedFlags::THERAPY_CONTROL_STATE_CHANGED);
-    setIf(mAnnunciations.pump.operationalState != oldOperational, StatusChangedFlags::OPERATIONAL_STATE_CHANGED);
+    setIf(mPump.operationalState != oldOperational, StatusChangedFlags::OPERATIONAL_STATE_CHANGED);
     // Everything after the two states belongs to the reservoir.
     setIf(!std::equal(newStatus.data.begin() + 2, newStatus.data.end(), oldStatus.data.begin() + 2),
           StatusChangedFlags::RESERVOIR_CHANGED);
     const bool annunciationChanged = !(annunciation() == oldAnnunciation);
     setIf(annunciationChanged, StatusChangedFlags::ANNUNCIATION_CHANGED);
-    setIf(!isSameTotal(mAnnunciations.pump.today, oldToday) ||
-              !isSameTotal(mAnnunciations.pump.delivered, oldDelivered) ||
-              mAnnunciations.pump.todayValid != oldTodayValid ||
-              mAnnunciations.pump.deliveredValid != oldDeliveredValid,
+    setIf(!isSameTotal(mPump.today, oldToday) || !isSameTotal(mPump.delivered, oldDelivered) ||
+              mPump.todayValid != oldTodayValid || mPump.deliveredValid != oldDeliveredValid,
           StatusChangedFlags::TOTAL_DAILY_INSULIN_CHANGED);
     setIf(!isSameBasal(basal(), oldBasal), StatusChangedFlags::ACTIVE_BASAL_RATE_CHANGED);
-    setIf(mAnnunciations.pump.activeBolusId != oldBolusId, StatusChangedFlags::ACTIVE_BOLUS_CHANGED);
-    setIf(mAnnunciations.pump.nextHistorySequence != oldHistory, StatusChangedFlags::HISTORY_EVENT_RECORDED);
+    setIf(mPump.activeBolusId != oldBolusId, StatusChangedFlags::ACTIVE_BOLUS_CHANGED);
+    setIf(mPump.nextHistorySequence != oldHistory, StatusChangedFlags::HISTORY_EVENT_RECORDED);
 
     // Tell the phone about every change, also when its flag was still set from the previous one.
     mStatusChangedFlags |= flags;
@@ -161,10 +158,17 @@ template <typename Update> uint8_t IdsReadModel::apply(Update update)
 
 uint8_t IdsReadModel::onTherapySnapshot(const PumpTherapySnapshot &snapshot)
 {
+    if (snapshot.snapshotSequence != 0U && snapshot.snapshotSequence < mLastSnapshotSequence)
+    {
+        return 0U;
+    }
     return apply([this, &snapshot]() {
-        mAnnunciations.hasPumpState = true;
-        mAnnunciations.pump = snapshot;
-        mAnnunciations.reconcilePumpState();
+        mHasPumpState = true;
+        if (snapshot.snapshotSequence != 0U)
+        {
+            mLastSnapshotSequence = snapshot.snapshotSequence;
+        }
+        mPump = snapshot;
         if (mPhoneBolus.bolusId != 0U && snapshot.lastBolusId == mPhoneBolus.bolusId)
         {
             mPhoneBolus = {}; // The active bolus or the totals include it now
@@ -194,84 +198,15 @@ void IdsReadModel::onBolusAnswer(const RequestAnswer &answer)
     }
 }
 
-uint8_t IdsReadModel::onAnnunciation(AnnunciationType type, bool cancel)
-{
-    return apply([this, type, cancel]() { mAnnunciations.updateAnnunciation(type, cancel); });
-}
-
-uint8_t IdsReadModel::onAcknowledge(AnnunciationType type)
-{
-    return apply([this, type]() { (void)mAnnunciations.acknowledgeAnnunciation(type); });
-}
-
-uint8_t IdsReadModel::onSnooze(AnnunciationType type, int64_t uptimeSec)
-{
-    return apply([this, type, uptimeSec]() {
-        for (uint8_t i = 0U; i < mAnnunciations.activeAnnunciationCount; ++i)
-        {
-            if (mAnnunciations.activeAnnunciations[i] != type || mAnnunciations.annunciationAcknowledged[i])
-            {
-                continue;
-            }
-            const uint16_t sequence = mAnnunciations.annunciationSequence[i];
-            Snooze *entry = &mSnoozes[0];
-            for (Snooze &snooze : mSnoozes)
-            {
-                if (snooze.untilSec != 0 && snooze.sequence == sequence)
-                {
-                    return; // The pump does not extend it either
-                }
-                // A free entry, or else the oldest: that alarm is gone already
-                entry = (snooze.untilSec < entry->untilSec) ? &snooze : entry;
-            }
-            *entry = Snooze{sequence, uptimeSec + annunciation_policy::SNOOZE_SEC};
-            return;
-        }
-    });
-}
-
-uint8_t IdsReadModel::endSnoozes(int64_t uptimeSec)
-{
-    return apply([this, uptimeSec]() {
-        for (Snooze &snooze : mSnoozes)
-        {
-            if (uptimeSec >= snooze.untilSec)
-            {
-                snooze = {};
-            }
-        }
-    });
-}
-
-std::optional<int64_t> IdsReadModel::nextSnoozeEnd() const
-{
-    std::optional<int64_t> next{};
-    for (const Snooze &snooze : mSnoozes)
-    {
-        if (snooze.untilSec != 0 && (!next.has_value() || snooze.untilSec < *next))
-        {
-            next = snooze.untilSec;
-        }
-    }
-    return next;
-}
-
-bool IdsReadModel::isSnoozed(uint8_t index) const
-{
-    const uint16_t sequence = mAnnunciations.annunciationSequence[index];
-    return std::any_of(mSnoozes.begin(), mSnoozes.end(), [sequence](const Snooze &snooze) {
-        return snooze.untilSec != 0 && snooze.sequence == sequence;
-    });
-}
-
 std::optional<AnnunciationType> IdsReadModel::findAnnunciation(uint16_t instanceId) const
 {
-    for (uint8_t i = 0U; i < mAnnunciations.activeAnnunciationCount; ++i)
+    const ActiveAnnunciations &annunciations = mPump.annunciations;
+    for (uint8_t i = 0U; i < annunciations.activeAnnunciationCount; ++i)
     {
-        const auto id = static_cast<uint16_t>(mFirstAnnunciationId + mAnnunciations.annunciationSequence[i]);
-        if (id == instanceId && !mAnnunciations.annunciationAcknowledged[i])
+        const auto id = static_cast<uint16_t>(mFirstAnnunciationId + annunciations.annunciationSequence[i]);
+        if (id == instanceId && !annunciations.annunciationAcknowledged[i])
         {
-            return mAnnunciations.activeAnnunciations[i];
+            return annunciations.activeAnnunciations[i];
         }
     }
     return std::nullopt;
@@ -293,28 +228,27 @@ void IdsReadModel::setFirstAnnunciationId(uint16_t firstId)
 
 uint16_t IdsReadModel::annunciationIdsUsed() const
 {
-    return mAnnunciations.nextAnnunciationSequence;
+    return mPump.annunciations.nextAnnunciationSequence;
 }
 
 TherapyControlState IdsReadModel::therapyState() const
 {
-    if (!mAnnunciations.hasPumpState)
+    if (!mHasPumpState)
     {
         return TherapyControlState::UNDETERMINED;
     }
     // Stop, not Pause: a paused pump delivers the missed insulin afterwards (IDS 4.2.1.1).
-    return mAnnunciations.pump.deliveryReady ? mAnnunciations.pump.therapyControlState : TherapyControlState::STOP;
+    return mPump.deliveryReady ? mPump.therapyControlState : TherapyControlState::STOP;
 }
 
 IdsPacket IdsReadModel::status() const
 {
-    const PumpTherapySnapshot &pump = mAnnunciations.pump;
-    const bool levelKnown = pump.reservoirAttached && pump.reservoirLevelKnown;
+    const bool levelKnown = mPump.reservoirAttached && mPump.reservoirLevelKnown;
     IdsPacket packet{};
     packet.add8(static_cast<uint8_t>(therapyState()));
-    packet.add8(static_cast<uint8_t>(pump.operationalState));
-    packet.add16(levelKnown ? SFloat(pump.reservoirLevelUnits).value() : SFLOAT_NAN);
-    packet.add8(pump.reservoirAttached ? RESERVOIR_ATTACHED : 0U);
+    packet.add8(static_cast<uint8_t>(mPump.operationalState));
+    packet.add16(levelKnown ? SFloat(mPump.reservoirLevelUnits).value() : SFLOAT_NAN);
+    packet.add8(mPump.reservoirAttached ? RESERVOIR_ATTACHED : 0U);
     return packet;
 }
 
@@ -328,21 +262,17 @@ IdsPacket IdsReadModel::statusChanged() const
 IdsPacket IdsReadModel::annunciation() const
 {
     IdsPacket packet{};
-    ActiveAnnunciations pending = mAnnunciations;
-    for (uint8_t i = 0U; i < pending.activeAnnunciationCount; ++i)
-    {
-        pending.annunciationAcknowledged[i] = pending.annunciationAcknowledged[i] || isSnoozed(i);
-    }
-    const auto firstPending = pending.highestUnacknowledgedIndex();
-    const auto index = firstPending.has_value() ? firstPending : mAnnunciations.highestUnacknowledgedIndex();
+    const ActiveAnnunciations &annunciations = mPump.annunciations;
+    const auto firstPending = annunciations.highestUnacknowledgedIndex(true);
+    const auto index = firstPending.has_value() ? firstPending : annunciations.highestUnacknowledgedIndex(false);
     if (!index.has_value())
     {
         packet.add8(0U);
         return packet;
     }
     packet.add8(ANNUNCIATION_PRESENT);
-    packet.add16(static_cast<uint16_t>(mFirstAnnunciationId + mAnnunciations.annunciationSequence[*index]));
-    packet.add16(static_cast<uint16_t>(mAnnunciations.activeAnnunciations[*index]));
+    packet.add16(static_cast<uint16_t>(mFirstAnnunciationId + annunciations.annunciationSequence[*index]));
+    packet.add16(static_cast<uint16_t>(annunciations.activeAnnunciations[*index]));
     packet.add8(
         static_cast<uint8_t>(firstPending.has_value() ? AnnunciationStatus::PENDING : AnnunciationStatus::SNOOZED));
     return packet;
@@ -411,12 +341,12 @@ IdsPacket IdsReadModel::handleStatusReader(const uint8_t *request, size_t length
 
 IdsPacket IdsReadModel::activeBolusIds() const
 {
-    if (!mAnnunciations.hasPumpState)
+    if (!mHasPumpState)
     {
         return responseCode(static_cast<uint16_t>(StatusReaderOpCode::GET_ACTIVE_BOLUS_IDS),
                             StatusReaderResponse::PROCEDURE_NOT_COMPLETED);
     }
-    const uint16_t bolusId = mAnnunciations.pump.activeBolusId; // The pump gives one bolus at a time
+    const uint16_t bolusId = mPump.activeBolusId; // The pump gives one bolus at a time
     IdsPacket packet{};
     packet.add16(static_cast<uint16_t>(StatusReaderOpCode::GET_ACTIVE_BOLUS_IDS_RESPONSE));
     packet.add8((bolusId != 0U) ? 1U : 0U);
@@ -430,16 +360,15 @@ IdsPacket IdsReadModel::activeBolusIds() const
 IdsPacket IdsReadModel::activeBolusDelivery(uint16_t bolusId, BolusValueSelection selection) const
 {
     constexpr auto OP_CODE = static_cast<uint16_t>(StatusReaderOpCode::GET_ACTIVE_BOLUS_DELIVERY);
-    const PumpTherapySnapshot &pump = mAnnunciations.pump;
     const float delivered = (mProgressBolusId == bolusId) ? mBolusDeliveredUnits : 0.0f;
     float units = 0.0f;
     switch (selection)
     {
     case BolusValueSelection::PROGRAMMED:
-        units = pump.activeBolus.units;
+        units = mPump.activeBolus.units;
         break;
     case BolusValueSelection::REMAINING:
-        units = std::max(0.0f, pump.activeBolus.units - delivered);
+        units = std::max(0.0f, mPump.activeBolus.units - delivered);
         break;
     case BolusValueSelection::DELIVERED:
         units = delivered;
@@ -447,7 +376,7 @@ IdsPacket IdsReadModel::activeBolusDelivery(uint16_t bolusId, BolusValueSelectio
     default:
         return responseCode(OP_CODE, StatusReaderResponse::INVALID_OPERAND);
     }
-    if (bolusId == 0U || bolusId != pump.activeBolusId)
+    if (bolusId == 0U || bolusId != mPump.activeBolusId)
     {
         return responseCode(OP_CODE, StatusReaderResponse::PROCEDURE_NOT_APPLICABLE);
     }
@@ -460,19 +389,19 @@ IdsPacket IdsReadModel::activeBolusDelivery(uint16_t bolusId, BolusValueSelectio
     packet.add16(SFloat(units).value());
     packet.add16(0U); // Extended amount
     packet.add16(0U); // Duration
-    packet.add8(static_cast<uint8_t>(pump.activeBolus.activationType));
+    packet.add8(static_cast<uint8_t>(mPump.activeBolus.activationType));
     return packet;
 }
 
 IdsPacket IdsReadModel::totalDailyInsulin() const
 {
-    if (!mAnnunciations.hasPumpState || !mAnnunciations.pump.todayValid)
+    if (!mHasPumpState || !mPump.todayValid)
     {
         // An error is safer than a total that is too low
         return responseCode(static_cast<uint16_t>(StatusReaderOpCode::GET_TOTAL_DAILY_INSULIN),
                             StatusReaderResponse::PROCEDURE_NOT_COMPLETED);
     }
-    const InsulinTotals &today = mAnnunciations.pump.today;
+    const InsulinTotals &today = mPump.today;
     IdsPacket packet{};
     packet.add16(static_cast<uint16_t>(StatusReaderOpCode::GET_TOTAL_DAILY_INSULIN_RESPONSE));
     packet.add16(SFloat(today.bolusUnits).value());
@@ -483,12 +412,12 @@ IdsPacket IdsReadModel::totalDailyInsulin() const
 
 IdsPacket IdsReadModel::deliveredInsulin() const
 {
-    if (!mAnnunciations.hasPumpState || !mAnnunciations.pump.deliveredValid)
+    if (!mHasPumpState || !mPump.deliveredValid)
     {
         return responseCode(static_cast<uint16_t>(StatusReaderOpCode::GET_DELIVERED_INSULIN),
                             StatusReaderResponse::PROCEDURE_NOT_COMPLETED);
     }
-    const InsulinTotals &delivered = mAnnunciations.pump.delivered;
+    const InsulinTotals &delivered = mPump.delivered;
     IdsPacket packet{};
     packet.add16(static_cast<uint16_t>(StatusReaderOpCode::GET_DELIVERED_INSULIN_RESPONSE));
     packet.add32(encodeDelivered(delivered.bolusUnits));
@@ -503,19 +432,18 @@ IdsPacket IdsReadModel::activeBasalRate(time_t now) const
         return responseCode(static_cast<uint16_t>(StatusReaderOpCode::GET_ACTIVE_BASAL_RATE),
                             StatusReaderResponse::PROCEDURE_NOT_APPLICABLE);
     }
-    const PumpTherapySnapshot &pump = mAnnunciations.pump;
-    const TempBasalRate &tbr = pump.activeTbr;
+    const TempBasalRate &tbr = mPump.activeTbr;
     const bool tbrRunning = tbr.active && tbr.endTimestamp > now;
 
     IdsPacket packet{};
     packet.add16(static_cast<uint16_t>(StatusReaderOpCode::GET_ACTIVE_BASAL_RATE_RESPONSE));
     packet.add8(tbrRunning ? TBR_PRESENT : 0U);
     packet.add8(BASAL_PROFILE_NUMBER);
-    packet.add16(SFloat(pump.scheduledBasalRateUph).value());
+    packet.add16(SFloat(mPump.scheduledBasalRateUph).value());
     if (tbrRunning)
     {
         packet.add8(static_cast<uint8_t>(TbrType::ABSOLUTE));
-        packet.add16(SFloat(pump.effectiveBasalRateUph).value()); // After the safety limits.
+        packet.add16(SFloat(mPump.effectiveBasalRateUph).value()); // After the safety limits.
         packet.add16(minutesRoundedUp(tbr.endTimestamp - tbr.startTimestamp));
         packet.add16(minutesRoundedUp(tbr.endTimestamp - now));
     }

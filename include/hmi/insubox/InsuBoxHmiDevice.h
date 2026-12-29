@@ -107,7 +107,7 @@ private:
     bool mPendingTherapyStop{false};
     SafetyLimits mPendingSafetyLimits{};
     SafetyLimits mPendingSafetyLimitsBaseline{};
-    std::array<AnnunciationType, HmiState::MAX_ACTIVE_ANNUNCIATIONS> mMenuAlarmTypes{};
+    std::array<AnnunciationType, ActiveAnnunciations::MAX_ACTIVE_ANNUNCIATIONS> mMenuAlarmTypes{};
 
     IHmiCallback &mHmiCallback;
     k_work_q &mWorkQueue;

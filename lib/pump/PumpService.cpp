@@ -245,10 +245,12 @@ void PumpService::dispatchCommand(const ServiceCommand &cmd)
         handleStateRequest();
         break;
     case CommandType::ALARM_ACK:
-        handleAlarmAcknowledge(cmd.payload.alarmAck);
+        handleAlarmAcknowledge(cmd.payload.alarmAck, cmd.hasExpectedAnnunciationSequence,
+                               cmd.expectedAnnunciationSequence);
         break;
     case CommandType::ALARM_SNOOZE:
-        handleAlarmSnooze(cmd.payload.alarmSnooze);
+        handleAlarmSnooze(cmd.payload.alarmSnooze, cmd.hasExpectedAnnunciationSequence,
+                          cmd.expectedAnnunciationSequence);
         break;
     case CommandType::HMI_AUDIO_REQUEST:
         handleHmiAudioRequest(cmd.payload.hmiAudio);
@@ -346,15 +348,37 @@ void PumpService::subscribeEvents()
         enqueueCommand(CommandType::STATE_SNAPSHOT_REQUEST);
     }) && ok;
     ok = mDispatcher.subscribe<AlarmAcknowledge>([this](const AlarmAcknowledge &ack) {
+        std::optional<uint16_t> seq{};
+        {
+            utils::lock_guard lock(mMutex);
+            seq = mActiveAnnunciations.sequenceOf(ack.annunciation);
+        }
+        if (!seq.has_value())
+        {
+            return;
+        }
         ServiceCommand cmd{};
         cmd.type = CommandType::ALARM_ACK;
         cmd.payload.alarmAck = ack;
+        cmd.hasExpectedAnnunciationSequence = true;
+        cmd.expectedAnnunciationSequence = *seq;
         enqueueCommand(cmd);
     }) && ok;
     ok = mDispatcher.subscribe<AlarmSnooze>([this](const AlarmSnooze &snooze) {
+        std::optional<uint16_t> seq{};
+        {
+            utils::lock_guard lock(mMutex);
+            seq = mActiveAnnunciations.sequenceOf(snooze.annunciation);
+        }
+        if (!seq.has_value())
+        {
+            return;
+        }
         ServiceCommand cmd{};
         cmd.type = CommandType::ALARM_SNOOZE;
         cmd.payload.alarmSnooze = snooze;
+        cmd.hasExpectedAnnunciationSequence = true;
+        cmd.expectedAnnunciationSequence = *seq;
         enqueueCommand(cmd);
     }) && ok;
     ok = mDispatcher.subscribe<HmiAudioRequest>([this](const HmiAudioRequest &req) {
@@ -550,6 +574,7 @@ PumpTherapySnapshot PumpService::buildTherapySnapshotLocked() const
     snap.todayValid = mLedger.isDailyTotalValid();
     snap.deliveredValid = mLedger.isDeliveredTotalValid();
     snap.nextHistorySequence = mLedger.getNextLogSequence();
+    snap.annunciations = mActiveAnnunciations;
     snap.timestamp = now;
     return snap;
 }
@@ -558,15 +583,23 @@ void PumpService::publishTherapySnapshot()
 {
     PumpTherapySnapshot snap{};
     bool clockReady = false;
+    bool hadClockAlarm = false;
     {
         utils::lock_guard lock(mMutex);
+        reconcileAnnunciationsLocked();
         snap = buildTherapySnapshotLocked();
+        snap.snapshotSequence = ++mSnapshotSequence;
         clockReady = mSafetySupervisor.isClockReady(snap.timestamp);
+        hadClockAlarm = mActiveAnnunciations.hasAnnunciation(AnnunciationType::DATE_TIME_ISSUE);
     }
     if (clockReady && mClockAlarmActive.load(std::memory_order_acquire))
     {
         // A clock that was never set recovers without an acknowledgment, so end its alarm here.
         emitAnnunciation(AnnunciationType::DATE_TIME_ISSUE, true);
+        if (hadClockAlarm)
+        {
+            return;
+        }
     }
     mDispatcher.dispatch(snap);
 }
@@ -755,10 +788,6 @@ void PumpService::startDeviceBolus(float units, time_t timestamp, uint32_t deliv
 
 void PumpService::emitAnnunciation(AnnunciationType type, bool cancel)
 {
-    if (type == AnnunciationType::DATE_TIME_ISSUE)
-    {
-        mClockAlarmActive.store(!cancel, std::memory_order_release);
-    }
     // PumpService's PumpAnnunciationStatus subscriber drives mAlarmAudio once for every
     // annunciation source (PumpService, PowerService, etc.).
     mDispatcher.dispatch(PumpAnnunciationStatus{type, cancel});
@@ -768,6 +797,7 @@ void PumpService::handleAnnunciationAudio(const PumpAnnunciationStatus &status)
 {
     AlarmAudioAction action{};
     bool keepTicker = false;
+    bool listChanged = false;
     {
         utils::lock_guard lock(mMutex);
         if (status.cancel)
@@ -786,11 +816,150 @@ void PumpService::handleAnnunciationAudio(const PumpAnnunciationStatus &status)
             }
         }
         const int64_t nowUptime = mClock.uptimeSeconds();
+        if (status.annunciation == AnnunciationType::DATE_TIME_ISSUE)
+        {
+            if (status.cancel)
+            {
+                mClockAlarmActive.store(false, std::memory_order_release);
+            }
+            else if (!mSafetySupervisor.isClockReady(mClock.now()))
+            {
+                mClockAlarmActive.store(true, std::memory_order_release);
+            }
+        }
         action = status.cancel ? mAlarmAudio.onAlarmCleared(status.annunciation, nowUptime)
                                : mAlarmAudio.onAlarmRaised(status.annunciation, nowUptime);
-        keepTicker = mAlarmAudio.hasAnyTrackedAlarm();
+        const bool usbOnly = mSafetySupervisor.isUsbConnected() && !mSafetySupervisor.isFaulted();
+        listChanged = mActiveAnnunciations.updateAnnunciation(status.annunciation, status.cancel, usbOnly);
+        if (status.cancel)
+        {
+            clearSnoozeForLocked(status.annunciation);
+        }
+        keepTicker = mAlarmAudio.hasAnyTrackedAlarm() || hasAnyActiveSnoozeLocked();
     }
     executeAudioAction(action, keepTicker);
+    if (listChanged)
+    {
+        publishTherapySnapshot();
+    }
+}
+
+void PumpService::reconcileAnnunciationsLocked()
+{
+    AnnunciationReconcileState state{};
+    state.faultLockout = mSafetySupervisor.isFaulted();
+    state.faultLockoutMask = mSafetySupervisor.getFaultLockoutMask();
+    state.usbConnected = mSafetySupervisor.isUsbConnected();
+    state.therapyStopUnsaved = mTherapyStopUnsaved;
+    state.reservoirAttached = mSafetySupervisor.isReservoirAttached();
+    state.reservoirLevelKnown = mSafetySupervisor.isReservoirLevelKnown();
+    state.reservoirLevelUnits = mSafetySupervisor.getReservoirLevelUnits();
+    state.primed = mSafetySupervisor.isPrimed();
+    mActiveAnnunciations.reconcilePumpState(state);
+
+    for (AnnunciationSnooze &snooze : mAnnunciationSnoozes)
+    {
+        if (snooze.untilSec == 0)
+        {
+            continue;
+        }
+        bool stillActive = false;
+        for (uint8_t i = 0U; i < mActiveAnnunciations.activeAnnunciationCount; ++i)
+        {
+            if (mActiveAnnunciations.annunciationSequence[i] == snooze.sequence &&
+                !mActiveAnnunciations.annunciationAcknowledged[i])
+            {
+                stillActive = true;
+                break;
+            }
+        }
+        if (!stillActive)
+        {
+            snooze = {};
+        }
+    }
+}
+
+void PumpService::clearSnoozeForLocked(AnnunciationType type)
+{
+    for (uint8_t i = 0U; i < mActiveAnnunciations.activeAnnunciationCount; ++i)
+    {
+        if (mActiveAnnunciations.activeAnnunciations[i] == type)
+        {
+            const uint16_t seq = mActiveAnnunciations.annunciationSequence[i];
+            for (AnnunciationSnooze &snooze : mAnnunciationSnoozes)
+            {
+                if (snooze.untilSec != 0 && snooze.sequence == seq)
+                {
+                    snooze = {};
+                }
+            }
+            mActiveAnnunciations.annunciationSnoozed[i] = false;
+            return;
+        }
+    }
+    // Also prune any snooze whose annunciation was already removed.
+    reconcileAnnunciationsLocked();
+}
+
+bool PumpService::snoozeAnnunciationLocked(AnnunciationType type, int64_t nowUptimeSec)
+{
+    for (uint8_t i = 0U; i < mActiveAnnunciations.activeAnnunciationCount; ++i)
+    {
+        if (mActiveAnnunciations.activeAnnunciations[i] != type || mActiveAnnunciations.annunciationAcknowledged[i])
+        {
+            continue;
+        }
+        const uint16_t sequence = mActiveAnnunciations.annunciationSequence[i];
+        AnnunciationSnooze *slot = &mAnnunciationSnoozes[0];
+        for (AnnunciationSnooze &snooze : mAnnunciationSnoozes)
+        {
+            if (snooze.untilSec != 0 && snooze.sequence == sequence)
+            {
+                return false; // Already snoozed; do not extend.
+            }
+            slot = (snooze.untilSec < slot->untilSec) ? &snooze : slot;
+        }
+        *slot = AnnunciationSnooze{sequence, nowUptimeSec + annunciation_policy::SNOOZE_SEC};
+        mActiveAnnunciations.annunciationSnoozed[i] = true;
+        return true;
+    }
+    return false;
+}
+
+bool PumpService::expireAnnunciationSnoozesLocked(int64_t nowUptimeSec)
+{
+    bool expired = false;
+    for (AnnunciationSnooze &snooze : mAnnunciationSnoozes)
+    {
+        if (snooze.untilSec == 0 || nowUptimeSec < snooze.untilSec)
+        {
+            continue;
+        }
+        for (uint8_t i = 0U; i < mActiveAnnunciations.activeAnnunciationCount; ++i)
+        {
+            if (mActiveAnnunciations.annunciationSequence[i] == snooze.sequence &&
+                mActiveAnnunciations.annunciationSnoozed[i])
+            {
+                mActiveAnnunciations.annunciationSnoozed[i] = false;
+                expired = true;
+            }
+        }
+        snooze = {};
+    }
+    return expired;
+}
+
+bool PumpService::hasAnyActiveSnoozeLocked() const
+{
+    for (const AnnunciationSnooze &snooze : mAnnunciationSnoozes)
+    {
+        if (snooze.untilSec != 0)
+        {
+            return true;
+        }
+    }
+    return false;
 }
 
 void PumpService::syncPendingSafetyStateLocked()
@@ -1559,8 +1728,25 @@ void PumpService::handleSetClock(const SetClock &request)
     if (!mClock.set(request.time))
     {
         LOG_ERR("Failed to set the clock");
+        {
+            utils::lock_guard lock(mMutex);
+            mClockWriteFailed = true;
+        }
         emitAnnunciation(AnnunciationType::DATE_TIME_ISSUE, false);
         return;
+    }
+    bool clearWriteFailure = false;
+    {
+        utils::lock_guard lock(mMutex);
+        if (mClockWriteFailed)
+        {
+            mClockWriteFailed = false;
+            clearWriteFailure = !mSafetySupervisor.isClockJumpLatched() && mSafetySupervisor.isClockReady(mClock.now());
+        }
+    }
+    if (clearWriteFailure)
+    {
+        emitAnnunciation(AnnunciationType::DATE_TIME_ISSUE, true);
     }
     enqueueCommand(CommandType::STATE_SNAPSHOT_REQUEST);
 }
@@ -1795,13 +1981,21 @@ void PumpService::handleStorageFaultReset()
     publishTherapySnapshot();
 }
 
-void PumpService::handleAlarmAcknowledge(const AlarmAcknowledge &ack)
+void PumpService::handleAlarmAcknowledge(const AlarmAcknowledge &ack, bool hasExpectedSequence,
+                                         uint16_t expectedSequence)
 {
     AlarmAudioAction action{};
     bool keepTicker = false;
+    bool listChanged = false;
     {
         utils::lock_guard lock(mMutex);
+        const auto currentSeq = mActiveAnnunciations.sequenceOf(ack.annunciation);
+        if (!currentSeq.has_value() || (hasExpectedSequence && *currentSeq != expectedSequence))
+        {
+            return;
+        }
         const int64_t nowUptime = mClock.uptimeSeconds();
+        bool clearWriteFailureAlarm = false;
         if (ack.annunciation == AnnunciationType::SYSTEM_ISSUE)
         {
             mReconcileSystemIssueActive = false;
@@ -1814,25 +2008,54 @@ void PumpService::handleAlarmAcknowledge(const AlarmAcknowledge &ack)
                 action = mAlarmAudio.onAlarmAcknowledged(ack.annunciation, nowUptime);
             }
         }
+        else if (ack.annunciation == AnnunciationType::DATE_TIME_ISSUE && mClockWriteFailed &&
+                 !mSafetySupervisor.isClockJumpLatched() && mSafetySupervisor.isClockReady(mClock.now()))
+        {
+            mClockWriteFailed = false;
+            clearWriteFailureAlarm = true;
+            action = mAlarmAudio.onAlarmCleared(ack.annunciation, nowUptime);
+        }
         else
         {
             action = mAlarmAudio.onAlarmAcknowledged(ack.annunciation, nowUptime);
         }
-        keepTicker = mAlarmAudio.hasAnyTrackedAlarm();
+        const bool allowClearSystemIssue =
+            !mSafetySupervisor.isFaulted() && !mSafetySupervisor.isUsbConnected() && !mTherapyStopUnsaved;
+        listChanged = clearWriteFailureAlarm
+                          ? mActiveAnnunciations.updateAnnunciation(ack.annunciation, true)
+                          : mActiveAnnunciations.acknowledgeAnnunciation(ack.annunciation, allowClearSystemIssue);
+        clearSnoozeForLocked(ack.annunciation);
+        keepTicker = mAlarmAudio.hasAnyTrackedAlarm() || hasAnyActiveSnoozeLocked();
     }
     executeAudioAction(action, keepTicker);
+    if (listChanged)
+    {
+        publishTherapySnapshot();
+    }
 }
 
-void PumpService::handleAlarmSnooze(const AlarmSnooze &snooze)
+void PumpService::handleAlarmSnooze(const AlarmSnooze &snooze, bool hasExpectedSequence, uint16_t expectedSequence)
 {
     AlarmAudioAction action{};
     bool keepTicker = false;
+    bool snoozeChanged = false;
     {
         utils::lock_guard lock(mMutex);
-        action = mAlarmAudio.onAlarmSnoozed(snooze.annunciation, mClock.uptimeSeconds());
-        keepTicker = mAlarmAudio.hasAnyTrackedAlarm();
+        const auto currentSeq = mActiveAnnunciations.sequenceOf(snooze.annunciation);
+        if (!currentSeq.has_value() || (hasExpectedSequence && *currentSeq != expectedSequence))
+        {
+            return;
+        }
+        const int64_t nowUptime = mClock.uptimeSeconds();
+        action = mAlarmAudio.onAlarmSnoozed(snooze.annunciation, nowUptime);
+        snoozeChanged = snoozeAnnunciationLocked(snooze.annunciation, nowUptime);
+        keepTicker = mAlarmAudio.hasAnyTrackedAlarm() || hasAnyActiveSnoozeLocked();
     }
     executeAudioAction(action, keepTicker);
+    if (snoozeChanged)
+    {
+        publishTherapySnapshot();
+    }
 }
 
 void PumpService::handleHmiAudioRequest(const HmiAudioRequest &req)
@@ -2039,12 +2262,19 @@ void PumpService::tickAudio()
 {
     AlarmAudioAction action{};
     bool keepTicker = false;
+    bool snoozeExpired = false;
     {
         utils::lock_guard lock(mMutex);
-        action = mAlarmAudio.tick(mClock.uptimeSeconds());
-        keepTicker = mAlarmAudio.hasAnyTrackedAlarm();
+        const int64_t nowUptime = mClock.uptimeSeconds();
+        action = mAlarmAudio.tick(nowUptime);
+        snoozeExpired = expireAnnunciationSnoozesLocked(nowUptime);
+        keepTicker = mAlarmAudio.hasAnyTrackedAlarm() || hasAnyActiveSnoozeLocked();
     }
     executeAudioAction(action, keepTicker);
+    if (snoozeExpired)
+    {
+        publishTherapySnapshot();
+    }
 }
 
 void PumpService::evaluateReservoirBoundsLocked(bool &hitEmpty, bool &lowChanged, bool &lowNow, bool &storageError)

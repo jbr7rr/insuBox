@@ -277,7 +277,7 @@ TEST_F(InsuBoxHmiDeviceTest, menu_Should_ShowRecoveryImmediately_When_ClockJumpA
 
     // Act 1 — latch a clock jump and raise DATE_TIME_ISSUE while Menu is already open
     mState.pump.clockJumpLatched = true;
-    mState.updateAnnunciation(AnnunciationType::DATE_TIME_ISSUE, false);
+    mState.pump.annunciations.updateAnnunciation(AnnunciationType::DATE_TIME_ISSUE, false);
     update();
 
     // Assert 1 — Check Clock overlay is on top and directs to Menu > Alerts
