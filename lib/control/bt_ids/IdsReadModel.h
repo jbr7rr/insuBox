@@ -7,7 +7,6 @@
 #include <cstdint>
 #include <ctime>
 #include <optional>
-#include <pump/ActiveAnnunciations.h>
 #include <pump/PumpServiceMessages.h>
 
 /**
@@ -62,53 +61,12 @@ public:
     static constexpr uint8_t ANNUNCIATION = BIT(2);
 
     /**
-     * @brief Take over the therapy state, including anything that blocks delivery.
+     * @brief Take over the therapy state, including annunciations and anything that blocks delivery.
      *
      * @param snapshot Therapy snapshot.
      * @return Mask of the characteristics that changed.
      */
     uint8_t onTherapySnapshot(const PumpTherapySnapshot &snapshot);
-
-    /**
-     * @brief Record or clear an annunciation.
-     *
-     * @param type Annunciation type.
-     * @param cancel True when its cause is gone.
-     * @return Mask of the characteristics that changed.
-     */
-    uint8_t onAnnunciation(AnnunciationType type, bool cancel);
-
-    /**
-     * @brief Mark an annunciation as acknowledged, on the pump or by a phone.
-     *
-     * @param type Annunciation type.
-     * @return Mask of the characteristics that changed.
-     */
-    uint8_t onAcknowledge(AnnunciationType type);
-
-    /**
-     * @brief Mark an annunciation as snoozed for `annunciation_policy::SNOOZE_SEC`.
-     *
-     * @param type Annunciation type. Ignored if it is not active or already acknowledged.
-     * @param uptimeSec Uptime in seconds.
-     * @return Mask of the characteristics that changed.
-     */
-    uint8_t onSnooze(AnnunciationType type, int64_t uptimeSec);
-
-    /**
-     * @brief Make annunciations pending again whose snooze time is over.
-     *
-     * @param uptimeSec Uptime in seconds.
-     * @return Mask of the characteristics that changed.
-     */
-    uint8_t endSnoozes(int64_t uptimeSec);
-
-    /**
-     * @brief Get when `endSnoozes()` has to run next.
-     *
-     * @return Uptime in seconds, or `std::nullopt` if nothing is snoozed.
-     */
-    std::optional<int64_t> nextSnoozeEnd() const;
 
     /**
      * @brief Find an annunciation that is not acknowledged yet.
@@ -156,7 +114,7 @@ public:
      */
     const PumpTherapySnapshot &pump() const
     {
-        return mAnnunciations.pump;
+        return mPump;
     }
 
     /**
@@ -220,14 +178,7 @@ private:
     IdsPacket activeBasalRate(time_t now) const;
     IdsPacket totalDailyInsulin() const;
     IdsPacket deliveredInsulin() const;
-    bool isSnoozed(uint8_t index) const;
     template <typename Update> uint8_t apply(Update update);
-
-    struct Snooze
-    {
-        uint16_t sequence{0U}; ///< Annunciation it belongs to.
-        int64_t untilSec{0};   ///< Uptime; 0 for a free entry.
-    };
 
     struct PhoneBolus
     {
@@ -236,9 +187,9 @@ private:
         bool isUnaccounted{false};
     };
 
-    ActiveAnnunciations mAnnunciations{};
+    bool mHasPumpState{false};
+    PumpTherapySnapshot mPump{};
     PhoneBolus mPhoneBolus{};
-    std::array<Snooze, ActiveAnnunciations::MAX_ACTIVE_ANNUNCIATIONS> mSnoozes{};
     uint16_t mStatusChangedFlags{0U};
     uint16_t mProgressBolusId{0U}; ///< Bolus that `mBolusDeliveredUnits` belongs to.
     float mBolusDeliveredUnits{0.0f};

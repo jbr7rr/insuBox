@@ -23,15 +23,6 @@ ControlService::ControlService(EventDispatcher &dispatcher, IInsulinDeliveryDevi
         mInsulinDeliveryDevice.onTherapySnapshot(snapshot);
         bt_cts::update(snapshot.timeZone);
     });
-    ok = mDispatcher.subscribe<PumpAnnunciationStatus>([this](const PumpAnnunciationStatus &status) {
-        mInsulinDeliveryDevice.onIddAnnunciationStatusUpdated(status.annunciation, status.cancel);
-    }) && ok;
-    ok = mDispatcher.subscribe<AlarmAcknowledge>([this](const AlarmAcknowledge &ack) {
-        mInsulinDeliveryDevice.onAlarmAcknowledged(ack.annunciation);
-    }) && ok;
-    ok = mDispatcher.subscribe<AlarmSnooze>([this](const AlarmSnooze &snooze) {
-        mInsulinDeliveryDevice.onAlarmSnoozed(snooze.annunciation);
-    }) && ok;
     ok = mDispatcher.subscribe<RequestAnswer>([this](const RequestAnswer &answer) {
         mInsulinDeliveryDevice.onRequestAnswer(answer);
     }) && ok;

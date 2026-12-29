@@ -6,23 +6,36 @@
 #include <cstdint>
 #include <optional>
 #include <pump/AnnunciationPolicy.h>
-#include <pump/PumpServiceMessages.h>
+#include <pump/SafetyTypes.h>
 
 /**
- * @brief Active annunciations, whether they were acknowledged, and the pump state that ends them.
+ * @brief Pump condition snapshot used to clear condition-based annunciations when recovered.
+ */
+struct AnnunciationReconcileState
+{
+    bool faultLockout{false};
+    uint8_t faultLockoutMask{FaultLockoutFlags::NONE};
+    bool usbConnected{false};
+    bool therapyStopUnsaved{false};
+    bool reservoirAttached{false};
+    bool reservoirLevelKnown{false};
+    float reservoirLevelUnits{0.0f};
+    bool primed{false};
+};
+
+/**
+ * @brief Authoritative list of active annunciations, acknowledgement, and snooze state.
  *
- * @details The pump screen and the Bluetooth interface each keep one, fed by the same events, so both show the
- * same alarms.
+ * @details Owned and maintained by `PumpService` and broadcast inside `PumpTherapySnapshot`
+ * so the pump screen and the Bluetooth interface always present the exact same alarms.
  */
 struct ActiveAnnunciations
 {
     static constexpr size_t MAX_ACTIVE_ANNUNCIATIONS = 8U;
 
-    bool hasPumpState{false};
-    PumpTherapySnapshot pump{};
-
     std::array<AnnunciationType, MAX_ACTIVE_ANNUNCIATIONS> activeAnnunciations{};
     std::array<bool, MAX_ACTIVE_ANNUNCIATIONS> annunciationAcknowledged{};
+    std::array<bool, MAX_ACTIVE_ANNUNCIATIONS> annunciationSnoozed{};
     std::array<uint16_t, MAX_ACTIVE_ANNUNCIATIONS> annunciationSequence{}; ///< Counts up with every new annunciation.
     uint8_t activeAnnunciationCount{0U};
     uint16_t nextAnnunciationSequence{0U};
@@ -65,28 +78,71 @@ struct ActiveAnnunciations
     }
 
     /**
-     * @brief Acknowledge an active annunciation (clearing one-shot notices, silencing persistent faults).
+     * @brief Check whether an active annunciation is currently snoozed.
      *
-     * @param type Annunciation type to acknowledge.
-     * @return True if found and updated, false if not active.
+     * @param type Annunciation type to query.
+     * @return True if active, unacknowledged, and snoozed; false otherwise.
      */
-    bool acknowledgeAnnunciation(AnnunciationType type)
+    bool isAnnunciationSnoozed(AnnunciationType type) const
     {
         for (uint8_t i = 0U; i < activeAnnunciationCount; ++i)
         {
             if (activeAnnunciations[i] == type)
             {
-                const bool clearNonLockoutSystemIssue = (type == AnnunciationType::SYSTEM_ISSUE) && hasPumpState &&
-                                                        !pump.faultLockout && !pump.usbConnected &&
-                                                        !pump.therapyStopUnsaved;
+                return !annunciationAcknowledged[i] && annunciationSnoozed[i];
+            }
+        }
+        return false;
+    }
+
+    /**
+     * @brief Acknowledge an active annunciation (clearing one-shot notices, silencing persistent faults).
+     *
+     * @param type Annunciation type to acknowledge.
+     * @param allowClearSystemIssue True when `SYSTEM_ISSUE` has no ongoing lockout/USB/unsaved-stop cause.
+     * @return True if found and updated, false if not active.
+     */
+    bool acknowledgeAnnunciation(AnnunciationType type, bool allowClearSystemIssue = false)
+    {
+        for (uint8_t i = 0U; i < activeAnnunciationCount; ++i)
+        {
+            if (activeAnnunciations[i] == type)
+            {
+                const bool clearNonLockoutSystemIssue =
+                    (type == AnnunciationType::SYSTEM_ISSUE) && allowClearSystemIssue;
                 if (annunciation_policy::clearsOnAcknowledge(type) || clearNonLockoutSystemIssue)
                 {
-                    updateAnnunciation(type, true);
+                    (void)updateAnnunciation(type, true);
                 }
                 else
                 {
                     annunciationAcknowledged[i] = true;
+                    annunciationSnoozed[i] = false;
                 }
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * @brief Mark or clear snooze state for an unacknowledged active annunciation.
+     *
+     * @param type Annunciation type to update.
+     * @param snoozed True to snooze, false to un-snooze.
+     * @return True if the snoozed flag changed, false otherwise.
+     */
+    bool setAnnunciationSnoozed(AnnunciationType type, bool snoozed)
+    {
+        for (uint8_t i = 0U; i < activeAnnunciationCount; ++i)
+        {
+            if (activeAnnunciations[i] == type)
+            {
+                if (annunciationAcknowledged[i] || annunciationSnoozed[i] == snoozed)
+                {
+                    return false;
+                }
+                annunciationSnoozed[i] = snoozed;
                 return true;
             }
         }
@@ -114,14 +170,15 @@ struct ActiveAnnunciations
     /**
      * @brief Find the most serious annunciation that is not acknowledged yet.
      *
+     * @param excludeSnoozed When true, skip annunciations that are currently snoozed.
      * @return Index into `activeAnnunciations`, or `std::nullopt` if there is none.
      */
-    std::optional<uint8_t> highestUnacknowledgedIndex() const
+    std::optional<uint8_t> highestUnacknowledgedIndex(bool excludeSnoozed = false) const
     {
         std::optional<uint8_t> best{};
         for (uint8_t i = 0U; i < activeAnnunciationCount; ++i)
         {
-            if (!annunciationAcknowledged[i] &&
+            if (!annunciationAcknowledged[i] && (!excludeSnoozed || !annunciationSnoozed[i]) &&
                 (!best.has_value() || annunciation_policy::priority(activeAnnunciations[i]) >
                                           annunciation_policy::priority(activeAnnunciations[*best])))
             {
@@ -134,35 +191,33 @@ struct ActiveAnnunciations
     /**
      * @brief Clear condition-based annunciations whose underlying pump state has recovered.
      *
-     * @details Retains `SYSTEM_ISSUE` while `pump.faultLockout` is true, and never clears
+     * @details Retains `SYSTEM_ISSUE` while `state.faultLockout` is true, and never clears
      * hardware/sensor faults without a matching recovery condition (e.g. `OCCLUSION_DETECTED`).
+     *
+     * @param state Current pump state used for recovery checks.
      */
-    void reconcilePumpState()
+    void reconcilePumpState(const AnnunciationReconcileState &state)
     {
-        if (!hasPumpState)
-        {
-            return;
-        }
-        const bool storageFault = (pump.faultLockoutMask & FaultLockoutFlags::STORAGE) != 0U ||
-                                  (pump.faultLockout && pump.faultLockoutMask == FaultLockoutFlags::NONE);
-        if (!storageFault && !pump.usbConnected && !pump.therapyStopUnsaved &&
+        const bool storageFault = (state.faultLockoutMask & FaultLockoutFlags::STORAGE) != 0U ||
+                                  (state.faultLockout && state.faultLockoutMask == FaultLockoutFlags::NONE);
+        if (!storageFault && !state.usbConnected && !state.therapyStopUnsaved &&
             (systemIssueFromUsb || isAnnunciationAcknowledged(AnnunciationType::SYSTEM_ISSUE)))
         {
-            updateAnnunciation(AnnunciationType::SYSTEM_ISSUE, true);
+            (void)updateAnnunciation(AnnunciationType::SYSTEM_ISSUE, true);
         }
-        if (pump.reservoirAttached)
+        if (state.reservoirAttached)
         {
-            updateAnnunciation(AnnunciationType::RESERVOIR_ISSUE, true);
+            (void)updateAnnunciation(AnnunciationType::RESERVOIR_ISSUE, true);
         }
-        const bool emptyLatched = (pump.faultLockoutMask & FaultLockoutFlags::RESERVOIR_EMPTY) != 0U;
-        if (!emptyLatched && pump.reservoirLevelKnown && pump.reservoirLevelUnits > 0.0f)
+        const bool emptyLatched = (state.faultLockoutMask & FaultLockoutFlags::RESERVOIR_EMPTY) != 0U;
+        if (!emptyLatched && state.reservoirLevelKnown && state.reservoirLevelUnits > 0.0f)
         {
-            updateAnnunciation(AnnunciationType::RESERVOIR_EMPTY, true);
+            (void)updateAnnunciation(AnnunciationType::RESERVOIR_EMPTY, true);
         }
-        if (pump.primed)
+        if (state.primed)
         {
-            updateAnnunciation(AnnunciationType::PRIMING_ISSUE, true);
-            updateAnnunciation(AnnunciationType::INFUSION_SET_INCOMPLETE, true);
+            (void)updateAnnunciation(AnnunciationType::PRIMING_ISSUE, true);
+            (void)updateAnnunciation(AnnunciationType::INFUSION_SET_INCOMPLETE, true);
         }
     }
 
@@ -173,8 +228,10 @@ struct ActiveAnnunciations
      *
      * @param type Annunciation type.
      * @param cancel True to remove the annunciation, false to add it if not already present.
+     * @param usbOnlySystemIssue True when raising a `SYSTEM_ISSUE` caused only by USB connection without fault lockout.
+     * @return True if the list was modified, false otherwise.
      */
-    void updateAnnunciation(AnnunciationType type, bool cancel)
+    bool updateAnnunciation(AnnunciationType type, bool cancel, bool usbOnlySystemIssue = false)
     {
         if (cancel)
         {
@@ -187,25 +244,27 @@ struct ActiveAnnunciations
                 if (activeAnnunciations[i] == type)
                 {
                     removeAt(i);
-                    return;
+                    return true;
                 }
             }
-            return;
+            return false;
         }
 
         if (hasAnnunciation(type) || !makeRoomFor(type))
         {
-            return;
+            return false;
         }
         activeAnnunciations[activeAnnunciationCount] = type;
         annunciationAcknowledged[activeAnnunciationCount] = false;
+        annunciationSnoozed[activeAnnunciationCount] = false;
         annunciationSequence[activeAnnunciationCount] = nextAnnunciationSequence;
         ++nextAnnunciationSequence;
         ++activeAnnunciationCount;
         if (type == AnnunciationType::SYSTEM_ISSUE)
         {
-            systemIssueFromUsb = hasPumpState && pump.usbConnected && !pump.faultLockout;
+            systemIssueFromUsb = usbOnlySystemIssue;
         }
+        return true;
     }
 
 private:
@@ -219,11 +278,13 @@ private:
         {
             activeAnnunciations[i] = activeAnnunciations[i + 1U];
             annunciationAcknowledged[i] = annunciationAcknowledged[i + 1U];
+            annunciationSnoozed[i] = annunciationSnoozed[i + 1U];
             annunciationSequence[i] = annunciationSequence[i + 1U];
         }
         --activeAnnunciationCount;
         activeAnnunciations[activeAnnunciationCount] = AnnunciationType::SYSTEM_ISSUE;
         annunciationAcknowledged[activeAnnunciationCount] = false;
+        annunciationSnoozed[activeAnnunciationCount] = false;
         annunciationSequence[activeAnnunciationCount] = 0U;
     }
 

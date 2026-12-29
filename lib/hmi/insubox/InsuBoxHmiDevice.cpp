@@ -645,7 +645,7 @@ lv_obj_t *InsuBoxHmiDevice::addMenuItem(lv_obj_t *list, const char *text, lv_eve
 
 bool InsuBoxHmiDevice::hasMenuAlerts() const
 {
-    return (mState.activeAnnunciationCount > 0U) ||
+    return (mState.pump.annunciations.activeAnnunciationCount > 0U) ||
            (mState.hasPumpState &&
             (mState.pump.clockJumpLatched || mState.pump.faultLockout || !mState.pump.timeZone.isValid()));
 }
@@ -1312,12 +1312,13 @@ void InsuBoxHmiDevice::showAlarmsRecoveryMenu()
         }
     }
 
-    for (uint8_t i = 0U; i < mState.activeAnnunciationCount; ++i)
+    for (uint8_t i = 0U; i < mState.pump.annunciations.activeAnnunciationCount; ++i)
     {
-        mMenuAlarmTypes[i] = mState.activeAnnunciations[i];
+        mMenuAlarmTypes[i] = mState.pump.annunciations.activeAnnunciations[i];
         const AlarmMetadata meta = hmi_policy::getAlarmMetadata(mMenuAlarmTypes[i]);
         char labelBuf[40];
-        snprintf(labelBuf, sizeof(labelBuf), "%s%s", meta.title, mState.annunciationAcknowledged[i] ? " (ack)" : "");
+        snprintf(labelBuf, sizeof(labelBuf), "%s%s", meta.title,
+                 mState.pump.annunciations.annunciationAcknowledged[i] ? " (ack)" : "");
 
         lv_obj_t *item = addMenuItem(list, labelBuf, [](lv_event_t *e) {
             auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
@@ -1327,10 +1328,10 @@ void InsuBoxHmiDevice::showAlarmsRecoveryMenu()
                 return;
             }
             const auto idx = reinterpret_cast<uintptr_t>(lv_obj_get_user_data(btn));
-            if (idx < HmiState::MAX_ACTIVE_ANNUNCIATIONS)
+            if (idx < ActiveAnnunciations::MAX_ACTIVE_ANNUNCIATIONS)
             {
                 const AnnunciationType alarmType = device->mMenuAlarmTypes[idx];
-                (void)device->mState.acknowledgeAnnunciation(alarmType);
+                (void)device->mState.pump.annunciations.acknowledgeAnnunciation(alarmType);
                 device->mHmiCallback.acknowledgeAlarm(alarmType);
             }
             device->showAlarmsRecoveryMenu();

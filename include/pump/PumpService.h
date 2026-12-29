@@ -277,6 +277,11 @@ private:
     void handlePumpFault(const PumpFaultEvent &faultEvent);
     void handlePendingHardwareFaults();
     void handleAnnunciationAudio(const PumpAnnunciationStatus &status);
+    void reconcileAnnunciationsLocked();
+    void clearSnoozeForLocked(AnnunciationType type);
+    bool snoozeAnnunciationLocked(AnnunciationType type, int64_t nowUptimeSec);
+    bool expireAnnunciationSnoozesLocked(int64_t nowUptimeSec);
+    bool hasAnyActiveSnoozeLocked() const;
     void syncPendingSafetyStateLocked();
     bool hasAnySystemIssueCauseLocked() const;
     void emitAnnunciation(AnnunciationType type, bool cancel);
@@ -304,6 +309,13 @@ private:
     SafetySupervisor mSafetySupervisor;
     BasalScheduler mBasalScheduler;
     AlarmAudioManager mAlarmAudio;
+    ActiveAnnunciations mActiveAnnunciations{};
+    struct AnnunciationSnooze
+    {
+        uint16_t sequence{0U};
+        int64_t untilSec{0};
+    };
+    std::array<AnnunciationSnooze, ActiveAnnunciations::MAX_ACTIVE_ANNUNCIATIONS> mAnnunciationSnoozes{};
     TimeZoneManager mTimeZones;
     CommandWorkContainer mCommandWork{};
     CommandWorkContainer mUsbWork{};

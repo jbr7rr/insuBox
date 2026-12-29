@@ -125,9 +125,7 @@ class TestDevice : public InsulinDeliveryDevice
 {
 public:
     using InsulinDeliveryDevice::init;
-    using InsulinDeliveryDevice::onAlarmSnoozed;
     using InsulinDeliveryDevice::onHistoryPage;
-    using InsulinDeliveryDevice::onIddAnnunciationStatusUpdated;
     using InsulinDeliveryDevice::onPhoneDisconnected;
     using InsulinDeliveryDevice::onRequestAnswer;
     using InsulinDeliveryDevice::onTherapySnapshot;
@@ -166,7 +164,7 @@ protected:
         }
         k_msleep(150);
         confirmAll();
-        mDevice.onIddAnnunciationStatusUpdated(AnnunciationType::BATTERY_LOW, true);
+        mDevice.onTherapySnapshot(PumpTherapySnapshot{});
         runWork();
         confirmAll();
         runWork();
@@ -260,7 +258,9 @@ TEST_F(InsulinDeliveryDeviceTest, values_Should_RetryTenTimesPerSecond_When_NoBu
 {
     // act: the alarm and its changed flag
     sIndicateError = -ENOMEM;
-    mDevice.onIddAnnunciationStatusUpdated(AnnunciationType::BATTERY_LOW, false);
+    PumpTherapySnapshot snap{};
+    snap.annunciations.updateAnnunciation(AnnunciationType::BATTERY_LOW, false);
+    mDevice.onTherapySnapshot(snap);
     k_msleep(550);
 
     // assert
@@ -277,14 +277,16 @@ TEST_F(InsulinDeliveryDeviceTest, saving_Should_NotFollowTheFastRetry_When_Stora
     gSettings.saveError = -EIO;
     sIndicateError = -ENOMEM;
     const int savesBefore = gSettings.saves;
+    PumpTherapySnapshot snap{};
 
     // Act
     for (uint16_t i = 0U; i < AnnunciationIds::BLOCK; ++i)
     {
-        mDevice.onIddAnnunciationStatusUpdated(AnnunciationType::BATTERY_LOW, false);
-        mDevice.onIddAnnunciationStatusUpdated(AnnunciationType::BATTERY_LOW, true);
+        snap.annunciations.updateAnnunciation(AnnunciationType::BATTERY_LOW, false);
+        snap.annunciations.updateAnnunciation(AnnunciationType::BATTERY_LOW, true);
     }
-    mDevice.onIddAnnunciationStatusUpdated(AnnunciationType::BATTERY_LOW, false);
+    snap.annunciations.updateAnnunciation(AnnunciationType::BATTERY_LOW, false);
+    mDevice.onTherapySnapshot(snap);
     k_msleep(1000);
     const int savesInFirstSecond = gSettings.saves - savesBefore;
     k_msleep(10000);
@@ -299,7 +301,9 @@ TEST_F(InsulinDeliveryDeviceTest, alarm_Should_ReachPhone_When_StorageFails)
 {
     gSettings.saveError = -EIO;
     mDevice.init(mDispatcher);
-    mDevice.onIddAnnunciationStatusUpdated(AnnunciationType::BATTERY_LOW, false);
+    PumpTherapySnapshot snap{};
+    snap.annunciations.updateAnnunciation(AnnunciationType::BATTERY_LOW, false);
+    mDevice.onTherapySnapshot(snap);
     runWork();
     ASSERT_EQ(sSent.size(), 2U);
     EXPECT_EQ(sSent[0].data[0], 0x01);
@@ -424,7 +428,9 @@ TEST_F(InsulinDeliveryDeviceTest, badWrites_Should_BeRefusedAtOnce)
 TEST_F(InsulinDeliveryDeviceTest, snoozedAlarm_Should_BeSentAgain_When_TheTimeIsOver)
 {
     // Arrange
-    mDevice.onIddAnnunciationStatusUpdated(AnnunciationType::MAX_DELIVERY, false);
+    PumpTherapySnapshot snap{};
+    snap.annunciations.updateAnnunciation(AnnunciationType::MAX_DELIVERY, false);
+    mDevice.onTherapySnapshot(snap);
     runWork();
     confirmAll();
     runWork();
@@ -441,13 +447,15 @@ TEST_F(InsulinDeliveryDeviceTest, snoozedAlarm_Should_BeSentAgain_When_TheTimeIs
     };
 
     // Act
-    mDevice.onAlarmSnoozed(AnnunciationType::MAX_DELIVERY);
+    (void)snap.annunciations.setAnnunciationSnoozed(AnnunciationType::MAX_DELIVERY, true);
+    mDevice.onTherapySnapshot(snap);
     runWork();
     const uint8_t snoozed = lastStatus();
     confirmAll();
     runWork();
     confirmAll();
-    k_sleep(K_SECONDS(121));
+    (void)snap.annunciations.setAnnunciationSnoozed(AnnunciationType::MAX_DELIVERY, false);
+    mDevice.onTherapySnapshot(snap);
     runWork();
 
     // Assert

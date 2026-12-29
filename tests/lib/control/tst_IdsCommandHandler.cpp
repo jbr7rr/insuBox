@@ -426,7 +426,7 @@ TEST_F(IdsCommandHandlerTest, alarms_Should_BeSnoozedAndConfirmedById)
 {
     // Arrange
     mModel.setFirstAnnunciationId(0x1234);
-    (void)mModel.onAnnunciation(AnnunciationType::OCCLUSION_DETECTED, false);
+    mPump.annunciations.updateAnnunciation(AnnunciationType::OCCLUSION_DETECTED, false);
 
     // Act and assert
     const auto snooze = send({0x69, 0x0F, 0x34, 0x12});
@@ -444,7 +444,7 @@ TEST_F(IdsCommandHandlerTest, alarms_Should_BeSnoozedAndConfirmedById)
         expectRefused({opCode, 0x0F, 0x35, 0x12}, NOT_APPLICABLE); // Never given out
         expectRefused({opCode, 0x0F, 0x34}, INVALID);
     }
-    (void)mModel.onAcknowledge(AnnunciationType::OCCLUSION_DETECTED);
+    (void)mPump.annunciations.acknowledgeAnnunciation(AnnunciationType::OCCLUSION_DETECTED);
     expectRefused({0x69, 0x0F, 0x34, 0x12}, NOT_APPLICABLE); // Confirmed already
     expectRefused({0x99, 0x0F, 0x34, 0x12}, NOT_APPLICABLE);
 }

@@ -66,8 +66,10 @@ struct CanceledBolusSummary
 /**
  * @brief Coherent, thread-safe HMI view-model snapshot pushed from `HmiService` to `IHmiDevice`.
  */
-struct HmiState : ActiveAnnunciations
+struct HmiState
 {
+    bool hasPumpState{false};
+    PumpTherapySnapshot pump{};
     bool hasTherapySnapshot{false};
 
     bool hasBatteryState{false};
@@ -98,18 +100,50 @@ struct HmiState : ActiveAnnunciations
     AidDisplayState aid{};
 
     /**
+     * @brief Check whether a given annunciation is currently active.
+     *
+     * @param type Annunciation type to search for.
+     * @return True if active, false otherwise.
+     */
+    bool hasAnnunciation(AnnunciationType type) const
+    {
+        return pump.annunciations.hasAnnunciation(type);
+    }
+
+    /**
+     * @brief Check whether an active annunciation has been acknowledged.
+     *
+     * @param type Annunciation type to query.
+     * @return True if active and acknowledged, false otherwise.
+     */
+    bool isAnnunciationAcknowledged(AnnunciationType type) const
+    {
+        return pump.annunciations.isAnnunciationAcknowledged(type);
+    }
+
+    /**
+     * @brief Count how many active annunciations are not yet acknowledged.
+     *
+     * @return Number of unacknowledged active annunciations.
+     */
+    uint8_t unacknowledgedAlarmCount() const
+    {
+        return pump.annunciations.unacknowledgedAlarmCount();
+    }
+
+    /**
      * @brief Return metadata for the highest-priority unacknowledged active annunciation.
      *
      * @return Highest-priority unacknowledged alarm metadata, or `std::nullopt` if none.
      */
     std::optional<AlarmMetadata> highestUnacknowledgedAlarm() const
     {
-        const auto index = highestUnacknowledgedIndex();
+        const auto index = pump.annunciations.highestUnacknowledgedIndex();
         if (!index.has_value())
         {
             return std::nullopt;
         }
-        return hmi_policy::getAlarmMetadata(activeAnnunciations[*index]);
+        return hmi_policy::getAlarmMetadata(pump.annunciations.activeAnnunciations[*index]);
     }
 
     /**
@@ -120,9 +154,9 @@ struct HmiState : ActiveAnnunciations
     std::optional<AlarmMetadata> highestActiveAlarm() const
     {
         std::optional<AlarmMetadata> best{};
-        for (uint8_t i = 0U; i < activeAnnunciationCount; ++i)
+        for (uint8_t i = 0U; i < pump.annunciations.activeAnnunciationCount; ++i)
         {
-            const AlarmMetadata meta = hmi_policy::getAlarmMetadata(activeAnnunciations[i]);
+            const AlarmMetadata meta = hmi_policy::getAlarmMetadata(pump.annunciations.activeAnnunciations[i]);
             if (!best.has_value() || meta.priority > best->priority)
             {
                 best = meta;

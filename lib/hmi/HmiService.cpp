@@ -205,7 +205,6 @@ void HmiService::subscribeEvents()
             mState.hasPumpState = true;
             mState.hasTherapySnapshot = true;
             mState.pump = snapshot;
-            mState.reconcilePumpState();
         }
         if (phoneActed)
         {
@@ -219,23 +218,6 @@ void HmiService::subscribeEvents()
             utils::lock_guard lock(mStateMutex);
             mState.hasBatteryState = true;
             mState.battery = status;
-        }
-        k_work_submit_to_queue(&mWorkQueue, &mStateUpdateTask.work);
-    }) && ok;
-
-    ok = mDispatcher.subscribe<PumpAnnunciationStatus>([this](const PumpAnnunciationStatus &status) {
-        {
-            utils::lock_guard lock(mStateMutex);
-            mState.updateAnnunciation(status.annunciation, status.cancel);
-        }
-        k_work_submit_to_queue(&mWorkQueue, &mStateUpdateTask.work);
-    }) && ok;
-
-    // From this screen or from the phone: either way the popup closes.
-    ok = mDispatcher.subscribe<AlarmAcknowledge>([this](const AlarmAcknowledge &ack) {
-        {
-            utils::lock_guard lock(mStateMutex);
-            (void)mState.acknowledgeAnnunciation(ack.annunciation);
         }
         k_work_submit_to_queue(&mWorkQueue, &mStateUpdateTask.work);
     }) && ok;
