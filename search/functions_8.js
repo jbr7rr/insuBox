@@ -60,7 +60,7 @@ var searchData=
   ['highestactivealarm_57',['highestActiveAlarm',['../structHmiState.html#ac1d1d464974a8d82bce06c3f1118c35a',1,'HmiState']]],
   ['highestunacknowledgedalarm_58',['highestUnacknowledgedAlarm',['../structHmiState.html#aea96da67b1a996b647c946f185281cf2',1,'HmiState']]],
   ['highestunacknowledgedindex_59',['highestUnacknowledgedIndex',['../structActiveAnnunciations.html#a124bbfb42d29c9577bdcb52998d918a1',1,'ActiveAnnunciations']]],
-  ['hmiservice_60',['HmiService',['../classHmiService.html#a41b09bd49184bcf39ee65e95c7641d11',1,'HmiService::HmiService(EventDispatcher &amp;dispatcher)'],['../classHmiService.html#a1778b16fa43871cf3cabb0abc79d018d',1,'HmiService::HmiService(EventDispatcher &amp;dispatcher, IHmiDevice &amp;hmiDevice)']]],
+  ['hmiservice_60',['HmiService',['../classHmiService.html#a41b09bd49184bcf39ee65e95c7641d11',1,'HmiService::HmiService(EventDispatcher &amp;dispatcher)'],['../classHmiService.html#a1778b16fa43871cf3cabb0abc79d018d',1,'HmiService::HmiService(EventDispatcher &amp;dispatcher, IHmiDevice &amp;hmiDevice)'],['../classHmiService.html#a6416bed7c6076c5476bd1682e6c13731',1,'HmiService::HmiService(EventDispatcher &amp;dispatcher, IHmiDevice &amp;hmiDevice, bool essentialQueue)']]],
   ['hmiservicetest_61',['HmiServiceTest',['../classHmiServiceTest.html#ac00f2657039a609983f1f7d8bec2b2f4',1,'HmiServiceTest']]],
   ['holdbutton_62',['holdButton',['../classhmi__ui_1_1HoldConfirmScreen.html#ab6d825d6f20b8ef12589886f787487d1',1,'hmi_ui::HoldConfirmScreen']]],
   ['hourroller_63',['hourRoller',['../classhmi__ui_1_1BasalEditorScreen.html#a65a5ebf8ece225cd8ce23bf0de860147',1,'hmi_ui::BasalEditorScreen']]]

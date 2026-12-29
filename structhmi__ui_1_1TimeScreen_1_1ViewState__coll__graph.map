@@ -1,0 +1,7 @@
+<map id="hmi_ui::TimeScreen::ViewState" name="hmi_ui::TimeScreen::ViewState">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,207,156,251"/>
+<area shape="rect" id="Node000002" href="$structTimeZoneSetting.html" title="The time zone of the pump." alt="" coords="14,106,147,134"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="83,148,83,207,78,205,78,151"/>
+<area shape="rect" id="Node000003" href="$structPhoneTimeZone.html" title="Offsets reported by the phone: standard time and the daylight saving time that applies right now." alt="" coords="17,5,144,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="81,46,83,106,78,105,80,51"/>
+</map>

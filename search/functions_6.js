@@ -33,13 +33,14 @@ var searchData=
   ['forgetwidgets_30',['forgetWidgets',['../classhmi__ui_1_1TimeScreen.html#a3c406c5c21b6a5582c4388b30ecd4efb',1,'hmi_ui::TimeScreen']]],
   ['formatcountdown_31',['formatCountdown',['../namespacehmi__ui.html#a53893f5e19cdfc8fee60f3f1c3cd58c3',1,'hmi_ui']]],
   ['formatduration_32',['formatDuration',['../classhmi__ui_1_1TbrScreen.html#a010e20fbd201dbfc86ce0a443fa38ef0',1,'hmi_ui::TbrScreen']]],
-  ['formatpasskey_33',['formatPasskey',['../namespacehmi__ui.html#ad673397acbd0df235a4cc03838482313',1,'hmi_ui']]],
-  ['formatremainingminutes_34',['formatRemainingMinutes',['../classhmi__ui_1_1MainScreen.html#ac3f4ea2fe708c492e2e4a46f10d3ac07',1,'hmi_ui::MainScreen']]],
-  ['formattime_35',['formatTime',['../classhmi__ui_1_1MainScreen.html#a86bc894e89eac3b155ec17999f86f53d',1,'hmi_ui::MainScreen']]],
-  ['formattimezone_36',['formatTimeZone',['../namespacehmi__ui.html#abab6ef58bc8085c52356f69d6369b0a4',1,'hmi_ui']]],
-  ['formatutcoffset_37',['formatUtcOffset',['../namespacehmi__ui.html#a7810842d990d8dc24813e052326434fa',1,'hmi_ui']]],
-  ['from_38',['from',['../classHistoryExportTest.html#a8f0e3ff7e9244ff7e8e0d34b20ac2f99',1,'HistoryExportTest']]],
-  ['fromthreesensors_39',['fromThreeSensors',['../structPosSensorReading.html#a643e7a0b040e875ee9e6aaa466749cfc',1,'PosSensorReading']]],
-  ['fromtwosensors_40',['fromTwoSensors',['../structPosSensorReading.html#a5fd98f4acc92f3ef96d724f6ea32e43f',1,'PosSensorReading']]],
-  ['fromutc_41',['fromUtc',['../namespacelocal__time.html#ac1dc03d0bde3113c6a49fb5e56bcb810',1,'local_time']]]
+  ['formatdurationminutes_33',['formatDurationMinutes',['../namespacehmi__ui.html#ade3950fb0e9318a3cc695451d3f38afa',1,'hmi_ui']]],
+  ['formatpasskey_34',['formatPasskey',['../namespacehmi__ui.html#ad673397acbd0df235a4cc03838482313',1,'hmi_ui']]],
+  ['formatremainingminutes_35',['formatRemainingMinutes',['../classhmi__ui_1_1MainScreen.html#ac3f4ea2fe708c492e2e4a46f10d3ac07',1,'hmi_ui::MainScreen']]],
+  ['formattime_36',['formatTime',['../classhmi__ui_1_1MainScreen.html#a86bc894e89eac3b155ec17999f86f53d',1,'hmi_ui::MainScreen']]],
+  ['formattimezone_37',['formatTimeZone',['../namespacehmi__ui.html#abab6ef58bc8085c52356f69d6369b0a4',1,'hmi_ui']]],
+  ['formatutcoffset_38',['formatUtcOffset',['../namespacehmi__ui.html#a7810842d990d8dc24813e052326434fa',1,'hmi_ui']]],
+  ['from_39',['from',['../classHistoryExportTest.html#a8f0e3ff7e9244ff7e8e0d34b20ac2f99',1,'HistoryExportTest']]],
+  ['fromthreesensors_40',['fromThreeSensors',['../structPosSensorReading.html#a643e7a0b040e875ee9e6aaa466749cfc',1,'PosSensorReading']]],
+  ['fromtwosensors_41',['fromTwoSensors',['../structPosSensorReading.html#a5fd98f4acc92f3ef96d724f6ea32e43f',1,'PosSensorReading']]],
+  ['fromutc_42',['fromUtc',['../namespacelocal__time.html#ac1dc03d0bde3113c6a49fb5e56bcb810',1,'local_time']]]
 ];

@@ -1,7 +1,9 @@
 <map id="HmiState::hasAnnunciation" name="HmiState::hasAnnunciation">
-<area shape="rect" id="Node000001" title="Check whether a given annunciation is currently active." alt="" coords="122,32,320,60"/>
+<area shape="rect" id="Node000001" title="Check whether a given annunciation is currently active." alt="" coords="122,57,320,85"/>
 <area shape="rect" id="Node000002" href="$tst__HmiService_8cpp.html#a5fdfc997f3cc2858c042f40f6e076951" title=" " alt="" coords="5,5,74,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="105,30,74,27,74,21,110,28"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="153,54,74,31,74,26,157,51"/>
 <area shape="rect" id="Node000003" href="$tst__HmiService_8cpp.html#a4dd58f5e876d0e04c692f7a59df8a89a" title=" " alt="" coords="5,57,74,85"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="104,63,74,69,74,64,109,61"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="104,73,75,74,73,69,109,70"/>
+<area shape="rect" id="Node000004" href="$tst__HmiService_8cpp.html#ac47de9d4217d48c8aa105100524efd65" title=" " alt="" coords="5,109,74,137"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="156,92,75,116,73,111,155,87"/>
 </map>

@@ -1,38 +1,14 @@
 <map id="hmi_ui::TimeScreen" name="hmi_ui::TimeScreen">
-<area shape="rect" id="Node000001" title="Pages to set the local time and the time zone (284 x 76 px)." alt="" coords="1236,480,1386,507"/>
-<area shape="rect" id="Node000002" href="$structHmiState.html" title="Coherent, thread&#45;safe HMI view&#45;model snapshot pushed from HmiService to IHmiDevice." alt="" coords="956,288,1038,315"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1035,321,1289,479,1284,479,1034,326"/>
-<area shape="rect" id="Node000003" href="$structPumpTherapySnapshot.html" title=" " alt="" coords="538,177,710,205"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="725,195,796,205,867,224,929,254,979,287,974,287,927,258,865,229,795,211,726,200"/>
-<area shape="rect" id="Node000004" href="$structActiveBolus.html" title="The bolus that is running." alt="" coords="261,77,359,105"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="374,90,443,102,478,113,512,129,524,143,536,157,572,176,566,177,532,161,520,146,508,133,476,118,442,107,375,96"/>
-<area shape="rect" id="Node000005" href="$structTempBasalRate.html" title=" " alt="" coords="249,133,371,161"/>
-<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="386,155,541,178,536,180,387,160"/>
-<area shape="rect" id="Node000006" href="$structBasalProfile.html" title=" " alt="" coords="261,189,359,217"/>
-<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="374,201,510,198,540,198,535,200,510,204,375,206"/>
-<area shape="rect" id="Node000007" href="$structSafetyLimits.html" title=" " alt="" coords="258,245,362,273"/>
-<area shape="poly" id="edge6_Node000003_Node000007" title=" " alt="" coords="376,255,442,248,509,232,533,218,575,204,570,206,535,223,511,237,443,253,378,260"/>
-<area shape="rect" id="Node000008" href="$structTimeZoneSetting.html" title="The time zone of the pump." alt="" coords="243,412,376,439"/>
-<area shape="poly" id="edge18_Node000001_Node000008" title=" " alt="" coords="392,428,1236,486,1234,491,392,434"/>
-<area shape="poly" id="edge7_Node000003_Node000008" title=" " alt="" coords="391,422,423,417,454,408,483,393,508,373,520,354,524,336,520,298,515,259,520,239,532,218,551,207,555,204,536,222,524,241,521,259,525,298,530,336,525,356,512,376,486,398,456,413,424,422,392,427"/>
-<area shape="rect" id="Node000009" href="$structPhoneTimeZone.html" title="Offsets reported by the phone: standard time and the daylight saving time that applies right now." alt="" coords="5,412,133,439"/>
-<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="147,423,245,424,240,427,149,428"/>
-<area shape="rect" id="Node000010" href="$structInsulinTotals.html" title="Insulin delivered in a period, split by kind." alt="" coords="259,324,361,351"/>
-<area shape="poly" id="edge9_Node000003_Node000010" title=" " alt="" coords="376,342,410,341,445,336,479,324,508,305,516,296,520,286,520,265,520,242,524,230,532,218,553,207,557,204,536,222,529,232,525,243,526,265,525,287,521,299,512,309,481,329,447,341,411,346,377,347"/>
-<area shape="rect" id="Node000011" href="$structActiveAnnunciations.html" title="Authoritative list of active annunciations, acknowledgement, and snooze state." alt="" coords="233,21,387,49"/>
-<area shape="poly" id="edge10_Node000003_Node000011" title=" " alt="" coords="402,27,460,37,488,49,512,66,521,78,525,89,526,112,525,135,529,146,536,157,562,176,556,177,532,161,524,148,520,136,520,112,520,90,516,80,508,70,485,54,459,43,403,32"/>
-<area shape="rect" id="Node000012" href="$structBatteryStatus.html" title=" " alt="" coords="569,232,679,259"/>
-<area shape="poly" id="edge11_Node000002_Node000012" title=" " alt="" coords="695,250,867,272,958,292,953,293,866,277,695,255"/>
-<area shape="rect" id="Node000013" href="$structBolusProgressUpdate.html" title=" " alt="" coords="544,288,704,315"/>
-<area shape="poly" id="edge12_Node000002_Node000013" title=" " alt="" coords="720,299,958,301,953,302,721,304"/>
-<area shape="rect" id="Node000014" href="$structCanceledBolusSummary.html" title="Summary of the most recently stopped/partially&#45;delivered user bolus." alt="" coords="534,344,714,371"/>
-<area shape="poly" id="edge13_Node000002_Node000014" title=" " alt="" coords="729,347,866,329,958,312,953,313,867,334,730,352"/>
-<area shape="rect" id="Node000015" href="$structSafetyRejectionEvent.html" title=" " alt="" coords="544,400,705,427"/>
-<area shape="poly" id="edge14_Node000002_Node000015" title=" " alt="" coords="720,406,792,395,865,376,927,346,975,317,980,315,930,350,867,381,793,400,721,411"/>
-<area shape="rect" id="Node000016" href="$structAidDisplayState.html" title="Phase 4 CGM/AID display view&#45;model rendered on the main screen when active." alt="" coords="562,120,687,147"/>
-<area shape="poly" id="edge15_Node000002_Node000016" title=" " alt="" coords="701,130,784,140,827,151,868,167,907,194,942,227,989,288,984,286,938,230,904,198,865,172,825,156,783,145,702,135"/>
-<area shape="rect" id="Node000017" href="$structhmi__ui_1_1TimeScreenCallbacks.html" title="Callbacks invoked by TimeScreen user actions." alt="" coords="890,506,1104,534"/>
-<area shape="poly" id="edge16_Node000001_Node000017" title=" " alt="" coords="1119,517,1211,510,1243,508,1248,508,1212,516,1119,522"/>
-<area shape="rect" id="Node000018" href="$structUtcMatches.html" title="UTC times that match a local time." alt="" coords="948,560,1046,587"/>
-<area shape="poly" id="edge17_Node000001_Node000018" title=" " alt="" coords="1062,570,1134,564,1211,547,1253,527,1287,509,1293,507,1256,532,1213,552,1135,569,1062,576"/>
+<area shape="rect" id="Node000001" title="Pages to set the local time and the time zone (284 x 76 px)." alt="" coords="830,110,981,138"/>
+<area shape="rect" id="Node000002" href="$structhmi__ui_1_1TimeScreen_1_1ViewState.html" title=" " alt="" coords="516,71,667,116"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="682,100,833,117,827,117,682,105"/>
+<area shape="rect" id="Node000003" href="$structTimeZoneSetting.html" title="The time zone of the pump." alt="" coords="233,44,366,71"/>
+<area shape="poly" id="edge6_Node000001_Node000003" title=" " alt="" coords="381,40,390,39,508,29,601,29,693,42,807,74,847,90,883,110,877,109,845,94,805,79,692,47,601,34,508,35,390,44,382,45"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="381,65,519,84,514,85,382,70"/>
+<area shape="rect" id="Node000004" href="$structPhoneTimeZone.html" title="Offsets reported by the phone: standard time and the daylight saving time that applies right now." alt="" coords="5,44,133,71"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="148,55,234,56,230,59,149,60"/>
+<area shape="rect" id="Node000005" href="$structhmi__ui_1_1TimeScreenCallbacks.html" title="Callbacks invoked by TimeScreen user actions." alt="" coords="485,140,698,167"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="714,153,806,146,854,139,859,138,807,152,714,158"/>
+<area shape="rect" id="Node000006" href="$structUtcMatches.html" title="UTC times that match a local time." alt="" coords="542,194,641,222"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="656,207,729,201,768,194,805,184,850,162,885,139,890,138,853,166,807,189,769,200,730,206,657,212"/>
 </map>

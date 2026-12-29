@@ -6,6 +6,7 @@ var SettingsWidgets_8cpp =
     [ "hmi_ui::createPageRoot", "namespacehmi__ui.html#a767fa7cf375ec4af08bbb836f67fe22d", null ],
     [ "hmi_ui::createScrollList", "namespacehmi__ui.html#a4b081016182f3abaa79ed30c2a4b823b", null ],
     [ "hmi_ui::createSettingsHeader", "namespacehmi__ui.html#ab329ee03d92b5db90c086a8d0aaa74c6", null ],
+    [ "hmi_ui::resolveMaxBasalRateCentiUph", "namespacehmi__ui.html#a673ff83b21c701c84050103df4baa429", null ],
     [ "hmi_ui::styleCompactSpinbox", "namespacehmi__ui.html#ad1a643ef3d3bdcf39c843ff46918b9c6", null ],
     [ "hmi_ui::styleStandardRoller", "namespacehmi__ui.html#a17383a7f02b7845e6927e28a8bf8bb22", null ],
     [ "hmi_ui::styleStandardSpinbox", "namespacehmi__ui.html#abccf81d6ca94325de8c795d48e0202cf", null ],

@@ -1,11 +1,13 @@
 var classhmi__ui_1_1SettingsScreen =
 [
+    [ "ViewState", "structhmi__ui_1_1SettingsScreen_1_1ViewState.html", "structhmi__ui_1_1SettingsScreen_1_1ViewState" ],
     [ "ViewMode", "classhmi__ui_1_1SettingsScreen.html#ab8e84dbb5e8c56ef586b51fb7e6b816b", [
       [ "MENU", "classhmi__ui_1_1SettingsScreen.html#ab8e84dbb5e8c56ef586b51fb7e6b816ba3ed53fbeb1eab0443561b68ca0c0b5cf", null ],
       [ "USB_DFU_CONFIRM", "classhmi__ui_1_1SettingsScreen.html#ab8e84dbb5e8c56ef586b51fb7e6b816ba737269f82b8a8e84d1105294a99b3a95", null ],
       [ "USB_DFU_STATUS", "classhmi__ui_1_1SettingsScreen.html#ab8e84dbb5e8c56ef586b51fb7e6b816ba8efb7b161cb2058df1fdb02039b1d835", null ],
       [ "DISPLAY_TIMEOUT", "classhmi__ui_1_1SettingsScreen.html#ab8e84dbb5e8c56ef586b51fb7e6b816ba7d95353deddb778b6b9738b505271893", null ]
     ] ],
+    [ "applyState", "classhmi__ui_1_1SettingsScreen.html#a9266c6989bcede0eae7925b7d894b983", null ],
     [ "buildDisplayTimeoutView", "classhmi__ui_1_1SettingsScreen.html#ac0ec1eedcb0adf3921f287db34921afa", null ],
     [ "buildMenuView", "classhmi__ui_1_1SettingsScreen.html#a955a87a9102aec115496a053f9289389", null ],
     [ "buildUsbDfuConfirmView", "classhmi__ui_1_1SettingsScreen.html#a6437103599f1d3c020735407967164d9", null ],
@@ -30,7 +32,7 @@ var classhmi__ui_1_1SettingsScreen =
     [ "mPreserveModalFocus", "classhmi__ui_1_1SettingsScreen.html#a70aeb090fc5a66d91746b262c7d346cd", null ],
     [ "mPrimaryBtn", "classhmi__ui_1_1SettingsScreen.html#ad29065fda211bdb0d6d51ceeaa114511", null ],
     [ "mRoot", "classhmi__ui_1_1SettingsScreen.html#aa20ab8937cd685964520214342df2aeb", null ],
-    [ "mState", "classhmi__ui_1_1SettingsScreen.html#a3c029aae70a2a3b788c29f7d94ee645d", null ],
+    [ "mState", "classhmi__ui_1_1SettingsScreen.html#ad0d88bee290f9f9c8545be98adc07434", null ],
     [ "mTimeoutValueLabel", "classhmi__ui_1_1SettingsScreen.html#ab368e92fd48734bf871a3a6c6b08bd46", null ],
     [ "mViewMode", "classhmi__ui_1_1SettingsScreen.html#aaec01181ee2262ac4f31f06e75024cc4", null ]
 ];

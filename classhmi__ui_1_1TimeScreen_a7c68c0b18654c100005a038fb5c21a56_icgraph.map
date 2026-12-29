@@ -1,0 +1,17 @@
+<map id="hmi_ui::TimeScreen::applyState" name="hmi_ui::TimeScreen::applyState">
+<area shape="rect" id="Node000001" title=" " alt="" coords="320,66,470,111"/>
+<area shape="rect" id="Node000002" href="$classhmi__ui_1_1TimeScreen.html#af5d9038827d13c5bcdfe34f031f58bac" title="Build the pages inside parent." alt="" coords="122,14,272,59"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="302,65,273,59,272,54,308,64"/>
+<area shape="rect" id="Node000004" href="$classhmi__ui_1_1TimeScreen.html#a0906d1b32916f6d632c62b1e76d70b18" title="Show new values. A page that asks about a time zone never applies to another one than it shows." alt="" coords="122,101,272,146"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="303,105,273,113,271,107,308,103"/>
+<area shape="rect" id="Node000003" href="$tst__SettingsLimitsUxVfb_8cpp.html#a3314b8411db045ab1a430a6473ef87ca" title=" " alt="" coords="13,5,66,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="104,28,68,24,65,20,108,25"/>
+<area shape="rect" id="Node000005" href="$tst__TimeScreenVfb_8cpp.html#ae2ad95455d5ffe44cecf348fe7999ae9" title=" " alt="" coords="5,57,74,85"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="111,97,75,85,74,80,115,94"/>
+<area shape="rect" id="Node000006" href="$tst__TimeScreenVfb_8cpp.html#a1c22d597ec67da6b7492c418293bf780" title=" " alt="" coords="5,109,74,137"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="104,125,75,126,73,121,108,122"/>
+<area shape="rect" id="Node000007" href="$tst__TimeScreenVfb_8cpp.html#a23a50451480a856cb5955a8a6e0d653a" title=" " alt="" coords="5,161,74,189"/>
+<area shape="poly" id="edge6_Node000004_Node000007" title=" " alt="" coords="111,153,75,166,73,162,115,149"/>
+<area shape="rect" id="Node000008" href="$tst__TimeScreenVfb_8cpp.html#a5723a476adc46fd1616ea4ba8d43167d" title=" " alt="" coords="5,213,74,241"/>
+<area shape="poly" id="edge7_Node000004_Node000008" title=" " alt="" coords="151,157,64,215,61,210,147,152"/>
+</map>

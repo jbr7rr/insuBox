@@ -1,0 +1,8 @@
+<map id="HmiService::getHmiDevice" name="HmiService::getHmiDevice">
+<area shape="rect" id="Node000001" title="Get the internal HMI device object of the selected type in Kconfig." alt="" coords="460,29,657,57"/>
+<area shape="rect" id="Node000002" href="$classHmiService.html#a41b09bd49184bcf39ee65e95c7641d11" title="Construct HmiService with the Kconfig&#45;selected HMI device." alt="" coords="233,29,412,57"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="442,43,412,46,412,41,447,43"/>
+<area shape="poly" id="edge2_Node000002_Node000002" title=" " alt="" coords="360,14,348,10,322,8,299,10,286,15,282,20,288,30,283,28,277,20,282,11,297,5,322,3,349,5,365,14"/>
+<area shape="rect" id="Node000003" href="$classHmiService.html#a1778b16fa43871cf3cabb0abc79d018d" title="Construct HmiService with an explicitly injected HMI device." alt="" coords="5,29,185,57"/>
+<area shape="poly" id="edge3_Node000002_Node000003" title=" " alt="" coords="215,43,185,46,185,41,220,43"/>
+</map>

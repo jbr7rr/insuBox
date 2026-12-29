@@ -1,11 +1,13 @@
 var classhmi__ui_1_1TbrScreen =
 [
+    [ "ViewState", "structhmi__ui_1_1TbrScreen_1_1ViewState.html", "structhmi__ui_1_1TbrScreen_1_1ViewState" ],
     [ "ViewMode", "classhmi__ui_1_1TbrScreen.html#ada8c05df52998e248a9846959cac2412", [
       [ "ACTIVE", "classhmi__ui_1_1TbrScreen.html#ada8c05df52998e248a9846959cac2412a18ff74f43da410c5529f7d6fca84f115", null ],
       [ "EDIT", "classhmi__ui_1_1TbrScreen.html#ada8c05df52998e248a9846959cac2412a93762d802eed04b3e1c59d1d46b35248", null ],
       [ "CONFIRM_START", "classhmi__ui_1_1TbrScreen.html#ada8c05df52998e248a9846959cac2412a3b554cb8aaada88cb9668d0822c5ce6e", null ],
       [ "CONFIRM_CANCEL", "classhmi__ui_1_1TbrScreen.html#ada8c05df52998e248a9846959cac2412ac9136423ef8dcaa66a5e8d34e4705818", null ]
     ] ],
+    [ "applyState", "classhmi__ui_1_1TbrScreen.html#a472fd999060605146d113e9dcb329ece", null ],
     [ "buildActiveView", "classhmi__ui_1_1TbrScreen.html#aeb08e753c5d7accc4b69cd17153ad0bb", null ],
     [ "buildConfirmCancelView", "classhmi__ui_1_1TbrScreen.html#a1bfe0b2b1a49dd8a1878d32894a394b0", null ],
     [ "buildConfirmStartView", "classhmi__ui_1_1TbrScreen.html#ae027fc8a8572fd1d750bfb89e9fb765f", null ],
@@ -44,6 +46,6 @@ var classhmi__ui_1_1TbrScreen =
     [ "mReplacingActive", "classhmi__ui_1_1TbrScreen.html#aa9eabf8732c17ff363a487a4fce9bf40", null ],
     [ "mRoot", "classhmi__ui_1_1TbrScreen.html#af96a9a2d8363a76823d870703e35250c", null ],
     [ "mSecondaryBtn", "classhmi__ui_1_1TbrScreen.html#a465f6f42eb657df36809af92e96b5724", null ],
-    [ "mState", "classhmi__ui_1_1TbrScreen.html#a902ca97b9f36c9c79c9a31692a6a7ea8", null ],
+    [ "mState", "classhmi__ui_1_1TbrScreen.html#a88f8b51766ffa797f53a83025a8f9f17", null ],
     [ "mViewMode", "classhmi__ui_1_1TbrScreen.html#ad41ab9a8d59b0441a1a525169cf49974", null ]
 ];

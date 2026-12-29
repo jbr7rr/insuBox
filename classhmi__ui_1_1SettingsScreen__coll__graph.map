@@ -1,35 +1,7 @@
 <map id="hmi_ui::SettingsScreen" name="hmi_ui::SettingsScreen">
-<area shape="rect" id="Node000001" title="Device settings screen (284 x 76 px): USB Update Mode, Chimes, Display Timeout." alt="" coords="1256,347,1426,375"/>
-<area shape="rect" id="Node000002" href="$structHmiState.html" title="Coherent, thread&#45;safe HMI view&#45;model snapshot pushed from HmiService to IHmiDevice." alt="" coords="966,319,1048,347"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1063,335,1258,353,1253,354,1063,340"/>
-<area shape="rect" id="Node000003" href="$structPumpTherapySnapshot.html" title=" " alt="" coords="538,179,710,207"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="725,195,796,206,867,228,906,247,941,272,994,319,989,318,938,276,903,252,865,233,795,211,725,200"/>
-<area shape="rect" id="Node000004" href="$structActiveBolus.html" title="The bolus that is running." alt="" coords="261,11,359,39"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="374,23,443,34,478,44,511,60,547,87,578,119,618,179,612,178,573,123,544,91,509,64,476,49,442,39,375,29"/>
-<area shape="rect" id="Node000005" href="$structTempBasalRate.html" title=" " alt="" coords="249,67,371,95"/>
-<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="386,86,449,98,511,117,565,146,608,178,603,178,562,150,509,122,447,103,387,91"/>
-<area shape="rect" id="Node000006" href="$structBasalProfile.html" title=" " alt="" coords="261,123,359,151"/>
-<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="374,142,510,163,569,178,564,179,510,169,375,147"/>
-<area shape="rect" id="Node000007" href="$structSafetyLimits.html" title=" " alt="" coords="258,179,362,207"/>
-<area shape="poly" id="edge6_Node000003_Node000007" title=" " alt="" coords="377,190,540,192,536,194,378,195"/>
-<area shape="rect" id="Node000008" href="$structTimeZoneSetting.html" title="The time zone of the pump." alt="" coords="243,235,376,263"/>
-<area shape="poly" id="edge7_Node000003_Node000008" title=" " alt="" coords="391,238,509,220,577,206,572,208,511,226,393,243"/>
-<area shape="rect" id="Node000009" href="$structPhoneTimeZone.html" title="Offsets reported by the phone: standard time and the daylight saving time that applies right now." alt="" coords="5,235,133,263"/>
-<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="147,246,245,247,241,250,149,251"/>
-<area shape="rect" id="Node000010" href="$structInsulinTotals.html" title="Insulin delivered in a period, split by kind." alt="" coords="259,314,361,341"/>
-<area shape="poly" id="edge9_Node000003_Node000010" title=" " alt="" coords="376,329,410,326,445,320,479,308,508,289,518,274,520,257,522,240,532,222,556,209,560,206,536,225,527,241,525,258,523,276,512,293,481,312,446,325,411,331,377,334"/>
-<area shape="rect" id="Node000011" href="$structActiveAnnunciations.html" title="Authoritative list of active annunciations, acknowledgement, and snooze state." alt="" coords="233,370,387,397"/>
-<area shape="poly" id="edge10_Node000003_Node000011" title=" " alt="" coords="402,392,431,390,459,384,485,373,508,357,520,342,524,326,521,293,517,258,521,240,532,222,553,209,558,206,536,225,526,242,522,258,526,293,530,327,525,344,512,361,488,378,461,389,432,395,403,397"/>
-<area shape="rect" id="Node000012" href="$structBatteryStatus.html" title=" " alt="" coords="569,235,679,263"/>
-<area shape="poly" id="edge11_Node000002_Node000012" title=" " alt="" coords="695,252,778,263,867,281,923,298,974,319,969,318,921,303,866,286,777,269,695,258"/>
-<area shape="rect" id="Node000013" href="$structBolusProgressUpdate.html" title=" " alt="" coords="544,291,704,319"/>
-<area shape="poly" id="edge12_Node000002_Node000013" title=" " alt="" coords="720,309,968,329,963,330,720,314"/>
-<area shape="rect" id="Node000014" href="$structCanceledBolusSummary.html" title="Summary of the most recently stopped/partially&#45;delivered user bolus." alt="" coords="534,347,714,375"/>
-<area shape="poly" id="edge13_Node000002_Node000014" title=" " alt="" coords="730,357,866,350,968,339,963,340,867,355,730,362"/>
-<area shape="rect" id="Node000015" href="$structSafetyRejectionEvent.html" title=" " alt="" coords="544,403,705,431"/>
-<area shape="poly" id="edge14_Node000002_Node000015" title=" " alt="" coords="720,419,794,411,830,401,865,388,877,375,889,361,927,344,963,338,968,337,929,349,892,366,881,379,868,392,832,407,795,416,721,424"/>
-<area shape="rect" id="Node000016" href="$structAidDisplayState.html" title="Phase 4 CGM/AID display view&#45;model rendered on the main screen when active." alt="" coords="562,459,687,487"/>
-<area shape="poly" id="edge15_Node000002_Node000016" title=" " alt="" coords="702,484,743,486,786,482,828,471,865,449,873,440,877,430,877,408,876,385,880,373,888,362,906,349,925,340,963,334,968,333,927,345,908,353,892,365,885,375,881,386,882,408,882,431,877,442,868,453,830,476,787,487,743,491,702,489"/>
-<area shape="rect" id="Node000017" href="$structhmi__ui_1_1SettingsScreenCallbacks.html" title="Callbacks invoked by SettingsScreen user actions." alt="" coords="890,375,1124,403"/>
-<area shape="poly" id="edge16_Node000001_Node000017" title=" " alt="" coords="1139,385,1231,379,1272,376,1277,375,1232,384,1139,391"/>
+<area shape="rect" id="Node000001" title="Device settings screen (284 x 76 px): USB Update Mode, Chimes, Display Timeout." alt="" coords="117,123,288,151"/>
+<area shape="rect" id="Node000002" href="$structhmi__ui_1_1SettingsScreen_1_1ViewState.html" title=" " alt="" coords="5,5,176,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="125,58,192,122,186,123,123,63"/>
+<area shape="rect" id="Node000003" href="$structhmi__ui_1_1SettingsScreenCallbacks.html" title="Callbacks invoked by SettingsScreen user actions." alt="" coords="199,14,432,42"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="294,52,218,125,215,120,288,53"/>
 </map>

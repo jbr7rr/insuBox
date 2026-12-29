@@ -19,7 +19,7 @@ var searchData=
   ['getdeliveryledger_16',['getDeliveryLedger',['../classPumpService.html#ac1d8c8511c0605c46959781725605beb',1,'PumpService']]],
   ['geteffectiverateat_17',['getEffectiveRateAt',['../classBasalScheduler.html#a49050d8080c207e2c7d5e28f1393dccd',1,'BasalScheduler']]],
   ['getfaultlockoutmask_18',['getFaultLockoutMask',['../classSafetySupervisor.html#a6df3832ef1075dd950ec709c65b6f982',1,'SafetySupervisor']]],
-  ['gethmidevice_19',['getHmiDevice',['../classHmiService.html#a43968cdf1f68d461d0c448ef030fc01e',1,'HmiService']]],
+  ['gethmidevice_19',['getHmiDevice',['../classHmiService.html#ad8a526b3536c5ab437fce5e1dccb59c7',1,'HmiService']]],
   ['getinflightdelivery_20',['getInFlightDelivery',['../classDeliveryLedger.html#a166f2381746063ad376a667529d51ec8',1,'DeliveryLedger']]],
   ['getinstance_21',['getInstance',['../classShellService.html#a199e4e21aa414e58e605b84dd08e641f',1,'ShellService']]],
   ['getlaststatus_22',['getLastStatus',['../classPowerService.html#a18f83d5a41efdf706244212d08121f41',1,'PowerService']]],

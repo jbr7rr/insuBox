@@ -1,0 +1,5 @@
+<map id="HmiService::getState" name="HmiService::getState">
+<area shape="rect" id="Node000001" title="Return a thread&#45;safe copy of the current HMI view&#45;model state." alt="" coords="122,5,281,33"/>
+<area shape="rect" id="Node000002" href="$tst__HmiService_8cpp.html#ac47de9d4217d48c8aa105100524efd65" title=" " alt="" coords="5,5,74,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="104,20,74,22,74,17,109,19"/>
+</map>

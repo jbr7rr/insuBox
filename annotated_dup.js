@@ -34,6 +34,9 @@ var annotated_dup =
     [ "ids_history_codec", "namespaceids__history__codec.html", [
       [ "Records", "structids__history__codec_1_1Records.html", "structids__history__codec_1_1Records" ]
     ] ],
+    [ "InsuBoxHmiDevice", null, [
+      [ "UiInstances", "structInsuBoxHmiDevice_1_1UiInstances.html", "structInsuBoxHmiDevice_1_1UiInstances" ]
+    ] ],
     [ "phone", "namespacephone.html", [
       [ "VirtualAdapter", "classphone_1_1VirtualAdapter.html", "classphone_1_1VirtualAdapter" ],
       [ "HciAdapters", "classphone_1_1HciAdapters.html", "classphone_1_1HciAdapters" ],

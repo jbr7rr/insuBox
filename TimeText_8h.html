@@ -91,10 +91,12 @@ $(function(){initNavTree('TimeText_8h.html','',''); });
   <div class="headertitle"><div class="title">TimeText.h File Reference</div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><code>#include &lt;cstddef&gt;</code><br />
+<div class="textblock"><code>#include &lt;algorithm&gt;</code><br />
+<code>#include &lt;cstddef&gt;</code><br />
 <code>#include &lt;cstdint&gt;</code><br />
 <code>#include &lt;cstdio&gt;</code><br />
 <code>#include &lt;cstdlib&gt;</code><br />
+<code>#include &lt;ctime&gt;</code><br />
 <code>#include &lt;<a class="el" href="TimeZoneSetting_8h_source.html">pump/TimeZoneSetting.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="TimeZonePlaces_8h_source.html">utils/TimeZonePlaces.h</a>&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
@@ -102,30 +104,33 @@ Include dependency graph for TimeText.h:</div>
 <div class="dyncontent">
 <div class="center"><img src="TimeText_8h__incl.png" border="0" usemap="#alib_2hmi_2insubox_2ui_2TimeText_8h" loading="lazy" alt=""/></div>
 <map name="alib_2hmi_2insubox_2ui_2TimeText_8h" id="alib_2hmi_2insubox_2ui_2TimeText_8h">
-<area shape="rect" title=" " alt="" coords="261,5,398,50"/>
-<area shape="rect" title=" " alt="" coords="5,174,75,201"/>
-<area shape="poly" title=" " alt="" coords="258,38,200,48,136,61,82,79,62,89,49,100,41,113,37,127,37,158,32,158,32,127,36,111,45,96,59,84,80,74,135,56,199,43,262,35"/>
-<area shape="rect" title=" " alt="" coords="481,249,546,277"/>
-<area shape="poly" title=" " alt="" coords="398,33,464,41,533,54,592,72,615,83,630,96,640,116,641,137,634,157,622,177,587,214,548,243,546,238,583,210,618,174,629,155,636,136,635,118,626,100,612,88,590,77,532,59,463,46,399,38"/>
-<area shape="rect" title=" " alt="" coords="256,98,317,126"/>
-<area shape="poly" title=" " alt="" coords="320,48,303,86,299,82,316,52"/>
-<area shape="rect" title=" " alt="" coords="341,98,406,126"/>
-<area shape="poly" title=" " alt="" coords="342,48,362,84,356,83,340,53"/>
-<area shape="rect" href="TimeZoneSetting_8h.html" title=" " alt="" coords="430,98,616,126"/>
-<area shape="poly" title=" " alt="" coords="381,48,480,91,475,92,380,53"/>
-<area shape="rect" href="TimeZonePlaces_8h.html" title=" " alt="" coords="59,98,232,126"/>
-<area shape="poly" title=" " alt="" coords="278,52,190,94,187,89,283,49"/>
-<area shape="poly" title=" " alt="" coords="524,124,517,235,513,232,520,128"/>
-<area shape="rect" href="LocalTime_8h.html" title=" " alt="" coords="352,174,485,201"/>
-<area shape="poly" title=" " alt="" coords="507,125,450,167,448,162,502,127"/>
-<area shape="poly" title=" " alt="" coords="436,199,487,240,482,239,435,204"/>
-<area shape="rect" title=" " alt="" coords="390,249,448,277"/>
-<area shape="poly" title=" " alt="" coords="421,200,421,235,417,232,417,204"/>
-<area shape="poly" title=" " alt="" coords="125,128,73,167,69,163,128,124"/>
-<area shape="poly" title=" " alt="" coords="173,124,341,199,469,246,464,247,339,204,172,129"/>
-<area shape="poly" title=" " alt="" coords="194,124,357,168,353,171,194,129"/>
-<area shape="rect" title=" " alt="" coords="118,174,173,201"/>
-<area shape="poly" title=" " alt="" coords="147,124,148,159,143,157,144,129"/>
+<area shape="rect" title=" " alt="" coords="382,5,519,50"/>
+<area shape="rect" title=" " alt="" coords="5,98,90,126"/>
+<area shape="poly" title=" " alt="" coords="380,46,109,101,106,101,103,97,108,95,381,40"/>
+<area shape="rect" title=" " alt="" coords="392,174,461,201"/>
+<area shape="poly" title=" " alt="" coords="438,48,426,74,417,99,415,129,420,160,415,158,410,130,412,97,421,72,434,52"/>
+<area shape="rect" title=" " alt="" coords="220,249,286,277"/>
+<area shape="poly" title=" " alt="" coords="378,36,316,46,248,59,190,77,169,88,155,100,146,117,145,135,150,154,160,173,190,209,225,240,219,239,186,212,156,176,145,156,139,136,141,116,151,96,166,83,188,72,247,54,315,41,383,34"/>
+<area shape="rect" title=" " alt="" coords="675,98,735,126"/>
+<area shape="poly" title=" " alt="" coords="518,48,663,96,658,97,518,53"/>
+<area shape="rect" title=" " alt="" coords="759,98,824,126"/>
+<area shape="poly" title=" " alt="" coords="520,41,747,97,742,98,519,47"/>
+<area shape="rect" title=" " alt="" coords="318,249,377,277"/>
+<area shape="poly" title=" " alt="" coords="519,38,572,59,595,75,614,97,618,111,614,126,603,169,593,186,576,203,532,231,483,248,434,258,392,263,392,258,434,253,481,243,529,226,573,199,589,183,598,167,609,125,612,111,609,99,591,79,569,63,519,43"/>
+<area shape="rect" href="TimeZoneSetting_8h.html" title=" " alt="" coords="165,98,351,126"/>
+<area shape="poly" title=" " alt="" coords="397,52,304,94,302,89,402,49"/>
+<area shape="rect" href="TimeZonePlaces_8h.html" title=" " alt="" coords="426,98,600,126"/>
+<area shape="poly" title=" " alt="" coords="467,48,496,86,491,85,466,53"/>
+<area shape="poly" title=" " alt="" coords="250,124,236,149,225,174,223,190,225,205,238,237,233,235,220,207,218,190,220,173,231,146,246,128"/>
+<area shape="rect" href="LocalTime_8h.html" title=" " alt="" coords="235,174,367,201"/>
+<area shape="poly" title=" " alt="" coords="267,124,288,161,283,160,265,129"/>
+<area shape="poly" title=" " alt="" coords="295,201,271,238,268,234,290,203"/>
+<area shape="poly" title=" " alt="" coords="310,200,334,237,329,235,308,204"/>
+<area shape="poly" title=" " alt="" coords="500,125,454,166,452,161,495,127"/>
+<area shape="poly" title=" " alt="" coords="528,124,543,141,556,161,562,183,555,203,528,229,501,244,473,251,444,252,381,247,345,247,307,252,301,253,300,248,306,247,345,241,381,241,444,246,472,246,499,239,525,225,551,200,557,182,551,163,539,144,526,129"/>
+<area shape="poly" title=" " alt="" coords="477,125,354,171,352,166,472,127"/>
+<area shape="rect" title=" " alt="" coords="485,174,540,201"/>
+<area shape="poly" title=" " alt="" coords="515,124,515,160,511,156,511,128"/>
 </map>
 </div>
 </div><div class="textblock"><div class="dynheader">
@@ -133,13 +138,17 @@ This graph shows which files directly or indirectly include this file:</div>
 <div class="dyncontent">
 <div class="center"><img src="TimeText_8h__dep__incl.png" border="0" usemap="#alib_2hmi_2insubox_2ui_2TimeText_8hdep" loading="lazy" alt=""/></div>
 <map name="alib_2hmi_2insubox_2ui_2TimeText_8hdep" id="alib_2hmi_2insubox_2ui_2TimeText_8hdep">
-<area shape="rect" title=" " alt="" coords="234,5,371,50"/>
+<area shape="rect" title=" " alt="" coords="395,5,532,50"/>
 <area shape="rect" href="InsuBoxHmiDevice_8cpp.html" title=" " alt="" coords="5,98,210,143"/>
-<area shape="poly" title=" " alt="" coords="244,56,155,100,153,95,239,58"/>
-<area shape="rect" href="TimeScreen_8cpp.html" title=" " alt="" coords="234,98,371,143"/>
-<area shape="poly" title=" " alt="" coords="304,64,304,99,300,96,300,68"/>
-<area shape="rect" href="tst__TimeScreenVfb_8cpp.html" title=" " alt="" coords="394,98,549,143"/>
-<area shape="poly" title=" " alt="" coords="357,55,434,98,429,98,356,60"/>
+<area shape="poly" title=" " alt="" coords="382,52,193,100,192,95,378,49"/>
+<area shape="rect" href="MainScreen_8cpp.html" title=" " alt="" coords="234,98,371,143"/>
+<area shape="poly" title=" " alt="" coords="414,57,341,100,340,95,409,59"/>
+<area shape="rect" href="TbrScreen_8cpp.html" title=" " alt="" coords="395,98,532,143"/>
+<area shape="poly" title=" " alt="" coords="465,64,466,99,461,96,462,67"/>
+<area shape="rect" href="TimeScreen_8cpp.html" title=" " alt="" coords="556,98,694,143"/>
+<area shape="poly" title=" " alt="" coords="516,55,589,98,584,97,515,60"/>
+<area shape="rect" href="tst__TimeScreenVfb_8cpp.html" title=" " alt="" coords="717,98,871,143"/>
+<area shape="poly" title=" " alt="" coords="548,49,720,98,714,98,547,54"/>
 </map>
 </div>
 </div>
@@ -152,6 +161,10 @@ Namespaces</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:ac1be1b1b7add1d1a45b0f3e56aa1350f" id="r_ac1be1b1b7add1d1a45b0f3e56aa1350f"><td class="memItemLeft" align="right" valign="top">uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacehmi__ui.html#ac1be1b1b7add1d1a45b0f3e56aa1350f">hmi_ui::computeRemainingMinutes</a> (time_t now, time_t endTs, uint16_t maxMinutes)</td></tr>
+<tr class="memdesc:ac1be1b1b7add1d1a45b0f3e56aa1350f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute ceiling remaining minutes between <code class="param">now</code> and <code class="param">endTs</code>, clamped to <code class="param">maxMinutes</code>.  <br /></td></tr>
+<tr class="memitem:ade3950fb0e9318a3cc695451d3f38afa" id="r_ade3950fb0e9318a3cc695451d3f38afa"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacehmi__ui.html#ade3950fb0e9318a3cc695451d3f38afa">hmi_ui::formatDurationMinutes</a> (uint16_t minutes, char *buf, size_t size, bool spaced=true)</td></tr>
+<tr class="memdesc:ade3950fb0e9318a3cc695451d3f38afa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Format a duration in minutes as <span class="tt">"Xh YYm"</span> (or <span class="tt">"XhYYm"</span> when <code class="param">spaced</code> is false) or <span class="tt">"Ym"</span>.  <br /></td></tr>
 <tr class="memitem:a7810842d990d8dc24813e052326434fa" id="r_a7810842d990d8dc24813e052326434fa"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacehmi__ui.html#a7810842d990d8dc24813e052326434fa">hmi_ui::formatUtcOffset</a> (int32_t minutes, char *buf, size_t size)</td></tr>
 <tr class="memdesc:a7810842d990d8dc24813e052326434fa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Write an offset as "UTC+5:30" or "UTC-5".  <br /></td></tr>
 <tr class="memitem:abab6ef58bc8085c52356f69d6369b0a4" id="r_abab6ef58bc8085c52356f69d6369b0a4"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacehmi__ui.html#abab6ef58bc8085c52356f69d6369b0a4">hmi_ui::formatTimeZone</a> (const <a class="el" href="structTimeZoneSetting.html">TimeZoneSetting</a> &amp;setting, char *buf, size_t size)</td></tr>

@@ -23,7 +23,7 @@ var searchData=
   ['onbolus_20',['onBolus',['../structhmi__ui_1_1MainScreenCallbacks.html#a09fda64c4d546d2cf2725d4aeb23b76d',1,'hmi_ui::MainScreenCallbacks']]],
   ['onbolusanswer_21',['onBolusAnswer',['../classIdsReadModel.html#ad7b17e339c4e87a314ee209d6888a446',1,'IdsReadModel']]],
   ['onbolusprogress_22',['onBolusProgress',['../classInsulinDeliveryDevice.html#af108e7f17014b46c72329454363f9075',1,'InsulinDeliveryDevice::onBolusProgress()'],['../classIdsReadModel.html#ae7c4488a79bd99a1476546b78494cca0',1,'IdsReadModel::onBolusProgress()']]],
-  ['onbolusprogressupdate_23',['onBolusProgressUpdate',['../classIHmiDevice.html#af1da6385c51b0a74b0601585c89df59a',1,'IHmiDevice::onBolusProgressUpdate()'],['../classVirtualHmiDevice.html#ac61626179fd2baf0ab77874a0d5cfb91',1,'VirtualHmiDevice::onBolusProgressUpdate()'],['../classShellService.html#ac5dbc6e4bf75e048340b9b6714bb504f',1,'ShellService::onBolusProgressUpdate()']]],
+  ['onbolusprogressupdate_23',['onBolusProgressUpdate',['../classShellService.html#ac5dbc6e4bf75e048340b9b6714bb504f',1,'ShellService']]],
   ['onbolusrequest_24',['onBolusRequest',['../classIPumpDevice.html#a5c1178d249f4646768fefa6d057494f2',1,'IPumpDevice']]],
   ['onbtbluetoothstatechanged_25',['onBtBluetoothStateChanged',['../classIHmiDevice.html#a35418f609b548ab859024be1043b79cd',1,'IHmiDevice::onBtBluetoothStateChanged()'],['../classVirtualHmiDevice.html#a82f844347474f3c3492eeb30f9e4a6c5',1,'VirtualHmiDevice::onBtBluetoothStateChanged()'],['../classShellService.html#a0423f018ffe29ac50d282b57c064d979',1,'ShellService::onBtBluetoothStateChanged()']]],
   ['onbtforgetphonerequest_26',['onBtForgetPhoneRequest',['../classBLEComm.html#a080eee55cd03ec4b441d5f12e65327d6',1,'BLEComm']]],

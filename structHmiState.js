@@ -15,7 +15,6 @@ var structHmiState =
     [ "hasBolusProgress", "structHmiState.html#a8d94e09cca4efaf042fa184c367d4ff8", null ],
     [ "hasLastBolus", "structHmiState.html#af7cc63e3ca240b466b5f40d83bfe3c5e", null ],
     [ "hasPumpState", "structHmiState.html#aa6521e0b24efadafaa04fce1e0ed2d7e", null ],
-    [ "hasTherapySnapshot", "structHmiState.html#a869502e59ecc0d9d012bb5804c018ff7", null ],
     [ "hmiChimesMuted", "structHmiState.html#accd581f62d3b6e1b1e0db847c12090d6", null ],
     [ "lastBolusTimestamp", "structHmiState.html#a45d6a985c3547a6643d0e0ffb037ac36", null ],
     [ "lastBolusUnits", "structHmiState.html#a40e51ac28029a15f3dd40687daea04dd", null ],

@@ -1,5 +1,6 @@
 var classhmi__ui_1_1TimeScreen =
 [
+    [ "ViewState", "structhmi__ui_1_1TimeScreen_1_1ViewState.html", "structhmi__ui_1_1TimeScreen_1_1ViewState" ],
     [ "ViewMode", "classhmi__ui_1_1TimeScreen.html#a8a4e6df8cec6d9e84c2c27d5b945db46", [
       [ "MENU", "classhmi__ui_1_1TimeScreen.html#a8a4e6df8cec6d9e84c2c27d5b945db46a3ed53fbeb1eab0443561b68ca0c0b5cf", null ],
       [ "REGION", "classhmi__ui_1_1TimeScreen.html#a8a4e6df8cec6d9e84c2c27d5b945db46a69aede266809f89b89fe70681f6a129f", null ],
@@ -12,6 +13,7 @@ var classhmi__ui_1_1TimeScreen =
     [ "addField", "classhmi__ui_1_1TimeScreen.html#a7f165fc39f95ebc0e0509d3b6846304e", null ],
     [ "addPlaceRow", "classhmi__ui_1_1TimeScreen.html#aad1c1a78e35fc981f8d7c1c149393191", null ],
     [ "addSetButton", "classhmi__ui_1_1TimeScreen.html#a15a8db31a2d6c874809a47b52b1a1508", null ],
+    [ "applyState", "classhmi__ui_1_1TimeScreen.html#a7c68c0b18654c100005a038fb5c21a56", null ],
     [ "buildDateFields", "classhmi__ui_1_1TimeScreen.html#ab834c0e94264be45503183a2eae7c4ba", null ],
     [ "buildDateTimeView", "classhmi__ui_1_1TimeScreen.html#a17068d8f447c1d3add8e8d8ab9041d95", null ],
     [ "buildMenuView", "classhmi__ui_1_1TimeScreen.html#a1bf8ae3d23209f92e603e6e3a0b60dbb", null ],
@@ -53,7 +55,7 @@ var classhmi__ui_1_1TimeScreen =
     [ "mRoot", "classhmi__ui_1_1TimeScreen.html#a019c99fea187f8f0e5e53fc07c3cf94f", null ],
     [ "mShownPhoneZone", "classhmi__ui_1_1TimeScreen.html#ad59305c98d7119d18690863d7187eb8c", null ],
     [ "mShownZone", "classhmi__ui_1_1TimeScreen.html#aa98d42d7edc10f5404245c4516dba1bd", null ],
-    [ "mState", "classhmi__ui_1_1TimeScreen.html#acfcb20bc9670548efaa810ca8b5a61e6", null ],
+    [ "mState", "classhmi__ui_1_1TimeScreen.html#abe718d7129a9e1f105c9039785736526", null ],
     [ "mTitle", "classhmi__ui_1_1TimeScreen.html#a2f740dd8732c764d647b258bc1fa519b", null ],
     [ "mViewMode", "classhmi__ui_1_1TimeScreen.html#a873e50fdc12d71f7b603fc3c475e0921", null ],
     [ "mYearSpin", "classhmi__ui_1_1TimeScreen.html#a8964eb654119b0e62f777a1338cc691d", null ],

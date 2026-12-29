@@ -64,7 +64,7 @@ var searchData=
   ['completiontask_61',['completionTask',['../classMotor.html#a829f5f83ff3299ea6ca447442f763fdb',1,'Motor']]],
   ['computeinitialintervalandramp_62',['computeInitialIntervalAndRamp',['../classMotor.html#a20736a08148034b160b8ed1b06180b94',1,'Motor']]],
   ['computenextrampinterval_63',['computeNextRampInterval',['../classMotor.html#a503c501cf8a2acbd2ba9067518f90575',1,'Motor']]],
-  ['computetotaldailybasal_64',['computeTotalDailyBasal',['../classhmi__ui_1_1StatusScreen.html#a2fe2b840df2bb77a542a1ebb6667caef',1,'hmi_ui::StatusScreen']]],
+  ['computeremainingminutes_64',['computeRemainingMinutes',['../namespacehmi__ui.html#ac1be1b1b7add1d1a45b0f3e56aa1350f',1,'hmi_ui']]],
   ['configuresafeidlestate_65',['configureSafeIdleState',['../classDrv8426eDriver.html#a6d7248cf97d504c5c995a9b63fd36a3c',1,'Drv8426eDriver::configureSafeIdleState()'],['../classDrv8428Driver.html#a461e6c7fa351be645afdc5933810959d',1,'Drv8428Driver::configureSafeIdleState()']]],
   ['confirmbootimage_66',['confirmBootImage',['../classDfuService.html#ac55bf97283869a3229753c79780c227c',1,'DfuService']]],
   ['connect_67',['connect',['../classphone_1_1Phone.html#a5b526b5236177fcda7f7d3c0e6958389',1,'phone::Phone']]],
