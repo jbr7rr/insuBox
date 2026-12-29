@@ -4626,3 +4626,127 @@ TEST_F(PumpServiceTest, PendingReconciliationBlocksPrimeRetractAndFailedRecovery
     EXPECT_FLOAT_EQ(rebooted.getDeliveryLedger().getDeliveredTotals().bolusUnits, 1.0f);
     EXPECT_FALSE(rebooted.getSafetySupervisor().hasFault(FaultLockoutFlags::MAGNETIC));
 }
+
+TEST_F(PumpServiceTest, UncalibratedRetractResolvesPendingDeliveryBeforeCalibrationMotion)
+{
+    // Arrange — 2.0 U in-flight bolus starting at 150.0 U, then reboot uncalibrated
+    {
+        DeliveryLedger preReboot(mStorage);
+        ASSERT_EQ(preReboot.init(), 0);
+        ASSERT_EQ(preReboot.savePlungerState(PlungerState{150.0f, true, true, true}), 0);
+        ASSERT_EQ(preReboot.beginDelivery(DeliveryKind::BOLUS, 2.0f, 150.0f, 1700000000), 0);
+    }
+
+    EventDispatcher dispatcher;
+    TestablePumpService rebooted(dispatcher, mMockDevice, mStorage, mClock);
+    EXPECT_CALL(mMockDevice, init()).Times(1);
+    rebooted.init();
+
+    PumpStatus uncalBoot{};
+    uncalBoot.operationalState = OperationalState::STANDBY;
+    uncalBoot.reservoirAttached = true;
+    uncalBoot.calibrated = false;
+    rebooted.emitStatus(uncalBoot);
+    ASSERT_TRUE(rebooted.getDeliveryLedger().hasPendingReconciliation());
+
+    // Act — uncalibrated Retract triggers conservative reconciliation before moving the plunger
+    EXPECT_CALL(mMockDevice, onRetractRequest()).Times(1);
+    dispatcher.dispatch(RetractRequest{});
+    rebooted.flushCommands();
+
+    // Assert — pending delivery resolved conservatively at 2.0 U before motion
+    EXPECT_FALSE(rebooted.getDeliveryLedger().hasPendingReconciliation());
+    EXPECT_FLOAT_EQ(rebooted.getDeliveryLedger().getDeliveredTotals().bolusUnits, 2.0f);
+
+    // Act — normal return to home at 300.0 U calibrated does not re-account the old dose
+    PumpStatus retractHome{};
+    retractHome.operationalState = OperationalState::STANDBY;
+    retractHome.reservoirAttached = true;
+    retractHome.calibrated = true;
+    retractHome.retractCompleted = true;
+    retractHome.reservoirLevel = SFloat(300.0f);
+    rebooted.emitStatus(retractHome);
+
+    EXPECT_FLOAT_EQ(rebooted.getDeliveryLedger().getDeliveredTotals().bolusUnits, 2.0f);
+
+    // Act — simulated power cut during calibration sweep (reboot calibrated at 0.0 U remaining)
+    EventDispatcher postCutDispatcher;
+    TestablePumpService postCut(postCutDispatcher, mMockDevice, mStorage, mClock);
+    EXPECT_CALL(mMockDevice, init()).Times(1);
+    postCut.init();
+
+    PumpStatus zeroCalStatus{};
+    zeroCalStatus.operationalState = OperationalState::STANDBY;
+    zeroCalStatus.reservoirAttached = true;
+    zeroCalStatus.calibrated = true;
+    zeroCalStatus.reservoirLevel = SFloat(0.0f);
+    EXPECT_CALL(mMockDevice, onStopBolusRequest()).Times(1);
+    postCut.emitStatus(zeroCalStatus);
+
+    // Assert — calibration sweep at 0.0 U is NOT counted as 150.0 U delivered
+    EXPECT_FALSE(postCut.getDeliveryLedger().hasPendingReconciliation());
+    EXPECT_FLOAT_EQ(postCut.getDeliveryLedger().getDeliveredTotals().bolusUnits, 2.0f);
+}
+
+TEST_F(PumpServiceTest, ClearMagneticFaultRetainsDurableFaultWhenReconciliationPersistFails)
+{
+    // Arrange — 2.0 U in-flight bolus at 150.0 U, reboot into magnetic anomaly and escalate to durable fault
+    {
+        DeliveryLedger preReboot(mStorage);
+        ASSERT_EQ(preReboot.init(), 0);
+        ASSERT_EQ(preReboot.savePlungerState(PlungerState{150.0f, true, true, true}), 0);
+        ASSERT_EQ(preReboot.beginDelivery(DeliveryKind::BOLUS, 2.0f, 150.0f, 1700000000), 0);
+    }
+
+    EventDispatcher dispatcher;
+    TestablePumpService rebooted(dispatcher, mMockDevice, mStorage, mClock);
+    EXPECT_CALL(mMockDevice, init()).Times(1);
+    rebooted.init();
+
+    PumpStatus bootStatus{};
+    bootStatus.operationalState = OperationalState::STANDBY;
+    bootStatus.reservoirAttached = true;
+    bootStatus.calibrated = true;
+    bootStatus.magneticAnomaly = true;
+    rebooted.emitStatus(bootStatus);
+
+    EXPECT_CALL(mMockDevice, onStopBolusRequest()).Times(1);
+    rebooted.emitHardwareFault(AnnunciationType::MAGNETIC_FAULT);
+    rebooted.flushCommands();
+    ASSERT_TRUE(rebooted.getSafetySupervisor().hasFault(FaultLockoutFlags::MAGNETIC));
+
+    // Act — ClearMagneticFault with OK + 149.0 U, but persistHistory() fails once
+    mStorage.setFailNextWrite(true);
+    EXPECT_CALL(mMockDevice, checkMagneticField()).WillOnce(::testing::Return(MagneticCheckResult::OK));
+    EXPECT_CALL(mMockDevice, readTrustedReservoirLevel()).WillOnce(::testing::Return(149.0f));
+    dispatcher.dispatch(ClearMagneticFault{});
+    rebooted.flushCommands();
+
+    // Assert — pending reconciliation remains true and BOTH live and stored MAGNETIC fault bits remain set
+    EXPECT_TRUE(rebooted.getDeliveryLedger().hasPendingReconciliation());
+    EXPECT_TRUE(rebooted.getSafetySupervisor().hasFault(FaultLockoutFlags::MAGNETIC));
+    {
+        DeliveryLedger persistedCheck(mStorage);
+        ASSERT_EQ(persistedCheck.init(), 0);
+        EXPECT_NE(persistedCheck.getLatchedFaults() & FaultLockoutFlags::MAGNETIC, 0U);
+        EXPECT_TRUE(persistedCheck.hasPendingReconciliation());
+    }
+
+    // Act — retry ClearMagneticFault once storage succeeds
+    EXPECT_CALL(mMockDevice, checkMagneticField()).WillOnce(::testing::Return(MagneticCheckResult::OK));
+    EXPECT_CALL(mMockDevice, readTrustedReservoirLevel()).WillOnce(::testing::Return(149.0f));
+    dispatcher.dispatch(ClearMagneticFault{});
+    rebooted.flushCommands();
+
+    // Assert — reconciliation completes, 1.0 U recorded exactly once, and fault clears in RAM and storage
+    EXPECT_FALSE(rebooted.getDeliveryLedger().hasPendingReconciliation());
+    EXPECT_FLOAT_EQ(rebooted.getDeliveryLedger().getDeliveredTotals().bolusUnits, 1.0f);
+    EXPECT_FALSE(rebooted.getSafetySupervisor().hasFault(FaultLockoutFlags::MAGNETIC));
+    {
+        DeliveryLedger persistedCheck(mStorage);
+        ASSERT_EQ(persistedCheck.init(), 0);
+        EXPECT_EQ(persistedCheck.getLatchedFaults() & FaultLockoutFlags::MAGNETIC, 0U);
+        EXPECT_FALSE(persistedCheck.hasPendingReconciliation());
+        EXPECT_FLOAT_EQ(persistedCheck.getDeliveredTotals().bolusUnits, 1.0f);
+    }
+}

@@ -1416,13 +1416,34 @@ void PumpService::handleRetractRequest()
 {
     LOG_DBG("Retract request received");
     SafetyDecision decision{};
+    bool emitReconcileAlert = false;
     {
         utils::lock_guard lock(mMutex);
         syncPendingSafetyStateLocked();
         decision = mSafetySupervisor.evaluateRetract();
-        if (decision.allowed && mLedger.hasPendingReconciliation() && mSafetySupervisor.isCalibrated())
+        if (decision.allowed && mLedger.hasPendingReconciliation())
         {
-            decision = SafetyDecision{false, SafetyRejectReason::PUMP_BUSY, AnnunciationType::SYSTEM_ISSUE};
+            if (mSafetySupervisor.isCalibrated())
+            {
+                decision = SafetyDecision{false, SafetyRejectReason::PUMP_BUSY, AnnunciationType::SYSTEM_ISSUE};
+            }
+            else
+            {
+                mLedger.setClockTrusted(mSafetySupervisor.isTimeValid(mClock.now()));
+                const ReconciliationResult rec = mLedger.reconcileConservativelyWithoutMeasurement(mClock.now());
+                if (mLedger.hasPendingReconciliation())
+                {
+                    decision = SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE};
+                }
+                else if (rec.hadInFlight && !rec.alreadyCommitted)
+                {
+                    LOG_WRN(
+                        "Conservatively reconciled interrupted delivery before uncalibrated retract: %.2f U / %.2f U",
+                        static_cast<double>(rec.reconciledUnits), static_cast<double>(rec.requestedUnits));
+                    mReconcileSystemIssueActive = true;
+                    emitReconcileAlert = true;
+                }
+            }
         }
         if (decision.allowed)
         {
@@ -1431,6 +1452,11 @@ void PumpService::handleRetractRequest()
             syncPlungerStateToLedger();
             (void)mLedger.appendLog(LedgerEventType::RETRACT, 0.0f, 0U, mClock.now());
         }
+    }
+
+    if (emitReconcileAlert)
+    {
+        emitAnnunciation(AnnunciationType::SYSTEM_ISSUE, false);
     }
 
     if (!decision.allowed)
@@ -2262,15 +2288,27 @@ void PumpService::handleClearMagneticFault()
     }
 
     bool emitReconcileAlert = false;
+    bool stillPending = false;
     if (trustedLevel.has_value())
     {
         utils::lock_guard lock(mMutex);
         if (mLedger.hasPendingReconciliation())
         {
             emitReconcileAlert = reconcileFromTrustedLevelLocked(*trustedLevel, mClock.now());
-            mSafetySupervisor.setReservoirState(mSafetySupervisor.isReservoirAttached(), true, *trustedLevel);
-            syncPlungerStateToLedger();
+            stillPending = mLedger.hasPendingReconciliation();
+            if (!stillPending)
+            {
+                mSafetySupervisor.setReservoirState(mSafetySupervisor.isReservoirAttached(), true, *trustedLevel);
+                syncPlungerStateToLedger();
+            }
         }
+    }
+    if (stillPending)
+    {
+        LOG_ERR("Refusing ClearMagneticFault: pending reconciliation failed to persist");
+        emitRejection(SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE}, 0.0f);
+        publishTherapySnapshot();
+        return;
     }
     if (emitReconcileAlert)
     {
