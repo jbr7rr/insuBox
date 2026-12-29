@@ -166,7 +166,7 @@ namespace PosSensorMath
 
         bool isRailedAxisGauss(float axisGauss)
         {
-            return !std::isfinite(axisGauss) || (std::fabs(axisGauss) >= MAX_CALIBRATION_AXIS_GAUSS);
+            return !std::isfinite(axisGauss) || (std::fabs(axisGauss) >= MAX_NORMAL_AXIS_GAUSS);
         }
 
         bool checkSensorSignals(const PosSensorReading *lut, size_t size, uint8_t expectedSensorCount,
@@ -396,6 +396,29 @@ namespace PosSensorMath
         return true;
     }
 
+    bool hasMagneticMagnitudeAnomaly(const PosSensorReading &sample)
+    {
+        if (!isValidReading(sample))
+        {
+            return true;
+        }
+        for (uint8_t s = 0U; s < sample.sensorCount; ++s)
+        {
+            const float bx = (static_cast<float>(sample.sensors[s].x) - SCALED_ZERO) / GAUSS_SCALE;
+            const float bz = (static_cast<float>(sample.sensors[s].z) - SCALED_ZERO) / GAUSS_SCALE;
+            if (isRailedAxisGauss(bx) || isRailedAxisGauss(bz))
+            {
+                return true;
+            }
+            const float mag = std::sqrt(bx * bx + bz * bz);
+            if (!std::isfinite(mag) || mag > MAX_NORMAL_MAGNITUDE_GAUSS)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     uint16_t transformGaussToScaled(int32_t val1, int32_t val2)
     {
         const float gauss =
@@ -547,8 +570,8 @@ namespace PosSensorMath
         return true;
     }
 
-    std::optional<float> interpolateLUTPosition(const PosSensorReading *lut, size_t size,
-                                                const PosSensorReading &sample)
+    std::optional<PositionEstimate> estimatePosition(const PosSensorReading *lut, size_t size,
+                                                     const PosSensorReading &sample)
     {
         if (lut == nullptr || size < 2U || !isValidReading(sample))
         {
@@ -597,6 +620,7 @@ namespace PosSensorMath
                 projectOntoSegment(nearestFeat, toFeatureVector(lut[nearestIndex + 1]), sampleFeat);
             if (right.distSq < bestDistSq)
             {
+                bestDistSq = right.distSq;
                 bestPos = static_cast<float>(nearestIndex) + right.t;
             }
         }
@@ -605,7 +629,24 @@ namespace PosSensorMath
         {
             return std::nullopt;
         }
-        return bestPos;
+
+        const float residual = (std::isfinite(bestDistSq) && bestDistSq >= 0.0f)
+                                   ? std::sqrt(bestDistSq)
+                                   : std::numeric_limits<float>::infinity();
+        const bool anomaly =
+            hasMagneticMagnitudeAnomaly(sample) || !std::isfinite(residual) || (residual > MAX_NORMAL_FEATURE_RESIDUAL);
+        return PositionEstimate{bestPos, residual, anomaly};
+    }
+
+    std::optional<float> interpolateLUTPosition(const PosSensorReading *lut, size_t size,
+                                                const PosSensorReading &sample)
+    {
+        const auto estimate = estimatePosition(lut, size, sample);
+        if (!estimate.has_value())
+        {
+            return std::nullopt;
+        }
+        return estimate->positionUnits;
     }
 
     CalibrationSelfTestResult validateCalibrationLUT(const PosSensorReading *lut, size_t size,

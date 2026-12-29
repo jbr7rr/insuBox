@@ -83,6 +83,7 @@ private:
         STORAGE_RESET,
         OCCLUSION_CLEAR,
         HARDWARE_CLEAR,
+        MAGNETIC_CLEAR,
         SAFETY_LIMITS,
         THERAPY
     };
@@ -152,6 +153,7 @@ private:
     void showStorageResetConfirmScreen();
     void showOcclusionClearConfirmScreen();
     void showHardwareClearConfirmScreen();
+    void showMagneticClearConfirmScreen();
     void showMenu();
     void populateMenuItems(lv_obj_t *list, bool hasAlerts);
     bool hasMenuAlerts() const;

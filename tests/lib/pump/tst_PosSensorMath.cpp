@@ -728,3 +728,103 @@ TEST(PosSensorMathTest, ValidateCalibrationLutRejectsTmag5273HardwareRailSaturat
     EXPECT_EQ(negSmoothRes.reason, CalibrationFailReason::SATURATED_SENSOR);
     EXPECT_EQ(negSmoothRes.failingSensorIndex, 2U);
 }
+
+TEST(PosSensorMathTest, EstimatePositionReturnsLowResidualAndNoAnomalyOnCleanDipoleSamples)
+{
+    // Arrange
+    const auto lut = makeSyntheticThreeSensorDipoleLut();
+    const PosSensorReading onLut = lut[150];
+    const PosSensorReading midSample = r3(static_cast<uint16_t>((lut[150].sensors[0].x + lut[151].sensors[0].x) / 2U),
+                                          static_cast<uint16_t>((lut[150].sensors[0].z + lut[151].sensors[0].z) / 2U),
+                                          static_cast<uint16_t>((lut[150].sensors[1].x + lut[151].sensors[1].x) / 2U),
+                                          static_cast<uint16_t>((lut[150].sensors[1].z + lut[151].sensors[1].z) / 2U),
+                                          static_cast<uint16_t>((lut[150].sensors[2].x + lut[151].sensors[2].x) / 2U),
+                                          static_cast<uint16_t>((lut[150].sensors[2].z + lut[151].sensors[2].z) / 2U));
+
+    // Act
+    const auto estExact = estimatePosition(lut.data(), lut.size(), onLut);
+    const auto estMid = estimatePosition(lut.data(), lut.size(), midSample);
+
+    // Assert
+    ASSERT_TRUE(estExact.has_value());
+    EXPECT_NEAR(estExact->positionUnits, 150.0f, 1e-4f);
+    EXPECT_NEAR(estExact->featureResidual, 0.0f, 1e-4f);
+    EXPECT_FALSE(estExact->magneticAnomaly);
+
+    ASSERT_TRUE(estMid.has_value());
+    EXPECT_NEAR(estMid->positionUnits, 150.5f, 0.05f);
+    EXPECT_LT(estMid->featureResidual, MAX_NORMAL_FEATURE_RESIDUAL);
+    EXPECT_FALSE(estMid->magneticAnomaly);
+}
+
+TEST(PosSensorMathTest, EstimatePositionFlagsAxisSaturationAndEnvelopeExceeded)
+{
+    // Arrange
+    const auto lut = makeSyntheticThreeSensorDipoleLut();
+
+    // Positive rail saturation (+1320 G => 33200)
+    PosSensorReading posSat = lut[150];
+    posSat.sensors[1].x = 33200U;
+
+    // Negative rail saturation (-1320 G => 6800)
+    PosSensorReading negSat = lut[150];
+    negSat.sensors[0].z = 6800U;
+
+    // Above 900 G envelope without hitting 1320 G rail: Bx = 700 G, Bz = 700 G => |B| ~= 990 G
+    PosSensorReading highMag = lut[150];
+    highMag.sensors[2].x = 27000U;
+    highMag.sensors[2].z = 27000U;
+
+    // Act
+    const auto estPosSat = estimatePosition(lut.data(), lut.size(), posSat);
+    const auto estNegSat = estimatePosition(lut.data(), lut.size(), negSat);
+    const auto estHighMag = estimatePosition(lut.data(), lut.size(), highMag);
+
+    // Assert
+    ASSERT_TRUE(estPosSat.has_value());
+    EXPECT_TRUE(estPosSat->magneticAnomaly);
+
+    ASSERT_TRUE(estNegSat.has_value());
+    EXPECT_TRUE(estNegSat->magneticAnomaly);
+
+    ASSERT_TRUE(estHighMag.has_value());
+    EXPECT_TRUE(estHighMag->magneticAnomaly);
+}
+
+TEST(PosSensorMathTest, EstimatePositionFlagsOffLutStrayMagneticField)
+{
+    // Arrange — add a uniform +250 G external field on Z to all 3 sensors (well below 900 G envelope)
+    const auto lut = makeSyntheticThreeSensorDipoleLut();
+    PosSensorReading straySample = lut[150];
+    for (size_t s = 0U; s < 3U; ++s)
+    {
+        straySample.sensors[s].z = static_cast<uint16_t>(straySample.sensors[s].z + 2500U);
+    }
+
+    // Act
+    const auto estStray = estimatePosition(lut.data(), lut.size(), straySample);
+
+    // Assert
+    ASSERT_TRUE(estStray.has_value());
+    EXPECT_GT(estStray->featureResidual, MAX_NORMAL_FEATURE_RESIDUAL);
+    EXPECT_TRUE(estStray->magneticAnomaly);
+}
+
+TEST(PosSensorMathTest, EstimatePositionRejectsInvalidInputs)
+{
+    // Arrange
+    const auto lut = makeSyntheticThreeSensorDipoleLut(5U);
+
+    // Act
+    const auto nullRes = estimatePosition(nullptr, lut.size(), lut[0]);
+    const auto shortRes = estimatePosition(lut.data(), 1U, lut[0]);
+    const auto mismatchRes = estimatePosition(lut.data(), lut.size(), r2(20000, 20000, 20000, 20000));
+    const auto badChannelRes =
+        estimatePosition(lut.data(), lut.size(), r3(SCALED_MAX + 1U, 20000, 20000, 20000, 20000, 20000));
+
+    // Assert
+    EXPECT_FALSE(nullRes.has_value());
+    EXPECT_FALSE(shortRes.has_value());
+    EXPECT_FALSE(mismatchRes.has_value());
+    EXPECT_FALSE(badChannelRes.has_value());
+}

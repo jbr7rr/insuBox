@@ -219,6 +219,17 @@ public:
      */
     ReconciliationResult reconcileAfterReboot(float measuredReservoirUnits, time_t now);
 
+    /**
+     * @brief Conservatively reconcile an interrupted in-flight delivery when no trusted Hall reading can be taken.
+     *
+     * Accounts `max(requestedUnits, reportedDeliveredUnits)` and clears the in-flight marker only after history
+     * persistence succeeds, preventing subsequent calibration or retract motion from measuring the old dose.
+     *
+     * @param now Current UTC wall-clock timestamp in seconds.
+     * @return `ReconciliationResult` describing whether reconciliation occurred and the accounted volume.
+     */
+    ReconciliationResult reconcileConservativelyWithoutMeasurement(time_t now);
+
     // --- Rolling history queries (used by SafetySupervisor) ---
 
     /**

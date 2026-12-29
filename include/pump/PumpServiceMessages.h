@@ -194,6 +194,10 @@ struct ClearHardwareFault
 {
 };
 
+struct ClearMagneticFault
+{
+};
+
 struct PumpFaultEvent
 {
     AnnunciationType fault{AnnunciationType::OCCLUSION_DETECTED};
@@ -248,6 +252,7 @@ struct PumpTherapySnapshot
     bool primed{false};
     bool calibrated{false};
     bool usbConnected{false};
+    bool magneticInterference{false};
     bool deliveryReady{false}; ///< False while the safety checks refuse every delivery.
     bool clockJumpLatched{false};
     bool faultLockout{false};

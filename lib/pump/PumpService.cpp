@@ -302,6 +302,9 @@ void PumpService::dispatchCommand(const ServiceCommand &cmd)
     case CommandType::CLEAR_HARDWARE_FAULT:
         handleClearPersistedFault(FaultLockoutFlags::HARDWARE, AnnunciationType::MECHANICAL_ISSUE);
         break;
+    case CommandType::CLEAR_MAGNETIC_FAULT:
+        handleClearMagneticFault();
+        break;
     case CommandType::SET_TIME_ZONE:
     case CommandType::PHONE_TIME_ZONE_REPORT:
     case CommandType::REFUSE_PHONE_TIME_ZONE:
@@ -434,6 +437,9 @@ void PumpService::subscribeEvents()
     ok = mDispatcher.subscribe<ClearHardwareFault>([this](const ClearHardwareFault &) {
         enqueueCommand(CommandType::CLEAR_HARDWARE_FAULT);
     }) && ok;
+    ok = mDispatcher.subscribe<ClearMagneticFault>([this](const ClearMagneticFault &) {
+        enqueueCommand(CommandType::CLEAR_MAGNETIC_FAULT);
+    }) && ok;
     ok = mDispatcher.subscribe<PumpFaultEvent>([this](const PumpFaultEvent &fault) {
         hardwareFaultDetected(fault.fault);
     }) && ok;
@@ -563,6 +569,10 @@ void PumpService::init()
     {
         emitAnnunciation(AnnunciationType::RESERVOIR_EMPTY, false);
     }
+    if ((persistedFaults & FaultLockoutFlags::MAGNETIC) != 0U)
+    {
+        emitAnnunciation(AnnunciationType::MAGNETIC_FAULT, false);
+    }
     if (basalClamped)
     {
         emitAnnunciation(AnnunciationType::MAX_DELIVERY, false);
@@ -586,7 +596,11 @@ PumpTherapySnapshot PumpService::buildTherapySnapshotLocked() const
     snap.primed = mSafetySupervisor.isPrimed();
     snap.calibrated = mSafetySupervisor.isCalibrated();
     snap.usbConnected = mSafetySupervisor.isUsbConnected();
-    snap.deliveryReady = mSafetySupervisor.isDeliveryReady(now);
+    snap.magneticInterference = mSafetySupervisor.isMagneticInterference();
+    const bool unresolvedReconcile =
+        mLedger.hasPendingReconciliation() &&
+        (snap.activeMode == PumpActiveMode::IDLE || snap.activeMode == PumpActiveMode::FAULT_LOCKOUT);
+    snap.deliveryReady = mSafetySupervisor.isDeliveryReady(now) && !unresolvedReconcile;
     // Stop, not Pause: a paused pump delivers the missed insulin afterwards (IDS 4.2.1.1).
     snap.therapyControlState = snap.deliveryReady ? mDeviceTherapyState : TherapyControlState::STOP;
     snap.clockJumpLatched = mSafetySupervisor.isClockJumpLatched();
@@ -851,6 +865,8 @@ void PumpService::handleAnnunciationAudio(const PumpAnnunciationStatus &status)
                                        mSafetySupervisor.hasFault(FaultLockoutFlags::HARDWARE)) ||
                                       (status.annunciation == AnnunciationType::RESERVOIR_EMPTY &&
                                        mSafetySupervisor.hasFault(FaultLockoutFlags::RESERVOIR_EMPTY)) ||
+                                      (status.annunciation == AnnunciationType::MAGNETIC_FAULT &&
+                                       mSafetySupervisor.hasFault(FaultLockoutFlags::MAGNETIC)) ||
                                       (status.annunciation == AnnunciationType::SYSTEM_ISSUE &&
                                        mSafetySupervisor.hasFault(FaultLockoutFlags::STORAGE));
             if (stillLatched)
@@ -1400,10 +1416,35 @@ void PumpService::handleRetractRequest()
 {
     LOG_DBG("Retract request received");
     SafetyDecision decision{};
+    bool emitReconcileAlert = false;
     {
         utils::lock_guard lock(mMutex);
         syncPendingSafetyStateLocked();
         decision = mSafetySupervisor.evaluateRetract();
+        if (decision.allowed && mLedger.hasPendingReconciliation())
+        {
+            if (mSafetySupervisor.isCalibrated())
+            {
+                decision = SafetyDecision{false, SafetyRejectReason::PUMP_BUSY, AnnunciationType::SYSTEM_ISSUE};
+            }
+            else
+            {
+                mLedger.setClockTrusted(mSafetySupervisor.isTimeValid(mClock.now()));
+                const ReconciliationResult rec = mLedger.reconcileConservativelyWithoutMeasurement(mClock.now());
+                if (mLedger.hasPendingReconciliation())
+                {
+                    decision = SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE};
+                }
+                else if (rec.hadInFlight && !rec.alreadyCommitted)
+                {
+                    LOG_WRN(
+                        "Conservatively reconciled interrupted delivery before uncalibrated retract: %.2f U / %.2f U",
+                        static_cast<double>(rec.reconciledUnits), static_cast<double>(rec.requestedUnits));
+                    mReconcileSystemIssueActive = true;
+                    emitReconcileAlert = true;
+                }
+            }
+        }
         if (decision.allowed)
         {
             mSafetySupervisor.setActiveMode(PumpActiveMode::RETRACTING);
@@ -1411,6 +1452,11 @@ void PumpService::handleRetractRequest()
             syncPlungerStateToLedger();
             (void)mLedger.appendLog(LedgerEventType::RETRACT, 0.0f, 0U, mClock.now());
         }
+    }
+
+    if (emitReconcileAlert)
+    {
+        emitAnnunciation(AnnunciationType::SYSTEM_ISSUE, false);
     }
 
     if (!decision.allowed)
@@ -1439,6 +1485,10 @@ void PumpService::handlePrimeRequest(uint32_t stopGeneration)
         else
         {
             decision = mSafetySupervisor.evaluatePrime();
+            if (decision.allowed && mLedger.hasPendingReconciliation())
+            {
+                decision = SafetyDecision{false, SafetyRejectReason::PUMP_BUSY, AnnunciationType::SYSTEM_ISSUE};
+            }
             if (decision.allowed)
             {
                 mPrimeStartReservoirUnits = mSafetySupervisor.getReservoirLevelUnits();
@@ -2200,6 +2250,194 @@ void PumpService::handleClearPersistedFault(uint8_t faultFlag, AnnunciationType 
     publishTherapySnapshot();
 }
 
+void PumpService::handleClearMagneticFault()
+{
+    bool needsReconcile = false;
+    {
+        utils::lock_guard lock(mMutex);
+        if (!mSafetySupervisor.hasFault(FaultLockoutFlags::MAGNETIC))
+        {
+            return;
+        }
+        needsReconcile = mLedger.hasPendingReconciliation();
+    }
+
+    const MagneticCheckResult check = mPumpDevice.checkMagneticField();
+    if (check != MagneticCheckResult::OK)
+    {
+        LOG_WRN("Refusing ClearMagneticFault: sensor check returned %u", static_cast<unsigned>(check));
+        emitRejection(
+            SafetyDecision{false, SafetyRejectReason::MAGNETIC_INTERFERENCE, AnnunciationType::MAGNETIC_FAULT}, 0.0f);
+        publishTherapySnapshot();
+        return;
+    }
+
+    std::optional<float> trustedLevel = std::nullopt;
+    if (needsReconcile)
+    {
+        trustedLevel = mPumpDevice.readTrustedReservoirLevel();
+        if (!trustedLevel.has_value())
+        {
+            LOG_WRN("Refusing ClearMagneticFault: trusted reservoir level unavailable for pending reconciliation");
+            emitRejection(
+                SafetyDecision{false, SafetyRejectReason::MAGNETIC_INTERFERENCE, AnnunciationType::MAGNETIC_FAULT},
+                0.0f);
+            publishTherapySnapshot();
+            return;
+        }
+    }
+
+    bool emitReconcileAlert = false;
+    bool stillPending = false;
+    if (trustedLevel.has_value())
+    {
+        utils::lock_guard lock(mMutex);
+        if (mLedger.hasPendingReconciliation())
+        {
+            emitReconcileAlert = reconcileFromTrustedLevelLocked(*trustedLevel, mClock.now());
+            stillPending = mLedger.hasPendingReconciliation();
+            if (!stillPending)
+            {
+                mSafetySupervisor.setReservoirState(mSafetySupervisor.isReservoirAttached(), true, *trustedLevel);
+                syncPlungerStateToLedger();
+            }
+        }
+    }
+    if (stillPending)
+    {
+        LOG_ERR("Refusing ClearMagneticFault: pending reconciliation failed to persist");
+        emitRejection(SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE}, 0.0f);
+        publishTherapySnapshot();
+        return;
+    }
+    if (emitReconcileAlert)
+    {
+        emitAnnunciation(AnnunciationType::SYSTEM_ISSUE, false);
+    }
+
+    handleClearPersistedFault(FaultLockoutFlags::MAGNETIC, AnnunciationType::MAGNETIC_FAULT);
+}
+
+bool PumpService::reconcileFromTrustedLevelLocked(float levelUnits, time_t now)
+{
+    mLedger.setClockTrusted(mSafetySupervisor.isTimeValid(now));
+    const ReconciliationResult rec = mLedger.reconcileAfterReboot(levelUnits, now);
+    if (rec.hadInFlight && !rec.alreadyCommitted)
+    {
+        LOG_WRN("Reconciled interrupted delivery after reboot: %.2f U / %.2f U",
+                static_cast<double>(rec.reconciledUnits), static_cast<double>(rec.requestedUnits));
+        mReconcileSystemIssueActive = true;
+        return true;
+    }
+    return false;
+}
+
+void PumpService::checkIdleMagneticField()
+{
+    bool needsReconcile = false;
+    {
+        utils::lock_guard lock(mMutex);
+        const PumpActiveMode mode = mSafetySupervisor.getActiveMode();
+        const bool idleForCheck = (mode == PumpActiveMode::IDLE || mode == PumpActiveMode::FAULT_LOCKOUT);
+        if (!idleForCheck || mSafetySupervisor.hasFault(FaultLockoutFlags::MAGNETIC))
+        {
+            return;
+        }
+        needsReconcile = mLedger.hasPendingReconciliation();
+    }
+
+    const MagneticCheckResult check = mPumpDevice.checkMagneticField();
+    std::optional<float> trustedLevel = std::nullopt;
+    if (needsReconcile && (check == MagneticCheckResult::OK || check == MagneticCheckResult::POSITION_MISMATCH))
+    {
+        trustedLevel = mPumpDevice.readTrustedReservoirLevel();
+    }
+
+    bool raiseWarning = false;
+    bool clearWarning = false;
+    bool escalateFault = false;
+    bool storageError = false;
+    bool emitReconcileAlert = false;
+    {
+        utils::lock_guard lock(mMutex);
+        if (mSafetySupervisor.hasFault(FaultLockoutFlags::MAGNETIC))
+        {
+            return;
+        }
+        const int64_t nowUptime = mClock.uptimeSeconds();
+        const time_t now = mClock.now();
+
+        if (trustedLevel.has_value() && mLedger.hasPendingReconciliation())
+        {
+            emitReconcileAlert = reconcileFromTrustedLevelLocked(*trustedLevel, now);
+            mSafetySupervisor.setReservoirState(mSafetySupervisor.isReservoirAttached(), true, *trustedLevel);
+            syncPlungerStateToLedger();
+        }
+
+        if (check == MagneticCheckResult::OK)
+        {
+            if (mMagneticInterferenceSinceUptimeSec.has_value() && !mLedger.hasPendingReconciliation())
+            {
+                mMagneticInterferenceSinceUptimeSec.reset();
+                mSafetySupervisor.setMagneticInterference(false);
+                mBasalScheduler.resetAnchor();
+                clearWarning = true;
+            }
+        }
+        else if (check == MagneticCheckResult::ANOMALY || mMagneticInterferenceSinceUptimeSec.has_value())
+        {
+            if (!mMagneticInterferenceSinceUptimeSec.has_value())
+            {
+                mMagneticInterferenceSinceUptimeSec = nowUptime;
+                mSafetySupervisor.setMagneticInterference(true);
+                (void)mLedger.appendLog(LedgerEventType::ALARM, 0.0f,
+                                        static_cast<uint16_t>(AnnunciationType::MAGNETIC_INTERFERENCE),
+                                        (now > 0) ? now : 0);
+                raiseWarning = true;
+            }
+            else if ((nowUptime - *mMagneticInterferenceSinceUptimeSec) >= MAGNETIC_ESCALATION_SEC)
+            {
+                mMagneticInterferenceSinceUptimeSec.reset();
+                mSafetySupervisor.setMagneticInterference(false);
+                mSafetySupervisor.latchFault(FaultLockoutFlags::MAGNETIC);
+                const uint8_t persistedMask =
+                    static_cast<uint8_t>(mSafetySupervisor.getFaultLockoutMask() & FaultLockoutFlags::PERSISTED_MASK);
+                if (mLedger.saveLatchedFaults(persistedMask) != 0)
+                {
+                    mSafetySupervisor.latchFault(FaultLockoutFlags::STORAGE);
+                    mFaultPersistDirty = true;
+                    storageError = true;
+                }
+                (void)mLedger.appendLog(LedgerEventType::FAULT, 0.0f,
+                                        static_cast<uint16_t>(AnnunciationType::MAGNETIC_FAULT), (now > 0) ? now : 0);
+                clearWarning = true;
+                escalateFault = true;
+            }
+        }
+    }
+
+    if (raiseWarning)
+    {
+        emitAnnunciation(AnnunciationType::MAGNETIC_INTERFERENCE, false);
+    }
+    if (clearWarning)
+    {
+        emitAnnunciation(AnnunciationType::MAGNETIC_INTERFERENCE, true);
+    }
+    if (escalateFault)
+    {
+        emitAnnunciation(AnnunciationType::MAGNETIC_FAULT, false);
+    }
+    if (storageError)
+    {
+        emitRejection(SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE}, 0.0f);
+    }
+    if (emitReconcileAlert)
+    {
+        emitAnnunciation(AnnunciationType::SYSTEM_ISSUE, false);
+    }
+}
+
 void PumpService::hardwareFaultDetected(AnnunciationType fault)
 {
     uint8_t flag = FaultLockoutFlags::NONE;
@@ -2214,6 +2452,10 @@ void PumpService::hardwareFaultDetected(AnnunciationType fault)
     else if (fault == AnnunciationType::RESERVOIR_EMPTY)
     {
         flag = FaultLockoutFlags::RESERVOIR_EMPTY;
+    }
+    else if (fault == AnnunciationType::MAGNETIC_FAULT)
+    {
+        flag = FaultLockoutFlags::MAGNETIC;
     }
     else
     {
@@ -2241,12 +2483,19 @@ void PumpService::handlePendingHardwareFaults()
     }
 
     bool storageError = false;
+    bool clearMagneticWarning = false;
     {
         utils::lock_guard lock(mMutex);
         mSafetySupervisor.latchFault(mask);
         if ((mask & FaultLockoutFlags::RESERVOIR_EMPTY) != 0U)
         {
             mRetractedSinceEmpty = false;
+        }
+        if ((mask & FaultLockoutFlags::MAGNETIC) != 0U)
+        {
+            clearMagneticWarning = mMagneticInterferenceSinceUptimeSec.has_value();
+            mMagneticInterferenceSinceUptimeSec.reset();
+            mSafetySupervisor.setMagneticInterference(false);
         }
         const uint8_t persistedMask =
             static_cast<uint8_t>(mSafetySupervisor.getFaultLockoutMask() & FaultLockoutFlags::PERSISTED_MASK);
@@ -2278,8 +2527,17 @@ void PumpService::handlePendingHardwareFaults()
             (void)mLedger.appendLog(LedgerEventType::FAULT, 0.0f,
                                     static_cast<uint16_t>(AnnunciationType::RESERVOIR_EMPTY), (now > 0) ? now : 0);
         }
+        if ((mask & FaultLockoutFlags::MAGNETIC) != 0U)
+        {
+            (void)mLedger.appendLog(LedgerEventType::FAULT, 0.0f,
+                                    static_cast<uint16_t>(AnnunciationType::MAGNETIC_FAULT), (now > 0) ? now : 0);
+        }
     }
 
+    if (clearMagneticWarning)
+    {
+        emitAnnunciation(AnnunciationType::MAGNETIC_INTERFERENCE, true);
+    }
     if ((mask & FaultLockoutFlags::OCCLUSION) != 0U)
     {
         emitAnnunciation(AnnunciationType::OCCLUSION_DETECTED, false);
@@ -2291,6 +2549,10 @@ void PumpService::handlePendingHardwareFaults()
     if ((mask & FaultLockoutFlags::RESERVOIR_EMPTY) != 0U)
     {
         emitAnnunciation(AnnunciationType::RESERVOIR_EMPTY, false);
+    }
+    if ((mask & FaultLockoutFlags::MAGNETIC) != 0U)
+    {
+        emitAnnunciation(AnnunciationType::MAGNETIC_FAULT, false);
     }
     if (storageError)
     {
@@ -2386,6 +2648,8 @@ void PumpService::logBasalRateLocked(bool tbrExpired, time_t now)
 
 void PumpService::tickBasal()
 {
+    checkIdleMagneticField();
+
     const uint32_t stopGeneration = mStopGeneration.load(std::memory_order_acquire);
     BasalTickResult tickResult{};
     ClockSyncSideEffects clockSync{};
@@ -2503,31 +2767,40 @@ void PumpService::pumpStatusUpdate(const PumpStatus &status)
     bool clearPrimingIssue = false;
     bool clearInfusionSetIncomplete = false;
     bool storageError = false;
+    bool raiseMagneticWarning = false;
     {
         utils::lock_guard lock(mMutex);
         syncPendingSafetyStateLocked();
         const bool wasAttached = mSafetySupervisor.isReservoirAttached();
         const bool wasPrimed = mSafetySupervisor.isPrimed();
+        const bool reportedAnomaly = status.magneticAnomaly.value_or(false);
+
+        if (reportedAnomaly && !mSafetySupervisor.hasFault(FaultLockoutFlags::MAGNETIC) &&
+            !mMagneticInterferenceSinceUptimeSec.has_value())
+        {
+            mMagneticInterferenceSinceUptimeSec = mClock.uptimeSeconds();
+            mSafetySupervisor.setMagneticInterference(true);
+            const time_t now = mClock.now();
+            (void)mLedger.appendLog(LedgerEventType::ALARM, 0.0f,
+                                    static_cast<uint16_t>(AnnunciationType::MAGNETIC_INTERFERENCE),
+                                    (now > 0) ? now : 0);
+            raiseMagneticWarning = true;
+        }
 
         const bool attached = status.reservoirAttached.value_or(wasAttached);
-        const bool levelKnown = status.reservoirLevel.has_value() ? true : mSafetySupervisor.isReservoirLevelKnown();
-        const float levelUnits = status.reservoirLevel.has_value() ? status.reservoirLevel->toFloat()
-                                                                   : mSafetySupervisor.getReservoirLevelUnits();
+        const bool explicitlyUncalibrated = status.calibrated.has_value() && !(*status.calibrated);
+        const bool trustedLevelPresent =
+            !explicitlyUncalibrated && !reportedAnomaly && status.reservoirLevel.has_value();
+        const bool levelKnown = trustedLevelPresent ? true : mSafetySupervisor.isReservoirLevelKnown();
+        const float levelUnits =
+            trustedLevelPresent ? status.reservoirLevel->toFloat() : mSafetySupervisor.getReservoirLevelUnits();
 
         const PumpActiveMode currentMode = mSafetySupervisor.getActiveMode();
         const bool notInLiveMotion =
             (currentMode == PumpActiveMode::IDLE || currentMode == PumpActiveMode::FAULT_LOCKOUT);
-        if (mLedger.hasPendingReconciliation() && notInLiveMotion && status.reservoirLevel.has_value())
+        if (mLedger.hasPendingReconciliation() && notInLiveMotion && trustedLevelPresent)
         {
-            mLedger.setClockTrusted(mSafetySupervisor.isTimeValid(mClock.now()));
-            const ReconciliationResult rec = mLedger.reconcileAfterReboot(levelUnits, mClock.now());
-            if (rec.hadInFlight && !rec.alreadyCommitted)
-            {
-                LOG_WRN("Reconciled interrupted delivery after reboot: %.2f U / %.2f U",
-                        static_cast<double>(rec.reconciledUnits), static_cast<double>(rec.requestedUnits));
-                mReconcileSystemIssueActive = true;
-                emitReconcileAlert = true;
-            }
+            emitReconcileAlert = reconcileFromTrustedLevelLocked(levelUnits, mClock.now());
         }
 
         mSafetySupervisor.setReservoirState(attached, levelKnown, levelUnits);
@@ -2658,6 +2931,10 @@ void PumpService::pumpStatusUpdate(const PumpStatus &status)
     if (emitReconcileAlert)
     {
         emitAnnunciation(AnnunciationType::SYSTEM_ISSUE, false);
+    }
+    if (raiseMagneticWarning)
+    {
+        emitAnnunciation(AnnunciationType::MAGNETIC_INTERFERENCE, false);
     }
     publishTherapySnapshot();
 }

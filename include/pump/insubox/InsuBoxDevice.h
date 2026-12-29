@@ -18,6 +18,9 @@
 class InsuBoxDevice : public IPumpDevice, public IMotorCallback
 {
 public:
+    /// Maximum tolerated motor-vs-sensor disagreement before triggering occlusion or mechanical fault.
+    static constexpr float OCCLUSION_TOLERANCE_UNITS = 1.25f;
+
 #ifdef CONFIG_IB_PUMP_INSUBOX
     /**
      * @brief Construct InsuBoxDevice with board-default stepper driver, timer, Hall sensor, and workqueue.
@@ -125,6 +128,8 @@ protected:
     void onPrimeRequest() override;
     void playAudioTone(AudioTone tone) override;
     void stopAudioTone() override;
+    MagneticCheckResult checkMagneticField() override;
+    std::optional<float> readTrustedReservoirLevel() override;
 
     void onMotorCompleted(float delivered, float position, bool stopped, bool error) override;
 
@@ -230,6 +235,7 @@ private:
     bool tryAcquireState(State newState);
 
     void bolusTask();
+    bool checkBolusPlungerHealth(float motorPos);
     void retractTask();
     void startRetract();
     void stepBottomHoming();

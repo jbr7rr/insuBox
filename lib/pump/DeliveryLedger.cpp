@@ -1226,6 +1226,73 @@ ReconciliationResult DeliveryLedger::reconcileAfterReboot(float measuredReservoi
     return result;
 }
 
+ReconciliationResult DeliveryLedger::reconcileConservativelyWithoutMeasurement(time_t now)
+{
+    ReconciliationResult result{};
+    if (!mInFlight.active)
+    {
+        return result;
+    }
+
+    result.hadInFlight = true;
+    result.requestedUnits = mInFlight.requestedUnits;
+
+    const float reconciledUnits = std::max(mInFlight.requestedUnits, mInFlight.reportedDeliveredUnits);
+    const DeliveryKind kind = mInFlight.kind;
+    const time_t effectiveTs =
+        (now >= static_cast<time_t>(mInFlight.timestamp)) ? now : static_cast<time_t>(mInFlight.timestamp);
+
+    if (mInFlight.deliveryId != 0U && mInFlight.deliveryId == mLastCommittedDeliveryId)
+    {
+        if (mPersistedCommittedDeliveryId == mLastCommittedDeliveryId)
+        {
+            // Already persisted to flash before a power cut cleared inflt: do not double-count or duplicate log
+            result.alreadyCommitted = true;
+            result.reconciledUnits = 0.0f;
+            mInFlight.active = false;
+            (void)persistInFlight();
+            return result;
+        }
+        // Retrying an unsaved RAM commit from a previous failed persistHistory()
+        if (persistHistory() != 0)
+        {
+            LOG_ERR("Failed persisting previously recorded history during conservative reconciliation");
+            return result;
+        }
+        mPersistedCommittedDeliveryId = mLastCommittedDeliveryId;
+        result.reconciledUnits = reconciledUnits;
+        result.discrepancyDetected = true;
+        mInFlight.active = false;
+        (void)persistInFlight();
+        const uint16_t reconciledBolus = (kind == DeliveryKind::BOLUS) ? bolusId(mInFlight.deliveryId) : 0U;
+        (void)appendLog(LedgerEventType::BROWNOUT_RECONCILED, reconciledUnits, 1U, effectiveTs,
+                        history_detail::pack(static_cast<uint16_t>(mInFlight.activationType), reconciledBolus));
+        return result;
+    }
+
+    result.reconciledUnits = reconciledUnits;
+    result.discrepancyDetected = true;
+
+    (void)checkDailyRollover(effectiveTs);
+
+    if (reconciledUnits > 0.0f)
+    {
+        recordConfirmedDelivery(kind, reconciledUnits, effectiveTs);
+    }
+    mLastCommittedDeliveryId = mInFlight.deliveryId;
+    if (persistHistory() == 0)
+    {
+        mPersistedCommittedDeliveryId = mLastCommittedDeliveryId;
+        mInFlight.active = false;
+        (void)persistInFlight();
+        const uint16_t reconciledBolus = (kind == DeliveryKind::BOLUS) ? bolusId(mInFlight.deliveryId) : 0U;
+        (void)appendLog(LedgerEventType::BROWNOUT_RECONCILED, reconciledUnits, 1U, effectiveTs,
+                        history_detail::pack(static_cast<uint16_t>(mInFlight.activationType), reconciledBolus));
+    }
+
+    return result;
+}
+
 float DeliveryLedger::getDeliveredWithinWindow(time_t now, int64_t windowSeconds) const
 {
     if (now <= 0 || windowSeconds <= 0)

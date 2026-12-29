@@ -674,3 +674,67 @@ TEST_F(SafetySupervisorTest, delivery_Should_BeRefused_When_NoTimeZoneIsSet)
     EXPECT_TRUE(mSupervisor.evaluateBolus(1.0f, now).allowed);
     EXPECT_TRUE(mSupervisor.isDeliveryReady(now));
 }
+
+TEST_F(SafetySupervisorTest, MagneticInterferenceBlocksDeliveryAndClearsWhenResolved)
+{
+    // Arrange
+    const time_t now = mClock.now();
+    ASSERT_TRUE(mSupervisor.isDeliveryReady(now));
+
+    // Act
+    mSupervisor.setMagneticInterference(true);
+
+    // Assert
+    EXPECT_TRUE(mSupervisor.isMagneticInterference());
+    EXPECT_FALSE(mSupervisor.isDeliveryReady(now));
+
+    const SafetyDecision bolus = mSupervisor.evaluateBolus(1.0f, now);
+    EXPECT_FALSE(bolus.allowed);
+    EXPECT_EQ(bolus.reason, SafetyRejectReason::MAGNETIC_INTERFERENCE);
+    EXPECT_EQ(bolus.annunciation, AnnunciationType::MAGNETIC_INTERFERENCE);
+
+    const SafetyDecision basal = mSupervisor.evaluateBasalMicroBolus(0.05f, now);
+    EXPECT_FALSE(basal.allowed);
+    EXPECT_EQ(basal.reason, SafetyRejectReason::MAGNETIC_INTERFERENCE);
+
+    const SafetyDecision tbr = mSupervisor.evaluateTempBasal(1.0f, 30U, now);
+    EXPECT_FALSE(tbr.allowed);
+    EXPECT_EQ(tbr.reason, SafetyRejectReason::MAGNETIC_INTERFERENCE);
+
+    EXPECT_FALSE(mSupervisor.evaluatePrime().allowed);
+    EXPECT_FALSE(mSupervisor.evaluateRetract().allowed);
+
+    // Act
+    mSupervisor.setMagneticInterference(false);
+
+    // Assert
+    EXPECT_FALSE(mSupervisor.isMagneticInterference());
+    EXPECT_TRUE(mSupervisor.isDeliveryReady(now));
+    EXPECT_TRUE(mSupervisor.evaluateBolus(1.0f, now).allowed);
+}
+
+TEST_F(SafetySupervisorTest, MagneticFaultLockoutBlocksDeliveryAndMapsToMagneticFaultAnnunciation)
+{
+    // Arrange
+    const time_t now = mClock.now();
+
+    // Act
+    mSupervisor.latchFault(FaultLockoutFlags::MAGNETIC);
+
+    // Assert
+    EXPECT_TRUE(mSupervisor.isFaulted());
+    EXPECT_TRUE(mSupervisor.hasFault(FaultLockoutFlags::MAGNETIC));
+    const SafetyDecision bolus = mSupervisor.evaluateBolus(1.0f, now);
+    EXPECT_FALSE(bolus.allowed);
+    EXPECT_EQ(bolus.reason, SafetyRejectReason::FAULT_LOCKOUT);
+    EXPECT_EQ(bolus.annunciation, AnnunciationType::MAGNETIC_FAULT);
+    EXPECT_FALSE(mSupervisor.evaluatePrime().allowed);
+    EXPECT_FALSE(mSupervisor.evaluateRetract().allowed);
+
+    // Act
+    mSupervisor.clearFault(FaultLockoutFlags::MAGNETIC);
+
+    // Assert
+    EXPECT_FALSE(mSupervisor.isFaulted());
+    EXPECT_TRUE(mSupervisor.evaluateBolus(1.0f, now).allowed);
+}

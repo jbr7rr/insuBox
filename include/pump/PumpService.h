@@ -143,6 +143,7 @@ protected:
 private:
     static constexpr int32_t BASAL_TICK_INTERVAL_SEC = 60;
     static constexpr int32_t AUDIO_TICK_INTERVAL_SEC = 1;
+    static constexpr int64_t MAGNETIC_ESCALATION_SEC = 5 * 60;
     static constexpr int64_t STOP_REMINDER_INTERVAL_SEC = 15 * 60;
     static constexpr int64_t MAX_REQUEST_WAIT_SEC = 10; ///< The phone gives up after 30 s and may ask again.
     static constexpr size_t HISTORY_PAGE_QUEUE_DEPTH = 1U;
@@ -163,6 +164,7 @@ private:
         ALARM_SNOOZE,
         CLEAR_OCCLUSION_FAULT,
         CLEAR_HARDWARE_FAULT,
+        CLEAR_MAGNETIC_FAULT,
         SET_TIME_ZONE,
         PHONE_TIME_ZONE_REPORT,
         REFUSE_PHONE_TIME_ZONE,
@@ -273,6 +275,9 @@ private:
     void handleAlarmSnooze(const AlarmSnooze &snooze, bool hasExpectedSequence, uint16_t expectedSequence);
     void handleHmiAudioRequest(const HmiAudioRequest &req);
     void handleClearPersistedFault(uint8_t faultFlag, AnnunciationType annunciation);
+    void handleClearMagneticFault();
+    void checkIdleMagneticField();
+    bool reconcileFromTrustedLevelLocked(float levelUnits, time_t now);
     void handlePendingHardwareFaults();
     void handleAnnunciationAudio(const PumpAnnunciationStatus &status);
     void reconcileAnnunciationsLocked();
@@ -366,6 +371,7 @@ private:
     bool mClockWriteFailed{false};
     bool mFaultPersistDirty{false};
     bool mReferenceTimeLogged{false};
+    std::optional<int64_t> mMagneticInterferenceSinceUptimeSec{std::nullopt};
     std::optional<float> mLastLoggedBasalRateUph{std::nullopt};
     /// The temp basal whose end is not in the history yet.
     struct LoggedTbr

@@ -75,6 +75,7 @@ protected:
     void storageFaultResetRequest() override;
     void clearOcclusionFaultRequest() override;
     void clearHardwareFaultRequest() override;
+    void clearMagneticFaultRequest() override;
     void acknowledgeAlarm(AnnunciationType type) override;
     void playChime(AudioTone tone) override;
 

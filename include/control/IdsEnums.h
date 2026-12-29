@@ -230,9 +230,10 @@ enum class AnnunciationType : uint16_t
     TBR_CANCELED = 0x033F,
     MAX_DELIVERY = 0x0356,
     DATE_TIME_ISSUE = 0x0359,
-    TEMPERATURE = 0x0365
-    // MANUFACTURER_RESERVED_RANGE_START = 0xF000,
-    // MANUFACTURER_RESERVED_RANGE_END = 0xFFF0
+    TEMPERATURE = 0x0365,
+    // IDS manufacturer-reserved range (0xF000..0xFFF0)
+    MAGNETIC_INTERFERENCE = 0xF001,
+    MAGNETIC_FAULT = 0xF002
 };
 
 enum class AnnunciationStatus : uint8_t

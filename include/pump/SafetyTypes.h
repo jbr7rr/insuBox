@@ -25,14 +25,15 @@ enum class SafetyRejectReason : uint8_t
     EXCEEDS_MAX_HOURLY_DELIVERY,
     STORAGE_ERROR,
     TIME_ZONE_NOT_SET,
-    THERAPY_STOPPED,       ///< The user stopped the therapy
-    UNKNOWN_BOLUS_ID,      ///< Not the bolus that is running
-    CANCELED,              ///< Stopped before it started
-    TBR_ACTIVE,            ///< A new temp basal was asked for while one is running
-    NO_ACTIVE_TBR,         ///< There is no temp basal to change or cancel
-    REQUEST_TOO_OLD,       ///< Waited too long, the sender may have tried again already
-    BELOW_MIN_BOLUS,       ///< Less than the pump can deliver reliably
-    NO_ACTIVE_ANNUNCIATION ///< Annunciation is no longer active or already changed
+    THERAPY_STOPPED,        ///< The user stopped the therapy
+    UNKNOWN_BOLUS_ID,       ///< Not the bolus that is running
+    CANCELED,               ///< Stopped before it started
+    TBR_ACTIVE,             ///< A new temp basal was asked for while one is running
+    NO_ACTIVE_TBR,          ///< There is no temp basal to change or cancel
+    REQUEST_TOO_OLD,        ///< Waited too long, the sender may have tried again already
+    BELOW_MIN_BOLUS,        ///< Less than the pump can deliver reliably
+    NO_ACTIVE_ANNUNCIATION, ///< Annunciation is no longer active or already changed
+    MAGNETIC_INTERFERENCE   ///< Stray magnetic field detected; delivery paused fail-closed
 };
 
 enum class PumpActiveMode : uint8_t
@@ -59,7 +60,8 @@ namespace FaultLockoutFlags
     constexpr uint8_t HARDWARE = 1U << 2;  ///< Persisted hardware/motor lockout (cleared by ClearHardwareFault)
     constexpr uint8_t RESERVOIR_EMPTY = 1U
                                         << 3; ///< Persisted empty-reservoir lockout (cleared only by Retract + Prime)
-    constexpr uint8_t PERSISTED_MASK = OCCLUSION | HARDWARE | RESERVOIR_EMPTY;
+    constexpr uint8_t MAGNETIC = 1U << 4;     ///< Persisted magnetic fault lockout (cleared by ClearMagneticFault)
+    constexpr uint8_t PERSISTED_MASK = OCCLUSION | HARDWARE | RESERVOIR_EMPTY | MAGNETIC;
 } // namespace FaultLockoutFlags
 
 struct SafetyDecision

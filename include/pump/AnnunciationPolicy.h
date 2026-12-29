@@ -34,6 +34,8 @@ namespace annunciation_policy
         {
         case AnnunciationType::OCCLUSION_DETECTED:
             return 100U;
+        case AnnunciationType::MAGNETIC_FAULT:
+            return 96U;
         case AnnunciationType::MECHANICAL_ISSUE:
             return 95U;
         case AnnunciationType::SYSTEM_ISSUE:
@@ -46,6 +48,8 @@ namespace annunciation_policy
             return 85U;
         case AnnunciationType::INFUSION_SET_DETACHED:
             return 84U;
+        case AnnunciationType::MAGNETIC_INTERFERENCE:
+            return 75U;
         case AnnunciationType::INFUSION_SET_INCOMPLETE:
             return 70U;
         case AnnunciationType::PRIMING_ISSUE:
@@ -91,6 +95,7 @@ namespace annunciation_policy
         switch (type)
         {
         case AnnunciationType::OCCLUSION_DETECTED:
+        case AnnunciationType::MAGNETIC_FAULT:
         case AnnunciationType::MECHANICAL_ISSUE:
         case AnnunciationType::SYSTEM_ISSUE:
         case AnnunciationType::RESERVOIR_EMPTY:
@@ -99,6 +104,7 @@ namespace annunciation_policy
         case AnnunciationType::INFUSION_SET_DETACHED:
             return AnnunciationSeverity::CRITICAL;
 
+        case AnnunciationType::MAGNETIC_INTERFERENCE:
         case AnnunciationType::INFUSION_SET_INCOMPLETE:
         case AnnunciationType::PRIMING_ISSUE:
         case AnnunciationType::DATE_TIME_ISSUE:
