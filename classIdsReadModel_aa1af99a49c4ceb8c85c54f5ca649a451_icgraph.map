@@ -1,6 +1,6 @@
 <map id="IdsReadModel::onTherapySnapshot" name="IdsReadModel::onTherapySnapshot">
 <area shape="rect" id="Node000001" title="Take over the therapy state, including annunciations and anything that blocks delivery." alt="" coords="218,44,468,72"/>
-<area shape="rect" id="Node000002" href="$classInsulinDeliveryDevice.html#a0fa5654a129e17dc23b3c8528c9aeadb" title="Handle a new therapy state, including basal rates, annunciations, and anything that blocks delivery." alt="" coords="5,5,170,50"/>
+<area shape="rect" id="Node000002" href="$classInsulinDeliveryDevice.html#aadbcf19352bd4bc13c4c65a5cb8f459d" title="Handle a new therapy state, including basal rates, annunciations, and anything that blocks delivery." alt="" coords="5,5,170,50"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="205,43,170,40,170,35,210,42"/>
 <area shape="rect" id="Node000003" href="$tst__IdsReadModel_8cpp.html#ae980b93d9a1e61f3a1c82b480c37b706" title=" " alt="" coords="61,74,114,102"/>
 <area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="199,75,115,87,114,82,205,74"/>

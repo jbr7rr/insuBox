@@ -1,5 +1,5 @@
 <map id="IdsReadModel::onBolusAnswer" name="IdsReadModel::onBolusAnswer">
 <area shape="rect" id="Node000001" title="Take over the pump&#39;s answer to a bolus, also when the phone that sent it is gone." alt="" coords="218,14,439,42"/>
-<area shape="rect" id="Node000002" href="$classInsulinDeliveryDevice.html#aedc6fef1baa5bd388c2d38818e8b6485" title="Handle the pump&#39;s answer to a request, possibly from another sender." alt="" coords="5,5,170,50"/>
+<area shape="rect" id="Node000002" href="$classInsulinDeliveryDevice.html#a20332975f921d96883468421ec74c293" title="Handle the pump&#39;s answer to a request, possibly from another sender." alt="" coords="5,5,170,50"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="199,28,170,30,170,25,205,27"/>
 </map>

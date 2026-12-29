@@ -168,7 +168,7 @@ Phase 2 — Safety Core, <span class="tt">v0.3</span> Bring-Up &amp; IEC 60601-2
 Phase 3 — BLE Companion Interface, HMI Safety UX &amp; DFU</h1>
 <p><em>Goal: Complete the user-facing pump experience (on-device HMI + phone BLE IDS + signed firmware updates).</em></p>
 <ul class="check">
-<li class="unchecked"><b>Complete <span class="tt"><a class="el" href="classControlService.html" title="Service managing external insulin delivery control (e.g. BLE IDS).">ControlService</a></span> &amp; <span class="tt"><a class="el" href="classBLEComm.html" title="Singleton wrapper around the Zephyr BLE stack for C++ services.">BLEComm</a></span>:</b><ul>
+<li class="unchecked"><b>Complete <span class="tt"><a class="el" href="classControlService.html" title="Service managing external insulin delivery control (BLE IDS, CTS, and BAS).">ControlService</a></span> &amp; <span class="tt"><a class="el" href="classBLEComm.html" title="Singleton manager for the Zephyr BLE stack, connections, pairing, and bonds.">BLEComm</a></span>:</b><ul>
 <li>Full Bluetooth SIG <b>IDS</b> (Status, Status Changed, Annunciations, Features, Command Control Point, RACP/History Data), <b>CTS</b>, <b>DIS</b>, and <b>BAS</b>, with unit tests for malformed packets and state machines.</li>
 <li>Custom <b>InsuBox Settings Service</b> (including Dexcom G7 pairing payload) and <b>IDAS</b> skeleton.</li>
 <li>Mandatory BLE LE Secure Connections with MITM passkey confirmation and bonded-only therapy control.</li>

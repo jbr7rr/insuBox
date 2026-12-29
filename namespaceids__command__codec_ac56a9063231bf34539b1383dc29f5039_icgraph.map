@@ -14,9 +14,9 @@
 <area shape="poly" id="edge11_Node000001_Node000009" title=" " alt="" coords="927,199,898,206,897,201,932,198"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="755,56,732,71,616,136,613,131,729,67,750,58"/>
 <area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="521,167,444,193,442,188,526,166"/>
-<area shape="rect" id="Node000005" href="$classInsulinDeliveryDevice.html#a5e6cf4fa2e18cee0f7dded7e447fd5f3" title="Handle GATT write to the IDD Command Control Point characteristic." alt="" coords="5,191,233,235"/>
+<area shape="rect" id="Node000005" href="$classInsulinDeliveryDevice.html#adb982b17a82a2ba5dc0458cbacf2b841" title="Handle GATT write to the IDD Command Control Point characteristic." alt="" coords="5,191,233,235"/>
 <area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="263,214,234,216,233,210,268,212"/>
-<area shape="rect" id="Node000007" href="$classInsulinDeliveryDevice.html#aedc6fef1baa5bd388c2d38818e8b6485" title="Handle the pump&#39;s answer to a request, possibly from another sender." alt="" coords="506,315,671,359"/>
+<area shape="rect" id="Node000007" href="$classInsulinDeliveryDevice.html#a20332975f921d96883468421ec74c293" title="Handle the pump&#39;s answer to a request, possibly from another sender." alt="" coords="506,315,671,359"/>
 <area shape="poly" id="edge7_Node000006_Node000007" title=" " alt="" coords="712,337,671,340,671,334,718,337"/>
 <area shape="poly" id="edge9_Node000008_Node000003" title=" " alt="" coords="712,148,683,150,683,145,717,147"/>
 <area shape="poly" id="edge12_Node000009_Node000003" title=" " alt="" coords="722,190,636,165,636,159,727,189"/>

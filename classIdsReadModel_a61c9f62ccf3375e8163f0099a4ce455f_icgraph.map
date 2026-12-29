@@ -8,18 +8,18 @@
 <area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="1066,179,955,204,954,199,1061,179"/>
 <area shape="rect" id="Node000003" href="$classIdsReadModel.html#a1dd2713a55d59c0ff2cd3ff5f2e2485c" title="Run an IDD Status Reader Control Point procedure (IDS 3.6)." alt="" coords="516,79,722,124"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="752,105,723,106,722,101,757,104"/>
-<area shape="rect" id="Node000004" href="$classInsulinDeliveryDevice.html#a1b0fc6eacff20a5810be1947b0a331f8" title="Handle GATT write to the IDD Status Reader Control Point characteristic." alt="" coords="226,5,460,67"/>
+<area shape="rect" id="Node000004" href="$classInsulinDeliveryDevice.html#a27811a7f140d539589520e90253bc6f5" title="Handle GATT write to the IDD Status Reader Control Point characteristic." alt="" coords="226,5,460,67"/>
 <area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="504,75,460,67,460,61,510,75"/>
 <area shape="rect" id="Node000005" href="$tst__IdsReadModel_8cpp.html#abaf02ca0320c974b349289ba75de7360" title=" " alt="" coords="309,92,377,119"/>
 <area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="498,104,378,108,377,102,503,102"/>
 <area shape="rect" id="Node000007" href="$classIdsReadModel.html#aa1af99a49c4ceb8c85c54f5ca649a451" title="Take over the therapy state, including annunciations and anything that blocks delivery." alt="" coords="218,148,468,175"/>
 <area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="523,162,469,164,468,159,528,161"/>
-<area shape="rect" id="Node000008" href="$classInsulinDeliveryDevice.html#a0fa5654a129e17dc23b3c8528c9aeadb" title="Handle a new therapy state, including basal rates, annunciations, and anything that blocks delivery." alt="" coords="5,108,170,153"/>
+<area shape="rect" id="Node000008" href="$classInsulinDeliveryDevice.html#aadbcf19352bd4bc13c4c65a5cb8f459d" title="Handle a new therapy state, including basal rates, annunciations, and anything that blocks delivery." alt="" coords="5,108,170,153"/>
 <area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="205,146,171,143,170,138,210,144"/>
 <area shape="rect" id="Node000009" href="$tst__IdsReadModel_8cpp.html#ae980b93d9a1e61f3a1c82b480c37b706" title=" " alt="" coords="61,177,114,205"/>
 <area shape="poly" id="edge8_Node000007_Node000009" title=" " alt="" coords="200,179,115,190,114,185,204,176"/>
 <area shape="poly" id="edge10_Node000010_Node000006" title=" " alt="" coords="796,199,689,179,690,173,801,199"/>
-<area shape="rect" id="Node000011" href="$classInsulinDeliveryDevice.html#a618cada12b6f86f804b637e1937d159f" title="Handle GATT read of the IDD Status characteristic." alt="" coords="537,199,701,244"/>
+<area shape="rect" id="Node000011" href="$classInsulinDeliveryDevice.html#a28b757ff85de5ace3498d1a639f59422" title="Handle GATT read of the IDD Status characteristic." alt="" coords="537,199,701,244"/>
 <area shape="poly" id="edge11_Node000010_Node000011" title=" " alt="" coords="785,218,702,223,702,217,791,218"/>
 <area shape="rect" id="Node000012" href="$tst__IdsReadModel_8cpp.html#a4f6a1f4cb48f55a43397896bc2070c06" title=" " alt="" coords="585,268,653,295"/>
 <area shape="poly" id="edge12_Node000010_Node000012" title=" " alt="" coords="813,234,723,259,654,276,654,271,722,254,807,235"/>

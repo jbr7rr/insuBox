@@ -1,6 +1,6 @@
 <map id="IdsReadModel::features" name="IdsReadModel::features">
 <area shape="rect" id="Node000001" title="Encode IDD Features (IDS 4.4)." alt="" coords="218,44,393,72"/>
-<area shape="rect" id="Node000002" href="$classInsulinDeliveryDevice.html#acdfe65f9ea09639793b3d1bde962cf74" title="Handle GATT read of the IDD Features characteristic." alt="" coords="5,5,170,50"/>
+<area shape="rect" id="Node000002" href="$classInsulinDeliveryDevice.html#a5b1519b6c600ba50385989b70782e8a4" title="Handle GATT read of the IDD Features characteristic." alt="" coords="5,5,170,50"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="199,44,170,42,170,37,205,43"/>
 <area shape="rect" id="Node000003" href="$tst__IdsReadModel_8cpp.html#afd556419901e36fa5557fadffe88be11" title=" " alt="" coords="53,74,122,102"/>
 <area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="199,73,123,86,122,80,205,72"/>

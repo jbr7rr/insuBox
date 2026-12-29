@@ -1,0 +1,7 @@
+<map id="resetFakeGattNotify" name="resetFakeGattNotify">
+<area shape="rect" id="Node000001" title="Reset the fake GATT notification recorder and optional error injection." alt="" coords="196,44,346,72"/>
+<area shape="rect" id="Node000002" href="$classControlServiceTest.html#af694f3591d9cb4fe6f615789b28d2538" title=" " alt="" coords="5,5,148,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="178,45,148,42,148,36,183,44"/>
+<area shape="rect" id="Node000003" href="$tst__ControlService_8cpp.html#a6b3d185c94690c3aa15d79f3a71dbde2" title=" " alt="" coords="42,74,111,102"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="178,72,112,85,111,80,183,71"/>
+</map>

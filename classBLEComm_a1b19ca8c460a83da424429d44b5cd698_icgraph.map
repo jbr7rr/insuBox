@@ -1,9 +1,0 @@
-<map id="BLEComm::storeConnectionRef" name="BLEComm::storeConnectionRef">
-<area shape="rect" id="Node000001" title=" " alt="" coords="442,32,666,60"/>
-<area shape="rect" id="Node000002" href="$classBLEComm.html#ac24fc7fca967f275b390418bf2675e8b" title=" " alt="" coords="217,5,394,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="424,32,394,31,394,26,429,32"/>
-<area shape="rect" id="Node000004" href="$classBLEComm.html#af50847fe35fba732aed2bfe79c9bc3a3" title="Initiate an outgoing BLE connection to a peer device." alt="" coords="232,57,379,85"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="429,59,380,66,379,61,424,59"/>
-<area shape="rect" id="Node000003" href="$classBLEComm.html#a351a87dde4318148076d29c7786af120" title=" " alt="" coords="5,5,169,33"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="199,20,169,22,169,17,204,19"/>
-</map>

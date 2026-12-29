@@ -93,16 +93,19 @@ $(function(){initNavTree('fakes_8h.html','',''); });
 <div class="contents">
 <div class="textblock"><code>#include &lt;cstdint&gt;</code><br />
 <code>#include &lt;optional&gt;</code><br />
+<code>#include &lt;vector&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for fakes.h:</div>
 <div class="dyncontent">
 <div class="center"><img src="fakes_8h__incl.png" border="0" usemap="#atests_2lib_2control_2fakes_8h" loading="lazy" alt=""/></div>
 <map name="atests_2lib_2control_2fakes_8h" id="atests_2lib_2control_2fakes_8h">
-<area shape="rect" title=" " alt="" coords="5,5,179,33"/>
-<area shape="rect" title=" " alt="" coords="13,81,78,109"/>
-<area shape="poly" title=" " alt="" coords="86,32,64,70,60,66,81,35"/>
-<area shape="rect" title=" " alt="" coords="102,81,176,109"/>
-<area shape="poly" title=" " alt="" coords="102,31,125,68,120,68,99,36"/>
+<area shape="rect" title=" " alt="" coords="45,5,218,33"/>
+<area shape="rect" title=" " alt="" coords="5,81,71,109"/>
+<area shape="poly" title=" " alt="" coords="117,33,68,73,65,69,112,34"/>
+<area shape="rect" title=" " alt="" coords="94,81,168,109"/>
+<area shape="poly" title=" " alt="" coords="133,32,134,66,129,64,130,36"/>
+<area shape="rect" title=" " alt="" coords="192,81,254,109"/>
+<area shape="poly" title=" " alt="" coords="149,31,198,71,193,72,147,36"/>
 </map>
 </div>
 </div><div class="textblock"><div class="dynheader">
@@ -110,11 +113,13 @@ This graph shows which files directly or indirectly include this file:</div>
 <div class="dyncontent">
 <div class="center"><img src="fakes_8h__dep__incl.png" border="0" usemap="#atests_2lib_2control_2fakes_8hdep" loading="lazy" alt=""/></div>
 <map name="atests_2lib_2control_2fakes_8hdep" id="atests_2lib_2control_2fakes_8hdep">
-<area shape="rect" title=" " alt="" coords="100,5,273,33"/>
+<area shape="rect" title=" " alt="" coords="177,5,350,33"/>
 <area shape="rect" href="tst__AnnunciationIds_8cpp.html" title=" " alt="" coords="5,81,165,126"/>
-<area shape="poly" title=" " alt="" coords="161,42,113,83,110,78,156,44"/>
-<area shape="rect" href="tst__InsulinDeliveryDevice_8cpp.html" title=" " alt="" coords="188,81,387,126"/>
-<area shape="poly" title=" " alt="" coords="215,41,263,80,258,80,214,46"/>
+<area shape="poly" title=" " alt="" coords="224,39,134,83,131,78,218,41"/>
+<area shape="rect" href="tst__ControlService_8cpp.html" title=" " alt="" coords="188,81,339,126"/>
+<area shape="poly" title=" " alt="" coords="266,47,266,82,261,79,262,51"/>
+<area shape="rect" href="tst__InsulinDeliveryDevice_8cpp.html" title=" " alt="" coords="363,81,562,126"/>
+<area shape="poly" title=" " alt="" coords="310,37,412,80,407,81,309,42"/>
 </map>
 </div>
 </div>
@@ -125,10 +130,84 @@ Classes</h2></td></tr>
 <tr class="memitem:FakeSettings" id="r_FakeSettings"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structFakeSettings.html">FakeSettings</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Settings storage in RAM. Set an error to make loading or saving fail.  <a href="structFakeSettings.html#details">More...</a><br /></td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
+Functions</h2></td></tr>
+<tr class="memitem:af8a89f3f9b64d0798315b7383310526e" id="r_af8a89f3f9b64d0798315b7383310526e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af8a89f3f9b64d0798315b7383310526e">resetFakeGattNotify</a> (int error=0, int successesBeforeError=0)</td></tr>
+<tr class="memdesc:af8a89f3f9b64d0798315b7383310526e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reset the fake GATT notification recorder and optional error injection.  <br /></td></tr>
+<tr class="memitem:a7bbbbd1b510b9120d8dadeb7456165cf" id="r_a7bbbbd1b510b9120d8dadeb7456165cf"><td class="memItemLeft" align="right" valign="top">const std::vector&lt; std::vector&lt; uint8_t &gt; &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7bbbbd1b510b9120d8dadeb7456165cf">fakeGattNotifications</a> ()</td></tr>
+<tr class="memdesc:a7bbbbd1b510b9120d8dadeb7456165cf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return all payloads delivered through the fake <span class="tt"><a class="el" href="tst__InsulinDeliveryDevice_8cpp.html#ab3fd70f379d2123760c753c050d3b3c5">bt_gatt_notify_cb()</a></span>.  <br /></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
 <tr class="memitem:a0cb99043bd25913ee4433d5e38edcba3" id="r_a0cb99043bd25913ee4433d5e38edcba3"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structFakeSettings.html">FakeSettings</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0cb99043bd25913ee4433d5e38edcba3">gSettings</a></td></tr>
 </table>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="a7bbbbd1b510b9120d8dadeb7456165cf" name="a7bbbbd1b510b9120d8dadeb7456165cf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7bbbbd1b510b9120d8dadeb7456165cf">&#9670;&#160;</a></span>fakeGattNotifications()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">const std::vector&lt; std::vector&lt; uint8_t &gt; &gt; &amp; fakeGattNotifications </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Return all payloads delivered through the fake <span class="tt"><a class="el" href="tst__InsulinDeliveryDevice_8cpp.html#ab3fd70f379d2123760c753c050d3b3c5">bt_gatt_notify_cb()</a></span>. </p>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="fakes_8h_a7bbbbd1b510b9120d8dadeb7456165cf_icgraph.png" border="0" usemap="#afakes_8h_a7bbbbd1b510b9120d8dadeb7456165cf_icgraph" loading="lazy" alt=""/></div>
+<map name="afakes_8h_a7bbbbd1b510b9120d8dadeb7456165cf_icgraph" id="afakes_8h_a7bbbbd1b510b9120d8dadeb7456165cf_icgraph">
+<area shape="rect" title="Return all payloads delivered through the fake bt_gatt_notify_cb()." alt="" coords="122,32,281,60"/>
+<area shape="rect" href="tst__ControlService_8cpp.html#a80e941e4c72a36c924dd5c281a249e98" title=" " alt="" coords="5,5,74,33"/>
+<area shape="poly" title=" " alt="" coords="104,31,75,27,74,22,109,29"/>
+<area shape="rect" href="tst__ControlService_8cpp.html#a6b3d185c94690c3aa15d79f3a71dbde2" title=" " alt="" coords="5,57,74,85"/>
+<area shape="poly" title=" " alt="" coords="104,61,75,68,74,63,109,60"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="af8a89f3f9b64d0798315b7383310526e" name="af8a89f3f9b64d0798315b7383310526e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af8a89f3f9b64d0798315b7383310526e">&#9670;&#160;</a></span>resetFakeGattNotify()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void resetFakeGattNotify </td>
+          <td>(</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>error</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>successesBeforeError</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Reset the fake GATT notification recorder and optional error injection. </p>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="fakes_8h_af8a89f3f9b64d0798315b7383310526e_icgraph.png" border="0" usemap="#afakes_8h_af8a89f3f9b64d0798315b7383310526e_icgraph" loading="lazy" alt=""/></div>
+<map name="afakes_8h_af8a89f3f9b64d0798315b7383310526e_icgraph" id="afakes_8h_af8a89f3f9b64d0798315b7383310526e_icgraph">
+<area shape="rect" title="Reset the fake GATT notification recorder and optional error injection." alt="" coords="196,44,346,72"/>
+<area shape="rect" href="classControlServiceTest.html#af694f3591d9cb4fe6f615789b28d2538" title=" " alt="" coords="5,5,148,50"/>
+<area shape="poly" title=" " alt="" coords="178,45,148,42,148,36,183,44"/>
+<area shape="rect" href="tst__ControlService_8cpp.html#a6b3d185c94690c3aa15d79f3a71dbde2" title=" " alt="" coords="42,74,111,102"/>
+<area shape="poly" title=" " alt="" coords="178,72,112,85,111,80,183,71"/>
+</map>
+</div>
+
+</div>
+</div>
 <a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
 <a id="a0cb99043bd25913ee4433d5e38edcba3" name="a0cb99043bd25913ee4433d5e38edcba3"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a0cb99043bd25913ee4433d5e38edcba3">&#9670;&#160;</a></span>gSettings</h2>

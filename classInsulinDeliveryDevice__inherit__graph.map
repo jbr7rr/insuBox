@@ -1,9 +1,0 @@
-<map id="InsulinDeliveryDevice" name="InsulinDeliveryDevice">
-<area shape="rect" id="Node000001" title=" " alt="" coords="117,81,281,109"/>
-<area shape="rect" id="Node000004" href="$classTestDevice.html" title=" " alt="" coords="153,157,245,184"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="201,123,201,158,197,155,197,126"/>
-<area shape="rect" id="Node000002" href="$classIInsulinDeliveryDevice.html" title=" " alt="" coords="5,5,174,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="122,39,182,80,177,81,121,45"/>
-<area shape="rect" id="Node000003" href="$classIInsulinDeliveryDeviceCallback.html" title=" " alt="" coords="197,5,422,33"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="280,40,220,83,217,78,275,43"/>
-</map>

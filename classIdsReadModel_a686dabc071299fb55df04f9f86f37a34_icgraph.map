@@ -1,5 +1,5 @@
 <map id="IdsReadModel::annunciationIdsUsed" name="IdsReadModel::annunciationIdsUsed">
 <area shape="rect" id="Node000001" title="Count the instance IDs used since boot." alt="" coords="218,5,423,50"/>
-<area shape="rect" id="Node000002" href="$classInsulinDeliveryDevice.html#aaac6f97e115169796a31a084fb5154c9" title="Initialize the insulin delivery device and register its GATT service." alt="" coords="5,5,170,50"/>
+<area shape="rect" id="Node000002" href="$classInsulinDeliveryDevice.html#a436d3f0cc6b5aa86eaf5fa29c25b9498" title="Initialize the insulin delivery device and register its GATT service." alt="" coords="5,5,170,50"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="199,28,170,30,170,25,204,27"/>
 </map>

@@ -94,7 +94,7 @@ $(function(){initNavTree('ShellService_8h_source.html','',''); });
 <a href="ShellService_8h.html">Go to the documentation of this file.</a><div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="preprocessor">#ifndef SHELL_SERVICE_H</span></div>
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span><span class="preprocessor">#define SHELL_SERVICE_H</span></div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
-<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#include &lt;<a class="code" href="BLEComm_8h.html">ble/BLEComm.h</a>&gt;</span></div>
+<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#include &lt;<a class="code" href="BleServiceMessages_8h.html">ble/BleServiceMessages.h</a>&gt;</span></div>
 <div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#include &lt;<a class="code" href="DfuServiceMessages_8h.html">dfu/DfuServiceMessages.h</a>&gt;</span></div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="preprocessor">#include &lt;<a class="code" href="EventDispatcher_8h.html">events/EventDispatcher.h</a>&gt;</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="preprocessor">#include &lt;<a class="code" href="PumpServiceMessages_8h.html">pump/PumpServiceMessages.h</a>&gt;</span></div>
@@ -180,7 +180,7 @@ $(function(){initNavTree('ShellService_8h_source.html','',''); });
 </div>
 <div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span> </div>
 <div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span><span class="preprocessor">#endif </span><span class="comment">// SHELL_SERVICE_H</span></div>
-<div class="ttc" id="aBLEComm_8h_html"><div class="ttname"><a href="BLEComm_8h.html">BLEComm.h</a></div></div>
+<div class="ttc" id="aBleServiceMessages_8h_html"><div class="ttname"><a href="BleServiceMessages_8h.html">BleServiceMessages.h</a></div></div>
 <div class="ttc" id="aDfuServiceMessages_8h_html"><div class="ttname"><a href="DfuServiceMessages_8h.html">DfuServiceMessages.h</a></div></div>
 <div class="ttc" id="aEventDispatcher_8h_html"><div class="ttname"><a href="EventDispatcher_8h.html">EventDispatcher.h</a></div></div>
 <div class="ttc" id="aIdsEnums_8h_html_a450fa252027a1c5239a242d66770f581"><div class="ttname"><a href="IdsEnums_8h.html#a450fa252027a1c5239a242d66770f581">OperationalState</a></div><div class="ttdeci">OperationalState</div><div class="ttdef"><b>Definition</b> IdsEnums.h:16</div></div>
@@ -225,9 +225,9 @@ $(function(){initNavTree('ShellService_8h_source.html','',''); });
 <div class="ttc" id="aclassutils_1_1mutex_html"><div class="ttname"><a href="classutils_1_1mutex.html">utils::mutex</a></div><div class="ttdoc">C++ mutex wrapper around Zephyr k_mutex.</div><div class="ttdef"><b>Definition</b> mutex.h:13</div></div>
 <div class="ttc" id="amutex_8h_html"><div class="ttname"><a href="mutex_8h.html">mutex.h</a></div></div>
 <div class="ttc" id="astructBolusProgressUpdate_html"><div class="ttname"><a href="structBolusProgressUpdate.html">BolusProgressUpdate</a></div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:95</div></div>
-<div class="ttc" id="astructBtBluetoothStateChanged_html"><div class="ttname"><a href="structBtBluetoothStateChanged.html">BtBluetoothStateChanged</a></div><div class="ttdef"><b>Definition</b> BLEComm.h:23</div></div>
-<div class="ttc" id="astructBtPairingStateChanged_html"><div class="ttname"><a href="structBtPairingStateChanged.html">BtPairingStateChanged</a></div><div class="ttdoc">Progress of the pairing window and of pairing attempts within it.</div><div class="ttdef"><b>Definition</b> BLEComm.h:62</div></div>
-<div class="ttc" id="astructBtPassKeyConfirmRequest_html"><div class="ttname"><a href="structBtPassKeyConfirmRequest.html">BtPassKeyConfirmRequest</a></div><div class="ttdef"><b>Definition</b> BLEComm.h:30</div></div>
+<div class="ttc" id="astructBtBluetoothStateChanged_html"><div class="ttname"><a href="structBtBluetoothStateChanged.html">BtBluetoothStateChanged</a></div><div class="ttdoc">Published when a phone BLE connection is established or closed.</div><div class="ttdef"><b>Definition</b> BleServiceMessages.h:22</div></div>
+<div class="ttc" id="astructBtPairingStateChanged_html"><div class="ttname"><a href="structBtPairingStateChanged.html">BtPairingStateChanged</a></div><div class="ttdoc">Progress of the pairing window and of pairing attempts within it.</div><div class="ttdef"><b>Definition</b> BleServiceMessages.h:67</div></div>
+<div class="ttc" id="astructBtPassKeyConfirmRequest_html"><div class="ttname"><a href="structBtPassKeyConfirmRequest.html">BtPassKeyConfirmRequest</a></div><div class="ttdoc">Request for the user to confirm a BLE passkey on the pump screen.</div><div class="ttdef"><b>Definition</b> BleServiceMessages.h:32</div></div>
 <div class="ttc" id="astructPumpAnnunciationStatus_html"><div class="ttname"><a href="structPumpAnnunciationStatus.html">PumpAnnunciationStatus</a></div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:14</div></div>
 <div class="ttc" id="astructPumpTherapySnapshot_html"><div class="ttname"><a href="structPumpTherapySnapshot.html">PumpTherapySnapshot</a></div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:241</div></div>
 <div class="ttc" id="astructShellService_1_1ObservedPumpStatus_html"><div class="ttname"><a href="structShellService_1_1ObservedPumpStatus.html">ShellService::ObservedPumpStatus</a></div><div class="ttdef"><b>Definition</b> ShellService.h:143</div></div>

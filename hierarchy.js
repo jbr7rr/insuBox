@@ -29,7 +29,6 @@ var hierarchy =
     [ "PumpService::BasalWorkContainer", "structPumpService_1_1BasalWorkContainer.html", null ],
     [ "BatteryStatus", "structBatteryStatus.html", null ],
     [ "BLEComm", "classBLEComm.html", null ],
-    [ "BleConnection", "structBleConnection.html", null ],
     [ "BasalProfileRecord::Block", "structBasalProfileRecord_1_1Block.html", null ],
     [ "BolusProgressUpdate", "structBolusProgressUpdate.html", null ],
     [ "HmiService::BolusProgressUpdateTask", "structHmiService_1_1BolusProgressUpdateTask.html", null ],
@@ -54,7 +53,6 @@ var hierarchy =
     [ "ClockSyncResult", "structClockSyncResult.html", null ],
     [ "PumpService::ClockSyncSideEffects", "structPumpService_1_1ClockSyncSideEffects.html", null ],
     [ "PumpService::CommandWorkContainer", "structPumpService_1_1CommandWorkContainer.html", null ],
-    [ "BLEComm::CompareBtAddr", "structBLEComm_1_1CompareBtAddr.html", null ],
     [ "Motor::CompletionWork", "structMotor_1_1CompletionWork.html", null ],
     [ "Controller", null, [
       [ "pump.PumpController", "classpump_1_1PumpController.html", null ]
@@ -86,7 +84,6 @@ var hierarchy =
     [ "hmi_ui::HoldConfirmCallbacks", "structhmi__ui_1_1HoldConfirmCallbacks.html", null ],
     [ "hmi_ui::HoldConfirmConfig", "structhmi__ui_1_1HoldConfirmConfig.html", null ],
     [ "hmi_ui::HoldConfirmScreen", "classhmi__ui_1_1HoldConfirmScreen.html", null ],
-    [ "IBLECallback", "classIBLECallback.html", null ],
     [ "ICallbackHolder", "classICallbackHolder.html", [
       [ "CallbackHolder< Event >", "classCallbackHolder.html", null ]
     ] ],
@@ -105,19 +102,12 @@ var hierarchy =
       [ "MockHmiDevice", "classMockHmiDevice.html", null ],
       [ "VirtualHmiDevice", "classVirtualHmiDevice.html", null ]
     ] ],
-    [ "IInsulinDeliveryDevice", "classIInsulinDeliveryDevice.html", [
-      [ "InsulinDeliveryDevice", "classInsulinDeliveryDevice.html", [
-        [ "TestDevice", "classTestDevice.html", null ]
-      ] ]
-    ] ],
-    [ "IInsulinDeliveryDeviceCallback", "classIInsulinDeliveryDeviceCallback.html", [
-      [ "InsulinDeliveryDevice", "classInsulinDeliveryDevice.html", null ]
-    ] ],
     [ "IMotorCallback", "classIMotorCallback.html", [
       [ "MockMotorCallback", "classMockMotorCallback.html", null ]
     ] ],
     [ "InFlightDelivery", "structInFlightDelivery.html", null ],
     [ "InsuBoxBatteryThresholds", "structInsuBoxBatteryThresholds.html", null ],
+    [ "InsulinDeliveryDevice", "classInsulinDeliveryDevice.html", null ],
     [ "InsulinTotals", "structInsulinTotals.html", null ],
     [ "IPosSensor", "classIPosSensor.html", [
       [ "MockPosSensor", "classMockPosSensor.html", null ],
@@ -240,6 +230,7 @@ var hierarchy =
     [ "TempBasalRequest", "structTempBasalRequest.html", null ],
     [ "testing::Test", null, [
       [ "AnnunciationIdsTest", "classAnnunciationIdsTest.html", null ],
+      [ "ControlServiceTest", "classControlServiceTest.html", null ],
       [ "EventDispatcherTest", "classEventDispatcherTest.html", null ],
       [ "HistoryExportTest", "classHistoryExportTest.html", null ],
       [ "HmiServiceTest", "classHmiServiceTest.html", null ],

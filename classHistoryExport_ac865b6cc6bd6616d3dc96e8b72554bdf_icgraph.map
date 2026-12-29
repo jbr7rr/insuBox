@@ -1,5 +1,5 @@
 <map id="HistoryExport::isAbort" name="HistoryExport::isAbort">
 <area shape="rect" id="Node000001" title="Check whether a request is Abort Operation, the only one that is allowed while an export runs." alt="" coords="291,22,455,50"/>
-<area shape="rect" id="Node000002" href="$classInsulinDeliveryDevice.html#a20fbb4a21966123770a6470e17b191d4" title="Handle GATT write to the IDD Record Access Control Point characteristic." alt="" coords="5,5,243,67"/>
+<area shape="rect" id="Node000002" href="$classInsulinDeliveryDevice.html#a0418e977a67bb11a6d37c4e8da5c62ee" title="Handle GATT write to the IDD Record Access Control Point characteristic." alt="" coords="5,5,243,67"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="272,36,243,39,243,34,278,36"/>
 </map>

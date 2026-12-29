@@ -1,7 +1,9 @@
 <map id="tests/lib/control/fakes.h" name="tests/lib/control/fakes.h">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,5,179,33"/>
-<area shape="rect" id="Node000002" title=" " alt="" coords="13,81,78,109"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="86,32,64,70,60,66,81,35"/>
-<area shape="rect" id="Node000003" title=" " alt="" coords="102,81,176,109"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="102,31,125,68,120,68,99,36"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="45,5,218,33"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,81,71,109"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="117,33,68,73,65,69,112,34"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="94,81,168,109"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="133,32,134,66,129,64,130,36"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="192,81,254,109"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="149,31,198,71,193,72,147,36"/>
 </map>

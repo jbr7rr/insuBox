@@ -1,5 +1,13 @@
 <map id="bt_cts::init" name="bt_cts::init">
-<area shape="rect" id="Node000001" title="Prepare the Current Time Service. The clock cannot be set by a phone before this." alt="" coords="199,5,288,33"/>
-<area shape="rect" id="Node000002" href="$classControlService.html#a593e7ff80aa5327ebbeb25a39e1aad35" title="Initialize the underlying insulin delivery device and subscribe to events." alt="" coords="5,5,151,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="181,19,151,22,151,17,186,19"/>
+<area shape="rect" id="Node000001" title="Prepare the Current Time Service. The clock cannot be set by a phone before this." alt="" coords="315,84,404,112"/>
+<area shape="rect" id="Node000002" href="$classControlService.html#a593e7ff80aa5327ebbeb25a39e1aad35" title="Initialize the underlying BLE control services and GATT handlers." alt="" coords="122,84,267,112"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="297,98,268,100,267,95,302,97"/>
+<area shape="rect" id="Node000003" href="$tst__ControlService_8cpp.html#a80e941e4c72a36c924dd5c281a249e98" title=" " alt="" coords="5,5,74,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="149,78,68,36,69,31,154,75"/>
+<area shape="rect" id="Node000004" href="$tst__ControlService_8cpp.html#a6b3d185c94690c3aa15d79f3a71dbde2" title=" " alt="" coords="5,57,74,85"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="104,84,75,80,74,74,109,81"/>
+<area shape="rect" id="Node000005" href="$tst__ControlService_8cpp.html#af18fa245aedcf0ad3c4f4e83fc918213" title=" " alt="" coords="5,109,74,137"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="104,114,75,120,73,115,108,111"/>
+<area shape="rect" id="Node000006" href="$tst__ControlService_8cpp.html#af93f560c6d1f30388c525f6489c084f4" title=" " alt="" coords="5,161,74,189"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="153,121,70,163,68,158,150,117"/>
 </map>

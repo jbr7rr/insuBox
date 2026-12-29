@@ -1,5 +1,5 @@
 <map id="IdsReadModel::setFirstAnnunciationId" name="IdsReadModel::setFirstAnnunciationId">
 <area shape="rect" id="Node000001" title="Set the instance ID of the first annunciation since boot, so IDs are not reused after a restart." alt="" coords="218,14,484,42"/>
-<area shape="rect" id="Node000002" href="$classInsulinDeliveryDevice.html#aaac6f97e115169796a31a084fb5154c9" title="Initialize the insulin delivery device and register its GATT service." alt="" coords="5,5,170,50"/>
+<area shape="rect" id="Node000002" href="$classInsulinDeliveryDevice.html#a436d3f0cc6b5aa86eaf5fa29c25b9498" title="Initialize the insulin delivery device and register its GATT service." alt="" coords="5,5,170,50"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="199,28,170,30,170,25,205,27"/>
 </map>

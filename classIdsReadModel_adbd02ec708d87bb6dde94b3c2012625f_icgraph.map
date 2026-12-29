@@ -2,7 +2,7 @@
 <area shape="rect" id="Node000001" title=" " alt="" coords="542,57,769,85"/>
 <area shape="rect" id="Node000002" href="$classIdsReadModel.html#a1dd2713a55d59c0ff2cd3ff5f2e2485c" title="Run an IDD Status Reader Control Point procedure (IDS 3.6)." alt="" coords="288,48,494,93"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="524,71,495,73,494,68,529,71"/>
-<area shape="rect" id="Node000003" href="$classInsulinDeliveryDevice.html#a1b0fc6eacff20a5810be1947b0a331f8" title="Handle GATT write to the IDD Status Reader Control Point characteristic." alt="" coords="5,5,240,67"/>
+<area shape="rect" id="Node000003" href="$classInsulinDeliveryDevice.html#a27811a7f140d539589520e90253bc6f5" title="Handle GATT write to the IDD Status Reader Control Point characteristic." alt="" coords="5,5,240,67"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="270,56,240,54,240,49,275,55"/>
 <area shape="rect" id="Node000004" href="$tst__IdsReadModel_8cpp.html#abaf02ca0320c974b349289ba75de7360" title=" " alt="" coords="88,92,157,119"/>
 <area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="275,86,157,104,157,99,270,86"/>

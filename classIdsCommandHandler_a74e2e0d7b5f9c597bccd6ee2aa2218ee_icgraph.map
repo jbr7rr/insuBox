@@ -1,5 +1,5 @@
 <map id="IdsCommandHandler::isStop" name="IdsCommandHandler::isStop">
 <area shape="rect" id="Node000001" title="Check whether a command stops the therapy, which must also work while a history export runs." alt="" coords="281,5,447,50"/>
-<area shape="rect" id="Node000002" href="$classInsulinDeliveryDevice.html#a5e6cf4fa2e18cee0f7dded7e447fd5f3" title="Handle GATT write to the IDD Command Control Point characteristic." alt="" coords="5,5,233,50"/>
+<area shape="rect" id="Node000002" href="$classInsulinDeliveryDevice.html#adb982b17a82a2ba5dc0458cbacf2b841" title="Handle GATT write to the IDD Command Control Point characteristic." alt="" coords="5,5,233,50"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="262,28,233,30,233,25,268,28"/>
 </map>

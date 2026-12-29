@@ -1,5 +1,5 @@
 <map id="bt_gatt_attr_read" name="bt_gatt_attr_read">
 <area shape="rect" id="Node000001" title=" " alt="" coords="218,14,351,42"/>
-<area shape="rect" id="Node000002" href="$classInsulinDeliveryDevice.html#acdfe65f9ea09639793b3d1bde962cf74" title="Handle GATT read of the IDD Features characteristic." alt="" coords="5,5,170,50"/>
+<area shape="rect" id="Node000002" href="$classInsulinDeliveryDevice.html#a5b1519b6c600ba50385989b70782e8a4" title="Handle GATT read of the IDD Features characteristic." alt="" coords="5,5,170,50"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="199,28,170,30,170,25,205,27"/>
 </map>

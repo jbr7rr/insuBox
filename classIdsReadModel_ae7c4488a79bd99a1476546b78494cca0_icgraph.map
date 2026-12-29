@@ -1,5 +1,5 @@
 <map id="IdsReadModel::onBolusProgress" name="IdsReadModel::onBolusProgress">
 <area shape="rect" id="Node000001" title="Take over how much of a bolus was delivered." alt="" coords="218,14,447,42"/>
-<area shape="rect" id="Node000002" href="$classInsulinDeliveryDevice.html#a2499a042413949e4f3a3d5a869b28a5a" title="Handle the progress of a bolus or basal dose." alt="" coords="5,5,170,50"/>
+<area shape="rect" id="Node000002" href="$classInsulinDeliveryDevice.html#af108e7f17014b46c72329454363f9075" title="Handle the progress of a bolus or basal dose." alt="" coords="5,5,170,50"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="199,28,170,30,170,25,204,27"/>
 </map>

@@ -12,8 +12,8 @@ var searchData=
   ['clocksyncresult_9',['ClockSyncResult',['../structClockSyncResult.html',1,'']]],
   ['clocksyncsideeffects_10',['ClockSyncSideEffects',['../structPumpService_1_1ClockSyncSideEffects.html',1,'PumpService']]],
   ['commandworkcontainer_11',['CommandWorkContainer',['../structPumpService_1_1CommandWorkContainer.html',1,'PumpService']]],
-  ['comparebtaddr_12',['CompareBtAddr',['../structBLEComm_1_1CompareBtAddr.html',1,'BLEComm']]],
-  ['completionwork_13',['CompletionWork',['../structMotor_1_1CompletionWork.html',1,'Motor']]],
-  ['controlservice_14',['ControlService',['../classControlService.html',1,'']]],
+  ['completionwork_12',['CompletionWork',['../structMotor_1_1CompletionWork.html',1,'Motor']]],
+  ['controlservice_13',['ControlService',['../classControlService.html',1,'']]],
+  ['controlservicetest_14',['ControlServiceTest',['../classControlServiceTest.html',1,'']]],
   ['countersteptimer_15',['CounterStepTimer',['../classCounterStepTimer.html',1,'']]]
 ];

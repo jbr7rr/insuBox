@@ -1,5 +1,7 @@
 var NAVTREEINDEX1 =
 {
+"IdsEnums_8h.html#a4de6ec9da85cbeb8936ea22f3d5a4bd9ae93cb073813ef5a8dc25c8c2c914f0a7":[9,0,2,1,2,4,1],
+"IdsEnums_8h.html#a6652693ce90b2eaf8ebdbbb4d625ec31":[9,0,2,1,2,20],
 "IdsEnums_8h.html#a6652693ce90b2eaf8ebdbbb4d625ec31ab3263f5019002998e25002c8d59c884a":[9,0,2,1,2,20,0],
 "IdsEnums_8h.html#a681cd9ebf2c747484ffa5f495f9fbd4c":[9,0,2,1,2,7],
 "IdsEnums_8h.html#a681cd9ebf2c747484ffa5f495f9fbd4ca645d8e93ae9a6b3fd2a241125eee586e":[9,0,2,1,2,7,2],
@@ -247,7 +249,5 @@ var NAVTREEINDEX1 =
 "SafetySupervisor_8h_source.html":[9,0,2,6,12],
 "SafetyTypes_8h.html":[9,0,2,6,13],
 "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817b":[9,0,2,6,13,10],
-"SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba03e5f84f149aa200327ec0fa9f14072d":[9,0,2,6,13,10,6],
-"SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba22b449d5d6233ef936e03d8cb4c1b6ff":[9,0,2,6,13,10,9],
-"SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba2b7b47f1ea25f92bf8fd1cedf8b70c96":[9,0,2,6,13,10,14]
+"SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba03e5f84f149aa200327ec0fa9f14072d":[9,0,2,6,13,10,6]
 };

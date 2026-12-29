@@ -1,8 +1,8 @@
 var tst__InsulinDeliveryDevice_8cpp =
 [
-    [ "TestDevice", "classTestDevice.html", "classTestDevice" ],
     [ "InsulinDeliveryDeviceTest", "classInsulinDeliveryDeviceTest.html", "classInsulinDeliveryDeviceTest" ],
     [ "HistoryTest", "classHistoryTest.html", "classHistoryTest" ],
+    [ "TestDevice", "tst__InsulinDeliveryDevice_8cpp.html#aaff8b56d423535ac6cbc1a37b75bfc9e", null ],
     [ "bt_conn_ref", "tst__InsulinDeliveryDevice_8cpp.html#a060d51eb2208de6f805b1fc0672d2d0c", null ],
     [ "bt_conn_unref", "tst__InsulinDeliveryDevice_8cpp.html#a88630a6b9594f993ac679223dc2f25fd", null ],
     [ "bt_gatt_attr_read", "tst__InsulinDeliveryDevice_8cpp.html#a398a38f99c4fc01a4487bd45b81b0d40", null ],
@@ -10,6 +10,8 @@ var tst__InsulinDeliveryDevice_8cpp =
     [ "bt_gatt_indicate", "tst__InsulinDeliveryDevice_8cpp.html#a4f2272692cc0f1d44638828012296c80", null ],
     [ "bt_gatt_is_subscribed", "tst__InsulinDeliveryDevice_8cpp.html#a9ea8237b0963b36cf204c57d3537e956", null ],
     [ "bt_gatt_notify_cb", "tst__InsulinDeliveryDevice_8cpp.html#ab3fd70f379d2123760c753c050d3b3c5", null ],
+    [ "fakeGattNotifications", "tst__InsulinDeliveryDevice_8cpp.html#a7bbbbd1b510b9120d8dadeb7456165cf", null ],
+    [ "resetFakeGattNotify", "tst__InsulinDeliveryDevice_8cpp.html#a12c7b1ab928a2c11ad5c497dc6282e51", null ],
     [ "TEST_F", "tst__InsulinDeliveryDevice_8cpp.html#a985acbf7ceb7fb32626b13a1d8677913", null ],
     [ "TEST_F", "tst__InsulinDeliveryDevice_8cpp.html#a09f880ec6f72a2e7f9c817bf59a098f8", null ],
     [ "TEST_F", "tst__InsulinDeliveryDevice_8cpp.html#ad7bc84b32f80972bd5e7b279568cfd03", null ],

@@ -2,7 +2,7 @@
 <area shape="rect" id="Node000001" title=" " alt="" coords="453,256,592,284"/>
 <area shape="rect" id="Node000002" href="$classAnnunciationIds.html#a9344aeb922e910017e046274cf3c0aba" title="Load the first free ID and reserve the first block. Call once, after the settings are loaded." alt="" coords="242,256,405,284"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="435,271,406,273,405,268,440,270"/>
-<area shape="rect" id="Node000003" href="$classInsulinDeliveryDevice.html#aaac6f97e115169796a31a084fb5154c9" title="Initialize the insulin delivery device and register its GATT service." alt="" coords="17,5,182,50"/>
+<area shape="rect" id="Node000003" href="$classInsulinDeliveryDevice.html#a436d3f0cc6b5aa86eaf5fa29c25b9498" title="Initialize the insulin delivery device and register its GATT service." alt="" coords="17,5,182,50"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="309,242,292,204,266,156,233,107,192,64,176,53,175,48,195,60,237,103,271,153,297,201,314,243"/>
 <area shape="rect" id="Node000004" href="$classtest__history_1_1History.html#a8e94b0baf74bf4ef4f7aa770ea8b36f4" title=" " alt="" coords="10,74,189,102"/>
 <area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="304,244,260,180,228,146,192,117,170,105,168,99,195,112,232,142,264,177,310,243"/>

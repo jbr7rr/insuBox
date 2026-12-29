@@ -92,7 +92,7 @@ $(function(){initNavTree('classBLEComm.html','','classBLEComm-members'); });
 </div><!--header-->
 <div class="contents">
 
-<p>Singleton wrapper around the Zephyr BLE stack for C++ services.  
+<p>Singleton manager for the Zephyr BLE stack, connections, pairing, and bonds.  
  <a href="#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="BLEComm_8h_source.html">BLEComm.h</a>&gt;</code></p>
@@ -101,28 +101,16 @@ Collaboration diagram for BLEComm:</div>
 <div class="dyncontent">
 <div class="center"><img src="classBLEComm__coll__graph.png" border="0" usemap="#aBLEComm_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="aBLEComm_coll__map" id="aBLEComm_coll__map">
-<area shape="rect" title="Singleton wrapper around the Zephyr BLE stack for C++ services." alt="" coords="25,106,114,134"/>
+<area shape="rect" title="Singleton manager for the Zephyr BLE stack, connections, pairing, and bonds." alt="" coords="25,106,114,134"/>
 <area shape="rect" href="classEventDispatcher.html" title="Peer&#45;to&#45;peer typed event bus for inter&#45;service coordination." alt="" coords="5,5,134,33"/>
 <area shape="poly" title=" " alt="" coords="72,47,72,106,67,105,67,50"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
-Classes</h2></td></tr>
-<tr class="memitem:CompareBtAddr" id="r_CompareBtAddr"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structBLEComm_1_1CompareBtAddr.html">CompareBtAddr</a></td></tr>
-</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
 <tr class="memitem:a61c5b252f1f8a5a33ba7eba5a33b9cd2" id="r_a61c5b252f1f8a5a33ba7eba5a33b9cd2"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a61c5b252f1f8a5a33ba7eba5a33b9cd2">init</a> (<a class="el" href="classEventDispatcher.html">EventDispatcher</a> *dispatcher)</td></tr>
 <tr class="memdesc:a61c5b252f1f8a5a33ba7eba5a33b9cd2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initialize the Zephyr BLE stack, register callbacks, and start advertising.  <br /></td></tr>
-<tr class="memitem:af50847fe35fba732aed2bfe79c9bc3a3" id="r_af50847fe35fba732aed2bfe79c9bc3a3"><td class="memItemLeft" align="right" valign="top">static int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af50847fe35fba732aed2bfe79c9bc3a3">connect</a> (bt_addr_le_t &amp;peer, <a class="el" href="structBleConnection.html">BleConnection</a> *connection)</td></tr>
-<tr class="memdesc:af50847fe35fba732aed2bfe79c9bc3a3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initiate an outgoing BLE connection to a peer device.  <br /></td></tr>
-<tr class="memitem:a758f9fadf457636836ad77a10601da1c" id="r_a758f9fadf457636836ad77a10601da1c"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a758f9fadf457636836ad77a10601da1c">disconnect</a> (<a class="el" href="structBleConnection.html">BleConnection</a> *connection)</td></tr>
-<tr class="memdesc:a758f9fadf457636836ad77a10601da1c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Disconnect an active BLE connection and clear its stored reference.  <br /></td></tr>
-<tr class="memitem:a591a026d61b1c3d9fb83e4d9e4da5de2" id="r_a591a026d61b1c3d9fb83e4d9e4da5de2"><td class="memItemLeft" align="right" valign="top">static int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a591a026d61b1c3d9fb83e4d9e4da5de2">discover</a> (<a class="el" href="structBleConnection.html">BleConnection</a> *connection, struct bt_gatt_discover_params *params)</td></tr>
-<tr class="memdesc:a591a026d61b1c3d9fb83e4d9e4da5de2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Start GATT attribute discovery on an active BLE connection.  <br /></td></tr>
-<tr class="memitem:a081b8aa552974b5892c079f31d5c67a2" id="r_a081b8aa552974b5892c079f31d5c67a2"><td class="memItemLeft" align="right" valign="top">static int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a081b8aa552974b5892c079f31d5c67a2">subscribe</a> (<a class="el" href="structBleConnection.html">BleConnection</a> *connection, struct bt_gatt_subscribe_params *params)</td></tr>
-<tr class="memdesc:a081b8aa552974b5892c079f31d5c67a2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Subscribe to GATT notifications or indications on an active BLE connection.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-static-methods" class="groupheader"><a id="pri-static-methods" name="pri-static-methods"></a>
 Static Private Member Functions</h2></td></tr>
@@ -136,8 +124,6 @@ Static Private Member Functions</h2></td></tr>
 <tr class="memitem:a52137ade331a4227c2cd20c3ffa98237" id="r_a52137ade331a4227c2cd20c3ffa98237"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a52137ade331a4227c2cd20c3ffa98237">passkeyDisplay</a> (struct bt_conn *conn, unsigned int passkey)</td></tr>
 <tr class="memitem:afb134d3a739de32d47fc9fa5ea287149" id="r_afb134d3a739de32d47fc9fa5ea287149"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afb134d3a739de32d47fc9fa5ea287149">pairingComplete</a> (struct bt_conn *conn, bool bonded)</td></tr>
 <tr class="memitem:a54d712becbf6ed129f04b6b5933de0cc" id="r_a54d712becbf6ed129f04b6b5933de0cc"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a54d712becbf6ed129f04b6b5933de0cc">pairingFailed</a> (struct bt_conn *conn, enum bt_security_err reason)</td></tr>
-<tr class="memitem:a3a9e10f7847de5d0d66ccb52d94e22eb" id="r_a3a9e10f7847de5d0d66ccb52d94e22eb"><td class="memItemLeft" align="right" valign="top">static uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3a9e10f7847de5d0d66ccb52d94e22eb">onDiscover</a> (struct bt_conn *conn, const struct bt_gatt_attr *attr, struct bt_gatt_discover_params *params)</td></tr>
-<tr class="memitem:a13c540bfd57b8c2d357ba7fcf985e902" id="r_a13c540bfd57b8c2d357ba7fcf985e902"><td class="memItemLeft" align="right" valign="top">static uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a13c540bfd57b8c2d357ba7fcf985e902">onGattChanged</a> (struct bt_conn *conn, struct bt_gatt_subscribe_params *params, const void *data, uint16_t length)</td></tr>
 <tr class="memitem:ab684ccdb81123a4c24e01e03fa68456d" id="r_ab684ccdb81123a4c24e01e03fa68456d"><td class="memItemLeft" align="right" valign="top">static enum bt_security_err&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab684ccdb81123a4c24e01e03fa68456d">pairingAccept</a> (struct bt_conn *conn, const struct bt_conn_pairing_feat *feat)</td></tr>
 <tr class="memitem:add799d55432005bfb4bec54423bb2860" id="r_add799d55432005bfb4bec54423bb2860"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#add799d55432005bfb4bec54423bb2860">onBtPassKeyConfirmResponse</a> (const <a class="el" href="structBtPassKeyConfirmResponse.html">BtPassKeyConfirmResponse</a> &amp;response)</td></tr>
 <tr class="memitem:aeae75342260242b300db1849b211e0ba" id="r_aeae75342260242b300db1849b211e0ba"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aeae75342260242b300db1849b211e0ba">onBtPairingModeRequest</a> (const <a class="el" href="structBtPairingModeRequest.html">BtPairingModeRequest</a> &amp;request)</td></tr>
@@ -150,21 +136,18 @@ Static Private Member Functions</h2></td></tr>
 <tr class="memitem:a042fb8024bc38946873b8046cbd4822f" id="r_a042fb8024bc38946873b8046cbd4822f"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a042fb8024bc38946873b8046cbd4822f">pairingWindowWorkHandler</a> (struct k_work *work)</td></tr>
 <tr class="memitem:a3b2fda19e53837569cf643e7a87747af" id="r_a3b2fda19e53837569cf643e7a87747af"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3b2fda19e53837569cf643e7a87747af">linkCheckWorkHandler</a> (struct k_work *work)</td></tr>
 <tr class="memitem:ac24fc7fca967f275b390418bf2675e8b" id="r_ac24fc7fca967f275b390418bf2675e8b"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac24fc7fca967f275b390418bf2675e8b">acceptClient</a> (struct bt_conn *conn)</td></tr>
+<tr class="memitem:a2156226d6534edef430b80c94e12d402" id="r_a2156226d6534edef430b80c94e12d402"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2156226d6534edef430b80c94e12d402">removeClient</a> (struct bt_conn *conn)</td></tr>
 <tr class="memitem:acc1171ecaa66594ffa726e21404b66db" id="r_acc1171ecaa66594ffa726e21404b66db"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acc1171ecaa66594ffa726e21404b66db">isClient</a> (struct bt_conn *conn)</td></tr>
 <tr class="memitem:af5ac882aebf3c6a55bd6711bb354ee47" id="r_af5ac882aebf3c6a55bd6711bb354ee47"><td class="memItemLeft" align="right" valign="top">static size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af5ac882aebf3c6a55bd6711bb354ee47">clientCount</a> ()</td></tr>
 <tr class="memitem:a466448ad09d05a509bb3e6545be9d76a" id="r_a466448ad09d05a509bb3e6545be9d76a"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a466448ad09d05a509bb3e6545be9d76a">setSecureDeadline</a> (struct bt_conn *conn, k_timeout_t timeout)</td></tr>
 <tr class="memitem:accc8a84fa3b42b04460332943540cf6e" id="r_accc8a84fa3b42b04460332943540cf6e"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#accc8a84fa3b42b04460332943540cf6e">expireUnsecuredClients</a> ()</td></tr>
 <tr class="memitem:a77af702270c21ae968dccf45e81be9ee" id="r_a77af702270c21ae968dccf45e81be9ee"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a77af702270c21ae968dccf45e81be9ee">publishPairingState</a> (<a class="el" href="BtPairingState_8h.html#adaf5edb45c331a06a874582c5ab7c100">BtPairingState</a> state, struct bt_conn *conn)</td></tr>
 <tr class="memitem:a737eed354a0a159dcaae787290a58205" id="r_a737eed354a0a159dcaae787290a58205"><td class="memItemLeft" align="right" valign="top">static int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a737eed354a0a159dcaae787290a58205">fillAcceptList</a> ()</td></tr>
-<tr class="memitem:a1b19ca8c460a83da424429d44b5cd698" id="r_a1b19ca8c460a83da424429d44b5cd698"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1b19ca8c460a83da424429d44b5cd698">storeConnectionRef</a> (<a class="el" href="structBleConnection.html">BleConnection</a> *connection)</td></tr>
-<tr class="memitem:a8f87047e95ccdba0c8dc1b2d2af08196" id="r_a8f87047e95ccdba0c8dc1b2d2af08196"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8f87047e95ccdba0c8dc1b2d2af08196">removeConnectionRef</a> (<a class="el" href="structBleConnection.html">BleConnection</a> *connection)</td></tr>
-<tr class="memitem:a388ecdc0646a6235f07d7fbc4fdcb5c0" id="r_a388ecdc0646a6235f07d7fbc4fdcb5c0"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="structBleConnection.html">BleConnection</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a388ecdc0646a6235f07d7fbc4fdcb5c0">findStoredConnection</a> (struct bt_conn *conn)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-static-attribs" class="groupheader"><a id="pri-static-attribs" name="pri-static-attribs"></a>
 Static Private Attributes</h2></td></tr>
 <tr class="memitem:aa5a42f0a444dda9be0b57552f5d25257" id="r_aa5a42f0a444dda9be0b57552f5d25257"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="classEventDispatcher.html">EventDispatcher</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa5a42f0a444dda9be0b57552f5d25257">mDispatcher</a> = nullptr</td></tr>
-<tr class="memitem:a2db266458446ee603c18c96ae285da61" id="r_a2db266458446ee603c18c96ae285da61"><td class="memItemLeft" align="right" valign="top">static std::array&lt; <a class="el" href="structBleConnection.html">BleConnection</a> *, CONFIG_BT_MAX_CONN &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2db266458446ee603c18c96ae285da61">mConnectionsArray</a> = {}</td></tr>
-<tr class="memitem:a7324791c26c006def1042b4027c45239" id="r_a7324791c26c006def1042b4027c45239"><td class="memItemLeft" align="right" valign="top">static std::array&lt; <a class="el" href="structBleConnection.html">BleConnection</a>, CONFIG_IB_BT_MAX_CLIENT_CONNECTIONS &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7324791c26c006def1042b4027c45239">mClientConnections</a> = {}</td></tr>
+<tr class="memitem:aeea179ec7e6a95c335fea3ff9bdc4a57" id="r_aeea179ec7e6a95c335fea3ff9bdc4a57"><td class="memItemLeft" align="right" valign="top">static std::array&lt; struct bt_conn *, CONFIG_IB_BT_MAX_CLIENT_CONNECTIONS &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aeea179ec7e6a95c335fea3ff9bdc4a57">mClientConnections</a> = {}</td></tr>
 <tr class="memitem:a11a82afe5e89f291069e570ec5340c60" id="r_a11a82afe5e89f291069e570ec5340c60"><td class="memItemLeft" align="right" valign="top">static std::array&lt; int64_t, CONFIG_IB_BT_MAX_CLIENT_CONNECTIONS &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a11a82afe5e89f291069e570ec5340c60">mSecureDeadlinesMs</a> = {}</td></tr>
 <tr class="memitem:a4c5a7d05d7c145fbe89ba286bfadde4b" id="r_a4c5a7d05d7c145fbe89ba286bfadde4b"><td class="memItemLeft" align="right" valign="top">static struct k_work&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4c5a7d05d7c145fbe89ba286bfadde4b">advertisingWork</a></td></tr>
 <tr class="memitem:aac2e2edb57369a1ce68eab2052f6629c" id="r_aac2e2edb57369a1ce68eab2052f6629c"><td class="memItemLeft" align="right" valign="top">static struct k_work&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aac2e2edb57369a1ce68eab2052f6629c">replacePhoneWork</a></td></tr>
@@ -181,9 +164,9 @@ Static Private Attributes</h2></td></tr>
 <tr class="memitem:ab8bf39e2bc9ee93e340c3f6c53995f88" id="r_ab8bf39e2bc9ee93e340c3f6c53995f88"><td class="memItemLeft" align="right" valign="top">static struct bt_conn_auth_info_cb&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab8bf39e2bc9ee93e340c3f6c53995f88">connAuthInfoCallbacks</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Singleton wrapper around the Zephyr BLE stack for C++ services. </p>
-<p>Bridges static Zephyr Bluetooth callbacks to instance-based <span class="tt"><a class="el" href="classIBLECallback.html">IBLECallback</a></span> handlers and publishes connection and pairing events over <span class="tt"><a class="el" href="classEventDispatcher.html" title="Peer-to-peer typed event bus for inter-service coordination.">EventDispatcher</a></span>.</p>
-<p>Phone access follows <span class="tt"><a class="el" href="namespaceble__pairing__policy.html" title="Rules for who may reach the pump over BLE, kept free of Zephyr calls so they can be unit-tested.">ble_pairing_policy</a></span>: the pump is silent without a bond, reachable only by the bonded phone afterwards, and open to a new phone only while the user keeps the pairing window open. Callers retain ownership of passed <span class="tt"><a class="el" href="structBleConnection.html">BleConnection</a></span> and GATT parameter structs. </p>
+<div class="textblock"><p>Singleton manager for the Zephyr BLE stack, connections, pairing, and bonds. </p>
+<p>Owns stack initialization, advertising, pairing window policy, and phone link lifecycle, and publishes connection and pairing events over <span class="tt"><a class="el" href="classEventDispatcher.html" title="Peer-to-peer typed event bus for inter-service coordination.">EventDispatcher</a></span>. GATT transport stays in each domain service (e.g. <span class="tt"><a class="el" href="classControlService.html" title="Service managing external insulin delivery control (BLE IDS, CTS, and BAS).">ControlService</a></span> and future <span class="tt">CgmService</span>).</p>
+<p>Phone access follows <span class="tt"><a class="el" href="namespaceble__pairing__policy.html" title="Rules for who may reach the pump over BLE, kept free of Zephyr calls so they can be unit-tested.">ble_pairing_policy</a></span>: the pump is silent without a bond, reachable only by the bonded phone afterwards, and open to a new phone only while the user keeps the pairing window open. </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="ac24fc7fca967f275b390418bf2675e8b" name="ac24fc7fca967f275b390418bf2675e8b"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ac24fc7fca967f275b390418bf2675e8b">&#9670;&#160;</a></span>acceptClient()</h2>
@@ -366,45 +349,6 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
-<a id="af50847fe35fba732aed2bfe79c9bc3a3" name="af50847fe35fba732aed2bfe79c9bc3a3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af50847fe35fba732aed2bfe79c9bc3a3">&#9670;&#160;</a></span>connect()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">int BLEComm::connect </td>
-          <td>(</td>
-          <td class="paramtype">bt_addr_le_t &amp;</td>          <td class="paramname"><span class="paramname"><em>peer</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype"><a class="el" href="structBleConnection.html">BleConnection</a> *</td>          <td class="paramname"><span class="paramname"><em>connection</em></span>&#160;)</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Initiate an outgoing BLE connection to a peer device. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">peer</td><td>Peer Bluetooth LE address. </td></tr>
-    <tr><td class="paramname">connection</td><td>Caller-owned connection context storing the callback and handle. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative Zephyr <span class="tt">errno</span> error code. </dd></dl>
-
-</div>
-</div>
 <a id="a351a87dde4318148076d29c7786af120" name="a351a87dde4318148076d29c7786af120"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a351a87dde4318148076d29c7786af120">&#9670;&#160;</a></span>connected()</h2>
 
@@ -434,49 +378,6 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
-<a id="a758f9fadf457636836ad77a10601da1c" name="a758f9fadf457636836ad77a10601da1c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a758f9fadf457636836ad77a10601da1c">&#9670;&#160;</a></span>disconnect()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void BLEComm::disconnect </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="structBleConnection.html">BleConnection</a> *</td>          <td class="paramname"><span class="paramname"><em>connection</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Disconnect an active BLE connection and clear its stored reference. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">connection</td><td>Pointer to the <span class="tt"><a class="el" href="structBleConnection.html">BleConnection</a></span> to disconnect. </td></tr>
-  </table>
-  </dd>
-</dl>
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><img src="classBLEComm_a758f9fadf457636836ad77a10601da1c_icgraph.png" border="0" usemap="#aclassBLEComm_a758f9fadf457636836ad77a10601da1c_icgraph" loading="lazy" alt=""/></div>
-<map name="aclassBLEComm_a758f9fadf457636836ad77a10601da1c_icgraph" id="aclassBLEComm_a758f9fadf457636836ad77a10601da1c_icgraph">
-<area shape="rect" title="Disconnect an active BLE connection and clear its stored reference." alt="" coords="213,5,379,33"/>
-<area shape="rect" href="classphone_1_1Phone.html#aa00fa9ebb8bd4aaf9a783ed69a5107c3" title=" " alt="" coords="5,5,165,33"/>
-<area shape="poly" title=" " alt="" coords="195,19,165,22,165,17,200,19"/>
-</map>
-</div>
-
-</div>
-</div>
 <a id="a6c6d0a936666548ec44440cc561f3854" name="a6c6d0a936666548ec44440cc561f3854"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a6c6d0a936666548ec44440cc561f3854">&#9670;&#160;</a></span>disconnected()</h2>
 
@@ -503,45 +404,6 @@ Here is the caller graph for this function:</div>
   </tr>
 </table>
 </div><div class="memdoc">
-
-</div>
-</div>
-<a id="a591a026d61b1c3d9fb83e4d9e4da5de2" name="a591a026d61b1c3d9fb83e4d9e4da5de2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a591a026d61b1c3d9fb83e4d9e4da5de2">&#9670;&#160;</a></span>discover()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">int BLEComm::discover </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="structBleConnection.html">BleConnection</a> *</td>          <td class="paramname"><span class="paramname"><em>connection</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">struct bt_gatt_discover_params *</td>          <td class="paramname"><span class="paramname"><em>params</em></span>&#160;)</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Start GATT attribute discovery on an active BLE connection. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">connection</td><td>Active BLE connection context. </td></tr>
-    <tr><td class="paramname">params</td><td>Caller-owned Zephyr GATT discovery parameters. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative Zephyr <span class="tt">errno</span> error code. </dd></dl>
 
 </div>
 </div>
@@ -622,53 +484,6 @@ Here is the caller graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="254,28,225,30,225,25,260,28"/>
 <area shape="rect" href="app_2src_2main_8cpp.html#a840291bc02cba5474a4cb46a9b9566fe" title=" " alt="" coords="5,14,60,42"/>
 <area shape="poly" title=" " alt="" coords="90,29,61,30,60,25,95,27"/>
-</map>
-</div>
-
-</div>
-</div>
-<a id="a388ecdc0646a6235f07d7fbc4fdcb5c0" name="a388ecdc0646a6235f07d7fbc4fdcb5c0"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a388ecdc0646a6235f07d7fbc4fdcb5c0">&#9670;&#160;</a></span>findStoredConnection()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="structBleConnection.html">BleConnection</a> * BLEComm::findStoredConnection </td>
-          <td>(</td>
-          <td class="paramtype">struct bt_conn *</td>          <td class="paramname"><span class="paramname"><em>conn</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel private">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><img src="classBLEComm_a388ecdc0646a6235f07d7fbc4fdcb5c0_icgraph.png" border="0" usemap="#aclassBLEComm_a388ecdc0646a6235f07d7fbc4fdcb5c0_icgraph" loading="lazy" alt=""/></div>
-<map name="aclassBLEComm_a388ecdc0646a6235f07d7fbc4fdcb5c0_icgraph" id="aclassBLEComm_a388ecdc0646a6235f07d7fbc4fdcb5c0_icgraph">
-<area shape="rect" title=" " alt="" coords="465,109,700,137"/>
-<area shape="rect" href="classBLEComm.html#a351a87dde4318148076d29c7786af120" title=" " alt="" coords="233,5,396,33"/>
-<area shape="poly" title=" " alt="" coords="538,102,482,76,416,48,378,36,378,31,418,43,484,71,544,102"/>
-<area shape="rect" href="classBLEComm.html#a6c6d0a936666548ec44440cc561f3854" title=" " alt="" coords="223,57,406,85"/>
-<area shape="poly" title=" " alt="" coords="490,106,390,88,390,83,495,105"/>
-<area shape="rect" href="classBLEComm.html#a3a9e10f7847de5d0d66ccb52d94e22eb" title=" " alt="" coords="230,109,399,137"/>
-<area shape="poly" title=" " alt="" coords="447,124,400,126,399,121,452,123"/>
-<area shape="rect" href="classBLEComm.html#a13c540bfd57b8c2d357ba7fcf985e902" title=" " alt="" coords="216,161,413,189"/>
-<area shape="poly" title=" " alt="" coords="490,141,390,163,389,158,495,140"/>
-<area shape="rect" href="classBLEComm.html#a538ead40d87b3978fd509895a1b37383" title=" " alt="" coords="212,213,417,241"/>
-<area shape="poly" title=" " alt="" coords="544,144,484,175,418,203,378,215,377,210,416,198,482,170,539,145"/>
-<area shape="rect" href="classBLEComm.html#a591a026d61b1c3d9fb83e4d9e4da5de2" title="Start GATT attribute discovery on an active BLE connection." alt="" coords="9,109,160,137"/>
-<area shape="poly" title=" " alt="" coords="212,124,161,126,160,121,217,122"/>
-<area shape="rect" href="classBLEComm.html#a081b8aa552974b5892c079f31d5c67a2" title="Subscribe to GATT notifications or indications on an active BLE connection." alt="" coords="5,161,164,189"/>
-<area shape="poly" title=" " alt="" coords="197,176,165,178,164,173,203,175"/>
 </map>
 </div>
 
@@ -986,99 +801,6 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
-<a id="a3a9e10f7847de5d0d66ccb52d94e22eb" name="a3a9e10f7847de5d0d66ccb52d94e22eb"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3a9e10f7847de5d0d66ccb52d94e22eb">&#9670;&#160;</a></span>onDiscover()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">uint8_t BLEComm::onDiscover </td>
-          <td>(</td>
-          <td class="paramtype">struct bt_conn *</td>          <td class="paramname"><span class="paramname"><em>conn</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const struct bt_gatt_attr *</td>          <td class="paramname"><span class="paramname"><em>attr</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">struct bt_gatt_discover_params *</td>          <td class="paramname"><span class="paramname"><em>params</em></span>&#160;)</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel private">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><img src="classBLEComm_a3a9e10f7847de5d0d66ccb52d94e22eb_icgraph.png" border="0" usemap="#aclassBLEComm_a3a9e10f7847de5d0d66ccb52d94e22eb_icgraph" loading="lazy" alt=""/></div>
-<map name="aclassBLEComm_a3a9e10f7847de5d0d66ccb52d94e22eb_icgraph" id="aclassBLEComm_a3a9e10f7847de5d0d66ccb52d94e22eb_icgraph">
-<area shape="rect" title=" " alt="" coords="205,5,374,33"/>
-<area shape="rect" href="classBLEComm.html#a591a026d61b1c3d9fb83e4d9e4da5de2" title="Start GATT attribute discovery on an active BLE connection." alt="" coords="5,5,157,33"/>
-<area shape="poly" title=" " alt="" coords="187,19,157,22,157,17,192,19"/>
-</map>
-</div>
-
-</div>
-</div>
-<a id="a13c540bfd57b8c2d357ba7fcf985e902" name="a13c540bfd57b8c2d357ba7fcf985e902"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a13c540bfd57b8c2d357ba7fcf985e902">&#9670;&#160;</a></span>onGattChanged()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">uint8_t BLEComm::onGattChanged </td>
-          <td>(</td>
-          <td class="paramtype">struct bt_conn *</td>          <td class="paramname"><span class="paramname"><em>conn</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">struct bt_gatt_subscribe_params *</td>          <td class="paramname"><span class="paramname"><em>params</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const void *</td>          <td class="paramname"><span class="paramname"><em>data</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">uint16_t</td>          <td class="paramname"><span class="paramname"><em>length</em></span>&#160;)</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel private">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><img src="classBLEComm_a13c540bfd57b8c2d357ba7fcf985e902_icgraph.png" border="0" usemap="#aclassBLEComm_a13c540bfd57b8c2d357ba7fcf985e902_icgraph" loading="lazy" alt=""/></div>
-<map name="aclassBLEComm_a13c540bfd57b8c2d357ba7fcf985e902_icgraph" id="aclassBLEComm_a13c540bfd57b8c2d357ba7fcf985e902_icgraph">
-<area shape="rect" title=" " alt="" coords="212,5,409,33"/>
-<area shape="rect" href="classBLEComm.html#a081b8aa552974b5892c079f31d5c67a2" title="Subscribe to GATT notifications or indications on an active BLE connection." alt="" coords="5,5,164,33"/>
-<area shape="poly" title=" " alt="" coords="193,19,164,22,164,17,199,19"/>
-</map>
-</div>
-
-</div>
-</div>
 <a id="ab684ccdb81123a4c24e01e03fa68456d" name="ab684ccdb81123a4c24e01e03fa68456d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ab684ccdb81123a4c24e01e03fa68456d">&#9670;&#160;</a></span>pairingAccept()</h2>
 
@@ -1342,8 +1064,8 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
-<a id="a8f87047e95ccdba0c8dc1b2d2af08196" name="a8f87047e95ccdba0c8dc1b2d2af08196"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8f87047e95ccdba0c8dc1b2d2af08196">&#9670;&#160;</a></span>removeConnectionRef()</h2>
+<a id="a2156226d6534edef430b80c94e12d402" name="a2156226d6534edef430b80c94e12d402"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2156226d6534edef430b80c94e12d402">&#9670;&#160;</a></span>removeClient()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1352,9 +1074,9 @@ Here is the caller graph for this function:</div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">void BLEComm::removeConnectionRef </td>
+          <td class="memname">bool BLEComm::removeClient </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="structBleConnection.html">BleConnection</a> *</td>          <td class="paramname"><span class="paramname"><em>connection</em></span></td><td>)</td>
+          <td class="paramtype">struct bt_conn *</td>          <td class="paramname"><span class="paramname"><em>conn</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -1367,11 +1089,11 @@ Here is the caller graph for this function:</div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><img src="classBLEComm_a8f87047e95ccdba0c8dc1b2d2af08196_icgraph.png" border="0" usemap="#aclassBLEComm_a8f87047e95ccdba0c8dc1b2d2af08196_icgraph" loading="lazy" alt=""/></div>
-<map name="aclassBLEComm_a8f87047e95ccdba0c8dc1b2d2af08196_icgraph" id="aclassBLEComm_a8f87047e95ccdba0c8dc1b2d2af08196_icgraph">
-<area shape="rect" title=" " alt="" coords="236,5,477,33"/>
+<div class="center"><img src="classBLEComm_a2156226d6534edef430b80c94e12d402_icgraph.png" border="0" usemap="#aclassBLEComm_a2156226d6534edef430b80c94e12d402_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassBLEComm_a2156226d6534edef430b80c94e12d402_icgraph" id="aclassBLEComm_a2156226d6534edef430b80c94e12d402_icgraph">
+<area shape="rect" title=" " alt="" coords="236,5,420,33"/>
 <area shape="rect" href="classBLEComm.html#a6c6d0a936666548ec44440cc561f3854" title=" " alt="" coords="5,5,188,33"/>
-<area shape="poly" title=" " alt="" coords="217,19,188,22,188,17,222,19"/>
+<area shape="poly" title=" " alt="" coords="218,19,188,22,188,17,223,19"/>
 </map>
 </div>
 
@@ -1495,84 +1217,6 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
-<a id="a1b19ca8c460a83da424429d44b5cd698" name="a1b19ca8c460a83da424429d44b5cd698"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1b19ca8c460a83da424429d44b5cd698">&#9670;&#160;</a></span>storeConnectionRef()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">bool BLEComm::storeConnectionRef </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="structBleConnection.html">BleConnection</a> *</td>          <td class="paramname"><span class="paramname"><em>connection</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel private">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><img src="classBLEComm_a1b19ca8c460a83da424429d44b5cd698_icgraph.png" border="0" usemap="#aclassBLEComm_a1b19ca8c460a83da424429d44b5cd698_icgraph" loading="lazy" alt=""/></div>
-<map name="aclassBLEComm_a1b19ca8c460a83da424429d44b5cd698_icgraph" id="aclassBLEComm_a1b19ca8c460a83da424429d44b5cd698_icgraph">
-<area shape="rect" title=" " alt="" coords="442,32,666,60"/>
-<area shape="rect" href="classBLEComm.html#ac24fc7fca967f275b390418bf2675e8b" title=" " alt="" coords="217,5,394,33"/>
-<area shape="poly" title=" " alt="" coords="424,32,394,31,394,26,429,32"/>
-<area shape="rect" href="classBLEComm.html#af50847fe35fba732aed2bfe79c9bc3a3" title="Initiate an outgoing BLE connection to a peer device." alt="" coords="232,57,379,85"/>
-<area shape="poly" title=" " alt="" coords="429,59,380,66,379,61,424,59"/>
-<area shape="rect" href="classBLEComm.html#a351a87dde4318148076d29c7786af120" title=" " alt="" coords="5,5,169,33"/>
-<area shape="poly" title=" " alt="" coords="199,20,169,22,169,17,204,19"/>
-</map>
-</div>
-
-</div>
-</div>
-<a id="a081b8aa552974b5892c079f31d5c67a2" name="a081b8aa552974b5892c079f31d5c67a2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a081b8aa552974b5892c079f31d5c67a2">&#9670;&#160;</a></span>subscribe()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">int BLEComm::subscribe </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="structBleConnection.html">BleConnection</a> *</td>          <td class="paramname"><span class="paramname"><em>connection</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">struct bt_gatt_subscribe_params *</td>          <td class="paramname"><span class="paramname"><em>params</em></span>&#160;)</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Subscribe to GATT notifications or indications on an active BLE connection. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">connection</td><td>Active BLE connection context. </td></tr>
-    <tr><td class="paramname">params</td><td>Caller-owned Zephyr GATT subscription parameters. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative Zephyr <span class="tt">errno</span> error code. </dd></dl>
-
-</div>
-</div>
 <a id="abfe9517b379401ab6d52bdc32e3e4f3c" name="abfe9517b379401ab6d52bdc32e3e4f3c"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#abfe9517b379401ab6d52bdc32e3e4f3c">&#9670;&#160;</a></span>subscribeEvents()</h2>
 
@@ -1658,10 +1302,10 @@ Here is the caller graph for this function:</div>
 <div class="line">    .passkey_confirm = <a class="code hl_function" href="#abd6839eb62d6f63cdc9ebe9a6ec17bf6">passkeyConfirm</a>,</div>
 <div class="line">    .cancel = <a class="code hl_function" href="#a9b65a891b9767491bdd511806347bfbc">authCancel</a>,</div>
 <div class="line">}</div>
-<div class="ttc" id="aclassBLEComm_html_a52137ade331a4227c2cd20c3ffa98237"><div class="ttname"><a href="#a52137ade331a4227c2cd20c3ffa98237">BLEComm::passkeyDisplay</a></div><div class="ttdeci">static void passkeyDisplay(struct bt_conn *conn, unsigned int passkey)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:449</div></div>
-<div class="ttc" id="aclassBLEComm_html_a9b65a891b9767491bdd511806347bfbc"><div class="ttname"><a href="#a9b65a891b9767491bdd511806347bfbc">BLEComm::authCancel</a></div><div class="ttdeci">static void authCancel(struct bt_conn *conn)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:426</div></div>
-<div class="ttc" id="aclassBLEComm_html_ab684ccdb81123a4c24e01e03fa68456d"><div class="ttname"><a href="#ab684ccdb81123a4c24e01e03fa68456d">BLEComm::pairingAccept</a></div><div class="ttdeci">static enum bt_security_err pairingAccept(struct bt_conn *conn, const struct bt_conn_pairing_feat *feat)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:458</div></div>
-<div class="ttc" id="aclassBLEComm_html_abd6839eb62d6f63cdc9ebe9a6ec17bf6"><div class="ttname"><a href="#abd6839eb62d6f63cdc9ebe9a6ec17bf6">BLEComm::passkeyConfirm</a></div><div class="ttdeci">static void passkeyConfirm(struct bt_conn *conn, unsigned int passkey)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:435</div></div>
+<div class="ttc" id="aclassBLEComm_html_a52137ade331a4227c2cd20c3ffa98237"><div class="ttname"><a href="#a52137ade331a4227c2cd20c3ffa98237">BLEComm::passkeyDisplay</a></div><div class="ttdeci">static void passkeyDisplay(struct bt_conn *conn, unsigned int passkey)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:348</div></div>
+<div class="ttc" id="aclassBLEComm_html_a9b65a891b9767491bdd511806347bfbc"><div class="ttname"><a href="#a9b65a891b9767491bdd511806347bfbc">BLEComm::authCancel</a></div><div class="ttdeci">static void authCancel(struct bt_conn *conn)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:325</div></div>
+<div class="ttc" id="aclassBLEComm_html_ab684ccdb81123a4c24e01e03fa68456d"><div class="ttname"><a href="#ab684ccdb81123a4c24e01e03fa68456d">BLEComm::pairingAccept</a></div><div class="ttdeci">static enum bt_security_err pairingAccept(struct bt_conn *conn, const struct bt_conn_pairing_feat *feat)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:357</div></div>
+<div class="ttc" id="aclassBLEComm_html_abd6839eb62d6f63cdc9ebe9a6ec17bf6"><div class="ttname"><a href="#abd6839eb62d6f63cdc9ebe9a6ec17bf6">BLEComm::passkeyConfirm</a></div><div class="ttdeci">static void passkeyConfirm(struct bt_conn *conn, unsigned int passkey)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:334</div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1688,8 +1332,8 @@ Here is the caller graph for this function:</div>
 <div class="line">    .pairing_complete = <a class="code hl_function" href="#afb134d3a739de32d47fc9fa5ea287149">pairingComplete</a>,</div>
 <div class="line">    .pairing_failed = <a class="code hl_function" href="#a54d712becbf6ed129f04b6b5933de0cc">pairingFailed</a>,</div>
 <div class="line">}</div>
-<div class="ttc" id="aclassBLEComm_html_a54d712becbf6ed129f04b6b5933de0cc"><div class="ttname"><a href="#a54d712becbf6ed129f04b6b5933de0cc">BLEComm::pairingFailed</a></div><div class="ttdeci">static void pairingFailed(struct bt_conn *conn, enum bt_security_err reason)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:501</div></div>
-<div class="ttc" id="aclassBLEComm_html_afb134d3a739de32d47fc9fa5ea287149"><div class="ttname"><a href="#afb134d3a739de32d47fc9fa5ea287149">BLEComm::pairingComplete</a></div><div class="ttdeci">static void pairingComplete(struct bt_conn *conn, bool bonded)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:476</div></div>
+<div class="ttc" id="aclassBLEComm_html_a54d712becbf6ed129f04b6b5933de0cc"><div class="ttname"><a href="#a54d712becbf6ed129f04b6b5933de0cc">BLEComm::pairingFailed</a></div><div class="ttdeci">static void pairingFailed(struct bt_conn *conn, enum bt_security_err reason)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:400</div></div>
+<div class="ttc" id="aclassBLEComm_html_afb134d3a739de32d47fc9fa5ea287149"><div class="ttname"><a href="#afb134d3a739de32d47fc9fa5ea287149">BLEComm::pairingComplete</a></div><div class="ttdeci">static void pairingComplete(struct bt_conn *conn, bool bonded)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:375</div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1718,10 +1362,10 @@ Here is the caller graph for this function:</div>
 <div class="line">    .recycled = <a class="code hl_function" href="#aabeedac10bb845ab9daa96bf463789ba">recycled</a>,</div>
 <div class="line">    .security_changed = <a class="code hl_function" href="#a538ead40d87b3978fd509895a1b37383">securityChanged</a>,</div>
 <div class="line">}</div>
-<div class="ttc" id="aclassBLEComm_html_a351a87dde4318148076d29c7786af120"><div class="ttname"><a href="#a351a87dde4318148076d29c7786af120">BLEComm::connected</a></div><div class="ttdeci">static void connected(struct bt_conn *conn, uint8_t err)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:198</div></div>
-<div class="ttc" id="aclassBLEComm_html_a538ead40d87b3978fd509895a1b37383"><div class="ttname"><a href="#a538ead40d87b3978fd509895a1b37383">BLEComm::securityChanged</a></div><div class="ttdeci">static void securityChanged(struct bt_conn *conn, bt_security_t level, enum bt_security_err err)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:314</div></div>
-<div class="ttc" id="aclassBLEComm_html_a6c6d0a936666548ec44440cc561f3854"><div class="ttname"><a href="#a6c6d0a936666548ec44440cc561f3854">BLEComm::disconnected</a></div><div class="ttdeci">static void disconnected(struct bt_conn *conn, uint8_t reason)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:286</div></div>
-<div class="ttc" id="aclassBLEComm_html_aabeedac10bb845ab9daa96bf463789ba"><div class="ttname"><a href="#aabeedac10bb845ab9daa96bf463789ba">BLEComm::recycled</a></div><div class="ttdeci">static void recycled(void)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:334</div></div>
+<div class="ttc" id="aclassBLEComm_html_a351a87dde4318148076d29c7786af120"><div class="ttname"><a href="#a351a87dde4318148076d29c7786af120">BLEComm::connected</a></div><div class="ttdeci">static void connected(struct bt_conn *conn, uint8_t err)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:105</div></div>
+<div class="ttc" id="aclassBLEComm_html_a538ead40d87b3978fd509895a1b37383"><div class="ttname"><a href="#a538ead40d87b3978fd509895a1b37383">BLEComm::securityChanged</a></div><div class="ttdeci">static void securityChanged(struct bt_conn *conn, bt_security_t level, enum bt_security_err err)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:219</div></div>
+<div class="ttc" id="aclassBLEComm_html_a6c6d0a936666548ec44440cc561f3854"><div class="ttname"><a href="#a6c6d0a936666548ec44440cc561f3854">BLEComm::disconnected</a></div><div class="ttdeci">static void disconnected(struct bt_conn *conn, uint8_t reason)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:198</div></div>
+<div class="ttc" id="aclassBLEComm_html_aabeedac10bb845ab9daa96bf463789ba"><div class="ttname"><a href="#aabeedac10bb845ab9daa96bf463789ba">BLEComm::recycled</a></div><div class="ttdeci">static void recycled(void)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:233</div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1791,8 +1435,8 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
-<a id="a7324791c26c006def1042b4027c45239" name="a7324791c26c006def1042b4027c45239"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7324791c26c006def1042b4027c45239">&#9670;&#160;</a></span>mClientConnections</h2>
+<a id="aeea179ec7e6a95c335fea3ff9bdc4a57" name="aeea179ec7e6a95c335fea3ff9bdc4a57"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aeea179ec7e6a95c335fea3ff9bdc4a57">&#9670;&#160;</a></span>mClientConnections</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1801,29 +1445,7 @@ Here is the caller graph for this function:</div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">std::array&lt; <a class="el" href="structBleConnection.html">BleConnection</a>, CONFIG_IB_BT_MAX_CLIENT_CONNECTIONS &gt; BLEComm::mClientConnections = {}</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel private">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a2db266458446ee603c18c96ae285da61" name="a2db266458446ee603c18c96ae285da61"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2db266458446ee603c18c96ae285da61">&#9670;&#160;</a></span>mConnectionsArray</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">std::array&lt; <a class="el" href="structBleConnection.html">BleConnection</a> *, CONFIG_BT_MAX_CONN &gt; BLEComm::mConnectionsArray = {}</td>
+          <td class="memname">std::array&lt; struct bt_conn *, CONFIG_IB_BT_MAX_CLIENT_CONNECTIONS &gt; BLEComm::mClientConnections = {}</td>
         </tr>
       </table>
   </td>

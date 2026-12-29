@@ -25,6 +25,6 @@ var searchData=
   ['bolus_5fprogrammed_5f2_22',['BOLUS_PROGRAMMED_2',['../IdsEnums_8h.html#a9582542d6677118770f8d497c8bff8a6aba2394c63cbced9fe9fdabfcb90e1e25',1,'IdsEnums.h']]],
   ['bolus_5frequest_23',['BOLUS_REQUEST',['../classPumpService.html#ad16c509c77d8dd2ccb7695bbdd2fd6deafdef8fd98e1d9fff624f960e11a525b5',1,'PumpService']]],
   ['brownout_5freconciled_24',['BROWNOUT_RECONCILED',['../HistoryTypes_8h.html#a86e2dcc9f719cd1f254ea424b4c7a4bca3ea3b1b2b98105069c81758238681b30',1,'HistoryTypes.h']]],
-  ['bt_5fstate_5fconnected_25',['BT_STATE_CONNECTED',['../BLEComm_8h.html#aa971fd9e627491cdc6e9026e0afbd2eca228c4130f92000fe07d7cdedcc544dc6',1,'BLEComm.h']]],
-  ['bt_5fstate_5fdisconnected_26',['BT_STATE_DISCONNECTED',['../BLEComm_8h.html#aa971fd9e627491cdc6e9026e0afbd2eca004b362363a0626ecfdbb22bc03a0bfe',1,'BLEComm.h']]]
+  ['bt_5fstate_5fconnected_25',['BT_STATE_CONNECTED',['../BleServiceMessages_8h.html#aa971fd9e627491cdc6e9026e0afbd2eca228c4130f92000fe07d7cdedcc544dc6',1,'BleServiceMessages.h']]],
+  ['bt_5fstate_5fdisconnected_26',['BT_STATE_DISCONNECTED',['../BleServiceMessages_8h.html#aa971fd9e627491cdc6e9026e0afbd2eca004b362363a0626ecfdbb22bc03a0bfe',1,'BleServiceMessages.h']]]
 ];

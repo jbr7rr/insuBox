@@ -1,5 +1,0 @@
-<map id="BLEComm::disconnect" name="BLEComm::disconnect">
-<area shape="rect" id="Node000001" title="Disconnect an active BLE connection and clear its stored reference." alt="" coords="213,5,379,33"/>
-<area shape="rect" id="Node000002" href="$classphone_1_1Phone.html#aa00fa9ebb8bd4aaf9a783ed69a5107c3" title=" " alt="" coords="5,5,165,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="195,19,165,22,165,17,200,19"/>
-</map>

@@ -96,17 +96,28 @@ $(function(){initNavTree('bt__ids_8h_source.html','',''); });
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span> </div>
 <div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#include &lt;<a class="code" href="InsulinDeliveryDevice_8h.html">control/bt_ids/InsulinDeliveryDevice.h</a>&gt;</span></div>
 <div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span> </div>
-<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacebt__ids.html">bt_ids</a></div>
-<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span>{</div>
-<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span>    <span class="keywordtype">void</span> <a class="code hl_function" href="namespacebt__ids.html#af75c395ef2cf030d3e1226b5cb26b690">init</a>(IInsulinDeliveryDeviceCallback &amp;insulinDeliveryDevice);</div>
-<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span>    <span class="keyword">const</span> bt_gatt_service_static &amp;<a class="code hl_function" href="namespacebt__ids.html#a4e4d2264be16fc11c5bc0ab2c7f7c95d">getService</a>();</div>
-<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span>};</div>
-<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span> </div>
-<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="preprocessor">#endif </span><span class="comment">// BT_IDS_H</span></div>
+<div class="line"><a id="l00006" name="l00006"></a><span class="lineno"><a class="line" href="bt__ids_8h.html#af325b306383e4c817b336e6514b5f65e">    6</a></span><span class="preprocessor">#define BT_UUID_IDS_IDD_STATUS_CHANGED_VAL 0x2b20</span></div>
+<div class="line"><a id="l00007" name="l00007"></a><span class="lineno"><a class="line" href="bt__ids_8h.html#a380a983406e810305babd3d875cadfdf">    7</a></span><span class="preprocessor">#define BT_UUID_IDS_IDD_STATUS_VAL 0x2b21</span></div>
+<div class="line"><a id="l00008" name="l00008"></a><span class="lineno"><a class="line" href="bt__ids_8h.html#a4920088a0f518e8a5bd713a793ec001e">    8</a></span><span class="preprocessor">#define BT_UUID_IDS_IDD_ANNUNCIATION_STATUS_VAL 0x2b22</span></div>
+<div class="line"><a id="l00009" name="l00009"></a><span class="lineno"><a class="line" href="bt__ids_8h.html#a22eaeabe7da87333c70f96e404c17c7c">    9</a></span><span class="preprocessor">#define BT_UUID_IDS_IDD_FEATURES_VAL 0x2b23</span></div>
+<div class="line"><a id="l00010" name="l00010"></a><span class="lineno"><a class="line" href="bt__ids_8h.html#ae0ea25860fa7f416e3ed76e282d56545">   10</a></span><span class="preprocessor">#define BT_UUID_IDS_IDD_STATUS_READER_CONTROL_POINT_VAL 0x2b24</span></div>
+<div class="line"><a id="l00011" name="l00011"></a><span class="lineno"><a class="line" href="bt__ids_8h.html#ab68f8ea9718fe6c8e85f980e43728163">   11</a></span><span class="preprocessor">#define BT_UUID_IDS_COMMAND_CONTROL_POINT_VAL 0x2b25</span></div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno"><a class="line" href="bt__ids_8h.html#a7a9947d24b154cf58d204324edd888ec">   12</a></span><span class="preprocessor">#define BT_UUID_IDS_COMMAND_DATA_VAL 0x2b26</span></div>
+<div class="line"><a id="l00013" name="l00013"></a><span class="lineno"><a class="line" href="bt__ids_8h.html#a5fac81c2153686e839452108d563f40d">   13</a></span><span class="preprocessor">#define BT_UUID_IDS_IDD_RECORD_ACCESS_CONTROL_POINT_VAL 0x2b27</span></div>
+<div class="line"><a id="l00014" name="l00014"></a><span class="lineno"><a class="line" href="bt__ids_8h.html#a3736535b1b8dac391b90f9dd05116156">   14</a></span><span class="preprocessor">#define BT_UUID_IDS_IDD_HISTORY_DATA_VAL 0x2b28</span></div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span> </div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacebt__ids.html">bt_ids</a></div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span>{</div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>    <span class="keywordtype">void</span> <a class="code hl_function" href="namespacebt__ids.html#a7fa2d523514440614f844978c9da462a">init</a>(<a class="code hl_class" href="classInsulinDeliveryDevice.html">InsulinDeliveryDevice</a> &amp;insulinDeliveryDevice);</div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>    <span class="keyword">const</span> bt_gatt_service_static &amp;<a class="code hl_function" href="namespacebt__ids.html#a4e4d2264be16fc11c5bc0ab2c7f7c95d">getService</a>();</div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>} <span class="comment">// namespace bt_ids</span></div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span> </div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="preprocessor">#endif </span><span class="comment">// BT_IDS_H</span></div>
 <div class="ttc" id="aInsulinDeliveryDevice_8h_html"><div class="ttname"><a href="InsulinDeliveryDevice_8h.html">InsulinDeliveryDevice.h</a></div></div>
-<div class="ttc" id="anamespacebt__ids_html"><div class="ttname"><a href="namespacebt__ids.html">bt_ids</a></div><div class="ttdef"><b>Definition</b> bt_ids.cpp:37</div></div>
-<div class="ttc" id="anamespacebt__ids_html_a4e4d2264be16fc11c5bc0ab2c7f7c95d"><div class="ttname"><a href="namespacebt__ids.html#a4e4d2264be16fc11c5bc0ab2c7f7c95d">bt_ids::getService</a></div><div class="ttdeci">const bt_gatt_service_static &amp; getService()</div><div class="ttdef"><b>Definition</b> bt_ids.cpp:165</div></div>
-<div class="ttc" id="anamespacebt__ids_html_af75c395ef2cf030d3e1226b5cb26b690"><div class="ttname"><a href="namespacebt__ids.html#af75c395ef2cf030d3e1226b5cb26b690">bt_ids::init</a></div><div class="ttdeci">void init(IInsulinDeliveryDeviceCallback &amp;insulinDeliveryDevice)</div><div class="ttdef"><b>Definition</b> bt_ids.cpp:39</div></div>
+<div class="ttc" id="aclassInsulinDeliveryDevice_html"><div class="ttname"><a href="classInsulinDeliveryDevice.html">InsulinDeliveryDevice</a></div><div class="ttdoc">BLE Insulin Delivery Service (IDS) device adapter bridging GATT callbacks and EventDispatcher.</div><div class="ttdef"><b>Definition</b> InsulinDeliveryDevice.h:12</div></div>
+<div class="ttc" id="anamespacebt__ids_html"><div class="ttname"><a href="namespacebt__ids.html">bt_ids</a></div><div class="ttdef"><b>Definition</b> bt_ids.cpp:20</div></div>
+<div class="ttc" id="anamespacebt__ids_html_a4e4d2264be16fc11c5bc0ab2c7f7c95d"><div class="ttname"><a href="namespacebt__ids.html#a4e4d2264be16fc11c5bc0ab2c7f7c95d">bt_ids::getService</a></div><div class="ttdeci">const bt_gatt_service_static &amp; getService()</div><div class="ttdef"><b>Definition</b> bt_ids.cpp:146</div></div>
+<div class="ttc" id="anamespacebt__ids_html_a7fa2d523514440614f844978c9da462a"><div class="ttname"><a href="namespacebt__ids.html#a7fa2d523514440614f844978c9da462a">bt_ids::init</a></div><div class="ttdeci">void init(InsulinDeliveryDevice &amp;insulinDeliveryDevice)</div><div class="ttdef"><b>Definition</b> bt_ids.cpp:22</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->

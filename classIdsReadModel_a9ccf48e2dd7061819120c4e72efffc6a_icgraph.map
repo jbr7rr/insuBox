@@ -2,13 +2,13 @@
 <area shape="rect" id="Node000001" title="Encode IDD Status (IDS 4.2)." alt="" coords="728,104,890,132"/>
 <area shape="rect" id="Node000002" href="$classIdsReadModel.html#aca4892b5c3bcf4280f55d98c60e2eced" title=" " alt="" coords="520,44,677,72"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="740,100,649,75,650,70,746,100"/>
-<area shape="rect" id="Node000006" href="$classInsulinDeliveryDevice.html#a618cada12b6f86f804b637e1937d159f" title="Handle GATT read of the IDD Status characteristic." alt="" coords="516,96,680,141"/>
+<area shape="rect" id="Node000006" href="$classInsulinDeliveryDevice.html#a28b757ff85de5ace3498d1a639f59422" title="Handle GATT read of the IDD Status characteristic." alt="" coords="516,96,680,141"/>
 <area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="710,118,681,121,681,116,715,118"/>
 <area shape="rect" id="Node000007" href="$tst__IdsReadModel_8cpp.html#a4f6a1f4cb48f55a43397896bc2070c06" title=" " alt="" coords="564,164,632,192"/>
 <area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="746,137,633,171,632,166,741,137"/>
 <area shape="rect" id="Node000003" href="$classIdsReadModel.html#aa1af99a49c4ceb8c85c54f5ca649a451" title="Take over the therapy state, including annunciations and anything that blocks delivery." alt="" coords="218,44,468,72"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="501,59,469,61,468,56,507,58"/>
-<area shape="rect" id="Node000004" href="$classInsulinDeliveryDevice.html#a0fa5654a129e17dc23b3c8528c9aeadb" title="Handle a new therapy state, including basal rates, annunciations, and anything that blocks delivery." alt="" coords="5,5,170,50"/>
+<area shape="rect" id="Node000004" href="$classInsulinDeliveryDevice.html#aadbcf19352bd4bc13c4c65a5cb8f459d" title="Handle a new therapy state, including basal rates, annunciations, and anything that blocks delivery." alt="" coords="5,5,170,50"/>
 <area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="205,43,171,40,170,35,210,41"/>
 <area shape="rect" id="Node000005" href="$tst__IdsReadModel_8cpp.html#ae980b93d9a1e61f3a1c82b480c37b706" title=" " alt="" coords="61,74,114,102"/>
 <area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="200,76,115,87,114,82,204,73"/>

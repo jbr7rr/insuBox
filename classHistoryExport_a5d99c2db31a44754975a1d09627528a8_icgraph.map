@@ -2,6 +2,6 @@
 <area shape="rect" id="Node000001" title="End a running export with &quot;Procedure not completed&quot;." alt="" coords="431,14,570,42"/>
 <area shape="rect" id="Node000002" href="$classHistoryExport.html#a39c379f10465b7321e1a420cb5eca62a" title="Take over a page of the pump history. Ignored if it is not the one that is awaited." alt="" coords="218,14,383,42"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="413,28,383,30,383,25,418,28"/>
-<area shape="rect" id="Node000003" href="$classInsulinDeliveryDevice.html#af25209deaa8a9e7abf4d3579a2b5929b" title="Pass on a part of the pump history that was asked for with RequestHistoryPage." alt="" coords="5,5,170,50"/>
+<area shape="rect" id="Node000003" href="$classInsulinDeliveryDevice.html#ab9150c0fc7082eb42f5a2f32bd42dbd1" title="Pass on a part of the pump history that was asked for with RequestHistoryPage." alt="" coords="5,5,170,50"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="199,28,170,30,170,25,205,27"/>
 </map>

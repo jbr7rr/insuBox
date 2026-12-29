@@ -6,5 +6,5 @@ var searchData=
   ['bolustype_3',['BolusType',['../IdsEnums_8h.html#abf80bf91c7c8b143dacf99d768dcaed8',1,'IdsEnums.h']]],
   ['bolusvalueselection_4',['BolusValueSelection',['../IdsEnums_8h.html#a4de6ec9da85cbeb8936ea22f3d5a4bd9',1,'IdsEnums.h']]],
   ['btpairingstate_5',['BtPairingState',['../BtPairingState_8h.html#adaf5edb45c331a06a874582c5ab7c100',1,'BtPairingState.h']]],
-  ['btstate_6',['BtState',['../BLEComm_8h.html#aa971fd9e627491cdc6e9026e0afbd2ec',1,'BLEComm.h']]]
+  ['btstate_6',['BtState',['../BleServiceMessages_8h.html#aa971fd9e627491cdc6e9026e0afbd2ec',1,'BleServiceMessages.h']]]
 ];
