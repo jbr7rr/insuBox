@@ -3101,12 +3101,45 @@ TEST_F(TherapyRequestTest, failedSetClockOnValidClock_Should_KeepDateTimeIssueIn
     // Arrange
     mClock.setFailSet(true);
 
-    // Act
-    dispatchAndFlush(SetClock{mClock.now() + 7200});
+    // Act — failed write raises DATE_TIME_ISSUE
+    dispatchAndFlush(SetClock{mClock.now() + 10});
 
     // Assert — DATE_TIME_ISSUE is NOT auto-cleared just because the previous clock was valid
-    EXPECT_TRUE(mSnapshot.annunciations.hasAnnunciation(AnnunciationType::DATE_TIME_ISSUE));
+    ASSERT_TRUE(mSnapshot.annunciations.hasAnnunciation(AnnunciationType::DATE_TIME_ISSUE));
     EXPECT_GT(mSnapshot.snapshotSequence, 0U);
+
+    // Act — successful retry clears the failed-write warning
+    mClock.setFailSet(false);
+    dispatchAndFlush(SetClock{mClock.now() + 10});
+    EXPECT_FALSE(mSnapshot.annunciations.hasAnnunciation(AnnunciationType::DATE_TIME_ISSUE));
+
+    // Act — a later real clock jump raises a fresh unacknowledged DATE_TIME_ISSUE
+    dispatchAndFlush(SetClock{mClock.now() + 7200});
+    EXPECT_TRUE(mSnapshot.clockJumpLatched);
+    EXPECT_TRUE(mSnapshot.annunciations.hasAnnunciation(AnnunciationType::DATE_TIME_ISSUE));
+    EXPECT_FALSE(mSnapshot.annunciations.isAnnunciationAcknowledged(AnnunciationType::DATE_TIME_ISSUE));
+}
+
+TEST_F(TherapyRequestTest, staleQueuedAcknowledge_Should_NotSilenceReRaisedAlarm)
+{
+    // Arrange — raise BATTERY_EMPTY, dispatch Ack (captures original sequence), then clear & re-raise before drain
+    mDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::BATTERY_EMPTY, false});
+    const auto firstSeq = mSnapshot.annunciations.sequenceOf(AnnunciationType::BATTERY_EMPTY);
+    ASSERT_TRUE(firstSeq.has_value());
+
+    mDispatcher.dispatch(AlarmAcknowledge{AnnunciationType::BATTERY_EMPTY});
+    mDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::BATTERY_EMPTY, true});
+    mDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::BATTERY_EMPTY, false});
+    const auto secondSeq = mSnapshot.annunciations.sequenceOf(AnnunciationType::BATTERY_EMPTY);
+    ASSERT_TRUE(secondSeq.has_value());
+    ASSERT_NE(*secondSeq, *firstSeq);
+
+    // Act — drain queued Ack for the older instance
+    mService.flushCommands();
+
+    // Assert — replacement instance remains unacknowledged
+    EXPECT_TRUE(mSnapshot.annunciations.hasAnnunciation(AnnunciationType::BATTERY_EMPTY));
+    EXPECT_FALSE(mSnapshot.annunciations.isAnnunciationAcknowledged(AnnunciationType::BATTERY_EMPTY));
 }
 
 TEST(TherapyStopRestartTest, stop_Should_BeSaved_When_TheOldStateCouldNotBeRead)

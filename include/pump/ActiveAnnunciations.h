@@ -42,6 +42,24 @@ struct ActiveAnnunciations
     bool systemIssueFromUsb{false};
 
     /**
+     * @brief Return the instance sequence number of an active annunciation, if present.
+     *
+     * @param type Annunciation type to search for.
+     * @return Instance sequence number, or `std::nullopt` if not active.
+     */
+    std::optional<uint16_t> sequenceOf(AnnunciationType type) const
+    {
+        for (uint8_t i = 0U; i < activeAnnunciationCount; ++i)
+        {
+            if (activeAnnunciations[i] == type)
+            {
+                return annunciationSequence[i];
+            }
+        }
+        return std::nullopt;
+    }
+
+    /**
      * @brief Check whether a given annunciation is currently active.
      *
      * @param type Annunciation type to search for.

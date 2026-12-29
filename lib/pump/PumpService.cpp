@@ -245,10 +245,12 @@ void PumpService::dispatchCommand(const ServiceCommand &cmd)
         handleStateRequest();
         break;
     case CommandType::ALARM_ACK:
-        handleAlarmAcknowledge(cmd.payload.alarmAck);
+        handleAlarmAcknowledge(cmd.payload.alarmAck, cmd.hasExpectedAnnunciationSequence,
+                               cmd.expectedAnnunciationSequence);
         break;
     case CommandType::ALARM_SNOOZE:
-        handleAlarmSnooze(cmd.payload.alarmSnooze);
+        handleAlarmSnooze(cmd.payload.alarmSnooze, cmd.hasExpectedAnnunciationSequence,
+                          cmd.expectedAnnunciationSequence);
         break;
     case CommandType::HMI_AUDIO_REQUEST:
         handleHmiAudioRequest(cmd.payload.hmiAudio);
@@ -346,15 +348,37 @@ void PumpService::subscribeEvents()
         enqueueCommand(CommandType::STATE_SNAPSHOT_REQUEST);
     }) && ok;
     ok = mDispatcher.subscribe<AlarmAcknowledge>([this](const AlarmAcknowledge &ack) {
+        std::optional<uint16_t> seq{};
+        {
+            utils::lock_guard lock(mMutex);
+            seq = mActiveAnnunciations.sequenceOf(ack.annunciation);
+        }
+        if (!seq.has_value())
+        {
+            return;
+        }
         ServiceCommand cmd{};
         cmd.type = CommandType::ALARM_ACK;
         cmd.payload.alarmAck = ack;
+        cmd.hasExpectedAnnunciationSequence = true;
+        cmd.expectedAnnunciationSequence = *seq;
         enqueueCommand(cmd);
     }) && ok;
     ok = mDispatcher.subscribe<AlarmSnooze>([this](const AlarmSnooze &snooze) {
+        std::optional<uint16_t> seq{};
+        {
+            utils::lock_guard lock(mMutex);
+            seq = mActiveAnnunciations.sequenceOf(snooze.annunciation);
+        }
+        if (!seq.has_value())
+        {
+            return;
+        }
         ServiceCommand cmd{};
         cmd.type = CommandType::ALARM_SNOOZE;
         cmd.payload.alarmSnooze = snooze;
+        cmd.hasExpectedAnnunciationSequence = true;
+        cmd.expectedAnnunciationSequence = *seq;
         enqueueCommand(cmd);
     }) && ok;
     ok = mDispatcher.subscribe<HmiAudioRequest>([this](const HmiAudioRequest &req) {
@@ -1704,8 +1728,25 @@ void PumpService::handleSetClock(const SetClock &request)
     if (!mClock.set(request.time))
     {
         LOG_ERR("Failed to set the clock");
+        {
+            utils::lock_guard lock(mMutex);
+            mClockWriteFailed = true;
+        }
         emitAnnunciation(AnnunciationType::DATE_TIME_ISSUE, false);
         return;
+    }
+    bool clearWriteFailure = false;
+    {
+        utils::lock_guard lock(mMutex);
+        if (mClockWriteFailed)
+        {
+            mClockWriteFailed = false;
+            clearWriteFailure = !mSafetySupervisor.isClockJumpLatched() && mSafetySupervisor.isClockReady(mClock.now());
+        }
+    }
+    if (clearWriteFailure)
+    {
+        emitAnnunciation(AnnunciationType::DATE_TIME_ISSUE, true);
     }
     enqueueCommand(CommandType::STATE_SNAPSHOT_REQUEST);
 }
@@ -1940,14 +1981,21 @@ void PumpService::handleStorageFaultReset()
     publishTherapySnapshot();
 }
 
-void PumpService::handleAlarmAcknowledge(const AlarmAcknowledge &ack)
+void PumpService::handleAlarmAcknowledge(const AlarmAcknowledge &ack, bool hasExpectedSequence,
+                                         uint16_t expectedSequence)
 {
     AlarmAudioAction action{};
     bool keepTicker = false;
     bool listChanged = false;
     {
         utils::lock_guard lock(mMutex);
+        const auto currentSeq = mActiveAnnunciations.sequenceOf(ack.annunciation);
+        if (!currentSeq.has_value() || (hasExpectedSequence && *currentSeq != expectedSequence))
+        {
+            return;
+        }
         const int64_t nowUptime = mClock.uptimeSeconds();
+        bool clearWriteFailureAlarm = false;
         if (ack.annunciation == AnnunciationType::SYSTEM_ISSUE)
         {
             mReconcileSystemIssueActive = false;
@@ -1960,13 +2008,22 @@ void PumpService::handleAlarmAcknowledge(const AlarmAcknowledge &ack)
                 action = mAlarmAudio.onAlarmAcknowledged(ack.annunciation, nowUptime);
             }
         }
+        else if (ack.annunciation == AnnunciationType::DATE_TIME_ISSUE && mClockWriteFailed &&
+                 !mSafetySupervisor.isClockJumpLatched() && mSafetySupervisor.isClockReady(mClock.now()))
+        {
+            mClockWriteFailed = false;
+            clearWriteFailureAlarm = true;
+            action = mAlarmAudio.onAlarmCleared(ack.annunciation, nowUptime);
+        }
         else
         {
             action = mAlarmAudio.onAlarmAcknowledged(ack.annunciation, nowUptime);
         }
         const bool allowClearSystemIssue =
             !mSafetySupervisor.isFaulted() && !mSafetySupervisor.isUsbConnected() && !mTherapyStopUnsaved;
-        listChanged = mActiveAnnunciations.acknowledgeAnnunciation(ack.annunciation, allowClearSystemIssue);
+        listChanged = clearWriteFailureAlarm
+                          ? mActiveAnnunciations.updateAnnunciation(ack.annunciation, true)
+                          : mActiveAnnunciations.acknowledgeAnnunciation(ack.annunciation, allowClearSystemIssue);
         clearSnoozeForLocked(ack.annunciation);
         keepTicker = mAlarmAudio.hasAnyTrackedAlarm() || hasAnyActiveSnoozeLocked();
     }
@@ -1977,13 +2034,18 @@ void PumpService::handleAlarmAcknowledge(const AlarmAcknowledge &ack)
     }
 }
 
-void PumpService::handleAlarmSnooze(const AlarmSnooze &snooze)
+void PumpService::handleAlarmSnooze(const AlarmSnooze &snooze, bool hasExpectedSequence, uint16_t expectedSequence)
 {
     AlarmAudioAction action{};
     bool keepTicker = false;
     bool snoozeChanged = false;
     {
         utils::lock_guard lock(mMutex);
+        const auto currentSeq = mActiveAnnunciations.sequenceOf(snooze.annunciation);
+        if (!currentSeq.has_value() || (hasExpectedSequence && *currentSeq != expectedSequence))
+        {
+            return;
+        }
         const int64_t nowUptime = mClock.uptimeSeconds();
         action = mAlarmAudio.onAlarmSnoozed(snooze.annunciation, nowUptime);
         snoozeChanged = snoozeAnnunciationLocked(snooze.annunciation, nowUptime);

@@ -176,6 +176,8 @@ private:
         CommandType type{CommandType::BOLUS_REQUEST};
         uint32_t stopGeneration{0U};
         int64_t receivedUptimeSec{0};
+        uint16_t expectedAnnunciationSequence{0U};
+        bool hasExpectedAnnunciationSequence{false};
         union
         {
             BolusRequest bolus;
@@ -270,8 +272,8 @@ private:
     bool updateLocalTimeLocked(time_t now);
     void logBasalRateLocked(bool tbrExpired, time_t now);
     void handleStorageFaultReset();
-    void handleAlarmAcknowledge(const AlarmAcknowledge &ack);
-    void handleAlarmSnooze(const AlarmSnooze &snooze);
+    void handleAlarmAcknowledge(const AlarmAcknowledge &ack, bool hasExpectedSequence, uint16_t expectedSequence);
+    void handleAlarmSnooze(const AlarmSnooze &snooze, bool hasExpectedSequence, uint16_t expectedSequence);
     void handleHmiAudioRequest(const HmiAudioRequest &req);
     void handleClearPersistedFault(uint8_t faultFlag, AnnunciationType annunciation);
     void handlePumpFault(const PumpFaultEvent &faultEvent);
@@ -349,6 +351,7 @@ private:
     bool mRetractedSinceEmpty{false};
     bool mUsbSystemIssueActive{false};
     bool mReconcileSystemIssueActive{false};
+    bool mClockWriteFailed{false};
     bool mFaultPersistDirty{false};
     bool mReferenceTimeLogged{false};
     std::optional<float> mLastLoggedBasalRateUph{std::nullopt};
