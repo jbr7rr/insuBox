@@ -1,4 +1,5 @@
 #include "AnnunciationIds.h"
+#include "HistoryExport.h"
 #include "IdsCommandHandler.h"
 #include "IdsReadModel.h"
 #include "bt_ids.h"
@@ -25,6 +26,7 @@ namespace
     constexpr size_t MIN_REQUEST_LENGTH = 2U;
     constexpr size_t MAX_REQUEST_LENGTH = 17U;                  // Op code and the longest operand (IDS 4.5 and 4.6).
     constexpr int64_t PROCEDURE_TIMEOUT_MS = 30 * MSEC_PER_SEC; // IDS 3.11.3
+    constexpr size_t RECORDS_PER_RUN = 4U; // Leaves the system work queue free for others in between
 
     /**
      * @brief One characteristic that can be indicated. Its buffer must stay untouched until the phone confirms.
@@ -51,6 +53,8 @@ namespace
     const struct bt_uuid_16 STATUS_READER_UUID = BT_UUID_INIT_16(0x2b24);
     const struct bt_uuid_16 COMMAND_UUID = BT_UUID_INIT_16(0x2b25);
     const struct bt_uuid_16 COMMAND_DATA_UUID = BT_UUID_INIT_16(0x2b26);
+    const struct bt_uuid_16 RECORD_ACCESS_UUID = BT_UUID_INIT_16(0x2b27);
+    const struct bt_uuid_16 HISTORY_DATA_UUID = BT_UUID_INIT_16(0x2b28);
 
     // The details first, so they are up to date when the phone is told that something changed.
     const std::array<ValueIndication, 3> VALUES = {{
@@ -65,7 +69,11 @@ namespace
     IdsCommandHandler sHandler;
     Indication sReader{};
     Indication sCommand{};
-    struct bt_conn *sProcedureConn = nullptr; // Set while a procedure runs, on either control point (IDS 3.11.1).
+    HistoryExport sExport;
+    Indication sRecordAccess{};
+    const struct bt_gatt_attr *sHistoryDataAttr = nullptr;
+    bool sStopTookOver = false;               // The procedure is a stop that ended the export of `sRecordAccess`.
+    struct bt_conn *sProcedureConn = nullptr; // Set while a procedure runs, on any control point (IDS 3.11.1).
     int64_t sProcedureStart = 0;              // Uptime in ms.
     uint32_t sProcedureNumber = 0U;           // Tells the work item that its procedure was replaced.
     const struct bt_gatt_attr *sCommandDataAttr = nullptr;
@@ -79,13 +87,25 @@ namespace
     void indicationWorkHandler(struct k_work *work);
     K_WORK_DELAYABLE_DEFINE(sIndicationWork, indicationWorkHandler);
 
+    /// The caller holds `sMutex`.
+    bool ownsProcedureLocked(const Indication &indication)
+    {
+        return &indication == &sReader || &indication == &sCommand || (&indication == &sRecordAccess && !sStopTookOver);
+    }
+
+    /// Check whether the last response of the procedure still uses its buffer. The caller holds `sMutex`.
+    bool isResponseOnItsWayLocked()
+    {
+        return sReader.inFlight || sCommand.inFlight || (sRecordAccess.inFlight && !sStopTookOver);
+    }
+
     void release(Indication &indication)
     {
         struct bt_conn *conn = nullptr;
         {
             utils::lock_guard lock(sMutex);
             indication.inFlight = false;
-            if (&indication == &sReader || &indication == &sCommand)
+            if (ownsProcedureLocked(indication))
             {
                 conn = sProcedureConn;
                 sProcedureConn = nullptr;
@@ -234,6 +254,77 @@ namespace
         return false;
     }
 
+    void onRecordsSent(struct bt_conn *conn, void *userData)
+    {
+        ARG_UNUSED(conn);
+        ARG_UNUSED(userData);
+        (void)k_work_reschedule(&sIndicationWork, K_NO_WAIT);
+    }
+
+    int notifyRecord(struct bt_conn *conn, const IdsPacket &packet, bool continueWhenSent)
+    {
+        struct bt_gatt_notify_params params{};
+        params.attr = sHistoryDataAttr;
+        params.data = packet.data.data();
+        params.len = static_cast<uint16_t>(packet.length);
+        params.func = continueWhenSent ? onRecordsSent : nullptr;
+        return bt_gatt_notify_cb(conn, &params);
+    }
+
+    /**
+     * @brief Do the next steps of a history request. `onRecordsSent()` or the next page continues it.
+     * @return True when it has to be tried again later.
+     */
+    bool sendHistory()
+    {
+        for (size_t sent = 1U; sent <= RECORDS_PER_RUN; ++sent)
+        {
+            HistoryExport::Step step{};
+            struct bt_conn *conn = nullptr;
+            uint32_t procedure = 0U;
+            {
+                utils::lock_guard lock(sMutex);
+                step = (sProcedureConn != nullptr) ? sExport.next() : step;
+                procedure = sProcedureNumber;
+                if (step.action == HistoryExport::Action::RESPOND)
+                {
+                    sRecordAccess.packet = step.packet;
+                    sRecordAccess.pending = true;
+                }
+                conn = (step.action == HistoryExport::Action::SEND_RECORD) ? bt_conn_ref(sProcedureConn) : nullptr;
+            }
+            if (step.action == HistoryExport::Action::REQUEST_PAGE)
+            {
+                sDispatcher->dispatch(RequestHistoryPage{step.firstSequence});
+                return false;
+            }
+            if (conn == nullptr)
+            {
+                return sendResponse(sRecordAccess);
+            }
+            const int err = notifyRecord(conn, step.packet, sent == RECORDS_PER_RUN);
+            bt_conn_unref(conn);
+            if (err == -ENOMEM)
+            {
+                return true;
+            }
+            utils::lock_guard lock(sMutex);
+            if (procedure != sProcedureNumber || sProcedureConn == nullptr)
+            {
+                return false; // Ended in the meantime
+            }
+            if (err != 0)
+            {
+                sExport.fail();
+                (void)k_work_reschedule(&sIndicationWork, K_NO_WAIT);
+                return false;
+            }
+            sExport.recordSent();
+            sProcedureStart = k_uptime_get();
+        }
+        return false;
+    }
+
     /**
      * @brief Keep enough annunciation IDs reserved.
      * @details After a failure it waits, also when this is called more often, so flash is not written all the time.
@@ -264,8 +355,8 @@ namespace
     {
         ARG_UNUSED(work);
         bool retry = sendResponse(sReader);
-        // The response comes after the last notification
-        retry = (sendCommandData() || sendResponse(sCommand)) || retry;
+        // The response comes after the last notification, and the end of an export before the stop that ended it
+        retry = (sendHistory() || sendCommandData() || sendResponse(sCommand)) || retry;
         for (size_t i = 0U; i < sValues.size(); ++i)
         {
             retry = sendValue(i) || retry;
@@ -325,6 +416,8 @@ namespace
     {
         sReader.pending = false;
         sCommand.pending = false;
+        sRecordAccess.pending = false;
+        sExport.reset();
         sDataNext = 0U;
         sDataEnd = 0U;
         sHandler.abandon();
@@ -358,8 +451,7 @@ namespace
     {
         const int64_t now = k_uptime_get();
         // An indication on its way still uses its buffer. Bluetooth itself ends that one after 30 s
-        const bool isOnItsWay = sReader.inFlight || sCommand.inFlight;
-        const bool isTimedOut = !isOnItsWay && now - sProcedureStart >= PROCEDURE_TIMEOUT_MS;
+        const bool isTimedOut = !isResponseOnItsWayLocked() && now - sProcedureStart >= PROCEDURE_TIMEOUT_MS;
         if (sProcedureConn != nullptr && isTimedOut)
         {
             LOG_WRN("The phone got no answer in time");
@@ -373,6 +465,27 @@ namespace
         sProcedureStart = now;
         ++sProcedureNumber;
         return true;
+    }
+
+    /**
+     * @brief End a history export of this phone, so its stop command does not have to wait. The caller holds `sMutex`.
+     */
+    void endExportForStopLocked(struct bt_conn *conn)
+    {
+        const bool isAnswered = !sStopTookOver && (sRecordAccess.pending || sRecordAccess.inFlight);
+        if (sProcedureConn == nullptr || sProcedureConn != conn || (!sExport.isRunning() && !isAnswered))
+        {
+            return;
+        }
+        if (sExport.isRunning())
+        {
+            sExport.fail();
+            sRecordAccess.packet = sExport.next().packet;
+            sRecordAccess.pending = true;
+        }
+        sStopTookOver = true;
+        bt_conn_unref(sProcedureConn);
+        sProcedureConn = nullptr;
     }
 
     ssize_t readValue(struct bt_conn *conn, const struct bt_gatt_attr *attr, void *buf, uint16_t len, uint16_t offset,
@@ -425,6 +538,8 @@ void InsulinDeliveryDevice::init(EventDispatcher &dispatcher)
         sReader.attr = findValue(&STATUS_READER_UUID.uuid);
         sCommand.attr = findValue(&COMMAND_UUID.uuid);
         sCommandDataAttr = findValue(&COMMAND_DATA_UUID.uuid);
+        sRecordAccess.attr = findValue(&RECORD_ACCESS_UUID.uuid);
+        sHistoryDataAttr = findValue(&HISTORY_DATA_UUID.uuid);
     }
     bt_ids::init(*this);
     (void)k_work_reschedule(&sIndicationWork, K_NO_WAIT);
@@ -478,11 +593,20 @@ void InsulinDeliveryDevice::onBolusProgress(const BolusProgressUpdate &update)
     sModel.onBolusProgress(update);
 }
 
+void InsulinDeliveryDevice::onHistoryPage(const HistoryPage &page)
+{
+    {
+        utils::lock_guard lock(sMutex);
+        sExport.onPage(page);
+    }
+    (void)k_work_reschedule(&sIndicationWork, K_NO_WAIT);
+}
+
 void InsulinDeliveryDevice::onPhoneDisconnected(struct bt_conn *conn)
 {
     utils::lock_guard lock(sMutex);
     // A response that is on its way is released by its own callback
-    if (sProcedureConn != nullptr && sProcedureConn == conn && !sReader.inFlight && !sCommand.inFlight)
+    if (sProcedureConn != nullptr && sProcedureConn == conn && !isResponseOnItsWayLocked())
     {
         abandonProcedureLocked();
     }
@@ -558,6 +682,10 @@ ssize_t InsulinDeliveryDevice::onWriteCommandControlPoint(struct bt_conn *conn, 
     IdsCommandEvent event{};
     {
         utils::lock_guard lock(sMutex);
+        if (IdsCommandHandler::isStop(request, len))
+        {
+            endExportForStopLocked(conn);
+        }
         if (!startProcedureLocked(conn))
         {
             return BT_GATT_ERR(BT_ATT_ERR_PROCEDURE_IN_PROGRESS);
@@ -592,6 +720,36 @@ ssize_t InsulinDeliveryDevice::onWriteIddRecordAccessControlPoint(struct bt_conn
                                                                   const void *buf, uint16_t len, uint16_t offset,
                                                                   uint8_t flags)
 {
-    // TODO: Implement the function
-    return BT_GATT_ERR(BT_ATT_ERR_NOT_SUPPORTED);
+    ARG_UNUSED(flags);
+    const ssize_t error = checkRequest(conn, attr, buf, len, offset);
+    if (error != 0)
+    {
+        return error;
+    }
+    const auto *request = static_cast<const uint8_t *>(buf);
+    if (HistoryExport::usesHistoryData(request, len) &&
+        !bt_gatt_is_subscribed(conn, sHistoryDataAttr, BT_GATT_CCC_NOTIFY))
+    {
+        return BT_GATT_ERR(BT_ATT_ERR_CCC_IMPROPER_CONF);
+    }
+    {
+        utils::lock_guard lock(sMutex);
+        const bool aborts = HistoryExport::isAbort(request, len) && sExport.isRunning() && sProcedureConn == conn;
+        // An older response on its way still uses the buffer, also when a stop took over
+        if (!aborts && (sRecordAccess.inFlight || !startProcedureLocked(conn)))
+        {
+            return BT_GATT_ERR(BT_ATT_ERR_PROCEDURE_IN_PROGRESS);
+        }
+        if (aborts)
+        {
+            ++sProcedureNumber;
+            sProcedureStart = k_uptime_get();
+        }
+        sStopTookOver = false;
+        sHandler.abortTransfer();
+        sExport.start(request, len);
+    }
+    LOG_INF("History request 0x%02x from the phone", static_cast<unsigned>(request[0]));
+    (void)k_work_reschedule(&sIndicationWork, K_NO_WAIT);
+    return len;
 }

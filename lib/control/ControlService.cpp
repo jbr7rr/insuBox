@@ -40,6 +40,9 @@ ControlService::ControlService(EventDispatcher &dispatcher, IInsulinDeliveryDevi
     ok = mDispatcher.subscribe<BolusProgressUpdate>([this](const BolusProgressUpdate &update) {
         mInsulinDeliveryDevice.onBolusProgress(update);
     }) && ok;
+    ok = mDispatcher.subscribe<HistoryPage>([this](const HistoryPage &page) {
+        mInsulinDeliveryDevice.onHistoryPage(page);
+    }) && ok;
     ok = mDispatcher.subscribe<BtBluetoothStateChanged>([this](const BtBluetoothStateChanged &change) {
         if (change.state == BtState::BT_STATE_DISCONNECTED)
         {

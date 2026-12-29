@@ -71,6 +71,13 @@ public:
     virtual void onBolusProgress(const BolusProgressUpdate &update) = 0;
 
     /**
+     * @brief Pass on a part of the pump history that was asked for with `RequestHistoryPage`.
+     *
+     * @param page Part of the history.
+     */
+    virtual void onHistoryPage(const HistoryPage &page) = 0;
+
+    /**
      * @brief Forget what a phone was doing.
      *
      * @param conn Connection that was lost.
@@ -206,6 +213,7 @@ protected:
     void onAlarmSnoozed(AnnunciationType annunciation) override;
     void onRequestAnswer(const RequestAnswer &answer) override;
     void onBolusProgress(const BolusProgressUpdate &update) override;
+    void onHistoryPage(const HistoryPage &page) override;
     void onPhoneDisconnected(struct bt_conn *conn) override;
 
     ssize_t onReadIddStatusChanged(struct bt_conn *conn, const struct bt_gatt_attr *attr, void *buf, uint16_t len,
