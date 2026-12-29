@@ -82,6 +82,24 @@ var IdsEnums_8h =
       [ "PLAUSIBILITY_CHECK_FAILED", "IdsEnums_8h.html#ae1840f802ba4befa92b4b0f9e0ed7687a2e1a8a50a1f10b3957bc3c315ca3dbc4", null ],
       [ "MAXIMUM_BOLUS_NUMBER_REACHED", "IdsEnums_8h.html#ae1840f802ba4befa92b4b0f9e0ed7687a2865c5ee42c34abaa12dc4f393e0c38b", null ]
     ] ],
+    [ "DeliveryEndReason", "IdsEnums_8h.html#a681cd9ebf2c747484ffa5f495f9fbd4c", [
+      [ "COMPLETED", "IdsEnums_8h.html#a681cd9ebf2c747484ffa5f495f9fbd4ca8f7afecbc8fbc4cd0f50a57d1172482e", null ],
+      [ "CANCELED", "IdsEnums_8h.html#a681cd9ebf2c747484ffa5f495f9fbd4cad4539bffb6062bdcbd7e7cc1b1228926", null ],
+      [ "ERROR_ABORT", "IdsEnums_8h.html#a681cd9ebf2c747484ffa5f495f9fbd4ca645d8e93ae9a6b3fd2a241125eee586e", null ]
+    ] ],
+    [ "HistoryEventType", "IdsEnums_8h.html#a9582542d6677118770f8d497c8bff8a6", [
+      [ "REFERENCE_TIME", "IdsEnums_8h.html#a9582542d6677118770f8d497c8bff8a6a4f8036eafdc25d873b5e531c16f58ad9", null ],
+      [ "BOLUS_PROGRAMMED_1", "IdsEnums_8h.html#a9582542d6677118770f8d497c8bff8a6aebe248ff8a973960288e971e4e5a5a63", null ],
+      [ "BOLUS_PROGRAMMED_2", "IdsEnums_8h.html#a9582542d6677118770f8d497c8bff8a6aba2394c63cbced9fe9fdabfcb90e1e25", null ],
+      [ "BOLUS_DELIVERED_1", "IdsEnums_8h.html#a9582542d6677118770f8d497c8bff8a6ac71dcc75ee2302d32f91cabb6df44c48", null ],
+      [ "BOLUS_DELIVERED_2", "IdsEnums_8h.html#a9582542d6677118770f8d497c8bff8a6af48d0e772980ebc7048cef6163a1f729", null ],
+      [ "BASAL_RATE_CHANGED", "IdsEnums_8h.html#a9582542d6677118770f8d497c8bff8a6a65ee75315812a5b1157e6f467a8a95eb", null ],
+      [ "TBR_STARTED", "IdsEnums_8h.html#a9582542d6677118770f8d497c8bff8a6ae148e40939b15ae34c18dced9f35609f", null ],
+      [ "TBR_ENDED", "IdsEnums_8h.html#a9582542d6677118770f8d497c8bff8a6ab1182a90185e801b872d161808c1a171", null ],
+      [ "TBR_CHANGED", "IdsEnums_8h.html#a9582542d6677118770f8d497c8bff8a6abb9e8c9f5e682173457e096da7182a21", null ],
+      [ "TOTAL_DAILY_INSULIN", "IdsEnums_8h.html#a9582542d6677118770f8d497c8bff8a6ac303c3fcc94a6220177b3103989f41c5", null ],
+      [ "THERAPY_CONTROL_STATE_CHANGED", "IdsEnums_8h.html#a9582542d6677118770f8d497c8bff8a6a1395b346a66c255b96bb98c1ed7950da", null ]
+    ] ],
     [ "IddFeatureFlags", "IdsEnums_8h.html#a08a01d7ee9d84cdb157b940cb84d4ead", [
       [ "BASAL_RATE", "IdsEnums_8h.html#a08a01d7ee9d84cdb157b940cb84d4eadaa4bb771d61d83c3e5d901632ef44d493", null ],
       [ "TBR_ABSOLUTE", "IdsEnums_8h.html#a08a01d7ee9d84cdb157b940cb84d4eada6d8add9aa53fc79e5f58a20fbbfccd09", null ],
@@ -96,6 +114,33 @@ var IdsEnums_8h =
       [ "PRIMING", "IdsEnums_8h.html#a450fa252027a1c5239a242d66770f581a6d89f799c947bdbf14cc29c650d47418", null ],
       [ "WAITING", "IdsEnums_8h.html#a450fa252027a1c5239a242d66770f581a1869d56535e8b1449a6da54ff5e11f50", null ],
       [ "READY", "IdsEnums_8h.html#a450fa252027a1c5239a242d66770f581a2baa69eafc7204f3bd8648eba580c489", null ]
+    ] ],
+    [ "RecordAccessOpCode", "IdsEnums_8h.html#a6c68cea4cc94f15c5f702c6c5d8eb929", [
+      [ "RESPONSE_CODE", "IdsEnums_8h.html#a6c68cea4cc94f15c5f702c6c5d8eb929a2119d6f2d458bf390f92dca0ca902c57", null ],
+      [ "REPORT_RECORDS", "IdsEnums_8h.html#a6c68cea4cc94f15c5f702c6c5d8eb929a00ee952102fee38ae281684d2467172b", null ],
+      [ "ABORT", "IdsEnums_8h.html#a6c68cea4cc94f15c5f702c6c5d8eb929a8d12a2ca7e5a64036d7251a3eda51a38", null ],
+      [ "REPORT_NUMBER_OF_RECORDS", "IdsEnums_8h.html#a6c68cea4cc94f15c5f702c6c5d8eb929a1cc4b40d24e3977a72671ec8ebe00610", null ],
+      [ "NUMBER_OF_RECORDS_RESPONSE", "IdsEnums_8h.html#a6c68cea4cc94f15c5f702c6c5d8eb929ad8902208778ba380588bf27ed9f42513", null ]
+    ] ],
+    [ "RecordAccessOperator", "IdsEnums_8h.html#aa22e7185208d3aa9e7905310e1104b2c", [
+      [ "NONE", "IdsEnums_8h.html#aa22e7185208d3aa9e7905310e1104b2cab50339a10e1de285ac99d4c3990b8693", null ],
+      [ "ALL_RECORDS", "IdsEnums_8h.html#aa22e7185208d3aa9e7905310e1104b2ca8261d4e71736b8ae72eae60ff8e18191", null ],
+      [ "GREATER_OR_EQUAL", "IdsEnums_8h.html#aa22e7185208d3aa9e7905310e1104b2caa6872139811c4046ad15aa6763956a4f", null ]
+    ] ],
+    [ "RecordAccessResponse", "IdsEnums_8h.html#afa2ad9bf2e3cb1952455bd75ba951bd4", [
+      [ "OP_CODE_NOT_SUPPORTED", "IdsEnums_8h.html#afa2ad9bf2e3cb1952455bd75ba951bd4abead668a8c7000ee8d863e62dc23d04d", null ],
+      [ "INVALID_OPERATOR", "IdsEnums_8h.html#afa2ad9bf2e3cb1952455bd75ba951bd4a29b8e189abb3870e81dcf17ffcbf1f31", null ],
+      [ "OPERATOR_NOT_SUPPORTED", "IdsEnums_8h.html#afa2ad9bf2e3cb1952455bd75ba951bd4aad9b18594a047833bad5f96c8c69ca26", null ],
+      [ "INVALID_OPERAND", "IdsEnums_8h.html#afa2ad9bf2e3cb1952455bd75ba951bd4a6bf179afa8f7fba18cf39bc0ca6fe043", null ],
+      [ "NO_RECORDS_FOUND", "IdsEnums_8h.html#afa2ad9bf2e3cb1952455bd75ba951bd4aaf5bb356dc32ef8733571237164a6fb8", null ],
+      [ "PROCEDURE_NOT_COMPLETED", "IdsEnums_8h.html#afa2ad9bf2e3cb1952455bd75ba951bd4a359f5d6bfe52aa1b230531a66a48c893", null ],
+      [ "OPERAND_NOT_SUPPORTED", "IdsEnums_8h.html#afa2ad9bf2e3cb1952455bd75ba951bd4a06d1a12a77c2e49eb871a3ef5af8bda3", null ],
+      [ "SUCCESS", "IdsEnums_8h.html#afa2ad9bf2e3cb1952455bd75ba951bd4ad0749aaba8b833466dfcbb0428e4f89c", null ]
+    ] ],
+    [ "RecordingReason", "IdsEnums_8h.html#ad1862af4f0ff77f38fb8644fd56a6f80", [
+      [ "SET_DATE_TIME", "IdsEnums_8h.html#ad1862af4f0ff77f38fb8644fd56a6f80a4d8bb23b7f74aee220e7fd591434d38b", null ],
+      [ "PERIODIC", "IdsEnums_8h.html#ad1862af4f0ff77f38fb8644fd56a6f80ad9d83fc826ae0d42075af007a477e2c9", null ],
+      [ "DATE_TIME_LOSS", "IdsEnums_8h.html#ad1862af4f0ff77f38fb8644fd56a6f80a046e42f4d45a26fa277e6a0061f7d452", null ]
     ] ],
     [ "StatusChangedFlags", "IdsEnums_8h.html#ad91823b3e43beef5ccd12321e1d0e0c4", [
       [ "THERAPY_CONTROL_STATE_CHANGED", "IdsEnums_8h.html#ad91823b3e43beef5ccd12321e1d0e0c4a1395b346a66c255b96bb98c1ed7950da", null ],

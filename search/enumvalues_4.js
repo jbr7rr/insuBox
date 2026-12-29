@@ -5,9 +5,10 @@ var searchData=
   ['edit_5fpatient_5ftype_2',['EDIT_PATIENT_TYPE',['../classhmi__ui_1_1SafetyLimitsScreen.html#a72db7c70e2b7a26c8f2145b1e64e0c6da12a0166f12d4ede85e63b650af3f6e4c',1,'hmi_ui::SafetyLimitsScreen']]],
   ['edit_5fsegment_3',['EDIT_SEGMENT',['../classhmi__ui_1_1BasalEditorScreen.html#a828c5971de97064cee844070cfcb95a2a911d260a0b36739766a24e0a2889c213',1,'hmi_ui::BasalEditorScreen']]],
   ['eighth_4',['Eighth',['../IStepperDriver_8h.html#adce571876d817ee309d07e335590a0aca454165bf233bafb701ab35d62383576e',1,'IStepperDriver.h']]],
-  ['europe_5',['EUROPE',['../TimeZonePlaces_8h.html#af580b521c7a0713d5ec2fd590e674eb8a4f2dc75f7df87f32daaf1a049066dedd',1,'TimeZonePlaces.h']]],
-  ['exceeds_5fmax_5fbasal_5frate_6',['EXCEEDS_MAX_BASAL_RATE',['../SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817babf6f1a3bfb599c1112acd59d361a516b',1,'SafetyTypes.h']]],
-  ['exceeds_5fmax_5fhourly_5fdelivery_7',['EXCEEDS_MAX_HOURLY_DELIVERY',['../SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817bad2cf743531410a666ae76552e13af8bb',1,'SafetyTypes.h']]],
-  ['exceeds_5fmax_5fsingle_5fbolus_8',['EXCEEDS_MAX_SINGLE_BOLUS',['../SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba780ce918020207bcb0d6b838b60d51f9',1,'SafetyTypes.h']]],
-  ['excessive_5fstep_5fjitter_9',['EXCESSIVE_STEP_JITTER',['../namespacePosSensorMath.html#afb910d62bbc23851fd4549ef989539ada910dc88bcf2f03c1ff4a77ebdd3d316d',1,'PosSensorMath']]]
+  ['error_5fabort_5',['ERROR_ABORT',['../IdsEnums_8h.html#a681cd9ebf2c747484ffa5f495f9fbd4ca645d8e93ae9a6b3fd2a241125eee586e',1,'IdsEnums.h']]],
+  ['europe_6',['EUROPE',['../TimeZonePlaces_8h.html#af580b521c7a0713d5ec2fd590e674eb8a4f2dc75f7df87f32daaf1a049066dedd',1,'TimeZonePlaces.h']]],
+  ['exceeds_5fmax_5fbasal_5frate_7',['EXCEEDS_MAX_BASAL_RATE',['../SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817babf6f1a3bfb599c1112acd59d361a516b',1,'SafetyTypes.h']]],
+  ['exceeds_5fmax_5fhourly_5fdelivery_8',['EXCEEDS_MAX_HOURLY_DELIVERY',['../SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817bad2cf743531410a666ae76552e13af8bb',1,'SafetyTypes.h']]],
+  ['exceeds_5fmax_5fsingle_5fbolus_9',['EXCEEDS_MAX_SINGLE_BOLUS',['../SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba780ce918020207bcb0d6b838b60d51f9',1,'SafetyTypes.h']]],
+  ['excessive_5fstep_5fjitter_10',['EXCESSIVE_STEP_JITTER',['../namespacePosSensorMath.html#afb910d62bbc23851fd4549ef989539ada910dc88bcf2f03c1ff4a77ebdd3d316d',1,'PosSensorMath']]]
 ];

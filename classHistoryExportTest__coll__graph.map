@@ -1,0 +1,13 @@
+<map id="HistoryExportTest" name="HistoryExportTest">
+<area shape="rect" id="Node000001" title=" " alt="" coords="26,224,162,251"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="22,123,122,151"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="80,164,93,223,88,223,76,168"/>
+<area shape="rect" id="Node000003" href="$classHistoryExport.html" title="Runs the procedures of the IDD Record Access Control Point (IDS 3.9). No Bluetooth calls,..." alt="" coords="146,123,257,151"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="179,161,110,225,107,221,174,161"/>
+<area shape="rect" id="Node000004" href="$structHistoryPage.html" title="Entries in order, from firstSequence on or the oldest one that is left. Empty when there are no more." alt="" coords="5,14,105,42"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="82,49,146,97,183,122,178,123,143,101,82,54"/>
+<area shape="rect" id="Node000005" href="$structids__history__codec_1_1Records.html" title=" " alt="" coords="129,5,274,50"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="203,63,204,124,199,122,200,68"/>
+<area shape="rect" id="Node000006" href="$structIdsPacket.html" title="An encoded characteristic value. Every IDS value fits in the default MTU." alt="" coords="298,14,380,42"/>
+<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="324,52,305,79,282,101,240,125,237,120,279,97,301,75,320,56"/>
+</map>

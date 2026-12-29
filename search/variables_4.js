@@ -1,7 +1,7 @@
 var searchData=
 [
   ['daily_5ftotal_0',['DAILY_TOTAL',['../namespacetest__status.html#addaa8e80e47c8d20973a1411eafdb650',1,'test_status']]],
-  ['data_1',['data',['../structIdsPacket.html#a17daa26da5d9930134fbc4ab1ac5c9f7',1,'IdsPacket']]],
+  ['data_1',['data',['../structIdsPacket.html#a17daa26da5d9930134fbc4ab1ac5c9f7',1,'IdsPacket::data'],['../classtest__history_1_1History.html#af27450ace8d1744e765f7e708e98c77a',1,'test_history.History.data']]],
   ['datapackets_2',['dataPackets',['../structIdsCommandHandler_1_1Outcome.html#a21e97872815a0659c31401fdff9a819e',1,'IdsCommandHandler::Outcome']]],
   ['day_3',['day',['../structCivilTime.html#ac4faa8548290986cec756f6ac75645fd',1,'CivilTime']]],
   ['debouncesamples_4',['debounceSamples',['../structInsuBoxBatteryThresholds.html#ad8130fd33f39a329dcdac92ca8f4aa20',1,'InsuBoxBatteryThresholds']]],
@@ -27,7 +27,7 @@ var searchData=
   ['deliveredvalid_24',['deliveredValid',['../structPumpTherapySnapshot.html#a58644e0a27681ac4dd5024055d0cc3ae',1,'PumpTherapySnapshot']]],
   ['deliveryid_25',['deliveryId',['../structInFlightDelivery.html#ad2363ae3450b73125321f0fc4a1f7ccb',1,'InFlightDelivery']]],
   ['deliveryready_26',['deliveryReady',['../structPumpTherapySnapshot.html#af9c195f3cbbb840ff232748c2dc0c592',1,'PumpTherapySnapshot']]],
-  ['detail_27',['detail',['../structRejectionMessage.html#aaa4207304ca5d8d496c568f0524b2227',1,'RejectionMessage::detail'],['../structhmi__ui_1_1AlarmOverlayContent.html#af63a887869e5557343d65e182772459b',1,'hmi_ui::AlarmOverlayContent::detail'],['../structhmi__ui_1_1PairingText.html#a5df14c92b05dbb712424b7257a0f82fd',1,'hmi_ui::PairingText::detail']]],
+  ['detail_27',['detail',['../structRejectionMessage.html#aaa4207304ca5d8d496c568f0524b2227',1,'RejectionMessage::detail'],['../structLedgerLogEntry.html#ac5e0c5604418a0e209a93cae38ecb324',1,'LedgerLogEntry::detail'],['../structhmi__ui_1_1AlarmOverlayContent.html#af63a887869e5557343d65e182772459b',1,'hmi_ui::AlarmOverlayContent::detail'],['../structhmi__ui_1_1PairingText.html#a5df14c92b05dbb712424b7257a0f82fd',1,'hmi_ui::PairingText::detail']]],
   ['dev_28',['dev',['../structpwm__dt__spec.html#ad9f2991bcf978940e638d17c5e17311e',1,'pwm_dt_spec']]],
   ['device_29',['device',['../structInsuBoxPowerDevice_1_1PgCallback.html#a0fcc87522f1f5ed2231ce1a3c7378d84',1,'InsuBoxPowerDevice::PgCallback::device'],['../structInsuBoxPowerDevice_1_1PollWork.html#ac29e733cfc189661be52f5c524b8bfb1',1,'InsuBoxPowerDevice::PollWork::device'],['../classphone_1_1Phone.html#a26002db8f7ec173c63bd7bb237920348',1,'phone.Phone.device']]],
   ['device_5fid_30',['device_id',['../structvirtual__buzzer__state.html#a50bc7d1eb64a0f969290b582a39a8329',1,'virtual_buzzer_state']]],

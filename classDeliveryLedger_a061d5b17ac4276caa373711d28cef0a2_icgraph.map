@@ -1,10 +1,10 @@
 <map id="DeliveryLedger::persistInFlight" name="DeliveryLedger::persistInFlight">
 <area shape="rect" id="Node000001" title=" " alt="" coords="918,829,1102,874"/>
-<area shape="rect" id="Node000002" href="$classDeliveryLedger.html#ab11eb49625c709e8e493641b63872f40" title="Persist an in&#45;flight delivery marker before actuating the motor." alt="" coords="114,552,333,580"/>
+<area shape="rect" id="Node000002" href="$classDeliveryLedger.html#acd6647908e2c4d1e1e044baac11f30ea" title="Persist an in&#45;flight delivery marker before actuating the motor." alt="" coords="114,552,333,580"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="929,825,264,583,264,578,933,821"/>
 <area shape="rect" id="Node000024" href="$classDeliveryLedger.html#a0efbbf586dfd252472313bb8a463f901" title="Clamp any future&#45;dated delivery timestamps down to now and persist." alt="" coords="660,958,870,1003"/>
 <area shape="poly" id="edge23_Node000001_Node000024" title=" " alt="" coords="951,882,810,960,808,955,955,879"/>
-<area shape="rect" id="Node000034" href="$classDeliveryLedger.html#a51b4c83baff156782ca70f60b6f8c6ff" title="Finalize an in&#45;flight delivery, record it in rolling history and log, and clear the in&#45;flight marker." alt="" coords="107,317,340,345"/>
+<area shape="rect" id="Node000034" href="$classDeliveryLedger.html#acb7ed3e0b0158b7accf21ceac7369cc7" title="Finalize an in&#45;flight delivery, record it in rolling history and log, and clear the in&#45;flight marker." alt="" coords="107,317,340,345"/>
 <area shape="poly" id="edge39_Node000001_Node000034" title=" " alt="" coords="966,819,868,747,684,622,501,504,249,348,248,343,504,500,687,617,871,742,971,819"/>
 <area shape="rect" id="Node000035" href="$classDeliveryLedger.html#aa81c4b0dafde53eaf86b2ae80d3ab684" title="Reconcile an interrupted in&#45;flight delivery after reboot/brownout using Hall&#45;measured reservoir level..." alt="" coords="130,829,317,874"/>
 <area shape="poly" id="edge52_Node000001_Node000035" title=" " alt="" coords="901,853,318,854,317,849,904,849"/>

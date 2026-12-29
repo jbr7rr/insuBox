@@ -4,7 +4,7 @@ var searchData=
   ['basalprofileupdaterequest_1',['basalProfileUpdateRequest',['../classHmiService.html#a1654b7320a12a5cb973e863e0f14162a',1,'HmiService::basalProfileUpdateRequest()'],['../classIHmiCallback.html#a46e39b1da64d22d550e1886cba1e6423',1,'IHmiCallback::basalProfileUpdateRequest()']]],
   ['basalscheduledraft_2',['BasalScheduleDraft',['../classBasalScheduleDraft.html#a29882157f46b3b55d95c40631d72f1f4',1,'BasalScheduleDraft']]],
   ['basalscheduler_3',['BasalScheduler',['../classBasalScheduler.html#aaa1ba866b3ee1258b92ae9586ecf13fd',1,'BasalScheduler']]],
-  ['begindelivery_4',['beginDelivery',['../classDeliveryLedger.html#ab11eb49625c709e8e493641b63872f40',1,'DeliveryLedger']]],
+  ['begindelivery_4',['beginDelivery',['../classDeliveryLedger.html#acd6647908e2c4d1e1e044baac11f30ea',1,'DeliveryLedger']]],
   ['begindeliverylocked_5',['beginDeliveryLocked',['../classPumpService.html#a863e16302b99a52738369682ff9b7632',1,'PumpService']]],
   ['bolusid_6',['bolusId',['../classDeliveryLedger.html#ab48b81be4c069aa0483a744c8d7401dc',1,'DeliveryLedger']]],
   ['bolusprogressupdate_7',['bolusProgressUpdate',['../classIPumpDeviceCallback.html#a4e0522d8971ec5f8a22c32c865029e23',1,'IPumpDeviceCallback::bolusProgressUpdate()'],['../classPumpService.html#ae60c45bb994538cb9757d74079554f39',1,'PumpService::bolusProgressUpdate()']]],

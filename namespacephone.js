@@ -11,6 +11,8 @@ var namespacephone =
     [ "IDD_COMMAND", "namespacephone.html#a40b0c1671c69d9c90b7dff558ac10f29", null ],
     [ "IDD_COMMAND_DATA", "namespacephone.html#a4253d659ad590e1f1ed27289b1fc6612", null ],
     [ "IDD_FEATURES", "namespacephone.html#a1efc26ee9f32b95d0c061935ecfdba92", null ],
+    [ "IDD_HISTORY_DATA", "namespacephone.html#a0cddb4efa3f1c4f7975b213e51c1bb27", null ],
+    [ "IDD_RECORD_ACCESS", "namespacephone.html#a1e8e9208c1d2e8d6480d3ec32378f408", null ],
     [ "IDD_STATUS", "namespacephone.html#a1e0774474ebcc523286068fbd311aa0f", null ],
     [ "IDD_STATUS_CHANGED", "namespacephone.html#a2c5d3e38e608eade3079b476910fd88e", null ],
     [ "IDD_STATUS_READER", "namespacephone.html#af8613de6316f37ac11cc7c93af507b1b", null ],

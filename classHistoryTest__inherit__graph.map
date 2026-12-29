@@ -1,0 +1,9 @@
+<map id="HistoryTest" name="HistoryTest">
+<area shape="rect" id="Node000001" title=" " alt="" coords="93,157,187,184"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,81,107,109"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="83,117,128,156,123,157,81,122"/>
+<area shape="rect" id="Node000003" href="$classInsulinDeliveryDeviceTest.html" title=" " alt="" coords="130,81,320,109"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="201,118,157,158,154,154,196,120"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="175,5,276,33"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="227,47,228,82,223,79,224,51"/>
+</map>

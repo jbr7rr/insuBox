@@ -1,6 +1,6 @@
 <map id="DeliveryLedger::checkDailyRollover" name="DeliveryLedger::checkDailyRollover">
-<area shape="rect" id="Node000001" title="Flush any completed local day&#39;s bolus and basal subtotals into DAILY_TOTAL log entries." alt="" coords="388,710,588,755"/>
-<area shape="rect" id="Node000002" href="$classDeliveryLedger.html#a51b4c83baff156782ca70f60b6f8c6ff" title="Finalize an in&#45;flight delivery, record it in rolling history and log, and clear the in&#45;flight marker." alt="" coords="107,317,340,345"/>
+<area shape="rect" id="Node000001" title="Flush any completed local day&#39;s bolus and basal subtotals into one DAILY_TOTAL log entry." alt="" coords="388,710,588,755"/>
+<area shape="rect" id="Node000002" href="$classDeliveryLedger.html#acb7ed3e0b0158b7accf21ceac7369cc7" title="Finalize an in&#45;flight delivery, record it in rolling history and log, and clear the in&#45;flight marker." alt="" coords="107,317,340,345"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="461,698,233,348,235,343,466,697"/>
 <area shape="rect" id="Node000004" href="$tst__DeliveryLedger_8cpp.html#abe880bf04e2c505d61cced12506d6933" title=" " alt="" coords="5,5,59,33"/>
 <area shape="poly" id="edge21_Node000001_Node000004" title=" " alt="" coords="478,694,461,620,433,521,393,411,367,358,338,307,305,261,267,217,186,139,110,77,56,36,54,31,113,72,189,135,271,214,309,258,342,304,372,355,398,409,439,519,466,619,483,696"/>

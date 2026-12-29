@@ -1,3 +1,23 @@
 <map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
-<area shape="rect" id="Node000000" href="$structUpdateModeStatusEvent.html" title="Status notification published when USB&#45;C firmware update mode changes or is rejected." alt="" coords="5,5,188,33"/>
+<area shape="rect" id="Node000000" title=" " alt="" coords="5,213,106,241"/>
+<area shape="rect" id="Node000001" href="$classAnnunciationIdsTest.html" title=" " alt="" coords="173,5,324,33"/>
+<area shape="poly" id="edge32_Node000000_Node000001" title=" " alt="" coords="62,198,74,162,93,121,118,79,152,44,176,31,173,36,155,48,123,82,97,123,79,164,67,199"/>
+<area shape="rect" id="Node000002" href="$classEventDispatcherTest.html" title=" " alt="" coords="172,57,326,85"/>
+<area shape="poly" id="edge33_Node000000_Node000002" title=" " alt="" coords="68,198,102,146,125,119,152,96,179,84,175,88,155,100,129,122,106,149,73,200"/>
+<area shape="rect" id="Node000003" href="$classHistoryExportTest.html" title=" " alt="" coords="181,109,317,137"/>
+<area shape="poly" id="edge34_Node000000_Node000003" title=" " alt="" coords="79,201,113,173,152,147,185,136,182,140,155,152,116,177,84,204"/>
+<area shape="rect" id="Node000004" href="$classHmiServiceTest.html" title=" " alt="" coords="188,161,310,189"/>
+<area shape="poly" id="edge35_Node000000_Node000004" title=" " alt="" coords="119,208,196,188,193,192,122,212"/>
+<area shape="rect" id="Node000005" href="$classIdsCommandHandlerTest.html" title=" " alt="" coords="157,213,341,241"/>
+<area shape="poly" id="edge36_Node000000_Node000005" title=" " alt="" coords="120,225,159,226,154,229,122,230"/>
+<area shape="rect" id="Node000006" href="$classIdsReadModelTest.html" title=" " alt="" coords="179,265,318,293"/>
+<area shape="poly" id="edge37_Node000000_Node000006" title=" " alt="" coords="120,242,197,263,192,266,121,247"/>
+<area shape="rect" id="Node000007" href="$classInsulinDeliveryDeviceTest.html" title=" " alt="" coords="154,317,344,345"/>
+<area shape="poly" id="edge38_Node000000_Node000007" title=" " alt="" coords="81,249,116,277,155,302,186,316,181,317,152,307,113,281,82,254"/>
+<area shape="rect" id="Node000009" href="$classMainScreenVfbTest.html" title=" " alt="" coords="176,369,322,397"/>
+<area shape="poly" id="edge40_Node000000_Node000009" title=" " alt="" coords="71,252,106,305,129,332,155,354,180,368,174,369,152,359,125,336,102,309,70,258"/>
+<area shape="rect" id="Node000010" href="$classShellServiceTest.html" title=" " alt="" coords="185,421,312,449"/>
+<area shape="poly" id="edge41_Node000000_Node000010" title=" " alt="" coords="65,253,79,290,97,331,123,372,155,406,187,425,182,425,152,411,118,375,93,334,74,292,64,259"/>
+<area shape="rect" id="Node000008" href="$classHistoryTest.html" title=" " alt="" coords="392,317,486,345"/>
+<area shape="poly" id="edge39_Node000007_Node000008" title=" " alt="" coords="360,329,394,331,389,332,360,334"/>
 </map>

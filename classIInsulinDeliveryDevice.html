@@ -126,6 +126,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:affb3c1fd39abacdee349f91a8efc8960"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle the pump's answer to a request, possibly from another sender.  <br /></td></tr>
 <tr class="memitem:aa7e7d47e722e0f192b39a46a3c20a980" id="r_aa7e7d47e722e0f192b39a46a3c20a980"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa7e7d47e722e0f192b39a46a3c20a980">onBolusProgress</a> (const <a class="el" href="structBolusProgressUpdate.html">BolusProgressUpdate</a> &amp;update)=0</td></tr>
 <tr class="memdesc:aa7e7d47e722e0f192b39a46a3c20a980"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle the progress of a bolus or basal dose.  <br /></td></tr>
+<tr class="memitem:aa5f9b388b89592126b17c4ff097f4056" id="r_aa5f9b388b89592126b17c4ff097f4056"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa5f9b388b89592126b17c4ff097f4056">onHistoryPage</a> (const <a class="el" href="structHistoryPage.html">HistoryPage</a> &amp;page)=0</td></tr>
+<tr class="memdesc:aa5f9b388b89592126b17c4ff097f4056"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pass on a part of the pump history that was asked for with <span class="tt"><a class="el" href="structRequestHistoryPage.html" title="Ask for a part of the history. HistoryPage follows, also when it fails.">RequestHistoryPage</a></span>.  <br /></td></tr>
 <tr class="memitem:ad0c4d1d8f35866e31140f7c0c7bd4787" id="r_ad0c4d1d8f35866e31140f7c0c7bd4787"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad0c4d1d8f35866e31140f7c0c7bd4787">onPhoneDisconnected</a> (struct bt_conn *conn)=0</td></tr>
 <tr class="memdesc:ad0c4d1d8f35866e31140f7c0c7bd4787"><td class="mdescLeft">&#160;</td><td class="mdescRight">Forget what a phone was doing.  <br /></td></tr>
 </table>
@@ -295,6 +297,41 @@ Public Member Functions</h2></td></tr>
 </dl>
 
 <p>Implemented in <a class="el" href="classInsulinDeliveryDevice.html#a2499a042413949e4f3a3d5a869b28a5a">InsulinDeliveryDevice</a>.</p>
+
+</div>
+</div>
+<a id="aa5f9b388b89592126b17c4ff097f4056" name="aa5f9b388b89592126b17c4ff097f4056"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa5f9b388b89592126b17c4ff097f4056">&#9670;&#160;</a></span>onHistoryPage()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void IInsulinDeliveryDevice::onHistoryPage </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structHistoryPage.html">HistoryPage</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>page</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel pure-virtual">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Pass on a part of the pump history that was asked for with <span class="tt"><a class="el" href="structRequestHistoryPage.html" title="Ask for a part of the history. HistoryPage follows, also when it fails.">RequestHistoryPage</a></span>. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">page</td><td>Part of the history. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p>Implemented in <a class="el" href="classInsulinDeliveryDevice.html#af25209deaa8a9e7abf4d3579a2b5929b">InsulinDeliveryDevice</a>, and <a class="el" href="classTestDevice.html#af25209deaa8a9e7abf4d3579a2b5929b">TestDevice</a>.</p>
 
 </div>
 </div>

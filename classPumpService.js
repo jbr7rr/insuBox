@@ -6,6 +6,7 @@ var classPumpService =
     [ "StartConditions", "structPumpService_1_1StartConditions.html", "structPumpService_1_1StartConditions" ],
     [ "ClockSyncSideEffects", "structPumpService_1_1ClockSyncSideEffects.html", "structPumpService_1_1ClockSyncSideEffects" ],
     [ "mCommandQueue", "structPumpService_1_1mCommandQueue.html", null ],
+    [ "LoggedTbr", "structPumpService_1_1LoggedTbr.html", "structPumpService_1_1LoggedTbr" ],
     [ "CommandType", "classPumpService.html#ad16c509c77d8dd2ccb7695bbdd2fd6de", [
       [ "BOLUS_REQUEST", "classPumpService.html#ad16c509c77d8dd2ccb7695bbdd2fd6deafdef8fd98e1d9fff624f960e11a525b5", null ],
       [ "RETRACT_REQUEST", "classPumpService.html#ad16c509c77d8dd2ccb7695bbdd2fd6dea97ea1ad20ad4c6c536a6999606e7fe9c", null ],
@@ -27,7 +28,8 @@ var classPumpService =
       [ "SET_TIME_ZONE", "classPumpService.html#ad16c509c77d8dd2ccb7695bbdd2fd6dea2c22ae2ce37b21316d231db0d65dc33b", null ],
       [ "PHONE_TIME_ZONE_REPORT", "classPumpService.html#ad16c509c77d8dd2ccb7695bbdd2fd6dea39afa4a951430be47556d0a6481fd63f", null ],
       [ "REFUSE_PHONE_TIME_ZONE", "classPumpService.html#ad16c509c77d8dd2ccb7695bbdd2fd6deabadfc4f25a20b2dc639d1965aada5ac5", null ],
-      [ "SET_CONFIRM_PHONE_TIME_ZONE", "classPumpService.html#ad16c509c77d8dd2ccb7695bbdd2fd6dea18978672c51e1fb514986f422589c5af", null ]
+      [ "SET_CONFIRM_PHONE_TIME_ZONE", "classPumpService.html#ad16c509c77d8dd2ccb7695bbdd2fd6dea18978672c51e1fb514986f422589c5af", null ],
+      [ "HISTORY_PAGE_REQUEST", "classPumpService.html#ad16c509c77d8dd2ccb7695bbdd2fd6deac6436239d0c6bf4238c58d72dda2c9d8", null ]
     ] ],
     [ "PumpService", "classPumpService.html#acaaf5a15902c46baf393e8b0cdc5eb2c", null ],
     [ "PumpService", "classPumpService.html#a2f91a1cc86d94bcb2dde2e41742832cf", null ],
@@ -68,6 +70,7 @@ var classPumpService =
     [ "handleCancelTempBasal", "classPumpService.html#a72642d8517c04068e30544bf450087f5", null ],
     [ "handleClearPersistedFault", "classPumpService.html#ab03acad4e820aac50e9c439b3f2e98cb", null ],
     [ "handleClockJumpAcknowledge", "classPumpService.html#a4ce88c745a1ff5c17edfea5195fa0953", null ],
+    [ "handleHistoryPageRequest", "classPumpService.html#a84e49cd08e3ea934038a4130d06eb545", null ],
     [ "handleHmiAudioRequest", "classPumpService.html#a53dade97ef49a3b96f17938962131bd7", null ],
     [ "handlePendingHardwareFaults", "classPumpService.html#a8d16671cddd493371210184fb18e79c5", null ],
     [ "handlePrimeRequest", "classPumpService.html#ac18e80c03d7422d63664e9c9115157ea", null ],
@@ -95,6 +98,8 @@ var classPumpService =
     [ "logEffectiveBasalRateIfChangedLocked", "classPumpService.html#ac25483f265ca93f7aee4551886e33755", null ],
     [ "logOffsetIfChangedLocked", "classPumpService.html#a44a685b63a0e194a05507f7b078acea1", null ],
     [ "logRejectionAlarmLocked", "classPumpService.html#ab27b262486688364b3415b176c110dc7", null ],
+    [ "logTbrEndedLocked", "classPumpService.html#a1f5f0b289d3178568d474175eac6dc91", null ],
+    [ "logTbrStartedLocked", "classPumpService.html#ae65b6a0dad5e1481067f801ddb2d33fb", null ],
     [ "processQueuedCommands", "classPumpService.html#a5d8631fffcc1289392576d95e207d4ec", null ],
     [ "publishTherapySnapshot", "classPumpService.html#a4c8d304cb5fa9659e4b3272d80572f00", null ],
     [ "pumpStatusUpdate", "classPumpService.html#a1fde612afce6d5b8c7d5293940640876", null ],
@@ -137,6 +142,7 @@ var classPumpService =
     [ "mLastOffsetSec", "classPumpService.html#aeacdbadc6419ebec460f595a326851df", null ],
     [ "mLastStopReminderUptimeSec", "classPumpService.html#a0e8e38d287f2e64c8a933e57a2c7da82", null ],
     [ "mLedger", "classPumpService.html#abae0031b7d1646a57502bde377d602aa", null ],
+    [ "mLoggedTbr", "classPumpService.html#a807fab3449e98022df26f343ae1deb1d", null ],
     [ "mLowReservoirActive", "classPumpService.html#ae107b9d4e745279dd040c6782222ff18", null ],
     [ "mMutex", "classPumpService.html#a0384afa35a0ed48e2936c263537758ed", null ],
     [ "mPendingHardwareFaultMask", "classPumpService.html#a68bc29127a9f8ce2fb7d354afbbad58b", null ],

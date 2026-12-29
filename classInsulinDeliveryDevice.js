@@ -6,6 +6,7 @@ var classInsulinDeliveryDevice =
     [ "onAlarmAcknowledged", "classInsulinDeliveryDevice.html#ac8f64240c81ab3cc1528b9986ea5e858", null ],
     [ "onAlarmSnoozed", "classInsulinDeliveryDevice.html#af3381bfa4617845abbaca973dd8c686c", null ],
     [ "onBolusProgress", "classInsulinDeliveryDevice.html#a2499a042413949e4f3a3d5a869b28a5a", null ],
+    [ "onHistoryPage", "classInsulinDeliveryDevice.html#af25209deaa8a9e7abf4d3579a2b5929b", null ],
     [ "onIddAnnunciationStatusUpdated", "classInsulinDeliveryDevice.html#a2e45e103fcfef3c79d54acb81c2696e4", null ],
     [ "onIddStatusUpdated", "classInsulinDeliveryDevice.html#a09db30e91f7ab009c73ec4ba670a66bd", null ],
     [ "onPhoneDisconnected", "classInsulinDeliveryDevice.html#a68d3a75d691bd3701274887a7e9f8ae0", null ],

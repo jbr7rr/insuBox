@@ -1,12 +1,12 @@
 <map id="local_time::dayNumber" name="local_time::dayNumber">
 <area shape="rect" id="Node000001" title="Get the local calendar day as a day number, for daily totals." alt="" coords="906,789,1079,817"/>
-<area shape="rect" id="Node000002" href="$classDeliveryLedger.html#a44de53878cbba86854a49ddb5a8d8e4e" title="Flush any completed local day&#39;s bolus and basal subtotals into DAILY_TOTAL log entries." alt="" coords="400,509,600,554"/>
+<area shape="rect" id="Node000002" href="$classDeliveryLedger.html#a44de53878cbba86854a49ddb5a8d8e4e" title="Flush any completed local day&#39;s bolus and basal subtotals into one DAILY_TOTAL log entry." alt="" coords="400,509,600,554"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="950,783,542,557,543,551,955,780"/>
 <area shape="rect" id="Node000026" href="$classDeliveryLedger.html#af345d1a5207e059afd52e9522abc3ce1" title="Continue the running daily total on today&#39;s date after the clock was corrected backward." alt="" coords="660,781,858,826"/>
 <area shape="poly" id="edge30_Node000001_Node000026" title=" " alt="" coords="887,804,859,806,857,801,892,803"/>
 <area shape="rect" id="Node000036" href="$tst__LocalTime_8cpp.html#a80f75d1c054fec439299614a6943e2f8" title=" " alt="" coords="732,849,786,877"/>
 <area shape="poly" id="edge47_Node000001_Node000036" title=" " alt="" coords="919,822,787,859,785,854,924,820"/>
-<area shape="rect" id="Node000003" href="$classDeliveryLedger.html#a51b4c83baff156782ca70f60b6f8c6ff" title="Finalize an in&#45;flight delivery, record it in rolling history and log, and clear the in&#45;flight marker." alt="" coords="107,396,340,424"/>
+<area shape="rect" id="Node000003" href="$classDeliveryLedger.html#acb7ed3e0b0158b7accf21ceac7369cc7" title="Finalize an in&#45;flight delivery, record it in rolling history and log, and clear the in&#45;flight marker." alt="" coords="107,396,340,424"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="431,504,258,427,257,422,436,501"/>
 <area shape="rect" id="Node000005" href="$tst__DeliveryLedger_8cpp.html#abe880bf04e2c505d61cced12506d6933" title=" " alt="" coords="5,5,59,33"/>
 <area shape="poly" id="edge22_Node000002_Node000005" title=" " alt="" coords="469,497,413,440,377,411,339,387,305,374,274,369,216,372,188,373,160,370,132,358,105,336,79,300,67,266,65,232,68,198,73,163,75,127,71,88,56,47,50,36,49,31,61,45,76,87,81,127,78,163,73,198,70,232,72,265,84,298,109,332,135,354,161,365,188,368,215,367,274,364,307,369,341,382,380,407,417,436,474,496"/>

@@ -1,5 +1,7 @@
 <map id="IStepTimer::start" name="IStepTimer::start">
-<area shape="rect" id="Node000001" title="Start the step timer and schedule the first tick after firstIntervalNs nanoseconds." alt="" coords="242,5,372,33"/>
-<area shape="rect" id="Node000002" href="$classpump_1_1VirtualPump.html#af531216ae73ea80ab060fdf5183a3723" title=" " alt="" coords="5,5,194,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="224,19,194,22,194,17,229,19"/>
+<area shape="rect" id="Node000001" title="Start the step timer and schedule the first tick after firstIntervalNs nanoseconds." alt="" coords="242,32,372,60"/>
+<area shape="rect" id="Node000002" href="$classtest__history_1_1History.html#a8e94b0baf74bf4ef4f7aa770ea8b36f4" title=" " alt="" coords="10,5,189,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="224,36,189,33,189,28,229,35"/>
+<area shape="rect" id="Node000003" href="$classpump_1_1VirtualPump.html#af531216ae73ea80ab060fdf5183a3723" title=" " alt="" coords="5,57,194,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="224,56,194,62,194,57,229,55"/>
 </map>

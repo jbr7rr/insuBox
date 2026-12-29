@@ -1,5 +1,7 @@
 <map id="InsulinDeliveryDeviceTest::answerBolus" name="InsulinDeliveryDeviceTest::answerBolus">
-<area shape="rect" id="Node000001" title=" " alt="" coords="244,5,434,50"/>
-<area shape="rect" id="Node000002" href="$classInsulinDeliveryDeviceTest.html#a5791414f34f5ab4bb82a83a52368da14" title=" " alt="" coords="5,5,196,50"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="225,28,196,30,196,25,231,27"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="458,5,648,50"/>
+<area shape="rect" id="Node000002" href="$classInsulinDeliveryDeviceTest.html#a5791414f34f5ab4bb82a83a52368da14" title=" " alt="" coords="220,5,410,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="440,28,410,30,410,25,445,28"/>
+<area shape="rect" id="Node000003" href="$classHistoryTest.html#aec331accec5a3b9572c1c8e48bc58152" title=" " alt="" coords="5,14,172,42"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="202,28,172,30,172,25,207,27"/>
 </map>

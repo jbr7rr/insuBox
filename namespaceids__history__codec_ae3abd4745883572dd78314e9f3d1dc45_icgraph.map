@@ -1,0 +1,11 @@
+<map id="ids_history_codec::encode" name="ids_history_codec::encode">
+<area shape="rect" id="Node000001" title="Encode one entry." alt="" coords="464,28,609,72"/>
+<area shape="rect" id="Node000002" href="$classHistoryExport.html#a93fc5305f2675174c062394cfd946683" title=" " alt="" coords="218,8,416,36"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="446,39,417,37,417,32,451,39"/>
+<area shape="rect" id="Node000004" href="$classHistoryExport.html#a39c379f10465b7321e1a420cb5eca62a" title="Take over a page of the pump history. Ignored if it is not the one that is awaited." alt="" coords="234,61,400,89"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="451,60,400,68,400,63,446,60"/>
+<area shape="rect" id="Node000003" href="$classHistoryExport.html#af6a14fb26a91a46c55930de029a4da9e" title="Return what has to be done now." alt="" coords="14,5,161,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="200,21,162,23,161,17,205,20"/>
+<area shape="rect" id="Node000005" href="$classInsulinDeliveryDevice.html#af25209deaa8a9e7abf4d3579a2b5929b" title="Pass on a part of the pump history that was asked for with RequestHistoryPage." alt="" coords="5,57,170,102"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="216,77,170,80,170,75,221,77"/>
+</map>

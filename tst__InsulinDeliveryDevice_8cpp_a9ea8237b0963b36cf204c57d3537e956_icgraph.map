@@ -1,5 +1,7 @@
 <map id="bt_gatt_is_subscribed" name="bt_gatt_is_subscribed">
-<area shape="rect" id="Node000001" title=" " alt="" coords="281,14,443,42"/>
-<area shape="rect" id="Node000002" href="$classInsulinDeliveryDevice.html#a5e6cf4fa2e18cee0f7dded7e447fd5f3" title="Handle GATT write to the IDD Command Control Point characteristic." alt="" coords="5,5,233,50"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="262,28,233,30,233,25,268,28"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="291,52,453,80"/>
+<area shape="rect" id="Node000002" href="$classInsulinDeliveryDevice.html#a5e6cf4fa2e18cee0f7dded7e447fd5f3" title="Handle GATT write to the IDD Command Control Point characteristic." alt="" coords="10,5,238,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="273,52,238,48,238,43,278,51"/>
+<area shape="rect" id="Node000003" href="$classInsulinDeliveryDevice.html#a20fbb4a21966123770a6470e17b191d4" title="Handle GATT write to the IDD Record Access Control Point characteristic." alt="" coords="5,74,243,136"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="272,82,244,89,243,84,278,81"/>
 </map>

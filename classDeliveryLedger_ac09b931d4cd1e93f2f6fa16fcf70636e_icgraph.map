@@ -1,5 +1,0 @@
-<map id="DeliveryLedger::hasLogGaps" name="DeliveryLedger::hasLogGaps">
-<area shape="rect" id="Node000001" title="Report whether any missing sequence gap exists between surviving log pages in the retained window." alt="" coords="107,5,314,33"/>
-<area shape="rect" id="Node000002" href="$tst__DeliveryLedger_8cpp.html#ab4083a669f533d4c19dd43d00a1dcff4" title=" " alt="" coords="5,5,59,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="89,20,59,22,59,17,94,18"/>
-</map>

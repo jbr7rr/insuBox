@@ -92,17 +92,44 @@ $(function(){initNavTree('structLedgerLogEntry.html','','structLedgerLogEntry-me
 </div><!--header-->
 <div class="contents">
 
-<p><code>#include &lt;<a class="el" href="DeliveryLedger_8h_source.html">DeliveryLedger.h</a>&gt;</code></p>
+<p>One entry of the pump history. It holds everything that is needed to report it, without other entries.  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="HistoryTypes_8h_source.html">HistoryTypes.h</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:afa9f9a807c412f815f76773f851510d2" id="r_afa9f9a807c412f815f76773f851510d2"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afa9f9a807c412f815f76773f851510d2">sequence</a> {0U}</td></tr>
+<tr class="memitem:ac5e0c5604418a0e209a93cae38ecb324" id="r_ac5e0c5604418a0e209a93cae38ecb324"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac5e0c5604418a0e209a93cae38ecb324">detail</a> {0U}</td></tr>
 <tr class="memitem:a9310e193d2a0264c835d33b8c1d38d1d" id="r_a9310e193d2a0264c835d33b8c1d38d1d"><td class="memItemLeft" align="right" valign="top">int64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9310e193d2a0264c835d33b8c1d38d1d">timestamp</a> {0}</td></tr>
 <tr class="memitem:a31dcd7e91d16ae02f529a5c9514bed42" id="r_a31dcd7e91d16ae02f529a5c9514bed42"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a31dcd7e91d16ae02f529a5c9514bed42">units</a> {0.0f}</td></tr>
 <tr class="memitem:a4020b2a2ed8c43f8fe1a8ff21185ab9d" id="r_a4020b2a2ed8c43f8fe1a8ff21185ab9d"><td class="memItemLeft" align="right" valign="top">uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4020b2a2ed8c43f8fe1a8ff21185ab9d">code</a> {0U}</td></tr>
-<tr class="memitem:af08654f501b195c48c0dde7029c108b7" id="r_af08654f501b195c48c0dde7029c108b7"><td class="memItemLeft" align="right" valign="top"><a class="el" href="DeliveryLedger_8h.html#a86e2dcc9f719cd1f254ea424b4c7a4bc">LedgerEventType</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af08654f501b195c48c0dde7029c108b7">type</a> {<a class="el" href="DeliveryLedger_8h.html#a86e2dcc9f719cd1f254ea424b4c7a4bcaa89fcb967445314185c5932b2bb2f747">LedgerEventType::BOLUS_DELIVERED</a>}</td></tr>
+<tr class="memitem:af08654f501b195c48c0dde7029c108b7" id="r_af08654f501b195c48c0dde7029c108b7"><td class="memItemLeft" align="right" valign="top"><a class="el" href="HistoryTypes_8h.html#a86e2dcc9f719cd1f254ea424b4c7a4bc">LedgerEventType</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af08654f501b195c48c0dde7029c108b7">type</a> {<a class="el" href="HistoryTypes_8h.html#a86e2dcc9f719cd1f254ea424b4c7a4bcaa89fcb967445314185c5932b2bb2f747">LedgerEventType::BOLUS_DELIVERED</a>}</td></tr>
 </table>
-<a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>One entry of the pump history. It holds everything that is needed to report it, without other entries. </p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Type  </th><th class="markdownTableHeadNone"><span class="tt"><a class="el" href="#a31dcd7e91d16ae02f529a5c9514bed42">units</a></span>  </th><th class="markdownTableHeadNone"><span class="tt"><a class="el" href="#a4020b2a2ed8c43f8fe1a8ff21185ab9d">code</a></span>  </th><th class="markdownTableHeadNone">low half of <span class="tt"><a class="el" href="#ac5e0c5604418a0e209a93cae38ecb324">detail</a></span>  </th><th class="markdownTableHeadNone">high half of <span class="tt"><a class="el" href="#ac5e0c5604418a0e209a93cae38ecb324">detail</a></span>  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">BOLUS_PROGRAMMED</span>  </td><td class="markdownTableBodyNone">amount  </td><td class="markdownTableBodyNone">bolus ID  </td><td class="markdownTableBodyNone">activation type  </td><td class="markdownTableBodyNone">-  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">BOLUS_DELIVERED</span>, <span class="tt">BOLUS_ABORTED</span>  </td><td class="markdownTableBodyNone">delivered  </td><td class="markdownTableBodyNone">bolus ID  </td><td class="markdownTableBodyNone">activation type  </td><td class="markdownTableBodyNone">1 = ended by a fault  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">BROWNOUT_RECONCILED</span>  </td><td class="markdownTableBodyNone">delivered  </td><td class="markdownTableBodyNone">1 = sensors disagree  </td><td class="markdownTableBodyNone">activation type  </td><td class="markdownTableBodyNone">bolus ID, 0 = basal  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">BASAL_RATE_CHANGED</span>  </td><td class="markdownTableBodyNone">new rate  </td><td class="markdownTableBodyNone">-  </td><td class="markdownTableBodyNone">old rate  </td><td class="markdownTableBodyNone">-  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">TBR_STARTED</span>  </td><td class="markdownTableBodyNone">rate  </td><td class="markdownTableBodyNone">minutes  </td><td class="markdownTableBodyNone">old rate  </td><td class="markdownTableBodyNone">-  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">TBR_CHANGED</span>  </td><td class="markdownTableBodyNone">rate  </td><td class="markdownTableBodyNone">minutes  </td><td class="markdownTableBodyNone">old rate  </td><td class="markdownTableBodyNone">minutes since the start or last change  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">TBR_ENDED</span>  </td><td class="markdownTableBodyNone">rate that ended  </td><td class="markdownTableBodyNone">1 = canceled  </td><td class="markdownTableBodyNone">new rate  </td><td class="markdownTableBodyNone">minutes it ran  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">DAILY_TOTAL</span>  </td><td class="markdownTableBodyNone">bolus  </td><td class="markdownTableBodyNone">local day since 1970  </td><td class="markdownTableBodyNone">all of <span class="tt"><a class="el" href="#ac5e0c5604418a0e209a93cae38ecb324">detail</a></span>: basal  </td><td class="markdownTableBodyNone"></td></tr>
+</table>
+<p>Rates in <span class="tt"><a class="el" href="#ac5e0c5604418a0e209a93cae38ecb324">detail</a></span> are in 0.001 U/h, amounts in 0.001 U. </p>
+</div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
 <a id="a4020b2a2ed8c43f8fe1a8ff21185ab9d" name="a4020b2a2ed8c43f8fe1a8ff21185ab9d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a4020b2a2ed8c43f8fe1a8ff21185ab9d">&#9670;&#160;</a></span>code</h2>
 
@@ -111,6 +138,20 @@ Public Attributes</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">uint16_t LedgerLogEntry::code {0U}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ac5e0c5604418a0e209a93cae38ecb324" name="ac5e0c5604418a0e209a93cae38ecb324"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac5e0c5604418a0e209a93cae38ecb324">&#9670;&#160;</a></span>detail</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint32_t LedgerLogEntry::detail {0U}</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -152,7 +193,7 @@ Public Attributes</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="DeliveryLedger_8h.html#a86e2dcc9f719cd1f254ea424b4c7a4bc">LedgerEventType</a> LedgerLogEntry::type {<a class="el" href="DeliveryLedger_8h.html#a86e2dcc9f719cd1f254ea424b4c7a4bcaa89fcb967445314185c5932b2bb2f747">LedgerEventType::BOLUS_DELIVERED</a>}</td>
+          <td class="memname"><a class="el" href="HistoryTypes_8h.html#a86e2dcc9f719cd1f254ea424b4c7a4bc">LedgerEventType</a> LedgerLogEntry::type {<a class="el" href="HistoryTypes_8h.html#a86e2dcc9f719cd1f254ea424b4c7a4bcaa89fcb967445314185c5932b2bb2f747">LedgerEventType::BOLUS_DELIVERED</a>}</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -174,7 +215,7 @@ Public Attributes</h2></td></tr>
 </div>
 </div>
 <hr/>The documentation for this struct was generated from the following file:<ul>
-<li>include/pump/<a class="el" href="DeliveryLedger_8h_source.html">DeliveryLedger.h</a></li>
+<li>include/pump/<a class="el" href="HistoryTypes_8h_source.html">HistoryTypes.h</a></li>
 </ul>
 </div><!-- contents -->
 </div><!-- doc-content -->

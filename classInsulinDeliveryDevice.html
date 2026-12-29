@@ -151,6 +151,8 @@ Protected Member Functions</h2></td></tr>
 <tr class="memdesc:aedc6fef1baa5bd388c2d38818e8b6485"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle the pump's answer to a request, possibly from another sender.  <br /></td></tr>
 <tr class="memitem:a2499a042413949e4f3a3d5a869b28a5a" id="r_a2499a042413949e4f3a3d5a869b28a5a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2499a042413949e4f3a3d5a869b28a5a">onBolusProgress</a> (const <a class="el" href="structBolusProgressUpdate.html">BolusProgressUpdate</a> &amp;update) override</td></tr>
 <tr class="memdesc:a2499a042413949e4f3a3d5a869b28a5a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle the progress of a bolus or basal dose.  <br /></td></tr>
+<tr class="memitem:af25209deaa8a9e7abf4d3579a2b5929b" id="r_af25209deaa8a9e7abf4d3579a2b5929b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af25209deaa8a9e7abf4d3579a2b5929b">onHistoryPage</a> (const <a class="el" href="structHistoryPage.html">HistoryPage</a> &amp;page) override</td></tr>
+<tr class="memdesc:af25209deaa8a9e7abf4d3579a2b5929b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pass on a part of the pump history that was asked for with <span class="tt"><a class="el" href="structRequestHistoryPage.html" title="Ask for a part of the history. HistoryPage follows, also when it fails.">RequestHistoryPage</a></span>.  <br /></td></tr>
 <tr class="memitem:a68d3a75d691bd3701274887a7e9f8ae0" id="r_a68d3a75d691bd3701274887a7e9f8ae0"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a68d3a75d691bd3701274887a7e9f8ae0">onPhoneDisconnected</a> (struct bt_conn *conn) override</td></tr>
 <tr class="memdesc:a68d3a75d691bd3701274887a7e9f8ae0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Forget what a phone was doing.  <br /></td></tr>
 <tr class="memitem:a8772582a3d7cd9a57eed798630ff76f4" id="r_a8772582a3d7cd9a57eed798630ff76f4"><td class="memItemLeft" align="right" valign="top">ssize_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8772582a3d7cd9a57eed798630ff76f4">onReadIddStatusChanged</a> (struct bt_conn *conn, const struct bt_gatt_attr *attr, void *buf, uint16_t len, uint16_t offset) override</td></tr>
@@ -349,6 +351,43 @@ Protected Member Functions</h2></td></tr>
 </dl>
 
 <p>Implements <a class="el" href="classIInsulinDeliveryDevice.html#aa7e7d47e722e0f192b39a46a3c20a980">IInsulinDeliveryDevice</a>.</p>
+
+</div>
+</div>
+<a id="af25209deaa8a9e7abf4d3579a2b5929b" name="af25209deaa8a9e7abf4d3579a2b5929b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af25209deaa8a9e7abf4d3579a2b5929b">&#9670;&#160;</a></span>onHistoryPage()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void InsulinDeliveryDevice::onHistoryPage </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structHistoryPage.html">HistoryPage</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>page</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Pass on a part of the pump history that was asked for with <span class="tt"><a class="el" href="structRequestHistoryPage.html" title="Ask for a part of the history. HistoryPage follows, also when it fails.">RequestHistoryPage</a></span>. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">page</td><td>Part of the history. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p>Implements <a class="el" href="classIInsulinDeliveryDevice.html#aa5f9b388b89592126b17c4ff097f4056">IInsulinDeliveryDevice</a>.</p>
+
+<p>Reimplemented in <a class="el" href="classTestDevice.html#af25209deaa8a9e7abf4d3579a2b5929b">TestDevice</a>.</p>
 
 </div>
 </div>
@@ -905,6 +944,8 @@ Protected Member Functions</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>Number of bytes consumed on success, or a negative <span class="tt">BT_GATT_ERR</span> code. </dd></dl>
 
 <p>Implements <a class="el" href="classIInsulinDeliveryDeviceCallback.html#afeffc495d9da3b37e033599c10a4d1ad">IInsulinDeliveryDeviceCallback</a>.</p>
+
+<p>Reimplemented in <a class="el" href="classTestDevice.html#a20fbb4a21966123770a6470e17b191d4">TestDevice</a>.</p>
 
 </div>
 </div>

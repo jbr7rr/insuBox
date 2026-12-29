@@ -92,9 +92,11 @@ $(function(){initNavTree('DeliveryLedger_8h.html','',''); });
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><code>#include &lt;array&gt;</code><br />
+<code>#include &lt;<a class="el" href="IdsEnums_8h_source.html">control/IdsEnums.h</a>&gt;</code><br />
 <code>#include &lt;cstddef&gt;</code><br />
 <code>#include &lt;cstdint&gt;</code><br />
 <code>#include &lt;ctime&gt;</code><br />
+<code>#include &lt;<a class="el" href="HistoryTypes_8h_source.html">pump/HistoryTypes.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="IStorage_8h_source.html">pump/IStorage.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="SafetyTypes_8h_source.html">pump/SafetyTypes.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="TimeZoneSetting_8h_source.html">pump/TimeZoneSetting.h</a>&gt;</code><br />
@@ -103,39 +105,48 @@ Include dependency graph for DeliveryLedger.h:</div>
 <div class="dyncontent">
 <div class="center"><img src="DeliveryLedger_8h__incl.png" border="0" usemap="#ainclude_2pump_2DeliveryLedger_8h" loading="lazy" alt=""/></div>
 <map name="ainclude_2pump_2DeliveryLedger_8h" id="ainclude_2pump_2DeliveryLedger_8h">
-<area shape="rect" title=" " alt="" coords="545,5,769,33"/>
-<area shape="rect" title=" " alt="" coords="5,157,61,184"/>
-<area shape="poly" title=" " alt="" coords="544,35,422,56,288,84,172,119,76,155,74,150,170,114,287,78,421,50,549,33"/>
-<area shape="rect" title=" " alt="" coords="929,157,998,184"/>
-<area shape="poly" title=" " alt="" coords="769,23,836,30,901,41,956,57,977,67,991,79,998,95,998,112,984,146,981,142,993,111,993,96,987,83,974,72,954,62,900,46,835,35,769,29"/>
-<area shape="rect" title=" " alt="" coords="470,232,535,260"/>
-<area shape="poly" title=" " alt="" coords="622,32,585,55,554,83,534,115,520,152,506,219,502,215,515,150,529,113,550,79,582,50,618,35"/>
-<area shape="rect" title=" " alt="" coords="678,232,737,260"/>
-<area shape="poly" title=" " alt="" coords="694,31,731,51,764,79,777,98,783,115,789,156,792,171,789,185,772,208,749,226,747,221,768,205,784,183,786,171,784,157,778,117,772,101,760,83,728,55,694,36"/>
-<area shape="rect" href="IStorage_8h.html" title=" " alt="" coords="849,81,977,109"/>
-<area shape="poly" title=" " alt="" coords="703,31,856,76,850,77,703,36"/>
-<area shape="rect" href="SafetyTypes_8h.html" title=" " alt="" coords="300,81,454,109"/>
-<area shape="poly" title=" " alt="" coords="604,35,442,79,441,74,609,33"/>
-<area shape="rect" href="TimeZoneSetting_8h.html" title=" " alt="" coords="564,81,750,109"/>
-<area shape="poly" title=" " alt="" coords="659,31,659,67,655,64,655,36"/>
-<area shape="poly" title=" " alt="" coords="923,107,948,145,943,143,921,112"/>
-<area shape="poly" title=" " alt="" coords="298,110,198,131,77,158,75,153,196,126,302,107"/>
-<area shape="poly" title=" " alt="" coords="389,106,484,221,479,220,386,111"/>
-<area shape="poly" title=" " alt="" coords="406,107,667,225,662,226,405,112"/>
-<area shape="rect" title=" " alt="" coords="254,157,316,184"/>
-<area shape="poly" title=" " alt="" coords="363,108,314,149,312,145,358,110"/>
-<area shape="rect" href="IdsEnums_8h.html" title=" " alt="" coords="84,157,230,184"/>
-<area shape="poly" title=" " alt="" coords="335,111,212,154,210,149,340,108"/>
-<area shape="rect" title=" " alt="" coords="340,157,414,184"/>
-<area shape="poly" title=" " alt="" coords="379,107,379,142,375,140,375,111"/>
-<area shape="poly" title=" " alt="" coords="219,182,456,233,453,237,219,188"/>
-<area shape="rect" title=" " alt="" coords="69,232,245,260"/>
-<area shape="poly" title=" " alt="" coords="159,183,159,218,155,215,155,187"/>
-<area shape="poly" title=" " alt="" coords="646,108,528,223,526,219,641,110"/>
-<area shape="rect" href="LocalTime_8h.html" title=" " alt="" coords="642,157,774,184"/>
-<area shape="poly" title=" " alt="" coords="667,107,692,145,687,143,665,112"/>
-<area shape="poly" title=" " alt="" coords="674,184,550,231,549,225,668,185"/>
-<area shape="poly" title=" " alt="" coords="710,183,710,218,706,215,706,187"/>
+<area shape="rect" title=" " alt="" coords="530,5,753,33"/>
+<area shape="rect" title=" " alt="" coords="527,157,582,184"/>
+<area shape="poly" title=" " alt="" coords="609,32,577,55,564,67,553,82,546,111,549,143,544,140,541,111,548,80,560,64,574,51,605,35"/>
+<area shape="rect" href="IdsEnums_8h.html" title=" " alt="" coords="21,157,166,184"/>
+<area shape="poly" title=" " alt="" coords="527,29,337,49,249,64,187,83,165,96,145,112,114,146,110,143,142,108,162,92,184,79,247,59,336,44,532,26"/>
+<area shape="rect" title=" " alt="" coords="405,232,470,260"/>
+<area shape="poly" title=" " alt="" coords="527,33,406,54,354,67,318,83,289,105,269,129,263,142,261,155,264,168,272,183,296,207,326,223,358,234,392,242,387,242,357,239,324,228,292,211,267,186,259,170,256,155,258,140,264,126,285,101,315,79,352,62,405,49,532,31"/>
+<area shape="rect" title=" " alt="" coords="1048,157,1118,184"/>
+<area shape="poly" title=" " alt="" coords="754,23,874,31,1001,43,1105,58,1141,68,1161,79,1167,89,1168,99,1160,118,1143,135,1122,151,1120,146,1140,131,1156,115,1163,98,1162,91,1157,83,1139,73,1104,64,1000,48,874,36,754,28"/>
+<area shape="rect" title=" " alt="" coords="855,232,913,260"/>
+<area shape="poly" title=" " alt="" coords="753,28,866,47,913,61,945,79,966,103,976,128,976,155,965,186,948,208,926,226,924,221,944,205,960,183,971,155,971,129,961,106,941,83,911,66,865,52,754,33"/>
+<area shape="rect" href="HistoryTypes_8h.html" title=" " alt="" coords="562,81,721,109"/>
+<area shape="poly" title=" " alt="" coords="643,31,644,67,639,64,640,36"/>
+<area shape="rect" href="IStorage_8h.html" title=" " alt="" coords="1019,81,1147,109"/>
+<area shape="poly" title=" " alt="" coords="721,31,1006,80,1001,81,721,36"/>
+<area shape="rect" href="SafetyTypes_8h.html" title=" " alt="" coords="328,81,481,109"/>
+<area shape="poly" title=" " alt="" coords="597,34,462,79,460,73,602,33"/>
+<area shape="rect" href="TimeZoneSetting_8h.html" title=" " alt="" coords="744,81,931,109"/>
+<area shape="poly" title=" " alt="" coords="677,31,791,75,786,75,676,36"/>
+<area shape="poly" title=" " alt="" coords="156,182,391,232,388,237,155,188"/>
+<area shape="rect" title=" " alt="" coords="5,232,182,260"/>
+<area shape="poly" title=" " alt="" coords="95,183,96,218,91,216,92,187"/>
+<area shape="poly" title=" " alt="" coords="628,108,583,149,580,144,624,110"/>
+<area shape="poly" title=" " alt="" coords="640,107,625,147,613,168,597,186,571,205,542,220,486,238,485,233,540,215,568,200,593,182,609,165,621,145,636,110"/>
+<area shape="poly" title=" " alt="" coords="721,107,1036,161,1030,161,721,112"/>
+<area shape="rect" title=" " alt="" coords="658,157,742,184"/>
+<area shape="poly" title=" " alt="" coords="653,107,683,145,678,144,651,112"/>
+<area shape="rect" title=" " alt="" coords="441,157,503,184"/>
+<area shape="poly" title=" " alt="" coords="614,108,517,153,515,148,609,110"/>
+<area shape="poly" title=" " alt="" coords="1085,107,1085,143,1081,139,1081,111"/>
+<area shape="poly" title=" " alt="" coords="432,107,517,149,512,150,431,112"/>
+<area shape="poly" title=" " alt="" coords="347,112,165,155,163,150,350,107"/>
+<area shape="poly" title=" " alt="" coords="353,110,323,125,294,141,284,151,278,161,277,171,282,183,304,205,331,221,361,232,392,241,387,240,360,237,329,226,301,209,278,186,272,172,273,159,280,147,291,137,320,120,358,108"/>
+<area shape="poly" title=" " alt="" coords="405,107,411,146,419,166,431,182,461,200,506,213,560,224,619,231,741,240,842,245,837,245,741,245,619,237,559,229,504,218,459,204,428,186,414,169,406,148,402,111"/>
+<area shape="poly" title=" " alt="" coords="417,107,452,146,447,145,415,112"/>
+<area shape="rect" title=" " alt="" coords="292,157,367,184"/>
+<area shape="poly" title=" " alt="" coords="393,108,355,148,352,143,388,111"/>
+<area shape="poly" title=" " alt="" coords="832,107,802,149,781,169,756,187,686,216,613,234,543,244,486,247,486,242,543,238,612,229,685,211,754,182,777,165,798,145,827,110"/>
+<area shape="rect" href="LocalTime_8h.html" title=" " alt="" coords="818,157,950,184"/>
+<area shape="poly" title=" " alt="" coords="847,107,870,145,865,143,845,112"/>
+<area shape="poly" title=" " alt="" coords="820,183,486,240,485,234,815,183"/>
+<area shape="poly" title=" " alt="" coords="886,183,886,218,882,215,882,187"/>
 </map>
 </div>
 </div><div class="textblock"><div class="dynheader">
@@ -180,7 +191,6 @@ This graph shows which files directly or indirectly include this file:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
-<tr class="memitem:LedgerLogEntry" id="r_LedgerLogEntry"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structLedgerLogEntry.html">LedgerLogEntry</a></td></tr>
 <tr class="memitem:DeliveryRecord" id="r_DeliveryRecord"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structDeliveryRecord.html">DeliveryRecord</a></td></tr>
 <tr class="memitem:BasalBucket" id="r_BasalBucket"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structBasalBucket.html">BasalBucket</a></td></tr>
 <tr class="memitem:InFlightDelivery" id="r_InFlightDelivery"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structInFlightDelivery.html">InFlightDelivery</a></td></tr>
@@ -188,97 +198,7 @@ Classes</h2></td></tr>
 <tr class="memitem:ReconciliationResult" id="r_ReconciliationResult"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structReconciliationResult.html">ReconciliationResult</a></td></tr>
 <tr class="memitem:DeliveryLedger" id="r_DeliveryLedger"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classDeliveryLedger.html">DeliveryLedger</a></td></tr>
 <tr class="memitem:DeliveryLedger_3A_3ALogPageMeta" id="r_DeliveryLedger_3A_3ALogPageMeta"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structDeliveryLedger_1_1LogPageMeta.html">DeliveryLedger::LogPageMeta</a></td></tr>
-</table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
-Namespaces</h2></td></tr>
-<tr class="memitem:ReferenceTimeCode" id="r_ReferenceTimeCode"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceReferenceTimeCode.html">ReferenceTimeCode</a></td></tr>
-<tr class="memitem:TherapyStateCode" id="r_TherapyStateCode"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceTherapyStateCode.html">TherapyStateCode</a></td></tr>
-<tr class="memitem:DailyTotalCode" id="r_DailyTotalCode"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceDailyTotalCode.html">DailyTotalCode</a></td></tr>
-</table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
-Enumerations</h2></td></tr>
-<tr class="memitem:a86e2dcc9f719cd1f254ea424b4c7a4bc" id="r_a86e2dcc9f719cd1f254ea424b4c7a4bc"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a86e2dcc9f719cd1f254ea424b4c7a4bc">LedgerEventType</a> : uint8_t { <br />
-&#160;&#160;<a class="el" href="#a86e2dcc9f719cd1f254ea424b4c7a4bcaa89fcb967445314185c5932b2bb2f747">BOLUS_DELIVERED</a> = 1U
-, <a class="el" href="#a86e2dcc9f719cd1f254ea424b4c7a4bca6b68a2be29474b7d5c35b62abf36e064">BASAL_DELIVERED</a> = 2U
-, <a class="el" href="#a86e2dcc9f719cd1f254ea424b4c7a4bca5a172d5498d92cd1da7098b5665ef298">BOLUS_ABORTED</a> = 3U
-, <a class="el" href="#a86e2dcc9f719cd1f254ea424b4c7a4bcaef327881c320b3ce3a61b1a3b83ca16c">PRIME</a> = 4U
-, <br />
-&#160;&#160;<a class="el" href="#a86e2dcc9f719cd1f254ea424b4c7a4bcac3be3694d35cb5aeacf8299eee3d9da2">RETRACT</a> = 5U
-, <a class="el" href="#a86e2dcc9f719cd1f254ea424b4c7a4bca9de6d0a670ae5a0dee31a6318aa00e8d">ALARM</a> = 6U
-, <a class="el" href="#a86e2dcc9f719cd1f254ea424b4c7a4bca893b3aaf1661e3717b18e8335ff93a72">FAULT</a> = 7U
-, <a class="el" href="#a86e2dcc9f719cd1f254ea424b4c7a4bca3ea3b1b2b98105069c81758238681b30">BROWNOUT_RECONCILED</a> = 8U
-, <br />
-&#160;&#160;<a class="el" href="#a86e2dcc9f719cd1f254ea424b4c7a4bca70aecfb23b418ddb9fc161c097440ca1">BASAL_MISSED</a> = 9U
-, <a class="el" href="#a86e2dcc9f719cd1f254ea424b4c7a4bca4f8036eafdc25d873b5e531c16f58ad9">REFERENCE_TIME</a> = 10U
-, <a class="el" href="#a86e2dcc9f719cd1f254ea424b4c7a4bca65ee75315812a5b1157e6f467a8a95eb">BASAL_RATE_CHANGED</a> = 11U
-, <a class="el" href="#a86e2dcc9f719cd1f254ea424b4c7a4bcae148e40939b15ae34c18dced9f35609f">TBR_STARTED</a> = 12U
-, <br />
-&#160;&#160;<a class="el" href="#a86e2dcc9f719cd1f254ea424b4c7a4bcab1182a90185e801b872d161808c1a171">TBR_ENDED</a> = 13U
-, <a class="el" href="#a86e2dcc9f719cd1f254ea424b4c7a4bca7da1a836e3b09e1b840d0317e1658319">BOLUS_PROGRAMMED</a> = 14U
-, <a class="el" href="#a86e2dcc9f719cd1f254ea424b4c7a4bca95bdd080f66d013c41e2ba37fbb7e19a">THERAPY_STATE_CHANGED</a> = 15U
-, <a class="el" href="#a86e2dcc9f719cd1f254ea424b4c7a4bca012f53b4bdb102cb8345c5f60ddaafd9">DAILY_TOTAL</a> = 16U
-<br />
- }</td></tr>
-</table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
-Variables</h2></td></tr>
-<tr class="memitem:a5fe33bc38b3d3e6e79923aa6af0b00f8" id="r_a5fe33bc38b3d3e6e79923aa6af0b00f8"><td class="memItemLeft" align="right" valign="top">constexpr uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceReferenceTimeCode.html#a5fe33bc38b3d3e6e79923aa6af0b00f8">ReferenceTimeCode::CLOCK_SET</a> = 0U</td></tr>
-<tr class="memdesc:a5fe33bc38b3d3e6e79923aa6af0b00f8"><td class="mdescLeft">&#160;</td><td class="mdescRight">First valid time since boot.  <br /></td></tr>
-<tr class="memitem:a0cf0edcbde6f9a5bff37b4c72cfd9e94" id="r_a0cf0edcbde6f9a5bff37b4c72cfd9e94"><td class="memItemLeft" align="right" valign="top">constexpr uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceReferenceTimeCode.html#a0cf0edcbde6f9a5bff37b4c72cfd9e94">ReferenceTimeCode::CLOCK_ACKNOWLEDGED</a> = 1U</td></tr>
-<tr class="memdesc:a0cf0edcbde6f9a5bff37b4c72cfd9e94"><td class="mdescLeft">&#160;</td><td class="mdescRight">The user accepted a clock jump.  <br /></td></tr>
-<tr class="memitem:ace5477bbe19dd5cfbd2f8ffa167c0371" id="r_ace5477bbe19dd5cfbd2f8ffa167c0371"><td class="memItemLeft" align="right" valign="top">constexpr uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceReferenceTimeCode.html#ace5477bbe19dd5cfbd2f8ffa167c0371">ReferenceTimeCode::OFFSET_CHANGED</a> = 2U</td></tr>
-<tr class="memdesc:ace5477bbe19dd5cfbd2f8ffa167c0371"><td class="mdescLeft">&#160;</td><td class="mdescRight">Other time zone, or daylight saving time started or ended.  <br /></td></tr>
-<tr class="memitem:afa47b53fd3c590f54def6f55d6dde499" id="r_afa47b53fd3c590f54def6f55d6dde499"><td class="memItemLeft" align="right" valign="top">constexpr uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceTherapyStateCode.html#afa47b53fd3c590f54def6f55d6dde499">TherapyStateCode::STOPPED</a> = 0U</td></tr>
-<tr class="memdesc:afa47b53fd3c590f54def6f55d6dde499"><td class="mdescLeft">&#160;</td><td class="mdescRight">By the user.  <br /></td></tr>
-<tr class="memitem:a2acaf32b5f4a215afd48dad43041842f" id="r_a2acaf32b5f4a215afd48dad43041842f"><td class="memItemLeft" align="right" valign="top">constexpr uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceTherapyStateCode.html#a2acaf32b5f4a215afd48dad43041842f">TherapyStateCode::RESUMED</a> = 1U</td></tr>
-<tr class="memitem:ae59a7d2adcd60fa1154d969c3a8db7b8" id="r_ae59a7d2adcd60fa1154d969c3a8db7b8"><td class="memItemLeft" align="right" valign="top">constexpr uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceDailyTotalCode.html#ae59a7d2adcd60fa1154d969c3a8db7b8">DailyTotalCode::TOTAL</a> = 0U</td></tr>
-<tr class="memdesc:ae59a7d2adcd60fa1154d969c3a8db7b8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Combined daily insulin total.  <br /></td></tr>
-<tr class="memitem:a08ddae333110ccda5afca94b5064e5f0" id="r_a08ddae333110ccda5afca94b5064e5f0"><td class="memItemLeft" align="right" valign="top">constexpr uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceDailyTotalCode.html#a08ddae333110ccda5afca94b5064e5f0">DailyTotalCode::BOLUS</a> = 1U</td></tr>
-<tr class="memdesc:a08ddae333110ccda5afca94b5064e5f0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Daily bolus subtotal.  <br /></td></tr>
-<tr class="memitem:a139b3d9122380e8213ba1bc7b501d08b" id="r_a139b3d9122380e8213ba1bc7b501d08b"><td class="memItemLeft" align="right" valign="top">constexpr uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceDailyTotalCode.html#a139b3d9122380e8213ba1bc7b501d08b">DailyTotalCode::BASAL</a> = 2U</td></tr>
-<tr class="memdesc:a139b3d9122380e8213ba1bc7b501d08b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Daily basal subtotal.  <br /></td></tr>
 </table>
-<a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Enumeration Type Documentation</h2>
-<a id="a86e2dcc9f719cd1f254ea424b4c7a4bc" name="a86e2dcc9f719cd1f254ea424b4c7a4bc"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a86e2dcc9f719cd1f254ea424b4c7a4bc">&#9670;&#160;</a></span>LedgerEventType</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">enum class <a class="el" href="#a86e2dcc9f719cd1f254ea424b4c7a4bc">LedgerEventType</a> : uint8_t</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel strong">strong</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-<table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a86e2dcc9f719cd1f254ea424b4c7a4bcaa89fcb967445314185c5932b2bb2f747" name="a86e2dcc9f719cd1f254ea424b4c7a4bcaa89fcb967445314185c5932b2bb2f747"></a>BOLUS_DELIVERED&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a86e2dcc9f719cd1f254ea424b4c7a4bca6b68a2be29474b7d5c35b62abf36e064" name="a86e2dcc9f719cd1f254ea424b4c7a4bca6b68a2be29474b7d5c35b62abf36e064"></a>BASAL_DELIVERED&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a86e2dcc9f719cd1f254ea424b4c7a4bca5a172d5498d92cd1da7098b5665ef298" name="a86e2dcc9f719cd1f254ea424b4c7a4bca5a172d5498d92cd1da7098b5665ef298"></a>BOLUS_ABORTED&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a86e2dcc9f719cd1f254ea424b4c7a4bcaef327881c320b3ce3a61b1a3b83ca16c" name="a86e2dcc9f719cd1f254ea424b4c7a4bcaef327881c320b3ce3a61b1a3b83ca16c"></a>PRIME&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a86e2dcc9f719cd1f254ea424b4c7a4bcac3be3694d35cb5aeacf8299eee3d9da2" name="a86e2dcc9f719cd1f254ea424b4c7a4bcac3be3694d35cb5aeacf8299eee3d9da2"></a>RETRACT&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a86e2dcc9f719cd1f254ea424b4c7a4bca9de6d0a670ae5a0dee31a6318aa00e8d" name="a86e2dcc9f719cd1f254ea424b4c7a4bca9de6d0a670ae5a0dee31a6318aa00e8d"></a>ALARM&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a86e2dcc9f719cd1f254ea424b4c7a4bca893b3aaf1661e3717b18e8335ff93a72" name="a86e2dcc9f719cd1f254ea424b4c7a4bca893b3aaf1661e3717b18e8335ff93a72"></a>FAULT&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a86e2dcc9f719cd1f254ea424b4c7a4bca3ea3b1b2b98105069c81758238681b30" name="a86e2dcc9f719cd1f254ea424b4c7a4bca3ea3b1b2b98105069c81758238681b30"></a>BROWNOUT_RECONCILED&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a86e2dcc9f719cd1f254ea424b4c7a4bca70aecfb23b418ddb9fc161c097440ca1" name="a86e2dcc9f719cd1f254ea424b4c7a4bca70aecfb23b418ddb9fc161c097440ca1"></a>BASAL_MISSED&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a86e2dcc9f719cd1f254ea424b4c7a4bca4f8036eafdc25d873b5e531c16f58ad9" name="a86e2dcc9f719cd1f254ea424b4c7a4bca4f8036eafdc25d873b5e531c16f58ad9"></a>REFERENCE_TIME&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a86e2dcc9f719cd1f254ea424b4c7a4bca65ee75315812a5b1157e6f467a8a95eb" name="a86e2dcc9f719cd1f254ea424b4c7a4bca65ee75315812a5b1157e6f467a8a95eb"></a>BASAL_RATE_CHANGED&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a86e2dcc9f719cd1f254ea424b4c7a4bcae148e40939b15ae34c18dced9f35609f" name="a86e2dcc9f719cd1f254ea424b4c7a4bcae148e40939b15ae34c18dced9f35609f"></a>TBR_STARTED&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a86e2dcc9f719cd1f254ea424b4c7a4bcab1182a90185e801b872d161808c1a171" name="a86e2dcc9f719cd1f254ea424b4c7a4bcab1182a90185e801b872d161808c1a171"></a>TBR_ENDED&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a86e2dcc9f719cd1f254ea424b4c7a4bca7da1a836e3b09e1b840d0317e1658319" name="a86e2dcc9f719cd1f254ea424b4c7a4bca7da1a836e3b09e1b840d0317e1658319"></a>BOLUS_PROGRAMMED&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a86e2dcc9f719cd1f254ea424b4c7a4bca95bdd080f66d013c41e2ba37fbb7e19a" name="a86e2dcc9f719cd1f254ea424b4c7a4bca95bdd080f66d013c41e2ba37fbb7e19a"></a>THERAPY_STATE_CHANGED&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a86e2dcc9f719cd1f254ea424b4c7a4bca012f53b4bdb102cb8345c5f60ddaafd9" name="a86e2dcc9f719cd1f254ea424b4c7a4bca012f53b4bdb102cb8345c5f60ddaafd9"></a>DAILY_TOTAL&#160;</td><td class="fielddoc"></td></tr>
-</table>
-
-</div>
-</div>
 </div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">

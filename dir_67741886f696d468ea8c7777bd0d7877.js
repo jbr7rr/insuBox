@@ -6,6 +6,7 @@ var dir_67741886f696d468ea8c7777bd0d7877 =
     [ "AnnunciationPolicy.h", "AnnunciationPolicy_8h.html", "AnnunciationPolicy_8h" ],
     [ "BasalScheduler.h", "BasalScheduler_8h.html", "BasalScheduler_8h" ],
     [ "DeliveryLedger.h", "DeliveryLedger_8h.html", "DeliveryLedger_8h" ],
+    [ "HistoryTypes.h", "HistoryTypes_8h.html", "HistoryTypes_8h" ],
     [ "IPumpDevice.h", "IPumpDevice_8h.html", "IPumpDevice_8h" ],
     [ "IStorage.h", "IStorage_8h.html", "IStorage_8h" ],
     [ "NvsStorage.h", "NvsStorage_8h.html", "NvsStorage_8h" ],

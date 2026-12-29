@@ -56,11 +56,6 @@ var namespaces_dup =
       [ "pytest_configure", "namespaceconftest.html#a23b76e9713a93d6d152156503536229f", null ],
       [ "DEFAULT_FIRMWARE", "namespaceconftest.html#af5ae81345f63fd49e5feea621dac47e3", null ]
     ] ],
-    [ "DailyTotalCode", "namespaceDailyTotalCode.html", [
-      [ "BASAL", "namespaceDailyTotalCode.html#a139b3d9122380e8213ba1bc7b501d08b", null ],
-      [ "BOLUS", "namespaceDailyTotalCode.html#a08ddae333110ccda5afca94b5064e5f0", null ],
-      [ "TOTAL", "namespaceDailyTotalCode.html#ae59a7d2adcd60fa1154d969c3a8db7b8", null ]
-    ] ],
     [ "device_identity", "namespacedevice__identity.html", [
       [ "publish", "namespacedevice__identity.html#a00f109459f3bebe46a7765a3fd962ffe", null ],
       [ "serialNumber", "namespacedevice__identity.html#aa6427b56cfc5d8057fa97355388f7b67", null ],
@@ -76,6 +71,12 @@ var namespaces_dup =
       [ "RESERVOIR_EMPTY", "namespaceFaultLockoutFlags.html#a5b071342a30fddf7425403aed18c3cca", null ],
       [ "STORAGE", "namespaceFaultLockoutFlags.html#a859ade1db8ff100067d5f83d68d303a6", null ]
     ] ],
+    [ "history_detail", "namespacehistory__detail.html", [
+      [ "high", "namespacehistory__detail.html#a1fd7d5505cf429961b939df840a83480", null ],
+      [ "low", "namespacehistory__detail.html#a81ff7a781ccf8c6e5e241174bc653d6e", null ],
+      [ "pack", "namespacehistory__detail.html#a08acafefd23f21d76578b6813388ede9", null ],
+      [ "toMilli", "namespacehistory__detail.html#a23e7b00ab79269ee980694dd55d051f6", null ]
+    ] ],
     [ "hmi_policy", "namespacehmi__policy.html", [
       [ "getAlarmMetadata", "namespacehmi__policy.html#a0278e7818744bc18b2d78bf4320c8d8e", null ],
       [ "getRejectionMessage", "namespacehmi__policy.html#aab7f77c063fae1852a64b610eefbc3f8", null ]
@@ -90,6 +91,7 @@ var namespaces_dup =
       [ "BASAL_PROFILE_NUMBER", "namespaceids__command__codec.html#a36684e616919da39b920701d67964d85", null ],
       [ "OP_CODE_LENGTH", "namespaceids__command__codec.html#ab7400cd3edfb4a60ec8f40bbc3f1b16b", null ]
     ] ],
+    [ "ids_history_codec", "namespaceids__history__codec.html", "namespaceids__history__codec" ],
     [ "local_time", "namespacelocal__time.html", [
       [ "dayNumber", "namespacelocal__time.html#a1360e45ba998af14305691fd6cf4910b", null ],
       [ "daysInMonth", "namespacelocal__time.html#a5ec7cbc2447e3f1af0beb17340c48ee1", null ],
@@ -114,27 +116,31 @@ var namespaces_dup =
       [ "clear_alarms", "namespacesteps.html#a82aad8fa1e7f255afd8487959c076e5e", null ],
       [ "find_pump", "namespacesteps.html#a9cf0ec172f899b837ddaa1edb2e17895", null ],
       [ "get_ready", "namespacesteps.html#a359b3b8af88d42aeec1a7a7cd7c38a75", null ],
+      [ "le16", "namespacesteps.html#a2b668a65ad5e202c20dbdabacadc60a9", null ],
       [ "next_value", "namespacesteps.html#aedfc9df823306dbe20210e7a0da008c1", null ],
       [ "pair", "namespacesteps.html#af6c6fef0547598e9b244bb25920fc330", null ],
       [ "raise_alarm", "namespacesteps.html#ac846bc23d5af5a9dd45ab5f24e41e443", null ],
       [ "read_therapy", "namespacesteps.html#a2387619c72737a9126ce515f7a1f7b0b", null ],
       [ "reconnect", "namespacesteps.html#adb6e7c1e491809832b85bcfaf2520fdf", null ],
+      [ "result", "namespacesteps.html#aa67634289f8c81b7ec8b6d5ea6d44881", null ],
       [ "save_zone_setting", "namespacesteps.html#a172e9b68afa75b0d1239f6bd833ec605", null ],
+      [ "set_bolus", "namespacesteps.html#ac7014d77c2a3d7c5b6ade2d156519e62", null ],
+      [ "set_tbr", "namespacesteps.html#a0a8a2beea4c1e0e297b264d18c9b32d6", null ],
       [ "set_time_zone", "namespacesteps.html#abadd5a725fbdd1776b33ca74db7d58bb", null ],
       [ "sfloat", "namespacesteps.html#a3b26ec7ba9e818b24b7479d2ec6e10eb", null ],
+      [ "start_bolus", "namespacesteps.html#adacb9c43edf9e607beaccbd286c6b03d", null ],
+      [ "units", "namespacesteps.html#a3d6c0b25f1fdf14f5727b8d383cab44d", null ],
       [ "wait_until", "namespacesteps.html#ab4b5d835cc2a94f04bf9048877e0d776", null ],
+      [ "CANCEL_TBR", "namespacesteps.html#afee082342ce9cddeb13dc356d37216c1", null ],
+      [ "COMMANDED", "namespacesteps.html#ae88ac721d1da655e55777c7d9b8b02af", null ],
       [ "NO_ALARM", "namespacesteps.html#a33ae5992edc570df2e991bddde040f0a", null ],
       [ "RUN", "namespacesteps.html#aac4c391fa9c263499fe0ed8b8aaa59a5", null ],
-      [ "STOP", "namespacesteps.html#a024cca5fc543b45c6978efad2d8e8d00", null ]
+      [ "STOP", "namespacesteps.html#a024cca5fc543b45c6978efad2d8e8d00", null ],
+      [ "STOP_THERAPY", "namespacesteps.html#a2cc0f855e5c329f067a16ba442900124", null ]
     ] ],
     [ "test_commands", "namespacetest__commands.html", [
       [ "cancel_bolus", "namespacetest__commands.html#a6d3f1293611f3b92055855c2658559b0", null ],
-      [ "le16", "namespacetest__commands.html#abcadb4b7c697eef48ba792cec62933e6", null ],
       [ "read_profile", "namespacetest__commands.html#a4712e4e0de0bcd80d039898712a292ed", null ],
-      [ "result", "namespacetest__commands.html#ae1f349f6036ad0b11133f43d2568bd83", null ],
-      [ "set_bolus", "namespacetest__commands.html#ae9aeb471856804dc2168e57f6968c075", null ],
-      [ "set_tbr", "namespacetest__commands.html#a11fc881dc33c9c95b2a4e1480d69e1a9", null ],
-      [ "start_bolus", "namespacetest__commands.html#af407af9c6b41ae7e170e4f8781556854", null ],
       [ "test_alarm_is_snoozed_and_confirmed", "namespacetest__commands.html#ab9292cda83b568f444b83c4931f815d2", null ],
       [ "test_basal_profile_can_be_read", "namespacetest__commands.html#a59a7e97e72762b5a37df775aa7a7cad9", null ],
       [ "test_basal_profile_is_written_and_kept", "namespacetest__commands.html#ab45265fbef37a6715b48a72914e75d5c", null ],
@@ -144,14 +150,11 @@ var namespaces_dup =
       [ "test_commands_the_pump_cannot_do", "namespacetest__commands.html#a911b9790e67604c970e2d2f5a7020c5f", null ],
       [ "test_temp_basal_is_set_changed_and_cancelled", "namespacetest__commands.html#ac701a67777e6134e81ff54795eab8674", null ],
       [ "test_therapy_is_stopped_and_resumed", "namespacetest__commands.html#a6174bf903e0e8219bbdb332213b2527a", null ],
-      [ "units", "namespacetest__commands.html#aedf1b47a366d73a071cca3b7f1f6e6e1", null ],
       [ "write_profile", "namespacetest__commands.html#a2c62e70ab0d4d09806a72aa58502c366", null ],
       [ "ACTIVE_BASAL", "namespacetest__commands.html#a98b0700b15b7127888509190919207a9", null ],
       [ "ACTIVE_BOLUS_IDS", "namespacetest__commands.html#abe631d918b1717e73a47f66a1d3863b1", null ],
       [ "AVAILABLE_BOLUSES", "namespacetest__commands.html#ad5fc0652082616e267c15f5e30c4fef8", null ],
-      [ "CANCEL_TBR", "namespacetest__commands.html#af74302c27948edab9b3abc179a90e7c6", null ],
       [ "CCCD_IMPROPERLY_CONFIGURED", "namespacetest__commands.html#a3aed717629a57e0f955f9013d3336a35", null ],
-      [ "COMMANDED", "namespacetest__commands.html#af182e52be276439d0815b86f26f3e1f4", null ],
       [ "DELIVERED", "namespacetest__commands.html#a7d30819ac7e264acb2c30116febbc209", null ],
       [ "DELIVERED_INSULIN", "namespacetest__commands.html#ac71dbae7443d6e7dd4d66c4bc709ea18", null ],
       [ "INVALID", "namespacetest__commands.html#a5ceaf096030731600842f6689bdd4b13", null ],
@@ -166,11 +169,11 @@ var namespaces_dup =
       [ "pytestmark", "namespacetest__commands.html#ab2aa0ac7cfd6f0d2a00ed7b024bcf7c0", null ],
       [ "READ_PROFILE", "namespacetest__commands.html#aef9b46ca89ba350fe34e74c5fd14a8e2", null ],
       [ "RUN_THERAPY", "namespacetest__commands.html#a3e6eafdd8c7b8e9804405f2eaf3ea7a7", null ],
-      [ "STOP_THERAPY", "namespacetest__commands.html#ab8bdb37fd4ad018285d06d32fabd4e03", null ],
       [ "SUCCESS", "namespacetest__commands.html#a42643ec395733f2d2104f26840298c34", null ],
       [ "TBR_CANCELED", "namespacetest__commands.html#a822466e8c2ab7e32c267a7c9b3f8efc5", null ],
       [ "TEMPLATE_STATUS", "namespacetest__commands.html#a9f0512ed415648b2178c91bd4bac372e", null ]
     ] ],
+    [ "test_history", "namespacetest__history.html", "namespacetest__history" ],
     [ "test_pairing", "namespacetest__pairing.html", [
       [ "test_advertising_is_not_restarted_while_waiting", "namespacetest__pairing.html#ad52332af96e6dfddf904a013cad77dba", null ],
       [ "test_bond_survives_a_pump_restart", "namespacetest__pairing.html#abb41cdd9119b3d93e499526dcc91231f", null ],

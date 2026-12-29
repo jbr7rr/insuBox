@@ -161,6 +161,8 @@ Public Attributes</h2></td></tr>
 <tr class="memdesc:aa54c0fa3d6cf2734f434df18306f39b2"><td class="mdescLeft">&#160;</td><td class="mdescRight">False if insulin given today can be missing from <span class="tt"><a class="el" href="#a55b3cc1324854b709aa6adbe1d20af82" title="Since local midnight.">today</a></span>.  <br /></td></tr>
 <tr class="memitem:a58644e0a27681ac4dd5024055d0cc3ae" id="r_a58644e0a27681ac4dd5024055d0cc3ae"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a58644e0a27681ac4dd5024055d0cc3ae">deliveredValid</a> {false}</td></tr>
 <tr class="memdesc:a58644e0a27681ac4dd5024055d0cc3ae"><td class="mdescLeft">&#160;</td><td class="mdescRight">False if the lifetime counters could not be read.  <br /></td></tr>
+<tr class="memitem:a5c5ac588b1b400389538fe9b680c4a87" id="r_a5c5ac588b1b400389538fe9b680c4a87"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5c5ac588b1b400389538fe9b680c4a87">nextHistorySequence</a> {0U}</td></tr>
+<tr class="memdesc:a5c5ac588b1b400389538fe9b680c4a87"><td class="mdescLeft">&#160;</td><td class="mdescRight">Changes with every entry in the pump history.  <br /></td></tr>
 <tr class="memitem:a2239f20441609be88c4b2c1cfdb40375" id="r_a2239f20441609be88c4b2c1cfdb40375"><td class="memItemLeft" align="right" valign="top">time_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2239f20441609be88c4b2c1cfdb40375">timestamp</a> {0}</td></tr>
 </table>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
@@ -383,6 +385,22 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Last bolus that started since boot, also when it is finished. </p>
+
+</div>
+</div>
+<a id="a5c5ac588b1b400389538fe9b680c4a87" name="a5c5ac588b1b400389538fe9b680c4a87"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5c5ac588b1b400389538fe9b680c4a87">&#9670;&#160;</a></span>nextHistorySequence</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint32_t PumpTherapySnapshot::nextHistorySequence {0U}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Changes with every entry in the pump history. </p>
 
 </div>
 </div>

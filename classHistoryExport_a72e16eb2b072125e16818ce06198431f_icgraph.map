@@ -1,0 +1,11 @@
+<map id="HistoryExport::isRunning" name="HistoryExport::isRunning">
+<area shape="rect" id="Node000001" title="Return whether a request still needs steps." alt="" coords="716,48,899,76"/>
+<area shape="rect" id="Node000002" href="$classHistoryExport.html#a5d99c2db31a44754975a1d09627528a8" title="End a running export with &quot;Procedure not completed&quot;." alt="" coords="480,14,619,42"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="698,48,620,40,620,34,704,48"/>
+<area shape="rect" id="Node000005" href="$classInsulinDeliveryDevice.html#a20fbb4a21966123770a6470e17b191d4" title="Handle GATT write to the IDD Record Access Control Point characteristic." alt="" coords="431,66,668,128"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="703,76,669,84,669,78,698,77"/>
+<area shape="rect" id="Node000003" href="$classHistoryExport.html#a39c379f10465b7321e1a420cb5eca62a" title="Take over a page of the pump history. Ignored if it is not the one that is awaited." alt="" coords="218,14,383,42"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="462,28,384,30,383,25,467,27"/>
+<area shape="rect" id="Node000004" href="$classInsulinDeliveryDevice.html#af25209deaa8a9e7abf4d3579a2b5929b" title="Pass on a part of the pump history that was asked for with RequestHistoryPage." alt="" coords="5,5,170,50"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="200,29,171,30,170,25,205,27"/>
+</map>

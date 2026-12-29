@@ -1,6 +1,6 @@
 <map id="DeliveryLedger::savePlungerState" name="DeliveryLedger::savePlungerState">
 <area shape="rect" id="Node000001" title="Persist the current plunger, reservoir, and motor electrical phase state." alt="" coords="388,465,596,510"/>
-<area shape="rect" id="Node000002" href="$classDeliveryLedger.html#a51b4c83baff156782ca70f60b6f8c6ff" title="Finalize an in&#45;flight delivery, record it in rolling history and log, and clear the in&#45;flight marker." alt="" coords="107,317,340,345"/>
+<area shape="rect" id="Node000002" href="$classDeliveryLedger.html#acb7ed3e0b0158b7accf21ceac7369cc7" title="Finalize an in&#45;flight delivery, record it in rolling history and log, and clear the in&#45;flight marker." alt="" coords="107,317,340,345"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="437,458,249,348,249,343,441,456"/>
 <area shape="rect" id="Node000005" href="$tst__DeliveryLedger_8cpp.html#a1b11be5aa482ba480e46fc48ddacd9de" title=" " alt="" coords="5,5,59,33"/>
 <area shape="poly" id="edge21_Node000001_Node000005" title=" " alt="" coords="462,453,407,385,338,308,255,224,172,145,50,36,49,31,175,141,259,220,342,304,411,382,467,453"/>

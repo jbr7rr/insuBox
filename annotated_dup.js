@@ -31,6 +31,9 @@ var annotated_dup =
       [ "TimeScreen", "classhmi__ui_1_1TimeScreen.html", "classhmi__ui_1_1TimeScreen" ],
       [ "WakeKeyFilter", "classhmi__ui_1_1WakeKeyFilter.html", "classhmi__ui_1_1WakeKeyFilter" ]
     ] ],
+    [ "ids_history_codec", "namespaceids__history__codec.html", [
+      [ "Records", "structids__history__codec_1_1Records.html", "structids__history__codec_1_1Records" ]
+    ] ],
     [ "phone", "namespacephone.html", [
       [ "VirtualAdapter", "classphone_1_1VirtualAdapter.html", "classphone_1_1VirtualAdapter" ],
       [ "HciAdapters", "classphone_1_1HciAdapters.html", "classphone_1_1HciAdapters" ],
@@ -46,6 +49,9 @@ var annotated_dup =
       [ "Pump", "classpump_1_1Pump.html", "classpump_1_1Pump" ],
       [ "VirtualPump", "classpump_1_1VirtualPump.html", "classpump_1_1VirtualPump" ],
       [ "SerialPump", "classpump_1_1SerialPump.html", "classpump_1_1SerialPump" ]
+    ] ],
+    [ "test_history", "namespacetest__history.html", [
+      [ "History", "classtest__history_1_1History.html", "classtest__history_1_1History" ]
     ] ],
     [ "utils", "namespaceutils.html", [
       [ "mutex", "classutils_1_1mutex.html", "classutils_1_1mutex" ],
@@ -115,6 +121,10 @@ var annotated_dup =
     [ "FakeStepTimer", "classFakeStepTimer.html", "classFakeStepTimer" ],
     [ "gpio_callback", "structgpio__callback.html", "structgpio__callback" ],
     [ "gpio_dt_spec", "structgpio__dt__spec.html", "structgpio__dt__spec" ],
+    [ "HistoryExport", "classHistoryExport.html", "classHistoryExport" ],
+    [ "HistoryExportTest", "classHistoryExportTest.html", "classHistoryExportTest" ],
+    [ "HistoryPage", "structHistoryPage.html", "structHistoryPage" ],
+    [ "HistoryTest", "classHistoryTest.html", "classHistoryTest" ],
     [ "HmiAudioRequest", "structHmiAudioRequest.html", "structHmiAudioRequest" ],
     [ "HmiService", "classHmiService.html", "classHmiService" ],
     [ "HmiServiceTest", "classHmiServiceTest.html", "classHmiServiceTest" ],
@@ -178,6 +188,7 @@ var annotated_dup =
     [ "RefusePhoneTimeZone", "structRefusePhoneTimeZone.html", null ],
     [ "RejectionMessage", "structRejectionMessage.html", "structRejectionMessage" ],
     [ "RequestAnswer", "structRequestAnswer.html", "structRequestAnswer" ],
+    [ "RequestHistoryPage", "structRequestHistoryPage.html", "structRequestHistoryPage" ],
     [ "RequestId", "structRequestId.html", "structRequestId" ],
     [ "RequestPowerState", "structRequestPowerState.html", null ],
     [ "RequestPumpState", "structRequestPumpState.html", null ],

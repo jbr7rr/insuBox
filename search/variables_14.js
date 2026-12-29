@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['units_0',['units',['../structLedgerLogEntry.html#a31dcd7e91d16ae02f529a5c9514bed42',1,'LedgerLogEntry::units'],['../structDeliveryRecord.html#a6a98506ba1bbbfeed599f3320e7daaae',1,'DeliveryRecord::units'],['../structBasalBucket.html#a200d64da7764fa6808ca489f8646e0b6',1,'BasalBucket::units'],['../structActiveBolus.html#a1c4f8a67346501ab3d55299c051c1567',1,'ActiveBolus::units']]],
+  ['units_0',['units',['../structDeliveryRecord.html#a6a98506ba1bbbfeed599f3320e7daaae',1,'DeliveryRecord::units'],['../structBasalBucket.html#a200d64da7764fa6808ca489f8646e0b6',1,'BasalBucket::units'],['../structLedgerLogEntry.html#a31dcd7e91d16ae02f529a5c9514bed42',1,'LedgerLogEntry::units'],['../structActiveBolus.html#a1c4f8a67346501ab3d55299c051c1567',1,'ActiveBolus::units']]],
   ['unitstodeliver_1',['unitsToDeliver',['../structBasalTickResult.html#ac1cd6e4289821176d32831345141b492',1,'BasalTickResult']]],
   ['unknown_5frequest_2',['UNKNOWN_REQUEST',['../namespacetest__status.html#a3b8f3e6e5171d2320dd978bb09dc85f9',1,'test_status']]],
   ['unsecured_5fsec_3',['UNSECURED_SEC',['../namespacetest__pairing.html#a699424a141aa0508d96c2654ecd76b3b',1,'test_pairing']]],

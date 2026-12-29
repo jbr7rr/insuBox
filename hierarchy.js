@@ -77,6 +77,9 @@ var hierarchy =
     [ "gpio_callback", "structgpio__callback.html", null ],
     [ "gpio_dt_spec", "structgpio__dt__spec.html", null ],
     [ "phone.HciAdapters", "classphone_1_1HciAdapters.html", null ],
+    [ "test_history.History", "classtest__history_1_1History.html", null ],
+    [ "HistoryExport", "classHistoryExport.html", null ],
+    [ "HistoryPage", "structHistoryPage.html", null ],
     [ "HmiAudioRequest", "structHmiAudioRequest.html", null ],
     [ "hmi_ui::HoldConfirmCallbacks", "structhmi__ui_1_1HoldConfirmCallbacks.html", null ],
     [ "hmi_ui::HoldConfirmConfig", "structhmi__ui_1_1HoldConfirmConfig.html", null ],
@@ -150,6 +153,7 @@ var hierarchy =
       [ "pump.PrivateLink", "classpump_1_1PrivateLink.html", null ]
     ] ],
     [ "utils::lock_guard&lt; Mutex &gt;", "classutils_1_1lock__guard.html", null ],
+    [ "PumpService::LoggedTbr", "structPumpService_1_1LoggedTbr.html", null ],
     [ "DeliveryLedger::LogPageMeta", "structDeliveryLedger_1_1LogPageMeta.html", null ],
     [ "utils::mutex::m_mutex", "structutils_1_1mutex_1_1m__mutex.html", null ],
     [ "MagAxisPair", "structMagAxisPair.html", null ],
@@ -188,9 +192,11 @@ var hierarchy =
     [ "PumpTherapySnapshot", "structPumpTherapySnapshot.html", null ],
     [ "pwm_dt_spec", "structpwm__dt__spec.html", null ],
     [ "ReconciliationResult", "structReconciliationResult.html", null ],
+    [ "ids_history_codec::Records", "structids__history__codec_1_1Records.html", null ],
     [ "RefusePhoneTimeZone", "structRefusePhoneTimeZone.html", null ],
     [ "RejectionMessage", "structRejectionMessage.html", null ],
     [ "RequestAnswer", "structRequestAnswer.html", null ],
+    [ "RequestHistoryPage", "structRequestHistoryPage.html", null ],
     [ "RequestId", "structRequestId.html", null ],
     [ "RequestPowerState", "structRequestPowerState.html", null ],
     [ "RequestPumpState", "structRequestPumpState.html", null ],
@@ -220,6 +226,7 @@ var hierarchy =
     [ "FakeStepTimer::State", "structFakeStepTimer_1_1State.html", null ],
     [ "hmi_ui::StatusScreen", "classhmi__ui_1_1StatusScreen.html", null ],
     [ "hmi_ui::StatusScreenCallbacks", "structhmi__ui_1_1StatusScreenCallbacks.html", null ],
+    [ "HistoryExport::Step", "structHistoryExport_1_1Step.html", null ],
     [ "StopBolus", "structStopBolus.html", null ],
     [ "StopTherapy", "structStopTherapy.html", null ],
     [ "StorageFaultReset", "structStorageFaultReset.html", null ],
@@ -231,10 +238,13 @@ var hierarchy =
     [ "testing::Test", null, [
       [ "AnnunciationIdsTest", "classAnnunciationIdsTest.html", null ],
       [ "EventDispatcherTest", "classEventDispatcherTest.html", null ],
+      [ "HistoryExportTest", "classHistoryExportTest.html", null ],
       [ "HmiServiceTest", "classHmiServiceTest.html", null ],
       [ "IdsCommandHandlerTest", "classIdsCommandHandlerTest.html", null ],
       [ "IdsReadModelTest", "classIdsReadModelTest.html", null ],
-      [ "InsulinDeliveryDeviceTest", "classInsulinDeliveryDeviceTest.html", null ],
+      [ "InsulinDeliveryDeviceTest", "classInsulinDeliveryDeviceTest.html", [
+        [ "HistoryTest", "classHistoryTest.html", null ]
+      ] ],
       [ "MainScreenVfbTest", "classMainScreenVfbTest.html", null ],
       [ "ShellServiceTest", "classShellServiceTest.html", null ]
     ] ],

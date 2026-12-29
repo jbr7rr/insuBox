@@ -1,5 +1,6 @@
 var structInFlightDelivery =
 [
+    [ "activationType", "structInFlightDelivery.html#abab3addc22d6f38c7f80a3ddf3cdc24d", null ],
     [ "active", "structInFlightDelivery.html#a3edf4311b34114e1f4114d68c2e80bfb", null ],
     [ "deliveryId", "structInFlightDelivery.html#ad2363ae3450b73125321f0fc4a1f7ccb", null ],
     [ "kind", "structInFlightDelivery.html#aeddba6a051af1b5a708bb750281f6dd4", null ],

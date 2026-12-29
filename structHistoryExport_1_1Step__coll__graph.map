@@ -1,0 +1,5 @@
+<map id="HistoryExport::Step" name="HistoryExport::Step">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,106,153,134"/>
+<area shape="rect" id="Node000002" href="$structIdsPacket.html" title="An encoded characteristic value. Every IDS value fits in the default MTU." alt="" coords="38,5,120,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="81,47,82,106,76,105,77,50"/>
+</map>
