@@ -4,6 +4,7 @@
 #include "UiTheme.h"
 
 #include <cstdio>
+#include <hmi/BasalScheduleDraft.h>
 
 #if __has_include(<app_version.h>)
 #include <app_version.h>
@@ -18,27 +19,6 @@ namespace hmi_ui
 #else
         return "v0.1.0-dev";
 #endif
-    }
-
-    float StatusScreen::computeTotalDailyBasal(const BasalProfile &profile)
-    {
-        if (profile.segmentCount == 0U || profile.segmentCount > BasalProfile::MAX_SEGMENTS)
-        {
-            return 0.0f;
-        }
-        float total = 0.0f;
-        for (uint8_t i = 0U; i < profile.segmentCount; ++i)
-        {
-            const uint16_t startMin = profile.segments[i].startMinuteOfDay;
-            const uint16_t endMin = (i + 1U < profile.segmentCount) ? profile.segments[i + 1U].startMinuteOfDay
-                                                                    : BasalProfile::MINUTES_PER_DAY;
-            if (endMin > startMin)
-            {
-                const float hours = static_cast<float>(endMin - startMin) / 60.0f;
-                total += profile.segments[i].rateUph * hours;
-            }
-        }
-        return total;
     }
 
     void StatusScreen::create(lv_obj_t *parent, const HmiState &state, const StatusScreenCallbacks &callbacks)
@@ -125,8 +105,9 @@ namespace hmi_ui
         {
             if (state.hasPumpState)
             {
-                snprintf(buf, sizeof(buf), "%.2f U/d",
-                         static_cast<double>(computeTotalDailyBasal(state.pump.basalProfile)));
+                BasalScheduleDraft draft{};
+                draft.loadFrom(state.pump.basalProfile);
+                snprintf(buf, sizeof(buf), "%.2f U/d", static_cast<double>(draft.totalDailyBasalUnits()));
                 lv_label_set_text(mTdbValue, buf);
             }
             else

@@ -91,38 +91,28 @@ private:
     SimpleTask mBtBluetoothStateChangedTask;
     SimpleTask mBtPairingStateTask;
     SimpleTask mStateUpdateTask;
+    SimpleTask mPassKeyDisplayTask;
     mutable utils::mutex mStateMutex;
     HmiState mState{};
     uint32_t mLastSnapshotSequence{0U};
+    bool mPassKeyPending{false};
+    struct bt_conn *mPendingPassKeyConn{nullptr};
+    unsigned int mPendingPassKey{0U};
 
-    struct PassKeyDisplayTask
-    {
-        HmiService *service;
-        struct k_work work;
-        struct bt_conn *conn;
-        unsigned int passkey;
-    };
-    PassKeyDisplayTask mPassKeyDisplayTask;
-
-    struct BolusProgressUpdateTask
-    {
-        HmiService *service;
-        struct k_work work;
-        BolusProgressUpdate update;
-    };
-    BolusProgressUpdateTask mBolusProgressUpdateTask;
-
-    static k_work_q mWorkQueue;
+    k_work_q mWorkQueue{};
     K_KERNEL_STACK_MEMBER(mWorkQueueBuffer, CONFIG_IB_HMI_STACK_SIZE);
 
     /**
-     * @brief Get the hmi internal hmi device object of the selected type in Kconfig
+     * @brief Get the internal HMI device object of the selected type in Kconfig.
      *
-     * @param hmiCallback The hmi callback object to initialize the hmi device with
-     * @return IHmiDevice&
+     * @param hmiCallback Callback object to initialize the HMI device with.
+     * @param workQueue Shared HMI work queue for display updates.
+     * @return Reference to the selected `IHmiDevice`.
      */
-    static IHmiDevice &getHmiDevice(IHmiCallback &hmiCallback);
+    static IHmiDevice &getHmiDevice(IHmiCallback &hmiCallback, k_work_q &workQueue);
     void subscribeEvents();
+    bool subscribeBluetoothEvents();
+    bool subscribePumpAndSystemEvents();
     void initBtPairingTask();
 };
 

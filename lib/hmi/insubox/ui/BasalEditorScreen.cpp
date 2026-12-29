@@ -16,18 +16,6 @@ namespace hmi_ui
         }
     } // namespace
 
-    int32_t BasalEditorScreen::resolveMaxRateCentiUph(const HmiState &state)
-    {
-        float maxRate = DEFAULT_MAX_BASAL_RATE_UPH;
-        if (state.hasPumpState && std::isfinite(state.pump.safetyLimits.maxBasalRateUph) &&
-            state.pump.safetyLimits.maxBasalRateUph > 0.0f)
-        {
-            maxRate = std::min(state.pump.safetyLimits.maxBasalRateUph, SafetyLimits::HARD_MAX_BASAL_RATE_UPH);
-        }
-        const int32_t centi = static_cast<int32_t>(std::floor((maxRate * 100.0f) + 0.5f));
-        return std::max<int32_t>(1, centi);
-    }
-
     uint8_t BasalEditorScreen::pageCount() const
     {
         const uint8_t count = mDraft.segmentCount();
@@ -48,7 +36,7 @@ namespace hmi_ui
 
         mParent = parent;
         mCallbacks = callbacks;
-        mMaxRateCentiUph = resolveMaxRateCentiUph(state);
+        mMaxRateCentiUph = resolveMaxBasalRateCentiUph(state);
         mLiveProfile = state.hasPumpState ? state.pump.basalProfile : BasalProfile{};
         mDraft.loadFrom(mLiveProfile);
         mFocusedListIndex = 0U;

@@ -1,7 +1,6 @@
 #ifndef VIRTUAL_HMI_DEVICE_H
 #define VIRTUAL_HMI_DEVICE_H
 
-#include "HmiService.h"
 #include "IHmiDevice.h"
 
 /**
@@ -49,13 +48,6 @@ public:
      * @param pairing Latest pairing state.
      */
     void onBtPairingStateChanged(const BtPairingStateChanged &pairing) override;
-
-    /**
-     * @brief Handle a bolus progress update in the virtual HMI.
-     *
-     * @param update Current bolus progress snapshot.
-     */
-    void onBolusProgressUpdate(BolusProgressUpdate &update) override;
 
     /**
      * @brief Handle a refreshed HMI state snapshot in the virtual HMI.

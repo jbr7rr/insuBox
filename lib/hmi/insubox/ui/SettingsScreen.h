@@ -107,12 +107,24 @@ namespace hmi_ui
         lv_obj_t *mDfuRetryBtn{nullptr};
         lv_obj_t *mPrimaryBtn{nullptr};
 
-        HmiState mState{};
+        struct ViewState
+        {
+            bool hmiChimesMuted{false};
+            uint16_t displayTimeoutSec{30U};
+            bool updateModeSupported{true};
+            bool updateModeActive{false};
+            bool updateModeRejected{false};
+            uint32_t updateModeSequence{0U};
+            bool dfuEligible{false};
+        };
+
+        ViewState mState{};
         SettingsScreenCallbacks mCallbacks{};
         ViewMode mViewMode{ViewMode::MENU};
         bool mPreserveModalFocus{false};
         uint32_t mDfuRequestSeq{0U};
 
+        void applyState(const HmiState &state);
         void rebuildView();
         void buildMenuView();
         void buildUsbDfuConfirmView();

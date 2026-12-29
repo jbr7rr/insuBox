@@ -185,7 +185,14 @@ namespace hmi_ui
         lv_obj_t *mPrimaryBtn{nullptr};
         lv_obj_t *mSecondaryBtn{nullptr};
 
-        HmiState mState{};
+        struct ViewState
+        {
+            bool hasPumpState{false};
+            TempBasalRate activeTbr{};
+            float scheduledBasalRateUph{0.0f};
+        };
+
+        ViewState mState{};
         time_t mNow{0};
         TbrScreenCallbacks mCallbacks{};
         ViewMode mViewMode{ViewMode::EDIT};
@@ -202,8 +209,8 @@ namespace hmi_ui
         void buildConfirmStartView();
         void buildConfirmCancelView();
         void updateEditFooter();
+        void applyState(const HmiState &state);
 
-        static int32_t resolveMaxRateCentiUph(const HmiState &state);
         static const char *durationRollerOptions();
         static void formatDuration(uint16_t minutes, char *buf, size_t size);
     };

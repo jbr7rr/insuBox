@@ -1,6 +1,9 @@
 #include "SettingsWidgets.h"
 #include "UiTheme.h"
 
+#include <algorithm>
+#include <cmath>
+
 namespace hmi_ui
 {
     namespace
@@ -308,5 +311,18 @@ namespace hmi_ui
             lv_obj_add_event_cb(btn, clickCb, LV_EVENT_CLICKED, userData);
         }
         return btn;
+    }
+
+    int32_t resolveMaxBasalRateCentiUph(const HmiState &state)
+    {
+        constexpr float DEFAULT_MAX_BASAL_RATE_UPH = 5.0f;
+        float maxRate = DEFAULT_MAX_BASAL_RATE_UPH;
+        if (state.hasPumpState && std::isfinite(state.pump.safetyLimits.maxBasalRateUph) &&
+            state.pump.safetyLimits.maxBasalRateUph > 0.0f)
+        {
+            maxRate = std::min(state.pump.safetyLimits.maxBasalRateUph, SafetyLimits::HARD_MAX_BASAL_RATE_UPH);
+        }
+        const int32_t centi = static_cast<int32_t>(std::floor((maxRate * 100.0f) + 0.5f));
+        return std::max<int32_t>(1, centi);
     }
 } // namespace hmi_ui

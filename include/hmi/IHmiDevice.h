@@ -207,13 +207,6 @@ public:
     virtual void onBtPairingStateChanged(const BtPairingStateChanged &pairing) = 0;
 
     /**
-     * @brief Handle updates to the bolus progress
-     *
-     * @param update Bolus progress update containing requested and delivered amounts and timestamps
-     */
-    virtual void onBolusProgressUpdate(BolusProgressUpdate &update) = 0;
-
-    /**
      * @brief Handle a refreshed HMI view-model state snapshot.
      *
      * @param state Coherent snapshot of pump, power, alarm, Bluetooth, and AID display state.

@@ -15,8 +15,6 @@
 
 LOG_MODULE_REGISTER(ib_hmi_service);
 
-k_work_q HmiService::mWorkQueue;
-
 namespace
 {
     constexpr RequestId FROM_SCREEN{RequestSource::PUMP_SCREEN, 0U};
@@ -27,7 +25,7 @@ namespace
     constexpr uint16_t MAX_DISPLAY_TIMEOUT_SEC = 120U;
 }
 
-HmiService::HmiService(EventDispatcher &dispatcher) : HmiService(dispatcher, getHmiDevice(*this)) {}
+HmiService::HmiService(EventDispatcher &dispatcher) : HmiService(dispatcher, getHmiDevice(*this, mWorkQueue)) {}
 
 HmiService::HmiService(EventDispatcher &dispatcher, IHmiDevice &hmiDevice)
     : mDispatcher(dispatcher), mHmiDevice(hmiDevice)
@@ -51,19 +49,21 @@ HmiService::HmiService(EventDispatcher &dispatcher, IHmiDevice &hmiDevice)
 
     mPassKeyDisplayTask.service = this;
     k_work_init(&mPassKeyDisplayTask.work, [](struct k_work *work) {
-        auto *container = CONTAINER_OF(work, PassKeyDisplayTask, work);
-        container->service->mHmiDevice.onUserBtPairingRequest(container->conn, container->passkey);
-    });
-
-    mBolusProgressUpdateTask.service = this;
-    k_work_init(&mBolusProgressUpdateTask.work, [](struct k_work *work) {
-        auto *container = CONTAINER_OF(work, BolusProgressUpdateTask, work);
-        BolusProgressUpdate update{};
+        auto *container = CONTAINER_OF(work, SimpleTask, work);
+        struct bt_conn *conn = nullptr;
+        unsigned int passkey = 0U;
+        bool hasPending = false;
         {
             utils::lock_guard lock(container->service->mStateMutex);
-            update = container->service->mState.bolusProgress;
+            hasPending = container->service->mPassKeyPending;
+            conn = container->service->mPendingPassKeyConn;
+            passkey = container->service->mPendingPassKey;
+            container->service->mPassKeyPending = false;
         }
-        container->service->mHmiDevice.onBolusProgressUpdate(update);
+        if (hasPending)
+        {
+            container->service->mHmiDevice.onUserBtPairingRequest(conn, passkey);
+        }
     });
 
     mStateUpdateTask.service = this;
@@ -86,14 +86,14 @@ HmiService::HmiService(EventDispatcher &dispatcher, IHmiDevice &hmiDevice)
         else if (err < 0)
         {
             LOG_ERR("Failed to get Bluetooth state change message from queue: %d", err);
-            k_work_submit_to_queue(&mWorkQueue, work);
+            k_work_submit_to_queue(&container->service->mWorkQueue, work);
             return;
         }
 
         container->service->mHmiDevice.onBtBluetoothStateChanged(state.conn, state.state);
         if (k_msgq_num_used_get(&bluetoothStateChangeQueue) > 0)
         {
-            k_work_submit_to_queue(&mWorkQueue, work);
+            k_work_submit_to_queue(&container->service->mWorkQueue, work);
         }
     });
 
@@ -120,17 +120,30 @@ void HmiService::initBtPairingTask()
 
 void HmiService::subscribeEvents()
 {
+    const bool ok = subscribeBluetoothEvents() && subscribePumpAndSystemEvents();
+    if (!ok)
+    {
+        LOG_ERR("HmiService failed to subscribe to all events");
+    }
+}
+
+bool HmiService::subscribeBluetoothEvents()
+{
     bool ok = true;
 
     ok = mDispatcher.subscribe<BtPassKeyConfirmRequest>([this](const BtPassKeyConfirmRequest &request) {
-        if (k_work_busy_get(&mPassKeyDisplayTask.work))
         {
-            LOG_ERR("Passkey display task is busy");
-            mDispatcher.dispatch<BtPassKeyConfirmResponse>({request.conn, false});
-            return;
+            utils::lock_guard lock(mStateMutex);
+            if (mPassKeyPending)
+            {
+                LOG_ERR("Passkey display task is busy");
+                mDispatcher.dispatch<BtPassKeyConfirmResponse>({request.conn, false});
+                return;
+            }
+            mPassKeyPending = true;
+            mPendingPassKeyConn = request.conn;
+            mPendingPassKey = request.passkey;
         }
-        this->mPassKeyDisplayTask.conn = request.conn;
-        this->mPassKeyDisplayTask.passkey = request.passkey;
         k_work_submit_to_queue(&mWorkQueue, &mPassKeyDisplayTask.work);
     }) && ok;
 
@@ -152,6 +165,10 @@ void HmiService::subscribeEvents()
     }) && ok;
 
     ok = mDispatcher.subscribe<BtPairingStateChanged>([this](const BtPairingStateChanged &pairing) {
+        if (pairing.state == BtPairingState::SUCCEEDED)
+        {
+            playChime(AudioTone::HMI_SUCCESS);
+        }
         if (k_msgq_put(&pairingStateQueue, &pairing, K_NO_WAIT) != 0)
         {
             LOG_ERR("Pairing state queue is full, dropping update");
@@ -159,36 +176,49 @@ void HmiService::subscribeEvents()
         k_work_submit_to_queue(&mWorkQueue, &mBtPairingStateTask.work);
     }) && ok;
 
+    return ok;
+}
+
+bool HmiService::subscribePumpAndSystemEvents()
+{
+    bool ok = true;
+
     ok = mDispatcher.subscribe<BolusProgressUpdate>([this](const BolusProgressUpdate &update) {
+        if (update.kind != DeliveryKind::BOLUS)
+        {
+            return;
+        }
+        bool completedFull = false;
         {
             utils::lock_guard lock(mStateMutex);
-            if (update.kind == DeliveryKind::BOLUS)
+            mState.hasBolusProgress = true;
+            mState.bolusProgress = update;
+            if (update.completed)
             {
-                mState.hasBolusProgress = true;
-                mState.bolusProgress = update;
-                if (update.completed)
+                if (update.deliveredAmount > 0.0f)
                 {
-                    if (update.deliveredAmount > 0.0f)
-                    {
-                        mState.hasLastBolus = true;
-                        mState.lastBolusUnits = update.deliveredAmount;
-                        mState.lastBolusTimestamp =
-                            (update.deliveredTimestamp > 0) ? update.deliveredTimestamp : update.requestedTimestamp;
-                    }
-                    if (update.requestedAmount > 0.0f && (update.deliveredAmount + 0.005f) < update.requestedAmount)
-                    {
-                        mState.lastCanceledBolus.requestedUnits = update.requestedAmount;
-                        mState.lastCanceledBolus.deliveredUnits = update.deliveredAmount;
-                        ++mState.lastCanceledBolus.sequence;
-                    }
+                    mState.hasLastBolus = true;
+                    mState.lastBolusUnits = update.deliveredAmount;
+                    mState.lastBolusTimestamp =
+                        (update.deliveredTimestamp > 0) ? update.deliveredTimestamp : update.requestedTimestamp;
+                }
+                if (update.requestedAmount > 0.0f && (update.deliveredAmount + 0.005f) < update.requestedAmount)
+                {
+                    mState.lastCanceledBolus.requestedUnits = update.requestedAmount;
+                    mState.lastCanceledBolus.deliveredUnits = update.deliveredAmount;
+                    ++mState.lastCanceledBolus.sequence;
+                }
+                else if (update.requestedAmount > 0.0f)
+                {
+                    completedFull = true;
                 }
             }
         }
-        if (update.kind == DeliveryKind::BOLUS)
+        if (completedFull)
         {
-            k_work_submit_to_queue(&mWorkQueue, &mBolusProgressUpdateTask.work);
-            k_work_submit_to_queue(&mWorkQueue, &mStateUpdateTask.work);
+            playChime(AudioTone::HMI_SUCCESS);
         }
+        k_work_submit_to_queue(&mWorkQueue, &mStateUpdateTask.work);
     }) && ok;
 
     ok = mDispatcher.subscribe<PumpTherapySnapshot>([this](const PumpTherapySnapshot &snapshot) {
@@ -210,7 +240,6 @@ void HmiService::subscribeEvents()
             phoneActed = (phoneBolusStarted && snapshot.activeBolus.activationType != BolusActivationType::COMMANDED) ||
                          snapshot.phoneProfileChanges != mState.pump.phoneProfileChanges;
             mState.hasPumpState = true;
-            mState.hasTherapySnapshot = true;
             mState.pump = snapshot;
         }
         if (phoneActed)
@@ -248,10 +277,7 @@ void HmiService::subscribeEvents()
         k_work_submit_to_queue(&mWorkQueue, &mStateUpdateTask.work);
     }) && ok;
 
-    if (!ok)
-    {
-        LOG_ERR("HmiService failed to subscribe to all events");
-    }
+    return ok;
 }
 
 HmiService::~HmiService()
@@ -280,7 +306,6 @@ void HmiService::flushWork()
     (void)k_work_flush(&mPassKeyDisplayTask.work, &sync);
     (void)k_work_flush(&mBtBluetoothStateChangedTask.work, &sync);
     (void)k_work_flush(&mBtPairingStateTask.work, &sync);
-    (void)k_work_flush(&mBolusProgressUpdateTask.work, &sync);
     (void)k_work_flush(&mStateUpdateTask.work, &sync);
 }
 
@@ -427,12 +452,13 @@ void HmiService::playChime(AudioTone tone)
     mDispatcher.dispatch<HmiAudioRequest>({tone});
 }
 
-IHmiDevice &HmiService::getHmiDevice(IHmiCallback &hmiCallback)
+IHmiDevice &HmiService::getHmiDevice(IHmiCallback &hmiCallback, k_work_q &workQueue)
 {
 #ifdef CONFIG_IB_HMI_VIRTUAL
+    ARG_UNUSED(workQueue);
     static VirtualHmiDevice hmiDevice(hmiCallback);
 #elif defined(CONFIG_IB_HMI_INSUBOX)
-    static InsuBoxHmiDevice hmiDevice(hmiCallback, mWorkQueue);
+    static InsuBoxHmiDevice hmiDevice(hmiCallback, workQueue);
 #else
 #error "No hmi device selected, error in config"
 #endif

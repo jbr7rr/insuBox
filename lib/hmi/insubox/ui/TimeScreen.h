@@ -106,7 +106,13 @@ namespace hmi_ui
         lv_obj_t *mHourSpin{nullptr};
         lv_obj_t *mMinSpin{nullptr};
 
-        HmiState mState{};
+        struct ViewState
+        {
+            TimeZoneSetting timeZone{};
+            std::optional<PhoneTimeZone> waitingPhoneZone{};
+        };
+
+        ViewState mState{};
         TimeScreenCallbacks mCallbacks{};
         ViewMode mViewMode{ViewMode::MENU};
         TimeZoneRegion mRegion{TimeZoneRegion::EUROPE};
@@ -116,6 +122,7 @@ namespace hmi_ui
         std::optional<PhoneTimeZone> mShownPhoneZone{}; ///< The phone's zone on the screen.
         TimeZoneSetting mShownZone{};                   ///< Time zone of the date and time on the screen.
 
+        void applyState(const HmiState &state);
         void forgetWidgets();
         void show(ViewMode view);
         void goBack();

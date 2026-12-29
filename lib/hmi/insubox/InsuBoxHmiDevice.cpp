@@ -40,16 +40,38 @@ namespace
     const struct pwm_dt_spec sBacklightPwm = PWM_DT_SPEC_GET(DT_ALIAS(pwm_backlight));
 #endif
     InsuBoxHmiDevice *sWakeFilterDevice = nullptr;
-    hmi_ui::WakeKeyFilter sWakeFilter{};
 } // namespace
 
+struct InsuBoxHmiDevice::UiInstances
+{
+    hmi_ui::WakeKeyFilter wakeFilter{};
+    hmi_ui::MainScreen mainScreen{};
+    hmi_ui::BolusScreen bolusScreen{};
+    hmi_ui::HoldConfirmScreen holdConfirmScreen{};
+    hmi_ui::AlarmOverlay alarmOverlay{};
+    hmi_ui::TbrScreen tbrScreen{};
+    hmi_ui::BasalEditorScreen basalEditorScreen{};
+    hmi_ui::SafetyLimitsScreen safetyLimitsScreen{};
+    hmi_ui::StatusScreen statusScreen{};
+    hmi_ui::SettingsScreen settingsScreen{};
+    hmi_ui::PairPhoneScreen pairPhoneScreen{};
+    hmi_ui::TimeScreen timeScreen{};
+};
+
+InsuBoxHmiDevice::UiInstances &InsuBoxHmiDevice::uiInstances()
+{
+    static UiInstances instances;
+    return instances;
+}
+
 InsuBoxHmiDevice::InsuBoxHmiDevice(IHmiCallback &hmiCallback, k_work_q &workQueue)
-    : mHmiCallback(hmiCallback), mWorkQueue(workQueue), mMainScreen(createMainScreenInstance()),
-      mBolusScreen(createBolusScreenInstance()), mHoldConfirmScreen(createHoldConfirmScreenInstance()),
-      mAlarmOverlay(createAlarmOverlayInstance()), mTbrScreen(createTbrScreenInstance()),
-      mBasalEditorScreen(createBasalEditorScreenInstance()), mSafetyLimitsScreen(createSafetyLimitsScreenInstance()),
-      mStatusScreen(createStatusScreenInstance()), mSettingsScreen(createSettingsScreenInstance()),
-      mPairPhoneScreen(createPairPhoneScreenInstance()), mTimeScreen(createTimeScreenInstance())
+    : mHmiCallback(hmiCallback), mWorkQueue(workQueue), mWakeFilter(uiInstances().wakeFilter),
+      mMainScreen(uiInstances().mainScreen), mBolusScreen(uiInstances().bolusScreen),
+      mHoldConfirmScreen(uiInstances().holdConfirmScreen), mAlarmOverlay(uiInstances().alarmOverlay),
+      mTbrScreen(uiInstances().tbrScreen), mBasalEditorScreen(uiInstances().basalEditorScreen),
+      mSafetyLimitsScreen(uiInstances().safetyLimitsScreen), mStatusScreen(uiInstances().statusScreen),
+      mSettingsScreen(uiInstances().settingsScreen), mPairPhoneScreen(uiInstances().pairPhoneScreen),
+      mTimeScreen(uiInstances().timeScreen)
 {
     LOG_DBG("InsuBoxHmiDevice constructor");
 
@@ -100,7 +122,7 @@ void InsuBoxHmiDevice::init()
     // are consumed before LVGL encoder navigation or click dispatch.
     mOrigInputReadCb = lv_indev_get_read_cb(mInputDevice);
     sWakeFilterDevice = this;
-    sWakeFilter.reset();
+    mWakeFilter.reset();
     if (mOrigInputReadCb != nullptr)
     {
         lv_indev_set_read_cb(mInputDevice, [](lv_indev_t *indev, lv_indev_data_t *data) {
@@ -200,10 +222,6 @@ void InsuBoxHmiDevice::onBtPairingStateChanged(const BtPairingStateChanged &pair
         // The phone answered or gave up: the passkey prompt no longer applies.
         dropPairingRequest(pairing.conn);
     }
-    if (pairing.state == BtPairingState::SUCCEEDED)
-    {
-        mHmiCallback.playChime(AudioTone::HMI_SUCCESS);
-    }
     mPairPhoneScreen.update(pairing.state, pairing.remainingSec, pairing.hasBondedPhone);
 }
 
@@ -232,6 +250,10 @@ bool InsuBoxHmiDevice::isTherapyChoiceOutdated() const
 void InsuBoxHmiDevice::onStateUpdated(const HmiState &state)
 {
     mState = state;
+    if (mState.hasBolusProgress && !mState.bolusProgress.completed && mState.bolusProgress.requestedAmount > 0.0f)
+    {
+        lv_disp_trig_activity(nullptr);
+    }
     const bool inBolusFlow = mBolusScreen.isCreated() ||
                              (mHoldConfirmScreen.isCreated() && mPendingConfirmKind == PendingConfirmKind::BOLUS);
     if (inBolusFlow && mState.isBolusBlocked())
@@ -259,9 +281,7 @@ void InsuBoxHmiDevice::onStateUpdated(const HmiState &state)
     }
     else if (mTbrScreen.isCreated() && mTbrScreen.viewMode() == hmi_ui::TbrScreen::ViewMode::ACTIVE)
     {
-        struct timespec currentTime{};
-        (void)sys_clock_gettime(SYS_CLOCK_REALTIME, &currentTime);
-        mTbrScreen.updateState(mState, currentTime.tv_sec, mAlarmOverlay.isOpen());
+        mTbrScreen.updateState(mState, SystemClock{}.now(), mAlarmOverlay.isOpen());
     }
     else if (mStatusScreen.isCreated())
     {
@@ -277,7 +297,7 @@ void InsuBoxHmiDevice::onStateUpdated(const HmiState &state)
     }
     else if (mHoldConfirmScreen.isCreated() && mPendingConfirmKind == PendingConfirmKind::SAFETY_LIMITS)
     {
-        if (!mState.hasTherapySnapshot || !mState.pump.safetyLimits.isValid() ||
+        if (!mState.hasPumpState || !mState.pump.safetyLimits.isValid() ||
             !hmi_ui::SafetyLimitsScreen::limitsEqual(mState.pump.safetyLimits, mPendingSafetyLimitsBaseline))
         {
             mHoldConfirmScreen.cancelHold();
@@ -285,25 +305,6 @@ void InsuBoxHmiDevice::onStateUpdated(const HmiState &state)
         }
     }
     refreshNotifications();
-}
-
-void InsuBoxHmiDevice::onBolusProgressUpdate(BolusProgressUpdate &update)
-{
-    if (update.kind != DeliveryKind::BOLUS || update.requestedAmount <= 0.0f)
-    {
-        return;
-    }
-
-    if (update.completed)
-    {
-        if ((update.deliveredAmount + 0.005f) >= update.requestedAmount)
-        {
-            mHmiCallback.playChime(AudioTone::HMI_SUCCESS);
-        }
-        return;
-    }
-
-    lv_disp_trig_activity(nullptr);
 }
 
 void InsuBoxHmiDevice::clearActiveScreen()
@@ -402,6 +403,47 @@ void InsuBoxHmiDevice::showBolusScreen()
     mBolusScreen.create(lv_screen_active(), mState, callbacks);
 }
 
+void InsuBoxHmiDevice::openHoldConfirm(PendingConfirmKind kind, const hmi_ui::HoldConfirmConfig &config,
+                                       void (*onConfirmed)(InsuBoxHmiDevice *), void (*onCancel)(InsuBoxHmiDevice *))
+{
+    clearActiveScreen();
+    mPendingConfirmKind = kind;
+    mPendingConfirmAction = onConfirmed;
+    mPendingCancelAction = onCancel;
+
+    hmi_ui::HoldConfirmCallbacks callbacks{};
+    callbacks.userData = this;
+    callbacks.isEnterStillHeld = [](void *userData) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        return device != nullptr && device->mWakeFilter.isEnterHeldContinuously();
+    };
+    callbacks.onConfirmed = [](void *userData) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device == nullptr)
+        {
+            return;
+        }
+        device->mWakeFilter.swallowUntilRelease();
+        if (device->mInputDevice != nullptr)
+        {
+            lv_indev_wait_release(device->mInputDevice);
+        }
+        if (device->mPendingConfirmAction != nullptr)
+        {
+            device->mPendingConfirmAction(device);
+        }
+    };
+    callbacks.onCancel = [](void *userData) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr && device->mPendingCancelAction != nullptr)
+        {
+            device->mPendingCancelAction(device);
+        }
+    };
+
+    mHoldConfirmScreen.create(lv_screen_active(), config, callbacks);
+}
+
 void InsuBoxHmiDevice::showBolusConfirmScreen()
 {
     if (mState.isBolusBlocked())
@@ -409,9 +451,6 @@ void InsuBoxHmiDevice::showBolusConfirmScreen()
         showMainScreen();
         return;
     }
-
-    clearActiveScreen();
-    mPendingConfirmKind = PendingConfirmKind::BOLUS;
 
     char titleBuf[32];
     snprintf(titleBuf, sizeof(titleBuf), "Bolus %.2f U", static_cast<double>(mPendingBolusUnits));
@@ -421,194 +460,90 @@ void InsuBoxHmiDevice::showBolusConfirmScreen()
     config.subtitle = "Hold ENTER 1.5s to deliver";
     config.tone = hmi_ui::HoldConfirmTone::NORMAL;
 
-    hmi_ui::HoldConfirmCallbacks callbacks{};
-    callbacks.userData = this;
-    callbacks.isEnterStillHeld = [](void *) { return sWakeFilter.isEnterHeldContinuously(); };
-    callbacks.onConfirmed = [](void *userData) {
-        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
-        if (device == nullptr)
-        {
-            return;
-        }
-        sWakeFilter.swallowUntilRelease();
-        if (device->mInputDevice != nullptr)
-        {
-            lv_indev_wait_release(device->mInputDevice);
-        }
-        if (device->mState.isBolusBlocked())
-        {
-            LOG_WRN("Bolus confirmation rejected due to active lockout/critical alarm");
+    openHoldConfirm(
+        PendingConfirmKind::BOLUS, config,
+        [](InsuBoxHmiDevice *device) {
+            if (device->mState.isBolusBlocked())
+            {
+                LOG_WRN("Bolus confirmation rejected due to active lockout/critical alarm");
+                device->showMainScreen();
+                return;
+            }
+            const time_t now = SystemClock{}.now();
+            LOG_INF("Bolus confirmed: %.2f U, time: %lld", static_cast<double>(device->mPendingBolusUnits),
+                    static_cast<long long>(now));
+            device->mHmiCallback.bolusRequest(device->mPendingBolusUnits, now);
             device->showMainScreen();
-            return;
-        }
-        struct timespec currentTime{};
-        (void)sys_clock_gettime(SYS_CLOCK_REALTIME, &currentTime);
-        LOG_INF("Bolus confirmed: %.2f U, time: %lld", static_cast<double>(device->mPendingBolusUnits),
-                static_cast<long long>(currentTime.tv_sec));
-        device->mHmiCallback.bolusRequest(device->mPendingBolusUnits, currentTime.tv_sec);
-        device->showMainScreen();
-    };
-    callbacks.onCancel = [](void *userData) {
-        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
-        if (device != nullptr)
-        {
-            device->showBolusScreen();
-        }
-    };
-
-    mHoldConfirmScreen.create(lv_screen_active(), config, callbacks);
+        },
+        [](InsuBoxHmiDevice *device) { device->showBolusScreen(); });
 }
 
 void InsuBoxHmiDevice::showPrimeConfirmScreen()
 {
-    clearActiveScreen();
-    mPendingConfirmKind = PendingConfirmKind::PRIME;
-
     hmi_ui::HoldConfirmConfig config{};
     config.title = "Prime Pump";
     config.subtitle = "Disconnect infusion set!";
     config.tone = hmi_ui::HoldConfirmTone::WARNING;
 
-    hmi_ui::HoldConfirmCallbacks callbacks{};
-    callbacks.userData = this;
-    callbacks.isEnterStillHeld = [](void *) { return sWakeFilter.isEnterHeldContinuously(); };
-    callbacks.onConfirmed = [](void *userData) {
-        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
-        if (device != nullptr)
-        {
-            sWakeFilter.swallowUntilRelease();
-            if (device->mInputDevice != nullptr)
-            {
-                lv_indev_wait_release(device->mInputDevice);
-            }
+    openHoldConfirm(
+        PendingConfirmKind::PRIME, config,
+        [](InsuBoxHmiDevice *device) {
             LOG_INF("Prime pump confirmed from HMI");
             device->mHmiCallback.primeRequest();
             device->showMainScreen();
-        }
-    };
-    callbacks.onCancel = [](void *userData) {
-        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
-        if (device != nullptr)
-        {
-            device->showReservoirChangeMenu();
-        }
-    };
-
-    mHoldConfirmScreen.create(lv_screen_active(), config, callbacks);
+        },
+        [](InsuBoxHmiDevice *device) { device->showReservoirChangeMenu(); });
 }
 
 void InsuBoxHmiDevice::showStorageResetConfirmScreen()
 {
-    clearActiveScreen();
-    mPendingConfirmKind = PendingConfirmKind::STORAGE_RESET;
-
     hmi_ui::HoldConfirmConfig config{};
     config.title = "Reset Storage Fault";
     config.subtitle = "Clears fault lockout & history";
     config.tone = hmi_ui::HoldConfirmTone::DANGER;
 
-    hmi_ui::HoldConfirmCallbacks callbacks{};
-    callbacks.userData = this;
-    callbacks.isEnterStillHeld = [](void *) { return sWakeFilter.isEnterHeldContinuously(); };
-    callbacks.onConfirmed = [](void *userData) {
-        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
-        if (device != nullptr)
-        {
-            sWakeFilter.swallowUntilRelease();
-            if (device->mInputDevice != nullptr)
-            {
-                lv_indev_wait_release(device->mInputDevice);
-            }
+    openHoldConfirm(
+        PendingConfirmKind::STORAGE_RESET, config,
+        [](InsuBoxHmiDevice *device) {
             LOG_WRN("Storage fault reset confirmed from HMI");
             device->mHmiCallback.storageFaultResetRequest();
             device->showMainScreen();
-        }
-    };
-    callbacks.onCancel = [](void *userData) {
-        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
-        if (device != nullptr)
-        {
-            device->showAlarmsRecoveryMenu();
-        }
-    };
-
-    mHoldConfirmScreen.create(lv_screen_active(), config, callbacks);
+        },
+        [](InsuBoxHmiDevice *device) { device->showAlarmsRecoveryMenu(); });
 }
 
 void InsuBoxHmiDevice::showOcclusionClearConfirmScreen()
 {
-    clearActiveScreen();
-    mPendingConfirmKind = PendingConfirmKind::OCCLUSION_CLEAR;
-
     hmi_ui::HoldConfirmConfig config{};
     config.title = "Clear Occlusion";
     config.subtitle = "Disconnect & inspect set!";
     config.tone = hmi_ui::HoldConfirmTone::DANGER;
 
-    hmi_ui::HoldConfirmCallbacks callbacks{};
-    callbacks.userData = this;
-    callbacks.isEnterStillHeld = [](void *) { return sWakeFilter.isEnterHeldContinuously(); };
-    callbacks.onConfirmed = [](void *userData) {
-        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
-        if (device != nullptr)
-        {
-            sWakeFilter.swallowUntilRelease();
-            if (device->mInputDevice != nullptr)
-            {
-                lv_indev_wait_release(device->mInputDevice);
-            }
+    openHoldConfirm(
+        PendingConfirmKind::OCCLUSION_CLEAR, config,
+        [](InsuBoxHmiDevice *device) {
             LOG_WRN("Occlusion fault clear confirmed from HMI");
             device->mHmiCallback.clearOcclusionFaultRequest();
             device->showMainScreen();
-        }
-    };
-    callbacks.onCancel = [](void *userData) {
-        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
-        if (device != nullptr)
-        {
-            device->showAlarmsRecoveryMenu();
-        }
-    };
-
-    mHoldConfirmScreen.create(lv_screen_active(), config, callbacks);
+        },
+        [](InsuBoxHmiDevice *device) { device->showAlarmsRecoveryMenu(); });
 }
 
 void InsuBoxHmiDevice::showHardwareClearConfirmScreen()
 {
-    clearActiveScreen();
-    mPendingConfirmKind = PendingConfirmKind::HARDWARE_CLEAR;
-
     hmi_ui::HoldConfirmConfig config{};
     config.title = "Clear Hardware Fault";
     config.subtitle = "Inspect plunger & drive!";
     config.tone = hmi_ui::HoldConfirmTone::DANGER;
 
-    hmi_ui::HoldConfirmCallbacks callbacks{};
-    callbacks.userData = this;
-    callbacks.isEnterStillHeld = [](void *) { return sWakeFilter.isEnterHeldContinuously(); };
-    callbacks.onConfirmed = [](void *userData) {
-        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
-        if (device != nullptr)
-        {
-            sWakeFilter.swallowUntilRelease();
-            if (device->mInputDevice != nullptr)
-            {
-                lv_indev_wait_release(device->mInputDevice);
-            }
+    openHoldConfirm(
+        PendingConfirmKind::HARDWARE_CLEAR, config,
+        [](InsuBoxHmiDevice *device) {
             LOG_WRN("Hardware fault clear confirmed from HMI");
             device->mHmiCallback.clearHardwareFaultRequest();
             device->showMainScreen();
-        }
-    };
-    callbacks.onCancel = [](void *userData) {
-        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
-        if (device != nullptr)
-        {
-            device->showAlarmsRecoveryMenu();
-        }
-    };
-
-    mHoldConfirmScreen.create(lv_screen_active(), config, callbacks);
+        },
+        [](InsuBoxHmiDevice *device) { device->showAlarmsRecoveryMenu(); });
 }
 
 lv_obj_t *InsuBoxHmiDevice::createMenuPage(const char *title, lv_event_cb_t backCb)
@@ -828,8 +763,6 @@ lv_obj_t *InsuBoxHmiDevice::addTherapyStateItem(lv_obj_t *list)
 
 void InsuBoxHmiDevice::showTherapyConfirmScreen(bool stop)
 {
-    clearActiveScreen();
-    mPendingConfirmKind = PendingConfirmKind::THERAPY;
     mPendingTherapyStop = stop;
 
     hmi_ui::HoldConfirmConfig config{};
@@ -837,48 +770,26 @@ void InsuBoxHmiDevice::showTherapyConfirmScreen(bool stop)
     config.subtitle = stop ? "No insulin until you resume" : "Insulin starts again";
     config.tone = stop ? hmi_ui::HoldConfirmTone::DANGER : hmi_ui::HoldConfirmTone::NORMAL;
 
-    hmi_ui::HoldConfirmCallbacks callbacks{};
-    callbacks.userData = this;
-    callbacks.isEnterStillHeld = [](void *) { return sWakeFilter.isEnterHeldContinuously(); };
-    callbacks.onConfirmed = [](void *userData) {
-        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
-        if (device == nullptr)
-        {
-            return;
-        }
-        sWakeFilter.swallowUntilRelease();
-        if (device->mInputDevice != nullptr)
-        {
-            lv_indev_wait_release(device->mInputDevice);
-        }
-        LOG_INF("Therapy %s confirmed from HMI", device->mPendingTherapyStop ? "stop" : "resume");
-        if (device->mPendingTherapyStop)
-        {
-            device->mHmiCallback.stopTherapyRequest();
-        }
-        else
-        {
-            device->mHmiCallback.resumeTherapyRequest();
-        }
-        device->showMainScreen();
-    };
-    callbacks.onCancel = [](void *userData) {
-        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
-        if (device != nullptr)
-        {
-            device->showTherapyMenu();
-        }
-    };
-
-    mHoldConfirmScreen.create(lv_screen_active(), config, callbacks);
+    openHoldConfirm(
+        PendingConfirmKind::THERAPY, config,
+        [](InsuBoxHmiDevice *device) {
+            LOG_INF("Therapy %s confirmed from HMI", device->mPendingTherapyStop ? "stop" : "resume");
+            if (device->mPendingTherapyStop)
+            {
+                device->mHmiCallback.stopTherapyRequest();
+            }
+            else
+            {
+                device->mHmiCallback.resumeTherapyRequest();
+            }
+            device->showMainScreen();
+        },
+        [](InsuBoxHmiDevice *device) { device->showTherapyMenu(); });
 }
 
 void InsuBoxHmiDevice::showTbrScreen()
 {
     clearActiveScreen();
-
-    struct timespec currentTime{};
-    (void)sys_clock_gettime(SYS_CLOCK_REALTIME, &currentTime);
 
     hmi_ui::TbrScreenCallbacks callbacks{};
     callbacks.userData = this;
@@ -888,11 +799,9 @@ void InsuBoxHmiDevice::showTbrScreen()
         {
             return;
         }
-        struct timespec now{};
-        (void)sys_clock_gettime(SYS_CLOCK_REALTIME, &now);
         LOG_INF("Temp basal confirmed: %.2f U/h for %u min", static_cast<double>(rateUph),
                 static_cast<unsigned>(durationMinutes));
-        device->mHmiCallback.tempBasalRequest(rateUph, durationMinutes, now.tv_sec);
+        device->mHmiCallback.tempBasalRequest(rateUph, durationMinutes, SystemClock{}.now());
         device->showMainScreen();
     };
     callbacks.onCancelTbr = [](void *userData) {
@@ -912,7 +821,7 @@ void InsuBoxHmiDevice::showTbrScreen()
         }
     };
 
-    mTbrScreen.create(lv_screen_active(), mState, currentTime.tv_sec, callbacks);
+    mTbrScreen.create(lv_screen_active(), mState, SystemClock{}.now(), callbacks);
 }
 
 void InsuBoxHmiDevice::showBasalEditorScreen()
@@ -976,13 +885,11 @@ void InsuBoxHmiDevice::showSafetyLimitsScreen()
 
 void InsuBoxHmiDevice::showSafetyLimitsHoldConfirmScreen(const SafetyLimits &limits)
 {
-    if (!mState.hasTherapySnapshot || !mState.pump.safetyLimits.isValid())
+    if (!mState.hasPumpState || !mState.pump.safetyLimits.isValid())
     {
         showSafetyLimitsScreen();
         return;
     }
-    clearActiveScreen();
-    mPendingConfirmKind = PendingConfirmKind::SAFETY_LIMITS;
     mPendingSafetyLimits = limits;
     mPendingSafetyLimitsBaseline = mState.pump.safetyLimits;
 
@@ -998,36 +905,15 @@ void InsuBoxHmiDevice::showSafetyLimitsHoldConfirmScreen(const SafetyLimits &lim
     config.tone = hmi_ui::HoldConfirmTone::WARNING;
     config.holdDurationMs = hmi_ui::HoldConfirmScreen::DEFAULT_HOLD_DURATION_MS;
 
-    hmi_ui::HoldConfirmCallbacks callbacks{};
-    callbacks.userData = this;
-    callbacks.isEnterStillHeld = [](void *userData) -> bool {
-        (void)userData;
-        return sWakeFilter.isEnterHeldContinuously();
-    };
-    callbacks.onConfirmed = [](void *userData) {
-        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
-        if (device != nullptr)
-        {
-            sWakeFilter.swallowUntilRelease();
-            if (device->mInputDevice != nullptr)
-            {
-                lv_indev_wait_release(device->mInputDevice);
-            }
+    openHoldConfirm(
+        PendingConfirmKind::SAFETY_LIMITS, config,
+        [](InsuBoxHmiDevice *device) {
             LOG_WRN("Raised safety limits confirmed from HMI (profile=%u)",
                     static_cast<unsigned>(device->mPendingSafetyLimits.patientType));
             device->mHmiCallback.safetyLimitsUpdateRequest(device->mPendingSafetyLimits);
             device->showMainScreen();
-        }
-    };
-    callbacks.onCancel = [](void *userData) {
-        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
-        if (device != nullptr)
-        {
-            device->showSafetyLimitsScreen();
-        }
-    };
-
-    mHoldConfirmScreen.create(lv_screen_active(), config, callbacks);
+        },
+        [](InsuBoxHmiDevice *device) { device->showSafetyLimitsScreen(); });
 }
 
 void InsuBoxHmiDevice::showStatusScreen()
@@ -1224,10 +1110,44 @@ void InsuBoxHmiDevice::showAlarmsRecoveryMenu()
     }
 
     lv_obj_t *firstItem = nullptr;
+    addRecoveryMenuItems(list, firstItem);
+    addActiveAlarmMenuItems(list, firstItem);
 
-    if (mState.hasPumpState && !mState.pump.timeZone.isValid())
+    if (firstItem == nullptr)
     {
-        firstItem = addMenuItem(
+        firstItem = addMenuItem(list, "No active alarms", [](lv_event_t *e) {
+            auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
+            if (device != nullptr)
+            {
+                device->showMenu();
+            }
+        });
+    }
+
+    if (firstItem != nullptr)
+    {
+        lv_group_focus_obj(firstItem);
+        hmi_ui::updateListCounterForRow(firstItem);
+    }
+}
+
+void InsuBoxHmiDevice::addRecoveryMenuItems(lv_obj_t *list, lv_obj_t *&firstItem)
+{
+    if (!mState.hasPumpState)
+    {
+        return;
+    }
+
+    auto track = [&firstItem](lv_obj_t *item) {
+        if (firstItem == nullptr)
+        {
+            firstItem = item;
+        }
+    };
+
+    if (!mState.pump.timeZone.isValid())
+    {
+        track(addMenuItem(
             list, "Set Time Zone",
             [](lv_event_t *e) {
                 auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
@@ -1236,28 +1156,24 @@ void InsuBoxHmiDevice::showAlarmsRecoveryMenu()
                     device->showTimeZoneScreen();
                 }
             },
-            true);
+            true));
     }
 
-    if (mState.hasPumpState && mState.pump.clockJumpLatched)
+    if (mState.pump.clockJumpLatched)
     {
-        lv_obj_t *item = addMenuItem(list, "Acknowledge Clock Jump", [](lv_event_t *e) {
+        track(addMenuItem(list, "Acknowledge Clock Jump", [](lv_event_t *e) {
             auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
             if (device != nullptr)
             {
                 device->mHmiCallback.clockJumpAcknowledgeRequest();
                 device->showMainScreen();
             }
-        });
-        if (firstItem == nullptr)
-        {
-            firstItem = item;
-        }
+        }));
     }
 
-    if (mState.hasPumpState && (mState.pump.faultLockoutMask & FaultLockoutFlags::OCCLUSION) != 0U)
+    if ((mState.pump.faultLockoutMask & FaultLockoutFlags::OCCLUSION) != 0U)
     {
-        lv_obj_t *item = addMenuItem(
+        track(addMenuItem(
             list, "Clear Occlusion Fault",
             [](lv_event_t *e) {
                 auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
@@ -1266,16 +1182,12 @@ void InsuBoxHmiDevice::showAlarmsRecoveryMenu()
                     device->showOcclusionClearConfirmScreen();
                 }
             },
-            true);
-        if (firstItem == nullptr)
-        {
-            firstItem = item;
-        }
+            true));
     }
 
-    if (mState.hasPumpState && (mState.pump.faultLockoutMask & FaultLockoutFlags::HARDWARE) != 0U)
+    if ((mState.pump.faultLockoutMask & FaultLockoutFlags::HARDWARE) != 0U)
     {
-        lv_obj_t *item = addMenuItem(
+        track(addMenuItem(
             list, "Clear Hardware Fault",
             [](lv_event_t *e) {
                 auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
@@ -1284,19 +1196,15 @@ void InsuBoxHmiDevice::showAlarmsRecoveryMenu()
                     device->showHardwareClearConfirmScreen();
                 }
             },
-            true);
-        if (firstItem == nullptr)
-        {
-            firstItem = item;
-        }
+            true));
     }
 
     const bool storageFaultLatched =
-        mState.hasPumpState && ((mState.pump.faultLockoutMask & FaultLockoutFlags::STORAGE) != 0U ||
-                                (mState.pump.faultLockout && mState.pump.faultLockoutMask == FaultLockoutFlags::NONE));
+        (mState.pump.faultLockoutMask & FaultLockoutFlags::STORAGE) != 0U ||
+        (mState.pump.faultLockout && mState.pump.faultLockoutMask == FaultLockoutFlags::NONE);
     if (storageFaultLatched)
     {
-        lv_obj_t *item = addMenuItem(
+        track(addMenuItem(
             list, "Reset Storage Fault",
             [](lv_event_t *e) {
                 auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
@@ -1305,13 +1213,12 @@ void InsuBoxHmiDevice::showAlarmsRecoveryMenu()
                     device->showStorageResetConfirmScreen();
                 }
             },
-            true);
-        if (firstItem == nullptr)
-        {
-            firstItem = item;
-        }
+            true));
     }
+}
 
+void InsuBoxHmiDevice::addActiveAlarmMenuItems(lv_obj_t *list, lv_obj_t *&firstItem)
+{
     for (uint8_t i = 0U; i < mState.pump.annunciations.activeAnnunciationCount; ++i)
     {
         mMenuAlarmTypes[i] = mState.pump.annunciations.activeAnnunciations[i];
@@ -1330,9 +1237,7 @@ void InsuBoxHmiDevice::showAlarmsRecoveryMenu()
             const auto idx = reinterpret_cast<uintptr_t>(lv_obj_get_user_data(btn));
             if (idx < ActiveAnnunciations::MAX_ACTIVE_ANNUNCIATIONS)
             {
-                const AnnunciationType alarmType = device->mMenuAlarmTypes[idx];
-                (void)device->mState.pump.annunciations.acknowledgeAnnunciation(alarmType);
-                device->mHmiCallback.acknowledgeAlarm(alarmType);
+                device->mHmiCallback.acknowledgeAlarm(device->mMenuAlarmTypes[idx]);
             }
             device->showAlarmsRecoveryMenu();
         });
@@ -1344,23 +1249,6 @@ void InsuBoxHmiDevice::showAlarmsRecoveryMenu()
                 firstItem = item;
             }
         }
-    }
-
-    if (firstItem == nullptr)
-    {
-        firstItem = addMenuItem(list, "No active alarms", [](lv_event_t *e) {
-            auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
-            if (device != nullptr)
-            {
-                device->showMenu();
-            }
-        });
-    }
-
-    if (firstItem != nullptr)
-    {
-        lv_group_focus_obj(firstItem);
-        hmi_ui::updateListCounterForRow(firstItem);
     }
 }
 
@@ -1553,9 +1441,9 @@ void InsuBoxHmiDevice::showPhoneNotice(const char *title, const char *detail)
 void InsuBoxHmiDevice::prepareModalTakeover()
 {
     mHoldConfirmScreen.cancelHold();
-    if (sWakeFilter.isAnyKeyHeld())
+    if (mWakeFilter.isAnyKeyHeld())
     {
-        sWakeFilter.swallowUntilRelease();
+        mWakeFilter.swallowUntilRelease();
     }
 }
 
@@ -1716,14 +1604,14 @@ void InsuBoxHmiDevice::handleInputRead(lv_indev_t *indev, lv_indev_data_t *data)
     }
     mOrigInputReadCb(indev, data);
     bool shouldWake = false;
-    const bool swallowed = sWakeFilter.filter(*data, mDisplayOn, shouldWake);
+    const bool swallowed = mWakeFilter.filter(*data, mDisplayOn, shouldWake);
     if (shouldWake)
     {
         setDisplayPower(true);
     }
     if (!swallowed && mDisplayOn)
     {
-        if (mHoldConfirmScreen.isHolding() && !sWakeFilter.isEnterHeldContinuously())
+        if (mHoldConfirmScreen.isHolding() && !mWakeFilter.isEnterHeldContinuously())
         {
             mHoldConfirmScreen.cancelHold();
         }
@@ -1776,10 +1664,7 @@ void InsuBoxHmiDevice::setDisplayPower(bool on)
 
 void InsuBoxHmiDevice::displayUpdateTask()
 {
-    const uint32_t displayTimeoutMs =
-        static_cast<uint32_t>((mState.displayTimeoutSec >= 15U) ? mState.displayTimeoutSec
-                                                                : CONFIG_IB_HMI_DISPLAY_TIMEOUT_SEC) *
-        1000U;
+    const uint32_t displayTimeoutMs = static_cast<uint32_t>(mState.displayTimeoutSec) * 1000U;
     if (lv_disp_get_inactive_time(nullptr) >= displayTimeoutMs && mDisplayOn)
     {
         setDisplayPower(false);
@@ -1791,72 +1676,6 @@ void InsuBoxHmiDevice::displayUpdateTask()
 
     uint32_t sleepMs = lv_timer_handler();
     k_work_schedule_for_queue(&mWorkQueue, &mDisplayUpdateTask.work, K_MSEC(sleepMs));
-}
-
-hmi_ui::MainScreen &InsuBoxHmiDevice::createMainScreenInstance()
-{
-    static hmi_ui::MainScreen mainScreen;
-    return mainScreen;
-}
-
-hmi_ui::BolusScreen &InsuBoxHmiDevice::createBolusScreenInstance()
-{
-    static hmi_ui::BolusScreen bolusScreen;
-    return bolusScreen;
-}
-
-hmi_ui::HoldConfirmScreen &InsuBoxHmiDevice::createHoldConfirmScreenInstance()
-{
-    static hmi_ui::HoldConfirmScreen holdConfirmScreen;
-    return holdConfirmScreen;
-}
-
-hmi_ui::AlarmOverlay &InsuBoxHmiDevice::createAlarmOverlayInstance()
-{
-    static hmi_ui::AlarmOverlay alarmOverlay;
-    return alarmOverlay;
-}
-
-hmi_ui::TbrScreen &InsuBoxHmiDevice::createTbrScreenInstance()
-{
-    static hmi_ui::TbrScreen tbrScreen;
-    return tbrScreen;
-}
-
-hmi_ui::BasalEditorScreen &InsuBoxHmiDevice::createBasalEditorScreenInstance()
-{
-    static hmi_ui::BasalEditorScreen basalEditorScreen;
-    return basalEditorScreen;
-}
-
-hmi_ui::PairPhoneScreen &InsuBoxHmiDevice::createPairPhoneScreenInstance()
-{
-    static hmi_ui::PairPhoneScreen pairPhoneScreen;
-    return pairPhoneScreen;
-}
-
-hmi_ui::SafetyLimitsScreen &InsuBoxHmiDevice::createSafetyLimitsScreenInstance()
-{
-    static hmi_ui::SafetyLimitsScreen safetyLimitsScreen;
-    return safetyLimitsScreen;
-}
-
-hmi_ui::StatusScreen &InsuBoxHmiDevice::createStatusScreenInstance()
-{
-    static hmi_ui::StatusScreen statusScreen;
-    return statusScreen;
-}
-
-hmi_ui::TimeScreen &InsuBoxHmiDevice::createTimeScreenInstance()
-{
-    static hmi_ui::TimeScreen timeScreen;
-    return timeScreen;
-}
-
-hmi_ui::SettingsScreen &InsuBoxHmiDevice::createSettingsScreenInstance()
-{
-    static hmi_ui::SettingsScreen settingsScreen;
-    return settingsScreen;
 }
 
 /**** Display Splash Screen Initialization ****/

@@ -3,7 +3,7 @@ config IB_HMI
     select IB_UTILS
     select IB_SFLOAT
     help
-        This option enables support for the InsuBox control module.
+        This option enables support for the InsuBox HMI module.
 
 if IB_HMI
 

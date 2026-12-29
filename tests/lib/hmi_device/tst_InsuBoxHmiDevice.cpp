@@ -116,7 +116,6 @@ namespace
             sCallback.clockJumpAcks = 0;
             sCallback.alarmAcks = 0;
             mState.hasPumpState = true;
-            mState.hasTherapySnapshot = true;
             mState.pump.timeZone.source = TimeZoneSource::OTHER;
             mState.pump.phoneZoneChanges = sZoneChanges;
             mState.pump.phoneProfileChanges = sProfileChanges;

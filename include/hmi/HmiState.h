@@ -70,7 +70,6 @@ struct HmiState
 {
     bool hasPumpState{false};
     PumpTherapySnapshot pump{};
-    bool hasTherapySnapshot{false};
 
     bool hasBatteryState{false};
     BatteryStatus battery{};
