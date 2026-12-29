@@ -47,7 +47,8 @@ enum class RequestKind : uint8_t
     TEMP_BASAL,
     CANCEL_TEMP_BASAL,
     STOP_THERAPY,
-    RESUME_THERAPY
+    RESUME_THERAPY,
+    BASAL_PROFILE
 };
 
 /// Every request that has a `RequestId` gets exactly one answer.
@@ -65,6 +66,7 @@ struct BolusRequest
     float amount;
     time_t timestamp;
     RequestId request{};
+    BolusActivationType activationType{BolusActivationType::UNDETERMINED};
 };
 
 /// Stop one bolus. Has no effect on any other delivery, also if this bolus has just finished.
@@ -108,12 +110,21 @@ struct BolusProgressUpdate
     uint16_t bolusId{0U}; ///< 0 for a basal dose.
 };
 
+/// What to do with a temp basal that is already running.
+enum class TempBasalStart : uint8_t
+{
+    ANY = 0U,   ///< Replace it if there is one.
+    NEW_ONLY,   ///< Refuse if one is running.
+    CHANGE_ONLY ///< Refuse if none is running.
+};
+
 struct TempBasalRequest
 {
     float rateUph{0.0f};
     uint16_t durationMinutes{0U};
     time_t timestamp{0};
     RequestId request{};
+    TempBasalStart start{TempBasalStart::ANY};
 };
 
 struct CancelTempBasal
@@ -175,6 +186,12 @@ struct AlarmAcknowledge
     AnnunciationType annunciation{AnnunciationType::SYSTEM_ISSUE};
 };
 
+/// Silence an alarm for a short time. Unlike `AlarmAcknowledge`, it stays open on the pump screen.
+struct AlarmSnooze
+{
+    AnnunciationType annunciation{AnnunciationType::SYSTEM_ISSUE};
+};
+
 struct ClearOcclusionFault
 {
 };
@@ -195,6 +212,7 @@ struct StorageFaultReset
 struct BasalProfileUpdate
 {
     BasalProfile profile{};
+    RequestId request{};
 };
 
 struct SafetyLimitsUpdate
@@ -217,6 +235,14 @@ struct RequestPumpState
 {
 };
 
+/// The bolus that is running.
+struct ActiveBolus
+{
+    float units{0.0f}; ///< Requested amount.
+    RequestSource source{RequestSource::OTHER};
+    BolusActivationType activationType{BolusActivationType::UNDETERMINED};
+};
+
 struct PumpTherapySnapshot
 {
     PumpActiveMode activeMode{PumpActiveMode::IDLE};
@@ -232,6 +258,8 @@ struct PumpTherapySnapshot
     bool therapyStopped{false};     ///< The user stopped the therapy.
     bool therapyStopUnsaved{false}; ///< The stop is not in storage yet, a restart would lose it.
     uint16_t activeBolusId{0U};     ///< 0 while no bolus is running.
+    uint16_t lastBolusId{0U};       ///< Last bolus that started since boot, also when it is finished.
+    ActiveBolus activeBolus{};      ///< Only valid while `activeBolusId` is not 0.
     uint8_t faultLockoutMask{FaultLockoutFlags::NONE};
     float scheduledBasalRateUph{0.0f};
     float effectiveBasalRateUph{0.0f};
@@ -242,6 +270,7 @@ struct PumpTherapySnapshot
     TimeZoneSetting timeZone{};
     std::optional<PhoneTimeZone> waitingPhoneZone{}; ///< Set while the user has to accept or refuse it.
     uint32_t phoneZoneChanges{0U};                   ///< Counts changes by the phone since boot, for a notice.
+    uint32_t phoneProfileChanges{0U};                ///< Counts basal profiles from the phone since boot.
     InsulinTotals today{};                           ///< Since local midnight.
     InsulinTotals delivered{};                       ///< Lifetime counters.
     bool todayValid{false};                          ///< False if insulin given today can be missing from `today`.

@@ -12,6 +12,7 @@ namespace
     constexpr uint8_t RESERVOIR_ATTACHED = BIT(0);
     constexpr uint8_t ANNUNCIATION_PRESENT = BIT(0);
     constexpr uint8_t TBR_PRESENT = BIT(0);
+    constexpr uint8_t BOLUS_ACTIVATION_TYPE_PRESENT = BIT(2);
     constexpr uint8_t BASAL_PROFILE_NUMBER = 1U; // The pump has one basal profile.
     constexpr float INSULIN_CONCENTRATION = 100.0f;
     constexpr size_t OP_CODE_LENGTH = sizeof(uint16_t);
@@ -65,6 +66,14 @@ namespace
         packet.add16(requestOpCode);
         packet.add8(static_cast<uint8_t>(result));
         return packet;
+    }
+
+    bool dependsOnBolus(StatusReaderOpCode opCode)
+    {
+        return opCode == StatusReaderOpCode::GET_ACTIVE_BOLUS_IDS ||
+               opCode == StatusReaderOpCode::GET_ACTIVE_BOLUS_DELIVERY ||
+               opCode == StatusReaderOpCode::GET_TOTAL_DAILY_INSULIN ||
+               opCode == StatusReaderOpCode::GET_DELIVERED_INSULIN;
     }
 } // namespace
 
@@ -162,7 +171,33 @@ uint8_t IdsReadModel::onTherapySnapshot(const PumpTherapySnapshot &snapshot)
         mAnnunciations.hasPumpState = true;
         mAnnunciations.pump = snapshot;
         mAnnunciations.reconcilePumpState();
+        if (mPhoneBolus.bolusId != 0U && snapshot.lastBolusId == mPhoneBolus.bolusId)
+        {
+            mPhoneBolus = {}; // The active bolus or the totals include it now
+        }
     });
+}
+
+void IdsReadModel::expectBolus(uint16_t requestNumber)
+{
+    mPhoneBolus = PhoneBolus{requestNumber, 0U, true};
+}
+
+void IdsReadModel::onBolusAnswer(const RequestAnswer &answer)
+{
+    if (!mPhoneBolus.isUnaccounted || answer.kind != RequestKind::BOLUS ||
+        answer.request.source != RequestSource::PHONE || answer.request.number != mPhoneBolus.requestNumber)
+    {
+        return;
+    }
+    if (answer.accepted)
+    {
+        mPhoneBolus.bolusId = answer.bolusId;
+    }
+    else
+    {
+        mPhoneBolus = {};
+    }
 }
 
 uint8_t IdsReadModel::onAnnunciation(AnnunciationType type, bool cancel)
@@ -173,6 +208,88 @@ uint8_t IdsReadModel::onAnnunciation(AnnunciationType type, bool cancel)
 uint8_t IdsReadModel::onAcknowledge(AnnunciationType type)
 {
     return apply([this, type]() { (void)mAnnunciations.acknowledgeAnnunciation(type); });
+}
+
+uint8_t IdsReadModel::onSnooze(AnnunciationType type, int64_t uptimeSec)
+{
+    return apply([this, type, uptimeSec]() {
+        for (uint8_t i = 0U; i < mAnnunciations.activeAnnunciationCount; ++i)
+        {
+            if (mAnnunciations.activeAnnunciations[i] != type || mAnnunciations.annunciationAcknowledged[i])
+            {
+                continue;
+            }
+            const uint16_t sequence = mAnnunciations.annunciationSequence[i];
+            Snooze *entry = &mSnoozes[0];
+            for (Snooze &snooze : mSnoozes)
+            {
+                if (snooze.untilSec != 0 && snooze.sequence == sequence)
+                {
+                    return; // The pump does not extend it either
+                }
+                // A free entry, or else the oldest: that alarm is gone already
+                entry = (snooze.untilSec < entry->untilSec) ? &snooze : entry;
+            }
+            *entry = Snooze{sequence, uptimeSec + annunciation_policy::SNOOZE_SEC};
+            return;
+        }
+    });
+}
+
+uint8_t IdsReadModel::endSnoozes(int64_t uptimeSec)
+{
+    return apply([this, uptimeSec]() {
+        for (Snooze &snooze : mSnoozes)
+        {
+            if (uptimeSec >= snooze.untilSec)
+            {
+                snooze = {};
+            }
+        }
+    });
+}
+
+std::optional<int64_t> IdsReadModel::nextSnoozeEnd() const
+{
+    std::optional<int64_t> next{};
+    for (const Snooze &snooze : mSnoozes)
+    {
+        if (snooze.untilSec != 0 && (!next.has_value() || snooze.untilSec < *next))
+        {
+            next = snooze.untilSec;
+        }
+    }
+    return next;
+}
+
+bool IdsReadModel::isSnoozed(uint8_t index) const
+{
+    const uint16_t sequence = mAnnunciations.annunciationSequence[index];
+    return std::any_of(mSnoozes.begin(), mSnoozes.end(), [sequence](const Snooze &snooze) {
+        return snooze.untilSec != 0 && snooze.sequence == sequence;
+    });
+}
+
+std::optional<AnnunciationType> IdsReadModel::findAnnunciation(uint16_t instanceId) const
+{
+    for (uint8_t i = 0U; i < mAnnunciations.activeAnnunciationCount; ++i)
+    {
+        const auto id = static_cast<uint16_t>(mFirstAnnunciationId + mAnnunciations.annunciationSequence[i]);
+        if (id == instanceId && !mAnnunciations.annunciationAcknowledged[i])
+        {
+            return mAnnunciations.activeAnnunciations[i];
+        }
+    }
+    return std::nullopt;
+}
+
+void IdsReadModel::onBolusProgress(const BolusProgressUpdate &update)
+{
+    if (update.bolusId != 0U)
+    {
+        mProgressBolusId = update.bolusId;
+        mBolusDeliveredUnits = update.deliveredAmount;
+    }
 }
 
 void IdsReadModel::setFirstAnnunciationId(uint16_t firstId)
@@ -217,7 +334,13 @@ IdsPacket IdsReadModel::statusChanged() const
 IdsPacket IdsReadModel::annunciation() const
 {
     IdsPacket packet{};
-    const auto index = mAnnunciations.highestUnacknowledgedIndex();
+    ActiveAnnunciations pending = mAnnunciations;
+    for (uint8_t i = 0U; i < pending.activeAnnunciationCount; ++i)
+    {
+        pending.annunciationAcknowledged[i] = pending.annunciationAcknowledged[i] || isSnoozed(i);
+    }
+    const auto firstPending = pending.highestUnacknowledgedIndex();
+    const auto index = firstPending.has_value() ? firstPending : mAnnunciations.highestUnacknowledgedIndex();
     if (!index.has_value())
     {
         packet.add8(0U);
@@ -226,14 +349,17 @@ IdsPacket IdsReadModel::annunciation() const
     packet.add8(ANNUNCIATION_PRESENT);
     packet.add16(static_cast<uint16_t>(mFirstAnnunciationId + mAnnunciations.annunciationSequence[*index]));
     packet.add16(static_cast<uint16_t>(mAnnunciations.activeAnnunciations[*index]));
-    packet.add8(static_cast<uint8_t>(AnnunciationStatus::PENDING));
+    packet.add8(
+        static_cast<uint8_t>(firstPending.has_value() ? AnnunciationStatus::PENDING : AnnunciationStatus::SNOOZED));
     return packet;
 }
 
 IdsPacket IdsReadModel::features()
 {
-    constexpr uint32_t FLAGS =
-        static_cast<uint32_t>(IddFeatureFlags::BASAL_RATE) | static_cast<uint32_t>(IddFeatureFlags::TBR_ABSOLUTE);
+    constexpr uint32_t FLAGS = static_cast<uint32_t>(IddFeatureFlags::BASAL_RATE) |
+                               static_cast<uint32_t>(IddFeatureFlags::TBR_ABSOLUTE) |
+                               static_cast<uint32_t>(IddFeatureFlags::FAST_BOLUS) |
+                               static_cast<uint32_t>(IddFeatureFlags::BOLUS_ACTIVATION_TYPE);
     IdsPacket packet{};
     packet.add16(0xFFFF); // No E2E-Protection: fixed CRC and counter (IDS 3.5.1.1).
     packet.add8(0U);
@@ -251,6 +377,11 @@ IdsPacket IdsReadModel::handleStatusReader(const uint8_t *request, size_t length
     }
     const uint16_t opCode = sys_get_le16(request);
     const size_t operandLength = length - OP_CODE_LENGTH;
+    if (mPhoneBolus.isUnaccounted && dependsOnBolus(static_cast<StatusReaderOpCode>(opCode)))
+    {
+        // The phone would conclude that the bolus was not given, and send it again
+        return responseCode(opCode, StatusReaderResponse::PROCEDURE_NOT_COMPLETED);
+    }
     switch (static_cast<StatusReaderOpCode>(opCode))
     {
     case StatusReaderOpCode::RESET_STATUS: {
@@ -264,6 +395,13 @@ IdsPacket IdsReadModel::handleStatusReader(const uint8_t *request, size_t length
     }
     case StatusReaderOpCode::GET_ACTIVE_BOLUS_IDS:
         return (operandLength == 0U) ? activeBolusIds() : responseCode(opCode, StatusReaderResponse::INVALID_OPERAND);
+    case StatusReaderOpCode::GET_ACTIVE_BOLUS_DELIVERY:
+        if (operandLength != sizeof(uint16_t) + sizeof(uint8_t))
+        {
+            return responseCode(opCode, StatusReaderResponse::INVALID_OPERAND);
+        }
+        return activeBolusDelivery(sys_get_le16(&request[OP_CODE_LENGTH]),
+                                   static_cast<BolusValueSelection>(request[OP_CODE_LENGTH + sizeof(uint16_t)]));
     case StatusReaderOpCode::GET_ACTIVE_BASAL_RATE:
         return (operandLength == 0U) ? activeBasalRate(now)
                                      : responseCode(opCode, StatusReaderResponse::INVALID_OPERAND);
@@ -292,6 +430,43 @@ IdsPacket IdsReadModel::activeBolusIds() const
     {
         packet.add16(bolusId);
     }
+    return packet;
+}
+
+IdsPacket IdsReadModel::activeBolusDelivery(uint16_t bolusId, BolusValueSelection selection) const
+{
+    constexpr auto OP_CODE = static_cast<uint16_t>(StatusReaderOpCode::GET_ACTIVE_BOLUS_DELIVERY);
+    const PumpTherapySnapshot &pump = mAnnunciations.pump;
+    const float delivered = (mProgressBolusId == bolusId) ? mBolusDeliveredUnits : 0.0f;
+    float units = 0.0f;
+    switch (selection)
+    {
+    case BolusValueSelection::PROGRAMMED:
+        units = pump.activeBolus.units;
+        break;
+    case BolusValueSelection::REMAINING:
+        units = std::max(0.0f, pump.activeBolus.units - delivered);
+        break;
+    case BolusValueSelection::DELIVERED:
+        units = delivered;
+        break;
+    default:
+        return responseCode(OP_CODE, StatusReaderResponse::INVALID_OPERAND);
+    }
+    if (bolusId == 0U || bolusId != pump.activeBolusId)
+    {
+        return responseCode(OP_CODE, StatusReaderResponse::PROCEDURE_NOT_APPLICABLE);
+    }
+
+    IdsPacket packet{};
+    packet.add16(static_cast<uint16_t>(StatusReaderOpCode::GET_ACTIVE_BOLUS_DELIVERY_RESPONSE));
+    packet.add8(BOLUS_ACTIVATION_TYPE_PRESENT);
+    packet.add16(bolusId);
+    packet.add8(static_cast<uint8_t>(BolusType::FAST));
+    packet.add16(SFloat(units).value());
+    packet.add16(0U); // Extended amount
+    packet.add16(0U); // Duration
+    packet.add8(static_cast<uint8_t>(pump.activeBolus.activationType));
     return packet;
 }
 

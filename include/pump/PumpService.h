@@ -144,6 +144,7 @@ private:
     static constexpr int32_t BASAL_TICK_INTERVAL_SEC = 60;
     static constexpr int32_t AUDIO_TICK_INTERVAL_SEC = 1;
     static constexpr int64_t STOP_REMINDER_INTERVAL_SEC = 15 * 60;
+    static constexpr int64_t MAX_REQUEST_WAIT_SEC = 10; ///< The phone gives up after 30 s and may ask again.
     enum class CommandType : uint8_t
     {
         BOLUS_REQUEST = 0U,
@@ -158,6 +159,7 @@ private:
         STORAGE_FAULT_RESET,
         STATE_SNAPSHOT_REQUEST,
         ALARM_ACK,
+        ALARM_SNOOZE,
         HMI_AUDIO_REQUEST,
         CLEAR_OCCLUSION_FAULT,
         CLEAR_HARDWARE_FAULT,
@@ -172,6 +174,7 @@ private:
     {
         CommandType type{CommandType::BOLUS_REQUEST};
         uint32_t stopGeneration{0U};
+        int64_t receivedUptimeSec{0};
         union
         {
             BolusRequest bolus;
@@ -180,6 +183,7 @@ private:
             BasalProfileUpdate basalProfile;
             SafetyLimitsUpdate safetyLimits;
             AlarmAcknowledge alarmAck;
+            AlarmSnooze alarmSnooze;
             HmiAudioRequest hmiAudio;
             PumpFaultEvent pumpFault;
             TimeZoneSetting timeZone;
@@ -207,28 +211,38 @@ private:
     void processQueuedCommands();
     void dispatchCommand(const ServiceCommand &cmd);
 
+    /// What can still stop a delivery or a resume between the first checks and the moment it takes effect.
+    struct StartConditions
+    {
+        uint32_t stopGeneration{0U};
+        int64_t latestUptimeSec{INT64_MAX};
+    };
+
     struct ClockSyncSideEffects
     {
         bool jumpLatched{false};
         bool tbrCanceled{false};
     };
 
-    void handleBolusRequest(const BolusRequest &request, uint32_t stopGeneration);
+    void handleBolusRequest(const BolusRequest &request, const StartConditions &conditions);
     void handleStopBolus();
     void handleRetractRequest();
     void handlePrimeRequest(uint32_t stopGeneration);
     void handleTempBasalRequest(const TempBasalRequest &request);
     void handleCancelTempBasal(const RequestId &request);
+    SafetyDecision checkTempBasalStartLocked(TempBasalStart start, time_t now) const;
+    bool isTempBasalRunningLocked(time_t now) const;
     void handleCancelBolus(const CancelBolus &request);
     void handleStopTherapy(const StopTherapy &request);
     void handleStopTherapySync();
-    void handleResumeTherapy(const RequestId &request, uint32_t stopGeneration);
+    void handleResumeTherapy(const RequestId &request, const StartConditions &conditions);
     void applyTherapyStopLocked();
     void saveTherapyStopLocked();
     void updateUnsavedStopAlarm();
     bool isStopReminderDueLocked();
     void answer(const RequestId &request, RequestKind kind, const SafetyDecision &decision, uint16_t bolusId = 0U);
-    void answerQueueFull(const ServiceCommand &cmd);
+    void refuseCommand(const ServiceCommand &cmd, SafetyRejectReason reason);
+    bool isExpiredPhoneRequest(const ServiceCommand &cmd) const;
     void subscribeTherapyEvents(bool &ok);
     BasalTickResult tickSchedulerLocked(time_t now);
     float effectiveBasalRateLocked(time_t now) const;
@@ -241,6 +255,7 @@ private:
     void handleTimeZoneCommand(const ServiceCommand &cmd);
     void handleStateRequest();
     int64_t elapsedSinceBasalLocked(int64_t nowUptime) const;
+    void accrueBasalLocked(time_t now);
     void changeBasalTimeZoneLocked(const TimeZoneSetting &setting, time_t now);
     bool saveTimeZoneLocked(const TimeZoneManager &updated, time_t now);
     bool evaluatePhoneTimeZoneLocked(time_t now);
@@ -250,6 +265,7 @@ private:
     void logBasalRateLocked(bool tbrExpired, time_t now);
     void handleStorageFaultReset();
     void handleAlarmAcknowledge(const AlarmAcknowledge &ack);
+    void handleAlarmSnooze(const AlarmSnooze &snooze);
     void handleHmiAudioRequest(const HmiAudioRequest &req);
     void handleClearPersistedFault(uint8_t faultFlag, AnnunciationType annunciation);
     void handlePumpFault(const PumpFaultEvent &faultEvent);
@@ -264,7 +280,7 @@ private:
     void publishTherapySnapshot();
     ClockSyncSideEffects syncPumpClockLocked(time_t now);
     void syncStateFromLedgerLocked();
-    bool beginDeliveryLocked(DeliveryKind kind, float units, time_t now, uint32_t stopGeneration,
+    bool beginDeliveryLocked(DeliveryKind kind, float units, time_t now, const StartConditions &conditions,
                              bool &canceledBeforeStart, SafetyDecision &decision);
     void logRejectionAlarmLocked(const SafetyDecision &decision, float value, time_t now);
     void dispatchClockSyncEvents(const ClockSyncSideEffects &clockSync, bool dispatchJump);
@@ -301,6 +317,9 @@ private:
     std::atomic<bool> mStopTherapyPending{false}; ///< Stopped by the user, not handled by the work queue yet.
     std::atomic<uint32_t> mActiveBolusId{0U};     ///< Delivery ID of the running bolus, 0 for none.
     std::atomic<uint32_t> mCanceledBolusId{0U};   ///< Delivery ID of the last cancelled bolus.
+    ActiveBolus mActiveBolus{};
+    uint16_t mLastBolusId{0U};
+    bool mTbrFromPhone{false};
     bool mTherapyStopUnsaved{false};
     bool mTherapyStopUnlogged{false};
     bool mUnsavedStopAlarm{false}; ///< The alarm for an unsaved stop was handled.
@@ -315,6 +334,7 @@ private:
     std::optional<float> mLastLoggedBasalRateUph{std::nullopt};
     std::optional<int32_t> mLastOffsetSec{std::nullopt};
     uint32_t mPhoneZoneChanges{0U};
+    uint32_t mPhoneProfileChanges{0U};
     float mPrimeStartReservoirUnits{0.0f};
 
     static IPumpDevice &getPumpDevice(IPumpDeviceCallback &pumpDeviceCallback);

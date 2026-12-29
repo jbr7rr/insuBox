@@ -151,11 +151,26 @@ AlarmAudioAction AlarmAudioManager::onAlarmAcknowledged(AnnunciationType type, i
 
     TrackedAlarm &entry = mAlarms[static_cast<size_t>(idx)];
     entry.acknowledged = true;
-    if (entry.tier == AlarmAudioTier::CRITICAL)
-    {
-        entry.snoozeUntilUptimeSec = nowUptimeSec + CRITICAL_SNOOZE_SEC;
-    }
+    entry.snoozeUntilUptimeSec = (entry.tier == AlarmAudioTier::CRITICAL) ? nowUptimeSec + CRITICAL_SNOOZE_SEC : 0;
+    return stopIfSilent();
+}
 
+AlarmAudioAction AlarmAudioManager::onAlarmSnoozed(AnnunciationType type, int64_t nowUptimeSec)
+{
+    const int idx = findIndex(type);
+    if (idx < 0 || mAlarms[static_cast<size_t>(idx)].acknowledged)
+    {
+        return {};
+    }
+    TrackedAlarm &entry = mAlarms[static_cast<size_t>(idx)];
+    entry.acknowledged = true;
+    entry.snoozeUntilUptimeSec = nowUptimeSec + annunciation_policy::SNOOZE_SEC;
+    return stopIfSilent();
+}
+
+AlarmAudioAction AlarmAudioManager::stopIfSilent()
+{
+    AlarmAudioAction action{};
     if (!hasSoundingCriticalAlarm() && !hasSoundingWarningAlarm())
     {
         action.stopTone = true;
@@ -173,12 +188,11 @@ AlarmAudioAction AlarmAudioManager::tick(int64_t nowUptimeSec)
     for (size_t i = 0U; i < mCount; ++i)
     {
         TrackedAlarm &entry = mAlarms[i];
-        if (entry.tier == AlarmAudioTier::CRITICAL && entry.acknowledged && entry.snoozeUntilUptimeSec > 0 &&
-            nowUptimeSec >= entry.snoozeUntilUptimeSec)
+        if (entry.acknowledged && entry.snoozeUntilUptimeSec > 0 && nowUptimeSec >= entry.snoozeUntilUptimeSec)
         {
             entry.acknowledged = false;
             entry.snoozeUntilUptimeSec = 0;
-            snoozeExpired = true;
+            snoozeExpired = snoozeExpired || entry.tier == AlarmAudioTier::CRITICAL;
         }
     }
 

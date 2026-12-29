@@ -59,8 +59,15 @@ Implements the [Bluetooth Insulin Delivery Service 1.0.1](https://www.bluetooth.
 - **IDD Status:** Therapy Control State is `Stop` whenever something blocks delivery (fault, clock changed or not set, no time zone chosen, USB, not calibrated, reservoir missing, empty or at an unknown level, not primed). `Pause` is never used. An unknown reservoir level is sent as `NaN`.
 - **IDD Status Changed:** a flag stays set until the phone resets it with Reset Status.
 - **IDD Annunciation Status:** the most serious alarm that is not acknowledged. Acknowledging on the pump or the phone counts for both, and never lifts a delivery block. An Annunciation Instance ID is not reused after a restart. If storage fails at boot, the IDs start at a random number; the alarm is always sent.
-- **IDD Features:** basal rate and absolute TBR. No E2E protection.
-- **IDD Status Reader Control Point:** Reset Status, Get Active Basal Rate Delivery, Get Total Daily Insulin Status (since local midnight) and Get Delivered Insulin (counts up, starts again at 0 after 80,000 IU). The totals answer `Procedure not completed` until the pump has reported them. Everything else answers `Op Code not supported`.
+- **IDD Features:** basal rate, absolute TBR, fast bolus and bolus activation type. No E2E protection.
+- **IDD Status Reader Control Point:** Reset Status, Get Active Bolus IDs, Get Active Bolus Delivery, Get Active Basal Rate Delivery, Get Total Daily Insulin Status (since local midnight) and Get Delivered Insulin (counts up, starts again at 0 after 80,000 IU). The totals answer `Procedure not completed` until the pump has reported them. Everything else answers `Op Code not supported`.
+- **IDD Command Control Point:** one request at a time, shared with the Status Reader Control Point. `PumpService` checks every request; the response comes when it has decided. A request that waited more than 10 s in the pump is refused; `Stop` always works at once.
+  - **Bolus:** fast bolus only, one at a time, at least 0.05 U. The Bolus Activation Type only decides whether the pump sounds a start tone (not for `Commanded Bolus`), never a safety check. After a lost response, read the Active Bolus IDs and the Delivered Insulin counter before sending a bolus again. While it is not known yet whether the first bolus started, these reads and a new bolus answer `Procedure not completed`: wait and read again.
+  - **Temp basal:** absolute rates only. Starting a second one without the Change flag is refused.
+  - **Therapy control:** `Stop` and `Run`; `Pause` is refused. `Run` is refused while anything else blocks delivery.
+  - **Basal profile:** one template with up to 24 blocks. A complete, valid profile is saved and used at once, and the pump shows a notice. An unfinished write is dropped on any other request, error or disconnect.
+  - **Alarms:** Confirm is the same as acknowledging on the pump. Snooze silences an alarm for 2 minutes; it stays open on the pump screen.
+  - **Not supported:** flight mode, extended and multiwave bolus, relative temp basal, bolus and temp basal templates.
 - The phone reads the status after it reconnects. Changes it missed are not indicated again.
 
 ---

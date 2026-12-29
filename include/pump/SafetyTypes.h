@@ -27,7 +27,11 @@ enum class SafetyRejectReason : uint8_t
     TIME_ZONE_NOT_SET,
     THERAPY_STOPPED,  ///< The user stopped the therapy
     UNKNOWN_BOLUS_ID, ///< Not the bolus that is running
-    CANCELED          ///< Stopped before it started
+    CANCELED,         ///< Stopped before it started
+    TBR_ACTIVE,       ///< A new temp basal was asked for while one is running
+    NO_ACTIVE_TBR,    ///< There is no temp basal to change or cancel
+    REQUEST_TOO_OLD,  ///< Waited too long, the sender may have tried again already
+    BELOW_MIN_BOLUS   ///< Less than the pump can deliver reliably
 };
 
 enum class PumpActiveMode : uint8_t
@@ -82,6 +86,7 @@ struct SafetyLimits
 {
     // Compile-time hard clinical ceilings (max of AAPS insulin-resistant/pregnant ceilings;
     // cannot be exceeded by runtime config)
+    static constexpr float MIN_BOLUS_UNITS = 0.05f; ///< The motor cannot deliver much less.
     static constexpr float HARD_MAX_SINGLE_BOLUS_U = 60.0f;
     static constexpr float HARD_MAX_BASAL_RATE_UPH = 25.0f;
     static constexpr float HARD_MAX_HOURLY_DELIVERY_U = 85.0f;

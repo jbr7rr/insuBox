@@ -1,6 +1,7 @@
 #include "IdsReadModel.h"
 
 #include <gtest/gtest.h>
+#include <utility>
 #include <utils/sfloat.h>
 #include <vector>
 
@@ -212,11 +213,11 @@ TEST_F(IdsReadModelTest, annunciation_Should_GetNewId_When_CauseReturns)
     EXPECT_NE(bytes(mModel.annunciation()), first);
 }
 
-TEST_F(IdsReadModelTest, features_Should_ClaimBasalAndAbsoluteTbrOnly)
+TEST_F(IdsReadModelTest, features_Should_ClaimWhatThePumpCanDo)
 {
     Bytes expected{0xFF, 0xFF, 0x00};
     addSFloat(expected, 100.0f);
-    expected.insert(expected.end(), {0x06, 0x00, 0x00});
+    expected.insert(expected.end(), {0x26, 0x04, 0x00}); // Basal, absolute TBR, fast bolus, activation type
     EXPECT_EQ(bytes(IdsReadModel::features()), expected);
 }
 
@@ -317,7 +318,7 @@ TEST_F(IdsReadModelTest, statusReader_Should_ReportDeliveredInsulin_WithRollover
 
 TEST_F(IdsReadModelTest, statusReader_Should_RefuseUnsupportedProcedures)
 {
-    EXPECT_EQ(ask({0x56, 0x03}), (Bytes{0x03, 0x03, 0x56, 0x03, 0x70})); // Active bolus delivery
+    EXPECT_EQ(ask({0xA6, 0x03}), (Bytes{0x03, 0x03, 0xA6, 0x03, 0x70})); // Counter
     EXPECT_EQ(ask({0xFF, 0xFF}), (Bytes{0x03, 0x03, 0xFF, 0xFF, 0x70}));
 }
 
@@ -383,4 +384,93 @@ TEST_F(IdsReadModelTest, activeBolusIds_Should_ListTheRunningBolus)
     const Bytes request{0x30, 0x03};
     EXPECT_EQ(bytes(fresh.handleStatusReader(request.data(), request.size(), NOW)),
               (Bytes{0x03, 0x03, 0x30, 0x03, 0x72}));
+}
+
+TEST_F(IdsReadModelTest, activeBolus_Should_ShowProgrammedRemainingAndDelivered)
+{
+    // Arrange: 0.5 U of 2 U delivered
+    PumpTherapySnapshot pump = readyPump();
+    pump.activeBolusId = 0x1234U;
+    pump.activeBolus = ActiveBolus{2.0f, RequestSource::PHONE, BolusActivationType::COMMANDED};
+    (void)mModel.onTherapySnapshot(pump);
+    BolusProgressUpdate progress{};
+    progress.bolusId = 0x1234U;
+    progress.deliveredAmount = 0.5f;
+    mModel.onBolusProgress(progress);
+
+    // Act and assert
+    const std::vector<std::pair<uint8_t, float>> selections = {{0x0F, 2.0f}, {0x33, 1.5f}, {0x3C, 0.5f}};
+    for (const auto &[selection, units] : selections)
+    {
+        Bytes expected{0x59, 0x03, 0x04, 0x34, 0x12, 0x33};
+        addSFloat(expected, units);
+        expected.insert(expected.end(), {0, 0, 0, 0, 0x5A});
+        EXPECT_EQ(ask({0x56, 0x03, 0x34, 0x12, selection}), expected);
+    }
+}
+
+TEST_F(IdsReadModelTest, activeBolus_Should_NotUseProgressOfAnotherDose)
+{
+    // Arrange
+    PumpTherapySnapshot pump = readyPump();
+    pump.activeBolusId = 8U;
+    pump.activeBolus = ActiveBolus{2.0f, RequestSource::PHONE, BolusActivationType::MANUAL};
+    (void)mModel.onTherapySnapshot(pump);
+    BolusProgressUpdate progress{};
+    progress.bolusId = 7U;
+    progress.deliveredAmount = 1.0f;
+
+    // Act: an earlier bolus, then a basal dose
+    mModel.onBolusProgress(progress);
+    progress.bolusId = 0U;
+    mModel.onBolusProgress(progress);
+
+    // Assert
+    Bytes expected{0x59, 0x03, 0x04, 0x08, 0x00, 0x33};
+    addSFloat(expected, 0.0f);
+    expected.insert(expected.end(), {0, 0, 0, 0, 0x33});
+    EXPECT_EQ(ask({0x56, 0x03, 0x08, 0x00, 0x3C}), expected);
+}
+
+TEST_F(IdsReadModelTest, activeBolus_Should_BeRefused_When_UnknownOrWrong)
+{
+    EXPECT_EQ(ask({0x56, 0x03, 0x01, 0x00, 0x0F}), (Bytes{0x03, 0x03, 0x56, 0x03, 0x74}));
+    EXPECT_EQ(ask({0x56, 0x03, 0x00, 0x00, 0x0F}), (Bytes{0x03, 0x03, 0x56, 0x03, 0x74}));
+    EXPECT_EQ(ask({0x56, 0x03, 0x01, 0x00, 0x10}), (Bytes{0x03, 0x03, 0x56, 0x03, 0x71}));
+    EXPECT_EQ(ask({0x56, 0x03, 0x01, 0x00}), (Bytes{0x03, 0x03, 0x56, 0x03, 0x71}));
+}
+
+TEST_F(IdsReadModelTest, snoozedAlarm_Should_BePendingAgain_When_TheTimeIsOver)
+{
+    // Arrange
+    (void)mModel.onAnnunciation(AnnunciationType::OCCLUSION_DETECTED, false);
+    const Bytes pending{0x01, 0x00, 0x00, 0x3C, 0x00, 0x33};
+    const Bytes snoozed{0x01, 0x00, 0x00, 0x3C, 0x00, 0x3C};
+    EXPECT_FALSE(mModel.nextSnoozeEnd().has_value());
+
+    // Act and assert
+    EXPECT_EQ(mModel.onSnooze(AnnunciationType::OCCLUSION_DETECTED, 100),
+              IdsReadModel::ANNUNCIATION | IdsReadModel::STATUS_CHANGED);
+    EXPECT_EQ(bytes(mModel.annunciation()), snoozed);
+    EXPECT_EQ(mModel.onSnooze(AnnunciationType::OCCLUSION_DETECTED, 150), 0U); // Not extended
+    EXPECT_EQ(mModel.nextSnoozeEnd(), std::optional<int64_t>(220));
+    EXPECT_EQ(mModel.endSnoozes(219), 0U);
+    EXPECT_EQ(mModel.endSnoozes(220), IdsReadModel::ANNUNCIATION | IdsReadModel::STATUS_CHANGED);
+    EXPECT_EQ(bytes(mModel.annunciation()), pending);
+    EXPECT_FALSE(mModel.nextSnoozeEnd().has_value());
+}
+
+TEST_F(IdsReadModelTest, snoozedAlarm_Should_NotHideAnotherOne)
+{
+    (void)mModel.onAnnunciation(AnnunciationType::OCCLUSION_DETECTED, false);
+    (void)mModel.onSnooze(AnnunciationType::OCCLUSION_DETECTED, 100);
+    (void)mModel.onAnnunciation(AnnunciationType::BATTERY_LOW, false);
+    EXPECT_EQ(bytes(mModel.annunciation()), (Bytes{0x01, 0x01, 0x00, 0xC3, 0x00, 0x33}));
+    (void)mModel.onAcknowledge(AnnunciationType::BATTERY_LOW);
+    EXPECT_EQ(bytes(mModel.annunciation()), (Bytes{0x01, 0x00, 0x00, 0x3C, 0x00, 0x3C}));
+
+    // The same alarm again, after its cause was gone, is a new one
+    (void)mModel.onAnnunciation(AnnunciationType::OCCLUSION_DETECTED, true);
+    (void)mModel.onAnnunciation(AnnunciationType::OCCLUSION_DETECTED, false);
+    EXPECT_EQ(bytes(mModel.annunciation()), (Bytes{0x01, 0x02, 0x00, 0x3C, 0x00, 0x33}));
 }

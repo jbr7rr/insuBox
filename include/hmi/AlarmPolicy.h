@@ -127,6 +127,8 @@ namespace hmi_policy
             return {"Not Primed", "Prime pump first"};
         case SafetyRejectReason::INSUFFICIENT_RESERVOIR:
             return {"Low Reservoir", "Not enough insulin"};
+        case SafetyRejectReason::REQUEST_TOO_OLD:
+            return {"Bolus Canceled", "Took too long to start"};
         case SafetyRejectReason::PUMP_BUSY:
             return {"Pump Busy", "Wait for active task"};
         case SafetyRejectReason::EXCEEDS_MAX_SINGLE_BOLUS:

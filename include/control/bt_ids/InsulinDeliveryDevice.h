@@ -1,6 +1,7 @@
 #ifndef INSULIN_DELIVERY_DEVICE_H
 #define INSULIN_DELIVERY_DEVICE_H
 
+#include <events/EventDispatcher.h>
 #include <pump/PumpServiceMessages.h>
 #include <zephyr/bluetooth/gatt.h>
 
@@ -14,8 +15,10 @@ public:
 
     /**
      * @brief Initialize the insulin delivery device and register its GATT service.
+     *
+     * @param dispatcher Event dispatcher that takes the commands from the phone. Must outlive this object.
      */
-    virtual void init() = 0;
+    virtual void init(EventDispatcher &dispatcher) = 0;
 
     /**
      * @brief Handle updates to the insulin delivery device status.
@@ -45,6 +48,34 @@ public:
      * @param annunciation The acknowledged annunciation.
      */
     virtual void onAlarmAcknowledged(AnnunciationType annunciation) = 0;
+
+    /**
+     * @brief Handle an alarm that is silenced for a short time.
+     *
+     * @param annunciation The snoozed annunciation type.
+     */
+    virtual void onAlarmSnoozed(AnnunciationType annunciation) = 0;
+
+    /**
+     * @brief Handle the pump's answer to a request, possibly from another sender.
+     *
+     * @param answer The answer.
+     */
+    virtual void onRequestAnswer(const RequestAnswer &answer) = 0;
+
+    /**
+     * @brief Handle the progress of a bolus or basal dose.
+     *
+     * @param update The progress.
+     */
+    virtual void onBolusProgress(const BolusProgressUpdate &update) = 0;
+
+    /**
+     * @brief Forget what a phone was doing.
+     *
+     * @param conn Connection that was lost.
+     */
+    virtual void onPhoneDisconnected(struct bt_conn *conn) = 0;
 };
 
 class IInsulinDeliveryDeviceCallback
@@ -166,12 +197,16 @@ public:
     ~InsulinDeliveryDevice();
 
 protected:
-    void init() override;
+    void init(EventDispatcher &dispatcher) override;
 
     void onIddStatusUpdated(const PumpStatus &status) override;
     void onIddAnnunciationStatusUpdated(const AnnunciationType &annunciation, bool cancel = false) override;
     void onTherapySnapshot(const PumpTherapySnapshot &snapshot) override;
     void onAlarmAcknowledged(AnnunciationType annunciation) override;
+    void onAlarmSnoozed(AnnunciationType annunciation) override;
+    void onRequestAnswer(const RequestAnswer &answer) override;
+    void onBolusProgress(const BolusProgressUpdate &update) override;
+    void onPhoneDisconnected(struct bt_conn *conn) override;
 
     ssize_t onReadIddStatusChanged(struct bt_conn *conn, const struct bt_gatt_attr *attr, void *buf, uint16_t len,
                                    uint16_t offset) override;

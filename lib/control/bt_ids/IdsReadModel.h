@@ -6,6 +6,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <ctime>
+#include <optional>
 #include <pump/ActiveAnnunciations.h>
 #include <pump/PumpServiceMessages.h>
 
@@ -94,6 +95,79 @@ public:
     uint8_t onAcknowledge(AnnunciationType type);
 
     /**
+     * @brief Mark an annunciation as snoozed for `annunciation_policy::SNOOZE_SEC`.
+     *
+     * @param type Annunciation type. Ignored if it is not active or already acknowledged.
+     * @param uptimeSec Uptime in seconds.
+     * @return Mask of the characteristics that changed.
+     */
+    uint8_t onSnooze(AnnunciationType type, int64_t uptimeSec);
+
+    /**
+     * @brief Make annunciations pending again whose snooze time is over.
+     *
+     * @param uptimeSec Uptime in seconds.
+     * @return Mask of the characteristics that changed.
+     */
+    uint8_t endSnoozes(int64_t uptimeSec);
+
+    /**
+     * @brief Get when `endSnoozes()` has to run next.
+     *
+     * @return Uptime in seconds, or `std::nullopt` if nothing is snoozed.
+     */
+    std::optional<int64_t> nextSnoozeEnd() const;
+
+    /**
+     * @brief Find an annunciation that is not acknowledged yet.
+     *
+     * @param instanceId Instance ID that the phone received.
+     * @return Annunciation type, or `std::nullopt` if there is none.
+     */
+    std::optional<AnnunciationType> findAnnunciation(uint16_t instanceId) const;
+
+    /**
+     * @brief Take over how much of a bolus was delivered.
+     *
+     * @param update Progress of a bolus or basal dose.
+     */
+    void onBolusProgress(const BolusProgressUpdate &update);
+
+    /**
+     * @brief Note that the phone's bolus is on its way to the pump. Totals and IDs may be too low from now on.
+     *
+     * @param requestNumber Number of the request.
+     */
+    void expectBolus(uint16_t requestNumber);
+
+    /**
+     * @brief Take over the pump's answer to a bolus, also when the phone that sent it is gone.
+     *
+     * @param answer Answer from the pump, possibly to another request.
+     */
+    void onBolusAnswer(const RequestAnswer &answer);
+
+    /**
+     * @brief Check whether a bolus from the phone may have started without being in the last snapshot.
+     *
+     * @return True until the pump refused it or reported it in a snapshot.
+     */
+    bool isBolusUnaccounted() const
+    {
+        return mPhoneBolus.isUnaccounted;
+    }
+
+    /**
+     * @brief Get the last therapy snapshot. Nothing is ready to deliver before the first one.
+     *
+     * @return Therapy snapshot.
+     */
+    const PumpTherapySnapshot &pump() const
+    {
+        return mAnnunciations.pump;
+    }
+
+    /**
      * @brief Set the instance ID of the first annunciation since boot, so IDs are not reused after a restart.
      *
      * @param firstId Instance ID.
@@ -124,6 +198,8 @@ public:
     /**
      * @brief Encode IDD Annunciation Status (IDS 4.3): the most serious one that is not acknowledged.
      *
+     * @details A snoozed one only comes after all others, so it cannot hide a new alarm.
+     *
      * @return Characteristic value.
      */
     IdsPacket annunciation() const;
@@ -148,15 +224,34 @@ public:
 private:
     TherapyControlState therapyState() const;
     IdsPacket activeBolusIds() const;
+    IdsPacket activeBolusDelivery(uint16_t bolusId, BolusValueSelection selection) const;
     IdsPacket activeBasalRate(time_t now) const;
     IdsPacket totalDailyInsulin() const;
     IdsPacket deliveredInsulin() const;
+    bool isSnoozed(uint8_t index) const;
     template <typename Update> uint8_t apply(Update update);
 
+    struct Snooze
+    {
+        uint16_t sequence{0U}; ///< Annunciation it belongs to.
+        int64_t untilSec{0};   ///< Uptime; 0 for a free entry.
+    };
+
+    struct PhoneBolus
+    {
+        uint16_t requestNumber{0U};
+        uint16_t bolusId{0U}; ///< 0 until the pump accepted it.
+        bool isUnaccounted{false};
+    };
+
     ActiveAnnunciations mAnnunciations{};
+    PhoneBolus mPhoneBolus{};
+    std::array<Snooze, ActiveAnnunciations::MAX_ACTIVE_ANNUNCIATIONS> mSnoozes{};
     TherapyControlState mDeviceTherapyState{TherapyControlState::UNDETERMINED};
     OperationalState mOperationalState{OperationalState::UNDETERMINED};
     uint16_t mStatusChangedFlags{0U};
+    uint16_t mProgressBolusId{0U}; ///< Bolus that `mBolusDeliveredUnits` belongs to.
+    float mBolusDeliveredUnits{0.0f};
     uint16_t mFirstAnnunciationId{0U};
 };
 

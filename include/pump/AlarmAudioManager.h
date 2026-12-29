@@ -4,6 +4,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <pump/AnnunciationPolicy.h>
 #include <pump/PumpServiceMessages.h>
 
 /**
@@ -38,7 +39,7 @@ public:
     static constexpr size_t MAX_TRACKED_ALARMS = 8U;
     static constexpr int64_t CRITICAL_REPEAT_INTERVAL_SEC = 5;
     static constexpr int64_t WARNING_REPEAT_INTERVAL_SEC = 30;
-    static constexpr int64_t CRITICAL_SNOOZE_SEC = 120;
+    static constexpr int64_t CRITICAL_SNOOZE_SEC = annunciation_policy::SNOOZE_SEC;
 
     /**
      * @brief Classify a pump annunciation into its Class C audible alarm tier.
@@ -84,7 +85,16 @@ public:
     AlarmAudioAction onAlarmAcknowledged(AnnunciationType type, int64_t nowUptimeSec);
 
     /**
-     * @brief Advance alarm repeat cadence and bounded critical snooze timers.
+     * @brief Silence an active alarm for `annunciation_policy::SNOOZE_SEC`, whatever its tier.
+     *
+     * @param type Annunciation type to snooze. Ignored if it is already silent.
+     * @param nowUptimeSec Current monotonic uptime in seconds.
+     * @return Immediate buzzer action (e.g. `stopTone = true` when no other alarm is sounding).
+     */
+    AlarmAudioAction onAlarmSnoozed(AnnunciationType type, int64_t nowUptimeSec);
+
+    /**
+     * @brief Advance alarm repeat cadence and bounded snooze timers.
      *
      * @param nowUptimeSec Current monotonic uptime in seconds.
      * @return Buzzer action if a repeat tone or snooze expiration is due.
@@ -161,6 +171,7 @@ private:
     };
 
     int findIndex(AnnunciationType type) const;
+    AlarmAudioAction stopIfSilent();
 
     std::array<TrackedAlarm, MAX_TRACKED_ALARMS> mAlarms{};
     size_t mCount{0U};

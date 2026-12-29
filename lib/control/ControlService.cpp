@@ -1,6 +1,7 @@
 
 #include "bt_bas/bt_bas.h"
 #include "bt_cts/bt_cts.h"
+#include <ble/BLEComm.h>
 #include <control/ControlService.h>
 #include <control/IdsEnums.h>
 #include <power/PowerServiceMessages.h>
@@ -30,6 +31,21 @@ ControlService::ControlService(EventDispatcher &dispatcher, IInsulinDeliveryDevi
     ok = mDispatcher.subscribe<AlarmAcknowledge>([this](const AlarmAcknowledge &ack) {
         mInsulinDeliveryDevice.onAlarmAcknowledged(ack.annunciation);
     }) && ok;
+    ok = mDispatcher.subscribe<AlarmSnooze>([this](const AlarmSnooze &snooze) {
+        mInsulinDeliveryDevice.onAlarmSnoozed(snooze.annunciation);
+    }) && ok;
+    ok = mDispatcher.subscribe<RequestAnswer>([this](const RequestAnswer &answer) {
+        mInsulinDeliveryDevice.onRequestAnswer(answer);
+    }) && ok;
+    ok = mDispatcher.subscribe<BolusProgressUpdate>([this](const BolusProgressUpdate &update) {
+        mInsulinDeliveryDevice.onBolusProgress(update);
+    }) && ok;
+    ok = mDispatcher.subscribe<BtBluetoothStateChanged>([this](const BtBluetoothStateChanged &change) {
+        if (change.state == BtState::BT_STATE_DISCONNECTED)
+        {
+            mInsulinDeliveryDevice.onPhoneDisconnected(change.conn);
+        }
+    }) && ok;
     ok = mDispatcher.subscribe<BatteryStatus>([](const BatteryStatus &status) { bt_bas::update(status); }) && ok;
     if (!ok)
     {
@@ -42,7 +58,7 @@ ControlService::~ControlService() {}
 void ControlService::init()
 {
     LOG_DBG("Initializing ControlService");
-    mInsulinDeliveryDevice.init();
+    mInsulinDeliveryDevice.init(mDispatcher);
     bt_cts::init(mDispatcher);
 }
 

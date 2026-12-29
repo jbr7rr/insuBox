@@ -2,6 +2,12 @@
 
 import asyncio
 import re
+import time
+
+from phone import IDD_STATUS
+
+RUN, STOP = 0x55, 0x33
+NO_ALARM = b"\x00"
 
 
 async def find_pump(phone):
@@ -41,3 +47,54 @@ async def reconnect(phone):
     """Find the paired pump behind its changing address, connect and encrypt with the stored key."""
     await phone.connect(await phone.pump_identity())
     await phone.encrypt()
+
+
+async def raise_alarm(pump, alarm):
+    await pump.command(f"ib dispatch PumpAnnunciationStatus {alarm} 0", f"Annunciation 0x{alarm:04x} raised")
+
+
+async def clear_alarms(pump, *alarms):
+    for alarm in alarms:
+        await pump.command(f"ib dispatch PumpAnnunciationStatus {alarm} 1", f"Annunciation 0x{alarm:04x} cleared")
+
+
+async def next_value(values, timeout=5):
+    return bytes(await asyncio.wait_for(values.get(), timeout))
+
+
+async def ask(reader, request):
+    characteristic, answers = reader
+    await characteristic.write_value(request, with_response=True)
+    return await next_value(answers)
+
+
+async def wait_until(read, expected, timeout=5):
+    deadline = time.monotonic() + timeout
+    while (value := await read()) != expected:
+        assert time.monotonic() < deadline, f"still {value!r}, expected {expected!r}"
+        await asyncio.sleep(0.1)
+
+
+async def read_therapy(phone):
+    return (await phone.read(IDD_STATUS))[0]
+
+
+def sfloat(raw):
+    value = int.from_bytes(raw, "little")
+    exponent = (value >> 12) - 16 if value & 0x8000 else value >> 12
+    return (value & 0x0FFF) * 10**exponent
+
+
+def alarm_type(value):
+    return int.from_bytes(value[3:5], "little") if value != NO_ALARM else None
+
+
+def alarm_id(value):
+    return int.from_bytes(value[1:3], "little")
+
+
+async def get_ready(pump, phone):
+    """Make the simulated pump ready to deliver insulin."""
+    await set_time_zone(pump, 0)
+    await pump.command("ib dispatch PrimeRequest", r"[Dd]ispatched")
+    await wait_until(lambda: read_therapy(phone), RUN)

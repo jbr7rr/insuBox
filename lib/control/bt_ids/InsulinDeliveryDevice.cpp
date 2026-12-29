@@ -1,9 +1,13 @@
 #include "AnnunciationIds.h"
+#include "IdsCommandHandler.h"
 #include "IdsReadModel.h"
 #include "bt_ids.h"
 #include <control/bt_ids/InsulinDeliveryDevice.h>
 
+#include <algorithm>
 #include <array>
+#include <optional>
+#include <type_traits>
 #include <utils/IClock.h>
 #include <utils/mutex.h>
 #include <zephyr/bluetooth/att.h>
@@ -19,7 +23,8 @@ namespace
     constexpr k_timeout_t INDICATION_RETRY = K_MSEC(100);
     constexpr int64_t RESERVATION_RETRY_MS = 10 * MSEC_PER_SEC;
     constexpr size_t MIN_REQUEST_LENGTH = 2U;
-    constexpr size_t MAX_REQUEST_LENGTH = 17U; // Op code and the longest operand (IDS 4.5).
+    constexpr size_t MAX_REQUEST_LENGTH = 17U;                  // Op code and the longest operand (IDS 4.5 and 4.6).
+    constexpr int64_t PROCEDURE_TIMEOUT_MS = 30 * MSEC_PER_SEC; // IDS 3.11.3
 
     /**
      * @brief One characteristic that can be indicated. Its buffer must stay untouched until the phone confirms.
@@ -44,6 +49,8 @@ namespace
     const struct bt_uuid_16 STATUS_CHANGED_UUID = BT_UUID_INIT_16(0x2b20);
     const struct bt_uuid_16 ANNUNCIATION_UUID = BT_UUID_INIT_16(0x2b22);
     const struct bt_uuid_16 STATUS_READER_UUID = BT_UUID_INIT_16(0x2b24);
+    const struct bt_uuid_16 COMMAND_UUID = BT_UUID_INIT_16(0x2b25);
+    const struct bt_uuid_16 COMMAND_DATA_UUID = BT_UUID_INIT_16(0x2b26);
 
     // The details first, so they are up to date when the phone is told that something changed.
     const std::array<ValueIndication, 3> VALUES = {{
@@ -55,11 +62,19 @@ namespace
     utils::mutex sMutex; // Guards everything below.
     IdsReadModel sModel;
     std::array<Indication, VALUES.size()> sValues{};
+    IdsCommandHandler sHandler;
     Indication sReader{};
-    struct bt_conn *sReaderConn = nullptr;
-    bool sIdsStarted = false;        // Alarms can come in before init().
-    AnnunciationIds sIds;            // Used by init() and afterwards only by the work item.
-    int64_t sReservationRetryAt = 0; // Uptime in ms, 0 = no failed save. Only used by the work item.
+    Indication sCommand{};
+    struct bt_conn *sProcedureConn = nullptr; // Set while a procedure runs, on either control point (IDS 3.11.1).
+    int64_t sProcedureStart = 0;              // Uptime in ms.
+    uint32_t sProcedureNumber = 0U;           // Tells the work item that its procedure was replaced.
+    const struct bt_gatt_attr *sCommandDataAttr = nullptr;
+    size_t sDataNext = 0U;
+    size_t sDataEnd = 0U;
+    EventDispatcher *sDispatcher = nullptr; // Set once by init().
+    bool sIdsStarted = false;               // Alarms can come in before init().
+    AnnunciationIds sIds;                   // Used by init() and afterwards only by the work item.
+    int64_t sReservationRetryAt = 0;        // Uptime in ms, 0 = no failed save. Only used by the work item.
 
     void indicationWorkHandler(struct k_work *work);
     K_WORK_DELAYABLE_DEFINE(sIndicationWork, indicationWorkHandler);
@@ -70,10 +85,10 @@ namespace
         {
             utils::lock_guard lock(sMutex);
             indication.inFlight = false;
-            if (&indication == &sReader)
+            if (&indication == &sReader || &indication == &sCommand)
             {
-                conn = sReaderConn;
-                sReaderConn = nullptr;
+                conn = sProcedureConn;
+                sProcedureConn = nullptr;
             }
         }
         if (conn != nullptr)
@@ -143,34 +158,78 @@ namespace
     }
 
     /**
+     * @brief Notify what the running command has to send before its response.
+     * @return True when it has to be tried again later.
+     */
+    bool sendCommandData()
+    {
+        while (true)
+        {
+            struct bt_conn *conn = nullptr;
+            IdsPacket packet{};
+            uint32_t procedure = 0U;
+            {
+                utils::lock_guard lock(sMutex);
+                procedure = sProcedureNumber;
+                if (sProcedureConn == nullptr || sDataNext >= sDataEnd)
+                {
+                    return false;
+                }
+                packet = sHandler.dataPacket(sDataNext);
+                conn = bt_conn_ref(sProcedureConn);
+            }
+            const int err =
+                bt_gatt_notify(conn, sCommandDataAttr, packet.data.data(), static_cast<uint16_t>(packet.length));
+            bt_conn_unref(conn);
+            if (err == -ENOMEM)
+            {
+                return true;
+            }
+            utils::lock_guard lock(sMutex);
+            if (procedure != sProcedureNumber || sProcedureConn == nullptr)
+            {
+                return false; // Abandoned in the meantime
+            }
+            ++sDataNext;
+            if (err != 0)
+            {
+                sDataNext = sDataEnd;
+                sCommand.packet = ids_command_codec::responseCode(
+                    sys_get_le16(&sCommand.packet.data[ids_command_codec::OP_CODE_LENGTH]),
+                    CommandResponse::PROCEDURE_NOT_COMPLETED);
+            }
+        }
+    }
+
+    /**
      * @brief Answer the phone's last request.
      * @return True when it has to be tried again later.
      */
-    bool sendReaderResponse()
+    bool sendResponse(Indication &indication)
     {
         struct bt_conn *conn = nullptr;
         {
             utils::lock_guard lock(sMutex);
-            if (!sReader.pending || sReaderConn == nullptr)
+            if (!indication.pending || sProcedureConn == nullptr)
             {
                 return false;
             }
-            sReader.pending = false;
-            sReader.inFlight = true;
-            conn = bt_conn_ref(sReaderConn);
+            indication.pending = false;
+            indication.inFlight = true;
+            conn = bt_conn_ref(sProcedureConn);
         }
-        const int err = send(conn, sReader);
+        const int err = send(conn, indication);
         bt_conn_unref(conn);
         if (err == -ENOMEM)
         {
             utils::lock_guard lock(sMutex);
-            sReader.inFlight = false;
-            sReader.pending = true;
+            indication.inFlight = false;
+            indication.pending = true;
             return true;
         }
         if (err != 0)
         {
-            release(sReader); // The phone left or stopped listening. Allow the next request.
+            release(indication); // The phone left or stopped listening. Allow the next request.
         }
         return false;
     }
@@ -204,7 +263,9 @@ namespace
     void indicationWorkHandler(struct k_work *work)
     {
         ARG_UNUSED(work);
-        bool retry = sendReaderResponse();
+        bool retry = sendResponse(sReader);
+        // The response comes after the last notification
+        retry = (sendCommandData() || sendResponse(sCommand)) || retry;
         for (size_t i = 0U; i < sValues.size(); ++i)
         {
             retry = sendValue(i) || retry;
@@ -231,6 +292,87 @@ namespace
         {
             (void)k_work_reschedule(&sIndicationWork, K_NO_WAIT);
         }
+    }
+
+    void endSnoozes(struct k_work *work);
+    K_WORK_DELAYABLE_DEFINE(sSnoozeWork, endSnoozes);
+
+    void scheduleSnoozeEnd()
+    {
+        std::optional<int64_t> end{};
+        {
+            utils::lock_guard lock(sMutex);
+            end = sModel.nextSnoozeEnd();
+        }
+        if (end.has_value())
+        {
+            const int64_t seconds = std::max<int64_t>(0, *end - k_uptime_seconds());
+            (void)k_work_reschedule(&sSnoozeWork, K_SECONDS(seconds));
+        }
+    }
+
+    void endSnoozes(struct k_work *work)
+    {
+        ARG_UNUSED(work);
+        updateModel([](IdsReadModel &model) { return model.endSnoozes(k_uptime_seconds()); });
+        scheduleSnoozeEnd();
+    }
+
+    /**
+     * @brief End a procedure whose response is not on its way. The caller holds `sMutex`.
+     */
+    void abandonProcedureLocked()
+    {
+        sReader.pending = false;
+        sCommand.pending = false;
+        sDataNext = 0U;
+        sDataEnd = 0U;
+        sHandler.abandon();
+        bt_conn_unref(sProcedureConn);
+        sProcedureConn = nullptr;
+    }
+
+    /**
+     * @brief Check a write to a control point.
+     * @return 0 or a `BT_GATT_ERR` code.
+     */
+    ssize_t checkRequest(struct bt_conn *conn, const struct bt_gatt_attr *attr, const void *buf, uint16_t len,
+                         uint16_t offset)
+    {
+        if (offset != 0U)
+        {
+            return BT_GATT_ERR(BT_ATT_ERR_INVALID_OFFSET);
+        }
+        if (buf == nullptr || len < MIN_REQUEST_LENGTH || len > MAX_REQUEST_LENGTH)
+        {
+            return BT_GATT_ERR(BT_ATT_ERR_INVALID_ATTRIBUTE_LEN);
+        }
+        return bt_gatt_is_subscribed(conn, attr, BT_GATT_CCC_INDICATE) ? 0 : BT_GATT_ERR(BT_ATT_ERR_CCC_IMPROPER_CONF);
+    }
+
+    /**
+     * @brief Claim the control points for one procedure. The caller holds `sMutex`.
+     * @return False while another procedure runs.
+     */
+    bool startProcedureLocked(struct bt_conn *conn)
+    {
+        const int64_t now = k_uptime_get();
+        // An indication on its way still uses its buffer. Bluetooth itself ends that one after 30 s
+        const bool isOnItsWay = sReader.inFlight || sCommand.inFlight;
+        const bool isTimedOut = !isOnItsWay && now - sProcedureStart >= PROCEDURE_TIMEOUT_MS;
+        if (sProcedureConn != nullptr && isTimedOut)
+        {
+            LOG_WRN("The phone got no answer in time");
+            abandonProcedureLocked();
+        }
+        if (sProcedureConn != nullptr)
+        {
+            return false;
+        }
+        sProcedureConn = bt_conn_ref(conn);
+        sProcedureStart = now;
+        ++sProcedureNumber;
+        return true;
     }
 
     ssize_t readValue(struct bt_conn *conn, const struct bt_gatt_attr *attr, void *buf, uint16_t len, uint16_t offset,
@@ -262,7 +404,7 @@ InsulinDeliveryDevice::InsulinDeliveryDevice() {}
 
 InsulinDeliveryDevice::~InsulinDeliveryDevice() {}
 
-void InsulinDeliveryDevice::init()
+void InsulinDeliveryDevice::init(EventDispatcher &dispatcher)
 {
     LOG_DBG("Initializing IDS device");
     uint16_t used = 0U;
@@ -274,12 +416,15 @@ void InsulinDeliveryDevice::init()
     {
         utils::lock_guard lock(sMutex);
         sIdsStarted = true;
+        sDispatcher = &dispatcher;
         sModel.setFirstAnnunciationId(firstId);
         for (size_t i = 0U; i < sValues.size(); ++i)
         {
             sValues[i].attr = findValue(VALUES[i].uuid);
         }
         sReader.attr = findValue(&STATUS_READER_UUID.uuid);
+        sCommand.attr = findValue(&COMMAND_UUID.uuid);
+        sCommandDataAttr = findValue(&COMMAND_DATA_UUID.uuid);
     }
     bt_ids::init(*this);
     (void)k_work_reschedule(&sIndicationWork, K_NO_WAIT);
@@ -303,6 +448,45 @@ void InsulinDeliveryDevice::onIddAnnunciationStatusUpdated(const AnnunciationTyp
 void InsulinDeliveryDevice::onAlarmAcknowledged(AnnunciationType annunciation)
 {
     updateModel([annunciation](IdsReadModel &model) { return model.onAcknowledge(annunciation); });
+}
+
+void InsulinDeliveryDevice::onAlarmSnoozed(AnnunciationType annunciation)
+{
+    updateModel([annunciation](IdsReadModel &model) { return model.onSnooze(annunciation, k_uptime_seconds()); });
+    scheduleSnoozeEnd();
+}
+
+void InsulinDeliveryDevice::onRequestAnswer(const RequestAnswer &answer)
+{
+    {
+        utils::lock_guard lock(sMutex);
+        sModel.onBolusAnswer(answer);
+        const IdsPacket response = sHandler.onAnswer(answer, sModel.pump());
+        if (response.length == 0U || sProcedureConn == nullptr)
+        {
+            return;
+        }
+        sCommand.packet = response;
+        sCommand.pending = true;
+    }
+    (void)k_work_reschedule(&sIndicationWork, K_NO_WAIT);
+}
+
+void InsulinDeliveryDevice::onBolusProgress(const BolusProgressUpdate &update)
+{
+    utils::lock_guard lock(sMutex);
+    sModel.onBolusProgress(update);
+}
+
+void InsulinDeliveryDevice::onPhoneDisconnected(struct bt_conn *conn)
+{
+    utils::lock_guard lock(sMutex);
+    // A response that is on its way is released by its own callback
+    if (sProcedureConn != nullptr && sProcedureConn == conn && !sReader.inFlight && !sCommand.inFlight)
+    {
+        abandonProcedureLocked();
+    }
+    sHandler.abortTransfer();
 }
 
 ssize_t InsulinDeliveryDevice::onReadIddStatusChanged(struct bt_conn *conn, const struct bt_gatt_attr *attr, void *buf,
@@ -335,28 +519,21 @@ ssize_t InsulinDeliveryDevice::onWriteIddStatusReaderControlPoint(struct bt_conn
                                                                   uint8_t flags)
 {
     ARG_UNUSED(flags);
-    if (offset != 0U)
+    const ssize_t error = checkRequest(conn, attr, buf, len, offset);
+    if (error != 0)
     {
-        return BT_GATT_ERR(BT_ATT_ERR_INVALID_OFFSET);
-    }
-    if (buf == nullptr || len < MIN_REQUEST_LENGTH || len > MAX_REQUEST_LENGTH)
-    {
-        return BT_GATT_ERR(BT_ATT_ERR_INVALID_ATTRIBUTE_LEN);
-    }
-    if (!bt_gatt_is_subscribed(conn, attr, BT_GATT_CCC_INDICATE))
-    {
-        return BT_GATT_ERR(BT_ATT_ERR_CCC_IMPROPER_CONF);
+        return error;
     }
     {
         utils::lock_guard lock(sMutex);
-        if (sReaderConn != nullptr)
+        if (!startProcedureLocked(conn))
         {
             return BT_GATT_ERR(BT_ATT_ERR_PROCEDURE_IN_PROGRESS);
         }
         const SystemClock clock{};
+        sHandler.abortTransfer();
         sReader.packet = sModel.handleStatusReader(static_cast<const uint8_t *>(buf), len, clock.now());
         sReader.pending = true;
-        sReaderConn = bt_conn_ref(conn);
     }
     (void)k_work_reschedule(&sIndicationWork, K_NO_WAIT);
     return len;
@@ -365,8 +542,50 @@ ssize_t InsulinDeliveryDevice::onWriteIddStatusReaderControlPoint(struct bt_conn
 ssize_t InsulinDeliveryDevice::onWriteCommandControlPoint(struct bt_conn *conn, const struct bt_gatt_attr *attr,
                                                           const void *buf, uint16_t len, uint16_t offset, uint8_t flags)
 {
-    // TODO: Implement the function
-    return BT_GATT_ERR(BT_ATT_ERR_NOT_SUPPORTED);
+    ARG_UNUSED(flags);
+    const ssize_t error = checkRequest(conn, attr, buf, len, offset);
+    if (error != 0)
+    {
+        return error;
+    }
+    const auto *request = static_cast<const uint8_t *>(buf);
+    if (IdsCommandHandler::usesCommandData(request, len) &&
+        !bt_gatt_is_subscribed(conn, sCommandDataAttr, BT_GATT_CCC_NOTIFY))
+    {
+        return BT_GATT_ERR(BT_ATT_ERR_CCC_IMPROPER_CONF);
+    }
+
+    IdsCommandEvent event{};
+    {
+        utils::lock_guard lock(sMutex);
+        if (!startProcedureLocked(conn))
+        {
+            return BT_GATT_ERR(BT_ATT_ERR_PROCEDURE_IN_PROGRESS);
+        }
+        const SystemClock clock{};
+        const IdsCommandHandler::Outcome outcome = sHandler.handle(request, len, sModel, clock.now());
+        sDataNext = 0U;
+        sDataEnd = outcome.dataPackets;
+        sCommand.packet = outcome.response;
+        sCommand.pending = outcome.response.length > 0U;
+        event = outcome.event;
+        if (const auto *bolus = std::get_if<BolusRequest>(&event))
+        {
+            sModel.expectBolus(bolus->request.number);
+        }
+    }
+    LOG_INF("Command 0x%04x from the phone", static_cast<unsigned>(sys_get_le16(request)));
+    // Without the lock: stop and cancel are answered before this returns
+    std::visit(
+        [](const auto &request) {
+            if constexpr (!std::is_same_v<std::decay_t<decltype(request)>, std::monostate>)
+            {
+                sDispatcher->dispatch(request);
+            }
+        },
+        event);
+    (void)k_work_reschedule(&sIndicationWork, K_NO_WAIT);
+    return len;
 }
 
 ssize_t InsulinDeliveryDevice::onWriteIddRecordAccessControlPoint(struct bt_conn *conn, const struct bt_gatt_attr *attr,

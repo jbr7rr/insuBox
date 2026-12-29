@@ -26,7 +26,9 @@ enum class OperationalState : uint8_t
 enum class IddFeatureFlags : uint32_t
 {
     BASAL_RATE = BIT(1),
-    TBR_ABSOLUTE = BIT(2)
+    TBR_ABSOLUTE = BIT(2),
+    FAST_BOLUS = BIT(5),
+    BOLUS_ACTIVATION_TYPE = BIT(10)
 };
 
 enum class StatusReaderOpCode : uint16_t
@@ -35,6 +37,8 @@ enum class StatusReaderOpCode : uint16_t
     RESET_STATUS = 0x030C,
     GET_ACTIVE_BOLUS_IDS = 0x0330,
     GET_ACTIVE_BOLUS_IDS_RESPONSE = 0x033F,
+    GET_ACTIVE_BOLUS_DELIVERY = 0x0356,
+    GET_ACTIVE_BOLUS_DELIVERY_RESPONSE = 0x0359,
     GET_ACTIVE_BASAL_RATE = 0x0365,
     GET_ACTIVE_BASAL_RATE_RESPONSE = 0x036A,
     GET_TOTAL_DAILY_INSULIN = 0x0395,
@@ -52,9 +56,85 @@ enum class StatusReaderResponse : uint8_t
     PROCEDURE_NOT_APPLICABLE = 0x74
 };
 
+enum class CommandOpCode : uint16_t
+{
+    RESPONSE_CODE = 0x0F55,
+    SET_THERAPY_CONTROL_STATE = 0x0F5A,
+    SNOOZE_ANNUNCIATION = 0x0F69,
+    SNOOZE_ANNUNCIATION_RESPONSE = 0x0F96,
+    CONFIRM_ANNUNCIATION = 0x0F99,
+    CONFIRM_ANNUNCIATION_RESPONSE = 0x0FA5,
+    READ_BASAL_PROFILE = 0x0FAA,
+    READ_BASAL_PROFILE_RESPONSE = 0x0FC3,
+    WRITE_BASAL_PROFILE = 0x0FCC,
+    WRITE_BASAL_PROFILE_RESPONSE = 0x0FF0,
+    SET_TBR = 0x0FFF,
+    CANCEL_TBR = 0x1111,
+    SET_BOLUS = 0x114B,
+    SET_BOLUS_RESPONSE = 0x1177,
+    CANCEL_BOLUS = 0x1178,
+    CANCEL_BOLUS_RESPONSE = 0x1187,
+    GET_AVAILABLE_BOLUSES = 0x1188,
+    GET_AVAILABLE_BOLUSES_RESPONSE = 0x11B4,
+    GET_TEMPLATE_STATUS = 0x11EE,
+    GET_TEMPLATE_STATUS_RESPONSE = 0x1212,
+    RESET_TEMPLATE_STATUS = 0x121D,
+    ACTIVATE_PROFILE_TEMPLATES = 0x122E,
+    ACTIVATE_PROFILE_TEMPLATES_RESPONSE = 0x1247,
+    GET_ACTIVATED_PROFILE_TEMPLATES = 0x1248,
+    GET_ACTIVATED_PROFILE_TEMPLATES_RESPONSE = 0x1274
+};
+
+enum class CommandResponse : uint8_t
+{
+    SUCCESS = 0x0F,
+    OP_CODE_NOT_SUPPORTED = 0x70,
+    INVALID_OPERAND = 0x71,
+    PROCEDURE_NOT_COMPLETED = 0x72,
+    PARAMETER_OUT_OF_RANGE = 0x73,
+    PROCEDURE_NOT_APPLICABLE = 0x74,
+    PLAUSIBILITY_CHECK_FAILED = 0x75,
+    MAXIMUM_BOLUS_NUMBER_REACHED = 0x76
+};
+
 enum class TbrType : uint8_t
 {
     ABSOLUTE = 0x33
+};
+
+enum class TbrDeliveryContext : uint8_t
+{
+    UNDETERMINED = 0x0F,
+    DEVICE_BASED = 0x33,
+    REMOTE_CONTROL = 0x3C,
+    AP_CONTROLLER = 0x55
+};
+
+enum class BolusType : uint8_t
+{
+    FAST = 0x33
+};
+
+enum class BolusValueSelection : uint8_t
+{
+    PROGRAMMED = 0x0F,
+    REMAINING = 0x33,
+    DELIVERED = 0x3C
+};
+
+enum class TemplateType : uint8_t
+{
+    BASAL_RATE_PROFILE = 0x33
+};
+
+/// Where a bolus comes from, as told by the sender (IDS 4.6.2.18.3). Never use it for a safety decision.
+enum class BolusActivationType : uint8_t
+{
+    UNDETERMINED = 0x0F,
+    MANUAL = 0x33,
+    RECOMMENDED = 0x3C,
+    RECOMMENDED_CHANGED = 0x55,
+    COMMANDED = 0x5A ///< Without user interaction, by an automated system
 };
 
 enum class StatusChangedFlags : uint8_t

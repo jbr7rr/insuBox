@@ -843,3 +843,38 @@ TEST_F(HmiServiceTest, therapyRequests_Should_SayTheyComeFromTheScreen)
     // Assert
     EXPECT_EQ(sources, std::vector<RequestSource>(3U, RequestSource::PUMP_SCREEN));
 }
+
+TEST_F(HmiServiceTest, phoneCommands_Should_GiveATone_UnlessCommandedOrMuted)
+{
+    // Arrange
+    int tones = 0;
+    mEventDispatcher.subscribe<HmiAudioRequest>([&](const HmiAudioRequest &) { ++tones; });
+    mHmiService.init();
+    PumpTherapySnapshot snap{};
+    const auto startBolus = [&](RequestSource source, BolusActivationType type) {
+        tones = 0;
+        ++snap.activeBolusId;
+        snap.activeBolus = ActiveBolus{1.0f, source, type};
+        mEventDispatcher.dispatch(snap);
+        mEventDispatcher.dispatch(snap); // Only at the start
+        return tones;
+    };
+
+    // Act and assert
+    EXPECT_EQ(startBolus(RequestSource::PHONE, BolusActivationType::MANUAL), 1);
+    EXPECT_EQ(startBolus(RequestSource::PHONE, BolusActivationType::UNDETERMINED), 1);
+    EXPECT_EQ(startBolus(RequestSource::PHONE, BolusActivationType::COMMANDED), 0);
+    EXPECT_EQ(startBolus(RequestSource::PUMP_SCREEN, BolusActivationType::MANUAL), 0);
+
+    tones = 0;
+    ++snap.phoneProfileChanges;
+    mEventDispatcher.dispatch(snap);
+    EXPECT_EQ(tones, 1);
+
+    static_cast<IHmiCallback &>(mHmiService).setHmiChimesMuted(true);
+    EXPECT_EQ(startBolus(RequestSource::PHONE, BolusActivationType::MANUAL), 0);
+    ++snap.phoneProfileChanges;
+    mEventDispatcher.dispatch(snap);
+    EXPECT_EQ(tones, 0);
+    mHmiService.flushWork();
+}

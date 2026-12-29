@@ -18,9 +18,13 @@ namespace
         std::vector<uint8_t> data;
     };
 
-    std::array<struct bt_gatt_attr, 4> sAttrs{};
+    std::array<struct bt_gatt_attr, 9> sAttrs{};
     std::vector<Sent> sSent;
     int sIndicateError = 0;
+    int sNotifyError = 0;
+    int sNotifySuccesses = 0; // Before the error
+    bool sSubscribed = true;
+    std::vector<std::vector<uint8_t>> sNotified;
     int sAttempts = 0;
     int sConnRefs = 0;
     int sPhone = 0;
@@ -40,6 +44,9 @@ namespace
             item.params->destroy(item.params);
         }
     }
+
+    const std::vector<uint8_t> BOLUS = {0x4B, 0x11, 0x00, 0x33, 0x0F, 0xF0, 0, 0, 0, 0}; // 1.5 U
+    const std::vector<uint8_t> CANCEL_TBR = {0x11, 0x11};
 
     void runWork()
     {
@@ -75,7 +82,19 @@ void bt_conn_unref(struct bt_conn *)
 
 bool bt_gatt_is_subscribed(struct bt_conn *, const struct bt_gatt_attr *, uint16_t)
 {
-    return true;
+    return sSubscribed;
+}
+
+int bt_gatt_notify_cb(struct bt_conn *, struct bt_gatt_notify_params *params)
+{
+    if (sNotifyError == 0 || sNotifySuccesses > 0)
+    {
+        sNotifySuccesses -= (sNotifyError == 0) ? 0 : 1;
+        const auto *data = static_cast<const uint8_t *>(params->data);
+        sNotified.push_back({data, data + params->len});
+        return 0;
+    }
+    return sNotifyError;
 }
 
 struct bt_gatt_attr *bt_gatt_find_by_uuid(const struct bt_gatt_attr *, uint16_t, const struct bt_uuid *uuid)
@@ -102,7 +121,12 @@ class TestDevice : public InsulinDeliveryDevice
 {
 public:
     using InsulinDeliveryDevice::init;
+    using InsulinDeliveryDevice::onAlarmSnoozed;
     using InsulinDeliveryDevice::onIddAnnunciationStatusUpdated;
+    using InsulinDeliveryDevice::onPhoneDisconnected;
+    using InsulinDeliveryDevice::onRequestAnswer;
+    using InsulinDeliveryDevice::onTherapySnapshot;
+    using InsulinDeliveryDevice::onWriteCommandControlPoint;
     using InsulinDeliveryDevice::onWriteIddStatusReaderControlPoint;
 };
 
@@ -113,7 +137,11 @@ protected:
     {
         gSettings = {};
         sIndicateError = 0;
-        mDevice.init();
+        sNotifyError = 0;
+        sSubscribed = true;
+        sNotified.clear();
+        mDevice.init(mDispatcher);
+        mDispatcher.subscribe<BolusRequest>([this](const BolusRequest &request) { mBoluses.push_back(request); });
         runWork();
         confirmAll();
         runWork();
@@ -126,6 +154,10 @@ protected:
     {
         sIndicateError = 0;
         gSettings.saveError = 0;
+        for (const BolusRequest &bolus : mBoluses)
+        {
+            answerBolus(bolus, SafetyRejectReason::CANCELED); // The state of the device outlives the test
+        }
         k_msleep(150);
         confirmAll();
         mDevice.onIddAnnunciationStatusUpdated(AnnunciationType::BATTERY_LOW, true);
@@ -141,6 +173,37 @@ protected:
         return mDevice.onWriteIddStatusReaderControlPoint(phone(), nullptr, reset.data(), reset.size(), 0U, 0U);
     }
 
+    ssize_t command(const std::vector<uint8_t> &data)
+    {
+        return mDevice.onWriteCommandControlPoint(phone(), nullptr, data.data(), static_cast<uint16_t>(data.size()), 0U,
+                                                  0U);
+    }
+
+    void answerBolus(const BolusRequest &bolus, SafetyRejectReason reason, uint16_t id = 0U)
+    {
+        mDevice.onRequestAnswer({bolus.request, RequestKind::BOLUS, reason == SafetyRejectReason::NONE, reason, id});
+    }
+
+    /// Ask the status reader and return its response.
+    std::vector<uint8_t> read(const std::vector<uint8_t> &request)
+    {
+        sSent.clear();
+        (void)mDevice.onWriteIddStatusReaderControlPoint(phone(), nullptr, request.data(),
+                                                         static_cast<uint16_t>(request.size()), 0U, 0U);
+        runWork();
+        std::vector<uint8_t> response{};
+        for (const Sent &sent : sSent)
+        {
+            response = sent.toOnePhone ? sent.data : response;
+        }
+        confirmAll();
+        runWork();
+        confirmAll();
+        return response;
+    }
+
+    std::vector<BolusRequest> mBoluses;
+    EventDispatcher mDispatcher;
     TestDevice mDevice;
 };
 
@@ -229,9 +292,272 @@ TEST_F(InsulinDeliveryDeviceTest, saving_Should_NotFollowTheFastRetry_When_Stora
 TEST_F(InsulinDeliveryDeviceTest, alarm_Should_ReachPhone_When_StorageFails)
 {
     gSettings.saveError = -EIO;
-    mDevice.init();
+    mDevice.init(mDispatcher);
     mDevice.onIddAnnunciationStatusUpdated(AnnunciationType::BATTERY_LOW, false);
     runWork();
     ASSERT_EQ(sSent.size(), 2U);
     EXPECT_EQ(sSent[0].data[0], 0x01);
+}
+
+TEST_F(InsulinDeliveryDeviceTest, command_Should_WaitForThePump_And_BlockOtherRequests)
+{
+    // Arrange
+    std::vector<BolusRequest> requests;
+    mDispatcher.subscribe<BolusRequest>([&](const BolusRequest &request) { requests.push_back(request); });
+
+    // Act: 1.5 U
+    EXPECT_EQ(command(BOLUS), static_cast<ssize_t>(BOLUS.size()));
+    runWork();
+
+    // Assert
+    ASSERT_EQ(requests.size(), 1U);
+    EXPECT_FLOAT_EQ(requests[0].amount, 1.5f);
+    EXPECT_TRUE(sSent.empty());
+    EXPECT_EQ(askStatusReader(), BT_GATT_ERR(BT_ATT_ERR_PROCEDURE_IN_PROGRESS));
+    EXPECT_EQ(command(CANCEL_TBR), BT_GATT_ERR(BT_ATT_ERR_PROCEDURE_IN_PROGRESS));
+
+    mDevice.onRequestAnswer({requests[0].request, RequestKind::BOLUS, true, SafetyRejectReason::NONE, 0x1234});
+    runWork();
+    ASSERT_EQ(sSent.size(), 1U);
+    EXPECT_EQ(sSent[0].data, (std::vector<uint8_t>{0x77, 0x11, 0x34, 0x12}));
+    EXPECT_EQ(askStatusReader(), BT_GATT_ERR(BT_ATT_ERR_PROCEDURE_IN_PROGRESS));
+    confirmAll();
+    EXPECT_EQ(sConnRefs, 0);
+    EXPECT_EQ(askStatusReader(), 4);
+}
+
+TEST_F(InsulinDeliveryDeviceTest, command_Should_AllowAnAnswerWithinTheCall)
+{
+    // Arrange: stop is answered before the write returns
+    mDispatcher.subscribe<StopTherapy>(
+        [this](const StopTherapy &stop) { mDevice.onRequestAnswer({stop.request, RequestKind::STOP_THERAPY, true}); });
+
+    // Act
+    EXPECT_EQ(command({0x5A, 0x0F, 0x33}), 3);
+    runWork();
+
+    // Assert
+    ASSERT_EQ(sSent.size(), 1U);
+    EXPECT_EQ(sSent[0].data, (std::vector<uint8_t>{0x55, 0x0F, 0x5A, 0x0F, 0x0F}));
+}
+
+TEST_F(InsulinDeliveryDeviceTest, lateAnswer_Should_NotReachTheNextPhone)
+{
+    // Arrange
+    RequestId first{};
+    mDispatcher.subscribe<BolusRequest>([&](const BolusRequest &request) { first = request.request; });
+    (void)command(BOLUS);
+
+    // Act: the phone leaves, comes back and asks something else
+    mDevice.onPhoneDisconnected(phone());
+    EXPECT_EQ(sConnRefs, 0);
+    EXPECT_EQ(command(CANCEL_TBR), 2);
+    mDevice.onRequestAnswer({first, RequestKind::BOLUS, true, SafetyRejectReason::NONE, 7U});
+    runWork();
+
+    // Assert
+    EXPECT_TRUE(sSent.empty());
+    mDevice.onPhoneDisconnected(phone());
+    EXPECT_EQ(sConnRefs, 0);
+}
+
+TEST_F(InsulinDeliveryDeviceTest, command_Should_BePossibleAgain_When_ThePumpNeverAnswers)
+{
+    // Act and assert
+    EXPECT_EQ(command(BOLUS), static_cast<ssize_t>(BOLUS.size()));
+    k_msleep(29000);
+    EXPECT_EQ(command(CANCEL_TBR), BT_GATT_ERR(BT_ATT_ERR_PROCEDURE_IN_PROGRESS));
+    k_msleep(1100);
+    EXPECT_EQ(command(CANCEL_TBR), 2);
+    mDevice.onPhoneDisconnected(phone());
+    EXPECT_EQ(sConnRefs, 0);
+}
+
+TEST_F(InsulinDeliveryDeviceTest, basalProfile_Should_BeNotifiedBeforeTheResponse)
+{
+    // Arrange: 4 blocks need two notifications
+    PumpTherapySnapshot pump{};
+    pump.basalProfile.segmentCount = 4U;
+    for (uint8_t i = 0U; i < 4U; ++i)
+    {
+        pump.basalProfile.segments[i] = BasalSegment{static_cast<uint16_t>(i * 60U), 1.0f};
+    }
+    mDevice.onTherapySnapshot(pump);
+    runWork();
+    confirmAll();
+    runWork();
+    confirmAll();
+
+    // Act: no free buffer at first
+    sNotifyError = -ENOMEM;
+    EXPECT_EQ(command({0xAA, 0x0F, 0x01}), 3);
+    runWork();
+    EXPECT_TRUE(sSent.empty());
+    sNotifyError = 0;
+    k_msleep(150);
+
+    // Assert
+    ASSERT_EQ(sNotified.size(), 2U);
+    EXPECT_EQ(sNotified[0].size(), 17U);
+    EXPECT_EQ(sNotified[1].size(), 9U);
+    ASSERT_EQ(sSent.size(), 1U);
+    EXPECT_EQ(sSent[0].data, (std::vector<uint8_t>{0x55, 0x0F, 0xAA, 0x0F, 0x0F}));
+}
+
+TEST_F(InsulinDeliveryDeviceTest, badWrites_Should_BeRefusedAtOnce)
+{
+    EXPECT_EQ(command({0x11}), BT_GATT_ERR(BT_ATT_ERR_INVALID_ATTRIBUTE_LEN));
+    EXPECT_EQ(command(std::vector<uint8_t>(18U)), BT_GATT_ERR(BT_ATT_ERR_INVALID_ATTRIBUTE_LEN));
+    EXPECT_EQ(mDevice.onWriteCommandControlPoint(phone(), nullptr, BOLUS.data(), 4U, 2U, 0U),
+              BT_GATT_ERR(BT_ATT_ERR_INVALID_OFFSET));
+    sSubscribed = false;
+    EXPECT_EQ(command(BOLUS), BT_GATT_ERR(BT_ATT_ERR_CCC_IMPROPER_CONF));
+    EXPECT_EQ(sConnRefs, 0);
+}
+
+TEST_F(InsulinDeliveryDeviceTest, snoozedAlarm_Should_BeSentAgain_When_TheTimeIsOver)
+{
+    // Arrange
+    mDevice.onIddAnnunciationStatusUpdated(AnnunciationType::MAX_DELIVERY, false);
+    runWork();
+    confirmAll();
+    runWork();
+    confirmAll();
+    const auto lastStatus = [] {
+        for (auto sent = sSent.rbegin(); sent != sSent.rend(); ++sent)
+        {
+            if (sent->data.size() == 6U)
+            {
+                return sent->data[5];
+            }
+        }
+        return uint8_t{0U};
+    };
+
+    // Act
+    mDevice.onAlarmSnoozed(AnnunciationType::MAX_DELIVERY);
+    runWork();
+    const uint8_t snoozed = lastStatus();
+    confirmAll();
+    runWork();
+    confirmAll();
+    k_sleep(K_SECONDS(121));
+    runWork();
+
+    // Assert
+    EXPECT_EQ(snoozed, 0x3C);
+    EXPECT_EQ(lastStatus(), 0x33);
+}
+
+TEST_F(InsulinDeliveryDeviceTest, bolus_Should_NotBeRepeated_While_TheFirstMayStillStart)
+{
+    // Arrange: the phone leaves before the pump answers
+    const std::vector<uint8_t> getIds = {0x30, 0x03};
+    const std::vector<uint8_t> getDelivered = {0xC0, 0x03};
+    PumpTherapySnapshot pump{};
+    pump.deliveredValid = true;
+    mDevice.onTherapySnapshot(pump);
+    (void)command(BOLUS);
+    mDevice.onPhoneDisconnected(phone());
+    const auto expectPending = [&]() {
+        EXPECT_EQ(read(getIds), (std::vector<uint8_t>{0x03, 0x03, 0x30, 0x03, 0x72}));
+        EXPECT_EQ(read(getDelivered), (std::vector<uint8_t>{0x03, 0x03, 0xC0, 0x03, 0x72}));
+        (void)command(BOLUS);
+        runWork();
+        confirmAll();
+        EXPECT_EQ(mBoluses.size(), 1U);
+    };
+
+    // Act and assert: no answer yet, then accepted but not in a snapshot
+    expectPending();
+    answerBolus(mBoluses[0], SafetyRejectReason::NONE, 7U);
+    mDevice.onTherapySnapshot(pump);
+    expectPending();
+
+    pump.activeBolusId = 7U;
+    pump.lastBolusId = 7U;
+    mDevice.onTherapySnapshot(pump);
+    EXPECT_EQ(read(getIds), (std::vector<uint8_t>{0x3F, 0x03, 0x01, 0x07, 0x00}));
+    EXPECT_GT(read(getDelivered).size(), 5U); // Longer than an error
+}
+
+TEST_F(InsulinDeliveryDeviceTest, bolus_Should_BePossibleAgain_When_ThePumpRefusedTheFirst)
+{
+    // Arrange
+    (void)command(BOLUS);
+    mDevice.onPhoneDisconnected(phone());
+
+    // Act
+    answerBolus(mBoluses[0], SafetyRejectReason::REQUEST_TOO_OLD);
+    (void)command(BOLUS);
+
+    // Assert
+    EXPECT_EQ(mBoluses.size(), 2U);
+    mDevice.onPhoneDisconnected(phone());
+    EXPECT_EQ(sConnRefs, 0);
+}
+
+TEST_F(InsulinDeliveryDeviceTest, unsentResponse_Should_NotBlockAStopForever)
+{
+    // Arrange
+    int stops = 0;
+    mDispatcher.subscribe<StopTherapy>([&stops](const StopTherapy &) { ++stops; });
+    sIndicateError = -ENOMEM;
+    EXPECT_EQ(askStatusReader(), 4);
+    k_msleep(31000);
+
+    // Act
+    sIndicateError = 0;
+    const ssize_t result = command({0x5A, 0x0F, 0x33});
+
+    // Assert
+    EXPECT_EQ(result, 3);
+    EXPECT_EQ(stops, 1);
+    mDevice.onPhoneDisconnected(phone());
+    EXPECT_EQ(sConnRefs, 0);
+}
+
+TEST_F(InsulinDeliveryDeviceTest, unconfirmedResponse_Should_KeepTheControlPoints)
+{
+    // Arrange
+    EXPECT_EQ(askStatusReader(), 4);
+    runWork();
+
+    // Act
+    k_msleep(31000);
+
+    // Assert: its buffer is still in use
+    EXPECT_EQ(command(CANCEL_TBR), BT_GATT_ERR(BT_ATT_ERR_PROCEDURE_IN_PROGRESS));
+    confirmAll();
+    EXPECT_EQ(sConnRefs, 0);
+}
+
+TEST_F(InsulinDeliveryDeviceTest, basalProfile_Should_ReportAnError_When_PartOfItIsLost)
+{
+    // Arrange: 4 blocks need two notifications
+    PumpTherapySnapshot pump{};
+    pump.basalProfile.segmentCount = 4U;
+    mDevice.onTherapySnapshot(pump);
+    runWork();
+    confirmAll();
+    runWork();
+    confirmAll();
+
+    for (const size_t successes : {0U, 1U})
+    {
+        sNotified.clear();
+        sNotifySuccesses = static_cast<int>(successes);
+        sNotifyError = -EIO;
+
+        // Act
+        EXPECT_EQ(command({0xAA, 0x0F, 0x01}), 3);
+        runWork();
+
+        // Assert
+        EXPECT_EQ(sNotified.size(), successes);
+        ASSERT_EQ(sSent.size(), 1U);
+        EXPECT_EQ(sSent[0].data, (std::vector<uint8_t>{0x55, 0x0F, 0xAA, 0x0F, 0x72}));
+        confirmAll();
+    }
+    sNotifySuccesses = 0;
 }

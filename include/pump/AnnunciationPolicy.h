@@ -9,6 +9,9 @@
  */
 namespace annunciation_policy
 {
+    /// An alarm is never silent for longer than this while its cause is still there.
+    constexpr int64_t SNOOZE_SEC = 120;
+
     /**
      * @brief Rank an annunciation by how serious it is.
      *
