@@ -1815,3 +1815,42 @@ TEST(DeliveryLedgerTest, log_Should_NotStartANewPage_While_TheFullOneIsNotSaved)
         EXPECT_EQ(entries[i].sequence, i + 1U);
     }
 }
+
+TEST(DeliveryLedgerTest, init_Should_UseSinglePassLoadAllInsteadOfPerKeyReads)
+{
+    // Arrange: populate state + multiple log pages, then reboot into a fresh ledger
+    InMemoryStorage storage;
+    {
+        DeliveryLedger writer(storage);
+        ASSERT_EQ(writer.init(), 0);
+        SafetyLimits limits{};
+        limits.maxSingleBolusUnits = 12.0f;
+        ASSERT_EQ(writer.saveSafetyLimits(limits), 0);
+        BasalProfile profile{};
+        profile.segmentCount = 1U;
+        profile.segments[0] = BasalSegment{0U, 1.5f};
+        ASSERT_EQ(writer.saveBasalProfile(profile), 0);
+        PlungerState plunger{};
+        plunger.reservoirAttached = true;
+        plunger.reservoirKnown = true;
+        plunger.reservoirUnits = 180.0f;
+        plunger.primed = true;
+        ASSERT_EQ(writer.savePlungerState(plunger), 0);
+        appendBoluses(writer, 70U);
+    }
+
+    const size_t readsBefore = storage.getReadCount();
+    const size_t scansBefore = storage.getLoadAllCount();
+
+    // Act
+    DeliveryLedger reader(storage);
+    ASSERT_EQ(reader.init(), 0);
+
+    // Assert: exactly 1 single-pass scan and 0 per-key reads during boot
+    EXPECT_EQ(storage.getLoadAllCount() - scansBefore, 1U);
+    EXPECT_EQ(storage.getReadCount() - readsBefore, 0U);
+    EXPECT_FLOAT_EQ(reader.getSafetyLimits().maxSingleBolusUnits, 12.0f);
+    EXPECT_FLOAT_EQ(reader.getBasalProfile().segments[0].rateUph, 1.5f);
+    EXPECT_FLOAT_EQ(reader.getPlungerState().reservoirUnits, 180.0f);
+    EXPECT_EQ(readLog(reader).size(), 70U);
+}

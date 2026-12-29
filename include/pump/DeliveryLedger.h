@@ -513,10 +513,18 @@ private:
     int persistActiveLogPage();
     int persistInFlight();
     int loadAllState();
+    int applyBootScanState(const void *scanPtr);
     int loadHistory();
     int readHistory();
+    int parseHistoryBlob(int histRc, const void *data, size_t histLen);
+    int finalizeLoadedHistory(int shiftRc, int historyRc);
     int loadInFlight();
-    void loadTherapyStopped();
+    void applyLoadedTherapyStopped(uint8_t statusCode, uint32_t therapyCode);
+    void applyLoadedTimeZone(uint8_t statusCode, const void *zoneBlob);
+    void resetLogPageState();
+    void handleScannedLogPage(size_t pageIdx, int readRc, const void *data, size_t len, bool &foundAny,
+                              uint32_t &maxLastSeq, uint32_t &corruptMask);
+    void finishLogPageScan(bool foundAny, uint32_t maxLastSeq, uint32_t corruptMask);
     int recoverInFlight();
     int loadMissedShift();
     int storeMissedShift(int64_t totalSec);
@@ -526,7 +534,6 @@ private:
     int recoverHistory(time_t now);
     void keepNextDeliveryIdAfterInFlight();
     void loadLogPages();
-    void loadTimeZone();
     void collectOrderedLogPages(std::array<uint8_t, LOG_PAGE_COUNT> &outOrder, size_t &outPageCount) const;
     bool readLogEntryFromPage(uint8_t pageIdx, size_t offset, LedgerLogEntry &outEntry) const;
     bool loadPageIntoReadCache(uint8_t pageIdx) const;

@@ -52,6 +52,7 @@ public:
     int read(const char *key, void *data, size_t maxLen, size_t &actualLen) override
     {
         actualLen = 0U;
+        ++mReadCount;
         if (key == nullptr || data == nullptr || maxLen == 0U)
         {
             return -EINVAL;
@@ -83,6 +84,37 @@ public:
             return -EINVAL;
         }
         mStore.erase(std::string(key));
+        return 0;
+    }
+
+    int loadAll(LoadAllCallback cb, void *ctx, void *scratch, size_t scratchSize) override
+    {
+        if (cb == nullptr || scratch == nullptr || scratchSize == 0U)
+        {
+            return -EINVAL;
+        }
+        ++mLoadAllCount;
+        bool failKeyDelivered = false;
+        for (const auto &entry : mStore)
+        {
+            if (!mFailReadKey.empty() && mFailReadKey == entry.first)
+            {
+                failKeyDelivered = true;
+                cb(entry.first.c_str(), -EIO, nullptr, 0U, ctx);
+                continue;
+            }
+            if (entry.second.size() > scratchSize)
+            {
+                cb(entry.first.c_str(), -ENOSPC, nullptr, entry.second.size(), ctx);
+                continue;
+            }
+            std::memcpy(scratch, entry.second.data(), entry.second.size());
+            cb(entry.first.c_str(), 0, scratch, entry.second.size(), ctx);
+        }
+        if (!mFailReadKey.empty() && !failKeyDelivered)
+        {
+            cb(mFailReadKey.c_str(), -EIO, nullptr, 0U, ctx);
+        }
         return 0;
     }
 
@@ -118,6 +150,8 @@ public:
     {
         mStore.clear();
         mWriteCount = 0U;
+        mReadCount = 0U;
+        mLoadAllCount = 0U;
         mLastWriteBytes = 0U;
         mFailReadKey.clear();
         mOnWrite = nullptr;
@@ -125,6 +159,14 @@ public:
     size_t getWriteCount() const
     {
         return mWriteCount;
+    }
+    size_t getReadCount() const
+    {
+        return mReadCount;
+    }
+    size_t getLoadAllCount() const
+    {
+        return mLoadAllCount;
     }
     size_t getLastWriteBytes() const
     {
@@ -134,6 +176,8 @@ public:
 private:
     std::map<std::string, std::vector<uint8_t>> mStore;
     size_t mWriteCount{0U};
+    size_t mReadCount{0U};
+    size_t mLoadAllCount{0U};
     size_t mLastWriteBytes{0U};
     bool mFailInit{false};
     bool mFailNextWrite{false};

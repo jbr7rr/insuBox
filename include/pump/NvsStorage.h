@@ -56,6 +56,17 @@ public:
      */
     int remove(const char *key) override;
 
+    /**
+     * @brief Scan all keys under `<subtreePrefix>` in a single `settings_load_subtree_direct()` pass.
+     *
+     * @param cb Callback invoked once per stored key.
+     * @param ctx Opaque context forwarded to @p cb.
+     * @param scratch Caller-provided buffer used to read each blob.
+     * @param scratchSize Capacity of @p scratch in bytes.
+     * @return 0 on success, or a negative `errno` on failure.
+     */
+    int loadAll(LoadAllCallback cb, void *ctx, void *scratch, size_t scratchSize) override;
+
 private:
     bool buildFullKey(const char *key, char *outBuf, size_t outBufSize) const;
 

@@ -430,14 +430,31 @@ TEST_F(IdsCommandHandlerTest, alarms_Should_BeSnoozedAndConfirmedById)
 
     // Act and assert
     const auto snooze = send({0x69, 0x0F, 0x34, 0x12});
-    EXPECT_EQ(bytes(snooze.response), (Bytes{0x96, 0x0F, 0x34, 0x12}));
+    EXPECT_EQ(snooze.response.length, 0U);
     ASSERT_TRUE(std::holds_alternative<AlarmSnooze>(snooze.event));
-    EXPECT_EQ(std::get<AlarmSnooze>(snooze.event).annunciation, AnnunciationType::OCCLUSION_DETECTED);
+    const auto &snoozeEv = std::get<AlarmSnooze>(snooze.event);
+    EXPECT_EQ(snoozeEv.annunciation, AnnunciationType::OCCLUSION_DETECTED);
+    const IdsPacket snoozeResp =
+        mHandler.onAnswer(RequestAnswer{snoozeEv.request, RequestKind::ALARM_SNOOZE, true}, mPump);
+    EXPECT_EQ(bytes(snoozeResp), (Bytes{0x96, 0x0F, 0x34, 0x12}));
 
     const auto confirm = send({0x99, 0x0F, 0x34, 0x12});
-    EXPECT_EQ(bytes(confirm.response), (Bytes{0xA5, 0x0F, 0x34, 0x12}));
+    EXPECT_EQ(confirm.response.length, 0U);
     ASSERT_TRUE(std::holds_alternative<AlarmAcknowledge>(confirm.event));
-    EXPECT_EQ(std::get<AlarmAcknowledge>(confirm.event).annunciation, AnnunciationType::OCCLUSION_DETECTED);
+    const auto &confirmEv = std::get<AlarmAcknowledge>(confirm.event);
+    EXPECT_EQ(confirmEv.annunciation, AnnunciationType::OCCLUSION_DETECTED);
+    const IdsPacket confirmResp =
+        mHandler.onAnswer(RequestAnswer{confirmEv.request, RequestKind::ALARM_ACK, true}, mPump);
+    EXPECT_EQ(bytes(confirmResp), (Bytes{0xA5, 0x0F, 0x34, 0x12}));
+
+    // Busy rejection (e.g. full command queue) must return PROCEDURE_NOT_COMPLETED
+    const auto busyConfirm = send({0x99, 0x0F, 0x34, 0x12});
+    ASSERT_TRUE(std::holds_alternative<AlarmAcknowledge>(busyConfirm.event));
+    const IdsPacket busyResp =
+        mHandler.onAnswer(RequestAnswer{std::get<AlarmAcknowledge>(busyConfirm.event).request, RequestKind::ALARM_ACK,
+                                        false, SafetyRejectReason::PUMP_BUSY},
+                          mPump);
+    EXPECT_EQ(bytes(busyResp), (Bytes{0x55, 0x0F, 0x99, 0x0F, NOT_COMPLETED}));
 
     for (const uint8_t opCode : {0x69, 0x99})
     {

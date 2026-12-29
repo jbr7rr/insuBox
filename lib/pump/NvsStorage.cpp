@@ -52,6 +52,39 @@ namespace
         ctx->found = true;
         return 0;
     }
+    struct LoadAllContext
+    {
+        IStorage::LoadAllCallback cb;
+        void *userCtx;
+        void *scratch;
+        size_t scratchSize;
+    };
+
+    int settingsLoadAllCb(const char *key, size_t len, settings_read_cb readCb, void *cbArg, void *param)
+    {
+        if (key == nullptr || param == nullptr || readCb == nullptr)
+        {
+            return 0;
+        }
+
+        auto *ctx = static_cast<LoadAllContext *>(param);
+        if (len > ctx->scratchSize)
+        {
+            ctx->cb(key, -ENOSPC, nullptr, len, ctx->userCtx);
+            return 0;
+        }
+
+        const ssize_t rc = readCb(cbArg, ctx->scratch, len);
+        if (rc < 0 || static_cast<size_t>(rc) != len)
+        {
+            const int err = (rc < 0) ? static_cast<int>(rc) : -EIO;
+            ctx->cb(key, err, nullptr, 0U, ctx->userCtx);
+            return 0;
+        }
+
+        ctx->cb(key, 0, ctx->scratch, len, ctx->userCtx);
+        return 0;
+    }
 } // namespace
 
 NvsStorage::NvsStorage(const char *subtreePrefix)
@@ -210,4 +243,31 @@ int NvsStorage::remove(const char *key)
         return rc;
     }
     return 0;
+}
+
+int NvsStorage::loadAll(LoadAllCallback cb, void *ctx, void *scratch, size_t scratchSize)
+{
+    if (cb == nullptr || scratch == nullptr || scratchSize == 0U)
+    {
+        LOG_ERR("Invalid NVS loadAll arguments");
+        return -EINVAL;
+    }
+
+    if (!mInitialized)
+    {
+        const int initRc = init();
+        if (initRc != 0)
+        {
+            return initRc;
+        }
+    }
+
+    LoadAllContext loadCtx = {
+        .cb = cb,
+        .userCtx = ctx,
+        .scratch = scratch,
+        .scratchSize = scratchSize,
+    };
+
+    return settings_load_subtree_direct(mPrefix, settingsLoadAllCb, &loadCtx);
 }

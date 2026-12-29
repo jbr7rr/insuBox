@@ -145,6 +145,11 @@ private:
     static constexpr int32_t AUDIO_TICK_INTERVAL_SEC = 1;
     static constexpr int64_t STOP_REMINDER_INTERVAL_SEC = 15 * 60;
     static constexpr int64_t MAX_REQUEST_WAIT_SEC = 10; ///< The phone gives up after 30 s and may ask again.
+    static constexpr size_t DEVICE_STATUS_QUEUE_DEPTH = 4U;
+    static constexpr size_t BOLUS_PROGRESS_QUEUE_DEPTH = 4U;
+    static constexpr size_t ANNUNCIATION_QUEUE_DEPTH = 8U;
+    static constexpr size_t HISTORY_PAGE_QUEUE_DEPTH = 1U;
+    static constexpr uint8_t NO_PENDING_HMI_TONE = 0xFFU;
     enum class CommandType : uint8_t
     {
         BOLUS_REQUEST = 0U,
@@ -157,17 +162,14 @@ private:
         SAFETY_LIMITS_UPDATE,
         CLOCK_JUMP_ACK,
         STORAGE_FAULT_RESET,
-        STATE_SNAPSHOT_REQUEST,
         ALARM_ACK,
         ALARM_SNOOZE,
-        HMI_AUDIO_REQUEST,
         CLEAR_OCCLUSION_FAULT,
         CLEAR_HARDWARE_FAULT,
         SET_TIME_ZONE,
         PHONE_TIME_ZONE_REPORT,
         REFUSE_PHONE_TIME_ZONE,
-        SET_CONFIRM_PHONE_TIME_ZONE,
-        HISTORY_PAGE_REQUEST
+        SET_CONFIRM_PHONE_TIME_ZONE
     };
 
     struct ServiceCommand
@@ -186,11 +188,9 @@ private:
             SafetyLimitsUpdate safetyLimits;
             AlarmAcknowledge alarmAck;
             AlarmSnooze alarmSnooze;
-            HmiAudioRequest hmiAudio;
             TimeZoneSetting timeZone;
             PhoneTimeZone phoneZone;
             bool confirmPhoneZone;
-            RequestHistoryPage history;
         } payload{};
     };
 
@@ -211,6 +211,13 @@ private:
     void enqueueCommand(const ServiceCommand &cmd);
     void enqueueCommand(CommandType type);
     void processQueuedCommands();
+    void processHmiAudioWork();
+    void processHistoryPageWork();
+    void processDeviceStatusUpdates();
+    void processBolusProgressUpdates();
+    void processAnnunciationUpdates();
+    void handlePumpStatusUpdate(const PumpStatus &status);
+    void handleBolusProgressUpdate(const BolusProgressUpdate &update);
     void dispatchCommand(const ServiceCommand &cmd);
 
     /// What can still stop a delivery or a resume between the first checks and the moment it takes effect.
@@ -277,6 +284,8 @@ private:
     void handlePendingHardwareFaults();
     void handleAnnunciationAudio(const PumpAnnunciationStatus &status);
     void reconcileAnnunciationsLocked();
+    void syncAnnunciationSeqMirrorLocked();
+    std::optional<uint16_t> lookupAnnunciationSequence(AnnunciationType type);
     void clearSnoozeForLocked(AnnunciationType type);
     bool snoozeAnnunciationLocked(AnnunciationType type, int64_t nowUptimeSec);
     bool expireAnnunciationSnoozesLocked(int64_t nowUptimeSec);
@@ -315,8 +324,22 @@ private:
         int64_t untilSec{0};
     };
     std::array<AnnunciationSnooze, ActiveAnnunciations::MAX_ACTIVE_ANNUNCIATIONS> mAnnunciationSnoozes{};
+    struct AnnunciationSeqEntry
+    {
+        AnnunciationType type{AnnunciationType::SYSTEM_ISSUE};
+        uint16_t sequence{0U};
+    };
+    utils::mutex mAnnunciationSeqMutex;
+    std::array<AnnunciationSeqEntry, ActiveAnnunciations::MAX_ACTIVE_ANNUNCIATIONS> mAnnunciationSeqMirror{};
+    uint8_t mAnnunciationSeqMirrorCount{0U};
     TimeZoneManager mTimeZones;
     CommandWorkContainer mCommandWork{};
+    CommandWorkContainer mHmiAudioWork{};
+    CommandWorkContainer mSnapshotWork{};
+    CommandWorkContainer mHistoryPageWork{};
+    CommandWorkContainer mDeviceStatusWork{};
+    CommandWorkContainer mBolusProgressWork{};
+    CommandWorkContainer mAnnunciationWork{};
     CommandWorkContainer mUsbWork{};
     CommandWorkContainer mFaultWork{};
     CommandWorkContainer mStopTherapyWork{};
@@ -324,6 +347,15 @@ private:
     BasalWorkContainer mAudioWork{};
     struct k_msgq mCommandQueue{};
     alignas(4) uint8_t mCommandQueueBuf[COMMAND_QUEUE_DEPTH * sizeof(ServiceCommand)]{};
+    struct k_msgq mHistoryPageQueue{};
+    alignas(4) uint8_t mHistoryPageQueueBuf[HISTORY_PAGE_QUEUE_DEPTH * sizeof(RequestHistoryPage)]{};
+    struct k_msgq mDeviceStatusQueue{};
+    alignas(4) uint8_t mDeviceStatusQueueBuf[DEVICE_STATUS_QUEUE_DEPTH * sizeof(PumpStatus)]{};
+    struct k_msgq mBolusProgressQueue{};
+    alignas(4) uint8_t mBolusProgressQueueBuf[BOLUS_PROGRESS_QUEUE_DEPTH * sizeof(BolusProgressUpdate)]{};
+    struct k_msgq mAnnunciationQueue{};
+    alignas(4) uint8_t mAnnunciationQueueBuf[ANNUNCIATION_QUEUE_DEPTH * sizeof(PumpAnnunciationStatus)]{};
+    std::atomic<uint8_t> mPendingHmiAudioTone{NO_PENDING_HMI_TONE};
     std::atomic<uint32_t> mStopGeneration{0U};
     std::atomic<bool> mUsbConnected{false};
     std::atomic<bool> mClockAlarmActive{false};

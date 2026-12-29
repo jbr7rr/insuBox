@@ -38,7 +38,9 @@ enum class RequestKind : uint8_t
     CANCEL_TEMP_BASAL,
     STOP_THERAPY,
     RESUME_THERAPY,
-    BASAL_PROFILE
+    BASAL_PROFILE,
+    ALARM_ACK,
+    ALARM_SNOOZE
 };
 
 /// Every request that has a `RequestId` gets exactly one answer.
@@ -174,12 +176,14 @@ struct HmiAudioRequest
 struct AlarmAcknowledge
 {
     AnnunciationType annunciation{AnnunciationType::SYSTEM_ISSUE};
+    RequestId request{};
 };
 
 /// Silence an alarm for a short time. Unlike `AlarmAcknowledge`, it stays open on the pump screen.
 struct AlarmSnooze
 {
     AnnunciationType annunciation{AnnunciationType::SYSTEM_ISSUE};
+    RequestId request{};
 };
 
 struct ClearOcclusionFault
