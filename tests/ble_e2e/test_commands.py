@@ -5,20 +5,29 @@ from bumble.att import ATT_Error, ErrorCode
 
 from phone import IDD_ANNUNCIATION, IDD_COMMAND, IDD_COMMAND_DATA, IDD_STATUS_READER
 from steps import (
+    CANCEL_TBR,
+    COMMANDED,
     RUN,
     STOP,
+    STOP_THERAPY,
     alarm_id,
     alarm_type,
     ask,
     clear_alarms,
     find_pump,
     get_ready,
+    le16,
     next_value,
     pair,
     raise_alarm,
     read_therapy,
     reconnect,
+    result,
+    set_bolus,
+    set_tbr,
     sfloat,
+    start_bolus,
+    units,
     wait_until,
 )
 
@@ -29,9 +38,7 @@ SUCCESS, NOT_SUPPORTED, INVALID, OUT_OF_RANGE = 0x0F, 0x70, 0x71, 0x73
 NOT_APPLICABLE, PLAUSIBILITY, MAX_BOLUSES = 0x74, 0x75, 0x76
 CCCD_IMPROPERLY_CONFIGURED = 0xFD
 
-STOP_THERAPY = bytes.fromhex("5A0F 33")
 RUN_THERAPY = bytes.fromhex("5A0F 55")
-CANCEL_TBR = bytes.fromhex("1111")
 AVAILABLE_BOLUSES = bytes.fromhex("8811")
 READ_PROFILE = bytes.fromhex("AA0F 01")
 TEMPLATE_STATUS = bytes.fromhex("EE11")
@@ -39,45 +46,17 @@ ACTIVE_BASAL = bytes.fromhex("6503")
 ACTIVE_BOLUS_IDS = bytes.fromhex("3003")
 NO_BOLUS = bytes.fromhex("3F03 00")
 DELIVERED_INSULIN = bytes.fromhex("C003")
-COMMANDED = 0x5A
 PROGRAMMED, DELIVERED = 0x0F, 0x3C
-
-
-def le16(value):
-    return value.to_bytes(2, "little")
-
-
-def units(value):
-    """SFLOAT in steps of 0.01."""
-    return le16(0xE000 | round(value * 100))
-
-
-def set_bolus(amount, activation_type=COMMANDED):
-    return bytes.fromhex("4B11 04 33") + units(amount) + bytes(4) + bytes([activation_type])
 
 
 def cancel_bolus(bolus_id):
     return bytes.fromhex("7811") + le16(bolus_id)
 
 
-def set_tbr(rate, minutes, change=False):
-    return bytes([0xFF, 0x0F, 0x04 if change else 0, 0x33]) + units(rate) + le16(minutes)
-
-
 def write_profile(first_block, blocks, last):
     flags = (1 if last else 0) | (2 if len(blocks) > 1 else 0) | (4 if len(blocks) > 2 else 0)
     data = b"".join(le16(minutes) + units(rate) for minutes, rate in blocks)
     return bytes([0xCC, 0x0F, flags, 1, first_block]) + data
-
-
-def result(request, code):
-    return bytes.fromhex("550F") + request[:2] + bytes([code])
-
-
-async def start_bolus(commands, amount):
-    answer = await ask(commands, set_bolus(amount))
-    assert answer[:2] == bytes.fromhex("7711")
-    return int.from_bytes(answer[2:], "little")
 
 
 async def read_profile(commands, data):

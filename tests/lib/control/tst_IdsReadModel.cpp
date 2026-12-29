@@ -474,3 +474,21 @@ TEST_F(IdsReadModelTest, snoozedAlarm_Should_NotHideAnotherOne)
     (void)mModel.onAnnunciation(AnnunciationType::OCCLUSION_DETECTED, false);
     EXPECT_EQ(bytes(mModel.annunciation()), (Bytes{0x01, 0x02, 0x00, 0x3C, 0x00, 0x33}));
 }
+
+TEST(IdsHistoryFlagTest, statusChanged_Should_TellThePhone_When_TheHistoryGrew)
+{
+    // Arrange
+    IdsReadModel model;
+    PumpTherapySnapshot snapshot{};
+    (void)model.onTherapySnapshot(snapshot);
+    const uint8_t before = model.statusChanged().data[0];
+
+    // Act
+    snapshot.nextHistorySequence = 1U;
+    const uint8_t changed = model.onTherapySnapshot(snapshot);
+
+    // Assert
+    EXPECT_EQ(before & 0x80U, 0U);
+    EXPECT_EQ(model.statusChanged().data[0], before | 0x80U);
+    EXPECT_EQ(changed, IdsReadModel::STATUS_CHANGED);
+}
