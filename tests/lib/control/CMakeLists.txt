@@ -11,14 +11,17 @@ set(SOURCES
     ../../../lib/control/bt_cts/CurrentTimeWriter.cpp
     ../../../lib/control/bt_ids/AnnunciationIds.cpp
     ../../../lib/control/bt_ids/BasalProfileTransfer.cpp
+    ../../../lib/control/bt_ids/HistoryExport.cpp
     ../../../lib/control/bt_ids/IdsCommandCodec.cpp
     ../../../lib/control/bt_ids/IdsCommandHandler.cpp
+    ../../../lib/control/bt_ids/IdsHistoryCodec.cpp
     ../../../lib/control/bt_ids/IdsReadModel.cpp
     ../../../lib/control/bt_ids/InsulinDeliveryDevice.cpp
     ../../../lib/pump/TimeZoneManager.cpp
     tst_AnnunciationIds.cpp
     tst_CurrentTimeCodec.cpp
     tst_CurrentTimeWriter.cpp
+    tst_HistoryExport.cpp
     tst_IdsCommandHandler.cpp
     tst_IdsReadModel.cpp
     tst_InsulinDeliveryDevice.cpp
