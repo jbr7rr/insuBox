@@ -531,6 +531,7 @@ void DeliveryLedger::loadLogPages()
     mPhysicalLogCount = 0U;
     mNextSequence = 1U;
     mLogLoadIncomplete = false;
+    mLogUnsaved = false;
 
     uint32_t maxLastSeq = 0U;
     bool foundAny = false;
@@ -933,7 +934,7 @@ int DeliveryLedger::commitDelivery(float finalDeliveredUnits, float finalReservo
     const int plungerRc = savePlungerState(mPlungerState);
 
     int logRc = 0;
-    if (kind == DeliveryKind::BOLUS || aborted)
+    if (kind == DeliveryKind::BOLUS) // Basal is only in the totals
     {
         const LedgerEventType logType = aborted ? LedgerEventType::BOLUS_ABORTED : LedgerEventType::BOLUS_DELIVERED;
         const uint16_t bolusIdCode = bolusId(committedDeliveryId);
@@ -1216,6 +1217,11 @@ int DeliveryLedger::appendLog(LedgerEventType type, float units, uint16_t code, 
 
     if (mActiveLogPageCount >= LOG_PAGE_ENTRIES)
     {
+        if (mLogUnsaved && persistActiveLogPage() != 0)
+        {
+            LOG_ERR("Refusing log append while the full log page is not saved");
+            return -EIO;
+        }
         mActiveLogPageIdx = static_cast<uint8_t>((mActiveLogPageIdx + 1U) % LOG_PAGE_COUNT);
         if (mLogPageMeta[mActiveLogPageIdx].valid)
         {
@@ -1253,6 +1259,15 @@ int DeliveryLedger::appendLog(LedgerEventType type, float units, uint16_t code, 
     ++mNextSequence;
 
     return persistActiveLogPage();
+}
+
+bool DeliveryLedger::ensureLogComplete()
+{
+    if (mLogLoadIncomplete)
+    {
+        loadLogPages();
+    }
+    return !mLogLoadIncomplete && (!mLogUnsaved || persistActiveLogPage() == 0);
 }
 
 bool DeliveryLedger::loadPageIntoReadCache(uint8_t pageIdx) const
@@ -1690,7 +1705,9 @@ int DeliveryLedger::persistActiveLogPage()
     blob->payload.count = mActiveLogPageCount;
     blob->payload.pageIndex = mActiveLogPageIdx;
     blob->payload.entries = mActiveLogPage;
-    return mStorage.write(key, blob, sizeof(VersionedBlob<LogPageBlob>));
+    const int rc = mStorage.write(key, blob, sizeof(VersionedBlob<LogPageBlob>));
+    mLogUnsaved = rc != 0;
+    return rc;
 }
 
 int DeliveryLedger::persistInFlight()

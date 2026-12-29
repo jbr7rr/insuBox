@@ -396,6 +396,15 @@ public:
     }
 
     /**
+     * @brief Make sure that the log in RAM is the same as in flash, before entries leave the pump.
+     *
+     * @details Otherwise entries could be missing, or a restart could use their sequence numbers again. Tries once more
+     * to load or save what failed before.
+     * @return False if pages could not be read or the newest entries are not saved.
+     */
+    bool ensureLogComplete();
+
+    /**
      * @brief Return the next monotonic sequence number that will be assigned to a log entry.
      *
      * @return Next log sequence number.
@@ -595,6 +604,7 @@ private:
     size_t mPhysicalLogCount{0U};
     uint32_t mNextSequence{1U};
     bool mLogLoadIncomplete{false};
+    bool mLogUnsaved{false}; ///< The active page in RAM is newer than the one in flash.
 
     // Member scratch buffer keeps all NVS serialization off thread stacks (ESP32-S3 safe)
     alignas(8) mutable uint8_t mScratch[SCRATCH_BUFFER_BYTES]{};

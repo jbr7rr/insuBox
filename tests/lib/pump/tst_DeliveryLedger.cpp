@@ -1740,3 +1740,107 @@ TEST(DeliveryLedgerTest, damagedTherapyState_Should_NeverResume)
         }
     }
 }
+
+namespace
+{
+    void appendBoluses(DeliveryLedger &ledger, uint16_t count)
+    {
+        for (uint16_t i = 0U; i < count; ++i)
+        {
+            ASSERT_EQ(ledger.appendLog(LedgerEventType::BOLUS_DELIVERED, 1.0f, i, 1700000000 + i), 0);
+        }
+    }
+
+    /// Read everything from `first` on, as a history export does.
+    std::vector<LedgerLogEntry> readLog(const DeliveryLedger &ledger, uint32_t first = 0U)
+    {
+        std::vector<LedgerLogEntry> all{};
+        std::array<LedgerLogEntry, 16> page{};
+        size_t count = 0U;
+        while (ledger.readLogPageBySequence(first, page.data(), page.size(), count) && count > 0U)
+        {
+            all.insert(all.end(), page.begin(), page.begin() + count);
+            const uint32_t next = all.back().sequence + 1U;
+            if (next <= first)
+            {
+                ADD_FAILURE() << "The log does not go on after " << first;
+                break;
+            }
+            first = next;
+        }
+        return all;
+    }
+} // namespace
+
+TEST(DeliveryLedgerTest, logComplete_Should_NeedEveryPage_And_RecoverWithoutAnAppend)
+{
+    // Arrange: three pages, the middle one cannot be read at boot
+    InMemoryStorage storage;
+    {
+        DeliveryLedger ledger(storage);
+        ASSERT_EQ(ledger.init(), 0);
+        appendBoluses(ledger, 65U);
+    }
+    storage.setFailReadKey("lg01");
+    DeliveryLedger ledger(storage);
+    ASSERT_EQ(ledger.init(), 0);
+
+    // Act + Assert
+    EXPECT_FALSE(ledger.ensureLogComplete());
+    storage.setFailReadKey("");
+    EXPECT_TRUE(ledger.ensureLogComplete());
+    EXPECT_EQ(readLog(ledger).size(), 65U);
+}
+
+TEST(DeliveryLedgerTest, logComplete_Should_SaveTheNewestEntry_So_ItsNumberIsNotUsedAgain)
+{
+    // Arrange
+    InMemoryStorage storage;
+    uint32_t unsaved = 0U;
+    {
+        DeliveryLedger ledger(storage);
+        ASSERT_EQ(ledger.init(), 0);
+        appendBoluses(ledger, 1U);
+        unsaved = ledger.getNextLogSequence();
+        storage.setFailAllWrites(true);
+        EXPECT_NE(ledger.appendLog(LedgerEventType::BOLUS_DELIVERED, 1.0f, 100U, 1700000100), 0);
+
+        // Act + Assert: not readable for a phone until it is saved
+        EXPECT_FALSE(ledger.ensureLogComplete());
+        storage.setFailAllWrites(false);
+        EXPECT_TRUE(ledger.ensureLogComplete());
+    }
+    DeliveryLedger ledger(storage);
+    ASSERT_EQ(ledger.init(), 0);
+    ASSERT_EQ(ledger.appendLog(LedgerEventType::BOLUS_DELIVERED, 2.0f, 101U, 1700000200), 0);
+    const auto entries = readLog(ledger, unsaved);
+    ASSERT_EQ(entries.size(), 2U);
+    EXPECT_EQ(entries[0].code, 100U);
+    EXPECT_EQ(entries[1].code, 101U);
+    EXPECT_EQ(entries[1].sequence, unsaved + 1U);
+}
+
+TEST(DeliveryLedgerTest, log_Should_NotStartANewPage_While_TheFullOneIsNotSaved)
+{
+    // Arrange: the last entry of the page is only in RAM
+    InMemoryStorage storage;
+    DeliveryLedger ledger(storage);
+    ASSERT_EQ(ledger.init(), 0);
+    appendBoluses(ledger, 31U);
+    storage.setFailAllWrites(true);
+    EXPECT_NE(ledger.appendLog(LedgerEventType::BOLUS_DELIVERED, 1.0f, 31U, 1700000100), 0);
+
+    // Act
+    EXPECT_NE(ledger.appendLog(LedgerEventType::BOLUS_DELIVERED, 1.0f, 99U, 1700000101), 0);
+    storage.setFailAllWrites(false);
+    EXPECT_EQ(ledger.appendLog(LedgerEventType::BOLUS_DELIVERED, 1.0f, 32U, 1700000102), 0);
+
+    // Assert
+    const auto entries = readLog(ledger);
+    ASSERT_EQ(entries.size(), 33U);
+    for (uint16_t i = 0U; i < entries.size(); ++i)
+    {
+        EXPECT_EQ(entries[i].code, i);
+        EXPECT_EQ(entries[i].sequence, i + 1U);
+    }
+}

@@ -1307,6 +1307,7 @@ void PumpService::handleHistoryPageRequest(const RequestHistoryPage &request)
     {
         utils::lock_guard lock(mMutex);
         page.valid =
+            mLedger.ensureLogComplete() &&
             mLedger.readLogPageBySequence(request.firstSequence, page.entries.data(), page.entries.size(), page.count);
     }
     mDispatcher.dispatch(page);

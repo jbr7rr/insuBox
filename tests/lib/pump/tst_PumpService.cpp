@@ -3591,6 +3591,45 @@ TEST_F(HistoryTest, abortedBolus_Should_SayWhetherAFaultEndedIt)
     }
 }
 
+TEST_F(HistoryTest, interruptedBasal_Should_CountInTheTotals_But_NotBeABolus)
+{
+    for (const float delivered : {0.02f, 0.0f})
+    {
+        // Arrange
+        const float before = ledger().getDeliveredTotals().basalUnits;
+        dispatchAndFlush(ResumeTherapy{});
+        tickMinutes(2);
+        ASSERT_TRUE(ledger().getInFlightDelivery().active);
+        ASSERT_EQ(ledger().getInFlightDelivery().kind, DeliveryKind::BASAL);
+
+        // Act
+        dispatchAndFlush(StopTherapy{});
+        finishDelivery(0.05f, delivered);
+
+        // Assert
+        EXPECT_TRUE(entries(LedgerEventType::BOLUS_ABORTED).empty());
+        EXPECT_TRUE(entries(LedgerEventType::BOLUS_DELIVERED).empty());
+        EXPECT_NEAR(ledger().getDeliveredTotals().basalUnits - before, delivered, 1e-4f);
+    }
+}
+
+TEST_F(HistoryTest, page_Should_BeRefused_Until_TheNewestEntryIsSaved)
+{
+    // Arrange
+    mStorage.setFailAllWrites(true);
+    dispatchAndFlush(StopTherapy{});
+
+    // Act
+    dispatchAndFlush(RequestHistoryPage{mFirst});
+    mStorage.setFailAllWrites(false);
+    dispatchAndFlush(RequestHistoryPage{mFirst});
+
+    // Assert
+    ASSERT_EQ(mPages.size(), 2U);
+    EXPECT_FALSE(mPages[0].valid);
+    EXPECT_TRUE(mPages[1].valid);
+}
+
 TEST_F(HistoryTest, tempBasal_Should_BeOneEntryPerChange_WithTheRatesAroundIt)
 {
     // Act: 0.5 U/h, changed after 10 minutes, canceled 5 minutes later
