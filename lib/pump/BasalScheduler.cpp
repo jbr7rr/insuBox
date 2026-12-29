@@ -113,6 +113,25 @@ void BasalScheduler::refundUnits(float units, float maxCarryoverUnits)
     mAccumulatedUnits = std::min(mAccumulatedUnits + units, maxCarryoverUnits);
 }
 
+float BasalScheduler::clearAccumulatedUnits()
+{
+    const float discarded = std::max(0.0f, mAccumulatedUnits);
+    mAccumulatedUnits = 0.0f;
+    return discarded;
+}
+
+void BasalScheduler::clampAccumulatedUnits(float maxCarryoverUnits)
+{
+    if (!std::isfinite(maxCarryoverUnits) || maxCarryoverUnits <= 0.0f)
+    {
+        return;
+    }
+    if (mAccumulatedUnits > maxCarryoverUnits)
+    {
+        mAccumulatedUnits = maxCarryoverUnits;
+    }
+}
+
 void BasalScheduler::applyQuantizationResidual(float residualUnits, float maxCarryoverUnits)
 {
     if (!std::isfinite(residualUnits) || !std::isfinite(maxCarryoverUnits) || maxCarryoverUnits <= 0.0f)

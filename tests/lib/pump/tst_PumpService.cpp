@@ -3232,6 +3232,39 @@ TEST_F(TherapyRequestTest, busyCarryoverPlusAccrual_Should_StayWithinMaxSingleBo
     EXPECT_FLOAT_EQ(basalRequests[0], 0.10f);
 }
 
+TEST_F(TherapyRequestTest, faultLockoutBasalAccrual_Should_BeDiscardedAndNotDeliveredAfterRecovery)
+{
+    // Arrange — 5.0 U/h profile with 0.50 U single cap; anchor, then latch OCCLUSION_DETECTED
+    SafetyLimits limits = mSnapshot.safetyLimits;
+    limits.maxSingleBolusUnits = 0.50f;
+    dispatchAndFlush(SafetyLimitsUpdate{limits});
+
+    BasalProfile profile{};
+    profile.segmentCount = 1U;
+    profile.segments[0] = BasalSegment{0U, 5.0f};
+    dispatchAndFlush(BasalProfileUpdate{profile});
+    mService.tickBasal(); // Anchor
+
+    EXPECT_CALL(mMockDevice, onStopBolusRequest()).Times(1);
+    mDispatcher.dispatch(PumpFaultEvent{AnnunciationType::OCCLUSION_DETECTED});
+    mService.flushCommands();
+    ASSERT_TRUE(mSnapshot.faultLockout);
+
+    // Advance 540 s (= 0.75 U accrued, > 0.50 U cap) while locked out and tick once
+    mClock.advance(540);
+    mService.tickBasal();
+
+    // Clear occlusion and immediately set 0 U/h TBR for 30 min
+    dispatchAndFlush(ClearOcclusionFault{});
+    ASSERT_FALSE(mSnapshot.faultLockout);
+    dispatchAndFlush(TempBasalRequest{0.0f, 30U, mClock.now()});
+
+    // Act — advance 60 s and tick; must deliver ZERO insulin (no lockout catch-up)
+    EXPECT_CALL(mMockDevice, onBolusRequest(_, _, _)).Times(0);
+    mClock.advance(60);
+    mService.tickBasal();
+}
+
 TEST_F(TherapyRequestTest, warningAcknowledgeOverlap_Should_NotCancelNewCriticalAlarmTicker)
 {
     // Arrange — raise BATTERY_LOW, then inject BATTERY_EMPTY during stopAudioTone()

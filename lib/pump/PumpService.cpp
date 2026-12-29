@@ -2340,12 +2340,14 @@ void PumpService::tickBasal()
                     }
                     else
                     {
-                        (void)mLedger.appendLog(LedgerEventType::BASAL_MISSED, tickResult.unitsToDeliver,
+                        const float totalMissed = tickResult.unitsToDeliver + mBasalScheduler.clearAccumulatedUnits();
+                        (void)mLedger.appendLog(LedgerEventType::BASAL_MISSED, totalMissed,
                                                 static_cast<uint16_t>(decision.reason), now);
                     }
                 }
                 else
                 {
+                    mBasalScheduler.clampAccumulatedUnits(carryoverCap);
                     shouldDeliver = beginDeliveryLocked(DeliveryKind::BASAL, tickResult.unitsToDeliver, now,
                                                         StartConditions{stopGeneration}, canceledBeforeStart, decision);
                     deliveryId = mLedger.getInFlightDelivery().deliveryId;

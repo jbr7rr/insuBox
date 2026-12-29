@@ -149,6 +149,20 @@ public:
     void refundUnits(float units, float maxCarryoverUnits = MAX_BUSY_CARRYOVER_UNITS);
 
     /**
+     * @brief Clear and return all accumulated undelivered basal units (e.g. on safety rejection/lockout).
+     *
+     * @return Previously accumulated units (`>= 0.0f`), or `0.0f` if negative/empty.
+     */
+    float clearAccumulatedUnits();
+
+    /**
+     * @brief Clamp positive accumulated units to @p maxCarryoverUnits.
+     *
+     * @param maxCarryoverUnits Upper bound on accumulated carryover in Units.
+     */
+    void clampAccumulatedUnits(float maxCarryoverUnits);
+
+    /**
      * @brief Feed a small motor step-quantization residual (`requested - delivered`) back into the accumulator.
      *
      * @details Compensates both under-delivery (`residualUnits > 0`) and over-delivery (`residualUnits < 0`)
