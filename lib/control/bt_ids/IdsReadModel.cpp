@@ -120,7 +120,7 @@ template <typename Update> uint8_t IdsReadModel::apply(Update update)
     const IdsPacket oldAnnunciation = annunciation();
     const BasalState oldBasal = basal();
     const TherapyControlState oldTherapy = therapyState();
-    const OperationalState oldOperational = mOperationalState;
+    const OperationalState oldOperational = mAnnunciations.pump.operationalState;
     const InsulinTotals oldToday = mAnnunciations.pump.today;
     const InsulinTotals oldDelivered = mAnnunciations.pump.delivered;
     const uint16_t oldBolusId = mAnnunciations.pump.activeBolusId;
@@ -136,7 +136,7 @@ template <typename Update> uint8_t IdsReadModel::apply(Update update)
         flags |= changed ? static_cast<uint16_t>(flag) : 0U;
     };
     setIf(therapyState() != oldTherapy, StatusChangedFlags::THERAPY_CONTROL_STATE_CHANGED);
-    setIf(mOperationalState != oldOperational, StatusChangedFlags::OPERATIONAL_STATE_CHANGED);
+    setIf(mAnnunciations.pump.operationalState != oldOperational, StatusChangedFlags::OPERATIONAL_STATE_CHANGED);
     // Everything after the two states belongs to the reservoir.
     setIf(!std::equal(newStatus.data.begin() + 2, newStatus.data.end(), oldStatus.data.begin() + 2),
           StatusChangedFlags::RESERVOIR_CHANGED);
@@ -157,14 +157,6 @@ template <typename Update> uint8_t IdsReadModel::apply(Update update)
     changed |= (newStatus == oldStatus) ? 0U : STATUS;
     changed |= annunciationChanged ? ANNUNCIATION : 0U;
     return changed;
-}
-
-uint8_t IdsReadModel::onPumpStatus(const PumpStatus &status)
-{
-    return apply([this, &status]() {
-        mDeviceTherapyState = status.therapyControlState.value_or(mDeviceTherapyState);
-        mOperationalState = status.operationalState.value_or(mOperationalState);
-    });
 }
 
 uint8_t IdsReadModel::onTherapySnapshot(const PumpTherapySnapshot &snapshot)
@@ -311,7 +303,7 @@ TherapyControlState IdsReadModel::therapyState() const
         return TherapyControlState::UNDETERMINED;
     }
     // Stop, not Pause: a paused pump delivers the missed insulin afterwards (IDS 4.2.1.1).
-    return mAnnunciations.pump.deliveryReady ? mDeviceTherapyState : TherapyControlState::STOP;
+    return mAnnunciations.pump.deliveryReady ? mAnnunciations.pump.therapyControlState : TherapyControlState::STOP;
 }
 
 IdsPacket IdsReadModel::status() const
@@ -320,7 +312,7 @@ IdsPacket IdsReadModel::status() const
     const bool levelKnown = pump.reservoirAttached && pump.reservoirLevelKnown;
     IdsPacket packet{};
     packet.add8(static_cast<uint8_t>(therapyState()));
-    packet.add8(static_cast<uint8_t>(mOperationalState));
+    packet.add8(static_cast<uint8_t>(pump.operationalState));
     packet.add16(levelKnown ? SFloat(pump.reservoirLevelUnits).value() : SFLOAT_NAN);
     packet.add8(pump.reservoirAttached ? RESERVOIR_ATTACHED : 0U);
     return packet;

@@ -198,18 +198,18 @@ namespace
         EXPECT_EQ(mEvents.size(), 1U);
     }
 
-    TEST_F(DfuServiceTest, EnterUpdateModeRejectedWhileBolusInProgress)
+    TEST_F(DfuServiceTest, EnterUpdateModeRejectedWhileBolusInProgressEvenWhenOperationalStateReady)
     {
         // Arrange
         DfuService service(mDispatcher);
         ASSERT_EQ(service.init(), 0);
         publishSafeIdleWithUsb();
 
-        BolusProgressUpdate inProgress{};
-        inProgress.requestedAmount = 2.0f;
-        inProgress.deliveredAmount = 0.5f;
-        inProgress.completed = false;
-        mDispatcher.dispatch<BolusProgressUpdate>(inProgress);
+        PumpTherapySnapshot delivering{};
+        delivering.activeMode = PumpActiveMode::DELIVERING_BOLUS;
+        delivering.operationalState = OperationalState::READY;
+        delivering.usbConnected = true;
+        mDispatcher.dispatch<PumpTherapySnapshot>(delivering);
 
         // Act
         const int rc = service.enterUpdateMode();
@@ -230,11 +230,12 @@ namespace
         ASSERT_EQ(service.init(), 0);
         publishSafeIdleWithUsb();
 
-        BolusProgressUpdate update{};
-        update.completed = false;
-        mDispatcher.dispatch<BolusProgressUpdate>(update);
-        update.completed = true;
-        mDispatcher.dispatch<BolusProgressUpdate>(update);
+        PumpTherapySnapshot delivering{};
+        delivering.activeMode = PumpActiveMode::DELIVERING_BOLUS;
+        delivering.usbConnected = true;
+        mDispatcher.dispatch<PumpTherapySnapshot>(delivering);
+
+        publishSafeIdleWithUsb();
 
         // Act
         const int rc = service.enterUpdateMode();
@@ -251,30 +252,33 @@ namespace
         ASSERT_EQ(service.init(), 0);
         publishSafeIdleWithUsb();
 
-        PumpStatus emptyStatus{};
-        mDispatcher.dispatch<PumpStatus>(emptyStatus);
-
-        PumpStatus priming{};
+        PumpTherapySnapshot priming{};
+        priming.activeMode = PumpActiveMode::IDLE;
         priming.operationalState = OperationalState::PRIMING;
-        mDispatcher.dispatch<PumpStatus>(priming);
+        priming.usbConnected = true;
+        mDispatcher.dispatch<PumpTherapySnapshot>(priming);
 
         // Act & Assert (rejected while priming)
         EXPECT_EQ(service.enterUpdateMode(), -EBUSY);
         EXPECT_FALSE(service.isUpdateModeActive());
 
         // Arrange (preparing/retracting)
-        PumpStatus preparing{};
+        PumpTherapySnapshot preparing{};
+        preparing.activeMode = PumpActiveMode::IDLE;
         preparing.operationalState = OperationalState::PREPARING;
-        mDispatcher.dispatch<PumpStatus>(preparing);
+        preparing.usbConnected = true;
+        mDispatcher.dispatch<PumpTherapySnapshot>(preparing);
 
         // Act & Assert (rejected while preparing)
         EXPECT_EQ(service.enterUpdateMode(), -EBUSY);
         EXPECT_FALSE(service.isUpdateModeActive());
 
         // Arrange (ready)
-        PumpStatus ready{};
+        PumpTherapySnapshot ready{};
+        ready.activeMode = PumpActiveMode::IDLE;
         ready.operationalState = OperationalState::READY;
-        mDispatcher.dispatch<PumpStatus>(ready);
+        ready.usbConnected = true;
+        mDispatcher.dispatch<PumpTherapySnapshot>(ready);
 
         // Act & Assert (allowed when ready)
         EXPECT_EQ(service.enterUpdateMode(), 0);

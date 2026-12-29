@@ -2,7 +2,23 @@
 #define IPUMP_DEVICE_H
 
 #include <ctime>
+#include <optional>
 #include <pump/PumpServiceMessages.h>
+#include <utils/sfloat.h>
+
+/**
+ * @brief Partial hardware status reported by an `IPumpDevice` to `PumpService`.
+ */
+struct PumpStatus
+{
+    std::optional<TherapyControlState> therapyControlState;
+    std::optional<OperationalState> operationalState;
+    std::optional<SFloat> reservoirLevel;
+    std::optional<bool> reservoirAttached;
+    std::optional<bool> primed;
+    std::optional<bool> retractCompleted;
+    std::optional<bool> calibrated;
+};
 
 class IPumpDeviceCallback
 {

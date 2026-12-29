@@ -3,31 +3,33 @@
 
 TEST(AlarmAudioManagerTest, ClassifiesCriticalWarningAndInfoAnnunciations)
 {
-    // Act & Assert — CRITICAL tier
-    EXPECT_EQ(AlarmAudioManager::classify(AnnunciationType::OCCLUSION_DETECTED), AlarmAudioTier::CRITICAL);
-    EXPECT_EQ(AlarmAudioManager::classify(AnnunciationType::MECHANICAL_ISSUE), AlarmAudioTier::CRITICAL);
-    EXPECT_EQ(AlarmAudioManager::classify(AnnunciationType::SYSTEM_ISSUE), AlarmAudioTier::CRITICAL);
-    EXPECT_EQ(AlarmAudioManager::classify(AnnunciationType::RESERVOIR_EMPTY), AlarmAudioTier::CRITICAL);
-    EXPECT_EQ(AlarmAudioManager::classify(AnnunciationType::BATTERY_EMPTY), AlarmAudioTier::CRITICAL);
-    EXPECT_EQ(AlarmAudioManager::classify(AnnunciationType::RESERVOIR_ISSUE), AlarmAudioTier::CRITICAL);
-    EXPECT_EQ(AlarmAudioManager::classify(AnnunciationType::INFUSION_SET_DETACHED), AlarmAudioTier::CRITICAL);
+    // Act & Assert — CRITICAL severity
+    EXPECT_EQ(annunciation_policy::severity(AnnunciationType::OCCLUSION_DETECTED), AnnunciationSeverity::CRITICAL);
+    EXPECT_EQ(annunciation_policy::severity(AnnunciationType::MECHANICAL_ISSUE), AnnunciationSeverity::CRITICAL);
+    EXPECT_EQ(annunciation_policy::severity(AnnunciationType::SYSTEM_ISSUE), AnnunciationSeverity::CRITICAL);
+    EXPECT_EQ(annunciation_policy::severity(AnnunciationType::RESERVOIR_EMPTY), AnnunciationSeverity::CRITICAL);
+    EXPECT_EQ(annunciation_policy::severity(AnnunciationType::BATTERY_EMPTY), AnnunciationSeverity::CRITICAL);
+    EXPECT_EQ(annunciation_policy::severity(AnnunciationType::RESERVOIR_ISSUE), AnnunciationSeverity::CRITICAL);
+    EXPECT_EQ(annunciation_policy::severity(AnnunciationType::INFUSION_SET_DETACHED), AnnunciationSeverity::CRITICAL);
 
-    // Act & Assert — WARNING tier
-    EXPECT_EQ(AlarmAudioManager::classify(AnnunciationType::RESERVOIR_LOW), AlarmAudioTier::WARNING);
-    EXPECT_EQ(AlarmAudioManager::classify(AnnunciationType::DATE_TIME_ISSUE), AlarmAudioTier::WARNING);
-    EXPECT_EQ(AlarmAudioManager::classify(AnnunciationType::PRIMING_ISSUE), AlarmAudioTier::WARNING);
-    EXPECT_EQ(AlarmAudioManager::classify(AnnunciationType::MAX_DELIVERY), AlarmAudioTier::WARNING);
-    EXPECT_EQ(AlarmAudioManager::classify(AnnunciationType::BATTERY_LOW), AlarmAudioTier::WARNING);
-    EXPECT_EQ(AlarmAudioManager::classify(AnnunciationType::INFUSION_SET_INCOMPLETE), AlarmAudioTier::WARNING);
-    EXPECT_EQ(AlarmAudioManager::classify(AnnunciationType::POWER_SOURCE_INSUFFICIENT), AlarmAudioTier::WARNING);
-    EXPECT_EQ(AlarmAudioManager::classify(AnnunciationType::TEMPERATURE), AlarmAudioTier::WARNING);
-    EXPECT_EQ(AlarmAudioManager::classify(AnnunciationType::AIR_PRESSURE_OUT_OF_RANGE), AlarmAudioTier::WARNING);
+    // Act & Assert — WARNING severity
+    EXPECT_EQ(annunciation_policy::severity(AnnunciationType::RESERVOIR_LOW), AnnunciationSeverity::WARNING);
+    EXPECT_EQ(annunciation_policy::severity(AnnunciationType::DATE_TIME_ISSUE), AnnunciationSeverity::WARNING);
+    EXPECT_EQ(annunciation_policy::severity(AnnunciationType::PRIMING_ISSUE), AnnunciationSeverity::WARNING);
+    EXPECT_EQ(annunciation_policy::severity(AnnunciationType::MAX_DELIVERY), AnnunciationSeverity::WARNING);
+    EXPECT_EQ(annunciation_policy::severity(AnnunciationType::BATTERY_LOW), AnnunciationSeverity::WARNING);
+    EXPECT_EQ(annunciation_policy::severity(AnnunciationType::INFUSION_SET_INCOMPLETE), AnnunciationSeverity::WARNING);
+    EXPECT_EQ(annunciation_policy::severity(AnnunciationType::POWER_SOURCE_INSUFFICIENT),
+              AnnunciationSeverity::WARNING);
+    EXPECT_EQ(annunciation_policy::severity(AnnunciationType::TEMPERATURE), AnnunciationSeverity::WARNING);
+    EXPECT_EQ(annunciation_policy::severity(AnnunciationType::AIR_PRESSURE_OUT_OF_RANGE),
+              AnnunciationSeverity::WARNING);
 
-    // Act & Assert — NONE (non-audible info notices)
-    EXPECT_EQ(AlarmAudioManager::classify(AnnunciationType::BOLUS_CANCELED), AlarmAudioTier::NONE);
-    EXPECT_EQ(AlarmAudioManager::classify(AnnunciationType::TBR_CANCELED), AlarmAudioTier::NONE);
-    EXPECT_EQ(AlarmAudioManager::classify(AnnunciationType::TBR_OVER), AlarmAudioTier::NONE);
-    EXPECT_EQ(AlarmAudioManager::classify(AnnunciationType::BATTERY_FULL), AlarmAudioTier::NONE);
+    // Act & Assert — INFO (non-audible info notices)
+    EXPECT_EQ(annunciation_policy::severity(AnnunciationType::BOLUS_CANCELED), AnnunciationSeverity::INFO);
+    EXPECT_EQ(annunciation_policy::severity(AnnunciationType::TBR_CANCELED), AnnunciationSeverity::INFO);
+    EXPECT_EQ(annunciation_policy::severity(AnnunciationType::TBR_OVER), AnnunciationSeverity::INFO);
+    EXPECT_EQ(annunciation_policy::severity(AnnunciationType::BATTERY_FULL), AnnunciationSeverity::INFO);
 }
 
 TEST(AlarmAudioManagerTest, CriticalAlarmRepeatsSnoozesForBoundedDurationAndResumes)

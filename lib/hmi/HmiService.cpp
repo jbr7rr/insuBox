@@ -214,28 +214,6 @@ void HmiService::subscribeEvents()
         k_work_submit_to_queue(&mWorkQueue, &mStateUpdateTask.work);
     }) && ok;
 
-    ok = mDispatcher.subscribe<PumpStatus>([this](const PumpStatus &status) {
-        {
-            utils::lock_guard lock(mStateMutex);
-            mState.hasPumpState = true;
-            if (status.reservoirAttached.has_value())
-            {
-                mState.pump.reservoirAttached = *status.reservoirAttached;
-            }
-            if (status.reservoirLevel.has_value())
-            {
-                mState.pump.reservoirLevelKnown = true;
-                mState.pump.reservoirLevelUnits = status.reservoirLevel->toFloat();
-            }
-            if (status.primed.has_value())
-            {
-                mState.pump.primed = *status.primed;
-            }
-            mState.reconcilePumpState();
-        }
-        k_work_submit_to_queue(&mWorkQueue, &mStateUpdateTask.work);
-    }) && ok;
-
     ok = mDispatcher.subscribe<BatteryStatus>([this](const BatteryStatus &status) {
         {
             utils::lock_guard lock(mStateMutex);

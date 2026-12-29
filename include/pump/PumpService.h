@@ -324,6 +324,8 @@ private:
     std::atomic<uint32_t> mActiveBolusId{0U};     ///< Delivery ID of the running bolus, 0 for none.
     std::atomic<uint32_t> mCanceledBolusId{0U};   ///< Delivery ID of the last cancelled bolus.
     ActiveBolus mActiveBolus{};
+    TherapyControlState mDeviceTherapyState{TherapyControlState::UNDETERMINED};
+    OperationalState mOperationalState{OperationalState::UNDETERMINED};
     uint16_t mLastBolusId{0U};
     bool mTbrFromPhone{false};
     bool mTherapyStopUnsaved{false};

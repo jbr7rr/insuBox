@@ -517,6 +517,7 @@ PumpTherapySnapshot PumpService::buildTherapySnapshotLocked() const
     const SafetyLimits &limits = mSafetySupervisor.getLimits();
     PumpTherapySnapshot snap{};
     snap.activeMode = mSafetySupervisor.getActiveMode();
+    snap.operationalState = mOperationalState;
     snap.reservoirAttached = mSafetySupervisor.isReservoirAttached();
     snap.reservoirLevelKnown = mSafetySupervisor.isReservoirLevelKnown();
     snap.reservoirLevelUnits = mSafetySupervisor.getReservoirLevelUnits();
@@ -524,6 +525,8 @@ PumpTherapySnapshot PumpService::buildTherapySnapshotLocked() const
     snap.calibrated = mSafetySupervisor.isCalibrated();
     snap.usbConnected = mSafetySupervisor.isUsbConnected();
     snap.deliveryReady = mSafetySupervisor.isDeliveryReady(now);
+    // Stop, not Pause: a paused pump delivers the missed insulin afterwards (IDS 4.2.1.1).
+    snap.therapyControlState = snap.deliveryReady ? mDeviceTherapyState : TherapyControlState::STOP;
     snap.clockJumpLatched = mSafetySupervisor.isClockJumpLatched();
     snap.faultLockout = mSafetySupervisor.isFaulted();
     snap.faultLockoutMask = mSafetySupervisor.getFaultLockoutMask();
@@ -1170,8 +1173,8 @@ void PumpService::handleRetractRequest()
         return;
     }
 
-    mPumpDevice.onRetractRequest();
     publishTherapySnapshot();
+    mPumpDevice.onRetractRequest();
 }
 
 void PumpService::handlePrimeRequest(uint32_t stopGeneration)
@@ -2255,6 +2258,14 @@ void PumpService::pumpStatusUpdate(const PumpStatus &status)
         }
 
         mSafetySupervisor.setReservoirState(attached, levelKnown, levelUnits);
+        if (status.therapyControlState.has_value())
+        {
+            mDeviceTherapyState = *status.therapyControlState;
+        }
+        if (status.operationalState.has_value())
+        {
+            mOperationalState = *status.operationalState;
+        }
         if (status.calibrated.has_value())
         {
             mSafetySupervisor.setCalibrated(*status.calibrated);
@@ -2375,7 +2386,6 @@ void PumpService::pumpStatusUpdate(const PumpStatus &status)
     {
         emitAnnunciation(AnnunciationType::SYSTEM_ISSUE, false);
     }
-    mDispatcher.dispatch<PumpStatus>(status);
     publishTherapySnapshot();
 }
 

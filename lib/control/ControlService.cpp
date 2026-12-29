@@ -19,12 +19,10 @@ ControlService::ControlService(EventDispatcher &dispatcher, IInsulinDeliveryDevi
 {
     LOG_DBG("ControlService constructor");
 
-    bool ok = mDispatcher.subscribe<PumpStatus>(
-        [this](const PumpStatus &status) { mInsulinDeliveryDevice.onIddStatusUpdated(status); });
-    ok = mDispatcher.subscribe<PumpTherapySnapshot>([this](const PumpTherapySnapshot &snapshot) {
+    bool ok = mDispatcher.subscribe<PumpTherapySnapshot>([this](const PumpTherapySnapshot &snapshot) {
         mInsulinDeliveryDevice.onTherapySnapshot(snapshot);
         bt_cts::update(snapshot.timeZone);
-    }) && ok;
+    });
     ok = mDispatcher.subscribe<PumpAnnunciationStatus>([this](const PumpAnnunciationStatus &status) {
         mInsulinDeliveryDevice.onIddAnnunciationStatusUpdated(status.annunciation, status.cancel);
     }) && ok;

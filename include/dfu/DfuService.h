@@ -63,8 +63,6 @@ private:
     void exitUpdateModeIfActive();
     void onEnterUpdateModeRequest(const EnterUpdateModeRequest &request);
     void onRetractRequest(const RetractRequest &request);
-    void onPumpStatus(const PumpStatus &status);
-    void onBolusProgress(const BolusProgressUpdate &update);
     void onPumpTherapySnapshot(const PumpTherapySnapshot &snapshot);
     void onUsbConnectionStateChanged(const UsbConnectionStateChanged &event);
 

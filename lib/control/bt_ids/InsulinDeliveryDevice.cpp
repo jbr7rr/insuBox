@@ -545,11 +545,6 @@ void InsulinDeliveryDevice::init(EventDispatcher &dispatcher)
     (void)k_work_reschedule(&sIndicationWork, K_NO_WAIT);
 }
 
-void InsulinDeliveryDevice::onIddStatusUpdated(const PumpStatus &status)
-{
-    updateModel([&status](IdsReadModel &model) { return model.onPumpStatus(status); });
-}
-
 void InsulinDeliveryDevice::onTherapySnapshot(const PumpTherapySnapshot &snapshot)
 {
     updateModel([&snapshot](IdsReadModel &model) { return model.onTherapySnapshot(snapshot); });

@@ -27,16 +27,12 @@ int DfuService::init()
         [this](const EnterUpdateModeRequest &request) { onEnterUpdateModeRequest(request); });
     const bool subRetract =
         mDispatcher.subscribe<RetractRequest>([this](const RetractRequest &request) { onRetractRequest(request); });
-    const bool subPumpStatus =
-        mDispatcher.subscribe<PumpStatus>([this](const PumpStatus &status) { onPumpStatus(status); });
-    const bool subBolus = mDispatcher.subscribe<BolusProgressUpdate>(
-        [this](const BolusProgressUpdate &update) { onBolusProgress(update); });
     const bool subSnapshot = mDispatcher.subscribe<PumpTherapySnapshot>(
         [this](const PumpTherapySnapshot &snapshot) { onPumpTherapySnapshot(snapshot); });
     const bool subUsb = mDispatcher.subscribe<UsbConnectionStateChanged>(
         [this](const UsbConnectionStateChanged &event) { onUsbConnectionStateChanged(event); });
 
-    if (!subEnter || !subRetract || !subPumpStatus || !subBolus || !subSnapshot || !subUsb)
+    if (!subEnter || !subRetract || !subSnapshot || !subUsb)
     {
         LOG_ERR("Failed to subscribe DfuService to system events");
         return -ENOMEM;
@@ -194,36 +190,6 @@ void DfuService::onRetractRequest(const RetractRequest &request)
     exitUpdateModeIfActive();
 }
 
-void DfuService::onPumpStatus(const PumpStatus &status)
-{
-    bool shouldExit = false;
-    {
-        utils::lock_guard<utils::mutex> lock(mMutex);
-        if (status.operationalState.has_value())
-        {
-            const OperationalState op = status.operationalState.value();
-            mDeliveryActive = (op == OperationalState::PRIMING || op == OperationalState::PREPARING);
-            shouldExit = mDeliveryActive;
-        }
-    }
-    if (shouldExit)
-    {
-        exitUpdateModeIfActive();
-    }
-}
-
-void DfuService::onBolusProgress(const BolusProgressUpdate &update)
-{
-    {
-        utils::lock_guard<utils::mutex> lock(mMutex);
-        mDeliveryActive = !update.completed;
-    }
-    if (!update.completed)
-    {
-        exitUpdateModeIfActive();
-    }
-}
-
 void DfuService::onPumpTherapySnapshot(const PumpTherapySnapshot &snapshot)
 {
     bool shouldExit = false;
@@ -231,8 +197,10 @@ void DfuService::onPumpTherapySnapshot(const PumpTherapySnapshot &snapshot)
         utils::lock_guard<utils::mutex> lock(mMutex);
         mHasPumpState = true;
         mUsbConnected = snapshot.usbConnected;
-        mDeliveryActive =
-            (snapshot.activeMode != PumpActiveMode::IDLE && snapshot.activeMode != PumpActiveMode::FAULT_LOCKOUT);
+        const bool opBusy = (snapshot.operationalState == OperationalState::PRIMING ||
+                             snapshot.operationalState == OperationalState::PREPARING);
+        mDeliveryActive = opBusy || (snapshot.activeMode != PumpActiveMode::IDLE &&
+                                     snapshot.activeMode != PumpActiveMode::FAULT_LOCKOUT);
         shouldExit = (!mUsbConnected || mDeliveryActive);
     }
     if (shouldExit)

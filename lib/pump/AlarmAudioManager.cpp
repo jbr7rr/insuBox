@@ -1,40 +1,5 @@
 #include <pump/AlarmAudioManager.h>
 
-AlarmAudioTier AlarmAudioManager::classify(AnnunciationType type)
-{
-    switch (type)
-    {
-    case AnnunciationType::OCCLUSION_DETECTED:
-    case AnnunciationType::MECHANICAL_ISSUE:
-    case AnnunciationType::SYSTEM_ISSUE:
-    case AnnunciationType::RESERVOIR_EMPTY:
-    case AnnunciationType::BATTERY_EMPTY:
-    case AnnunciationType::RESERVOIR_ISSUE:
-    case AnnunciationType::INFUSION_SET_DETACHED:
-        return AlarmAudioTier::CRITICAL;
-
-    case AnnunciationType::INFUSION_SET_INCOMPLETE:
-    case AnnunciationType::PRIMING_ISSUE:
-    case AnnunciationType::DATE_TIME_ISSUE:
-    case AnnunciationType::MAX_DELIVERY:
-    case AnnunciationType::RESERVOIR_LOW:
-    case AnnunciationType::BATTERY_LOW:
-    case AnnunciationType::POWER_SOURCE_INSUFFICIENT:
-    case AnnunciationType::TEMPERATURE_OUT_OF_RANGE:
-    case AnnunciationType::TEMPERATURE:
-    case AnnunciationType::AIR_PRESSURE_OUT_OF_RANGE:
-        return AlarmAudioTier::WARNING;
-
-    case AnnunciationType::BOLUS_CANCELED:
-    case AnnunciationType::TBR_CANCELED:
-    case AnnunciationType::TBR_OVER:
-    case AnnunciationType::BATTERY_MEDIUM:
-    case AnnunciationType::BATTERY_FULL:
-    default:
-        return AlarmAudioTier::NONE;
-    }
-}
-
 bool AlarmAudioManager::isHmiChimeTone(AudioTone tone)
 {
     return (tone == AudioTone::HMI_WELCOME || tone == AudioTone::HMI_KEY_CLICK || tone == AudioTone::HMI_CONFIRM ||
@@ -56,8 +21,8 @@ int AlarmAudioManager::findIndex(AnnunciationType type) const
 AlarmAudioAction AlarmAudioManager::onAlarmRaised(AnnunciationType type, int64_t nowUptimeSec)
 {
     AlarmAudioAction action{};
-    const AlarmAudioTier tier = classify(type);
-    if (tier == AlarmAudioTier::NONE)
+    const AnnunciationSeverity severity = annunciation_policy::severity(type);
+    if (severity == AnnunciationSeverity::INFO)
     {
         return action;
     }
@@ -72,23 +37,23 @@ AlarmAudioAction AlarmAudioManager::onAlarmRaised(AnnunciationType type, int64_t
     }
     if (mCount < MAX_TRACKED_ALARMS)
     {
-        mAlarms[mCount] = TrackedAlarm{type, tier, false, 0};
+        mAlarms[mCount] = TrackedAlarm{type, severity, false, 0};
         ++mCount;
     }
-    else if (tier == AlarmAudioTier::CRITICAL)
+    else if (severity == AnnunciationSeverity::CRITICAL)
     {
         // Evict a non-critical entry so a critical alarm is never dropped when the table is full
         for (size_t i = 0U; i < mCount; ++i)
         {
-            if (mAlarms[i].tier != AlarmAudioTier::CRITICAL)
+            if (mAlarms[i].severity != AnnunciationSeverity::CRITICAL)
             {
-                mAlarms[i] = TrackedAlarm{type, tier, false, 0};
+                mAlarms[i] = TrackedAlarm{type, severity, false, 0};
                 break;
             }
         }
     }
 
-    if (tier == AlarmAudioTier::CRITICAL)
+    if (severity == AnnunciationSeverity::CRITICAL)
     {
         action.playTone = AudioTone::CRITICAL_ALARM;
         mLastPlayedTone = AudioTone::CRITICAL_ALARM;
@@ -151,7 +116,8 @@ AlarmAudioAction AlarmAudioManager::onAlarmAcknowledged(AnnunciationType type, i
 
     TrackedAlarm &entry = mAlarms[static_cast<size_t>(idx)];
     entry.acknowledged = true;
-    entry.snoozeUntilUptimeSec = (entry.tier == AlarmAudioTier::CRITICAL) ? nowUptimeSec + CRITICAL_SNOOZE_SEC : 0;
+    entry.snoozeUntilUptimeSec =
+        (entry.severity == AnnunciationSeverity::CRITICAL) ? nowUptimeSec + CRITICAL_SNOOZE_SEC : 0;
     return stopIfSilent();
 }
 
@@ -192,7 +158,7 @@ AlarmAudioAction AlarmAudioManager::tick(int64_t nowUptimeSec)
         {
             entry.acknowledged = false;
             entry.snoozeUntilUptimeSec = 0;
-            snoozeExpired = snoozeExpired || entry.tier == AlarmAudioTier::CRITICAL;
+            snoozeExpired = snoozeExpired || entry.severity == AnnunciationSeverity::CRITICAL;
         }
     }
 
@@ -236,7 +202,7 @@ bool AlarmAudioManager::hasSoundingCriticalAlarm() const
 {
     for (size_t i = 0U; i < mCount; ++i)
     {
-        if (mAlarms[i].tier == AlarmAudioTier::CRITICAL && !mAlarms[i].acknowledged)
+        if (mAlarms[i].severity == AnnunciationSeverity::CRITICAL && !mAlarms[i].acknowledged)
         {
             return true;
         }
@@ -248,7 +214,7 @@ bool AlarmAudioManager::hasSoundingWarningAlarm() const
 {
     for (size_t i = 0U; i < mCount; ++i)
     {
-        if (mAlarms[i].tier == AlarmAudioTier::WARNING && !mAlarms[i].acknowledged)
+        if (mAlarms[i].severity == AnnunciationSeverity::WARNING && !mAlarms[i].acknowledged)
         {
             return true;
         }
@@ -260,7 +226,7 @@ bool AlarmAudioManager::hasActiveCriticalAlarm() const
 {
     for (size_t i = 0U; i < mCount; ++i)
     {
-        if (mAlarms[i].tier == AlarmAudioTier::CRITICAL)
+        if (mAlarms[i].severity == AnnunciationSeverity::CRITICAL)
         {
             return true;
         }
