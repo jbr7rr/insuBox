@@ -137,6 +137,14 @@ namespace PosSensorMath
     bool isValidReading(const PosSensorReading &reading);
 
     /**
+     * @brief Check whether any sensor axis is saturated or total field magnitude exceeds the normal envelope.
+     *
+     * @param sample Candidate scaled sensor reading.
+     * @return True if the reading is invalid, axis-saturated, or exceeds `MAX_NORMAL_MAGNITUDE_GAUSS`.
+     */
+    bool hasMagneticMagnitudeAnomaly(const PosSensorReading &sample);
+
+    /**
      * @brief Convert a Zephyr `sensor_value` into a `0..40000` scaled value with 0.1 Gauss resolution.
      *
      * @param val1 Integer Gauss component (`sensor_value.val1`).

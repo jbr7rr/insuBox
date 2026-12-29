@@ -927,17 +927,20 @@ TEST_F(InsuBoxDevicePrimeTest, CalibrationAbortsOnSensorReadFailureAndMotorFault
     ASSERT_TRUE(waitForIdle(device, 1500));
 }
 
-TEST_F(InsuBoxDevicePrimeTest, PrimeHandlesNullSensorPositionOnSettleAndInvalidReadingStall)
+TEST_F(InsuBoxDevicePrimeTest, PrimeAbortsOnOutOfRangeReadingWithoutSettlingAsStall)
 {
     // Arrange
     TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
     ASSERT_EQ(device.setMotorPosition(1.0f), 0);
 
-    // First reading valid, second reading has out-of-range channel -> treated as stall & settles
+    // First reading valid, second reading has out-of-range channel -> must abort safely, not treat as stall
     EXPECT_CALL(mPosSensor, readRawValues())
         .WillOnce(Return(r2(20000, 20000, 18500, 21000)))
         .WillOnce(Return(r2(PosSensorMath::SCALED_MAX + 1, 20000, 18500, 21000)));
-    EXPECT_CALL(mPosSensor, getPosition()).WillOnce(Return(std::nullopt));
+    EXPECT_CALL(mCallback, hardwareFaultDetected(AnnunciationType::MAGNETIC_FAULT)).Times(1);
+
+    PumpStatus lastStatus{};
+    EXPECT_CALL(mCallback, pumpStatusUpdate(_)).WillRepeatedly([&](const PumpStatus &st) { lastStatus = st; });
 
     // Act
     device.startPrime();
@@ -945,6 +948,8 @@ TEST_F(InsuBoxDevicePrimeTest, PrimeHandlesNullSensorPositionOnSettleAndInvalidR
 
     // Assert
     ASSERT_TRUE(waitForIdle(device, 2000));
+    ASSERT_TRUE(lastStatus.primed.has_value());
+    EXPECT_FALSE(*lastStatus.primed);
 }
 
 TEST_F(InsuBoxDevicePrimeTest, HomingAbortsOnMotorFaultDuringSeekAndClearsPosition)
@@ -1349,7 +1354,174 @@ TEST_F(InsuBoxDevicePrimeTest, CheckMagneticFieldReturnsOkAnomalyAndPositionMism
     EXPECT_CALL(mPosSensor, estimatePosition()).WillOnce(Return(PosSensorMath::PositionEstimate{8.0f, 0.05f, false}));
     EXPECT_EQ(device.checkMagnetic(), MagneticCheckResult::POSITION_MISMATCH);
 
-    // Act & Assert — uncalibrated sensor returns OK (no LUT to compare against)
-    EXPECT_CALL(mPosSensor, isCalibrated()).WillOnce(Return(false));
-    EXPECT_EQ(device.checkMagnetic(), MagneticCheckResult::OK);
+    // Act & Assert — uncalibrated sensor returns UNAVAILABLE (cannot authorize recovery)
+    EXPECT_CALL(mPosSensor, isCalibrated()).WillOnce(Return(false)).WillRepeatedly(Return(true));
+    EXPECT_EQ(device.checkMagnetic(), MagneticCheckResult::UNAVAILABLE);
+
+    // Act & Assert — unknown motor position returns UNAVAILABLE (cannot verify agreement)
+    device.clearMotorPosition();
+    EXPECT_CALL(mPosSensor, estimatePosition()).WillOnce(Return(PosSensorMath::PositionEstimate{9.5f, 0.05f, false}));
+    EXPECT_EQ(device.checkMagnetic(), MagneticCheckResult::UNAVAILABLE);
+}
+
+TEST_F(InsuBoxDevicePrimeTest, CheckMagneticFieldReturnsUnavailableWhileBusy)
+{
+    // Arrange
+    TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+    ASSERT_EQ(device.setMotorPosition(10.0f), 0);
+    ON_CALL(mPosSensor, estimatePosition()).WillByDefault([&]() {
+        return PosSensorMath::PositionEstimate{device.getMotorPosition().value_or(10.0f), 0.02f, false};
+    });
+
+    // Act — start a bolus so the device is busy
+    device.startBolus(0.25f);
+    ASSERT_EQ(mTimer.waitForStart(500), 0);
+    const MagneticCheckResult busyResult = device.checkMagnetic();
+    device.stop();
+    ASSERT_TRUE(waitForIdle(device, 1000));
+
+    // Assert
+    EXPECT_EQ(busyResult, MagneticCheckResult::UNAVAILABLE);
+}
+
+TEST_F(InsuBoxDevicePrimeTest, InitWithAnomalousHallReadingOmitsReservoirLevelAndFlagsAnomaly)
+{
+    // Arrange — motor is at 150 U, but Hall sensor reports a flagged anomalous 200 U reading
+    TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+    ASSERT_EQ(device.setMotorPosition(150.0f), 0);
+    EXPECT_CALL(mPosSensor, estimatePosition()).WillOnce(Return(PosSensorMath::PositionEstimate{200.0f, 0.45f, true}));
+
+    PumpStatus bootStatus{};
+    EXPECT_CALL(mCallback, pumpStatusUpdate(_)).WillOnce([&](const PumpStatus &st) { bootStatus = st; });
+
+    // Act
+    device.initDevice();
+
+    // Assert — must NOT publish 100 U or fall back to motor position; must flag magneticAnomaly
+    EXPECT_FALSE(bootStatus.reservoirLevel.has_value());
+    ASSERT_TRUE(bootStatus.magneticAnomaly.has_value());
+    EXPECT_TRUE(*bootStatus.magneticAnomaly);
+}
+
+TEST_F(InsuBoxDevicePrimeTest, InitWithMissingSensorEstimateDoesNotFallBackToMotorPosition)
+{
+    // Arrange — calibrated sensor fails to read at boot; motor position is unverified fallback
+    TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+    ASSERT_EQ(device.setMotorPosition(150.0f), 0);
+    EXPECT_CALL(mPosSensor, estimatePosition()).WillOnce(Return(std::nullopt));
+
+    PumpStatus bootStatus{};
+    EXPECT_CALL(mCallback, pumpStatusUpdate(_)).WillOnce([&](const PumpStatus &st) { bootStatus = st; });
+
+    // Act
+    device.initDevice();
+
+    // Assert
+    EXPECT_FALSE(bootStatus.reservoirLevel.has_value());
+}
+
+TEST_F(InsuBoxDevicePrimeTest, PrimeAbortsSafelyOnSaturatedSensorWithoutAdvancingOrMarkingPrimed)
+{
+    // Arrange — constant saturated 1320 G axis (20000 + 13200 = 33200)
+    TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+    ASSERT_EQ(device.setMotorPosition(5.0f), 0);
+    const float posBefore = device.getMotorPosition().value();
+    EXPECT_CALL(mPosSensor, readRawValues()).WillRepeatedly(Return(r2(33200, 20000, 18500, 21000)));
+    EXPECT_CALL(mCallback, hardwareFaultDetected(AnnunciationType::MAGNETIC_FAULT)).Times(1);
+
+    PumpStatus lastStatus{};
+    EXPECT_CALL(mCallback, pumpStatusUpdate(_)).WillRepeatedly([&](const PumpStatus &st) { lastStatus = st; });
+
+    // Act
+    device.startPrime();
+
+    // Assert — 0 motor steps, unprimed, motor coordinate unchanged
+    ASSERT_TRUE(waitForIdle(device, 1500));
+    EXPECT_EQ(mTimer.state.startCount, 0U);
+    ASSERT_TRUE(lastStatus.primed.has_value());
+    EXPECT_FALSE(*lastStatus.primed);
+    ASSERT_TRUE(device.getMotorPosition().has_value());
+    EXPECT_FLOAT_EQ(*device.getMotorPosition(), posBefore);
+}
+
+TEST_F(InsuBoxDevicePrimeTest, PrimeSettleAbortsSafelyOnAnomalousSettledEstimateWithoutSyncingMotor)
+{
+    // Arrange — valid raw readings stall normally, but settled estimate is flagged anomalous at 90 U
+    TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+    ASSERT_EQ(device.setMotorPosition(5.0f), 0);
+    EXPECT_CALL(mPosSensor, readRawValues())
+        .WillOnce(Return(r2(20000, 20000, 18500, 21000)))
+        .WillOnce(Return(r2(20000, 20000, 18500, 21005)))
+        .WillOnce(Return(r2(20000, 20000, 18500, 21008)));
+    EXPECT_CALL(mPosSensor, estimatePosition()).WillOnce(Return(PosSensorMath::PositionEstimate{90.0f, 0.40f, true}));
+    EXPECT_CALL(mCallback, hardwareFaultDetected(AnnunciationType::MAGNETIC_FAULT)).Times(1);
+
+    PumpStatus lastStatus{};
+    EXPECT_CALL(mCallback, pumpStatusUpdate(_)).WillRepeatedly([&](const PumpStatus &st) { lastStatus = st; });
+
+    // Act
+    device.startPrime();
+    runOneMotorStep(device);
+    runOneMotorStep(device);
+
+    // Assert — must remain unprimed and NOT sync motor coordinate to 90 U
+    ASSERT_TRUE(waitForIdle(device, 1500));
+    ASSERT_TRUE(lastStatus.primed.has_value());
+    EXPECT_FALSE(*lastStatus.primed);
+    ASSERT_TRUE(device.getMotorPosition().has_value());
+    EXPECT_LT(*device.getMotorPosition(), 10.0f);
+}
+
+TEST_F(InsuBoxDevicePrimeTest, BolusAbortReportsHardwareFaultBeforeCompletionProgress)
+{
+    struct AbortCase
+    {
+        std::optional<PosSensorMath::PositionEstimate> secondEstimate;
+        AnnunciationType expectedFault;
+    };
+    const AbortCase cases[] = {
+        {PosSensorMath::PositionEstimate{10.25f, 0.40f, true}, AnnunciationType::MAGNETIC_FAULT},
+        {PosSensorMath::PositionEstimate{8.50f, 0.02f, false}, AnnunciationType::OCCLUSION_DETECTED},
+        {PosSensorMath::PositionEstimate{12.50f, 0.02f, false}, AnnunciationType::MECHANICAL_ISSUE},
+        {std::nullopt, AnnunciationType::MECHANICAL_ISSUE},
+    };
+
+    for (const auto &tc : cases)
+    {
+        // Arrange
+        mDriver.reset();
+        mTimer.reset();
+        TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+        ASSERT_EQ(device.setMotorPosition(10.0f), 0);
+
+        // First chunk (~0.25 U) passes health check; second check triggers the fault
+        EXPECT_CALL(mPosSensor, estimatePosition())
+            .WillOnce(Return(PosSensorMath::PositionEstimate{10.0f, 0.02f, false}))
+            .WillOnce(Return(tc.secondEstimate));
+
+        std::vector<const char *> events;
+        BolusProgressUpdate finalProgress{};
+        EXPECT_CALL(mCallback, hardwareFaultDetected(tc.expectedFault)).WillOnce([&](AnnunciationType) {
+            events.push_back("fault");
+        });
+        EXPECT_CALL(mCallback, bolusProgressUpdate(_)).WillRepeatedly([&](const BolusProgressUpdate &u) {
+            if (u.completed)
+            {
+                events.push_back("completed");
+                finalProgress = u;
+            }
+        });
+
+        // Act
+        device.startBolus(1.0f);
+        runOneMotorStep(device);
+        ASSERT_TRUE(waitForIdle(device, 1000));
+
+        // Assert — fault callback strictly precedes completed bolus progress, delivered units preserved
+        ASSERT_EQ(events.size(), 2U);
+        EXPECT_STREQ(events[0], "fault");
+        EXPECT_STREQ(events[1], "completed");
+        EXPECT_TRUE(finalProgress.completed);
+        EXPECT_NEAR(finalProgress.deliveredAmount, 0.25f, 0.03f);
+    }
 }

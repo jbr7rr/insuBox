@@ -103,7 +103,7 @@ std::optional<PosSensorMath::PositionEstimate> PosSensor::estimatePosition() con
 std::optional<float> PosSensor::getPosition() const
 {
     const auto estimate = estimatePosition();
-    if (!estimate.has_value())
+    if (!estimate.has_value() || estimate->magneticAnomaly)
     {
         return std::nullopt;
     }

@@ -277,6 +277,7 @@ private:
     void handleClearPersistedFault(uint8_t faultFlag, AnnunciationType annunciation);
     void handleClearMagneticFault();
     void checkIdleMagneticField();
+    bool reconcileFromTrustedLevelLocked(float levelUnits, time_t now);
     void handlePendingHardwareFaults();
     void handleAnnunciationAudio(const PumpAnnunciationStatus &status);
     void reconcileAnnunciationsLocked();

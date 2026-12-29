@@ -4366,3 +4366,151 @@ TEST_F(PumpServiceTest, ActiveMagneticFaultLatchesImmediatelyAndClearMagneticFau
     EXPECT_EQ(mService.getDeliveryLedger().getLatchedFaults() & FaultLockoutFlags::MAGNETIC, 0U);
     EXPECT_TRUE(mService.getSafetySupervisor().isDeliveryReady(mClock.now()));
 }
+
+TEST_F(PumpServiceTest, BootWithAnomalousHallReadingBlocksDeliveryAndDefersRebootReconciliation)
+{
+    // Arrange — persist an in-flight 2.0 U bolus starting at 150.0 U reservoir remaining, then reboot
+    {
+        DeliveryLedger preReboot(mStorage);
+        ASSERT_EQ(preReboot.init(), 0);
+        ASSERT_EQ(preReboot.savePlungerState(PlungerState{150.0f, true, true, true}), 0);
+        ASSERT_EQ(preReboot.beginDelivery(DeliveryKind::BOLUS, 2.0f, 150.0f, 1700000000), 0);
+    }
+
+    TestablePumpService rebooted(mDispatcher, mMockDevice, mStorage, mClock);
+    EXPECT_CALL(mMockDevice, init()).Times(1);
+    rebooted.init();
+    ASSERT_TRUE(rebooted.getDeliveryLedger().hasPendingReconciliation());
+
+    // Act — boot status flags magnetic anomaly (no trusted reservoir level)
+    PumpStatus bootStatus{};
+    bootStatus.operationalState = OperationalState::STANDBY;
+    bootStatus.reservoirAttached = true;
+    bootStatus.calibrated = true;
+    bootStatus.magneticAnomaly = true;
+    rebooted.emitStatus(bootStatus);
+
+    // Assert — delivery blocked from boot, reconciliation still pending (not corrupted)
+    EXPECT_TRUE(rebooted.getSafetySupervisor().isMagneticInterference());
+    EXPECT_FALSE(rebooted.getSafetySupervisor().isDeliveryReady(mClock.now()));
+    EXPECT_TRUE(rebooted.getDeliveryLedger().hasPendingReconciliation());
+
+    // Act — anomaly clears on next idle check and sensor returns trusted 149.0 U remaining (1.0 U delivered)
+    mClock.advance(60);
+    EXPECT_CALL(mMockDevice, checkMagneticField()).WillOnce(::testing::Return(MagneticCheckResult::OK));
+    EXPECT_CALL(mMockDevice, readTrustedReservoirLevel()).WillOnce(::testing::Return(149.0f));
+    rebooted.tickBasal();
+
+    // Assert — reconciliation finalized cleanly with 1.0 U delivered, warning cleared
+    EXPECT_FALSE(rebooted.getDeliveryLedger().hasPendingReconciliation());
+    EXPECT_FLOAT_EQ(rebooted.getDeliveryLedger().getDeliveredTotals().bolusUnits, 1.0f);
+    EXPECT_FALSE(rebooted.getSafetySupervisor().isMagneticInterference());
+}
+
+TEST_F(PumpServiceTest, HardwareFaultBeforeCompletedBolusProgressCommitsErrorAbortAndBlocksDeliveryReady)
+{
+    const AnnunciationType faults[] = {
+        AnnunciationType::MAGNETIC_FAULT,
+        AnnunciationType::OCCLUSION_DETECTED,
+        AnnunciationType::MECHANICAL_ISSUE,
+    };
+
+    for (const AnnunciationType fault : faults)
+    {
+        // Arrange — fresh service per fault type
+        InMemoryStorage storage;
+        storeUtcTimeZone(storage);
+        FakeClock fakeClock{1700006400 + 8 * 3600};
+        ::testing::StrictMock<MockPumpDevice> device;
+        allowAudioCalls(device);
+        EventDispatcher dispatcher;
+        PumpTherapySnapshot lastSnapshot{};
+        dispatcher.subscribe<PumpTherapySnapshot>([&](const PumpTherapySnapshot &s) { lastSnapshot = s; });
+
+        TestablePumpService service(dispatcher, device, storage, fakeClock);
+        EXPECT_CALL(device, init()).Times(1);
+        service.init();
+
+        PumpStatus ready{};
+        ready.reservoirAttached = true;
+        ready.reservoirLevel = SFloat(150.0f);
+        ready.primed = true;
+        ready.calibrated = true;
+        ready.operationalState = OperationalState::READY;
+        service.emitStatus(ready);
+
+        EXPECT_CALL(device, onBolusRequest(::testing::FloatNear(1.0f, 1e-4f), _, _)).Times(1);
+        dispatcher.dispatch(BolusRequest{1.0f, fakeClock.now()});
+        service.flushCommands();
+
+        // Act — replay device callback order: hardwareFaultDetected BEFORE completed bolusProgressUpdate
+        EXPECT_CALL(device, onStopBolusRequest()).Times(1);
+        service.emitHardwareFault(fault);
+
+        BolusProgressUpdate done{};
+        done.requestedAmount = 1.0f;
+        done.requestedTimestamp = fakeClock.now();
+        done.deliveredAmount = 0.25f;
+        done.deliveredTimestamp = fakeClock.now();
+        done.completed = true;
+        service.emitBolusProgress(done);
+
+        // Assert — deliveryReady must ALREADY be false on completion, and BOLUS_ABORTED must have byFault=1
+        EXPECT_FALSE(lastSnapshot.deliveryReady);
+        EXPECT_TRUE(service.getSafetySupervisor().isFaulted());
+        EXPECT_FLOAT_EQ(service.getDeliveryLedger().getDeliveredTotals().bolusUnits, 0.25f);
+
+        bool foundFaultAbort = false;
+        const DeliveryLedger &ledger = service.getDeliveryLedger();
+        for (size_t i = 0U; i < ledger.getLogCount(); ++i)
+        {
+            LedgerLogEntry entry{};
+            ASSERT_TRUE(ledger.getLogEntry(i, entry));
+            if (entry.type == LedgerEventType::BOLUS_ABORTED)
+            {
+                EXPECT_EQ(entry.code, 1U); // byFault = true -> exported as ERROR_ABORT
+                EXPECT_FLOAT_EQ(entry.units, 0.25f);
+                foundFaultAbort = true;
+            }
+        }
+        EXPECT_TRUE(foundFaultAbort);
+        service.flushCommands();
+    }
+}
+
+TEST_F(PumpServiceTest, UnavailableMagneticCheckDoesNotClearWarningOrFaultAndAllowsInitialSetup)
+{
+    // Arrange — initial setup (uncalibrated / unknown motor position): UNAVAILABLE must not raise warning
+    makePumpReady(120.0f);
+    EXPECT_CALL(mMockDevice, checkMagneticField()).WillOnce(::testing::Return(MagneticCheckResult::UNAVAILABLE));
+
+    // Act
+    mService.tickBasal();
+
+    // Assert
+    EXPECT_FALSE(mService.getSafetySupervisor().isMagneticInterference());
+    EXPECT_TRUE(mService.getSafetySupervisor().isDeliveryReady(mClock.now()));
+
+    // Act — anomaly raises warning; subsequent UNAVAILABLE must NOT clear it
+    mClock.advance(60);
+    EXPECT_CALL(mMockDevice, checkMagneticField()).WillOnce(::testing::Return(MagneticCheckResult::ANOMALY));
+    mService.tickBasal();
+    EXPECT_TRUE(mService.getSafetySupervisor().isMagneticInterference());
+
+    mClock.advance(60);
+    EXPECT_CALL(mMockDevice, checkMagneticField()).WillOnce(::testing::Return(MagneticCheckResult::UNAVAILABLE));
+    mService.tickBasal();
+    EXPECT_TRUE(mService.getSafetySupervisor().isMagneticInterference());
+
+    // Act — latch durable magnetic fault; ClearMagneticFault must refuse UNAVAILABLE
+    EXPECT_CALL(mMockDevice, onStopBolusRequest()).Times(1);
+    mService.emitHardwareFault(AnnunciationType::MAGNETIC_FAULT);
+    mService.flushCommands();
+    EXPECT_TRUE(mService.getSafetySupervisor().hasFault(FaultLockoutFlags::MAGNETIC));
+
+    EXPECT_CALL(mMockDevice, checkMagneticField()).WillOnce(::testing::Return(MagneticCheckResult::UNAVAILABLE));
+    dispatchAndFlush(ClearMagneticFault{});
+
+    // Assert — lockout remains latched
+    EXPECT_TRUE(mService.getSafetySupervisor().hasFault(FaultLockoutFlags::MAGNETIC));
+}

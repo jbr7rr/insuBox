@@ -169,25 +169,6 @@ namespace PosSensorMath
             return !std::isfinite(axisGauss) || (std::fabs(axisGauss) >= MAX_NORMAL_AXIS_GAUSS);
         }
 
-        bool hasMagneticMagnitudeAnomaly(const PosSensorReading &sample)
-        {
-            for (uint8_t s = 0U; s < sample.sensorCount; ++s)
-            {
-                const float bx = (static_cast<float>(sample.sensors[s].x) - SCALED_ZERO) / GAUSS_SCALE;
-                const float bz = (static_cast<float>(sample.sensors[s].z) - SCALED_ZERO) / GAUSS_SCALE;
-                if (isRailedAxisGauss(bx) || isRailedAxisGauss(bz))
-                {
-                    return true;
-                }
-                const float mag = std::sqrt(bx * bx + bz * bz);
-                if (!std::isfinite(mag) || mag > MAX_NORMAL_MAGNITUDE_GAUSS)
-                {
-                    return true;
-                }
-            }
-            return false;
-        }
-
         bool checkSensorSignals(const PosSensorReading *lut, size_t size, uint8_t expectedSensorCount,
                                 std::array<size_t, PosSensorReading::MAX_SENSORS> &peakIndices,
                                 CalibrationSelfTestResult &result)
@@ -413,6 +394,29 @@ namespace PosSensorMath
             }
         }
         return true;
+    }
+
+    bool hasMagneticMagnitudeAnomaly(const PosSensorReading &sample)
+    {
+        if (!isValidReading(sample))
+        {
+            return true;
+        }
+        for (uint8_t s = 0U; s < sample.sensorCount; ++s)
+        {
+            const float bx = (static_cast<float>(sample.sensors[s].x) - SCALED_ZERO) / GAUSS_SCALE;
+            const float bz = (static_cast<float>(sample.sensors[s].z) - SCALED_ZERO) / GAUSS_SCALE;
+            if (isRailedAxisGauss(bx) || isRailedAxisGauss(bz))
+            {
+                return true;
+            }
+            const float mag = std::sqrt(bx * bx + bz * bz);
+            if (!std::isfinite(mag) || mag > MAX_NORMAL_MAGNITUDE_GAUSS)
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     uint16_t transformGaussToScaled(int32_t val1, int32_t val2)

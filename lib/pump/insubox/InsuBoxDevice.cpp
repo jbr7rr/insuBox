@@ -323,7 +323,7 @@ MagneticCheckResult InsuBoxDevice::checkMagneticField()
 {
     if (mState.load(std::memory_order_acquire) != State::IDLE || !mPosSensor.isCalibrated())
     {
-        return MagneticCheckResult::OK;
+        return MagneticCheckResult::UNAVAILABLE;
     }
 
     const auto estimate = mPosSensor.estimatePosition();
@@ -333,12 +333,34 @@ MagneticCheckResult InsuBoxDevice::checkMagneticField()
     }
 
     const auto motorPos = mMotor.getPosition();
-    if (motorPos.has_value() && std::fabs(*motorPos - estimate->positionUnits) > OCCLUSION_TOLERANCE_UNITS)
+    if (!motorPos.has_value() || !std::isfinite(*motorPos))
+    {
+        return MagneticCheckResult::UNAVAILABLE;
+    }
+
+    if (std::fabs(*motorPos - estimate->positionUnits) > OCCLUSION_TOLERANCE_UNITS)
     {
         return MagneticCheckResult::POSITION_MISMATCH;
     }
 
     return MagneticCheckResult::OK;
+}
+
+std::optional<float> InsuBoxDevice::readTrustedReservoirLevel()
+{
+    if (mState.load(std::memory_order_acquire) != State::IDLE || !mPosSensor.isCalibrated())
+    {
+        return std::nullopt;
+    }
+
+    const auto estimate = mPosSensor.estimatePosition();
+    if (!estimate.has_value() || estimate->magneticAnomaly || !std::isfinite(estimate->positionUnits))
+    {
+        return std::nullopt;
+    }
+
+    const float maxVol = static_cast<float>(CONFIG_IB_PUMP_RESERVOIR_VOLUME);
+    return std::clamp(maxVol - estimate->positionUnits, 0.0f, maxVol);
 }
 
 void InsuBoxDevice::onMotorCompleted(float delivered, float position, bool stopped, bool error)
@@ -435,8 +457,8 @@ bool InsuBoxDevice::checkBolusPlungerHealth(float motorPos)
         LOG_ERR("Missing sensor position during bolus; aborting");
         mState = State::IDLE;
         mBolusTask.completed = true;
-        sendBolusProgressUpdate();
         mPumpDeviceCallback.hardwareFaultDetected(AnnunciationType::MECHANICAL_ISSUE);
+        sendBolusProgressUpdate();
         sendPumpStatusUpdate(OperationalState::STANDBY);
         return false;
     }
@@ -447,8 +469,8 @@ bool InsuBoxDevice::checkBolusPlungerHealth(float motorPos)
                 static_cast<double>(estimate->positionUnits), static_cast<double>(estimate->featureResidual));
         mState = State::IDLE;
         mBolusTask.completed = true;
-        sendBolusProgressUpdate();
         mPumpDeviceCallback.hardwareFaultDetected(AnnunciationType::MAGNETIC_FAULT);
+        sendBolusProgressUpdate();
         sendPumpStatusUpdate(OperationalState::STANDBY);
         return false;
     }
@@ -473,8 +495,8 @@ bool InsuBoxDevice::checkBolusPlungerHealth(float motorPos)
                 static_cast<unsigned>(fault));
         mState = State::IDLE;
         mBolusTask.completed = true;
-        sendBolusProgressUpdate();
         mPumpDeviceCallback.hardwareFaultDetected(fault);
+        sendBolusProgressUpdate();
         sendPumpStatusUpdate(OperationalState::STANDBY);
         return false;
     }
@@ -1015,7 +1037,16 @@ void InsuBoxDevice::stepPrime()
     if (!reading.has_value())
     {
         LOG_ERR("Failed to read position sensors during priming; aborting");
-        exitPrimeToIdle();
+        exitPrimeToIdle(true, false);
+        return;
+    }
+
+    if (!PosSensorMath::isValidReading(*reading) || PosSensorMath::hasMagneticMagnitudeAnomaly(*reading))
+    {
+        LOG_ERR("Anomalous or invalid Hall reading during priming; aborting");
+        exitPrimeToIdle(false, false);
+        mPumpDeviceCallback.hardwareFaultDetected(AnnunciationType::MAGNETIC_FAULT);
+        sendPumpStatusUpdate(OperationalState::STANDBY, false, false);
         return;
     }
 
@@ -1080,17 +1111,27 @@ void InsuBoxDevice::finishPrime()
         return;
     }
 
-    const auto sensorPosition = mPosSensor.getPosition();
-    if (!sensorPosition.has_value() || !std::isfinite(sensorPosition.value()))
+    const auto estimate = mPosSensor.estimatePosition();
+    if (estimate.has_value() && estimate->magneticAnomaly)
+    {
+        LOG_ERR("Magnetic anomaly during prime settle (pos=%.2f U, residual=%.3f); aborting without motor sync",
+                static_cast<double>(estimate->positionUnits), static_cast<double>(estimate->featureResidual));
+        exitPrimeToIdle(false, false);
+        mPumpDeviceCallback.hardwareFaultDetected(AnnunciationType::MAGNETIC_FAULT);
+        sendPumpStatusUpdate(OperationalState::STANDBY, false, false);
+        return;
+    }
+
+    if (!estimate.has_value() || !std::isfinite(estimate->positionUnits))
     {
         LOG_WRN("Unable to read settled sensor position after prime; keeping motor position");
     }
-    else if (sensorPosition.value() > 0.0f &&
-             sensorPosition.value() <= static_cast<float>(CONFIG_IB_PUMP_RESERVOIR_VOLUME))
+    else if (estimate->positionUnits > 0.0f &&
+             estimate->positionUnits <= static_cast<float>(CONFIG_IB_PUMP_RESERVOIR_VOLUME))
     {
         LOG_INF("Prime completed (%u steps, stalled=%d); syncing motor position to sensor %.2f U",
-                mPrimeState.stepsTaken, mPrimeState.stalled ? 1 : 0, static_cast<double>(sensorPosition.value()));
-        const int setErr = mMotor.setPosition(sensorPosition.value());
+                mPrimeState.stepsTaken, mPrimeState.stalled ? 1 : 0, static_cast<double>(estimate->positionUnits));
+        const int setErr = mMotor.setPosition(estimate->positionUnits);
         if (setErr != 0)
         {
             LOG_ERR("Failed to sync motor position after prime: %d", setErr);
@@ -1099,7 +1140,7 @@ void InsuBoxDevice::finishPrime()
     else
     {
         LOG_WRN("Settled sensor position %.2f U is at/below 0 U boundary; skipping motor sync",
-                static_cast<double>(sensorPosition.value()));
+                static_cast<double>(estimate->positionUnits));
     }
 
     const bool primeSucceeded = !mPrimeState.stopRequested.load(std::memory_order_acquire) && mPrimeState.stalled;
@@ -1154,11 +1195,24 @@ void InsuBoxDevice::sendPumpStatusUpdate(OperationalState opState, std::optional
                                          std::optional<bool> retractCompleted)
 {
     std::optional<float> pos = std::nullopt;
+    std::optional<bool> magneticAnomaly = std::nullopt;
     if (querySensor && mPosSensor.isCalibrated())
     {
-        pos = mPosSensor.getPosition();
+        const auto estimate = mPosSensor.estimatePosition();
+        if (estimate.has_value())
+        {
+            if (estimate->magneticAnomaly)
+            {
+                magneticAnomaly = true;
+            }
+            else
+            {
+                pos = estimate->positionUnits;
+                magneticAnomaly = false;
+            }
+        }
     }
-    if (!pos.has_value())
+    else
     {
         pos = mMotor.getPosition();
     }
@@ -1180,6 +1234,7 @@ void InsuBoxDevice::sendPumpStatusUpdate(OperationalState opState, std::optional
         .primed = primed,
         .retractCompleted = retractCompleted,
         .calibrated = mPosSensor.isCalibrated(),
+        .magneticAnomaly = magneticAnomaly,
     };
     mPumpDeviceCallback.pumpStatusUpdate(status);
 }

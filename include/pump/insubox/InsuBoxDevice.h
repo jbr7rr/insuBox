@@ -129,6 +129,7 @@ protected:
     void playAudioTone(AudioTone tone) override;
     void stopAudioTone() override;
     MagneticCheckResult checkMagneticField() override;
+    std::optional<float> readTrustedReservoirLevel() override;
 
     void onMotorCompleted(float delivered, float position, bool stopped, bool error) override;
 

@@ -11,9 +11,10 @@
  */
 enum class MagneticCheckResult : uint8_t
 {
-    OK = 0U,          ///< No stray field detected and motor/sensor positions agree within tolerance.
-    ANOMALY,          ///< Stray magnetic field or sensor saturation detected.
-    POSITION_MISMATCH ///< No stray field, but motor and sensor positions disagree beyond tolerance.
+    OK = 0U,           ///< No stray field detected and motor/sensor positions agree within tolerance.
+    ANOMALY,           ///< Stray magnetic field or sensor saturation detected.
+    POSITION_MISMATCH, ///< No stray field, but motor and sensor positions disagree beyond tolerance.
+    UNAVAILABLE        ///< Device is busy, uncalibrated, or motor position is unknown; no valid comparison.
 };
 
 /**
@@ -28,6 +29,7 @@ struct PumpStatus
     std::optional<bool> primed;
     std::optional<bool> retractCompleted;
     std::optional<bool> calibrated;
+    std::optional<bool> magneticAnomaly;
 };
 
 class IPumpDeviceCallback
@@ -126,11 +128,24 @@ public:
      * @brief Perform a live stray magnetic field and plunger-agreement check while idle.
      *
      * @return `MagneticCheckResult::OK` when clean (or unsupported by a virtual device), `ANOMALY` on stray field,
-     *         or `POSITION_MISMATCH` if the plunger position disagrees with the motor position.
+     *         `POSITION_MISMATCH` if the plunger position disagrees with the motor position, or `UNAVAILABLE` if a
+     *         valid comparison cannot be made.
      */
     virtual MagneticCheckResult checkMagneticField()
     {
         return MagneticCheckResult::OK;
+    }
+
+    /**
+     * @brief Read a live, anomaly-free reservoir level from the Hall position sensor while idle.
+     *
+     * Used to retry deferred reboot reconciliation once a boot-time magnetic anomaly clears.
+     *
+     * @return Remaining reservoir volume in insulin Units, or `std::nullopt` if unavailable or anomalous.
+     */
+    virtual std::optional<float> readTrustedReservoirLevel()
+    {
+        return std::nullopt;
     }
 };
 
