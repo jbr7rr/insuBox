@@ -3,10 +3,10 @@
 
 #include <array>
 #include <cmath>
-#include <control/IdsEnums.h>
 #include <cstdint>
 #include <ctime>
 #include <optional>
+#include <pump/PumpTypes.h>
 
 enum class SafetyRejectReason : uint8_t
 {

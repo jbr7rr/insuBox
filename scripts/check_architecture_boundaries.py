@@ -62,6 +62,7 @@ BOUNDARY_RULES: list[tuple[str, set[str], tuple[str, ...], tuple[str, ...]]] = [
             "BasalProfileTransfer.h",
             "IdsCommandCodec.h",
             "IdsCommandHandler.h",
+            "IdsEnums.h",
             "IdsReadModel.h",
             "InsulinDeliveryDevice.h",
             "bt_bas.h",

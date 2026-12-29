@@ -217,7 +217,7 @@ TEST_F(ShellServiceTest, dispatch_Should_ListAvailableEvents_When_NoEventGiven)
     const char *output = shell_backend_dummy_get_output(mShell, &outputLen);
     ASSERT_GT(outputLen, 0U);
     EXPECT_NE(std::strstr(output, "BolusRequest"), nullptr);
-    EXPECT_NE(std::strstr(output, "PumpStatus"), nullptr);
+    EXPECT_NE(std::strstr(output, "PumpAnnunciationStatus"), nullptr);
     EXPECT_NE(std::strstr(output, "StopBolus"), nullptr);
 }
 
@@ -290,44 +290,25 @@ TEST_F(ShellServiceTest, dispatch_Should_DispatchBolusRequestWithFields)
     EXPECT_EQ(received.timestamp, static_cast<time_t>(1700000000));
 }
 
-TEST_F(ShellServiceTest, dispatch_Should_DispatchPumpStatusWithHexEnumsSFloatAndOptionals)
+TEST_F(ShellServiceTest, status_Should_ReflectLatestPumpTherapySnapshot)
 {
     // Arrange
-    int count = 0;
-    PumpStatus received{};
-    mEventDispatcher.subscribe<PumpStatus>([&](const PumpStatus &status) {
-        count++;
-        received = status;
-    });
+    PumpTherapySnapshot snapshot{};
+    snapshot.therapyControlState = TherapyControlState::RUN;
+    snapshot.operationalState = OperationalState::READY;
+    snapshot.reservoirAttached = true;
+    mEventDispatcher.dispatch(snapshot);
+    shell_backend_dummy_clear_output(mShell);
 
     // Act
-    const int fullRet = shell_execute_cmd(mShell, "ib dispatch PumpStatus 0x55 0x96 125.5 1");
+    const int ret = shell_execute_cmd(mShell, "ib status");
 
     // Assert
-    EXPECT_EQ(fullRet, 0);
-    ASSERT_EQ(count, 1);
-    ASSERT_TRUE(received.therapyControlState.has_value());
-    EXPECT_EQ(received.therapyControlState.value(), TherapyControlState::RUN);
-    ASSERT_TRUE(received.operationalState.has_value());
-    EXPECT_EQ(received.operationalState.value(), OperationalState::READY);
-    ASSERT_TRUE(received.reservoirLevel.has_value());
-    EXPECT_EQ(received.reservoirLevel.value().value(), SFloat(125.5f).value());
-    EXPECT_FLOAT_EQ(received.reservoirLevel.value().toFloat(), 125.5f);
-    ASSERT_TRUE(received.reservoirAttached.has_value());
-    EXPECT_TRUE(received.reservoirAttached.value());
-
-    // Act
-    const int partialRet = shell_execute_cmd(mShell, "ib dispatch PumpStatus - 0x3C none false");
-
-    // Assert
-    EXPECT_EQ(partialRet, 0);
-    ASSERT_EQ(count, 2);
-    EXPECT_FALSE(received.therapyControlState.has_value());
-    ASSERT_TRUE(received.operationalState.has_value());
-    EXPECT_EQ(received.operationalState.value(), OperationalState::STANDBY);
-    EXPECT_FALSE(received.reservoirLevel.has_value());
-    ASSERT_TRUE(received.reservoirAttached.has_value());
-    EXPECT_FALSE(received.reservoirAttached.value());
+    EXPECT_EQ(ret, 0);
+    size_t outputLen = 0;
+    const char *output = shell_backend_dummy_get_output(mShell, &outputLen);
+    ASSERT_GT(outputLen, 0U);
+    EXPECT_NE(std::strstr(output, "Pump status: therapy=85, operational=150, reservoirAttached=1"), nullptr);
 }
 
 TEST_F(ShellServiceTest, dispatch_Should_DispatchPumpAnnunciationStatus)

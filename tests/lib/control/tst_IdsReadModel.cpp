@@ -32,20 +32,14 @@ namespace
         pump.reservoirLevelKnown = true;
         pump.reservoirLevelUnits = 150.0f;
         pump.primed = true;
+        pump.therapyControlState = TherapyControlState::RUN;
+        pump.operationalState = OperationalState::READY;
         pump.deliveryReady = true;
         pump.todayValid = true;
         pump.deliveredValid = true;
         pump.scheduledBasalRateUph = 0.8f;
         pump.effectiveBasalRateUph = 0.8f;
         return pump;
-    }
-
-    PumpStatus readyDevice()
-    {
-        PumpStatus status{};
-        status.therapyControlState = TherapyControlState::RUN;
-        status.operationalState = OperationalState::READY;
-        return status;
     }
 } // namespace
 
@@ -54,7 +48,6 @@ class IdsReadModelTest : public ::testing::Test
 protected:
     void SetUp() override
     {
-        (void)mModel.onPumpStatus(readyDevice());
         (void)mModel.onTherapySnapshot(readyPump());
         (void)ask({0x0C, 0x03, 0xFF, 0x00}); // Start without old changes.
     }
@@ -101,9 +94,9 @@ TEST_F(IdsReadModelTest, status_Should_BeStop_When_SafetyChecksBlockDelivery)
 
 TEST_F(IdsReadModelTest, status_Should_BeStop_When_MotorIsNotReady)
 {
-    PumpStatus device{};
-    device.therapyControlState = TherapyControlState::STOP;
-    (void)mModel.onPumpStatus(device);
+    PumpTherapySnapshot pump = readyPump();
+    pump.therapyControlState = TherapyControlState::STOP;
+    (void)mModel.onTherapySnapshot(pump);
     EXPECT_EQ(therapyState(), STOP);
 }
 
@@ -122,9 +115,7 @@ TEST_F(IdsReadModelTest, status_Should_SendNan_When_ReservoirLevelIsUnknown)
 
 TEST_F(IdsReadModelTest, updates_Should_ReportNothing_When_NothingChanged)
 {
-    EXPECT_EQ(mModel.onPumpStatus(readyDevice()), 0U);
     EXPECT_EQ(mModel.onTherapySnapshot(readyPump()), 0U);
-    EXPECT_EQ(mModel.onPumpStatus(PumpStatus{}), 0U);
     EXPECT_EQ(bytes(mModel.statusChanged()), (Bytes{0x00, 0x00}));
 }
 
@@ -164,9 +155,9 @@ TEST_F(IdsReadModelTest, statusChanged_Should_FlagTherapyAndBasal_When_DeliveryI
 
 TEST_F(IdsReadModelTest, statusChanged_Should_FlagOperationalState)
 {
-    PumpStatus device{};
-    device.operationalState = OperationalState::PRIMING;
-    (void)mModel.onPumpStatus(device);
+    PumpTherapySnapshot pump = readyPump();
+    pump.operationalState = OperationalState::PRIMING;
+    (void)mModel.onTherapySnapshot(pump);
     EXPECT_EQ(bytes(mModel.statusChanged()), (Bytes{0x02, 0x00}));
 }
 

@@ -2,34 +2,13 @@
 
 AlarmAudioTier AlarmAudioManager::classify(AnnunciationType type)
 {
-    switch (type)
+    switch (annunciation_policy::severity(type))
     {
-    case AnnunciationType::OCCLUSION_DETECTED:
-    case AnnunciationType::MECHANICAL_ISSUE:
-    case AnnunciationType::SYSTEM_ISSUE:
-    case AnnunciationType::RESERVOIR_EMPTY:
-    case AnnunciationType::BATTERY_EMPTY:
-    case AnnunciationType::RESERVOIR_ISSUE:
-    case AnnunciationType::INFUSION_SET_DETACHED:
+    case AnnunciationSeverity::CRITICAL:
         return AlarmAudioTier::CRITICAL;
-
-    case AnnunciationType::INFUSION_SET_INCOMPLETE:
-    case AnnunciationType::PRIMING_ISSUE:
-    case AnnunciationType::DATE_TIME_ISSUE:
-    case AnnunciationType::MAX_DELIVERY:
-    case AnnunciationType::RESERVOIR_LOW:
-    case AnnunciationType::BATTERY_LOW:
-    case AnnunciationType::POWER_SOURCE_INSUFFICIENT:
-    case AnnunciationType::TEMPERATURE_OUT_OF_RANGE:
-    case AnnunciationType::TEMPERATURE:
-    case AnnunciationType::AIR_PRESSURE_OUT_OF_RANGE:
+    case AnnunciationSeverity::WARNING:
         return AlarmAudioTier::WARNING;
-
-    case AnnunciationType::BOLUS_CANCELED:
-    case AnnunciationType::TBR_CANCELED:
-    case AnnunciationType::TBR_OVER:
-    case AnnunciationType::BATTERY_MEDIUM:
-    case AnnunciationType::BATTERY_FULL:
+    case AnnunciationSeverity::INFO:
     default:
         return AlarmAudioTier::NONE;
     }

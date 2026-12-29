@@ -62,14 +62,6 @@ public:
     static constexpr uint8_t ANNUNCIATION = BIT(2);
 
     /**
-     * @brief Take over the state reported by the pump device.
-     *
-     * @param status Pump status; absent fields keep their value.
-     * @return Mask of the characteristics that changed.
-     */
-    uint8_t onPumpStatus(const PumpStatus &status);
-
-    /**
      * @brief Take over the therapy state, including anything that blocks delivery.
      *
      * @param snapshot Therapy snapshot.
@@ -247,8 +239,6 @@ private:
     ActiveAnnunciations mAnnunciations{};
     PhoneBolus mPhoneBolus{};
     std::array<Snooze, ActiveAnnunciations::MAX_ACTIVE_ANNUNCIATIONS> mSnoozes{};
-    TherapyControlState mDeviceTherapyState{TherapyControlState::UNDETERMINED};
-    OperationalState mOperationalState{OperationalState::UNDETERMINED};
     uint16_t mStatusChangedFlags{0U};
     uint16_t mProgressBolusId{0U}; ///< Bolus that `mBolusDeliveredUnits` belongs to.
     float mBolusDeliveredUnits{0.0f};

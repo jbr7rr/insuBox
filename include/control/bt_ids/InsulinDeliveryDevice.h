@@ -21,13 +21,6 @@ public:
     virtual void init(EventDispatcher &dispatcher) = 0;
 
     /**
-     * @brief Handle updates to the insulin delivery device status.
-     *
-     * @param status The updated status of the insulin delivery device.
-     */
-    virtual void onIddStatusUpdated(const PumpStatus &status) = 0;
-
-    /**
      * @brief Handle updates to the insulin delivery device annunciation status.
      *
      * @param annunciation The type of annunciation that has been updated.
@@ -206,7 +199,6 @@ public:
 protected:
     void init(EventDispatcher &dispatcher) override;
 
-    void onIddStatusUpdated(const PumpStatus &status) override;
     void onIddAnnunciationStatusUpdated(const AnnunciationType &annunciation, bool cancel = false) override;
     void onTherapySnapshot(const PumpTherapySnapshot &snapshot) override;
     void onAlarmAcknowledged(AnnunciationType annunciation) override;

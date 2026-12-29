@@ -8,12 +8,7 @@
 /**
  * @brief Severity tier for pump annunciations displayed on the HMI.
  */
-enum class AlarmSeverity : uint8_t
-{
-    INFO = 0U,
-    WARNING,
-    CRITICAL
-};
+using AlarmSeverity = AnnunciationSeverity;
 
 /**
  * @brief Display metadata and priority for a pump annunciation.
@@ -47,55 +42,56 @@ namespace hmi_policy
      */
     constexpr AlarmMetadata getAlarmMetadata(AnnunciationType type)
     {
+        const AlarmSeverity severity = annunciation_policy::severity(type);
         const uint8_t priority = annunciation_policy::priority(type);
         const bool clears = annunciation_policy::clearsOnAcknowledge(type);
         switch (type)
         {
         case AnnunciationType::OCCLUSION_DETECTED:
-            return {type, AlarmSeverity::CRITICAL, priority, "Occlusion", "Check tubing & site", clears};
+            return {type, severity, priority, "Occlusion", "Check tubing & site", clears};
         case AnnunciationType::MECHANICAL_ISSUE:
-            return {type, AlarmSeverity::CRITICAL, priority, "Motor Fault", "Check plunger & drive", clears};
+            return {type, severity, priority, "Motor Fault", "Check plunger & drive", clears};
         case AnnunciationType::SYSTEM_ISSUE:
-            return {type, AlarmSeverity::CRITICAL, priority, "System Fault", "Check Alerts menu", clears};
+            return {type, severity, priority, "System Fault", "Check Alerts menu", clears};
         case AnnunciationType::RESERVOIR_EMPTY:
-            return {type, AlarmSeverity::CRITICAL, priority, "Reservoir Empty", "Replace reservoir", clears};
+            return {type, severity, priority, "Reservoir Empty", "Replace reservoir", clears};
         case AnnunciationType::BATTERY_EMPTY:
-            return {type, AlarmSeverity::CRITICAL, priority, "Battery Empty", "Charge immediately", clears};
+            return {type, severity, priority, "Battery Empty", "Charge immediately", clears};
         case AnnunciationType::RESERVOIR_ISSUE:
-            return {type, AlarmSeverity::CRITICAL, priority, "Reservoir Issue", "Reattach reservoir", clears};
+            return {type, severity, priority, "Reservoir Issue", "Reattach reservoir", clears};
         case AnnunciationType::INFUSION_SET_DETACHED:
-            return {type, AlarmSeverity::CRITICAL, priority, "Set Detached", "Check infusion set", clears};
+            return {type, severity, priority, "Set Detached", "Check infusion set", clears};
         case AnnunciationType::INFUSION_SET_INCOMPLETE:
-            return {type, AlarmSeverity::WARNING, priority, "Set Incomplete", "Complete prime flow", clears};
+            return {type, severity, priority, "Set Incomplete", "Complete prime flow", clears};
         case AnnunciationType::PRIMING_ISSUE:
-            return {type, AlarmSeverity::WARNING, priority, "Prime Issue", "Retry priming", clears};
+            return {type, severity, priority, "Prime Issue", "Retry priming", clears};
         case AnnunciationType::DATE_TIME_ISSUE:
-            return {type, AlarmSeverity::WARNING, priority, "Check Clock", "Menu > Alerts", clears};
+            return {type, severity, priority, "Check Clock", "Menu > Alerts", clears};
         case AnnunciationType::MAX_DELIVERY:
-            return {type, AlarmSeverity::WARNING, priority, "Max Delivery", "Hourly limit reached", clears};
+            return {type, severity, priority, "Max Delivery", "Hourly limit reached", clears};
         case AnnunciationType::RESERVOIR_LOW:
-            return {type, AlarmSeverity::WARNING, priority, "Reservoir Low", "Prepare new cartridge", clears};
+            return {type, severity, priority, "Reservoir Low", "Prepare new cartridge", clears};
         case AnnunciationType::BATTERY_LOW:
-            return {type, AlarmSeverity::WARNING, priority, "Battery Low", "Charge pump soon", clears};
+            return {type, severity, priority, "Battery Low", "Charge pump soon", clears};
         case AnnunciationType::POWER_SOURCE_INSUFFICIENT:
-            return {type, AlarmSeverity::WARNING, priority, "Power Low", "Check charger", clears};
+            return {type, severity, priority, "Power Low", "Check charger", clears};
         case AnnunciationType::TEMPERATURE_OUT_OF_RANGE:
         case AnnunciationType::TEMPERATURE:
-            return {type, AlarmSeverity::WARNING, priority, "Temp Range", "Move to room temp", clears};
+            return {type, severity, priority, "Temp Range", "Move to room temp", clears};
         case AnnunciationType::AIR_PRESSURE_OUT_OF_RANGE:
-            return {type, AlarmSeverity::WARNING, priority, "Pressure Alert", "Check altitude/site", clears};
+            return {type, severity, priority, "Pressure Alert", "Check altitude/site", clears};
         case AnnunciationType::BOLUS_CANCELED:
-            return {type, AlarmSeverity::INFO, priority, "Bolus Canceled", "Check delivered dose", clears};
+            return {type, severity, priority, "Bolus Canceled", "Check delivered dose", clears};
         case AnnunciationType::TBR_CANCELED:
-            return {type, AlarmSeverity::INFO, priority, "TBR Canceled", "Scheduled basal active", clears};
+            return {type, severity, priority, "TBR Canceled", "Scheduled basal active", clears};
         case AnnunciationType::TBR_OVER:
-            return {type, AlarmSeverity::INFO, priority, "TBR Ended", "Scheduled basal active", clears};
+            return {type, severity, priority, "TBR Ended", "Scheduled basal active", clears};
         case AnnunciationType::BATTERY_MEDIUM:
-            return {type, AlarmSeverity::INFO, priority, "Battery Medium", "Charge when convenient", clears};
+            return {type, severity, priority, "Battery Medium", "Charge when convenient", clears};
         case AnnunciationType::BATTERY_FULL:
-            return {type, AlarmSeverity::INFO, priority, "Battery Full", "Unplug USB to bolus", clears};
+            return {type, severity, priority, "Battery Full", "Unplug USB to bolus", clears};
         default:
-            return {type, AlarmSeverity::WARNING, priority, "Pump Alert", "Check pump status", clears};
+            return {type, severity, priority, "Pump Alert", "Check pump status", clears};
         }
     }
 

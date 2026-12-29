@@ -346,16 +346,17 @@ TEST_F(HmiServiceTest, alarmPriorityAndAcknowledge_Should_SurfaceHighestUnacknow
     EXPECT_EQ(rearmed.highestUnacknowledgedAlarm()->type, AnnunciationType::OCCLUSION_DETECTED);
 }
 
-TEST_F(HmiServiceTest, pumpStatusPartialUpdate_Should_UpdateReservoirAndPrimedFields)
+TEST_F(HmiServiceTest, therapySnapshotUpdate_Should_UpdateReservoirAndPrimedFields)
 {
     // Arrange
-    PumpStatus status{};
-    status.reservoirAttached = true;
-    status.reservoirLevel = SFloat(142.5f);
-    status.primed = true;
+    PumpTherapySnapshot snap{};
+    snap.reservoirAttached = true;
+    snap.reservoirLevelKnown = true;
+    snap.reservoirLevelUnits = 142.5f;
+    snap.primed = true;
 
     // Act
-    mEventDispatcher.dispatch(status);
+    mEventDispatcher.dispatch(snap);
     mHmiService.flushWork();
     const HmiState state = mHmiService.getState();
 
@@ -520,16 +521,11 @@ TEST_F(HmiServiceTest, criticalBatteryAlarm_Should_BlockBolusEligibility)
     EXPECT_FALSE(mHmiService.getState().isBolusBlocked());
 }
 
-TEST_F(HmiServiceTest, rebootReconciliationSystemIssue_Should_SurvivePumpStatusAndClearOnExplicitAck)
+TEST_F(HmiServiceTest, rebootReconciliationSystemIssue_Should_SurviveTherapySnapshotAndClearOnExplicitAck)
 {
-    // Arrange — replay PumpService reboot reconciliation sequence: SYSTEM_ISSUE -> PumpStatus -> PumpTherapySnapshot
+    // Arrange — replay PumpService reboot reconciliation sequence: SYSTEM_ISSUE -> PumpTherapySnapshot
     // with USB disconnected and no storage fault lockout
     mEventDispatcher.dispatch(PumpAnnunciationStatus{AnnunciationType::SYSTEM_ISSUE, false});
-    PumpStatus status{};
-    status.reservoirAttached = true;
-    status.reservoirLevel = SFloat(100.0f);
-    status.primed = true;
-    mEventDispatcher.dispatch(status);
 
     PumpTherapySnapshot snap{};
     snap.timeZone.source = TimeZoneSource::OTHER;
@@ -537,9 +533,7 @@ TEST_F(HmiServiceTest, rebootReconciliationSystemIssue_Should_SurvivePumpStatusA
     snap.reservoirLevelKnown = true;
     snap.reservoirLevelUnits = 100.0f;
     snap.primed = true;
-    snap.deliveryReady = true;
     snap.usbConnected = false;
-    snap.deliveryReady = true;
     snap.faultLockout = false;
     snap.deliveryReady = true;
     mEventDispatcher.dispatch(snap);

@@ -58,17 +58,6 @@ namespace
         return false;
     }
 
-    bool parseField(const char *str, SFloat &out)
-    {
-        float val = 0.0f;
-        if (!parseField(str, val))
-        {
-            return false;
-        }
-        out = SFloat(val);
-        return true;
-    }
-
     template <typename T, std::enable_if_t<std::is_integral_v<T> && !std::is_same_v<T, bool>, int> = 0>
     bool parseField(const char *str, T &out)
     {
@@ -115,26 +104,6 @@ namespace
             return false;
         }
         out = static_cast<T>(raw);
-        return true;
-    }
-
-    template <typename T> bool parseField(const char *str, std::optional<T> &out)
-    {
-        if (str == nullptr)
-        {
-            return false;
-        }
-        if (std::strcmp(str, "-") == 0 || std::strcmp(str, "none") == 0)
-        {
-            out = std::nullopt;
-            return true;
-        }
-        T inner{};
-        if (!parseField(str, inner))
-        {
-            return false;
-        }
-        out = inner;
         return true;
     }
 
@@ -243,7 +212,7 @@ namespace
         return 0;
     }
 
-    constexpr std::array<EventDescriptor, 25> EVENT_TABLE = {{
+    constexpr EventDescriptor EVENT_TABLE[] = {
         makeEvent<StopBolus>("StopBolus", ""),
         makeEvent<RetractRequest>("RetractRequest", ""),
         makeEvent<PrimeRequest>("PrimeRequest", ""),
@@ -268,9 +237,6 @@ namespace
                   &BolusProgressUpdate::deliveredAmount, &BolusProgressUpdate::deliveredTimestamp,
                   &BolusProgressUpdate::completed>(
             "BolusProgressUpdate", "<req:float> <reqTs:int> <deliv:float> <delivTs:int> <completed:0|1>"),
-        makeEvent<PumpStatus, &PumpStatus::therapyControlState, &PumpStatus::operationalState,
-                  &PumpStatus::reservoirLevel, &PumpStatus::reservoirAttached>(
-            "PumpStatus", "<therapy:u8|-> <op:u8|-> <reservoir:float|-> <attached:0|1|->"),
         makeEvent<BatteryStatus, &BatteryStatus::socPercent, &BatteryStatus::batteryValid>("BatteryStatus",
                                                                                            "<soc:u8> <valid:0|1>"),
         makeEvent<PumpAnnunciationStatus, &PumpAnnunciationStatus::annunciation, &PumpAnnunciationStatus::cancel>(
@@ -280,11 +246,11 @@ namespace
         makeEvent<SetConfirmPhoneTimeZone, &SetConfirmPhoneTimeZone::confirm>("SetConfirmPhoneTimeZone",
                                                                               "<confirm:0|1>"),
         {"BtPassKeyConfirmResponse", "<accept:0|1>", &dispatchBtPairResponse},
-    }};
+    };
 
     void getDynamicEventCmd(size_t idx, struct shell_static_entry *entry)
     {
-        if (idx < EVENT_TABLE.size())
+        if (idx < std::size(EVENT_TABLE))
         {
             entry->syntax = EVENT_TABLE[idx].name;
             entry->handler = NULL;
@@ -514,15 +480,15 @@ ShellService::ShellService(EventDispatcher &dispatcher) : mDispatcher(dispatcher
         [this](const BtPairingStateChanged &pairing) { onBtPairingStateChanged(pairing); });
     const bool subBolusProgress = mDispatcher.subscribe<BolusProgressUpdate>(
         [this](const BolusProgressUpdate &update) { onBolusProgressUpdate(update); });
-    const bool subPumpStatus =
-        mDispatcher.subscribe<PumpStatus>([this](const PumpStatus &status) { onPumpStatusUpdate(status); });
+    const bool subPumpSnapshot = mDispatcher.subscribe<PumpTherapySnapshot>(
+        [this](const PumpTherapySnapshot &snapshot) { onPumpTherapySnapshot(snapshot); });
     const bool subAnnunciation = mDispatcher.subscribe<PumpAnnunciationStatus>(onPumpAnnunciation);
 
     if (!subPasskey || !subBtState || !subPairing)
     {
         LOG_ERR("Failed to subscribe ShellService to BT events");
     }
-    if (!subBolusProgress || !subPumpStatus || !subAnnunciation)
+    if (!subBolusProgress || !subPumpSnapshot || !subAnnunciation)
     {
         LOG_ERR("Failed to subscribe ShellService to pump events");
     }
@@ -625,17 +591,18 @@ int ShellService::handleBtPairCmd(const struct shell *sh, bool accept)
     unsigned int passkey = 0;
     bool hasPending = false;
 
-    k_spinlock_key_t key = k_spin_lock(&mLock);
-    if (mHasPendingPairing)
     {
-        conn = mPendingPairingConn;
-        passkey = mPendingPasskey;
-        hasPending = true;
-        mPendingPairingConn = nullptr;
-        mPendingPasskey = 0;
-        mHasPendingPairing = false;
+        utils::lock_guard<utils::mutex> lock(mMutex);
+        if (mHasPendingPairing)
+        {
+            conn = mPendingPairingConn;
+            passkey = mPendingPasskey;
+            hasPending = true;
+            mPendingPairingConn = nullptr;
+            mPendingPasskey = 0;
+            mHasPendingPairing = false;
+        }
     }
-    k_spin_unlock(&mLock, key);
 
     if (!hasPending)
     {
@@ -682,12 +649,17 @@ int ShellService::handleBtStatusCmd(const struct shell *sh)
         return -EINVAL;
     }
 
-    k_spinlock_key_t key = k_spin_lock(&mLock);
-    const std::optional<BtState> btState = mLastBtState;
-    const std::optional<BtPairingStateChanged> pairing = mLastPairingState;
-    const bool hasPending = mHasPendingPairing;
-    const unsigned int passkey = mPendingPasskey;
-    k_spin_unlock(&mLock, key);
+    std::optional<BtState> btState;
+    std::optional<BtPairingStateChanged> pairing;
+    bool hasPending = false;
+    unsigned int passkey = 0;
+    {
+        utils::lock_guard<utils::mutex> lock(mMutex);
+        btState = mLastBtState;
+        pairing = mLastPairingState;
+        hasPending = mHasPendingPairing;
+        passkey = mPendingPasskey;
+    }
 
     const char *stateStr = "unknown";
     if (btState.has_value())
@@ -717,10 +689,13 @@ int ShellService::handleStatusCmd(const struct shell *sh)
         return -EINVAL;
     }
 
-    k_spinlock_key_t key = k_spin_lock(&mLock);
-    const std::optional<BolusProgressUpdate> bolusProgress = mLastBolusProgress;
-    const std::optional<PumpStatus> pumpStatus = mLastPumpStatus;
-    k_spin_unlock(&mLock, key);
+    std::optional<BolusProgressUpdate> bolusProgress;
+    std::optional<ObservedPumpStatus> pumpStatus;
+    {
+        utils::lock_guard<utils::mutex> lock(mMutex);
+        bolusProgress = mLastBolusProgress;
+        pumpStatus = mLastPumpStatus;
+    }
 
     if (bolusProgress.has_value())
     {
@@ -737,9 +712,8 @@ int ShellService::handleStatusCmd(const struct shell *sh)
     {
         const auto &ps = pumpStatus.value();
         shell_print(sh, "Pump status: therapy=%d, operational=%d, reservoirAttached=%d",
-                    ps.therapyControlState.has_value() ? static_cast<int>(ps.therapyControlState.value()) : -1,
-                    ps.operationalState.has_value() ? static_cast<int>(ps.operationalState.value()) : -1,
-                    ps.reservoirAttached.has_value() ? static_cast<int>(ps.reservoirAttached.value()) : -1);
+                    static_cast<int>(ps.therapyControlState), static_cast<int>(ps.operationalState),
+                    ps.reservoirAttached ? 1 : 0);
     }
     else
     {
@@ -786,24 +760,24 @@ int ShellService::handleDispatchCmd(const struct shell *sh, size_t argc, char **
 
 void ShellService::onPassKeyConfirmRequest(const BtPassKeyConfirmRequest &request)
 {
-    k_spinlock_key_t key = k_spin_lock(&mLock);
-    mPendingPairingConn = request.conn;
-    mPendingPasskey = request.passkey;
-    mHasPendingPairing = true;
-    k_spin_unlock(&mLock, key);
+    {
+        utils::lock_guard<utils::mutex> lock(mMutex);
+        mPendingPairingConn = request.conn;
+        mPendingPasskey = request.passkey;
+        mHasPendingPairing = true;
+    }
 
     LOG_INF("BT pairing request: passkey=%06u (run 'ib bt accept' or 'ib bt reject')", request.passkey);
 }
 
 void ShellService::onBtBluetoothStateChanged(const BtBluetoothStateChanged &state)
 {
-    k_spinlock_key_t key = k_spin_lock(&mLock);
+    utils::lock_guard<utils::mutex> lock(mMutex);
     mLastBtState = state.state;
     if (state.state == BtState::BT_STATE_DISCONNECTED)
     {
         clearPendingPairing(state.conn);
     }
-    k_spin_unlock(&mLock, key);
 }
 
 void ShellService::clearPendingPairing(const struct bt_conn *conn)
@@ -826,29 +800,29 @@ void ShellService::onBtPairingStateChanged(const BtPairingStateChanged &pairing)
         return;
     }
 
-    k_spinlock_key_t key = k_spin_lock(&mLock);
-    mLastPairingState = pairing;
-    if (pairing.state == BtPairingState::SUCCEEDED || pairing.state == BtPairingState::FAILED)
     {
-        clearPendingPairing(pairing.conn);
+        utils::lock_guard<utils::mutex> lock(mMutex);
+        mLastPairingState = pairing;
+        if (pairing.state == BtPairingState::SUCCEEDED || pairing.state == BtPairingState::FAILED)
+        {
+            clearPendingPairing(pairing.conn);
+        }
     }
-    k_spin_unlock(&mLock, key);
 
     LOG_INF("BT pairing %s, window %u s, bonded=%d", STATE_NAMES[index], pairing.remainingSec, pairing.hasBondedPhone);
 }
 
 void ShellService::onBolusProgressUpdate(const BolusProgressUpdate &update)
 {
-    k_spinlock_key_t key = k_spin_lock(&mLock);
+    utils::lock_guard<utils::mutex> lock(mMutex);
     mLastBolusProgress = update;
-    k_spin_unlock(&mLock, key);
 }
 
-void ShellService::onPumpStatusUpdate(const PumpStatus &status)
+void ShellService::onPumpTherapySnapshot(const PumpTherapySnapshot &snapshot)
 {
-    k_spinlock_key_t key = k_spin_lock(&mLock);
-    mLastPumpStatus = status;
-    k_spin_unlock(&mLock, key);
+    utils::lock_guard<utils::mutex> lock(mMutex);
+    mLastPumpStatus =
+        ObservedPumpStatus{snapshot.therapyControlState, snapshot.operationalState, snapshot.reservoirAttached};
 }
 
 void ShellService::onPumpAnnunciation(const PumpAnnunciationStatus &status)

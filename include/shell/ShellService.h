@@ -5,6 +5,7 @@
 #include <dfu/DfuServiceMessages.h>
 #include <events/EventDispatcher.h>
 #include <pump/PumpServiceMessages.h>
+#include <utils/mutex.h>
 #include <zephyr/kernel.h>
 #include <zephyr/shell/shell.h>
 
@@ -138,8 +139,15 @@ public:
     }
 
 private:
+    struct ObservedPumpStatus
+    {
+        TherapyControlState therapyControlState{TherapyControlState::UNDETERMINED};
+        OperationalState operationalState{OperationalState::UNDETERMINED};
+        bool reservoirAttached{false};
+    };
+
     EventDispatcher &mDispatcher;
-    struct k_spinlock mLock = {};
+    utils::mutex mMutex;
 
     struct bt_conn *mPendingPairingConn = nullptr;
     unsigned int mPendingPasskey = 0;
@@ -148,7 +156,7 @@ private:
     std::optional<BtState> mLastBtState;
     std::optional<BtPairingStateChanged> mLastPairingState;
     std::optional<BolusProgressUpdate> mLastBolusProgress;
-    std::optional<PumpStatus> mLastPumpStatus;
+    std::optional<ObservedPumpStatus> mLastPumpStatus;
 
     static ShellService *mInstance;
 
@@ -157,7 +165,7 @@ private:
     void onBtPairingStateChanged(const BtPairingStateChanged &pairing);
     void clearPendingPairing(const struct bt_conn *conn);
     void onBolusProgressUpdate(const BolusProgressUpdate &update);
-    void onPumpStatusUpdate(const PumpStatus &status);
+    void onPumpTherapySnapshot(const PumpTherapySnapshot &snapshot);
     static void onPumpAnnunciation(const PumpAnnunciationStatus &status);
 
     time_t getCurrentTimestamp() const;

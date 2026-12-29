@@ -1,8 +1,18 @@
 #ifndef ANNUNCIATION_POLICY_H
 #define ANNUNCIATION_POLICY_H
 
-#include <control/IdsEnums.h>
 #include <cstdint>
+#include <pump/PumpTypes.h>
+
+/**
+ * @brief Severity tier for pump annunciations shared by Class C audio and HMI display.
+ */
+enum class AnnunciationSeverity : uint8_t
+{
+    INFO = 0U,
+    WARNING,
+    CRITICAL
+};
 
 /**
  * @brief Rules for annunciations shared by the pump screen and the Bluetooth interface.
@@ -67,6 +77,49 @@ namespace annunciation_policy
             return 5U;
         default:
             return 40U;
+        }
+    }
+
+    /**
+     * @brief Classify an annunciation into its severity tier.
+     *
+     * @param type Annunciation type.
+     * @return Severity tier (`CRITICAL`, `WARNING`, or `INFO`).
+     */
+    constexpr AnnunciationSeverity severity(AnnunciationType type)
+    {
+        switch (type)
+        {
+        case AnnunciationType::OCCLUSION_DETECTED:
+        case AnnunciationType::MECHANICAL_ISSUE:
+        case AnnunciationType::SYSTEM_ISSUE:
+        case AnnunciationType::RESERVOIR_EMPTY:
+        case AnnunciationType::BATTERY_EMPTY:
+        case AnnunciationType::RESERVOIR_ISSUE:
+        case AnnunciationType::INFUSION_SET_DETACHED:
+            return AnnunciationSeverity::CRITICAL;
+
+        case AnnunciationType::INFUSION_SET_INCOMPLETE:
+        case AnnunciationType::PRIMING_ISSUE:
+        case AnnunciationType::DATE_TIME_ISSUE:
+        case AnnunciationType::MAX_DELIVERY:
+        case AnnunciationType::RESERVOIR_LOW:
+        case AnnunciationType::BATTERY_LOW:
+        case AnnunciationType::POWER_SOURCE_INSUFFICIENT:
+        case AnnunciationType::TEMPERATURE_OUT_OF_RANGE:
+        case AnnunciationType::TEMPERATURE:
+        case AnnunciationType::AIR_PRESSURE_OUT_OF_RANGE:
+            return AnnunciationSeverity::WARNING;
+
+        case AnnunciationType::BOLUS_CANCELED:
+        case AnnunciationType::TBR_CANCELED:
+        case AnnunciationType::TBR_OVER:
+        case AnnunciationType::BATTERY_MEDIUM:
+        case AnnunciationType::BATTERY_FULL:
+            return AnnunciationSeverity::INFO;
+
+        default:
+            return AnnunciationSeverity::WARNING;
         }
     }
 

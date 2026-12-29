@@ -1,25 +1,13 @@
 #ifndef PUMP_SERVICE_MESSAGES_H
 #define PUMP_SERVICE_MESSAGES_H
 
-#include <control/IdsEnums.h>
 #include <ctime>
 #include <optional>
 #include <pump/HistoryTypes.h>
+#include <pump/PumpTypes.h>
 #include <pump/SafetyTypes.h>
 #include <pump/TimeZoneSetting.h>
-#include <utils/sfloat.h>
 #include <zephyr/types.h>
-
-struct PumpStatus
-{
-    std::optional<TherapyControlState> therapyControlState;
-    std::optional<OperationalState> operationalState;
-    std::optional<SFloat> reservoirLevel;
-    std::optional<bool> reservoirAttached;
-    std::optional<bool> primed;
-    std::optional<bool> retractCompleted;
-    std::optional<bool> calibrated;
-};
 
 struct PumpAnnunciationStatus
 {
@@ -247,6 +235,8 @@ struct ActiveBolus
 struct PumpTherapySnapshot
 {
     PumpActiveMode activeMode{PumpActiveMode::IDLE};
+    TherapyControlState therapyControlState{TherapyControlState::UNDETERMINED};
+    OperationalState operationalState{OperationalState::UNDETERMINED};
     bool reservoirAttached{false};
     bool reservoirLevelKnown{false};
     float reservoirLevelUnits{0.0f};
