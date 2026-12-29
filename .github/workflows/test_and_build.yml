@@ -44,6 +44,8 @@ jobs:
     container: ghcr.io/zephyrproject-rtos/ci-base:v0.29.4
     env:
       ZEPHYR_TOOLCHAIN_VARIANT: host
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_MAXSIZE: 500M
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -63,6 +65,15 @@ jobs:
             googletest
           key: west-v1-${{ hashFiles('insuBox/west.yml', 'insuBox/zephyr/patches.yml', 'insuBox/zephyr/patches/**') }}
 
+      - name: Cache ccache (unit-tests)
+        uses: actions/cache@v4
+        with:
+          path: .ccache
+          key: ccache-unit-tests-v1-${{ hashFiles('insuBox/west.yml', 'insuBox/zephyr/patches.yml') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            ccache-unit-tests-v1-${{ hashFiles('insuBox/west.yml', 'insuBox/zephyr/patches.yml') }}-
+            ccache-unit-tests-v1-
+
       - name: Initialize west workspace
         if: steps.west-cache.outputs.cache-hit != 'true'
         working-directory: insuBox
@@ -78,7 +89,9 @@ jobs:
       - name: Twister Tests & Coverage (native_sim)
         working-directory: insuBox
         run: |
-          west twister -T tests -p native_sim/native/64 --coverage --coverage-tool gcovr --coverage-basedir . --clobber-output
+          ccache -z
+          west twister -T tests -p native_sim/native/64 --coverage --coverage-tool gcovr --coverage-basedir . --clobber-output -x=USE_CCACHE=1
+          ccache -s
 
       - name: Publish Coverage Summary
         if: ${{ always() && hashFiles('insuBox/twister-out/coverage_summary.json') != '' }}
@@ -116,7 +129,7 @@ jobs:
       - name: Build app (native_sim, clinical config check)
         working-directory: insuBox
         run: |
-          west build -d build_native -b native_sim/native/64 app
+          west build -d build_native -b native_sim/native/64 app -- -DUSE_CCACHE=1
           test -f build_native/zephyr/.config
           if grep -qE '^CONFIG_(IB_SHELL|IB_DEBUG_[A-Z0-9_]+)=y' build_native/zephyr/.config; then
             echo "ERROR: CONFIG_IB_SHELL and CONFIG_IB_DEBUG_* must be disabled in default/clinical config"
@@ -148,6 +161,8 @@ jobs:
     container: ghcr.io/zephyrproject-rtos/ci-base:v0.29.4
     env:
       ZEPHYR_TOOLCHAIN_VARIANT: host
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_MAXSIZE: 300M
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -167,6 +182,15 @@ jobs:
             googletest
           key: west-v1-${{ hashFiles('insuBox/west.yml', 'insuBox/zephyr/patches.yml', 'insuBox/zephyr/patches/**') }}
 
+      - name: Cache ccache (ble-e2e-tests)
+        uses: actions/cache@v4
+        with:
+          path: .ccache
+          key: ccache-ble-e2e-v1-${{ hashFiles('insuBox/west.yml', 'insuBox/zephyr/patches.yml') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            ccache-ble-e2e-v1-${{ hashFiles('insuBox/west.yml', 'insuBox/zephyr/patches.yml') }}-
+            ccache-ble-e2e-v1-
+
       - name: Initialize west workspace
         if: steps.west-cache.outputs.cache-hit != 'true'
         working-directory: insuBox
@@ -182,9 +206,12 @@ jobs:
       - name: BLE end-to-end tests (native_sim)
         working-directory: insuBox
         run: |
+          ccache -z
           west build -d build_ble_e2e -b native_sim/native/64 app -- \
             -DOVERLAY_CONFIG="boards/native_sim.conf;shell.conf;$PWD/tests/ble_e2e/e2e.conf" \
-            -DCONFIG_SDL_DISPLAY_USE_HARDWARE_ACCELERATOR=n
+            -DCONFIG_SDL_DISPLAY_USE_HARDWARE_ACCELERATOR=n \
+            -DUSE_CCACHE=1
+          ccache -s
           python3 -m venv /tmp/ble_e2e_venv
           /tmp/ble_e2e_venv/bin/pip install -r tests/ble_e2e/requirements.txt
           /tmp/ble_e2e_venv/bin/pytest tests/ble_e2e -n 4 --basetemp=ble-e2e-out

@@ -88,6 +88,7 @@ west espressif monitor -p /dev/ttyACM0
 # Convenience scripts
 ./run_insubox.sh   # build + flash + monitor
 ./run_native.sh    # build + run on native_sim (nRF devkit as BLE controller, see --help)
+./run_tests.sh     # run unit tests on native_sim with ccache (see --help)
 ```
 
 ### Configuration Layers
@@ -98,17 +99,32 @@ west espressif monitor -p /dev/ttyACM0
 
 ## Testing
 
-Unit tests use **GoogleTest / GMock** executed via **Zephyr Twister** on `native_sim/native/64`:
+Unit tests use **GoogleTest / GMock** executed on `native_sim/native/64` via `./run_tests.sh` (with `ccache` enabled and automatic worktree detection) or **Zephyr Twister** directly:
 
 ```bash
-# Run all tests on native_sim with coverage (matches CI)
-west twister -T tests -p native_sim/native/64 --coverage --coverage-tool gcovr --coverage-basedir . --clobber-output
+# Fast incremental edit/test loop for a single module (builds once into build_tst_<mod>, re-links in seconds)
+./run_tests.sh pump
+./run_tests.sh -f '*Bolus*' pump
 
-# Run all integration tests locally (without coverage)
-west twister -T tests --integration --clobber-output
+# Run all testcase.yaml scenarios for a single module via Twister (e.g. dfu has multiple scenarios)
+./run_tests.sh --twister dfu
 
-# Run a single module's tests
-west twister -T tests/lib/<module_name> --integration --clobber-output
+# Run all tests via Twister (no coverage)
+./run_tests.sh
+
+# Run all tests with gcovr coverage (matches CI)
+./run_tests.sh --coverage
+```
+
+Underlying `west` commands (if running manually):
+
+```bash
+# Full CI-equivalent Twister run with ccache
+west twister -T tests -p native_sim/native/64 --coverage --coverage-tool gcovr --coverage-basedir . --clobber-output -x=USE_CCACHE=1
+
+# Fast incremental single-module build + run (prefer ./run_tests.sh, which verifies GTest XML results since native_sim exits 0 on test failures)
+west build -d build_tst_pump -b native_sim/native/64 tests/lib/pump -- -DUSE_CCACHE=1
+GTEST_FILTER='*Bolus*' ./build_tst_pump/zephyr/zephyr.exe
 ```
 
 - Tests live in `tests/lib/<module>/` and link `gtest_main` / `gmock_main`.
