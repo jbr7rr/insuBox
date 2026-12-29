@@ -787,6 +787,15 @@ TEST(PumpServiceQueueFullTest, FullCommandQueueEmitsRejectionAndNeverDropsUsbInt
     ASSERT_EQ(rejections.size(), 1U);
     EXPECT_EQ(rejections[0].reason, SafetyRejectReason::PUMP_BUSY);
 
+    // A phone that reads the history must not cause a message on the pump
+    std::vector<HistoryPage> pages;
+    disp.subscribe<HistoryPage>([&](const HistoryPage &page) { pages.push_back(page); });
+    disp.dispatch(RequestHistoryPage{7U});
+    ASSERT_EQ(pages.size(), 1U);
+    EXPECT_FALSE(pages[0].valid);
+    EXPECT_EQ(pages[0].firstSequence, 7U);
+    EXPECT_EQ(rejections.size(), 1U);
+
     // Act
     // While queue is still 100% full, plug in USB-C: interlock MUST NOT be dropped
     disp.dispatch(UsbConnectionStateChanged{true});
@@ -2113,14 +2122,12 @@ TEST_F(PumpServiceTest, UncalibratedStatusBlocksTherapyUntilCalibrationPassesAnd
     dispatchAndFlush(TempBasalRequest{1.5f, 30U, t0});
     dispatchAndFlush(CancelTempBasal{});
 
-    // Assert — log contains REFERENCE_TIME, BOLUS_PROGRAMMED, BOLUS_DELIVERED, TBR_STARTED, TBR_ENDED,
-    // BASAL_RATE_CHANGED
+    // Assert — log contains REFERENCE_TIME, BOLUS_PROGRAMMED, BOLUS_DELIVERED, TBR_STARTED, TBR_ENDED
     bool sawRefTime = false;
     bool sawBolusProg = false;
     bool sawBolusDeliv = false;
     bool sawTbrStart = false;
     bool sawTbrEnd = false;
-    bool sawBasalRate = false;
     const size_t count = mService.getDeliveryLedger().getLogCount();
     for (size_t i = 0U; i < count; ++i)
     {
@@ -2131,14 +2138,12 @@ TEST_F(PumpServiceTest, UncalibratedStatusBlocksTherapyUntilCalibrationPassesAnd
         sawBolusDeliv = sawBolusDeliv || (entry.type == LedgerEventType::BOLUS_DELIVERED);
         sawTbrStart = sawTbrStart || (entry.type == LedgerEventType::TBR_STARTED);
         sawTbrEnd = sawTbrEnd || (entry.type == LedgerEventType::TBR_ENDED);
-        sawBasalRate = sawBasalRate || (entry.type == LedgerEventType::BASAL_RATE_CHANGED);
     }
     EXPECT_TRUE(sawRefTime);
     EXPECT_TRUE(sawBolusProg);
     EXPECT_TRUE(sawBolusDeliv);
     EXPECT_TRUE(sawTbrStart);
     EXPECT_TRUE(sawTbrEnd);
-    EXPECT_TRUE(sawBasalRate);
 }
 
 TEST_F(PumpServiceTest, StopAndUsbAttachDuringBolusProgrammedLogWritePreventDeviceStart)
@@ -3494,4 +3499,200 @@ TEST_F(TherapyRequestTest, bolus_Should_BeAtLeastTheMinimum)
     dispatchAndFlush(BolusRequest{SafetyLimits::MIN_BOLUS_UNITS, mClock.now(), PHONE_REQUEST});
     expectAnswer(RequestKind::BOLUS, SafetyRejectReason::NONE);
     EXPECT_EQ(mSnapshot.lastBolusId, mSnapshot.activeBolusId);
+}
+
+namespace
+{
+    class HistoryTest : public TherapyRequestTest
+    {
+    protected:
+        void SetUp() override
+        {
+            TherapyRequestTest::SetUp();
+            mDispatcher.subscribe<HistoryPage>([this](const HistoryPage &page) { mPages.push_back(page); });
+            mFirst = ledger().getNextLogSequence();
+            EXPECT_CALL(mMockDevice, onBolusRequest(0.05f, _, _)).Times(::testing::AnyNumber()); // Basal
+            EXPECT_CALL(mMockDevice, onStopBolusRequest()).Times(::testing::AnyNumber());
+        }
+
+        const DeliveryLedger &ledger()
+        {
+            return mService.getDeliveryLedger();
+        }
+
+        /// Entries of one type since the start of the test.
+        std::vector<LedgerLogEntry> entries(LedgerEventType type)
+        {
+            std::vector<LedgerLogEntry> found{};
+            for (size_t i = 0U; i < ledger().getLogCount(); ++i)
+            {
+                LedgerLogEntry entry{};
+                EXPECT_TRUE(ledger().getLogEntry(i, entry));
+                if (entry.sequence >= mFirst && entry.type == type)
+                {
+                    found.push_back(entry);
+                }
+            }
+            return found;
+        }
+
+        void startTbr(float rate, uint16_t minutes)
+        {
+            TempBasalRequest request{};
+            request.rateUph = rate;
+            request.durationMinutes = minutes;
+            request.timestamp = mClock.now();
+            dispatchAndFlush(request);
+        }
+
+        std::vector<HistoryPage> mPages;
+        uint32_t mFirst{0U};
+    };
+} // namespace
+
+TEST_F(HistoryTest, bolus_Should_KeepItsSource_When_ProgrammedAndDelivered)
+{
+    // Act
+    EXPECT_CALL(mMockDevice, onBolusRequest(1.0f, _, _)).Times(1);
+    dispatchAndFlush(BolusRequest{1.0f, mClock.now(), PHONE_REQUEST, BolusActivationType::COMMANDED});
+    finishDelivery(1.0f, 1.0f);
+
+    // Assert
+    const auto programmed = entries(LedgerEventType::BOLUS_PROGRAMMED);
+    const auto delivered = entries(LedgerEventType::BOLUS_DELIVERED);
+    ASSERT_EQ(programmed.size(), 1U);
+    ASSERT_EQ(delivered.size(), 1U);
+    EXPECT_EQ(programmed[0].detail, 0x5AU);
+    EXPECT_EQ(delivered[0].detail, 0x5AU);
+    EXPECT_EQ(programmed[0].code, delivered[0].code);
+}
+
+TEST_F(HistoryTest, abortedBolus_Should_SayWhetherAFaultEndedIt)
+{
+    for (const bool hasFault : {false, true})
+    {
+        // Arrange
+        mFirst = ledger().getNextLogSequence();
+        (void)startBolus(2.0f);
+        if (hasFault)
+        {
+            mService.emitHardwareFault(AnnunciationType::MECHANICAL_ISSUE);
+            mService.flushCommands();
+        }
+
+        // Act
+        finishDelivery(2.0f, 0.5f);
+
+        // Assert
+        const auto aborted = entries(LedgerEventType::BOLUS_ABORTED);
+        ASSERT_EQ(aborted.size(), 1U);
+        EXPECT_EQ(history_detail::high(aborted[0].detail), hasFault ? 1U : 0U);
+        EXPECT_FLOAT_EQ(aborted[0].units, 0.5f);
+    }
+}
+
+TEST_F(HistoryTest, tempBasal_Should_BeOneEntryPerChange_WithTheRatesAroundIt)
+{
+    // Act: 0.5 U/h, changed after 10 minutes, canceled 5 minutes later
+    tickMinutes(1);
+    startTbr(0.5f, 30U);
+    tickMinutes(10);
+    startTbr(1.0f, 60U);
+    tickMinutes(5);
+    dispatchAndFlush(CancelTempBasal{});
+    tickMinutes(2);
+
+    // Assert
+    const auto started = entries(LedgerEventType::TBR_STARTED);
+    const auto changed = entries(LedgerEventType::TBR_CHANGED);
+    const auto ended = entries(LedgerEventType::TBR_ENDED);
+    ASSERT_EQ(started.size(), 1U);
+    ASSERT_EQ(changed.size(), 1U);
+    ASSERT_EQ(ended.size(), 1U);
+    EXPECT_EQ(started[0].detail, history_detail::pack(3000U));
+    EXPECT_EQ(started[0].code, 30U);
+    EXPECT_FLOAT_EQ(changed[0].units, 1.0f);
+    EXPECT_EQ(changed[0].detail, history_detail::pack(500U, 10U));
+    EXPECT_FLOAT_EQ(ended[0].units, 1.0f);
+    EXPECT_EQ(ended[0].code, 1U);
+    EXPECT_EQ(ended[0].detail, history_detail::pack(3000U, 15U));
+    EXPECT_LE(entries(LedgerEventType::BASAL_RATE_CHANGED).size(), 1U); // At most the scheduled rate itself
+}
+
+TEST_F(HistoryTest, tempBasal_Should_EndWithItsRealDuration_When_ItRunsOut)
+{
+    // Act
+    tickMinutes(1);
+    startTbr(0.5f, 30U);
+    tickMinutes(32);
+
+    // Assert
+    const auto ended = entries(LedgerEventType::TBR_ENDED);
+    ASSERT_EQ(ended.size(), 1U);
+    EXPECT_FLOAT_EQ(ended[0].units, 0.5f);
+    EXPECT_EQ(ended[0].code, 0U);
+    EXPECT_EQ(ended[0].detail, history_detail::pack(3000U, 30U));
+}
+
+TEST_F(HistoryTest, tempBasal_Should_EndBeforeTheNextStarts_When_NoTickCameInBetween)
+{
+    // Act
+    tickMinutes(1);
+    startTbr(0.5f, 30U);
+    tickMinutes(29);
+    mClock.advance(90);
+    startTbr(1.0f, 30U);
+
+    // Assert
+    const auto started = entries(LedgerEventType::TBR_STARTED);
+    const auto ended = entries(LedgerEventType::TBR_ENDED);
+    ASSERT_EQ(started.size(), 2U);
+    ASSERT_EQ(ended.size(), 1U);
+    EXPECT_LT(ended[0].sequence, started[1].sequence);
+    EXPECT_TRUE(entries(LedgerEventType::TBR_CHANGED).empty());
+}
+
+TEST_F(HistoryTest, tempBasal_Should_End_When_ALowerLimitCancelsIt)
+{
+    // Arrange
+    tickMinutes(1);
+    startTbr(4.0f, 30U);
+    tickMinutes(5);
+    finishDelivery(0.05f, 0.05f); // The pump refuses new limits during a dose
+    SafetyLimitsUpdate update{mService.getSafetySupervisor().getLimits()};
+    update.limits.maxBasalRateUph = 3.5f;
+
+    // Act
+    dispatchAndFlush(update);
+
+    // Assert
+    const auto ended = entries(LedgerEventType::TBR_ENDED);
+    ASSERT_EQ(ended.size(), 1U);
+    EXPECT_FLOAT_EQ(ended[0].units, 4.0f);
+    EXPECT_EQ(ended[0].code, 1U);
+    EXPECT_EQ(ended[0].detail, history_detail::pack(3000U, 5U));
+}
+
+TEST_F(HistoryTest, page_Should_ReturnTheEntriesInOrder)
+{
+    // Arrange
+    dispatchAndFlush(StopTherapy{});
+    dispatchAndFlush(ResumeTherapy{});
+    const uint32_t end = ledger().getNextLogSequence();
+    ASSERT_GE(end, 2U);
+
+    // Act
+    dispatchAndFlush(RequestHistoryPage{end - 2U});
+    dispatchAndFlush(RequestHistoryPage{end});
+
+    // Assert
+    ASSERT_EQ(mPages.size(), 2U);
+    EXPECT_TRUE(mPages[0].valid);
+    EXPECT_EQ(mPages[0].firstSequence, end - 2U);
+    ASSERT_EQ(mPages[0].count, 2U);
+    EXPECT_EQ(mPages[0].entries[0].sequence, end - 2U);
+    EXPECT_EQ(mPages[0].entries[1].sequence, end - 1U);
+    EXPECT_TRUE(mPages[1].valid);
+    EXPECT_EQ(mPages[1].count, 0U);
+    EXPECT_EQ(mSnapshot.nextHistorySequence, end);
 }

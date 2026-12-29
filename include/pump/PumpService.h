@@ -167,7 +167,8 @@ private:
         SET_TIME_ZONE,
         PHONE_TIME_ZONE_REPORT,
         REFUSE_PHONE_TIME_ZONE,
-        SET_CONFIRM_PHONE_TIME_ZONE
+        SET_CONFIRM_PHONE_TIME_ZONE,
+        HISTORY_PAGE_REQUEST
     };
 
     struct ServiceCommand
@@ -189,6 +190,7 @@ private:
             TimeZoneSetting timeZone;
             PhoneTimeZone phoneZone;
             bool confirmPhoneZone;
+            RequestHistoryPage history;
         } payload{};
     };
 
@@ -216,6 +218,7 @@ private:
     {
         uint32_t stopGeneration{0U};
         int64_t latestUptimeSec{INT64_MAX};
+        BolusActivationType activationType{BolusActivationType::UNDETERMINED}; ///< Only for the history.
     };
 
     struct ClockSyncSideEffects
@@ -247,6 +250,9 @@ private:
     BasalTickResult tickSchedulerLocked(time_t now);
     float effectiveBasalRateLocked(time_t now) const;
     bool cancelTbrLocked(time_t now);
+    void logTbrStartedLocked(const TempBasalRequest &request, time_t now);
+    void logTbrEndedLocked(bool canceled, time_t now);
+    void handleHistoryPageRequest(const RequestHistoryPage &request);
     void handleBasalProfileUpdate(const BasalProfileUpdate &update);
     void handleSafetyLimitsUpdate(const SafetyLimitsUpdate &update);
     void handleUsbStateSync();
@@ -332,6 +338,15 @@ private:
     bool mFaultPersistDirty{false};
     bool mReferenceTimeLogged{false};
     std::optional<float> mLastLoggedBasalRateUph{std::nullopt};
+    /// The temp basal whose end is not in the history yet.
+    struct LoggedTbr
+    {
+        float rateUph{0.0f};
+        int64_t startUptimeSec{0}; ///< Uptime, so setting the clock does not change how long it ran.
+        int64_t changeUptimeSec{0};
+        int64_t endUptimeSec{0};
+    };
+    std::optional<LoggedTbr> mLoggedTbr{std::nullopt};
     std::optional<int32_t> mLastOffsetSec{std::nullopt};
     uint32_t mPhoneZoneChanges{0U};
     uint32_t mPhoneProfileChanges{0U};

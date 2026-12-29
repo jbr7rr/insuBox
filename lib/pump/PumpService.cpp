@@ -125,6 +125,11 @@ void PumpService::enqueueCommand(const ServiceCommand &cmd)
     stamped.stopGeneration = mStopGeneration.load(std::memory_order_acquire);
     stamped.receivedUptimeSec = mClock.uptimeSeconds();
     const int rc = k_msgq_put(&mCommandQueue, &stamped, K_NO_WAIT);
+    if (rc != 0 && cmd.type == CommandType::HISTORY_PAGE_REQUEST)
+    {
+        mDispatcher.dispatch(HistoryPage{cmd.payload.history.firstSequence}); // No alarm: the phone can ask again
+        return;
+    }
     if (rc != 0)
     {
         LOG_ERR("PumpService command queue full (cmd=%u, rc=%d)", static_cast<unsigned>(cmd.type), rc);
@@ -206,7 +211,8 @@ void PumpService::dispatchCommand(const ServiceCommand &cmd)
     switch (cmd.type)
     {
     case CommandType::BOLUS_REQUEST:
-        handleBolusRequest(cmd.payload.bolus, conditions);
+        handleBolusRequest(cmd.payload.bolus, StartConditions{conditions.stopGeneration, conditions.latestUptimeSec,
+                                                              cmd.payload.bolus.activationType});
         break;
     case CommandType::RETRACT_REQUEST:
         handleRetractRequest();
@@ -262,6 +268,9 @@ void PumpService::dispatchCommand(const ServiceCommand &cmd)
     case CommandType::SET_CONFIRM_PHONE_TIME_ZONE:
         handleTimeZoneCommand(cmd);
         break;
+    case CommandType::HISTORY_PAGE_REQUEST:
+        handleHistoryPageRequest(cmd.payload.history);
+        break;
     default:
         LOG_ERR("Unknown PumpService command type: %u", static_cast<unsigned>(cmd.type));
         break;
@@ -278,6 +287,12 @@ void PumpService::subscribeEvents()
         enqueueCommand(cmd);
     }) && ok;
     ok = mDispatcher.subscribe<StopBolus>([this](const StopBolus &) { handleStopBolus(); }) && ok;
+    ok = mDispatcher.subscribe<RequestHistoryPage>([this](const RequestHistoryPage &request) {
+        ServiceCommand cmd{};
+        cmd.type = CommandType::HISTORY_PAGE_REQUEST;
+        cmd.payload.history = request;
+        enqueueCommand(cmd);
+    }) && ok;
     ok = mDispatcher.subscribe<RetractRequest>([this](const RetractRequest &) {
         enqueueCommand(CommandType::RETRACT_REQUEST);
     }) && ok;
@@ -531,6 +546,7 @@ PumpTherapySnapshot PumpService::buildTherapySnapshotLocked() const
     snap.delivered = mLedger.getDeliveredTotals();
     snap.todayValid = mLedger.isDailyTotalValid();
     snap.deliveredValid = mLedger.isDeliveredTotalValid();
+    snap.nextHistorySequence = mLedger.getNextLogSequence();
     snap.timestamp = now;
     return snap;
 }
@@ -580,10 +596,9 @@ PumpService::ClockSyncSideEffects PumpService::syncPumpClockLocked(time_t now)
         effects.jumpLatched = true;
         if (mBasalScheduler.isTbrActive())
         {
-            const float endedRate = mBasalScheduler.getTempBasalRate().rateUph;
             mBasalScheduler.cancelTbr();
             effects.tbrCanceled = true;
-            (void)mLedger.appendLog(LedgerEventType::TBR_ENDED, endedRate, 1U, now);
+            logTbrEndedLocked(true, now);
         }
         mBasalScheduler.resetAnchor();
         (void)mLedger.appendLog(LedgerEventType::ALARM, 0.0f, static_cast<uint16_t>(AnnunciationType::DATE_TIME_ISSUE),
@@ -601,16 +616,55 @@ void PumpService::logEffectiveBasalRateIfChangedLocked(time_t now)
     const float effectiveRate = effectiveBasalRateLocked(now);
     if (!mLastLoggedBasalRateUph.has_value() || std::fabs(effectiveRate - *mLastLoggedBasalRateUph) > 1e-4f)
     {
+        const uint16_t oldRate = static_cast<uint16_t>(history_detail::toMilli(mLastLoggedBasalRateUph.value_or(0.0f)));
         mLastLoggedBasalRateUph = effectiveRate;
-        (void)mLedger.appendLog(LedgerEventType::BASAL_RATE_CHANGED, effectiveRate, 0U, now);
+        (void)mLedger.appendLog(LedgerEventType::BASAL_RATE_CHANGED, effectiveRate, 0U, now,
+                                history_detail::pack(oldRate));
     }
+}
+
+void PumpService::logTbrStartedLocked(const TempBasalRequest &request, time_t now)
+{
+    const auto oldRate = static_cast<uint16_t>(history_detail::toMilli(mLastLoggedBasalRateUph.value_or(0.0f)));
+    const int64_t uptime = mClock.uptimeSeconds();
+    LoggedTbr tbr{request.rateUph, uptime, uptime, uptime + request.durationMinutes * int64_t{SEC_PER_MIN}};
+    if (mLoggedTbr.has_value())
+    {
+        const auto elapsedMinutes = static_cast<uint16_t>((uptime - mLoggedTbr->changeUptimeSec) / SEC_PER_MIN);
+        tbr.startUptimeSec = mLoggedTbr->startUptimeSec;
+        (void)mLedger.appendLog(LedgerEventType::TBR_CHANGED, request.rateUph, request.durationMinutes, now,
+                                history_detail::pack(oldRate, elapsedMinutes));
+    }
+    else
+    {
+        (void)mLedger.appendLog(LedgerEventType::TBR_STARTED, request.rateUph, request.durationMinutes, now,
+                                history_detail::pack(oldRate));
+    }
+    mLoggedTbr = tbr;
+    mLastLoggedBasalRateUph = request.rateUph; // The entry includes the change of the basal rate
+}
+
+void PumpService::logTbrEndedLocked(bool canceled, time_t now)
+{
+    if (!mLoggedTbr.has_value())
+    {
+        return;
+    }
+    const int64_t endUptime = std::min(mClock.uptimeSeconds(), mLoggedTbr->endUptimeSec); // Noticed at a basal tick
+    const int64_t minutes = std::min<int64_t>((endUptime - mLoggedTbr->startUptimeSec) / SEC_PER_MIN, UINT16_MAX);
+    const float newRate = effectiveBasalRateLocked(now);
+    (void)mLedger.appendLog(
+        LedgerEventType::TBR_ENDED, mLoggedTbr->rateUph, canceled ? 1U : 0U, (now > 0) ? now : 0,
+        history_detail::pack(static_cast<uint16_t>(history_detail::toMilli(newRate)), static_cast<uint16_t>(minutes)));
+    mLoggedTbr.reset();
+    mLastLoggedBasalRateUph = newRate; // The entry includes the change of the basal rate
 }
 
 bool PumpService::beginDeliveryLocked(DeliveryKind kind, float units, time_t now, const StartConditions &conditions,
                                       bool &canceledBeforeStart, SafetyDecision &decision)
 {
     const float startReservoir = mSafetySupervisor.getReservoirLevelUnits();
-    const int ledgerRc = mLedger.beginDelivery(kind, units, startReservoir, now);
+    const int ledgerRc = mLedger.beginDelivery(kind, units, startReservoir, now, conditions.activationType);
     if (ledgerRc != 0)
     {
         LOG_ERR("Failed to persist in-flight delivery (%d); blocking actuation", ledgerRc);
@@ -620,7 +674,8 @@ bool PumpService::beginDeliveryLocked(DeliveryKind kind, float units, time_t now
     if (kind == DeliveryKind::BOLUS)
     {
         const uint16_t bolusIdCode = DeliveryLedger::bolusId(mLedger.getInFlightDelivery().deliveryId);
-        (void)mLedger.appendLog(LedgerEventType::BOLUS_PROGRAMMED, units, bolusIdCode, now);
+        (void)mLedger.appendLog(LedgerEventType::BOLUS_PROGRAMMED, units, bolusIdCode, now,
+                                history_detail::pack(static_cast<uint16_t>(conditions.activationType)));
     }
     if (mStopGeneration.load(std::memory_order_acquire) != conditions.stopGeneration)
     {
@@ -1183,6 +1238,10 @@ void PumpService::handleTempBasalRequest(const TempBasalRequest &request)
         {
             const float maxRate = mSafetySupervisor.getLimits().maxBasalRateUph;
             accrueBasalLocked(now);
+            if (!mBasalScheduler.getTempBasalRate().active)
+            {
+                logTbrEndedLocked(false, now); // It ran out since the last basal tick
+            }
             if (!mBasalScheduler.startTbr(request.rateUph, request.durationMinutes, now, maxRate))
             {
                 decision = SafetyDecision{false, SafetyRejectReason::INVALID_INPUT, std::nullopt};
@@ -1190,8 +1249,7 @@ void PumpService::handleTempBasalRequest(const TempBasalRequest &request)
             else
             {
                 mTbrFromPhone = request.request.source == RequestSource::PHONE;
-                (void)mLedger.appendLog(LedgerEventType::TBR_STARTED, request.rateUph, request.durationMinutes, now);
-                logEffectiveBasalRateIfChangedLocked(now);
+                logTbrStartedLocked(request, now);
             }
         }
         else
@@ -1235,13 +1293,23 @@ bool PumpService::cancelTbrLocked(time_t now)
 {
     accrueBasalLocked(now);
     const bool wasActive = mBasalScheduler.isTbrActive();
-    const float endedRate = mBasalScheduler.getTempBasalRate().rateUph;
     mBasalScheduler.cancelTbr();
     if (wasActive)
     {
-        (void)mLedger.appendLog(LedgerEventType::TBR_ENDED, endedRate, 1U, (now > 0) ? now : 0);
+        logTbrEndedLocked(true, now);
     }
     return wasActive;
+}
+
+void PumpService::handleHistoryPageRequest(const RequestHistoryPage &request)
+{
+    HistoryPage page{request.firstSequence};
+    {
+        utils::lock_guard lock(mMutex);
+        page.valid =
+            mLedger.readLogPageBySequence(request.firstSequence, page.entries.data(), page.entries.size(), page.count);
+    }
+    mDispatcher.dispatch(page);
 }
 
 void PumpService::handleCancelTempBasal(const RequestId &request)
@@ -1326,9 +1394,15 @@ void PumpService::handleSafetyLimitsUpdate(const SafetyLimitsUpdate &update)
             }
             else
             {
-                accrueBasalLocked(mClock.now());
+                const time_t now = mClock.now();
+                accrueBasalLocked(now);
                 (void)mSafetySupervisor.setLimits(update.limits);
+                const bool hadTbr = mBasalScheduler.isTbrActive();
                 clampedActiveBasal = mBasalScheduler.enforceMaxBasalRate(update.limits.maxBasalRateUph);
+                if (hadTbr && !mBasalScheduler.isTbrActive())
+                {
+                    logTbrEndedLocked(true, now);
+                }
                 if (clampedActiveBasal)
                 {
                     (void)mLedger.saveBasalProfile(mBasalScheduler.getProfile());
@@ -2032,7 +2106,7 @@ void PumpService::logBasalRateLocked(bool tbrExpired, time_t now)
 {
     if (tbrExpired)
     {
-        (void)mLedger.appendLog(LedgerEventType::TBR_ENDED, 0.0f, 0U, now);
+        logTbrEndedLocked(false, now);
     }
     logEffectiveBasalRateIfChangedLocked(now);
 }
@@ -2334,7 +2408,8 @@ void PumpService::bolusProgressUpdate(const BolusProgressUpdate &update)
             if (update.completed)
             {
                 const bool aborted = (update.deliveredAmount + 1e-4f) < update.requestedAmount;
-                (void)mLedger.commitDelivery(update.deliveredAmount, remainingReservoir, aborted, effectiveTs);
+                const bool byFault = aborted && mSafetySupervisor.isFaulted();
+                (void)mLedger.commitDelivery(update.deliveredAmount, remainingReservoir, aborted, effectiveTs, byFault);
                 mSafetySupervisor.setActiveMode(PumpActiveMode::IDLE);
                 mDeliveryOrPrimeActive.store(false, std::memory_order_release);
             }

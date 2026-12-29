@@ -2,61 +2,14 @@
 #define DELIVERY_LEDGER_H
 
 #include <array>
+#include <control/IdsEnums.h>
 #include <cstddef>
 #include <cstdint>
 #include <ctime>
+#include <pump/HistoryTypes.h>
 #include <pump/IStorage.h>
 #include <pump/SafetyTypes.h>
 #include <pump/TimeZoneSetting.h>
-
-enum class LedgerEventType : uint8_t
-{
-    BOLUS_DELIVERED = 1U,
-    BASAL_DELIVERED = 2U,
-    BOLUS_ABORTED = 3U,
-    PRIME = 4U,
-    RETRACT = 5U,
-    ALARM = 6U,
-    FAULT = 7U,
-    BROWNOUT_RECONCILED = 8U,
-    BASAL_MISSED = 9U,
-    REFERENCE_TIME = 10U,
-    BASAL_RATE_CHANGED = 11U,
-    TBR_STARTED = 12U,
-    TBR_ENDED = 13U,
-    BOLUS_PROGRAMMED = 14U,
-    THERAPY_STATE_CHANGED = 15U,
-    DAILY_TOTAL = 16U
-};
-
-namespace ReferenceTimeCode
-{
-    constexpr uint16_t CLOCK_SET = 0U;          ///< First valid time since boot
-    constexpr uint16_t CLOCK_ACKNOWLEDGED = 1U; ///< The user accepted a clock jump
-    constexpr uint16_t OFFSET_CHANGED = 2U;     ///< Other time zone, or daylight saving time started or ended
-} // namespace ReferenceTimeCode
-
-namespace TherapyStateCode
-{
-    constexpr uint16_t STOPPED = 0U; ///< By the user
-    constexpr uint16_t RESUMED = 1U;
-} // namespace TherapyStateCode
-
-namespace DailyTotalCode
-{
-    constexpr uint16_t TOTAL = 0U; ///< Combined daily insulin total
-    constexpr uint16_t BOLUS = 1U; ///< Daily bolus subtotal
-    constexpr uint16_t BASAL = 2U; ///< Daily basal subtotal
-} // namespace DailyTotalCode
-
-struct LedgerLogEntry
-{
-    uint32_t sequence{0U};
-    int64_t timestamp{0};
-    float units{0.0f};
-    uint16_t code{0U};
-    LedgerEventType type{LedgerEventType::BOLUS_DELIVERED};
-};
 
 struct DeliveryRecord
 {
@@ -75,12 +28,14 @@ struct InFlightDelivery
 {
     bool active{false};
     DeliveryKind kind{DeliveryKind::BOLUS};
+    BolusActivationType activationType{BolusActivationType::UNDETERMINED}; ///< For the history only.
     uint32_t deliveryId{0U};
     float requestedUnits{0.0f};
     float reportedDeliveredUnits{0.0f};
     float startReservoirUnits{0.0f};
     int64_t timestamp{0};
 };
+static_assert(sizeof(InFlightDelivery) == 32U, "Stored in flash: another size loses an interrupted delivery");
 
 struct PlungerState
 {
@@ -173,9 +128,11 @@ public:
      * @param requestedUnits Requested insulin volume in Units.
      * @param startReservoirUnits Reservoir volume in Units at delivery start.
      * @param timestamp UTC wall-clock timestamp in seconds.
+     * @param activationType Where a bolus comes from, for the history.
      * @return 0 on success, or a negative `errno` on invalid parameters or storage failure.
      */
-    int beginDelivery(DeliveryKind kind, float requestedUnits, float startReservoirUnits, time_t timestamp);
+    int beginDelivery(DeliveryKind kind, float requestedUnits, float startReservoirUnits, time_t timestamp,
+                      BolusActivationType activationType = BolusActivationType::UNDETERMINED);
 
     /**
      * @brief Update the reported delivered volume of the currently active in-flight delivery.
@@ -193,9 +150,11 @@ public:
      * @param finalReservoirUnits Remaining reservoir volume in Units after delivery.
      * @param aborted True if delivery was stopped/aborted before completion.
      * @param timestamp UTC wall-clock timestamp in seconds.
+     * @param byFault True if a fault ended it, for the history.
      * @return 0 on success, or a negative `errno` if persistence fails.
      */
-    int commitDelivery(float finalDeliveredUnits, float finalReservoirUnits, bool aborted, time_t timestamp);
+    int commitDelivery(float finalDeliveredUnits, float finalReservoirUnits, bool aborted, time_t timestamp,
+                       bool byFault = false);
 
     /**
      * @brief Return the 16-bit bolus ID that the log and the phone use for a delivery. Never 0.
@@ -421,9 +380,10 @@ public:
      * @param units Associated insulin amount in Units (or 0.0f if not applicable).
      * @param code Event-specific reason or fault code.
      * @param timestamp UTC wall-clock timestamp in seconds.
+     * @param detail More about the event, see `LedgerLogEntry`.
      * @return 0 on success, or a negative `errno` if storage persistence fails.
      */
-    int appendLog(LedgerEventType type, float units, uint16_t code, time_t timestamp);
+    int appendLog(LedgerEventType type, float units, uint16_t code, time_t timestamp, uint32_t detail = 0U);
 
     /**
      * @brief Return the number of entries currently retained in the logical event ring log (`0..MAX_LOG_ENTRIES`).
@@ -434,20 +394,6 @@ public:
     {
         return (mPhysicalLogCount < MAX_LOG_ENTRIES) ? mPhysicalLogCount : MAX_LOG_ENTRIES;
     }
-
-    /**
-     * @brief Return the oldest retained monotonic sequence number, or `0` if the log is empty.
-     *
-     * @return Oldest retained log sequence number, or `0`.
-     */
-    uint32_t getOldestLogSequence() const;
-
-    /**
-     * @brief Report whether any missing sequence gap exists between surviving log pages in the retained window.
-     *
-     * @return True if one or more intermediate log pages are missing, false if sequences are contiguous.
-     */
-    bool hasLogGaps() const;
 
     /**
      * @brief Return the next monotonic sequence number that will be assigned to a log entry.
@@ -484,7 +430,7 @@ public:
                                bool *outGapDetected = nullptr) const;
 
     /**
-     * @brief Flush any completed local day's bolus and basal subtotals into `DAILY_TOTAL` log entries.
+     * @brief Flush any completed local day's bolus and basal subtotals into one `DAILY_TOTAL` log entry.
      *
      * @details Does nothing while the clock is not trusted or no time zone is set: the date can be wrong then.
      *
