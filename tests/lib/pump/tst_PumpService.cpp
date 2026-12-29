@@ -3142,6 +3142,24 @@ TEST_F(TherapyRequestTest, staleQueuedAcknowledge_Should_NotSilenceReRaisedAlarm
     EXPECT_FALSE(mSnapshot.annunciations.isAnnunciationAcknowledged(AnnunciationType::BATTERY_EMPTY));
 }
 
+TEST_F(TherapyRequestTest, safetyLimitsUpdate_Should_BeAllowedDuringBasalMicroBolus)
+{
+    // Arrange — start a basal micro-bolus without completing it yet (stays in DELIVERING_BASAL)
+    mService.tickBasal(); // Anchor scheduler
+    EXPECT_CALL(mMockDevice, onBolusRequest(_, _, _)).Times(1);
+    mClock.advance(360); // 6 min at 0.8 U/h -> 0.08 U >= 0.05 U
+    mService.tickBasal();
+    ASSERT_EQ(mSnapshot.activeMode, PumpActiveMode::DELIVERING_BASAL);
+
+    // Act — update safety limits while basal micro-bolus is active
+    SafetyLimits updated = mSnapshot.safetyLimits;
+    updated.lowReservoirWarningUnits = 25.0f;
+    dispatchAndFlush(SafetyLimitsUpdate{updated});
+
+    // Assert — accepted without PUMP_BUSY rejection
+    EXPECT_FLOAT_EQ(mSnapshot.safetyLimits.lowReservoirWarningUnits, 25.0f);
+}
+
 TEST(TherapyStopRestartTest, stop_Should_BeSaved_When_TheOldStateCouldNotBeRead)
 {
     // Arrange: running is saved, but cannot be read at the start

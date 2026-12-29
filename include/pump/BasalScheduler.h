@@ -149,6 +149,27 @@ public:
     void refundUnits(float units, float maxCarryoverUnits = MAX_BUSY_CARRYOVER_UNITS);
 
     /**
+     * @brief Feed a small motor step-quantization residual (`requested - delivered`) back into the accumulator.
+     *
+     * @details Compensates both under-delivery (`residualUnits > 0`) and over-delivery (`residualUnits < 0`)
+     * so long-term basal delivery matches the scheduled rate without systematic rounding drift.
+     *
+     * @param residualUnits Difference `requestedUnits - deliveredUnits` in Units.
+     * @param maxCarryoverUnits Upper bound on accumulated carryover in Units.
+     */
+    void applyQuantizationResidual(float residualUnits, float maxCarryoverUnits = MAX_BUSY_CARRYOVER_UNITS);
+
+    /**
+     * @brief Return the minimum deliverable basal micro-bolus step in Units.
+     *
+     * @return Minimum step size in Units.
+     */
+    float getMinStepUnits() const
+    {
+        return mMinStepUnits;
+    }
+
+    /**
      * @brief Look up the scheduled basal profile rate at a given UTC timestamp (read-only query).
      *
      * @param timestamp UTC Unix timestamp in seconds.

@@ -192,7 +192,7 @@ TEST_F(SafetySupervisorTest, EnforcesActiveModeMutexAndFaultLockoutAndStopAlways
     EXPECT_TRUE(mSupervisor.evaluateRetract().allowed);
 
     // Act
-    mSupervisor.setFaultLockout(true);
+    mSupervisor.latchFault(FaultLockoutFlags::STORAGE);
 
     // Assert
     EXPECT_TRUE(mSupervisor.isFaulted());
@@ -206,7 +206,7 @@ TEST_F(SafetySupervisorTest, EnforcesActiveModeMutexAndFaultLockoutAndStopAlways
     EXPECT_TRUE(mSupervisor.evaluateStop().allowed);
 
     // Act
-    mSupervisor.setFaultLockout(false);
+    mSupervisor.clearFault(FaultLockoutFlags::STORAGE);
 
     // Assert
     EXPECT_FALSE(mSupervisor.isFaulted());
@@ -414,10 +414,10 @@ TEST_F(SafetySupervisorTest, CoversRemainingBranchesForBasalMicroBolusTbrAndProf
     mSupervisor.setReservoirState(true, true, std::numeric_limits<float>::quiet_NaN());
     EXPECT_FALSE(mSupervisor.isReservoirLevelKnown());
 
-    mSupervisor.setFaultLockout(false);
-    mSupervisor.setFaultLockout(true);
+    mSupervisor.clearFault(FaultLockoutFlags::STORAGE);
+    mSupervisor.latchFault(FaultLockoutFlags::STORAGE);
     mSupervisor.setActiveMode(PumpActiveMode::FAULT_LOCKOUT);
-    mSupervisor.setFaultLockout(false);
+    mSupervisor.clearFault(FaultLockoutFlags::STORAGE);
 
     BasalProfile emptyProfile{};
     emptyProfile.segmentCount = 0U;

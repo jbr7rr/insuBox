@@ -397,6 +397,35 @@ TEST(BasalSchedulerTest, changeTimeZone_Should_KeepTheFractionAndReportAnExpired
     EXPECT_FALSE(scheduler.tick(START + 120, 10.0f).tbrExpired);
 }
 
+TEST(BasalSchedulerTest, quantizationResidual_Should_EliminateCumulativeBasalDrift)
+{
+    // Arrange: 1.0 U/h over 4 hours = 4.00 U total; simulate motor always under-stepping by 0.002 U per 0.05 U pulse
+    constexpr time_t START = 1700006400;
+    BasalScheduler scheduler(0.05f);
+    BasalProfile profile{};
+    profile.segmentCount = 1U;
+    profile.segments[0] = BasalSegment{0U, 1.0f};
+    ASSERT_TRUE(scheduler.setProfile(profile));
+    (void)scheduler.tick(START);
+
+    // Act: 480 ticks of 30 s (= 4 hours)
+    float actualTotal = 0.0f;
+    for (int i = 1; i <= 480; ++i)
+    {
+        const BasalTickResult res = scheduler.tick(START + i * 30);
+        if (res.unitsToDeliver > 0.0f)
+        {
+            const float quantized = res.unitsToDeliver - 0.002f;
+            actualTotal += quantized;
+            scheduler.applyQuantizationResidual(res.unitsToDeliver - quantized);
+        }
+    }
+
+    // Assert: delivered total stays within 1 step (0.05 U) of 4.00 U instead of drifting down by 0.16 U (to 3.84 U)
+    EXPECT_NEAR(actualTotal, 4.00f, 0.05f);
+    EXPECT_GT(actualTotal, 3.95f);
+}
+
 TEST(BasalSchedulerTest, changeTimeZone_Should_LeaveAClockJumpToTheNextTick)
 {
     constexpr time_t START = 1700006400;

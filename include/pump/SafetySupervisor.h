@@ -157,13 +157,6 @@ public:
     }
 
     /**
-     * @brief Enter or clear the storage fault lockout state.
-     *
-     * @param faulted True to latch `FaultLockoutFlags::STORAGE`, false to clear it.
-     */
-    void setFaultLockout(bool faulted);
-
-    /**
      * @brief Latch one or more fault lockout flags (`FaultLockoutFlags`).
      *
      * @param faultFlags Bitmask of fault flags to latch.

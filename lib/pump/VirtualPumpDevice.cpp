@@ -46,8 +46,6 @@ VirtualPumpDevice::VirtualPumpDevice(IPumpDeviceCallback &pumpDeviceCallback) : 
         auto *container = CONTAINER_OF(work, SubContainer, statusWork);
         container->pumpDevice->_updateStatus();
     });
-
-    k_work_reschedule(&mSubContainer.statusWork, K_SECONDS(5));
 }
 
 VirtualPumpDevice::~VirtualPumpDevice()
@@ -69,11 +67,14 @@ void VirtualPumpDevice::init()
 void VirtualPumpDevice::onBolusRequest(float amount, time_t timestamp, uint32_t deliveryId)
 {
     LOG_DBG("Bolus request: %.2f at %lld", static_cast<double>(amount), static_cast<long long>(timestamp));
-    mRetractCompleted = false;
-    mSubContainer.requestedBolus = amount;
-    mSubContainer.deliveredBolus = 0.0f;
-    mSubContainer.requestedTimestamp = timestamp;
-    mSubContainer.deliveryId = deliveryId;
+    {
+        utils::lock_guard lock(mMutex);
+        mRetractCompleted = false;
+        mSubContainer.requestedBolus = amount;
+        mSubContainer.deliveredBolus = 0.0f;
+        mSubContainer.requestedTimestamp = timestamp;
+        mSubContainer.deliveryId = deliveryId;
+    }
 
     k_work_reschedule(&mSubContainer.statusWork, K_NO_WAIT);
 }
@@ -81,26 +82,40 @@ void VirtualPumpDevice::onBolusRequest(float amount, time_t timestamp, uint32_t 
 void VirtualPumpDevice::onStopBolusRequest()
 {
     LOG_DBG("Stop bolus request");
-    if (mSubContainer.requestedBolus <= 0.0f)
+    BolusProgressUpdate progress{};
+    bool shouldReport = false;
     {
-        return; // Nothing is running, so there is nothing to report
+        utils::lock_guard lock(mMutex);
+        if (mSubContainer.requestedBolus <= 0.0f)
+        {
+            return; // Nothing is running, so there is nothing to report
+        }
+        progress = {
+            .requestedAmount = mSubContainer.requestedBolus,
+            .requestedTimestamp = mSubContainer.requestedTimestamp,
+            .deliveredAmount = mSubContainer.deliveredBolus,
+            .deliveredTimestamp = 0,
+            .completed = true,
+        };
+        mSubContainer.requestedBolus = 0.0f;
+        shouldReport = true;
     }
-    BolusProgressUpdate progress = {
-        .requestedAmount = mSubContainer.requestedBolus,
-        .requestedTimestamp = mSubContainer.requestedTimestamp,
-        .deliveredAmount = mSubContainer.deliveredBolus,
-        .deliveredTimestamp = 0,
-        .completed = true,
-    };
-    mPumpDeviceCallback.bolusProgressUpdate(progress);
 
-    mSubContainer.requestedBolus = 0.0f;
-    k_work_reschedule(&mSubContainer.statusWork, K_NO_WAIT);
+    if (shouldReport)
+    {
+        mPumpDeviceCallback.bolusProgressUpdate(progress);
+        k_work_reschedule(&mSubContainer.statusWork, K_NO_WAIT);
+    }
 }
 
 void VirtualPumpDevice::onCancelDelivery(uint32_t deliveryId)
 {
-    if (mSubContainer.requestedBolus > 0.0f && mSubContainer.deliveryId == deliveryId)
+    bool matches = false;
+    {
+        utils::lock_guard lock(mMutex);
+        matches = (mSubContainer.requestedBolus > 0.0f && mSubContainer.deliveryId == deliveryId);
+    }
+    if (matches)
     {
         onStopBolusRequest();
     }
@@ -109,11 +124,14 @@ void VirtualPumpDevice::onCancelDelivery(uint32_t deliveryId)
 void VirtualPumpDevice::onRetractRequest()
 {
     LOG_DBG("Retract request");
-    mReservoirLevel = 300.0f;
-    mPrimed = false;
-    mRetractCompleted = true;
-    mSubContainer.requestedBolus = 0.0f;
-    mSubContainer.deliveredBolus = 0.0f;
+    {
+        utils::lock_guard lock(mMutex);
+        mReservoirLevel = 300.0f;
+        mPrimed = false;
+        mRetractCompleted = true;
+        mSubContainer.requestedBolus = 0.0f;
+        mSubContainer.deliveredBolus = 0.0f;
+    }
     k_work_reschedule(&mSubContainer.statusWork, K_NO_WAIT);
 }
 
@@ -121,12 +139,15 @@ void VirtualPumpDevice::onPrimeRequest()
 {
     LOG_DBG("Prime request");
     constexpr float kPrimeReservoirConsumption = 10.0f;
-    mReservoirLevel =
-        (mReservoirLevel > kPrimeReservoirConsumption) ? (mReservoirLevel - kPrimeReservoirConsumption) : 0.0f;
-    mPrimed = true;
-    mRetractCompleted = false;
-    mSubContainer.requestedBolus = 0.0f;
-    mSubContainer.deliveredBolus = 0.0f;
+    {
+        utils::lock_guard lock(mMutex);
+        mReservoirLevel =
+            (mReservoirLevel > kPrimeReservoirConsumption) ? (mReservoirLevel - kPrimeReservoirConsumption) : 0.0f;
+        mPrimed = true;
+        mRetractCompleted = false;
+        mSubContainer.requestedBolus = 0.0f;
+        mSubContainer.deliveredBolus = 0.0f;
+    }
     k_work_reschedule(&mSubContainer.statusWork, K_NO_WAIT);
 }
 
@@ -217,42 +238,52 @@ void VirtualPumpDevice::_updateStatus()
     LOG_DBG("VirtualPumpDevice update status");
 
     uint8_t intervalSec = 15;
+    PumpStatus status{};
+    bool hasProgress = false;
+    BolusProgressUpdate progress{};
 
-    PumpStatus status = {
-        .therapyControlState = mPrimed ? TherapyControlState::RUN : TherapyControlState::STOP,
-        .operationalState = mPrimed ? OperationalState::READY : OperationalState::STANDBY,
-        .reservoirLevel = SFloat(mReservoirLevel),
-        .reservoirAttached = true,
-        .primed = mPrimed,
-        .retractCompleted = mRetractCompleted ? std::optional<bool>(true) : std::nullopt,
-        .calibrated = true,
-    };
+    {
+        utils::lock_guard lock(mMutex);
+        status = {
+            .therapyControlState = mPrimed ? TherapyControlState::RUN : TherapyControlState::STOP,
+            .operationalState = mPrimed ? OperationalState::READY : OperationalState::STANDBY,
+            .reservoirLevel = SFloat(mReservoirLevel),
+            .reservoirAttached = true,
+            .primed = mPrimed,
+            .retractCompleted = mRetractCompleted ? std::optional<bool>(true) : std::nullopt,
+            .calibrated = true,
+        };
+
+        if (mSubContainer.deliveredBolus < mSubContainer.requestedBolus)
+        {
+            intervalSec = 2;
+            const float origRequested = mSubContainer.requestedBolus;
+            const float remainingReq = origRequested - mSubContainer.deliveredBolus;
+            const float step = std::min({0.1f, remainingReq, std::max(0.0f, mReservoirLevel)});
+            mSubContainer.deliveredBolus += step;
+            mReservoirLevel = std::max(0.0f, mReservoirLevel - step);
+            const bool emptyStop = (mReservoirLevel <= 1e-4f);
+            const bool done = emptyStop || (mSubContainer.deliveredBolus >= origRequested);
+            if (done)
+            {
+                mSubContainer.requestedBolus = 0.0f;
+            }
+            struct timespec currentTime;
+            (void)sys_clock_gettime(SYS_CLOCK_REALTIME, &currentTime);
+            progress = {
+                .requestedAmount = origRequested,
+                .requestedTimestamp = mSubContainer.requestedTimestamp,
+                .deliveredAmount = mSubContainer.deliveredBolus,
+                .deliveredTimestamp = currentTime.tv_sec,
+                .completed = done,
+            };
+            hasProgress = true;
+        }
+    }
 
     mPumpDeviceCallback.pumpStatusUpdate(status);
-
-    if (mSubContainer.deliveredBolus < mSubContainer.requestedBolus)
+    if (hasProgress)
     {
-        intervalSec = 2;
-        const float origRequested = mSubContainer.requestedBolus;
-        const float remainingReq = origRequested - mSubContainer.deliveredBolus;
-        const float step = std::min({0.1f, remainingReq, std::max(0.0f, mReservoirLevel)});
-        mSubContainer.deliveredBolus += step;
-        mReservoirLevel = std::max(0.0f, mReservoirLevel - step);
-        const bool emptyStop = (mReservoirLevel <= 1e-4f);
-        const bool done = emptyStop || (mSubContainer.deliveredBolus >= origRequested);
-        if (done)
-        {
-            mSubContainer.requestedBolus = 0.0f;
-        }
-        struct timespec currentTime;
-        (void)sys_clock_gettime(SYS_CLOCK_REALTIME, &currentTime);
-        BolusProgressUpdate progress = {
-            .requestedAmount = origRequested,
-            .requestedTimestamp = mSubContainer.requestedTimestamp,
-            .deliveredAmount = mSubContainer.deliveredBolus,
-            .deliveredTimestamp = currentTime.tv_sec,
-            .completed = done,
-        };
         mPumpDeviceCallback.bolusProgressUpdate(progress);
     }
 

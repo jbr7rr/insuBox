@@ -549,29 +549,22 @@ TEST_F(InsuBoxDevicePrimeTest, SmallestAllowedBolusMovesTheMotor)
     EXPECT_NEAR(last.deliveredAmount, SafetyLimits::MIN_BOLUS_UNITS, 0.01f);
 }
 
-TEST_F(InsuBoxDevicePrimeTest, BolusClampsToRemainingReservoirVolume)
+TEST_F(InsuBoxDevicePrimeTest, BolusWhenUncalibrated_ReportsCompletedZeroDelivery)
 {
     // Arrange
     TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
-    const float startPos = static_cast<float>(CONFIG_IB_PUMP_RESERVOIR_VOLUME) - 0.20f;
-    ASSERT_EQ(device.setMotorPosition(startPos), 0);
-
-    ON_CALL(mPosSensor, getPosition()).WillByDefault([&]() { return device.getMotorPosition(); });
+    EXPECT_CALL(mPosSensor, isCalibrated()).WillRepeatedly(Return(false));
 
     BolusProgressUpdate lastUpdate = {};
-    EXPECT_CALL(mCallback, bolusProgressUpdate(_)).WillRepeatedly([&](const BolusProgressUpdate &u) {
-        lastUpdate = u;
-    });
+    EXPECT_CALL(mCallback, bolusProgressUpdate(_)).WillOnce([&](const BolusProgressUpdate &u) { lastUpdate = u; });
 
     // Act
-    device.startBolus(5.0f, 999);
-    runOneMotorStep(device);
+    device.startBolus(2.0f, 999);
 
-    // Assert
-    ASSERT_TRUE(waitForIdle(device, 1000));
+    // Assert — reports completed=true with 0 delivered so PumpService is never stuck in DELIVERING_BOLUS
     EXPECT_TRUE(lastUpdate.completed);
-    EXPECT_NEAR(lastUpdate.requestedAmount, 0.20f, 0.01f);
-    EXPECT_NEAR(lastUpdate.deliveredAmount, 0.20f, 0.03f);
+    EXPECT_FLOAT_EQ(lastUpdate.requestedAmount, 2.0f);
+    EXPECT_FLOAT_EQ(lastUpdate.deliveredAmount, 0.0f);
 }
 
 TEST_F(InsuBoxDevicePrimeTest, BolusAbortsOnMotorSensorPositionMismatch)
@@ -585,6 +578,7 @@ TEST_F(InsuBoxDevicePrimeTest, BolusAbortsOnMotorSensorPositionMismatch)
 
     BolusProgressUpdate lastUpdate = {};
     EXPECT_CALL(mCallback, bolusProgressUpdate(_)).WillOnce([&](const BolusProgressUpdate &u) { lastUpdate = u; });
+    EXPECT_CALL(mCallback, hardwareFaultDetected(AnnunciationType::MECHANICAL_ISSUE)).Times(1);
 
     // Act
     device.startBolus(1.0f);

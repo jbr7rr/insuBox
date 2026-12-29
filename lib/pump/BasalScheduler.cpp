@@ -113,6 +113,19 @@ void BasalScheduler::refundUnits(float units, float maxCarryoverUnits)
     mAccumulatedUnits = std::min(mAccumulatedUnits + units, maxCarryoverUnits);
 }
 
+void BasalScheduler::applyQuantizationResidual(float residualUnits, float maxCarryoverUnits)
+{
+    if (!std::isfinite(residualUnits) || !std::isfinite(maxCarryoverUnits) || maxCarryoverUnits <= 0.0f)
+    {
+        return;
+    }
+    if (std::fabs(residualUnits) > mMinStepUnits)
+    {
+        return;
+    }
+    mAccumulatedUnits = std::clamp(mAccumulatedUnits + residualUnits, -mMinStepUnits, maxCarryoverUnits);
+}
+
 uint16_t BasalScheduler::minuteOfDayFromTimestamp(time_t timestamp) const
 {
     if (timestamp <= 0)

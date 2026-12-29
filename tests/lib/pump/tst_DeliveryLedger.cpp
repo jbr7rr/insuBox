@@ -56,7 +56,6 @@ TEST(DeliveryLedgerTest, InitAndPersistenceRoundTrip)
         plunger.reservoirKnown = true;
         plunger.primed = true;
         plunger.reservoirAttached = true;
-        plunger.motorPhase = 3U;
         ASSERT_EQ(ledger.savePlungerState(plunger), 0);
 
         ASSERT_EQ(ledger.beginDelivery(DeliveryKind::BOLUS, 3.0f, 175.5f, 1700000100), 0);
@@ -74,7 +73,6 @@ TEST(DeliveryLedgerTest, InitAndPersistenceRoundTrip)
     EXPECT_EQ(reloaded.getBasalProfile().segmentCount, 2U);
     EXPECT_FLOAT_EQ(reloaded.getBasalProfile().segments[1].rateUph, 1.2f);
     EXPECT_FLOAT_EQ(reloaded.getPlungerState().reservoirUnits, 172.5f);
-    EXPECT_EQ(reloaded.getPlungerState().motorPhase, 3U);
     EXPECT_TRUE(reloaded.getPlungerState().primed);
     EXPECT_FALSE(reloaded.hasPendingReconciliation());
     EXPECT_FLOAT_EQ(reloaded.getTotalConfirmedUnits(), 3.0f);
@@ -311,7 +309,7 @@ TEST(DeliveryLedgerTest, CorruptBlobsReturnErrorFromInitInsteadOfSilentReset)
     EXPECT_EQ(failingLedger.saveBasalProfile(badProfile), -EINVAL);
 
     PlungerState badPlunger{};
-    badPlunger.motorPhase = 4U;
+    badPlunger.reservoirUnits = -1.0f;
     EXPECT_EQ(failingLedger.savePlungerState(badPlunger), -EINVAL);
 
     EXPECT_EQ(failingLedger.appendLog(LedgerEventType::FAULT, -0.5f, 1U, 1000), -EINVAL);
@@ -323,33 +321,6 @@ TEST(DeliveryLedgerTest, CorruptBlobsReturnErrorFromInitInsteadOfSilentReset)
     // Act & Assert
     EXPECT_EQ(failingLedger.beginDelivery(DeliveryKind::BOLUS, 1.0f, 100.0f, 1000), -EIO);
     EXPECT_FALSE(failingLedger.hasPendingReconciliation());
-}
-
-TEST(DeliveryLedgerTest, CalibrationLutRoundTripAndValidation)
-{
-    // Arrange
-    InMemoryStorage storage;
-    DeliveryLedger ledger(storage);
-    ASSERT_EQ(ledger.init(), 0);
-
-    const std::array<uint8_t, 32> lut = {1, 2, 3, 4, 5, 6, 7, 8};
-
-    // Act
-    ASSERT_EQ(ledger.saveCalibrationLut(lut.data(), lut.size()), 0);
-
-    std::array<uint8_t, 32> loaded{};
-    size_t actualLen = 0U;
-    ASSERT_EQ(ledger.loadCalibrationLut(loaded.data(), loaded.size(), actualLen), 0);
-
-    // Assert
-    EXPECT_EQ(actualLen, lut.size());
-    EXPECT_EQ(loaded, lut);
-
-    // Act & Assert
-    EXPECT_EQ(ledger.saveCalibrationLut(nullptr, 10U), -EINVAL);
-    EXPECT_EQ(ledger.saveCalibrationLut(lut.data(), 0U), -EINVAL);
-    EXPECT_EQ(ledger.saveCalibrationLut(lut.data(), IStorage::MAX_BLOB_BYTES + 1U), -EINVAL);
-    EXPECT_EQ(ledger.loadCalibrationLut(nullptr, 10U, actualLen), -EINVAL);
 }
 
 TEST(NvsStorageTest, RealZephyrSettingsRoundTripAndRemove)

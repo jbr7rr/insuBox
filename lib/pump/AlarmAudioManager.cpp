@@ -233,3 +233,15 @@ bool AlarmAudioManager::hasActiveCriticalAlarm() const
     }
     return false;
 }
+
+bool AlarmAudioManager::needsPeriodicTick() const
+{
+    for (size_t i = 0U; i < mCount; ++i)
+    {
+        if (!mAlarms[i].acknowledged || mAlarms[i].snoozeUntilUptimeSec > 0)
+        {
+            return true;
+        }
+    }
+    return false;
+}

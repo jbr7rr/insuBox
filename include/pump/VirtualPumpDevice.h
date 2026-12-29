@@ -4,7 +4,7 @@
 #ifdef CONFIG_IB_PUMP_VIRTUAL
 
 #include <pump/IPumpDevice.h>
-#include <pump/PumpService.h>
+#include <utils/mutex.h>
 #include <zephyr/kernel.h>
 
 /**
@@ -98,6 +98,7 @@ private:
         uint32_t deliveryId = 0U;
     };
 
+    mutable utils::mutex mMutex;
     SubContainer mSubContainer;
     IPumpDeviceCallback &mPumpDeviceCallback;
 

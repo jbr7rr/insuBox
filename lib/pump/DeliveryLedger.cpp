@@ -25,7 +25,6 @@ namespace
     constexpr char KEY_INFLIGHT[] = "inflt";
     constexpr char KEY_HISTORY[] = "hist";
     constexpr char KEY_HISTORY_SHIFT[] = "shift";
-    constexpr char KEY_CAL_LUT[] = "calLut";
     constexpr char KEY_FAULTS[] = "faults";
     constexpr char KEY_TIME_ZONE[] = "zone";
     constexpr char KEY_THERAPY_STOPPED[] = "stopped";
@@ -257,7 +256,7 @@ int DeliveryLedger::loadAllState()
     const BlobStatus plungerStatus =
         readVersionedFromScratch(mStorage, mScratch, sizeof(mScratch), KEY_PLUNGER, loadedPlunger);
     if (plungerStatus == BlobStatus::OK && std::isfinite(loadedPlunger.reservoirUnits) &&
-        loadedPlunger.reservoirUnits >= 0.0f && loadedPlunger.motorPhase <= MAX_MOTOR_PHASE)
+        loadedPlunger.reservoirUnits >= 0.0f)
     {
         mPlungerState = loadedPlunger;
     }
@@ -1139,7 +1138,7 @@ int DeliveryLedger::saveBasalProfile(const BasalProfile &profile)
 
 int DeliveryLedger::savePlungerState(const PlungerState &state)
 {
-    if (!std::isfinite(state.reservoirUnits) || state.reservoirUnits < 0.0f || state.motorPhase > MAX_MOTOR_PHASE)
+    if (!std::isfinite(state.reservoirUnits) || state.reservoirUnits < 0.0f)
     {
         LOG_ERR("Rejecting invalid PlungerState");
         return -EINVAL;
@@ -1170,26 +1169,6 @@ int DeliveryLedger::saveLatchedFaults(uint8_t faultMask)
     }
     mLatchedFaultMask = faultMask;
     return 0;
-}
-
-int DeliveryLedger::saveCalibrationLut(const void *data, size_t len)
-{
-    if (data == nullptr || len == 0U || len > IStorage::MAX_BLOB_BYTES)
-    {
-        LOG_ERR("Invalid calibration LUT write (len=%zu)", len);
-        return -EINVAL;
-    }
-    return mStorage.write(KEY_CAL_LUT, data, len);
-}
-
-int DeliveryLedger::loadCalibrationLut(void *data, size_t maxLen, size_t &actualLen)
-{
-    if (data == nullptr || maxLen == 0U)
-    {
-        actualLen = 0U;
-        return -EINVAL;
-    }
-    return mStorage.read(KEY_CAL_LUT, data, maxLen, actualLen);
 }
 
 int DeliveryLedger::appendLog(LedgerEventType type, float units, uint16_t code, time_t timestamp, uint32_t detail)

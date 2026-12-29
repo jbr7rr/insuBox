@@ -163,7 +163,6 @@ private:
         HMI_AUDIO_REQUEST,
         CLEAR_OCCLUSION_FAULT,
         CLEAR_HARDWARE_FAULT,
-        PUMP_FAULT,
         SET_TIME_ZONE,
         PHONE_TIME_ZONE_REPORT,
         REFUSE_PHONE_TIME_ZONE,
@@ -188,7 +187,6 @@ private:
             AlarmAcknowledge alarmAck;
             AlarmSnooze alarmSnooze;
             HmiAudioRequest hmiAudio;
-            PumpFaultEvent pumpFault;
             TimeZoneSetting timeZone;
             PhoneTimeZone phoneZone;
             bool confirmPhoneZone;
@@ -276,7 +274,6 @@ private:
     void handleAlarmSnooze(const AlarmSnooze &snooze, bool hasExpectedSequence, uint16_t expectedSequence);
     void handleHmiAudioRequest(const HmiAudioRequest &req);
     void handleClearPersistedFault(uint8_t faultFlag, AnnunciationType annunciation);
-    void handlePumpFault(const PumpFaultEvent &faultEvent);
     void handlePendingHardwareFaults();
     void handleAnnunciationAudio(const PumpAnnunciationStatus &status);
     void reconcileAnnunciationsLocked();
