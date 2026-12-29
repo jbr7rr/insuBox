@@ -52,12 +52,18 @@ namespace hmi_ui
         }
     } // namespace
 
+    void TimeScreen::applyState(const HmiState &state)
+    {
+        mState.timeZone = state.pump.timeZone;
+        mState.waitingPhoneZone = state.pump.waitingPhoneZone;
+    }
+
     void TimeScreen::create(lv_obj_t *parent, const HmiState &state, time_t now, const TimeScreenCallbacks &callbacks,
                             ViewMode firstView)
     {
         reset();
         mParent = parent;
-        mState = state;
+        applyState(state);
         mCallbacks = callbacks;
         mPreserveModalFocus = false;
         mNow = (now >= FIRST_USABLE_TIME) ? now : DEFAULT_TIME;
@@ -66,7 +72,7 @@ namespace hmi_ui
 
     void TimeScreen::updateState(const HmiState &state, bool preserveModalFocus)
     {
-        mState = state;
+        applyState(state);
         mPreserveModalFocus = preserveModalFocus;
         if (mRoot == nullptr)
         {
@@ -76,12 +82,12 @@ namespace hmi_ui
         {
             refreshMenuLabels();
         }
-        else if (mViewMode == ViewMode::PHONE_ZONE && !(mState.pump.waitingPhoneZone == mShownPhoneZone))
+        else if (mViewMode == ViewMode::PHONE_ZONE && !(mState.waitingPhoneZone == mShownPhoneZone))
         {
             goBack(); // Answered elsewhere, or the phone moved on: then the main screen asks again
         }
         else if ((mViewMode == ViewMode::DATE_TIME || mViewMode == ViewMode::WHICH_HOUR) &&
-                 !mState.pump.timeZone.isSameZone(mShownZone))
+                 !mState.timeZone.isSameZone(mShownZone))
         {
             show(ViewMode::DATE_TIME);
             showProblem("Zone changed, check time");
@@ -210,7 +216,7 @@ namespace hmi_ui
         addSettingsRow(list, this, "Set Date & Time", LV_SYMBOL_RIGHT, [](lv_event_t *e) {
             // Local time means nothing without a time zone
             TimeScreen *self = screenOf(e);
-            self->show(self->mState.pump.timeZone.isValid() ? ViewMode::DATE_TIME : ViewMode::REGION);
+            self->show(self->mState.timeZone.isValid() ? ViewMode::DATE_TIME : ViewMode::REGION);
         });
         addSettingsRow(
             list, this, "Zone from Phone", "",
@@ -219,7 +225,7 @@ namespace hmi_ui
                 if (self->mCallbacks.onSetConfirmPhoneZone != nullptr)
                 {
                     self->mCallbacks.onSetConfirmPhoneZone(self->mCallbacks.userData,
-                                                           !self->mState.pump.timeZone.confirmPhoneZone);
+                                                           !self->mState.timeZone.confirmPhoneZone);
                 }
             },
             &mConfirmLabel);
@@ -234,9 +240,9 @@ namespace hmi_ui
             return;
         }
         char text[32];
-        formatTimeZone(mState.pump.timeZone, text, sizeof(text));
+        formatTimeZone(mState.timeZone, text, sizeof(text));
         lv_label_set_text(mZoneLabel, text);
-        lv_label_set_text(mConfirmLabel, mState.pump.timeZone.confirmPhoneZone ? ASK_FIRST : AUTOMATIC);
+        lv_label_set_text(mConfirmLabel, mState.timeZone.confirmPhoneZone ? ASK_FIRST : AUTOMATIC);
     }
 
     void TimeScreen::buildRegionView()
@@ -278,7 +284,7 @@ namespace hmi_ui
             mRoot, this, "Choose City", [](lv_event_t *e) { screenOf(e)->goBack(); }, &mTitle, &counter);
         lv_obj_t *list = createScrollList(mRoot, counter);
         lv_obj_t *focused = nullptr;
-        const TimeZoneSetting &current = mState.pump.timeZone;
+        const TimeZoneSetting &current = mState.timeZone;
         for (size_t i = 0U; i < TIME_ZONE_PLACES.size(); ++i)
         {
             if (TIME_ZONE_PLACES[i].region != mRegion)
@@ -294,7 +300,7 @@ namespace hmi_ui
 
     void TimeScreen::buildPhoneZoneView()
     {
-        mShownPhoneZone = mState.pump.waitingPhoneZone;
+        mShownPhoneZone = mState.waitingPhoneZone;
         const auto &waiting = mShownPhoneZone;
         const int32_t minutes = waiting.has_value() ? waiting->totalMinutes() : 0;
         char offset[16];
@@ -402,7 +408,7 @@ namespace hmi_ui
     {
         createSettingsHeader(
             mRoot, this, "Hours and minutes from UTC", [](lv_event_t *e) { screenOf(e)->goBack(); }, &mTitle);
-        const TimeZoneSetting &current = mState.pump.timeZone;
+        const TimeZoneSetting &current = mState.timeZone;
         const int32_t minutes = local_time::offsetSeconds(current.zone(), mNow) / SECONDS_PER_MINUTE;
         lv_obj_t *row = createFieldRow();
         addSeparatorLabel(row, "UTC");
@@ -437,7 +443,7 @@ namespace hmi_ui
     void TimeScreen::buildDateTimeView()
     {
         createSettingsHeader(mRoot, this, "Local date & time", [](lv_event_t *e) { screenOf(e)->goBack(); }, &mTitle);
-        mShownZone = mState.pump.timeZone;
+        mShownZone = mState.timeZone;
         const CivilTime local = local_time::fromUtc(mShownZone.zone(), mNow);
         lv_obj_t *row = createFieldRow();
         buildDateFields(row, local);

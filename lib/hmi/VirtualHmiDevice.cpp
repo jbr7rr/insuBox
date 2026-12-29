@@ -36,12 +36,6 @@ void VirtualHmiDevice::onBtPairingStateChanged(const BtPairingStateChanged &pair
     LOG_DBG("pairing state=%u, window %u s", static_cast<unsigned>(pairing.state), pairing.remainingSec);
 }
 
-void VirtualHmiDevice::onBolusProgressUpdate(BolusProgressUpdate &update)
-{
-    LOG_DBG("onBolusProgressUpdate: requestedAmount=%f, deliveredAmount=%f, completed=%d",
-            static_cast<double>(update.requestedAmount), static_cast<double>(update.deliveredAmount), update.completed);
-}
-
 void VirtualHmiDevice::onStateUpdated(const HmiState &state)
 {
     LOG_DBG("onStateUpdated: mode=%u, basal=%.2f U/h, soc=%u%%", static_cast<unsigned>(state.pump.activeMode),

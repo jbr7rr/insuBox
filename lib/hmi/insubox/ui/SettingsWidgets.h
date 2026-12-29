@@ -2,6 +2,7 @@
 #define HMI_UI_SETTINGS_WIDGETS_H
 
 #include <cstdint>
+#include <hmi/HmiState.h>
 #include <lvgl.h>
 
 /// Shared UI primitives for headers, 3-row Design K lists, spinboxes, rollers, and action buttons.
@@ -109,6 +110,14 @@ namespace hmi_ui
      */
     lv_obj_t *createActionBtn(lv_obj_t *parent, const char *text, bool danger, int32_t x, int32_t y, int32_t w,
                               int32_t h, lv_event_cb_t clickCb, void *userData);
+
+    /**
+     * @brief Resolve the active maximum basal rate limit in 0.01 U/h units (clamped to hard safety bounds).
+     *
+     * @param state Current HMI state snapshot.
+     * @return Maximum basal rate in centi-U/h (>= 1).
+     */
+    int32_t resolveMaxBasalRateCentiUph(const HmiState &state);
 } // namespace hmi_ui
 
 #endif // HMI_UI_SETTINGS_WIDGETS_H

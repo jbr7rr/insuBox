@@ -1,5 +1,6 @@
 #include "MainScreen.h"
 
+#include "TimeText.h"
 #include "UiTheme.h"
 
 #include <algorithm>
@@ -762,20 +763,7 @@ namespace hmi_ui
 
     void MainScreen::formatRemainingMinutes(time_t now, time_t endTs, char *buf, size_t bufSize)
     {
-        if (now <= 0 || endTs <= now)
-        {
-            snprintf(buf, bufSize, "0m");
-            return;
-        }
-        const int64_t remMin = (endTs - now + 59) / 60;
-        if (remMin >= 60)
-        {
-            snprintf(buf, bufSize, "%lldh%02lldm", static_cast<long long>(remMin / 60),
-                     static_cast<long long>(remMin % 60));
-        }
-        else
-        {
-            snprintf(buf, bufSize, "%lldm", static_cast<long long>(remMin));
-        }
+        const uint16_t remMin = computeRemainingMinutes(now, endTs, TempBasalRate::MAX_DURATION_MINUTES);
+        formatDurationMinutes(remMin, buf, bufSize, false);
     }
 } // namespace hmi_ui

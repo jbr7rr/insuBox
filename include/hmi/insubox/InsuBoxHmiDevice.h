@@ -3,19 +3,20 @@
 
 #ifdef CONFIG_IB_HMI_INSUBOX
 
-#include <hmi/HmiService.h>
 #include <hmi/IHmiDevice.h>
 #include <lvgl.h>
 #include <optional>
 
 #include <zephyr/device.h>
 #include <zephyr/drivers/display.h>
+#include <zephyr/kernel.h>
 
 namespace hmi_ui
 {
     class AlarmOverlay;
     class BasalEditorScreen;
     class BolusScreen;
+    struct HoldConfirmConfig;
     class HoldConfirmScreen;
     class MainScreen;
     class SafetyLimitsScreen;
@@ -24,6 +25,7 @@ namespace hmi_ui
     class TbrScreen;
     class TimeScreen;
     class PairPhoneScreen;
+    class WakeKeyFilter;
 }
 
 /**
@@ -50,7 +52,6 @@ protected:
     void onUserBtPairingRequest(struct bt_conn *conn, uint32_t passkey) override;
     void onBtBluetoothStateChanged(struct bt_conn *conn, BtState state) override;
     void onBtPairingStateChanged(const BtPairingStateChanged &pairing) override;
-    void onBolusProgressUpdate(BolusProgressUpdate &update) override;
     void onStateUpdated(const HmiState &state) override;
 
 private:
@@ -108,9 +109,13 @@ private:
     SafetyLimits mPendingSafetyLimits{};
     SafetyLimits mPendingSafetyLimitsBaseline{};
     std::array<AnnunciationType, ActiveAnnunciations::MAX_ACTIVE_ANNUNCIATIONS> mMenuAlarmTypes{};
+    void (*mPendingConfirmAction)(InsuBoxHmiDevice *){nullptr};
+    void (*mPendingCancelAction)(InsuBoxHmiDevice *){nullptr};
 
+    struct UiInstances;
     IHmiCallback &mHmiCallback;
     k_work_q &mWorkQueue;
+    hmi_ui::WakeKeyFilter &mWakeFilter;
     hmi_ui::MainScreen &mMainScreen;
     hmi_ui::BolusScreen &mBolusScreen;
     hmi_ui::HoldConfirmScreen &mHoldConfirmScreen;
@@ -129,6 +134,8 @@ private:
     lv_indev_read_cb_t mOrigInputReadCb = nullptr;
 
     void clearActiveScreen();
+    void openHoldConfirm(PendingConfirmKind kind, const hmi_ui::HoldConfirmConfig &config,
+                         void (*onConfirmed)(InsuBoxHmiDevice *), void (*onCancel)(InsuBoxHmiDevice *));
     void showMainScreen();
     void showBolusScreen();
     void showBolusConfirmScreen();
@@ -159,6 +166,8 @@ private:
     void showPhoneNotice(const char *title, const char *detail);
     void showReservoirChangeMenu();
     void showAlarmsRecoveryMenu();
+    void addRecoveryMenuItems(lv_obj_t *list, lv_obj_t *&firstItem);
+    void addActiveAlarmMenuItems(lv_obj_t *list, lv_obj_t *&firstItem);
     void showPairPhoneScreen();
     void leavePairPhoneScreen();
     void refreshNotifications();
@@ -178,17 +187,7 @@ private:
     void setBacklight(bool on);
     void handleInputRead(lv_indev_t *indev, lv_indev_data_t *data);
 
-    static hmi_ui::MainScreen &createMainScreenInstance();
-    static hmi_ui::BolusScreen &createBolusScreenInstance();
-    static hmi_ui::HoldConfirmScreen &createHoldConfirmScreenInstance();
-    static hmi_ui::AlarmOverlay &createAlarmOverlayInstance();
-    static hmi_ui::TbrScreen &createTbrScreenInstance();
-    static hmi_ui::BasalEditorScreen &createBasalEditorScreenInstance();
-    static hmi_ui::PairPhoneScreen &createPairPhoneScreenInstance();
-    static hmi_ui::SafetyLimitsScreen &createSafetyLimitsScreenInstance();
-    static hmi_ui::StatusScreen &createStatusScreenInstance();
-    static hmi_ui::SettingsScreen &createSettingsScreenInstance();
-    static hmi_ui::TimeScreen &createTimeScreenInstance();
+    static UiInstances &uiInstances();
 };
 
 #endif // CONFIG_IB_HMI_INSUBOX

@@ -7,10 +7,23 @@
 namespace hmi_ui
 {
 
+    void SettingsScreen::applyState(const HmiState &state)
+    {
+        mState.hmiChimesMuted = state.hmiChimesMuted;
+        mState.displayTimeoutSec = state.displayTimeoutSec;
+        mState.updateModeSupported = state.updateModeSupported;
+        mState.updateModeActive = state.updateModeActive;
+        mState.updateModeRejected = state.updateModeRejected;
+        mState.updateModeSequence = state.updateModeSequence;
+        mState.dfuEligible =
+            state.hasPumpState && state.pump.usbConnected &&
+            (state.pump.activeMode == PumpActiveMode::IDLE || state.pump.activeMode == PumpActiveMode::FAULT_LOCKOUT);
+    }
+
     void SettingsScreen::create(lv_obj_t *parent, const HmiState &state, const SettingsScreenCallbacks &callbacks)
     {
         mParent = parent;
-        mState = state;
+        applyState(state);
         mCallbacks = callbacks;
         mPreserveModalFocus = false;
         mViewMode = ViewMode::MENU;
@@ -19,7 +32,7 @@ namespace hmi_ui
 
     void SettingsScreen::updateState(const HmiState &state, bool preserveModalFocus)
     {
-        mState = state;
+        applyState(state);
         mPreserveModalFocus = preserveModalFocus;
         if (mRoot == nullptr)
         {
@@ -220,9 +233,7 @@ namespace hmi_ui
 
         lv_obj_set_layout(mRoot, LV_LAYOUT_NONE);
 
-        const bool usbReady =
-            mState.hasPumpState && mState.pump.usbConnected &&
-            (mState.pump.activeMode == PumpActiveMode::IDLE || mState.pump.activeMode == PumpActiveMode::FAULT_LOCKOUT);
+        const bool usbReady = mState.dfuEligible;
 
         lv_obj_t *title = lv_label_create(mRoot);
         lv_label_set_text(title, "Software Update?");

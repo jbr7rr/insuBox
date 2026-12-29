@@ -263,8 +263,6 @@ namespace hmi_ui
         void populateAvailableHours(uint8_t currentHour);
         void commitEditedSegment();
         void updateEditFooter();
-
-        static int32_t resolveMaxRateCentiUph(const HmiState &state);
     };
 } // namespace hmi_ui
 

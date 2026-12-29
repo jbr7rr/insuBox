@@ -224,7 +224,7 @@ TEST_F(HmiServiceTest, completedBolusProgress_Should_RecordLastBolus)
 {
     // Arrange
     BolusProgressUpdate progress{3.0f, 1700000000, 3.0f, 1700000060, true, DeliveryKind::BOLUS};
-    EXPECT_CALL(mMockHmiDevice, onBolusProgressUpdate(_)).Times(1);
+    EXPECT_CALL(mMockHmiDevice, onStateUpdated(_)).Times(1);
 
     // Act
     mEventDispatcher.dispatch(progress);
@@ -242,7 +242,7 @@ TEST_F(HmiServiceTest, completedBasalMicroBolus_Should_NotOverwriteLastUserBolus
     // Arrange
     BolusProgressUpdate userBolus{3.0f, 1700000000, 3.0f, 1700000060, true, DeliveryKind::BOLUS};
     BolusProgressUpdate basalTick{0.05f, 1700000300, 0.05f, 1700000305, true, DeliveryKind::BASAL};
-    EXPECT_CALL(mMockHmiDevice, onBolusProgressUpdate(_)).Times(1);
+    EXPECT_CALL(mMockHmiDevice, onStateUpdated(_)).Times(1);
 
     // Act
     mEventDispatcher.dispatch(userBolus);
@@ -716,4 +716,88 @@ TEST_F(HmiServiceTest, phoneCommands_Should_GiveATone_UnlessCommandedOrMuted)
     mEventDispatcher.dispatch(snap);
     EXPECT_EQ(tones, 0);
     mHmiService.flushWork();
+}
+
+TEST_F(HmiServiceTest, completedBolusProgress_Should_PlaySuccessChimeOnlyWhenFullAndUnmuted)
+{
+    // Arrange
+    std::vector<AudioTone> tones;
+    mEventDispatcher.subscribe<HmiAudioRequest>([&](const HmiAudioRequest &req) { tones.push_back(req.tone); });
+
+    // Act — full user bolus completion triggers HMI_SUCCESS
+    mEventDispatcher.dispatch(BolusProgressUpdate{2.0f, 1700000000, 2.0f, 1700000030, true, DeliveryKind::BOLUS});
+    // Partial (canceled) user bolus and basal micro-bolus must not trigger HMI_SUCCESS
+    mEventDispatcher.dispatch(BolusProgressUpdate{2.0f, 1700000100, 0.75f, 1700000120, true, DeliveryKind::BOLUS});
+    mEventDispatcher.dispatch(BolusProgressUpdate{0.05f, 1700000200, 0.05f, 1700000205, true, DeliveryKind::BASAL});
+    // Muted full bolus must not trigger chime
+    static_cast<IHmiCallback &>(mHmiService).setHmiChimesMuted(true);
+    mEventDispatcher.dispatch(BolusProgressUpdate{1.0f, 1700000300, 1.0f, 1700000315, true, DeliveryKind::BOLUS});
+    mHmiService.flushWork();
+
+    // Assert
+    ASSERT_EQ(tones.size(), 1U);
+    EXPECT_EQ(tones[0], AudioTone::HMI_SUCCESS);
+}
+
+TEST_F(HmiServiceTest, pairingSucceeded_Should_PlaySuccessChime)
+{
+    // Arrange
+    std::vector<AudioTone> tones;
+    mEventDispatcher.subscribe<HmiAudioRequest>([&](const HmiAudioRequest &req) { tones.push_back(req.tone); });
+
+    // Act
+    mEventDispatcher.dispatch<BtPairingStateChanged>({BtPairingState::OPEN, nullptr, 120U, false});
+    mEventDispatcher.dispatch<BtPairingStateChanged>({BtPairingState::FAILED, nullptr, 0U, false});
+    mEventDispatcher.dispatch<BtPairingStateChanged>({BtPairingState::SUCCEEDED, nullptr, 0U, true});
+    mHmiService.flushWork();
+
+    // Assert
+    ASSERT_EQ(tones.size(), 1U);
+    EXPECT_EQ(tones[0], AudioTone::HMI_SUCCESS);
+}
+
+TEST_F(HmiServiceTest, subscribeEvents_Should_KeepPumpSubscriptions_When_BluetoothSubscriptionFails)
+{
+    // Arrange — fill all BtPassKeyConfirmRequest listener slots on a local dispatcher
+    EventDispatcher fullDispatcher;
+    bool slotFilled = true;
+    for (int i = 0; i < 8; ++i)
+    {
+        slotFilled = fullDispatcher.subscribe<BtPassKeyConfirmRequest>([](const BtPassKeyConfirmRequest &) {});
+        ASSERT_TRUE(slotFilled);
+    }
+    NiceMock<MockHmiDevice> localMock;
+    HmiService localService(fullDispatcher, localMock);
+
+    PumpTherapySnapshot snap{};
+    snap.therapyStopped = true;
+    snap.annunciations.updateAnnunciation(AnnunciationType::BATTERY_EMPTY, false);
+
+    // Act
+    fullDispatcher.dispatch(snap);
+    localService.flushWork();
+    const HmiState state = localService.getState();
+
+    // Assert
+    EXPECT_TRUE(state.hasPumpState);
+    EXPECT_TRUE(state.pump.therapyStopped);
+    EXPECT_TRUE(state.hasAnnunciation(AnnunciationType::BATTERY_EMPTY));
+}
+
+TEST(HmiServiceLifetimeTest, destructor_Should_StopWorkerThreadBeforeReleasingStorage)
+{
+    // Arrange
+    k_tid_t workerThread = nullptr;
+    {
+        EventDispatcher dispatcher;
+        NiceMock<MockHmiDevice> mockDevice;
+        EXPECT_CALL(mockDevice, init()).WillOnce([&workerThread]() { workerThread = k_current_get(); });
+        HmiService service(dispatcher, mockDevice);
+        service.init();
+        service.flushWork();
+        ASSERT_NE(workerThread, nullptr);
+    }
+
+    // Assert — thread must already be stopped/joinable after ~HmiService() returns
+    EXPECT_EQ(k_thread_join(workerThread, K_NO_WAIT), 0);
 }

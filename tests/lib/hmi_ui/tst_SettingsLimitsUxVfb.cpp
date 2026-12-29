@@ -105,7 +105,6 @@ namespace
     {
         HmiState st{};
         st.hasPumpState = true;
-        st.hasTherapySnapshot = true;
         st.pump.activeMode = PumpActiveMode::IDLE;
         st.pump.reservoirAttached = true;
         st.pump.reservoirLevelKnown = true;
@@ -235,10 +234,9 @@ TEST(SettingsLimitsUxVfbTest, SafetyLimitsRaisingTierRequestsHoldToConfirm)
 
     screen.reset();
 
-    // Act — opening without a full therapy snapshot (even with partial PumpStatus) blocks editing
+    // Act — opening without a pump state snapshot blocks editing
     HmiState partial{};
-    partial.hasPumpState = true;
-    partial.hasTherapySnapshot = false;
+    partial.hasPumpState = false;
     int closeCount = 0;
     cb.onClose = [](void *u) { ++(*static_cast<int *>(u)); };
     cb.userData = &closeCount;

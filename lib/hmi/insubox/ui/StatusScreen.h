@@ -83,7 +83,6 @@ namespace hmi_ui
         StatusScreenCallbacks mCallbacks{};
 
         lv_obj_t *addInfoRow(lv_obj_t *list, const char *labelText, lv_obj_t **outValueLabel);
-        static float computeTotalDailyBasal(const BasalProfile &profile);
     };
 } // namespace hmi_ui
 

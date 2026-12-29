@@ -1,5 +1,6 @@
 #include "TbrScreen.h"
 #include "SettingsWidgets.h"
+#include "TimeText.h"
 #include "UiTheme.h"
 
 #include <algorithm>
@@ -8,30 +9,11 @@
 
 namespace hmi_ui
 {
-    namespace
+    void TbrScreen::applyState(const HmiState &state)
     {
-        uint16_t computeRemainingMinutes(const TempBasalRate &tbr, time_t now)
-        {
-            if (!tbr.active || now <= 0 || tbr.endTimestamp <= now)
-            {
-                return 0U;
-            }
-            const int64_t remSec = static_cast<int64_t>(tbr.endTimestamp - now);
-            const int64_t remMin = (remSec + 59) / 60;
-            return static_cast<uint16_t>(std::min<int64_t>(remMin, TempBasalRate::MAX_DURATION_MINUTES));
-        }
-    } // namespace
-
-    int32_t TbrScreen::resolveMaxRateCentiUph(const HmiState &state)
-    {
-        float maxRate = DEFAULT_MAX_BASAL_RATE_UPH;
-        if (state.hasPumpState && std::isfinite(state.pump.safetyLimits.maxBasalRateUph) &&
-            state.pump.safetyLimits.maxBasalRateUph > 0.0f)
-        {
-            maxRate = std::min(state.pump.safetyLimits.maxBasalRateUph, SafetyLimits::HARD_MAX_BASAL_RATE_UPH);
-        }
-        const int32_t centi = static_cast<int32_t>(std::floor((maxRate * 100.0f) + 0.5f));
-        return std::max<int32_t>(1, centi);
+        mState.hasPumpState = state.hasPumpState;
+        mState.activeTbr = state.pump.activeTbr;
+        mState.scheduledBasalRateUph = state.pump.scheduledBasalRateUph;
     }
 
     const char *TbrScreen::durationRollerOptions()
@@ -60,20 +42,7 @@ namespace hmi_ui
 
     void TbrScreen::formatDuration(uint16_t minutes, char *buf, size_t size)
     {
-        if (buf == nullptr || size == 0U)
-        {
-            return;
-        }
-        const unsigned h = static_cast<unsigned>(minutes / 60U);
-        const unsigned m = static_cast<unsigned>(minutes % 60U);
-        if (h == 0U)
-        {
-            snprintf(buf, size, "%um", m);
-        }
-        else
-        {
-            snprintf(buf, size, "%uh %02um", h, m);
-        }
+        formatDurationMinutes(minutes, buf, size, true);
     }
 
     void TbrScreen::create(lv_obj_t *parent, const HmiState &state, time_t now, const TbrScreenCallbacks &callbacks)
@@ -85,10 +54,10 @@ namespace hmi_ui
         }
 
         mParent = parent;
-        mState = state;
+        applyState(state);
         mNow = now;
         mCallbacks = callbacks;
-        mMaxRateCentiUph = resolveMaxRateCentiUph(state);
+        mMaxRateCentiUph = resolveMaxBasalRateCentiUph(state);
         mDraftDurationMin = DEFAULT_DURATION_MIN;
 
         const bool active = state.hasPumpState && state.pump.activeTbr.active;
@@ -107,12 +76,12 @@ namespace hmi_ui
         {
             return;
         }
-        mState = state;
+        applyState(state);
         mNow = now;
-        mMaxRateCentiUph = resolveMaxRateCentiUph(state);
+        mMaxRateCentiUph = resolveMaxBasalRateCentiUph(state);
         if (mViewMode == ViewMode::ACTIVE)
         {
-            if (mState.hasPumpState && mState.pump.activeTbr.active)
+            if (mState.hasPumpState && mState.activeTbr.active)
             {
                 updateActiveLabels();
                 return;
@@ -259,13 +228,16 @@ namespace hmi_ui
         if (mActiveRateLabel != nullptr)
         {
             char rateBuf[20];
-            snprintf(rateBuf, sizeof(rateBuf), "%.2f U/h", static_cast<double>(mState.pump.activeTbr.rateUph));
+            snprintf(rateBuf, sizeof(rateBuf), "%.2f U/h", static_cast<double>(mState.activeTbr.rateUph));
             lv_label_set_text(mActiveRateLabel, rateBuf);
         }
         if (mActiveRemLabel != nullptr)
         {
             char remBuf[24];
-            const uint16_t remMin = computeRemainingMinutes(mState.pump.activeTbr, mNow);
+            const uint16_t remMin =
+                mState.activeTbr.active
+                    ? computeRemainingMinutes(mNow, mState.activeTbr.endTimestamp, TempBasalRate::MAX_DURATION_MINUTES)
+                    : 0U;
             if (remMin > 0U)
             {
                 char durBuf[12];
@@ -281,8 +253,7 @@ namespace hmi_ui
         if (mFooterLabel != nullptr)
         {
             char schedBuf[28];
-            snprintf(schedBuf, sizeof(schedBuf), "Sched: %.2f U/h",
-                     static_cast<double>(mState.pump.scheduledBasalRateUph));
+            snprintf(schedBuf, sizeof(schedBuf), "Sched: %.2f U/h", static_cast<double>(mState.scheduledBasalRateUph));
             lv_label_set_text(mFooterLabel, schedBuf);
         }
     }
@@ -367,7 +338,7 @@ namespace hmi_ui
                 {
                     return;
                 }
-                if (self->mReplacingActive && self->mState.hasPumpState && self->mState.pump.activeTbr.active)
+                if (self->mReplacingActive && self->mState.hasPumpState && self->mState.activeTbr.active)
                 {
                     self->mViewMode = ViewMode::ACTIVE;
                     self->rebuildView();
@@ -447,8 +418,7 @@ namespace hmi_ui
         lv_obj_set_pos(title, 8, 6);
 
         char summaryBuf[32];
-        snprintf(summaryBuf, sizeof(summaryBuf), "Resume %.2f U/h",
-                 static_cast<double>(mState.pump.scheduledBasalRateUph));
+        snprintf(summaryBuf, sizeof(summaryBuf), "Resume %.2f U/h", static_cast<double>(mState.scheduledBasalRateUph));
         lv_obj_t *summary = lv_label_create(mRoot);
         lv_label_set_text(summary, summaryBuf);
         lv_obj_set_style_text_font(summary, fontMd(), LV_PART_MAIN);
@@ -456,7 +426,7 @@ namespace hmi_ui
         lv_obj_set_pos(summary, 8, 28);
 
         char detailBuf[28];
-        snprintf(detailBuf, sizeof(detailBuf), "Active: %.2f U/h", static_cast<double>(mState.pump.activeTbr.rateUph));
+        snprintf(detailBuf, sizeof(detailBuf), "Active: %.2f U/h", static_cast<double>(mState.activeTbr.rateUph));
         lv_obj_t *detail = lv_label_create(mRoot);
         lv_label_set_text(detail, detailBuf);
         lv_obj_set_style_text_font(detail, fontXs(), LV_PART_MAIN);
@@ -506,7 +476,7 @@ namespace hmi_ui
         }
         else
         {
-            snprintf(buf, sizeof(buf), "Sched: %.2f U/h", static_cast<double>(mState.pump.scheduledBasalRateUph));
+            snprintf(buf, sizeof(buf), "Sched: %.2f U/h", static_cast<double>(mState.scheduledBasalRateUph));
             lv_obj_set_style_text_color(mFooterLabel, colorTextMuted(), LV_PART_MAIN);
         }
         lv_label_set_text(mFooterLabel, buf);

@@ -46,7 +46,7 @@ namespace hmi_ui
         mParent = parent;
         mCallbacks = callbacks;
         mPreserveModalFocus = false;
-        mHasBaseline = state.hasTherapySnapshot && state.pump.safetyLimits.isValid();
+        mHasBaseline = state.hasPumpState && state.pump.safetyLimits.isValid();
         if (mHasBaseline)
         {
             mOriginal = state.pump.safetyLimits;
@@ -63,7 +63,7 @@ namespace hmi_ui
         {
             return;
         }
-        const bool snapshotValid = state.hasTherapySnapshot && state.pump.safetyLimits.isValid();
+        const bool snapshotValid = state.hasPumpState && state.pump.safetyLimits.isValid();
         if (!snapshotValid)
         {
             if (mHasBaseline)
