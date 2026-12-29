@@ -1736,38 +1736,48 @@ int InsuBoxHmiDevice::writeSplashImage(const struct device *display, const lv_im
         return -ENOTSUP;
     }
 
-    uint16_t rowBuf16[MAX_SPLASH_WIDTH]{};
-    uint32_t rowBuf32[MAX_SPLASH_WIDTH]{};
-    const uint8_t *pixelData = image.data + PALETTE_BYTES;
-    const struct display_buffer_descriptor desc = {
-        .buf_size = static_cast<uint32_t>(width) * (isRgb565 ? 2U : 4U),
-        .width = width,
-        .height = 1U,
-        .pitch = width,
-    };
+    constexpr uint16_t CHUNK_PIXELS = 32U;
+    union
+    {
+        uint16_t rgb565[CHUNK_PIXELS];
+        uint32_t argb8888[CHUNK_PIXELS];
+    } chunkBuf{};
 
+    const uint8_t *pixelData = image.data + PALETTE_BYTES;
     for (uint16_t y = 0U; y < height; ++y)
     {
         const uint8_t *srcRow = pixelData + static_cast<uint32_t>(y) * stride;
-        for (uint16_t x = 0U; x < width; ++x)
+        for (uint16_t xStart = 0U; xStart < width; xStart = static_cast<uint16_t>(xStart + CHUNK_PIXELS))
         {
-            const uint8_t shift = static_cast<uint8_t>(6U - ((x & 3U) * 2U));
-            const uint8_t idx = static_cast<uint8_t>((srcRow[x >> 2U] >> shift) & 0x03U);
-            if (isRgb565)
+            const uint16_t remaining = static_cast<uint16_t>(width - xStart);
+            const uint16_t chunkW = (remaining < CHUNK_PIXELS) ? remaining : CHUNK_PIXELS;
+            for (uint16_t i = 0U; i < chunkW; ++i)
             {
-                rowBuf16[x] = palette16[idx];
+                const uint16_t x = static_cast<uint16_t>(xStart + i);
+                const uint8_t shift = static_cast<uint8_t>(6U - ((x & 3U) * 2U));
+                const uint8_t idx = static_cast<uint8_t>((srcRow[x >> 2U] >> shift) & 0x03U);
+                if (isRgb565)
+                {
+                    chunkBuf.rgb565[i] = palette16[idx];
+                }
+                else
+                {
+                    chunkBuf.argb8888[i] = palette32[idx];
+                }
             }
-            else
+            const struct display_buffer_descriptor desc = {
+                .buf_size = static_cast<uint32_t>(chunkW) * (isRgb565 ? 2U : 4U),
+                .width = chunkW,
+                .height = 1U,
+                .pitch = chunkW,
+            };
+            const int rc = display_write(display, xStart, y, &desc,
+                                         isRgb565 ? static_cast<const void *>(chunkBuf.rgb565)
+                                                  : static_cast<const void *>(chunkBuf.argb8888));
+            if (rc != 0)
             {
-                rowBuf32[x] = palette32[idx];
+                return rc;
             }
-        }
-        const int rc =
-            display_write(display, 0U, y, &desc,
-                          isRgb565 ? static_cast<const void *>(rowBuf16) : static_cast<const void *>(rowBuf32));
-        if (rc != 0)
-        {
-            return rc;
         }
     }
 

@@ -426,8 +426,8 @@ namespace
         }
         ++data->writeCalls;
         const uint32_t expectedBytes = static_cast<uint32_t>(desc->width) * static_cast<uint32_t>(desc->height) * 2U;
-        if (x != 0U || desc->pitch != desc->width || desc->buf_size != expectedBytes ||
-            static_cast<uint32_t>(y) + desc->height > 76U)
+        if (desc->pitch != desc->width || desc->buf_size != expectedBytes || desc->buf_size > 128U ||
+            static_cast<uint32_t>(x) + desc->width > 284U || static_cast<uint32_t>(y) + desc->height > 76U)
         {
             data->bufferSizeValid = false;
             return -EINVAL;
