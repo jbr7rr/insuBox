@@ -1,7 +1,10 @@
 <map id="PumpService::handleClearPersistedFault" name="PumpService::handleClearPersistedFault">
-<area shape="rect" id="Node000001" title=" " alt="" coords="552,5,744,50"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="792,5,985,50"/>
 <area shape="rect" id="Node000002" href="$classPumpService.html#a3744b6282e97defd0583e63592afafc4" title=" " alt="" coords="268,14,504,42"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="534,28,505,30,504,25,539,28"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="774,23,744,25,552,25,505,26,505,21,552,20,744,20,780,23"/>
+<area shape="rect" id="Node000004" href="$classPumpService.html#ad6fd33554ecf8b887fcd949ea5f7a95c" title=" " alt="" coords="552,35,744,79"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="779,41,745,48,745,43,774,42"/>
 <area shape="rect" id="Node000003" href="$classPumpService.html#a5d8631fffcc1289392576d95e207d4ec" title=" " alt="" coords="5,5,220,50"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="250,28,220,30,220,25,255,28"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="250,28,220,30,220,25,255,27"/>
+<area shape="poly" id="edge4_Node000004_Node000002" title=" " alt="" coords="534,45,504,44,505,38,539,45"/>
 </map>

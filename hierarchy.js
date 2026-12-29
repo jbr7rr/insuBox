@@ -47,6 +47,7 @@ var hierarchy =
     [ "CancelTempBasal", "structCancelTempBasal.html", null ],
     [ "CivilTime", "structCivilTime.html", null ],
     [ "ClearHardwareFault", "structClearHardwareFault.html", null ],
+    [ "ClearMagneticFault", "structClearMagneticFault.html", null ],
     [ "ClearOcclusionFault", "structClearOcclusionFault.html", null ],
     [ "ClockJumpAcknowledge", "structClockJumpAcknowledge.html", null ],
     [ "ClockSyncResult", "structClockSyncResult.html", null ],
@@ -172,6 +173,7 @@ var hierarchy =
     [ "PhoneTimeZoneReport", "structPhoneTimeZoneReport.html", null ],
     [ "PlungerState", "structPlungerState.html", null ],
     [ "InsuBoxPowerDevice::PollWork", "structInsuBoxPowerDevice_1_1PollWork.html", null ],
+    [ "PosSensorMath::PositionEstimate", "structPosSensorMath_1_1PositionEstimate.html", null ],
     [ "PosSensorReading", "structPosSensorReading.html", null ],
     [ "PrimeRequest", "structPrimeRequest.html", null ],
     [ "pump.Pump", "classpump_1_1Pump.html", [

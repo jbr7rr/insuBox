@@ -1,6 +1,10 @@
 var tst__PosSensorMath_8cpp =
 [
     [ "TEST", "tst__PosSensorMath_8cpp.html#a1c5795e3d7604ecebab74edfafa44f94", null ],
+    [ "TEST", "tst__PosSensorMath_8cpp.html#ad99ba6f57eb3d53a31bcdf114061a4f9", null ],
+    [ "TEST", "tst__PosSensorMath_8cpp.html#ab3867c1892db45ceae3063e7be554fb9", null ],
+    [ "TEST", "tst__PosSensorMath_8cpp.html#a80a77168fc0f895274e06fa4c3bda469", null ],
+    [ "TEST", "tst__PosSensorMath_8cpp.html#a0043f5037da58f416bfe7a9cd6a60041", null ],
     [ "TEST", "tst__PosSensorMath_8cpp.html#a4d7c6380c2283442524e1d15d877c45a", null ],
     [ "TEST", "tst__PosSensorMath_8cpp.html#a9a0a4e7bee69bf72c0a3694d7a717a43", null ],
     [ "TEST", "tst__PosSensorMath_8cpp.html#a825e9871c8b91c64955102577fdabf80", null ],

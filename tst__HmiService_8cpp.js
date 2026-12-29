@@ -3,6 +3,7 @@ var tst__HmiService_8cpp =
     [ "HmiServiceTest", "classHmiServiceTest.html", "classHmiServiceTest" ],
     [ "TEST", "tst__HmiService_8cpp.html#afaea3beb11c49dfd3992c5cb4124bf51", null ],
     [ "TEST", "tst__HmiService_8cpp.html#ae6d7fb73b1dc3c0170800ca5a57fd69f", null ],
+    [ "TEST_F", "tst__HmiService_8cpp.html#a09703312760e0b00af076c1710c5900c", null ],
     [ "TEST_F", "tst__HmiService_8cpp.html#a5fdfc997f3cc2858c042f40f6e076951", null ],
     [ "TEST_F", "tst__HmiService_8cpp.html#a4dd58f5e876d0e04c692f7a59df8a89a", null ],
     [ "TEST_F", "tst__HmiService_8cpp.html#a32493bc2e9e051066258c11df10f97e6", null ],

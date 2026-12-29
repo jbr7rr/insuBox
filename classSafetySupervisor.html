@@ -156,6 +156,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a4fecd3bc57a62bcf59ce7f092e0cf100"><td class="mdescLeft">&#160;</td><td class="mdescRight">Update the USB-C wear-interlock connection state.  <br /></td></tr>
 <tr class="memitem:a991b7dcf01e90800c725f90e90b35f6b" id="r_a991b7dcf01e90800c725f90e90b35f6b"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a991b7dcf01e90800c725f90e90b35f6b">isUsbConnected</a> () const</td></tr>
 <tr class="memdesc:a991b7dcf01e90800c725f90e90b35f6b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether USB VBUS is currently connected.  <br /></td></tr>
+<tr class="memitem:aa1080371a03d3a144236de113550cfb8" id="r_aa1080371a03d3a144236de113550cfb8"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa1080371a03d3a144236de113550cfb8">setMagneticInterference</a> (bool active)</td></tr>
+<tr class="memdesc:aa1080371a03d3a144236de113550cfb8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Update transient stray magnetic field interference pause state.  <br /></td></tr>
+<tr class="memitem:acdfdf627c840f4b1d348f6f483217ee2" id="r_acdfdf627c840f4b1d348f6f483217ee2"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acdfdf627c840f4b1d348f6f483217ee2">isMagneticInterference</a> () const</td></tr>
+<tr class="memdesc:acdfdf627c840f4b1d348f6f483217ee2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether transient stray magnetic field interference is currently active.  <br /></td></tr>
 <tr class="memitem:a3784f4040a134a713a012f872721801e" id="r_a3784f4040a134a713a012f872721801e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3784f4040a134a713a012f872721801e">latchFault</a> (uint8_t faultFlags)</td></tr>
 <tr class="memdesc:a3784f4040a134a713a012f872721801e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Latch one or more fault lockout flags (<span class="tt"><a class="el" href="namespaceFaultLockoutFlags.html">FaultLockoutFlags</a></span>).  <br /></td></tr>
 <tr class="memitem:a6dbf756468d72f8c73858c1ff82aa001" id="r_a6dbf756468d72f8c73858c1ff82aa001"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6dbf756468d72f8c73858c1ff82aa001">clearFault</a> (uint8_t faultFlags)</td></tr>
@@ -236,6 +240,7 @@ Private Attributes</h2></td></tr>
 <tr class="memitem:a25742c6c663e8c3a31f041664f11ea14" id="r_a25742c6c663e8c3a31f041664f11ea14"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a25742c6c663e8c3a31f041664f11ea14">mPrimed</a> {false}</td></tr>
 <tr class="memitem:a63c53f61ce134fd586fc4f94bddea7ab" id="r_a63c53f61ce134fd586fc4f94bddea7ab"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a63c53f61ce134fd586fc4f94bddea7ab">mCalibrated</a> {false}</td></tr>
 <tr class="memitem:ae40169851ed99891a7c526385c8454af" id="r_ae40169851ed99891a7c526385c8454af"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae40169851ed99891a7c526385c8454af">mUsbConnected</a> {false}</td></tr>
+<tr class="memitem:aec006277dcf8937b602251fe1c61805f" id="r_aec006277dcf8937b602251fe1c61805f"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aec006277dcf8937b602251fe1c61805f">mMagneticInterference</a> {false}</td></tr>
 <tr class="memitem:a097b15b59c740df8967462b313ee4ab1" id="r_a097b15b59c740df8967462b313ee4ab1"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a097b15b59c740df8967462b313ee4ab1">mClockJumpLatched</a> {false}</td></tr>
 <tr class="memitem:a16428ed23b79a9510ab94a211aa7e6e4" id="r_a16428ed23b79a9510ab94a211aa7e6e4"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a16428ed23b79a9510ab94a211aa7e6e4">mTimeZoneKnown</a> {false}</td></tr>
 <tr class="memitem:a6cbf5df67eb179ecd770f5cef5a5f1c1" id="r_a6cbf5df67eb179ecd770f5cef5a5f1c1"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6cbf5df67eb179ecd770f5cef5a5f1c1">mTherapyStopped</a> {false}</td></tr>
@@ -1283,6 +1288,34 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
+<a id="acdfdf627c840f4b1d348f6f483217ee2" name="acdfdf627c840f4b1d348f6f483217ee2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acdfdf627c840f4b1d348f6f483217ee2">&#9670;&#160;</a></span>isMagneticInterference()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool SafetySupervisor::isMagneticInterference </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Check whether transient stray magnetic field interference is currently active. </p>
+<dl class="section return"><dt>Returns</dt><dd>True if magnetic interference is blocking delivery, false otherwise. </dd></dl>
+
+</div>
+</div>
 <a id="a4fa3ef6ca1502a0402a574efe6a59586" name="a4fa3ef6ca1502a0402a574efe6a59586"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a4fa3ef6ca1502a0402a574efe6a59586">&#9670;&#160;</a></span>isPrimed()</h2>
 
@@ -1733,6 +1766,31 @@ Here is the caller graph for this function:</div>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>True if limits are valid and applied, false otherwise. </dd></dl>
+
+</div>
+</div>
+<a id="aa1080371a03d3a144236de113550cfb8" name="aa1080371a03d3a144236de113550cfb8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa1080371a03d3a144236de113550cfb8">&#9670;&#160;</a></span>setMagneticInterference()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void SafetySupervisor::setMagneticInterference </td>
+          <td>(</td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>active</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Update transient stray magnetic field interference pause state. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">active</td><td>True while stray magnetic field interference blocks delivery fail-closed. </td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>
@@ -2224,6 +2282,28 @@ Here is the caller graph for this function:</div>
       <table class="memname">
         <tr>
           <td class="memname"><a class="el" href="structSafetyLimits.html">SafetyLimits</a> SafetySupervisor::mLimits {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aec006277dcf8937b602251fe1c61805f" name="aec006277dcf8937b602251fe1c61805f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aec006277dcf8937b602251fe1c61805f">&#9670;&#160;</a></span>mMagneticInterference</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool SafetySupervisor::mMagneticInterference {false}</td>
         </tr>
       </table>
   </td>

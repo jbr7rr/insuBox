@@ -7,6 +7,7 @@ var classIHmiCallback =
     [ "btPairingModeRequest", "classIHmiCallback.html#a2af6e1e728b313dced2dce997966506a", null ],
     [ "cancelTempBasalRequest", "classIHmiCallback.html#afb7d584f1cd628666b484c0b7d9fe57e", null ],
     [ "clearHardwareFaultRequest", "classIHmiCallback.html#a1c1814f08fe5b85e68b0372f82585947", null ],
+    [ "clearMagneticFaultRequest", "classIHmiCallback.html#a1c3e68c74c2daffc886049ae51dece39", null ],
     [ "clearOcclusionFaultRequest", "classIHmiCallback.html#a82981b3d7890311c8bc50db7e080096e", null ],
     [ "clockJumpAcknowledgeRequest", "classIHmiCallback.html#ad48f9445331efaebaea022d5737b8359", null ],
     [ "enterUpdateModeRequest", "classIHmiCallback.html#a449f3b7a510e9c83999b37f2e9f76241", null ],

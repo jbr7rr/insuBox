@@ -103,7 +103,9 @@ Variables</h2></td></tr>
 <tr class="memdesc:a8dc556db7d4824d56b3bf8a24a310bd7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Persisted hardware/motor lockout (cleared by <a class="el" href="structClearHardwareFault.html">ClearHardwareFault</a>).  <br /></td></tr>
 <tr class="memitem:a5b071342a30fddf7425403aed18c3cca" id="r_a5b071342a30fddf7425403aed18c3cca"><td class="memItemLeft" align="right" valign="top">constexpr uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5b071342a30fddf7425403aed18c3cca">RESERVOIR_EMPTY</a></td></tr>
 <tr class="memdesc:a5b071342a30fddf7425403aed18c3cca"><td class="mdescLeft">&#160;</td><td class="mdescRight">Persisted empty-reservoir lockout (cleared only by Retract + Prime).  <br /></td></tr>
-<tr class="memitem:a370a555b1dd3db1766556c8e8f038d5c" id="r_a370a555b1dd3db1766556c8e8f038d5c"><td class="memItemLeft" align="right" valign="top">constexpr uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a370a555b1dd3db1766556c8e8f038d5c">PERSISTED_MASK</a> = <a class="el" href="#aed3ea658210e66fc0617d17c524f1e35">OCCLUSION</a> | <a class="el" href="#a8dc556db7d4824d56b3bf8a24a310bd7">HARDWARE</a> | <a class="el" href="#a5b071342a30fddf7425403aed18c3cca">RESERVOIR_EMPTY</a></td></tr>
+<tr class="memitem:aab8340ab9080fa58d8257f72395541e6" id="r_aab8340ab9080fa58d8257f72395541e6"><td class="memItemLeft" align="right" valign="top">constexpr uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aab8340ab9080fa58d8257f72395541e6">MAGNETIC</a> = 1U &lt;&lt; 4</td></tr>
+<tr class="memdesc:aab8340ab9080fa58d8257f72395541e6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Persisted magnetic fault lockout (cleared by <a class="el" href="structClearMagneticFault.html">ClearMagneticFault</a>).  <br /></td></tr>
+<tr class="memitem:a370a555b1dd3db1766556c8e8f038d5c" id="r_a370a555b1dd3db1766556c8e8f038d5c"><td class="memItemLeft" align="right" valign="top">constexpr uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a370a555b1dd3db1766556c8e8f038d5c">PERSISTED_MASK</a> = <a class="el" href="#aed3ea658210e66fc0617d17c524f1e35">OCCLUSION</a> | <a class="el" href="#a8dc556db7d4824d56b3bf8a24a310bd7">HARDWARE</a> | <a class="el" href="#a5b071342a30fddf7425403aed18c3cca">RESERVOIR_EMPTY</a> | <a class="el" href="#aab8340ab9080fa58d8257f72395541e6">MAGNETIC</a></td></tr>
 </table>
 <a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
 <a id="a8dc556db7d4824d56b3bf8a24a310bd7" name="a8dc556db7d4824d56b3bf8a24a310bd7"></a>
@@ -127,6 +129,30 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Persisted hardware/motor lockout (cleared by <a class="el" href="structClearHardwareFault.html">ClearHardwareFault</a>). </p>
+
+</div>
+</div>
+<a id="aab8340ab9080fa58d8257f72395541e6" name="aab8340ab9080fa58d8257f72395541e6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aab8340ab9080fa58d8257f72395541e6">&#9670;&#160;</a></span>MAGNETIC</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint8_t FaultLockoutFlags::MAGNETIC = 1U &lt;&lt; 4</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Persisted magnetic fault lockout (cleared by <a class="el" href="structClearMagneticFault.html">ClearMagneticFault</a>). </p>
 
 </div>
 </div>
@@ -186,7 +212,7 @@ Variables</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">uint8_t FaultLockoutFlags::PERSISTED_MASK = <a class="el" href="#aed3ea658210e66fc0617d17c524f1e35">OCCLUSION</a> | <a class="el" href="#a8dc556db7d4824d56b3bf8a24a310bd7">HARDWARE</a> | <a class="el" href="#a5b071342a30fddf7425403aed18c3cca">RESERVOIR_EMPTY</a></td>
+          <td class="memname">uint8_t FaultLockoutFlags::PERSISTED_MASK = <a class="el" href="#aed3ea658210e66fc0617d17c524f1e35">OCCLUSION</a> | <a class="el" href="#a8dc556db7d4824d56b3bf8a24a310bd7">HARDWARE</a> | <a class="el" href="#a5b071342a30fddf7425403aed18c3cca">RESERVOIR_EMPTY</a> | <a class="el" href="#aab8340ab9080fa58d8257f72395541e6">MAGNETIC</a></td>
         </tr>
       </table>
   </td>

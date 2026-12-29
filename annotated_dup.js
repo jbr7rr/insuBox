@@ -44,6 +44,7 @@ var annotated_dup =
       [ "Phone", "classphone_1_1Phone.html", "classphone_1_1Phone" ]
     ] ],
     [ "PosSensorMath", "namespacePosSensorMath.html", [
+      [ "PositionEstimate", "structPosSensorMath_1_1PositionEstimate.html", "structPosSensorMath_1_1PositionEstimate" ],
       [ "CalibrationSelfTestResult", "structPosSensorMath_1_1CalibrationSelfTestResult.html", "structPosSensorMath_1_1CalibrationSelfTestResult" ]
     ] ],
     [ "pump", "namespacepump.html", [
@@ -97,6 +98,7 @@ var annotated_dup =
     [ "CancelTempBasal", "structCancelTempBasal.html", "structCancelTempBasal" ],
     [ "CivilTime", "structCivilTime.html", "structCivilTime" ],
     [ "ClearHardwareFault", "structClearHardwareFault.html", null ],
+    [ "ClearMagneticFault", "structClearMagneticFault.html", null ],
     [ "ClearOcclusionFault", "structClearOcclusionFault.html", null ],
     [ "ClockJumpAcknowledge", "structClockJumpAcknowledge.html", null ],
     [ "ClockSyncResult", "structClockSyncResult.html", "structClockSyncResult" ],

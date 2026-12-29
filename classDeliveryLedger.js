@@ -54,6 +54,7 @@ var classDeliveryLedger =
     [ "readLogEntryFromPage", "classDeliveryLedger.html#acb8fe21e9375ddf73d4c0c332efc588d", null ],
     [ "readLogPageBySequence", "classDeliveryLedger.html#ac549196f384115490ef7b1ad8a8c8f0e", null ],
     [ "reconcileAfterReboot", "classDeliveryLedger.html#aa81c4b0dafde53eaf86b2ae80d3ab684", null ],
+    [ "reconcileConservativelyWithoutMeasurement", "classDeliveryLedger.html#ac6507f22d4c69adaeb95e6f76685ed5f", null ],
     [ "recordBasalBucket", "classDeliveryLedger.html#a3cd658c8d70b2aea94f7e8eeec48743d", null ],
     [ "recordConfirmedDelivery", "classDeliveryLedger.html#a87651c455e73a567bec972d7fa5194cf", null ],
     [ "recoverHistory", "classDeliveryLedger.html#a803212475333b2acca4ac0ac1c5ff71b", null ],

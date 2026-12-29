@@ -117,6 +117,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:afca64959370afab2b62b65cef4178412"><td class="mdescLeft">&#160;</td><td class="mdescRight">Report whether a valid calibration lookup table is loaded and ready.  <br /></td></tr>
 <tr class="memitem:aecaef8ff31bf0c4c439d2085b9bbfca7" id="r_aecaef8ff31bf0c4c439d2085b9bbfca7"><td class="memItemLeft" align="right" valign="top">virtual std::optional&lt; float &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aecaef8ff31bf0c4c439d2085b9bbfca7">getPosition</a> () const =0</td></tr>
 <tr class="memdesc:aecaef8ff31bf0c4c439d2085b9bbfca7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Estimate the current plunger position in insulin Units from live sensor readings.  <br /></td></tr>
+<tr class="memitem:a7f2a592b8ef4ffe9539efff0071db092" id="r_a7f2a592b8ef4ffe9539efff0071db092"><td class="memItemLeft" align="right" valign="top">virtual std::optional&lt; <a class="el" href="structPosSensorMath_1_1PositionEstimate.html">PosSensorMath::PositionEstimate</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7f2a592b8ef4ffe9539efff0071db092">estimatePosition</a> () const</td></tr>
+<tr class="memdesc:a7f2a592b8ef4ffe9539efff0071db092"><td class="mdescLeft">&#160;</td><td class="mdescRight">Estimate plunger position together with stray magnetic field anomaly diagnostics.  <br /></td></tr>
 <tr class="memitem:a322914661b9cfc0e65640d613513b287" id="r_a322914661b9cfc0e65640d613513b287"><td class="memItemLeft" align="right" valign="top">virtual std::optional&lt; <a class="el" href="structPosSensorReading.html">PosSensorReading</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a322914661b9cfc0e65640d613513b287">readRawValues</a> () const =0</td></tr>
 <tr class="memdesc:a322914661b9cfc0e65640d613513b287"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read raw scaled (0.1 Gauss) magnetic axis values from all configured sensors.  <br /></td></tr>
 <tr class="memitem:a920a87d9fe46d65fcfe6e263078fcc17" id="r_a920a87d9fe46d65fcfe6e263078fcc17"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a920a87d9fe46d65fcfe6e263078fcc17">storePositionToLUT</a> (int position, const <a class="el" href="structPosSensorReading.html">PosSensorReading</a> &amp;reading)=0</td></tr>
@@ -153,6 +155,47 @@ Public Member Functions</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a7f2a592b8ef4ffe9539efff0071db092" name="a7f2a592b8ef4ffe9539efff0071db092"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7f2a592b8ef4ffe9539efff0071db092">&#9670;&#160;</a></span>estimatePosition()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual std::optional&lt; <a class="el" href="structPosSensorMath_1_1PositionEstimate.html">PosSensorMath::PositionEstimate</a> &gt; IPosSensor::estimatePosition </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Estimate plunger position together with stray magnetic field anomaly diagnostics. </p>
+<p>Defaults to delegating to <span class="tt"><a class="el" href="#aecaef8ff31bf0c4c439d2085b9bbfca7" title="Estimate the current plunger position in insulin Units from live sensor readings.">getPosition()</a></span> with zero residual and no magnetic anomaly.</p>
+<dl class="section return"><dt>Returns</dt><dd><span class="tt"><a class="el" href="structPosSensorMath_1_1PositionEstimate.html" title="Plunger position estimate and magnetic field sanity diagnostics from estimatePosition().">PosSensorMath::PositionEstimate</a></span> on success, or <span class="tt">std::nullopt</span> if uncalibrated or read fails. </dd></dl>
+
+<p>Reimplemented in <a class="el" href="classPosSensor.html#afd09ef3e283db0f94fd958ad4324649f">PosSensor</a>.</p>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classIPosSensor_a7f2a592b8ef4ffe9539efff0071db092_icgraph.png" border="0" usemap="#aclassIPosSensor_a7f2a592b8ef4ffe9539efff0071db092_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassIPosSensor_a7f2a592b8ef4ffe9539efff0071db092_icgraph" id="aclassIPosSensor_a7f2a592b8ef4ffe9539efff0071db092_icgraph">
+<area shape="rect" title="Estimate plunger position together with stray magnetic field anomaly diagnostics." alt="" coords="225,14,435,42"/>
+<area shape="rect" href="classMockPosSensor.html#a788c17e4ce582a335dbd0ddaa665e22a" title=" " alt="" coords="5,5,177,50"/>
+<area shape="poly" title=" " alt="" coords="206,28,177,30,177,25,212,27"/>
+</map>
+</div>
+
+</div>
+</div>
 <a id="aecaef8ff31bf0c4c439d2085b9bbfca7" name="aecaef8ff31bf0c4c439d2085b9bbfca7"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aecaef8ff31bf0c4c439d2085b9bbfca7">&#9670;&#160;</a></span>getPosition()</h2>
 
@@ -185,9 +228,13 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classIPosSensor_aecaef8ff31bf0c4c439d2085b9bbfca7_icgraph.png" border="0" usemap="#aclassIPosSensor_aecaef8ff31bf0c4c439d2085b9bbfca7_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassIPosSensor_aecaef8ff31bf0c4c439d2085b9bbfca7_icgraph" id="aclassIPosSensor_aecaef8ff31bf0c4c439d2085b9bbfca7_icgraph">
-<area shape="rect" title="Estimate the current plunger position in insulin Units from live sensor readings." alt="" coords="225,14,398,42"/>
-<area shape="rect" href="classMockPosSensor.html#ad2e5ec56f1db26fc0be120e833af0d81" title=" " alt="" coords="5,5,177,50"/>
-<area shape="poly" title=" " alt="" coords="207,28,177,30,177,25,212,27"/>
+<area shape="rect" title="Estimate the current plunger position in insulin Units from live sensor readings." alt="" coords="483,44,656,72"/>
+<area shape="rect" href="classIPosSensor.html#a7f2a592b8ef4ffe9539efff0071db092" title="Estimate plunger position together with stray magnetic field anomaly diagnostics." alt="" coords="225,14,435,42"/>
+<area shape="poly" title=" " alt="" coords="464,45,435,44,435,38,470,45"/>
+<area shape="rect" href="classMockPosSensor.html#ad2e5ec56f1db26fc0be120e833af0d81" title=" " alt="" coords="244,65,416,110"/>
+<area shape="poly" title=" " alt="" coords="470,71,416,80,416,75,465,71"/>
+<area shape="rect" href="classMockPosSensor.html#a788c17e4ce582a335dbd0ddaa665e22a" title=" " alt="" coords="5,5,177,50"/>
+<area shape="poly" title=" " alt="" coords="207,28,178,30,177,25,212,27"/>
 </map>
 </div>
 

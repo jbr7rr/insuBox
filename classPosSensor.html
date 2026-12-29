@@ -126,6 +126,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a412d760ab883473d7aa9dd08f88d041b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Report whether all Devicetree-configured collinear TMAG5273 sensors are ready.  <br /></td></tr>
 <tr class="memitem:a4256a6198bf7a2fbb207578fb007f4dd" id="r_a4256a6198bf7a2fbb207578fb007f4dd"><td class="memItemLeft" align="right" valign="top">std::optional&lt; float &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4256a6198bf7a2fbb207578fb007f4dd">getPosition</a> () const override</td></tr>
 <tr class="memdesc:a4256a6198bf7a2fbb207578fb007f4dd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read all sensors and interpolate the current plunger position in Units from the LUT.  <br /></td></tr>
+<tr class="memitem:afd09ef3e283db0f94fd958ad4324649f" id="r_afd09ef3e283db0f94fd958ad4324649f"><td class="memItemLeft" align="right" valign="top">std::optional&lt; <a class="el" href="structPosSensorMath_1_1PositionEstimate.html">PosSensorMath::PositionEstimate</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afd09ef3e283db0f94fd958ad4324649f">estimatePosition</a> () const override</td></tr>
+<tr class="memdesc:afd09ef3e283db0f94fd958ad4324649f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read all sensors, interpolate plunger position, and evaluate stray magnetic field checks.  <br /></td></tr>
 <tr class="memitem:ad68c2d1bcc6d1d72252af77f2d1ffe1c" id="r_ad68c2d1bcc6d1d72252af77f2d1ffe1c"><td class="memItemLeft" align="right" valign="top">std::optional&lt; <a class="el" href="structPosSensorReading.html">PosSensorReading</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad68c2d1bcc6d1d72252af77f2d1ffe1c">readRawValues</a> () const override</td></tr>
 <tr class="memdesc:ad68c2d1bcc6d1d72252af77f2d1ffe1c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read all configured collinear magnetic sensors (counted via Devicetree) and return scaled 0.1 Gauss data.  <br /></td></tr>
 <tr class="memitem:a0bcc19af11c61e2b6b079e3a63687a20" id="r_a0bcc19af11c61e2b6b079e3a63687a20"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0bcc19af11c61e2b6b079e3a63687a20">storePositionToLUT</a> (int position, const <a class="el" href="structPosSensorReading.html">PosSensorReading</a> &amp;reading) override</td></tr>
@@ -240,6 +242,46 @@ Here is the caller graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="135,15,123,10,96,8,71,10,57,15,54,20,60,28,55,29,49,20,54,11,70,5,96,3,124,5,141,13"/>
 <area shape="rect" href="classPosSensor.html#a0bcc19af11c61e2b6b079e3a63687a20" title="Store a validated sensor reading in the lookup table (LUT)." alt="" coords="5,81,187,126"/>
 <area shape="poly" title=" " alt="" coords="216,101,187,104,187,99,222,101"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="afd09ef3e283db0f94fd958ad4324649f" name="afd09ef3e283db0f94fd958ad4324649f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afd09ef3e283db0f94fd958ad4324649f">&#9670;&#160;</a></span>estimatePosition()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::optional&lt; <a class="el" href="structPosSensorMath_1_1PositionEstimate.html">PosSensorMath::PositionEstimate</a> &gt; PosSensor::estimatePosition </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Read all sensors, interpolate plunger position, and evaluate stray magnetic field checks. </p>
+<dl class="section return"><dt>Returns</dt><dd><span class="tt"><a class="el" href="structPosSensorMath_1_1PositionEstimate.html" title="Plunger position estimate and magnetic field sanity diagnostics from estimatePosition().">PosSensorMath::PositionEstimate</a></span> on success, or <span class="tt">std::nullopt</span> if uncalibrated or read fails. </dd></dl>
+
+<p>Reimplemented from <a class="el" href="classIPosSensor.html#a7f2a592b8ef4ffe9539efff0071db092">IPosSensor</a>.</p>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classPosSensor_afd09ef3e283db0f94fd958ad4324649f_icgraph.png" border="0" usemap="#aclassPosSensor_afd09ef3e283db0f94fd958ad4324649f_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassPosSensor_afd09ef3e283db0f94fd958ad4324649f_icgraph" id="aclassPosSensor_afd09ef3e283db0f94fd958ad4324649f_icgraph">
+<area shape="rect" title="Read all sensors, interpolate plunger position, and evaluate stray magnetic field checks." alt="" coords="223,5,429,33"/>
+<area shape="rect" href="classPosSensor.html#a4256a6198bf7a2fbb207578fb007f4dd" title="Read all sensors and interpolate the current plunger position in Units from the LUT." alt="" coords="5,5,175,33"/>
+<area shape="poly" title=" " alt="" coords="204,19,175,22,175,17,210,19"/>
 </map>
 </div>
 
@@ -427,7 +469,9 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classPosSensor_ad68c2d1bcc6d1d72252af77f2d1ffe1c_icgraph.png" border="0" usemap="#aclassPosSensor_ad68c2d1bcc6d1d72252af77f2d1ffe1c_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassPosSensor_ad68c2d1bcc6d1d72252af77f2d1ffe1c_icgraph" id="aclassPosSensor_ad68c2d1bcc6d1d72252af77f2d1ffe1c_icgraph">
-<area shape="rect" title="Read all configured collinear magnetic sensors (counted via Devicetree) and return scaled 0...." alt="" coords="223,5,419,33"/>
+<area shape="rect" title="Read all configured collinear magnetic sensors (counted via Devicetree) and return scaled 0...." alt="" coords="477,5,673,33"/>
+<area shape="rect" href="classPosSensor.html#afd09ef3e283db0f94fd958ad4324649f" title="Read all sensors, interpolate plunger position, and evaluate stray magnetic field checks." alt="" coords="223,5,429,33"/>
+<area shape="poly" title=" " alt="" coords="458,19,430,22,430,17,464,19"/>
 <area shape="rect" href="classPosSensor.html#a4256a6198bf7a2fbb207578fb007f4dd" title="Read all sensors and interpolate the current plunger position in Units from the LUT." alt="" coords="5,5,175,33"/>
 <area shape="poly" title=" " alt="" coords="204,19,175,22,175,17,210,19"/>
 </map>

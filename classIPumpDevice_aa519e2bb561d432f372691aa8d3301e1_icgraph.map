@@ -1,0 +1,5 @@
+<map id="IPumpDevice::checkMagneticField" name="IPumpDevice::checkMagneticField">
+<area shape="rect" id="Node000001" title="Perform a live stray magnetic field and plunger&#45;agreement check while idle." alt="" coords="240,5,453,50"/>
+<area shape="rect" id="Node000002" href="$classMockPumpDevice.html#acd045cbaad08abfb49af1ce003b693dc" title=" " alt="" coords="5,5,192,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="221,28,192,30,192,25,227,27"/>
+</map>

@@ -66,6 +66,7 @@ var namespaces_dup =
     ] ],
     [ "FaultLockoutFlags", "namespaceFaultLockoutFlags.html", [
       [ "HARDWARE", "namespaceFaultLockoutFlags.html#a8dc556db7d4824d56b3bf8a24a310bd7", null ],
+      [ "MAGNETIC", "namespaceFaultLockoutFlags.html#aab8340ab9080fa58d8257f72395541e6", null ],
       [ "NONE", "namespaceFaultLockoutFlags.html#a5954b28e3291fddda5bc207cadb2fc18", null ],
       [ "OCCLUSION", "namespaceFaultLockoutFlags.html#aed3ea658210e66fc0617d17c524f1e35", null ],
       [ "PERSISTED_MASK", "namespaceFaultLockoutFlags.html#a370a555b1dd3db1766556c8e8f038d5c", null ],

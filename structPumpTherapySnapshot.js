@@ -16,6 +16,7 @@ var structPumpTherapySnapshot =
     [ "faultLockout", "structPumpTherapySnapshot.html#a1c92f5cdc8e68d67790b96fb0ab67781", null ],
     [ "faultLockoutMask", "structPumpTherapySnapshot.html#a6be6bf20063065e22ba1352c6946ceb3", null ],
     [ "lastBolusId", "structPumpTherapySnapshot.html#a1a943eee70c29473a485ec58f7abb1c7", null ],
+    [ "magneticInterference", "structPumpTherapySnapshot.html#a71a8ed8251a0f50253ece497e1b1ca6a", null ],
     [ "nextHistorySequence", "structPumpTherapySnapshot.html#a5c5ac588b1b400389538fe9b680c4a87", null ],
     [ "operationalState", "structPumpTherapySnapshot.html#a24930998704f2160148dfe896d6e2c30", null ],
     [ "phoneProfileChanges", "structPumpTherapySnapshot.html#a24ff5be15825e51651eb9e886ccc613b", null ],

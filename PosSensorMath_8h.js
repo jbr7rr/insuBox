@@ -2,6 +2,7 @@ var PosSensorMath_8h =
 [
     [ "MagAxisPair", "structMagAxisPair.html", "structMagAxisPair" ],
     [ "PosSensorReading", "structPosSensorReading.html", "structPosSensorReading" ],
+    [ "PosSensorMath::PositionEstimate", "structPosSensorMath_1_1PositionEstimate.html", "structPosSensorMath_1_1PositionEstimate" ],
     [ "PosSensorMath::CalibrationSelfTestResult", "structPosSensorMath_1_1CalibrationSelfTestResult.html", "structPosSensorMath_1_1CalibrationSelfTestResult" ],
     [ "PosSensorMath::CalibrationFailReason", "namespacePosSensorMath.html#afb910d62bbc23851fd4549ef989539ad", [
       [ "PosSensorMath::CalibrationFailReason::NONE", "namespacePosSensorMath.html#afb910d62bbc23851fd4549ef989539adab50339a10e1de285ac99d4c3990b8693", null ],
@@ -14,6 +15,8 @@ var PosSensorMath_8h =
       [ "PosSensorMath::CalibrationFailReason::NON_MONOTONIC_STROKE", "namespacePosSensorMath.html#afb910d62bbc23851fd4549ef989539ada0b5908f1e3057c20de61abbe0ffcc111", null ],
       [ "PosSensorMath::CalibrationFailReason::EXCESSIVE_STEP_JITTER", "namespacePosSensorMath.html#afb910d62bbc23851fd4549ef989539ada910dc88bcf2f03c1ff4a77ebdd3d316d", null ]
     ] ],
+    [ "PosSensorMath::estimatePosition", "namespacePosSensorMath.html#a21f90a5bdb828414dcf968a47789726f", null ],
+    [ "PosSensorMath::hasMagneticMagnitudeAnomaly", "namespacePosSensorMath.html#ad10f736487a24b79ccabd0cd7c29b829", null ],
     [ "PosSensorMath::interpolateLUTPosition", "namespacePosSensorMath.html#a84c2f4060c1239317d4d171ab868c02b", null ],
     [ "PosSensorMath::isValidReading", "namespacePosSensorMath.html#adbbd956afce1e97ace35e3beaee2cbfc", null ],
     [ "PosSensorMath::packedLutByteSize", "namespacePosSensorMath.html#ad25dec48c7b294932cc34f720553a7cd", null ],
@@ -30,6 +33,9 @@ var PosSensorMath_8h =
     [ "PosSensorMath::MAX_CALIBRATION_AXIS_GAUSS", "namespacePosSensorMath.html#a5153148aff7fbbad14a8a091071cc498", null ],
     [ "PosSensorMath::MAX_CALIBRATION_P95_JITTER_PCT", "namespacePosSensorMath.html#abbd50ecb670210e3d7cbcde5d73f9ccf", null ],
     [ "PosSensorMath::MAX_CALIBRATION_SELF_INTERP_ERR_U", "namespacePosSensorMath.html#ae57a9a8afacbed4a9898b46768844957", null ],
+    [ "PosSensorMath::MAX_NORMAL_AXIS_GAUSS", "namespacePosSensorMath.html#afd9754b0145b0b979ee433fe24d445b6", null ],
+    [ "PosSensorMath::MAX_NORMAL_FEATURE_RESIDUAL", "namespacePosSensorMath.html#a55196b3ce9c94e51c368ff7d16d65b77", null ],
+    [ "PosSensorMath::MAX_NORMAL_MAGNITUDE_GAUSS", "namespacePosSensorMath.html#a4ee349fafbbc97edfb57bb7c2305a40a", null ],
     [ "PosSensorMath::MICRO_GAUSS_PER_GAUSS", "namespacePosSensorMath.html#ad021d22fc8749049bbc68591e61fbdf1", null ],
     [ "PosSensorMath::MIN_CALIBRATION_PEAK_GAUSS", "namespacePosSensorMath.html#abfb3afac21a52c08a30dc58075cc0907", null ],
     [ "PosSensorMath::MIN_CALIBRATION_SPAN_GAUSS", "namespacePosSensorMath.html#a05a2f74fa02e45f0ddb40627b74e0319", null ],

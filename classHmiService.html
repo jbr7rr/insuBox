@@ -226,6 +226,8 @@ Protected Member Functions</h2></td></tr>
 <tr class="memdesc:a7394753fb63398c7a0ee274d4a109771"><td class="mdescLeft">&#160;</td><td class="mdescRight">Request clearing a persisted occlusion fault lockout after set inspection.  <br /></td></tr>
 <tr class="memitem:a726fbe0c1dc4182ec4f25f6e5e637cfa" id="r_a726fbe0c1dc4182ec4f25f6e5e637cfa"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a726fbe0c1dc4182ec4f25f6e5e637cfa">clearHardwareFaultRequest</a> () override</td></tr>
 <tr class="memdesc:a726fbe0c1dc4182ec4f25f6e5e637cfa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Request clearing a persisted hardware/motor fault lockout after inspection.  <br /></td></tr>
+<tr class="memitem:ad0ac5daa3db730f750dbdd14255af902" id="r_ad0ac5daa3db730f750dbdd14255af902"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad0ac5daa3db730f750dbdd14255af902">clearMagneticFaultRequest</a> () override</td></tr>
+<tr class="memdesc:ad0ac5daa3db730f750dbdd14255af902"><td class="mdescLeft">&#160;</td><td class="mdescRight">Request clearing a persisted magnetic fault lockout after moving away from magnetic interference.  <br /></td></tr>
 <tr class="memitem:a93129caec80ca8448ccae37d65c7c8c2" id="r_a93129caec80ca8448ccae37d65c7c8c2"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a93129caec80ca8448ccae37d65c7c8c2">acknowledgeAlarm</a> (<a class="el" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a> type) override</td></tr>
 <tr class="memdesc:a93129caec80ca8448ccae37d65c7c8c2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Acknowledge or silence an active pump annunciation on the HMI and snooze Class C buzzer.  <br /></td></tr>
 <tr class="memitem:a708dc69bb8e80cf5daa8fdf64e8f30e5" id="r_a708dc69bb8e80cf5daa8fdf64e8f30e5"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a708dc69bb8e80cf5daa8fdf64e8f30e5">playChime</a> (<a class="el" href="PumpServiceMessages_8h.html#ae31b3446d67c1a514fa79b83824e2aad">AudioTone</a> tone) override</td></tr>
@@ -586,6 +588,35 @@ Here is the caller graph for this function:</div>
 <p>Request clearing a persisted hardware/motor fault lockout after inspection. </p>
 
 <p>Implements <a class="el" href="classIHmiCallback.html#a1c1814f08fe5b85e68b0372f82585947">IHmiCallback</a>.</p>
+
+</div>
+</div>
+<a id="ad0ac5daa3db730f750dbdd14255af902" name="ad0ac5daa3db730f750dbdd14255af902"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad0ac5daa3db730f750dbdd14255af902">&#9670;&#160;</a></span>clearMagneticFaultRequest()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void HmiService::clearMagneticFaultRequest </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Request clearing a persisted magnetic fault lockout after moving away from magnetic interference. </p>
+
+<p>Implements <a class="el" href="classIHmiCallback.html#a1c3e68c74c2daffc886049ae51dece39">IHmiCallback</a>.</p>
 
 </div>
 </div>

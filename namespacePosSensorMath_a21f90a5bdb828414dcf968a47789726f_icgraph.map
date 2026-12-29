@@ -1,0 +1,33 @@
+<map id="PosSensorMath::estimatePosition" name="PosSensorMath::estimatePosition">
+<area shape="rect" id="Node000001" title="Estimate plunger position and detect stray magnetic fields from an N&#45;sensor LUT." alt="" coords="477,300,716,328"/>
+<area shape="rect" id="Node000002" href="$classPosSensor.html#afd09ef3e283db0f94fd958ad4324649f" title="Read all sensors, interpolate plunger position, and evaluate stray magnetic field checks." alt="" coords="223,80,429,108"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="563,291,344,111,346,106,568,289"/>
+<area shape="rect" id="Node000004" href="$namespacePosSensorMath.html#a84c2f4060c1239317d4d171ab868c02b" title="Estimate plunger position from an N&#45;sensor LUT using nearest&#45;point lookup and clamped segment project..." alt="" coords="226,205,426,250"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="534,296,398,253,398,247,539,294"/>
+<area shape="rect" id="Node000013" href="$tst__PosSensorMath_8cpp.html#ad99ba6f57eb3d53a31bcdf114061a4f9" title=" " alt="" coords="299,273,352,301"/>
+<area shape="poly" id="edge12_Node000001_Node000013" title=" " alt="" coords="459,301,353,292,353,287,464,300"/>
+<area shape="rect" id="Node000014" href="$tst__PosSensorMath_8cpp.html#ab3867c1892db45ceae3063e7be554fb9" title=" " alt="" coords="299,325,352,353"/>
+<area shape="poly" id="edge13_Node000001_Node000014" title=" " alt="" coords="459,327,353,339,352,334,464,326"/>
+<area shape="rect" id="Node000015" href="$tst__PosSensorMath_8cpp.html#a80a77168fc0f895274e06fa4c3bda469" title=" " alt="" coords="299,377,352,405"/>
+<area shape="poly" id="edge14_Node000001_Node000015" title=" " alt="" coords="538,332,430,367,353,387,352,382,428,362,533,333"/>
+<area shape="rect" id="Node000016" href="$tst__PosSensorMath_8cpp.html#a0043f5037da58f416bfe7a9cd6a60041" title=" " alt="" coords="299,429,352,457"/>
+<area shape="poly" id="edge15_Node000001_Node000016" title=" " alt="" coords="567,336,505,380,430,419,390,433,353,441,353,436,389,427,428,414,502,375,562,338"/>
+<area shape="rect" id="Node000003" href="$classPosSensor.html#a4256a6198bf7a2fbb207578fb007f4dd" title="Read all sensors and interpolate the current plunger position in Units from the LUT." alt="" coords="5,5,175,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="262,76,174,48,137,36,135,31,175,43,267,73"/>
+<area shape="rect" id="Node000005" href="$tst__PosSensorMath_8cpp.html#a4d7c6380c2283442524e1d15d877c45a" title=" " alt="" coords="63,57,117,85"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="291,194,239,146,207,122,173,100,145,88,118,79,116,74,146,83,176,95,210,117,242,142,296,193"/>
+<area shape="rect" id="Node000006" href="$tst__PosSensorMath_8cpp.html#a9a0a4e7bee69bf72c0a3694d7a717a43" title=" " alt="" coords="63,109,117,137"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="269,198,174,152,118,133,117,128,176,147,274,196"/>
+<area shape="rect" id="Node000007" href="$tst__PosSensorMath_8cpp.html#a825e9871c8b91c64955102577fdabf80" title=" " alt="" coords="63,161,117,189"/>
+<area shape="poly" id="edge6_Node000004_Node000007" title=" " alt="" coords="208,203,118,183,116,178,212,200"/>
+<area shape="rect" id="Node000008" href="$tst__PosSensorMath_8cpp.html#ade7e02d6a4e505ad611779ce55ed4201" title=" " alt="" coords="63,213,117,241"/>
+<area shape="poly" id="edge7_Node000004_Node000008" title=" " alt="" coords="208,229,118,230,116,225,212,225"/>
+<area shape="rect" id="Node000009" href="$tst__PosSensorMath_8cpp.html#ab076ce5eb28ba8066f87ef977781270d" title=" " alt="" coords="63,265,117,293"/>
+<area shape="poly" id="edge8_Node000004_Node000009" title=" " alt="" coords="209,255,118,276,116,271,212,251"/>
+<area shape="rect" id="Node000010" href="$tst__PosSensorMath_8cpp.html#ace85315345238eea790ddcfb3189c526" title=" " alt="" coords="63,317,117,345"/>
+<area shape="poly" id="edge9_Node000004_Node000010" title=" " alt="" coords="231,258,224,264,210,275,201,285,191,296,176,307,147,320,119,328,116,323,145,315,173,302,187,292,197,281,206,271,221,260,235,255"/>
+<area shape="rect" id="Node000011" href="$tst__PosSensorMath_8cpp.html#aa5c788af16a2a37053ab8adb13ce7f5d" title=" " alt="" coords="63,369,117,397"/>
+<area shape="poly" id="edge10_Node000004_Node000011" title=" " alt="" coords="225,260,225,264,208,287,201,310,195,334,176,359,148,375,118,383,116,378,146,370,173,354,190,332,196,309,203,284,221,260,229,256"/>
+<area shape="rect" id="Node000012" href="$tst__PosSensorMath_8cpp.html#ab5425746732943c08b6239ee98f0cc25" title=" " alt="" coords="63,421,117,449"/>
+<area shape="poly" id="edge11_Node000004_Node000012" title=" " alt="" coords="228,257,225,264,211,281,204,299,201,336,199,373,191,392,176,410,148,428,118,436,116,430,146,423,173,407,186,389,193,371,196,335,199,298,206,279,221,260,224,261"/>
+</map>

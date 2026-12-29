@@ -309,6 +309,7 @@ Enumerations</h2></td></tr>
 &#160;&#160;<a class="el" href="#a18e3cec30ba3ee0e3ad03eac31dc817ba3e864cb7b5fa04528214a57f9f11fec4">REQUEST_TOO_OLD</a>
 , <a class="el" href="#a18e3cec30ba3ee0e3ad03eac31dc817ba6953f3d6ec3523b3b367deb13ce39106">BELOW_MIN_BOLUS</a>
 , <a class="el" href="#a18e3cec30ba3ee0e3ad03eac31dc817baee6456043988eb724be41c6045980ad2">NO_ACTIVE_ANNUNCIATION</a>
+, <a class="el" href="#a18e3cec30ba3ee0e3ad03eac31dc817ba8285495ec68e973783b7abe2c6cccd0a">MAGNETIC_INTERFERENCE</a>
 <br />
  }</td></tr>
 <tr class="memitem:a6402c0d856ebaab5fec54929376053aa" id="r_a6402c0d856ebaab5fec54929376053aa"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6402c0d856ebaab5fec54929376053aa">PumpActiveMode</a> : uint8_t { <br />
@@ -340,7 +341,9 @@ Variables</h2></td></tr>
 <tr class="memdesc:a8dc556db7d4824d56b3bf8a24a310bd7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Persisted hardware/motor lockout (cleared by <a class="el" href="structClearHardwareFault.html">ClearHardwareFault</a>).  <br /></td></tr>
 <tr class="memitem:a5b071342a30fddf7425403aed18c3cca" id="r_a5b071342a30fddf7425403aed18c3cca"><td class="memItemLeft" align="right" valign="top">constexpr uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceFaultLockoutFlags.html#a5b071342a30fddf7425403aed18c3cca">FaultLockoutFlags::RESERVOIR_EMPTY</a></td></tr>
 <tr class="memdesc:a5b071342a30fddf7425403aed18c3cca"><td class="mdescLeft">&#160;</td><td class="mdescRight">Persisted empty-reservoir lockout (cleared only by Retract + Prime).  <br /></td></tr>
-<tr class="memitem:a370a555b1dd3db1766556c8e8f038d5c" id="r_a370a555b1dd3db1766556c8e8f038d5c"><td class="memItemLeft" align="right" valign="top">constexpr uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceFaultLockoutFlags.html#a370a555b1dd3db1766556c8e8f038d5c">FaultLockoutFlags::PERSISTED_MASK</a> = <a class="el" href="namespaceFaultLockoutFlags.html#aed3ea658210e66fc0617d17c524f1e35">OCCLUSION</a> | <a class="el" href="namespaceFaultLockoutFlags.html#a8dc556db7d4824d56b3bf8a24a310bd7">HARDWARE</a> | <a class="el" href="namespaceFaultLockoutFlags.html#a5b071342a30fddf7425403aed18c3cca">RESERVOIR_EMPTY</a></td></tr>
+<tr class="memitem:aab8340ab9080fa58d8257f72395541e6" id="r_aab8340ab9080fa58d8257f72395541e6"><td class="memItemLeft" align="right" valign="top">constexpr uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceFaultLockoutFlags.html#aab8340ab9080fa58d8257f72395541e6">FaultLockoutFlags::MAGNETIC</a> = 1U &lt;&lt; 4</td></tr>
+<tr class="memdesc:aab8340ab9080fa58d8257f72395541e6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Persisted magnetic fault lockout (cleared by <a class="el" href="structClearMagneticFault.html">ClearMagneticFault</a>).  <br /></td></tr>
+<tr class="memitem:a370a555b1dd3db1766556c8e8f038d5c" id="r_a370a555b1dd3db1766556c8e8f038d5c"><td class="memItemLeft" align="right" valign="top">constexpr uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceFaultLockoutFlags.html#a370a555b1dd3db1766556c8e8f038d5c">FaultLockoutFlags::PERSISTED_MASK</a> = <a class="el" href="namespaceFaultLockoutFlags.html#aed3ea658210e66fc0617d17c524f1e35">OCCLUSION</a> | <a class="el" href="namespaceFaultLockoutFlags.html#a8dc556db7d4824d56b3bf8a24a310bd7">HARDWARE</a> | <a class="el" href="namespaceFaultLockoutFlags.html#a5b071342a30fddf7425403aed18c3cca">RESERVOIR_EMPTY</a> | <a class="el" href="namespaceFaultLockoutFlags.html#aab8340ab9080fa58d8257f72395541e6">MAGNETIC</a></td></tr>
 </table>
 <a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Enumeration Type Documentation</h2>
 <a id="ad2f153c5045815d65de86d78378488b4" name="ad2f153c5045815d65de86d78378488b4"></a>
@@ -479,6 +482,8 @@ Variables</h2></td></tr>
 <tr><td class="fieldname"><a id="a18e3cec30ba3ee0e3ad03eac31dc817ba6953f3d6ec3523b3b367deb13ce39106" name="a18e3cec30ba3ee0e3ad03eac31dc817ba6953f3d6ec3523b3b367deb13ce39106"></a>BELOW_MIN_BOLUS&#160;</td><td class="fielddoc"><p>Less than the pump can deliver reliably. </p>
 </td></tr>
 <tr><td class="fieldname"><a id="a18e3cec30ba3ee0e3ad03eac31dc817baee6456043988eb724be41c6045980ad2" name="a18e3cec30ba3ee0e3ad03eac31dc817baee6456043988eb724be41c6045980ad2"></a>NO_ACTIVE_ANNUNCIATION&#160;</td><td class="fielddoc"><p>Annunciation is no longer active or already changed. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a18e3cec30ba3ee0e3ad03eac31dc817ba8285495ec68e973783b7abe2c6cccd0a" name="a18e3cec30ba3ee0e3ad03eac31dc817ba8285495ec68e973783b7abe2c6cccd0a"></a>MAGNETIC_INTERFERENCE&#160;</td><td class="fielddoc"><p>Stray magnetic field detected; delivery paused fail-closed. </p>
 </td></tr>
 </table>
 

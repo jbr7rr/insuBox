@@ -7,13 +7,14 @@ var searchData=
   ['canceltempbasal_4',['CancelTempBasal',['../structCancelTempBasal.html',1,'']]],
   ['civiltime_5',['CivilTime',['../structCivilTime.html',1,'']]],
   ['clearhardwarefault_6',['ClearHardwareFault',['../structClearHardwareFault.html',1,'']]],
-  ['clearocclusionfault_7',['ClearOcclusionFault',['../structClearOcclusionFault.html',1,'']]],
-  ['clockjumpacknowledge_8',['ClockJumpAcknowledge',['../structClockJumpAcknowledge.html',1,'']]],
-  ['clocksyncresult_9',['ClockSyncResult',['../structClockSyncResult.html',1,'']]],
-  ['clocksyncsideeffects_10',['ClockSyncSideEffects',['../structPumpService_1_1ClockSyncSideEffects.html',1,'PumpService']]],
-  ['commandworkcontainer_11',['CommandWorkContainer',['../structPumpService_1_1CommandWorkContainer.html',1,'PumpService']]],
-  ['completionwork_12',['CompletionWork',['../structMotor_1_1CompletionWork.html',1,'Motor']]],
-  ['controlservice_13',['ControlService',['../classControlService.html',1,'']]],
-  ['controlservicetest_14',['ControlServiceTest',['../classControlServiceTest.html',1,'']]],
-  ['countersteptimer_15',['CounterStepTimer',['../classCounterStepTimer.html',1,'']]]
+  ['clearmagneticfault_7',['ClearMagneticFault',['../structClearMagneticFault.html',1,'']]],
+  ['clearocclusionfault_8',['ClearOcclusionFault',['../structClearOcclusionFault.html',1,'']]],
+  ['clockjumpacknowledge_9',['ClockJumpAcknowledge',['../structClockJumpAcknowledge.html',1,'']]],
+  ['clocksyncresult_10',['ClockSyncResult',['../structClockSyncResult.html',1,'']]],
+  ['clocksyncsideeffects_11',['ClockSyncSideEffects',['../structPumpService_1_1ClockSyncSideEffects.html',1,'PumpService']]],
+  ['commandworkcontainer_12',['CommandWorkContainer',['../structPumpService_1_1CommandWorkContainer.html',1,'PumpService']]],
+  ['completionwork_13',['CompletionWork',['../structMotor_1_1CompletionWork.html',1,'Motor']]],
+  ['controlservice_14',['ControlService',['../classControlService.html',1,'']]],
+  ['controlservicetest_15',['ControlServiceTest',['../classControlServiceTest.html',1,'']]],
+  ['countersteptimer_16',['CounterStepTimer',['../classCounterStepTimer.html',1,'']]]
 ];

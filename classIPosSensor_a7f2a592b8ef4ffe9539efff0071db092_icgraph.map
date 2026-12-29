@@ -1,0 +1,5 @@
+<map id="IPosSensor::estimatePosition" name="IPosSensor::estimatePosition">
+<area shape="rect" id="Node000001" title="Estimate plunger position together with stray magnetic field anomaly diagnostics." alt="" coords="225,14,435,42"/>
+<area shape="rect" id="Node000002" href="$classMockPosSensor.html#a788c17e4ce582a335dbd0ddaa665e22a" title=" " alt="" coords="5,5,177,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="206,28,177,30,177,25,212,27"/>
+</map>

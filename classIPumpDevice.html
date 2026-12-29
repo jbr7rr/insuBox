@@ -124,6 +124,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:abe970a7f3c4f227d1c2637d7c16d1106"><td class="mdescLeft">&#160;</td><td class="mdescRight">Play an audible tone on the Class C-owned pump buzzer (or virtual buzzer on <span class="tt">native_sim</span>).  <br /></td></tr>
 <tr class="memitem:af7c5ffd62dd004dac4855a2580818cf6" id="r_af7c5ffd62dd004dac4855a2580818cf6"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af7c5ffd62dd004dac4855a2580818cf6">stopAudioTone</a> ()</td></tr>
 <tr class="memdesc:af7c5ffd62dd004dac4855a2580818cf6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stop any currently playing audible tone on the pump buzzer.  <br /></td></tr>
+<tr class="memitem:aa519e2bb561d432f372691aa8d3301e1" id="r_aa519e2bb561d432f372691aa8d3301e1"><td class="memItemLeft" align="right" valign="top">virtual <a class="el" href="IPumpDevice_8h.html#ac92bfe6bc2fa2b747be52400b43ac1fa">MagneticCheckResult</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa519e2bb561d432f372691aa8d3301e1">checkMagneticField</a> ()</td></tr>
+<tr class="memdesc:aa519e2bb561d432f372691aa8d3301e1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Perform a live stray magnetic field and plunger-agreement check while idle.  <br /></td></tr>
+<tr class="memitem:ac2c97051f27cc18aeb811432b477394d" id="r_ac2c97051f27cc18aeb811432b477394d"><td class="memItemLeft" align="right" valign="top">virtual std::optional&lt; float &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac2c97051f27cc18aeb811432b477394d">readTrustedReservoirLevel</a> ()</td></tr>
+<tr class="memdesc:ac2c97051f27cc18aeb811432b477394d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read a live, anomaly-free reservoir level from the Hall position sensor while idle.  <br /></td></tr>
 </table>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a5d151401ce60fefe112e4de750300d4d" name="a5d151401ce60fefe112e4de750300d4d"></a>
@@ -154,6 +158,44 @@ Public Member Functions</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="aa519e2bb561d432f372691aa8d3301e1" name="aa519e2bb561d432f372691aa8d3301e1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa519e2bb561d432f372691aa8d3301e1">&#9670;&#160;</a></span>checkMagneticField()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual <a class="el" href="IPumpDevice_8h.html#ac92bfe6bc2fa2b747be52400b43ac1fa">MagneticCheckResult</a> IPumpDevice::checkMagneticField </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Perform a live stray magnetic field and plunger-agreement check while idle. </p>
+<dl class="section return"><dt>Returns</dt><dd><span class="tt"><a class="el" href="IPumpDevice_8h.html#ac92bfe6bc2fa2b747be52400b43ac1faae0aa021e21dddbd6d8cecec71e9cf564" title="No stray field detected and motor/sensor positions agree within tolerance.">MagneticCheckResult::OK</a></span> when clean (or unsupported by a virtual device), <span class="tt">ANOMALY</span> on stray field, <span class="tt">POSITION_MISMATCH</span> if the plunger position disagrees with the motor position, or <span class="tt">UNAVAILABLE</span> if a valid comparison cannot be made. </dd></dl>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classIPumpDevice_aa519e2bb561d432f372691aa8d3301e1_icgraph.png" border="0" usemap="#aclassIPumpDevice_aa519e2bb561d432f372691aa8d3301e1_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassIPumpDevice_aa519e2bb561d432f372691aa8d3301e1_icgraph" id="aclassIPumpDevice_aa519e2bb561d432f372691aa8d3301e1_icgraph">
+<area shape="rect" title="Perform a live stray magnetic field and plunger&#45;agreement check while idle." alt="" coords="240,5,453,50"/>
+<area shape="rect" href="classMockPumpDevice.html#acd045cbaad08abfb49af1ce003b693dc" title=" " alt="" coords="5,5,192,50"/>
+<area shape="poly" title=" " alt="" coords="221,28,192,30,192,25,227,27"/>
+</map>
+</div>
+
+</div>
+</div>
 <a id="aa04d76a0528b91dd4a6ab3a006563010" name="aa04d76a0528b91dd4a6ab3a006563010"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aa04d76a0528b91dd4a6ab3a006563010">&#9670;&#160;</a></span>init()</h2>
 
@@ -436,6 +478,45 @@ Here is the caller graph for this function:</div>
 <map name="aclassIPumpDevice_abe970a7f3c4f227d1c2637d7c16d1106_icgraph" id="aclassIPumpDevice_abe970a7f3c4f227d1c2637d7c16d1106_icgraph">
 <area shape="rect" title="Play an audible tone on the Class C&#45;owned pump buzzer (or virtual buzzer on native_sim)." alt="" coords="240,14,450,42"/>
 <area shape="rect" href="classMockPumpDevice.html#abca857a5c2dbe76a095ac25dc2de37fe" title=" " alt="" coords="5,5,192,50"/>
+<area shape="poly" title=" " alt="" coords="221,28,192,30,192,25,227,27"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="ac2c97051f27cc18aeb811432b477394d" name="ac2c97051f27cc18aeb811432b477394d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac2c97051f27cc18aeb811432b477394d">&#9670;&#160;</a></span>readTrustedReservoirLevel()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual std::optional&lt; float &gt; IPumpDevice::readTrustedReservoirLevel </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Read a live, anomaly-free reservoir level from the Hall position sensor while idle. </p>
+<p>Used to retry deferred reboot reconciliation once a boot-time magnetic anomaly clears.</p>
+<dl class="section return"><dt>Returns</dt><dd>Remaining reservoir volume in insulin Units, or <span class="tt">std::nullopt</span> if unavailable or anomalous. </dd></dl>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classIPumpDevice_ac2c97051f27cc18aeb811432b477394d_icgraph.png" border="0" usemap="#aclassIPumpDevice_ac2c97051f27cc18aeb811432b477394d_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassIPumpDevice_ac2c97051f27cc18aeb811432b477394d_icgraph" id="aclassIPumpDevice_ac2c97051f27cc18aeb811432b477394d_icgraph">
+<area shape="rect" title="Read a live, anomaly&#45;free reservoir level from the Hall position sensor while idle." alt="" coords="240,5,431,50"/>
+<area shape="rect" href="classMockPumpDevice.html#ab8acac04b598385189e8a54debb79355" title=" " alt="" coords="5,5,192,50"/>
 <area shape="poly" title=" " alt="" coords="221,28,192,30,192,25,227,27"/>
 </map>
 </div>

@@ -11,6 +11,7 @@ var classHmiService =
     [ "btPairingModeRequest", "classHmiService.html#a48832a7bbb7c0040f4f0bef1e8871534", null ],
     [ "cancelTempBasalRequest", "classHmiService.html#a051ca9422e5833fc827f10006822fe80", null ],
     [ "clearHardwareFaultRequest", "classHmiService.html#a726fbe0c1dc4182ec4f25f6e5e637cfa", null ],
+    [ "clearMagneticFaultRequest", "classHmiService.html#ad0ac5daa3db730f750dbdd14255af902", null ],
     [ "clearOcclusionFaultRequest", "classHmiService.html#a7394753fb63398c7a0ee274d4a109771", null ],
     [ "clockJumpAcknowledgeRequest", "classHmiService.html#a0bafa6ed249f0c97d27f85875ea68fa1", null ],
     [ "enterUpdateModeRequest", "classHmiService.html#a7e9126d8b10e7fd8161b32b87ba24436", null ],

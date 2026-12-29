@@ -1,5 +1,9 @@
 <map id="IPosSensor::getPosition" name="IPosSensor::getPosition">
-<area shape="rect" id="Node000001" title="Estimate the current plunger position in insulin Units from live sensor readings." alt="" coords="225,14,398,42"/>
-<area shape="rect" id="Node000002" href="$classMockPosSensor.html#ad2e5ec56f1db26fc0be120e833af0d81" title=" " alt="" coords="5,5,177,50"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="207,28,177,30,177,25,212,27"/>
+<area shape="rect" id="Node000001" title="Estimate the current plunger position in insulin Units from live sensor readings." alt="" coords="483,44,656,72"/>
+<area shape="rect" id="Node000002" href="$classIPosSensor.html#a7f2a592b8ef4ffe9539efff0071db092" title="Estimate plunger position together with stray magnetic field anomaly diagnostics." alt="" coords="225,14,435,42"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="464,45,435,44,435,38,470,45"/>
+<area shape="rect" id="Node000004" href="$classMockPosSensor.html#ad2e5ec56f1db26fc0be120e833af0d81" title=" " alt="" coords="244,65,416,110"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="470,71,416,80,416,75,465,71"/>
+<area shape="rect" id="Node000003" href="$classMockPosSensor.html#a788c17e4ce582a335dbd0ddaa665e22a" title=" " alt="" coords="5,5,177,50"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="207,28,178,30,177,25,212,27"/>
 </map>

@@ -1,5 +1,7 @@
 var classMockPumpDevice =
 [
+    [ "MOCK_METHOD", "classMockPumpDevice.html#acd045cbaad08abfb49af1ce003b693dc", null ],
+    [ "MOCK_METHOD", "classMockPumpDevice.html#ab8acac04b598385189e8a54debb79355", null ],
     [ "MOCK_METHOD", "classMockPumpDevice.html#afa54b1194761bcaec8692572519089f8", null ],
     [ "MOCK_METHOD", "classMockPumpDevice.html#a6af5bbb75e1a7188e34fa60fd752dbe5", null ],
     [ "MOCK_METHOD", "classMockPumpDevice.html#ad2888cd9731ab93ffed6fdcd33f4893e", null ],

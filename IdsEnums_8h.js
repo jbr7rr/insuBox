@@ -28,7 +28,9 @@ var IdsEnums_8h =
       [ "TBR_CANCELED", "IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6a787d2d2a043349dfb0c3cf6047505a01", null ],
       [ "MAX_DELIVERY", "IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6a7ca5090bbe78a0f86a0b14c64639a971", null ],
       [ "DATE_TIME_ISSUE", "IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6a41ad417ee07a933554195c3fabadf6e7", null ],
-      [ "TEMPERATURE", "IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6ab976538812ef6e3e5881e245d5fc3c76", null ]
+      [ "TEMPERATURE", "IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6ab976538812ef6e3e5881e245d5fc3c76", null ],
+      [ "MAGNETIC_INTERFERENCE", "IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6a8285495ec68e973783b7abe2c6cccd0a", null ],
+      [ "MAGNETIC_FAULT", "IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6a927759a2caea8ddd5248311862566b9c", null ]
     ] ],
     [ "BolusActivationType", "IdsEnums_8h.html#ad425c10842a7abff70958e2ad74f9e51", [
       [ "UNDETERMINED", "IdsEnums_8h.html#ad425c10842a7abff70958e2ad74f9e51ada2177f2ae8cc1092278858168601205", null ],

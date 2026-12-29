@@ -24,6 +24,7 @@ var PumpServiceMessages_8h =
     [ "AlarmSnooze", "structAlarmSnooze.html", "structAlarmSnooze" ],
     [ "ClearOcclusionFault", "structClearOcclusionFault.html", null ],
     [ "ClearHardwareFault", "structClearHardwareFault.html", null ],
+    [ "ClearMagneticFault", "structClearMagneticFault.html", null ],
     [ "PumpFaultEvent", "structPumpFaultEvent.html", "structPumpFaultEvent" ],
     [ "StorageFaultReset", "structStorageFaultReset.html", null ],
     [ "BasalProfileUpdate", "structBasalProfileUpdate.html", "structBasalProfileUpdate" ],

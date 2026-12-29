@@ -1,7 +1,9 @@
 <map id="DeliveryLedger::ensureLogComplete" name="DeliveryLedger::ensureLogComplete">
-<area shape="rect" id="Node000001" title="Make sure that the log in RAM is the same as in flash, before entries leave the pump." alt="" coords="107,24,302,68"/>
-<area shape="rect" id="Node000002" href="$tst__DeliveryLedger_8cpp.html#a0eedf70a3ed2a4917a0f77db949e87aa" title=" " alt="" coords="5,5,59,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="89,30,59,26,59,21,94,27"/>
-<area shape="rect" id="Node000003" href="$tst__DeliveryLedger_8cpp.html#a34e70652fe372affb3f4084f2013c340" title=" " alt="" coords="5,57,59,85"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="89,63,60,70,59,65,94,62"/>
+<area shape="rect" id="Node000001" title="Make sure that the log in RAM is the same as in flash, before entries leave the pump." alt="" coords="122,49,317,94"/>
+<area shape="rect" id="Node000002" href="$tst__DeliveryLedger_8cpp.html#a0eedf70a3ed2a4917a0f77db949e87aa" title=" " alt="" coords="13,5,66,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="123,46,67,29,66,24,128,42"/>
+<area shape="rect" id="Node000003" href="$tst__DeliveryLedger_8cpp.html#a34e70652fe372affb3f4084f2013c340" title=" " alt="" coords="13,57,66,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="104,73,67,74,66,69,108,70"/>
+<area shape="rect" id="Node000004" href="$tst__PumpService_8cpp.html#a20d33d87904088107998554d8bfba365" title=" " alt="" coords="5,109,74,137"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="123,99,75,116,74,111,128,97"/>
 </map>

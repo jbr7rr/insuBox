@@ -191,7 +191,51 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Partial hardware status reported by an <span class="tt"><a class="el" href="classIPumpDevice.html">IPumpDevice</a></span> to <span class="tt"><a class="el" href="classPumpService.html" title="Class C pump service coordinating safety gating, basal scheduling, persistence, and actuation.">PumpService</a></span>.  <a href="structPumpStatus.html#details">More...</a><br /></td></tr>
 <tr class="memitem:IPumpDeviceCallback" id="r_IPumpDeviceCallback"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classIPumpDeviceCallback.html">IPumpDeviceCallback</a></td></tr>
 <tr class="memitem:IPumpDevice" id="r_IPumpDevice"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classIPumpDevice.html">IPumpDevice</a></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
+Enumerations</h2></td></tr>
+<tr class="memitem:ac92bfe6bc2fa2b747be52400b43ac1fa" id="r_ac92bfe6bc2fa2b747be52400b43ac1fa"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac92bfe6bc2fa2b747be52400b43ac1fa">MagneticCheckResult</a> : uint8_t { <a class="el" href="#ac92bfe6bc2fa2b747be52400b43ac1faae0aa021e21dddbd6d8cecec71e9cf564">OK</a> = 0U
+, <a class="el" href="#ac92bfe6bc2fa2b747be52400b43ac1faaa4b8d7b1645becc0cc3eda3ae0443c37">ANOMALY</a>
+, <a class="el" href="#ac92bfe6bc2fa2b747be52400b43ac1faa22672a522ae9aa179e9964f1e98c9050">POSITION_MISMATCH</a>
+, <a class="el" href="#ac92bfe6bc2fa2b747be52400b43ac1faa084f4ca2c0fe703e46514a144b4d6ead">UNAVAILABLE</a>
+ }</td></tr>
+<tr class="memdesc:ac92bfe6bc2fa2b747be52400b43ac1fa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Result of a live Hall-sensor stray magnetic field and plunger-agreement check.  <a href="#ac92bfe6bc2fa2b747be52400b43ac1fa">More...</a><br /></td></tr>
 </table>
+<a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Enumeration Type Documentation</h2>
+<a id="ac92bfe6bc2fa2b747be52400b43ac1fa" name="ac92bfe6bc2fa2b747be52400b43ac1fa"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac92bfe6bc2fa2b747be52400b43ac1fa">&#9670;&#160;</a></span>MagneticCheckResult</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="#ac92bfe6bc2fa2b747be52400b43ac1fa">MagneticCheckResult</a> : uint8_t</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel strong">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Result of a live Hall-sensor stray magnetic field and plunger-agreement check. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ac92bfe6bc2fa2b747be52400b43ac1faae0aa021e21dddbd6d8cecec71e9cf564" name="ac92bfe6bc2fa2b747be52400b43ac1faae0aa021e21dddbd6d8cecec71e9cf564"></a>OK&#160;</td><td class="fielddoc"><p>No stray field detected and motor/sensor positions agree within tolerance. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ac92bfe6bc2fa2b747be52400b43ac1faaa4b8d7b1645becc0cc3eda3ae0443c37" name="ac92bfe6bc2fa2b747be52400b43ac1faaa4b8d7b1645becc0cc3eda3ae0443c37"></a>ANOMALY&#160;</td><td class="fielddoc"><p>Stray magnetic field or sensor saturation detected. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ac92bfe6bc2fa2b747be52400b43ac1faa22672a522ae9aa179e9964f1e98c9050" name="ac92bfe6bc2fa2b747be52400b43ac1faa22672a522ae9aa179e9964f1e98c9050"></a>POSITION_MISMATCH&#160;</td><td class="fielddoc"><p>No stray field, but motor and sensor positions disagree beyond tolerance. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="ac92bfe6bc2fa2b747be52400b43ac1faa084f4ca2c0fe703e46514a144b4d6ead" name="ac92bfe6bc2fa2b747be52400b43ac1faa084f4ca2c0fe703e46514a144b4d6ead"></a>UNAVAILABLE&#160;</td><td class="fielddoc"><p>Device is busy, uncalibrated, or motor position is unknown; no valid comparison. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
 </div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">
