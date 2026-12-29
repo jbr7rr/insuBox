@@ -130,8 +130,6 @@ Public Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
-<tr class="memitem:a0666882daf9f0982d719e65aa2e3223d" id="r_a0666882daf9f0982d719e65aa2e3223d"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="AlarmAudioManager_8h.html#a8d48bf75c133cecd1e251df696c57c92">AlarmAudioTier</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0666882daf9f0982d719e65aa2e3223d">classify</a> (<a class="el" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a> type)</td></tr>
-<tr class="memdesc:a0666882daf9f0982d719e65aa2e3223d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Classify a pump annunciation into its Class C audible alarm tier.  <br /></td></tr>
 <tr class="memitem:ac30e9cfe1a10ddbda26d9584632fdcf6" id="r_ac30e9cfe1a10ddbda26d9584632fdcf6"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac30e9cfe1a10ddbda26d9584632fdcf6">isHmiChimeTone</a> (<a class="el" href="PumpServiceMessages_8h.html#ae31b3446d67c1a514fa79b83824e2aad">AudioTone</a> tone)</td></tr>
 <tr class="memdesc:ac30e9cfe1a10ddbda26d9584632fdcf6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether a tone is a non-critical HMI chime permitted from <span class="tt"><a class="el" href="structHmiAudioRequest.html">HmiAudioRequest</a></span>.  <br /></td></tr>
 </table><table class="memberdecls">
@@ -193,66 +191,6 @@ Here is the caller graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="89,73,60,74,59,69,93,70"/>
 <area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a136a96edf416b2fba7e257a5063d3c34" title=" " alt="" coords="5,109,59,137"/>
 <area shape="poly" title=" " alt="" coords="102,100,60,117,58,112,107,98"/>
-</map>
-</div>
-
-</div>
-</div>
-<a id="a0666882daf9f0982d719e65aa2e3223d" name="a0666882daf9f0982d719e65aa2e3223d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0666882daf9f0982d719e65aa2e3223d">&#9670;&#160;</a></span>classify()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="AlarmAudioManager_8h.html#a8d48bf75c133cecd1e251df696c57c92">AlarmAudioTier</a> AlarmAudioManager::classify </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a></td>          <td class="paramname"><span class="paramname"><em>type</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Classify a pump annunciation into its Class C audible alarm tier. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">type</td><td>Pump annunciation type. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>Audible tier (<span class="tt">CRITICAL</span>, <span class="tt">WARNING</span>, or <span class="tt">NONE</span>). </dd></dl>
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><img src="classAlarmAudioManager_a0666882daf9f0982d719e65aa2e3223d_icgraph.png" border="0" usemap="#aclassAlarmAudioManager_a0666882daf9f0982d719e65aa2e3223d_icgraph" loading="lazy" alt=""/></div>
-<map name="aclassAlarmAudioManager_a0666882daf9f0982d719e65aa2e3223d_icgraph" id="aclassAlarmAudioManager_a0666882daf9f0982d719e65aa2e3223d_icgraph">
-<area shape="rect" title="Classify a pump annunciation into its Class C audible alarm tier." alt="" coords="317,184,479,228"/>
-<area shape="rect" href="classAlarmAudioManager.html#a32b20adbb1e8d69fc5e9077af21a994c" title="Record a raised alarm and return any immediate buzzer action." alt="" coords="107,153,269,198"/>
-<area shape="poly" title=" " alt="" coords="299,192,270,190,269,184,304,191"/>
-<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a6bb61ceb35a0bcffb8d892e23f76a639" title=" " alt="" coords="161,221,214,249"/>
-<area shape="poly" title=" " alt="" coords="299,220,216,234,214,229,304,218"/>
-<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#ac75b8fdb0915c5b9863a38d70869a083" title=" " alt="" coords="5,5,59,33"/>
-<area shape="poly" title=" " alt="" coords="151,143,47,36,48,31,156,141"/>
-<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a1c7c9a9464fac0998845f82193e2190e" title=" " alt="" coords="5,57,59,85"/>
-<area shape="poly" title=" " alt="" coords="138,145,55,88,55,83,143,142"/>
-<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a3e5d3b433bab2abab65248517050dbb7" title=" " alt="" coords="5,109,59,137"/>
-<area shape="poly" title=" " alt="" coords="102,149,60,135,58,129,107,146"/>
-<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#ac19a9d6c8d413d9116edd06ec3e71377" title=" " alt="" coords="5,161,59,189"/>
-<area shape="poly" title=" " alt="" coords="89,177,60,178,58,173,93,173"/>
-<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a2ec5d0b04ef29b09b68309a5d0505765" title=" " alt="" coords="5,213,59,241"/>
-<area shape="poly" title=" " alt="" coords="103,205,61,221,58,216,106,201"/>
-<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#aa623a1e057388933d8d3fc89e503d39c" title=" " alt="" coords="5,265,59,293"/>
-<area shape="poly" title=" " alt="" coords="112,207,108,212,49,267,45,263,105,208,116,203"/>
-<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#a136a96edf416b2fba7e257a5063d3c34" title=" " alt="" coords="5,317,59,345"/>
-<area shape="poly" title=" " alt="" coords="109,209,109,212,91,234,83,256,75,279,61,306,50,319,46,315,56,303,70,277,77,254,86,232,105,208,112,205"/>
 </map>
 </div>
 

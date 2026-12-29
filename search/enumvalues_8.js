@@ -2,7 +2,7 @@ var searchData=
 [
   ['idle_0',['IDLE',['../classHistoryExport.html#a11facfe711ba4db6f88feeaa05642793aa5daf7f2ebbba4975d61dab1c40188c7',1,'HistoryExport::IDLE'],['../SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aaaa5daf7f2ebbba4975d61dab1c40188c7',1,'IDLE:&#160;SafetyTypes.h']]],
   ['idle_1',['Idle',['../classMotor.html#a21eb0295fa95c878c096d3ce65664acdae599161956d626eda4cb0a5ffb85271c',1,'Motor']]],
-  ['info_2',['INFO',['../AlarmPolicy_8h.html#a24a5a8f2c4cbaece9d3adc38f8e09153a551b723eafd6a31d444fcb2f5920fbd3',1,'AlarmPolicy.h']]],
+  ['info_2',['INFO',['../AnnunciationPolicy_8h.html#a753494bdc79360b2f18c683cc9223875a551b723eafd6a31d444fcb2f5920fbd3',1,'AnnunciationPolicy.h']]],
   ['infusion_5fset_5fdetached_3',['INFUSION_SET_DETACHED',['../IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6a808343fbda8da0786aff472b88ff6411',1,'IdsEnums.h']]],
   ['infusion_5fset_5fincomplete_4',['INFUSION_SET_INCOMPLETE',['../IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6ad645791a2b4dbadbf330055e55d272e4',1,'IdsEnums.h']]],
   ['insufficient_5freservoir_5',['INSUFFICIENT_RESERVOIR',['../SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba2cb53217bd30824159ae812becc6b535',1,'SafetyTypes.h']]],

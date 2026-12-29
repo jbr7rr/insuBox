@@ -164,6 +164,7 @@ var hierarchy =
     [ "MockZephyrGpioPwm", "classMockZephyrGpioPwm.html", null ],
     [ "Motor", "classMotor.html", null ],
     [ "utils::mutex", "classutils_1_1mutex.html", null ],
+    [ "ShellService::ObservedPumpStatus", "structShellService_1_1ObservedPumpStatus.html", null ],
     [ "IdsCommandHandler::Outcome", "structIdsCommandHandler_1_1Outcome.html", null ],
     [ "PairingDelegate", null, [
       [ "phone._Prompt", "classphone_1_1__Prompt.html", null ]

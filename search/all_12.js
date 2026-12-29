@@ -61,7 +61,7 @@ var searchData=
   ['in_20clinical_20ci_58',['Bench Auto-DFU Build (Debug Only — Blocked in Clinical CI)',['../md_doc_2usb__dfu.html#bench-auto-dfu-build-debug-only--blocked-in-clinical-ci',1,'']]],
   ['indev_59',['indev',['../classhmi__test_1_1VfbEncoderHarness.html#ac7cd2ac298e91894a7b3c548a4ca8ebf',1,'hmi_test::VfbEncoderHarness']]],
   ['inflightdelivery_60',['InFlightDelivery',['../structInFlightDelivery.html',1,'']]],
-  ['info_61',['INFO',['../AlarmPolicy_8h.html#a24a5a8f2c4cbaece9d3adc38f8e09153a551b723eafd6a31d444fcb2f5920fbd3',1,'AlarmPolicy.h']]],
+  ['info_61',['INFO',['../AnnunciationPolicy_8h.html#a753494bdc79360b2f18c683cc9223875a551b723eafd6a31d444fcb2f5920fbd3',1,'AnnunciationPolicy.h']]],
   ['information_20service_20dis_62',['3. Device Information Service (DIS)',['../md_doc_2ble__interface__spec.html#autotoc_md3-device-information-service-dis',1,'']]],
   ['infusion_5fset_5fdetached_63',['INFUSION_SET_DETACHED',['../IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6a808343fbda8da0786aff472b88ff6411',1,'IdsEnums.h']]],
   ['infusion_5fset_5fincomplete_64',['INFUSION_SET_INCOMPLETE',['../IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6ad645791a2b4dbadbf330055e55d272e4',1,'IdsEnums.h']]],

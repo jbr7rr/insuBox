@@ -246,10 +246,20 @@ Namespaces</h2></td></tr>
 <tr class="memitem:annunciation_5Fpolicy" id="r_annunciation_5Fpolicy"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceannunciation__policy.html">annunciation_policy</a></td></tr>
 <tr class="memdesc:namespaceannunciation__policy"><td class="mdescLeft">&#160;</td><td class="mdescRight">Rules for annunciations shared by the pump screen and the Bluetooth interface. <br /></td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
+Enumerations</h2></td></tr>
+<tr class="memitem:a753494bdc79360b2f18c683cc9223875" id="r_a753494bdc79360b2f18c683cc9223875"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a753494bdc79360b2f18c683cc9223875">AnnunciationSeverity</a> : uint8_t { <a class="el" href="#a753494bdc79360b2f18c683cc9223875a551b723eafd6a31d444fcb2f5920fbd3">INFO</a> = 0U
+, <a class="el" href="#a753494bdc79360b2f18c683cc9223875a059e9861e0400dfbe05c98a841f3f96b">WARNING</a>
+, <a class="el" href="#a753494bdc79360b2f18c683cc9223875a99cd1c61610c76a57cb8d10d6df6b870">CRITICAL</a>
+ }</td></tr>
+<tr class="memdesc:a753494bdc79360b2f18c683cc9223875"><td class="mdescLeft">&#160;</td><td class="mdescRight">Severity tier for pump annunciations shared by Class C audio and HMI display.  <a href="#a753494bdc79360b2f18c683cc9223875">More...</a><br /></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:afc0c3cd4434341090572bdf125471845" id="r_afc0c3cd4434341090572bdf125471845"><td class="memItemLeft" align="right" valign="top">constexpr uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceannunciation__policy.html#afc0c3cd4434341090572bdf125471845">annunciation_policy::priority</a> (<a class="el" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a> type)</td></tr>
 <tr class="memdesc:afc0c3cd4434341090572bdf125471845"><td class="mdescLeft">&#160;</td><td class="mdescRight">Rank an annunciation by how serious it is.  <br /></td></tr>
+<tr class="memitem:a517756a10dc82662e278f693b8dbd42a" id="r_a517756a10dc82662e278f693b8dbd42a"><td class="memItemLeft" align="right" valign="top">constexpr <a class="el" href="#a753494bdc79360b2f18c683cc9223875">AnnunciationSeverity</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceannunciation__policy.html#a517756a10dc82662e278f693b8dbd42a">annunciation_policy::severity</a> (<a class="el" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a> type)</td></tr>
+<tr class="memdesc:a517756a10dc82662e278f693b8dbd42a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Classify an annunciation into its severity tier.  <br /></td></tr>
 <tr class="memitem:abe55a0cc1466d4b71836844563a2bb10" id="r_abe55a0cc1466d4b71836844563a2bb10"><td class="memItemLeft" align="right" valign="top">constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceannunciation__policy.html#abe55a0cc1466d4b71836844563a2bb10">annunciation_policy::clearsOnAcknowledge</a> (<a class="el" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a> type)</td></tr>
 <tr class="memdesc:abe55a0cc1466d4b71836844563a2bb10"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether an annunciation is a one-shot notice that is gone once it is acknowledged.  <br /></td></tr>
 </table><table class="memberdecls">
@@ -258,6 +268,36 @@ Variables</h2></td></tr>
 <tr class="memitem:a41b656cdc3e09dd97a0688c744a83eeb" id="r_a41b656cdc3e09dd97a0688c744a83eeb"><td class="memItemLeft" align="right" valign="top">constexpr int64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceannunciation__policy.html#a41b656cdc3e09dd97a0688c744a83eeb">annunciation_policy::SNOOZE_SEC</a> = 120</td></tr>
 <tr class="memdesc:a41b656cdc3e09dd97a0688c744a83eeb"><td class="mdescLeft">&#160;</td><td class="mdescRight">An alarm is never silent for longer than this while its cause is still there.  <br /></td></tr>
 </table>
+<a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Enumeration Type Documentation</h2>
+<a id="a753494bdc79360b2f18c683cc9223875" name="a753494bdc79360b2f18c683cc9223875"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a753494bdc79360b2f18c683cc9223875">&#9670;&#160;</a></span>AnnunciationSeverity</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="#a753494bdc79360b2f18c683cc9223875">AnnunciationSeverity</a> : uint8_t</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel strong">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Severity tier for pump annunciations shared by Class C audio and HMI display. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a753494bdc79360b2f18c683cc9223875a551b723eafd6a31d444fcb2f5920fbd3" name="a753494bdc79360b2f18c683cc9223875a551b723eafd6a31d444fcb2f5920fbd3"></a>INFO&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a753494bdc79360b2f18c683cc9223875a059e9861e0400dfbe05c98a841f3f96b" name="a753494bdc79360b2f18c683cc9223875a059e9861e0400dfbe05c98a841f3f96b"></a>WARNING&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a753494bdc79360b2f18c683cc9223875a99cd1c61610c76a57cb8d10d6df6b870" name="a753494bdc79360b2f18c683cc9223875a99cd1c61610c76a57cb8d10d6df6b870"></a>CRITICAL&#160;</td><td class="fielddoc"></td></tr>
+</table>
+
+</div>
+</div>
 </div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">

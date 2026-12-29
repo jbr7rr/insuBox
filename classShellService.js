@@ -1,5 +1,6 @@
 var classShellService =
 [
+    [ "ObservedPumpStatus", "structShellService_1_1ObservedPumpStatus.html", "structShellService_1_1ObservedPumpStatus" ],
     [ "ShellService", "classShellService.html#aaf2779b07c41fae5f4fae047863e124a", null ],
     [ "~ShellService", "classShellService.html#a12298e8248c6fa6ac2b72d46cc8f5452", null ],
     [ "clearPendingPairing", "classShellService.html#a393600b724afb21e48b9357975915785", null ],
@@ -20,14 +21,14 @@ var classShellService =
     [ "onBtBluetoothStateChanged", "classShellService.html#a0423f018ffe29ac50d282b57c064d979", null ],
     [ "onBtPairingStateChanged", "classShellService.html#af40e5167c539c34026677bf151c83dbe", null ],
     [ "onPassKeyConfirmRequest", "classShellService.html#ad71f15db20d930874f2610b23f52644b", null ],
-    [ "onPumpStatusUpdate", "classShellService.html#a8154f5ce132fba017c17be08f21fe250", null ],
+    [ "onPumpTherapySnapshot", "classShellService.html#a52accfb8e7eb8ec612db6153e42a8b4a", null ],
     [ "mDispatcher", "classShellService.html#ae1c1a7d90565155c8f1ffa668828c6a4", null ],
     [ "mHasPendingPairing", "classShellService.html#a62a32b48b15e39735a0ae35bb9a288e3", null ],
     [ "mLastBolusProgress", "classShellService.html#a057e69d72afc2b7057108e9d12f55353", null ],
     [ "mLastBtState", "classShellService.html#a1cf49b295e7c14c37769abac3b4b0fe4", null ],
     [ "mLastPairingState", "classShellService.html#a12027b3356c6b8e5eef6942b42d0ab4a", null ],
-    [ "mLastPumpStatus", "classShellService.html#a76b821b969c3d43971ac65d267154841", null ],
-    [ "mLock", "classShellService.html#a4b54270f4a5adbd31898af629f5ece52", null ],
+    [ "mLastPumpStatus", "classShellService.html#a31c089c5a1eec7f0a251f4c690afe2d8", null ],
+    [ "mMutex", "classShellService.html#ae70bb790bd8c9c05f7bd4ab9697995c5", null ],
     [ "mPendingPairingConn", "classShellService.html#a0d75c5a4388e618c6d2ece6785657791", null ],
     [ "mPendingPasskey", "classShellService.html#a9f532514ec40e96b3d5dbfd4450d7b5e", null ]
 ];

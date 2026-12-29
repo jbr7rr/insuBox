@@ -1,5 +1,0 @@
-<map id="IdsReadModel::onPumpStatus" name="IdsReadModel::onPumpStatus">
-<area shape="rect" id="Node000001" title="Take over the state reported by the pump device." alt="" coords="218,14,433,42"/>
-<area shape="rect" id="Node000002" href="$classInsulinDeliveryDevice.html#a09db30e91f7ab009c73ec4ba670a66bd" title="Handle updates to the insulin delivery device status." alt="" coords="5,5,170,50"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="199,28,170,30,170,25,205,27"/>
-</map>

@@ -1,13 +1,5 @@
 var NAVTREEINDEX9 =
 {
-"classhmi__ui_1_1MainScreen.html#a2d2438dc5abf8cf24ef7a569ee3e4461":[7,0,11,11,29],
-"classhmi__ui_1_1MainScreen.html#a2d2438dc5abf8cf24ef7a569ee3e4461":[8,0,1,11,29],
-"classhmi__ui_1_1MainScreen.html#a316b9dff6c0b72ba9d020d1d34dae3a5":[7,0,11,11,20],
-"classhmi__ui_1_1MainScreen.html#a316b9dff6c0b72ba9d020d1d34dae3a5":[8,0,1,11,20],
-"classhmi__ui_1_1MainScreen.html#a35443ebdc473dbf398f74b5bcb6f3672":[7,0,11,11,31],
-"classhmi__ui_1_1MainScreen.html#a35443ebdc473dbf398f74b5bcb6f3672":[8,0,1,11,31],
-"classhmi__ui_1_1MainScreen.html#a35fb0f98c3d1edeed52dafcbd856b314":[7,0,11,11,14],
-"classhmi__ui_1_1MainScreen.html#a35fb0f98c3d1edeed52dafcbd856b314":[8,0,1,11,14],
 "classhmi__ui_1_1MainScreen.html#a375a7e65d0f4a3da6ec1ae5d0f2ceaed":[7,0,11,11,33],
 "classhmi__ui_1_1MainScreen.html#a375a7e65d0f4a3da6ec1ae5d0f2ceaed":[8,0,1,11,33],
 "classhmi__ui_1_1MainScreen.html#a3b344b1d93bb72c16fc3746c9eb782d3":[7,0,11,11,26],
@@ -249,5 +241,13 @@ var NAVTREEINDEX9 =
 "classhmi__ui_1_1SettingsScreen.html#ab8e84dbb5e8c56ef586b51fb7e6b816ba3ed53fbeb1eab0443561b68ca0c0b5cf":[7,0,11,18,0,0],
 "classhmi__ui_1_1SettingsScreen.html#ab8e84dbb5e8c56ef586b51fb7e6b816ba3ed53fbeb1eab0443561b68ca0c0b5cf":[8,0,1,18,0,0],
 "classhmi__ui_1_1SettingsScreen.html#ab8e84dbb5e8c56ef586b51fb7e6b816ba737269f82b8a8e84d1105294a99b3a95":[7,0,11,18,0,1],
-"classhmi__ui_1_1SettingsScreen.html#ab8e84dbb5e8c56ef586b51fb7e6b816ba737269f82b8a8e84d1105294a99b3a95":[8,0,1,18,0,1]
+"classhmi__ui_1_1SettingsScreen.html#ab8e84dbb5e8c56ef586b51fb7e6b816ba737269f82b8a8e84d1105294a99b3a95":[8,0,1,18,0,1],
+"classhmi__ui_1_1SettingsScreen.html#ab8e84dbb5e8c56ef586b51fb7e6b816ba7d95353deddb778b6b9738b505271893":[7,0,11,18,0,3],
+"classhmi__ui_1_1SettingsScreen.html#ab8e84dbb5e8c56ef586b51fb7e6b816ba7d95353deddb778b6b9738b505271893":[8,0,1,18,0,3],
+"classhmi__ui_1_1SettingsScreen.html#ab8e84dbb5e8c56ef586b51fb7e6b816ba8efb7b161cb2058df1fdb02039b1d835":[7,0,11,18,0,2],
+"classhmi__ui_1_1SettingsScreen.html#ab8e84dbb5e8c56ef586b51fb7e6b816ba8efb7b161cb2058df1fdb02039b1d835":[8,0,1,18,0,2],
+"classhmi__ui_1_1SettingsScreen.html#ac0ec1eedcb0adf3921f287db34921afa":[7,0,11,18,1],
+"classhmi__ui_1_1SettingsScreen.html#ac0ec1eedcb0adf3921f287db34921afa":[8,0,1,18,1],
+"classhmi__ui_1_1SettingsScreen.html#acc262c1b8e1a4bc85358d0c630f10a9a":[7,0,11,18,13],
+"classhmi__ui_1_1SettingsScreen.html#acc262c1b8e1a4bc85358d0c630f10a9a":[8,0,1,18,13]
 };

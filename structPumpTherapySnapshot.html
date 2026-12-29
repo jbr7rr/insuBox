@@ -119,6 +119,8 @@ Collaboration diagram for PumpTherapySnapshot:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a2eec81318465cfff2c8c9a55cb871bf7" id="r_a2eec81318465cfff2c8c9a55cb871bf7"><td class="memItemLeft" align="right" valign="top"><a class="el" href="SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aa">PumpActiveMode</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2eec81318465cfff2c8c9a55cb871bf7">activeMode</a> {<a class="el" href="SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aaaa5daf7f2ebbba4975d61dab1c40188c7">PumpActiveMode::IDLE</a>}</td></tr>
+<tr class="memitem:a6a5b907c3ee1702b6a85c5f81af8ac62" id="r_a6a5b907c3ee1702b6a85c5f81af8ac62"><td class="memItemLeft" align="right" valign="top"><a class="el" href="IdsEnums_8h.html#ad323b6c1ea460eb65119cf369f7fd88e">TherapyControlState</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6a5b907c3ee1702b6a85c5f81af8ac62">therapyControlState</a> {<a class="el" href="IdsEnums_8h.html#ad323b6c1ea460eb65119cf369f7fd88eada2177f2ae8cc1092278858168601205">TherapyControlState::UNDETERMINED</a>}</td></tr>
+<tr class="memitem:a24930998704f2160148dfe896d6e2c30" id="r_a24930998704f2160148dfe896d6e2c30"><td class="memItemLeft" align="right" valign="top"><a class="el" href="IdsEnums_8h.html#a450fa252027a1c5239a242d66770f581">OperationalState</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a24930998704f2160148dfe896d6e2c30">operationalState</a> {<a class="el" href="IdsEnums_8h.html#a450fa252027a1c5239a242d66770f581ada2177f2ae8cc1092278858168601205">OperationalState::UNDETERMINED</a>}</td></tr>
 <tr class="memitem:aabb6dedbf48c18860d6f706bebba2a78" id="r_aabb6dedbf48c18860d6f706bebba2a78"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aabb6dedbf48c18860d6f706bebba2a78">reservoirAttached</a> {false}</td></tr>
 <tr class="memitem:a0a413f4dca4972d8adf983432b1b5e7f" id="r_a0a413f4dca4972d8adf983432b1b5e7f"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0a413f4dca4972d8adf983432b1b5e7f">reservoirLevelKnown</a> {false}</td></tr>
 <tr class="memitem:a15b2a4905318d48fae5284a0c05bcf96" id="r_a15b2a4905318d48fae5284a0c05bcf96"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a15b2a4905318d48fae5284a0c05bcf96">reservoirLevelUnits</a> {0.0f}</td></tr>
@@ -404,6 +406,20 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a24930998704f2160148dfe896d6e2c30" name="a24930998704f2160148dfe896d6e2c30"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a24930998704f2160148dfe896d6e2c30">&#9670;&#160;</a></span>operationalState</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="IdsEnums_8h.html#a450fa252027a1c5239a242d66770f581">OperationalState</a> PumpTherapySnapshot::operationalState {<a class="el" href="IdsEnums_8h.html#a450fa252027a1c5239a242d66770f581ada2177f2ae8cc1092278858168601205">OperationalState::UNDETERMINED</a>}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a24ff5be15825e51651eb9e886ccc613b" name="a24ff5be15825e51651eb9e886ccc613b"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a24ff5be15825e51651eb9e886ccc613b">&#9670;&#160;</a></span>phoneProfileChanges</h2>
 
@@ -514,6 +530,20 @@ Public Attributes</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">float PumpTherapySnapshot::scheduledBasalRateUph {0.0f}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a6a5b907c3ee1702b6a85c5f81af8ac62" name="a6a5b907c3ee1702b6a85c5f81af8ac62"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6a5b907c3ee1702b6a85c5f81af8ac62">&#9670;&#160;</a></span>therapyControlState</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="IdsEnums_8h.html#ad323b6c1ea460eb65119cf369f7fd88e">TherapyControlState</a> PumpTherapySnapshot::therapyControlState {<a class="el" href="IdsEnums_8h.html#ad323b6c1ea460eb65119cf369f7fd88eada2177f2ae8cc1092278858168601205">TherapyControlState::UNDETERMINED</a>}</td>
         </tr>
       </table>
 </div><div class="memdoc">

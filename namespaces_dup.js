@@ -3,6 +3,7 @@ var namespaces_dup =
     [ "annunciation_policy", "namespaceannunciation__policy.html", [
       [ "clearsOnAcknowledge", "namespaceannunciation__policy.html#abe55a0cc1466d4b71836844563a2bb10", null ],
       [ "priority", "namespaceannunciation__policy.html#afc0c3cd4434341090572bdf125471845", null ],
+      [ "severity", "namespaceannunciation__policy.html#a517756a10dc82662e278f693b8dbd42a", null ],
       [ "SNOOZE_SEC", "namespaceannunciation__policy.html#a41b656cdc3e09dd97a0688c744a83eeb", null ]
     ] ],
     [ "ble_pairing_policy", "namespaceble__pairing__policy.html", [

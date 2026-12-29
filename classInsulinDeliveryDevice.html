@@ -137,8 +137,6 @@ Public Member Functions</h2></td></tr>
 Protected Member Functions</h2></td></tr>
 <tr class="memitem:aaac6f97e115169796a31a084fb5154c9" id="r_aaac6f97e115169796a31a084fb5154c9"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaac6f97e115169796a31a084fb5154c9">init</a> (<a class="el" href="classEventDispatcher.html">EventDispatcher</a> &amp;dispatcher) override</td></tr>
 <tr class="memdesc:aaac6f97e115169796a31a084fb5154c9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initialize the insulin delivery device and register its GATT service.  <br /></td></tr>
-<tr class="memitem:a09db30e91f7ab009c73ec4ba670a66bd" id="r_a09db30e91f7ab009c73ec4ba670a66bd"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a09db30e91f7ab009c73ec4ba670a66bd">onIddStatusUpdated</a> (const <a class="el" href="structPumpStatus.html">PumpStatus</a> &amp;status) override</td></tr>
-<tr class="memdesc:a09db30e91f7ab009c73ec4ba670a66bd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle updates to the insulin delivery device status.  <br /></td></tr>
 <tr class="memitem:a2e45e103fcfef3c79d54acb81c2696e4" id="r_a2e45e103fcfef3c79d54acb81c2696e4"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2e45e103fcfef3c79d54acb81c2696e4">onIddAnnunciationStatusUpdated</a> (const <a class="el" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a> &amp;annunciation, bool cancel=false) override</td></tr>
 <tr class="memdesc:a2e45e103fcfef3c79d54acb81c2696e4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle updates to the insulin delivery device annunciation status.  <br /></td></tr>
 <tr class="memitem:a0fa5654a129e17dc23b3c8528c9aeadb" id="r_a0fa5654a129e17dc23b3c8528c9aeadb"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0fa5654a129e17dc23b3c8528c9aeadb">onTherapySnapshot</a> (const <a class="el" href="structPumpTherapySnapshot.html">PumpTherapySnapshot</a> &amp;snapshot) override</td></tr>
@@ -430,41 +428,6 @@ Protected Member Functions</h2></td></tr>
 <p>Implements <a class="el" href="classIInsulinDeliveryDevice.html#a6fe2c76c9415bd745212ec32980a274f">IInsulinDeliveryDevice</a>.</p>
 
 <p>Reimplemented in <a class="el" href="classTestDevice.html#a2e45e103fcfef3c79d54acb81c2696e4">TestDevice</a>.</p>
-
-</div>
-</div>
-<a id="a09db30e91f7ab009c73ec4ba670a66bd" name="a09db30e91f7ab009c73ec4ba670a66bd"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a09db30e91f7ab009c73ec4ba670a66bd">&#9670;&#160;</a></span>onIddStatusUpdated()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void InsulinDeliveryDevice::onIddStatusUpdated </td>
-          <td>(</td>
-          <td class="paramtype">const <a class="el" href="structPumpStatus.html">PumpStatus</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>status</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Handle updates to the insulin delivery device status. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">status</td><td>The updated status of the insulin delivery device. </td></tr>
-  </table>
-  </dd>
-</dl>
-
-<p>Implements <a class="el" href="classIInsulinDeliveryDevice.html#a4f907fe61a0eb2f1625609afb95f8b9e">IInsulinDeliveryDevice</a>.</p>
 
 </div>
 </div>

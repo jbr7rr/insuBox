@@ -1,13 +1,5 @@
 var NAVTREEINDEX10 =
 {
-"classhmi__ui_1_1SettingsScreen.html#ab8e84dbb5e8c56ef586b51fb7e6b816ba7d95353deddb778b6b9738b505271893":[7,0,11,18,0,3],
-"classhmi__ui_1_1SettingsScreen.html#ab8e84dbb5e8c56ef586b51fb7e6b816ba7d95353deddb778b6b9738b505271893":[8,0,1,18,0,3],
-"classhmi__ui_1_1SettingsScreen.html#ab8e84dbb5e8c56ef586b51fb7e6b816ba8efb7b161cb2058df1fdb02039b1d835":[7,0,11,18,0,2],
-"classhmi__ui_1_1SettingsScreen.html#ab8e84dbb5e8c56ef586b51fb7e6b816ba8efb7b161cb2058df1fdb02039b1d835":[8,0,1,18,0,2],
-"classhmi__ui_1_1SettingsScreen.html#ac0ec1eedcb0adf3921f287db34921afa":[7,0,11,18,1],
-"classhmi__ui_1_1SettingsScreen.html#ac0ec1eedcb0adf3921f287db34921afa":[8,0,1,18,1],
-"classhmi__ui_1_1SettingsScreen.html#acc262c1b8e1a4bc85358d0c630f10a9a":[7,0,11,18,13],
-"classhmi__ui_1_1SettingsScreen.html#acc262c1b8e1a4bc85358d0c630f10a9a":[8,0,1,18,13],
 "classhmi__ui_1_1SettingsScreen.html#ad29065fda211bdb0d6d51ceeaa114511":[7,0,11,18,23],
 "classhmi__ui_1_1SettingsScreen.html#ad29065fda211bdb0d6d51ceeaa114511":[8,0,1,18,23],
 "classhmi__ui_1_1SettingsScreen.html#ad557cb6bd7f39103ff207becf51a6893":[7,0,11,18,6],
@@ -249,5 +241,13 @@ var NAVTREEINDEX10 =
 "classhmi__ui_1_1TimeScreen.html#af5d9038827d13c5bcdfe34f031f58bac":[7,0,11,24,15],
 "classhmi__ui_1_1TimeScreen.html#af5d9038827d13c5bcdfe34f031f58bac":[8,0,1,24,15],
 "classhmi__ui_1_1TimeScreen.html#af8fab612b74cc279a25d9d1a54bf7a71":[7,0,11,24,25],
-"classhmi__ui_1_1TimeScreen.html#af8fab612b74cc279a25d9d1a54bf7a71":[8,0,1,24,25]
+"classhmi__ui_1_1TimeScreen.html#af8fab612b74cc279a25d9d1a54bf7a71":[8,0,1,24,25],
+"classhmi__ui_1_1TimeScreen.html#afb6d2327206f3f72912d3ed4bba1f538":[7,0,11,24,49],
+"classhmi__ui_1_1TimeScreen.html#afb6d2327206f3f72912d3ed4bba1f538":[8,0,1,24,49],
+"classhmi__ui_1_1WakeKeyFilter.html":[7,0,11,25],
+"classhmi__ui_1_1WakeKeyFilter.html":[8,0,1,25],
+"classhmi__ui_1_1WakeKeyFilter.html#a1193ae3f2315f93aabcede629267e67d":[7,0,11,25,4],
+"classhmi__ui_1_1WakeKeyFilter.html#a1193ae3f2315f93aabcede629267e67d":[8,0,1,25,4],
+"classhmi__ui_1_1WakeKeyFilter.html#a3168430214c63a8c9df2c0fa058441b8":[7,0,11,25,1],
+"classhmi__ui_1_1WakeKeyFilter.html#a3168430214c63a8c9df2c0fa058441b8":[8,0,1,25,1]
 };

@@ -1,13 +1,5 @@
 var NAVTREEINDEX8 =
 {
-"classhmi__ui_1_1AlarmOverlay.html#a443abd3299505893d0c6b67d47985664":[7,0,11,2,1],
-"classhmi__ui_1_1AlarmOverlay.html#a443abd3299505893d0c6b67d47985664":[8,0,1,2,1],
-"classhmi__ui_1_1AlarmOverlay.html#a4aa34daec38327260b45b5ee4128bf20":[7,0,11,2,3],
-"classhmi__ui_1_1AlarmOverlay.html#a4aa34daec38327260b45b5ee4128bf20":[8,0,1,2,3],
-"classhmi__ui_1_1AlarmOverlay.html#a4ad614f5405c7742179b719f870394a4":[7,0,11,2,7],
-"classhmi__ui_1_1AlarmOverlay.html#a4ad614f5405c7742179b719f870394a4":[8,0,1,2,7],
-"classhmi__ui_1_1AlarmOverlay.html#a5d472dc35bdcd8c316bda0b850851a75":[7,0,11,2,9],
-"classhmi__ui_1_1AlarmOverlay.html#a5d472dc35bdcd8c316bda0b850851a75":[8,0,1,2,9],
 "classhmi__ui_1_1AlarmOverlay.html#a75d59c7e28cfdae339a4521979b4345d":[7,0,11,2,10],
 "classhmi__ui_1_1AlarmOverlay.html#a75d59c7e28cfdae339a4521979b4345d":[8,0,1,2,10],
 "classhmi__ui_1_1AlarmOverlay.html#a76705e9d33529c5160bbe687ccfb987c":[7,0,11,2,2],
@@ -249,5 +241,13 @@ var NAVTREEINDEX8 =
 "classhmi__ui_1_1MainScreen.html#a1fe31effca3f8313002cdad0f73724bf":[7,0,11,11,38],
 "classhmi__ui_1_1MainScreen.html#a1fe31effca3f8313002cdad0f73724bf":[8,0,1,11,38],
 "classhmi__ui_1_1MainScreen.html#a24f34d9ace484fc81a77a820dc347f19":[7,0,11,11,35],
-"classhmi__ui_1_1MainScreen.html#a24f34d9ace484fc81a77a820dc347f19":[8,0,1,11,35]
+"classhmi__ui_1_1MainScreen.html#a24f34d9ace484fc81a77a820dc347f19":[8,0,1,11,35],
+"classhmi__ui_1_1MainScreen.html#a2d2438dc5abf8cf24ef7a569ee3e4461":[7,0,11,11,29],
+"classhmi__ui_1_1MainScreen.html#a2d2438dc5abf8cf24ef7a569ee3e4461":[8,0,1,11,29],
+"classhmi__ui_1_1MainScreen.html#a316b9dff6c0b72ba9d020d1d34dae3a5":[7,0,11,11,20],
+"classhmi__ui_1_1MainScreen.html#a316b9dff6c0b72ba9d020d1d34dae3a5":[8,0,1,11,20],
+"classhmi__ui_1_1MainScreen.html#a35443ebdc473dbf398f74b5bcb6f3672":[7,0,11,11,31],
+"classhmi__ui_1_1MainScreen.html#a35443ebdc473dbf398f74b5bcb6f3672":[8,0,1,11,31],
+"classhmi__ui_1_1MainScreen.html#a35fb0f98c3d1edeed52dafcbd856b314":[7,0,11,11,14],
+"classhmi__ui_1_1MainScreen.html#a35fb0f98c3d1edeed52dafcbd856b314":[8,0,1,11,14]
 };

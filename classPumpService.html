@@ -375,6 +375,8 @@ Private Attributes</h2></td></tr>
 <tr class="memitem:aff320b2028eed6c2b1870991125b1459" id="r_aff320b2028eed6c2b1870991125b1459"><td class="memItemLeft" align="right" valign="top">std::atomic&lt; uint32_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aff320b2028eed6c2b1870991125b1459">mCanceledBolusId</a> {0U}</td></tr>
 <tr class="memdesc:aff320b2028eed6c2b1870991125b1459"><td class="mdescLeft">&#160;</td><td class="mdescRight">Delivery ID of the last cancelled bolus.  <br /></td></tr>
 <tr class="memitem:aa6e27329b9389c6ac708c82a0477978c" id="r_aa6e27329b9389c6ac708c82a0477978c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structActiveBolus.html">ActiveBolus</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa6e27329b9389c6ac708c82a0477978c">mActiveBolus</a> {}</td></tr>
+<tr class="memitem:a52b764e0368b7e8452fe916490dccde3" id="r_a52b764e0368b7e8452fe916490dccde3"><td class="memItemLeft" align="right" valign="top"><a class="el" href="IdsEnums_8h.html#ad323b6c1ea460eb65119cf369f7fd88e">TherapyControlState</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a52b764e0368b7e8452fe916490dccde3">mDeviceTherapyState</a> {<a class="el" href="IdsEnums_8h.html#ad323b6c1ea460eb65119cf369f7fd88eada2177f2ae8cc1092278858168601205">TherapyControlState::UNDETERMINED</a>}</td></tr>
+<tr class="memitem:a57d198810a574382471823adc13c56ce" id="r_a57d198810a574382471823adc13c56ce"><td class="memItemLeft" align="right" valign="top"><a class="el" href="IdsEnums_8h.html#a450fa252027a1c5239a242d66770f581">OperationalState</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a57d198810a574382471823adc13c56ce">mOperationalState</a> {<a class="el" href="IdsEnums_8h.html#a450fa252027a1c5239a242d66770f581ada2177f2ae8cc1092278858168601205">OperationalState::UNDETERMINED</a>}</td></tr>
 <tr class="memitem:a4662c725c5454bc001efc0452bd19928" id="r_a4662c725c5454bc001efc0452bd19928"><td class="memItemLeft" align="right" valign="top">uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4662c725c5454bc001efc0452bd19928">mLastBolusId</a> {0U}</td></tr>
 <tr class="memitem:a77b627bf8e9fa57c0dd14316da4a712d" id="r_a77b627bf8e9fa57c0dd14316da4a712d"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a77b627bf8e9fa57c0dd14316da4a712d">mTbrFromPhone</a> {false}</td></tr>
 <tr class="memitem:a387d35e42f34b4262878b51d8c01123e" id="r_a387d35e42f34b4262878b51d8c01123e"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a387d35e42f34b4262878b51d8c01123e">mTherapyStopUnsaved</a> {false}</td></tr>
@@ -5100,6 +5102,28 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
+<a id="a52b764e0368b7e8452fe916490dccde3" name="a52b764e0368b7e8452fe916490dccde3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a52b764e0368b7e8452fe916490dccde3">&#9670;&#160;</a></span>mDeviceTherapyState</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="IdsEnums_8h.html#ad323b6c1ea460eb65119cf369f7fd88e">TherapyControlState</a> PumpService::mDeviceTherapyState {<a class="el" href="IdsEnums_8h.html#ad323b6c1ea460eb65119cf369f7fd88eada2177f2ae8cc1092278858168601205">TherapyControlState::UNDETERMINED</a>}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a0db98d9922cdbeedf65f4b0e76c9bb83" name="a0db98d9922cdbeedf65f4b0e76c9bb83"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a0db98d9922cdbeedf65f4b0e76c9bb83">&#9670;&#160;</a></span>mDispatcher</h2>
 
@@ -5375,6 +5399,28 @@ Here is the caller graph for this function:</div>
       <table class="memname">
         <tr>
           <td class="memname"><a class="el" href="classutils_1_1mutex.html">utils::mutex</a> PumpService::mMutex</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a57d198810a574382471823adc13c56ce" name="a57d198810a574382471823adc13c56ce"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a57d198810a574382471823adc13c56ce">&#9670;&#160;</a></span>mOperationalState</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="IdsEnums_8h.html#a450fa252027a1c5239a242d66770f581">OperationalState</a> PumpService::mOperationalState {<a class="el" href="IdsEnums_8h.html#a450fa252027a1c5239a242d66770f581ada2177f2ae8cc1092278858168601205">OperationalState::UNDETERMINED</a>}</td>
         </tr>
       </table>
   </td>

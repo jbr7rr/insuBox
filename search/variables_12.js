@@ -34,7 +34,7 @@ var searchData=
   ['setsleeperr_31',['setSleepErr',['../structFakeStepperDriver_1_1State.html#ada57264ca688c7e95f1a1aad5c2e0375',1,'FakeStepperDriver::State']]],
   ['setting_32',['setting',['../structSetTimeZone.html#a525e58b0abd1c3e60992eaaf6b67cc42',1,'SetTimeZone']]],
   ['setvreferr_33',['setVrefErr',['../structFakeStepperDriver_1_1State.html#ab33ba6f2c4cee775e3c78bd4ec7bc407',1,'FakeStepperDriver::State']]],
-  ['severity_34',['severity',['../structAlarmMetadata.html#a89adbbec6b8f76fd7e21bca6ed91fca9',1,'AlarmMetadata::severity'],['../structhmi__ui_1_1AlarmOverlayContent.html#a6c8472a9b8511ec5af45d3c49c253760',1,'hmi_ui::AlarmOverlayContent::severity']]],
+  ['severity_34',['severity',['../structAlarmMetadata.html#a89adbbec6b8f76fd7e21bca6ed91fca9',1,'AlarmMetadata::severity'],['../structAlarmAudioManager_1_1TrackedAlarm.html#af3a3342c48ac5bd410938067ac122c5f',1,'AlarmAudioManager::TrackedAlarm::severity'],['../structhmi__ui_1_1AlarmOverlayContent.html#a6c8472a9b8511ec5af45d3c49c253760',1,'hmi_ui::AlarmOverlayContent::severity']]],
   ['sfloatval_35',['sFloatVal',['../structSFloatTestParams.html#a786eb1884cf04135c6f1272ea47b9f6d',1,'SFloatTestParams']]],
   ['shiftdeltasec_36',['shiftDeltaSec',['../structClockSyncResult.html#a8ff280a3d2cecb6ad37bec97626631db',1,'ClockSyncResult']]],
   ['shouldsucceed_37',['shouldSucceed',['../structSubscribeParams.html#acea76277e39117750e57e76941455c7b',1,'SubscribeParams']]],
