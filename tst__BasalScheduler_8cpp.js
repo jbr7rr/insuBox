@@ -5,6 +5,7 @@ var tst__BasalScheduler_8cpp =
     [ "TEST", "tst__BasalScheduler_8cpp.html#a74efec80f95ef15f0252b36f8460da22", null ],
     [ "TEST", "tst__BasalScheduler_8cpp.html#af8f53a3cdcacde2cdbaa5507813765f1", null ],
     [ "TEST", "tst__BasalScheduler_8cpp.html#ab80e4d051d5c87b8ab33ebe5c36d131d", null ],
+    [ "TEST", "tst__BasalScheduler_8cpp.html#a88c26f3da2e77324154e5d23dd29690e", null ],
     [ "TEST", "tst__BasalScheduler_8cpp.html#a8863bee19b983ed39110956d6e22ab51", null ],
     [ "TEST", "tst__BasalScheduler_8cpp.html#a901f19f9642e515bcb8e1bca588788f8", null ],
     [ "TEST", "tst__BasalScheduler_8cpp.html#ae61364d98624a1ea9683ff5ebbd9ea49", null ],

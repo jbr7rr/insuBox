@@ -142,6 +142,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a9a7dcbadb4e0787095f8da47afb2bc76"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the currently tracked plunger position in Units.  <br /></td></tr>
 <tr class="memitem:aaa010f23ffa5ed5d50b3fd4209bd6cfc" id="r_aaa010f23ffa5ed5d50b3fd4209bd6cfc"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaa010f23ffa5ed5d50b3fd4209bd6cfc">quantizesToZeroSteps</a> (float units) const</td></tr>
 <tr class="memdesc:aaa010f23ffa5ed5d50b3fd4209bd6cfc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether a requested volume rounds to zero discrete motor steps for this motor's driver.  <br /></td></tr>
+<tr class="memitem:aae53c78a52110daf04816c708a6d2d4d" id="r_aae53c78a52110daf04816c708a6d2d4d"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aae53c78a52110daf04816c708a6d2d4d">floorAlignedUnits</a> (float units) const</td></tr>
+<tr class="memdesc:aae53c78a52110daf04816c708a6d2d4d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Floor a positive volume to the largest driver-aligned motor step count not exceeding <code class="param">units</code>.  <br /></td></tr>
 <tr class="memitem:ad5c23866a3a26a45788eeec510a71475" id="r_ad5c23866a3a26a45788eeec510a71475"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad5c23866a3a26a45788eeec510a71475">onStepTimerTick</a> ()</td></tr>
 <tr class="memdesc:ad5c23866a3a26a45788eeec510a71475"><td class="mdescLeft">&#160;</td><td class="mdescRight">ISR entry point invoked by the step timer on each scheduled step tick.  <br /></td></tr>
 <tr class="memitem:a539b94fbe6a0c79f5bc228ddd87e2d34" id="r_a539b94fbe6a0c79f5bc228ddd87e2d34"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a539b94fbe6a0c79f5bc228ddd87e2d34">onDriverFault</a> ()</td></tr>
@@ -645,6 +647,32 @@ Here is the caller graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="212,19,183,22,183,17,218,19"/>
 </map>
 </div>
+
+</div>
+</div>
+<a id="aae53c78a52110daf04816c708a6d2d4d" name="aae53c78a52110daf04816c708a6d2d4d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aae53c78a52110daf04816c708a6d2d4d">&#9670;&#160;</a></span>floorAlignedUnits()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">float Motor::floorAlignedUnits </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>units</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Floor a positive volume to the largest driver-aligned motor step count not exceeding <code class="param">units</code>. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">units</td><td>Upper bound in Units. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Floored volume in Units (<span class="tt">&lt;= units</span>, or 0.0f if <code class="param">units</code> &lt;= 0 or non-finite). </dd></dl>
 
 </div>
 </div>

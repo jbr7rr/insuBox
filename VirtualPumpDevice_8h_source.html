@@ -97,7 +97,7 @@ $(function(){initNavTree('VirtualPumpDevice_8h_source.html','',''); });
 <div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span><span class="preprocessor">#ifdef CONFIG_IB_PUMP_VIRTUAL</span></div>
 <div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span> </div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="preprocessor">#include &lt;<a class="code" href="IPumpDevice_8h.html">pump/IPumpDevice.h</a>&gt;</span></div>
-<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="preprocessor">#include &lt;<a class="code" href="PumpService_8h.html">pump/PumpService.h</a>&gt;</span></div>
+<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="preprocessor">#include &lt;<a class="code" href="mutex_8h.html">utils/mutex.h</a>&gt;</span></div>
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="preprocessor">#include &lt;zephyr/kernel.h&gt;</span></div>
 <div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span></div>
 <div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="keyword">class </span>VirtualPumpDevice : <span class="keyword">public</span> <a class="code hl_class" href="classIPumpDevice.html">IPumpDevice</a></div>
@@ -144,24 +144,24 @@ $(function(){initNavTree('VirtualPumpDevice_8h_source.html','',''); });
 <div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>        uint32_t deliveryId = 0U;</div>
 <div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>    };</div>
 <div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span> </div>
-<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>    SubContainer mSubContainer;</div>
-<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>    IPumpDeviceCallback &amp;mPumpDeviceCallback;</div>
-<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span> </div>
-<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>    <span class="keywordtype">float</span> mReservoirLevel = 300.0f;</div>
-<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>    <span class="keywordtype">bool</span> mPrimed = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>    <span class="keywordtype">bool</span> mRetractCompleted = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>    <a class="code hl_enumeration" href="PumpServiceMessages_8h.html#ae31b3446d67c1a514fa79b83824e2aad">AudioTone</a> mActiveAudioTone = <a class="code hl_enumvalue" href="PumpServiceMessages_8h.html#ae31b3446d67c1a514fa79b83824e2aadab50339a10e1de285ac99d4c3990b8693">AudioTone::NONE</a>;</div>
-<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>    uint32_t mAudioPlayCount = 0U;</div>
-<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span> </div>
-<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>    <span class="keywordtype">void</span> _updateStatus();</div>
-<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>};</div>
-<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span> </div>
-<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span><span class="preprocessor">#endif </span><span class="comment">// CONFIG_IB_VIRTUAL_PUMP</span></div>
-<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span><span class="preprocessor">#endif </span><span class="comment">// VIRTUAL_PUMP_DEVICE_H</span></div>
+<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>    <span class="keyword">mutable</span> utils::mutex mMutex;</div>
+<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>    SubContainer mSubContainer;</div>
+<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>    IPumpDeviceCallback &amp;mPumpDeviceCallback;</div>
+<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span> </div>
+<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>    <span class="keywordtype">float</span> mReservoirLevel = 300.0f;</div>
+<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>    <span class="keywordtype">bool</span> mPrimed = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>    <span class="keywordtype">bool</span> mRetractCompleted = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>    <a class="code hl_enumeration" href="PumpServiceMessages_8h.html#ae31b3446d67c1a514fa79b83824e2aad">AudioTone</a> mActiveAudioTone = <a class="code hl_enumvalue" href="PumpServiceMessages_8h.html#ae31b3446d67c1a514fa79b83824e2aadab50339a10e1de285ac99d4c3990b8693">AudioTone::NONE</a>;</div>
+<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>    uint32_t mAudioPlayCount = 0U;</div>
+<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span> </div>
+<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>    <span class="keywordtype">void</span> _updateStatus();</div>
+<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>};</div>
+<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span> </div>
+<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span><span class="preprocessor">#endif </span><span class="comment">// CONFIG_IB_VIRTUAL_PUMP</span></div>
+<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span><span class="preprocessor">#endif </span><span class="comment">// VIRTUAL_PUMP_DEVICE_H</span></div>
 <div class="ttc" id="aIPumpDevice_8h_html"><div class="ttname"><a href="IPumpDevice_8h.html">IPumpDevice.h</a></div></div>
 <div class="ttc" id="aPumpServiceMessages_8h_html_ae31b3446d67c1a514fa79b83824e2aad"><div class="ttname"><a href="PumpServiceMessages_8h.html#ae31b3446d67c1a514fa79b83824e2aad">AudioTone</a></div><div class="ttdeci">AudioTone</div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:159</div></div>
 <div class="ttc" id="aPumpServiceMessages_8h_html_ae31b3446d67c1a514fa79b83824e2aadab50339a10e1de285ac99d4c3990b8693"><div class="ttname"><a href="PumpServiceMessages_8h.html#ae31b3446d67c1a514fa79b83824e2aadab50339a10e1de285ac99d4c3990b8693">AudioTone::NONE</a></div><div class="ttdeci">@ NONE</div><div class="ttdef"><b>Definition</b> PumpServiceMessages.h:160</div></div>
-<div class="ttc" id="aPumpService_8h_html"><div class="ttname"><a href="PumpService_8h.html">PumpService.h</a></div></div>
 <div class="ttc" id="aclassIPumpDevice_html"><div class="ttname"><a href="classIPumpDevice.html">IPumpDevice</a></div><div class="ttdef"><b>Definition</b> IPumpDevice.h:57</div></div>
 <div class="ttc" id="aclassIPumpDevice_html_a096e963de9956c1d1beb1288219cdb02"><div class="ttname"><a href="classIPumpDevice.html#a096e963de9956c1d1beb1288219cdb02">IPumpDevice::onRetractRequest</a></div><div class="ttdeci">virtual void onRetractRequest()=0</div><div class="ttdoc">Handle a request to retract the plunger.</div></div>
 <div class="ttc" id="aclassIPumpDevice_html_a3aca358b2f8ef639c98d37da9af38d97"><div class="ttname"><a href="classIPumpDevice.html#a3aca358b2f8ef639c98d37da9af38d97">IPumpDevice::onCancelDelivery</a></div><div class="ttdeci">virtual void onCancelDelivery(uint32_t deliveryId)=0</div><div class="ttdoc">Stop one delivery. Must do nothing if another delivery is running.</div></div>
@@ -171,6 +171,7 @@ $(function(){initNavTree('VirtualPumpDevice_8h_source.html','',''); });
 <div class="ttc" id="aclassIPumpDevice_html_ab8242651e58e7c3549d7f5e33b5e774a"><div class="ttname"><a href="classIPumpDevice.html#ab8242651e58e7c3549d7f5e33b5e774a">IPumpDevice::onPrimeRequest</a></div><div class="ttdeci">virtual void onPrimeRequest()=0</div><div class="ttdoc">Handle a request to prime the pump.</div></div>
 <div class="ttc" id="aclassIPumpDevice_html_abe970a7f3c4f227d1c2637d7c16d1106"><div class="ttname"><a href="classIPumpDevice.html#abe970a7f3c4f227d1c2637d7c16d1106">IPumpDevice::playAudioTone</a></div><div class="ttdeci">virtual void playAudioTone(AudioTone tone)</div><div class="ttdoc">Play an audible tone on the Class C-owned pump buzzer (or virtual buzzer on native_sim).</div><div class="ttdef"><b>Definition</b> IPumpDevice.h:105</div></div>
 <div class="ttc" id="aclassIPumpDevice_html_af7c5ffd62dd004dac4855a2580818cf6"><div class="ttname"><a href="classIPumpDevice.html#af7c5ffd62dd004dac4855a2580818cf6">IPumpDevice::stopAudioTone</a></div><div class="ttdeci">virtual void stopAudioTone()</div><div class="ttdoc">Stop any currently playing audible tone on the pump buzzer.</div><div class="ttdef"><b>Definition</b> IPumpDevice.h:113</div></div>
+<div class="ttc" id="amutex_8h_html"><div class="ttname"><a href="mutex_8h.html">mutex.h</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->

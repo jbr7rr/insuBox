@@ -9,6 +9,7 @@ var classAlarmAudioManager =
     [ "hasSoundingCriticalAlarm", "classAlarmAudioManager.html#ae7238968c140a67cb2a0710a4e1edf32", null ],
     [ "hasSoundingWarningAlarm", "classAlarmAudioManager.html#a7c887414a543523627ba13a56704835e", null ],
     [ "isTracking", "classAlarmAudioManager.html#a29dcca78e40b3aa45d3e73c05d696081", null ],
+    [ "needsPeriodicTick", "classAlarmAudioManager.html#ae4dd6abf36f5cf64f70b90629517231a", null ],
     [ "onAlarmAcknowledged", "classAlarmAudioManager.html#a7d6eb8e7b52f8c70184015154f5d0e93", null ],
     [ "onAlarmCleared", "classAlarmAudioManager.html#a672a4e8350032f1c1dca4ffa0d340f2b", null ],
     [ "onAlarmRaised", "classAlarmAudioManager.html#a32b20adbb1e8d69fc5e9077af21a994c", null ],

@@ -1,35 +1,33 @@
 <map id="PumpService::ServiceCommand" name="PumpService::ServiceCommand">
-<area shape="rect" id="Node000001" title=" " alt="" coords="531,341,760,368"/>
-<area shape="rect" id="Node000002" href="$structBolusRequest.html" title=" " alt="" coords="259,90,369,118"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="384,99,447,108,479,118,508,134,536,156,561,182,600,241,627,298,643,341,637,340,622,300,596,244,557,186,533,160,506,138,477,123,446,113,385,104"/>
-<area shape="rect" id="Node000003" href="$structRequestId.html" title="Chosen by the sender, so it can recognise the answer." alt="" coords="26,110,112,138"/>
-<area shape="poly" id="edge5_Node000001_Node000003" title=" " alt="" coords="104,100,156,79,256,50,339,30,378,28,418,33,461,47,508,72,543,100,571,134,594,172,612,212,635,287,645,341,640,339,630,288,607,214,589,174,567,137,539,104,506,77,459,52,417,38,378,33,339,35,257,55,158,84,108,104"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="126,117,260,106,256,110,129,121"/>
-<area shape="rect" id="Node000004" href="$structTempBasalRequest.html" title=" " alt="" coords="241,143,386,171"/>
-<area shape="poly" id="edge4_Node000004_Node000003" title=" " alt="" coords="126,138,157,144,243,153,239,157,156,149,129,142"/>
-<area shape="rect" id="Node000005" href="$structBasalProfileUpdate.html" title=" " alt="" coords="241,201,386,228"/>
-<area shape="poly" id="edge8_Node000005_Node000003" title=" " alt="" coords="97,145,127,164,158,181,199,195,243,205,239,208,198,200,156,186,124,169,99,150"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="401,161,456,173,508,195,553,229,590,269,620,309,639,341,634,340,615,312,586,273,549,233,506,199,455,178,403,166"/>
-<area shape="poly" id="edge6_Node000001_Node000005" title=" " alt="" coords="401,223,455,235,508,253,545,273,579,296,632,340,627,340,576,300,542,277,506,258,454,240,402,228"/>
-<area shape="rect" id="Node000006" href="$structBasalProfile.html" title=" " alt="" coords="20,250,118,278"/>
-<area shape="poly" id="edge7_Node000005_Node000006" title=" " alt="" coords="132,268,173,267,213,260,225,253,236,244,277,227,273,231,239,249,227,257,215,265,174,272,135,273"/>
-<area shape="rect" id="Node000007" href="$structSafetyLimitsUpdate.html" title=" " alt="" coords="239,258,389,286"/>
-<area shape="poly" id="edge9_Node000001_Node000007" title=" " alt="" coords="404,281,508,303,612,339,607,341,506,308,405,287"/>
-<area shape="rect" id="Node000008" href="$structSafetyLimits.html" title=" " alt="" coords="17,306,121,334"/>
-<area shape="poly" id="edge10_Node000007_Node000008" title=" " alt="" coords="135,325,175,323,213,316,224,308,236,299,272,284,269,288,239,303,228,313,215,321,176,329,138,330"/>
-<area shape="rect" id="Node000009" href="$structAlarmAcknowledge.html" title=" " alt="" coords="240,313,388,340"/>
-<area shape="poly" id="edge11_Node000001_Node000009" title=" " alt="" coords="402,331,533,344,528,346,403,337"/>
-<area shape="rect" id="Node000010" href="$structAlarmSnooze.html" title="Silence an alarm for a short time. Unlike AlarmAcknowledge, it stays open on the pump screen." alt="" coords="260,369,368,396"/>
-<area shape="poly" id="edge12_Node000001_Node000010" title=" " alt="" coords="382,378,507,370,546,368,541,370,507,375,384,383"/>
-<area shape="rect" id="Node000011" href="$structHmiAudioRequest.html" title=" " alt="" coords="245,425,383,452"/>
-<area shape="poly" id="edge13_Node000001_Node000011" title=" " alt="" coords="398,427,452,418,506,406,563,387,616,368,612,370,565,392,508,411,453,424,399,432"/>
-<area shape="rect" id="Node000012" href="$structPumpFaultEvent.html" title=" " alt="" coords="251,477,377,504"/>
-<area shape="poly" id="edge14_Node000001_Node000012" title=" " alt="" coords="392,483,449,473,506,454,543,435,577,411,628,370,632,367,580,415,546,439,508,459,450,478,393,488"/>
-<area shape="rect" id="Node000013" href="$structTimeZoneSetting.html" title="The time zone of the pump." alt="" coords="247,601,380,628"/>
-<area shape="poly" id="edge15_Node000001_Node000013" title=" " alt="" coords="396,621,453,615,480,607,506,595,535,571,561,542,582,510,600,477,625,414,639,371,643,367,630,415,605,479,587,513,565,545,539,575,508,599,482,612,454,621,396,626"/>
-<area shape="rect" id="Node000014" href="$structPhoneTimeZone.html" title="Offsets reported by the phone: standard time and the daylight saving time that applies right now." alt="" coords="5,566,133,594"/>
-<area shape="poly" id="edge17_Node000001_Node000014" title=" " alt="" coords="148,569,293,552,389,538,450,518,506,486,544,456,579,423,631,370,635,367,583,426,548,460,508,490,453,523,391,543,294,558,149,574"/>
-<area shape="poly" id="edge16_Node000013_Node000014" title=" " alt="" coords="147,593,157,594,249,607,244,609,156,599,148,598"/>
-<area shape="rect" id="Node000015" href="$structRequestHistoryPage.html" title="Ask for a part of the history. HistoryPage follows, also when it fails." alt="" coords="238,653,390,680"/>
-<area shape="poly" id="edge18_Node000001_Node000015" title=" " alt="" coords="405,676,458,671,483,663,505,651,540,621,568,584,590,544,608,502,631,424,641,371,644,367,636,425,613,504,595,546,572,587,544,624,509,655,485,668,459,676,405,681"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="531,290,760,317"/>
+<area shape="rect" id="Node000002" href="$structBolusRequest.html" title=" " alt="" coords="259,67,369,95"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="384,79,447,89,479,100,508,115,534,133,557,156,595,205,624,252,641,290,636,289,619,255,591,208,553,159,530,137,506,119,477,105,446,94,385,84"/>
+<area shape="rect" id="Node000003" href="$structRequestId.html" title="Chosen by the sender, so it can recognise the answer." alt="" coords="26,87,112,115"/>
+<area shape="poly" id="edge5_Node000001_Node000003" title=" " alt="" coords="104,77,156,56,236,40,334,29,384,28,432,31,474,39,508,53,540,77,567,107,589,140,607,175,632,241,644,290,639,288,627,242,602,177,585,143,563,110,537,81,506,58,472,44,431,36,384,33,335,34,237,45,157,61,108,81"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="126,94,260,83,256,87,129,98"/>
+<area shape="rect" id="Node000004" href="$structTempBasalRequest.html" title=" " alt="" coords="241,120,386,148"/>
+<area shape="poly" id="edge4_Node000004_Node000003" title=" " alt="" coords="126,115,157,121,243,130,239,133,156,126,129,119"/>
+<area shape="rect" id="Node000005" href="$structBasalProfileUpdate.html" title=" " alt="" coords="241,178,386,205"/>
+<area shape="poly" id="edge8_Node000005_Node000003" title=" " alt="" coords="97,122,127,141,158,158,199,172,243,182,239,185,198,177,156,163,124,146,99,127"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="401,142,456,155,508,176,548,202,584,233,636,290,631,289,581,237,545,206,506,181,454,160,402,147"/>
+<area shape="poly" id="edge6_Node000001_Node000005" title=" " alt="" coords="401,203,455,214,508,230,571,258,624,289,618,289,568,263,506,235,454,220,403,208"/>
+<area shape="rect" id="Node000006" href="$structBasalProfile.html" title=" " alt="" coords="20,227,118,255"/>
+<area shape="poly" id="edge7_Node000005_Node000006" title=" " alt="" coords="132,245,173,244,213,237,225,230,236,221,277,204,273,208,239,226,227,234,215,242,174,249,135,250"/>
+<area shape="rect" id="Node000007" href="$structSafetyLimitsUpdate.html" title=" " alt="" coords="239,235,389,263"/>
+<area shape="poly" id="edge9_Node000001_Node000007" title=" " alt="" coords="404,258,507,274,576,288,571,290,507,279,405,264"/>
+<area shape="rect" id="Node000008" href="$structSafetyLimits.html" title=" " alt="" coords="17,283,121,311"/>
+<area shape="poly" id="edge10_Node000007_Node000008" title=" " alt="" coords="135,302,175,300,213,293,224,285,236,276,273,261,268,265,239,280,228,290,215,298,176,306,138,307"/>
+<area shape="rect" id="Node000009" href="$structAlarmAcknowledge.html" title=" " alt="" coords="240,290,388,317"/>
+<area shape="poly" id="edge11_Node000001_Node000009" title=" " alt="" coords="402,301,533,302,528,305,404,306"/>
+<area shape="rect" id="Node000010" href="$structAlarmSnooze.html" title="Silence an alarm for a short time. Unlike AlarmAcknowledge, it stays open on the pump screen." alt="" coords="260,346,368,373"/>
+<area shape="poly" id="edge12_Node000001_Node000010" title=" " alt="" coords="382,349,507,331,587,317,582,319,507,336,384,354"/>
+<area shape="rect" id="Node000011" href="$structHmiAudioRequest.html" title=" " alt="" coords="245,398,383,425"/>
+<area shape="poly" id="edge13_Node000001_Node000011" title=" " alt="" coords="398,400,452,390,506,375,570,346,621,319,625,317,573,351,508,380,453,396,399,405"/>
+<area shape="rect" id="Node000012" href="$structTimeZoneSetting.html" title="The time zone of the pump." alt="" coords="247,522,380,549"/>
+<area shape="poly" id="edge14_Node000001_Node000012" title=" " alt="" coords="396,541,452,535,480,528,506,516,533,495,557,470,596,413,623,358,638,320,642,316,628,360,601,416,561,474,537,499,508,520,482,533,453,541,396,546"/>
+<area shape="rect" id="Node000013" href="$structPhoneTimeZone.html" title="Offsets reported by the phone: standard time and the daylight saving time that applies right now." alt="" coords="5,487,133,515"/>
+<area shape="poly" id="edge16_Node000001_Node000013" title=" " alt="" coords="148,490,293,474,389,459,450,437,506,404,573,357,625,319,630,317,577,362,508,408,452,442,391,464,294,479,149,495"/>
+<area shape="poly" id="edge15_Node000012_Node000013" title=" " alt="" coords="147,514,157,515,249,528,244,530,156,520,148,519"/>
+<area shape="rect" id="Node000014" href="$structRequestHistoryPage.html" title="Ask for a part of the history. HistoryPage follows, also when it fails." alt="" coords="238,574,390,601"/>
+<area shape="poly" id="edge17_Node000001_Node000014" title=" " alt="" coords="405,596,457,590,483,582,506,570,537,544,564,511,586,475,604,438,628,368,640,320,644,316,633,369,609,440,591,478,568,514,541,547,508,575,485,587,459,595,406,601"/>
 </map>

@@ -156,8 +156,6 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a4fecd3bc57a62bcf59ce7f092e0cf100"><td class="mdescLeft">&#160;</td><td class="mdescRight">Update the USB-C wear-interlock connection state.  <br /></td></tr>
 <tr class="memitem:a991b7dcf01e90800c725f90e90b35f6b" id="r_a991b7dcf01e90800c725f90e90b35f6b"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a991b7dcf01e90800c725f90e90b35f6b">isUsbConnected</a> () const</td></tr>
 <tr class="memdesc:a991b7dcf01e90800c725f90e90b35f6b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether USB VBUS is currently connected.  <br /></td></tr>
-<tr class="memitem:a4fdd1febcdc00ca13ff6f690c0b3e30d" id="r_a4fdd1febcdc00ca13ff6f690c0b3e30d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4fdd1febcdc00ca13ff6f690c0b3e30d">setFaultLockout</a> (bool faulted)</td></tr>
-<tr class="memdesc:a4fdd1febcdc00ca13ff6f690c0b3e30d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enter or clear the storage fault lockout state.  <br /></td></tr>
 <tr class="memitem:a3784f4040a134a713a012f872721801e" id="r_a3784f4040a134a713a012f872721801e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3784f4040a134a713a012f872721801e">latchFault</a> (uint8_t faultFlags)</td></tr>
 <tr class="memdesc:a3784f4040a134a713a012f872721801e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Latch one or more fault lockout flags (<span class="tt"><a class="el" href="namespaceFaultLockoutFlags.html">FaultLockoutFlags</a></span>).  <br /></td></tr>
 <tr class="memitem:a6dbf756468d72f8c73858c1ff82aa001" id="r_a6dbf756468d72f8c73858c1ff82aa001"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6dbf756468d72f8c73858c1ff82aa001">clearFault</a> (uint8_t faultFlags)</td></tr>
@@ -590,16 +588,6 @@ Here is the caller graph for this function:</div>
   </table>
   </dd>
 </dl>
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><img src="classSafetySupervisor_a6dbf756468d72f8c73858c1ff82aa001_icgraph.png" border="0" usemap="#aclassSafetySupervisor_a6dbf756468d72f8c73858c1ff82aa001_icgraph" loading="lazy" alt=""/></div>
-<map name="aclassSafetySupervisor_a6dbf756468d72f8c73858c1ff82aa001_icgraph" id="aclassSafetySupervisor_a6dbf756468d72f8c73858c1ff82aa001_icgraph">
-<area shape="rect" title="Clear one or more fault lockout flags (FaultLockoutFlags)." alt="" coords="245,14,448,42"/>
-<area shape="rect" href="classSafetySupervisor.html#a4fdd1febcdc00ca13ff6f690c0b3e30d" title="Enter or clear the storage fault lockout state." alt="" coords="5,5,197,50"/>
-<area shape="poly" title=" " alt="" coords="226,28,197,30,197,25,232,27"/>
-</map>
-</div>
 
 </div>
 </div>
@@ -1557,16 +1545,6 @@ Here is the caller graph for this function:</div>
   </table>
   </dd>
 </dl>
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><img src="classSafetySupervisor_a3784f4040a134a713a012f872721801e_icgraph.png" border="0" usemap="#aclassSafetySupervisor_a3784f4040a134a713a012f872721801e_icgraph" loading="lazy" alt=""/></div>
-<map name="aclassSafetySupervisor_a3784f4040a134a713a012f872721801e_icgraph" id="aclassSafetySupervisor_a3784f4040a134a713a012f872721801e_icgraph">
-<area shape="rect" title="Latch one or more fault lockout flags (FaultLockoutFlags)." alt="" coords="245,14,448,42"/>
-<area shape="rect" href="classSafetySupervisor.html#a4fdd1febcdc00ca13ff6f690c0b3e30d" title="Enter or clear the storage fault lockout state." alt="" coords="5,5,197,50"/>
-<area shape="poly" title=" " alt="" coords="226,28,197,30,197,25,232,27"/>
-</map>
-</div>
 
 </div>
 </div>
@@ -1729,31 +1707,6 @@ Here is the caller graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="166,92,74,117,73,112,165,87"/>
 </map>
 </div>
-
-</div>
-</div>
-<a id="a4fdd1febcdc00ca13ff6f690c0b3e30d" name="a4fdd1febcdc00ca13ff6f690c0b3e30d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4fdd1febcdc00ca13ff6f690c0b3e30d">&#9670;&#160;</a></span>setFaultLockout()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">void SafetySupervisor::setFaultLockout </td>
-          <td>(</td>
-          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>faulted</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Enter or clear the storage fault lockout state. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">faulted</td><td>True to latch <span class="tt"><a class="el" href="namespaceFaultLockoutFlags.html#a859ade1db8ff100067d5f83d68d303a6" title="Non-volatile storage init/corruption lockout.">FaultLockoutFlags::STORAGE</a></span>, false to clear it. </td></tr>
-  </table>
-  </dd>
-</dl>
 
 </div>
 </div>

@@ -40,7 +40,6 @@ var classSafetySupervisor =
     [ "seedMinValidTimestamp", "classSafetySupervisor.html#a1cc9d24dc5258288dbe87553aa6d5b7c", null ],
     [ "setActiveMode", "classSafetySupervisor.html#a8c4a9056567fcc23ea41e5c5eab95f1b", null ],
     [ "setCalibrated", "classSafetySupervisor.html#a519ceb519c70849a4594e95ff4d69ffc", null ],
-    [ "setFaultLockout", "classSafetySupervisor.html#a4fdd1febcdc00ca13ff6f690c0b3e30d", null ],
     [ "setLimits", "classSafetySupervisor.html#a75443c5824a5225d1ae1bbd0b84fda18", null ],
     [ "setPrimed", "classSafetySupervisor.html#a940dca224f9076abcd6220ec925f8d32", null ],
     [ "setReservoirState", "classSafetySupervisor.html#ac000511a54261f29503a72f3b1474106", null ],

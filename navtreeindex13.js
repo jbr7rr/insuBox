@@ -1,5 +1,8 @@
 var NAVTREEINDEX13 =
 {
+"md_doc_2test__plan.html#autotoc_md1-software-safety-classification--coverage-targets":[5,0],
+"md_doc_2test__plan.html#autotoc_md2-automated-verification-gates-ci--local":[5,1],
+"md_doc_2test__plan.html#autotoc_md21-code-formatting-clang-format":[5,1,0],
 "md_doc_2test__plan.html#autotoc_md22-unit-tests-west-twister":[5,1,1],
 "md_doc_2test__plan.html#autotoc_md23-code-coverage-gcovr--matches-ci":[5,1,2],
 "md_doc_2test__plan.html#autotoc_md24-ble-end-to-end-tests":[5,1,3],
@@ -246,8 +249,5 @@ var NAVTREEINDEX13 =
 "namespacepump.html#a0ca9b28e21e94ea542bbe539be4d7a25":[7,0,17,5],
 "namespacepump.html#a78d27f6d952ad5d755073ead2c9e4cf8":[7,0,17,6],
 "namespacepump.html#a8ee4ce1862c0875378ea1766b29b5c52":[7,0,17,7],
-"namespacepump.html#a96dd9dc8b606fcbda02a46528f98e158":[7,0,17,8],
-"namespaces.html":[7,0],
-"namespacesteps.html":[7,0,19],
-"namespacesteps.html#a024cca5fc543b45c6978efad2d8e8d00":[7,0,19,25]
+"namespacepump.html#a96dd9dc8b606fcbda02a46528f98e158":[7,0,17,8]
 };

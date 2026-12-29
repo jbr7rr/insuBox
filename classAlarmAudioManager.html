@@ -123,6 +123,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a2b3f3d43ffa3af0af98edfd1718ea3fe"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether any CRITICAL alarm is tracked (sounding or snoozed).  <br /></td></tr>
 <tr class="memitem:a1c66016dff887da6313d5751ff1b3c7d" id="r_a1c66016dff887da6313d5751ff1b3c7d"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1c66016dff887da6313d5751ff1b3c7d">hasAnyTrackedAlarm</a> () const</td></tr>
 <tr class="memdesc:a1c66016dff887da6313d5751ff1b3c7d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether at least one tracked alarm is currently active.  <br /></td></tr>
+<tr class="memitem:ae4dd6abf36f5cf64f70b90629517231a" id="r_ae4dd6abf36f5cf64f70b90629517231a"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae4dd6abf36f5cf64f70b90629517231a">needsPeriodicTick</a> () const</td></tr>
+<tr class="memdesc:ae4dd6abf36f5cf64f70b90629517231a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether any tracked alarm requires periodic <span class="tt"><a class="el" href="#a97e38aa65c2e01e7d2e1bf058e712d57" title="Advance alarm repeat cadence and bounded snooze timers.">tick()</a></span> wakeups (sounding or snoozed).  <br /></td></tr>
 <tr class="memitem:a29dcca78e40b3aa45d3e73c05d696081" id="r_a29dcca78e40b3aa45d3e73c05d696081"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a29dcca78e40b3aa45d3e73c05d696081">isTracking</a> (<a class="el" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a> type) const</td></tr>
 <tr class="memdesc:a29dcca78e40b3aa45d3e73c05d696081"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether a specific annunciation is currently tracked by the audio manager.  <br /></td></tr>
 <tr class="memitem:ad78e6f8ecde4d239eb826345b78c7feb" id="r_ad78e6f8ecde4d239eb826345b78c7feb"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad78e6f8ecde4d239eb826345b78c7feb">getTrackedAlarmCount</a> () const</td></tr>
@@ -593,6 +595,36 @@ Here is the caller graph for this function:</div>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>True if <code class="param">type</code> is currently tracked, false otherwise. </dd></dl>
+
+</div>
+</div>
+<a id="ae4dd6abf36f5cf64f70b90629517231a" name="ae4dd6abf36f5cf64f70b90629517231a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae4dd6abf36f5cf64f70b90629517231a">&#9670;&#160;</a></span>needsPeriodicTick()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool AlarmAudioManager::needsPeriodicTick </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Check whether any tracked alarm requires periodic <span class="tt"><a class="el" href="#a97e38aa65c2e01e7d2e1bf058e712d57" title="Advance alarm repeat cadence and bounded snooze timers.">tick()</a></span> wakeups (sounding or snoozed). </p>
+<dl class="section return"><dt>Returns</dt><dd>True if at least one alarm is unacknowledged or has a pending snooze deadline. </dd></dl>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classAlarmAudioManager_ae4dd6abf36f5cf64f70b90629517231a_icgraph.png" border="0" usemap="#aclassAlarmAudioManager_ae4dd6abf36f5cf64f70b90629517231a_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassAlarmAudioManager_ae4dd6abf36f5cf64f70b90629517231a_icgraph" id="aclassAlarmAudioManager_ae4dd6abf36f5cf64f70b90629517231a_icgraph">
+<area shape="rect" title="Check whether any tracked alarm requires periodic tick() wakeups (sounding or snoozed)." alt="" coords="107,5,269,50"/>
+<area shape="rect" href="tst__AlarmAudioManager_8cpp.html#ac75b8fdb0915c5b9863a38d70869a083" title=" " alt="" coords="5,14,59,42"/>
+<area shape="poly" title=" " alt="" coords="89,29,59,30,59,25,94,27"/>
+</map>
+</div>
 
 </div>
 </div>

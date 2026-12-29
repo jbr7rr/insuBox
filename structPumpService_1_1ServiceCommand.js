@@ -11,7 +11,6 @@ var structPumpService_1_1ServiceCommand =
     [ "hmiAudio", "structPumpService_1_1ServiceCommand.html#a8fb7e9516567be4712a274d8373fc3b8", null ],
     [ "payload", "structPumpService_1_1ServiceCommand.html#acd8bedc386252d74939f6cf7242f1100", null ],
     [ "phoneZone", "structPumpService_1_1ServiceCommand.html#ada46b40a005c5d016c3826282aad77d8", null ],
-    [ "pumpFault", "structPumpService_1_1ServiceCommand.html#a2a88d281d2714ffb520d9ec62592102c", null ],
     [ "receivedUptimeSec", "structPumpService_1_1ServiceCommand.html#ad781c2a3309276aae5c40cad614d399d", null ],
     [ "request", "structPumpService_1_1ServiceCommand.html#a98808bb0cb52d5222c935babc4518df6", null ],
     [ "safetyLimits", "structPumpService_1_1ServiceCommand.html#ac877f72aeede14bfc3ce516d8b03ae6d", null ],

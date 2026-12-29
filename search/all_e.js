@@ -61,7 +61,7 @@ var searchData=
   ['exceeds_5fmax_5fhourly_5fdelivery_58',['EXCEEDS_MAX_HOURLY_DELIVERY',['../SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817bad2cf743531410a666ae76552e13af8bb',1,'SafetyTypes.h']]],
   ['exceeds_5fmax_5fsingle_5fbolus_59',['EXCEEDS_MAX_SINGLE_BOLUS',['../SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba780ce918020207bcb0d6b838b60d51f9',1,'SafetyTypes.h']]],
   ['excessive_5fstep_5fjitter_60',['EXCESSIVE_STEP_JITTER',['../namespacePosSensorMath.html#afb910d62bbc23851fd4549ef989539ada910dc88bcf2f03c1ff4a77ebdd3d316d',1,'PosSensorMath']]],
-  ['executeaudioaction_61',['executeAudioAction',['../classPumpService.html#a3bd5b0520ad1ccb05412b6b527768aa2',1,'PumpService']]],
+  ['executeaudioaction_61',['executeAudioAction',['../classPumpService.html#a2dba417d01dd69061f9b4ccf48110736',1,'PumpService']]],
   ['existing_20code_20cleanup_20hardware_20driver_20polish_20unit_20test_20baseline_62',['Phase 1 — Existing Code Cleanup, Hardware-Driver Polish &amp;amp; Unit Test Baseline',['../md_doc_2roadmap.html#phase-1--existing-code-cleanup-hardware-driver-polish--unit-test-baseline',1,'']]],
   ['exitupdatemodeifactive_63',['exitUpdateModeIfActive',['../classDfuService.html#a7589fde4f94c6d888911bebde3a3fb39',1,'DfuService']]],
   ['expectbolus_64',['expectBolus',['../classIdsReadModel.html#a9a2aadc78660ee5f094df8e22b7204e1',1,'IdsReadModel']]],

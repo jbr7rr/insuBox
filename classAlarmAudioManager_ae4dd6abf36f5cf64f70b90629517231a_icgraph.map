@@ -1,0 +1,5 @@
+<map id="AlarmAudioManager::needsPeriodicTick" name="AlarmAudioManager::needsPeriodicTick">
+<area shape="rect" id="Node000001" title="Check whether any tracked alarm requires periodic tick() wakeups (sounding or snoozed)." alt="" coords="107,5,269,50"/>
+<area shape="rect" id="Node000002" href="$tst__AlarmAudioManager_8cpp.html#ac75b8fdb0915c5b9863a38d70869a083" title=" " alt="" coords="5,14,59,42"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="89,29,59,30,59,25,94,27"/>
+</map>

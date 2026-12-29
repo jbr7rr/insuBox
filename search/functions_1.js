@@ -45,11 +45,12 @@ var searchData=
   ['applymissedshift_42',['applyMissedShift',['../classDeliveryLedger.html#a79f66e0da575d03c0f8f932de8441e47',1,'DeliveryLedger']]],
   ['applypatienttype_43',['applyPatientType',['../classhmi__ui_1_1SafetyLimitsScreen.html#ad1ad6c3e721faffcd54ef8c2b405a0b1',1,'hmi_ui::SafetyLimitsScreen']]],
   ['applyphasepins_44',['applyPhasePins',['../classDrv8426eDriver.html#a2c559157d2ef058506e4f1972418b740',1,'Drv8426eDriver']]],
-  ['applytherapystoplocked_45',['applyTherapyStopLocked',['../classPumpService.html#a55ead7a61d92ed97299e81d09e4ec13c',1,'PumpService']]],
-  ['areallsensorsready_46',['areAllSensorsReady',['../classPosSensor.html#a412d760ab883473d7aa9dd08f88d041b',1,'PosSensor']]],
-  ['armabsolutealarm_47',['armAbsoluteAlarm',['../classCounterStepTimer.html#a7804badcb52bc2c3c5b18e76e416d6bd',1,'CounterStepTimer']]],
-  ['as_5fcurrent_5ftime_48',['as_current_time',['../namespacetest__time.html#a0d4e4be77cc96ac059a07e37e4215bce',1,'test_time']]],
-  ['ask_49',['ask',['../classIdsReadModelTest.html#ae286583fa227b34b5a9137cf350158d1',1,'IdsReadModelTest::ask()'],['../namespacesteps.html#ab7e1b5b39d95664ef06481752771b3f7',1,'steps.ask()']]],
-  ['askstatusreader_50',['askStatusReader',['../classInsulinDeliveryDeviceTest.html#aaf3ca5f00af153cf488b223b8df2a3e6',1,'InsulinDeliveryDeviceTest']]],
-  ['authcancel_51',['authCancel',['../classBLEComm.html#a9b65a891b9767491bdd511806347bfbc',1,'BLEComm']]]
+  ['applyquantizationresidual_45',['applyQuantizationResidual',['../classBasalScheduler.html#ae86010eefc4875484163e37d6e5dc2f5',1,'BasalScheduler']]],
+  ['applytherapystoplocked_46',['applyTherapyStopLocked',['../classPumpService.html#a55ead7a61d92ed97299e81d09e4ec13c',1,'PumpService']]],
+  ['areallsensorsready_47',['areAllSensorsReady',['../classPosSensor.html#a412d760ab883473d7aa9dd08f88d041b',1,'PosSensor']]],
+  ['armabsolutealarm_48',['armAbsoluteAlarm',['../classCounterStepTimer.html#a7804badcb52bc2c3c5b18e76e416d6bd',1,'CounterStepTimer']]],
+  ['as_5fcurrent_5ftime_49',['as_current_time',['../namespacetest__time.html#a0d4e4be77cc96ac059a07e37e4215bce',1,'test_time']]],
+  ['ask_50',['ask',['../classIdsReadModelTest.html#ae286583fa227b34b5a9137cf350158d1',1,'IdsReadModelTest::ask()'],['../namespacesteps.html#ab7e1b5b39d95664ef06481752771b3f7',1,'steps.ask()']]],
+  ['askstatusreader_51',['askStatusReader',['../classInsulinDeliveryDeviceTest.html#aaf3ca5f00af153cf488b223b8df2a3e6',1,'InsulinDeliveryDeviceTest']]],
+  ['authcancel_52',['authCancel',['../classBLEComm.html#a9b65a891b9767491bdd511806347bfbc',1,'BLEComm']]]
 ];

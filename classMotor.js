@@ -25,6 +25,7 @@ var classMotor =
     [ "deliver", "classMotor.html#ad3a6e4e0e538a86f8adf47d1aaee4e29", null ],
     [ "disableDriver", "classMotor.html#af13fa653c670647c411470e0e96caa04", null ],
     [ "finishFromIsrLocked", "classMotor.html#a82a69a61637efd5dedb4caec75748fea", null ],
+    [ "floorAlignedUnits", "classMotor.html#aae53c78a52110daf04816c708a6d2d4d", null ],
     [ "getPosition", "classMotor.html#a9a7dcbadb4e0787095f8da47afb2bc76", null ],
     [ "initWorkItems", "classMotor.html#ac17854d9aaca58407e1994c78d0c7154", null ],
     [ "loadCb", "classMotor.html#aeaedbf26f2f36e1aaa3113c78c4b0896", null ],

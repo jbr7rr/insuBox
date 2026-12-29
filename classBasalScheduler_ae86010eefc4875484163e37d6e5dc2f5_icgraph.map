@@ -1,0 +1,5 @@
+<map id="BasalScheduler::applyQuantizationResidual" name="BasalScheduler::applyQuantizationResidual">
+<area shape="rect" id="Node000001" title="Feed a small motor step&#45;quantization residual (requested &#45; delivered) back into the accumulator." alt="" coords="107,5,355,50"/>
+<area shape="rect" id="Node000002" href="$tst__BasalScheduler_8cpp.html#a88c26f3da2e77324154e5d23dd29690e" title=" " alt="" coords="5,14,59,42"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="89,29,60,30,59,25,94,27"/>
+</map>
