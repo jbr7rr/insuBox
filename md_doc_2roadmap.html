@@ -134,7 +134,7 @@ Phase 2 — Safety Core, <span class="tt">v0.3</span> Bring-Up &amp; IEC 60601-2
 <li class="checked"><b>Safety &amp; Therapy Core inside <span class="tt"><a class="el" href="classPumpService.html" title="Class C pump service coordinating safety gating, basal scheduling, persistence, and actuation.">PumpService</a></span>:</b><ul>
 <li><span class="tt"><a class="el" href="classSafetySupervisor.html" title="Class C delivery safety gatekeeper enforcing limits, interlocks, and clock monotonicity.">SafetySupervisor</a></span> (max single bolus, max basal rate, max hourly delivery cap, primed/attached reservoir checks, active mode mutex, USB-C wear-interlock hook) — ≥ 95% line &amp; branch coverage.</li>
 <li><span class="tt"><a class="el" href="classBasalScheduler.html">BasalScheduler</a></span> (24 h basal profiles + TBR, midnight rollover, zero silent missed-tick catch-up boluses) — ≥ 90% coverage.</li>
-<li><span class="tt"><a class="el" href="classIStorage.html">IStorage</a></span> + <span class="tt"><a class="el" href="classDeliveryLedger.html">DeliveryLedger</a></span> (NVS/Flash persistence for limits, basal profiles, calibration LUT, 2-bit <span class="tt">DRV8426E</span> electrical phase, plunger state recovery, delivery/alarm/fault ring log).</li>
+<li><span class="tt"><a class="el" href="classIStorage.html">IStorage</a></span> + <span class="tt"><a class="el" href="classDeliveryLedger.html">DeliveryLedger</a></span> (single-pass NVS/Flash persistence for limits, basal profiles, plunger state recovery, delivery/alarm/fault ring log; <span class="tt"><a class="el" href="classDrv8426eDriver.html" title="TI DRV8426E PH/EN stepper driver supporting single-full-step sleep/wake with persisted 2-bit phase.">Drv8426eDriver</a></span> and <span class="tt"><a class="el" href="classPosSensor.html">PosSensor</a></span> persist electrical phase and calibration LUT directly via Zephyr <span class="tt">settings</span>).</li>
 </ul>
 </li>
 </ul>
@@ -151,9 +151,14 @@ Phase 2 — Safety Core, <span class="tt">v0.3</span> Bring-Up &amp; IEC 60601-2
 <li><span class="tt"><a class="el" href="classPowerService.html" title="Event-driven service coordinating battery status, annunciations, and USB wear-interlock.">PowerService</a></span> + <span class="tt"><a class="el" href="classInsuBoxPowerDevice.html" title="Hardware power-sensing backend owning 1S 18650 SoC/hysteresis, BQ24074 status decoding,...">InsuBoxPowerDevice</a></span> (battery SoC &amp; low/critical alarms, fail-closed <span class="tt">CHRG_PG</span>/<span class="tt">CHRG_STAT</span>, USB-C wear-interlock event).</li>
 </ul>
 </li>
-<li class="unchecked"><b>Closed-Loop Occlusion Detection, Stray-Field Checks &amp; Class C Alarm Core:</b><ul>
+</ul>
+<ul class="check">
+<li class="checked"><b>Class C Alarm Audio Core:</b><ul>
+<li><span class="tt"><a class="el" href="classBuzzer.html">Buzzer</a></span>, <span class="tt"><a class="el" href="classAlarmAudioManager.html" title="Class C alarm cadence, bounded snooze, and HMI-chime preemption manager.">AlarmAudioManager</a></span>, and <span class="tt"><a class="el" href="structActiveAnnunciations.html" title="Authoritative list of active annunciations, acknowledgement, and snooze state.">ActiveAnnunciations</a></span> live inside Class C <span class="tt"><a class="el" href="classPumpService.html" title="Class C pump service coordinating safety gating, basal scheduling, persistence, and actuation.">PumpService</a></span> / <span class="tt"><a class="el" href="classIPumpDevice.html">IPumpDevice</a></span>, with persistent occlusion/mechanical/empty lockouts across reboot.</li>
+</ul>
+</li>
+<li class="unchecked"><b>Closed-Loop Occlusion Detection &amp; Stray-Field Checks:</b><ul>
 <li>Closed-loop step-vs-Hall discrepancy monitoring for real-time occlusion &amp; mechanical stall detection + 3-sensor stray magnetic field anomaly checks.</li>
-<li>Move <span class="tt"><a class="el" href="classBuzzer.html">Buzzer</a></span> &amp; critical alarm cadence into Class C safety core, persist occlusion/mechanical/empty lockouts across reboot.</li>
 </ul>
 </li>
 </ul>

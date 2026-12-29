@@ -24,7 +24,7 @@ var searchData=
   ['weak_5fmagnet_5fsignal_21',['WEAK_MAGNET_SIGNAL',['../namespacePosSensorMath.html#afb910d62bbc23851fd4549ef989539adaac5030bd0cefcba848a005149a2c6971',1,'PosSensorMath']]],
   ['week_22',['week',['../structDstChange.html#ae3a9a9fab2ccc209f46eeb6c07b0b26a',1,'DstChange']]],
   ['weekday_23',['weekday',['../structDstChange.html#a411dcdd4bb84ff1e939dc96b1938676e',1,'DstChange']]],
-  ['west_20twister_24',['2.2 Unit Tests (&lt;span class=&quot;tt&quot;&gt;west twister&lt;/span&gt;)',['../md_doc_2test__plan.html#autotoc_md22-unit-tests-west-twister',1,'']]],
+  ['west_20twister_24',['2.2 Unit Tests (&lt;span class=&quot;tt&quot;&gt;./run_tests.sh&lt;/span&gt; / &lt;span class=&quot;tt&quot;&gt;west twister&lt;/span&gt;)',['../md_doc_2test__plan.html#autotoc_md22-unit-tests-run_testssh--west-twister',1,'']]],
   ['which_5fhour_25',['WHICH_HOUR',['../classhmi__ui_1_1TimeScreen.html#a8a4e6df8cec6d9e84c2c27d5b945db46ab008ba19ca08d69da16b2d6693c8029e',1,'hmi_ui::TimeScreen']]],
   ['window_5fsec_26',['WINDOW_SEC',['../namespacetest__pairing.html#a2d0ce5c59d344123b63635649c507a18',1,'test_pairing']]],
   ['with_20sysbuild_27',['2. Building with &lt;span class=&quot;tt&quot;&gt;sysbuild&lt;/span&gt;',['../md_doc_2usb__dfu.html#autotoc_md2-building-with-sysbuild',1,'']]],

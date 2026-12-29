@@ -113,7 +113,7 @@ var searchData=
   ['testevent2_110',['TestEvent2',['../structTestEvent2.html',1,'']]],
   ['tests_111',['Tests',['../md_doc_2test__plan.html#autotoc_md24-ble-end-to-end-tests',1,'2.4 BLE End-to-End Tests'],['../md_doc_2test__plan.html#autotoc_md3-writing-new-unit-tests',1,'3. Writing New Unit Tests'],['../dir_7027c30fd26e9385c7c184b608bef92f.html#ble-end-to-end-tests',1,'BLE End-to-End Tests']]],
   ['tests_20native_5fsim_112',['2. Run Unit Tests (&lt;span class=&quot;tt&quot;&gt;native_sim&lt;/span&gt;)',['../index.html#autotoc_md2-run-unit-tests-native_sim',1,'']]],
-  ['tests_20west_20twister_113',['2.2 Unit Tests (&lt;span class=&quot;tt&quot;&gt;west twister&lt;/span&gt;)',['../md_doc_2test__plan.html#autotoc_md22-unit-tests-west-twister',1,'']]],
+  ['tests_20run_5ftests_20sh_20west_20twister_113',['2.2 Unit Tests (&lt;span class=&quot;tt&quot;&gt;./run_tests.sh&lt;/span&gt; / &lt;span class=&quot;tt&quot;&gt;west twister&lt;/span&gt;)',['../md_doc_2test__plan.html#autotoc_md22-unit-tests-run_testssh--west-twister',1,'']]],
   ['testtimezone_2eh_114',['TestTimeZone.h',['../TestTimeZone_8h.html',1,'']]],
   ['therapy_5fcontrol_5fstate_5fchanged_115',['THERAPY_CONTROL_STATE_CHANGED',['../IdsEnums_8h.html#a9582542d6677118770f8d497c8bff8a6a1395b346a66c255b96bb98c1ed7950da',1,'THERAPY_CONTROL_STATE_CHANGED:&#160;IdsEnums.h'],['../IdsEnums_8h.html#ad91823b3e43beef5ccd12321e1d0e0c4a1395b346a66c255b96bb98c1ed7950da',1,'THERAPY_CONTROL_STATE_CHANGED:&#160;IdsEnums.h']]],
   ['therapy_5fstate_5fchanged_116',['THERAPY_STATE_CHANGED',['../HistoryTypes_8h.html#a86e2dcc9f719cd1f254ea424b4c7a4bca95bdd080f66d013c41e2ba37fbb7e19a',1,'HistoryTypes.h']]],
@@ -224,7 +224,7 @@ var searchData=
   ['tunes_2eh_221',['Tunes.h',['../Tunes_8h.html',1,'']]],
   ['turn_5foff_222',['turn_off',['../classphone_1_1Phone.html#aa00fa9ebb8bd4aaf9a783ed69a5107c3',1,'phone::Phone']]],
   ['turn_5fon_223',['turn_on',['../classphone_1_1Phone.html#a6111eaf94df4164541f5c99066717dbf',1,'phone::Phone']]],
-  ['twister_224',['2.2 Unit Tests (&lt;span class=&quot;tt&quot;&gt;west twister&lt;/span&gt;)',['../md_doc_2test__plan.html#autotoc_md22-unit-tests-west-twister',1,'']]],
+  ['twister_224',['2.2 Unit Tests (&lt;span class=&quot;tt&quot;&gt;./run_tests.sh&lt;/span&gt; / &lt;span class=&quot;tt&quot;&gt;west twister&lt;/span&gt;)',['../md_doc_2test__plan.html#autotoc_md22-unit-tests-run_testssh--west-twister',1,'']]],
   ['two_20tier_20signing_20key_20model_225',['1. Two-Tier Signing Key Model',['../md_doc_2usb__dfu.html#autotoc_md1-two-tier-signing-key-model',1,'']]],
   ['type_226',['type',['../structAlarmMetadata.html#a1d10b490762e320c95c1e09100616b63',1,'AlarmMetadata::type'],['../structAlarmAudioManager_1_1TrackedAlarm.html#aa0bf01425be5ff594c2a4760c2932e2c',1,'AlarmAudioManager::TrackedAlarm::type'],['../structLedgerLogEntry.html#af08654f501b195c48c0dde7029c108b7',1,'LedgerLogEntry::type'],['../structPumpService_1_1ServiceCommand.html#a8527c9dbb05303c8d815340fa7ef2db2',1,'PumpService::ServiceCommand::type'],['../structPumpService_1_1AnnunciationSeqEntry.html#abae334341ab57ec4db522424a88f6f2e',1,'PumpService::AnnunciationSeqEntry::type']]]
 ];

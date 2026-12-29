@@ -150,6 +150,7 @@ var searchData=
   ['run_147',['RUN',['../namespacesteps.html#aac4c391fa9c263499fe0ed8b8aaa59a5',1,'steps.RUN'],['../IdsEnums_8h.html#ad323b6c1ea460eb65119cf369f7fd88ea855520d2a5b0b1a64b939e7e30889e2a',1,'RUN:&#160;IdsEnums.h']]],
   ['run_148',['run',['../classIdsCommandHandler.html#a291641492ca6ab00d5591c48bb07aba7',1,'IdsCommandHandler::run()'],['../classHistoryExportTest.html#ac4e878b4143d0bdaa4bf75261d046ca3',1,'HistoryExportTest::run()']]],
   ['run_20unit_20tests_20native_5fsim_149',['2. Run Unit Tests (&lt;span class=&quot;tt&quot;&gt;native_sim&lt;/span&gt;)',['../index.html#autotoc_md2-run-unit-tests-native_sim',1,'']]],
-  ['run_5ftherapy_150',['RUN_THERAPY',['../namespacetest__commands.html#a3e6eafdd8c7b8e9804405f2eaf3ea7a7',1,'test_commands']]],
-  ['running_151',['running',['../structFakeStepTimer_1_1State.html#a5fb8e9087265dec55fbafc175c78fe7e',1,'FakeStepTimer::State']]]
+  ['run_5ftests_20sh_20west_20twister_150',['2.2 Unit Tests (&lt;span class=&quot;tt&quot;&gt;./run_tests.sh&lt;/span&gt; / &lt;span class=&quot;tt&quot;&gt;west twister&lt;/span&gt;)',['../md_doc_2test__plan.html#autotoc_md22-unit-tests-run_testssh--west-twister',1,'']]],
+  ['run_5ftherapy_151',['RUN_THERAPY',['../namespacetest__commands.html#a3e6eafdd8c7b8e9804405f2eaf3ea7a7',1,'test_commands']]],
+  ['running_152',['running',['../structFakeStepTimer_1_1State.html#a5fb8e9087265dec55fbafc175c78fe7e',1,'FakeStepTimer::State']]]
 ];

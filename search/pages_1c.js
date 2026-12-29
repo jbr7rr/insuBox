@@ -5,7 +5,7 @@ var searchData=
   ['unit_20test_20baseline_2',['Phase 1 — Existing Code Cleanup, Hardware-Driver Polish &amp;amp; Unit Test Baseline',['../md_doc_2roadmap.html#phase-1--existing-code-cleanup-hardware-driver-polish--unit-test-baseline',1,'']]],
   ['unit_20tests_3',['3. Writing New Unit Tests',['../md_doc_2test__plan.html#autotoc_md3-writing-new-unit-tests',1,'']]],
   ['unit_20tests_20native_5fsim_4',['2. Run Unit Tests (&lt;span class=&quot;tt&quot;&gt;native_sim&lt;/span&gt;)',['../index.html#autotoc_md2-run-unit-tests-native_sim',1,'']]],
-  ['unit_20tests_20west_20twister_5',['2.2 Unit Tests (&lt;span class=&quot;tt&quot;&gt;west twister&lt;/span&gt;)',['../md_doc_2test__plan.html#autotoc_md22-unit-tests-west-twister',1,'']]],
+  ['unit_20tests_20run_5ftests_20sh_20west_20twister_5',['2.2 Unit Tests (&lt;span class=&quot;tt&quot;&gt;./run_tests.sh&lt;/span&gt; / &lt;span class=&quot;tt&quot;&gt;west twister&lt;/span&gt;)',['../md_doc_2test__plan.html#autotoc_md22-unit-tests-run_testssh--west-twister',1,'']]],
   ['units_6',['Generating Your Own Signing Key (Required for Controlled / Personal Units)',['../md_doc_2usb__dfu.html#generating-your-own-signing-key-required-for-controlled--personal-units',1,'']]],
   ['units_20or_20blank_20boards_7',['3. Initial Flash (SWD — Controlled Units or Blank Boards)',['../md_doc_2usb__dfu.html#autotoc_md3-initial-flash-swd--controlled-units-or-blank-boards',1,'']]],
   ['until_20hmi_20confirmation_8',['Clinical Build (Default — USB MCUmgr Disabled Until HMI Confirmation)',['../md_doc_2usb__dfu.html#clinical-build-default--usb-mcumgr-disabled-until-hmi-confirmation',1,'']]],

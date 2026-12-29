@@ -19,7 +19,7 @@ var NAVTREEINDEX13 =
 "md_doc_2test__plan.html#autotoc_md1-software-safety-classification--coverage-targets":[5,0],
 "md_doc_2test__plan.html#autotoc_md2-automated-verification-gates-ci--local":[5,1],
 "md_doc_2test__plan.html#autotoc_md21-code-formatting-clang-format":[5,1,0],
-"md_doc_2test__plan.html#autotoc_md22-unit-tests-west-twister":[5,1,1],
+"md_doc_2test__plan.html#autotoc_md22-unit-tests-run_testssh--west-twister":[5,1,1],
 "md_doc_2test__plan.html#autotoc_md23-code-coverage-gcovr--matches-ci":[5,1,2],
 "md_doc_2test__plan.html#autotoc_md24-ble-end-to-end-tests":[5,1,3],
 "md_doc_2test__plan.html#autotoc_md25-build--clinical-config-segregation-checks":[5,1,4],
