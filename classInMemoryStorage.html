@@ -124,6 +124,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a9a7f7ffb2619e29acb56bcdd2ec83e45"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read a previously persisted binary blob.  <br /></td></tr>
 <tr class="memitem:abace4bce3c2d7aa63c3446c4181e5f6f" id="r_abace4bce3c2d7aa63c3446c4181e5f6f"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abace4bce3c2d7aa63c3446c4181e5f6f">remove</a> (const char *key) override</td></tr>
 <tr class="memdesc:abace4bce3c2d7aa63c3446c4181e5f6f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Delete a persisted key.  <br /></td></tr>
+<tr class="memitem:a899e23643ba17bc639f303261b52c663" id="r_a899e23643ba17bc639f303261b52c663"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a899e23643ba17bc639f303261b52c663">loadAll</a> (<a class="el" href="classIStorage.html#a977e9a3be2323daf098bd93a07311a8c">LoadAllCallback</a> cb, void *ctx, void *scratch, size_t scratchSize) override</td></tr>
+<tr class="memdesc:a899e23643ba17bc639f303261b52c663"><td class="mdescLeft">&#160;</td><td class="mdescRight">Scan all keys in this storage subtree in a single pass.  <br /></td></tr>
 <tr class="memitem:ae315d8bfa7f72e56d179e5783a7d6fba" id="r_ae315d8bfa7f72e56d179e5783a7d6fba"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae315d8bfa7f72e56d179e5783a7d6fba">corruptKey</a> (const char *key, const std::vector&lt; uint8_t &gt; &amp;raw)</td></tr>
 <tr class="memitem:a176d194c686a47bb4150e43bc275baa3" id="r_a176d194c686a47bb4150e43bc275baa3"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a176d194c686a47bb4150e43bc275baa3">setFailInit</a> (bool fail)</td></tr>
 <tr class="memitem:a39d070bc826d179c61a00c946687e975" id="r_a39d070bc826d179c61a00c946687e975"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a39d070bc826d179c61a00c946687e975">setFailNextWrite</a> (bool fail)</td></tr>
@@ -133,6 +135,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a5f00e5b2f25c2c20ddcbe6564a677931" id="r_a5f00e5b2f25c2c20ddcbe6564a677931"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5f00e5b2f25c2c20ddcbe6564a677931">hasKey</a> (const char *key) const</td></tr>
 <tr class="memitem:a8ce9f0735dc3b941794ad2698419fa97" id="r_a8ce9f0735dc3b941794ad2698419fa97"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8ce9f0735dc3b941794ad2698419fa97">clear</a> ()</td></tr>
 <tr class="memitem:a2c8afca2263efb98e5ecf088f1855fb5" id="r_a2c8afca2263efb98e5ecf088f1855fb5"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2c8afca2263efb98e5ecf088f1855fb5">getWriteCount</a> () const</td></tr>
+<tr class="memitem:a56a3b0422658c49d388e14280196a8e5" id="r_a56a3b0422658c49d388e14280196a8e5"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a56a3b0422658c49d388e14280196a8e5">getReadCount</a> () const</td></tr>
+<tr class="memitem:ac89636403bde4ffa362709e09e0d9951" id="r_ac89636403bde4ffa362709e09e0d9951"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac89636403bde4ffa362709e09e0d9951">getLoadAllCount</a> () const</td></tr>
 <tr class="memitem:a599109dbb7f7940880d017d98740052f" id="r_a599109dbb7f7940880d017d98740052f"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a599109dbb7f7940880d017d98740052f">getLastWriteBytes</a> () const</td></tr>
 <tr class="inherit_header pub_methods_classIStorage"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classIStorage')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="classIStorage.html">IStorage</a></td></tr>
 <tr class="memitem:a495b0c7836ca3d910c0d613ea9052381 inherit pub_methods_classIStorage" id="r_a495b0c7836ca3d910c0d613ea9052381"><td class="memItemLeft" align="right" valign="top">virtual&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classIStorage.html#a495b0c7836ca3d910c0d613ea9052381">~IStorage</a> ()=default</td></tr>
@@ -142,6 +146,8 @@ Public Member Functions</h2></td></tr>
 Private Attributes</h2></td></tr>
 <tr class="memitem:a45ac2dc8dade7c23bb977032b4e807d4" id="r_a45ac2dc8dade7c23bb977032b4e807d4"><td class="memItemLeft" align="right" valign="top">std::map&lt; std::string, std::vector&lt; uint8_t &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a45ac2dc8dade7c23bb977032b4e807d4">mStore</a></td></tr>
 <tr class="memitem:acaee6c79787cdb0dc81aa03ae9142eea" id="r_acaee6c79787cdb0dc81aa03ae9142eea"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acaee6c79787cdb0dc81aa03ae9142eea">mWriteCount</a> {0U}</td></tr>
+<tr class="memitem:afb7d8571ad3714ac50ec1dd1ed34e4df" id="r_afb7d8571ad3714ac50ec1dd1ed34e4df"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afb7d8571ad3714ac50ec1dd1ed34e4df">mReadCount</a> {0U}</td></tr>
+<tr class="memitem:a2295034f51924f62bb57fb2dcd64d56d" id="r_a2295034f51924f62bb57fb2dcd64d56d"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2295034f51924f62bb57fb2dcd64d56d">mLoadAllCount</a> {0U}</td></tr>
 <tr class="memitem:a61e834b9dda6a992f8355aac76833566" id="r_a61e834b9dda6a992f8355aac76833566"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a61e834b9dda6a992f8355aac76833566">mLastWriteBytes</a> {0U}</td></tr>
 <tr class="memitem:a94279177d89f058699240faacf33c7b6" id="r_a94279177d89f058699240faacf33c7b6"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a94279177d89f058699240faacf33c7b6">mFailInit</a> {false}</td></tr>
 <tr class="memitem:a678d5e4e3c516dda15bf68da72ef4a87" id="r_a678d5e4e3c516dda15bf68da72ef4a87"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a678d5e4e3c516dda15bf68da72ef4a87">mFailNextWrite</a> {false}</td></tr>
@@ -151,6 +157,9 @@ Private Attributes</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-inherited" class="groupheader"><a id="inherited" name="inherited"></a>
 Additional Inherited Members</h2></td></tr>
+<tr class="inherit_header pub_types_classIStorage"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_types_classIStorage')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Types inherited from <a class="el" href="classIStorage.html">IStorage</a></td></tr>
+<tr class="memitem:a977e9a3be2323daf098bd93a07311a8c inherit pub_types_classIStorage" id="r_a977e9a3be2323daf098bd93a07311a8c"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classIStorage.html#a977e9a3be2323daf098bd93a07311a8c">LoadAllCallback</a> = void (*)(const char *key, int readRc, const void *data, size_t len, void *ctx)</td></tr>
+<tr class="memdesc:a977e9a3be2323daf098bd93a07311a8c inherit pub_types_classIStorage"><td class="mdescLeft">&#160;</td><td class="mdescRight">Callback invoked for each stored key visited by <span class="tt"><a class="el" href="classIStorage.html#a08b19d59fb09ecf4069ee5d53e262419" title="Scan all keys in this storage subtree in a single pass.">loadAll()</a></span>.  <br /></td></tr>
 <tr class="inherit_header pub_static_attribs_classIStorage"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_static_attribs_classIStorage')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Static Public Attributes inherited from <a class="el" href="classIStorage.html">IStorage</a></td></tr>
 <tr class="memitem:ae2da68fe7646bca2a35b986c80ffa4e1 inherit pub_static_attribs_classIStorage" id="r_ae2da68fe7646bca2a35b986c80ffa4e1"><td class="memItemLeft" align="right" valign="top">static constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classIStorage.html#ae2da68fe7646bca2a35b986c80ffa4e1">MAX_BLOB_BYTES</a> = 4000U</td></tr>
 <tr class="memdesc:ae2da68fe7646bca2a35b986c80ffa4e1 inherit pub_static_attribs_classIStorage"><td class="mdescLeft">&#160;</td><td class="mdescRight">Maximum single blob size guaranteed to fit in a 4096-byte NVS sector with overhead.  <br /></td></tr>
@@ -289,6 +298,76 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
+<a id="ac89636403bde4ffa362709e09e0d9951" name="ac89636403bde4ffa362709e09e0d9951"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac89636403bde4ffa362709e09e0d9951">&#9670;&#160;</a></span>getLoadAllCount()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">size_t InMemoryStorage::getLoadAllCount </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classInMemoryStorage_ac89636403bde4ffa362709e09e0d9951_icgraph.png" border="0" usemap="#aclassInMemoryStorage_ac89636403bde4ffa362709e09e0d9951_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassInMemoryStorage_ac89636403bde4ffa362709e09e0d9951_icgraph" id="aclassInMemoryStorage_ac89636403bde4ffa362709e09e0d9951_icgraph">
+<area shape="rect" title=" " alt="" coords="107,5,304,50"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a4986cff3227dd9a35c14e9fe93b19ce9" title=" " alt="" coords="5,14,59,42"/>
+<area shape="poly" title=" " alt="" coords="88,29,59,30,59,25,93,27"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="a56a3b0422658c49d388e14280196a8e5" name="a56a3b0422658c49d388e14280196a8e5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a56a3b0422658c49d388e14280196a8e5">&#9670;&#160;</a></span>getReadCount()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">size_t InMemoryStorage::getReadCount </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classInMemoryStorage_a56a3b0422658c49d388e14280196a8e5_icgraph.png" border="0" usemap="#aclassInMemoryStorage_a56a3b0422658c49d388e14280196a8e5_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassInMemoryStorage_a56a3b0422658c49d388e14280196a8e5_icgraph" id="aclassInMemoryStorage_a56a3b0422658c49d388e14280196a8e5_icgraph">
+<area shape="rect" title=" " alt="" coords="107,5,306,50"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a4986cff3227dd9a35c14e9fe93b19ce9" title=" " alt="" coords="5,14,59,42"/>
+<area shape="poly" title=" " alt="" coords="89,29,60,30,59,25,93,27"/>
+</map>
+</div>
+
+</div>
+</div>
 <a id="a2c8afca2263efb98e5ecf088f1855fb5" name="a2c8afca2263efb98e5ecf088f1855fb5"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a2c8afca2263efb98e5ecf088f1855fb5">&#9670;&#160;</a></span>getWriteCount()</h2>
 
@@ -386,6 +465,59 @@ Here is the caller graph for this function:</div>
 <dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> on failure. </dd></dl>
 
 <p>Implements <a class="el" href="classIStorage.html#a0c9636db2de249db15471e127b5af857">IStorage</a>.</p>
+
+</div>
+</div>
+<a id="a899e23643ba17bc639f303261b52c663" name="a899e23643ba17bc639f303261b52c663"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a899e23643ba17bc639f303261b52c663">&#9670;&#160;</a></span>loadAll()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int InMemoryStorage::loadAll </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classIStorage.html#a977e9a3be2323daf098bd93a07311a8c">LoadAllCallback</a></td>          <td class="paramname"><span class="paramname"><em>cb</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">void *</td>          <td class="paramname"><span class="paramname"><em>ctx</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">void *</td>          <td class="paramname"><span class="paramname"><em>scratch</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>scratchSize</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Scan all keys in this storage subtree in a single pass. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">cb</td><td>Callback invoked once per stored key. </td></tr>
+    <tr><td class="paramname">ctx</td><td>Opaque context forwarded to <code class="param">cb</code>. </td></tr>
+    <tr><td class="paramname">scratch</td><td>Caller-provided buffer used to read each blob without heap allocation. </td></tr>
+    <tr><td class="paramname">scratchSize</td><td>Capacity of <code class="param">scratch</code> in bytes. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> if the subtree scan itself failed. </dd></dl>
+
+<p>Implements <a class="el" href="classIStorage.html#a08b19d59fb09ecf4069ee5d53e262419">IStorage</a>.</p>
 
 </div>
 </div>
@@ -723,9 +855,11 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classInMemoryStorage_af70f68ef652a582b297f775663a8f111_icgraph.png" border="0" usemap="#aclassInMemoryStorage_af70f68ef652a582b297f775663a8f111_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassInMemoryStorage_af70f68ef652a582b297f775663a8f111_icgraph" id="aclassInMemoryStorage_af70f68ef652a582b297f775663a8f111_icgraph">
-<area shape="rect" title=" " alt="" coords="107,5,325,33"/>
+<area shape="rect" title=" " alt="" coords="107,32,325,60"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#a99fb8052234fe97b56e89d03a08a043f" title=" " alt="" coords="5,5,59,33"/>
-<area shape="poly" title=" " alt="" coords="89,20,59,22,59,17,94,18"/>
+<area shape="poly" title=" " alt="" coords="100,31,60,26,59,20,104,28"/>
+<area shape="rect" href="tst__PumpService_8cpp.html#a0ce5b751fd429ed52cd926d6082b7557" title=" " alt="" coords="5,57,59,85"/>
+<area shape="poly" title=" " alt="" coords="94,63,60,70,59,65,99,61"/>
 </map>
 </div>
 
@@ -889,6 +1023,28 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
+<a id="a2295034f51924f62bb57fb2dcd64d56d" name="a2295034f51924f62bb57fb2dcd64d56d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2295034f51924f62bb57fb2dcd64d56d">&#9670;&#160;</a></span>mLoadAllCount</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">size_t InMemoryStorage::mLoadAllCount {0U}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a070d2c3fcb3a99b7866270b19b9b473b" name="a070d2c3fcb3a99b7866270b19b9b473b"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a070d2c3fcb3a99b7866270b19b9b473b">&#9670;&#160;</a></span>mOnWrite</h2>
 
@@ -900,6 +1056,28 @@ Here is the caller graph for this function:</div>
       <table class="memname">
         <tr>
           <td class="memname">std::function&lt;void(const std::string &amp;)&gt; InMemoryStorage::mOnWrite</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="afb7d8571ad3714ac50ec1dd1ed34e4df" name="afb7d8571ad3714ac50ec1dd1ed34e4df"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afb7d8571ad3714ac50ec1dd1ed34e4df">&#9670;&#160;</a></span>mReadCount</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">size_t InMemoryStorage::mReadCount {0U}</td>
         </tr>
       </table>
   </td>

@@ -1,12 +1,15 @@
 <map id="IdsCommandHandler::startRequest" name="IdsCommandHandler::startRequest">
-<area shape="rect" id="Node000001" title=" " alt="" coords="945,5,1111,50"/>
-<area shape="rect" id="Node000002" href="$classIdsCommandHandler.html#a291641492ca6ab00d5591c48bb07aba7" title=" " alt="" coords="495,14,682,42"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="926,23,897,25,730,25,683,26,683,21,730,20,897,20,932,23"/>
-<area shape="rect" id="Node000005" href="$classIdsCommandHandler.html#ae2be76c8ae16d7b157e3ff59f35a19a8" title=" " alt="" coords="730,35,897,79"/>
-<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="932,41,897,48,897,43,926,41"/>
-<area shape="rect" id="Node000003" href="$classIdsCommandHandler.html#ab015b0e20cad8e9decd8b74fb602f8ff" title="Start a command. The previous one must be finished or abandoned." alt="" coords="281,5,447,50"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="477,28,448,30,447,25,482,27"/>
-<area shape="rect" id="Node000004" href="$classInsulinDeliveryDevice.html#a5e6cf4fa2e18cee0f7dded7e447fd5f3" title="Handle GATT write to the IDD Command Control Point characteristic." alt="" coords="5,5,233,50"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="262,28,234,30,233,25,268,27"/>
-<area shape="poly" id="edge5_Node000005_Node000002" title=" " alt="" coords="712,44,683,43,683,37,718,44"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="945,65,1111,110"/>
+<area shape="rect" id="Node000002" href="$classIdsCommandHandler.html#aa4de2f0b954f972f398183325303d8c3" title=" " alt="" coords="730,5,897,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="928,60,896,53,896,48,934,61"/>
+<area shape="rect" id="Node000003" href="$classIdsCommandHandler.html#a291641492ca6ab00d5591c48bb07aba7" title=" " alt="" coords="495,74,682,102"/>
+<area shape="poly" id="edge5_Node000001_Node000003" title=" " alt="" coords="926,88,683,90,683,85,932,87"/>
+<area shape="rect" id="Node000006" href="$classIdsCommandHandler.html#ae2be76c8ae16d7b157e3ff59f35a19a8" title=" " alt="" coords="730,125,897,170"/>
+<area shape="poly" id="edge6_Node000001_Node000006" title=" " alt="" coords="934,114,896,127,895,122,928,115"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="718,53,644,76,643,71,713,54"/>
+<area shape="rect" id="Node000004" href="$classIdsCommandHandler.html#ab015b0e20cad8e9decd8b74fb602f8ff" title="Start a command. The previous one must be finished or abandoned." alt="" coords="281,65,447,110"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="477,88,448,90,447,85,482,87"/>
+<area shape="rect" id="Node000005" href="$classInsulinDeliveryDevice.html#a5e6cf4fa2e18cee0f7dded7e447fd5f3" title="Handle GATT write to the IDD Command Control Point characteristic." alt="" coords="5,65,233,110"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="262,88,234,90,233,85,268,87"/>
+<area shape="poly" id="edge7_Node000006_Node000003" title=" " alt="" coords="713,121,643,105,644,99,718,122"/>
 </map>

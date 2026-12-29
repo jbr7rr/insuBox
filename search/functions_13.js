@@ -139,11 +139,12 @@ var searchData=
   ['subscribetimeevents_136',['subscribeTimeEvents',['../classPumpService.html#a69e1b19ce8e921ca59fba08894688600',1,'PumpService']]],
   ['swallowuntilrelease_137',['swallowUntilRelease',['../classhmi__ui_1_1WakeKeyFilter.html#a1193ae3f2315f93aabcede629267e67d',1,'hmi_ui::WakeKeyFilter::swallowUntilRelease()'],['../classhmi__test_1_1VfbEncoderHarness.html#ae3ed65dd9b71c2e0b42c85dd734a7641',1,'hmi_test::VfbEncoderHarness::swallowUntilRelease()']]],
   ['swallowuntilreleaseifheld_138',['swallowUntilReleaseIfHeld',['../classhmi__test_1_1VfbEncoderHarness.html#ae2354012b5d42c68d61ee6592c78084f',1,'hmi_test::VfbEncoderHarness']]],
-  ['syncclock_139',['syncClock',['../classSafetySupervisor.html#acdb7789da45fc9f9d286ca3b98d78e00',1,'SafetySupervisor']]],
-  ['syncpendingsafetystatelocked_140',['syncPendingSafetyStateLocked',['../classPumpService.html#a2100abacd2d18bd9ba8cfa6986e8f8ff',1,'PumpService']]],
-  ['syncplungerstatetoledger_141',['syncPlungerStateToLedger',['../classPumpService.html#ad213a5ac9cd283b6b77e4cb6b0976384',1,'PumpService']]],
-  ['syncpumpclocklocked_142',['syncPumpClockLocked',['../classPumpService.html#a2a5e0a690cd2c9bbfeade0ff18d6ea3d',1,'PumpService']]],
-  ['syncstatefromledgerlocked_143',['syncStateFromLedgerLocked',['../classPumpService.html#aaa9a8aef3dc2424eb861cd41ca2317a2',1,'PumpService']]],
-  ['sys_5finit_144',['SYS_INIT',['../InsuBoxHmiDevice_8cpp.html#a355356889726a25f54aff7a0878075dd',1,'InsuBoxHmiDevice.cpp']]],
-  ['systemidentifier_145',['systemIdentifier',['../namespacedevice__identity.html#a52c3981c895385202495cfb5ea15fb9a',1,'device_identity']]]
+  ['syncannunciationseqmirrorlocked_139',['syncAnnunciationSeqMirrorLocked',['../classPumpService.html#a0b716353eff5149abf151bf38e05138c',1,'PumpService']]],
+  ['syncclock_140',['syncClock',['../classSafetySupervisor.html#acdb7789da45fc9f9d286ca3b98d78e00',1,'SafetySupervisor']]],
+  ['syncpendingsafetystatelocked_141',['syncPendingSafetyStateLocked',['../classPumpService.html#a2100abacd2d18bd9ba8cfa6986e8f8ff',1,'PumpService']]],
+  ['syncplungerstatetoledger_142',['syncPlungerStateToLedger',['../classPumpService.html#ad213a5ac9cd283b6b77e4cb6b0976384',1,'PumpService']]],
+  ['syncpumpclocklocked_143',['syncPumpClockLocked',['../classPumpService.html#a2a5e0a690cd2c9bbfeade0ff18d6ea3d',1,'PumpService']]],
+  ['syncstatefromledgerlocked_144',['syncStateFromLedgerLocked',['../classPumpService.html#aaa9a8aef3dc2424eb861cd41ca2317a2',1,'PumpService']]],
+  ['sys_5finit_145',['SYS_INIT',['../InsuBoxHmiDevice_8cpp.html#a355356889726a25f54aff7a0878075dd',1,'InsuBoxHmiDevice.cpp']]],
+  ['systemidentifier_146',['systemIdentifier',['../namespacedevice__identity.html#a52c3981c895385202495cfb5ea15fb9a',1,'device_identity']]]
 ];

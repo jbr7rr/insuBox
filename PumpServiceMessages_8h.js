@@ -49,7 +49,9 @@ var PumpServiceMessages_8h =
       [ "CANCEL_TEMP_BASAL", "PumpServiceMessages_8h.html#a88069e36c3ca41da4820efbe43c78a07a6498b58495746b4c4ec06edbd55769bb", null ],
       [ "STOP_THERAPY", "PumpServiceMessages_8h.html#a88069e36c3ca41da4820efbe43c78a07ad6c843bd5252d0c68328bc28661cca6a", null ],
       [ "RESUME_THERAPY", "PumpServiceMessages_8h.html#a88069e36c3ca41da4820efbe43c78a07a4936f06cf2b2e9d2abdb7f6baa0a8307", null ],
-      [ "BASAL_PROFILE", "PumpServiceMessages_8h.html#a88069e36c3ca41da4820efbe43c78a07a474e1f86b33c6a7f2c3026b9a1cdbe76", null ]
+      [ "BASAL_PROFILE", "PumpServiceMessages_8h.html#a88069e36c3ca41da4820efbe43c78a07a474e1f86b33c6a7f2c3026b9a1cdbe76", null ],
+      [ "ALARM_ACK", "PumpServiceMessages_8h.html#a88069e36c3ca41da4820efbe43c78a07a86e2928ec153c7260c71d675efc398af", null ],
+      [ "ALARM_SNOOZE", "PumpServiceMessages_8h.html#a88069e36c3ca41da4820efbe43c78a07a8ca4caf0f53b4166d05b595753418b34", null ]
     ] ],
     [ "RequestSource", "PumpServiceMessages_8h.html#a80309ec0fafc0cde2d58ddce61943c6f", [
       [ "OTHER", "PumpServiceMessages_8h.html#a80309ec0fafc0cde2d58ddce61943c6fa03570470bad94692ce93e32700d2e1cb", null ],

@@ -1,0 +1,5 @@
+<map id="AlarmAcknowledge" name="AlarmAcknowledge">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,106,153,134"/>
+<area shape="rect" id="Node000002" href="$structRequestId.html" title="Chosen by the sender, so it can recognise the answer." alt="" coords="36,5,122,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="81,47,82,106,76,105,77,50"/>
+</map>

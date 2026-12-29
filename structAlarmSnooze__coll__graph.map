@@ -1,0 +1,5 @@
+<map id="AlarmSnooze" name="AlarmSnooze">
+<area shape="rect" id="Node000001" title="Silence an alarm for a short time. Unlike AlarmAcknowledge, it stays open on the pump screen." alt="" coords="5,106,113,134"/>
+<area shape="rect" id="Node000002" href="$structRequestId.html" title="Chosen by the sender, so it can recognise the answer." alt="" coords="16,5,102,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="61,47,62,106,56,105,57,50"/>
+</map>

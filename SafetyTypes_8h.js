@@ -46,7 +46,8 @@ var SafetyTypes_8h =
       [ "TBR_ACTIVE", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba7c783c7a84ff6897600ac5fbd7a428ed", null ],
       [ "NO_ACTIVE_TBR", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba51dfeb63372a3204538c93b368011f24", null ],
       [ "REQUEST_TOO_OLD", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba3e864cb7b5fa04528214a57f9f11fec4", null ],
-      [ "BELOW_MIN_BOLUS", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba6953f3d6ec3523b3b367deb13ce39106", null ]
+      [ "BELOW_MIN_BOLUS", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba6953f3d6ec3523b3b367deb13ce39106", null ],
+      [ "NO_ACTIVE_ANNUNCIATION", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817baee6456043988eb724be41c6045980ad2", null ]
     ] ],
     [ "FaultLockoutFlags::HARDWARE", "namespaceFaultLockoutFlags.html#a8dc556db7d4824d56b3bf8a24a310bd7", null ],
     [ "FaultLockoutFlags::NONE", "namespaceFaultLockoutFlags.html#a5954b28e3291fddda5bc207cadb2fc18", null ],

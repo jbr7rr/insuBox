@@ -1,58 +1,58 @@
 <map id="PumpService" name="PumpService">
-<area shape="rect" id="Node000001" title="Class C pump service coordinating safety gating, basal scheduling, persistence, and actuation." alt="" coords="1204,372,1310,399"/>
-<area shape="rect" id="Node000023" href="$structPumpService_1_1CommandWorkContainer.html" title=" " alt="" coords="1510,315,1725,360"/>
-<area shape="poly" id="edge28_Node000023_Node000001" title=" " alt="" coords="1265,355,1289,306,1309,281,1333,262,1366,249,1401,245,1436,248,1471,256,1535,283,1587,315,1582,315,1533,288,1469,261,1435,253,1401,250,1367,254,1336,267,1312,285,1294,308,1269,359"/>
-<area shape="rect" id="Node000024" href="$structPumpService_1_1BasalWorkContainer.html" title=" " alt="" coords="1494,421,1741,449"/>
-<area shape="poly" id="edge30_Node000024_Node000001" title=" " alt="" coords="1325,401,1335,403,1497,426,1491,426,1334,408,1325,406"/>
-<area shape="rect" id="Node000002" href="$classIPumpDeviceCallback.html" title=" " alt="" coords="839,10,1002,38"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1003,5,1048,3,1096,6,1141,19,1182,44,1200,68,1215,106,1237,202,1251,301,1257,372,1253,370,1246,302,1232,203,1210,107,1195,71,1178,48,1139,24,1095,12,1048,8,1005,10"/>
-<area shape="rect" id="Node000003" href="$classEventDispatcher.html" title="Peer&#45;to&#45;peer typed event bus for inter&#45;service coordination." alt="" coords="856,62,984,90"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="999,73,1105,80,1151,89,1182,104,1197,124,1211,154,1233,232,1248,312,1256,373,1252,370,1243,313,1228,233,1206,156,1193,126,1178,108,1149,94,1105,85,1001,78"/>
-<area shape="rect" id="Node000004" href="$classIPumpDevice.html" title=" " alt="" coords="867,114,974,142"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="989,129,1100,143,1149,154,1182,170,1203,193,1220,219,1243,276,1254,331,1258,373,1253,370,1249,332,1238,278,1216,221,1199,196,1178,174,1147,159,1099,148,990,135"/>
-<area shape="rect" id="Node000005" href="$classIClock.html" title=" " alt="" coords="555,162,616,190"/>
-<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="631,174,757,179,919,191,1001,201,1075,214,1137,231,1182,253,1210,280,1231,313,1254,372,1249,370,1226,315,1206,283,1178,257,1135,236,1074,219,1000,206,919,196,757,184,633,180"/>
-<area shape="rect" id="Node000015" href="$classSafetySupervisor.html" title="Class C delivery safety gatekeeper enforcing limits, interlocks, and clock monotonicity." alt="" coords="854,258,986,286"/>
-<area shape="poly" id="edge15_Node000015_Node000005" title=" " alt="" coords="629,194,671,211,743,228,815,242,870,257,865,258,814,247,741,233,670,216,630,200"/>
-<area shape="rect" id="Node000006" href="$classutils_1_1mutex.html" title="C++ mutex wrapper around Zephyr k_mutex." alt="" coords="871,542,970,570"/>
-<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="985,566,1032,570,1082,568,1133,558,1179,536,1195,523,1209,506,1231,468,1244,430,1252,402,1255,398,1249,431,1235,470,1214,509,1199,526,1181,541,1134,563,1083,573,1031,575,986,571"/>
-<area shape="rect" id="Node000007" href="$classDeliveryLedger.html" title=" " alt="" coords="526,365,646,393"/>
-<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="661,377,1206,383,1201,387,662,382"/>
-<area shape="poly" id="edge16_Node000015_Node000007" title=" " alt="" coords="621,355,669,331,709,319,741,313,814,300,874,286,869,288,815,305,742,318,711,324,671,336,623,359"/>
-<area shape="rect" id="Node000008" href="$classIStorage.html" title=" " alt="" coords="269,436,344,463"/>
-<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="358,446,427,439,500,423,534,408,566,392,562,395,536,413,502,428,428,444,360,451"/>
-<area shape="rect" id="Node000009" href="$structSafetyLimits.html" title=" " alt="" coords="255,245,358,273"/>
-<area shape="poly" id="edge8_Node000007_Node000009" title=" " alt="" coords="373,272,437,291,502,318,539,340,570,364,565,365,536,344,500,323,435,296,374,277"/>
-<area shape="poly" id="edge17_Node000015_Node000009" title=" " alt="" coords="372,253,397,252,524,252,650,255,856,267,851,269,650,260,524,257,397,258,375,258"/>
-<area shape="rect" id="Node000010" href="$structBasalProfile.html" title=" " alt="" coords="257,520,356,547"/>
-<area shape="poly" id="edge9_Node000007_Node000010" title=" " alt="" coords="370,522,435,504,469,491,500,474,523,455,544,433,574,395,578,392,548,436,527,459,502,478,471,495,437,509,372,527"/>
-<area shape="rect" id="Node000016" href="$classBasalScheduler.html" title=" " alt="" coords="525,576,646,603"/>
-<area shape="poly" id="edge19_Node000016_Node000010" title=" " alt="" coords="367,550,398,557,527,581,522,583,396,563,367,555"/>
-<area shape="rect" id="Node000011" href="$structPlungerState.html" title=" " alt="" coords="254,324,358,351"/>
-<area shape="poly" id="edge10_Node000007_Node000011" title=" " alt="" coords="374,345,527,369,523,371,375,350"/>
-<area shape="rect" id="Node000012" href="$structInFlightDelivery.html" title=" " alt="" coords="244,380,369,407"/>
-<area shape="poly" id="edge11_Node000007_Node000012" title=" " alt="" coords="384,393,501,389,528,388,523,390,501,395,386,398"/>
-<area shape="rect" id="Node000013" href="$structTimeZoneSetting.html" title="The time zone of the pump." alt="" coords="240,677,373,705"/>
-<area shape="poly" id="edge12_Node000007_Node000013" title=" " alt="" coords="388,691,418,688,447,680,475,669,499,651,513,632,517,613,518,591,522,564,577,395,582,392,528,565,523,591,523,613,518,634,503,655,477,673,449,686,418,693,389,697"/>
-<area shape="rect" id="Node000022" href="$classTimeZoneManager.html" title="Decides which time zone the pump uses when the user and the phone both have a say." alt="" coords="670,598,815,626"/>
-<area shape="poly" id="edge26_Node000022_Node000013" title=" " alt="" coords="354,708,398,720,449,727,500,720,565,701,626,675,717,627,722,626,628,679,566,706,502,725,449,732,396,725,354,713"/>
-<area shape="rect" id="Node000014" href="$structPhoneTimeZone.html" title="Offsets reported by the phone: standard time and the daylight saving time that applies right now." alt="" coords="5,677,133,705"/>
-<area shape="poly" id="edge13_Node000013_Node000014" title=" " alt="" coords="148,688,241,689,237,692,149,694"/>
-<area shape="poly" id="edge14_Node000001_Node000015" title=" " alt="" coords="1001,279,1090,296,1136,310,1181,327,1215,347,1243,372,1238,371,1212,352,1179,332,1135,315,1089,301,1002,284"/>
-<area shape="poly" id="edge18_Node000001_Node000016" title=" " alt="" coords="619,565,714,507,775,477,838,451,910,433,1010,416,1206,391,1201,393,1010,421,911,439,839,456,777,481,717,512,621,569"/>
-<area shape="rect" id="Node000017" href="$structTempBasalRate.html" title=" " alt="" coords="245,604,368,631"/>
-<area shape="poly" id="edge20_Node000016_Node000017" title=" " alt="" coords="383,619,441,619,501,613,549,603,544,605,501,619,441,624,384,625"/>
-<area shape="rect" id="Node000018" href="$structTimeZone.html" title="Offset from UTC and the yearly daylight saving time (DST) rule." alt="" coords="263,772,350,799"/>
-<area shape="poly" id="edge21_Node000016_Node000018" title=" " alt="" coords="366,798,399,802,434,802,468,796,500,782,521,764,538,742,562,691,575,641,581,606,585,602,580,642,567,693,542,745,524,767,502,786,470,801,434,808,398,807,365,803"/>
-<area shape="rect" id="Node000019" href="$structDstChange.html" title="When daylight saving time starts or ends: the nth weekday of a month, at a local time." alt="" coords="23,772,115,799"/>
-<area shape="poly" id="edge22_Node000018_Node000019" title=" " alt="" coords="131,783,264,783,261,788,131,788"/>
-<area shape="rect" id="Node000020" href="$classAlarmAudioManager.html" title="Class C alarm cadence, bounded snooze, and HMI&#45;chime preemption manager." alt="" coords="843,594,998,622"/>
-<area shape="poly" id="edge23_Node000001_Node000020" title=" " alt="" coords="987,623,1033,630,1083,631,1134,622,1157,613,1178,600,1201,580,1218,555,1231,526,1240,497,1251,441,1254,402,1258,398,1256,442,1246,499,1236,528,1223,557,1205,583,1182,605,1159,618,1135,627,1084,636,1033,635,987,628"/>
-<area shape="rect" id="Node000021" href="$structActiveAnnunciations.html" title="Authoritative list of active annunciations, acknowledgement, and snooze state." alt="" coords="843,648,998,675"/>
-<area shape="poly" id="edge24_Node000001_Node000021" title=" " alt="" coords="1013,671,1111,676,1151,672,1178,662,1193,644,1207,615,1228,538,1243,458,1252,402,1256,398,1249,459,1234,540,1212,617,1198,647,1182,666,1153,677,1111,681,1013,677"/>
-<area shape="poly" id="edge25_Node000001_Node000022" title=" " alt="" coords="766,585,798,556,837,529,886,506,930,493,1008,481,1086,470,1129,458,1179,438,1212,418,1238,401,1242,398,1215,423,1181,443,1131,463,1087,475,1009,486,931,498,888,511,840,533,801,560,768,589"/>
-<area shape="poly" id="edge27_Node000001_Node000023" title=" " alt="" coords="1492,354,1311,381,1310,376,1497,353"/>
-<area shape="poly" id="edge29_Node000001_Node000024" title=" " alt="" coords="1582,456,1530,483,1467,503,1433,508,1399,509,1365,504,1333,493,1307,473,1286,448,1263,402,1265,397,1291,445,1311,469,1336,488,1366,499,1399,504,1432,503,1465,497,1528,478,1577,457"/>
-<area shape="rect" id="Node000025" href="$structActiveBolus.html" title="The bolus that is running." alt="" coords="871,704,970,731"/>
-<area shape="poly" id="edge31_Node000001_Node000025" title=" " alt="" coords="985,732,1032,740,1083,741,1134,731,1157,721,1178,707,1195,685,1209,651,1231,560,1245,466,1253,402,1257,398,1251,467,1237,561,1214,653,1199,688,1182,711,1160,726,1136,736,1084,746,1032,745,985,738"/>
+<area shape="rect" id="Node000001" title="Class C pump service coordinating safety gating, basal scheduling, persistence, and actuation." alt="" coords="1221,374,1327,402"/>
+<area shape="rect" id="Node000023" href="$structPumpService_1_1CommandWorkContainer.html" title=" " alt="" coords="1527,318,1742,362"/>
+<area shape="poly" id="edge28_Node000023_Node000001" title=" " alt="" coords="1275,357,1281,320,1294,276,1316,232,1331,213,1350,198,1385,180,1417,176,1450,183,1488,197,1531,221,1568,253,1598,286,1621,318,1616,316,1594,290,1564,257,1528,226,1486,202,1449,188,1417,181,1387,185,1353,202,1335,217,1320,235,1299,278,1286,321,1280,360"/>
+<area shape="rect" id="Node000024" href="$structPumpService_1_1BasalWorkContainer.html" title=" " alt="" coords="1511,423,1758,451"/>
+<area shape="poly" id="edge30_Node000024_Node000001" title=" " alt="" coords="1342,403,1352,405,1514,428,1508,429,1351,410,1342,408"/>
+<area shape="rect" id="Node000002" href="$classIPumpDeviceCallback.html" title=" " alt="" coords="839,13,1002,40"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="998,7,1048,3,1101,6,1153,19,1177,30,1199,46,1217,71,1232,108,1254,204,1268,303,1274,375,1270,372,1263,304,1249,205,1227,110,1212,73,1195,50,1174,35,1151,24,1101,11,1048,8,1000,12"/>
+<area shape="rect" id="Node000003" href="$classEventDispatcher.html" title="Peer&#45;to&#45;peer typed event bus for inter&#45;service coordination." alt="" coords="856,65,984,92"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="999,75,1115,81,1165,90,1199,106,1214,126,1228,156,1250,234,1265,315,1273,375,1269,372,1260,316,1245,235,1223,158,1210,129,1195,110,1163,95,1114,86,1000,80"/>
+<area shape="rect" id="Node000004" href="$classIPumpDevice.html" title=" " alt="" coords="867,117,974,144"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="989,131,1109,144,1162,155,1199,172,1220,195,1237,221,1260,278,1271,333,1275,375,1270,372,1266,334,1255,280,1233,224,1216,198,1195,177,1161,161,1108,149,990,136"/>
+<area shape="rect" id="Node000005" href="$classIClock.html" title=" " alt="" coords="555,165,616,192"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="631,176,760,180,927,192,1011,201,1088,215,1152,232,1199,254,1227,281,1248,314,1272,375,1267,373,1243,317,1223,284,1195,258,1151,237,1087,220,1010,207,927,197,760,185,632,182"/>
+<area shape="rect" id="Node000015" href="$classSafetySupervisor.html" title="Class C delivery safety gatekeeper enforcing limits, interlocks, and clock monotonicity." alt="" coords="854,261,986,288"/>
+<area shape="poly" id="edge15_Node000015_Node000005" title=" " alt="" coords="629,197,671,213,743,230,815,244,870,260,865,261,814,249,741,236,670,218,630,202"/>
+<area shape="rect" id="Node000006" href="$classutils_1_1mutex.html" title="C++ mutex wrapper around Zephyr k_mutex." alt="" coords="871,545,970,572"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="985,574,1035,582,1090,584,1145,576,1171,567,1196,554,1214,539,1229,521,1251,478,1263,435,1270,404,1273,400,1268,436,1256,480,1233,524,1218,543,1198,559,1173,572,1146,581,1090,589,1034,587,985,579"/>
+<area shape="rect" id="Node000007" href="$classDeliveryLedger.html" title=" " alt="" coords="526,367,646,395"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="661,379,1223,386,1219,389,661,385"/>
+<area shape="poly" id="edge16_Node000015_Node000007" title=" " alt="" coords="621,357,669,333,709,321,741,315,814,302,874,288,869,290,815,307,742,320,711,326,671,338,623,362"/>
+<area shape="rect" id="Node000008" href="$classIStorage.html" title=" " alt="" coords="269,438,344,466"/>
+<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="358,448,427,441,500,425,534,410,566,394,562,397,536,415,502,430,428,447,360,453"/>
+<area shape="rect" id="Node000009" href="$structSafetyLimits.html" title=" " alt="" coords="255,247,358,275"/>
+<area shape="poly" id="edge8_Node000007_Node000009" title=" " alt="" coords="373,274,437,293,502,320,539,342,570,367,565,367,536,347,500,325,435,298,374,279"/>
+<area shape="poly" id="edge17_Node000015_Node000009" title=" " alt="" coords="372,256,397,255,524,254,650,257,856,269,851,271,650,263,524,259,397,260,375,260"/>
+<area shape="rect" id="Node000010" href="$structBasalProfile.html" title=" " alt="" coords="257,522,356,550"/>
+<area shape="poly" id="edge9_Node000007_Node000010" title=" " alt="" coords="370,524,435,506,469,493,500,476,523,457,544,435,574,398,578,394,548,438,527,461,502,480,471,498,437,511,372,529"/>
+<area shape="rect" id="Node000016" href="$classBasalScheduler.html" title=" " alt="" coords="525,578,646,606"/>
+<area shape="poly" id="edge19_Node000016_Node000010" title=" " alt="" coords="367,552,398,560,527,584,522,585,396,565,367,557"/>
+<area shape="rect" id="Node000011" href="$structPlungerState.html" title=" " alt="" coords="254,326,358,354"/>
+<area shape="poly" id="edge10_Node000007_Node000011" title=" " alt="" coords="374,347,527,371,523,374,375,352"/>
+<area shape="rect" id="Node000012" href="$structInFlightDelivery.html" title=" " alt="" coords="244,382,369,410"/>
+<area shape="poly" id="edge11_Node000007_Node000012" title=" " alt="" coords="384,395,501,392,528,390,523,393,501,397,386,400"/>
+<area shape="rect" id="Node000013" href="$structTimeZoneSetting.html" title="The time zone of the pump." alt="" coords="240,679,373,707"/>
+<area shape="poly" id="edge12_Node000007_Node000013" title=" " alt="" coords="388,694,418,690,447,683,475,671,499,654,513,634,517,615,518,593,522,566,577,397,582,394,528,567,523,593,523,616,518,636,503,657,477,676,449,688,418,695,389,699"/>
+<area shape="rect" id="Node000022" href="$classTimeZoneManager.html" title="Decides which time zone the pump uses when the user and the phone both have a say." alt="" coords="670,601,815,628"/>
+<area shape="poly" id="edge26_Node000022_Node000013" title=" " alt="" coords="354,710,398,722,449,729,500,722,565,703,626,677,717,630,722,628,628,682,566,708,502,728,449,734,396,728,354,716"/>
+<area shape="rect" id="Node000014" href="$structPhoneTimeZone.html" title="Offsets reported by the phone: standard time and the daylight saving time that applies right now." alt="" coords="5,679,133,707"/>
+<area shape="poly" id="edge13_Node000013_Node000014" title=" " alt="" coords="148,691,241,692,237,695,149,696"/>
+<area shape="poly" id="edge14_Node000001_Node000015" title=" " alt="" coords="1002,279,1098,297,1149,311,1198,329,1232,350,1260,374,1255,373,1229,354,1196,334,1147,316,1097,302,1002,285"/>
+<area shape="poly" id="edge18_Node000001_Node000016" title=" " alt="" coords="619,567,715,510,775,480,838,455,942,426,1048,407,1144,394,1223,390,1218,391,1145,400,1049,412,943,431,840,460,777,485,717,515,622,571"/>
+<area shape="rect" id="Node000017" href="$structTempBasalRate.html" title=" " alt="" coords="245,606,368,634"/>
+<area shape="poly" id="edge20_Node000016_Node000017" title=" " alt="" coords="383,622,441,621,501,616,549,606,544,607,501,621,441,627,384,627"/>
+<area shape="rect" id="Node000018" href="$structTimeZone.html" title="Offset from UTC and the yearly daylight saving time (DST) rule." alt="" coords="263,774,350,802"/>
+<area shape="poly" id="edge21_Node000016_Node000018" title=" " alt="" coords="366,800,399,804,434,805,468,798,500,784,521,766,538,744,562,693,575,643,581,608,585,604,580,644,567,695,542,747,524,770,502,788,470,804,434,810,398,810,365,806"/>
+<area shape="rect" id="Node000019" href="$structDstChange.html" title="When daylight saving time starts or ends: the nth weekday of a month, at a local time." alt="" coords="23,774,115,802"/>
+<area shape="poly" id="edge22_Node000018_Node000019" title=" " alt="" coords="131,785,264,786,261,790,131,791"/>
+<area shape="rect" id="Node000020" href="$classAlarmAudioManager.html" title="Class C alarm cadence, bounded snooze, and HMI&#45;chime preemption manager." alt="" coords="843,601,998,628"/>
+<area shape="poly" id="edge23_Node000001_Node000020" title=" " alt="" coords="1013,624,1120,629,1165,625,1196,615,1219,593,1237,566,1250,536,1260,505,1269,445,1272,404,1275,400,1274,446,1265,506,1255,538,1242,569,1223,596,1198,619,1166,631,1120,635,1013,629"/>
+<area shape="rect" id="Node000021" href="$structActiveAnnunciations.html" title="Authoritative list of active annunciations, acknowledgement, and snooze state." alt="" coords="843,657,998,684"/>
+<area shape="poly" id="edge24_Node000001_Node000021" title=" " alt="" coords="986,686,1036,694,1092,695,1147,685,1172,675,1195,660,1210,642,1223,614,1245,539,1260,460,1269,404,1273,400,1265,461,1250,540,1228,616,1214,645,1199,664,1175,680,1148,690,1092,700,1036,699,985,691"/>
+<area shape="poly" id="edge25_Node000001_Node000022" title=" " alt="" coords="766,587,798,558,837,531,889,508,935,494,1016,483,1098,473,1144,461,1196,440,1229,421,1255,403,1259,401,1232,425,1198,445,1146,466,1099,478,1017,488,936,500,891,513,840,536,801,562,768,592"/>
+<area shape="poly" id="edge27_Node000001_Node000023" title=" " alt="" coords="1509,357,1328,383,1327,378,1514,356"/>
+<area shape="poly" id="edge29_Node000001_Node000024" title=" " alt="" coords="1599,458,1547,485,1484,505,1450,510,1416,512,1382,507,1350,495,1324,476,1303,451,1280,404,1282,400,1308,448,1328,472,1353,490,1383,502,1416,506,1449,505,1482,500,1545,480,1594,460"/>
+<area shape="rect" id="Node000025" href="$structActiveBolus.html" title="The bolus that is running." alt="" coords="871,713,970,740"/>
+<area shape="poly" id="edge31_Node000001_Node000025" title=" " alt="" coords="976,743,1028,754,1086,760,1115,758,1144,752,1171,742,1195,727,1213,704,1228,668,1250,571,1263,472,1270,404,1274,400,1269,472,1255,572,1233,669,1217,707,1199,731,1173,747,1145,758,1116,763,1086,765,1027,760,976,748"/>
 </map>

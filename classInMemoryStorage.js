@@ -3,9 +3,12 @@ var classInMemoryStorage =
     [ "clear", "classInMemoryStorage.html#a8ce9f0735dc3b941794ad2698419fa97", null ],
     [ "corruptKey", "classInMemoryStorage.html#ae315d8bfa7f72e56d179e5783a7d6fba", null ],
     [ "getLastWriteBytes", "classInMemoryStorage.html#a599109dbb7f7940880d017d98740052f", null ],
+    [ "getLoadAllCount", "classInMemoryStorage.html#ac89636403bde4ffa362709e09e0d9951", null ],
+    [ "getReadCount", "classInMemoryStorage.html#a56a3b0422658c49d388e14280196a8e5", null ],
     [ "getWriteCount", "classInMemoryStorage.html#a2c8afca2263efb98e5ecf088f1855fb5", null ],
     [ "hasKey", "classInMemoryStorage.html#a5f00e5b2f25c2c20ddcbe6564a677931", null ],
     [ "init", "classInMemoryStorage.html#a9c3cbe5504e0fe4785ff04d6ba13a0d6", null ],
+    [ "loadAll", "classInMemoryStorage.html#a899e23643ba17bc639f303261b52c663", null ],
     [ "read", "classInMemoryStorage.html#a9a7f7ffb2619e29acb56bcdd2ec83e45", null ],
     [ "remove", "classInMemoryStorage.html#abace4bce3c2d7aa63c3446c4181e5f6f", null ],
     [ "setFailAllWrites", "classInMemoryStorage.html#a4a222e1b0051caa7aee5cbe7b8179b4b", null ],
@@ -19,7 +22,9 @@ var classInMemoryStorage =
     [ "mFailNextWrite", "classInMemoryStorage.html#a678d5e4e3c516dda15bf68da72ef4a87", null ],
     [ "mFailReadKey", "classInMemoryStorage.html#a3bd371d8692664b9a18690322d3c7481", null ],
     [ "mLastWriteBytes", "classInMemoryStorage.html#a61e834b9dda6a992f8355aac76833566", null ],
+    [ "mLoadAllCount", "classInMemoryStorage.html#a2295034f51924f62bb57fb2dcd64d56d", null ],
     [ "mOnWrite", "classInMemoryStorage.html#a070d2c3fcb3a99b7866270b19b9b473b", null ],
+    [ "mReadCount", "classInMemoryStorage.html#afb7d8571ad3714ac50ec1dd1ed34e4df", null ],
     [ "mStore", "classInMemoryStorage.html#a45ac2dc8dade7c23bb977032b4e807d4", null ],
     [ "mWriteCount", "classInMemoryStorage.html#acaee6c79787cdb0dc81aa03ae9142eea", null ]
 ];

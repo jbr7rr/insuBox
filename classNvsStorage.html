@@ -129,6 +129,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:abf0c9e272ab4ea266120724b75216bac"><td class="mdescLeft">&#160;</td><td class="mdescRight">Load a binary blob from <span class="tt">&lt;subtreePrefix&gt;/&lt;key&gt;</span>.  <br /></td></tr>
 <tr class="memitem:a08705dd5ab1a4340cb62988e678a3491" id="r_a08705dd5ab1a4340cb62988e678a3491"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a08705dd5ab1a4340cb62988e678a3491">remove</a> (const char *key) override</td></tr>
 <tr class="memdesc:a08705dd5ab1a4340cb62988e678a3491"><td class="mdescLeft">&#160;</td><td class="mdescRight">Delete <span class="tt">&lt;subtreePrefix&gt;/&lt;key&gt;</span> from Zephyr settings.  <br /></td></tr>
+<tr class="memitem:a2b69da3f6ecfb16cabda9d61878aee95" id="r_a2b69da3f6ecfb16cabda9d61878aee95"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2b69da3f6ecfb16cabda9d61878aee95">loadAll</a> (<a class="el" href="classIStorage.html#a977e9a3be2323daf098bd93a07311a8c">LoadAllCallback</a> cb, void *ctx, void *scratch, size_t scratchSize) override</td></tr>
+<tr class="memdesc:a2b69da3f6ecfb16cabda9d61878aee95"><td class="mdescLeft">&#160;</td><td class="mdescRight">Scan all keys under <span class="tt">&lt;subtreePrefix&gt;</span> in a single <span class="tt">settings_load_subtree_direct()</span> pass.  <br /></td></tr>
 <tr class="inherit_header pub_methods_classIStorage"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classIStorage')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="classIStorage.html">IStorage</a></td></tr>
 <tr class="memitem:a495b0c7836ca3d910c0d613ea9052381 inherit pub_methods_classIStorage" id="r_a495b0c7836ca3d910c0d613ea9052381"><td class="memItemLeft" align="right" valign="top">virtual&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classIStorage.html#a495b0c7836ca3d910c0d613ea9052381">~IStorage</a> ()=default</td></tr>
 <tr class="memdesc:a495b0c7836ca3d910c0d613ea9052381 inherit pub_methods_classIStorage"><td class="mdescLeft">&#160;</td><td class="mdescRight">Virtual destructor.  <br /></td></tr>
@@ -150,6 +152,12 @@ Private Member Functions</h2></td></tr>
 Private Attributes</h2></td></tr>
 <tr class="memitem:ac77cfaa6b6612d1aec5e7b0280ac1c18" id="r_ac77cfaa6b6612d1aec5e7b0280ac1c18"><td class="memItemLeft" align="right" valign="top">char&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac77cfaa6b6612d1aec5e7b0280ac1c18">mPrefix</a> [<a class="el" href="#a328b9139f57addc350d09df355233e4a">MAX_PREFIX_LEN</a>+1U]</td></tr>
 <tr class="memitem:ac80e5fa3712f205f48ed86a83cc683e2" id="r_ac80e5fa3712f205f48ed86a83cc683e2"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac80e5fa3712f205f48ed86a83cc683e2">mInitialized</a> {false}</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-inherited" class="groupheader"><a id="inherited" name="inherited"></a>
+Additional Inherited Members</h2></td></tr>
+<tr class="inherit_header pub_types_classIStorage"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_types_classIStorage')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Types inherited from <a class="el" href="classIStorage.html">IStorage</a></td></tr>
+<tr class="memitem:a977e9a3be2323daf098bd93a07311a8c inherit pub_types_classIStorage" id="r_a977e9a3be2323daf098bd93a07311a8c"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classIStorage.html#a977e9a3be2323daf098bd93a07311a8c">LoadAllCallback</a> = void (*)(const char *key, int readRc, const void *data, size_t len, void *ctx)</td></tr>
+<tr class="memdesc:a977e9a3be2323daf098bd93a07311a8c inherit pub_types_classIStorage"><td class="mdescLeft">&#160;</td><td class="mdescRight">Callback invoked for each stored key visited by <span class="tt"><a class="el" href="classIStorage.html#a08b19d59fb09ecf4069ee5d53e262419" title="Scan all keys in this storage subtree in a single pass.">loadAll()</a></span>.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Zephyr Settings / NVS implementation of <span class="tt"><a class="el" href="classIStorage.html">IStorage</a></span>. </p>
@@ -269,20 +277,75 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classNvsStorage_a7a644e1dace0d24e7b9afada158bf9b6_icgraph.png" border="0" usemap="#aclassNvsStorage_a7a644e1dace0d24e7b9afada158bf9b6_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassNvsStorage_a7a644e1dace0d24e7b9afada158bf9b6_icgraph" id="aclassNvsStorage_a7a644e1dace0d24e7b9afada158bf9b6_icgraph">
-<area shape="rect" title="Initialize the Zephyr settings subsystem." alt="" coords="309,81,434,109"/>
-<area shape="rect" href="classNvsStorage.html#abf0c9e272ab4ea266120724b75216bac" title="Load a binary blob from &lt;subtreePrefix&gt;/&lt;key&gt;." alt="" coords="117,5,250,33"/>
-<area shape="poly" title=" " alt="" coords="319,76,220,36,221,31,324,74"/>
-<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a56a1cfd3ee79a0ecc664dd44db35b800" title=" " alt="" coords="5,81,59,109"/>
-<area shape="poly" title=" " alt="" coords="293,98,60,98,59,93,294,93"/>
-<area shape="rect" href="classNvsStorage.html#a08705dd5ab1a4340cb62988e678a3491" title="Delete &lt;subtreePrefix&gt;/&lt;key&gt; from Zephyr settings." alt="" coords="107,107,261,134"/>
-<area shape="poly" title=" " alt="" coords="291,106,262,113,261,107,296,105"/>
-<area shape="rect" href="classNvsStorage.html#a903fb3bc27ea613382c09693becd1112" title="Persist a binary blob under &lt;subtreePrefix&gt;/&lt;key&gt;." alt="" coords="115,159,252,186"/>
-<area shape="poly" title=" " alt="" coords="330,115,262,148,229,161,228,156,260,143,325,117"/>
-<area shape="poly" title=" " alt="" coords="130,41,108,54,57,83,54,79,105,49,134,38"/>
-<area shape="poly" title=" " alt="" coords="89,106,60,102,59,97,93,104"/>
-<area shape="poly" title=" " alt="" coords="118,153,105,148,50,112,52,107,108,144,124,152"/>
+<area shape="rect" title="Initialize the Zephyr settings subsystem." alt="" coords="309,108,434,136"/>
+<area shape="rect" href="classNvsStorage.html#a2b69da3f6ecfb16cabda9d61878aee95" title="Scan all keys under &lt;subtreePrefix&gt; in a single settings_load_subtree_direct() pass." alt="" coords="109,5,258,33"/>
+<area shape="poly" title=" " alt="" coords="338,98,302,73,260,48,233,36,232,31,262,43,305,69,343,98"/>
+<area shape="rect" href="classNvsStorage.html#abf0c9e272ab4ea266120724b75216bac" title="Load a binary blob from &lt;subtreePrefix&gt;/&lt;key&gt;." alt="" coords="117,57,250,85"/>
+<area shape="poly" title=" " alt="" coords="301,104,238,88,238,83,306,103"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a56a1cfd3ee79a0ecc664dd44db35b800" title=" " alt="" coords="5,133,59,161"/>
+<area shape="poly" title=" " alt="" coords="293,130,60,148,59,143,294,125"/>
+<area shape="rect" href="classNvsStorage.html#a08705dd5ab1a4340cb62988e678a3491" title="Delete &lt;subtreePrefix&gt;/&lt;key&gt; from Zephyr settings." alt="" coords="107,159,261,186"/>
+<area shape="poly" title=" " alt="" coords="301,141,239,161,237,156,306,139"/>
+<area shape="rect" href="classNvsStorage.html#a903fb3bc27ea613382c09693becd1112" title="Persist a binary blob under &lt;subtreePrefix&gt;/&lt;key&gt;." alt="" coords="115,211,252,238"/>
+<area shape="poly" title=" " alt="" coords="343,145,305,175,262,200,233,213,232,208,260,195,302,170,338,147"/>
+<area shape="poly" title=" " alt="" coords="130,93,108,106,57,135,54,131,105,101,134,90"/>
+<area shape="poly" title=" " alt="" coords="89,158,60,154,59,149,93,156"/>
+<area shape="poly" title=" " alt="" coords="118,205,105,200,50,164,52,159,108,196,124,204"/>
 </map>
 </div>
+
+</div>
+</div>
+<a id="a2b69da3f6ecfb16cabda9d61878aee95" name="a2b69da3f6ecfb16cabda9d61878aee95"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2b69da3f6ecfb16cabda9d61878aee95">&#9670;&#160;</a></span>loadAll()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int NvsStorage::loadAll </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classIStorage.html#a977e9a3be2323daf098bd93a07311a8c">LoadAllCallback</a></td>          <td class="paramname"><span class="paramname"><em>cb</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">void *</td>          <td class="paramname"><span class="paramname"><em>ctx</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">void *</td>          <td class="paramname"><span class="paramname"><em>scratch</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>scratchSize</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Scan all keys under <span class="tt">&lt;subtreePrefix&gt;</span> in a single <span class="tt">settings_load_subtree_direct()</span> pass. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">cb</td><td>Callback invoked once per stored key. </td></tr>
+    <tr><td class="paramname">ctx</td><td>Opaque context forwarded to <code class="param">cb</code>. </td></tr>
+    <tr><td class="paramname">scratch</td><td>Caller-provided buffer used to read each blob. </td></tr>
+    <tr><td class="paramname">scratchSize</td><td>Capacity of <code class="param">scratch</code> in bytes. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> on failure. </dd></dl>
+
+<p>Implements <a class="el" href="classIStorage.html#a08b19d59fb09ecf4069ee5d53e262419">IStorage</a>.</p>
 
 </div>
 </div>

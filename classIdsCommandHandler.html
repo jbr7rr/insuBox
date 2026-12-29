@@ -141,7 +141,7 @@ Static Public Attributes</h2></td></tr>
 Private Member Functions</h2></td></tr>
 <tr class="memitem:ae47293eddc5387defd3e1e74f936a574" id="r_ae47293eddc5387defd3e1e74f936a574"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structRequestId.html">RequestId</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae47293eddc5387defd3e1e74f936a574">startRequest</a> (const <a class="el" href="structIdsCommand.html">IdsCommand</a> &amp;command)</td></tr>
 <tr class="memitem:a291641492ca6ab00d5591c48bb07aba7" id="r_a291641492ca6ab00d5591c48bb07aba7"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a291641492ca6ab00d5591c48bb07aba7">run</a> (const <a class="el" href="structIdsCommand.html">IdsCommand</a> &amp;command, const <a class="el" href="classIdsReadModel.html">IdsReadModel</a> &amp;model, time_t now, <a class="el" href="structIdsCommandHandler_1_1Outcome.html">Outcome</a> &amp;outcome)</td></tr>
-<tr class="memitem:a6f8af604cb22b13aac67deb3dfdeb8d3" id="r_a6f8af604cb22b13aac67deb3dfdeb8d3"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6f8af604cb22b13aac67deb3dfdeb8d3">answerAlarm</a> (const <a class="el" href="structIdsCommand.html">IdsCommand</a> &amp;command, const <a class="el" href="classIdsReadModel.html">IdsReadModel</a> &amp;model, <a class="el" href="structIdsCommandHandler_1_1Outcome.html">Outcome</a> &amp;outcome) const</td></tr>
+<tr class="memitem:aa4de2f0b954f972f398183325303d8c3" id="r_aa4de2f0b954f972f398183325303d8c3"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa4de2f0b954f972f398183325303d8c3">answerAlarm</a> (const <a class="el" href="structIdsCommand.html">IdsCommand</a> &amp;command, const <a class="el" href="classIdsReadModel.html">IdsReadModel</a> &amp;model, <a class="el" href="structIdsCommandHandler_1_1Outcome.html">Outcome</a> &amp;outcome)</td></tr>
 <tr class="memitem:ad12772a4e43a80f857c6c75810afca20" id="r_ad12772a4e43a80f857c6c75810afca20"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad12772a4e43a80f857c6c75810afca20">query</a> (const <a class="el" href="structIdsCommand.html">IdsCommand</a> &amp;command, const <a class="el" href="structPumpTherapySnapshot.html">PumpTherapySnapshot</a> &amp;<a class="el" href="namespacepump.html">pump</a>, <a class="el" href="structIdsCommandHandler_1_1Outcome.html">Outcome</a> &amp;outcome)</td></tr>
 <tr class="memitem:ae2be76c8ae16d7b157e3ff59f35a19a8" id="r_ae2be76c8ae16d7b157e3ff59f35a19a8"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae2be76c8ae16d7b157e3ff59f35a19a8">writeProfile</a> (const <a class="el" href="structIdsCommand.html">IdsCommand</a> &amp;command, <a class="el" href="structIdsCommandHandler_1_1Outcome.html">Outcome</a> &amp;outcome)</td></tr>
 <tr class="memitem:aebb6b3cc93cb68f8eac682654ae907dc" id="r_aebb6b3cc93cb68f8eac682654ae907dc"><td class="memItemLeft" align="right" valign="top"><a class="el" href="IdsEnums_8h.html#ae1840f802ba4befa92b4b0f9e0ed7687">CommandResponse</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aebb6b3cc93cb68f8eac682654ae907dc">readProfile</a> (const <a class="el" href="structBasalProfile.html">BasalProfile</a> &amp;profile, <a class="el" href="structIdsCommandHandler_1_1Outcome.html">Outcome</a> &amp;outcome)</td></tr>
@@ -152,6 +152,7 @@ Private Attributes</h2></td></tr>
 <tr class="memitem:a827fd91a3f541345a82af4a55938816d" id="r_a827fd91a3f541345a82af4a55938816d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classBasalProfileTransfer.html">BasalProfileTransfer</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a827fd91a3f541345a82af4a55938816d">mTransfer</a> {}</td></tr>
 <tr class="memitem:af8ff7d565031669cd1a43cbaf3eccd2c" id="r_af8ff7d565031669cd1a43cbaf3eccd2c"><td class="memItemLeft" align="right" valign="top">std::array&lt; <a class="el" href="structIdsPacket.html">IdsPacket</a>, <a class="el" href="#a09d05faf37c81920116157c4b901a21f">MAX_DATA_PACKETS</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af8ff7d565031669cd1a43cbaf3eccd2c">mData</a> {}</td></tr>
 <tr class="memitem:a0c72236d3cb05cce377e77152ac531dd" id="r_a0c72236d3cb05cce377e77152ac531dd"><td class="memItemLeft" align="right" valign="top">uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0c72236d3cb05cce377e77152ac531dd">mPendingOpCode</a> {0U}</td></tr>
+<tr class="memitem:a143283a6e8051060372b0bc6589780c2" id="r_a143283a6e8051060372b0bc6589780c2"><td class="memItemLeft" align="right" valign="top">uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a143283a6e8051060372b0bc6589780c2">mPendingAnnunciationId</a> {0U}</td></tr>
 <tr class="memitem:a053dd56b9c86b6fcf57e381f68f5d229" id="r_a053dd56b9c86b6fcf57e381f68f5d229"><td class="memItemLeft" align="right" valign="top">uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a053dd56b9c86b6fcf57e381f68f5d229">mRequestNumber</a> {0U}</td></tr>
 <tr class="memitem:a6301efc9e98eb5fd8ef3c29faf3e1855" id="r_a6301efc9e98eb5fd8ef3c29faf3e1855"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6301efc9e98eb5fd8ef3c29faf3e1855">mProfileFirstIndex</a> {0U}</td></tr>
 </table>
@@ -218,8 +219,8 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
-<a id="a6f8af604cb22b13aac67deb3dfdeb8d3" name="a6f8af604cb22b13aac67deb3dfdeb8d3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6f8af604cb22b13aac67deb3dfdeb8d3">&#9670;&#160;</a></span>answerAlarm()</h2>
+<a id="aa4de2f0b954f972f398183325303d8c3" name="aa4de2f0b954f972f398183325303d8c3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa4de2f0b954f972f398183325303d8c3">&#9670;&#160;</a></span>answerAlarm()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -240,7 +241,7 @@ Here is the caller graph for this function:</div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="structIdsCommandHandler_1_1Outcome.html">Outcome</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>outcome</em></span>&#160;) const</td>
+          <td class="paramtype"><a class="el" href="structIdsCommandHandler_1_1Outcome.html">Outcome</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>outcome</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -252,8 +253,8 @@ Here is the caller graph for this function:</div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><img src="classIdsCommandHandler_a6f8af604cb22b13aac67deb3dfdeb8d3_icgraph.png" border="0" usemap="#aclassIdsCommandHandler_a6f8af604cb22b13aac67deb3dfdeb8d3_icgraph" loading="lazy" alt=""/></div>
-<map name="aclassIdsCommandHandler_a6f8af604cb22b13aac67deb3dfdeb8d3_icgraph" id="aclassIdsCommandHandler_a6f8af604cb22b13aac67deb3dfdeb8d3_icgraph">
+<div class="center"><img src="classIdsCommandHandler_aa4de2f0b954f972f398183325303d8c3_icgraph.png" border="0" usemap="#aclassIdsCommandHandler_aa4de2f0b954f972f398183325303d8c3_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassIdsCommandHandler_aa4de2f0b954f972f398183325303d8c3_icgraph" id="aclassIdsCommandHandler_aa4de2f0b954f972f398183325303d8c3_icgraph">
 <area shape="rect" title=" " alt="" coords="730,5,897,50"/>
 <area shape="rect" href="classIdsCommandHandler.html#a291641492ca6ab00d5591c48bb07aba7" title=" " alt="" coords="495,14,682,42"/>
 <area shape="poly" title=" " alt="" coords="712,28,683,30,683,25,717,28"/>
@@ -653,16 +654,19 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classIdsCommandHandler_ae47293eddc5387defd3e1e74f936a574_icgraph.png" border="0" usemap="#aclassIdsCommandHandler_ae47293eddc5387defd3e1e74f936a574_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassIdsCommandHandler_ae47293eddc5387defd3e1e74f936a574_icgraph" id="aclassIdsCommandHandler_ae47293eddc5387defd3e1e74f936a574_icgraph">
-<area shape="rect" title=" " alt="" coords="945,5,1111,50"/>
-<area shape="rect" href="classIdsCommandHandler.html#a291641492ca6ab00d5591c48bb07aba7" title=" " alt="" coords="495,14,682,42"/>
-<area shape="poly" title=" " alt="" coords="926,23,897,25,730,25,683,26,683,21,730,20,897,20,932,23"/>
-<area shape="rect" href="classIdsCommandHandler.html#ae2be76c8ae16d7b157e3ff59f35a19a8" title=" " alt="" coords="730,35,897,79"/>
-<area shape="poly" title=" " alt="" coords="932,41,897,48,897,43,926,41"/>
-<area shape="rect" href="classIdsCommandHandler.html#ab015b0e20cad8e9decd8b74fb602f8ff" title="Start a command. The previous one must be finished or abandoned." alt="" coords="281,5,447,50"/>
-<area shape="poly" title=" " alt="" coords="477,28,448,30,447,25,482,27"/>
-<area shape="rect" href="classInsulinDeliveryDevice.html#a5e6cf4fa2e18cee0f7dded7e447fd5f3" title="Handle GATT write to the IDD Command Control Point characteristic." alt="" coords="5,5,233,50"/>
-<area shape="poly" title=" " alt="" coords="262,28,234,30,233,25,268,27"/>
-<area shape="poly" title=" " alt="" coords="712,44,683,43,683,37,718,44"/>
+<area shape="rect" title=" " alt="" coords="945,65,1111,110"/>
+<area shape="rect" href="classIdsCommandHandler.html#aa4de2f0b954f972f398183325303d8c3" title=" " alt="" coords="730,5,897,50"/>
+<area shape="poly" title=" " alt="" coords="928,60,896,53,896,48,934,61"/>
+<area shape="rect" href="classIdsCommandHandler.html#a291641492ca6ab00d5591c48bb07aba7" title=" " alt="" coords="495,74,682,102"/>
+<area shape="poly" title=" " alt="" coords="926,88,683,90,683,85,932,87"/>
+<area shape="rect" href="classIdsCommandHandler.html#ae2be76c8ae16d7b157e3ff59f35a19a8" title=" " alt="" coords="730,125,897,170"/>
+<area shape="poly" title=" " alt="" coords="934,114,896,127,895,122,928,115"/>
+<area shape="poly" title=" " alt="" coords="718,53,644,76,643,71,713,54"/>
+<area shape="rect" href="classIdsCommandHandler.html#ab015b0e20cad8e9decd8b74fb602f8ff" title="Start a command. The previous one must be finished or abandoned." alt="" coords="281,65,447,110"/>
+<area shape="poly" title=" " alt="" coords="477,88,448,90,447,85,482,87"/>
+<area shape="rect" href="classInsulinDeliveryDevice.html#a5e6cf4fa2e18cee0f7dded7e447fd5f3" title="Handle GATT write to the IDD Command Control Point characteristic." alt="" coords="5,65,233,110"/>
+<area shape="poly" title=" " alt="" coords="262,88,234,90,233,85,268,87"/>
+<area shape="poly" title=" " alt="" coords="713,121,643,105,644,99,718,122"/>
 </map>
 </div>
 
@@ -837,6 +841,28 @@ Here is the caller graph for this function:</div>
       <table class="memname">
         <tr>
           <td class="memname">std::array&lt;<a class="el" href="structIdsPacket.html">IdsPacket</a>, <a class="el" href="#a09d05faf37c81920116157c4b901a21f">MAX_DATA_PACKETS</a>&gt; IdsCommandHandler::mData {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a143283a6e8051060372b0bc6589780c2" name="a143283a6e8051060372b0bc6589780c2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a143283a6e8051060372b0bc6589780c2">&#9670;&#160;</a></span>mPendingAnnunciationId</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint16_t IdsCommandHandler::mPendingAnnunciationId {0U}</td>
         </tr>
       </table>
   </td>
