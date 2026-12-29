@@ -82,8 +82,8 @@ void bt_bas::update(const BatteryStatus &status)
         return;
     }
     const atomic_val_t next = status.batteryValid ? static_cast<atomic_val_t>(status.socPercent) : LEVEL_UNKNOWN;
-    const atomic_val_t prev = atomic_set(&sLevel, next);
-    if (next != LEVEL_UNKNOWN && next != prev)
+    atomic_set(&sLevel, next);
+    if (next != LEVEL_UNKNOWN && next != atomic_get(&sNotifiedLevel))
     {
         (void)k_work_submit(&sNotifyWork);
     }

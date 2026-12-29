@@ -1,19 +1,48 @@
 #include "bt_bas.h"
 #include "bt_cts.h"
+#include "fakes.h"
 #include <ble/BleServiceMessages.h>
+#include <cerrno>
 #include <control/ControlService.h>
 #include <events/EventDispatcher.h>
 #include <gtest/gtest.h>
 #include <power/PowerServiceMessages.h>
 #include <pump/PumpServiceMessages.h>
+#include <zephyr/bluetooth/gatt.h>
+#include <zephyr/kernel.h>
+
+extern "C" {
+ssize_t bt_gatt_attr_read_service(struct bt_conn *, const struct bt_gatt_attr *, void *, uint16_t, uint16_t)
+{
+    return 0;
+}
+
+ssize_t bt_gatt_attr_read_chrc(struct bt_conn *, const struct bt_gatt_attr *, void *, uint16_t, uint16_t)
+{
+    return 0;
+}
+
+ssize_t bt_gatt_attr_read_ccc(struct bt_conn *, const struct bt_gatt_attr *, void *, uint16_t, uint16_t)
+{
+    return 0;
+}
+
+ssize_t bt_gatt_attr_write_ccc(struct bt_conn *, const struct bt_gatt_attr *, const void *, uint16_t, uint16_t, uint8_t)
+{
+    return 0;
+}
+}
 
 namespace
 {
     int sCtsInitCalls = 0;
     int sCtsUpdateCalls = 0;
     TimeZoneSetting sLastTimeZone{};
-    int sBasUpdateCalls = 0;
-    BatteryStatus sLastBattery{};
+
+    void runWork()
+    {
+        k_msleep(20);
+    }
 } // namespace
 
 namespace bt_cts
@@ -30,15 +59,6 @@ namespace bt_cts
     }
 } // namespace bt_cts
 
-namespace bt_bas
-{
-    void update(const BatteryStatus &status)
-    {
-        ++sBasUpdateCalls;
-        sLastBattery = status;
-    }
-} // namespace bt_bas
-
 class ControlServiceTest : public ::testing::Test
 {
 protected:
@@ -47,8 +67,7 @@ protected:
         sCtsInitCalls = 0;
         sCtsUpdateCalls = 0;
         sLastTimeZone = {};
-        sBasUpdateCalls = 0;
-        sLastBattery = {};
+        resetFakeGattNotify();
     }
 
     EventDispatcher mDispatcher;
@@ -95,9 +114,38 @@ TEST_F(ControlServiceTest, batteryStatus_Should_ForwardToBas)
 
     // Act
     mDispatcher.dispatch(status);
+    runWork();
 
     // Assert
-    EXPECT_EQ(sBasUpdateCalls, 1);
-    EXPECT_TRUE(sLastBattery.batteryValid);
-    EXPECT_EQ(sLastBattery.socPercent, 73U);
+    ASSERT_EQ(fakeGattNotifications().size(), 1U);
+    EXPECT_EQ(fakeGattNotifications()[0], (std::vector<uint8_t>{73U}));
+}
+
+TEST_F(ControlServiceTest, batteryStatus_Should_RetryAfterFailedNotify_When_SamePercentArrives)
+{
+    // Arrange
+    ControlService service(mDispatcher);
+    service.init();
+    BatteryStatus tenPercent{};
+    tenPercent.batteryValid = true;
+    tenPercent.socPercent = 10U;
+    BatteryStatus ninePercent{};
+    ninePercent.batteryValid = true;
+    ninePercent.socPercent = 9U;
+
+    // Act
+    mDispatcher.dispatch(tenPercent);
+    runWork();
+    resetFakeGattNotify(-ENOMEM, 0);
+    mDispatcher.dispatch(ninePercent);
+    runWork();
+    resetFakeGattNotify(0, 0);
+    mDispatcher.dispatch(ninePercent);
+    runWork();
+    mDispatcher.dispatch(ninePercent);
+    runWork();
+
+    // Assert
+    ASSERT_EQ(fakeGattNotifications().size(), 1U);
+    EXPECT_EQ(fakeGattNotifications()[0], (std::vector<uint8_t>{9U}));
 }

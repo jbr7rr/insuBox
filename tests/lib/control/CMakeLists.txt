@@ -8,6 +8,7 @@ project(tst)
 set(SOURCES
     src/main.cpp
     ../../../lib/control/ControlService.cpp
+    ../../../lib/control/bt_bas/bt_bas.cpp
     ../../../lib/control/bt_cts/CurrentTimeCodec.cpp
     ../../../lib/control/bt_cts/CurrentTimeWriter.cpp
     ../../../lib/control/bt_ids/AnnunciationIds.cpp
@@ -36,3 +37,7 @@ target_include_directories(app PRIVATE
 )
 target_sources(app PRIVATE ${SOURCES})
 target_link_libraries(app PUBLIC gtest_main gmock_main)
+set_source_files_properties(
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../../lib/control/bt_bas/bt_bas.cpp
+    PROPERTIES COMPILE_DEFINITIONS "CONFIG_BT_SMP=1"
+)
