@@ -16,11 +16,13 @@ InsuBox is embedded firmware for an Artificial Pancreas System (APS) targeting v
 
 Core functionality is split into autonomous services instantiated in `app/src/main.cpp`:
 
-- **ControlService** (`include/control/ControlService.h`): Manages insulin delivery control (wraps `IInsulinDeliveryDevice`, e.g., BLE Insulin Delivery Service)
-- **PumpService** (`include/pump/PumpService.h`): Manages insulin pump communication (wraps `IPumpDevice`)
+- **ControlService** (`include/control/ControlService.h`): Manages BLE companion services (`InsulinDeliveryDevice`/`bt_ids`, `bt_cts`, `bt_bas`)
+- **PumpService** (`include/pump/PumpService.h`): Manages insulin therapy, safety limits, active annunciations, alarm audio, and ledger persistence (wraps `IPumpDevice`)
 - **PowerService** (`include/power/PowerService.h`): Manages battery status, charger state, and USB wear-interlock events (wraps `IPowerDevice`)
 - **HmiService** (`include/hmi/HmiService.h`): Manages display and keypad UI (wraps `IHmiDevice`)
-- **BLEComm** (`include/ble/BLEComm.h`): Manages BLE connectivity (static `BLEComm::init(&eventDispatcher)`, not a service class)
+- **DfuService** (`include/dfu/DfuService.h`): Manages HMI-gated USB-C MCUmgr update mode and MCUboot image confirmation
+- **ShellService** (`include/shell/ShellService.h`): Dev/bench shell commands (`CONFIG_IB_SHELL=n` in clinical builds)
+- **BLEComm** (`include/ble/BLEComm.h`, events in `include/ble/BleServiceMessages.h`): Manages BLE connections, pairing, and bonds (static `BLEComm::init(&eventDispatcher)`, not a service class)
 
 Services must communicate exclusively through `EventDispatcher` — direct service-to-service calls are prohibited.
 
@@ -28,7 +30,7 @@ Services must communicate exclusively through `EventDispatcher` — direct servi
 
 `EventDispatcher` (`include/events/EventDispatcher.h`) is the central coordination bus:
 
-- Events are plain structs defined in the relevant module headers (e.g., `BtBluetoothStateChanged` and `BtPassKeyConfirmRequest` in `include/ble/BLEComm.h`, pump events in `include/pump/PumpServiceMessages.h`).
+- Events are plain structs defined in the relevant module headers (e.g., `BtBluetoothStateChanged` and `BtPassKeyConfirmRequest` in `include/ble/BleServiceMessages.h`, pump events in `include/pump/PumpServiceMessages.h`).
 - Type identity uses the compile-time `EventID<T>` template (no central `Events.h` or `EventType` enum).
 - `EventDispatcher::MAX_LISTENERS_PER_EVENT` is currently `8` — update it if more services subscribe to the same event type.
 
@@ -57,7 +59,7 @@ PumpService(EventDispatcher &dispatcher);                           // Kconfig-s
 PumpService(EventDispatcher &dispatcher, IPumpDevice &pumpDevice);  // Explicit injection (tests)
 ```
 
-The same pattern applies to `ControlService` (`IInsulinDeliveryDevice`), `HmiService` (`IHmiDevice`), and `PowerService` (`IPowerDevice`).
+The same pattern applies to `HmiService` (`IHmiDevice`) and `PowerService` (`IPowerDevice`). `ControlService` and `DfuService` use their concrete Zephyr backends directly without an `IDevice` wrapper.
 
 - **Clear separation of concerns (Service vs. Device/Driver)**:
   - **Services** (`PumpService`, `HmiService`, `ControlService`, `PowerService`) stay hardware-agnostic and event/callback-driven — receiving normalized updates via `I*Callback` interfaces and coordinating exclusively through `EventDispatcher`.
@@ -100,9 +102,11 @@ west espressif monitor -p /dev/ttyACM0
 
 ### Configuration Layers
 
-- `app/prj.conf`: Base configuration (BLE, NVS/settings, C++17, `CONFIG_IB_*` enables, memory/logging)
-- `app/hw_insubox.conf`: Hardware overlay for `insubox_v0_3` and `insubox_rev_zero` (enables InsuBox pump/power/HMI drivers)
-- `app/boards/native_sim.conf`: Native simulator overlay (virtual pump/HMI)
+- `app/prj.conf`: Base clinical configuration (BLE, NVS/settings, C++17, `CONFIG_IB_*` enables, `WRN`-level logging, `CONFIG_IB_SHELL=n`)
+- `app/hw_insubox.conf`: Hardware overlay for `insubox_v0_3` and `insubox_rev_zero` (InsuBox pump/power/HMI drivers, LTO, flash optimizations)
+- `app/debug.conf`: Composable debug/diagnostics overlay (`INF` logging, `THREAD_ANALYZER`, `SYS_HEAP_RUNTIME_STATS`; works with or without `app/shell.conf`)
+- `app/shell.conf`: Composable dev/bench overlay enabling `CONFIG_IB_SHELL=y` and motor shell commands
+- `app/boards/native_sim.conf`: Native simulator overlay (virtual pump/HMI, verbose logs)
 
 ## Testing
 
@@ -156,7 +160,7 @@ HmiService mHmiService{mEventDispatcher, mMockHmiDevice};
 ### Safety-Critical Rules
 
 1. **Bounded loops**: Every loop must have a statically provable upper bound.
-2. **No dynamic allocation after init**: Do not use `malloc`/`new` after initialization (heap is monitored via `CONFIG_SYS_HEAP_RUNTIME_STATS`).
+2. **No dynamic allocation after init**: Do not use `malloc`/`new` after initialization (heap can be monitored via `CONFIG_SYS_HEAP_RUNTIME_STATS` in `app/debug.conf`).
 3. **Function length**: Keep functions to at most 80 lines.
 4. **Runtime checks (assertions)**: Include at least 2 runtime checks per function to catch anomalous conditions using explicit `if (...)` checks that log an error and return an error/fallback value (`errno`, `false`, `std::nullopt`). Avoid `__ASSERT` / `assert()` for runtime conditions because they can be disabled in release builds and let errors propagate; use `static_assert` only for compile-time invariants.
 5. **Scope minimization**: Declare variables at the smallest possible scope.
@@ -210,8 +214,8 @@ HmiService mHmiService{mEventDispatcher, mMockHmiDevice};
 
 ### Memory Analysis & Debugging
 
-- **Stack**: `CONFIG_THREAD_ANALYZER=y` in `app/prj.conf` reports stack usage on target hardware (note: disabled on `ARCH_POSIX` / `native_sim`).
-- **Heap**: `CONFIG_SYS_HEAP_RUNTIME_STATS=y` in `app/prj.conf`.
+- **Stack**: Enable `app/debug.conf` (`CONFIG_THREAD_ANALYZER=y`) to report stack usage on target hardware (disabled on `ARCH_POSIX` / `native_sim` and in clinical `app/prj.conf`).
+- **Heap**: Enable `app/debug.conf` (`CONFIG_SYS_HEAP_RUNTIME_STATS=y`) to inspect runtime heap statistics.
 - **Serial / GDB**: `west espressif monitor -p /dev/ttyACM0`, `west debug`, or `./run_native.sh` for local runs.
 
 ## Key Reference Files
