@@ -1122,9 +1122,10 @@ void InsuBoxDevice::finishPrime()
         return;
     }
 
-    if (!estimate.has_value() || !std::isfinite(estimate->positionUnits))
+    const bool hasValidEstimate = estimate.has_value() && std::isfinite(estimate->positionUnits);
+    if (!hasValidEstimate)
     {
-        LOG_WRN("Unable to read settled sensor position after prime; keeping motor position");
+        LOG_WRN("Unable to read settled sensor position after prime; keeping motor position and unprimed");
     }
     else if (estimate->positionUnits > 0.0f &&
              estimate->positionUnits <= static_cast<float>(CONFIG_IB_PUMP_RESERVOIR_VOLUME))
@@ -1143,7 +1144,8 @@ void InsuBoxDevice::finishPrime()
                 static_cast<double>(estimate->positionUnits));
     }
 
-    const bool primeSucceeded = !mPrimeState.stopRequested.load(std::memory_order_acquire) && mPrimeState.stalled;
+    const bool primeSucceeded =
+        hasValidEstimate && !mPrimeState.stopRequested.load(std::memory_order_acquire) && mPrimeState.stalled;
     exitPrimeToIdle(true, primeSucceeded);
 }
 
@@ -1196,19 +1198,22 @@ void InsuBoxDevice::sendPumpStatusUpdate(OperationalState opState, std::optional
 {
     std::optional<float> pos = std::nullopt;
     std::optional<bool> magneticAnomaly = std::nullopt;
-    if (querySensor && mPosSensor.isCalibrated())
+    if (querySensor)
     {
-        const auto estimate = mPosSensor.estimatePosition();
-        if (estimate.has_value())
+        if (mPosSensor.isCalibrated())
         {
-            if (estimate->magneticAnomaly)
+            const auto estimate = mPosSensor.estimatePosition();
+            if (estimate.has_value())
             {
-                magneticAnomaly = true;
-            }
-            else
-            {
-                pos = estimate->positionUnits;
-                magneticAnomaly = false;
+                if (estimate->magneticAnomaly)
+                {
+                    magneticAnomaly = true;
+                }
+                else
+                {
+                    pos = estimate->positionUnits;
+                    magneticAnomaly = false;
+                }
             }
         }
     }

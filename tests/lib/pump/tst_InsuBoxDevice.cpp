@@ -1420,6 +1420,50 @@ TEST_F(InsuBoxDevicePrimeTest, InitWithMissingSensorEstimateDoesNotFallBackToMot
     EXPECT_FALSE(bootStatus.reservoirLevel.has_value());
 }
 
+TEST_F(InsuBoxDevicePrimeTest, InitWithoutCalibrationOmitsReservoirLevelInsteadOfFallingBackToMotor)
+{
+    // Arrange — LUT failed to load (uncalibrated), motor has stale position 200 U
+    TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+    ASSERT_EQ(device.setMotorPosition(200.0f), 0);
+    EXPECT_CALL(mPosSensor, isCalibrated()).WillRepeatedly(Return(false));
+
+    PumpStatus bootStatus{};
+    EXPECT_CALL(mCallback, pumpStatusUpdate(_)).WillOnce([&](const PumpStatus &st) { bootStatus = st; });
+
+    // Act
+    device.initDevice();
+
+    // Assert — must NOT fall back to motor position on boot
+    EXPECT_FALSE(bootStatus.reservoirLevel.has_value());
+    ASSERT_TRUE(bootStatus.calibrated.has_value());
+    EXPECT_FALSE(*bootStatus.calibrated);
+}
+
+TEST_F(InsuBoxDevicePrimeTest, PrimeSettleWithMissingEstimateReportsUnprimed)
+{
+    // Arrange — two low deltas trigger stall, then settled estimatePosition() fails (nullopt)
+    TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+    ASSERT_EQ(device.setMotorPosition(5.0f), 0);
+    EXPECT_CALL(mPosSensor, readRawValues())
+        .WillOnce(Return(r2(20000, 20000, 18500, 21000)))
+        .WillOnce(Return(r2(20000, 20000, 18500, 21005)))
+        .WillOnce(Return(r2(20000, 20000, 18500, 21008)));
+    EXPECT_CALL(mPosSensor, estimatePosition()).WillOnce(Return(std::nullopt));
+
+    PumpStatus lastStatus{};
+    EXPECT_CALL(mCallback, pumpStatusUpdate(_)).WillRepeatedly([&](const PumpStatus &st) { lastStatus = st; });
+
+    // Act
+    device.startPrime();
+    runOneMotorStep(device);
+    runOneMotorStep(device);
+
+    // Assert — missing settle estimate must NOT report primed=true
+    ASSERT_TRUE(waitForIdle(device, 1500));
+    ASSERT_TRUE(lastStatus.primed.has_value());
+    EXPECT_FALSE(*lastStatus.primed);
+}
+
 TEST_F(InsuBoxDevicePrimeTest, PrimeAbortsSafelyOnSaturatedSensorWithoutAdvancingOrMarkingPrimed)
 {
     // Arrange — constant saturated 1320 G axis (20000 + 13200 = 33200)

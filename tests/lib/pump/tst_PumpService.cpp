@@ -4468,7 +4468,7 @@ TEST_F(PumpServiceTest, HardwareFaultBeforeCompletedBolusProgressCommitsErrorAbo
             ASSERT_TRUE(ledger.getLogEntry(i, entry));
             if (entry.type == LedgerEventType::BOLUS_ABORTED)
             {
-                EXPECT_EQ(entry.code, 1U); // byFault = true -> exported as ERROR_ABORT
+                EXPECT_EQ(history_detail::high(entry.detail), 1U); // byFault = true -> exported as ERROR_ABORT
                 EXPECT_FLOAT_EQ(entry.units, 0.25f);
                 foundFaultAbort = true;
             }
@@ -4513,4 +4513,116 @@ TEST_F(PumpServiceTest, UnavailableMagneticCheckDoesNotClearWarningOrFaultAndAll
 
     // Assert — lockout remains latched
     EXPECT_TRUE(mService.getSafetySupervisor().hasFault(FaultLockoutFlags::MAGNETIC));
+}
+
+TEST_F(PumpServiceTest, BootWithoutCalibrationDoesNotReconcileAndAllowsRetractRecovery)
+{
+    // Arrange — in-flight 2.0 U bolus starting at 150.0 U, then reboot with calibration missing
+    {
+        DeliveryLedger preReboot(mStorage);
+        ASSERT_EQ(preReboot.init(), 0);
+        ASSERT_EQ(preReboot.savePlungerState(PlungerState{150.0f, true, true, true}), 0);
+        ASSERT_EQ(preReboot.beginDelivery(DeliveryKind::BOLUS, 2.0f, 150.0f, 1700000000), 0);
+    }
+
+    EventDispatcher dispatcher;
+    std::vector<SafetyRejectionEvent> rejections;
+    PumpTherapySnapshot lastSnapshot{};
+    dispatcher.subscribe<SafetyRejectionEvent>([&](const SafetyRejectionEvent &ev) { rejections.push_back(ev); });
+    dispatcher.subscribe<PumpTherapySnapshot>([&](const PumpTherapySnapshot &s) { lastSnapshot = s; });
+
+    TestablePumpService rebooted(dispatcher, mMockDevice, mStorage, mClock);
+    EXPECT_CALL(mMockDevice, init()).Times(1);
+    rebooted.init();
+
+    // Act — uncalibrated boot status (even if a stale reservoirLevel is present) must NOT reconcile
+    PumpStatus bootStatus{};
+    bootStatus.operationalState = OperationalState::STANDBY;
+    bootStatus.reservoirAttached = true;
+    bootStatus.reservoirLevel = SFloat(100.0f);
+    bootStatus.calibrated = false;
+    rebooted.emitStatus(bootStatus);
+
+    // Assert — reconciliation still pending, not ready, Prime blocked, Retract allowed for calibration recovery
+    EXPECT_TRUE(rebooted.getDeliveryLedger().hasPendingReconciliation());
+    EXPECT_FLOAT_EQ(rebooted.getDeliveryLedger().getDeliveredTotals().bolusUnits, 0.0f);
+    EXPECT_FALSE(lastSnapshot.deliveryReady);
+
+    dispatcher.dispatch(PrimeRequest{});
+    rebooted.flushCommands();
+    ASSERT_FALSE(rejections.empty());
+    EXPECT_EQ(rejections.back().reason, SafetyRejectReason::NOT_CALIBRATED);
+
+    EXPECT_CALL(mMockDevice, onRetractRequest()).Times(1);
+    dispatcher.dispatch(RetractRequest{});
+    rebooted.flushCommands();
+}
+
+TEST_F(PumpServiceTest, PendingReconciliationBlocksPrimeRetractAndFailedRecoveryUntilResolved)
+{
+    // Arrange — in-flight 2.0 U bolus starting at 150.0 U, then reboot with magnetic anomaly
+    {
+        DeliveryLedger preReboot(mStorage);
+        ASSERT_EQ(preReboot.init(), 0);
+        ASSERT_EQ(preReboot.savePlungerState(PlungerState{150.0f, true, true, true}), 0);
+        ASSERT_EQ(preReboot.beginDelivery(DeliveryKind::BOLUS, 2.0f, 150.0f, 1700000000), 0);
+    }
+
+    EventDispatcher dispatcher;
+    PumpTherapySnapshot lastSnapshot{};
+    dispatcher.subscribe<PumpTherapySnapshot>([&](const PumpTherapySnapshot &s) { lastSnapshot = s; });
+
+    TestablePumpService rebooted(dispatcher, mMockDevice, mStorage, mClock);
+    EXPECT_CALL(mMockDevice, init()).Times(1);
+    rebooted.init();
+
+    PumpStatus bootStatus{};
+    bootStatus.operationalState = OperationalState::STANDBY;
+    bootStatus.reservoirAttached = true;
+    bootStatus.calibrated = true;
+    bootStatus.magneticAnomaly = true;
+    rebooted.emitStatus(bootStatus);
+
+    // Act — checkMagneticField() returns OK, but follow-up readTrustedReservoirLevel() fails (nullopt)
+    mClock.advance(60);
+    EXPECT_CALL(mMockDevice, checkMagneticField()).WillOnce(::testing::Return(MagneticCheckResult::OK));
+    EXPECT_CALL(mMockDevice, readTrustedReservoirLevel()).WillOnce(::testing::Return(std::nullopt));
+    rebooted.tickBasal();
+
+    // Assert — warning must remain active, deliveryReady false, Prime and Retract blocked
+    EXPECT_TRUE(rebooted.getDeliveryLedger().hasPendingReconciliation());
+    EXPECT_TRUE(rebooted.getSafetySupervisor().isMagneticInterference());
+    EXPECT_FALSE(lastSnapshot.deliveryReady);
+
+    dispatcher.dispatch(PrimeRequest{});
+    rebooted.flushCommands();
+    dispatcher.dispatch(RetractRequest{});
+    rebooted.flushCommands();
+    // StrictMock verifies neither onPrimeRequest() nor onRetractRequest() was called
+
+    // Act — escalate to durable MAGNETIC_FAULT, then attempt ClearMagneticFault with failed level read
+    EXPECT_CALL(mMockDevice, onStopBolusRequest()).Times(1);
+    rebooted.emitHardwareFault(AnnunciationType::MAGNETIC_FAULT);
+    rebooted.flushCommands();
+    ASSERT_TRUE(rebooted.getSafetySupervisor().hasFault(FaultLockoutFlags::MAGNETIC));
+
+    EXPECT_CALL(mMockDevice, checkMagneticField()).WillOnce(::testing::Return(MagneticCheckResult::OK));
+    EXPECT_CALL(mMockDevice, readTrustedReservoirLevel()).WillOnce(::testing::Return(std::nullopt));
+    dispatcher.dispatch(ClearMagneticFault{});
+    rebooted.flushCommands();
+
+    // Assert — ClearMagneticFault refused while reconciliation could not complete
+    EXPECT_TRUE(rebooted.getSafetySupervisor().hasFault(FaultLockoutFlags::MAGNETIC));
+    EXPECT_TRUE(rebooted.getDeliveryLedger().hasPendingReconciliation());
+
+    // Act — ClearMagneticFault succeeds once trusted reading (149.0 U) is available
+    EXPECT_CALL(mMockDevice, checkMagneticField()).WillOnce(::testing::Return(MagneticCheckResult::OK));
+    EXPECT_CALL(mMockDevice, readTrustedReservoirLevel()).WillOnce(::testing::Return(149.0f));
+    dispatcher.dispatch(ClearMagneticFault{});
+    rebooted.flushCommands();
+
+    // Assert — reconciliation finalized (1.0 U) and fault cleared
+    EXPECT_FALSE(rebooted.getDeliveryLedger().hasPendingReconciliation());
+    EXPECT_FLOAT_EQ(rebooted.getDeliveryLedger().getDeliveredTotals().bolusUnits, 1.0f);
+    EXPECT_FALSE(rebooted.getSafetySupervisor().hasFault(FaultLockoutFlags::MAGNETIC));
 }

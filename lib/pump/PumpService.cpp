@@ -597,7 +597,10 @@ PumpTherapySnapshot PumpService::buildTherapySnapshotLocked() const
     snap.calibrated = mSafetySupervisor.isCalibrated();
     snap.usbConnected = mSafetySupervisor.isUsbConnected();
     snap.magneticInterference = mSafetySupervisor.isMagneticInterference();
-    snap.deliveryReady = mSafetySupervisor.isDeliveryReady(now);
+    const bool unresolvedReconcile =
+        mLedger.hasPendingReconciliation() &&
+        (snap.activeMode == PumpActiveMode::IDLE || snap.activeMode == PumpActiveMode::FAULT_LOCKOUT);
+    snap.deliveryReady = mSafetySupervisor.isDeliveryReady(now) && !unresolvedReconcile;
     // Stop, not Pause: a paused pump delivers the missed insulin afterwards (IDS 4.2.1.1).
     snap.therapyControlState = snap.deliveryReady ? mDeviceTherapyState : TherapyControlState::STOP;
     snap.clockJumpLatched = mSafetySupervisor.isClockJumpLatched();
@@ -1417,6 +1420,10 @@ void PumpService::handleRetractRequest()
         utils::lock_guard lock(mMutex);
         syncPendingSafetyStateLocked();
         decision = mSafetySupervisor.evaluateRetract();
+        if (decision.allowed && mLedger.hasPendingReconciliation() && mSafetySupervisor.isCalibrated())
+        {
+            decision = SafetyDecision{false, SafetyRejectReason::PUMP_BUSY, AnnunciationType::SYSTEM_ISSUE};
+        }
         if (decision.allowed)
         {
             mSafetySupervisor.setActiveMode(PumpActiveMode::RETRACTING);
@@ -1452,6 +1459,10 @@ void PumpService::handlePrimeRequest(uint32_t stopGeneration)
         else
         {
             decision = mSafetySupervisor.evaluatePrime();
+            if (decision.allowed && mLedger.hasPendingReconciliation())
+            {
+                decision = SafetyDecision{false, SafetyRejectReason::PUMP_BUSY, AnnunciationType::SYSTEM_ISSUE};
+            }
             if (decision.allowed)
             {
                 mPrimeStartReservoirUnits = mSafetySupervisor.getReservoirLevelUnits();
@@ -2215,12 +2226,14 @@ void PumpService::handleClearPersistedFault(uint8_t faultFlag, AnnunciationType 
 
 void PumpService::handleClearMagneticFault()
 {
+    bool needsReconcile = false;
     {
         utils::lock_guard lock(mMutex);
         if (!mSafetySupervisor.hasFault(FaultLockoutFlags::MAGNETIC))
         {
             return;
         }
+        needsReconcile = mLedger.hasPendingReconciliation();
     }
 
     const MagneticCheckResult check = mPumpDevice.checkMagneticField();
@@ -2231,6 +2244,37 @@ void PumpService::handleClearMagneticFault()
             SafetyDecision{false, SafetyRejectReason::MAGNETIC_INTERFERENCE, AnnunciationType::MAGNETIC_FAULT}, 0.0f);
         publishTherapySnapshot();
         return;
+    }
+
+    std::optional<float> trustedLevel = std::nullopt;
+    if (needsReconcile)
+    {
+        trustedLevel = mPumpDevice.readTrustedReservoirLevel();
+        if (!trustedLevel.has_value())
+        {
+            LOG_WRN("Refusing ClearMagneticFault: trusted reservoir level unavailable for pending reconciliation");
+            emitRejection(
+                SafetyDecision{false, SafetyRejectReason::MAGNETIC_INTERFERENCE, AnnunciationType::MAGNETIC_FAULT},
+                0.0f);
+            publishTherapySnapshot();
+            return;
+        }
+    }
+
+    bool emitReconcileAlert = false;
+    if (trustedLevel.has_value())
+    {
+        utils::lock_guard lock(mMutex);
+        if (mLedger.hasPendingReconciliation())
+        {
+            emitReconcileAlert = reconcileFromTrustedLevelLocked(*trustedLevel, mClock.now());
+            mSafetySupervisor.setReservoirState(mSafetySupervisor.isReservoirAttached(), true, *trustedLevel);
+            syncPlungerStateToLedger();
+        }
+    }
+    if (emitReconcileAlert)
+    {
+        emitAnnunciation(AnnunciationType::SYSTEM_ISSUE, false);
     }
 
     handleClearPersistedFault(FaultLockoutFlags::MAGNETIC, AnnunciationType::MAGNETIC_FAULT);
@@ -2294,7 +2338,7 @@ void PumpService::checkIdleMagneticField()
 
         if (check == MagneticCheckResult::OK)
         {
-            if (mMagneticInterferenceSinceUptimeSec.has_value())
+            if (mMagneticInterferenceSinceUptimeSec.has_value() && !mLedger.hasPendingReconciliation())
             {
                 mMagneticInterferenceSinceUptimeSec.reset();
                 mSafetySupervisor.setMagneticInterference(false);
@@ -2706,7 +2750,9 @@ void PumpService::pumpStatusUpdate(const PumpStatus &status)
         }
 
         const bool attached = status.reservoirAttached.value_or(wasAttached);
-        const bool trustedLevelPresent = !reportedAnomaly && status.reservoirLevel.has_value();
+        const bool explicitlyUncalibrated = status.calibrated.has_value() && !(*status.calibrated);
+        const bool trustedLevelPresent =
+            !explicitlyUncalibrated && !reportedAnomaly && status.reservoirLevel.has_value();
         const bool levelKnown = trustedLevelPresent ? true : mSafetySupervisor.isReservoirLevelKnown();
         const float levelUnits =
             trustedLevelPresent ? status.reservoirLevel->toFloat() : mSafetySupervisor.getReservoirLevelUnits();
