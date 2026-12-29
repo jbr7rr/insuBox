@@ -364,6 +364,7 @@ private:
     std::optional<int32_t> mLastOffsetSec{std::nullopt};
     uint32_t mPhoneZoneChanges{0U};
     uint32_t mPhoneProfileChanges{0U};
+    uint32_t mSnapshotSequence{0U};
     float mPrimeStartReservoirUnits{0.0f};
 
     static IPumpDevice &getPumpDevice(IPumpDeviceCallback &pumpDeviceCallback);

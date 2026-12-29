@@ -200,6 +200,26 @@ TEST_F(HmiServiceTest, annunciationsAndRejections_Should_TrackActiveList)
     EXPECT_TRUE(afterCancel.hasAnnunciation(AnnunciationType::DATE_TIME_ISSUE));
 }
 
+TEST_F(HmiServiceTest, staleTherapySnapshot_Should_NotOverwriteNewerAlarm)
+{
+    // Arrange — newer snapshot (seq 10) carries BATTERY_EMPTY
+    PumpTherapySnapshot newer{};
+    newer.snapshotSequence = 10U;
+    newer.annunciations.updateAnnunciation(AnnunciationType::BATTERY_EMPTY, false);
+    mEventDispatcher.dispatch(newer);
+    mHmiService.flushWork();
+    ASSERT_TRUE(mHmiService.getState().hasAnnunciation(AnnunciationType::BATTERY_EMPTY));
+
+    // Act — older snapshot (seq 9) arrives late without the alarm
+    PumpTherapySnapshot stale{};
+    stale.snapshotSequence = 9U;
+    mEventDispatcher.dispatch(stale);
+    mHmiService.flushWork();
+
+    // Assert — BATTERY_EMPTY is preserved
+    EXPECT_TRUE(mHmiService.getState().hasAnnunciation(AnnunciationType::BATTERY_EMPTY));
+}
+
 TEST_F(HmiServiceTest, completedBolusProgress_Should_RecordLastBolus)
 {
     // Arrange

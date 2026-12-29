@@ -158,8 +158,16 @@ template <typename Update> uint8_t IdsReadModel::apply(Update update)
 
 uint8_t IdsReadModel::onTherapySnapshot(const PumpTherapySnapshot &snapshot)
 {
+    if (snapshot.snapshotSequence != 0U && snapshot.snapshotSequence < mLastSnapshotSequence)
+    {
+        return 0U;
+    }
     return apply([this, &snapshot]() {
         mHasPumpState = true;
+        if (snapshot.snapshotSequence != 0U)
+        {
+            mLastSnapshotSequence = snapshot.snapshotSequence;
+        }
         mPump = snapshot;
         if (mPhoneBolus.bolusId != 0U && snapshot.lastBolusId == mPhoneBolus.bolusId)
         {

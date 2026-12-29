@@ -196,6 +196,14 @@ void HmiService::subscribeEvents()
         bool phoneActed = false;
         {
             utils::lock_guard lock(mStateMutex);
+            if (snapshot.snapshotSequence != 0U && snapshot.snapshotSequence < mLastSnapshotSequence)
+            {
+                return;
+            }
+            if (snapshot.snapshotSequence != 0U)
+            {
+                mLastSnapshotSequence = snapshot.snapshotSequence;
+            }
             const bool phoneBolusStarted = snapshot.activeBolusId != 0U &&
                                            snapshot.activeBolusId != mState.pump.activeBolusId &&
                                            snapshot.activeBolus.source == RequestSource::PHONE;

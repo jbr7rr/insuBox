@@ -3096,6 +3096,19 @@ TEST_F(TherapyRequestTest, alarmSnooze_Should_ReflectInSnapshotAndExpireOnAudioT
     EXPECT_TRUE(mSnapshot.annunciations.hasAnnunciation(AnnunciationType::BATTERY_LOW));
 }
 
+TEST_F(TherapyRequestTest, failedSetClockOnValidClock_Should_KeepDateTimeIssueInSnapshot)
+{
+    // Arrange
+    mClock.setFailSet(true);
+
+    // Act
+    dispatchAndFlush(SetClock{mClock.now() + 7200});
+
+    // Assert — DATE_TIME_ISSUE is NOT auto-cleared just because the previous clock was valid
+    EXPECT_TRUE(mSnapshot.annunciations.hasAnnunciation(AnnunciationType::DATE_TIME_ISSUE));
+    EXPECT_GT(mSnapshot.snapshotSequence, 0U);
+}
+
 TEST(TherapyStopRestartTest, stop_Should_BeSaved_When_TheOldStateCouldNotBeRead)
 {
     // Arrange: running is saved, but cannot be read at the start

@@ -189,6 +189,7 @@ private:
 
     bool mHasPumpState{false};
     PumpTherapySnapshot mPump{};
+    uint32_t mLastSnapshotSequence{0U};
     PhoneBolus mPhoneBolus{};
     uint16_t mStatusChangedFlags{0U};
     uint16_t mProgressBolusId{0U}; ///< Bolus that `mBolusDeliveredUnits` belongs to.

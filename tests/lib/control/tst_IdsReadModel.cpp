@@ -483,6 +483,24 @@ TEST_F(IdsReadModelTest, snoozedAlarm_Should_NotHideAnotherOne)
     EXPECT_EQ(bytes(mModel.annunciation()), (Bytes{0x01, 0x02, 0x00, 0x3C, 0x00, 0x33}));
 }
 
+TEST_F(IdsReadModelTest, staleTherapySnapshot_Should_NotOverwriteNewerAlarm)
+{
+    // Arrange — newer snapshot (seq 10) raises BATTERY_EMPTY
+    PumpTherapySnapshot newer = readyPump();
+    newer.snapshotSequence = 10U;
+    newer.annunciations.updateAnnunciation(AnnunciationType::BATTERY_EMPTY, false);
+    ASSERT_NE(mModel.onTherapySnapshot(newer), 0U);
+    const Bytes expected = bytes(mModel.annunciation());
+
+    // Act — older snapshot (seq 9) arrives late without the alarm
+    PumpTherapySnapshot stale = readyPump();
+    stale.snapshotSequence = 9U;
+    EXPECT_EQ(mModel.onTherapySnapshot(stale), 0U);
+
+    // Assert — BATTERY_EMPTY is preserved
+    EXPECT_EQ(bytes(mModel.annunciation()), expected);
+}
+
 TEST(IdsHistoryFlagTest, statusChanged_Should_TellThePhone_When_TheHistoryGrew)
 {
     // Arrange

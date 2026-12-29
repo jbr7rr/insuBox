@@ -564,6 +564,7 @@ void PumpService::publishTherapySnapshot()
         utils::lock_guard lock(mMutex);
         reconcileAnnunciationsLocked();
         snap = buildTherapySnapshotLocked();
+        snap.snapshotSequence = ++mSnapshotSequence;
         clockReady = mSafetySupervisor.isClockReady(snap.timestamp);
         hadClockAlarm = mActiveAnnunciations.hasAnnunciation(AnnunciationType::DATE_TIME_ISSUE);
     }
@@ -763,10 +764,6 @@ void PumpService::startDeviceBolus(float units, time_t timestamp, uint32_t deliv
 
 void PumpService::emitAnnunciation(AnnunciationType type, bool cancel)
 {
-    if (type == AnnunciationType::DATE_TIME_ISSUE)
-    {
-        mClockAlarmActive.store(!cancel, std::memory_order_release);
-    }
     // PumpService's PumpAnnunciationStatus subscriber drives mAlarmAudio once for every
     // annunciation source (PumpService, PowerService, etc.).
     mDispatcher.dispatch(PumpAnnunciationStatus{type, cancel});
@@ -795,6 +792,17 @@ void PumpService::handleAnnunciationAudio(const PumpAnnunciationStatus &status)
             }
         }
         const int64_t nowUptime = mClock.uptimeSeconds();
+        if (status.annunciation == AnnunciationType::DATE_TIME_ISSUE)
+        {
+            if (status.cancel)
+            {
+                mClockAlarmActive.store(false, std::memory_order_release);
+            }
+            else if (!mSafetySupervisor.isClockReady(mClock.now()))
+            {
+                mClockAlarmActive.store(true, std::memory_order_release);
+            }
+        }
         action = status.cancel ? mAlarmAudio.onAlarmCleared(status.annunciation, nowUptime)
                                : mAlarmAudio.onAlarmRaised(status.annunciation, nowUptime);
         const bool usbOnly = mSafetySupervisor.isUsbConnected() && !mSafetySupervisor.isFaulted();
