@@ -883,8 +883,12 @@ int DeliveryLedger::recoverSettings()
             const int rc = readVersionedFromScratch(mStorage, mScratch, sizeof(mScratch), KEY_LIMITS, loaded);
             return useLimits(rc, loaded);
         },
-        // The lowest preset. A limit that the user had set even lower goes up, because the old value is not known
-        [this] { return saveSafetyLimits(SafetyLimits::defaultsFor(PatientType::CHILD)); });
+        // The lowest preset. A limit that the user had set even lower goes up, because the old value is not known.
+        // So the therapy stops first, until the user resumes it.
+        [this] {
+            const int rc = saveTherapyStopped(true);
+            return (rc != 0) ? rc : saveSafetyLimits(SafetyLimits::defaultsFor(PatientType::CHILD));
+        });
     const int basalRc = recoverEntry(
         CORRUPT_BASAL,
         [this] {

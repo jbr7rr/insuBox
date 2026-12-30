@@ -4924,6 +4924,7 @@ TEST(PumpServiceRecoveryTest, storageReset_Should_WarnAboutTheLowerBasal_When_Th
     const SafetyLimits child = SafetyLimits::defaultsFor(PatientType::CHILD);
     ASSERT_TRUE(snapshot.has_value());
     EXPECT_EQ(snapshot->safetyLimits.patientType, PatientType::CHILD);
+    EXPECT_TRUE(snapshot->therapyStopped); // The user must check the limits and resume
     EXPECT_FLOAT_EQ(snapshot->safetyLimits.maxSingleBolusUnits, child.maxSingleBolusUnits);
     EXPECT_FLOAT_EQ(snapshot->basalProfile.segments[0].rateUph, child.maxBasalRateUph);
     EXPECT_EQ(countRaised(events, AnnunciationType::MAX_DELIVERY), 1U);

@@ -1872,6 +1872,7 @@ namespace
 
     void expectCustomSettings(const DeliveryLedger &ledger)
     {
+        EXPECT_FALSE(ledger.isTherapyStopped());
         EXPECT_EQ(ledger.getSafetyLimits().patientType, PatientType::ADULT);
         EXPECT_FLOAT_EQ(ledger.getSafetyLimits().maxSingleBolusUnits, 2.0f);
         EXPECT_FLOAT_EQ(ledger.getSafetyLimits().maxBasalRateUph, 9.0f);
@@ -1999,6 +2000,7 @@ TEST(DeliveryLedgerTest, storageReset_Should_UseTheLowestLimits_When_TheLimitsAr
         EXPECT_FLOAT_EQ(loaded->getSafetyLimits().maxHourlyDeliveryUnits, child.maxHourlyDeliveryUnits);
         EXPECT_FLOAT_EQ(loaded->getBasalProfile().segments[0].rateUph, 0.8f);
         EXPECT_FLOAT_EQ(loaded->getBasalProfile().segments[1].rateUph, child.maxBasalRateUph);
+        EXPECT_TRUE(loaded->isTherapyStopped());
     }
 }
 

@@ -85,9 +85,9 @@ public:
      * @brief Explicit user-confirmed reset after a fatal storage/corruption lockout.
      *
      * @details Reads every entry that failed to load again, and keeps it if it is good. An entry that is damaged or
-     * missing gets a safe value: `CHILD` limits, no basal, an empty history. While an entry cannot be read, nothing is
-     * thrown away and delivery stays blocked. The plunger is marked unprimed so the user must re-verify before
-     * delivery.
+     * missing gets a safe value: `CHILD` limits, no basal, an empty history. If the limits are lost, the therapy also
+     * stops until the user resumes it. While an entry cannot be read, nothing is thrown away and delivery stays
+     * blocked. The plunger is marked unprimed so the user must re-verify before delivery.
      *
      * @param now Current UTC wall-clock timestamp in seconds for the fault-reset log entry.
      * @return 0 on success, or a negative `errno` if storage cannot be initialized, read or written.
