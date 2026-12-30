@@ -10,6 +10,8 @@ var PumpServiceMessages_8h =
     [ "StopBolus", "structStopBolus.html", null ],
     [ "RetractRequest", "structRetractRequest.html", null ],
     [ "PrimeRequest", "structPrimeRequest.html", null ],
+    [ "CalibrateRequest", "structCalibrateRequest.html", null ],
+    [ "CalibrationProgressUpdate", "structCalibrationProgressUpdate.html", "structCalibrationProgressUpdate" ],
     [ "BolusProgressUpdate", "structBolusProgressUpdate.html", "structBolusProgressUpdate" ],
     [ "TempBasalRequest", "structTempBasalRequest.html", "structTempBasalRequest" ],
     [ "CancelTempBasal", "structCancelTempBasal.html", "structCancelTempBasal" ],
@@ -42,6 +44,13 @@ var PumpServiceMessages_8h =
       [ "HMI_KEY_CLICK", "PumpServiceMessages_8h.html#ae31b3446d67c1a514fa79b83824e2aada8d83659133e5b81f823000c217a5f326", null ],
       [ "HMI_CONFIRM", "PumpServiceMessages_8h.html#ae31b3446d67c1a514fa79b83824e2aada3368ea8aaa0765fb7f8bbec630569ef1", null ],
       [ "HMI_SUCCESS", "PumpServiceMessages_8h.html#ae31b3446d67c1a514fa79b83824e2aada7e7f88f431482db16b41fddff07c6283", null ]
+    ] ],
+    [ "CalibrationOutcome", "PumpServiceMessages_8h.html#a1574b064f405117fa70d8837b293e079", [
+      [ "NONE", "PumpServiceMessages_8h.html#a1574b064f405117fa70d8837b293e079ab50339a10e1de285ac99d4c3990b8693", null ],
+      [ "PASSED", "PumpServiceMessages_8h.html#a1574b064f405117fa70d8837b293e079a269f3d1562cbd15624e7d2c4b10122e3", null ],
+      [ "PASSED_RETRACT_NEEDED", "PumpServiceMessages_8h.html#a1574b064f405117fa70d8837b293e079a1e9afe1fbabcbf2421d99d202961b0ad", null ],
+      [ "FAILED", "PumpServiceMessages_8h.html#a1574b064f405117fa70d8837b293e079ab9e14d9b2886bcff408b85aefa780419", null ],
+      [ "ABORTED", "PumpServiceMessages_8h.html#a1574b064f405117fa70d8837b293e079a4e6c860e5da10e31c5fd9cb76ddc2025", null ]
     ] ],
     [ "RequestKind", "PumpServiceMessages_8h.html#a88069e36c3ca41da4820efbe43c78a07", [
       [ "BOLUS", "PumpServiceMessages_8h.html#a88069e36c3ca41da4820efbe43c78a07aaae0d6e6de59c9db30421746bbd87831", null ],

@@ -1,5 +1,7 @@
 <map id="SafetySupervisor::evaluateRetract" name="SafetySupervisor::evaluateRetract">
-<area shape="rect" id="Node000001" title="Evaluate whether a plunger retract command is permitted in the current state." alt="" coords="122,5,319,50"/>
-<area shape="rect" id="Node000002" href="$tst__SafetySupervisor_8cpp.html#ae2ae3f3c2d4f44778d5041162eef3b27" title=" " alt="" coords="5,14,74,42"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="103,28,75,30,74,25,108,27"/>
+<area shape="rect" id="Node000001" title="Evaluate whether a plunger retract command is permitted in the current state." alt="" coords="251,36,448,81"/>
+<area shape="rect" id="Node000002" href="$classSafetySupervisor.html#a7201a508a600cffaeb9e03ea5ee4bfea" title="Evaluate whether an explicit Hall sensor calibration command is permitted." alt="" coords="5,5,203,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="233,44,203,43,203,37,238,44"/>
+<area shape="rect" id="Node000003" href="$tst__SafetySupervisor_8cpp.html#ae2ae3f3c2d4f44778d5041162eef3b27" title=" " alt="" coords="70,74,138,102"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="233,72,139,86,138,81,238,72"/>
 </map>

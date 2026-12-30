@@ -1,0 +1,5 @@
+<map id="IPumpDevice::onCalibrateRequest" name="IPumpDevice::onCalibrateRequest">
+<area shape="rect" id="Node000001" title="Handle an explicit request to run Hall position sensor calibration from the retracted position." alt="" coords="240,5,430,50"/>
+<area shape="rect" id="Node000002" href="$classMockPumpDevice.html#a5de9a994e8290aa6f75330a75689252c" title=" " alt="" coords="5,5,192,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="221,28,192,30,192,25,226,27"/>
+</map>

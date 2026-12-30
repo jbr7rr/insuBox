@@ -4,6 +4,8 @@ var structInsuBoxHmiDevice_1_1UiInstances =
     [ "basalEditorScreen", "structInsuBoxHmiDevice_1_1UiInstances.html#a50f2ad6639f28558a468c9db875e91b2", null ],
     [ "bolusScreen", "structInsuBoxHmiDevice_1_1UiInstances.html#a1fa56c7a9887dcf7953f97d1e12b7789", null ],
     [ "holdConfirmScreen", "structInsuBoxHmiDevice_1_1UiInstances.html#a602f833eb051fcaa66f2a26afd364a01", null ],
+    [ "keylock", "structInsuBoxHmiDevice_1_1UiInstances.html#a0a7e03611181ec395c95cd7d637cf15e", null ],
+    [ "keylockOverlay", "structInsuBoxHmiDevice_1_1UiInstances.html#a5493e370f1c349623ca54f4ce708b929", null ],
     [ "mainScreen", "structInsuBoxHmiDevice_1_1UiInstances.html#af945857e17ab0bee3224ede775ef393e", null ],
     [ "pairPhoneScreen", "structInsuBoxHmiDevice_1_1UiInstances.html#a7f41da247f65aca1bb32e8c9a245987b", null ],
     [ "safetyLimitsScreen", "structInsuBoxHmiDevice_1_1UiInstances.html#a69ed6430129a09a8634fe52317451807", null ],

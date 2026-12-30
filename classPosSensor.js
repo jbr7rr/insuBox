@@ -5,6 +5,7 @@ var classPosSensor =
     [ "areAllSensorsReady", "classPosSensor.html#a412d760ab883473d7aa9dd08f88d041b", null ],
     [ "estimatePosition", "classPosSensor.html#afd09ef3e283db0f94fd958ad4324649f", null ],
     [ "getPosition", "classPosSensor.html#a4256a6198bf7a2fbb207578fb007f4dd", null ],
+    [ "invalidateCalibration", "classPosSensor.html#a5232ddf9f60552840adfac3b888a9816", null ],
     [ "isCalibrated", "classPosSensor.html#a03e6f93cc3bd869336f4cee2786d5ffc", null ],
     [ "loadCb", "classPosSensor.html#a4ec76d4af1371ebd1d8996d231497807", null ],
     [ "postProcessLUT", "classPosSensor.html#aee09fe1db48f2f5cb912401bca94fccb", null ],

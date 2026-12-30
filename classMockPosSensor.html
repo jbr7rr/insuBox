@@ -121,6 +121,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a788c17e4ce582a335dbd0ddaa665e22a" id="r_a788c17e4ce582a335dbd0ddaa665e22a"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a788c17e4ce582a335dbd0ddaa665e22a">MOCK_METHOD</a> (std::optional&lt; <a class="el" href="structPosSensorMath_1_1PositionEstimate.html">PosSensorMath::PositionEstimate</a> &gt;, <a class="el" href="classIPosSensor.html#a7f2a592b8ef4ffe9539efff0071db092">estimatePosition</a>,(),(const, override))</td></tr>
 <tr class="memitem:ab41fd08b3d96484b09af5ab6fe598811" id="r_ab41fd08b3d96484b09af5ab6fe598811"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab41fd08b3d96484b09af5ab6fe598811">MOCK_METHOD</a> (std::optional&lt; <a class="el" href="structPosSensorReading.html">PosSensorReading</a> &gt;, <a class="el" href="classIPosSensor.html#a322914661b9cfc0e65640d613513b287">readRawValues</a>,(),(const, override))</td></tr>
 <tr class="memitem:ac4c6be4cc14413f879512150a33b132e" id="r_ac4c6be4cc14413f879512150a33b132e"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac4c6be4cc14413f879512150a33b132e">MOCK_METHOD</a> (bool, <a class="el" href="classIPosSensor.html#a920a87d9fe46d65fcfe6e263078fcc17">storePositionToLUT</a>,(int position, const <a class="el" href="structPosSensorReading.html">PosSensorReading</a> &amp;reading),(override))</td></tr>
+<tr class="memitem:a3a3bbb3c282b69969c06a454d6f1e349" id="r_a3a3bbb3c282b69969c06a454d6f1e349"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3a3bbb3c282b69969c06a454d6f1e349">MOCK_METHOD</a> (bool, <a class="el" href="classIPosSensor.html#a57230a61d951061812b0301c86cc97db">invalidateCalibration</a>,(),(override))</td></tr>
 <tr class="inherit_header pub_methods_classIPosSensor"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classIPosSensor')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="classIPosSensor.html">IPosSensor</a></td></tr>
 <tr class="memitem:ad5d669daf19e8146cf69bf304ffbbc6d inherit pub_methods_classIPosSensor" id="r_ad5d669daf19e8146cf69bf304ffbbc6d"><td class="memItemLeft" align="right" valign="top">virtual&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classIPosSensor.html#ad5d669daf19e8146cf69bf304ffbbc6d">~IPosSensor</a> ()=default</td></tr>
 <tr class="memdesc:ad5d669daf19e8146cf69bf304ffbbc6d inherit pub_methods_classIPosSensor"><td class="mdescLeft">&#160;</td><td class="mdescRight">Virtual destructor.  <br /></td></tr>
@@ -134,10 +135,43 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a322914661b9cfc0e65640d613513b287 inherit pub_methods_classIPosSensor"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read raw scaled (0.1 Gauss) magnetic axis values from all configured sensors.  <br /></td></tr>
 <tr class="memitem:a920a87d9fe46d65fcfe6e263078fcc17 inherit pub_methods_classIPosSensor" id="r_a920a87d9fe46d65fcfe6e263078fcc17"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classIPosSensor.html#a920a87d9fe46d65fcfe6e263078fcc17">storePositionToLUT</a> (int position, const <a class="el" href="structPosSensorReading.html">PosSensorReading</a> &amp;reading)=0</td></tr>
 <tr class="memdesc:a920a87d9fe46d65fcfe6e263078fcc17 inherit pub_methods_classIPosSensor"><td class="mdescLeft">&#160;</td><td class="mdescRight">Store a calibration sample into the lookup table at <code class="param">position</code>.  <br /></td></tr>
+<tr class="memitem:a57230a61d951061812b0301c86cc97db inherit pub_methods_classIPosSensor" id="r_a57230a61d951061812b0301c86cc97db"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classIPosSensor.html#a57230a61d951061812b0301c86cc97db">invalidateCalibration</a> ()</td></tr>
+<tr class="memdesc:a57230a61d951061812b0301c86cc97db inherit pub_methods_classIPosSensor"><td class="mdescLeft">&#160;</td><td class="mdescRight">Invalidate any active RAM and persisted NVS calibration LUT (fail-closed before recalibration).  <br /></td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a3a3bbb3c282b69969c06a454d6f1e349" name="a3a3bbb3c282b69969c06a454d6f1e349"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3a3bbb3c282b69969c06a454d6f1e349">&#9670;&#160;</a></span>MOCK_METHOD() <span class="overload">[1/6]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">MockPosSensor::MOCK_METHOD </td>
+          <td>(</td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classIPosSensor.html#a57230a61d951061812b0301c86cc97db">invalidateCalibration</a></td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">()</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">(override)</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="af5d8dc25e4d4b0012c323a3442f52c8b" name="af5d8dc25e4d4b0012c323a3442f52c8b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af5d8dc25e4d4b0012c323a3442f52c8b">&#9670;&#160;</a></span>MOCK_METHOD() <span class="overload">[1/5]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#af5d8dc25e4d4b0012c323a3442f52c8b">&#9670;&#160;</a></span>MOCK_METHOD() <span class="overload">[2/6]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -168,7 +202,7 @@ Public Member Functions</h2></td></tr>
 </div>
 </div>
 <a id="ac4c6be4cc14413f879512150a33b132e" name="ac4c6be4cc14413f879512150a33b132e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac4c6be4cc14413f879512150a33b132e">&#9670;&#160;</a></span>MOCK_METHOD() <span class="overload">[2/5]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ac4c6be4cc14413f879512150a33b132e">&#9670;&#160;</a></span>MOCK_METHOD() <span class="overload">[3/6]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -199,7 +233,7 @@ Public Member Functions</h2></td></tr>
 </div>
 </div>
 <a id="ad2e5ec56f1db26fc0be120e833af0d81" name="ad2e5ec56f1db26fc0be120e833af0d81"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad2e5ec56f1db26fc0be120e833af0d81">&#9670;&#160;</a></span>MOCK_METHOD() <span class="overload">[3/5]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ad2e5ec56f1db26fc0be120e833af0d81">&#9670;&#160;</a></span>MOCK_METHOD() <span class="overload">[4/6]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -230,7 +264,7 @@ Public Member Functions</h2></td></tr>
 </div>
 </div>
 <a id="a788c17e4ce582a335dbd0ddaa665e22a" name="a788c17e4ce582a335dbd0ddaa665e22a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a788c17e4ce582a335dbd0ddaa665e22a">&#9670;&#160;</a></span>MOCK_METHOD() <span class="overload">[4/5]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a788c17e4ce582a335dbd0ddaa665e22a">&#9670;&#160;</a></span>MOCK_METHOD() <span class="overload">[5/6]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -261,7 +295,7 @@ Public Member Functions</h2></td></tr>
 </div>
 </div>
 <a id="ab41fd08b3d96484b09af5ab6fe598811" name="ab41fd08b3d96484b09af5ab6fe598811"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab41fd08b3d96484b09af5ab6fe598811">&#9670;&#160;</a></span>MOCK_METHOD() <span class="overload">[5/5]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ab41fd08b3d96484b09af5ab6fe598811">&#9670;&#160;</a></span>MOCK_METHOD() <span class="overload">[6/6]</span></h2>
 
 <div class="memitem">
 <div class="memproto">

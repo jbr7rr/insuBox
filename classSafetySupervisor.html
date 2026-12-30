@@ -152,6 +152,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a519ceb519c70849a4594e95ff4d69ffc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Update whether the Hall position sensor array has passed its calibration self-test.  <br /></td></tr>
 <tr class="memitem:af2e1077d2d31fecb830872615af71d97" id="r_af2e1077d2d31fecb830872615af71d97"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af2e1077d2d31fecb830872615af71d97">isCalibrated</a> () const</td></tr>
 <tr class="memdesc:af2e1077d2d31fecb830872615af71d97"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether the pump has a validated Hall sensor calibration LUT.  <br /></td></tr>
+<tr class="memitem:ae0cdaaa286cef4976d1a3632366bdc0c" id="r_ae0cdaaa286cef4976d1a3632366bdc0c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae0cdaaa286cef4976d1a3632366bdc0c">setPlungerRetracted</a> (bool retracted)</td></tr>
+<tr class="memdesc:ae0cdaaa286cef4976d1a3632366bdc0c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Update whether the plunger is currently confirmed retracted at the home stop.  <br /></td></tr>
+<tr class="memitem:ad52552c69f83719e5b47a7cf93438839" id="r_ad52552c69f83719e5b47a7cf93438839"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad52552c69f83719e5b47a7cf93438839">isPlungerRetracted</a> () const</td></tr>
+<tr class="memdesc:ad52552c69f83719e5b47a7cf93438839"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether the plunger is currently confirmed retracted at the home stop.  <br /></td></tr>
 <tr class="memitem:a4fecd3bc57a62bcf59ce7f092e0cf100" id="r_a4fecd3bc57a62bcf59ce7f092e0cf100"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4fecd3bc57a62bcf59ce7f092e0cf100">setUsbConnected</a> (bool connected)</td></tr>
 <tr class="memdesc:a4fecd3bc57a62bcf59ce7f092e0cf100"><td class="mdescLeft">&#160;</td><td class="mdescRight">Update the USB-C wear-interlock connection state.  <br /></td></tr>
 <tr class="memitem:a991b7dcf01e90800c725f90e90b35f6b" id="r_a991b7dcf01e90800c725f90e90b35f6b"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a991b7dcf01e90800c725f90e90b35f6b">isUsbConnected</a> () const</td></tr>
@@ -208,6 +212,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:add1ff57f92686357bdf869a6d17dab5a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Evaluate whether a prime command is permitted in the current state.  <br /></td></tr>
 <tr class="memitem:ac026dd111071dc32575c51c334b243a1" id="r_ac026dd111071dc32575c51c334b243a1"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structSafetyDecision.html">SafetyDecision</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac026dd111071dc32575c51c334b243a1">evaluateRetract</a> () const</td></tr>
 <tr class="memdesc:ac026dd111071dc32575c51c334b243a1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Evaluate whether a plunger retract command is permitted in the current state.  <br /></td></tr>
+<tr class="memitem:a7201a508a600cffaeb9e03ea5ee4bfea" id="r_a7201a508a600cffaeb9e03ea5ee4bfea"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structSafetyDecision.html">SafetyDecision</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7201a508a600cffaeb9e03ea5ee4bfea">evaluateCalibrate</a> () const</td></tr>
+<tr class="memdesc:a7201a508a600cffaeb9e03ea5ee4bfea"><td class="mdescLeft">&#160;</td><td class="mdescRight">Evaluate whether an explicit Hall sensor calibration command is permitted.  <br /></td></tr>
 <tr class="memitem:a856c64ca1e37192ad11f67aa09edc7bc" id="r_a856c64ca1e37192ad11f67aa09edc7bc"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structSafetyDecision.html">SafetyDecision</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a856c64ca1e37192ad11f67aa09edc7bc">evaluateResume</a> (time_t now)</td></tr>
 <tr class="memdesc:a856c64ca1e37192ad11f67aa09edc7bc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether insulin could be delivered if the user had not stopped the therapy.  <br /></td></tr>
 <tr class="memitem:a77e33e7049b0c6dc632fe1dbe874b4c1" id="r_a77e33e7049b0c6dc632fe1dbe874b4c1"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structSafetyDecision.html">SafetyDecision</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a77e33e7049b0c6dc632fe1dbe874b4c1">evaluateStop</a> () const</td></tr>
@@ -239,6 +245,7 @@ Private Attributes</h2></td></tr>
 <tr class="memitem:a59bef1c2154fc80b3ed97fe0c19e40be" id="r_a59bef1c2154fc80b3ed97fe0c19e40be"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a59bef1c2154fc80b3ed97fe0c19e40be">mReservoirLevelUnits</a> {0.0f}</td></tr>
 <tr class="memitem:a25742c6c663e8c3a31f041664f11ea14" id="r_a25742c6c663e8c3a31f041664f11ea14"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a25742c6c663e8c3a31f041664f11ea14">mPrimed</a> {false}</td></tr>
 <tr class="memitem:a63c53f61ce134fd586fc4f94bddea7ab" id="r_a63c53f61ce134fd586fc4f94bddea7ab"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a63c53f61ce134fd586fc4f94bddea7ab">mCalibrated</a> {false}</td></tr>
+<tr class="memitem:a03ba3c96f1e34902ca038540fde1e313" id="r_a03ba3c96f1e34902ca038540fde1e313"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a03ba3c96f1e34902ca038540fde1e313">mPlungerRetracted</a> {false}</td></tr>
 <tr class="memitem:ae40169851ed99891a7c526385c8454af" id="r_ae40169851ed99891a7c526385c8454af"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae40169851ed99891a7c526385c8454af">mUsbConnected</a> {false}</td></tr>
 <tr class="memitem:aec006277dcf8937b602251fe1c61805f" id="r_aec006277dcf8937b602251fe1c61805f"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aec006277dcf8937b602251fe1c61805f">mMagneticInterference</a> {false}</td></tr>
 <tr class="memitem:a097b15b59c740df8967462b313ee4ab1" id="r_a097b15b59c740df8967462b313ee4ab1"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a097b15b59c740df8967462b313ee4ab1">mClockJumpLatched</a> {false}</td></tr>
@@ -710,6 +717,27 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
+<a id="a7201a508a600cffaeb9e03ea5ee4bfea" name="a7201a508a600cffaeb9e03ea5ee4bfea"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7201a508a600cffaeb9e03ea5ee4bfea">&#9670;&#160;</a></span>evaluateCalibrate()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structSafetyDecision.html">SafetyDecision</a> SafetySupervisor::evaluateCalibrate </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Evaluate whether an explicit Hall sensor calibration command is permitted. </p>
+<p>Mirrors <span class="tt"><a class="el" href="#ac026dd111071dc32575c51c334b243a1" title="Evaluate whether a plunger retract command is permitted in the current state.">evaluateRetract()</a></span> (USB connected, uncalibrated, and <span class="tt">RESERVOIR_EMPTY</span> are allowed) and additionally requires the plunger to be confirmed retracted at home.</p>
+<dl class="section return"><dt>Returns</dt><dd><span class="tt"><a class="el" href="structSafetyDecision.html">SafetyDecision</a></span> allowing or rejecting the calibration command. </dd></dl>
+
+</div>
+</div>
 <a id="add1ff57f92686357bdf869a6d17dab5a" name="add1ff57f92686357bdf869a6d17dab5a"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#add1ff57f92686357bdf869a6d17dab5a">&#9670;&#160;</a></span>evaluatePrime()</h2>
 
@@ -788,9 +816,11 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classSafetySupervisor_ac026dd111071dc32575c51c334b243a1_icgraph.png" border="0" usemap="#aclassSafetySupervisor_ac026dd111071dc32575c51c334b243a1_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassSafetySupervisor_ac026dd111071dc32575c51c334b243a1_icgraph" id="aclassSafetySupervisor_ac026dd111071dc32575c51c334b243a1_icgraph">
-<area shape="rect" title="Evaluate whether a plunger retract command is permitted in the current state." alt="" coords="122,5,319,50"/>
-<area shape="rect" href="tst__SafetySupervisor_8cpp.html#ae2ae3f3c2d4f44778d5041162eef3b27" title=" " alt="" coords="5,14,74,42"/>
-<area shape="poly" title=" " alt="" coords="103,28,75,30,74,25,108,27"/>
+<area shape="rect" title="Evaluate whether a plunger retract command is permitted in the current state." alt="" coords="251,36,448,81"/>
+<area shape="rect" href="classSafetySupervisor.html#a7201a508a600cffaeb9e03ea5ee4bfea" title="Evaluate whether an explicit Hall sensor calibration command is permitted." alt="" coords="5,5,203,50"/>
+<area shape="poly" title=" " alt="" coords="233,44,203,43,203,37,238,44"/>
+<area shape="rect" href="tst__SafetySupervisor_8cpp.html#ae2ae3f3c2d4f44778d5041162eef3b27" title=" " alt="" coords="70,74,138,102"/>
+<area shape="poly" title=" " alt="" coords="233,72,139,86,138,81,238,72"/>
 </map>
 </div>
 
@@ -1021,39 +1051,41 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classSafetySupervisor_af4a168e8313a136e1484c8d419ea0035_icgraph.png" border="0" usemap="#aclassSafetySupervisor_af4a168e8313a136e1484c8d419ea0035_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassSafetySupervisor_af4a168e8313a136e1484c8d419ea0035_icgraph" id="aclassSafetySupervisor_af4a168e8313a136e1484c8d419ea0035_icgraph">
-<area shape="rect" title="Check whether a specific fault lockout flag is latched." alt="" coords="1175,271,1369,298"/>
-<area shape="rect" href="classSafetySupervisor.html#a91f522b1cad6c6ad7a9904dc841d4aed" title=" " alt="" coords="936,262,1127,307"/>
-<area shape="poly" title=" " alt="" coords="1157,285,1128,287,1128,282,1162,284"/>
-<area shape="rect" href="classSafetySupervisor.html#aaac53b7765bcdd06554d8081f737ddab" title=" " alt="" coords="652,145,888,173"/>
-<area shape="poly" title=" " alt="" coords="966,255,801,176,802,171,972,255"/>
-<area shape="rect" href="classSafetySupervisor.html#add1ff57f92686357bdf869a6d17dab5a" title="Evaluate whether a prime command is permitted in the current state." alt="" coords="122,232,319,276"/>
-<area shape="poly" title=" " alt="" coords="920,283,320,260,320,255,921,278"/>
-<area shape="rect" href="classSafetySupervisor.html#ac026dd111071dc32575c51c334b243a1" title="Evaluate whether a plunger retract command is permitted in the current state." alt="" coords="671,292,869,336"/>
-<area shape="poly" title=" " alt="" coords="918,297,870,305,869,300,923,297"/>
-<area shape="rect" href="classSafetySupervisor.html#a73e7da41735ad017882a415f1b975972" title="Evaluate whether a temporary basal rate request is safe to start." alt="" coords="671,361,869,406"/>
-<area shape="poly" title=" " alt="" coords="972,313,889,351,854,363,853,358,887,346,967,314"/>
-<area shape="rect" href="classSafetySupervisor.html#a97b0887ad9726d8ffec51a10393459cd" title=" " alt="" coords="367,33,604,78"/>
-<area shape="poly" title=" " alt="" coords="721,139,603,92,569,81,569,75,605,87,727,138"/>
-<area shape="rect" href="classSafetySupervisor.html#a856c64ca1e37192ad11f67aa09edc7bc" title="Check whether insulin could be delivered if the user had not stopped the therapy." alt="" coords="387,102,584,147"/>
-<area shape="poly" title=" " alt="" coords="635,143,585,139,584,134,640,143"/>
-<area shape="rect" href="classSafetySupervisor.html#a087273ba1de4b603d9fc55df28bb2352" title="Check whether anything blocks all insulin delivery, with the same checks as a real delivery." alt="" coords="382,172,589,216"/>
-<area shape="poly" title=" " alt="" coords="635,176,590,184,589,179,640,175"/>
-<area shape="rect" href="classSafetySupervisor.html#a318615cdfbc5b7e0a0f468b726276c4a" title="Evaluate whether a scheduled basal micro&#45;bolus is safe to execute." alt="" coords="122,133,319,178"/>
-<area shape="poly" title=" " alt="" coords="385,84,368,92,269,135,267,130,366,87,390,81"/>
-<area shape="rect" href="classSafetySupervisor.html#a876a8edd8c133de4075505bd0d20261a" title="Evaluate whether a user or AID bolus request is safe to execute." alt="" coords="122,49,319,94"/>
-<area shape="poly" title=" " alt="" coords="349,64,321,68,318,63,354,62"/>
-<area shape="rect" href="tst__SafetySupervisor_8cpp.html#ae2ae3f3c2d4f44778d5041162eef3b27" title=" " alt="" coords="5,240,74,268"/>
-<area shape="poly" title=" " alt="" coords="164,188,68,242,65,238,166,183"/>
-<area shape="poly" title=" " alt="" coords="146,103,123,122,97,152,76,185,49,241,44,239,71,182,93,149,120,119,150,99"/>
-<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a4cb78e27d261043a709bed2c21338436" title=" " alt="" coords="13,57,66,85"/>
-<area shape="poly" title=" " alt="" coords="104,73,68,73,65,69,108,69"/>
-<area shape="rect" href="tst__SafetySupervisor_8cpp.html#a09bdfc006ed63565ecd873b10673e2dd" title=" " alt="" coords="5,109,74,137"/>
-<area shape="poly" title=" " alt="" coords="124,100,76,116,72,111,128,96"/>
-<area shape="rect" href="tst__SafetySupervisor_8cpp.html#a40321b6d24973370c8075814e5b33a2c" title=" " alt="" coords="5,5,74,33"/>
-<area shape="poly" title=" " alt="" coords="124,46,75,31,73,26,128,42"/>
-<area shape="poly" title=" " alt="" coords="104,255,75,256,73,251,108,252"/>
-<area shape="poly" title=" " alt="" coords="653,322,543,328,408,326,264,315,192,305,121,291,68,271,67,266,122,286,192,299,264,309,409,320,543,322,658,321"/>
-<area shape="poly" title=" " alt="" coords="654,392,541,397,405,390,333,381,260,367,189,349,120,324,80,299,53,271,53,266,84,295,123,319,190,344,261,362,333,376,405,384,541,392,659,392"/>
+<area shape="rect" title="Check whether a specific fault lockout flag is latched." alt="" coords="1175,243,1369,271"/>
+<area shape="rect" href="classSafetySupervisor.html#a91f522b1cad6c6ad7a9904dc841d4aed" title=" " alt="" coords="936,235,1127,279"/>
+<area shape="poly" title=" " alt="" coords="1157,257,1128,260,1128,254,1162,257"/>
+<area shape="rect" href="classSafetySupervisor.html#aaac53b7765bcdd06554d8081f737ddab" title=" " alt="" coords="652,118,888,146"/>
+<area shape="poly" title=" " alt="" coords="966,227,801,149,802,143,972,227"/>
+<area shape="rect" href="classSafetySupervisor.html#add1ff57f92686357bdf869a6d17dab5a" title="Evaluate whether a prime command is permitted in the current state." alt="" coords="122,213,319,258"/>
+<area shape="poly" title=" " alt="" coords="917,253,888,254,319,240,319,235,888,249,922,253"/>
+<area shape="rect" href="classSafetySupervisor.html#ac026dd111071dc32575c51c334b243a1" title="Evaluate whether a plunger retract command is permitted in the current state." alt="" coords="671,264,869,309"/>
+<area shape="poly" title=" " alt="" coords="918,270,870,278,869,273,923,269"/>
+<area shape="rect" href="classSafetySupervisor.html#a73e7da41735ad017882a415f1b975972" title="Evaluate whether a temporary basal rate request is safe to start." alt="" coords="671,353,869,398"/>
+<area shape="poly" title=" " alt="" coords="969,286,822,355,820,350,964,287"/>
+<area shape="rect" href="classSafetySupervisor.html#a97b0887ad9726d8ffec51a10393459cd" title=" " alt="" coords="367,75,604,119"/>
+<area shape="poly" title=" " alt="" coords="634,116,605,114,605,109,640,115"/>
+<area shape="rect" href="classSafetySupervisor.html#a856c64ca1e37192ad11f67aa09edc7bc" title="Check whether insulin could be delivered if the user had not stopped the therapy." alt="" coords="387,144,584,189"/>
+<area shape="poly" title=" " alt="" coords="635,149,585,157,584,152,640,147"/>
+<area shape="rect" href="classSafetySupervisor.html#a087273ba1de4b603d9fc55df28bb2352" title="Check whether anything blocks all insulin delivery, with the same checks as a real delivery." alt="" coords="382,5,589,50"/>
+<area shape="poly" title=" " alt="" coords="721,112,603,65,569,53,569,48,605,60,727,111"/>
+<area shape="rect" href="classSafetySupervisor.html#a318615cdfbc5b7e0a0f468b726276c4a" title="Evaluate whether a scheduled basal micro&#45;bolus is safe to execute." alt="" coords="122,144,319,189"/>
+<area shape="poly" title=" " alt="" coords="380,125,310,146,307,141,385,122"/>
+<area shape="rect" href="classSafetySupervisor.html#a876a8edd8c133de4075505bd0d20261a" title="Evaluate whether a user or AID bolus request is safe to execute." alt="" coords="122,75,319,119"/>
+<area shape="poly" title=" " alt="" coords="349,98,320,100,319,94,354,96"/>
+<area shape="rect" href="tst__SafetySupervisor_8cpp.html#ae2ae3f3c2d4f44778d5041162eef3b27" title=" " alt="" coords="5,222,74,250"/>
+<area shape="poly" title=" " alt="" coords="137,196,123,203,75,223,72,219,121,199,141,193"/>
+<area shape="poly" title=" " alt="" coords="126,129,123,134,99,155,79,179,51,223,46,220,75,176,96,151,120,130,130,125"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a4cb78e27d261043a709bed2c21338436" title=" " alt="" coords="13,83,66,111"/>
+<area shape="poly" title=" " alt="" coords="104,99,68,99,65,95,108,95"/>
+<area shape="rect" href="tst__SafetySupervisor_8cpp.html#a09bdfc006ed63565ecd873b10673e2dd" title=" " alt="" coords="5,135,74,163"/>
+<area shape="poly" title=" " alt="" coords="124,126,76,141,72,137,128,122"/>
+<area shape="rect" href="tst__SafetySupervisor_8cpp.html#a40321b6d24973370c8075814e5b33a2c" title=" " alt="" coords="5,31,74,59"/>
+<area shape="poly" title=" " alt="" coords="124,71,75,57,73,52,128,68"/>
+<area shape="poly" title=" " alt="" coords="104,237,75,238,73,233,108,234"/>
+<area shape="poly" title=" " alt="" coords="664,312,605,324,467,334,359,331,253,311,121,273,71,253,70,247,123,268,254,306,360,326,467,329,604,318,659,313"/>
+<area shape="rect" href="classSafetySupervisor.html#a7201a508a600cffaeb9e03ea5ee4bfea" title="Evaluate whether an explicit Hall sensor calibration command is permitted." alt="" coords="387,264,584,309"/>
+<area shape="poly" title=" " alt="" coords="653,287,585,289,584,284,658,286"/>
+<area shape="poly" title=" " alt="" coords="659,392,540,403,402,400,330,392,258,378,187,358,120,330,96,313,75,292,48,253,49,247,79,289,99,309,123,325,189,353,259,373,331,387,403,394,540,397,653,392"/>
 </map>
 </div>
 
@@ -1313,6 +1345,34 @@ Here is the caller graph for this function:</div>
 
 <p>Check whether transient stray magnetic field interference is currently active. </p>
 <dl class="section return"><dt>Returns</dt><dd>True if magnetic interference is blocking delivery, false otherwise. </dd></dl>
+
+</div>
+</div>
+<a id="ad52552c69f83719e5b47a7cf93438839" name="ad52552c69f83719e5b47a7cf93438839"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad52552c69f83719e5b47a7cf93438839">&#9670;&#160;</a></span>isPlungerRetracted()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool SafetySupervisor::isPlungerRetracted </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Check whether the plunger is currently confirmed retracted at the home stop. </p>
+<dl class="section return"><dt>Returns</dt><dd>True if retracted, false otherwise. </dd></dl>
 
 </div>
 </div>
@@ -1608,37 +1668,39 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classSafetySupervisor_a91f522b1cad6c6ad7a9904dc841d4aed_icgraph.png" border="0" usemap="#aclassSafetySupervisor_a91f522b1cad6c6ad7a9904dc841d4aed_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassSafetySupervisor_a91f522b1cad6c6ad7a9904dc841d4aed_icgraph" id="aclassSafetySupervisor_a91f522b1cad6c6ad7a9904dc841d4aed_icgraph">
-<area shape="rect" title=" " alt="" coords="936,262,1127,307"/>
-<area shape="rect" href="classSafetySupervisor.html#aaac53b7765bcdd06554d8081f737ddab" title=" " alt="" coords="652,145,888,173"/>
-<area shape="poly" title=" " alt="" coords="966,255,801,176,802,171,972,255"/>
-<area shape="rect" href="classSafetySupervisor.html#add1ff57f92686357bdf869a6d17dab5a" title="Evaluate whether a prime command is permitted in the current state." alt="" coords="122,232,319,276"/>
-<area shape="poly" title=" " alt="" coords="920,283,320,260,320,255,921,278"/>
-<area shape="rect" href="classSafetySupervisor.html#ac026dd111071dc32575c51c334b243a1" title="Evaluate whether a plunger retract command is permitted in the current state." alt="" coords="671,292,869,336"/>
-<area shape="poly" title=" " alt="" coords="918,297,870,305,869,300,923,297"/>
-<area shape="rect" href="classSafetySupervisor.html#a73e7da41735ad017882a415f1b975972" title="Evaluate whether a temporary basal rate request is safe to start." alt="" coords="671,361,869,406"/>
-<area shape="poly" title=" " alt="" coords="972,313,889,351,854,363,853,358,887,346,967,314"/>
-<area shape="rect" href="classSafetySupervisor.html#a97b0887ad9726d8ffec51a10393459cd" title=" " alt="" coords="367,33,604,78"/>
-<area shape="poly" title=" " alt="" coords="721,139,603,92,569,81,569,75,605,87,727,138"/>
-<area shape="rect" href="classSafetySupervisor.html#a856c64ca1e37192ad11f67aa09edc7bc" title="Check whether insulin could be delivered if the user had not stopped the therapy." alt="" coords="387,102,584,147"/>
-<area shape="poly" title=" " alt="" coords="635,143,585,139,584,134,640,143"/>
-<area shape="rect" href="classSafetySupervisor.html#a087273ba1de4b603d9fc55df28bb2352" title="Check whether anything blocks all insulin delivery, with the same checks as a real delivery." alt="" coords="382,172,589,216"/>
-<area shape="poly" title=" " alt="" coords="635,176,590,184,589,179,640,175"/>
-<area shape="rect" href="classSafetySupervisor.html#a318615cdfbc5b7e0a0f468b726276c4a" title="Evaluate whether a scheduled basal micro&#45;bolus is safe to execute." alt="" coords="122,133,319,178"/>
-<area shape="poly" title=" " alt="" coords="385,84,368,92,269,135,267,130,366,87,390,81"/>
-<area shape="rect" href="classSafetySupervisor.html#a876a8edd8c133de4075505bd0d20261a" title="Evaluate whether a user or AID bolus request is safe to execute." alt="" coords="122,49,319,94"/>
-<area shape="poly" title=" " alt="" coords="349,64,321,68,318,63,354,62"/>
-<area shape="rect" href="tst__SafetySupervisor_8cpp.html#ae2ae3f3c2d4f44778d5041162eef3b27" title=" " alt="" coords="5,240,74,268"/>
-<area shape="poly" title=" " alt="" coords="164,188,68,242,65,238,166,183"/>
-<area shape="poly" title=" " alt="" coords="146,103,123,122,97,152,76,185,49,241,44,239,71,182,93,149,120,119,150,99"/>
-<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a4cb78e27d261043a709bed2c21338436" title=" " alt="" coords="13,57,66,85"/>
-<area shape="poly" title=" " alt="" coords="104,73,68,73,65,69,108,69"/>
-<area shape="rect" href="tst__SafetySupervisor_8cpp.html#a09bdfc006ed63565ecd873b10673e2dd" title=" " alt="" coords="5,109,74,137"/>
-<area shape="poly" title=" " alt="" coords="124,100,76,116,72,111,128,96"/>
-<area shape="rect" href="tst__SafetySupervisor_8cpp.html#a40321b6d24973370c8075814e5b33a2c" title=" " alt="" coords="5,5,74,33"/>
-<area shape="poly" title=" " alt="" coords="124,46,75,31,73,26,128,42"/>
-<area shape="poly" title=" " alt="" coords="104,255,75,256,73,251,108,252"/>
-<area shape="poly" title=" " alt="" coords="653,322,543,328,408,326,264,315,192,305,121,291,68,271,67,266,122,286,192,299,264,309,409,320,543,322,658,321"/>
-<area shape="poly" title=" " alt="" coords="654,392,541,397,405,390,333,381,260,367,189,349,120,324,80,299,53,271,53,266,84,295,123,319,190,344,261,362,333,376,405,384,541,392,659,392"/>
+<area shape="rect" title=" " alt="" coords="936,235,1127,279"/>
+<area shape="rect" href="classSafetySupervisor.html#aaac53b7765bcdd06554d8081f737ddab" title=" " alt="" coords="652,118,888,146"/>
+<area shape="poly" title=" " alt="" coords="966,227,801,149,802,143,972,227"/>
+<area shape="rect" href="classSafetySupervisor.html#add1ff57f92686357bdf869a6d17dab5a" title="Evaluate whether a prime command is permitted in the current state." alt="" coords="122,213,319,258"/>
+<area shape="poly" title=" " alt="" coords="917,253,888,254,319,240,319,235,888,249,922,253"/>
+<area shape="rect" href="classSafetySupervisor.html#ac026dd111071dc32575c51c334b243a1" title="Evaluate whether a plunger retract command is permitted in the current state." alt="" coords="671,264,869,309"/>
+<area shape="poly" title=" " alt="" coords="918,270,870,278,869,273,923,269"/>
+<area shape="rect" href="classSafetySupervisor.html#a73e7da41735ad017882a415f1b975972" title="Evaluate whether a temporary basal rate request is safe to start." alt="" coords="671,353,869,398"/>
+<area shape="poly" title=" " alt="" coords="969,286,822,355,820,350,964,287"/>
+<area shape="rect" href="classSafetySupervisor.html#a97b0887ad9726d8ffec51a10393459cd" title=" " alt="" coords="367,75,604,119"/>
+<area shape="poly" title=" " alt="" coords="634,116,605,114,605,109,640,115"/>
+<area shape="rect" href="classSafetySupervisor.html#a856c64ca1e37192ad11f67aa09edc7bc" title="Check whether insulin could be delivered if the user had not stopped the therapy." alt="" coords="387,144,584,189"/>
+<area shape="poly" title=" " alt="" coords="635,149,585,157,584,152,640,147"/>
+<area shape="rect" href="classSafetySupervisor.html#a087273ba1de4b603d9fc55df28bb2352" title="Check whether anything blocks all insulin delivery, with the same checks as a real delivery." alt="" coords="382,5,589,50"/>
+<area shape="poly" title=" " alt="" coords="721,112,603,65,569,53,569,48,605,60,727,111"/>
+<area shape="rect" href="classSafetySupervisor.html#a318615cdfbc5b7e0a0f468b726276c4a" title="Evaluate whether a scheduled basal micro&#45;bolus is safe to execute." alt="" coords="122,144,319,189"/>
+<area shape="poly" title=" " alt="" coords="380,125,310,146,307,141,385,122"/>
+<area shape="rect" href="classSafetySupervisor.html#a876a8edd8c133de4075505bd0d20261a" title="Evaluate whether a user or AID bolus request is safe to execute." alt="" coords="122,75,319,119"/>
+<area shape="poly" title=" " alt="" coords="349,98,320,100,319,94,354,96"/>
+<area shape="rect" href="tst__SafetySupervisor_8cpp.html#ae2ae3f3c2d4f44778d5041162eef3b27" title=" " alt="" coords="5,222,74,250"/>
+<area shape="poly" title=" " alt="" coords="137,196,123,203,75,223,72,219,121,199,141,193"/>
+<area shape="poly" title=" " alt="" coords="126,129,123,134,99,155,79,179,51,223,46,220,75,176,96,151,120,130,130,125"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a4cb78e27d261043a709bed2c21338436" title=" " alt="" coords="13,83,66,111"/>
+<area shape="poly" title=" " alt="" coords="104,99,68,99,65,95,108,95"/>
+<area shape="rect" href="tst__SafetySupervisor_8cpp.html#a09bdfc006ed63565ecd873b10673e2dd" title=" " alt="" coords="5,135,74,163"/>
+<area shape="poly" title=" " alt="" coords="124,126,76,141,72,137,128,122"/>
+<area shape="rect" href="tst__SafetySupervisor_8cpp.html#a40321b6d24973370c8075814e5b33a2c" title=" " alt="" coords="5,31,74,59"/>
+<area shape="poly" title=" " alt="" coords="124,71,75,57,73,52,128,68"/>
+<area shape="poly" title=" " alt="" coords="104,237,75,238,73,233,108,234"/>
+<area shape="poly" title=" " alt="" coords="664,312,605,324,467,334,359,331,253,311,121,273,71,253,70,247,123,268,254,306,360,326,467,329,604,318,659,313"/>
+<area shape="rect" href="classSafetySupervisor.html#a7201a508a600cffaeb9e03ea5ee4bfea" title="Evaluate whether an explicit Hall sensor calibration command is permitted." alt="" coords="387,264,584,309"/>
+<area shape="poly" title=" " alt="" coords="653,287,585,289,584,284,658,286"/>
+<area shape="poly" title=" " alt="" coords="659,392,540,403,402,400,330,392,258,378,187,358,120,330,96,313,75,292,48,253,49,247,79,289,99,309,123,325,189,353,259,373,331,387,403,394,540,397,653,392"/>
 </map>
 </div>
 
@@ -1788,6 +1850,31 @@ Here is the caller graph for this function:</div>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">active</td><td>True while stray magnetic field interference blocks delivery fail-closed. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ae0cdaaa286cef4976d1a3632366bdc0c" name="ae0cdaaa286cef4976d1a3632366bdc0c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae0cdaaa286cef4976d1a3632366bdc0c">&#9670;&#160;</a></span>setPlungerRetracted()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void SafetySupervisor::setPlungerRetracted </td>
+          <td>(</td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>retracted</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Update whether the plunger is currently confirmed retracted at the home stop. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">retracted</td><td>True after a completed retract, false after any forward motion or reboot. </td></tr>
   </table>
   </dd>
 </dl>
@@ -2326,6 +2413,28 @@ Here is the caller graph for this function:</div>
       <table class="memname">
         <tr>
           <td class="memname">time_t SafetySupervisor::mMinValidTimestamp {0}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a03ba3c96f1e34902ca038540fde1e313" name="a03ba3c96f1e34902ca038540fde1e313"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a03ba3c96f1e34902ca038540fde1e313">&#9670;&#160;</a></span>mPlungerRetracted</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool SafetySupervisor::mPlungerRetracted {false}</td>
         </tr>
       </table>
   </td>

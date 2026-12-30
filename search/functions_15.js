@@ -3,7 +3,7 @@ var searchData=
   ['unacknowledgedalarmcount_0',['unacknowledgedAlarmCount',['../structHmiState.html#a1620f25cf0037c5cce311c6f8eea1bcf',1,'HmiState::unacknowledgedAlarmCount()'],['../structActiveAnnunciations.html#aba146d4fc0fbdb021764c24ffe6cf4f3',1,'ActiveAnnunciations::unacknowledgedAlarmCount()']]],
   ['units_1',['units',['../namespacesteps.html#a3d6c0b25f1fdf14f5727b8d383cab44d',1,'steps']]],
   ['unitstoalignedsteps_2',['unitsToAlignedSteps',['../classMotor.html#aca73e7b7a03ccb5c3434c1c955883df2',1,'Motor']]],
-  ['unlock_3',['unlock',['../classutils_1_1mutex.html#a7763092594e6af0e686ad2ff179db2f1',1,'utils::mutex']]],
+  ['unlock_3',['unlock',['../classutils_1_1mutex.html#a7763092594e6af0e686ad2ff179db2f1',1,'utils::mutex::unlock()'],['../classhmi__ui_1_1KeylockState.html#a802f1d4c7f7e365ccf601839e500bc43',1,'hmi_ui::KeylockState::unlock()']]],
   ['unpacklut_4',['unpackLUT',['../namespacePosSensorMath.html#a6010f27ba741bc6d24de3a8ace1d7e97',1,'PosSensorMath']]],
   ['update_5',['update',['../classhmi__ui_1_1MainScreen.html#a149f08584fcc713ecd6b09ed2f021c05',1,'hmi_ui::MainScreen::update()'],['../classhmi__ui_1_1PairPhoneScreen.html#a16276a14984d14c5d04a9ded7a8606a1',1,'hmi_ui::PairPhoneScreen::update()'],['../classhmi__ui_1_1StatusScreen.html#a7362238bc205c048dd4b52242f2b07cb',1,'hmi_ui::StatusScreen::update()'],['../namespacebt__bas.html#a7ab80e3d538cba6e0d1ada56f982507b',1,'bt_bas::update()'],['../namespacebt__cts.html#a7387c7ac89932296fbf33cd0d0d11354',1,'bt_cts::update()']]],
   ['updateactionbuttons_6',['updateActionButtons',['../classhmi__ui_1_1MainScreen.html#a51a2ddcde7ebbef06472d99f8488bd23',1,'hmi_ui::MainScreen']]],

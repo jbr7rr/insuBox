@@ -9,6 +9,7 @@ var classHmiService =
     [ "basalProfileUpdateRequest", "classHmiService.html#a1654b7320a12a5cb973e863e0f14162a", null ],
     [ "bolusRequest", "classHmiService.html#a196e227f462d57db883259e9e8de5b41", null ],
     [ "btPairingModeRequest", "classHmiService.html#a48832a7bbb7c0040f4f0bef1e8871534", null ],
+    [ "calibrateRequest", "classHmiService.html#addbee3746cce9ee6bac3e8c7e0228ee4", null ],
     [ "cancelTempBasalRequest", "classHmiService.html#a051ca9422e5833fc827f10006822fe80", null ],
     [ "clearHardwareFaultRequest", "classHmiService.html#a726fbe0c1dc4182ec4f25f6e5e637cfa", null ],
     [ "clearMagneticFaultRequest", "classHmiService.html#ad0ac5daa3db730f750dbdd14255af902", null ],

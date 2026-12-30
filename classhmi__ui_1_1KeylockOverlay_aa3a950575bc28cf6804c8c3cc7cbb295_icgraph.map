@@ -1,0 +1,7 @@
+<map id="hmi_ui::KeylockOverlay::drawPadlock" name="hmi_ui::KeylockOverlay::drawPadlock">
+<area shape="rect" id="Node000001" title=" " alt="" coords="452,5,627,50"/>
+<area shape="rect" id="Node000002" href="$classhmi__ui_1_1KeylockOverlay.html#a7d6ef0bb3bb90b5d9dcdb3815c3aad83" title=" " alt="" coords="229,5,404,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="434,28,404,30,404,25,439,28"/>
+<area shape="rect" id="Node000003" href="$classhmi__ui_1_1KeylockOverlay.html#ac1db61e13063cf973e87468b2092b9ff" title="Show the lock overlay on parent (creating or recreating if placement changed) and bring it to the for..." alt="" coords="5,5,181,50"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="211,28,181,30,181,25,216,27"/>
+</map>

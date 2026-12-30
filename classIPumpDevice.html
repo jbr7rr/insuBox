@@ -120,6 +120,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a096e963de9956c1d1beb1288219cdb02"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle a request to retract the plunger.  <br /></td></tr>
 <tr class="memitem:ab8242651e58e7c3549d7f5e33b5e774a" id="r_ab8242651e58e7c3549d7f5e33b5e774a"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab8242651e58e7c3549d7f5e33b5e774a">onPrimeRequest</a> ()=0</td></tr>
 <tr class="memdesc:ab8242651e58e7c3549d7f5e33b5e774a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle a request to prime the pump.  <br /></td></tr>
+<tr class="memitem:a570483ad5c7eaf379383f39705037e6e" id="r_a570483ad5c7eaf379383f39705037e6e"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a570483ad5c7eaf379383f39705037e6e">onCalibrateRequest</a> ()</td></tr>
+<tr class="memdesc:a570483ad5c7eaf379383f39705037e6e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle an explicit request to run Hall position sensor calibration from the retracted position.  <br /></td></tr>
 <tr class="memitem:abe970a7f3c4f227d1c2637d7c16d1106" id="r_abe970a7f3c4f227d1c2637d7c16d1106"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abe970a7f3c4f227d1c2637d7c16d1106">playAudioTone</a> (<a class="el" href="PumpServiceMessages_8h.html#ae31b3446d67c1a514fa79b83824e2aad">AudioTone</a> tone)</td></tr>
 <tr class="memdesc:abe970a7f3c4f227d1c2637d7c16d1106"><td class="mdescLeft">&#160;</td><td class="mdescRight">Play an audible tone on the Class C-owned pump buzzer (or virtual buzzer on <span class="tt">native_sim</span>).  <br /></td></tr>
 <tr class="memitem:af7c5ffd62dd004dac4855a2580818cf6" id="r_af7c5ffd62dd004dac4855a2580818cf6"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af7c5ffd62dd004dac4855a2580818cf6">stopAudioTone</a> ()</td></tr>
@@ -282,6 +284,43 @@ Here is the caller graph for this function:</div>
 <area shape="rect" title="Handle a bolus or basal delivery request." alt="" coords="240,14,460,42"/>
 <area shape="rect" href="classMockPumpDevice.html#a6af5bbb75e1a7188e34fa60fd752dbe5" title=" " alt="" coords="5,5,192,50"/>
 <area shape="poly" title=" " alt="" coords="221,28,192,30,192,25,227,27"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="a570483ad5c7eaf379383f39705037e6e" name="a570483ad5c7eaf379383f39705037e6e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a570483ad5c7eaf379383f39705037e6e">&#9670;&#160;</a></span>onCalibrateRequest()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void IPumpDevice::onCalibrateRequest </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Handle an explicit request to run Hall position sensor calibration from the retracted position. </p>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classIPumpDevice_a570483ad5c7eaf379383f39705037e6e_icgraph.png" border="0" usemap="#aclassIPumpDevice_a570483ad5c7eaf379383f39705037e6e_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassIPumpDevice_a570483ad5c7eaf379383f39705037e6e_icgraph" id="aclassIPumpDevice_a570483ad5c7eaf379383f39705037e6e_icgraph">
+<area shape="rect" title="Handle an explicit request to run Hall position sensor calibration from the retracted position." alt="" coords="240,5,430,50"/>
+<area shape="rect" href="classMockPumpDevice.html#a5de9a994e8290aa6f75330a75689252c" title=" " alt="" coords="5,5,192,50"/>
+<area shape="poly" title=" " alt="" coords="221,28,192,30,192,25,226,27"/>
 </map>
 </div>
 

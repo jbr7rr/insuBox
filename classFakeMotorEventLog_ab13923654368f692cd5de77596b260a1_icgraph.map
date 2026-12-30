@@ -1,0 +1,7 @@
+<map id="FakeMotorEventLog::clear" name="FakeMotorEventLog::clear">
+<area shape="rect" id="Node000001" title=" " alt="" coords="122,24,278,68"/>
+<area shape="rect" id="Node000002" href="$tst__InsuBoxDevice_8cpp.html#a8c18a2d7240058481242b77e391f767a" title=" " alt="" coords="5,5,74,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="104,31,74,27,74,22,108,29"/>
+<area shape="rect" id="Node000003" href="$tst__InsuBoxDevice_8cpp.html#a8f9aeb9ef548712a7225296d80f64558" title=" " alt="" coords="5,57,74,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="103,61,75,68,74,63,109,60"/>
+</map>

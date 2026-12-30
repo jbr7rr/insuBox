@@ -1,33 +1,35 @@
 <map id="SafetySupervisor::primaryFaultAnnunciation" name="SafetySupervisor::primaryFaultAnnunciation">
-<area shape="rect" id="Node000001" title=" " alt="" coords="936,262,1127,307"/>
-<area shape="rect" id="Node000002" href="$classSafetySupervisor.html#aaac53b7765bcdd06554d8081f737ddab" title=" " alt="" coords="652,145,888,173"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="966,255,801,176,802,171,972,255"/>
-<area shape="rect" id="Node000012" href="$classSafetySupervisor.html#add1ff57f92686357bdf869a6d17dab5a" title="Evaluate whether a prime command is permitted in the current state." alt="" coords="122,232,319,276"/>
-<area shape="poly" id="edge12_Node000001_Node000012" title=" " alt="" coords="920,283,320,260,320,255,921,278"/>
-<area shape="rect" id="Node000013" href="$classSafetySupervisor.html#ac026dd111071dc32575c51c334b243a1" title="Evaluate whether a plunger retract command is permitted in the current state." alt="" coords="671,292,869,336"/>
-<area shape="poly" id="edge14_Node000001_Node000013" title=" " alt="" coords="918,297,870,305,869,300,923,297"/>
-<area shape="rect" id="Node000014" href="$classSafetySupervisor.html#a73e7da41735ad017882a415f1b975972" title="Evaluate whether a temporary basal rate request is safe to start." alt="" coords="671,361,869,406"/>
-<area shape="poly" id="edge16_Node000001_Node000014" title=" " alt="" coords="972,313,889,351,854,363,853,358,887,346,967,314"/>
-<area shape="rect" id="Node000003" href="$classSafetySupervisor.html#a97b0887ad9726d8ffec51a10393459cd" title=" " alt="" coords="367,33,604,78"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="721,139,603,92,569,81,569,75,605,87,727,138"/>
-<area shape="rect" id="Node000010" href="$classSafetySupervisor.html#a856c64ca1e37192ad11f67aa09edc7bc" title="Check whether insulin could be delivered if the user had not stopped the therapy." alt="" coords="387,102,584,147"/>
-<area shape="poly" id="edge10_Node000002_Node000010" title=" " alt="" coords="635,143,585,139,584,134,640,143"/>
-<area shape="rect" id="Node000011" href="$classSafetySupervisor.html#a087273ba1de4b603d9fc55df28bb2352" title="Check whether anything blocks all insulin delivery, with the same checks as a real delivery." alt="" coords="382,172,589,216"/>
-<area shape="poly" id="edge11_Node000002_Node000011" title=" " alt="" coords="635,176,590,184,589,179,640,175"/>
-<area shape="rect" id="Node000004" href="$classSafetySupervisor.html#a318615cdfbc5b7e0a0f468b726276c4a" title="Evaluate whether a scheduled basal micro&#45;bolus is safe to execute." alt="" coords="122,133,319,178"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="385,84,368,92,269,135,267,130,366,87,390,81"/>
-<area shape="rect" id="Node000006" href="$classSafetySupervisor.html#a876a8edd8c133de4075505bd0d20261a" title="Evaluate whether a user or AID bolus request is safe to execute." alt="" coords="122,49,319,94"/>
-<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="349,64,321,68,318,63,354,62"/>
-<area shape="rect" id="Node000005" href="$tst__SafetySupervisor_8cpp.html#ae2ae3f3c2d4f44778d5041162eef3b27" title=" " alt="" coords="5,240,74,268"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="164,188,68,242,65,238,166,183"/>
-<area shape="poly" id="edge9_Node000006_Node000005" title=" " alt="" coords="146,103,123,122,97,152,76,185,49,241,44,239,71,182,93,149,120,119,150,99"/>
-<area shape="rect" id="Node000007" href="$tst__DeliveryLedger_8cpp.html#a4cb78e27d261043a709bed2c21338436" title=" " alt="" coords="13,57,66,85"/>
-<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="104,73,68,73,65,69,108,69"/>
-<area shape="rect" id="Node000008" href="$tst__SafetySupervisor_8cpp.html#a09bdfc006ed63565ecd873b10673e2dd" title=" " alt="" coords="5,109,74,137"/>
-<area shape="poly" id="edge7_Node000006_Node000008" title=" " alt="" coords="124,100,76,116,72,111,128,96"/>
-<area shape="rect" id="Node000009" href="$tst__SafetySupervisor_8cpp.html#a40321b6d24973370c8075814e5b33a2c" title=" " alt="" coords="5,5,74,33"/>
-<area shape="poly" id="edge8_Node000006_Node000009" title=" " alt="" coords="124,46,75,31,73,26,128,42"/>
-<area shape="poly" id="edge13_Node000012_Node000005" title=" " alt="" coords="104,255,75,256,73,251,108,252"/>
-<area shape="poly" id="edge15_Node000013_Node000005" title=" " alt="" coords="653,322,543,328,408,326,264,315,192,305,121,291,68,271,67,266,122,286,192,299,264,309,409,320,543,322,658,321"/>
-<area shape="poly" id="edge17_Node000014_Node000005" title=" " alt="" coords="654,392,541,397,405,390,333,381,260,367,189,349,120,324,80,299,53,271,53,266,84,295,123,319,190,344,261,362,333,376,405,384,541,392,659,392"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="936,235,1127,279"/>
+<area shape="rect" id="Node000002" href="$classSafetySupervisor.html#aaac53b7765bcdd06554d8081f737ddab" title=" " alt="" coords="652,118,888,146"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="966,227,801,149,802,143,972,227"/>
+<area shape="rect" id="Node000012" href="$classSafetySupervisor.html#add1ff57f92686357bdf869a6d17dab5a" title="Evaluate whether a prime command is permitted in the current state." alt="" coords="122,213,319,258"/>
+<area shape="poly" id="edge12_Node000001_Node000012" title=" " alt="" coords="917,253,888,254,319,240,319,235,888,249,922,253"/>
+<area shape="rect" id="Node000013" href="$classSafetySupervisor.html#ac026dd111071dc32575c51c334b243a1" title="Evaluate whether a plunger retract command is permitted in the current state." alt="" coords="671,264,869,309"/>
+<area shape="poly" id="edge14_Node000001_Node000013" title=" " alt="" coords="918,270,870,278,869,273,923,269"/>
+<area shape="rect" id="Node000015" href="$classSafetySupervisor.html#a73e7da41735ad017882a415f1b975972" title="Evaluate whether a temporary basal rate request is safe to start." alt="" coords="671,353,869,398"/>
+<area shape="poly" id="edge17_Node000001_Node000015" title=" " alt="" coords="969,286,822,355,820,350,964,287"/>
+<area shape="rect" id="Node000003" href="$classSafetySupervisor.html#a97b0887ad9726d8ffec51a10393459cd" title=" " alt="" coords="367,75,604,119"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="634,116,605,114,605,109,640,115"/>
+<area shape="rect" id="Node000010" href="$classSafetySupervisor.html#a856c64ca1e37192ad11f67aa09edc7bc" title="Check whether insulin could be delivered if the user had not stopped the therapy." alt="" coords="387,144,584,189"/>
+<area shape="poly" id="edge10_Node000002_Node000010" title=" " alt="" coords="635,149,585,157,584,152,640,147"/>
+<area shape="rect" id="Node000011" href="$classSafetySupervisor.html#a087273ba1de4b603d9fc55df28bb2352" title="Check whether anything blocks all insulin delivery, with the same checks as a real delivery." alt="" coords="382,5,589,50"/>
+<area shape="poly" id="edge11_Node000002_Node000011" title=" " alt="" coords="721,112,603,65,569,53,569,48,605,60,727,111"/>
+<area shape="rect" id="Node000004" href="$classSafetySupervisor.html#a318615cdfbc5b7e0a0f468b726276c4a" title="Evaluate whether a scheduled basal micro&#45;bolus is safe to execute." alt="" coords="122,144,319,189"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="380,125,310,146,307,141,385,122"/>
+<area shape="rect" id="Node000006" href="$classSafetySupervisor.html#a876a8edd8c133de4075505bd0d20261a" title="Evaluate whether a user or AID bolus request is safe to execute." alt="" coords="122,75,319,119"/>
+<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="349,98,320,100,319,94,354,96"/>
+<area shape="rect" id="Node000005" href="$tst__SafetySupervisor_8cpp.html#ae2ae3f3c2d4f44778d5041162eef3b27" title=" " alt="" coords="5,222,74,250"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="137,196,123,203,75,223,72,219,121,199,141,193"/>
+<area shape="poly" id="edge9_Node000006_Node000005" title=" " alt="" coords="126,129,123,134,99,155,79,179,51,223,46,220,75,176,96,151,120,130,130,125"/>
+<area shape="rect" id="Node000007" href="$tst__DeliveryLedger_8cpp.html#a4cb78e27d261043a709bed2c21338436" title=" " alt="" coords="13,83,66,111"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="104,99,68,99,65,95,108,95"/>
+<area shape="rect" id="Node000008" href="$tst__SafetySupervisor_8cpp.html#a09bdfc006ed63565ecd873b10673e2dd" title=" " alt="" coords="5,135,74,163"/>
+<area shape="poly" id="edge7_Node000006_Node000008" title=" " alt="" coords="124,126,76,141,72,137,128,122"/>
+<area shape="rect" id="Node000009" href="$tst__SafetySupervisor_8cpp.html#a40321b6d24973370c8075814e5b33a2c" title=" " alt="" coords="5,31,74,59"/>
+<area shape="poly" id="edge8_Node000006_Node000009" title=" " alt="" coords="124,71,75,57,73,52,128,68"/>
+<area shape="poly" id="edge13_Node000012_Node000005" title=" " alt="" coords="104,237,75,238,73,233,108,234"/>
+<area shape="poly" id="edge16_Node000013_Node000005" title=" " alt="" coords="664,312,605,324,467,334,359,331,253,311,121,273,71,253,70,247,123,268,254,306,360,326,467,329,604,318,659,313"/>
+<area shape="rect" id="Node000014" href="$classSafetySupervisor.html#a7201a508a600cffaeb9e03ea5ee4bfea" title="Evaluate whether an explicit Hall sensor calibration command is permitted." alt="" coords="387,264,584,309"/>
+<area shape="poly" id="edge15_Node000013_Node000014" title=" " alt="" coords="653,287,585,289,584,284,658,286"/>
+<area shape="poly" id="edge18_Node000015_Node000005" title=" " alt="" coords="659,392,540,403,402,400,330,392,258,378,187,358,120,330,96,313,75,292,48,253,49,247,79,289,99,309,123,325,189,353,259,373,331,387,403,394,540,397,653,392"/>
 </map>

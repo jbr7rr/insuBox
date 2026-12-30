@@ -22,6 +22,7 @@ var SafetyTypes_8h =
       [ "DELIVERING_BASAL", "SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aaa62948ce3f8f0bbe9759b40d1a8020823", null ],
       [ "PRIMING", "SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aaa6d89f799c947bdbf14cc29c650d47418", null ],
       [ "RETRACTING", "SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aaac2e326827dfbdd898399054523410b8c", null ],
+      [ "CALIBRATING", "SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aaab8d83a486269e0cad28b070df47fce52", null ],
       [ "FAULT_LOCKOUT", "SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aaa900488f548aac524adf948ce9f88058c", null ]
     ] ],
     [ "SafetyRejectReason", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817b", [
@@ -48,7 +49,8 @@ var SafetyTypes_8h =
       [ "REQUEST_TOO_OLD", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba3e864cb7b5fa04528214a57f9f11fec4", null ],
       [ "BELOW_MIN_BOLUS", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba6953f3d6ec3523b3b367deb13ce39106", null ],
       [ "NO_ACTIVE_ANNUNCIATION", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817baee6456043988eb724be41c6045980ad2", null ],
-      [ "MAGNETIC_INTERFERENCE", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba8285495ec68e973783b7abe2c6cccd0a", null ]
+      [ "MAGNETIC_INTERFERENCE", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba8285495ec68e973783b7abe2c6cccd0a", null ],
+      [ "PLUNGER_NOT_RETRACTED", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817bafb836431bc191551accab3fe6143ae6a", null ]
     ] ],
     [ "FaultLockoutFlags::HARDWARE", "namespaceFaultLockoutFlags.html#a8dc556db7d4824d56b3bf8a24a310bd7", null ],
     [ "FaultLockoutFlags::MAGNETIC", "namespaceFaultLockoutFlags.html#aab8340ab9080fa58d8257f72395541e6", null ],

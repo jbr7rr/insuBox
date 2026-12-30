@@ -1,0 +1,5 @@
+<map id="IPosSensor::invalidateCalibration" name="IPosSensor::invalidateCalibration">
+<area shape="rect" id="Node000001" title="Invalidate any active RAM and persisted NVS calibration LUT (fail&#45;closed before recalibration)." alt="" coords="225,14,461,42"/>
+<area shape="rect" id="Node000002" href="$classMockPosSensor.html#a3a3bbb3c282b69969c06a454d6f1e349" title=" " alt="" coords="5,5,177,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="206,28,177,30,177,25,212,27"/>
+</map>

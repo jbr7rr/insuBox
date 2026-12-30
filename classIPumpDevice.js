@@ -4,6 +4,7 @@ var classIPumpDevice =
     [ "checkMagneticField", "classIPumpDevice.html#aa519e2bb561d432f372691aa8d3301e1", null ],
     [ "init", "classIPumpDevice.html#aa04d76a0528b91dd4a6ab3a006563010", null ],
     [ "onBolusRequest", "classIPumpDevice.html#a5c1178d249f4646768fefa6d057494f2", null ],
+    [ "onCalibrateRequest", "classIPumpDevice.html#a570483ad5c7eaf379383f39705037e6e", null ],
     [ "onCancelDelivery", "classIPumpDevice.html#a3aca358b2f8ef639c98d37da9af38d97", null ],
     [ "onPrimeRequest", "classIPumpDevice.html#ab8242651e58e7c3549d7f5e33b5e774a", null ],
     [ "onRetractRequest", "classIPumpDevice.html#a096e963de9956c1d1beb1288219cdb02", null ],

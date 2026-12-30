@@ -1,0 +1,9 @@
+<map id="hmi_ui::KeylockState::advanceSequence" name="hmi_ui::KeylockState::advanceSequence">
+<area shape="rect" id="Node000001" title=" " alt="" coords="313,24,471,68"/>
+<area shape="rect" id="Node000002" href="$classhmi__ui_1_1KeylockState.html#a5209b0ae566462d81c55f778716ec1ed" title="Filter a raw input sample when locked and advance or reset the Up &#45;&gt; Down &#45;&gt; Enter sequence." alt="" coords="107,24,265,68"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="295,46,266,48,265,43,300,46"/>
+<area shape="rect" id="Node000003" href="$tst__Keylock_8cpp.html#a0b7193c4c8d6b8b84c431bf037c0c05a" title=" " alt="" coords="5,5,59,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="89,31,60,26,59,21,94,28"/>
+<area shape="rect" id="Node000004" href="$tst__Keylock_8cpp.html#a591efa23c06a32def10775102a404209" title=" " alt="" coords="5,57,59,85"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="89,62,60,69,59,64,94,61"/>
+</map>

@@ -1,0 +1,5 @@
+<map id="IPumpDeviceCallback::calibrationProgressUpdate" name="IPumpDeviceCallback::calibrationProgressUpdate">
+<area shape="rect" id="Node000001" title="Callback for Hall sensor calibration progress and completion updates." alt="" coords="248,5,449,50"/>
+<area shape="rect" id="Node000002" href="$classMockPumpDeviceCallback.html#a840c44e85f741bc73088bfb124d37be2" title=" " alt="" coords="5,5,200,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="229,28,200,30,200,25,234,27"/>
+</map>

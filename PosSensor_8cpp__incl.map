@@ -1,17 +1,19 @@
 <map id="lib/pump/insubox/posSensor/PosSensor.cpp" name="lib/pump/insubox/posSensor/PosSensor.cpp">
-<area shape="rect" id="Node000001" title=" " alt="" coords="531,5,735,50"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="616,5,820,50"/>
 <area shape="rect" id="Node000002" href="$PosSensor_8h.html" title=" " alt="" coords="253,98,437,143"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="562,52,429,95,427,91,566,49"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="627,52,450,96,448,91,631,49"/>
 <area shape="rect" id="Node000005" title=" " alt="" coords="5,376,61,404"/>
-<area shape="poly" id="edge19_Node000001_Node000005" title=" " alt="" coords="528,40,392,63,316,79,242,101,140,131,101,153,60,192,48,211,38,232,28,278,27,323,31,361,25,360,22,323,23,278,33,231,43,209,56,189,98,149,138,127,240,95,314,74,391,57,533,37"/>
+<area shape="poly" id="edge19_Node000001_Node000005" title=" " alt="" coords="613,35,534,44,439,57,339,75,242,101,185,117,140,131,101,153,60,192,48,211,38,232,28,278,27,323,31,361,25,360,22,323,23,278,33,231,43,209,56,189,98,148,138,126,183,112,240,95,338,70,438,51,533,39,618,33"/>
 <area shape="rect" id="Node000012" title=" " alt="" coords="462,106,634,134"/>
-<area shape="poly" id="edge16_Node000001_Node000012" title=" " alt="" coords="615,49,572,97,569,93,611,52"/>
+<area shape="poly" id="edge16_Node000001_Node000012" title=" " alt="" coords="680,49,587,101,584,97,675,52"/>
 <area shape="rect" id="Node000013" title=" " alt="" coords="658,106,779,134"/>
-<area shape="poly" id="edge17_Node000001_Node000013" title=" " alt="" coords="654,48,698,95,693,94,653,53"/>
+<area shape="poly" id="edge17_Node000001_Node000013" title=" " alt="" coords="720,48,721,92,716,90,717,53"/>
 <area shape="rect" id="Node000014" title=" " alt="" coords="803,106,956,134"/>
-<area shape="poly" id="edge18_Node000001_Node000014" title=" " alt="" coords="692,48,832,100,827,101,692,53"/>
-<area shape="rect" id="Node000015" title=" " alt="" coords="980,106,1046,134"/>
-<area shape="poly" id="edge20_Node000001_Node000015" title=" " alt="" coords="736,41,850,63,970,95,977,100,972,100,968,101,848,68,736,46"/>
+<area shape="poly" id="edge18_Node000001_Node000014" title=" " alt="" coords="757,48,846,99,840,99,757,53"/>
+<area shape="rect" id="Node000015" title=" " alt="" coords="980,106,1043,134"/>
+<area shape="poly" id="edge20_Node000001_Node000015" title=" " alt="" coords="813,48,891,69,970,95,976,100,971,100,968,101,889,74,813,53"/>
+<area shape="rect" id="Node000016" title=" " alt="" coords="1067,106,1132,134"/>
+<area shape="poly" id="edge21_Node000001_Node000016" title=" " alt="" coords="821,41,935,63,1055,95,1063,100,1058,100,1054,101,934,68,821,46"/>
 <area shape="rect" id="Node000003" href="$IPosSensor_8h.html" title=" " alt="" coords="657,191,841,235"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="438,140,644,187,639,189,438,145"/>
 <area shape="poly" id="edge12_Node000002_Node000005" title=" " alt="" coords="250,127,212,135,170,148,130,166,95,193,79,211,67,232,49,277,40,323,36,361,31,360,34,322,44,276,62,229,75,208,91,189,127,162,168,143,211,130,255,124"/>

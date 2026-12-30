@@ -296,6 +296,8 @@ Classes</h2></td></tr>
 <tr class="memitem:StopBolus" id="r_StopBolus"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structStopBolus.html">StopBolus</a></td></tr>
 <tr class="memitem:RetractRequest" id="r_RetractRequest"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structRetractRequest.html">RetractRequest</a></td></tr>
 <tr class="memitem:PrimeRequest" id="r_PrimeRequest"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structPrimeRequest.html">PrimeRequest</a></td></tr>
+<tr class="memitem:CalibrateRequest" id="r_CalibrateRequest"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structCalibrateRequest.html">CalibrateRequest</a></td></tr>
+<tr class="memitem:CalibrationProgressUpdate" id="r_CalibrationProgressUpdate"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structCalibrationProgressUpdate.html">CalibrationProgressUpdate</a></td></tr>
 <tr class="memitem:BolusProgressUpdate" id="r_BolusProgressUpdate"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structBolusProgressUpdate.html">BolusProgressUpdate</a></td></tr>
 <tr class="memitem:TempBasalRequest" id="r_TempBasalRequest"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structTempBasalRequest.html">TempBasalRequest</a></td></tr>
 <tr class="memitem:CancelTempBasal" id="r_CancelTempBasal"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structCancelTempBasal.html">CancelTempBasal</a></td></tr>
@@ -348,6 +350,16 @@ Enumerations</h2></td></tr>
 &#160;&#160;<a class="el" href="#a88069e36c3ca41da4820efbe43c78a07a8ca4caf0f53b4166d05b595753418b34">ALARM_SNOOZE</a>
 <br />
  }</td></tr>
+<tr class="memitem:a1574b064f405117fa70d8837b293e079" id="r_a1574b064f405117fa70d8837b293e079"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1574b064f405117fa70d8837b293e079">CalibrationOutcome</a> : uint8_t { <br />
+&#160;&#160;<a class="el" href="#a1574b064f405117fa70d8837b293e079ab50339a10e1de285ac99d4c3990b8693">NONE</a> = 0U
+, <a class="el" href="#a1574b064f405117fa70d8837b293e079a269f3d1562cbd15624e7d2c4b10122e3">PASSED</a>
+, <a class="el" href="#a1574b064f405117fa70d8837b293e079a1e9afe1fbabcbf2421d99d202961b0ad">PASSED_RETRACT_NEEDED</a>
+, <a class="el" href="#a1574b064f405117fa70d8837b293e079ab9e14d9b2886bcff408b85aefa780419">FAILED</a>
+, <br />
+&#160;&#160;<a class="el" href="#a1574b064f405117fa70d8837b293e079a4e6c860e5da10e31c5fd9cb76ddc2025">ABORTED</a>
+<br />
+ }</td></tr>
+<tr class="memdesc:a1574b064f405117fa70d8837b293e079"><td class="mdescLeft">&#160;</td><td class="mdescRight">Result of a Hall position sensor calibration sweep.  <a href="#a1574b064f405117fa70d8837b293e079">More...</a><br /></td></tr>
 <tr class="memitem:a916cc17d18a1d1fcd7060868971ab856" id="r_a916cc17d18a1d1fcd7060868971ab856"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a916cc17d18a1d1fcd7060868971ab856">TempBasalStart</a> : uint8_t { <a class="el" href="#a916cc17d18a1d1fcd7060868971ab856a8e1bde3c3d303163521522cf1d62f21f">ANY</a> = 0U
 , <a class="el" href="#a916cc17d18a1d1fcd7060868971ab856a4d5bd5c90ff5c88abf01dff84bc9ee8e">NEW_ONLY</a>
 , <a class="el" href="#a916cc17d18a1d1fcd7060868971ab856aa2e69934018123c6cf6095b553a7373c">CHANGE_ONLY</a>
@@ -398,6 +410,42 @@ Enumerations</h2></td></tr>
 <tr><td class="fieldname"><a id="ae31b3446d67c1a514fa79b83824e2aada3368ea8aaa0765fb7f8bbec630569ef1" name="ae31b3446d67c1a514fa79b83824e2aada3368ea8aaa0765fb7f8bbec630569ef1"></a>HMI_CONFIRM&#160;</td><td class="fielddoc"><p>Non-critical HMI confirmation/notice chime. </p>
 </td></tr>
 <tr><td class="fieldname"><a id="ae31b3446d67c1a514fa79b83824e2aada7e7f88f431482db16b41fddff07c6283" name="ae31b3446d67c1a514fa79b83824e2aada7e7f88f431482db16b41fddff07c6283"></a>HMI_SUCCESS&#160;</td><td class="fielddoc"><p>Non-critical HMI success chime. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<a id="a1574b064f405117fa70d8837b293e079" name="a1574b064f405117fa70d8837b293e079"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1574b064f405117fa70d8837b293e079">&#9670;&#160;</a></span>CalibrationOutcome</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="#a1574b064f405117fa70d8837b293e079">CalibrationOutcome</a> : uint8_t</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel strong">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Result of a Hall position sensor calibration sweep. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a1574b064f405117fa70d8837b293e079ab50339a10e1de285ac99d4c3990b8693" name="a1574b064f405117fa70d8837b293e079ab50339a10e1de285ac99d4c3990b8693"></a>NONE&#160;</td><td class="fielddoc"><p>Still in progress or not yet run. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a1574b064f405117fa70d8837b293e079a269f3d1562cbd15624e7d2c4b10122e3" name="a1574b064f405117fa70d8837b293e079a269f3d1562cbd15624e7d2c4b10122e3"></a>PASSED&#160;</td><td class="fielddoc"><p>Sweep, self-test, NVS save, and return retract succeeded. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a1574b064f405117fa70d8837b293e079a1e9afe1fbabcbf2421d99d202961b0ad" name="a1574b064f405117fa70d8837b293e079a1e9afe1fbabcbf2421d99d202961b0ad"></a>PASSED_RETRACT_NEEDED&#160;</td><td class="fielddoc"><p>Sweep and NVS save succeeded, but return retract did not finish; retract before loading. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a1574b064f405117fa70d8837b293e079ab9e14d9b2886bcff408b85aefa780419" name="a1574b064f405117fa70d8837b293e079ab9e14d9b2886bcff408b85aefa780419"></a>FAILED&#160;</td><td class="fielddoc"><p>Invalidation failed, sweep stalled, sensor read failed, or self-test failed. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a1574b064f405117fa70d8837b293e079a4e6c860e5da10e31c5fd9cb76ddc2025" name="a1574b064f405117fa70d8837b293e079a4e6c860e5da10e31c5fd9cb76ddc2025"></a>ABORTED&#160;</td><td class="fielddoc"><p>Operator stopped calibration sweep before completion. </p>
 </td></tr>
 </table>
 

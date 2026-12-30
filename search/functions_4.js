@@ -31,9 +31,10 @@ var searchData=
   ['draft_28',['draft',['../classhmi__ui_1_1BasalEditorScreen.html#af102b7614f7de9b6131aa65b7e486221',1,'hmi_ui::BasalEditorScreen::draft()'],['../classhmi__ui_1_1SafetyLimitsScreen.html#a3eda49030c9edebd57453c5207de7da4',1,'hmi_ui::SafetyLimitsScreen::draft()']]],
   ['drawautoloop_29',['drawAutoLoop',['../classhmi__ui_1_1MainScreen.html#adcb623ef9c4b278c16957047b5eb798c',1,'hmi_ui::MainScreen']]],
   ['drawinsulinicons_30',['drawInsulinIcons',['../classhmi__ui_1_1MainScreen.html#a0a09df8c217a69bf8a1ff738977bc969',1,'hmi_ui::MainScreen']]],
-  ['drawtrend_31',['drawTrend',['../classhmi__ui_1_1MainScreen.html#ac2bbf3f16cc4a63d95098063f27cfb02',1,'hmi_ui::MainScreen']]],
-  ['drv8426edriver_32',['Drv8426eDriver',['../classDrv8426eDriver.html#a848178f72598a079f5dd3d68688dc54a',1,'Drv8426eDriver']]],
-  ['drv8428driver_33',['Drv8428Driver',['../classDrv8428Driver.html#a341b957332488f3b3b9cee9bba051f8d',1,'Drv8428Driver']]],
-  ['durationroller_34',['durationRoller',['../classhmi__ui_1_1TbrScreen.html#a88566d9a4b3122aa789f06c5217dbdb2',1,'hmi_ui::TbrScreen']]],
-  ['durationrolleroptions_35',['durationRollerOptions',['../classhmi__ui_1_1TbrScreen.html#ab0fa2fca6dc10f3b63c24ae9bc8b0778',1,'hmi_ui::TbrScreen']]]
+  ['drawpadlock_31',['drawPadlock',['../classhmi__ui_1_1KeylockOverlay.html#aa3a950575bc28cf6804c8c3cc7cbb295',1,'hmi_ui::KeylockOverlay']]],
+  ['drawtrend_32',['drawTrend',['../classhmi__ui_1_1MainScreen.html#ac2bbf3f16cc4a63d95098063f27cfb02',1,'hmi_ui::MainScreen']]],
+  ['drv8426edriver_33',['Drv8426eDriver',['../classDrv8426eDriver.html#a848178f72598a079f5dd3d68688dc54a',1,'Drv8426eDriver']]],
+  ['drv8428driver_34',['Drv8428Driver',['../classDrv8428Driver.html#a341b957332488f3b3b9cee9bba051f8d',1,'Drv8428Driver']]],
+  ['durationroller_35',['durationRoller',['../classhmi__ui_1_1TbrScreen.html#a88566d9a4b3122aa789f06c5217dbdb2',1,'hmi_ui::TbrScreen']]],
+  ['durationrolleroptions_36',['durationRollerOptions',['../classhmi__ui_1_1TbrScreen.html#ab0fa2fca6dc10f3b63c24ae9bc8b0778',1,'hmi_ui::TbrScreen']]]
 ];

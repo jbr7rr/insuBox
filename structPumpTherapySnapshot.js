@@ -21,6 +21,7 @@ var structPumpTherapySnapshot =
     [ "operationalState", "structPumpTherapySnapshot.html#a24930998704f2160148dfe896d6e2c30", null ],
     [ "phoneProfileChanges", "structPumpTherapySnapshot.html#a24ff5be15825e51651eb9e886ccc613b", null ],
     [ "phoneZoneChanges", "structPumpTherapySnapshot.html#a3cf2d8ac0b108a69e59a8ae639d533a5", null ],
+    [ "plungerRetracted", "structPumpTherapySnapshot.html#a0d3a86f5038d29329ec5432989fcf353", null ],
     [ "primed", "structPumpTherapySnapshot.html#a5dd14c5543be7b15dfecc5a3e8eb3785", null ],
     [ "reservoirAttached", "structPumpTherapySnapshot.html#aabb6dedbf48c18860d6f706bebba2a78", null ],
     [ "reservoirLevelKnown", "structPumpTherapySnapshot.html#a0a413f4dca4972d8adf983432b1b5e7f", null ],

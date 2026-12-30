@@ -1,0 +1,5 @@
+<map id="hmi_ui::KeylockOverlay::createWidgets" name="hmi_ui::KeylockOverlay::createWidgets">
+<area shape="rect" id="Node000001" title=" " alt="" coords="229,5,404,50"/>
+<area shape="rect" id="Node000002" href="$classhmi__ui_1_1KeylockOverlay.html#ac1db61e13063cf973e87468b2092b9ff" title="Show the lock overlay on parent (creating or recreating if placement changed) and bring it to the for..." alt="" coords="5,5,181,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="211,28,181,30,181,25,216,27"/>
+</map>

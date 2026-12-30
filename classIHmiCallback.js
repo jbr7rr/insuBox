@@ -5,6 +5,7 @@ var classIHmiCallback =
     [ "basalProfileUpdateRequest", "classIHmiCallback.html#a46e39b1da64d22d550e1886cba1e6423", null ],
     [ "bolusRequest", "classIHmiCallback.html#a14f3f9c9228ae3b24d88f4fb1671f9af", null ],
     [ "btPairingModeRequest", "classIHmiCallback.html#a2af6e1e728b313dced2dce997966506a", null ],
+    [ "calibrateRequest", "classIHmiCallback.html#aceadc501c7549c38c0a8aad7b04370ec", null ],
     [ "cancelTempBasalRequest", "classIHmiCallback.html#afb7d584f1cd628666b484c0b7d9fe57e", null ],
     [ "clearHardwareFaultRequest", "classIHmiCallback.html#a1c1814f08fe5b85e68b0372f82585947", null ],
     [ "clearMagneticFaultRequest", "classIHmiCallback.html#a1c3e68c74c2daffc886049ae51dece39", null ],

@@ -310,6 +310,8 @@ Enumerations</h2></td></tr>
 , <a class="el" href="#a18e3cec30ba3ee0e3ad03eac31dc817ba6953f3d6ec3523b3b367deb13ce39106">BELOW_MIN_BOLUS</a>
 , <a class="el" href="#a18e3cec30ba3ee0e3ad03eac31dc817baee6456043988eb724be41c6045980ad2">NO_ACTIVE_ANNUNCIATION</a>
 , <a class="el" href="#a18e3cec30ba3ee0e3ad03eac31dc817ba8285495ec68e973783b7abe2c6cccd0a">MAGNETIC_INTERFERENCE</a>
+, <br />
+&#160;&#160;<a class="el" href="#a18e3cec30ba3ee0e3ad03eac31dc817bafb836431bc191551accab3fe6143ae6a">PLUNGER_NOT_RETRACTED</a>
 <br />
  }</td></tr>
 <tr class="memitem:a6402c0d856ebaab5fec54929376053aa" id="r_a6402c0d856ebaab5fec54929376053aa"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6402c0d856ebaab5fec54929376053aa">PumpActiveMode</a> : uint8_t { <br />
@@ -319,6 +321,7 @@ Enumerations</h2></td></tr>
 , <a class="el" href="#a6402c0d856ebaab5fec54929376053aaa6d89f799c947bdbf14cc29c650d47418">PRIMING</a>
 , <br />
 &#160;&#160;<a class="el" href="#a6402c0d856ebaab5fec54929376053aaac2e326827dfbdd898399054523410b8c">RETRACTING</a>
+, <a class="el" href="#a6402c0d856ebaab5fec54929376053aaab8d83a486269e0cad28b070df47fce52">CALIBRATING</a>
 , <a class="el" href="#a6402c0d856ebaab5fec54929376053aaa900488f548aac524adf948ce9f88058c">FAULT_LOCKOUT</a>
 <br />
  }</td></tr>
@@ -427,6 +430,7 @@ Variables</h2></td></tr>
 <tr><td class="fieldname"><a id="a6402c0d856ebaab5fec54929376053aaa62948ce3f8f0bbe9759b40d1a8020823" name="a6402c0d856ebaab5fec54929376053aaa62948ce3f8f0bbe9759b40d1a8020823"></a>DELIVERING_BASAL&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="a6402c0d856ebaab5fec54929376053aaa6d89f799c947bdbf14cc29c650d47418" name="a6402c0d856ebaab5fec54929376053aaa6d89f799c947bdbf14cc29c650d47418"></a>PRIMING&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="a6402c0d856ebaab5fec54929376053aaac2e326827dfbdd898399054523410b8c" name="a6402c0d856ebaab5fec54929376053aaac2e326827dfbdd898399054523410b8c"></a>RETRACTING&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a6402c0d856ebaab5fec54929376053aaab8d83a486269e0cad28b070df47fce52" name="a6402c0d856ebaab5fec54929376053aaab8d83a486269e0cad28b070df47fce52"></a>CALIBRATING&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="a6402c0d856ebaab5fec54929376053aaa900488f548aac524adf948ce9f88058c" name="a6402c0d856ebaab5fec54929376053aaa900488f548aac524adf948ce9f88058c"></a>FAULT_LOCKOUT&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
@@ -484,6 +488,8 @@ Variables</h2></td></tr>
 <tr><td class="fieldname"><a id="a18e3cec30ba3ee0e3ad03eac31dc817baee6456043988eb724be41c6045980ad2" name="a18e3cec30ba3ee0e3ad03eac31dc817baee6456043988eb724be41c6045980ad2"></a>NO_ACTIVE_ANNUNCIATION&#160;</td><td class="fielddoc"><p>Annunciation is no longer active or already changed. </p>
 </td></tr>
 <tr><td class="fieldname"><a id="a18e3cec30ba3ee0e3ad03eac31dc817ba8285495ec68e973783b7abe2c6cccd0a" name="a18e3cec30ba3ee0e3ad03eac31dc817ba8285495ec68e973783b7abe2c6cccd0a"></a>MAGNETIC_INTERFERENCE&#160;</td><td class="fielddoc"><p>Stray magnetic field detected; delivery paused fail-closed. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a18e3cec30ba3ee0e3ad03eac31dc817bafb836431bc191551accab3fe6143ae6a" name="a18e3cec30ba3ee0e3ad03eac31dc817bafb836431bc191551accab3fe6143ae6a"></a>PLUNGER_NOT_RETRACTED&#160;</td><td class="fielddoc"><p>Plunger must be retracted before calibration. </p>
 </td></tr>
 </table>
 

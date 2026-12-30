@@ -10,6 +10,8 @@ var namespacehmi__ui =
     [ "HoldConfirmConfig", "structhmi__ui_1_1HoldConfirmConfig.html", "structhmi__ui_1_1HoldConfirmConfig" ],
     [ "HoldConfirmCallbacks", "structhmi__ui_1_1HoldConfirmCallbacks.html", "structhmi__ui_1_1HoldConfirmCallbacks" ],
     [ "HoldConfirmScreen", "classhmi__ui_1_1HoldConfirmScreen.html", "classhmi__ui_1_1HoldConfirmScreen" ],
+    [ "KeylockOverlay", "classhmi__ui_1_1KeylockOverlay.html", "classhmi__ui_1_1KeylockOverlay" ],
+    [ "KeylockState", "classhmi__ui_1_1KeylockState.html", "classhmi__ui_1_1KeylockState" ],
     [ "MainScreenCallbacks", "structhmi__ui_1_1MainScreenCallbacks.html", "structhmi__ui_1_1MainScreenCallbacks" ],
     [ "MainScreen", "classhmi__ui_1_1MainScreen.html", "classhmi__ui_1_1MainScreen" ],
     [ "PairingText", "structhmi__ui_1_1PairingText.html", "structhmi__ui_1_1PairingText" ],

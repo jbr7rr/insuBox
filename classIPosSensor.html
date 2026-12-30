@@ -123,6 +123,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a322914661b9cfc0e65640d613513b287"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read raw scaled (0.1 Gauss) magnetic axis values from all configured sensors.  <br /></td></tr>
 <tr class="memitem:a920a87d9fe46d65fcfe6e263078fcc17" id="r_a920a87d9fe46d65fcfe6e263078fcc17"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a920a87d9fe46d65fcfe6e263078fcc17">storePositionToLUT</a> (int position, const <a class="el" href="structPosSensorReading.html">PosSensorReading</a> &amp;reading)=0</td></tr>
 <tr class="memdesc:a920a87d9fe46d65fcfe6e263078fcc17"><td class="mdescLeft">&#160;</td><td class="mdescRight">Store a calibration sample into the lookup table at <code class="param">position</code>.  <br /></td></tr>
+<tr class="memitem:a57230a61d951061812b0301c86cc97db" id="r_a57230a61d951061812b0301c86cc97db"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a57230a61d951061812b0301c86cc97db">invalidateCalibration</a> ()</td></tr>
+<tr class="memdesc:a57230a61d951061812b0301c86cc97db"><td class="mdescLeft">&#160;</td><td class="mdescRight">Invalidate any active RAM and persisted NVS calibration LUT (fail-closed before recalibration).  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Hardware abstraction interface for the Hall-effect plunger position sensor array. </p>
@@ -235,6 +237,46 @@ Here is the caller graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="470,71,416,80,416,75,465,71"/>
 <area shape="rect" href="classMockPosSensor.html#a788c17e4ce582a335dbd0ddaa665e22a" title=" " alt="" coords="5,5,177,50"/>
 <area shape="poly" title=" " alt="" coords="207,28,178,30,177,25,212,27"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="a57230a61d951061812b0301c86cc97db" name="a57230a61d951061812b0301c86cc97db"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a57230a61d951061812b0301c86cc97db">&#9670;&#160;</a></span>invalidateCalibration()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual bool IPosSensor::invalidateCalibration </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Invalidate any active RAM and persisted NVS calibration LUT (fail-closed before recalibration). </p>
+<dl class="section return"><dt>Returns</dt><dd>True if RAM and persisted LUT were invalidated (or none existed), false if NVS deletion failed. </dd></dl>
+
+<p>Reimplemented in <a class="el" href="classPosSensor.html#a5232ddf9f60552840adfac3b888a9816">PosSensor</a>.</p>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classIPosSensor_a57230a61d951061812b0301c86cc97db_icgraph.png" border="0" usemap="#aclassIPosSensor_a57230a61d951061812b0301c86cc97db_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassIPosSensor_a57230a61d951061812b0301c86cc97db_icgraph" id="aclassIPosSensor_a57230a61d951061812b0301c86cc97db_icgraph">
+<area shape="rect" title="Invalidate any active RAM and persisted NVS calibration LUT (fail&#45;closed before recalibration)." alt="" coords="225,14,461,42"/>
+<area shape="rect" href="classMockPosSensor.html#a3a3bbb3c282b69969c06a454d6f1e349" title=" " alt="" coords="5,5,177,50"/>
+<area shape="poly" title=" " alt="" coords="206,28,177,30,177,25,212,27"/>
 </map>
 </div>
 

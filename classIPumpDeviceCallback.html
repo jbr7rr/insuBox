@@ -114,6 +114,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a9bdfba94004f873b72ddef38bb653cbf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Callback for pump status updates.  <br /></td></tr>
 <tr class="memitem:a4e0522d8971ec5f8a22c32c865029e23" id="r_a4e0522d8971ec5f8a22c32c865029e23"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4e0522d8971ec5f8a22c32c865029e23">bolusProgressUpdate</a> (const <a class="el" href="structBolusProgressUpdate.html">BolusProgressUpdate</a> &amp;update)=0</td></tr>
 <tr class="memdesc:a4e0522d8971ec5f8a22c32c865029e23"><td class="mdescLeft">&#160;</td><td class="mdescRight">Callback for bolus progress updates.  <br /></td></tr>
+<tr class="memitem:af7dbf3707f1173daf82968892a5039f6" id="r_af7dbf3707f1173daf82968892a5039f6"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af7dbf3707f1173daf82968892a5039f6">calibrationProgressUpdate</a> (const <a class="el" href="structCalibrationProgressUpdate.html">CalibrationProgressUpdate</a> &amp;update)</td></tr>
+<tr class="memdesc:af7dbf3707f1173daf82968892a5039f6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Callback for Hall sensor calibration progress and completion updates.  <br /></td></tr>
 <tr class="memitem:aa404b08075cdcdd18a62b501ec7cffaa" id="r_aa404b08075cdcdd18a62b501ec7cffaa"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa404b08075cdcdd18a62b501ec7cffaa">hardwareFaultDetected</a> (<a class="el" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a> fault)</td></tr>
 <tr class="memdesc:aa404b08075cdcdd18a62b501ec7cffaa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Callback for hardware/actuation faults detected by the pump device.  <br /></td></tr>
 </table>
@@ -192,6 +194,51 @@ Here is the caller graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="230,127,130,139,129,134,234,124"/>
 <area shape="rect" href="tst__PumpService_8cpp.html#a847fae1f7465b77d8cef52eddc94e98f" title=" " alt="" coords="76,178,129,206"/>
 <area shape="poly" title=" " alt="" coords="263,142,200,168,130,188,129,183,199,162,258,143"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="af7dbf3707f1173daf82968892a5039f6" name="af7dbf3707f1173daf82968892a5039f6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af7dbf3707f1173daf82968892a5039f6">&#9670;&#160;</a></span>calibrationProgressUpdate()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void IPumpDeviceCallback::calibrationProgressUpdate </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structCalibrationProgressUpdate.html">CalibrationProgressUpdate</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>update</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Callback for Hall sensor calibration progress and completion updates. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">update</td><td>Calibration progress percentage and final outcome when completed. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p>Reimplemented in <a class="el" href="classPumpService.html#ae5024fda8bf00b7eeeea8f73c225ee84">PumpService</a>.</p>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classIPumpDeviceCallback_af7dbf3707f1173daf82968892a5039f6_icgraph.png" border="0" usemap="#aclassIPumpDeviceCallback_af7dbf3707f1173daf82968892a5039f6_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassIPumpDeviceCallback_af7dbf3707f1173daf82968892a5039f6_icgraph" id="aclassIPumpDeviceCallback_af7dbf3707f1173daf82968892a5039f6_icgraph">
+<area shape="rect" title="Callback for Hall sensor calibration progress and completion updates." alt="" coords="248,5,449,50"/>
+<area shape="rect" href="classMockPumpDeviceCallback.html#a840c44e85f741bc73088bfb124d37be2" title=" " alt="" coords="5,5,200,50"/>
+<area shape="poly" title=" " alt="" coords="229,28,200,30,200,25,234,27"/>
 </map>
 </div>
 

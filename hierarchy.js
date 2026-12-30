@@ -41,6 +41,8 @@ var hierarchy =
     [ "BtPassKeyConfirmRequest", "structBtPassKeyConfirmRequest.html", null ],
     [ "BtPassKeyConfirmResponse", "structBtPassKeyConfirmResponse.html", null ],
     [ "Buzzer", "classBuzzer.html", null ],
+    [ "CalibrateRequest", "structCalibrateRequest.html", null ],
+    [ "CalibrationProgressUpdate", "structCalibrationProgressUpdate.html", null ],
     [ "PosSensorMath::CalibrationSelfTestResult", "structPosSensorMath_1_1CalibrationSelfTestResult.html", null ],
     [ "CancelBolus", "structCancelBolus.html", null ],
     [ "CanceledBolusSummary", "structCanceledBolusSummary.html", null ],
@@ -140,6 +142,8 @@ var hierarchy =
       [ "InMemoryStorage", "classInMemoryStorage.html", null ],
       [ "NvsStorage", "classNvsStorage.html", null ]
     ] ],
+    [ "hmi_ui::KeylockOverlay", "classhmi__ui_1_1KeylockOverlay.html", null ],
+    [ "hmi_ui::KeylockState", "classhmi__ui_1_1KeylockState.html", null ],
     [ "LedgerLogEntry", "structLedgerLogEntry.html", null ],
     [ "LocalLink", null, [
       [ "pump.PrivateLink", "classpump_1_1PrivateLink.html", null ]

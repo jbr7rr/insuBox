@@ -1,7 +1,7 @@
 <map id="lib/hmi/insubox" name="lib/hmi/insubox">
 <area shape="rect" id="node3" href="dir_30083c1aa0d1443ee0cb4bef0b232df7.html" title="ui" alt="" coords="106,141,145,168"/>
 <area shape="poly" id="edge1" href="dir_000034_000072.html" alt="" coords="82,90,110,128,105,129,81,95"/>
-<area shape="rect" id="edge1-headlabel" href="dir_000034_000072.html" title="15" alt="" coords="105,112,121,129"/>
+<area shape="rect" id="edge1-headlabel" href="dir_000034_000072.html" title="17" alt="" coords="105,112,121,129"/>
 <area shape="rect" id="node4" href="dir_59425e443f801f1f2fd8bbe4959a3ccf.html" title="tests" alt="" coords="229,141,283,168"/>
 <area shape="poly" id="edge2" href="dir_000034_000071.html" alt="" coords="105,90,217,135,213,138,104,95"/>
 <area shape="rect" id="edge2-headlabel" href="dir_000034_000071.html" title="1" alt="" coords="211,119,219,136"/>

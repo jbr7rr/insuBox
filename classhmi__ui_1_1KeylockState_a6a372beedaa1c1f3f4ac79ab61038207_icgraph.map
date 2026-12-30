@@ -1,0 +1,9 @@
+<map id="hmi_ui::KeylockState::step" name="hmi_ui::KeylockState::step">
+<area shape="rect" id="Node000001" title="Return the current unlock step progress (0..2)." alt="" coords="107,49,265,94"/>
+<area shape="rect" id="Node000002" href="$tst__Keylock_8cpp.html#a0b7193c4c8d6b8b84c431bf037c0c05a" title=" " alt="" coords="5,5,59,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="101,45,59,31,59,25,106,42"/>
+<area shape="rect" id="Node000003" href="$tst__Keylock_8cpp.html#adfb77ce2b5da9fb57e0dd3cde5c90b50" title=" " alt="" coords="5,57,59,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="89,73,60,74,59,69,93,70"/>
+<area shape="rect" id="Node000004" href="$tst__Keylock_8cpp.html#a591efa23c06a32def10775102a404209" title=" " alt="" coords="5,109,59,137"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="101,100,60,117,58,112,106,98"/>
+</map>

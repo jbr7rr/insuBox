@@ -1,18 +1,21 @@
 <map id="PumpService::syncPlungerStateToLedger" name="PumpService::syncPlungerStateToLedger">
-<area shape="rect" id="Node000001" title=" " alt="" coords="839,109,1033,154"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="839,144,1033,189"/>
 <area shape="rect" id="Node000002" href="$classPumpService.html#ac08f2b4cdb725185b56c59bcefc90c89" title=" " alt="" coords="554,5,790,50"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="876,102,790,65,757,53,758,48,792,60,881,102"/>
-<area shape="rect" id="Node000004" href="$classPumpService.html#ad6fd33554ecf8b887fcd949ea5f7a95c" title=" " alt="" coords="576,75,768,119"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="821,117,768,112,768,107,827,117"/>
-<area shape="rect" id="Node000007" href="$classPumpService.html#aee414f0a2e60a1dbdfaf7910143c1649" title=" " alt="" coords="569,144,774,189"/>
-<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="827,146,775,156,774,150,821,147"/>
-<area shape="rect" id="Node000008" href="$classPumpService.html#a1fde612afce6d5b8c7d5293940640876" title="Callback for pump status updates." alt="" coords="552,212,791,240"/>
-<area shape="poly" id="edge8_Node000001_Node000008" title=" " alt="" coords="883,161,839,185,792,204,754,215,753,209,790,198,837,180,878,162"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="895,133,847,99,790,65,763,53,764,48,793,60,850,95,900,134"/>
+<area shape="rect" id="Node000004" href="$classPumpService.html#ad128e03b4aefb6aaec68865dc3a14337" title=" " alt="" coords="563,75,780,119"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="831,140,759,123,760,117,836,139"/>
+<area shape="rect" id="Node000007" href="$classPumpService.html#ad6fd33554ecf8b887fcd949ea5f7a95c" title=" " alt="" coords="576,144,768,189"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="821,167,768,169,768,164,826,166"/>
+<area shape="rect" id="Node000008" href="$classPumpService.html#acf5a12382452f19484c2a90b011bdb1b" title=" " alt="" coords="569,213,774,258"/>
+<area shape="poly" id="edge8_Node000001_Node000008" title=" " alt="" coords="836,193,760,215,759,210,831,194"/>
+<area shape="rect" id="Node000009" href="$classPumpService.html#a1fde612afce6d5b8c7d5293940640876" title="Callback for pump status updates." alt="" coords="552,282,791,310"/>
+<area shape="poly" id="edge10_Node000001_Node000009" title=" " alt="" coords="901,198,851,239,792,273,761,284,760,279,790,268,848,234,896,200"/>
 <area shape="rect" id="Node000003" href="$classPumpService.html#a76108da5010037e9ae0a1e1971024604" title="Evaluate one periodic basal scheduling tick and trigger a micro&#45;bolus if due." alt="" coords="299,14,473,42"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="535,28,474,30,473,25,541,27"/>
-<area shape="rect" id="Node000005" href="$classPumpService.html#a3744b6282e97defd0583e63592afafc4" title=" " alt="" coords="268,118,504,146"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="557,111,505,120,504,115,562,110"/>
-<area shape="rect" id="Node000006" href="$classPumpService.html#a5d8631fffcc1289392576d95e207d4ec" title=" " alt="" coords="5,109,220,154"/>
-<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="250,132,221,134,220,129,255,131"/>
-<area shape="poly" id="edge7_Node000007_Node000005" title=" " alt="" coords="551,152,504,149,504,143,556,152"/>
+<area shape="rect" id="Node000005" href="$classPumpService.html#a3744b6282e97defd0583e63592afafc4" title=" " alt="" coords="268,152,504,180"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="559,124,447,154,445,149,564,123"/>
+<area shape="rect" id="Node000006" href="$classPumpService.html#a5d8631fffcc1289392576d95e207d4ec" title=" " alt="" coords="5,144,220,189"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="250,167,221,169,219,164,255,165"/>
+<area shape="poly" id="edge7_Node000007_Node000005" title=" " alt="" coords="557,167,505,169,504,164,562,166"/>
+<area shape="poly" id="edge9_Node000008_Node000005" title=" " alt="" coords="559,209,446,183,446,178,564,209"/>
 </map>

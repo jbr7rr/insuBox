@@ -130,6 +130,12 @@ Functions</h2></td></tr>
 <tr class="memitem:a3e9191ef76485f5a32fec46763dd836e" id="r_a3e9191ef76485f5a32fec46763dd836e"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3e9191ef76485f5a32fec46763dd836e">TEST_F</a> (InsuBoxHmiDeviceTest, therapyMenu_Should_StopAndResume_When_EnterIsHeld)</td></tr>
 <tr class="memitem:abb13a11e3755cdb0fcd7e56efe8d3bc4" id="r_abb13a11e3755cdb0fcd7e56efe8d3bc4"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abb13a11e3755cdb0fcd7e56efe8d3bc4">TEST_F</a> (InsuBoxHmiDeviceTest, basalProfileNotice_Should_FollowTheTimeNotice)</td></tr>
 <tr class="memitem:aa743dd73527fb80a6c5629bd564604f9" id="r_aa743dd73527fb80a6c5629bd564604f9"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa743dd73527fb80a6c5629bd564604f9">TEST_F</a> (InsuBoxHmiDeviceTest, therapyMenu_Should_FollowAStopFromThePhone)</td></tr>
+<tr class="memitem:ad1aa52b054c4e8863ced677e4f15750a" id="r_ad1aa52b054c4e8863ced677e4f15750a"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad1aa52b054c4e8863ced677e4f15750a">TEST_F</a> (InsuBoxHmiDeviceTest, keylock_Should_LockOnSleepAndRequireUpDownEnterToUnlock)</td></tr>
+<tr class="memitem:a0e55eccb57bcb122c1a0a5746612f38f" id="r_a0e55eccb57bcb122c1a0a5746612f38f"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0e55eccb57bcb122c1a0a5746612f38f">TEST_F</a> (InsuBoxHmiDeviceTest, keylock_Should_BlockAlarmAckUntilUnlocked)</td></tr>
+<tr class="memitem:a119d5a6770e9edfaa43d529a59d817b2" id="r_a119d5a6770e9edfaa43d529a59d817b2"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a119d5a6770e9edfaa43d529a59d817b2">TEST_F</a> (InsuBoxHmiDeviceTest, keylock_Should_BlockBolusStopUntilUnlocked_When_PhoneStartsBolusWhileAsleep)</td></tr>
+<tr class="memitem:ae4309b5e558adfa421c062011e8a92d8" id="r_ae4309b5e558adfa421c062011e8a92d8"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae4309b5e558adfa421c062011e8a92d8">TEST_F</a> (InsuBoxHmiDeviceTest, keylock_Should_StayAsleepWhenWakeKeyHeldAcrossTimeouts)</td></tr>
+<tr class="memitem:a879cea2a7fe91127acf18f28c60f1bdf" id="r_a879cea2a7fe91127acf18f28c60f1bdf"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a879cea2a7fe91127acf18f28c60f1bdf">TEST_F</a> (InsuBoxHmiDeviceTest, keylock_Should_RestoreBottomPlacement_When_ModalClosesWhileLocked)</td></tr>
+<tr class="memitem:a05304b4745927136e3e260c91a903149" id="r_a05304b4745927136e3e260c91a903149"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a05304b4745927136e3e260c91a903149">TEST_F</a> (InsuBoxHmiDeviceTest, CalibrateSensorMenuGatesOnRetractedAndShowsConfirmAndResults)</td></tr>
 <tr class="memitem:abfd896286ab5b571e1c97893a7385c14" id="r_abfd896286ab5b571e1c97893a7385c14"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abfd896286ab5b571e1c97893a7385c14">TEST</a> (BootSplashTest, writeSplashImage_Should_ExpandIndexedLogoIntoRgb565RowsAndPropagateErrors)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
@@ -159,7 +165,7 @@ Variables</h2></td></tr>
 </div>
 </div>
 <a id="abb13a11e3755cdb0fcd7e56efe8d3bc4" name="abb13a11e3755cdb0fcd7e56efe8d3bc4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#abb13a11e3755cdb0fcd7e56efe8d3bc4">&#9670;&#160;</a></span>TEST_F() <span class="overload">[1/7]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#abb13a11e3755cdb0fcd7e56efe8d3bc4">&#9670;&#160;</a></span>TEST_F() <span class="overload">[1/13]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -179,8 +185,134 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="a05304b4745927136e3e260c91a903149" name="a05304b4745927136e3e260c91a903149"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a05304b4745927136e3e260c91a903149">&#9670;&#160;</a></span>TEST_F() <span class="overload">[2/13]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_F </td>
+          <td>(</td>
+          <td class="paramtype">InsuBoxHmiDeviceTest</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">CalibrateSensorMenuGatesOnRetractedAndShowsConfirmAndResults</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a0e55eccb57bcb122c1a0a5746612f38f" name="a0e55eccb57bcb122c1a0a5746612f38f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0e55eccb57bcb122c1a0a5746612f38f">&#9670;&#160;</a></span>TEST_F() <span class="overload">[3/13]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_F </td>
+          <td>(</td>
+          <td class="paramtype">InsuBoxHmiDeviceTest</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">keylock_Should_BlockAlarmAckUntilUnlocked</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a119d5a6770e9edfaa43d529a59d817b2" name="a119d5a6770e9edfaa43d529a59d817b2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a119d5a6770e9edfaa43d529a59d817b2">&#9670;&#160;</a></span>TEST_F() <span class="overload">[4/13]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_F </td>
+          <td>(</td>
+          <td class="paramtype">InsuBoxHmiDeviceTest</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">keylock_Should_BlockBolusStopUntilUnlocked_When_PhoneStartsBolusWhileAsleep</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ad1aa52b054c4e8863ced677e4f15750a" name="ad1aa52b054c4e8863ced677e4f15750a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad1aa52b054c4e8863ced677e4f15750a">&#9670;&#160;</a></span>TEST_F() <span class="overload">[5/13]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_F </td>
+          <td>(</td>
+          <td class="paramtype">InsuBoxHmiDeviceTest</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">keylock_Should_LockOnSleepAndRequireUpDownEnterToUnlock</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a879cea2a7fe91127acf18f28c60f1bdf" name="a879cea2a7fe91127acf18f28c60f1bdf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a879cea2a7fe91127acf18f28c60f1bdf">&#9670;&#160;</a></span>TEST_F() <span class="overload">[6/13]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_F </td>
+          <td>(</td>
+          <td class="paramtype">InsuBoxHmiDeviceTest</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">keylock_Should_RestoreBottomPlacement_When_ModalClosesWhileLocked</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ae4309b5e558adfa421c062011e8a92d8" name="ae4309b5e558adfa421c062011e8a92d8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae4309b5e558adfa421c062011e8a92d8">&#9670;&#160;</a></span>TEST_F() <span class="overload">[7/13]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_F </td>
+          <td>(</td>
+          <td class="paramtype">InsuBoxHmiDeviceTest</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">keylock_Should_StayAsleepWhenWakeKeyHeldAcrossTimeouts</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="afebbce19645c736749bfb5445c239fdc" name="afebbce19645c736749bfb5445c239fdc"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#afebbce19645c736749bfb5445c239fdc">&#9670;&#160;</a></span>TEST_F() <span class="overload">[2/7]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#afebbce19645c736749bfb5445c239fdc">&#9670;&#160;</a></span>TEST_F() <span class="overload">[8/13]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -201,7 +333,7 @@ Variables</h2></td></tr>
 </div>
 </div>
 <a id="afc5f673c23148f2d5b1a40f8d8b5825f" name="afc5f673c23148f2d5b1a40f8d8b5825f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#afc5f673c23148f2d5b1a40f8d8b5825f">&#9670;&#160;</a></span>TEST_F() <span class="overload">[3/7]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#afc5f673c23148f2d5b1a40f8d8b5825f">&#9670;&#160;</a></span>TEST_F() <span class="overload">[9/13]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -222,7 +354,7 @@ Variables</h2></td></tr>
 </div>
 </div>
 <a id="a87bdbaafdf3fe48dd39c5c6366c28db2" name="a87bdbaafdf3fe48dd39c5c6366c28db2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a87bdbaafdf3fe48dd39c5c6366c28db2">&#9670;&#160;</a></span>TEST_F() <span class="overload">[4/7]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a87bdbaafdf3fe48dd39c5c6366c28db2">&#9670;&#160;</a></span>TEST_F() <span class="overload">[10/13]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -243,7 +375,7 @@ Variables</h2></td></tr>
 </div>
 </div>
 <a id="a001e55452eba4720289cef847608298d" name="a001e55452eba4720289cef847608298d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a001e55452eba4720289cef847608298d">&#9670;&#160;</a></span>TEST_F() <span class="overload">[5/7]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a001e55452eba4720289cef847608298d">&#9670;&#160;</a></span>TEST_F() <span class="overload">[11/13]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -264,7 +396,7 @@ Variables</h2></td></tr>
 </div>
 </div>
 <a id="aa743dd73527fb80a6c5629bd564604f9" name="aa743dd73527fb80a6c5629bd564604f9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa743dd73527fb80a6c5629bd564604f9">&#9670;&#160;</a></span>TEST_F() <span class="overload">[6/7]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aa743dd73527fb80a6c5629bd564604f9">&#9670;&#160;</a></span>TEST_F() <span class="overload">[12/13]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -285,7 +417,7 @@ Variables</h2></td></tr>
 </div>
 </div>
 <a id="a3e9191ef76485f5a32fec46763dd836e" name="a3e9191ef76485f5a32fec46763dd836e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3e9191ef76485f5a32fec46763dd836e">&#9670;&#160;</a></span>TEST_F() <span class="overload">[7/7]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a3e9191ef76485f5a32fec46763dd836e">&#9670;&#160;</a></span>TEST_F() <span class="overload">[13/13]</span></h2>
 
 <div class="memitem">
 <div class="memproto">

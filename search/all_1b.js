@@ -147,13 +147,14 @@ var searchData=
   ['retracting_144',['RETRACTING',['../SafetyTypes_8h.html#a6402c0d856ebaab5fec54929376053aaac2e326827dfbdd898399054523410b8c',1,'SafetyTypes.h']]],
   ['retractrequest_145',['RetractRequest',['../structRetractRequest.html',1,'']]],
   ['retractrequest_146',['retractRequest',['../classHmiService.html#a2808211713b9fef64c20b38cc85a4b15',1,'HmiService::retractRequest()'],['../classIHmiCallback.html#aaccd7b411926d3fa7570baa04d413d54',1,'IHmiCallback::retractRequest()']]],
-  ['roadmap_147',['InsuBox Firmware Roadmap',['../md_doc_2roadmap.html',1,'']]],
-  ['roadmap_2emd_148',['roadmap.md',['../roadmap_8md.html',1,'']]],
-  ['root_149',['root',['../classhmi__ui_1_1BasalEditorScreen.html#a494ab928c6f93209f15071f67331992a',1,'hmi_ui::BasalEditorScreen::root()'],['../classhmi__ui_1_1SafetyLimitsScreen.html#a19ab31deea1024b4baad1ad9772bd6ab',1,'hmi_ui::SafetyLimitsScreen::root()'],['../classhmi__ui_1_1SettingsScreen.html#a1e7614601496a4258b5ea2ff0e8c46eb',1,'hmi_ui::SettingsScreen::root()'],['../classhmi__ui_1_1StatusScreen.html#a10ccdcba471e0cee3b6a69baf9633f62',1,'hmi_ui::StatusScreen::root()'],['../classhmi__ui_1_1TbrScreen.html#a73a400749703736107e12cb1a4b56ab7',1,'hmi_ui::TbrScreen::root()']]],
-  ['run_150',['RUN',['../namespacesteps.html#aac4c391fa9c263499fe0ed8b8aaa59a5',1,'steps.RUN'],['../IdsEnums_8h.html#ad323b6c1ea460eb65119cf369f7fd88ea855520d2a5b0b1a64b939e7e30889e2a',1,'RUN:&#160;IdsEnums.h']]],
-  ['run_151',['run',['../classIdsCommandHandler.html#a291641492ca6ab00d5591c48bb07aba7',1,'IdsCommandHandler::run()'],['../classHistoryExportTest.html#ac4e878b4143d0bdaa4bf75261d046ca3',1,'HistoryExportTest::run()']]],
-  ['run_20unit_20tests_20native_5fsim_152',['2. Run Unit Tests (&lt;span class=&quot;tt&quot;&gt;native_sim&lt;/span&gt;)',['../index.html#autotoc_md2-run-unit-tests-native_sim',1,'']]],
-  ['run_5ftests_20sh_20west_20twister_153',['2.2 Unit Tests (&lt;span class=&quot;tt&quot;&gt;./run_tests.sh&lt;/span&gt; / &lt;span class=&quot;tt&quot;&gt;west twister&lt;/span&gt;)',['../md_doc_2test__plan.html#autotoc_md22-unit-tests-run_testssh--west-twister',1,'']]],
-  ['run_5ftherapy_154',['RUN_THERAPY',['../namespacetest__commands.html#a3e6eafdd8c7b8e9804405f2eaf3ea7a7',1,'test_commands']]],
-  ['running_155',['running',['../structFakeStepTimer_1_1State.html#a5fb8e9087265dec55fbafc175c78fe7e',1,'FakeStepTimer::State']]]
+  ['right_5fcolumn_147',['RIGHT_COLUMN',['../classhmi__ui_1_1KeylockOverlay.html#aa6d89530030a7e712211bc61148d26a6afa63143f7323348eb82a750449af6587',1,'hmi_ui::KeylockOverlay']]],
+  ['roadmap_148',['InsuBox Firmware Roadmap',['../md_doc_2roadmap.html',1,'']]],
+  ['roadmap_2emd_149',['roadmap.md',['../roadmap_8md.html',1,'']]],
+  ['root_150',['root',['../classhmi__ui_1_1BasalEditorScreen.html#a494ab928c6f93209f15071f67331992a',1,'hmi_ui::BasalEditorScreen::root()'],['../classhmi__ui_1_1SafetyLimitsScreen.html#a19ab31deea1024b4baad1ad9772bd6ab',1,'hmi_ui::SafetyLimitsScreen::root()'],['../classhmi__ui_1_1SettingsScreen.html#a1e7614601496a4258b5ea2ff0e8c46eb',1,'hmi_ui::SettingsScreen::root()'],['../classhmi__ui_1_1StatusScreen.html#a10ccdcba471e0cee3b6a69baf9633f62',1,'hmi_ui::StatusScreen::root()'],['../classhmi__ui_1_1TbrScreen.html#a73a400749703736107e12cb1a4b56ab7',1,'hmi_ui::TbrScreen::root()']]],
+  ['run_151',['RUN',['../namespacesteps.html#aac4c391fa9c263499fe0ed8b8aaa59a5',1,'steps.RUN'],['../IdsEnums_8h.html#ad323b6c1ea460eb65119cf369f7fd88ea855520d2a5b0b1a64b939e7e30889e2a',1,'RUN:&#160;IdsEnums.h']]],
+  ['run_152',['run',['../classIdsCommandHandler.html#a291641492ca6ab00d5591c48bb07aba7',1,'IdsCommandHandler::run()'],['../classHistoryExportTest.html#ac4e878b4143d0bdaa4bf75261d046ca3',1,'HistoryExportTest::run()']]],
+  ['run_20unit_20tests_20native_5fsim_153',['2. Run Unit Tests (&lt;span class=&quot;tt&quot;&gt;native_sim&lt;/span&gt;)',['../index.html#autotoc_md2-run-unit-tests-native_sim',1,'']]],
+  ['run_5ftests_20sh_20west_20twister_154',['2.2 Unit Tests (&lt;span class=&quot;tt&quot;&gt;./run_tests.sh&lt;/span&gt; / &lt;span class=&quot;tt&quot;&gt;west twister&lt;/span&gt;)',['../md_doc_2test__plan.html#autotoc_md22-unit-tests-run_testssh--west-twister',1,'']]],
+  ['run_5ftherapy_155',['RUN_THERAPY',['../namespacetest__commands.html#a3e6eafdd8c7b8e9804405f2eaf3ea7a7',1,'test_commands']]],
+  ['running_156',['running',['../structFakeStepTimer_1_1State.html#a5fb8e9087265dec55fbafc175c78fe7e',1,'FakeStepTimer::State']]]
 ];

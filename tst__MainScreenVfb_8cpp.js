@@ -3,6 +3,7 @@ var tst__MainScreenVfb_8cpp =
     [ "MainScreenVfbTest", "classMainScreenVfbTest.html", "classMainScreenVfbTest" ],
     [ "TEST_F", "tst__MainScreenVfb_8cpp.html#a8d380c0d9cc43b1f9d62bfb658b37c0f", null ],
     [ "TEST_F", "tst__MainScreenVfb_8cpp.html#a0258bcaebd561aefbbf9a53b2d8a477d", null ],
+    [ "TEST_F", "tst__MainScreenVfb_8cpp.html#a3c0699c5bdcc70ddffbec46e574d8239", null ],
     [ "TEST_F", "tst__MainScreenVfb_8cpp.html#a8eca0c51bafffa9504a64c7ea8973826", null ],
     [ "TEST_F", "tst__MainScreenVfb_8cpp.html#a11de92ce319a07d6cfd6a7fff4adb030", null ],
     [ "TEST_F", "tst__MainScreenVfb_8cpp.html#ac95aa2fc2449c20213d77e35fec934ea", null ],
