@@ -82,7 +82,7 @@ var classPumpService =
     [ "handlePendingHardwareFaults", "classPumpService.html#a8d16671cddd493371210184fb18e79c5", null ],
     [ "handlePrimeRequest", "classPumpService.html#ac18e80c03d7422d63664e9c9115157ea", null ],
     [ "handleResumeTherapy", "classPumpService.html#a76acca5b7fad131463738a42a9390610", null ],
-    [ "handleRetractRequest", "classPumpService.html#acf5a12382452f19484c2a90b011bdb1b", null ],
+    [ "handleRetractRequest", "classPumpService.html#aee414f0a2e60a1dbdfaf7910143c1649", null ],
     [ "handleSafetyLimitsUpdate", "classPumpService.html#a15a7db60bc3ffd5975f61432d2959de9", null ],
     [ "handleSetClock", "classPumpService.html#acaea8e6ebd1af17cc38d1586da1246db", null ],
     [ "handleStateRequest", "classPumpService.html#a5520ee4e9abd9c88abb1f720fba61ba0", null ],
