@@ -84,21 +84,38 @@ void VirtualPumpDevice::onStopBolusRequest()
     LOG_DBG("Stop bolus request");
     BolusProgressUpdate progress{};
     bool shouldReport = false;
+    bool abortedCal = false;
+    uint8_t abortedCalPct = 0U;
     {
         utils::lock_guard lock(mMutex);
-        if (mSubContainer.requestedBolus <= 0.0f)
+        if (mCalibrating)
         {
-            return; // Nothing is running, so there is nothing to report
+            mCalibrating = false;
+            mCalibrated = false;
+            mRetractCompleted = false;
+            abortedCalPct = mCalPercent;
+            abortedCal = true;
         }
-        progress = {
-            .requestedAmount = mSubContainer.requestedBolus,
-            .requestedTimestamp = mSubContainer.requestedTimestamp,
-            .deliveredAmount = mSubContainer.deliveredBolus,
-            .deliveredTimestamp = 0,
-            .completed = true,
-        };
-        mSubContainer.requestedBolus = 0.0f;
-        shouldReport = true;
+        else if (mSubContainer.requestedBolus > 0.0f)
+        {
+            progress = {
+                .requestedAmount = mSubContainer.requestedBolus,
+                .requestedTimestamp = mSubContainer.requestedTimestamp,
+                .deliveredAmount = mSubContainer.deliveredBolus,
+                .deliveredTimestamp = 0,
+                .completed = true,
+            };
+            mSubContainer.requestedBolus = 0.0f;
+            shouldReport = true;
+        }
+    }
+
+    if (abortedCal)
+    {
+        mPumpDeviceCallback.calibrationProgressUpdate(
+            CalibrationProgressUpdate{abortedCalPct, true, CalibrationOutcome::ABORTED});
+        k_work_reschedule(&mSubContainer.statusWork, K_NO_WAIT);
+        return;
     }
 
     if (shouldReport)
@@ -149,6 +166,23 @@ void VirtualPumpDevice::onPrimeRequest()
         mSubContainer.deliveredBolus = 0.0f;
     }
     k_work_reschedule(&mSubContainer.statusWork, K_NO_WAIT);
+}
+
+void VirtualPumpDevice::onCalibrateRequest()
+{
+    LOG_INF("Virtual calibrate request");
+    {
+        utils::lock_guard lock(mMutex);
+        mCalibrated = false;
+        mCalibrating = true;
+        mCalPercent = 0U;
+        mPrimed = false;
+        mRetractCompleted = false;
+        mSubContainer.requestedBolus = 0.0f;
+        mSubContainer.deliveredBolus = 0.0f;
+    }
+    mPumpDeviceCallback.calibrationProgressUpdate(CalibrationProgressUpdate{0U, false, CalibrationOutcome::NONE});
+    k_work_reschedule(&mSubContainer.statusWork, K_MSEC(250));
 }
 
 void VirtualPumpDevice::playAudioTone(AudioTone tone)
@@ -238,12 +272,33 @@ void VirtualPumpDevice::_updateStatus()
     LOG_DBG("VirtualPumpDevice update status");
 
     uint8_t intervalSec = 15;
+    bool fastCalTick = false;
     PumpStatus status{};
     bool hasProgress = false;
     BolusProgressUpdate progress{};
+    bool hasCalProgress = false;
+    CalibrationProgressUpdate calProgress{};
 
     {
         utils::lock_guard lock(mMutex);
+        if (mCalibrating)
+        {
+            mCalPercent = static_cast<uint8_t>(std::min<uint16_t>(100U, static_cast<uint16_t>(mCalPercent) + 25U));
+            if (mCalPercent >= 100U)
+            {
+                mCalibrating = false;
+                mCalibrated = true;
+                mRetractCompleted = true;
+                calProgress = CalibrationProgressUpdate{100U, true, CalibrationOutcome::PASSED};
+            }
+            else
+            {
+                fastCalTick = true;
+                calProgress = CalibrationProgressUpdate{mCalPercent, false, CalibrationOutcome::NONE};
+            }
+            hasCalProgress = true;
+        }
+
         status = {
             .therapyControlState = mPrimed ? TherapyControlState::RUN : TherapyControlState::STOP,
             .operationalState = mPrimed ? OperationalState::READY : OperationalState::STANDBY,
@@ -251,7 +306,7 @@ void VirtualPumpDevice::_updateStatus()
             .reservoirAttached = true,
             .primed = mPrimed,
             .retractCompleted = mRetractCompleted ? std::optional<bool>(true) : std::nullopt,
-            .calibrated = true,
+            .calibrated = mCalibrated,
         };
 
         if (mSubContainer.deliveredBolus < mSubContainer.requestedBolus)
@@ -282,10 +337,14 @@ void VirtualPumpDevice::_updateStatus()
     }
 
     mPumpDeviceCallback.pumpStatusUpdate(status);
+    if (hasCalProgress)
+    {
+        mPumpDeviceCallback.calibrationProgressUpdate(calProgress);
+    }
     if (hasProgress)
     {
         mPumpDeviceCallback.bolusProgressUpdate(progress);
     }
 
-    k_work_reschedule(&mSubContainer.statusWork, K_SECONDS(intervalSec));
+    k_work_reschedule(&mSubContainer.statusWork, fastCalTick ? K_MSEC(250) : K_SECONDS(intervalSec));
 }

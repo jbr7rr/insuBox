@@ -4,6 +4,7 @@
 #include <zephyr/logging/log.h>
 
 #include <array>
+#include <cerrno>
 #include <cstring>
 
 LOG_MODULE_REGISTER(PosSensor, LOG_LEVEL_DBG);
@@ -134,6 +135,21 @@ bool PosSensor::storePositionToLUT(int position, const PosSensorReading &reading
         return postProcessLUT();
     }
 
+    return true;
+}
+
+bool PosSensor::invalidateCalibration()
+{
+    mLUTReady = false;
+    mSensorLUT = {};
+    const int delErr = settings_delete(SETTINGS_POS_LUT_FULL_KEY);
+    if (delErr < 0 && delErr != -ENOENT)
+    {
+        LOG_ERR("Failed to delete persisted position LUT from settings: %d", delErr);
+        return false;
+    }
+
+    LOG_INF("Position sensor calibration LUT invalidated in RAM and NVS");
     return true;
 }
 

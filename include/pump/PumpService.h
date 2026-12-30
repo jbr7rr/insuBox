@@ -138,6 +138,7 @@ protected:
 
     void pumpStatusUpdate(const PumpStatus &status) override;
     void bolusProgressUpdate(const BolusProgressUpdate &update) override;
+    void calibrationProgressUpdate(const CalibrationProgressUpdate &update) override;
     void hardwareFaultDetected(AnnunciationType fault) override;
 
 private:
@@ -153,6 +154,7 @@ private:
         BOLUS_REQUEST = 0U,
         RETRACT_REQUEST,
         PRIME_REQUEST,
+        CALIBRATE_REQUEST,
         TEMP_BASAL_REQUEST,
         CANCEL_TEMP_BASAL,
         RESUME_THERAPY,
@@ -230,8 +232,9 @@ private:
 
     void handleBolusRequest(const BolusRequest &request, const StartConditions &conditions);
     void handleStopBolus();
-    void handleRetractRequest();
+    void handleRetractRequest(uint32_t stopGeneration);
     void handlePrimeRequest(uint32_t stopGeneration);
+    void handleCalibrateRequest(uint32_t stopGeneration);
     void handleTempBasalRequest(const TempBasalRequest &request);
     void handleCancelTempBasal(const RequestId &request);
     SafetyDecision checkTempBasalStartLocked(TempBasalStart start, time_t now) const;

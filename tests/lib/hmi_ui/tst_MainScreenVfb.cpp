@@ -799,3 +799,52 @@ TEST_F(MainScreenVfbTest, time_Should_BeLocal_AndMissing_When_NoTimeZoneIsSet)
     EXPECT_TRUE(shows("Menu > Therapy"));
     EXPECT_TRUE(state.isBolusBlocked());
 }
+
+TEST_F(MainScreenVfbTest, CalibratingModeRendersProgressBarAndKeepsStopVisibleEvenWhenUncalibrated)
+{
+    // Arrange
+    HmiState state = makeBaseState();
+    state.btConnected = false;
+    state.aid = {};
+    state.pump.calibrated = false;
+    state.pump.primed = false;
+    state.pump.deliveryReady = false;
+    state.pump.activeMode = PumpActiveMode::CALIBRATING;
+    state.hasCalibrationProgress = true;
+    state.calibrationProgress = CalibrationProgressUpdate{45U, false, CalibrationOutcome::NONE};
+
+    // Act
+    renderState(mScreen, state, "calibrating_45");
+
+    // Assert — Stop button stays visible and progress text is shown
+    auto *root = lv_obj_get_child(lv_screen_active(), 0);
+    bool foundCal = false;
+    bool foundStop = false;
+    for (uint32_t i = 0U; i < lv_obj_get_child_count(root); ++i)
+    {
+        auto *obj = lv_obj_get_child(root, i);
+        if (!lv_obj_is_hidden(obj) && lv_obj_check_type(obj, &lv_label_class))
+        {
+            const std::string txt(lv_label_get_text(obj));
+            if (txt == "Calibrating 45%")
+            {
+                foundCal = true;
+            }
+        }
+        if (!lv_obj_is_hidden(obj) && lv_obj_get_child_count(obj) > 0U)
+        {
+            auto *child = lv_obj_get_child(obj, 0);
+            if (child != nullptr && lv_obj_check_type(child, &lv_label_class) &&
+                std::string(lv_label_get_text(child)) == "Stop")
+            {
+                foundStop = true;
+            }
+        }
+    }
+    EXPECT_TRUE(foundCal);
+    EXPECT_TRUE(foundStop);
+
+    // Act — 100% progress render
+    state.calibrationProgress.percent = 100U;
+    renderState(mScreen, state, "calibrating_100");
+}

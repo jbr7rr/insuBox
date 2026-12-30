@@ -262,10 +262,13 @@ void PumpService::dispatchCommand(const ServiceCommand &cmd)
                                                               cmd.payload.bolus.activationType});
         break;
     case CommandType::RETRACT_REQUEST:
-        handleRetractRequest();
+        handleRetractRequest(cmd.stopGeneration);
         break;
     case CommandType::PRIME_REQUEST:
         handlePrimeRequest(cmd.stopGeneration);
+        break;
+    case CommandType::CALIBRATE_REQUEST:
+        handleCalibrateRequest(cmd.stopGeneration);
         break;
     case CommandType::TEMP_BASAL_REQUEST:
         handleTempBasalRequest(cmd.payload.tempBasal);
@@ -344,6 +347,9 @@ void PumpService::subscribeEvents()
     }) && ok;
     ok = mDispatcher.subscribe<PrimeRequest>([this](const PrimeRequest &) {
         enqueueCommand(CommandType::PRIME_REQUEST);
+    }) && ok;
+    ok = mDispatcher.subscribe<CalibrateRequest>([this](const CalibrateRequest &) {
+        enqueueCommand(CommandType::CALIBRATE_REQUEST);
     }) && ok;
     ok = mDispatcher.subscribe<TempBasalRequest>([this](const TempBasalRequest &request) {
         ServiceCommand cmd{};
@@ -600,6 +606,7 @@ PumpTherapySnapshot PumpService::buildTherapySnapshotLocked() const
     snap.reservoirLevelUnits = mSafetySupervisor.getReservoirLevelUnits();
     snap.primed = mSafetySupervisor.isPrimed();
     snap.calibrated = mSafetySupervisor.isCalibrated();
+    snap.plungerRetracted = mSafetySupervisor.isPlungerRetracted();
     snap.usbConnected = mSafetySupervisor.isUsbConnected();
     snap.magneticInterference = mSafetySupervisor.isMagneticInterference();
     const bool unresolvedReconcile =
@@ -795,6 +802,7 @@ bool PumpService::beginDeliveryLocked(DeliveryKind kind, float units, time_t now
         mLastBolusId = DeliveryLedger::bolusId(mLedger.getInFlightDelivery().deliveryId);
     }
     mSafetySupervisor.setActiveMode(mode);
+    mSafetySupervisor.setPlungerRetracted(false);
     mInFlightStartStopGeneration = conditions.stopGeneration;
     mActiveBolusId.store((kind == DeliveryKind::BOLUS) ? mLedger.getInFlightDelivery().deliveryId : 0U,
                          std::memory_order_release);
@@ -1417,46 +1425,62 @@ bool PumpService::isStopReminderDueLocked()
     return !mAlarmAudio.hasSoundingCriticalAlarm(); // That one is louder and more important
 }
 
-void PumpService::handleRetractRequest()
+void PumpService::handleRetractRequest(uint32_t stopGeneration)
 {
     LOG_DBG("Retract request received");
     SafetyDecision decision{};
     bool emitReconcileAlert = false;
+    bool canceledBeforeStart = false;
     {
         utils::lock_guard lock(mMutex);
         syncPendingSafetyStateLocked();
-        decision = mSafetySupervisor.evaluateRetract();
-        if (decision.allowed && mLedger.hasPendingReconciliation())
+        if (mStopGeneration.load(std::memory_order_acquire) != stopGeneration)
         {
-            if (mSafetySupervisor.isCalibrated())
+            canceledBeforeStart = true;
+        }
+        else
+        {
+            decision = mSafetySupervisor.evaluateRetract();
+            if (decision.allowed && mLedger.hasPendingReconciliation())
             {
-                decision = SafetyDecision{false, SafetyRejectReason::PUMP_BUSY, AnnunciationType::SYSTEM_ISSUE};
+                if (mSafetySupervisor.isCalibrated())
+                {
+                    decision = SafetyDecision{false, SafetyRejectReason::PUMP_BUSY, AnnunciationType::SYSTEM_ISSUE};
+                }
+                else
+                {
+                    mLedger.setClockTrusted(mSafetySupervisor.isTimeValid(mClock.now()));
+                    const ReconciliationResult rec = mLedger.reconcileConservativelyWithoutMeasurement(mClock.now());
+                    if (mLedger.hasPendingReconciliation())
+                    {
+                        decision =
+                            SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE};
+                    }
+                    else if (rec.hadInFlight && !rec.alreadyCommitted)
+                    {
+                        LOG_WRN("Conservatively reconciled interrupted delivery before uncalibrated retract: %.2f U / "
+                                "%.2f U",
+                                static_cast<double>(rec.reconciledUnits), static_cast<double>(rec.requestedUnits));
+                        mReconcileSystemIssueActive = true;
+                        emitReconcileAlert = true;
+                    }
+                }
             }
-            else
+            if (decision.allowed)
             {
-                mLedger.setClockTrusted(mSafetySupervisor.isTimeValid(mClock.now()));
-                const ReconciliationResult rec = mLedger.reconcileConservativelyWithoutMeasurement(mClock.now());
-                if (mLedger.hasPendingReconciliation())
-                {
-                    decision = SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE};
-                }
-                else if (rec.hadInFlight && !rec.alreadyCommitted)
-                {
-                    LOG_WRN(
-                        "Conservatively reconciled interrupted delivery before uncalibrated retract: %.2f U / %.2f U",
-                        static_cast<double>(rec.reconciledUnits), static_cast<double>(rec.requestedUnits));
-                    mReconcileSystemIssueActive = true;
-                    emitReconcileAlert = true;
-                }
+                mSafetySupervisor.setActiveMode(PumpActiveMode::RETRACTING);
+                mSafetySupervisor.setPrimed(false);
+                mSafetySupervisor.setPlungerRetracted(false);
+                syncPlungerStateToLedger();
+                (void)mLedger.appendLog(LedgerEventType::RETRACT, 0.0f, 0U, mClock.now());
             }
         }
-        if (decision.allowed)
-        {
-            mSafetySupervisor.setActiveMode(PumpActiveMode::RETRACTING);
-            mSafetySupervisor.setPrimed(false);
-            syncPlungerStateToLedger();
-            (void)mLedger.appendLog(LedgerEventType::RETRACT, 0.0f, 0U, mClock.now());
-        }
+    }
+
+    if (canceledBeforeStart)
+    {
+        LOG_INF("Dropping queued retract superseded by StopBolus");
+        return;
     }
 
     if (emitReconcileAlert)
@@ -1472,6 +1496,10 @@ void PumpService::handleRetractRequest()
 
     publishTherapySnapshot();
     mPumpDevice.onRetractRequest();
+    if (mStopGeneration.load(std::memory_order_acquire) != stopGeneration)
+    {
+        mPumpDevice.onStopBolusRequest();
+    }
 }
 
 void PumpService::handlePrimeRequest(uint32_t stopGeneration)
@@ -1498,6 +1526,7 @@ void PumpService::handlePrimeRequest(uint32_t stopGeneration)
             {
                 mPrimeStartReservoirUnits = mSafetySupervisor.getReservoirLevelUnits();
                 mSafetySupervisor.setActiveMode(PumpActiveMode::PRIMING);
+                mSafetySupervisor.setPlungerRetracted(false);
                 mDeliveryOrPrimeActive.store(true, std::memory_order_release);
             }
         }
@@ -1517,6 +1546,56 @@ void PumpService::handlePrimeRequest(uint32_t stopGeneration)
 
     mPumpDevice.onPrimeRequest();
     publishTherapySnapshot();
+    if (mStopGeneration.load(std::memory_order_acquire) != stopGeneration)
+    {
+        mPumpDevice.onStopBolusRequest();
+    }
+}
+
+void PumpService::handleCalibrateRequest(uint32_t stopGeneration)
+{
+    LOG_INF("Calibrate request received");
+    SafetyDecision decision{};
+    bool canceledBeforeStart = false;
+    {
+        utils::lock_guard lock(mMutex);
+        syncPendingSafetyStateLocked();
+        mSafetySupervisor.setUsbConnected(mUsbConnected.load(std::memory_order_acquire));
+        if (mStopGeneration.load(std::memory_order_acquire) != stopGeneration)
+        {
+            canceledBeforeStart = true;
+        }
+        else
+        {
+            decision = mSafetySupervisor.evaluateCalibrate();
+            if (decision.allowed && mLedger.hasPendingReconciliation())
+            {
+                decision = SafetyDecision{false, SafetyRejectReason::PUMP_BUSY, AnnunciationType::SYSTEM_ISSUE};
+            }
+            if (decision.allowed)
+            {
+                mSafetySupervisor.setActiveMode(PumpActiveMode::CALIBRATING);
+                mSafetySupervisor.setPrimed(false);
+                mSafetySupervisor.setPlungerRetracted(false);
+                syncPlungerStateToLedger();
+            }
+        }
+    }
+
+    if (canceledBeforeStart)
+    {
+        LOG_INF("Dropping queued calibration superseded by StopBolus");
+        return;
+    }
+
+    if (!decision.allowed)
+    {
+        emitRejection(decision, 0.0f);
+        return;
+    }
+
+    publishTherapySnapshot();
+    mPumpDevice.onCalibrateRequest();
     if (mStopGeneration.load(std::memory_order_acquire) != stopGeneration)
     {
         mPumpDevice.onStopBolusRequest();
@@ -2830,6 +2909,10 @@ void PumpService::pumpStatusUpdate(const PumpStatus &status)
         {
             mSafetySupervisor.setPrimed(*status.primed);
         }
+        if (status.retractCompleted.has_value())
+        {
+            mSafetySupervisor.setPlungerRetracted(*status.retractCompleted);
+        }
 
         if (attached && mAlarmAudio.isTracking(AnnunciationType::RESERVOIR_ISSUE))
         {
@@ -3038,6 +3121,25 @@ void PumpService::bolusProgressUpdate(const BolusProgressUpdate &update)
     dispatchClockSyncEvents(clockSync, true);
     mDispatcher.dispatch<BolusProgressUpdate>(enriched);
     if (update.completed || hitEmpty || lowChanged || storageError)
+    {
+        publishTherapySnapshot();
+    }
+}
+
+void PumpService::calibrationProgressUpdate(const CalibrationProgressUpdate &update)
+{
+    bool completedCalibration = false;
+    {
+        utils::lock_guard lock(mMutex);
+        if (update.completed && mSafetySupervisor.getActiveMode() == PumpActiveMode::CALIBRATING)
+        {
+            mSafetySupervisor.setActiveMode(PumpActiveMode::IDLE);
+            completedCalibration = true;
+        }
+    }
+
+    mDispatcher.dispatch<CalibrationProgressUpdate>(update);
+    if (completedCalibration)
     {
         publishTherapySnapshot();
     }

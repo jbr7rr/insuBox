@@ -55,6 +55,16 @@ public:
     virtual void bolusProgressUpdate(const BolusProgressUpdate &update) = 0;
 
     /**
+     * @brief Callback for Hall sensor calibration progress and completion updates.
+     *
+     * @param update Calibration progress percentage and final outcome when completed.
+     */
+    virtual void calibrationProgressUpdate(const CalibrationProgressUpdate &update)
+    {
+        (void)update;
+    }
+
+    /**
      * @brief Callback for hardware/actuation faults detected by the pump device.
      *
      * @param fault Fault annunciation type (e.g. `OCCLUSION_DETECTED`, `MECHANICAL_ISSUE`).
@@ -108,6 +118,11 @@ public:
      * @brief Handle a request to prime the pump.
      */
     virtual void onPrimeRequest() = 0;
+
+    /**
+     * @brief Handle an explicit request to run Hall position sensor calibration from the retracted position.
+     */
+    virtual void onCalibrateRequest() {}
 
     /**
      * @brief Play an audible tone on the Class C-owned pump buzzer (or virtual buzzer on `native_sim`).

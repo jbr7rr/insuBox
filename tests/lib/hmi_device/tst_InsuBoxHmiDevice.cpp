@@ -14,6 +14,7 @@ namespace
     {
     public:
         int stops{0};
+        int calibrates{0};
         int therapyStops{0};
         int therapyResumes{0};
         int refused{0};
@@ -33,6 +34,10 @@ namespace
         void bolusRequest(float, time_t) override {}
         void retractRequest() override {}
         void primeRequest() override {}
+        void calibrateRequest() override
+        {
+            ++calibrates;
+        }
         void tempBasalRequest(float, uint16_t, time_t) override {}
         void cancelTempBasalRequest() override {}
         void stopTherapyRequest() override
@@ -637,6 +642,94 @@ TEST_F(InsuBoxHmiDeviceTest, keylock_Should_RestoreBottomPlacement_When_ModalClo
     finishDelivery();
     press(INPUT_KEY_UP);
     press(INPUT_KEY_DOWN);
+    press(INPUT_KEY_ENTER);
+}
+
+TEST_F(InsuBoxHmiDeviceTest, CalibrateSensorMenuGatesOnRetractedAndShowsConfirmAndResults)
+{
+    // Arrange — plunger not retracted yet
+    mState.pump.plungerRetracted = false;
+    update();
+    const int calBefore = sCallback.calibrates;
+
+    // Open Menu -> Reservoir (2nd menu item after Bolus? Let's navigate to Menu -> Reservoir -> Calibrate Sensor)
+    press(INPUT_KEY_DOWN);
+    press(INPUT_KEY_ENTER); // Open Menu
+    // Menu items: Therapy, Reservoir, ...
+    press(INPUT_KEY_DOWN);
+    press(INPUT_KEY_ENTER); // Open Reservoir
+    // Reservoir items: Retract Plunger (focused), Prime Pump, Calibrate Sensor
+    press(INPUT_KEY_DOWN);
+    press(INPUT_KEY_DOWN);
+    press(INPUT_KEY_ENTER); // Select Calibrate Sensor while NOT retracted
+
+    // Assert — shows Not Retracted notice and does not request calibration
+    EXPECT_TRUE(shows("Not Retracted"));
+    EXPECT_TRUE(shows("Retract plunger first"));
+    EXPECT_EQ(sCallback.calibrates, calBefore);
+
+    // Dismiss notice
+    press(INPUT_KEY_ENTER);
+    EXPECT_FALSE(shows("Not Retracted"));
+
+    // Act — plunger is now retracted; select Calibrate Sensor again
+    mState.pump.plungerRetracted = true;
+    update();
+    press(INPUT_KEY_ENTER); // Still focused on Calibrate Sensor
+
+    // Assert — HoldConfirmScreen opens with reservoir-removed warning
+    EXPECT_TRUE(shows("Calibrate Sensor"));
+    EXPECT_TRUE(shows("Remove reservoir first!"));
+
+    // Act — hold Enter for >= 1500 ms to confirm calibration
+    (void)input_report_key(nullptr, INPUT_KEY_ENTER, 1, true, K_FOREVER);
+    k_msleep(1600);
+    (void)input_report_key(nullptr, INPUT_KEY_ENTER, 0, true, K_FOREVER);
+    k_msleep(100);
+
+    // Assert — calibrateRequest() was called and MainScreen is active
+    EXPECT_EQ(sCallback.calibrates, calBefore + 1);
+
+    // Act — enter CALIBRATING mode and verify Stop works
+    const int stopsBefore = sCallback.stops;
+    mState.pump.activeMode = PumpActiveMode::CALIBRATING;
+    mState.pump.calibrated = false;
+    mState.pump.deliveryReady = false;
+    mState.hasCalibrationProgress = true;
+    mState.calibrationProgress = CalibrationProgressUpdate{50U, false, CalibrationOutcome::NONE};
+    update();
+    EXPECT_TRUE(shows("Calibrating 50%"));
+    EXPECT_TRUE(shows("Stop"));
+    press(INPUT_KEY_ENTER); // Stop is primary button
+    EXPECT_EQ(sCallback.stops, stopsBefore + 1);
+
+    // Act — show PASSED, FAILED, and ABORTED result overlays
+    mState.pump.activeMode = PumpActiveMode::IDLE;
+    mState.hasCalibrationProgress = false;
+    mState.lastCalibrationOutcome = CalibrationOutcome::ABORTED;
+    ++mState.calibrationOutcomeSequence;
+    update();
+    EXPECT_TRUE(shows("Calibration Stopped"));
+    press(INPUT_KEY_ENTER);
+
+    mState.lastCalibrationOutcome = CalibrationOutcome::FAILED;
+    ++mState.calibrationOutcomeSequence;
+    update();
+    EXPECT_TRUE(shows("Calibration Failed"));
+    press(INPUT_KEY_ENTER);
+
+    mState.pump.calibrated = true;
+    mState.lastCalibrationOutcome = CalibrationOutcome::PASSED_RETRACT_NEEDED;
+    ++mState.calibrationOutcomeSequence;
+    update();
+    EXPECT_TRUE(shows("Calibrated"));
+    EXPECT_TRUE(shows("Retract before reservoir"));
+    press(INPUT_KEY_ENTER);
+
+    mState.lastCalibrationOutcome = CalibrationOutcome::PASSED;
+    ++mState.calibrationOutcomeSequence;
+    update();
+    EXPECT_TRUE(shows("Calibration OK"));
     press(INPUT_KEY_ENTER);
 }
 

@@ -75,6 +75,7 @@ private:
         ALARM,
         REJECTION,
         CANCELED_BOLUS,
+        CALIBRATION_RESULT,
         STOP_CONFIRM,
         PHONE_ZONE,
         PHONE_NOTICE
@@ -85,6 +86,7 @@ private:
         NONE = 0U,
         BOLUS,
         PRIME,
+        CALIBRATE,
         STORAGE_RESET,
         OCCLUSION_CLEAR,
         HARDWARE_CLEAR,
@@ -116,6 +118,7 @@ private:
     uint8_t mActiveAlarmPriority{0U};
     uint32_t mLastHandledRejectionSeq{0U};
     uint32_t mLastHandledCanceledBolusSeq{0U};
+    uint32_t mLastHandledCalibrationOutcomeSeq{0U};
     uint32_t mLastHandledPhoneZoneChange{0U};
     uint32_t mLastHandledPhoneProfileChange{0U};
     std::optional<PhoneTimeZone> mAskedPhoneZone{}; ///< The phone's zone in the open question.
@@ -157,6 +160,7 @@ private:
     void showBolusScreen();
     void showBolusConfirmScreen();
     void showPrimeConfirmScreen();
+    void showCalibrateConfirmScreen();
     void showStorageResetConfirmScreen();
     void showOcclusionClearConfirmScreen();
     void showHardwareClearConfirmScreen();
@@ -192,6 +196,7 @@ private:
     void prepareModalTakeover();
     void showAlarmOverlay(const AlarmMetadata &alarm, uint8_t unackCount);
     void showCanceledBolusOverlay(const CanceledBolusSummary &summary);
+    void showCalibrationResultOverlay(CalibrationOutcome outcome);
     void showRejectionOverlay(const SafetyRejectionEvent &rejection);
     void showStopConfirmOverlay();
     lv_obj_t *createMenuPage(const char *title, lv_event_cb_t backCb);
