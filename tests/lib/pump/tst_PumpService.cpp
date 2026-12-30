@@ -4874,3 +4874,39 @@ TEST_F(PumpServiceTest, ExplicitCalibrationRequiresRetractForwardsProgressAndSup
     EXPECT_EQ(lastCal.outcome, CalibrationOutcome::ABORTED);
     EXPECT_EQ(lastSnap.activeMode, PumpActiveMode::IDLE);
 }
+
+TEST_F(PumpServiceTest, StopSupersedesQueuedRetractAndFollowsUpStopDuringRetractingSnapshot)
+{
+    // Arrange — queued RetractRequest superseded by StopBolus must not start retract
+    EXPECT_CALL(mMockDevice, onStopBolusRequest()).Times(1);
+
+    // Act
+    mDispatcher.dispatch(RetractRequest{});
+    mDispatcher.dispatch(StopBolus{});
+    mService.flushCommands();
+
+    // Assert
+    EXPECT_EQ(mService.getSafetySupervisor().getActiveMode(), PumpActiveMode::IDLE);
+
+    // Arrange — StopBolus dispatched synchronously from RETRACTING snapshot must trigger a follow-up Stop after start
+    bool dispatchedStopInSnapshot = false;
+    mDispatcher.subscribe<PumpTherapySnapshot>([&](const PumpTherapySnapshot &snap) {
+        if (!dispatchedStopInSnapshot && snap.activeMode == PumpActiveMode::RETRACTING)
+        {
+            dispatchedStopInSnapshot = true;
+            mDispatcher.dispatch(StopBolus{});
+        }
+    });
+    {
+        ::testing::InSequence seq;
+        EXPECT_CALL(mMockDevice, onStopBolusRequest()).Times(1);
+        EXPECT_CALL(mMockDevice, onRetractRequest()).Times(1);
+        EXPECT_CALL(mMockDevice, onStopBolusRequest()).Times(1);
+    }
+
+    // Act
+    dispatchAndFlush(RetractRequest{});
+
+    // Assert
+    EXPECT_TRUE(dispatchedStopInSnapshot);
+}
