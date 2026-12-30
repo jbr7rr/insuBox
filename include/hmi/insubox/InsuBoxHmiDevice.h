@@ -65,6 +65,7 @@ protected:
     void onBtPairingStateChanged(const BtPairingStateChanged &pairing) override;
     void onStateUpdated(const HmiState &state) override;
     void setDisplayPower(bool on);
+    bool isDisplayOn() const;
     bool isKeylocked() const;
 
 private:

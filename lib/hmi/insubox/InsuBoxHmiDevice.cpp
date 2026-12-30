@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <cstdio>
 #include <hmi/insubox/InsuBoxHmiDevice.h>
 
@@ -1373,6 +1374,7 @@ void InsuBoxHmiDevice::refreshNotifications()
         return;
     }
     refreshPhoneNotices();
+    syncKeylockOverlay();
 }
 
 void InsuBoxHmiDevice::refreshPhoneNotices()
@@ -1687,6 +1689,11 @@ void InsuBoxHmiDevice::handleInputRead(lv_indev_t *indev, lv_indev_data_t *data)
     }
 }
 
+bool InsuBoxHmiDevice::isDisplayOn() const
+{
+    return mDisplayOn;
+}
+
 bool InsuBoxHmiDevice::isKeylocked() const
 {
     return mKeylock.isLocked();
@@ -1742,6 +1749,10 @@ void InsuBoxHmiDevice::setDisplayPower(bool on)
         setBacklight(false);
         display_blanking_on(mDisplayDevice);
         pm_device_action_run(mDisplayDevice, PM_DEVICE_ACTION_SUSPEND);
+        if (mWakeFilter.isAnyKeyHeld())
+        {
+            mWakeFilter.swallowUntilRelease();
+        }
         mKeylock.lock();
         if (!mOnMainScreen)
         {
@@ -1756,8 +1767,9 @@ void InsuBoxHmiDevice::setDisplayPower(bool on)
 
 void InsuBoxHmiDevice::displayUpdateTask()
 {
-    const uint32_t displayTimeoutMs = mKeylock.isLocked() ? hmi_ui::KeylockState::LOCKED_WAKE_TIMEOUT_MS
-                                                          : static_cast<uint32_t>(mState.displayTimeoutSec) * 1000U;
+    const uint32_t userTimeoutMs = static_cast<uint32_t>(mState.displayTimeoutSec) * 1000U;
+    const uint32_t displayTimeoutMs =
+        mKeylock.isLocked() ? std::min(hmi_ui::KeylockState::LOCKED_WAKE_TIMEOUT_MS, userTimeoutMs) : userTimeoutMs;
     if (lv_disp_get_inactive_time(nullptr) >= displayTimeoutMs && mDisplayOn)
     {
         setDisplayPower(false);
