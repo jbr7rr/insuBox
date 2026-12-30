@@ -11,6 +11,7 @@ set(SOURCES
     ../../../lib/pump/insubox/motor/Drv8426eDriver.cpp
     ../../../lib/pump/insubox/buzzer/Buzzer.cpp
     tst_PosSensorMath.cpp
+    tst_PosLutStore.cpp
     tst_Motor.cpp
     tst_Drv8426eDriver.cpp
     tst_Buzzer.cpp

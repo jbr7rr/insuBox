@@ -10,9 +10,75 @@ LOG_MODULE_REGISTER(PosSensor, LOG_LEVEL_DBG);
 
 namespace
 {
-    constexpr char SETTINGS_SUB_KEY[] = "ibs";
-    constexpr char SETTINGS_POS_LUT_KEY[] = "posLUT";
-    constexpr char SETTINGS_POS_LUT_FULL_KEY[] = "ibs/posLUT";
+    /// `ILutKeyValueStore` on Zephyr settings. Reads one exact key with `settings_load_subtree_direct()`.
+    class SettingsLutKeyValueStore : public ILutKeyValueStore
+    {
+    public:
+        int read(const char *key, uint8_t *buf, size_t bufLen) override
+        {
+            if (key == nullptr || buf == nullptr)
+            {
+                return -EINVAL;
+            }
+            ReadContext ctx{buf, bufLen, 0};
+            const int err = settings_load_subtree_direct(key, directLoader, &ctx);
+            return (err < 0) ? err : ctx.result;
+        }
+
+        int write(const char *key, const uint8_t *data, size_t len) override
+        {
+            if (key == nullptr || data == nullptr)
+            {
+                return -EINVAL;
+            }
+            return settings_save_one(key, data, len);
+        }
+
+        int erase(const char *key) override
+        {
+            if (key == nullptr)
+            {
+                return -EINVAL;
+            }
+            const int err = settings_delete(key);
+            return (err == -ENOENT) ? 0 : err;
+        }
+
+    private:
+        struct ReadContext
+        {
+            uint8_t *buf;
+            size_t bufLen;
+            int result; ///< Stored length, 0 if absent, or negative errno.
+        };
+
+        static int directLoader(const char *name, size_t len, settings_read_cb read_cb, void *cb_arg, void *param)
+        {
+            auto *ctx = static_cast<ReadContext *>(param);
+            const char *next = nullptr;
+            if (ctx == nullptr || read_cb == nullptr || settings_name_next(name, &next) != 0 || next != nullptr)
+            {
+                return 0; // Not the exact key
+            }
+            if (len == 0U)
+            {
+                ctx->result = 0; // Deleted
+                return 0;
+            }
+            const size_t toRead = (len < ctx->bufLen) ? len : ctx->bufLen;
+            const ssize_t got = read_cb(cb_arg, ctx->buf, toRead);
+            if (got < 0 || static_cast<size_t>(got) != toRead)
+            {
+                ctx->result = (got < 0) ? static_cast<int>(got) : -EIO;
+                return 0;
+            }
+            ctx->result = static_cast<int>(len);
+            return 0;
+        }
+    };
+
+    SettingsLutKeyValueStore sSettingsLutKeyValueStore;
+    std::array<uint8_t, PosSensor::PACKED_LUT_BYTES> sPackedLutBuf = {}; ///< Shared: only one user at a time.
 
 #ifdef CONFIG_IB_DEBUG_RELAX_CALIBRATION_JITTER
     constexpr float CAL_JITTER_LIMIT_PCT = PosSensorMath::BENCH_CALIBRATION_P95_JITTER_PCT;
@@ -21,7 +87,7 @@ namespace
 #endif
 } // namespace
 
-PosSensor::PosSensor()
+PosSensor::PosSensor() : mLutStore(sSettingsLutKeyValueStore)
 {
 #ifdef CONFIG_IB_DEBUG_RELAX_CALIBRATION_JITTER
     LOG_WRN("DEBUG BUILD: calibration jitter limit relaxed to %.0f%% (BENCH ONLY)",
@@ -43,53 +109,38 @@ PosSensor::PosSensor()
 bool PosSensor::loadSavedLUT()
 {
     mLUTReady = false;
-    const int err = settings_load_subtree_direct(
-        SETTINGS_SUB_KEY,
-        [](const char *key, size_t len, settings_read_cb read_cb, void *cb_arg, void *param) {
-            return static_cast<PosSensor *>(param)->loadCb(key, len, read_cb, cb_arg, param);
-        },
-        this);
-    if (err < 0)
+    if (!mLutStore.loadAtBoot(sPackedLutBuf.data(), sPackedLutBuf.size()))
     {
-        LOG_ERR("Failed to load saved position LUT: %d", err);
-        mLUTReady = false;
+        return false;
     }
+    mLUTReady = applyPackedLUT(sPackedLutBuf.data(), sPackedLutBuf.size());
     return mLUTReady;
 }
 
-bool PosSensor::restoreSavedLUT()
+bool PosSensor::beginCalibration()
 {
-    const bool restored = loadSavedLUT();
-    if (!restored)
+    return mLutStore.beginSweep();
+}
+
+LutRestoreResult PosSensor::restoreSavedLUT()
+{
+    mLUTReady = false;
+    const LutRestoreResult result = mLutStore.restoreAfterStop(sPackedLutBuf.data(), sPackedLutBuf.size());
+    if (result != LutRestoreResult::RESTORED)
     {
-        LOG_WRN("No valid saved position LUT to restore; recalibration required");
+        LOG_WRN("No trusted saved position LUT to restore (%u); recalibration required", static_cast<unsigned>(result));
+        return result;
     }
-    return restored;
+    mLUTReady = applyPackedLUT(sPackedLutBuf.data(), sPackedLutBuf.size());
+    return mLUTReady ? LutRestoreResult::RESTORED : LutRestoreResult::NO_TRUSTED_LUT;
 }
 
 bool PosSensor::clearLUT()
 {
     mLUTReady = false;
-    const int err = settings_delete(SETTINGS_POS_LUT_FULL_KEY);
-    if (err < 0 && err != -ENOENT)
-    {
-        LOG_ERR("Failed to delete saved position LUT: %d", err);
-        // Fallback for the next boot: loadCb() ignores a record of the wrong size, so a 1-byte record
-        // keeps the rejected table from loading again. The deletion still counts as a storage fault.
-        const uint8_t invalidRecord = 0U;
-        const int saveErr = settings_save_one(SETTINGS_POS_LUT_FULL_KEY, &invalidRecord, sizeof(invalidRecord));
-        if (saveErr < 0)
-        {
-            LOG_ERR("Failed to overwrite saved position LUT: %d", saveErr);
-        }
-        else
-        {
-            LOG_WRN("Saved position LUT overwritten with an invalid record");
-        }
-        return false;
-    }
+    const bool deleted = mLutStore.rejectSaved();
     LOG_WRN("Position sensor calibration cleared; recalibration required");
-    return true;
+    return deleted;
 }
 
 PosSensor::~PosSensor() {}
@@ -226,18 +277,16 @@ bool PosSensor::postProcessLUT()
         return false;
     }
 
-    static std::array<uint8_t, PACKED_LUT_BYTES> packedBuf = {};
     if (!PosSensorMath::packLUT(mSensorLUT.data(), mSensorLUT.size(), static_cast<uint8_t>(SENSOR_COUNT),
-                                packedBuf.data(), packedBuf.size()))
+                                sPackedLutBuf.data(), sPackedLutBuf.size()))
     {
         LOG_ERR("Failed to pack position LUT for NVS persistence");
         return false;
     }
 
-    const int saveErr = settings_save_one(SETTINGS_POS_LUT_FULL_KEY, packedBuf.data(), packedBuf.size());
-    if (saveErr < 0)
+    if (!mLutStore.commitPassed(sPackedLutBuf.data(), sPackedLutBuf.size()))
     {
-        LOG_ERR("Failed to save position LUT to settings: %d", saveErr);
+        LOG_ERR("Failed to save position LUT");
         return false;
     }
 
@@ -291,60 +340,36 @@ std::optional<PosSensorReading> PosSensor::readRawValues() const
     return reading;
 }
 
-int PosSensor::loadCb(const char *key, size_t len, settings_read_cb read_cb, void *cb_arg, void *param)
+bool PosSensor::applyPackedLUT(const uint8_t *packed, size_t len)
 {
-    (void)param;
-
-    if (key == nullptr || read_cb == nullptr)
+    if (packed == nullptr || len != PACKED_LUT_BYTES)
     {
-        LOG_ERR("Invalid settings load callback arguments");
-        return -EINVAL;
+        LOG_WRN("Ignoring position LUT with size %zu (expected %zu); recalibration required", len, PACKED_LUT_BYTES);
+        return false;
     }
 
-    if (strcmp(key, SETTINGS_POS_LUT_KEY) == 0)
+    if (!PosSensorMath::unpackLUT(packed, len, static_cast<uint8_t>(SENSOR_COUNT), mSensorLUT.data(),
+                                  mSensorLUT.size()))
     {
-        if (len != PACKED_LUT_BYTES)
-        {
-            LOG_WRN("Ignoring position LUT with size mismatch: %zu bytes (expected %zu); recalibration required", len,
-                    PACKED_LUT_BYTES);
-            return 0;
-        }
-
-        static std::array<uint8_t, PACKED_LUT_BYTES> packedBuf = {};
-        LOG_DBG("Loading position LUT from settings");
-        const ssize_t readLen = read_cb(cb_arg, packedBuf.data(), packedBuf.size());
-        if (readLen <= 0 || readLen != static_cast<ssize_t>(packedBuf.size()))
-        {
-            LOG_ERR("Failed to read position LUT from settings: %d", static_cast<int>(readLen));
-            return -EIO;
-        }
-
-        if (!PosSensorMath::unpackLUT(packedBuf.data(), packedBuf.size(), static_cast<uint8_t>(SENSOR_COUNT),
-                                      mSensorLUT.data(), mSensorLUT.size()))
-        {
-            LOG_WRN("Ignoring invalid or sensor-count-mismatched position LUT; recalibration required");
-            return 0;
-        }
-
-        if (!areAllSensorsReady())
-        {
-            LOG_WRN("Not all %zu TMAG5273 sensors are ready; blocking calibration ready state", SENSOR_COUNT);
-            return 0;
-        }
-
-        const PosSensorMath::CalibrationSelfTestResult selfTest = PosSensorMath::validateCalibrationLUT(
-            mSensorLUT.data(), mSensorLUT.size(), static_cast<uint8_t>(SENSOR_COUNT), CAL_JITTER_LIMIT_PCT);
-        if (!selfTest.passed)
-        {
-            LOG_WRN("Loaded position LUT failed self-test (reason=%u); recalibration required",
-                    static_cast<unsigned>(selfTest.reason));
-            return 0;
-        }
-
-        mLUTReady = true;
-        LOG_INF("Position sensor LUT loaded successfully (%zu sensors, %zu bytes)", SENSOR_COUNT, PACKED_LUT_BYTES);
-        return 0;
+        LOG_WRN("Ignoring invalid or sensor-count-mismatched position LUT; recalibration required");
+        return false;
     }
 
-    return 0;
+    if (!areAllSensorsReady())
+    {
+        LOG_WRN("Not all %zu TMAG5273 sensors are ready; blocking calibration ready state", SENSOR_COUNT);
+        return false;
+    }
+
+    const PosSensorMath::CalibrationSelfTestResult selfTest = PosSensorMath::validateCalibrationLUT(
+        mSensorLUT.data(), mSensorLUT.size(), static_cast<uint8_t>(SENSOR_COUNT), CAL_JITTER_LIMIT_PCT);
+    if (!selfTest.passed)
+    {
+        LOG_WRN("Loaded position LUT failed self-test (reason=%u); recalibration required",
+                static_cast<unsigned>(selfTest.reason));
+        return false;
+    }
+
+    LOG_INF("Position sensor LUT loaded successfully (%zu sensors, %zu bytes)", SENSOR_COUNT, PACKED_LUT_BYTES);
+    return true;
 }

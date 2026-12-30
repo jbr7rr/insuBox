@@ -3,7 +3,16 @@
 
 #include <pump/insubox/posSensor/PosSensorMath.h>
 
+#include <cstdint>
 #include <optional>
+
+/// Outcome of loading the saved calibration LUT again after a stopped calibration sweep.
+enum class LutRestoreResult : uint8_t
+{
+    RESTORED = 0U,  ///< A trusted saved LUT is loaded again.
+    NO_TRUSTED_LUT, ///< There is no saved LUT, or it is blocked by an unresolved sweep. The sensor is uncalibrated.
+    STORAGE_ERROR   ///< Storage failed. The sensor is uncalibrated, and the saved LUT stays blocked at boot.
+};
 
 /**
  * @brief Hardware abstraction interface for the Hall-effect plunger position sensor array.
@@ -64,14 +73,26 @@ public:
     virtual bool storePositionToLUT(int position, const PosSensorReading &reading) = 0;
 
     /**
-     * @brief Load the saved calibration LUT again, for example after an aborted calibration sweep.
+     * @brief Save a durable sweep marker before a calibration sweep moves the plunger.
      *
-     * @return True if a saved LUT was loaded and passed the self-test, false otherwise (then uncalibrated).
+     * While the marker is saved, a boot does not load the saved LUT. Only a passing sweep or a deliberate stop
+     * (`restoreSavedLUT()`) removes it. So a failed sweep cannot leave a rejected LUT that loads after a reboot,
+     * even if storage fails later.
+     *
+     * @return True if the marker is saved. False on a storage error: the sweep must not start.
      */
-    virtual bool restoreSavedLUT() = 0;
+    virtual bool beginCalibration() = 0;
 
     /**
-     * @brief Mark the sensor uncalibrated and delete the saved LUT, so a reboot cannot load it again.
+     * @brief Load the saved calibration LUT again after a deliberately stopped calibration sweep.
+     *
+     * @return `LutRestoreResult::RESTORED` if a trusted LUT is loaded and passed the self-test. Otherwise the
+     *         sensor stays uncalibrated.
+     */
+    virtual LutRestoreResult restoreSavedLUT() = 0;
+
+    /**
+     * @brief Mark the sensor uncalibrated and reject the saved LUT, so neither a stop nor a reboot loads it again.
      *
      * @return True if the saved LUT is deleted (or was not there), false on a storage error.
      */

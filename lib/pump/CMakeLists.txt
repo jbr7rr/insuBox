@@ -11,7 +11,7 @@ zephyr_library_sources(
     TimeZoneManager.cpp
     AlarmAudioManager.cpp
 )
-zephyr_library_sources(insubox/posSensor/PosSensorMath.cpp)
+zephyr_library_sources(insubox/posSensor/PosSensorMath.cpp insubox/posSensor/PosLutStore.cpp)
 zephyr_library_sources_ifdef(CONFIG_IB_PUMP_INSUBOX_DEVICE insubox/InsuBoxDevice.cpp)
 zephyr_library_sources_ifdef(CONFIG_IB_PUMP_INSUBOX_MOTOR insubox/motor/Motor.cpp)
 zephyr_library_sources_ifdef(CONFIG_IB_PUMP_INSUBOX_MOTOR_DRV8428

@@ -324,6 +324,17 @@ void InsuBoxDevice::onCalibrateRequest()
         return;
     }
 
+    if (!mPosSensor.beginCalibration())
+    {
+        // Without the durable sweep marker, a failed sweep could leave a rejected LUT that loads after a reboot.
+        LOG_ERR("Calibration refused: cannot save the sweep marker");
+        mRetracted.store(true, std::memory_order_release); // Nothing moved
+        mState.store(State::IDLE, std::memory_order_release);
+        sendPumpStatusUpdate(OperationalState::STANDBY, false, false);
+        mPumpDeviceCallback.calibrationFinished(CalibrationResult::STORAGE_FAULT);
+        return;
+    }
+
     mRetractOrCalStopBase.store(stopBase, std::memory_order_release);
     resetCalState();
     LOG_INF("Calibration sweep started (saved LUT %s)", mPosSensor.isCalibrated() ? "kept until pass" : "none");
@@ -1099,8 +1110,14 @@ CalibrationResult InsuBoxDevice::invalidateLutAfter(CalibrationResult result)
     if (result == CalibrationResult::ABORTED && !mSavedLutBlocked.load(std::memory_order_acquire))
     {
         // A user stop is no evidence of a bad sensor: use the saved LUT again (if there is one).
-        const bool restored = mPosSensor.restoreSavedLUT();
-        LOG_WRN("Calibration stopped by user; saved LUT %s", restored ? "restored" : "not available");
+        const LutRestoreResult restored = mPosSensor.restoreSavedLUT();
+        if (restored == LutRestoreResult::STORAGE_ERROR)
+        {
+            LOG_ERR("Calibration stopped by user; saved LUT not restored because of a storage error");
+            return CalibrationResult::STORAGE_FAULT;
+        }
+        LOG_WRN("Calibration stopped by user; saved LUT %s",
+                (restored == LutRestoreResult::RESTORED) ? "restored" : "not available");
         return result;
     }
 

@@ -2,6 +2,7 @@
 #define POS_SENSOR_H
 
 #include <pump/insubox/posSensor/IPosSensor.h>
+#include <pump/insubox/posSensor/PosLutStore.h>
 #include <zephyr/device.h>
 #include <zephyr/devicetree.h>
 #include <zephyr/settings/settings.h>
@@ -89,16 +90,23 @@ public:
     bool storePositionToLUT(int position, const PosSensorReading &reading) override;
 
     /**
-     * @brief Load the saved LUT from settings again and run its self-test.
+     * @brief Save the durable sweep marker (`PosLutStore::beginSweep()`) before a calibration sweep.
      *
-     * @return True if a valid saved LUT is active again, false otherwise (then uncalibrated).
+     * @return True if the marker is saved, false on a settings error.
      */
-    bool restoreSavedLUT() override;
+    bool beginCalibration() override;
 
     /**
-     * @brief Mark the sensor uncalibrated and delete the saved LUT from settings.
+     * @brief Remove the sweep marker after a stopped sweep, then load the saved LUT again and run its self-test.
      *
-     * @return True if the saved LUT is gone (or was never saved), false on a settings error.
+     * @return `LutRestoreResult::RESTORED` if a trusted saved LUT is active again. Otherwise uncalibrated.
+     */
+    LutRestoreResult restoreSavedLUT() override;
+
+    /**
+     * @brief Mark the sensor uncalibrated and reject the saved LUT (`PosLutStore::rejectSaved()`).
+     *
+     * @return True if the saved LUT is deleted (or was never saved), false on a settings error.
      */
     bool clearLUT() override;
 
@@ -109,10 +117,11 @@ private:
 
     std::array<PosSensorReading, LUT_ENTRIES> mSensorLUT = {};
     bool mLUTReady = false;
+    PosLutStore mLutStore;
 
     bool postProcessLUT();
     bool loadSavedLUT();
-    int loadCb(const char *key, size_t len, settings_read_cb read_cb, void *cb_arg, void *param);
+    bool applyPackedLUT(const uint8_t *packed, size_t len);
 };
 
 #endif // POS_SENSOR_H

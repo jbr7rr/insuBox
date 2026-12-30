@@ -120,6 +120,7 @@ namespace
             mDriver.reset();
             mTimer.reset();
             ON_CALL(mPosSensor, isCalibrated()).WillByDefault(Return(true));
+            ON_CALL(mPosSensor, beginCalibration()).WillByDefault(Return(true));
             ON_CALL(mPosSensor, estimatePosition()).WillByDefault([this]() {
                 return mPosSensor.IPosSensor::estimatePosition();
             });
@@ -1050,7 +1051,7 @@ TEST_F(InsuBoxDevicePrimeTest, StopMidStepDuringCalibrationRestoresSavedLutAndDo
     EXPECT_CALL(mPosSensor, readRawValues()).WillRepeatedly(Return(r2(20000, 20000, 18500, 21000)));
     retractToBottom(device);
     EXPECT_CALL(mPosSensor, storePositionToLUT(0, _)).WillOnce(Return(true));
-    EXPECT_CALL(mPosSensor, restoreSavedLUT()).WillOnce(Return(true));
+    EXPECT_CALL(mPosSensor, restoreSavedLUT()).WillOnce(Return(LutRestoreResult::RESTORED));
     EXPECT_CALL(mPosSensor, clearLUT()).Times(0);
     EXPECT_CALL(mCallback, calibrationFinished(CalibrationResult::ABORTED)).Times(1);
     PumpStatus lastStatus{};
@@ -1082,7 +1083,7 @@ TEST_F(InsuBoxDevicePrimeTest, StopBetweenCalibrationStepsAbortsBeforeTheNextSte
     EXPECT_CALL(mPosSensor, readRawValues()).WillRepeatedly(Return(r2(20000, 20000, 18500, 21000)));
     retractToBottom(device);
     EXPECT_CALL(mPosSensor, storePositionToLUT(0, _)).WillOnce(Return(true));
-    EXPECT_CALL(mPosSensor, restoreSavedLUT()).WillOnce(Return(true));
+    EXPECT_CALL(mPosSensor, restoreSavedLUT()).WillOnce(Return(LutRestoreResult::RESTORED));
     EXPECT_CALL(mCallback, calibrationFinished(CalibrationResult::ABORTED)).Times(1);
 
     // Act — step 0 -> 1 completes, Stop arrives in the 100 ms gap before sample 1
@@ -1324,6 +1325,54 @@ TEST_F(InsuBoxDevicePrimeTest, FailedLutDeletionReportsStorageFaultAndALaterStop
     // Act 2 — start again and stop before the first sample
     device.startCalibration();
     ASSERT_STREQ(device.getStateName(), "CAL_SENSOR");
+    device.stop();
+
+    // Assert
+    ASSERT_TRUE(waitForIdle(device, 1000));
+}
+
+TEST_F(InsuBoxDevicePrimeTest, CalibrationIsRefusedWithStorageFaultWhenTheSweepMarkerCannotBeSaved)
+{
+    // Arrange
+    TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+    EXPECT_CALL(mPosSensor, getPosition()).WillRepeatedly(Return(0.5f));
+    EXPECT_CALL(mPosSensor, readRawValues()).WillRepeatedly(Return(r2(20000, 20000, 18500, 21000)));
+    retractToBottom(device);
+    const uint32_t startsBefore = mTimer.state.startCount;
+    EXPECT_CALL(mPosSensor, beginCalibration()).WillOnce(Return(false));
+    EXPECT_CALL(mPosSensor, storePositionToLUT(_, _)).Times(0);
+    EXPECT_CALL(mPosSensor, clearLUT()).Times(0);
+    EXPECT_CALL(mPosSensor, restoreSavedLUT()).Times(0);
+    PumpStatus statusAtResult{};
+    PumpStatus lastStatus{};
+    EXPECT_CALL(mCallback, pumpStatusUpdate(_)).WillRepeatedly([&](const PumpStatus &st) { lastStatus = st; });
+    EXPECT_CALL(mCallback, calibrationFinished(CalibrationResult::STORAGE_FAULT)).WillOnce([&](CalibrationResult) {
+        statusAtResult = lastStatus;
+    });
+
+    // Act
+    device.startCalibration();
+
+    // Assert — nothing moved, so the plunger is still known to be retracted
+    ASSERT_TRUE(waitForIdle(device, 500));
+    k_sleep(K_MSEC(300));
+    EXPECT_EQ(mTimer.state.startCount, startsBefore);
+    EXPECT_EQ(statusAtResult.retracted, std::optional<bool>(true));
+}
+
+TEST_F(InsuBoxDevicePrimeTest, StopThatCannotRestoreBecauseOfStorageReportsStorageFault)
+{
+    // Arrange
+    TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+    EXPECT_CALL(mPosSensor, getPosition()).WillRepeatedly(Return(0.5f));
+    EXPECT_CALL(mPosSensor, readRawValues()).WillRepeatedly(Return(r2(20000, 20000, 18500, 21000)));
+    retractToBottom(device);
+    EXPECT_CALL(mPosSensor, restoreSavedLUT()).WillOnce(Return(LutRestoreResult::STORAGE_ERROR));
+    EXPECT_CALL(mPosSensor, clearLUT()).Times(0);
+    EXPECT_CALL(mCallback, calibrationFinished(CalibrationResult::STORAGE_FAULT)).Times(1);
+
+    // Act — stop before the first sample
+    device.startCalibration();
     device.stop();
 
     // Assert
