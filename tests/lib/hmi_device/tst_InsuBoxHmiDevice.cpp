@@ -19,6 +19,7 @@ namespace
         int refused{0};
         int clockJumpAcks{0};
         int alarmAcks{0};
+        int calibrations{0};
 
         void stopBolusRequest() override
         {
@@ -33,6 +34,10 @@ namespace
         void bolusRequest(float, time_t) override {}
         void retractRequest() override {}
         void primeRequest() override {}
+        void calibrateRequest() override
+        {
+            ++calibrations;
+        }
         void tempBasalRequest(float, uint16_t, time_t) override {}
         void cancelTempBasalRequest() override {}
         void stopTherapyRequest() override
@@ -72,7 +77,24 @@ namespace
         using InsuBoxHmiDevice::init;
         using InsuBoxHmiDevice::InsuBoxHmiDevice;
         using InsuBoxHmiDevice::onStateUpdated;
+        using InsuBoxHmiDevice::showMainScreen;
     };
+
+    bool hasLabel(lv_obj_t *obj, const char *text)
+    {
+        if (lv_obj_check_type(obj, &lv_label_class) && std::strstr(lv_label_get_text(obj), text) != nullptr)
+        {
+            return true;
+        }
+        for (uint32_t i = 0U; i < lv_obj_get_child_count(obj); ++i)
+        {
+            if (hasLabel(lv_obj_get_child(obj, static_cast<int32_t>(i)), text))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
 
     bool isShown(lv_obj_t *obj, const char *text)
     {
@@ -148,6 +170,19 @@ namespace
             (void)input_report_key(nullptr, key, 1, true, K_FOREVER);
             k_msleep(100);
             (void)input_report_key(nullptr, key, 0, true, K_FOREVER);
+            k_msleep(100);
+        }
+
+        static bool exists(const char *text)
+        {
+            bool found = false;
+            onQueue([&found, text]() { found = hasLabel(lv_screen_active(), text); });
+            return found;
+        }
+
+        static void goHome()
+        {
+            onQueue([]() { sDevice->showMainScreen(); });
             k_msleep(100);
         }
 
@@ -501,4 +536,77 @@ TEST(BootSplashTest, writeSplashImage_Should_ExpandIndexedLogoIntoRgb565RowsAndP
 
     // Assert
     EXPECT_EQ(errRc, -EIO);
+}
+
+TEST_F(InsuBoxHmiDeviceTest, reservoirMenu_Should_OfferCalibrate_Only_When_ThePlungerIsRetracted)
+{
+    // Arrange
+    const auto hold = []() {
+        (void)input_report_key(nullptr, INPUT_KEY_ENTER, 1, true, K_FOREVER);
+        k_msleep(4000);
+        (void)input_report_key(nullptr, INPUT_KEY_ENTER, 0, true, K_FOREVER);
+        k_msleep(200);
+    };
+    const auto openReservoirMenu = [this]() {
+        goHome();
+        press(INPUT_KEY_ENTER); // Menu (focused while not ready)
+        ASSERT_TRUE(shows("Therapy"));
+        press(INPUT_KEY_DOWN);
+        press(INPUT_KEY_ENTER);
+        ASSERT_TRUE(shows("Retract Plunger"));
+    };
+    sCallback.calibrations = 0;
+    mState.pump.deliveryReady = false;
+    mState.pump.plungerRetracted = false;
+    update();
+
+    // Act and assert: not retracted -> no Calibrate row
+    openReservoirMenu();
+    EXPECT_FALSE(exists("Calibrate Sensor"));
+
+    // Act and assert: retracted -> row, warning confirm, and a short press is not enough
+    mState.pump.plungerRetracted = true;
+    update();
+    openReservoirMenu();
+    press(INPUT_KEY_DOWN);
+    press(INPUT_KEY_DOWN);
+    ASSERT_TRUE(shows("Calibrate Sensor"));
+    press(INPUT_KEY_ENTER);
+    ASSERT_TRUE(shows("Remove reservoir"));
+    press(INPUT_KEY_ENTER);
+    EXPECT_EQ(sCallback.calibrations, 0);
+    hold();
+
+    // Assert
+    EXPECT_EQ(sCallback.calibrations, 1);
+}
+
+TEST_F(InsuBoxHmiDeviceTest, calibration_Should_ShowProgressAndThenTheResult)
+{
+    // Arrange
+    goHome();
+    mState.pump.activeMode = PumpActiveMode::CALIBRATING;
+    mState.pump.calibrationProgressPct = 40U;
+
+    // Act and assert: progress badge, and Stop stops at once
+    update();
+    EXPECT_TRUE(shows("Calibrating 40%"));
+    press(INPUT_KEY_ENTER);
+    EXPECT_EQ(sCallback.stops, 1);
+
+    // Act and assert: the result notice
+    mState.pump.activeMode = PumpActiveMode::IDLE;
+    mState.pump.calibrationProgressPct = 0U;
+    mState.lastCalibrationResult = CalibrationResult::SELF_TEST_FAILED;
+    ++mState.calibrationResultSequence;
+    update();
+    EXPECT_TRUE(shows("Self-Test Failed"));
+    press(INPUT_KEY_ENTER);
+    EXPECT_FALSE(shows("Self-Test Failed"));
+
+    mState.lastCalibrationResult = CalibrationResult::PASSED;
+    ++mState.calibrationResultSequence;
+    update();
+    EXPECT_TRUE(shows("Calibration OK"));
+    press(INPUT_KEY_ENTER);
 }

@@ -34,6 +34,14 @@ namespace
         {
             hardwareFaultDetected(fault);
         }
+        void emitCalibrationProgress(uint8_t percent)
+        {
+            calibrationProgress(percent);
+        }
+        void emitCalibrationFinished(CalibrationResult result)
+        {
+            calibrationFinished(result);
+        }
     };
 
     void allowAudioCalls(MockPumpDevice &device)
@@ -4808,4 +4816,110 @@ TEST_F(PumpServiceTest, ClearMagneticFaultRetainsDurableFaultWhenReconciliationP
         EXPECT_FALSE(persistedCheck.hasPendingReconciliation());
         EXPECT_FLOAT_EQ(persistedCheck.getDeliveredTotals().bolusUnits, 1.0f);
     }
+}
+
+TEST_F(PumpServiceTest, CalibrateIsRejectedUntilTheDeviceReportsARetractedPlunger)
+{
+    // Arrange
+    PumpStatus idle{};
+    idle.operationalState = OperationalState::STANDBY;
+    idle.calibrated = false;
+    idle.retracted = false;
+    mService.emitStatus(idle);
+    EXPECT_CALL(mMockDevice, onCalibrateRequest()).Times(0);
+
+    // Act
+    dispatchAndFlush(CalibrateRequest{});
+
+    // Assert
+    ASSERT_EQ(mRejections.size(), 1U);
+    EXPECT_EQ(mRejections[0].reason, SafetyRejectReason::NOT_RETRACTED);
+}
+
+TEST_F(PumpServiceTest, CalibrationRunsFromRetractedPlungerAndPublishesProgressAndResult)
+{
+    // Arrange
+    PumpTherapySnapshot lastSnapshot{};
+    std::vector<CalibrationResult> results;
+    mDispatcher.subscribe<PumpTherapySnapshot>([&](const PumpTherapySnapshot &snap) { lastSnapshot = snap; });
+    mDispatcher.subscribe<CalibrationFinished>([&](const CalibrationFinished &ev) { results.push_back(ev.result); });
+    PumpStatus retracted{};
+    retracted.operationalState = OperationalState::STANDBY;
+    retracted.retractCompleted = true;
+    retracted.retracted = true;
+    retracted.calibrated = false;
+    mService.emitStatus(retracted);
+    EXPECT_TRUE(lastSnapshot.plungerRetracted);
+    EXPECT_CALL(mMockDevice, onCalibrateRequest()).Times(1);
+
+    // Act — start, report progress, then the device ends with status + result
+    dispatchAndFlush(CalibrateRequest{});
+    const PumpActiveMode modeWhileRunning = lastSnapshot.activeMode;
+    const bool retractedWhileRunning = lastSnapshot.plungerRetracted;
+    mService.emitCalibrationProgress(40U);
+    const uint8_t progress = lastSnapshot.calibrationProgressPct;
+
+    PumpStatus done{};
+    done.operationalState = OperationalState::STANDBY;
+    done.retractCompleted = true;
+    done.retracted = true;
+    done.calibrated = true;
+    mService.emitStatus(done);
+    mService.emitCalibrationFinished(CalibrationResult::PASSED);
+
+    // Assert
+    EXPECT_TRUE(mRejections.empty());
+    EXPECT_EQ(modeWhileRunning, PumpActiveMode::CALIBRATING);
+    EXPECT_FALSE(retractedWhileRunning);
+    EXPECT_EQ(progress, 40U);
+    ASSERT_EQ(results.size(), 1U);
+    EXPECT_EQ(results[0], CalibrationResult::PASSED);
+    EXPECT_EQ(lastSnapshot.activeMode, PumpActiveMode::IDLE);
+    EXPECT_TRUE(lastSnapshot.calibrated);
+    EXPECT_TRUE(lastSnapshot.plungerRetracted);
+    EXPECT_EQ(lastSnapshot.calibrationProgressPct, 0U);
+}
+
+TEST_F(PumpServiceTest, DeviceRefusalOfCalibrationReturnsServiceToIdle)
+{
+    // Arrange
+    PumpTherapySnapshot lastSnapshot{};
+    std::vector<CalibrationResult> results;
+    mDispatcher.subscribe<PumpTherapySnapshot>([&](const PumpTherapySnapshot &snap) { lastSnapshot = snap; });
+    mDispatcher.subscribe<CalibrationFinished>([&](const CalibrationFinished &ev) { results.push_back(ev.result); });
+    PumpStatus retracted{};
+    retracted.operationalState = OperationalState::STANDBY;
+    retracted.retracted = true;
+    mService.emitStatus(retracted);
+    EXPECT_CALL(mMockDevice, onCalibrateRequest()).WillOnce([this]() {
+        mService.emitCalibrationFinished(CalibrationResult::NOT_READY); // busy device: no status update
+    });
+
+    // Act
+    dispatchAndFlush(CalibrateRequest{});
+
+    // Assert
+    ASSERT_EQ(results.size(), 1U);
+    EXPECT_EQ(results[0], CalibrationResult::NOT_READY);
+    EXPECT_EQ(lastSnapshot.activeMode, PumpActiveMode::IDLE);
+}
+
+TEST_F(PumpServiceTest, CalibrateIsRejectedWhileAnInterruptedDeliveryIsUnreconciled)
+{
+    // Arrange — retracted plunger reported, but an in-flight delivery is still pending reconciliation
+    ASSERT_EQ(mService.getDeliveryLedger().beginDelivery(DeliveryKind::BOLUS, 2.0f, 150.0f, mClock.now()), 0);
+    PumpStatus retracted{};
+    retracted.operationalState = OperationalState::STANDBY;
+    retracted.retracted = true;
+    retracted.calibrated = false;
+    mService.emitStatus(retracted);
+    ASSERT_TRUE(mService.getDeliveryLedger().hasPendingReconciliation());
+    EXPECT_CALL(mMockDevice, onCalibrateRequest()).Times(0);
+
+    // Act
+    dispatchAndFlush(CalibrateRequest{});
+
+    // Assert
+    ASSERT_EQ(mRejections.size(), 1U);
+    EXPECT_EQ(mRejections[0].reason, SafetyRejectReason::PUMP_BUSY);
 }

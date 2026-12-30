@@ -88,6 +88,9 @@ struct HmiState
     SafetyRejectionEvent lastRejection{};
     uint32_t rejectionSequence{0U};
 
+    CalibrationResult lastCalibrationResult{CalibrationResult::NOT_READY};
+    uint32_t calibrationResultSequence{0U}; ///< Changes with every `CalibrationFinished`.
+
     bool updateModeSupported{true};
     bool updateModeActive{false};
     bool updateModeRejected{false};
@@ -178,6 +181,18 @@ struct HmiState
         }
         const auto top = highestActiveAlarm();
         return top.has_value() && top->severity == AlarmSeverity::CRITICAL;
+    }
+
+    /**
+     * @brief Check whether the plunger is moving for a task that the main screen offers to stop.
+     *
+     * @return True while a bolus, prime, retract, or calibration runs, false otherwise.
+     */
+    bool isStoppableMotion() const
+    {
+        const PumpActiveMode mode = pump.activeMode;
+        return mode == PumpActiveMode::DELIVERING_BOLUS || mode == PumpActiveMode::PRIMING ||
+               mode == PumpActiveMode::RETRACTING || mode == PumpActiveMode::CALIBRATING;
     }
 };
 

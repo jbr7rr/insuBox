@@ -12,6 +12,8 @@ public:
     MOCK_METHOD(std::optional<PosSensorMath::PositionEstimate>, estimatePosition, (), (const, override));
     MOCK_METHOD(std::optional<PosSensorReading>, readRawValues, (), (const, override));
     MOCK_METHOD(bool, storePositionToLUT, (int position, const PosSensorReading &reading), (override));
+    MOCK_METHOD(bool, restoreSavedLUT, (), (override));
+    MOCK_METHOD(bool, clearLUT, (), (override));
 };
 
 #endif // MOCK_POS_SENSOR_H

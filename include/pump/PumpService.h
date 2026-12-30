@@ -139,6 +139,8 @@ protected:
     void pumpStatusUpdate(const PumpStatus &status) override;
     void bolusProgressUpdate(const BolusProgressUpdate &update) override;
     void hardwareFaultDetected(AnnunciationType fault) override;
+    void calibrationProgress(uint8_t percent) override;
+    void calibrationFinished(CalibrationResult result) override;
 
 private:
     static constexpr int32_t BASAL_TICK_INTERVAL_SEC = 60;
@@ -168,7 +170,8 @@ private:
         SET_TIME_ZONE,
         PHONE_TIME_ZONE_REPORT,
         REFUSE_PHONE_TIME_ZONE,
-        SET_CONFIRM_PHONE_TIME_ZONE
+        SET_CONFIRM_PHONE_TIME_ZONE,
+        CALIBRATE_REQUEST
     };
 
     struct ServiceCommand
@@ -232,6 +235,7 @@ private:
     void handleStopBolus();
     void handleRetractRequest();
     void handlePrimeRequest(uint32_t stopGeneration);
+    void handleCalibrateRequest(uint32_t stopGeneration);
     void handleTempBasalRequest(const TempBasalRequest &request);
     void handleCancelTempBasal(const RequestId &request);
     SafetyDecision checkTempBasalStartLocked(TempBasalStart start, time_t now) const;
@@ -388,6 +392,7 @@ private:
     uint32_t mSnapshotSequence{0U};
     uint32_t mInFlightStartStopGeneration{0U};
     float mPrimeStartReservoirUnits{0.0f};
+    uint8_t mCalibrationProgressPct{0U}; ///< Guarded by `mMutex`; valid while the mode is `CALIBRATING`.
 
     static IPumpDevice &getPumpDevice(IPumpDeviceCallback &pumpDeviceCallback);
     static IStorage &getDefaultStorage();

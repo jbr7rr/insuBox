@@ -34,6 +34,10 @@ bool SafetySupervisor::setLimits(const SafetyLimits &limits)
 
 void SafetySupervisor::setActiveMode(PumpActiveMode mode)
 {
+    if (mode != PumpActiveMode::IDLE && mode != PumpActiveMode::FAULT_LOCKOUT)
+    {
+        mRetracted = false; // Any motion leaves the bottom stop; the device confirms the next retract.
+    }
     const bool nonEmptyFault = (mFaultLockoutMask & ~FaultLockoutFlags::RESERVOIR_EMPTY) != 0U;
     if (nonEmptyFault && mode != PumpActiveMode::FAULT_LOCKOUT)
     {
@@ -535,6 +539,22 @@ SafetyDecision SafetySupervisor::evaluateRetract() const
     if (mActiveMode != PumpActiveMode::IDLE && mActiveMode != PumpActiveMode::FAULT_LOCKOUT)
     {
         return reject(SafetyRejectReason::PUMP_BUSY);
+    }
+
+    return allow();
+}
+
+SafetyDecision SafetySupervisor::evaluateCalibrate() const
+{
+    const SafetyDecision retractDecision = evaluateRetract();
+    if (!retractDecision.allowed)
+    {
+        return retractDecision;
+    }
+
+    if (!mRetracted)
+    {
+        return reject(SafetyRejectReason::NOT_RETRACTED);
     }
 
     return allow();

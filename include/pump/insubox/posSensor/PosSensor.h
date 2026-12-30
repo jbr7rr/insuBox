@@ -88,6 +88,20 @@ public:
      */
     bool storePositionToLUT(int position, const PosSensorReading &reading) override;
 
+    /**
+     * @brief Load the saved LUT from settings again and run its self-test.
+     *
+     * @return True if a valid saved LUT is active again, false otherwise (then uncalibrated).
+     */
+    bool restoreSavedLUT() override;
+
+    /**
+     * @brief Mark the sensor uncalibrated and delete the saved LUT from settings.
+     *
+     * @return True if the saved LUT is gone (or was never saved), false on a settings error.
+     */
+    bool clearLUT() override;
+
 private:
     std::array<const struct device *, SENSOR_COUNT> mSensors = {
         DT_FOREACH_PROP_ELEM_SEP(IB_POS_SENSOR_NODE, sensors, IB_POS_SENSOR_DEV, (, )),
@@ -97,6 +111,7 @@ private:
     bool mLUTReady = false;
 
     bool postProcessLUT();
+    bool loadSavedLUT();
     int loadCb(const char *key, size_t len, settings_read_cb read_cb, void *cb_arg, void *param);
 };
 

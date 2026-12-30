@@ -62,6 +62,20 @@ public:
      * @return True if stored (and post-processed when complete), false on invalid input or error.
      */
     virtual bool storePositionToLUT(int position, const PosSensorReading &reading) = 0;
+
+    /**
+     * @brief Load the saved calibration LUT again, for example after an aborted calibration sweep.
+     *
+     * @return True if a saved LUT was loaded and passed the self-test, false otherwise (then uncalibrated).
+     */
+    virtual bool restoreSavedLUT() = 0;
+
+    /**
+     * @brief Mark the sensor uncalibrated and delete the saved LUT, so a reboot cannot load it again.
+     *
+     * @return True if the saved LUT is deleted (or was not there), false on a storage error.
+     */
+    virtual bool clearLUT() = 0;
 };
 
 #endif // IPOS_SENSOR_H

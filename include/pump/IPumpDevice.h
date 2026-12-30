@@ -28,6 +28,7 @@ struct PumpStatus
     std::optional<bool> reservoirAttached;
     std::optional<bool> primed;
     std::optional<bool> retractCompleted;
+    std::optional<bool> retracted; ///< True after a good retract until the plunger moves again.
     std::optional<bool> calibrated;
     std::optional<bool> magneticAnomaly;
 };
@@ -62,6 +63,26 @@ public:
     virtual void hardwareFaultDetected(AnnunciationType fault)
     {
         (void)fault;
+    }
+
+    /**
+     * @brief Callback for calibration sweep progress.
+     *
+     * @param percent Sweep progress, `0..100`.
+     */
+    virtual void calibrationProgress(uint8_t percent)
+    {
+        (void)percent;
+    }
+
+    /**
+     * @brief Callback sent once when a calibration request ends, after its closing status update.
+     *
+     * @param result Outcome of the calibration.
+     */
+    virtual void calibrationFinished(CalibrationResult result)
+    {
+        (void)result;
     }
 };
 
@@ -108,6 +129,14 @@ public:
      * @brief Handle a request to prime the pump.
      */
     virtual void onPrimeRequest() = 0;
+
+    /**
+     * @brief Handle a request to run a full Hall sensor calibration sweep from the retracted position.
+     *
+     * The device must refuse it with `CalibrationResult::NOT_READY` if the plunger is not retracted.
+     * It must always end with one `calibrationFinished()`. If the device was idle, a `pumpStatusUpdate()` comes first.
+     */
+    virtual void onCalibrateRequest() = 0;
 
     /**
      * @brief Play an audible tone on the Class C-owned pump buzzer (or virtual buzzer on `native_sim`).

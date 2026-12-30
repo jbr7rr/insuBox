@@ -106,6 +106,22 @@ TEST_F(ShellServiceTest, primeCommand_Should_DispatchPrimeRequest)
     EXPECT_EQ(count, 1);
 }
 
+TEST_F(ShellServiceTest, calibrateCommand_Should_DispatchCalibrateRequestDirectlyAndThroughDispatch)
+{
+    // Arrange
+    int count = 0;
+    mEventDispatcher.subscribe<CalibrateRequest>([&](const CalibrateRequest &) { count++; });
+
+    // Act
+    const int ret = shell_execute_cmd(mShell, "ib calibrate");
+    const int dispatchRet = shell_execute_cmd(mShell, "ib dispatch CalibrateRequest");
+
+    // Assert
+    EXPECT_EQ(ret, 0);
+    EXPECT_EQ(dispatchRet, 0);
+    EXPECT_EQ(count, 2);
+}
+
 TEST_F(ShellServiceTest, btAccept_Should_ReturnError_When_NoPendingRequest)
 {
     // Arrange

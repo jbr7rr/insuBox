@@ -31,6 +31,16 @@ struct RejectionMessage
     const char *detail{"Check pump status"};
 };
 
+/**
+ * @brief Display metadata for a `CalibrationFinished` result notice.
+ */
+struct CalibrationResultMessage
+{
+    AlarmSeverity severity{AlarmSeverity::WARNING};
+    const char *title{"Calibration"};
+    const char *detail{"Check pump status"};
+};
+
 namespace hmi_policy
 {
     /**
@@ -110,7 +120,9 @@ namespace hmi_policy
         case SafetyRejectReason::USB_WEAR_INTERLOCK:
             return {"USB Connected", "Unplug USB to deliver"};
         case SafetyRejectReason::NOT_CALIBRATED:
-            return {"Not Calibrated", "Retract to calibrate"};
+            return {"Not Calibrated", "Reservoir > Calibrate"};
+        case SafetyRejectReason::NOT_RETRACTED:
+            return {"Retract First", "Retract, then calibrate"};
         case SafetyRejectReason::CLOCK_JUMP:
             return {"Clock Jump", "Ack in Alerts menu"};
         case SafetyRejectReason::TIME_ZONE_NOT_SET:
@@ -144,6 +156,34 @@ namespace hmi_policy
         case SafetyRejectReason::NONE:
         default:
             return {"Delivery Blocked", "Check pump status"};
+        }
+    }
+
+    /**
+     * @brief Map a calibration result to severity, title, and next-step text.
+     *
+     * @param result Outcome from `CalibrationFinished`.
+     * @return Concise notice suitable for the 284x76 display.
+     */
+    constexpr CalibrationResultMessage getCalibrationResultMessage(CalibrationResult result)
+    {
+        switch (result)
+        {
+        case CalibrationResult::PASSED:
+            return {AlarmSeverity::INFO, "Calibration OK", "Insert reservoir, then prime"};
+        case CalibrationResult::ABORTED:
+            return {AlarmSeverity::WARNING, "Calib. Stopped", "Previous state kept"};
+        case CalibrationResult::NOT_READY:
+            return {AlarmSeverity::WARNING, "Retract First", "Retract, then calibrate"};
+        case CalibrationResult::SENSOR_ERROR:
+            return {AlarmSeverity::WARNING, "Sensor Error", "Calibration cleared, retry"};
+        case CalibrationResult::STALLED:
+            return {AlarmSeverity::WARNING, "Plunger Stalled", "Check drive, then retry"};
+        case CalibrationResult::SELF_TEST_FAILED:
+            return {AlarmSeverity::WARNING, "Self-Test Failed", "Calibration cleared, retry"};
+        case CalibrationResult::MOTOR_FAULT:
+        default:
+            return {AlarmSeverity::WARNING, "Motor Fault", "Check drive, then retract"};
         }
     }
 } // namespace hmi_policy

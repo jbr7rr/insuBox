@@ -62,6 +62,7 @@ protected:
     void onBtBluetoothStateChanged(struct bt_conn *conn, BtState state) override;
     void onBtPairingStateChanged(const BtPairingStateChanged &pairing) override;
     void onStateUpdated(const HmiState &state) override;
+    void showMainScreen();
 
 private:
     enum class ActiveOverlayKind : uint8_t
@@ -72,7 +73,8 @@ private:
         CANCELED_BOLUS,
         STOP_CONFIRM,
         PHONE_ZONE,
-        PHONE_NOTICE
+        PHONE_NOTICE,
+        CALIBRATION_RESULT
     };
 
     enum class PendingConfirmKind : uint8_t
@@ -80,6 +82,7 @@ private:
         NONE = 0U,
         BOLUS,
         PRIME,
+        CALIBRATE,
         STORAGE_RESET,
         OCCLUSION_CLEAR,
         HARDWARE_CLEAR,
@@ -110,6 +113,7 @@ private:
     AnnunciationType mActiveAlarmType{AnnunciationType::SYSTEM_ISSUE};
     uint8_t mActiveAlarmPriority{0U};
     uint32_t mLastHandledRejectionSeq{0U};
+    uint32_t mLastHandledCalibrationSeq{0U};
     uint32_t mLastHandledCanceledBolusSeq{0U};
     uint32_t mLastHandledPhoneZoneChange{0U};
     uint32_t mLastHandledPhoneProfileChange{0U};
@@ -146,10 +150,10 @@ private:
     void clearActiveScreen();
     void openHoldConfirm(PendingConfirmKind kind, const hmi_ui::HoldConfirmConfig &config,
                          void (*onConfirmed)(InsuBoxHmiDevice *), void (*onCancel)(InsuBoxHmiDevice *));
-    void showMainScreen();
     void showBolusScreen();
     void showBolusConfirmScreen();
     void showPrimeConfirmScreen();
+    void showCalibrateConfirmScreen();
     void showStorageResetConfirmScreen();
     void showOcclusionClearConfirmScreen();
     void showHardwareClearConfirmScreen();
@@ -186,6 +190,7 @@ private:
     void showAlarmOverlay(const AlarmMetadata &alarm, uint8_t unackCount);
     void showCanceledBolusOverlay(const CanceledBolusSummary &summary);
     void showRejectionOverlay(const SafetyRejectionEvent &rejection);
+    void showCalibrationResultOverlay(CalibrationResult result);
     void showStopConfirmOverlay();
     lv_obj_t *createMenuPage(const char *title, lv_event_cb_t backCb);
     lv_obj_t *addMenuItem(lv_obj_t *list, const char *text, lv_event_cb_t clickCb, bool hasSubmenu = false,

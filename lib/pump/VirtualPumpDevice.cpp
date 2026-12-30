@@ -135,6 +135,19 @@ void VirtualPumpDevice::onRetractRequest()
     k_work_reschedule(&mSubContainer.statusWork, K_NO_WAIT);
 }
 
+void VirtualPumpDevice::onCalibrateRequest()
+{
+    LOG_DBG("Calibrate request");
+    bool retracted = false;
+    {
+        utils::lock_guard lock(mMutex);
+        retracted = mRetractCompleted && (mSubContainer.requestedBolus <= 0.0f);
+    }
+    // The simulator has no Hall sensors: a retracted plunger always passes at once.
+    mPumpDeviceCallback.calibrationFinished(retracted ? CalibrationResult::PASSED : CalibrationResult::NOT_READY);
+    k_work_reschedule(&mSubContainer.statusWork, K_NO_WAIT);
+}
+
 void VirtualPumpDevice::onPrimeRequest()
 {
     LOG_DBG("Prime request");
@@ -251,6 +264,7 @@ void VirtualPumpDevice::_updateStatus()
             .reservoirAttached = true,
             .primed = mPrimed,
             .retractCompleted = mRetractCompleted ? std::optional<bool>(true) : std::nullopt,
+            .retracted = mRetractCompleted,
             .calibrated = true,
         };
 

@@ -216,6 +216,7 @@ namespace
         makeEvent<StopBolus>("StopBolus", ""),
         makeEvent<RetractRequest>("RetractRequest", ""),
         makeEvent<PrimeRequest>("PrimeRequest", ""),
+        makeEvent<CalibrateRequest>("CalibrateRequest", ""),
         makeEvent<ClockJumpAcknowledge>("ClockJumpAcknowledge", ""),
         makeEvent<StorageFaultReset>("StorageFaultReset", ""),
         makeEvent<EnterUpdateModeRequest>("EnterUpdateModeRequest", ""),
@@ -321,6 +322,20 @@ namespace
             return err;
         }
         return service->handleRetractCmd(sh);
+    }
+
+    int cmdCalibrate(const struct shell *sh, size_t argc, char **argv)
+    {
+        ARG_UNUSED(argc);
+        ARG_UNUSED(argv);
+
+        ShellService *service = nullptr;
+        int err = getActiveService(sh, &service);
+        if (err != 0)
+        {
+            return err;
+        }
+        return service->handleCalibrateCmd(sh);
     }
 
     int cmdPrime(const struct shell *sh, size_t argc, char **argv)
@@ -459,6 +474,8 @@ namespace
         SHELL_CMD_ARG(stop, NULL, "Stop active bolus or prime operation", cmdStop, 1, 0),
         SHELL_CMD_ARG(retract, NULL, "Retract pump plunger", cmdRetract, 1, 0),
         SHELL_CMD_ARG(prime, NULL, "Prime pump plunger", cmdPrime, 1, 0),
+        SHELL_CMD_ARG(calibrate, NULL, "Run Hall sensor calibration (plunger retracted, reservoir out)", cmdCalibrate,
+                      1, 0),
         SHELL_CMD(bt, &subBtCmds, "Bluetooth pairing commands", NULL),
         SHELL_CMD_ARG(status, NULL, "Show latest observed event status", cmdStatus, 1, 0),
         SHELL_CMD_ARG(dispatch, &subDispatchEvents, "Dispatch event: ib dispatch <EventName> [args...]", cmdDispatch, 1,
@@ -564,6 +581,19 @@ int ShellService::handleRetractCmd(const struct shell *sh)
 
     mDispatcher.dispatch<RetractRequest>({});
     shell_print(sh, "Dispatched RetractRequest");
+    return 0;
+}
+
+int ShellService::handleCalibrateCmd(const struct shell *sh)
+{
+    if (sh == nullptr || mInstance != this)
+    {
+        LOG_ERR("Invalid calibrate command context");
+        return -EINVAL;
+    }
+
+    mDispatcher.dispatch<CalibrateRequest>({});
+    shell_print(sh, "Dispatched CalibrateRequest");
     return 0;
 }
 

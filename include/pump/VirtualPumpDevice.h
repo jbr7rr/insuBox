@@ -49,6 +49,7 @@ public:
      * @brief Simulate retracting the plunger and detaching/unpriming the reservoir.
      */
     void onRetractRequest() override;
+    void onCalibrateRequest() override;
 
     /**
      * @brief Simulate priming the reservoir and transitioning the pump to primed state.

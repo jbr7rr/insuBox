@@ -267,6 +267,9 @@ void PumpService::dispatchCommand(const ServiceCommand &cmd)
     case CommandType::PRIME_REQUEST:
         handlePrimeRequest(cmd.stopGeneration);
         break;
+    case CommandType::CALIBRATE_REQUEST:
+        handleCalibrateRequest(cmd.stopGeneration);
+        break;
     case CommandType::TEMP_BASAL_REQUEST:
         handleTempBasalRequest(cmd.payload.tempBasal);
         break;
@@ -344,6 +347,9 @@ void PumpService::subscribeEvents()
     }) && ok;
     ok = mDispatcher.subscribe<PrimeRequest>([this](const PrimeRequest &) {
         enqueueCommand(CommandType::PRIME_REQUEST);
+    }) && ok;
+    ok = mDispatcher.subscribe<CalibrateRequest>([this](const CalibrateRequest &) {
+        enqueueCommand(CommandType::CALIBRATE_REQUEST);
     }) && ok;
     ok = mDispatcher.subscribe<TempBasalRequest>([this](const TempBasalRequest &request) {
         ServiceCommand cmd{};
@@ -595,6 +601,9 @@ PumpTherapySnapshot PumpService::buildTherapySnapshotLocked() const
     snap.reservoirLevelUnits = mSafetySupervisor.getReservoirLevelUnits();
     snap.primed = mSafetySupervisor.isPrimed();
     snap.calibrated = mSafetySupervisor.isCalibrated();
+    snap.plungerRetracted = mSafetySupervisor.isRetracted();
+    snap.calibrationProgressPct =
+        (snap.activeMode == PumpActiveMode::CALIBRATING) ? mCalibrationProgressPct : static_cast<uint8_t>(0U);
     snap.usbConnected = mSafetySupervisor.isUsbConnected();
     snap.magneticInterference = mSafetySupervisor.isMagneticInterference();
     const bool unresolvedReconcile =
@@ -1516,6 +1525,81 @@ void PumpService::handlePrimeRequest(uint32_t stopGeneration)
     {
         mPumpDevice.onStopBolusRequest();
     }
+}
+
+void PumpService::handleCalibrateRequest(uint32_t stopGeneration)
+{
+    LOG_DBG("Calibrate request received");
+    SafetyDecision decision{};
+    {
+        utils::lock_guard lock(mMutex);
+        syncPendingSafetyStateLocked();
+        if (mStopGeneration.load(std::memory_order_acquire) != stopGeneration)
+        {
+            LOG_INF("Dropping queued calibration superseded by StopBolus");
+            return;
+        }
+        decision = mSafetySupervisor.evaluateCalibrate();
+        if (decision.allowed && mLedger.hasPendingReconciliation())
+        {
+            // A good retract resolves it first; never sweep over an unaccounted delivery.
+            decision = SafetyDecision{false, SafetyRejectReason::PUMP_BUSY};
+        }
+        if (decision.allowed)
+        {
+            mSafetySupervisor.setActiveMode(PumpActiveMode::CALIBRATING);
+            mCalibrationProgressPct = 0U;
+        }
+    }
+
+    if (!decision.allowed)
+    {
+        emitRejection(decision, 0.0f);
+        return;
+    }
+
+    publishTherapySnapshot();
+    mPumpDevice.onCalibrateRequest();
+    if (mStopGeneration.load(std::memory_order_acquire) != stopGeneration)
+    {
+        mPumpDevice.onStopBolusRequest();
+    }
+}
+
+void PumpService::calibrationProgress(uint8_t percent)
+{
+    if (percent > 100U)
+    {
+        LOG_ERR("Ignoring invalid calibration progress: %u", static_cast<unsigned>(percent));
+        return;
+    }
+    {
+        utils::lock_guard lock(mMutex);
+        if (mSafetySupervisor.getActiveMode() != PumpActiveMode::CALIBRATING)
+        {
+            LOG_WRN("Ignoring calibration progress outside calibration");
+            return;
+        }
+        mCalibrationProgressPct = percent;
+    }
+    publishTherapySnapshot();
+}
+
+void PumpService::calibrationFinished(CalibrationResult result)
+{
+    LOG_INF("Calibration finished: result %u", static_cast<unsigned>(result));
+    {
+        utils::lock_guard lock(mMutex);
+        if (mSafetySupervisor.getActiveMode() == PumpActiveMode::CALIBRATING)
+        {
+            // The device skips the status update when it refuses a busy request.
+            mSafetySupervisor.setActiveMode(PumpActiveMode::IDLE);
+            syncPlungerStateToLedger();
+        }
+        mCalibrationProgressPct = 0U;
+    }
+    mDispatcher.dispatch(CalibrationFinished{result});
+    publishTherapySnapshot();
 }
 
 void PumpService::handleTempBasalRequest(const TempBasalRequest &request)
@@ -2816,6 +2900,10 @@ void PumpService::pumpStatusUpdate(const PumpStatus &status)
         {
             mSafetySupervisor.setCalibrated(*status.calibrated);
         }
+        if (status.retracted.has_value())
+        {
+            mSafetySupervisor.setRetracted(*status.retracted);
+        }
         if (status.primed.has_value())
         {
             mSafetySupervisor.setPrimed(*status.primed);
@@ -2843,7 +2931,7 @@ void PumpService::pumpStatusUpdate(const PumpStatus &status)
             const OperationalState opState = *status.operationalState;
             const PumpActiveMode mode = mSafetySupervisor.getActiveMode();
             const bool opIdle = (opState == OperationalState::READY || opState == OperationalState::STANDBY);
-            if (opIdle && mode == PumpActiveMode::RETRACTING)
+            if (opIdle && (mode == PumpActiveMode::RETRACTING || mode == PumpActiveMode::CALIBRATING))
             {
                 if (status.retractCompleted.value_or(false))
                 {

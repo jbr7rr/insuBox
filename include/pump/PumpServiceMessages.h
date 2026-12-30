@@ -91,6 +91,29 @@ struct PrimeRequest
 {
 };
 
+/// Start an explicit Hall position sensor calibration sweep. The plunger must be retracted.
+struct CalibrateRequest
+{
+};
+
+/// Outcome of an explicit Hall position sensor calibration sweep.
+enum class CalibrationResult : uint8_t
+{
+    PASSED = 0U,      ///< The new LUT passed the self-test and is saved.
+    ABORTED,          ///< Stopped by the user. The previous LUT, if there was one, is used again.
+    NOT_READY,        ///< The plunger was not retracted or the device was busy. Nothing moved.
+    SENSOR_ERROR,     ///< A sensor read or LUT store failed. Calibration is cleared.
+    STALLED,          ///< The plunger stopped moving during the sweep. Calibration is cleared.
+    SELF_TEST_FAILED, ///< The full LUT failed the self-test or was not saved. Calibration is cleared.
+    MOTOR_FAULT       ///< The motor or driver reported an error. Calibration is cleared.
+};
+
+/// Sent once when a calibration sweep ends, after the automatic retract (if any) is finished.
+struct CalibrationFinished
+{
+    CalibrationResult result{CalibrationResult::NOT_READY};
+};
+
 struct BolusProgressUpdate
 {
     float requestedAmount{0.0f};
@@ -251,6 +274,8 @@ struct PumpTherapySnapshot
     float reservoirLevelUnits{0.0f};
     bool primed{false};
     bool calibrated{false};
+    bool plungerRetracted{false};      ///< True after a good retract until the plunger moves again.
+    uint8_t calibrationProgressPct{0}; ///< Sweep progress, only valid while `activeMode` is `CALIBRATING`.
     bool usbConnected{false};
     bool magneticInterference{false};
     bool deliveryReady{false}; ///< False while the safety checks refuse every delivery.

@@ -58,6 +58,7 @@ protected:
     void stopBolusRequest() override;
     void retractRequest() override;
     void primeRequest() override;
+    void calibrateRequest() override;
     void tempBasalRequest(float rateUph, uint16_t durationMinutes, time_t timestamp) override;
     void cancelTempBasalRequest() override;
     void stopTherapyRequest() override;

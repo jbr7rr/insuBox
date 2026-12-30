@@ -140,6 +140,26 @@ public:
     }
 
     /**
+     * @brief Update whether the device reports the plunger at the bottom stop after a good retract.
+     *
+     * @param retracted True after a good retract until the plunger moves again, false otherwise.
+     */
+    void setRetracted(bool retracted)
+    {
+        mRetracted = retracted;
+    }
+
+    /**
+     * @brief Check whether the plunger is known to be retracted.
+     *
+     * @return True if retracted, false otherwise.
+     */
+    bool isRetracted() const
+    {
+        return mRetracted;
+    }
+
+    /**
      * @brief Update the USB-C wear-interlock connection state.
      *
      * @param connected True when USB VBUS is present (blocks therapy), false when disconnected.
@@ -380,6 +400,15 @@ public:
     SafetyDecision evaluateRetract() const;
 
     /**
+     * @brief Evaluate whether an explicit Hall sensor calibration sweep is permitted in the current state.
+     *
+     * Uses the retract rules and also needs a retracted plunger.
+     *
+     * @return `SafetyDecision` allowing or rejecting the calibration command.
+     */
+    SafetyDecision evaluateCalibrate() const;
+
+    /**
      * @brief Check whether insulin could be delivered if the user had not stopped the therapy.
      *
      * @param now Current wall-clock time in UTC seconds.
@@ -417,6 +446,7 @@ private:
     float mReservoirLevelUnits{0.0f};
     bool mPrimed{false};
     bool mCalibrated{false};
+    bool mRetracted{false};
     bool mUsbConnected{false};
     bool mMagneticInterference{false};
     bool mClockJumpLatched{false};

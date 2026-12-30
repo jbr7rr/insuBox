@@ -53,6 +53,11 @@ public:
     virtual void primeRequest() = 0;
 
     /**
+     * @brief Request a Hall position sensor calibration sweep (the plunger must be retracted)
+     */
+    virtual void calibrateRequest() = 0;
+
+    /**
      * @brief Request starting or replacing a temporary basal rate (TBR).
      *
      * @param rateUph Requested temporary basal rate in U/h.

@@ -37,12 +37,47 @@ PosSensor::PosSensor()
     }
 
     settings_subsys_init();
-    settings_load_subtree_direct(
+    (void)loadSavedLUT();
+}
+
+bool PosSensor::loadSavedLUT()
+{
+    mLUTReady = false;
+    const int err = settings_load_subtree_direct(
         SETTINGS_SUB_KEY,
         [](const char *key, size_t len, settings_read_cb read_cb, void *cb_arg, void *param) {
             return static_cast<PosSensor *>(param)->loadCb(key, len, read_cb, cb_arg, param);
         },
         this);
+    if (err < 0)
+    {
+        LOG_ERR("Failed to load saved position LUT: %d", err);
+        mLUTReady = false;
+    }
+    return mLUTReady;
+}
+
+bool PosSensor::restoreSavedLUT()
+{
+    const bool restored = loadSavedLUT();
+    if (!restored)
+    {
+        LOG_WRN("No valid saved position LUT to restore; recalibration required");
+    }
+    return restored;
+}
+
+bool PosSensor::clearLUT()
+{
+    mLUTReady = false;
+    const int err = settings_delete(SETTINGS_POS_LUT_FULL_KEY);
+    if (err < 0 && err != -ENOENT)
+    {
+        LOG_ERR("Failed to delete saved position LUT: %d", err);
+        return false;
+    }
+    LOG_WRN("Position sensor calibration cleared; recalibration required");
+    return true;
 }
 
 PosSensor::~PosSensor() {}

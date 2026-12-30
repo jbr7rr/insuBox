@@ -495,6 +495,23 @@ void InsuBoxHmiDevice::showPrimeConfirmScreen()
         [](InsuBoxHmiDevice *device) { device->showReservoirChangeMenu(); });
 }
 
+void InsuBoxHmiDevice::showCalibrateConfirmScreen()
+{
+    hmi_ui::HoldConfirmConfig config{};
+    config.title = "Calibrate Sensor";
+    config.subtitle = "Remove reservoir & set!";
+    config.tone = hmi_ui::HoldConfirmTone::WARNING;
+
+    openHoldConfirm(
+        PendingConfirmKind::CALIBRATE, config,
+        [](InsuBoxHmiDevice *device) {
+            LOG_INF("Sensor calibration confirmed from HMI");
+            device->mHmiCallback.calibrateRequest();
+            device->showMainScreen();
+        },
+        [](InsuBoxHmiDevice *device) { device->showReservoirChangeMenu(); });
+}
+
 void InsuBoxHmiDevice::showStorageResetConfirmScreen()
 {
     hmi_ui::HoldConfirmConfig config{};
@@ -1105,6 +1122,21 @@ void InsuBoxHmiDevice::showReservoirChangeMenu()
         },
         true);
 
+    // Only from the bottom stop: the sweep drives the full stroke from there (PumpService checks it again)
+    if (mState.hasPumpState && mState.pump.plungerRetracted)
+    {
+        addMenuItem(
+            list, "Calibrate Sensor",
+            [](lv_event_t *e) {
+                auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
+                if (device != nullptr)
+                {
+                    device->showCalibrateConfirmScreen();
+                }
+            },
+            true);
+    }
+
     if (retractItem != nullptr)
     {
         lv_group_focus_obj(retractItem);
@@ -1321,10 +1353,7 @@ void InsuBoxHmiDevice::refreshNotifications()
 {
     if (mActiveOverlayKind == ActiveOverlayKind::STOP_CONFIRM)
     {
-        const PumpActiveMode mode = mState.pump.activeMode;
-        const bool activeDelivery = (mode == PumpActiveMode::DELIVERING_BOLUS || mode == PumpActiveMode::PRIMING ||
-                                     mode == PumpActiveMode::RETRACTING);
-        if (!activeDelivery)
+        if (!mState.isStoppableMotion())
         {
             mAlarmOverlay.close();
             mActiveOverlayKind = ActiveOverlayKind::NONE;
@@ -1364,14 +1393,19 @@ void InsuBoxHmiDevice::refreshNotifications()
         showRejectionOverlay(mState.lastRejection);
         return;
     }
+
+    if (mState.calibrationResultSequence != mLastHandledCalibrationSeq)
+    {
+        mLastHandledCalibrationSeq = mState.calibrationResultSequence;
+        showCalibrationResultOverlay(mState.lastCalibrationResult);
+        return;
+    }
     refreshPhoneNotices();
 }
 
 void InsuBoxHmiDevice::refreshPhoneNotices()
 {
-    const PumpActiveMode mode = mState.pump.activeMode;
-    const bool delivering = mode == PumpActiveMode::DELIVERING_BOLUS || mode == PumpActiveMode::PRIMING ||
-                            mode == PumpActiveMode::RETRACTING;
+    const bool delivering = mState.isStoppableMotion();
     const auto &waiting = mState.pump.waitingPhoneZone;
     if (mActiveOverlayKind == ActiveOverlayKind::PHONE_ZONE && (delivering || !(waiting == mAskedPhoneZone)))
     {
@@ -1564,6 +1598,36 @@ void InsuBoxHmiDevice::showRejectionOverlay(const SafetyRejectionEvent &rejectio
     content.buttonText = "OK";
 
     mActiveOverlayKind = ActiveOverlayKind::REJECTION;
+
+    hmi_ui::AlarmOverlayCallbacks callbacks{};
+    callbacks.userData = this;
+    callbacks.onDismiss = [](void *userData) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
+        {
+            device->mActiveOverlayKind = ActiveOverlayKind::NONE;
+            device->refreshNotifications();
+        }
+    };
+
+    mAlarmOverlay.show(lv_screen_active(), mInputDevice, content, callbacks);
+    lv_disp_trig_activity(nullptr);
+}
+
+void InsuBoxHmiDevice::showCalibrationResultOverlay(CalibrationResult result)
+{
+    prepareModalTakeover();
+    setDisplayPower(true);
+    mHmiCallback.playChime((result == CalibrationResult::PASSED) ? AudioTone::HMI_SUCCESS : AudioTone::HMI_CONFIRM);
+
+    const CalibrationResultMessage msg = hmi_policy::getCalibrationResultMessage(result);
+    hmi_ui::AlarmOverlayContent content{};
+    content.severity = msg.severity;
+    content.title = msg.title;
+    content.detail = msg.detail;
+    content.buttonText = "OK";
+
+    mActiveOverlayKind = ActiveOverlayKind::CALIBRATION_RESULT;
 
     hmi_ui::AlarmOverlayCallbacks callbacks{};
     callbacks.userData = this;

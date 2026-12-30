@@ -126,6 +126,7 @@ protected:
     void onStopBolusRequest() override;
     void onRetractRequest() override;
     void onPrimeRequest() override;
+    void onCalibrateRequest() override;
     void playAudioTone(AudioTone tone) override;
     void stopAudioTone() override;
     MagneticCheckResult checkMagneticField() override;
@@ -165,6 +166,7 @@ private:
     };
 
     std::atomic<State> mState = State::IDLE;
+    std::atomic<bool> mRetracted = false; ///< Set by a good retract; cleared when any motion starts.
     struct SimpleTask
     {
         InsuBoxDevice *mDevice;
@@ -200,7 +202,10 @@ private:
     struct CalState
     {
         uint8_t flatCount = 0;
+        int16_t lastReportedPct = -1;
+        std::atomic<bool> stopRequested = false;
         std::optional<PosSensorReading> lastReading = std::nullopt;
+        std::optional<CalibrationResult> pendingResult = std::nullopt; ///< Sent after the closing retract.
     } mCalState;
 
     struct PrimeState
@@ -232,7 +237,7 @@ private:
     int loadEndPlayCb(const char *key, size_t len, settings_read_cb readCb, void *cbArg);
 
     void initCommon();
-    bool tryAcquireState(State newState);
+    bool tryAcquireState(State newState, bool *wasRetracted = nullptr);
 
     void bolusTask();
     bool checkBolusPlungerHealth(float motorPos);
@@ -242,6 +247,9 @@ private:
     void finishRetract();
     bool isCalibrationStalled(int posIndex, const PosSensorReading &reading);
     void calSensorTask();
+    void resetCalState();
+    void reportCalibrationProgress(int posIndex);
+    void finishCalibration(CalibrationResult result);
     void primeTask();
     bool isPrimeStalled(const PosSensorReading &reading);
     void stepPrime();

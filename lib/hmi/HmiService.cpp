@@ -270,6 +270,15 @@ bool HmiService::subscribePumpAndSystemEvents()
         k_work_submit_to_queue(&mWorkQueue, &mStateUpdateTask.work);
     }) && ok;
 
+    ok = mDispatcher.subscribe<CalibrationFinished>([this](const CalibrationFinished &finished) {
+        {
+            utils::lock_guard lock(mStateMutex);
+            mState.lastCalibrationResult = finished.result;
+            ++mState.calibrationResultSequence;
+        }
+        k_work_submit_to_queue(&mWorkQueue, &mStateUpdateTask.work);
+    }) && ok;
+
     ok = mDispatcher.subscribe<UpdateModeStatusEvent>([this](const UpdateModeStatusEvent &status) {
         {
             utils::lock_guard lock(mStateMutex);
@@ -348,6 +357,11 @@ void HmiService::retractRequest()
 void HmiService::primeRequest()
 {
     mDispatcher.dispatch<PrimeRequest>({});
+}
+
+void HmiService::calibrateRequest()
+{
+    mDispatcher.dispatch<CalibrateRequest>({});
 }
 
 void HmiService::tempBasalRequest(float rateUph, uint16_t durationMinutes, time_t timestamp)

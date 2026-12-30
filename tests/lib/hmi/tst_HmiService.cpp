@@ -820,3 +820,22 @@ TEST(HmiServiceLifetimeTest, destructor_Should_StopWorkerThreadBeforeReleasingSt
     // Assert — thread must already be stopped/joinable after ~HmiService() returns
     EXPECT_EQ(k_thread_join(workerThread, K_NO_WAIT), 0);
 }
+
+TEST_F(HmiServiceTest, calibration_Should_DispatchRequestAndKeepTheLastResultForTheScreen)
+{
+    // Arrange
+    int calibrateCount = 0;
+    EXPECT_TRUE(mEventDispatcher.subscribe<CalibrateRequest>([&](const CalibrateRequest &) { ++calibrateCount; }));
+    const uint32_t sequenceBefore = mHmiService.getState().calibrationResultSequence;
+
+    // Act
+    static_cast<IHmiCallback &>(mHmiService).calibrateRequest();
+    mEventDispatcher.dispatch(CalibrationFinished{CalibrationResult::STALLED});
+    mHmiService.flushWork();
+
+    // Assert
+    EXPECT_EQ(calibrateCount, 1);
+    const HmiState state = mHmiService.getState();
+    EXPECT_EQ(state.lastCalibrationResult, CalibrationResult::STALLED);
+    EXPECT_EQ(state.calibrationResultSequence, sequenceBefore + 1U);
+}

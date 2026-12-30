@@ -738,3 +738,40 @@ TEST_F(SafetySupervisorTest, MagneticFaultLockoutBlocksDeliveryAndMapsToMagnetic
     EXPECT_FALSE(mSupervisor.isFaulted());
     EXPECT_TRUE(mSupervisor.evaluateBolus(1.0f, now).allowed);
 }
+
+TEST_F(SafetySupervisorTest, CalibrateNeedsRetractedPlungerAndFollowsRetractLockoutRules)
+{
+    // Arrange — an uncalibrated, unprimed unit without reservoir must still be able to calibrate
+    mSupervisor.setCalibrated(false);
+    mSupervisor.setPrimed(false);
+    mSupervisor.setReservoirState(false, false, 0.0f);
+
+    // Act & Assert — not retracted
+    const SafetyDecision notRetracted = mSupervisor.evaluateCalibrate();
+    EXPECT_FALSE(notRetracted.allowed);
+    EXPECT_EQ(notRetracted.reason, SafetyRejectReason::NOT_RETRACTED);
+
+    // Retracted and idle -> allowed, also with only the empty-reservoir lockout
+    mSupervisor.setRetracted(true);
+    EXPECT_TRUE(mSupervisor.isRetracted());
+    EXPECT_TRUE(mSupervisor.evaluateCalibrate().allowed);
+    mSupervisor.latchFault(FaultLockoutFlags::RESERVOIR_EMPTY);
+    EXPECT_TRUE(mSupervisor.evaluateCalibrate().allowed);
+
+    // Any other lockout blocks it
+    mSupervisor.latchFault(FaultLockoutFlags::HARDWARE);
+    const SafetyDecision locked = mSupervisor.evaluateCalibrate();
+    EXPECT_FALSE(locked.allowed);
+    EXPECT_EQ(locked.reason, SafetyRejectReason::FAULT_LOCKOUT);
+    mSupervisor.clearFault(FaultLockoutFlags::HARDWARE);
+    mSupervisor.clearFault(FaultLockoutFlags::RESERVOIR_EMPTY);
+
+    // Live stray field blocks it (it would corrupt the LUT)
+    mSupervisor.setMagneticInterference(true);
+    EXPECT_EQ(mSupervisor.evaluateCalibrate().reason, SafetyRejectReason::MAGNETIC_INTERFERENCE);
+    mSupervisor.setMagneticInterference(false);
+
+    // Busy blocks it
+    mSupervisor.setActiveMode(PumpActiveMode::RETRACTING);
+    EXPECT_EQ(mSupervisor.evaluateCalibrate().reason, SafetyRejectReason::PUMP_BUSY);
+}

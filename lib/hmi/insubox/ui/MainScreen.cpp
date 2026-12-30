@@ -576,8 +576,7 @@ namespace hmi_ui
         lv_label_set_text(mHeroLabel, "");
 
         const auto mode = state.pump.activeMode;
-        if (mode == PumpActiveMode::DELIVERING_BOLUS || mode == PumpActiveMode::PRIMING ||
-            mode == PumpActiveMode::RETRACTING)
+        if (state.isStoppableMotion())
         {
             updateDelivery(state, paired);
             return;
@@ -676,6 +675,15 @@ namespace hmi_ui
     void MainScreen::updateDelivery(const HmiState &state, bool paired)
     {
         const auto mode = state.pump.activeMode;
+        if (mode == PumpActiveMode::CALIBRATING)
+        {
+            char badge[24];
+            snprintf(badge, sizeof(badge), "Calibrating %u%%",
+                     static_cast<unsigned>(std::min<uint8_t>(state.pump.calibrationProgressPct, 100U)));
+            lv_label_set_text(mBadgeLabel, badge);
+            lv_label_set_text(mSubLabel, "Stop to abort");
+            return;
+        }
         if (mode != PumpActiveMode::DELIVERING_BOLUS)
         {
             lv_label_set_text(mBadgeLabel, (mode == PumpActiveMode::PRIMING) ? "Priming" : "Retracting");
@@ -710,9 +718,7 @@ namespace hmi_ui
 
     void MainScreen::updateActionButtons(const HmiState &state)
     {
-        const PumpActiveMode mode = state.pump.activeMode;
-        const bool activeDelivery = (mode == PumpActiveMode::DELIVERING_BOLUS || mode == PumpActiveMode::PRIMING ||
-                                     mode == PumpActiveMode::RETRACTING);
+        const bool activeDelivery = state.isStoppableMotion();
         const bool blocked = !activeDelivery && state.isBolusBlocked();
         // A lockout removes Bolus from encoder navigation, but must never hide an active Stop.
         if (blocked != mBlocked)

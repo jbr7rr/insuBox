@@ -68,6 +68,14 @@ public:
     int handleRetractCmd(const struct shell *sh);
 
     /**
+     * @brief Handle the `insubox calibrate` shell command (Hall sensor sweep from the retracted plunger).
+     *
+     * @param sh Zephyr shell instance for output formatting.
+     * @return 0 on success, or a negative `errno` code.
+     */
+    int handleCalibrateCmd(const struct shell *sh);
+
+    /**
      * @brief Handle the `insubox prime` shell command.
      *
      * @param sh Zephyr shell instance for output formatting.
