@@ -262,7 +262,7 @@ void PumpService::dispatchCommand(const ServiceCommand &cmd)
                                                               cmd.payload.bolus.activationType});
         break;
     case CommandType::RETRACT_REQUEST:
-        handleRetractRequest();
+        handleRetractRequest(cmd.stopGeneration);
         break;
     case CommandType::PRIME_REQUEST:
         handlePrimeRequest(cmd.stopGeneration);
@@ -1421,7 +1421,7 @@ bool PumpService::isStopReminderDueLocked()
     return !mAlarmAudio.hasSoundingCriticalAlarm(); // That one is louder and more important
 }
 
-void PumpService::handleRetractRequest()
+void PumpService::handleRetractRequest(uint32_t stopGeneration)
 {
     LOG_DBG("Retract request received");
     SafetyDecision decision{};
@@ -1429,6 +1429,11 @@ void PumpService::handleRetractRequest()
     {
         utils::lock_guard lock(mMutex);
         syncPendingSafetyStateLocked();
+        if (mStopGeneration.load(std::memory_order_acquire) != stopGeneration)
+        {
+            LOG_INF("Dropping queued retract superseded by StopBolus");
+            return;
+        }
         decision = mSafetySupervisor.evaluateRetract();
         if (decision.allowed && mLedger.hasPendingReconciliation())
         {
@@ -1476,6 +1481,11 @@ void PumpService::handleRetractRequest()
 
     publishTherapySnapshot();
     mPumpDevice.onRetractRequest();
+    if (mStopGeneration.load(std::memory_order_acquire) != stopGeneration)
+    {
+        // A Stop sent while the RETRACTING snapshot was published reached the device while it was still idle.
+        mPumpDevice.onStopBolusRequest();
+    }
 }
 
 void PumpService::handlePrimeRequest(uint32_t stopGeneration)
@@ -1588,6 +1598,7 @@ void PumpService::calibrationProgress(uint8_t percent)
 void PumpService::calibrationFinished(CalibrationResult result)
 {
     LOG_INF("Calibration finished: result %u", static_cast<unsigned>(result));
+    bool retracted = false;
     {
         utils::lock_guard lock(mMutex);
         if (mSafetySupervisor.getActiveMode() == PumpActiveMode::CALIBRATING)
@@ -1597,8 +1608,10 @@ void PumpService::calibrationFinished(CalibrationResult result)
             syncPlungerStateToLedger();
         }
         mCalibrationProgressPct = 0U;
+        // The device sends its final status (with the closing retract outcome) before the result.
+        retracted = mSafetySupervisor.isRetracted();
     }
-    mDispatcher.dispatch(CalibrationFinished{result});
+    mDispatcher.dispatch(CalibrationFinished{result, retracted});
     publishTherapySnapshot();
 }
 

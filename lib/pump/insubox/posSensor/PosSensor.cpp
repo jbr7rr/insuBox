@@ -74,6 +74,18 @@ bool PosSensor::clearLUT()
     if (err < 0 && err != -ENOENT)
     {
         LOG_ERR("Failed to delete saved position LUT: %d", err);
+        // Fallback for the next boot: loadCb() ignores a record of the wrong size, so a 1-byte record
+        // keeps the rejected table from loading again. The deletion still counts as a storage fault.
+        const uint8_t invalidRecord = 0U;
+        const int saveErr = settings_save_one(SETTINGS_POS_LUT_FULL_KEY, &invalidRecord, sizeof(invalidRecord));
+        if (saveErr < 0)
+        {
+            LOG_ERR("Failed to overwrite saved position LUT: %d", saveErr);
+        }
+        else
+        {
+            LOG_WRN("Saved position LUT overwritten with an invalid record");
+        }
         return false;
     }
     LOG_WRN("Position sensor calibration cleared; recalibration required");

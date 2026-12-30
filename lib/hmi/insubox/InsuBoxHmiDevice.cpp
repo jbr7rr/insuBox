@@ -1406,7 +1406,7 @@ void InsuBoxHmiDevice::refreshNotifications()
     if (mState.calibrationResultSequence != mLastHandledCalibrationSeq)
     {
         mLastHandledCalibrationSeq = mState.calibrationResultSequence;
-        showCalibrationResultOverlay(mState.lastCalibrationResult);
+        showCalibrationResultOverlay(mState.lastCalibrationResult, mState.lastCalibrationPlungerRetracted);
         return;
     }
     refreshPhoneNotices();
@@ -1629,13 +1629,13 @@ void InsuBoxHmiDevice::showRejectionOverlay(const SafetyRejectionEvent &rejectio
     lv_disp_trig_activity(nullptr);
 }
 
-void InsuBoxHmiDevice::showCalibrationResultOverlay(CalibrationResult result)
+void InsuBoxHmiDevice::showCalibrationResultOverlay(CalibrationResult result, bool plungerRetracted)
 {
     prepareModalTakeover();
     setDisplayPower(true);
     mHmiCallback.playChime((result == CalibrationResult::PASSED) ? AudioTone::HMI_SUCCESS : AudioTone::HMI_CONFIRM);
 
-    const CalibrationResultMessage msg = hmi_policy::getCalibrationResultMessage(result);
+    const CalibrationResultMessage msg = hmi_policy::getCalibrationResultMessage(result, plungerRetracted);
     hmi_ui::AlarmOverlayContent content{};
     content.severity = msg.severity;
     content.title = msg.title;
@@ -1656,6 +1656,7 @@ void InsuBoxHmiDevice::showCalibrationResultOverlay(CalibrationResult result)
     };
 
     mAlarmOverlay.show(lv_screen_active(), mInputDevice, content, callbacks);
+    syncKeylockOverlay();
     lv_disp_trig_activity(nullptr);
 }
 

@@ -105,13 +105,15 @@ enum class CalibrationResult : uint8_t
     SENSOR_ERROR,     ///< A sensor read or LUT store failed. Calibration is cleared.
     STALLED,          ///< The plunger stopped moving during the sweep. Calibration is cleared.
     SELF_TEST_FAILED, ///< The full LUT failed the self-test or was not saved. Calibration is cleared.
-    MOTOR_FAULT       ///< The motor or driver reported an error. Calibration is cleared.
+    MOTOR_FAULT,      ///< The motor or driver reported an error. Calibration is cleared.
+    STORAGE_FAULT     ///< The saved LUT could not be deleted after a failure. It is blocked until a new pass.
 };
 
 /// Sent once when a calibration sweep ends, after the automatic retract (if any) is finished.
 struct CalibrationFinished
 {
     CalibrationResult result{CalibrationResult::NOT_READY};
+    bool plungerRetracted{false}; ///< True only if the plunger is confirmed at the bottom stop at the end.
 };
 
 struct BolusProgressUpdate

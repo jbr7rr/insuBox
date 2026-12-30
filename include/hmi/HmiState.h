@@ -89,7 +89,8 @@ struct HmiState
     uint32_t rejectionSequence{0U};
 
     CalibrationResult lastCalibrationResult{CalibrationResult::NOT_READY};
-    uint32_t calibrationResultSequence{0U}; ///< Changes with every `CalibrationFinished`.
+    bool lastCalibrationPlungerRetracted{false}; ///< From the same CalibrationFinished event.
+    uint32_t calibrationResultSequence{0U};      ///< Changes with every `CalibrationFinished`.
 
     bool updateModeSupported{true};
     bool updateModeActive{false};

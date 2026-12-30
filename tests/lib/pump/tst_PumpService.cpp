@@ -12,6 +12,7 @@
 #include <vector>
 
 using ::testing::_;
+using ::testing::InSequence;
 using ::testing::StrictMock;
 
 namespace
@@ -4842,7 +4843,11 @@ TEST_F(PumpServiceTest, CalibrationRunsFromRetractedPlungerAndPublishesProgressA
     PumpTherapySnapshot lastSnapshot{};
     std::vector<CalibrationResult> results;
     mDispatcher.subscribe<PumpTherapySnapshot>([&](const PumpTherapySnapshot &snap) { lastSnapshot = snap; });
-    mDispatcher.subscribe<CalibrationFinished>([&](const CalibrationFinished &ev) { results.push_back(ev.result); });
+    bool finishedRetracted = false;
+    mDispatcher.subscribe<CalibrationFinished>([&](const CalibrationFinished &ev) {
+        results.push_back(ev.result);
+        finishedRetracted = ev.plungerRetracted;
+    });
     PumpStatus retracted{};
     retracted.operationalState = OperationalState::STANDBY;
     retracted.retractCompleted = true;
@@ -4869,6 +4874,7 @@ TEST_F(PumpServiceTest, CalibrationRunsFromRetractedPlungerAndPublishesProgressA
 
     // Assert
     EXPECT_TRUE(mRejections.empty());
+    EXPECT_TRUE(finishedRetracted);
     EXPECT_EQ(modeWhileRunning, PumpActiveMode::CALIBRATING);
     EXPECT_FALSE(retractedWhileRunning);
     EXPECT_EQ(progress, 40U);
@@ -4878,6 +4884,78 @@ TEST_F(PumpServiceTest, CalibrationRunsFromRetractedPlungerAndPublishesProgressA
     EXPECT_TRUE(lastSnapshot.calibrated);
     EXPECT_TRUE(lastSnapshot.plungerRetracted);
     EXPECT_EQ(lastSnapshot.calibrationProgressPct, 0U);
+}
+
+TEST_F(PumpServiceTest, CalibrationResultSaysThePlungerIsNotRetractedWhenTheClosingRetractFails)
+{
+    // Arrange
+    std::vector<CalibrationFinished> results;
+    mDispatcher.subscribe<CalibrationFinished>([&](const CalibrationFinished &ev) { results.push_back(ev); });
+    PumpStatus retracted{};
+    retracted.operationalState = OperationalState::STANDBY;
+    retracted.retracted = true;
+    mService.emitStatus(retracted);
+    EXPECT_CALL(mMockDevice, onCalibrateRequest()).Times(1);
+    dispatchAndFlush(CalibrateRequest{});
+
+    // Act — the sweep passed, but the closing retract failed
+    PumpStatus failedRetract{};
+    failedRetract.operationalState = OperationalState::STANDBY;
+    failedRetract.retractCompleted = false;
+    failedRetract.retracted = false;
+    failedRetract.calibrated = true;
+    mService.emitStatus(failedRetract);
+    mService.emitCalibrationFinished(CalibrationResult::PASSED);
+
+    // Assert
+    ASSERT_EQ(results.size(), 1U);
+    EXPECT_EQ(results[0].result, CalibrationResult::PASSED);
+    EXPECT_FALSE(results[0].plungerRetracted);
+    EXPECT_EQ(mService.getSafetySupervisor().getActiveMode(), PumpActiveMode::IDLE);
+}
+
+TEST_F(PumpServiceTest, StopSupersedesAQueuedRetractAndReachesTheDeviceWhenSentFromTheFirstRetractSnapshot)
+{
+    // Arrange — Stop before the queue drains: the retract never starts
+    EXPECT_CALL(mMockDevice, onRetractRequest()).Times(0);
+    EXPECT_CALL(mMockDevice, onStopBolusRequest()).Times(1);
+
+    // Act
+    mDispatcher.dispatch(RetractRequest{});
+    mDispatcher.dispatch(StopBolus{});
+    mService.flushCommands();
+
+    // Assert
+    EXPECT_EQ(mService.getSafetySupervisor().getActiveMode(), PumpActiveMode::IDLE);
+    ::testing::Mock::VerifyAndClearExpectations(&mMockDevice);
+
+    // Arrange — Stop from the first RETRACTING snapshot, while the device is still idle
+    bool stopSent = false;
+    mDispatcher.subscribe<PumpTherapySnapshot>([&](const PumpTherapySnapshot &snap) {
+        if (snap.activeMode == PumpActiveMode::RETRACTING && !stopSent)
+        {
+            stopSent = true;
+            mDispatcher.dispatch(StopBolus{});
+        }
+    });
+    {
+        InSequence order;
+        EXPECT_CALL(mMockDevice, onStopBolusRequest()).Times(1); // immediate: the device ignores it while idle
+        EXPECT_CALL(mMockDevice, onRetractRequest()).Times(1);
+        EXPECT_CALL(mMockDevice, onStopBolusRequest()).Times(1); // follow-up after the retract started
+    }
+
+    // Act
+    dispatchAndFlush(RetractRequest{});
+    PumpStatus stopped{};
+    stopped.operationalState = OperationalState::STANDBY;
+    stopped.retractCompleted = false;
+    stopped.retracted = false;
+    mService.emitStatus(stopped);
+
+    // Assert
+    EXPECT_TRUE(stopSent);
+    EXPECT_EQ(mService.getSafetySupervisor().getActiveMode(), PumpActiveMode::IDLE);
 }
 
 TEST_F(PumpServiceTest, DeviceRefusalOfCalibrationReturnsServiceToIdle)

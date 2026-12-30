@@ -163,14 +163,18 @@ namespace hmi_policy
      * @brief Map a calibration result to severity, title, and next-step text.
      *
      * @param result Outcome from `CalibrationFinished`.
+     * @param plungerRetracted `CalibrationFinished::plungerRetracted`. The reservoir is only mentioned when true.
      * @return Concise notice suitable for the 284x76 display.
      */
-    constexpr CalibrationResultMessage getCalibrationResultMessage(CalibrationResult result)
+    constexpr CalibrationResultMessage getCalibrationResultMessage(CalibrationResult result, bool plungerRetracted)
     {
         switch (result)
         {
         case CalibrationResult::PASSED:
-            return {AlarmSeverity::INFO, "Calibration OK", "Insert reservoir, then prime"};
+            return plungerRetracted
+                       ? CalibrationResultMessage{AlarmSeverity::INFO, "Calibration OK", "Insert reservoir, then prime"}
+                       : CalibrationResultMessage{AlarmSeverity::WARNING, "Calibration OK",
+                                                  "Retract, then insert reservoir"};
         case CalibrationResult::ABORTED:
             return {AlarmSeverity::WARNING, "Calib. Stopped", "Previous state kept"};
         case CalibrationResult::NOT_READY:
@@ -181,6 +185,8 @@ namespace hmi_policy
             return {AlarmSeverity::WARNING, "Plunger Stalled", "Check drive, then retry"};
         case CalibrationResult::SELF_TEST_FAILED:
             return {AlarmSeverity::WARNING, "Self-Test Failed", "Calibration cleared, retry"};
+        case CalibrationResult::STORAGE_FAULT:
+            return {AlarmSeverity::WARNING, "Storage Fault", "Calibration blocked, retry"};
         case CalibrationResult::MOTOR_FAULT:
         default:
             return {AlarmSeverity::WARNING, "Motor Fault", "Check drive, then retract"};

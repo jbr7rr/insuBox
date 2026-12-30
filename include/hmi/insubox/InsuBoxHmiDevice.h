@@ -197,7 +197,7 @@ private:
     void showAlarmOverlay(const AlarmMetadata &alarm, uint8_t unackCount);
     void showCanceledBolusOverlay(const CanceledBolusSummary &summary);
     void showRejectionOverlay(const SafetyRejectionEvent &rejection);
-    void showCalibrationResultOverlay(CalibrationResult result);
+    void showCalibrationResultOverlay(CalibrationResult result, bool plungerRetracted);
     void showStopConfirmOverlay();
     lv_obj_t *createMenuPage(const char *title, lv_event_cb_t backCb);
     lv_obj_t *addMenuItem(lv_obj_t *list, const char *text, lv_event_cb_t clickCb, bool hasSubmenu = false,

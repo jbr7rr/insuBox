@@ -1199,6 +1199,137 @@ TEST_F(InsuBoxDevicePrimeTest, CalibrationMotorFaultClearsLutWithoutRetracting)
     EXPECT_EQ(mTimer.state.startCount, startsAtFault);
 }
 
+TEST_F(InsuBoxDevicePrimeTest, StopAtTheLastCalibrationSampleKeepsThePassButSkipsTheClosingRetract)
+{
+    // Arrange — Stop arrives while the 100% progress is reported, before the closing retract starts
+    TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+    EXPECT_CALL(mPosSensor, getPosition()).WillRepeatedly(Return(0.5f));
+    EXPECT_CALL(mPosSensor, readRawValues()).WillRepeatedly(Return(r2(20000, 20000, 18500, 21000)));
+    retractToBottom(device);
+    const int top = CONFIG_IB_PUMP_RESERVOIR_VOLUME;
+    EXPECT_CALL(mPosSensor, storePositionToLUT(_, _)).WillRepeatedly(Return(true));
+    EXPECT_CALL(mPosSensor, clearLUT()).Times(0);
+    EXPECT_CALL(mPosSensor, restoreSavedLUT()).Times(0);
+    EXPECT_CALL(mCallback, calibrationProgress(_)).Times(AnyNumber());
+    EXPECT_CALL(mCallback, calibrationProgress(100U)).WillOnce([&](uint8_t) { device.stop(); });
+    PumpStatus statusAtResult{};
+    PumpStatus lastStatus{};
+    EXPECT_CALL(mCallback, pumpStatusUpdate(_)).WillRepeatedly([&](const PumpStatus &st) { lastStatus = st; });
+    EXPECT_CALL(mCallback, calibrationFinished(CalibrationResult::PASSED)).WillOnce([&](CalibrationResult) {
+        statusAtResult = lastStatus;
+    });
+
+    // Act
+    device.startCalibration();
+    ASSERT_EQ(device.setMotorPosition(static_cast<float>(top - 1)), 0);
+    runOneMotorStep(device); // top-1 -> top
+    const uint32_t startsAfterSweep = mTimer.state.startCount;
+
+    // Assert
+    ASSERT_TRUE(waitForIdle(device, 1500));
+    k_sleep(K_MSEC(300));
+    EXPECT_EQ(mTimer.state.startCount, startsAfterSweep);
+    EXPECT_EQ(statusAtResult.retracted, std::optional<bool>(false));
+}
+
+TEST_F(InsuBoxDevicePrimeTest, StopDuringTheBottomStopHallReadDoesNotStartTheBackoff)
+{
+    // Arrange — the third homing read confirms the stall; Stop arrives while it is read
+    TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+    ASSERT_EQ(device.setMotorPosition(2.0f), 0);
+    int reads = 0;
+    EXPECT_CALL(mPosSensor, readRawValues()).WillRepeatedly([&]() {
+        if (++reads == 3)
+        {
+            device.stop();
+        }
+        return std::optional<PosSensorReading>(r2(20000, 20000, 18500, 21000));
+    });
+    PumpStatus lastStatus{};
+    EXPECT_CALL(mCallback, pumpStatusUpdate(_)).WillRepeatedly([&](const PumpStatus &st) { lastStatus = st; });
+
+    // Act
+    device.startRetract();
+    runOneMotorStep(device); // seek 1
+    runOneMotorStep(device); // seek 2
+    const uint32_t startsBeforeBackoff = mTimer.state.startCount;
+
+    // Assert
+    ASSERT_TRUE(waitForIdle(device, 1000));
+    k_sleep(K_MSEC(300));
+    EXPECT_EQ(reads, 3);
+    EXPECT_EQ(mTimer.state.startCount, startsBeforeBackoff);
+    EXPECT_FALSE(mTimer.state.running);
+    EXPECT_EQ(lastStatus.retractCompleted, std::optional<bool>(false));
+    EXPECT_FALSE(device.getMotorPosition().has_value());
+}
+
+TEST_F(InsuBoxDevicePrimeTest, ClosingRetractFaultAfterAPassReportsPassedOnlyAfterANotRetractedStatus)
+{
+    // Arrange
+    TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+    EXPECT_CALL(mPosSensor, getPosition()).WillRepeatedly(Return(0.5f));
+    EXPECT_CALL(mPosSensor, readRawValues()).WillRepeatedly(Return(r2(20000, 20000, 18500, 21000)));
+    retractToBottom(device);
+    const int top = CONFIG_IB_PUMP_RESERVOIR_VOLUME;
+    EXPECT_CALL(mPosSensor, storePositionToLUT(_, _)).WillRepeatedly(Return(true));
+    EXPECT_CALL(mCallback, calibrationProgress(_)).Times(AnyNumber());
+    PumpStatus statusAtResult{};
+    PumpStatus lastStatus{};
+    EXPECT_CALL(mCallback, pumpStatusUpdate(_)).WillRepeatedly([&](const PumpStatus &st) { lastStatus = st; });
+    EXPECT_CALL(mCallback, calibrationFinished(CalibrationResult::PASSED)).WillOnce([&](CalibrationResult) {
+        statusAtResult = lastStatus;
+    });
+
+    // Act — driver fault during the first closing seek
+    device.startCalibration();
+    ASSERT_EQ(device.setMotorPosition(static_cast<float>(top - 1)), 0);
+    runOneMotorStep(device); // top-1 -> top
+    ASSERT_EQ(mTimer.waitForStart(500), 0);
+    device.triggerFault();
+
+    // Assert
+    ASSERT_TRUE(waitForIdle(device, 1000));
+    EXPECT_EQ(statusAtResult.retractCompleted, std::optional<bool>(false));
+    EXPECT_EQ(statusAtResult.retracted, std::optional<bool>(false));
+}
+
+TEST_F(InsuBoxDevicePrimeTest, FailedLutDeletionReportsStorageFaultAndALaterStopDoesNotRestoreThatLut)
+{
+    // Arrange — the sweep stalls at 8 U and the saved LUT cannot be deleted
+    TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+    EXPECT_CALL(mPosSensor, isCalibrated()).WillRepeatedly(Return(false));
+    EXPECT_CALL(mPosSensor, readRawValues()).WillRepeatedly(Return(r2(20000, 20000, 18500, 21000)));
+    EXPECT_CALL(mPosSensor, storePositionToLUT(_, _)).WillRepeatedly(Return(true));
+    retractToBottom(device);
+    EXPECT_CALL(mPosSensor, clearLUT()).WillOnce(Return(false)).WillOnce(Return(true));
+    EXPECT_CALL(mPosSensor, restoreSavedLUT()).Times(0);
+    {
+        InSequence results;
+        EXPECT_CALL(mCallback, calibrationFinished(CalibrationResult::STORAGE_FAULT)).Times(1);
+        EXPECT_CALL(mCallback, calibrationFinished(CalibrationResult::ABORTED)).Times(1);
+    }
+
+    // Act 1 — failed sweep, then the closing retract homes the plunger
+    device.startCalibration();
+    for (int step = 0; step < 8; ++step)
+    {
+        runOneMotorStep(device); // 0 -> 8 U
+    }
+    runOneMotorStep(device); // closing retract: seek 1
+    runOneMotorStep(device); // seek 2
+    runOneMotorStep(device); // backoff
+    ASSERT_TRUE(waitForIdle(device, 2500));
+
+    // Act 2 — start again and stop before the first sample
+    device.startCalibration();
+    ASSERT_STREQ(device.getStateName(), "CAL_SENSOR");
+    device.stop();
+
+    // Assert
+    ASSERT_TRUE(waitForIdle(device, 1000));
+}
+
 TEST_F(InsuBoxDevicePrimeTest, PrimeAbortsOnOutOfRangeReadingWithoutSettlingAsStall)
 {
     // Arrange

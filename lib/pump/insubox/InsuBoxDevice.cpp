@@ -210,6 +210,8 @@ void InsuBoxDevice::onBolusRequest(float amount, time_t timestamp, uint32_t deli
 
 void InsuBoxDevice::onStopBolusRequest()
 {
+    // Count first, so a retract or calibration that is being requested right now still sees this Stop.
+    mStopSequence.fetch_add(1U, std::memory_order_acq_rel);
     const State current = mState.load(std::memory_order_acquire);
     if (current == State::PRIMING)
     {
@@ -222,15 +224,9 @@ void InsuBoxDevice::onStopBolusRequest()
         LOG_DBG("Stop bolus");
         mBolusTask.stopRequested.store(true, std::memory_order_release);
     }
-    else if (current == State::CAL_SENSOR)
+    else if (current == State::CAL_SENSOR || current == State::RETRACTING)
     {
-        LOG_INF("Stop requested during calibration");
-        mCalState.stopRequested.store(true, std::memory_order_release);
-    }
-    else if (current == State::RETRACTING)
-    {
-        LOG_INF("Stop requested during retract");
-        mRetractStopRequested.store(true, std::memory_order_release);
+        LOG_INF("Stop requested in state %s", getStateName());
     }
     else if (current == State::IDLE)
     {
@@ -259,11 +255,13 @@ void InsuBoxDevice::onCancelDelivery(uint32_t deliveryId)
 void InsuBoxDevice::onRetractRequest()
 {
     LOG_DBG("Retract request");
+    const uint32_t stopBase = mStopSequence.load(std::memory_order_acquire);
     if (!tryAcquireState(State::RETRACTING))
     {
         LOG_ERR("Cannot handle retract request, device is busy");
         return;
     }
+    mRetractOrCalStopBase.store(stopBase, std::memory_order_release);
     beginRetract();
 }
 
@@ -274,8 +272,7 @@ void InsuBoxDevice::beginRetract()
         LOG_ERR("Invalid state for beginRetract: %s", getStateName());
         return;
     }
-    mRetractState = {};
-    mRetractStopRequested.store(false, std::memory_order_release);
+    mRetractState = {}; // The stop base is kept: a closing retract inherits the calibration's base.
     const int schedErr = k_work_reschedule_for_queue(&mWorkQueue, &mRetractTask.work, K_NO_WAIT);
     if (schedErr < 0)
     {
@@ -284,15 +281,22 @@ void InsuBoxDevice::beginRetract()
     }
 }
 
-void InsuBoxDevice::stopRetractIfRequested()
+bool InsuBoxDevice::isRetractOrCalStopRequested() const
 {
-    if (mState.load(std::memory_order_acquire) != State::RETRACTING)
+    const State current = mState.load(std::memory_order_acquire);
+    if (current != State::RETRACTING && current != State::CAL_SENSOR)
     {
-        return;
+        return false;
     }
-    if (mRetractStopRequested.load(std::memory_order_acquire))
+    return mStopSequence.load(std::memory_order_acquire) != mRetractOrCalStopBase.load(std::memory_order_acquire);
+}
+
+void InsuBoxDevice::stopMotorIfRetractOrCalStopped()
+{
+    if (isRetractOrCalStopRequested())
     {
-        mMotor.stop(); // Stop arrived while this step was being started
+        LOG_INF("Stop arrived while a %s step was being started", getStateName());
+        mMotor.stop();
     }
 }
 
@@ -301,6 +305,7 @@ void InsuBoxDevice::onCalibrateRequest()
     constexpr float HOME_TOLERANCE_UNITS = 0.5f;
 
     LOG_DBG("Calibrate request");
+    const uint32_t stopBase = mStopSequence.load(std::memory_order_acquire);
     bool wasRetracted = false;
     if (!tryAcquireState(State::CAL_SENSOR, &wasRetracted))
     {
@@ -319,6 +324,7 @@ void InsuBoxDevice::onCalibrateRequest()
         return;
     }
 
+    mRetractOrCalStopBase.store(stopBase, std::memory_order_release);
     resetCalState();
     LOG_INF("Calibration sweep started (saved LUT %s)", mPosSensor.isCalibrated() ? "kept until pass" : "none");
     const int schedErr = k_work_reschedule_for_queue(&mWorkQueue, &mCalSensorTask.work, K_MSEC(100));
@@ -700,7 +706,7 @@ void InsuBoxDevice::retractTask()
         return;
     }
 
-    if (mRetractStopRequested.load(std::memory_order_acquire))
+    if (isRetractOrCalStopRequested())
     {
         // Homing re-references the motor position, so it is only trusted before homing starts.
         const bool clearPos =
@@ -784,7 +790,7 @@ void InsuBoxDevice::startRetract()
         else
         {
             armEndPlayTakeUp();
-            stopRetractIfRequested();
+            stopMotorIfRetractOrCalStopped();
         }
         return;
     }
@@ -798,10 +804,33 @@ void InsuBoxDevice::startRetract()
     k_work_reschedule_for_queue(&mWorkQueue, &mRetractTask.work, K_MSEC(50));
 }
 
+bool InsuBoxDevice::updateHomingStallCount(const PosSensorReading &reading)
+{
+    constexpr float HOMING_STALL_THRESHOLD = 20.0f; // 2.0 Gauss in 0.1 G scaled units
+
+    if (mRetractState.phase != HomingPhase::SEEK_STOP)
+    {
+        LOG_ERR("Homing stall check outside the seek phase: %d", static_cast<int>(mRetractState.phase));
+        return false;
+    }
+    if (mRetractState.lastReading.has_value())
+    {
+        const auto delta = PosSensorMath::sensorDistance(reading, *mRetractState.lastReading);
+        if (!delta.has_value())
+        {
+            LOG_ERR("Incomparable position sensor readings during homing; aborting");
+            return false;
+        }
+        LOG_DBG("Homing step %u: sensor delta %.1f", mRetractState.seekSteps, static_cast<double>(*delta));
+        mRetractState.stallCount = (*delta < HOMING_STALL_THRESHOLD) ? (mRetractState.stallCount + 1) : 0;
+    }
+    mRetractState.lastReading = reading;
+    return true;
+}
+
 void InsuBoxDevice::stepBottomHoming()
 {
     constexpr float HOMING_BACKOFF_UNITS = 0.25f;
-    constexpr float HOMING_STALL_THRESHOLD = 20.0f; // 2.0 Gauss in 0.1 G scaled units
     constexpr uint8_t HOMING_STALL_CONSECUTIVE = 2;
     constexpr int HOMING_SPEED = 90;
     constexpr uint8_t HOMING_POWER = 60;
@@ -823,19 +852,19 @@ void InsuBoxDevice::stepBottomHoming()
         return;
     }
 
-    if (mRetractState.lastReading.has_value())
+    if (!updateHomingStallCount(*reading))
     {
-        const auto delta = PosSensorMath::sensorDistance(*reading, *mRetractState.lastReading);
-        if (!delta.has_value())
-        {
-            LOG_ERR("Incomparable position sensor readings during homing; aborting");
-            exitRetractOrCalToIdle(true);
-            return;
-        }
-        LOG_DBG("Homing step %u: sensor delta %.1f", mRetractState.seekSteps, static_cast<double>(*delta));
-        mRetractState.stallCount = (*delta < HOMING_STALL_THRESHOLD) ? (mRetractState.stallCount + 1) : 0;
+        exitRetractOrCalToIdle(true);
+        return;
     }
-    mRetractState.lastReading = reading;
+
+    if (isRetractOrCalStopRequested())
+    {
+        // The Hall read takes time: a Stop during it must not start the next homing or backoff move.
+        LOG_WRN("Retract stopped by user during homing");
+        exitRetractOrCalToIdle(true);
+        return;
+    }
 
     int err = 0;
     if (mRetractState.stallCount >= HOMING_STALL_CONSECUTIVE)
@@ -844,6 +873,10 @@ void InsuBoxDevice::stepBottomHoming()
         mRetractState.phase = HomingPhase::BACKOFF;
         err = mMotor.setPosition(-HOMING_BACKOFF_UNITS);
         err = (err == 0) ? mMotor.moveToPosition(0.0f, HOMING_SPEED, BACKOFF_POWER) : err;
+        if (err == 0)
+        {
+            stopMotorIfRetractOrCalStopped();
+        }
     }
     else if (mRetractState.seekSteps >= mRetractState.maxSeekSteps)
     {
@@ -858,7 +891,7 @@ void InsuBoxDevice::stepBottomHoming()
         if (err == 0)
         {
             armEndPlayTakeUp();
-            stopRetractIfRequested();
+            stopMotorIfRetractOrCalStopped();
         }
     }
 
@@ -968,7 +1001,7 @@ void InsuBoxDevice::calSensorTask()
         return;
     }
 
-    if (mCalState.stopRequested.load(std::memory_order_acquire))
+    if (isRetractOrCalStopRequested())
     {
         finishCalibration(CalibrationResult::ABORTED);
         return;
@@ -1020,9 +1053,9 @@ void InsuBoxDevice::calSensorTask()
         LOG_ERR("Failed to move during calibration: %d", err);
         finishCalibration(CalibrationResult::MOTOR_FAULT);
     }
-    else if (mCalState.stopRequested.load(std::memory_order_acquire))
+    else
     {
-        mMotor.stop(); // Stop arrived while this step was being started
+        stopMotorIfRetractOrCalStopped();
     }
 }
 
@@ -1030,7 +1063,6 @@ void InsuBoxDevice::resetCalState()
 {
     mCalState.flatCount = 0;
     mCalState.lastReportedPct = -1;
-    mCalState.stopRequested.store(false, std::memory_order_release);
     mCalState.lastReading = std::nullopt;
     mCalState.pendingResult = std::nullopt;
 }
@@ -1055,6 +1087,35 @@ void InsuBoxDevice::reportCalibrationProgress(int posIndex)
     mPumpDeviceCallback.calibrationProgress(static_cast<uint8_t>(bucket));
 }
 
+CalibrationResult InsuBoxDevice::invalidateLutAfter(CalibrationResult result)
+{
+    if (result == CalibrationResult::PASSED)
+    {
+        LOG_INF("Calibration passed");
+        mSavedLutBlocked.store(false, std::memory_order_release);
+        return result;
+    }
+
+    if (result == CalibrationResult::ABORTED && !mSavedLutBlocked.load(std::memory_order_acquire))
+    {
+        // A user stop is no evidence of a bad sensor: use the saved LUT again (if there is one).
+        const bool restored = mPosSensor.restoreSavedLUT();
+        LOG_WRN("Calibration stopped by user; saved LUT %s", restored ? "restored" : "not available");
+        return result;
+    }
+
+    // Fail closed: a failed sweep points to a sensor or drive problem, so the old LUT is not trusted either.
+    // A LUT that a failed deletion left in storage stays blocked, also on a later stop, until a sweep passes.
+    LOG_ERR("Calibration result %u; clearing calibration", static_cast<unsigned>(result));
+    if (!mPosSensor.clearLUT())
+    {
+        LOG_ERR("Failed to delete saved LUT; blocking it until a new calibration passes");
+        mSavedLutBlocked.store(true, std::memory_order_release);
+        return CalibrationResult::STORAGE_FAULT;
+    }
+    return result;
+}
+
 void InsuBoxDevice::finishCalibration(CalibrationResult result)
 {
     if (mState.load(std::memory_order_acquire) != State::CAL_SENSOR)
@@ -1063,28 +1124,9 @@ void InsuBoxDevice::finishCalibration(CalibrationResult result)
         return;
     }
 
-    if (result == CalibrationResult::ABORTED)
-    {
-        // A user stop is no evidence of a bad sensor: use the saved LUT again (if there is one).
-        const bool restored = mPosSensor.restoreSavedLUT();
-        LOG_WRN("Calibration stopped by user; saved LUT %s", restored ? "restored" : "not available");
-    }
-    else if (result != CalibrationResult::PASSED)
-    {
-        // Fail closed: a failed sweep points to a sensor or drive problem, so the old LUT is not trusted either.
-        LOG_ERR("Calibration failed (result %u); clearing calibration", static_cast<unsigned>(result));
-        if (!mPosSensor.clearLUT())
-        {
-            LOG_ERR("Failed to delete saved LUT");
-        }
-    }
-    else
-    {
-        LOG_INF("Calibration passed");
-    }
-
-    mCalState.pendingResult = result;
+    // Decide on the closing retract from the sweep result: a storage fault does not change the plunger state.
     const bool retractAfter = (result != CalibrationResult::ABORTED && result != CalibrationResult::MOTOR_FAULT);
+    mCalState.pendingResult = invalidateLutAfter(result);
     if (!retractAfter)
     {
         exitRetractOrCalToIdle();

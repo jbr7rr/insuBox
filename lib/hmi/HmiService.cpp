@@ -274,6 +274,7 @@ bool HmiService::subscribePumpAndSystemEvents()
         {
             utils::lock_guard lock(mStateMutex);
             mState.lastCalibrationResult = finished.result;
+            mState.lastCalibrationPlungerRetracted = finished.plungerRetracted;
             ++mState.calibrationResultSequence;
         }
         k_work_submit_to_queue(&mWorkQueue, &mStateUpdateTask.work);

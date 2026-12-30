@@ -847,8 +847,64 @@ TEST_F(InsuBoxHmiDeviceTest, calibration_Should_ShowProgressAndThenTheResult)
     EXPECT_FALSE(shows("Self-Test Failed"));
 
     mState.lastCalibrationResult = CalibrationResult::PASSED;
+    mState.lastCalibrationPlungerRetracted = true;
     ++mState.calibrationResultSequence;
     update();
     EXPECT_TRUE(shows("Calibration OK"));
+    EXPECT_TRUE(shows("Insert reservoir, then prime"));
     press(INPUT_KEY_ENTER);
+
+    // Act and assert: a pass without a confirmed retract never says to insert the reservoir
+    mState.lastCalibrationPlungerRetracted = false;
+    ++mState.calibrationResultSequence;
+    update();
+    EXPECT_TRUE(shows("Calibration OK"));
+    EXPECT_TRUE(shows("Retract, then insert reservoir"));
+    EXPECT_FALSE(shows("Insert reservoir, then prime"));
+    press(INPUT_KEY_ENTER);
+}
+
+TEST_F(InsuBoxHmiDeviceTest, calibration_Should_KeepTheResultAndStopBehindTheKeylock)
+{
+    // Arrange — a long sweep: the display sleeps and the keypad locks
+    goHome();
+    mState.pump.activeMode = PumpActiveMode::CALIBRATING;
+    mState.pump.calibrationProgressPct = 60U;
+    update();
+    onQueue([]() { sDevice->setDisplayPower(false); });
+    k_msleep(50);
+
+    // Act and assert: Stop needs the unlock first
+    press(INPUT_KEY_ENTER); // wakes only
+    press(INPUT_KEY_ENTER);
+    EXPECT_EQ(sCallback.stops, 0);
+    press(INPUT_KEY_UP);
+    press(INPUT_KEY_DOWN);
+    press(INPUT_KEY_ENTER);
+    EXPECT_FALSE(shows("LOCK"));
+    press(INPUT_KEY_ENTER);
+    EXPECT_EQ(sCallback.stops, 1);
+
+    // Act — the result arrives while the keypad is locked again
+    onQueue([]() { sDevice->setDisplayPower(false); });
+    k_msleep(50);
+    mState.pump.activeMode = PumpActiveMode::IDLE;
+    mState.pump.calibrationProgressPct = 0U;
+    mState.lastCalibrationResult = CalibrationResult::ABORTED;
+    mState.lastCalibrationPlungerRetracted = false;
+    ++mState.calibrationResultSequence;
+    update();
+
+    // Assert: the notice wakes the display, the lock badge moves to the right column, and OK needs the unlock
+    EXPECT_TRUE(displayOn());
+    ASSERT_TRUE(shows("Calib. Stopped"));
+    EXPECT_EQ(lockOverlayY(), 6);
+    press(INPUT_KEY_ENTER);
+    EXPECT_TRUE(shows("Calib. Stopped"));
+    press(INPUT_KEY_UP);
+    press(INPUT_KEY_DOWN);
+    press(INPUT_KEY_ENTER);
+    EXPECT_TRUE(shows("Calib. Stopped"));
+    press(INPUT_KEY_ENTER);
+    EXPECT_FALSE(shows("Calib. Stopped"));
 }

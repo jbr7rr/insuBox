@@ -830,12 +830,13 @@ TEST_F(HmiServiceTest, calibration_Should_DispatchRequestAndKeepTheLastResultFor
 
     // Act
     static_cast<IHmiCallback &>(mHmiService).calibrateRequest();
-    mEventDispatcher.dispatch(CalibrationFinished{CalibrationResult::STALLED});
+    mEventDispatcher.dispatch(CalibrationFinished{CalibrationResult::STALLED, true});
     mHmiService.flushWork();
 
     // Assert
     EXPECT_EQ(calibrateCount, 1);
     const HmiState state = mHmiService.getState();
     EXPECT_EQ(state.lastCalibrationResult, CalibrationResult::STALLED);
+    EXPECT_TRUE(state.lastCalibrationPlungerRetracted);
     EXPECT_EQ(state.calibrationResultSequence, sequenceBefore + 1U);
 }

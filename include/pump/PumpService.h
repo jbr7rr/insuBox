@@ -233,7 +233,7 @@ private:
 
     void handleBolusRequest(const BolusRequest &request, const StartConditions &conditions);
     void handleStopBolus();
-    void handleRetractRequest();
+    void handleRetractRequest(uint32_t stopGeneration);
     void handlePrimeRequest(uint32_t stopGeneration);
     void handleCalibrateRequest(uint32_t stopGeneration);
     void handleTempBasalRequest(const TempBasalRequest &request);

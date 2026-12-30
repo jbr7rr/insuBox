@@ -198,13 +198,16 @@ private:
         uint8_t retries = 0;
         std::optional<PosSensorReading> lastReading = std::nullopt;
     } mRetractState;
-    std::atomic<bool> mRetractStopRequested = false; ///< Set by Stop; checked before every retract step.
+    /// Counts every Stop request, in any state. A retract or calibration is stopped when this differs from
+    /// mRetractOrCalStopBase, so a Stop is never lost by a flag reset between steps or phases.
+    std::atomic<uint32_t> mStopSequence = 0U;
+    std::atomic<uint32_t> mRetractOrCalStopBase = 0U; ///< mStopSequence when the running motion was requested.
+    std::atomic<bool> mSavedLutBlocked = false;       ///< The saved LUT could not be deleted: never restore it.
 
     struct CalState
     {
         uint8_t flatCount = 0;
         int16_t lastReportedPct = -1;
-        std::atomic<bool> stopRequested = false;
         std::optional<PosSensorReading> lastReading = std::nullopt;
         std::optional<CalibrationResult> pendingResult = std::nullopt; ///< Sent after the closing retract.
     } mCalState;
@@ -245,9 +248,12 @@ private:
     void retractTask();
     void startRetract();
     void stepBottomHoming();
+    bool updateHomingStallCount(const PosSensorReading &reading);
     void finishRetract();
     void beginRetract();
-    void stopRetractIfRequested();
+    bool isRetractOrCalStopRequested() const;
+    void stopMotorIfRetractOrCalStopped();
+    CalibrationResult invalidateLutAfter(CalibrationResult result);
     bool isCalibrationStalled(int posIndex, const PosSensorReading &reading);
     void calSensorTask();
     void resetCalState();
