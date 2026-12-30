@@ -195,6 +195,7 @@ private:
         uint16_t maxSeekSteps = 0;
         uint8_t stallCount = 0;
         uint8_t retries = 0;
+        std::atomic<bool> stopRequested = false;
         std::optional<PosSensorReading> lastReading = std::nullopt;
     } mRetractState;
 

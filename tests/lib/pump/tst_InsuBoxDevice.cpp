@@ -1155,6 +1155,87 @@ TEST_F(InsuBoxDevicePrimeTest, ExplicitCalibrationReturnRetractStopAndFaultRepor
     }
 }
 
+TEST_F(InsuBoxDevicePrimeTest, ExplicitCalibrationStopDuringHallReadOr100PercentCallbackStartsZeroFurtherMoves)
+{
+    // Case 1: Stop arrives inside readRawValues() at pos 0 -> zero motor starts, ABORTED
+    {
+        TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+        ASSERT_EQ(device.setMotorPosition(0.0f), 0);
+
+        EXPECT_CALL(mPosSensor, invalidateCalibration()).WillOnce(Return(true));
+        EXPECT_CALL(mPosSensor, isCalibrated()).WillRepeatedly(Return(false));
+        EXPECT_CALL(mPosSensor, readRawValues()).WillOnce([&]() {
+            device.stop();
+            return r2(20000U, 20000U, 18500U, 21000U);
+        });
+        EXPECT_CALL(mPosSensor, storePositionToLUT(0, _)).WillOnce(Return(true));
+
+        CalibrationProgressUpdate lastUpdate{};
+        EXPECT_CALL(mCallback, calibrationProgressUpdate(_)).WillRepeatedly([&](const CalibrationProgressUpdate &u) {
+            lastUpdate = u;
+        });
+
+        device.startCalibrate();
+
+        ASSERT_TRUE(waitForIdle(device, 1500));
+        EXPECT_EQ(mDriver.state.enableCount, 0U);
+        EXPECT_EQ(mDriver.state.stepPulseCount, 0U);
+        EXPECT_TRUE(lastUpdate.completed);
+        EXPECT_EQ(lastUpdate.outcome, CalibrationOutcome::ABORTED);
+    }
+
+    // Case 2: Stop arrives inside 100% progress callback -> zero return-retract starts, PASSED_RETRACT_NEEDED
+    {
+        mEventLog.clear();
+        mDriver.reset();
+        mTimer.reset();
+        TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+        ASSERT_EQ(device.setMotorPosition(0.0f), 0);
+
+        bool calibrated = false;
+        EXPECT_CALL(mPosSensor, invalidateCalibration()).WillOnce([&]() {
+            calibrated = false;
+            return true;
+        });
+        EXPECT_CALL(mPosSensor, isCalibrated()).WillRepeatedly([&]() { return calibrated; });
+        int sampleIdx = 0;
+        EXPECT_CALL(mPosSensor, readRawValues()).WillRepeatedly([&]() {
+            ++sampleIdx;
+            const uint16_t x1 = static_cast<uint16_t>(18000 + ((sampleIdx * 37) % 4000));
+            return r2(x1, 20000U, 18500U, 21000U);
+        });
+        EXPECT_CALL(mPosSensor, storePositionToLUT(_, _)).WillRepeatedly([&](int pos, const PosSensorReading &) {
+            if (pos == CONFIG_IB_PUMP_RESERVOIR_VOLUME)
+            {
+                calibrated = true;
+            }
+            return true;
+        });
+
+        uint32_t enablesAt100 = 0U;
+        CalibrationProgressUpdate lastUpdate{};
+        EXPECT_CALL(mCallback, calibrationProgressUpdate(_)).WillRepeatedly([&](const CalibrationProgressUpdate &u) {
+            lastUpdate = u;
+            if (!u.completed && u.percent == 100U)
+            {
+                enablesAt100 = mDriver.state.enableCount;
+                device.stop();
+            }
+        });
+
+        device.startCalibrate();
+        for (int step = 0; step < CONFIG_IB_PUMP_RESERVOIR_VOLUME; ++step)
+        {
+            runOneMotorStep(device);
+        }
+
+        ASSERT_TRUE(waitForIdle(device, 1500));
+        EXPECT_EQ(mDriver.state.enableCount, enablesAt100);
+        EXPECT_TRUE(lastUpdate.completed);
+        EXPECT_EQ(lastUpdate.outcome, CalibrationOutcome::PASSED_RETRACT_NEEDED);
+    }
+}
+
 TEST_F(InsuBoxDevicePrimeTest, PrimeAbortsOnOutOfRangeReadingWithoutSettlingAsStall)
 {
     // Arrange
