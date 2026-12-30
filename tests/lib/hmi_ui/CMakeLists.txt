@@ -12,6 +12,7 @@ set(SOURCES
     ../../../lib/hmi/insubox/ui/BolusScreen.cpp
     ../../../lib/hmi/insubox/ui/HoldConfirmScreen.cpp
     ../../../lib/hmi/insubox/ui/AlarmOverlay.cpp
+    ../../../lib/hmi/insubox/ui/KeylockOverlay.cpp
     ../../../lib/hmi/insubox/ui/TbrScreen.cpp
     ../../../lib/hmi/insubox/ui/BasalEditorScreen.cpp
     ../../../lib/hmi/insubox/ui/PairPhoneScreen.cpp
@@ -28,6 +29,7 @@ set(SOURCES
     tst_PairingText.cpp
     tst_PairPhoneVfb.cpp
     tst_TimeScreenVfb.cpp
+    tst_Keylock.cpp
 )
 
 target_include_directories(app PRIVATE

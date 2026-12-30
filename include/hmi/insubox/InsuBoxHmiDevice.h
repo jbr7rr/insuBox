@@ -18,6 +18,8 @@ namespace hmi_ui
     class BolusScreen;
     struct HoldConfirmConfig;
     class HoldConfirmScreen;
+    class KeylockOverlay;
+    class KeylockState;
     class MainScreen;
     class SafetyLimitsScreen;
     class SettingsScreen;
@@ -62,6 +64,9 @@ protected:
     void onBtBluetoothStateChanged(struct bt_conn *conn, BtState state) override;
     void onBtPairingStateChanged(const BtPairingStateChanged &pairing) override;
     void onStateUpdated(const HmiState &state) override;
+    void setDisplayPower(bool on);
+    bool isDisplayOn() const;
+    bool isKeylocked() const;
 
 private:
     enum class ActiveOverlayKind : uint8_t
@@ -126,6 +131,8 @@ private:
     IHmiCallback &mHmiCallback;
     k_work_q &mWorkQueue;
     hmi_ui::WakeKeyFilter &mWakeFilter;
+    hmi_ui::KeylockState &mKeylock;
+    hmi_ui::KeylockOverlay &mKeylockOverlay;
     hmi_ui::MainScreen &mMainScreen;
     hmi_ui::BolusScreen &mBolusScreen;
     hmi_ui::HoldConfirmScreen &mHoldConfirmScreen;
@@ -194,7 +201,7 @@ private:
     void answerPairingRequest(bool accept);
     void dropPairingRequest(const bt_conn *conn);
     void displayUpdateTask();
-    void setDisplayPower(bool on);
+    void syncKeylockOverlay();
     void setBacklight(bool on);
     void handleInputRead(lv_indev_t *indev, lv_indev_data_t *data);
 

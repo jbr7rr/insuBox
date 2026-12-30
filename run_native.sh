@@ -19,6 +19,7 @@ Arguments:
 Options:
   -f, --forget    Start with empty flash: forgets the paired phone and all settings
   -p, --pristine  Force a pristine rebuild
+  -s, --shell     Enable the interactive Zephyr shell (ib commands) in the terminal
   -h, --help      Show this help message
 
 Keys: Up, Down and Enter in the display window. Ctrl+C stops the pump.
@@ -54,6 +55,7 @@ find_devkit() {
 controller=""
 pristine=false
 forget=false
+shell=false
 
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -62,6 +64,9 @@ while [ $# -gt 0 ]; do
             ;;
         -p|--pristine)
             pristine=true
+            ;;
+        -s|--shell)
+            shell=true
             ;;
         -h|--help)
             usage
@@ -89,13 +94,22 @@ elif [[ "$controller" == /dev/* ]] && ! is_controller "$controller"; then
     exit 1
 fi
 
+overlay="boards/native_sim.conf"
+if [ "$shell" = true ]; then
+    BUILD_DIR="build_native_shell"
+    overlay="boards/native_sim.conf;shell.conf"
+fi
+
 if [ "$pristine" = true ] || [ ! -f "$BUILD_DIR/build.ninja" ]; then
-    west build -d "$BUILD_DIR" -p always -b native_sim/native/64 app -- -DOVERLAY_CONFIG="boards/native_sim.conf"
+    west build -d "$BUILD_DIR" -p always -b native_sim/native/64 app -- -DOVERLAY_CONFIG="$overlay"
 else
     west build -d "$BUILD_DIR"
 fi
 
 run=("./$BUILD_DIR/zephyr/zephyr.exe" "-flash=$FLASH_FILE" "-display_zoom_pct=200")
+if [ "$shell" = true ]; then
+    run+=("-uart_stdinout")
+fi
 if [ "$forget" = true ]; then
     run+=("-flash_erase")
 fi
@@ -117,8 +131,13 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT TERM
 
-# In the background, so that Ctrl+C reaches this script even if the simulator hangs.
+# In the background by default so Ctrl+C reaches this script even if the simulator hangs.
+# With --shell, keep stdin attached in the foreground so the Zephyr shell is interactive.
 run_sim() {
+    if [ "$shell" = true ]; then
+        "${run[@]}" "$@"
+        return $?
+    fi
     "${run[@]}" "$@" &
     sim_pid=$!
     # When its window is closed, the simulator can hang half-stopped: state Z, but with threads left (l).

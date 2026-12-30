@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <cstdio>
 #include <hmi/insubox/InsuBoxHmiDevice.h>
 
@@ -17,6 +18,8 @@
 #include "ui/BasalEditorScreen.h"
 #include "ui/BolusScreen.h"
 #include "ui/HoldConfirmScreen.h"
+#include "ui/KeylockOverlay.h"
+#include "ui/KeylockState.h"
 #include "ui/MainScreen.h"
 #include "ui/PairPhoneScreen.h"
 #include "ui/SafetyLimitsScreen.h"
@@ -45,6 +48,8 @@ namespace
 struct InsuBoxHmiDevice::UiInstances
 {
     hmi_ui::WakeKeyFilter wakeFilter{};
+    hmi_ui::KeylockState keylock{};
+    hmi_ui::KeylockOverlay keylockOverlay{};
     hmi_ui::MainScreen mainScreen{};
     hmi_ui::BolusScreen bolusScreen{};
     hmi_ui::HoldConfirmScreen holdConfirmScreen{};
@@ -66,6 +71,7 @@ InsuBoxHmiDevice::UiInstances &InsuBoxHmiDevice::uiInstances()
 
 InsuBoxHmiDevice::InsuBoxHmiDevice(IHmiCallback &hmiCallback, k_work_q &workQueue)
     : mHmiCallback(hmiCallback), mWorkQueue(workQueue), mWakeFilter(uiInstances().wakeFilter),
+      mKeylock(uiInstances().keylock), mKeylockOverlay(uiInstances().keylockOverlay),
       mMainScreen(uiInstances().mainScreen), mBolusScreen(uiInstances().bolusScreen),
       mHoldConfirmScreen(uiInstances().holdConfirmScreen), mAlarmOverlay(uiInstances().alarmOverlay),
       mTbrScreen(uiInstances().tbrScreen), mBasalEditorScreen(uiInstances().basalEditorScreen),
@@ -123,6 +129,8 @@ void InsuBoxHmiDevice::init()
     mOrigInputReadCb = lv_indev_get_read_cb(mInputDevice);
     sWakeFilterDevice = this;
     mWakeFilter.reset();
+    mKeylock.unlock();
+    mKeylockOverlay.close();
     if (mOrigInputReadCb != nullptr)
     {
         lv_indev_set_read_cb(mInputDevice, [](lv_indev_t *indev, lv_indev_data_t *data) {
@@ -370,6 +378,7 @@ void InsuBoxHmiDevice::showMainScreen()
     mMainScreen.create(lv_screen_active(), callbacks);
     mMainScreen.update(mState);
     lv_group_set_editing(lv_group_get_default(), false);
+    syncKeylockOverlay();
 }
 
 void InsuBoxHmiDevice::showBolusScreen()
@@ -1365,6 +1374,7 @@ void InsuBoxHmiDevice::refreshNotifications()
         return;
     }
     refreshPhoneNotices();
+    syncKeylockOverlay();
 }
 
 void InsuBoxHmiDevice::refreshPhoneNotices()
@@ -1443,6 +1453,7 @@ void InsuBoxHmiDevice::showPhoneZoneOverlay()
         }
     };
     mAlarmOverlay.show(lv_screen_active(), mInputDevice, content, callbacks);
+    syncKeylockOverlay();
 }
 
 void InsuBoxHmiDevice::showPhoneNotice(const char *title, const char *detail)
@@ -1467,6 +1478,7 @@ void InsuBoxHmiDevice::showPhoneNotice(const char *title, const char *detail)
         }
     };
     mAlarmOverlay.show(lv_screen_active(), mInputDevice, content, callbacks);
+    syncKeylockOverlay();
 }
 
 void InsuBoxHmiDevice::prepareModalTakeover()
@@ -1513,6 +1525,7 @@ void InsuBoxHmiDevice::showAlarmOverlay(const AlarmMetadata &alarm, uint8_t unac
     };
 
     mAlarmOverlay.show(lv_screen_active(), mInputDevice, content, callbacks);
+    syncKeylockOverlay();
     lv_disp_trig_activity(nullptr);
 }
 
@@ -1547,6 +1560,7 @@ void InsuBoxHmiDevice::showCanceledBolusOverlay(const CanceledBolusSummary &summ
     };
 
     mAlarmOverlay.show(lv_screen_active(), mInputDevice, content, callbacks);
+    syncKeylockOverlay();
     lv_disp_trig_activity(nullptr);
 }
 
@@ -1577,6 +1591,7 @@ void InsuBoxHmiDevice::showRejectionOverlay(const SafetyRejectionEvent &rejectio
     };
 
     mAlarmOverlay.show(lv_screen_active(), mInputDevice, content, callbacks);
+    syncKeylockOverlay();
     lv_disp_trig_activity(nullptr);
 }
 
@@ -1624,6 +1639,7 @@ void InsuBoxHmiDevice::showStopConfirmOverlay()
     };
 
     mAlarmOverlay.show(lv_screen_active(), mInputDevice, content, callbacks);
+    syncKeylockOverlay();
     lv_disp_trig_activity(nullptr);
 }
 
@@ -1642,12 +1658,58 @@ void InsuBoxHmiDevice::handleInputRead(lv_indev_t *indev, lv_indev_data_t *data)
     }
     if (!swallowed && mDisplayOn)
     {
+        bool justUnlocked = false;
+        bool stepChanged = false;
+        if (mKeylock.filter(*data, justUnlocked, stepChanged))
+        {
+            if (justUnlocked)
+            {
+                mKeylockOverlay.close();
+                mWakeFilter.swallowUntilRelease();
+                lv_disp_trig_activity(nullptr);
+                mHmiCallback.playChime(AudioTone::HMI_KEY_CLICK);
+            }
+            else if (stepChanged)
+            {
+                mKeylockOverlay.setStep(mKeylock.step());
+                lv_disp_trig_activity(nullptr);
+                if (mKeylock.step() > 0U)
+                {
+                    mHmiCallback.playChime(AudioTone::HMI_KEY_CLICK);
+                }
+            }
+            return;
+        }
         if (mHoldConfirmScreen.isHolding() && !mWakeFilter.isEnterHeldContinuously())
         {
             mHoldConfirmScreen.cancelHold();
         }
         lv_group_t *group = lv_indev_get_group(indev);
         hmi_ui::WakeKeyFilter::mapEditDirection(*data, group != nullptr && lv_group_get_editing(group));
+    }
+}
+
+bool InsuBoxHmiDevice::isDisplayOn() const
+{
+    return mDisplayOn;
+}
+
+bool InsuBoxHmiDevice::isKeylocked() const
+{
+    return mKeylock.isLocked();
+}
+
+void InsuBoxHmiDevice::syncKeylockOverlay()
+{
+    if (mKeylock.isLocked())
+    {
+        const auto placement = mAlarmOverlay.isOpen() ? hmi_ui::KeylockOverlay::Placement::RIGHT_COLUMN
+                                                      : hmi_ui::KeylockOverlay::Placement::MAIN_BOTTOM;
+        mKeylockOverlay.show(lv_screen_active(), mKeylock.step(), placement);
+    }
+    else
+    {
+        mKeylockOverlay.close();
     }
 }
 
@@ -1678,6 +1740,7 @@ void InsuBoxHmiDevice::setDisplayPower(bool on)
         pm_device_action_run(mDisplayDevice, PM_DEVICE_ACTION_RESUME);
         display_blanking_off(mDisplayDevice);
         setBacklight(true);
+        syncKeylockOverlay();
         lv_disp_trig_activity(nullptr);
     }
     else
@@ -1686,16 +1749,27 @@ void InsuBoxHmiDevice::setDisplayPower(bool on)
         setBacklight(false);
         display_blanking_on(mDisplayDevice);
         pm_device_action_run(mDisplayDevice, PM_DEVICE_ACTION_SUSPEND);
+        if (mWakeFilter.isAnyKeyHeld())
+        {
+            mWakeFilter.swallowUntilRelease();
+        }
+        mKeylock.lock();
         if (!mOnMainScreen)
         {
             showMainScreen();
+        }
+        else
+        {
+            syncKeylockOverlay();
         }
     }
 }
 
 void InsuBoxHmiDevice::displayUpdateTask()
 {
-    const uint32_t displayTimeoutMs = static_cast<uint32_t>(mState.displayTimeoutSec) * 1000U;
+    const uint32_t userTimeoutMs = static_cast<uint32_t>(mState.displayTimeoutSec) * 1000U;
+    const uint32_t displayTimeoutMs =
+        mKeylock.isLocked() ? std::min(hmi_ui::KeylockState::LOCKED_WAKE_TIMEOUT_MS, userTimeoutMs) : userTimeoutMs;
     if (lv_disp_get_inactive_time(nullptr) >= displayTimeoutMs && mDisplayOn)
     {
         setDisplayPower(false);

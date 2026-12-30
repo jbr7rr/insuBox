@@ -71,7 +71,10 @@ namespace
     public:
         using InsuBoxHmiDevice::init;
         using InsuBoxHmiDevice::InsuBoxHmiDevice;
+        using InsuBoxHmiDevice::isDisplayOn;
+        using InsuBoxHmiDevice::isKeylocked;
         using InsuBoxHmiDevice::onStateUpdated;
+        using InsuBoxHmiDevice::setDisplayPower;
     };
 
     bool isShown(lv_obj_t *obj, const char *text)
@@ -88,6 +91,25 @@ namespace
             }
         }
         return false;
+    }
+
+    int32_t findLabelParentY(lv_obj_t *obj, const char *text)
+    {
+        if (lv_obj_check_type(obj, &lv_label_class) && std::strstr(lv_label_get_text(obj), text) != nullptr &&
+            lv_obj_is_visible(obj))
+        {
+            lv_obj_t *parent = lv_obj_get_parent(obj);
+            return (parent != nullptr) ? lv_obj_get_y(parent) : -1;
+        }
+        for (uint32_t i = 0U; i < lv_obj_get_child_count(obj); ++i)
+        {
+            const int32_t y = findLabelParentY(lv_obj_get_child(obj, static_cast<int32_t>(i)), text);
+            if (y >= 0)
+            {
+                return y;
+            }
+        }
+        return -1;
     }
 
     /// The real screen device on a dummy display. LVGL only runs on the queue, as in the firmware.
@@ -156,6 +178,20 @@ namespace
             bool found = false;
             onQueue([&found, text]() { found = isShown(lv_screen_active(), text); });
             return found;
+        }
+
+        static int32_t lockOverlayY()
+        {
+            int32_t y = -1;
+            onQueue([&y]() { y = findLabelParentY(lv_screen_active(), "LOCK"); });
+            return y;
+        }
+
+        static bool displayOn()
+        {
+            bool on = false;
+            onQueue([&on]() { on = sDevice->isDisplayOn(); });
+            return on;
         }
 
         void changeZoneFromPhone()
@@ -396,6 +432,212 @@ TEST_F(InsuBoxHmiDeviceTest, therapyMenu_Should_FollowAStopFromThePhone)
     // Assert
     EXPECT_FALSE(shows("Insulin starts again"));
     EXPECT_TRUE(shows("Therapy"));
+}
+
+TEST_F(InsuBoxHmiDeviceTest, keylock_Should_LockOnSleepAndRequireUpDownEnterToUnlock)
+{
+    // Arrange: unlocked at boot; make sure Menu is reachable
+    mState.pump.primed = false;
+    mState.pump.deliveryReady = false;
+    update();
+    bool locked = false;
+    onQueue([&locked]() { locked = sDevice->isKeylocked(); });
+    ASSERT_FALSE(locked);
+
+    // Act 1: sleep display -> must lock
+    onQueue([]() { sDevice->setDisplayPower(false); });
+    k_msleep(50);
+    onQueue([&locked]() { locked = sDevice->isKeylocked(); });
+    EXPECT_TRUE(locked);
+
+    // Act 2: wake press on ENTER only wakes the screen and shows LOCK without opening Menu
+    press(INPUT_KEY_ENTER);
+    EXPECT_TRUE(shows("LOCK"));
+    EXPECT_FALSE(shows("Therapy"));
+
+    // Act 3: stray ENTER press while locked does not open Menu
+    press(INPUT_KEY_ENTER);
+    EXPECT_TRUE(shows("LOCK"));
+    EXPECT_FALSE(shows("Therapy"));
+
+    // Act 4: Up -> Down -> Enter unlocks and does NOT click Menu underneath
+    press(INPUT_KEY_UP);
+    press(INPUT_KEY_DOWN);
+    press(INPUT_KEY_ENTER);
+    onQueue([&locked]() { locked = sDevice->isKeylocked(); });
+
+    // Assert: unlocked, LOCK overlay gone, still on MainScreen (Menu not accidentally opened)
+    EXPECT_FALSE(locked);
+    EXPECT_FALSE(shows("LOCK"));
+    EXPECT_FALSE(shows("Therapy"));
+
+    // Act 5: subsequent deliberate ENTER opens Menu normally
+    press(INPUT_KEY_ENTER);
+    EXPECT_TRUE(shows("Therapy"));
+}
+
+TEST_F(InsuBoxHmiDeviceTest, keylock_Should_BlockAlarmAckUntilUnlocked)
+{
+    // Arrange: sleep display so keypad is locked
+    onQueue([]() { sDevice->setDisplayPower(false); });
+    k_msleep(50);
+
+    // Act 1: critical alarm arrives while asleep -> wakes screen with alarm AND LOCK overlay
+    mState.pump.annunciations.updateAnnunciation(AnnunciationType::OCCLUSION_DETECTED, false);
+    update();
+
+    // Assert 1: alarm title and LOCK overlay are both visible
+    ASSERT_TRUE(shows("Occlusion"));
+    ASSERT_TRUE(shows("LOCK"));
+
+    // Act 2: stray ENTER while locked must NOT acknowledge the alarm
+    press(INPUT_KEY_ENTER);
+    EXPECT_EQ(sCallback.alarmAcks, 0);
+    EXPECT_TRUE(shows("Occlusion"));
+    EXPECT_TRUE(shows("LOCK"));
+
+    // Act 3: unlock with Up -> Down -> Enter; alarm remains visible and unacknowledged
+    press(INPUT_KEY_UP);
+    press(INPUT_KEY_DOWN);
+    press(INPUT_KEY_ENTER);
+    EXPECT_EQ(sCallback.alarmAcks, 0);
+    EXPECT_FALSE(shows("LOCK"));
+    EXPECT_TRUE(shows("Occlusion"));
+
+    // Act 4: deliberate ENTER now acknowledges the alarm
+    press(INPUT_KEY_ENTER);
+    EXPECT_EQ(sCallback.alarmAcks, 1);
+
+    // Cleanup
+    mState.pump.annunciations = {};
+    update();
+}
+
+TEST_F(InsuBoxHmiDeviceTest, keylock_Should_BlockBolusStopUntilUnlocked_When_PhoneStartsBolusWhileAsleep)
+{
+    // Arrange: sleep display so keypad is locked
+    onQueue([]() { sDevice->setDisplayPower(false); });
+    k_msleep(50);
+
+    // Act 1: phone starts a bolus while pump is asleep
+    mState.pump.activeMode = PumpActiveMode::DELIVERING_BOLUS;
+    mState.hasBolusProgress = true;
+    mState.bolusProgress.kind = DeliveryKind::BOLUS;
+    mState.bolusProgress.requestedAmount = 2.0f;
+    mState.bolusProgress.deliveredAmount = 0.25f;
+    update();
+
+    // Assert 1: LOCK overlay is visible and stray ENTER cannot open Stop Bolus? or stop delivery
+    ASSERT_TRUE(shows("LOCK"));
+    press(INPUT_KEY_ENTER);
+    EXPECT_FALSE(shows("Stop Bolus?"));
+    EXPECT_EQ(sCallback.stops, 0);
+
+    // Act 2: unlock with Up -> Down -> Enter, then press ENTER to open Stop Bolus?
+    press(INPUT_KEY_UP);
+    press(INPUT_KEY_DOWN);
+    press(INPUT_KEY_ENTER);
+    EXPECT_FALSE(shows("LOCK"));
+    EXPECT_FALSE(shows("Stop Bolus?"));
+
+    press(INPUT_KEY_ENTER);
+    ASSERT_TRUE(shows("Stop Bolus?"));
+    press(INPUT_KEY_ENTER);
+
+    // Assert 2: bolus stop request dispatched only after deliberate unlock + confirm
+    EXPECT_EQ(sCallback.stops, 1);
+
+    // Cleanup
+    finishDelivery();
+}
+
+TEST_F(InsuBoxHmiDeviceTest, keylock_Should_StayAsleepWhenWakeKeyHeldAcrossTimeouts)
+{
+    // Arrange: let the display sleep via real inactivity (15 s min timeout; fast in native_sim virtual time)
+    mState.displayTimeoutSec = 15U;
+    update();
+    k_msleep(16000);
+    ASSERT_FALSE(displayOn());
+
+    // Act 1: press and hold ENTER to wake, then keep holding past two 8 s locked timeouts
+    (void)input_report_key(nullptr, INPUT_KEY_ENTER, 1, true, K_FOREVER);
+    k_msleep(100);
+    ASSERT_TRUE(displayOn());
+    ASSERT_TRUE(shows("LOCK"));
+
+    k_msleep(9000);
+    EXPECT_FALSE(displayOn());
+
+    k_msleep(9000);
+    EXPECT_FALSE(displayOn());
+
+    // Act 2: an alarm arriving while key is still held must still wake the display
+    mState.pump.annunciations.updateAnnunciation(AnnunciationType::OCCLUSION_DETECTED, false);
+    update();
+    EXPECT_TRUE(displayOn());
+    EXPECT_TRUE(shows("Occlusion"));
+    mState.pump.annunciations = {};
+    update();
+
+    // Let it sleep again while still held, then release and wake with a fresh press
+    k_msleep(9000);
+    EXPECT_FALSE(displayOn());
+    (void)input_report_key(nullptr, INPUT_KEY_ENTER, 0, true, K_FOREVER);
+    k_msleep(100);
+    EXPECT_FALSE(displayOn());
+
+    press(INPUT_KEY_ENTER);
+    EXPECT_TRUE(displayOn());
+    EXPECT_TRUE(shows("LOCK"));
+
+    // Cleanup: unlock and restore normal timeout
+    press(INPUT_KEY_UP);
+    press(INPUT_KEY_DOWN);
+    press(INPUT_KEY_ENTER);
+    mState.displayTimeoutSec = 60U;
+    update();
+}
+
+TEST_F(InsuBoxHmiDeviceTest, keylock_Should_RestoreBottomPlacement_When_ModalClosesWhileLocked)
+{
+    // Arrange: sleep display so keypad is locked on MainScreen (bottom bar at y = 52)
+    onQueue([]() { sDevice->setDisplayPower(false); });
+    k_msleep(50);
+    ASSERT_EQ(lockOverlayY(), 52);
+
+    // Act 1: raise alarm while locked -> moves lock overlay to right column (y = 6)
+    mState.pump.annunciations.updateAnnunciation(AnnunciationType::OCCLUSION_DETECTED, false);
+    update();
+    ASSERT_TRUE(shows("Occlusion"));
+    EXPECT_EQ(lockOverlayY(), 6);
+
+    // Act 2: clear alarm via state update while still locked -> must restore bottom bar (y = 52)
+    mState.pump.annunciations = {};
+    update();
+    EXPECT_FALSE(shows("Occlusion"));
+    EXPECT_EQ(lockOverlayY(), 52);
+
+    // Act 3: phone time-zone prompt while locked (y = 6), displaced by a phone bolus -> restores y = 52
+    mState.pump.waitingPhoneZone = PhoneTimeZone{540, 0};
+    update();
+    ASSERT_TRUE(shows("New time zone?"));
+    EXPECT_EQ(lockOverlayY(), 6);
+
+    mState.pump.activeMode = PumpActiveMode::DELIVERING_BOLUS;
+    mState.hasBolusProgress = true;
+    mState.bolusProgress.kind = DeliveryKind::BOLUS;
+    mState.bolusProgress.requestedAmount = 2.0f;
+    mState.bolusProgress.deliveredAmount = 0.25f;
+    update();
+    EXPECT_FALSE(shows("New time zone?"));
+    EXPECT_EQ(lockOverlayY(), 52);
+
+    // Cleanup
+    mState.pump.waitingPhoneZone.reset();
+    finishDelivery();
+    press(INPUT_KEY_UP);
+    press(INPUT_KEY_DOWN);
+    press(INPUT_KEY_ENTER);
 }
 
 extern const lv_image_dsc_t logo_flat_displ;
