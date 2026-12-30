@@ -262,7 +262,7 @@ void PumpService::dispatchCommand(const ServiceCommand &cmd)
                                                               cmd.payload.bolus.activationType});
         break;
     case CommandType::RETRACT_REQUEST:
-        handleRetractRequest();
+        handleRetractRequest(cmd.stopGeneration);
         break;
     case CommandType::PRIME_REQUEST:
         handlePrimeRequest(cmd.stopGeneration);
@@ -1420,47 +1420,62 @@ bool PumpService::isStopReminderDueLocked()
     return !mAlarmAudio.hasSoundingCriticalAlarm(); // That one is louder and more important
 }
 
-void PumpService::handleRetractRequest()
+void PumpService::handleRetractRequest(uint32_t stopGeneration)
 {
     LOG_DBG("Retract request received");
     SafetyDecision decision{};
     bool emitReconcileAlert = false;
+    bool canceledBeforeStart = false;
     {
         utils::lock_guard lock(mMutex);
         syncPendingSafetyStateLocked();
-        decision = mSafetySupervisor.evaluateRetract();
-        if (decision.allowed && mLedger.hasPendingReconciliation())
+        if (mStopGeneration.load(std::memory_order_acquire) != stopGeneration)
         {
-            if (mSafetySupervisor.isCalibrated())
+            canceledBeforeStart = true;
+        }
+        else
+        {
+            decision = mSafetySupervisor.evaluateRetract();
+            if (decision.allowed && mLedger.hasPendingReconciliation())
             {
-                decision = SafetyDecision{false, SafetyRejectReason::PUMP_BUSY, AnnunciationType::SYSTEM_ISSUE};
+                if (mSafetySupervisor.isCalibrated())
+                {
+                    decision = SafetyDecision{false, SafetyRejectReason::PUMP_BUSY, AnnunciationType::SYSTEM_ISSUE};
+                }
+                else
+                {
+                    mLedger.setClockTrusted(mSafetySupervisor.isTimeValid(mClock.now()));
+                    const ReconciliationResult rec = mLedger.reconcileConservativelyWithoutMeasurement(mClock.now());
+                    if (mLedger.hasPendingReconciliation())
+                    {
+                        decision =
+                            SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE};
+                    }
+                    else if (rec.hadInFlight && !rec.alreadyCommitted)
+                    {
+                        LOG_WRN("Conservatively reconciled interrupted delivery before uncalibrated retract: %.2f U / "
+                                "%.2f U",
+                                static_cast<double>(rec.reconciledUnits), static_cast<double>(rec.requestedUnits));
+                        mReconcileSystemIssueActive = true;
+                        emitReconcileAlert = true;
+                    }
+                }
             }
-            else
+            if (decision.allowed)
             {
-                mLedger.setClockTrusted(mSafetySupervisor.isTimeValid(mClock.now()));
-                const ReconciliationResult rec = mLedger.reconcileConservativelyWithoutMeasurement(mClock.now());
-                if (mLedger.hasPendingReconciliation())
-                {
-                    decision = SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE};
-                }
-                else if (rec.hadInFlight && !rec.alreadyCommitted)
-                {
-                    LOG_WRN(
-                        "Conservatively reconciled interrupted delivery before uncalibrated retract: %.2f U / %.2f U",
-                        static_cast<double>(rec.reconciledUnits), static_cast<double>(rec.requestedUnits));
-                    mReconcileSystemIssueActive = true;
-                    emitReconcileAlert = true;
-                }
+                mSafetySupervisor.setActiveMode(PumpActiveMode::RETRACTING);
+                mSafetySupervisor.setPrimed(false);
+                mSafetySupervisor.setPlungerRetracted(false);
+                syncPlungerStateToLedger();
+                (void)mLedger.appendLog(LedgerEventType::RETRACT, 0.0f, 0U, mClock.now());
             }
         }
-        if (decision.allowed)
-        {
-            mSafetySupervisor.setActiveMode(PumpActiveMode::RETRACTING);
-            mSafetySupervisor.setPrimed(false);
-            mSafetySupervisor.setPlungerRetracted(false);
-            syncPlungerStateToLedger();
-            (void)mLedger.appendLog(LedgerEventType::RETRACT, 0.0f, 0U, mClock.now());
-        }
+    }
+
+    if (canceledBeforeStart)
+    {
+        LOG_INF("Dropping queued retract superseded by StopBolus");
+        return;
     }
 
     if (emitReconcileAlert)
@@ -1476,6 +1491,10 @@ void PumpService::handleRetractRequest()
 
     publishTherapySnapshot();
     mPumpDevice.onRetractRequest();
+    if (mStopGeneration.load(std::memory_order_acquire) != stopGeneration)
+    {
+        mPumpDevice.onStopBolusRequest();
+    }
 }
 
 void PumpService::handlePrimeRequest(uint32_t stopGeneration)
