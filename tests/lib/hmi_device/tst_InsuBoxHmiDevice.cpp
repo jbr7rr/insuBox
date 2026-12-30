@@ -71,7 +71,9 @@ namespace
     public:
         using InsuBoxHmiDevice::init;
         using InsuBoxHmiDevice::InsuBoxHmiDevice;
+        using InsuBoxHmiDevice::isKeylocked;
         using InsuBoxHmiDevice::onStateUpdated;
+        using InsuBoxHmiDevice::setDisplayPower;
     };
 
     bool isShown(lv_obj_t *obj, const char *text)
@@ -396,6 +398,123 @@ TEST_F(InsuBoxHmiDeviceTest, therapyMenu_Should_FollowAStopFromThePhone)
     // Assert
     EXPECT_FALSE(shows("Insulin starts again"));
     EXPECT_TRUE(shows("Therapy"));
+}
+
+TEST_F(InsuBoxHmiDeviceTest, keylock_Should_LockOnSleepAndRequireUpDownEnterToUnlock)
+{
+    // Arrange: unlocked at boot; make sure Menu is reachable
+    mState.pump.primed = false;
+    mState.pump.deliveryReady = false;
+    update();
+    bool locked = false;
+    onQueue([&locked]() { locked = sDevice->isKeylocked(); });
+    ASSERT_FALSE(locked);
+
+    // Act 1: sleep display -> must lock
+    onQueue([]() { sDevice->setDisplayPower(false); });
+    k_msleep(50);
+    onQueue([&locked]() { locked = sDevice->isKeylocked(); });
+    EXPECT_TRUE(locked);
+
+    // Act 2: wake press on ENTER only wakes the screen and shows LOCK without opening Menu
+    press(INPUT_KEY_ENTER);
+    EXPECT_TRUE(shows("LOCK"));
+    EXPECT_FALSE(shows("Therapy"));
+
+    // Act 3: stray ENTER press while locked does not open Menu
+    press(INPUT_KEY_ENTER);
+    EXPECT_TRUE(shows("LOCK"));
+    EXPECT_FALSE(shows("Therapy"));
+
+    // Act 4: Up -> Down -> Enter unlocks and does NOT click Menu underneath
+    press(INPUT_KEY_UP);
+    press(INPUT_KEY_DOWN);
+    press(INPUT_KEY_ENTER);
+    onQueue([&locked]() { locked = sDevice->isKeylocked(); });
+
+    // Assert: unlocked, LOCK overlay gone, still on MainScreen (Menu not accidentally opened)
+    EXPECT_FALSE(locked);
+    EXPECT_FALSE(shows("LOCK"));
+    EXPECT_FALSE(shows("Therapy"));
+
+    // Act 5: subsequent deliberate ENTER opens Menu normally
+    press(INPUT_KEY_ENTER);
+    EXPECT_TRUE(shows("Therapy"));
+}
+
+TEST_F(InsuBoxHmiDeviceTest, keylock_Should_BlockAlarmAckUntilUnlocked)
+{
+    // Arrange: sleep display so keypad is locked
+    onQueue([]() { sDevice->setDisplayPower(false); });
+    k_msleep(50);
+
+    // Act 1: critical alarm arrives while asleep -> wakes screen with alarm AND LOCK overlay
+    mState.pump.annunciations.updateAnnunciation(AnnunciationType::OCCLUSION_DETECTED, false);
+    update();
+
+    // Assert 1: alarm title and LOCK overlay are both visible
+    ASSERT_TRUE(shows("Occlusion"));
+    ASSERT_TRUE(shows("LOCK"));
+
+    // Act 2: stray ENTER while locked must NOT acknowledge the alarm
+    press(INPUT_KEY_ENTER);
+    EXPECT_EQ(sCallback.alarmAcks, 0);
+    EXPECT_TRUE(shows("Occlusion"));
+    EXPECT_TRUE(shows("LOCK"));
+
+    // Act 3: unlock with Up -> Down -> Enter; alarm remains visible and unacknowledged
+    press(INPUT_KEY_UP);
+    press(INPUT_KEY_DOWN);
+    press(INPUT_KEY_ENTER);
+    EXPECT_EQ(sCallback.alarmAcks, 0);
+    EXPECT_FALSE(shows("LOCK"));
+    EXPECT_TRUE(shows("Occlusion"));
+
+    // Act 4: deliberate ENTER now acknowledges the alarm
+    press(INPUT_KEY_ENTER);
+    EXPECT_EQ(sCallback.alarmAcks, 1);
+
+    // Cleanup
+    mState.pump.annunciations = {};
+    update();
+}
+
+TEST_F(InsuBoxHmiDeviceTest, keylock_Should_BlockBolusStopUntilUnlocked_When_PhoneStartsBolusWhileAsleep)
+{
+    // Arrange: sleep display so keypad is locked
+    onQueue([]() { sDevice->setDisplayPower(false); });
+    k_msleep(50);
+
+    // Act 1: phone starts a bolus while pump is asleep
+    mState.pump.activeMode = PumpActiveMode::DELIVERING_BOLUS;
+    mState.hasBolusProgress = true;
+    mState.bolusProgress.kind = DeliveryKind::BOLUS;
+    mState.bolusProgress.requestedAmount = 2.0f;
+    mState.bolusProgress.deliveredAmount = 0.25f;
+    update();
+
+    // Assert 1: LOCK overlay is visible and stray ENTER cannot open Stop Bolus? or stop delivery
+    ASSERT_TRUE(shows("LOCK"));
+    press(INPUT_KEY_ENTER);
+    EXPECT_FALSE(shows("Stop Bolus?"));
+    EXPECT_EQ(sCallback.stops, 0);
+
+    // Act 2: unlock with Up -> Down -> Enter, then press ENTER to open Stop Bolus?
+    press(INPUT_KEY_UP);
+    press(INPUT_KEY_DOWN);
+    press(INPUT_KEY_ENTER);
+    EXPECT_FALSE(shows("LOCK"));
+    EXPECT_FALSE(shows("Stop Bolus?"));
+
+    press(INPUT_KEY_ENTER);
+    ASSERT_TRUE(shows("Stop Bolus?"));
+    press(INPUT_KEY_ENTER);
+
+    // Assert 2: bolus stop request dispatched only after deliberate unlock + confirm
+    EXPECT_EQ(sCallback.stops, 1);
+
+    // Cleanup
+    finishDelivery();
 }
 
 extern const lv_image_dsc_t logo_flat_displ;
