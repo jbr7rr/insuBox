@@ -277,13 +277,23 @@ int DeliveryLedger::init()
     const int rc = mStorage.init();
     if (rc != 0)
     {
-        mStorageInitFailed = true;
+        markNothingLoaded();
         LOG_ERR("DeliveryLedger storage init failed: %d", rc);
         return rc;
     }
 
     mStorageInitFailed = false;
     return loadAllState();
+}
+
+void DeliveryLedger::markNothingLoaded()
+{
+    mCorruptKeysMask =
+        CORRUPT_LIMITS | CORRUPT_BASAL | CORRUPT_PLUNGER | CORRUPT_INFLIGHT | CORRUPT_HISTORY | CORRUPT_FAULTS;
+    mStorageInitFailed = true; // A reset must load everything again
+    mLogLoadIncomplete = true;
+    mTherapyStopped = true;
+    mTherapyStopSaved = false;
 }
 
 int DeliveryLedger::loadAllState()
@@ -346,12 +356,7 @@ int DeliveryLedger::loadAllState()
     if (scanRc != 0)
     {
         LOG_ERR("DeliveryLedger single-pass storage scan failed: %d", scanRc);
-        mCorruptKeysMask =
-            CORRUPT_LIMITS | CORRUPT_BASAL | CORRUPT_PLUNGER | CORRUPT_INFLIGHT | CORRUPT_HISTORY | CORRUPT_FAULTS;
-        mStorageInitFailed = true; // Nothing is known, so a reset must load everything again
-        mLogLoadIncomplete = true;
-        mTherapyStopped = true;
-        mTherapyStopSaved = false;
+        markNothingLoaded();
         return -EIO;
     }
 
@@ -878,7 +883,7 @@ int DeliveryLedger::recoverSettings()
             const int rc = readVersionedFromScratch(mStorage, mScratch, sizeof(mScratch), KEY_LIMITS, loaded);
             return useLimits(rc, loaded);
         },
-        // The lowest limits: a reset must never allow more insulin than the user had set
+        // The lowest preset. A limit that the user had set even lower goes up, because the old value is not known
         [this] { return saveSafetyLimits(SafetyLimits::defaultsFor(PatientType::CHILD)); });
     const int basalRc = recoverEntry(
         CORRUPT_BASAL,

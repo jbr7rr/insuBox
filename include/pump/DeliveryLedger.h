@@ -533,6 +533,8 @@ private:
     int readHistory();
     int parseHistoryBlob(int histRc, const void *data, size_t histLen);
     int finalizeLoadedHistory(int shiftRc, int historyRc);
+    /// Nothing in storage is known: block delivery and do not overwrite lockouts, history or log pages.
+    void markNothingLoaded();
     void storeFirstBootState();
     // These take the result of reading an entry. They use the value if it is valid, and return why not otherwise.
     int useLimits(int rc, const SafetyLimits &loaded);

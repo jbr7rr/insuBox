@@ -205,13 +205,10 @@ int NvsStorage::read(const char *key, void *data, size_t maxLen, size_t &actualL
     {
         return ctx.error;
     }
-    if (rc != 0)
-    {
-        return rc;
-    }
     if (!ctx.found)
     {
-        return -ENOENT;
+        // After a read error the entry can still be in flash
+        return (rc != 0) ? rc : -ENOENT;
     }
 
     actualLen = ctx.actualLen;

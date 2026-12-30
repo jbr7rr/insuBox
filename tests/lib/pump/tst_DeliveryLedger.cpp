@@ -617,6 +617,35 @@ TEST(DeliveryLedgerTest, ResetAfterTransientInitFailureReloadsSavedState)
     EXPECT_FALSE(ledger.getPlungerState().primed);
 }
 
+TEST(DeliveryLedgerTest, storageThatDidNotStart_Should_NotBeOverwritten_When_NewEventsAreSaved)
+{
+    // Arrange
+    InMemoryStorage storage;
+    {
+        DeliveryLedger setup(storage);
+        ASSERT_EQ(setup.init(), 0);
+        ASSERT_EQ(setup.saveLatchedFaults(FaultLockoutFlags::OCCLUSION), 0);
+        ASSERT_EQ(setup.appendLog(LedgerEventType::ALARM, 0.0f, 42U, 1700001000), 0);
+    }
+    storage.setFailInit(true);
+    DeliveryLedger ledger(storage);
+    ASSERT_EQ(ledger.init(), -EIO);
+    storage.setFailInit(false);
+
+    // Act
+    EXPECT_EQ(ledger.saveLatchedFaults(FaultLockoutFlags::HARDWARE), -EIO);
+    EXPECT_EQ(ledger.appendLog(LedgerEventType::FAULT, 0.0f, 43U, 1700001060), 0);
+    ASSERT_EQ(ledger.resetCorruptedState(1700001120), 0);
+
+    // Assert
+    EXPECT_EQ(ledger.getLatchedFaults(), FaultLockoutFlags::OCCLUSION);
+    LedgerLogEntry entry{};
+    ASSERT_TRUE(ledger.getLogEntry(0U, entry));
+    EXPECT_EQ(entry.code, 42U);
+    ASSERT_TRUE(ledger.getLogEntry(1U, entry));
+    EXPECT_EQ(entry.code, 43U);
+}
+
 TEST(DeliveryLedgerTest, PersistedFaultLockoutsSurviveRebootAndRejectInvalidFlags)
 {
     // Arrange

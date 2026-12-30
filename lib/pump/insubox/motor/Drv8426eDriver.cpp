@@ -215,7 +215,12 @@ void Drv8426eDriver::loadPersistedPhase()
     }
 
     PhaseLoadContext ctx{};
-    if (settings_load_subtree_direct(SETTINGS_SUB_KEY, phaseLoadCb, &ctx) == 0 && ctx.found)
+    const int loadErr = settings_load_subtree_direct(SETTINGS_SUB_KEY, phaseLoadCb, &ctx);
+    if (loadErr != 0)
+    {
+        LOG_ERR("Failed to read all motor settings: %d", loadErr);
+    }
+    if (ctx.found) // Also when the read error was in another entry
     {
         mPhase = ctx.phase & PHASE_MASK;
         mPersistedPhase = mPhase;

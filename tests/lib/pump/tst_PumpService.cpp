@@ -4867,6 +4867,37 @@ TEST(PumpServiceRecoveryTest, storageReset_Should_RestoreTheOcclusionLockout_Whe
     EXPECT_EQ(countRaised(events, AnnunciationType::MAX_DELIVERY), 0U);
 }
 
+TEST(PumpServiceRecoveryTest, storageReset_Should_KeepOldAndNewLockouts_When_StorageDidNotStart)
+{
+    // Arrange
+    InMemoryStorage storage;
+    storeOccludedPump(storage);
+    storage.setFailInit(true);
+    EventDispatcher dispatcher;
+    StrictMock<MockPumpDevice> device;
+    FakeClock clock{SUMMER_NIGHT};
+    TestablePumpService service(dispatcher, device, storage, clock);
+    allowAudioCalls(device);
+    EXPECT_CALL(device, init()).Times(1);
+    service.init();
+    storage.setFailInit(false);
+    EXPECT_CALL(device, onStopBolusRequest()).Times(1);
+    service.emitHardwareFault(AnnunciationType::MECHANICAL_ISSUE);
+    service.flushCommands();
+
+    // Act
+    dispatcher.dispatch(StorageFaultReset{});
+    service.flushCommands();
+
+    // Assert
+    constexpr uint8_t BOTH = FaultLockoutFlags::OCCLUSION | FaultLockoutFlags::HARDWARE;
+    EXPECT_FALSE(service.getSafetySupervisor().hasFault(FaultLockoutFlags::STORAGE));
+    EXPECT_EQ(service.getSafetySupervisor().getFaultLockoutMask() & FaultLockoutFlags::PERSISTED_MASK, BOTH);
+    DeliveryLedger rebooted(storage);
+    ASSERT_EQ(rebooted.init(), 0);
+    EXPECT_EQ(rebooted.getLatchedFaults(), BOTH);
+}
+
 TEST(PumpServiceRecoveryTest, storageReset_Should_WarnAboutTheLowerBasal_When_TheLimitsAreLost)
 {
     // Arrange

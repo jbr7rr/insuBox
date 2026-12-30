@@ -16,6 +16,7 @@ set(SOURCES
     tst_Buzzer.cpp
     tst_InsuBoxDevice.cpp
     tst_DeliveryLedger.cpp
+    tst_NvsReadErrors.cpp
     tst_SafetySupervisor.cpp
     tst_BasalScheduler.cpp
     tst_TimeZoneManager.cpp
@@ -26,8 +27,12 @@ set(SOURCES
 
 target_include_directories(app PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/fakeInclude
+    ${ZEPHYR_BASE}/subsys/settings/include
     ${CMAKE_CURRENT_SOURCE_DIR}/../../../lib/pump/insubox/motor
     ${CMAKE_CURRENT_SOURCE_DIR}/../../../lib/pump/insubox/buzzer
 )
 target_sources(app PRIVATE ${SOURCES})
 target_link_libraries(app PUBLIC gtest_main gmock_main)
+
+# tst_NvsReadErrors.cpp lets single flash reads fail
+zephyr_ld_options(-Wl,--wrap=nvs_read)
