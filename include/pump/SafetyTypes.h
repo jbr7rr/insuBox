@@ -33,7 +33,8 @@ enum class SafetyRejectReason : uint8_t
     REQUEST_TOO_OLD,        ///< Waited too long, the sender may have tried again already
     BELOW_MIN_BOLUS,        ///< Less than the pump can deliver reliably
     NO_ACTIVE_ANNUNCIATION, ///< Annunciation is no longer active or already changed
-    MAGNETIC_INTERFERENCE   ///< Stray magnetic field detected; delivery paused fail-closed
+    MAGNETIC_INTERFERENCE,  ///< Stray magnetic field detected; delivery paused fail-closed
+    PLUNGER_NOT_RETRACTED   ///< Plunger must be retracted before calibration
 };
 
 enum class PumpActiveMode : uint8_t
@@ -43,6 +44,7 @@ enum class PumpActiveMode : uint8_t
     DELIVERING_BASAL,
     PRIMING,
     RETRACTING,
+    CALIBRATING,
     FAULT_LOCKOUT
 };
 

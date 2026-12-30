@@ -9,6 +9,7 @@ class MockPumpDeviceCallback : public IPumpDeviceCallback
 public:
     MOCK_METHOD(void, pumpStatusUpdate, (const PumpStatus &status), (override));
     MOCK_METHOD(void, bolusProgressUpdate, (const BolusProgressUpdate &update), (override));
+    MOCK_METHOD(void, calibrationProgressUpdate, (const CalibrationProgressUpdate &update), (override));
     MOCK_METHOD(void, hardwareFaultDetected, (AnnunciationType fault), (override));
 };
 

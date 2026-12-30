@@ -82,6 +82,11 @@ void SafetySupervisor::setCalibrated(bool calibrated)
     mCalibrated = calibrated;
 }
 
+void SafetySupervisor::setPlungerRetracted(bool retracted)
+{
+    mPlungerRetracted = retracted;
+}
+
 void SafetySupervisor::setUsbConnected(bool connected)
 {
     mUsbConnected = connected;
@@ -535,6 +540,22 @@ SafetyDecision SafetySupervisor::evaluateRetract() const
     if (mActiveMode != PumpActiveMode::IDLE && mActiveMode != PumpActiveMode::FAULT_LOCKOUT)
     {
         return reject(SafetyRejectReason::PUMP_BUSY);
+    }
+
+    return allow();
+}
+
+SafetyDecision SafetySupervisor::evaluateCalibrate() const
+{
+    const SafetyDecision baseDecision = evaluateRetract();
+    if (!baseDecision.allowed)
+    {
+        return baseDecision;
+    }
+
+    if (!mPlungerRetracted)
+    {
+        return reject(SafetyRejectReason::PLUNGER_NOT_RETRACTED);
     }
 
     return allow();

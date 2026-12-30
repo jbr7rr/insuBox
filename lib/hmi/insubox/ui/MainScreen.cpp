@@ -577,7 +577,7 @@ namespace hmi_ui
 
         const auto mode = state.pump.activeMode;
         if (mode == PumpActiveMode::DELIVERING_BOLUS || mode == PumpActiveMode::PRIMING ||
-            mode == PumpActiveMode::RETRACTING)
+            mode == PumpActiveMode::RETRACTING || mode == PumpActiveMode::CALIBRATING)
         {
             updateDelivery(state, paired);
             return;
@@ -592,15 +592,16 @@ namespace hmi_ui
         const bool stopped = state.pump.therapyStopped;
         if (fault || criticalAlarm || !state.hasPumpState || !state.pump.deliveryReady)
         {
-            const char *reason = fault                 ? "Fault lockout"
-                                 : criticalAlarm       ? topAlarm->title
-                                 : stopped             ? "Stopped"
-                                 : clock               ? "Clock changed"
-                                 : noZone              ? "Set time zone"
-                                 : usb                 ? "USB lock"
-                                 : !state.hasPumpState ? "Pump unavailable"
-                                 : !state.pump.primed  ? "Unprimed"
-                                                       : "Not ready";
+            const char *reason = fault                    ? "Fault lockout"
+                                 : criticalAlarm          ? topAlarm->title
+                                 : stopped                ? "Stopped"
+                                 : clock                  ? "Clock changed"
+                                 : noZone                 ? "Set time zone"
+                                 : usb                    ? "USB lock"
+                                 : !state.hasPumpState    ? "Pump unavailable"
+                                 : !state.pump.calibrated ? "Not calibrated"
+                                 : !state.pump.primed     ? "Unprimed"
+                                                          : "Not ready";
             lv_label_set_text(mBadgeLabel, reason);
             lv_obj_set_style_text_color(mBadgeLabel, (fault || criticalAlarm) ? colorRed() : colorAmber(), 0);
             if (!paired)
@@ -676,6 +677,24 @@ namespace hmi_ui
     void MainScreen::updateDelivery(const HmiState &state, bool paired)
     {
         const auto mode = state.pump.activeMode;
+        if (mode == PumpActiveMode::CALIBRATING)
+        {
+            const uint8_t pct =
+                state.hasCalibrationProgress ? std::min<uint8_t>(state.calibrationProgress.percent, 100U) : 0U;
+            char text[28];
+            snprintf(text, sizeof(text), "Calibrating %u%%", static_cast<unsigned>(pct));
+            lv_label_set_text(mBadgeLabel, "");
+            lv_label_set_text(mHeroLabel, text);
+            lv_obj_set_style_text_font(mHeroLabel, paired ? fontXs() : fontSm(), 0);
+            lv_obj_set_pos(mHeroLabel, 4, paired ? 55 : 22);
+            lv_label_set_text(mSubLabel, paired ? "" : "Stop to abort");
+            lv_obj_set_pos(mSubLabel, 4, 42);
+            lv_obj_set_size(mProgressBar, 150, paired ? 3 : 6);
+            lv_obj_set_pos(mProgressBar, 5, paired ? 71 : 62);
+            lv_bar_set_value(mProgressBar, static_cast<int32_t>(pct), LV_ANIM_OFF);
+            lv_obj_set_hidden(mProgressBar, false);
+            return;
+        }
         if (mode != PumpActiveMode::DELIVERING_BOLUS)
         {
             lv_label_set_text(mBadgeLabel, (mode == PumpActiveMode::PRIMING) ? "Priming" : "Retracting");
@@ -712,7 +731,7 @@ namespace hmi_ui
     {
         const PumpActiveMode mode = state.pump.activeMode;
         const bool activeDelivery = (mode == PumpActiveMode::DELIVERING_BOLUS || mode == PumpActiveMode::PRIMING ||
-                                     mode == PumpActiveMode::RETRACTING);
+                                     mode == PumpActiveMode::RETRACTING || mode == PumpActiveMode::CALIBRATING);
         const bool blocked = !activeDelivery && state.isBolusBlocked();
         // A lockout removes Bolus from encoder navigation, but must never hide an active Stop.
         if (blocked != mBlocked)

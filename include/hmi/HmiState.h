@@ -77,6 +77,11 @@ struct HmiState
     bool hasBolusProgress{false};
     BolusProgressUpdate bolusProgress{};
 
+    bool hasCalibrationProgress{false};
+    CalibrationProgressUpdate calibrationProgress{};
+    CalibrationOutcome lastCalibrationOutcome{CalibrationOutcome::NONE};
+    uint32_t calibrationOutcomeSequence{0U};
+
     bool hasLastBolus{false};
     float lastBolusUnits{0.0f};
     time_t lastBolusTimestamp{0};

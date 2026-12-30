@@ -216,6 +216,16 @@ void InsuBoxDevice::onStopBolusRequest()
         LOG_DBG("Stop bolus");
         mBolusTask.stopRequested.store(true, std::memory_order_release);
     }
+    else if (current == State::CAL_SENSOR)
+    {
+        LOG_INF("Stop requested during calibration");
+        mCalState.stopRequested.store(true, std::memory_order_release);
+    }
+    else if (current == State::RETRACTING)
+    {
+        LOG_INF("Stop requested during retract");
+        mRetractState.stopRequested.store(true, std::memory_order_release);
+    }
     else if (current == State::IDLE)
     {
         LOG_DBG("Stop request ignored in state %s", getStateName());
@@ -248,8 +258,56 @@ void InsuBoxDevice::onRetractRequest()
         LOG_ERR("Cannot handle retract request, device is busy");
         return;
     }
-    mRetractState = {};
+    mCalState.retractingAfterCal = false;
+    mRetractState.phase = HomingPhase::IDLE;
+    mRetractState.seekSteps = 0U;
+    mRetractState.maxSeekSteps = 0U;
+    mRetractState.stallCount = 0U;
+    mRetractState.retries = 0U;
+    mRetractState.lastReading = std::nullopt;
+    mRetractState.stopRequested.store(false, std::memory_order_release);
     k_work_reschedule_for_queue(&mWorkQueue, &mRetractTask.work, K_NO_WAIT);
+}
+
+void InsuBoxDevice::onCalibrateRequest()
+{
+    constexpr float HOME_POSITION_TOLERANCE_UNITS = 1.5f;
+
+    LOG_INF("Calibration request");
+    if (!tryAcquireState(State::CAL_SENSOR))
+    {
+        LOG_ERR("Cannot handle calibration request, device is busy");
+        return;
+    }
+
+    const auto pos = mMotor.getPosition();
+    if (!pos.has_value() || !std::isfinite(*pos) || std::fabs(*pos) > HOME_POSITION_TOLERANCE_UNITS)
+    {
+        LOG_ERR("Cannot calibrate: plunger is not at home position");
+        mState.store(State::IDLE, std::memory_order_release);
+        sendPumpStatusUpdate(OperationalState::STANDBY, false, false, false);
+        mPumpDeviceCallback.calibrationProgressUpdate(CalibrationProgressUpdate{0U, true, CalibrationOutcome::FAILED});
+        return;
+    }
+
+    if (!mPosSensor.invalidateCalibration())
+    {
+        LOG_ERR("Cannot calibrate: failed to invalidate persisted position LUT");
+        mState.store(State::IDLE, std::memory_order_release);
+        sendPumpStatusUpdate(OperationalState::STANDBY, false, false, true);
+        mPumpDeviceCallback.calibrationProgressUpdate(CalibrationProgressUpdate{0U, true, CalibrationOutcome::FAILED});
+        return;
+    }
+
+    mCalState.flatCount = 0U;
+    mCalState.lastReportedPct = 0U;
+    mCalState.retractingAfterCal = false;
+    mCalState.stopRequested.store(false, std::memory_order_release);
+    mCalState.lastReading = std::nullopt;
+
+    sendPumpStatusUpdate(OperationalState::STANDBY, false, false);
+    mPumpDeviceCallback.calibrationProgressUpdate(CalibrationProgressUpdate{0U, false, CalibrationOutcome::NONE});
+    k_work_reschedule_for_queue(&mWorkQueue, &mCalSensorTask.work, K_NO_WAIT);
 }
 
 void InsuBoxDevice::onPrimeRequest()
@@ -420,12 +478,26 @@ void InsuBoxDevice::onMotorCompleted(float delivered, float position, bool stopp
             }
         }
     }
+    else if (mState == State::CAL_SENSOR)
+    {
+        consumeEndPlayTakeUp(delivered);
+        if (error)
+        {
+            LOG_ERR("Motor error during calibration, stopping in place");
+            finishCalibrationAbortOrFail(CalibrationOutcome::FAILED);
+        }
+        else if (stopped || mCalState.stopRequested.load(std::memory_order_acquire))
+        {
+            LOG_INF("Calibration stopped by operator, stopping in place");
+            finishCalibrationAbortOrFail(CalibrationOutcome::ABORTED);
+        }
+        else
+        {
+            k_work_reschedule_for_queue(&mWorkQueue, &mCalSensorTask.work, K_MSEC(100));
+        }
+    }
     else if (error || stopped)
     {
-        if (mState == State::CAL_SENSOR)
-        {
-            consumeEndPlayTakeUp(delivered);
-        }
         LOG_ERR("Motor %s in state %d, returning to IDLE", error ? "error" : "stopped",
                 static_cast<int>(mState.load()));
         const bool clearPos = (mState == State::RETRACTING && (mRetractState.phase == HomingPhase::SEEK_STOP ||
@@ -436,11 +508,6 @@ void InsuBoxDevice::onMotorCompleted(float delivered, float position, bool stopp
     {
         const k_timeout_t delay = (mRetractState.phase == HomingPhase::SEEK_STOP) ? K_MSEC(50) : K_NO_WAIT;
         k_work_reschedule_for_queue(&mWorkQueue, &mRetractTask.work, delay);
-    }
-    else if (mState == State::CAL_SENSOR)
-    {
-        consumeEndPlayTakeUp(delivered);
-        k_work_reschedule_for_queue(&mWorkQueue, &mCalSensorTask.work, K_MSEC(100));
     }
     else
     {
@@ -621,6 +688,14 @@ void InsuBoxDevice::retractTask()
         return;
     }
 
+    if (mRetractState.stopRequested.load(std::memory_order_acquire))
+    {
+        const bool clearPos =
+            (mRetractState.phase == HomingPhase::SEEK_STOP || mRetractState.phase == HomingPhase::BACKOFF);
+        exitRetractOrCalToIdle(clearPos, false);
+        return;
+    }
+
     if (mRetractState.phase == HomingPhase::IDLE)
     {
         startRetract();
@@ -683,6 +758,12 @@ void InsuBoxDevice::startRetract()
         }
     }
 
+    if (mRetractState.stopRequested.load(std::memory_order_acquire))
+    {
+        exitRetractOrCalToIdle(false, false);
+        return;
+    }
+
     if (currentPosition.has_value() && currentPosition.value() > SLOW_RETRACT_POSITION)
     {
         mRetractState.phase = HomingPhase::FAST_RETRACT;
@@ -695,6 +776,10 @@ void InsuBoxDevice::startRetract()
         else
         {
             armEndPlayTakeUp();
+            if (mRetractState.stopRequested.load(std::memory_order_acquire))
+            {
+                mMotor.stop();
+            }
         }
         return;
     }
@@ -747,6 +832,12 @@ void InsuBoxDevice::stepBottomHoming()
     }
     mRetractState.lastReading = reading;
 
+    if (mRetractState.stopRequested.load(std::memory_order_acquire))
+    {
+        exitRetractOrCalToIdle(true, false);
+        return;
+    }
+
     int err = 0;
     if (mRetractState.stallCount >= HOMING_STALL_CONSECUTIVE)
     {
@@ -776,6 +867,10 @@ void InsuBoxDevice::stepBottomHoming()
         LOG_ERR("Bottom homing failed: %d", err);
         exitRetractOrCalToIdle(true);
     }
+    else if (mRetractState.stopRequested.load(std::memory_order_acquire))
+    {
+        mMotor.stop();
+    }
 }
 
 void InsuBoxDevice::finishRetract()
@@ -794,10 +889,9 @@ void InsuBoxDevice::finishRetract()
     mRetractState.phase = HomingPhase::IDLE;
     if (!mPosSensor.isCalibrated())
     {
-        LOG_DBG("Position sensor not calibrated, starting calibration");
-        mCalState = {};
-        mState = State::CAL_SENSOR;
-        k_work_reschedule_for_queue(&mWorkQueue, &mCalSensorTask.work, K_MSEC(100));
+        LOG_INF("Retract completed on uncalibrated unit; stopping at home without auto-calibration");
+        armEndPlayTakeUp();
+        exitRetractOrCalToIdle(false, true);
         return;
     }
 
@@ -866,6 +960,15 @@ bool InsuBoxDevice::isCalibrationStalled(int posIndex, const PosSensorReading &r
     return stalled;
 }
 
+void InsuBoxDevice::finishCalibrationAbortOrFail(CalibrationOutcome outcome)
+{
+    const uint8_t pct = mCalState.lastReportedPct;
+    mCalState.retractingAfterCal = false;
+    mCalState.stopRequested.store(false, std::memory_order_release);
+    exitRetractOrCalToIdle(false, false);
+    mPumpDeviceCallback.calibrationProgressUpdate(CalibrationProgressUpdate{pct, true, outcome});
+}
+
 void InsuBoxDevice::calSensorTask()
 {
     LOG_DBG("Calibrate sensor work");
@@ -876,11 +979,18 @@ void InsuBoxDevice::calSensorTask()
         return;
     }
 
+    if (mCalState.stopRequested.load(std::memory_order_acquire))
+    {
+        LOG_INF("Calibration stop requested before next step; stopping in place");
+        finishCalibrationAbortOrFail(CalibrationOutcome::ABORTED);
+        return;
+    }
+
     const auto position = mMotor.getPosition();
     if (!position.has_value())
     {
         LOG_ERR("Failed to get position from motor, cannot calibrate");
-        exitRetractOrCalToIdle();
+        finishCalibrationAbortOrFail(CalibrationOutcome::FAILED);
         return;
     }
 
@@ -888,7 +998,7 @@ void InsuBoxDevice::calSensorTask()
     if (posIndex < 0 || posIndex > CONFIG_IB_PUMP_RESERVOIR_VOLUME)
     {
         LOG_ERR("Calibration position index out of bounds: %d", posIndex);
-        exitRetractOrCalToIdle();
+        finishCalibrationAbortOrFail(CalibrationOutcome::FAILED);
         return;
     }
 
@@ -896,15 +1006,22 @@ void InsuBoxDevice::calSensorTask()
     if (!reading.has_value() || isCalibrationStalled(posIndex, *reading))
     {
         LOG_ERR("Plunger stalled or sensor failed during calibration at pos %d; aborting", posIndex);
-        exitRetractOrCalToIdle();
+        finishCalibrationAbortOrFail(CalibrationOutcome::FAILED);
         return;
     }
 
     if (!mPosSensor.storePositionToLUT(posIndex, *reading))
     {
         LOG_ERR("Failed to store position to LUT");
-        exitRetractOrCalToIdle();
+        finishCalibrationAbortOrFail(CalibrationOutcome::FAILED);
         return;
+    }
+
+    const uint8_t pct = static_cast<uint8_t>((posIndex * 100) / CONFIG_IB_PUMP_RESERVOIR_VOLUME);
+    if (pct >= static_cast<uint8_t>(mCalState.lastReportedPct + 5U) || posIndex == CONFIG_IB_PUMP_RESERVOIR_VOLUME)
+    {
+        mCalState.lastReportedPct = pct;
+        mPumpDeviceCallback.calibrationProgressUpdate(CalibrationProgressUpdate{pct, false, CalibrationOutcome::NONE});
     }
 
     constexpr int SPEED = 95; // Speed for calibration
@@ -912,10 +1029,39 @@ void InsuBoxDevice::calSensorTask()
 
     if (posIndex >= CONFIG_IB_PUMP_RESERVOIR_VOLUME)
     {
-        LOG_DBG("Reached maximum position, calibration complete");
-        mRetractState = {};
-        mState = State::RETRACTING;
+        if (mCalState.stopRequested.load(std::memory_order_acquire))
+        {
+            LOG_INF("Calibration sweep passed, but stop was requested before return retract");
+            mCalState.stopRequested.store(false, std::memory_order_release);
+            exitRetractOrCalToIdle(false, false);
+            mPumpDeviceCallback.calibrationProgressUpdate(
+                CalibrationProgressUpdate{100U, true, CalibrationOutcome::PASSED_RETRACT_NEEDED});
+            return;
+        }
+        LOG_INF("Calibration sweep passed; retracting plunger to home");
+        mCalState.retractingAfterCal = true;
+        mRetractState.phase = HomingPhase::IDLE;
+        mRetractState.seekSteps = 0U;
+        mRetractState.maxSeekSteps = 0U;
+        mRetractState.stallCount = 0U;
+        mRetractState.retries = 0U;
+        mRetractState.lastReading = std::nullopt;
+        mRetractState.stopRequested.store(false, std::memory_order_release);
+        mState.store(State::RETRACTING, std::memory_order_release);
+        if (mCalState.stopRequested.load(std::memory_order_acquire))
+        {
+            mCalState.stopRequested.store(false, std::memory_order_release);
+            exitRetractOrCalToIdle(false, false);
+            return;
+        }
         k_work_reschedule_for_queue(&mWorkQueue, &mRetractTask.work, K_NO_WAIT);
+        return;
+    }
+
+    if (mCalState.stopRequested.load(std::memory_order_acquire))
+    {
+        LOG_INF("Calibration stop requested before next step; stopping in place");
+        finishCalibrationAbortOrFail(CalibrationOutcome::ABORTED);
         return;
     }
 
@@ -923,7 +1069,11 @@ void InsuBoxDevice::calSensorTask()
     if (err != 0)
     {
         LOG_ERR("Failed to move during calibration: %d", err);
-        exitRetractOrCalToIdle();
+        finishCalibrationAbortOrFail(CalibrationOutcome::FAILED);
+    }
+    else if (mCalState.stopRequested.load(std::memory_order_acquire))
+    {
+        mMotor.stop();
     }
 }
 
@@ -1183,14 +1333,23 @@ void InsuBoxDevice::exitPrimeToIdle(bool notifyStatus, bool primeSucceeded)
 void InsuBoxDevice::exitRetractOrCalToIdle(bool clearMotorPosition, bool retractSucceeded)
 {
     const bool wasRetracting = (mState.load(std::memory_order_acquire) == State::RETRACTING);
+    const bool finishPostCalRetract = wasRetracting && mCalState.retractingAfterCal;
+    mCalState.retractingAfterCal = false;
     if (clearMotorPosition)
     {
         mMotor.clearPosition();
     }
     mRetractState.phase = HomingPhase::IDLE;
+    mRetractState.stopRequested.store(false, std::memory_order_release);
     mState.store(State::IDLE, std::memory_order_release);
     const std::optional<bool> retractDone = wasRetracting ? std::optional<bool>(retractSucceeded) : std::nullopt;
     sendPumpStatusUpdate(OperationalState::STANDBY, false, false, retractDone);
+    if (finishPostCalRetract)
+    {
+        const CalibrationOutcome outcome =
+            retractSucceeded ? CalibrationOutcome::PASSED : CalibrationOutcome::PASSED_RETRACT_NEEDED;
+        mPumpDeviceCallback.calibrationProgressUpdate(CalibrationProgressUpdate{100U, true, outcome});
+    }
 }
 
 void InsuBoxDevice::sendPumpStatusUpdate(OperationalState opState, std::optional<bool> primed, bool querySensor,
