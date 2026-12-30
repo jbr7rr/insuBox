@@ -120,6 +120,7 @@ namespace
             mDriver.reset();
             mTimer.reset();
             ON_CALL(mPosSensor, isCalibrated()).WillByDefault(Return(true));
+            ON_CALL(mPosSensor, invalidateCalibration()).WillByDefault(Return(true));
             ON_CALL(mPosSensor, estimatePosition()).WillByDefault([this]() {
                 return mPosSensor.IPosSensor::estimatePosition();
             });
@@ -889,7 +890,7 @@ TEST_F(InsuBoxDevicePrimeTest, ExplicitCalibrationInvalidatesLutAndAbortsOnStore
     TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
     ASSERT_EQ(device.setMotorPosition(0.0f), 0);
 
-    EXPECT_CALL(mPosSensor, invalidateCalibration()).Times(1);
+    EXPECT_CALL(mPosSensor, invalidateCalibration()).WillOnce(Return(true));
     EXPECT_CALL(mPosSensor, isCalibrated()).WillRepeatedly(Return(false));
     EXPECT_CALL(mPosSensor, readRawValues()).WillOnce(Return(r2(20000, 20000, 18500, 21100)));
     EXPECT_CALL(mPosSensor, storePositionToLUT(0, _)).WillOnce(Return(false));
@@ -937,7 +938,7 @@ TEST_F(InsuBoxDevicePrimeTest, ExplicitCalibrationDetectsFlatStallAndStopsInPlac
     TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
     ASSERT_EQ(device.setMotorPosition(0.0f), 0);
 
-    EXPECT_CALL(mPosSensor, invalidateCalibration()).Times(1);
+    EXPECT_CALL(mPosSensor, invalidateCalibration()).WillOnce(Return(true));
     EXPECT_CALL(mPosSensor, isCalibrated()).WillRepeatedly(Return(false));
     // Flat readings from pos 5..8 trigger CAL_FLAT_LIMIT (4) -> fail & stop in place
     EXPECT_CALL(mPosSensor, readRawValues()).WillRepeatedly(Return(r2(20000, 20000, 18500, 21000)));
@@ -970,7 +971,7 @@ TEST_F(InsuBoxDevicePrimeTest, ExplicitCalibrationAbortsOnSensorReadFailure)
     device.initDevice();
     ASSERT_EQ(device.setMotorPosition(0.0f), 0);
 
-    EXPECT_CALL(mPosSensor, invalidateCalibration()).Times(1);
+    EXPECT_CALL(mPosSensor, invalidateCalibration()).WillOnce(Return(true));
     EXPECT_CALL(mPosSensor, isCalibrated()).WillRepeatedly(Return(false));
     EXPECT_CALL(mPosSensor, readRawValues())
         .WillOnce(Return(r2(20000, 20000, 18500, 21100)))
@@ -998,7 +999,7 @@ TEST_F(InsuBoxDevicePrimeTest, ExplicitCalibrationStopsInPlaceOnOperatorStop)
     TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
     ASSERT_EQ(device.setMotorPosition(0.0f), 0);
 
-    EXPECT_CALL(mPosSensor, invalidateCalibration()).Times(1);
+    EXPECT_CALL(mPosSensor, invalidateCalibration()).WillOnce(Return(true));
     EXPECT_CALL(mPosSensor, isCalibrated()).WillRepeatedly(Return(false));
     uint16_t sample = 0U;
     EXPECT_CALL(mPosSensor, readRawValues()).WillRepeatedly([&]() {
@@ -1025,6 +1026,133 @@ TEST_F(InsuBoxDevicePrimeTest, ExplicitCalibrationStopsInPlaceOnOperatorStop)
     EXPECT_EQ(lastUpdate.outcome, CalibrationOutcome::ABORTED);
     ASSERT_TRUE(device.getMotorPosition().has_value());
     EXPECT_GT(device.getMotorPosition().value(), 1.5f);
+}
+
+TEST_F(InsuBoxDevicePrimeTest, ExplicitCalibrationRefusesToMoveWhenInvalidationFails)
+{
+    // Arrange
+    TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+    ASSERT_EQ(device.setMotorPosition(0.0f), 0);
+
+    EXPECT_CALL(mPosSensor, invalidateCalibration()).WillOnce(Return(false));
+    EXPECT_CALL(mPosSensor, storePositionToLUT(_, _)).Times(0);
+
+    CalibrationProgressUpdate lastUpdate{};
+    EXPECT_CALL(mCallback, calibrationProgressUpdate(_)).WillRepeatedly([&](const CalibrationProgressUpdate &u) {
+        lastUpdate = u;
+    });
+
+    // Act
+    device.startCalibrate();
+
+    // Assert — zero motor starts and explicit FAILED outcome
+    ASSERT_TRUE(waitForIdle(device, 1500));
+    EXPECT_EQ(mDriver.state.enableCount, 0U);
+    EXPECT_EQ(mDriver.state.stepPulseCount, 0U);
+    EXPECT_TRUE(lastUpdate.completed);
+    EXPECT_EQ(lastUpdate.outcome, CalibrationOutcome::FAILED);
+}
+
+TEST_F(InsuBoxDevicePrimeTest, ExplicitCalibrationReturnRetractStopAndFaultReportRetractNeeded)
+{
+    // Arrange & Act — Case 1: Stop during post-calibration return retract
+    {
+        TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+        ASSERT_EQ(device.setMotorPosition(0.0f), 0);
+
+        bool calibrated = false;
+        EXPECT_CALL(mPosSensor, invalidateCalibration()).WillOnce([&]() {
+            calibrated = false;
+            return true;
+        });
+        EXPECT_CALL(mPosSensor, isCalibrated()).WillRepeatedly([&]() { return calibrated; });
+        int sampleIdx = 0;
+        EXPECT_CALL(mPosSensor, readRawValues()).WillRepeatedly([&]() {
+            ++sampleIdx;
+            const uint16_t x1 = static_cast<uint16_t>(18000 + ((sampleIdx * 37) % 4000));
+            return r2(x1, 20000U, 18500U, 21000U);
+        });
+        EXPECT_CALL(mPosSensor, storePositionToLUT(_, _)).WillRepeatedly([&](int pos, const PosSensorReading &) {
+            if (pos == CONFIG_IB_PUMP_RESERVOIR_VOLUME)
+            {
+                calibrated = true;
+            }
+            return true;
+        });
+
+        CalibrationProgressUpdate lastUpdate{};
+        PumpStatus lastStatus{};
+        EXPECT_CALL(mCallback, calibrationProgressUpdate(_)).WillRepeatedly([&](const CalibrationProgressUpdate &u) {
+            lastUpdate = u;
+        });
+        EXPECT_CALL(mCallback, pumpStatusUpdate(_)).WillRepeatedly([&](const PumpStatus &st) { lastStatus = st; });
+
+        device.startCalibrate();
+        for (int step = 0; step < CONFIG_IB_PUMP_RESERVOIR_VOLUME; ++step)
+        {
+            runOneMotorStep(device);
+        }
+        // Now in post-calibration return retract (FAST_RETRACT): interrupt with Stop
+        ASSERT_EQ(mTimer.waitForStart(500), 0);
+        device.stop();
+
+        ASSERT_TRUE(waitForIdle(device, 1500));
+        EXPECT_TRUE(lastUpdate.completed);
+        EXPECT_EQ(lastUpdate.outcome, CalibrationOutcome::PASSED_RETRACT_NEEDED);
+        EXPECT_FALSE(lastStatus.retractCompleted.value_or(true));
+        EXPECT_TRUE(lastStatus.calibrated.value_or(false));
+    }
+
+    // Arrange & Act — Case 2: Motor fault during post-calibration return retract
+    {
+        mEventLog.clear();
+        mDriver.reset();
+        mTimer.reset();
+        TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+        ASSERT_EQ(device.setMotorPosition(0.0f), 0);
+
+        bool calibrated = false;
+        EXPECT_CALL(mPosSensor, invalidateCalibration()).WillOnce([&]() {
+            calibrated = false;
+            return true;
+        });
+        EXPECT_CALL(mPosSensor, isCalibrated()).WillRepeatedly([&]() { return calibrated; });
+        int sampleIdx = 0;
+        EXPECT_CALL(mPosSensor, readRawValues()).WillRepeatedly([&]() {
+            ++sampleIdx;
+            const uint16_t x1 = static_cast<uint16_t>(18000 + ((sampleIdx * 37) % 4000));
+            return r2(x1, 20000U, 18500U, 21000U);
+        });
+        EXPECT_CALL(mPosSensor, storePositionToLUT(_, _)).WillRepeatedly([&](int pos, const PosSensorReading &) {
+            if (pos == CONFIG_IB_PUMP_RESERVOIR_VOLUME)
+            {
+                calibrated = true;
+            }
+            return true;
+        });
+
+        CalibrationProgressUpdate lastUpdate{};
+        PumpStatus lastStatus{};
+        EXPECT_CALL(mCallback, calibrationProgressUpdate(_)).WillRepeatedly([&](const CalibrationProgressUpdate &u) {
+            lastUpdate = u;
+        });
+        EXPECT_CALL(mCallback, pumpStatusUpdate(_)).WillRepeatedly([&](const PumpStatus &st) { lastStatus = st; });
+
+        device.startCalibrate();
+        for (int step = 0; step < CONFIG_IB_PUMP_RESERVOIR_VOLUME; ++step)
+        {
+            runOneMotorStep(device);
+        }
+        // Now in post-calibration return retract: inject driver fault
+        ASSERT_EQ(mTimer.waitForStart(500), 0);
+        device.triggerFault();
+
+        ASSERT_TRUE(waitForIdle(device, 1500));
+        EXPECT_TRUE(lastUpdate.completed);
+        EXPECT_EQ(lastUpdate.outcome, CalibrationOutcome::PASSED_RETRACT_NEEDED);
+        EXPECT_FALSE(lastStatus.retractCompleted.value_or(true));
+        EXPECT_TRUE(lastStatus.calibrated.value_or(false));
+    }
 }
 
 TEST_F(InsuBoxDevicePrimeTest, PrimeAbortsOnOutOfRangeReadingWithoutSettlingAsStall)

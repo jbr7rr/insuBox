@@ -719,6 +719,13 @@ TEST_F(InsuBoxHmiDeviceTest, CalibrateSensorMenuGatesOnRetractedAndShowsConfirmA
     press(INPUT_KEY_ENTER);
 
     mState.pump.calibrated = true;
+    mState.lastCalibrationOutcome = CalibrationOutcome::PASSED_RETRACT_NEEDED;
+    ++mState.calibrationOutcomeSequence;
+    update();
+    EXPECT_TRUE(shows("Calibrated"));
+    EXPECT_TRUE(shows("Retract before reservoir"));
+    press(INPUT_KEY_ENTER);
+
     mState.lastCalibrationOutcome = CalibrationOutcome::PASSED;
     ++mState.calibrationOutcomeSequence;
     update();

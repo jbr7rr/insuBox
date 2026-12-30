@@ -98,10 +98,11 @@ struct CalibrateRequest
 /// Result of a Hall position sensor calibration sweep.
 enum class CalibrationOutcome : uint8_t
 {
-    NONE = 0U, ///< Still in progress or not yet run.
-    PASSED,    ///< Sweep, self-test, NVS save, and return retract succeeded.
-    FAILED,    ///< Sweep stalled, sensor read failed, or self-test failed.
-    ABORTED    ///< Operator stopped calibration before completion.
+    NONE = 0U,             ///< Still in progress or not yet run.
+    PASSED,                ///< Sweep, self-test, NVS save, and return retract succeeded.
+    PASSED_RETRACT_NEEDED, ///< Sweep and NVS save succeeded, but return retract did not finish; retract before loading.
+    FAILED,                ///< Invalidation failed, sweep stalled, sensor read failed, or self-test failed.
+    ABORTED                ///< Operator stopped calibration sweep before completion.
 };
 
 struct CalibrationProgressUpdate

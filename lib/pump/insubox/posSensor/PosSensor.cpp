@@ -138,7 +138,7 @@ bool PosSensor::storePositionToLUT(int position, const PosSensorReading &reading
     return true;
 }
 
-void PosSensor::invalidateCalibration()
+bool PosSensor::invalidateCalibration()
 {
     mLUTReady = false;
     mSensorLUT = {};
@@ -146,11 +146,11 @@ void PosSensor::invalidateCalibration()
     if (delErr < 0 && delErr != -ENOENT)
     {
         LOG_ERR("Failed to delete persisted position LUT from settings: %d", delErr);
+        return false;
     }
-    else
-    {
-        LOG_INF("Position sensor calibration LUT invalidated in RAM and NVS");
-    }
+
+    LOG_INF("Position sensor calibration LUT invalidated in RAM and NVS");
+    return true;
 }
 
 bool PosSensor::postProcessLUT()

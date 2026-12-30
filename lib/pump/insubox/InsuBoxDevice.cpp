@@ -282,7 +282,15 @@ void InsuBoxDevice::onCalibrateRequest()
         return;
     }
 
-    mPosSensor.invalidateCalibration();
+    if (!mPosSensor.invalidateCalibration())
+    {
+        LOG_ERR("Cannot calibrate: failed to invalidate persisted position LUT");
+        mState.store(State::IDLE, std::memory_order_release);
+        sendPumpStatusUpdate(OperationalState::STANDBY, false, false, true);
+        mPumpDeviceCallback.calibrationProgressUpdate(CalibrationProgressUpdate{0U, true, CalibrationOutcome::FAILED});
+        return;
+    }
+
     mCalState.flatCount = 0U;
     mCalState.lastReportedPct = 0U;
     mCalState.retractingAfterCal = false;
@@ -1269,8 +1277,9 @@ void InsuBoxDevice::exitRetractOrCalToIdle(bool clearMotorPosition, bool retract
     sendPumpStatusUpdate(OperationalState::STANDBY, false, false, retractDone);
     if (finishPostCalRetract)
     {
-        mPumpDeviceCallback.calibrationProgressUpdate(
-            CalibrationProgressUpdate{100U, true, CalibrationOutcome::PASSED});
+        const CalibrationOutcome outcome =
+            retractSucceeded ? CalibrationOutcome::PASSED : CalibrationOutcome::PASSED_RETRACT_NEEDED;
+        mPumpDeviceCallback.calibrationProgressUpdate(CalibrationProgressUpdate{100U, true, outcome});
     }
 }
 

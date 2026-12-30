@@ -1619,6 +1619,12 @@ void InsuBoxHmiDevice::showCalibrationResultOverlay(CalibrationOutcome outcome)
         content.title = "Calibration OK";
         content.detail = "Sensor ready";
     }
+    else if (outcome == CalibrationOutcome::PASSED_RETRACT_NEEDED)
+    {
+        mHmiCallback.playChime(AudioTone::HMI_CONFIRM);
+        content.title = "Calibrated";
+        content.detail = "Retract before reservoir";
+    }
     else if (outcome == CalibrationOutcome::ABORTED)
     {
         mHmiCallback.playChime(AudioTone::HMI_CONFIRM);

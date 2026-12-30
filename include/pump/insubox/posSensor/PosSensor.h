@@ -90,8 +90,10 @@ public:
 
     /**
      * @brief Invalidate both the active RAM LUT and persisted NVS LUT (fail-closed).
+     *
+     * @return True if invalidation succeeded (or no persisted LUT existed), false if NVS deletion failed.
      */
-    void invalidateCalibration() override;
+    bool invalidateCalibration() override;
 
 private:
     std::array<const struct device *, SENSOR_COUNT> mSensors = {
