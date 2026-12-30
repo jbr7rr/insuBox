@@ -84,6 +84,7 @@ namespace hmi_ui
         lv_obj_set_style_text_font(titleLabel, fontSm(), LV_PART_MAIN);
         lv_obj_set_style_text_color(titleLabel, colorTextPrimary(), LV_PART_MAIN);
         lv_obj_set_width(titleLabel, titleWidth);
+        lv_obj_set_height(titleLabel, lv_font_get_line_height(fontSm()));
         lv_label_set_long_mode(titleLabel, LV_LABEL_LONG_DOT);
         lv_obj_set_pos(titleLabel, 50, 10);
 

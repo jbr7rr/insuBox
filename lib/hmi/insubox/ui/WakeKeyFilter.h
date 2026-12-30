@@ -30,6 +30,17 @@ namespace hmi_ui
             const bool hasActivity = pressed || (data.enc_diff != 0);
             mAnyKeyHeld = pressed;
 
+            if (mSwallowUntilRelease)
+            {
+                mEnterHeldContinuously = false;
+                if (data.state == LV_INDEV_STATE_RELEASED)
+                {
+                    mSwallowUntilRelease = false;
+                }
+                consume(data);
+                return true;
+            }
+
             if (!displayOn)
             {
                 mEnterHeldContinuously = false;
@@ -44,17 +55,6 @@ namespace hmi_ui
                     return true;
                 }
                 return false;
-            }
-
-            if (mSwallowUntilRelease)
-            {
-                mEnterHeldContinuously = false;
-                if (data.state == LV_INDEV_STATE_RELEASED)
-                {
-                    mSwallowUntilRelease = false;
-                }
-                consume(data);
-                return true;
             }
 
             // Continuous ENTER hold is true ONLY while ENTER is pressed with no other key or encoder step.
