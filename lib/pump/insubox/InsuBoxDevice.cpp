@@ -227,6 +227,11 @@ void InsuBoxDevice::onStopBolusRequest()
         LOG_INF("Stop requested during calibration");
         mCalState.stopRequested.store(true, std::memory_order_release);
     }
+    else if (current == State::RETRACTING)
+    {
+        LOG_INF("Stop requested during retract");
+        mRetractStopRequested.store(true, std::memory_order_release);
+    }
     else if (current == State::IDLE)
     {
         LOG_DBG("Stop request ignored in state %s", getStateName());
@@ -259,8 +264,36 @@ void InsuBoxDevice::onRetractRequest()
         LOG_ERR("Cannot handle retract request, device is busy");
         return;
     }
+    beginRetract();
+}
+
+void InsuBoxDevice::beginRetract()
+{
+    if (mState.load(std::memory_order_acquire) != State::RETRACTING)
+    {
+        LOG_ERR("Invalid state for beginRetract: %s", getStateName());
+        return;
+    }
     mRetractState = {};
-    k_work_reschedule_for_queue(&mWorkQueue, &mRetractTask.work, K_NO_WAIT);
+    mRetractStopRequested.store(false, std::memory_order_release);
+    const int schedErr = k_work_reschedule_for_queue(&mWorkQueue, &mRetractTask.work, K_NO_WAIT);
+    if (schedErr < 0)
+    {
+        LOG_ERR("Failed to schedule retract: %d", schedErr);
+        exitRetractOrCalToIdle();
+    }
+}
+
+void InsuBoxDevice::stopRetractIfRequested()
+{
+    if (mState.load(std::memory_order_acquire) != State::RETRACTING)
+    {
+        return;
+    }
+    if (mRetractStopRequested.load(std::memory_order_acquire))
+    {
+        mMotor.stop(); // Stop arrived while this step was being started
+    }
 }
 
 void InsuBoxDevice::onCalibrateRequest()
@@ -667,6 +700,16 @@ void InsuBoxDevice::retractTask()
         return;
     }
 
+    if (mRetractStopRequested.load(std::memory_order_acquire))
+    {
+        // Homing re-references the motor position, so it is only trusted before homing starts.
+        const bool clearPos =
+            (mRetractState.phase == HomingPhase::SEEK_STOP || mRetractState.phase == HomingPhase::BACKOFF);
+        LOG_WRN("Retract stopped by user (phase %d)", static_cast<int>(mRetractState.phase));
+        exitRetractOrCalToIdle(clearPos);
+        return;
+    }
+
     if (mRetractState.phase == HomingPhase::IDLE)
     {
         startRetract();
@@ -741,6 +784,7 @@ void InsuBoxDevice::startRetract()
         else
         {
             armEndPlayTakeUp();
+            stopRetractIfRequested();
         }
         return;
     }
@@ -814,6 +858,7 @@ void InsuBoxDevice::stepBottomHoming()
         if (err == 0)
         {
             armEndPlayTakeUp();
+            stopRetractIfRequested();
         }
     }
 
@@ -1046,14 +1091,8 @@ void InsuBoxDevice::finishCalibration(CalibrationResult result)
         return;
     }
 
-    mRetractState = {};
     mState.store(State::RETRACTING, std::memory_order_release);
-    const int schedErr = k_work_reschedule_for_queue(&mWorkQueue, &mRetractTask.work, K_NO_WAIT);
-    if (schedErr < 0)
-    {
-        LOG_ERR("Failed to schedule closing retract: %d", schedErr);
-        exitRetractOrCalToIdle();
-    }
+    beginRetract();
 }
 
 void InsuBoxDevice::primeTask()

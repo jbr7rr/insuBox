@@ -198,6 +198,7 @@ private:
         uint8_t retries = 0;
         std::optional<PosSensorReading> lastReading = std::nullopt;
     } mRetractState;
+    std::atomic<bool> mRetractStopRequested = false; ///< Set by Stop; checked before every retract step.
 
     struct CalState
     {
@@ -245,6 +246,8 @@ private:
     void startRetract();
     void stepBottomHoming();
     void finishRetract();
+    void beginRetract();
+    void stopRetractIfRequested();
     bool isCalibrationStalled(int posIndex, const PosSensorReading &reading);
     void calSensorTask();
     void resetCalState();

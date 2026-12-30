@@ -527,6 +527,84 @@ TEST_F(InsuBoxDevicePrimeTest, StopRequestStillHaltsActiveRetract)
     ASSERT_TRUE(waitForIdle(device, 500));
 }
 
+TEST_F(InsuBoxDevicePrimeTest, StopBetweenHomingStepsEndsRetractWithoutAnotherStep)
+{
+    // Arrange
+    TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+    ASSERT_EQ(device.setMotorPosition(2.0f), 0);
+    EXPECT_CALL(mPosSensor, getPosition()).WillRepeatedly(Return(2.0f));
+    EXPECT_CALL(mPosSensor, readRawValues()).WillRepeatedly(Return(r2(20000, 20000, 18500, 21000)));
+    PumpStatus lastStatus{};
+    EXPECT_CALL(mCallback, pumpStatusUpdate(_)).WillRepeatedly([&](const PumpStatus &st) { lastStatus = st; });
+
+    // Act — seek step 1 completes, Stop arrives in the 50 ms gap before seek step 2
+    device.startRetract();
+    runOneMotorStep(device);
+    const uint32_t startsAtStop = mTimer.state.startCount;
+    device.stop();
+
+    // Assert
+    ASSERT_TRUE(waitForIdle(device, 1000));
+    k_sleep(K_MSEC(300));
+    EXPECT_EQ(mTimer.state.startCount, startsAtStop);
+    EXPECT_EQ(lastStatus.retractCompleted, std::optional<bool>(false));
+    EXPECT_EQ(lastStatus.retracted, std::optional<bool>(false));
+    EXPECT_FALSE(device.getMotorPosition().has_value()); // homing re-references the position, so it is unknown now
+}
+
+TEST_F(InsuBoxDevicePrimeTest, StopDuringFastRetractKeepsKnownPositionAndDoesNotHome)
+{
+    // Arrange
+    TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+    ASSERT_EQ(device.setMotorPosition(12.0f), 0);
+    EXPECT_CALL(mPosSensor, getPosition()).WillRepeatedly(Return(12.0f));
+    EXPECT_CALL(mPosSensor, readRawValues()).WillRepeatedly(Return(r2(20000, 20000, 18500, 21000)));
+
+    // Act — Stop arrives while the fast retract toward 10 U runs, before homing starts
+    device.startRetract();
+    runOneMotorStep(device);
+    const uint32_t startsAtStop = mTimer.state.startCount;
+    device.stop();
+
+    // Assert
+    ASSERT_TRUE(waitForIdle(device, 1000));
+    k_sleep(K_MSEC(300));
+    EXPECT_EQ(mTimer.state.startCount, startsAtStop);
+    ASSERT_TRUE(device.getMotorPosition().has_value());
+    EXPECT_GE(*device.getMotorPosition(), 10.0f);
+    EXPECT_LT(*device.getMotorPosition(), 12.0f);
+}
+
+TEST_F(InsuBoxDevicePrimeTest, StopDuringClosingRetractStillReportsTheCalibrationResult)
+{
+    // Arrange — flat readings stall the sweep at 8 U, then the closing retract starts
+    TestableInsuBoxDevice device(mCallback, mDriver, mTimer, mPosSensor);
+    EXPECT_CALL(mPosSensor, isCalibrated()).WillRepeatedly(Return(false));
+    EXPECT_CALL(mPosSensor, readRawValues()).WillRepeatedly(Return(r2(20000, 20000, 18500, 21000)));
+    EXPECT_CALL(mPosSensor, storePositionToLUT(_, _)).WillRepeatedly(Return(true));
+    EXPECT_CALL(mPosSensor, clearLUT()).WillOnce(Return(true));
+    retractToBottom(device);
+    EXPECT_CALL(mCallback, calibrationFinished(CalibrationResult::STALLED)).Times(1);
+    PumpStatus lastStatus{};
+    EXPECT_CALL(mCallback, pumpStatusUpdate(_)).WillRepeatedly([&](const PumpStatus &st) { lastStatus = st; });
+
+    // Act
+    device.startCalibration();
+    for (int step = 0; step < 8; ++step)
+    {
+        runOneMotorStep(device); // 0 -> 8 U
+    }
+    runOneMotorStep(device); // closing retract: seek 1
+    const uint32_t startsAtStop = mTimer.state.startCount;
+    device.stop();
+
+    // Assert
+    ASSERT_TRUE(waitForIdle(device, 1500));
+    k_sleep(K_MSEC(300));
+    EXPECT_EQ(mTimer.state.startCount, startsAtStop);
+    EXPECT_EQ(lastStatus.retracted, std::optional<bool>(false));
+}
+
 TEST_F(InsuBoxDevicePrimeTest, BolusDeliversInChunksAndReportsProgress)
 {
     // Arrange
