@@ -2,7 +2,9 @@
 #include <gtest/gtest.h>
 #include <pump/insubox/motor/Motor.h>
 #include <zephyr/settings/settings.h>
+#include <zephyr/sys/crc.h>
 
+#include <array>
 #include <cmath>
 #include <cstdint>
 #include <limits>
@@ -989,15 +991,46 @@ namespace
             EXPECT_FALSE(motor.getPosition().has_value());
         }
 
-        // Arrange
-        // Save NaN float
-        const float nanPos = std::numeric_limits<float>::quiet_NaN();
-        ASSERT_EQ(settings_save_one("ib/plPos", &nanPos, sizeof(nanPos)), 0);
+        // Arrange: not a number, with a checksum that matches
+        struct
+        {
+            float position;
+            uint32_t crc;
+        } stored = {std::numeric_limits<float>::quiet_NaN(), 0U};
+        stored.crc = crc32_ieee(reinterpret_cast<const uint8_t *>(&stored.position), sizeof(stored.position));
+        ASSERT_EQ(settings_save_one("ib/plPos", &stored, sizeof(stored)), 0);
 
         // Act & Assert
         {
             Motor motor{mCallback, mDriver, mTimer};
             EXPECT_FALSE(motor.getPosition().has_value());
+        }
+    }
+
+    TEST_F(MotorTest, savedPosition_Should_NotLoad_When_ABitIsFlipped)
+    {
+        // Arrange
+        {
+            Motor motor{mCallback, mDriver, mTimer};
+            ASSERT_EQ(motor.setPosition(100.0f), 0);
+        }
+        std::array<uint8_t, 8> saved{};
+        ASSERT_EQ(settings_load_one("ib/plPos", saved.data(), saved.size()), static_cast<ssize_t>(saved.size()));
+        {
+            Motor reloaded{mCallback, mDriver, mTimer};
+            ASSERT_TRUE(reloaded.getPosition().has_value());
+        }
+
+        for (size_t bit = 0U; bit < saved.size() * 8U; ++bit)
+        {
+            // Act
+            std::array<uint8_t, 8> damaged = saved;
+            damaged[bit / 8U] ^= static_cast<uint8_t>(1U << (bit % 8U));
+            ASSERT_EQ(settings_save_one("ib/plPos", damaged.data(), damaged.size()), 0);
+            Motor motor{mCallback, mDriver, mTimer};
+
+            // Assert
+            EXPECT_FALSE(motor.getPosition().has_value()) << "bit " << bit;
         }
     }
 } // namespace

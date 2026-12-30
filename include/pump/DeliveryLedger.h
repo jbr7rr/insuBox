@@ -74,19 +74,23 @@ public:
     /**
      * @brief Initialize storage and load persisted ledger state.
      *
-     * @return 0 on success (including clean first boot with `-ENOENT` keys), or a negative `errno` on storage or
-     * corruption error.
+     * @details The first boot, with nothing in storage, stores all entries. After that a missing entry counts as
+     * damaged.
+     *
+     * @return 0 on success, or a negative `errno` on storage or corruption error.
      */
     int init();
 
     /**
      * @brief Explicit user-confirmed reset after a fatal storage/corruption lockout.
      *
-     * Resets only keys that failed to load (preserving valid limits, basal profile, and event log) and marks the
-     * plunger unprimed so the user must re-verify before delivery.
+     * @details Reads every entry that failed to load again, and keeps it if it is good. An entry that is damaged or
+     * missing gets a safe value: `CHILD` limits, no basal, an empty history. While an entry cannot be read, nothing is
+     * thrown away and delivery stays blocked. The plunger is marked unprimed so the user must re-verify before
+     * delivery.
      *
      * @param now Current UTC wall-clock timestamp in seconds for the fault-reset log entry.
-     * @return 0 on success, or a negative `errno` if storage cannot be initialized or written.
+     * @return 0 on success, or a negative `errno` if storage cannot be initialized, read or written.
      */
     int resetCorruptedState(time_t now);
 
@@ -108,13 +112,13 @@ public:
     int clampFutureDeliveryTimestamps(time_t now);
 
     /**
-     * @brief Report whether the persisted basal profile had to be clamped to safety limits during `init()`.
+     * @brief Report whether the last `init()` or `resetCorruptedState()` clamped the basal profile to the limits.
      *
-     * @return True if any segment was clamped during load, false otherwise.
+     * @return True if any segment was clamped, false otherwise.
      */
-    bool wasBasalProfileClampedOnInit() const
+    bool wasBasalProfileClamped() const
     {
-        return mBasalProfileClampedOnInit;
+        return mBasalProfileClamped;
     }
 
     // --- Delivery lifecycle & brownout reconciliation ---
@@ -529,13 +533,25 @@ private:
     int readHistory();
     int parseHistoryBlob(int histRc, const void *data, size_t histLen);
     int finalizeLoadedHistory(int shiftRc, int historyRc);
-    int loadInFlight();
-    void applyLoadedTherapyStopped(uint8_t statusCode, uint32_t therapyCode);
-    void applyLoadedTimeZone(uint8_t statusCode, const void *zoneBlob);
+    void storeFirstBootState();
+    // These take the result of reading an entry. They use the value if it is valid, and return why not otherwise.
+    int useLimits(int rc, const SafetyLimits &loaded);
+    int useBasalProfile(int rc, const BasalProfile &loaded);
+    int usePlungerState(int rc, const PlungerState &loaded);
+    int useInFlight(int rc, const InFlightDelivery &loaded);
+    int useLatchedFaults(int rc, uint8_t loadedMask);
+    int useMissedShift(int rc, int64_t totalSec);
+    int clampBasalToLimits();
+    void applyLoadedTherapyStopped(int loadRc, uint32_t therapyCode, bool firstBoot);
+    void applyLoadedTimeZone(int loadRc, const void *zoneBlob);
     void resetLogPageState();
     void handleScannedLogPage(size_t pageIdx, int readRc, const void *data, size_t len, bool &foundAny,
                               uint32_t &maxLastSeq, uint32_t &corruptMask);
     void finishLogPageScan(bool foundAny, uint32_t maxLastSeq, uint32_t corruptMask);
+    template <typename Load, typename Discard> int recoverEntry(uint8_t corruptFlag, Load load, Discard discard);
+    int recoverSettings();
+    int recoverPlungerState();
+    int recoverLatchedFaults();
     int recoverInFlight();
     int loadMissedShift();
     int storeMissedShift(int64_t totalSec);
@@ -576,12 +592,11 @@ private:
     double mDeliveredBolusUnits{0.0};
     double mDeliveredBasalUnits{0.0};
     TimeZoneSetting mTimeZone{};
-    bool mBasalProfileClampedOnInit{false};
+    bool mBasalProfileClamped{false};
     bool mStorageInitFailed{false};
-    int64_t mMissedShiftSec{0};  ///< Total of the clock corrections in flash that the history missed.
-    int64_t mAppliedShiftSec{0}; ///< Part of that total that the history already contains.
-    int64_t mUnsavedShiftSec{0}; ///< Missed corrections that are not in flash.
-    bool mAppliedShiftDamaged{false};
+    int64_t mMissedShiftSec{0};     ///< Total of the clock corrections in flash that the history missed.
+    int64_t mAppliedShiftSec{0};    ///< Part of that total that the history already contains.
+    int64_t mUnsavedShiftSec{0};    ///< Missed corrections that are not in flash.
     bool mMissedShiftLoaded{false}; ///< The total was read, or there is none.
     bool mMissedShiftStored{false}; ///< There is a total in flash.
     bool mClockConfirmationMissed{false};

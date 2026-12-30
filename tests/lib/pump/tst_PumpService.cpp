@@ -8,6 +8,7 @@
 #include <pump/VirtualPumpDevice.h>
 #include <zephyr/kernel.h>
 
+#include <algorithm>
 #include <optional>
 #include <vector>
 
@@ -4808,4 +4809,91 @@ TEST_F(PumpServiceTest, ClearMagneticFaultRetainsDurableFaultWhenReconciliationP
         EXPECT_FALSE(persistedCheck.hasPendingReconciliation());
         EXPECT_FLOAT_EQ(persistedCheck.getDeliveredTotals().bolusUnits, 1.0f);
     }
+}
+
+namespace
+{
+    /// A pump with limits, a profile and an occlusion lockout that are not the defaults.
+    void storeOccludedPump(IStorage &storage)
+    {
+        storeUtcTimeZone(storage);
+        DeliveryLedger ledger(storage);
+        ASSERT_EQ(ledger.init(), 0);
+        SafetyLimits limits{};
+        limits.maxSingleBolusUnits = 2.0f;
+        ASSERT_EQ(ledger.saveSafetyLimits(limits), 0);
+        BasalProfile profile{};
+        profile.segmentCount = 1U;
+        profile.segments[0] = BasalSegment{0U, 4.0f};
+        ASSERT_EQ(ledger.saveBasalProfile(profile), 0);
+        ASSERT_EQ(ledger.saveLatchedFaults(FaultLockoutFlags::OCCLUSION), 0);
+    }
+
+    size_t countRaised(const std::vector<PumpAnnunciationStatus> &events, AnnunciationType type)
+    {
+        return static_cast<size_t>(std::count_if(events.begin(), events.end(), [type](const auto &event) {
+            return event.annunciation == type && !event.cancel;
+        }));
+    }
+} // namespace
+
+TEST(PumpServiceRecoveryTest, storageReset_Should_RestoreTheOcclusionLockout_When_ItWasUnreadable)
+{
+    // Arrange
+    InMemoryStorage storage;
+    storeOccludedPump(storage);
+    storage.setFailReadKey("faults");
+    EventDispatcher dispatcher;
+    StrictMock<MockPumpDevice> device;
+    FakeClock clock{SUMMER_NIGHT};
+    TestablePumpService service(dispatcher, device, storage, clock);
+    std::vector<PumpAnnunciationStatus> events;
+    dispatcher.subscribe<PumpAnnunciationStatus>([&](const PumpAnnunciationStatus &event) { events.push_back(event); });
+    allowAudioCalls(device);
+    EXPECT_CALL(device, init()).Times(1);
+    service.init();
+    EXPECT_EQ(countRaised(events, AnnunciationType::OCCLUSION_DETECTED), 0U);
+    storage.setFailReadKey("");
+
+    // Act
+    dispatcher.dispatch(StorageFaultReset{});
+    service.flushCommands();
+
+    // Assert: the storage fault is gone, the occlusion is not
+    EXPECT_FALSE(service.getSafetySupervisor().hasFault(FaultLockoutFlags::STORAGE));
+    EXPECT_TRUE(service.getSafetySupervisor().hasFault(FaultLockoutFlags::OCCLUSION));
+    EXPECT_EQ(countRaised(events, AnnunciationType::OCCLUSION_DETECTED), 1U);
+    EXPECT_FLOAT_EQ(service.getSafetySupervisor().getLimits().maxSingleBolusUnits, 2.0f);
+    EXPECT_EQ(countRaised(events, AnnunciationType::MAX_DELIVERY), 0U);
+}
+
+TEST(PumpServiceRecoveryTest, storageReset_Should_WarnAboutTheLowerBasal_When_TheLimitsAreLost)
+{
+    // Arrange
+    InMemoryStorage storage;
+    storeOccludedPump(storage);
+    storage.corruptKey("limits", {0xBA, 0xAD});
+    EventDispatcher dispatcher;
+    StrictMock<MockPumpDevice> device;
+    FakeClock clock{SUMMER_NIGHT};
+    TestablePumpService service(dispatcher, device, storage, clock);
+    std::vector<PumpAnnunciationStatus> events;
+    dispatcher.subscribe<PumpAnnunciationStatus>([&](const PumpAnnunciationStatus &event) { events.push_back(event); });
+    std::optional<PumpTherapySnapshot> snapshot;
+    dispatcher.subscribe<PumpTherapySnapshot>([&](const PumpTherapySnapshot &event) { snapshot = event; });
+    allowAudioCalls(device);
+    EXPECT_CALL(device, init()).Times(1);
+    service.init();
+
+    // Act
+    dispatcher.dispatch(StorageFaultReset{});
+    service.flushCommands();
+
+    // Assert
+    const SafetyLimits child = SafetyLimits::defaultsFor(PatientType::CHILD);
+    ASSERT_TRUE(snapshot.has_value());
+    EXPECT_EQ(snapshot->safetyLimits.patientType, PatientType::CHILD);
+    EXPECT_FLOAT_EQ(snapshot->safetyLimits.maxSingleBolusUnits, child.maxSingleBolusUnits);
+    EXPECT_FLOAT_EQ(snapshot->basalProfile.segments[0].rateUph, child.maxBasalRateUph);
+    EXPECT_EQ(countRaised(events, AnnunciationType::MAX_DELIVERY), 1U);
 }

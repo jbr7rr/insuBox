@@ -117,7 +117,7 @@ namespace PosSensorMath
     /**
      * @brief Compute the byte size of the compact NVS LUT representation.
      *
-     * Format: 1-byte sensorCount header followed by `lutEntries * sensorCount` packed `MagAxisPair` records.
+     * Format: 1-byte sensorCount header, `lutEntries * sensorCount` packed `MagAxisPair` records, and a CRC-32 of both.
      *
      * @param lutEntries Number of LUT entries (`RESERVOIR_VOLUME + 1`).
      * @param sensorCount Number of collinear Hall sensors.
@@ -125,7 +125,7 @@ namespace PosSensorMath
      */
     constexpr size_t packedLutByteSize(size_t lutEntries, size_t sensorCount)
     {
-        return 1U + (lutEntries * sensorCount * sizeof(MagAxisPair));
+        return 1U + (lutEntries * sensorCount * sizeof(MagAxisPair)) + sizeof(uint32_t);
     }
 
     /**

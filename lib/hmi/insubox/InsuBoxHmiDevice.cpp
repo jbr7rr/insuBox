@@ -508,7 +508,7 @@ void InsuBoxHmiDevice::showStorageResetConfirmScreen()
 {
     hmi_ui::HoldConfirmConfig config{};
     config.title = "Reset Storage Fault";
-    config.subtitle = "Clears fault lockout & history";
+    config.subtitle = "Then check limits & basal!";
     config.tone = hmi_ui::HoldConfirmTone::DANGER;
 
     openHoldConfirm(

@@ -94,6 +94,10 @@ public:
             return -EINVAL;
         }
         ++mLoadAllCount;
+        if (mFailLoadAll)
+        {
+            return -EIO;
+        }
         bool failKeyDelivered = false;
         for (const auto &entry : mStore)
         {
@@ -133,6 +137,10 @@ public:
     void setFailAllWrites(bool fail)
     {
         mFailAllWrites = fail;
+    }
+    void setFailLoadAll(bool fail)
+    {
+        mFailLoadAll = fail;
     }
     void setFailReadKey(const std::string &key)
     {
@@ -180,6 +188,7 @@ private:
     size_t mLoadAllCount{0U};
     size_t mLastWriteBytes{0U};
     bool mFailInit{false};
+    bool mFailLoadAll{false};
     bool mFailNextWrite{false};
     bool mFailAllWrites{false};
     std::string mFailReadKey;

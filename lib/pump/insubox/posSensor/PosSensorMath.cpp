@@ -5,6 +5,7 @@
 #include <cmath>
 #include <cstring>
 #include <limits>
+#include <zephyr/sys/crc.h>
 
 namespace PosSensorMath
 {
@@ -535,6 +536,8 @@ namespace PosSensorMath
             std::memcpy(outBuf + offset, lut[i].sensors.data(), entryBytes);
             offset += entryBytes;
         }
+        const uint32_t crc = crc32_ieee(outBuf, offset);
+        std::memcpy(outBuf + offset, &crc, sizeof(crc));
         return true;
     }
 
@@ -548,6 +551,14 @@ namespace PosSensorMath
 
         const size_t expectedBytes = packedLutByteSize(lutEntries, expectedSensorCount);
         if (inBufSize != expectedBytes || inBuf[0] != expectedSensorCount)
+        {
+            return false;
+        }
+
+        const size_t crcOffset = expectedBytes - sizeof(uint32_t);
+        uint32_t storedCrc = 0U;
+        std::memcpy(&storedCrc, inBuf + crcOffset, sizeof(storedCrc));
+        if (storedCrc != crc32_ieee(inBuf, crcOffset))
         {
             return false;
         }

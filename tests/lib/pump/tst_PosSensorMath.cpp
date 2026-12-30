@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 #include <pump/insubox/posSensor/PosSensorMath.h>
 #include <zephyr/settings/settings.h>
+#include <zephyr/sys/crc.h>
 
 #include <algorithm>
 #include <array>
@@ -437,8 +438,8 @@ TEST(PosSensorMathTest, CompactPackedLUTFitsInSingleNvsSectorAndRoundTrips)
 {
     // Arrange
     constexpr size_t FULL_LUT_ENTRIES = 301U;
-    static_assert(packedLutByteSize(FULL_LUT_ENTRIES, 2U) == 2409U, "2-sensor compact LUT size mismatch");
-    static_assert(packedLutByteSize(FULL_LUT_ENTRIES, 3U) == 3613U, "3-sensor compact LUT size mismatch");
+    static_assert(packedLutByteSize(FULL_LUT_ENTRIES, 2U) == 2413U, "2-sensor compact LUT size mismatch");
+    static_assert(packedLutByteSize(FULL_LUT_ENTRIES, 3U) == 3617U, "3-sensor compact LUT size mismatch");
 
     settings_subsys_init();
 
@@ -476,6 +477,8 @@ TEST(PosSensorMathTest, CompactPackedLUTFitsInSingleNvsSectorAndRoundTrips)
     std::vector<uint8_t> corrupted = packed;
     const uint16_t badVal = SCALED_MAX + 5U;
     std::memcpy(corrupted.data() + 1U + (150U * 3U * sizeof(MagAxisPair)), &badVal, sizeof(badVal));
+    const uint32_t crc = crc32_ieee(corrupted.data(), corrupted.size() - sizeof(uint32_t)); // Only the value is wrong
+    std::memcpy(corrupted.data() + corrupted.size() - sizeof(crc), &crc, sizeof(crc));
 
     // Act
     const bool corruptedUnpackOk = unpackLUT(corrupted.data(), corrupted.size(), 3U, unpacked.data(), unpacked.size());
@@ -484,6 +487,33 @@ TEST(PosSensorMathTest, CompactPackedLUTFitsInSingleNvsSectorAndRoundTrips)
     EXPECT_FALSE(corruptedUnpackOk);
 
     (void)settings_delete("ibs/posLUT_test");
+}
+
+TEST(PosSensorMathTest, unpackLut_Should_Refuse_When_AnyByteHasAFlippedBit)
+{
+    // Arrange
+    constexpr size_t FULL_LUT_ENTRIES = 301U;
+    std::vector<PosSensorReading> lut(FULL_LUT_ENTRIES);
+    for (size_t i = 0U; i < lut.size(); ++i)
+    {
+        const auto offset = static_cast<uint16_t>(i);
+        lut[i] =
+            r3(18000U + offset, 19000U + offset, 20000U + offset, 21000U + offset, 22000U + offset, 23000U + offset);
+    }
+    std::vector<uint8_t> packed(packedLutByteSize(FULL_LUT_ENTRIES, 3U), 0U);
+    ASSERT_TRUE(packLUT(lut.data(), lut.size(), 3U, packed.data(), packed.size()));
+
+    for (size_t i = 0U; i < packed.size(); ++i)
+    {
+        // Act: the lowest bit changes a reading by 0.1 G, which is still a possible value
+        packed[i] ^= 0x01U;
+        const bool accepted = unpackLUT(packed.data(), packed.size(), 3U, lut.data(), lut.size());
+        packed[i] ^= 0x01U;
+
+        // Assert
+        ASSERT_FALSE(accepted) << "byte " << i;
+    }
+    EXPECT_TRUE(unpackLUT(packed.data(), packed.size(), 3U, lut.data(), lut.size()));
 }
 
 namespace

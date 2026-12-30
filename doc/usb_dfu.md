@@ -78,6 +78,16 @@ smpmgr --port /dev/ttyACM0 os reset
 
 On boot, `main()` runs `Watchdog::init()`, `pumpService.init()`, and `powerService.init()`, then calls `dfuService.confirmBootImage()`. If the new image crashes or watchdog-resets before confirmation, MCUboot **automatically rolls back** to the previous known-good image. All NVS data in `storage_partition` (`ib`, `ibp`, `ibs`, `ibd`) is preserved.
 
+### Update From Firmware Without Storage Checksums
+
+Firmware with ledger version 3 cannot use the ledger, calibration, and plunger position of older firmware. There is no migration before the first released baseline. Bluetooth bonds stay valid. After this update, delivery is blocked. Do these steps:
+
+1. Remove the reservoir and disconnect the infusion set.
+2. Select **Reset Storage Fault** and confirm. The history is erased and the limits become the `CHILD` limits.
+3. Set the time zone, the safety limits, and the basal profile again.
+4. Retract the plunger and calibrate the sensor.
+5. Install the reservoir, prime, and resume therapy.
+
 ## 5. Unbrick / Devkit First-Flash Recovery (MCUboot USB DFU)
 
 If `slot0` is empty (fresh devkit) or an application cannot enter Update Mode:

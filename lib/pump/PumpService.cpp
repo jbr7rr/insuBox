@@ -525,6 +525,26 @@ void PumpService::syncStateFromLedgerLocked()
     }
 }
 
+void PumpService::raisePersistedFaultAlarms(uint8_t faultMask)
+{
+    if ((faultMask & FaultLockoutFlags::OCCLUSION) != 0U)
+    {
+        emitAnnunciation(AnnunciationType::OCCLUSION_DETECTED, false);
+    }
+    if ((faultMask & FaultLockoutFlags::HARDWARE) != 0U)
+    {
+        emitAnnunciation(AnnunciationType::MECHANICAL_ISSUE, false);
+    }
+    if ((faultMask & FaultLockoutFlags::RESERVOIR_EMPTY) != 0U)
+    {
+        emitAnnunciation(AnnunciationType::RESERVOIR_EMPTY, false);
+    }
+    if ((faultMask & FaultLockoutFlags::MAGNETIC) != 0U)
+    {
+        emitAnnunciation(AnnunciationType::MAGNETIC_FAULT, false);
+    }
+}
+
 void PumpService::init()
 {
     LOG_DBG("Initializing PumpService");
@@ -540,7 +560,7 @@ void PumpService::init()
             mSafetySupervisor.latchFault(FaultLockoutFlags::STORAGE);
             initFailed = true;
         }
-        basalClamped = mLedger.wasBasalProfileClampedOnInit();
+        basalClamped = mLedger.wasBasalProfileClamped();
         if (basalClamped)
         {
             (void)mLedger.appendLog(LedgerEventType::ALARM, 0.0f, static_cast<uint16_t>(AnnunciationType::MAX_DELIVERY),
@@ -557,22 +577,7 @@ void PumpService::init()
     {
         emitAnnunciation(AnnunciationType::SYSTEM_ISSUE, false);
     }
-    if ((persistedFaults & FaultLockoutFlags::OCCLUSION) != 0U)
-    {
-        emitAnnunciation(AnnunciationType::OCCLUSION_DETECTED, false);
-    }
-    if ((persistedFaults & FaultLockoutFlags::HARDWARE) != 0U)
-    {
-        emitAnnunciation(AnnunciationType::MECHANICAL_ISSUE, false);
-    }
-    if ((persistedFaults & FaultLockoutFlags::RESERVOIR_EMPTY) != 0U)
-    {
-        emitAnnunciation(AnnunciationType::RESERVOIR_EMPTY, false);
-    }
-    if ((persistedFaults & FaultLockoutFlags::MAGNETIC) != 0U)
-    {
-        emitAnnunciation(AnnunciationType::MAGNETIC_FAULT, false);
-    }
+    raisePersistedFaultAlarms(persistedFaults);
     if (basalClamped)
     {
         emitAnnunciation(AnnunciationType::MAX_DELIVERY, false);
@@ -2045,66 +2050,71 @@ void PumpService::logOffsetIfChangedLocked(time_t now)
     mLastOffsetSec = offsetSec;
 }
 
+int PumpService::resetStorageFaultLocked()
+{
+    const time_t now = mClock.now();
+    const int resetRc = mLedger.resetCorruptedState(now);
+    // Lockouts that could not be read before. First, so that saving new ones below does not lose them.
+    mSafetySupervisor.latchFault(mLedger.getLatchedFaults());
+    if (mLedger.wasBasalProfileClamped())
+    {
+        (void)mLedger.appendLog(LedgerEventType::ALARM, 0.0f, static_cast<uint16_t>(AnnunciationType::MAX_DELIVERY),
+                                now);
+    }
+    if (resetRc != 0)
+    {
+        LOG_ERR("StorageFaultReset failed (%d); remaining in fault lockout", resetRc);
+        return resetRc;
+    }
+    if (mFaultPersistDirty)
+    {
+        const uint8_t persistedMask =
+            static_cast<uint8_t>(mSafetySupervisor.getFaultLockoutMask() & FaultLockoutFlags::PERSISTED_MASK);
+        const int faultRc = mLedger.saveLatchedFaults(persistedMask);
+        if (faultRc != 0)
+        {
+            LOG_ERR("StorageFaultReset failed persisting dirty fault mask (%d); remaining in STORAGE lockout", faultRc);
+            return faultRc;
+        }
+        mFaultPersistDirty = false;
+    }
+    mSafetySupervisor.clearFault(FaultLockoutFlags::STORAGE);
+    syncStateFromLedgerLocked();
+    LOG_WRN("StorageFaultReset succeeded: storage lockout cleared (lost entries reset, pump unprimed)");
+    return 0;
+}
+
 void PumpService::handleStorageFaultReset()
 {
-    SafetyDecision decision{true, SafetyRejectReason::NONE, std::nullopt};
-    bool clearedLockout = false;
+    int resetRc = 0;
+    uint8_t restoredFaults = FaultLockoutFlags::NONE;
+    bool basalClamped = false;
+    bool clearSystemIssue = false;
     {
         utils::lock_guard lock(mMutex);
         if (!mSafetySupervisor.hasFault(FaultLockoutFlags::STORAGE))
         {
             return;
         }
-        const int rc = mLedger.resetCorruptedState(mClock.now());
-        if (rc != 0)
-        {
-            LOG_ERR("StorageFaultReset failed (%d); remaining in fault lockout", rc);
-            decision = SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE};
-        }
-        else if (mFaultPersistDirty)
-        {
-            const uint8_t persistedMask =
-                static_cast<uint8_t>(mSafetySupervisor.getFaultLockoutMask() & FaultLockoutFlags::PERSISTED_MASK);
-            const int faultRc = mLedger.saveLatchedFaults(persistedMask);
-            if (faultRc != 0)
-            {
-                LOG_ERR("StorageFaultReset failed persisting dirty fault mask (%d); remaining in STORAGE lockout",
-                        faultRc);
-                decision = SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE};
-            }
-            else
-            {
-                mFaultPersistDirty = false;
-                mSafetySupervisor.clearFault(FaultLockoutFlags::STORAGE);
-                syncStateFromLedgerLocked();
-                clearedLockout = true;
-                LOG_WRN("StorageFaultReset succeeded: dirty faults persisted and storage lockout cleared");
-            }
-        }
-        else
-        {
-            mSafetySupervisor.clearFault(FaultLockoutFlags::STORAGE);
-            syncStateFromLedgerLocked();
-            clearedLockout = true;
-            LOG_WRN("StorageFaultReset succeeded: storage lockout cleared (corrupted keys reset, pump unprimed)");
-        }
+        const uint8_t knownFaults = mSafetySupervisor.getFaultLockoutMask();
+        resetRc = resetStorageFaultLocked();
+        restoredFaults = static_cast<uint8_t>(mSafetySupervisor.getFaultLockoutMask() & ~knownFaults);
+        basalClamped = mLedger.wasBasalProfileClamped();
+        clearSystemIssue = resetRc == 0 && !hasAnySystemIssueCauseLocked();
     }
 
-    if (!decision.allowed)
+    raisePersistedFaultAlarms(restoredFaults);
+    if (basalClamped)
     {
-        emitRejection(decision, 0.0f);
+        emitAnnunciation(AnnunciationType::MAX_DELIVERY, false);
     }
-    else if (clearedLockout)
+    if (resetRc != 0)
     {
-        bool clearSystemIssue = false;
-        {
-            utils::lock_guard lock(mMutex);
-            clearSystemIssue = !hasAnySystemIssueCauseLocked();
-        }
-        if (clearSystemIssue)
-        {
-            emitAnnunciation(AnnunciationType::SYSTEM_ISSUE, true);
-        }
+        emitRejection(SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE}, 0.0f);
+    }
+    else if (clearSystemIssue)
+    {
+        emitAnnunciation(AnnunciationType::SYSTEM_ISSUE, true);
     }
     publishTherapySnapshot();
 }

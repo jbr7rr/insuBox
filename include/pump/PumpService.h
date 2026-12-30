@@ -271,6 +271,8 @@ private:
     bool updateLocalTimeLocked(time_t now);
     void logBasalRateLocked(bool tbrExpired, time_t now);
     void handleStorageFaultReset();
+    int resetStorageFaultLocked();
+    void raisePersistedFaultAlarms(uint8_t faultMask);
     void handleAlarmAcknowledge(const AlarmAcknowledge &ack, bool hasExpectedSequence, uint16_t expectedSequence);
     void handleAlarmSnooze(const AlarmSnooze &snooze, bool hasExpectedSequence, uint16_t expectedSequence);
     void handleHmiAudioRequest(const HmiAudioRequest &req);

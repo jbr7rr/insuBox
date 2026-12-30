@@ -14,6 +14,7 @@
 
 #define LOG_LEVEL LOG_LEVEL_DBG
 #include <zephyr/logging/log.h>
+#include <zephyr/sys/crc.h>
 
 LOG_MODULE_REGISTER(ib_motor);
 
@@ -97,6 +98,17 @@ namespace
     constexpr char SETTINGS_PLUNGER_POS_KEY[] = "plPos";
     constexpr char SETTINGS_PLUNGER_POS_FULL_KEY[] = "ib/plPos";
 
+    struct StoredPosition
+    {
+        float position;
+        uint32_t crc;
+    };
+
+    uint32_t positionCrc(float position)
+    {
+        return crc32_ieee(reinterpret_cast<const uint8_t *>(&position), sizeof(position));
+    }
+
     void savePlungerPosition(float position)
     {
         if (!std::isfinite(position))
@@ -104,7 +116,8 @@ namespace
             LOG_ERR("Refusing to persist non-finite plunger position");
             return;
         }
-        const int saveErr = settings_save_one(SETTINGS_PLUNGER_POS_FULL_KEY, &position, sizeof(position));
+        const StoredPosition stored{position, positionCrc(position)};
+        const int saveErr = settings_save_one(SETTINGS_PLUNGER_POS_FULL_KEY, &stored, sizeof(stored));
         if (saveErr < 0)
         {
             LOG_ERR("Failed to save plunger position to settings: %d", saveErr);
@@ -894,20 +907,26 @@ int Motor::loadCb(const char *key, size_t len, settings_read_cb readCb, void *cb
         return 0;
     }
 
-    if (len != sizeof(float))
+    StoredPosition stored{};
+    if (len != sizeof(stored))
     {
-        LOG_WRN("Ignoring plunger position setting with unexpected size: %zu (expected %zu)", len, sizeof(float));
+        LOG_WRN("Ignoring plunger position setting with unexpected size: %zu (expected %zu)", len, sizeof(stored));
         return 0;
     }
 
-    float position = 0.0f;
-    const ssize_t readLen = readCb(cbArg, &position, sizeof(position));
-    if (readLen != static_cast<ssize_t>(sizeof(position)))
+    const ssize_t readLen = readCb(cbArg, &stored, sizeof(stored));
+    if (readLen != static_cast<ssize_t>(sizeof(stored)))
     {
         LOG_ERR("Failed to read plunger position from settings: %d", static_cast<int>(readLen));
         return -EIO;
     }
 
+    const float position = stored.position;
+    if (stored.crc != positionCrc(position))
+    {
+        LOG_ERR("Saved plunger position is damaged");
+        return -EILSEQ;
+    }
     if (!std::isfinite(position))
     {
         LOG_ERR("Saved plunger position is not finite");

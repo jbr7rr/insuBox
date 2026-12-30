@@ -55,6 +55,10 @@
   - `AlarmAudioManager` & `ActiveAnnunciations` *(Implemented)*: Owns authoritative active/snoozed annunciations (broadcast inside `PumpTherapySnapshot`), critical alarm cadence on the Class C `Buzzer`, and non-critical UI chime requests (`HmiAudioRequest`) from `HmiService`.
   - `TimeZoneManager` *(Implemented)*: Persists and applies local timezone offsets.
   - `DeliveryLedger` & `IStorage` / `NvsStorage` *(Implemented)*: Single-pass (`IStorage::loadAll()`) NVS/Flash persistence for confirmed delivered insulin, safety limits, basal profiles, plunger state, mid-bolus brownout reconciliation, and append-only delivery/alarm/fault ring log.
+    - Every ledger entry has a CRC-32. The calibration LUT and the plunger position have their own CRC-32. `CONFIG_NVS_DATA_CRC` is not used: it reports damage and read errors with the same code (`-EIO`), and it makes existing Bluetooth bonds unreadable.
+    - The first boot stores all safety entries: limits, basal profile, plunger state, interrupted delivery, delivery history, and fault latches. After that, delivery is blocked if one of them is damaged, missing, or unreadable.
+    - `StorageFaultReset` reads these entries again and keeps the good ones. An entry that is still unreadable is not changed, and delivery stays blocked. A damaged or missing entry gets a safe value. Lost limits become the `CHILD` limits, and a basal profile above them is lowered with an alarm.
+    - A missing or damaged therapy state counts as stopped. A damaged log page is removed, because dosing does not use the log.
 - **`InsuBoxDevice` + `Motor` + `PosSensor` + `Buzzer` (Implemented; HIL occlusion & stray-field checks Planned — Phase 2):**
   - `Drv8428Driver` + `Motor` *(Implemented)*: Stepper control with ramp timing, coil hold, and `nFAULT` abort (`rev_zero`).
   - `Drv8426eDriver` *(Implemented)*: PH/EN 2-bit Gray-code single-full-step sleep/wake (`0.00535 U/step` on `1:50` motor, `t_WAKE >= 1.2 ms`), direct Zephyr `settings` phase persistence (`"ib/phase"`), and `nFAULT` IRQ (`P3.03`) latched/handled **before** asserting `nSLEEP = 0`.

@@ -4,19 +4,21 @@
 #include <algorithm>
 #include <cerrno>
 #include <cmath>
+#include <cstddef>
 #include <cstdio>
 #include <cstring>
 #include <limits>
 
 #define LOG_LEVEL LOG_LEVEL_WRN
 #include <zephyr/logging/log.h>
+#include <zephyr/sys/crc.h>
 
 LOG_MODULE_REGISTER(ib_delivery_ledger);
 
 namespace
 {
     constexpr uint32_t LEDGER_MAGIC = 0x49424C32U; // "IBL2"
-    constexpr uint16_t LEDGER_VERSION = 2U;        // Bump whenever any persisted struct layout changes
+    constexpr uint16_t LEDGER_VERSION = 3U;        // Bump whenever any persisted struct layout changes
     constexpr float HALL_DISCREPANCY_TOLERANCE_U = 0.05f;
 
     constexpr char KEY_LIMITS[] = "limits";
@@ -49,24 +51,17 @@ namespace
         uint8_t latchedFaultMask{FaultLockoutFlags::NONE};
     };
 
-    enum class BlobStatus : uint8_t
-    {
-        OK = 0U,
-        NOT_FOUND = 1U,
-        ERROR = 2U,
-        READ_FAILED = 3U ///< Can be temporary: the data may still be good
-    };
-
     template <typename T> struct VersionedBlob
     {
         uint32_t magic;
         uint16_t version;
         uint16_t reserved;
+        uint32_t payloadBytes;
+        uint32_t crc; // Of everything before and after this field
         T payload;
     };
 
-    /// History as written by firmware without separate bolus and basal totals.
-    struct HistoryBlobV1
+    struct HistoryBlob
     {
         float totalConfirmedUnits;
         uint32_t nextDeliveryId;
@@ -80,22 +75,15 @@ namespace
         uint16_t basalCount;
         std::array<DeliveryRecord, DeliveryLedger::MAX_RECENT_BOLUSES> boluses;
         std::array<BasalBucket, DeliveryLedger::MAX_BASAL_BUCKETS> basalBuckets;
-    };
-
-    /// New fields go at the end, so history from before an update still loads.
-    struct HistoryBlob : HistoryBlobV1
-    {
         double deliveredBolusUnits;
         double deliveredBasalUnits;
-        int64_t appliedShiftSec;   // Part of MissedShiftBlob::totalSec that these timestamps already contain
-        int64_t appliedShiftCheck; // ~appliedShiftSec
+        int64_t appliedShiftSec; // Part of MissedShiftBlob::totalSec that these timestamps already contain
     };
 
     /// Total of all clock corrections made while the history could not be read.
     struct MissedShiftBlob
     {
         int64_t totalSec;
-        int64_t check; // ~totalSec: a damaged value would move every delivery timestamp
     };
 
     struct TherapyStateBlob
@@ -126,6 +114,27 @@ namespace
         std::array<LedgerLogEntry, DeliveryLedger::LOG_PAGE_ENTRIES> entries;
     };
 
+    /// Checksum of all stored bytes except the checksum itself.
+    template <typename T> uint32_t blobCrc(const VersionedBlob<T> &blob)
+    {
+        constexpr size_t CRC_OFFSET = offsetof(VersionedBlob<T>, crc);
+        constexpr size_t AFTER_CRC = CRC_OFFSET + sizeof(blob.crc);
+        const auto *bytes = reinterpret_cast<const uint8_t *>(&blob);
+        return crc32_ieee_update(crc32_ieee(bytes, CRC_OFFSET), bytes + AFTER_CRC, sizeof(blob) - AFTER_CRC);
+    }
+
+    /// Complete the header of a blob whose payload is filled in, and store it.
+    template <typename T>
+    int sealAndWrite(IStorage &storage, const char *key, VersionedBlob<T> &blob, uint16_t reserved = 0U)
+    {
+        blob.magic = LEDGER_MAGIC;
+        blob.version = LEDGER_VERSION;
+        blob.reserved = reserved;
+        blob.payloadBytes = sizeof(T);
+        blob.crc = blobCrc(blob);
+        return storage.write(key, &blob, sizeof(blob));
+    }
+
     template <typename T>
     int writeVersionedToScratch(IStorage &storage, uint8_t *scratch, size_t scratchSize, const char *key,
                                 const T &payload)
@@ -135,48 +144,61 @@ namespace
             return -EINVAL;
         }
         auto *blob = reinterpret_cast<VersionedBlob<T> *>(scratch);
-        blob->magic = LEDGER_MAGIC;
-        blob->version = LEDGER_VERSION;
-        blob->reserved = 0U;
         blob->payload = payload;
-        return storage.write(key, blob, sizeof(VersionedBlob<T>));
+        return sealAndWrite(storage, key, *blob);
     }
 
-    template <typename T>
-    BlobStatus decodeVersionedBlob(const char *key, int readRc, const void *data, size_t actualLen, T &outPayload)
+    /**
+     * @brief Check a blob that was read from storage.
+     *
+     * @return 0 if it can be used, `-ENOENT` if there is none, `-EIO` if it could not be read (can be temporary: the
+     * data may still be good), or `-EILSEQ` if it is damaged or from other firmware.
+     */
+    template <typename T> int checkBlob(const char *key, int readRc, const void *data, size_t actualLen)
     {
         if (readRc == -ENOENT)
         {
-            return BlobStatus::NOT_FOUND;
+            return -ENOENT;
         }
         if (readRc != 0 && readRc != -ENOSPC)
         {
             LOG_ERR("Storage read failed for key %s (rc=%d)", key, readRc);
-            return BlobStatus::READ_FAILED;
+            return -EIO;
         }
         if (readRc != 0 || data == nullptr || actualLen != sizeof(VersionedBlob<T>))
         {
-            LOG_ERR("Storage read failed for key %s (rc=%d len=%zu)", key, readRc, actualLen);
-            return BlobStatus::ERROR;
+            LOG_ERR("Damaged blob for key %s (rc=%d len=%zu)", key, readRc, actualLen);
+            return -EILSEQ;
         }
-        const auto *blob = static_cast<const VersionedBlob<T> *>(data);
-        if (blob->magic != LEDGER_MAGIC || blob->version != LEDGER_VERSION)
+        const auto &blob = *static_cast<const VersionedBlob<T> *>(data);
+        if (blob.magic != LEDGER_MAGIC || blob.version != LEDGER_VERSION || blob.payloadBytes != sizeof(T) ||
+            blob.crc != blobCrc(blob))
         {
-            LOG_ERR("Corrupted or incompatible blob for key %s (version=%u)", key,
-                    static_cast<unsigned>(blob->version));
-            return BlobStatus::ERROR;
+            LOG_ERR("Damaged or incompatible blob for key %s (version=%u)", key, static_cast<unsigned>(blob.version));
+            return -EILSEQ;
         }
-        outPayload = blob->payload;
-        return BlobStatus::OK;
+        return 0;
+    }
+
+    /// Like `checkBlob()`, and copies the payload if it can be used.
+    template <typename T>
+    int decodeVersionedBlob(const char *key, int readRc, const void *data, size_t actualLen, T &outPayload)
+    {
+        const int rc = checkBlob<T>(key, readRc, data, actualLen);
+        if (rc == 0)
+        {
+            outPayload = static_cast<const VersionedBlob<T> *>(data)->payload;
+        }
+        return rc;
     }
 
     template <typename T>
-    BlobStatus readVersionedFromScratch(IStorage &storage, uint8_t *scratch, size_t scratchSize, const char *key,
-                                        T &outPayload)
+    int readVersionedFromScratch(IStorage &storage, uint8_t *scratch, size_t scratchSize, const char *key,
+                                 T &outPayload)
     {
         if (key == nullptr || key[0] == '\0' || scratch == nullptr || sizeof(VersionedBlob<T>) > scratchSize)
         {
-            return BlobStatus::ERROR;
+            return -EINVAL;
         }
         size_t actualLen = 0U;
         const int rc = storage.read(key, scratch, sizeof(VersionedBlob<T>), actualLen);
@@ -202,22 +224,23 @@ namespace
     struct BootScanState
     {
         DeliveryLedger *ledger{nullptr};
+        bool foundAnyKey{false};
         SafetyLimits limits{};
-        BlobStatus limitsStatus{BlobStatus::NOT_FOUND};
+        int limitsRc{-ENOENT};
         BasalProfile basal{};
-        BlobStatus basalStatus{BlobStatus::NOT_FOUND};
+        int basalRc{-ENOENT};
         PlungerState plunger{};
-        BlobStatus plungerStatus{BlobStatus::NOT_FOUND};
+        int plungerRc{-ENOENT};
         InFlightDelivery inFlight{};
-        BlobStatus inFlightStatus{BlobStatus::NOT_FOUND};
+        int inFlightRc{-ENOENT};
         TimeZoneBlob timeZone{};
-        BlobStatus timeZoneStatus{BlobStatus::NOT_FOUND};
+        int timeZoneRc{-ENOENT};
         TherapyStateBlob therapyStopped{};
-        BlobStatus therapyStoppedStatus{BlobStatus::NOT_FOUND};
+        int therapyStoppedRc{-ENOENT};
         MissedShiftBlob shift{};
-        BlobStatus shiftStatus{BlobStatus::NOT_FOUND};
+        int shiftRc{-ENOENT};
         FaultLockoutBlob faults{};
-        BlobStatus faultsStatus{BlobStatus::NOT_FOUND};
+        int faultsRc{-ENOENT};
         int histRc{-ENOENT};
         bool foundAnyLogPage{false};
         uint32_t maxLastLogSeq{0U};
@@ -240,9 +263,6 @@ DeliveryLedger::DeliveryLedger(IStorage &storage) : mStorage(storage)
     static_assert(sizeof(VersionedBlob<PlungerState>) <= SCRATCH_BUFFER_BYTES, "PlungerState exceeds scratch");
     static_assert(sizeof(VersionedBlob<InFlightDelivery>) <= SCRATCH_BUFFER_BYTES, "InFlight exceeds scratch");
     static_assert(sizeof(VersionedBlob<TimeZoneBlob>) <= SCRATCH_BUFFER_BYTES, "TimeZoneBlob exceeds scratch");
-    static_assert(alignof(HistoryBlob) == alignof(HistoryBlobV1) &&
-                      sizeof(HistoryBlob) == sizeof(HistoryBlobV1) + 2U * sizeof(double) + 2U * sizeof(int64_t),
-                  "Old history must keep its place");
     static_assert(sizeof(VersionedBlob<HistoryBlob>) <= SCRATCH_BUFFER_BYTES, "HistoryBlob exceeds scratch");
     static_assert(sizeof(VersionedBlob<LogPageBlob>) <= SCRATCH_BUFFER_BYTES, "LogPageBlob exceeds scratch");
     static_assert(sizeof(VersionedBlob<FaultLockoutBlob>) <= SCRATCH_BUFFER_BYTES, "FaultLockoutBlob exceeds scratch");
@@ -269,7 +289,7 @@ int DeliveryLedger::init()
 int DeliveryLedger::loadAllState()
 {
     mCorruptKeysMask = 0U;
-    mBasalProfileClampedOnInit = false;
+    mBasalProfileClamped = false;
     resetLogPageState();
 
     BootScanState scan{};
@@ -277,6 +297,7 @@ int DeliveryLedger::loadAllState()
 
     const auto scanCb = [](const char *key, int readRc, const void *data, size_t len, void *ctx) {
         auto *st = static_cast<BootScanState *>(ctx);
+        st->foundAnyKey = true;
         size_t pageIdx = 0U;
         if (parseLogPageKey(key, pageIdx))
         {
@@ -285,31 +306,31 @@ int DeliveryLedger::loadAllState()
         }
         else if (std::strcmp(key, KEY_LIMITS) == 0)
         {
-            st->limitsStatus = decodeVersionedBlob(key, readRc, data, len, st->limits);
+            st->limitsRc = decodeVersionedBlob(key, readRc, data, len, st->limits);
         }
         else if (std::strcmp(key, KEY_BASAL) == 0)
         {
-            st->basalStatus = decodeVersionedBlob(key, readRc, data, len, st->basal);
+            st->basalRc = decodeVersionedBlob(key, readRc, data, len, st->basal);
         }
         else if (std::strcmp(key, KEY_PLUNGER) == 0)
         {
-            st->plungerStatus = decodeVersionedBlob(key, readRc, data, len, st->plunger);
+            st->plungerRc = decodeVersionedBlob(key, readRc, data, len, st->plunger);
         }
         else if (std::strcmp(key, KEY_INFLIGHT) == 0)
         {
-            st->inFlightStatus = decodeVersionedBlob(key, readRc, data, len, st->inFlight);
+            st->inFlightRc = decodeVersionedBlob(key, readRc, data, len, st->inFlight);
         }
         else if (std::strcmp(key, KEY_TIME_ZONE) == 0)
         {
-            st->timeZoneStatus = decodeVersionedBlob(key, readRc, data, len, st->timeZone);
+            st->timeZoneRc = decodeVersionedBlob(key, readRc, data, len, st->timeZone);
         }
         else if (std::strcmp(key, KEY_THERAPY_STOPPED) == 0)
         {
-            st->therapyStoppedStatus = decodeVersionedBlob(key, readRc, data, len, st->therapyStopped);
+            st->therapyStoppedRc = decodeVersionedBlob(key, readRc, data, len, st->therapyStopped);
         }
         else if (std::strcmp(key, KEY_HISTORY_SHIFT) == 0)
         {
-            st->shiftStatus = decodeVersionedBlob(key, readRc, data, len, st->shift);
+            st->shiftRc = decodeVersionedBlob(key, readRc, data, len, st->shift);
         }
         else if (std::strcmp(key, KEY_HISTORY) == 0)
         {
@@ -317,7 +338,7 @@ int DeliveryLedger::loadAllState()
         }
         else if (std::strcmp(key, KEY_FAULTS) == 0)
         {
-            st->faultsStatus = decodeVersionedBlob(key, readRc, data, len, st->faults);
+            st->faultsRc = decodeVersionedBlob(key, readRc, data, len, st->faults);
         }
     };
 
@@ -327,6 +348,7 @@ int DeliveryLedger::loadAllState()
         LOG_ERR("DeliveryLedger single-pass storage scan failed: %d", scanRc);
         mCorruptKeysMask =
             CORRUPT_LIMITS | CORRUPT_BASAL | CORRUPT_PLUNGER | CORRUPT_INFLIGHT | CORRUPT_HISTORY | CORRUPT_FAULTS;
+        mStorageInitFailed = true; // Nothing is known, so a reset must load everything again
         mLogLoadIncomplete = true;
         mTherapyStopped = true;
         mTherapyStopSaved = false;
@@ -339,137 +361,166 @@ int DeliveryLedger::loadAllState()
 int DeliveryLedger::applyBootScanState(const void *scanPtr)
 {
     const auto &scan = *static_cast<const BootScanState *>(scanPtr);
-    if (scan.limitsStatus == BlobStatus::OK && scan.limits.isValid())
-    {
-        mLimits = scan.limits;
-    }
-    else if (scan.limitsStatus != BlobStatus::NOT_FOUND)
-    {
-        mCorruptKeysMask |= CORRUPT_LIMITS;
-    }
-
-    if (scan.basalStatus == BlobStatus::OK && scan.basal.isValid(mLimits.maxBasalRateUph))
-    {
-        mBasalProfile = scan.basal;
-    }
-    else if (scan.basalStatus == BlobStatus::OK && scan.basal.isValid(SafetyLimits::HARD_MAX_BASAL_RATE_UPH))
-    {
-        LOG_WRN("Stored basal profile exceeds maxBasalRateUph (%.2f); clamping at boot",
-                static_cast<double>(mLimits.maxBasalRateUph));
-        BasalProfile clamped = scan.basal;
-        for (uint8_t i = 0U; i < clamped.segmentCount; ++i)
+    const bool firstBoot = !scan.foundAnyKey;
+    const auto check = [this, firstBoot](int rc, uint8_t corruptFlag) {
+        // The first boot stores every entry, so later a missing one was lost
+        if (rc != 0 && !(firstBoot && rc == -ENOENT))
         {
-            clamped.segments[i].rateUph = std::min(clamped.segments[i].rateUph, mLimits.maxBasalRateUph);
+            mCorruptKeysMask |= corruptFlag;
         }
-        mBasalProfile = clamped;
-        mBasalProfileClampedOnInit = true;
-        (void)writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), KEY_BASAL, mBasalProfile);
-    }
-    else if (scan.basalStatus != BlobStatus::NOT_FOUND)
-    {
-        mCorruptKeysMask |= CORRUPT_BASAL;
-    }
+    };
 
-    if (scan.plungerStatus == BlobStatus::OK && std::isfinite(scan.plunger.reservoirUnits) &&
-        scan.plunger.reservoirUnits >= 0.0f)
-    {
-        mPlungerState = scan.plunger;
-    }
-    else if (scan.plungerStatus != BlobStatus::NOT_FOUND)
-    {
-        mCorruptKeysMask |= CORRUPT_PLUNGER;
-    }
+    check(useLimits(scan.limitsRc, scan.limits), CORRUPT_LIMITS);
+    check(useBasalProfile(scan.basalRc, scan.basal), CORRUPT_BASAL);
+    check(usePlungerState(scan.plungerRc, scan.plunger), CORRUPT_PLUNGER);
+    check(useInFlight(scan.inFlightRc, scan.inFlight), CORRUPT_INFLIGHT);
+    check(useLatchedFaults(scan.faultsRc, scan.faults.latchedFaultMask), CORRUPT_FAULTS);
+    (void)clampBasalToLimits(); // If saving fails, the next boot does it again
 
-    if (scan.inFlightStatus == BlobStatus::OK && std::isfinite(scan.inFlight.requestedUnits) &&
-        std::isfinite(scan.inFlight.reportedDeliveredUnits) && std::isfinite(scan.inFlight.startReservoirUnits))
-    {
-        mInFlight = scan.inFlight;
-    }
-    else if (scan.inFlightStatus != BlobStatus::NOT_FOUND)
-    {
-        mCorruptKeysMask |= CORRUPT_INFLIGHT;
-    }
+    applyLoadedTimeZone(scan.timeZoneRc, &scan.timeZone);
+    applyLoadedTherapyStopped(scan.therapyStoppedRc, scan.therapyStopped.code, firstBoot);
 
-    applyLoadedTimeZone(static_cast<uint8_t>(scan.timeZoneStatus), &scan.timeZone);
-    applyLoadedTherapyStopped(static_cast<uint8_t>(scan.therapyStoppedStatus), scan.therapyStopped.code);
-
-    mMissedShiftLoaded = false;
-    mMissedShiftSec = 0;
-    int shiftRc = 0;
-    if (scan.shiftStatus == BlobStatus::READ_FAILED)
-    {
-        shiftRc = -EIO;
-    }
-    else if (scan.shiftStatus == BlobStatus::ERROR ||
-             (scan.shiftStatus == BlobStatus::OK && scan.shift.check != ~scan.shift.totalSec))
-    {
-        LOG_ERR("Damaged clock correction total");
-        shiftRc = -EILSEQ;
-    }
-    else
-    {
-        mMissedShiftSec = (scan.shiftStatus == BlobStatus::OK) ? scan.shift.totalSec : 0;
-        mMissedShiftStored = (scan.shiftStatus == BlobStatus::OK);
-        mMissedShiftLoaded = true;
-    }
-
-    const int historyRc = finalizeLoadedHistory(shiftRc, scan.histRc);
+    const int shiftRc = useMissedShift(scan.shiftRc, scan.shift.totalSec);
+    check(finalizeLoadedHistory(shiftRc, scan.histRc), CORRUPT_HISTORY);
     finishLogPageScan(scan.foundAnyLogPage, scan.maxLastLogSeq, scan.corruptLogPagesMask);
-    if (historyRc != 0 && historyRc != -ENOENT)
-    {
-        mCorruptKeysMask |= CORRUPT_HISTORY;
-    }
-
-    if (scan.faultsStatus == BlobStatus::OK &&
-        (scan.faults.latchedFaultMask & ~FaultLockoutFlags::PERSISTED_MASK) == 0U)
-    {
-        mLatchedFaultMask = scan.faults.latchedFaultMask;
-    }
-    else if (scan.faultsStatus != BlobStatus::NOT_FOUND)
-    {
-        mCorruptKeysMask |= CORRUPT_FAULTS;
-    }
 
     keepNextDeliveryIdAfterInFlight();
+    if (firstBoot)
+    {
+        storeFirstBootState();
+    }
     return (mCorruptKeysMask != 0U) ? -EIO : 0;
 }
 
-int DeliveryLedger::loadInFlight()
+void DeliveryLedger::storeFirstBootState()
 {
-    InFlightDelivery loaded{};
-    const BlobStatus status = readVersionedFromScratch(mStorage, mScratch, sizeof(mScratch), KEY_INFLIGHT, loaded);
-    if (status == BlobStatus::NOT_FOUND)
+    const auto check = [this](int rc, uint8_t corruptFlag) {
+        if (rc != 0)
+        {
+            LOG_ERR("Failed to store the first state (entry 0x%02x): %d", static_cast<unsigned>(corruptFlag), rc);
+            mCorruptKeysMask |= corruptFlag;
+        }
+    };
+    if (saveTherapyStopped(mTherapyStopped) != 0)
     {
-        return -ENOENT;
+        LOG_ERR("Failed to store the therapy state; the next boot counts as stopped");
     }
-    if (status == BlobStatus::READ_FAILED)
+    check(saveSafetyLimits(mLimits), CORRUPT_LIMITS);
+    check(saveBasalProfile(mBasalProfile), CORRUPT_BASAL);
+    check(savePlungerState(mPlungerState), CORRUPT_PLUNGER);
+    check(persistInFlight(), CORRUPT_INFLIGHT);
+    check(persistHistory(), CORRUPT_HISTORY);
+    check(saveLatchedFaults(mLatchedFaultMask), CORRUPT_FAULTS);
+}
+
+int DeliveryLedger::useLimits(int rc, const SafetyLimits &loaded)
+{
+    if (rc != 0)
     {
-        return -EIO;
+        return rc;
     }
-    if (status != BlobStatus::OK || !std::isfinite(loaded.requestedUnits) ||
-        !std::isfinite(loaded.reportedDeliveredUnits) || !std::isfinite(loaded.startReservoirUnits))
+    if (!loaded.isValid())
     {
+        LOG_ERR("Stored safety limits are not valid");
+        return -EILSEQ;
+    }
+    mLimits = loaded;
+    return 0;
+}
+
+int DeliveryLedger::useBasalProfile(int rc, const BasalProfile &loaded)
+{
+    if (rc != 0)
+    {
+        return rc;
+    }
+    if (!loaded.isValid(SafetyLimits::HARD_MAX_BASAL_RATE_UPH))
+    {
+        LOG_ERR("Stored basal profile is not valid");
+        return -EILSEQ;
+    }
+    mBasalProfile = loaded;
+    return 0;
+}
+
+int DeliveryLedger::usePlungerState(int rc, const PlungerState &loaded)
+{
+    if (rc != 0)
+    {
+        return rc;
+    }
+    if (!std::isfinite(loaded.reservoirUnits) || loaded.reservoirUnits < 0.0f)
+    {
+        LOG_ERR("Stored plunger state is not valid");
+        return -EILSEQ;
+    }
+    mPlungerState = loaded;
+    return 0;
+}
+
+int DeliveryLedger::useInFlight(int rc, const InFlightDelivery &loaded)
+{
+    if (rc != 0)
+    {
+        return rc;
+    }
+    if (!std::isfinite(loaded.requestedUnits) || !std::isfinite(loaded.reportedDeliveredUnits) ||
+        !std::isfinite(loaded.startReservoirUnits))
+    {
+        LOG_ERR("Stored interrupted delivery is not valid");
         return -EILSEQ;
     }
     mInFlight = loaded;
     return 0;
 }
 
-int DeliveryLedger::recoverInFlight()
+int DeliveryLedger::useLatchedFaults(int rc, uint8_t loadedMask)
 {
-    const int loadRc = loadInFlight();
-    if (loadRc == 0)
+    if (rc != 0)
     {
-        keepNextDeliveryIdAfterInFlight();
+        return rc;
+    }
+    if ((loadedMask & ~FaultLockoutFlags::PERSISTED_MASK) != 0U)
+    {
+        LOG_ERR("Stored fault lockouts are not valid (0x%02x)", static_cast<unsigned>(loadedMask));
+        return -EILSEQ;
+    }
+    mLatchedFaultMask = loadedMask;
+    return 0;
+}
+
+int DeliveryLedger::useMissedShift(int rc, int64_t totalSec)
+{
+    mMissedShiftLoaded = false;
+    mMissedShiftSec = 0;
+    if (rc != 0 && rc != -ENOENT)
+    {
+        return rc;
+    }
+    mMissedShiftSec = (rc == 0) ? totalSec : 0;
+    mMissedShiftStored = rc == 0;
+    mMissedShiftLoaded = true;
+    return 0;
+}
+
+int DeliveryLedger::clampBasalToLimits()
+{
+    if ((mCorruptKeysMask & (CORRUPT_LIMITS | CORRUPT_BASAL)) != 0U)
+    {
+        return 0; // Never change the profile because of limits that are not the user's
+    }
+    if (mBasalProfile.isValid(mLimits.maxBasalRateUph))
+    {
         return 0;
     }
-    if (loadRc == -EIO)
+    LOG_WRN("Stored basal profile exceeds maxBasalRateUph (%.2f); clamping",
+            static_cast<double>(mLimits.maxBasalRateUph));
+    for (uint8_t i = 0U; i < mBasalProfile.segmentCount && i < mBasalProfile.segments.size(); ++i)
     {
-        LOG_ERR("Interrupted delivery still not readable; delivery stays blocked");
-        return loadRc;
+        mBasalProfile.segments[i].rateUph = std::min(mBasalProfile.segments[i].rateUph, mLimits.maxBasalRateUph);
     }
-    mInFlight = InFlightDelivery{};
-    return persistInFlight();
+    mBasalProfileClamped = true;
+    return writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), KEY_BASAL, mBasalProfile);
 }
 
 int DeliveryLedger::loadHistory()
@@ -495,14 +546,9 @@ int DeliveryLedger::finalizeLoadedHistory(int shiftRc, int historyRc)
         mUnsavedShiftSec = 0;
         return historyRc;
     }
-    if (mMissedShiftStored && mAppliedShiftDamaged)
+    if (!mMissedShiftStored && mAppliedShiftSec != 0)
     {
-        LOG_ERR("Damaged applied clock correction: the age of the insulin is not known");
-        return -EILSEQ;
-    }
-    if (!mMissedShiftStored && (mAppliedShiftSec != 0 || mAppliedShiftDamaged))
-    {
-        // Without a total nothing is missing: the total was lost or this field is damaged. Keep the timestamps.
+        // The total was lost. These timestamps already contain it, so keep them.
         LOG_ERR("Ignoring an applied clock correction without a total");
         mAppliedShiftSec = 0;
         const int rc = persistHistory();
@@ -516,30 +562,15 @@ int DeliveryLedger::finalizeLoadedHistory(int shiftRc, int historyRc)
 
 int DeliveryLedger::loadMissedShift()
 {
-    mMissedShiftLoaded = false;
-    mMissedShiftSec = 0;
-
     MissedShiftBlob loaded{};
-    const BlobStatus status = readVersionedFromScratch(mStorage, mScratch, sizeof(mScratch), KEY_HISTORY_SHIFT, loaded);
-    if (status == BlobStatus::READ_FAILED)
-    {
-        return -EIO;
-    }
-    if (status == BlobStatus::ERROR || (status == BlobStatus::OK && loaded.check != ~loaded.totalSec))
-    {
-        LOG_ERR("Damaged clock correction total");
-        return -EILSEQ;
-    }
-    mMissedShiftSec = loaded.totalSec;
-    mMissedShiftStored = status == BlobStatus::OK;
-    mMissedShiftLoaded = true;
-    return 0;
+    const int rc = readVersionedFromScratch(mStorage, mScratch, sizeof(mScratch), KEY_HISTORY_SHIFT, loaded);
+    return useMissedShift(rc, loaded.totalSec);
 }
 
 int DeliveryLedger::storeMissedShift(int64_t totalSec)
 {
-    const int rc = writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), KEY_HISTORY_SHIFT,
-                                           MissedShiftBlob{totalSec, ~totalSec});
+    const int rc =
+        writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), KEY_HISTORY_SHIFT, MissedShiftBlob{totalSec});
     if (rc == 0)
     {
         mMissedShiftSec = totalSec;
@@ -613,60 +644,42 @@ int DeliveryLedger::readHistory()
 
 int DeliveryLedger::parseHistoryBlob(int histRc, const void *data, size_t histLen)
 {
-    if (histRc == 0)
+    const int rc = checkBlob<HistoryBlob>(KEY_HISTORY, histRc, data, histLen);
+    if (rc != 0)
     {
-        const bool isKnownSize = data != nullptr && histLen >= sizeof(VersionedBlob<HistoryBlobV1>) &&
-                                 histLen <= sizeof(VersionedBlob<HistoryBlob>);
-        if (isKnownSize && data != mScratch)
-        {
-            std::memcpy(mScratch, data, histLen);
-        }
-        if (isKnownSize)
-        {
-            std::memset(mScratch + histLen, 0, sizeof(mScratch) - histLen); // Fields that older firmware did not have
-        }
-        auto *histBlob = reinterpret_cast<VersionedBlob<HistoryBlob> *>(mScratch);
-        HistoryBlob &history = histBlob->payload;
-        if (isKnownSize && histBlob->magic == LEDGER_MAGIC && histBlob->version == LEDGER_VERSION &&
-            history.bolusCount <= MAX_RECENT_BOLUSES && history.bolusHead < MAX_RECENT_BOLUSES &&
-            history.basalCount <= MAX_BASAL_BUCKETS && history.basalHead < MAX_BASAL_BUCKETS &&
-            std::isfinite(history.totalConfirmedUnits) && history.totalConfirmedUnits >= 0.0f &&
-            std::isfinite(history.dailyBolusUnits) && history.dailyBolusUnits >= 0.0f &&
-            std::isfinite(history.dailyBasalUnits) && history.dailyBasalUnits >= 0.0f && history.nextDeliveryId >= 1U &&
-            std::isfinite(history.deliveredBolusUnits) && history.deliveredBolusUnits >= 0.0 &&
-            std::isfinite(history.deliveredBasalUnits) && history.deliveredBasalUnits >= 0.0)
-        {
-            mTotalConfirmedUnits = history.totalConfirmedUnits;
-            mNextDeliveryId = history.nextDeliveryId;
-            mLastCommittedDeliveryId = history.lastCommittedDeliveryId;
-            mPersistedCommittedDeliveryId = history.lastCommittedDeliveryId;
-            mCurrentLocalDay = history.currentLocalDay;
-            mDayIncomplete = (histBlob->reserved & HISTORY_DAY_INCOMPLETE) != 0U;
-            const bool hasShift = histLen == sizeof(VersionedBlob<HistoryBlob>);
-            mAppliedShiftSec = hasShift ? history.appliedShiftSec : 0;
-            mAppliedShiftDamaged = hasShift && history.appliedShiftCheck != ~history.appliedShiftSec;
-            mDailyBolusUnits = history.dailyBolusUnits;
-            mDailyBasalUnits = history.dailyBasalUnits;
-            mDeliveredBolusUnits = history.deliveredBolusUnits;
-            mDeliveredBasalUnits = history.deliveredBasalUnits;
-            mBolusHead = history.bolusHead;
-            mBolusCount = history.bolusCount;
-            mRecentBoluses = history.boluses;
-            mBasalBucketHead = history.basalHead;
-            mBasalBucketCount = history.basalCount;
-            mBasalBuckets = history.basalBuckets;
-        }
-        else
-        {
-            LOG_ERR("Corrupted history blob in storage");
-            return -EILSEQ;
-        }
+        return rc;
     }
-    else if (histRc != -ENOENT)
+    const auto &histBlob = *static_cast<const VersionedBlob<HistoryBlob> *>(data);
+    const HistoryBlob &history = histBlob.payload;
+    if (history.bolusCount > MAX_RECENT_BOLUSES || history.bolusHead >= MAX_RECENT_BOLUSES ||
+        history.basalCount > MAX_BASAL_BUCKETS || history.basalHead >= MAX_BASAL_BUCKETS ||
+        !std::isfinite(history.totalConfirmedUnits) || history.totalConfirmedUnits < 0.0f ||
+        !std::isfinite(history.dailyBolusUnits) || history.dailyBolusUnits < 0.0f ||
+        !std::isfinite(history.dailyBasalUnits) || history.dailyBasalUnits < 0.0f || history.nextDeliveryId < 1U ||
+        !std::isfinite(history.deliveredBolusUnits) || history.deliveredBolusUnits < 0.0 ||
+        !std::isfinite(history.deliveredBasalUnits) || history.deliveredBasalUnits < 0.0)
     {
-        LOG_ERR("Failed reading history blob: %d", histRc);
+        LOG_ERR("Stored history is not valid");
+        return -EILSEQ;
     }
-    return (histRc == -ENOSPC) ? -EILSEQ : histRc; // Larger than any history: damaged, not a read error
+    mTotalConfirmedUnits = history.totalConfirmedUnits;
+    mNextDeliveryId = history.nextDeliveryId;
+    mLastCommittedDeliveryId = history.lastCommittedDeliveryId;
+    mPersistedCommittedDeliveryId = history.lastCommittedDeliveryId;
+    mCurrentLocalDay = history.currentLocalDay;
+    mDayIncomplete = (histBlob.reserved & HISTORY_DAY_INCOMPLETE) != 0U;
+    mAppliedShiftSec = history.appliedShiftSec;
+    mDailyBolusUnits = history.dailyBolusUnits;
+    mDailyBasalUnits = history.dailyBasalUnits;
+    mDeliveredBolusUnits = history.deliveredBolusUnits;
+    mDeliveredBasalUnits = history.deliveredBasalUnits;
+    mBolusHead = history.bolusHead;
+    mBolusCount = history.bolusCount;
+    mRecentBoluses = history.boluses;
+    mBasalBucketHead = history.basalHead;
+    mBasalBucketCount = history.basalCount;
+    mBasalBuckets = history.basalBuckets;
+    return 0;
 }
 
 void DeliveryLedger::resetLogPageState()
@@ -686,25 +699,24 @@ void DeliveryLedger::resetLogPageState()
 void DeliveryLedger::handleScannedLogPage(size_t pageIdx, int readRc, const void *data, size_t len, bool &foundAny,
                                           uint32_t &maxLastSeq, uint32_t &corruptMask)
 {
-    if (readRc == -ENOENT)
+    const int rc = checkBlob<LogPageBlob>("log page", readRc, data, len);
+    if (rc == -ENOENT)
     {
         return;
     }
-    if (readRc != 0 && readRc != -ENOSPC)
+    if (rc == -EIO)
     {
         // Transient storage read error: preserve intact flash data and defer appends until rescan succeeds
-        LOG_WRN("Transient read error on log page lp%02zu (rc=%d); preserving page", pageIdx, readRc);
+        LOG_WRN("Transient read error on log page lg%02zu (rc=%d); preserving page", pageIdx, readRc);
         mLogLoadIncomplete = true;
         return;
     }
 
     const auto *pageBlob = static_cast<const VersionedBlob<LogPageBlob> *>(data);
-    if (readRc != 0 || pageBlob == nullptr || len != sizeof(VersionedBlob<LogPageBlob>) ||
-        pageBlob->magic != LEDGER_MAGIC || pageBlob->version != LEDGER_VERSION || pageBlob->payload.count == 0U ||
-        pageBlob->payload.count > LOG_PAGE_ENTRIES || pageBlob->payload.pageIndex != pageIdx ||
-        pageBlob->payload.firstSequence == 0U)
+    if (rc != 0 || pageBlob->payload.count == 0U || pageBlob->payload.count > LOG_PAGE_ENTRIES ||
+        pageBlob->payload.pageIndex != pageIdx || pageBlob->payload.firstSequence == 0U)
     {
-        LOG_WRN("Corrupted log page lp%02zu (len=%zu); scheduling removal", pageIdx, len);
+        LOG_WRN("Corrupted log page lg%02zu (len=%zu); scheduling removal", pageIdx, len);
         corruptMask |= (1U << pageIdx);
         return;
     }
@@ -832,8 +844,118 @@ void DeliveryLedger::keepNextDeliveryIdAfterInFlight()
     }
 }
 
+template <typename Load, typename Discard>
+int DeliveryLedger::recoverEntry(uint8_t corruptFlag, Load load, Discard discard)
+{
+    if ((mCorruptKeysMask & corruptFlag) == 0U)
+    {
+        return 0;
+    }
+    int rc = load();
+    if (rc == -EIO)
+    {
+        LOG_ERR("Entry 0x%02x still not readable; delivery stays blocked", static_cast<unsigned>(corruptFlag));
+        return rc;
+    }
+    if (rc != 0)
+    {
+        LOG_ERR("Entry 0x%02x is lost (%d)", static_cast<unsigned>(corruptFlag), rc);
+        rc = discard();
+    }
+    if (rc == 0)
+    {
+        mCorruptKeysMask = static_cast<uint8_t>(mCorruptKeysMask & ~corruptFlag);
+    }
+    return rc;
+}
+
+int DeliveryLedger::recoverSettings()
+{
+    const int limitsRc = recoverEntry(
+        CORRUPT_LIMITS,
+        [this] {
+            SafetyLimits loaded{};
+            const int rc = readVersionedFromScratch(mStorage, mScratch, sizeof(mScratch), KEY_LIMITS, loaded);
+            return useLimits(rc, loaded);
+        },
+        // The lowest limits: a reset must never allow more insulin than the user had set
+        [this] { return saveSafetyLimits(SafetyLimits::defaultsFor(PatientType::CHILD)); });
+    const int basalRc = recoverEntry(
+        CORRUPT_BASAL,
+        [this] {
+            BasalProfile loaded{};
+            const int rc = readVersionedFromScratch(mStorage, mScratch, sizeof(mScratch), KEY_BASAL, loaded);
+            return useBasalProfile(rc, loaded);
+        },
+        [this] {
+            BasalProfile noBasal{};
+            noBasal.segmentCount = 1U;
+            noBasal.segments[0] = BasalSegment{0U, 0.0f};
+            return saveBasalProfile(noBasal);
+        });
+    const int clampRc = clampBasalToLimits();
+    if (limitsRc != 0)
+    {
+        return limitsRc;
+    }
+    return (basalRc != 0) ? basalRc : clampRc;
+}
+
+int DeliveryLedger::recoverPlungerState()
+{
+    const int rc = recoverEntry(
+        CORRUPT_PLUNGER,
+        [this] {
+            PlungerState loaded{};
+            const int readRc = readVersionedFromScratch(mStorage, mScratch, sizeof(mScratch), KEY_PLUNGER, loaded);
+            return usePlungerState(readRc, loaded);
+        },
+        [this] { return savePlungerState(PlungerState{}); });
+    if (rc != 0)
+    {
+        return rc;
+    }
+    // Always require re-priming after a storage fault reset
+    mPlungerState.primed = false;
+    return writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), KEY_PLUNGER, mPlungerState);
+}
+
+int DeliveryLedger::recoverInFlight()
+{
+    const int rc = recoverEntry(
+        CORRUPT_INFLIGHT,
+        [this] {
+            InFlightDelivery loaded{};
+            const int readRc = readVersionedFromScratch(mStorage, mScratch, sizeof(mScratch), KEY_INFLIGHT, loaded);
+            return useInFlight(readRc, loaded);
+        },
+        [this] {
+            mInFlight = InFlightDelivery{};
+            return persistInFlight();
+        });
+    keepNextDeliveryIdAfterInFlight();
+    return rc;
+}
+
+int DeliveryLedger::recoverLatchedFaults()
+{
+    return recoverEntry(
+        CORRUPT_FAULTS,
+        [this] {
+            FaultLockoutBlob loaded{};
+            const int rc = readVersionedFromScratch(mStorage, mScratch, sizeof(mScratch), KEY_FAULTS, loaded);
+            return useLatchedFaults(rc, loaded.latchedFaultMask);
+        },
+        [this] {
+            mLatchedFaultMask = FaultLockoutFlags::NONE;
+            return writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), KEY_FAULTS,
+                                           FaultLockoutBlob{FaultLockoutFlags::NONE});
+        });
+}
+
 int DeliveryLedger::resetCorruptedState(time_t now)
 {
+    mBasalProfileClamped = false;
     if (mStorageInitFailed)
     {
         const int initRc = mStorage.init();
@@ -844,79 +966,30 @@ int DeliveryLedger::resetCorruptedState(time_t now)
         mStorageInitFailed = false;
         // Reload persisted state first so healthy keys (limits, profile, history) are preserved
         (void)loadAllState();
-    }
-
-    int firstErr = 0;
-    if ((mCorruptKeysMask & CORRUPT_LIMITS) != 0U)
-    {
-        mLimits = SafetyLimits{};
-        firstErr = writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), KEY_LIMITS, mLimits);
-    }
-
-    if ((mCorruptKeysMask & CORRUPT_BASAL) != 0U)
-    {
-        mBasalProfile = BasalProfile{};
-        mBasalProfile.segmentCount = 1U;
-        mBasalProfile.segments[0] = BasalSegment{0U, 0.0f};
-        const int rc = writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), KEY_BASAL, mBasalProfile);
-        if (firstErr == 0)
+        if (mStorageInitFailed)
         {
-            firstErr = rc;
+            return -EIO;
         }
     }
 
-    if ((mCorruptKeysMask & CORRUPT_PLUNGER) != 0U)
-    {
-        mPlungerState = PlungerState{};
-    }
-    // Always require re-priming after a storage fault reset
-    mPlungerState.primed = false;
-    {
-        const int rc = writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), KEY_PLUNGER, mPlungerState);
-        if (firstErr == 0)
-        {
-            firstErr = rc;
-        }
-    }
-
-    if ((mCorruptKeysMask & CORRUPT_INFLIGHT) != 0U)
-    {
-        const int rc = recoverInFlight();
-        if (firstErr == 0)
-        {
-            firstErr = rc;
-        }
-    }
-
-    if ((mCorruptKeysMask & CORRUPT_HISTORY) != 0U)
-    {
-        const int rc = recoverHistory(now);
-        if (firstErr == 0)
-        {
-            firstErr = rc;
-        }
-    }
-
-    if ((mCorruptKeysMask & CORRUPT_FAULTS) != 0U)
-    {
-        mLatchedFaultMask = FaultLockoutFlags::NONE;
-        const FaultLockoutBlob cleared{FaultLockoutFlags::NONE};
-        const int rc = writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), KEY_FAULTS, cleared);
-        if (firstErr == 0)
-        {
-            firstErr = rc;
-        }
-    }
+    // Recover as much as possible, also after an error. The history needs the ID of an interrupted delivery.
+    const int settingsRc = recoverSettings();
+    const int plungerRc = recoverPlungerState();
+    const int inFlightRc = recoverInFlight();
+    const int historyRc = ((mCorruptKeysMask & CORRUPT_HISTORY) != 0U) ? recoverHistory(now) : 0;
+    const int faultsRc = recoverLatchedFaults();
 
     // Preserve healthy event log; append an audit record for the fault reset
     (void)appendLog(LedgerEventType::FAULT, 0.0f, 1U, (now > 0) ? now : 0);
 
-    if (firstErr == 0)
+    for (const int rc : {settingsRc, plungerRc, inFlightRc, historyRc, faultsRc})
     {
-        mCorruptKeysMask = 0U;
-        mBasalProfileClampedOnInit = false;
+        if (rc != 0)
+        {
+            return rc;
+        }
     }
-    return firstErr;
+    return 0;
 }
 
 int DeliveryLedger::shiftDeliveryTimestamps(int64_t deltaSec, time_t now)
@@ -1410,6 +1483,11 @@ int DeliveryLedger::saveLatchedFaults(uint8_t faultMask)
         LOG_ERR("Rejecting invalid latched fault mask (0x%02x)", static_cast<unsigned>(faultMask));
         return -EINVAL;
     }
+    if ((mCorruptKeysMask & CORRUPT_FAULTS) != 0U)
+    {
+        LOG_ERR("Not overwriting fault lockouts that could not be read");
+        return -EIO; // The caller saves again after the storage reset
+    }
 
     const FaultLockoutBlob blob{faultMask};
     const int rc = writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), KEY_FAULTS, blob);
@@ -1514,9 +1592,9 @@ bool DeliveryLedger::loadPageIntoReadCache(uint8_t pageIdx) const
     formatLogPageKey(pageIdx, key, sizeof(key));
     size_t pageLen = 0U;
     auto *pageBlob = reinterpret_cast<VersionedBlob<LogPageBlob> *>(mScratch);
-    const int rc = mStorage.read(key, pageBlob, sizeof(VersionedBlob<LogPageBlob>), pageLen);
-    if (rc != 0 || pageLen != sizeof(VersionedBlob<LogPageBlob>) || pageBlob->magic != LEDGER_MAGIC ||
-        pageBlob->version != LEDGER_VERSION || pageBlob->payload.pageIndex != pageIdx)
+    const int readRc = mStorage.read(key, pageBlob, sizeof(VersionedBlob<LogPageBlob>), pageLen);
+    const int rc = checkBlob<LogPageBlob>(key, readRc, pageBlob, pageLen);
+    if (rc != 0 || pageBlob->payload.pageIndex != pageIdx)
     {
         LOG_ERR("Failed reading log page %s (rc=%d)", key, rc);
         return false;
@@ -1770,27 +1848,24 @@ int DeliveryLedger::saveTherapyStopped(bool stopped)
     return rc;
 }
 
-void DeliveryLedger::applyLoadedTherapyStopped(uint8_t statusCode, uint32_t therapyCode)
+void DeliveryLedger::applyLoadedTherapyStopped(int loadRc, uint32_t therapyCode, bool firstBoot)
 {
-    const auto status = static_cast<BlobStatus>(statusCode);
-    // Stopped if it cannot be read or is damaged: only the user may start the insulin again
-    const bool isRunning = (status == BlobStatus::NOT_FOUND) || // Never stopped
-                           (status == BlobStatus::OK && therapyCode == THERAPY_RUNNING_CODE);
+    // Stopped if it is missing, damaged or cannot be read: only the user may start the insulin again
+    const bool isRunning = (firstBoot && loadRc == -ENOENT) || (loadRc == 0 && therapyCode == THERAPY_RUNNING_CODE);
     mTherapyStopped = !isRunning;
-    mTherapyStopSaved = status == BlobStatus::OK && therapyCode == THERAPY_STOPPED_CODE;
+    mTherapyStopSaved = loadRc == 0 && therapyCode == THERAPY_STOPPED_CODE;
 }
 
-void DeliveryLedger::applyLoadedTimeZone(uint8_t statusCode, const void *zoneBlob)
+void DeliveryLedger::applyLoadedTimeZone(int loadRc, const void *zoneBlob)
 {
-    const auto status = static_cast<BlobStatus>(statusCode);
-    if (status == BlobStatus::NOT_FOUND)
+    if (loadRc == -ENOENT)
     {
         return;
     }
 
     // Anything that cannot be used counts as not set: delivery then waits until the user chooses a time zone again
     mTimeZone = TimeZoneSetting{};
-    if (status != BlobStatus::OK || zoneBlob == nullptr)
+    if (loadRc != 0 || zoneBlob == nullptr)
     {
         return;
     }
@@ -1893,9 +1968,6 @@ int DeliveryLedger::persistHistory()
         return -EIO;
     }
     auto *blob = reinterpret_cast<VersionedBlob<HistoryBlob> *>(mScratch);
-    blob->magic = LEDGER_MAGIC;
-    blob->version = LEDGER_VERSION;
-    blob->reserved = mDayIncomplete ? HISTORY_DAY_INCOMPLETE : 0U;
     blob->payload.totalConfirmedUnits = mTotalConfirmedUnits;
     blob->payload.nextDeliveryId = mNextDeliveryId;
     blob->payload.lastCommittedDeliveryId = mLastCommittedDeliveryId;
@@ -1905,14 +1977,13 @@ int DeliveryLedger::persistHistory()
     blob->payload.deliveredBolusUnits = mDeliveredBolusUnits;
     blob->payload.deliveredBasalUnits = mDeliveredBasalUnits;
     blob->payload.appliedShiftSec = mAppliedShiftSec;
-    blob->payload.appliedShiftCheck = ~mAppliedShiftSec;
     blob->payload.bolusHead = static_cast<uint16_t>(mBolusHead);
     blob->payload.bolusCount = static_cast<uint16_t>(mBolusCount);
     blob->payload.basalHead = static_cast<uint16_t>(mBasalBucketHead);
     blob->payload.basalCount = static_cast<uint16_t>(mBasalBucketCount);
     blob->payload.boluses = mRecentBoluses;
     blob->payload.basalBuckets = mBasalBuckets;
-    return mStorage.write(KEY_HISTORY, blob, sizeof(VersionedBlob<HistoryBlob>));
+    return sealAndWrite(mStorage, KEY_HISTORY, *blob, mDayIncomplete ? HISTORY_DAY_INCOMPLETE : uint16_t{0U});
 }
 
 int DeliveryLedger::persistActiveLogPage()
@@ -1926,14 +1997,11 @@ int DeliveryLedger::persistActiveLogPage()
     formatLogPageKey(mActiveLogPageIdx, key, sizeof(key));
 
     auto *blob = reinterpret_cast<VersionedBlob<LogPageBlob> *>(mScratch);
-    blob->magic = LEDGER_MAGIC;
-    blob->version = LEDGER_VERSION;
-    blob->reserved = 0U;
     blob->payload.firstSequence = mLogPageMeta[mActiveLogPageIdx].firstSequence;
     blob->payload.count = mActiveLogPageCount;
     blob->payload.pageIndex = mActiveLogPageIdx;
     blob->payload.entries = mActiveLogPage;
-    const int rc = mStorage.write(key, blob, sizeof(VersionedBlob<LogPageBlob>));
+    const int rc = sealAndWrite(mStorage, key, *blob);
     mLogUnsaved = rc != 0;
     return rc;
 }
