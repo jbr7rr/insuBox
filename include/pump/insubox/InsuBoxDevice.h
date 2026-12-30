@@ -126,6 +126,7 @@ protected:
     void onStopBolusRequest() override;
     void onRetractRequest() override;
     void onPrimeRequest() override;
+    void onCalibrateRequest() override;
     void playAudioTone(AudioTone tone) override;
     void stopAudioTone() override;
     MagneticCheckResult checkMagneticField() override;
@@ -200,6 +201,9 @@ private:
     struct CalState
     {
         uint8_t flatCount = 0;
+        uint8_t lastReportedPct = 0;
+        bool retractingAfterCal = false;
+        std::atomic<bool> stopRequested = false;
         std::optional<PosSensorReading> lastReading = std::nullopt;
     } mCalState;
 
@@ -242,6 +246,7 @@ private:
     void finishRetract();
     bool isCalibrationStalled(int posIndex, const PosSensorReading &reading);
     void calSensorTask();
+    void finishCalibrationAbortOrFail(CalibrationOutcome outcome);
     void primeTask();
     bool isPrimeStalled(const PosSensorReading &reading);
     void stepPrime();

@@ -738,3 +738,33 @@ TEST_F(SafetySupervisorTest, MagneticFaultLockoutBlocksDeliveryAndMapsToMagnetic
     EXPECT_FALSE(mSupervisor.isFaulted());
     EXPECT_TRUE(mSupervisor.evaluateBolus(1.0f, now).allowed);
 }
+
+TEST_F(SafetySupervisorTest, EvaluateCalibrateRequiresRetractedAndAllowsUsbAndEmptyAndUncalibrated)
+{
+    // Arrange — fresh state has plunger not retracted
+    EXPECT_FALSE(mSupervisor.isPlungerRetracted());
+    const SafetyDecision notRetracted = mSupervisor.evaluateCalibrate();
+    EXPECT_FALSE(notRetracted.allowed);
+    EXPECT_EQ(notRetracted.reason, SafetyRejectReason::PLUNGER_NOT_RETRACTED);
+
+    // Act — mark plunger retracted, uncalibrated, USB connected, and RESERVOIR_EMPTY latched
+    mSupervisor.setPlungerRetracted(true);
+    mSupervisor.setCalibrated(false);
+    mSupervisor.setUsbConnected(true);
+    mSupervisor.latchFault(FaultLockoutFlags::RESERVOIR_EMPTY);
+
+    // Assert — calibration is still permitted
+    EXPECT_TRUE(mSupervisor.evaluateCalibrate().allowed);
+
+    // Act — block on other fault lockouts, magnetic interference, or busy mode
+    mSupervisor.latchFault(FaultLockoutFlags::OCCLUSION);
+    EXPECT_EQ(mSupervisor.evaluateCalibrate().reason, SafetyRejectReason::FAULT_LOCKOUT);
+    mSupervisor.clearFault(FaultLockoutFlags::OCCLUSION);
+
+    mSupervisor.setMagneticInterference(true);
+    EXPECT_EQ(mSupervisor.evaluateCalibrate().reason, SafetyRejectReason::MAGNETIC_INTERFERENCE);
+    mSupervisor.setMagneticInterference(false);
+
+    mSupervisor.setActiveMode(PumpActiveMode::CALIBRATING);
+    EXPECT_EQ(mSupervisor.evaluateCalibrate().reason, SafetyRejectReason::PUMP_BUSY);
+}

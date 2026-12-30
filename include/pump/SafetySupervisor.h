@@ -140,6 +140,23 @@ public:
     }
 
     /**
+     * @brief Update whether the plunger is currently confirmed retracted at the home stop.
+     *
+     * @param retracted True after a completed retract, false after any forward motion or reboot.
+     */
+    void setPlungerRetracted(bool retracted);
+
+    /**
+     * @brief Check whether the plunger is currently confirmed retracted at the home stop.
+     *
+     * @return True if retracted, false otherwise.
+     */
+    bool isPlungerRetracted() const
+    {
+        return mPlungerRetracted;
+    }
+
+    /**
      * @brief Update the USB-C wear-interlock connection state.
      *
      * @param connected True when USB VBUS is present (blocks therapy), false when disconnected.
@@ -380,6 +397,16 @@ public:
     SafetyDecision evaluateRetract() const;
 
     /**
+     * @brief Evaluate whether an explicit Hall sensor calibration command is permitted.
+     *
+     * Mirrors `evaluateRetract()` (USB connected, uncalibrated, and `RESERVOIR_EMPTY` are allowed)
+     * and additionally requires the plunger to be confirmed retracted at home.
+     *
+     * @return `SafetyDecision` allowing or rejecting the calibration command.
+     */
+    SafetyDecision evaluateCalibrate() const;
+
+    /**
      * @brief Check whether insulin could be delivered if the user had not stopped the therapy.
      *
      * @param now Current wall-clock time in UTC seconds.
@@ -417,6 +444,7 @@ private:
     float mReservoirLevelUnits{0.0f};
     bool mPrimed{false};
     bool mCalibrated{false};
+    bool mPlungerRetracted{false};
     bool mUsbConnected{false};
     bool mMagneticInterference{false};
     bool mClockJumpLatched{false};

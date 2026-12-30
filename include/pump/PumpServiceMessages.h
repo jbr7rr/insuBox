@@ -91,6 +91,26 @@ struct PrimeRequest
 {
 };
 
+struct CalibrateRequest
+{
+};
+
+/// Result of a Hall position sensor calibration sweep.
+enum class CalibrationOutcome : uint8_t
+{
+    NONE = 0U, ///< Still in progress or not yet run.
+    PASSED,    ///< Sweep, self-test, NVS save, and return retract succeeded.
+    FAILED,    ///< Sweep stalled, sensor read failed, or self-test failed.
+    ABORTED    ///< Operator stopped calibration before completion.
+};
+
+struct CalibrationProgressUpdate
+{
+    uint8_t percent{0U}; ///< Sweep completion percentage (0..100).
+    bool completed{false};
+    CalibrationOutcome outcome{CalibrationOutcome::NONE};
+};
+
 struct BolusProgressUpdate
 {
     float requestedAmount{0.0f};
@@ -251,6 +271,7 @@ struct PumpTherapySnapshot
     float reservoirLevelUnits{0.0f};
     bool primed{false};
     bool calibrated{false};
+    bool plungerRetracted{false};
     bool usbConnected{false};
     bool magneticInterference{false};
     bool deliveryReady{false}; ///< False while the safety checks refuse every delivery.

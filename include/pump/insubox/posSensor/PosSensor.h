@@ -88,6 +88,11 @@ public:
      */
     bool storePositionToLUT(int position, const PosSensorReading &reading) override;
 
+    /**
+     * @brief Invalidate both the active RAM LUT and persisted NVS LUT (fail-closed).
+     */
+    void invalidateCalibration() override;
+
 private:
     std::array<const struct device *, SENSOR_COUNT> mSensors = {
         DT_FOREACH_PROP_ELEM_SEP(IB_POS_SENSOR_NODE, sensors, IB_POS_SENSOR_DEV, (, )),

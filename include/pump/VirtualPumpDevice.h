@@ -56,6 +56,11 @@ public:
     void onPrimeRequest() override;
 
     /**
+     * @brief Simulate an explicit Hall sensor calibration sweep with progress updates.
+     */
+    void onCalibrateRequest() override;
+
+    /**
      * @brief Play an audible tone on the virtual buzzer (logged on `native_sim`).
      *
      * @param tone Semantic tone to play.
@@ -105,6 +110,9 @@ private:
     float mReservoirLevel = 300.0f;
     bool mPrimed = false;
     bool mRetractCompleted = false;
+    bool mCalibrated = true;
+    bool mCalibrating = false;
+    uint8_t mCalPercent = 0U;
     AudioTone mActiveAudioTone = AudioTone::NONE;
     uint32_t mAudioPlayCount = 0U;
 

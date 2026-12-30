@@ -62,6 +62,11 @@ public:
      * @return True if stored (and post-processed when complete), false on invalid input or error.
      */
     virtual bool storePositionToLUT(int position, const PosSensorReading &reading) = 0;
+
+    /**
+     * @brief Invalidate any active RAM and persisted NVS calibration LUT (fail-closed before recalibration).
+     */
+    virtual void invalidateCalibration() {}
 };
 
 #endif // IPOS_SENSOR_H

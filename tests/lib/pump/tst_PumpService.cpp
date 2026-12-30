@@ -30,6 +30,10 @@ namespace
         {
             bolusProgressUpdate(update);
         }
+        void emitCalibrationProgress(const CalibrationProgressUpdate &update)
+        {
+            calibrationProgressUpdate(update);
+        }
         void emitHardwareFault(AnnunciationType fault)
         {
             hardwareFaultDetected(fault);
@@ -4808,4 +4812,65 @@ TEST_F(PumpServiceTest, ClearMagneticFaultRetainsDurableFaultWhenReconciliationP
         EXPECT_FALSE(persistedCheck.hasPendingReconciliation());
         EXPECT_FLOAT_EQ(persistedCheck.getDeliveredTotals().bolusUnits, 1.0f);
     }
+}
+
+TEST_F(PumpServiceTest, ExplicitCalibrationRequiresRetractForwardsProgressAndSupportsStop)
+{
+    // Arrange
+    SafetyRejectionEvent lastRejection{};
+    int rejectionCount = 0;
+    CalibrationProgressUpdate lastCal{};
+    int calCount = 0;
+    PumpTherapySnapshot lastSnap{};
+    mDispatcher.subscribe<SafetyRejectionEvent>([&](const SafetyRejectionEvent &ev) {
+        lastRejection = ev;
+        ++rejectionCount;
+    });
+    mDispatcher.subscribe<CalibrationProgressUpdate>([&](const CalibrationProgressUpdate &ev) {
+        lastCal = ev;
+        ++calCount;
+    });
+    mDispatcher.subscribe<PumpTherapySnapshot>([&](const PumpTherapySnapshot &snap) { lastSnap = snap; });
+
+    // Act — calibrate before retracting must be rejected with PLUNGER_NOT_RETRACTED
+    dispatchAndFlush(CalibrateRequest{});
+
+    // Assert
+    EXPECT_EQ(rejectionCount, 1);
+    EXPECT_EQ(lastRejection.reason, SafetyRejectReason::PLUNGER_NOT_RETRACTED);
+    EXPECT_FALSE(mService.getSafetySupervisor().isPlungerRetracted());
+
+    // Act — retract completes cleanly
+    EXPECT_CALL(mMockDevice, onRetractRequest()).Times(1);
+    dispatchAndFlush(RetractRequest{});
+    PumpStatus retracted{};
+    retracted.operationalState = OperationalState::STANDBY;
+    retracted.retractCompleted = true;
+    retracted.calibrated = false;
+    mService.emitStatus(retracted);
+
+    // Assert — snapshot reports plungerRetracted=true
+    EXPECT_TRUE(lastSnap.plungerRetracted);
+
+    // Act — explicit CalibrateRequest is now accepted, enters CALIBRATING, and clears plungerRetracted
+    EXPECT_CALL(mMockDevice, onCalibrateRequest()).Times(1);
+    dispatchAndFlush(CalibrateRequest{});
+    EXPECT_EQ(lastSnap.activeMode, PumpActiveMode::CALIBRATING);
+    EXPECT_FALSE(lastSnap.plungerRetracted);
+
+    // Act — mid-sweep progress update keeps CALIBRATING; StopBolus aborts and completion returns to IDLE
+    mService.emitCalibrationProgress(CalibrationProgressUpdate{45U, false, CalibrationOutcome::NONE});
+    EXPECT_EQ(calCount, 1);
+    EXPECT_EQ(lastCal.percent, 45U);
+    EXPECT_EQ(lastSnap.activeMode, PumpActiveMode::CALIBRATING);
+
+    EXPECT_CALL(mMockDevice, onStopBolusRequest()).Times(1);
+    mDispatcher.dispatch(StopBolus{});
+    mService.emitCalibrationProgress(CalibrationProgressUpdate{45U, true, CalibrationOutcome::ABORTED});
+
+    // Assert — back to IDLE with ABORTED outcome dispatched
+    EXPECT_EQ(calCount, 2);
+    EXPECT_TRUE(lastCal.completed);
+    EXPECT_EQ(lastCal.outcome, CalibrationOutcome::ABORTED);
+    EXPECT_EQ(lastSnap.activeMode, PumpActiveMode::IDLE);
 }
