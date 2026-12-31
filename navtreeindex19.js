@@ -1,10 +1,5 @@
 var NAVTREEINDEX19 =
 {
-"structPumpFaultEvent.html#ac2a7bbdcf1e2748f95015b68bd937b3d":[8,0,134,0],
-"structPumpService_1_1AnnunciationSeqEntry.html":[8,0,135,6],
-"structPumpService_1_1AnnunciationSeqEntry.html#a7cda8d8c1fa2c2191e0d1d4690769bf9":[8,0,135,6,0],
-"structPumpService_1_1AnnunciationSeqEntry.html#abae334341ab57ec4db522424a88f6f2e":[8,0,135,6,1],
-"structPumpService_1_1AnnunciationSnooze.html":[8,0,135,5],
 "structPumpService_1_1AnnunciationSnooze.html#a25382f14425634317ae3d6d8cf33ba75":[8,0,135,5,0],
 "structPumpService_1_1AnnunciationSnooze.html#ab1a3c10e5852321313f6a07a259be006":[8,0,135,5,1],
 "structPumpService_1_1BasalWorkContainer.html":[8,0,135,2],
@@ -249,5 +244,10 @@ var NAVTREEINDEX19 =
 "structhmi__ui_1_1BasalEditorCallbacks.html#a7c89329d1deb937e3c4e7c80ee68fd69":[8,0,2,3,2],
 "structhmi__ui_1_1BasalEditorCallbacks.html#a944efd0e8d7445207750bcbc6bca8660":[7,0,13,3,0],
 "structhmi__ui_1_1BasalEditorCallbacks.html#a944efd0e8d7445207750bcbc6bca8660":[8,0,2,3,0],
-"structhmi__ui_1_1BolusScreenCallbacks.html":[7,0,13,5]
+"structhmi__ui_1_1BolusScreenCallbacks.html":[7,0,13,5],
+"structhmi__ui_1_1BolusScreenCallbacks.html":[8,0,2,5],
+"structhmi__ui_1_1BolusScreenCallbacks.html#a8b4e9c267306497a16ceff045b204d79":[7,0,13,5,2],
+"structhmi__ui_1_1BolusScreenCallbacks.html#a8b4e9c267306497a16ceff045b204d79":[8,0,2,5,2],
+"structhmi__ui_1_1BolusScreenCallbacks.html#ac1740a5a5e6a055f83c18d78973ec380":[7,0,13,5,1],
+"structhmi__ui_1_1BolusScreenCallbacks.html#ac1740a5a5e6a055f83c18d78973ec380":[8,0,2,5,1]
 };

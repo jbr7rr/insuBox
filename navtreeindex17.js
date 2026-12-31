@@ -1,10 +1,5 @@
 var NAVTREEINDEX17 =
 {
-"power_2mocks_2MockGpio_8cpp.html#abb1f5cb165f4032cbe0519dca12e4cf2":[9,0,4,3,7,1,0,7],
-"power_2mocks_2MockGpio_8cpp.html#af5e9df3920ed9fb02ddc018246223edf":[9,0,4,3,7,1,0,5],
-"power_2mocks_2MockGpio_8h.html":[9,0,4,3,7,1,1],
-"power_2mocks_2MockGpio_8h.html#a12aff415ae5c53aee4003e56092bb85c":[9,0,4,3,7,1,1,7],
-"power_2mocks_2MockGpio_8h.html#a8bfcd556678cac6e33cb8fa88df53522":[9,0,4,3,7,1,1,5],
 "power_2mocks_2MockGpio_8h.html#a90cc72e11b6b57f65f5078ffa3106192":[9,0,4,3,7,1,1,4],
 "power_2mocks_2MockGpio_8h.html#ab6554ce8d0a4f9bbb6591ea9f216a504":[9,0,4,3,7,1,1,2],
 "power_2mocks_2MockGpio_8h.html#acc6dd04fba5a776767d6b9316ac7f6ce":[9,0,4,3,7,1,1,1],
@@ -249,5 +244,10 @@ var NAVTREEINDEX17 =
 "structDrv8426eConfig.html#accfc447cd2668535a17364d38aab2964":[8,0,61,1],
 "structDrv8426eConfig.html#af4319a5e33c54f9e949216e6cce65464":[8,0,61,0],
 "structDrv8426eDriver_1_1FaultCallback.html":[8,0,62,0],
-"structDrv8426eDriver_1_1FaultCallback.html#ad6c8d90918469b4131a28d0ec0c9ea7e":[8,0,62,0,0]
+"structDrv8426eDriver_1_1FaultCallback.html#ad6c8d90918469b4131a28d0ec0c9ea7e":[8,0,62,0,0],
+"structDrv8426eDriver_1_1FaultCallback.html#ae1da7b273caa9586ff8c5312b0af0b13":[8,0,62,0,1],
+"structDrv8428Config.html":[8,0,63],
+"structDrv8428Config.html#a1800ad56cc260e756a12d60ca63783ec":[8,0,63,0],
+"structDrv8428Config.html#a228ea2370a778bd82df9cb88e4b8459a":[8,0,63,4],
+"structDrv8428Config.html#a320aa788f5baf5010a22e685fbf71cd1":[8,0,63,5]
 };

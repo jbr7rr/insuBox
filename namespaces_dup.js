@@ -234,7 +234,6 @@ var namespaces_dup =
       [ "_local_name", "namespacetest__idp.html#ad9be7a9f3db90ec3d12460d192160610", null ],
       [ "_packet", "namespacetest__idp.html#a884d3be9dc9e2e2f4a2bd8d60790c7e3", null ],
       [ "_pump_packets", "namespacetest__idp.html#aa0359bf0bdb41a1f36a90b2cf878a3ee", null ],
-      [ "test_ambiguous_ids_devices_are_rejected", "namespacetest__idp.html#a8e133d95532ef290d4c987255e0532dc", null ],
       [ "test_ambiguous_pump_name_is_rejected", "namespacetest__idp.html#af05c55310e064a685c8932e3280c32ac", null ],
       [ "test_field_in_both_packets_is_rejected", "namespacetest__idp.html#aaf03ddbbc8b90b03ce6018fe511d46dd", null ],
       [ "test_IDP_SEN_IDSA_BV_01_C", "namespacetest__idp.html#ad75d8ef899ec3efc303d54ec48f391f5", null ],

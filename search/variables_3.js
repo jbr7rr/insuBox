@@ -40,7 +40,7 @@ var searchData=
   ['connauthinfocallbacks_37',['connAuthInfoCallbacks',['../classBLEComm.html#ab8bf39e2bc9ee93e340c3f6c53995f88',1,'BLEComm']]],
   ['conncallbacks_38',['connCallbacks',['../classBLEComm.html#a21851b73a6b4548d427f61fd9c86c973',1,'BLEComm']]],
   ['connected_39',['connected',['../structUsbConnectionStateChanged.html#a1e1f2feade5a84852b59c4b96bba84e3',1,'UsbConnectionStateChanged::connected'],['../classble__common_1_1phone_1_1Phone.html#adc398a5acac030a0f98dcc0ee818bb92',1,'ble_common.phone.Phone.connected']]],
-  ['connection_40',['connection',['../classble__common_1_1ggit_1_1AttChannel.html#a51c563637c2354b9848fb41c3271274e',1,'ble_common.ggit.AttChannel.connection'],['../classble__common_1_1phone_1_1Phone.html#add9202e4a6290f11499a9264ef0fdc72',1,'ble_common.phone.Phone.connection']]],
+  ['connection_40',['connection',['../classble__common_1_1phone_1_1Phone.html#add9202e4a6290f11499a9264ef0fdc72',1,'ble_common::phone::Phone']]],
   ['control_41',['control',['../classtest__history_1_1History.html#a53927e3c59e675163c79ef5b35e33c5d',1,'test_history::History']]],
   ['count_42',['COUNT',['../namespacetest__history.html#a202237d1dde1745f947bd84c0be92a51',1,'test_history']]],
   ['count_43',['count',['../structDeliveryLedger_1_1LogPageMeta.html#a25f00e0d48cabab39530a5449e8ec1b2',1,'DeliveryLedger::LogPageMeta::count'],['../structHistoryPage.html#aec9b2490a6bf374e296de3b1975a1957',1,'HistoryPage::count'],['../structUtcMatches.html#aa1d5368397a8009930d176e9660c811e',1,'UtcMatches::count'],['../structBasalProfileRecord.html#ad868b73900a93ceb8814021da85e9ed7',1,'BasalProfileRecord::count'],['../structids__history__codec_1_1Records.html#a21215f681033e56f8a820b0929d39611',1,'ids_history_codec::Records::count']]],

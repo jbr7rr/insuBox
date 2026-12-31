@@ -1,9 +1,5 @@
 var NAVTREEINDEX14 =
 {
-"md_doc_2test__plan.html#autotoc_md2-automated-verification-gates-ci--local":[5,1],
-"md_doc_2test__plan.html#autotoc_md21-code-formatting-clang-format":[5,1,0],
-"md_doc_2test__plan.html#autotoc_md22-unit-tests-run_testssh--west-twister":[5,1,1],
-"md_doc_2test__plan.html#autotoc_md23-code-coverage-gcovr--matches-ci":[5,1,2],
 "md_doc_2test__plan.html#autotoc_md24-ble-end-to-end-tests":[5,1,3],
 "md_doc_2test__plan.html#autotoc_md25-build--clinical-config-segregation-checks":[5,1,4],
 "md_doc_2test__plan.html#autotoc_md3-writing-new-unit-tests":[5,2],
@@ -249,5 +245,9 @@ var NAVTREEINDEX14 =
 "namespaceconftest.html#ae96a7dc08dbd89738e56d6dcc2b90ae5":[7,0,7,5],
 "namespacedevice__identity.html":[7,0,8],
 "namespacedevice__identity.html#a00f109459f3bebe46a7765a3fd962ffe":[7,0,8,0],
-"namespacedevice__identity.html#a136176f43a5fc4559b82287a7ec4f3f5":[7,0,8,3]
+"namespacedevice__identity.html#a136176f43a5fc4559b82287a7ec4f3f5":[7,0,8,3],
+"namespacedevice__identity.html#a52c3981c895385202495cfb5ea15fb9a":[7,0,8,2],
+"namespacedevice__identity.html#a5cb0e3cbf84eb01ae6534d95902a01e4":[7,0,8,4],
+"namespacedevice__identity.html#aa6427b56cfc5d8057fa97355388f7b67":[7,0,8,1],
+"namespacehistory__detail.html":[7,0,10]
 };

@@ -1,10 +1,5 @@
 var NAVTREEINDEX20 =
 {
-"structhmi__ui_1_1BolusScreenCallbacks.html":[8,0,2,5],
-"structhmi__ui_1_1BolusScreenCallbacks.html#a8b4e9c267306497a16ceff045b204d79":[7,0,13,5,2],
-"structhmi__ui_1_1BolusScreenCallbacks.html#a8b4e9c267306497a16ceff045b204d79":[8,0,2,5,2],
-"structhmi__ui_1_1BolusScreenCallbacks.html#ac1740a5a5e6a055f83c18d78973ec380":[7,0,13,5,1],
-"structhmi__ui_1_1BolusScreenCallbacks.html#ac1740a5a5e6a055f83c18d78973ec380":[8,0,2,5,1],
 "structhmi__ui_1_1BolusScreenCallbacks.html#af83a76adc3ce3298966ea4ef02a8ed91":[7,0,13,5,0],
 "structhmi__ui_1_1BolusScreenCallbacks.html#af83a76adc3ce3298966ea4ef02a8ed91":[8,0,2,5,0],
 "structhmi__ui_1_1HoldConfirmCallbacks.html":[7,0,13,8],
@@ -249,5 +244,10 @@ var NAVTREEINDEX20 =
 "tst__BlePairingPolicy_8cpp.html":[9,0,4,3,0,1],
 "tst__BlePairingPolicy_8cpp.html#a530c12a786d778a413d7360a3c2a5a91":[9,0,4,3,0,1,4],
 "tst__BlePairingPolicy_8cpp.html#a9a13d6aa0fc4f6959eb08e2965f738f6":[9,0,4,3,0,1,0],
-"tst__BlePairingPolicy_8cpp.html#ac6893a24f83a07140123b468eeda08c5":[9,0,4,3,0,1,2]
+"tst__BlePairingPolicy_8cpp.html#ac6893a24f83a07140123b468eeda08c5":[9,0,4,3,0,1,2],
+"tst__BlePairingPolicy_8cpp.html#ad9d30da4bcc5155f5e604de23dde07aa":[9,0,4,3,0,1,3],
+"tst__BlePairingPolicy_8cpp.html#adbec2b313fce83cda3e1efc8c5f495cc":[9,0,4,3,0,1,5],
+"tst__BlePairingPolicy_8cpp.html#adfa9dbc2cdeaa87458a6b40b7f5234e8":[9,0,4,3,0,1,1],
+"tst__Buzzer_8cpp.html":[9,0,4,3,8,6],
+"tst__Buzzer_8cpp.html#a21397709652f941615d21a05eee6ae25":[9,0,4,3,8,6,0]
 };
