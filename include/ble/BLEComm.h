@@ -3,6 +3,7 @@
 
 #include <ble/BleServiceMessages.h>
 #include <events/EventDispatcher.h>
+#include <utils/mutex.h>
 #include <zephyr/bluetooth/bluetooth.h>
 #include <zephyr/bluetooth/conn.h>
 #include <zephyr/bluetooth/hci.h>
@@ -40,7 +41,7 @@ private:
     static struct k_work forgetPhoneWork;
     static struct k_work_delayable pairingWindowWork;
     static struct k_work_delayable linkCheckWork;
-    static struct k_mutex mConnectionsMutex;
+    static utils::mutex mConnectionsMutex;
     static atomic_t mPairingOpen;
     static atomic_t mAdvertisingRetry;
     static bt_addr_le_t mPairedPhone;
