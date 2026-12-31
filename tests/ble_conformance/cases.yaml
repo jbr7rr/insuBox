@@ -2755,6 +2755,11 @@ cases:
   disposition: KNOWN_DEVIATION
   variants:
   - default
+  target_dispositions:
+    hardware: BLOCKED
+  blocked_prerequisite: Battery Level is injected through the shell; hardware InsuBoxPowerDevice also reports measured battery
+    level and battery_control is not available on hardware targets.
+  blocked_follow_up: Add a documented bench procedure that observes and changes the measured Battery Level on hardware.
 - id: BAS/SR/CN/BV-01-C
   revision: BAS.TS.p6
   reference: §4.6.2
@@ -2762,6 +2767,11 @@ cases:
   disposition: PASS
   variants:
   - default
+  target_dispositions:
+    hardware: BLOCKED
+  blocked_prerequisite: Battery Level is injected through the shell; hardware InsuBoxPowerDevice also reports measured battery
+    level and battery_control is not available on hardware targets.
+  blocked_follow_up: Add a documented bench procedure that observes and changes the measured Battery Level on hardware.
 - id: BAS/SR/SGGIT/CHA/BV-13-C
   revision: BAS.TS.p6
   reference: §4.3
@@ -3103,6 +3113,11 @@ cases:
   disposition: PASS
   variants:
   - default
+  target_dispositions:
+    hardware: BLOCKED
+  blocked_prerequisite: Battery Level is injected through the shell; hardware InsuBoxPowerDevice also reports measured battery
+    level and battery_control is not available on hardware targets.
+  blocked_follow_up: Add a documented bench procedure that observes and changes the measured Battery Level on hardware.
 - id: BAS/SR/CON/BV-02-C
   revision: BAS.TS.p6
   reference: §4.6.1

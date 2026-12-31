@@ -3,7 +3,7 @@
 import asyncio
 import secrets
 
-from bumble import hci, ll
+from bumble import hci
 from bumble.controller import Controller
 from bumble.core import AdvertisingData, UUID
 from bumble.device import Advertisement, Device, DeviceConfiguration, Peer
@@ -38,112 +38,43 @@ LINK_ESTABLISHMENT_SEC = 0.5
 
 
 class ScanningController(Controller):
-    """Simulated controller that reports advertising and scan response packets separately."""
+    """Simulated controller with scan responses only from an eligible advertiser."""
 
     def on_hci_le_set_extended_scan_parameters_command(self, command):
-        result = super().on_hci_le_set_extended_scan_parameters_command(command)
         active = hci.HCI_LE_Set_Extended_Scan_Parameters_Command.ACTIVE_SCANNING
         self._extended_scan_active = active in command.scan_types
-        return result
+        return super().on_hci_le_set_extended_scan_parameters_command(command)
 
     def _is_active_scan(self) -> bool:
         return getattr(self, "_extended_scan_active", False) or (
             self.le_scan_type == hci.HCI_LE_Set_Scan_Parameters_Command.ACTIVE_SCANNING
         )
 
-    def _scan_response_data(self, address: Address) -> bytes:
-        if self.link is None:
-            return b""
-        advertiser = self.link.find_le_controller(address)
-        if advertiser is None:
-            return b""
-        legacy = getattr(advertiser, "le_legacy_advertiser", None)
-        if legacy is None:
-            return b""
-        return bytes(legacy.scan_response_data)
-
-    def on_advertising_pdu(self, pdu):
-        if not isinstance(pdu, ll.AdvInd) or not self.le_scan_enable:
-            super().on_advertising_pdu(pdu)
-            return
-
-        scan_response_data = self._scan_response_data(pdu.advertiser_address)
-        if self.le_features & hci.LeFeatureMask.LE_EXTENDED_ADVERTISING:
-            types = hci.HCI_LE_Extended_Advertising_Report_Event.EventType
-            self.send_hci_packet(
-                hci.HCI_LE_Extended_Advertising_Report_Event(
-                    [
-                        hci.HCI_LE_Extended_Advertising_Report_Event.Report(
-                            event_type=types.CONNECTABLE_ADVERTISING,
-                            address_type=pdu.advertiser_address.address_type,
-                            address=pdu.advertiser_address,
-                            primary_phy=hci.Phy.LE_1M,
-                            secondary_phy=hci.Phy.LE_1M,
-                            advertising_sid=0,
-                            tx_power=0,
-                            rssi=-50,
-                            periodic_advertising_interval=0,
-                            direct_address_type=0,
-                            direct_address=hci.Address.ANY,
-                            data=pdu.data,
-                        )
-                    ]
+    def _forward_advertising_report(self, packet, scan_response_type):
+        reports = []
+        for report in packet.reports:
+            if report.event_type == scan_response_type:
+                advertiser = (
+                    self.link.find_le_controller(report.address)
+                    if self.link is not None and self._is_active_scan()
+                    else None
                 )
-            )
-            if self._is_active_scan():
-                self.send_hci_packet(
-                    hci.HCI_LE_Extended_Advertising_Report_Event(
-                        [
-                            hci.HCI_LE_Extended_Advertising_Report_Event.Report(
-                                event_type=types.SCAN_RESPONSE,
-                                address_type=pdu.advertiser_address.address_type,
-                                address=pdu.advertiser_address,
-                                primary_phy=hci.Phy.LE_1M,
-                                secondary_phy=hci.Phy.LE_1M,
-                                advertising_sid=0,
-                                tx_power=0,
-                                rssi=-50,
-                                periodic_advertising_interval=0,
-                                direct_address_type=0,
-                                direct_address=hci.Address.ANY,
-                                data=scan_response_data,
-                            )
-                        ]
-                    )
-                )
+                legacy = getattr(advertiser, "le_legacy_advertiser", None) if advertiser is not None else None
+                if legacy is None or not legacy.enabled:
+                    continue
+                report.data = bytes(legacy.scan_response_data)
+            reports.append(report)
+        if reports:
+            packet.reports = reports
+            super().send_hci_packet(packet)
+
+    def send_hci_packet(self, packet):
+        if isinstance(packet, hci.HCI_LE_Extended_Advertising_Report_Event):
+            self._forward_advertising_report(packet, packet.EventType.SCAN_RESPONSE)
+        elif isinstance(packet, hci.HCI_LE_Advertising_Report_Event):
+            self._forward_advertising_report(packet, packet.EventType.SCAN_RSP)
         else:
-            types = hci.HCI_LE_Advertising_Report_Event.EventType
-            self.send_hci_packet(
-                hci.HCI_LE_Advertising_Report_Event(
-                    [
-                        hci.HCI_LE_Advertising_Report_Event.Report(
-                            event_type=types.ADV_IND,
-                            address_type=pdu.advertiser_address.address_type,
-                            address=pdu.advertiser_address,
-                            data=pdu.data,
-                            rssi=-50,
-                        )
-                    ]
-                )
-            )
-            if self._is_active_scan():
-                self.send_hci_packet(
-                    hci.HCI_LE_Advertising_Report_Event(
-                        [
-                            hci.HCI_LE_Advertising_Report_Event.Report(
-                                event_type=types.SCAN_RSP,
-                                address_type=pdu.advertiser_address.address_type,
-                                address=pdu.advertiser_address,
-                                data=scan_response_data,
-                                rssi=-50,
-                            )
-                        ]
-                    )
-                )
-
-        pending = self.pending_le_connection
-        if pending and pending.peer_address == pdu.advertiser_address:
-            self.create_le_connection(pdu.advertiser_address)
+            super().send_hci_packet(packet)
 
 
 class VirtualAdapter:

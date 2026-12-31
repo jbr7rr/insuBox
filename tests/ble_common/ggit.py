@@ -36,6 +36,7 @@ class AttChannel:
     """Raw ATT request/response exchange over one Bumble connection."""
 
     def __init__(self, connection):
+        self.connection = connection
         self._client = connection.gatt_client
         self.notifications: asyncio.Queue[tuple[int, bytes]] = asyncio.Queue()
         self.indications: asyncio.Queue[tuple[int, bytes]] = asyncio.Queue()

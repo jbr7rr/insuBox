@@ -3,7 +3,6 @@
 import asyncio
 
 import pytest
-from bumble import att
 
 from ble_common.ggit import (
     CCCD,
@@ -47,10 +46,31 @@ def _cccd(located) -> int:
 
 
 async def _notification_or_none(channel: AttChannel, timeout: float = 2):
+    connection = channel.connection
+    disconnect = asyncio.Event()
+
+    def on_disconnect(_reason):
+        disconnect.set()
+
+    connection.on(connection.EVENT_DISCONNECTION, on_disconnect)
+    notification = asyncio.create_task(channel.notifications.get())
+    disconnected = asyncio.create_task(disconnect.wait())
     try:
-        return await channel.next_notification(timeout)
-    except TimeoutError:
+        done, _ = await asyncio.wait(
+            {notification, disconnected},
+            timeout=timeout,
+            return_when=asyncio.FIRST_COMPLETED,
+        )
+        if notification in done:
+            return notification.result()
+        assert not disconnect.is_set(), "connection closed while waiting for Battery Level notification"
         return None
+    finally:
+        connection.remove_listener(connection.EVENT_DISCONNECTION, on_disconnect)
+        for task in (notification, disconnected):
+            if not task.done():
+                task.cancel()
+        await asyncio.gather(notification, disconnected, return_exceptions=True)
 
 
 def _drain(channel: AttChannel) -> None:
@@ -104,6 +124,7 @@ async def test_BAS_SR_SGGIT_CHA_BV_13_C(pump, new_phone):
     assert cccd[0].value is not None and len(cccd[0].value) == 2
 
 
+@pytest.mark.virtual_only
 @pytest.mark.tc("BAS/SR/CON/BV-01-C")
 async def test_BAS_SR_CON_BV_01_C(pump, new_phone):
     """BAS.TS.p6 §4.6.1. Notifications can be enabled and disabled; enabling sends a Battery Level notification."""
@@ -129,6 +150,7 @@ async def test_BAS_SR_CON_BV_01_C(pump, new_phone):
     assert channel.notifications.empty(), "Battery Level kept notifying after notifications were disabled"
 
 
+@pytest.mark.virtual_only
 @pytest.mark.tc("BAS/SR/CN/BV-01-C")
 async def test_BAS_SR_CN_BV_01_C(pump, new_phone):
     """BAS.TS.p6 §4.6.2 Table 4.6; BAS 1.1 §3.1.1. A Battery Level change is notified with the new value."""
@@ -154,6 +176,7 @@ async def test_BAS_SR_CN_BV_01_C(pump, new_phone):
     assert notification[1] == bytes([next_level])
 
 
+@pytest.mark.virtual_only
 @pytest.mark.tc("BAS/SR/CN/BV-21-C")
 async def test_BAS_SR_CN_BV_21_C(pump, new_phone):
     """BAS.TS.p6 §4.6.3 Table 4.7; BAS 1.1 §3.1.1. A bonded reconnect notifies a missed Battery Level change."""
@@ -176,22 +199,49 @@ async def test_BAS_SR_CN_BV_21_C(pump, new_phone):
     assert first[1] == bytes([55])
     await phone.disconnect()
     await _set_battery(pump, 45)
-    received = asyncio.Queue()
-
-    def on_connection(connection):
-        forward = connection.gatt_client.on_gatt_pdu
-
-        def on_pdu(pdu):
-            if isinstance(pdu, att.ATT_Handle_Value_Notification):
-                received.put_nowait((pdu.attribute_handle, pdu.attribute_value))
-            forward(pdu)
-
-        connection.gatt_client.on_gatt_pdu = on_pdu
-
-    phone.device.once("connection", on_connection)
+    channels: list[AttChannel] = []
+    phone.device.on("connection", lambda connection: channels.append(AttChannel(connection)))
     await reconnect(phone)
-    second = await asyncio.wait_for(received.get(), 5)
+    second = await channels[-1].next_notification(5)
     # verdict
     assert second[0] == value_handle
     _valid_level(second[1])
     assert second[1] == bytes([45])
+
+
+class _FakeConnection:
+    EVENT_DISCONNECTION = "disconnection"
+
+    def __init__(self):
+        self.listeners = []
+
+    def on(self, event, listener):
+        self.listeners.append((event, listener))
+
+    def remove_listener(self, event, listener):
+        self.listeners.remove((event, listener))
+
+    def disconnect(self):
+        for event, listener in list(self.listeners):
+            if event == self.EVENT_DISCONNECTION:
+                listener(None)
+
+
+class _FakeChannel:
+    def __init__(self, connection):
+        self.connection = connection
+        self.notifications = asyncio.Queue()
+
+
+async def test_notification_wait_separates_timeout_from_disconnect():
+    connection = _FakeConnection()
+    channel = _FakeChannel(connection)
+    assert await _notification_or_none(channel, timeout=0.01) is None
+    assert connection.listeners == []
+
+    waiting = asyncio.create_task(_notification_or_none(channel, timeout=1))
+    await asyncio.sleep(0)
+    connection.disconnect()
+    with pytest.raises(AssertionError, match="connection closed while waiting"):
+        await waiting
+    assert connection.listeners == []
