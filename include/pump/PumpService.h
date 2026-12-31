@@ -332,6 +332,17 @@ private:
         AnnunciationType type{AnnunciationType::SYSTEM_ISSUE};
         uint16_t sequence{0U};
     };
+    struct PendingAnnunciationLog
+    {
+        LedgerEventType type{LedgerEventType::ALARM};
+        AnnunciationType annunciation{AnnunciationType::SYSTEM_ISSUE};
+        uint16_t seq{0U};
+        uint16_t state{AnnunciationEventState::PENDING};
+        time_t now{0};
+    };
+    std::array<PendingAnnunciationLog, ActiveAnnunciations::MAX_ACTIVE_ANNUNCIATIONS> mPendingAnnunciationLogs{};
+    uint8_t mPendingAnnunciationLogCount{0U};
+    bool mAnnunciationIdBaseReady{false};
     utils::mutex mAnnunciationSeqMutex;
     std::array<AnnunciationSeqEntry, ActiveAnnunciations::MAX_ACTIVE_ANNUNCIATIONS> mAnnunciationSeqMirror{};
     uint8_t mAnnunciationSeqMirrorCount{0U};

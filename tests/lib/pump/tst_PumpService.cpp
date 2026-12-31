@@ -5477,3 +5477,53 @@ TEST_F(PumpServiceTest, usbAttachWhileIdle_Should_LogInternalAuditNotExportableP
     EXPECT_EQ(entry.code, static_cast<uint16_t>(AnnunciationType::SYSTEM_ISSUE));
     EXPECT_EQ(history_detail::high(entry.detail), AnnunciationEventState::AUDIT);
 }
+
+TEST_F(PumpServiceTest, restoredFaultBeforeIdBase_Should_LogMatchingRaiseAndClearIdsAfterBaseArrives)
+{
+    // Arrange: persist HARDWARE fault and initialize PumpService BEFORE dispatching non-zero base
+    InMemoryStorage storage;
+    {
+        DeliveryLedger writer(storage);
+        ASSERT_EQ(writer.init(), 0);
+        ASSERT_EQ(writer.saveLatchedFaults(FaultLockoutFlags::HARDWARE), 0);
+    }
+
+    EventDispatcher disp;
+    ::testing::NiceMock<MockPumpDevice> dev;
+    FakeClock clock{1700000600};
+    TestablePumpService svc(disp, dev, storage, clock);
+    allowAudioCalls(dev);
+    svc.init();
+    ASSERT_TRUE(svc.getSafetySupervisor().hasFault(FaultLockoutFlags::HARDWARE));
+
+    // Act: dispatch non-zero base (like controlService.init() after pumpService.init()), then clear fault
+    constexpr uint16_t FIRST_ID = 0x1234U;
+    disp.dispatch(AnnunciationIdBaseUpdated{FIRST_ID});
+    disp.dispatch(ClearHardwareFault{});
+    svc.flushCommands();
+
+    // Assert: both PENDING raise and CONFIRMED clear use FIRST_ID (0x1234)
+    const DeliveryLedger &ledger = svc.getDeliveryLedger();
+    std::optional<LedgerLogEntry> raiseEntry;
+    std::optional<LedgerLogEntry> clearEntry;
+    for (size_t i = 0U; i < ledger.getLogCount(); ++i)
+    {
+        LedgerLogEntry e{};
+        ASSERT_TRUE(ledger.getLogEntry(i, e));
+        if (e.type == LedgerEventType::FAULT && e.code == static_cast<uint16_t>(AnnunciationType::MECHANICAL_ISSUE))
+        {
+            if (history_detail::high(e.detail) == AnnunciationEventState::PENDING)
+            {
+                raiseEntry = e;
+            }
+            else if (history_detail::high(e.detail) == AnnunciationEventState::CONFIRMED)
+            {
+                clearEntry = e;
+            }
+        }
+    }
+    ASSERT_TRUE(raiseEntry.has_value());
+    ASSERT_TRUE(clearEntry.has_value());
+    EXPECT_EQ(history_detail::low(raiseEntry->detail), FIRST_ID);
+    EXPECT_EQ(history_detail::low(clearEntry->detail), FIRST_ID);
+}

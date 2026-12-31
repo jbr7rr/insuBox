@@ -455,6 +455,15 @@ void PumpService::subscribeEvents()
     ok = mDispatcher.subscribe<AnnunciationIdBaseUpdated>([this](const AnnunciationIdBaseUpdated &event) {
         utils::lock_guard lock(mMutex);
         mFirstAnnunciationId = event.firstId;
+        mAnnunciationIdBaseReady = true;
+        for (uint8_t i = 0U; i < mPendingAnnunciationLogCount; ++i)
+        {
+            const PendingAnnunciationLog &p = mPendingAnnunciationLogs[i];
+            const auto id = static_cast<uint16_t>(mFirstAnnunciationId + p.seq);
+            (void)mLedger.appendLog(p.type, 0.0f, static_cast<uint16_t>(p.annunciation), p.now,
+                                    history_detail::pack(id, p.state));
+        }
+        mPendingAnnunciationLogCount = 0U;
     }) && ok;
     ok = subscribeTimeEvents() && ok;
     subscribeTherapyEvents(ok);
@@ -896,6 +905,16 @@ int PumpService::appendAnnunciationLogLocked(LedgerEventType type, float units, 
                                              time_t now, uint16_t state)
 {
     const auto seq = mActiveAnnunciations.sequenceOf(annunciation);
+    if (!mAnnunciationIdBaseReady && state != AnnunciationEventState::AUDIT)
+    {
+        if (seq.has_value() && mPendingAnnunciationLogCount < mPendingAnnunciationLogs.size())
+        {
+            mPendingAnnunciationLogs[mPendingAnnunciationLogCount] =
+                PendingAnnunciationLog{type, annunciation, *seq, state, now};
+            ++mPendingAnnunciationLogCount;
+        }
+        return 0;
+    }
     const uint16_t instanceId = seq.has_value() ? static_cast<uint16_t>(mFirstAnnunciationId + *seq) : 0U;
     return mLedger.appendLog(type, units, static_cast<uint16_t>(annunciation), now,
                              history_detail::pack(instanceId, state));
