@@ -8,6 +8,7 @@ var phone_8py =
     [ "ble_common.phone.BATTERY_LEVEL", "namespaceble__common_1_1phone.html#a5da89965ddeea2db62872ac690f6fba5", null ],
     [ "ble_common.phone.BATTERY_SERVICE", "namespaceble__common_1_1phone.html#aa9948323b3193a52f5853c9b62b6e194", null ],
     [ "ble_common.phone.CURRENT_TIME", "namespaceble__common_1_1phone.html#abe766c7e88753d49c9239c1e567e7da5", null ],
+    [ "ble_common.phone.CURRENT_TIME_SERVICE", "namespaceble__common_1_1phone.html#a0cf1b9dc788eef07b013d3197ea46163", null ],
     [ "ble_common.phone.DEVICE_INFORMATION", "namespaceble__common_1_1phone.html#a5690eaabf618831224df4d3c57f11ecc", null ],
     [ "ble_common.phone.FIRMWARE_REVISION", "namespaceble__common_1_1phone.html#a5c3b70e7da690fed787ac30cf5e44035", null ],
     [ "ble_common.phone.IDD_ANNUNCIATION", "namespaceble__common_1_1phone.html#a64ddadbd6a9153c3d0285d59a31e11fe", null ],

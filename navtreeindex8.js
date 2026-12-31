@@ -1,5 +1,6 @@
 var NAVTREEINDEX8 =
 {
+"classTimeZoneManager.html#a85633822ab5781901503f6034327df32a8697250efc73639dd2a6e7da243ac68b":[8,0,173,0,0],
 "classTimeZoneManager.html#a85633822ab5781901503f6034327df32ae6b94e58bfd13b21bc786578d9f8ba4a":[8,0,173,0,1],
 "classTimeZoneManager.html#a8b12bdb0c149e452035c4073ad5174bb":[8,0,173,6],
 "classTimeZoneManager.html#ac6425d9541df9fdbf36e6136f6203d12":[8,0,173,2],
@@ -248,6 +249,5 @@ var NAVTREEINDEX8 =
 "classes.html":[8,1],
 "classhmi__test_1_1VfbEncoderHarness.html":[7,0,12,0],
 "classhmi__test_1_1VfbEncoderHarness.html":[8,0,1,0],
-"classhmi__test_1_1VfbEncoderHarness.html#a314c2a06c8f794b7d93332ed5b17ad31":[7,0,12,0,4],
-"classhmi__test_1_1VfbEncoderHarness.html#a314c2a06c8f794b7d93332ed5b17ad31":[8,0,1,0,4]
+"classhmi__test_1_1VfbEncoderHarness.html#a314c2a06c8f794b7d93332ed5b17ad31":[7,0,12,0,4]
 };

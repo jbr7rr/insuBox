@@ -14,5 +14,7 @@ var searchData=
   ['keylockstate_2eh_11',['KeylockState.h',['../KeylockState_8h.html',1,'']]],
   ['keys_12',['keys',['../classble__common_1_1phone_1_1Phone.html#a13c0a2fc86d3161cc1b95304b3ff6701',1,'ble_common::phone::Phone']]],
   ['kind_13',['kind',['../structDeliveryRecord.html#a0c5ff0594255c4ee9fdc07950c5b3f22',1,'DeliveryRecord::kind'],['../structInFlightDelivery.html#aeddba6a051af1b5a708bb750281f6dd4',1,'InFlightDelivery::kind'],['../structRequestAnswer.html#aee3bf6d3ef41b32872fff0ae9cfa0788',1,'RequestAnswer::kind'],['../structBolusProgressUpdate.html#a9623c6dc4b9d91a78b36750377e4ba93',1,'BolusProgressUpdate::kind']]],
-  ['known_5fphone_14',['KNOWN_PHONE',['../namespaceble__pairing__policy.html#af644d9f6784dddc4f479637696feb037ab952d5d3ce1be5b6e0bc3275d6a98a65',1,'ble_pairing_policy']]]
+  ['known_5fepoch_14',['KNOWN_EPOCH',['../namespacetest__cts.html#a29771e9d39026128c32e4d8f810c3c3c',1,'test_cts']]],
+  ['known_5fphone_15',['KNOWN_PHONE',['../namespaceble__pairing__policy.html#af644d9f6784dddc4f479637696feb037ab952d5d3ce1be5b6e0bc3275d6a98a65',1,'ble_pairing_policy']]],
+  ['known_5ftime_16',['KNOWN_TIME',['../namespacetest__cts.html#aa2d05b24d6cddc639a1a3e3e89d4adf2',1,'test_cts']]]
 ];

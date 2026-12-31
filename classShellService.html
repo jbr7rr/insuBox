@@ -140,6 +140,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:adb371b7491ee7e3273ca5970565ed10b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle the <span class="tt">insubox bt status</span> shell command.  <br /></td></tr>
 <tr class="memitem:a3ad1898956c6e04405e334cddd99f0c5" id="r_a3ad1898956c6e04405e334cddd99f0c5"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3ad1898956c6e04405e334cddd99f0c5">handleStatusCmd</a> (const struct shell *sh)</td></tr>
 <tr class="memdesc:a3ad1898956c6e04405e334cddd99f0c5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle the <span class="tt">insubox status</span> shell command.  <br /></td></tr>
+<tr class="memitem:a9a4d30a57d6e3fae5e8ae12d1c5d30a5" id="r_a9a4d30a57d6e3fae5e8ae12d1c5d30a5"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9a4d30a57d6e3fae5e8ae12d1c5d30a5">handleTimeCmd</a> (const struct shell *sh) const</td></tr>
+<tr class="memdesc:a9a4d30a57d6e3fae5e8ae12d1c5d30a5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle the <span class="tt">ib time</span> shell command.  <br /></td></tr>
 <tr class="memitem:a91213f9e2218229e5b16c1c5200fb180" id="r_a91213f9e2218229e5b16c1c5200fb180"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a91213f9e2218229e5b16c1c5200fb180">handleDispatchCmd</a> (const struct shell *sh, size_t argc, char **argv)</td></tr>
 <tr class="memdesc:a91213f9e2218229e5b16c1c5200fb180"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle the <span class="tt">insubox dispatch &lt;event&gt;</span> diagnostic shell command.  <br /></td></tr>
 <tr class="memitem:a4dabb68f8fe85ab6e7cc0cbb353f9fe1" id="r_a4dabb68f8fe85ab6e7cc0cbb353f9fe1"><td class="memTemplParams" colspan="2">template&lt;typename Event&gt; </td></tr>
@@ -685,6 +687,32 @@ Here is the caller graph for this function:</div>
 </div><div class="memdoc">
 
 <p>Handle the <span class="tt">insubox stop</span> shell command. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">sh</td><td>Zephyr shell instance for output formatting. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> code. </dd></dl>
+
+</div>
+</div>
+<a id="a9a4d30a57d6e3fae5e8ae12d1c5d30a5" name="a9a4d30a57d6e3fae5e8ae12d1c5d30a5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9a4d30a57d6e3fae5e8ae12d1c5d30a5">&#9670;&#160;</a></span>handleTimeCmd()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int ShellService::handleTimeCmd </td>
+          <td>(</td>
+          <td class="paramtype">const struct shell *</td>          <td class="paramname"><span class="paramname"><em>sh</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Handle the <span class="tt">ib time</span> shell command. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">sh</td><td>Zephyr shell instance for output formatting. </td></tr>

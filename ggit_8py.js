@@ -34,6 +34,7 @@ var ggit_8py =
     [ "ble_common.ggit.PROP_INDICATE", "namespaceble__common_1_1ggit.html#a2afc455d262ab54e56d077048c5bbbbd", null ],
     [ "ble_common.ggit.PROP_NOTIFY", "namespaceble__common_1_1ggit.html#a93658faa031958e528c16c5dcce350ba", null ],
     [ "ble_common.ggit.PROP_READ", "namespaceble__common_1_1ggit.html#a046c653ddccf819c078a486d07697939", null ],
+    [ "ble_common.ggit.PROP_WRITE", "namespaceble__common_1_1ggit.html#a4e823e193c078c5adca3be9a307bb84c", null ],
     [ "ble_common.ggit.SCCD", "namespaceble__common_1_1ggit.html#aee50b73928b3428219c8ec1254d588e7", null ],
     [ "ble_common.ggit.SECONDARY_SERVICE", "namespaceble__common_1_1ggit.html#aee20754478a8b6d517e148cc2d394b7a", null ]
 ];

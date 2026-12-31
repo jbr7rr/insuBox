@@ -128,6 +128,7 @@ Functions</h2></td></tr>
 Variables</h2></td></tr>
 <tr class="memitem:ad171e525a795a2c1392495bc7942660e" id="r_ad171e525a795a2c1392495bc7942660e"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad171e525a795a2c1392495bc7942660e">PROP_BROADCAST</a> = 0x01</td></tr>
 <tr class="memitem:a046c653ddccf819c078a486d07697939" id="r_a046c653ddccf819c078a486d07697939"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a046c653ddccf819c078a486d07697939">PROP_READ</a> = 0x02</td></tr>
+<tr class="memitem:a4e823e193c078c5adca3be9a307bb84c" id="r_a4e823e193c078c5adca3be9a307bb84c"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4e823e193c078c5adca3be9a307bb84c">PROP_WRITE</a> = 0x08</td></tr>
 <tr class="memitem:a93658faa031958e528c16c5dcce350ba" id="r_a93658faa031958e528c16c5dcce350ba"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a93658faa031958e528c16c5dcce350ba">PROP_NOTIFY</a> = 0x10</td></tr>
 <tr class="memitem:a2afc455d262ab54e56d077048c5bbbbd" id="r_a2afc455d262ab54e56d077048c5bbbbd"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2afc455d262ab54e56d077048c5bbbbd">PROP_INDICATE</a> = 0x20</td></tr>
 <tr class="memitem:a3a73d7c8e25b729cee32433993be9f01" id="r_a3a73d7c8e25b729cee32433993be9f01"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3a73d7c8e25b729cee32433993be9f01">PRIMARY_SERVICE</a> = UUID.from_16_bits(0x2800)</td></tr>
@@ -861,8 +862,8 @@ Here is the caller graph for this function:</div>
 <pre class="fragment">Execute SGGIT/CHA (GATT.TS.p26 §6.3.2) for a characteristic in a service.
 
 Write steps 6-7 are not implemented: every applicable writable row in the pinned
-suites specifies Skip or Skip-Write. Add the write steps before accepting a row
-that requires a write.
+suites (DIS, BAS and CTS) specifies Skip or Skip-Write. Add the write steps before
+accepting a row that requires a write.
 </pre> 
 </div>
 </div>
@@ -1066,6 +1067,20 @@ Here is the caller graph for this function:</div>
       <table class="memname">
         <tr>
           <td class="memname">int ble_common.ggit.PROP_READ = 0x02</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a4e823e193c078c5adca3be9a307bb84c" name="a4e823e193c078c5adca3be9a307bb84c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4e823e193c078c5adca3be9a307bb84c">&#9670;&#160;</a></span>PROP_WRITE</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int ble_common.ggit.PROP_WRITE = 0x08</td>
         </tr>
       </table>
 </div><div class="memdoc">

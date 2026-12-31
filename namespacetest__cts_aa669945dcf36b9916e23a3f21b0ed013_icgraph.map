@@ -1,0 +1,9 @@
+<map id="test_cts._wait_local_time" name="test_cts._wait_local_time">
+<area shape="rect" id="Node000001" title=" " alt="" coords="211,83,397,111"/>
+<area shape="rect" id="Node000002" href="$namespacetest__cts.html#a878aaf75e47a097f26c224695343f8c2" title=" " alt="" coords="5,5,163,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="241,79,157,53,157,48,245,77"/>
+<area shape="rect" id="Node000003" href="$namespacetest__cts.html#ad4afd496e76268b7ecb0de21df277942" title=" " alt="" coords="5,75,163,119"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="193,98,164,100,163,94,198,96"/>
+<area shape="rect" id="Node000004" href="$namespacetest__cts.html#ae14448446ba89bca152ae08fd29973ec" title=" " alt="" coords="5,144,163,189"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="245,115,158,146,156,141,240,117"/>
+</map>

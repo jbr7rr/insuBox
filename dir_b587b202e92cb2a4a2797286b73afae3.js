@@ -4,6 +4,7 @@ var dir_b587b202e92cb2a4a2797286b73afae3 =
     [ "mapping.py", "mapping_8py.html", "mapping_8py" ],
     [ "recording.py", "recording_8py.html", "recording_8py" ],
     [ "test_bas.py", "test__bas_8py.html", "test__bas_8py" ],
+    [ "test_cts.py", "test__cts_8py.html", "test__cts_8py" ],
     [ "test_dis.py", "test__dis_8py.html", "test__dis_8py" ],
     [ "test_ggit.py", "test__ggit_8py.html", "test__ggit_8py" ],
     [ "test_idp.py", "test__idp_8py.html", "test__idp_8py" ],

@@ -1,5 +1,6 @@
 var NAVTREEINDEX13 =
 {
+"dir_7464a6b1b0a3f30b998710e6a7979f20.html":[9,0,2,2],
 "dir_783d83055e14949c1f3188789857d8a1.html":[9,0,4,3,7,1],
 "dir_7989cad77e5ba20de9542f5f965439d8.html":[9,0,3,5],
 "dir_809cee05ead42b166de98dfdcb52ca96.html":[9,0,3,5,0,1],
@@ -248,6 +249,5 @@ var NAVTREEINDEX13 =
 "md_doc_2test__plan.html#autotoc_md1-software-safety-classification--coverage-targets":[5,0],
 "md_doc_2test__plan.html#autotoc_md2-automated-verification-gates-ci--local":[5,1],
 "md_doc_2test__plan.html#autotoc_md21-code-formatting-clang-format":[5,1,0],
-"md_doc_2test__plan.html#autotoc_md22-unit-tests-run_testssh--west-twister":[5,1,1],
-"md_doc_2test__plan.html#autotoc_md23-code-coverage-gcovr--matches-ci":[5,1,2]
+"md_doc_2test__plan.html#autotoc_md22-unit-tests-run_testssh--west-twister":[5,1,1]
 };

@@ -16,6 +16,7 @@ var classShellService =
     [ "handleRetractCmd", "classShellService.html#a41e23b13c61f0df73c93989db63c1d02", null ],
     [ "handleStatusCmd", "classShellService.html#a3ad1898956c6e04405e334cddd99f0c5", null ],
     [ "handleStopCmd", "classShellService.html#a43b1a813395a1f7573f9c1d536edc772", null ],
+    [ "handleTimeCmd", "classShellService.html#a9a4d30a57d6e3fae5e8ae12d1c5d30a5", null ],
     [ "init", "classShellService.html#adf23fb1bf58bc9278a10be781b6bc48e", null ],
     [ "onBolusProgressUpdate", "classShellService.html#ac5dbc6e4bf75e048340b9b6714bb504f", null ],
     [ "onBtBluetoothStateChanged", "classShellService.html#a0423f018ffe29ac50d282b57c064d979", null ],
