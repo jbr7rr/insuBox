@@ -23,7 +23,7 @@ struct k_work BLEComm::replacePhoneWork;
 struct k_work BLEComm::forgetPhoneWork;
 struct k_work_delayable BLEComm::pairingWindowWork;
 struct k_work_delayable BLEComm::linkCheckWork;
-K_MUTEX_DEFINE(BLEComm::mConnectionsMutex);
+utils::mutex BLEComm::mConnectionsMutex;
 atomic_t BLEComm::mPairingOpen = ATOMIC_INIT(0);
 atomic_t BLEComm::mAdvertisingRetry = ATOMIC_INIT(0);
 bt_addr_le_t BLEComm::mPairedPhone = {};
@@ -149,18 +149,19 @@ bool BLEComm::acceptClient(struct bt_conn *conn)
         return false;
     }
 
-    k_mutex_lock(&mConnectionsMutex, K_FOREVER);
     bool stored = false;
-    for (auto &client : mClientConnections)
     {
-        if (client == nullptr)
+        utils::lock_guard<utils::mutex> lock(mConnectionsMutex);
+        for (auto &client : mClientConnections)
         {
-            client = bt_conn_ref(conn);
-            stored = true;
-            break;
+            if (client == nullptr)
+            {
+                client = bt_conn_ref(conn);
+                stored = true;
+                break;
+            }
         }
     }
-    k_mutex_unlock(&mConnectionsMutex);
 
     if (!stored)
     {
@@ -174,18 +175,19 @@ bool BLEComm::acceptClient(struct bt_conn *conn)
 bool BLEComm::removeClient(struct bt_conn *conn)
 {
     struct bt_conn *removed = nullptr;
-    k_mutex_lock(&mConnectionsMutex, K_FOREVER);
-    for (size_t i = 0U; i < mClientConnections.size(); ++i)
     {
-        if (mClientConnections[i] == conn)
+        utils::lock_guard<utils::mutex> lock(mConnectionsMutex);
+        for (size_t i = 0U; i < mClientConnections.size(); ++i)
         {
-            removed = mClientConnections[i];
-            mClientConnections[i] = nullptr;
-            mSecureDeadlinesMs[i] = 0;
-            break;
+            if (mClientConnections[i] == conn)
+            {
+                removed = mClientConnections[i];
+                mClientConnections[i] = nullptr;
+                mSecureDeadlinesMs[i] = 0;
+                break;
+            }
         }
     }
-    k_mutex_unlock(&mConnectionsMutex);
 
     if (removed == nullptr)
     {
@@ -390,9 +392,10 @@ void BLEComm::pairingComplete(struct bt_conn *conn, bool bonded)
     // One phone at a time: close the window and drop every older phone.
     atomic_set(&mPairingOpen, 0);
     (void)k_work_cancel_delayable(&pairingWindowWork);
-    k_mutex_lock(&mConnectionsMutex, K_FOREVER);
-    bt_addr_le_copy(&mPairedPhone, bt_conn_get_dst(conn));
-    k_mutex_unlock(&mConnectionsMutex);
+    {
+        utils::lock_guard<utils::mutex> lock(mConnectionsMutex);
+        bt_addr_le_copy(&mPairedPhone, bt_conn_get_dst(conn));
+    }
     k_work_submit(&replacePhoneWork);
     publishPairingState(BtPairingState::SUCCEEDED, conn);
 }
@@ -462,10 +465,11 @@ void BLEComm::pairingWindowWorkHandler(struct k_work *work)
 void BLEComm::replacePhoneWorkHandler(struct k_work *work)
 {
     ARG_UNUSED(work);
-    k_mutex_lock(&mConnectionsMutex, K_FOREVER);
-    bt_addr_le_t keep;
-    bt_addr_le_copy(&keep, &mPairedPhone);
-    k_mutex_unlock(&mConnectionsMutex);
+    bt_addr_le_t keep{};
+    {
+        utils::lock_guard<utils::mutex> lock(mConnectionsMutex);
+        bt_addr_le_copy(&keep, &mPairedPhone);
+    }
 
     const BondList bonds = listBonds();
     for (size_t i = 0U; i < bonds.count; ++i)
@@ -506,22 +510,23 @@ void BLEComm::linkCheckWorkHandler(struct k_work *work)
     int64_t nextMs = INT64_MAX;
     std::array<struct bt_conn *, CONFIG_IB_BT_MAX_CLIENT_CONNECTIONS> expired{};
 
-    k_mutex_lock(&mConnectionsMutex, K_FOREVER);
-    for (size_t i = 0U; i < mClientConnections.size(); ++i)
     {
-        struct bt_conn *conn = mClientConnections[i];
-        if (conn == nullptr || bt_conn_get_security(conn) >= REQUIRED_SECURITY)
+        utils::lock_guard<utils::mutex> lock(mConnectionsMutex);
+        for (size_t i = 0U; i < mClientConnections.size(); ++i)
         {
-            continue;
+            struct bt_conn *conn = mClientConnections[i];
+            if (conn == nullptr || bt_conn_get_security(conn) >= REQUIRED_SECURITY)
+            {
+                continue;
+            }
+            if (mSecureDeadlinesMs[i] <= nowMs)
+            {
+                expired[i] = bt_conn_ref(conn);
+                continue;
+            }
+            nextMs = MIN(nextMs, mSecureDeadlinesMs[i]);
         }
-        if (mSecureDeadlinesMs[i] <= nowMs)
-        {
-            expired[i] = bt_conn_ref(conn);
-            continue;
-        }
-        nextMs = MIN(nextMs, mSecureDeadlinesMs[i]);
     }
-    k_mutex_unlock(&mConnectionsMutex);
 
     // Disconnect without the lock: the Bluetooth thread may need it to finish the HCI command.
     for (auto *conn : expired)
@@ -548,7 +553,7 @@ void BLEComm::linkCheckWorkHandler(struct k_work *work)
 void BLEComm::setSecureDeadline(struct bt_conn *conn, k_timeout_t timeout)
 {
     const int64_t deadlineMs = k_uptime_get() + k_ticks_to_ms_ceil64(timeout.ticks);
-    k_mutex_lock(&mConnectionsMutex, K_FOREVER);
+    utils::lock_guard<utils::mutex> lock(mConnectionsMutex);
     for (size_t i = 0U; i < mClientConnections.size(); ++i)
     {
         if (mClientConnections[i] == conn)
@@ -559,38 +564,38 @@ void BLEComm::setSecureDeadline(struct bt_conn *conn, k_timeout_t timeout)
             break;
         }
     }
-    k_mutex_unlock(&mConnectionsMutex);
 }
 
 void BLEComm::expireUnsecuredClients()
 {
-    k_mutex_lock(&mConnectionsMutex, K_FOREVER);
-    mSecureDeadlinesMs.fill(0);
-    k_mutex_unlock(&mConnectionsMutex);
+    {
+        utils::lock_guard<utils::mutex> lock(mConnectionsMutex);
+        mSecureDeadlinesMs.fill(0);
+    }
     (void)k_work_reschedule(&linkCheckWork, K_NO_WAIT);
 }
 
 bool BLEComm::isClient(struct bt_conn *conn)
 {
-    bool found = false;
-    k_mutex_lock(&mConnectionsMutex, K_FOREVER);
+    utils::lock_guard<utils::mutex> lock(mConnectionsMutex);
     for (const auto *client : mClientConnections)
     {
-        found = found || (conn != nullptr && client == conn);
+        if (conn != nullptr && client == conn)
+        {
+            return true;
+        }
     }
-    k_mutex_unlock(&mConnectionsMutex);
-    return found;
+    return false;
 }
 
 size_t BLEComm::clientCount()
 {
     size_t count = 0U;
-    k_mutex_lock(&mConnectionsMutex, K_FOREVER);
+    utils::lock_guard<utils::mutex> lock(mConnectionsMutex);
     for (const auto *client : mClientConnections)
     {
         count += (client != nullptr) ? 1U : 0U;
     }
-    k_mutex_unlock(&mConnectionsMutex);
     return count;
 }
 

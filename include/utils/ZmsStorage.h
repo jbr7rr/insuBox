@@ -4,7 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <utils/IStorage.h>
-#include <zephyr/kernel.h>
+#include <utils/mutex.h>
 
 struct zms_fs;
 
@@ -30,7 +30,7 @@ public:
     /**
      * @brief Construct a `ZmsStorage` instance.
      */
-    ZmsStorage();
+    ZmsStorage() = default;
 
     /**
      * @brief Initialize Zephyr settings and obtain the shared `zms_fs` handle.
@@ -73,7 +73,7 @@ private:
     int ensureInitialized();
 
     struct zms_fs *mFs{nullptr};
-    struct k_mutex mMutex{};
+    utils::mutex mMutex;
     alignas(8) uint8_t mBuf[MAX_BLOB_BYTES + CRC_BYTES]{};
 };
 
