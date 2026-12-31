@@ -452,6 +452,19 @@ void PumpService::subscribeEvents()
     ok = mDispatcher.subscribe<PumpAnnunciationStatus>([this](const PumpAnnunciationStatus &status) {
         handleAnnunciationAudio(status);
     }) && ok;
+    ok = mDispatcher.subscribe<AnnunciationIdBaseUpdated>([this](const AnnunciationIdBaseUpdated &event) {
+        utils::lock_guard lock(mMutex);
+        mFirstAnnunciationId = event.firstId;
+        mAnnunciationIdBaseReady = true;
+        for (uint8_t i = 0U; i < mPendingAnnunciationLogCount; ++i)
+        {
+            const PendingAnnunciationLog &p = mPendingAnnunciationLogs[i];
+            const auto id = static_cast<uint16_t>(mFirstAnnunciationId + p.seq);
+            (void)mLedger.appendLog(p.type, 0.0f, static_cast<uint16_t>(p.annunciation), p.now,
+                                    history_detail::pack(id, p.state));
+        }
+        mPendingAnnunciationLogCount = 0U;
+    }) && ok;
     ok = subscribeTimeEvents() && ok;
     subscribeTherapyEvents(ok);
 
@@ -547,13 +560,13 @@ void PumpService::init()
             initFailed = true;
         }
         basalClamped = mLedger.wasBasalProfileClampedOnInit();
-        if (basalClamped)
-        {
-            (void)mLedger.appendLog(LedgerEventType::ALARM, 0.0f, static_cast<uint16_t>(AnnunciationType::MAX_DELIVERY),
-                                    mClock.now());
-        }
 
         syncStateFromLedgerLocked();
+        mBootTbrClosureDone = false;
+        if (!initFailed)
+        {
+            (void)closeUnclosedTbrOnBootLocked();
+        }
         persistedFaults = mLedger.getLatchedFaults();
     }
 
@@ -696,8 +709,6 @@ PumpService::ClockSyncSideEffects PumpService::syncPumpClockLocked(time_t now)
             logTbrEndedLocked(true, now);
         }
         mBasalScheduler.resetAnchor();
-        (void)mLedger.appendLog(LedgerEventType::ALARM, 0.0f, static_cast<uint16_t>(AnnunciationType::DATE_TIME_ISSUE),
-                                now);
     }
     return effects;
 }
@@ -749,7 +760,8 @@ void PumpService::logTbrEndedLocked(bool canceled, time_t now)
     const int64_t minutes = std::min<int64_t>((endUptime - mLoggedTbr->startUptimeSec) / SEC_PER_MIN, UINT16_MAX);
     const float newRate = effectiveBasalRateLocked(now);
     (void)mLedger.appendLog(
-        LedgerEventType::TBR_ENDED, mLoggedTbr->rateUph, canceled ? 1U : 0U, (now > 0) ? now : 0,
+        LedgerEventType::TBR_ENDED, mLoggedTbr->rateUph, canceled ? TbrEndCode::CANCELED : TbrEndCode::COMPLETED,
+        (now > 0) ? now : 0,
         history_detail::pack(static_cast<uint16_t>(history_detail::toMilli(newRate)), static_cast<uint16_t>(minutes)));
     mLoggedTbr.reset();
     mLastLoggedBasalRateUph = newRate; // The entry includes the change of the basal rate
@@ -807,12 +819,9 @@ bool PumpService::beginDeliveryLocked(DeliveryKind kind, float units, time_t now
 
 void PumpService::logRejectionAlarmLocked(const SafetyDecision &decision, float value, time_t now)
 {
-    if (decision.annunciation.has_value() && decision.reason != SafetyRejectReason::STORAGE_ERROR &&
-        decision.reason != SafetyRejectReason::CLOCK_JUMP)
-    {
-        (void)mLedger.appendLog(LedgerEventType::ALARM, value, static_cast<uint16_t>(*decision.annunciation),
-                                (now > 0) ? now : 0);
-    }
+    (void)decision;
+    (void)value;
+    (void)now;
 }
 
 void PumpService::dispatchClockSyncEvents(const ClockSyncSideEffects &clockSync, bool dispatchJump)
@@ -859,6 +868,58 @@ void PumpService::emitAnnunciation(AnnunciationType type, bool cancel)
     mDispatcher.dispatch(PumpAnnunciationStatus{type, cancel});
 }
 
+int PumpService::closeUnclosedTbrOnBootLocked()
+{
+    if (mBootTbrClosureDone)
+    {
+        return 0;
+    }
+    if (!mLedger.ensureLogComplete())
+    {
+        return -EIO;
+    }
+    const auto openTbr = mLedger.latestUnclosedTbr();
+    if (!openTbr.has_value())
+    {
+        mBootTbrClosureDone = true;
+        return 0;
+    }
+    const time_t now = mClock.now();
+    const float scheduledRate = effectiveBasalRateLocked(now);
+    const int rc =
+        mLedger.appendLog(LedgerEventType::TBR_ENDED, openTbr->units, TbrEndCode::ERROR_ABORT,
+                          (now > 0) ? now : static_cast<time_t>(openTbr->timestamp),
+                          history_detail::pack(static_cast<uint16_t>(history_detail::toMilli(scheduledRate)), 0U));
+    if (rc == 0)
+    {
+        mBootTbrClosureDone = true;
+    }
+    else
+    {
+        LOG_ERR("Failed closing orphaned TBR on boot (%d)", rc);
+    }
+    return rc;
+}
+
+int PumpService::appendAnnunciationLogLocked(LedgerEventType type, float units, AnnunciationType annunciation,
+                                             time_t now, uint16_t state)
+{
+    const auto seq = mActiveAnnunciations.sequenceOf(annunciation);
+    if (!mAnnunciationIdBaseReady && state != AnnunciationEventState::AUDIT)
+    {
+        if (seq.has_value() && mPendingAnnunciationLogCount < mPendingAnnunciationLogs.size())
+        {
+            mPendingAnnunciationLogs[mPendingAnnunciationLogCount] =
+                PendingAnnunciationLog{type, annunciation, *seq, state, now};
+            ++mPendingAnnunciationLogCount;
+        }
+        return 0;
+    }
+    const uint16_t instanceId = seq.has_value() ? static_cast<uint16_t>(mFirstAnnunciationId + *seq) : 0U;
+    return mLedger.appendLog(type, units, static_cast<uint16_t>(annunciation), now,
+                             history_detail::pack(instanceId, state));
+}
+
 void PumpService::handleAnnunciationAudio(const PumpAnnunciationStatus &status)
 {
     AlarmAudioAction action{};
@@ -898,6 +959,17 @@ void PumpService::handleAnnunciationAudio(const PumpAnnunciationStatus &status)
                                : mAlarmAudio.onAlarmRaised(status.annunciation, nowUptime);
         const bool usbOnly = mSafetySupervisor.isUsbConnected() && !mSafetySupervisor.isFaulted();
         listChanged = mActiveAnnunciations.updateAnnunciation(status.annunciation, status.cancel, usbOnly);
+        if (listChanged && !status.cancel)
+        {
+            const bool isFault = (status.annunciation == AnnunciationType::OCCLUSION_DETECTED ||
+                                  status.annunciation == AnnunciationType::MECHANICAL_ISSUE ||
+                                  status.annunciation == AnnunciationType::RESERVOIR_EMPTY ||
+                                  status.annunciation == AnnunciationType::MAGNETIC_FAULT);
+            const time_t now = mClock.now();
+            (void)appendAnnunciationLogLocked(isFault ? LedgerEventType::FAULT : LedgerEventType::ALARM, 0.0f,
+                                              status.annunciation, (now > 0) ? now : 0,
+                                              AnnunciationEventState::PENDING);
+        }
         if (status.cancel)
         {
             clearSnoozeForLocked(status.annunciation);
@@ -1844,11 +1916,11 @@ void PumpService::handleUsbStateSync()
             {
                 mUsbSystemIssueActive = true;
             }
-            if (!wasConnected)
+            if (!wasConnected && !shouldAbortActive)
             {
                 const time_t now = mClock.now();
-                (void)mLedger.appendLog(LedgerEventType::ALARM, 0.0f,
-                                        static_cast<uint16_t>(AnnunciationType::SYSTEM_ISSUE), (now > 0) ? now : 0);
+                (void)appendAnnunciationLogLocked(LedgerEventType::ALARM, 0.0f, AnnunciationType::SYSTEM_ISSUE,
+                                                  (now > 0) ? now : 0, AnnunciationEventState::AUDIT);
             }
         }
         else
@@ -2165,19 +2237,37 @@ void PumpService::handleStorageFaultReset()
             }
             else
             {
-                mFaultPersistDirty = false;
-                mSafetySupervisor.clearFault(FaultLockoutFlags::STORAGE);
-                syncStateFromLedgerLocked();
-                clearedLockout = true;
-                LOG_WRN("StorageFaultReset succeeded: dirty faults persisted and storage lockout cleared");
+                const int tbrRc = closeUnclosedTbrOnBootLocked();
+                if (tbrRc != 0)
+                {
+                    LOG_ERR("StorageFaultReset failed closing orphaned TBR (%d); remaining in STORAGE lockout", tbrRc);
+                    decision = SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE};
+                }
+                else
+                {
+                    mFaultPersistDirty = false;
+                    mSafetySupervisor.clearFault(FaultLockoutFlags::STORAGE);
+                    syncStateFromLedgerLocked();
+                    clearedLockout = true;
+                    LOG_WRN("StorageFaultReset succeeded: dirty faults persisted and storage lockout cleared");
+                }
             }
         }
         else
         {
-            mSafetySupervisor.clearFault(FaultLockoutFlags::STORAGE);
-            syncStateFromLedgerLocked();
-            clearedLockout = true;
-            LOG_WRN("StorageFaultReset succeeded: storage lockout cleared (corrupted keys reset, pump unprimed)");
+            const int tbrRc = closeUnclosedTbrOnBootLocked();
+            if (tbrRc != 0)
+            {
+                LOG_ERR("StorageFaultReset failed closing orphaned TBR (%d); remaining in STORAGE lockout", tbrRc);
+                decision = SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE};
+            }
+            else
+            {
+                mSafetySupervisor.clearFault(FaultLockoutFlags::STORAGE);
+                syncStateFromLedgerLocked();
+                clearedLockout = true;
+                LOG_WRN("StorageFaultReset succeeded: storage lockout cleared (corrupted keys reset, pump unprimed)");
+            }
         }
     }
 
@@ -2340,8 +2430,8 @@ void PumpService::handleClearPersistedFault(uint8_t faultFlag, AnnunciationType 
         {
             mSafetySupervisor.clearFault(faultFlag);
             const time_t now = mClock.now();
-            (void)mLedger.appendLog(LedgerEventType::FAULT, 0.0f, static_cast<uint16_t>(annunciation),
-                                    (now > 0) ? now : 0);
+            (void)appendAnnunciationLogLocked(LedgerEventType::FAULT, 0.0f, annunciation, (now > 0) ? now : 0,
+                                              AnnunciationEventState::CONFIRMED);
             cleared = true;
             LOG_WRN("Cleared persisted fault lockout (flag=0x%02x)", static_cast<unsigned>(faultFlag));
         }
@@ -2498,9 +2588,6 @@ void PumpService::checkIdleMagneticField()
             {
                 mMagneticInterferenceSinceUptimeSec = nowUptime;
                 mSafetySupervisor.setMagneticInterference(true);
-                (void)mLedger.appendLog(LedgerEventType::ALARM, 0.0f,
-                                        static_cast<uint16_t>(AnnunciationType::MAGNETIC_INTERFERENCE),
-                                        (now > 0) ? now : 0);
                 raiseWarning = true;
             }
             else if ((nowUptime - *mMagneticInterferenceSinceUptimeSec) >= MAGNETIC_ESCALATION_SEC)
@@ -2516,8 +2603,6 @@ void PumpService::checkIdleMagneticField()
                     mFaultPersistDirty = true;
                     storageError = true;
                 }
-                (void)mLedger.appendLog(LedgerEventType::FAULT, 0.0f,
-                                        static_cast<uint16_t>(AnnunciationType::MAGNETIC_FAULT), (now > 0) ? now : 0);
                 clearWarning = true;
                 escalateFault = true;
             }
@@ -2619,27 +2704,6 @@ void PumpService::handlePendingHardwareFaults()
         {
             mFaultPersistDirty = false;
         }
-        const time_t now = mClock.now();
-        if ((mask & FaultLockoutFlags::OCCLUSION) != 0U)
-        {
-            (void)mLedger.appendLog(LedgerEventType::FAULT, 0.0f,
-                                    static_cast<uint16_t>(AnnunciationType::OCCLUSION_DETECTED), (now > 0) ? now : 0);
-        }
-        if ((mask & FaultLockoutFlags::HARDWARE) != 0U)
-        {
-            (void)mLedger.appendLog(LedgerEventType::FAULT, 0.0f,
-                                    static_cast<uint16_t>(AnnunciationType::MECHANICAL_ISSUE), (now > 0) ? now : 0);
-        }
-        if ((mask & FaultLockoutFlags::RESERVOIR_EMPTY) != 0U)
-        {
-            (void)mLedger.appendLog(LedgerEventType::FAULT, 0.0f,
-                                    static_cast<uint16_t>(AnnunciationType::RESERVOIR_EMPTY), (now > 0) ? now : 0);
-        }
-        if ((mask & FaultLockoutFlags::MAGNETIC) != 0U)
-        {
-            (void)mLedger.appendLog(LedgerEventType::FAULT, 0.0f,
-                                    static_cast<uint16_t>(AnnunciationType::MAGNETIC_FAULT), (now > 0) ? now : 0);
-        }
     }
 
     if (clearMagneticWarning)
@@ -2714,9 +2778,6 @@ void PumpService::evaluateReservoirBoundsLocked(bool &hitEmpty, bool &lowChanged
                 mFaultPersistDirty = true;
                 storageError = true;
             }
-            const time_t now = mClock.now();
-            (void)mLedger.appendLog(LedgerEventType::FAULT, 0.0f,
-                                    static_cast<uint16_t>(AnnunciationType::RESERVOIR_EMPTY), (now > 0) ? now : 0);
             hitEmpty = true;
         }
         if (mLowReservoirActive)
@@ -2888,10 +2949,6 @@ void PumpService::pumpStatusUpdate(const PumpStatus &status)
         {
             mMagneticInterferenceSinceUptimeSec = mClock.uptimeSeconds();
             mSafetySupervisor.setMagneticInterference(true);
-            const time_t now = mClock.now();
-            (void)mLedger.appendLog(LedgerEventType::ALARM, 0.0f,
-                                    static_cast<uint16_t>(AnnunciationType::MAGNETIC_INTERFERENCE),
-                                    (now > 0) ? now : 0);
             raiseMagneticWarning = true;
         }
 

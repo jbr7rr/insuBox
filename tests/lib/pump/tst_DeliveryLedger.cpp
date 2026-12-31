@@ -474,14 +474,17 @@ TEST(DeliveryLedgerTest, CorruptLogResetsCleanlyAndProfileAboveLimitClampsAtBoot
     // Corrupt only the event log page
     storage.corruptKey(StorageKey::LOG_PAGE_BASE, {0xBA, 0xAD, 0xF0, 0x0D});
 
-    // Act
+    // Act: corrupt log page fails closed at boot while basal profile still clamps safely
     DeliveryLedger rebooted(storage);
-    ASSERT_EQ(rebooted.init(), 0);
+    ASSERT_EQ(rebooted.init(), -EIO);
 
     // Assert
     EXPECT_TRUE(rebooted.wasBasalProfileClampedOnInit());
     EXPECT_FLOAT_EQ(rebooted.getBasalProfile().segments[0].rateUph, 1.5f);
-    EXPECT_EQ(rebooted.getLogCount(), 0U);
+    EXPECT_FALSE(rebooted.ensureLogComplete());
+    EXPECT_EQ(rebooted.resetCorruptedState(1700000000), 0);
+    EXPECT_TRUE(rebooted.ensureLogComplete());
+    EXPECT_EQ(rebooted.getLogCount(), 1U); // Fault-reset audit entry
 }
 
 TEST(DeliveryLedgerTest, ResetCorruptedStateOnlyResetsCorruptKeysAndPreservesHealthyLimitsAndLog)
@@ -2093,4 +2096,189 @@ TEST(DeliveryLedgerTest, temporaryLimitsReadError_Should_NotClampOrOverwriteHigh
     DeliveryLedger rebooted(storage);
     ASSERT_EQ(rebooted.init(), 0);
     EXPECT_FLOAT_EQ(rebooted.getBasalProfile().segments[0].rateUph, 8.0f);
+}
+
+TEST(DeliveryLedgerTest, corruptedLogPage_Should_FailInitBlockExportAndNeverRepeatSequenceAfterReset)
+{
+    // Arrange: 48 entries across page 0 (seq 1..32) and page 1 (seq 33..48)
+    InMemoryStorage storage;
+    {
+        DeliveryLedger writer(storage);
+        ASSERT_EQ(writer.init(), 0);
+        for (size_t i = 0U; i < 48U; ++i)
+        {
+            ASSERT_EQ(writer.appendLog(LedgerEventType::ALARM, 0.0f,
+                                       static_cast<uint16_t>(AnnunciationType::BATTERY_LOW),
+                                       AMSTERDAM_MIDNIGHT + static_cast<time_t>(i * 60U)),
+                      0);
+        }
+    }
+    storage.flipBit(StorageKey::LOG_PAGE_BASE + 1U, 12U, 0x01U);
+
+    // Act 1: boot with corrupted newest log page
+    DeliveryLedger ledger(storage);
+    EXPECT_NE(ledger.init(), 0);
+
+    // Assert 1: page is not silently deleted, export and append fail closed
+    EXPECT_TRUE(storage.hasKey(StorageKey::LOG_PAGE_BASE + 1U));
+    EXPECT_FALSE(ledger.ensureLogComplete());
+    EXPECT_EQ(ledger.appendLog(LedgerEventType::REFERENCE_TIME, 0.0f, 0U, AMSTERDAM_MIDNIGHT + 3600), -EIO);
+
+    // Act 2: explicit storage-fault reset clears only the damaged page and advances sequence floor
+    ASSERT_EQ(ledger.resetCorruptedState(AMSTERDAM_MIDNIGHT + 3600), 0);
+
+    // Assert 2: intact page 0 preserved, exportable again, newest sequence > 48 (no repeat of 33..48)
+    EXPECT_TRUE(ledger.ensureLogComplete());
+    EXPECT_GE(ledger.getLogCount(), 33U);
+    LedgerLogEntry newest{};
+    ASSERT_TRUE(ledger.getLogEntry(ledger.getLogCount() - 1U, newest));
+    EXPECT_GT(newest.sequence, 48U);
+    EXPECT_EQ(newest.type, LedgerEventType::FAULT);
+    EXPECT_EQ(newest.code, static_cast<uint16_t>(AnnunciationType::SYSTEM_ISSUE));
+}
+
+TEST(DeliveryLedgerTest, historyDepth_Should_HoldAtLeastSevenDaysOfFiveMinClosedLoop)
+{
+    static_assert(DeliveryLedger::MAX_LOG_ENTRIES >= 2304U,
+                  "History ring must retain at least 7 days of 5-min closed-loop events");
+    EXPECT_GE(DeliveryLedger::MAX_LOG_ENTRIES, 2304U);
+}
+
+TEST(DeliveryLedgerTest, latestUnclosedTbr_Should_DetectOrphanedTbrAcrossReboot)
+{
+    // Arrange
+    InMemoryStorage storage;
+    {
+        DeliveryLedger writer(storage);
+        ASSERT_EQ(writer.init(), 0);
+        ASSERT_EQ(
+            writer.appendLog(LedgerEventType::TBR_STARTED, 1.5f, 30U, AMSTERDAM_MIDNIGHT, history_detail::pack(1000U)),
+            0);
+    }
+
+    // Act & Assert 1: reboot sees unclosed TBR
+    DeliveryLedger rebooted(storage);
+    ASSERT_EQ(rebooted.init(), 0);
+    const auto openTbr = rebooted.latestUnclosedTbr();
+    ASSERT_TRUE(openTbr.has_value());
+    EXPECT_FLOAT_EQ(openTbr->units, 1.5f);
+
+    // Act & Assert 2: closing TBR clears unclosed state
+    ASSERT_EQ(rebooted.appendLog(LedgerEventType::TBR_ENDED, 1.5f, TbrEndCode::ERROR_ABORT, AMSTERDAM_MIDNIGHT + 60,
+                                 history_detail::pack(1000U, 0U)),
+              0);
+    EXPECT_FALSE(rebooted.latestUnclosedTbr().has_value());
+}
+
+TEST(DeliveryLedgerTest, RecoverOlderCorruptLogPage_KeepsSequenceMonotonicAcrossReboot)
+{
+    // Arrange: write 48 entries across page 0 (1..32) and page 1 (33..48)
+    InMemoryStorage storage;
+    {
+        DeliveryLedger setup(storage);
+        ASSERT_EQ(setup.init(), 0);
+        for (size_t i = 0U; i < 48U; ++i)
+        {
+            ASSERT_EQ(setup.appendLog(LedgerEventType::ALARM, 0.0f, static_cast<uint16_t>(i + 1U),
+                                      1700000000 + static_cast<time_t>(i)),
+                      0);
+        }
+    }
+    storage.corruptKey(StorageKey::LOG_PAGE_BASE, {0xBA, 0xAD, 0xF0, 0x0D});
+
+    // Act: fail-closed boot, then explicit reset, then reboot
+    DeliveryLedger ledger(storage);
+    ASSERT_EQ(ledger.init(), -EIO);
+    ASSERT_EQ(ledger.resetCorruptedState(1700001000), 0);
+    const uint32_t nextAfterReset = ledger.getNextLogSequence();
+    EXPECT_GE(nextAfterReset, 82U);
+
+    // Assert: reboot preserves strictly monotonic sequence floor and incremental reads
+    DeliveryLedger rebooted(storage);
+    ASSERT_EQ(rebooted.init(), 0);
+    EXPECT_EQ(rebooted.getNextLogSequence(), nextAfterReset);
+
+    ASSERT_EQ(rebooted.appendLog(LedgerEventType::REFERENCE_TIME, 0.0f, 0U, 1700002000), 0);
+    std::array<LedgerLogEntry, 4> page{};
+    size_t count = 0U;
+    ASSERT_TRUE(rebooted.readLogPageBySequence(nextAfterReset, page.data(), page.size(), count));
+    ASSERT_EQ(count, 1U);
+    EXPECT_EQ(page[0].sequence, nextAfterReset);
+}
+
+TEST(DeliveryLedgerTest, RecoverNewestCorruptLogPage_PersistsSequenceFloorAcrossFailedAuditWriteAndReboot)
+{
+    // Arrange: write 48 entries across page 0 (1..32) and page 1 (33..48)
+    InMemoryStorage storage;
+    {
+        DeliveryLedger setup(storage);
+        ASSERT_EQ(setup.init(), 0);
+        for (size_t i = 0U; i < 48U; ++i)
+        {
+            ASSERT_EQ(setup.appendLog(LedgerEventType::ALARM, 0.0f, static_cast<uint16_t>(i + 1U),
+                                      1700000000 + static_cast<time_t>(i)),
+                      0);
+        }
+    }
+    storage.corruptKey(StorageKey::LOG_PAGE_BASE + 1U, {0xBA, 0xAD, 0xF0, 0x0D});
+
+    DeliveryLedger ledger(storage);
+    ASSERT_EQ(ledger.init(), -EIO);
+
+    // Fail the audit log-page write right after plunger + sequence floor writes succeed
+    storage.setOnWrite([&storage](uint32_t key) {
+        if (key == StorageKey::LOG_SEQ_FLOOR)
+        {
+            storage.setFailNextWrite(true);
+        }
+    });
+
+    // Act
+    const int resetRc = ledger.resetCorruptedState(1700001000);
+    storage.setOnWrite(nullptr);
+
+    // Assert: reset reports the failed audit write and reboot never reuses 33..48
+    EXPECT_NE(resetRc, 0);
+
+    DeliveryLedger rebooted(storage);
+    ASSERT_EQ(rebooted.init(), 0);
+    EXPECT_GE(rebooted.getNextLogSequence(), 65U);
+}
+
+TEST(DeliveryLedgerTest, RecoverLogPages_AbortsWithoutDeletingOrWritingFloor_OnTransientReadError)
+{
+    // Arrange: 80 entries across page 0 (1..32), page 1 (33..64), page 2 (65..80); corrupt page 2
+    InMemoryStorage storage;
+    {
+        DeliveryLedger setup(storage);
+        ASSERT_EQ(setup.init(), 0);
+        for (size_t i = 0U; i < 80U; ++i)
+        {
+            ASSERT_EQ(setup.appendLog(LedgerEventType::ALARM, 0.0f, static_cast<uint16_t>(i + 1U),
+                                      1700000000 + static_cast<time_t>(i)),
+                      0);
+        }
+    }
+    storage.corruptKey(StorageKey::LOG_PAGE_BASE + 2U, {0xBA, 0xAD, 0xF0, 0x0D});
+
+    DeliveryLedger ledger(storage);
+    ASSERT_EQ(ledger.init(), -EIO);
+
+    // Inject transient -EIO on page 1 during reset
+    storage.setFailReadKey(StorageKey::LOG_PAGE_BASE + 1U, -EIO);
+
+    // Act
+    const int resetRc = ledger.resetCorruptedState(1700001000);
+
+    // Assert: recovery aborted before persisting floor or deleting page 2
+    EXPECT_NE(resetRc, 0);
+    EXPECT_TRUE(storage.hasKey(StorageKey::LOG_PAGE_BASE + 2U));
+    EXPECT_FALSE(storage.hasKey(StorageKey::LOG_SEQ_FLOOR));
+
+    // Restore reads and reboot: must still detect corrupt page 2 instead of silently reusing 65..80
+    storage.clearFailReadKey();
+    DeliveryLedger rebooted(storage);
+    EXPECT_EQ(rebooted.init(), -EIO);
+    ASSERT_EQ(rebooted.resetCorruptedState(1700002000), 0);
+    EXPECT_GE(rebooted.getNextLogSequence(), 97U);
 }

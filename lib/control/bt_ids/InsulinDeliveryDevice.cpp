@@ -517,6 +517,7 @@ void InsulinDeliveryDevice::init(EventDispatcher &dispatcher)
         sRecordAccess.attr = findValue(&RECORD_ACCESS_UUID.uuid);
         sHistoryDataAttr = findValue(&HISTORY_DATA_UUID.uuid);
     }
+    dispatcher.dispatch(AnnunciationIdBaseUpdated{firstId});
     bt_ids::init(*this);
     (void)k_work_reschedule(&sIndicationWork, K_NO_WAIT);
 }

@@ -307,6 +307,9 @@ private:
     void emitRejection(const SafetyDecision &decision, float requestedUnits);
     void syncPlungerStateToLedger();
     void logEffectiveBasalRateIfChangedLocked(time_t now);
+    int closeUnclosedTbrOnBootLocked();
+    int appendAnnunciationLogLocked(LedgerEventType type, float units, AnnunciationType annunciation, time_t now,
+                                    uint16_t state = AnnunciationEventState::PENDING);
 
     EventDispatcher &mDispatcher;
     IPumpDevice &mPumpDevice;
@@ -329,6 +332,17 @@ private:
         AnnunciationType type{AnnunciationType::SYSTEM_ISSUE};
         uint16_t sequence{0U};
     };
+    struct PendingAnnunciationLog
+    {
+        LedgerEventType type{LedgerEventType::ALARM};
+        AnnunciationType annunciation{AnnunciationType::SYSTEM_ISSUE};
+        uint16_t seq{0U};
+        uint16_t state{AnnunciationEventState::PENDING};
+        time_t now{0};
+    };
+    std::array<PendingAnnunciationLog, ActiveAnnunciations::MAX_ACTIVE_ANNUNCIATIONS> mPendingAnnunciationLogs{};
+    uint8_t mPendingAnnunciationLogCount{0U};
+    bool mAnnunciationIdBaseReady{false};
     utils::mutex mAnnunciationSeqMutex;
     std::array<AnnunciationSeqEntry, ActiveAnnunciations::MAX_ACTIVE_ANNUNCIATIONS> mAnnunciationSeqMirror{};
     uint8_t mAnnunciationSeqMirrorCount{0U};
@@ -373,6 +387,7 @@ private:
     bool mReconcileSystemIssueActive{false};
     bool mClockWriteFailed{false};
     bool mFaultPersistDirty{false};
+    bool mBootTbrClosureDone{false};
     bool mReferenceTimeLogged{false};
     std::optional<int64_t> mMagneticInterferenceSinceUptimeSec{std::nullopt};
     std::optional<float> mLastLoggedBasalRateUph{std::nullopt};
@@ -390,6 +405,7 @@ private:
     uint32_t mPhoneProfileChanges{0U};
     uint32_t mSnapshotSequence{0U};
     uint32_t mInFlightStartStopGeneration{0U};
+    uint16_t mFirstAnnunciationId{0U};
     float mPrimeStartReservoirUnits{0.0f};
 
     static IPumpDevice &getPumpDevice(IPumpDeviceCallback &pumpDeviceCallback);

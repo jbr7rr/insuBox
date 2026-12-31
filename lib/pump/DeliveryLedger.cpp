@@ -31,8 +31,9 @@ namespace
     constexpr uint8_t CORRUPT_INFLIGHT = 1U << 3;
     constexpr uint8_t CORRUPT_HISTORY = 1U << 4;
     constexpr uint8_t CORRUPT_FAULTS = 1U << 5;
-    constexpr uint8_t CORRUPT_ALL =
-        CORRUPT_LIMITS | CORRUPT_BASAL | CORRUPT_PLUNGER | CORRUPT_INFLIGHT | CORRUPT_HISTORY | CORRUPT_FAULTS;
+    constexpr uint8_t CORRUPT_LOG_PAGES = 1U << 6;
+    constexpr uint8_t CORRUPT_ALL = CORRUPT_LIMITS | CORRUPT_BASAL | CORRUPT_PLUNGER | CORRUPT_INFLIGHT |
+                                    CORRUPT_HISTORY | CORRUPT_FAULTS | CORRUPT_LOG_PAGES;
     constexpr uint16_t HISTORY_DAY_INCOMPLETE = 1U; ///< In the reserved field of the history blob.
     constexpr int64_t ONE_HOUR_SECONDS = 3600;
 
@@ -102,6 +103,11 @@ namespace
         uint16_t count;
         uint16_t pageIndex;
         std::array<LedgerLogEntry, DeliveryLedger::LOG_PAGE_ENTRIES> entries;
+    };
+
+    struct LogSeqFloorBlob
+    {
+        uint32_t nextSequence;
     };
 
     template <typename T>
@@ -234,6 +240,10 @@ int DeliveryLedger::loadAllState()
     }
 
     loadLogPages();
+    if (mLogPagesCorrupt)
+    {
+        mCorruptKeysMask |= CORRUPT_LOG_PAGES;
+    }
 
     const BlobStatus faultsStatus = loadFaults();
     if (faultsStatus != BlobStatus::OK && faultsStatus != BlobStatus::NOT_FOUND)
@@ -555,6 +565,7 @@ DeliveryLedger::BlobStatus DeliveryLedger::readHistory()
 void DeliveryLedger::resetLogPageState()
 {
     mLogPageMeta = {};
+    mCorruptLogPages = {};
     mActiveLogPage = {};
     mReadCachePage = {};
     mReadCachePageIdx = static_cast<uint8_t>(LOG_PAGE_COUNT);
@@ -562,13 +573,60 @@ void DeliveryLedger::resetLogPageState()
     mActiveLogPageCount = 0U;
     mPhysicalLogCount = 0U;
     mNextSequence = 1U;
+    mPersistedSeqFloor = 0U;
+    mSeqFloorCorrupt = false;
+    mLogReadFailed = false;
     mLogLoadIncomplete = false;
+    mLogPagesCorrupt = false;
     mLogUnsaved = false;
+}
+
+void DeliveryLedger::loadLogSequenceFloor()
+{
+    LogSeqFloorBlob loaded{};
+    const BlobStatus status = readVersionedFromScratch<LogSeqFloorBlob, BlobStatus>(
+        mStorage, mScratch, sizeof(mScratch), StorageKey::LOG_SEQ_FLOOR, loaded);
+    if (status == BlobStatus::NOT_FOUND)
+    {
+        return;
+    }
+    if (status == BlobStatus::READ_FAILED)
+    {
+        mLogReadFailed = true;
+        mLogLoadIncomplete = true;
+        return;
+    }
+    if (status == BlobStatus::CORRUPT || loaded.nextSequence == 0U)
+    {
+        LOG_ERR("Corrupted log sequence floor; failing closed until explicit reset");
+        mSeqFloorCorrupt = true;
+        mLogPagesCorrupt = true;
+        mLogLoadIncomplete = true;
+        return;
+    }
+    mPersistedSeqFloor = loaded.nextSequence;
+}
+
+int DeliveryLedger::persistLogSequenceFloor(uint32_t nextSequence)
+{
+    if (nextSequence == 0U)
+    {
+        return -EINVAL;
+    }
+    const LogSeqFloorBlob blob{nextSequence};
+    const int rc = writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), StorageKey::LOG_SEQ_FLOOR, blob);
+    if (rc == 0)
+    {
+        mPersistedSeqFloor = nextSequence;
+        mSeqFloorCorrupt = false;
+    }
+    return rc;
 }
 
 void DeliveryLedger::loadLogPages()
 {
     resetLogPageState();
+    loadLogSequenceFloor();
     bool foundAny = false;
     uint32_t maxLastSeq = 0U;
 
@@ -584,6 +642,7 @@ void DeliveryLedger::loadLogPages()
         if (readRc != 0 && readRc != -EILSEQ && readRc != -ENOSPC)
         {
             LOG_WRN("Transient read error on log page %zu (rc=%d); preserving page", pageIdx, readRc);
+            mLogReadFailed = true;
             mLogLoadIncomplete = true;
             continue;
         }
@@ -594,8 +653,11 @@ void DeliveryLedger::loadLogPages()
             pageBlob->payload.count > LOG_PAGE_ENTRIES || pageBlob->payload.pageIndex != pageIdx ||
             pageBlob->payload.firstSequence == 0U)
         {
-            LOG_WRN("Corrupted log page %zu (rc=%d len=%zu); removing", pageIdx, readRc, len);
-            (void)mStorage.remove(key);
+            LOG_ERR("Corrupted log page %zu (rc=%d len=%zu); failing closed until explicit reset", pageIdx, readRc,
+                    len);
+            mCorruptLogPages[pageIdx] = true;
+            mLogPagesCorrupt = true;
+            mLogLoadIncomplete = true;
             continue;
         }
 
@@ -619,6 +681,10 @@ void DeliveryLedger::loadLogPages()
     if (foundAny)
     {
         mNextSequence = maxLastSeq + 1U;
+    }
+    if (mPersistedSeqFloor > mNextSequence)
+    {
+        mNextSequence = mPersistedSeqFloor;
     }
 }
 
@@ -798,6 +864,71 @@ int DeliveryLedger::recoverHistory(time_t now)
     return rc;
 }
 
+int DeliveryLedger::recoverLogPages()
+{
+    loadLogPages();
+    if (mLogReadFailed)
+    {
+        LOG_ERR("Transient read error on log page or sequence floor; aborting recovery before deleting pages");
+        mCorruptKeysMask |= CORRUPT_LOG_PAGES;
+        return -EIO;
+    }
+    if (!mLogPagesCorrupt && !mSeqFloorCorrupt)
+    {
+        if (mLogLoadIncomplete)
+        {
+            return -EIO;
+        }
+        mCorruptKeysMask = static_cast<uint8_t>(mCorruptKeysMask & ~CORRUPT_LOG_PAGES);
+        return 0;
+    }
+
+    size_t corruptedCount = 0U;
+    for (size_t pageIdx = 0U; pageIdx < LOG_PAGE_COUNT; ++pageIdx)
+    {
+        if (mCorruptLogPages[pageIdx])
+        {
+            ++corruptedCount;
+        }
+    }
+
+    // Advance durable sequence floor BEFORE deleting any damaged page so a power cut cannot reuse sequence numbers
+    const size_t bumpPages = (corruptedCount > 0U) ? corruptedCount : (mSeqFloorCorrupt ? 1U : 0U);
+    const uint32_t baseSeq = std::max(mNextSequence, mPersistedSeqFloor);
+    const uint32_t floorSeq = baseSeq + static_cast<uint32_t>(bumpPages * LOG_PAGE_ENTRIES);
+    const int floorRc = persistLogSequenceFloor(floorSeq);
+    if (floorRc != 0)
+    {
+        mCorruptKeysMask |= CORRUPT_LOG_PAGES;
+        return floorRc;
+    }
+
+    int firstErr = 0;
+    for (size_t pageIdx = 0U; pageIdx < LOG_PAGE_COUNT; ++pageIdx)
+    {
+        if (!mCorruptLogPages[pageIdx])
+        {
+            continue;
+        }
+        const int rc = mStorage.remove(logPageKey(static_cast<uint8_t>(pageIdx)));
+        if (rc != 0 && rc != -ENOENT && firstErr == 0)
+        {
+            firstErr = rc;
+        }
+    }
+
+    loadLogPages();
+    if (firstErr != 0 || mLogPagesCorrupt || mLogLoadIncomplete)
+    {
+        mCorruptKeysMask |= CORRUPT_LOG_PAGES;
+        return (firstErr != 0) ? firstErr : -EIO;
+    }
+
+    mNextSequence = std::max(mNextSequence, floorSeq);
+    mCorruptKeysMask = static_cast<uint8_t>(mCorruptKeysMask & ~CORRUPT_LOG_PAGES);
+    return 0;
+}
+
 int DeliveryLedger::recoverFaults()
 {
     const BlobStatus status = loadFaults();
@@ -887,6 +1018,15 @@ int DeliveryLedger::resetCorruptedState(time_t now)
         }
     }
 
+    if ((mCorruptKeysMask & CORRUPT_LOG_PAGES) != 0U || mLogPagesCorrupt)
+    {
+        const int rc = recoverLogPages();
+        if (firstErr == 0)
+        {
+            firstErr = rc;
+        }
+    }
+
     if ((mCorruptKeysMask & CORRUPT_FAULTS) != 0U)
     {
         const int rc = recoverFaults();
@@ -896,8 +1036,13 @@ int DeliveryLedger::resetCorruptedState(time_t now)
         }
     }
 
-    // Preserve healthy event log; append an audit record for the fault reset
-    (void)appendLog(LedgerEventType::FAULT, 0.0f, 1U, (now > 0) ? now : 0);
+    // Preserve healthy event log; append an internal audit record for the fault reset
+    const int logRc = appendLog(LedgerEventType::FAULT, 0.0f, static_cast<uint16_t>(AnnunciationType::SYSTEM_ISSUE),
+                                (now > 0) ? now : 0, history_detail::pack(0U, AnnunciationEventState::AUDIT));
+    if (firstErr == 0)
+    {
+        firstErr = logRc;
+    }
 
     if (firstErr == 0 && mCorruptKeysMask == 0U)
     {
@@ -1431,6 +1576,10 @@ int DeliveryLedger::appendLog(LedgerEventType type, float units, uint16_t code, 
     if (mLogLoadIncomplete)
     {
         loadLogPages();
+        if (mLogPagesCorrupt)
+        {
+            mCorruptKeysMask |= CORRUPT_LOG_PAGES;
+        }
         if (mLogLoadIncomplete)
         {
             LOG_ERR("Refusing log append while unreadable log page makes newest sequence uncertain");
@@ -1438,7 +1587,9 @@ int DeliveryLedger::appendLog(LedgerEventType type, float units, uint16_t code, 
         }
     }
 
-    if (mActiveLogPageCount >= LOG_PAGE_ENTRIES)
+    const bool pageGap = (mActiveLogPageCount > 0U) &&
+                         (mNextSequence != mLogPageMeta[mActiveLogPageIdx].firstSequence + mActiveLogPageCount);
+    if (mActiveLogPageCount >= LOG_PAGE_ENTRIES || pageGap)
     {
         if (mLogUnsaved && persistActiveLogPage() != 0)
         {
@@ -1489,8 +1640,59 @@ bool DeliveryLedger::ensureLogComplete()
     if (mLogLoadIncomplete)
     {
         loadLogPages();
+        if (mLogPagesCorrupt)
+        {
+            mCorruptKeysMask |= CORRUPT_LOG_PAGES;
+        }
     }
     return !mLogLoadIncomplete && (!mLogUnsaved || persistActiveLogPage() == 0);
+}
+
+std::optional<LedgerLogEntry> DeliveryLedger::latestUnclosedTbr() const
+{
+    if (mLogLoadIncomplete || mLogPagesCorrupt)
+    {
+        return std::nullopt;
+    }
+
+    std::array<uint8_t, LOG_PAGE_COUNT> order{};
+    size_t pageCount = 0U;
+    collectOrderedLogPages(order, pageCount);
+
+    for (size_t i = pageCount; i > 0U; --i)
+    {
+        const uint8_t pageIdx = order[i - 1U];
+        const LedgerLogEntry *entries = nullptr;
+        uint16_t count = 0U;
+        if (pageIdx == mActiveLogPageIdx)
+        {
+            entries = mActiveLogPage.data();
+            count = mActiveLogPageCount;
+        }
+        else
+        {
+            if (!loadPageIntoReadCache(pageIdx))
+            {
+                return std::nullopt;
+            }
+            entries = mReadCachePage.data();
+            count = mLogPageMeta[pageIdx].count;
+        }
+
+        for (uint16_t j = count; j > 0U; --j)
+        {
+            const LedgerLogEntry &entry = entries[j - 1U];
+            if (entry.type == LedgerEventType::TBR_ENDED)
+            {
+                return std::nullopt;
+            }
+            if (entry.type == LedgerEventType::TBR_STARTED || entry.type == LedgerEventType::TBR_CHANGED)
+            {
+                return entry;
+            }
+        }
+    }
+    return std::nullopt;
 }
 
 bool DeliveryLedger::loadPageIntoReadCache(uint8_t pageIdx) const

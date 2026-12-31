@@ -1265,11 +1265,13 @@ TEST_F(PumpServiceTest, RepeatedSmallForwardClockNudgesDoNotFreeHourlyCap)
 TEST_F(PumpServiceTest, SafetyAlarmsAreLoggedToLedger)
 {
     // Arrange
+    constexpr uint16_t FIRST_ID = 0x1234U;
+    mDispatcher.dispatch(AnnunciationIdBaseUpdated{FIRST_ID});
     makePumpReady(150.0f);
     const size_t beforeCount = mService.getDeliveryLedger().getLogCount();
 
     // Act
-    // Exceed max single bolus -> ALARM logged
+    // Exceed max single bolus -> ALARM logged with actual assigned IDS instance ID
     dispatchAndFlush(BolusRequest{25.0f, mClock.now()});
 
     // Assert
@@ -1282,6 +1284,8 @@ TEST_F(PumpServiceTest, SafetyAlarmsAreLoggedToLedger)
     ASSERT_TRUE(mService.getDeliveryLedger().getLogEntry(afterCount - 1U, entry));
     EXPECT_EQ(entry.type, LedgerEventType::ALARM);
     EXPECT_EQ(entry.code, static_cast<uint16_t>(AnnunciationType::MAX_DELIVERY));
+    EXPECT_EQ(history_detail::high(entry.detail), AnnunciationEventState::PENDING);
+    EXPECT_EQ(history_detail::low(entry.detail), FIRST_ID);
 }
 
 TEST_F(PumpServiceTest, SmallForwardTimeCorrectionDoesNotOverDeliverBasal)
@@ -5300,4 +5304,226 @@ TEST_F(PumpServiceTest, StorageFaultReset_Should_MergeRecoveredFaultOnPartialFai
     DeliveryLedger rebooted(storage);
     ASSERT_EQ(rebooted.init(), 0);
     EXPECT_EQ(rebooted.getLatchedFaults(), expected);
+}
+
+TEST_F(PumpServiceTest, init_Should_LogTbrEndedErrorAbort_When_RebootedDuringActiveTbr)
+{
+    // Arrange: persisted history ends with an unclosed TBR_STARTED
+    InMemoryStorage storage;
+    {
+        DeliveryLedger writer(storage);
+        ASSERT_EQ(writer.init(), 0);
+        ASSERT_EQ(writer.appendLog(LedgerEventType::TBR_STARTED, 1.2f, 30U, 1700000000, history_detail::pack(800U)), 0);
+    }
+
+    EventDispatcher disp;
+    ::testing::NiceMock<MockPumpDevice> dev;
+    FakeClock clock{1700000600};
+    TestablePumpService svc(disp, dev, storage, clock);
+    allowAudioCalls(dev);
+
+    // Act
+    svc.init();
+
+    // Assert: TBR_ENDED with ERROR_ABORT was logged once
+    DeliveryLedger check1(storage);
+    ASSERT_EQ(check1.init(), 0);
+    EXPECT_FALSE(check1.latestUnclosedTbr().has_value());
+    LedgerLogEntry last{};
+    ASSERT_TRUE(check1.getLogEntry(check1.getLogCount() - 1U, last));
+    EXPECT_EQ(last.type, LedgerEventType::TBR_ENDED);
+    EXPECT_EQ(last.code, TbrEndCode::ERROR_ABORT);
+    EXPECT_FLOAT_EQ(last.units, 1.2f);
+    const size_t countAfterFirstBoot = check1.getLogCount();
+
+    // Act 2: second boot must not duplicate TBR_ENDED
+    EventDispatcher disp2;
+    ::testing::NiceMock<MockPumpDevice> dev2;
+    TestablePumpService svc2(disp2, dev2, storage, clock);
+    allowAudioCalls(dev2);
+    svc2.init();
+
+    DeliveryLedger check2(storage);
+    ASSERT_EQ(check2.init(), 0);
+    EXPECT_EQ(check2.getLogCount(), countAfterFirstBoot);
+}
+
+TEST_F(PumpServiceTest, storageFaultReset_Should_CloseOrphanedTbrExactlyOnceAcrossResetAndReboot)
+{
+    // Arrange: persisted history has an open TBR, and LIMITS read fails at boot
+    InMemoryStorage storage;
+    {
+        DeliveryLedger writer(storage);
+        ASSERT_EQ(writer.init(), 0);
+        ASSERT_EQ(writer.appendLog(LedgerEventType::TBR_STARTED, 1.5f, 30U, 1700000000, history_detail::pack(900U)), 0);
+    }
+    storage.setFailReadKey(StorageKey::LIMITS, -EIO);
+
+    EventDispatcher disp;
+    ::testing::NiceMock<MockPumpDevice> dev;
+    FakeClock clock{1700000600};
+    TestablePumpService svc(disp, dev, storage, clock);
+    allowAudioCalls(dev);
+    svc.init();
+    ASSERT_TRUE(svc.getSafetySupervisor().hasFault(FaultLockoutFlags::STORAGE));
+
+    // Act: restore reads and dispatch StorageFaultReset
+    storage.clearFailReadKey();
+    disp.dispatch(StorageFaultReset{});
+    svc.flushCommands();
+
+    // Assert: lockout cleared, orphaned TBR closed with exactly one ERROR_ABORT
+    EXPECT_FALSE(svc.getSafetySupervisor().hasFault(FaultLockoutFlags::STORAGE));
+    DeliveryLedger check1(storage);
+    ASSERT_EQ(check1.init(), 0);
+    EXPECT_FALSE(check1.latestUnclosedTbr().has_value());
+    size_t errorAborts = 0U;
+    for (size_t i = 0U; i < check1.getLogCount(); ++i)
+    {
+        LedgerLogEntry e{};
+        ASSERT_TRUE(check1.getLogEntry(i, e));
+        if (e.type == LedgerEventType::TBR_ENDED && e.code == TbrEndCode::ERROR_ABORT)
+        {
+            ++errorAborts;
+        }
+    }
+    EXPECT_EQ(errorAborts, 1U);
+
+    // Reboot must not log a second ERROR_ABORT
+    EventDispatcher disp2;
+    ::testing::NiceMock<MockPumpDevice> dev2;
+    TestablePumpService svc2(disp2, dev2, storage, clock);
+    allowAudioCalls(dev2);
+    svc2.init();
+
+    DeliveryLedger check2(storage);
+    ASSERT_EQ(check2.init(), 0);
+    errorAborts = 0U;
+    for (size_t i = 0U; i < check2.getLogCount(); ++i)
+    {
+        LedgerLogEntry e{};
+        ASSERT_TRUE(check2.getLogEntry(i, e));
+        if (e.type == LedgerEventType::TBR_ENDED && e.code == TbrEndCode::ERROR_ABORT)
+        {
+            ++errorAborts;
+        }
+    }
+    EXPECT_EQ(errorAborts, 1U);
+}
+
+TEST_F(PumpServiceTest, faultRaiseAndClear_Should_LogMatchingInstanceIdWithPendingThenConfirmed)
+{
+    // Arrange: set a non-zero IDS base and raise two faults so their assigned IDs are distinct and match live IDS
+    constexpr uint16_t FIRST_ID = 0x1234U;
+    mDispatcher.dispatch(AnnunciationIdBaseUpdated{FIRST_ID});
+    EXPECT_CALL(mMockDevice, onStopBolusRequest()).Times(2);
+    mService.emitHardwareFault(AnnunciationType::OCCLUSION_DETECTED);
+    mService.emitHardwareFault(AnnunciationType::MECHANICAL_ISSUE);
+    mService.flushCommands();
+
+    // Act: clear the second fault
+    mDispatcher.dispatch(ClearHardwareFault{});
+    mService.flushCommands();
+
+    // Assert: both raises have distinct IDs based on FIRST_ID, and clear matches MECHANICAL_ISSUE with CONFIRMED
+    const DeliveryLedger &ledger = mService.getDeliveryLedger();
+    std::optional<LedgerLogEntry> occlusionRaise;
+    std::optional<LedgerLogEntry> mechRaise;
+    std::optional<LedgerLogEntry> mechClear;
+    for (size_t i = 0U; i < ledger.getLogCount(); ++i)
+    {
+        LedgerLogEntry e{};
+        ASSERT_TRUE(ledger.getLogEntry(i, e));
+        if (e.type == LedgerEventType::FAULT && e.code == static_cast<uint16_t>(AnnunciationType::OCCLUSION_DETECTED))
+        {
+            occlusionRaise = e;
+        }
+        else if (e.type == LedgerEventType::FAULT &&
+                 e.code == static_cast<uint16_t>(AnnunciationType::MECHANICAL_ISSUE))
+        {
+            if (history_detail::high(e.detail) == AnnunciationEventState::PENDING)
+            {
+                mechRaise = e;
+            }
+            else if (history_detail::high(e.detail) == AnnunciationEventState::CONFIRMED)
+            {
+                mechClear = e;
+            }
+        }
+    }
+    ASSERT_TRUE(occlusionRaise.has_value());
+    ASSERT_TRUE(mechRaise.has_value());
+    ASSERT_TRUE(mechClear.has_value());
+    EXPECT_EQ(history_detail::low(occlusionRaise->detail), FIRST_ID);
+    EXPECT_EQ(history_detail::low(mechRaise->detail), static_cast<uint16_t>(FIRST_ID + 1U));
+    EXPECT_EQ(history_detail::low(mechClear->detail), history_detail::low(mechRaise->detail));
+}
+
+TEST_F(PumpServiceTest, usbAttachWhileIdle_Should_LogInternalAuditNotExportablePendingAlarm)
+{
+    // Arrange
+    const size_t beforeCount = mService.getDeliveryLedger().getLogCount();
+
+    // Act: attach USB while pump is idle
+    mDispatcher.dispatch(UsbConnectionStateChanged{true});
+    mService.flushCommands();
+
+    // Assert: internal audit entry is recorded (omitted from IDS export), never a PENDING SYSTEM_ISSUE
+    const DeliveryLedger &ledger = mService.getDeliveryLedger();
+    ASSERT_GT(ledger.getLogCount(), beforeCount);
+    LedgerLogEntry entry{};
+    ASSERT_TRUE(ledger.getLogEntry(ledger.getLogCount() - 1U, entry));
+    EXPECT_EQ(entry.type, LedgerEventType::ALARM);
+    EXPECT_EQ(entry.code, static_cast<uint16_t>(AnnunciationType::SYSTEM_ISSUE));
+    EXPECT_EQ(history_detail::high(entry.detail), AnnunciationEventState::AUDIT);
+}
+
+TEST_F(PumpServiceTest, restoredFaultBeforeIdBase_Should_LogMatchingRaiseAndClearIdsAfterBaseArrives)
+{
+    // Arrange: persist HARDWARE fault and initialize PumpService BEFORE dispatching non-zero base
+    InMemoryStorage storage;
+    {
+        DeliveryLedger writer(storage);
+        ASSERT_EQ(writer.init(), 0);
+        ASSERT_EQ(writer.saveLatchedFaults(FaultLockoutFlags::HARDWARE), 0);
+    }
+
+    EventDispatcher disp;
+    ::testing::NiceMock<MockPumpDevice> dev;
+    FakeClock clock{1700000600};
+    TestablePumpService svc(disp, dev, storage, clock);
+    allowAudioCalls(dev);
+    svc.init();
+    ASSERT_TRUE(svc.getSafetySupervisor().hasFault(FaultLockoutFlags::HARDWARE));
+
+    // Act: dispatch non-zero base (like controlService.init() after pumpService.init()), then clear fault
+    constexpr uint16_t FIRST_ID = 0x1234U;
+    disp.dispatch(AnnunciationIdBaseUpdated{FIRST_ID});
+    disp.dispatch(ClearHardwareFault{});
+    svc.flushCommands();
+
+    // Assert: both PENDING raise and CONFIRMED clear use FIRST_ID (0x1234)
+    const DeliveryLedger &ledger = svc.getDeliveryLedger();
+    std::optional<LedgerLogEntry> raiseEntry;
+    std::optional<LedgerLogEntry> clearEntry;
+    for (size_t i = 0U; i < ledger.getLogCount(); ++i)
+    {
+        LedgerLogEntry e{};
+        ASSERT_TRUE(ledger.getLogEntry(i, e));
+        if (e.type == LedgerEventType::FAULT && e.code == static_cast<uint16_t>(AnnunciationType::MECHANICAL_ISSUE))
+        {
+            if (history_detail::high(e.detail) == AnnunciationEventState::PENDING)
+            {
+                raiseEntry = e;
+            }
+            else if (history_detail::high(e.detail) == AnnunciationEventState::CONFIRMED)
+            {
+                clearEntry = e;
+            }
+        }
+    }
+    ASSERT_TRUE(raiseEntry.has_value());
+    ASSERT_TRUE(clearEntry.has_value());
+    EXPECT_EQ(history_detail::low(raiseEntry->detail), FIRST_ID);
+    EXPECT_EQ(history_detail::low(clearEntry->detail), FIRST_ID);
 }
