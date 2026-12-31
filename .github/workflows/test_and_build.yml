@@ -204,6 +204,7 @@ jobs:
           pip install -r zephyr/scripts/requirements.txt
 
       - name: Build BLE test image (native_sim)
+        id: ble_build
         working-directory: insuBox
         run: |
           ccache -z
@@ -214,6 +215,7 @@ jobs:
           ccache -s
 
       - name: Install BLE test dependencies
+        id: ble_deps
         working-directory: insuBox
         run: |
           python3 -m venv /tmp/ble_e2e_venv
@@ -226,6 +228,7 @@ jobs:
             --basetemp=ble-e2e-out --junitxml=ble-e2e.xml
 
       - name: BLE conformance tests (native_sim)
+        if: ${{ !cancelled() && steps.ble_build.outcome == 'success' && steps.ble_deps.outcome == 'success' }}
         working-directory: insuBox
         run: |
           /tmp/ble_e2e_venv/bin/pytest tests/ble_conformance -n 4 \

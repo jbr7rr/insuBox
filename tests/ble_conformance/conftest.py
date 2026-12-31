@@ -11,7 +11,12 @@ sys.path.insert(0, str(Path(__file__).parents[1]))
 
 from ble_common import fixtures as ble_fixtures  # noqa: E402
 from ble_common.fixtures import link, new_phone, pump  # noqa: E402
-from mapping import load_inventory, validate_results  # noqa: E402
+from mapping import (  # noqa: E402
+    load_inventory,
+    matching_reviewed_deviation,
+    resolve_target,
+    validate_results,
+)
 from recording import (  # noqa: E402
     detect_filtered,
     item_steps,
@@ -21,6 +26,7 @@ from recording import (  # noqa: E402
 )
 
 _ROOT = Path(__file__).parent
+_REPO_ROOT = Path(__file__).parents[2]
 _REPORTS: dict[str, dict] = {}
 _IS_WORKER = False
 
@@ -41,8 +47,19 @@ def pytest_configure(config):
     global _IS_WORKER
     ble_fixtures.pytest_configure(config)
     _IS_WORKER = hasattr(config, "workerinput")
-    config._conformance_filtered = detect_filtered(list(config.invocation_params.args))
     _REPORTS.clear()
+    applicability, cases_doc, deviations_doc = load_inventory(_ROOT)
+    target, errors = resolve_target(
+        applicability,
+        config.getoption("--target"),
+        bool(config.getoption("--pump-port")),
+        bool(config.getoption("--phone-hci")),
+    )
+    if errors:
+        raise pytest.UsageError("; ".join(errors))
+    config._conformance_inventory = (applicability, cases_doc, deviations_doc)
+    config._conformance_target = target
+    config._conformance_filtered = detect_filtered(list(config.invocation_params.args))
 
 
 def pytest_collection_modifyitems(config, items):
@@ -63,6 +80,9 @@ def _marker(item):
 
 
 def _target(config):
+    target = getattr(config, "_conformance_target", None)
+    if target:
+        return target
     explicit = config.getoption("--target")
     if explicit:
         return explicit
@@ -77,6 +97,32 @@ def pytest_runtest_teardown(item):
     reset_steps()
 
 
+def _exception_details(call):
+    excinfo = call.excinfo
+    if excinfo is None:
+        return "", "", ""
+    exception_type = getattr(excinfo.type, "__name__", str(excinfo.type))
+    message = str(excinfo.value)
+    location = ""
+    traceback = getattr(excinfo, "traceback", None)
+    if traceback:
+        last = traceback[-1]
+        path = getattr(last, "path", None)
+        if path is None:
+            path = getattr(getattr(getattr(last, "frame", None), "code", None), "path", None)
+        lineno = getattr(last, "lineno", None)
+        if isinstance(lineno, int):
+            lineno += 1
+        if path is not None:
+            path_obj = Path(path)
+            try:
+                relative = path_obj.resolve().relative_to(_REPO_ROOT.resolve()).as_posix()
+            except ValueError:
+                relative = path_obj.as_posix()
+            location = f"{relative}:{lineno}"
+    return exception_type, message, location
+
+
 @pytest.hookimpl(hookwrapper=True)
 def pytest_runtest_makereport(item, call):
     outcome = yield
@@ -85,19 +131,42 @@ def pytest_runtest_makereport(item, call):
     if marker is None:
         return
     tc, variant = marker
-    report.user_properties.append(
-        (
-            "conformance",
-            {
-                "case": tc,
-                "variant": variant,
-                "steps": item_steps(item),
-                "outcome": report.outcome,
-                "phase": report.when,
-                "longrepr": str(report.longrepr)[:4000] if report.failed else "",
-            },
-        )
-    )
+    raw_outcome = report.outcome
+    exception_type = ""
+    message = ""
+    location = ""
+    if report.failed:
+        exception_type, message, location = _exception_details(call)
+    data = {
+        "case": tc,
+        "variant": variant,
+        "steps": item_steps(item),
+        "outcome": raw_outcome,
+        "phase": report.when,
+        "exception_type": exception_type,
+        "message": message,
+        "location": location,
+    }
+    if report.when == "call" and raw_outcome == "failed":
+        _, _, deviations_doc = getattr(item.config, "_conformance_inventory", (None, None, None))
+        if deviations_doc is not None:
+            deviation = matching_reviewed_deviation(
+                deviations_doc.get("deviations", []),
+                tc,
+                variant,
+                _target(item.config),
+                raw_outcome,
+                "call",
+                exception_type,
+                message,
+                location,
+            )
+            if deviation is not None:
+                data["classification"] = "known_deviation"
+                data["issue"] = deviation["issue"]
+                report.outcome = "skipped"
+                report.wasxfail = f"known deviation ({deviation['issue']}): {message}"
+    report.user_properties.append(("conformance", data))
 
 
 def pytest_runtest_logreport(report):
@@ -122,19 +191,29 @@ def pytest_runtest_logreport(report):
     if data.get("steps"):
         entry["steps"] = list(data["steps"])
     phase = data.get("phase", report.when)
+    raw_outcome = data.get("outcome", report.outcome)
     if phase == "setup":
-        entry["setup"] = report.outcome
-        if report.failed:
+        entry["setup"] = raw_outcome
+        if raw_outcome == "failed":
             entry["stage"] = "setup"
-            entry["message"] = data.get("longrepr", "")
+            entry["message"] = data.get("message", "")
+            entry["exception_type"] = data.get("exception_type", "")
+            entry["location"] = data.get("location", "")
     elif phase == "call":
-        entry["call"] = report.outcome
-        if report.failed:
+        entry["call"] = raw_outcome
+        if data.get("classification"):
+            entry["classification"] = data["classification"]
+            entry["issue"] = data.get("issue", "")
+        if raw_outcome == "failed":
             entry["stage"] = "call"
-            entry["message"] = data.get("longrepr", "")
-    elif phase == "teardown" and report.failed:
+            entry["message"] = data.get("message", "")
+            entry["exception_type"] = data.get("exception_type", "")
+            entry["location"] = data.get("location", "")
+    elif phase == "teardown" and raw_outcome == "failed":
         entry["stage"] = "teardown"
-        entry["message"] = data.get("longrepr", "")
+        entry["message"] = data.get("message", "")
+        entry["exception_type"] = data.get("exception_type", "")
+        entry["location"] = data.get("location", "")
 
 
 def _final_outcome(entry):
@@ -169,8 +248,15 @@ def pytest_sessionfinish(session, exitstatus):
             result["stage"] = entry["stage"]
         if entry.get("message"):
             result["message"] = entry["message"]
+        if entry.get("exception_type"):
+            result["exception_type"] = entry["exception_type"]
+        if entry.get("location"):
+            result["location"] = entry["location"]
+        if entry.get("classification"):
+            result["classification"] = entry["classification"]
         results.append(result)
-    applicability, cases_doc, deviations_doc = load_inventory(_ROOT)
+    inventory = getattr(config, "_conformance_inventory", None)
+    applicability, cases_doc, deviations_doc = inventory or load_inventory(_ROOT)
     payload = {
         "schema": 1,
         "target": _target(config),

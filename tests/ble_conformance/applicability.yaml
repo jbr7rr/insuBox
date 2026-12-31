@@ -145,14 +145,14 @@ ics:
       evidence: Abort Operation is handled in lib/control/bt_ids/HistoryExport.cpp.
     IDS 3a/1:
       value: false
-      sig_reference: IDS 1.0.1 §3 Table 3.1 note C.3; IDS.TS.p1 §5 TCMT
-      evidence: lib/control/bt_ids/bt_ids.cpp declares IDD Features as Read only; IdsReadModel::features() returns a constant
-        value. IDS 1.0.1 §3 Table 3.1 note C.3 excludes Indicate when the value cannot change.
+      sig_reference: IDS 1.0.1 §3 Table 3.1; IDS.TS.p1 §5 TCMT
+      evidence: lib/control/bt_ids/bt_ids.cpp declares IDD Features with the Read property only.
     IDS 3a/2:
-      value: false
+      value: pending
       sig_reference: IDS 1.0.1 §3 Table 3.1 note C.3; IDS.TS.p1 §5 TCMT
-      evidence: lib/control/bt_ids/bt_ids.cpp declares IDD Features as Read only; IdsReadModel::features() returns a constant
-        value. IDS 1.0.1 §3 Table 3.1 note C.3 excludes Indicate when the value cannot change.
+      evidence: IdsReadModel::features() returns a constant in the current build, but the device lifetime can include DFU
+        updates. IDS 1.0.1 §3 Table 3.1 note C.3 depends on whether Features can change over the device lifetime; the update
+        policy is not yet established.
     IDS 3/1:
       value: false
       sig_reference: IDS.TS.p1 §5 TCMT
@@ -861,9 +861,141 @@ ics:
       evidence: bt_bas.cpp re-notifies the Battery Level after a bonded reconnect, but the local set lacks the BAS ICS mapping
         for reconnection conditions 4/3, 4/4 and 2/42. Reconcile before claiming that reconnection cases apply.
 ixit:
-  source: Product behavior derived from firmware and doc/ble_interface_spec.md. Standalone SIG ICS/IXIT documents were not
-    present in the local set; pending entries must be reconciled before claiming complete applicability.
-  values:
+  revisions:
+    IDS:
+      document: IDS_IXIT_p3
+      sheet: IDS
+      note: Selected over the older IDS sheet in IDP_IDS_IXIT_p1.
+    IDP:
+      document: IDP_IDS_IXIT_p1
+      sheet: IDP
+    BAS:
+      document: BAS_IXIT_p0
+      sheet: BAS
+  source: Selected local IXIT sheets provide test parameter values only; they do not supply missing ICS definitions. Pending
+    entries must be reconciled before claiming complete applicability.
+  entries:
+    TSPX_iut_basal_rate_profile_time_block_duration:
+      value: '[1, 1440] @ 1 minutes'
+      status: mapped
+      evidence: IdsCommandCodec.cpp parseProfileRecord accepts 1..1440 minutes; BasalProfileTransfer.cpp requires a 1440-minute
+        day and BasalProfile::MAX_SEGMENTS is 24.
+    TSPX_iut_basal_rate_profile_time_block_rate:
+      value: '[0, 25] @ 0.01 IU/h'
+      status: mapped
+      evidence: SafetyLimits::HARD_MAX_BASAL_RATE_UPH is 25 IU/h; runtime SafetyLimits::maxBasalRateUph may be lower (adult
+        default 5 IU/h).
+    TSPX_iut_isf_profile_time_block_duration:
+      value: null
+      status: not_applicable
+      evidence: ISF profile templates are not supported; IDS 3/13 is false.
+    TSPX_iut_isf_profile_time_block_isf:
+      value: null
+      status: not_applicable
+      evidence: ISF profile templates are not supported; IDS 3/13 is false.
+    TSPX_iut_i2cho_ratio_profile_time_block_duration:
+      value: null
+      status: not_applicable
+      evidence: I:CHO ratio profile templates are not supported; IDS 3/14 is false.
+    TSPX_iut_i2cho_ratio_profile_time_block_i2cho_ratio:
+      value: null
+      status: not_applicable
+      evidence: I:CHO ratio profile templates are not supported; IDS 3/14 is false.
+    TSPX_iut_target_glucose_range_profile_time_block_duration:
+      value: null
+      status: not_applicable
+      evidence: Target glucose range profiles are not supported; IDS 3/15 is false.
+    TSPX_iut_target_glucose_range_profile_time_block_limit_lower:
+      value: null
+      status: not_applicable
+      evidence: Target glucose range profiles are not supported; IDS 3/15 is false.
+    TSPX_iut_target_glucose_range_profile_time_block_limit_upper:
+      value: null
+      status: not_applicable
+      evidence: Target glucose range profiles are not supported; IDS 3/15 is false.
+    TSPX_iut_start_priming_amount_value:
+      value: null
+      status: not_applicable
+      evidence: Start Priming is an optional command that IdsCommandHandler does not implement; IDS 6/20 is false.
+    TSPX_iut_reservoir_insulin_operation_time_remaining_default_value:
+      value: null
+      status: not_applicable
+      evidence: Get Counter and Reset Reservoir Insulin Operation Time are not implemented; IDS 5/6 and IDS 6/23 are false.
+    TSPX_iut_max_bolus_amount_value:
+      value: null
+      status: not_applicable
+      evidence: Get/Set Max Bolus Amount commands are not implemented; IDS 6/30 and IDS 6/31 are false.
+    TSPX_iut_bolus_type_for_the_maximum_number_of_boluses_allowed:
+      value: fast (0x33)
+      status: mapped
+      evidence: IdsCommandCodec::parseBolus accepts only BolusType::FAST; IdsCommandHandler allows one active bolus.
+    TSPX_iut_not_configured_profile_template_numbers:
+      value: null
+      status: pending
+      evidence: The product has one basal profile template (number 1), which has no distinct unconfigured template number
+        after configuration. Resolve with CCPE/BI-08-C and the one-template design.
+    TSPX_iut_supported_dis_characteristics_uuid_list:
+      value: 0x2A23, 0x2A24, 0x2A25, 0x2A26, 0x2A29
+      status: mapped
+      evidence: app/prj.conf enables System ID, Model Number, Serial Number, Firmware Revision and Manufacturer Name in Zephyr
+        DIS.
+    TSPX_iut_supported_battery_service_characteristics_uuid_list:
+      value: '0x2A19'
+      status: mapped
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only the Battery Level characteristic.
+    TSPX_get_counter_counter_type:
+      value: null
+      status: not_applicable
+      evidence: Get Counter is optional and not implemented in IdsReadModel::handleStatusReader.
+    TSPX_get_counter_counter_value_selection:
+      value: null
+      status: not_applicable
+      evidence: Get Counter is optional and not implemented in IdsReadModel::handleStatusReader.
+    TSPX_idd_racp_optional_operator_op_code:
+      value: null
+      status: not_applicable
+      evidence: HistoryExport.cpp supports only mandatory All Records and Greater-or-equal operators; no optional operator
+        is claimed.
+    TSPX_idd_racp_optional_operator_operator:
+      value: null
+      status: not_applicable
+      evidence: HistoryExport.cpp supports only mandatory All Records and Greater-or-equal operators; no optional operator
+        is claimed.
+    TSPX_idd_racp_optional_operator_operand_filter_type:
+      value: null
+      status: not_applicable
+      evidence: HistoryExport.cpp accepts only the Sequence Number filter type (0x0F) for supported operators; no optional
+        filter type is claimed.
+    TSPX_idd_racp_optional_operand_op_code:
+      value: null
+      status: not_applicable
+      evidence: HistoryExport.cpp accepts only the Sequence Number filter type (0x0F) and returns Operand not supported for
+        others.
+    TSPX_idd_racp_optional_operand_operator:
+      value: null
+      status: not_applicable
+      evidence: No optional RACP operand filter is supported.
+    TSPX_idd_racp_optional_operand_operand_filter_type:
+      value: null
+      status: not_applicable
+      evidence: No optional RACP operand filter type is supported.
+    TSPX_bms_optional_op_code:
+      value: null
+      status: not_applicable
+      evidence: Bond Management Service is absent; the product supports one bonded phone.
+    TSPX_bms_optional_op_code_parameter_value:
+      value: null
+      status: not_applicable
+      evidence: Bond Management Service is absent; the product supports one bonded phone.
+    TSPX_iut_Battery_Low_Energy:
+      value: null
+      status: not_applicable
+      evidence: Battery Energy Status is absent from lib/control/bt_bas/bt_bas.cpp; BAS 2/9 is false.
+    TSPX_iut_Battery_Critical_Energy:
+      value: null
+      status: not_applicable
+      evidence: Battery Energy Status is absent from lib/control/bt_bas/bt_bas.cpp; BAS 2/9 is false.
+  parameters:
     ids_basal_profile_templates: 1
     ids_bolus_templates: 0
     ids_tbr_templates: 0
@@ -898,15 +1030,18 @@ ixit:
       pump_shell: ib dispatch commands available in test builds with CONFIG_IB_SHELL=y
       time_zone: ib dispatch SetTimeZone <IANA-or-minutes>
       battery: ib dispatch BatteryStatus <percent> <valid>
-      annunciations: ib dispatch PumpAnnunciationStatus <id> <raised>
+      annunciations: ib dispatch PumpAnnunciationStatus <annunciation:u16> <cancel:0|1> (0 raises, 1 cancels)
       reset: VirtualPump.reboot() or hardware reset
   pending:
+  - 'IDS 3a/2: IDD Features indication applicability depends on whether Features can change across DFU over the device lifetime.'
   - IDS 4/1..4/4 annunciation category mapping
   - IDS 8/1..8/26 history event-type mapping
   - BAS 4/3, BAS 4/4 and BAS 2/42 reconnection condition mapping
+  - TSPX_iut_not_configured_profile_template_numbers
   - Hardware calibration and reservoir controls for bench target procedures
 targets:
   native_sim:
+    transport: virtual
     pump: native_sim/native/64 application image
     phone: Bumble simulated controller on PrivateLink
     capabilities:
@@ -917,6 +1052,7 @@ targets:
       template_history: true
     limitations: []
   hardware:
+    transport: hardware
     pump: Unspecified bench InsuBox test build
     phone: Bumble over an HCI UART devkit
     capabilities:
@@ -930,6 +1066,7 @@ targets:
     - two_phones cases need a second --phone-hci adapter
     - battery and motor/reservoir state need documented bench procedures
   hardware_v0_2:
+    transport: hardware
     pump: InsuBox v0.2 (ESP32-S3) test build
     phone: Bumble over an HCI UART devkit
     capabilities:
@@ -942,6 +1079,7 @@ targets:
     - virtual_only cases skip when --pump-port is used
     - battery and motor/reservoir state need documented bench procedures
   hardware_v0_3:
+    transport: hardware
     pump: InsuBox v0.3 (nRF54LM20A) test build
     phone: Bumble over an HCI UART devkit
     capabilities:

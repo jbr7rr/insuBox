@@ -3,6 +3,10 @@
 from __future__ import annotations
 
 import copy
+import json
+import shutil
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -12,12 +16,14 @@ from mapping import (
     collected_from_pytest_items,
     load_inventory,
     validate_collection,
+    resolve_target,
     validate_inventory,
     validate_results,
 )
 from recording import begin_steps, detect_filtered, record_step, reset_steps
 
 ROOT = Path(__file__).parent
+REPO_ROOT = ROOT.parents[1]
 
 
 @pytest.fixture(scope="module")
@@ -66,7 +72,7 @@ def test_actual_inventory_is_valid(inventory):
     applicability, cases_doc, deviations_doc = inventory
     assert validate_inventory(applicability, cases_doc, deviations_doc) == []
     assert cases_doc["expected_counts"]["total"] == 414
-    assert cases_doc["expected_dispositions"] == {"NOT_APPLICABLE": 314, "PENDING": 100}
+    assert cases_doc["expected_dispositions"] == {"NOT_APPLICABLE": 312, "PENDING": 102}
 
 
 def test_actual_collection_matches_inventory(request, inventory):
@@ -133,6 +139,7 @@ def test_inventory_rejects_bad_deviation(inventory):
             "rationale": "reviewed",
             "review_status": "reviewed",
             "match": "[",
+            "location": "tests/ble_conformance/test_x.py:1",
         }
     )
     errors = validate_inventory(applicability, cases_doc, deviations_doc)
@@ -196,12 +203,20 @@ def test_collection_rejects_unknown_and_conflicting_cases():
     assert any("conflicts with PENDING" in error for error in errors)
 
 
-def test_baseline_results_are_pending_not_complete(inventory):
-    applicability, cases_doc, deviations_doc = inventory
+def test_baseline_results_are_pending_not_complete():
+    pending_case = minimal_case(disposition="PENDING")
+    na_case = minimal_case(
+        "IDS/SEN/RCP/BV-02-C",
+        disposition="NOT_APPLICABLE",
+        exclusion="test_reason",
+    )
+    applicability, cases_doc, deviations_doc = minimal_results_docs(pending_case)
+    cases_doc["cases"].append(na_case)
+    cases_doc["exclusions"] = {"test_reason": "test reason"}
     result = validate_results(applicability, cases_doc, deviations_doc, payload([]))
     assert result["errors"] == []
-    assert result["summary"]["pending"] == 100
-    assert result["summary"]["not_applicable"] == 314
+    assert result["summary"]["pending"] == 1
+    assert result["summary"]["not_applicable"] == 1
     assert result["summary"]["full_coverage"] is False
 
 
@@ -263,6 +278,7 @@ def test_known_deviation_matching_and_unexpected_pass():
         "rationale": "reviewed deviation",
         "review_status": "reviewed",
         "match": "wrong error code 0xff",
+        "location": r"tests/ble_conformance/test_x\.py:12$",
     }
     applicability, cases_doc, deviations_doc = minimal_results_docs(case, [deviation])
 
@@ -277,7 +293,9 @@ def test_known_deviation_matching_and_unexpected_pass():
                     "variant": "default",
                     "outcome": "failed",
                     "stage": "call",
-                    "message": "AssertionError: wrong error code 0xff",
+                    "exception_type": "AssertionError",
+                    "message": "wrong error code 0xff",
+                    "location": "tests/ble_conformance/test_x.py:12",
                     "steps": [],
                 }
             ]
@@ -315,7 +333,9 @@ def test_known_deviation_matching_and_unexpected_pass():
                     "variant": "default",
                     "outcome": "failed",
                     "stage": "call",
-                    "message": "AssertionError: something else",
+                    "exception_type": "AssertionError",
+                    "message": "something else",
+                    "location": "tests/ble_conformance/test_x.py:12",
                     "steps": [],
                 }
             ]
@@ -334,7 +354,9 @@ def test_known_deviation_matching_and_unexpected_pass():
                     "variant": "default",
                     "outcome": "error",
                     "stage": "setup",
+                    "exception_type": "AssertionError",
                     "message": "wrong error code 0xff",
+                    "location": "tests/ble_conformance/test_x.py:12",
                     "steps": [],
                 }
             ]
@@ -400,3 +422,323 @@ def test_detect_filtered_options():
     assert detect_filtered(["tests/ble_conformance", "-k", "ids"]) is True
     assert detect_filtered(["tests/ble_conformance/test_dis.py"]) is True
     assert detect_filtered(["tests/ble_conformance", "-n", "4", "--lf"]) is True
+
+
+def test_variant_and_ordered_metadata_in_actual_inventory(inventory):
+    _, cases_doc, _ = inventory
+    cases = {case["id"]: case for case in cases_doc["cases"]}
+    for case_id in ("IDS/SEN/RAN/BV-01-C", "IDS/SEN/RAR/BV-01-C"):
+        variants = cases[case_id]["variants"]
+        assert len(variants) == 18
+        assert len({variant["id"] for variant in variants}) == 18
+        assert all(variant["support"] in {"supported", "not_supported", "pending"} for variant in variants)
+    hde = cases["IDS/SEN/HDE/BV-02-C"]
+    assert len(hde["ordered"]) == 26
+    assert len({step["id"] for step in hde["ordered"]}) == 26
+    assert all(step["support"] in {"supported", "not_supported", "pending"} for step in hde["ordered"])
+
+
+def test_inventory_rejects_invalid_variant_support(inventory):
+    applicability, cases_doc, deviations_doc = copy.deepcopy(inventory)
+    case = next(c for c in cases_doc["cases"] if c["id"] == "IDS/SEN/RAN/BV-01-C")
+    case["variants"][0]["support"] = "maybe"
+    errors = validate_inventory(applicability, cases_doc, deviations_doc)
+    assert any("invalid support" in error for error in errors)
+
+
+def test_deviation_requires_assertion_exception_and_location():
+    case = minimal_case(disposition="KNOWN_DEVIATION")
+    deviation = {
+        "tc": case["id"],
+        "variant": "default",
+        "target": "native_sim",
+        "expected_verdict": "KNOWN_DEVIATION",
+        "observed": "mismatch",
+        "issue": "issue link",
+        "rationale": "reviewed",
+        "review_status": "reviewed",
+        "match": "bad value",
+        "location": r"tests/ble_conformance/test_x\.py:12$",
+    }
+    applicability, cases_doc, deviations_doc = minimal_results_docs(case, [deviation])
+    wrong_type = validate_results(
+        applicability,
+        cases_doc,
+        deviations_doc,
+        payload(
+            [
+                {
+                    "case": case["id"],
+                    "variant": "default",
+                    "outcome": "failed",
+                    "stage": "call",
+                    "exception_type": "RuntimeError",
+                    "message": "bad value",
+                    "location": "tests/ble_conformance/test_x.py:12",
+                    "steps": [],
+                }
+            ]
+        ),
+    )
+    assert any("AssertionError failure type" in error for error in wrong_type["errors"])
+    wrong_location = validate_results(
+        applicability,
+        cases_doc,
+        deviations_doc,
+        payload(
+            [
+                {
+                    "case": case["id"],
+                    "variant": "default",
+                    "outcome": "failed",
+                    "stage": "call",
+                    "exception_type": "AssertionError",
+                    "message": "bad value",
+                    "location": "tests/ble_conformance/test_other.py:12",
+                    "steps": [],
+                }
+            ]
+        ),
+    )
+    assert any("failure location does not match" in error for error in wrong_location["errors"])
+
+
+@pytest.mark.parametrize(
+    ("explicit", "pump", "phone", "target", "fragment"),
+    [
+        (None, False, False, "native_sim", None),
+        ("native_sim", False, False, "native_sim", None),
+        ("hardware_v0_3", False, False, "hardware_v0_3", "needs --pump-port"),
+        ("native_sim", True, True, "native_sim", "is virtual"),
+        ("hardware", True, True, "hardware", None),
+        ("unknown", False, False, "unknown", "unknown conformance target"),
+    ],
+)
+def test_resolve_target_rejects_transport_mismatch(inventory, explicit, pump, phone, target, fragment):
+    applicability, _, _ = inventory
+    resolved, errors = resolve_target(applicability, explicit, pump, phone)
+    assert resolved == target
+    if fragment is None:
+        assert errors == []
+    else:
+        assert any(fragment in error for error in errors)
+
+
+def test_target_transport_rejected_before_collection():
+    for extra in (
+        ["--target", "hardware_v0_3"],
+        ["--target", "native_sim", "--pump-port", "/dev/null", "--phone-hci", "serial:/dev/null"],
+    ):
+        completed = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "pytest",
+                "tests/ble_conformance",
+                "--collect-only",
+                "-q",
+                "-p",
+                "no:cacheprovider",
+                *extra,
+            ],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        output = completed.stdout + completed.stderr
+        assert completed.returncode != 0, output
+        assert "target" in output
+
+
+def _line_of(source, needle):
+    for number, line in enumerate(source.splitlines(), 1):
+        if needle in line:
+            return number
+    raise AssertionError(needle)
+
+
+def _run_temp_conformance(tmp_path, cases, deviations, test_source, extra_args=()):
+    repo = tmp_path / "repo"
+    suite = repo / "tests" / "ble_conformance"
+    suite.mkdir(parents=True)
+    (repo / "tests" / "ble_common").symlink_to(ROOT.parent / "ble_common", target_is_directory=True)
+    for name in ("conftest.py", "mapping.py", "recording.py", "pytest.ini"):
+        shutil.copy2(ROOT / name, suite / name)
+    (suite / "test_dev.py").write_text(test_source)
+    applicability = {
+        "schema": 1,
+        "revisions": {"IDS": "IDS.TS.p1"},
+        "roles": {"IDS": ["SEN"]},
+        "targets": {"native_sim": {"transport": "virtual"}},
+        "ics": {"IDS": {"IDS 2/1": {"value": True, "sig_reference": "x", "evidence": "x"}}},
+    }
+    cases_doc = {
+        "schema": 1,
+        "revisions": {"IDS": "IDS.TS.p1"},
+        "expected_counts": {},
+        "expected_dispositions": {},
+        "exclusions": {},
+        "cases": cases,
+    }
+    deviations_doc = {"schema": 1, "deviations": deviations}
+    import yaml
+
+    (suite / "applicability.yaml").write_text(yaml.safe_dump(applicability, sort_keys=False))
+    (suite / "cases.yaml").write_text(yaml.safe_dump(cases_doc, sort_keys=False))
+    (suite / "deviations.yaml").write_text(yaml.safe_dump(deviations_doc, sort_keys=False))
+    report_path = tmp_path / "report.json"
+    completed = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            "tests/ble_conformance",
+            "-q",
+            "-p",
+            "no:cacheprovider",
+            "--basetemp",
+            str(tmp_path / "pytest-tmp"),
+            "--conformance-report",
+            str(report_path),
+            *extra_args,
+        ],
+        cwd=repo,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    report = json.loads(report_path.read_text())
+    return completed, report
+
+
+def _deviation_for(case_id, match, location, variant="default"):
+    return {
+        "tc": case_id,
+        "variant": variant,
+        "target": "native_sim",
+        "expected_verdict": "KNOWN_DEVIATION",
+        "observed": "mismatch reproduced",
+        "issue": "local-test",
+        "rationale": "reviewed test deviation",
+        "review_status": "reviewed",
+        "match": match,
+        "location": location,
+    }
+
+
+def test_integration_reviewed_deviation_is_xfailed_with_unresolved_json(tmp_path):
+    source = """import pytest
+
+@pytest.mark.tc("IDS/SEN/RCP/BV-01-C")
+def test_known_deviation():
+    assert False, "wrong error code 0xff"
+"""
+    line = _line_of(source, "assert False")
+    case = minimal_case(disposition="KNOWN_DEVIATION")
+    deviation = _deviation_for(case["id"], "wrong error code 0xff", rf"tests/ble_conformance/test_dev\.py:{line}$")
+    completed, report = _run_temp_conformance(
+        tmp_path,
+        [case],
+        [deviation],
+        source,
+        extra_args=["-n", "2"],
+    )
+    assert completed.returncode == 0, completed.stdout + completed.stderr
+    assert "xfailed" in completed.stdout
+    assert report["validation_errors"] == []
+    assert report["summary"]["known_deviations"] == 1
+    assert report["summary"]["full_coverage"] is False
+    assert report["results"][0]["outcome"] == "failed"
+    assert report["results"][0]["exception_type"] == "AssertionError"
+
+
+def test_integration_unexpected_pass_of_deviation_fails(tmp_path):
+    source = """import pytest
+
+@pytest.mark.tc("IDS/SEN/RCP/BV-01-C")
+def test_unexpected_pass():
+    assert True
+"""
+    case = minimal_case(disposition="KNOWN_DEVIATION")
+    deviation = _deviation_for(
+        case["id"],
+        "wrong error code 0xff",
+        r"tests/ble_conformance/test_dev\.py:5$",
+    )
+    completed, report = _run_temp_conformance(tmp_path, [case], [deviation], source)
+    assert completed.returncode != 0, completed.stdout + completed.stderr
+    assert report["results"][0]["outcome"] == "passed"
+    assert any("unexpected pass" in error for error in report["validation_errors"])
+
+
+def test_integration_unrelated_exception_is_not_masked(tmp_path):
+    source = """import pytest
+
+@pytest.mark.tc("IDS/SEN/RCP/BV-01-C")
+def test_runtime_error():
+    raise RuntimeError("wrong error code 0xff")
+"""
+    line = _line_of(source, "raise RuntimeError")
+    case = minimal_case(disposition="KNOWN_DEVIATION")
+    deviation = _deviation_for(
+        case["id"],
+        "wrong error code 0xff",
+        rf"tests/ble_conformance/test_dev\.py:{line}$",
+    )
+    completed, report = _run_temp_conformance(tmp_path, [case], [deviation], source)
+    assert completed.returncode != 0, completed.stdout + completed.stderr
+    assert report["results"][0]["outcome"] == "failed"
+    assert report["results"][0]["exception_type"] == "RuntimeError"
+    assert report["summary"]["known_deviations"] == 0
+    assert any("AssertionError" in error for error in report["validation_errors"])
+
+
+def test_integration_other_variant_is_not_masked(tmp_path):
+    source = """import pytest
+
+@pytest.mark.tc("IDS/SEN/RCP/BV-01-C", variant="b")
+def test_other_variant():
+    assert False, "wrong error code 0xff"
+"""
+    line = _line_of(source, "assert False")
+    case = minimal_case(disposition="KNOWN_DEVIATION", variants=["a", "b"])
+    deviation = _deviation_for(
+        case["id"],
+        "wrong error code 0xff",
+        rf"tests/ble_conformance/test_dev\.py:{line}$",
+        variant="a",
+    )
+    completed, report = _run_temp_conformance(tmp_path, [case], [deviation], source)
+    assert completed.returncode != 0, completed.stdout + completed.stderr
+    assert report["results"][0]["variant"] == "b"
+    assert report["results"][0]["outcome"] == "failed"
+    assert report["summary"]["known_deviations"] == 0
+    assert report["validation_errors"]
+
+
+def test_integration_teardown_failure_is_not_masked(tmp_path):
+    source = """import pytest
+
+@pytest.fixture
+def bad_teardown():
+    yield
+    assert False, "wrong error code 0xff"
+
+@pytest.mark.tc("IDS/SEN/RCP/BV-01-C")
+def test_teardown_failure(bad_teardown):
+    assert True
+"""
+    line = _line_of(source, "assert False")
+    case = minimal_case(disposition="KNOWN_DEVIATION")
+    deviation = _deviation_for(
+        case["id"],
+        "wrong error code 0xff",
+        rf"tests/ble_conformance/test_dev\.py:{line}$",
+    )
+    completed, report = _run_temp_conformance(tmp_path, [case], [deviation], source)
+    assert completed.returncode != 0, completed.stdout + completed.stderr
+    assert report["results"][0]["outcome"] == "error"
+    assert report["results"][0]["stage"] == "teardown"
+    assert report["summary"]["known_deviations"] == 0
+    assert report["validation_errors"]

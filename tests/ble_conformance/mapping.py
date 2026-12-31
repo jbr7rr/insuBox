@@ -24,6 +24,8 @@ DISPOSITIONS = {
 TEST_REQUIRED_DISPOSITIONS = {"PASS", "FAIL", "KNOWN_DEVIATION"}
 RESULT_OUTCOMES = {"passed", "failed", "skipped", "error"}
 REVIEW_STATES = {"pending", "reviewed"}
+SUPPORT_STATES = {"supported", "not_supported", "pending"}
+HARDWARE_TARGETS = {"hardware", "hardware_v0_2", "hardware_v0_3"}
 TOKEN_PATTERN = re.compile(r"\(|\)|AND|OR|NOT|[A-Z]+ \d+[a-z]?/\d+")
 
 
@@ -91,13 +93,60 @@ def case_group(case_id: str) -> str:
     return "/".join(case_id.split("/")[:3])
 
 
+def _entry_id(entry: Any) -> str | None:
+    if isinstance(entry, str) and entry:
+        return entry
+    if isinstance(entry, dict):
+        identifier = entry.get("id")
+        if isinstance(identifier, str) and identifier:
+            return identifier
+    return None
+
+
 def case_variants(case: dict[str, Any]) -> list[str]:
     if "variants" not in case:
         return ["default"]
     variants = case["variants"]
     if not isinstance(variants, list) or not variants:
         return []
-    return [v for v in variants if isinstance(v, str) and v]
+    return [identifier for item in variants if (identifier := _entry_id(item)) is not None]
+
+
+def case_ordered_ids(case: dict[str, Any]) -> list[str]:
+    ordered = case.get("ordered", [])
+    if not isinstance(ordered, list):
+        return []
+    return [identifier for item in ordered if (identifier := _entry_id(item)) is not None]
+
+
+def resolve_target(
+    applicability: dict[str, Any],
+    explicit_target: str | None,
+    has_pump_port: bool,
+    has_phone_hci: bool,
+) -> tuple[str | None, list[str]]:
+    """Select a target and reject target/transport mismatches before execution."""
+    errors: list[str] = []
+    targets = applicability.get("targets", {})
+    if not isinstance(targets, dict):
+        return explicit_target, ["applicability.yaml: targets must be a mapping"]
+    hardware_transport = bool(has_pump_port or has_phone_hci)
+    if explicit_target is None:
+        target = "hardware" if hardware_transport else "native_sim"
+    else:
+        target = explicit_target
+    if target not in targets:
+        return target, [f"unknown conformance target {target!r}"]
+    expected = targets[target].get("transport")
+    if expected not in {"virtual", "hardware"}:
+        return target, [f"target {target!r} has no valid transport in applicability.yaml"]
+    if bool(has_pump_port) != bool(has_phone_hci):
+        errors.append("--pump-port and --phone-hci must be used together")
+    if expected == "hardware" and not (has_pump_port and has_phone_hci):
+        errors.append(f"target {target!r} needs --pump-port and --phone-hci")
+    if expected == "virtual" and hardware_transport:
+        errors.append(f"target {target!r} is virtual and cannot use --pump-port or --phone-hci")
+    return target, errors
 
 
 def _tokenize(condition: str) -> list[str]:
@@ -274,20 +323,34 @@ def validate_inventory(
             errors.append(f"{case_id}: unknown disposition {disposition!r}")
             continue
 
-        if "variants" in case:
-            variants = case["variants"]
-            if not isinstance(variants, list) or not variants:
-                errors.append(f"{case_id}: variants must be a non-empty list")
-            elif any(not isinstance(v, str) or not v for v in variants):
-                errors.append(f"{case_id}: variants contain an empty or non-string id")
-            elif len(variants) != len(set(variants)):
-                errors.append(f"{case_id}: duplicate variant ids")
-        if "ordered" in case:
-            ordered = case["ordered"]
-            if not isinstance(ordered, list) or any(not isinstance(v, str) or not v for v in ordered):
-                errors.append(f"{case_id}: ordered must be a list of non-empty strings")
-            elif len(ordered) != len(set(ordered)):
-                errors.append(f"{case_id}: ordered steps must be unique")
+        for field_name, value_label in (("variants", "variant ids"), ("ordered", "ordered steps")):
+            if field_name not in case:
+                continue
+            entries = case[field_name]
+            if not isinstance(entries, list) or not entries:
+                errors.append(f"{case_id}: {field_name} must be a non-empty list")
+                continue
+            identifiers: list[str] = []
+            for entry in entries:
+                if isinstance(entry, str):
+                    identifier = entry
+                    support = None
+                elif isinstance(entry, dict):
+                    identifier = entry.get("id")
+                    support = entry.get("support")
+                    extra = set(entry) - {"id", "support"}
+                    if extra:
+                        errors.append(f"{case_id}: {field_name} entry has unknown fields {sorted(extra)}")
+                    if support is not None and support not in SUPPORT_STATES:
+                        errors.append(f"{case_id}: {field_name} entry {identifier!r} has invalid support {support!r}")
+                else:
+                    identifier = None
+                if not isinstance(identifier, str) or not identifier:
+                    errors.append(f"{case_id}: {field_name} entries need non-empty ids")
+                    continue
+                identifiers.append(identifier)
+            if len(identifiers) != len(set(identifiers)):
+                errors.append(f"{case_id}: duplicate {value_label}")
         if "prerequisites" in case:
             prereqs = case["prerequisites"]
             if not isinstance(prereqs, list) or any(not isinstance(v, str) or not v for v in prereqs):
@@ -370,6 +433,7 @@ def validate_inventory(
         "rationale",
         "review_status",
         "match",
+        "location",
     )
     for index, deviation in enumerate(deviations):
         if not isinstance(deviation, dict):
@@ -392,10 +456,11 @@ def validate_inventory(
             errors.append(f"deviations.yaml: invalid review_status for {tc}")
         if deviation.get("expected_verdict") not in {"KNOWN_DEVIATION", "FAIL"}:
             errors.append(f"deviations.yaml: invalid expected_verdict for {tc}")
-        try:
-            re.compile(deviation["match"])
-        except re.error as exc:
-            errors.append(f"deviations.yaml: invalid match regex for {tc}: {exc}")
+        for regex_field in ("match", "location"):
+            try:
+                re.compile(deviation[regex_field])
+            except re.error as exc:
+                errors.append(f"deviations.yaml: invalid {regex_field} regex for {tc}: {exc}")
         key = (tc, variant, target)
         if key in deviation_keys:
             errors.append(f"deviations.yaml: duplicate deviation for {tc} {variant} on {target}")
@@ -478,6 +543,46 @@ def _result_deviation(
     return None
 
 
+def _failure_matches(deviation: dict[str, Any], result: dict[str, Any]) -> bool:
+    if result.get("outcome") != "failed":
+        return False
+    if result.get("stage", "call") != "call":
+        return False
+    if result.get("exception_type") != "AssertionError":
+        return False
+    message = result.get("message", "")
+    location = result.get("location", "")
+    if not isinstance(message, str) or not isinstance(location, str):
+        return False
+    return bool(
+        re.search(deviation["match"], message) and re.search(deviation["location"], location)
+    )
+
+
+def matching_reviewed_deviation(
+    deviations: list[dict[str, Any]],
+    tc: str,
+    variant: str,
+    target: str,
+    outcome: str,
+    stage: str,
+    exception_type: str | None,
+    message: str | None,
+    location: str | None,
+) -> dict[str, Any] | None:
+    deviation = _result_deviation(deviations, tc, variant, target)
+    if deviation is None or deviation.get("review_status") != "reviewed":
+        return None
+    candidate = {
+        "outcome": outcome,
+        "stage": stage,
+        "exception_type": exception_type,
+        "message": message,
+        "location": location,
+    }
+    return deviation if _failure_matches(deviation, candidate) else None
+
+
 def validate_results(
     applicability: dict[str, Any],
     cases_doc: dict[str, Any],
@@ -535,7 +640,7 @@ def validate_results(
             continue
 
         steps = result.get("steps", [])
-        ordered = case.get("ordered", [])
+        ordered = case_ordered_ids(case)
         if not isinstance(steps, list):
             errors.append(f"{tc} {variant}: steps must be a list")
             steps = []
@@ -562,8 +667,16 @@ def validate_results(
                 errors.append(
                     f"{tc} {variant}: deviation does not mask {outcome} at {stage} stage"
                 )
+            elif result.get("exception_type") != "AssertionError":
+                errors.append(
+                    f"{tc} {variant}: deviation does not match AssertionError failure type"
+                )
             elif not isinstance(message, str) or not re.search(deviation["match"], message):
                 errors.append(f"{tc} {variant}: failure does not match declared deviation")
+            elif not isinstance(result.get("location"), str) or not re.search(
+                deviation["location"], result["location"]
+            ):
+                errors.append(f"{tc} {variant}: failure location does not match declared deviation")
             else:
                 known_deviations += 1
             continue

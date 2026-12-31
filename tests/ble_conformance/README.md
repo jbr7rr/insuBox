@@ -17,16 +17,20 @@ Private SIG PDFs, extracted text and copied tables stay outside this repository.
 
 Also reviewed: Errata Correction 23224 v1.0 (conformance wording only; no pinned procedure or verdict changes).
 
+Selected IXIT inputs: `IDS_IXIT_p3` (IDS sheet), `IDP_IDS_IXIT_p1` (IDP sheet) and `BAS_IXIT_p0` (BAS sheet). The older IDS sheet in `IDP_IDS_IXIT_p1` is superseded by `IDS_IXIT_p3`. IXIT sheets supply test parameter values only; they do not resolve missing ICS definitions.
+
 ## Baseline status
 
 The inventory contains **414** cases from the five service Test Case Mapping Tables.
 
 | Disposition | Count | Meaning |
 |---|---:|---|
-| `PENDING` | 100 | Applicable work is tracked but not implemented yet. |
-| `NOT_APPLICABLE` | 314 | Excluded by an implemented-role or ICS condition, with a recorded reason. |
+| `PENDING` | 102 | Applicable work is tracked but not implemented yet. |
+| `NOT_APPLICABLE` | 312 | Excluded by an implemented-role or ICS condition, with a recorded reason. |
 
-Three pending applicability choices stay open until the missing ICS/IXIT definitions are reconciled: IDS `4/1..4/4`, IDS `8/1..8/26`, and BAS `4/3`, `4/4`, `2/42`. `applicability.yaml` records the decisions and firmware evidence.
+Pending applicability or IXIT choices stay open until reconciled: IDS `3a/2` (Features indication lifetime across DFU), IDS `4/1..4/4`, IDS `8/1..8/26`, BAS `4/3`, `4/4`, `2/42`, and the IXIT unconfigured profile template number. `applicability.yaml` records the choices and firmware evidence.
+
+Known variants and loops are in `cases.yaml`: `IDS/SEN/RAN/BV-01-C` and `IDS/SEN/RAR/BV-01-C` each require all 18 operator/filter combinations from Table 4.21, and `IDS/SEN/HDE/BV-02-C` lists all 26 ordered Table 4.22 patterns. Variant and ordered entries may be plain strings or mappings with `id` and `support` (`supported`, `not_supported`, `pending`). Support values record current firmware evidence; the IDS `8/x` event-type ICS mapping remains pending.
 
 ## Files
 
@@ -34,7 +38,7 @@ Three pending applicability choices stay open until the missing ICS/IXIT definit
 |---|---|
 | `applicability.yaml` | Roles, ICS choices, IXIT values, pending applicability decisions and target capabilities. |
 | `cases.yaml` | Full case inventory: ID, revision, reference, condition, disposition, variants, ordered steps, prerequisites and exclusion reason. |
-| `deviations.yaml` | Reviewed target-specific mismatches with narrow failure matching. |
+| `deviations.yaml` | Reviewed target-specific mismatches with assertion message and failure location matching. |
 | `mapping.py` | Inventory, collection and result validators. |
 | `recording.py` | Ordered step collection and JSON report writer. |
 | `conftest.py` | Shared BLE fixtures, result capture and session checks. |
@@ -64,6 +68,8 @@ Hardware bench:
   --conformance-report=ble-bench-results.json
 ```
 
+`--target` must match the transport. Virtual targets such as `native_sim` reject hardware options. Hardware targets (`hardware`, `hardware_v0_2`, `hardware_v0_3`) require both `--pump-port` and `--phone-hci`. Mismatches fail before test execution.
+
 Tests can remove bonds, change settings and actuate the pump. Use a dedicated pump disconnected from any person. Never use `tests/ble_test.conf` on a worn pump.
 
 ## Adding a test case
@@ -72,9 +78,11 @@ Tests can remove bonds, change settings and actuate the pump. Use a dedicated pu
 2. Add one pytest function named from the full TC ID, for example `test_IDS_SEN_RCP_BV_01_C`. Add `@pytest.mark.tc("IDS/SEN/RCP/BV-01-C")`. Put setup, procedure and verdict in the test body in the TS order. Cite the pinned revision, section or table, and one original line for the verdict.
 3. For independent variants, use pytest parameters with a marker on each parameter, for example `pytest.param(..., id="v", marks=pytest.mark.tc("TC/ID", variant="v"))`. Variant IDs must match `cases.yaml`.
 4. For a prescribed ordered loop, call `record_step("step-id")` from `recording` for each iteration and list the same IDs in `ordered`. A result must cover the full order.
-5. For an expected mismatch, add a reviewed entry to `deviations.yaml`. Match only the failing assertion with `match` (regular expression) at the `call` stage. Do not match fixture errors, setup errors or unrelated assertions.
+5. For an expected mismatch, add a reviewed entry to `deviations.yaml`. `match` must match the assertion message and `location` must match `relative/path:line` of the failing assertion frame. Only an `AssertionError` in the `call` stage of the matching test case and variant is converted to xfailed. Fixture errors, setup or teardown failures, other exceptions, other variants and unrelated assertions still fail.
 6. Run the suite. The mapping checker rejects unknown IDs, duplicate owners or variants, missing or extra required variants, conflicting dispositions, unexplained exclusions, missing ordered steps and result mismatches.
 
 ## Result report
 
-CI writes `ble-conformance-results.json`. The report records the target, whether arguments filtered the run, each executed case with variant/outcome/steps, a summary and any validation errors. A filtered local run sets `filtered: true` and never publishes `full_coverage: true`.
+CI writes `ble-conformance-results.json`. The report records the target, whether arguments filtered the run, each executed case with variant/outcome/steps and failure details, a summary and any validation errors. A reviewed deviation is reported as xfailed in pytest, while the JSON preserves `outcome: failed`, increments `known_deviations` and keeps `full_coverage: false`. A filtered local run sets `filtered: true` and never publishes `full_coverage: true`.
+
+CI runs the conformance step after E2E even when E2E fails, as long as the build and dependency installation succeeded. Both result sets upload on every outcome.

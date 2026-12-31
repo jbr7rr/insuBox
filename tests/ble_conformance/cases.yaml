@@ -67,12 +67,10 @@ expected_counts:
     IDS/SEN/RCPE: 5
     IDS/SEN/SGGIT: 12
 expected_dispositions:
-  NOT_APPLICABLE: 314
-  PENDING: 100
+  NOT_APPLICABLE: 312
+  PENDING: 102
 exclusions:
   idp_collector_role: The pump is the IDS Sensor. The Collector role belongs to the phone application.
-  ids_static_features_no_indicate: The IDD Features value cannot change over the product lifetime, so IDS 1.0.1 §3 Table 3.1
-    note C.3 excludes the Indicate property and its indication tests.
   ids_no_e2e_protection: The IDS implementation does not claim E2E-Protection; E2E fields are excluded by IDS 1.0.1 §3.1.1.
   ids_get_counter_not_supported: Get Counter is optional in IDS 1.0.1 §3.6.2.6 and the product does not implement it.
   ids_iob_not_supported: Get Insulin On Board is conditional in IDS 1.0.1 §3.6.2.8 and no insulin-on-board feature flag is
@@ -242,7 +240,7 @@ cases:
   revision: IDS.TS.p1
   reference: §4.3
   applicability: IDS 2/5 AND IDS 3a/2
-  disposition: NOT_APPLICABLE
+  disposition: PENDING
   variants:
   - default
   prerequisites:
@@ -256,19 +254,17 @@ cases:
   - GATT/SR/GAW/BV-01-C
   - GATT/SR/GAW/BV-03-C
   - GATT/SR/GAW/BV-05-C
-  exclusion: ids_static_features_no_indicate
 - id: IDS/SEN/SGGIT/ISFC/BV-12-C
   revision: IDS.TS.p1
-  reference: §4.4
+  reference: §4.3.1
   applicability: IDS 2/5 AND IDS 3a/2
-  disposition: NOT_APPLICABLE
+  disposition: PENDING
   variants:
   - default
   prerequisites:
   - GATT.TS §6.3.9
   - GATT/SR/GAD/BV-05-C
   - GATT/SR/GAD/BV-06-C
-  exclusion: ids_static_features_no_indicate
 - id: IDS/SEN/CR/BV-05-C
   revision: IDS.TS.p1
   reference: §4.5.1
@@ -319,7 +315,7 @@ cases:
   - default
 - id: IDS/SEN/RCP/BV-01-C
   revision: IDS.TS.p1
-  reference: §4.5.1
+  reference: §4.6
   applicability: IDS 2/2 AND IDS 5/1
   disposition: PENDING
   variants:
@@ -635,7 +631,7 @@ cases:
   exclusion: ids_bolus_template_not_supported
 - id: IDS/SEN/CCP/BV-25-C
   revision: IDS.TS.p1
-  reference: §4.7.2
+  reference: §4.7.3
   applicability: IDS 2/7 AND (IDS 3/2 OR IDS 3/5 OR IDS 3/10 OR IDS 3/13 OR IDS 3/14 OR IDS 3/15)
   disposition: PENDING
   variants:
@@ -715,7 +711,7 @@ cases:
   disposition: NOT_APPLICABLE
   variants:
   - default
-  exclusion: ids_static_features_no_indicate
+  exclusion: ids_isf_template_not_supported
 - id: IDS/SEN/CCP/BV-08-C
   revision: IDS.TS.p1
   reference: §4.7.2
@@ -827,7 +823,45 @@ cases:
   applicability: IDS 2/9 AND IDS 7/3
   disposition: PENDING
   variants:
-  - default
+  - id: all_records__sequence
+    support: supported
+  - id: all_records__reference_time
+    support: not_supported
+  - id: all_records__non_reference_time
+    support: not_supported
+  - id: less_or_equal__sequence
+    support: not_supported
+  - id: less_or_equal__reference_time
+    support: not_supported
+  - id: less_or_equal__non_reference_time
+    support: not_supported
+  - id: greater_or_equal__sequence
+    support: supported
+  - id: greater_or_equal__reference_time
+    support: not_supported
+  - id: greater_or_equal__non_reference_time
+    support: not_supported
+  - id: within_range__sequence
+    support: not_supported
+  - id: within_range__reference_time
+    support: not_supported
+  - id: within_range__non_reference_time
+    support: not_supported
+  - id: first_record__sequence
+    support: not_supported
+  - id: first_record__reference_time
+    support: not_supported
+  - id: first_record__non_reference_time
+    support: not_supported
+  - id: last_record__sequence
+    support: not_supported
+  - id: last_record__reference_time
+    support: not_supported
+  - id: last_record__non_reference_time
+    support: not_supported
+  support_source: lib/control/bt_ids/HistoryExport.cpp (parseFilter/start); IDS.TS.p1 §4.8 Table 4.21
+  support_note: Unsupported operator/filter combinations still run and must return the prescribed error response; support
+    values record current firmware behavior, not applicability.
 - id: IDS/SEN/RAE/BI-01-C
   revision: IDS.TS.p1
   reference: §4.8.1
@@ -898,7 +932,45 @@ cases:
   applicability: IDS 2/9 AND IDS 7/1
   disposition: PENDING
   variants:
-  - default
+  - id: all_records__sequence
+    support: supported
+  - id: all_records__reference_time
+    support: not_supported
+  - id: all_records__non_reference_time
+    support: not_supported
+  - id: less_or_equal__sequence
+    support: not_supported
+  - id: less_or_equal__reference_time
+    support: not_supported
+  - id: less_or_equal__non_reference_time
+    support: not_supported
+  - id: greater_or_equal__sequence
+    support: supported
+  - id: greater_or_equal__reference_time
+    support: not_supported
+  - id: greater_or_equal__non_reference_time
+    support: not_supported
+  - id: within_range__sequence
+    support: not_supported
+  - id: within_range__reference_time
+    support: not_supported
+  - id: within_range__non_reference_time
+    support: not_supported
+  - id: first_record__sequence
+    support: not_supported
+  - id: first_record__reference_time
+    support: not_supported
+  - id: first_record__non_reference_time
+    support: not_supported
+  - id: last_record__sequence
+    support: not_supported
+  - id: last_record__reference_time
+    support: not_supported
+  - id: last_record__non_reference_time
+    support: not_supported
+  support_source: lib/control/bt_ids/HistoryExport.cpp (parseFilter/start); IDS.TS.p1 §4.8 Table 4.21
+  support_note: Unsupported operator/filter combinations still run and must return the prescribed error response; support
+    values record current firmware behavior, not applicability.
 - id: IDS/SEN/RAN/BV-02-C
   revision: IDS.TS.p1
   reference: §4.8
@@ -948,6 +1020,63 @@ cases:
   disposition: PENDING
   variants:
   - default
+  ordered:
+  - id: pattern_01_reference_time
+    support: supported
+  - id: pattern_02_reference_time_base_offset
+    support: not_supported
+  - id: pattern_03_bolus_calculated
+    support: not_supported
+  - id: pattern_04_bolus_programmed
+    support: supported
+  - id: pattern_05_bolus_delivered
+    support: supported
+  - id: pattern_06_delivered_basal_rate_changed
+    support: supported
+  - id: pattern_07_tbr_adjustment_started
+    support: supported
+  - id: pattern_08_tbr_adjustment_ended
+    support: supported
+  - id: pattern_09_tbr_adjustment_changed
+    support: supported
+  - id: pattern_10_profile_template_activated
+    support: not_supported
+  - id: pattern_11_basal_rate_profile_time_block_changed
+    support: not_supported
+  - id: pattern_12_total_daily_insulin_delivery
+    support: supported
+  - id: pattern_13_therapy_control_state_changed
+    support: supported
+  - id: pattern_14_operational_state_changed
+    support: not_supported
+  - id: pattern_15_reservoir_remaining_amount_changed
+    support: not_supported
+  - id: pattern_16_annunciation_status_changed
+    support: supported
+  - id: pattern_17_isf_profile_template_time_block_changed
+    support: not_supported
+  - id: pattern_18_i2cho_profile_template_time_block_changed
+    support: not_supported
+  - id: pattern_19_target_glucose_range_profile_time_block_changed
+    support: not_supported
+  - id: pattern_20_priming_started
+    support: not_supported
+  - id: pattern_21_priming_done
+    support: supported
+  - id: pattern_22_data_corruption
+    support: not_supported
+  - id: pattern_23_pointer_event
+    support: not_supported
+  - id: pattern_24_bolus_template_changed
+    support: not_supported
+  - id: pattern_25_tbr_template_changed
+    support: not_supported
+  - id: pattern_26_max_bolus_amount_changed
+    support: not_supported
+  support_source: lib/control/bt_ids/IdsHistoryCodec.cpp and IdsEnums.h; doc/ble_interface_spec.md §2; IDS.TS.p1 §4.9 Table
+    4.22
+  support_note: Pattern support records current firmware event export. IDS 8/1..8/26 event-type ICS mapping remains pending
+    in applicability.yaml.
 - id: IDS/SEN/CBE/BI-05-C
   revision: IDS.TS.p1
   reference: §4.10
@@ -1105,7 +1234,7 @@ cases:
   exclusion: idp_collector_role
 - id: IDP/COL/CGGIT/ISFC/BV-16-C
   revision: IDP.TS.p2
-  reference: §4.4
+  reference: §4.4.1
   applicability: IDP 10a/3
   disposition: NOT_APPLICABLE
   variants:
@@ -1323,7 +1452,7 @@ cases:
   exclusion: idp_collector_role
 - id: IDP/COL/CGGIT/ISFC/BV-15-C
   revision: IDP.TS.p2
-  reference: §4.4
+  reference: §4.4.1
   applicability: IDP 10a/1
   disposition: NOT_APPLICABLE
   variants:
@@ -1479,7 +1608,7 @@ cases:
   exclusion: idp_collector_role
 - id: IDP/COL/RCP/BV-01-C
   revision: IDP.TS.p2
-  reference: §4.7.1
+  reference: §4.8
   applicability: IDP 11/1
   disposition: NOT_APPLICABLE
   variants:
