@@ -68,12 +68,12 @@ Implements the [Bluetooth Insulin Delivery Service 1.0.1](https://www.bluetooth.
   - **Basal profile:** one template with up to 24 blocks. A complete, valid profile is saved and used at once, and the pump shows a notice. An unfinished write is dropped on any other request, error or disconnect.
   - **Alarms:** Confirm is the same as acknowledging on the pump. Snooze silences an alarm for 2 minutes; it stays open on the pump screen.
   - **Not supported:** flight mode, extended and multiwave bolus, relative temp basal, bolus and temp basal templates.
-- **IDD Record Access Control Point** and **IDD History Data:** the phone reads the stored history (at most 1024 pump events).
+- **IDD Record Access Control Point** and **IDD History Data:** the phone reads the stored history (at most 2,304 pump events).
   - **Requests:** Report Records and Report Number of Records, for all records or for sequence numbers greater than or equal to a value; Abort. Records cannot be deleted. Other operators answer `Operator not supported`, a filter on time `Operand not supported`.
   - **Sync:** ask for the last known sequence number + 1. `No records found` means that nothing is new. The Status Changed flag `History Event Recorded` says when to look; it can also be set by an event that is not exported.
   - **Sequence numbers** always go up and never change, but have gaps: each pump event reserves four.
   - **Time:** every event follows its own Reference Time record, so its Relative Offset is 0. Times are UTC: time zone 0 and DST offset 0. After a clock change, the order of the records is right, not the times.
-  - **Events:** bolus programmed and delivered (both parts), temp basal started, changed and ended, basal rate changed, total daily insulin, therapy control state changed, and reference time when the clock is set. A bolus that was interrupted by a power cut is delivered with `Error abort`. Alarms, priming and basal doses that were missed are not exported.
+  - **Events:** bolus programmed and delivered (both parts), temp basal started, changed and ended (including `Error abort` after a restart), basal rate changed, total daily insulin, therapy control state changed, alarms and faults (`Annunciation Status Changed`), priming (`Priming Done`), and reference time when the clock is set. A bolus that was interrupted by a power cut is delivered with `Error abort`. Retract and missed basal doses are not exported.
   - **During an export** the other requests are refused with `Procedure Already in Progress`, except Abort and Set Therapy Control State with `Stop`. `Stop` works at once: the export ends with `Procedure not completed`, followed by the response to `Stop`.
   - A part that cannot be read or sent ends the export with `Procedure not completed`, never with `Success`.
 - The phone reads the status after it reconnects. Changes it missed are not indicated again.

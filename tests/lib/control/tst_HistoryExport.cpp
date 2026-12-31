@@ -133,6 +133,25 @@ TEST(IdsHistoryCodecTest, entries_Should_BeLeftOut_When_IdsHasNoEventForThem)
     EXPECT_TRUE(encode(LedgerEventType::BOLUS_DELIVERED, NAN, 1U, 0U).empty());
 }
 
+TEST(IdsHistoryCodecTest, alarmFaultAndPrime_Should_EncodeStandardIdsEvents)
+{
+    EXPECT_EQ(
+        encode(LedgerEventType::ALARM, 0.0f, static_cast<uint16_t>(AnnunciationType::OCCLUSION_DETECTED), 7U),
+        (Records{referenceTime(), header(0x033F, 1) + Bytes{0, 7, 0, 0x3C, 0x00, 0x33}, header(0x0356, 2) + Bytes{0}}));
+    EXPECT_EQ(
+        encode(LedgerEventType::FAULT, 0.0f, static_cast<uint16_t>(AnnunciationType::SYSTEM_ISSUE), 0U),
+        (Records{referenceTime(), header(0x033F, 1) + Bytes{0, 0, 0, 0x0F, 0x00, 0x33}, header(0x0356, 2) + Bytes{0}}));
+    EXPECT_EQ(encode(LedgerEventType::PRIME, 1.2f, 0U, 0U),
+              (Records{referenceTime(), header(0x039A, 1) + Bytes{0} + units(1.2f) + Bytes{0x3C}}));
+}
+
+TEST(IdsHistoryCodecTest, tbrEndedByRestart_Should_EncodeErrorAbort)
+{
+    EXPECT_EQ(encode(LedgerEventType::TBR_ENDED, 0.5f, TbrEndCode::ERROR_ABORT, history_detail::pack(1200U, 0U)),
+              (Records{referenceTime(), header(0x00AA, 1) + Bytes{0, 0x33, 0, 0, 0x55},
+                       header(0x0099, 2) + Bytes{0} + units(0.5f) + units(1.2f)}));
+}
+
 class HistoryExportTest : public ::testing::Test
 {
 protected:

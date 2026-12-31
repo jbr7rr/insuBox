@@ -118,8 +118,15 @@ namespace
 
         void addTbrEnded()
         {
-            const DeliveryEndReason reason =
-                (mEntry.code != 0U) ? DeliveryEndReason::CANCELED : DeliveryEndReason::COMPLETED;
+            DeliveryEndReason reason = DeliveryEndReason::COMPLETED;
+            if (mEntry.code == TbrEndCode::ERROR_ABORT)
+            {
+                reason = DeliveryEndReason::ERROR_ABORT;
+            }
+            else if (mEntry.code != TbrEndCode::COMPLETED)
+            {
+                reason = DeliveryEndReason::CANCELED;
+            }
             addReferenceTime();
             IdsPacket &packet = add(HistoryEventType::TBR_ENDED);
             packet.add8(0U);
@@ -127,6 +134,36 @@ namespace
             packet.add16(history_detail::high(mEntry.detail));
             packet.add8(static_cast<uint8_t>(reason));
             addBasalRateChanged(mEntry.units, rateInDetail());
+        }
+
+        void addAnnunciation()
+        {
+            addReferenceTime();
+            IdsPacket &part1 = add(HistoryEventType::ANNUNCIATION_STATUS_CHANGED_1);
+            part1.add8(0U); // No AuxInfo1/2
+            part1.add16(history_detail::low(mEntry.detail));
+            part1.add16(mEntry.code);
+            part1.add8(static_cast<uint8_t>(AnnunciationStatus::PENDING));
+            IdsPacket &part2 = add(HistoryEventType::ANNUNCIATION_STATUS_CHANGED_2);
+            part2.add8(0U); // No AuxInfo3/4/5
+        }
+
+        void addPrimingDone()
+        {
+            PrimingEndReason reason = PrimingEndReason::PROGRAMMED_AMOUNT_REACHED;
+            if (mEntry.code == 1U)
+            {
+                reason = PrimingEndReason::ABORTED_BY_USER;
+            }
+            else if (mEntry.code == 2U)
+            {
+                reason = PrimingEndReason::ERROR_ABORT;
+            }
+            addReferenceTime();
+            IdsPacket &packet = add(HistoryEventType::PRIMING_DONE);
+            packet.add8(0U); // No Annunciation Instance ID
+            packet.add16(SFloat(mEntry.units).value());
+            packet.add8(static_cast<uint8_t>(reason));
         }
 
         void addTherapyState()
@@ -224,8 +261,18 @@ ids_history_codec::Records ids_history_codec::encode(const LedgerLogEntry &entry
             encoder.addDailyTotal();
         }
         break;
+    case LedgerEventType::ALARM:
+    case LedgerEventType::FAULT:
+        if (entry.code != 0U)
+        {
+            encoder.addAnnunciation();
+        }
+        break;
+    case LedgerEventType::PRIME:
+        encoder.addPrimingDone();
+        break;
     default:
-        break; // Prime, retract, alarms and faults are not in the IDS history
+        break; // Retract and missed basal have no standard IDS history event
     }
     return encoder.records();
 }

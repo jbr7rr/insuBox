@@ -554,6 +554,19 @@ void PumpService::init()
         }
 
         syncStateFromLedgerLocked();
+        if (!initFailed)
+        {
+            const auto openTbr = mLedger.latestUnclosedTbr();
+            if (openTbr.has_value())
+            {
+                const time_t now = mClock.now();
+                const float scheduledRate = effectiveBasalRateLocked(now);
+                (void)mLedger.appendLog(
+                    LedgerEventType::TBR_ENDED, openTbr->units, TbrEndCode::ERROR_ABORT,
+                    (now > 0) ? now : static_cast<time_t>(openTbr->timestamp),
+                    history_detail::pack(static_cast<uint16_t>(history_detail::toMilli(scheduledRate)), 0U));
+            }
+        }
         persistedFaults = mLedger.getLatchedFaults();
     }
 
@@ -749,7 +762,8 @@ void PumpService::logTbrEndedLocked(bool canceled, time_t now)
     const int64_t minutes = std::min<int64_t>((endUptime - mLoggedTbr->startUptimeSec) / SEC_PER_MIN, UINT16_MAX);
     const float newRate = effectiveBasalRateLocked(now);
     (void)mLedger.appendLog(
-        LedgerEventType::TBR_ENDED, mLoggedTbr->rateUph, canceled ? 1U : 0U, (now > 0) ? now : 0,
+        LedgerEventType::TBR_ENDED, mLoggedTbr->rateUph, canceled ? TbrEndCode::CANCELED : TbrEndCode::COMPLETED,
+        (now > 0) ? now : 0,
         history_detail::pack(static_cast<uint16_t>(history_detail::toMilli(newRate)), static_cast<uint16_t>(minutes)));
     mLoggedTbr.reset();
     mLastLoggedBasalRateUph = newRate; // The entry includes the change of the basal rate

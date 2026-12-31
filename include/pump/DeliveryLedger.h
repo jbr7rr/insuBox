@@ -6,6 +6,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <ctime>
+#include <optional>
 #include <pump/HistoryTypes.h>
 #include <pump/SafetyTypes.h>
 #include <pump/TimeZoneSetting.h>
@@ -61,8 +62,8 @@ public:
     static constexpr size_t MAX_BASAL_BUCKETS = 32U; // 32 x 15 min = 480 min rolling history (basal + overflow boluses)
     static constexpr int64_t BASAL_BUCKET_SECONDS = 900;
     static constexpr size_t LOG_PAGE_ENTRIES = 32U;
-    static constexpr size_t LOG_PAGE_COUNT = 33U; // 32 full pages + 1 active page guarantees >= 1024 retained events
-    static constexpr size_t MAX_LOG_ENTRIES = 1024U;
+    static constexpr size_t LOG_PAGE_COUNT = 73U; // 72 full pages + 1 active page guarantees >= 2304 retained events
+    static constexpr size_t MAX_LOG_ENTRIES = 2304U;
 
     /**
      * @brief Construct a DeliveryLedger backed by the given `IStorage` implementation.
@@ -503,6 +504,13 @@ public:
     }
 
     /**
+     * @brief Return the newest persisted `TBR_STARTED`/`TBR_CHANGED` entry if no later `TBR_ENDED` exists.
+     *
+     * @return The unclosed TBR entry, or `std::nullopt` when no TBR was left open across restart.
+     */
+    std::optional<LedgerLogEntry> latestUnclosedTbr() const;
+
+    /**
      * @brief Use and persist a time zone.
      *
      * @param setting New setting.
@@ -550,6 +558,7 @@ private:
     int recoverPlunger();
     int recoverInFlight();
     int recoverHistory(time_t now);
+    int recoverLogPages();
     int recoverFaults();
     void clampBasalToLimitsIfNeeded();
     int storeMissedShift(int64_t totalSec);
@@ -605,6 +614,7 @@ private:
     uint8_t mLatchedFaultMask{FaultLockoutFlags::NONE};
 
     std::array<LogPageMeta, LOG_PAGE_COUNT> mLogPageMeta{};
+    std::array<bool, LOG_PAGE_COUNT> mCorruptLogPages{};
     std::array<LedgerLogEntry, LOG_PAGE_ENTRIES> mActiveLogPage{};
     mutable std::array<LedgerLogEntry, LOG_PAGE_ENTRIES> mReadCachePage{};
     mutable uint8_t mReadCachePageIdx{static_cast<uint8_t>(LOG_PAGE_COUNT)};
@@ -613,6 +623,7 @@ private:
     size_t mPhysicalLogCount{0U};
     uint32_t mNextSequence{1U};
     bool mLogLoadIncomplete{false};
+    bool mLogPagesCorrupt{false};
     bool mLogUnsaved{false}; ///< The active page in RAM is newer than the one in flash.
 
     // Member scratch buffer keeps all NVS serialization off thread stacks (ESP32-S3 safe)

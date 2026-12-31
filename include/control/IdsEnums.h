@@ -177,7 +177,19 @@ enum class HistoryEventType : uint16_t
     TBR_ENDED = 0x00AA,
     TBR_CHANGED = 0x00C3,
     TOTAL_DAILY_INSULIN = 0x00FF,
-    THERAPY_CONTROL_STATE_CHANGED = 0x0303
+    THERAPY_CONTROL_STATE_CHANGED = 0x0303,
+    ANNUNCIATION_STATUS_CHANGED_1 = 0x033F,
+    ANNUNCIATION_STATUS_CHANGED_2 = 0x0356,
+    PRIMING_DONE = 0x039A
+};
+
+/// Why a priming procedure ended (IDS 1.0.1 Table 4.134).
+enum class PrimingEndReason : uint8_t
+{
+    UNDETERMINED = 0x0F,
+    ABORTED_BY_USER = 0x33,
+    PROGRAMMED_AMOUNT_REACHED = 0x3C,
+    ERROR_ABORT = 0x55
 };
 
 enum class RecordingReason : uint8_t

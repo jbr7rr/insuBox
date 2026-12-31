@@ -41,6 +41,13 @@ namespace TherapyStateCode
     constexpr uint16_t RESUMED = 1U;
 } // namespace TherapyStateCode
 
+namespace TbrEndCode
+{
+    constexpr uint16_t COMPLETED = 0U;   ///< Duration elapsed normally
+    constexpr uint16_t CANCELED = 1U;    ///< Canceled by user or phone
+    constexpr uint16_t ERROR_ABORT = 2U; ///< Interrupted by pump restart or fault
+} // namespace TbrEndCode
+
 /**
  * @brief One entry of the pump history. It holds everything that is needed to report it, without other entries.
  *
@@ -52,8 +59,10 @@ namespace TherapyStateCode
  * | `BASAL_RATE_CHANGED` | new rate | - | old rate | - |
  * | `TBR_STARTED` | rate | minutes | old rate | - |
  * | `TBR_CHANGED` | rate | minutes | old rate | minutes since the start or last change |
- * | `TBR_ENDED` | rate that ended | 1 = canceled | new rate | minutes it ran |
+ * | `TBR_ENDED` | rate that ended | 0 = completed, 1 = canceled, 2 = error abort | new rate | minutes it ran |
  * | `DAILY_TOTAL` | bolus | local day since 1970 | all of `detail`: basal | |
+ * | `ALARM`, `FAULT` | - | `AnnunciationType` | `Annunciation Instance ID` (0 if unset) | - |
+ * | `PRIME` | delivered | 0 = reached, 1 = aborted by user, 2 = error abort | - | - |
  *
  * Rates in `detail` are in 0.001 U/h, amounts in 0.001 U.
  */

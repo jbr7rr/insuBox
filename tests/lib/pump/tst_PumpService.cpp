@@ -5301,3 +5301,45 @@ TEST_F(PumpServiceTest, StorageFaultReset_Should_MergeRecoveredFaultOnPartialFai
     ASSERT_EQ(rebooted.init(), 0);
     EXPECT_EQ(rebooted.getLatchedFaults(), expected);
 }
+
+TEST_F(PumpServiceTest, init_Should_LogTbrEndedErrorAbort_When_RebootedDuringActiveTbr)
+{
+    // Arrange: persisted history ends with an unclosed TBR_STARTED
+    InMemoryStorage storage;
+    {
+        DeliveryLedger writer(storage);
+        ASSERT_EQ(writer.init(), 0);
+        ASSERT_EQ(writer.appendLog(LedgerEventType::TBR_STARTED, 1.2f, 30U, 1700000000, history_detail::pack(800U)), 0);
+    }
+
+    EventDispatcher disp;
+    ::testing::NiceMock<MockPumpDevice> dev;
+    FakeClock clock{1700000600};
+    TestablePumpService svc(disp, dev, storage, clock);
+    allowAudioCalls(dev);
+
+    // Act
+    svc.init();
+
+    // Assert: TBR_ENDED with ERROR_ABORT was logged once
+    DeliveryLedger check1(storage);
+    ASSERT_EQ(check1.init(), 0);
+    EXPECT_FALSE(check1.latestUnclosedTbr().has_value());
+    LedgerLogEntry last{};
+    ASSERT_TRUE(check1.getLogEntry(check1.getLogCount() - 1U, last));
+    EXPECT_EQ(last.type, LedgerEventType::TBR_ENDED);
+    EXPECT_EQ(last.code, TbrEndCode::ERROR_ABORT);
+    EXPECT_FLOAT_EQ(last.units, 1.2f);
+    const size_t countAfterFirstBoot = check1.getLogCount();
+
+    // Act 2: second boot must not duplicate TBR_ENDED
+    EventDispatcher disp2;
+    ::testing::NiceMock<MockPumpDevice> dev2;
+    TestablePumpService svc2(disp2, dev2, storage, clock);
+    allowAudioCalls(dev2);
+    svc2.init();
+
+    DeliveryLedger check2(storage);
+    ASSERT_EQ(check2.init(), 0);
+    EXPECT_EQ(check2.getLogCount(), countAfterFirstBoot);
+}
