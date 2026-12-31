@@ -1,0 +1,3 @@
+# Reviewed conformance deviations. Empty until a test reproduces a discrepancy.
+schema: 1
+deviations: []

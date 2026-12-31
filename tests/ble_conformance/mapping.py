@@ -1,0 +1,617 @@
+"""Validation and result checking for the BLE conformance inventory.
+
+The functions here are pure enough to test with synthetic inventory and result data.
+See README.md for the file schemas.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+import re
+from typing import Any, Iterable
+
+import yaml
+
+DISPOSITIONS = {
+    "PENDING",
+    "NOT_APPLICABLE",
+    "BLOCKED",
+    "PASS",
+    "FAIL",
+    "KNOWN_DEVIATION",
+}
+TEST_REQUIRED_DISPOSITIONS = {"PASS", "FAIL", "KNOWN_DEVIATION"}
+RESULT_OUTCOMES = {"passed", "failed", "skipped", "error"}
+REVIEW_STATES = {"pending", "reviewed"}
+TOKEN_PATTERN = re.compile(r"\(|\)|AND|OR|NOT|[A-Z]+ \d+[a-z]?/\d+")
+
+
+@dataclass(frozen=True)
+class CollectedCase:
+    """One collected pytest item that claims a conformance test case."""
+
+    tc: str
+    variant: str = "default"
+    owner: str = ""
+    nodeid: str = ""
+
+
+def load_inventory(root: str | Path) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+    root = Path(root)
+    with (root / "applicability.yaml").open() as f:
+        applicability = yaml.safe_load(f)
+    with (root / "cases.yaml").open() as f:
+        cases = yaml.safe_load(f)
+    with (root / "deviations.yaml").open() as f:
+        deviations = yaml.safe_load(f)
+    return applicability, cases, deviations
+
+
+def collected_from_pytest_items(items: Iterable[Any]) -> tuple[list[CollectedCase], list[str]]:
+    collected: list[CollectedCase] = []
+    errors: list[str] = []
+    for item in items:
+        markers = list(item.iter_markers("tc"))
+        if not markers:
+            continue
+        if len(markers) > 1:
+            errors.append(f"{item.nodeid}: multiple tc markers")
+            continue
+        marker = markers[0]
+        if len(marker.args) not in (1, 2) or not isinstance(marker.args[0], str) or not marker.args[0]:
+            errors.append(f"{item.nodeid}: tc marker needs a test case id")
+            continue
+        variant = marker.kwargs.get("variant", marker.args[1] if len(marker.args) == 2 else "default")
+        if not isinstance(variant, str) or not variant:
+            errors.append(f"{item.nodeid}: tc marker variant must be a non-empty string")
+            continue
+        unknown_kwargs = set(marker.kwargs) - {"variant"}
+        if unknown_kwargs:
+            errors.append(f"{item.nodeid}: unknown tc marker arguments {sorted(unknown_kwargs)}")
+            continue
+        function = getattr(item, "function", None)
+        module = getattr(item, "module", None)
+        owner_name = getattr(function, "__qualname__", getattr(item, "originalname", item.name))
+        owner = f"{getattr(module, '__name__', '?')}.{owner_name.split('[')[0]}"
+        collected.append(CollectedCase(marker.args[0], variant, owner, item.nodeid))
+    return collected, errors
+
+
+def case_suite(case_id: str) -> str:
+    return case_id.split("/", 1)[0]
+
+
+def case_role(case_id: str) -> str:
+    parts = case_id.split("/")
+    return parts[1] if len(parts) > 1 else ""
+
+
+def case_group(case_id: str) -> str:
+    return "/".join(case_id.split("/")[:3])
+
+
+def case_variants(case: dict[str, Any]) -> list[str]:
+    if "variants" not in case:
+        return ["default"]
+    variants = case["variants"]
+    if not isinstance(variants, list) or not variants:
+        return []
+    return [v for v in variants if isinstance(v, str) and v]
+
+
+def _tokenize(condition: str) -> list[str]:
+    tokens = TOKEN_PATTERN.findall(condition)
+    leftover = TOKEN_PATTERN.sub("", condition)
+    if leftover.strip():
+        raise ValueError(f"invalid applicability expression near {leftover.strip()!r}")
+    return tokens
+
+
+class _ConditionParser:
+    def __init__(self, tokens: list[str], values: dict[str, Any]):
+        self.tokens = tokens
+        self.pos = 0
+        self.values = values
+
+    def peek(self) -> str | None:
+        return self.tokens[self.pos] if self.pos < len(self.tokens) else None
+
+    def eat(self) -> str:
+        if self.pos >= len(self.tokens):
+            raise ValueError("unexpected end of applicability expression")
+        token = self.tokens[self.pos]
+        self.pos += 1
+        return token
+
+    def parse(self) -> bool | None:
+        value = self.parse_or()
+        if self.pos != len(self.tokens):
+            raise ValueError(f"unexpected token {self.tokens[self.pos]!r}")
+        return value
+
+    def parse_or(self) -> bool | None:
+        value = self.parse_and()
+        while self.peek() == "OR":
+            self.eat()
+            right = self.parse_and()
+            if value is True or right is True:
+                value = True
+            elif value is None or right is None:
+                value = None
+            else:
+                value = False
+        return value
+
+    def parse_and(self) -> bool | None:
+        value = self.parse_not()
+        while self.peek() == "AND":
+            self.eat()
+            right = self.parse_not()
+            if value is False or right is False:
+                value = False
+            elif value is None or right is None:
+                value = None
+            else:
+                value = True
+        return value
+
+    def parse_not(self) -> bool | None:
+        if self.peek() == "NOT":
+            self.eat()
+            value = self.parse_not()
+            return None if value is None else not value
+        if self.peek() == "(":
+            self.eat()
+            value = self.parse_or()
+            if self.eat() != ")":
+                raise ValueError("missing closing parenthesis in applicability expression")
+            return value
+        token = self.eat()
+        return self.values.get(token)
+
+
+def tokenize_condition(condition: str) -> list[str]:
+    if not isinstance(condition, str) or not condition.strip():
+        raise ValueError("empty applicability expression")
+    return _tokenize(condition)
+
+
+def condition_tokens(condition: str) -> set[str]:
+    return {token for token in _tokenize(condition) if token not in {"(", ")", "AND", "OR", "NOT"}}
+
+
+def evaluate_condition(condition: str, values: dict[str, Any]) -> bool | None:
+    return _ConditionParser(_tokenize(condition), values).parse()
+
+
+def _ics_values(applicability: dict[str, Any], suite: str) -> dict[str, bool | None]:
+    values: dict[str, bool | None] = {}
+    entries = applicability.get("ics", {}).get(suite, {})
+    if not isinstance(entries, dict):
+        return values
+    for token, entry in entries.items():
+        if not isinstance(entry, dict):
+            continue
+        value = entry.get("value")
+        if value == "pending":
+            values[token] = None
+        elif isinstance(value, bool):
+            values[token] = value
+    return values
+
+
+def validate_inventory(
+    applicability: dict[str, Any],
+    cases_doc: dict[str, Any],
+    deviations_doc: dict[str, Any],
+) -> list[str]:
+    """Check the reviewed YAML inventories for structure and consistency."""
+    errors: list[str] = []
+    if applicability.get("schema") != 1:
+        errors.append("applicability.yaml: schema must be 1")
+    if cases_doc.get("schema") != 1:
+        errors.append("cases.yaml: schema must be 1")
+    if deviations_doc.get("schema") != 1:
+        errors.append("deviations.yaml: schema must be 1")
+
+    revisions = applicability.get("revisions", {})
+    if revisions != cases_doc.get("revisions"):
+        errors.append("cases.yaml: revisions do not match applicability.yaml")
+
+    cases = cases_doc.get("cases", [])
+    if not isinstance(cases, list):
+        errors.append("cases.yaml: cases must be a list")
+        return errors
+
+    exclusions = cases_doc.get("exclusions", {})
+    if not isinstance(exclusions, dict):
+        errors.append("cases.yaml: exclusions must be a mapping")
+        exclusions = {}
+    for key, reason in exclusions.items():
+        if not isinstance(key, str) or not key or not isinstance(reason, str) or not reason.strip():
+            errors.append(f"cases.yaml: exclusion {key!r} has no reason")
+
+    roles = applicability.get("roles", {})
+    targets = applicability.get("targets", {})
+    if not isinstance(targets, dict) or not targets:
+        errors.append("applicability.yaml: targets must be a non-empty mapping")
+
+    seen: dict[str, dict[str, Any]] = {}
+    for index, case in enumerate(cases):
+        if not isinstance(case, dict):
+            errors.append(f"cases.yaml: case #{index + 1} is not a mapping")
+            continue
+        case_id = case.get("id")
+        if not isinstance(case_id, str) or not case_id:
+            errors.append(f"cases.yaml: case #{index + 1} has no id")
+            continue
+        if case_id in seen:
+            errors.append(f"cases.yaml: duplicate case id {case_id}")
+            continue
+        seen[case_id] = case
+        suite = case_suite(case_id)
+        if suite not in revisions:
+            errors.append(f"{case_id}: unknown suite {suite!r}")
+            continue
+        if case.get("revision") != revisions[suite]:
+            errors.append(f"{case_id}: revision must be {revisions[suite]}")
+        reference = case.get("reference")
+        if not isinstance(reference, str) or not reference.strip():
+            errors.append(f"{case_id}: reference is required")
+        condition = case.get("applicability")
+        if not isinstance(condition, str) or not condition.strip():
+            errors.append(f"{case_id}: applicability condition is required")
+            continue
+        try:
+            tokens = condition_tokens(condition)
+        except ValueError as exc:
+            errors.append(f"{case_id}: {exc}")
+            continue
+
+        disposition = case.get("disposition")
+        if disposition not in DISPOSITIONS:
+            errors.append(f"{case_id}: unknown disposition {disposition!r}")
+            continue
+
+        if "variants" in case:
+            variants = case["variants"]
+            if not isinstance(variants, list) or not variants:
+                errors.append(f"{case_id}: variants must be a non-empty list")
+            elif any(not isinstance(v, str) or not v for v in variants):
+                errors.append(f"{case_id}: variants contain an empty or non-string id")
+            elif len(variants) != len(set(variants)):
+                errors.append(f"{case_id}: duplicate variant ids")
+        if "ordered" in case:
+            ordered = case["ordered"]
+            if not isinstance(ordered, list) or any(not isinstance(v, str) or not v for v in ordered):
+                errors.append(f"{case_id}: ordered must be a list of non-empty strings")
+            elif len(ordered) != len(set(ordered)):
+                errors.append(f"{case_id}: ordered steps must be unique")
+        if "prerequisites" in case:
+            prereqs = case["prerequisites"]
+            if not isinstance(prereqs, list) or any(not isinstance(v, str) or not v for v in prereqs):
+                errors.append(f"{case_id}: prerequisites must be a list of non-empty strings")
+
+        exclusion = case.get("exclusion")
+        if disposition == "NOT_APPLICABLE":
+            if not isinstance(exclusion, str) or not exclusion or exclusion not in exclusions:
+                errors.append(f"{case_id}: NOT_APPLICABLE needs a defined exclusion reason")
+        elif exclusion is not None:
+            errors.append(f"{case_id}: only NOT_APPLICABLE cases may set an exclusion")
+
+        allowed_roles = roles.get(suite, [])
+        role = case_role(case_id)
+        if role not in allowed_roles:
+            if disposition != "NOT_APPLICABLE":
+                errors.append(f"{case_id}: role {role} is not implemented but disposition is {disposition}")
+            continue
+
+        available = _ics_values(applicability, suite)
+        missing_tokens = sorted(tokens - set(available))
+        if missing_tokens:
+            errors.append(f"{case_id}: missing ICS choices for {', '.join(missing_tokens)}")
+            continue
+        try:
+            value = evaluate_condition(condition, available)
+        except ValueError as exc:
+            errors.append(f"{case_id}: {exc}")
+            continue
+        if value is False:
+            if disposition != "NOT_APPLICABLE":
+                errors.append(f"{case_id}: applicability is false but disposition is {disposition}")
+            elif not isinstance(exclusion, str) or not exclusion:
+                errors.append(f"{case_id}: unexplained exclusion")
+        elif value is True:
+            if disposition == "NOT_APPLICABLE":
+                errors.append(f"{case_id}: applicability is true but disposition is NOT_APPLICABLE")
+        else:
+            if disposition not in {"PENDING", "BLOCKED"}:
+                errors.append(f"{case_id}: applicability is pending but disposition is {disposition}")
+
+    expected_counts = cases_doc.get("expected_counts", {})
+    if not isinstance(expected_counts, dict):
+        errors.append("cases.yaml: expected_counts must be a mapping")
+    else:
+        actual_total = len(seen)
+        if expected_counts.get("total") != actual_total:
+            errors.append(
+                f"cases.yaml: expected {expected_counts.get('total')} cases, found {actual_total}"
+            )
+        actual_suites: dict[str, int] = {}
+        actual_groups: dict[str, int] = {}
+        for case_id in seen:
+            actual_suites[case_suite(case_id)] = actual_suites.get(case_suite(case_id), 0) + 1
+            actual_groups[case_group(case_id)] = actual_groups.get(case_group(case_id), 0) + 1
+        if expected_counts.get("suites") != actual_suites:
+            errors.append("cases.yaml: suite counts do not match expected_counts.suites")
+        if expected_counts.get("groups") != actual_groups:
+            errors.append("cases.yaml: group counts do not match expected_counts.groups")
+
+    actual_dispositions: dict[str, int] = {}
+    for case in seen.values():
+        disp = case.get("disposition")
+        if disp in DISPOSITIONS:
+            actual_dispositions[disp] = actual_dispositions.get(disp, 0) + 1
+    if cases_doc.get("expected_dispositions") != actual_dispositions:
+        errors.append("cases.yaml: dispositions do not match expected_dispositions")
+
+    deviations = deviations_doc.get("deviations", [])
+    if not isinstance(deviations, list):
+        errors.append("deviations.yaml: deviations must be a list")
+        deviations = []
+    deviation_keys: set[tuple[str, str, str]] = set()
+    required_dev_fields = (
+        "tc",
+        "target",
+        "expected_verdict",
+        "observed",
+        "issue",
+        "rationale",
+        "review_status",
+        "match",
+    )
+    for index, deviation in enumerate(deviations):
+        if not isinstance(deviation, dict):
+            errors.append(f"deviations.yaml: deviation #{index + 1} is not a mapping")
+            continue
+        missing = [field for field in required_dev_fields if not deviation.get(field)]
+        if missing:
+            errors.append(f"deviations.yaml: deviation #{index + 1} missing {', '.join(missing)}")
+            continue
+        tc = deviation["tc"]
+        variant = deviation.get("variant", "default")
+        target = deviation["target"]
+        if tc not in seen:
+            errors.append(f"deviations.yaml: unknown test case {tc}")
+        elif variant not in case_variants(seen[tc]):
+            errors.append(f"deviations.yaml: unknown variant {variant} for {tc}")
+        if target != "any" and target not in targets:
+            errors.append(f"deviations.yaml: unknown target {target}")
+        if deviation["review_status"] not in REVIEW_STATES:
+            errors.append(f"deviations.yaml: invalid review_status for {tc}")
+        if deviation.get("expected_verdict") not in {"KNOWN_DEVIATION", "FAIL"}:
+            errors.append(f"deviations.yaml: invalid expected_verdict for {tc}")
+        try:
+            re.compile(deviation["match"])
+        except re.error as exc:
+            errors.append(f"deviations.yaml: invalid match regex for {tc}: {exc}")
+        key = (tc, variant, target)
+        if key in deviation_keys:
+            errors.append(f"deviations.yaml: duplicate deviation for {tc} {variant} on {target}")
+        deviation_keys.add(key)
+
+    return errors
+
+
+def validate_collection(cases_doc: dict[str, Any], collected: Iterable[CollectedCase]) -> list[str]:
+    """Check collected pytest owners against the case inventory and required variants."""
+    errors: list[str] = []
+    cases = {case["id"]: case for case in cases_doc.get("cases", []) if "id" in case}
+    by_tc: dict[str, list[CollectedCase]] = {}
+    seen_items: set[tuple[str, str]] = set()
+    for item in collected:
+        if item.tc not in cases:
+            errors.append(f"unknown test case id in collection: {item.tc} ({item.nodeid or item.owner})")
+            continue
+        if not isinstance(item.variant, str) or not item.variant:
+            errors.append(f"{item.tc}: collected item has no variant id ({item.nodeid or item.owner})")
+            continue
+        if not item.owner:
+            errors.append(f"{item.tc} {item.variant}: collected item has no owner")
+        key = (item.tc, item.variant)
+        if key in seen_items:
+            errors.append(f"{item.tc} {item.variant}: duplicate owner/variant")
+        seen_items.add(key)
+        by_tc.setdefault(item.tc, []).append(item)
+
+    for case_id, items in by_tc.items():
+        owners = {item.owner for item in items if item.owner}
+        if len(owners) > 1:
+            errors.append(f"{case_id}: multiple owning functions: {', '.join(sorted(owners))}")
+
+    for case_id, case in cases.items():
+        items = by_tc.get(case_id, [])
+        disposition = case.get("disposition")
+        required = set(case_variants(case))
+        collected_variants = {item.variant for item in items}
+        if disposition == "NOT_APPLICABLE" and items:
+            errors.append(f"{case_id}: collected test conflicts with NOT_APPLICABLE disposition")
+            continue
+        if disposition == "PENDING" and items:
+            errors.append(f"{case_id}: collected test conflicts with PENDING disposition")
+            continue
+        if disposition in TEST_REQUIRED_DISPOSITIONS:
+            if not items:
+                errors.append(f"{case_id}: missing required test variants {sorted(required)}")
+            else:
+                missing = sorted(required - collected_variants)
+                extra = sorted(collected_variants - required)
+                if missing:
+                    errors.append(f"{case_id}: missing required variants {missing}")
+                if extra:
+                    errors.append(f"{case_id}: extra variants {extra}")
+        elif disposition == "BLOCKED" and items:
+            missing = sorted(required - collected_variants)
+            extra = sorted(collected_variants - required)
+            if missing:
+                errors.append(f"{case_id}: missing required variants {missing}")
+            if extra:
+                errors.append(f"{case_id}: extra variants {extra}")
+    return errors
+
+
+def _result_deviation(
+    deviations: list[dict[str, Any]],
+    tc: str,
+    variant: str,
+    target: str,
+) -> dict[str, Any] | None:
+    for deviation in deviations:
+        if deviation.get("tc") != tc:
+            continue
+        if deviation.get("variant", "default") != variant:
+            continue
+        if deviation.get("target") not in (target, "any"):
+            continue
+        return deviation
+    return None
+
+
+def validate_results(
+    applicability: dict[str, Any],
+    cases_doc: dict[str, Any],
+    deviations_doc: dict[str, Any],
+    payload: dict[str, Any],
+) -> dict[str, Any]:
+    """Validate recorded test results and return errors plus a summary."""
+    errors: list[str] = []
+    cases = {case["id"]: case for case in cases_doc.get("cases", []) if "id" in case}
+    deviations = deviations_doc.get("deviations", [])
+    targets = applicability.get("targets", {})
+    target = payload.get("target")
+    filtered = bool(payload.get("filtered", False))
+    if not isinstance(target, str) or not target:
+        errors.append("report: target is required")
+    elif target not in targets:
+        errors.append(f"report: unknown target {target!r}")
+    if not isinstance(payload.get("filtered", False), bool):
+        errors.append("report: filtered must be a boolean")
+    results = payload.get("results", [])
+    if not isinstance(results, list):
+        errors.append("report: results must be a list")
+        results = []
+
+    seen: set[tuple[str, str]] = set()
+    result_counts = {outcome: 0 for outcome in RESULT_OUTCOMES}
+    known_deviations = 0
+    unexecuted_steps = 0
+    for index, result in enumerate(results):
+        if not isinstance(result, dict):
+            errors.append(f"report: result #{index + 1} is not a mapping")
+            continue
+        tc = result.get("case")
+        variant = result.get("variant", "default")
+        outcome = result.get("outcome")
+        if tc not in cases:
+            errors.append(f"report: unknown test case {tc!r}")
+            continue
+        if variant not in case_variants(cases[tc]):
+            errors.append(f"report: unknown variant {variant!r} for {tc}")
+            continue
+        if outcome not in RESULT_OUTCOMES:
+            errors.append(f"{tc} {variant}: unknown result outcome {outcome!r}")
+            continue
+        result_counts[outcome] += 1
+        key = (tc, variant)
+        if key in seen:
+            errors.append(f"{tc} {variant}: duplicate result")
+            continue
+        seen.add(key)
+        case = cases[tc]
+        disposition = case.get("disposition")
+        if disposition in {"NOT_APPLICABLE", "PENDING"}:
+            errors.append(f"{tc} {variant}: result conflicts with {disposition} disposition")
+            continue
+
+        steps = result.get("steps", [])
+        ordered = case.get("ordered", [])
+        if not isinstance(steps, list):
+            errors.append(f"{tc} {variant}: steps must be a list")
+            steps = []
+        if ordered and steps != ordered:
+            unexecuted_steps += sum(
+                1
+                for index, step in enumerate(ordered)
+                if index >= len(steps) or steps[index] != step
+            )
+            errors.append(
+                f"{tc} {variant}: ordered coverage mismatch, expected {ordered!r}, got {steps!r}"
+            )
+
+        deviation = _result_deviation(deviations, tc, variant, target or "")
+        stage = result.get("stage", "call")
+        message = result.get("message", "")
+        if deviation is not None:
+            if deviation.get("review_status") != "reviewed":
+                errors.append(f"{tc} {variant}: declared deviation is not reviewed")
+                continue
+            if outcome == "passed":
+                errors.append(f"{tc} {variant}: unexpected pass of declared deviation")
+            elif outcome != "failed" or stage != "call":
+                errors.append(
+                    f"{tc} {variant}: deviation does not mask {outcome} at {stage} stage"
+                )
+            elif not isinstance(message, str) or not re.search(deviation["match"], message):
+                errors.append(f"{tc} {variant}: failure does not match declared deviation")
+            else:
+                known_deviations += 1
+            continue
+
+        if disposition == "PASS":
+            if outcome != "passed":
+                errors.append(f"{tc} {variant}: expected passed, got {outcome}")
+        elif disposition == "FAIL":
+            errors.append(f"{tc} {variant}: recorded FAIL result")
+        elif disposition == "BLOCKED":
+            if outcome != "skipped":
+                errors.append(f"{tc} {variant}: BLOCKED case expected skipped, got {outcome}")
+        elif disposition == "KNOWN_DEVIATION":
+            errors.append(f"{tc} {variant}: KNOWN_DEVIATION case has no matching deviation entry")
+
+    missing_results = 0
+    for case_id, case in cases.items():
+        disposition = case.get("disposition")
+        if disposition not in TEST_REQUIRED_DISPOSITIONS | {"BLOCKED"}:
+            continue
+        for variant in case_variants(case):
+            if (case_id, variant) not in seen:
+                missing_results += 1
+                if not filtered:
+                    errors.append(f"{case_id} {variant}: missing test result")
+    pending = sum(1 for c in cases.values() if c.get("disposition") == "PENDING")
+    not_applicable = sum(1 for c in cases.values() if c.get("disposition") == "NOT_APPLICABLE")
+    blocked = sum(1 for c in cases.values() if c.get("disposition") == "BLOCKED")
+    full_coverage = (
+        not filtered
+        and pending == 0
+        and blocked == 0
+        and missing_results == 0
+        and unexecuted_steps == 0
+        and known_deviations == 0
+        and not errors
+    )
+    summary = {
+        "target": target,
+        "filtered": filtered,
+        "full_coverage": full_coverage,
+        "cases_total": len(cases),
+        "pending": pending,
+        "not_applicable": not_applicable,
+        "blocked": blocked,
+        "known_deviations": known_deviations,
+        "missing_results": missing_results,
+        "unexecuted_steps": unexecuted_steps,
+        "results": result_counts,
+    }
+    return {"errors": errors, "summary": summary, "full_coverage": full_coverage}

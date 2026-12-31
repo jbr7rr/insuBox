@@ -3,3 +3,4 @@ pyserial==3.5
 pytest==8.4.2
 pytest-asyncio==1.2.0
 pytest-xdist==3.8.0
+PyYAML==6.0.3

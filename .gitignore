@@ -15,6 +15,7 @@ debug*/
 build*/
 twister-out*/
 ble-e2e-out/
+ble-conformance-out/
 .venv-e2e/
 .pytest_cache/
 flash.bin
