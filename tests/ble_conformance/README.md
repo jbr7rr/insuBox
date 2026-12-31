@@ -25,8 +25,11 @@ The inventory contains **414** cases from the five service Test Case Mapping Tab
 
 | Disposition | Count | Meaning |
 |---|---:|---|
-| `PENDING` | 102 | Applicable work is tracked but not implemented yet. |
+| `PASS` | 6 | Executable conformance test implemented for the listed variants. |
+| `PENDING` | 96 | Applicable work is tracked but not implemented yet. |
 | `NOT_APPLICABLE` | 312 | Excluded by an implemented-role or ICS condition, with a recorded reason. |
+
+Implemented so far: `DIS/SR/SGGIT/SER/BV-01-C` and `DIS/SR/SGGIT/CHA/BV-01-C`, `BV-02-C`, `BV-03-C`, `BV-05-C`, `BV-07-C` in `test_dis.py`. They use the shared GATT.TS.p26 §6.3 procedures in `../ble_common/ggit.py`. The shared procedures cover service discovery with 16-bit and 128-bit UUID forms, handle ranges, property and instance checks, descriptor discovery and reads, short/UUID/long reads, write procedures, Skip/Skip-Read/Skip-Write handling and reserved-bit checks.
 
 Pending applicability or IXIT choices stay open until reconciled: IDS `3a/2` (Features indication lifetime across DFU), IDS `4/1..4/4`, BAS `4/3`, `4/4`, `2/42`, and the IXIT unconfigured profile template number. `applicability.yaml` records the choices and firmware evidence. IDS `3/1..3/16` follow the IDD Features flag order (inferred; local ICS absent); IDS `8/1..8/26` follow the Table 4.22 pattern order (inferred; local ICS absent).
 
@@ -45,6 +48,8 @@ Known variants and loops are in `cases.yaml`: `IDS/SEN/RAN/BV-01-C` and `IDS/SEN
 | `recording.py` | Ordered step collection and JSON report writer. |
 | `conftest.py` | Shared BLE fixtures, result capture and session checks. |
 | `test_mapping.py` | Real inventory checks and checker self-tests. |
+| `test_dis.py` | DIS Device Information Service GGIT cases. |
+| `../ble_common/ggit.py` | Shared GATT.TS.p26 §6.3 server test procedures. |
 
 ## Run
 
