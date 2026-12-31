@@ -1265,11 +1265,13 @@ TEST_F(PumpServiceTest, RepeatedSmallForwardClockNudgesDoNotFreeHourlyCap)
 TEST_F(PumpServiceTest, SafetyAlarmsAreLoggedToLedger)
 {
     // Arrange
+    constexpr uint16_t FIRST_ID = 0x1234U;
+    mDispatcher.dispatch(AnnunciationIdBaseUpdated{FIRST_ID});
     makePumpReady(150.0f);
     const size_t beforeCount = mService.getDeliveryLedger().getLogCount();
 
     // Act
-    // Exceed max single bolus -> ALARM logged
+    // Exceed max single bolus -> ALARM logged with actual assigned IDS instance ID
     dispatchAndFlush(BolusRequest{25.0f, mClock.now()});
 
     // Assert
@@ -1282,6 +1284,8 @@ TEST_F(PumpServiceTest, SafetyAlarmsAreLoggedToLedger)
     ASSERT_TRUE(mService.getDeliveryLedger().getLogEntry(afterCount - 1U, entry));
     EXPECT_EQ(entry.type, LedgerEventType::ALARM);
     EXPECT_EQ(entry.code, static_cast<uint16_t>(AnnunciationType::MAX_DELIVERY));
+    EXPECT_EQ(history_detail::high(entry.detail), AnnunciationEventState::PENDING);
+    EXPECT_EQ(history_detail::low(entry.detail), FIRST_ID);
 }
 
 TEST_F(PumpServiceTest, SmallForwardTimeCorrectionDoesNotOverDeliverBasal)
@@ -5453,4 +5457,23 @@ TEST_F(PumpServiceTest, faultRaiseAndClear_Should_LogMatchingInstanceIdWithPendi
     EXPECT_EQ(history_detail::low(occlusionRaise->detail), FIRST_ID);
     EXPECT_EQ(history_detail::low(mechRaise->detail), static_cast<uint16_t>(FIRST_ID + 1U));
     EXPECT_EQ(history_detail::low(mechClear->detail), history_detail::low(mechRaise->detail));
+}
+
+TEST_F(PumpServiceTest, usbAttachWhileIdle_Should_LogInternalAuditNotExportablePendingAlarm)
+{
+    // Arrange
+    const size_t beforeCount = mService.getDeliveryLedger().getLogCount();
+
+    // Act: attach USB while pump is idle
+    mDispatcher.dispatch(UsbConnectionStateChanged{true});
+    mService.flushCommands();
+
+    // Assert: internal audit entry is recorded (omitted from IDS export), never a PENDING SYSTEM_ISSUE
+    const DeliveryLedger &ledger = mService.getDeliveryLedger();
+    ASSERT_GT(ledger.getLogCount(), beforeCount);
+    LedgerLogEntry entry{};
+    ASSERT_TRUE(ledger.getLogEntry(ledger.getLogCount() - 1U, entry));
+    EXPECT_EQ(entry.type, LedgerEventType::ALARM);
+    EXPECT_EQ(entry.code, static_cast<uint16_t>(AnnunciationType::SYSTEM_ISSUE));
+    EXPECT_EQ(history_detail::high(entry.detail), AnnunciationEventState::AUDIT);
 }

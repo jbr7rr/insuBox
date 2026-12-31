@@ -551,11 +551,6 @@ void PumpService::init()
             initFailed = true;
         }
         basalClamped = mLedger.wasBasalProfileClampedOnInit();
-        if (basalClamped)
-        {
-            (void)appendAnnunciationLogLocked(LedgerEventType::ALARM, 0.0f, AnnunciationType::MAX_DELIVERY,
-                                              mClock.now());
-        }
 
         syncStateFromLedgerLocked();
         mBootTbrClosureDone = false;
@@ -705,7 +700,6 @@ PumpService::ClockSyncSideEffects PumpService::syncPumpClockLocked(time_t now)
             logTbrEndedLocked(true, now);
         }
         mBasalScheduler.resetAnchor();
-        (void)appendAnnunciationLogLocked(LedgerEventType::ALARM, 0.0f, AnnunciationType::DATE_TIME_ISSUE, now);
     }
     return effects;
 }
@@ -816,11 +810,9 @@ bool PumpService::beginDeliveryLocked(DeliveryKind kind, float units, time_t now
 
 void PumpService::logRejectionAlarmLocked(const SafetyDecision &decision, float value, time_t now)
 {
-    if (decision.annunciation.has_value() && decision.reason != SafetyRejectReason::STORAGE_ERROR &&
-        decision.reason != SafetyRejectReason::CLOCK_JUMP)
-    {
-        (void)appendAnnunciationLogLocked(LedgerEventType::ALARM, value, *decision.annunciation, (now > 0) ? now : 0);
-    }
+    (void)decision;
+    (void)value;
+    (void)now;
 }
 
 void PumpService::dispatchClockSyncEvents(const ClockSyncSideEffects &clockSync, bool dispatchJump)
@@ -948,6 +940,17 @@ void PumpService::handleAnnunciationAudio(const PumpAnnunciationStatus &status)
                                : mAlarmAudio.onAlarmRaised(status.annunciation, nowUptime);
         const bool usbOnly = mSafetySupervisor.isUsbConnected() && !mSafetySupervisor.isFaulted();
         listChanged = mActiveAnnunciations.updateAnnunciation(status.annunciation, status.cancel, usbOnly);
+        if (listChanged && !status.cancel)
+        {
+            const bool isFault = (status.annunciation == AnnunciationType::OCCLUSION_DETECTED ||
+                                  status.annunciation == AnnunciationType::MECHANICAL_ISSUE ||
+                                  status.annunciation == AnnunciationType::RESERVOIR_EMPTY ||
+                                  status.annunciation == AnnunciationType::MAGNETIC_FAULT);
+            const time_t now = mClock.now();
+            (void)appendAnnunciationLogLocked(isFault ? LedgerEventType::FAULT : LedgerEventType::ALARM, 0.0f,
+                                              status.annunciation, (now > 0) ? now : 0,
+                                              AnnunciationEventState::PENDING);
+        }
         if (status.cancel)
         {
             clearSnoozeForLocked(status.annunciation);
@@ -1894,11 +1897,11 @@ void PumpService::handleUsbStateSync()
             {
                 mUsbSystemIssueActive = true;
             }
-            if (!wasConnected)
+            if (!wasConnected && !shouldAbortActive)
             {
                 const time_t now = mClock.now();
                 (void)appendAnnunciationLogLocked(LedgerEventType::ALARM, 0.0f, AnnunciationType::SYSTEM_ISSUE,
-                                                  (now > 0) ? now : 0);
+                                                  (now > 0) ? now : 0, AnnunciationEventState::AUDIT);
             }
         }
         else
@@ -2566,8 +2569,6 @@ void PumpService::checkIdleMagneticField()
             {
                 mMagneticInterferenceSinceUptimeSec = nowUptime;
                 mSafetySupervisor.setMagneticInterference(true);
-                (void)appendAnnunciationLogLocked(LedgerEventType::ALARM, 0.0f, AnnunciationType::MAGNETIC_INTERFERENCE,
-                                                  (now > 0) ? now : 0);
                 raiseWarning = true;
             }
             else if ((nowUptime - *mMagneticInterferenceSinceUptimeSec) >= MAGNETIC_ESCALATION_SEC)
@@ -2583,8 +2584,6 @@ void PumpService::checkIdleMagneticField()
                     mFaultPersistDirty = true;
                     storageError = true;
                 }
-                (void)appendAnnunciationLogLocked(LedgerEventType::FAULT, 0.0f, AnnunciationType::MAGNETIC_FAULT,
-                                                  (now > 0) ? now : 0);
                 clearWarning = true;
                 escalateFault = true;
             }
@@ -2708,32 +2707,6 @@ void PumpService::handlePendingHardwareFaults()
     {
         emitAnnunciation(AnnunciationType::MAGNETIC_FAULT, false);
     }
-
-    // Log after emitting so each fault records its actual assigned IDS instance ID (even in a multi-fault batch)
-    {
-        utils::lock_guard lock(mMutex);
-        const time_t now = mClock.now();
-        if ((mask & FaultLockoutFlags::OCCLUSION) != 0U)
-        {
-            (void)appendAnnunciationLogLocked(LedgerEventType::FAULT, 0.0f, AnnunciationType::OCCLUSION_DETECTED,
-                                              (now > 0) ? now : 0);
-        }
-        if ((mask & FaultLockoutFlags::HARDWARE) != 0U)
-        {
-            (void)appendAnnunciationLogLocked(LedgerEventType::FAULT, 0.0f, AnnunciationType::MECHANICAL_ISSUE,
-                                              (now > 0) ? now : 0);
-        }
-        if ((mask & FaultLockoutFlags::RESERVOIR_EMPTY) != 0U)
-        {
-            (void)appendAnnunciationLogLocked(LedgerEventType::FAULT, 0.0f, AnnunciationType::RESERVOIR_EMPTY,
-                                              (now > 0) ? now : 0);
-        }
-        if ((mask & FaultLockoutFlags::MAGNETIC) != 0U)
-        {
-            (void)appendAnnunciationLogLocked(LedgerEventType::FAULT, 0.0f, AnnunciationType::MAGNETIC_FAULT,
-                                              (now > 0) ? now : 0);
-        }
-    }
     if (storageError)
     {
         emitRejection(SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE}, 0.0f);
@@ -2786,9 +2759,6 @@ void PumpService::evaluateReservoirBoundsLocked(bool &hitEmpty, bool &lowChanged
                 mFaultPersistDirty = true;
                 storageError = true;
             }
-            const time_t now = mClock.now();
-            (void)appendAnnunciationLogLocked(LedgerEventType::FAULT, 0.0f, AnnunciationType::RESERVOIR_EMPTY,
-                                              (now > 0) ? now : 0);
             hitEmpty = true;
         }
         if (mLowReservoirActive)
@@ -2960,9 +2930,6 @@ void PumpService::pumpStatusUpdate(const PumpStatus &status)
         {
             mMagneticInterferenceSinceUptimeSec = mClock.uptimeSeconds();
             mSafetySupervisor.setMagneticInterference(true);
-            const time_t now = mClock.now();
-            (void)appendAnnunciationLogLocked(LedgerEventType::ALARM, 0.0f, AnnunciationType::MAGNETIC_INTERFERENCE,
-                                              (now > 0) ? now : 0);
             raiseMagneticWarning = true;
         }
 
