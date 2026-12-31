@@ -1,6 +1,6 @@
 <map id="DeliveryLedger" name="DeliveryLedger">
 <area shape="rect" id="Node000001" title=" " alt="" coords="284,207,404,234"/>
-<area shape="rect" id="Node000002" href="$classIStorage.html" title=" " alt="" coords="5,106,81,134"/>
+<area shape="rect" id="Node000002" href="$classIStorage.html" title="Key&#45;value non&#45;volatile storage interface with end&#45;to&#45;end data integrity checks." alt="" coords="5,106,81,134"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="62,143,84,164,108,180,152,197,198,208,286,220,281,220,197,214,150,202,105,185,80,168,61,148"/>
 <area shape="rect" id="Node000003" href="$structSafetyLimits.html" title=" " alt="" coords="105,106,208,134"/>
 <area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="174,144,191,164,211,180,247,197,286,211,281,210,245,202,209,185,188,168,172,149"/>

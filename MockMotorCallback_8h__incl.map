@@ -1,21 +1,19 @@
 <map id="tests/lib/pump/mocks/MockMotorCallback.h" name="tests/lib/pump/mocks/MockMotorCallback.h">
-<area shape="rect" id="Node000001" title=" " alt="" coords="231,5,397,50"/>
-<area shape="rect" id="Node000002" title=" " alt="" coords="169,106,294,134"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="297,48,256,97,252,93,293,52"/>
-<area shape="rect" id="Node000003" href="$Motor_8h.html" title=" " alt="" coords="319,98,475,143"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="334,48,370,87,365,87,333,53"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="150,5,316,50"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="88,106,213,134"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="212,52,174,97,170,93,215,48"/>
+<area shape="rect" id="Node000003" href="$Motor_8h.html" title=" " alt="" coords="237,98,394,143"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="253,48,289,87,283,87,252,53"/>
 <area shape="rect" id="Node000004" href="$IStepTimer_8h.html" title=" " alt="" coords="5,191,162,235"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="320,145,174,189,172,184,324,141"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="258,145,154,187,152,182,262,141"/>
 <area shape="rect" id="Node000005" title=" " alt="" coords="167,283,232,311"/>
-<area shape="poly" id="edge9_Node000003_Node000005" title=" " alt="" coords="322,144,266,168,242,181,227,192,216,210,208,229,202,269,197,266,203,228,211,207,223,189,239,176,264,164,327,142"/>
+<area shape="poly" id="edge8_Node000003_Node000005" title=" " alt="" coords="278,142,250,166,227,192,211,230,203,269,199,266,206,229,223,189,247,162,274,145"/>
 <area shape="rect" id="Node000006" href="$IStepperDriver_8h.html" title=" " alt="" coords="237,191,394,235"/>
-<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="380,142,346,182,343,177,375,144"/>
+<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="317,141,318,177,313,174,314,145"/>
 <area shape="rect" id="Node000007" title=" " alt="" coords="418,199,539,227"/>
-<area shape="poly" id="edge7_Node000003_Node000007" title=" " alt="" coords="417,140,459,188,454,187,415,146"/>
-<area shape="rect" id="Node000008" title=" " alt="" coords="564,199,753,227"/>
-<area shape="poly" id="edge8_Node000003_Node000008" title=" " alt="" coords="460,141,608,193,603,194,459,146"/>
-<area shape="rect" id="Node000009" title=" " alt="" coords="777,199,851,227"/>
-<area shape="poly" id="edge10_Node000003_Node000009" title=" " alt="" coords="476,129,612,151,690,168,766,188,775,193,770,193,764,193,688,173,611,156,476,134"/>
+<area shape="poly" id="edge7_Node000003_Node000007" title=" " alt="" coords="355,141,444,191,439,191,354,146"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="562,199,637,227"/>
+<area shape="poly" id="edge9_Node000003_Node000008" title=" " alt="" coords="394,139,552,188,560,193,555,193,551,193,394,145"/>
 <area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="115,233,171,273,166,275,113,238"/>
 <area shape="poly" id="edge6_Node000006_Node000005" title=" " alt="" coords="288,235,232,276,230,272,282,237"/>
 </map>

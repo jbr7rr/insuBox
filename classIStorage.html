@@ -92,73 +92,44 @@ $(function(){initNavTree('classIStorage.html','','classIStorage-members'); });
 </div><!--header-->
 <div class="contents">
 
+<p>Key-value non-volatile storage interface with end-to-end data integrity checks.  
+ <a href="#details">More...</a></p>
+
 <p><code>#include &lt;<a class="el" href="IStorage_8h_source.html">IStorage.h</a>&gt;</code></p>
 <div class="dynheader">
 Inheritance diagram for IStorage:</div>
 <div class="dyncontent">
 <div class="center"><img src="classIStorage__inherit__graph.png" border="0" usemap="#aIStorage_inherit__map" loading="lazy" alt="Inheritance graph"/></div>
 <map name="aIStorage_inherit__map" id="aIStorage_inherit__map">
-<area shape="rect" title=" " alt="" coords="107,5,182,33"/>
+<area shape="rect" title="Key&#45;value non&#45;volatile storage interface with end&#45;to&#45;end data integrity checks." alt="" coords="107,5,182,33"/>
 <area shape="rect" href="classInMemoryStorage.html" title=" " alt="" coords="5,81,143,109"/>
 <area shape="poly" title=" " alt="" coords="124,43,88,83,85,79,119,45"/>
-<area shape="rect" href="classNvsStorage.html" title="Zephyr Settings / NVS implementation of IStorage." alt="" coords="167,81,264,109"/>
-<area shape="poly" title=" " alt="" coords="169,42,205,81,200,80,167,47"/>
+<area shape="rect" href="classZmsStorage.html" title="Zephyr ZMS implementation of IStorage with per&#45;entry CRC&#45;32 integrity checks." alt="" coords="166,81,267,109"/>
+<area shape="poly" title=" " alt="" coords="169,42,207,81,201,80,167,47"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-pub-types" class="groupheader"><a id="pub-types" name="pub-types"></a>
-Public Types</h2></td></tr>
-<tr class="memitem:a977e9a3be2323daf098bd93a07311a8c" id="r_a977e9a3be2323daf098bd93a07311a8c"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a977e9a3be2323daf098bd93a07311a8c">LoadAllCallback</a> = void (*)(const char *key, int readRc, const void *data, size_t len, void *ctx)</td></tr>
-<tr class="memdesc:a977e9a3be2323daf098bd93a07311a8c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Callback invoked for each stored key visited by <span class="tt"><a class="el" href="#a08b19d59fb09ecf4069ee5d53e262419" title="Scan all keys in this storage subtree in a single pass.">loadAll()</a></span>.  <br /></td></tr>
-</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a495b0c7836ca3d910c0d613ea9052381" id="r_a495b0c7836ca3d910c0d613ea9052381"><td class="memItemLeft" align="right" valign="top">virtual&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a495b0c7836ca3d910c0d613ea9052381">~IStorage</a> ()=default</td></tr>
 <tr class="memdesc:a495b0c7836ca3d910c0d613ea9052381"><td class="mdescLeft">&#160;</td><td class="mdescRight">Virtual destructor.  <br /></td></tr>
 <tr class="memitem:a0c9636db2de249db15471e127b5af857" id="r_a0c9636db2de249db15471e127b5af857"><td class="memItemLeft" align="right" valign="top">virtual int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0c9636db2de249db15471e127b5af857">init</a> ()=0</td></tr>
 <tr class="memdesc:a0c9636db2de249db15471e127b5af857"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initialize the underlying storage backend.  <br /></td></tr>
-<tr class="memitem:ac1246ac97c6ca3bdac9d91fea4543e22" id="r_ac1246ac97c6ca3bdac9d91fea4543e22"><td class="memItemLeft" align="right" valign="top">virtual int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac1246ac97c6ca3bdac9d91fea4543e22">write</a> (const char *key, const void *data, size_t len)=0</td></tr>
-<tr class="memdesc:ac1246ac97c6ca3bdac9d91fea4543e22"><td class="mdescLeft">&#160;</td><td class="mdescRight">Persist a binary blob under a short key name (subtree-relative).  <br /></td></tr>
-<tr class="memitem:aa9424a6cbc7c1a7561e83d67098f6c6f" id="r_aa9424a6cbc7c1a7561e83d67098f6c6f"><td class="memItemLeft" align="right" valign="top">virtual int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa9424a6cbc7c1a7561e83d67098f6c6f">read</a> (const char *key, void *data, size_t maxLen, size_t &amp;actualLen)=0</td></tr>
-<tr class="memdesc:aa9424a6cbc7c1a7561e83d67098f6c6f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read a previously persisted binary blob.  <br /></td></tr>
-<tr class="memitem:a6ea095c109d6f65e6efa6ad168a5dee6" id="r_a6ea095c109d6f65e6efa6ad168a5dee6"><td class="memItemLeft" align="right" valign="top">virtual int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6ea095c109d6f65e6efa6ad168a5dee6">remove</a> (const char *key)=0</td></tr>
-<tr class="memdesc:a6ea095c109d6f65e6efa6ad168a5dee6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Delete a persisted key.  <br /></td></tr>
-<tr class="memitem:a08b19d59fb09ecf4069ee5d53e262419" id="r_a08b19d59fb09ecf4069ee5d53e262419"><td class="memItemLeft" align="right" valign="top">virtual int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a08b19d59fb09ecf4069ee5d53e262419">loadAll</a> (<a class="el" href="#a977e9a3be2323daf098bd93a07311a8c">LoadAllCallback</a> cb, void *ctx, void *scratch, size_t scratchSize)=0</td></tr>
-<tr class="memdesc:a08b19d59fb09ecf4069ee5d53e262419"><td class="mdescLeft">&#160;</td><td class="mdescRight">Scan all keys in this storage subtree in a single pass.  <br /></td></tr>
+<tr class="memitem:aa7bf212fb7c96ddfb9a61f4bbcf28e76" id="r_aa7bf212fb7c96ddfb9a61f4bbcf28e76"><td class="memItemLeft" align="right" valign="top">virtual int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa7bf212fb7c96ddfb9a61f4bbcf28e76">write</a> (uint32_t key, const void *data, size_t len)=0</td></tr>
+<tr class="memdesc:aa7bf212fb7c96ddfb9a61f4bbcf28e76"><td class="mdescLeft">&#160;</td><td class="mdescRight">Persist a binary payload under a fixed numeric key with integrity protection.  <br /></td></tr>
+<tr class="memitem:aff68aa17e80818a153f2fe93f5b3a9fc" id="r_aff68aa17e80818a153f2fe93f5b3a9fc"><td class="memItemLeft" align="right" valign="top">virtual int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aff68aa17e80818a153f2fe93f5b3a9fc">read</a> (uint32_t key, void *data, size_t maxLen, size_t &amp;actualLen)=0</td></tr>
+<tr class="memdesc:aff68aa17e80818a153f2fe93f5b3a9fc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read and verify a previously persisted binary payload.  <br /></td></tr>
+<tr class="memitem:a84e3f48fb10f99e56b3ba3b7109bf3cf" id="r_a84e3f48fb10f99e56b3ba3b7109bf3cf"><td class="memItemLeft" align="right" valign="top">virtual int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a84e3f48fb10f99e56b3ba3b7109bf3cf">remove</a> (uint32_t key)=0</td></tr>
+<tr class="memdesc:a84e3f48fb10f99e56b3ba3b7109bf3cf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Delete a persisted key.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
 <tr class="memitem:ae2da68fe7646bca2a35b986c80ffa4e1" id="r_ae2da68fe7646bca2a35b986c80ffa4e1"><td class="memItemLeft" align="right" valign="top">static constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae2da68fe7646bca2a35b986c80ffa4e1">MAX_BLOB_BYTES</a> = 4000U</td></tr>
-<tr class="memdesc:ae2da68fe7646bca2a35b986c80ffa4e1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Maximum single blob size guaranteed to fit in a 4096-byte NVS sector with overhead.  <br /></td></tr>
+<tr class="memdesc:ae2da68fe7646bca2a35b986c80ffa4e1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Maximum single payload size in bytes (fits inside one 4096-byte ZMS sector with CRC and ATE overhead).  <br /></td></tr>
 </table>
-<a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Member Typedef Documentation</h2>
-<a id="a977e9a3be2323daf098bd93a07311a8c" name="a977e9a3be2323daf098bd93a07311a8c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a977e9a3be2323daf098bd93a07311a8c">&#9670;&#160;</a></span>LoadAllCallback</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">using <a class="el" href="#a977e9a3be2323daf098bd93a07311a8c">IStorage::LoadAllCallback</a> = void (*)(const char *key, int readRc, const void *data, size_t len, void *ctx)</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Callback invoked for each stored key visited by <span class="tt"><a class="el" href="#a08b19d59fb09ecf4069ee5d53e262419" title="Scan all keys in this storage subtree in a single pass.">loadAll()</a></span>. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">key</td><td>Subtree-relative key name. </td></tr>
-    <tr><td class="paramname">readRc</td><td>0 on successful read, <span class="tt">-ENOSPC</span> if the stored blob exceeds <code class="param">scratchSize</code>, or another negative <span class="tt">errno</span> on backend read failure. </td></tr>
-    <tr><td class="paramname">data</td><td>Pointer to the blob payload when <code class="param">readRc</code> is 0, otherwise <span class="tt">nullptr</span>. </td></tr>
-    <tr><td class="paramname">len</td><td>Blob length in bytes when <code class="param">readRc</code> is 0 (or stored length on <span class="tt">-ENOSPC</span>), otherwise 0. </td></tr>
-    <tr><td class="paramname">ctx</td><td>Caller-provided opaque context pointer. </td></tr>
-  </table>
-  </dd>
-</dl>
-
-</div>
-</div>
-<a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>Key-value non-volatile storage interface with end-to-end data integrity checks. </p>
+</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a495b0c7836ca3d910c0d613ea9052381" name="a495b0c7836ca3d910c0d613ea9052381"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a495b0c7836ca3d910c0d613ea9052381">&#9670;&#160;</a></span>~IStorage()</h2>
 
@@ -213,65 +184,12 @@ Static Public Attributes</h2></td></tr>
 <p>Initialize the underlying storage backend. </p>
 <dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> on failure. </dd></dl>
 
-<p>Implemented in <a class="el" href="classInMemoryStorage.html#a9c3cbe5504e0fe4785ff04d6ba13a0d6">InMemoryStorage</a>, and <a class="el" href="classNvsStorage.html#a7a644e1dace0d24e7b9afada158bf9b6">NvsStorage</a>.</p>
+<p>Implemented in <a class="el" href="classInMemoryStorage.html#a9c3cbe5504e0fe4785ff04d6ba13a0d6">InMemoryStorage</a>, and <a class="el" href="classZmsStorage.html#aedddabefd6a50d4a859c1eefe22c6bdd">ZmsStorage</a>.</p>
 
 </div>
 </div>
-<a id="a08b19d59fb09ecf4069ee5d53e262419" name="a08b19d59fb09ecf4069ee5d53e262419"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a08b19d59fb09ecf4069ee5d53e262419">&#9670;&#160;</a></span>loadAll()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">virtual int IStorage::loadAll </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="#a977e9a3be2323daf098bd93a07311a8c">LoadAllCallback</a></td>          <td class="paramname"><span class="paramname"><em>cb</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">void *</td>          <td class="paramname"><span class="paramname"><em>ctx</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">void *</td>          <td class="paramname"><span class="paramname"><em>scratch</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>scratchSize</em></span>&#160;)</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel pure-virtual">pure virtual</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Scan all keys in this storage subtree in a single pass. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">cb</td><td>Callback invoked once per stored key. </td></tr>
-    <tr><td class="paramname">ctx</td><td>Opaque context forwarded to <code class="param">cb</code>. </td></tr>
-    <tr><td class="paramname">scratch</td><td>Caller-provided buffer used to read each blob without heap allocation. </td></tr>
-    <tr><td class="paramname">scratchSize</td><td>Capacity of <code class="param">scratch</code> in bytes. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> if the subtree scan itself failed. </dd></dl>
-
-<p>Implemented in <a class="el" href="classInMemoryStorage.html#a899e23643ba17bc639f303261b52c663">InMemoryStorage</a>, and <a class="el" href="classNvsStorage.html#a2b69da3f6ecfb16cabda9d61878aee95">NvsStorage</a>.</p>
-
-</div>
-</div>
-<a id="aa9424a6cbc7c1a7561e83d67098f6c6f" name="aa9424a6cbc7c1a7561e83d67098f6c6f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa9424a6cbc7c1a7561e83d67098f6c6f">&#9670;&#160;</a></span>read()</h2>
+<a id="aff68aa17e80818a153f2fe93f5b3a9fc" name="aff68aa17e80818a153f2fe93f5b3a9fc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aff68aa17e80818a153f2fe93f5b3a9fc">&#9670;&#160;</a></span>read()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -282,7 +200,7 @@ Static Public Attributes</h2></td></tr>
         <tr>
           <td class="memname">virtual int IStorage::read </td>
           <td>(</td>
-          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>key</em></span>, </td>
+          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>key</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -307,24 +225,24 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Read a previously persisted binary blob. </p>
+<p>Read and verify a previously persisted binary payload. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">key</td><td>Subtree-relative key name. </td></tr>
+    <tr><td class="paramname">key</td><td>Numeric storage key (<span class="tt">&lt;= <a class="el" href="namespaceStorageKey.html#a93a75aec8299afed3b11dca9edf6635d">StorageKey::MAX_APP_KEY</a></span>). </td></tr>
     <tr><td class="paramname">data</td><td>Destination buffer. </td></tr>
     <tr><td class="paramname">maxLen</td><td>Capacity of destination buffer in bytes. </td></tr>
-    <tr><td class="paramname">actualLen</td><td>Output parameter receiving bytes read on success. </td></tr>
+    <tr><td class="paramname">actualLen</td><td>Output parameter receiving payload bytes read on success. </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>0 on success, <span class="tt">-ENOENT</span> if key does not exist, or another negative <span class="tt">errno</span> on failure. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, <span class="tt">-ENOENT</span> if key does not exist, <span class="tt">-EILSEQ</span> if stored data is damaged (checksum mismatch or truncated), <span class="tt">-ENOSPC</span> if stored payload exceeds <code class="param">maxLen</code>, or another negative <span class="tt">errno</span> on backend read failure. </dd></dl>
 
-<p>Implemented in <a class="el" href="classInMemoryStorage.html#a9a7f7ffb2619e29acb56bcdd2ec83e45">InMemoryStorage</a>, and <a class="el" href="classNvsStorage.html#abf0c9e272ab4ea266120724b75216bac">NvsStorage</a>.</p>
+<p>Implemented in <a class="el" href="classInMemoryStorage.html#a6f29dad841015cb8201b34f7a0ab2781">InMemoryStorage</a>, and <a class="el" href="classZmsStorage.html#aff79efd56176d21661152e842fe5d2ff">ZmsStorage</a>.</p>
 
 </div>
 </div>
-<a id="a6ea095c109d6f65e6efa6ad168a5dee6" name="a6ea095c109d6f65e6efa6ad168a5dee6"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6ea095c109d6f65e6efa6ad168a5dee6">&#9670;&#160;</a></span>remove()</h2>
+<a id="a84e3f48fb10f99e56b3ba3b7109bf3cf" name="a84e3f48fb10f99e56b3ba3b7109bf3cf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a84e3f48fb10f99e56b3ba3b7109bf3cf">&#9670;&#160;</a></span>remove()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -335,7 +253,7 @@ Static Public Attributes</h2></td></tr>
         <tr>
           <td class="memname">virtual int IStorage::remove </td>
           <td>(</td>
-          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>key</em></span></td><td>)</td>
+          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>key</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -349,18 +267,18 @@ Static Public Attributes</h2></td></tr>
 <p>Delete a persisted key. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">key</td><td>Subtree-relative key name to remove. </td></tr>
+    <tr><td class="paramname">key</td><td>Numeric storage key to remove (<span class="tt">&lt;= <a class="el" href="namespaceStorageKey.html#a93a75aec8299afed3b11dca9edf6635d">StorageKey::MAX_APP_KEY</a></span>). </td></tr>
   </table>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>0 on success (including if key was absent), or a negative <span class="tt">errno</span> on failure. </dd></dl>
 
-<p>Implemented in <a class="el" href="classInMemoryStorage.html#abace4bce3c2d7aa63c3446c4181e5f6f">InMemoryStorage</a>, and <a class="el" href="classNvsStorage.html#a08705dd5ab1a4340cb62988e678a3491">NvsStorage</a>.</p>
+<p>Implemented in <a class="el" href="classInMemoryStorage.html#a02b8ee42ed208a7756955afd5eb3b0ae">InMemoryStorage</a>, and <a class="el" href="classZmsStorage.html#a912e76c4403a6f790726729f78c7d766">ZmsStorage</a>.</p>
 
 </div>
 </div>
-<a id="ac1246ac97c6ca3bdac9d91fea4543e22" name="ac1246ac97c6ca3bdac9d91fea4543e22"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac1246ac97c6ca3bdac9d91fea4543e22">&#9670;&#160;</a></span>write()</h2>
+<a id="aa7bf212fb7c96ddfb9a61f4bbcf28e76" name="aa7bf212fb7c96ddfb9a61f4bbcf28e76"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa7bf212fb7c96ddfb9a61f4bbcf28e76">&#9670;&#160;</a></span>write()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -371,7 +289,7 @@ Static Public Attributes</h2></td></tr>
         <tr>
           <td class="memname">virtual int IStorage::write </td>
           <td>(</td>
-          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>key</em></span>, </td>
+          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>key</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -391,18 +309,18 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Persist a binary blob under a short key name (subtree-relative). </p>
+<p>Persist a binary payload under a fixed numeric key with integrity protection. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">key</td><td>Subtree-relative key name. </td></tr>
+    <tr><td class="paramname">key</td><td>Numeric storage key (<span class="tt">&lt;= <a class="el" href="namespaceStorageKey.html#a93a75aec8299afed3b11dca9edf6635d">StorageKey::MAX_APP_KEY</a></span>). </td></tr>
     <tr><td class="paramname">data</td><td>Pointer to binary payload to write. </td></tr>
-    <tr><td class="paramname">len</td><td>Payload length in bytes (must not exceed <span class="tt"><a class="el" href="#ae2da68fe7646bca2a35b986c80ffa4e1" title="Maximum single blob size guaranteed to fit in a 4096-byte NVS sector with overhead.">MAX_BLOB_BYTES</a></span>). </td></tr>
+    <tr><td class="paramname">len</td><td>Payload length in bytes (<span class="tt">1..<a class="el" href="#ae2da68fe7646bca2a35b986c80ffa4e1" title="Maximum single payload size in bytes (fits inside one 4096-byte ZMS sector with CRC and ATE overhead)...">MAX_BLOB_BYTES</a></span>). </td></tr>
   </table>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> on failure. </dd></dl>
 
-<p>Implemented in <a class="el" href="classInMemoryStorage.html#a6ca3acdea26266eb9392eb51dde2e51e">InMemoryStorage</a>, and <a class="el" href="classNvsStorage.html#a903fb3bc27ea613382c09693becd1112">NvsStorage</a>.</p>
+<p>Implemented in <a class="el" href="classInMemoryStorage.html#a12ce74970597aaadb33f6aa048fdeeec">InMemoryStorage</a>, and <a class="el" href="classZmsStorage.html#a0665374b4cfb303ef5006a1d96ed7b0c">ZmsStorage</a>.</p>
 
 </div>
 </div>
@@ -427,12 +345,12 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Maximum single blob size guaranteed to fit in a 4096-byte NVS sector with overhead. </p>
+<p>Maximum single payload size in bytes (fits inside one 4096-byte ZMS sector with CRC and ATE overhead). </p>
 
 </div>
 </div>
 <hr/>The documentation for this class was generated from the following file:<ul>
-<li>include/pump/<a class="el" href="IStorage_8h_source.html">IStorage.h</a></li>
+<li>include/utils/<a class="el" href="IStorage_8h_source.html">IStorage.h</a></li>
 </ul>
 </div><!-- contents -->
 </div><!-- doc-content -->

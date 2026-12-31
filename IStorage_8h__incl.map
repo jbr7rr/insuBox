@@ -1,5 +1,7 @@
-<map id="include/pump/IStorage.h" name="include/pump/IStorage.h">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,5,185,33"/>
-<area shape="rect" id="Node000002" title=" " alt="" coords="60,81,130,109"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="97,32,98,66,92,64,93,36"/>
+<map id="include/utils/IStorage.h" name="include/utils/IStorage.h">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,5,176,33"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="10,81,80,109"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="85,32,63,69,59,66,80,35"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="104,81,170,109"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="100,31,124,68,118,68,98,36"/>
 </map>

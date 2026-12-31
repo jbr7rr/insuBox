@@ -37,10 +37,11 @@ var searchData=
   ['control_34',['control',['../classtest__history_1_1History.html#a53927e3c59e675163c79ef5b35e33c5d',1,'test_history::History']]],
   ['count_35',['COUNT',['../namespacetest__history.html#a202237d1dde1745f947bd84c0be92a51',1,'test_history']]],
   ['count_36',['count',['../structDeliveryLedger_1_1LogPageMeta.html#a25f00e0d48cabab39530a5449e8ec1b2',1,'DeliveryLedger::LogPageMeta::count'],['../structHistoryPage.html#aec9b2490a6bf374e296de3b1975a1957',1,'HistoryPage::count'],['../structUtcMatches.html#aa1d5368397a8009930d176e9660c811e',1,'UtcMatches::count'],['../structBasalProfileRecord.html#ad868b73900a93ceb8814021da85e9ed7',1,'BasalProfileRecord::count'],['../structids__history__codec_1_1Records.html#a21215f681033e56f8a820b0929d39611',1,'ids_history_codec::Records::count']]],
-  ['critical_5frepeat_5finterval_5fsec_37',['CRITICAL_REPEAT_INTERVAL_SEC',['../classAlarmAudioManager.html#aea92f0928d9c25d90a09c825cf90f31e',1,'AlarmAudioManager']]],
-  ['critical_5fsnooze_5fsec_38',['CRITICAL_SNOOZE_SEC',['../classAlarmAudioManager.html#a290042be214d826912025c5f1e543b30',1,'AlarmAudioManager']]],
-  ['criticalassertmv_39',['criticalAssertMv',['../structInsuBoxBatteryThresholds.html#a31546cf4fd07e0abc58d2cb451ce40fb',1,'InsuBoxBatteryThresholds']]],
-  ['criticalclearmv_40',['criticalClearMv',['../structInsuBoxBatteryThresholds.html#a37dddb2e8d92bc1620fce64825abb110',1,'InsuBoxBatteryThresholds']]],
-  ['current_5ftime_41',['CURRENT_TIME',['../namespacephone.html#adb5390abce1b8b8993134a47ea5a06cb',1,'phone']]],
-  ['current_5ftime_5flen_42',['CURRENT_TIME_LEN',['../namespacebt__cts.html#ad251f895941ce707686e9e28aa04b971',1,'bt_cts']]]
+  ['crc_5fbytes_37',['CRC_BYTES',['../classZmsStorage.html#ab778f85d4138a44da19f21300652381b',1,'ZmsStorage::CRC_BYTES'],['../classInMemoryStorage.html#a5b4a5c39dc91e965a71b993193aa6436',1,'InMemoryStorage::CRC_BYTES']]],
+  ['critical_5frepeat_5finterval_5fsec_38',['CRITICAL_REPEAT_INTERVAL_SEC',['../classAlarmAudioManager.html#aea92f0928d9c25d90a09c825cf90f31e',1,'AlarmAudioManager']]],
+  ['critical_5fsnooze_5fsec_39',['CRITICAL_SNOOZE_SEC',['../classAlarmAudioManager.html#a290042be214d826912025c5f1e543b30',1,'AlarmAudioManager']]],
+  ['criticalassertmv_40',['criticalAssertMv',['../structInsuBoxBatteryThresholds.html#a31546cf4fd07e0abc58d2cb451ce40fb',1,'InsuBoxBatteryThresholds']]],
+  ['criticalclearmv_41',['criticalClearMv',['../structInsuBoxBatteryThresholds.html#a37dddb2e8d92bc1620fce64825abb110',1,'InsuBoxBatteryThresholds']]],
+  ['current_5ftime_42',['CURRENT_TIME',['../namespacephone.html#adb5390abce1b8b8993134a47ea5a06cb',1,'phone']]],
+  ['current_5ftime_5flen_43',['CURRENT_TIME_LEN',['../namespacebt__cts.html#ad251f895941ce707686e9e28aa04b971',1,'bt_cts']]]
 ];

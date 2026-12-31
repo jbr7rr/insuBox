@@ -140,7 +140,7 @@ var hierarchy =
     ] ],
     [ "IStorage", "classIStorage.html", [
       [ "InMemoryStorage", "classInMemoryStorage.html", null ],
-      [ "NvsStorage", "classNvsStorage.html", null ]
+      [ "ZmsStorage", "classZmsStorage.html", null ]
     ] ],
     [ "hmi_ui::KeylockOverlay", "classhmi__ui_1_1KeylockOverlay.html", null ],
     [ "hmi_ui::KeylockState", "classhmi__ui_1_1KeylockState.html", null ],
@@ -157,6 +157,7 @@ var hierarchy =
     [ "hmi_ui::MainScreenCallbacks", "structhmi__ui_1_1MainScreenCallbacks.html", null ],
     [ "PumpService::mCommandQueue", "structPumpService_1_1mCommandQueue.html", null ],
     [ "PumpService::mHistoryPageQueue", "structPumpService_1_1mHistoryPageQueue.html", null ],
+    [ "ZmsStorage::mMutex", "structZmsStorage_1_1mMutex.html", null ],
     [ "MockPowerGpio", "classMockPowerGpio.html", null ],
     [ "MockZephyrGpioPwm", "classMockZephyrGpioPwm.html", null ],
     [ "Motor", "classMotor.html", null ],

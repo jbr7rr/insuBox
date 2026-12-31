@@ -99,7 +99,7 @@ Inheritance diagram for InMemoryStorage:</div>
 <div class="center"><img src="classInMemoryStorage__inherit__graph.png" border="0" usemap="#aInMemoryStorage_inherit__map" loading="lazy" alt="Inheritance graph"/></div>
 <map name="aInMemoryStorage_inherit__map" id="aInMemoryStorage_inherit__map">
 <area shape="rect" title=" " alt="" coords="5,81,143,109"/>
-<area shape="rect" href="classIStorage.html" title=" " alt="" coords="36,5,112,33"/>
+<area shape="rect" href="classIStorage.html" title="Key&#45;value non&#45;volatile storage interface with end&#45;to&#45;end data integrity checks." alt="" coords="36,5,112,33"/>
 <area shape="poly" title=" " alt="" coords="76,47,77,81,71,80,72,51"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
@@ -109,7 +109,7 @@ Collaboration diagram for InMemoryStorage:</div>
 <div class="center"><img src="classInMemoryStorage__coll__graph.png" border="0" usemap="#aInMemoryStorage_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="aInMemoryStorage_coll__map" id="aInMemoryStorage_coll__map">
 <area shape="rect" title=" " alt="" coords="5,81,143,109"/>
-<area shape="rect" href="classIStorage.html" title=" " alt="" coords="36,5,112,33"/>
+<area shape="rect" href="classIStorage.html" title="Key&#45;value non&#45;volatile storage interface with end&#45;to&#45;end data integrity checks." alt="" coords="36,5,112,33"/>
 <area shape="poly" title=" " alt="" coords="76,47,77,81,71,80,72,51"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
@@ -118,51 +118,50 @@ Collaboration diagram for InMemoryStorage:</div>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a9c3cbe5504e0fe4785ff04d6ba13a0d6" id="r_a9c3cbe5504e0fe4785ff04d6ba13a0d6"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9c3cbe5504e0fe4785ff04d6ba13a0d6">init</a> () override</td></tr>
 <tr class="memdesc:a9c3cbe5504e0fe4785ff04d6ba13a0d6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initialize the underlying storage backend.  <br /></td></tr>
-<tr class="memitem:a6ca3acdea26266eb9392eb51dde2e51e" id="r_a6ca3acdea26266eb9392eb51dde2e51e"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6ca3acdea26266eb9392eb51dde2e51e">write</a> (const char *key, const void *data, size_t len) override</td></tr>
-<tr class="memdesc:a6ca3acdea26266eb9392eb51dde2e51e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Persist a binary blob under a short key name (subtree-relative).  <br /></td></tr>
-<tr class="memitem:a9a7f7ffb2619e29acb56bcdd2ec83e45" id="r_a9a7f7ffb2619e29acb56bcdd2ec83e45"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9a7f7ffb2619e29acb56bcdd2ec83e45">read</a> (const char *key, void *data, size_t maxLen, size_t &amp;actualLen) override</td></tr>
-<tr class="memdesc:a9a7f7ffb2619e29acb56bcdd2ec83e45"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read a previously persisted binary blob.  <br /></td></tr>
-<tr class="memitem:abace4bce3c2d7aa63c3446c4181e5f6f" id="r_abace4bce3c2d7aa63c3446c4181e5f6f"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abace4bce3c2d7aa63c3446c4181e5f6f">remove</a> (const char *key) override</td></tr>
-<tr class="memdesc:abace4bce3c2d7aa63c3446c4181e5f6f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Delete a persisted key.  <br /></td></tr>
-<tr class="memitem:a899e23643ba17bc639f303261b52c663" id="r_a899e23643ba17bc639f303261b52c663"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a899e23643ba17bc639f303261b52c663">loadAll</a> (<a class="el" href="classIStorage.html#a977e9a3be2323daf098bd93a07311a8c">LoadAllCallback</a> cb, void *ctx, void *scratch, size_t scratchSize) override</td></tr>
-<tr class="memdesc:a899e23643ba17bc639f303261b52c663"><td class="mdescLeft">&#160;</td><td class="mdescRight">Scan all keys in this storage subtree in a single pass.  <br /></td></tr>
-<tr class="memitem:ae315d8bfa7f72e56d179e5783a7d6fba" id="r_ae315d8bfa7f72e56d179e5783a7d6fba"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae315d8bfa7f72e56d179e5783a7d6fba">corruptKey</a> (const char *key, const std::vector&lt; uint8_t &gt; &amp;raw)</td></tr>
+<tr class="memitem:a12ce74970597aaadb33f6aa048fdeeec" id="r_a12ce74970597aaadb33f6aa048fdeeec"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a12ce74970597aaadb33f6aa048fdeeec">write</a> (uint32_t key, const void *data, size_t len) override</td></tr>
+<tr class="memdesc:a12ce74970597aaadb33f6aa048fdeeec"><td class="mdescLeft">&#160;</td><td class="mdescRight">Persist a binary payload under a fixed numeric key with integrity protection.  <br /></td></tr>
+<tr class="memitem:a6f29dad841015cb8201b34f7a0ab2781" id="r_a6f29dad841015cb8201b34f7a0ab2781"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6f29dad841015cb8201b34f7a0ab2781">read</a> (uint32_t key, void *data, size_t maxLen, size_t &amp;actualLen) override</td></tr>
+<tr class="memdesc:a6f29dad841015cb8201b34f7a0ab2781"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read and verify a previously persisted binary payload.  <br /></td></tr>
+<tr class="memitem:a02b8ee42ed208a7756955afd5eb3b0ae" id="r_a02b8ee42ed208a7756955afd5eb3b0ae"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a02b8ee42ed208a7756955afd5eb3b0ae">remove</a> (uint32_t key) override</td></tr>
+<tr class="memdesc:a02b8ee42ed208a7756955afd5eb3b0ae"><td class="mdescLeft">&#160;</td><td class="mdescRight">Delete a persisted key.  <br /></td></tr>
+<tr class="memitem:aab32c8b84e09a71a9c0c787f8304eeda" id="r_aab32c8b84e09a71a9c0c787f8304eeda"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aab32c8b84e09a71a9c0c787f8304eeda">corruptKey</a> (uint32_t key, const std::vector&lt; uint8_t &gt; &amp;raw)</td></tr>
+<tr class="memdesc:aab32c8b84e09a71a9c0c787f8304eeda"><td class="mdescLeft">&#160;</td><td class="mdescRight">Store payload with valid CRC (for testing ledger-level magic/version/semantic validation).  <br /></td></tr>
+<tr class="memitem:a9beb0cbcb1729eba124f030442d6ab3a" id="r_a9beb0cbcb1729eba124f030442d6ab3a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9beb0cbcb1729eba124f030442d6ab3a">flipBit</a> (uint32_t key, size_t byteOffset, uint8_t mask=0x01U)</td></tr>
+<tr class="memdesc:a9beb0cbcb1729eba124f030442d6ab3a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Flip a bit in the raw stored bytes (including CRC trailer) to simulate flash bit-rot.  <br /></td></tr>
 <tr class="memitem:a176d194c686a47bb4150e43bc275baa3" id="r_a176d194c686a47bb4150e43bc275baa3"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a176d194c686a47bb4150e43bc275baa3">setFailInit</a> (bool fail)</td></tr>
 <tr class="memitem:a39d070bc826d179c61a00c946687e975" id="r_a39d070bc826d179c61a00c946687e975"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a39d070bc826d179c61a00c946687e975">setFailNextWrite</a> (bool fail)</td></tr>
 <tr class="memitem:a4a222e1b0051caa7aee5cbe7b8179b4b" id="r_a4a222e1b0051caa7aee5cbe7b8179b4b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4a222e1b0051caa7aee5cbe7b8179b4b">setFailAllWrites</a> (bool fail)</td></tr>
-<tr class="memitem:a1306eaf56262a2f365b070c5fe63fadc" id="r_a1306eaf56262a2f365b070c5fe63fadc"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1306eaf56262a2f365b070c5fe63fadc">setFailReadKey</a> (const std::string &amp;key)</td></tr>
-<tr class="memitem:af70f68ef652a582b297f775663a8f111" id="r_af70f68ef652a582b297f775663a8f111"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af70f68ef652a582b297f775663a8f111">setOnWrite</a> (std::function&lt; void(const std::string &amp;)&gt; cb)</td></tr>
-<tr class="memitem:a5f00e5b2f25c2c20ddcbe6564a677931" id="r_a5f00e5b2f25c2c20ddcbe6564a677931"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5f00e5b2f25c2c20ddcbe6564a677931">hasKey</a> (const char *key) const</td></tr>
+<tr class="memitem:a063c258f8bca87f1113a51cc8e4412c1" id="r_a063c258f8bca87f1113a51cc8e4412c1"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a063c258f8bca87f1113a51cc8e4412c1">setFailReadKey</a> (uint32_t key, int err=-EIO)</td></tr>
+<tr class="memitem:a3d4fd407748cae0b7b8e07710a504359" id="r_a3d4fd407748cae0b7b8e07710a504359"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3d4fd407748cae0b7b8e07710a504359">clearFailReadKey</a> ()</td></tr>
+<tr class="memitem:a614edae754fc0dbec18180c3c1fc9a38" id="r_a614edae754fc0dbec18180c3c1fc9a38"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a614edae754fc0dbec18180c3c1fc9a38">setOnWrite</a> (std::function&lt; void(uint32_t)&gt; cb)</td></tr>
+<tr class="memitem:ada8f8fbe69c65d66e8907594f00f1736" id="r_ada8f8fbe69c65d66e8907594f00f1736"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ada8f8fbe69c65d66e8907594f00f1736">hasKey</a> (uint32_t key) const</td></tr>
 <tr class="memitem:a8ce9f0735dc3b941794ad2698419fa97" id="r_a8ce9f0735dc3b941794ad2698419fa97"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8ce9f0735dc3b941794ad2698419fa97">clear</a> ()</td></tr>
 <tr class="memitem:a2c8afca2263efb98e5ecf088f1855fb5" id="r_a2c8afca2263efb98e5ecf088f1855fb5"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2c8afca2263efb98e5ecf088f1855fb5">getWriteCount</a> () const</td></tr>
 <tr class="memitem:a56a3b0422658c49d388e14280196a8e5" id="r_a56a3b0422658c49d388e14280196a8e5"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a56a3b0422658c49d388e14280196a8e5">getReadCount</a> () const</td></tr>
-<tr class="memitem:ac89636403bde4ffa362709e09e0d9951" id="r_ac89636403bde4ffa362709e09e0d9951"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac89636403bde4ffa362709e09e0d9951">getLoadAllCount</a> () const</td></tr>
 <tr class="memitem:a599109dbb7f7940880d017d98740052f" id="r_a599109dbb7f7940880d017d98740052f"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a599109dbb7f7940880d017d98740052f">getLastWriteBytes</a> () const</td></tr>
 <tr class="inherit_header pub_methods_classIStorage"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classIStorage')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="classIStorage.html">IStorage</a></td></tr>
 <tr class="memitem:a495b0c7836ca3d910c0d613ea9052381 inherit pub_methods_classIStorage" id="r_a495b0c7836ca3d910c0d613ea9052381"><td class="memItemLeft" align="right" valign="top">virtual&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classIStorage.html#a495b0c7836ca3d910c0d613ea9052381">~IStorage</a> ()=default</td></tr>
 <tr class="memdesc:a495b0c7836ca3d910c0d613ea9052381 inherit pub_methods_classIStorage"><td class="mdescLeft">&#160;</td><td class="mdescRight">Virtual destructor.  <br /></td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
+Static Public Attributes</h2></td></tr>
+<tr class="memitem:a5b4a5c39dc91e965a71b993193aa6436" id="r_a5b4a5c39dc91e965a71b993193aa6436"><td class="memItemLeft" align="right" valign="top">static constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5b4a5c39dc91e965a71b993193aa6436">CRC_BYTES</a> = sizeof(uint32_t)</td></tr>
+<tr class="inherit_header pub_static_attribs_classIStorage"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_static_attribs_classIStorage')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Static Public Attributes inherited from <a class="el" href="classIStorage.html">IStorage</a></td></tr>
+<tr class="memitem:ae2da68fe7646bca2a35b986c80ffa4e1 inherit pub_static_attribs_classIStorage" id="r_ae2da68fe7646bca2a35b986c80ffa4e1"><td class="memItemLeft" align="right" valign="top">static constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classIStorage.html#ae2da68fe7646bca2a35b986c80ffa4e1">MAX_BLOB_BYTES</a> = 4000U</td></tr>
+<tr class="memdesc:ae2da68fe7646bca2a35b986c80ffa4e1 inherit pub_static_attribs_classIStorage"><td class="mdescLeft">&#160;</td><td class="mdescRight">Maximum single payload size in bytes (fits inside one 4096-byte ZMS sector with CRC and ATE overhead).  <br /></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-attribs" class="groupheader"><a id="pri-attribs" name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
-<tr class="memitem:a45ac2dc8dade7c23bb977032b4e807d4" id="r_a45ac2dc8dade7c23bb977032b4e807d4"><td class="memItemLeft" align="right" valign="top">std::map&lt; std::string, std::vector&lt; uint8_t &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a45ac2dc8dade7c23bb977032b4e807d4">mStore</a></td></tr>
+<tr class="memitem:aee89487a57ae01b173aa0ca2edac4537" id="r_aee89487a57ae01b173aa0ca2edac4537"><td class="memItemLeft" align="right" valign="top">std::map&lt; uint32_t, std::vector&lt; uint8_t &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aee89487a57ae01b173aa0ca2edac4537">mStore</a></td></tr>
 <tr class="memitem:acaee6c79787cdb0dc81aa03ae9142eea" id="r_acaee6c79787cdb0dc81aa03ae9142eea"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acaee6c79787cdb0dc81aa03ae9142eea">mWriteCount</a> {0U}</td></tr>
 <tr class="memitem:afb7d8571ad3714ac50ec1dd1ed34e4df" id="r_afb7d8571ad3714ac50ec1dd1ed34e4df"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afb7d8571ad3714ac50ec1dd1ed34e4df">mReadCount</a> {0U}</td></tr>
-<tr class="memitem:a2295034f51924f62bb57fb2dcd64d56d" id="r_a2295034f51924f62bb57fb2dcd64d56d"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2295034f51924f62bb57fb2dcd64d56d">mLoadAllCount</a> {0U}</td></tr>
 <tr class="memitem:a61e834b9dda6a992f8355aac76833566" id="r_a61e834b9dda6a992f8355aac76833566"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a61e834b9dda6a992f8355aac76833566">mLastWriteBytes</a> {0U}</td></tr>
 <tr class="memitem:a94279177d89f058699240faacf33c7b6" id="r_a94279177d89f058699240faacf33c7b6"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a94279177d89f058699240faacf33c7b6">mFailInit</a> {false}</td></tr>
 <tr class="memitem:a678d5e4e3c516dda15bf68da72ef4a87" id="r_a678d5e4e3c516dda15bf68da72ef4a87"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a678d5e4e3c516dda15bf68da72ef4a87">mFailNextWrite</a> {false}</td></tr>
 <tr class="memitem:ae07a0f8184b8b81a03b772c57039bb5b" id="r_ae07a0f8184b8b81a03b772c57039bb5b"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae07a0f8184b8b81a03b772c57039bb5b">mFailAllWrites</a> {false}</td></tr>
-<tr class="memitem:a3bd371d8692664b9a18690322d3c7481" id="r_a3bd371d8692664b9a18690322d3c7481"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3bd371d8692664b9a18690322d3c7481">mFailReadKey</a></td></tr>
-<tr class="memitem:a070d2c3fcb3a99b7866270b19b9b473b" id="r_a070d2c3fcb3a99b7866270b19b9b473b"><td class="memItemLeft" align="right" valign="top">std::function&lt; void(const std::string &amp;)&gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a070d2c3fcb3a99b7866270b19b9b473b">mOnWrite</a></td></tr>
-</table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-inherited" class="groupheader"><a id="inherited" name="inherited"></a>
-Additional Inherited Members</h2></td></tr>
-<tr class="inherit_header pub_types_classIStorage"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_types_classIStorage')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Types inherited from <a class="el" href="classIStorage.html">IStorage</a></td></tr>
-<tr class="memitem:a977e9a3be2323daf098bd93a07311a8c inherit pub_types_classIStorage" id="r_a977e9a3be2323daf098bd93a07311a8c"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classIStorage.html#a977e9a3be2323daf098bd93a07311a8c">LoadAllCallback</a> = void (*)(const char *key, int readRc, const void *data, size_t len, void *ctx)</td></tr>
-<tr class="memdesc:a977e9a3be2323daf098bd93a07311a8c inherit pub_types_classIStorage"><td class="mdescLeft">&#160;</td><td class="mdescRight">Callback invoked for each stored key visited by <span class="tt"><a class="el" href="classIStorage.html#a08b19d59fb09ecf4069ee5d53e262419" title="Scan all keys in this storage subtree in a single pass.">loadAll()</a></span>.  <br /></td></tr>
-<tr class="inherit_header pub_static_attribs_classIStorage"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_static_attribs_classIStorage')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Static Public Attributes inherited from <a class="el" href="classIStorage.html">IStorage</a></td></tr>
-<tr class="memitem:ae2da68fe7646bca2a35b986c80ffa4e1 inherit pub_static_attribs_classIStorage" id="r_ae2da68fe7646bca2a35b986c80ffa4e1"><td class="memItemLeft" align="right" valign="top">static constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classIStorage.html#ae2da68fe7646bca2a35b986c80ffa4e1">MAX_BLOB_BYTES</a> = 4000U</td></tr>
-<tr class="memdesc:ae2da68fe7646bca2a35b986c80ffa4e1 inherit pub_static_attribs_classIStorage"><td class="mdescLeft">&#160;</td><td class="mdescRight">Maximum single blob size guaranteed to fit in a 4096-byte NVS sector with overhead.  <br /></td></tr>
+<tr class="memitem:ad2204395442ee43e80c1d5abaaa5d181" id="r_ad2204395442ee43e80c1d5abaaa5d181"><td class="memItemLeft" align="right" valign="top">std::optional&lt; uint32_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad2204395442ee43e80c1d5abaaa5d181">mFailReadKey</a></td></tr>
+<tr class="memitem:a962cc1fce2c896a1953fb54a57cec709" id="r_a962cc1fce2c896a1953fb54a57cec709"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a962cc1fce2c896a1953fb54a57cec709">mFailReadError</a> {-EIO}</td></tr>
+<tr class="memitem:a45afea647288ae17874078cf98222b01" id="r_a45afea647288ae17874078cf98222b01"><td class="memItemLeft" align="right" valign="top">std::function&lt; void(uint32_t)&gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a45afea647288ae17874078cf98222b01">mOnWrite</a></td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="a8ce9f0735dc3b941794ad2698419fa97" name="a8ce9f0735dc3b941794ad2698419fa97"></a>
@@ -200,8 +199,79 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
-<a id="ae315d8bfa7f72e56d179e5783a7d6fba" name="ae315d8bfa7f72e56d179e5783a7d6fba"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae315d8bfa7f72e56d179e5783a7d6fba">&#9670;&#160;</a></span>corruptKey()</h2>
+<a id="a3d4fd407748cae0b7b8e07710a504359" name="a3d4fd407748cae0b7b8e07710a504359"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3d4fd407748cae0b7b8e07710a504359">&#9670;&#160;</a></span>clearFailReadKey()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void InMemoryStorage::clearFailReadKey </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classInMemoryStorage_a3d4fd407748cae0b7b8e07710a504359_icgraph.png" border="0" usemap="#aclassInMemoryStorage_a3d4fd407748cae0b7b8e07710a504359_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassInMemoryStorage_a3d4fd407748cae0b7b8e07710a504359_icgraph" id="aclassInMemoryStorage_a3d4fd407748cae0b7b8e07710a504359_icgraph">
+<area shape="rect" title=" " alt="" coords="122,465,321,510"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a0b1249bc721d760b542fbc47d2ccded4" title=" " alt="" coords="13,5,66,33"/>
+<area shape="poly" title=" " alt="" coords="212,449,198,372,171,268,130,154,103,99,72,47,63,36,61,31,76,44,108,96,135,152,176,266,203,370,217,450"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a1429681b7dfaf07320dca87326b0ef04" title=" " alt="" coords="13,57,66,85"/>
+<area shape="poly" title=" " alt="" coords="210,450,193,380,166,290,125,192,100,144,72,99,63,88,61,83,76,96,105,141,130,189,171,288,199,379,215,450"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a99fb8052234fe97b56e89d03a08a043f" title=" " alt="" coords="13,109,66,137"/>
+<area shape="poly" title=" " alt="" coords="207,450,189,389,160,312,121,229,72,151,63,140,61,135,76,148,125,227,165,310,194,388,213,450"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a7279bd44188693a172861dca50e59238" title=" " alt="" coords="13,161,66,189"/>
+<area shape="poly" title=" " alt="" coords="204,450,154,335,116,267,72,204,62,192,60,187,76,200,121,264,158,333,209,449"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#ad2c7943031c637eb0b07c6d23bd7b915" title=" " alt="" coords="13,213,66,241"/>
+<area shape="poly" title=" " alt="" coords="199,451,147,359,111,306,72,256,61,244,60,239,76,252,116,303,152,356,205,450"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#abe9ec0958c1bee4a1aa9e3681b396470" title=" " alt="" coords="13,265,66,293"/>
+<area shape="poly" title=" " alt="" coords="193,453,140,384,72,308,61,296,59,291,76,304,144,381,198,452"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a36677008dfde604d106d50dd880342c3" title=" " alt="" coords="13,317,66,345"/>
+<area shape="poly" title=" " alt="" coords="181,455,72,360,60,348,58,343,75,356,186,453"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a0eedf70a3ed2a4917a0f77db949e87aa" title=" " alt="" coords="13,369,66,397"/>
+<area shape="poly" title=" " alt="" coords="166,458,66,400,65,395,170,455"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#ab4083a669f533d4c19dd43d00a1dcff4" title=" " alt="" coords="13,421,66,449"/>
+<area shape="poly" title=" " alt="" coords="124,462,68,445,65,440,129,458"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#ad2d532199c1e1c1d5b72cddd4e3fbf2e" title=" " alt="" coords="13,473,66,501"/>
+<area shape="poly" title=" " alt="" coords="105,489,68,489,65,485,108,485"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#ae2db6f81ab9cace02e282c461193873d" title=" " alt="" coords="13,525,66,553"/>
+<area shape="poly" title=" " alt="" coords="125,516,68,534,65,530,128,512"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#ad1d5323d179af7193ba2539bb92f3bdc" title=" " alt="" coords="13,577,66,605"/>
+<area shape="poly" title=" " alt="" coords="167,520,68,579,64,575,169,515"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a8d5628ca8055eaf7217cdf342bb92ad2" title=" " alt="" coords="13,629,66,657"/>
+<area shape="poly" title=" " alt="" coords="183,523,75,619,61,630,56,628,72,614,184,518"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a4cb78e27d261043a709bed2c21338436" title=" " alt="" coords="13,681,66,709"/>
+<area shape="poly" title=" " alt="" coords="194,524,144,593,76,670,62,682,58,679,72,667,140,590,197,520"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a87827f35703cbcf248da34f6b66ffcaa" title=" " alt="" coords="13,733,66,761"/>
+<area shape="poly" title=" " alt="" coords="201,526,152,618,116,672,76,722,63,734,58,732,72,719,111,669,147,615,203,521"/>
+<area shape="rect" href="tst__PumpService_8cpp.html#a7199892256421140b090240f91c3f767" title=" " alt="" coords="13,785,66,813"/>
+<area shape="poly" title=" " alt="" coords="208,522,158,642,121,710,76,774,63,786,59,783,72,771,116,707,154,639,206,527"/>
+<area shape="rect" href="tst__PumpService_8cpp.html#aca62beafda0c4f701f4a2b32fa676e3d" title=" " alt="" coords="13,837,66,865"/>
+<area shape="poly" title=" " alt="" coords="211,522,194,587,165,664,125,748,76,826,64,838,60,835,72,823,121,745,160,662,189,585,209,527"/>
+<area shape="rect" href="tst__PumpService_8cpp.html#a33d52ac299e66d8820a566119d5fb200" title=" " alt="" coords="5,889,74,917"/>
+<area shape="poly" title=" " alt="" coords="214,522,199,595,171,686,130,785,105,833,76,878,64,891,60,887,72,875,100,830,125,783,166,685,193,594,212,527"/>
+<area shape="rect" href="tst__PumpService_8cpp.html#aece6faf8b157db4b4b782eedf4084d82" title=" " alt="" coords="5,941,74,969"/>
+<area shape="poly" title=" " alt="" coords="216,522,203,604,176,708,135,822,108,878,76,930,64,943,61,939,72,927,103,875,130,820,171,707,198,603,214,527"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="aab32c8b84e09a71a9c0c787f8304eeda" name="aab32c8b84e09a71a9c0c787f8304eeda"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aab32c8b84e09a71a9c0c787f8304eeda">&#9670;&#160;</a></span>corruptKey()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -212,7 +282,7 @@ Here is the caller graph for this function:</div>
         <tr>
           <td class="memname">void InMemoryStorage::corruptKey </td>
           <td>(</td>
-          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>key</em></span>, </td>
+          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>key</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -226,12 +296,14 @@ Here is the caller graph for this function:</div>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Store payload with valid CRC (for testing ledger-level magic/version/semantic validation). </p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><img src="classInMemoryStorage_ae315d8bfa7f72e56d179e5783a7d6fba_icgraph.png" border="0" usemap="#aclassInMemoryStorage_ae315d8bfa7f72e56d179e5783a7d6fba_icgraph" loading="lazy" alt=""/></div>
-<map name="aclassInMemoryStorage_ae315d8bfa7f72e56d179e5783a7d6fba_icgraph" id="aclassInMemoryStorage_ae315d8bfa7f72e56d179e5783a7d6fba_icgraph">
-<area shape="rect" title=" " alt="" coords="107,317,322,345"/>
+<div class="center"><img src="classInMemoryStorage_aab32c8b84e09a71a9c0c787f8304eeda_icgraph.png" border="0" usemap="#aclassInMemoryStorage_aab32c8b84e09a71a9c0c787f8304eeda_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassInMemoryStorage_aab32c8b84e09a71a9c0c787f8304eeda_icgraph" id="aclassInMemoryStorage_aab32c8b84e09a71a9c0c787f8304eeda_icgraph">
+<area shape="rect" title="Store payload with valid CRC (for testing ledger&#45;level magic/version/semantic validation)." alt="" coords="107,317,322,345"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#ad86d8c1942c6ea5812a6f40e9f8d112e" title=" " alt="" coords="5,5,59,33"/>
 <area shape="poly" title=" " alt="" coords="198,303,142,188,102,117,57,47,49,36,47,31,61,44,107,114,147,186,203,302"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#a1b11be5aa482ba480e46fc48ddacd9de" title=" " alt="" coords="5,57,59,85"/>
@@ -244,7 +316,7 @@ Here is the caller graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="173,311,58,244,58,239,177,308"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#a36677008dfde604d106d50dd880342c3" title=" " alt="" coords="5,265,59,293"/>
 <area shape="poly" title=" " alt="" coords="146,314,60,289,58,284,150,311"/>
-<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a104c4622a8a47fdc0364403ae2f2bdaa" title=" " alt="" coords="5,317,59,345"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a6e3a9560b81ab67f2ac8a5cef2509076" title=" " alt="" coords="5,317,59,345"/>
 <area shape="poly" title=" " alt="" coords="89,333,61,333,58,329,93,329"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#a3fcb990d366f0831fe45eb00d43c9ada" title=" " alt="" coords="5,369,59,397"/>
 <area shape="poly" title=" " alt="" coords="147,352,61,378,58,373,150,348"/>
@@ -258,6 +330,58 @@ Here is the caller graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="199,356,141,453,61,566,50,578,46,575,57,563,137,450,196,360"/>
 <area shape="rect" href="tst__PumpService_8cpp.html#afb848c835e9a8d2d2e2850ea714a0a3c" title=" " alt="" coords="5,629,59,657"/>
 <area shape="poly" title=" " alt="" coords="202,358,147,476,107,548,61,618,50,631,46,627,57,615,102,546,142,474,199,362"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="a9beb0cbcb1729eba124f030442d6ab3a" name="a9beb0cbcb1729eba124f030442d6ab3a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9beb0cbcb1729eba124f030442d6ab3a">&#9670;&#160;</a></span>flipBit()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void InMemoryStorage::flipBit </td>
+          <td>(</td>
+          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>key</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>byteOffset</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>mask</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0x01U</span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Flip a bit in the raw stored bytes (including CRC trailer) to simulate flash bit-rot. </p>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classInMemoryStorage_a9beb0cbcb1729eba124f030442d6ab3a_icgraph.png" border="0" usemap="#aclassInMemoryStorage_a9beb0cbcb1729eba124f030442d6ab3a_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassInMemoryStorage_a9beb0cbcb1729eba124f030442d6ab3a_icgraph" id="aclassInMemoryStorage_a9beb0cbcb1729eba124f030442d6ab3a_icgraph">
+<area shape="rect" title="Flip a bit in the raw stored bytes (including CRC trailer) to simulate flash bit&#45;rot." alt="" coords="122,84,305,112"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#acf0550766a9101b49727ba9980570190" title=" " alt="" coords="13,5,66,33"/>
+<area shape="poly" title=" " alt="" coords="165,79,66,34,67,28,169,75"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a9cbb931f9dd8c0349f1c19dead9e86b1" title=" " alt="" coords="13,57,66,85"/>
+<area shape="poly" title=" " alt="" coords="104,83,67,78,66,73,109,80"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#ad358130510cc24ba3692920ab22ea163" title=" " alt="" coords="13,109,66,137"/>
+<area shape="poly" title=" " alt="" coords="104,115,68,122,66,117,109,112"/>
+<area shape="rect" href="tst__PumpService_8cpp.html#aece6faf8b157db4b4b782eedf4084d82" title=" " alt="" coords="5,161,74,189"/>
+<area shape="poly" title=" " alt="" coords="168,121,74,163,71,158,165,116"/>
 </map>
 </div>
 
@@ -298,41 +422,6 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
-<a id="ac89636403bde4ffa362709e09e0d9951" name="ac89636403bde4ffa362709e09e0d9951"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac89636403bde4ffa362709e09e0d9951">&#9670;&#160;</a></span>getLoadAllCount()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">size_t InMemoryStorage::getLoadAllCount </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td> const</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><img src="classInMemoryStorage_ac89636403bde4ffa362709e09e0d9951_icgraph.png" border="0" usemap="#aclassInMemoryStorage_ac89636403bde4ffa362709e09e0d9951_icgraph" loading="lazy" alt=""/></div>
-<map name="aclassInMemoryStorage_ac89636403bde4ffa362709e09e0d9951_icgraph" id="aclassInMemoryStorage_ac89636403bde4ffa362709e09e0d9951_icgraph">
-<area shape="rect" title=" " alt="" coords="107,5,304,50"/>
-<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a4986cff3227dd9a35c14e9fe93b19ce9" title=" " alt="" coords="5,14,59,42"/>
-<area shape="poly" title=" " alt="" coords="88,29,59,30,59,25,93,27"/>
-</map>
-</div>
-
-</div>
-</div>
 <a id="a56a3b0422658c49d388e14280196a8e5" name="a56a3b0422658c49d388e14280196a8e5"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a56a3b0422658c49d388e14280196a8e5">&#9670;&#160;</a></span>getReadCount()</h2>
 
@@ -355,16 +444,6 @@ Here is the caller graph for this function:</div>
   </tr>
 </table>
 </div><div class="memdoc">
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><img src="classInMemoryStorage_a56a3b0422658c49d388e14280196a8e5_icgraph.png" border="0" usemap="#aclassInMemoryStorage_a56a3b0422658c49d388e14280196a8e5_icgraph" loading="lazy" alt=""/></div>
-<map name="aclassInMemoryStorage_a56a3b0422658c49d388e14280196a8e5_icgraph" id="aclassInMemoryStorage_a56a3b0422658c49d388e14280196a8e5_icgraph">
-<area shape="rect" title=" " alt="" coords="107,5,306,50"/>
-<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a4986cff3227dd9a35c14e9fe93b19ce9" title=" " alt="" coords="5,14,59,42"/>
-<area shape="poly" title=" " alt="" coords="89,29,60,30,59,25,93,27"/>
-</map>
-</div>
 
 </div>
 </div>
@@ -403,8 +482,8 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
-<a id="a5f00e5b2f25c2c20ddcbe6564a677931" name="a5f00e5b2f25c2c20ddcbe6564a677931"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5f00e5b2f25c2c20ddcbe6564a677931">&#9670;&#160;</a></span>hasKey()</h2>
+<a id="ada8f8fbe69c65d66e8907594f00f1736" name="ada8f8fbe69c65d66e8907594f00f1736"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ada8f8fbe69c65d66e8907594f00f1736">&#9670;&#160;</a></span>hasKey()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -415,7 +494,7 @@ Here is the caller graph for this function:</div>
         <tr>
           <td class="memname">bool InMemoryStorage::hasKey </td>
           <td>(</td>
-          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>key</em></span></td><td>)</td>
+          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>key</em></span></td><td>)</td>
           <td> const</td>
         </tr>
       </table>
@@ -428,8 +507,8 @@ Here is the caller graph for this function:</div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><img src="classInMemoryStorage_a5f00e5b2f25c2c20ddcbe6564a677931_icgraph.png" border="0" usemap="#aclassInMemoryStorage_a5f00e5b2f25c2c20ddcbe6564a677931_icgraph" loading="lazy" alt=""/></div>
-<map name="aclassInMemoryStorage_a5f00e5b2f25c2c20ddcbe6564a677931_icgraph" id="aclassInMemoryStorage_a5f00e5b2f25c2c20ddcbe6564a677931_icgraph">
+<div class="center"><img src="classInMemoryStorage_ada8f8fbe69c65d66e8907594f00f1736_icgraph.png" border="0" usemap="#aclassInMemoryStorage_ada8f8fbe69c65d66e8907594f00f1736_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassInMemoryStorage_ada8f8fbe69c65d66e8907594f00f1736_icgraph" id="aclassInMemoryStorage_ada8f8fbe69c65d66e8907594f00f1736_icgraph">
 <area shape="rect" title=" " alt="" coords="107,5,299,33"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#ab4083a669f533d4c19dd43d00a1dcff4" title=" " alt="" coords="5,5,59,33"/>
 <area shape="poly" title=" " alt="" coords="88,20,59,22,59,17,93,18"/>
@@ -468,61 +547,8 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
-<a id="a899e23643ba17bc639f303261b52c663" name="a899e23643ba17bc639f303261b52c663"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a899e23643ba17bc639f303261b52c663">&#9670;&#160;</a></span>loadAll()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">int InMemoryStorage::loadAll </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="classIStorage.html#a977e9a3be2323daf098bd93a07311a8c">LoadAllCallback</a></td>          <td class="paramname"><span class="paramname"><em>cb</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">void *</td>          <td class="paramname"><span class="paramname"><em>ctx</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">void *</td>          <td class="paramname"><span class="paramname"><em>scratch</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>scratchSize</em></span>&#160;)</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Scan all keys in this storage subtree in a single pass. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">cb</td><td>Callback invoked once per stored key. </td></tr>
-    <tr><td class="paramname">ctx</td><td>Opaque context forwarded to <code class="param">cb</code>. </td></tr>
-    <tr><td class="paramname">scratch</td><td>Caller-provided buffer used to read each blob without heap allocation. </td></tr>
-    <tr><td class="paramname">scratchSize</td><td>Capacity of <code class="param">scratch</code> in bytes. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> if the subtree scan itself failed. </dd></dl>
-
-<p>Implements <a class="el" href="classIStorage.html#a08b19d59fb09ecf4069ee5d53e262419">IStorage</a>.</p>
-
-</div>
-</div>
-<a id="a9a7f7ffb2619e29acb56bcdd2ec83e45" name="a9a7f7ffb2619e29acb56bcdd2ec83e45"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9a7f7ffb2619e29acb56bcdd2ec83e45">&#9670;&#160;</a></span>read()</h2>
+<a id="a6f29dad841015cb8201b34f7a0ab2781" name="a6f29dad841015cb8201b34f7a0ab2781"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6f29dad841015cb8201b34f7a0ab2781">&#9670;&#160;</a></span>read()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -533,7 +559,7 @@ Here is the caller graph for this function:</div>
         <tr>
           <td class="memname">int InMemoryStorage::read </td>
           <td>(</td>
-          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>key</em></span>, </td>
+          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>key</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -558,25 +584,25 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p>Read a previously persisted binary blob. </p>
+<p>Read and verify a previously persisted binary payload. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">key</td><td>Subtree-relative key name. </td></tr>
+    <tr><td class="paramname">key</td><td>Numeric storage key (<span class="tt">&lt;= <a class="el" href="namespaceStorageKey.html#a93a75aec8299afed3b11dca9edf6635d">StorageKey::MAX_APP_KEY</a></span>). </td></tr>
     <tr><td class="paramname">data</td><td>Destination buffer. </td></tr>
     <tr><td class="paramname">maxLen</td><td>Capacity of destination buffer in bytes. </td></tr>
-    <tr><td class="paramname">actualLen</td><td>Output parameter receiving bytes read on success. </td></tr>
+    <tr><td class="paramname">actualLen</td><td>Output parameter receiving payload bytes read on success. </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>0 on success, <span class="tt">-ENOENT</span> if key does not exist, or another negative <span class="tt">errno</span> on failure. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, <span class="tt">-ENOENT</span> if key does not exist, <span class="tt">-EILSEQ</span> if stored data is damaged (checksum mismatch or truncated), <span class="tt">-ENOSPC</span> if stored payload exceeds <code class="param">maxLen</code>, or another negative <span class="tt">errno</span> on backend read failure. </dd></dl>
 
-<p>Implements <a class="el" href="classIStorage.html#aa9424a6cbc7c1a7561e83d67098f6c6f">IStorage</a>.</p>
+<p>Implements <a class="el" href="classIStorage.html#aff68aa17e80818a153f2fe93f5b3a9fc">IStorage</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><img src="classInMemoryStorage_a9a7f7ffb2619e29acb56bcdd2ec83e45_icgraph.png" border="0" usemap="#aclassInMemoryStorage_a9a7f7ffb2619e29acb56bcdd2ec83e45_icgraph" loading="lazy" alt=""/></div>
-<map name="aclassInMemoryStorage_a9a7f7ffb2619e29acb56bcdd2ec83e45_icgraph" id="aclassInMemoryStorage_a9a7f7ffb2619e29acb56bcdd2ec83e45_icgraph">
-<area shape="rect" title="Read a previously persisted binary blob." alt="" coords="107,136,281,164"/>
+<div class="center"><img src="classInMemoryStorage_a6f29dad841015cb8201b34f7a0ab2781_icgraph.png" border="0" usemap="#aclassInMemoryStorage_a6f29dad841015cb8201b34f7a0ab2781_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassInMemoryStorage_a6f29dad841015cb8201b34f7a0ab2781_icgraph" id="aclassInMemoryStorage_a6f29dad841015cb8201b34f7a0ab2781_icgraph">
+<area shape="rect" title="Read and verify a previously persisted binary payload." alt="" coords="107,136,281,164"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#ad86d8c1942c6ea5812a6f40e9f8d112e" title=" " alt="" coords="5,5,59,33"/>
 <area shape="poly" title=" " alt="" coords="161,127,50,36,51,31,166,124"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#aa615ba7a40b7e99e25b74209d73d0f5b" title=" " alt="" coords="5,57,59,85"/>
@@ -585,7 +611,7 @@ Here is the caller graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="89,135,60,130,58,125,94,131"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#a36677008dfde604d106d50dd880342c3" title=" " alt="" coords="5,161,59,189"/>
 <area shape="poly" title=" " alt="" coords="90,168,60,173,58,169,93,164"/>
-<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a104c4622a8a47fdc0364403ae2f2bdaa" title=" " alt="" coords="5,213,59,241"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a6e3a9560b81ab67f2ac8a5cef2509076" title=" " alt="" coords="5,213,59,241"/>
 <area shape="poly" title=" " alt="" coords="149,173,60,217,58,212,150,168"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#adaca2476045737d86dd0affdf3af9f39" title=" " alt="" coords="5,265,59,293"/>
 <area shape="poly" title=" " alt="" coords="165,176,53,267,49,263,162,172"/>
@@ -594,8 +620,8 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
-<a id="abace4bce3c2d7aa63c3446c4181e5f6f" name="abace4bce3c2d7aa63c3446c4181e5f6f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#abace4bce3c2d7aa63c3446c4181e5f6f">&#9670;&#160;</a></span>remove()</h2>
+<a id="a02b8ee42ed208a7756955afd5eb3b0ae" name="a02b8ee42ed208a7756955afd5eb3b0ae"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a02b8ee42ed208a7756955afd5eb3b0ae">&#9670;&#160;</a></span>remove()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -606,7 +632,7 @@ Here is the caller graph for this function:</div>
         <tr>
           <td class="memname">int InMemoryStorage::remove </td>
           <td>(</td>
-          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>key</em></span></td><td>)</td>
+          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>key</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -620,18 +646,18 @@ Here is the caller graph for this function:</div>
 <p>Delete a persisted key. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">key</td><td>Subtree-relative key name to remove. </td></tr>
+    <tr><td class="paramname">key</td><td>Numeric storage key to remove (<span class="tt">&lt;= <a class="el" href="namespaceStorageKey.html#a93a75aec8299afed3b11dca9edf6635d">StorageKey::MAX_APP_KEY</a></span>). </td></tr>
   </table>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>0 on success (including if key was absent), or a negative <span class="tt">errno</span> on failure. </dd></dl>
 
-<p>Implements <a class="el" href="classIStorage.html#a6ea095c109d6f65e6efa6ad168a5dee6">IStorage</a>.</p>
+<p>Implements <a class="el" href="classIStorage.html#a84e3f48fb10f99e56b3ba3b7109bf3cf">IStorage</a>.</p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><img src="classInMemoryStorage_abace4bce3c2d7aa63c3446c4181e5f6f_icgraph.png" border="0" usemap="#aclassInMemoryStorage_abace4bce3c2d7aa63c3446c4181e5f6f_icgraph" loading="lazy" alt=""/></div>
-<map name="aclassInMemoryStorage_abace4bce3c2d7aa63c3446c4181e5f6f_icgraph" id="aclassInMemoryStorage_abace4bce3c2d7aa63c3446c4181e5f6f_icgraph">
+<div class="center"><img src="classInMemoryStorage_a02b8ee42ed208a7756955afd5eb3b0ae_icgraph.png" border="0" usemap="#aclassInMemoryStorage_a02b8ee42ed208a7756955afd5eb3b0ae_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassInMemoryStorage_a02b8ee42ed208a7756955afd5eb3b0ae_icgraph" id="aclassInMemoryStorage_a02b8ee42ed208a7756955afd5eb3b0ae_icgraph">
 <area shape="rect" title="Delete a persisted key." alt="" coords="107,32,302,60"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#a7279bd44188693a172861dca50e59238" title=" " alt="" coords="5,5,59,33"/>
 <area shape="poly" title=" " alt="" coords="94,31,59,26,59,21,98,28"/>
@@ -751,22 +777,26 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classInMemoryStorage_a39d070bc826d179c61a00c946687e975_icgraph.png" border="0" usemap="#aclassInMemoryStorage_a39d070bc826d179c61a00c946687e975_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassInMemoryStorage_a39d070bc826d179c61a00c946687e975_icgraph" id="aclassInMemoryStorage_a39d070bc826d179c61a00c946687e975_icgraph">
-<area shape="rect" title=" " alt="" coords="107,76,294,120"/>
-<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a1b11be5aa482ba480e46fc48ddacd9de" title=" " alt="" coords="5,5,59,33"/>
-<area shape="poly" title=" " alt="" coords="135,70,59,34,59,29,139,67"/>
-<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a4f7632639244824d388fde967263eb24" title=" " alt="" coords="5,57,59,85"/>
-<area shape="poly" title=" " alt="" coords="89,82,60,78,59,73,94,79"/>
-<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a41a3b422dc125c05b3799849dd5b7d56" title=" " alt="" coords="5,109,59,137"/>
-<area shape="poly" title=" " alt="" coords="90,116,60,122,58,117,94,113"/>
-<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a07cd3acb3307e156b4af05bca66d0d0c" title=" " alt="" coords="5,161,59,189"/>
-<area shape="poly" title=" " alt="" coords="137,130,60,166,58,161,135,125"/>
+<area shape="rect" title=" " alt="" coords="122,128,309,172"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a1b11be5aa482ba480e46fc48ddacd9de" title=" " alt="" coords="13,5,66,33"/>
+<area shape="poly" title=" " alt="" coords="170,119,60,36,60,31,174,117"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a4f7632639244824d388fde967263eb24" title=" " alt="" coords="13,57,66,85"/>
+<area shape="poly" title=" " alt="" coords="147,122,67,86,66,80,152,119"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a41a3b422dc125c05b3799849dd5b7d56" title=" " alt="" coords="13,109,66,137"/>
+<area shape="poly" title=" " alt="" coords="104,135,68,130,66,125,109,132"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a9cbb931f9dd8c0349f1c19dead9e86b1" title=" " alt="" coords="13,161,66,189"/>
+<area shape="poly" title=" " alt="" coords="104,167,68,174,66,169,108,164"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a07cd3acb3307e156b4af05bca66d0d0c" title=" " alt="" coords="13,213,66,241"/>
+<area shape="poly" title=" " alt="" coords="148,181,68,218,66,213,150,176"/>
+<area shape="rect" href="tst__PumpService_8cpp.html#a33d52ac299e66d8820a566119d5fb200" title=" " alt="" coords="5,265,74,293"/>
+<area shape="poly" title=" " alt="" coords="173,184,61,267,58,263,170,180"/>
 </map>
 </div>
 
 </div>
 </div>
-<a id="a1306eaf56262a2f365b070c5fe63fadc" name="a1306eaf56262a2f365b070c5fe63fadc"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1306eaf56262a2f365b070c5fe63fadc">&#9670;&#160;</a></span>setFailReadKey()</h2>
+<a id="a063c258f8bca87f1113a51cc8e4412c1" name="a063c258f8bca87f1113a51cc8e4412c1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a063c258f8bca87f1113a51cc8e4412c1">&#9670;&#160;</a></span>setFailReadKey()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -777,8 +807,12 @@ Here is the caller graph for this function:</div>
         <tr>
           <td class="memname">void InMemoryStorage::setFailReadKey </td>
           <td>(</td>
-          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>key</em></span></td><td>)</td>
+          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>key</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>err</em></span><span class="paramdefsep"> = </span><span class="paramdefval">-EIO</span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -790,46 +824,56 @@ Here is the caller graph for this function:</div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><img src="classInMemoryStorage_a1306eaf56262a2f365b070c5fe63fadc_icgraph.png" border="0" usemap="#aclassInMemoryStorage_a1306eaf56262a2f365b070c5fe63fadc_icgraph" loading="lazy" alt=""/></div>
-<map name="aclassInMemoryStorage_a1306eaf56262a2f365b070c5fe63fadc_icgraph" id="aclassInMemoryStorage_a1306eaf56262a2f365b070c5fe63fadc_icgraph">
-<area shape="rect" title=" " alt="" coords="107,361,294,406"/>
-<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a0b1249bc721d760b542fbc47d2ccded4" title=" " alt="" coords="5,5,59,33"/>
-<area shape="poly" title=" " alt="" coords="186,346,167,287,138,210,101,127,56,47,50,36,48,31,61,44,106,125,143,208,172,285,191,346"/>
-<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a1429681b7dfaf07320dca87326b0ef04" title=" " alt="" coords="5,57,59,85"/>
-<area shape="poly" title=" " alt="" coords="182,347,133,233,97,165,57,99,49,88,47,83,61,96,102,162,138,231,188,346"/>
-<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a99fb8052234fe97b56e89d03a08a043f" title=" " alt="" coords="5,109,59,137"/>
-<area shape="poly" title=" " alt="" coords="178,347,127,257,57,151,49,140,47,135,61,148,131,254,183,346"/>
-<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a7279bd44188693a172861dca50e59238" title=" " alt="" coords="5,161,59,189"/>
-<area shape="poly" title=" " alt="" coords="171,349,120,281,57,204,48,192,47,187,61,200,124,278,176,347"/>
-<area shape="rect" href="tst__DeliveryLedger_8cpp.html#ad2c7943031c637eb0b07c6d23bd7b915" title=" " alt="" coords="5,213,59,241"/>
-<area shape="poly" title=" " alt="" coords="162,351,49,244,48,239,166,349"/>
-<area shape="rect" href="tst__DeliveryLedger_8cpp.html#abe9ec0958c1bee4a1aa9e3681b396470" title=" " alt="" coords="5,265,59,293"/>
-<area shape="poly" title=" " alt="" coords="148,354,57,296,56,291,152,351"/>
-<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a36677008dfde604d106d50dd880342c3" title=" " alt="" coords="5,317,59,345"/>
-<area shape="poly" title=" " alt="" coords="109,357,60,342,58,337,113,354"/>
-<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a0eedf70a3ed2a4917a0f77db949e87aa" title=" " alt="" coords="5,369,59,397"/>
-<area shape="poly" title=" " alt="" coords="89,385,61,385,58,381,93,381"/>
-<area shape="rect" href="tst__DeliveryLedger_8cpp.html#ab4083a669f533d4c19dd43d00a1dcff4" title=" " alt="" coords="5,421,59,449"/>
-<area shape="poly" title=" " alt="" coords="110,413,61,429,58,425,113,409"/>
-<area shape="rect" href="tst__DeliveryLedger_8cpp.html#ad2d532199c1e1c1d5b72cddd4e3fbf2e" title=" " alt="" coords="5,473,59,501"/>
-<area shape="poly" title=" " alt="" coords="149,416,58,475,54,471,151,412"/>
-<area shape="rect" href="tst__DeliveryLedger_8cpp.html#ae2db6f81ab9cace02e282c461193873d" title=" " alt="" coords="5,525,59,553"/>
-<area shape="poly" title=" " alt="" coords="164,419,51,527,46,523,164,413"/>
-<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a4cb78e27d261043a709bed2c21338436" title=" " alt="" coords="5,577,59,605"/>
-<area shape="poly" title=" " alt="" coords="172,421,124,488,61,566,50,578,45,575,57,563,120,485,175,416"/>
-<area shape="rect" href="tst__PumpService_8cpp.html#a7199892256421140b090240f91c3f767" title=" " alt="" coords="5,629,59,657"/>
-<area shape="poly" title=" " alt="" coords="179,422,131,513,61,618,50,630,46,628,57,615,127,510,182,417"/>
-<area shape="rect" href="tst__PumpService_8cpp.html#aca62beafda0c4f701f4a2b32fa676e3d" title=" " alt="" coords="5,681,59,709"/>
-<area shape="poly" title=" " alt="" coords="186,418,138,536,102,604,61,670,50,683,46,680,57,667,97,601,133,533,184,422"/>
-<area shape="rect" href="tst__PumpService_8cpp.html#aa9b202bf05c834b345a56ccf5001a9aa" title=" " alt="" coords="5,733,59,761"/>
-<area shape="poly" title=" " alt="" coords="190,418,172,481,143,558,106,642,61,722,51,735,47,731,56,719,101,639,138,556,167,479,187,423"/>
+<div class="center"><img src="classInMemoryStorage_a063c258f8bca87f1113a51cc8e4412c1_icgraph.png" border="0" usemap="#aclassInMemoryStorage_a063c258f8bca87f1113a51cc8e4412c1_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassInMemoryStorage_a063c258f8bca87f1113a51cc8e4412c1_icgraph" id="aclassInMemoryStorage_a063c258f8bca87f1113a51cc8e4412c1_icgraph">
+<area shape="rect" title=" " alt="" coords="122,492,309,536"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a0b1249bc721d760b542fbc47d2ccded4" title=" " alt="" coords="13,5,66,33"/>
+<area shape="poly" title=" " alt="" coords="208,476,195,393,171,283,153,222,131,161,104,102,72,47,63,36,62,31,76,44,108,100,136,159,158,221,176,281,201,392,213,476"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a1429681b7dfaf07320dca87326b0ef04" title=" " alt="" coords="13,57,66,85"/>
+<area shape="poly" title=" " alt="" coords="206,476,192,403,166,305,126,199,101,147,72,99,63,88,61,83,76,96,106,145,131,197,171,303,197,401,211,476"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a99fb8052234fe97b56e89d03a08a043f" title=" " alt="" coords="13,109,66,137"/>
+<area shape="poly" title=" " alt="" coords="204,476,187,411,160,327,122,236,98,192,72,151,63,140,61,135,76,148,103,190,127,234,165,325,192,410,209,476"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a7279bd44188693a172861dca50e59238" title=" " alt="" coords="13,161,66,189"/>
+<area shape="poly" title=" " alt="" coords="201,477,182,421,154,350,117,274,72,204,63,192,61,187,76,200,122,272,159,348,187,419,206,476"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#ad2c7943031c637eb0b07c6d23bd7b915" title=" " alt="" coords="13,213,66,241"/>
+<area shape="poly" title=" " alt="" coords="197,478,148,374,113,313,72,256,62,244,60,239,76,252,117,310,153,371,202,477"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#abe9ec0958c1bee4a1aa9e3681b396470" title=" " alt="" coords="13,265,66,293"/>
+<area shape="poly" title=" " alt="" coords="192,479,141,398,108,351,72,308,61,296,60,291,76,304,112,348,146,395,197,478"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a36677008dfde604d106d50dd880342c3" title=" " alt="" coords="13,317,66,345"/>
+<area shape="poly" title=" " alt="" coords="183,480,133,423,72,360,61,348,59,343,76,356,137,419,188,479"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a0eedf70a3ed2a4917a0f77db949e87aa" title=" " alt="" coords="13,369,66,397"/>
+<area shape="poly" title=" " alt="" coords="170,483,60,400,59,395,174,481"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#ab4083a669f533d4c19dd43d00a1dcff4" title=" " alt="" coords="13,421,66,449"/>
+<area shape="poly" title=" " alt="" coords="147,486,68,449,66,444,152,483"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#ad2d532199c1e1c1d5b72cddd4e3fbf2e" title=" " alt="" coords="13,473,66,501"/>
+<area shape="poly" title=" " alt="" coords="104,499,68,493,65,489,108,496"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#ae2db6f81ab9cace02e282c461193873d" title=" " alt="" coords="13,525,66,553"/>
+<area shape="poly" title=" " alt="" coords="105,532,68,537,65,533,108,528"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#ad1d5323d179af7193ba2539bb92f3bdc" title=" " alt="" coords="13,577,66,605"/>
+<area shape="poly" title=" " alt="" coords="147,545,69,581,65,578,150,541"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a8d5628ca8055eaf7217cdf342bb92ad2" title=" " alt="" coords="13,629,66,657"/>
+<area shape="poly" title=" " alt="" coords="170,548,62,631,58,627,172,543"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a4cb78e27d261043a709bed2c21338436" title=" " alt="" coords="13,681,66,709"/>
+<area shape="poly" title=" " alt="" coords="185,550,137,607,75,670,62,682,57,679,72,667,133,604,187,545"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a87827f35703cbcf248da34f6b66ffcaa" title=" " alt="" coords="13,733,66,761"/>
+<area shape="poly" title=" " alt="" coords="193,552,146,632,112,678,76,722,63,734,58,731,72,719,108,675,141,629,195,547"/>
+<area shape="rect" href="tst__PumpService_8cpp.html#a7199892256421140b090240f91c3f767" title=" " alt="" coords="13,785,66,813"/>
+<area shape="poly" title=" " alt="" coords="198,553,153,656,117,717,76,774,63,786,59,783,72,771,113,714,148,654,201,548"/>
+<area shape="rect" href="tst__PumpService_8cpp.html#aca62beafda0c4f701f4a2b32fa676e3d" title=" " alt="" coords="13,837,66,865"/>
+<area shape="poly" title=" " alt="" coords="204,549,187,609,159,679,122,755,76,826,64,838,59,835,72,823,117,752,154,677,182,607,202,554"/>
+<area shape="rect" href="tst__PumpService_8cpp.html#aa9b202bf05c834b345a56ccf5001a9aa" title=" " alt="" coords="13,889,66,917"/>
+<area shape="poly" title=" " alt="" coords="207,549,192,617,165,702,127,792,103,837,76,878,64,890,60,887,72,875,98,834,122,790,160,700,187,616,205,554"/>
+<area shape="rect" href="tst__PumpService_8cpp.html#a33d52ac299e66d8820a566119d5fb200" title=" " alt="" coords="5,941,74,969"/>
+<area shape="poly" title=" " alt="" coords="209,549,197,626,171,724,131,830,106,882,76,930,64,943,60,939,72,927,101,879,126,828,166,722,191,625,208,554"/>
+<area shape="rect" href="tst__PumpService_8cpp.html#aece6faf8b157db4b4b782eedf4084d82" title=" " alt="" coords="5,993,74,1021"/>
+<area shape="poly" title=" " alt="" coords="211,549,200,635,176,746,158,806,136,867,108,927,76,982,64,995,61,991,72,979,104,924,131,865,153,805,171,744,195,634,209,554"/>
 </map>
 </div>
 
 </div>
 </div>
-<a id="af70f68ef652a582b297f775663a8f111" name="af70f68ef652a582b297f775663a8f111"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af70f68ef652a582b297f775663a8f111">&#9670;&#160;</a></span>setOnWrite()</h2>
+<a id="a614edae754fc0dbec18180c3c1fc9a38" name="a614edae754fc0dbec18180c3c1fc9a38"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a614edae754fc0dbec18180c3c1fc9a38">&#9670;&#160;</a></span>setOnWrite()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -840,7 +884,7 @@ Here is the caller graph for this function:</div>
         <tr>
           <td class="memname">void InMemoryStorage::setOnWrite </td>
           <td>(</td>
-          <td class="paramtype">std::function&lt; void(const std::string &amp;)&gt;</td>          <td class="paramname"><span class="paramname"><em>cb</em></span></td><td>)</td>
+          <td class="paramtype">std::function&lt; void(uint32_t)&gt;</td>          <td class="paramname"><span class="paramname"><em>cb</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -853,20 +897,22 @@ Here is the caller graph for this function:</div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><img src="classInMemoryStorage_af70f68ef652a582b297f775663a8f111_icgraph.png" border="0" usemap="#aclassInMemoryStorage_af70f68ef652a582b297f775663a8f111_icgraph" loading="lazy" alt=""/></div>
-<map name="aclassInMemoryStorage_af70f68ef652a582b297f775663a8f111_icgraph" id="aclassInMemoryStorage_af70f68ef652a582b297f775663a8f111_icgraph">
-<area shape="rect" title=" " alt="" coords="107,32,325,60"/>
+<div class="center"><img src="classInMemoryStorage_a614edae754fc0dbec18180c3c1fc9a38_icgraph.png" border="0" usemap="#aclassInMemoryStorage_a614edae754fc0dbec18180c3c1fc9a38_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassInMemoryStorage_a614edae754fc0dbec18180c3c1fc9a38_icgraph" id="aclassInMemoryStorage_a614edae754fc0dbec18180c3c1fc9a38_icgraph">
+<area shape="rect" title=" " alt="" coords="107,57,325,85"/>
 <area shape="rect" href="tst__DeliveryLedger_8cpp.html#a99fb8052234fe97b56e89d03a08a043f" title=" " alt="" coords="5,5,59,33"/>
-<area shape="poly" title=" " alt="" coords="100,31,60,26,59,20,104,28"/>
-<area shape="rect" href="tst__PumpService_8cpp.html#a0ce5b751fd429ed52cd926d6082b7557" title=" " alt="" coords="5,57,59,85"/>
-<area shape="poly" title=" " alt="" coords="94,63,60,70,59,65,99,61"/>
+<area shape="poly" title=" " alt="" coords="148,54,59,29,59,24,151,51"/>
+<area shape="rect" href="tst__DeliveryLedger_8cpp.html#a9cbb931f9dd8c0349f1c19dead9e86b1" title=" " alt="" coords="5,57,59,85"/>
+<area shape="poly" title=" " alt="" coords="89,73,60,74,59,69,93,70"/>
+<area shape="rect" href="tst__PumpService_8cpp.html#a0ce5b751fd429ed52cd926d6082b7557" title=" " alt="" coords="5,109,59,137"/>
+<area shape="poly" title=" " alt="" coords="150,92,60,118,58,113,149,87"/>
 </map>
 </div>
 
 </div>
 </div>
-<a id="a6ca3acdea26266eb9392eb51dde2e51e" name="a6ca3acdea26266eb9392eb51dde2e51e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6ca3acdea26266eb9392eb51dde2e51e">&#9670;&#160;</a></span>write()</h2>
+<a id="a12ce74970597aaadb33f6aa048fdeeec" name="a12ce74970597aaadb33f6aa048fdeeec"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a12ce74970597aaadb33f6aa048fdeeec">&#9670;&#160;</a></span>write()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -877,7 +923,7 @@ Here is the caller graph for this function:</div>
         <tr>
           <td class="memname">int InMemoryStorage::write </td>
           <td>(</td>
-          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>key</em></span>, </td>
+          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>key</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -897,22 +943,44 @@ Here is the caller graph for this function:</div>
 </table>
 </div><div class="memdoc">
 
-<p>Persist a binary blob under a short key name (subtree-relative). </p>
+<p>Persist a binary payload under a fixed numeric key with integrity protection. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">key</td><td>Subtree-relative key name. </td></tr>
+    <tr><td class="paramname">key</td><td>Numeric storage key (<span class="tt">&lt;= <a class="el" href="namespaceStorageKey.html#a93a75aec8299afed3b11dca9edf6635d">StorageKey::MAX_APP_KEY</a></span>). </td></tr>
     <tr><td class="paramname">data</td><td>Pointer to binary payload to write. </td></tr>
-    <tr><td class="paramname">len</td><td>Payload length in bytes (must not exceed <span class="tt"><a class="el" href="classIStorage.html#ae2da68fe7646bca2a35b986c80ffa4e1" title="Maximum single blob size guaranteed to fit in a 4096-byte NVS sector with overhead.">MAX_BLOB_BYTES</a></span>). </td></tr>
+    <tr><td class="paramname">len</td><td>Payload length in bytes (<span class="tt">1..<a class="el" href="classIStorage.html#ae2da68fe7646bca2a35b986c80ffa4e1" title="Maximum single payload size in bytes (fits inside one 4096-byte ZMS sector with CRC and ATE overhead)...">MAX_BLOB_BYTES</a></span>). </td></tr>
   </table>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>0 on success, or a negative <span class="tt">errno</span> on failure. </dd></dl>
 
-<p>Implements <a class="el" href="classIStorage.html#ac1246ac97c6ca3bdac9d91fea4543e22">IStorage</a>.</p>
+<p>Implements <a class="el" href="classIStorage.html#aa7bf212fb7c96ddfb9a61f4bbcf28e76">IStorage</a>.</p>
 
 </div>
 </div>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="a5b4a5c39dc91e965a71b993193aa6436" name="a5b4a5c39dc91e965a71b993193aa6436"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5b4a5c39dc91e965a71b993193aa6436">&#9670;&#160;</a></span>CRC_BYTES</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">size_t InMemoryStorage::CRC_BYTES = sizeof(uint32_t)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="ae07a0f8184b8b81a03b772c57039bb5b" name="ae07a0f8184b8b81a03b772c57039bb5b"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ae07a0f8184b8b81a03b772c57039bb5b">&#9670;&#160;</a></span>mFailAllWrites</h2>
 
@@ -979,8 +1047,8 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
-<a id="a3bd371d8692664b9a18690322d3c7481" name="a3bd371d8692664b9a18690322d3c7481"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3bd371d8692664b9a18690322d3c7481">&#9670;&#160;</a></span>mFailReadKey</h2>
+<a id="a962cc1fce2c896a1953fb54a57cec709" name="a962cc1fce2c896a1953fb54a57cec709"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a962cc1fce2c896a1953fb54a57cec709">&#9670;&#160;</a></span>mFailReadError</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -989,7 +1057,29 @@ Here is the caller graph for this function:</div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">std::string InMemoryStorage::mFailReadKey</td>
+          <td class="memname">int InMemoryStorage::mFailReadError {-EIO}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ad2204395442ee43e80c1d5abaaa5d181" name="ad2204395442ee43e80c1d5abaaa5d181"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad2204395442ee43e80c1d5abaaa5d181">&#9670;&#160;</a></span>mFailReadKey</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::optional&lt;uint32_t&gt; InMemoryStorage::mFailReadKey</td>
         </tr>
       </table>
   </td>
@@ -1023,8 +1113,8 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
-<a id="a2295034f51924f62bb57fb2dcd64d56d" name="a2295034f51924f62bb57fb2dcd64d56d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2295034f51924f62bb57fb2dcd64d56d">&#9670;&#160;</a></span>mLoadAllCount</h2>
+<a id="a45afea647288ae17874078cf98222b01" name="a45afea647288ae17874078cf98222b01"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a45afea647288ae17874078cf98222b01">&#9670;&#160;</a></span>mOnWrite</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1033,29 +1123,7 @@ Here is the caller graph for this function:</div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">size_t InMemoryStorage::mLoadAllCount {0U}</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a070d2c3fcb3a99b7866270b19b9b473b" name="a070d2c3fcb3a99b7866270b19b9b473b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a070d2c3fcb3a99b7866270b19b9b473b">&#9670;&#160;</a></span>mOnWrite</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">std::function&lt;void(const std::string &amp;)&gt; InMemoryStorage::mOnWrite</td>
+          <td class="memname">std::function&lt;void(uint32_t)&gt; InMemoryStorage::mOnWrite</td>
         </tr>
       </table>
   </td>
@@ -1089,8 +1157,8 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
-<a id="a45ac2dc8dade7c23bb977032b4e807d4" name="a45ac2dc8dade7c23bb977032b4e807d4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a45ac2dc8dade7c23bb977032b4e807d4">&#9670;&#160;</a></span>mStore</h2>
+<a id="aee89487a57ae01b173aa0ca2edac4537" name="aee89487a57ae01b173aa0ca2edac4537"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aee89487a57ae01b173aa0ca2edac4537">&#9670;&#160;</a></span>mStore</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1099,7 +1167,7 @@ Here is the caller graph for this function:</div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">std::map&lt;std::string, std::vector&lt;uint8_t&gt; &gt; InMemoryStorage::mStore</td>
+          <td class="memname">std::map&lt;uint32_t, std::vector&lt;uint8_t&gt; &gt; InMemoryStorage::mStore</td>
         </tr>
       </table>
   </td>

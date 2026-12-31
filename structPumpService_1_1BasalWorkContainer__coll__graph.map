@@ -20,7 +20,7 @@
 <area shape="rect" id="Node000008" href="$classDeliveryLedger.html" title=" " alt="" coords="526,466,646,494"/>
 <area shape="poly" id="edge7_Node000002_Node000008" title=" " alt="" coords="661,471,1306,421,1302,424,662,476"/>
 <area shape="poly" id="edge17_Node000016_Node000008" title=" " alt="" coords="620,455,669,432,771,410,898,394,893,396,771,415,671,437,623,460"/>
-<area shape="rect" id="Node000009" href="$classIStorage.html" title=" " alt="" coords="269,537,344,564"/>
+<area shape="rect" id="Node000009" href="$classIStorage.html" title="Key&#45;value non&#45;volatile storage interface with end&#45;to&#45;end data integrity checks." alt="" coords="269,537,344,564"/>
 <area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="358,547,427,540,500,523,534,509,566,492,562,495,536,513,502,529,428,545,360,552"/>
 <area shape="rect" id="Node000010" href="$structSafetyLimits.html" title=" " alt="" coords="255,346,358,374"/>
 <area shape="poly" id="edge9_Node000008_Node000010" title=" " alt="" coords="373,373,437,392,502,419,539,441,570,465,565,466,536,445,500,423,435,397,374,378"/>

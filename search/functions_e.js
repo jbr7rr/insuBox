@@ -10,6 +10,5 @@ var searchData=
   ['nextoffsetchange_7',['nextOffsetChange',['../namespacelocal__time.html#a3a22fc4bb87d72f747326f8ed844e531',1,'local_time']]],
   ['nextpagebutton_8',['nextPageButton',['../classhmi__ui_1_1BasalEditorScreen.html#afd5c3ffc5d448a14c8cca2ac90404f4c',1,'hmi_ui::BasalEditorScreen']]],
   ['now_9',['now',['../classIClock.html#a002a8408bbdbedaf2baccfb7729b9ed6',1,'IClock::now()'],['../classSystemClock.html#aa9ca1b881283f420f20b06c59462b750',1,'SystemClock::now()'],['../classFakeClock.html#a557c31f18ca945333237622fefd9b55a',1,'FakeClock::now()']]],
-  ['nstoticks_10',['nsToTicks',['../classCounterStepTimer.html#a5a1894f3215df15a828e2ad02bb7210a',1,'CounterStepTimer']]],
-  ['nvsstorage_11',['NvsStorage',['../classNvsStorage.html#a768397da9ea916613267eeb8d9e3dda7',1,'NvsStorage']]]
+  ['nstoticks_10',['nsToTicks',['../classCounterStepTimer.html#a5a1894f3215df15a828e2ad02bb7210a',1,'CounterStepTimer']]]
 ];

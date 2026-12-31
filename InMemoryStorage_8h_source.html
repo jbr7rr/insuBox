@@ -99,255 +99,264 @@ $(function(){initNavTree('InMemoryStorage_8h_source.html','',''); });
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="preprocessor">#include &lt;cstring&gt;</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="preprocessor">#include &lt;functional&gt;</span></div>
 <div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="preprocessor">#include &lt;map&gt;</span></div>
-<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="preprocessor">#include &lt;<a class="code" href="IStorage_8h.html">pump/IStorage.h</a>&gt;</span></div>
-<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="preprocessor">#include &lt;string&gt;</span></div>
+<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="preprocessor">#include &lt;optional&gt;</span></div>
+<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="preprocessor">#include &lt;<a class="code" href="IStorage_8h.html">utils/IStorage.h</a>&gt;</span></div>
 <div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="preprocessor">#include &lt;vector&gt;</span></div>
-<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span> </div>
-<div class="foldopen" id="foldopen00013" data-start="{" data-end="};">
-<div class="line"><a id="l00013" name="l00013"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html">   13</a></span><span class="keyword">class </span><a class="code hl_class" href="classInMemoryStorage.html">InMemoryStorage</a> final : <span class="keyword">public</span> <a class="code hl_class" href="classIStorage.html">IStorage</a></div>
-<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span>{</div>
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span><span class="keyword">public</span>:</div>
-<div class="foldopen" id="foldopen00016" data-start="{" data-end="}">
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#a9c3cbe5504e0fe4785ff04d6ba13a0d6">   16</a></span>    <span class="keywordtype">int</span> <a class="code hl_function" href="classInMemoryStorage.html#a9c3cbe5504e0fe4785ff04d6ba13a0d6">init</a>()<span class="keyword"> override</span></div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="keyword">    </span>{</div>
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>        <span class="keywordflow">if</span> (<a class="code hl_variable" href="classInMemoryStorage.html#a94279177d89f058699240faacf33c7b6">mFailInit</a>)</div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>        {</div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>            <span class="keywordflow">return</span> -EIO;</div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>        }</div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>        <span class="keywordflow">return</span> 0;</div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>    }</div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="preprocessor">#include &lt;zephyr/sys/crc.h&gt;</span></div>
+<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span> </div>
+<div class="foldopen" id="foldopen00014" data-start="{" data-end="};">
+<div class="line"><a id="l00014" name="l00014"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html">   14</a></span><span class="keyword">class </span><a class="code hl_class" href="classInMemoryStorage.html">InMemoryStorage</a> final : <span class="keyword">public</span> <a class="code hl_class" href="classIStorage.html">IStorage</a></div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span>{</div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="keyword">public</span>:</div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#a5b4a5c39dc91e965a71b993193aa6436">   17</a></span>    <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">size_t</span> <a class="code hl_variable" href="classInMemoryStorage.html#a5b4a5c39dc91e965a71b993193aa6436">CRC_BYTES</a> = <span class="keyword">sizeof</span>(uint32_t);</div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span> </div>
+<div class="foldopen" id="foldopen00019" data-start="{" data-end="}">
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#a9c3cbe5504e0fe4785ff04d6ba13a0d6">   19</a></span>    <span class="keywordtype">int</span> <a class="code hl_function" href="classInMemoryStorage.html#a9c3cbe5504e0fe4785ff04d6ba13a0d6">init</a>()<span class="keyword"> override</span></div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="keyword">    </span>{</div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>        <span class="keywordflow">if</span> (<a class="code hl_variable" href="classInMemoryStorage.html#a94279177d89f058699240faacf33c7b6">mFailInit</a>)</div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>        {</div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>            <span class="keywordflow">return</span> -EIO;</div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>        }</div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>        <span class="keywordflow">return</span> 0;</div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>    }</div>
 </div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span> </div>
-<div class="foldopen" id="foldopen00025" data-start="{" data-end="}">
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#a6ca3acdea26266eb9392eb51dde2e51e">   25</a></span>    <span class="keywordtype">int</span> <a class="code hl_function" href="classInMemoryStorage.html#a6ca3acdea26266eb9392eb51dde2e51e">write</a>(<span class="keyword">const</span> <span class="keywordtype">char</span> *key, <span class="keyword">const</span> <span class="keywordtype">void</span> *data, <span class="keywordtype">size_t</span> len)<span class="keyword"> override</span></div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span><span class="keyword">    </span>{</div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>        <span class="keywordflow">if</span> (key == <span class="keyword">nullptr</span> || data == <span class="keyword">nullptr</span> || len == 0U || len &gt; <a class="code hl_variable" href="classIStorage.html#ae2da68fe7646bca2a35b986c80ffa4e1">MAX_BLOB_BYTES</a>)</div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>        {</div>
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>            <span class="keywordflow">return</span> -EINVAL;</div>
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>        }</div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>        <span class="keywordflow">if</span> (<a class="code hl_variable" href="classInMemoryStorage.html#a678d5e4e3c516dda15bf68da72ef4a87">mFailNextWrite</a>)</div>
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>        {</div>
-<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>            <a class="code hl_variable" href="classInMemoryStorage.html#a678d5e4e3c516dda15bf68da72ef4a87">mFailNextWrite</a> = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>            <span class="keywordflow">return</span> -EIO;</div>
-<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>        }</div>
-<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>        <span class="keywordflow">if</span> (<a class="code hl_variable" href="classInMemoryStorage.html#ae07a0f8184b8b81a03b772c57039bb5b">mFailAllWrites</a>)</div>
-<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>        {</div>
-<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>            <span class="keywordflow">return</span> -EIO;</div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>        }</div>
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span> </div>
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>        <span class="keyword">const</span> <span class="keyword">auto</span> *bytes = <span class="keyword">static_cast&lt;</span><span class="keyword">const </span>uint8_t *<span class="keyword">&gt;</span>(data);</div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>        <a class="code hl_variable" href="classInMemoryStorage.html#a45ac2dc8dade7c23bb977032b4e807d4">mStore</a>[std::string(key)] = std::vector&lt;uint8_t&gt;(bytes, bytes + len);</div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>        ++<a class="code hl_variable" href="classInMemoryStorage.html#acaee6c79787cdb0dc81aa03ae9142eea">mWriteCount</a>;</div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>        <a class="code hl_variable" href="classInMemoryStorage.html#a61e834b9dda6a992f8355aac76833566">mLastWriteBytes</a> = len;</div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>        <span class="keywordflow">if</span> (<a class="code hl_variable" href="classInMemoryStorage.html#a070d2c3fcb3a99b7866270b19b9b473b">mOnWrite</a>)</div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>        {</div>
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>            <a class="code hl_variable" href="classInMemoryStorage.html#a070d2c3fcb3a99b7866270b19b9b473b">mOnWrite</a>(std::string(key));</div>
-<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>        }</div>
-<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>        <span class="keywordflow">return</span> 0;</div>
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>    }</div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span> </div>
+<div class="foldopen" id="foldopen00028" data-start="{" data-end="}">
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#a12ce74970597aaadb33f6aa048fdeeec">   28</a></span>    <span class="keywordtype">int</span> <a class="code hl_function" href="classInMemoryStorage.html#a12ce74970597aaadb33f6aa048fdeeec">write</a>(uint32_t key, <span class="keyword">const</span> <span class="keywordtype">void</span> *data, <span class="keywordtype">size_t</span> len)<span class="keyword"> override</span></div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span><span class="keyword">    </span>{</div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>        <span class="keywordflow">if</span> (key &gt; <a class="code hl_variable" href="namespaceStorageKey.html#a93a75aec8299afed3b11dca9edf6635d">StorageKey::MAX_APP_KEY</a> || data == <span class="keyword">nullptr</span> || len == 0U || len &gt; <a class="code hl_variable" href="classIStorage.html#ae2da68fe7646bca2a35b986c80ffa4e1">MAX_BLOB_BYTES</a>)</div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>        {</div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>            <span class="keywordflow">return</span> -EINVAL;</div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>        }</div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>        <span class="keywordflow">if</span> (<a class="code hl_variable" href="classInMemoryStorage.html#a678d5e4e3c516dda15bf68da72ef4a87">mFailNextWrite</a>)</div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>        {</div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>            <a class="code hl_variable" href="classInMemoryStorage.html#a678d5e4e3c516dda15bf68da72ef4a87">mFailNextWrite</a> = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>            <span class="keywordflow">return</span> -EIO;</div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>        }</div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>        <span class="keywordflow">if</span> (<a class="code hl_variable" href="classInMemoryStorage.html#ae07a0f8184b8b81a03b772c57039bb5b">mFailAllWrites</a>)</div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>        {</div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>            <span class="keywordflow">return</span> -EIO;</div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>        }</div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span> </div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>        <span class="keyword">const</span> <span class="keyword">auto</span> *bytes = <span class="keyword">static_cast&lt;</span><span class="keyword">const </span>uint8_t *<span class="keyword">&gt;</span>(data);</div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>        std::vector&lt;uint8_t&gt; entry(len + <a class="code hl_variable" href="classInMemoryStorage.html#a5b4a5c39dc91e965a71b993193aa6436">CRC_BYTES</a>);</div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>        std::memcpy(entry.data(), bytes, len);</div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>        <span class="keyword">const</span> uint32_t crc = crc32_ieee(bytes, len);</div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>        std::memcpy(entry.data() + len, &amp;crc, <a class="code hl_variable" href="classInMemoryStorage.html#a5b4a5c39dc91e965a71b993193aa6436">CRC_BYTES</a>);</div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>        <a class="code hl_variable" href="classInMemoryStorage.html#aee89487a57ae01b173aa0ca2edac4537">mStore</a>[key] = std::move(entry);</div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>        ++<a class="code hl_variable" href="classInMemoryStorage.html#acaee6c79787cdb0dc81aa03ae9142eea">mWriteCount</a>;</div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>        <a class="code hl_variable" href="classInMemoryStorage.html#a61e834b9dda6a992f8355aac76833566">mLastWriteBytes</a> = len;</div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>        <span class="keywordflow">if</span> (<a class="code hl_variable" href="classInMemoryStorage.html#a45afea647288ae17874078cf98222b01">mOnWrite</a>)</div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>        {</div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>            <a class="code hl_variable" href="classInMemoryStorage.html#a45afea647288ae17874078cf98222b01">mOnWrite</a>(key);</div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>        }</div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>        <span class="keywordflow">return</span> 0;</div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>    }</div>
 </div>
-<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span> </div>
-<div class="foldopen" id="foldopen00052" data-start="{" data-end="}">
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#a9a7f7ffb2619e29acb56bcdd2ec83e45">   52</a></span>    <span class="keywordtype">int</span> <a class="code hl_function" href="classInMemoryStorage.html#a9a7f7ffb2619e29acb56bcdd2ec83e45">read</a>(<span class="keyword">const</span> <span class="keywordtype">char</span> *key, <span class="keywordtype">void</span> *data, <span class="keywordtype">size_t</span> maxLen, <span class="keywordtype">size_t</span> &amp;actualLen)<span class="keyword"> override</span></div>
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span><span class="keyword">    </span>{</div>
-<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>        actualLen = 0U;</div>
-<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>        ++<a class="code hl_variable" href="classInMemoryStorage.html#afb7d8571ad3714ac50ec1dd1ed34e4df">mReadCount</a>;</div>
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>        <span class="keywordflow">if</span> (key == <span class="keyword">nullptr</span> || data == <span class="keyword">nullptr</span> || maxLen == 0U)</div>
-<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>        {</div>
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>            <span class="keywordflow">return</span> -EINVAL;</div>
-<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>        }</div>
-<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>        <span class="keywordflow">if</span> (!<a class="code hl_variable" href="classInMemoryStorage.html#a3bd371d8692664b9a18690322d3c7481">mFailReadKey</a>.empty() &amp;&amp; <a class="code hl_variable" href="classInMemoryStorage.html#a3bd371d8692664b9a18690322d3c7481">mFailReadKey</a> == key)</div>
-<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>        {</div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>            <span class="keywordflow">return</span> -EIO;</div>
-<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>        }</div>
-<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span> </div>
-<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>        <span class="keyword">const</span> <span class="keyword">auto</span> it = <a class="code hl_variable" href="classInMemoryStorage.html#a45ac2dc8dade7c23bb977032b4e807d4">mStore</a>.find(std::string(key));</div>
-<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>        <span class="keywordflow">if</span> (it == <a class="code hl_variable" href="classInMemoryStorage.html#a45ac2dc8dade7c23bb977032b4e807d4">mStore</a>.end())</div>
-<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>        {</div>
-<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>            <span class="keywordflow">return</span> -ENOENT;</div>
-<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>        }</div>
-<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>        <span class="keywordflow">if</span> (it-&gt;second.size() &gt; maxLen)</div>
-<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>        {</div>
-<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>            <span class="keywordflow">return</span> -ENOSPC;</div>
-<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>        }</div>
-<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span> </div>
-<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>        std::memcpy(data, it-&gt;second.data(), it-&gt;second.size());</div>
-<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>        actualLen = it-&gt;second.size();</div>
-<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>        <span class="keywordflow">return</span> 0;</div>
-<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>    }</div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span> </div>
+<div class="foldopen" id="foldopen00059" data-start="{" data-end="}">
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#a6f29dad841015cb8201b34f7a0ab2781">   59</a></span>    <span class="keywordtype">int</span> <a class="code hl_function" href="classInMemoryStorage.html#a6f29dad841015cb8201b34f7a0ab2781">read</a>(uint32_t key, <span class="keywordtype">void</span> *data, <span class="keywordtype">size_t</span> maxLen, <span class="keywordtype">size_t</span> &amp;actualLen)<span class="keyword"> override</span></div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span><span class="keyword">    </span>{</div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>        actualLen = 0U;</div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>        ++<a class="code hl_variable" href="classInMemoryStorage.html#afb7d8571ad3714ac50ec1dd1ed34e4df">mReadCount</a>;</div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>        <span class="keywordflow">if</span> (key &gt; <a class="code hl_variable" href="namespaceStorageKey.html#a93a75aec8299afed3b11dca9edf6635d">StorageKey::MAX_APP_KEY</a> || data == <span class="keyword">nullptr</span> || maxLen == 0U)</div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>        {</div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>            <span class="keywordflow">return</span> -EINVAL;</div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>        }</div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>        <span class="keywordflow">if</span> (<a class="code hl_variable" href="classInMemoryStorage.html#ad2204395442ee43e80c1d5abaaa5d181">mFailReadKey</a>.has_value() &amp;&amp; *<a class="code hl_variable" href="classInMemoryStorage.html#ad2204395442ee43e80c1d5abaaa5d181">mFailReadKey</a> == key)</div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>        {</div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>            <span class="keywordflow">return</span> <a class="code hl_variable" href="classInMemoryStorage.html#a962cc1fce2c896a1953fb54a57cec709">mFailReadError</a>;</div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>        }</div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span> </div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>        <span class="keyword">const</span> <span class="keyword">auto</span> it = <a class="code hl_variable" href="classInMemoryStorage.html#aee89487a57ae01b173aa0ca2edac4537">mStore</a>.find(key);</div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>        <span class="keywordflow">if</span> (it == <a class="code hl_variable" href="classInMemoryStorage.html#aee89487a57ae01b173aa0ca2edac4537">mStore</a>.end())</div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>        {</div>
+<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>            <span class="keywordflow">return</span> -ENOENT;</div>
+<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>        }</div>
+<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>        <span class="keywordflow">if</span> (it-&gt;second.size() &lt;= <a class="code hl_variable" href="classInMemoryStorage.html#a5b4a5c39dc91e965a71b993193aa6436">CRC_BYTES</a>)</div>
+<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>        {</div>
+<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>            <span class="keywordflow">return</span> -EILSEQ;</div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>        }</div>
+<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span> </div>
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>        <span class="keyword">const</span> <span class="keywordtype">size_t</span> payloadLen = it-&gt;second.size() - <a class="code hl_variable" href="classInMemoryStorage.html#a5b4a5c39dc91e965a71b993193aa6436">CRC_BYTES</a>;</div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>        uint32_t storedCrc = 0U;</div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>        std::memcpy(&amp;storedCrc, it-&gt;second.data() + payloadLen, <a class="code hl_variable" href="classInMemoryStorage.html#a5b4a5c39dc91e965a71b993193aa6436">CRC_BYTES</a>);</div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>        <span class="keyword">const</span> uint32_t computedCrc = crc32_ieee(it-&gt;second.data(), payloadLen);</div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>        <span class="keywordflow">if</span> (storedCrc != computedCrc)</div>
+<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>        {</div>
+<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>            <span class="keywordflow">return</span> -EILSEQ;</div>
+<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>        }</div>
+<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>        <span class="keywordflow">if</span> (payloadLen &gt; maxLen)</div>
+<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>        {</div>
+<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>            <span class="keywordflow">return</span> -ENOSPC;</div>
+<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>        }</div>
+<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span> </div>
+<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>        std::memcpy(data, it-&gt;second.data(), payloadLen);</div>
+<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>        actualLen = payloadLen;</div>
+<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>        <span class="keywordflow">return</span> 0;</div>
+<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>    }</div>
 </div>
-<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span> </div>
-<div class="foldopen" id="foldopen00080" data-start="{" data-end="}">
-<div class="line"><a id="l00080" name="l00080"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#abace4bce3c2d7aa63c3446c4181e5f6f">   80</a></span>    <span class="keywordtype">int</span> <a class="code hl_function" href="classInMemoryStorage.html#abace4bce3c2d7aa63c3446c4181e5f6f">remove</a>(<span class="keyword">const</span> <span class="keywordtype">char</span> *key)<span class="keyword"> override</span></div>
-<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span><span class="keyword">    </span>{</div>
-<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>        <span class="keywordflow">if</span> (key == <span class="keyword">nullptr</span>)</div>
-<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>        {</div>
-<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>            <span class="keywordflow">return</span> -EINVAL;</div>
-<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>        }</div>
-<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>        <a class="code hl_variable" href="classInMemoryStorage.html#a45ac2dc8dade7c23bb977032b4e807d4">mStore</a>.erase(std::string(key));</div>
-<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>        <span class="keywordflow">return</span> 0;</div>
-<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>    }</div>
+<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span> </div>
+<div class="foldopen" id="foldopen00100" data-start="{" data-end="}">
+<div class="line"><a id="l00100" name="l00100"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#a02b8ee42ed208a7756955afd5eb3b0ae">  100</a></span>    <span class="keywordtype">int</span> <a class="code hl_function" href="classInMemoryStorage.html#a02b8ee42ed208a7756955afd5eb3b0ae">remove</a>(uint32_t key)<span class="keyword"> override</span></div>
+<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span><span class="keyword">    </span>{</div>
+<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>        <span class="keywordflow">if</span> (key &gt; <a class="code hl_variable" href="namespaceStorageKey.html#a93a75aec8299afed3b11dca9edf6635d">StorageKey::MAX_APP_KEY</a>)</div>
+<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>        {</div>
+<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>            <span class="keywordflow">return</span> -EINVAL;</div>
+<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>        }</div>
+<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>        <a class="code hl_variable" href="classInMemoryStorage.html#aee89487a57ae01b173aa0ca2edac4537">mStore</a>.erase(key);</div>
+<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>        <span class="keywordflow">return</span> 0;</div>
+<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>    }</div>
 </div>
-<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span> </div>
-<div class="foldopen" id="foldopen00090" data-start="{" data-end="}">
-<div class="line"><a id="l00090" name="l00090"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#a899e23643ba17bc639f303261b52c663">   90</a></span>    <span class="keywordtype">int</span> <a class="code hl_function" href="classInMemoryStorage.html#a899e23643ba17bc639f303261b52c663">loadAll</a>(<a class="code hl_typedef" href="classIStorage.html#a977e9a3be2323daf098bd93a07311a8c">LoadAllCallback</a> cb, <span class="keywordtype">void</span> *ctx, <span class="keywordtype">void</span> *scratch, <span class="keywordtype">size_t</span> scratchSize)<span class="keyword"> override</span></div>
-<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span><span class="keyword">    </span>{</div>
-<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>        <span class="keywordflow">if</span> (cb == <span class="keyword">nullptr</span> || scratch == <span class="keyword">nullptr</span> || scratchSize == 0U)</div>
-<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>        {</div>
-<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>            <span class="keywordflow">return</span> -EINVAL;</div>
-<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>        }</div>
-<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>        ++<a class="code hl_variable" href="classInMemoryStorage.html#a2295034f51924f62bb57fb2dcd64d56d">mLoadAllCount</a>;</div>
-<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>        <span class="keywordtype">bool</span> failKeyDelivered = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>        <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span> &amp;entry : <a class="code hl_variable" href="classInMemoryStorage.html#a45ac2dc8dade7c23bb977032b4e807d4">mStore</a>)</div>
-<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>        {</div>
-<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>            <span class="keywordflow">if</span> (!<a class="code hl_variable" href="classInMemoryStorage.html#a3bd371d8692664b9a18690322d3c7481">mFailReadKey</a>.empty() &amp;&amp; <a class="code hl_variable" href="classInMemoryStorage.html#a3bd371d8692664b9a18690322d3c7481">mFailReadKey</a> == entry.first)</div>
-<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>            {</div>
-<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>                failKeyDelivered = <span class="keyword">true</span>;</div>
-<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>                cb(entry.first.c_str(), -EIO, <span class="keyword">nullptr</span>, 0U, ctx);</div>
-<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>                <span class="keywordflow">continue</span>;</div>
-<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>            }</div>
-<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>            <span class="keywordflow">if</span> (entry.second.size() &gt; scratchSize)</div>
-<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>            {</div>
-<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>                cb(entry.first.c_str(), -ENOSPC, <span class="keyword">nullptr</span>, entry.second.size(), ctx);</div>
-<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>                <span class="keywordflow">continue</span>;</div>
-<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span>            }</div>
-<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>            std::memcpy(scratch, entry.second.data(), entry.second.size());</div>
-<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>            cb(entry.first.c_str(), 0, scratch, entry.second.size(), ctx);</div>
-<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>        }</div>
-<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>        <span class="keywordflow">if</span> (!<a class="code hl_variable" href="classInMemoryStorage.html#a3bd371d8692664b9a18690322d3c7481">mFailReadKey</a>.empty() &amp;&amp; !failKeyDelivered)</div>
+<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span></div>
+<div class="foldopen" id="foldopen00111" data-start="{" data-end="}">
+<div class="line"><a id="l00111" name="l00111"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#aab32c8b84e09a71a9c0c787f8304eeda">  111</a></span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classInMemoryStorage.html#aab32c8b84e09a71a9c0c787f8304eeda">corruptKey</a>(uint32_t key, <span class="keyword">const</span> std::vector&lt;uint8_t&gt; &amp;raw)</div>
+<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>    {</div>
+<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>        std::vector&lt;uint8_t&gt; entry(raw.size() + <a class="code hl_variable" href="classInMemoryStorage.html#a5b4a5c39dc91e965a71b993193aa6436">CRC_BYTES</a>);</div>
+<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>        <span class="keywordflow">if</span> (!raw.empty())</div>
 <div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>        {</div>
-<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>            cb(<a class="code hl_variable" href="classInMemoryStorage.html#a3bd371d8692664b9a18690322d3c7481">mFailReadKey</a>.c_str(), -EIO, <span class="keyword">nullptr</span>, 0U, ctx);</div>
+<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>            std::memcpy(entry.data(), raw.data(), raw.size());</div>
 <div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>        }</div>
-<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>        <span class="keywordflow">return</span> 0;</div>
-<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>    }</div>
+<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>        <span class="keyword">const</span> uint32_t crc = crc32_ieee(raw.data(), raw.size());</div>
+<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>        std::memcpy(entry.data() + raw.size(), &amp;crc, <a class="code hl_variable" href="classInMemoryStorage.html#a5b4a5c39dc91e965a71b993193aa6436">CRC_BYTES</a>);</div>
+<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>        <a class="code hl_variable" href="classInMemoryStorage.html#aee89487a57ae01b173aa0ca2edac4537">mStore</a>[key] = std::move(entry);</div>
+<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>    }</div>
 </div>
-<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span> </div>
-<div class="foldopen" id="foldopen00121" data-start="{" data-end="}">
-<div class="line"><a id="l00121" name="l00121"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#ae315d8bfa7f72e56d179e5783a7d6fba">  121</a></span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classInMemoryStorage.html#ae315d8bfa7f72e56d179e5783a7d6fba">corruptKey</a>(<span class="keyword">const</span> <span class="keywordtype">char</span> *key, <span class="keyword">const</span> std::vector&lt;uint8_t&gt; &amp;raw)</div>
-<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>    {</div>
-<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>        <a class="code hl_variable" href="classInMemoryStorage.html#a45ac2dc8dade7c23bb977032b4e807d4">mStore</a>[std::string(key)] = raw;</div>
-<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>    }</div>
+<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span></div>
+<div class="foldopen" id="foldopen00124" data-start="{" data-end="}">
+<div class="line"><a id="l00124" name="l00124"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#a9beb0cbcb1729eba124f030442d6ab3a">  124</a></span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classInMemoryStorage.html#a9beb0cbcb1729eba124f030442d6ab3a">flipBit</a>(uint32_t key, <span class="keywordtype">size_t</span> byteOffset, uint8_t mask = 0x01U)</div>
+<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>    {</div>
+<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>        <span class="keyword">const</span> <span class="keyword">auto</span> it = <a class="code hl_variable" href="classInMemoryStorage.html#aee89487a57ae01b173aa0ca2edac4537">mStore</a>.find(key);</div>
+<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>        <span class="keywordflow">if</span> (it != <a class="code hl_variable" href="classInMemoryStorage.html#aee89487a57ae01b173aa0ca2edac4537">mStore</a>.end() &amp;&amp; byteOffset &lt; it-&gt;second.size())</div>
+<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>        {</div>
+<div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>            it-&gt;second[byteOffset] ^= mask;</div>
+<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>        }</div>
+<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>    }</div>
 </div>
-<div class="foldopen" id="foldopen00125" data-start="{" data-end="}">
-<div class="line"><a id="l00125" name="l00125"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#a176d194c686a47bb4150e43bc275baa3">  125</a></span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classInMemoryStorage.html#a176d194c686a47bb4150e43bc275baa3">setFailInit</a>(<span class="keywordtype">bool</span> fail)</div>
-<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>    {</div>
-<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>        <a class="code hl_variable" href="classInMemoryStorage.html#a94279177d89f058699240faacf33c7b6">mFailInit</a> = fail;</div>
-<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>    }</div>
-</div>
-<div class="foldopen" id="foldopen00129" data-start="{" data-end="}">
-<div class="line"><a id="l00129" name="l00129"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#a39d070bc826d179c61a00c946687e975">  129</a></span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classInMemoryStorage.html#a39d070bc826d179c61a00c946687e975">setFailNextWrite</a>(<span class="keywordtype">bool</span> fail)</div>
-<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span>    {</div>
-<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>        <a class="code hl_variable" href="classInMemoryStorage.html#a678d5e4e3c516dda15bf68da72ef4a87">mFailNextWrite</a> = fail;</div>
-<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span>    }</div>
-</div>
+<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span> </div>
 <div class="foldopen" id="foldopen00133" data-start="{" data-end="}">
-<div class="line"><a id="l00133" name="l00133"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#a4a222e1b0051caa7aee5cbe7b8179b4b">  133</a></span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classInMemoryStorage.html#a4a222e1b0051caa7aee5cbe7b8179b4b">setFailAllWrites</a>(<span class="keywordtype">bool</span> fail)</div>
+<div class="line"><a id="l00133" name="l00133"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#a176d194c686a47bb4150e43bc275baa3">  133</a></span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classInMemoryStorage.html#a176d194c686a47bb4150e43bc275baa3">setFailInit</a>(<span class="keywordtype">bool</span> fail)</div>
 <div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span>    {</div>
-<div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span>        <a class="code hl_variable" href="classInMemoryStorage.html#ae07a0f8184b8b81a03b772c57039bb5b">mFailAllWrites</a> = fail;</div>
+<div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span>        <a class="code hl_variable" href="classInMemoryStorage.html#a94279177d89f058699240faacf33c7b6">mFailInit</a> = fail;</div>
 <div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span>    }</div>
 </div>
 <div class="foldopen" id="foldopen00137" data-start="{" data-end="}">
-<div class="line"><a id="l00137" name="l00137"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#a1306eaf56262a2f365b070c5fe63fadc">  137</a></span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classInMemoryStorage.html#a1306eaf56262a2f365b070c5fe63fadc">setFailReadKey</a>(<span class="keyword">const</span> std::string &amp;key)</div>
+<div class="line"><a id="l00137" name="l00137"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#a39d070bc826d179c61a00c946687e975">  137</a></span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classInMemoryStorage.html#a39d070bc826d179c61a00c946687e975">setFailNextWrite</a>(<span class="keywordtype">bool</span> fail)</div>
 <div class="line"><a id="l00138" name="l00138"></a><span class="lineno">  138</span>    {</div>
-<div class="line"><a id="l00139" name="l00139"></a><span class="lineno">  139</span>        <a class="code hl_variable" href="classInMemoryStorage.html#a3bd371d8692664b9a18690322d3c7481">mFailReadKey</a> = key;</div>
+<div class="line"><a id="l00139" name="l00139"></a><span class="lineno">  139</span>        <a class="code hl_variable" href="classInMemoryStorage.html#a678d5e4e3c516dda15bf68da72ef4a87">mFailNextWrite</a> = fail;</div>
 <div class="line"><a id="l00140" name="l00140"></a><span class="lineno">  140</span>    }</div>
 </div>
 <div class="foldopen" id="foldopen00141" data-start="{" data-end="}">
-<div class="line"><a id="l00141" name="l00141"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#af70f68ef652a582b297f775663a8f111">  141</a></span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classInMemoryStorage.html#af70f68ef652a582b297f775663a8f111">setOnWrite</a>(std::function&lt;<span class="keywordtype">void</span>(<span class="keyword">const</span> std::string &amp;)&gt; cb)</div>
+<div class="line"><a id="l00141" name="l00141"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#a4a222e1b0051caa7aee5cbe7b8179b4b">  141</a></span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classInMemoryStorage.html#a4a222e1b0051caa7aee5cbe7b8179b4b">setFailAllWrites</a>(<span class="keywordtype">bool</span> fail)</div>
 <div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span>    {</div>
-<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span>        <a class="code hl_variable" href="classInMemoryStorage.html#a070d2c3fcb3a99b7866270b19b9b473b">mOnWrite</a> = std::move(cb);</div>
+<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span>        <a class="code hl_variable" href="classInMemoryStorage.html#ae07a0f8184b8b81a03b772c57039bb5b">mFailAllWrites</a> = fail;</div>
 <div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>    }</div>
 </div>
 <div class="foldopen" id="foldopen00145" data-start="{" data-end="}">
-<div class="line"><a id="l00145" name="l00145"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#a5f00e5b2f25c2c20ddcbe6564a677931">  145</a></span>    <span class="keywordtype">bool</span> <a class="code hl_function" href="classInMemoryStorage.html#a5f00e5b2f25c2c20ddcbe6564a677931">hasKey</a>(<span class="keyword">const</span> <span class="keywordtype">char</span> *key)<span class="keyword"> const</span></div>
-<div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span><span class="keyword">    </span>{</div>
-<div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span>        <span class="keywordflow">return</span> (key != <span class="keyword">nullptr</span>) &amp;&amp; (<a class="code hl_variable" href="classInMemoryStorage.html#a45ac2dc8dade7c23bb977032b4e807d4">mStore</a>.find(std::string(key)) != <a class="code hl_variable" href="classInMemoryStorage.html#a45ac2dc8dade7c23bb977032b4e807d4">mStore</a>.end());</div>
-<div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span>    }</div>
+<div class="line"><a id="l00145" name="l00145"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#a063c258f8bca87f1113a51cc8e4412c1">  145</a></span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classInMemoryStorage.html#a063c258f8bca87f1113a51cc8e4412c1">setFailReadKey</a>(uint32_t key, <span class="keywordtype">int</span> err = -EIO)</div>
+<div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span>    {</div>
+<div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span>        <a class="code hl_variable" href="classInMemoryStorage.html#ad2204395442ee43e80c1d5abaaa5d181">mFailReadKey</a> = key;</div>
+<div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span>        <a class="code hl_variable" href="classInMemoryStorage.html#a962cc1fce2c896a1953fb54a57cec709">mFailReadError</a> = err;</div>
+<div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span>    }</div>
 </div>
-<div class="foldopen" id="foldopen00149" data-start="{" data-end="}">
-<div class="line"><a id="l00149" name="l00149"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#a8ce9f0735dc3b941794ad2698419fa97">  149</a></span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classInMemoryStorage.html#a8ce9f0735dc3b941794ad2698419fa97">clear</a>()</div>
-<div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span>    {</div>
-<div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span>        <a class="code hl_variable" href="classInMemoryStorage.html#a45ac2dc8dade7c23bb977032b4e807d4">mStore</a>.clear();</div>
-<div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span>        <a class="code hl_variable" href="classInMemoryStorage.html#acaee6c79787cdb0dc81aa03ae9142eea">mWriteCount</a> = 0U;</div>
-<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span>        <a class="code hl_variable" href="classInMemoryStorage.html#afb7d8571ad3714ac50ec1dd1ed34e4df">mReadCount</a> = 0U;</div>
-<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span>        <a class="code hl_variable" href="classInMemoryStorage.html#a2295034f51924f62bb57fb2dcd64d56d">mLoadAllCount</a> = 0U;</div>
-<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span>        <a class="code hl_variable" href="classInMemoryStorage.html#a61e834b9dda6a992f8355aac76833566">mLastWriteBytes</a> = 0U;</div>
-<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>        <a class="code hl_variable" href="classInMemoryStorage.html#a3bd371d8692664b9a18690322d3c7481">mFailReadKey</a>.clear();</div>
-<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span>        <a class="code hl_variable" href="classInMemoryStorage.html#a070d2c3fcb3a99b7866270b19b9b473b">mOnWrite</a> = <span class="keyword">nullptr</span>;</div>
+<div class="foldopen" id="foldopen00150" data-start="{" data-end="}">
+<div class="line"><a id="l00150" name="l00150"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#a3d4fd407748cae0b7b8e07710a504359">  150</a></span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classInMemoryStorage.html#a3d4fd407748cae0b7b8e07710a504359">clearFailReadKey</a>()</div>
+<div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span>    {</div>
+<div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span>        <a class="code hl_variable" href="classInMemoryStorage.html#ad2204395442ee43e80c1d5abaaa5d181">mFailReadKey</a>.reset();</div>
+<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span>        <a class="code hl_variable" href="classInMemoryStorage.html#a962cc1fce2c896a1953fb54a57cec709">mFailReadError</a> = -EIO;</div>
+<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span>    }</div>
+</div>
+<div class="foldopen" id="foldopen00155" data-start="{" data-end="}">
+<div class="line"><a id="l00155" name="l00155"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#a614edae754fc0dbec18180c3c1fc9a38">  155</a></span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classInMemoryStorage.html#a614edae754fc0dbec18180c3c1fc9a38">setOnWrite</a>(std::function&lt;<span class="keywordtype">void</span>(uint32_t)&gt; cb)</div>
+<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>    {</div>
+<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span>        <a class="code hl_variable" href="classInMemoryStorage.html#a45afea647288ae17874078cf98222b01">mOnWrite</a> = std::move(cb);</div>
 <div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span>    }</div>
 </div>
 <div class="foldopen" id="foldopen00159" data-start="{" data-end="}">
-<div class="line"><a id="l00159" name="l00159"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#a2c8afca2263efb98e5ecf088f1855fb5">  159</a></span>    <span class="keywordtype">size_t</span> <a class="code hl_function" href="classInMemoryStorage.html#a2c8afca2263efb98e5ecf088f1855fb5">getWriteCount</a>()<span class="keyword"> const</span></div>
+<div class="line"><a id="l00159" name="l00159"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#ada8f8fbe69c65d66e8907594f00f1736">  159</a></span>    <span class="keywordtype">bool</span> <a class="code hl_function" href="classInMemoryStorage.html#ada8f8fbe69c65d66e8907594f00f1736">hasKey</a>(uint32_t key)<span class="keyword"> const</span></div>
 <div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span><span class="keyword">    </span>{</div>
-<div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span>        <span class="keywordflow">return</span> <a class="code hl_variable" href="classInMemoryStorage.html#acaee6c79787cdb0dc81aa03ae9142eea">mWriteCount</a>;</div>
+<div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span>        <span class="keywordflow">return</span> <a class="code hl_variable" href="classInMemoryStorage.html#aee89487a57ae01b173aa0ca2edac4537">mStore</a>.find(key) != <a class="code hl_variable" href="classInMemoryStorage.html#aee89487a57ae01b173aa0ca2edac4537">mStore</a>.end();</div>
 <div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span>    }</div>
 </div>
 <div class="foldopen" id="foldopen00163" data-start="{" data-end="}">
-<div class="line"><a id="l00163" name="l00163"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#a56a3b0422658c49d388e14280196a8e5">  163</a></span>    <span class="keywordtype">size_t</span> <a class="code hl_function" href="classInMemoryStorage.html#a56a3b0422658c49d388e14280196a8e5">getReadCount</a>()<span class="keyword"> const</span></div>
-<div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span><span class="keyword">    </span>{</div>
-<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span>        <span class="keywordflow">return</span> <a class="code hl_variable" href="classInMemoryStorage.html#afb7d8571ad3714ac50ec1dd1ed34e4df">mReadCount</a>;</div>
-<div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span>    }</div>
+<div class="line"><a id="l00163" name="l00163"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#a8ce9f0735dc3b941794ad2698419fa97">  163</a></span>    <span class="keywordtype">void</span> <a class="code hl_function" href="classInMemoryStorage.html#a8ce9f0735dc3b941794ad2698419fa97">clear</a>()</div>
+<div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span>    {</div>
+<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span>        <a class="code hl_variable" href="classInMemoryStorage.html#aee89487a57ae01b173aa0ca2edac4537">mStore</a>.clear();</div>
+<div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span>        <a class="code hl_variable" href="classInMemoryStorage.html#acaee6c79787cdb0dc81aa03ae9142eea">mWriteCount</a> = 0U;</div>
+<div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span>        <a class="code hl_variable" href="classInMemoryStorage.html#afb7d8571ad3714ac50ec1dd1ed34e4df">mReadCount</a> = 0U;</div>
+<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span>        <a class="code hl_variable" href="classInMemoryStorage.html#a61e834b9dda6a992f8355aac76833566">mLastWriteBytes</a> = 0U;</div>
+<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span>        <a class="code hl_variable" href="classInMemoryStorage.html#ad2204395442ee43e80c1d5abaaa5d181">mFailReadKey</a>.reset();</div>
+<div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span>        <a class="code hl_variable" href="classInMemoryStorage.html#a962cc1fce2c896a1953fb54a57cec709">mFailReadError</a> = -EIO;</div>
+<div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span>        <a class="code hl_variable" href="classInMemoryStorage.html#a45afea647288ae17874078cf98222b01">mOnWrite</a> = <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span>    }</div>
 </div>
-<div class="foldopen" id="foldopen00167" data-start="{" data-end="}">
-<div class="line"><a id="l00167" name="l00167"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#ac89636403bde4ffa362709e09e0d9951">  167</a></span>    <span class="keywordtype">size_t</span> <a class="code hl_function" href="classInMemoryStorage.html#ac89636403bde4ffa362709e09e0d9951">getLoadAllCount</a>()<span class="keyword"> const</span></div>
-<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span><span class="keyword">    </span>{</div>
-<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span>        <span class="keywordflow">return</span> <a class="code hl_variable" href="classInMemoryStorage.html#a2295034f51924f62bb57fb2dcd64d56d">mLoadAllCount</a>;</div>
-<div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span>    }</div>
+<div class="foldopen" id="foldopen00173" data-start="{" data-end="}">
+<div class="line"><a id="l00173" name="l00173"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#a2c8afca2263efb98e5ecf088f1855fb5">  173</a></span>    <span class="keywordtype">size_t</span> <a class="code hl_function" href="classInMemoryStorage.html#a2c8afca2263efb98e5ecf088f1855fb5">getWriteCount</a>()<span class="keyword"> const</span></div>
+<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span><span class="keyword">    </span>{</div>
+<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span>        <span class="keywordflow">return</span> <a class="code hl_variable" href="classInMemoryStorage.html#acaee6c79787cdb0dc81aa03ae9142eea">mWriteCount</a>;</div>
+<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span>    }</div>
 </div>
-<div class="foldopen" id="foldopen00171" data-start="{" data-end="}">
-<div class="line"><a id="l00171" name="l00171"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#a599109dbb7f7940880d017d98740052f">  171</a></span>    <span class="keywordtype">size_t</span> <a class="code hl_function" href="classInMemoryStorage.html#a599109dbb7f7940880d017d98740052f">getLastWriteBytes</a>()<span class="keyword"> const</span></div>
-<div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span><span class="keyword">    </span>{</div>
-<div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span>        <span class="keywordflow">return</span> <a class="code hl_variable" href="classInMemoryStorage.html#a61e834b9dda6a992f8355aac76833566">mLastWriteBytes</a>;</div>
-<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span>    }</div>
+<div class="foldopen" id="foldopen00177" data-start="{" data-end="}">
+<div class="line"><a id="l00177" name="l00177"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#a56a3b0422658c49d388e14280196a8e5">  177</a></span>    <span class="keywordtype">size_t</span> <a class="code hl_function" href="classInMemoryStorage.html#a56a3b0422658c49d388e14280196a8e5">getReadCount</a>()<span class="keyword"> const</span></div>
+<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span><span class="keyword">    </span>{</div>
+<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span>        <span class="keywordflow">return</span> <a class="code hl_variable" href="classInMemoryStorage.html#afb7d8571ad3714ac50ec1dd1ed34e4df">mReadCount</a>;</div>
+<div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span>    }</div>
 </div>
-<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span> </div>
-<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span><span class="keyword">private</span>:</div>
-<div class="line"><a id="l00177" name="l00177"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#a45ac2dc8dade7c23bb977032b4e807d4">  177</a></span>    std::map&lt;std::string, std::vector&lt;uint8_t&gt;&gt; <a class="code hl_variable" href="classInMemoryStorage.html#a45ac2dc8dade7c23bb977032b4e807d4">mStore</a>;</div>
-<div class="line"><a id="l00178" name="l00178"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#acaee6c79787cdb0dc81aa03ae9142eea">  178</a></span>    <span class="keywordtype">size_t</span> <a class="code hl_variable" href="classInMemoryStorage.html#acaee6c79787cdb0dc81aa03ae9142eea">mWriteCount</a>{0U};</div>
-<div class="line"><a id="l00179" name="l00179"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#afb7d8571ad3714ac50ec1dd1ed34e4df">  179</a></span>    <span class="keywordtype">size_t</span> <a class="code hl_variable" href="classInMemoryStorage.html#afb7d8571ad3714ac50ec1dd1ed34e4df">mReadCount</a>{0U};</div>
-<div class="line"><a id="l00180" name="l00180"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#a2295034f51924f62bb57fb2dcd64d56d">  180</a></span>    <span class="keywordtype">size_t</span> <a class="code hl_variable" href="classInMemoryStorage.html#a2295034f51924f62bb57fb2dcd64d56d">mLoadAllCount</a>{0U};</div>
-<div class="line"><a id="l00181" name="l00181"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#a61e834b9dda6a992f8355aac76833566">  181</a></span>    <span class="keywordtype">size_t</span> <a class="code hl_variable" href="classInMemoryStorage.html#a61e834b9dda6a992f8355aac76833566">mLastWriteBytes</a>{0U};</div>
-<div class="line"><a id="l00182" name="l00182"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#a94279177d89f058699240faacf33c7b6">  182</a></span>    <span class="keywordtype">bool</span> <a class="code hl_variable" href="classInMemoryStorage.html#a94279177d89f058699240faacf33c7b6">mFailInit</a>{<span class="keyword">false</span>};</div>
-<div class="line"><a id="l00183" name="l00183"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#a678d5e4e3c516dda15bf68da72ef4a87">  183</a></span>    <span class="keywordtype">bool</span> <a class="code hl_variable" href="classInMemoryStorage.html#a678d5e4e3c516dda15bf68da72ef4a87">mFailNextWrite</a>{<span class="keyword">false</span>};</div>
-<div class="line"><a id="l00184" name="l00184"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#ae07a0f8184b8b81a03b772c57039bb5b">  184</a></span>    <span class="keywordtype">bool</span> <a class="code hl_variable" href="classInMemoryStorage.html#ae07a0f8184b8b81a03b772c57039bb5b">mFailAllWrites</a>{<span class="keyword">false</span>};</div>
-<div class="line"><a id="l00185" name="l00185"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#a3bd371d8692664b9a18690322d3c7481">  185</a></span>    std::string <a class="code hl_variable" href="classInMemoryStorage.html#a3bd371d8692664b9a18690322d3c7481">mFailReadKey</a>;</div>
-<div class="line"><a id="l00186" name="l00186"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#a070d2c3fcb3a99b7866270b19b9b473b">  186</a></span>    std::function&lt;void(<span class="keyword">const</span> std::string &amp;)&gt; <a class="code hl_variable" href="classInMemoryStorage.html#a070d2c3fcb3a99b7866270b19b9b473b">mOnWrite</a>;</div>
-<div class="line"><a id="l00187" name="l00187"></a><span class="lineno">  187</span>};</div>
+<div class="foldopen" id="foldopen00181" data-start="{" data-end="}">
+<div class="line"><a id="l00181" name="l00181"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#a599109dbb7f7940880d017d98740052f">  181</a></span>    <span class="keywordtype">size_t</span> <a class="code hl_function" href="classInMemoryStorage.html#a599109dbb7f7940880d017d98740052f">getLastWriteBytes</a>()<span class="keyword"> const</span></div>
+<div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span><span class="keyword">    </span>{</div>
+<div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span>        <span class="keywordflow">return</span> <a class="code hl_variable" href="classInMemoryStorage.html#a61e834b9dda6a992f8355aac76833566">mLastWriteBytes</a>;</div>
+<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span>    }</div>
 </div>
-<div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span> </div>
-<div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span><span class="preprocessor">#endif </span><span class="comment">// IN_MEMORY_STORAGE_H</span></div>
+<div class="line"><a id="l00185" name="l00185"></a><span class="lineno">  185</span> </div>
+<div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span><span class="keyword">private</span>:</div>
+<div class="line"><a id="l00187" name="l00187"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#aee89487a57ae01b173aa0ca2edac4537">  187</a></span>    std::map&lt;uint32_t, std::vector&lt;uint8_t&gt;&gt; <a class="code hl_variable" href="classInMemoryStorage.html#aee89487a57ae01b173aa0ca2edac4537">mStore</a>;</div>
+<div class="line"><a id="l00188" name="l00188"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#acaee6c79787cdb0dc81aa03ae9142eea">  188</a></span>    <span class="keywordtype">size_t</span> <a class="code hl_variable" href="classInMemoryStorage.html#acaee6c79787cdb0dc81aa03ae9142eea">mWriteCount</a>{0U};</div>
+<div class="line"><a id="l00189" name="l00189"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#afb7d8571ad3714ac50ec1dd1ed34e4df">  189</a></span>    <span class="keywordtype">size_t</span> <a class="code hl_variable" href="classInMemoryStorage.html#afb7d8571ad3714ac50ec1dd1ed34e4df">mReadCount</a>{0U};</div>
+<div class="line"><a id="l00190" name="l00190"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#a61e834b9dda6a992f8355aac76833566">  190</a></span>    <span class="keywordtype">size_t</span> <a class="code hl_variable" href="classInMemoryStorage.html#a61e834b9dda6a992f8355aac76833566">mLastWriteBytes</a>{0U};</div>
+<div class="line"><a id="l00191" name="l00191"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#a94279177d89f058699240faacf33c7b6">  191</a></span>    <span class="keywordtype">bool</span> <a class="code hl_variable" href="classInMemoryStorage.html#a94279177d89f058699240faacf33c7b6">mFailInit</a>{<span class="keyword">false</span>};</div>
+<div class="line"><a id="l00192" name="l00192"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#a678d5e4e3c516dda15bf68da72ef4a87">  192</a></span>    <span class="keywordtype">bool</span> <a class="code hl_variable" href="classInMemoryStorage.html#a678d5e4e3c516dda15bf68da72ef4a87">mFailNextWrite</a>{<span class="keyword">false</span>};</div>
+<div class="line"><a id="l00193" name="l00193"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#ae07a0f8184b8b81a03b772c57039bb5b">  193</a></span>    <span class="keywordtype">bool</span> <a class="code hl_variable" href="classInMemoryStorage.html#ae07a0f8184b8b81a03b772c57039bb5b">mFailAllWrites</a>{<span class="keyword">false</span>};</div>
+<div class="line"><a id="l00194" name="l00194"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#ad2204395442ee43e80c1d5abaaa5d181">  194</a></span>    std::optional&lt;uint32_t&gt; <a class="code hl_variable" href="classInMemoryStorage.html#ad2204395442ee43e80c1d5abaaa5d181">mFailReadKey</a>;</div>
+<div class="line"><a id="l00195" name="l00195"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#a962cc1fce2c896a1953fb54a57cec709">  195</a></span>    <span class="keywordtype">int</span> <a class="code hl_variable" href="classInMemoryStorage.html#a962cc1fce2c896a1953fb54a57cec709">mFailReadError</a>{-EIO};</div>
+<div class="line"><a id="l00196" name="l00196"></a><span class="lineno"><a class="line" href="classInMemoryStorage.html#a45afea647288ae17874078cf98222b01">  196</a></span>    std::function&lt;void(uint32_t)&gt; <a class="code hl_variable" href="classInMemoryStorage.html#a45afea647288ae17874078cf98222b01">mOnWrite</a>;</div>
+<div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span>};</div>
+</div>
+<div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span> </div>
+<div class="line"><a id="l00199" name="l00199"></a><span class="lineno">  199</span><span class="preprocessor">#endif </span><span class="comment">// IN_MEMORY_STORAGE_H</span></div>
 <div class="ttc" id="aIStorage_8h_html"><div class="ttname"><a href="IStorage_8h.html">IStorage.h</a></div></div>
-<div class="ttc" id="aclassIStorage_html"><div class="ttname"><a href="classIStorage.html">IStorage</a></div><div class="ttdef"><b>Definition</b> IStorage.h:7</div></div>
-<div class="ttc" id="aclassIStorage_html_a977e9a3be2323daf098bd93a07311a8c"><div class="ttname"><a href="classIStorage.html#a977e9a3be2323daf098bd93a07311a8c">IStorage::LoadAllCallback</a></div><div class="ttdeci">void(*)(const char *key, int readRc, const void *data, size_t len, void *ctx) LoadAllCallback</div><div class="ttdoc">Callback invoked for each stored key visited by loadAll().</div><div class="ttdef"><b>Definition</b> IStorage.h:57</div></div>
-<div class="ttc" id="aclassIStorage_html_ae2da68fe7646bca2a35b986c80ffa4e1"><div class="ttname"><a href="classIStorage.html#ae2da68fe7646bca2a35b986c80ffa4e1">IStorage::MAX_BLOB_BYTES</a></div><div class="ttdeci">static constexpr size_t MAX_BLOB_BYTES</div><div class="ttdoc">Maximum single blob size guaranteed to fit in a 4096-byte NVS sector with overhead.</div><div class="ttdef"><b>Definition</b> IStorage.h:12</div></div>
-<div class="ttc" id="aclassInMemoryStorage_html"><div class="ttname"><a href="classInMemoryStorage.html">InMemoryStorage</a></div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:14</div></div>
-<div class="ttc" id="aclassInMemoryStorage_html_a070d2c3fcb3a99b7866270b19b9b473b"><div class="ttname"><a href="classInMemoryStorage.html#a070d2c3fcb3a99b7866270b19b9b473b">InMemoryStorage::mOnWrite</a></div><div class="ttdeci">std::function&lt; void(const std::string &amp;)&gt; mOnWrite</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:186</div></div>
-<div class="ttc" id="aclassInMemoryStorage_html_a1306eaf56262a2f365b070c5fe63fadc"><div class="ttname"><a href="classInMemoryStorage.html#a1306eaf56262a2f365b070c5fe63fadc">InMemoryStorage::setFailReadKey</a></div><div class="ttdeci">void setFailReadKey(const std::string &amp;key)</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:137</div></div>
-<div class="ttc" id="aclassInMemoryStorage_html_a176d194c686a47bb4150e43bc275baa3"><div class="ttname"><a href="classInMemoryStorage.html#a176d194c686a47bb4150e43bc275baa3">InMemoryStorage::setFailInit</a></div><div class="ttdeci">void setFailInit(bool fail)</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:125</div></div>
-<div class="ttc" id="aclassInMemoryStorage_html_a2295034f51924f62bb57fb2dcd64d56d"><div class="ttname"><a href="classInMemoryStorage.html#a2295034f51924f62bb57fb2dcd64d56d">InMemoryStorage::mLoadAllCount</a></div><div class="ttdeci">size_t mLoadAllCount</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:180</div></div>
-<div class="ttc" id="aclassInMemoryStorage_html_a2c8afca2263efb98e5ecf088f1855fb5"><div class="ttname"><a href="classInMemoryStorage.html#a2c8afca2263efb98e5ecf088f1855fb5">InMemoryStorage::getWriteCount</a></div><div class="ttdeci">size_t getWriteCount() const</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:159</div></div>
-<div class="ttc" id="aclassInMemoryStorage_html_a39d070bc826d179c61a00c946687e975"><div class="ttname"><a href="classInMemoryStorage.html#a39d070bc826d179c61a00c946687e975">InMemoryStorage::setFailNextWrite</a></div><div class="ttdeci">void setFailNextWrite(bool fail)</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:129</div></div>
-<div class="ttc" id="aclassInMemoryStorage_html_a3bd371d8692664b9a18690322d3c7481"><div class="ttname"><a href="classInMemoryStorage.html#a3bd371d8692664b9a18690322d3c7481">InMemoryStorage::mFailReadKey</a></div><div class="ttdeci">std::string mFailReadKey</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:185</div></div>
-<div class="ttc" id="aclassInMemoryStorage_html_a45ac2dc8dade7c23bb977032b4e807d4"><div class="ttname"><a href="classInMemoryStorage.html#a45ac2dc8dade7c23bb977032b4e807d4">InMemoryStorage::mStore</a></div><div class="ttdeci">std::map&lt; std::string, std::vector&lt; uint8_t &gt; &gt; mStore</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:177</div></div>
-<div class="ttc" id="aclassInMemoryStorage_html_a4a222e1b0051caa7aee5cbe7b8179b4b"><div class="ttname"><a href="classInMemoryStorage.html#a4a222e1b0051caa7aee5cbe7b8179b4b">InMemoryStorage::setFailAllWrites</a></div><div class="ttdeci">void setFailAllWrites(bool fail)</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:133</div></div>
-<div class="ttc" id="aclassInMemoryStorage_html_a56a3b0422658c49d388e14280196a8e5"><div class="ttname"><a href="classInMemoryStorage.html#a56a3b0422658c49d388e14280196a8e5">InMemoryStorage::getReadCount</a></div><div class="ttdeci">size_t getReadCount() const</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:163</div></div>
-<div class="ttc" id="aclassInMemoryStorage_html_a599109dbb7f7940880d017d98740052f"><div class="ttname"><a href="classInMemoryStorage.html#a599109dbb7f7940880d017d98740052f">InMemoryStorage::getLastWriteBytes</a></div><div class="ttdeci">size_t getLastWriteBytes() const</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:171</div></div>
-<div class="ttc" id="aclassInMemoryStorage_html_a5f00e5b2f25c2c20ddcbe6564a677931"><div class="ttname"><a href="classInMemoryStorage.html#a5f00e5b2f25c2c20ddcbe6564a677931">InMemoryStorage::hasKey</a></div><div class="ttdeci">bool hasKey(const char *key) const</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:145</div></div>
-<div class="ttc" id="aclassInMemoryStorage_html_a61e834b9dda6a992f8355aac76833566"><div class="ttname"><a href="classInMemoryStorage.html#a61e834b9dda6a992f8355aac76833566">InMemoryStorage::mLastWriteBytes</a></div><div class="ttdeci">size_t mLastWriteBytes</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:181</div></div>
-<div class="ttc" id="aclassInMemoryStorage_html_a678d5e4e3c516dda15bf68da72ef4a87"><div class="ttname"><a href="classInMemoryStorage.html#a678d5e4e3c516dda15bf68da72ef4a87">InMemoryStorage::mFailNextWrite</a></div><div class="ttdeci">bool mFailNextWrite</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:183</div></div>
-<div class="ttc" id="aclassInMemoryStorage_html_a6ca3acdea26266eb9392eb51dde2e51e"><div class="ttname"><a href="classInMemoryStorage.html#a6ca3acdea26266eb9392eb51dde2e51e">InMemoryStorage::write</a></div><div class="ttdeci">int write(const char *key, const void *data, size_t len) override</div><div class="ttdoc">Persist a binary blob under a short key name (subtree-relative).</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:25</div></div>
-<div class="ttc" id="aclassInMemoryStorage_html_a899e23643ba17bc639f303261b52c663"><div class="ttname"><a href="classInMemoryStorage.html#a899e23643ba17bc639f303261b52c663">InMemoryStorage::loadAll</a></div><div class="ttdeci">int loadAll(LoadAllCallback cb, void *ctx, void *scratch, size_t scratchSize) override</div><div class="ttdoc">Scan all keys in this storage subtree in a single pass.</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:90</div></div>
-<div class="ttc" id="aclassInMemoryStorage_html_a8ce9f0735dc3b941794ad2698419fa97"><div class="ttname"><a href="classInMemoryStorage.html#a8ce9f0735dc3b941794ad2698419fa97">InMemoryStorage::clear</a></div><div class="ttdeci">void clear()</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:149</div></div>
-<div class="ttc" id="aclassInMemoryStorage_html_a94279177d89f058699240faacf33c7b6"><div class="ttname"><a href="classInMemoryStorage.html#a94279177d89f058699240faacf33c7b6">InMemoryStorage::mFailInit</a></div><div class="ttdeci">bool mFailInit</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:182</div></div>
-<div class="ttc" id="aclassInMemoryStorage_html_a9a7f7ffb2619e29acb56bcdd2ec83e45"><div class="ttname"><a href="classInMemoryStorage.html#a9a7f7ffb2619e29acb56bcdd2ec83e45">InMemoryStorage::read</a></div><div class="ttdeci">int read(const char *key, void *data, size_t maxLen, size_t &amp;actualLen) override</div><div class="ttdoc">Read a previously persisted binary blob.</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:52</div></div>
-<div class="ttc" id="aclassInMemoryStorage_html_a9c3cbe5504e0fe4785ff04d6ba13a0d6"><div class="ttname"><a href="classInMemoryStorage.html#a9c3cbe5504e0fe4785ff04d6ba13a0d6">InMemoryStorage::init</a></div><div class="ttdeci">int init() override</div><div class="ttdoc">Initialize the underlying storage backend.</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:16</div></div>
-<div class="ttc" id="aclassInMemoryStorage_html_abace4bce3c2d7aa63c3446c4181e5f6f"><div class="ttname"><a href="classInMemoryStorage.html#abace4bce3c2d7aa63c3446c4181e5f6f">InMemoryStorage::remove</a></div><div class="ttdeci">int remove(const char *key) override</div><div class="ttdoc">Delete a persisted key.</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:80</div></div>
-<div class="ttc" id="aclassInMemoryStorage_html_ac89636403bde4ffa362709e09e0d9951"><div class="ttname"><a href="classInMemoryStorage.html#ac89636403bde4ffa362709e09e0d9951">InMemoryStorage::getLoadAllCount</a></div><div class="ttdeci">size_t getLoadAllCount() const</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:167</div></div>
-<div class="ttc" id="aclassInMemoryStorage_html_acaee6c79787cdb0dc81aa03ae9142eea"><div class="ttname"><a href="classInMemoryStorage.html#acaee6c79787cdb0dc81aa03ae9142eea">InMemoryStorage::mWriteCount</a></div><div class="ttdeci">size_t mWriteCount</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:178</div></div>
-<div class="ttc" id="aclassInMemoryStorage_html_ae07a0f8184b8b81a03b772c57039bb5b"><div class="ttname"><a href="classInMemoryStorage.html#ae07a0f8184b8b81a03b772c57039bb5b">InMemoryStorage::mFailAllWrites</a></div><div class="ttdeci">bool mFailAllWrites</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:184</div></div>
-<div class="ttc" id="aclassInMemoryStorage_html_ae315d8bfa7f72e56d179e5783a7d6fba"><div class="ttname"><a href="classInMemoryStorage.html#ae315d8bfa7f72e56d179e5783a7d6fba">InMemoryStorage::corruptKey</a></div><div class="ttdeci">void corruptKey(const char *key, const std::vector&lt; uint8_t &gt; &amp;raw)</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:121</div></div>
-<div class="ttc" id="aclassInMemoryStorage_html_af70f68ef652a582b297f775663a8f111"><div class="ttname"><a href="classInMemoryStorage.html#af70f68ef652a582b297f775663a8f111">InMemoryStorage::setOnWrite</a></div><div class="ttdeci">void setOnWrite(std::function&lt; void(const std::string &amp;)&gt; cb)</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:141</div></div>
-<div class="ttc" id="aclassInMemoryStorage_html_afb7d8571ad3714ac50ec1dd1ed34e4df"><div class="ttname"><a href="classInMemoryStorage.html#afb7d8571ad3714ac50ec1dd1ed34e4df">InMemoryStorage::mReadCount</a></div><div class="ttdeci">size_t mReadCount</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:179</div></div>
+<div class="ttc" id="aclassIStorage_html"><div class="ttname"><a href="classIStorage.html">IStorage</a></div><div class="ttdoc">Key-value non-volatile storage interface with end-to-end data integrity checks.</div><div class="ttdef"><b>Definition</b> IStorage.h:43</div></div>
+<div class="ttc" id="aclassIStorage_html_ae2da68fe7646bca2a35b986c80ffa4e1"><div class="ttname"><a href="classIStorage.html#ae2da68fe7646bca2a35b986c80ffa4e1">IStorage::MAX_BLOB_BYTES</a></div><div class="ttdeci">static constexpr size_t MAX_BLOB_BYTES</div><div class="ttdoc">Maximum single payload size in bytes (fits inside one 4096-byte ZMS sector with CRC and ATE overhead)...</div><div class="ttdef"><b>Definition</b> IStorage.h:48</div></div>
+<div class="ttc" id="aclassInMemoryStorage_html"><div class="ttname"><a href="classInMemoryStorage.html">InMemoryStorage</a></div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:15</div></div>
+<div class="ttc" id="aclassInMemoryStorage_html_a02b8ee42ed208a7756955afd5eb3b0ae"><div class="ttname"><a href="classInMemoryStorage.html#a02b8ee42ed208a7756955afd5eb3b0ae">InMemoryStorage::remove</a></div><div class="ttdeci">int remove(uint32_t key) override</div><div class="ttdoc">Delete a persisted key.</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:100</div></div>
+<div class="ttc" id="aclassInMemoryStorage_html_a063c258f8bca87f1113a51cc8e4412c1"><div class="ttname"><a href="classInMemoryStorage.html#a063c258f8bca87f1113a51cc8e4412c1">InMemoryStorage::setFailReadKey</a></div><div class="ttdeci">void setFailReadKey(uint32_t key, int err=-EIO)</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:145</div></div>
+<div class="ttc" id="aclassInMemoryStorage_html_a12ce74970597aaadb33f6aa048fdeeec"><div class="ttname"><a href="classInMemoryStorage.html#a12ce74970597aaadb33f6aa048fdeeec">InMemoryStorage::write</a></div><div class="ttdeci">int write(uint32_t key, const void *data, size_t len) override</div><div class="ttdoc">Persist a binary payload under a fixed numeric key with integrity protection.</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:28</div></div>
+<div class="ttc" id="aclassInMemoryStorage_html_a176d194c686a47bb4150e43bc275baa3"><div class="ttname"><a href="classInMemoryStorage.html#a176d194c686a47bb4150e43bc275baa3">InMemoryStorage::setFailInit</a></div><div class="ttdeci">void setFailInit(bool fail)</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:133</div></div>
+<div class="ttc" id="aclassInMemoryStorage_html_a2c8afca2263efb98e5ecf088f1855fb5"><div class="ttname"><a href="classInMemoryStorage.html#a2c8afca2263efb98e5ecf088f1855fb5">InMemoryStorage::getWriteCount</a></div><div class="ttdeci">size_t getWriteCount() const</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:173</div></div>
+<div class="ttc" id="aclassInMemoryStorage_html_a39d070bc826d179c61a00c946687e975"><div class="ttname"><a href="classInMemoryStorage.html#a39d070bc826d179c61a00c946687e975">InMemoryStorage::setFailNextWrite</a></div><div class="ttdeci">void setFailNextWrite(bool fail)</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:137</div></div>
+<div class="ttc" id="aclassInMemoryStorage_html_a3d4fd407748cae0b7b8e07710a504359"><div class="ttname"><a href="classInMemoryStorage.html#a3d4fd407748cae0b7b8e07710a504359">InMemoryStorage::clearFailReadKey</a></div><div class="ttdeci">void clearFailReadKey()</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:150</div></div>
+<div class="ttc" id="aclassInMemoryStorage_html_a45afea647288ae17874078cf98222b01"><div class="ttname"><a href="classInMemoryStorage.html#a45afea647288ae17874078cf98222b01">InMemoryStorage::mOnWrite</a></div><div class="ttdeci">std::function&lt; void(uint32_t)&gt; mOnWrite</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:196</div></div>
+<div class="ttc" id="aclassInMemoryStorage_html_a4a222e1b0051caa7aee5cbe7b8179b4b"><div class="ttname"><a href="classInMemoryStorage.html#a4a222e1b0051caa7aee5cbe7b8179b4b">InMemoryStorage::setFailAllWrites</a></div><div class="ttdeci">void setFailAllWrites(bool fail)</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:141</div></div>
+<div class="ttc" id="aclassInMemoryStorage_html_a56a3b0422658c49d388e14280196a8e5"><div class="ttname"><a href="classInMemoryStorage.html#a56a3b0422658c49d388e14280196a8e5">InMemoryStorage::getReadCount</a></div><div class="ttdeci">size_t getReadCount() const</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:177</div></div>
+<div class="ttc" id="aclassInMemoryStorage_html_a599109dbb7f7940880d017d98740052f"><div class="ttname"><a href="classInMemoryStorage.html#a599109dbb7f7940880d017d98740052f">InMemoryStorage::getLastWriteBytes</a></div><div class="ttdeci">size_t getLastWriteBytes() const</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:181</div></div>
+<div class="ttc" id="aclassInMemoryStorage_html_a5b4a5c39dc91e965a71b993193aa6436"><div class="ttname"><a href="classInMemoryStorage.html#a5b4a5c39dc91e965a71b993193aa6436">InMemoryStorage::CRC_BYTES</a></div><div class="ttdeci">static constexpr size_t CRC_BYTES</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:17</div></div>
+<div class="ttc" id="aclassInMemoryStorage_html_a614edae754fc0dbec18180c3c1fc9a38"><div class="ttname"><a href="classInMemoryStorage.html#a614edae754fc0dbec18180c3c1fc9a38">InMemoryStorage::setOnWrite</a></div><div class="ttdeci">void setOnWrite(std::function&lt; void(uint32_t)&gt; cb)</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:155</div></div>
+<div class="ttc" id="aclassInMemoryStorage_html_a61e834b9dda6a992f8355aac76833566"><div class="ttname"><a href="classInMemoryStorage.html#a61e834b9dda6a992f8355aac76833566">InMemoryStorage::mLastWriteBytes</a></div><div class="ttdeci">size_t mLastWriteBytes</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:190</div></div>
+<div class="ttc" id="aclassInMemoryStorage_html_a678d5e4e3c516dda15bf68da72ef4a87"><div class="ttname"><a href="classInMemoryStorage.html#a678d5e4e3c516dda15bf68da72ef4a87">InMemoryStorage::mFailNextWrite</a></div><div class="ttdeci">bool mFailNextWrite</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:192</div></div>
+<div class="ttc" id="aclassInMemoryStorage_html_a6f29dad841015cb8201b34f7a0ab2781"><div class="ttname"><a href="classInMemoryStorage.html#a6f29dad841015cb8201b34f7a0ab2781">InMemoryStorage::read</a></div><div class="ttdeci">int read(uint32_t key, void *data, size_t maxLen, size_t &amp;actualLen) override</div><div class="ttdoc">Read and verify a previously persisted binary payload.</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:59</div></div>
+<div class="ttc" id="aclassInMemoryStorage_html_a8ce9f0735dc3b941794ad2698419fa97"><div class="ttname"><a href="classInMemoryStorage.html#a8ce9f0735dc3b941794ad2698419fa97">InMemoryStorage::clear</a></div><div class="ttdeci">void clear()</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:163</div></div>
+<div class="ttc" id="aclassInMemoryStorage_html_a94279177d89f058699240faacf33c7b6"><div class="ttname"><a href="classInMemoryStorage.html#a94279177d89f058699240faacf33c7b6">InMemoryStorage::mFailInit</a></div><div class="ttdeci">bool mFailInit</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:191</div></div>
+<div class="ttc" id="aclassInMemoryStorage_html_a962cc1fce2c896a1953fb54a57cec709"><div class="ttname"><a href="classInMemoryStorage.html#a962cc1fce2c896a1953fb54a57cec709">InMemoryStorage::mFailReadError</a></div><div class="ttdeci">int mFailReadError</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:195</div></div>
+<div class="ttc" id="aclassInMemoryStorage_html_a9beb0cbcb1729eba124f030442d6ab3a"><div class="ttname"><a href="classInMemoryStorage.html#a9beb0cbcb1729eba124f030442d6ab3a">InMemoryStorage::flipBit</a></div><div class="ttdeci">void flipBit(uint32_t key, size_t byteOffset, uint8_t mask=0x01U)</div><div class="ttdoc">Flip a bit in the raw stored bytes (including CRC trailer) to simulate flash bit-rot.</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:124</div></div>
+<div class="ttc" id="aclassInMemoryStorage_html_a9c3cbe5504e0fe4785ff04d6ba13a0d6"><div class="ttname"><a href="classInMemoryStorage.html#a9c3cbe5504e0fe4785ff04d6ba13a0d6">InMemoryStorage::init</a></div><div class="ttdeci">int init() override</div><div class="ttdoc">Initialize the underlying storage backend.</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:19</div></div>
+<div class="ttc" id="aclassInMemoryStorage_html_aab32c8b84e09a71a9c0c787f8304eeda"><div class="ttname"><a href="classInMemoryStorage.html#aab32c8b84e09a71a9c0c787f8304eeda">InMemoryStorage::corruptKey</a></div><div class="ttdeci">void corruptKey(uint32_t key, const std::vector&lt; uint8_t &gt; &amp;raw)</div><div class="ttdoc">Store payload with valid CRC (for testing ledger-level magic/version/semantic validation).</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:111</div></div>
+<div class="ttc" id="aclassInMemoryStorage_html_acaee6c79787cdb0dc81aa03ae9142eea"><div class="ttname"><a href="classInMemoryStorage.html#acaee6c79787cdb0dc81aa03ae9142eea">InMemoryStorage::mWriteCount</a></div><div class="ttdeci">size_t mWriteCount</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:188</div></div>
+<div class="ttc" id="aclassInMemoryStorage_html_ad2204395442ee43e80c1d5abaaa5d181"><div class="ttname"><a href="classInMemoryStorage.html#ad2204395442ee43e80c1d5abaaa5d181">InMemoryStorage::mFailReadKey</a></div><div class="ttdeci">std::optional&lt; uint32_t &gt; mFailReadKey</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:194</div></div>
+<div class="ttc" id="aclassInMemoryStorage_html_ada8f8fbe69c65d66e8907594f00f1736"><div class="ttname"><a href="classInMemoryStorage.html#ada8f8fbe69c65d66e8907594f00f1736">InMemoryStorage::hasKey</a></div><div class="ttdeci">bool hasKey(uint32_t key) const</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:159</div></div>
+<div class="ttc" id="aclassInMemoryStorage_html_ae07a0f8184b8b81a03b772c57039bb5b"><div class="ttname"><a href="classInMemoryStorage.html#ae07a0f8184b8b81a03b772c57039bb5b">InMemoryStorage::mFailAllWrites</a></div><div class="ttdeci">bool mFailAllWrites</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:193</div></div>
+<div class="ttc" id="aclassInMemoryStorage_html_aee89487a57ae01b173aa0ca2edac4537"><div class="ttname"><a href="classInMemoryStorage.html#aee89487a57ae01b173aa0ca2edac4537">InMemoryStorage::mStore</a></div><div class="ttdeci">std::map&lt; uint32_t, std::vector&lt; uint8_t &gt; &gt; mStore</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:187</div></div>
+<div class="ttc" id="aclassInMemoryStorage_html_afb7d8571ad3714ac50ec1dd1ed34e4df"><div class="ttname"><a href="classInMemoryStorage.html#afb7d8571ad3714ac50ec1dd1ed34e4df">InMemoryStorage::mReadCount</a></div><div class="ttdeci">size_t mReadCount</div><div class="ttdef"><b>Definition</b> InMemoryStorage.h:189</div></div>
+<div class="ttc" id="anamespaceStorageKey_html_a93a75aec8299afed3b11dca9edf6635d"><div class="ttname"><a href="namespaceStorageKey.html#a93a75aec8299afed3b11dca9edf6635d">StorageKey::MAX_APP_KEY</a></div><div class="ttdeci">constexpr uint32_t MAX_APP_KEY</div><div class="ttdef"><b>Definition</b> IStorage.h:36</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->

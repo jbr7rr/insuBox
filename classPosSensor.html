@@ -147,7 +147,7 @@ Static Public Attributes</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-pri-methods" class="groupheader"><a id="pri-methods" name="pri-methods"></a>
 Private Member Functions</h2></td></tr>
 <tr class="memitem:aee09fe1db48f2f5cb912401bca94fccb" id="r_aee09fe1db48f2f5cb912401bca94fccb"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aee09fe1db48f2f5cb912401bca94fccb">postProcessLUT</a> ()</td></tr>
-<tr class="memitem:a4ec76d4af1371ebd1d8996d231497807" id="r_a4ec76d4af1371ebd1d8996d231497807"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4ec76d4af1371ebd1d8996d231497807">loadCb</a> (const char *key, size_t len, settings_read_cb read_cb, void *cb_arg, void *param)</td></tr>
+<tr class="memitem:aaf9796828fc5bb75ae0d2a6d441ee77e" id="r_aaf9796828fc5bb75ae0d2a6d441ee77e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaf9796828fc5bb75ae0d2a6d441ee77e">loadPersistedLUT</a> ()</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-attribs" class="groupheader"><a id="pri-attribs" name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
@@ -172,15 +172,6 @@ Private Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Construct <a class="el" href="classPosSensor.html">PosSensor</a>, verify Devicetree sensor devices, and load any persisted calibration LUT. </p>
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><img src="classPosSensor_a3d50a571d6460c2aca1dfd63a7e8e38b_icgraph.png" border="0" usemap="#aclassPosSensor_a3d50a571d6460c2aca1dfd63a7e8e38b_icgraph" loading="lazy" alt=""/></div>
-<map name="aclassPosSensor_a3d50a571d6460c2aca1dfd63a7e8e38b_icgraph" id="aclassPosSensor_a3d50a571d6460c2aca1dfd63a7e8e38b_icgraph">
-<area shape="rect" title="Construct PosSensor, verify Devicetree sensor devices, and load any persisted calibration LUT." alt="" coords="5,29,169,57"/>
-<area shape="poly" title=" " alt="" coords="113,14,105,10,87,8,70,10,61,15,59,20,63,29,58,28,54,20,57,11,69,5,87,3,107,5,118,14"/>
-</map>
-</div>
 
 </div>
 </div>
@@ -234,16 +225,15 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classPosSensor_a412d760ab883473d7aa9dd08f88d041b_icgraph.png" border="0" usemap="#aclassPosSensor_a412d760ab883473d7aa9dd08f88d041b_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassPosSensor_a412d760ab883473d7aa9dd08f88d041b_icgraph" id="aclassPosSensor_a412d760ab883473d7aa9dd08f88d041b_icgraph">
-<area shape="rect" title="Report whether all Devicetree&#45;configured collinear TMAG5273 sensors are ready." alt="" coords="482,52,667,96"/>
-<area shape="rect" href="classPosSensor.html#a4ec76d4af1371ebd1d8996d231497807" title=" " alt="" coords="264,32,405,60"/>
-<area shape="poly" title=" " alt="" coords="464,61,406,57,406,51,469,61"/>
-<area shape="rect" href="classPosSensor.html#aee09fe1db48f2f5cb912401bca94fccb" title=" " alt="" coords="235,85,434,113"/>
-<area shape="poly" title=" " alt="" coords="469,85,435,91,434,86,464,85"/>
-<area shape="rect" href="classPosSensor.html#a3d50a571d6460c2aca1dfd63a7e8e38b" title="Construct PosSensor, verify Devicetree sensor devices, and load any persisted calibration LUT." alt="" coords="14,29,178,57"/>
-<area shape="poly" title=" " alt="" coords="246,46,179,47,178,41,251,44"/>
-<area shape="poly" title=" " alt="" coords="135,15,123,10,96,8,71,10,57,15,54,20,60,28,55,29,49,20,54,11,70,5,96,3,124,5,141,13"/>
-<area shape="rect" href="classPosSensor.html#a0bcc19af11c61e2b6b079e3a63687a20" title="Store a validated sensor reading in the lookup table (LUT)." alt="" coords="5,81,187,126"/>
-<area shape="poly" title=" " alt="" coords="216,101,187,104,187,99,222,101"/>
+<area shape="rect" title="Report whether all Devicetree&#45;configured collinear TMAG5273 sensors are ready." alt="" coords="492,28,677,72"/>
+<area shape="rect" href="classPosSensor.html#aaf9796828fc5bb75ae0d2a6d441ee77e" title=" " alt="" coords="235,8,444,36"/>
+<area shape="poly" title=" " alt="" coords="474,38,444,36,444,31,479,37"/>
+<area shape="rect" href="classPosSensor.html#aee09fe1db48f2f5cb912401bca94fccb" title=" " alt="" coords="240,61,439,89"/>
+<area shape="poly" title=" " alt="" coords="479,61,440,68,439,62,474,61"/>
+<area shape="rect" href="classPosSensor.html#a3d50a571d6460c2aca1dfd63a7e8e38b" title="Construct PosSensor, verify Devicetree sensor devices, and load any persisted calibration LUT." alt="" coords="14,5,178,33"/>
+<area shape="poly" title=" " alt="" coords="217,21,179,23,178,17,222,20"/>
+<area shape="rect" href="classPosSensor.html#a0bcc19af11c61e2b6b079e3a63687a20" title="Store a validated sensor reading in the lookup table (LUT)." alt="" coords="5,57,187,102"/>
+<area shape="poly" title=" " alt="" coords="221,77,187,80,187,75,227,77"/>
 </map>
 </div>
 
@@ -379,8 +369,8 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
-<a id="a4ec76d4af1371ebd1d8996d231497807" name="a4ec76d4af1371ebd1d8996d231497807"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4ec76d4af1371ebd1d8996d231497807">&#9670;&#160;</a></span>loadCb()</h2>
+<a id="aaf9796828fc5bb75ae0d2a6d441ee77e" name="aaf9796828fc5bb75ae0d2a6d441ee77e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaf9796828fc5bb75ae0d2a6d441ee77e">&#9670;&#160;</a></span>loadPersistedLUT()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -389,29 +379,10 @@ Here is the caller graph for this function:</div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">int PosSensor::loadCb </td>
+          <td class="memname">void PosSensor::loadPersistedLUT </td>
           <td>(</td>
-          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>key</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
-          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>len</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">settings_read_cb</td>          <td class="paramname"><span class="paramname"><em>read_cb</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">void *</td>          <td class="paramname"><span class="paramname"><em>cb_arg</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">void *</td>          <td class="paramname"><span class="paramname"><em>param</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -423,12 +394,11 @@ Here is the caller graph for this function:</div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><img src="classPosSensor_a4ec76d4af1371ebd1d8996d231497807_icgraph.png" border="0" usemap="#aclassPosSensor_a4ec76d4af1371ebd1d8996d231497807_icgraph" loading="lazy" alt=""/></div>
-<map name="aclassPosSensor_a4ec76d4af1371ebd1d8996d231497807_icgraph" id="aclassPosSensor_a4ec76d4af1371ebd1d8996d231497807_icgraph">
-<area shape="rect" title=" " alt="" coords="217,29,358,57"/>
-<area shape="rect" href="classPosSensor.html#a3d50a571d6460c2aca1dfd63a7e8e38b" title="Construct PosSensor, verify Devicetree sensor devices, and load any persisted calibration LUT." alt="" coords="5,29,169,57"/>
-<area shape="poly" title=" " alt="" coords="198,43,169,46,169,41,204,43"/>
-<area shape="poly" title=" " alt="" coords="120,14,109,10,87,8,66,10,55,15,52,20,57,29,52,29,47,20,51,11,65,5,87,3,111,5,125,14"/>
+<div class="center"><img src="classPosSensor_aaf9796828fc5bb75ae0d2a6d441ee77e_icgraph.png" border="0" usemap="#aclassPosSensor_aaf9796828fc5bb75ae0d2a6d441ee77e_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassPosSensor_aaf9796828fc5bb75ae0d2a6d441ee77e_icgraph" id="aclassPosSensor_aaf9796828fc5bb75ae0d2a6d441ee77e_icgraph">
+<area shape="rect" title=" " alt="" coords="217,5,426,33"/>
+<area shape="rect" href="classPosSensor.html#a3d50a571d6460c2aca1dfd63a7e8e38b" title="Construct PosSensor, verify Devicetree sensor devices, and load any persisted calibration LUT." alt="" coords="5,5,169,33"/>
+<area shape="poly" title=" " alt="" coords="198,19,169,22,169,17,203,19"/>
 </map>
 </div>
 

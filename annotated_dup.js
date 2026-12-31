@@ -176,7 +176,6 @@ var annotated_dup =
     [ "MockPumpDeviceCallback", "classMockPumpDeviceCallback.html", "classMockPumpDeviceCallback" ],
     [ "MockZephyrGpioPwm", "classMockZephyrGpioPwm.html", "classMockZephyrGpioPwm" ],
     [ "Motor", "classMotor.html", "classMotor" ],
-    [ "NvsStorage", "classNvsStorage.html", "classNvsStorage" ],
     [ "PatientTypeCeilings", "structPatientTypeCeilings.html", "structPatientTypeCeilings" ],
     [ "PhoneTimeZone", "structPhoneTimeZone.html", "structPhoneTimeZone" ],
     [ "PhoneTimeZoneReport", "structPhoneTimeZoneReport.html", "structPhoneTimeZoneReport" ],
@@ -236,5 +235,6 @@ var annotated_dup =
     [ "virtual_buzzer_state", "structvirtual__buzzer__state.html", "structvirtual__buzzer__state" ],
     [ "VirtualHmiDevice", "classVirtualHmiDevice.html", "classVirtualHmiDevice" ],
     [ "VirtualPowerDevice", "classVirtualPowerDevice.html", "classVirtualPowerDevice" ],
-    [ "Watchdog", "classWatchdog.html", null ]
+    [ "Watchdog", "classWatchdog.html", null ],
+    [ "ZmsStorage", "classZmsStorage.html", "classZmsStorage" ]
 ];

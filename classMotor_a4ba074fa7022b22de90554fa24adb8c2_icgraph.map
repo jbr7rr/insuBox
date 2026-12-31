@@ -1,0 +1,5 @@
+<map id="Motor::loadPersistedPosition" name="Motor::loadPersistedPosition">
+<area shape="rect" id="Node000001" title=" " alt="" coords="159,5,366,33"/>
+<area shape="rect" id="Node000002" href="$classMotor.html#a654b06ff0339f51ff122f295d4c798ce" title="Construct Motor with explicitly injected stepper driver and step timer abstractions." alt="" coords="5,5,111,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="140,19,111,22,111,17,146,19"/>
+</map>

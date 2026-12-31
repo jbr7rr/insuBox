@@ -1,0 +1,9 @@
+<map id="ZmsStorage::remove" name="ZmsStorage::remove">
+<area shape="rect" id="Node000001" title="Delete an entry from ZMS." alt="" coords="286,57,444,85"/>
+<area shape="rect" id="Node000002" href="$classMotor.html#af477c70487d2cb1931f71b66433b2b4f" title="Clear the tracked plunger position to unknown and remove the persisted value." alt="" coords="46,5,197,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="279,54,190,36,190,31,284,53"/>
+<area shape="rect" id="Node000003" href="$classPosSensor.html#a5232ddf9f60552840adfac3b888a9816" title="Invalidate both the active RAM LUT and persisted NVS LUT (fail&#45;closed)." alt="" coords="5,57,238,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="268,72,238,74,238,69,273,71"/>
+<area shape="rect" id="Node000004" href="$tst__DeliveryLedger_8cpp.html#a3d78ba4d6fcd7c845b280cf4ce885df5" title=" " alt="" coords="95,109,148,137"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="284,90,149,120,148,115,279,88"/>
+</map>

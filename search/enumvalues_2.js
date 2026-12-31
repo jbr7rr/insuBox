@@ -29,6 +29,7 @@ var searchData=
   ['confirm_5fsave_26',['CONFIRM_SAVE',['../classhmi__ui_1_1BasalEditorScreen.html#a828c5971de97064cee844070cfcb95a2af58cbe7e961e56bf28e1944c5ef92dcd',1,'hmi_ui::BasalEditorScreen::CONFIRM_SAVE'],['../classhmi__ui_1_1SafetyLimitsScreen.html#a72db7c70e2b7a26c8f2145b1e64e0c6daf58cbe7e961e56bf28e1944c5ef92dcd',1,'hmi_ui::SafetyLimitsScreen::CONFIRM_SAVE']]],
   ['confirm_5fstart_27',['CONFIRM_START',['../classhmi__ui_1_1TbrScreen.html#ada8c05df52998e248a9846959cac2412a3b554cb8aaada88cb9668d0822c5ce6e',1,'hmi_ui::TbrScreen']]],
   ['confirmed_28',['CONFIRMED',['../IdsEnums_8h.html#ae8f470184a265f34212f951ed7108beca1e314c89b115f3a21ca40f76d231bcd0',1,'IdsEnums.h']]],
-  ['critical_29',['CRITICAL',['../PowerServiceMessages_8h.html#ab3f0d1aaa7bb41b5927daaafbcab4cc2a99cd1c61610c76a57cb8d10d6df6b870',1,'CRITICAL:&#160;PowerServiceMessages.h'],['../AnnunciationPolicy_8h.html#a753494bdc79360b2f18c683cc9223875a99cd1c61610c76a57cb8d10d6df6b870',1,'CRITICAL:&#160;AnnunciationPolicy.h']]],
-  ['critical_5falarm_30',['CRITICAL_ALARM',['../PumpServiceMessages_8h.html#ae31b3446d67c1a514fa79b83824e2aada4fcc4543b541ebc3260c105e35a1dca4',1,'PumpServiceMessages.h']]]
+  ['corrupt_29',['CORRUPT',['../classDeliveryLedger.html#adda28c56ddc7e7cb362fc1b26cf1759eafad2f4d832184f8b063e736cac40012b',1,'DeliveryLedger']]],
+  ['critical_30',['CRITICAL',['../PowerServiceMessages_8h.html#ab3f0d1aaa7bb41b5927daaafbcab4cc2a99cd1c61610c76a57cb8d10d6df6b870',1,'CRITICAL:&#160;PowerServiceMessages.h'],['../AnnunciationPolicy_8h.html#a753494bdc79360b2f18c683cc9223875a99cd1c61610c76a57cb8d10d6df6b870',1,'CRITICAL:&#160;AnnunciationPolicy.h']]],
+  ['critical_5falarm_31',['CRITICAL_ALARM',['../PumpServiceMessages_8h.html#ae31b3446d67c1a514fa79b83824e2aada4fcc4543b541ebc3260c105e35a1dca4',1,'PumpServiceMessages.h']]]
 ];

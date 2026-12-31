@@ -28,7 +28,7 @@ var classMotor =
     [ "floorAlignedUnits", "classMotor.html#aae53c78a52110daf04816c708a6d2d4d", null ],
     [ "getPosition", "classMotor.html#a9a7dcbadb4e0787095f8da47afb2bc76", null ],
     [ "initWorkItems", "classMotor.html#ac17854d9aaca58407e1994c78d0c7154", null ],
-    [ "loadCb", "classMotor.html#aeaedbf26f2f36e1aaa3113c78c4b0896", null ],
+    [ "loadPersistedPosition", "classMotor.html#a4ba074fa7022b22de90554fa24adb8c2", null ],
     [ "moveToPosition", "classMotor.html#a64060b2f1aaa23af3bfa01669949bc77", null ],
     [ "onDriverFault", "classMotor.html#a539b94fbe6a0c79f5bc228ddd87e2d34", null ],
     [ "onStepTimerTick", "classMotor.html#ad5c23866a3a26a45788eeec510a71475", null ],

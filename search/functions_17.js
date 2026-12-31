@@ -9,7 +9,7 @@ var searchData=
   ['wasbasalprofileclampedoninit_6',['wasBasalProfileClampedOnInit',['../classDeliveryLedger.html#ab86de3f309ca548c506b1015898561f0',1,'DeliveryLedger']]],
   ['waswatchdogreset_7',['wasWatchdogReset',['../classWatchdog.html#a7eedc834fdbdb2250ce4d2af86ee24ee',1,'Watchdog']]],
   ['workhandler_8',['workHandler',['../classBuzzer.html#abafa714910d32d642c76be15dd2060ea',1,'Buzzer']]],
-  ['write_9',['write',['../classIStorage.html#ac1246ac97c6ca3bdac9d91fea4543e22',1,'IStorage::write()'],['../classNvsStorage.html#a903fb3bc27ea613382c09693becd1112',1,'NvsStorage::write()'],['../classphone_1_1Phone.html#a6651854f0a609683f858e7a06168b185',1,'phone.Phone.write()'],['../classInMemoryStorage.html#a6ca3acdea26266eb9392eb51dde2e51e',1,'InMemoryStorage::write()']]],
+  ['write_9',['write',['../classIStorage.html#aa7bf212fb7c96ddfb9a61f4bbcf28e76',1,'IStorage::write()'],['../classZmsStorage.html#a0665374b4cfb303ef5006a1d96ed7b0c',1,'ZmsStorage::write()'],['../classphone_1_1Phone.html#a6651854f0a609683f858e7a06168b185',1,'phone.Phone.write()'],['../classInMemoryStorage.html#a12ce74970597aaadb33f6aa048fdeeec',1,'InMemoryStorage::write()']]],
   ['write_5fprofile_10',['write_profile',['../namespacetest__commands.html#a2c62e70ab0d4d09806a72aa58502c366',1,'test_commands']]],
   ['writecurrenttime_11',['writeCurrentTime',['../namespacebt__cts.html#aaf2e6e56a51d95b6693c0a46e393ae2e',1,'bt_cts']]],
   ['writelocaltime_12',['writeLocalTime',['../namespacebt__cts.html#a252ea01dacae8c36c5180b8d49a633e6',1,'bt_cts']]],

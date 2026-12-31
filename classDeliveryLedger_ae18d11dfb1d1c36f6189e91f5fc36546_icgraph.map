@@ -1,15 +1,13 @@
 <map id="DeliveryLedger::getDailyTotals" name="DeliveryLedger::getDailyTotals">
-<area shape="rect" id="Node000001" title="Return the insulin delivered since local midnight." alt="" coords="107,128,290,172"/>
+<area shape="rect" id="Node000001" title="Return the insulin delivered since local midnight." alt="" coords="107,101,290,146"/>
 <area shape="rect" id="Node000002" href="$tst__DeliveryLedger_8cpp.html#a330d6d4fe11282063f36840c18e1cc6d" title=" " alt="" coords="5,5,59,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="154,119,51,36,52,31,159,116"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="146,94,56,36,56,31,151,91"/>
 <area shape="rect" id="Node000003" href="$tst__DeliveryLedger_8cpp.html#accd5869c360ad5e528e24f0d86f8edaa" title=" " alt="" coords="5,57,59,85"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="134,122,59,86,59,81,138,119"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="108,97,60,82,59,77,113,94"/>
 <area shape="rect" id="Node000004" href="$tst__DeliveryLedger_8cpp.html#ae811653cbca1e6d8a571ba64a953272d" title=" " alt="" coords="5,109,59,137"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="89,134,60,130,58,125,93,131"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="89,125,60,126,58,121,93,121"/>
 <area shape="rect" id="Node000005" href="$tst__DeliveryLedger_8cpp.html#a8d5cc2aa2f13db7ac800f4d72b1e924e" title=" " alt="" coords="5,161,59,189"/>
-<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="89,168,60,174,58,169,93,164"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="109,153,60,169,58,165,112,149"/>
 <area shape="rect" id="Node000006" href="$tst__DeliveryLedger_8cpp.html#a4ff2ff0462c75c14a4dc170a431fc83f" title=" " alt="" coords="5,213,59,241"/>
-<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="134,182,61,217,58,213,135,177"/>
-<area shape="rect" id="Node000007" href="$tst__DeliveryLedger_8cpp.html#a104c4622a8a47fdc0364403ae2f2bdaa" title=" " alt="" coords="5,265,59,293"/>
-<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="158,184,53,267,50,263,155,180"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="150,156,57,215,55,210,147,152"/>
 </map>

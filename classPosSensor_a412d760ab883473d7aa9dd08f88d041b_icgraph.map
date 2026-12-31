@@ -1,12 +1,11 @@
 <map id="PosSensor::areAllSensorsReady" name="PosSensor::areAllSensorsReady">
-<area shape="rect" id="Node000001" title="Report whether all Devicetree&#45;configured collinear TMAG5273 sensors are ready." alt="" coords="482,52,667,96"/>
-<area shape="rect" id="Node000002" href="$classPosSensor.html#a4ec76d4af1371ebd1d8996d231497807" title=" " alt="" coords="264,32,405,60"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="464,61,406,57,406,51,469,61"/>
-<area shape="rect" id="Node000004" href="$classPosSensor.html#aee09fe1db48f2f5cb912401bca94fccb" title=" " alt="" coords="235,85,434,113"/>
-<area shape="poly" id="edge4_Node000001_Node000004" title=" " alt="" coords="469,85,435,91,434,86,464,85"/>
-<area shape="rect" id="Node000003" href="$classPosSensor.html#a3d50a571d6460c2aca1dfd63a7e8e38b" title="Construct PosSensor, verify Devicetree sensor devices, and load any persisted calibration LUT." alt="" coords="14,29,178,57"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="246,46,179,47,178,41,251,44"/>
-<area shape="poly" id="edge3_Node000003_Node000003" title=" " alt="" coords="135,15,123,10,96,8,71,10,57,15,54,20,60,28,55,29,49,20,54,11,70,5,96,3,124,5,141,13"/>
-<area shape="rect" id="Node000005" href="$classPosSensor.html#a0bcc19af11c61e2b6b079e3a63687a20" title="Store a validated sensor reading in the lookup table (LUT)." alt="" coords="5,81,187,126"/>
-<area shape="poly" id="edge5_Node000004_Node000005" title=" " alt="" coords="216,101,187,104,187,99,222,101"/>
+<area shape="rect" id="Node000001" title="Report whether all Devicetree&#45;configured collinear TMAG5273 sensors are ready." alt="" coords="492,28,677,72"/>
+<area shape="rect" id="Node000002" href="$classPosSensor.html#aaf9796828fc5bb75ae0d2a6d441ee77e" title=" " alt="" coords="235,8,444,36"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="474,38,444,36,444,31,479,37"/>
+<area shape="rect" id="Node000004" href="$classPosSensor.html#aee09fe1db48f2f5cb912401bca94fccb" title=" " alt="" coords="240,61,439,89"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="479,61,440,68,439,62,474,61"/>
+<area shape="rect" id="Node000003" href="$classPosSensor.html#a3d50a571d6460c2aca1dfd63a7e8e38b" title="Construct PosSensor, verify Devicetree sensor devices, and load any persisted calibration LUT." alt="" coords="14,5,178,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="217,21,179,23,178,17,222,20"/>
+<area shape="rect" id="Node000005" href="$classPosSensor.html#a0bcc19af11c61e2b6b079e3a63687a20" title="Store a validated sensor reading in the lookup table (LUT)." alt="" coords="5,57,187,102"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="221,77,187,80,187,75,227,77"/>
 </map>

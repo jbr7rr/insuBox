@@ -1,0 +1,5 @@
+<map id="ZmsStorage" name="ZmsStorage">
+<area shape="rect" id="Node000001" title="Zephyr ZMS implementation of IStorage with per&#45;entry CRC&#45;32 integrity checks." alt="" coords="5,81,106,109"/>
+<area shape="rect" id="Node000002" href="$classIStorage.html" title="Key&#45;value non&#45;volatile storage interface with end&#45;to&#45;end data integrity checks." alt="" coords="18,5,93,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="57,47,58,81,53,80,54,51"/>
+</map>

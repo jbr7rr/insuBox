@@ -1,0 +1,13 @@
+<map id="include/utils/ZmsStorage.h" name="include/utils/ZmsStorage.h">
+<area shape="rect" id="Node000001" title=" " alt="" coords="38,5,234,33"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,157,75,184"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="81,36,47,54,31,67,18,82,13,97,14,112,26,143,20,144,9,113,8,96,14,80,27,63,44,50,84,31"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="102,157,167,184"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="144,31,160,67,164,88,163,109,151,144,146,141,157,108,158,88,155,68,143,36"/>
+<area shape="rect" id="Node000004" href="$IStorage_8h.html" title=" " alt="" coords="28,81,148,109"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="129,31,107,70,103,66,126,36"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="223,81,345,109"/>
+<area shape="poly" id="edge6_Node000001_Node000005" title=" " alt="" coords="163,31,247,73,242,75,162,36"/>
+<area shape="poly" id="edge4_Node000004_Node000002" title=" " alt="" coords="82,108,59,145,55,142,77,111"/>
+<area shape="poly" id="edge5_Node000004_Node000003" title=" " alt="" coords="98,107,121,144,116,144,95,112"/>
+</map>

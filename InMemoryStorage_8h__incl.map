@@ -1,21 +1,24 @@
 <map id="tests/lib/pump/mocks/InMemoryStorage.h" name="tests/lib/pump/mocks/InMemoryStorage.h">
-<area shape="rect" id="Node000001" title=" " alt="" coords="278,5,440,50"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="286,5,448,50"/>
 <area shape="rect" id="Node000002" title=" " alt="" coords="5,98,68,126"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="278,51,84,100,82,95,278,46"/>
-<area shape="rect" id="Node000003" title=" " alt="" coords="92,98,157,126"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="295,52,172,97,170,92,299,49"/>
-<area shape="rect" id="Node000004" title=" " alt="" coords="181,98,246,126"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="323,49,252,92,249,88,318,52"/>
-<area shape="rect" id="Node000005" title=" " alt="" coords="271,98,357,126"/>
-<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="349,49,330,86,327,82,345,52"/>
-<area shape="rect" id="Node000006" title=" " alt="" coords="381,98,431,126"/>
-<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="373,48,393,85,388,84,370,53"/>
-<area shape="rect" id="Node000007" href="$IStorage_8h.html" title=" " alt="" coords="455,98,583,126"/>
-<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="402,48,483,90,477,91,401,53"/>
-<area shape="rect" id="Node000009" title=" " alt="" coords="607,98,666,126"/>
-<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="434,48,595,97,590,98,433,53"/>
-<area shape="rect" id="Node000010" title=" " alt="" coords="689,98,752,126"/>
-<area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="440,42,677,97,672,98,440,48"/>
-<area shape="rect" id="Node000008" title=" " alt="" coords="484,174,554,201"/>
-<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="521,124,521,160,517,156,517,128"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="286,51,86,101,84,101,81,97,85,95,286,46"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="261,174,326,201"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="284,43,193,67,155,82,132,100,125,114,128,127,138,139,154,149,199,166,249,179,243,179,197,171,151,154,134,143,123,129,120,114,128,96,152,78,192,62,289,41"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="142,98,208,126"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="314,52,221,94,219,89,319,49"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="232,98,318,126"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="345,49,303,90,300,85,341,52"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="342,98,392,126"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="369,48,369,84,365,81,366,53"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="417,98,491,126"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="391,48,432,87,426,87,389,53"/>
+<area shape="rect" id="Node000008" href="$IStorage_8h.html" title=" " alt="" coords="516,98,635,126"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="423,48,530,92,525,92,422,53"/>
+<area shape="rect" id="Node000010" title=" " alt="" coords="659,98,721,126"/>
+<area shape="poly" id="edge10_Node000001_Node000010" title=" " alt="" coords="449,45,646,97,641,98,448,51"/>
+<area shape="rect" id="Node000011" title=" " alt="" coords="745,98,872,126"/>
+<area shape="poly" id="edge11_Node000001_Node000011" title=" " alt="" coords="448,41,733,95,728,97,448,47"/>
+<area shape="poly" id="edge9_Node000008_Node000003" title=" " alt="" coords="528,126,342,176,341,171,522,126"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="540,174,610,201"/>
+<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="577,124,577,160,573,156,573,128"/>
 </map>

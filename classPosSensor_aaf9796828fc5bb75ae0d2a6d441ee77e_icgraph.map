@@ -1,0 +1,5 @@
+<map id="PosSensor::loadPersistedLUT" name="PosSensor::loadPersistedLUT">
+<area shape="rect" id="Node000001" title=" " alt="" coords="217,5,426,33"/>
+<area shape="rect" id="Node000002" href="$classPosSensor.html#a3d50a571d6460c2aca1dfd63a7e8e38b" title="Construct PosSensor, verify Devicetree sensor devices, and load any persisted calibration LUT." alt="" coords="5,5,169,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="198,19,169,22,169,17,203,19"/>
+</map>
