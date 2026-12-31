@@ -113,8 +113,6 @@ async def test_IDP_SEN_IDSA_BV_01_C(pump, new_phone):
 @pytest.mark.tc("IDP/SEN/IDSA/BV-02-C")
 async def test_IDP_SEN_IDSA_BV_02_C(pump, new_phone):
     """IDP.TS.p2 §4.3; IDP 1.0.1 §3.1.2.2. Connectable advertising puts the local name in one packet only."""
-    if isinstance(pump, VirtualPump):
-        pytest.skip("scan response exchange is synthesized on native_sim; run this case on the bench")
     # setup and procedure: active scan while connectable
     packets = await _active_scan(pump, new_phone)
     _check_field_in_one_packet(
@@ -122,17 +120,21 @@ async def test_IDP_SEN_IDSA_BV_02_C(pump, new_phone):
         lambda packet: _has_uuid(packet, INSULIN_DELIVERY_SERVICE),
         _has_local_name,
     )
+    # the advertised data is checked on every target; only the bench can prove the scan exchange itself
+    if isinstance(pump, VirtualPump):
+        pytest.skip("scan response exchange is synthesized on native_sim; run this case on the bench")
 
 
 @pytest.mark.asyncio
 @pytest.mark.tc("IDP/SEN/IDSA/BV-03-C")
 async def test_IDP_SEN_IDSA_BV_03_C(pump, new_phone):
     """IDP.TS.p2 §4.3; IDP 1.0.1 §3.1.2.3. Connectable advertising puts appearance in one packet only."""
-    if isinstance(pump, VirtualPump):
-        pytest.skip("scan response exchange is synthesized on native_sim; run this case on the bench")
     # setup and procedure: active scan while connectable
     packets = await _active_scan(pump, new_phone)
     _check_field_in_one_packet(packets, _has_pump_name, _has_appearance)
+    # the advertised data is checked on every target; only the bench can prove the scan exchange itself
+    if isinstance(pump, VirtualPump):
+        pytest.skip("scan response exchange is synthesized on native_sim; run this case on the bench")
 
 
 def _packet(address, structures, *, scan_response=False, connectable=True):
