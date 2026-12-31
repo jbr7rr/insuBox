@@ -12,8 +12,6 @@ from bumble.core import UUID
 
 PROP_BROADCAST = 0x01
 PROP_READ = 0x02
-PROP_WRITE_WITHOUT_RESPONSE = 0x04
-PROP_WRITE = 0x08
 PROP_NOTIFY = 0x10
 PROP_INDICATE = 0x20
 
@@ -65,11 +63,6 @@ class AttChannel:
             len(response) <= self.mtu
         ), f"{request.name} response is {len(response)} octets, above ATT MTU {self.mtu}"
         return response
-
-    async def command(self, command: att.ATT_PDU) -> None:
-        encoded = bytes(command)
-        assert len(encoded) <= self.mtu, f"{command.name} is {len(encoded)} octets, above ATT MTU {self.mtu}"
-        await self._client.send_command(command)
 
 
 @dataclass(frozen=True)
@@ -602,7 +595,12 @@ async def run_characteristic_ggit(
     service_uuid: UUID,
     spec: CharacteristicSpec,
 ) -> list[CharacteristicResult]:
-    """Execute SGGIT/CHA (GATT.TS.p26 §6.3.2) for a characteristic in a service."""
+    """Execute SGGIT/CHA (GATT.TS.p26 §6.3.2) for a characteristic in a service.
+
+    Write steps 6-7 are not implemented: every applicable writable row in the pinned
+    suites specifies Skip or Skip-Write. Add the write steps before accepting a row
+    that requires a write.
+    """
     service_ranges = await find_primary_service_instances(channel, service_uuid)
     assert service_ranges, f"service {service_uuid.to_hex_str()} was not found by service UUID discovery"
     declarations: list[CharacteristicDeclaration] = []

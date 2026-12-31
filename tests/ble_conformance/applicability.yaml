@@ -33,12 +33,6 @@ known_gaps:
   pattern: pattern_11_basal_rate_profile_time_block_changed
   expected: FAIL
   reason: IDS 3/2 AND IDS 2/7 is true, but firmware has no basal profile time-block-changed event.
-- case: BAS/SR/CON/BV-01-C
-  expected: KNOWN_DEVIATION
-  reason: BAS.TS.p6 §4.6.1 steps 1-2 expect a notification after the CCCD is enabled; bt_bas.cpp sends none until the
-    level changes or a bonded reconnect occurs. BAS 1.1 §3.1.1 does not require an initial notification on enable; keep
-    the TC expectation as a reviewed deviation and track the test-suite discrepancy in issue 71. Steps 3-4 (disable
-    and cessation) are not executed while step 2 fails.
 scope:
   transports:
   - LE

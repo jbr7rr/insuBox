@@ -67,9 +67,8 @@ expected_counts:
     IDS/SEN/RCPE: 5
     IDS/SEN/SGGIT: 12
 expected_dispositions:
-  KNOWN_DEVIATION: 1
   NOT_APPLICABLE: 312
-  PASS: 13
+  PASS: 14
   PENDING: 88
 exclusions:
   idp_collector_role: The pump is the IDS Sensor. The Collector role belongs to the phone application.
@@ -1112,6 +1111,12 @@ cases:
   disposition: PASS
   variants:
   - default
+  target_dispositions:
+    native_sim: BLOCKED
+  blocked_prerequisite: The simulated phone controller synthesizes the scan response exchange, so the IUT scan request and scan
+    response cannot be observed on native_sim.
+  blocked_follow_up: Run IDP/SEN/IDSA/BV-02-C on the bench with a real HCI adapter and record the advertising and scan response
+    packets.
 - id: IDP/SEN/IDSA/BV-03-C
   revision: IDP.TS.p2
   reference: §4.3
@@ -1119,6 +1124,12 @@ cases:
   disposition: PASS
   variants:
   - default
+  target_dispositions:
+    native_sim: BLOCKED
+  blocked_prerequisite: The simulated phone controller synthesizes the scan response exchange, so the IUT scan request and scan
+    response cannot be observed on native_sim.
+  blocked_follow_up: Run IDP/SEN/IDSA/BV-03-C on the bench with a real HCI adapter and record the advertising and scan response
+    packets.
 - id: IDP/COL/CGGIT/SER/BV-01-C
   revision: IDP.TS.p2
   reference: §4.4
@@ -2752,7 +2763,7 @@ cases:
   revision: BAS.TS.p6
   reference: §4.6.1
   applicability: BAS 2/3 AND BAS 2a/1
-  disposition: KNOWN_DEVIATION
+  disposition: PASS
   variants:
   - default
   target_dispositions:

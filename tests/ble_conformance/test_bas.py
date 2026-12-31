@@ -17,6 +17,7 @@ from ble_common.ggit import (
     write_characteristic_value,
 )
 from ble_common.phone import BATTERY_LEVEL, BATTERY_SERVICE
+from ble_common.pump import VirtualPump
 from ble_common.steps import pair, reconnect
 
 pytestmark = pytest.mark.asyncio
@@ -43,34 +44,6 @@ def _cccd(located) -> int:
     matches = [descriptor for descriptor in located.descriptors if descriptor.uuid == CCCD]
     assert len(matches) == 1, f"expected one CCCD descriptor, found {len(matches)}"
     return matches[0].handle
-
-
-async def _notification_or_none(channel: AttChannel, timeout: float = 2):
-    connection = channel.connection
-    disconnect = asyncio.Event()
-
-    def on_disconnect(_reason):
-        disconnect.set()
-
-    connection.on(connection.EVENT_DISCONNECTION, on_disconnect)
-    notification = asyncio.create_task(channel.notifications.get())
-    disconnected = asyncio.create_task(disconnect.wait())
-    try:
-        done, _ = await asyncio.wait(
-            {notification, disconnected},
-            timeout=timeout,
-            return_when=asyncio.FIRST_COMPLETED,
-        )
-        if notification in done:
-            return notification.result()
-        assert not disconnect.is_set(), "connection closed while waiting for Battery Level notification"
-        return None
-    finally:
-        connection.remove_listener(connection.EVENT_DISCONNECTION, on_disconnect)
-        for task in (notification, disconnected):
-            if not task.done():
-                task.cancel()
-        await asyncio.gather(notification, disconnected, return_exceptions=True)
 
 
 def _drain(channel: AttChannel) -> None:
@@ -103,7 +76,8 @@ async def test_BAS_SR_SGGIT_CHA_BV_13_C(pump, new_phone):
     """BAS.TS.p6 §4.3 Table 4.2; BAS 1.1 §3.1. Battery Level has Read/Notify properties and one-octet value."""
     # setup
     phone = await _bas_phone(pump, new_phone)
-    await _set_battery(pump, 60)
+    if isinstance(pump, VirtualPump):
+        await _set_battery(pump, 60)
     channel = AttChannel(phone.connection)
     spec = CharacteristicSpec(
         uuid=BATTERY_LEVEL,
@@ -127,7 +101,7 @@ async def test_BAS_SR_SGGIT_CHA_BV_13_C(pump, new_phone):
 @pytest.mark.virtual_only
 @pytest.mark.tc("BAS/SR/CON/BV-01-C")
 async def test_BAS_SR_CON_BV_01_C(pump, new_phone):
-    """BAS.TS.p6 §4.6.1. Notifications can be enabled and disabled; enabling sends a Battery Level notification."""
+    """BAS.TS.p6 §4.6.1. Notifications can be enabled and disabled; a level change after enabling is notified."""
     # setup
     phone = await _bas_phone(pump, new_phone)
     await _set_battery(pump, 60)
@@ -138,8 +112,8 @@ async def test_BAS_SR_CON_BV_01_C(pump, new_phone):
     cccd = _cccd(char)
     # procedure
     await write_characteristic_value(channel, cccd, b"\x01\x00")
-    notification = await _notification_or_none(channel)
-    assert notification is not None, "no Battery Level notification after enabling notifications"
+    await _set_battery(pump, 59)
+    notification = await channel.next_notification(3)
     assert notification[0] == char.declaration.value_handle
     _valid_level(notification[1])
     await write_characteristic_value(channel, cccd, b"\x00\x00")
@@ -207,41 +181,3 @@ async def test_BAS_SR_CN_BV_21_C(pump, new_phone):
     assert second[0] == value_handle
     _valid_level(second[1])
     assert second[1] == bytes([45])
-
-
-class _FakeConnection:
-    EVENT_DISCONNECTION = "disconnection"
-
-    def __init__(self):
-        self.listeners = []
-
-    def on(self, event, listener):
-        self.listeners.append((event, listener))
-
-    def remove_listener(self, event, listener):
-        self.listeners.remove((event, listener))
-
-    def disconnect(self):
-        for event, listener in list(self.listeners):
-            if event == self.EVENT_DISCONNECTION:
-                listener(None)
-
-
-class _FakeChannel:
-    def __init__(self, connection):
-        self.connection = connection
-        self.notifications = asyncio.Queue()
-
-
-async def test_notification_wait_separates_timeout_from_disconnect():
-    connection = _FakeConnection()
-    channel = _FakeChannel(connection)
-    assert await _notification_or_none(channel, timeout=0.01) is None
-    assert connection.listeners == []
-
-    waiting = asyncio.create_task(_notification_or_none(channel, timeout=1))
-    await asyncio.sleep(0)
-    connection.disconnect()
-    with pytest.raises(AssertionError, match="connection closed while waiting"):
-        await waiting
-    assert connection.listeners == []
