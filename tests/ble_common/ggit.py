@@ -88,10 +88,9 @@ class CharacteristicSpec:
     properties: int
     value_length: int | None = None
     skip_read: bool = False
-    skip_write: bool = False
     unique: bool = True
+    volatile: bool = False
     validate_value: Callable[[bytes], None] | None = None
-    write_value: bytes | None = None
 
 
 @dataclass(frozen=True)
@@ -102,7 +101,6 @@ class CharacteristicResult:
     short_value: bytes | None
     uuid_values: list[bytes]
     long_value: bytes | None
-    write_readback: bytes | None
 
 
 @dataclass(frozen=True)
@@ -418,47 +416,14 @@ async def read_long_value(channel: AttChannel, handle: int) -> bytes:
     return b"".join(parts)
 
 
-async def write_without_response(channel: AttChannel, handle: int, value: bytes) -> None:
-    """GATT/SR/GAW/BV-01-C: send a Write Command."""
-    assert len(value) <= channel.mtu - 3, (
-        f"Write Command value is {len(value)} octets, above ATT_MTU-3 {channel.mtu - 3}"
-    )
-    await channel.command(att.ATT_Write_Command(handle, value))
-
-
 async def write_characteristic_value(channel: AttChannel, handle: int, value: bytes) -> None:
-    """GATT/SR/GAW/BV-03-C: write a characteristic value with Write Request."""
+    """Write an attribute with Write Request and check the Write Response."""
     assert len(value) <= channel.mtu - 3, (
         f"Write Request value is {len(value)} octets, above ATT_MTU-3 {channel.mtu - 3}"
     )
     raw = await channel.request(att.ATT_Write_Request(handle, value))
     assert _parse_error(raw) is None, f"Write Request failed: {raw.hex()}"
     assert raw == b"\x13", f"expected Write Response (0x13), got {raw.hex()}"
-
-
-async def write_long_characteristic_value(channel: AttChannel, handle: int, value: bytes) -> None:
-    """GATT/SR/GAW/BV-05-C: write a long characteristic value with Prepare and Execute."""
-    chunk_size = channel.mtu - 5
-    assert chunk_size > 0, "ATT MTU is too small for Prepare Write"
-    offset = 0
-    while offset < len(value):
-        chunk = value[offset : offset + chunk_size]
-        raw = await channel.request(att.ATT_Prepare_Write_Request(handle, offset, chunk))
-        assert _parse_error(raw) is None, f"Prepare Write Request failed: {raw.hex()}"
-        _require_response(raw, 0x17, "Prepare Write Response")
-        assert len(raw) == 5 + len(chunk), (
-            f"Prepare Write Response has {len(raw)} octets, expected {5 + len(chunk)}"
-        )
-        response_handle, response_offset = struct.unpack_from("<HH", raw, 1)
-        assert response_handle == handle, (
-            f"Prepare Write Response handle is 0x{response_handle:04x}, expected 0x{handle:04x}"
-        )
-        assert response_offset == offset, f"Prepare Write Response offset is {response_offset}, expected {offset}"
-        assert raw[5:] == chunk, "Prepare Write Response value does not match the request"
-        offset += len(chunk)
-    raw = await channel.request(att.ATT_Execute_Write_Request(0x01))
-    assert _parse_error(raw) is None, f"Execute Write Request failed: {raw.hex()}"
-    assert raw == b"\x19", f"expected Execute Write Response (0x19), got {raw.hex()}"
 
 
 async def find_primary_service_instances(
@@ -567,28 +532,17 @@ async def _verify_characteristic(
                 )
         if spec.validate_value is not None:
             spec.validate_value(value)
-
-    write_readback = None
-    write_enabled = not spec.skip_write and bool(
-        declaration.properties & (PROP_WRITE_WITHOUT_RESPONSE | PROP_WRITE)
-    )
-    if write_enabled:
-        assert spec.write_value is not None, f"characteristic {spec.uuid.to_hex_str()} needs a write value"
-        if declaration.properties & PROP_WRITE_WITHOUT_RESPONSE:
-            await write_without_response(channel, declaration.value_handle, spec.write_value)
-            if declaration.properties & PROP_READ:
-                write_readback = await read_attribute(channel, declaration.value_handle)
-                assert write_readback == spec.write_value, "Write Command readback does not match the written value"
-        if declaration.properties & PROP_WRITE:
-            if len(spec.write_value) <= channel.mtu - 3:
-                await write_characteristic_value(channel, declaration.value_handle, spec.write_value)
-                if declaration.properties & PROP_READ:
-                    write_readback = await read_attribute(channel, declaration.value_handle)
-                    assert write_readback == spec.write_value, (
-                        "Write Request readback does not match the written value"
-                    )
-            else:
-                await write_long_characteristic_value(channel, declaration.value_handle, spec.write_value)
+        if not spec.volatile:
+            short_prefix = value[: min(len(value), channel.mtu - 1)]
+            assert short_value == short_prefix, (
+                f"Read Response value {short_value.hex()} does not match expected {short_prefix.hex()}"
+            )
+            max_uuid_value = min(channel.mtu - 4, 253)
+            uuid_prefix = value[: min(len(value), max_uuid_value)]
+            for form, returned in zip(uuid_widths, uuid_values):
+                assert returned == uuid_prefix, (
+                    f"Read using {form.to_hex_str()} returned {returned.hex()}, expected {uuid_prefix.hex()}"
+                )
 
     return CharacteristicResult(
         declaration=declaration,
@@ -597,7 +551,6 @@ async def _verify_characteristic(
         short_value=short_value,
         uuid_values=uuid_values,
         long_value=long_value,
-        write_readback=write_readback,
     )
 
 

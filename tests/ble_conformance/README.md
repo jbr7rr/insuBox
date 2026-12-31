@@ -49,7 +49,7 @@ Known variants and loops are in `cases.yaml`: `IDS/SEN/RAN/BV-01-C` and `IDS/SEN
 | `conftest.py` | Shared BLE fixtures, result capture and session checks. |
 | `test_mapping.py` | Real inventory checks and checker self-tests. |
 | `test_dis.py` | DIS Device Information Service GGIT cases. |
-| `test_ggit.py` | Shared GGIT helper tests for UUID width, skip policies and write selection. |
+| `test_ggit.py` | Shared GGIT helper tests for UUID width, read skipping and read consistency. |
 | `../ble_common/ggit.py` | Shared GATT.TS.p26 §6.3 server test procedures. |
 
 ## Run

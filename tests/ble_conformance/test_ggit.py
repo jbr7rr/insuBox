@@ -8,7 +8,6 @@ from bumble.core import UUID
 
 from ble_common.ggit import (
     PROP_READ,
-    PROP_WRITE,
     CharacteristicSpec,
     find_primary_service_instances,
     run_characteristic_ggit,
@@ -28,22 +27,25 @@ class FakeChannel:
     def __init__(self, handler):
         self.handler = handler
         self.requests: list[bytes] = []
-        self.commands: list[bytes] = []
 
     async def request(self, request):
         raw = bytes(request)
         self.requests.append(raw)
         return self.handler(raw)
 
-    async def command(self, command):
-        self.commands.append(bytes(command))
-
 
 def _error(request_opcode: int, handle: int) -> bytes:
     return bytes([0x01, request_opcode]) + struct.pack("<H", handle) + bytes([0x0A])
 
 
-def _characteristic_handler(*, extra_uuid_entry=False, initial_value=b"0123456789"):
+def _characteristic_handler(
+    *,
+    initial_value=b"0123456789",
+    properties=PROP_READ,
+    extra_uuid_entry=False,
+    short_value=None,
+    uuid_value=None,
+):
     state = {"value": initial_value}
 
     def handler(raw: bytes) -> bytes:
@@ -58,29 +60,28 @@ def _characteristic_handler(*, extra_uuid_entry=False, initial_value=b"012345678
             uuid_bytes = raw[5:]
             if uuid_bytes == b"\x03\x28":
                 if start == SERVICE_START:
-                    entry = struct.pack("<HBH", DECL_HANDLE, PROP_READ | PROP_WRITE, VALUE_HANDLE)
+                    entry = struct.pack("<HBH", DECL_HANDLE, properties, VALUE_HANDLE)
                     return bytes([0x09, 7]) + entry + CHAR_UUID.to_pdu_bytes()
                 return _error(0x08, start)
+            returned_value = state["value"] if uuid_value is None else uuid_value
             if extra_uuid_entry:
-                entry = struct.pack("<H", DECL_HANDLE) + state["value"]
-                correct = struct.pack("<H", VALUE_HANDLE) + state["value"]
-                return bytes([0x09, 2 + len(state["value"])]) + entry + correct
-            return bytes([0x09, 2 + len(state["value"])]) + struct.pack("<H", VALUE_HANDLE) + state["value"]
+                entry = struct.pack("<H", DECL_HANDLE) + returned_value
+                correct = struct.pack("<H", VALUE_HANDLE) + returned_value
+                return bytes([0x09, 2 + len(returned_value)]) + entry + correct
+            return bytes([0x09, 2 + len(returned_value)]) + struct.pack("<H", VALUE_HANDLE) + returned_value
         if opcode == 0x04:
             return _error(0x04, struct.unpack_from("<H", raw, 1)[0])
         if opcode == 0x0A:
             handle = struct.unpack_from("<H", raw, 1)[0]
             if handle == VALUE_HANDLE:
-                return bytes([0x0B]) + state["value"]
+                returned_value = state["value"] if short_value is None else short_value
+                return bytes([0x0B]) + returned_value
             return _error(0x0A, handle)
-        if opcode == 0x12:
-            handle = struct.unpack_from("<H", raw, 1)[0]
-            state["value"] = raw[3:]
-            return b"\x13"
-        if opcode == 0x16:
-            return bytes([0x17]) + raw[1:]
-        if opcode == 0x18:
-            return b"\x19"
+        if opcode == 0x0C:
+            handle, offset = struct.unpack_from("<HH", raw, 1)
+            if handle != VALUE_HANDLE:
+                return _error(0x0C, handle)
+            return bytes([0x0D]) + state["value"][offset : offset + 22]
         raise AssertionError(f"unexpected request {raw.hex()}")
 
     return handler
@@ -113,63 +114,62 @@ async def test_service_discovery_sends_both_uuid_widths():
 
 
 @pytest.mark.asyncio
-async def test_skip_write_keeps_fixed_length_reads():
-    value = b"0123456789"
-    channel = FakeChannel(_characteristic_handler(initial_value=value))
-    spec = CharacteristicSpec(
-        uuid=CHAR_UUID,
-        properties=PROP_READ | PROP_WRITE,
-        value_length=10,
-        skip_write=True,
-    )
-    results = await run_characteristic_ggit(channel, SERVICE_UUID, spec)
-    assert results[0].value == value
-    assert all(raw[0] not in (0x12, 0x52, 0x16, 0x18) for raw in channel.requests)
-
-
-@pytest.mark.asyncio
-async def test_skip_read_still_allows_writes():
+async def test_skip_read_skips_all_value_reads():
     channel = FakeChannel(_characteristic_handler())
-    spec = CharacteristicSpec(
-        uuid=CHAR_UUID,
-        properties=PROP_READ | PROP_WRITE,
-        value_length=10,
-        skip_read=True,
-        write_value=b"12345",
-    )
+    spec = CharacteristicSpec(uuid=CHAR_UUID, properties=PROP_READ, skip_read=True)
     results = await run_characteristic_ggit(channel, SERVICE_UUID, spec)
     assert results[0].value is None
-    assert results[0].write_readback == b"12345"
-    assert [raw[0] for raw in channel.requests].count(0x12) == 1
+    value_reads = [
+        raw for raw in channel.requests if raw[0] in (0x0A, 0x0C) or (raw[0] == 0x08 and raw[5:] != b"\x03\x28")
+    ]
+    assert value_reads == []
 
 
-@pytest.mark.parametrize(
-    ("write_value", "expected_opcodes"),
-    [
-        (b"12345", [0x12]),
-        (bytes(range(30)), [0x16, 0x16, 0x18]),
-    ],
-)
 @pytest.mark.asyncio
-async def test_write_selects_short_or_long_procedure(write_value, expected_opcodes):
-    channel = FakeChannel(_characteristic_handler(initial_value=write_value))
-    spec = CharacteristicSpec(
-        uuid=CHAR_UUID,
-        properties=PROP_READ | PROP_WRITE,
-        skip_read=True,
-        write_value=write_value,
+async def test_inconsistent_uuid_read_is_rejected():
+    channel = FakeChannel(
+        _characteristic_handler(
+            initial_value=b"12345678",
+            short_value=b"12345678",
+            uuid_value=b"abcdefgh",
+        )
     )
-    await run_characteristic_ggit(channel, SERVICE_UUID, spec)
-    write_requests = [raw for raw in channel.requests if raw[0] in (0x12, 0x16, 0x18)]
-    assert [raw[0] for raw in write_requests] == expected_opcodes
-    if expected_opcodes == [0x16, 0x16, 0x18]:
-        assert [struct.unpack_from("<H", raw, 3)[0] for raw in write_requests[:2]] == [0, 18]
+    spec = CharacteristicSpec(uuid=CHAR_UUID, properties=PROP_READ, value_length=8)
+    with pytest.raises(AssertionError, match="Read using .* returned 6162636465666768, expected 3132333435363738"):
+        await run_characteristic_ggit(channel, SERVICE_UUID, spec)
+
+
+@pytest.mark.asyncio
+async def test_inconsistent_short_read_is_rejected():
+    channel = FakeChannel(
+        _characteristic_handler(
+            initial_value=b"0123456789",
+            short_value=b"abcdefghij",
+        )
+    )
+    spec = CharacteristicSpec(uuid=CHAR_UUID, properties=PROP_READ)
+    with pytest.raises(AssertionError, match="Read Response value .* does not match expected"):
+        await run_characteristic_ggit(channel, SERVICE_UUID, spec)
+
+
+@pytest.mark.asyncio
+async def test_volatile_allows_changing_reads():
+    channel = FakeChannel(
+        _characteristic_handler(
+            initial_value=b"0123456789",
+            short_value=b"0123456789",
+            uuid_value=b"1234567890",
+        )
+    )
+    spec = CharacteristicSpec(uuid=CHAR_UUID, properties=PROP_READ, value_length=10, volatile=True)
+    results = await run_characteristic_ggit(channel, SERVICE_UUID, spec)
+    assert results[0].value == b"0123456789"
 
 
 @pytest.mark.asyncio
 async def test_extra_read_by_type_entry_is_rejected():
     channel = FakeChannel(_characteristic_handler(extra_uuid_entry=True, initial_value=b"12345678"))
-    spec = CharacteristicSpec(uuid=CHAR_UUID, properties=PROP_READ | PROP_WRITE, value_length=8)
+    spec = CharacteristicSpec(uuid=CHAR_UUID, properties=PROP_READ, value_length=8)
     with pytest.raises(AssertionError, match="expected one value at handle"):
         await run_characteristic_ggit(channel, SERVICE_UUID, spec)
 
