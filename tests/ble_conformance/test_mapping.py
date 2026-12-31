@@ -16,6 +16,7 @@ from mapping import (
     collected_from_pytest_items,
     load_inventory,
     validate_collection,
+    required_ordered_ids,
     resolve_target,
     validate_inventory,
     validate_results,
@@ -615,8 +616,8 @@ def _run_temp_conformance(tmp_path, cases, deviations, test_source, extra_args=(
     return completed, report
 
 
-def _deviation_for(case_id, match, location, variant="default"):
-    return {
+def _deviation_for(case_id, match, location, variant="default", **extra):
+    deviation = {
         "tc": case_id,
         "variant": variant,
         "target": "native_sim",
@@ -628,6 +629,8 @@ def _deviation_for(case_id, match, location, variant="default"):
         "match": match,
         "location": location,
     }
+    deviation.update(extra)
+    return deviation
 
 
 def test_integration_reviewed_deviation_is_xfailed_with_unresolved_json(tmp_path):
@@ -758,10 +761,12 @@ def test_actual_inventory_reflects_feature_and_gap_corrections(inventory):
     assert "no notification" in applicability["ics"]["CTS"]["CTS 3/11"]["evidence"].lower()
     cases = {case["id"]: case for case in cases_doc["cases"]}
     assert cases["IDS/SEN/CCP/BV-11-C"]["exclusion"] == "ids_isf_template_not_supported"
-    pattern_11 = next(
-        step for step in cases["IDS/SEN/HDE/BV-02-C"]["ordered"] if "_11_" in step["id"]
-    )
+    hde = cases["IDS/SEN/HDE/BV-02-C"]
+    pattern_11 = next(step for step in hde["ordered"] if "_11_" in step["id"])
     assert "deviation" in pattern_11["note"].lower()
+    assert pattern_11.get("required") is True
+    assert "pending" not in hde["support_note"].lower()
+    assert len(required_ordered_ids(hde)) == 12
 
 
 def test_blocked_inventory_requires_prerequisite_and_follow_up(inventory):
@@ -1000,6 +1005,7 @@ def test_reviewed_deviation_accepts_correct_partial_ordered_steps():
         case["id"],
         "wrong error code 0xff",
         r"tests/ble_conformance/test_x\.py:12$",
+        ordered_step="two",
     )
     applicability, cases_doc, deviations_doc = minimal_results_docs(case, [deviation])
     result = validate_results(
@@ -1071,6 +1077,7 @@ def test_ordered_deviation():
         case["id"],
         "wrong error code 0xff",
         rf"tests/ble_conformance/test_dev\.py:{line}$",
+        ordered_step="two",
     )
     completed, report = _run_temp_conformance(tmp_path, [case], [deviation], source)
     assert completed.returncode == 0, completed.stdout + completed.stderr
@@ -1097,4 +1104,264 @@ def test_blocked_skip():
     assert report["validation_errors"] == []
     assert report["results"][0]["outcome"] == "skipped"
     assert report["results"][0]["skip_reason"] == "needs the simulated pump or battery"
+    assert report["summary"]["blocked"] == 1
+
+
+def test_required_ordered_steps_honor_support_and_required_flag():
+    case = minimal_case(
+        disposition="PASS",
+        ordered=[
+            {"id": "a", "support": "supported"},
+            {"id": "b", "support": "not_supported"},
+            {"id": "c", "support": "not_supported", "required": True},
+        ],
+    )
+    applicability, cases_doc, deviations_doc = minimal_results_docs(case)
+    good = validate_results(
+        applicability,
+        cases_doc,
+        deviations_doc,
+        payload(
+            [
+                {
+                    "case": case["id"],
+                    "variant": "default",
+                    "outcome": "passed",
+                    "steps": ["a", "c"],
+                }
+            ]
+        ),
+    )
+    assert good["errors"] == []
+    assert good["summary"]["full_coverage"] is True
+
+    extra = validate_results(
+        applicability,
+        cases_doc,
+        deviations_doc,
+        payload(
+            [
+                {
+                    "case": case["id"],
+                    "variant": "default",
+                    "outcome": "passed",
+                    "steps": ["a", "b", "c"],
+                }
+            ]
+        ),
+    )
+    assert any("ordered coverage mismatch" in error for error in extra["errors"])
+
+    missing = validate_results(
+        applicability,
+        cases_doc,
+        deviations_doc,
+        payload(
+            [
+                {
+                    "case": case["id"],
+                    "variant": "default",
+                    "outcome": "passed",
+                    "steps": ["a"],
+                }
+            ]
+        ),
+    )
+    assert any("ordered coverage mismatch" in error for error in missing["errors"])
+
+
+def test_pending_support_rejected_when_case_not_pending(inventory):
+    applicability, cases_doc, deviations_doc = copy.deepcopy(inventory)
+    case = next(c for c in cases_doc["cases"] if c["id"] == "IDS/SEN/HDE/BV-02-C")
+    case["ordered"][1]["support"] = "pending"
+    errors = validate_inventory(applicability, cases_doc, deviations_doc)
+    assert not any("unresolved support" in error for error in errors)
+
+    case["disposition"] = "PASS"
+    errors = validate_inventory(applicability, cases_doc, deviations_doc)
+    assert any("unresolved support: pending entries" in error for error in errors)
+
+
+def test_ordered_deviation_binds_step_and_reports_partial():
+    case = minimal_case(disposition="PASS", ordered=["one", "two", "three"])
+    deviation = _deviation_for(
+        case["id"],
+        "wrong error code 0xff",
+        r"tests/ble_conformance/test_x\.py:12$",
+        ordered_step="two",
+    )
+    applicability, cases_doc, deviations_doc = minimal_results_docs(case, [deviation])
+    wrong_step = validate_results(
+        applicability,
+        cases_doc,
+        deviations_doc,
+        payload(
+            [
+                {
+                    "case": case["id"],
+                    "variant": "default",
+                    "outcome": "failed",
+                    "stage": "call",
+                    "exception_type": "AssertionError",
+                    "message": "wrong error code 0xff",
+                    "location": "tests/ble_conformance/test_x.py:12",
+                    "steps": ["one"],
+                }
+            ]
+        ),
+    )
+    assert any("failure step does not match declared deviation" in error for error in wrong_step["errors"])
+    assert wrong_step["summary"]["known_deviations"] == 0
+
+
+def test_blocked_ordered_skip_counts_unexecuted_steps():
+    case = minimal_case(
+        disposition="BLOCKED",
+        ordered=["one", "two"],
+        blocked_prerequisite="requires virtual pump battery",
+        blocked_follow_up="run named bench procedure",
+    )
+    applicability, cases_doc, deviations_doc = minimal_results_docs(case)
+    skipped = validate_results(
+        applicability,
+        cases_doc,
+        deviations_doc,
+        payload(
+            [
+                {
+                    "case": case["id"],
+                    "variant": "default",
+                    "outcome": "skipped",
+                    "skip_reason": "needs the simulated pump or battery",
+                    "steps": [],
+                }
+            ]
+        ),
+    )
+    assert skipped["errors"] == []
+    assert skipped["summary"]["blocked"] == 1
+    assert skipped["summary"]["unexecuted_steps"] == 2
+    assert skipped["summary"]["full_coverage"] is False
+
+    bad_order = validate_results(
+        applicability,
+        cases_doc,
+        deviations_doc,
+        payload(
+            [
+                {
+                    "case": case["id"],
+                    "variant": "default",
+                    "outcome": "skipped",
+                    "skip_reason": "needs the simulated pump or battery",
+                    "steps": ["two", "one"],
+                }
+            ]
+        ),
+    )
+    assert any("ordered coverage mismatch" in error for error in bad_order["errors"])
+
+    pass_case = minimal_case(disposition="PASS", ordered=["one", "two"])
+    pass_applicability, pass_cases, pass_deviations = minimal_results_docs(pass_case)
+    unexpected_skip = validate_results(
+        pass_applicability,
+        pass_cases,
+        pass_deviations,
+        payload(
+            [
+                {
+                    "case": pass_case["id"],
+                    "variant": "default",
+                    "outcome": "skipped",
+                    "skip_reason": "needs the simulated pump or battery",
+                    "steps": [],
+                }
+            ]
+        ),
+    )
+    assert any("expected passed, got skipped" in error for error in unexpected_skip["errors"])
+    assert any("ordered coverage mismatch" in error for error in unexpected_skip["errors"])
+
+
+def test_deviation_for_ordered_case_requires_step_binding(inventory):
+    applicability, cases_doc, deviations_doc = copy.deepcopy(inventory)
+    case = next(c for c in cases_doc["cases"] if c["id"] == "IDS/SEN/HDE/BV-02-C")
+    case["disposition"] = "KNOWN_DEVIATION"
+    deviation = {
+        "tc": case["id"],
+        "variant": "default",
+        "target": "native_sim",
+        "expected_verdict": "KNOWN_DEVIATION",
+        "observed": "mismatch",
+        "issue": "issue link",
+        "rationale": "reviewed",
+        "review_status": "reviewed",
+        "match": "bad value",
+        "location": r"tests/ble_conformance/test_x\.py:12$",
+    }
+    deviations_doc["deviations"].append(deviation)
+    errors = validate_inventory(applicability, cases_doc, deviations_doc)
+    assert any("needs ordered_step or ordered_prefix" in error for error in errors)
+
+
+def test_integration_ordered_deviation_rejects_earlier_iteration(tmp_path):
+    def source(fail_step):
+        return f"""import pytest
+from recording import record_step
+
+STEPS = ["one", "two", "three"]
+FAIL_STEP = "{fail_step}"
+
+@pytest.mark.tc("IDS/SEN/RCP/BV-01-C")
+def test_ordered_deviation():
+    for step in STEPS:
+        record_step(step)
+        assert step != FAIL_STEP, "wrong error code 0xff"
+"""
+
+    source_expected = source("two")
+    line = _line_of(source_expected, "assert step")
+    case = minimal_case(disposition="PASS", ordered=["one", "two", "three"])
+    deviation = _deviation_for(
+        case["id"],
+        "wrong error code 0xff",
+        rf"tests/ble_conformance/test_dev\.py:{line}$",
+        ordered_step="two",
+    )
+    expected_dir = tmp_path / "expected"
+    expected_dir.mkdir()
+    completed, report = _run_temp_conformance(expected_dir, [case], [deviation], source_expected)
+    assert completed.returncode == 0, completed.stdout + completed.stderr
+    assert report["validation_errors"] == []
+    assert report["summary"]["known_deviations"] == 1
+    assert report["results"][0]["steps"] == ["one", "two"]
+
+    earlier_dir = tmp_path / "earlier"
+    earlier_dir.mkdir()
+    completed, report = _run_temp_conformance(earlier_dir, [case], [deviation], source("one"))
+    assert completed.returncode != 0, completed.stdout + completed.stderr
+    assert report["summary"]["known_deviations"] == 0
+    assert report["results"][0]["steps"] == ["one"]
+    assert any("failure step does not match declared deviation" in error for error in report["validation_errors"])
+
+
+def test_integration_blocked_ordered_skip_before_start(tmp_path):
+    source = """import pytest
+
+@pytest.mark.tc("IDS/SEN/RCP/BV-01-C")
+def test_blocked_ordered_skip():
+    pytest.skip("needs the simulated pump or battery")
+"""
+    case = minimal_case(
+        disposition="BLOCKED",
+        ordered=["one", "two"],
+        blocked_prerequisite="requires virtual pump battery",
+        blocked_follow_up="run named bench procedure",
+    )
+    completed, report = _run_temp_conformance(tmp_path, [case], [], source)
+    assert completed.returncode == 0, completed.stdout + completed.stderr
+    assert report["validation_errors"] == []
+    assert report["results"][0]["outcome"] == "skipped"
+    assert report["results"][0]["skip_reason"] == "needs the simulated pump or battery"
+    assert report["summary"]["unexecuted_steps"] == 2
     assert report["summary"]["blocked"] == 1

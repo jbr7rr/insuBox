@@ -119,6 +119,40 @@ def case_ordered_ids(case: dict[str, Any]) -> list[str]:
     return [identifier for item in ordered if (identifier := _entry_id(item)) is not None]
 
 
+def required_ordered_ids(case: dict[str, Any]) -> list[str]:
+    ordered = case.get("ordered", [])
+    if not isinstance(ordered, list):
+        return []
+    required: list[str] = []
+    for item in ordered:
+        if isinstance(item, str):
+            if item:
+                required.append(item)
+        elif isinstance(item, dict):
+            identifier = item.get("id")
+            if not isinstance(identifier, str) or not identifier:
+                continue
+            support = item.get("support")
+            is_required = item.get("required", support in (None, "supported"))
+            if is_required:
+                required.append(identifier)
+    return required
+
+
+def pending_support_ids(case: dict[str, Any]) -> list[str]:
+    unresolved: list[str] = []
+    for field_name in ("variants", "ordered"):
+        entries = case.get(field_name, [])
+        if not isinstance(entries, list):
+            continue
+        for entry in entries:
+            if isinstance(entry, dict) and entry.get("support") == "pending":
+                identifier = _entry_id(entry)
+                if identifier:
+                    unresolved.append(identifier)
+    return unresolved
+
+
 def case_disposition(case: dict[str, Any], target: str) -> str | None:
     overrides = case.get("target_dispositions", {})
     if isinstance(overrides, dict):
@@ -348,11 +382,13 @@ def validate_inventory(
                 elif isinstance(entry, dict):
                     identifier = entry.get("id")
                     support = entry.get("support")
-                    extra = set(entry) - {"id", "support", "note"}
+                    extra = set(entry) - {"id", "support", "note", "required"}
                     if extra:
                         errors.append(f"{case_id}: {field_name} entry has unknown fields {sorted(extra)}")
                     if support is not None and support not in SUPPORT_STATES:
                         errors.append(f"{case_id}: {field_name} entry {identifier!r} has invalid support {support!r}")
+                    if "required" in entry and not isinstance(entry["required"], bool):
+                        errors.append(f"{case_id}: {field_name} entry {identifier!r} required must be boolean")
                     note = entry.get("note")
                     if note is not None and (not isinstance(note, str) or not note.strip()):
                         errors.append(f"{case_id}: {field_name} entry {identifier!r} has an empty note")
@@ -391,6 +427,13 @@ def validate_inventory(
                 errors.append(f"{case_id}: BLOCKED needs blocked_prerequisite")
             if not isinstance(follow_up, str) or not follow_up.strip():
                 errors.append(f"{case_id}: BLOCKED needs blocked_follow_up")
+        dispositions = {disposition}
+        if isinstance(target_overrides, dict):
+            dispositions.update(target_overrides.values())
+        if any(disp != "PENDING" for disp in dispositions) and pending_support_ids(case):
+            errors.append(
+                f"{case_id}: unresolved support: pending entries {pending_support_ids(case)} are only allowed while disposition is PENDING"
+            )
 
         exclusion = case.get("exclusion")
         if disposition == "NOT_APPLICABLE":
@@ -490,6 +533,29 @@ def validate_inventory(
             errors.append(f"deviations.yaml: unknown variant {variant} for {tc}")
         if target != "any" and target not in targets:
             errors.append(f"deviations.yaml: unknown target {target}")
+        case = seen.get(tc)
+        if case is not None:
+            ordered_ids = required_ordered_ids(case)
+            has_step = "ordered_step" in deviation
+            has_prefix = "ordered_prefix" in deviation
+            if ordered_ids:
+                if not (has_step or has_prefix):
+                    errors.append(f"deviations.yaml: ordered case {tc} needs ordered_step or ordered_prefix")
+                if has_step:
+                    step = deviation["ordered_step"]
+                    if not isinstance(step, str) or step not in ordered_ids:
+                        errors.append(f"deviations.yaml: {tc} ordered_step must be one of its ordered steps")
+                if has_prefix:
+                    prefix = deviation["ordered_prefix"]
+                    if (
+                        not isinstance(prefix, list)
+                        or not prefix
+                        or any(not isinstance(item, str) for item in prefix)
+                        or ordered_ids[: len(prefix)] != prefix
+                    ):
+                        errors.append(f"deviations.yaml: {tc} ordered_prefix must match an ordered prefix")
+            elif has_step or has_prefix:
+                errors.append(f"deviations.yaml: {tc} is not an ordered case")
         if deviation["review_status"] not in REVIEW_STATES:
             errors.append(f"deviations.yaml: invalid review_status for {tc}")
         if deviation.get("expected_verdict") not in {"KNOWN_DEVIATION", "FAIL"}:
@@ -586,6 +652,16 @@ def _result_deviation(
     return None
 
 
+def _ordered_failure_matches(deviation: dict[str, Any], steps: Any) -> bool:
+    if "ordered_step" in deviation:
+        if not isinstance(steps, list) or not steps or steps[-1] != deviation["ordered_step"]:
+            return False
+    if "ordered_prefix" in deviation:
+        if not isinstance(steps, list) or steps != deviation["ordered_prefix"]:
+            return False
+    return True
+
+
 def _failure_matches(deviation: dict[str, Any], result: dict[str, Any]) -> bool:
     if result.get("outcome") != "failed":
         return False
@@ -597,9 +673,9 @@ def _failure_matches(deviation: dict[str, Any], result: dict[str, Any]) -> bool:
     location = result.get("location", "")
     if not isinstance(message, str) or not isinstance(location, str):
         return False
-    return bool(
-        re.search(deviation["match"], message) and re.search(deviation["location"], location)
-    )
+    if not (re.search(deviation["match"], message) and re.search(deviation["location"], location)):
+        return False
+    return _ordered_failure_matches(deviation, result.get("steps"))
 
 
 def matching_reviewed_deviation(
@@ -612,6 +688,7 @@ def matching_reviewed_deviation(
     exception_type: str | None,
     message: str | None,
     location: str | None,
+    steps: list[str] | None = None,
 ) -> dict[str, Any] | None:
     deviation = _result_deviation(deviations, tc, variant, target)
     if deviation is None or deviation.get("review_status") != "reviewed":
@@ -622,6 +699,7 @@ def matching_reviewed_deviation(
         "exception_type": exception_type,
         "message": message,
         "location": location,
+        "steps": steps if steps is not None else [],
     }
     return deviation if _failure_matches(deviation, candidate) else None
 
@@ -651,6 +729,11 @@ def validate_results(
         errors.append("report: results must be a list")
         results = []
 
+    for case_id, case in cases.items():
+        if case_disposition(case, target) != "PENDING" and pending_support_ids(case):
+            errors.append(
+                f"{case_id}: unresolved support: pending entries {pending_support_ids(case)} are only allowed while disposition is PENDING"
+            )
     seen: set[tuple[str, str]] = set()
     result_counts = {outcome: 0 for outcome in RESULT_OUTCOMES}
     known_deviations = 0
@@ -684,7 +767,7 @@ def validate_results(
             continue
 
         steps = result.get("steps", [])
-        ordered = case_ordered_ids(case)
+        ordered = required_ordered_ids(case)
         if not isinstance(steps, list):
             errors.append(f"{tc} {variant}: steps must be a list")
             steps = []
@@ -694,6 +777,7 @@ def validate_results(
         message = result.get("message", "")
         skip_reason = result.get("skip_reason")
         known_deviation = False
+        valid_blocked_skip = False
         if deviation is not None:
             if deviation.get("review_status") != "reviewed":
                 errors.append(f"{tc} {variant}: declared deviation is not reviewed")
@@ -713,6 +797,8 @@ def validate_results(
                 deviation["location"], result["location"]
             ):
                 errors.append(f"{tc} {variant}: failure location does not match declared deviation")
+            elif not _ordered_failure_matches(deviation, steps):
+                errors.append(f"{tc} {variant}: failure step does not match declared deviation")
             else:
                 known_deviation = True
                 known_deviations += 1
@@ -728,12 +814,14 @@ def validate_results(
                     errors.append(f"{tc} {variant}: BLOCKED case expected skipped, got {outcome}")
                 elif not isinstance(skip_reason, str) or not skip_reason.strip():
                     errors.append(f"{tc} {variant}: skipped BLOCKED case needs a skip reason")
+                else:
+                    valid_blocked_skip = True
             elif disposition == "KNOWN_DEVIATION":
                 if outcome != "passed":
                     errors.append(f"{tc} {variant}: KNOWN_DEVIATION case has no matching deviation entry")
 
         if ordered and steps != ordered:
-            if known_deviation and steps == ordered[: len(steps)]:
+            if (known_deviation or valid_blocked_skip) and steps == ordered[: len(steps)]:
                 unexecuted_steps += len(ordered) - len(steps)
             else:
                 unexecuted_steps += sum(

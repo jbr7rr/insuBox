@@ -1043,6 +1043,7 @@ cases:
     support: not_supported
   - id: pattern_11_basal_rate_profile_time_block_changed
     support: not_supported
+    required: true
     note: IDS 3/2 AND IDS 2/7 condition is true, but firmware has no basal profile time-block-changed event. Likely deviation
       to confirm in PR 9.
   - id: pattern_12_total_daily_insulin_delivery
@@ -1077,8 +1078,8 @@ cases:
     support: not_supported
   support_source: lib/control/bt_ids/IdsHistoryCodec.cpp and IdsEnums.h; doc/ble_interface_spec.md §2; IDS.TS.p1 §4.9 Table
     4.22
-  support_note: Pattern support records current firmware event export. IDS 8/1..8/26 event-type ICS mapping remains pending
-    in applicability.yaml.
+  support_note: Pattern support records current firmware event export. IDS 8/x event-type choices are mapped in applicability.yaml;
+    unsupported patterns are documented but not required by the procedure.
 - id: IDS/SEN/CBE/BI-05-C
   revision: IDS.TS.p1
   reference: §4.10

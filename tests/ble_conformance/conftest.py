@@ -170,6 +170,7 @@ def pytest_runtest_makereport(item, call):
                 exception_type,
                 message,
                 location,
+                item_steps(item),
             )
             if deviation is not None:
                 data["classification"] = "known_deviation"
