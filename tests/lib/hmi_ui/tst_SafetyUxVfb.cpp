@@ -758,7 +758,7 @@ TEST(SafetyUxVfbTest, renderPr2ContactSheetScreens)
     {
         resetScreen();
         hmi_ui::HoldConfirmScreen screen{};
-        hmi_ui::HoldConfirmConfig cfg{"Reset Storage Fault", "Clears fault lockout & history",
+        hmi_ui::HoldConfirmConfig cfg{"Reset Storage Fault", "Resets bad data; check limits",
                                       hmi_ui::HoldConfirmTone::DANGER, 1500U};
         screen.create(lv_screen_active(), cfg, {});
         screen.setPreviewProgress(50);
