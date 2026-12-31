@@ -10,7 +10,6 @@
 #include <pump/insubox/motor/Motor.h>
 #include <pump/insubox/posSensor/IPosSensor.h>
 #include <zephyr/kernel.h>
-#include <zephyr/settings/settings.h>
 
 /**
  * @brief Hardware pump device coordinating stepper motor actuation and Hall plunger sensing.
@@ -234,7 +233,7 @@ private:
     void armEndPlayTakeUp();
     void consumeEndPlayTakeUp(float forwardUnits);
     void persistRemainingEndPlay() const;
-    int loadEndPlayCb(const char *key, size_t len, settings_read_cb readCb, void *cbArg);
+    void loadPersistedEndPlay();
 
     void initCommon();
     bool tryAcquireState(State newState);

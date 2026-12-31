@@ -1,7 +1,7 @@
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 #include <pump/insubox/motor/Motor.h>
-#include <zephyr/settings/settings.h>
+#include <utils/ZmsStorage.h>
 
 #include <cmath>
 #include <cstdint>
@@ -68,8 +68,8 @@ namespace
         void SetUp() override
         {
             k_sem_init(&mDoneSem, 0, 10);
-            settings_subsys_init();
-            settings_delete("ib/plPos");
+            (void)ZmsStorage::getDefault().init();
+            (void)ZmsStorage::getDefault().remove(StorageKey::MOTOR_PLUNGER_POS);
             mEventLog.clear();
             mDriver.reset();
             mTimer.reset();
@@ -679,8 +679,8 @@ namespace
         Motor motor{mCallback, mDriver, mTimer};
         ASSERT_EQ(motor.setPosition(10.0f), 0);
         const float currentPos = motor.getPosition().value();
-        // Delete persisted NVS key while RAM position stays 10.0 so we can verify no flash write occurs.
-        ASSERT_EQ(settings_delete("ib/plPos"), 0);
+        // Delete persisted key while RAM position stays 10.0 so we can verify no flash write occurs.
+        ASSERT_EQ(ZmsStorage::getDefault().remove(StorageKey::MOTOR_PLUNGER_POS), 0);
         mEventLog.clear();
 
         EXPECT_CALL(mCallback, onMotorCompleted(0.0f, FloatNear(currentPos, 0.001f), false, false)).WillOnce([this]() {
@@ -981,7 +981,7 @@ namespace
         // Arrange
         // Save wrong-sized setting (2 bytes instead of sizeof(float))
         const uint16_t wrongSize = 42;
-        ASSERT_EQ(settings_save_one("ib/plPos", &wrongSize, sizeof(wrongSize)), 0);
+        ASSERT_EQ(ZmsStorage::getDefault().write(StorageKey::MOTOR_PLUNGER_POS, &wrongSize, sizeof(wrongSize)), 0);
 
         // Act & Assert
         {
@@ -992,7 +992,7 @@ namespace
         // Arrange
         // Save NaN float
         const float nanPos = std::numeric_limits<float>::quiet_NaN();
-        ASSERT_EQ(settings_save_one("ib/plPos", &nanPos, sizeof(nanPos)), 0);
+        ASSERT_EQ(ZmsStorage::getDefault().write(StorageKey::MOTOR_PLUNGER_POS, &nanPos, sizeof(nanPos)), 0);
 
         // Act & Assert
         {

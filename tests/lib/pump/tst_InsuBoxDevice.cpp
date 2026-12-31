@@ -1,7 +1,7 @@
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 #include <pump/insubox/InsuBoxDevice.h>
-#include <zephyr/settings/settings.h>
+#include <utils/ZmsStorage.h>
 
 #include <cmath>
 #include <cstdint>
@@ -113,9 +113,9 @@ namespace
 
         void SetUp() override
         {
-            settings_subsys_init();
-            settings_delete("ib/plPos");
-            settings_delete("ibp/epRem");
+            (void)ZmsStorage::getDefault().init();
+            (void)ZmsStorage::getDefault().remove(StorageKey::MOTOR_PLUNGER_POS);
+            (void)ZmsStorage::getDefault().remove(StorageKey::DEVICE_END_PLAY);
             mEventLog.clear();
             mDriver.reset();
             mTimer.reset();

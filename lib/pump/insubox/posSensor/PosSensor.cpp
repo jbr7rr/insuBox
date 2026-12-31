@@ -1,4 +1,5 @@
 #include <pump/insubox/posSensor/PosSensor.h>
+#include <utils/ZmsStorage.h>
 #include <zephyr/drivers/sensor.h>
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
@@ -11,10 +12,6 @@ LOG_MODULE_REGISTER(PosSensor, LOG_LEVEL_DBG);
 
 namespace
 {
-    constexpr char SETTINGS_SUB_KEY[] = "ibs";
-    constexpr char SETTINGS_POS_LUT_KEY[] = "posLUT";
-    constexpr char SETTINGS_POS_LUT_FULL_KEY[] = "ibs/posLUT";
-
 #ifdef CONFIG_IB_DEBUG_RELAX_CALIBRATION_JITTER
     constexpr float CAL_JITTER_LIMIT_PCT = PosSensorMath::BENCH_CALIBRATION_P95_JITTER_PCT;
 #else
@@ -37,13 +34,7 @@ PosSensor::PosSensor()
         }
     }
 
-    settings_subsys_init();
-    settings_load_subtree_direct(
-        SETTINGS_SUB_KEY,
-        [](const char *key, size_t len, settings_read_cb read_cb, void *cb_arg, void *param) {
-            return static_cast<PosSensor *>(param)->loadCb(key, len, read_cb, cb_arg, param);
-        },
-        this);
+    loadPersistedLUT();
 }
 
 PosSensor::~PosSensor() {}
@@ -142,14 +133,14 @@ bool PosSensor::invalidateCalibration()
 {
     mLUTReady = false;
     mSensorLUT = {};
-    const int delErr = settings_delete(SETTINGS_POS_LUT_FULL_KEY);
+    const int delErr = ZmsStorage::getDefault().remove(StorageKey::POS_SENSOR_LUT);
     if (delErr < 0 && delErr != -ENOENT)
     {
-        LOG_ERR("Failed to delete persisted position LUT from settings: %d", delErr);
+        LOG_ERR("Failed to delete persisted position LUT from storage: %d", delErr);
         return false;
     }
 
-    LOG_INF("Position sensor calibration LUT invalidated in RAM and NVS");
+    LOG_INF("Position sensor calibration LUT invalidated in RAM and storage");
     return true;
 }
 
@@ -203,10 +194,10 @@ bool PosSensor::postProcessLUT()
         return false;
     }
 
-    const int saveErr = settings_save_one(SETTINGS_POS_LUT_FULL_KEY, packedBuf.data(), packedBuf.size());
+    const int saveErr = ZmsStorage::getDefault().write(StorageKey::POS_SENSOR_LUT, packedBuf.data(), packedBuf.size());
     if (saveErr < 0)
     {
-        LOG_ERR("Failed to save position LUT to settings: %d", saveErr);
+        LOG_ERR("Failed to save position LUT to storage: %d", saveErr);
         return false;
     }
 
@@ -260,60 +251,44 @@ std::optional<PosSensorReading> PosSensor::readRawValues() const
     return reading;
 }
 
-int PosSensor::loadCb(const char *key, size_t len, settings_read_cb read_cb, void *cb_arg, void *param)
+void PosSensor::loadPersistedLUT()
 {
-    (void)param;
-
-    if (key == nullptr || read_cb == nullptr)
+    static std::array<uint8_t, PACKED_LUT_BYTES> packedBuf = {};
+    size_t actualLen = 0U;
+    const int rc =
+        ZmsStorage::getDefault().read(StorageKey::POS_SENSOR_LUT, packedBuf.data(), packedBuf.size(), actualLen);
+    if (rc == -ENOENT)
     {
-        LOG_ERR("Invalid settings load callback arguments");
-        return -EINVAL;
+        return;
+    }
+    if (rc != 0 || actualLen != PACKED_LUT_BYTES)
+    {
+        LOG_WRN("Ignoring invalid or damaged position LUT (rc=%d, len=%zu); recalibration required", rc, actualLen);
+        return;
     }
 
-    if (strcmp(key, SETTINGS_POS_LUT_KEY) == 0)
+    if (!PosSensorMath::unpackLUT(packedBuf.data(), packedBuf.size(), static_cast<uint8_t>(SENSOR_COUNT),
+                                  mSensorLUT.data(), mSensorLUT.size()))
     {
-        if (len != PACKED_LUT_BYTES)
-        {
-            LOG_WRN("Ignoring position LUT with size mismatch: %zu bytes (expected %zu); recalibration required", len,
-                    PACKED_LUT_BYTES);
-            return 0;
-        }
-
-        static std::array<uint8_t, PACKED_LUT_BYTES> packedBuf = {};
-        LOG_DBG("Loading position LUT from settings");
-        const ssize_t readLen = read_cb(cb_arg, packedBuf.data(), packedBuf.size());
-        if (readLen <= 0 || readLen != static_cast<ssize_t>(packedBuf.size()))
-        {
-            LOG_ERR("Failed to read position LUT from settings: %d", static_cast<int>(readLen));
-            return -EIO;
-        }
-
-        if (!PosSensorMath::unpackLUT(packedBuf.data(), packedBuf.size(), static_cast<uint8_t>(SENSOR_COUNT),
-                                      mSensorLUT.data(), mSensorLUT.size()))
-        {
-            LOG_WRN("Ignoring invalid or sensor-count-mismatched position LUT; recalibration required");
-            return 0;
-        }
-
-        if (!areAllSensorsReady())
-        {
-            LOG_WRN("Not all %zu TMAG5273 sensors are ready; blocking calibration ready state", SENSOR_COUNT);
-            return 0;
-        }
-
-        const PosSensorMath::CalibrationSelfTestResult selfTest = PosSensorMath::validateCalibrationLUT(
-            mSensorLUT.data(), mSensorLUT.size(), static_cast<uint8_t>(SENSOR_COUNT), CAL_JITTER_LIMIT_PCT);
-        if (!selfTest.passed)
-        {
-            LOG_WRN("Loaded position LUT failed self-test (reason=%u); recalibration required",
-                    static_cast<unsigned>(selfTest.reason));
-            return 0;
-        }
-
-        mLUTReady = true;
-        LOG_INF("Position sensor LUT loaded successfully (%zu sensors, %zu bytes)", SENSOR_COUNT, PACKED_LUT_BYTES);
-        return 0;
+        LOG_WRN("Ignoring invalid or sensor-count-mismatched position LUT; recalibration required");
+        return;
     }
 
-    return 0;
+    if (!areAllSensorsReady())
+    {
+        LOG_WRN("Not all %zu TMAG5273 sensors are ready; blocking calibration ready state", SENSOR_COUNT);
+        return;
+    }
+
+    const PosSensorMath::CalibrationSelfTestResult selfTest = PosSensorMath::validateCalibrationLUT(
+        mSensorLUT.data(), mSensorLUT.size(), static_cast<uint8_t>(SENSOR_COUNT), CAL_JITTER_LIMIT_PCT);
+    if (!selfTest.passed)
+    {
+        LOG_WRN("Loaded position LUT failed self-test (reason=%u); recalibration required",
+                static_cast<unsigned>(selfTest.reason));
+        return;
+    }
+
+    mLUTReady = true;
+    LOG_INF("Position sensor LUT loaded successfully (%zu sensors, %zu bytes)", SENSOR_COUNT, PACKED_LUT_BYTES);
 }

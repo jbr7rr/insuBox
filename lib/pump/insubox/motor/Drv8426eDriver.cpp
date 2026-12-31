@@ -2,8 +2,8 @@
 
 #include <cstring>
 #include <errno.h>
+#include <utils/ZmsStorage.h>
 #include <zephyr/kernel.h>
-#include <zephyr/settings/settings.h>
 
 #define LOG_LEVEL LOG_LEVEL_DBG
 #include <zephyr/logging/log.h>
@@ -18,50 +18,6 @@ namespace
     constexpr bool GRAY_APH[4] = {false, false, true, true};
     constexpr bool GRAY_BPH[4] = {false, true, true, false};
     constexpr uint8_t PHASE_MASK = 0x03U;
-
-    constexpr char SETTINGS_SUB_KEY[] = "ib";
-    constexpr char SETTINGS_PHASE_KEY[] = "phase";
-    constexpr char SETTINGS_PHASE_FULL_KEY[] = "ib/phase";
-
-    struct PhaseLoadContext
-    {
-        uint8_t phase = 0U;
-        bool found = false;
-    };
-
-    int phaseLoadCb(const char *key, size_t len, settings_read_cb readCb, void *cbArg, void *param)
-    {
-        if (key == nullptr || readCb == nullptr || param == nullptr)
-        {
-            return -EINVAL;
-        }
-        if (strcmp(key, SETTINGS_PHASE_KEY) != 0)
-        {
-            return 0;
-        }
-        if (len != sizeof(uint8_t))
-        {
-            LOG_WRN("Ignoring DRV8426E phase setting with unexpected size: %zu", len);
-            return 0;
-        }
-
-        uint8_t storedPhase = 0U;
-        const ssize_t readLen = readCb(cbArg, &storedPhase, sizeof(storedPhase));
-        if (readLen != static_cast<ssize_t>(sizeof(storedPhase)))
-        {
-            return -EIO;
-        }
-        if (storedPhase > PHASE_MASK)
-        {
-            LOG_WRN("Ignoring out-of-range DRV8426E phase setting: %u", storedPhase);
-            return 0;
-        }
-
-        auto *ctx = static_cast<PhaseLoadContext *>(param);
-        ctx->phase = storedPhase;
-        ctx->found = true;
-        return 0;
-    }
 
     int setGpioDt(const struct gpio_dt_spec &pin, bool active, const char *name)
     {
@@ -209,16 +165,18 @@ void Drv8426eDriver::loadPersistedPhase()
 {
     mPhase = 0U;
     mPersistedPhase = 0U;
-    if (settings_subsys_init() != 0)
-    {
-        return;
-    }
 
-    PhaseLoadContext ctx{};
-    if (settings_load_subtree_direct(SETTINGS_SUB_KEY, phaseLoadCb, &ctx) == 0 && ctx.found)
+    uint8_t storedPhase = 0U;
+    size_t actualLen = 0U;
+    const int rc = ZmsStorage::getDefault().read(StorageKey::MOTOR_PHASE, &storedPhase, sizeof(storedPhase), actualLen);
+    if (rc == 0 && actualLen == sizeof(storedPhase) && storedPhase <= PHASE_MASK)
     {
-        mPhase = ctx.phase & PHASE_MASK;
+        mPhase = storedPhase & PHASE_MASK;
         mPersistedPhase = mPhase;
+    }
+    else if (rc != -ENOENT)
+    {
+        LOG_WRN("Ignoring invalid or damaged DRV8426E phase (rc=%d, len=%zu)", rc, actualLen);
     }
 }
 
@@ -229,7 +187,7 @@ void Drv8426eDriver::savePersistedPhaseIfChanged()
         return;
     }
     const uint8_t masked = mPhase & PHASE_MASK;
-    const int saveErr = settings_save_one(SETTINGS_PHASE_FULL_KEY, &masked, sizeof(masked));
+    const int saveErr = ZmsStorage::getDefault().write(StorageKey::MOTOR_PHASE, &masked, sizeof(masked));
     if (saveErr == 0)
     {
         mPersistedPhase = masked;
