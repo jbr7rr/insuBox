@@ -4,8 +4,8 @@
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1431,924,1236,613,1238,608,1436,924"/>
 <area shape="rect" id="Node000021" href="$namespacelocal__time.html#a19c925e46cdafe89f80e0ba3f6aa4950" title="Get the offset from UTC at a given time, including daylight saving time." alt="" coords="1133,937,1321,965"/>
 <area shape="poly" id="edge7_Node000001_Node000021" title=" " alt="" coords="1364,952,1322,954,1321,949,1369,950"/>
-<area shape="rect" id="Node000116" href="$namespacelocal__time.html#a350f3e858f7006762a95d6fe7f1ffe73" title="Convert a local date and time to UTC." alt="" coords="895,1547,1028,1574"/>
-<area shape="poly" id="edge71_Node000001_Node000116" title=" " alt="" coords="1438,977,1385,1070,1302,1200,1196,1346,1136,1418,1074,1485,1031,1521,989,1548,987,1544,1027,1517,1070,1481,1132,1415,1191,1343,1298,1197,1381,1067,1434,980"/>
+<area shape="rect" id="Node000121" href="$namespacelocal__time.html#a350f3e858f7006762a95d6fe7f1ffe73" title="Convert a local date and time to UTC." alt="" coords="895,1547,1028,1574"/>
+<area shape="poly" id="edge71_Node000001_Node000121" title=" " alt="" coords="1438,977,1385,1070,1302,1200,1196,1346,1136,1418,1074,1485,1031,1521,989,1548,987,1544,1027,1517,1070,1481,1132,1415,1191,1343,1298,1197,1381,1067,1434,980"/>
 <area shape="rect" id="Node000003" href="$classBasalScheduler.html#a971556417ca5552e0ac3e0275b5b7d2d" title=" " alt="" coords="851,574,1072,619"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="1102,598,1073,599,1071,594,1106,595"/>
 <area shape="rect" id="Node000020" href="$tst__LocalTime_8cpp.html#aa107ffa11a8f95f67ababb8816ef68b5" title=" " alt="" coords="935,523,988,550"/>
@@ -32,17 +32,17 @@
 <area shape="poly" id="edge35_Node000021_Node000067" title=" " alt="" coords="1191,929,1137,895,1071,859,1043,847,1042,842,1073,854,1139,890,1196,928"/>
 <area shape="rect" id="Node000077" href="$namespacelocal__time.html#a1360e45ba998af14305691fd6cf4910b" title="Get the local calendar day as a day number, for daily totals." alt="" coords="875,693,1048,721"/>
 <area shape="poly" id="edge40_Node000021_Node000077" title=" " alt="" coords="1210,923,1188,885,1156,836,1117,787,1070,745,1028,724,1028,719,1073,741,1121,784,1161,833,1192,882,1215,924"/>
-<area shape="rect" id="Node000095" href="$namespacebt__cts.html#a837ad727cb9a65f42e238c6f495c259c" title="Encode the time zone the pump uses now as Local Time Information." alt="" coords="870,937,1053,965"/>
-<area shape="poly" id="edge46_Node000021_Node000095" title=" " alt="" coords="1114,952,1054,954,1052,949,1119,950"/>
-<area shape="rect" id="Node000097" href="$namespacelocal__time.html#ac1dc03d0bde3113c6a49fb5e56bcb810" title="Convert UTC to local date and time." alt="" coords="886,1295,1037,1322"/>
-<area shape="poly" id="edge48_Node000021_Node000097" title=" " alt="" coords="1216,977,1161,1090,1121,1157,1074,1221,1029,1264,986,1296,983,1292,1026,1260,1070,1217,1116,1154,1157,1088,1212,981"/>
-<area shape="rect" id="Node000109" href="$classPumpService.html#a44a685b63a0e194a05507f7b078acea1" title=" " alt="" coords="870,869,1053,914"/>
-<area shape="poly" id="edge55_Node000021_Node000109" title=" " alt="" coords="1145,934,1053,914,1052,909,1150,933"/>
-<area shape="rect" id="Node000110" href="$classPumpService.html#ad726c5b2e5812ec65d2c8bb62c064c9d" title=" " alt="" coords="589,740,800,784"/>
-<area shape="poly" id="edge63_Node000021_Node000110" title=" " alt="" coords="1207,924,1185,893,1153,854,1115,818,1070,790,1004,766,934,754,864,750,802,751,800,747,864,744,934,748,1005,761,1073,785,1118,814,1157,851,1189,889,1212,925"/>
-<area shape="rect" id="Node000111" href="$classBasalScheduler.html#a1878046b06c16bcd5a988acaaa8feecf" title=" " alt="" coords="866,989,1057,1034"/>
-<area shape="poly" id="edge60_Node000021_Node000111" title=" " alt="" coords="1145,970,1058,992,1056,987,1150,968"/>
-<area shape="poly" id="edge65_Node000021_Node000116" title=" " alt="" coords="1216,978,1173,1102,1122,1262,1111,1326,1109,1378,1101,1427,1091,1455,1074,1485,1057,1505,1037,1523,996,1549,994,1544,1034,1518,1053,1501,1069,1482,1086,1452,1096,1426,1104,1377,1106,1325,1117,1261,1168,1100,1213,981"/>
+<area shape="rect" id="Node000100" href="$namespacebt__cts.html#a837ad727cb9a65f42e238c6f495c259c" title="Encode the time zone the pump uses now as Local Time Information." alt="" coords="870,937,1053,965"/>
+<area shape="poly" id="edge46_Node000021_Node000100" title=" " alt="" coords="1114,952,1054,954,1052,949,1119,950"/>
+<area shape="rect" id="Node000102" href="$namespacelocal__time.html#ac1dc03d0bde3113c6a49fb5e56bcb810" title="Convert UTC to local date and time." alt="" coords="886,1295,1037,1322"/>
+<area shape="poly" id="edge48_Node000021_Node000102" title=" " alt="" coords="1216,977,1161,1090,1121,1157,1074,1221,1029,1264,986,1296,983,1292,1026,1260,1070,1217,1116,1154,1157,1088,1212,981"/>
+<area shape="rect" id="Node000114" href="$classPumpService.html#a44a685b63a0e194a05507f7b078acea1" title=" " alt="" coords="870,869,1053,914"/>
+<area shape="poly" id="edge55_Node000021_Node000114" title=" " alt="" coords="1145,934,1053,914,1052,909,1150,933"/>
+<area shape="rect" id="Node000115" href="$classPumpService.html#ad726c5b2e5812ec65d2c8bb62c064c9d" title=" " alt="" coords="589,740,800,784"/>
+<area shape="poly" id="edge63_Node000021_Node000115" title=" " alt="" coords="1207,924,1185,893,1153,854,1115,818,1070,790,1004,766,934,754,864,750,802,751,800,747,864,744,934,748,1005,761,1073,785,1118,814,1157,851,1189,889,1212,925"/>
+<area shape="rect" id="Node000116" href="$classBasalScheduler.html#a1878046b06c16bcd5a988acaaa8feecf" title=" " alt="" coords="866,989,1057,1034"/>
+<area shape="poly" id="edge60_Node000021_Node000116" title=" " alt="" coords="1145,970,1058,992,1056,987,1150,968"/>
+<area shape="poly" id="edge65_Node000021_Node000121" title=" " alt="" coords="1216,978,1173,1102,1122,1262,1111,1326,1109,1378,1101,1427,1091,1455,1074,1485,1057,1505,1037,1523,996,1549,994,1544,1034,1518,1053,1501,1069,1482,1086,1452,1096,1426,1104,1377,1106,1325,1117,1261,1168,1100,1213,981"/>
 <area shape="poly" id="edge9_Node000022_Node000023" title=" " alt="" coords="868,1112,779,1092,778,1087,874,1110"/>
 <area shape="rect" id="Node000040" href="$classhmi__ui_1_1TimeScreen.html#a3351fae643e2dff5cbc4f7a89f941df1" title=" " alt="" coords="620,1118,770,1163"/>
 <area shape="poly" id="edge12_Node000022_Node000040" title=" " alt="" coords="868,1135,771,1140,769,1135,873,1133"/>
@@ -90,34 +90,34 @@
 <area shape="poly" id="edge41_Node000077_Node000042" title=" " alt="" coords="870,688,850,677,832,661,822,646,801,609,712,482,713,477,806,606,826,643,836,658,853,673,875,687"/>
 <area shape="rect" id="Node000078" href="$classDeliveryLedger.html#af345d1a5207e059afd52e9522abc3ce1" title="Continue the running daily total on today&#39;s date after the clock was corrected backward." alt="" coords="596,620,793,664"/>
 <area shape="poly" id="edge42_Node000077_Node000078" title=" " alt="" coords="884,690,789,667,788,662,889,688"/>
-<area shape="rect" id="Node000094" href="$tst__LocalTime_8cpp.html#a80f75d1c054fec439299614a6943e2f8" title=" " alt="" coords="668,688,721,716"/>
-<area shape="poly" id="edge45_Node000077_Node000094" title=" " alt="" coords="857,706,723,705,721,700,862,704"/>
+<area shape="rect" id="Node000099" href="$tst__LocalTime_8cpp.html#a80f75d1c054fec439299614a6943e2f8" title=" " alt="" coords="668,688,721,716"/>
+<area shape="poly" id="edge45_Node000077_Node000099" title=" " alt="" coords="857,706,723,705,721,700,862,704"/>
 <area shape="poly" id="edge44_Node000078_Node000060" title=" " alt="" coords="604,671,587,679,563,690,539,698,466,710,408,715,350,712,277,698,238,686,200,669,142,636,140,631,202,665,239,681,278,693,350,706,407,710,465,705,537,693,561,685,585,674,608,668"/>
 <area shape="poly" id="edge43_Node000078_Node000064" title=" " alt="" coords="579,655,436,670,433,665,583,651"/>
-<area shape="rect" id="Node000096" href="$tst__CurrentTimeWriter_8cpp.html#ae8a99d02857d95bf13cfbbacbbd4b6c0" title=" " alt="" coords="660,928,729,956"/>
-<area shape="poly" id="edge47_Node000095_Node000096" title=" " alt="" coords="853,949,730,946,728,940,857,946"/>
-<area shape="poly" id="edge51_Node000097_Node000039" title=" " alt="" coords="910,1289,802,1247,770,1235,769,1230,804,1242,916,1288"/>
-<area shape="rect" id="Node000098" href="$classhmi__ui_1_1TimeScreen.html#a17068d8f447c1d3add8e8d8ab9041d95" title=" " alt="" coords="616,1257,773,1302"/>
-<area shape="poly" id="edge49_Node000097_Node000098" title=" " alt="" coords="868,1299,774,1290,773,1285,873,1298"/>
-<area shape="rect" id="Node000099" href="$classhmi__ui_1_1MainScreen.html#a86bc894e89eac3b155ec17999f86f53d" title=" " alt="" coords="620,1377,769,1422"/>
-<area shape="poly" id="edge52_Node000097_Node000099" title=" " alt="" coords="904,1329,804,1367,769,1379,767,1374,802,1362,909,1327"/>
-<area shape="rect" id="Node000107" href="$tst__LocalTime_8cpp.html#aea8e604cdf1142b7522131a0e6a68129" title=" " alt="" coords="668,1325,721,1353"/>
-<area shape="poly" id="edge53_Node000097_Node000107" title=" " alt="" coords="868,1320,722,1339,721,1334,873,1318"/>
-<area shape="rect" id="Node000108" href="$tst__LocalTime_8cpp.html#a06aa7ce45f6d7f223e1a9e1b7ded2d38" title=" " alt="" coords="668,1445,721,1473"/>
-<area shape="poly" id="edge54_Node000097_Node000108" title=" " alt="" coords="939,1332,881,1387,844,1414,804,1436,762,1451,723,1459,721,1454,760,1446,802,1431,841,1409,877,1383,934,1335"/>
-<area shape="poly" id="edge50_Node000098_Node000024" title=" " alt="" coords="598,1269,484,1256,483,1251,603,1267"/>
-<area shape="poly" id="edge59_Node000109_Node000074" title=" " alt="" coords="853,892,215,882,214,877,856,887"/>
-<area shape="poly" id="edge56_Node000109_Node000110" title=" " alt="" coords="856,862,850,859,834,843,825,828,817,813,802,799,783,787,782,782,805,794,821,810,830,825,838,840,853,854,862,861"/>
-<area shape="poly" id="edge57_Node000110_Node000069" title=" " alt="" coords="582,790,505,810,502,806,586,787"/>
-<area shape="poly" id="edge58_Node000110_Node000071" title=" " alt="" coords="572,768,231,781,229,777,575,764"/>
-<area shape="rect" id="Node000112" href="$classBasalScheduler.html#a5986e9f1c9e33310bd6df9ec0271fc78" title="Look up the scheduled basal profile rate at a given UTC timestamp (read&#45;only query)." alt="" coords="586,980,803,1024"/>
-<area shape="poly" id="edge61_Node000111_Node000112" title=" " alt="" coords="848,1008,805,1008,803,1003,853,1006"/>
-<area shape="poly" id="edge66_Node000116_Node000037" title=" " alt="" coords="877,1555,742,1543,586,1519,475,1494,365,1465,187,1410,187,1405,367,1460,476,1489,586,1514,742,1538,882,1554"/>
-<area shape="poly" id="edge70_Node000116_Node000108" title=" " alt="" coords="906,1541,722,1472,722,1466,911,1540"/>
-<area shape="rect" id="Node000117" href="$tst__LocalTime_8cpp.html#aa6c605e2a85eeaec7e9befe9694bee8b" title=" " alt="" coords="668,1649,721,1677"/>
-<area shape="poly" id="edge67_Node000116_Node000117" title=" " alt="" coords="924,1581,868,1612,804,1639,722,1661,721,1656,802,1634,865,1607,919,1583"/>
-<area shape="rect" id="Node000118" href="$tst__LocalTime_8cpp.html#aac7f82610eac86c0e0d7941f95f5723b" title=" " alt="" coords="668,1701,721,1729"/>
-<area shape="poly" id="edge68_Node000116_Node000118" title=" " alt="" coords="939,1585,881,1640,844,1668,804,1691,762,1706,722,1715,722,1709,760,1701,802,1686,841,1663,877,1636,934,1587"/>
-<area shape="rect" id="Node000119" href="$tst__LocalTime_8cpp.html#a5eb015ddede3194657d30f0f40052813" title=" " alt="" coords="668,1597,721,1625"/>
-<area shape="poly" id="edge69_Node000116_Node000119" title=" " alt="" coords="883,1575,722,1609,721,1604,877,1576"/>
+<area shape="rect" id="Node000101" href="$tst__CurrentTimeWriter_8cpp.html#ae8a99d02857d95bf13cfbbacbbd4b6c0" title=" " alt="" coords="660,928,729,956"/>
+<area shape="poly" id="edge47_Node000100_Node000101" title=" " alt="" coords="853,949,730,946,728,940,857,946"/>
+<area shape="poly" id="edge51_Node000102_Node000039" title=" " alt="" coords="910,1289,802,1247,770,1235,769,1230,804,1242,916,1288"/>
+<area shape="rect" id="Node000103" href="$classhmi__ui_1_1TimeScreen.html#a17068d8f447c1d3add8e8d8ab9041d95" title=" " alt="" coords="616,1257,773,1302"/>
+<area shape="poly" id="edge49_Node000102_Node000103" title=" " alt="" coords="868,1299,774,1290,773,1285,873,1298"/>
+<area shape="rect" id="Node000104" href="$classhmi__ui_1_1MainScreen.html#a86bc894e89eac3b155ec17999f86f53d" title=" " alt="" coords="620,1377,769,1422"/>
+<area shape="poly" id="edge52_Node000102_Node000104" title=" " alt="" coords="904,1329,804,1367,769,1379,767,1374,802,1362,909,1327"/>
+<area shape="rect" id="Node000112" href="$tst__LocalTime_8cpp.html#aea8e604cdf1142b7522131a0e6a68129" title=" " alt="" coords="668,1325,721,1353"/>
+<area shape="poly" id="edge53_Node000102_Node000112" title=" " alt="" coords="868,1320,722,1339,721,1334,873,1318"/>
+<area shape="rect" id="Node000113" href="$tst__LocalTime_8cpp.html#a06aa7ce45f6d7f223e1a9e1b7ded2d38" title=" " alt="" coords="668,1445,721,1473"/>
+<area shape="poly" id="edge54_Node000102_Node000113" title=" " alt="" coords="939,1332,881,1387,844,1414,804,1436,762,1451,723,1459,721,1454,760,1446,802,1431,841,1409,877,1383,934,1335"/>
+<area shape="poly" id="edge50_Node000103_Node000024" title=" " alt="" coords="598,1269,484,1256,483,1251,603,1267"/>
+<area shape="poly" id="edge59_Node000114_Node000074" title=" " alt="" coords="853,892,215,882,214,877,856,887"/>
+<area shape="poly" id="edge56_Node000114_Node000115" title=" " alt="" coords="856,862,850,859,834,843,825,828,817,813,802,799,783,787,782,782,805,794,821,810,830,825,838,840,853,854,862,861"/>
+<area shape="poly" id="edge57_Node000115_Node000069" title=" " alt="" coords="582,790,505,810,502,806,586,787"/>
+<area shape="poly" id="edge58_Node000115_Node000071" title=" " alt="" coords="572,768,231,781,229,777,575,764"/>
+<area shape="rect" id="Node000117" href="$classBasalScheduler.html#a5986e9f1c9e33310bd6df9ec0271fc78" title="Look up the scheduled basal profile rate at a given UTC timestamp (read&#45;only query)." alt="" coords="586,980,803,1024"/>
+<area shape="poly" id="edge61_Node000116_Node000117" title=" " alt="" coords="848,1008,805,1008,803,1003,853,1006"/>
+<area shape="poly" id="edge66_Node000121_Node000037" title=" " alt="" coords="877,1555,742,1543,586,1519,475,1494,365,1465,187,1410,187,1405,367,1460,476,1489,586,1514,742,1538,882,1554"/>
+<area shape="poly" id="edge70_Node000121_Node000113" title=" " alt="" coords="906,1541,722,1472,722,1466,911,1540"/>
+<area shape="rect" id="Node000122" href="$tst__LocalTime_8cpp.html#aa6c605e2a85eeaec7e9befe9694bee8b" title=" " alt="" coords="668,1649,721,1677"/>
+<area shape="poly" id="edge67_Node000121_Node000122" title=" " alt="" coords="924,1581,868,1612,804,1639,722,1661,721,1656,802,1634,865,1607,919,1583"/>
+<area shape="rect" id="Node000123" href="$tst__LocalTime_8cpp.html#aac7f82610eac86c0e0d7941f95f5723b" title=" " alt="" coords="668,1701,721,1729"/>
+<area shape="poly" id="edge68_Node000121_Node000123" title=" " alt="" coords="939,1585,881,1640,844,1668,804,1691,762,1706,722,1715,722,1709,760,1701,802,1686,841,1663,877,1636,934,1587"/>
+<area shape="rect" id="Node000124" href="$tst__LocalTime_8cpp.html#a5eb015ddede3194657d30f0f40052813" title=" " alt="" coords="668,1597,721,1625"/>
+<area shape="poly" id="edge69_Node000121_Node000124" title=" " alt="" coords="883,1575,722,1609,721,1604,877,1576"/>
 </map>

@@ -100,7 +100,10 @@ var IdsEnums_8h =
       [ "TBR_ENDED", "IdsEnums_8h.html#a9582542d6677118770f8d497c8bff8a6ab1182a90185e801b872d161808c1a171", null ],
       [ "TBR_CHANGED", "IdsEnums_8h.html#a9582542d6677118770f8d497c8bff8a6abb9e8c9f5e682173457e096da7182a21", null ],
       [ "TOTAL_DAILY_INSULIN", "IdsEnums_8h.html#a9582542d6677118770f8d497c8bff8a6ac303c3fcc94a6220177b3103989f41c5", null ],
-      [ "THERAPY_CONTROL_STATE_CHANGED", "IdsEnums_8h.html#a9582542d6677118770f8d497c8bff8a6a1395b346a66c255b96bb98c1ed7950da", null ]
+      [ "THERAPY_CONTROL_STATE_CHANGED", "IdsEnums_8h.html#a9582542d6677118770f8d497c8bff8a6a1395b346a66c255b96bb98c1ed7950da", null ],
+      [ "ANNUNCIATION_STATUS_CHANGED_1", "IdsEnums_8h.html#a9582542d6677118770f8d497c8bff8a6a6110acaeef6981c68e2ca190578de7f2", null ],
+      [ "ANNUNCIATION_STATUS_CHANGED_2", "IdsEnums_8h.html#a9582542d6677118770f8d497c8bff8a6a372095d5ad449b80a08d14e905b81eed", null ],
+      [ "PRIMING_DONE", "IdsEnums_8h.html#a9582542d6677118770f8d497c8bff8a6a17bb5cefdbefd77f20afa357848989af", null ]
     ] ],
     [ "IddFeatureFlags", "IdsEnums_8h.html#a08a01d7ee9d84cdb157b940cb84d4ead", [
       [ "BASAL_RATE", "IdsEnums_8h.html#a08a01d7ee9d84cdb157b940cb84d4eadaa4bb771d61d83c3e5d901632ef44d493", null ],
@@ -116,6 +119,12 @@ var IdsEnums_8h =
       [ "PRIMING", "IdsEnums_8h.html#a450fa252027a1c5239a242d66770f581a6d89f799c947bdbf14cc29c650d47418", null ],
       [ "WAITING", "IdsEnums_8h.html#a450fa252027a1c5239a242d66770f581a1869d56535e8b1449a6da54ff5e11f50", null ],
       [ "READY", "IdsEnums_8h.html#a450fa252027a1c5239a242d66770f581a2baa69eafc7204f3bd8648eba580c489", null ]
+    ] ],
+    [ "PrimingEndReason", "IdsEnums_8h.html#a088ffed565a0d98b0d5b0e42af2793c9", [
+      [ "UNDETERMINED", "IdsEnums_8h.html#a088ffed565a0d98b0d5b0e42af2793c9ada2177f2ae8cc1092278858168601205", null ],
+      [ "ABORTED_BY_USER", "IdsEnums_8h.html#a088ffed565a0d98b0d5b0e42af2793c9add477a34ce5aaf2ece6e0dff290f35a1", null ],
+      [ "PROGRAMMED_AMOUNT_REACHED", "IdsEnums_8h.html#a088ffed565a0d98b0d5b0e42af2793c9a977194fb621bf990f1894346dfdb3002", null ],
+      [ "ERROR_ABORT", "IdsEnums_8h.html#a088ffed565a0d98b0d5b0e42af2793c9a645d8e93ae9a6b3fd2a241125eee586e", null ]
     ] ],
     [ "RecordAccessOpCode", "IdsEnums_8h.html#a6c68cea4cc94f15c5f702c6c5d8eb929", [
       [ "RESPONSE_CODE", "IdsEnums_8h.html#a6c68cea4cc94f15c5f702c6c5d8eb929a2119d6f2d458bf390f92dca0ca902c57", null ],

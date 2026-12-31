@@ -1,3 +1,25 @@
 <map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
-<area shape="rect" id="Node000000" href="$structTimeZone.html" title="Offset from UTC and the yearly daylight saving time (DST) rule." alt="" coords="5,5,93,33"/>
+<area shape="rect" id="Node000000" title=" " alt="" coords="5,240,106,268"/>
+<area shape="rect" id="Node000001" href="$classAnnunciationIdsTest.html" title=" " alt="" coords="173,5,324,33"/>
+<area shape="poly" id="edge28_Node000000_Node000001" title=" " alt="" coords="60,225,70,184,88,135,115,86,132,64,152,44,175,31,172,36,155,48,136,67,119,89,93,138,75,186,65,226"/>
+<area shape="rect" id="Node000002" href="$classControlServiceTest.html" title=" " alt="" coords="178,57,320,85"/>
+<area shape="poly" id="edge29_Node000000_Node000002" title=" " alt="" coords="65,224,97,160,122,125,152,96,179,83,175,87,155,100,126,129,101,162,69,226"/>
+<area shape="rect" id="Node000003" href="$classEventDispatcherTest.html" title=" " alt="" coords="172,109,326,137"/>
+<area shape="poly" id="edge30_Node000000_Node000003" title=" " alt="" coords="73,226,107,185,128,165,152,148,182,136,178,139,155,152,132,169,111,189,77,229"/>
+<area shape="rect" id="Node000004" href="$classHistoryExportTest.html" title=" " alt="" coords="181,161,317,189"/>
+<area shape="poly" id="edge31_Node000000_Node000004" title=" " alt="" coords="91,230,153,199,191,188,187,191,155,204,95,234"/>
+<area shape="rect" id="Node000005" href="$classHmiServiceTest.html" title=" " alt="" coords="188,213,310,241"/>
+<area shape="poly" id="edge32_Node000000_Node000005" title=" " alt="" coords="120,242,189,234,185,237,122,247"/>
+<area shape="rect" id="Node000006" href="$classIdsCommandHandlerTest.html" title=" " alt="" coords="157,265,341,293"/>
+<area shape="poly" id="edge33_Node000000_Node000006" title=" " alt="" coords="120,260,159,266,154,268,122,265"/>
+<area shape="rect" id="Node000007" href="$classIdsReadModelTest.html" title=" " alt="" coords="179,317,318,345"/>
+<area shape="poly" id="edge34_Node000000_Node000007" title=" " alt="" coords="94,273,155,302,192,316,187,318,153,307,94,278"/>
+<area shape="rect" id="Node000008" href="$classInsulinDeliveryDeviceTest.html" title=" " alt="" coords="154,369,344,397"/>
+<area shape="poly" id="edge35_Node000000_Node000008" title=" " alt="" coords="75,277,111,318,132,337,155,354,183,368,177,369,152,359,128,342,107,321,75,283"/>
+<area shape="rect" id="Node000010" href="$classMainScreenVfbTest.html" title=" " alt="" coords="176,421,322,449"/>
+<area shape="poly" id="edge37_Node000000_Node000010" title=" " alt="" coords="68,280,102,345,126,378,155,406,178,421,173,421,152,411,122,382,97,348,67,285"/>
+<area shape="rect" id="Node000011" href="$classShellServiceTest.html" title=" " alt="" coords="185,473,312,501"/>
+<area shape="poly" id="edge38_Node000000_Node000011" title=" " alt="" coords="63,280,76,322,93,370,120,418,155,458,187,477,182,477,152,463,115,421,89,372,71,324,62,285"/>
+<area shape="rect" id="Node000009" href="$classHistoryTest.html" title=" " alt="" coords="392,369,486,397"/>
+<area shape="poly" id="edge36_Node000008_Node000009" title=" " alt="" coords="360,381,394,383,389,384,360,386"/>
 </map>

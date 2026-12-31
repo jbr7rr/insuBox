@@ -1,6 +1,7 @@
 var PumpServiceMessages_8h =
 [
     [ "PumpAnnunciationStatus", "structPumpAnnunciationStatus.html", "structPumpAnnunciationStatus" ],
+    [ "AnnunciationIdBaseUpdated", "structAnnunciationIdBaseUpdated.html", "structAnnunciationIdBaseUpdated" ],
     [ "RequestId", "structRequestId.html", "structRequestId" ],
     [ "RequestAnswer", "structRequestAnswer.html", "structRequestAnswer" ],
     [ "BolusRequest", "structBolusRequest.html", "structBolusRequest" ],

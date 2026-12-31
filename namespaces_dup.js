@@ -6,6 +6,11 @@ var namespaces_dup =
       [ "severity", "namespaceannunciation__policy.html#a517756a10dc82662e278f693b8dbd42a", null ],
       [ "SNOOZE_SEC", "namespaceannunciation__policy.html#a41b656cdc3e09dd97a0688c744a83eeb", null ]
     ] ],
+    [ "AnnunciationEventState", "namespaceAnnunciationEventState.html", [
+      [ "AUDIT", "namespaceAnnunciationEventState.html#af57d44540a8fa990902240f10d2b203b", null ],
+      [ "CONFIRMED", "namespaceAnnunciationEventState.html#ac64f6efdb64dff1497c3375773a25a98", null ],
+      [ "PENDING", "namespaceAnnunciationEventState.html#acd19862de9616e0e5a74d045836d2e5f", null ]
+    ] ],
     [ "ble_pairing_policy", "namespaceble__pairing__policy.html", [
       [ "AdvertisingMode", "namespaceble__pairing__policy.html#af644d9f6784dddc4f479637696feb037", [
         [ "OFF", "namespaceble__pairing__policy.html#af644d9f6784dddc4f479637696feb037a88559a0cfd8250c9d65970cc145c92d4", null ],
@@ -149,6 +154,7 @@ var namespaces_dup =
       [ "INFLIGHT", "namespaceStorageKey.html#a9a35f448765b05c0323c1c20e532e979", null ],
       [ "LIMITS", "namespaceStorageKey.html#a9be00117a30f0f104792dcd17a8b2943", null ],
       [ "LOG_PAGE_BASE", "namespaceStorageKey.html#af514d59ad15dcbfe850ad39c6c41e184", null ],
+      [ "LOG_SEQ_FLOOR", "namespaceStorageKey.html#ac977eac2947aa1a4e8fc5a6d44c01e5d", null ],
       [ "MAX_APP_KEY", "namespaceStorageKey.html#a93a75aec8299afed3b11dca9edf6635d", null ],
       [ "MOTOR_PHASE", "namespaceStorageKey.html#a9cf5ebd1671ab4f8998fb327484cb480", null ],
       [ "MOTOR_PLUNGER_POS", "namespaceStorageKey.html#a6167a35d0b4630dcea35aa1e6b6f90df", null ],
@@ -156,6 +162,11 @@ var namespaces_dup =
       [ "POS_SENSOR_LUT", "namespaceStorageKey.html#a2661a96d83b24c9dddbdf1b1cf69e88e", null ],
       [ "THERAPY_STOPPED", "namespaceStorageKey.html#a6886b4ff82bdcc960cb136ebc1e2fdcc", null ],
       [ "TIME_ZONE", "namespaceStorageKey.html#ada0f8c81a19f679e5a56d5ee433c78a7", null ]
+    ] ],
+    [ "TbrEndCode", "namespaceTbrEndCode.html", [
+      [ "CANCELED", "namespaceTbrEndCode.html#aa3b562a84d925306401a2ddc76e95e64", null ],
+      [ "COMPLETED", "namespaceTbrEndCode.html#a318bb145ab3b7bd5d763b75bb833d4fe", null ],
+      [ "ERROR_ABORT", "namespaceTbrEndCode.html#a498ba1f7114b18412c2a37403407d0ca", null ]
     ] ],
     [ "test_commands", "namespacetest__commands.html", [
       [ "cancel_bolus", "namespacetest__commands.html#a6d3f1293611f3b92055855c2658559b0", null ],

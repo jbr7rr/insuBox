@@ -11,9 +11,10 @@ var searchData=
   ['alarmoverlaycallbacks_8',['AlarmOverlayCallbacks',['../structhmi__ui_1_1AlarmOverlayCallbacks.html',1,'hmi_ui']]],
   ['alarmoverlaycontent_9',['AlarmOverlayContent',['../structhmi__ui_1_1AlarmOverlayContent.html',1,'hmi_ui']]],
   ['alarmsnooze_10',['AlarmSnooze',['../structAlarmSnooze.html',1,'']]],
-  ['annunciationids_11',['AnnunciationIds',['../classAnnunciationIds.html',1,'']]],
-  ['annunciationidstest_12',['AnnunciationIdsTest',['../classAnnunciationIdsTest.html',1,'']]],
-  ['annunciationreconcilestate_13',['AnnunciationReconcileState',['../structAnnunciationReconcileState.html',1,'']]],
-  ['annunciationseqentry_14',['AnnunciationSeqEntry',['../structPumpService_1_1AnnunciationSeqEntry.html',1,'PumpService']]],
-  ['annunciationsnooze_15',['AnnunciationSnooze',['../structPumpService_1_1AnnunciationSnooze.html',1,'PumpService']]]
+  ['annunciationidbaseupdated_11',['AnnunciationIdBaseUpdated',['../structAnnunciationIdBaseUpdated.html',1,'']]],
+  ['annunciationids_12',['AnnunciationIds',['../classAnnunciationIds.html',1,'']]],
+  ['annunciationidstest_13',['AnnunciationIdsTest',['../classAnnunciationIdsTest.html',1,'']]],
+  ['annunciationreconcilestate_14',['AnnunciationReconcileState',['../structAnnunciationReconcileState.html',1,'']]],
+  ['annunciationseqentry_15',['AnnunciationSeqEntry',['../structPumpService_1_1AnnunciationSeqEntry.html',1,'PumpService']]],
+  ['annunciationsnooze_16',['AnnunciationSnooze',['../structPumpService_1_1AnnunciationSnooze.html',1,'PumpService']]]
 ];

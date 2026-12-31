@@ -71,6 +71,7 @@ var annotated_dup =
     [ "AlarmAudioManager", "classAlarmAudioManager.html", "classAlarmAudioManager" ],
     [ "AlarmMetadata", "structAlarmMetadata.html", "structAlarmMetadata" ],
     [ "AlarmSnooze", "structAlarmSnooze.html", "structAlarmSnooze" ],
+    [ "AnnunciationIdBaseUpdated", "structAnnunciationIdBaseUpdated.html", "structAnnunciationIdBaseUpdated" ],
     [ "AnnunciationIds", "classAnnunciationIds.html", "classAnnunciationIds" ],
     [ "AnnunciationIdsTest", "classAnnunciationIdsTest.html", "classAnnunciationIdsTest" ],
     [ "AnnunciationReconcileState", "structAnnunciationReconcileState.html", "structAnnunciationReconcileState" ],

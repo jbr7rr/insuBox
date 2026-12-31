@@ -197,6 +197,8 @@ Functions</h2></td></tr>
 <tr class="memitem:a72fb9a5d860e7e83d29b6e3080092c1a" id="r_a72fb9a5d860e7e83d29b6e3080092c1a"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a72fb9a5d860e7e83d29b6e3080092c1a">TEST</a> (IdsHistoryCodecTest, tempBasal_Should_IncludeTheChangeOfTheBasalRate)</td></tr>
 <tr class="memitem:a0f88042edaafc4a5cf6fac522ad96f89" id="r_a0f88042edaafc4a5cf6fac522ad96f89"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0f88042edaafc4a5cf6fac522ad96f89">TEST</a> (IdsHistoryCodecTest, otherEvents_Should_FollowTheStandard)</td></tr>
 <tr class="memitem:a470a58f0dec842cbf998bdcf20c3cb7a" id="r_a470a58f0dec842cbf998bdcf20c3cb7a"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a470a58f0dec842cbf998bdcf20c3cb7a">TEST</a> (IdsHistoryCodecTest, entries_Should_BeLeftOut_When_IdsHasNoEventForThem)</td></tr>
+<tr class="memitem:ac1dd21d1b5a090e19a833b7c58cb610b" id="r_ac1dd21d1b5a090e19a833b7c58cb610b"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac1dd21d1b5a090e19a833b7c58cb610b">TEST</a> (IdsHistoryCodecTest, alarmFaultAndPrime_Should_EncodeStandardIdsEvents)</td></tr>
+<tr class="memitem:ac61945638aa474f950fbaf374a0d7b0e" id="r_ac61945638aa474f950fbaf374a0d7b0e"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac61945638aa474f950fbaf374a0d7b0e">TEST</a> (IdsHistoryCodecTest, tbrEndedByRestart_Should_EncodeErrorAbort)</td></tr>
 <tr class="memitem:a404ad17d0b0a3c15dfab46e562f6a0c8" id="r_a404ad17d0b0a3c15dfab46e562f6a0c8"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a404ad17d0b0a3c15dfab46e562f6a0c8">TEST_F</a> (<a class="el" href="classHistoryExportTest.html">HistoryExportTest</a>, all_Should_BeInOrderAndComplete_And_MatchTheCount)</td></tr>
 <tr class="memitem:a41997f8614389b5e1456bf18318b8ecb" id="r_a41997f8614389b5e1456bf18318b8ecb"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a41997f8614389b5e1456bf18318b8ecb">TEST_F</a> (<a class="el" href="classHistoryExportTest.html">HistoryExportTest</a>, sync_Should_StartAtTheRequestedNumber)</td></tr>
 <tr class="memitem:a8491b3474ac2c3c3a04e0f246cbc0f4b" id="r_a8491b3474ac2c3c3a04e0f246cbc0f4b"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8491b3474ac2c3c3a04e0f246cbc0f4b">TEST_F</a> (<a class="el" href="classHistoryExportTest.html">HistoryExportTest</a>, sync_Should_SayThatNothingIsNew)</td></tr>
@@ -206,8 +208,29 @@ Functions</h2></td></tr>
 <tr class="memitem:ad34b7290fb39299d6fa694f32602a163" id="r_ad34b7290fb39299d6fa694f32602a163"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad34b7290fb39299d6fa694f32602a163">TEST_F</a> (<a class="el" href="classHistoryExportTest.html">HistoryExportTest</a>, badRequests_Should_GetTheErrorOfTheStandard)</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="ac1dd21d1b5a090e19a833b7c58cb610b" name="ac1dd21d1b5a090e19a833b7c58cb610b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac1dd21d1b5a090e19a833b7c58cb610b">&#9670;&#160;</a></span>TEST() <span class="overload">[1/8]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST </td>
+          <td>(</td>
+          <td class="paramtype">IdsHistoryCodecTest</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">alarmFaultAndPrime_Should_EncodeStandardIdsEvents</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a7106095ba1e33c35f4a71fc8f2075015" name="a7106095ba1e33c35f4a71fc8f2075015"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7106095ba1e33c35f4a71fc8f2075015">&#9670;&#160;</a></span>TEST() <span class="overload">[1/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a7106095ba1e33c35f4a71fc8f2075015">&#9670;&#160;</a></span>TEST() <span class="overload">[2/8]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -228,7 +251,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a470a58f0dec842cbf998bdcf20c3cb7a" name="a470a58f0dec842cbf998bdcf20c3cb7a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a470a58f0dec842cbf998bdcf20c3cb7a">&#9670;&#160;</a></span>TEST() <span class="overload">[2/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a470a58f0dec842cbf998bdcf20c3cb7a">&#9670;&#160;</a></span>TEST() <span class="overload">[3/8]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -249,7 +272,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a066c94bcbba2549128a9a4ed05d7e42f" name="a066c94bcbba2549128a9a4ed05d7e42f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a066c94bcbba2549128a9a4ed05d7e42f">&#9670;&#160;</a></span>TEST() <span class="overload">[3/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a066c94bcbba2549128a9a4ed05d7e42f">&#9670;&#160;</a></span>TEST() <span class="overload">[4/8]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -270,7 +293,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a0f88042edaafc4a5cf6fac522ad96f89" name="a0f88042edaafc4a5cf6fac522ad96f89"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0f88042edaafc4a5cf6fac522ad96f89">&#9670;&#160;</a></span>TEST() <span class="overload">[4/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a0f88042edaafc4a5cf6fac522ad96f89">&#9670;&#160;</a></span>TEST() <span class="overload">[5/8]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -291,7 +314,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a7b4d50ac27ab6ca0cd7c978475d58d4f" name="a7b4d50ac27ab6ca0cd7c978475d58d4f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7b4d50ac27ab6ca0cd7c978475d58d4f">&#9670;&#160;</a></span>TEST() <span class="overload">[5/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a7b4d50ac27ab6ca0cd7c978475d58d4f">&#9670;&#160;</a></span>TEST() <span class="overload">[6/8]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -311,8 +334,29 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="ac61945638aa474f950fbaf374a0d7b0e" name="ac61945638aa474f950fbaf374a0d7b0e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac61945638aa474f950fbaf374a0d7b0e">&#9670;&#160;</a></span>TEST() <span class="overload">[7/8]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST </td>
+          <td>(</td>
+          <td class="paramtype">IdsHistoryCodecTest</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">tbrEndedByRestart_Should_EncodeErrorAbort</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a72fb9a5d860e7e83d29b6e3080092c1a" name="a72fb9a5d860e7e83d29b6e3080092c1a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a72fb9a5d860e7e83d29b6e3080092c1a">&#9670;&#160;</a></span>TEST() <span class="overload">[6/6]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a72fb9a5d860e7e83d29b6e3080092c1a">&#9670;&#160;</a></span>TEST() <span class="overload">[8/8]</span></h2>
 
 <div class="memitem">
 <div class="memproto">

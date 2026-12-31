@@ -118,6 +118,7 @@ $(function(){initNavTree('functions_m.html','',''); });
 <li>makeRoomFor()&#160;:&#160;<a class="el" href="structActiveAnnunciations.html#a51f6131f303b18ed33fbb10ba638331d">ActiveAnnunciations</a></li>
 <li>mAlarmAudio&#160;:&#160;<a class="el" href="classPumpService.html#a91ff1b33b3addf6b5ff9aed733a1ebff">PumpService</a></li>
 <li>mAlarms&#160;:&#160;<a class="el" href="classAlarmAudioManager.html#aecf4e207e12c3e702c42b68db527e82e">AlarmAudioManager</a></li>
+<li>mAnnunciationIdBaseReady&#160;:&#160;<a class="el" href="classPumpService.html#af18bd4c9b725905527bf06146ae82604">PumpService</a></li>
 <li>mAnnunciationSeqMirror&#160;:&#160;<a class="el" href="classPumpService.html#a9eead5d33969c6214fec19fb9dcaae24">PumpService</a></li>
 <li>mAnnunciationSeqMirrorCount&#160;:&#160;<a class="el" href="classPumpService.html#a5e6b44f1e8829536f36fc77f25e68350">PumpService</a></li>
 <li>mAnnunciationSeqMutex&#160;:&#160;<a class="el" href="classPumpService.html#af94433de91c03dc909b2aa9ac2fcdce3">PumpService</a></li>
@@ -180,6 +181,7 @@ $(function(){initNavTree('functions_m.html','',''); });
 <li>mBolusDeliveredUnits&#160;:&#160;<a class="el" href="classIdsReadModel.html#aaa3c837a13ffec2d333f3bf418c59564">IdsReadModel</a></li>
 <li>mBoluses&#160;:&#160;<a class="el" href="classInsulinDeliveryDeviceTest.html#a939ca2922a538ad52305dc31f90c1f00">InsulinDeliveryDeviceTest</a></li>
 <li>mBolusHead&#160;:&#160;<a class="el" href="classDeliveryLedger.html#a12166c039b002d06741309f3f1558e0a">DeliveryLedger</a></li>
+<li>mBootTbrClosureDone&#160;:&#160;<a class="el" href="classPumpService.html#ab1ec5c9f81e38a115c8d30148199f5c9">PumpService</a></li>
 <li>mBtBluetoothStateChangedTask&#160;:&#160;<a class="el" href="classHmiService.html#ac44101c1087b9026f29ba796b0578797">HmiService</a></li>
 <li>mBtPairingStateTask&#160;:&#160;<a class="el" href="classHmiService.html#a7e2411e6190b8e575a647d6c475fc3cc">HmiService</a></li>
 <li>mBuf&#160;:&#160;<a class="el" href="classZmsStorage.html#a287b43c12a14e4db4d29654a2aafd460">ZmsStorage</a></li>
@@ -204,6 +206,7 @@ $(function(){initNavTree('functions_m.html','',''); });
 <li>mConfirmLabel&#160;:&#160;<a class="el" href="classhmi__ui_1_1TimeScreen.html#a547a7638229769e6eab0b1c3fc21e059">hmi_ui::TimeScreen</a></li>
 <li>mConnectionsMutex&#160;:&#160;<a class="el" href="classBLEComm.html#aa81d2484adfae6bacb09524ec7a668e9">BLEComm</a></li>
 <li>mCorruptKeysMask&#160;:&#160;<a class="el" href="classDeliveryLedger.html#af277d743081452585ec7750e1b3e0559">DeliveryLedger</a></li>
+<li>mCorruptLogPages&#160;:&#160;<a class="el" href="classDeliveryLedger.html#a557b15009d3fc3ed7506465686c3ae1c">DeliveryLedger</a></li>
 <li>mCount&#160;:&#160;<a class="el" href="classAlarmAudioManager.html#a2d634e56eb77a3064379d7206f8c939e">AlarmAudioManager</a></li>
 <li>mCountdownLabel&#160;:&#160;<a class="el" href="classhmi__ui_1_1PairPhoneScreen.html#a55dd78c1384e4a18d286f4209a88fded">hmi_ui::PairPhoneScreen</a></li>
 <li>mCounterDev&#160;:&#160;<a class="el" href="classCounterStepTimer.html#a485f3718e189879e041a1b7a5ffb4aa3">CounterStepTimer</a></li>
@@ -258,7 +261,7 @@ $(function(){initNavTree('functions_m.html','',''); });
 <li>mFaultLockoutMask&#160;:&#160;<a class="el" href="classSafetySupervisor.html#ae7117d56ddd7b3e76fdf902b35e7ec2c">SafetySupervisor</a></li>
 <li>mFaultPersistDirty&#160;:&#160;<a class="el" href="classPumpService.html#adfd742586a250743b9b1a939cbf388b3">PumpService</a></li>
 <li>mFaultWork&#160;:&#160;<a class="el" href="classPumpService.html#a80460df2b9cd4690a9c8b98d2e1982a9">PumpService</a></li>
-<li>mFirstAnnunciationId&#160;:&#160;<a class="el" href="classIdsReadModel.html#a7655b1f12b18ac8e25af28964f239829">IdsReadModel</a></li>
+<li>mFirstAnnunciationId&#160;:&#160;<a class="el" href="classIdsReadModel.html#a7655b1f12b18ac8e25af28964f239829">IdsReadModel</a>, <a class="el" href="classPumpService.html#a2332c3edaaf225d76898556c7de85be0">PumpService</a></li>
 <li>mFirstId&#160;:&#160;<a class="el" href="classAnnunciationIds.html#a6721f238f6c465b7ea0b406fc01d3668">AnnunciationIds</a></li>
 <li>mFirstIntervalNs&#160;:&#160;<a class="el" href="classMotor.html#abbef6272f5a15390d5a2f76b578f2309">Motor</a></li>
 <li>mFirstNumber&#160;:&#160;<a class="el" href="classHistoryExport.html#a074c675f3a91a6204b28a4968b49226f">HistoryExport</a></li>
@@ -345,6 +348,8 @@ $(function(){initNavTree('functions_m.html','',''); });
 <li>mLoggedTbr&#160;:&#160;<a class="el" href="classPumpService.html#a807fab3449e98022df26f343ae1deb1d">PumpService</a></li>
 <li>mLogLoadIncomplete&#160;:&#160;<a class="el" href="classDeliveryLedger.html#a6fd9b06c7af4a6af1e863dbf83b22647">DeliveryLedger</a></li>
 <li>mLogPageMeta&#160;:&#160;<a class="el" href="classDeliveryLedger.html#a10d67a559ddaf43aeb537cc09524e2e8">DeliveryLedger</a></li>
+<li>mLogPagesCorrupt&#160;:&#160;<a class="el" href="classDeliveryLedger.html#a4c247a7c87ccf07473019bae4c0d42ef">DeliveryLedger</a></li>
+<li>mLogReadFailed&#160;:&#160;<a class="el" href="classDeliveryLedger.html#aed8e20771c2fd887e14db8cd40afba87">DeliveryLedger</a></li>
 <li>mLogUnsaved&#160;:&#160;<a class="el" href="classDeliveryLedger.html#a1d20747f797e68c21ea66a5d0094cd66">DeliveryLedger</a></li>
 <li>mLowAnnunciationActive&#160;:&#160;<a class="el" href="classPowerService.html#ad9a930f443646b5ad2b33443087a1466">PowerService</a></li>
 <li>mLowConsecutiveCount&#160;:&#160;<a class="el" href="classInsuBoxPowerDevice.html#a91f46d216486bace2e52270710a37141">InsuBoxPowerDevice</a></li>
@@ -403,6 +408,8 @@ $(function(){initNavTree('functions_m.html','',''); });
 <li>mPassKeyPending&#160;:&#160;<a class="el" href="classHmiService.html#ac1ad7a465ff59214bb0552e97f4af060">HmiService</a></li>
 <li>mPasskeyView&#160;:&#160;<a class="el" href="classhmi__ui_1_1PairPhoneScreen.html#a6420fd4367db2ab6e8430833d4049d2b">hmi_ui::PairPhoneScreen</a></li>
 <li>mPendingAnnunciationId&#160;:&#160;<a class="el" href="classIdsCommandHandler.html#a143283a6e8051060372b0bc6589780c2">IdsCommandHandler</a></li>
+<li>mPendingAnnunciationLogCount&#160;:&#160;<a class="el" href="classPumpService.html#a2c09947e443388072e965234ff6a0c89">PumpService</a></li>
+<li>mPendingAnnunciationLogs&#160;:&#160;<a class="el" href="classPumpService.html#aa7986c1ca10e1190f1b975302cb2ca26">PumpService</a></li>
 <li>mPendingDiff&#160;:&#160;<a class="el" href="classhmi__test_1_1VfbEncoderHarness.html#a6af1902077efc7ab1f84c203db044376">hmi_test::VfbEncoderHarness</a></li>
 <li>mPendingHardwareFaultMask&#160;:&#160;<a class="el" href="classPumpService.html#a68bc29127a9f8ce2fb7d354afbbad58b">PumpService</a></li>
 <li>mPendingHmiAudioTone&#160;:&#160;<a class="el" href="classPumpService.html#af614919dfa71893b518ff0eb214eb7d4">PumpService</a></li>
@@ -413,6 +420,7 @@ $(function(){initNavTree('functions_m.html','',''); });
 <li>mPendingPassKeyConn&#160;:&#160;<a class="el" href="classHmiService.html#aefefee1a27c3cb27c8e62b7e783a12dc">HmiService</a></li>
 <li>mPersistedCommittedDeliveryId&#160;:&#160;<a class="el" href="classDeliveryLedger.html#a1e1b0bb3b171d66088fe193ea194c435">DeliveryLedger</a></li>
 <li>mPersistedPhase&#160;:&#160;<a class="el" href="classDrv8426eDriver.html#a0fa18720018eb148fb5cecb7ba96e31a">Drv8426eDriver</a></li>
+<li>mPersistedSeqFloor&#160;:&#160;<a class="el" href="classDeliveryLedger.html#ad61ab88df4a430076e56fbca2ebc80f2">DeliveryLedger</a></li>
 <li>mPgCb&#160;:&#160;<a class="el" href="classInsuBoxPowerDevice.html#a4677aeb08788bf105032d835e932dcc9">InsuBoxPowerDevice</a></li>
 <li>mPgInputReady&#160;:&#160;<a class="el" href="classInsuBoxPowerDevice.html#a83da45df4dc2cf5dd7eb8f7042b0bad7">InsuBoxPowerDevice</a></li>
 <li>mPgIrqReady&#160;:&#160;<a class="el" href="classInsuBoxPowerDevice.html#a20cdb934ee6e883022d0e43cc9b4ff36">InsuBoxPowerDevice</a></li>
@@ -490,6 +498,7 @@ $(function(){initNavTree('functions_m.html','',''); });
 <li>mSecureDeadlinesMs&#160;:&#160;<a class="el" href="classBLEComm.html#a11a82afe5e89f291069e570ec5340c60">BLEComm</a></li>
 <li>mSensorLUT&#160;:&#160;<a class="el" href="classPosSensor.html#a3d8b355a33b8a0a400c07d93c9249754">PosSensor</a></li>
 <li>mSensors&#160;:&#160;<a class="el" href="classPosSensor.html#a6ca2a7d0d22bea22580574e1b888a57d">PosSensor</a></li>
+<li>mSeqFloorCorrupt&#160;:&#160;<a class="el" href="classDeliveryLedger.html#a4f60245344f2096ac40e1e2aa8d0cabd">DeliveryLedger</a></li>
 <li>mSetting&#160;:&#160;<a class="el" href="classTimeZoneManager.html#a35f5139e1ef0d73bf2dec456a2a1b9b0">TimeZoneManager</a></li>
 <li>mSettleWork&#160;:&#160;<a class="el" href="classMotor.html#a7e7a92982d48c082e75f78e0bd1a1405">Motor</a></li>
 <li>mShell&#160;:&#160;<a class="el" href="classShellServiceTest.html#aa9601821226c19747c6f1e2a6334d784">ShellServiceTest</a></li>

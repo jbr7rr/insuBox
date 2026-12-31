@@ -26,9 +26,15 @@ var HistoryTypes_8h =
     [ "history_detail::low", "namespacehistory__detail.html#a81ff7a781ccf8c6e5e241174bc653d6e", null ],
     [ "history_detail::pack", "namespacehistory__detail.html#a08acafefd23f21d76578b6813388ede9", null ],
     [ "history_detail::toMilli", "namespacehistory__detail.html#a23e7b00ab79269ee980694dd55d051f6", null ],
+    [ "AnnunciationEventState::AUDIT", "namespaceAnnunciationEventState.html#af57d44540a8fa990902240f10d2b203b", null ],
+    [ "TbrEndCode::CANCELED", "namespaceTbrEndCode.html#aa3b562a84d925306401a2ddc76e95e64", null ],
     [ "ReferenceTimeCode::CLOCK_ACKNOWLEDGED", "namespaceReferenceTimeCode.html#a0cf0edcbde6f9a5bff37b4c72cfd9e94", null ],
     [ "ReferenceTimeCode::CLOCK_SET", "namespaceReferenceTimeCode.html#a5fe33bc38b3d3e6e79923aa6af0b00f8", null ],
+    [ "TbrEndCode::COMPLETED", "namespaceTbrEndCode.html#a318bb145ab3b7bd5d763b75bb833d4fe", null ],
+    [ "AnnunciationEventState::CONFIRMED", "namespaceAnnunciationEventState.html#ac64f6efdb64dff1497c3375773a25a98", null ],
+    [ "TbrEndCode::ERROR_ABORT", "namespaceTbrEndCode.html#a498ba1f7114b18412c2a37403407d0ca", null ],
     [ "ReferenceTimeCode::OFFSET_CHANGED", "namespaceReferenceTimeCode.html#ace5477bbe19dd5cfbd2f8ffa167c0371", null ],
+    [ "AnnunciationEventState::PENDING", "namespaceAnnunciationEventState.html#acd19862de9616e0e5a74d045836d2e5f", null ],
     [ "TherapyStateCode::RESUMED", "namespaceTherapyStateCode.html#a2acaf32b5f4a215afd48dad43041842f", null ],
     [ "TherapyStateCode::STOPPED", "namespaceTherapyStateCode.html#afa47b53fd3c590f54def6f55d6dde499", null ]
 ];

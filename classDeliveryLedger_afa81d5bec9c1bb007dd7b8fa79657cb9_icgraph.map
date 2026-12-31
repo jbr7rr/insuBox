@@ -1,0 +1,9 @@
+<map id="DeliveryLedger::latestUnclosedTbr" name="DeliveryLedger::latestUnclosedTbr">
+<area shape="rect" id="Node000001" title="Return the newest persisted TBR_STARTED/TBR_CHANGED entry if no later TBR_ENDED exists." alt="" coords="122,57,368,85"/>
+<area shape="rect" id="Node000002" href="$tst__DeliveryLedger_8cpp.html#a84ea9854bf8025384e43e9705499dde6" title=" " alt="" coords="13,5,66,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="170,55,66,28,66,23,174,51"/>
+<area shape="rect" id="Node000003" href="$tst__PumpService_8cpp.html#a37e169819e77b4ca9900cb53a351691a" title=" " alt="" coords="5,57,74,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="104,73,75,74,73,69,109,70"/>
+<area shape="rect" id="Node000004" href="$tst__PumpService_8cpp.html#a344cf9dcf37e699210e59fe81016f19e" title=" " alt="" coords="5,109,74,137"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="173,92,75,117,74,112,172,87"/>
+</map>

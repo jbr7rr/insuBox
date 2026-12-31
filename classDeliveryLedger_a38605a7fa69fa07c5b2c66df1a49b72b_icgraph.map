@@ -1,9 +1,13 @@
 <map id="DeliveryLedger::ensureLogComplete" name="DeliveryLedger::ensureLogComplete">
-<area shape="rect" id="Node000001" title="Make sure that the log in RAM is the same as in flash, before entries leave the pump." alt="" coords="122,49,317,94"/>
-<area shape="rect" id="Node000002" href="$tst__DeliveryLedger_8cpp.html#a0eedf70a3ed2a4917a0f77db949e87aa" title=" " alt="" coords="13,5,66,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="123,46,67,29,66,24,128,42"/>
-<area shape="rect" id="Node000003" href="$tst__DeliveryLedger_8cpp.html#a34e70652fe372affb3f4084f2013c340" title=" " alt="" coords="13,57,66,85"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="104,73,67,74,66,69,108,70"/>
-<area shape="rect" id="Node000004" href="$tst__PumpService_8cpp.html#a20d33d87904088107998554d8bfba365" title=" " alt="" coords="5,109,74,137"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="123,99,75,116,74,111,128,97"/>
+<area shape="rect" id="Node000001" title="Make sure that the log in RAM is the same as in flash, before entries leave the pump." alt="" coords="122,101,317,146"/>
+<area shape="rect" id="Node000002" href="$tst__DeliveryLedger_8cpp.html#ae85daab1a16c278fd7625926076c020a" title=" " alt="" coords="13,5,66,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="164,94,65,36,66,31,168,91"/>
+<area shape="rect" id="Node000003" href="$tst__DeliveryLedger_8cpp.html#aa00a24cf1c240b8586570fe4ef1e9fa5" title=" " alt="" coords="13,57,66,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="123,98,67,81,66,76,128,94"/>
+<area shape="rect" id="Node000004" href="$tst__DeliveryLedger_8cpp.html#a0eedf70a3ed2a4917a0f77db949e87aa" title=" " alt="" coords="13,109,66,137"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="104,125,67,126,66,121,108,121"/>
+<area shape="rect" id="Node000005" href="$tst__DeliveryLedger_8cpp.html#a34e70652fe372affb3f4084f2013c340" title=" " alt="" coords="13,161,66,189"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="124,152,68,170,65,165,127,148"/>
+<area shape="rect" id="Node000006" href="$tst__PumpService_8cpp.html#a20d33d87904088107998554d8bfba365" title=" " alt="" coords="5,213,74,241"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="167,156,67,215,64,210,164,152"/>
 </map>

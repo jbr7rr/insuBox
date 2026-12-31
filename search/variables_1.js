@@ -36,7 +36,7 @@ var searchData=
   ['amsterdam_5fsummer_33',['AMSTERDAM_SUMMER',['../namespacetest__time.html#a07c725d3007e11e5d7674b50921b8638',1,'test_time']]],
   ['amsterdam_5fwinter_34',['AMSTERDAM_WINTER',['../namespacetest__time.html#aa322e10474243531be99877bd27c982d',1,'test_time']]],
   ['annunciation_35',['ANNUNCIATION',['../classIdsReadModel.html#af7933de643247469e7ea6c500c50ef86',1,'IdsReadModel']]],
-  ['annunciation_36',['annunciation',['../structPumpAnnunciationStatus.html#ad630fa230eed068e110c4fefe248d567',1,'PumpAnnunciationStatus::annunciation'],['../structAlarmAcknowledge.html#ab5491c37965f4826749e9fd36b4cb0e6',1,'AlarmAcknowledge::annunciation'],['../structAlarmSnooze.html#a1e1b6beb88bea07ddf935d7a8ae7c5ad',1,'AlarmSnooze::annunciation'],['../structSafetyDecision.html#a9ac1d7c11a8696a5e32300adfe8e89e9',1,'SafetyDecision::annunciation']]],
+  ['annunciation_36',['annunciation',['../structPumpService_1_1PendingAnnunciationLog.html#a8f4e64fbcf73b70142622ce5045eccaa',1,'PumpService::PendingAnnunciationLog::annunciation'],['../structPumpAnnunciationStatus.html#ad630fa230eed068e110c4fefe248d567',1,'PumpAnnunciationStatus::annunciation'],['../structAlarmAcknowledge.html#ab5491c37965f4826749e9fd36b4cb0e6',1,'AlarmAcknowledge::annunciation'],['../structAlarmSnooze.html#a1e1b6beb88bea07ddf935d7a8ae7c5ad',1,'AlarmSnooze::annunciation'],['../structSafetyDecision.html#a9ac1d7c11a8696a5e32300adfe8e89e9',1,'SafetyDecision::annunciation']]],
   ['annunciationacknowledged_37',['annunciationAcknowledged',['../structActiveAnnunciations.html#aeae5a04be996473442f3551d8b34cb21',1,'ActiveAnnunciations']]],
   ['annunciationid_38',['annunciationId',['../structIdsCommand.html#a9955ad867921247497c496402676cac4',1,'IdsCommand']]],
   ['annunciations_39',['annunciations',['../structPumpTherapySnapshot.html#a3fb858f61d3eb88dde6a93956a167d6a',1,'PumpTherapySnapshot']]],
@@ -47,5 +47,6 @@ var searchData=
   ['asks_5fuser_44',['ASKS_USER',['../namespacetest__time.html#a3b512cc10c548027cb14347ce46837e1',1,'test_time']]],
   ['audio_5favailable_45',['audio_available',['../structvirtual__buzzer__state.html#af257e34e0a7a9c40758e01d6016301f7',1,'virtual_buzzer_state']]],
   ['audio_5ftick_5finterval_5fsec_46',['AUDIO_TICK_INTERVAL_SEC',['../classPumpService.html#ac9cf27e040965b97b967d5c7bf4115be',1,'PumpService']]],
-  ['available_5fboluses_47',['AVAILABLE_BOLUSES',['../namespacetest__commands.html#ad5fc0652082616e267c15f5e30c4fef8',1,'test_commands']]]
+  ['audit_47',['AUDIT',['../namespaceAnnunciationEventState.html#af57d44540a8fa990902240f10d2b203b',1,'AnnunciationEventState']]],
+  ['available_5fboluses_48',['AVAILABLE_BOLUSES',['../namespacetest__commands.html#ad5fc0652082616e267c15f5e30c4fef8',1,'test_commands']]]
 ];
