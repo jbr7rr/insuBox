@@ -1976,9 +1976,12 @@ TEST(DeliveryLedgerTest, storageReset_Should_StopTherapyAndClampBasal_When_Limit
     ASSERT_EQ(ledger.resetCorruptedState(AMSTERDAM_MIDNIGHT), 0);
 
     // Assert: limits reset to CHILD defaults, therapy is stopped, and basal is clamped to <= 1.5 U/h
-    const SafetyLimits defaults{};
-    EXPECT_FLOAT_EQ(ledger.getSafetyLimits().maxBasalRateUph, defaults.maxBasalRateUph);
-    EXPECT_LE(ledger.getBasalProfile().segments[0].rateUph, defaults.maxBasalRateUph);
+    const SafetyLimits childDefaults = SafetyLimits::defaultsFor(PatientType::CHILD);
+    EXPECT_EQ(ledger.getSafetyLimits().patientType, PatientType::CHILD);
+    EXPECT_FLOAT_EQ(ledger.getSafetyLimits().maxSingleBolusUnits, childDefaults.maxSingleBolusUnits);
+    EXPECT_FLOAT_EQ(ledger.getSafetyLimits().maxBasalRateUph, childDefaults.maxBasalRateUph);
+    EXPECT_FLOAT_EQ(ledger.getSafetyLimits().maxHourlyDeliveryUnits, childDefaults.maxHourlyDeliveryUnits);
+    EXPECT_LE(ledger.getBasalProfile().segments[0].rateUph, childDefaults.maxBasalRateUph);
     EXPECT_TRUE(ledger.isTherapyStopped());
     EXPECT_TRUE(ledger.isTherapyStopSaved());
 
@@ -1986,7 +1989,8 @@ TEST(DeliveryLedgerTest, storageReset_Should_StopTherapyAndClampBasal_When_Limit
     DeliveryLedger rebooted(storage);
     ASSERT_EQ(rebooted.init(), 0);
     EXPECT_TRUE(rebooted.isTherapyStopped());
-    EXPECT_LE(rebooted.getBasalProfile().segments[0].rateUph, defaults.maxBasalRateUph);
+    EXPECT_EQ(rebooted.getSafetyLimits().patientType, PatientType::CHILD);
+    EXPECT_LE(rebooted.getBasalProfile().segments[0].rateUph, childDefaults.maxBasalRateUph);
 }
 
 TEST(DeliveryLedgerTest, unreadFaults_Should_NotBeOverwrittenAndShouldMergeOnRecovery)

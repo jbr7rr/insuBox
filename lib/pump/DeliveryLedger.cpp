@@ -625,7 +625,7 @@ int DeliveryLedger::recoverLimits(bool &limitsWereReset)
         return -EIO;
     }
 
-    mLimits = SafetyLimits{};
+    mLimits = SafetyLimits::defaultsFor(PatientType::CHILD);
     const int rc = writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), StorageKey::LIMITS, mLimits);
     if (rc == 0)
     {
