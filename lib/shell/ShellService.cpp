@@ -1,5 +1,6 @@
 #include <power/PowerServiceMessages.h>
 #include <shell/ShellService.h>
+#include <utils/IClock.h>
 #include <utils/TimeZonePlaces.h>
 
 #include <array>
@@ -217,6 +218,7 @@ namespace
         makeEvent<RetractRequest>("RetractRequest", ""),
         makeEvent<PrimeRequest>("PrimeRequest", ""),
         makeEvent<ClockJumpAcknowledge>("ClockJumpAcknowledge", ""),
+        makeEvent<SetClock, &SetClock::time>("SetClock", "<unix timestamp>"),
         makeEvent<StorageFaultReset>("StorageFaultReset", ""),
         makeEvent<EnterUpdateModeRequest>("EnterUpdateModeRequest", ""),
         makeEvent<ClearOcclusionFault>("ClearOcclusionFault", ""),
@@ -435,6 +437,20 @@ namespace
         return service->handleStatusCmd(sh);
     }
 
+    int cmdTime(const struct shell *sh, size_t argc, char **argv)
+    {
+        ARG_UNUSED(argc);
+        ARG_UNUSED(argv);
+
+        ShellService *service = nullptr;
+        int err = getActiveService(sh, &service);
+        if (err != 0)
+        {
+            return err;
+        }
+        return service->handleTimeCmd(sh);
+    }
+
     int cmdDispatch(const struct shell *sh, size_t argc, char **argv)
     {
         ShellService *service = nullptr;
@@ -461,6 +477,7 @@ namespace
         SHELL_CMD_ARG(prime, NULL, "Prime pump plunger", cmdPrime, 1, 0),
         SHELL_CMD(bt, &subBtCmds, "Bluetooth pairing commands", NULL),
         SHELL_CMD_ARG(status, NULL, "Show latest observed event status", cmdStatus, 1, 0),
+        SHELL_CMD_ARG(time, NULL, "Show current wall-clock time in seconds", cmdTime, 1, 0),
         SHELL_CMD_ARG(dispatch, &subDispatchEvents, "Dispatch event: ib dispatch <EventName> [args...]", cmdDispatch, 1,
                       MAX_DISPATCH_OPT_ARGS),
         SHELL_SUBCMD_SET_END);
@@ -722,6 +739,19 @@ int ShellService::handleStatusCmd(const struct shell *sh)
     }
 
     return handleBtStatusCmd(sh);
+}
+
+int ShellService::handleTimeCmd(const struct shell *sh) const
+{
+    if (sh == nullptr || mInstance != this)
+    {
+        LOG_ERR("Invalid time command context");
+        return -EINVAL;
+    }
+
+    const time_t now = SystemClock{}.now();
+    shell_print(sh, "Time: %lld", static_cast<long long>(now));
+    return 0;
 }
 
 int ShellService::handleDispatchCmd(const struct shell *sh, size_t argc, char **argv)

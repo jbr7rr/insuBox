@@ -118,6 +118,14 @@ public:
     int handleStatusCmd(const struct shell *sh);
 
     /**
+     * @brief Handle the `ib time` shell command.
+     *
+     * @param sh Zephyr shell instance for output formatting.
+     * @return 0 on success, or a negative `errno` code.
+     */
+    int handleTimeCmd(const struct shell *sh) const;
+
+    /**
      * @brief Handle the `insubox dispatch <event>` diagnostic shell command.
      *
      * @param sh Zephyr shell instance for output formatting.

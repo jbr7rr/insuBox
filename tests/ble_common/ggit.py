@@ -12,6 +12,7 @@ from bumble.core import UUID
 
 PROP_BROADCAST = 0x01
 PROP_READ = 0x02
+PROP_WRITE = 0x08
 PROP_NOTIFY = 0x10
 PROP_INDICATE = 0x20
 
@@ -594,8 +595,8 @@ async def run_characteristic_ggit(
     """Execute SGGIT/CHA (GATT.TS.p26 §6.3.2) for a characteristic in a service.
 
     Write steps 6-7 are not implemented: every applicable writable row in the pinned
-    suites specifies Skip or Skip-Write. Add the write steps before accepting a row
-    that requires a write.
+    suites (DIS, BAS and CTS) specifies Skip or Skip-Write. Add the write steps before
+    accepting a row that requires a write.
     """
     service_ranges = await find_primary_service_instances(channel, service_uuid)
     assert service_ranges, f"service {service_uuid.to_hex_str()} was not found by service UUID discovery"

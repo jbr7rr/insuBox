@@ -25,15 +25,18 @@ The inventory contains **414** cases from the five service Test Case Mapping Tab
 
 | Disposition | Count | Meaning |
 |---|---:|---|
-| `PASS` | 14 | Executable conformance test implemented for the listed variants. |
-| `PENDING` | 88 | Applicable work is tracked but not implemented yet. |
+| `PASS` | 22 | Executable conformance test implemented for the listed variants. |
+| `KNOWN_DEVIATION` | 6 | Reviewed mismatch; reported as unresolved conformance. |
+| `PENDING` | 74 | Applicable work is tracked but not implemented yet. |
 | `NOT_APPLICABLE` | 312 | Excluded by an implemented-role or ICS condition, with a recorded reason. |
 
-Implemented so far: `DIS/SR/SGGIT/SER/BV-01-C` and `DIS/SR/SGGIT/CHA/BV-01-C`, `BV-02-C`, `BV-03-C`, `BV-05-C`, `BV-07-C` in `test_dis.py`; `BAS/SR/SGGIT/SER/BV-01-C`, `BAS/SR/SGGIT/CHA/BV-13-C`, `BAS/SR/CON/BV-01-C`, `BAS/SR/CN/BV-01-C` and `BAS/SR/CN/BV-21-C` in `test_bas.py`; and `IDP/SEN/IDSA/BV-01-C`, `BV-02-C` and `BV-03-C` in `test_idp.py`. The DIS and BAS GGIT cases use the shared GATT.TS.p26 §6.3 procedures in `../ble_common/ggit.py`.
+Implemented so far: `DIS/SR/SGGIT/SER/BV-01-C` and `DIS/SR/SGGIT/CHA/BV-01-C`, `BV-02-C`, `BV-03-C`, `BV-05-C`, `BV-07-C` in `test_dis.py`; `BAS/SR/SGGIT/SER/BV-01-C`, `BAS/SR/SGGIT/CHA/BV-13-C`, `BAS/SR/CON/BV-01-C`, `BAS/SR/CN/BV-01-C` and `BAS/SR/CN/BV-21-C` in `test_bas.py`; `IDP/SEN/IDSA/BV-01-C`, `BV-02-C` and `BV-03-C` in `test_idp.py`; and `CTS/SR/SGGIT/SER/BV-01-C`, `CTS/SR/SGGIT/CHA/BV-02-C`, `CTS/SR/SGGIT/CHA/BV-04-C`, `CTS/SR/CCR/BV-01-C`, `CTS/SR/CCR/BV-02-C`, `CTS/SR/CCC/BV-01-C`, `CTS/SR/CSP/BV-01-C` to `BV-04-C`, `CTS/SR/CCW/BV-01-C`, `CTS/SR/CCW/BI-01-C`, `CTS/SR/CCW/BV-02-C` and `CTS/SR/CCW/BI-02-C` in `test_cts.py`. The DIS, BAS and CTS GGIT cases use the shared GATT.TS.p26 §6.3 procedures in `../ble_common/ggit.py`.
 
 Pending applicability or IXIT choices stay open until reconciled: IDS `3a/2` (Features indication lifetime across DFU), IDS `4/1..4/4`, and the IXIT unconfigured profile template number. `applicability.yaml` records the choices and firmware evidence. IDS `3/1..3/16` follow the IDD Features flag order (inferred; local ICS absent); IDS `8/1..8/26` follow the Table 4.22 pattern order (inferred; local ICS absent).
 
-Recorded expected gaps: `IDS/SEN/CCP/BV-02-C` (Flight Mode refused), `CTS/SR/CSP/BV-02-C` to `BV-04-C` (Notify property and CCCD exist, but `bt_cts.cpp` has no notification path), and the basal profile time-block-changed pattern of `IDS/SEN/HDE/BV-02-C` (feature condition is true, event is not exported). These are listed in `applicability.yaml` and `deviations.yaml` where tested, and remain applicable until tested or fixed.
+Recorded expected gaps still pending implementation: `IDS/SEN/CCP/BV-02-C` (Flight Mode refused) and the basal profile time-block-changed pattern of `IDS/SEN/HDE/BV-02-C` (feature condition is true, event is not exported). These are listed in `applicability.yaml` and remain applicable until tested or fixed.
+
+The six reviewed CTS deviations are recorded in `deviations.yaml`: `CTS/SR/CCR/BV-01-C` returns UTC instead of the local device time required by CTS 1.1 §3.1.1, `CTS/SR/CCW/BI-01-C` and `BI-02-C` return ATT `0xFF` instead of `0x80` for illegal writes, and `CTS/SR/CSP/BV-02-C` to `BV-04-C` send no Current Time notifications because `bt_cts.cpp` has no notification path. `CTS/SR/CSP/BV-05-C` and `BV-06-C` remain not applicable: the Reference Time Update service and its Get Reference Update command are absent, and no external reference time update source is implemented.
 
 The simulated phone controller synthesizes the scan response exchange with the pump, so the IUT's scan request and scan response cannot be observed on `native_sim`. `IDP/SEN/IDSA/BV-02-C` and `BV-03-C` are therefore `BLOCKED` on `native_sim` and their complete verdict is reserved for the bench. On `native_sim` they still check that the name and appearance are in only one of the two packets, and then skip. The BAS notification cases that change the battery level are `virtual_only` and `BLOCKED` on hardware targets until a documented bench procedure can control and observe the measured battery level; the battery level GGIT case uses the measured level on hardware.
 
@@ -52,6 +55,7 @@ Known variants and loops are in `cases.yaml`: `IDS/SEN/RAN/BV-01-C` and `IDS/SEN
 | `test_mapping.py` | Real inventory checks and checker self-tests. |
 | `test_dis.py` | DIS Device Information Service GGIT cases. |
 | `test_bas.py` | BAS Battery Service GGIT and notification cases. |
+| `test_cts.py` | CTS Current Time Service GGIT, read, configure, write and service-procedure cases. |
 | `test_idp.py` | IDP Sensor Role advertising cases and advertising-layout helper checks. |
 | `test_phone.py` | Simulated controller scan-response checks. |
 | `test_ggit.py` | Shared GGIT helper tests for UUID width, read skipping and read consistency. |
