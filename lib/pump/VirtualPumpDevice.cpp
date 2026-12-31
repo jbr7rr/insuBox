@@ -12,6 +12,11 @@ LOG_MODULE_REGISTER(ib_virtual_pump_device);
 
 namespace
 {
+    constexpr float kReservoirCapacityUnits = 300.0f;
+    constexpr float kPrimeReservoirConsumptionUnits = 10.0f;
+    constexpr uint32_t kIdleStatusIntervalMs = 15000U;
+    constexpr uint32_t kBolusTickIntervalMs = 2000U;
+
     const char *audioToneName(AudioTone tone)
     {
         switch (tone)
@@ -35,7 +40,13 @@ namespace
     }
 } // namespace
 
-VirtualPumpDevice::VirtualPumpDevice(IPumpDeviceCallback &pumpDeviceCallback) : mPumpDeviceCallback(pumpDeviceCallback)
+VirtualPumpDevice::VirtualPumpDevice(IPumpDeviceCallback &pumpDeviceCallback)
+    : VirtualPumpDevice(pumpDeviceCallback, TimingConfig{})
+{
+}
+
+VirtualPumpDevice::VirtualPumpDevice(IPumpDeviceCallback &pumpDeviceCallback, TimingConfig timing)
+    : mPumpDeviceCallback(pumpDeviceCallback), mTiming(timing)
 {
     LOG_DBG("VirtualPumpDevice constructor");
 
@@ -83,18 +94,26 @@ void VirtualPumpDevice::onStopBolusRequest()
 {
     LOG_DBG("Stop bolus request");
     BolusProgressUpdate progress{};
-    bool shouldReport = false;
+    bool shouldReportBolus = false;
     bool abortedCal = false;
+    bool abortedOp = false;
     uint8_t abortedCalPct = 0U;
     {
         utils::lock_guard lock(mMutex);
-        if (mCalibrating)
+        if (mActiveOp == ActiveOp::CALIBRATING)
         {
-            mCalibrating = false;
+            mActiveOp = ActiveOp::NONE;
             mCalibrated = false;
             mRetractCompleted = false;
             abortedCalPct = mCalPercent;
             abortedCal = true;
+        }
+        else if (mActiveOp == ActiveOp::PRIMING || mActiveOp == ActiveOp::RETRACTING)
+        {
+            mActiveOp = ActiveOp::NONE;
+            mPrimed = false;
+            mRetractCompleted = false;
+            abortedOp = true;
         }
         else if (mSubContainer.requestedBolus > 0.0f)
         {
@@ -106,7 +125,7 @@ void VirtualPumpDevice::onStopBolusRequest()
                 .completed = true,
             };
             mSubContainer.requestedBolus = 0.0f;
-            shouldReport = true;
+            shouldReportBolus = true;
         }
     }
 
@@ -118,7 +137,13 @@ void VirtualPumpDevice::onStopBolusRequest()
         return;
     }
 
-    if (shouldReport)
+    if (abortedOp)
+    {
+        k_work_reschedule(&mSubContainer.statusWork, K_NO_WAIT);
+        return;
+    }
+
+    if (shouldReportBolus)
     {
         mPumpDeviceCallback.bolusProgressUpdate(progress);
         k_work_reschedule(&mSubContainer.statusWork, K_NO_WAIT);
@@ -138,51 +163,94 @@ void VirtualPumpDevice::onCancelDelivery(uint32_t deliveryId)
     }
 }
 
+uint32_t VirtualPumpDevice::computeRetractStepsLocked() const
+{
+    const uint32_t tickMs = std::max<uint32_t>(1U, mTiming.retractTickMs);
+    const uint32_t minMs = std::max<uint32_t>(tickMs, mTiming.retractMinMs);
+    const uint32_t maxMs = std::max<uint32_t>(minMs, mTiming.retractMaxMs);
+    const float usedUnits = std::clamp(kReservoirCapacityUnits - mReservoirLevel, 0.0f, kReservoirCapacityUnits);
+    const float fraction = usedUnits / kReservoirCapacityUnits;
+    const uint32_t durationMs = minMs + static_cast<uint32_t>(fraction * static_cast<float>(maxMs - minMs));
+    return std::max<uint32_t>(1U, (durationMs + tickMs - 1U) / tickMs);
+}
+
 void VirtualPumpDevice::onRetractRequest()
 {
     LOG_DBG("Retract request");
+    PumpStatus status{};
+    uint32_t tickMs = 0U;
     {
         utils::lock_guard lock(mMutex);
-        mReservoirLevel = 300.0f;
         mPrimed = false;
-        mRetractCompleted = true;
+        mRetractCompleted = false;
+        mActiveOp = ActiveOp::RETRACTING;
+        mOpStep = 0U;
+        mOpTotalSteps = computeRetractStepsLocked();
+        mOpStartReservoir = mReservoirLevel;
         mSubContainer.requestedBolus = 0.0f;
         mSubContainer.deliveredBolus = 0.0f;
+        tickMs = std::max<uint32_t>(1U, mTiming.retractTickMs);
+        status = {
+            .therapyControlState = TherapyControlState::STOP,
+            .operationalState = OperationalState::PREPARING,
+            .reservoirLevel = SFloat(mReservoirLevel),
+            .reservoirAttached = true,
+            .primed = false,
+            .retractCompleted = false,
+            .calibrated = mCalibrated,
+        };
     }
-    k_work_reschedule(&mSubContainer.statusWork, K_NO_WAIT);
+    mPumpDeviceCallback.pumpStatusUpdate(status);
+    k_work_reschedule(&mSubContainer.statusWork, K_MSEC(tickMs));
 }
 
 void VirtualPumpDevice::onPrimeRequest()
 {
     LOG_DBG("Prime request");
-    constexpr float kPrimeReservoirConsumption = 10.0f;
+    PumpStatus status{};
+    uint32_t tickMs = 0U;
     {
         utils::lock_guard lock(mMutex);
-        mReservoirLevel =
-            (mReservoirLevel > kPrimeReservoirConsumption) ? (mReservoirLevel - kPrimeReservoirConsumption) : 0.0f;
-        mPrimed = true;
+        mPrimed = false;
         mRetractCompleted = false;
+        mActiveOp = ActiveOp::PRIMING;
+        mOpStep = 0U;
+        mOpTotalSteps = std::max<uint32_t>(1U, mTiming.primeSteps);
+        mOpStartReservoir = mReservoirLevel;
         mSubContainer.requestedBolus = 0.0f;
         mSubContainer.deliveredBolus = 0.0f;
+        tickMs = std::max<uint32_t>(1U, mTiming.primeStepMs);
+        status = {
+            .therapyControlState = TherapyControlState::STOP,
+            .operationalState = OperationalState::PRIMING,
+            .reservoirLevel = SFloat(mReservoirLevel),
+            .reservoirAttached = true,
+            .primed = false,
+            .retractCompleted = std::nullopt,
+            .calibrated = mCalibrated,
+        };
     }
-    k_work_reschedule(&mSubContainer.statusWork, K_NO_WAIT);
+    mPumpDeviceCallback.pumpStatusUpdate(status);
+    k_work_reschedule(&mSubContainer.statusWork, K_MSEC(tickMs));
 }
 
 void VirtualPumpDevice::onCalibrateRequest()
 {
     LOG_INF("Virtual calibrate request");
+    uint32_t tickMs = 0U;
     {
         utils::lock_guard lock(mMutex);
         mCalibrated = false;
-        mCalibrating = true;
+        mActiveOp = ActiveOp::CALIBRATING;
         mCalPercent = 0U;
         mPrimed = false;
         mRetractCompleted = false;
         mSubContainer.requestedBolus = 0.0f;
         mSubContainer.deliveredBolus = 0.0f;
+        tickMs = std::max<uint32_t>(1U, mTiming.calibrateTickMs);
     }
     mPumpDeviceCallback.calibrationProgressUpdate(CalibrationProgressUpdate{0U, false, CalibrationOutcome::NONE});
-    k_work_reschedule(&mSubContainer.statusWork, K_MSEC(250));
+    k_work_reschedule(&mSubContainer.statusWork, K_MSEC(tickMs));
 }
 
 void VirtualPumpDevice::playAudioTone(AudioTone tone)
@@ -267,12 +335,104 @@ void VirtualPumpDevice::stopAudioTone()
     }
 }
 
+void VirtualPumpDevice::advancePrimeLocked(uint32_t &nextDelayMs)
+{
+    ++mOpStep;
+    const float fraction = std::min(1.0f, static_cast<float>(mOpStep) / static_cast<float>(mOpTotalSteps));
+    const float targetLevel = std::max(0.0f, mOpStartReservoir - kPrimeReservoirConsumptionUnits * fraction);
+    mReservoirLevel = targetLevel;
+
+    if (mOpStep >= mOpTotalSteps || mReservoirLevel <= 1e-4f)
+    {
+        mActiveOp = ActiveOp::NONE;
+        mPrimed = (mReservoirLevel > 1e-4f);
+        mRetractCompleted = false;
+        nextDelayMs = kIdleStatusIntervalMs;
+    }
+    else
+    {
+        nextDelayMs = std::max<uint32_t>(1U, mTiming.primeStepMs);
+    }
+}
+
+void VirtualPumpDevice::advanceRetractLocked(uint32_t &nextDelayMs)
+{
+    ++mOpStep;
+    const float fraction = std::min(1.0f, static_cast<float>(mOpStep) / static_cast<float>(mOpTotalSteps));
+    mReservoirLevel = mOpStartReservoir + (kReservoirCapacityUnits - mOpStartReservoir) * fraction;
+
+    if (mOpStep >= mOpTotalSteps)
+    {
+        mReservoirLevel = kReservoirCapacityUnits;
+        mActiveOp = ActiveOp::NONE;
+        mPrimed = false;
+        mRetractCompleted = true;
+        nextDelayMs = kIdleStatusIntervalMs;
+    }
+    else
+    {
+        nextDelayMs = std::max<uint32_t>(1U, mTiming.retractTickMs);
+    }
+}
+
+void VirtualPumpDevice::advanceCalibrateLocked(uint32_t &nextDelayMs, bool &hasCalProgress,
+                                               CalibrationProgressUpdate &calProgress)
+{
+    const uint8_t stepPct = std::max<uint8_t>(1U, mTiming.calibrateStepPct);
+    mCalPercent = static_cast<uint8_t>(std::min<uint16_t>(100U, static_cast<uint16_t>(mCalPercent) + stepPct));
+    if (mCalPercent >= 100U)
+    {
+        mActiveOp = ActiveOp::NONE;
+        mCalibrated = true;
+        mRetractCompleted = true;
+        mReservoirLevel = kReservoirCapacityUnits;
+        calProgress = CalibrationProgressUpdate{100U, true, CalibrationOutcome::PASSED};
+        nextDelayMs = kIdleStatusIntervalMs;
+    }
+    else
+    {
+        calProgress = CalibrationProgressUpdate{mCalPercent, false, CalibrationOutcome::NONE};
+        nextDelayMs = std::max<uint32_t>(1U, mTiming.calibrateTickMs);
+    }
+    hasCalProgress = true;
+}
+
+void VirtualPumpDevice::advanceBolusLocked(uint32_t &nextDelayMs, bool &hasProgress, BolusProgressUpdate &progress)
+{
+    if (mSubContainer.deliveredBolus >= mSubContainer.requestedBolus)
+    {
+        return;
+    }
+
+    nextDelayMs = kBolusTickIntervalMs;
+    const float origRequested = mSubContainer.requestedBolus;
+    const float remainingReq = origRequested - mSubContainer.deliveredBolus;
+    const float step = std::min({0.1f, remainingReq, std::max(0.0f, mReservoirLevel)});
+    mSubContainer.deliveredBolus += step;
+    mReservoirLevel = std::max(0.0f, mReservoirLevel - step);
+    const bool emptyStop = (mReservoirLevel <= 1e-4f);
+    const bool done = emptyStop || (mSubContainer.deliveredBolus >= origRequested);
+    if (done)
+    {
+        mSubContainer.requestedBolus = 0.0f;
+    }
+    struct timespec currentTime;
+    (void)sys_clock_gettime(SYS_CLOCK_REALTIME, &currentTime);
+    progress = {
+        .requestedAmount = origRequested,
+        .requestedTimestamp = mSubContainer.requestedTimestamp,
+        .deliveredAmount = mSubContainer.deliveredBolus,
+        .deliveredTimestamp = currentTime.tv_sec,
+        .completed = done,
+    };
+    hasProgress = true;
+}
+
 void VirtualPumpDevice::_updateStatus()
 {
     LOG_DBG("VirtualPumpDevice update status");
 
-    uint8_t intervalSec = 15;
-    bool fastCalTick = false;
+    uint32_t nextDelayMs = kIdleStatusIntervalMs;
     PumpStatus status{};
     bool hasProgress = false;
     BolusProgressUpdate progress{};
@@ -281,58 +441,42 @@ void VirtualPumpDevice::_updateStatus()
 
     {
         utils::lock_guard lock(mMutex);
-        if (mCalibrating)
+        if (mActiveOp == ActiveOp::PRIMING)
         {
-            mCalPercent = static_cast<uint8_t>(std::min<uint16_t>(100U, static_cast<uint16_t>(mCalPercent) + 25U));
-            if (mCalPercent >= 100U)
-            {
-                mCalibrating = false;
-                mCalibrated = true;
-                mRetractCompleted = true;
-                calProgress = CalibrationProgressUpdate{100U, true, CalibrationOutcome::PASSED};
-            }
-            else
-            {
-                fastCalTick = true;
-                calProgress = CalibrationProgressUpdate{mCalPercent, false, CalibrationOutcome::NONE};
-            }
-            hasCalProgress = true;
+            advancePrimeLocked(nextDelayMs);
+        }
+        else if (mActiveOp == ActiveOp::RETRACTING)
+        {
+            advanceRetractLocked(nextDelayMs);
+        }
+        else if (mActiveOp == ActiveOp::CALIBRATING)
+        {
+            advanceCalibrateLocked(nextDelayMs, hasCalProgress, calProgress);
+        }
+
+        OperationalState opState = mPrimed ? OperationalState::READY : OperationalState::STANDBY;
+        if (mActiveOp == ActiveOp::PRIMING)
+        {
+            opState = OperationalState::PRIMING;
+        }
+        else if (mActiveOp == ActiveOp::RETRACTING)
+        {
+            opState = OperationalState::PREPARING;
         }
 
         status = {
             .therapyControlState = mPrimed ? TherapyControlState::RUN : TherapyControlState::STOP,
-            .operationalState = mPrimed ? OperationalState::READY : OperationalState::STANDBY,
+            .operationalState = opState,
             .reservoirLevel = SFloat(mReservoirLevel),
             .reservoirAttached = true,
             .primed = mPrimed,
-            .retractCompleted = mRetractCompleted ? std::optional<bool>(true) : std::nullopt,
+            .retractCompleted = mRetractCompleted,
             .calibrated = mCalibrated,
         };
 
-        if (mSubContainer.deliveredBolus < mSubContainer.requestedBolus)
+        if (mActiveOp == ActiveOp::NONE)
         {
-            intervalSec = 2;
-            const float origRequested = mSubContainer.requestedBolus;
-            const float remainingReq = origRequested - mSubContainer.deliveredBolus;
-            const float step = std::min({0.1f, remainingReq, std::max(0.0f, mReservoirLevel)});
-            mSubContainer.deliveredBolus += step;
-            mReservoirLevel = std::max(0.0f, mReservoirLevel - step);
-            const bool emptyStop = (mReservoirLevel <= 1e-4f);
-            const bool done = emptyStop || (mSubContainer.deliveredBolus >= origRequested);
-            if (done)
-            {
-                mSubContainer.requestedBolus = 0.0f;
-            }
-            struct timespec currentTime;
-            (void)sys_clock_gettime(SYS_CLOCK_REALTIME, &currentTime);
-            progress = {
-                .requestedAmount = origRequested,
-                .requestedTimestamp = mSubContainer.requestedTimestamp,
-                .deliveredAmount = mSubContainer.deliveredBolus,
-                .deliveredTimestamp = currentTime.tv_sec,
-                .completed = done,
-            };
-            hasProgress = true;
+            advanceBolusLocked(nextDelayMs, hasProgress, progress);
         }
     }
 
@@ -346,5 +490,5 @@ void VirtualPumpDevice::_updateStatus()
         mPumpDeviceCallback.bolusProgressUpdate(progress);
     }
 
-    k_work_reschedule(&mSubContainer.statusWork, fastCalTick ? K_MSEC(250) : K_SECONDS(intervalSec));
+    k_work_reschedule(&mSubContainer.statusWork, K_MSEC(nextDelayMs));
 }

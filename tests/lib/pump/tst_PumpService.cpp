@@ -857,7 +857,15 @@ TEST(PumpServiceVirtualDeviceTest, VirtualPumpDevicePrimesAndDeliversBolus)
     storeUtcTimeZone(storage);
     FakeClock clock{1700006400 + 8 * 3600};
     VirtualBridge bridge;
-    VirtualPumpDevice virtualDevice(bridge);
+    VirtualPumpDevice::TimingConfig fastTiming{};
+    fastTiming.primeStepMs = 5U;
+    fastTiming.primeSteps = 4U;
+    fastTiming.retractTickMs = 5U;
+    fastTiming.retractMinMs = 15U;
+    fastTiming.retractMaxMs = 40U;
+    fastTiming.calibrateTickMs = 5U;
+    fastTiming.calibrateStepPct = 25U;
+    VirtualPumpDevice virtualDevice(bridge, fastTiming);
     TestablePumpService svc(disp, virtualDevice, storage, clock);
     bridge.setTarget(&svc);
 
@@ -876,7 +884,7 @@ TEST(PumpServiceVirtualDeviceTest, VirtualPumpDevicePrimesAndDeliversBolus)
     // Act
     disp.dispatch(PrimeRequest{});
     svc.flushCommands();
-    k_sleep(K_MSEC(50));
+    k_sleep(K_MSEC(120));
     svc.flushCommands();
 
     // Assert
@@ -896,7 +904,7 @@ TEST(PumpServiceVirtualDeviceTest, VirtualPumpDevicePrimesAndDeliversBolus)
     // Act
     disp.dispatch(RetractRequest{});
     svc.flushCommands();
-    k_sleep(K_MSEC(50));
+    k_sleep(K_MSEC(120));
     svc.flushCommands();
 
     // Assert
@@ -3647,9 +3655,13 @@ TEST(VirtualPumpDeviceTest, stop_Should_ReportNothing_When_NothingIsRunning)
         }
         int completed{0};
     } callback;
-    VirtualPumpDevice device(callback);
+    VirtualPumpDevice::TimingConfig fastTiming{};
+    fastTiming.primeStepMs = 5U;
+    fastTiming.primeSteps = 2U;
+    VirtualPumpDevice device(callback, fastTiming);
     IPumpDevice &pump = device;
     pump.onPrimeRequest();
+    k_msleep(40);
     pump.onBolusRequest(0.1f, 1000, 1U);
     k_msleep(100);
     ASSERT_EQ(callback.completed, 1);
@@ -3659,6 +3671,244 @@ TEST(VirtualPumpDeviceTest, stop_Should_ReportNothing_When_NothingIsRunning)
 
     // Assert: the old dose is not reported again
     EXPECT_EQ(callback.completed, 1);
+}
+
+TEST(VirtualPumpDeviceTest, prime_Should_TakeMultipleStepsAndConsumeReservoirGradually)
+{
+    // Arrange
+    struct Recorder : public IPumpDeviceCallback
+    {
+        utils::mutex mtx;
+        std::vector<PumpStatus> statuses;
+        void pumpStatusUpdate(const PumpStatus &status) override
+        {
+            utils::lock_guard lock(mtx);
+            statuses.push_back(status);
+        }
+        void bolusProgressUpdate(const BolusProgressUpdate &) override {}
+    } rec;
+    VirtualPumpDevice::TimingConfig timing{};
+    timing.primeStepMs = 15U;
+    timing.primeSteps = 4U;
+    VirtualPumpDevice device(rec, timing);
+
+    // Act
+    device.onPrimeRequest();
+    k_msleep(20);
+    std::vector<PumpStatus> midStatuses;
+    {
+        utils::lock_guard lock(rec.mtx);
+        midStatuses = rec.statuses;
+    }
+
+    // Assert: still priming mid-way, not yet primed
+    ASSERT_FALSE(midStatuses.empty());
+    EXPECT_EQ(midStatuses.back().operationalState, OperationalState::PRIMING);
+    EXPECT_FALSE(midStatuses.back().primed.value_or(true));
+
+    // Act: wait for prime to finish
+    k_msleep(100);
+    std::vector<PumpStatus> finalStatuses;
+    {
+        utils::lock_guard lock(rec.mtx);
+        finalStatuses = rec.statuses;
+    }
+
+    // Assert: primed, READY, and ~10 U consumed
+    ASSERT_FALSE(finalStatuses.empty());
+    EXPECT_EQ(finalStatuses.back().operationalState, OperationalState::READY);
+    EXPECT_TRUE(finalStatuses.back().primed.value_or(false));
+    ASSERT_TRUE(finalStatuses.back().reservoirLevel.has_value());
+    EXPECT_NEAR(finalStatuses.back().reservoirLevel->toFloat(), 290.0f, 0.2f);
+}
+
+TEST(VirtualPumpDeviceTest, stopDuringPrime_Should_AbortUnprimed)
+{
+    // Arrange
+    struct Recorder : public IPumpDeviceCallback
+    {
+        utils::mutex mtx;
+        std::vector<PumpStatus> statuses;
+        void pumpStatusUpdate(const PumpStatus &status) override
+        {
+            utils::lock_guard lock(mtx);
+            statuses.push_back(status);
+        }
+        void bolusProgressUpdate(const BolusProgressUpdate &) override {}
+    } rec;
+    VirtualPumpDevice::TimingConfig timing{};
+    timing.primeStepMs = 40U;
+    timing.primeSteps = 10U;
+    VirtualPumpDevice device(rec, timing);
+
+    // Act
+    device.onPrimeRequest();
+    k_msleep(30);
+    device.onStopBolusRequest();
+    k_msleep(40);
+    std::vector<PumpStatus> statuses;
+    {
+        utils::lock_guard lock(rec.mtx);
+        statuses = rec.statuses;
+    }
+
+    // Assert
+    ASSERT_FALSE(statuses.empty());
+    EXPECT_EQ(statuses.back().operationalState, OperationalState::STANDBY);
+    EXPECT_FALSE(statuses.back().primed.value_or(true));
+}
+
+TEST(VirtualPumpDeviceTest, retract_Should_TakeMultipleStepsAndRestoreReservoir)
+{
+    // Arrange
+    struct Recorder : public IPumpDeviceCallback
+    {
+        utils::mutex mtx;
+        std::vector<PumpStatus> statuses;
+        void pumpStatusUpdate(const PumpStatus &status) override
+        {
+            utils::lock_guard lock(mtx);
+            statuses.push_back(status);
+        }
+        void bolusProgressUpdate(const BolusProgressUpdate &) override {}
+    } rec;
+    VirtualPumpDevice::TimingConfig timing{};
+    timing.primeStepMs = 5U;
+    timing.primeSteps = 2U;
+    timing.retractTickMs = 15U;
+    timing.retractMinMs = 60U;
+    timing.retractMaxMs = 120U;
+    VirtualPumpDevice device(rec, timing);
+    device.onPrimeRequest();
+    k_msleep(40);
+    {
+        utils::lock_guard lock(rec.mtx);
+        rec.statuses.clear();
+    }
+
+    // Act
+    device.onRetractRequest();
+    k_msleep(20);
+    std::vector<PumpStatus> midStatuses;
+    {
+        utils::lock_guard lock(rec.mtx);
+        midStatuses = rec.statuses;
+    }
+
+    // Assert: non-idle PREPARING while retracting
+    ASSERT_FALSE(midStatuses.empty());
+    EXPECT_EQ(midStatuses.back().operationalState, OperationalState::PREPARING);
+    EXPECT_FALSE(midStatuses.back().retractCompleted.value_or(false));
+
+    // Act: wait for completion
+    k_msleep(120);
+    std::vector<PumpStatus> finalStatuses;
+    {
+        utils::lock_guard lock(rec.mtx);
+        finalStatuses = rec.statuses;
+    }
+
+    // Assert: STANDBY, retractCompleted == true, reservoir restored to 300 U
+    ASSERT_FALSE(finalStatuses.empty());
+    EXPECT_EQ(finalStatuses.back().operationalState, OperationalState::STANDBY);
+    EXPECT_TRUE(finalStatuses.back().retractCompleted.value_or(false));
+    ASSERT_TRUE(finalStatuses.back().reservoirLevel.has_value());
+    EXPECT_NEAR(finalStatuses.back().reservoirLevel->toFloat(), 300.0f, 0.2f);
+}
+
+TEST(VirtualPumpDeviceTest, stopDuringRetract_Should_AbortWithoutCompletingRetract)
+{
+    // Arrange
+    struct Recorder : public IPumpDeviceCallback
+    {
+        utils::mutex mtx;
+        std::vector<PumpStatus> statuses;
+        void pumpStatusUpdate(const PumpStatus &status) override
+        {
+            utils::lock_guard lock(mtx);
+            statuses.push_back(status);
+        }
+        void bolusProgressUpdate(const BolusProgressUpdate &) override {}
+    } rec;
+    VirtualPumpDevice::TimingConfig timing{};
+    timing.retractTickMs = 40U;
+    timing.retractMinMs = 400U;
+    timing.retractMaxMs = 800U;
+    VirtualPumpDevice device(rec, timing);
+
+    // Act
+    device.onRetractRequest();
+    k_msleep(30);
+    device.onStopBolusRequest();
+    k_msleep(40);
+    std::vector<PumpStatus> statuses;
+    {
+        utils::lock_guard lock(rec.mtx);
+        statuses = rec.statuses;
+    }
+
+    // Assert
+    ASSERT_FALSE(statuses.empty());
+    EXPECT_EQ(statuses.back().operationalState, OperationalState::STANDBY);
+    EXPECT_FALSE(statuses.back().retractCompleted.value_or(true));
+}
+
+TEST(VirtualPumpDeviceTest, calibrate_Should_StepSmoothlyAndSupportAbort)
+{
+    // Arrange
+    struct Recorder : public IPumpDeviceCallback
+    {
+        utils::mutex mtx;
+        std::vector<CalibrationProgressUpdate> updates;
+        void pumpStatusUpdate(const PumpStatus &) override {}
+        void bolusProgressUpdate(const BolusProgressUpdate &) override {}
+        void calibrationProgressUpdate(const CalibrationProgressUpdate &u) override
+        {
+            utils::lock_guard lock(mtx);
+            updates.push_back(u);
+        }
+    } rec;
+    VirtualPumpDevice::TimingConfig timing{};
+    timing.calibrateTickMs = 10U;
+    timing.calibrateStepPct = 20U;
+    VirtualPumpDevice device(rec, timing);
+
+    // Act: run full calibration
+    device.onCalibrateRequest();
+    k_msleep(120);
+    std::vector<CalibrationProgressUpdate> updates;
+    {
+        utils::lock_guard lock(rec.mtx);
+        updates = rec.updates;
+    }
+
+    // Assert: 0%, 20%, 40%, 60%, 80%, 100% PASSED
+    ASSERT_GE(updates.size(), 6U);
+    EXPECT_EQ(updates.front().percent, 0U);
+    EXPECT_FALSE(updates.front().completed);
+    EXPECT_EQ(updates[1].percent, 20U);
+    EXPECT_TRUE(updates.back().completed);
+    EXPECT_EQ(updates.back().percent, 100U);
+    EXPECT_EQ(updates.back().outcome, CalibrationOutcome::PASSED);
+
+    // Act: start calibration and abort mid-way
+    {
+        utils::lock_guard lock(rec.mtx);
+        rec.updates.clear();
+    }
+    device.onCalibrateRequest();
+    k_msleep(25);
+    device.onStopBolusRequest();
+    k_msleep(30);
+    {
+        utils::lock_guard lock(rec.mtx);
+        updates = rec.updates;
+    }
+
+    // Assert
+    ASSERT_FALSE(updates.empty());
+    EXPECT_TRUE(updates.back().completed);
+    EXPECT_EQ(updates.back().outcome, CalibrationOutcome::ABORTED);
 }
 
 TEST_F(TherapyRequestTest, bolus_Should_NotStart_When_ItWaitedTooLong)
