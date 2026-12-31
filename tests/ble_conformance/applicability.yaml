@@ -1,0 +1,1108 @@
+# Applicability, ICS/IXIT choices and target matrix for the BLE conformance suite.
+schema: 1
+revisions:
+  IDS: IDS.TS.p1
+  IDP: IDP.TS.p2
+  DIS: DIS.TS.p6
+  CTS: CTS.TS.p4
+  BAS: BAS.TS.p6
+  GATT: GATT.TS.p26
+errata:
+  id: Errata Correction 23224
+  version: v1.0
+  decision: Reviewed. It replaces conformance wording for the adopted specifications only; it changes no pinned procedure
+    or verdict.
+ics_notes:
+- IDS 3/1..3/16 follow the IDS 1.0.1 §3.5.1.3 IDD Features flag order; the local set lacks the IDS ICS document.
+- IDS 8/1..8/26 follow the IDS.TS.p1 Table 4.22 pattern order; pattern 11 and patterns 17-19 are expressed by combined conditions
+  in the TCMT.
+known_gaps:
+- case: IDS/SEN/CCP/BV-02-C
+  expected: FAIL
+  reason: IDS 6/2 Set Flight Mode is mandatory in IDS 1.0.1 §3.7.2.3, but firmware refuses the command.
+- case: CTS/SR/CSP/BV-02-C
+  expected: FAIL
+  reason: Current Time has the Notify property and CCCD but bt_cts.cpp has no notification send path.
+- case: CTS/SR/CSP/BV-03-C
+  expected: FAIL
+  reason: Current Time has the Notify property and CCCD but bt_cts.cpp has no notification send path.
+- case: CTS/SR/CSP/BV-04-C
+  expected: FAIL
+  reason: Current Time has the Notify property and CCCD but bt_cts.cpp has no notification send path.
+- case: IDS/SEN/HDE/BV-02-C
+  pattern: pattern_11_basal_rate_profile_time_block_changed
+  expected: FAIL
+  reason: IDS 3/2 AND IDS 2/7 is true, but firmware has no basal profile time-block-changed event.
+scope:
+  transports:
+  - LE
+  excluded_roles:
+    IDP Collector: Belongs to the phone application; the pump implements the Sensor role only.
+    GATT Client: Only service roles needed by the pump as a GATT server are claimed; phone collector cases are outside this
+      suite.
+  excluded_services:
+  - Bond Management Service (single bonded phone)
+  - Immediate Alert Service
+  standalone: Core qualification, RF and controller tests are outside this suite.
+roles:
+  IDS:
+  - SEN
+  IDP:
+  - SEN
+  DIS:
+  - SR
+  CTS:
+  - SR
+  BAS:
+  - SR
+ics:
+  IDS:
+    IDS 2/1:
+      value: true
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: lib/control/bt_ids/bt_ids.cpp defines the IDS primary service and all nine IDD characteristics.
+    IDS 2/2:
+      value: true
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: lib/control/bt_ids/bt_ids.cpp defines the IDS primary service and all nine IDD characteristics.
+    IDS 2/3:
+      value: true
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: lib/control/bt_ids/bt_ids.cpp defines the IDS primary service and all nine IDD characteristics.
+    IDS 2/4:
+      value: true
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: lib/control/bt_ids/bt_ids.cpp defines the IDS primary service and all nine IDD characteristics.
+    IDS 2/5:
+      value: true
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: lib/control/bt_ids/bt_ids.cpp defines the IDS primary service and all nine IDD characteristics.
+    IDS 2/6:
+      value: true
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: lib/control/bt_ids/bt_ids.cpp defines the IDS primary service and all nine IDD characteristics.
+    IDS 2/7:
+      value: true
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: lib/control/bt_ids/bt_ids.cpp defines the IDS primary service and all nine IDD characteristics.
+    IDS 2/8:
+      value: true
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: lib/control/bt_ids/bt_ids.cpp defines the IDS primary service and all nine IDD characteristics.
+    IDS 2/9:
+      value: true
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: lib/control/bt_ids/bt_ids.cpp defines the IDS primary service and all nine IDD characteristics.
+    IDS 2/10:
+      value: true
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: lib/control/bt_ids/bt_ids.cpp defines the IDS primary service and all nine IDD characteristics.
+    IDS 3/2:
+      value: true
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: Get Active Basal Rate Delivery is handled in lib/control/bt_ids/IdsReadModel.cpp and enabled by the basal-rate
+        feature flag.
+    IDS 3/3:
+      value: true
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: Set TBR is handled in lib/control/bt_ids/IdsCommandHandler.cpp; absolute TBR is a declared IDS feature.
+    IDS 3/6:
+      value: true
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: Bolus commands are implemented in lib/control/bt_ids/IdsCommandHandler.cpp and the fast-bolus flag is set
+        in IdsReadModel::features().
+    IDS 5/1:
+      value: true
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: Reset Status is handled in lib/control/bt_ids/IdsReadModel.cpp.
+    IDS 5/5:
+      value: true
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: Get Total Daily Insulin Status is handled in lib/control/bt_ids/IdsReadModel.cpp.
+    IDS 5/7:
+      value: true
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: Get Delivered Insulin is handled in lib/control/bt_ids/IdsReadModel.cpp.
+    IDS 6/1:
+      value: true
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: Set Therapy Control State Stop/Run is handled in lib/control/bt_ids/IdsCommandHandler.cpp.
+    IDS 6/2:
+      value: true
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: Set Flight Mode is mandatory in IDS 1.0.1 §3.7.2.3; the firmware currently refuses it, so the conformance
+        case is applicable and tracks a known deviation.
+    IDS 6/3:
+      value: true
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: Snooze Annunciation is handled in lib/control/bt_ids/IdsCommandHandler.cpp.
+    IDS 6/4:
+      value: true
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: Confirm Annunciation is handled in lib/control/bt_ids/IdsCommandHandler.cpp.
+    IDS 7/1:
+      value: true
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: Report Number of Stored Records is handled in lib/control/bt_ids/HistoryExport.cpp.
+    IDS 7/3:
+      value: true
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: Report Stored Records is handled in lib/control/bt_ids/HistoryExport.cpp.
+    IDS 7/4:
+      value: true
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: Abort Operation is handled in lib/control/bt_ids/HistoryExport.cpp.
+    IDS 3a/1:
+      value: false
+      sig_reference: IDS 1.0.1 §3 Table 3.1; IDS.TS.p1 §5 TCMT
+      evidence: lib/control/bt_ids/bt_ids.cpp declares IDD Features with the Read property only.
+    IDS 3a/2:
+      value: pending
+      sig_reference: IDS 1.0.1 §3 Table 3.1 note C.3; IDS.TS.p1 §5 TCMT
+      evidence: IdsReadModel::features() returns a constant in the current build, but the device lifetime can include DFU
+        updates. IDS 1.0.1 §3 Table 3.1 note C.3 depends on whether Features can change over the device lifetime; the update
+        policy is not yet established.
+    IDS 3/1:
+      value: false
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: IdsReadModel::features() omits the E2E-Protection flag and no E2E-Counter/CRC fields are encoded.
+    IDS 3/4:
+      value: false
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: Relative TBR is not supported; IdsReadModel::features() sets only the TBR Absolute flag (bit 2).
+    IDS 3/5:
+      value: false
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: TBR templates are listed as unsupported in doc/ble_interface_spec.md §2 and have no command handler.
+    IDS 3/7:
+      value: false
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: Extended bolus is not supported; IdsReadModel::features() sets only the Fast Bolus flag (bit 5).
+    IDS 3/8:
+      value: false
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: Multiwave bolus is not supported; IdsReadModel::features() does not set the Multiwave Bolus flag.
+    IDS 3/10:
+      value: false
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: Bolus templates are listed as unsupported in doc/ble_interface_spec.md §2 and have no command handler.
+    IDS 3/13:
+      value: false
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: ISF profile templates are unsupported; IdsEnums.h has no ISF template command and IdsReadModel::features()
+        omits the flag.
+    IDS 3/14:
+      value: false
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: I:CHO ratio profile templates are unsupported; no command handler or feature flag exists.
+    IDS 3/15:
+      value: false
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: Target glucose range profiles are unsupported; no command handler or feature flag exists.
+    IDS 3/16:
+      value: false
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: Get Insulin On Board is not handled by IdsReadModel::handleStatusReader.
+    IDS 5/6:
+      value: false
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: Get Counter is optional and not handled by IdsReadModel::handleStatusReader.
+    IDS 6/20:
+      value: false
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: Start/Stop Priming command op codes are optional and not handled by IdsCommandHandler.
+    IDS 6/22:
+      value: false
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: Set Initial Reservoir Fill Level is optional and not handled by IdsCommandHandler.
+    IDS 6/23:
+      value: false
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: Reset Reservoir Insulin Operation Time is optional and not handled by IdsCommandHandler.
+    IDS 6/30:
+      value: false
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: Get Max Bolus Amount is optional and not handled by IdsCommandHandler.
+    IDS 6/31:
+      value: false
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: Set Max Bolus Amount is optional and not handled by IdsCommandHandler.
+    IDS 7/2:
+      value: false
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: Delete Stored Records is optional and not handled by HistoryExport.cpp; doc/ble_interface_spec.md §2 says
+        records cannot be deleted.
+    IDS 4/1:
+      value: pending
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: Snooze/Confirm Annunciation are implemented in IdsCommandHandler.cpp, but the local set lacks the IDS ICS
+        feature definitions that map IDS 4/1..4/4 to annunciation categories. Reconcile before completing the inventory.
+    IDS 4/2:
+      value: pending
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: Snooze/Confirm Annunciation are implemented in IdsCommandHandler.cpp, but the local set lacks the IDS ICS
+        feature definitions that map IDS 4/1..4/4 to annunciation categories. Reconcile before completing the inventory.
+    IDS 4/3:
+      value: pending
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: Snooze/Confirm Annunciation are implemented in IdsCommandHandler.cpp, but the local set lacks the IDS ICS
+        feature definitions that map IDS 4/1..4/4 to annunciation categories. Reconcile before completing the inventory.
+    IDS 4/4:
+      value: pending
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: Snooze/Confirm Annunciation are implemented in IdsCommandHandler.cpp, but the local set lacks the IDS ICS
+        feature definitions that map IDS 4/1..4/4 to annunciation categories. Reconcile before completing the inventory.
+    IDS 8/1:
+      value: true
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: lib/control/bt_ids/IdsHistoryCodec.cpp encodes the Table 4.22 pattern reference_time event (IDS 8/x numbering
+        inferred from flag/table order).
+    IDS 8/2:
+      value: false
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: lib/control/bt_ids/IdsEnums.h and IdsHistoryCodec.cpp have no event type for Table 4.22 pattern reference_time_base_offset
+        (IDS 8/x numbering inferred from flag/table order).
+    IDS 8/3:
+      value: false
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: lib/control/bt_ids/IdsEnums.h and IdsHistoryCodec.cpp have no event type for Table 4.22 pattern bolus_calculated
+        (IDS 8/x numbering inferred from flag/table order).
+    IDS 8/4:
+      value: true
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: lib/control/bt_ids/IdsHistoryCodec.cpp encodes the Table 4.22 pattern bolus_programmed event (IDS 8/x numbering
+        inferred from flag/table order).
+    IDS 8/5:
+      value: true
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: lib/control/bt_ids/IdsHistoryCodec.cpp encodes the Table 4.22 pattern bolus_delivered event (IDS 8/x numbering
+        inferred from flag/table order).
+    IDS 8/6:
+      value: true
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: lib/control/bt_ids/IdsHistoryCodec.cpp encodes the Table 4.22 pattern delivered_basal_rate_changed event (IDS
+        8/x numbering inferred from flag/table order).
+    IDS 8/7:
+      value: true
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: lib/control/bt_ids/IdsHistoryCodec.cpp encodes the Table 4.22 pattern tbr_adjustment_started event (IDS 8/x
+        numbering inferred from flag/table order).
+    IDS 8/8:
+      value: true
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: lib/control/bt_ids/IdsHistoryCodec.cpp encodes the Table 4.22 pattern tbr_adjustment_ended event (IDS 8/x
+        numbering inferred from flag/table order).
+    IDS 8/9:
+      value: true
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: lib/control/bt_ids/IdsHistoryCodec.cpp encodes the Table 4.22 pattern tbr_adjustment_changed event (IDS 8/x
+        numbering inferred from flag/table order).
+    IDS 8/10:
+      value: false
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: lib/control/bt_ids/IdsEnums.h and IdsHistoryCodec.cpp have no event type for Table 4.22 pattern profile_template_activated
+        (IDS 8/x numbering inferred from flag/table order).
+    IDS 8/12:
+      value: true
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: lib/control/bt_ids/IdsHistoryCodec.cpp encodes the Table 4.22 pattern total_daily_insulin_delivery event (IDS
+        8/x numbering inferred from flag/table order).
+    IDS 8/13:
+      value: true
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: lib/control/bt_ids/IdsHistoryCodec.cpp encodes the Table 4.22 pattern therapy_control_state_changed event
+        (IDS 8/x numbering inferred from flag/table order).
+    IDS 8/14:
+      value: false
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: lib/control/bt_ids/IdsEnums.h and IdsHistoryCodec.cpp have no event type for Table 4.22 pattern operational_state_changed
+        (IDS 8/x numbering inferred from flag/table order).
+    IDS 8/15:
+      value: false
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: lib/control/bt_ids/IdsEnums.h and IdsHistoryCodec.cpp have no event type for Table 4.22 pattern reservoir_remaining_amount_changed
+        (IDS 8/x numbering inferred from flag/table order).
+    IDS 8/16:
+      value: true
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: lib/control/bt_ids/IdsHistoryCodec.cpp encodes the Table 4.22 pattern annunciation_status_changed event (IDS
+        8/x numbering inferred from flag/table order).
+    IDS 8/20:
+      value: false
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: lib/control/bt_ids/IdsEnums.h and IdsHistoryCodec.cpp have no event type for Table 4.22 pattern priming_started
+        (IDS 8/x numbering inferred from flag/table order).
+    IDS 8/21:
+      value: true
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: lib/control/bt_ids/IdsHistoryCodec.cpp encodes the Table 4.22 pattern priming_done event (IDS 8/x numbering
+        inferred from flag/table order).
+    IDS 8/22:
+      value: false
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: lib/control/bt_ids/IdsEnums.h and IdsHistoryCodec.cpp have no event type for Table 4.22 pattern data_corruption
+        (IDS 8/x numbering inferred from flag/table order).
+    IDS 8/23:
+      value: false
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: lib/control/bt_ids/IdsEnums.h and IdsHistoryCodec.cpp have no event type for Table 4.22 pattern pointer_event
+        (IDS 8/x numbering inferred from flag/table order).
+    IDS 8/24:
+      value: false
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: lib/control/bt_ids/IdsEnums.h and IdsHistoryCodec.cpp have no event type for Table 4.22 pattern bolus_template_changed
+        (IDS 8/x numbering inferred from flag/table order).
+    IDS 8/25:
+      value: false
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: lib/control/bt_ids/IdsEnums.h and IdsHistoryCodec.cpp have no event type for Table 4.22 pattern tbr_template_changed
+        (IDS 8/x numbering inferred from flag/table order).
+    IDS 8/26:
+      value: false
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: lib/control/bt_ids/IdsEnums.h and IdsHistoryCodec.cpp have no event type for Table 4.22 pattern max_bolus_amount_changed
+        (IDS 8/x numbering inferred from flag/table order).
+  IDP:
+    IDP 3/3:
+      value: true
+      sig_reference: IDP.TS.p2 §5 TCMT
+      evidence: lib/ble/BLEComm.cpp PAIRING_ADV_DATA includes the IDS 16-bit UUID, complete local name and insulin-pump appearance
+        while discoverable.
+    IDP 3/4:
+      value: true
+      sig_reference: IDP.TS.p2 §5 TCMT
+      evidence: lib/ble/BLEComm.cpp PAIRING_ADV_DATA includes the IDS 16-bit UUID, complete local name and insulin-pump appearance
+        while discoverable.
+    IDP 3/5:
+      value: true
+      sig_reference: IDP.TS.p2 §5 TCMT
+      evidence: lib/ble/BLEComm.cpp PAIRING_ADV_DATA includes the IDS 16-bit UUID, complete local name and insulin-pump appearance
+        while discoverable.
+  DIS:
+    DIS 2/1:
+      value: true
+      sig_reference: DIS.TS.p6 §5 TCMT
+      evidence: app/prj.conf enables CONFIG_BT_DIS with manufacturer, model, serial, firmware revision and System ID; lib/ble/BLEComm.cpp
+        advertises DIS. Zephyr registers the primary service.
+    DIS 2/2:
+      value: true
+      sig_reference: DIS.TS.p6 §5 TCMT
+      evidence: app/prj.conf enables CONFIG_BT_DIS with manufacturer, model, serial, firmware revision and System ID; lib/ble/BLEComm.cpp
+        advertises DIS. Zephyr registers the primary service.
+    DIS 2/3:
+      value: true
+      sig_reference: DIS.TS.p6 §5 TCMT
+      evidence: app/prj.conf enables CONFIG_BT_DIS with manufacturer, model, serial, firmware revision and System ID; lib/ble/BLEComm.cpp
+        advertises DIS. Zephyr registers the primary service.
+    DIS 2/4:
+      value: true
+      sig_reference: DIS.TS.p6 §5 TCMT
+      evidence: app/prj.conf enables CONFIG_BT_DIS with manufacturer, model, serial, firmware revision and System ID; lib/ble/BLEComm.cpp
+        advertises DIS. Zephyr registers the primary service.
+    DIS 2/6:
+      value: true
+      sig_reference: DIS.TS.p6 §5 TCMT
+      evidence: app/prj.conf enables CONFIG_BT_DIS with manufacturer, model, serial, firmware revision and System ID; lib/ble/BLEComm.cpp
+        advertises DIS. Zephyr registers the primary service.
+    DIS 2/8:
+      value: true
+      sig_reference: DIS.TS.p6 §5 TCMT
+      evidence: app/prj.conf enables CONFIG_BT_DIS with manufacturer, model, serial, firmware revision and System ID; lib/ble/BLEComm.cpp
+        advertises DIS. Zephyr registers the primary service.
+    DIS 5/1:
+      value: true
+      sig_reference: DIS.TS.p6 §5 TCMT
+      evidence: app/prj.conf enables CONFIG_BT_DIS with manufacturer, model, serial, firmware revision and System ID; lib/ble/BLEComm.cpp
+        advertises DIS. Zephyr registers the primary service.
+    DIS 1/1:
+      value: false
+      sig_reference: DIS.TS.p6 §5 TCMT
+      evidence: app/prj.conf disables PNP and does not enable hardware revision, software revision, IEEE RCDL or UDI; the
+        product is LE-only with no BR/EDR SDP and only a primary DIS instance.
+    DIS 2/5:
+      value: false
+      sig_reference: DIS.TS.p6 §5 TCMT
+      evidence: app/prj.conf disables PNP and does not enable hardware revision, software revision, IEEE RCDL or UDI; the
+        product is LE-only with no BR/EDR SDP and only a primary DIS instance.
+    DIS 2/7:
+      value: false
+      sig_reference: DIS.TS.p6 §5 TCMT
+      evidence: app/prj.conf disables PNP and does not enable hardware revision, software revision, IEEE RCDL or UDI; the
+        product is LE-only with no BR/EDR SDP and only a primary DIS instance.
+    DIS 2/9:
+      value: false
+      sig_reference: DIS.TS.p6 §5 TCMT
+      evidence: app/prj.conf disables PNP and does not enable hardware revision, software revision, IEEE RCDL or UDI; the
+        product is LE-only with no BR/EDR SDP and only a primary DIS instance.
+    DIS 2/10:
+      value: false
+      sig_reference: DIS.TS.p6 §5 TCMT
+      evidence: app/prj.conf disables PNP and does not enable hardware revision, software revision, IEEE RCDL or UDI; the
+        product is LE-only with no BR/EDR SDP and only a primary DIS instance.
+    DIS 2/11:
+      value: false
+      sig_reference: DIS.TS.p6 §5 TCMT
+      evidence: app/prj.conf disables PNP and does not enable hardware revision, software revision, IEEE RCDL or UDI; the
+        product is LE-only with no BR/EDR SDP and only a primary DIS instance.
+    DIS 2/12:
+      value: false
+      sig_reference: DIS.TS.p6 §5 TCMT
+      evidence: app/prj.conf disables PNP and does not enable hardware revision, software revision, IEEE RCDL or UDI; the
+        product is LE-only with no BR/EDR SDP and only a primary DIS instance.
+    DIS 5/2:
+      value: false
+      sig_reference: DIS.TS.p6 §5 TCMT
+      evidence: app/prj.conf disables PNP and does not enable hardware revision, software revision, IEEE RCDL or UDI; the
+        product is LE-only with no BR/EDR SDP and only a primary DIS instance.
+  CTS:
+    CTS 1/2:
+      value: true
+      sig_reference: CTS.TS.p4 §5 TCMT
+      evidence: lib/control/bt_cts/bt_cts.cpp registers the CTS primary service with Current Time (Read/Write/Notify + CCCD)
+        and Local Time Information (Read/Write).
+    CTS 3/1:
+      value: true
+      sig_reference: CTS.TS.p4 §5 TCMT
+      evidence: lib/control/bt_cts/bt_cts.cpp registers the CTS primary service with Current Time (Read/Write/Notify + CCCD)
+        and Local Time Information (Read/Write).
+    CTS 3/2:
+      value: true
+      sig_reference: CTS.TS.p4 §5 TCMT
+      evidence: lib/control/bt_cts/bt_cts.cpp registers the CTS primary service with Current Time (Read/Write/Notify + CCCD)
+        and Local Time Information (Read/Write).
+    CTS 3/4:
+      value: true
+      sig_reference: CTS.TS.p4 §5 TCMT
+      evidence: lib/control/bt_cts/bt_cts.cpp registers the CTS primary service with Current Time (Read/Write/Notify + CCCD)
+        and Local Time Information (Read/Write).
+    CTS 3/5:
+      value: true
+      sig_reference: CTS.TS.p4 §5 TCMT
+      evidence: lib/control/bt_cts/bt_cts.cpp registers the CTS primary service with Current Time (Read/Write/Notify + CCCD)
+        and Local Time Information (Read/Write).
+    CTS 3/6:
+      value: true
+      sig_reference: CTS.TS.p4 §5 TCMT
+      evidence: lib/control/bt_cts/bt_cts.cpp registers the CTS primary service with Current Time (Read/Write/Notify + CCCD)
+        and Local Time Information (Read/Write).
+    CTS 3/9:
+      value: true
+      sig_reference: CTS.TS.p4 §5 TCMT
+      evidence: lib/control/bt_cts/bt_cts.cpp registers the CTS primary service with Current Time (Read/Write/Notify + CCCD)
+        and Local Time Information (Read/Write).
+    CTS 3/10:
+      value: true
+      sig_reference: CTS.TS.p4 §5 TCMT
+      evidence: lib/control/bt_cts/bt_cts.cpp registers the CTS primary service with Current Time (Read/Write/Notify + CCCD)
+        and Local Time Information (Read/Write).
+    CTS 3/16:
+      value: true
+      sig_reference: CTS.TS.p4 §5 TCMT
+      evidence: lib/control/bt_cts/bt_cts.cpp registers the CTS primary service with Current Time (Read/Write/Notify + CCCD)
+        and Local Time Information (Read/Write).
+    CTS 3/17:
+      value: true
+      sig_reference: CTS.TS.p4 §5 TCMT
+      evidence: lib/control/bt_cts/bt_cts.cpp registers the CTS primary service with Current Time (Read/Write/Notify + CCCD)
+        and Local Time Information (Read/Write).
+    CTS 3/11:
+      value: true
+      sig_reference: CTS.TS.p4 §5 TCMT
+      evidence: lib/control/bt_cts/bt_cts.cpp declares the Notify property and CCCD but has no notification send path. The
+        notification case stays applicable; CTS/SR/CSP/BV-02-C is expected to fail.
+    CTS 3/12:
+      value: true
+      sig_reference: CTS.TS.p4 §5 TCMT
+      evidence: lib/control/bt_cts/bt_cts.cpp declares the Notify property and CCCD but has no notification send path. The
+        notification case stays applicable; CTS/SR/CSP/BV-03-C is expected to fail.
+    CTS 3/13:
+      value: true
+      sig_reference: CTS.TS.p4 §5 TCMT
+      evidence: lib/control/bt_cts/bt_cts.cpp declares the Notify property and CCCD but has no notification send path. The
+        notification case stays applicable; CTS/SR/CSP/BV-04-C is expected to fail.
+    CTS 1/1:
+      value: false
+      sig_reference: CTS.TS.p4 §5 TCMT
+      evidence: The product is LE-only with no SDP record; Reference Time Information and the Reference Time Update service
+        are not present in bt_cts.cpp.
+    CTS 3/7:
+      value: false
+      sig_reference: CTS.TS.p4 §5 TCMT
+      evidence: The product is LE-only with no SDP record; Reference Time Information and the Reference Time Update service
+        are not present in bt_cts.cpp.
+    CTS 3/8:
+      value: false
+      sig_reference: CTS.TS.p4 §5 TCMT
+      evidence: The product is LE-only with no SDP record; Reference Time Information and the Reference Time Update service
+        are not present in bt_cts.cpp.
+    CTS 3/14:
+      value: false
+      sig_reference: CTS.TS.p4 §5 TCMT
+      evidence: The product is LE-only with no SDP record; Reference Time Information and the Reference Time Update service
+        are not present in bt_cts.cpp.
+    CTS 3/15:
+      value: false
+      sig_reference: CTS.TS.p4 §5 TCMT
+      evidence: The product is LE-only with no SDP record; Reference Time Information and the Reference Time Update service
+        are not present in bt_cts.cpp.
+  BAS:
+    BAS 2/1:
+      value: true
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines the primary Battery Service with the Battery Level characteristic (Read/Notify)
+        and CCCD.
+    BAS 2/3:
+      value: true
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines the primary Battery Service with the Battery Level characteristic (Read/Notify)
+        and CCCD.
+    BAS 2a/1:
+      value: true
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines the primary Battery Service with the Battery Level characteristic (Read/Notify)
+        and CCCD.
+    BAS 2/2:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2/4:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2/6:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2/7:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2/8:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2/9:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2/10:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2/11:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2/12:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2/13:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2/14:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2/15:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2/16:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2/17:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2/18:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2/19:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2/20:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2/21:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2/22:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2/23:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2/24:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2/25:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2/26:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2/27:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2/28:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2/29:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2/30:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2/31:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2/32:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2/33:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2/34:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2/35:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2/36:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2/37:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2/38:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2/39:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2/40:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2/41:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2/43:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2/44:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2/45:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2/46:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2a/2:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2a/3:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2a/4:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2a/5:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2a/6:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2a/7:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2a/8:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2a/9:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2a/10:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2a/11:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2a/12:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2a/13:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2a/14:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2a/15:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2a/16:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2a/17:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2a/18:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 2a/19:
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
+        descriptor, broadcast, indication, or notification field is absent.
+    BAS 4/3:
+      value: pending
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: bt_bas.cpp re-notifies the Battery Level after a bonded reconnect, but the local set lacks the BAS ICS mapping
+        for reconnection conditions 4/3, 4/4 and 2/42. Reconcile before claiming that reconnection cases apply.
+    BAS 4/4:
+      value: pending
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: bt_bas.cpp re-notifies the Battery Level after a bonded reconnect, but the local set lacks the BAS ICS mapping
+        for reconnection conditions 4/3, 4/4 and 2/42. Reconcile before claiming that reconnection cases apply.
+    BAS 2/42:
+      value: pending
+      sig_reference: BAS.TS.p6 §5 TCMT
+      evidence: bt_bas.cpp re-notifies the Battery Level after a bonded reconnect, but the local set lacks the BAS ICS mapping
+        for reconnection conditions 4/3, 4/4 and 2/42. Reconcile before claiming that reconnection cases apply.
+ixit:
+  revisions:
+    IDS:
+      document: IDS_IXIT_p3
+      sheet: IDS
+      note: Selected over the older IDS sheet in IDP_IDS_IXIT_p1.
+    IDP:
+      document: IDP_IDS_IXIT_p1
+      sheet: IDP
+    BAS:
+      document: BAS_IXIT_p0
+      sheet: BAS
+  source: Selected local IXIT sheets provide test parameter values only; they do not supply missing ICS definitions. Pending
+    entries must be reconciled before claiming complete applicability.
+  entries:
+    TSPX_iut_basal_rate_profile_time_block_duration:
+      value: '[1, 1440] @ 1 minutes'
+      status: mapped
+      evidence: IdsCommandCodec.cpp parseProfileRecord accepts 1..1440 minutes; BasalProfileTransfer.cpp requires a 1440-minute
+        day and BasalProfile::MAX_SEGMENTS is 24.
+    TSPX_iut_basal_rate_profile_time_block_rate:
+      value: '[0, 25] @ 0.01 IU/h'
+      status: mapped
+      evidence: SafetyLimits::HARD_MAX_BASAL_RATE_UPH is 25 IU/h; runtime SafetyLimits::maxBasalRateUph may be lower (adult
+        default 5 IU/h).
+    TSPX_iut_isf_profile_time_block_duration:
+      value: null
+      status: not_applicable
+      evidence: ISF profile templates are not supported; IDS 3/13 is false.
+    TSPX_iut_isf_profile_time_block_isf:
+      value: null
+      status: not_applicable
+      evidence: ISF profile templates are not supported; IDS 3/13 is false.
+    TSPX_iut_i2cho_ratio_profile_time_block_duration:
+      value: null
+      status: not_applicable
+      evidence: I:CHO ratio profile templates are not supported; IDS 3/14 is false.
+    TSPX_iut_i2cho_ratio_profile_time_block_i2cho_ratio:
+      value: null
+      status: not_applicable
+      evidence: I:CHO ratio profile templates are not supported; IDS 3/14 is false.
+    TSPX_iut_target_glucose_range_profile_time_block_duration:
+      value: null
+      status: not_applicable
+      evidence: Target glucose range profiles are not supported; IDS 3/15 is false.
+    TSPX_iut_target_glucose_range_profile_time_block_limit_lower:
+      value: null
+      status: not_applicable
+      evidence: Target glucose range profiles are not supported; IDS 3/15 is false.
+    TSPX_iut_target_glucose_range_profile_time_block_limit_upper:
+      value: null
+      status: not_applicable
+      evidence: Target glucose range profiles are not supported; IDS 3/15 is false.
+    TSPX_iut_start_priming_amount_value:
+      value: null
+      status: not_applicable
+      evidence: Start Priming is an optional command that IdsCommandHandler does not implement; IDS 6/20 is false.
+    TSPX_iut_reservoir_insulin_operation_time_remaining_default_value:
+      value: null
+      status: not_applicable
+      evidence: Get Counter and Reset Reservoir Insulin Operation Time are not implemented; IDS 5/6 and IDS 6/23 are false.
+    TSPX_iut_max_bolus_amount_value:
+      value: null
+      status: not_applicable
+      evidence: Get/Set Max Bolus Amount commands are not implemented; IDS 6/30 and IDS 6/31 are false.
+    TSPX_iut_bolus_type_for_the_maximum_number_of_boluses_allowed:
+      value: fast (0x33)
+      status: mapped
+      evidence: IdsCommandCodec::parseBolus accepts only BolusType::FAST; IdsCommandHandler allows one active bolus.
+    TSPX_iut_not_configured_profile_template_numbers:
+      value: null
+      status: pending
+      evidence: The product has one basal profile template (number 1), which has no distinct unconfigured template number
+        after configuration. Resolve with CCPE/BI-08-C and the one-template design.
+    TSPX_iut_supported_dis_characteristics_uuid_list:
+      value: 0x2A23, 0x2A24, 0x2A25, 0x2A26, 0x2A29
+      status: mapped
+      evidence: app/prj.conf enables System ID, Model Number, Serial Number, Firmware Revision and Manufacturer Name in Zephyr
+        DIS.
+    TSPX_iut_supported_battery_service_characteristics_uuid_list:
+      value: '0x2A19'
+      status: mapped
+      evidence: lib/control/bt_bas/bt_bas.cpp defines only the Battery Level characteristic.
+    TSPX_get_counter_counter_type:
+      value: null
+      status: not_applicable
+      evidence: Get Counter is optional and not implemented in IdsReadModel::handleStatusReader.
+    TSPX_get_counter_counter_value_selection:
+      value: null
+      status: not_applicable
+      evidence: Get Counter is optional and not implemented in IdsReadModel::handleStatusReader.
+    TSPX_idd_racp_optional_operator_op_code:
+      value: null
+      status: not_applicable
+      evidence: HistoryExport.cpp supports only mandatory All Records and Greater-or-equal operators; no optional operator
+        is claimed.
+    TSPX_idd_racp_optional_operator_operator:
+      value: null
+      status: not_applicable
+      evidence: HistoryExport.cpp supports only mandatory All Records and Greater-or-equal operators; no optional operator
+        is claimed.
+    TSPX_idd_racp_optional_operator_operand_filter_type:
+      value: null
+      status: not_applicable
+      evidence: HistoryExport.cpp accepts only the Sequence Number filter type (0x0F) for supported operators; no optional
+        filter type is claimed.
+    TSPX_idd_racp_optional_operand_op_code:
+      value: null
+      status: not_applicable
+      evidence: HistoryExport.cpp accepts only the Sequence Number filter type (0x0F) and returns Operand not supported for
+        others.
+    TSPX_idd_racp_optional_operand_operator:
+      value: null
+      status: not_applicable
+      evidence: No optional RACP operand filter is supported.
+    TSPX_idd_racp_optional_operand_operand_filter_type:
+      value: null
+      status: not_applicable
+      evidence: No optional RACP operand filter type is supported.
+    TSPX_bms_optional_op_code:
+      value: null
+      status: not_applicable
+      evidence: Bond Management Service is absent; the product supports one bonded phone.
+    TSPX_bms_optional_op_code_parameter_value:
+      value: null
+      status: not_applicable
+      evidence: Bond Management Service is absent; the product supports one bonded phone.
+    TSPX_iut_Battery_Low_Energy:
+      value: null
+      status: not_applicable
+      evidence: Battery Energy Status is absent from lib/control/bt_bas/bt_bas.cpp; BAS 2/9 is false.
+    TSPX_iut_Battery_Critical_Energy:
+      value: null
+      status: not_applicable
+      evidence: Battery Energy Status is absent from lib/control/bt_bas/bt_bas.cpp; BAS 2/9 is false.
+  parameters:
+    ids_basal_profile_templates: 1
+    ids_bolus_templates: 0
+    ids_tbr_templates: 0
+    ids_isf_templates: 0
+    ids_i2cho_templates: 0
+    ids_target_glucose_templates: 0
+    simultaneous_bolus_count: 1
+    simultaneous_control_point_procedures: 1
+    supported_bolus_types:
+    - fast
+    supported_tbr_types:
+    - absolute
+    supported_bolus_activation_types:
+    - manual
+    - recommended
+    - recommended_changed
+    - commanded
+    supported_history_event_types:
+    - reference_time
+    - bolus_programmed
+    - bolus_delivered
+    - basal_rate_changed
+    - tbr_started
+    - tbr_changed
+    - tbr_ended
+    - total_daily_insulin
+    - therapy_control_state_changed
+    - annunciation_status_changed
+    - priming_done
+    max_history_records: 2304
+    test_controls:
+      pump_shell: ib dispatch commands available in test builds with CONFIG_IB_SHELL=y
+      time_zone: ib dispatch SetTimeZone <IANA-or-minutes>
+      battery: ib dispatch BatteryStatus <percent> <valid>
+      annunciations: ib dispatch PumpAnnunciationStatus <annunciation:u16> <cancel:0|1> (0 raises, 1 cancels)
+      reset: VirtualPump.reboot() or hardware reset
+  pending:
+  - 'IDS 3a/2: IDD Features indication applicability depends on whether Features can change across DFU over the device lifetime.'
+  - IDS 4/1..4/4 annunciation category mapping
+  - BAS 4/3, BAS 4/4 and BAS 2/42 reconnection condition mapping
+  - TSPX_iut_not_configured_profile_template_numbers
+  - Hardware calibration and reservoir controls for bench target procedures
+targets:
+  native_sim:
+    transport: virtual
+    pump: native_sim/native/64 application image
+    phone: Bumble simulated controller on PrivateLink
+    capabilities:
+      shell: true
+      battery_control: true
+      motor_and_reservoir: true
+      time_and_zone: true
+      template_history: true
+    limitations: []
+  hardware:
+    transport: hardware
+    pump: Unspecified bench InsuBox test build
+    phone: Bumble over an HCI UART devkit
+    capabilities:
+      shell: true
+      battery_control: true
+      motor_and_reservoir: false
+      time_and_zone: true
+      template_history: true
+    limitations:
+    - virtual_only cases skip when --pump-port is used
+    - two_phones cases need a second --phone-hci adapter
+    - battery and motor/reservoir state need documented bench procedures
+  hardware_v0_2:
+    transport: hardware
+    pump: InsuBox v0.2 (ESP32-S3) test build
+    phone: Bumble over an HCI UART devkit
+    capabilities:
+      shell: true
+      battery_control: true
+      motor_and_reservoir: false
+      time_and_zone: true
+      template_history: true
+    limitations:
+    - virtual_only cases skip when --pump-port is used
+    - battery and motor/reservoir state need documented bench procedures
+  hardware_v0_3:
+    transport: hardware
+    pump: InsuBox v0.3 (nRF54LM20A) test build
+    phone: Bumble over an HCI UART devkit
+    capabilities:
+      shell: true
+      battery_control: true
+      motor_and_reservoir: false
+      time_and_zone: true
+      template_history: true
+    limitations:
+    - virtual_only cases skip when --pump-port is used
+    - battery and motor/reservoir state need documented bench procedures

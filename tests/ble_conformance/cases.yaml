@@ -1,0 +1,4028 @@
+# BLE conformance inventory. Generated from the pinned TS TCMT lists; see README.md for fields.
+# Do not paste SIG PDF text or tables here. Keep only IDs, references and original notes.
+schema: 1
+revisions:
+  IDS: IDS.TS.p1
+  IDP: IDP.TS.p2
+  DIS: DIS.TS.p6
+  CTS: CTS.TS.p4
+  BAS: BAS.TS.p6
+  GATT: GATT.TS.p26
+expected_counts:
+  total: 414
+  suites:
+    BAS: 138
+    CTS: 21
+    DIS: 13
+    IDP: 141
+    IDS: 101
+  groups:
+    BAS/SR/BR: 2
+    BAS/SR/CBR: 1
+    BAS/SR/CIN: 11
+    BAS/SR/CN: 30
+    BAS/SR/CON: 6
+    BAS/SR/CR: 11
+    BAS/SR/DES: 1
+    BAS/SR/IND: 54
+    BAS/SR/SGGIT: 22
+    CTS/SR/CCC: 1
+    CTS/SR/CCR: 3
+    CTS/SR/CCW: 4
+    CTS/SR/CSP: 6
+    CTS/SR/SGGIT: 7
+    DIS/SR/SGGIT: 13
+    IDP/COL/BAS: 2
+    IDP/COL/BMS: 7
+    IDP/COL/CCP: 32
+    IDP/COL/CCPE: 4
+    IDP/COL/CGGIT: 22
+    IDP/COL/CTS: 3
+    IDP/COL/DIS: 1
+    IDP/COL/FEA: 3
+    IDP/COL/IAS: 1
+    IDP/COL/IDE: 4
+    IDP/COL/RAA: 1
+    IDP/COL/RAD: 2
+    IDP/COL/RAE: 7
+    IDP/COL/RAN: 2
+    IDP/COL/RAR: 9
+    IDP/COL/RCP: 10
+    IDP/COL/RCPE: 3
+    IDP/COL/SCD: 1
+    IDP/COL/STAT: 24
+    IDP/SEN/IDSA: 3
+    IDS/SEN/CBE: 6
+    IDS/SEN/CCP: 33
+    IDS/SEN/CCPE: 8
+    IDS/SEN/CON: 8
+    IDS/SEN/CR: 6
+    IDS/SEN/HDE: 2
+    IDS/SEN/RAA: 1
+    IDS/SEN/RAD: 1
+    IDS/SEN/RAE: 6
+    IDS/SEN/RAN: 2
+    IDS/SEN/RAR: 1
+    IDS/SEN/RCP: 10
+    IDS/SEN/RCPE: 5
+    IDS/SEN/SGGIT: 12
+expected_dispositions:
+  NOT_APPLICABLE: 312
+  PENDING: 102
+exclusions:
+  idp_collector_role: The pump is the IDS Sensor. The Collector role belongs to the phone application.
+  ids_no_e2e_protection: The IDS implementation does not claim E2E-Protection; E2E fields are excluded by IDS 1.0.1 §3.1.1.
+  ids_get_counter_not_supported: Get Counter is optional in IDS 1.0.1 §3.6.2.6 and the product does not implement it.
+  ids_iob_not_supported: Get Insulin On Board is conditional in IDS 1.0.1 §3.6.2.8 and no insulin-on-board feature flag is
+    declared.
+  ids_supported_command_exists: At least one optional IDD Command Control Point op code is declared, so the no-supported-command
+    precondition of this negative case is false.
+  ids_tbr_template_not_supported: TBR templates are optional and not supported by the product.
+  ids_bolus_template_not_supported: Bolus templates are optional and not supported by the product.
+  ids_isf_template_not_supported: ISF profile templates are optional and not supported by the product.
+  ids_i2cho_template_not_supported: I:CHO ratio profile templates are optional and not supported by the product.
+  ids_target_glucose_not_supported: Target glucose range profiles are optional and not supported by the product.
+  ids_priming_command_not_supported: The optional Start/Stop Priming command is not implemented.
+  ids_reservoir_fill_command_not_supported: The optional Set Initial Reservoir Fill Level command is not implemented.
+  ids_reservoir_time_command_not_supported: The optional Reset Reservoir Insulin Operation Time command is not implemented.
+  ids_max_bolus_command_not_supported: The optional Get/Set Max Bolus Amount commands are not implemented.
+  ids_delete_not_supported: Delete Stored Records is optional and the product refuses deletion; doc/ble_interface_spec.md
+    §2 states records cannot be deleted.
+  dis_secondary_not_supported: Only a primary Device Information Service is instantiated.
+  dis_sdp_not_supported: The product is LE-only and has no BR/EDR SDP record.
+  dis_optional_characteristic_absent: The optional DIS characteristic is not enabled in app/prj.conf.
+  cts_sdp_not_supported: The product is LE-only and has no BR/EDR SDP record.
+  cts_writable_variant: The characteristic is writable, so the read-only GGIT input row does not apply; the with-write GGIT
+    case covers it.
+  cts_reference_time_not_supported: Reference Time Information is optional and absent from lib/control/bt_cts/bt_cts.cpp.
+  cts_reference_update_not_supported: The Reference Time Update service and its Get Reference Update command are absent.
+  bas_sdp_not_supported: The product is LE-only and has no BR/EDR SDP record.
+  bas_notify_variant: Battery Level supports Notify, so the read-only GGIT input row does not apply; BAS/SR/SGGIT/CHA/BV-13-C
+    covers this characteristic.
+  bas_presentation_format_absent: The Battery Level characteristic has no Characteristic Presentation Format descriptor in
+    lib/control/bt_bas/bt_bas.cpp.
+  bas_optional_characteristic_or_field_absent: The optional Battery Service characteristic, indicator, broadcast mode or field
+    is absent from lib/control/bt_bas/bt_bas.cpp.
+cases:
+- id: IDS/SEN/SGGIT/SER/BV-01-C
+  revision: IDS.TS.p1
+  reference: §4.3
+  applicability: IDS 2/1
+  disposition: PENDING
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.1
+  - GATT/SR/GAD/BV-01-C
+  - GATT/SR/GAD/BV-02-C
+- id: IDS/SEN/SGGIT/CHA/BV-02-C
+  revision: IDS.TS.p1
+  reference: §4.3
+  applicability: IDS 2/2
+  disposition: PENDING
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.2
+  - GATT/SR/GAD/BV-05-C
+  - GATT/SR/GAD/BV-06-C
+  - GATT/SR/GAR/BV-01-C
+  - GATT/SR/GAR/BV-03-C
+  - GATT/SR/GAR/BV-04-C
+  - GATT/SR/GAR/BV-06-C
+  - GATT/SR/GAW/BV-01-C
+  - GATT/SR/GAW/BV-03-C
+  - GATT/SR/GAW/BV-05-C
+- id: IDS/SEN/CON/BV-01-C
+  revision: IDS.TS.p1
+  reference: §4.4
+  applicability: IDS 2/2
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/CR/BV-01-C
+  revision: IDS.TS.p1
+  reference: §4.5.1
+  applicability: IDS 2/2
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/SGGIT/CHA/BV-03-C
+  revision: IDS.TS.p1
+  reference: §4.3
+  applicability: IDS 2/3
+  disposition: PENDING
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.2
+  - GATT/SR/GAD/BV-05-C
+  - GATT/SR/GAD/BV-06-C
+  - GATT/SR/GAR/BV-01-C
+  - GATT/SR/GAR/BV-03-C
+  - GATT/SR/GAR/BV-04-C
+  - GATT/SR/GAR/BV-06-C
+  - GATT/SR/GAW/BV-01-C
+  - GATT/SR/GAW/BV-03-C
+  - GATT/SR/GAW/BV-05-C
+- id: IDS/SEN/CON/BV-02-C
+  revision: IDS.TS.p1
+  reference: §4.4
+  applicability: IDS 2/3
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/CR/BV-02-C
+  revision: IDS.TS.p1
+  reference: §4.5.1
+  applicability: IDS 2/3
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/SGGIT/CHA/BV-04-C
+  revision: IDS.TS.p1
+  reference: §4.3
+  applicability: IDS 2/4
+  disposition: PENDING
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.2
+  - GATT/SR/GAD/BV-05-C
+  - GATT/SR/GAD/BV-06-C
+  - GATT/SR/GAR/BV-01-C
+  - GATT/SR/GAR/BV-03-C
+  - GATT/SR/GAR/BV-04-C
+  - GATT/SR/GAR/BV-06-C
+  - GATT/SR/GAW/BV-01-C
+  - GATT/SR/GAW/BV-03-C
+  - GATT/SR/GAW/BV-05-C
+- id: IDS/SEN/CON/BV-03-C
+  revision: IDS.TS.p1
+  reference: §4.4
+  applicability: IDS 2/4
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/CR/BV-03-C
+  revision: IDS.TS.p1
+  reference: §4.5.1
+  applicability: IDS 2/4
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/SGGIT/CHA/BV-05-C
+  revision: IDS.TS.p1
+  reference: §4.3
+  applicability: IDS 2/5 AND NOT IDS 3a/1
+  disposition: PENDING
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.2
+  - GATT/SR/GAD/BV-05-C
+  - GATT/SR/GAD/BV-06-C
+  - GATT/SR/GAR/BV-01-C
+  - GATT/SR/GAR/BV-03-C
+  - GATT/SR/GAR/BV-04-C
+  - GATT/SR/GAR/BV-06-C
+  - GATT/SR/GAW/BV-01-C
+  - GATT/SR/GAW/BV-03-C
+  - GATT/SR/GAW/BV-05-C
+- id: IDS/SEN/CR/BV-04-C
+  revision: IDS.TS.p1
+  reference: §4.5.1
+  applicability: IDS 2/5 AND NOT IDS 3a/1
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/SGGIT/CHA/BV-11-C
+  revision: IDS.TS.p1
+  reference: §4.3
+  applicability: IDS 2/5 AND IDS 3a/2
+  disposition: PENDING
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.2
+  - GATT/SR/GAD/BV-05-C
+  - GATT/SR/GAD/BV-06-C
+  - GATT/SR/GAR/BV-01-C
+  - GATT/SR/GAR/BV-03-C
+  - GATT/SR/GAR/BV-04-C
+  - GATT/SR/GAR/BV-06-C
+  - GATT/SR/GAW/BV-01-C
+  - GATT/SR/GAW/BV-03-C
+  - GATT/SR/GAW/BV-05-C
+- id: IDS/SEN/SGGIT/ISFC/BV-12-C
+  revision: IDS.TS.p1
+  reference: §4.3.1
+  applicability: IDS 2/5 AND IDS 3a/2
+  disposition: PENDING
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.9
+  - GATT/SR/GAD/BV-05-C
+  - GATT/SR/GAD/BV-06-C
+- id: IDS/SEN/CR/BV-05-C
+  revision: IDS.TS.p1
+  reference: §4.5.1
+  applicability: IDS 2/6 AND IDS 3/1
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: ids_no_e2e_protection
+- id: IDS/SEN/CR/BV-06-C
+  revision: IDS.TS.p1
+  reference: §4.5.1
+  applicability: (IDS 2/6 AND (IDS 2/7 OR IDS 2/9)) AND IDS 3/1
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: ids_no_e2e_protection
+- id: IDS/SEN/SGGIT/CHA/BV-06-C
+  revision: IDS.TS.p1
+  reference: §4.3
+  applicability: IDS 2/6
+  disposition: PENDING
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.2
+  - GATT/SR/GAD/BV-05-C
+  - GATT/SR/GAD/BV-06-C
+  - GATT/SR/GAR/BV-01-C
+  - GATT/SR/GAR/BV-03-C
+  - GATT/SR/GAR/BV-04-C
+  - GATT/SR/GAR/BV-06-C
+  - GATT/SR/GAW/BV-01-C
+  - GATT/SR/GAW/BV-03-C
+  - GATT/SR/GAW/BV-05-C
+- id: IDS/SEN/CON/BV-04-C
+  revision: IDS.TS.p1
+  reference: §4.4
+  applicability: IDS 2/6
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/RCPE/BI-05-C
+  revision: IDS.TS.p1
+  reference: §4.6.4
+  applicability: IDS 2/6
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/RCP/BV-01-C
+  revision: IDS.TS.p1
+  reference: §4.6
+  applicability: IDS 2/2 AND IDS 5/1
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/RCP/BV-02-C
+  revision: IDS.TS.p1
+  reference: §4.6.1
+  applicability: IDS 3/6 OR IDS 3/7 OR IDS 3/8
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/RCP/BV-03-C
+  revision: IDS.TS.p1
+  reference: §4.6.1
+  applicability: IDS 3/6 OR IDS 3/7 OR IDS 3/8
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/RCP/BV-04-C
+  revision: IDS.TS.p1
+  reference: §4.6.2
+  applicability: IDS 3/6 OR IDS 3/7 OR IDS 3/8
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/RCP/BV-05-C
+  revision: IDS.TS.p1
+  reference: §4.6.2
+  applicability: IDS 3/6 OR IDS 3/7 OR IDS 3/8
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/RCPE/BI-01-C
+  revision: IDS.TS.p1
+  reference: §4.6.4
+  applicability: IDS 3/6 OR IDS 3/7 OR IDS 3/8
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/RCPE/BI-02-C
+  revision: IDS.TS.p1
+  reference: §4.6.4
+  applicability: IDS 3/6 OR IDS 3/7 OR IDS 3/8
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/RCP/BV-06-C
+  revision: IDS.TS.p1
+  reference: §4.6.2
+  applicability: IDS 3/2
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/RCPE/BI-03-C
+  revision: IDS.TS.p1
+  reference: §4.6.4
+  applicability: IDS 3/2
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/RCP/BV-07-C
+  revision: IDS.TS.p1
+  reference: §4.6.2
+  applicability: IDS 5/5 AND (IDS 3/2 OR IDS 3/6 OR IDS 3/7 OR IDS 3/8)
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/RCP/BV-08-C
+  revision: IDS.TS.p1
+  reference: §4.6.2
+  applicability: IDS 5/6
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: ids_get_counter_not_supported
+- id: IDS/SEN/RCPE/BI-04-C
+  revision: IDS.TS.p1
+  reference: §4.6.4
+  applicability: IDS 5/6
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: ids_get_counter_not_supported
+- id: IDS/SEN/RCP/BV-09-C
+  revision: IDS.TS.p1
+  reference: §4.6.3
+  applicability: IDS 5/7 AND (IDS 3/2 OR IDS 3/6 OR IDS 3/7 OR IDS 3/8)
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/RCP/BV-10-C
+  revision: IDS.TS.p1
+  reference: §4.6.3
+  applicability: IDS 3/16
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: ids_iob_not_supported
+- id: IDS/SEN/SGGIT/CHA/BV-07-C
+  revision: IDS.TS.p1
+  reference: §4.3
+  applicability: IDS 2/7
+  disposition: PENDING
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.2
+  - GATT/SR/GAD/BV-05-C
+  - GATT/SR/GAD/BV-06-C
+  - GATT/SR/GAR/BV-01-C
+  - GATT/SR/GAR/BV-03-C
+  - GATT/SR/GAR/BV-04-C
+  - GATT/SR/GAR/BV-06-C
+  - GATT/SR/GAW/BV-01-C
+  - GATT/SR/GAW/BV-03-C
+  - GATT/SR/GAW/BV-05-C
+- id: IDS/SEN/CON/BV-05-C
+  revision: IDS.TS.p1
+  reference: §4.4
+  applicability: IDS 2/7
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/CCPE/BI-01-C
+  revision: IDS.TS.p1
+  reference: §4.7.4
+  applicability: IDS 2/7 AND NOT (IDS 3/2 OR IDS 3/3 OR IDS 3/4 OR IDS 3/5 OR IDS 3/6 OR IDS 3/7 OR IDS 3/8 OR IDS 3/10 OR
+    IDS 3/13 OR IDS 3/14 OR IDS 3/15)
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: ids_supported_command_exists
+- id: IDS/SEN/CCP/BV-01-C
+  revision: IDS.TS.p1
+  reference: §4.7
+  applicability: IDS 2/3 AND IDS 2/7 AND IDS 6/1
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/CCPE/BI-02-C
+  revision: IDS.TS.p1
+  reference: §4.7.4
+  applicability: IDS 2/3 AND IDS 2/7 AND IDS 6/1
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/CCP/BV-02-C
+  revision: IDS.TS.p1
+  reference: §4.7
+  applicability: IDS 2/7 AND IDS 6/2
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/CCP/BV-03-C
+  revision: IDS.TS.p1
+  reference: §4.7
+  applicability: IDS 2/7 AND IDS 6/3 AND (IDS 4/1 AND (IDS 4/2 OR IDS 4/3 OR IDS 4/4))
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/CCP/BV-04-C
+  revision: IDS.TS.p1
+  reference: §4.7.1
+  applicability: IDS 2/7 AND IDS 6/4 AND (IDS 4/1 AND (IDS 4/2 OR IDS 4/3 OR IDS 4/4))
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/CCP/BV-05-C
+  revision: IDS.TS.p1
+  reference: §4.7.1
+  applicability: IDS 2/7 AND IDS 6/4 AND (IDS 4/1 AND (IDS 4/2 OR IDS 4/3 OR IDS 4/4))
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/CCP/BV-06-C
+  revision: IDS.TS.p1
+  reference: §4.7.2
+  applicability: IDS 2/7 AND IDS 3/2
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/CCP/BV-10-C
+  revision: IDS.TS.p1
+  reference: §4.7.3
+  applicability: IDS 2/7 AND IDS 3/2
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/CCPE/BI-03-C
+  revision: IDS.TS.p1
+  reference: §4.7.4
+  applicability: IDS 2/7 AND IDS 3/2
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/CCPE/BI-05-C
+  revision: IDS.TS.p1
+  reference: §4.7.4
+  applicability: IDS 2/7 AND IDS 3/2
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/CCPE/BI-06-C
+  revision: IDS.TS.p1
+  reference: §4.7.4
+  applicability: IDS 2/7 AND IDS 3/2
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/CBE/BI-01-C
+  revision: IDS.TS.p1
+  reference: §4.10
+  applicability: IDS 2/7 AND IDS 3/2
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/CBE/BI-04-C
+  revision: IDS.TS.p1
+  reference: §4.10
+  applicability: IDS 2/7 AND IDS 3/2
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/CCP/BV-14-C
+  revision: IDS.TS.p1
+  reference: §4.7.3
+  applicability: IDS 2/7 AND (IDS 3/3 OR IDS 3/4)
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/CCP/BV-16-C
+  revision: IDS.TS.p1
+  reference: §4.7.3
+  applicability: IDS 2/7 AND (IDS 3/3 OR IDS 3/4)
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/CCP/BV-15-C
+  revision: IDS.TS.p1
+  reference: §4.7.3
+  applicability: IDS 2/7 AND ((IDS 3/3 OR IDS 3/4) AND IDS 3/5)
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: ids_tbr_template_not_supported
+- id: IDS/SEN/CCP/BV-17-C
+  revision: IDS.TS.p1
+  reference: §4.7.3
+  applicability: IDS 2/7 AND ((IDS 3/3 OR IDS 3/4) AND IDS 3/5)
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: ids_tbr_template_not_supported
+- id: IDS/SEN/CCP/BV-18-C
+  revision: IDS.TS.p1
+  reference: §4.7.3
+  applicability: IDS 2/7 AND ((IDS 3/3 OR IDS 3/4) AND IDS 3/5)
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: ids_tbr_template_not_supported
+- id: IDS/SEN/CCP/BV-19-C
+  revision: IDS.TS.p1
+  reference: §4.7.3
+  applicability: IDS 2/7 AND (IDS 3/6 OR IDS 3/7 OR IDS 3/8)
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/CCPE/BI-07-C
+  revision: IDS.TS.p1
+  reference: §4.7.4
+  applicability: IDS 2/7 AND (IDS 3/6 OR IDS 3/7 OR IDS 3/8)
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/CCP/BV-21-C
+  revision: IDS.TS.p1
+  reference: §4.7.3
+  applicability: IDS 2/7 AND (IDS 3/6 OR IDS 3/7 OR IDS 3/8)
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/CCP/BV-22-C
+  revision: IDS.TS.p1
+  reference: §4.7.3
+  applicability: IDS 2/7 AND (IDS 3/6 OR IDS 3/7 OR IDS 3/8)
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/CCP/BV-20-C
+  revision: IDS.TS.p1
+  reference: §4.7.3
+  applicability: IDS 2/7 AND (IDS 3/6 OR IDS 3/7 OR IDS 3/8) AND IDS 3/10
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: ids_bolus_template_not_supported
+- id: IDS/SEN/CCP/BV-23-C
+  revision: IDS.TS.p1
+  reference: §4.7.3
+  applicability: IDS 2/7 AND (IDS 3/6 OR IDS 3/7 OR IDS 3/8) AND IDS 3/10
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: ids_bolus_template_not_supported
+- id: IDS/SEN/CCP/BV-24-C
+  revision: IDS.TS.p1
+  reference: §4.7.3
+  applicability: IDS 2/7 AND (IDS 3/6 OR IDS 3/7 OR IDS 3/8) AND IDS 3/10
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: ids_bolus_template_not_supported
+- id: IDS/SEN/CCP/BV-25-C
+  revision: IDS.TS.p1
+  reference: §4.7.3
+  applicability: IDS 2/7 AND (IDS 3/2 OR IDS 3/5 OR IDS 3/10 OR IDS 3/13 OR IDS 3/14 OR IDS 3/15)
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/CCP/BV-26-C
+  revision: IDS.TS.p1
+  reference: §4.7.3
+  applicability: IDS 2/7 AND (IDS 3/2 OR IDS 3/5 OR IDS 3/10 OR IDS 3/13 OR IDS 3/14 OR IDS 3/15)
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/CCP/BV-27-C
+  revision: IDS.TS.p1
+  reference: §4.7.3
+  applicability: IDS 2/7 AND (IDS 3/2 OR IDS 3/13 OR IDS 3/14 OR IDS 3/15)
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/CCP/BV-28-C
+  revision: IDS.TS.p1
+  reference: §4.7.3
+  applicability: IDS 2/7 AND (IDS 3/2 OR IDS 3/13 OR IDS 3/14 OR IDS 3/15)
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/CCPE/BI-08-C
+  revision: IDS.TS.p1
+  reference: §4.7.4
+  applicability: IDS 2/7 AND (IDS 3/2 OR IDS 3/13 OR IDS 3/14 OR IDS 3/15)
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/CCP/BV-29-C
+  revision: IDS.TS.p1
+  reference: §4.7.3
+  applicability: IDS 2/7 AND IDS 6/20
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: ids_priming_command_not_supported
+- id: IDS/SEN/CCPE/BI-04-C
+  revision: IDS.TS.p1
+  reference: §4.7.4
+  applicability: IDS 2/7 AND IDS 6/20
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: ids_priming_command_not_supported
+- id: IDS/SEN/CCP/BV-30-C
+  revision: IDS.TS.p1
+  reference: §4.7.3
+  applicability: IDS 2/7 AND IDS 6/22
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: ids_reservoir_fill_command_not_supported
+- id: IDS/SEN/CCP/BV-31-C
+  revision: IDS.TS.p1
+  reference: §4.7.3
+  applicability: IDS 2/7 AND IDS 6/23
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: ids_reservoir_time_command_not_supported
+- id: IDS/SEN/CCP/BV-07-C
+  revision: IDS.TS.p1
+  reference: §4.7.2
+  applicability: IDS 2/7 AND IDS 3/13
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: ids_isf_template_not_supported
+- id: IDS/SEN/CCP/BV-11-C
+  revision: IDS.TS.p1
+  reference: §4.7.3
+  applicability: IDS 2/7 AND IDS 3/13
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: ids_isf_template_not_supported
+- id: IDS/SEN/CCP/BV-08-C
+  revision: IDS.TS.p1
+  reference: §4.7.2
+  applicability: IDS 2/7 AND IDS 3/14
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: ids_i2cho_template_not_supported
+- id: IDS/SEN/CCP/BV-12-C
+  revision: IDS.TS.p1
+  reference: §4.7.3
+  applicability: IDS 2/7 AND IDS 3/14
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: ids_i2cho_template_not_supported
+- id: IDS/SEN/CCP/BV-09-C
+  revision: IDS.TS.p1
+  reference: §4.7.2
+  applicability: IDS 2/7 AND IDS 3/15
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: ids_target_glucose_not_supported
+- id: IDS/SEN/CCP/BV-13-C
+  revision: IDS.TS.p1
+  reference: §4.7.3
+  applicability: IDS 2/7 AND IDS 3/15
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: ids_target_glucose_not_supported
+- id: IDS/SEN/CCP/BV-32-C
+  revision: IDS.TS.p1
+  reference: §4.7.3
+  applicability: IDS 2/7 AND IDS 6/30
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: ids_max_bolus_command_not_supported
+- id: IDS/SEN/CCP/BV-33-C
+  revision: IDS.TS.p1
+  reference: §4.7.3
+  applicability: IDS 2/7 AND IDS 6/31
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: ids_max_bolus_command_not_supported
+- id: IDS/SEN/SGGIT/CHA/BV-08-C
+  revision: IDS.TS.p1
+  reference: §4.3
+  applicability: IDS 2/8
+  disposition: PENDING
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.2
+  - GATT/SR/GAD/BV-05-C
+  - GATT/SR/GAD/BV-06-C
+  - GATT/SR/GAR/BV-01-C
+  - GATT/SR/GAR/BV-03-C
+  - GATT/SR/GAR/BV-04-C
+  - GATT/SR/GAR/BV-06-C
+  - GATT/SR/GAW/BV-01-C
+  - GATT/SR/GAW/BV-03-C
+  - GATT/SR/GAW/BV-05-C
+- id: IDS/SEN/CON/BV-06-C
+  revision: IDS.TS.p1
+  reference: §4.4
+  applicability: IDS 2/8
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/SGGIT/CHA/BV-09-C
+  revision: IDS.TS.p1
+  reference: §4.3
+  applicability: IDS 2/9
+  disposition: PENDING
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.2
+  - GATT/SR/GAD/BV-05-C
+  - GATT/SR/GAD/BV-06-C
+  - GATT/SR/GAR/BV-01-C
+  - GATT/SR/GAR/BV-03-C
+  - GATT/SR/GAR/BV-04-C
+  - GATT/SR/GAR/BV-06-C
+  - GATT/SR/GAW/BV-01-C
+  - GATT/SR/GAW/BV-03-C
+  - GATT/SR/GAW/BV-05-C
+- id: IDS/SEN/CON/BV-07-C
+  revision: IDS.TS.p1
+  reference: §4.4
+  applicability: IDS 2/9
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/RAE/BI-02-C
+  revision: IDS.TS.p1
+  reference: §4.8.1
+  applicability: IDS 2/9
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/RAR/BV-01-C
+  revision: IDS.TS.p1
+  reference: §4.8
+  applicability: IDS 2/9 AND IDS 7/3
+  disposition: PENDING
+  variants:
+  - id: all_records__sequence
+    support: supported
+  - id: all_records__reference_time
+    support: not_supported
+  - id: all_records__non_reference_time
+    support: not_supported
+  - id: less_or_equal__sequence
+    support: not_supported
+  - id: less_or_equal__reference_time
+    support: not_supported
+  - id: less_or_equal__non_reference_time
+    support: not_supported
+  - id: greater_or_equal__sequence
+    support: supported
+  - id: greater_or_equal__reference_time
+    support: not_supported
+  - id: greater_or_equal__non_reference_time
+    support: not_supported
+  - id: within_range__sequence
+    support: not_supported
+  - id: within_range__reference_time
+    support: not_supported
+  - id: within_range__non_reference_time
+    support: not_supported
+  - id: first_record__sequence
+    support: not_supported
+  - id: first_record__reference_time
+    support: not_supported
+  - id: first_record__non_reference_time
+    support: not_supported
+  - id: last_record__sequence
+    support: not_supported
+  - id: last_record__reference_time
+    support: not_supported
+  - id: last_record__non_reference_time
+    support: not_supported
+  support_source: lib/control/bt_ids/HistoryExport.cpp (parseFilter/start); IDS.TS.p1 §4.8 Table 4.21
+  support_note: Unsupported operator/filter combinations still run and must return the prescribed error response; support
+    values record current firmware behavior, not applicability.
+- id: IDS/SEN/RAE/BI-01-C
+  revision: IDS.TS.p1
+  reference: §4.8.1
+  applicability: IDS 2/9 AND IDS 7/3
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/RAE/BI-03-C
+  revision: IDS.TS.p1
+  reference: §4.8.1
+  applicability: IDS 2/9 AND IDS 7/3
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/RAE/BI-04-C
+  revision: IDS.TS.p1
+  reference: §4.8.1
+  applicability: IDS 2/9 AND IDS 7/3
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/RAE/BI-05-C
+  revision: IDS.TS.p1
+  reference: §4.8.1
+  applicability: IDS 2/9 AND IDS 7/3
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/RAE/BI-06-C
+  revision: IDS.TS.p1
+  reference: §4.8.1
+  applicability: IDS 2/9 AND IDS 7/3
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/CBE/BI-02-C
+  revision: IDS.TS.p1
+  reference: §4.10
+  applicability: IDS 2/9 AND IDS 7/3
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/HDE/BV-01-C
+  revision: IDS.TS.p1
+  reference: §4.9
+  applicability: IDS 2/9 AND IDS 7/3
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/CBE/BI-03-C
+  revision: IDS.TS.p1
+  reference: §4.10
+  applicability: (IDS 2/9 AND IDS 7/3) AND IDS 2/7
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/RAD/BV-01-C
+  revision: IDS.TS.p1
+  reference: §4.8
+  applicability: IDS 2/9 AND IDS 7/2
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: ids_delete_not_supported
+- id: IDS/SEN/RAN/BV-01-C
+  revision: IDS.TS.p1
+  reference: §4.8
+  applicability: IDS 2/9 AND IDS 7/1
+  disposition: PENDING
+  variants:
+  - id: all_records__sequence
+    support: supported
+  - id: all_records__reference_time
+    support: not_supported
+  - id: all_records__non_reference_time
+    support: not_supported
+  - id: less_or_equal__sequence
+    support: not_supported
+  - id: less_or_equal__reference_time
+    support: not_supported
+  - id: less_or_equal__non_reference_time
+    support: not_supported
+  - id: greater_or_equal__sequence
+    support: supported
+  - id: greater_or_equal__reference_time
+    support: not_supported
+  - id: greater_or_equal__non_reference_time
+    support: not_supported
+  - id: within_range__sequence
+    support: not_supported
+  - id: within_range__reference_time
+    support: not_supported
+  - id: within_range__non_reference_time
+    support: not_supported
+  - id: first_record__sequence
+    support: not_supported
+  - id: first_record__reference_time
+    support: not_supported
+  - id: first_record__non_reference_time
+    support: not_supported
+  - id: last_record__sequence
+    support: not_supported
+  - id: last_record__reference_time
+    support: not_supported
+  - id: last_record__non_reference_time
+    support: not_supported
+  support_source: lib/control/bt_ids/HistoryExport.cpp (parseFilter/start); IDS.TS.p1 §4.8 Table 4.21
+  support_note: Unsupported operator/filter combinations still run and must return the prescribed error response; support
+    values record current firmware behavior, not applicability.
+- id: IDS/SEN/RAN/BV-02-C
+  revision: IDS.TS.p1
+  reference: §4.8
+  applicability: IDS 2/9 AND IDS 7/1
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/RAA/BV-01-C
+  revision: IDS.TS.p1
+  reference: §4.8
+  applicability: IDS 2/9 AND IDS 7/4
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/SGGIT/CHA/BV-10-C
+  revision: IDS.TS.p1
+  reference: §4.3
+  applicability: IDS 2/10
+  disposition: PENDING
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.2
+  - GATT/SR/GAD/BV-05-C
+  - GATT/SR/GAD/BV-06-C
+  - GATT/SR/GAR/BV-01-C
+  - GATT/SR/GAR/BV-03-C
+  - GATT/SR/GAR/BV-04-C
+  - GATT/SR/GAR/BV-06-C
+  - GATT/SR/GAW/BV-01-C
+  - GATT/SR/GAW/BV-03-C
+  - GATT/SR/GAW/BV-05-C
+- id: IDS/SEN/CON/BV-08-C
+  revision: IDS.TS.p1
+  reference: §4.4
+  applicability: IDS 2/10
+  disposition: PENDING
+  variants:
+  - default
+- id: IDS/SEN/HDE/BV-02-C
+  revision: IDS.TS.p1
+  reference: §4.9
+  applicability: IDS 2/9 AND ((IDS 8/1 AND NOT IDS 8/2) OR (IDS 8/2 AND NOT IDS 8/1) OR IDS 8/3 OR IDS 8/4 OR IDS 8/5 OR IDS
+    8/6 OR IDS 8/7 OR IDS 8/8 OR IDS 8/9 OR IDS 8/10 OR (IDS 3/2 AND IDS 2/7) OR IDS 8/12 OR IDS 8/13 OR IDS 8/14 OR IDS 8/15
+    OR IDS 8/16 OR (IDS 3/13 AND IDS 2/7) OR (IDS 3/14 AND IDS 2/7) OR (IDS 3/15 AND IDS 2/7) OR IDS 8/20 OR IDS 8/21 OR IDS
+    8/22 OR IDS 8/23 OR IDS 8/24 OR IDS 8/25 OR IDS 8/26)
+  disposition: PENDING
+  variants:
+  - default
+  ordered:
+  - id: pattern_01_reference_time
+    support: supported
+  - id: pattern_02_reference_time_base_offset
+    support: not_supported
+  - id: pattern_03_bolus_calculated
+    support: not_supported
+  - id: pattern_04_bolus_programmed
+    support: supported
+  - id: pattern_05_bolus_delivered
+    support: supported
+  - id: pattern_06_delivered_basal_rate_changed
+    support: supported
+  - id: pattern_07_tbr_adjustment_started
+    support: supported
+  - id: pattern_08_tbr_adjustment_ended
+    support: supported
+  - id: pattern_09_tbr_adjustment_changed
+    support: supported
+  - id: pattern_10_profile_template_activated
+    support: not_supported
+  - id: pattern_11_basal_rate_profile_time_block_changed
+    support: not_supported
+    required: true
+    note: IDS 3/2 AND IDS 2/7 condition is true, but firmware has no basal profile time-block-changed event. Likely deviation
+      to confirm in PR 9.
+  - id: pattern_12_total_daily_insulin_delivery
+    support: supported
+  - id: pattern_13_therapy_control_state_changed
+    support: supported
+  - id: pattern_14_operational_state_changed
+    support: not_supported
+  - id: pattern_15_reservoir_remaining_amount_changed
+    support: not_supported
+  - id: pattern_16_annunciation_status_changed
+    support: supported
+  - id: pattern_17_isf_profile_template_time_block_changed
+    support: not_supported
+  - id: pattern_18_i2cho_profile_template_time_block_changed
+    support: not_supported
+  - id: pattern_19_target_glucose_range_profile_time_block_changed
+    support: not_supported
+  - id: pattern_20_priming_started
+    support: not_supported
+  - id: pattern_21_priming_done
+    support: supported
+  - id: pattern_22_data_corruption
+    support: not_supported
+  - id: pattern_23_pointer_event
+    support: not_supported
+  - id: pattern_24_bolus_template_changed
+    support: not_supported
+  - id: pattern_25_tbr_template_changed
+    support: not_supported
+  - id: pattern_26_max_bolus_amount_changed
+    support: not_supported
+  support_source: lib/control/bt_ids/IdsHistoryCodec.cpp and IdsEnums.h; doc/ble_interface_spec.md §2; IDS.TS.p1 §4.9 Table
+    4.22
+  support_note: Pattern support records current firmware event export. IDS 8/x event-type choices are mapped in applicability.yaml;
+    unsupported patterns are documented but not required by the procedure.
+- id: IDS/SEN/CBE/BI-05-C
+  revision: IDS.TS.p1
+  reference: §4.10
+  applicability: IDS 5/5 AND IDS 3/1
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: ids_no_e2e_protection
+- id: IDS/SEN/CBE/BI-06-C
+  revision: IDS.TS.p1
+  reference: §4.10
+  applicability: IDS 5/5 AND IDS 3/1
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: ids_no_e2e_protection
+- id: IDP/SEN/IDSA/BV-01-C
+  revision: IDP.TS.p2
+  reference: §4.3
+  applicability: IDP 3/3
+  disposition: PENDING
+  variants:
+  - default
+- id: IDP/SEN/IDSA/BV-02-C
+  revision: IDP.TS.p2
+  reference: §4.3
+  applicability: IDP 3/4
+  disposition: PENDING
+  variants:
+  - default
+- id: IDP/SEN/IDSA/BV-03-C
+  revision: IDP.TS.p2
+  reference: §4.3
+  applicability: IDP 3/5
+  disposition: PENDING
+  variants:
+  - default
+- id: IDP/COL/CGGIT/SER/BV-01-C
+  revision: IDP.TS.p2
+  reference: §4.4
+  applicability: IDP 9/1
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.4
+  exclusion: idp_collector_role
+- id: IDP/COL/CGGIT/SER/BV-02-C
+  revision: IDP.TS.p2
+  reference: §4.4
+  applicability: IDP 8/2 AND IDP 9/2
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.4
+  exclusion: idp_collector_role
+- id: IDP/COL/SCD/BV-26-C
+  revision: IDP.TS.p2
+  reference: §4.4.2
+  applicability: IDP 8/2 AND IDP 9/2
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CGGIT/SER/BV-03-C
+  revision: IDP.TS.p2
+  reference: §4.4
+  applicability: IDP 8/3 AND IDP 9/3
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.4
+  exclusion: idp_collector_role
+- id: IDP/COL/CGGIT/CHA/BV-13-C
+  revision: IDP.TS.p2
+  reference: §4.4
+  applicability: IDP 8/3 AND IDP 9/3
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.4
+  exclusion: idp_collector_role
+- id: IDP/COL/CGGIT/SER/BV-04-C
+  revision: IDP.TS.p2
+  reference: §4.4
+  applicability: IDP 8/4 AND IDP 9/4
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.4
+  exclusion: idp_collector_role
+- id: IDP/COL/CGGIT/CHA/BV-10-C
+  revision: IDP.TS.p2
+  reference: §4.4
+  applicability: IDP 8/4 AND IDP 9/4
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.4
+  exclusion: idp_collector_role
+- id: IDP/COL/CGGIT/SER/BV-05-C
+  revision: IDP.TS.p2
+  reference: §4.4
+  applicability: IDP 8/5 AND IDP 9/5
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.4
+  exclusion: idp_collector_role
+- id: IDP/COL/CGGIT/CHA/BV-14-C
+  revision: IDP.TS.p2
+  reference: §4.4
+  applicability: IDP 8/5 AND IDP 9/5
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.4
+  exclusion: idp_collector_role
+- id: IDP/COL/CGGIT/SER/BV-06-C
+  revision: IDP.TS.p2
+  reference: §4.4
+  applicability: IDP 8/6
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.4
+  exclusion: idp_collector_role
+- id: IDP/COL/CGGIT/CHA/BV-11-C
+  revision: IDP.TS.p2
+  reference: §4.4
+  applicability: IDP 8/6
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.4
+  exclusion: idp_collector_role
+- id: IDP/COL/CGGIT/CHA/BV-12-C
+  revision: IDP.TS.p2
+  reference: §4.4
+  applicability: IDP 8/6
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.4
+  exclusion: idp_collector_role
+- id: IDP/COL/CGGIT/ISFC/BV-16-C
+  revision: IDP.TS.p2
+  reference: §4.4.1
+  applicability: IDP 10a/3
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.4
+  exclusion: idp_collector_role
+- id: IDP/COL/BMS/BV-04-C
+  revision: IDP.TS.p2
+  reference: §4.16.1
+  applicability: IDP 10a/4
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/BMS/BV-05-C
+  revision: IDP.TS.p2
+  reference: §4.16.2
+  applicability: IDP 10a/3 OR IDP 10a/4
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CGGIT/CHA/BV-01-C
+  revision: IDP.TS.p2
+  reference: §4.4
+  applicability: IDP 10/1
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.4
+  exclusion: idp_collector_role
+- id: IDP/COL/STAT/BV-01-C
+  revision: IDP.TS.p2
+  reference: §4.7.1
+  applicability: IDP 10/1
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/STAT/BV-11-C
+  revision: IDP.TS.p2
+  reference: §4.7.2
+  applicability: IDP 10/1
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/STAT/BV-12-C
+  revision: IDP.TS.p2
+  reference: §4.7.2
+  applicability: IDP 10/1
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/STAT/BV-13-C
+  revision: IDP.TS.p2
+  reference: §4.7.2
+  applicability: IDP 10/1
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/STAT/BV-22-C
+  revision: IDP.TS.p2
+  reference: §4.7.4
+  applicability: IDP 10/1
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CGGIT/CHA/BV-02-C
+  revision: IDP.TS.p2
+  reference: §4.4
+  applicability: IDP 10/2
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.4
+  exclusion: idp_collector_role
+- id: IDP/COL/STAT/BV-02-C
+  revision: IDP.TS.p2
+  reference: §4.7.1
+  applicability: IDP 10/2
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/STAT/BV-14-C
+  revision: IDP.TS.p2
+  reference: §4.7.3
+  applicability: IDP 10/2
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/STAT/BV-15-C
+  revision: IDP.TS.p2
+  reference: §4.7.3
+  applicability: IDP 10/2
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/STAT/BV-16-C
+  revision: IDP.TS.p2
+  reference: §4.7.3
+  applicability: IDP 10/2
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/STAT/BV-23-C
+  revision: IDP.TS.p2
+  reference: §4.7.4
+  applicability: IDP 10/2
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/IDE/BI-01-C
+  revision: IDP.TS.p2
+  reference: §4.11
+  applicability: IDP 10/2
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CGGIT/CHA/BV-03-C
+  revision: IDP.TS.p2
+  reference: §4.4
+  applicability: IDP 10/3
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.4
+  exclusion: idp_collector_role
+- id: IDP/COL/STAT/BV-03-C
+  revision: IDP.TS.p2
+  reference: §4.7.1
+  applicability: IDP 10/3
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/STAT/BV-17-C
+  revision: IDP.TS.p2
+  reference: §4.7.4
+  applicability: IDP 10/3
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/STAT/BV-18-C
+  revision: IDP.TS.p2
+  reference: §4.7.4
+  applicability: IDP 10/3
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/STAT/BV-19-C
+  revision: IDP.TS.p2
+  reference: §4.7.4
+  applicability: IDP 10/3
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/STAT/BV-20-C
+  revision: IDP.TS.p2
+  reference: §4.7.4
+  applicability: IDP 10/3
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/STAT/BV-21-C
+  revision: IDP.TS.p2
+  reference: §4.7.4
+  applicability: IDP 10/3
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/STAT/BV-24-C
+  revision: IDP.TS.p2
+  reference: §4.7.4
+  applicability: IDP 10/3
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CGGIT/CHA/BV-04-C
+  revision: IDP.TS.p2
+  reference: §4.4
+  applicability: IDP 10/4 AND IDP 10/12
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.4
+  exclusion: idp_collector_role
+- id: IDP/COL/FEA/BV-01-C
+  revision: IDP.TS.p2
+  reference: §4.6
+  applicability: IDP 10/4 AND IDP 10/12
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CGGIT/ISFC/BV-15-C
+  revision: IDP.TS.p2
+  reference: §4.4.1
+  applicability: IDP 10a/1
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.4
+  exclusion: idp_collector_role
+- id: IDP/COL/FEA/BV-02-C
+  revision: IDP.TS.p2
+  reference: §4.16.1
+  applicability: IDP 10a/2
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/FEA/BV-03-C
+  revision: IDP.TS.p2
+  reference: §4.16.2
+  applicability: IDP 10a/1 OR IDP 10a/2
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CGGIT/CHA/BV-05-C
+  revision: IDP.TS.p2
+  reference: §4.4
+  applicability: IDP 10/5
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.4
+  exclusion: idp_collector_role
+- id: IDP/COL/STAT/BV-04-C
+  revision: IDP.TS.p2
+  reference: §4.7.1
+  applicability: IDP 10/5
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CGGIT/CHA/BV-06-C
+  revision: IDP.TS.p2
+  reference: §4.4
+  applicability: IDP 10/6
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.4
+  exclusion: idp_collector_role
+- id: IDP/COL/STAT/BV-05-C
+  revision: IDP.TS.p2
+  reference: §4.7.1
+  applicability: IDP 10/6
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CGGIT/CHA/BV-07-C
+  revision: IDP.TS.p2
+  reference: §4.4
+  applicability: IDP 10/7
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.4
+  exclusion: idp_collector_role
+- id: IDP/COL/STAT/BV-07-C
+  revision: IDP.TS.p2
+  reference: §4.7.1
+  applicability: IDP 10/7
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CGGIT/CHA/BV-08-C
+  revision: IDP.TS.p2
+  reference: §4.4
+  applicability: IDP 10/8
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.4
+  exclusion: idp_collector_role
+- id: IDP/COL/STAT/BV-06-C
+  revision: IDP.TS.p2
+  reference: §4.7.1
+  applicability: IDP 10/8
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/RAE/BI-03-C
+  revision: IDP.TS.p2
+  reference: §4.10.4
+  applicability: IDP 10/8
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/RAE/BI-06-C
+  revision: IDP.TS.p2
+  reference: §4.10.4
+  applicability: IDP 10/8
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CGGIT/CHA/BV-09-C
+  revision: IDP.TS.p2
+  reference: §4.4
+  applicability: IDP 10/9
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.4
+  exclusion: idp_collector_role
+- id: IDP/COL/STAT/BV-08-C
+  revision: IDP.TS.p2
+  reference: §4.7.1
+  applicability: IDP 10/9
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/DIS/BV-01-C
+  revision: IDP.TS.p2
+  reference: §4.5
+  applicability: IDP 17/1
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/STAT/BV-09-C
+  revision: IDP.TS.p2
+  reference: §4.7.1
+  applicability: IDP 10/28 AND IDP 11/1
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/STAT/BV-10-C
+  revision: IDP.TS.p2
+  reference: §4.7.1
+  applicability: IDP 10/28 AND (IDP 10/6 OR IDP 10/8) AND IDP 11/1
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/RCP/BV-01-C
+  revision: IDP.TS.p2
+  reference: §4.8
+  applicability: IDP 11/1
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/RCP/BV-02-C
+  revision: IDP.TS.p2
+  reference: §4.8.1
+  applicability: IDP 10/17 OR IDP 10/18 OR IDP 10/19
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/RCP/BV-03-C
+  revision: IDP.TS.p2
+  reference: §4.8.1
+  applicability: IDP 10/17 OR IDP 10/18 OR IDP 10/19
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/RCP/BV-04-C
+  revision: IDP.TS.p2
+  reference: §4.8.1
+  applicability: IDP 10/17 OR IDP 10/18 OR IDP 10/19
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/IDE/BI-02-C
+  revision: IDP.TS.p2
+  reference: §4.11
+  applicability: IDP 10/17 OR IDP 10/18 OR IDP 10/19
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/RCP/BV-07-C
+  revision: IDP.TS.p2
+  reference: §4.8.1
+  applicability: IDP 10/13
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/RCP/BV-05-C
+  revision: IDP.TS.p2
+  reference: §4.8.1
+  applicability: IDP 11/5
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/RCPE/BI-02-C
+  revision: IDP.TS.p2
+  reference: §4.8.3
+  applicability: IDP 11/5
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/RCP/BV-08-C
+  revision: IDP.TS.p2
+  reference: §4.8.2
+  applicability: IDP 11/6
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/RCP/BV-09-C
+  revision: IDP.TS.p2
+  reference: §4.8.2
+  applicability: IDP 11/6
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/RCPE/BI-01-C
+  revision: IDP.TS.p2
+  reference: §4.8.3
+  applicability: IDP 11/6
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/RCP/BV-10-C
+  revision: IDP.TS.p2
+  reference: §4.8.2
+  applicability: IDP 11/7
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/RCP/BV-06-C
+  revision: IDP.TS.p2
+  reference: §4.8.1
+  applicability: IDP 10/27
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/RCPE/BI-03-C
+  revision: IDP.TS.p2
+  reference: §4.8.3
+  applicability: IDP 10/5 AND (IDP 11/6 OR IDP 11/7)
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CCP/BV-01-C
+  revision: IDP.TS.p2
+  reference: §4.9.1
+  applicability: IDP 10/6 AND IDP 12/1
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CCPE/BI-01-C
+  revision: IDP.TS.p2
+  reference: §4.9.5
+  applicability: IDP 10/6 AND IDP 12/1
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CCP/BV-02-C
+  revision: IDP.TS.p2
+  reference: §4.9.1
+  applicability: IDP 10/6 AND IDP 12/2
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CCP/BV-08-C
+  revision: IDP.TS.p2
+  reference: §4.9.2
+  applicability: IDP 10/6 AND IDP 12/3
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CCP/BV-09-C
+  revision: IDP.TS.p2
+  reference: §4.9.2
+  applicability: IDP 10/6 AND IDP 12/4
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CCP/BV-19-C
+  revision: IDP.TS.p2
+  reference: §4.9.3
+  applicability: IDP 10/6 AND IDP 10/13
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CCP/BV-23-C
+  revision: IDP.TS.p2
+  reference: §4.9.4
+  applicability: IDP 10/6 AND IDP 10/13
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CCPE/BI-02-C
+  revision: IDP.TS.p2
+  reference: §4.9.5
+  applicability: IDP 10/6 AND IDP 10/13
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CCPE/BI-04-C
+  revision: IDP.TS.p2
+  reference: §4.9.5
+  applicability: IDP 10/6 AND IDP 10/13
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CCP/BV-20-C
+  revision: IDP.TS.p2
+  reference: §4.9.3
+  applicability: IDP 10/6 AND IDP 10/24
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CCP/BV-24-C
+  revision: IDP.TS.p2
+  reference: §4.9.4
+  applicability: IDP 10/6 AND IDP 10/24
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CCP/BV-21-C
+  revision: IDP.TS.p2
+  reference: §4.9.3
+  applicability: IDP 10/6 AND IDP 10/25
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CCP/BV-25-C
+  revision: IDP.TS.p2
+  reference: §4.9.4
+  applicability: IDP 10/6 AND IDP 10/25
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CCP/BV-22-C
+  revision: IDP.TS.p2
+  reference: §4.9.3
+  applicability: IDP 10/6 AND IDP 10/26
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CCP/BV-26-C
+  revision: IDP.TS.p2
+  reference: §4.9.4
+  applicability: IDP 10/6 AND IDP 10/26
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CCP/BV-03-C
+  revision: IDP.TS.p2
+  reference: §4.9.1
+  applicability: IDP 10/6 AND (IDP 10/14 OR IDP 10/15)
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CCP/BV-27-C
+  revision: IDP.TS.p2
+  reference: §4.9.4
+  applicability: IDP 10/6 AND (IDP 10/14 OR IDP 10/15)
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CCP/BV-10-C
+  revision: IDP.TS.p2
+  reference: §4.9.2
+  applicability: IDP 10/6 AND IDP 10/16 AND (IDP 10/14 OR IDP 10/15)
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CCP/BV-11-C
+  revision: IDP.TS.p2
+  reference: §4.9.2
+  applicability: IDP 10/6 AND IDP 10/16 AND (IDP 10/14 OR IDP 10/15)
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CCP/BV-13-C
+  revision: IDP.TS.p2
+  reference: §4.9.2
+  applicability: IDP 10/6 AND (IDP 10/17 OR IDP 10/18 OR IDP 10/19)
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CCP/BV-14-C
+  revision: IDP.TS.p2
+  reference: §4.9.2
+  applicability: IDP 10/6 AND (IDP 10/17 OR IDP 10/18 OR IDP 10/19)
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CCP/BV-28-C
+  revision: IDP.TS.p2
+  reference: §4.9.4
+  applicability: IDP 10/6 AND (IDP 10/17 OR IDP 10/18 OR IDP 10/19)
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CCP/BV-12-C
+  revision: IDP.TS.p2
+  reference: §4.9.2
+  applicability: IDP 10/6 AND (IDP 10/17 OR IDP 10/18 OR IDP 10/19) AND IDP 10/21
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CCP/BV-15-C
+  revision: IDP.TS.p2
+  reference: §4.9.2
+  applicability: IDP 10/6 AND (IDP 10/17 OR IDP 10/18 OR IDP 10/19) AND IDP 10/21
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CCP/BV-29-C
+  revision: IDP.TS.p2
+  reference: §4.9.4
+  applicability: IDP 10/6 AND (IDP 10/17 OR IDP 10/18 OR IDP 10/19) AND IDP 10/21
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CCP/BV-16-C
+  revision: IDP.TS.p2
+  reference: §4.9.2
+  applicability: IDP 10/6 AND (IDP 10/13 OR IDP 10/16 OR IDP 10/21 OR IDP 10/24 OR IDP 10/25 OR IDP 10/26)
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CCP/BV-30-C
+  revision: IDP.TS.p2
+  reference: §4.9.4
+  applicability: IDP 10/6 AND (IDP 10/13 OR IDP 10/16 OR IDP 10/21 OR IDP 10/24 OR IDP 10/25 OR IDP 10/26)
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CCP/BV-17-C
+  revision: IDP.TS.p2
+  reference: §4.9.2
+  applicability: IDP 10/6 AND (IDP 10/13 OR IDP 10/24 OR IDP 10/25 OR IDP 10/26)
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CCP/BV-31-C
+  revision: IDP.TS.p2
+  reference: §4.9.4
+  applicability: IDP 10/6 AND (IDP 10/13 OR IDP 10/24 OR IDP 10/25 OR IDP 10/26)
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CCP/BV-04-C
+  revision: IDP.TS.p2
+  reference: §4.9.1
+  applicability: IDP 10/6 AND IDP 12/20
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CCP/BV-32-C
+  revision: IDP.TS.p2
+  reference: §4.9.4
+  applicability: IDP 10/6 AND IDP 12/20
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CCPE/BI-03-C
+  revision: IDP.TS.p2
+  reference: §4.9.5
+  applicability: IDP 10/6 AND IDP 12/20
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CCP/BV-05-C
+  revision: IDP.TS.p2
+  reference: §4.9.1
+  applicability: IDP 10/6 AND IDP 12/22
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CCP/BV-06-C
+  revision: IDP.TS.p2
+  reference: §4.9.1
+  applicability: IDP 10/6 AND IDP 12/23
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CCP/BV-18-C
+  revision: IDP.TS.p2
+  reference: §4.9.2
+  applicability: IDP 10/6 AND IDP 12/30
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CCP/BV-07-C
+  revision: IDP.TS.p2
+  reference: §4.9.1
+  applicability: IDP 10/6 AND IDP 12/31
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/RAR/BV-01-C
+  revision: IDP.TS.p2
+  reference: §4.10.1
+  applicability: IDP 13/3 AND IDP 16/1
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/RAR/BV-08-C
+  revision: IDP.TS.p2
+  reference: §4.10.1
+  applicability: IDP 13/3 AND IDP 16/1
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/RAR/BV-09-C
+  revision: IDP.TS.p2
+  reference: §4.10.1
+  applicability: IDP 13/3 AND IDP 16/1
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/RAE/BI-01-C
+  revision: IDP.TS.p2
+  reference: §4.10.4
+  applicability: IDP 13/3 AND IDP 16/1
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/RAE/BI-02-C
+  revision: IDP.TS.p2
+  reference: §4.10.4
+  applicability: IDP 13/3 AND IDP 16/1
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/RAE/BI-05-C
+  revision: IDP.TS.p2
+  reference: §4.10.4
+  applicability: IDP 13/3 AND IDP 16/1
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/RAE/BI-07-C
+  revision: IDP.TS.p2
+  reference: §4.10.4
+  applicability: IDP 13/3 AND IDP 16/1
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/RAR/BV-02-C
+  revision: IDP.TS.p2
+  reference: §4.10.1
+  applicability: IDP 13/3 AND IDP 16/13
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/RAR/BV-03-C
+  revision: IDP.TS.p2
+  reference: §4.10.1
+  applicability: IDP 13/3 AND IDP 16/16
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/RAR/BV-04-C
+  revision: IDP.TS.p2
+  reference: §4.10.1
+  applicability: IDP 13/3 AND IDP 16/4
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/RAR/BV-06-C
+  revision: IDP.TS.p2
+  reference: §4.10.1
+  applicability: IDP 13/3 AND IDP 16/5
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/RAR/BV-07-C
+  revision: IDP.TS.p2
+  reference: §4.10.1
+  applicability: IDP 13/3 AND IDP 16/6
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/RAR/BV-05-C
+  revision: IDP.TS.p2
+  reference: §4.10.1
+  applicability: IDP 13/3 AND IDP 16/10
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/RAD/BV-01-C
+  revision: IDP.TS.p2
+  reference: §4.10.2
+  applicability: IDP 13/2 AND (IDP 15/1 OR IDP 15/2 OR IDP 15/3)
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/RAD/BV-02-C
+  revision: IDP.TS.p2
+  reference: §4.10.2
+  applicability: IDP 13/2 AND (IDP 15/7 OR IDP 15/8 OR IDP 15/9)
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/RAN/BV-01-C
+  revision: IDP.TS.p2
+  reference: §4.10.3
+  applicability: IDP 13/1 AND IDP 14/1
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/RAN/BV-02-C
+  revision: IDP.TS.p2
+  reference: §4.10.3
+  applicability: IDP 13/1 AND IDP 14/4
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/RAA/BV-01-C
+  revision: IDP.TS.p2
+  reference: §4.10.3
+  applicability: IDP 13/4
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/RAE/BI-04-C
+  revision: IDP.TS.p2
+  reference: §4.10.4
+  applicability: IDP 13/4
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/IDE/BI-03-C
+  revision: IDP.TS.p2
+  reference: §4.11
+  applicability: IDP 10/28 AND IDP 11/5
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/IDE/BI-04-C
+  revision: IDP.TS.p2
+  reference: §4.11
+  applicability: IDP 10/28 AND IDP 11/5
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CTS/BV-01-C
+  revision: IDP.TS.p2
+  reference: §4.12
+  applicability: IDP 18/2
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CTS/BV-02-C
+  revision: IDP.TS.p2
+  reference: §4.12
+  applicability: IDP 18/2
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/CTS/BV-03-C
+  revision: IDP.TS.p2
+  reference: §4.12
+  applicability: IDP 18/2 AND (IDP 13/3 AND IDP 16/16)
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/BAS/BV-01-C
+  revision: IDP.TS.p2
+  reference: §4.13
+  applicability: IDP 19/2
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/BAS/BV-02-C
+  revision: IDP.TS.p2
+  reference: §4.13
+  applicability: IDP 19/1
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/IAS/BV-01-C
+  revision: IDP.TS.p2
+  reference: §4.14
+  applicability: IDP 20/1
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/BMS/BV-02-C
+  revision: IDP.TS.p2
+  reference: §4.15
+  applicability: IDP 10/23 AND IDP 8/6 AND (IDP 21/4 OR IDP 21/5 OR IDP 21/6)
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/BMS/BI-01-C
+  revision: IDP.TS.p2
+  reference: §4.15
+  applicability: IDP 10/23 AND IDP 8/6 AND (IDP 21/4 OR IDP 21/5 OR IDP 21/6)
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/BMS/BI-02-C
+  revision: IDP.TS.p2
+  reference: §4.15
+  applicability: IDP 10/23 AND IDP 8/6 AND (IDP 21/4 OR IDP 21/5 OR IDP 21/6)
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/BMS/BI-03-C
+  revision: IDP.TS.p2
+  reference: §4.15
+  applicability: IDP 10/23 AND IDP 8/6 AND (IDP 21/4 OR IDP 21/5 OR IDP 21/6)
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: IDP/COL/BMS/BV-03-C
+  revision: IDP.TS.p2
+  reference: §4.15
+  applicability: IDP 10/23 AND IDP 8/6 AND (IDP 21/4 OR IDP 21/5 OR IDP 21/6)
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: idp_collector_role
+- id: DIS/SR/SGGIT/SER/BV-01-C
+  revision: DIS.TS.p6
+  reference: §4.3
+  applicability: DIS 2/1 AND DIS 5/1
+  disposition: PENDING
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.1
+  - GATT/SR/GAD/BV-01-C
+  - GATT/SR/GAD/BV-02-C
+- id: DIS/SR/SGGIT/SER/BV-02-C
+  revision: DIS.TS.p6
+  reference: §4.3
+  applicability: DIS 2/1 AND DIS 5/2
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.1
+  - GATT/SR/GAD/BV-01-C
+  - GATT/SR/GAD/BV-02-C
+  exclusion: dis_secondary_not_supported
+- id: DIS/SR/SGGIT/SDP/BV-01-C
+  revision: DIS.TS.p6
+  reference: §4.3
+  applicability: DIS 1/1 AND DIS 2/10
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.7
+  - GATT/SR/GAD/BV-08-C
+  exclusion: dis_sdp_not_supported
+- id: DIS/SR/SGGIT/CHA/BV-01-C
+  revision: DIS.TS.p6
+  reference: §4.3
+  applicability: DIS 2/2
+  disposition: PENDING
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.2
+  - GATT/SR/GAD/BV-05-C
+  - GATT/SR/GAD/BV-06-C
+  - GATT/SR/GAR/BV-01-C
+  - GATT/SR/GAR/BV-03-C
+  - GATT/SR/GAR/BV-04-C
+  - GATT/SR/GAR/BV-06-C
+  - GATT/SR/GAW/BV-01-C
+  - GATT/SR/GAW/BV-03-C
+  - GATT/SR/GAW/BV-05-C
+- id: DIS/SR/SGGIT/CHA/BV-02-C
+  revision: DIS.TS.p6
+  reference: §4.3
+  applicability: DIS 2/3
+  disposition: PENDING
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.2
+  - GATT/SR/GAD/BV-05-C
+  - GATT/SR/GAD/BV-06-C
+  - GATT/SR/GAR/BV-01-C
+  - GATT/SR/GAR/BV-03-C
+  - GATT/SR/GAR/BV-04-C
+  - GATT/SR/GAR/BV-06-C
+  - GATT/SR/GAW/BV-01-C
+  - GATT/SR/GAW/BV-03-C
+  - GATT/SR/GAW/BV-05-C
+- id: DIS/SR/SGGIT/CHA/BV-03-C
+  revision: DIS.TS.p6
+  reference: §4.3
+  applicability: DIS 2/4
+  disposition: PENDING
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.2
+  - GATT/SR/GAD/BV-05-C
+  - GATT/SR/GAD/BV-06-C
+  - GATT/SR/GAR/BV-01-C
+  - GATT/SR/GAR/BV-03-C
+  - GATT/SR/GAR/BV-04-C
+  - GATT/SR/GAR/BV-06-C
+  - GATT/SR/GAW/BV-01-C
+  - GATT/SR/GAW/BV-03-C
+  - GATT/SR/GAW/BV-05-C
+- id: DIS/SR/SGGIT/CHA/BV-04-C
+  revision: DIS.TS.p6
+  reference: §4.3
+  applicability: DIS 2/5
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.2
+  - GATT/SR/GAD/BV-05-C
+  - GATT/SR/GAD/BV-06-C
+  - GATT/SR/GAR/BV-01-C
+  - GATT/SR/GAR/BV-03-C
+  - GATT/SR/GAR/BV-04-C
+  - GATT/SR/GAR/BV-06-C
+  - GATT/SR/GAW/BV-01-C
+  - GATT/SR/GAW/BV-03-C
+  - GATT/SR/GAW/BV-05-C
+  exclusion: dis_optional_characteristic_absent
+- id: DIS/SR/SGGIT/CHA/BV-05-C
+  revision: DIS.TS.p6
+  reference: §4.3
+  applicability: DIS 2/6
+  disposition: PENDING
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.2
+  - GATT/SR/GAD/BV-05-C
+  - GATT/SR/GAD/BV-06-C
+  - GATT/SR/GAR/BV-01-C
+  - GATT/SR/GAR/BV-03-C
+  - GATT/SR/GAR/BV-04-C
+  - GATT/SR/GAR/BV-06-C
+  - GATT/SR/GAW/BV-01-C
+  - GATT/SR/GAW/BV-03-C
+  - GATT/SR/GAW/BV-05-C
+- id: DIS/SR/SGGIT/CHA/BV-06-C
+  revision: DIS.TS.p6
+  reference: §4.3
+  applicability: DIS 2/7
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.2
+  - GATT/SR/GAD/BV-05-C
+  - GATT/SR/GAD/BV-06-C
+  - GATT/SR/GAR/BV-01-C
+  - GATT/SR/GAR/BV-03-C
+  - GATT/SR/GAR/BV-04-C
+  - GATT/SR/GAR/BV-06-C
+  - GATT/SR/GAW/BV-01-C
+  - GATT/SR/GAW/BV-03-C
+  - GATT/SR/GAW/BV-05-C
+  exclusion: dis_optional_characteristic_absent
+- id: DIS/SR/SGGIT/CHA/BV-07-C
+  revision: DIS.TS.p6
+  reference: §4.3
+  applicability: DIS 2/8
+  disposition: PENDING
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.2
+  - GATT/SR/GAD/BV-05-C
+  - GATT/SR/GAD/BV-06-C
+  - GATT/SR/GAR/BV-01-C
+  - GATT/SR/GAR/BV-03-C
+  - GATT/SR/GAR/BV-04-C
+  - GATT/SR/GAR/BV-06-C
+  - GATT/SR/GAW/BV-01-C
+  - GATT/SR/GAW/BV-03-C
+  - GATT/SR/GAW/BV-05-C
+- id: DIS/SR/SGGIT/CHA/BV-08-C
+  revision: DIS.TS.p6
+  reference: §4.3
+  applicability: DIS 2/9
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.2
+  - GATT/SR/GAD/BV-05-C
+  - GATT/SR/GAD/BV-06-C
+  - GATT/SR/GAR/BV-01-C
+  - GATT/SR/GAR/BV-03-C
+  - GATT/SR/GAR/BV-04-C
+  - GATT/SR/GAR/BV-06-C
+  - GATT/SR/GAW/BV-01-C
+  - GATT/SR/GAW/BV-03-C
+  - GATT/SR/GAW/BV-05-C
+  exclusion: dis_optional_characteristic_absent
+- id: DIS/SR/SGGIT/CHA/BV-09-C
+  revision: DIS.TS.p6
+  reference: §4.3
+  applicability: DIS 2/11
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.2
+  - GATT/SR/GAD/BV-05-C
+  - GATT/SR/GAD/BV-06-C
+  - GATT/SR/GAR/BV-01-C
+  - GATT/SR/GAR/BV-03-C
+  - GATT/SR/GAR/BV-04-C
+  - GATT/SR/GAR/BV-06-C
+  - GATT/SR/GAW/BV-01-C
+  - GATT/SR/GAW/BV-03-C
+  - GATT/SR/GAW/BV-05-C
+  exclusion: dis_optional_characteristic_absent
+- id: DIS/SR/SGGIT/CHA/BV-10-C
+  revision: DIS.TS.p6
+  reference: §4.3
+  applicability: DIS 2/12
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.2
+  - GATT/SR/GAD/BV-05-C
+  - GATT/SR/GAD/BV-06-C
+  - GATT/SR/GAR/BV-01-C
+  - GATT/SR/GAR/BV-03-C
+  - GATT/SR/GAR/BV-04-C
+  - GATT/SR/GAR/BV-06-C
+  - GATT/SR/GAW/BV-01-C
+  - GATT/SR/GAW/BV-03-C
+  - GATT/SR/GAW/BV-05-C
+  exclusion: dis_optional_characteristic_absent
+- id: CTS/SR/SGGIT/SER/BV-01-C
+  revision: CTS.TS.p4
+  reference: §4.3
+  applicability: CTS 1/2 AND CTS 3/1
+  disposition: PENDING
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.1
+  - GATT/SR/GAD/BV-01-C
+  - GATT/SR/GAD/BV-02-C
+- id: CTS/SR/SGGIT/SDP/BV-01-C
+  revision: CTS.TS.p4
+  reference: §4.3
+  applicability: CTS 1/1 AND CTS 3/1
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.7
+  - GATT/SR/GAD/BV-08-C
+  exclusion: cts_sdp_not_supported
+- id: CTS/SR/SGGIT/CHA/BV-01-C
+  revision: CTS.TS.p4
+  reference: §4.3
+  applicability: CTS 3/2 AND NOT CTS 3/16
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.2
+  - GATT/SR/GAD/BV-05-C
+  - GATT/SR/GAD/BV-06-C
+  - GATT/SR/GAR/BV-01-C
+  - GATT/SR/GAR/BV-03-C
+  - GATT/SR/GAR/BV-04-C
+  - GATT/SR/GAR/BV-06-C
+  - GATT/SR/GAW/BV-01-C
+  - GATT/SR/GAW/BV-03-C
+  - GATT/SR/GAW/BV-05-C
+  exclusion: cts_writable_variant
+- id: CTS/SR/SGGIT/CHA/BV-02-C
+  revision: CTS.TS.p4
+  reference: §4.3
+  applicability: CTS 3/2 AND CTS 3/16
+  disposition: PENDING
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.2
+  - GATT/SR/GAD/BV-05-C
+  - GATT/SR/GAD/BV-06-C
+  - GATT/SR/GAR/BV-01-C
+  - GATT/SR/GAR/BV-03-C
+  - GATT/SR/GAR/BV-04-C
+  - GATT/SR/GAR/BV-06-C
+  - GATT/SR/GAW/BV-01-C
+  - GATT/SR/GAW/BV-03-C
+  - GATT/SR/GAW/BV-05-C
+- id: CTS/SR/CCR/BV-01-C
+  revision: CTS.TS.p4
+  reference: §4.4
+  applicability: CTS 3/4
+  disposition: PENDING
+  variants:
+  - default
+- id: CTS/SR/SGGIT/CHA/BV-03-C
+  revision: CTS.TS.p4
+  reference: §4.3
+  applicability: CTS 3/5 AND NOT CTS 3/17
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.2
+  - GATT/SR/GAD/BV-05-C
+  - GATT/SR/GAD/BV-06-C
+  - GATT/SR/GAR/BV-01-C
+  - GATT/SR/GAR/BV-03-C
+  - GATT/SR/GAR/BV-04-C
+  - GATT/SR/GAR/BV-06-C
+  - GATT/SR/GAW/BV-01-C
+  - GATT/SR/GAW/BV-03-C
+  - GATT/SR/GAW/BV-05-C
+  exclusion: cts_writable_variant
+- id: CTS/SR/SGGIT/CHA/BV-04-C
+  revision: CTS.TS.p4
+  reference: §4.3
+  applicability: CTS 3/5 AND CTS 3/17
+  disposition: PENDING
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.2
+  - GATT/SR/GAD/BV-05-C
+  - GATT/SR/GAD/BV-06-C
+  - GATT/SR/GAR/BV-01-C
+  - GATT/SR/GAR/BV-03-C
+  - GATT/SR/GAR/BV-04-C
+  - GATT/SR/GAR/BV-06-C
+  - GATT/SR/GAW/BV-01-C
+  - GATT/SR/GAW/BV-03-C
+  - GATT/SR/GAW/BV-05-C
+- id: CTS/SR/CCR/BV-02-C
+  revision: CTS.TS.p4
+  reference: §4.4
+  applicability: CTS 3/6
+  disposition: PENDING
+  variants:
+  - default
+- id: CTS/SR/SGGIT/CHA/BV-05-C
+  revision: CTS.TS.p4
+  reference: §4.3
+  applicability: CTS 3/7
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.2
+  - GATT/SR/GAD/BV-05-C
+  - GATT/SR/GAD/BV-06-C
+  - GATT/SR/GAR/BV-01-C
+  - GATT/SR/GAR/BV-03-C
+  - GATT/SR/GAR/BV-04-C
+  - GATT/SR/GAR/BV-06-C
+  - GATT/SR/GAW/BV-01-C
+  - GATT/SR/GAW/BV-03-C
+  - GATT/SR/GAW/BV-05-C
+  exclusion: cts_reference_time_not_supported
+- id: CTS/SR/CCR/BV-03-C
+  revision: CTS.TS.p4
+  reference: §4.4
+  applicability: CTS 3/8
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: cts_reference_time_not_supported
+- id: CTS/SR/CCC/BV-01-C
+  revision: CTS.TS.p4
+  reference: §4.5
+  applicability: CTS 3/9
+  disposition: PENDING
+  variants:
+  - default
+- id: CTS/SR/CSP/BV-01-C
+  revision: CTS.TS.p4
+  reference: §4.7
+  applicability: CTS 3/10
+  disposition: PENDING
+  variants:
+  - default
+- id: CTS/SR/CSP/BV-02-C
+  revision: CTS.TS.p4
+  reference: §4.7
+  applicability: CTS 3/11
+  disposition: PENDING
+  variants:
+  - default
+- id: CTS/SR/CSP/BV-03-C
+  revision: CTS.TS.p4
+  reference: §4.7.1
+  applicability: CTS 3/12
+  disposition: PENDING
+  variants:
+  - default
+- id: CTS/SR/CSP/BV-04-C
+  revision: CTS.TS.p4
+  reference: §4.7.1
+  applicability: CTS 3/13
+  disposition: PENDING
+  variants:
+  - default
+- id: CTS/SR/CSP/BV-05-C
+  revision: CTS.TS.p4
+  reference: §4.7.1
+  applicability: CTS 3/15
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: cts_reference_update_not_supported
+- id: CTS/SR/CSP/BV-06-C
+  revision: CTS.TS.p4
+  reference: §4.7.1
+  applicability: CTS 3/14
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: cts_reference_update_not_supported
+- id: CTS/SR/CCW/BV-01-C
+  revision: CTS.TS.p4
+  reference: §4.6
+  applicability: CTS 3/16
+  disposition: PENDING
+  variants:
+  - default
+- id: CTS/SR/CCW/BI-01-C
+  revision: CTS.TS.p4
+  reference: §4.6
+  applicability: CTS 3/16
+  disposition: PENDING
+  variants:
+  - default
+- id: CTS/SR/CCW/BV-02-C
+  revision: CTS.TS.p4
+  reference: §4.6
+  applicability: CTS 3/17
+  disposition: PENDING
+  variants:
+  - default
+- id: CTS/SR/CCW/BI-02-C
+  revision: CTS.TS.p4
+  reference: §4.6
+  applicability: CTS 3/17
+  disposition: PENDING
+  variants:
+  - default
+- id: BAS/SR/SGGIT/SER/BV-01-C
+  revision: BAS.TS.p6
+  reference: §4.3
+  applicability: BAS 2/1 OR BAS 2/6
+  disposition: PENDING
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.1
+  - GATT/SR/GAD/BV-01-C
+  - GATT/SR/GAD/BV-02-C
+- id: BAS/SR/SGGIT/CHA/BV-01-C
+  revision: BAS.TS.p6
+  reference: §4.3
+  applicability: BAS 2/3 AND NOT BAS 2a/1
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.2
+  - GATT/SR/GAD/BV-05-C
+  - GATT/SR/GAD/BV-06-C
+  - GATT/SR/GAR/BV-01-C
+  - GATT/SR/GAR/BV-03-C
+  - GATT/SR/GAR/BV-04-C
+  - GATT/SR/GAR/BV-06-C
+  - GATT/SR/GAW/BV-01-C
+  - GATT/SR/GAW/BV-03-C
+  - GATT/SR/GAW/BV-05-C
+  exclusion: bas_notify_variant
+- id: BAS/SR/CR/BV-03-C
+  revision: BAS.TS.p6
+  reference: §4.5
+  applicability: BAS 2/3 AND BAS 2/9
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/DES/BV-01-C
+  revision: BAS.TS.p6
+  reference: §4.4
+  applicability: BAS 2/4
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_presentation_format_absent
+- id: BAS/SR/CON/BV-01-C
+  revision: BAS.TS.p6
+  reference: §4.6.1
+  applicability: BAS 2/3 AND BAS 2a/1
+  disposition: PENDING
+  variants:
+  - default
+- id: BAS/SR/CN/BV-01-C
+  revision: BAS.TS.p6
+  reference: §4.6.2
+  applicability: BAS 2/3 AND BAS 2a/1
+  disposition: PENDING
+  variants:
+  - default
+- id: BAS/SR/SGGIT/CHA/BV-13-C
+  revision: BAS.TS.p6
+  reference: §4.3
+  applicability: BAS 2/3 AND BAS 2a/1
+  disposition: PENDING
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.2
+  - GATT/SR/GAD/BV-05-C
+  - GATT/SR/GAD/BV-06-C
+  - GATT/SR/GAR/BV-01-C
+  - GATT/SR/GAR/BV-03-C
+  - GATT/SR/GAR/BV-04-C
+  - GATT/SR/GAR/BV-06-C
+  - GATT/SR/GAW/BV-01-C
+  - GATT/SR/GAW/BV-03-C
+  - GATT/SR/GAW/BV-05-C
+- id: BAS/SR/SGGIT/SDP/BV-01-C
+  revision: BAS.TS.p6
+  reference: §4.3
+  applicability: BAS 2/6
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.7
+  - GATT/SR/GAD/BV-08-C
+  exclusion: bas_sdp_not_supported
+- id: BAS/SR/CR/BV-11-C
+  revision: BAS.TS.p6
+  reference: §4.5.1
+  applicability: BAS 2/7
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/SGGIT/CHA/BV-02-C
+  revision: BAS.TS.p6
+  reference: §4.3
+  applicability: BAS 2/7 AND NOT BAS 2a/8 AND NOT BAS 2a/16
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.2
+  - GATT/SR/GAD/BV-05-C
+  - GATT/SR/GAD/BV-06-C
+  - GATT/SR/GAR/BV-01-C
+  - GATT/SR/GAR/BV-03-C
+  - GATT/SR/GAR/BV-04-C
+  - GATT/SR/GAR/BV-06-C
+  - GATT/SR/GAW/BV-01-C
+  - GATT/SR/GAW/BV-03-C
+  - GATT/SR/GAW/BV-05-C
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/SGGIT/CHA/BV-03-C
+  revision: BAS.TS.p6
+  reference: §4.3
+  applicability: BAS 2/8 AND NOT BAS 2a/9
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.2
+  - GATT/SR/GAD/BV-05-C
+  - GATT/SR/GAD/BV-06-C
+  - GATT/SR/GAR/BV-01-C
+  - GATT/SR/GAR/BV-03-C
+  - GATT/SR/GAR/BV-04-C
+  - GATT/SR/GAR/BV-06-C
+  - GATT/SR/GAW/BV-01-C
+  - GATT/SR/GAW/BV-03-C
+  - GATT/SR/GAW/BV-05-C
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/SGGIT/CHA/BV-05-C
+  revision: BAS.TS.p6
+  reference: §4.3
+  applicability: BAS 2/9 AND NOT BAS 2a/10
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.2
+  - GATT/SR/GAD/BV-05-C
+  - GATT/SR/GAD/BV-06-C
+  - GATT/SR/GAR/BV-01-C
+  - GATT/SR/GAR/BV-03-C
+  - GATT/SR/GAR/BV-04-C
+  - GATT/SR/GAR/BV-06-C
+  - GATT/SR/GAW/BV-01-C
+  - GATT/SR/GAW/BV-03-C
+  - GATT/SR/GAW/BV-05-C
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CR/BV-02-C
+  revision: BAS.TS.p6
+  reference: §4.5
+  applicability: BAS 2/7 AND BAS 2/9
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/SGGIT/CHA/BV-06-C
+  revision: BAS.TS.p6
+  reference: §4.3
+  applicability: BAS 2/10 AND NOT BAS 2a/11
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.2
+  - GATT/SR/GAD/BV-05-C
+  - GATT/SR/GAD/BV-06-C
+  - GATT/SR/GAR/BV-01-C
+  - GATT/SR/GAR/BV-03-C
+  - GATT/SR/GAR/BV-04-C
+  - GATT/SR/GAR/BV-06-C
+  - GATT/SR/GAW/BV-01-C
+  - GATT/SR/GAW/BV-03-C
+  - GATT/SR/GAW/BV-05-C
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CN/BV-08-C
+  revision: BAS.TS.p6
+  reference: §4.6.2
+  applicability: BAS 2a/6
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CN/BV-16-C
+  revision: BAS.TS.p6
+  reference: §4.6.2
+  applicability: BAS 2/10 AND BAS 2/27
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-30-C
+  revision: BAS.TS.p6
+  reference: §4.7.2
+  applicability: BAS 2/10 AND BAS 2/27
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/SGGIT/CHA/BV-09-C
+  revision: BAS.TS.p6
+  reference: §4.3
+  applicability: BAS 2/11
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.2
+  - GATT/SR/GAD/BV-05-C
+  - GATT/SR/GAD/BV-06-C
+  - GATT/SR/GAR/BV-01-C
+  - GATT/SR/GAR/BV-03-C
+  - GATT/SR/GAR/BV-04-C
+  - GATT/SR/GAR/BV-06-C
+  - GATT/SR/GAW/BV-01-C
+  - GATT/SR/GAW/BV-03-C
+  - GATT/SR/GAW/BV-05-C
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/SGGIT/CHA/BV-10-C
+  revision: BAS.TS.p6
+  reference: §4.3
+  applicability: BAS 2/12
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.2
+  - GATT/SR/GAD/BV-05-C
+  - GATT/SR/GAD/BV-06-C
+  - GATT/SR/GAR/BV-01-C
+  - GATT/SR/GAR/BV-03-C
+  - GATT/SR/GAR/BV-04-C
+  - GATT/SR/GAR/BV-06-C
+  - GATT/SR/GAW/BV-01-C
+  - GATT/SR/GAW/BV-03-C
+  - GATT/SR/GAW/BV-05-C
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CR/BV-06-C
+  revision: BAS.TS.p6
+  reference: §4.5.1
+  applicability: BAS 2/12
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/SGGIT/CHA/BV-11-C
+  revision: BAS.TS.p6
+  reference: §4.3
+  applicability: BAS 2/13
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.2
+  - GATT/SR/GAD/BV-05-C
+  - GATT/SR/GAD/BV-06-C
+  - GATT/SR/GAR/BV-01-C
+  - GATT/SR/GAR/BV-03-C
+  - GATT/SR/GAR/BV-04-C
+  - GATT/SR/GAR/BV-06-C
+  - GATT/SR/GAW/BV-01-C
+  - GATT/SR/GAW/BV-03-C
+  - GATT/SR/GAW/BV-05-C
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CR/BV-07-C
+  revision: BAS.TS.p6
+  reference: §4.5.1
+  applicability: BAS 2/13
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/SGGIT/CHA/BV-12-C
+  revision: BAS.TS.p6
+  reference: §4.3
+  applicability: BAS 2/14
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.2
+  - GATT/SR/GAD/BV-05-C
+  - GATT/SR/GAD/BV-06-C
+  - GATT/SR/GAR/BV-01-C
+  - GATT/SR/GAR/BV-03-C
+  - GATT/SR/GAR/BV-04-C
+  - GATT/SR/GAR/BV-06-C
+  - GATT/SR/GAW/BV-01-C
+  - GATT/SR/GAW/BV-03-C
+  - GATT/SR/GAW/BV-05-C
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/SGGIT/CHA/BV-04-C
+  revision: BAS.TS.p6
+  reference: §4.3
+  applicability: BAS 2/15
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.2
+  - GATT/SR/GAD/BV-05-C
+  - GATT/SR/GAD/BV-06-C
+  - GATT/SR/GAR/BV-01-C
+  - GATT/SR/GAR/BV-03-C
+  - GATT/SR/GAR/BV-04-C
+  - GATT/SR/GAR/BV-06-C
+  - GATT/SR/GAW/BV-01-C
+  - GATT/SR/GAW/BV-03-C
+  - GATT/SR/GAW/BV-05-C
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/SGGIT/CHA/BV-07-C
+  revision: BAS.TS.p6
+  reference: §4.3
+  applicability: BAS 2/16 AND NOT BAS 2a/18
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.2
+  - GATT/SR/GAD/BV-05-C
+  - GATT/SR/GAD/BV-06-C
+  - GATT/SR/GAR/BV-01-C
+  - GATT/SR/GAR/BV-03-C
+  - GATT/SR/GAR/BV-04-C
+  - GATT/SR/GAR/BV-06-C
+  - GATT/SR/GAW/BV-01-C
+  - GATT/SR/GAW/BV-03-C
+  - GATT/SR/GAW/BV-05-C
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/SGGIT/CHA/BV-08-C
+  revision: BAS.TS.p6
+  reference: §4.3
+  applicability: BAS 2/17
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.2
+  - GATT/SR/GAD/BV-05-C
+  - GATT/SR/GAD/BV-06-C
+  - GATT/SR/GAR/BV-01-C
+  - GATT/SR/GAR/BV-03-C
+  - GATT/SR/GAR/BV-04-C
+  - GATT/SR/GAR/BV-06-C
+  - GATT/SR/GAW/BV-01-C
+  - GATT/SR/GAW/BV-03-C
+  - GATT/SR/GAW/BV-05-C
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CR/BV-04-C
+  revision: BAS.TS.p6
+  reference: §4.5
+  applicability: BAS 2/15 AND BAS 2/7
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CR/BV-08-C
+  revision: BAS.TS.p6
+  reference: §4.5.1
+  applicability: BAS 2/9 AND BAS 2/21
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CR/BV-09-C
+  revision: BAS.TS.p6
+  reference: §4.5.1
+  applicability: BAS 2/9 AND BAS 2/24
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CR/BV-10-C
+  revision: BAS.TS.p6
+  reference: §4.5.1
+  applicability: BAS 2/9 AND BAS 2/25
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CR/BV-12-C
+  revision: BAS.TS.p6
+  reference: §4.5.1
+  applicability: BAS 2/9 AND BAS 2/23
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CN/BV-21-C
+  revision: BAS.TS.p6
+  reference: §4.6.3
+  applicability: BAS 2a/1 AND (BAS 4/3 OR BAS 4/4) AND BAS 2/42
+  disposition: PENDING
+  variants:
+  - default
+- id: BAS/SR/CON/BV-02-C
+  revision: BAS.TS.p6
+  reference: §4.6.1
+  applicability: BAS 2/7 AND BAS 2a/3
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CN/BV-03-C
+  revision: BAS.TS.p6
+  reference: §4.6.2
+  applicability: BAS 2/7 AND BAS 2a/3
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CN/BV-02-C
+  revision: BAS.TS.p6
+  reference: §4.6.2
+  applicability: BAS 2/7 AND BAS 2/18 AND BAS 2a/3
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CN/BV-18-C
+  revision: BAS.TS.p6
+  reference: §4.6.2
+  applicability: BAS 2/20 AND BAS 2/43 AND BAS 2/46 AND BAS 2a/3 AND BAS 2a/1
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CN/BV-19-C
+  revision: BAS.TS.p6
+  reference: §4.6.2
+  applicability: BAS 2/20 AND (BAS 2/44 OR BAS 2/45) AND BAS 2/46 AND BAS 2a/3 AND BAS 2a/5
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CN/BV-20-C
+  revision: BAS.TS.p6
+  reference: §4.6.2
+  applicability: BAS 2a/1 AND BAS 2a/3
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CN/BV-22-C
+  revision: BAS.TS.p6
+  reference: §4.6.3
+  applicability: BAS 2/7 AND BAS 2/18 AND BAS 2a/3 AND (BAS 4/3 OR BAS 4/4) AND BAS 2/42
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CON/BV-06-C
+  revision: BAS.TS.p6
+  reference: §4.6.1
+  applicability: BAS 2/16 AND BAS 2a/7
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CN/BV-04-C
+  revision: BAS.TS.p6
+  reference: §4.6.2
+  applicability: BAS 2/7 AND BAS 2a/3 AND BAS 2/19
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CN/BV-24-C
+  revision: BAS.TS.p6
+  reference: §4.6.3
+  applicability: BAS 2/7 AND BAS 2a/3 AND BAS 2/19 AND (BAS 4/3 OR BAS 4/4) AND BAS 2/42
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CN/BV-23-C
+  revision: BAS.TS.p6
+  reference: §4.6.3
+  applicability: BAS 2a/3 AND BAS 2/7 AND (BAS 4/3 OR BAS 4/4) AND BAS 2/42
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CON/BV-03-C
+  revision: BAS.TS.p6
+  reference: §4.6.1
+  applicability: BAS 2a/4 AND BAS 2/8
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CN/BV-05-C
+  revision: BAS.TS.p6
+  reference: §4.6.2
+  applicability: BAS 2a/4 AND BAS 2/8
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CON/BV-04-C
+  revision: BAS.TS.p6
+  reference: §4.6.1
+  applicability: BAS 2a/5 AND BAS 2/9
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CN/BV-15-C
+  revision: BAS.TS.p6
+  reference: §4.6.2
+  applicability: BAS 2a/5 AND BAS 2/9
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CN/BV-30-C
+  revision: BAS.TS.p6
+  reference: §4.6.3
+  applicability: BAS 2a/5 AND BAS 2/9 AND (BAS 4/3 OR BAS 4/4) AND BAS 2/42
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CN/BV-17-C
+  revision: BAS.TS.p6
+  reference: §4.6.2
+  applicability: BAS 2/9 AND BAS 2a/5 AND BAS 2a/2
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CN/BV-06-C
+  revision: BAS.TS.p6
+  reference: §4.6.2
+  applicability: BAS 2a/5 AND BAS 2/22
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CN/BV-25-C
+  revision: BAS.TS.p6
+  reference: §4.6.3
+  applicability: BAS 2a/5 AND BAS 2/22 AND (BAS 4/3 OR BAS 4/4) AND BAS 2/42
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CN/BV-07-C
+  revision: BAS.TS.p6
+  reference: §4.6.2
+  applicability: BAS 2a/5 AND BAS 2/23
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CN/BV-26-C
+  revision: BAS.TS.p6
+  reference: §4.6.3
+  applicability: BAS 2a/5 AND BAS 2/23 AND (BAS 4/3 OR BAS 4/4) AND BAS 2/42
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CN/BV-27-C
+  revision: BAS.TS.p6
+  reference: §4.6.3
+  applicability: BAS 2a/6 AND (BAS 4/3 OR BAS 4/4) AND BAS 2/42
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CON/BV-05-C
+  revision: BAS.TS.p6
+  reference: §4.6.1
+  applicability: BAS 2/10 AND BAS 2/26 AND BAS 2a/6
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CN/BV-09-C
+  revision: BAS.TS.p6
+  reference: §4.6.2
+  applicability: BAS 2/10 AND BAS 2/26 AND BAS 2a/6
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CN/BV-28-C
+  revision: BAS.TS.p6
+  reference: §4.6.3
+  applicability: BAS 2/10 AND BAS 2/26 AND BAS 2a/6 AND (BAS 4/3 OR BAS 4/4) AND BAS 2/42
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CN/BV-10-C
+  revision: BAS.TS.p6
+  reference: §4.6.2
+  applicability: BAS 2/10 AND BAS 2/27 AND BAS 2a/6
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CN/BV-29-C
+  revision: BAS.TS.p6
+  reference: §4.6.3
+  applicability: BAS 2/10 AND BAS 2/27 AND BAS 2a/6 AND (BAS 4/3 OR BAS 4/4) AND BAS 2/42
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CN/BV-11-C
+  revision: BAS.TS.p6
+  reference: §4.6.2
+  applicability: BAS 2a/7 AND BAS 2/16 AND BAS 2/28
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CN/BV-12-C
+  revision: BAS.TS.p6
+  reference: §4.6.2
+  applicability: BAS 2a/7 AND BAS 2/16 AND BAS 2/29
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CN/BV-13-C
+  revision: BAS.TS.p6
+  reference: §4.6.2
+  applicability: BAS 2a/7 AND BAS 2/16 AND BAS 2/30
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CN/BV-14-C
+  revision: BAS.TS.p6
+  reference: §4.6.2
+  applicability: BAS 2a/7 AND BAS 2/16 AND BAS 2/31
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CR/BV-05-C
+  revision: BAS.TS.p6
+  reference: §4.5
+  applicability: BAS 2/9 AND BAS 2/20
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CIN/BV-01-C
+  revision: BAS.TS.p6
+  reference: §4.7.1
+  applicability: BAS 2/7 AND BAS 2a/8
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-01-C
+  revision: BAS.TS.p6
+  reference: §4.7.2
+  applicability: BAS 2/7 AND BAS 2a/8
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-03-C
+  revision: BAS.TS.p6
+  reference: §4.7.2
+  applicability: BAS 2/7 AND BAS 2a/8
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-32-C
+  revision: BAS.TS.p6
+  reference: §4.7.3
+  applicability: BAS 2/7 AND BAS 2a/8 AND (BAS 4/3 OR BAS 4/4) AND BAS 2/42
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-33-C
+  revision: BAS.TS.p6
+  reference: §4.7.3
+  applicability: BAS 2/7 AND BAS 2a/8 AND (BAS 4/3 OR BAS 4/4) AND BAS 2/42
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-02-C
+  revision: BAS.TS.p6
+  reference: §4.7.2
+  applicability: BAS 2/7 AND BAS 2/19 AND BAS 2a/8
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-34-C
+  revision: BAS.TS.p6
+  reference: §4.7.3
+  applicability: BAS 2/7 AND BAS 2/19 AND BAS 2a/8 AND (BAS 4/3 OR BAS 4/4) AND BAS 2/42
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-40-C
+  revision: BAS.TS.p6
+  reference: §4.7.3
+  applicability: BAS 2a/19 AND BAS 2/17 AND BAS 2/32 AND (BAS 4/3 OR BAS 4/4) AND BAS 2/42
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-41-C
+  revision: BAS.TS.p6
+  reference: §4.7.3
+  applicability: BAS 2a/19 AND BAS 2/17 AND BAS 2/33 AND (BAS 4/3 OR BAS 4/4) AND BAS 2/42
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-42-C
+  revision: BAS.TS.p6
+  reference: §4.7.3
+  applicability: BAS 2/11 AND BAS 2a/12 AND (BAS 4/3 OR BAS 4/4) AND BAS 2/42
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-43-C
+  revision: BAS.TS.p6
+  reference: §4.7.3
+  applicability: BAS 2/11 AND BAS 2a/12 AND BAS 2/34 AND (BAS 4/3 OR BAS 4/4) AND BAS 2/42
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-44-C
+  revision: BAS.TS.p6
+  reference: §4.7.3
+  applicability: BAS 2/11 AND BAS 2a/12 AND BAS 2/35 AND (BAS 4/3 OR BAS 4/4) AND BAS 2/42
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-45-C
+  revision: BAS.TS.p6
+  reference: §4.7.3
+  applicability: BAS 2/11 AND BAS 2a/12 AND BAS 2/37 AND (BAS 4/3 OR BAS 4/4) AND BAS 2/42
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-46-C
+  revision: BAS.TS.p6
+  reference: §4.7.3
+  applicability: BAS 2/11 AND BAS 2a/12 AND BAS 2/36 AND (BAS 4/3 OR BAS 4/4) AND BAS 2/42
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-47-C
+  revision: BAS.TS.p6
+  reference: §4.7.3
+  applicability: BAS 2/11 AND BAS 2a/12 AND BAS 2/38 AND (BAS 4/3 OR BAS 4/4) AND BAS 2/42
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-48-C
+  revision: BAS.TS.p6
+  reference: §4.7.3
+  applicability: BAS 2/11 AND BAS 2a/12 AND BAS 2/39 AND (BAS 4/3 OR BAS 4/4) AND BAS 2/42
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-49-C
+  revision: BAS.TS.p6
+  reference: §4.7.3
+  applicability: BAS 2/11 AND BAS 2a/12 AND BAS 2/40 AND (BAS 4/3 OR BAS 4/4) AND BAS 2/42
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-50-C
+  revision: BAS.TS.p6
+  reference: §4.7.3
+  applicability: BAS 2/11 AND BAS 2a/12 AND BAS 2/41 AND (BAS 4/3 OR BAS 4/4) AND BAS 2/42
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-51-C
+  revision: BAS.TS.p6
+  reference: §4.7.3
+  applicability: BAS 2/12 AND BAS 2a/13 AND BAS 2/42
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-52-C
+  revision: BAS.TS.p6
+  reference: §4.7.3
+  applicability: BAS 2/13 AND BAS 2a/14 AND BAS 2/42
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-53-C
+  revision: BAS.TS.p6
+  reference: §4.7.3
+  applicability: BAS 2/14 AND BAS 2a/15 AND BAS 2/42
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CIN/BV-02-C
+  revision: BAS.TS.p6
+  reference: §4.7.1
+  applicability: BAS 2/8 AND BAS 2a/9
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-04-C
+  revision: BAS.TS.p6
+  reference: §4.7.2
+  applicability: BAS 2/8 AND BAS 2a/9
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/SGGIT/CHA/BV-16-C
+  revision: BAS.TS.p6
+  reference: §4.3
+  applicability: BAS 2/8 AND BAS 2a/9
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.2
+  - GATT/SR/GAD/BV-05-C
+  - GATT/SR/GAD/BV-06-C
+  - GATT/SR/GAR/BV-01-C
+  - GATT/SR/GAR/BV-03-C
+  - GATT/SR/GAR/BV-04-C
+  - GATT/SR/GAR/BV-06-C
+  - GATT/SR/GAW/BV-01-C
+  - GATT/SR/GAW/BV-03-C
+  - GATT/SR/GAW/BV-05-C
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-29-C
+  revision: BAS.TS.p6
+  reference: §4.7.2
+  applicability: BAS 2/9 AND BAS 2/7 AND BAS 2a/10
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CIN/BV-03-C
+  revision: BAS.TS.p6
+  reference: §4.7.1
+  applicability: BAS 2/9 AND BAS 2a/10
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/SGGIT/CHA/BV-17-C
+  revision: BAS.TS.p6
+  reference: §4.3
+  applicability: BAS 2/9 AND BAS 2a/10
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.2
+  - GATT/SR/GAD/BV-05-C
+  - GATT/SR/GAD/BV-06-C
+  - GATT/SR/GAR/BV-01-C
+  - GATT/SR/GAR/BV-03-C
+  - GATT/SR/GAR/BV-04-C
+  - GATT/SR/GAR/BV-06-C
+  - GATT/SR/GAW/BV-01-C
+  - GATT/SR/GAW/BV-03-C
+  - GATT/SR/GAW/BV-05-C
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-54-C
+  revision: BAS.TS.p6
+  reference: §4.7.3
+  applicability: BAS 2/9 AND BAS 2a/10 AND (BAS 4/3 OR BAS 4/4) AND BAS 2/42
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-31-C
+  revision: BAS.TS.p6
+  reference: §4.7.2
+  applicability: BAS 2/9 AND BAS 2a/10 AND BAS 2a/2
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-06-C
+  revision: BAS.TS.p6
+  reference: §4.7.2
+  applicability: BAS 2/9 AND BAS 2a/10 AND BAS 2/22
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-35-C
+  revision: BAS.TS.p6
+  reference: §4.7.3
+  applicability: BAS 2/9 AND BAS 2a/10 AND BAS 2/22 AND (BAS 4/3 OR BAS 4/4) AND BAS 2/42
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-07-C
+  revision: BAS.TS.p6
+  reference: §4.7.2
+  applicability: BAS 2/9 AND BAS 2a/10 AND BAS 2/23
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-36-C
+  revision: BAS.TS.p6
+  reference: §4.7.3
+  applicability: BAS 2/9 AND BAS 2a/10 AND BAS 2/23 AND (BAS 4/3 OR BAS 4/4) AND BAS 2/42
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-15-C
+  revision: BAS.TS.p6
+  reference: §4.7.2
+  applicability: BAS 2/17 AND BAS 2a/19 AND BAS 2/32
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-16-C
+  revision: BAS.TS.p6
+  reference: §4.7.2
+  applicability: BAS 2/17 AND BAS 2a/19 AND BAS 2/33
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CIN/BV-04-C
+  revision: BAS.TS.p6
+  reference: §4.7.1
+  applicability: BAS 2/10 AND BAS 2a/11
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-08-C
+  revision: BAS.TS.p6
+  reference: §4.7.2
+  applicability: BAS 2/10 AND BAS 2a/11
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/SGGIT/CHA/BV-18-C
+  revision: BAS.TS.p6
+  reference: §4.3
+  applicability: BAS 2/10 AND BAS 2a/11
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.2
+  - GATT/SR/GAD/BV-05-C
+  - GATT/SR/GAD/BV-06-C
+  - GATT/SR/GAR/BV-01-C
+  - GATT/SR/GAR/BV-03-C
+  - GATT/SR/GAR/BV-04-C
+  - GATT/SR/GAR/BV-06-C
+  - GATT/SR/GAW/BV-01-C
+  - GATT/SR/GAW/BV-03-C
+  - GATT/SR/GAW/BV-05-C
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-37-C
+  revision: BAS.TS.p6
+  reference: §4.7.3
+  applicability: BAS 2/10 AND BAS 2a/11 AND (BAS 4/3 OR BAS 4/4)
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-09-C
+  revision: BAS.TS.p6
+  reference: §4.7.2
+  applicability: BAS 2/10 AND BAS 2/26 AND BAS 2a/11
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-38-C
+  revision: BAS.TS.p6
+  reference: §4.7.3
+  applicability: BAS 2/10 AND BAS 2/26 AND BAS 2a/11 AND (BAS 4/3 OR BAS 4/4) AND BAS 2/42
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-10-C
+  revision: BAS.TS.p6
+  reference: §4.7.2
+  applicability: BAS 2/10 AND BAS 2/27 AND BAS 2a/11
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-39-C
+  revision: BAS.TS.p6
+  reference: §4.7.3
+  applicability: BAS 2/10 AND BAS 2/27 AND BAS 2a/11 AND (BAS 4/3 OR BAS 4/4) AND BAS 2/42
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-11-C
+  revision: BAS.TS.p6
+  reference: §4.7.2
+  applicability: BAS 2/16 AND BAS 2a/18
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CIN/BV-10-C
+  revision: BAS.TS.p6
+  reference: §4.7.1
+  applicability: BAS 2/16 AND BAS 2a/18
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/SGGIT/CHA/BV-19-C
+  revision: BAS.TS.p6
+  reference: §4.3
+  applicability: BAS 2/16 AND BAS 2a/18
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.2
+  - GATT/SR/GAD/BV-05-C
+  - GATT/SR/GAD/BV-06-C
+  - GATT/SR/GAR/BV-01-C
+  - GATT/SR/GAR/BV-03-C
+  - GATT/SR/GAR/BV-04-C
+  - GATT/SR/GAR/BV-06-C
+  - GATT/SR/GAW/BV-01-C
+  - GATT/SR/GAW/BV-03-C
+  - GATT/SR/GAW/BV-05-C
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-12-C
+  revision: BAS.TS.p6
+  reference: §4.7.2
+  applicability: BAS 2/16 AND BAS 2/29 AND BAS 2a/18
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-13-C
+  revision: BAS.TS.p6
+  reference: §4.7.2
+  applicability: BAS 2/16 AND BAS 2/30 AND BAS 2a/18
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-14-C
+  revision: BAS.TS.p6
+  reference: §4.7.2
+  applicability: BAS 2/16 AND BAS 2/31 AND BAS 2a/18
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CIN/BV-05-C
+  revision: BAS.TS.p6
+  reference: §4.7.1
+  applicability: BAS 2a/12 AND BAS 2/11
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-17-C
+  revision: BAS.TS.p6
+  reference: §4.7.2
+  applicability: BAS 2a/12 AND BAS 2/11
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-18-C
+  revision: BAS.TS.p6
+  reference: §4.7.2
+  applicability: BAS 2a/12 AND BAS 2/11 AND BAS 2/34
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-19-C
+  revision: BAS.TS.p6
+  reference: §4.7.2
+  applicability: BAS 2/35 AND BAS 2/11 AND BAS 2a/12
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-21-C
+  revision: BAS.TS.p6
+  reference: §4.7.2
+  applicability: BAS 2a/12 AND BAS 2/11 AND BAS 2/36
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-20-C
+  revision: BAS.TS.p6
+  reference: §4.7.2
+  applicability: BAS 2a/12 AND BAS 2/11 AND BAS 2/37
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-22-C
+  revision: BAS.TS.p6
+  reference: §4.7.2
+  applicability: BAS 2a/12 AND BAS 2/11 AND BAS 2/38
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-23-C
+  revision: BAS.TS.p6
+  reference: §4.7.2
+  applicability: BAS 2a/12 AND BAS 2/11 AND BAS 2/39
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-24-C
+  revision: BAS.TS.p6
+  reference: §4.7.2
+  applicability: BAS 2a/12 AND BAS 2/11 AND BAS 2/40
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-25-C
+  revision: BAS.TS.p6
+  reference: §4.7.2
+  applicability: BAS 2a/12 AND BAS 2/11 AND BAS 2/41
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CIN/BV-11-C
+  revision: BAS.TS.p6
+  reference: §4.7.1
+  applicability: BAS 2/17 AND BAS 2a/19
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CIN/BV-06-C
+  revision: BAS.TS.p6
+  reference: §4.7.1
+  applicability: BAS 2/12 AND BAS 2a/13
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-26-C
+  revision: BAS.TS.p6
+  reference: §4.7.2
+  applicability: BAS 2/12 AND BAS 2a/13
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CIN/BV-07-C
+  revision: BAS.TS.p6
+  reference: §4.7.1
+  applicability: BAS 2/13 AND BAS 2a/14
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-27-C
+  revision: BAS.TS.p6
+  reference: §4.7.2
+  applicability: BAS 2/13 AND BAS 2a/14
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CIN/BV-08-C
+  revision: BAS.TS.p6
+  reference: §4.7.1
+  applicability: BAS 2/14 AND BAS 2a/15
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-28-C
+  revision: BAS.TS.p6
+  reference: §4.7.2
+  applicability: BAS 2/14 AND BAS 2a/15
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/IND/BV-05-C
+  revision: BAS.TS.p6
+  reference: §4.7.2
+  applicability: BAS 2/15 AND BAS 2a/17
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CIN/BV-09-C
+  revision: BAS.TS.p6
+  reference: §4.7.1
+  applicability: BAS 2/15 AND BAS 2a/17
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/CBR/BV-01-C
+  revision: BAS.TS.p6
+  reference: §4.8
+  applicability: BAS 2/7 AND BAS 2a/16
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/BR/BV-01-C
+  revision: BAS.TS.p6
+  reference: §4.8
+  applicability: BAS 2/7 AND BAS 2a/16
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/SGGIT/CHA/BV-14-C
+  revision: BAS.TS.p6
+  reference: §4.3
+  applicability: BAS 2/7 AND BAS 2a/16 AND NOT BAS 2a/8
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.2
+  - GATT/SR/GAD/BV-05-C
+  - GATT/SR/GAD/BV-06-C
+  - GATT/SR/GAR/BV-01-C
+  - GATT/SR/GAR/BV-03-C
+  - GATT/SR/GAR/BV-04-C
+  - GATT/SR/GAR/BV-06-C
+  - GATT/SR/GAW/BV-01-C
+  - GATT/SR/GAW/BV-03-C
+  - GATT/SR/GAW/BV-05-C
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/SGGIT/CHA/BV-15-C
+  revision: BAS.TS.p6
+  reference: §4.3
+  applicability: BAS 2/7 AND BAS 2a/8 AND NOT BAS 2a/16
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.2
+  - GATT/SR/GAD/BV-05-C
+  - GATT/SR/GAD/BV-06-C
+  - GATT/SR/GAR/BV-01-C
+  - GATT/SR/GAR/BV-03-C
+  - GATT/SR/GAR/BV-04-C
+  - GATT/SR/GAR/BV-06-C
+  - GATT/SR/GAW/BV-01-C
+  - GATT/SR/GAW/BV-03-C
+  - GATT/SR/GAW/BV-05-C
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/SGGIT/CHA/BV-20-C
+  revision: BAS.TS.p6
+  reference: §4.3
+  applicability: BAS 2/7 AND BAS 2a/8 AND BAS 2a/16
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  prerequisites:
+  - GATT.TS §6.3.2
+  - GATT/SR/GAD/BV-05-C
+  - GATT/SR/GAD/BV-06-C
+  - GATT/SR/GAR/BV-01-C
+  - GATT/SR/GAR/BV-03-C
+  - GATT/SR/GAR/BV-04-C
+  - GATT/SR/GAR/BV-06-C
+  - GATT/SR/GAW/BV-01-C
+  - GATT/SR/GAW/BV-03-C
+  - GATT/SR/GAW/BV-05-C
+  exclusion: bas_optional_characteristic_or_field_absent
+- id: BAS/SR/BR/BV-02-C
+  revision: BAS.TS.p6
+  reference: §4.8
+  applicability: BAS 2/2 AND BAS 2/7 AND BAS 2a/16
+  disposition: NOT_APPLICABLE
+  variants:
+  - default
+  exclusion: bas_optional_characteristic_or_field_absent

@@ -1,0 +1,90 @@
+# BLE Conformance Tests
+
+Engineering pre-compliance tests for the Bluetooth SIG services on the pump. Each SIG test case has one owning pytest function. The tests run on `native_sim` with Bumble in CI and on an isolated bench target. They are not a Bluetooth qualification or clinical verification result.
+
+Private SIG PDFs, extracted text and copied tables stay outside this repository. This directory keeps identifiers, revisions, references, applicability choices and original decisions only.
+
+## Pinned documents
+
+| Suite | Test document | Adopted specification |
+|---|---|---|
+| IDS | `IDS.TS.p1` | IDS 1.0.1 |
+| IDP | `IDP.TS.p2` | IDP 1.0.1 |
+| DIS | `DIS.TS.p6` | DIS 1.1 |
+| CTS | `CTS.TS.p4` | CTS 1.1 |
+| BAS | `BAS.TS.p6` | BAS 1.1 |
+| GATT dependencies | `GATT.TS.p26` | Core GATT §6.3 / §6.4 |
+
+Also reviewed: Errata Correction 23224 v1.0 (conformance wording only; no pinned procedure or verdict changes).
+
+Selected IXIT inputs: `IDS_IXIT_p3` (IDS sheet), `IDP_IDS_IXIT_p1` (IDP sheet) and `BAS_IXIT_p0` (BAS sheet). The older IDS sheet in `IDP_IDS_IXIT_p1` is superseded by `IDS_IXIT_p3`. IXIT sheets supply test parameter values only; they do not resolve missing ICS definitions.
+
+## Baseline status
+
+The inventory contains **414** cases from the five service Test Case Mapping Tables.
+
+| Disposition | Count | Meaning |
+|---|---:|---|
+| `PENDING` | 102 | Applicable work is tracked but not implemented yet. |
+| `NOT_APPLICABLE` | 312 | Excluded by an implemented-role or ICS condition, with a recorded reason. |
+
+Pending applicability or IXIT choices stay open until reconciled: IDS `3a/2` (Features indication lifetime across DFU), IDS `4/1..4/4`, BAS `4/3`, `4/4`, `2/42`, and the IXIT unconfigured profile template number. `applicability.yaml` records the choices and firmware evidence. IDS `3/1..3/16` follow the IDD Features flag order (inferred; local ICS absent); IDS `8/1..8/26` follow the Table 4.22 pattern order (inferred; local ICS absent).
+
+Recorded expected gaps: `IDS/SEN/CCP/BV-02-C` (Flight Mode refused), `CTS/SR/CSP/BV-02-C` to `BV-04-C` (Notify property and CCCD exist, but `bt_cts.cpp` has no notification path), and the basal profile time-block-changed pattern of `IDS/SEN/HDE/BV-02-C` (feature condition is true, event is not exported). These are listed in `applicability.yaml` and remain applicable until tested.
+
+Known variants and loops are in `cases.yaml`: `IDS/SEN/RAN/BV-01-C` and `IDS/SEN/RAR/BV-01-C` each require all 18 operator/filter combinations from Table 4.21, including unsupported combinations. `IDS/SEN/HDE/BV-02-C` lists all 26 ordered Table 4.22 patterns, but only `supported` entries and entries with `required: true` (pattern 11) are required steps. Variant and ordered entries may be plain strings or mappings with `id`, `support` (`supported`, `not_supported`, `pending`), optional `note` and optional `required`. Support values record current firmware evidence; the IDS `8/x` event-type choices are mapped, with pattern 11 marked as a likely deviation. A `support: pending` entry is rejected once the case disposition is no longer `PENDING`.
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `applicability.yaml` | Roles, ICS choices, IXIT values, pending applicability decisions and target capabilities. |
+| `cases.yaml` | Full case inventory: ID, revision, reference, condition, disposition, variants, ordered steps, prerequisites and exclusion reason. |
+| `deviations.yaml` | Reviewed target-specific mismatches with assertion message and failure location matching. |
+| `mapping.py` | Inventory, collection and result validators. |
+| `recording.py` | Ordered step collection and JSON report writer. |
+| `conftest.py` | Shared BLE fixtures, result capture and session checks. |
+| `test_mapping.py` | Real inventory checks and checker self-tests. |
+
+## Run
+
+Virtual CI (same build as the E2E tests):
+
+```bash
+west build -d build_ble_e2e -b native_sim/native/64 app -- \
+  -DOVERLAY_CONFIG="boards/native_sim.conf;shell.conf;$PWD/tests/ble_test.conf" \
+  -DCONFIG_SDL_DISPLAY_USE_HARDWARE_ACCELERATOR=n
+.venv-e2e/bin/pytest tests/ble_conformance -n 4 \
+  --basetemp=ble-conformance-out \
+  --junitxml=ble-conformance.xml \
+  --conformance-report=ble-conformance-results.json
+```
+
+Hardware bench:
+
+```bash
+.venv-e2e/bin/pytest tests/ble_conformance \
+  --pump-port /dev/ttyACM2 --phone-hci serial:/dev/ttyACM0,1000000,rtscts \
+  --target hardware_v0_3 \
+  --basetemp=ble-bench-out --junitxml=ble-bench.xml \
+  --conformance-report=ble-bench-results.json
+```
+
+`--target` must match the transport. Virtual targets such as `native_sim` reject hardware options. Hardware targets (`hardware`, `hardware_v0_2`, `hardware_v0_3`) require both `--pump-port` and `--phone-hci`. Mismatches fail before test execution.
+
+Tests can remove bonds, change settings and actuate the pump. Use a dedicated pump disconnected from any person. Never use `tests/ble_test.conf` on a worn pump.
+
+## Adding a test case
+
+1. Change the row in `cases.yaml` from `PENDING` to its expected disposition. Fill `variants` or `ordered` when the procedure has independent variants or an ordered loop. Use `target_dispositions` for target-specific expectations. A `BLOCKED` disposition (global or target override) needs `blocked_prerequisite` and `blocked_follow_up`.
+2. Add one pytest function named from the full TC ID, for example `test_IDS_SEN_RCP_BV_01_C`. Add `@pytest.mark.tc("IDS/SEN/RCP/BV-01-C")`. Put setup, procedure and verdict in the test body in the TS order. Cite the pinned revision, section or table, and one original line for the verdict.
+3. For independent variants, use pytest parameters with a marker on each parameter, for example `pytest.param(..., id="v", marks=pytest.mark.tc("TC/ID", variant="v"))`. Variant IDs must match `cases.yaml`.
+4. For a prescribed ordered loop, call `record_step("step-id")` from `recording` for each iteration and list the same IDs in `ordered`. A result must cover the full order.
+5. For an expected mismatch, add a reviewed entry to `deviations.yaml`. `match` must match the assertion message and `location` must match `relative/path:line` of the failing assertion frame. Only an `AssertionError` in the `call` stage of the matching test case, variant and target is converted to xfailed. Fixture errors, setup or teardown failures, other exceptions, other variants and unrelated assertions still fail. Ordered cases also need `ordered_step` or `ordered_prefix` to bind the deviation to the reviewed iteration. In an ordered test, a matched deviation may stop after a correct prefix; remaining steps count as unexecuted. A documented `BLOCKED` skip before the first step is accepted and counts all required steps as unexecuted.
+6. Run the suite. The mapping checker rejects unknown IDs, duplicate owners or variants, missing or extra required variants, conflicting dispositions, unexplained exclusions, missing ordered steps and result mismatches.
+
+## Result report
+
+CI writes `ble-conformance-results.json`. The report records the target, whether arguments filtered the run, each executed case with variant/outcome/steps, skip reason and failure details, a summary and any validation errors. A reviewed deviation is reported as xfailed in pytest, while the JSON preserves `outcome: failed`, increments `known_deviations` and keeps `full_coverage: false`. A filtered local run sets `filtered: true`, skips completeness checks in collection validation, and never publishes `full_coverage: true`. `BLOCKED` cases may omit results, or record a skipped result with a reason; they require recorded prerequisite and follow-up fields. An ordered `BLOCKED` skip with an empty recorded prefix is valid and reports its required steps as unexecuted.
+
+CI runs the conformance step after E2E even when E2E fails, as long as the build and dependency installation succeeded. Both result sets upload on every outcome.

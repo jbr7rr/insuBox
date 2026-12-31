@@ -203,7 +203,8 @@ jobs:
         run: |
           pip install -r zephyr/scripts/requirements.txt
 
-      - name: BLE end-to-end tests (native_sim)
+      - name: Build BLE test image (native_sim)
+        id: ble_build
         working-directory: insuBox
         run: |
           ccache -z
@@ -212,17 +213,48 @@ jobs:
             -DCONFIG_SDL_DISPLAY_USE_HARDWARE_ACCELERATOR=n \
             -DUSE_CCACHE=1
           ccache -s
+
+      - name: Install BLE test dependencies
+        id: ble_deps
+        working-directory: insuBox
+        run: |
           python3 -m venv /tmp/ble_e2e_venv
           /tmp/ble_e2e_venv/bin/pip install -r tests/ble_e2e/requirements.txt
-          /tmp/ble_e2e_venv/bin/pytest tests/ble_e2e -n 4 --basetemp=ble-e2e-out
 
-      - name: Upload pump logs
+      - name: BLE end-to-end tests (native_sim)
+        working-directory: insuBox
+        run: |
+          /tmp/ble_e2e_venv/bin/pytest tests/ble_e2e -n 4 \
+            --basetemp=ble-e2e-out --junitxml=ble-e2e.xml
+
+      - name: BLE conformance tests (native_sim)
+        if: ${{ !cancelled() && steps.ble_build.outcome == 'success' && steps.ble_deps.outcome == 'success' }}
+        working-directory: insuBox
+        run: |
+          /tmp/ble_e2e_venv/bin/pytest tests/ble_conformance -n 4 \
+            --basetemp=ble-conformance-out --junitxml=ble-conformance.xml \
+            --conformance-report=ble-conformance-results.json
+
+      - name: Upload BLE E2E results
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
-          name: ble-e2e-logs
-          path: insuBox/ble-e2e-out/**/pump.log
+          name: ble-e2e-results
+          path: |
+            insuBox/ble-e2e-out/**/pump.log
+            insuBox/ble-e2e.xml
           retention-days: 5
+
+      - name: Upload BLE conformance results
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ble-conformance-results
+          path: |
+            insuBox/ble-conformance-out/**/pump.log
+            insuBox/ble-conformance.xml
+            insuBox/ble-conformance-results.json
+          retention-days: 14
 
   build-hw:
     name: build-${{ matrix.name }}
