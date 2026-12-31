@@ -99,11 +99,7 @@ def _epoch_of(info):
 def _check_notification(notification, value_handle, required_adjust_reason):
     handle, value = notification
     assert handle == value_handle, f"notification handle 0x{handle:04x}, expected 0x{value_handle:04x}"
-    info = _parse_current_time(value)
-    assert info["day_of_week"] == info["expected_day_of_week"], (
-        f"Current Time day of week {info['day_of_week']}, expected {info['expected_day_of_week']}"
-    )
-    assert info["fractions"] == 0, f"Fraction 256 is {info['fractions']}, expected 0"
+    info = _valid_current_time(value)
     assert info["adjust_reason"] & required_adjust_reason == required_adjust_reason, (
         f"Current Time adjust reason 0x{info['adjust_reason']:02x} is missing "
         f"0x{required_adjust_reason:02x}"
@@ -113,7 +109,7 @@ def _check_notification(notification, value_handle, required_adjust_reason):
     )
 
 
-def _assert_att_error(raw, request_opcode, handle, expected_code, message):
+def _att_error_code(raw, request_opcode, handle, message):
     assert raw and raw[0] == 0x01, f"{message}: expected ATT Error Response, got {raw.hex()}"
     assert len(raw) == 5, f"{message}: malformed ATT Error Response {raw.hex()}"
     assert raw[1] == request_opcode, (
@@ -124,9 +120,7 @@ def _assert_att_error(raw, request_opcode, handle, expected_code, message):
     assert got_handle == handle, (
         f"{message}: ATT Error Response handle 0x{got_handle:04x}, expected 0x{handle:04x}"
     )
-    assert raw[4] == expected_code, (
-        f"{message}: returned error code 0x{raw[4]:02x}, expected 0x{expected_code:02x}"
-    )
+    return raw[4]
 
 
 async def _write_raw(channel, handle, value):
@@ -168,6 +162,15 @@ async def _upper_tester_time(pump):
 async def _upper_tester_set_time(pump, timestamp):
     await pump.command(f"ib dispatch SetClock {timestamp}", r"Dispatched SetClock")
     await pump.command("ib dispatch ClockJumpAcknowledge", r"Dispatched ClockJumpAcknowledge")
+    observed = await _upper_tester_time(pump)
+    assert timestamp <= observed <= timestamp + 3, (
+        f"Upper Tester clock {observed} did not take requested time {timestamp}"
+    )
+
+
+async def _manual_time_target(pump):
+    current = await _upper_tester_time(pump)
+    return max(current + 300, KNOWN_EPOCH)
 
 
 async def _wait_local_time(channel, handle, expected, timeout=5):
@@ -195,6 +198,7 @@ def _valid_current_time(value):
         f"Current Time day of week {info['day_of_week']}, expected {info['expected_day_of_week']}"
     )
     assert info["fractions"] == 0, f"Fraction 256 is {info['fractions']}, expected 0"
+    return info
 
 
 def _valid_local_time(value):
@@ -283,16 +287,21 @@ async def test_CTS_SR_CCR_BV_01_C(pump, new_phone):
     value = await read_attribute(channel, located.declaration.value_handle)
     upper_after = await _upper_tester_time(pump)
     # verdict
-    info = _parse_current_time(value)
-    assert info["day_of_week"] == info["expected_day_of_week"], (
-        f"Current Time day of week {info['day_of_week']}, expected {info['expected_day_of_week']}"
-    )
-    assert info["fractions"] == 0, f"Fraction 256 is {info['fractions']}, expected 0"
+    info = _valid_current_time(value)
     read_epoch = _epoch_of(info)
     offset_seconds = NONZERO_OFFSET_MINUTES * 60
-    local_before = upper_before + offset_seconds - 1
-    local_after = upper_after + offset_seconds + 1
-    assert local_before <= read_epoch <= local_after, (
+    utc_before = upper_before - 1
+    utc_after = upper_after + 1
+    local_before = utc_before + offset_seconds
+    local_after = utc_after + offset_seconds
+    if local_before <= read_epoch <= local_after:
+        return
+    assert utc_before <= read_epoch <= utc_after, (
+        f"Current Time read {read_epoch} is outside the UTC window {utc_before}..{utc_after} "
+        f"and the local device time window {local_before}..{local_after} "
+        f"at UTC offset +{NONZERO_OFFSET_MINUTES} minutes"
+    )
+    raise AssertionError(
         f"Current Time read {read_epoch} does not match local device time "
         f"{local_before}..{local_after} at UTC offset +{NONZERO_OFFSET_MINUTES} minutes"
     )
@@ -338,10 +347,13 @@ async def test_CTS_SR_CSP_BV_01_C(pump, new_phone):
     channel = AttChannel(phone.connection)
     located = await _locate(channel, CURRENT_TIME)
     await _configure_notifications(channel, _cccd_handle(located), enabled=False)
-    # procedure: Upper Tester drives a manual time update
-    await _upper_tester_set_time(pump, KNOWN_EPOCH)
+    # procedure: Upper Tester drives a manual time update to a distinct time
+    target = await _manual_time_target(pump)
+    await _upper_tester_set_time(pump, target)
     notification = await _notification_or_none(channel, 1)
-    # verdict
+    # verdict: the link must still be up and no notification may arrive
+    assert phone.connected, "connection was lost before the Current Time read"
+    await read_attribute(channel, located.declaration.value_handle)
     assert notification is None, "unexpected Current Time notification while notifications are disabled"
 
 
@@ -353,8 +365,9 @@ async def test_CTS_SR_CSP_BV_02_C(pump, new_phone):
     channel = AttChannel(phone.connection)
     located = await _locate(channel, CURRENT_TIME)
     await _configure_notifications(channel, _cccd_handle(located), enabled=True)
-    # procedure: Upper Tester drives a manual time update
-    await _upper_tester_set_time(pump, KNOWN_EPOCH)
+    # procedure: Upper Tester drives a manual time update to a distinct time
+    target = await _manual_time_target(pump)
+    await _upper_tester_set_time(pump, target)
     notification = await _notification_or_none(channel)
     # verdict
     assert notification is not None, "no Current Time notification after manual time update"
@@ -418,13 +431,11 @@ async def test_CTS_SR_CCW_BV_01_C(pump, new_phone):
     # procedure
     raw = await _write_raw(channel, located.declaration.value_handle, value)
     # verdict
-    if raw == b"\x13":
-        observed = await _upper_tester_time(pump)
-        assert abs(observed - KNOWN_EPOCH) <= 2, (
-            f"Upper Tester time {observed} does not match written Current Time {KNOWN_EPOCH} within 2 s"
-        )
-    else:
-        _assert_att_error(raw, 0x12, located.declaration.value_handle, 0x80, "Current Time write")
+    assert raw == b"\x13", f"Current Time write returned {raw.hex()}, expected Write Response"
+    observed = await _upper_tester_time(pump)
+    assert abs(observed - KNOWN_EPOCH) <= 2, (
+        f"Upper Tester time {observed} does not match written Current Time {KNOWN_EPOCH} within 2 s"
+    )
 
 
 @pytest.mark.tc("CTS/SR/CCW/BI-01-C")
@@ -438,7 +449,8 @@ async def test_CTS_SR_CCW_BI_01_C(pump, new_phone):
     # procedure
     raw = await _write_raw(channel, located.declaration.value_handle, illegal)
     # verdict
-    _assert_att_error(raw, 0x12, located.declaration.value_handle, 0x80, "illegal Current Time write")
+    code = _att_error_code(raw, 0x12, located.declaration.value_handle, "illegal Current Time write")
+    assert code == 0x80, f"illegal Current Time write: returned error code 0x{code:02x}, expected 0x80"
 
 
 @pytest.mark.tc("CTS/SR/CCW/BV-02-C")
@@ -456,12 +468,10 @@ async def test_CTS_SR_CCW_BV_02_C(pump, new_phone):
     # procedure
     raw = await _write_raw(channel, located.declaration.value_handle, value)
     # verdict
-    if raw == b"\x13":
-        await pump.wait_log(r"Time zone saved, now 120 min from UTC", since)
-        readback = await _wait_local_time(channel, located.declaration.value_handle, value)
-        assert readback == value, f"Local Time Information read back 0x{readback.hex()}, expected 0x{value.hex()}"
-    else:
-        _assert_att_error(raw, 0x12, located.declaration.value_handle, 0x80, "Local Time Information write")
+    assert raw == b"\x13", f"Local Time Information write returned {raw.hex()}, expected Write Response"
+    await pump.wait_log(r"Time zone saved, now 120 min from UTC", since)
+    readback = await _wait_local_time(channel, located.declaration.value_handle, value)
+    assert readback == value, f"Local Time Information read back 0x{readback.hex()}, expected 0x{value.hex()}"
 
 
 @pytest.mark.tc("CTS/SR/CCW/BI-02-C")
@@ -476,14 +486,19 @@ async def test_CTS_SR_CCW_BI_02_C(pump, new_phone):
     for value in (bytes([57, 0]), bytes([4, 1])):
         responses.append((value, await _write_raw(channel, located.declaration.value_handle, value)))
     # verdict
-    for value, raw in responses:
-        _assert_att_error(
+    codes = [
+        _att_error_code(
             raw,
             0x12,
             located.declaration.value_handle,
-            0x80,
             f"illegal Local Time Information write {value.hex()}",
         )
+        for value, raw in responses
+    ]
+    assert codes == [0x80, 0x80], (
+        f"illegal Local Time Information writes returned error codes "
+        f"0x{codes[0]:02x}, 0x{codes[1]:02x}, expected 0x80, 0x80"
+    )
 
 
 async def test_current_time_validation_helpers():
