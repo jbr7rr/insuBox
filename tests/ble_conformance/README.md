@@ -28,9 +28,11 @@ The inventory contains **414** cases from the five service Test Case Mapping Tab
 | `PENDING` | 102 | Applicable work is tracked but not implemented yet. |
 | `NOT_APPLICABLE` | 312 | Excluded by an implemented-role or ICS condition, with a recorded reason. |
 
-Pending applicability or IXIT choices stay open until reconciled: IDS `3a/2` (Features indication lifetime across DFU), IDS `4/1..4/4`, IDS `8/1..8/26`, BAS `4/3`, `4/4`, `2/42`, and the IXIT unconfigured profile template number. `applicability.yaml` records the choices and firmware evidence.
+Pending applicability or IXIT choices stay open until reconciled: IDS `3a/2` (Features indication lifetime across DFU), IDS `4/1..4/4`, BAS `4/3`, `4/4`, `2/42`, and the IXIT unconfigured profile template number. `applicability.yaml` records the choices and firmware evidence. IDS `3/1..3/16` follow the IDD Features flag order (inferred; local ICS absent); IDS `8/1..8/26` follow the Table 4.22 pattern order (inferred; local ICS absent).
 
-Known variants and loops are in `cases.yaml`: `IDS/SEN/RAN/BV-01-C` and `IDS/SEN/RAR/BV-01-C` each require all 18 operator/filter combinations from Table 4.21, and `IDS/SEN/HDE/BV-02-C` lists all 26 ordered Table 4.22 patterns. Variant and ordered entries may be plain strings or mappings with `id` and `support` (`supported`, `not_supported`, `pending`). Support values record current firmware evidence; the IDS `8/x` event-type ICS mapping remains pending.
+Recorded expected gaps: `IDS/SEN/CCP/BV-02-C` (Flight Mode refused), `CTS/SR/CSP/BV-02-C` to `BV-04-C` (Notify property and CCCD exist, but `bt_cts.cpp` has no notification path), and the basal profile time-block-changed pattern of `IDS/SEN/HDE/BV-02-C` (feature condition is true, event is not exported). These are listed in `applicability.yaml` and remain applicable until tested.
+
+Known variants and loops are in `cases.yaml`: `IDS/SEN/RAN/BV-01-C` and `IDS/SEN/RAR/BV-01-C` each require all 18 operator/filter combinations from Table 4.21, and `IDS/SEN/HDE/BV-02-C` lists all 26 ordered Table 4.22 patterns. Variant and ordered entries may be plain strings or mappings with `id`, `support` (`supported`, `not_supported`, `pending`) and optional `note`. Support values record current firmware evidence; the IDS `8/x` event-type choices are now mapped, with pattern 11 marked as a likely deviation.
 
 ## Files
 
@@ -74,15 +76,15 @@ Tests can remove bonds, change settings and actuate the pump. Use a dedicated pu
 
 ## Adding a test case
 
-1. Change the row in `cases.yaml` from `PENDING` to its expected disposition. Fill `variants` or `ordered` when the procedure has independent variants or an ordered loop.
+1. Change the row in `cases.yaml` from `PENDING` to its expected disposition. Fill `variants` or `ordered` when the procedure has independent variants or an ordered loop. Use `target_dispositions` for target-specific expectations. A `BLOCKED` disposition (global or target override) needs `blocked_prerequisite` and `blocked_follow_up`.
 2. Add one pytest function named from the full TC ID, for example `test_IDS_SEN_RCP_BV_01_C`. Add `@pytest.mark.tc("IDS/SEN/RCP/BV-01-C")`. Put setup, procedure and verdict in the test body in the TS order. Cite the pinned revision, section or table, and one original line for the verdict.
 3. For independent variants, use pytest parameters with a marker on each parameter, for example `pytest.param(..., id="v", marks=pytest.mark.tc("TC/ID", variant="v"))`. Variant IDs must match `cases.yaml`.
 4. For a prescribed ordered loop, call `record_step("step-id")` from `recording` for each iteration and list the same IDs in `ordered`. A result must cover the full order.
-5. For an expected mismatch, add a reviewed entry to `deviations.yaml`. `match` must match the assertion message and `location` must match `relative/path:line` of the failing assertion frame. Only an `AssertionError` in the `call` stage of the matching test case and variant is converted to xfailed. Fixture errors, setup or teardown failures, other exceptions, other variants and unrelated assertions still fail.
+5. For an expected mismatch, add a reviewed entry to `deviations.yaml`. `match` must match the assertion message and `location` must match `relative/path:line` of the failing assertion frame. Only an `AssertionError` in the `call` stage of the matching test case, variant and target is converted to xfailed. Fixture errors, setup or teardown failures, other exceptions, other variants and unrelated assertions still fail. In an ordered test, a matched deviation may stop after a correct prefix; remaining steps count as unexecuted.
 6. Run the suite. The mapping checker rejects unknown IDs, duplicate owners or variants, missing or extra required variants, conflicting dispositions, unexplained exclusions, missing ordered steps and result mismatches.
 
 ## Result report
 
-CI writes `ble-conformance-results.json`. The report records the target, whether arguments filtered the run, each executed case with variant/outcome/steps and failure details, a summary and any validation errors. A reviewed deviation is reported as xfailed in pytest, while the JSON preserves `outcome: failed`, increments `known_deviations` and keeps `full_coverage: false`. A filtered local run sets `filtered: true` and never publishes `full_coverage: true`.
+CI writes `ble-conformance-results.json`. The report records the target, whether arguments filtered the run, each executed case with variant/outcome/steps, skip reason and failure details, a summary and any validation errors. A reviewed deviation is reported as xfailed in pytest, while the JSON preserves `outcome: failed`, increments `known_deviations` and keeps `full_coverage: false`. A filtered local run sets `filtered: true`, skips completeness checks in collection validation, and never publishes `full_coverage: true`. `BLOCKED` cases may omit results, or record a skipped result with a reason; they require recorded prerequisite and follow-up fields.
 
 CI runs the conformance step after E2E even when E2E fails, as long as the build and dependency installation succeeded. Both result sets upload on every outcome.

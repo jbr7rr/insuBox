@@ -1043,6 +1043,8 @@ cases:
     support: not_supported
   - id: pattern_11_basal_rate_profile_time_block_changed
     support: not_supported
+    note: IDS 3/2 AND IDS 2/7 condition is true, but firmware has no basal profile time-block-changed event. Likely deviation
+      to confirm in PR 9.
   - id: pattern_12_total_daily_insulin_delivery
     support: supported
   - id: pattern_13_therapy_control_state_changed

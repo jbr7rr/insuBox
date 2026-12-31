@@ -49,7 +49,10 @@ def minimal_results_docs(case, deviations=None):
         "schema": 1,
         "revisions": {"IDS": "IDS.TS.p1"},
         "roles": {"IDS": ["SEN"]},
-        "targets": {"native_sim": {}},
+        "targets": {
+            "native_sim": {"transport": "virtual"},
+            "hardware_v0_3": {"transport": "hardware"},
+        },
         "ics": {"IDS": {"IDS 2/1": {"value": True, "sig_reference": "x", "evidence": "x"}}},
     }
     cases_doc = {
@@ -72,14 +75,14 @@ def test_actual_inventory_is_valid(inventory):
     applicability, cases_doc, deviations_doc = inventory
     assert validate_inventory(applicability, cases_doc, deviations_doc) == []
     assert cases_doc["expected_counts"]["total"] == 414
-    assert cases_doc["expected_dispositions"] == {"NOT_APPLICABLE": 312, "PENDING": 102}
 
 
 def test_actual_collection_matches_inventory(request, inventory):
     applicability, cases_doc, deviations_doc = inventory
     collected, marker_errors = collected_from_pytest_items(request.session.items)
     assert marker_errors == []
-    assert validate_collection(cases_doc, collected) == []
+    filtered = bool(getattr(request.config, "_conformance_filtered", False))
+    assert validate_collection(cases_doc, collected, check_completeness=not filtered) == []
 
 
 def test_inventory_rejects_missing_case(inventory):
@@ -742,3 +745,356 @@ def test_teardown_failure(bad_teardown):
     assert report["results"][0]["stage"] == "teardown"
     assert report["summary"]["known_deviations"] == 0
     assert report["validation_errors"]
+
+
+def test_actual_inventory_reflects_feature_and_gap_corrections(inventory):
+    applicability, cases_doc, _ = inventory
+    for token in ("IDS 3/4", "IDS 3/7", "IDS 3/8"):
+        assert applicability["ics"]["IDS"][token]["value"] is False
+    assert applicability["ics"]["IDS"]["IDS 3/3"]["value"] is True
+    assert applicability["ics"]["IDS"]["IDS 3/6"]["value"] is True
+    assert applicability["ics"]["IDS"]["IDS 8/1"]["value"] is True
+    assert applicability["ics"]["IDS"]["IDS 8/2"]["value"] is False
+    assert "no notification" in applicability["ics"]["CTS"]["CTS 3/11"]["evidence"].lower()
+    cases = {case["id"]: case for case in cases_doc["cases"]}
+    assert cases["IDS/SEN/CCP/BV-11-C"]["exclusion"] == "ids_isf_template_not_supported"
+    pattern_11 = next(
+        step for step in cases["IDS/SEN/HDE/BV-02-C"]["ordered"] if "_11_" in step["id"]
+    )
+    assert "deviation" in pattern_11["note"].lower()
+
+
+def test_blocked_inventory_requires_prerequisite_and_follow_up(inventory):
+    applicability, cases_doc, deviations_doc = copy.deepcopy(inventory)
+    case = next(c for c in cases_doc["cases"] if c["disposition"] == "PENDING")
+    case["disposition"] = "BLOCKED"
+    errors = validate_inventory(applicability, cases_doc, deviations_doc)
+    assert any("BLOCKED needs blocked_prerequisite" in error for error in errors)
+    assert any("BLOCKED needs blocked_follow_up" in error for error in errors)
+
+    case["blocked_prerequisite"] = "requires virtual pump battery"
+    case["blocked_follow_up"] = "run named bench procedure"
+    errors = validate_inventory(applicability, cases_doc, deviations_doc)
+    assert not any("BLOCKED needs" in error for error in errors)
+
+
+def test_target_disposition_validation(inventory):
+    applicability, cases_doc, deviations_doc = copy.deepcopy(inventory)
+    case = next(c for c in cases_doc["cases"] if c["disposition"] == "PENDING")
+    case["target_dispositions"] = {"hardware_v0_3": "BLOCKED"}
+    errors = validate_inventory(applicability, cases_doc, deviations_doc)
+    assert any("BLOCKED needs blocked_prerequisite" in error for error in errors)
+    case["blocked_prerequisite"] = "bench battery control"
+    case["blocked_follow_up"] = "manual procedure"
+    errors = validate_inventory(applicability, cases_doc, deviations_doc)
+    assert not any(case["id"] in error and "BLOCKED needs" in error for error in errors)
+
+    case["target_dispositions"] = {"not_a_target": "PASS"}
+    errors = validate_inventory(applicability, cases_doc, deviations_doc)
+    assert any("unknown target in target_dispositions" in error for error in errors)
+
+    case["target_dispositions"] = {"hardware_v0_3": "NOT_APPLICABLE"}
+    errors = validate_inventory(applicability, cases_doc, deviations_doc)
+    assert any("may not override to NOT_APPLICABLE" in error for error in errors)
+
+
+def test_blocked_collection_and_results_without_test_are_consistent():
+    case = minimal_case(
+        disposition="BLOCKED",
+        blocked_prerequisite="requires virtual pump battery",
+        blocked_follow_up="run named bench procedure",
+    )
+    assert validate_collection({"cases": [case]}, []) == []
+    applicability, cases_doc, deviations_doc = minimal_results_docs(case)
+    result = validate_results(applicability, cases_doc, deviations_doc, payload([]))
+    assert result["errors"] == []
+    assert result["summary"]["blocked"] == 1
+    assert result["summary"]["missing_results"] == 0
+    assert result["summary"]["full_coverage"] is False
+
+
+def test_blocked_results_need_skip_reason_and_accept_skip():
+    case = minimal_case(
+        disposition="BLOCKED",
+        blocked_prerequisite="requires virtual pump battery",
+        blocked_follow_up="run named bench procedure",
+    )
+    applicability, cases_doc, deviations_doc = minimal_results_docs(case)
+    skipped = validate_results(
+        applicability,
+        cases_doc,
+        deviations_doc,
+        payload(
+            [
+                {
+                    "case": case["id"],
+                    "variant": "default",
+                    "outcome": "skipped",
+                    "skip_reason": "needs the simulated pump or battery",
+                    "steps": [],
+                }
+            ]
+        ),
+    )
+    assert skipped["errors"] == []
+    assert skipped["summary"]["blocked"] == 1
+    assert skipped["summary"]["full_coverage"] is False
+
+    no_reason = validate_results(
+        applicability,
+        cases_doc,
+        deviations_doc,
+        payload(
+            [
+                {
+                    "case": case["id"],
+                    "variant": "default",
+                    "outcome": "skipped",
+                    "steps": [],
+                }
+            ]
+        ),
+    )
+    assert any("needs a skip reason" in error for error in no_reason["errors"])
+
+    passed = validate_results(
+        applicability,
+        cases_doc,
+        deviations_doc,
+        payload(
+            [
+                {
+                    "case": case["id"],
+                    "variant": "default",
+                    "outcome": "passed",
+                    "steps": [],
+                }
+            ]
+        ),
+    )
+    assert any("BLOCKED case expected skipped" in error for error in passed["errors"])
+
+
+def test_target_specific_pass_and_blocked_dispositions():
+    case = minimal_case(
+        disposition="PASS",
+        target_dispositions={"hardware_v0_3": "BLOCKED"},
+        blocked_prerequisite="requires virtual pump battery",
+        blocked_follow_up="run named bench procedure",
+    )
+    applicability, cases_doc, deviations_doc = minimal_results_docs(case)
+    passed = validate_results(
+        applicability,
+        cases_doc,
+        deviations_doc,
+        payload(
+            [
+                {
+                    "case": case["id"],
+                    "variant": "default",
+                    "outcome": "passed",
+                    "steps": [],
+                }
+            ]
+        ),
+    )
+    assert passed["errors"] == []
+    assert passed["summary"]["full_coverage"] is True
+
+    skipped = validate_results(
+        applicability,
+        cases_doc,
+        deviations_doc,
+        payload(
+            [
+                {
+                    "case": case["id"],
+                    "variant": "default",
+                    "outcome": "skipped",
+                    "skip_reason": "needs the simulated pump or battery",
+                    "steps": [],
+                }
+            ],
+            target="hardware_v0_3",
+        ),
+    )
+    assert skipped["errors"] == []
+    assert skipped["summary"]["blocked"] == 1
+    assert skipped["summary"]["full_coverage"] is False
+
+    unexpected_pass = validate_results(
+        applicability,
+        cases_doc,
+        deviations_doc,
+        payload(
+            [
+                {
+                    "case": case["id"],
+                    "variant": "default",
+                    "outcome": "passed",
+                    "steps": [],
+                }
+            ],
+            target="hardware_v0_3",
+        ),
+    )
+    assert any("BLOCKED case expected skipped" in error for error in unexpected_pass["errors"])
+
+
+def test_known_deviation_on_one_target_can_pass_on_another():
+    case = minimal_case(disposition="KNOWN_DEVIATION")
+    deviation = _deviation_for(
+        case["id"],
+        "wrong error code 0xff",
+        r"tests/ble_conformance/test_x\.py:12$",
+    )
+    applicability, cases_doc, deviations_doc = minimal_results_docs(case, [deviation])
+    passed_elsewhere = validate_results(
+        applicability,
+        cases_doc,
+        deviations_doc,
+        payload(
+            [
+                {
+                    "case": case["id"],
+                    "variant": "default",
+                    "outcome": "passed",
+                    "steps": [],
+                }
+            ],
+            target="hardware_v0_3",
+        ),
+    )
+    assert passed_elsewhere["errors"] == []
+    assert passed_elsewhere["summary"]["known_deviations"] == 0
+
+    failed_elsewhere = validate_results(
+        applicability,
+        cases_doc,
+        deviations_doc,
+        payload(
+            [
+                {
+                    "case": case["id"],
+                    "variant": "default",
+                    "outcome": "failed",
+                    "stage": "call",
+                    "exception_type": "AssertionError",
+                    "message": "wrong error code 0xff",
+                    "location": "tests/ble_conformance/test_x.py:12",
+                    "steps": [],
+                }
+            ],
+            target="hardware_v0_3",
+        ),
+    )
+    assert any("has no matching deviation entry" in error for error in failed_elsewhere["errors"])
+
+
+def test_reviewed_deviation_accepts_correct_partial_ordered_steps():
+    case = minimal_case(
+        disposition="PASS",
+        ordered=["one", "two", "three"],
+    )
+    deviation = _deviation_for(
+        case["id"],
+        "wrong error code 0xff",
+        r"tests/ble_conformance/test_x\.py:12$",
+    )
+    applicability, cases_doc, deviations_doc = minimal_results_docs(case, [deviation])
+    result = validate_results(
+        applicability,
+        cases_doc,
+        deviations_doc,
+        payload(
+            [
+                {
+                    "case": case["id"],
+                    "variant": "default",
+                    "outcome": "failed",
+                    "stage": "call",
+                    "exception_type": "AssertionError",
+                    "message": "wrong error code 0xff",
+                    "location": "tests/ble_conformance/test_x.py:12",
+                    "steps": ["one", "two"],
+                }
+            ]
+        ),
+    )
+    assert result["errors"] == []
+    assert result["summary"]["known_deviations"] == 1
+    assert result["summary"]["unexecuted_steps"] == 1
+    assert result["summary"]["full_coverage"] is False
+
+    wrong_prefix = validate_results(
+        applicability,
+        cases_doc,
+        deviations_doc,
+        payload(
+            [
+                {
+                    "case": case["id"],
+                    "variant": "default",
+                    "outcome": "failed",
+                    "stage": "call",
+                    "exception_type": "AssertionError",
+                    "message": "wrong error code 0xff",
+                    "location": "tests/ble_conformance/test_x.py:12",
+                    "steps": ["two", "one"],
+                }
+            ]
+        ),
+    )
+    assert any("ordered coverage mismatch" in error for error in wrong_prefix["errors"])
+
+
+def test_filtered_collection_skips_completeness_check():
+    case = minimal_case(disposition="PASS")
+    cases_doc = {"cases": [case]}
+    assert validate_collection(cases_doc, [], check_completeness=True)
+    assert validate_collection(cases_doc, [], check_completeness=False) == []
+
+
+def test_integration_ordered_deviation_accepts_partial_steps(tmp_path):
+    source = """import pytest
+from recording import record_step
+
+@pytest.mark.tc("IDS/SEN/RCP/BV-01-C")
+def test_ordered_deviation():
+    record_step("one")
+    record_step("two")
+    assert False, "wrong error code 0xff"
+"""
+    line = _line_of(source, "assert False")
+    case = minimal_case(disposition="PASS", ordered=["one", "two", "three"])
+    deviation = _deviation_for(
+        case["id"],
+        "wrong error code 0xff",
+        rf"tests/ble_conformance/test_dev\.py:{line}$",
+    )
+    completed, report = _run_temp_conformance(tmp_path, [case], [deviation], source)
+    assert completed.returncode == 0, completed.stdout + completed.stderr
+    assert report["validation_errors"] == []
+    assert report["results"][0]["steps"] == ["one", "two"]
+    assert report["summary"]["known_deviations"] == 1
+    assert report["summary"]["unexecuted_steps"] == 1
+
+
+def test_integration_skip_reason_is_recorded_in_json(tmp_path):
+    source = """import pytest
+
+@pytest.mark.tc("IDS/SEN/RCP/BV-01-C")
+def test_blocked_skip():
+    pytest.skip("needs the simulated pump or battery")
+"""
+    case = minimal_case(
+        disposition="BLOCKED",
+        blocked_prerequisite="requires virtual pump battery",
+        blocked_follow_up="run named bench procedure",
+    )
+    completed, report = _run_temp_conformance(tmp_path, [case], [], source)
+    assert completed.returncode == 0, completed.stdout + completed.stderr
+    assert report["validation_errors"] == []
+    assert report["results"][0]["outcome"] == "skipped"
+    assert report["results"][0]["skip_reason"] == "needs the simulated pump or battery"
+    assert report["summary"]["blocked"] == 1

@@ -135,8 +135,17 @@ def pytest_runtest_makereport(item, call):
     exception_type = ""
     message = ""
     location = ""
+    skip_reason = ""
     if report.failed:
         exception_type, message, location = _exception_details(call)
+    if report.skipped:
+        longrepr = report.longrepr
+        if isinstance(longrepr, tuple) and len(longrepr) >= 3:
+            skip_reason = str(longrepr[2])
+        elif longrepr is not None:
+            skip_reason = str(longrepr)
+        if skip_reason.startswith("Skipped: "):
+            skip_reason = skip_reason[len("Skipped: ") :]
     data = {
         "case": tc,
         "variant": variant,
@@ -146,6 +155,7 @@ def pytest_runtest_makereport(item, call):
         "exception_type": exception_type,
         "message": message,
         "location": location,
+        "skip_reason": skip_reason,
     }
     if report.when == "call" and raw_outcome == "failed":
         _, _, deviations_doc = getattr(item.config, "_conformance_inventory", (None, None, None))
@@ -190,6 +200,8 @@ def pytest_runtest_logreport(report):
     )
     if data.get("steps"):
         entry["steps"] = list(data["steps"])
+    if data.get("skip_reason"):
+        entry["skip_reason"] = data["skip_reason"]
     phase = data.get("phase", report.when)
     raw_outcome = data.get("outcome", report.outcome)
     if phase == "setup":
@@ -254,6 +266,8 @@ def pytest_sessionfinish(session, exitstatus):
             result["location"] = entry["location"]
         if entry.get("classification"):
             result["classification"] = entry["classification"]
+        if entry.get("skip_reason"):
+            result["skip_reason"] = entry["skip_reason"]
         results.append(result)
     inventory = getattr(config, "_conformance_inventory", None)
     applicability, cases_doc, deviations_doc = inventory or load_inventory(_ROOT)

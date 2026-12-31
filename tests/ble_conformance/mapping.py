@@ -119,6 +119,16 @@ def case_ordered_ids(case: dict[str, Any]) -> list[str]:
     return [identifier for item in ordered if (identifier := _entry_id(item)) is not None]
 
 
+def case_disposition(case: dict[str, Any], target: str) -> str | None:
+    overrides = case.get("target_dispositions", {})
+    if isinstance(overrides, dict):
+        if target in overrides:
+            return overrides[target]
+        if target.startswith("hardware_") and "hardware" in overrides:
+            return overrides["hardware"]
+    return case.get("disposition")
+
+
 def resolve_target(
     applicability: dict[str, Any],
     explicit_target: str | None,
@@ -338,11 +348,14 @@ def validate_inventory(
                 elif isinstance(entry, dict):
                     identifier = entry.get("id")
                     support = entry.get("support")
-                    extra = set(entry) - {"id", "support"}
+                    extra = set(entry) - {"id", "support", "note"}
                     if extra:
                         errors.append(f"{case_id}: {field_name} entry has unknown fields {sorted(extra)}")
                     if support is not None and support not in SUPPORT_STATES:
                         errors.append(f"{case_id}: {field_name} entry {identifier!r} has invalid support {support!r}")
+                    note = entry.get("note")
+                    if note is not None and (not isinstance(note, str) or not note.strip()):
+                        errors.append(f"{case_id}: {field_name} entry {identifier!r} has an empty note")
                 else:
                     identifier = None
                 if not isinstance(identifier, str) or not identifier:
@@ -355,6 +368,29 @@ def validate_inventory(
             prereqs = case["prerequisites"]
             if not isinstance(prereqs, list) or any(not isinstance(v, str) or not v for v in prereqs):
                 errors.append(f"{case_id}: prerequisites must be a list of non-empty strings")
+
+        target_overrides = case.get("target_dispositions")
+        blocked_required = disposition == "BLOCKED"
+        if target_overrides is not None:
+            if not isinstance(target_overrides, dict) or not target_overrides:
+                errors.append(f"{case_id}: target_dispositions must be a non-empty mapping")
+            else:
+                for target_name, override in target_overrides.items():
+                    if not isinstance(target_name, str) or target_name not in targets:
+                        errors.append(f"{case_id}: unknown target in target_dispositions: {target_name!r}")
+                    if override not in DISPOSITIONS:
+                        errors.append(f"{case_id}: unknown target disposition {override!r}")
+                    elif override == "NOT_APPLICABLE":
+                        errors.append(f"{case_id}: target_dispositions may not override to NOT_APPLICABLE")
+                    elif override == "BLOCKED":
+                        blocked_required = True
+        if blocked_required:
+            prerequisite = case.get("blocked_prerequisite")
+            follow_up = case.get("blocked_follow_up")
+            if not isinstance(prerequisite, str) or not prerequisite.strip():
+                errors.append(f"{case_id}: BLOCKED needs blocked_prerequisite")
+            if not isinstance(follow_up, str) or not follow_up.strip():
+                errors.append(f"{case_id}: BLOCKED needs blocked_follow_up")
 
         exclusion = case.get("exclusion")
         if disposition == "NOT_APPLICABLE":
@@ -385,6 +421,8 @@ def validate_inventory(
                 errors.append(f"{case_id}: applicability is false but disposition is {disposition}")
             elif not isinstance(exclusion, str) or not exclusion:
                 errors.append(f"{case_id}: unexplained exclusion")
+            if target_overrides:
+                errors.append(f"{case_id}: excluded case cannot set target_dispositions")
         elif value is True:
             if disposition == "NOT_APPLICABLE":
                 errors.append(f"{case_id}: applicability is true but disposition is NOT_APPLICABLE")
@@ -469,7 +507,11 @@ def validate_inventory(
     return errors
 
 
-def validate_collection(cases_doc: dict[str, Any], collected: Iterable[CollectedCase]) -> list[str]:
+def validate_collection(
+    cases_doc: dict[str, Any],
+    collected: Iterable[CollectedCase],
+    check_completeness: bool = True,
+) -> list[str]:
     """Check collected pytest owners against the case inventory and required variants."""
     errors: list[str] = []
     cases = {case["id"]: case for case in cases_doc.get("cases", []) if "id" in case}
@@ -508,11 +550,12 @@ def validate_collection(cases_doc: dict[str, Any], collected: Iterable[Collected
             continue
         if disposition in TEST_REQUIRED_DISPOSITIONS:
             if not items:
-                errors.append(f"{case_id}: missing required test variants {sorted(required)}")
+                if check_completeness:
+                    errors.append(f"{case_id}: missing required test variants {sorted(required)}")
             else:
                 missing = sorted(required - collected_variants)
                 extra = sorted(collected_variants - required)
-                if missing:
+                if missing and check_completeness:
                     errors.append(f"{case_id}: missing required variants {missing}")
                 if extra:
                     errors.append(f"{case_id}: extra variants {extra}")
@@ -598,6 +641,7 @@ def validate_results(
     filtered = bool(payload.get("filtered", False))
     if not isinstance(target, str) or not target:
         errors.append("report: target is required")
+        target = ""
     elif target not in targets:
         errors.append(f"report: unknown target {target!r}")
     if not isinstance(payload.get("filtered", False), bool):
@@ -634,7 +678,7 @@ def validate_results(
             continue
         seen.add(key)
         case = cases[tc]
-        disposition = case.get("disposition")
+        disposition = case_disposition(case, target)
         if disposition in {"NOT_APPLICABLE", "PENDING"}:
             errors.append(f"{tc} {variant}: result conflicts with {disposition} disposition")
             continue
@@ -644,24 +688,16 @@ def validate_results(
         if not isinstance(steps, list):
             errors.append(f"{tc} {variant}: steps must be a list")
             steps = []
-        if ordered and steps != ordered:
-            unexecuted_steps += sum(
-                1
-                for index, step in enumerate(ordered)
-                if index >= len(steps) or steps[index] != step
-            )
-            errors.append(
-                f"{tc} {variant}: ordered coverage mismatch, expected {ordered!r}, got {steps!r}"
-            )
 
-        deviation = _result_deviation(deviations, tc, variant, target or "")
+        deviation = _result_deviation(deviations, tc, variant, target)
         stage = result.get("stage", "call")
         message = result.get("message", "")
+        skip_reason = result.get("skip_reason")
+        known_deviation = False
         if deviation is not None:
             if deviation.get("review_status") != "reviewed":
                 errors.append(f"{tc} {variant}: declared deviation is not reviewed")
-                continue
-            if outcome == "passed":
+            elif outcome == "passed":
                 errors.append(f"{tc} {variant}: unexpected pass of declared deviation")
             elif outcome != "failed" or stage != "call":
                 errors.append(
@@ -678,33 +714,56 @@ def validate_results(
             ):
                 errors.append(f"{tc} {variant}: failure location does not match declared deviation")
             else:
+                known_deviation = True
                 known_deviations += 1
-            continue
+        else:
+            if disposition == "PASS":
+                if outcome != "passed":
+                    reason = f" (reason: {skip_reason})" if outcome == "skipped" and skip_reason else ""
+                    errors.append(f"{tc} {variant}: expected passed, got {outcome}{reason}")
+            elif disposition == "FAIL":
+                errors.append(f"{tc} {variant}: recorded FAIL result")
+            elif disposition == "BLOCKED":
+                if outcome != "skipped":
+                    errors.append(f"{tc} {variant}: BLOCKED case expected skipped, got {outcome}")
+                elif not isinstance(skip_reason, str) or not skip_reason.strip():
+                    errors.append(f"{tc} {variant}: skipped BLOCKED case needs a skip reason")
+            elif disposition == "KNOWN_DEVIATION":
+                if outcome != "passed":
+                    errors.append(f"{tc} {variant}: KNOWN_DEVIATION case has no matching deviation entry")
 
-        if disposition == "PASS":
-            if outcome != "passed":
-                errors.append(f"{tc} {variant}: expected passed, got {outcome}")
-        elif disposition == "FAIL":
-            errors.append(f"{tc} {variant}: recorded FAIL result")
-        elif disposition == "BLOCKED":
-            if outcome != "skipped":
-                errors.append(f"{tc} {variant}: BLOCKED case expected skipped, got {outcome}")
-        elif disposition == "KNOWN_DEVIATION":
-            errors.append(f"{tc} {variant}: KNOWN_DEVIATION case has no matching deviation entry")
+        if ordered and steps != ordered:
+            if known_deviation and steps == ordered[: len(steps)]:
+                unexecuted_steps += len(ordered) - len(steps)
+            else:
+                unexecuted_steps += sum(
+                    1
+                    for index, step in enumerate(ordered)
+                    if index >= len(steps) or steps[index] != step
+                )
+                errors.append(
+                    f"{tc} {variant}: ordered coverage mismatch, expected {ordered!r}, got {steps!r}"
+                )
 
     missing_results = 0
     for case_id, case in cases.items():
-        disposition = case.get("disposition")
-        if disposition not in TEST_REQUIRED_DISPOSITIONS | {"BLOCKED"}:
+        disposition = case_disposition(case, target)
+        if disposition not in TEST_REQUIRED_DISPOSITIONS:
             continue
         for variant in case_variants(case):
             if (case_id, variant) not in seen:
                 missing_results += 1
                 if not filtered:
                     errors.append(f"{case_id} {variant}: missing test result")
-    pending = sum(1 for c in cases.values() if c.get("disposition") == "PENDING")
-    not_applicable = sum(1 for c in cases.values() if c.get("disposition") == "NOT_APPLICABLE")
-    blocked = sum(1 for c in cases.values() if c.get("disposition") == "BLOCKED")
+
+    expected_counts = {disposition: 0 for disposition in DISPOSITIONS}
+    for case in cases.values():
+        disposition = case_disposition(case, target)
+        if disposition in expected_counts:
+            expected_counts[disposition] += 1
+    pending = expected_counts["PENDING"]
+    not_applicable = expected_counts["NOT_APPLICABLE"]
+    blocked = expected_counts["BLOCKED"]
     full_coverage = (
         not filtered
         and pending == 0
