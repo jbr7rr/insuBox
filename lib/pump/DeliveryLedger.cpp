@@ -575,6 +575,7 @@ void DeliveryLedger::resetLogPageState()
     mNextSequence = 1U;
     mPersistedSeqFloor = 0U;
     mSeqFloorCorrupt = false;
+    mLogReadFailed = false;
     mLogLoadIncomplete = false;
     mLogPagesCorrupt = false;
     mLogUnsaved = false;
@@ -591,6 +592,7 @@ void DeliveryLedger::loadLogSequenceFloor()
     }
     if (status == BlobStatus::READ_FAILED)
     {
+        mLogReadFailed = true;
         mLogLoadIncomplete = true;
         return;
     }
@@ -640,6 +642,7 @@ void DeliveryLedger::loadLogPages()
         if (readRc != 0 && readRc != -EILSEQ && readRc != -ENOSPC)
         {
             LOG_WRN("Transient read error on log page %zu (rc=%d); preserving page", pageIdx, readRc);
+            mLogReadFailed = true;
             mLogLoadIncomplete = true;
             continue;
         }
@@ -864,6 +867,12 @@ int DeliveryLedger::recoverHistory(time_t now)
 int DeliveryLedger::recoverLogPages()
 {
     loadLogPages();
+    if (mLogReadFailed)
+    {
+        LOG_ERR("Transient read error on log page or sequence floor; aborting recovery before deleting pages");
+        mCorruptKeysMask |= CORRUPT_LOG_PAGES;
+        return -EIO;
+    }
     if (!mLogPagesCorrupt && !mSeqFloorCorrupt)
     {
         if (mLogLoadIncomplete)

@@ -5409,10 +5409,11 @@ TEST_F(PumpServiceTest, storageFaultReset_Should_CloseOrphanedTbrExactlyOnceAcro
 
 TEST_F(PumpServiceTest, faultRaiseAndClear_Should_LogMatchingInstanceIdWithPendingThenConfirmed)
 {
-    // Arrange: raise a first unrelated alarm so the fault instance ID is non-zero
+    // Arrange: set a non-zero IDS base and raise two faults so their assigned IDs are distinct and match live IDS
+    constexpr uint16_t FIRST_ID = 0x1234U;
+    mDispatcher.dispatch(AnnunciationIdBaseUpdated{FIRST_ID});
     EXPECT_CALL(mMockDevice, onStopBolusRequest()).Times(2);
     mService.emitHardwareFault(AnnunciationType::OCCLUSION_DETECTED);
-    mService.flushCommands();
     mService.emitHardwareFault(AnnunciationType::MECHANICAL_ISSUE);
     mService.flushCommands();
 
@@ -5420,28 +5421,36 @@ TEST_F(PumpServiceTest, faultRaiseAndClear_Should_LogMatchingInstanceIdWithPendi
     mDispatcher.dispatch(ClearHardwareFault{});
     mService.flushCommands();
 
-    // Assert: MECHANICAL_ISSUE raise is PENDING and clear is CONFIRMED with matching non-zero instance ID
+    // Assert: both raises have distinct IDs based on FIRST_ID, and clear matches MECHANICAL_ISSUE with CONFIRMED
     const DeliveryLedger &ledger = mService.getDeliveryLedger();
-    std::optional<LedgerLogEntry> raiseEntry;
-    std::optional<LedgerLogEntry> clearEntry;
+    std::optional<LedgerLogEntry> occlusionRaise;
+    std::optional<LedgerLogEntry> mechRaise;
+    std::optional<LedgerLogEntry> mechClear;
     for (size_t i = 0U; i < ledger.getLogCount(); ++i)
     {
         LedgerLogEntry e{};
         ASSERT_TRUE(ledger.getLogEntry(i, e));
-        if (e.type == LedgerEventType::FAULT && e.code == static_cast<uint16_t>(AnnunciationType::MECHANICAL_ISSUE))
+        if (e.type == LedgerEventType::FAULT && e.code == static_cast<uint16_t>(AnnunciationType::OCCLUSION_DETECTED))
+        {
+            occlusionRaise = e;
+        }
+        else if (e.type == LedgerEventType::FAULT &&
+                 e.code == static_cast<uint16_t>(AnnunciationType::MECHANICAL_ISSUE))
         {
             if (history_detail::high(e.detail) == AnnunciationEventState::PENDING)
             {
-                raiseEntry = e;
+                mechRaise = e;
             }
             else if (history_detail::high(e.detail) == AnnunciationEventState::CONFIRMED)
             {
-                clearEntry = e;
+                mechClear = e;
             }
         }
     }
-    ASSERT_TRUE(raiseEntry.has_value());
-    ASSERT_TRUE(clearEntry.has_value());
-    EXPECT_NE(history_detail::low(raiseEntry->detail), 0U);
-    EXPECT_EQ(history_detail::low(clearEntry->detail), history_detail::low(raiseEntry->detail));
+    ASSERT_TRUE(occlusionRaise.has_value());
+    ASSERT_TRUE(mechRaise.has_value());
+    ASSERT_TRUE(mechClear.has_value());
+    EXPECT_EQ(history_detail::low(occlusionRaise->detail), FIRST_ID);
+    EXPECT_EQ(history_detail::low(mechRaise->detail), static_cast<uint16_t>(FIRST_ID + 1U));
+    EXPECT_EQ(history_detail::low(mechClear->detail), history_detail::low(mechRaise->detail));
 }

@@ -16,6 +16,11 @@ struct PumpAnnunciationStatus
     bool cancel;
 };
 
+struct AnnunciationIdBaseUpdated
+{
+    uint16_t firstId{0U};
+};
+
 enum class RequestSource : uint8_t
 {
     OTHER = 0U, ///< Shell and tests

@@ -626,6 +626,7 @@ private:
     uint32_t mNextSequence{1U};
     uint32_t mPersistedSeqFloor{0U};
     bool mSeqFloorCorrupt{false};
+    bool mLogReadFailed{false};
     bool mLogLoadIncomplete{false};
     bool mLogPagesCorrupt{false};
     bool mLogUnsaved{false}; ///< The active page in RAM is newer than the one in flash.

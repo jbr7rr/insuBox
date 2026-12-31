@@ -2244,3 +2244,41 @@ TEST(DeliveryLedgerTest, RecoverNewestCorruptLogPage_PersistsSequenceFloorAcross
     ASSERT_EQ(rebooted.init(), 0);
     EXPECT_GE(rebooted.getNextLogSequence(), 65U);
 }
+
+TEST(DeliveryLedgerTest, RecoverLogPages_AbortsWithoutDeletingOrWritingFloor_OnTransientReadError)
+{
+    // Arrange: 80 entries across page 0 (1..32), page 1 (33..64), page 2 (65..80); corrupt page 2
+    InMemoryStorage storage;
+    {
+        DeliveryLedger setup(storage);
+        ASSERT_EQ(setup.init(), 0);
+        for (size_t i = 0U; i < 80U; ++i)
+        {
+            ASSERT_EQ(setup.appendLog(LedgerEventType::ALARM, 0.0f, static_cast<uint16_t>(i + 1U),
+                                      1700000000 + static_cast<time_t>(i)),
+                      0);
+        }
+    }
+    storage.corruptKey(StorageKey::LOG_PAGE_BASE + 2U, {0xBA, 0xAD, 0xF0, 0x0D});
+
+    DeliveryLedger ledger(storage);
+    ASSERT_EQ(ledger.init(), -EIO);
+
+    // Inject transient -EIO on page 1 during reset
+    storage.setFailReadKey(StorageKey::LOG_PAGE_BASE + 1U, -EIO);
+
+    // Act
+    const int resetRc = ledger.resetCorruptedState(1700001000);
+
+    // Assert: recovery aborted before persisting floor or deleting page 2
+    EXPECT_NE(resetRc, 0);
+    EXPECT_TRUE(storage.hasKey(StorageKey::LOG_PAGE_BASE + 2U));
+    EXPECT_FALSE(storage.hasKey(StorageKey::LOG_SEQ_FLOOR));
+
+    // Restore reads and reboot: must still detect corrupt page 2 instead of silently reusing 65..80
+    storage.clearFailReadKey();
+    DeliveryLedger rebooted(storage);
+    EXPECT_EQ(rebooted.init(), -EIO);
+    ASSERT_EQ(rebooted.resetCorruptedState(1700002000), 0);
+    EXPECT_GE(rebooted.getNextLogSequence(), 97U);
+}

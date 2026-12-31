@@ -452,6 +452,10 @@ void PumpService::subscribeEvents()
     ok = mDispatcher.subscribe<PumpAnnunciationStatus>([this](const PumpAnnunciationStatus &status) {
         handleAnnunciationAudio(status);
     }) && ok;
+    ok = mDispatcher.subscribe<AnnunciationIdBaseUpdated>([this](const AnnunciationIdBaseUpdated &event) {
+        utils::lock_guard lock(mMutex);
+        mFirstAnnunciationId = event.firstId;
+    }) && ok;
     ok = subscribeTimeEvents() && ok;
     subscribeTherapyEvents(ok);
 
@@ -899,8 +903,8 @@ int PumpService::closeUnclosedTbrOnBootLocked()
 int PumpService::appendAnnunciationLogLocked(LedgerEventType type, float units, AnnunciationType annunciation,
                                              time_t now, uint16_t state)
 {
-    const uint16_t instanceId =
-        mActiveAnnunciations.sequenceOf(annunciation).value_or(mActiveAnnunciations.nextAnnunciationSequence);
+    const auto seq = mActiveAnnunciations.sequenceOf(annunciation);
+    const uint16_t instanceId = seq.has_value() ? static_cast<uint16_t>(mFirstAnnunciationId + *seq) : 0U;
     return mLedger.appendLog(type, units, static_cast<uint16_t>(annunciation), now,
                              history_detail::pack(instanceId, state));
 }
@@ -2682,27 +2686,6 @@ void PumpService::handlePendingHardwareFaults()
         {
             mFaultPersistDirty = false;
         }
-        const time_t now = mClock.now();
-        if ((mask & FaultLockoutFlags::OCCLUSION) != 0U)
-        {
-            (void)appendAnnunciationLogLocked(LedgerEventType::FAULT, 0.0f, AnnunciationType::OCCLUSION_DETECTED,
-                                              (now > 0) ? now : 0);
-        }
-        if ((mask & FaultLockoutFlags::HARDWARE) != 0U)
-        {
-            (void)appendAnnunciationLogLocked(LedgerEventType::FAULT, 0.0f, AnnunciationType::MECHANICAL_ISSUE,
-                                              (now > 0) ? now : 0);
-        }
-        if ((mask & FaultLockoutFlags::RESERVOIR_EMPTY) != 0U)
-        {
-            (void)appendAnnunciationLogLocked(LedgerEventType::FAULT, 0.0f, AnnunciationType::RESERVOIR_EMPTY,
-                                              (now > 0) ? now : 0);
-        }
-        if ((mask & FaultLockoutFlags::MAGNETIC) != 0U)
-        {
-            (void)appendAnnunciationLogLocked(LedgerEventType::FAULT, 0.0f, AnnunciationType::MAGNETIC_FAULT,
-                                              (now > 0) ? now : 0);
-        }
     }
 
     if (clearMagneticWarning)
@@ -2724,6 +2707,32 @@ void PumpService::handlePendingHardwareFaults()
     if ((mask & FaultLockoutFlags::MAGNETIC) != 0U)
     {
         emitAnnunciation(AnnunciationType::MAGNETIC_FAULT, false);
+    }
+
+    // Log after emitting so each fault records its actual assigned IDS instance ID (even in a multi-fault batch)
+    {
+        utils::lock_guard lock(mMutex);
+        const time_t now = mClock.now();
+        if ((mask & FaultLockoutFlags::OCCLUSION) != 0U)
+        {
+            (void)appendAnnunciationLogLocked(LedgerEventType::FAULT, 0.0f, AnnunciationType::OCCLUSION_DETECTED,
+                                              (now > 0) ? now : 0);
+        }
+        if ((mask & FaultLockoutFlags::HARDWARE) != 0U)
+        {
+            (void)appendAnnunciationLogLocked(LedgerEventType::FAULT, 0.0f, AnnunciationType::MECHANICAL_ISSUE,
+                                              (now > 0) ? now : 0);
+        }
+        if ((mask & FaultLockoutFlags::RESERVOIR_EMPTY) != 0U)
+        {
+            (void)appendAnnunciationLogLocked(LedgerEventType::FAULT, 0.0f, AnnunciationType::RESERVOIR_EMPTY,
+                                              (now > 0) ? now : 0);
+        }
+        if ((mask & FaultLockoutFlags::MAGNETIC) != 0U)
+        {
+            (void)appendAnnunciationLogLocked(LedgerEventType::FAULT, 0.0f, AnnunciationType::MAGNETIC_FAULT,
+                                              (now > 0) ? now : 0);
+        }
     }
     if (storageError)
     {

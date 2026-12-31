@@ -394,6 +394,7 @@ private:
     uint32_t mPhoneProfileChanges{0U};
     uint32_t mSnapshotSequence{0U};
     uint32_t mInFlightStartStopGeneration{0U};
+    uint16_t mFirstAnnunciationId{0U};
     float mPrimeStartReservoirUnits{0.0f};
 
     static IPumpDevice &getPumpDevice(IPumpDeviceCallback &pumpDeviceCallback);
