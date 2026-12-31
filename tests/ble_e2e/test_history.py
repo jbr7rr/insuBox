@@ -5,8 +5,8 @@ import asyncio
 import pytest
 from bumble.att import ATT_Error, ErrorCode
 
-from phone import IDD_COMMAND, IDD_HISTORY_DATA, IDD_RECORD_ACCESS, IDD_STATUS_READER
-from steps import (
+from ble_common.phone import IDD_COMMAND, IDD_HISTORY_DATA, IDD_RECORD_ACCESS, IDD_STATUS_READER
+from ble_common.steps import (
     CANCEL_TBR,
     COMMANDED,
     STOP,
