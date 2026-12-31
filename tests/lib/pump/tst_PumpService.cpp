@@ -556,7 +556,7 @@ TEST(PumpServiceRecoveryTest, StorageFaultResetPreservesHealthyLimitsAndRequires
         tight.maxSingleBolusUnits = 2.0f;
         ASSERT_EQ(setup.saveSafetyLimits(tight), 0);
     }
-    storage.corruptKey("hist", {0xDE, 0xAD, 0xBE, 0xEF});
+    storage.corruptKey(StorageKey::HISTORY, {0xDE, 0xAD, 0xBE, 0xEF});
 
     EventDispatcher disp;
     StrictMock<MockPumpDevice> dev;
@@ -1101,7 +1101,7 @@ TEST(PumpServiceQueueFullTest, StorageStall_Should_NotBlockStopOrNonCriticalIngr
     k_sem_init(&inWrite, 0, 1);
     k_sem_init(&releaseWrite, 0, 1);
     bool stallArmed = true;
-    storage.setOnWrite([&](const std::string &) {
+    storage.setOnWrite([&](uint32_t) {
         if (stallArmed)
         {
             stallArmed = false;
@@ -2403,8 +2403,8 @@ TEST_F(PumpServiceTest, StopAndUsbAttachDuringBolusProgrammedLogWritePreventDevi
     // Case 1: StopBolus arrives during the lg00 write in beginDeliveryLocked -> 0 onBolusRequest calls
     makePumpReady(200.0f);
     bool injectedStop = false;
-    mStorage.setOnWrite([&](const std::string &key) {
-        if (!injectedStop && key == "lg00")
+    mStorage.setOnWrite([&](uint32_t key) {
+        if (!injectedStop && key == StorageKey::LOG_PAGE_BASE)
         {
             injectedStop = true;
             mDispatcher.dispatch(StopBolus{});
@@ -2422,8 +2422,8 @@ TEST_F(PumpServiceTest, StopAndUsbAttachDuringBolusProgrammedLogWritePreventDevi
 
     // Case 2: USB attach arrives during the lg00 write in beginDeliveryLocked -> 0 onBolusRequest calls
     bool injectedUsb = false;
-    mStorage.setOnWrite([&](const std::string &key) {
-        if (!injectedUsb && key == "lg00")
+    mStorage.setOnWrite([&](uint32_t key) {
+        if (!injectedUsb && key == StorageKey::LOG_PAGE_BASE)
         {
             injectedUsb = true;
             mDispatcher.dispatch(UsbConnectionStateChanged{true});
@@ -2771,7 +2771,7 @@ TEST(PumpServiceRecoveryTest, hourlyCap_Should_CountInsulin_When_TheClockIsCorre
         ASSERT_EQ(ledger.beginDelivery(DeliveryKind::BOLUS, 6.0f, 100.0f, SUMMER_NIGHT - 58 * 60), 0);
         ASSERT_EQ(ledger.commitDelivery(6.0f, 94.0f, false, SUMMER_NIGHT - 58 * 60), 0);
     }
-    storage.setFailReadKey("hist");
+    storage.setFailReadKey(StorageKey::HISTORY);
     EventDispatcher dispatcher;
     StrictMock<MockPumpDevice> device;
     FakeClock clock{SUMMER_NIGHT};
@@ -2781,7 +2781,7 @@ TEST(PumpServiceRecoveryTest, hourlyCap_Should_CountInsulin_When_TheClockIsCorre
     allowAudioCalls(device);
     EXPECT_CALL(device, init()).Times(1);
     service.init();
-    storage.setFailReadKey("");
+    storage.clearFailReadKey();
     service.tickBasal();
 
     // Act: 5 minutes forward is no jump, so nobody has to acknowledge it
@@ -2869,7 +2869,7 @@ namespace
         /// Keep a copy of the storage after every write from now on.
         void recordWrites()
         {
-            mStorage.setOnWrite([this](const std::string &key) {
+            mStorage.setOnWrite([this](uint32_t key) {
                 mWrittenKeys.push_back(key);
                 mPowerCuts.push_back(mStorage);
             });
@@ -2880,7 +2880,7 @@ namespace
         {
             mStorage.setOnWrite(nullptr);
             ASSERT_GT(mWrittenKeys.size(), 1U);
-            EXPECT_EQ(mWrittenKeys[0], "stopped");
+            EXPECT_EQ(mWrittenKeys[0], StorageKey::THERAPY_STOPPED);
             for (InMemoryStorage &storage : mPowerCuts)
             {
                 storage.setOnWrite(nullptr);
@@ -2907,7 +2907,7 @@ namespace
         }
 
         std::vector<RequestAnswer> mAnswers;
-        std::vector<std::string> mWrittenKeys;
+        std::vector<uint32_t> mWrittenKeys;
         std::vector<InMemoryStorage> mPowerCuts;
         PumpTherapySnapshot mSnapshot{};
         uint32_t mDeliveryId{0U};
@@ -3211,7 +3211,10 @@ TEST(TherapyStopRestartTest, therapy_Should_StayStopped_After_ARestart)
             ASSERT_FALSE(ledger.isTherapyStopped());
             ASSERT_EQ(ledger.saveTherapyStopped(readable), 0);
         }
-        storage.setFailReadKey(readable ? "" : "stopped"); // Unknown counts as stopped
+        if (!readable)
+        {
+            storage.setFailReadKey(StorageKey::THERAPY_STOPPED); // Unknown counts as stopped
+        }
         EventDispatcher dispatcher;
         StrictMock<MockPumpDevice> device;
         FakeClock clock{SUMMER_NIGHT};
@@ -3611,7 +3614,7 @@ TEST(TherapyStopRestartTest, stop_Should_BeSaved_When_TheOldStateCouldNotBeRead)
         ASSERT_EQ(ledger.init(), 0);
         ASSERT_EQ(ledger.saveTherapyStopped(false), 0);
     }
-    storage.setFailReadKey("stopped");
+    storage.setFailReadKey(StorageKey::THERAPY_STOPPED);
     EventDispatcher dispatcher;
     StrictMock<MockPumpDevice> device;
     FakeClock clock{SUMMER_NIGHT};
@@ -3619,7 +3622,7 @@ TEST(TherapyStopRestartTest, stop_Should_BeSaved_When_TheOldStateCouldNotBeRead)
     allowAudioCalls(device);
     EXPECT_CALL(device, init()).Times(1);
     service.init();
-    storage.setFailReadKey("");
+    storage.clearFailReadKey();
 
     // Act
     dispatcher.dispatch(StopTherapy{});
@@ -3701,7 +3704,7 @@ TEST_F(TherapyRequestTest, bolus_Should_NotStart_When_SavingItTakesTooLong)
 {
     // Arrange
     mClock.setUptime(100);
-    mStorage.setOnWrite([this](const std::string &) { mClock.setUptime(120); });
+    mStorage.setOnWrite([this](uint32_t) { mClock.setUptime(120); });
 
     // Act
     dispatchAndFlush(BolusRequest{1.0f, mClock.now(), PHONE_REQUEST});
@@ -3974,8 +3977,8 @@ TEST_F(TherapyRequestTest, phoneResume_Should_BeRefused_When_SavingTheStopTakesT
 {
     // Arrange: the tone puts the command work ahead of the stop work, so the resume handles the stop
     int stopWrites = 0;
-    mStorage.setOnWrite([this, &stopWrites](const std::string &key) {
-        if (key == "stopped" && ++stopWrites == 1)
+    mStorage.setOnWrite([this, &stopWrites](uint32_t key) {
+        if (key == StorageKey::THERAPY_STOPPED && ++stopWrites == 1)
         {
             mClock.advance(45);
         }
@@ -4909,4 +4912,84 @@ TEST_F(PumpServiceTest, StopSupersedesQueuedRetractAndFollowsUpStopDuringRetract
 
     // Assert
     EXPECT_TRUE(dispatchedStopInSnapshot);
+}
+
+TEST_F(PumpServiceTest, StorageFaultReset_Should_StopTherapyWhenLimitsDamagedAndPreserveWhenTemporarilyUnreadable)
+{
+    // Case 1: damaged limits -> reset sets CHILD defaults and stops therapy
+    {
+        InMemoryStorage storage;
+        storeUtcTimeZone(storage);
+        {
+            DeliveryLedger setup(storage);
+            ASSERT_EQ(setup.init(), 0);
+            SafetyLimits adult{};
+            adult.maxSingleBolusUnits = 15.0f;
+            adult.maxHourlyDeliveryUnits = 20.0f;
+            adult.maxBasalRateUph = 4.0f;
+            ASSERT_EQ(setup.saveSafetyLimits(adult), 0);
+            BasalProfile profile{};
+            profile.segmentCount = 1U;
+            profile.segments[0] = BasalSegment{0U, 2.5f};
+            ASSERT_EQ(setup.saveBasalProfile(profile), 0);
+        }
+        storage.flipBit(StorageKey::LIMITS, 10U, 0x01U);
+
+        EventDispatcher disp;
+        ::testing::NiceMock<MockPumpDevice> dev;
+        FakeClock clock{1700000000};
+        TestablePumpService svc(disp, dev, storage, clock);
+        allowAudioCalls(dev);
+        svc.init();
+        ASSERT_TRUE(svc.getSafetySupervisor().hasFault(FaultLockoutFlags::STORAGE));
+
+        // Act
+        disp.dispatch(StorageFaultReset{});
+        svc.flushCommands();
+
+        // Assert
+        EXPECT_FALSE(svc.getSafetySupervisor().hasFault(FaultLockoutFlags::STORAGE));
+        EXPECT_TRUE(svc.getSafetySupervisor().isTherapyStopped());
+        EXPECT_LE(svc.getDeliveryLedger().getBasalProfile().segments[0].rateUph,
+                  svc.getSafetySupervisor().getLimits().maxBasalRateUph);
+    }
+
+    // Case 2: temporary read error on limits -> reset stays locked while unreadable, then preserves limits
+    {
+        InMemoryStorage storage;
+        storeUtcTimeZone(storage);
+        {
+            DeliveryLedger setup(storage);
+            ASSERT_EQ(setup.init(), 0);
+            SafetyLimits tight{};
+            tight.maxSingleBolusUnits = 2.0f;
+            tight.maxHourlyDeliveryUnits = 3.0f;
+            tight.maxBasalRateUph = 1.0f;
+            ASSERT_EQ(setup.saveSafetyLimits(tight), 0);
+        }
+        storage.setFailReadKey(StorageKey::LIMITS);
+
+        EventDispatcher disp;
+        ::testing::NiceMock<MockPumpDevice> dev;
+        FakeClock clock{1700000000};
+        TestablePumpService svc(disp, dev, storage, clock);
+        allowAudioCalls(dev);
+        svc.init();
+        ASSERT_TRUE(svc.getSafetySupervisor().hasFault(FaultLockoutFlags::STORAGE));
+
+        // Act: reset while read still fails -> remains locked
+        disp.dispatch(StorageFaultReset{});
+        svc.flushCommands();
+        EXPECT_TRUE(svc.getSafetySupervisor().hasFault(FaultLockoutFlags::STORAGE));
+
+        // Act: read error clears, reset again -> original tight limits preserved, therapy not stopped
+        storage.clearFailReadKey();
+        disp.dispatch(StorageFaultReset{});
+        svc.flushCommands();
+
+        // Assert
+        EXPECT_FALSE(svc.getSafetySupervisor().hasFault(FaultLockoutFlags::STORAGE));
+        EXPECT_FLOAT_EQ(svc.getSafetySupervisor().getLimits().maxSingleBolusUnits, 2.0f);
+        EXPECT_FALSE(svc.getSafetySupervisor().isTherapyStopped());
+    }
 }

@@ -7,9 +7,9 @@
 #include <cstdint>
 #include <ctime>
 #include <pump/HistoryTypes.h>
-#include <pump/IStorage.h>
 #include <pump/SafetyTypes.h>
 #include <pump/TimeZoneSetting.h>
+#include <utils/IStorage.h>
 
 struct DeliveryRecord
 {
@@ -520,31 +520,43 @@ private:
         bool valid{false};
     };
 
+    enum class BlobStatus : uint8_t
+    {
+        OK = 0U,
+        NOT_FOUND = 1U,
+        CORRUPT = 2U,
+        READ_FAILED = 3U ///< Can be temporary: the data in storage may still be intact.
+    };
+
     int persistHistory();
     int persistActiveLogPage();
     int persistInFlight();
     int loadAllState();
-    int applyBootScanState(const void *scanPtr);
-    int loadHistory();
-    int readHistory();
-    int parseHistoryBlob(int histRc, const void *data, size_t histLen);
-    int finalizeLoadedHistory(int shiftRc, int historyRc);
-    int loadInFlight();
-    void applyLoadedTherapyStopped(uint8_t statusCode, uint32_t therapyCode);
-    void applyLoadedTimeZone(uint8_t statusCode, const void *zoneBlob);
+    BlobStatus loadLimits();
+    BlobStatus loadBasal();
+    BlobStatus loadPlunger();
+    BlobStatus loadInFlight();
+    BlobStatus loadFaults();
+    BlobStatus loadMissedShift();
+    BlobStatus readHistory();
+    BlobStatus loadHistory();
+    BlobStatus finalizeLoadedHistory(BlobStatus shiftStatus, BlobStatus historyStatus);
+    void loadTimeZone();
+    void loadTherapyStopped();
     void resetLogPageState();
-    void handleScannedLogPage(size_t pageIdx, int readRc, const void *data, size_t len, bool &foundAny,
-                              uint32_t &maxLastSeq, uint32_t &corruptMask);
-    void finishLogPageScan(bool foundAny, uint32_t maxLastSeq, uint32_t corruptMask);
+    void loadLogPages();
+    int recoverLimits(bool &limitsWereReset);
+    int recoverBasal();
+    int recoverPlunger();
     int recoverInFlight();
-    int loadMissedShift();
+    int recoverHistory(time_t now);
+    int recoverFaults();
+    void clampBasalToLimitsIfNeeded();
     int storeMissedShift(int64_t totalSec);
     int rememberShift(int64_t deltaSec);
     int applyMissedShift();
     bool moveHistory(int64_t deltaSec, int64_t latestSec);
-    int recoverHistory(time_t now);
     void keepNextDeliveryIdAfterInFlight();
-    void loadLogPages();
     void collectOrderedLogPages(std::array<uint8_t, LOG_PAGE_COUNT> &outOrder, size_t &outPageCount) const;
     bool readLogEntryFromPage(uint8_t pageIdx, size_t offset, LedgerLogEntry &outEntry) const;
     bool loadPageIntoReadCache(uint8_t pageIdx) const;

@@ -1,4 +1,5 @@
 #include <pump/insubox/motor/Motor.h>
+#include <utils/ZmsStorage.h>
 
 #ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_DRV8428
 #include "CounterStepTimer.h"
@@ -93,10 +94,6 @@ namespace
         return true;
     }
 
-    constexpr char SETTINGS_SUB_KEY[] = "ib";
-    constexpr char SETTINGS_PLUNGER_POS_KEY[] = "plPos";
-    constexpr char SETTINGS_PLUNGER_POS_FULL_KEY[] = "ib/plPos";
-
     void savePlungerPosition(float position)
     {
         if (!std::isfinite(position))
@@ -104,10 +101,10 @@ namespace
             LOG_ERR("Refusing to persist non-finite plunger position");
             return;
         }
-        const int saveErr = settings_save_one(SETTINGS_PLUNGER_POS_FULL_KEY, &position, sizeof(position));
+        const int saveErr = ZmsStorage::getDefault().write(StorageKey::MOTOR_PLUNGER_POS, &position, sizeof(position));
         if (saveErr < 0)
         {
-            LOG_ERR("Failed to save plunger position to settings: %d", saveErr);
+            LOG_ERR("Failed to save plunger position to storage: %d", saveErr);
         }
     }
 } // namespace
@@ -149,27 +146,7 @@ Motor::Motor(IMotorCallback &callback, IStepperDriver &driver, IStepTimer &timer
         LOG_ERR("Failed to configure microstep resolution: %d", microstepErr);
     }
 
-    const int subsysErr = settings_subsys_init();
-    if (subsysErr != 0)
-    {
-        LOG_ERR("Failed to initialize settings subsystem: %d", subsysErr);
-        return;
-    }
-
-    const int loadErr = settings_load_subtree_direct(
-        SETTINGS_SUB_KEY,
-        [](const char *key, size_t len, settings_read_cb readCb, void *cbArg, void *param) {
-            if (param == nullptr)
-            {
-                return -EINVAL;
-            }
-            return static_cast<Motor *>(param)->loadCb(key, len, readCb, cbArg);
-        },
-        this);
-    if (loadErr != 0)
-    {
-        LOG_WRN("Failed to load motor settings subtree: %d", loadErr);
-    }
+    loadPersistedPosition();
 }
 
 void Motor::initWorkItems()
@@ -354,10 +331,10 @@ void Motor::clearPosition()
     mActualSteps = 0;
     k_spin_unlock(&mLock, key);
 
-    const int delErr = settings_delete(SETTINGS_PLUNGER_POS_FULL_KEY);
+    const int delErr = ZmsStorage::getDefault().remove(StorageKey::MOTOR_PLUNGER_POS);
     if (delErr != 0 && delErr != -ENOENT)
     {
-        LOG_ERR("Failed to delete plunger position from settings: %d", delErr);
+        LOG_ERR("Failed to delete plunger position from storage: %d", delErr);
     }
 }
 
@@ -879,49 +856,34 @@ void Motor::completionTask()
     mCallback.onMotorCompleted(delivered, newPosition, finalReason == CompletionReason::Stopped, isError);
 }
 
-int Motor::loadCb(const char *key, size_t len, settings_read_cb readCb, void *cbArg)
+void Motor::loadPersistedPosition()
 {
-    if (key == nullptr || readCb == nullptr)
-    {
-        LOG_ERR("Invalid settings load callback arguments");
-        return -EINVAL;
-    }
-
-    if (strcmp(key, SETTINGS_PLUNGER_POS_KEY) != 0)
-    {
-        // Skip sibling keys under the "ib" subtree (e.g. "ib/phase") so Zephyr's
-        // settings_load_subtree_direct() continues walking to "ib/plPos".
-        return 0;
-    }
-
-    if (len != sizeof(float))
-    {
-        LOG_WRN("Ignoring plunger position setting with unexpected size: %zu (expected %zu)", len, sizeof(float));
-        return 0;
-    }
-
     float position = 0.0f;
-    const ssize_t readLen = readCb(cbArg, &position, sizeof(position));
-    if (readLen != static_cast<ssize_t>(sizeof(position)))
+    size_t actualLen = 0U;
+    const int rc = ZmsStorage::getDefault().read(StorageKey::MOTOR_PLUNGER_POS, &position, sizeof(position), actualLen);
+    if (rc == -ENOENT)
     {
-        LOG_ERR("Failed to read plunger position from settings: %d", static_cast<int>(readLen));
-        return -EIO;
+        return;
+    }
+    if (rc != 0 || actualLen != sizeof(position))
+    {
+        LOG_WRN("Ignoring invalid or damaged plunger position (rc=%d, len=%zu)", rc, actualLen);
+        return;
     }
 
     if (!std::isfinite(position))
     {
         LOG_ERR("Saved plunger position is not finite");
-        return -EINVAL;
+        return;
     }
 
     int64_t alignedSteps64 = 0;
     if (!unitsToAlignedStepsChecked(position, mDriver.stepAlignment(), alignedSteps64))
     {
         LOG_ERR("Saved plunger position is out of range");
-        return -ERANGE;
+        return;
     }
     const int32_t alignedSteps = static_cast<int32_t>(alignedSteps64);
     mActualSteps = alignedSteps;
     mCurrentPosition = static_cast<float>(alignedSteps) / STEPS_PER_UNIT;
-    return 0;
 }

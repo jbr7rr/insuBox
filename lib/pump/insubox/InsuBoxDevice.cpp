@@ -1,4 +1,5 @@
 #include <pump/insubox/InsuBoxDevice.h>
+#include <utils/ZmsStorage.h>
 
 #ifdef CONFIG_IB_PUMP_INSUBOX
 #include "buzzer/Buzzer.h"
@@ -35,9 +36,6 @@ namespace
     constexpr int32_t PRIME_SETTLE_TIME_MS = 1000;
     constexpr uint16_t MAX_PRIME_STEPS = static_cast<uint16_t>(CONFIG_IB_PUMP_RESERVOIR_VOLUME);
     constexpr float MAX_ENDPLAY_COMP_UNITS = 0.5f;
-    constexpr char SETTINGS_ENDPLAY_SUB_KEY[] = "ibp";
-    constexpr char SETTINGS_ENDPLAY_KEY[] = "epRem";
-    constexpr char SETTINGS_ENDPLAY_FULL_KEY[] = "ibp/epRem";
 
 #ifdef CONFIG_IB_PUMP_INSUBOX
     K_THREAD_STACK_DEFINE(sPumpWorkqStack, CONFIG_IB_PUMP_INSUBOX_WORKQ_STACK_SIZE);
@@ -82,13 +80,7 @@ void InsuBoxDevice::initCommon()
         mEndPlayCompUnits = 0.0f;
     }
 
-    settings_subsys_init();
-    (void)settings_load_subtree_direct(
-        SETTINGS_ENDPLAY_SUB_KEY,
-        [](const char *key, size_t len, settings_read_cb readCb, void *cbArg, void *param) {
-            return static_cast<InsuBoxDevice *>(param)->loadEndPlayCb(key, len, readCb, cbArg);
-        },
-        this);
+    loadPersistedEndPlay();
 
     mBolusTask.device = this;
     mBolusTask.completed = true;
@@ -1516,39 +1508,30 @@ void InsuBoxDevice::consumeEndPlayTakeUp(float forwardUnits)
 
 void InsuBoxDevice::persistRemainingEndPlay() const
 {
-    const int err =
-        settings_save_one(SETTINGS_ENDPLAY_FULL_KEY, &mRemainingEndPlayUnits, sizeof(mRemainingEndPlayUnits));
+    const int err = ZmsStorage::getDefault().write(StorageKey::DEVICE_END_PLAY, &mRemainingEndPlayUnits,
+                                                   sizeof(mRemainingEndPlayUnits));
     if (err < 0)
     {
         LOG_ERR("Failed to persist remaining end-play take-up: %d", err);
     }
 }
 
-int InsuBoxDevice::loadEndPlayCb(const char *key, size_t len, settings_read_cb readCb, void *cbArg)
+void InsuBoxDevice::loadPersistedEndPlay()
 {
-    if (key == nullptr || readCb == nullptr)
-    {
-        return -EINVAL;
-    }
-    if (std::strcmp(key, SETTINGS_ENDPLAY_KEY) != 0)
-    {
-        return 0;
-    }
-    if (len != sizeof(mRemainingEndPlayUnits))
-    {
-        LOG_WRN("Ignoring end-play setting with unexpected size: %zu", len);
-        return 0;
-    }
     float loaded = 0.0f;
-    const ssize_t readLen = readCb(cbArg, &loaded, sizeof(loaded));
-    if (readLen != static_cast<ssize_t>(sizeof(loaded)) || !std::isfinite(loaded) || loaded < 0.0f ||
+    size_t actualLen = 0U;
+    const int rc = ZmsStorage::getDefault().read(StorageKey::DEVICE_END_PLAY, &loaded, sizeof(loaded), actualLen);
+    if (rc == -ENOENT)
+    {
+        return;
+    }
+    if (rc != 0 || actualLen != sizeof(loaded) || !std::isfinite(loaded) || loaded < 0.0f ||
         loaded > MAX_ENDPLAY_COMP_UNITS)
     {
-        LOG_WRN("Ignoring invalid persisted end-play value");
-        return 0;
+        LOG_WRN("Ignoring invalid or damaged persisted end-play value (rc=%d, len=%zu)", rc, actualLen);
+        return;
     }
     mRemainingEndPlayUnits = mMotor.quantizesToZeroSteps(loaded) ? 0.0f : loaded;
-    return 0;
 }
 
 #ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_SHELL

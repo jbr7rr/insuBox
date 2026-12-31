@@ -36,8 +36,6 @@ BOUNDARY_RULES: list[tuple[str, set[str], tuple[str, ...], tuple[str, ...]]] = [
             "DeliveryLedger.h",
             "SafetySupervisor.h",
             "BasalScheduler.h",
-            "IStorage.h",
-            "NvsStorage.h",
             "AlarmAudioManager.h",
             "Buzzer.h",
             "Tunes.h",

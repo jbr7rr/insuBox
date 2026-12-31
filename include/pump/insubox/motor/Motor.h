@@ -4,7 +4,6 @@
 #include <pump/insubox/motor/IStepTimer.h>
 #include <pump/insubox/motor/IStepperDriver.h>
 #include <zephyr/kernel.h>
-#include <zephyr/settings/settings.h>
 
 #include <cstdint>
 #include <optional>
@@ -206,7 +205,7 @@ private:
     void finishFromIsrLocked(CompletionReason reason, k_spinlock_key_t key);
     void settleTask();
     void completionTask();
-    int loadCb(const char *key, size_t len, settings_read_cb readCb, void *cbArg);
+    void loadPersistedPosition();
 
 #ifdef CONFIG_IB_PUMP_INSUBOX_MOTOR_HAS_HW_BACKEND
     static IStepperDriver &getDefaultDriver(Motor &motor);

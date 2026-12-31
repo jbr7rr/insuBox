@@ -3,8 +3,10 @@
 #include "mocks/TestTimeZone.h"
 #include <gtest/gtest.h>
 #include <pump/DeliveryLedger.h>
-#include <pump/NvsStorage.h>
 #include <pump/SafetySupervisor.h>
+#include <utils/ZmsStorage.h>
+#include <zephyr/kvss/zms.h>
+#include <zephyr/settings/settings.h>
 
 #include <cerrno>
 #include <cmath>
@@ -282,7 +284,7 @@ TEST(DeliveryLedgerTest, CorruptBlobsReturnErrorFromInitInsteadOfSilentReset)
     // Arrange
     storage.setFailInit(false);
     // Corrupted history blob MUST fail init() so PumpService latches FAULT_LOCKOUT
-    storage.corruptKey("hist", {0xDE, 0xAD, 0xBE, 0xEF});
+    storage.corruptKey(StorageKey::HISTORY, {0xDE, 0xAD, 0xBE, 0xEF});
 
     // Act & Assert
     EXPECT_EQ(failingLedger.init(), -EIO);
@@ -323,41 +325,57 @@ TEST(DeliveryLedgerTest, CorruptBlobsReturnErrorFromInitInsteadOfSilentReset)
     EXPECT_FALSE(failingLedger.hasPendingReconciliation());
 }
 
-TEST(NvsStorageTest, RealZephyrSettingsRoundTripAndRemove)
+TEST(ZmsStorageTest, RealZephyrZmsRoundTripBitFlipAndRemove)
 {
     // Arrange
-    NvsStorage nvs("ibdt");
-    ASSERT_EQ(nvs.init(), 0);
+    constexpr uint32_t TEST_KEY = 0x7001U;
+    ZmsStorage zms;
+    ASSERT_EQ(zms.init(), 0);
+    (void)zms.remove(TEST_KEY);
 
     const uint32_t value = 0x12345678U;
 
     // Act
-    ASSERT_EQ(nvs.write("k1", &value, sizeof(value)), 0);
+    ASSERT_EQ(zms.write(TEST_KEY, &value, sizeof(value)), 0);
 
     uint32_t readBack = 0U;
     size_t actualLen = 0U;
-    ASSERT_EQ(nvs.read("k1", &readBack, sizeof(readBack), actualLen), 0);
+    ASSERT_EQ(zms.read(TEST_KEY, &readBack, sizeof(readBack), actualLen), 0);
 
     // Assert
     EXPECT_EQ(actualLen, sizeof(value));
     EXPECT_EQ(readBack, value);
 
-    // Act & Assert
+    // Act & Assert — caller buffer too small
     uint8_t tiny = 0U;
-    EXPECT_EQ(nvs.read("k1", &tiny, sizeof(tiny), actualLen), -ENOSPC);
+    EXPECT_EQ(zms.read(TEST_KEY, &tiny, sizeof(tiny), actualLen), -ENOSPC);
 
-    // Act
-    ASSERT_EQ(nvs.remove("k1"), 0);
+    // Act — flip a single bit directly in the raw ZMS entry to simulate flash bit-rot
+    void *rawFs = nullptr;
+    ASSERT_EQ(settings_storage_get(&rawFs), 0);
+    ASSERT_NE(rawFs, nullptr);
+    auto *fs = static_cast<struct zms_fs *>(rawFs);
+    uint8_t rawEntry[sizeof(value) + ZmsStorage::CRC_BYTES]{};
+    ASSERT_EQ(zms_read(fs, TEST_KEY, rawEntry, sizeof(rawEntry)), static_cast<ssize_t>(sizeof(rawEntry)));
+    rawEntry[1] ^= 0x04U;
+    ASSERT_GE(zms_write(fs, TEST_KEY, rawEntry, sizeof(rawEntry)), 0);
 
-    // Assert
-    EXPECT_EQ(nvs.read("k1", &readBack, sizeof(readBack), actualLen), -ENOENT);
+    // Assert — CRC mismatch is reported as -EILSEQ (distinct from -EIO)
+    EXPECT_EQ(zms.read(TEST_KEY, &readBack, sizeof(readBack), actualLen), -EILSEQ);
 
-    // Act & Assert
-    EXPECT_EQ(nvs.write(nullptr, &value, sizeof(value)), -EINVAL);
-    EXPECT_EQ(nvs.write("k1", nullptr, sizeof(value)), -EINVAL);
-    EXPECT_EQ(nvs.write("k1", &value, 0U), -EINVAL);
-    EXPECT_EQ(nvs.read(nullptr, &readBack, sizeof(readBack), actualLen), -EINVAL);
-    EXPECT_EQ(nvs.remove(""), -EINVAL);
+    // Act — remove key
+    ASSERT_EQ(zms.remove(TEST_KEY), 0);
+
+    // Assert — absent key returns -ENOENT
+    EXPECT_EQ(zms.read(TEST_KEY, &readBack, sizeof(readBack), actualLen), -ENOENT);
+
+    // Act & Assert — invalid arguments and reserved settings_zms key range (>= 0x80000000)
+    EXPECT_EQ(zms.write(0x80000000U, &value, sizeof(value)), -EINVAL);
+    EXPECT_EQ(zms.write(TEST_KEY, nullptr, sizeof(value)), -EINVAL);
+    EXPECT_EQ(zms.write(TEST_KEY, &value, 0U), -EINVAL);
+    EXPECT_EQ(zms.read(0x80000000U, &readBack, sizeof(readBack), actualLen), -EINVAL);
+    EXPECT_EQ(zms.read(TEST_KEY, nullptr, sizeof(readBack), actualLen), -EINVAL);
+    EXPECT_EQ(zms.remove(0x80000000U), -EINVAL);
 }
 
 TEST(DeliveryLedgerTest, FailedHistoryWriteFollowedByReadyReconcileStillPersistsBolus)
@@ -454,7 +472,7 @@ TEST(DeliveryLedgerTest, CorruptLogResetsCleanlyAndProfileAboveLimitClampsAtBoot
     }
 
     // Corrupt only the event log page
-    storage.corruptKey("lg00", {0xBA, 0xAD, 0xF0, 0x0D});
+    storage.corruptKey(StorageKey::LOG_PAGE_BASE, {0xBA, 0xAD, 0xF0, 0x0D});
 
     // Act
     DeliveryLedger rebooted(storage);
@@ -486,7 +504,7 @@ TEST(DeliveryLedgerTest, ResetCorruptedStateOnlyResetsCorruptKeysAndPreservesHea
         ASSERT_EQ(setup.appendLog(LedgerEventType::ALARM, 0.0f, 42U, 1700004000), 0);
     }
 
-    storage.corruptKey("hist", {0xDE, 0xAD, 0xBE, 0xEF});
+    storage.corruptKey(StorageKey::HISTORY, {0xDE, 0xAD, 0xBE, 0xEF});
 
     DeliveryLedger ledger(storage);
     ASSERT_EQ(ledger.init(), -EIO);
@@ -633,7 +651,7 @@ TEST(DeliveryLedgerTest, StorageFaultResetPreservesHealthyPersistedFaultsAndRese
         ASSERT_EQ(setup.init(), 0);
         ASSERT_EQ(setup.saveLatchedFaults(FaultLockoutFlags::OCCLUSION | FaultLockoutFlags::HARDWARE), 0);
     }
-    storage.corruptKey("limits", {0xBA, 0xAD});
+    storage.corruptKey(StorageKey::LIMITS, {0xBA, 0xAD});
 
     DeliveryLedger ledger(storage);
     ASSERT_EQ(ledger.init(), -EIO);
@@ -646,7 +664,7 @@ TEST(DeliveryLedgerTest, StorageFaultResetPreservesHealthyPersistedFaultsAndRese
               static_cast<uint8_t>(FaultLockoutFlags::OCCLUSION | FaultLockoutFlags::HARDWARE));
 
     // Arrange — corrupt faults key directly
-    storage.corruptKey("faults", {0xFF, 0x00});
+    storage.corruptKey(StorageKey::FAULTS, {0xFF, 0x00});
     DeliveryLedger corruptFaults(storage);
     ASSERT_EQ(corruptFaults.init(), -EIO);
 
@@ -816,7 +834,7 @@ TEST(DeliveryLedgerTest, MissingMiddlePagePreservesSurvivingHistoryAndTransientR
     }
 
     // Act — remove middle page lg01 and reboot
-    ASSERT_EQ(storage.remove("lg01"), 0);
+    ASSERT_EQ(storage.remove(StorageKey::LOG_PAGE_BASE + 1U), 0);
     DeliveryLedger rebooted(storage);
     ASSERT_EQ(rebooted.init(), 0);
 
@@ -847,14 +865,14 @@ TEST(DeliveryLedgerTest, MissingMiddlePagePreservesSurvivingHistoryAndTransientR
     EXPECT_EQ(exported[63].sequence, 96U);
 
     // Act — transient I/O error on lg00 during boot must NOT delete lg00 from storage
-    storage.setFailReadKey("lg00");
+    storage.setFailReadKey(StorageKey::LOG_PAGE_BASE);
     DeliveryLedger transientFail(storage);
     ASSERT_EQ(transientFail.init(), 0);
-    EXPECT_TRUE(storage.hasKey("lg00"));
+    EXPECT_TRUE(storage.hasKey(StorageKey::LOG_PAGE_BASE));
     EXPECT_EQ(transientFail.getLogCount(), 32U);
 
     // Clear transient error and reload -> lg00 is still intact
-    storage.setFailReadKey("");
+    storage.clearFailReadKey();
     DeliveryLedger recovered(storage);
     ASSERT_EQ(recovered.init(), 0);
     EXPECT_EQ(recovered.getLogCount(), 64U);
@@ -873,14 +891,14 @@ TEST(DeliveryLedgerTest, MissingMiddlePagePreservesSurvivingHistoryAndTransientR
         }
     }
 
-    storage2.setFailReadKey("lg01");
+    storage2.setFailReadKey(StorageKey::LOG_PAGE_BASE + 1U);
     DeliveryLedger postBoot(storage2);
     ASSERT_EQ(postBoot.init(), 0);
     // While lg01 is still unreadable, append must fail closed instead of overwriting lg01 with seq 33
     EXPECT_EQ(postBoot.appendLog(LedgerEventType::REFERENCE_TIME, 0.0f, 0U, 1700010000), -EIO);
 
     // Clear transient error, append before reboot -> rescans lg01, preserves all 48 entries, assigns seq 49
-    storage2.setFailReadKey("");
+    storage2.clearFailReadKey();
     ASSERT_EQ(postBoot.appendLog(LedgerEventType::REFERENCE_TIME, 0.0f, 0U, 1700010000), 0);
     EXPECT_EQ(postBoot.getLogCount(), 49U);
     EXPECT_EQ(postBoot.getNextLogSequence(), 50U);
@@ -1107,7 +1125,7 @@ TEST(DeliveryLedgerTest, timeZone_Should_CountAsNotSet_When_ItIsDamagedOrUnknown
     ASSERT_EQ(ledger.setTimeZoneSetting(placeSetting("Europe/Amsterdam")), 0);
     std::vector<uint8_t> raw(256U);
     size_t length = 0U;
-    ASSERT_EQ(storage.read("zone", raw.data(), raw.size(), length), 0);
+    ASSERT_EQ(storage.read(StorageKey::TIME_ZONE, raw.data(), raw.size(), length), 0);
     raw.resize(length);
     std::vector<uint8_t> otherName = raw;
     otherName[8] = 'X'; // First letter of the place, after the 8 byte header
@@ -1115,7 +1133,7 @@ TEST(DeliveryLedgerTest, timeZone_Should_CountAsNotSet_When_ItIsDamagedOrUnknown
     for (const std::vector<uint8_t> &stored : {otherName, std::vector<uint8_t>{1U, 2U, 3U}})
     {
         // Act
-        storage.corruptKey("zone", stored);
+        storage.corruptKey(StorageKey::TIME_ZONE, stored);
         DeliveryLedger loaded(storage);
 
         // Assert: no storage fault, the user only has to choose again
@@ -1147,9 +1165,9 @@ TEST(DeliveryLedgerTest, timeZone_Should_StayTheSame_When_SavingFails)
     EXPECT_EQ(ledger.getTimeZoneSetting().placeIndex, placeSetting("Europe/Amsterdam").placeIndex);
 }
 
-TEST(DeliveryLedgerTest, history_Should_StillLoad_When_ItWasWrittenBeforeTheNewCounters)
+TEST(DeliveryLedgerTest, history_Should_RejectTruncatedBlob)
 {
-    // Arrange: without the counters and the applied clock correction
+    // Arrange: truncated history blob
     InMemoryStorage storage;
     {
         DeliveryLedger ledger(storage);
@@ -1158,20 +1176,16 @@ TEST(DeliveryLedgerTest, history_Should_StillLoad_When_ItWasWrittenBeforeTheNewC
     }
     std::vector<uint8_t> raw(4000U);
     size_t length = 0U;
-    ASSERT_EQ(storage.read("hist", raw.data(), raw.size(), length), 0);
+    ASSERT_EQ(storage.read(StorageKey::HISTORY, raw.data(), raw.size(), length), 0);
     raw.resize(length - 2U * sizeof(double) - 2U * sizeof(int64_t));
-    storage.corruptKey("hist", raw);
+    storage.corruptKey(StorageKey::HISTORY, raw);
 
     // Act
     DeliveryLedger updated(storage);
 
-    // Assert
-    ASSERT_EQ(updated.init(), 0);
-    EXPECT_FLOAT_EQ(updated.getTotalConfirmedUnits(), 2.0f);
-    EXPECT_FLOAT_EQ(updated.getDailyTotals().bolusUnits, 2.0f);
-    EXPECT_FLOAT_EQ(updated.getDeliveredTotals().bolusUnits, 0.0f);
-    deliver(updated, DeliveryKind::BASAL, 0.5f, AMSTERDAM_MIDNIGHT + 60);
-    EXPECT_FLOAT_EQ(updated.getDeliveredTotals().basalUnits, 0.5f);
+    // Assert: rejected as corrupt until user confirms reset
+    EXPECT_NE(updated.init(), 0);
+    EXPECT_FALSE(updated.isDeliveredTotalValid());
 }
 
 TEST(DeliveryLedgerTest, dailyTotal_Should_WaitForATrustedClock)
@@ -1233,7 +1247,7 @@ TEST(DeliveryLedgerTest, totals_Should_BeInvalid_While_InsulinCanBeMissing)
     }
 
     // Act: the history is damaged
-    storage.corruptKey("hist", {0xDE, 0xAD});
+    storage.corruptKey(StorageKey::HISTORY, {0xDE, 0xAD});
     {
         DeliveryLedger broken(storage);
         ASSERT_NE(broken.init(), 0);
@@ -1278,10 +1292,10 @@ TEST(DeliveryLedgerTest, unreadableHistory_Should_StayInFlash_And_KeepTheHourlyC
 
             // Act: one failed read at boot, and everything the pump does by itself afterwards
             {
-                storage.setFailReadKey("hist");
+                storage.setFailReadKey(StorageKey::HISTORY);
                 DeliveryLedger broken(storage);
                 ASSERT_NE(broken.init(), 0);
-                storage.setFailReadKey("");
+                storage.clearFailReadKey();
                 (void)broken.checkDailyRollover(DELIVERED + 30);
                 (void)broken.checkDailyRollover(AMSTERDAM_MIDNIGHT);
                 (void)broken.shiftDeliveryTimestamps(5, AMSTERDAM_MIDNIGHT);
@@ -1349,19 +1363,19 @@ TEST(DeliveryLedgerTest, clockCorrection_Should_ReachTheHistory_When_ItWasUnread
             // Arrange
             InMemoryStorage storage;
             storeSixUnits(storage);
-            storage.setFailReadKey("hist");
+            storage.setFailReadKey(StorageKey::HISTORY);
             DeliveryLedger ledger(storage);
             ASSERT_NE(ledger.init(), 0);
 
             // Act: two corrections that add up, before or after the recovery, or a restart instead
             if (recoverFirst)
             {
-                storage.setFailReadKey("");
+                storage.clearFailReadKey();
                 ASSERT_EQ(ledger.resetCorruptedState(CORRECTED_AT), 0);
             }
             (void)ledger.shiftDeliveryTimestamps(CORRECTION + 60, CORRECTED_AT + CORRECTION + 60);
             (void)ledger.shiftDeliveryTimestamps(-60, CORRECTED_AT + CORRECTION);
-            storage.setFailReadKey("");
+            storage.clearFailReadKey();
             if (!restart)
             {
                 ASSERT_EQ(ledger.resetCorruptedState(CORRECTED_AT + CORRECTION), 0);
@@ -1384,13 +1398,13 @@ TEST(DeliveryLedgerTest, clockCorrection_Should_BeAppliedOnce_When_PowerFailsAtA
     // Arrange: a correction that waits in flash
     InMemoryStorage original;
     storeSixUnits(original);
-    original.setFailReadKey("hist");
+    original.setFailReadKey(StorageKey::HISTORY);
     {
         DeliveryLedger broken(original);
         ASSERT_NE(broken.init(), 0);
         ASSERT_EQ(broken.shiftDeliveryTimestamps(CORRECTION, CORRECTED_AT + CORRECTION), 0);
     }
-    original.setFailReadKey("");
+    original.clearFailReadKey();
 
     for (int writesBeforeFailure = 0; writesBeforeFailure < 2; ++writesBeforeFailure)
     {
@@ -1398,7 +1412,7 @@ TEST(DeliveryLedgerTest, clockCorrection_Should_BeAppliedOnce_When_PowerFailsAtA
         InMemoryStorage storage = original;
         int writes = 0;
         storage.setFailAllWrites(writesBeforeFailure == 0);
-        storage.setOnWrite([&](const std::string &) { storage.setFailAllWrites(++writes >= writesBeforeFailure); });
+        storage.setOnWrite([&](uint32_t) { storage.setFailAllWrites(++writes >= writesBeforeFailure); });
         {
             DeliveryLedger interrupted(storage);
             const int rc = interrupted.init();
@@ -1438,7 +1452,7 @@ TEST(DeliveryLedgerTest, clockCorrection_Should_BeKept_When_StorageDoesNotStart)
 
 TEST(DeliveryLedgerTest, storageReset_Should_KeepTheHistoryAndTheBlock_When_ReadingStillFails)
 {
-    for (const char *key : {"hist", "shift"})
+    for (const uint32_t key : {StorageKey::HISTORY, StorageKey::HISTORY_SHIFT})
     {
         // Arrange
         InMemoryStorage storage;
@@ -1452,7 +1466,7 @@ TEST(DeliveryLedgerTest, storageReset_Should_KeepTheHistoryAndTheBlock_When_Read
         EXPECT_NE(ledger.resetCorruptedState(CORRECTED_AT + CORRECTION), 0);
         EXPECT_FALSE(ledger.isDeliveredTotalValid());
         EXPECT_NE(ledger.beginDelivery(DeliveryKind::BOLUS, 1.0f, 100.0f, CORRECTED_AT + CORRECTION), 0);
-        storage.setFailReadKey("");
+        storage.clearFailReadKey();
         EXPECT_EQ(ledger.resetCorruptedState(CORRECTED_AT + CORRECTION), 0);
         expectSixUnits(ledger);
     }
@@ -1463,7 +1477,7 @@ TEST(DeliveryLedgerTest, storageReset_Should_StartEmpty_When_TheCorrectionIsDama
     // Arrange: the age of the insulin cannot be established
     InMemoryStorage storage;
     storeSixUnits(storage);
-    storage.corruptKey("shift", {0xDE, 0xAD});
+    storage.corruptKey(StorageKey::HISTORY_SHIFT, {0xDE, 0xAD});
     DeliveryLedger ledger(storage);
     ASSERT_NE(ledger.init(), 0);
 
@@ -1487,13 +1501,13 @@ TEST(DeliveryLedgerTest, storageReset_Should_KeepAnInterruptedDelivery_When_Read
         ASSERT_EQ(ledger.init(), 0);
         ASSERT_EQ(ledger.beginDelivery(DeliveryKind::BOLUS, 5.0f, 100.0f, CORRECTED_AT), 0);
     }
-    storage.setFailReadKey("inflt");
+    storage.setFailReadKey(StorageKey::INFLIGHT);
     DeliveryLedger ledger(storage);
     ASSERT_NE(ledger.init(), 0);
 
     // Act and assert: still unreadable, then readable
     EXPECT_NE(ledger.resetCorruptedState(CORRECTED_AT + 10), 0);
-    storage.setFailReadKey("");
+    storage.clearFailReadKey();
     EXPECT_EQ(ledger.resetCorruptedState(CORRECTED_AT + 20), 0);
     EXPECT_TRUE(ledger.hasPendingReconciliation());
     EXPECT_FLOAT_EQ(ledger.reconcileAfterReboot(95.0f, CORRECTED_AT + 30).reconciledUnits, 5.0f);
@@ -1505,14 +1519,14 @@ TEST(DeliveryLedgerTest, clockCorrection_Should_NotMoveLaterInsulin_When_TheHist
     // Arrange: a correction waits, but the history has disappeared
     InMemoryStorage storage;
     storeSixUnits(storage);
-    storage.setFailReadKey("hist");
+    storage.setFailReadKey(StorageKey::HISTORY);
     {
         DeliveryLedger broken(storage);
         ASSERT_NE(broken.init(), 0);
         ASSERT_EQ(broken.shiftDeliveryTimestamps(-CORRECTION, CORRECTED_AT), 0);
     }
-    storage.setFailReadKey("");
-    ASSERT_EQ(storage.remove("hist"), 0);
+    storage.clearFailReadKey();
+    ASSERT_EQ(storage.remove(StorageKey::HISTORY), 0);
 
     // Act
     {
@@ -1533,14 +1547,14 @@ TEST(DeliveryLedgerTest, clockConfirmation_Should_ReachTheHistory_When_ItWasUnre
     InMemoryStorage storage;
     storeSixUnits(storage);
     const time_t dayEarlier = CORRECTED_AT - 24 * ONE_HOUR;
-    storage.setFailReadKey("hist");
+    storage.setFailReadKey(StorageKey::HISTORY);
     DeliveryLedger ledger(storage);
     ASSERT_NE(ledger.init(), 0);
 
     // Act: the user confirms the right time while the history is unavailable
     (void)ledger.clampFutureDeliveryTimestamps(dayEarlier);
     ledger.restartDayAfterClockCorrection(dayEarlier);
-    storage.setFailReadKey("");
+    storage.clearFailReadKey();
     ASSERT_EQ(ledger.resetCorruptedState(dayEarlier + 60), 0);
 
     // Assert: counted for an hour from now, not for a day
@@ -1557,13 +1571,13 @@ TEST(DeliveryLedgerTest, clockCorrection_Should_AddUp_When_TheHistoryIsUnreadabl
     // Act: twice a failed read with half of the correction, each time recovered by a restart
     for (int round = 1; round <= 2; ++round)
     {
-        storage.setFailReadKey("hist");
+        storage.setFailReadKey(StorageKey::HISTORY);
         {
             DeliveryLedger broken(storage);
             ASSERT_NE(broken.init(), 0);
             ASSERT_EQ(broken.shiftDeliveryTimestamps(CORRECTION / 2, CORRECTED_AT + round * CORRECTION / 2), 0);
         }
-        storage.setFailReadKey("");
+        storage.clearFailReadKey();
         DeliveryLedger recovered(storage);
         ASSERT_EQ(recovered.init(), 0);
     }
@@ -1581,10 +1595,10 @@ TEST(DeliveryLedgerTest, history_Should_KeepItsTimestamps_When_TheAppliedCorrect
     storeSixUnits(storage);
     std::vector<uint8_t> raw(4000U);
     size_t length = 0U;
-    ASSERT_EQ(storage.read("hist", raw.data(), raw.size(), length), 0);
+    ASSERT_EQ(storage.read(StorageKey::HISTORY, raw.data(), raw.size(), length), 0);
     raw.resize(length);
     raw[length - 2U * sizeof(int64_t) + 1U] ^= 0x10U; // 4096 s
-    storage.corruptKey("hist", raw);
+    storage.corruptKey(StorageKey::HISTORY, raw);
 
     // Act and assert: also after a restart, and a later correction still works
     for (int boot = 0; boot < 2; ++boot)
@@ -1594,13 +1608,13 @@ TEST(DeliveryLedgerTest, history_Should_KeepItsTimestamps_When_TheAppliedCorrect
         EXPECT_FLOAT_EQ(ledger.getDeliveredWithinWindow(CORRECTED_AT, 3600), 6.0f);
         EXPECT_FLOAT_EQ(ledger.getDeliveredWithinWindow(CORRECTED_AT + 121, 3600), 0.0f);
     }
-    storage.setFailReadKey("hist");
+    storage.setFailReadKey(StorageKey::HISTORY);
     {
         DeliveryLedger broken(storage);
         ASSERT_NE(broken.init(), 0);
         ASSERT_EQ(broken.shiftDeliveryTimestamps(CORRECTION, CORRECTED_AT + CORRECTION), 0);
     }
-    storage.setFailReadKey("");
+    storage.clearFailReadKey();
     DeliveryLedger recovered(storage);
     ASSERT_EQ(recovered.init(), 0);
     expectSixUnits(recovered);
@@ -1608,7 +1622,7 @@ TEST(DeliveryLedgerTest, history_Should_KeepItsTimestamps_When_TheAppliedCorrect
 
 TEST(DeliveryLedgerTest, delivery_Should_StayBlocked_When_AStoredClockCorrectionIsDamaged)
 {
-    for (const char *key : {"hist", "shift"})
+    for (const uint32_t key : {StorageKey::HISTORY, StorageKey::HISTORY_SHIFT})
     {
         // Both the value and its check are the last two fields
         for (const size_t fieldFromEnd : {1U, 2U})
@@ -1616,13 +1630,13 @@ TEST(DeliveryLedgerTest, delivery_Should_StayBlocked_When_AStoredClockCorrection
             // Arrange: a correction that was saved and applied, then one flipped bit
             InMemoryStorage storage;
             storeSixUnits(storage);
-            storage.setFailReadKey("hist");
+            storage.setFailReadKey(StorageKey::HISTORY);
             {
                 DeliveryLedger broken(storage);
                 ASSERT_NE(broken.init(), 0);
                 ASSERT_EQ(broken.shiftDeliveryTimestamps(CORRECTION, CORRECTED_AT + CORRECTION), 0);
             }
-            storage.setFailReadKey("");
+            storage.clearFailReadKey();
             {
                 DeliveryLedger recovered(storage);
                 ASSERT_EQ(recovered.init(), 0);
@@ -1636,7 +1650,7 @@ TEST(DeliveryLedgerTest, delivery_Should_StayBlocked_When_AStoredClockCorrection
             storage.corruptKey(key, raw);
             std::vector<uint8_t> before(4000U);
             size_t beforeLength = 0U;
-            ASSERT_EQ(storage.read("hist", before.data(), before.size(), beforeLength), 0);
+            ASSERT_EQ(storage.read(StorageKey::HISTORY, before.data(), before.size(), beforeLength), 0);
 
             // Act
             DeliveryLedger ledger(storage);
@@ -1648,7 +1662,7 @@ TEST(DeliveryLedgerTest, delivery_Should_StayBlocked_When_AStoredClockCorrection
             EXPECT_NE(ledger.beginDelivery(DeliveryKind::BOLUS, 1.0f, 100.0f, CORRECTED_AT + CORRECTION), 0);
             std::vector<uint8_t> after(4000U);
             size_t afterLength = 0U;
-            ASSERT_EQ(storage.read("hist", after.data(), after.size(), afterLength), 0);
+            ASSERT_EQ(storage.read(StorageKey::HISTORY, after.data(), after.size(), afterLength), 0);
             EXPECT_EQ(afterLength, beforeLength);
             EXPECT_EQ(after, before);
         }
@@ -1666,11 +1680,11 @@ TEST(DeliveryLedgerTest, bolusId_Should_NeverBeZero)
     }
     std::vector<uint8_t> raw(4000U);
     size_t length = 0U;
-    ASSERT_EQ(storage.read("hist", raw.data(), raw.size(), length), 0);
+    ASSERT_EQ(storage.read(StorageKey::HISTORY, raw.data(), raw.size(), length), 0);
     raw.resize(length);
     const uint32_t nextId = 65536U;
     std::memcpy(&raw[12], &nextId, sizeof(nextId)); // After the 8-byte header and the total
-    storage.corruptKey("hist", raw);
+    storage.corruptKey(StorageKey::HISTORY, raw);
     DeliveryLedger ledger(storage);
     ASSERT_EQ(ledger.init(), 0);
 
@@ -1692,7 +1706,7 @@ TEST(DeliveryLedgerTest, damagedTherapyState_Should_NeverResume)
         ASSERT_EQ(ledger.saveTherapyStopped(stopped), 0);
         std::vector<uint8_t> raw(64U);
         size_t length = 0U;
-        ASSERT_EQ(storage.read("stopped", raw.data(), raw.size(), length), 0);
+        ASSERT_EQ(storage.read(StorageKey::THERAPY_STOPPED, raw.data(), raw.size(), length), 0);
         raw.resize(length);
 
         for (size_t bit = 0U; bit < length * 8U; ++bit)
@@ -1700,7 +1714,7 @@ TEST(DeliveryLedgerTest, damagedTherapyState_Should_NeverResume)
             // Act
             std::vector<uint8_t> damaged = raw;
             damaged[bit / 8U] ^= static_cast<uint8_t>(1U << (bit % 8U));
-            storage.corruptKey("stopped", damaged);
+            storage.corruptKey(StorageKey::THERAPY_STOPPED, damaged);
             DeliveryLedger restarted(storage);
             (void)restarted.init();
 
@@ -1752,13 +1766,13 @@ TEST(DeliveryLedgerTest, logComplete_Should_NeedEveryPage_And_RecoverWithoutAnAp
         ASSERT_EQ(ledger.init(), 0);
         appendBoluses(ledger, 65U);
     }
-    storage.setFailReadKey("lg01");
+    storage.setFailReadKey(StorageKey::LOG_PAGE_BASE + 1U);
     DeliveryLedger ledger(storage);
     ASSERT_EQ(ledger.init(), 0);
 
     // Act + Assert
     EXPECT_FALSE(ledger.ensureLogComplete());
-    storage.setFailReadKey("");
+    storage.clearFailReadKey();
     EXPECT_TRUE(ledger.ensureLogComplete());
     EXPECT_EQ(readLog(ledger).size(), 65U);
 }
@@ -1816,7 +1830,7 @@ TEST(DeliveryLedgerTest, log_Should_NotStartANewPage_While_TheFullOneIsNotSaved)
     }
 }
 
-TEST(DeliveryLedgerTest, init_Should_UseSinglePassLoadAllInsteadOfPerKeyReads)
+TEST(DeliveryLedgerTest, init_Should_LoadAllPersistedStateViaDirectReads)
 {
     // Arrange: populate state + multiple log pages, then reboot into a fresh ledger
     InMemoryStorage storage;
@@ -1839,18 +1853,170 @@ TEST(DeliveryLedgerTest, init_Should_UseSinglePassLoadAllInsteadOfPerKeyReads)
         appendBoluses(writer, 70U);
     }
 
-    const size_t readsBefore = storage.getReadCount();
-    const size_t scansBefore = storage.getLoadAllCount();
-
     // Act
     DeliveryLedger reader(storage);
     ASSERT_EQ(reader.init(), 0);
 
-    // Assert: exactly 1 single-pass scan and 0 per-key reads during boot
-    EXPECT_EQ(storage.getLoadAllCount() - scansBefore, 1U);
-    EXPECT_EQ(storage.getReadCount() - readsBefore, 0U);
+    // Assert
     EXPECT_FLOAT_EQ(reader.getSafetyLimits().maxSingleBolusUnits, 12.0f);
     EXPECT_FLOAT_EQ(reader.getBasalProfile().segments[0].rateUph, 1.5f);
     EXPECT_FLOAT_EQ(reader.getPlungerState().reservoirUnits, 180.0f);
     EXPECT_EQ(readLog(reader).size(), 70U);
+}
+
+TEST(DeliveryLedgerTest, bitFlipInAnySafetyKey_Should_BeDetectedAndBlockDelivery)
+{
+    const std::array<uint32_t, 6> safetyKeys = {
+        StorageKey::LIMITS,   StorageKey::BASAL,   StorageKey::PLUNGER,
+        StorageKey::INFLIGHT, StorageKey::HISTORY, StorageKey::FAULTS,
+    };
+
+    for (const uint32_t key : safetyKeys)
+    {
+        // Arrange: valid persisted state for every safety key
+        InMemoryStorage storage;
+        {
+            DeliveryLedger writer(storage);
+            ASSERT_EQ(writer.init(), 0);
+            SafetyLimits limits{};
+            limits.maxSingleBolusUnits = 15.0f;
+            limits.maxHourlyDeliveryUnits = 20.0f;
+            limits.maxBasalRateUph = 4.0f;
+            ASSERT_EQ(writer.saveSafetyLimits(limits), 0);
+            BasalProfile profile{};
+            profile.segmentCount = 1U;
+            profile.segments[0] = BasalSegment{0U, 1.2f};
+            ASSERT_EQ(writer.saveBasalProfile(profile), 0);
+            PlungerState plunger{180.0f, true, true, true};
+            ASSERT_EQ(writer.savePlungerState(plunger), 0);
+            deliver(writer, DeliveryKind::BOLUS, 2.0f, AMSTERDAM_MIDNIGHT);
+            ASSERT_EQ(writer.beginDelivery(DeliveryKind::BOLUS, 1.0f, 178.0f, AMSTERDAM_MIDNIGHT + 60), 0);
+            ASSERT_EQ(writer.saveLatchedFaults(FaultLockoutFlags::OCCLUSION), 0);
+        }
+
+        // Act: flip a single bit inside the payload of this key
+        storage.flipBit(key, 8U, 0x01U);
+        DeliveryLedger reader(storage);
+
+        // Assert: init fails (triggers storage lockout) and user can still recover via reset
+        EXPECT_NE(reader.init(), 0) << "key=0x" << std::hex << key;
+        EXPECT_EQ(reader.resetCorruptedState(AMSTERDAM_MIDNIGHT + 120), 0) << "key=0x" << std::hex << key;
+    }
+}
+
+TEST(DeliveryLedgerTest, storageReset_Should_PreserveLimitsAndBasalAfterTemporaryReadError)
+{
+    for (const int readErr : {-EIO, -EINVAL})
+    {
+        // Arrange: tight user limits and non-zero basal profile
+        InMemoryStorage storage;
+        {
+            DeliveryLedger writer(storage);
+            ASSERT_EQ(writer.init(), 0);
+            SafetyLimits tight{};
+            tight.maxSingleBolusUnits = 2.0f;
+            tight.maxHourlyDeliveryUnits = 3.0f;
+            tight.maxBasalRateUph = 1.0f;
+            ASSERT_EQ(writer.saveSafetyLimits(tight), 0);
+            BasalProfile profile{};
+            profile.segmentCount = 1U;
+            profile.segments[0] = BasalSegment{0U, 0.75f};
+            ASSERT_EQ(writer.saveBasalProfile(profile), 0);
+        }
+
+        // Act: temporary read failure on limits, then reset while still failing, then reset after error clears
+        storage.setFailReadKey(StorageKey::LIMITS, readErr);
+        DeliveryLedger ledger(storage);
+        ASSERT_NE(ledger.init(), 0);
+        EXPECT_NE(ledger.resetCorruptedState(AMSTERDAM_MIDNIGHT), 0);
+
+        storage.clearFailReadKey();
+        ASSERT_EQ(ledger.resetCorruptedState(AMSTERDAM_MIDNIGHT + 60), 0);
+
+        // Assert: original tight limits and basal profile survived intact, therapy was not stopped
+        EXPECT_FLOAT_EQ(ledger.getSafetyLimits().maxSingleBolusUnits, 2.0f);
+        EXPECT_FLOAT_EQ(ledger.getSafetyLimits().maxHourlyDeliveryUnits, 3.0f);
+        EXPECT_FLOAT_EQ(ledger.getBasalProfile().segments[0].rateUph, 0.75f);
+        EXPECT_FALSE(ledger.isTherapyStopped());
+
+        // Now verify the same for basal profile read failure
+        storage.setFailReadKey(StorageKey::BASAL, readErr);
+        DeliveryLedger ledger2(storage);
+        ASSERT_NE(ledger2.init(), 0);
+        EXPECT_NE(ledger2.resetCorruptedState(AMSTERDAM_MIDNIGHT + 120), 0);
+
+        storage.clearFailReadKey();
+        ASSERT_EQ(ledger2.resetCorruptedState(AMSTERDAM_MIDNIGHT + 180), 0);
+        EXPECT_FLOAT_EQ(ledger2.getBasalProfile().segments[0].rateUph, 0.75f);
+    }
+}
+
+TEST(DeliveryLedgerTest, storageReset_Should_StopTherapyAndClampBasal_When_LimitsAreDamaged)
+{
+    // Arrange: ADULT limits with 2.5 U/h basal (higher than CHILD default 1.5 U/h)
+    InMemoryStorage storage;
+    {
+        DeliveryLedger writer(storage);
+        ASSERT_EQ(writer.init(), 0);
+        SafetyLimits adult{};
+        adult.maxSingleBolusUnits = 15.0f;
+        adult.maxHourlyDeliveryUnits = 20.0f;
+        adult.maxBasalRateUph = 4.0f;
+        ASSERT_EQ(writer.saveSafetyLimits(adult), 0);
+        BasalProfile profile{};
+        profile.segmentCount = 1U;
+        profile.segments[0] = BasalSegment{0U, 2.5f};
+        ASSERT_EQ(writer.saveBasalProfile(profile), 0);
+    }
+    storage.flipBit(StorageKey::LIMITS, 10U, 0x01U);
+
+    // Act
+    DeliveryLedger ledger(storage);
+    ASSERT_NE(ledger.init(), 0);
+    ASSERT_EQ(ledger.resetCorruptedState(AMSTERDAM_MIDNIGHT), 0);
+
+    // Assert: limits reset to CHILD defaults, therapy is stopped, and basal is clamped to <= 1.5 U/h
+    const SafetyLimits defaults{};
+    EXPECT_FLOAT_EQ(ledger.getSafetyLimits().maxBasalRateUph, defaults.maxBasalRateUph);
+    EXPECT_LE(ledger.getBasalProfile().segments[0].rateUph, defaults.maxBasalRateUph);
+    EXPECT_TRUE(ledger.isTherapyStopped());
+    EXPECT_TRUE(ledger.isTherapyStopSaved());
+
+    // Persisted across reboot
+    DeliveryLedger rebooted(storage);
+    ASSERT_EQ(rebooted.init(), 0);
+    EXPECT_TRUE(rebooted.isTherapyStopped());
+    EXPECT_LE(rebooted.getBasalProfile().segments[0].rateUph, defaults.maxBasalRateUph);
+}
+
+TEST(DeliveryLedgerTest, unreadFaults_Should_NotBeOverwrittenAndShouldMergeOnRecovery)
+{
+    // Arrange: OCCLUSION persisted in flash, then faults key fails to read at boot
+    InMemoryStorage storage;
+    {
+        DeliveryLedger writer(storage);
+        ASSERT_EQ(writer.init(), 0);
+        ASSERT_EQ(writer.saveLatchedFaults(FaultLockoutFlags::OCCLUSION), 0);
+    }
+    storage.setFailReadKey(StorageKey::FAULTS);
+    DeliveryLedger ledger(storage);
+    ASSERT_NE(ledger.init(), 0);
+
+    // Act: a new HARDWARE fault is latched while old faults are unreadable -> must not overwrite flash
+    EXPECT_EQ(ledger.saveLatchedFaults(FaultLockoutFlags::HARDWARE), -EIO);
+
+    // Reset while still unreadable -> stays blocked
+    EXPECT_NE(ledger.resetCorruptedState(AMSTERDAM_MIDNIGHT), 0);
+
+    // Clear read error and reset -> both OCCLUSION (from flash) and HARDWARE (from RAM) are merged and persisted
+    storage.clearFailReadKey();
+    ASSERT_EQ(ledger.resetCorruptedState(AMSTERDAM_MIDNIGHT + 60), 0);
+
+    // Assert
+    const uint8_t expected = static_cast<uint8_t>(FaultLockoutFlags::OCCLUSION | FaultLockoutFlags::HARDWARE);
+    EXPECT_EQ(ledger.getLatchedFaults(), expected);
+
+    DeliveryLedger rebooted(storage);
+    ASSERT_EQ(rebooted.init(), 0);
+    EXPECT_EQ(rebooted.getLatchedFaults(), expected);
 }

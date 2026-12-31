@@ -5,7 +5,7 @@
 
 #include <errno.h>
 #include <gtest/gtest.h>
-#include <zephyr/settings/settings.h>
+#include <utils/ZmsStorage.h>
 
 #include <string>
 #include <vector>
@@ -211,8 +211,8 @@ namespace
             gpio_add_callback_dt_fake.custom_fake = fakeGpioAddCallbackDt;
             pwm_set_dt_fake.custom_fake = fakePwmSetDt;
 
-            (void)settings_subsys_init();
-            (void)settings_delete("ib/phase");
+            (void)ZmsStorage::getDefault().init();
+            (void)ZmsStorage::getDefault().remove(StorageKey::MOTOR_PHASE);
         }
 
         void TearDown() override
@@ -407,9 +407,9 @@ TEST_F(Drv8426eDriverTest, MotorUsesSingleFullStepAlignmentAndDrv8426eVrefAndSte
 
 TEST_F(Drv8426eDriverTest, RebootRestoresBothPlungerPositionAndPhaseRegardlessOfWriteOrder)
 {
-    // Arrange — write ib/plPos first, then execute a phase-changing move that writes ib/phase second.
-    (void)settings_delete("ib/plPos");
-    (void)settings_delete("ib/phase");
+    // Arrange — write plunger position first, then execute a phase-changing move that writes phase second.
+    (void)ZmsStorage::getDefault().remove(StorageKey::MOTOR_PLUNGER_POS);
+    (void)ZmsStorage::getDefault().remove(StorageKey::MOTOR_PHASE);
     StubStepTimer timer;
     RecordingMotorCallback callback;
     {

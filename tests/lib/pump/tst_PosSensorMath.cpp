@@ -6,6 +6,7 @@
 #include <array>
 #include <cmath>
 #include <cstring>
+#include <utils/ZmsStorage.h>
 #include <vector>
 
 using namespace PosSensorMath;
@@ -440,9 +441,9 @@ TEST(PosSensorMathTest, CompactPackedLUTFitsInSingleNvsSectorAndRoundTrips)
     static_assert(packedLutByteSize(FULL_LUT_ENTRIES, 2U) == 2409U, "2-sensor compact LUT size mismatch");
     static_assert(packedLutByteSize(FULL_LUT_ENTRIES, 3U) == 3613U, "3-sensor compact LUT size mismatch");
 
-    settings_subsys_init();
+    ASSERT_EQ(ZmsStorage::getDefault().init(), 0);
 
-    // Verify 3-sensor 301-entry LUT packs, saves to NVS (<= 4096 B sector), and unpacks identically
+    // Verify 3-sensor 301-entry LUT packs, saves to ZMS (<= 4096 B sector), and unpacks identically
     std::vector<PosSensorReading> lut3(FULL_LUT_ENTRIES);
     for (size_t i = 0; i < FULL_LUT_ENTRIES; ++i)
     {
@@ -452,16 +453,22 @@ TEST(PosSensorMathTest, CompactPackedLUTFitsInSingleNvsSectorAndRoundTrips)
     }
 
     std::vector<uint8_t> packed(packedLutByteSize(FULL_LUT_ENTRIES, 3U), 0U);
+    std::vector<uint8_t> loaded(packedLutByteSize(FULL_LUT_ENTRIES, 3U), 0U);
     std::vector<PosSensorReading> unpacked(FULL_LUT_ENTRIES);
+    size_t actualLen = 0U;
 
     // Act
     const bool packedOk = packLUT(lut3.data(), lut3.size(), 3U, packed.data(), packed.size());
-    const int saveRc = settings_save_one("ibs/posLUT_test", packed.data(), packed.size());
-    const bool unpackedOk = unpackLUT(packed.data(), packed.size(), 3U, unpacked.data(), unpacked.size());
+    const int saveRc = ZmsStorage::getDefault().write(StorageKey::POS_SENSOR_LUT, packed.data(), packed.size());
+    const int readRc =
+        ZmsStorage::getDefault().read(StorageKey::POS_SENSOR_LUT, loaded.data(), loaded.size(), actualLen);
+    const bool unpackedOk = unpackLUT(loaded.data(), actualLen, 3U, unpacked.data(), unpacked.size());
 
     // Assert
     ASSERT_TRUE(packedOk);
     ASSERT_EQ(saveRc, 0);
+    ASSERT_EQ(readRc, 0);
+    ASSERT_EQ(actualLen, packed.size());
     ASSERT_TRUE(unpackedOk);
     EXPECT_EQ(unpacked[0].sensorCount, 3U);
     EXPECT_EQ(unpacked[300].sensors[2].z, 23300U);
@@ -483,7 +490,7 @@ TEST(PosSensorMathTest, CompactPackedLUTFitsInSingleNvsSectorAndRoundTrips)
     // Assert
     EXPECT_FALSE(corruptedUnpackOk);
 
-    (void)settings_delete("ibs/posLUT_test");
+    (void)ZmsStorage::getDefault().remove(StorageKey::POS_SENSOR_LUT);
 }
 
 namespace

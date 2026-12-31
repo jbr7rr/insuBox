@@ -8,10 +8,10 @@
 #include <pump/BasalScheduler.h>
 #include <pump/DeliveryLedger.h>
 #include <pump/IPumpDevice.h>
-#include <pump/IStorage.h>
 #include <pump/SafetySupervisor.h>
 #include <pump/TimeZoneManager.h>
 #include <utils/IClock.h>
+#include <utils/IStorage.h>
 #include <utils/mutex.h>
 #include <zephyr/kernel.h>
 

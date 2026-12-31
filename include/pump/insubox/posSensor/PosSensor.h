@@ -2,9 +2,9 @@
 #define POS_SENSOR_H
 
 #include <pump/insubox/posSensor/IPosSensor.h>
+#include <utils/IStorage.h>
 #include <zephyr/device.h>
 #include <zephyr/devicetree.h>
-#include <zephyr/settings/settings.h>
 
 #include <array>
 #include <cstddef>
@@ -28,8 +28,8 @@ public:
 
     static_assert(SENSOR_COUNT >= 2 && SENSOR_COUNT <= PosSensorReading::MAX_SENSORS,
                   "PosSensor supports 2 or 3 collinear TMAG5273 sensors");
-    static_assert(PACKED_LUT_BYTES <= 4000U,
-                  "Packed position LUT must fit inside a single 4096-byte NVS sector with metadata overhead");
+    static_assert(PACKED_LUT_BYTES <= IStorage::MAX_BLOB_BYTES,
+                  "Packed position LUT must fit inside IStorage::MAX_BLOB_BYTES");
 
     /**
      * @brief Construct PosSensor, verify Devicetree sensor devices, and load any persisted calibration LUT.
@@ -104,7 +104,7 @@ private:
     bool mLUTReady = false;
 
     bool postProcessLUT();
-    int loadCb(const char *key, size_t len, settings_read_cb read_cb, void *cb_arg, void *param);
+    void loadPersistedLUT();
 };
 
 #endif // POS_SENSOR_H

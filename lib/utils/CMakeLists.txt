@@ -8,3 +8,4 @@ zephyr_library_sources(
     TimeZonePlaces.cpp
     Watchdog.cpp
 )
+zephyr_library_sources_ifdef(CONFIG_ZMS ZmsStorage.cpp)

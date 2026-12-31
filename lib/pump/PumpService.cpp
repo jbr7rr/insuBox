@@ -1,5 +1,5 @@
-#include <pump/NvsStorage.h>
 #include <pump/PumpService.h>
+#include <utils/ZmsStorage.h>
 
 #ifdef CONFIG_IB_PUMP_INSUBOX
 #include <pump/insubox/InsuBoxDevice.h>
@@ -2143,7 +2143,8 @@ void PumpService::handleStorageFaultReset()
         else if (mFaultPersistDirty)
         {
             const uint8_t persistedMask =
-                static_cast<uint8_t>(mSafetySupervisor.getFaultLockoutMask() & FaultLockoutFlags::PERSISTED_MASK);
+                static_cast<uint8_t>((mSafetySupervisor.getFaultLockoutMask() | mLedger.getLatchedFaults()) &
+                                     FaultLockoutFlags::PERSISTED_MASK);
             const int faultRc = mLedger.saveLatchedFaults(persistedMask);
             if (faultRc != 0)
             {
@@ -3149,8 +3150,7 @@ IPumpDevice &PumpService::getPumpDevice(IPumpDeviceCallback &pumpDeviceCallback)
 
 IStorage &PumpService::getDefaultStorage()
 {
-    static NvsStorage storage("ibd");
-    return storage;
+    return ZmsStorage::getDefault();
 }
 
 IClock &PumpService::getDefaultClock()
