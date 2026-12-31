@@ -270,6 +270,44 @@ TEST_F(ShellServiceTest, dispatch_Should_SetTimeZone_When_PlaceOrOffsetIsKnown)
     EXPECT_EQ(count, 2);
 }
 
+TEST_F(ShellServiceTest, dispatch_Should_SetClock)
+{
+    // Arrange
+    int count = 0;
+    time_t received = 0;
+    mEventDispatcher.subscribe<SetClock>([&](const SetClock &request) {
+        count++;
+        received = request.time;
+    });
+
+    // Act
+    const int ret = shell_execute_cmd(mShell, "ib dispatch SetClock 1800000000");
+
+    // Assert
+    EXPECT_EQ(ret, 0);
+    EXPECT_EQ(count, 1);
+    EXPECT_EQ(received, static_cast<time_t>(1800000000));
+    EXPECT_EQ(shell_execute_cmd(mShell, "ib dispatch SetClock notanumber"), -EINVAL);
+    EXPECT_EQ(shell_execute_cmd(mShell, "ib dispatch SetClock"), -EINVAL);
+    EXPECT_EQ(count, 1);
+}
+
+TEST_F(ShellServiceTest, timeCommand_Should_PrintWallClock)
+{
+    // Arrange
+    shell_backend_dummy_clear_output(mShell);
+
+    // Act
+    const int ret = shell_execute_cmd(mShell, "ib time");
+
+    // Assert
+    EXPECT_EQ(ret, 0);
+    size_t outputLen = 0;
+    const char *output = shell_backend_dummy_get_output(mShell, &outputLen);
+    ASSERT_GT(outputLen, 0U);
+    EXPECT_NE(std::strstr(output, "Time: "), nullptr) << "Actual output:\n" << output;
+}
+
 TEST_F(ShellServiceTest, dispatch_Should_DispatchBolusRequestWithFields)
 {
     // Arrange
