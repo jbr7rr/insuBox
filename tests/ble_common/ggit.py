@@ -37,12 +37,15 @@ class AttChannel:
     def __init__(self, connection):
         self._client = connection.gatt_client
         self.notifications: asyncio.Queue[tuple[int, bytes]] = asyncio.Queue()
+        self.indications: asyncio.Queue[tuple[int, bytes]] = asyncio.Queue()
         self._forward_pdu = self._client.on_gatt_pdu
         self._client.on_gatt_pdu = self._on_gatt_pdu
 
     def _on_gatt_pdu(self, pdu) -> None:
         if isinstance(pdu, att.ATT_Handle_Value_Notification):
             self.notifications.put_nowait((pdu.attribute_handle, pdu.attribute_value))
+        elif isinstance(pdu, att.ATT_Handle_Value_Indication):
+            self.indications.put_nowait((pdu.attribute_handle, pdu.attribute_value))
         self._forward_pdu(pdu)
 
     @property
@@ -51,6 +54,9 @@ class AttChannel:
 
     async def next_notification(self, timeout: float = 5) -> tuple[int, bytes]:
         return await asyncio.wait_for(self.notifications.get(), timeout)
+
+    async def next_indication(self, timeout: float = 5) -> tuple[int, bytes]:
+        return await asyncio.wait_for(self.indications.get(), timeout)
 
     async def request(self, request: att.ATT_PDU) -> bytes:
         encoded = bytes(request)

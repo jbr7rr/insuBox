@@ -61,3 +61,23 @@ deviations:
   review_status: reviewed
   match: 'no Current Time notification after DST offset change'
   location: 'tests/ble_conformance/test_cts\.py:433$'
+- tc: IDS/SEN/SGGIT/CHA/BV-11-C
+  variant: default
+  target: any
+  expected_verdict: KNOWN_DEVIATION
+  observed: IDD Features reports characteristic properties 0x02 (Read) instead of 0x22 (Read, Indicate) and has no CCCD.
+  issue: https://github.com/jbr7rr/insuBox/issues/78
+  rationale: The product supports firmware updates over USB-C (doc/usb_dfu.md), so the IDD Features value can change over the device lifetime. IDS 1.0.1 §3 Table 3.1 note C.3 and §3.5.1 require the Indicate property and CCCD when Features can change. lib/control/bt_ids/bt_ids.cpp declares Read only.
+  review_status: reviewed
+  match: 'IDD Features properties 0x02, expected 0x22 \(Read, Indicate\)'
+  location: 'tests/ble_conformance/test_ids_gatt\.py:194$'
+- tc: IDS/SEN/RCP/BV-01-C
+  variant: default
+  target: any
+  expected_verdict: KNOWN_DEVIATION
+  observed: Reset Status clears the IDD Status Changed flags and indicates only the IDD Status Reader CP Response Code (0x0303 0x030C 0x0F) with no preceding IDD Status Changed indication.
+  issue: https://github.com/jbr7rr/insuBox/issues/79
+  rationale: IDS 1.0.1 §3.6.2.1 and IDS.TS.p1 §4.6 require the IUT to indicate IDD Status Changed with the updated Flags value before indicating the Status Reader CP response. lib/control/bt_ids/IdsReadModel.cpp clears the flags without scheduling a Status Changed indication.
+  review_status: reviewed
+  match: 'no IDD Status Changed indication before the Reset Status response'
+  location: 'tests/ble_conformance/test_ids_status_reader\.py:237$'

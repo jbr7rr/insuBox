@@ -16,6 +16,8 @@ ics_notes:
 - IDS 3/1..3/16 follow the IDS 1.0.1 §3.5.1.3 IDD Features flag order; the local set lacks the IDS ICS document.
 - IDS 8/1..8/26 follow the IDS.TS.p1 Table 4.22 pattern order; pattern 11 and patterns 17-19 are expressed by combined conditions
   in the TCMT.
+- BOLUS 1/1 is a suite-defined applicability condition for IDS.TS.p1 §4.6.1 Table 4.7 (support for two simultaneous active
+  boluses); it is false because parameters.simultaneous_bolus_count is 1, so BV-02-C is selected rather than BV-03-C.
 known_gaps:
 - case: IDS/SEN/CCP/BV-02-C
   expected: FAIL
@@ -148,11 +150,16 @@ ics:
       sig_reference: IDS 1.0.1 §3 Table 3.1; IDS.TS.p1 §5 TCMT
       evidence: lib/control/bt_ids/bt_ids.cpp declares IDD Features with the Read property only.
     IDS 3a/2:
-      value: pending
+      value: true
       sig_reference: IDS 1.0.1 §3 Table 3.1 note C.3; IDS.TS.p1 §5 TCMT
-      evidence: IdsReadModel::features() returns a constant in the current build, but the device lifetime can include DFU
-        updates. IDS 1.0.1 §3 Table 3.1 note C.3 depends on whether Features can change over the device lifetime; the update
-        policy is not yet established.
+      evidence: The product supports firmware updates over USB-C (MCUboot dual-slot, doc/usb_dfu.md), so the IDD Features
+        value can change over the device lifetime. IDS 1.0.1 §3 Table 3.1 note C.3 therefore requires the Indicate property;
+        lib/control/bt_ids/bt_ids.cpp currently declares Read only, tracked as a reviewed deviation.
+    BOLUS 1/1:
+      value: false
+      sig_reference: IDS.TS.p1 §4.6.1 Table 4.7
+      evidence: simultaneous_bolus_count is 1; IdsReadModel::activeBolusIds() reports at most one active bolus. Table 4.7
+        selects IDS/SEN/RCP/BV-02-C for a single active bolus.
     IDS 3/1:
       value: false
       sig_reference: IDS.TS.p1 §5 TCMT
@@ -1036,8 +1043,8 @@ ixit:
       battery: ib dispatch BatteryStatus <percent> <valid>
       annunciations: ib dispatch PumpAnnunciationStatus <annunciation:u16> <cancel:0|1> (0 raises, 1 cancels)
       reset: VirtualPump.reboot() or hardware reset
+      features_change: unavailable; IDD Features is a fixed value with no Upper Tester change control (GATT.TS.p26 §6.3.9)
   pending:
-  - 'IDS 3a/2: IDD Features indication applicability depends on whether Features can change across DFU over the device lifetime.'
   - IDS 4/1..4/4 annunciation category mapping
   - TSPX_iut_not_configured_profile_template_numbers
   - Hardware calibration and reservoir controls for bench target procedures
