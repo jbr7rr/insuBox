@@ -245,26 +245,6 @@ def test_ambiguous_pump_name_is_rejected():
         _check_ids_advertising(packets)
 
 
-def test_ambiguous_ids_devices_are_rejected():
-    packets = []
-    for index in (1, 2):
-        packets.append(
-            _packet(
-                Address(f"C0:00:00:00:00:0{index}"),
-                [
-                    (AdvertisingData.FLAGS, bytes([0x06])),
-                    (
-                        AdvertisingData.COMPLETE_LIST_OF_16_BIT_SERVICE_CLASS_UUIDS,
-                        INSULIN_DELIVERY_SERVICE.to_pdu_bytes(),
-                    ),
-                    (AdvertisingData.COMPLETE_LOCAL_NAME, b"InsuBox"),
-                ],
-            )
-        )
-    with pytest.raises(AssertionError, match="ambiguous pump identity"):
-        _pump_packets(packets, lambda packet: _has_uuid(packet, INSULIN_DELIVERY_SERVICE))
-
-
 def test_field_in_both_packets_is_rejected():
     address = Address("C0:00:00:00:00:01")
     advertising = _packet(

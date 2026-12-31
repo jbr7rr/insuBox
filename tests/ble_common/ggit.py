@@ -34,18 +34,14 @@ class AttChannel:
     """Raw ATT request/response exchange over one Bumble connection."""
 
     def __init__(self, connection):
-        self.connection = connection
         self._client = connection.gatt_client
         self.notifications: asyncio.Queue[tuple[int, bytes]] = asyncio.Queue()
-        self.indications: asyncio.Queue[tuple[int, bytes]] = asyncio.Queue()
         self._forward_pdu = self._client.on_gatt_pdu
         self._client.on_gatt_pdu = self._on_gatt_pdu
 
     def _on_gatt_pdu(self, pdu) -> None:
         if isinstance(pdu, att.ATT_Handle_Value_Notification):
             self.notifications.put_nowait((pdu.attribute_handle, pdu.attribute_value))
-        elif isinstance(pdu, att.ATT_Handle_Value_Indication):
-            self.indications.put_nowait((pdu.attribute_handle, pdu.attribute_value))
         self._forward_pdu(pdu)
 
     @property
