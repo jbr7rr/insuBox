@@ -5343,3 +5343,105 @@ TEST_F(PumpServiceTest, init_Should_LogTbrEndedErrorAbort_When_RebootedDuringAct
     ASSERT_EQ(check2.init(), 0);
     EXPECT_EQ(check2.getLogCount(), countAfterFirstBoot);
 }
+
+TEST_F(PumpServiceTest, storageFaultReset_Should_CloseOrphanedTbrExactlyOnceAcrossResetAndReboot)
+{
+    // Arrange: persisted history has an open TBR, and LIMITS read fails at boot
+    InMemoryStorage storage;
+    {
+        DeliveryLedger writer(storage);
+        ASSERT_EQ(writer.init(), 0);
+        ASSERT_EQ(writer.appendLog(LedgerEventType::TBR_STARTED, 1.5f, 30U, 1700000000, history_detail::pack(900U)), 0);
+    }
+    storage.setFailReadKey(StorageKey::LIMITS, -EIO);
+
+    EventDispatcher disp;
+    ::testing::NiceMock<MockPumpDevice> dev;
+    FakeClock clock{1700000600};
+    TestablePumpService svc(disp, dev, storage, clock);
+    allowAudioCalls(dev);
+    svc.init();
+    ASSERT_TRUE(svc.getSafetySupervisor().hasFault(FaultLockoutFlags::STORAGE));
+
+    // Act: restore reads and dispatch StorageFaultReset
+    storage.clearFailReadKey();
+    disp.dispatch(StorageFaultReset{});
+    svc.flushCommands();
+
+    // Assert: lockout cleared, orphaned TBR closed with exactly one ERROR_ABORT
+    EXPECT_FALSE(svc.getSafetySupervisor().hasFault(FaultLockoutFlags::STORAGE));
+    DeliveryLedger check1(storage);
+    ASSERT_EQ(check1.init(), 0);
+    EXPECT_FALSE(check1.latestUnclosedTbr().has_value());
+    size_t errorAborts = 0U;
+    for (size_t i = 0U; i < check1.getLogCount(); ++i)
+    {
+        LedgerLogEntry e{};
+        ASSERT_TRUE(check1.getLogEntry(i, e));
+        if (e.type == LedgerEventType::TBR_ENDED && e.code == TbrEndCode::ERROR_ABORT)
+        {
+            ++errorAborts;
+        }
+    }
+    EXPECT_EQ(errorAborts, 1U);
+
+    // Reboot must not log a second ERROR_ABORT
+    EventDispatcher disp2;
+    ::testing::NiceMock<MockPumpDevice> dev2;
+    TestablePumpService svc2(disp2, dev2, storage, clock);
+    allowAudioCalls(dev2);
+    svc2.init();
+
+    DeliveryLedger check2(storage);
+    ASSERT_EQ(check2.init(), 0);
+    errorAborts = 0U;
+    for (size_t i = 0U; i < check2.getLogCount(); ++i)
+    {
+        LedgerLogEntry e{};
+        ASSERT_TRUE(check2.getLogEntry(i, e));
+        if (e.type == LedgerEventType::TBR_ENDED && e.code == TbrEndCode::ERROR_ABORT)
+        {
+            ++errorAborts;
+        }
+    }
+    EXPECT_EQ(errorAborts, 1U);
+}
+
+TEST_F(PumpServiceTest, faultRaiseAndClear_Should_LogMatchingInstanceIdWithPendingThenConfirmed)
+{
+    // Arrange: raise a first unrelated alarm so the fault instance ID is non-zero
+    EXPECT_CALL(mMockDevice, onStopBolusRequest()).Times(2);
+    mService.emitHardwareFault(AnnunciationType::OCCLUSION_DETECTED);
+    mService.flushCommands();
+    mService.emitHardwareFault(AnnunciationType::MECHANICAL_ISSUE);
+    mService.flushCommands();
+
+    // Act: clear the second fault
+    mDispatcher.dispatch(ClearHardwareFault{});
+    mService.flushCommands();
+
+    // Assert: MECHANICAL_ISSUE raise is PENDING and clear is CONFIRMED with matching non-zero instance ID
+    const DeliveryLedger &ledger = mService.getDeliveryLedger();
+    std::optional<LedgerLogEntry> raiseEntry;
+    std::optional<LedgerLogEntry> clearEntry;
+    for (size_t i = 0U; i < ledger.getLogCount(); ++i)
+    {
+        LedgerLogEntry e{};
+        ASSERT_TRUE(ledger.getLogEntry(i, e));
+        if (e.type == LedgerEventType::FAULT && e.code == static_cast<uint16_t>(AnnunciationType::MECHANICAL_ISSUE))
+        {
+            if (history_detail::high(e.detail) == AnnunciationEventState::PENDING)
+            {
+                raiseEntry = e;
+            }
+            else if (history_detail::high(e.detail) == AnnunciationEventState::CONFIRMED)
+            {
+                clearEntry = e;
+            }
+        }
+    }
+    ASSERT_TRUE(raiseEntry.has_value());
+    ASSERT_TRUE(clearEntry.has_value());
+    EXPECT_NE(history_detail::low(raiseEntry->detail), 0U);
+    EXPECT_EQ(history_detail::low(clearEntry->detail), history_detail::low(raiseEntry->detail));
+}

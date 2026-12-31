@@ -138,12 +138,22 @@ namespace
 
         void addAnnunciation()
         {
+            const uint16_t state = history_detail::high(mEntry.detail);
+            AnnunciationStatus status = AnnunciationStatus::PENDING;
+            if (state == AnnunciationEventState::CONFIRMED)
+            {
+                status = AnnunciationStatus::CONFIRMED;
+            }
+            else if (state != AnnunciationEventState::PENDING)
+            {
+                return; // Omit internal audit entries and unsupported transitions
+            }
             addReferenceTime();
             IdsPacket &part1 = add(HistoryEventType::ANNUNCIATION_STATUS_CHANGED_1);
             part1.add8(0U); // No AuxInfo1/2
             part1.add16(history_detail::low(mEntry.detail));
             part1.add16(mEntry.code);
-            part1.add8(static_cast<uint8_t>(AnnunciationStatus::PENDING));
+            part1.add8(static_cast<uint8_t>(status));
             IdsPacket &part2 = add(HistoryEventType::ANNUNCIATION_STATUS_CHANGED_2);
             part2.add8(0U); // No AuxInfo3/4/5
         }

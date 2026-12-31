@@ -2169,3 +2169,78 @@ TEST(DeliveryLedgerTest, latestUnclosedTbr_Should_DetectOrphanedTbrAcrossReboot)
               0);
     EXPECT_FALSE(rebooted.latestUnclosedTbr().has_value());
 }
+
+TEST(DeliveryLedgerTest, RecoverOlderCorruptLogPage_KeepsSequenceMonotonicAcrossReboot)
+{
+    // Arrange: write 48 entries across page 0 (1..32) and page 1 (33..48)
+    InMemoryStorage storage;
+    {
+        DeliveryLedger setup(storage);
+        ASSERT_EQ(setup.init(), 0);
+        for (size_t i = 0U; i < 48U; ++i)
+        {
+            ASSERT_EQ(setup.appendLog(LedgerEventType::ALARM, 0.0f, static_cast<uint16_t>(i + 1U),
+                                      1700000000 + static_cast<time_t>(i)),
+                      0);
+        }
+    }
+    storage.corruptKey(StorageKey::LOG_PAGE_BASE, {0xBA, 0xAD, 0xF0, 0x0D});
+
+    // Act: fail-closed boot, then explicit reset, then reboot
+    DeliveryLedger ledger(storage);
+    ASSERT_EQ(ledger.init(), -EIO);
+    ASSERT_EQ(ledger.resetCorruptedState(1700001000), 0);
+    const uint32_t nextAfterReset = ledger.getNextLogSequence();
+    EXPECT_GE(nextAfterReset, 82U);
+
+    // Assert: reboot preserves strictly monotonic sequence floor and incremental reads
+    DeliveryLedger rebooted(storage);
+    ASSERT_EQ(rebooted.init(), 0);
+    EXPECT_EQ(rebooted.getNextLogSequence(), nextAfterReset);
+
+    ASSERT_EQ(rebooted.appendLog(LedgerEventType::REFERENCE_TIME, 0.0f, 0U, 1700002000), 0);
+    std::array<LedgerLogEntry, 4> page{};
+    size_t count = 0U;
+    ASSERT_TRUE(rebooted.readLogPageBySequence(nextAfterReset, page.data(), page.size(), count));
+    ASSERT_EQ(count, 1U);
+    EXPECT_EQ(page[0].sequence, nextAfterReset);
+}
+
+TEST(DeliveryLedgerTest, RecoverNewestCorruptLogPage_PersistsSequenceFloorAcrossFailedAuditWriteAndReboot)
+{
+    // Arrange: write 48 entries across page 0 (1..32) and page 1 (33..48)
+    InMemoryStorage storage;
+    {
+        DeliveryLedger setup(storage);
+        ASSERT_EQ(setup.init(), 0);
+        for (size_t i = 0U; i < 48U; ++i)
+        {
+            ASSERT_EQ(setup.appendLog(LedgerEventType::ALARM, 0.0f, static_cast<uint16_t>(i + 1U),
+                                      1700000000 + static_cast<time_t>(i)),
+                      0);
+        }
+    }
+    storage.corruptKey(StorageKey::LOG_PAGE_BASE + 1U, {0xBA, 0xAD, 0xF0, 0x0D});
+
+    DeliveryLedger ledger(storage);
+    ASSERT_EQ(ledger.init(), -EIO);
+
+    // Fail the audit log-page write right after plunger + sequence floor writes succeed
+    storage.setOnWrite([&storage](uint32_t key) {
+        if (key == StorageKey::LOG_SEQ_FLOOR)
+        {
+            storage.setFailNextWrite(true);
+        }
+    });
+
+    // Act
+    const int resetRc = ledger.resetCorruptedState(1700001000);
+    storage.setOnWrite(nullptr);
+
+    // Assert: reset reports the failed audit write and reboot never reuses 33..48
+    EXPECT_NE(resetRc, 0);
+
+    DeliveryLedger rebooted(storage);
+    ASSERT_EQ(rebooted.init(), 0);
+    EXPECT_GE(rebooted.getNextLogSequence(), 65U);
+}

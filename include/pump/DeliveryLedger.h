@@ -552,6 +552,8 @@ private:
     void loadTimeZone();
     void loadTherapyStopped();
     void resetLogPageState();
+    void loadLogSequenceFloor();
+    int persistLogSequenceFloor(uint32_t nextSequence);
     void loadLogPages();
     int recoverLimits(bool &limitsWereReset);
     int recoverBasal();
@@ -622,6 +624,8 @@ private:
     uint16_t mActiveLogPageCount{0U};
     size_t mPhysicalLogCount{0U};
     uint32_t mNextSequence{1U};
+    uint32_t mPersistedSeqFloor{0U};
+    bool mSeqFloorCorrupt{false};
     bool mLogLoadIncomplete{false};
     bool mLogPagesCorrupt{false};
     bool mLogUnsaved{false}; ///< The active page in RAM is newer than the one in flash.

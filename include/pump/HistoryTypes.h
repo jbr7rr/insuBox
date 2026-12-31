@@ -48,6 +48,13 @@ namespace TbrEndCode
     constexpr uint16_t ERROR_ABORT = 2U; ///< Interrupted by pump restart or fault
 } // namespace TbrEndCode
 
+namespace AnnunciationEventState
+{
+    constexpr uint16_t PENDING = 0U;   ///< Raised (default for existing log entries)
+    constexpr uint16_t CONFIRMED = 1U; ///< Cleared / confirmed
+    constexpr uint16_t AUDIT = 2U;     ///< Internal audit entry (not exported as an IDS annunciation)
+} // namespace AnnunciationEventState
+
 /**
  * @brief One entry of the pump history. It holds everything that is needed to report it, without other entries.
  *
@@ -61,7 +68,7 @@ namespace TbrEndCode
  * | `TBR_CHANGED` | rate | minutes | old rate | minutes since the start or last change |
  * | `TBR_ENDED` | rate that ended | 0 = completed, 1 = canceled, 2 = error abort | new rate | minutes it ran |
  * | `DAILY_TOTAL` | bolus | local day since 1970 | all of `detail`: basal | |
- * | `ALARM`, `FAULT` | - | `AnnunciationType` | `Annunciation Instance ID` (0 if unset) | - |
+ * | `ALARM`, `FAULT` | - | `AnnunciationType` | `Annunciation Instance ID` (0 if unset) | `AnnunciationEventState` |
  * | `PRIME` | delivered | 0 = reached, 1 = aborted by user, 2 = error abort | - | - |
  *
  * Rates in `detail` are in 0.001 U/h, amounts in 0.001 U.

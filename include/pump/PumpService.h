@@ -307,6 +307,9 @@ private:
     void emitRejection(const SafetyDecision &decision, float requestedUnits);
     void syncPlungerStateToLedger();
     void logEffectiveBasalRateIfChangedLocked(time_t now);
+    int closeUnclosedTbrOnBootLocked();
+    int appendAnnunciationLogLocked(LedgerEventType type, float units, AnnunciationType annunciation, time_t now,
+                                    uint16_t state = AnnunciationEventState::PENDING);
 
     EventDispatcher &mDispatcher;
     IPumpDevice &mPumpDevice;
@@ -373,6 +376,7 @@ private:
     bool mReconcileSystemIssueActive{false};
     bool mClockWriteFailed{false};
     bool mFaultPersistDirty{false};
+    bool mBootTbrClosureDone{false};
     bool mReferenceTimeLogged{false};
     std::optional<int64_t> mMagneticInterferenceSinceUptimeSec{std::nullopt};
     std::optional<float> mLastLoggedBasalRateUph{std::nullopt};

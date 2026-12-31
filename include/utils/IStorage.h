@@ -22,6 +22,7 @@ namespace StorageKey
     constexpr uint32_t FAULTS = 0x0007U;
     constexpr uint32_t TIME_ZONE = 0x0008U;
     constexpr uint32_t THERAPY_STOPPED = 0x0009U;
+    constexpr uint32_t LOG_SEQ_FLOOR = 0x000AU;
 
     // DeliveryLedger event log pages: LOG_PAGE_BASE + pageIdx (0..72 -> 0x0100..0x0148)
     constexpr uint32_t LOG_PAGE_BASE = 0x0100U;

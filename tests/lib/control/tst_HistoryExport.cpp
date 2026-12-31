@@ -136,11 +136,19 @@ TEST(IdsHistoryCodecTest, entries_Should_BeLeftOut_When_IdsHasNoEventForThem)
 TEST(IdsHistoryCodecTest, alarmFaultAndPrime_Should_EncodeStandardIdsEvents)
 {
     EXPECT_EQ(
-        encode(LedgerEventType::ALARM, 0.0f, static_cast<uint16_t>(AnnunciationType::OCCLUSION_DETECTED), 7U),
+        encode(LedgerEventType::ALARM, 0.0f, static_cast<uint16_t>(AnnunciationType::OCCLUSION_DETECTED),
+               history_detail::pack(7U, AnnunciationEventState::PENDING)),
         (Records{referenceTime(), header(0x033F, 1) + Bytes{0, 7, 0, 0x3C, 0x00, 0x33}, header(0x0356, 2) + Bytes{0}}));
     EXPECT_EQ(
-        encode(LedgerEventType::FAULT, 0.0f, static_cast<uint16_t>(AnnunciationType::SYSTEM_ISSUE), 0U),
-        (Records{referenceTime(), header(0x033F, 1) + Bytes{0, 0, 0, 0x0F, 0x00, 0x33}, header(0x0356, 2) + Bytes{0}}));
+        encode(LedgerEventType::FAULT, 0.0f, static_cast<uint16_t>(AnnunciationType::OCCLUSION_DETECTED),
+               history_detail::pack(7U, AnnunciationEventState::CONFIRMED)),
+        (Records{referenceTime(), header(0x033F, 1) + Bytes{0, 7, 0, 0x3C, 0x00, 0x55}, header(0x0356, 2) + Bytes{0}}));
+    EXPECT_TRUE(encode(LedgerEventType::FAULT, 0.0f, static_cast<uint16_t>(AnnunciationType::SYSTEM_ISSUE),
+                       history_detail::pack(0U, AnnunciationEventState::AUDIT))
+                    .empty());
+    EXPECT_TRUE(encode(LedgerEventType::FAULT, 0.0f, static_cast<uint16_t>(AnnunciationType::SYSTEM_ISSUE),
+                       history_detail::pack(0U, 99U))
+                    .empty());
     EXPECT_EQ(encode(LedgerEventType::PRIME, 1.2f, 0U, 0U),
               (Records{referenceTime(), header(0x039A, 1) + Bytes{0} + units(1.2f) + Bytes{0x3C}}));
 }

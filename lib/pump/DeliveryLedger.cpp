@@ -105,6 +105,11 @@ namespace
         std::array<LedgerLogEntry, DeliveryLedger::LOG_PAGE_ENTRIES> entries;
     };
 
+    struct LogSeqFloorBlob
+    {
+        uint32_t nextSequence;
+    };
+
     template <typename T>
     int writeVersionedToScratch(IStorage &storage, uint8_t *scratch, size_t scratchSize, uint32_t key, const T &payload)
     {
@@ -568,14 +573,58 @@ void DeliveryLedger::resetLogPageState()
     mActiveLogPageCount = 0U;
     mPhysicalLogCount = 0U;
     mNextSequence = 1U;
+    mPersistedSeqFloor = 0U;
+    mSeqFloorCorrupt = false;
     mLogLoadIncomplete = false;
     mLogPagesCorrupt = false;
     mLogUnsaved = false;
 }
 
+void DeliveryLedger::loadLogSequenceFloor()
+{
+    LogSeqFloorBlob loaded{};
+    const BlobStatus status = readVersionedFromScratch<LogSeqFloorBlob, BlobStatus>(
+        mStorage, mScratch, sizeof(mScratch), StorageKey::LOG_SEQ_FLOOR, loaded);
+    if (status == BlobStatus::NOT_FOUND)
+    {
+        return;
+    }
+    if (status == BlobStatus::READ_FAILED)
+    {
+        mLogLoadIncomplete = true;
+        return;
+    }
+    if (status == BlobStatus::CORRUPT || loaded.nextSequence == 0U)
+    {
+        LOG_ERR("Corrupted log sequence floor; failing closed until explicit reset");
+        mSeqFloorCorrupt = true;
+        mLogPagesCorrupt = true;
+        mLogLoadIncomplete = true;
+        return;
+    }
+    mPersistedSeqFloor = loaded.nextSequence;
+}
+
+int DeliveryLedger::persistLogSequenceFloor(uint32_t nextSequence)
+{
+    if (nextSequence == 0U)
+    {
+        return -EINVAL;
+    }
+    const LogSeqFloorBlob blob{nextSequence};
+    const int rc = writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), StorageKey::LOG_SEQ_FLOOR, blob);
+    if (rc == 0)
+    {
+        mPersistedSeqFloor = nextSequence;
+        mSeqFloorCorrupt = false;
+    }
+    return rc;
+}
+
 void DeliveryLedger::loadLogPages()
 {
     resetLogPageState();
+    loadLogSequenceFloor();
     bool foundAny = false;
     uint32_t maxLastSeq = 0U;
 
@@ -629,6 +678,10 @@ void DeliveryLedger::loadLogPages()
     if (foundAny)
     {
         mNextSequence = maxLastSeq + 1U;
+    }
+    if (mPersistedSeqFloor > mNextSequence)
+    {
+        mNextSequence = mPersistedSeqFloor;
     }
 }
 
@@ -811,7 +864,7 @@ int DeliveryLedger::recoverHistory(time_t now)
 int DeliveryLedger::recoverLogPages()
 {
     loadLogPages();
-    if (!mLogPagesCorrupt)
+    if (!mLogPagesCorrupt && !mSeqFloorCorrupt)
     {
         if (mLogLoadIncomplete)
         {
@@ -822,6 +875,25 @@ int DeliveryLedger::recoverLogPages()
     }
 
     size_t corruptedCount = 0U;
+    for (size_t pageIdx = 0U; pageIdx < LOG_PAGE_COUNT; ++pageIdx)
+    {
+        if (mCorruptLogPages[pageIdx])
+        {
+            ++corruptedCount;
+        }
+    }
+
+    // Advance durable sequence floor BEFORE deleting any damaged page so a power cut cannot reuse sequence numbers
+    const size_t bumpPages = (corruptedCount > 0U) ? corruptedCount : (mSeqFloorCorrupt ? 1U : 0U);
+    const uint32_t baseSeq = std::max(mNextSequence, mPersistedSeqFloor);
+    const uint32_t floorSeq = baseSeq + static_cast<uint32_t>(bumpPages * LOG_PAGE_ENTRIES);
+    const int floorRc = persistLogSequenceFloor(floorSeq);
+    if (floorRc != 0)
+    {
+        mCorruptKeysMask |= CORRUPT_LOG_PAGES;
+        return floorRc;
+    }
+
     int firstErr = 0;
     for (size_t pageIdx = 0U; pageIdx < LOG_PAGE_COUNT; ++pageIdx)
     {
@@ -829,7 +901,6 @@ int DeliveryLedger::recoverLogPages()
         {
             continue;
         }
-        ++corruptedCount;
         const int rc = mStorage.remove(logPageKey(static_cast<uint8_t>(pageIdx)));
         if (rc != 0 && rc != -ENOENT && firstErr == 0)
         {
@@ -844,8 +915,7 @@ int DeliveryLedger::recoverLogPages()
         return (firstErr != 0) ? firstErr : -EIO;
     }
 
-    // Advance sequence floor past any entries that could have lived on the removed page(s)
-    mNextSequence += static_cast<uint32_t>(corruptedCount * LOG_PAGE_ENTRIES);
+    mNextSequence = std::max(mNextSequence, floorSeq);
     mCorruptKeysMask = static_cast<uint8_t>(mCorruptKeysMask & ~CORRUPT_LOG_PAGES);
     return 0;
 }
@@ -957,9 +1027,13 @@ int DeliveryLedger::resetCorruptedState(time_t now)
         }
     }
 
-    // Preserve healthy event log; append an audit record for the fault reset
-    (void)appendLog(LedgerEventType::FAULT, 0.0f, static_cast<uint16_t>(AnnunciationType::SYSTEM_ISSUE),
-                    (now > 0) ? now : 0);
+    // Preserve healthy event log; append an internal audit record for the fault reset
+    const int logRc = appendLog(LedgerEventType::FAULT, 0.0f, static_cast<uint16_t>(AnnunciationType::SYSTEM_ISSUE),
+                                (now > 0) ? now : 0, history_detail::pack(0U, AnnunciationEventState::AUDIT));
+    if (firstErr == 0)
+    {
+        firstErr = logRc;
+    }
 
     if (firstErr == 0 && mCorruptKeysMask == 0U)
     {
@@ -1504,7 +1578,9 @@ int DeliveryLedger::appendLog(LedgerEventType type, float units, uint16_t code, 
         }
     }
 
-    if (mActiveLogPageCount >= LOG_PAGE_ENTRIES)
+    const bool pageGap = (mActiveLogPageCount > 0U) &&
+                         (mNextSequence != mLogPageMeta[mActiveLogPageIdx].firstSequence + mActiveLogPageCount);
+    if (mActiveLogPageCount >= LOG_PAGE_ENTRIES || pageGap)
     {
         if (mLogUnsaved && persistActiveLogPage() != 0)
         {
