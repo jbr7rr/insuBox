@@ -1,0 +1,7 @@
+<map id="ble_common.steps.next_value" name="ble_common.steps.next_value">
+<area shape="rect" id="Node000001" title=" " alt="" coords="451,5,628,50"/>
+<area shape="rect" id="Node000002" href="$namespaceble__common_1_1steps.html#af07b536bea833f2a30b87d505f2d9f7a" title=" " alt="" coords="232,14,403,42"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="433,28,403,30,403,25,438,28"/>
+<area shape="rect" id="Node000003" href="$namespaceble__common_1_1steps.html#afaeff1d2deca65c9864544519d8ff195" title=" " alt="" coords="5,5,184,50"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="214,28,184,30,184,25,219,27"/>
+</map>

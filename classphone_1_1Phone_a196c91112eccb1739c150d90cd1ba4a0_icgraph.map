@@ -1,8 +1,0 @@
-<map id="phone.Phone.wait_disconnected" name="phone.Phone.wait_disconnected">
-<area shape="rect" id="Node000001" title=" " alt="" coords="467,5,697,33"/>
-<area shape="rect" id="Node000002" href="$classphone_1_1Phone.html#adad40082ff457477c3cea1cf62df597c" title=" " alt="" coords="214,5,419,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="449,19,419,22,419,17,454,19"/>
-<area shape="rect" id="Node000003" href="$classphone_1_1Phone.html#a5b526b5236177fcda7f7d3c0e6958389" title=" " alt="" coords="5,5,166,33"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="196,28,166,30,166,25,201,28"/>
-<area shape="poly" id="edge3_Node000003_Node000002" title=" " alt="" coords="181,8,216,10,211,10,181,13"/>
-</map>

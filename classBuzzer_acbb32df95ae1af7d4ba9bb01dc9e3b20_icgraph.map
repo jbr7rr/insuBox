@@ -1,13 +1,13 @@
 <map id="Buzzer::stop" name="Buzzer::stop">
-<area shape="rect" id="Node000001" title="Stop playing the current tune." alt="" coords="407,57,508,85"/>
-<area shape="rect" id="Node000002" href="$classBuzzer.html#ac9380686a8aa8ed9ec7ab32ff658d4b6" title="Play a tune on the buzzer. (async)." alt="" coords="199,5,330,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="389,54,319,36,319,31,394,53"/>
-<area shape="rect" id="Node000004" href="$classpump_1_1VirtualPump.html#af531216ae73ea80ab060fdf5183a3723" title=" " alt="" coords="171,57,359,85"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="389,71,360,74,359,69,394,71"/>
-<area shape="rect" id="Node000005" href="$classBuzzer.html#abafa714910d32d642c76be15dd2060ea" title=" " alt="" coords="187,109,343,137"/>
-<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="394,88,320,111,319,106,389,89"/>
+<area shape="rect" id="Node000001" title="Stop playing the current tune." alt="" coords="495,57,596,85"/>
+<area shape="rect" id="Node000002" href="$classBuzzer.html#ac9380686a8aa8ed9ec7ab32ff658d4b6" title="Play a tune on the buzzer. (async)." alt="" coords="243,5,374,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="477,54,446,48,375,34,375,28,448,43,483,54"/>
+<area shape="rect" id="Node000004" href="$classble__common_1_1pump_1_1VirtualPump.html#adca9f25e4ce6f1c4a417c554b6592fc4" title=" " alt="" coords="171,57,447,85"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="477,71,448,74,447,69,482,71"/>
+<area shape="rect" id="Node000005" href="$classBuzzer.html#abafa714910d32d642c76be15dd2060ea" title=" " alt="" coords="231,109,387,137"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="482,88,448,99,388,112,387,106,446,94,477,89"/>
 <area shape="rect" id="Node000003" href="$tst__Buzzer_8cpp.html#a21397709652f941615d21a05eee6ae25" title=" " alt="" coords="37,5,91,33"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="181,21,92,22,91,17,185,17"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="226,21,91,22,90,17,229,17"/>
 <area shape="rect" id="Node000006" href="$classBuzzer.html#a52a27bcf1c3c794dcd58af9648d8a1d6" title=" " alt="" coords="5,109,123,137"/>
-<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="169,123,123,126,123,121,174,123"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="213,124,123,126,123,121,218,123"/>
 </map>

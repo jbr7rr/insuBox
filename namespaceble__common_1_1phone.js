@@ -1,0 +1,25 @@
+var namespaceble__common_1_1phone =
+[
+    [ "VirtualAdapter", "classble__common_1_1phone_1_1VirtualAdapter.html", "classble__common_1_1phone_1_1VirtualAdapter" ],
+    [ "HciAdapters", "classble__common_1_1phone_1_1HciAdapters.html", "classble__common_1_1phone_1_1HciAdapters" ],
+    [ "_Prompt", "classble__common_1_1phone_1_1__Prompt.html", "classble__common_1_1phone_1_1__Prompt" ],
+    [ "Phone", "classble__common_1_1phone_1_1Phone.html", "classble__common_1_1phone_1_1Phone" ],
+    [ "BATTERY_LEVEL", "namespaceble__common_1_1phone.html#a5da89965ddeea2db62872ac690f6fba5", null ],
+    [ "CURRENT_TIME", "namespaceble__common_1_1phone.html#abe766c7e88753d49c9239c1e567e7da5", null ],
+    [ "FIRMWARE_REVISION", "namespaceble__common_1_1phone.html#a5c3b70e7da690fed787ac30cf5e44035", null ],
+    [ "IDD_ANNUNCIATION", "namespaceble__common_1_1phone.html#a64ddadbd6a9153c3d0285d59a31e11fe", null ],
+    [ "IDD_COMMAND", "namespaceble__common_1_1phone.html#a0a34777680fb495e6e9beb1d1b6f974d", null ],
+    [ "IDD_COMMAND_DATA", "namespaceble__common_1_1phone.html#afca67c7823246afa8d8db4006076fd05", null ],
+    [ "IDD_FEATURES", "namespaceble__common_1_1phone.html#aea960801beb5d80836c9b87e43e5104e", null ],
+    [ "IDD_HISTORY_DATA", "namespaceble__common_1_1phone.html#a03bca0c0055bdddb8f0a687aefe4f341", null ],
+    [ "IDD_RECORD_ACCESS", "namespaceble__common_1_1phone.html#a5e2a25e4bb06b88036bebf441317a052", null ],
+    [ "IDD_STATUS", "namespaceble__common_1_1phone.html#aed989814359e881d2da17d9e3abb2b40", null ],
+    [ "IDD_STATUS_CHANGED", "namespaceble__common_1_1phone.html#ac219cbe7fbf103e783d267b63bebffdf", null ],
+    [ "IDD_STATUS_READER", "namespaceble__common_1_1phone.html#ad668e3e1cf495676d2d904546f40824d", null ],
+    [ "LINK_ESTABLISHMENT_SEC", "namespaceble__common_1_1phone.html#aba8bfb5b948d64af24a3d6bfd73fba46", null ],
+    [ "LOCAL_TIME", "namespaceble__common_1_1phone.html#a2d76741af34ca8b8f9cf0fdd0469f30a", null ],
+    [ "MANUFACTURER_NAME", "namespaceble__common_1_1phone.html#ac1702f21b722c959ebe020cf90f00f64", null ],
+    [ "MODEL_NUMBER", "namespaceble__common_1_1phone.html#aa5dcf17c6bcdecfb25b4e5d8a9c06f8e", null ],
+    [ "SERIAL_NUMBER", "namespaceble__common_1_1phone.html#acb66ae62e857eefdac3fa4f46329a671", null ],
+    [ "SYSTEM_ID", "namespaceble__common_1_1phone.html#a854598d8ae8e5cd1748591538a9aaffc", null ]
+];

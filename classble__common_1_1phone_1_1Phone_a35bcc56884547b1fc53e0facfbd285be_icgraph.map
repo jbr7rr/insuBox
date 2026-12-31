@@ -1,0 +1,9 @@
+<map id="ble_common.phone.Phone.characteristic" name="ble_common.phone.Phone.characteristic">
+<area shape="rect" id="Node000001" title=" " alt="" coords="313,57,598,85"/>
+<area shape="rect" id="Node000002" href="$classble__common_1_1phone_1_1Phone.html#a2224f39618037151a736673819c1c235" title=" " alt="" coords="22,5,248,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="348,55,225,36,225,31,353,53"/>
+<area shape="rect" id="Node000003" href="$classble__common_1_1phone_1_1Phone.html#a32b7833e5b8a9a1d2d9e0fa6dc3e6271" title=" " alt="" coords="5,57,265,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="295,72,265,74,265,69,300,71"/>
+<area shape="rect" id="Node000004" href="$classble__common_1_1phone_1_1Phone.html#afed9e70fa12b7137d8f13c2afa417c8b" title=" " alt="" coords="20,109,250,137"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="353,88,225,111,224,106,348,88"/>
+</map>

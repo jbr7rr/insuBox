@@ -20,7 +20,7 @@ var searchData=
   ['get_5favailable_5fboluses_5fresponse_17',['GET_AVAILABLE_BOLUSES_RESPONSE',['../IdsEnums_8h.html#af9a5f3a752d8f15d57687ea496cfdf7da619a308155a99e091ed930cb93dacef6',1,'IdsEnums.h']]],
   ['get_5fdelivered_5finsulin_18',['GET_DELIVERED_INSULIN',['../IdsEnums_8h.html#a1caf4252d77aae1b6ba7ff80a3ac6a4fa9589e5df79e5f61e878cd5b8eeb35239',1,'IdsEnums.h']]],
   ['get_5fdelivered_5finsulin_5fresponse_19',['GET_DELIVERED_INSULIN_RESPONSE',['../IdsEnums_8h.html#a1caf4252d77aae1b6ba7ff80a3ac6a4fa9c11e0648b0673e61e930a659679a831',1,'IdsEnums.h']]],
-  ['get_5fready_20',['get_ready',['../namespacesteps.html#a359b3b8af88d42aeec1a7a7cd7c38a75',1,'steps']]],
+  ['get_5fready_20',['get_ready',['../namespaceble__common_1_1steps.html#a9f7ef0ec03a13344c61a42a6399dfec0',1,'ble_common::steps']]],
   ['get_5ftemplate_5fstatus_21',['GET_TEMPLATE_STATUS',['../IdsEnums_8h.html#af9a5f3a752d8f15d57687ea496cfdf7da90861df86d11ded3079a47751b4edf92',1,'IdsEnums.h']]],
   ['get_5ftemplate_5fstatus_5fresponse_22',['GET_TEMPLATE_STATUS_RESPONSE',['../IdsEnums_8h.html#af9a5f3a752d8f15d57687ea496cfdf7da7b1657d7602bac90d8ebc0c34ca62434',1,'IdsEnums.h']]],
   ['get_5ftotal_5fdaily_5finsulin_23',['GET_TOTAL_DAILY_INSULIN',['../IdsEnums_8h.html#a1caf4252d77aae1b6ba7ff80a3ac6a4fa4e4d0e37e44a86a7f903f20c1249d6bb',1,'IdsEnums.h']]],

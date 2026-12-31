@@ -82,6 +82,6 @@ var searchData=
   ['toutc_79',['toUtc',['../namespacelocal__time.html#a350f3e858f7006762a95d6fe7f1ffe73',1,'local_time']]],
   ['transformgausstoscaled_80',['transformGaussToScaled',['../namespacePosSensorMath.html#a29e7e140cdfae7abc464fa3041b0ca12',1,'PosSensorMath']]],
   ['try_5flock_81',['try_lock',['../classutils_1_1mutex.html#ab4fa21b0f612aeadbc04309309332fd1',1,'utils::mutex']]],
-  ['turn_5foff_82',['turn_off',['../classphone_1_1Phone.html#aa00fa9ebb8bd4aaf9a783ed69a5107c3',1,'phone::Phone']]],
-  ['turn_5fon_83',['turn_on',['../classphone_1_1Phone.html#a6111eaf94df4164541f5c99066717dbf',1,'phone::Phone']]]
+  ['turn_5foff_82',['turn_off',['../classble__common_1_1phone_1_1Phone.html#a150df6bfa83164a5bd98af66d38f39e3',1,'ble_common::phone::Phone']]],
+  ['turn_5fon_83',['turn_on',['../classble__common_1_1phone_1_1Phone.html#ac5570c537f4c0482b5da7a948744ac74',1,'ble_common::phone::Phone']]]
 ];

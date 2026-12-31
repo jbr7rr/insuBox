@@ -1,20 +1,20 @@
 <map id="HistoryExport::respond" name="HistoryExport::respond">
-<area shape="rect" id="Node000001" title=" " alt="" coords="704,66,875,94"/>
-<area shape="rect" id="Node000002" href="$classHistoryExport.html#a5d99c2db31a44754975a1d09627528a8" title="End a running export with &quot;Procedure not completed&quot;." alt="" coords="510,14,649,42"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="713,62,639,45,639,39,718,61"/>
-<area shape="rect" id="Node000005" href="$classHistoryExport.html#a1ff4ecb2312c11e34fbceac9a350bb4d" title=" " alt="" coords="503,66,656,94"/>
-<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="686,80,657,82,656,77,691,79"/>
-<area shape="rect" id="Node000006" href="$classHistoryExport.html#a1fa6ef8a08aab4daea155f7666f4833a" title="Start a request. It replaces a running export." alt="" coords="506,135,654,163"/>
-<area shape="poly" id="edge6_Node000001_Node000006" title=" " alt="" coords="733,98,625,137,624,132,728,99"/>
-<area shape="rect" id="Node000003" href="$classHistoryExport.html#a39c379f10465b7321e1a420cb5eca62a" title="Take over a page of the pump history. Ignored if it is not the one that is awaited." alt="" coords="254,14,419,42"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="492,28,420,30,419,25,497,27"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="743,66,914,94"/>
+<area shape="rect" id="Node000002" href="$classHistoryExport.html#a5d99c2db31a44754975a1d09627528a8" title="End a running export with &quot;Procedure not completed&quot;." alt="" coords="549,14,688,42"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="752,62,678,45,678,39,757,61"/>
+<area shape="rect" id="Node000005" href="$classHistoryExport.html#a1ff4ecb2312c11e34fbceac9a350bb4d" title=" " alt="" coords="542,66,695,94"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="725,80,696,82,695,77,730,79"/>
+<area shape="rect" id="Node000006" href="$classHistoryExport.html#a1fa6ef8a08aab4daea155f7666f4833a" title="Start a request. It replaces a running export." alt="" coords="544,135,693,163"/>
+<area shape="poly" id="edge6_Node000001_Node000006" title=" " alt="" coords="772,98,664,137,663,132,767,99"/>
+<area shape="rect" id="Node000003" href="$classHistoryExport.html#a39c379f10465b7321e1a420cb5eca62a" title="Take over a page of the pump history. Ignored if it is not the one that is awaited." alt="" coords="273,14,438,42"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="531,28,439,30,438,25,536,27"/>
 <area shape="rect" id="Node000004" href="$classInsulinDeliveryDevice.html#ab9150c0fc7082eb42f5a2f32bd42dbd1" title="Pass on a part of the pump history that was asked for with RequestHistoryPage." alt="" coords="5,5,170,50"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="235,29,171,30,169,25,240,26"/>
-<area shape="poly" id="edge5_Node000005_Node000003" title=" " alt="" coords="494,62,405,45,405,39,499,61"/>
-<area shape="rect" id="Node000007" href="$classInsulinDeliveryDevice.html#a0418e977a67bb11a6d37c4e8da5c62ee" title="Handle GATT write to the IDD Record Access Control Point characteristic." alt="" coords="218,66,455,128"/>
-<area shape="poly" id="edge7_Node000006_Node000007" title=" " alt="" coords="494,131,455,125,456,120,499,131"/>
-<area shape="rect" id="Node000008" href="$classtest__history_1_1History.html#a8e94b0baf74bf4ef4f7aa770ea8b36f4" title=" " alt="" coords="247,152,426,180"/>
-<area shape="poly" id="edge8_Node000006_Node000008" title=" " alt="" coords="488,156,426,163,426,157,493,155"/>
-<area shape="rect" id="Node000009" href="$classpump_1_1VirtualPump.html#af531216ae73ea80ab060fdf5183a3723" title=" " alt="" coords="242,204,430,232"/>
-<area shape="poly" id="edge9_Node000006_Node000009" title=" " alt="" coords="529,168,456,194,407,207,406,201,454,189,523,169"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="255,29,171,30,169,25,260,26"/>
+<area shape="poly" id="edge5_Node000005_Node000003" title=" " alt="" coords="530,62,493,57,432,45,432,39,495,52,535,62"/>
+<area shape="rect" id="Node000007" href="$classInsulinDeliveryDevice.html#a0418e977a67bb11a6d37c4e8da5c62ee" title="Handle GATT write to the IDD Record Access Control Point characteristic." alt="" coords="237,66,474,128"/>
+<area shape="poly" id="edge7_Node000006_Node000007" title=" " alt="" coords="528,132,475,123,475,118,533,131"/>
+<area shape="rect" id="Node000008" href="$classtest__history_1_1History.html#a8e94b0baf74bf4ef4f7aa770ea8b36f4" title=" " alt="" coords="267,152,445,180"/>
+<area shape="poly" id="edge8_Node000006_Node000008" title=" " alt="" coords="526,155,446,163,445,158,532,155"/>
+<area shape="rect" id="Node000009" href="$classble__common_1_1pump_1_1VirtualPump.html#adca9f25e4ce6f1c4a417c554b6592fc4" title=" " alt="" coords="218,204,494,232"/>
+<area shape="poly" id="edge9_Node000006_Node000009" title=" " alt="" coords="569,168,495,194,442,207,441,201,493,189,564,169"/>
 </map>

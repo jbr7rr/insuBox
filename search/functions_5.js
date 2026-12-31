@@ -10,7 +10,7 @@ var searchData=
   ['encode_7',['encode',['../classSFloat.html#a2ffcaa67fef292617a2f60b54b8f2615',1,'SFloat::encode()'],['../namespaceids__history__codec.html#ae3abd4745883572dd78314e9f3d1dc45',1,'ids_history_codec::encode()']]],
   ['encodecurrenttime_8',['encodeCurrentTime',['../namespacebt__cts.html#af5e8538b824e847bd3c30d9ed9500432',1,'bt_cts']]],
   ['encodelocaltime_9',['encodeLocalTime',['../namespacebt__cts.html#a837ad727cb9a65f42e238c6f495c259c',1,'bt_cts']]],
-  ['encrypt_10',['encrypt',['../classphone_1_1Phone.html#ab3bbbd8ecdf9a545ea6ea7c4639c2a96',1,'phone::Phone']]],
+  ['encrypt_10',['encrypt',['../classble__common_1_1phone_1_1Phone.html#a2cc2c1e60ce186fab14dce4b8efb19c3',1,'ble_common::phone::Phone']]],
   ['enforcemaxbasalrate_11',['enforceMaxBasalRate',['../classBasalScheduler.html#a8657e8f99f65ec930fc8e7de392b78f6',1,'BasalScheduler']]],
   ['enqueuecommand_12',['enqueueCommand',['../classPumpService.html#a9c18b4e0e4054c607fec8bd91bcfd577',1,'PumpService::enqueueCommand(const ServiceCommand &amp;cmd)'],['../classPumpService.html#ae594dd3605d75ac43b8664394437c7f3',1,'PumpService::enqueueCommand(CommandType type)']]],
   ['ensureinitialized_13',['ensureInitialized',['../classZmsStorage.html#aeeed07cd2df32ef09f779eb9938b99d8',1,'ZmsStorage']]],

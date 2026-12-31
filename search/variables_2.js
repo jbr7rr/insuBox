@@ -11,7 +11,7 @@ var searchData=
   ['basalprofile_8',['basalProfile',['../structPumpService_1_1ServiceCommand.html#a0d121214bac4c2c360d7fd5de61c2b9a',1,'PumpService::ServiceCommand::basalProfile'],['../structPumpTherapySnapshot.html#a6a0daf1f3125e6e851553acea3f1c6d7',1,'PumpTherapySnapshot::basalProfile']]],
   ['basalunits_9',['basalUnits',['../structInsulinTotals.html#a3cc4e093a10ae0cedcbb2d87aabca568',1,'InsulinTotals']]],
   ['battery_10',['battery',['../structHmiState.html#ab3f4e40dad0945c819914ef76ba17098',1,'HmiState']]],
-  ['battery_5flevel_11',['BATTERY_LEVEL',['../namespacephone.html#a075721d39ce7bbd7c2346d556daa6ae2',1,'phone']]],
+  ['battery_5flevel_11',['BATTERY_LEVEL',['../namespaceble__common_1_1phone.html#a5da89965ddeea2db62872ac690f6fba5',1,'ble_common::phone']]],
   ['battery_5flow_12',['BATTERY_LOW',['../namespacetest__status.html#a3c5b2cb1d6c7aebe4d922b875cd3ac6f',1,'test_status']]],
   ['batteryvalid_13',['batteryValid',['../structBatteryStatus.html#a99ca51e754b443b36533b65ef53c80cf',1,'BatteryStatus']]],
   ['bench_5fcalibration_5fp95_5fjitter_5fpct_14',['BENCH_CALIBRATION_P95_JITTER_PCT',['../namespacePosSensorMath.html#a4f1b1630acf83e7d86c1c4f0cf7dd9da',1,'PosSensorMath']]],

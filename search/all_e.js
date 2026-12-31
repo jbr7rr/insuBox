@@ -20,7 +20,7 @@ var searchData=
   ['encode_17',['encode',['../classSFloat.html#a2ffcaa67fef292617a2f60b54b8f2615',1,'SFloat::encode()'],['../namespaceids__history__codec.html#ae3abd4745883572dd78314e9f3d1dc45',1,'ids_history_codec::encode()']]],
   ['encodecurrenttime_18',['encodeCurrentTime',['../namespacebt__cts.html#af5e8538b824e847bd3c30d9ed9500432',1,'bt_cts']]],
   ['encodelocaltime_19',['encodeLocalTime',['../namespacebt__cts.html#a837ad727cb9a65f42e238c6f495c259c',1,'bt_cts']]],
-  ['encrypt_20',['encrypt',['../classphone_1_1Phone.html#ab3bbbd8ecdf9a545ea6ea7c4639c2a96',1,'phone::Phone']]],
+  ['encrypt_20',['encrypt',['../classble__common_1_1phone_1_1Phone.html#a2cc2c1e60ce186fab14dce4b8efb19c3',1,'ble_common::phone::Phone']]],
   ['end_20tests_21',['End Tests',['../md_doc_2test__plan.html#autotoc_md24-ble-end-to-end-tests',1,'2.4 BLE End-to-End Tests'],['../dir_7027c30fd26e9385c7c184b608bef92f.html#ble-end-to-end-tests',1,'BLE End-to-End Tests']]],
   ['end_20to_20end_20tests_22',['End to End Tests',['../md_doc_2test__plan.html#autotoc_md24-ble-end-to-end-tests',1,'2.4 BLE End-to-End Tests'],['../dir_7027c30fd26e9385c7c184b608bef92f.html#ble-end-to-end-tests',1,'BLE End-to-End Tests']]],
   ['endtimestamp_23',['endTimestamp',['../structTempBasalRate.html#a0d2c07af718f5d7ac9216cfb30768fd3',1,'TempBasalRate']]],

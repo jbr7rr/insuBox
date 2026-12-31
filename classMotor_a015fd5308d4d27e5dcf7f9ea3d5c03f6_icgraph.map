@@ -1,7 +1,7 @@
 <map id="Motor::stop" name="Motor::stop">
-<area shape="rect" id="Node000001" title="Stop the motor immediately." alt="" coords="242,32,337,60"/>
-<area shape="rect" id="Node000002" href="$classpump_1_1VirtualPump.html#af531216ae73ea80ab060fdf5183a3723" title=" " alt="" coords="5,5,194,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="223,37,194,35,194,30,229,37"/>
-<area shape="rect" id="Node000003" href="$tst__Drv8426eDriver_8cpp.html#abe2d16323ab80cec683654348d859182" title=" " alt="" coords="65,57,134,85"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="224,55,134,69,134,64,229,54"/>
+<area shape="rect" id="Node000001" title="Stop the motor immediately." alt="" coords="330,32,425,60"/>
+<area shape="rect" id="Node000002" href="$classble__common_1_1pump_1_1VirtualPump.html#adca9f25e4ce6f1c4a417c554b6592fc4" title=" " alt="" coords="5,5,282,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="312,39,270,36,270,31,317,39"/>
+<area shape="rect" id="Node000003" href="$tst__Drv8426eDriver_8cpp.html#abe2d16323ab80cec683654348d859182" title=" " alt="" coords="109,57,178,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="317,52,178,70,178,65,312,53"/>
 </map>

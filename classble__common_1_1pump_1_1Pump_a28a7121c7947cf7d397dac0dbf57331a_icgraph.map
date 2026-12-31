@@ -1,0 +1,22 @@
+<map id="ble_common.pump.Pump.wait_log" name="ble_common.pump.Pump.wait_log">
+<area shape="rect" id="Node000001" title=" " alt="" coords="874,124,1121,152"/>
+<area shape="rect" id="Node000002" href="$classble__common_1_1pump_1_1Pump.html#a54418fb7739b7e0d5b595ddf6ff263d1" title=" " alt="" coords="251,5,489,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="955,116,896,90,826,65,739,47,651,36,490,28,489,23,651,31,740,42,827,60,898,85,961,117"/>
+<area shape="rect" id="Node000003" href="$classble__common_1_1pump_1_1Pump.html#a49d1099d1312d81cd62c81e75647adbe" title=" " alt="" coords="563,74,819,102"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="892,122,779,105,779,99,898,121"/>
+<area shape="rect" id="Node000004" href="$classble__common_1_1pump_1_1Pump.html#ae8e142a155c031479c169cd4e41bd71f" title=" " alt="" coords="258,125,482,170"/>
+<area shape="poly" id="edge7_Node000001_Node000004" title=" " alt="" coords="856,142,482,149,482,143,861,139"/>
+<area shape="rect" id="Node000007" href="$classble__common_1_1pump_1_1SerialPump.html#a4c3502c5d59235ad02ca7adf78901919" title=" " alt="" coords="556,175,826,203"/>
+<area shape="poly" id="edge8_Node000001_Node000007" title=" " alt="" coords="898,155,780,177,779,172,892,156"/>
+<area shape="rect" id="Node000008" href="$classble__common_1_1pump_1_1VirtualPump.html#a802a5c0f5a90c27e918bf2c3ad2e6ef1" title=" " alt="" coords="559,227,823,255"/>
+<area shape="poly" id="edge9_Node000001_Node000008" title=" " alt="" coords="958,159,897,190,827,217,780,229,780,224,826,212,895,185,953,160"/>
+<area shape="poly" id="edge3_Node000003_Node000002" title=" " alt="" coords="596,71,490,53,489,47,601,70"/>
+<area shape="poly" id="edge4_Node000003_Node000004" title=" " alt="" coords="596,106,482,129,481,124,601,104"/>
+<area shape="rect" id="Node000005" href="$classble__common_1_1pump_1_1SerialPump.html#af8fc8a3feb2700341e0f56c34fdfb348" title=" " alt="" coords="241,74,499,102"/>
+<area shape="poly" id="edge5_Node000003_Node000005" title=" " alt="" coords="545,88,500,90,499,85,550,87"/>
+<area shape="rect" id="Node000006" href="$classtest__history_1_1History.html#a8e94b0baf74bf4ef4f7aa770ea8b36f4" title=" " alt="" coords="5,134,184,162"/>
+<area shape="poly" id="edge6_Node000005_Node000006" title=" " alt="" coords="268,106,232,116,150,136,148,131,231,110,273,104"/>
+<area shape="poly" id="edge10_Node000008_Node000006" title=" " alt="" coords="541,227,392,211,231,185,146,165,146,159,232,180,393,206,547,227"/>
+<area shape="rect" id="Node000009" href="$classble__common_1_1pump_1_1VirtualPump.html#adca9f25e4ce6f1c4a417c554b6592fc4" title=" " alt="" coords="232,244,508,272"/>
+<area shape="poly" id="edge11_Node000008_Node000009" title=" " alt="" coords="546,249,509,254,508,248,541,249"/>
+</map>

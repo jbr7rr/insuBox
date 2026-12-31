@@ -77,7 +77,7 @@ var searchData=
   ['hassoundingcriticalalarm_74',['hasSoundingCriticalAlarm',['../classAlarmAudioManager.html#ae7238968c140a67cb2a0710a4e1edf32',1,'AlarmAudioManager']]],
   ['hassoundingwarningalarm_75',['hasSoundingWarningAlarm',['../classAlarmAudioManager.html#a7c887414a543523627ba13a56704835e',1,'AlarmAudioManager']]],
   ['hasstarthour_76',['hasStartHour',['../classBasalScheduleDraft.html#accb141916208f52d60d5687753b819b0',1,'BasalScheduleDraft']]],
-  ['hciadapters_77',['HciAdapters',['../classphone_1_1HciAdapters.html',1,'phone']]],
+  ['hciadapters_77',['HciAdapters',['../classble__common_1_1phone_1_1HciAdapters.html',1,'ble_common::phone']]],
   ['hidepasskey_78',['hidePasskey',['../classhmi__ui_1_1PairPhoneScreen.html#a26066f80333be548005d44909cc98748',1,'hmi_ui::PairPhoneScreen']]],
   ['high_79',['high',['../namespacehistory__detail.html#a1fd7d5505cf429961b939df840a83480',1,'history_detail']]],
   ['highestactivealarm_80',['highestActiveAlarm',['../structHmiState.html#ac1d1d464974a8d82bce06c3f1118c35a',1,'HmiState']]],

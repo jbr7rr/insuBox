@@ -1,5 +1,20 @@
 var annotated_dup =
 [
+    [ "ble_common", "namespaceble__common.html", [
+      [ "phone", "namespaceble__common_1_1phone.html", [
+        [ "VirtualAdapter", "classble__common_1_1phone_1_1VirtualAdapter.html", "classble__common_1_1phone_1_1VirtualAdapter" ],
+        [ "HciAdapters", "classble__common_1_1phone_1_1HciAdapters.html", "classble__common_1_1phone_1_1HciAdapters" ],
+        [ "_Prompt", "classble__common_1_1phone_1_1__Prompt.html", "classble__common_1_1phone_1_1__Prompt" ],
+        [ "Phone", "classble__common_1_1phone_1_1Phone.html", "classble__common_1_1phone_1_1Phone" ]
+      ] ],
+      [ "pump", "namespaceble__common_1_1pump.html", [
+        [ "PrivateLink", "classble__common_1_1pump_1_1PrivateLink.html", "classble__common_1_1pump_1_1PrivateLink" ],
+        [ "PumpController", "classble__common_1_1pump_1_1PumpController.html", "classble__common_1_1pump_1_1PumpController" ],
+        [ "Pump", "classble__common_1_1pump_1_1Pump.html", "classble__common_1_1pump_1_1Pump" ],
+        [ "VirtualPump", "classble__common_1_1pump_1_1VirtualPump.html", "classble__common_1_1pump_1_1VirtualPump" ],
+        [ "SerialPump", "classble__common_1_1pump_1_1SerialPump.html", "classble__common_1_1pump_1_1SerialPump" ]
+      ] ]
+    ] ],
     [ "hmi_test", "namespacehmi__test.html", [
       [ "VfbEncoderHarness", "classhmi__test_1_1VfbEncoderHarness.html", "classhmi__test_1_1VfbEncoderHarness" ]
     ] ],
@@ -39,22 +54,9 @@ var annotated_dup =
     [ "InsuBoxHmiDevice", null, [
       [ "UiInstances", "structInsuBoxHmiDevice_1_1UiInstances.html", "structInsuBoxHmiDevice_1_1UiInstances" ]
     ] ],
-    [ "phone", "namespacephone.html", [
-      [ "VirtualAdapter", "classphone_1_1VirtualAdapter.html", "classphone_1_1VirtualAdapter" ],
-      [ "HciAdapters", "classphone_1_1HciAdapters.html", "classphone_1_1HciAdapters" ],
-      [ "_Prompt", "classphone_1_1__Prompt.html", "classphone_1_1__Prompt" ],
-      [ "Phone", "classphone_1_1Phone.html", "classphone_1_1Phone" ]
-    ] ],
     [ "PosSensorMath", "namespacePosSensorMath.html", [
       [ "PositionEstimate", "structPosSensorMath_1_1PositionEstimate.html", "structPosSensorMath_1_1PositionEstimate" ],
       [ "CalibrationSelfTestResult", "structPosSensorMath_1_1CalibrationSelfTestResult.html", "structPosSensorMath_1_1CalibrationSelfTestResult" ]
-    ] ],
-    [ "pump", "namespacepump.html", [
-      [ "PrivateLink", "classpump_1_1PrivateLink.html", "classpump_1_1PrivateLink" ],
-      [ "PumpController", "classpump_1_1PumpController.html", "classpump_1_1PumpController" ],
-      [ "Pump", "classpump_1_1Pump.html", "classpump_1_1Pump" ],
-      [ "VirtualPump", "classpump_1_1VirtualPump.html", "classpump_1_1VirtualPump" ],
-      [ "SerialPump", "classpump_1_1SerialPump.html", "classpump_1_1SerialPump" ]
     ] ],
     [ "test_history", "namespacetest__history.html", [
       [ "History", "classtest__history_1_1History.html", "classtest__history_1_1History" ]

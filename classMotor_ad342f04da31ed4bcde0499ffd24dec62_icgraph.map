@@ -1,21 +1,21 @@
 <map id="Motor::submitCompletionWork" name="Motor::submitCompletionWork">
-<area shape="rect" id="Node000001" title=" " alt="" coords="539,57,760,85"/>
-<area shape="rect" id="Node000002" href="$classMotor.html#a8500e99b86d828737c07e86c49fe932a" title=" " alt="" coords="358,5,491,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="569,53,488,36,488,31,574,53"/>
-<area shape="rect" id="Node000003" href="$classMotor.html#a792f8a92eccd3c07ebf65c62ea1e62be" title=" " alt="" coords="358,57,491,85"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="521,71,492,74,491,69,526,71"/>
-<area shape="rect" id="Node000008" href="$classMotor.html#a015fd5308d4d27e5dcf7f9ea3d5c03f6" title="Stop the motor immediately." alt="" coords="377,109,472,137"/>
-<area shape="poly" id="edge8_Node000001_Node000008" title=" " alt="" coords="574,89,473,115,472,110,569,90"/>
-<area shape="rect" id="Node000004" href="$classMotor.html#ad3a6e4e0e538a86f8adf47d1aaee4e29" title="Deliver the specified number of units, from the current position." alt="" coords="160,57,272,85"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="340,72,273,74,272,69,345,70"/>
-<area shape="rect" id="Node000007" href="$classMotor.html#a64060b2f1aaa23af3bfa01669949bc77" title="Move the motor to the specified position." alt="" coords="131,5,301,33"/>
-<area shape="poly" id="edge6_Node000003_Node000007" title=" " alt="" coords="349,54,275,36,275,31,354,52"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="627,57,848,85"/>
+<area shape="rect" id="Node000002" href="$classMotor.html#a8500e99b86d828737c07e86c49fe932a" title=" " alt="" coords="446,5,579,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="657,53,576,36,576,31,662,53"/>
+<area shape="rect" id="Node000003" href="$classMotor.html#a792f8a92eccd3c07ebf65c62ea1e62be" title=" " alt="" coords="446,57,579,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="609,71,580,74,579,69,614,71"/>
+<area shape="rect" id="Node000008" href="$classMotor.html#a015fd5308d4d27e5dcf7f9ea3d5c03f6" title="Stop the motor immediately." alt="" coords="465,109,560,137"/>
+<area shape="poly" id="edge8_Node000001_Node000008" title=" " alt="" coords="662,89,561,115,560,110,657,90"/>
+<area shape="rect" id="Node000004" href="$classMotor.html#ad3a6e4e0e538a86f8adf47d1aaee4e29" title="Deliver the specified number of units, from the current position." alt="" coords="204,57,316,85"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="428,72,317,74,316,69,433,70"/>
+<area shape="rect" id="Node000007" href="$classMotor.html#a64060b2f1aaa23af3bfa01669949bc77" title="Move the motor to the specified position." alt="" coords="175,5,345,33"/>
+<area shape="poly" id="edge6_Node000003_Node000007" title=" " alt="" coords="431,54,397,48,337,36,337,31,399,43,436,53"/>
 <area shape="rect" id="Node000005" href="$tst__Drv8426eDriver_8cpp.html#a1c62d98f33874808c51e085a6788753c" title=" " alt="" coords="5,19,74,46"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="142,57,74,43,74,37,146,54"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="186,61,74,41,74,36,190,57"/>
 <area shape="rect" id="Node000006" href="$tst__Drv8426eDriver_8cpp.html#abe2d16323ab80cec683654348d859182" title=" " alt="" coords="5,83,74,110"/>
-<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="142,83,75,94,73,89,146,79"/>
-<area shape="poly" id="edge7_Node000007_Node000005" title=" " alt="" coords="113,29,75,32,73,28,117,25"/>
-<area shape="poly" id="edge10_Node000008_Node000006" title=" " alt="" coords="361,121,74,101,74,96,362,116"/>
-<area shape="rect" id="Node000009" href="$classpump_1_1VirtualPump.html#af531216ae73ea80ab060fdf5183a3723" title=" " alt="" coords="122,159,310,186"/>
-<area shape="poly" id="edge9_Node000008_Node000009" title=" " alt="" coords="364,138,278,161,277,155,359,138"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="187,82,75,95,73,90,189,77"/>
+<area shape="poly" id="edge7_Node000007_Node000005" title=" " alt="" coords="158,27,75,33,73,28,161,23"/>
+<area shape="poly" id="edge10_Node000008_Node000006" title=" " alt="" coords="449,122,74,101,74,96,450,117"/>
+<area shape="rect" id="Node000009" href="$classble__common_1_1pump_1_1VirtualPump.html#adca9f25e4ce6f1c4a417c554b6592fc4" title=" " alt="" coords="122,159,398,186"/>
+<area shape="poly" id="edge9_Node000008_Node000009" title=" " alt="" coords="453,135,335,161,334,155,447,136"/>
 </map>

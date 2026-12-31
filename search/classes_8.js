@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['hciadapters_0',['HciAdapters',['../classphone_1_1HciAdapters.html',1,'phone']]],
+  ['hciadapters_0',['HciAdapters',['../classble__common_1_1phone_1_1HciAdapters.html',1,'ble_common::phone']]],
   ['history_1',['History',['../classtest__history_1_1History.html',1,'test_history']]],
   ['historyexport_2',['HistoryExport',['../classHistoryExport.html',1,'']]],
   ['historyexporttest_3',['HistoryExportTest',['../classHistoryExportTest.html',1,'']]],

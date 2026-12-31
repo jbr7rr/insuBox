@@ -58,7 +58,7 @@ var hierarchy =
     [ "PumpService::CommandWorkContainer", "structPumpService_1_1CommandWorkContainer.html", null ],
     [ "Motor::CompletionWork", "structMotor_1_1CompletionWork.html", null ],
     [ "Controller", null, [
-      [ "pump.PumpController", "classpump_1_1PumpController.html", null ]
+      [ "ble_common.pump.PumpController", "classble__common_1_1pump_1_1PumpController.html", null ]
     ] ],
     [ "ControlService", "classControlService.html", null ],
     [ "DeliveryLedger", "classDeliveryLedger.html", null ],
@@ -78,7 +78,7 @@ var hierarchy =
     [ "Drv8428Driver::FaultCallback", "structDrv8428Driver_1_1FaultCallback.html", null ],
     [ "gpio_callback", "structgpio__callback.html", null ],
     [ "gpio_dt_spec", "structgpio__dt__spec.html", null ],
-    [ "phone.HciAdapters", "classphone_1_1HciAdapters.html", null ],
+    [ "ble_common.phone.HciAdapters", "classble__common_1_1phone_1_1HciAdapters.html", null ],
     [ "test_history.History", "classtest__history_1_1History.html", null ],
     [ "HistoryExport", "classHistoryExport.html", null ],
     [ "HistoryPage", "structHistoryPage.html", null ],
@@ -147,7 +147,7 @@ var hierarchy =
     [ "hmi_ui::KeylockState", "classhmi__ui_1_1KeylockState.html", null ],
     [ "LedgerLogEntry", "structLedgerLogEntry.html", null ],
     [ "LocalLink", null, [
-      [ "pump.PrivateLink", "classpump_1_1PrivateLink.html", null ]
+      [ "ble_common.pump.PrivateLink", "classble__common_1_1pump_1_1PrivateLink.html", null ]
     ] ],
     [ "utils::lock_guard&lt; Mutex &gt;", "classutils_1_1lock__guard.html", null ],
     [ "PumpService::LoggedTbr", "structPumpService_1_1LoggedTbr.html", null ],
@@ -165,7 +165,7 @@ var hierarchy =
     [ "ShellService::ObservedPumpStatus", "structShellService_1_1ObservedPumpStatus.html", null ],
     [ "IdsCommandHandler::Outcome", "structIdsCommandHandler_1_1Outcome.html", null ],
     [ "PairingDelegate", null, [
-      [ "phone._Prompt", "classphone_1_1__Prompt.html", null ]
+      [ "ble_common.phone._Prompt", "classble__common_1_1phone_1_1__Prompt.html", null ]
     ] ],
     [ "hmi_ui::PairingText", "structhmi__ui_1_1PairingText.html", null ],
     [ "hmi_ui::PairPhoneCallbacks", "structhmi__ui_1_1PairPhoneCallbacks.html", null ],
@@ -173,7 +173,7 @@ var hierarchy =
     [ "PatientTypeCeilings", "structPatientTypeCeilings.html", null ],
     [ "PumpService::PendingAnnunciationLog", "structPumpService_1_1PendingAnnunciationLog.html", null ],
     [ "InsuBoxPowerDevice::PgCallback", "structInsuBoxPowerDevice_1_1PgCallback.html", null ],
-    [ "phone.Phone", "classphone_1_1Phone.html", null ],
+    [ "ble_common.phone.Phone", "classble__common_1_1phone_1_1Phone.html", null ],
     [ "IdsReadModel::PhoneBolus", "structIdsReadModel_1_1PhoneBolus.html", null ],
     [ "PhoneTimeZone", "structPhoneTimeZone.html", null ],
     [ "PhoneTimeZoneReport", "structPhoneTimeZoneReport.html", null ],
@@ -182,9 +182,9 @@ var hierarchy =
     [ "PosSensorMath::PositionEstimate", "structPosSensorMath_1_1PositionEstimate.html", null ],
     [ "PosSensorReading", "structPosSensorReading.html", null ],
     [ "PrimeRequest", "structPrimeRequest.html", null ],
-    [ "pump.Pump", "classpump_1_1Pump.html", [
-      [ "pump.SerialPump", "classpump_1_1SerialPump.html", null ],
-      [ "pump.VirtualPump", "classpump_1_1VirtualPump.html", null ]
+    [ "ble_common.pump.Pump", "classble__common_1_1pump_1_1Pump.html", [
+      [ "ble_common.pump.SerialPump", "classble__common_1_1pump_1_1SerialPump.html", null ],
+      [ "ble_common.pump.VirtualPump", "classble__common_1_1pump_1_1VirtualPump.html", null ]
     ] ],
     [ "PumpAnnunciationStatus", "structPumpAnnunciationStatus.html", null ],
     [ "PumpFaultEvent", "structPumpFaultEvent.html", null ],
@@ -273,7 +273,7 @@ var hierarchy =
     [ "hmi_ui::TimeScreen::ViewState", "structhmi__ui_1_1TimeScreen_1_1ViewState.html", null ],
     [ "virtual_buzzer_note", "structvirtual__buzzer__note.html", null ],
     [ "virtual_buzzer_state", "structvirtual__buzzer__state.html", null ],
-    [ "phone.VirtualAdapter", "classphone_1_1VirtualAdapter.html", null ],
+    [ "ble_common.phone.VirtualAdapter", "classble__common_1_1phone_1_1VirtualAdapter.html", null ],
     [ "hmi_ui::WakeKeyFilter", "classhmi__ui_1_1WakeKeyFilter.html", null ],
     [ "Watchdog", "classWatchdog.html", null ]
 ];

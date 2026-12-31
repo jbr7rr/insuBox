@@ -1,31 +1,31 @@
 <map id="Motor::disableDriver" name="Motor::disableDriver">
-<area shape="rect" id="Node000001" title=" " alt="" coords="808,107,962,134"/>
-<area shape="rect" id="Node000002" href="$classMotor.html#a829f5f83ff3299ea6ca447442f763fdb" title=" " alt="" coords="565,5,734,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="846,98,806,76,759,54,709,36,709,31,761,49,808,72,851,99"/>
-<area shape="rect" id="Node000003" href="$classMotor.html#a792f8a92eccd3c07ebf65c62ea1e62be" title=" " alt="" coords="358,107,491,134"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="808,103,759,98,649,90,540,98,480,109,479,103,539,93,649,85,760,93,813,103"/>
-<area shape="rect" id="Node000008" href="$classMotor.html#ad342f04da31ed4bcde0499ffd24dec62" title=" " alt="" coords="539,159,760,186"/>
-<area shape="poly" id="edge8_Node000001_Node000008" title=" " alt="" coords="807,138,716,161,715,155,801,139"/>
-<area shape="rect" id="Node000012" href="$classMotor.html#a429861e8a7dda758ccf45566e3a4ae39" title=" " alt="" coords="544,107,755,134"/>
-<area shape="poly" id="edge14_Node000001_Node000012" title=" " alt="" coords="790,121,755,123,755,118,795,120"/>
-<area shape="rect" id="Node000013" href="$classMotor.html#a2e57c7b2681efea1d3b7f253ee88ecd4" title="Destroy the Motor instance, stopping any active motion and cancelling work items." alt="" coords="591,211,708,238"/>
-<area shape="poly" id="edge16_Node000001_Node000013" title=" " alt="" coords="855,143,811,174,761,200,708,217,707,212,759,195,808,170,850,145"/>
-<area shape="rect" id="Node000004" href="$classMotor.html#ad3a6e4e0e538a86f8adf47d1aaee4e29" title="Deliver the specified number of units, from the current position." alt="" coords="160,133,272,161"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="340,132,273,143,272,137,345,130"/>
-<area shape="rect" id="Node000007" href="$classMotor.html#a64060b2f1aaa23af3bfa01669949bc77" title="Move the motor to the specified position." alt="" coords="131,81,301,109"/>
-<area shape="poly" id="edge6_Node000003_Node000007" title=" " alt="" coords="340,111,302,108,301,103,345,110"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="896,107,1050,134"/>
+<area shape="rect" id="Node000002" href="$classMotor.html#a829f5f83ff3299ea6ca447442f763fdb" title=" " alt="" coords="653,5,822,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="934,98,894,76,847,54,797,36,797,31,849,49,896,72,939,99"/>
+<area shape="rect" id="Node000003" href="$classMotor.html#a792f8a92eccd3c07ebf65c62ea1e62be" title=" " alt="" coords="446,107,579,134"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="896,103,847,98,737,90,628,98,568,109,567,103,627,93,737,85,848,93,901,103"/>
+<area shape="rect" id="Node000008" href="$classMotor.html#ad342f04da31ed4bcde0499ffd24dec62" title=" " alt="" coords="627,159,848,186"/>
+<area shape="poly" id="edge8_Node000001_Node000008" title=" " alt="" coords="895,138,804,161,803,155,889,139"/>
+<area shape="rect" id="Node000012" href="$classMotor.html#a429861e8a7dda758ccf45566e3a4ae39" title=" " alt="" coords="632,107,843,134"/>
+<area shape="poly" id="edge14_Node000001_Node000012" title=" " alt="" coords="877,121,843,123,843,118,883,120"/>
+<area shape="rect" id="Node000013" href="$classMotor.html#a2e57c7b2681efea1d3b7f253ee88ecd4" title="Destroy the Motor instance, stopping any active motion and cancelling work items." alt="" coords="679,211,796,238"/>
+<area shape="poly" id="edge16_Node000001_Node000013" title=" " alt="" coords="943,143,899,174,849,200,796,217,795,212,847,195,896,170,938,145"/>
+<area shape="rect" id="Node000004" href="$classMotor.html#ad3a6e4e0e538a86f8adf47d1aaee4e29" title="Deliver the specified number of units, from the current position." alt="" coords="204,133,316,161"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="428,130,317,144,316,139,433,128"/>
+<area shape="rect" id="Node000007" href="$classMotor.html#a64060b2f1aaa23af3bfa01669949bc77" title="Move the motor to the specified position." alt="" coords="175,81,345,109"/>
+<area shape="poly" id="edge6_Node000003_Node000007" title=" " alt="" coords="428,113,346,106,345,101,433,112"/>
 <area shape="rect" id="Node000005" href="$tst__Drv8426eDriver_8cpp.html#a1c62d98f33874808c51e085a6788753c" title=" " alt="" coords="5,95,74,122"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="142,133,74,119,74,113,146,130"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="186,137,74,117,74,112,190,133"/>
 <area shape="rect" id="Node000006" href="$tst__Drv8426eDriver_8cpp.html#abe2d16323ab80cec683654348d859182" title=" " alt="" coords="5,159,74,186"/>
-<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="142,159,75,170,73,165,146,155"/>
-<area shape="poly" id="edge7_Node000007_Node000005" title=" " alt="" coords="113,105,75,108,73,104,117,101"/>
-<area shape="poly" id="edge10_Node000008_Node000003" title=" " alt="" coords="569,155,488,138,488,132,574,154"/>
-<area shape="rect" id="Node000009" href="$classMotor.html#a8500e99b86d828737c07e86c49fe932a" title=" " alt="" coords="358,159,491,186"/>
-<area shape="poly" id="edge9_Node000008_Node000009" title=" " alt="" coords="521,173,492,175,491,170,526,172"/>
-<area shape="rect" id="Node000010" href="$classMotor.html#a015fd5308d4d27e5dcf7f9ea3d5c03f6" title="Stop the motor immediately." alt="" coords="377,211,472,238"/>
-<area shape="poly" id="edge11_Node000008_Node000010" title=" " alt="" coords="574,190,473,216,472,211,569,191"/>
-<area shape="poly" id="edge13_Node000010_Node000006" title=" " alt="" coords="361,219,74,180,74,174,362,214"/>
-<area shape="rect" id="Node000011" href="$classpump_1_1VirtualPump.html#af531216ae73ea80ab060fdf5183a3723" title=" " alt="" coords="122,235,310,262"/>
-<area shape="poly" id="edge12_Node000010_Node000011" title=" " alt="" coords="364,231,311,240,310,235,359,232"/>
-<area shape="poly" id="edge15_Node000012_Node000003" title=" " alt="" coords="527,121,492,123,491,118,532,120"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="187,158,75,171,73,166,189,153"/>
+<area shape="poly" id="edge7_Node000007_Node000005" title=" " alt="" coords="158,103,75,109,73,104,161,99"/>
+<area shape="poly" id="edge10_Node000008_Node000003" title=" " alt="" coords="657,155,576,138,576,132,662,154"/>
+<area shape="rect" id="Node000009" href="$classMotor.html#a8500e99b86d828737c07e86c49fe932a" title=" " alt="" coords="446,159,579,186"/>
+<area shape="poly" id="edge9_Node000008_Node000009" title=" " alt="" coords="609,173,580,175,579,170,614,172"/>
+<area shape="rect" id="Node000010" href="$classMotor.html#a015fd5308d4d27e5dcf7f9ea3d5c03f6" title="Stop the motor immediately." alt="" coords="465,211,560,238"/>
+<area shape="poly" id="edge11_Node000008_Node000010" title=" " alt="" coords="662,190,561,216,560,211,657,191"/>
+<area shape="poly" id="edge13_Node000010_Node000006" title=" " alt="" coords="449,220,74,179,74,173,450,215"/>
+<area shape="rect" id="Node000011" href="$classble__common_1_1pump_1_1VirtualPump.html#adca9f25e4ce6f1c4a417c554b6592fc4" title=" " alt="" coords="122,235,398,262"/>
+<area shape="poly" id="edge12_Node000010_Node000011" title=" " alt="" coords="452,230,399,238,398,233,447,231"/>
+<area shape="poly" id="edge15_Node000012_Node000003" title=" " alt="" coords="615,121,580,123,580,118,620,120"/>
 </map>

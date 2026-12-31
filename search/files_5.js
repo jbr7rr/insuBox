@@ -1,6 +1,4 @@
 var searchData=
 [
-  ['fakeclock_2eh_0',['FakeClock.h',['../FakeClock_8h.html',1,'']]],
-  ['fakemotorhardware_2eh_1',['FakeMotorHardware.h',['../FakeMotorHardware_8h.html',1,'']]],
-  ['fakes_2eh_2',['fakes.h',['../fakes_8h.html',1,'']]]
+  ['eventdispatcher_2eh_0',['EventDispatcher.h',['../EventDispatcher_8h.html',1,'']]]
 ];

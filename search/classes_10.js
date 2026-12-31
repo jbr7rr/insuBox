@@ -7,7 +7,7 @@ var searchData=
   ['safetylimitsupdate_4',['SafetyLimitsUpdate',['../structSafetyLimitsUpdate.html',1,'']]],
   ['safetyrejectionevent_5',['SafetyRejectionEvent',['../structSafetyRejectionEvent.html',1,'']]],
   ['safetysupervisor_6',['SafetySupervisor',['../classSafetySupervisor.html',1,'']]],
-  ['serialpump_7',['SerialPump',['../classpump_1_1SerialPump.html',1,'pump']]],
+  ['serialpump_7',['SerialPump',['../classble__common_1_1pump_1_1SerialPump.html',1,'ble_common::pump']]],
   ['servicecommand_8',['ServiceCommand',['../structPumpService_1_1ServiceCommand.html',1,'PumpService']]],
   ['setclock_9',['SetClock',['../structSetClock.html',1,'']]],
   ['setconfirmphonetimezone_10',['SetConfirmPhoneTimeZone',['../structSetConfirmPhoneTimeZone.html',1,'']]],

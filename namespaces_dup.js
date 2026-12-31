@@ -11,6 +11,7 @@ var namespaces_dup =
       [ "CONFIRMED", "namespaceAnnunciationEventState.html#ac64f6efdb64dff1497c3375773a25a98", null ],
       [ "PENDING", "namespaceAnnunciationEventState.html#acd19862de9616e0e5a74d045836d2e5f", null ]
     ] ],
+    [ "ble_common", "namespaceble__common.html", "namespaceble__common" ],
     [ "ble_pairing_policy", "namespaceble__pairing__policy.html", [
       [ "AdvertisingMode", "namespaceble__pairing__policy.html#af644d9f6784dddc4f479637696feb037", [
         [ "OFF", "namespaceble__pairing__policy.html#af644d9f6784dddc4f479637696feb037a88559a0cfd8250c9d65970cc145c92d4", null ],
@@ -53,15 +54,7 @@ var namespaces_dup =
       [ "init", "namespacebt__ids.html#a7fa2d523514440614f844978c9da462a", null ],
       [ "mInsulinDeliveryDevice", "namespacebt__ids.html#a8af186f7f3c8bfe1503adfbb3859406c", null ]
     ] ],
-    [ "conftest", "namespaceconftest.html", [
-      [ "link", "namespaceconftest.html#aa30972937e50e5b05416c6fedfbcb51e", null ],
-      [ "new_phone", "namespaceconftest.html#a0af4321e03b853cdc705de37830aebb1", null ],
-      [ "pump", "namespaceconftest.html#a5877c5257690ad04e762089519a98d26", null ],
-      [ "pytest_addoption", "namespaceconftest.html#a6f3d18943083f7c1cf563414a6cc6ecd", null ],
-      [ "pytest_collection_modifyitems", "namespaceconftest.html#ae96a7dc08dbd89738e56d6dcc2b90ae5", null ],
-      [ "pytest_configure", "namespaceconftest.html#a23b76e9713a93d6d152156503536229f", null ],
-      [ "DEFAULT_FIRMWARE", "namespaceconftest.html#af5ae81345f63fd49e5feea621dac47e3", null ]
-    ] ],
+    [ "conftest", "namespaceconftest.html", null ],
     [ "device_identity", "namespacedevice__identity.html", [
       [ "publish", "namespacedevice__identity.html#a00f109459f3bebe46a7765a3fd962ffe", null ],
       [ "serialNumber", "namespacedevice__identity.html#aa6427b56cfc5d8057fa97355388f7b67", null ],
@@ -108,42 +101,11 @@ var namespaces_dup =
       [ "toUtc", "namespacelocal__time.html#a350f3e858f7006762a95d6fe7f1ffe73", null ],
       [ "SECONDS_PER_DAY", "namespacelocal__time.html#a43c861d4471a95b24a88dddabcd589bb", null ]
     ] ],
-    [ "phone", "namespacephone.html", "namespacephone" ],
     [ "PosSensorMath", "namespacePosSensorMath.html", "namespacePosSensorMath" ],
-    [ "pump", "namespacepump.html", "namespacepump" ],
     [ "ReferenceTimeCode", "namespaceReferenceTimeCode.html", [
       [ "CLOCK_ACKNOWLEDGED", "namespaceReferenceTimeCode.html#a0cf0edcbde6f9a5bff37b4c72cfd9e94", null ],
       [ "CLOCK_SET", "namespaceReferenceTimeCode.html#a5fe33bc38b3d3e6e79923aa6af0b00f8", null ],
       [ "OFFSET_CHANGED", "namespaceReferenceTimeCode.html#ace5477bbe19dd5cfbd2f8ffa167c0371", null ]
-    ] ],
-    [ "steps", "namespacesteps.html", [
-      [ "alarm_id", "namespacesteps.html#af20f84c6ca060c38114786ff6ad424ef", null ],
-      [ "alarm_type", "namespacesteps.html#a58680a2619f758731c891e345c1a3b8b", null ],
-      [ "ask", "namespacesteps.html#ab7e1b5b39d95664ef06481752771b3f7", null ],
-      [ "clear_alarms", "namespacesteps.html#a82aad8fa1e7f255afd8487959c076e5e", null ],
-      [ "find_pump", "namespacesteps.html#a9cf0ec172f899b837ddaa1edb2e17895", null ],
-      [ "get_ready", "namespacesteps.html#a359b3b8af88d42aeec1a7a7cd7c38a75", null ],
-      [ "le16", "namespacesteps.html#a2b668a65ad5e202c20dbdabacadc60a9", null ],
-      [ "next_value", "namespacesteps.html#aedfc9df823306dbe20210e7a0da008c1", null ],
-      [ "pair", "namespacesteps.html#af6c6fef0547598e9b244bb25920fc330", null ],
-      [ "raise_alarm", "namespacesteps.html#ac846bc23d5af5a9dd45ab5f24e41e443", null ],
-      [ "read_therapy", "namespacesteps.html#a2387619c72737a9126ce515f7a1f7b0b", null ],
-      [ "reconnect", "namespacesteps.html#adb6e7c1e491809832b85bcfaf2520fdf", null ],
-      [ "result", "namespacesteps.html#aa67634289f8c81b7ec8b6d5ea6d44881", null ],
-      [ "save_zone_setting", "namespacesteps.html#a172e9b68afa75b0d1239f6bd833ec605", null ],
-      [ "set_bolus", "namespacesteps.html#ac7014d77c2a3d7c5b6ade2d156519e62", null ],
-      [ "set_tbr", "namespacesteps.html#a0a8a2beea4c1e0e297b264d18c9b32d6", null ],
-      [ "set_time_zone", "namespacesteps.html#abadd5a725fbdd1776b33ca74db7d58bb", null ],
-      [ "sfloat", "namespacesteps.html#a3b26ec7ba9e818b24b7479d2ec6e10eb", null ],
-      [ "start_bolus", "namespacesteps.html#adacb9c43edf9e607beaccbd286c6b03d", null ],
-      [ "units", "namespacesteps.html#a3d6c0b25f1fdf14f5727b8d383cab44d", null ],
-      [ "wait_until", "namespacesteps.html#ab4b5d835cc2a94f04bf9048877e0d776", null ],
-      [ "CANCEL_TBR", "namespacesteps.html#afee082342ce9cddeb13dc356d37216c1", null ],
-      [ "COMMANDED", "namespacesteps.html#ae88ac721d1da655e55777c7d9b8b02af", null ],
-      [ "NO_ALARM", "namespacesteps.html#a33ae5992edc570df2e991bddde040f0a", null ],
-      [ "RUN", "namespacesteps.html#aac4c391fa9c263499fe0ed8b8aaa59a5", null ],
-      [ "STOP", "namespacesteps.html#a024cca5fc543b45c6978efad2d8e8d00", null ],
-      [ "STOP_THERAPY", "namespacesteps.html#a2cc0f855e5c329f067a16ba442900124", null ]
     ] ],
     [ "StorageKey", "namespaceStorageKey.html", [
       [ "BASAL", "namespaceStorageKey.html#a294c968030bb7cc7bc9aebeb9afe2ca0", null ],

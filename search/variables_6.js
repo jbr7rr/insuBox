@@ -11,7 +11,7 @@ var searchData=
   ['faultpin_8',['faultPin',['../structDrv8426eConfig.html#a581dd15559afac0d29d6b4aae5f21466',1,'Drv8426eConfig::faultPin'],['../structDrv8428Config.html#a608ce1fdea3056dad0cbbdafcb581b51',1,'Drv8428Config::faultPin']]],
   ['faults_9',['FAULTS',['../namespaceStorageKey.html#acd16262f551425563af8051d7092644d',1,'StorageKey']]],
   ['featureresidual_10',['featureResidual',['../structPosSensorMath_1_1PositionEstimate.html#ae1e9f9ae9e80aeeb40e421d00842e3a3',1,'PosSensorMath::PositionEstimate']]],
-  ['firmware_5frevision_11',['FIRMWARE_REVISION',['../namespacephone.html#a50f84bf989dd65e12aa807a0a0468d2c',1,'phone']]],
+  ['firmware_5frevision_11',['FIRMWARE_REVISION',['../namespaceble__common_1_1phone.html#a5c3b70e7da690fed787ac30cf5e44035',1,'ble_common::phone']]],
   ['first_12',['first',['../structUtcMatches.html#a622010988c0a9ea63c9cb112eb552026',1,'UtcMatches']]],
   ['firstid_13',['firstId',['../structAnnunciationIdBaseUpdated.html#a62ae66167dd6c2dc4c599873c81d471f',1,'AnnunciationIdBaseUpdated']]],
   ['firstindex_14',['firstIndex',['../structBasalProfileRecord.html#a16e4128de15013988f87230fefc2a272',1,'BasalProfileRecord']]],

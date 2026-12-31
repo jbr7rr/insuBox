@@ -1,7 +1,7 @@
 var searchData=
 [
   ['unacknowledgedalarmcount_0',['unacknowledgedAlarmCount',['../structHmiState.html#a1620f25cf0037c5cce311c6f8eea1bcf',1,'HmiState::unacknowledgedAlarmCount()'],['../structActiveAnnunciations.html#aba146d4fc0fbdb021764c24ffe6cf4f3',1,'ActiveAnnunciations::unacknowledgedAlarmCount()']]],
-  ['units_1',['units',['../namespacesteps.html#a3d6c0b25f1fdf14f5727b8d383cab44d',1,'steps']]],
+  ['units_1',['units',['../namespaceble__common_1_1steps.html#aded916e11b4d76e14e4f9b539dd7d76c',1,'ble_common::steps']]],
   ['unitstoalignedsteps_2',['unitsToAlignedSteps',['../classMotor.html#aca73e7b7a03ccb5c3434c1c955883df2',1,'Motor']]],
   ['unlock_3',['unlock',['../classutils_1_1mutex.html#a7763092594e6af0e686ad2ff179db2f1',1,'utils::mutex::unlock()'],['../classhmi__ui_1_1KeylockState.html#a802f1d4c7f7e365ccf601839e500bc43',1,'hmi_ui::KeylockState::unlock()']]],
   ['unpacklut_4',['unpackLUT',['../namespacePosSensorMath.html#a6010f27ba741bc6d24de3a8ace1d7e97',1,'PosSensorMath']]],
@@ -24,7 +24,7 @@ var searchData=
   ['updatestate_21',['updateState',['../classhmi__ui_1_1SettingsScreen.html#acc262c1b8e1a4bc85358d0c630f10a9a',1,'hmi_ui::SettingsScreen::updateState()'],['../classhmi__ui_1_1TbrScreen.html#ac1f99b4117ef41ab1e52aa9654bc5ba3',1,'hmi_ui::TbrScreen::updateState()'],['../classhmi__ui_1_1TimeScreen.html#a0906d1b32916f6d632c62b1e76d70b18',1,'hmi_ui::TimeScreen::updateState()']]],
   ['updatetelemetry_22',['updateTelemetry',['../classhmi__ui_1_1MainScreen.html#a35fb0f98c3d1edeed52dafcbd856b314',1,'hmi_ui::MainScreen']]],
   ['updateunsavedstopalarm_23',['updateUnsavedStopAlarm',['../classPumpService.html#a3a70a5cffdfa8b1446066ce7ad06097a',1,'PumpService']]],
-  ['uptime_5fms_24',['uptime_ms',['../namespacepump.html#a0ca9b28e21e94ea542bbe539be4d7a25',1,'pump']]],
+  ['uptime_5fms_24',['uptime_ms',['../namespaceble__common_1_1pump.html#ad7ad10327ddc45447ac6a7b3f67d8f1a',1,'ble_common::pump']]],
   ['uptimeseconds_25',['uptimeSeconds',['../classIClock.html#a16c1ad66ab60db3924e0b4b37f1887b5',1,'IClock::uptimeSeconds()'],['../classSystemClock.html#a9183bec452e05c4a9006f31638665f62',1,'SystemClock::uptimeSeconds()'],['../classFakeClock.html#a56c4416a08f7284d90b7ec71a78b1b92',1,'FakeClock::uptimeSeconds()']]],
   ['usephone_26',['usePhone',['../classTimeZoneManager.html#adf999ab0dae7d6adb2f9c8058eb33510',1,'TimeZoneManager']]],
   ['userbtpairingresponse_27',['userBtPairingResponse',['../classHmiService.html#a1be5bc0c3202dd6be5b0660cce13bc99',1,'HmiService::userBtPairingResponse()'],['../classIHmiCallback.html#aa13b957d3a58d46d70ddc664cd8c722b',1,'IHmiCallback::userBtPairingResponse()']]],

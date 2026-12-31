@@ -1,7 +1,7 @@
 var searchData=
 [
   ['offsetseconds_0',['offsetSeconds',['../namespacelocal__time.html#a19c925e46cdafe89f80e0ba3f6aa4950',1,'local_time']]],
-  ['on_5fhci_5fcommand_5fpacket_1',['on_hci_command_packet',['../classpump_1_1PumpController.html#a73487ac9135270f1a23b7fad7d2ac6a0',1,'pump::PumpController']]],
+  ['on_5fhci_5fcommand_5fpacket_1',['on_hci_command_packet',['../classble__common_1_1pump_1_1PumpController.html#a26f59f61ddd0637691435620d6a47f74',1,'ble_common::pump::PumpController']]],
   ['onalarmacknowledged_2',['onAlarmAcknowledged',['../classAlarmAudioManager.html#a7d6eb8e7b52f8c70184015154f5d0e93',1,'AlarmAudioManager']]],
   ['onalarmcleared_3',['onAlarmCleared',['../classAlarmAudioManager.html#a672a4e8350032f1c1dca4ffa0d340f2b',1,'AlarmAudioManager']]],
   ['onalarmraised_4',['onAlarmRaised',['../classAlarmAudioManager.html#a32b20adbb1e8d69fc5e9077af21a994c',1,'AlarmAudioManager']]],
@@ -47,8 +47,8 @@ var searchData=
   ['onwritecommandcontrolpoint_44',['onWriteCommandControlPoint',['../classInsulinDeliveryDevice.html#adb982b17a82a2ba5dc0458cbacf2b841',1,'InsulinDeliveryDevice']]],
   ['onwriteiddrecordaccesscontrolpoint_45',['onWriteIddRecordAccessControlPoint',['../classInsulinDeliveryDevice.html#a0418e977a67bb11a6d37c4e8da5c62ee',1,'InsulinDeliveryDevice']]],
   ['onwriteiddstatusreadercontrolpoint_46',['onWriteIddStatusReaderControlPoint',['../classInsulinDeliveryDevice.html#a27811a7f140d539589520e90253bc6f5',1,'InsulinDeliveryDevice']]],
-  ['open_47',['open',['../classphone_1_1VirtualAdapter.html#ac83c797654c1c1cf526ad61b7da6970f',1,'phone.VirtualAdapter.open()'],['../classphone_1_1HciAdapters.html#aaa00b98cb380e065571b1e9caed8ee64',1,'phone.HciAdapters.open()'],['../classtest__history_1_1History.html#a951ba52140f36321a3c2a131d83ffe78',1,'test_history.History.open()']]],
-  ['open_5fpairing_5fwindow_48',['open_pairing_window',['../classpump_1_1Pump.html#a648a965856d7fad264c31145444cf6d2',1,'pump::Pump']]],
+  ['open_47',['open',['../classble__common_1_1phone_1_1VirtualAdapter.html#a36001679f0fe169e9786002aabfa9dd9',1,'ble_common.phone.VirtualAdapter.open()'],['../classble__common_1_1phone_1_1HciAdapters.html#aa122b1d14d60ea5399613fa66da2122b',1,'ble_common.phone.HciAdapters.open()'],['../classtest__history_1_1History.html#a951ba52140f36321a3c2a131d83ffe78',1,'test_history.History.open()']]],
+  ['open_5fpairing_5fwindow_48',['open_pairing_window',['../classble__common_1_1pump_1_1Pump.html#ae8e142a155c031479c169cd4e41bd71f',1,'ble_common::pump::Pump']]],
   ['openaddsegment_49',['openAddSegment',['../classhmi__ui_1_1BasalEditorScreen.html#a39afb0c2ad99c877f3aeb3dce7cd77d7',1,'hmi_ui::BasalEditorScreen']]],
   ['openconfirmsave_50',['openConfirmSave',['../classhmi__ui_1_1BasalEditorScreen.html#a813cd66c3509adc8104fbe56c8b71130',1,'hmi_ui::BasalEditorScreen']]],
   ['openeditsegment_51',['openEditSegment',['../classhmi__ui_1_1BasalEditorScreen.html#add9883fe104b2811b43dcf4be2a9ee3f',1,'hmi_ui::BasalEditorScreen']]],

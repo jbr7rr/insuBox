@@ -1,9 +1,9 @@
 var searchData=
 [
   ['needsperiodictick_0',['needsPeriodicTick',['../classAlarmAudioManager.html#ae4dd6abf36f5cf64f70b90629517231a',1,'AlarmAudioManager']]],
-  ['new_5fphone_1',['new_phone',['../namespaceconftest.html#a0af4321e03b853cdc705de37830aebb1',1,'conftest']]],
+  ['new_5fphone_1',['new_phone',['../namespaceble__common_1_1fixtures.html#add353938273ea4b11798c0c80e50de0d',1,'ble_common::fixtures']]],
   ['next_2',['next',['../classHistoryExport.html#af6a14fb26a91a46c55930de029a4da9e',1,'HistoryExport']]],
-  ['next_5fvalue_3',['next_value',['../namespacesteps.html#aedfc9df823306dbe20210e7a0da008c1',1,'steps']]],
+  ['next_5fvalue_3',['next_value',['../namespaceble__common_1_1steps.html#a4ff1ef6a1e491dc48210cce32c9342a4',1,'ble_common::steps']]],
   ['nextavailablehour_4',['nextAvailableHour',['../classBasalScheduleDraft.html#a9f12e987c863840bb62d0ee5799908e3',1,'BasalScheduleDraft']]],
   ['nextboundaryafter_5',['nextBoundaryAfter',['../classBasalScheduler.html#a971556417ca5552e0ac3e0275b5b7d2d',1,'BasalScheduler']]],
   ['nextbutton_6',['nextButton',['../classhmi__ui_1_1BolusScreen.html#a01817be8156c635820e3c713341591ae',1,'hmi_ui::BolusScreen']]],

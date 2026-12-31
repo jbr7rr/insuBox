@@ -1,5 +1,5 @@
 <map id="IStepTimer::stop" name="IStepTimer::stop">
-<area shape="rect" id="Node000001" title="Stop the step timer and cancel any pending step interrupt." alt="" coords="242,5,370,33"/>
-<area shape="rect" id="Node000002" href="$classpump_1_1VirtualPump.html#af531216ae73ea80ab060fdf5183a3723" title=" " alt="" coords="5,5,194,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="223,19,194,22,194,17,229,19"/>
+<area shape="rect" id="Node000001" title="Stop the step timer and cancel any pending step interrupt." alt="" coords="330,5,458,33"/>
+<area shape="rect" id="Node000002" href="$classble__common_1_1pump_1_1VirtualPump.html#adca9f25e4ce6f1c4a417c554b6592fc4" title=" " alt="" coords="5,5,282,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="312,19,282,22,282,17,317,19"/>
 </map>
