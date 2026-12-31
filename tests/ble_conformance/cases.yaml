@@ -67,9 +67,10 @@ expected_counts:
     IDS/SEN/RCPE: 5
     IDS/SEN/SGGIT: 12
 expected_dispositions:
+  KNOWN_DEVIATION: 6
   NOT_APPLICABLE: 312
-  PASS: 14
-  PENDING: 88
+  PASS: 22
+  PENDING: 74
 exclusions:
   idp_collector_role: The pump is the IDS Sensor. The Collector role belongs to the phone application.
   ids_no_e2e_protection: The IDS implementation does not claim E2E-Protection; E2E fields are excluded by IDS 1.0.1 §3.1.1.
@@ -2501,7 +2502,7 @@ cases:
   revision: CTS.TS.p4
   reference: §4.3
   applicability: CTS 1/2 AND CTS 3/1
-  disposition: PENDING
+  disposition: PASS
   variants:
   - default
   prerequisites:
@@ -2542,7 +2543,7 @@ cases:
   revision: CTS.TS.p4
   reference: §4.3
   applicability: CTS 3/2 AND CTS 3/16
-  disposition: PENDING
+  disposition: PASS
   variants:
   - default
   prerequisites:
@@ -2560,7 +2561,7 @@ cases:
   revision: CTS.TS.p4
   reference: §4.4
   applicability: CTS 3/4
-  disposition: PENDING
+  disposition: KNOWN_DEVIATION
   variants:
   - default
 - id: CTS/SR/SGGIT/CHA/BV-03-C
@@ -2586,7 +2587,7 @@ cases:
   revision: CTS.TS.p4
   reference: §4.3
   applicability: CTS 3/5 AND CTS 3/17
-  disposition: PENDING
+  disposition: PASS
   variants:
   - default
   prerequisites:
@@ -2604,7 +2605,7 @@ cases:
   revision: CTS.TS.p4
   reference: §4.4
   applicability: CTS 3/6
-  disposition: PENDING
+  disposition: PASS
   variants:
   - default
 - id: CTS/SR/SGGIT/CHA/BV-05-C
@@ -2638,35 +2639,35 @@ cases:
   revision: CTS.TS.p4
   reference: §4.5
   applicability: CTS 3/9
-  disposition: PENDING
+  disposition: PASS
   variants:
   - default
 - id: CTS/SR/CSP/BV-01-C
   revision: CTS.TS.p4
   reference: §4.7
   applicability: CTS 3/10
-  disposition: PENDING
+  disposition: PASS
   variants:
   - default
 - id: CTS/SR/CSP/BV-02-C
   revision: CTS.TS.p4
   reference: §4.7
   applicability: CTS 3/11
-  disposition: PENDING
+  disposition: KNOWN_DEVIATION
   variants:
   - default
 - id: CTS/SR/CSP/BV-03-C
   revision: CTS.TS.p4
   reference: §4.7.1
   applicability: CTS 3/12
-  disposition: PENDING
+  disposition: KNOWN_DEVIATION
   variants:
   - default
 - id: CTS/SR/CSP/BV-04-C
   revision: CTS.TS.p4
   reference: §4.7.1
   applicability: CTS 3/13
-  disposition: PENDING
+  disposition: KNOWN_DEVIATION
   variants:
   - default
 - id: CTS/SR/CSP/BV-05-C
@@ -2689,28 +2690,28 @@ cases:
   revision: CTS.TS.p4
   reference: §4.6
   applicability: CTS 3/16
-  disposition: PENDING
+  disposition: PASS
   variants:
   - default
 - id: CTS/SR/CCW/BI-01-C
   revision: CTS.TS.p4
   reference: §4.6
   applicability: CTS 3/16
-  disposition: PENDING
+  disposition: KNOWN_DEVIATION
   variants:
   - default
 - id: CTS/SR/CCW/BV-02-C
   revision: CTS.TS.p4
   reference: §4.6
   applicability: CTS 3/17
-  disposition: PENDING
+  disposition: PASS
   variants:
   - default
 - id: CTS/SR/CCW/BI-02-C
   revision: CTS.TS.p4
   reference: §4.6
   applicability: CTS 3/17
-  disposition: PENDING
+  disposition: KNOWN_DEVIATION
   variants:
   - default
 - id: BAS/SR/SGGIT/SER/BV-01-C
