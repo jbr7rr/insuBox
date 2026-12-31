@@ -112,5 +112,6 @@ var searchData=
   ['overview_109',['OVERVIEW',['../classhmi__ui_1_1SafetyLimitsScreen.html#a72db7c70e2b7a26c8f2145b1e64e0c6da3b9ae4ee5ef6dced299692fd7b1ffc24',1,'hmi_ui::SafetyLimitsScreen']]],
   ['overview_20design_20principles_110',['1. Overview &amp;amp; Design Principles',['../md_doc_2ble__interface__spec.html#autotoc_md1-overview--design-principles',1,'']]],
   ['overview_20status_111',['3. Subsystem Overview &amp;amp; Status',['../md_doc_2architecture.html#autotoc_md3-subsystem-overview--status',1,'']]],
-  ['own_20signing_20key_20required_20for_20controlled_20personal_20units_112',['Generating Your Own Signing Key (Required for Controlled / Personal Units)',['../md_doc_2usb__dfu.html#generating-your-own-signing-key-required-for-controlled--personal-units',1,'']]]
+  ['own_20signing_20key_20required_20for_20controlled_20personal_20units_112',['Generating Your Own Signing Key (Required for Controlled / Personal Units)',['../md_doc_2usb__dfu.html#generating-your-own-signing-key-required-for-controlled--personal-units',1,'']]],
+  ['owner_113',['owner',['../classmapping_1_1CollectedCase.html#ae3c6b2c8c54b2c317d06053870d19380',1,'mapping::CollectedCase']]]
 ];

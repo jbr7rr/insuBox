@@ -20,6 +20,7 @@ var searchData=
   ['disabled_20until_20hmi_20confirmation_17',['Clinical Build (Default — USB MCUmgr Disabled Until HMI Confirmation)',['../md_doc_2usb__dfu.html#clinical-build-default--usb-mcumgr-disabled-until-hmi-confirmation',1,'']]],
   ['docs_20cleanup_20ci_20foundation_18',['Phase 0 — Governance, Docs Cleanup &amp;amp; CI Foundation',['../md_doc_2roadmap.html#phase-0--governance-docs-cleanup--ci-foundation',1,'']]],
   ['documentation_19',['Documentation',['../index.html#documentation',1,'']]],
-  ['driver_20polish_20unit_20test_20baseline_20',['Phase 1 — Existing Code Cleanup, Hardware-Driver Polish &amp;amp; Unit Test Baseline',['../md_doc_2roadmap.html#phase-1--existing-code-cleanup-hardware-driver-polish--unit-test-baseline',1,'']]],
-  ['dual_20slot_20mcumgr_21',['4. Normal USB-C Update (In-App Dual-Slot MCUmgr)',['../md_doc_2usb__dfu.html#autotoc_md4-normal-usb-c-update-in-app-dual-slot-mcumgr',1,'']]]
+  ['documents_20',['Pinned documents',['../dir_b587b202e92cb2a4a2797286b73afae3.html#pinned-documents',1,'']]],
+  ['driver_20polish_20unit_20test_20baseline_21',['Phase 1 — Existing Code Cleanup, Hardware-Driver Polish &amp;amp; Unit Test Baseline',['../md_doc_2roadmap.html#phase-1--existing-code-cleanup-hardware-driver-polish--unit-test-baseline',1,'']]],
+  ['dual_20slot_20mcumgr_22',['4. Normal USB-C Update (In-App Dual-Slot MCUmgr)',['../md_doc_2usb__dfu.html#autotoc_md4-normal-usb-c-update-in-app-dual-slot-mcumgr',1,'']]]
 ];

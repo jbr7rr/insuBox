@@ -29,11 +29,12 @@ var searchData=
   ['standards_26',['3. Safety-Critical Coding Standards',['../md_CONTRIBUTING.html#autotoc_md3-safety-critical-coding-standards',1,'']]],
   ['state_20enum_20hamming_20coded_27',['AID State Enum (Hamming-coded)',['../md_doc_2ble__interface__spec.html#aid-state-enum-hamming-coded',1,'']]],
   ['status_28',['Status',['../md_doc_2architecture.html#autotoc_md3-subsystem-overview--status',1,'3. Subsystem Overview &amp;amp; Status'],['../md_doc_2ble__interface__spec.html#autotoc_md71-idd-automation-status',1,'7.1 IDD Automation Status']]],
-  ['status_20available_20now_29',['Status (available now)',['../md_doc_2ble__interface__spec.html#status-available-now',1,'']]],
-  ['style_20formatting_30',['Code Style &amp;amp; Formatting',['../md_CONTRIBUTING.html#code-style--formatting',1,'']]],
-  ['subsystem_20overview_20status_31',['3. Subsystem Overview &amp;amp; Status',['../md_doc_2architecture.html#autotoc_md3-subsystem-overview--status',1,'']]],
-  ['support_32',['Contributing &amp;amp; Support',['../index.html#contributing--support',1,'']]],
-  ['swd_20—_20controlled_20units_20or_20blank_20boards_33',['3. Initial Flash (SWD — Controlled Units or Blank Boards)',['../md_doc_2usb__dfu.html#autotoc_md3-initial-flash-swd--controlled-units-or-blank-boards',1,'']]],
-  ['sysbuild_34',['2. Building with &lt;span class=&quot;tt&quot;&gt;sysbuild&lt;/span&gt;',['../md_doc_2usb__dfu.html#autotoc_md2-building-with-sysbuild',1,'']]],
-  ['system_20component_20diagram_35',['2. System Component Diagram',['../md_doc_2architecture.html#autotoc_md2-system-component-diagram',1,'']]]
+  ['status_29',['Baseline status',['../dir_b587b202e92cb2a4a2797286b73afae3.html#baseline-status',1,'']]],
+  ['status_20available_20now_30',['Status (available now)',['../md_doc_2ble__interface__spec.html#status-available-now',1,'']]],
+  ['style_20formatting_31',['Code Style &amp;amp; Formatting',['../md_CONTRIBUTING.html#code-style--formatting',1,'']]],
+  ['subsystem_20overview_20status_32',['3. Subsystem Overview &amp;amp; Status',['../md_doc_2architecture.html#autotoc_md3-subsystem-overview--status',1,'']]],
+  ['support_33',['Contributing &amp;amp; Support',['../index.html#contributing--support',1,'']]],
+  ['swd_20—_20controlled_20units_20or_20blank_20boards_34',['3. Initial Flash (SWD — Controlled Units or Blank Boards)',['../md_doc_2usb__dfu.html#autotoc_md3-initial-flash-swd--controlled-units-or-blank-boards',1,'']]],
+  ['sysbuild_35',['2. Building with &lt;span class=&quot;tt&quot;&gt;sysbuild&lt;/span&gt;',['../md_doc_2usb__dfu.html#autotoc_md2-building-with-sysbuild',1,'']]],
+  ['system_20component_20diagram_36',['2. System Component Diagram',['../md_doc_2architecture.html#autotoc_md2-system-component-diagram',1,'']]]
 ];

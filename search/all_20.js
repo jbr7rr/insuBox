@@ -35,9 +35,10 @@ var searchData=
   ['write_5fbasal_5fprofile_32',['WRITE_BASAL_PROFILE',['../IdsEnums_8h.html#af9a5f3a752d8f15d57687ea496cfdf7daa8e1e5388c3c1a09968e6130df97108e',1,'IdsEnums.h']]],
   ['write_5fbasal_5fprofile_5fresponse_33',['WRITE_BASAL_PROFILE_RESPONSE',['../IdsEnums_8h.html#af9a5f3a752d8f15d57687ea496cfdf7da7cb7379cd0320c6cf9ff3ea77c3c8b73',1,'IdsEnums.h']]],
   ['write_5fprofile_34',['write_profile',['../namespacetest__commands.html#a2c62e70ab0d4d09806a72aa58502c366',1,'test_commands']]],
-  ['writecurrenttime_35',['writeCurrentTime',['../namespacebt__cts.html#aaf2e6e56a51d95b6693c0a46e393ae2e',1,'bt_cts']]],
-  ['writelocaltime_36',['writeLocalTime',['../namespacebt__cts.html#a252ea01dacae8c36c5180b8d49a633e6',1,'bt_cts']]],
-  ['writeprofile_37',['writeProfile',['../classIdsCommandHandler.html#ae2be76c8ae16d7b157e3ff59f35a19a8',1,'IdsCommandHandler']]],
-  ['writing_20new_20unit_20tests_38',['3. Writing New Unit Tests',['../md_doc_2test__plan.html#autotoc_md3-writing-new-unit-tests',1,'']]],
-  ['wrong_5flength_39',['WRONG_LENGTH',['../namespacebt__cts.html#a2a6907802df868f9d8e6e7fb7952ae42af3c9f9a1f7eafc1a010035114f950fbc',1,'bt_cts']]]
+  ['write_5freport_35',['write_report',['../namespacerecording.html#a24ecc4273d21e58f6b78e52f5911c7e9',1,'recording']]],
+  ['writecurrenttime_36',['writeCurrentTime',['../namespacebt__cts.html#aaf2e6e56a51d95b6693c0a46e393ae2e',1,'bt_cts']]],
+  ['writelocaltime_37',['writeLocalTime',['../namespacebt__cts.html#a252ea01dacae8c36c5180b8d49a633e6',1,'bt_cts']]],
+  ['writeprofile_38',['writeProfile',['../classIdsCommandHandler.html#ae2be76c8ae16d7b157e3ff59f35a19a8',1,'IdsCommandHandler']]],
+  ['writing_20new_20unit_20tests_39',['3. Writing New Unit Tests',['../md_doc_2test__plan.html#autotoc_md3-writing-new-unit-tests',1,'']]],
+  ['wrong_5flength_40',['WRONG_LENGTH',['../namespacebt__cts.html#a2a6907802df868f9d8e6e7fb7952ae42af3c9f9a1f7eafc1a010035114f950fbc',1,'bt_cts']]]
 ];

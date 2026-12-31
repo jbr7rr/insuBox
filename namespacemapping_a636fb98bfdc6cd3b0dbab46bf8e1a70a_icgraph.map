@@ -1,0 +1,9 @@
+<map id="mapping.case_variants" name="mapping.case_variants">
+<area shape="rect" id="Node000001" title=" " alt="" coords="259,57,431,85"/>
+<area shape="rect" id="Node000002" href="$namespacemapping.html#ac7cdf94f400f9782e8002c26dcae58da" title=" " alt="" coords="5,5,211,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="261,54,175,36,175,31,266,52"/>
+<area shape="rect" id="Node000003" href="$namespacemapping.html#a3520528772a790d1a9df195b828c8a24" title=" " alt="" coords="6,57,210,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="241,72,211,74,210,69,246,71"/>
+<area shape="rect" id="Node000004" href="$namespacemapping.html#abac9fd0703a7a5828425bb1a26a1fb49" title=" " alt="" coords="15,109,201,137"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="266,89,175,111,174,106,261,89"/>
+</map>

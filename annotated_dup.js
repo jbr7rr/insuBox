@@ -54,6 +54,10 @@ var annotated_dup =
     [ "InsuBoxHmiDevice", null, [
       [ "UiInstances", "structInsuBoxHmiDevice_1_1UiInstances.html", "structInsuBoxHmiDevice_1_1UiInstances" ]
     ] ],
+    [ "mapping", "namespacemapping.html", [
+      [ "CollectedCase", "classmapping_1_1CollectedCase.html", null ],
+      [ "_ConditionParser", "classmapping_1_1__ConditionParser.html", "classmapping_1_1__ConditionParser" ]
+    ] ],
     [ "PosSensorMath", "namespacePosSensorMath.html", [
       [ "PositionEstimate", "structPosSensorMath_1_1PositionEstimate.html", "structPosSensorMath_1_1PositionEstimate" ],
       [ "CalibrationSelfTestResult", "structPosSensorMath_1_1CalibrationSelfTestResult.html", "structPosSensorMath_1_1CalibrationSelfTestResult" ]

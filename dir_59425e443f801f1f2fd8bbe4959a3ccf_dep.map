@@ -1,12 +1,13 @@
 <map id="tests" name="tests">
 <area shape="rect" id="node2" href="dir_2ff29ec71f94d1925c604e5a4775c73c.html" title="ble_common" alt="" coords="105,27,210,54"/>
-<area shape="rect" id="node3" href="dir_7027c30fd26e9385c7c184b608bef92f.html" title="ble_e2e" alt="" coords="234,27,307,54"/>
-<area shape="rect" id="node4" href="dir_3ec2b398f3478d447c19fb226973d6f4.html" title="lib" alt="" coords="331,27,370,54"/>
-<area shape="rect" id="node5" href="dir_97aefd0d527b934f1d99a682da8fe6a9.html" title="lib" alt="" coords="293,102,331,130"/>
-<area shape="poly" id="edge1" href="dir_000039_000038.html" alt="" coords="346,53,328,91,324,87,341,56"/>
-<area shape="rect" id="edge1-headlabel" href="dir_000039_000038.html" title="48" alt="" coords="327,81,343,98"/>
-<area shape="rect" id="node6" href="dir_d44c64559bbebec7f509842c48db8b23.html" title="include" alt="" coords="355,102,424,130"/>
-<area shape="poly" id="edge2" href="dir_000039_000032.html" alt="" coords="359,53,378,90,373,88,356,57"/>
-<area shape="rect" id="edge2-headlabel" href="dir_000039_000032.html" title="59" alt="" coords="373,73,389,90"/>
-<area shape="rect" id="clust1" href="dir_59425e443f801f1f2fd8bbe4959a3ccf.html" alt="" coords="16,16,380,65"/>
+<area shape="rect" id="node3" href="dir_b587b202e92cb2a4a2797286b73afae3.html" title="ble_conformance" alt="" coords="235,27,368,54"/>
+<area shape="rect" id="node4" href="dir_7027c30fd26e9385c7c184b608bef92f.html" title="ble_e2e" alt="" coords="392,27,464,54"/>
+<area shape="rect" id="node5" href="dir_3ec2b398f3478d447c19fb226973d6f4.html" title="lib" alt="" coords="489,27,527,54"/>
+<area shape="rect" id="node6" href="dir_97aefd0d527b934f1d99a682da8fe6a9.html" title="lib" alt="" coords="450,102,489,130"/>
+<area shape="poly" id="edge1" href="dir_000040_000039.html" alt="" coords="503,53,485,91,482,86,499,56"/>
+<area shape="rect" id="edge1-headlabel" href="dir_000040_000039.html" title="48" alt="" coords="484,81,500,98"/>
+<area shape="rect" id="node7" href="dir_d44c64559bbebec7f509842c48db8b23.html" title="include" alt="" coords="512,102,581,130"/>
+<area shape="poly" id="edge2" href="dir_000040_000033.html" alt="" coords="516,53,535,90,530,87,514,57"/>
+<area shape="rect" id="edge2-headlabel" href="dir_000040_000033.html" title="59" alt="" coords="531,73,547,90"/>
+<area shape="rect" id="clust1" href="dir_59425e443f801f1f2fd8bbe4959a3ccf.html" alt="" coords="16,16,537,65"/>
 </map>
