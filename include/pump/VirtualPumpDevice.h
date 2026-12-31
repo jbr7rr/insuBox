@@ -14,11 +14,37 @@ class VirtualPumpDevice : public IPumpDevice
 {
 public:
     /**
-     * @brief Construct the virtual pump device.
+     * @brief Configurable step timings for simulated prime, retract, and calibration operations.
+     *
+     * Defaults provide realistic interactive durations on `native_sim` (~5 s prime, 2–8 s retract
+     * proportional to plunger travel, ~10 s calibration in 5% steps). Unit tests can pass shorter
+     * intervals so test suites stay fast.
+     */
+    struct TimingConfig
+    {
+        uint32_t primeStepMs = 250U;     ///< Delay per prime step (20 steps = 5.0 s).
+        uint32_t primeSteps = 20U;       ///< Number of prime steps (10 U / 20 = 0.5 U per step).
+        uint32_t retractTickMs = 250U;   ///< Delay per retract step.
+        uint32_t retractMinMs = 2000U;   ///< Minimum retract duration when near home (ms).
+        uint32_t retractMaxMs = 8000U;   ///< Full-stroke retract duration from empty (ms).
+        uint32_t calibrateTickMs = 500U; ///< Delay per calibration step (20 steps of 5% = 10.0 s).
+        uint8_t calibrateStepPct = 5U;   ///< Calibration percentage increment per step.
+    };
+
+    /**
+     * @brief Construct the virtual pump device with realistic default simulator timings.
      *
      * @param pumpDeviceCallback Callback interface receiving simulated status and progress updates.
      */
-    VirtualPumpDevice(IPumpDeviceCallback &pumpDeviceCallback);
+    explicit VirtualPumpDevice(IPumpDeviceCallback &pumpDeviceCallback);
+
+    /**
+     * @brief Construct the virtual pump device with custom step timings.
+     *
+     * @param pumpDeviceCallback Callback interface receiving simulated status and progress updates.
+     * @param timing Step-timing configuration for simulated prime, retract, and calibration.
+     */
+    VirtualPumpDevice(IPumpDeviceCallback &pumpDeviceCallback, TimingConfig timing);
 
     /**
      * @brief Destroy the VirtualPumpDevice instance.
@@ -93,6 +119,14 @@ public:
     }
 
 private:
+    enum class ActiveOp : uint8_t
+    {
+        NONE = 0U,
+        PRIMING,
+        RETRACTING,
+        CALIBRATING,
+    };
+
     struct SubContainer
     {
         VirtualPumpDevice *pumpDevice;
@@ -106,16 +140,25 @@ private:
     mutable utils::mutex mMutex;
     SubContainer mSubContainer;
     IPumpDeviceCallback &mPumpDeviceCallback;
+    TimingConfig mTiming;
 
     float mReservoirLevel = 300.0f;
     bool mPrimed = false;
     bool mRetractCompleted = false;
     bool mCalibrated = true;
-    bool mCalibrating = false;
+    ActiveOp mActiveOp = ActiveOp::NONE;
+    uint32_t mOpStep = 0U;
+    uint32_t mOpTotalSteps = 0U;
+    float mOpStartReservoir = 300.0f;
     uint8_t mCalPercent = 0U;
     AudioTone mActiveAudioTone = AudioTone::NONE;
     uint32_t mAudioPlayCount = 0U;
 
+    uint32_t computeRetractStepsLocked() const;
+    void advancePrimeLocked(uint32_t &nextDelayMs);
+    void advanceRetractLocked(uint32_t &nextDelayMs);
+    void advanceCalibrateLocked(uint32_t &nextDelayMs, bool &hasCalProgress, CalibrationProgressUpdate &calProgress);
+    void advanceBolusLocked(uint32_t &nextDelayMs, bool &hasProgress, BolusProgressUpdate &progress);
     void _updateStatus();
 };
 
