@@ -3,9 +3,10 @@
 import asyncio
 import secrets
 
+from bumble import hci
 from bumble.controller import Controller
 from bumble.core import AdvertisingData, UUID
-from bumble.device import Device, DeviceConfiguration, Peer
+from bumble.device import Advertisement, Device, DeviceConfiguration, Peer
 from bumble.hci import Address, HCI_ErrorCode, OwnAddressType
 from bumble.host import Host
 from bumble.keys import MemoryKeyStore
@@ -22,6 +23,9 @@ IDD_COMMAND_DATA = UUID.from_16_bits(0x2B26)
 IDD_RECORD_ACCESS = UUID.from_16_bits(0x2B27)
 IDD_HISTORY_DATA = UUID.from_16_bits(0x2B28)
 BATTERY_LEVEL = UUID.from_16_bits(0x2A19)
+BATTERY_SERVICE = UUID.from_16_bits(0x180F)
+DEVICE_INFORMATION = UUID.from_16_bits(0x180A)
+INSULIN_DELIVERY_SERVICE = UUID.from_16_bits(0x183A)
 SERIAL_NUMBER = UUID.from_16_bits(0x2A25)
 FIRMWARE_REVISION = UUID.from_16_bits(0x2A26)
 MANUFACTURER_NAME = UUID.from_16_bits(0x2A29)
@@ -33,6 +37,46 @@ LOCAL_TIME = UUID.from_16_bits(0x2A0F)
 LINK_ESTABLISHMENT_SEC = 0.5
 
 
+class ScanningController(Controller):
+    """Simulated controller with scan responses only from an eligible advertiser."""
+
+    def on_hci_le_set_extended_scan_parameters_command(self, command):
+        active = hci.HCI_LE_Set_Extended_Scan_Parameters_Command.ACTIVE_SCANNING
+        self._extended_scan_active = active in command.scan_types
+        return super().on_hci_le_set_extended_scan_parameters_command(command)
+
+    def _is_active_scan(self) -> bool:
+        return getattr(self, "_extended_scan_active", False) or (
+            self.le_scan_type == hci.HCI_LE_Set_Scan_Parameters_Command.ACTIVE_SCANNING
+        )
+
+    def _forward_advertising_report(self, packet, scan_response_type):
+        reports = []
+        for report in packet.reports:
+            if report.event_type == scan_response_type:
+                advertiser = (
+                    self.link.find_le_controller(report.address)
+                    if self.link is not None and self._is_active_scan()
+                    else None
+                )
+                legacy = getattr(advertiser, "le_legacy_advertiser", None) if advertiser is not None else None
+                if legacy is None or not legacy.enabled:
+                    continue
+                report.data = bytes(legacy.scan_response_data)
+            reports.append(report)
+        if reports:
+            packet.reports = reports
+            super().send_hci_packet(packet)
+
+    def send_hci_packet(self, packet):
+        if isinstance(packet, hci.HCI_LE_Extended_Advertising_Report_Event):
+            self._forward_advertising_report(packet, packet.EventType.SCAN_RESPONSE)
+        elif isinstance(packet, hci.HCI_LE_Advertising_Report_Event):
+            self._forward_advertising_report(packet, packet.EventType.SCAN_RSP)
+        else:
+            super().send_hci_packet(packet)
+
+
 class VirtualAdapter:
     """Simulated controllers on the same link as the pump. Any number of phones can be on at once."""
 
@@ -40,7 +84,7 @@ class VirtualAdapter:
         self._link = link
 
     async def open(self):
-        controller = Controller("phone", link=self._link)
+        controller = ScanningController("phone", link=self._link)
         return Host(controller, controller), lambda: self._link.remove_controller(controller)
 
     async def close(self):
@@ -139,6 +183,24 @@ class Phone:
         await self.device.stop_scanning()
         self.device.remove_listener("advertisement", on_advertisement)
         return seen
+
+    async def scan_packets(self, seconds, active=True):
+        """Collect advertising and scan response packets separately as Bumble advertisements."""
+        packets = []
+
+        def on_report(report):
+            advertisement = Advertisement.from_advertising_report(report)
+            if advertisement is not None:
+                packets.append(advertisement)
+
+        self.device.host.on("advertising_report", on_report)
+        try:
+            await self.device.start_scanning(active=active, filter_duplicates=False)
+            await asyncio.sleep(seconds)
+        finally:
+            await self.device.stop_scanning()
+            self.device.host.remove_listener("advertising_report", on_report)
+        return packets
 
     async def connect(self, pump_address, timeout=8):
         """Connect, and like a real phone try once more when the first packets got lost on air."""

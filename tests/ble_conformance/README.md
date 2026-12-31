@@ -25,12 +25,17 @@ The inventory contains **414** cases from the five service Test Case Mapping Tab
 
 | Disposition | Count | Meaning |
 |---|---:|---|
-| `PENDING` | 102 | Applicable work is tracked but not implemented yet. |
+| `PASS` | 14 | Executable conformance test implemented for the listed variants. |
+| `PENDING` | 88 | Applicable work is tracked but not implemented yet. |
 | `NOT_APPLICABLE` | 312 | Excluded by an implemented-role or ICS condition, with a recorded reason. |
 
-Pending applicability or IXIT choices stay open until reconciled: IDS `3a/2` (Features indication lifetime across DFU), IDS `4/1..4/4`, BAS `4/3`, `4/4`, `2/42`, and the IXIT unconfigured profile template number. `applicability.yaml` records the choices and firmware evidence. IDS `3/1..3/16` follow the IDD Features flag order (inferred; local ICS absent); IDS `8/1..8/26` follow the Table 4.22 pattern order (inferred; local ICS absent).
+Implemented so far: `DIS/SR/SGGIT/SER/BV-01-C` and `DIS/SR/SGGIT/CHA/BV-01-C`, `BV-02-C`, `BV-03-C`, `BV-05-C`, `BV-07-C` in `test_dis.py`; `BAS/SR/SGGIT/SER/BV-01-C`, `BAS/SR/SGGIT/CHA/BV-13-C`, `BAS/SR/CON/BV-01-C`, `BAS/SR/CN/BV-01-C` and `BAS/SR/CN/BV-21-C` in `test_bas.py`; and `IDP/SEN/IDSA/BV-01-C`, `BV-02-C` and `BV-03-C` in `test_idp.py`. The DIS and BAS GGIT cases use the shared GATT.TS.p26 §6.3 procedures in `../ble_common/ggit.py`.
 
-Recorded expected gaps: `IDS/SEN/CCP/BV-02-C` (Flight Mode refused), `CTS/SR/CSP/BV-02-C` to `BV-04-C` (Notify property and CCCD exist, but `bt_cts.cpp` has no notification path), and the basal profile time-block-changed pattern of `IDS/SEN/HDE/BV-02-C` (feature condition is true, event is not exported). These are listed in `applicability.yaml` and remain applicable until tested.
+Pending applicability or IXIT choices stay open until reconciled: IDS `3a/2` (Features indication lifetime across DFU), IDS `4/1..4/4`, and the IXIT unconfigured profile template number. `applicability.yaml` records the choices and firmware evidence. IDS `3/1..3/16` follow the IDD Features flag order (inferred; local ICS absent); IDS `8/1..8/26` follow the Table 4.22 pattern order (inferred; local ICS absent).
+
+Recorded expected gaps: `IDS/SEN/CCP/BV-02-C` (Flight Mode refused), `CTS/SR/CSP/BV-02-C` to `BV-04-C` (Notify property and CCCD exist, but `bt_cts.cpp` has no notification path), and the basal profile time-block-changed pattern of `IDS/SEN/HDE/BV-02-C` (feature condition is true, event is not exported). These are listed in `applicability.yaml` and `deviations.yaml` where tested, and remain applicable until tested or fixed.
+
+The simulated phone controller synthesizes the scan response exchange with the pump, so the IUT's scan request and scan response cannot be observed on `native_sim`. `IDP/SEN/IDSA/BV-02-C` and `BV-03-C` are therefore `BLOCKED` on `native_sim` and their complete verdict is reserved for the bench. On `native_sim` they still check that the name and appearance are in only one of the two packets, and then skip. The BAS notification cases that change the battery level are `virtual_only` and `BLOCKED` on hardware targets until a documented bench procedure can control and observe the measured battery level; the battery level GGIT case uses the measured level on hardware.
 
 Known variants and loops are in `cases.yaml`: `IDS/SEN/RAN/BV-01-C` and `IDS/SEN/RAR/BV-01-C` each require all 18 operator/filter combinations from Table 4.21, including unsupported combinations. `IDS/SEN/HDE/BV-02-C` lists all 26 ordered Table 4.22 patterns, but only `supported` entries and entries with `required: true` (pattern 11) are required steps. Variant and ordered entries may be plain strings or mappings with `id`, `support` (`supported`, `not_supported`, `pending`), optional `note` and optional `required`. Support values record current firmware evidence; the IDS `8/x` event-type choices are mapped, with pattern 11 marked as a likely deviation. A `support: pending` entry is rejected once the case disposition is no longer `PENDING`.
 
@@ -45,6 +50,12 @@ Known variants and loops are in `cases.yaml`: `IDS/SEN/RAN/BV-01-C` and `IDS/SEN
 | `recording.py` | Ordered step collection and JSON report writer. |
 | `conftest.py` | Shared BLE fixtures, result capture and session checks. |
 | `test_mapping.py` | Real inventory checks and checker self-tests. |
+| `test_dis.py` | DIS Device Information Service GGIT cases. |
+| `test_bas.py` | BAS Battery Service GGIT and notification cases. |
+| `test_idp.py` | IDP Sensor Role advertising cases and advertising-layout helper checks. |
+| `test_phone.py` | Simulated controller scan-response checks. |
+| `test_ggit.py` | Shared GGIT helper tests for UUID width, read skipping and read consistency. |
+| `../ble_common/ggit.py` | Shared GATT.TS.p26 §6.3 server test procedures. |
 
 ## Run
 
