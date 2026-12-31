@@ -123,6 +123,15 @@ def _att_error_code(raw, request_opcode, handle, message):
     return raw[4]
 
 
+def _check_write_result(raw, handle, message):
+    # CTS allows a Write Response or ATT 0x80 for ignored fields; the caller verifies
+    # Upper Tester receipt in both cases.
+    if raw == b"\x13":
+        return
+    code = _att_error_code(raw, 0x12, handle, message)
+    assert code == 0x80, f"{message}: returned error code 0x{code:02x}, expected 0x80"
+
+
 async def _write_raw(channel, handle, value):
     return await channel.request(att.ATT_Write_Request(handle, value))
 
@@ -185,10 +194,13 @@ async def _wait_local_time(channel, handle, expected, timeout=5):
         await asyncio.sleep(0.1)
 
 
-async def _notification_or_none(channel, timeout=2):
+async def _notification_or_none(channel, phone, handle, timeout=2):
     try:
         return await channel.next_notification(timeout)
     except TimeoutError:
+        assert phone.connected, "connection was lost before the Current Time check"
+        await read_attribute(channel, handle)
+        assert phone.connected, "connection was lost during the Current Time check"
         return None
 
 
@@ -350,10 +362,10 @@ async def test_CTS_SR_CSP_BV_01_C(pump, new_phone):
     # procedure: Upper Tester drives a manual time update to a distinct time
     target = await _manual_time_target(pump)
     await _upper_tester_set_time(pump, target)
-    notification = await _notification_or_none(channel, 1)
-    # verdict: the link must still be up and no notification may arrive
-    assert phone.connected, "connection was lost before the Current Time read"
-    await read_attribute(channel, located.declaration.value_handle)
+    notification = await _notification_or_none(
+        channel, phone, located.declaration.value_handle, timeout=1
+    )
+    # verdict
     assert notification is None, "unexpected Current Time notification while notifications are disabled"
 
 
@@ -368,7 +380,9 @@ async def test_CTS_SR_CSP_BV_02_C(pump, new_phone):
     # procedure: Upper Tester drives a manual time update to a distinct time
     target = await _manual_time_target(pump)
     await _upper_tester_set_time(pump, target)
-    notification = await _notification_or_none(channel)
+    notification = await _notification_or_none(
+        channel, phone, located.declaration.value_handle
+    )
     # verdict
     assert notification is not None, "no Current Time notification after manual time update"
     _check_notification(notification, located.declaration.value_handle, MANUAL_TIME_UPDATE)
@@ -386,7 +400,9 @@ async def test_CTS_SR_CSP_BV_03_C(pump, new_phone):
     await _configure_notifications(channel, _cccd_handle(located), enabled=True)
     # procedure: Upper Tester changes the time zone by +60 minutes
     await save_zone_setting(pump, f"ib dispatch SetTimeZone {NONZERO_OFFSET_MINUTES}")
-    notification = await _notification_or_none(channel)
+    notification = await _notification_or_none(
+        channel, phone, located.declaration.value_handle
+    )
     # verdict
     assert notification is not None, "no Current Time notification after time zone change"
     _check_notification(
@@ -410,7 +426,9 @@ async def test_CTS_SR_CSP_BV_04_C(pump, new_phone):
     await _configure_notifications(channel, _cccd_handle(located), enabled=True)
     # procedure: Upper Tester keeps the +60 minute standard offset and removes the DST offset
     await save_zone_setting(pump, f"ib dispatch SetTimeZone {NONZERO_OFFSET_MINUTES}")
-    notification = await _notification_or_none(channel)
+    notification = await _notification_or_none(
+        channel, phone, located.declaration.value_handle
+    )
     # verdict
     assert notification is not None, "no Current Time notification after DST offset change"
     _check_notification(
@@ -431,7 +449,7 @@ async def test_CTS_SR_CCW_BV_01_C(pump, new_phone):
     # procedure
     raw = await _write_raw(channel, located.declaration.value_handle, value)
     # verdict
-    assert raw == b"\x13", f"Current Time write returned {raw.hex()}, expected Write Response"
+    _check_write_result(raw, located.declaration.value_handle, "Current Time write")
     observed = await _upper_tester_time(pump)
     assert abs(observed - KNOWN_EPOCH) <= 2, (
         f"Upper Tester time {observed} does not match written Current Time {KNOWN_EPOCH} within 2 s"
@@ -468,7 +486,7 @@ async def test_CTS_SR_CCW_BV_02_C(pump, new_phone):
     # procedure
     raw = await _write_raw(channel, located.declaration.value_handle, value)
     # verdict
-    assert raw == b"\x13", f"Local Time Information write returned {raw.hex()}, expected Write Response"
+    _check_write_result(raw, located.declaration.value_handle, "Local Time Information write")
     await pump.wait_log(r"Time zone saved, now 120 min from UTC", since)
     readback = await _wait_local_time(channel, located.declaration.value_handle, value)
     assert readback == value, f"Local Time Information read back 0x{readback.hex()}, expected 0x{value.hex()}"
