@@ -4993,3 +4993,61 @@ TEST_F(PumpServiceTest, StorageFaultReset_Should_StopTherapyWhenLimitsDamagedAnd
         EXPECT_FALSE(svc.getSafetySupervisor().isTherapyStopped());
     }
 }
+
+TEST_F(PumpServiceTest, StorageFaultReset_Should_MergeRecoveredFaultOnPartialFailureAndEmitAnnunciation)
+{
+    // Arrange: OCCLUSION persisted in flash, then FAULTS fails to read at boot
+    InMemoryStorage storage;
+    storeUtcTimeZone(storage);
+    {
+        DeliveryLedger setup(storage);
+        ASSERT_EQ(setup.init(), 0);
+        ASSERT_EQ(setup.saveLatchedFaults(FaultLockoutFlags::OCCLUSION), 0);
+    }
+    storage.setFailReadKey(StorageKey::FAULTS);
+
+    EventDispatcher disp;
+    ::testing::NiceMock<MockPumpDevice> dev;
+    FakeClock clock{1700000000};
+    TestablePumpService svc(disp, dev, storage, clock);
+    allowAudioCalls(dev);
+
+    bool sawOcclusionAnnunciation = false;
+    disp.subscribe<PumpAnnunciationStatus>([&](const PumpAnnunciationStatus &evt) {
+        if (evt.annunciation == AnnunciationType::OCCLUSION_DETECTED && !evt.cancel)
+        {
+            sawOcclusionAnnunciation = true;
+        }
+    });
+
+    svc.init();
+    ASSERT_TRUE(svc.getSafetySupervisor().hasFault(FaultLockoutFlags::STORAGE));
+    ASSERT_FALSE(svc.getSafetySupervisor().hasFault(FaultLockoutFlags::OCCLUSION));
+
+    // Act 1: restore reads, but fail the first write during reset (PLUNGER) so reset partially fails after recovering
+    // FAULTS
+    storage.clearFailReadKey();
+    storage.setFailNextWrite(true);
+    disp.dispatch(StorageFaultReset{});
+    svc.flushCommands();
+
+    // Assert 1: STORAGE stays latched, OCCLUSION is merged into SafetySupervisor, and OCCLUSION_DETECTED was emitted
+    EXPECT_TRUE(svc.getSafetySupervisor().hasFault(FaultLockoutFlags::STORAGE));
+    EXPECT_TRUE(svc.getSafetySupervisor().hasFault(FaultLockoutFlags::OCCLUSION));
+    EXPECT_TRUE(sawOcclusionAnnunciation);
+
+    // Act 2: a HARDWARE fault arrives before retrying reset -> must NOT overwrite OCCLUSION in flash
+    disp.dispatch(PumpFaultEvent{AnnunciationType::MECHANICAL_ISSUE});
+    svc.flushCommands();
+    disp.dispatch(StorageFaultReset{});
+    svc.flushCommands();
+
+    // Assert 2: both OCCLUSION and HARDWARE are preserved in SafetySupervisor and flash
+    const uint8_t expected = static_cast<uint8_t>(FaultLockoutFlags::OCCLUSION | FaultLockoutFlags::HARDWARE);
+    EXPECT_FALSE(svc.getSafetySupervisor().hasFault(FaultLockoutFlags::STORAGE));
+    EXPECT_EQ(svc.getSafetySupervisor().getFaultLockoutMask() & FaultLockoutFlags::PERSISTED_MASK, expected);
+
+    DeliveryLedger rebooted(storage);
+    ASSERT_EQ(rebooted.init(), 0);
+    EXPECT_EQ(rebooted.getLatchedFaults(), expected);
+}

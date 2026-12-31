@@ -2024,3 +2024,73 @@ TEST(DeliveryLedgerTest, unreadFaults_Should_NotBeOverwrittenAndShouldMergeOnRec
     ASSERT_EQ(rebooted.init(), 0);
     EXPECT_EQ(rebooted.getLatchedFaults(), expected);
 }
+
+TEST(DeliveryLedgerTest, storageReset_Should_PersistStopBeforeReplacementLimits)
+{
+    // Arrange: damaged limits; fail the very first write (which must be THERAPY_STOPPED)
+    InMemoryStorage storage;
+    {
+        DeliveryLedger writer(storage);
+        ASSERT_EQ(writer.init(), 0);
+        SafetyLimits tight{};
+        tight.maxSingleBolusUnits = 2.0f;
+        tight.maxHourlyDeliveryUnits = 3.0f;
+        tight.maxBasalRateUph = 1.0f;
+        ASSERT_EQ(writer.saveSafetyLimits(tight), 0);
+    }
+    storage.flipBit(StorageKey::LIMITS, 10U, 0x01U);
+
+    DeliveryLedger ledger(storage);
+    ASSERT_NE(ledger.init(), 0);
+
+    // Act 1: fail the Stop write -> replacement limits must NOT be written yet and reset must fail
+    storage.setFailNextWrite(true);
+    EXPECT_NE(ledger.resetCorruptedState(AMSTERDAM_MIDNIGHT), 0);
+    {
+        DeliveryLedger afterPowerCut(storage);
+        EXPECT_NE(afterPowerCut.init(), 0); // Still locked out; limits were not overwritten
+    }
+
+    // Act 2: record write order on retry -> THERAPY_STOPPED must be persisted BEFORE LIMITS
+    std::vector<uint32_t> writeOrder;
+    storage.setOnWrite([&](uint32_t key) { writeOrder.push_back(key); });
+    ASSERT_EQ(ledger.resetCorruptedState(AMSTERDAM_MIDNIGHT + 60), 0);
+    storage.setOnWrite(nullptr);
+
+    // Assert
+    ASSERT_GE(writeOrder.size(), 2U);
+    EXPECT_EQ(writeOrder[0], StorageKey::THERAPY_STOPPED);
+    EXPECT_EQ(writeOrder[1], StorageKey::LIMITS);
+    EXPECT_TRUE(ledger.isTherapyStopped());
+    EXPECT_EQ(ledger.getSafetyLimits().patientType, PatientType::CHILD);
+}
+
+TEST(DeliveryLedgerTest, temporaryLimitsReadError_Should_NotClampOrOverwriteHighBasalProfile)
+{
+    // Arrange: INSULIN_RESISTANT limits (12 U/h) and a valid 8.0 U/h basal profile
+    InMemoryStorage storage;
+    {
+        DeliveryLedger writer(storage);
+        ASSERT_EQ(writer.init(), 0);
+        const SafetyLimits irLimits = SafetyLimits::defaultsFor(PatientType::INSULIN_RESISTANT);
+        ASSERT_EQ(writer.saveSafetyLimits(irLimits), 0);
+        BasalProfile profile{};
+        profile.segmentCount = 1U;
+        profile.segments[0] = BasalSegment{0U, 8.0f};
+        ASSERT_EQ(writer.saveBasalProfile(profile), 0);
+    }
+
+    // Act: temporary read failure on LIMITS only -> BASAL must NOT be clamped to provisional 5.0 U/h
+    storage.setFailReadKey(StorageKey::LIMITS);
+    DeliveryLedger ledger(storage);
+    ASSERT_NE(ledger.init(), 0);
+
+    storage.clearFailReadKey();
+    ASSERT_EQ(ledger.resetCorruptedState(AMSTERDAM_MIDNIGHT), 0);
+
+    // Assert: 8.0 U/h basal profile survived both reset and reboot
+    EXPECT_FLOAT_EQ(ledger.getBasalProfile().segments[0].rateUph, 8.0f);
+    DeliveryLedger rebooted(storage);
+    ASSERT_EQ(rebooted.init(), 0);
+    EXPECT_FLOAT_EQ(rebooted.getBasalProfile().segments[0].rateUph, 8.0f);
+}

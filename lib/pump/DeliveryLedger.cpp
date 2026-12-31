@@ -272,6 +272,17 @@ DeliveryLedger::BlobStatus DeliveryLedger::loadBasal()
     {
         return status;
     }
+    if ((mCorruptKeysMask & CORRUPT_LIMITS) != 0U)
+    {
+        // Limits could not be read: never clamp or overwrite flash against provisional defaults
+        if (loaded.isValid(SafetyLimits::HARD_MAX_BASAL_RATE_UPH))
+        {
+            mBasalProfile = loaded;
+            return BlobStatus::OK;
+        }
+        LOG_ERR("Stored basal profile failed validation");
+        return BlobStatus::CORRUPT;
+    }
     if (loaded.isValid(mLimits.maxBasalRateUph))
     {
         mBasalProfile = loaded;
@@ -625,6 +636,15 @@ int DeliveryLedger::recoverLimits(bool &limitsWereReset)
         return -EIO;
     }
 
+    // Persist therapy stop BEFORE writing replacement limits so a power cut cannot leave limits active while running
+    const int stopRc = saveTherapyStopped(true);
+    mTherapyStopped = true;
+    if (stopRc != 0)
+    {
+        LOG_ERR("Failed persisting therapy stop before replacing limits (%d); keeping lockout", stopRc);
+        return stopRc;
+    }
+
     mLimits = SafetyLimits::defaultsFor(PatientType::CHILD);
     const int rc = writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), StorageKey::LIMITS, mLimits);
     if (rc == 0)
@@ -821,7 +841,8 @@ int DeliveryLedger::resetCorruptedState(time_t now)
     int firstErr = 0;
     bool limitsWereReset = false;
 
-    if ((mCorruptKeysMask & CORRUPT_LIMITS) != 0U)
+    const bool limitsWereCorrupt = (mCorruptKeysMask & CORRUPT_LIMITS) != 0U;
+    if (limitsWereCorrupt)
     {
         firstErr = recoverLimits(limitsWereReset);
     }
@@ -835,18 +856,9 @@ int DeliveryLedger::resetCorruptedState(time_t now)
         }
     }
 
-    if (limitsWereReset)
+    if (limitsWereCorrupt && (mCorruptKeysMask & CORRUPT_LIMITS) == 0U && (mCorruptKeysMask & CORRUPT_BASAL) == 0U)
     {
-        if ((mCorruptKeysMask & CORRUPT_BASAL) == 0U)
-        {
-            clampBasalToLimitsIfNeeded();
-        }
-        const int stopRc = saveTherapyStopped(true);
-        mTherapyStopped = true;
-        if (firstErr == 0)
-        {
-            firstErr = stopRc;
-        }
+        clampBasalToLimitsIfNeeded();
     }
 
     {

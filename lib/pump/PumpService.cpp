@@ -2128,13 +2128,25 @@ void PumpService::handleStorageFaultReset()
 {
     SafetyDecision decision{true, SafetyRejectReason::NONE, std::nullopt};
     bool clearedLockout = false;
+    uint8_t newlyLatchedFaults = FaultLockoutFlags::NONE;
     {
         utils::lock_guard lock(mMutex);
         if (!mSafetySupervisor.hasFault(FaultLockoutFlags::STORAGE))
         {
             return;
         }
+        const uint8_t faultsBefore =
+            static_cast<uint8_t>(mSafetySupervisor.getFaultLockoutMask() & FaultLockoutFlags::PERSISTED_MASK);
         const int rc = mLedger.resetCorruptedState(mClock.now());
+
+        // Always merge any faults recovered from flash into SafetySupervisor, even if another key failed
+        const uint8_t recoveredFaults = mLedger.getLatchedFaults();
+        if (recoveredFaults != FaultLockoutFlags::NONE)
+        {
+            mSafetySupervisor.latchFault(recoveredFaults);
+        }
+        newlyLatchedFaults = static_cast<uint8_t>(recoveredFaults & ~faultsBefore);
+
         if (rc != 0)
         {
             LOG_ERR("StorageFaultReset failed (%d); remaining in fault lockout", rc);
@@ -2142,9 +2154,8 @@ void PumpService::handleStorageFaultReset()
         }
         else if (mFaultPersistDirty)
         {
-            const uint8_t persistedMask =
-                static_cast<uint8_t>((mSafetySupervisor.getFaultLockoutMask() | mLedger.getLatchedFaults()) &
-                                     FaultLockoutFlags::PERSISTED_MASK);
+            const uint8_t persistedMask = static_cast<uint8_t>(
+                (mSafetySupervisor.getFaultLockoutMask() | recoveredFaults) & FaultLockoutFlags::PERSISTED_MASK);
             const int faultRc = mLedger.saveLatchedFaults(persistedMask);
             if (faultRc != 0)
             {
@@ -2168,6 +2179,23 @@ void PumpService::handleStorageFaultReset()
             clearedLockout = true;
             LOG_WRN("StorageFaultReset succeeded: storage lockout cleared (corrupted keys reset, pump unprimed)");
         }
+    }
+
+    if ((newlyLatchedFaults & FaultLockoutFlags::OCCLUSION) != 0U)
+    {
+        emitAnnunciation(AnnunciationType::OCCLUSION_DETECTED, false);
+    }
+    if ((newlyLatchedFaults & FaultLockoutFlags::HARDWARE) != 0U)
+    {
+        emitAnnunciation(AnnunciationType::MECHANICAL_ISSUE, false);
+    }
+    if ((newlyLatchedFaults & FaultLockoutFlags::RESERVOIR_EMPTY) != 0U)
+    {
+        emitAnnunciation(AnnunciationType::RESERVOIR_EMPTY, false);
+    }
+    if ((newlyLatchedFaults & FaultLockoutFlags::MAGNETIC) != 0U)
+    {
+        emitAnnunciation(AnnunciationType::MAGNETIC_FAULT, false);
     }
 
     if (!decision.allowed)

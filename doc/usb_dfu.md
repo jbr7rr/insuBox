@@ -76,7 +76,9 @@ smpmgr --port /dev/ttyACM0 image state-write --hash <SLOT1_HASH>
 smpmgr --port /dev/ttyACM0 os reset
 ```
 
-On boot, `main()` runs `Watchdog::init()`, `pumpService.init()`, and `powerService.init()`, then calls `dfuService.confirmBootImage()`. If the new image crashes or watchdog-resets before confirmation, MCUboot **automatically rolls back** to the previous known-good image. All NVS data in `storage_partition` (`ib`, `ibp`, `ibs`, `ibd`) is preserved.
+On boot, `main()` runs `Watchdog::init()`, `pumpService.init()`, and `powerService.init()`, then calls `dfuService.confirmBootImage()`. If the new image crashes or watchdog-resets before confirmation, MCUboot **automatically rolls back** to the previous known-good image. All ZMS data in `storage_partition` (ledger keys, calibration LUT, motor state, and Bluetooth bonds) is preserved across normal updates.
+
+> **Pre-baseline NVS → ZMS transition note:** Firmware before the ZMS storage migration stored data in Zephyr `settings_nvs`. Upgrading from an older NVS build resets `storage_partition`: Bluetooth bonds, Hall calibration LUT, safety limits, basal profile, and delivery history are cleared and must be re-paired, recalibrated, and reconfigured before delivery.
 
 ## 5. Unbrick / Devkit First-Flash Recovery (MCUboot USB DFU)
 
