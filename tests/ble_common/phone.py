@@ -3,9 +3,10 @@
 import asyncio
 import secrets
 
+from bumble import hci, ll
 from bumble.controller import Controller
 from bumble.core import AdvertisingData, UUID
-from bumble.device import Device, DeviceConfiguration, Peer
+from bumble.device import Advertisement, Device, DeviceConfiguration, Peer
 from bumble.hci import Address, HCI_ErrorCode, OwnAddressType
 from bumble.host import Host
 from bumble.keys import MemoryKeyStore
@@ -22,7 +23,9 @@ IDD_COMMAND_DATA = UUID.from_16_bits(0x2B26)
 IDD_RECORD_ACCESS = UUID.from_16_bits(0x2B27)
 IDD_HISTORY_DATA = UUID.from_16_bits(0x2B28)
 BATTERY_LEVEL = UUID.from_16_bits(0x2A19)
+BATTERY_SERVICE = UUID.from_16_bits(0x180F)
 DEVICE_INFORMATION = UUID.from_16_bits(0x180A)
+INSULIN_DELIVERY_SERVICE = UUID.from_16_bits(0x183A)
 SERIAL_NUMBER = UUID.from_16_bits(0x2A25)
 FIRMWARE_REVISION = UUID.from_16_bits(0x2A26)
 MANUFACTURER_NAME = UUID.from_16_bits(0x2A29)
@@ -34,6 +37,115 @@ LOCAL_TIME = UUID.from_16_bits(0x2A0F)
 LINK_ESTABLISHMENT_SEC = 0.5
 
 
+class ScanningController(Controller):
+    """Simulated controller that reports advertising and scan response packets separately."""
+
+    def on_hci_le_set_extended_scan_parameters_command(self, command):
+        result = super().on_hci_le_set_extended_scan_parameters_command(command)
+        active = hci.HCI_LE_Set_Extended_Scan_Parameters_Command.ACTIVE_SCANNING
+        self._extended_scan_active = active in command.scan_types
+        return result
+
+    def _is_active_scan(self) -> bool:
+        return getattr(self, "_extended_scan_active", False) or (
+            self.le_scan_type == hci.HCI_LE_Set_Scan_Parameters_Command.ACTIVE_SCANNING
+        )
+
+    def _scan_response_data(self, address: Address) -> bytes:
+        if self.link is None:
+            return b""
+        advertiser = self.link.find_le_controller(address)
+        if advertiser is None:
+            return b""
+        legacy = getattr(advertiser, "le_legacy_advertiser", None)
+        if legacy is None:
+            return b""
+        return bytes(legacy.scan_response_data)
+
+    def on_advertising_pdu(self, pdu):
+        if not isinstance(pdu, ll.AdvInd) or not self.le_scan_enable:
+            super().on_advertising_pdu(pdu)
+            return
+
+        scan_response_data = self._scan_response_data(pdu.advertiser_address)
+        if self.le_features & hci.LeFeatureMask.LE_EXTENDED_ADVERTISING:
+            types = hci.HCI_LE_Extended_Advertising_Report_Event.EventType
+            self.send_hci_packet(
+                hci.HCI_LE_Extended_Advertising_Report_Event(
+                    [
+                        hci.HCI_LE_Extended_Advertising_Report_Event.Report(
+                            event_type=types.CONNECTABLE_ADVERTISING,
+                            address_type=pdu.advertiser_address.address_type,
+                            address=pdu.advertiser_address,
+                            primary_phy=hci.Phy.LE_1M,
+                            secondary_phy=hci.Phy.LE_1M,
+                            advertising_sid=0,
+                            tx_power=0,
+                            rssi=-50,
+                            periodic_advertising_interval=0,
+                            direct_address_type=0,
+                            direct_address=hci.Address.ANY,
+                            data=pdu.data,
+                        )
+                    ]
+                )
+            )
+            if self._is_active_scan():
+                self.send_hci_packet(
+                    hci.HCI_LE_Extended_Advertising_Report_Event(
+                        [
+                            hci.HCI_LE_Extended_Advertising_Report_Event.Report(
+                                event_type=types.SCAN_RESPONSE,
+                                address_type=pdu.advertiser_address.address_type,
+                                address=pdu.advertiser_address,
+                                primary_phy=hci.Phy.LE_1M,
+                                secondary_phy=hci.Phy.LE_1M,
+                                advertising_sid=0,
+                                tx_power=0,
+                                rssi=-50,
+                                periodic_advertising_interval=0,
+                                direct_address_type=0,
+                                direct_address=hci.Address.ANY,
+                                data=scan_response_data,
+                            )
+                        ]
+                    )
+                )
+        else:
+            types = hci.HCI_LE_Advertising_Report_Event.EventType
+            self.send_hci_packet(
+                hci.HCI_LE_Advertising_Report_Event(
+                    [
+                        hci.HCI_LE_Advertising_Report_Event.Report(
+                            event_type=types.ADV_IND,
+                            address_type=pdu.advertiser_address.address_type,
+                            address=pdu.advertiser_address,
+                            data=pdu.data,
+                            rssi=-50,
+                        )
+                    ]
+                )
+            )
+            if self._is_active_scan():
+                self.send_hci_packet(
+                    hci.HCI_LE_Advertising_Report_Event(
+                        [
+                            hci.HCI_LE_Advertising_Report_Event.Report(
+                                event_type=types.SCAN_RSP,
+                                address_type=pdu.advertiser_address.address_type,
+                                address=pdu.advertiser_address,
+                                data=scan_response_data,
+                                rssi=-50,
+                            )
+                        ]
+                    )
+                )
+
+        pending = self.pending_le_connection
+        if pending and pending.peer_address == pdu.advertiser_address:
+            self.create_le_connection(pdu.advertiser_address)
+
+
 class VirtualAdapter:
     """Simulated controllers on the same link as the pump. Any number of phones can be on at once."""
 
@@ -41,7 +153,7 @@ class VirtualAdapter:
         self._link = link
 
     async def open(self):
-        controller = Controller("phone", link=self._link)
+        controller = ScanningController("phone", link=self._link)
         return Host(controller, controller), lambda: self._link.remove_controller(controller)
 
     async def close(self):
@@ -140,6 +252,24 @@ class Phone:
         await self.device.stop_scanning()
         self.device.remove_listener("advertisement", on_advertisement)
         return seen
+
+    async def scan_packets(self, seconds, active=True):
+        """Collect advertising and scan response packets separately as Bumble advertisements."""
+        packets = []
+
+        def on_report(report):
+            advertisement = Advertisement.from_advertising_report(report)
+            if advertisement is not None:
+                packets.append(advertisement)
+
+        self.device.host.on("advertising_report", on_report)
+        try:
+            await self.device.start_scanning(active=active, filter_duplicates=False)
+            await asyncio.sleep(seconds)
+        finally:
+            await self.device.stop_scanning()
+            self.device.host.remove_listener("advertising_report", on_report)
+        return packets
 
     async def connect(self, pump_address, timeout=8):
         """Connect, and like a real phone try once more when the first packets got lost on air."""

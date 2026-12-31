@@ -33,6 +33,9 @@ known_gaps:
   pattern: pattern_11_basal_rate_profile_time_block_changed
   expected: FAIL
   reason: IDS 3/2 AND IDS 2/7 is true, but firmware has no basal profile time-block-changed event.
+- case: BAS/SR/CON/BV-01-C
+  expected: KNOWN_DEVIATION
+  reason: bt_bas.cpp sends no notification when notifications are enabled on the CCCD; it notifies on a level change or after a bonded reconnect.
 scope:
   transports:
   - LE
@@ -862,20 +865,19 @@ ics:
       evidence: lib/control/bt_bas/bt_bas.cpp defines only Battery Level and its CCCD. The referenced optional characteristic,
         descriptor, broadcast, indication, or notification field is absent.
     BAS 4/3:
-      value: pending
-      sig_reference: BAS.TS.p6 §5 TCMT
-      evidence: bt_bas.cpp re-notifies the Battery Level after a bonded reconnect, but the local set lacks the BAS ICS mapping
-        for reconnection conditions 4/3, 4/4 and 2/42. Reconcile before claiming that reconnection cases apply.
+      value: true
+      sig_reference: BAS.TS.p6 §5 TCMT; BAS 1.1 §3.1.1
+      evidence: app/prj.conf enables CONFIG_BT_BONDING_REQUIRED and LE bonded reconnections; bt_bas.cpp re-notifies the Battery
+        Level after a bonded reconnect.
     BAS 4/4:
-      value: pending
-      sig_reference: BAS.TS.p6 §5 TCMT
-      evidence: bt_bas.cpp re-notifies the Battery Level after a bonded reconnect, but the local set lacks the BAS ICS mapping
-        for reconnection conditions 4/3, 4/4 and 2/42. Reconcile before claiming that reconnection cases apply.
+      value: false
+      sig_reference: BAS.TS.p6 §5 TCMT; BAS 1.1 §3.1.1
+      evidence: The product is LE-only and does not support BR/EDR bonded reconnections.
     BAS 2/42:
-      value: pending
-      sig_reference: BAS.TS.p6 §5 TCMT
-      evidence: bt_bas.cpp re-notifies the Battery Level after a bonded reconnect, but the local set lacks the BAS ICS mapping
-        for reconnection conditions 4/3, 4/4 and 2/42. Reconcile before claiming that reconnection cases apply.
+      value: true
+      sig_reference: BAS.TS.p6 §5 TCMT; BAS 1.1 §3.1.1
+      evidence: bt_bas.cpp stores the last notified level and re-notifies the current Battery Level after a bonded reconnect
+        when the value changed while disconnected.
 ixit:
   revisions:
     IDS:
@@ -1051,7 +1053,6 @@ ixit:
   pending:
   - 'IDS 3a/2: IDD Features indication applicability depends on whether Features can change across DFU over the device lifetime.'
   - IDS 4/1..4/4 annunciation category mapping
-  - BAS 4/3, BAS 4/4 and BAS 2/42 reconnection condition mapping
   - TSPX_iut_not_configured_profile_template_numbers
   - Hardware calibration and reservoir controls for bench target procedures
 targets:

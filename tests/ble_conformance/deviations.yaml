@@ -1,3 +1,13 @@
-# Reviewed conformance deviations. Empty until a test reproduces a discrepancy.
+# Reviewed conformance deviations.
 schema: 1
-deviations: []
+deviations:
+- tc: BAS/SR/CON/BV-01-C
+  variant: default
+  target: any
+  expected_verdict: KNOWN_DEVIATION
+  observed: Enabling Battery Level notifications writes the CCCD successfully but sends no notification.
+  issue: https://github.com/jbr7rr/insuBox/issues/71
+  rationale: BAS.TS.p6 §4.6.1 step 2 expects a notification after enabling notifications. bt_bas.cpp only notifies on a level change or after a bonded reconnect.
+  review_status: reviewed
+  match: 'no Battery Level notification after enabling notifications'
+  location: 'tests/ble_conformance/test_bas\.py:121$'
