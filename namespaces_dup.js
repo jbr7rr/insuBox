@@ -159,6 +159,19 @@ var namespaces_dup =
       [ "COMPLETED", "namespaceTbrEndCode.html#a318bb145ab3b7bd5d763b75bb833d4fe", null ],
       [ "ERROR_ABORT", "namespaceTbrEndCode.html#a498ba1f7114b18412c2a37403407d0ca", null ]
     ] ],
+    [ "test_bas", "namespacetest__bas.html", [
+      [ "_bas_phone", "namespacetest__bas.html#a6d725fd3f1cec2daf0b071cfdcb3f95e", null ],
+      [ "_cccd", "namespacetest__bas.html#a14f649ac80907fbf11fcee00daebcf20", null ],
+      [ "_drain", "namespacetest__bas.html#a1cd0a06763823cd4dec7442fe0b781b0", null ],
+      [ "_set_battery", "namespacetest__bas.html#a8d98768f11bbb9d7c9bf3e15935e6518", null ],
+      [ "_valid_level", "namespacetest__bas.html#aa9127db0007481211f9588fc465fed03", null ],
+      [ "test_BAS_SR_CN_BV_01_C", "namespacetest__bas.html#a8c49ed1782fddc0adce86a7a1ab4675d", null ],
+      [ "test_BAS_SR_CN_BV_21_C", "namespacetest__bas.html#ac7ff191fc20f6def9f6d18514a64039f", null ],
+      [ "test_BAS_SR_CON_BV_01_C", "namespacetest__bas.html#a226a37191086971eb2b6c7a758164225", null ],
+      [ "test_BAS_SR_SGGIT_CHA_BV_13_C", "namespacetest__bas.html#a865f0bae7d0dfbe75ce8f9c705c33fd9", null ],
+      [ "test_BAS_SR_SGGIT_SER_BV_01_C", "namespacetest__bas.html#a066b0c7d174479f174468c0b52bbaf55", null ],
+      [ "pytestmark", "namespacetest__bas.html#a1808696bfef69ce42f7285a50474e9fc", null ]
+    ] ],
     [ "test_commands", "namespacetest__commands.html", [
       [ "cancel_bolus", "namespacetest__commands.html#a6d3f1293611f3b92055855c2658559b0", null ],
       [ "read_profile", "namespacetest__commands.html#a4712e4e0de0bcd80d039898712a292ed", null ],
@@ -194,7 +207,47 @@ var namespaces_dup =
       [ "TBR_CANCELED", "namespacetest__commands.html#a822466e8c2ab7e32c267a7c9b3f8efc5", null ],
       [ "TEMPLATE_STATUS", "namespacetest__commands.html#a9f0512ed415648b2178c91bd4bac372e", null ]
     ] ],
+    [ "test_dis", "namespacetest__dis.html", [
+      [ "_check_characteristic", "namespacetest__dis.html#a19d2bacb27265cccd73403ca24a0b8f5", null ],
+      [ "_check_string", "namespacetest__dis.html#a5bcb2ea62bf45f15089dd82c205461d0", null ],
+      [ "_dis_phone", "namespacetest__dis.html#ad4c6eb6927a2638ed7e2e07e6382c3b9", null ],
+      [ "_require_text", "namespacetest__dis.html#a36b4d8e23ce503f8ad62f0873b4e89f1", null ],
+      [ "test_DIS_SR_SGGIT_CHA_BV_01_C", "namespacetest__dis.html#adc717275c0495228556554d4e5ff21e9", null ],
+      [ "test_DIS_SR_SGGIT_CHA_BV_02_C", "namespacetest__dis.html#aee07105bfff5a60878272235013f39c6", null ],
+      [ "test_DIS_SR_SGGIT_CHA_BV_03_C", "namespacetest__dis.html#ad5b05f5f35cf5e9faa2e23de8ca7cb11", null ],
+      [ "test_DIS_SR_SGGIT_CHA_BV_05_C", "namespacetest__dis.html#a7d94fbbc9ceb8cb8323ada512df615d7", null ],
+      [ "test_DIS_SR_SGGIT_CHA_BV_07_C", "namespacetest__dis.html#ab3dd72eeb440e7365a820e709b40401b", null ],
+      [ "test_DIS_SR_SGGIT_SER_BV_01_C", "namespacetest__dis.html#a93521d1ae2da5f940d406c78e95813fc", null ],
+      [ "pytestmark", "namespacetest__dis.html#ae1c951074a6c34e1b131b52f5387754f", null ]
+    ] ],
+    [ "test_ggit", "namespacetest__ggit.html", "namespacetest__ggit" ],
     [ "test_history", "namespacetest__history.html", "namespacetest__history" ],
+    [ "test_idp", "namespacetest__idp.html", [
+      [ "_active_scan", "namespacetest__idp.html#af21781e92cf9706566232cacd1d4ddd5", null ],
+      [ "_check_field_in_one_packet", "namespacetest__idp.html#a531da6310f93006f44019901b3f37947", null ],
+      [ "_check_ids_advertising", "namespacetest__idp.html#a98a9f35efae4991fe94c08515c011101", null ],
+      [ "_has_appearance", "namespacetest__idp.html#ae6afcb9bf576cbb4fd7dc8fca6818976", null ],
+      [ "_has_local_name", "namespacetest__idp.html#aaba2b570850436363f9f34291f0507d9", null ],
+      [ "_has_pump_name", "namespacetest__idp.html#ae685193aee5a4167faa6b12e04fb085a", null ],
+      [ "_has_uuid", "namespacetest__idp.html#a82f1f107394060a9e825bd7bfe524997", null ],
+      [ "_is_gap_discoverable", "namespacetest__idp.html#a80a53898255cd2e65a8b83896940a73e", null ],
+      [ "_local_name", "namespacetest__idp.html#ad9be7a9f3db90ec3d12460d192160610", null ],
+      [ "_packet", "namespacetest__idp.html#a884d3be9dc9e2e2f4a2bd8d60790c7e3", null ],
+      [ "_pump_packets", "namespacetest__idp.html#aa0359bf0bdb41a1f36a90b2cf878a3ee", null ],
+      [ "test_ambiguous_ids_devices_are_rejected", "namespacetest__idp.html#a8e133d95532ef290d4c987255e0532dc", null ],
+      [ "test_ambiguous_pump_name_is_rejected", "namespacetest__idp.html#af05c55310e064a685c8932e3280c32ac", null ],
+      [ "test_field_in_both_packets_is_rejected", "namespacetest__idp.html#aaf03ddbbc8b90b03ce6018fe511d46dd", null ],
+      [ "test_IDP_SEN_IDSA_BV_01_C", "namespacetest__idp.html#ad75d8ef899ec3efc303d54ec48f391f5", null ],
+      [ "test_IDP_SEN_IDSA_BV_02_C", "namespacetest__idp.html#ac121ad7a7ce8a038eae0117cd641c936", null ],
+      [ "test_IDP_SEN_IDSA_BV_03_C", "namespacetest__idp.html#aaff759425b9e3e6f5ce5a372ab2097cb", null ],
+      [ "test_ids_ignores_named_non_pump_device", "namespacetest__idp.html#a7babc5a08c619adc160b94f7835f9aee", null ],
+      [ "test_ids_rejects_missing_uuid_on_pump_with_other_ids_device", "namespacetest__idp.html#aa760810f55f661c1e2a7b4af1eeb80e0", null ],
+      [ "test_ids_uuid_with_name_only_in_scan_response", "namespacetest__idp.html#a9d89da3e520d44801c3e108e1c9819c5", null ],
+      [ "test_missing_scan_response_is_rejected", "namespacetest__idp.html#ac14d047d7d55e83d2b59e2f61ae5765d", null ],
+      [ "DISCOVERABLE_FLAGS", "namespacetest__idp.html#aefa4e4ee26cda35499a138b3a45223d3", null ],
+      [ "PUMP_NAME", "namespacetest__idp.html#ab14f08638febd65976eea8403401957a", null ],
+      [ "SERVICE_UUID_AD_TYPES", "namespacetest__idp.html#a3dd15951b74f7955e635afe83264cfcc", null ]
+    ] ],
     [ "test_mapping", "namespacetest__mapping.html", [
       [ "_deviation_for", "namespacetest__mapping.html#afdb5489a1f3f5cfa37013a0e6268d165", null ],
       [ "_line_of", "namespacetest__mapping.html#a5dc634be037e8a6397c6a32b163cfe4d", null ],
@@ -283,6 +336,7 @@ var namespaces_dup =
       [ "UNSECURED_SEC", "namespacetest__pairing.html#a699424a141aa0508d96c2654ecd76b3b", null ],
       [ "WINDOW_SEC", "namespacetest__pairing.html#a2d0ce5c59d344123b63635649c507a18", null ]
     ] ],
+    [ "test_phone", "namespacetest__phone.html", "namespacetest__phone" ],
     [ "test_status", "namespacetest__status.html", [
       [ "read_alarm_type", "namespacetest__status.html#aefbd598a30e7c62bc90d773defc3ac8e", null ],
       [ "set_battery", "namespacetest__status.html#ae60fcb334230ec7502597b76fe60c5ab", null ],

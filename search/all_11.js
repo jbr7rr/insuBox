@@ -27,7 +27,7 @@ var searchData=
   ['handlependinghardwarefaults_24',['handlePendingHardwareFaults',['../classPumpService.html#a8d16671cddd493371210184fb18e79c5',1,'PumpService']]],
   ['handleprimecmd_25',['handlePrimeCmd',['../classShellService.html#a20e2cb9584e414e62f0155e2ca2cce3d',1,'ShellService']]],
   ['handleprimerequest_26',['handlePrimeRequest',['../classPumpService.html#ac18e80c03d7422d63664e9c9115157ea',1,'PumpService']]],
-  ['handler_27',['handler',['../structgpio__callback.html#af89dc41cbd610d81ac03cae7ab764ceb',1,'gpio_callback']]],
+  ['handler_27',['handler',['../classtest__ggit_1_1FakeChannel.html#a6ce79e9f3fdbb17873627675f259edbd',1,'test_ggit.FakeChannel.handler'],['../structgpio__callback.html#af89dc41cbd610d81ac03cae7ab764ceb',1,'gpio_callback::handler']]],
   ['handleresumetherapy_28',['handleResumeTherapy',['../classPumpService.html#a76acca5b7fad131463738a42a9390610',1,'PumpService']]],
   ['handleretractcmd_29',['handleRetractCmd',['../classShellService.html#a41e23b13c61f0df73c93989db63c1d02',1,'ShellService']]],
   ['handleretractrequest_30',['handleRetractRequest',['../classPumpService.html#acf5a12382452f19484c2a90b011bdb1b',1,'PumpService']]],

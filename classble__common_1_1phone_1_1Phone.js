@@ -12,6 +12,7 @@ var classble__common_1_1phone_1_1Phone =
     [ "pump_identity", "classble__common_1_1phone_1_1Phone.html#a69773f9e0707db36b472c00ca05a195a", null ],
     [ "read", "classble__common_1_1phone_1_1Phone.html#a2224f39618037151a736673819c1c235", null ],
     [ "scan", "classble__common_1_1phone_1_1Phone.html#a6ff7365bf0b7698ff32a707a48e4c0bb", null ],
+    [ "scan_packets", "classble__common_1_1phone_1_1Phone.html#a7b292a837de8f39fe363f93bb3095aec", null ],
     [ "subscribe", "classble__common_1_1phone_1_1Phone.html#a32b7833e5b8a9a1d2d9e0fa6dc3e6271", null ],
     [ "turn_off", "classble__common_1_1phone_1_1Phone.html#a150df6bfa83164a5bd98af66d38f39e3", null ],
     [ "turn_on", "classble__common_1_1phone_1_1Phone.html#ac5570c537f4c0482b5da7a948744ac74", null ],

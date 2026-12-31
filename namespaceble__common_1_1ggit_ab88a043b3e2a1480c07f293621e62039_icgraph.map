@@ -1,0 +1,27 @@
+<map id="ble_common.ggit._read_pages" name="ble_common.ggit._read_pages">
+<area shape="rect" id="Node000001" title=" " alt="" coords="712,105,887,150"/>
+<area shape="rect" id="Node000002" href="$namespaceble__common_1_1ggit.html#a1e7520a47ae9b6ec08a3b47ca5366228" title=" " alt="" coords="468,5,662,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="739,98,663,65,634,53,634,48,665,60,744,98"/>
+<area shape="rect" id="Node000004" href="$namespaceble__common_1_1ggit.html#ab75efea15c5be2eb4ac713b24ed2991a" title=" " alt="" coords="220,135,414,179"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="694,135,414,154,414,148,699,133"/>
+<area shape="rect" id="Node000007" href="$namespaceble__common_1_1ggit.html#a259ee4a27de7a0fce0df6e2e9fa91e7c" title=" " alt="" coords="468,204,662,249"/>
+<area shape="poly" id="edge7_Node000001_Node000007" title=" " alt="" coords="733,156,621,206,620,201,728,157"/>
+<area shape="rect" id="Node000009" href="$namespaceble__common_1_1ggit.html#a1f148e45500d4c2392cdfa4f384abf5f" title=" " alt="" coords="466,75,664,119"/>
+<area shape="poly" id="edge11_Node000001_Node000009" title=" " alt="" coords="694,114,665,113,665,107,700,114"/>
+<area shape="rect" id="Node000003" href="$namespaceble__common_1_1ggit.html#a7530ab0f153de08159f9716509ed6213" title=" " alt="" coords="7,65,166,110"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="450,31,338,40,216,56,164,67,162,62,215,50,338,35,455,29"/>
+<area shape="poly" id="edge6_Node000004_Node000003" title=" " alt="" coords="224,131,163,113,163,108,229,129"/>
+<area shape="rect" id="Node000005" href="$namespaceble__common_1_1ggit.html#a5c5c8fcc05b97f0a3d8dd0012814726a" title=" " alt="" coords="5,204,168,249"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="224,185,164,206,162,201,229,183"/>
+<area shape="rect" id="Node000006" href="$namespaceble__common_1_1ggit.html#a3b0a7243e0e6cb9617a5579f7e514701" title=" " alt="" coords="7,135,166,179"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="202,158,167,160,166,154,207,156"/>
+<area shape="poly" id="edge10_Node000007_Node000005" title=" " alt="" coords="470,252,418,264,317,272,215,264,159,252,159,247,216,258,317,267,418,258,465,253"/>
+<area shape="rect" id="Node000008" href="$namespaceble__common_1_1ggit.html#ad2632b89c0c359e2442bd51745621dd1" title=" " alt="" coords="226,204,408,249"/>
+<area shape="poly" id="edge8_Node000007_Node000008" title=" " alt="" coords="451,226,408,229,408,224,456,226"/>
+<area shape="poly" id="edge9_Node000008_Node000006" title=" " alt="" coords="224,200,163,183,163,177,229,198"/>
+<area shape="rect" id="Node000010" href="$namespaceble__common_1_1ggit.html#ac131d1574aa31295c5334ab0906af721" title=" " alt="" coords="216,65,418,110"/>
+<area shape="poly" id="edge12_Node000009_Node000010" title=" " alt="" coords="448,93,419,94,418,89,453,92"/>
+<area shape="poly" id="edge15_Node000010_Node000003" title=" " alt="" coords="198,89,168,90,166,85,203,86"/>
+<area shape="poly" id="edge13_Node000010_Node000005" title=" " alt="" coords="224,116,217,124,202,141,194,158,185,175,169,194,151,206,149,201,166,190,181,173,189,155,197,138,214,120,220,119"/>
+<area shape="poly" id="edge14_Node000010_Node000006" title=" " alt="" coords="224,116,164,136,162,132,228,113"/>
+</map>

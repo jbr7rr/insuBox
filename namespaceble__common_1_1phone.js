@@ -1,11 +1,14 @@
 var namespaceble__common_1_1phone =
 [
+    [ "ScanningController", "classble__common_1_1phone_1_1ScanningController.html", "classble__common_1_1phone_1_1ScanningController" ],
     [ "VirtualAdapter", "classble__common_1_1phone_1_1VirtualAdapter.html", "classble__common_1_1phone_1_1VirtualAdapter" ],
     [ "HciAdapters", "classble__common_1_1phone_1_1HciAdapters.html", "classble__common_1_1phone_1_1HciAdapters" ],
     [ "_Prompt", "classble__common_1_1phone_1_1__Prompt.html", "classble__common_1_1phone_1_1__Prompt" ],
     [ "Phone", "classble__common_1_1phone_1_1Phone.html", "classble__common_1_1phone_1_1Phone" ],
     [ "BATTERY_LEVEL", "namespaceble__common_1_1phone.html#a5da89965ddeea2db62872ac690f6fba5", null ],
+    [ "BATTERY_SERVICE", "namespaceble__common_1_1phone.html#aa9948323b3193a52f5853c9b62b6e194", null ],
     [ "CURRENT_TIME", "namespaceble__common_1_1phone.html#abe766c7e88753d49c9239c1e567e7da5", null ],
+    [ "DEVICE_INFORMATION", "namespaceble__common_1_1phone.html#a5690eaabf618831224df4d3c57f11ecc", null ],
     [ "FIRMWARE_REVISION", "namespaceble__common_1_1phone.html#a5c3b70e7da690fed787ac30cf5e44035", null ],
     [ "IDD_ANNUNCIATION", "namespaceble__common_1_1phone.html#a64ddadbd6a9153c3d0285d59a31e11fe", null ],
     [ "IDD_COMMAND", "namespaceble__common_1_1phone.html#a0a34777680fb495e6e9beb1d1b6f974d", null ],
@@ -16,6 +19,7 @@ var namespaceble__common_1_1phone =
     [ "IDD_STATUS", "namespaceble__common_1_1phone.html#aed989814359e881d2da17d9e3abb2b40", null ],
     [ "IDD_STATUS_CHANGED", "namespaceble__common_1_1phone.html#ac219cbe7fbf103e783d267b63bebffdf", null ],
     [ "IDD_STATUS_READER", "namespaceble__common_1_1phone.html#ad668e3e1cf495676d2d904546f40824d", null ],
+    [ "INSULIN_DELIVERY_SERVICE", "namespaceble__common_1_1phone.html#acbef5c45e047b277104312ad48a97852", null ],
     [ "LINK_ESTABLISHMENT_SEC", "namespaceble__common_1_1phone.html#aba8bfb5b948d64af24a3d6bfd73fba46", null ],
     [ "LOCAL_TIME", "namespaceble__common_1_1phone.html#a2d76741af34ca8b8f9cf0fdd0469f30a", null ],
     [ "MANUFACTURER_NAME", "namespaceble__common_1_1phone.html#ac1702f21b722c959ebe020cf90f00f64", null ],

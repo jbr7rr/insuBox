@@ -1,0 +1,9 @@
+<map id="test_idp._active_scan" name="test_idp._active_scan">
+<area shape="rect" id="Node000001" title=" " alt="" coords="218,83,379,111"/>
+<area shape="rect" id="Node000002" href="$namespacetest__idp.html#ad75d8ef899ec3efc303d54ec48f391f5" title=" " alt="" coords="5,5,170,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="237,79,158,53,158,48,242,77"/>
+<area shape="rect" id="Node000003" href="$namespacetest__idp.html#ac121ad7a7ce8a038eae0117cd641c936" title=" " alt="" coords="5,75,170,119"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="199,98,171,100,170,94,204,96"/>
+<area shape="rect" id="Node000004" href="$namespacetest__idp.html#aaff759425b9e3e6f5ce5a372ab2097cb" title=" " alt="" coords="5,144,170,189"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="242,115,159,146,157,141,237,117"/>
+</map>

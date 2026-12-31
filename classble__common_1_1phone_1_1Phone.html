@@ -99,6 +99,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a150df6bfa83164a5bd98af66d38f39e3" id="r_a150df6bfa83164a5bd98af66d38f39e3"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a150df6bfa83164a5bd98af66d38f39e3">turn_off</a> (self)</td></tr>
 <tr class="memitem:a69773f9e0707db36b472c00ca05a195a" id="r_a69773f9e0707db36b472c00ca05a195a"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a69773f9e0707db36b472c00ca05a195a">pump_identity</a> (self)</td></tr>
 <tr class="memitem:a6ff7365bf0b7698ff32a707a48e4c0bb" id="r_a6ff7365bf0b7698ff32a707a48e4c0bb"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6ff7365bf0b7698ff32a707a48e4c0bb">scan</a> (self, seconds)</td></tr>
+<tr class="memitem:a7b292a837de8f39fe363f93bb3095aec" id="r_a7b292a837de8f39fe363f93bb3095aec"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7b292a837de8f39fe363f93bb3095aec">scan_packets</a> (self, seconds, active=True)</td></tr>
 <tr class="memitem:ac4716565c608853a30ab7bac659dc062" id="r_ac4716565c608853a30ab7bac659dc062"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac4716565c608853a30ab7bac659dc062">connect</a> (self, pump_address, timeout=8)</td></tr>
 <tr class="memitem:a33fec863cae0becbceb69551087d66c0" id="r_a33fec863cae0becbceb69551087d66c0"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a33fec863cae0becbceb69551087d66c0">disconnect</a> (self)</td></tr>
 <tr class="memitem:ae5eee0cbabbecbde6190252d764bb8f7" id="r_ae5eee0cbabbecbde6190252d764bb8f7"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae5eee0cbabbecbde6190252d764bb8f7">connected</a> (self)</td></tr>
@@ -487,6 +488,32 @@ Here is the caller graph for this function:</div>
       </table>
 </div><div class="memdoc">
 <pre class="fragment">Return the advertisements seen from the pump, found by name or, once paired, by its identity key.</pre> 
+</div>
+</div>
+<a id="a7b292a837de8f39fe363f93bb3095aec" name="a7b292a837de8f39fe363f93bb3095aec"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7b292a837de8f39fe363f93bb3095aec">&#9670;&#160;</a></span>scan_packets()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">ble_common.phone.Phone.scan_packets </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>seconds</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>active</em></span><span class="paramdefsep"> = </span><span class="paramdefval">True</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<pre class="fragment">Collect advertising and scan response packets separately as Bumble advertisements.</pre> 
 </div>
 </div>
 <a id="a32b7833e5b8a9a1d2d9e0fa6dc3e6271" name="a32b7833e5b8a9a1d2d9e0fa6dc3e6271"></a>

@@ -9,6 +9,7 @@ var namespaceble__common =
       [ "pytest_configure", "namespaceble__common_1_1fixtures.html#a53d855fb34ae688e1861e6fad76fef41", null ],
       [ "DEFAULT_FIRMWARE", "namespaceble__common_1_1fixtures.html#a75374dbf48be3c5be363f68ee4bb8706", null ]
     ] ],
+    [ "ggit", "namespaceble__common_1_1ggit.html", "namespaceble__common_1_1ggit" ],
     [ "phone", "namespaceble__common_1_1phone.html", "namespaceble__common_1_1phone" ],
     [ "pump", "namespaceble__common_1_1pump.html", "namespaceble__common_1_1pump" ],
     [ "steps", "namespaceble__common_1_1steps.html", [

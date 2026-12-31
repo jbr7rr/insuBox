@@ -1,7 +1,18 @@
 var annotated_dup =
 [
     [ "ble_common", "namespaceble__common.html", [
+      [ "ggit", "namespaceble__common_1_1ggit.html", [
+        [ "AttChannel", "classble__common_1_1ggit_1_1AttChannel.html", "classble__common_1_1ggit_1_1AttChannel" ],
+        [ "ServiceInstance", "classble__common_1_1ggit_1_1ServiceInstance.html", null ],
+        [ "CharacteristicDeclaration", "classble__common_1_1ggit_1_1CharacteristicDeclaration.html", null ],
+        [ "Descriptor", "classble__common_1_1ggit_1_1Descriptor.html", null ],
+        [ "CharacteristicSpec", "classble__common_1_1ggit_1_1CharacteristicSpec.html", null ],
+        [ "CharacteristicResult", "classble__common_1_1ggit_1_1CharacteristicResult.html", null ],
+        [ "ServiceResult", "classble__common_1_1ggit_1_1ServiceResult.html", null ],
+        [ "LocatedCharacteristic", "classble__common_1_1ggit_1_1LocatedCharacteristic.html", null ]
+      ] ],
       [ "phone", "namespaceble__common_1_1phone.html", [
+        [ "ScanningController", "classble__common_1_1phone_1_1ScanningController.html", "classble__common_1_1phone_1_1ScanningController" ],
         [ "VirtualAdapter", "classble__common_1_1phone_1_1VirtualAdapter.html", "classble__common_1_1phone_1_1VirtualAdapter" ],
         [ "HciAdapters", "classble__common_1_1phone_1_1HciAdapters.html", "classble__common_1_1phone_1_1HciAdapters" ],
         [ "_Prompt", "classble__common_1_1phone_1_1__Prompt.html", "classble__common_1_1phone_1_1__Prompt" ],
@@ -62,8 +73,14 @@ var annotated_dup =
       [ "PositionEstimate", "structPosSensorMath_1_1PositionEstimate.html", "structPosSensorMath_1_1PositionEstimate" ],
       [ "CalibrationSelfTestResult", "structPosSensorMath_1_1CalibrationSelfTestResult.html", "structPosSensorMath_1_1CalibrationSelfTestResult" ]
     ] ],
+    [ "test_ggit", "namespacetest__ggit.html", [
+      [ "FakeChannel", "classtest__ggit_1_1FakeChannel.html", "classtest__ggit_1_1FakeChannel" ]
+    ] ],
     [ "test_history", "namespacetest__history.html", [
       [ "History", "classtest__history_1_1History.html", "classtest__history_1_1History" ]
+    ] ],
+    [ "test_phone", "namespacetest__phone.html", [
+      [ "RecordingHost", "classtest__phone_1_1RecordingHost.html", "classtest__phone_1_1RecordingHost" ]
     ] ],
     [ "utils", "namespaceutils.html", [
       [ "mutex", "classutils_1_1mutex.html", "classutils_1_1mutex" ],

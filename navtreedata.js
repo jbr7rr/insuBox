@@ -113,7 +113,7 @@ var NAVTREE =
       [ "Namespace Members", "namespacemembers.html", [
         [ "All", "namespacemembers.html", "namespacemembers_dup" ],
         [ "Functions", "namespacemembers_func.html", "namespacemembers_func" ],
-        [ "Variables", "namespacemembers_vars.html", null ],
+        [ "Variables", "namespacemembers_vars.html", "namespacemembers_vars" ],
         [ "Typedefs", "namespacemembers_type.html", null ],
         [ "Enumerations", "namespacemembers_enum.html", null ]
       ] ]
@@ -156,20 +156,21 @@ var NAVTREEINDEX =
 "classInsuBoxPowerDevice.html#a76cbef307f9f9207acdcb3dfe4dd7c5a",
 "classPumpService.html#a8472b8a7c8381e09c27da10313339d96",
 "classTimeZoneManager.html#a85633822ab5781901503f6034327df32ae6b94e58bfd13b21bc786578d9f8ba4a",
-"classhmi__ui_1_1AlarmOverlay.html#a443abd3299505893d0c6b67d47985664",
-"classhmi__ui_1_1KeylockOverlay.html#affc78c10a4ad44156a11a3837e7a02bc",
-"classhmi__ui_1_1SettingsScreen.html#a08d5e19e4e79b428e619a26316b2e00c",
-"classhmi__ui_1_1TimeScreen.html#a8a4e6df8cec6d9e84c2c27d5b945db46",
-"functions_func_d.html",
-"namespaceStorageKey.html",
-"namespacemapping.html#abac9fd0703a7a5828425bb1a26a1fb49",
-"namespacetest__time.html#a07c725d3007e11e5d7674b50921b8638",
-"structBtPassKeyConfirmRequest.html",
-"structMotor_1_1CompletionWork.html#abc4c1774bcbdb928d797e3472180bdba",
-"structTimeZoneSetting.html#ad4a937453db51965c2e7db4ecfdf3a4f",
-"tst__AlarmAudioManager_8cpp.html",
-"tst__IdsReadModel_8cpp.html#a4da9b2a30305ef20e728a9a5f37bf1b9",
-"tst__PumpService_8cpp.html#a3c273d0ebbff44b3b0749066fb1eb326"
+"classhmi__test_1_1VfbEncoderHarness.html",
+"classhmi__ui_1_1HoldConfirmScreen.html#a510f81f0fe42031805f68a0fcdf89f96",
+"classhmi__ui_1_1SafetyLimitsScreen.html#a72db7c70e2b7a26c8f2145b1e64e0c6daf58cbe7e961e56bf28e1944c5ef92dcd",
+"classhmi__ui_1_1TimeScreen.html#a15a8db31a2d6c874809a47b52b1a1508",
+"dir_6fc6814421682ddfe3b702fc2490587b.html",
+"md_doc_2test__plan.html#autotoc_md2-automated-verification-gates-ci--local",
+"namespacedevice__identity.html#a52c3981c895385202495cfb5ea15fb9a",
+"namespacetest__dis.html#ad5b05f5f35cf5e9faa2e23de8ca7cb11",
+"power_2mocks_2MockGpio_8cpp.html#abb1f5cb165f4032cbe0519dca12e4cf2",
+"structDrv8426eDriver_1_1FaultCallback.html#ae1da7b273caa9586ff8c5312b0af0b13",
+"structPumpFaultEvent.html#ac2a7bbdcf1e2748f95015b68bd937b3d",
+"structhmi__ui_1_1BolusScreenCallbacks.html",
+"tst__BlePairingPolicy_8cpp.html#ad9d30da4bcc5155f5e604de23dde07aa",
+"tst__InsuBoxDevice_8cpp.html#a8f9aeb9ef548712a7225296d80f64558",
+"tst__PumpService_8cpp.html#a86af7252d601aa0a37d7f4b9b3bf737b"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

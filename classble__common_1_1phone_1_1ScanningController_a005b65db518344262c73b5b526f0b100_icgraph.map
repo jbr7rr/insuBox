@@ -1,0 +1,12 @@
+<map id="ble_common.phone.ScanningController._is_active_scan" name="ble_common.phone.ScanningController._is_active_scan">
+<area shape="rect" id="Node000001" title=" " alt="" coords="903,29,1116,74"/>
+<area shape="rect" id="Node000002" href="$classble__common_1_1phone_1_1ScanningController.html#a6979d6acc0cf4db1f294f80a9a63ccfe" title=" " alt="" coords="584,29,855,74"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="885,52,856,54,856,49,890,52"/>
+<area shape="rect" id="Node000003" href="$classble__common_1_1phone_1_1ScanningController.html#a22a22687f3101c555c8bf2a5592bef26" title=" " alt="" coords="324,29,536,74"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="566,61,536,63,536,58,571,61"/>
+<area shape="poly" id="edge3_Node000003_Node000002" title=" " alt="" coords="552,40,586,43,581,43,552,45"/>
+<area shape="poly" id="edge6_Node000003_Node000003" title=" " alt="" coords="475,14,459,10,430,8,403,10,386,15,379,21,380,30,376,27,374,19,383,10,402,5,430,3,461,5,481,14"/>
+<area shape="rect" id="Node000004" href="$classble__common_1_1pump_1_1PumpController.html#a26f59f61ddd0637691435620d6a47f74" title=" " alt="" coords="5,29,276,74"/>
+<area shape="poly" id="edge4_Node000003_Node000004" title=" " alt="" coords="305,52,276,54,276,49,311,52"/>
+<area shape="poly" id="edge5_Node000004_Node000004" title=" " alt="" coords="186,14,170,10,140,8,113,10,96,15,89,21,91,30,86,28,84,19,94,10,112,5,141,3,171,5,191,14"/>
+</map>

@@ -16,5 +16,6 @@ var searchData=
   ['annunciationidstest_13',['AnnunciationIdsTest',['../classAnnunciationIdsTest.html',1,'']]],
   ['annunciationreconcilestate_14',['AnnunciationReconcileState',['../structAnnunciationReconcileState.html',1,'']]],
   ['annunciationseqentry_15',['AnnunciationSeqEntry',['../structPumpService_1_1AnnunciationSeqEntry.html',1,'PumpService']]],
-  ['annunciationsnooze_16',['AnnunciationSnooze',['../structPumpService_1_1AnnunciationSnooze.html',1,'PumpService']]]
+  ['annunciationsnooze_16',['AnnunciationSnooze',['../structPumpService_1_1AnnunciationSnooze.html',1,'PumpService']]],
+  ['attchannel_17',['AttChannel',['../classble__common_1_1ggit_1_1AttChannel.html',1,'ble_common::ggit']]]
 ];

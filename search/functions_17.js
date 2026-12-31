@@ -10,9 +10,10 @@ var searchData=
   ['waswatchdogreset_7',['wasWatchdogReset',['../classWatchdog.html#a7eedc834fdbdb2250ce4d2af86ee24ee',1,'Watchdog']]],
   ['workhandler_8',['workHandler',['../classBuzzer.html#abafa714910d32d642c76be15dd2060ea',1,'Buzzer']]],
   ['write_9',['write',['../classIStorage.html#aa7bf212fb7c96ddfb9a61f4bbcf28e76',1,'IStorage::write()'],['../classZmsStorage.html#a0665374b4cfb303ef5006a1d96ed7b0c',1,'ZmsStorage::write()'],['../classble__common_1_1phone_1_1Phone.html#afed9e70fa12b7137d8f13c2afa417c8b',1,'ble_common.phone.Phone.write()'],['../classInMemoryStorage.html#a12ce74970597aaadb33f6aa048fdeeec',1,'InMemoryStorage::write()']]],
-  ['write_5fprofile_10',['write_profile',['../namespacetest__commands.html#a2c62e70ab0d4d09806a72aa58502c366',1,'test_commands']]],
-  ['write_5freport_11',['write_report',['../namespacerecording.html#a24ecc4273d21e58f6b78e52f5911c7e9',1,'recording']]],
-  ['writecurrenttime_12',['writeCurrentTime',['../namespacebt__cts.html#aaf2e6e56a51d95b6693c0a46e393ae2e',1,'bt_cts']]],
-  ['writelocaltime_13',['writeLocalTime',['../namespacebt__cts.html#a252ea01dacae8c36c5180b8d49a633e6',1,'bt_cts']]],
-  ['writeprofile_14',['writeProfile',['../classIdsCommandHandler.html#ae2be76c8ae16d7b157e3ff59f35a19a8',1,'IdsCommandHandler']]]
+  ['write_5fcharacteristic_5fvalue_10',['write_characteristic_value',['../namespaceble__common_1_1ggit.html#a6cf6e6dfcfc1cdccb647269aac119e15',1,'ble_common::ggit']]],
+  ['write_5fprofile_11',['write_profile',['../namespacetest__commands.html#a2c62e70ab0d4d09806a72aa58502c366',1,'test_commands']]],
+  ['write_5freport_12',['write_report',['../namespacerecording.html#a24ecc4273d21e58f6b78e52f5911c7e9',1,'recording']]],
+  ['writecurrenttime_13',['writeCurrentTime',['../namespacebt__cts.html#aaf2e6e56a51d95b6693c0a46e393ae2e',1,'bt_cts']]],
+  ['writelocaltime_14',['writeLocalTime',['../namespacebt__cts.html#a252ea01dacae8c36c5180b8d49a633e6',1,'bt_cts']]],
+  ['writeprofile_15',['writeProfile',['../classIdsCommandHandler.html#ae2be76c8ae16d7b157e3ff59f35a19a8',1,'IdsCommandHandler']]]
 ];
