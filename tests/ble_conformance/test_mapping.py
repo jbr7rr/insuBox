@@ -1170,10 +1170,12 @@ def test_required_ordered_steps_honor_support_and_required_flag():
     assert any("ordered coverage mismatch" in error for error in missing["errors"])
 
 
-def test_pending_support_rejected_when_case_not_pending(inventory):
-    applicability, cases_doc, deviations_doc = copy.deepcopy(inventory)
-    case = next(c for c in cases_doc["cases"] if c["id"] == "IDS/SEN/HDE/BV-02-C")
-    case["ordered"][1]["support"] = "pending"
+def test_pending_support_rejected_when_case_not_pending():
+    case = minimal_case(
+        disposition="PENDING",
+        ordered=[{"id": "a", "support": "supported"}, {"id": "b", "support": "pending"}],
+    )
+    applicability, cases_doc, deviations_doc = minimal_results_docs(case)
     errors = validate_inventory(applicability, cases_doc, deviations_doc)
     assert not any("unresolved support" in error for error in errors)
 
