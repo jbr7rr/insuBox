@@ -4,7 +4,7 @@ import asyncio
 import re
 import time
 
-from phone import IDD_STATUS
+from .phone import IDD_STATUS
 
 RUN, STOP = 0x55, 0x33
 COMMANDED = 0x5A

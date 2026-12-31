@@ -7,13 +7,13 @@ from bumble.att import ATT_Error
 from bumble.core import AdvertisingData, ProtocolError
 from bumble.hci import HCI_Error
 
-from phone import IDD_STATUS
-from steps import find_pump, pair, reconnect
+from ble_common.phone import IDD_STATUS
+from ble_common.steps import find_pump, pair, reconnect
 
 pytestmark = pytest.mark.asyncio
 
-WINDOW_SEC = 10  # CONFIG_IB_BT_PAIRING_WINDOW_SEC in e2e.conf
-UNSECURED_SEC = 6  # CONFIG_IB_BT_UNSECURED_LINK_TIMEOUT_SEC in e2e.conf
+WINDOW_SEC = 10  # CONFIG_IB_BT_PAIRING_WINDOW_SEC in tests/ble_test.conf
+UNSECURED_SEC = 6  # CONFIG_IB_BT_UNSECURED_LINK_TIMEOUT_SEC in tests/ble_test.conf
 REQUEST_WAIT_SEC = 1.5  # The pump sends its security request right after connecting.
 
 

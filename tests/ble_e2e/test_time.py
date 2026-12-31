@@ -8,9 +8,9 @@ import time
 import pytest
 from bumble.att import ATT_Error, ErrorCode
 
-from phone import CURRENT_TIME, LOCAL_TIME
-from pump import uptime_ms
-from steps import find_pump, pair, reconnect, save_zone_setting, set_time_zone
+from ble_common.phone import CURRENT_TIME, LOCAL_TIME
+from ble_common.pump import uptime_ms
+from ble_common.steps import find_pump, pair, reconnect, save_zone_setting, set_time_zone
 
 pytestmark = pytest.mark.asyncio
 

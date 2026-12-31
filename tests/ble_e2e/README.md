@@ -9,7 +9,9 @@ A test phone ([Bumble](https://google.github.io/bumble/)) pairs with the real fi
 
 Tests marked `two_phones` need a second Bluetooth adapter on hardware: give `--phone-hci` twice. Tests marked `virtual_only` need the simulated pump or battery and never run on hardware.
 
-> `e2e.conf` shortens the pairing timeouts and enables the shell. Never use this build on a worn pump.
+> `tests/ble_test.conf` shortens the pairing timeouts and enables the shell. Never use this build on a worn pump.
+
+The phone, pump, step helpers and fixtures live in `tests/ble_common`. Other BLE test suites share them.
 
 ## Setup
 
@@ -22,7 +24,7 @@ python3 -m venv .venv-e2e
 
 ```bash
 west build -d build_ble_e2e -b native_sim/native/64 app -- \
-  -DOVERLAY_CONFIG="boards/native_sim.conf;shell.conf;$PWD/tests/ble_e2e/e2e.conf" \
+  -DOVERLAY_CONFIG="boards/native_sim.conf;shell.conf;$PWD/tests/ble_test.conf" \
   -DCONFIG_SDL_DISPLAY_USE_HARDWARE_ACCELERATOR=n
 .venv-e2e/bin/pytest tests/ble_e2e -n 4
 ```
@@ -44,7 +46,7 @@ west flash -d build_hci53_app
 
 # InsuBox v0.2 without display
 west build -d build_v02_e2e -b insubox_rev_zero/esp32s3/procpu --sysbuild app -- \
-  -DOVERLAY_CONFIG="hw_insubox_headless.conf;shell.conf;$PWD/tests/ble_e2e/e2e.conf"
+  -DOVERLAY_CONFIG="hw_insubox_headless.conf;shell.conf;$PWD/tests/ble_test.conf"
 west flash -d build_v02_e2e --esp-device /dev/ttyACM2
 
 .venv-e2e/bin/pytest tests/ble_e2e --pump-port /dev/ttyACM2 \

@@ -7,7 +7,7 @@ import time
 import pytest
 from bumble.att import ATT_Error, ATT_Handle_Value_Notification, ErrorCode
 
-from phone import (
+from ble_common.phone import (
     BATTERY_LEVEL,
     FIRMWARE_REVISION,
     IDD_ANNUNCIATION,
@@ -20,7 +20,7 @@ from phone import (
     SERIAL_NUMBER,
     SYSTEM_ID,
 )
-from steps import (
+from ble_common.steps import (
     RUN,
     STOP,
     alarm_id,
