@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import struct
 from dataclasses import dataclass, replace
 from typing import Callable
@@ -35,11 +36,26 @@ class AttChannel:
     """Raw ATT request/response exchange over one Bumble connection."""
 
     def __init__(self, connection):
+        self.connection = connection
         self._client = connection.gatt_client
+        self.notifications: asyncio.Queue[tuple[int, bytes]] = asyncio.Queue()
+        self.indications: asyncio.Queue[tuple[int, bytes]] = asyncio.Queue()
+        self._forward_pdu = self._client.on_gatt_pdu
+        self._client.on_gatt_pdu = self._on_gatt_pdu
+
+    def _on_gatt_pdu(self, pdu) -> None:
+        if isinstance(pdu, att.ATT_Handle_Value_Notification):
+            self.notifications.put_nowait((pdu.attribute_handle, pdu.attribute_value))
+        elif isinstance(pdu, att.ATT_Handle_Value_Indication):
+            self.indications.put_nowait((pdu.attribute_handle, pdu.attribute_value))
+        self._forward_pdu(pdu)
 
     @property
     def mtu(self) -> int:
         return self._client.mtu
+
+    async def next_notification(self, timeout: float = 5) -> tuple[int, bytes]:
+        return await asyncio.wait_for(self.notifications.get(), timeout)
 
     async def request(self, request: att.ATT_PDU) -> bytes:
         encoded = bytes(request)
@@ -108,6 +124,12 @@ class ServiceResult:
     instances: list[ServiceInstance]
     discovered_ranges: list[tuple[int, int]]
     characteristics: list[CharacteristicDeclaration]
+
+
+@dataclass(frozen=True)
+class LocatedCharacteristic:
+    declaration: CharacteristicDeclaration
+    descriptors: list[Descriptor]
 
 
 def _parse_error(raw: bytes) -> tuple[int, int, int] | None:
@@ -435,6 +457,27 @@ async def find_primary_service_instances(
         f"service discovery with 16-bit and 128-bit UUID forms differs: {results[0]} vs {results[1]}"
     )
     return results[0]
+
+
+async def find_characteristic(
+    channel: AttChannel, service_uuid: UUID, characteristic_uuid: UUID
+) -> list[LocatedCharacteristic]:
+    """Find characteristic declarations and their descriptors in a service."""
+    ranges = await find_primary_service_instances(channel, service_uuid)
+    assert ranges, f"service {service_uuid.to_hex_str()} was not found by service UUID discovery"
+    results: list[LocatedCharacteristic] = []
+    for start_handle, end_handle in ranges:
+        for declaration in await discover_characteristics(channel, start_handle, end_handle):
+            if declaration.uuid != characteristic_uuid:
+                continue
+            descriptors = await discover_descriptors(
+                channel, declaration.value_handle + 1, declaration.end_handle
+            )
+            results.append(LocatedCharacteristic(declaration=declaration, descriptors=descriptors))
+    assert results, (
+        f"characteristic {characteristic_uuid.to_hex_str()} was not found in service {service_uuid.to_hex_str()}"
+    )
+    return results
 
 
 async def run_service_ggit(

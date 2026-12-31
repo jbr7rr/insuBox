@@ -67,9 +67,10 @@ expected_counts:
     IDS/SEN/RCPE: 5
     IDS/SEN/SGGIT: 12
 expected_dispositions:
+  KNOWN_DEVIATION: 1
   NOT_APPLICABLE: 312
-  PASS: 6
-  PENDING: 96
+  PASS: 13
+  PENDING: 88
 exclusions:
   idp_collector_role: The pump is the IDS Sensor. The Collector role belongs to the phone application.
   ids_no_e2e_protection: The IDS implementation does not claim E2E-Protection; E2E fields are excluded by IDS 1.0.1 §3.1.1.
@@ -1101,21 +1102,21 @@ cases:
   revision: IDP.TS.p2
   reference: §4.3
   applicability: IDP 3/3
-  disposition: PENDING
+  disposition: PASS
   variants:
   - default
 - id: IDP/SEN/IDSA/BV-02-C
   revision: IDP.TS.p2
   reference: §4.3
   applicability: IDP 3/4
-  disposition: PENDING
+  disposition: PASS
   variants:
   - default
 - id: IDP/SEN/IDSA/BV-03-C
   revision: IDP.TS.p2
   reference: §4.3
   applicability: IDP 3/5
-  disposition: PENDING
+  disposition: PASS
   variants:
   - default
 - id: IDP/COL/CGGIT/SER/BV-01-C
@@ -2705,7 +2706,7 @@ cases:
   revision: BAS.TS.p6
   reference: §4.3
   applicability: BAS 2/1 OR BAS 2/6
-  disposition: PENDING
+  disposition: PASS
   variants:
   - default
   prerequisites:
@@ -2751,21 +2752,31 @@ cases:
   revision: BAS.TS.p6
   reference: §4.6.1
   applicability: BAS 2/3 AND BAS 2a/1
-  disposition: PENDING
+  disposition: KNOWN_DEVIATION
   variants:
   - default
+  target_dispositions:
+    hardware: BLOCKED
+  blocked_prerequisite: Battery Level is injected through the shell; hardware InsuBoxPowerDevice also reports measured battery
+    level and battery_control is not available on hardware targets.
+  blocked_follow_up: Add a documented bench procedure that observes and changes the measured Battery Level on hardware.
 - id: BAS/SR/CN/BV-01-C
   revision: BAS.TS.p6
   reference: §4.6.2
   applicability: BAS 2/3 AND BAS 2a/1
-  disposition: PENDING
+  disposition: PASS
   variants:
   - default
+  target_dispositions:
+    hardware: BLOCKED
+  blocked_prerequisite: Battery Level is injected through the shell; hardware InsuBoxPowerDevice also reports measured battery
+    level and battery_control is not available on hardware targets.
+  blocked_follow_up: Add a documented bench procedure that observes and changes the measured Battery Level on hardware.
 - id: BAS/SR/SGGIT/CHA/BV-13-C
   revision: BAS.TS.p6
   reference: §4.3
   applicability: BAS 2/3 AND BAS 2a/1
-  disposition: PENDING
+  disposition: PASS
   variants:
   - default
   prerequisites:
@@ -3099,9 +3110,14 @@ cases:
   revision: BAS.TS.p6
   reference: §4.6.3
   applicability: BAS 2a/1 AND (BAS 4/3 OR BAS 4/4) AND BAS 2/42
-  disposition: PENDING
+  disposition: PASS
   variants:
   - default
+  target_dispositions:
+    hardware: BLOCKED
+  blocked_prerequisite: Battery Level is injected through the shell; hardware InsuBoxPowerDevice also reports measured battery
+    level and battery_control is not available on hardware targets.
+  blocked_follow_up: Add a documented bench procedure that observes and changes the measured Battery Level on hardware.
 - id: BAS/SR/CON/BV-02-C
   revision: BAS.TS.p6
   reference: §4.6.1
