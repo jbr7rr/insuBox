@@ -1,6 +1,5 @@
 var NAVTREEINDEX5 =
 {
-"classHmiService.html#a923e2840cabffa728affa43c4fb678b5":[8,0,82,44],
 "classHmiService.html#a93129caec80ca8448ccae37d65c7c8c2":[8,0,82,5],
 "classHmiService.html#a9658428996f450bac5a12e640323504e":[8,0,82,22],
 "classHmiService.html#a9be364689bb489ec2c6fb263fd754052":[8,0,82,27],
@@ -249,5 +248,6 @@ var NAVTREEINDEX5 =
 "classInsuBoxPowerDevice.html#ae28304e90feccb73aae20d8905749d90":[8,0,99,11],
 "classInsuBoxPowerDevice.html#ae7d7a295eeae7efbd3c93b8900f12317":[8,0,99,15],
 "classInsulinDeliveryDevice.html":[8,0,100],
-"classInsulinDeliveryDevice.html#a0418e977a67bb11a6d37c4e8da5c62ee":[8,0,100,13]
+"classInsulinDeliveryDevice.html#a0418e977a67bb11a6d37c4e8da5c62ee":[8,0,100,13],
+"classInsulinDeliveryDevice.html#a20332975f921d96883468421ec74c293":[8,0,100,10]
 };

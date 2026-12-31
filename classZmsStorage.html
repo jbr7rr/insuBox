@@ -111,20 +111,18 @@ Collaboration diagram for ZmsStorage:</div>
 <div class="dyncontent">
 <div class="center"><img src="classZmsStorage__coll__graph.png" border="0" usemap="#aZmsStorage_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="aZmsStorage_coll__map" id="aZmsStorage_coll__map">
-<area shape="rect" title="Zephyr ZMS implementation of IStorage with per&#45;entry CRC&#45;32 integrity checks." alt="" coords="5,81,106,109"/>
-<area shape="rect" href="classIStorage.html" title="Key&#45;value non&#45;volatile storage interface with end&#45;to&#45;end data integrity checks." alt="" coords="18,5,93,33"/>
-<area shape="poly" title=" " alt="" coords="57,47,58,81,53,80,54,51"/>
+<area shape="rect" title="Zephyr ZMS implementation of IStorage with per&#45;entry CRC&#45;32 integrity checks." alt="" coords="49,106,149,134"/>
+<area shape="rect" href="classIStorage.html" title="Key&#45;value non&#45;volatile storage interface with end&#45;to&#45;end data integrity checks." alt="" coords="5,5,81,33"/>
+<area shape="poly" title=" " alt="" coords="59,44,94,105,89,106,56,49"/>
+<area shape="rect" href="classutils_1_1mutex.html" title="C++ mutex wrapper around Zephyr k_mutex." alt="" coords="105,5,205,33"/>
+<area shape="poly" title=" " alt="" coords="143,46,109,107,104,104,138,47"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
-Classes</h2></td></tr>
-<tr class="memitem:mMutex" id="r_mMutex"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structZmsStorage_1_1mMutex.html">mMutex</a></td></tr>
-</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a1644dc36773d3def59f1ad37a774e471" id="r_a1644dc36773d3def59f1ad37a774e471"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1644dc36773d3def59f1ad37a774e471">ZmsStorage</a> ()</td></tr>
-<tr class="memdesc:a1644dc36773d3def59f1ad37a774e471"><td class="mdescLeft">&#160;</td><td class="mdescRight">Construct a <span class="tt"><a class="el" href="classZmsStorage.html" title="Zephyr ZMS implementation of IStorage with per-entry CRC-32 integrity checks.">ZmsStorage</a></span> instance.  <br /></td></tr>
+<tr class="memitem:a93b5dc2ecabba3736438678f0933d4c7" id="r_a93b5dc2ecabba3736438678f0933d4c7"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a93b5dc2ecabba3736438678f0933d4c7">ZmsStorage</a> ()=default</td></tr>
+<tr class="memdesc:a93b5dc2ecabba3736438678f0933d4c7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Construct a <span class="tt"><a class="el" href="classZmsStorage.html" title="Zephyr ZMS implementation of IStorage with per-entry CRC-32 integrity checks.">ZmsStorage</a></span> instance.  <br /></td></tr>
 <tr class="memitem:aedddabefd6a50d4a859c1eefe22c6bdd" id="r_aedddabefd6a50d4a859c1eefe22c6bdd"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aedddabefd6a50d4a859c1eefe22c6bdd">init</a> () override</td></tr>
 <tr class="memdesc:aedddabefd6a50d4a859c1eefe22c6bdd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initialize Zephyr settings and obtain the shared <span class="tt">zms_fs</span> handle.  <br /></td></tr>
 <tr class="memitem:a0665374b4cfb303ef5006a1d96ed7b0c" id="r_a0665374b4cfb303ef5006a1d96ed7b0c"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0665374b4cfb303ef5006a1d96ed7b0c">write</a> (uint32_t key, const void *data, size_t len) override</td></tr>
@@ -156,17 +154,21 @@ Private Member Functions</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-pri-attribs" class="groupheader"><a id="pri-attribs" name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
 <tr class="memitem:a98f563ba59d31856209f2258d70f8d04" id="r_a98f563ba59d31856209f2258d70f8d04"><td class="memItemLeft" align="right" valign="top">struct zms_fs *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a98f563ba59d31856209f2258d70f8d04">mFs</a> {nullptr}</td></tr>
+<tr class="memitem:ab3ec0f05f943341e40c22a2b99cee63d" id="r_ab3ec0f05f943341e40c22a2b99cee63d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classutils_1_1mutex.html">utils::mutex</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab3ec0f05f943341e40c22a2b99cee63d">mMutex</a></td></tr>
 <tr class="memitem:a287b43c12a14e4db4d29654a2aafd460" id="r_a287b43c12a14e4db4d29654a2aafd460"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a287b43c12a14e4db4d29654a2aafd460">mBuf</a> [<a class="el" href="classIStorage.html#ae2da68fe7646bca2a35b986c80ffa4e1">MAX_BLOB_BYTES</a>+<a class="el" href="#ab778f85d4138a44da19f21300652381b">CRC_BYTES</a>] {}</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Zephyr ZMS implementation of <span class="tt"><a class="el" href="classIStorage.html" title="Key-value non-volatile storage interface with end-to-end data integrity checks.">IStorage</a></span> with per-entry CRC-32 integrity checks. </p>
 <p>Shares the ZMS filesystem mounted by Zephyr <span class="tt">settings_zms</span> on <span class="tt">storage_partition</span>. All application keys must be <span class="tt">&lt;= <a class="el" href="namespaceStorageKey.html#a93a75aec8299afed3b11dca9edf6635d">StorageKey::MAX_APP_KEY</a></span> (<span class="tt">&lt; 0x80000000</span>) so they remain disjoint from <span class="tt">settings_zms</span> hashed keys (<span class="tt">&gt;= 0x80000000</span>). </p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a1644dc36773d3def59f1ad37a774e471" name="a1644dc36773d3def59f1ad37a774e471"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1644dc36773d3def59f1ad37a774e471">&#9670;&#160;</a></span>ZmsStorage()</h2>
+<a id="a93b5dc2ecabba3736438678f0933d4c7" name="a93b5dc2ecabba3736438678f0933d4c7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a93b5dc2ecabba3736438678f0933d4c7">&#9670;&#160;</a></span>ZmsStorage()</h2>
 
 <div class="memitem">
 <div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">ZmsStorage::ZmsStorage </td>
@@ -175,14 +177,19 @@ Private Attributes</h2></td></tr>
           <td></td>
         </tr>
       </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel default">default</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
 <p>Construct a <span class="tt"><a class="el" href="classZmsStorage.html" title="Zephyr ZMS implementation of IStorage with per-entry CRC-32 integrity checks.">ZmsStorage</a></span> instance. </p>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><img src="classZmsStorage_a1644dc36773d3def59f1ad37a774e471_icgraph.png" border="0" usemap="#aclassZmsStorage_a1644dc36773d3def59f1ad37a774e471_icgraph" loading="lazy" alt=""/></div>
-<map name="aclassZmsStorage_a1644dc36773d3def59f1ad37a774e471_icgraph" id="aclassZmsStorage_a1644dc36773d3def59f1ad37a774e471_icgraph">
+<div class="center"><img src="classZmsStorage_a93b5dc2ecabba3736438678f0933d4c7_icgraph.png" border="0" usemap="#aclassZmsStorage_a93b5dc2ecabba3736438678f0933d4c7_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassZmsStorage_a93b5dc2ecabba3736438678f0933d4c7_icgraph" id="aclassZmsStorage_a93b5dc2ecabba3736438678f0933d4c7_icgraph">
 <area shape="rect" title="Construct a ZmsStorage instance." alt="" coords="1014,252,1201,280"/>
 <area shape="rect" href="classZmsStorage.html#acfeaa2b351f2c6e22440a85e7edbddd1" title="Return the process&#45;wide default ZmsStorage instance." alt="" coords="788,252,966,280"/>
 <area shape="poly" title=" " alt="" coords="996,266,966,268,966,263,1001,265"/>
@@ -721,6 +728,28 @@ Here is the caller graph for this function:</div>
       <table class="memname">
         <tr>
           <td class="memname">struct zms_fs* ZmsStorage::mFs {nullptr}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ab3ec0f05f943341e40c22a2b99cee63d" name="ab3ec0f05f943341e40c22a2b99cee63d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab3ec0f05f943341e40c22a2b99cee63d">&#9670;&#160;</a></span>mMutex</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classutils_1_1mutex.html">utils::mutex</a> ZmsStorage::mMutex</td>
         </tr>
       </table>
   </td>

@@ -24,9 +24,8 @@ var NAVTREEINDEX0 =
 "AnnunciationPolicy_8h_source.html":[9,0,2,6,3],
 "BLEComm_8cpp.html":[9,0,3,0,0],
 "BLEComm_8cpp.html#a0b87e0d3bf5853bcbb0b66a7c48fdc05":[9,0,3,0,0,0],
-"BLEComm_8cpp.html#a57920b6228d109290d716a63647e3b8b":[9,0,3,0,0,3],
-"BLEComm_8cpp.html#a690191de2ad2f483cceb90dda4149aa5":[9,0,3,0,0,2],
-"BLEComm_8cpp.html#abf44806cce6088b5878d72a7d2d9cffd":[9,0,3,0,0,1],
+"BLEComm_8cpp.html#a57920b6228d109290d716a63647e3b8b":[9,0,3,0,0,2],
+"BLEComm_8cpp.html#a690191de2ad2f483cceb90dda4149aa5":[9,0,3,0,0,1],
 "BLEComm_8h.html":[9,0,2,0,0],
 "BLEComm_8h_source.html":[9,0,2,0,0],
 "BasalEditorScreen_8cpp.html":[9,0,3,3,0,1,2],
@@ -249,5 +248,6 @@ var NAVTREEINDEX0 =
 "IdsEnums_8h.html#a450fa252027a1c5239a242d66770f581":[9,0,2,1,2,10],
 "IdsEnums_8h.html#a450fa252027a1c5239a242d66770f581a1869d56535e8b1449a6da54ff5e11f50":[9,0,2,1,2,10,5],
 "IdsEnums_8h.html#a450fa252027a1c5239a242d66770f581a2baa69eafc7204f3bd8648eba580c489":[9,0,2,1,2,10,6],
-"IdsEnums_8h.html#a450fa252027a1c5239a242d66770f581a6d89f799c947bdbf14cc29c650d47418":[9,0,2,1,2,10,4]
+"IdsEnums_8h.html#a450fa252027a1c5239a242d66770f581a6d89f799c947bdbf14cc29c650d47418":[9,0,2,1,2,10,4],
+"IdsEnums_8h.html#a450fa252027a1c5239a242d66770f581a88559a0cfd8250c9d65970cc145c92d4":[9,0,2,1,2,10,1]
 };

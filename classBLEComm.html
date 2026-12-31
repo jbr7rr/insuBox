@@ -101,9 +101,11 @@ Collaboration diagram for BLEComm:</div>
 <div class="dyncontent">
 <div class="center"><img src="classBLEComm__coll__graph.png" border="0" usemap="#aBLEComm_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="aBLEComm_coll__map" id="aBLEComm_coll__map">
-<area shape="rect" title="Singleton manager for the Zephyr BLE stack, connections, pairing, and bonds." alt="" coords="25,106,114,134"/>
+<area shape="rect" title="Singleton manager for the Zephyr BLE stack, connections, pairing, and bonds." alt="" coords="93,106,182,134"/>
 <area shape="rect" href="classEventDispatcher.html" title="Peer&#45;to&#45;peer typed event bus for inter&#45;service coordination." alt="" coords="5,5,134,33"/>
-<area shape="poly" title=" " alt="" coords="72,47,72,106,67,105,67,50"/>
+<area shape="poly" title=" " alt="" coords="74,46,81,65,89,80,115,105,110,106,84,84,76,67,72,51"/>
+<area shape="rect" href="classutils_1_1mutex.html" title="C++ mutex wrapper around Zephyr k_mutex." alt="" coords="157,5,256,33"/>
+<area shape="poly" title=" " alt="" coords="199,46,180,84,156,108,153,103,175,80,194,49"/>
 </map>
 <center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
@@ -154,7 +156,7 @@ Static Private Attributes</h2></td></tr>
 <tr class="memitem:a6529c31f6ccfaf621f82d5429dc16fb3" id="r_a6529c31f6ccfaf621f82d5429dc16fb3"><td class="memItemLeft" align="right" valign="top">static struct k_work&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6529c31f6ccfaf621f82d5429dc16fb3">forgetPhoneWork</a></td></tr>
 <tr class="memitem:a327c216ec2a8920cb492a340dc6a0334" id="r_a327c216ec2a8920cb492a340dc6a0334"><td class="memItemLeft" align="right" valign="top">static struct k_work_delayable&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a327c216ec2a8920cb492a340dc6a0334">pairingWindowWork</a></td></tr>
 <tr class="memitem:a5661b59069a3dde1dc9e38d0489485da" id="r_a5661b59069a3dde1dc9e38d0489485da"><td class="memItemLeft" align="right" valign="top">static struct k_work_delayable&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5661b59069a3dde1dc9e38d0489485da">linkCheckWork</a></td></tr>
-<tr class="memitem:a616a349037bd4dbfec2de6a493d562c5" id="r_a616a349037bd4dbfec2de6a493d562c5"><td class="memItemLeft" align="right" valign="top">static struct k_mutex&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a616a349037bd4dbfec2de6a493d562c5">mConnectionsMutex</a></td></tr>
+<tr class="memitem:aa81d2484adfae6bacb09524ec7a668e9" id="r_aa81d2484adfae6bacb09524ec7a668e9"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="classutils_1_1mutex.html">utils::mutex</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa81d2484adfae6bacb09524ec7a668e9">mConnectionsMutex</a></td></tr>
 <tr class="memitem:ae3efcf65741708929b4731466899aabe" id="r_ae3efcf65741708929b4731466899aabe"><td class="memItemLeft" align="right" valign="top">static atomic_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae3efcf65741708929b4731466899aabe">mPairingOpen</a> = ATOMIC_INIT(0)</td></tr>
 <tr class="memitem:a41cc3081b75a74d3abb69bd795bef084" id="r_a41cc3081b75a74d3abb69bd795bef084"><td class="memItemLeft" align="right" valign="top">static atomic_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a41cc3081b75a74d3abb69bd795bef084">mAdvertisingRetry</a> = ATOMIC_INIT(0)</td></tr>
 <tr class="memitem:a243f81ec30c602c676511381b0c5e9bd" id="r_a243f81ec30c602c676511381b0c5e9bd"><td class="memItemLeft" align="right" valign="top">static bt_addr_le_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a243f81ec30c602c676511381b0c5e9bd">mPairedPhone</a> = {}</td></tr>
@@ -1302,10 +1304,10 @@ Here is the caller graph for this function:</div>
 <div class="line">    .passkey_confirm = <a class="code hl_function" href="#abd6839eb62d6f63cdc9ebe9a6ec17bf6">passkeyConfirm</a>,</div>
 <div class="line">    .cancel = <a class="code hl_function" href="#a9b65a891b9767491bdd511806347bfbc">authCancel</a>,</div>
 <div class="line">}</div>
-<div class="ttc" id="aclassBLEComm_html_a52137ade331a4227c2cd20c3ffa98237"><div class="ttname"><a href="#a52137ade331a4227c2cd20c3ffa98237">BLEComm::passkeyDisplay</a></div><div class="ttdeci">static void passkeyDisplay(struct bt_conn *conn, unsigned int passkey)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:348</div></div>
-<div class="ttc" id="aclassBLEComm_html_a9b65a891b9767491bdd511806347bfbc"><div class="ttname"><a href="#a9b65a891b9767491bdd511806347bfbc">BLEComm::authCancel</a></div><div class="ttdeci">static void authCancel(struct bt_conn *conn)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:325</div></div>
-<div class="ttc" id="aclassBLEComm_html_ab684ccdb81123a4c24e01e03fa68456d"><div class="ttname"><a href="#ab684ccdb81123a4c24e01e03fa68456d">BLEComm::pairingAccept</a></div><div class="ttdeci">static enum bt_security_err pairingAccept(struct bt_conn *conn, const struct bt_conn_pairing_feat *feat)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:357</div></div>
-<div class="ttc" id="aclassBLEComm_html_abd6839eb62d6f63cdc9ebe9a6ec17bf6"><div class="ttname"><a href="#abd6839eb62d6f63cdc9ebe9a6ec17bf6">BLEComm::passkeyConfirm</a></div><div class="ttdeci">static void passkeyConfirm(struct bt_conn *conn, unsigned int passkey)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:334</div></div>
+<div class="ttc" id="aclassBLEComm_html_a52137ade331a4227c2cd20c3ffa98237"><div class="ttname"><a href="#a52137ade331a4227c2cd20c3ffa98237">BLEComm::passkeyDisplay</a></div><div class="ttdeci">static void passkeyDisplay(struct bt_conn *conn, unsigned int passkey)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:350</div></div>
+<div class="ttc" id="aclassBLEComm_html_a9b65a891b9767491bdd511806347bfbc"><div class="ttname"><a href="#a9b65a891b9767491bdd511806347bfbc">BLEComm::authCancel</a></div><div class="ttdeci">static void authCancel(struct bt_conn *conn)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:327</div></div>
+<div class="ttc" id="aclassBLEComm_html_ab684ccdb81123a4c24e01e03fa68456d"><div class="ttname"><a href="#ab684ccdb81123a4c24e01e03fa68456d">BLEComm::pairingAccept</a></div><div class="ttdeci">static enum bt_security_err pairingAccept(struct bt_conn *conn, const struct bt_conn_pairing_feat *feat)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:359</div></div>
+<div class="ttc" id="aclassBLEComm_html_abd6839eb62d6f63cdc9ebe9a6ec17bf6"><div class="ttname"><a href="#abd6839eb62d6f63cdc9ebe9a6ec17bf6">BLEComm::passkeyConfirm</a></div><div class="ttdeci">static void passkeyConfirm(struct bt_conn *conn, unsigned int passkey)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:336</div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1332,8 +1334,8 @@ Here is the caller graph for this function:</div>
 <div class="line">    .pairing_complete = <a class="code hl_function" href="#afb134d3a739de32d47fc9fa5ea287149">pairingComplete</a>,</div>
 <div class="line">    .pairing_failed = <a class="code hl_function" href="#a54d712becbf6ed129f04b6b5933de0cc">pairingFailed</a>,</div>
 <div class="line">}</div>
-<div class="ttc" id="aclassBLEComm_html_a54d712becbf6ed129f04b6b5933de0cc"><div class="ttname"><a href="#a54d712becbf6ed129f04b6b5933de0cc">BLEComm::pairingFailed</a></div><div class="ttdeci">static void pairingFailed(struct bt_conn *conn, enum bt_security_err reason)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:400</div></div>
-<div class="ttc" id="aclassBLEComm_html_afb134d3a739de32d47fc9fa5ea287149"><div class="ttname"><a href="#afb134d3a739de32d47fc9fa5ea287149">BLEComm::pairingComplete</a></div><div class="ttdeci">static void pairingComplete(struct bt_conn *conn, bool bonded)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:375</div></div>
+<div class="ttc" id="aclassBLEComm_html_a54d712becbf6ed129f04b6b5933de0cc"><div class="ttname"><a href="#a54d712becbf6ed129f04b6b5933de0cc">BLEComm::pairingFailed</a></div><div class="ttdeci">static void pairingFailed(struct bt_conn *conn, enum bt_security_err reason)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:403</div></div>
+<div class="ttc" id="aclassBLEComm_html_afb134d3a739de32d47fc9fa5ea287149"><div class="ttname"><a href="#afb134d3a739de32d47fc9fa5ea287149">BLEComm::pairingComplete</a></div><div class="ttdeci">static void pairingComplete(struct bt_conn *conn, bool bonded)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:377</div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1363,9 +1365,9 @@ Here is the caller graph for this function:</div>
 <div class="line">    .security_changed = <a class="code hl_function" href="#a538ead40d87b3978fd509895a1b37383">securityChanged</a>,</div>
 <div class="line">}</div>
 <div class="ttc" id="aclassBLEComm_html_a351a87dde4318148076d29c7786af120"><div class="ttname"><a href="#a351a87dde4318148076d29c7786af120">BLEComm::connected</a></div><div class="ttdeci">static void connected(struct bt_conn *conn, uint8_t err)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:105</div></div>
-<div class="ttc" id="aclassBLEComm_html_a538ead40d87b3978fd509895a1b37383"><div class="ttname"><a href="#a538ead40d87b3978fd509895a1b37383">BLEComm::securityChanged</a></div><div class="ttdeci">static void securityChanged(struct bt_conn *conn, bt_security_t level, enum bt_security_err err)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:219</div></div>
-<div class="ttc" id="aclassBLEComm_html_a6c6d0a936666548ec44440cc561f3854"><div class="ttname"><a href="#a6c6d0a936666548ec44440cc561f3854">BLEComm::disconnected</a></div><div class="ttdeci">static void disconnected(struct bt_conn *conn, uint8_t reason)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:198</div></div>
-<div class="ttc" id="aclassBLEComm_html_aabeedac10bb845ab9daa96bf463789ba"><div class="ttname"><a href="#aabeedac10bb845ab9daa96bf463789ba">BLEComm::recycled</a></div><div class="ttdeci">static void recycled(void)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:233</div></div>
+<div class="ttc" id="aclassBLEComm_html_a538ead40d87b3978fd509895a1b37383"><div class="ttname"><a href="#a538ead40d87b3978fd509895a1b37383">BLEComm::securityChanged</a></div><div class="ttdeci">static void securityChanged(struct bt_conn *conn, bt_security_t level, enum bt_security_err err)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:221</div></div>
+<div class="ttc" id="aclassBLEComm_html_a6c6d0a936666548ec44440cc561f3854"><div class="ttname"><a href="#a6c6d0a936666548ec44440cc561f3854">BLEComm::disconnected</a></div><div class="ttdeci">static void disconnected(struct bt_conn *conn, uint8_t reason)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:200</div></div>
+<div class="ttc" id="aclassBLEComm_html_aabeedac10bb845ab9daa96bf463789ba"><div class="ttname"><a href="#aabeedac10bb845ab9daa96bf463789ba">BLEComm::recycled</a></div><div class="ttdeci">static void recycled(void)</div><div class="ttdef"><b>Definition</b> BLEComm.cpp:235</div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1457,8 +1459,8 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
-<a id="a616a349037bd4dbfec2de6a493d562c5" name="a616a349037bd4dbfec2de6a493d562c5"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a616a349037bd4dbfec2de6a493d562c5">&#9670;&#160;</a></span>mConnectionsMutex</h2>
+<a id="aa81d2484adfae6bacb09524ec7a668e9" name="aa81d2484adfae6bacb09524ec7a668e9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa81d2484adfae6bacb09524ec7a668e9">&#9670;&#160;</a></span>mConnectionsMutex</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1467,7 +1469,7 @@ Here is the caller graph for this function:</div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">struct k_mutex BLEComm::mConnectionsMutex</td>
+          <td class="memname"><a class="el" href="classutils_1_1mutex.html">utils::mutex</a> BLEComm::mConnectionsMutex</td>
         </tr>
       </table>
   </td>
