@@ -116,8 +116,8 @@ async def test_IDS_SEN_SGGIT_CHA_BV_04_C(pump, new_phone):
 
 @pytest.mark.tc("IDS/SEN/SGGIT/CHA/BV-05-C")
 async def test_IDS_SEN_SGGIT_CHA_BV_05_C(pump, new_phone):
-    """IDS.TS.p1 §4.3 Table 4.3; IDS 1.0.1 §3.5. IDD Features has the Read property."""
-    await _check_characteristic(pump, new_phone, IDD_FEATURES, PROP_READ)
+    """IDS.TS.p1 §4.3 Table 4.3; IDS 1.0.1 §3.5. IDD Features has Read and Indicate properties."""
+    await _check_characteristic(pump, new_phone, IDD_FEATURES, PROP_READ | PROP_INDICATE)
 
 
 @pytest.mark.tc("IDS/SEN/SGGIT/CHA/BV-06-C")
