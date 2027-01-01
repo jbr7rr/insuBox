@@ -19,12 +19,13 @@ var searchData=
   ['intervalhistoryns_16',['intervalHistoryNs',['../structFakeStepTimer_1_1State.html#a565f6a1e6b4e64b0316378d8b20505a8',1,'FakeStepTimer::State']]],
   ['invalid_17',['INVALID',['../namespacetest__commands.html#a5ceaf096030731600842f6689bdd4b13',1,'test_commands']]],
   ['invalid_5foperand_18',['INVALID_OPERAND',['../namespacetest__ids__command.html#aa4ab6dd36cd3a3eb69f16ec41319d340',1,'test_ids_command.INVALID_OPERAND'],['../namespacetest__ids__status__reader.html#a8f6891e007b8a652ed1993ff72abc7f5',1,'test_ids_status_reader.INVALID_OPERAND']]],
-  ['iobunits_19',['iobUnits',['../structAidDisplayState.html#accdd76e379f7790ac5bd10f1ea64b473',1,'AidDisplayState']]],
-  ['irk_20',['irk',['../classble__common_1_1phone_1_1Phone.html#aa5aa55da9deac9576946f2d4d2c74450',1,'ble_common::phone::Phone']]],
-  ['isbasalprofiletemplate_21',['isBasalProfileTemplate',['../structIdsCommand.html#a052e244b3cfcd42f4f81d101ea45b54e',1,'IdsCommand']]],
-  ['isenterstillheld_22',['isEnterStillHeld',['../structhmi__ui_1_1HoldConfirmCallbacks.html#ad9fc2bffc15c2b28e1a7382e0baf0633',1,'hmi_ui::HoldConfirmCallbacks']]],
-  ['isfaultactivecallcount_23',['isFaultActiveCallCount',['../structFakeStepperDriver_1_1State.html#adf051f770fbe41bcb18fa1c1192a7e9a',1,'FakeStepperDriver::State']]],
-  ['isfaultactiveerr_24',['isFaultActiveErr',['../structFakeStepperDriver_1_1State.html#a14df401a46e36361ad40bc11fe013143',1,'FakeStepperDriver::State']]],
-  ['islast_25',['isLast',['../structBasalProfileRecord.html#a475ce5384abed41c1081d73e8c89a753',1,'BasalProfileRecord']]],
-  ['isunaccounted_26',['isUnaccounted',['../structIdsReadModel_1_1PhoneBolus.html#a2ecd844ddae92a9b1e56365af5b5326c',1,'IdsReadModel::PhoneBolus']]]
+  ['invalid_5foperator_19',['INVALID_OPERATOR',['../namespacetest__ids__history.html#a5fc350636ae41e6684ccad9fa145e47d',1,'test_ids_history']]],
+  ['iobunits_20',['iobUnits',['../structAidDisplayState.html#accdd76e379f7790ac5bd10f1ea64b473',1,'AidDisplayState']]],
+  ['irk_21',['irk',['../classble__common_1_1phone_1_1Phone.html#aa5aa55da9deac9576946f2d4d2c74450',1,'ble_common::phone::Phone']]],
+  ['isbasalprofiletemplate_22',['isBasalProfileTemplate',['../structIdsCommand.html#a052e244b3cfcd42f4f81d101ea45b54e',1,'IdsCommand']]],
+  ['isenterstillheld_23',['isEnterStillHeld',['../structhmi__ui_1_1HoldConfirmCallbacks.html#ad9fc2bffc15c2b28e1a7382e0baf0633',1,'hmi_ui::HoldConfirmCallbacks']]],
+  ['isfaultactivecallcount_24',['isFaultActiveCallCount',['../structFakeStepperDriver_1_1State.html#adf051f770fbe41bcb18fa1c1192a7e9a',1,'FakeStepperDriver::State']]],
+  ['isfaultactiveerr_25',['isFaultActiveErr',['../structFakeStepperDriver_1_1State.html#a14df401a46e36361ad40bc11fe013143',1,'FakeStepperDriver::State']]],
+  ['islast_26',['isLast',['../structBasalProfileRecord.html#a475ce5384abed41c1081d73e8c89a753',1,'BasalProfileRecord']]],
+  ['isunaccounted_27',['isUnaccounted',['../structIdsReadModel_1_1PhoneBolus.html#a2ecd844ddae92a9b1e56365af5b5326c',1,'IdsReadModel::PhoneBolus']]]
 ];

@@ -16,6 +16,7 @@ var test__mapping_8py =
     [ "test_mapping.test_blocked_inventory_requires_prerequisite_and_follow_up", "namespacetest__mapping.html#a17800ace444d1e3f3d4558bdf742d276", null ],
     [ "test_mapping.test_blocked_ordered_skip_counts_unexecuted_steps", "namespacetest__mapping.html#a0e562651af6064a5150113a0aba19e39", null ],
     [ "test_mapping.test_blocked_results_need_skip_reason_and_accept_skip", "namespacetest__mapping.html#a455756778eef984e2818db06a5b6fdf9", null ],
+    [ "test_mapping.test_blocked_target_keeps_skips_without_applying_other_target_deviation", "namespacetest__mapping.html#a3e364f4492877c40a82d1d4d1c7a41a7", null ],
     [ "test_mapping.test_collection_accepts_parameterized_variants", "namespacetest__mapping.html#abcd7301bd375d5c2e0e9c83f9642ce41", null ],
     [ "test_mapping.test_collection_rejects_duplicate_owner_and_variant", "namespacetest__mapping.html#aeff0e1ce6db0f6d91ad7115921c592bb", null ],
     [ "test_mapping.test_collection_rejects_missing_and_extra_variants", "namespacetest__mapping.html#af2cf2ae10d26ba6cc47749b326e8d65b", null ],

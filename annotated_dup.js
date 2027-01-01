@@ -79,6 +79,9 @@ var annotated_dup =
     [ "test_history", "namespacetest__history.html", [
       [ "History", "classtest__history_1_1History.html", "classtest__history_1_1History" ]
     ] ],
+    [ "test_ids_history", "namespacetest__ids__history.html", [
+      [ "HistoryRecord", "classtest__ids__history_1_1HistoryRecord.html", null ]
+    ] ],
     [ "test_phone", "namespacetest__phone.html", [
       [ "RecordingHost", "classtest__phone_1_1RecordingHost.html", "classtest__phone_1_1RecordingHost" ]
     ] ],

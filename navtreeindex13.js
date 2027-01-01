@@ -1,5 +1,7 @@
 var NAVTREEINDEX13 =
 {
+"dir_511c94d0dcfb88e7c4bf7a2fd8654f04.html":[9,0,4,3,10],
+"dir_543a8c3842bd426407fa929c5863406c.html":[9,0,4,3,7,0],
 "dir_56daa33337c7a710608c3185b59af699.html":[9,0,3,5,0,2],
 "dir_59425e443f801f1f2fd8bbe4959a3ccf.html":[9,0,4],
 "dir_61704f2bc3b15b8a9d4c8a824139972d.html":[9,0,4,3,6],
@@ -247,7 +249,5 @@ var NAVTREEINDEX13 =
 "md_doc_2ble__interface__spec.html#bluetooth-device-profile":[3,0,1],
 "md_doc_2ble__interface__spec.html#dexcom-g7-pairing-payload-pending-phase-4-g7-protocol-verification":[3,7,0,0],
 "md_doc_2ble__interface__spec.html#flags-bitfield-uint8":[3,6,0,1],
-"md_doc_2ble__interface__spec.html#phone-access":[3,0,0],
-"md_doc_2ble__interface__spec.html#status-available-now":[3,1,0],
-"md_doc_2roadmap.html":[4]
+"md_doc_2ble__interface__spec.html#phone-access":[3,0,0]
 };

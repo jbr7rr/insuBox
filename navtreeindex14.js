@@ -1,5 +1,7 @@
 var NAVTREEINDEX14 =
 {
+"md_doc_2ble__interface__spec.html#status-available-now":[3,1,0],
+"md_doc_2roadmap.html":[4],
 "md_doc_2roadmap.html#phase-0--governance-docs-cleanup--ci-foundation":[4,0],
 "md_doc_2roadmap.html#phase-1--existing-code-cleanup-hardware-driver-polish--unit-test-baseline":[4,1],
 "md_doc_2roadmap.html#phase-2--safety-core-v03-bring-up--iec-60601-2-24-verification":[4,2],
@@ -99,9 +101,9 @@ var NAVTREEINDEX14 =
 "namespaceTbrEndCode.html#a318bb145ab3b7bd5d763b75bb833d4fe":[7,0,22,1],
 "namespaceTbrEndCode.html#a498ba1f7114b18412c2a37403407d0ca":[7,0,22,2],
 "namespaceTbrEndCode.html#aa3b562a84d925306401a2ddc76e95e64":[7,0,22,0],
-"namespaceTherapyStateCode.html":[7,0,38],
-"namespaceTherapyStateCode.html#a2acaf32b5f4a215afd48dad43041842f":[7,0,38,0],
-"namespaceTherapyStateCode.html#afa47b53fd3c590f54def6f55d6dde499":[7,0,38,1],
+"namespaceTherapyStateCode.html":[7,0,39],
+"namespaceTherapyStateCode.html#a2acaf32b5f4a215afd48dad43041842f":[7,0,39,0],
+"namespaceTherapyStateCode.html#afa47b53fd3c590f54def6f55d6dde499":[7,0,39,1],
 "namespaceannunciation__policy.html":[7,0,0],
 "namespaceannunciation__policy.html#a41b656cdc3e09dd97a0688c744a83eeb":[7,0,0,3],
 "namespaceannunciation__policy.html#a517756a10dc82662e278f693b8dbd42a":[7,0,0,2],
@@ -247,7 +249,5 @@ var NAVTREEINDEX14 =
 "namespaceconftest.html#a06e36a21b4ff7cec7e735f572f30cdca":[7,0,7,2],
 "namespaceconftest.html#a149410f30ea0b20420f0ff9e8c86670d":[7,0,7,14],
 "namespaceconftest.html#a21c276c2ad8e647481907503404899be":[7,0,7,3],
-"namespaceconftest.html#a23b76e9713a93d6d152156503536229f":[7,0,7,6],
-"namespaceconftest.html#a2b77421356fd2dca72f67c55bb8f1dc4":[7,0,7,11],
-"namespaceconftest.html#a3e78347972f78a43a8c32d08506e2dc1":[7,0,7,15]
+"namespaceconftest.html#a23b76e9713a93d6d152156503536229f":[7,0,7,6]
 };

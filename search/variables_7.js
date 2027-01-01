@@ -18,5 +18,6 @@ var searchData=
   ['get_5ftemplate_5fstatus_5fresponse_15',['GET_TEMPLATE_STATUS_RESPONSE',['../namespacetest__ids__command.html#a1f97b28c3aa1565a4cbaadf5569deb7e',1,'test_ids_command']]],
   ['get_5ftotal_5fdaily_5finsulin_16',['GET_TOTAL_DAILY_INSULIN',['../namespacetest__ids__status__reader.html#a9974768d9071b19d4b3ea7c297d43bb1',1,'test_ids_status_reader']]],
   ['get_5ftotal_5fdaily_5finsulin_5fresponse_17',['GET_TOTAL_DAILY_INSULIN_RESPONSE',['../namespacetest__ids__status__reader.html#a8937c50a4d6e7b0ea9725dc496513f3a',1,'test_ids_status_reader']]],
-  ['gsettings_18',['gSettings',['../fakes_8h.html#a0cb99043bd25913ee4433d5e38edcba3',1,'gSettings:&#160;tst_AnnunciationIds.cpp'],['../tst__AnnunciationIds_8cpp.html#a0cb99043bd25913ee4433d5e38edcba3',1,'gSettings:&#160;tst_AnnunciationIds.cpp']]]
+  ['greater_5for_5fequal_18',['GREATER_OR_EQUAL',['../namespacetest__ids__history.html#a7f557e130cd16553658e569c23843733',1,'test_ids_history']]],
+  ['gsettings_19',['gSettings',['../fakes_8h.html#a0cb99043bd25913ee4433d5e38edcba3',1,'gSettings:&#160;tst_AnnunciationIds.cpp'],['../tst__AnnunciationIds_8cpp.html#a0cb99043bd25913ee4433d5e38edcba3',1,'gSettings:&#160;tst_AnnunciationIds.cpp']]]
 ];

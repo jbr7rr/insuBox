@@ -34,10 +34,13 @@ var searchData=
   ['op_5fcode_5flength_31',['OP_CODE_LENGTH',['../namespaceids__command__codec.html#ab7400cd3edfb4a60ec8f40bbc3f1b16b',1,'ids_command_codec']]],
   ['op_5fcode_5fnot_5fsupported_32',['OP_CODE_NOT_SUPPORTED',['../namespacetest__ids__command.html#a822fd5ceed2313c704d99ee8920d2177',1,'test_ids_command.OP_CODE_NOT_SUPPORTED'],['../namespacetest__ids__status__reader.html#a4f1e529826cab519169c474b49e962dd',1,'test_ids_status_reader.OP_CODE_NOT_SUPPORTED']]],
   ['opcode_33',['opCode',['../structIdsCommand.html#a3cd892f95725ab9dc1f2e845bde2b395',1,'IdsCommand']]],
-  ['operational_5fstates_34',['OPERATIONAL_STATES',['../namespacetest__ids__command.html#adbcac0efa63fdc1cbd83f98507985b15',1,'test_ids_command.OPERATIONAL_STATES'],['../namespacetest__ids__gatt.html#af6987820d031579fb69a08e21d23bc9b',1,'test_ids_gatt.OPERATIONAL_STATES']]],
-  ['operationalstate_35',['operationalState',['../structPumpStatus.html#a90c165dc4497c9e4f6323ae79c3c0e69',1,'PumpStatus::operationalState'],['../structPumpTherapySnapshot.html#a24930998704f2160148dfe896d6e2c30',1,'PumpTherapySnapshot::operationalState'],['../structShellService_1_1ObservedPumpStatus.html#afc3ee1037089c1a90e3f05cae1a1666c',1,'ShellService::ObservedPumpStatus::operationalState']]],
-  ['otherconnections_36',['otherConnections',['../structBtBluetoothStateChanged.html#a246bb31118d96b6669157f76d7e74161',1,'BtBluetoothStateChanged']]],
-  ['out_5fof_5frange_37',['OUT_OF_RANGE',['../namespacetest__commands.html#a27487080b6c539361bd3db7e39196376',1,'test_commands.OUT_OF_RANGE'],['../namespacetest__time.html#a43bf56a4b07091b5a464938fe9ebb1b7',1,'test_time.OUT_OF_RANGE']]],
-  ['outcome_38',['outcome',['../structCalibrationProgressUpdate.html#a536cc155b95e40b11ea7c5399810d8d0',1,'CalibrationProgressUpdate']]],
-  ['owner_39',['owner',['../classmapping_1_1CollectedCase.html#ae3c6b2c8c54b2c317d06053870d19380',1,'mapping::CollectedCase']]]
+  ['operand_5fnot_5fsupported_34',['OPERAND_NOT_SUPPORTED',['../namespacetest__ids__history.html#a26dadda98428eeb7bb778a5d2f89338b',1,'test_ids_history']]],
+  ['operational_5fstates_35',['OPERATIONAL_STATES',['../namespacetest__ids__command.html#adbcac0efa63fdc1cbd83f98507985b15',1,'test_ids_command.OPERATIONAL_STATES'],['../namespacetest__ids__gatt.html#af6987820d031579fb69a08e21d23bc9b',1,'test_ids_gatt.OPERATIONAL_STATES']]],
+  ['operationalstate_36',['operationalState',['../structPumpStatus.html#a90c165dc4497c9e4f6323ae79c3c0e69',1,'PumpStatus::operationalState'],['../structPumpTherapySnapshot.html#a24930998704f2160148dfe896d6e2c30',1,'PumpTherapySnapshot::operationalState'],['../structShellService_1_1ObservedPumpStatus.html#afc3ee1037089c1a90e3f05cae1a1666c',1,'ShellService::ObservedPumpStatus::operationalState']]],
+  ['operator_5fnot_5fsupported_37',['OPERATOR_NOT_SUPPORTED',['../namespacetest__ids__history.html#a5527a8c584b0ee094e83f464a6ea1cfd',1,'test_ids_history']]],
+  ['operators_38',['OPERATORS',['../namespacetest__ids__history.html#af982bc078c2f5cfa557bcc4c1b1015a1',1,'test_ids_history']]],
+  ['otherconnections_39',['otherConnections',['../structBtBluetoothStateChanged.html#a246bb31118d96b6669157f76d7e74161',1,'BtBluetoothStateChanged']]],
+  ['out_5fof_5frange_40',['OUT_OF_RANGE',['../namespacetest__commands.html#a27487080b6c539361bd3db7e39196376',1,'test_commands.OUT_OF_RANGE'],['../namespacetest__time.html#a43bf56a4b07091b5a464938fe9ebb1b7',1,'test_time.OUT_OF_RANGE']]],
+  ['outcome_41',['outcome',['../structCalibrationProgressUpdate.html#a536cc155b95e40b11ea7c5399810d8d0',1,'CalibrationProgressUpdate']]],
+  ['owner_42',['owner',['../classmapping_1_1CollectedCase.html#ae3c6b2c8c54b2c317d06053870d19380',1,'mapping::CollectedCase']]]
 ];

@@ -10,6 +10,7 @@ var dir_b587b202e92cb2a4a2797286b73afae3 =
     [ "test_idp.py", "test__idp_8py.html", "test__idp_8py" ],
     [ "test_ids_command.py", "test__ids__command_8py.html", "test__ids__command_8py" ],
     [ "test_ids_gatt.py", "test__ids__gatt_8py.html", "test__ids__gatt_8py" ],
+    [ "test_ids_history.py", "test__ids__history_8py.html", "test__ids__history_8py" ],
     [ "test_ids_status_reader.py", "test__ids__status__reader_8py.html", "test__ids__status__reader_8py" ],
     [ "test_mapping.py", "test__mapping_8py.html", "test__mapping_8py" ],
     [ "test_phone.py", "test__phone_8py.html", "test__phone_8py" ]

@@ -160,18 +160,19 @@ var NAVTREEINDEX =
 "classhmi__ui_1_1HoldConfirmScreen.html#a3cbf50552b8a35abc69d1e291ede1c96",
 "classhmi__ui_1_1SafetyLimitsScreen.html#a72db7c70e2b7a26c8f2145b1e64e0c6d",
 "classhmi__ui_1_1TimeScreen.html#a019c99fea187f8f0e5e53fc07c3cf94f",
-"dir_56daa33337c7a710608c3185b59af699.html",
-"md_doc_2roadmap.html#phase-0--governance-docs-cleanup--ci-foundation",
-"namespaceconftest.html#a5e60e0d1034e031f7e37a10f1b6359d9",
-"namespacetest__commands.html#abe631d918b1717e73a47f66a1d3863b1",
-"namespacetest__ids__command.html#adbcac0efa63fdc1cbd83f98507985b15",
-"namespacetest__time.html#a8e40d809aa181e6db17a193421636955",
-"structCancelBolus.html#a79450cde0371ae47ef29cff18d7d225f",
-"structPhoneTimeZone.html#a93734b2568c0a29a622308305a3e54d2",
-"structUtcMatches.html#aa1d5368397a8009930d176e9660c811e",
-"tst__AlarmAudioManager_8cpp.html#a2ec5d0b04ef29b09b68309a5d0505765",
-"tst__IdsReadModel_8cpp.html#a542f73b42d6ee579196c65dc08013021",
-"tst__PumpService_8cpp.html#a4129bdb35903f855f036c0afca967836"
+"dir_511c94d0dcfb88e7c4bf7a2fd8654f04.html",
+"md_doc_2ble__interface__spec.html#status-available-now",
+"namespaceconftest.html#a2b77421356fd2dca72f67c55bb8f1dc4",
+"namespacetest__commands.html#ab45265fbef37a6715b48a72914e75d5c",
+"namespacetest__ids__command.html#ad764ef6daf316d556f8bf07ad4696aae",
+"namespacetest__pairing.html#a1c99e1c22a0242b7b0885ac058783d39",
+"structAnnunciationReconcileState.html#abf8d507adc1ce417ca882caf974d81c1",
+"structIdsPacket.html#a17daa26da5d9930134fbc4ab1ac5c9f7",
+"structSafetyLimits.html#aa6aaa0778d217d7e80018d22752bdf3e",
+"structids__history__codec_1_1Records.html",
+"tst__HistoryExport_8cpp.html#a7106095ba1e33c35f4a71fc8f2075015",
+"tst__PosSensorMath_8cpp.html#a1c5795e3d7604ecebab74edfafa44f94",
+"tst__TimeScreenVfb_8cpp.html#a1c22d597ec67da6b7492c418293bf780"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

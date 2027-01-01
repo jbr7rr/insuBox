@@ -91,6 +91,7 @@ var hierarchy =
     [ "test_history.History", "classtest__history_1_1History.html", null ],
     [ "HistoryExport", "classHistoryExport.html", null ],
     [ "HistoryPage", "structHistoryPage.html", null ],
+    [ "test_ids_history.HistoryRecord", "classtest__ids__history_1_1HistoryRecord.html", null ],
     [ "HmiAudioRequest", "structHmiAudioRequest.html", null ],
     [ "HmiState", "structHmiState.html", null ],
     [ "hmi_ui::HoldConfirmCallbacks", "structhmi__ui_1_1HoldConfirmCallbacks.html", null ],
