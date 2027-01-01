@@ -232,7 +232,7 @@ TEST(TherapyUxVfbTest, basalEditor_Should_AddEditDeleteAndClickConfirmSave)
 
     hmi_ui::BasalEditorCallbacks cbs{};
     cbs.userData = &ctx;
-    cbs.onSave = [](void *ud, const BasalProfile &p) {
+    cbs.onSave = [](void *ud, const BasalProfile &p, uint8_t) {
         auto *c = static_cast<Ctx *>(ud);
         *(c->profile) = p;
         ++(*(c->count));
@@ -356,7 +356,7 @@ TEST(TherapyUxVfbTest, basalEditor_Should_DisplaySubHourProfileReadOnlyWithoutSa
     int saveCount = 0;
     hmi_ui::BasalEditorCallbacks cbs{};
     cbs.userData = &saveCount;
-    cbs.onSave = [](void *ud, const BasalProfile &) { ++(*static_cast<int *>(ud)); };
+    cbs.onSave = [](void *ud, const BasalProfile &, uint8_t) { ++(*static_cast<int *>(ud)); };
 
     // Act
     hmi_ui::BasalEditorScreen screen{};

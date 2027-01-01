@@ -773,23 +773,6 @@ void PumpService::logBasalProfileBlocksLocked(const BasalProfile &profile, uint8
     }
 }
 
-static bool hasBasalProfileChanged(const BasalProfile &before, const BasalProfile &after)
-{
-    if (before.segmentCount != after.segmentCount)
-    {
-        return true;
-    }
-    for (uint8_t i = 0U; i < before.segmentCount; ++i)
-    {
-        if (before.segments[i].startMinuteOfDay != after.segments[i].startMinuteOfDay ||
-            std::fabs(before.segments[i].rateUph - after.segments[i].rateUph) > 1e-4f)
-        {
-            return true;
-        }
-    }
-    return false;
-}
-
 void PumpService::logTbrStartedLocked(const TempBasalRequest &request, time_t now)
 {
     const auto oldRate = static_cast<uint16_t>(history_detail::toMilli(mLastLoggedBasalRateUph.value_or(0.0f)));
@@ -2017,30 +2000,26 @@ void PumpService::handleSafetyLimitsUpdate(const SafetyLimitsUpdate &update)
                 const time_t now = mClock.now();
                 accrueBasalLocked(now);
                 (void)mSafetySupervisor.setLimits(update.limits);
-                const BasalProfileTemplates beforeTemplates = mLedger.getBasalTemplates();
                 const bool hadTbr = mBasalScheduler.isTbrActive();
                 clampedActiveBasal = mBasalScheduler.enforceMaxBasalRate(update.limits.maxBasalRateUph);
                 if (hadTbr && !mBasalScheduler.isTbrActive())
                 {
                     logTbrEndedLocked(true, now);
                 }
-                for (uint8_t num = 1U; num <= BasalProfileTemplates::COUNT; ++num)
+                uint8_t clampedMask = 0U;
+                const int clampRc = mLedger.clampBasalTemplatesToMaxRate(update.limits.maxBasalRateUph, clampedMask);
+                if (clampRc != 0)
                 {
-                    const BasalProfile &before = beforeTemplates.slot(num);
-                    if (before.segmentCount == 0U || before.isValid(update.limits.maxBasalRateUph))
+                    decision = SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE};
+                }
+                else
+                {
+                    for (uint8_t num = 1U; num <= BasalProfileTemplates::COUNT; ++num)
                     {
-                        continue;
-                    }
-                    BasalProfile clamped = before;
-                    for (uint8_t s = 0U; s < clamped.segmentCount; ++s)
-                    {
-                        clamped.segments[s].rateUph =
-                            std::min(clamped.segments[s].rateUph, update.limits.maxBasalRateUph);
-                    }
-                    (void)mLedger.saveBasalTemplate(num, clamped);
-                    if (hasBasalProfileChanged(before, clamped))
-                    {
-                        logBasalProfileBlocksLocked(clamped, num, now);
+                        if ((clampedMask & static_cast<uint8_t>(1U << (num - 1U))) != 0U)
+                        {
+                            logBasalProfileBlocksLocked(mLedger.getBasalTemplates().slot(num), num, now);
+                        }
                     }
                 }
             }

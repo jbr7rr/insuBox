@@ -4582,6 +4582,54 @@ TEST_F(HistoryTest, basalTemplates_Should_ClampAllSlots_RejectStaleScreenSave_An
     EXPECT_FLOAT_EQ(latest.basalTemplates.slot(2U).segments[0].rateUph, 2.0f);
 }
 
+TEST_F(HistoryTest, basalClampWriteFailure_Should_KeepRatesClampedAndSurfaceStorageError)
+{
+    // Arrange — template 1 active at 3.0 U/h, inactive template 2 at 4.0 U/h
+    PumpTherapySnapshot latest{};
+    SafetyRejectionEvent lastRejection{};
+    bool sawRejection = false;
+    ASSERT_TRUE(mDispatcher.subscribe<PumpTherapySnapshot>([&](const PumpTherapySnapshot &snap) { latest = snap; }));
+    ASSERT_TRUE(mDispatcher.subscribe<SafetyRejectionEvent>([&](const SafetyRejectionEvent &ev) {
+        lastRejection = ev;
+        sawRejection = true;
+    }));
+    BasalProfile p1{};
+    p1.segmentCount = 1U;
+    p1.segments[0] = {0U, 3.0f};
+    BasalProfile p2{};
+    p2.segmentCount = 1U;
+    p2.segments[0] = {0U, 4.0f};
+    dispatchAndFlush(BasalProfileUpdate{p1, RequestId{RequestSource::PHONE, 1U}, 1U});
+    dispatchAndFlush(BasalProfileUpdate{p2, RequestId{RequestSource::PHONE, 2U}, 2U});
+    ASSERT_EQ(entries(LedgerEventType::BASAL_PROFILE_BLOCK_CHANGED).size(), 2U);
+
+    // Act — fail the single BASAL write immediately after LIMITS write succeeds
+    mStorage.setOnWrite([this](uint32_t key) {
+        if (key == StorageKey::LIMITS)
+        {
+            mStorage.setFailNextWrite(true);
+        }
+    });
+    SafetyLimits lower = mService.getSafetySupervisor().getLimits();
+    lower.maxBasalRateUph = 1.0f;
+    dispatchAndFlush(SafetyLimitsUpdate{lower});
+    mStorage.setOnWrite(nullptr);
+
+    // Assert — tighter limit and clamped slots are effective in RAM, storage error surfaced, no uncommitted logs
+    EXPECT_TRUE(sawRejection);
+    EXPECT_EQ(lastRejection.reason, SafetyRejectReason::STORAGE_ERROR);
+    EXPECT_FLOAT_EQ(mService.getBasalScheduler().getProfile().segments[0].rateUph, 1.0f);
+    EXPECT_EQ(entries(LedgerEventType::BASAL_PROFILE_BLOCK_CHANGED).size(), 2U);
+
+    // Act — raise limit again without editing profiles: stale 3.0/4.0 U/h must NOT return
+    SafetyLimits higher = lower;
+    higher.maxBasalRateUph = 5.0f;
+    dispatchAndFlush(SafetyLimitsUpdate{higher});
+    EXPECT_FLOAT_EQ(latest.basalTemplates.slot(1U).segments[0].rateUph, 1.0f);
+    EXPECT_FLOAT_EQ(latest.basalTemplates.slot(2U).segments[0].rateUph, 1.0f);
+    EXPECT_FLOAT_EQ(mService.getBasalScheduler().getProfile().segments[0].rateUph, 1.0f);
+}
+
 TEST_F(HistoryTest, tempBasal_Should_End_When_ALowerLimitCancelsIt)
 {
     // Arrange

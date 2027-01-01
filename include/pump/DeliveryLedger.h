@@ -352,6 +352,18 @@ public:
     int resetBasalTemplates(uint8_t templateMask);
 
     /**
+     * @brief Clamp every configured basal template slot to @p maxBasalRateUph and persist atomically.
+     *
+     * Always applies the clamp in memory so stale rates cannot reappear on a later limit increase; returns
+     * the storage error if persisting the updated blob fails.
+     *
+     * @param maxBasalRateUph Maximum permitted basal rate in U/h.
+     * @param outChangedMask Receives bit `(templateNumber - 1)` for each slot that was modified.
+     * @return 0 on success (or when nothing needed clamping), or a negative `errno` on storage failure.
+     */
+    int clampBasalTemplatesToMaxRate(float maxBasalRateUph, uint8_t &outChangedMask);
+
+    /**
      * @brief Return the currently persisted active basal profile.
      *
      * @return Const reference to `BasalProfile`.
