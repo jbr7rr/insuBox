@@ -4621,13 +4621,20 @@ TEST_F(HistoryTest, basalClampWriteFailure_Should_KeepRatesClampedAndSurfaceStor
     EXPECT_FLOAT_EQ(mService.getBasalScheduler().getProfile().segments[0].rateUph, 1.0f);
     EXPECT_EQ(entries(LedgerEventType::BASAL_PROFILE_BLOCK_CHANGED).size(), 2U);
 
-    // Act — raise limit again without editing profiles: stale 3.0/4.0 U/h must NOT return
+    // Act — raise limit again without editing profiles: pending clamp flushes BEFORE higher limit commits
     SafetyLimits higher = lower;
     higher.maxBasalRateUph = 5.0f;
     dispatchAndFlush(SafetyLimitsUpdate{higher});
     EXPECT_FLOAT_EQ(latest.basalTemplates.slot(1U).segments[0].rateUph, 1.0f);
     EXPECT_FLOAT_EQ(latest.basalTemplates.slot(2U).segments[0].rateUph, 1.0f);
     EXPECT_FLOAT_EQ(mService.getBasalScheduler().getProfile().segments[0].rateUph, 1.0f);
+    EXPECT_EQ(entries(LedgerEventType::BASAL_PROFILE_BLOCK_CHANGED).size(), 4U);
+
+    // Assert — fresh ledger after reboot MUST load both slots clamped at 1.0 U/h
+    DeliveryLedger rebooted(mStorage);
+    ASSERT_EQ(rebooted.init(), 0);
+    EXPECT_FLOAT_EQ(rebooted.getBasalTemplates().slot(1U).segments[0].rateUph, 1.0f);
+    EXPECT_FLOAT_EQ(rebooted.getBasalTemplates().slot(2U).segments[0].rateUph, 1.0f);
 }
 
 TEST_F(HistoryTest, tempBasal_Should_End_When_ALowerLimitCancelsIt)

@@ -210,6 +210,7 @@ int DeliveryLedger::loadAllState()
 {
     mCorruptKeysMask = 0U;
     mBasalProfileClampedOnInit = false;
+    mBasalClampUnsavedMask = 0U;
 
     const BlobStatus limitsStatus = loadLimits();
     if (limitsStatus != BlobStatus::OK && limitsStatus != BlobStatus::NOT_FOUND)
@@ -295,7 +296,7 @@ DeliveryLedger::BlobStatus DeliveryLedger::loadBasal()
     }
 
     const bool limitsCorrupt = (mCorruptKeysMask & CORRUPT_LIMITS) != 0U;
-    bool clamped = false;
+    uint8_t clampedMask = 0U;
     for (uint8_t i = 0U; i < BasalProfileTemplates::COUNT; ++i)
     {
         BasalProfile &slot = loaded.profiles[i];
@@ -327,14 +328,19 @@ DeliveryLedger::BlobStatus DeliveryLedger::loadBasal()
         {
             slot.segments[s].rateUph = std::min(slot.segments[s].rateUph, mLimits.maxBasalRateUph);
         }
-        clamped = true;
+        clampedMask = static_cast<uint8_t>(clampedMask | (1U << i));
     }
 
     mBasalTemplates = loaded;
-    if (clamped)
+    if (clampedMask != 0U)
     {
         mBasalProfileClampedOnInit = true;
-        (void)writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), StorageKey::BASAL, mBasalTemplates);
+        const int writeRc =
+            writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), StorageKey::BASAL, mBasalTemplates);
+        if (writeRc != 0)
+        {
+            mBasalClampUnsavedMask = static_cast<uint8_t>(mBasalClampUnsavedMask | clampedMask);
+        }
     }
     return BlobStatus::OK;
 }
@@ -785,6 +791,7 @@ int DeliveryLedger::recoverBasal()
     const int rc = writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), StorageKey::BASAL, mBasalTemplates);
     if (rc == 0)
     {
+        mBasalClampUnsavedMask = 0U;
         mCorruptKeysMask = static_cast<uint8_t>(mCorruptKeysMask & ~CORRUPT_BASAL);
     }
     return rc;
@@ -798,7 +805,7 @@ void DeliveryLedger::clampBasalToLimitsIfNeeded()
 
 int DeliveryLedger::clampBasalTemplatesToMaxRate(float maxBasalRateUph, uint8_t &outChangedMask)
 {
-    outChangedMask = 0U;
+    uint8_t changedMask = 0U;
     BasalProfileTemplates updated = mBasalTemplates;
     for (uint8_t i = 0U; i < BasalProfileTemplates::COUNT; ++i)
     {
@@ -819,16 +826,29 @@ int DeliveryLedger::clampBasalTemplatesToMaxRate(float maxBasalRateUph, uint8_t 
         }
         if (changed)
         {
-            outChangedMask = static_cast<uint8_t>(outChangedMask | (1U << i));
+            changedMask = static_cast<uint8_t>(changedMask | (1U << i));
         }
     }
-    if (outChangedMask == 0U)
+    const uint8_t pendingMask = static_cast<uint8_t>(mBasalClampUnsavedMask | changedMask);
+    if (pendingMask == 0U)
     {
+        outChangedMask = 0U;
         return 0;
     }
     // Keep tighter rates in memory even if flash write fails so a later limit raise cannot restore old rates.
     mBasalTemplates = updated;
-    return writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), StorageKey::BASAL, mBasalTemplates);
+    mBasalClampUnsavedMask = pendingMask;
+    const int rc = writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), StorageKey::BASAL, mBasalTemplates);
+    if (rc == 0)
+    {
+        outChangedMask = pendingMask;
+        mBasalClampUnsavedMask = 0U;
+    }
+    else
+    {
+        outChangedMask = 0U;
+    }
+    return rc;
 }
 
 int DeliveryLedger::recoverPlunger()
@@ -1616,6 +1636,7 @@ int DeliveryLedger::saveBasalTemplate(uint8_t templateNumber, const BasalProfile
         return rc;
     }
     mBasalTemplates = updated;
+    mBasalClampUnsavedMask = 0U;
     return 0;
 }
 
@@ -1639,6 +1660,7 @@ int DeliveryLedger::activateBasalTemplate(uint8_t templateNumber)
         return rc;
     }
     mBasalTemplates = updated;
+    mBasalClampUnsavedMask = 0U;
     return 0;
 }
 
@@ -1673,6 +1695,7 @@ int DeliveryLedger::resetBasalTemplates(uint8_t templateMask)
         return rc;
     }
     mBasalTemplates = updated;
+    mBasalClampUnsavedMask = 0U;
     return 0;
 }
 

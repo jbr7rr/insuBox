@@ -364,6 +364,16 @@ public:
     int clampBasalTemplatesToMaxRate(float maxBasalRateUph, uint8_t &outChangedMask);
 
     /**
+     * @brief Return whether clamped basal templates in memory still have an unsaved flash write.
+     *
+     * @return True if `StorageKey::BASAL` must be flushed before raising `maxBasalRateUph`.
+     */
+    bool hasUnsavedBasalClamp() const
+    {
+        return mBasalClampUnsavedMask != 0U;
+    }
+
+    /**
      * @brief Return the currently persisted active basal profile.
      *
      * @return Const reference to `BasalProfile`.
@@ -659,6 +669,7 @@ private:
     double mDeliveredBasalUnits{0.0};
     TimeZoneSetting mTimeZone{};
     bool mBasalProfileClampedOnInit{false};
+    uint8_t mBasalClampUnsavedMask{0U}; ///< Slots clamped in memory whose BASAL flash write has not succeeded yet.
     bool mStorageInitFailed{false};
     int64_t mMissedShiftSec{0};  ///< Total of the clock corrections in flash that the history missed.
     int64_t mAppliedShiftSec{0}; ///< Part of that total that the history already contains.

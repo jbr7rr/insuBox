@@ -1990,25 +1990,13 @@ void PumpService::handleSafetyLimitsUpdate(const SafetyLimitsUpdate &update)
         }
         else
         {
-            const int rc = mLedger.saveSafetyLimits(update.limits);
-            if (rc != 0)
+            const time_t now = mClock.now();
+            const float currentMax = mSafetySupervisor.getLimits().maxBasalRateUph;
+            if (update.limits.maxBasalRateUph > currentMax && mLedger.hasUnsavedBasalClamp())
             {
-                decision = SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE};
-            }
-            else
-            {
-                const time_t now = mClock.now();
-                accrueBasalLocked(now);
-                (void)mSafetySupervisor.setLimits(update.limits);
-                const bool hadTbr = mBasalScheduler.isTbrActive();
-                clampedActiveBasal = mBasalScheduler.enforceMaxBasalRate(update.limits.maxBasalRateUph);
-                if (hadTbr && !mBasalScheduler.isTbrActive())
-                {
-                    logTbrEndedLocked(true, now);
-                }
-                uint8_t clampedMask = 0U;
-                const int clampRc = mLedger.clampBasalTemplatesToMaxRate(update.limits.maxBasalRateUph, clampedMask);
-                if (clampRc != 0)
+                uint8_t pendingMask = 0U;
+                const int flushRc = mLedger.clampBasalTemplatesToMaxRate(currentMax, pendingMask);
+                if (flushRc != 0)
                 {
                     decision = SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE};
                 }
@@ -2016,9 +2004,46 @@ void PumpService::handleSafetyLimitsUpdate(const SafetyLimitsUpdate &update)
                 {
                     for (uint8_t num = 1U; num <= BasalProfileTemplates::COUNT; ++num)
                     {
-                        if ((clampedMask & static_cast<uint8_t>(1U << (num - 1U))) != 0U)
+                        if ((pendingMask & static_cast<uint8_t>(1U << (num - 1U))) != 0U)
                         {
                             logBasalProfileBlocksLocked(mLedger.getBasalTemplates().slot(num), num, now);
+                        }
+                    }
+                }
+            }
+            if (decision.allowed)
+            {
+                const int rc = mLedger.saveSafetyLimits(update.limits);
+                if (rc != 0)
+                {
+                    decision = SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE};
+                }
+                else
+                {
+                    accrueBasalLocked(now);
+                    (void)mSafetySupervisor.setLimits(update.limits);
+                    const bool hadTbr = mBasalScheduler.isTbrActive();
+                    clampedActiveBasal = mBasalScheduler.enforceMaxBasalRate(update.limits.maxBasalRateUph);
+                    if (hadTbr && !mBasalScheduler.isTbrActive())
+                    {
+                        logTbrEndedLocked(true, now);
+                    }
+                    uint8_t clampedMask = 0U;
+                    const int clampRc =
+                        mLedger.clampBasalTemplatesToMaxRate(update.limits.maxBasalRateUph, clampedMask);
+                    if (clampRc != 0)
+                    {
+                        decision =
+                            SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE};
+                    }
+                    else
+                    {
+                        for (uint8_t num = 1U; num <= BasalProfileTemplates::COUNT; ++num)
+                        {
+                            if ((clampedMask & static_cast<uint8_t>(1U << (num - 1U))) != 0U)
+                            {
+                                logBasalProfileBlocksLocked(mLedger.getBasalTemplates().slot(num), num, now);
+                            }
                         }
                     }
                 }
