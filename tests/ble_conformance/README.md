@@ -138,15 +138,26 @@ west build -d build_ble_e2e -b native_sim/native/64 app -- \
 
 Hardware bench:
 
+Build and flash the board-specific test image using the commands in [`tests/ble_e2e/README.md`](../ble_e2e/README.md#hardware). The v0.3 target uses MCUboot sysbuild:
+
+```bash
+west build -d build_v03_e2e -b insubox_v0_3/nrf54lm20a/cpuapp --sysbuild app -- \
+  -DOVERLAY_CONFIG="hw_insubox_headless.conf;shell.conf;$PWD/tests/ble_test.conf"
+west flash -d build_v03_e2e
+```
+
+`v0.3` HIL bring-up is still pending; first flash uses SWD as shown, subsequent updates use USB-C DFU. Validate the board, shell port and flash steps before recording v0.3 bench evidence.
+
 ```bash
 .venv-e2e/bin/pytest tests/ble_conformance \
   --pump-port /dev/ttyACM2 --phone-hci serial:/dev/ttyACM0,1000000,rtscts \
   --target hardware_v0_3 \
-  --basetemp=ble-bench-out --junitxml=ble-bench.xml \
-  --conformance-report=ble-bench-results.json
+  --basetemp=ble-bench-conformance-out \
+  --junitxml=ble-bench-conformance.xml \
+  --conformance-report=ble-bench-conformance-results.json
 ```
 
-`--target` must match the transport. Virtual targets such as `native_sim` reject hardware options. Hardware targets (`hardware`, `hardware_v0_2`, `hardware_v0_3`) require both `--pump-port` and `--phone-hci`. Mismatches fail before test execution.
+`--target` must match the transport. Virtual targets such as `native_sim` reject hardware options. Hardware targets (`hardware`, `hardware_v0_2`, `hardware_v0_3`) require both `--pump-port` and `--phone-hci`. Mismatches fail before test execution. Use a fresh `--basetemp` directory or archive the previous `ble-bench-conformance-out` before a rerun; pytest clears it. Keep it separate from the E2E basetemp directory (`ble-bench-e2e-out`) so one suite cannot delete the other's logs.
 
 Tests can remove bonds, change settings and actuate the pump. Use a dedicated pump disconnected from any person. Never use `tests/ble_test.conf` on a worn pump.
 
@@ -187,9 +198,20 @@ Formal verification records, requirements traceability and bench sign-off are ke
 
 ### Bench run procedure (pending)
 
-1. Use a dedicated InsuBox v0.2 or v0.3 with no patient connection, flashed with a test build that includes `shell.conf` and `tests/ble_test.conf`. Never use the test overlay on a worn pump, and keep shell/debug facilities out of clinical builds. For delivery cases, use a primed reservoir with test fluid, route the outlet to a collection vessel, and run one test at a time.
-2. Connect the pump serial port and HCI devkit. The conformance suite needs one `--phone-hci`; the E2E suite needs a second adapter for the three `two_phones` tests. Use the target name that matches the board (`hardware_v0_2` or `hardware_v0_3`).
+1. Use a dedicated InsuBox v0.2 or v0.3 with no patient connection, flashed with the board-specific test build from [`tests/ble_e2e/README.md`](../ble_e2e/README.md#hardware) (`hw_insubox_headless.conf;shell.conf;tests/ble_test.conf`). Never use the test overlay on a worn pump, and keep shell/debug facilities out of clinical builds. The current hardware run skips pump-delivery and battery-change cases (`virtual_only`); do not enable those cases on hardware until their reviewed bench procedures exist. When they are enabled, use a primed reservoir with test fluid, route the outlet to a collection vessel, and run one test at a time.
+2. Connect the pump serial port and HCI devkit. The conformance suite needs one `--phone-hci`; the E2E suite needs a second adapter for the three `two_phones` tests. Use the target name that matches the board (`hardware_v0_2` or `hardware_v0_3`). Validate the serial port and shell connection before starting the run.
 3. Record the run metadata before testing: date and operator, pump serial and board, firmware commit SHA, test suite commit SHA, build configuration and overlay paths, Bumble requirement hash/version, HCI adapter model/firmware/serial, exact command line, and any shortened timeouts or changed test controls.
-4. Run the hardware commands in [Run](#run) and [`tests/ble_e2e/README.md`](../ble_e2e/README.md) serially on one pump. Keep the generated JSON, JUnit XML, per-test `pump.log`, serial console log and HCI traces if captured. Do not commit raw bench logs unless the evidence policy permits it.
+4. Set `BUMBLE_SNOOPER` before each pytest invocation so the HCI transport writes protocol traces, for example:
+   ```bash
+   mkdir -p ble-bench-traces
+   BUMBLE_SNOOPER='btsnoop:file:'"$PWD"'/ble-bench-traces/ble-bench-{now:%Y%m%d-%H%M%S-%f}-{pid}-{instance}.btsnoop' \
+     .venv-e2e/bin/pytest tests/ble_conformance \
+       --pump-port /dev/ttyACM2 --phone-hci serial:/dev/ttyACM0,1000000,rtscts \
+       --target hardware_v0_2 \
+       --basetemp=ble-bench-conformance-out \
+       --junitxml=ble-bench-conformance.xml \
+       --conformance-report=ble-bench-conformance-results.json
+   ```
+   Run the E2E suite serially on the same pump with its own fresh basetemp (`ble-bench-e2e-out`) and JUnit XML, keeping the conformance basetemp separate. Archive or remove old output directories before a rerun; pytest clears the basetemp directory. Keep the generated JSON, JUnit XML, per-test `pump.log`, serial console log and HCI `btsnoop` traces. Verify the trace files exist and are non-empty; if a required trace cannot be captured, record the reason and mark the bench evidence package incomplete until it is resolved. Do not commit raw bench logs unless the evidence policy permits it.
 5. Record separate counts for passed, failed, reviewed known deviations, blocked, skipped and not-applicable cases, including the `virtual_only` skips and target-specific blocks. List every per-TC observation and attach the run to the external DHF verification record.
 6. Complete the manual follow-ups before claiming hardware coverage: run `IDP/SEN/IDSA/BV-02-C` and `BV-03-C` over the air with a real controller; test BAS with a programmable PSU/battery simulator that exercises the ADC → `PowerService` → BAS path; add reviewed bench procedures and test-only controls for the globally blocked and `virtual_only` IDS/BAS cases; and measure real RF/link timing, motor/reservoir behavior, sleep/wake power and power-cut latency separately. Update target dispositions and `applicability.yaml` only after reviewed evidence, and remove a deviation entry only when the fixed case passes in CI.

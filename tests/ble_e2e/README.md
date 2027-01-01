@@ -45,7 +45,7 @@ west build -d build_ble_e2e -b native_sim/native/64 app -- \
 
 ## Hardware
 
-The tests remove the paired phone from the pump. Keep the pump disconnected from any person. The build command below uses the InsuBox v0.2 board as an example; use the board and test overlay for the hardware under test.
+The tests remove the paired phone from the pump. Keep the pump disconnected from any person. Build and flash the board-specific test image before running:
 
 ```bash
 # Devkit as the phone's radio (once)
@@ -63,15 +63,20 @@ west build -d build_v02_e2e -b insubox_rev_zero/esp32s3/procpu --sysbuild app --
   -DOVERLAY_CONFIG="hw_insubox_headless.conf;shell.conf;$PWD/tests/ble_test.conf"
 west flash -d build_v02_e2e --esp-device /dev/ttyACM2
 
+# InsuBox v0.3 test build (MCUboot sysbuild)
+west build -d build_v03_e2e -b insubox_v0_3/nrf54lm20a/cpuapp --sysbuild app -- \
+  -DOVERLAY_CONFIG="hw_insubox_headless.conf;shell.conf;$PWD/tests/ble_test.conf"
+west flash -d build_v03_e2e
+
 .venv-e2e/bin/pytest tests/ble_e2e --pump-port /dev/ttyACM2 \
   --phone-hci serial:/dev/ttyACM0,1000000,rtscts --phone-hci serial:/dev/ttyACM4,1000000,rtscts \
-  --basetemp=ble-bench-out --junitxml=ble-bench-e2e.xml
+  --basetemp=ble-bench-e2e-out --junitxml=ble-bench-e2e.xml
 ```
 
-With one adapter, omit the second `--phone-hci`; the 3 `two_phones` tests skip. Runtime `pump.log` files are written in each test's pytest temporary folder.
+Use the serial port (`--pump-port`) and flash method for the board under test. The v0.3 build uses MCUboot; first flash over SWD as shown, and subsequent updates over USB-C DFU as described in [`doc/usb_dfu.md`](../../doc/usb_dfu.md). `v0.3` HIL bring-up is still pending, so validate board, shell port and flash steps before recording v0.3 bench evidence. With one adapter, omit the second `--phone-hci`; the 3 `two_phones` tests skip. Runtime `pump.log` files are written in each test's pytest temporary folder. Use a fresh `--basetemp` directory or archive the previous `ble-bench-e2e-out` before a rerun; pytest clears the directory. Keep conformance and E2E basetemp directories separate so one suite cannot delete the other's logs.
 
 ### Pending bench run and evidence
 
-No E2E bench run has been recorded in this repository yet. Use a dedicated pump with no patient connection and a test build only; never use a worn pump. Before running, record the metadata listed in the conformance bench procedure: date/operator, pump serial and board, firmware and test commits, build/overlay paths, Bumble version and requirement hash, HCI adapter firmware/serial, command line and any shortened timeouts. Save the JUnit XML, per-test `pump.log`, serial console log and HCI traces outside git and attach them to the external DHF verification record.
+No E2E bench run has been recorded in this repository yet. Use a dedicated pump with no patient connection and a test build only; never use a worn pump. Before running, record the metadata listed in the conformance bench procedure: date/operator, pump serial and board, firmware and test commits, build/overlay paths, Bumble version and requirement hash, HCI adapter firmware/serial, command line and any shortened timeouts. Save the JUnit XML, per-test `pump.log`, serial console log and HCI traces outside git and attach them to the external DHF verification record. Capture HCI traces by setting `BUMBLE_SNOOPER` before each pytest invocation as described in the conformance bench procedure; if a trace cannot be captured, record why and mark the bench evidence package incomplete.
 
 The `virtual_only` cases need separate manual bench coverage because they prime the pump, change battery state, or deliver/cancel a bolus or TBR. Those follow-ups overlap the hardware-blocked conformance cases listed in [`tests/ble_conformance/README.md`](../ble_conformance/README.md#blocked-cases).
