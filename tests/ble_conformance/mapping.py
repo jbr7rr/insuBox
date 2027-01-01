@@ -604,7 +604,7 @@ def validate_inventory(
                 re.compile(deviation[regex_field])
             except re.error as exc:
                 errors.append(f"deviations.yaml: invalid {regex_field} regex for {tc}: {exc}")
-        key = (tc, variant, target)
+        key = (tc, variant, target, deviation["match"], deviation["location"])
         if key in deviation_keys:
             errors.append(f"deviations.yaml: duplicate deviation for {tc} {variant} on {target}")
         deviation_keys.add(key)
@@ -674,12 +674,13 @@ def validate_collection(
     return errors
 
 
-def _result_deviation(
+def _result_deviations(
     deviations: list[dict[str, Any]],
     tc: str,
     variant: str,
     target: str,
-) -> dict[str, Any] | None:
+) -> list[dict[str, Any]]:
+    matches = []
     for deviation in deviations:
         if deviation.get("tc") != tc:
             continue
@@ -687,8 +688,8 @@ def _result_deviation(
             continue
         if deviation.get("target") not in (target, "any"):
             continue
-        return deviation
-    return None
+        matches.append(deviation)
+    return matches
 
 
 def _ordered_failure_matches(deviation: dict[str, Any], steps: Any) -> bool:
@@ -729,9 +730,6 @@ def matching_reviewed_deviation(
     location: str | None,
     steps: list[str] | None = None,
 ) -> dict[str, Any] | None:
-    deviation = _result_deviation(deviations, tc, variant, target)
-    if deviation is None or deviation.get("review_status") != "reviewed":
-        return None
     candidate = {
         "outcome": outcome,
         "stage": stage,
@@ -740,7 +738,10 @@ def matching_reviewed_deviation(
         "location": location,
         "steps": steps if steps is not None else [],
     }
-    return deviation if _failure_matches(deviation, candidate) else None
+    for deviation in _result_deviations(deviations, tc, variant, target):
+        if deviation.get("review_status") == "reviewed" and _failure_matches(deviation, candidate):
+            return deviation
+    return None
 
 
 def validate_results(
@@ -811,13 +812,35 @@ def validate_results(
             errors.append(f"{tc} {variant}: steps must be a list")
             steps = []
 
-        deviation = _result_deviation(deviations, tc, variant, target)
+        case_deviations = _result_deviations(deviations, tc, variant, target)
         stage = result.get("stage", "call")
         message = result.get("message", "")
         skip_reason = result.get("skip_reason")
         known_deviation = False
         valid_blocked_skip = False
-        if deviation is not None:
+        result_candidate = {
+            "outcome": outcome,
+            "stage": stage,
+            "exception_type": result.get("exception_type"),
+            "message": message,
+            "location": result.get("location", ""),
+            "steps": steps,
+        }
+        matched_deviation = None
+        for candidate_deviation in case_deviations:
+            if candidate_deviation.get("review_status") == "reviewed" and _failure_matches(
+                candidate_deviation, result_candidate
+            ):
+                matched_deviation = candidate_deviation
+                break
+        if matched_deviation is not None:
+            known_deviation = True
+            known_deviations += 1
+        elif case_deviations:
+            deviation = next(
+                (entry for entry in case_deviations if entry.get("review_status") == "reviewed"),
+                case_deviations[0],
+            )
             if deviation.get("review_status") != "reviewed":
                 errors.append(f"{tc} {variant}: declared deviation is not reviewed")
             elif outcome == "passed":
@@ -839,8 +862,7 @@ def validate_results(
             elif not _ordered_failure_matches(deviation, steps):
                 errors.append(f"{tc} {variant}: failure step does not match declared deviation")
             else:
-                known_deviation = True
-                known_deviations += 1
+                errors.append(f"{tc} {variant}: failure does not match declared deviation")
         else:
             if disposition == "PASS":
                 if outcome != "passed":

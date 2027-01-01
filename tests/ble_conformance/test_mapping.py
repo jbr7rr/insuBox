@@ -1100,6 +1100,69 @@ def test_blocked_target_keeps_skips_without_applying_other_target_deviation():
     assert result["summary"]["full_coverage"] is False
 
 
+def test_multiple_reviewed_deviations_match_distinct_assertions():
+    case = minimal_case(disposition="KNOWN_DEVIATION")
+    deviations = [
+        _deviation_for(
+            case["id"],
+            "first mismatch",
+            r"tests/ble_conformance/test_x\.py:10$",
+        ),
+        _deviation_for(
+            case["id"],
+            "second mismatch",
+            r"tests/ble_conformance/test_x\.py:20$",
+            issue="second-issue",
+        ),
+    ]
+    applicability, cases_doc, deviations_doc = minimal_results_docs(case, deviations)
+    for message, location in (
+        ("first mismatch", "tests/ble_conformance/test_x.py:10"),
+        ("second mismatch", "tests/ble_conformance/test_x.py:20"),
+    ):
+        matched = validate_results(
+            applicability,
+            cases_doc,
+            deviations_doc,
+            payload(
+                [
+                    {
+                        "case": case["id"],
+                        "variant": "default",
+                        "outcome": "failed",
+                        "stage": "call",
+                        "exception_type": "AssertionError",
+                        "message": message,
+                        "location": location,
+                        "steps": [],
+                    }
+                ]
+            ),
+        )
+        assert matched["errors"] == []
+        assert matched["summary"]["known_deviations"] == 1
+    unrelated = validate_results(
+        applicability,
+        cases_doc,
+        deviations_doc,
+        payload(
+            [
+                {
+                    "case": case["id"],
+                    "variant": "default",
+                    "outcome": "failed",
+                    "stage": "call",
+                    "exception_type": "AssertionError",
+                    "message": "unrelated",
+                    "location": "tests/ble_conformance/test_x.py:20",
+                    "steps": [],
+                }
+            ]
+        ),
+    )
+    assert any("does not match declared deviation" in error for error in unrelated["errors"])
+
+
 def test_reviewed_deviation_accepts_correct_partial_ordered_steps():
     case = minimal_case(
         disposition="PASS",

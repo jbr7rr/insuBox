@@ -127,7 +127,7 @@ deviations:
     this mismatch.
   review_status: reviewed
   match: 'Report Stored Records Sequence Number \d+ after \d+ does not increment by 1'
-  location: 'tests/ble_conformance/test_ids_history\.py:370$'
+  location: 'tests/ble_conformance/test_ids_history\.py:381$'
 - tc: IDS/SEN/RAR/BV-01-C
   variant: greater_or_equal__sequence
   target: native_sim
@@ -144,7 +144,7 @@ deviations:
     this mismatch.
   review_status: reviewed
   match: 'Report Stored Records Sequence Number \d+ after \d+ does not increment by 1'
-  location: 'tests/ble_conformance/test_ids_history\.py:370$'
+  location: 'tests/ble_conformance/test_ids_history\.py:381$'
 - tc: IDS/SEN/HDE/BV-01-C
   variant: default
   target: native_sim
@@ -159,7 +159,7 @@ deviations:
     the review; keep the exact assertion and validate strict ordering plus the controlled reservation pattern first.
   review_status: reviewed
   match: 'History Data Sequence Number \d+ after \d+ does not increment by 1'
-  location: 'tests/ble_conformance/test_ids_history\.py:767$'
+  location: 'tests/ble_conformance/test_ids_history\.py:818$'
 - tc: IDS/SEN/HDE/BV-02-C
   variant: default
   target: native_sim
@@ -175,7 +175,34 @@ deviations:
     sequence in order.
   review_status: reviewed
   match: 'Basal Rate Profile Template Time Block Changed event 0x00f0 was not exported for pattern 11'
-  location: 'tests/ble_conformance/test_ids_history\.py:1057$'
+  location: 'tests/ble_conformance/test_ids_history\.py:1387$'
+  ordered_prefix:
+  - pattern_01_reference_time
+  - pattern_04_bolus_programmed
+  - pattern_05_bolus_delivered
+  - pattern_06_delivered_basal_rate_changed
+  - pattern_07_tbr_adjustment_started
+  - pattern_08_tbr_adjustment_ended
+  - pattern_09_tbr_adjustment_changed
+  - pattern_11_basal_rate_profile_time_block_changed
+  - pattern_12_total_daily_insulin_delivery
+  - pattern_13_therapy_control_state_changed
+  - pattern_16_annunciation_status_changed
+  - pattern_21_priming_done
+- tc: IDS/SEN/HDE/BV-02-C
+  variant: default
+  target: native_sim
+  expected_verdict: KNOWN_DEVIATION
+  observed: After a clock change, the Total Daily Insulin Delivery event has Flags 0x00 and does not set the Date Time Changed Warning bit (bit 0).
+  issue: https://github.com/jbr7rr/insuBox/issues/88
+  rationale: >-
+    IDS 1.0.1 §3.10.2 and §4.9.4.15.1 require the Date Time Changed Warning bit to be set when the date/time changed
+    and a Total Daily Insulin Delivery event is recorded. IdsHistoryCodec::addDailyTotal() always writes Flags 0U, so
+    the pump cannot set the warning bit. Issue #88 tracks the design and requirements review. This deviation is kept
+    separate from issue #86 so fixing either mismatch does not hide the other.
+  review_status: reviewed
+  match: 'Total Daily Insulin Delivery Flags 0x[0-9a-f]{2} does not set Date Time Changed Warning'
+  location: 'tests/ble_conformance/test_ids_history\.py:1386$'
   ordered_prefix:
   - pattern_01_reference_time
   - pattern_04_bolus_programmed
