@@ -54,9 +54,27 @@ west twister -T tests -p native_sim/native/64 --coverage --coverage-tool gcovr -
 
 HTML and summary reports are emitted under `twister-out/coverage/` and uploaded as CI artifacts on every PR.
 
-### 2.4 BLE End-to-End Tests
+### 2.4 BLE Test Suites
 
-`tests/ble_e2e` runs the real `native_sim` firmware against a simulated phone, with no radio, on every PR. The same tests run against an InsuBox on a bench with a Bluetooth devkit. See [`tests/ble_e2e/README.md`](../tests/ble_e2e/README.md).
+Two independent CI jobs build the shared BLE test image with `shell.conf` and `tests/ble_test.conf` and run against `native_sim/native/64` on every PR:
+
+| Suite | Scope | CI job | Uploaded artifact |
+|---|---|---|---|
+| `tests/ble_e2e` | Product-level pairing, bond/access, status, time, command and history regression checks | `ble-e2e-tests` | `ble-e2e-results`: `ble-e2e.xml` and per-test `pump.log` (5 days) |
+| `tests/ble_conformance` | Bluetooth SIG service pre-compliance cases and inventory validation | `ble-conformance-tests` | `ble-conformance-results`: `ble-conformance-results.json`, `ble-conformance.xml` and per-test `pump.log` (14 days) |
+
+The conformance inventory contains **414** TCMT cases. Case-level dispositions by target:
+
+| Target | Recorded run | PASS | KNOWN_DEVIATION | BLOCKED | NOT_APPLICABLE | PENDING |
+|---|---|---:|---:|---:|---:|---:|
+| `native_sim` | `ble-conformance-tests` and local | 79 | 14 | 8 | 313 | 0 |
+| `hardware` | Bench pending | 61 | 10 | 30 | 313 | 0 |
+| `hardware_v0_2` | Bench pending | 61 | 10 | 30 | 313 | 0 |
+| `hardware_v0_3` | Bench pending | 61 | 10 | 30 | 313 | 0 |
+
+Only `native_sim` has recorded results in this repository; the hardware rows are the expected target matrix, not executed bench results. The conformance JSON report records every variant and ordered step, and CI validation requires empty `validation_errors`, zero missing results and zero unexecuted steps. `full_coverage` remains false because 14 cases have reviewed deviations, applicable cases remain blocked, and four IDS ICS choices are assumed pending. Per-service totals, open issues, blocked prerequisites, evidence locations and the pending bench run procedure are in [`tests/ble_conformance/README.md`](../tests/ble_conformance/README.md). The destructive test image warning and hardware bench commands are in [`tests/ble_e2e/README.md`](../tests/ble_e2e/README.md).
+
+Formal verification records, requirements traceability and bench sign-off are maintained in the external DHF; private SIG content and private requirement identifiers are not copied into this repository.
 
 ### 2.5 Build & Clinical Config Segregation Checks
 

@@ -1113,7 +1113,9 @@ targets:
       motor_and_reservoir: true
       time_and_zone: true
       template_history: true
-    limitations: []
+    limitations:
+    - IDP/SEN/IDSA/BV-02-C and IDP/SEN/IDSA/BV-03-C are blocked on native_sim because the simulated controller synthesizes
+      the scan-response exchange; run them on the bench with a real controller.
   hardware:
     transport: hardware
     pump: Unspecified bench InsuBox test build
