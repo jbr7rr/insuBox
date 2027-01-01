@@ -14,7 +14,7 @@ from ble_common.steps import find_pump, pair, reconnect, save_zone_setting, set_
 
 pytestmark = pytest.mark.asyncio
 
-OUT_OF_RANGE = 0xFF  # Common Profile and Service Error Code
+DATA_FIELD_IGNORED = 0x80  # Common Profile and Service Error Code (CTS 1.1 §1.6)
 CLOCK_ALARM_RAISED = r"Annunciation 0x0359 raised"
 CLOCK_ALARM_CLEARED = r"Annunciation 0x0359 cleared"
 
@@ -50,7 +50,7 @@ async def test_invalid_times_are_refused(pump, new_phone):
     for value in wrong_dates:
         with pytest.raises(ATT_Error) as refused:
             await phone.write(CURRENT_TIME, value)
-        assert refused.value.error_code == OUT_OF_RANGE
+        assert refused.value.error_code == DATA_FIELD_IGNORED
     with pytest.raises(ATT_Error) as refused:
         await phone.write(CURRENT_TIME, current_time(2027, 1, 4)[:-1])
     assert refused.value.error_code == ErrorCode.INVALID_ATTRIBUTE_LENGTH
@@ -192,7 +192,7 @@ async def test_invalid_time_zones_are_refused(pump, new_phone):
         for value in (b"\x80\x00", b"\x04\xff", b"\x04\x01", b"\x39\x00"):
             with pytest.raises(ATT_Error) as refused:
                 await phone.write(LOCAL_TIME, value)
-            assert refused.value.error_code == OUT_OF_RANGE
+            assert refused.value.error_code == DATA_FIELD_IGNORED
         with pytest.raises(ATT_Error) as refused:
             await phone.write(LOCAL_TIME, b"\x04")
         assert refused.value.error_code == ErrorCode.INVALID_ATTRIBUTE_LENGTH

@@ -148,3 +148,48 @@ TEST_F(CurrentTimeWriterTest, zone_Should_BeReadableWithTheCurrentDst)
     EXPECT_EQ(encodeLocalTime(phone, VALID_TIME), (LocalTimeValue{static_cast<uint8_t>(-20), 4U}));
     EXPECT_EQ(encodeLocalTime(TimeZoneSetting{}, VALID_TIME), (LocalTimeValue{0x80U, 0xFFU}));
 }
+
+TEST_F(CurrentTimeWriterTest, currentTime_Should_EncodeLocalTimeAndAdjustReason)
+{
+    const TimeZoneSetting amsterdam = place("Europe/Amsterdam");
+    // 2026-12-28 09:00:00 UTC -> 10:00:00 CET (+1h)
+    const auto winter = encodeCurrentTime(VALID_TIME, amsterdam, 0x01U);
+    ASSERT_TRUE(winter.has_value());
+    EXPECT_EQ((*winter)[4], 10U);
+    EXPECT_EQ((*winter)[9], 0x01U);
+
+    // 2027-07-03 00:00:00 UTC -> 02:00:00 CEST (+2h)
+    const auto summer = encodeCurrentTime(SUMMER, amsterdam, 0x09U);
+    ASSERT_TRUE(summer.has_value());
+    EXPECT_EQ((*summer)[4], 2U);
+    EXPECT_EQ((*summer)[9], 0x09U);
+
+    // Unknown time zone falls back to UTC.
+    const auto utc = encodeCurrentTime(VALID_TIME, TimeZoneSetting{}, 0x00U);
+    ASSERT_TRUE(utc.has_value());
+    EXPECT_EQ((*utc)[4], 9U);
+    EXPECT_EQ((*utc)[9], 0x00U);
+}
+
+TEST_F(CurrentTimeWriterTest, writeCurrentTime_Should_ConvertLocalTimeToUtc)
+{
+    const TimeZoneSetting amsterdam = place("Europe/Amsterdam");
+    // Encode 2026-12-28 10:00:00 CET (local) -> should set clock to 09:00:00 UTC.
+    const auto localValue = encodeCurrentTime(VALID_TIME + 3600);
+    ASSERT_TRUE(localValue.has_value());
+
+    EXPECT_EQ(writeCurrentTime(localValue->data(), localValue->size(), mDispatcher, mClock, amsterdam),
+              SetTimeResult::OK);
+    EXPECT_EQ(mClock.now(), VALID_TIME);
+}
+
+TEST_F(CurrentTimeWriterTest, writeCurrentTime_Should_RejectNonexistentDstGapTime)
+{
+    const TimeZoneSetting amsterdam = place("Europe/Amsterdam");
+    // 2027-03-28 02:30:00 CET does not exist (spring-forward gap 02:00 -> 03:00).
+    const CurrentTimeValue gapValue = {0xEB, 0x07, 3, 28, 2, 30, 0, 7, 0, 0};
+
+    EXPECT_EQ(writeCurrentTime(gapValue.data(), gapValue.size(), mDispatcher, mClock, amsterdam),
+              SetTimeResult::INVALID_VALUE);
+    EXPECT_EQ(mRequests, 0);
+}

@@ -25,6 +25,13 @@ namespace bt_cts
      */
     void update(const TimeZoneSetting &timeZone);
 
+    /**
+     * @brief Notify subscribed phones that the Current Time value changed.
+     *
+     * @param adjustReason Bitfield from `CurrentTimeAdjustReason`.
+     */
+    void notifyCurrentTime(uint8_t adjustReason);
+
 } // namespace bt_cts
 
 #endif // BT_CTS_H

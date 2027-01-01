@@ -160,6 +160,20 @@ struct SetClock
     time_t time{0};
 };
 
+/// Adjust-reason bits for the Current Time Service notification (CTS 1.1 §3.1.1.4).
+struct CurrentTimeAdjustReason
+{
+    static constexpr uint8_t MANUAL_TIME_UPDATE = 0x01U;
+    static constexpr uint8_t CHANGE_OF_TIME_ZONE = 0x04U;
+    static constexpr uint8_t CHANGE_OF_DST_OFFSET = 0x08U;
+};
+
+/// Sent by PumpService when the clock, time zone, or DST offset changes.
+struct CurrentTimeChanged
+{
+    uint8_t adjustReason{0U};
+};
+
 /// The user chose a time zone on the pump. This also answers a waiting time zone from the phone.
 struct SetTimeZone
 {

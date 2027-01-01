@@ -34,6 +34,9 @@ ControlService::ControlService(EventDispatcher &dispatcher) : mDispatcher(dispat
         }
     }) && ok;
     ok = mDispatcher.subscribe<BatteryStatus>([](const BatteryStatus &status) { bt_bas::update(status); }) && ok;
+    ok = mDispatcher.subscribe<CurrentTimeChanged>([](const CurrentTimeChanged &change) {
+        bt_cts::notifyCurrentTime(change.adjustReason);
+    }) && ok;
     if (!ok)
     {
         LOG_ERR("ControlService failed to subscribe to all events");
