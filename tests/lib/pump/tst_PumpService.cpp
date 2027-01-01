@@ -4562,23 +4562,23 @@ TEST_F(HistoryTest, tempBasal_Should_End_When_ALowerLimitCancelsIt)
 
 TEST_F(HistoryTest, page_Should_ReturnTheEntriesInOrder)
 {
-    // Arrange
+    // Arrange: StopTherapy and ResumeTherapy each log THERAPY_STATE_CHANGED (2 IDS records each)
     dispatchAndFlush(StopTherapy{});
     dispatchAndFlush(ResumeTherapy{});
     const uint32_t end = ledger().getNextLogSequence();
-    ASSERT_GE(end, 2U);
+    ASSERT_GE(end, 4U);
 
     // Act
-    dispatchAndFlush(RequestHistoryPage{end - 2U});
+    dispatchAndFlush(RequestHistoryPage{end - 4U});
     dispatchAndFlush(RequestHistoryPage{end});
 
     // Assert
     ASSERT_EQ(mPages.size(), 2U);
     EXPECT_TRUE(mPages[0].valid);
-    EXPECT_EQ(mPages[0].firstSequence, end - 2U);
+    EXPECT_EQ(mPages[0].firstSequence, end - 4U);
     ASSERT_EQ(mPages[0].count, 2U);
-    EXPECT_EQ(mPages[0].entries[0].sequence, end - 2U);
-    EXPECT_EQ(mPages[0].entries[1].sequence, end - 1U);
+    EXPECT_EQ(mPages[0].entries[0].sequence, end - 4U);
+    EXPECT_EQ(mPages[0].entries[1].sequence, end - 2U);
     EXPECT_TRUE(mPages[1].valid);
     EXPECT_EQ(mPages[1].count, 0U);
     EXPECT_EQ(mSnapshot.nextHistorySequence, end);

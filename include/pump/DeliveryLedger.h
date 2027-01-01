@@ -534,6 +534,8 @@ private:
     struct LogPageMeta
     {
         uint32_t firstSequence{0U};
+        uint32_t nextSequence{0U};
+        uint32_t pageOrder{0U};
         uint16_t count{0U};
         bool valid{false};
     };
@@ -636,6 +638,7 @@ private:
     uint16_t mActiveLogPageCount{0U};
     size_t mPhysicalLogCount{0U};
     uint32_t mNextSequence{1U};
+    uint32_t mNextPageOrder{1U};
     uint32_t mPersistedSeqFloor{0U};
     bool mSeqFloorCorrupt{false};
     bool mLogReadFailed{false};

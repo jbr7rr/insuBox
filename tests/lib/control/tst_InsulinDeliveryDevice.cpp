@@ -757,7 +757,7 @@ TEST_F(HistoryTest, export_Should_SendEveryRecordOnceBeforeTheResponse)
     ASSERT_EQ(sNotified.size(), 20U);
     for (size_t i = 0U; i < sNotified.size(); ++i)
     {
-        EXPECT_EQ(sNotified[i][2], i * 4U);
+        EXPECT_EQ(sNotified[i][2], i);
     }
     EXPECT_EQ(mPageRequests, (std::vector<uint32_t>{0U, 16U, 20U}));
     EXPECT_EQ(responses(), (Responses{REPORT_OK}));

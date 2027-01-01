@@ -33,6 +33,7 @@ namespace DailyTotalDetail
 {
     constexpr uint32_t DATE_TIME_CHANGED_FLAG = 0x80000000U; ///< Set when the wall clock was shifted during that day.
     constexpr uint32_t BASAL_MASK = 0x7FFFFFFFU;             ///< Remaining bits hold daily basal in 0.001 U.
+    constexpr uint16_t FIRST_DAY = 20089U;                   ///< 2025-01-01; older test pumps stored other values here.
 } // namespace DailyTotalDetail
 
 namespace ReferenceTimeCode
@@ -117,6 +118,55 @@ namespace history_detail
         return (milli > 0.0f) ? static_cast<uint32_t>(std::min(milli, static_cast<float>(max))) : 0U;
     }
 } // namespace history_detail
+
+/// Maximum number of IDS History Data records produced by one `LedgerLogEntry`.
+constexpr uint32_t MAX_IDS_RECORDS_PER_ENTRY = 3U;
+
+/**
+ * @brief Return how many IDS History Data records one ledger entry exports (`0..MAX_IDS_RECORDS_PER_ENTRY`).
+ *
+ * Internal audit entries return `0` and consume no IDS sequence numbers.
+ *
+ * @param entry Pump history entry.
+ * @return Number of exported IDS records.
+ */
+inline uint32_t idsRecordCount(const LedgerLogEntry &entry)
+{
+    if (!std::isfinite(entry.units))
+    {
+        return 0U;
+    }
+    const uint16_t high = history_detail::high(entry.detail);
+    switch (entry.type)
+    {
+    case LedgerEventType::REFERENCE_TIME:
+        return 1U;
+    case LedgerEventType::BASAL_RATE_CHANGED:
+    case LedgerEventType::BASAL_PROFILE_BLOCK_CHANGED:
+    case LedgerEventType::THERAPY_STATE_CHANGED:
+    case LedgerEventType::PRIME:
+        return 2U;
+    case LedgerEventType::DAILY_TOTAL:
+        return (entry.code >= DailyTotalDetail::FIRST_DAY) ? 2U : 0U;
+    case LedgerEventType::BOLUS_PROGRAMMED:
+    case LedgerEventType::BOLUS_DELIVERED:
+    case LedgerEventType::BOLUS_ABORTED:
+    case LedgerEventType::TBR_STARTED:
+    case LedgerEventType::TBR_CHANGED:
+    case LedgerEventType::TBR_ENDED:
+        return 3U;
+    case LedgerEventType::BROWNOUT_RECONCILED:
+        return (high != 0U) ? 3U : 0U;
+    case LedgerEventType::ALARM:
+    case LedgerEventType::FAULT:
+        return (entry.code != 0U &&
+                (high == AnnunciationEventState::PENDING || high == AnnunciationEventState::CONFIRMED))
+                   ? 3U
+                   : 0U;
+    default:
+        return 0U;
+    }
+}
 
 /// Ask for a part of the history. `HistoryPage` follows, also when it fails.
 struct RequestHistoryPage

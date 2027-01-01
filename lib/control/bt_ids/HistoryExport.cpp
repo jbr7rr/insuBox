@@ -77,7 +77,7 @@ void HistoryExport::start(const uint8_t *request, size_t length)
         respond(check);
         return;
     }
-    mNextSequence = mFirstNumber / ids_history_codec::NUMBERS_PER_ENTRY;
+    mNextSequence = mFirstNumber;
     mState = State::NEED_PAGE;
 }
 
@@ -109,7 +109,8 @@ HistoryExport::Step HistoryExport::next()
     Step step{};
     if (mState == State::PAGE_READY && !loadRecords())
     {
-        mNextSequence = mPage.entries[mPage.count - 1U].sequence + 1U;
+        const LedgerLogEntry &last = mPage.entries[mPage.count - 1U];
+        mNextSequence = last.sequence + idsRecordCount(last);
         mState = State::NEED_PAGE;
     }
     switch (mState)
@@ -139,7 +140,7 @@ bool HistoryExport::loadRecords()
     // At most one page: 16 entries of 3 records
     while (mEntryIndex < mPage.count)
     {
-        const uint32_t firstNumber = mPage.entries[mEntryIndex].sequence * ids_history_codec::NUMBERS_PER_ENTRY;
+        const uint32_t firstNumber = mPage.entries[mEntryIndex].sequence;
         for (; mRecordIndex < mRecords.count; ++mRecordIndex)
         {
             if (firstNumber + mRecordIndex < mFirstNumber)

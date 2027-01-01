@@ -22,9 +22,6 @@ ics_notes:
   assumed=true flag and listed in ixit.pending so BV-03-C to BV-05-C can execute against the implemented Snooze and Confirm
   Annunciation procedures. They are not reconciled applicability evidence. No product severity tier is mapped to these items.
 known_gaps:
-- case: IDS/SEN/CCP/BV-01-C
-  expected: KNOWN_DEVIATION
-  reason: IDD Status indication follows the Command Control Point response on a Stop to Run transition (issue #81).
 - case: IDS/SEN/CCP/BV-02-C
   expected: KNOWN_DEVIATION
   reason: IDS 6/2 Set Flight Mode is mandatory in IDS 1.0.1 §3.7.2.3, but firmware refuses the command
@@ -33,34 +30,12 @@ known_gaps:
   expected: KNOWN_DEVIATION
   reason: Reset Template Status returns Procedure not applicable 0x74 because the single basal profile template is
     always active (issue #83).
-- case: IDS/SEN/RAR/BV-01-C
-  expected: KNOWN_DEVIATION
-  reason: >-
-    Sequence Numbers have gaps between pump history entries because each entry reserves four numbers; the supported
-    all_records__sequence and greater_or_equal__sequence variants fail the increment-by-one verdict (issue #84).
-    IDS 1.0.1 §3.10.4.2 notes internal-storage gaps, but the RAR verdict requires +1 for successive notifications.
-- case: IDS/SEN/HDE/BV-01-C
-  expected: KNOWN_DEVIATION
-  reason: >-
-    Sequence Numbers have gaps between pump history entries because each entry reserves four numbers; IDS.TS.p1 §4.9
-    HDE/BV-01-C requires increment by 1 for successive notifications (issue #84).
-- case: IDS/SEN/HDE/BV-02-C
-  pattern: pattern_11_basal_rate_profile_time_block_changed
-  expected: KNOWN_DEVIATION
-  reason: IDS 3/2 AND IDS 2/7 is true, but firmware has no Basal Rate Profile Template Time Block Changed event; only
-    Delivered Basal Rate Changed is exported on profile writes (issue #86).
-- case: IDS/SEN/HDE/BV-02-C
-  pattern: pattern_12_total_daily_insulin_delivery
-  expected: KNOWN_DEVIATION
-  reason: Total Daily Insulin Delivery follows a clock change with Flags 0x00 and does not set Date Time Changed Warning
-    (issue #88).
 - case: IDS/SEN/HDE/BV-02-C
   prerequisite: initial condition requires no stored records
   expected: TEST_LIMITATION
   reason: >-
     A fresh native_sim pump records one boot Reference Time event before a phone can connect, and deletion is unsupported.
-    The test verifies that controlled boot baseline and filters every pattern from the next sequence number; this
-    empty-history prerequisite limitation is separate from issue #86.
+    The test verifies that controlled boot baseline and filters every pattern from the next sequence number.
 scope:
   transports:
   - LE

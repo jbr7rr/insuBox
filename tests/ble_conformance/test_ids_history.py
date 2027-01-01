@@ -75,7 +75,6 @@ TBR_RATE = 0.5
 TBR_MINUTES = 30
 LARGE_HISTORY_RECORDS = 100
 LARGE_HISTORY_TBR_PAIRS = 17
-HISTORY_ENTRY_NUMBER_RESERVATION = 4
 EVENT_TIMEOUT = 10
 STOPPED_NOTIFICATION_WAIT = 0.5
 
@@ -368,14 +367,6 @@ def _verify_report_records(notifications, expected, response):
     for previous, current in zip(numbers, numbers[1:]):
         assert current > previous, (
             f"Report Stored Records Sequence Numbers are not strictly increasing: {numbers}"
-        )
-    for previous, current in zip(numbers, numbers[1:]):
-        if current == previous + 1:
-            continue
-        next_entry_start = (previous // HISTORY_ENTRY_NUMBER_RESERVATION + 1) * HISTORY_ENTRY_NUMBER_RESERVATION
-        assert current == next_entry_start, (
-            f"Report Stored Records Sequence Number {current} after {previous} is neither consecutive "
-            f"nor the next reserved entry start {next_entry_start}"
         )
     for previous, current in zip(numbers, numbers[1:]):
         assert current == previous + 1, (
@@ -706,9 +697,8 @@ async def test_racp_sequence_verdict_rejects_duplicates_and_unrelated_jumps():
             _verify_report_records(duplicates, duplicates, _response_code(REPORT_RECORDS, SUCCESS))
         assert "does not increment by 1" not in str(error.value)
     jump = history_records((4, 400))
-    with pytest.raises(AssertionError, match="neither consecutive nor the next reserved entry start 8") as error:
+    with pytest.raises(AssertionError, match="Sequence Number 400 after 4 does not increment by 1"):
         _verify_report_records(jump, jump, _response_code(REPORT_RECORDS, SUCCESS))
-    assert "does not increment by 1" not in str(error.value)
 
 async def _command_request(channel, command, request, message):
     await write_characteristic_value(channel, command.declaration.value_handle, request)
@@ -797,23 +787,10 @@ def _verify_batch_numbers(notifications, minimum, label):
     return numbers
 
 
-def _verify_number_reservation(notifications, label):
+def _verify_history_sequence(notifications):
     numbers = [record.number for record in notifications]
     for previous, current in zip(numbers, numbers[1:]):
-        assert current > previous, f"{label}: Sequence Numbers are not strictly increasing: {numbers}"
-    for previous, current in zip(numbers, numbers[1:]):
-        if current == previous + 1:
-            continue
-        next_entry_start = (previous // HISTORY_ENTRY_NUMBER_RESERVATION + 1) * HISTORY_ENTRY_NUMBER_RESERVATION
-        assert current == next_entry_start, (
-            f"{label}: Sequence Number {current} after {previous} is neither consecutive "
-            f"nor the next reserved entry start {next_entry_start}"
-        )
-    return numbers
-
-
-def _verify_history_sequence(notifications):
-    numbers = _verify_number_reservation(notifications, "History Data")
+        assert current > previous, f"History Data: Sequence Numbers are not strictly increasing: {numbers}"
     for previous, current in zip(numbers, numbers[1:]):
         assert current == previous + 1, (
             f"History Data Sequence Number {current} after {previous} does not increment by 1"
@@ -1141,7 +1118,7 @@ async def test_IDS_SEN_HDE_BV_02_C(pump, new_phone):
     ], "HDE/BV-02-C setup changed the boot Reference Time baseline"
     baseline_minimum = boot_records[0].number if boot_records else 0
     _verify_batch_numbers(baseline, baseline_minimum, "HDE/BV-02-C baseline")
-    _verify_number_reservation(baseline, "HDE/BV-02-C baseline")
+    _verify_history_sequence(baseline)
     assert baseline[-1].event_type == PRIMING_DONE_EVENT, (
         "HDE/BV-02-C ready-pump baseline did not end with Priming Done"
     )

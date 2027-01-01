@@ -101,6 +101,7 @@ namespace
     struct LogPageBlob
     {
         uint32_t firstSequence;
+        uint32_t pageOrder;
         uint16_t count;
         uint16_t pageIndex;
         std::array<LedgerLogEntry, DeliveryLedger::LOG_PAGE_ENTRIES> entries;
@@ -576,6 +577,7 @@ void DeliveryLedger::resetLogPageState()
     mActiveLogPageCount = 0U;
     mPhysicalLogCount = 0U;
     mNextSequence = 1U;
+    mNextPageOrder = 1U;
     mPersistedSeqFloor = 0U;
     mSeqFloorCorrupt = false;
     mLogReadFailed = false;
@@ -631,7 +633,8 @@ void DeliveryLedger::loadLogPages()
     resetLogPageState();
     loadLogSequenceFloor();
     bool foundAny = false;
-    uint32_t maxLastSeq = 0U;
+    uint32_t maxNextSeq = 1U;
+    uint32_t maxPageOrder = 0U;
 
     for (size_t pageIdx = 0U; pageIdx < LOG_PAGE_COUNT; ++pageIdx)
     {
@@ -654,7 +657,7 @@ void DeliveryLedger::loadLogPages()
         if (readRc != 0 || len != sizeof(VersionedBlob<LogPageBlob>) || pageBlob->magic != LEDGER_MAGIC ||
             pageBlob->version != LEDGER_VERSION || pageBlob->payload.count == 0U ||
             pageBlob->payload.count > LOG_PAGE_ENTRIES || pageBlob->payload.pageIndex != pageIdx ||
-            pageBlob->payload.firstSequence == 0U)
+            pageBlob->payload.firstSequence == 0U || pageBlob->payload.pageOrder == 0U)
         {
             LOG_ERR("Corrupted log page %zu (rc=%d len=%zu); failing closed until explicit reset", pageIdx, readRc,
                     len);
@@ -665,16 +668,30 @@ void DeliveryLedger::loadLogPages()
         }
 
         const LogPageBlob &page = pageBlob->payload;
+        uint32_t pageNextSeq = page.firstSequence;
+        for (uint16_t i = 0U; i < page.count; ++i)
+        {
+            const uint32_t entryEnd = page.entries[i].sequence + idsRecordCount(page.entries[i]);
+            if (entryEnd > pageNextSeq)
+            {
+                pageNextSeq = entryEnd;
+            }
+        }
         mLogPageMeta[pageIdx].firstSequence = page.firstSequence;
+        mLogPageMeta[pageIdx].nextSequence = pageNextSeq;
+        mLogPageMeta[pageIdx].pageOrder = page.pageOrder;
         mLogPageMeta[pageIdx].count = page.count;
         mLogPageMeta[pageIdx].valid = true;
         mPhysicalLogCount += page.count;
 
-        const uint32_t lastSeq = page.firstSequence + static_cast<uint32_t>(page.count) - 1U;
-        if (!foundAny || lastSeq > maxLastSeq)
+        if (pageNextSeq > maxNextSeq)
+        {
+            maxNextSeq = pageNextSeq;
+        }
+        if (!foundAny || page.pageOrder > maxPageOrder)
         {
             foundAny = true;
-            maxLastSeq = lastSeq;
+            maxPageOrder = page.pageOrder;
             mActiveLogPageIdx = static_cast<uint8_t>(pageIdx);
             mActiveLogPageCount = page.count;
             mActiveLogPage = page.entries;
@@ -683,7 +700,8 @@ void DeliveryLedger::loadLogPages()
 
     if (foundAny)
     {
-        mNextSequence = maxLastSeq + 1U;
+        mNextSequence = maxNextSeq;
+        mNextPageOrder = maxPageOrder + 1U;
     }
     if (mPersistedSeqFloor > mNextSequence)
     {
@@ -898,7 +916,7 @@ int DeliveryLedger::recoverLogPages()
     // Advance durable sequence floor BEFORE deleting any damaged page so a power cut cannot reuse sequence numbers
     const size_t bumpPages = (corruptedCount > 0U) ? corruptedCount : (mSeqFloorCorrupt ? 1U : 0U);
     const uint32_t baseSeq = std::max(mNextSequence, mPersistedSeqFloor);
-    const uint32_t floorSeq = baseSeq + static_cast<uint32_t>(bumpPages * LOG_PAGE_ENTRIES);
+    const uint32_t floorSeq = baseSeq + static_cast<uint32_t>(bumpPages * LOG_PAGE_ENTRIES * MAX_IDS_RECORDS_PER_ENTRY);
     const int floorRc = persistLogSequenceFloor(floorSeq);
     if (floorRc != 0)
     {
@@ -1607,8 +1625,7 @@ int DeliveryLedger::appendLog(LedgerEventType type, float units, uint16_t code, 
         }
     }
 
-    const bool pageGap = (mActiveLogPageCount > 0U) &&
-                         (mNextSequence != mLogPageMeta[mActiveLogPageIdx].firstSequence + mActiveLogPageCount);
+    const bool pageGap = (mActiveLogPageCount > 0U) && (mNextSequence != mLogPageMeta[mActiveLogPageIdx].nextSequence);
     if (mActiveLogPageCount >= LOG_PAGE_ENTRIES || pageGap)
     {
         if (mLogUnsaved && persistActiveLogPage() != 0)
@@ -1643,6 +1660,9 @@ int DeliveryLedger::appendLog(LedgerEventType type, float units, uint16_t code, 
     if (mActiveLogPageCount == 0U)
     {
         mLogPageMeta[mActiveLogPageIdx].firstSequence = entry.sequence;
+        mLogPageMeta[mActiveLogPageIdx].nextSequence = entry.sequence;
+        mLogPageMeta[mActiveLogPageIdx].pageOrder = mNextPageOrder;
+        ++mNextPageOrder;
         mLogPageMeta[mActiveLogPageIdx].valid = true;
     }
 
@@ -1650,7 +1670,8 @@ int DeliveryLedger::appendLog(LedgerEventType type, float units, uint16_t code, 
     ++mActiveLogPageCount;
     mLogPageMeta[mActiveLogPageIdx].count = mActiveLogPageCount;
     ++mPhysicalLogCount;
-    ++mNextSequence;
+    mNextSequence += idsRecordCount(entry);
+    mLogPageMeta[mActiveLogPageIdx].nextSequence = mNextSequence;
 
     return persistActiveLogPage();
 }
@@ -1752,7 +1773,7 @@ void DeliveryLedger::collectOrderedLogPages(std::array<uint8_t, LOG_PAGE_COUNT> 
             continue;
         }
         size_t insertPos = outPageCount;
-        while (insertPos > 0U && mLogPageMeta[outOrder[insertPos - 1U]].firstSequence > mLogPageMeta[p].firstSequence)
+        while (insertPos > 0U && mLogPageMeta[outOrder[insertPos - 1U]].pageOrder > mLogPageMeta[p].pageOrder)
         {
             outOrder[insertPos] = outOrder[insertPos - 1U];
             --insertPos;
@@ -1848,28 +1869,28 @@ bool DeliveryLedger::readLogPageBySequence(uint32_t minSequence, LedgerLogEntry 
 
         const size_t startOffset = skip;
         skip = 0U;
-        const uint32_t pageLastSeq = meta.firstSequence + static_cast<uint32_t>(meta.count) - 1U;
-        if (pageLastSeq < minSequence)
+        if (meta.nextSequence <= minSequence)
         {
             continue;
         }
 
-        const size_t seqOffset =
-            (minSequence > meta.firstSequence) ? static_cast<size_t>(minSequence - meta.firstSequence) : 0U;
-        const size_t beginOffset = (seqOffset > startOffset) ? seqOffset : startOffset;
-
-        for (size_t off = beginOffset; off < meta.count && outCount < maxEntries; ++off)
+        for (size_t off = startOffset; off < meta.count && outCount < maxEntries; ++off)
         {
             LedgerLogEntry entry{};
             if (!readLogEntryFromPage(pageIdx, off, entry))
             {
                 return false;
             }
+            const uint32_t recordCount = idsRecordCount(entry);
+            if (recordCount == 0U || entry.sequence + recordCount <= minSequence)
+            {
+                continue;
+            }
             if (expectedNextSeq != 0U && entry.sequence != expectedNextSeq && outGapDetected != nullptr)
             {
                 *outGapDetected = true;
             }
-            expectedNextSeq = entry.sequence + 1U;
+            expectedNextSeq = entry.sequence + recordCount;
             outEntries[outCount] = entry;
             ++outCount;
         }
@@ -2158,6 +2179,7 @@ int DeliveryLedger::persistActiveLogPage()
     blob->version = LEDGER_VERSION;
     blob->reserved = 0U;
     blob->payload.firstSequence = mLogPageMeta[mActiveLogPageIdx].firstSequence;
+    blob->payload.pageOrder = mLogPageMeta[mActiveLogPageIdx].pageOrder;
     blob->payload.count = mActiveLogPageCount;
     blob->payload.pageIndex = mActiveLogPageIdx;
     blob->payload.entries = mActiveLogPage;

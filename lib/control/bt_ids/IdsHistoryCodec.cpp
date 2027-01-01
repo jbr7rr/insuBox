@@ -10,7 +10,6 @@ namespace
     constexpr uint8_t STANDARD_TIME = 0U;
     constexpr int TM_YEAR_BASE = 1900;
     constexpr time_t SECONDS_PER_DAY = 86400;
-    constexpr uint16_t FIRST_DAY = 20089U; // 2025-01-01, as in the Current Time Service
     constexpr uint8_t PROGRAMMED_HAS_ACTIVATION_TYPE = BIT(2);
     constexpr uint8_t DELIVERED_HAS_ACTIVATION_TYPE = BIT(0);
     constexpr uint8_t DELIVERED_HAS_END_REASON = BIT(1);
@@ -25,8 +24,7 @@ namespace
         {
             IdsPacket &packet = mRecords.packets[mRecords.count];
             packet.add16(static_cast<uint16_t>(type));
-            packet.add32(mEntry.sequence * ids_history_codec::NUMBERS_PER_ENTRY +
-                         static_cast<uint32_t>(mRecords.count));
+            packet.add32(mEntry.sequence + static_cast<uint32_t>(mRecords.count));
             packet.add16(0U); // Seconds since the Reference Time record of this entry
             ++mRecords.count;
             return packet;
@@ -283,7 +281,7 @@ ids_history_codec::Records ids_history_codec::encode(const LedgerLogEntry &entry
         encoder.addTherapyState();
         break;
     case LedgerEventType::DAILY_TOTAL:
-        if (entry.code >= FIRST_DAY) // Test pumps with older firmware stored something else here
+        if (entry.code >= DailyTotalDetail::FIRST_DAY) // Test pumps with older firmware stored something else here
         {
             encoder.addDailyTotal();
         }
