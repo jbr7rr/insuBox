@@ -4539,6 +4539,49 @@ TEST_F(HistoryTest, safetyLimitsClamp_Should_LogProfileBlockOnlyWhenProfileChang
     EXPECT_EQ(entries(LedgerEventType::BASAL_PROFILE_BLOCK_CHANGED).size(), 3U);
 }
 
+TEST_F(HistoryTest, basalTemplates_Should_ClampAllSlots_RejectStaleScreenSave_And_NotifyOnSwitch)
+{
+    // Arrange — template 1 active at 1.0 U/h, inactive template 2 at 4.0 U/h
+    PumpTherapySnapshot latest{};
+    ASSERT_TRUE(mDispatcher.subscribe<PumpTherapySnapshot>([&](const PumpTherapySnapshot &snap) { latest = snap; }));
+    BasalProfile p1{};
+    p1.segmentCount = 1U;
+    p1.segments[0] = {0U, 1.0f};
+    BasalProfile p2{};
+    p2.segmentCount = 1U;
+    p2.segments[0] = {0U, 4.0f};
+    dispatchAndFlush(BasalProfileUpdate{p1, RequestId{RequestSource::PHONE, 1U}, 1U});
+    ASSERT_EQ(latest.phoneProfileChanges, 1U);
+    dispatchAndFlush(BasalProfileUpdate{p2, RequestId{RequestSource::PHONE, 2U}, 2U});
+    EXPECT_EQ(latest.phoneProfileChanges, 1U); // Inactive write does not notify
+
+    // Act — lower maxBasalRateUph to 2.0 U/h, then activate template 2
+    SafetyLimits lower = mService.getSafetySupervisor().getLimits();
+    lower.maxBasalRateUph = 2.0f;
+    dispatchAndFlush(SafetyLimitsUpdate{lower});
+
+    // Assert — inactive template 2 was clamped and logged
+    EXPECT_FLOAT_EQ(latest.basalTemplates.slot(2U).segments[0].rateUph, 2.0f);
+    const auto blocks = entries(LedgerEventType::BASAL_PROFILE_BLOCK_CHANGED);
+    ASSERT_EQ(blocks.size(), 3U);
+    EXPECT_FLOAT_EQ(blocks[2].units, 2.0f);
+    EXPECT_EQ(blocks[2].detail, history_detail::pack(1U, 2U));
+
+    // Act — activate template 2 from phone
+    dispatchAndFlush(BasalTemplateActivate{2U, RequestId{RequestSource::PHONE, 3U}});
+    EXPECT_EQ(latest.basalTemplates.activeTemplate, 2U);
+    EXPECT_FLOAT_EQ(latest.basalProfile.segments[0].rateUph, 2.0f);
+    EXPECT_EQ(latest.phoneProfileChanges, 2U);
+
+    // Act — stale screen save targeting template 1 must be refused without changing template 2
+    BasalProfile stale{};
+    stale.segmentCount = 1U;
+    stale.segments[0] = {0U, 1.5f};
+    dispatchAndFlush(BasalProfileUpdate{stale, RequestId{RequestSource::PUMP_SCREEN, 4U}, 1U});
+    EXPECT_FLOAT_EQ(latest.basalTemplates.slot(1U).segments[0].rateUph, 1.0f);
+    EXPECT_FLOAT_EQ(latest.basalTemplates.slot(2U).segments[0].rateUph, 2.0f);
+}
+
 TEST_F(HistoryTest, tempBasal_Should_End_When_ALowerLimitCancelsIt)
 {
     // Arrange

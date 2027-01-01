@@ -85,8 +85,9 @@ public:
      * @brief Request saving an updated 24-hour basal schedule profile.
      *
      * @param profile Validated basal profile to persist and activate.
+     * @param templateNumber 1-based template captured when editing started, or 0 for active.
      */
-    virtual void basalProfileUpdateRequest(const BasalProfile &profile) = 0;
+    virtual void basalProfileUpdateRequest(const BasalProfile &profile, uint8_t templateNumber = 0U) = 0;
 
     /**
      * @brief Request updating persisted patient-type and therapy safety limits.

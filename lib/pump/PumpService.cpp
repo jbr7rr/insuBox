@@ -1861,7 +1861,9 @@ void PumpService::handleBasalProfileUpdate(const BasalProfileUpdate &update)
         utils::lock_guard lock(mMutex);
         const uint8_t activeTemplate = mLedger.getBasalTemplates().activeTemplate;
         const uint8_t targetTemplate = (update.templateNumber == 0U) ? activeTemplate : update.templateNumber;
-        if (!BasalProfileTemplates::isValidTemplateNumber(targetTemplate))
+        if (!BasalProfileTemplates::isValidTemplateNumber(targetTemplate) ||
+            (update.request.source == RequestSource::PUMP_SCREEN && update.templateNumber != 0U &&
+             update.templateNumber != activeTemplate))
         {
             decision = SafetyDecision{false, SafetyRejectReason::INVALID_INPUT, std::nullopt};
         }
@@ -1883,8 +1885,8 @@ void PumpService::handleBasalProfileUpdate(const BasalProfileUpdate &update)
                 {
                     accrueBasalLocked(now);
                     (void)mBasalScheduler.setProfile(update.profile, mSafetySupervisor.getLimits().maxBasalRateUph);
+                    mPhoneProfileChanges += (update.request.source == RequestSource::PHONE) ? 1U : 0U;
                 }
-                mPhoneProfileChanges += (update.request.source == RequestSource::PHONE) ? 1U : 0U;
                 logBasalProfileBlocksLocked(update.profile, targetTemplate, now);
                 if (targetTemplate == activeTemplate)
                 {
@@ -1918,19 +1920,33 @@ void PumpService::handleBasalTemplateActivate(const BasalTemplateActivate &reque
         }
         else
         {
-            const bool changed = templates.activeTemplate != request.templateNumber;
-            const int rc = mLedger.activateBasalTemplate(request.templateNumber);
-            if (rc != 0)
+            const BasalProfile &targetProfile = templates.slot(request.templateNumber);
+            decision = mSafetySupervisor.evaluateBasalProfile(targetProfile);
+            if (decision.allowed)
             {
-                decision = SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE};
-            }
-            else if (changed)
-            {
-                const time_t now = mClock.now();
-                accrueBasalLocked(now);
-                (void)mBasalScheduler.setProfile(mLedger.getBasalProfile(),
-                                                 mSafetySupervisor.getLimits().maxBasalRateUph);
-                logEffectiveBasalRateIfChangedLocked(now);
+                const uint8_t previousActive = templates.activeTemplate;
+                const bool changed = previousActive != request.templateNumber;
+                const int rc = mLedger.activateBasalTemplate(request.templateNumber);
+                if (rc != 0)
+                {
+                    decision = SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE};
+                }
+                else if (changed)
+                {
+                    const time_t now = mClock.now();
+                    accrueBasalLocked(now);
+                    if (!mBasalScheduler.setProfile(targetProfile, mSafetySupervisor.getLimits().maxBasalRateUph))
+                    {
+                        (void)mLedger.activateBasalTemplate(previousActive);
+                        decision =
+                            SafetyDecision{false, SafetyRejectReason::INVALID_INPUT, AnnunciationType::SYSTEM_ISSUE};
+                    }
+                    else
+                    {
+                        mPhoneProfileChanges += (request.request.source == RequestSource::PHONE) ? 1U : 0U;
+                        logEffectiveBasalRateIfChangedLocked(now);
+                    }
+                }
             }
         }
     }
@@ -2001,20 +2017,30 @@ void PumpService::handleSafetyLimitsUpdate(const SafetyLimitsUpdate &update)
                 const time_t now = mClock.now();
                 accrueBasalLocked(now);
                 (void)mSafetySupervisor.setLimits(update.limits);
-                const BasalProfile previousProfile = mBasalScheduler.getProfile();
+                const BasalProfileTemplates beforeTemplates = mLedger.getBasalTemplates();
                 const bool hadTbr = mBasalScheduler.isTbrActive();
                 clampedActiveBasal = mBasalScheduler.enforceMaxBasalRate(update.limits.maxBasalRateUph);
                 if (hadTbr && !mBasalScheduler.isTbrActive())
                 {
                     logTbrEndedLocked(true, now);
                 }
-                if (clampedActiveBasal)
+                for (uint8_t num = 1U; num <= BasalProfileTemplates::COUNT; ++num)
                 {
-                    const BasalProfile &updatedProfile = mBasalScheduler.getProfile();
-                    (void)mLedger.saveBasalProfile(updatedProfile);
-                    if (hasBasalProfileChanged(previousProfile, updatedProfile))
+                    const BasalProfile &before = beforeTemplates.slot(num);
+                    if (before.segmentCount == 0U || before.isValid(update.limits.maxBasalRateUph))
                     {
-                        logBasalProfileBlocksLocked(updatedProfile, mLedger.getBasalTemplates().activeTemplate, now);
+                        continue;
+                    }
+                    BasalProfile clamped = before;
+                    for (uint8_t s = 0U; s < clamped.segmentCount; ++s)
+                    {
+                        clamped.segments[s].rateUph =
+                            std::min(clamped.segments[s].rateUph, update.limits.maxBasalRateUph);
+                    }
+                    (void)mLedger.saveBasalTemplate(num, clamped);
+                    if (hasBasalProfileChanged(before, clamped))
+                    {
+                        logBasalProfileBlocksLocked(clamped, num, now);
                     }
                 }
             }

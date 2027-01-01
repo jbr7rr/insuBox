@@ -63,7 +63,7 @@ protected:
     void cancelTempBasalRequest() override;
     void stopTherapyRequest() override;
     void resumeTherapyRequest() override;
-    void basalProfileUpdateRequest(const BasalProfile &profile) override;
+    void basalProfileUpdateRequest(const BasalProfile &profile, uint8_t templateNumber = 0U) override;
     void safetyLimitsUpdateRequest(const SafetyLimits &limits) override;
     void enterUpdateModeRequest() override;
     void setDateTimeRequest(time_t unixTimestamp) override;

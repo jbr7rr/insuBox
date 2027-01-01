@@ -873,12 +873,13 @@ void InsuBoxHmiDevice::showBasalEditorScreen()
 
     hmi_ui::BasalEditorCallbacks callbacks{};
     callbacks.userData = this;
-    callbacks.onSave = [](void *userData, const BasalProfile &profile) {
+    callbacks.onSave = [](void *userData, const BasalProfile &profile, uint8_t templateNumber) {
         auto *device = static_cast<InsuBoxHmiDevice *>(userData);
         if (device != nullptr)
         {
-            LOG_INF("Basal schedule save confirmed (%u segments)", static_cast<unsigned>(profile.segmentCount));
-            device->mHmiCallback.basalProfileUpdateRequest(profile);
+            LOG_INF("Basal schedule save confirmed (%u segments, template %u)",
+                    static_cast<unsigned>(profile.segmentCount), static_cast<unsigned>(templateNumber));
+            device->mHmiCallback.basalProfileUpdateRequest(profile, templateNumber);
             device->showMainScreen();
         }
     };

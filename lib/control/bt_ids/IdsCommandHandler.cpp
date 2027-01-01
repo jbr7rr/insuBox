@@ -242,8 +242,8 @@ void IdsCommandHandler::resetTemplates(const IdsCommand &command, const PumpTher
     for (uint8_t i = 0U; i < command.templateCount; ++i)
     {
         const uint8_t num = command.templateNumbers[i];
-        // Active template cannot be reset (IDS 1.0.1 §3.7.2.18).
-        if (num == pump.basalTemplates.activeTemplate)
+        // Active or unconfigured templates cannot be reset (IDS 1.0.1 §3.7.2.18).
+        if (num == pump.basalTemplates.activeTemplate || pump.basalTemplates.slot(num).segmentCount == 0U)
         {
             outcome.response =
                 ids_command_codec::responseCode(command.opCode, CommandResponse::PROCEDURE_NOT_APPLICABLE);

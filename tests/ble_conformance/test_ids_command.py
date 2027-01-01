@@ -1172,7 +1172,7 @@ BI_03_BLOCK = (1440, 1.0)
 BI_03_PATTERNS = [
     pytest.param(
         "template number out of range",
-        _profile_record([BI_03_BLOCK], 1, last=False, template=2),
+        _profile_record([BI_03_BLOCK], 1, last=False, template=4),
         id="pattern_1_template_number_out_of_range",
         marks=pytest.mark.tc("IDS/SEN/CCPE/BI-03-C", variant="pattern_1_template_number_out_of_range"),
     ),

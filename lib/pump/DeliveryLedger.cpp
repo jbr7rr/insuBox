@@ -1641,6 +1641,10 @@ int DeliveryLedger::resetBasalTemplates(uint8_t templateMask)
     {
         if ((templateMask & static_cast<uint8_t>(1U << i)) != 0U)
         {
+            if (updated.profiles[i].segmentCount == 0U)
+            {
+                return -EINVAL;
+            }
             updated.profiles[i] = BasalProfile{};
         }
     }

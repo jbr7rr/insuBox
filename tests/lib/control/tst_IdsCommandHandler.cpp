@@ -382,6 +382,8 @@ TEST_F(IdsCommandHandlerTest, templates_Should_ExposeThreeConfigurableSlots)
     EXPECT_EQ(answer(reset2.request, RequestKind::BASAL_TEMPLATE_RESET, SafetyRejectReason::NONE),
               (Bytes{0x21, 0x12, 1, 2}));
     expectRefused({0x1D, 0x12, 2, 1, 2}, NOT_APPLICABLE); // Rejects whole list if active is included
+    expectRefused({0x1D, 0x12, 1, 3}, NOT_APPLICABLE);    // Rejects unconfigured template
+    expectRefused({0x1D, 0x12, 2, 2, 3}, NOT_APPLICABLE); // Rejects whole list if any is unconfigured
 }
 
 TEST_F(IdsCommandHandlerTest, commandData_Should_BeNeededForTwoCommands)

@@ -15,7 +15,7 @@ namespace hmi_ui
     struct BasalEditorCallbacks
     {
         void *userData{nullptr};
-        void (*onSave)(void *userData, const BasalProfile &profile){nullptr};
+        void (*onSave)(void *userData, const BasalProfile &profile, uint8_t templateNumber){nullptr};
         void (*onClose)(void *userData){nullptr};
     };
 
@@ -243,6 +243,7 @@ namespace hmi_ui
 
         BasalScheduleDraft mDraft{};
         BasalProfile mLiveProfile{};
+        uint8_t mTemplateNumber{0U};
         BasalEditorCallbacks mCallbacks{};
         ViewMode mViewMode{ViewMode::LIST};
         int32_t mMaxRateCentiUph{500};

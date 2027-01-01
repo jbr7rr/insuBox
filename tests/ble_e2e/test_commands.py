@@ -135,7 +135,7 @@ async def test_basal_profile_can_be_read(pump, new_phone):
     if blocks != result(READ_PROFILE, NOT_APPLICABLE):
         assert sum(minutes for minutes, _ in blocks) == 1440
     assert await ask(commands, TEMPLATE_STATUS) == result(TEMPLATE_STATUS, SUCCESS)
-    assert (await next_value(data))[:6] == bytes([0x12, 0x12, 0x33, 1, 1, 24])
+    assert await next_value(data) == bytes([0x12, 0x12, 0x33, 1, 3, 24, 0x17])
 
 
 @pytest.mark.virtual_only
