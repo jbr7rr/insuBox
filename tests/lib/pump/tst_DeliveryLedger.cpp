@@ -2396,15 +2396,17 @@ TEST(DeliveryLedgerTest, markDateTimeChanged_Should_SurviveSameBootHistoryLockou
     DeliveryLedger ledger(storage);
     ASSERT_NE(ledger.init(), 0);
 
-    // Act — small manual clock change (no missed shift), recover history in same boot, then roll over
+    // Act — small manual clock change (no missed shift), recover history in same boot, then reboot before rollover
     ASSERT_EQ(ledger.markDateTimeChanged(), 0);
     storage.clearFailReadKey();
     ASSERT_EQ(ledger.init(), 0);
-    ASSERT_EQ(ledger.checkDailyRollover(day1Start + 86400 + 3600), 0);
 
-    // Assert
+    // Assert — fresh ledger initialized before any other history write still preserves the warning
+    DeliveryLedger rebooted(storage);
+    ASSERT_EQ(rebooted.init(), 0);
+    ASSERT_EQ(rebooted.checkDailyRollover(day1Start + 86400 + 3600), 0);
     LedgerLogEntry total{};
-    ASSERT_TRUE(ledger.getLogEntry(1U, total));
+    ASSERT_TRUE(rebooted.getLogEntry(1U, total));
     EXPECT_EQ(total.type, LedgerEventType::DAILY_TOTAL);
     EXPECT_NE(total.detail & DailyTotalDetail::DATE_TIME_CHANGED_FLAG, 0U);
 }

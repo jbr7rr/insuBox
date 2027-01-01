@@ -472,7 +472,7 @@ int DeliveryLedger::applyMissedShift()
         (void)moveHistory(deltaSec, std::numeric_limits<int64_t>::max());
         mDayDateTimeChanged = true;
     }
-    if (deltaSec != 0 || mAppliedShiftSec != mMissedShiftSec)
+    if (deltaSec != 0 || mAppliedShiftSec != mMissedShiftSec || mDayDateTimeChangedUnsaved)
     {
         mAppliedShiftSec = mMissedShiftSec;
         const int rc = persistHistory(); // Timestamps and applied total in one write
@@ -1096,11 +1096,12 @@ int DeliveryLedger::shiftDeliveryTimestamps(int64_t deltaSec, time_t now)
 
 int DeliveryLedger::markDateTimeChanged()
 {
-    if (mDayDateTimeChanged)
+    if (mDayDateTimeChanged && !mDayDateTimeChangedUnsaved)
     {
         return 0;
     }
     mDayDateTimeChanged = true;
+    mDayDateTimeChangedUnsaved = true;
     return isDeliveredTotalValid() ? persistHistory() : 0;
 }
 
@@ -2137,7 +2138,12 @@ int DeliveryLedger::persistHistory()
     blob->payload.basalCount = static_cast<uint16_t>(mBasalBucketCount);
     blob->payload.boluses = mRecentBoluses;
     blob->payload.basalBuckets = mBasalBuckets;
-    return mStorage.write(StorageKey::HISTORY, blob, sizeof(VersionedBlob<HistoryBlob>));
+    const int rc = mStorage.write(StorageKey::HISTORY, blob, sizeof(VersionedBlob<HistoryBlob>));
+    if (rc == 0)
+    {
+        mDayDateTimeChangedUnsaved = false;
+    }
+    return rc;
 }
 
 int DeliveryLedger::persistActiveLogPage()

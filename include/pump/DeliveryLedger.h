@@ -621,8 +621,9 @@ private:
     bool mTherapyStopped{false};
     bool mTherapyStopSaved{false};
     bool mClockTrusted{true};
-    bool mDayIncomplete{false};      ///< Insulin given earlier today was lost with the history.
-    bool mDayDateTimeChanged{false}; ///< Wall clock was shifted during the current local day.
+    bool mDayIncomplete{false};             ///< Insulin given earlier today was lost with the history.
+    bool mDayDateTimeChanged{false};        ///< Wall clock was shifted during the current local day.
+    bool mDayDateTimeChangedUnsaved{false}; ///< Warning was latched in RAM and not yet persisted in HISTORY.
     uint8_t mCorruptKeysMask{0U};
     uint8_t mLatchedFaultMask{FaultLockoutFlags::NONE};
 
