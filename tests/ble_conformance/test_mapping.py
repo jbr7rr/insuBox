@@ -153,6 +153,34 @@ def test_inventory_rejects_missing_ics_choice(inventory):
     assert any("missing ICS choices for IDS 2/1" in error for error in errors)
 
 
+def test_assumed_ics_allows_execution_but_keeps_coverage_open():
+    case = minimal_case(disposition="PASS")
+    applicability, cases_doc, deviations_doc = minimal_results_docs(case)
+    applicability["ics"]["IDS"]["IDS 2/1"] = {
+        "value": "pending",
+        "assumed": True,
+        "sig_reference": "x",
+        "evidence": "assumed",
+    }
+    applicability["ixit"] = {"pending": ["IDS 2/1 assumed"]}
+    cases_doc["expected_counts"] = {"total": 1, "suites": {"IDS": 1}, "groups": {"IDS/SEN/RCP": 1}}
+    cases_doc["expected_dispositions"] = {"PASS": 1}
+    assert validate_inventory(applicability, cases_doc, deviations_doc) == []
+    result = validate_results(
+        applicability,
+        cases_doc,
+        deviations_doc,
+        payload([{"case": case["id"], "variant": "default", "outcome": "passed", "steps": []}]),
+    )
+    assert result["errors"] == []
+    assert result["summary"]["assumed_ics"] == ["IDS 2/1"]
+    assert result["summary"]["full_coverage"] is False
+
+    applicability["ixit"]["pending"] = []
+    errors = validate_inventory(applicability, cases_doc, deviations_doc)
+    assert any("assumed ICS choice IDS 2/1 must be listed in ixit.pending" in error for error in errors)
+
+
 def test_inventory_accepts_pending_applicability_as_pending(inventory):
     applicability, cases_doc, deviations_doc = copy.deepcopy(inventory)
     errors = validate_inventory(applicability, cases_doc, deviations_doc)

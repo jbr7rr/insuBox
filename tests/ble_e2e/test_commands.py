@@ -256,3 +256,18 @@ async def test_basal_profile_is_written_and_kept(pump, new_phone):
     commands = await phone.subscribe(IDD_COMMAND)
     _, data = await phone.subscribe(IDD_COMMAND_DATA)
     assert await read_profile(commands, data) == profile
+
+
+async def test_basal_profile_transaction_rejects_repeated_blocks(pump, new_phone):
+    phone = await new_phone()
+    await pair(pump, phone)
+    commands = await phone.subscribe(IDD_COMMAND)
+    await phone.subscribe(IDD_COMMAND_DATA)
+    first = write_profile(1, [(180, 1.0), (330, 1.5), (345, 2.0)], last=False)
+    assert await ask(commands, first) == bytes.fromhex("F00F 00 01 01")
+    repeated_index = write_profile(1, [(45, 1.0)], last=False)
+    assert await ask(commands, repeated_index) == result(repeated_index, PLAUSIBILITY)
+
+    assert await ask(commands, first) == bytes.fromhex("F00F 00 01 01")
+    overlapping_index = write_profile(2, [(45, 1.0)], last=False)
+    assert await ask(commands, overlapping_index) == result(overlapping_index, PLAUSIBILITY)

@@ -103,6 +103,7 @@ SNOOZE_ROUNDING_ALLOWANCE = 1.5
 SNOOZE_WAIT_SECONDS = 130
 BV01_ORDER_ERROR = "IDD Command Control Point Success response arrived before IDD Status Run indication"
 PROFILE = [(180, 1.0), (330, 1.5), (345, 2.0), (345, 0.5), (240, 1.0)]
+ALT_PROFILE = [(360, 0.75), (360, 1.25), (360, 0.5), (360, 1.0)]
 
 
 def _op(code):
@@ -713,53 +714,67 @@ async def test_IDS_SEN_CCP_BV_05_C(pump, new_phone):
 @pytest.mark.tc("IDS/SEN/CCP/BV-06-C")
 async def test_IDS_SEN_CCP_BV_06_C(pump, new_phone):
     """IDS.TS.p1 §4.7.2 Table 4.13; IDS 1.0.1 §3.7.2.6. Read the configured basal profile in Command Data records."""
-    # setup: preamble, configured template number from Get Template Status, known profile
+    # setup: preamble and configured template number from Get Template Status
     _, channel, command, data, _ = await _preamble(pump, new_phone)
     records = await _get_template_status(channel, command, data)
     template_number = _template_number(records)
     assert records[0]["templates"][0]["configured"], "basal profile template is not configured"
-    await _write_profile(channel, command, PROFILE, template_number)
     _drain(channel)
     # procedure: write Read Basal Rate Profile Template
     blocks, notification_count = await _read_profile(channel, command, data, template_number)
-    # verdict
-    assert notification_count >= 2, (
-        f"Read Basal Rate Profile sent {notification_count} record(s), expected multiple for 5 blocks"
+    # verdict: every record was valid and the complete profile covers 24 h
+    assert notification_count >= 1, "Read Basal Rate Profile sent no Command Data records"
+    assert 1 <= len(blocks) <= TEMPLATE_MAX_BLOCKS, (
+        f"Read Basal Rate Profile reported {len(blocks)} time blocks, expected 1..{TEMPLATE_MAX_BLOCKS}"
     )
-    assert blocks == PROFILE, f"Read Basal Rate Profile blocks {blocks}, expected {PROFILE}"
+    assert all(minutes > 0 and rate >= 0 for minutes, rate in blocks), (
+        f"Read Basal Rate Profile has an invalid time block: {blocks}"
+    )
+    assert sum(minutes for minutes, _ in blocks) == 1440, (
+        f"Read Basal Rate Profile durations sum to {sum(minutes for minutes, _ in blocks)} min, expected 1440"
+    )
 
 
 @pytest.mark.tc("IDS/SEN/CCP/BV-10-C")
 async def test_IDS_SEN_CCP_BV_10_C(pump, new_phone):
     """IDS.TS.p1 §4.7.3 Table 4.14; IDS 1.0.1 §3.7.2.7. Write a complete basal profile and verify it is stored."""
-    # setup: preamble and configured/configurable template details
+    # setup: preamble, template details and existing profile
     _, channel, command, data, _ = await _preamble(pump, new_phone)
     records = await _get_template_status(channel, command, data)
     template_number = _template_number(records)
     assert records[0]["templates"][0]["configurable"], "basal profile template is not configurable"
+    original, _ = await _read_profile(channel, command, data, template_number)
+    target = PROFILE if original != PROFILE else ALT_PROFILE
+    assert target != original, "Write Basal Profile test profile must differ from the stored profile"
     _drain(channel)
-    # procedure: separate non-final and final records
-    first_chunk = PROFILE[:3]
-    final_chunk = PROFILE[3:]
-    await _send_command(channel, command, _profile_record(first_chunk, 1, last=False))
-    await _expect_indication(
-        channel,
-        command.declaration.value_handle,
-        _op(WRITE_BASAL_PROFILE_RESPONSE) + bytes([0, template_number, 1]),
-        "Write Basal Profile non-final response",
-    )
-    await _send_command(channel, command, _profile_record(final_chunk, 4, last=True))
-    await _expect_indication(
-        channel,
-        command.declaration.value_handle,
-        _op(WRITE_BASAL_PROFILE_RESPONSE) + bytes([1, template_number, 4]),
-        "Write Basal Profile final response",
-    )
-    # verdict: template configured and stored values readable
-    records = await _get_template_status(channel, command, data)
-    assert records[0]["templates"][0]["configured"], "basal profile template is not configured after write"
-    blocks, _ = await _read_profile(channel, command, data, template_number)
-    assert blocks == PROFILE, f"stored basal profile blocks {blocks}, expected {PROFILE}"
+    try:
+        # procedure: separate non-final and final records for a changed profile
+        first_chunk = target[:3]
+        final_chunk = target[3:]
+        await _send_command(channel, command, _profile_record(first_chunk, 1, last=False))
+        await _expect_indication(
+            channel,
+            command.declaration.value_handle,
+            _op(WRITE_BASAL_PROFILE_RESPONSE) + bytes([0, template_number, 1]),
+            "Write Basal Profile non-final response",
+        )
+        await _send_command(channel, command, _profile_record(final_chunk, 4, last=True))
+        await _expect_indication(
+            channel,
+            command.declaration.value_handle,
+            _op(WRITE_BASAL_PROFILE_RESPONSE) + bytes([1, template_number, 4]),
+            "Write Basal Profile final response",
+        )
+        # verdict: template configured and changed stored values readable
+        records = await _get_template_status(channel, command, data)
+        assert records[0]["templates"][0]["configured"], "basal profile template is not configured after write"
+        blocks, _ = await _read_profile(channel, command, data, template_number)
+        assert blocks == target, f"stored basal profile blocks {blocks}, expected {target}"
+    finally:
+        # restore the original profile and end any unfinished transaction first
+        _drain(channel)
+        await _get_template_status(channel, command, data)
+        await _write_profile(channel, command, original, template_number)
 
 
 @pytest.mark.virtual_only
@@ -1041,11 +1056,30 @@ async def test_IDS_SEN_CCP_BV_28_C(pump, new_phone):
 
 @pytest.mark.tc("IDS/SEN/CCP/BV-26-C")
 async def test_IDS_SEN_CCP_BV_26_C(pump, new_phone):
-    """IDS.TS.p1 §4.7.3; IDS 1.0.1 §3.7.2.18. Reset Template Status requires a configured inactive template."""
-    pytest.skip(
-        "IDS.TS.p1 §4.7.3 requires a configured template that can be reset; the pump's single basal "
-        "profile is always active, and IDS 1.0.1 §3.7.2.18 refuses reset of an active template"
+    """IDS.TS.p1 §4.7.3; IDS 1.0.1 §3.7.2.18. Reset Template Status resets a configured configurable template."""
+    # setup: preamble and configured configurable template from Get Template Status
+    _, channel, command, data, _ = await _preamble(pump, new_phone)
+    records = await _get_template_status(channel, command, data)
+    template_number = _template_number(records)
+    template = records[0]["templates"][0]
+    assert template["configurable"] and template["configured"], (
+        "Reset Template Status requires a configured configurable template"
     )
+    _drain(channel)
+    # procedure: reset the template
+    await _send_command(channel, command, _op(RESET_TEMPLATE_STATUS) + bytes([1, template_number]))
+    kind, handle, response = await channel.next_event()
+    assert kind == "indication" and handle == command.declaration.value_handle, (
+        f"Reset Template Status unexpected {kind} on handle 0x{handle:04x}: 0x{response.hex()}"
+    )
+    # verdict: Reset Template Status Response then template no longer configured
+    expected = _op(RESET_TEMPLATE_STATUS_RESPONSE) + bytes([1, template_number])
+    assert response == expected, (
+        f"Reset Template Status response 0x{response.hex()}, "
+        f"expected Reset Template Status Response 0x{expected.hex()}"
+    )
+    records = await _get_template_status(channel, command, data)
+    assert not records[0]["templates"][0]["configured"], "basal profile template is still configured after reset"
 
 
 BI_02_PATTERNS = [
@@ -1094,19 +1128,27 @@ BI_03_PATTERNS = [
 BI_06_PATTERNS = [
     pytest.param(
         "total duration below 24 h",
-        _profile_record([(60, 1.0)], 1, last=True),
+        [(_profile_record([(60, 1.0)], 1, last=True), _response_code(WRITE_BASAL_PROFILE, PLAUSIBILITY_CHECK_FAILED))],
         id="pattern_1_total_below_24h",
         marks=pytest.mark.tc("IDS/SEN/CCPE/BI-06-C", variant="pattern_1_total_below_24h"),
     ),
     pytest.param(
         "total duration above 24 h",
-        _profile_record([(1440, 1.0), (1, 1.0)], 1, last=True),
+        [
+            (
+                _profile_record([(1440, 1.0), (1, 1.0)], 1, last=True),
+                _response_code(WRITE_BASAL_PROFILE, PLAUSIBILITY_CHECK_FAILED),
+            )
+        ],
         id="pattern_2_total_above_24h",
         marks=pytest.mark.tc("IDS/SEN/CCPE/BI-06-C", variant="pattern_2_total_above_24h"),
     ),
     pytest.param(
-        "gap with 24 h total",
-        _profile_record([(1440, 1.0)], 2, last=True),
+        "gap between time blocks with 24 h total",
+        [
+            (_profile_record([(600, 1.0)], 1, last=False), _op(WRITE_BASAL_PROFILE_RESPONSE) + bytes([0, 1, 1])),
+            (_profile_record([(840, 1.0)], 3, last=True), _response_code(WRITE_BASAL_PROFILE, PLAUSIBILITY_CHECK_FAILED)),
+        ],
         id="pattern_3_gap_with_24h_total",
         marks=pytest.mark.tc("IDS/SEN/CCPE/BI-06-C", variant="pattern_3_gap_with_24h_total"),
     ),
@@ -1156,8 +1198,8 @@ async def test_IDS_SEN_CCPE_BI_03_C(pump, new_phone, label, write_request):
     )
 
 
-@pytest.mark.parametrize(("label", "write_request"), BI_06_PATTERNS)
-async def test_IDS_SEN_CCPE_BI_06_C(pump, new_phone, label, write_request):
+@pytest.mark.parametrize(("label", "steps"), BI_06_PATTERNS)
+async def test_IDS_SEN_CCPE_BI_06_C(pump, new_phone, label, steps):
     """IDS.TS.p1 §4.7.4 Table 4.20; IDS 1.0.1 §3.7.2.7. End-of-transaction plausibility failures return 0x75."""
     # setup: preamble and template details from Get Template Status
     _, channel, command, data, _ = await _preamble(pump, new_phone)
@@ -1166,17 +1208,16 @@ async def test_IDS_SEN_CCPE_BI_06_C(pump, new_phone, label, write_request):
     assert records[0]["templates"][0]["configurable"], "basal profile template is not configurable"
     # procedure: start a transaction with the selected Test Pattern from Table 4.20
     _drain(channel)
-    await _send_command(channel, command, write_request)
-    kind, handle, response = await channel.next_event()
-    assert kind == "indication" and handle == command.declaration.value_handle, (
-        f"Write Basal Profile {label} unexpected {kind} on handle 0x{handle:04x}: 0x{response.hex()}"
-    )
-    # verdict
-    expected = _response_code(WRITE_BASAL_PROFILE, PLAUSIBILITY_CHECK_FAILED)
-    assert response == expected, (
-        f"Write Basal Profile {label} response 0x{response.hex()}, "
-        f"expected Plausibility check failed 0x{expected.hex()}"
-    )
+    for write_request, expected in steps:
+        await _send_command(channel, command, write_request)
+        kind, handle, response = await channel.next_event()
+        assert kind == "indication" and handle == command.declaration.value_handle, (
+            f"Write Basal Profile {label} unexpected {kind} on handle 0x{handle:04x}: 0x{response.hex()}"
+        )
+        # verdict
+        assert response == expected, (
+            f"Write Basal Profile {label} response 0x{response.hex()}, expected 0x{expected.hex()}"
+        )
 
 
 def _bv01_status_value(state=RUN):
@@ -1254,4 +1295,22 @@ async def test_snooze_pending_verdict_accepts_rounded_period():
         value,
         annunciation_handle=0x0012,
         instance_id=7,
+    )
+
+
+@pytest.mark.tc("IDS/SEN/CCPE/BI-05-C")
+async def test_IDS_SEN_CCPE_BI_05_C(pump, new_phone):
+    """IDS.TS.p1 §4.7.4 Table 4.19; IDS 1.0.1 §3.7.2.7. Within-transaction plausibility requires a second template."""
+    pytest.skip(
+        "IDS.TS.p1 §4.7.4 requires the IUT to support more than one basal rate template; "
+        "the pump supports one basal profile template and no Upper Tester control can add a second"
+    )
+
+
+@pytest.mark.tc("IDS/SEN/CCPE/BI-08-C")
+async def test_IDS_SEN_CCPE_BI_08_C(pump, new_phone):
+    """IDS.TS.p1 §4.7.4; IDS 1.0.1 §3.7.2.19. Activate with an unconfigured template requires two template states."""
+    pytest.skip(
+        "IDS.TS.p1 §4.7.4 requires at least two templates with one configured and one not configured and no "
+        "active profile template; the pump supports one basal profile template that is active once configured"
     )

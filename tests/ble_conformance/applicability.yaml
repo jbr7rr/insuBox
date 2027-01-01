@@ -18,11 +18,9 @@ ics_notes:
   in the TCMT.
 - BOLUS 1/1 is a suite-defined applicability condition for IDS.TS.p1 §4.6.1 Table 4.7 (support for two simultaneous active
   boluses); it is false because parameters.simultaneous_bolus_count is 1, so BV-02-C is selected rather than BV-03-C.
-- TEMPLATES 1/1 is a suite-defined applicability condition for the IDS.TS.p1 §4.7.4 initial conditions of CCPE/BI-05-C and
-  CCPE/BI-08-C (more than one basal rate profile template); it is false because the product supports one basal template.
-- IDS 4/1..4/4 describe annunciation support; the local set lacks the IDS.ICS.p5 table labels. All four are true because
-  IdsCommandHandler implements Snooze and Confirm Annunciation for every active annunciation in IdsReadModel::findAnnunciation
-  across the product's critical, warning and info annunciation tiers.
+- IDS 4/1..4/4 are unresolved because the local set lacks IDS.ICS.p5 labels. They are recorded as pending with an explicit
+  assumed=true flag and listed in ixit.pending so BV-03-C to BV-05-C can execute against the implemented Snooze and Confirm
+  Annunciation procedures. They are not reconciled applicability evidence. No product severity tier is mapped to these items.
 known_gaps:
 - case: IDS/SEN/CCP/BV-01-C
   expected: KNOWN_DEVIATION
@@ -31,6 +29,10 @@ known_gaps:
   expected: KNOWN_DEVIATION
   reason: IDS 6/2 Set Flight Mode is mandatory in IDS 1.0.1 §3.7.2.3, but firmware refuses the command
     (insubox-dhf#23).
+- case: IDS/SEN/CCP/BV-26-C
+  expected: KNOWN_DEVIATION
+  reason: Reset Template Status returns Procedure not applicable 0x74 because the single basal profile template is
+    always active (issue #83).
 - case: IDS/SEN/HDE/BV-02-C
   pattern: pattern_11_basal_rate_profile_time_block_changed
   expected: FAIL
@@ -169,11 +171,6 @@ ics:
       sig_reference: IDS.TS.p1 §4.6.1 Table 4.7
       evidence: simultaneous_bolus_count is 1; IdsReadModel::activeBolusIds() reports at most one active bolus. Table 4.7
         selects IDS/SEN/RCP/BV-02-C for a single active bolus.
-    TEMPLATES 1/1:
-      value: false
-      sig_reference: IDS.TS.p1 §4.7.4 CCPE/BI-05-C and CCPE/BI-08-C initial conditions
-      evidence: ids_basal_profile_templates is 1; IdsCommandCodec::BASAL_PROFILE_NUMBER is 1 and the pump supports one
-        basal rate profile template. Both cases require more than one basal rate template.
     IDS 3/1:
       value: false
       sig_reference: IDS.TS.p1 §5 TCMT
@@ -260,26 +257,29 @@ ics:
       evidence: Delete Stored Records is optional and not handled by HistoryExport.cpp; doc/ble_interface_spec.md §2 says
         records cannot be deleted.
     IDS 4/1:
-      value: true
-      sig_reference: IDS.TS.p1 §5 TCMT; IDS 1.0.1 §3.7.2.4, §3.7.2.5
-      evidence: Snooze and Confirm Annunciation are implemented in IdsCommandHandler::answerAlarm and find any active
-        unacknowledged annunciation through IdsReadModel::findAnnunciation. The local set lacks IDS.ICS.p5 table labels;
-        all four annunciation choices are set true for the product's critical, warning and info tiers.
+      value: pending
+      assumed: true
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: Unresolved. The local set lacks IDS.ICS.p5 labels; assumed true only to exercise BV-03-C to BV-05-C against
+        the implemented Snooze and Confirm Annunciation procedures. Listed in ixit.pending.
     IDS 4/2:
-      value: true
-      sig_reference: IDS.TS.p1 §5 TCMT; IDS 1.0.1 §3.7.2.4, §3.7.2.5
-      evidence: Critical annunciations (for example OCCLUSION_DETECTED and SYSTEM_ISSUE) use the same Snooze and Confirm
-        path in IdsCommandHandler::answerAlarm.
+      value: pending
+      assumed: true
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: Unresolved. The local set lacks IDS.ICS.p5 labels; assumed true only to exercise BV-03-C to BV-05-C against
+        the implemented Snooze and Confirm Annunciation procedures. Listed in ixit.pending.
     IDS 4/3:
-      value: true
-      sig_reference: IDS.TS.p1 §5 TCMT; IDS 1.0.1 §3.7.2.4, §3.7.2.5
-      evidence: Warning annunciations (for example DATE_TIME_ISSUE and RESERVOIR_LOW) use the same Snooze and Confirm path
-        in IdsCommandHandler::answerAlarm.
+      value: pending
+      assumed: true
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: Unresolved. The local set lacks IDS.ICS.p5 labels; assumed true only to exercise BV-03-C to BV-05-C against
+        the implemented Snooze and Confirm Annunciation procedures. Listed in ixit.pending.
     IDS 4/4:
-      value: true
-      sig_reference: IDS.TS.p1 §5 TCMT; IDS 1.0.1 §3.7.2.4, §3.7.2.5
-      evidence: Info annunciations (for example TBR_CANCELED and BOLUS_CANCELED) use the same Snooze and Confirm path in
-        IdsCommandHandler::answerAlarm.
+      value: pending
+      assumed: true
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: Unresolved. The local set lacks IDS.ICS.p5 labels; assumed true only to exercise BV-03-C to BV-05-C against
+        the implemented Snooze and Confirm Annunciation procedures. Listed in ixit.pending.
     IDS 8/1:
       value: true
       sig_reference: IDS.TS.p1 §5 TCMT
@@ -973,7 +973,7 @@ ixit:
       value: none (single basal template is configured and active from boot)
       status: not_applicable
       evidence: The product has one basal profile template (number 1), configured and active from boot; no not-configured
-        template number exists. TEMPLATES 1/1 excludes CCPE/BI-05-C and CCPE/BI-08-C.
+        template number exists. CCPE/BI-05-C and CCPE/BI-08-C remain BLOCKED because setup requires a second template.
     TSPX_iut_supported_dis_characteristics_uuid_list:
       value: 0x2A23, 0x2A24, 0x2A25, 0x2A26, 0x2A29
       status: mapped
@@ -1075,6 +1075,8 @@ ixit:
       reset: VirtualPump.reboot() or hardware reset
       features_change: unavailable; IDD Features is a fixed value with no Upper Tester change control (GATT.TS.p26 §6.3.9)
   pending:
+  - IDS 4/1..4/4 annunciation support labels are unresolved in the local IDS.ICS.p5 set; entries are pending with an
+    explicit assumed=true flag for BV-03-C to BV-05-C only (assumed tokens IDS 4/1, IDS 4/2, IDS 4/3, IDS 4/4)
   - Hardware calibration and reservoir controls for bench target procedures
 targets:
   native_sim:

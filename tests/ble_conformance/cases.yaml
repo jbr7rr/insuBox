@@ -67,17 +67,15 @@ expected_counts:
     IDS/SEN/RCPE: 5
     IDS/SEN/SGGIT: 12
 expected_dispositions:
-  BLOCKED: 4
-  KNOWN_DEVIATION: 10
-  NOT_APPLICABLE: 315
+  BLOCKED: 5
+  KNOWN_DEVIATION: 11
+  NOT_APPLICABLE: 313
   PASS: 69
   PENDING: 16
 exclusions:
   idp_collector_role: The pump is the IDS Sensor. The Collector role belongs to the phone application.
   ids_single_active_bolus: The product supports one active bolus at a time (simultaneous_bolus_count is 1). IDS.TS.p1
     §4.6.1 Table 4.7 selects IDS/SEN/RCP/BV-02-C for a single active bolus.
-  ids_single_basal_template: The product supports one basal profile template (parameters.ids_basal_profile_templates is 1),
-    so the SIG initial conditions requiring more than one basal rate profile template are false.
   ids_no_e2e_protection: The IDS implementation does not claim E2E-Protection; E2E fields are excluded by IDS 1.0.1 §3.1.1.
   ids_get_counter_not_supported: Get Counter is optional in IDS 1.0.1 §3.6.2.6 and the product does not implement it.
   ids_iob_not_supported: Get Insulin On Board is conditional in IDS 1.0.1 §3.6.2.8 and no insulin-on-board feature flag is
@@ -582,11 +580,14 @@ cases:
 - id: IDS/SEN/CCPE/BI-05-C
   revision: IDS.TS.p1
   reference: §4.7.4
-  applicability: IDS 2/7 AND IDS 3/2 AND TEMPLATES 1/1
-  disposition: NOT_APPLICABLE
+  applicability: IDS 2/7 AND IDS 3/2
+  disposition: BLOCKED
   variants:
   - default
-  exclusion: ids_single_basal_template
+  blocked_prerequisite: IDS.TS.p1 §4.7.4 requires the IUT to support more than one basal rate template; the pump supports one
+    basal profile template and no Upper Tester control can add a second template.
+  blocked_follow_up: Add support or a documented test state for a second basal rate template, then run the within-transaction
+    plausibility patterns and remove this BLOCKED disposition.
 - id: IDS/SEN/CCPE/BI-06-C
   revision: IDS.TS.p1
   reference: §4.7.4
@@ -741,13 +742,9 @@ cases:
   revision: IDS.TS.p1
   reference: §4.7.3
   applicability: IDS 2/7 AND (IDS 3/2 OR IDS 3/5 OR IDS 3/10 OR IDS 3/13 OR IDS 3/14 OR IDS 3/15)
-  disposition: BLOCKED
+  disposition: KNOWN_DEVIATION
   variants:
   - default
-  blocked_prerequisite: IDS.TS.p1 §4.7.3 requires a configured template that can be reset but is not active; the pump's
-    single basal profile is always active, and IDS 1.0.1 §3.7.2.18 refuses reset of an active template.
-  blocked_follow_up: Decide whether the single-template design needs an inactive or resettable template state, then run
-    Reset Template Status on the bench and remove this BLOCKED disposition.
 - id: IDS/SEN/CCP/BV-27-C
   revision: IDS.TS.p1
   reference: §4.7.3
@@ -769,11 +766,14 @@ cases:
 - id: IDS/SEN/CCPE/BI-08-C
   revision: IDS.TS.p1
   reference: §4.7.4
-  applicability: IDS 2/7 AND (IDS 3/2 OR IDS 3/13 OR IDS 3/14 OR IDS 3/15) AND TEMPLATES 1/1
-  disposition: NOT_APPLICABLE
+  applicability: IDS 2/7 AND (IDS 3/2 OR IDS 3/13 OR IDS 3/14 OR IDS 3/15)
+  disposition: BLOCKED
   variants:
   - default
-  exclusion: ids_single_basal_template
+  blocked_prerequisite: IDS.TS.p1 §4.7.4 requires at least two templates with one configured and one not configured and no active
+    profile template; the pump supports one basal profile template that is active once configured.
+  blocked_follow_up: Add support or a documented test state for two templates in different configuration states and no active
+    profile template, then run Activate Profile Templates and remove this BLOCKED disposition.
 - id: IDS/SEN/CCP/BV-29-C
   revision: IDS.TS.p1
   reference: §4.7.3
