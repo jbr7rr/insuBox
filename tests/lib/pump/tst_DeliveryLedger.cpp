@@ -2378,3 +2378,33 @@ TEST(DeliveryLedgerTest, dailyTotal_Should_FlagDateTimeChanged_After_MissedShift
     EXPECT_EQ(total.type, LedgerEventType::DAILY_TOTAL);
     EXPECT_NE(total.detail & DailyTotalDetail::DATE_TIME_CHANGED_FLAG, 0U);
 }
+
+TEST(DeliveryLedgerTest, markDateTimeChanged_Should_SurviveSameBootHistoryLockoutRecovery)
+{
+    // Arrange — transient read error on HISTORY at boot, then storage becomes readable again
+    InMemoryStorage storage;
+    const time_t day1Start = 1798761600; // 2027-01-01 00:00:00 UTC
+    {
+        DeliveryLedger setup(storage);
+        ASSERT_EQ(setup.init(), 0);
+        ASSERT_EQ(setup.setTimeZoneSetting(placeSetting("Europe/Amsterdam")), 0);
+        ASSERT_EQ(setup.beginDelivery(DeliveryKind::BOLUS, 1.0f, 200.0f, day1Start + 3600), 0);
+        ASSERT_EQ(setup.commitDelivery(1.0f, 199.0f, false, day1Start + 3610), 0);
+        ASSERT_EQ(setup.checkDailyRollover(day1Start + 3620), 0);
+    }
+    storage.setFailReadKey(StorageKey::HISTORY);
+    DeliveryLedger ledger(storage);
+    ASSERT_NE(ledger.init(), 0);
+
+    // Act — small manual clock change (no missed shift), recover history in same boot, then roll over
+    ASSERT_EQ(ledger.markDateTimeChanged(), 0);
+    storage.clearFailReadKey();
+    ASSERT_EQ(ledger.init(), 0);
+    ASSERT_EQ(ledger.checkDailyRollover(day1Start + 86400 + 3600), 0);
+
+    // Assert
+    LedgerLogEntry total{};
+    ASSERT_TRUE(ledger.getLogEntry(1U, total));
+    EXPECT_EQ(total.type, LedgerEventType::DAILY_TOTAL);
+    EXPECT_NE(total.detail & DailyTotalDetail::DATE_TIME_CHANGED_FLAG, 0U);
+}

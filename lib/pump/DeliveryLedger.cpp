@@ -549,7 +549,7 @@ DeliveryLedger::BlobStatus DeliveryLedger::readHistory()
     mPersistedCommittedDeliveryId = history.lastCommittedDeliveryId;
     mCurrentLocalDay = history.currentLocalDay;
     mDayIncomplete = (histBlob->reserved & HISTORY_DAY_INCOMPLETE) != 0U;
-    mDayDateTimeChanged = (histBlob->reserved & HISTORY_DAY_DATE_TIME_CHANGED) != 0U;
+    mDayDateTimeChanged = mDayDateTimeChanged || ((histBlob->reserved & HISTORY_DAY_DATE_TIME_CHANGED) != 0U);
     mAppliedShiftSec = history.appliedShiftSec;
     mAppliedShiftDamaged = (history.appliedShiftCheck != ~history.appliedShiftSec);
     mDailyBolusUnits = history.dailyBolusUnits;
@@ -1096,12 +1096,12 @@ int DeliveryLedger::shiftDeliveryTimestamps(int64_t deltaSec, time_t now)
 
 int DeliveryLedger::markDateTimeChanged()
 {
-    if (!isDeliveredTotalValid() || mDayDateTimeChanged)
+    if (mDayDateTimeChanged)
     {
         return 0;
     }
     mDayDateTimeChanged = true;
-    return persistHistory();
+    return isDeliveredTotalValid() ? persistHistory() : 0;
 }
 
 int DeliveryLedger::clampFutureDeliveryTimestamps(time_t now)
