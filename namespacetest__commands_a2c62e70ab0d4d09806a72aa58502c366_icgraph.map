@@ -1,5 +1,7 @@
 <map id="test_commands.write_profile" name="test_commands.write_profile">
-<area shape="rect" id="Node000001" title=" " alt="" coords="236,14,398,58"/>
-<area shape="rect" id="Node000002" href="$namespacetest__commands.html#ab45265fbef37a6715b48a72914e75d5c" title=" " alt="" coords="5,5,188,67"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="217,36,188,39,188,34,222,36"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="245,56,407,101"/>
+<area shape="rect" id="Node000002" href="$namespacetest__commands.html#ab45265fbef37a6715b48a72914e75d5c" title=" " alt="" coords="10,5,192,67"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="227,61,193,56,192,51,232,60"/>
+<area shape="rect" id="Node000003" href="$namespacetest__commands.html#ae4abebb2f93c4bb2be212b3c357e9145" title=" " alt="" coords="5,91,197,152"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="227,98,198,106,197,101,232,97"/>
 </map>

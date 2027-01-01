@@ -2,6 +2,7 @@ var mapping_8py =
 [
     [ "mapping.CollectedCase", "classmapping_1_1CollectedCase.html", null ],
     [ "mapping._ConditionParser", "classmapping_1_1__ConditionParser.html", "classmapping_1_1__ConditionParser" ],
+    [ "mapping._assumed_ics", "namespacemapping.html#a379d70508ad1e044241626960ead637f", null ],
     [ "mapping._entry_id", "namespacemapping.html#a8463e62b16e05748b092b7e6cd8054f2", null ],
     [ "mapping._failure_matches", "namespacemapping.html#a1c42167962d2fc34448acf073bce261b", null ],
     [ "mapping._ics_values", "namespacemapping.html#a970cad29366da68ca6d1993b88b328c1", null ],

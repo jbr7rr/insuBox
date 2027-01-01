@@ -116,6 +116,7 @@ Functions</h2></td></tr>
 <tr class="memitem:acca2eb56d173606d722cd9db7400e54c" id="r_acca2eb56d173606d722cd9db7400e54c"><td class="memItemLeft" align="right" valign="top">set[str]&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acca2eb56d173606d722cd9db7400e54c">condition_tokens</a> (str condition)</td></tr>
 <tr class="memitem:aa906d69e66d0b527e55cbc3898216c4f" id="r_aa906d69e66d0b527e55cbc3898216c4f"><td class="memItemLeft" align="right" valign="top">bool|None&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa906d69e66d0b527e55cbc3898216c4f">evaluate_condition</a> (str condition, dict[str, Any] values)</td></tr>
 <tr class="memitem:a970cad29366da68ca6d1993b88b328c1" id="r_a970cad29366da68ca6d1993b88b328c1"><td class="memItemLeft" align="right" valign="top">dict[str, bool|None]&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a970cad29366da68ca6d1993b88b328c1">_ics_values</a> (dict[str, Any] applicability, str suite)</td></tr>
+<tr class="memitem:a379d70508ad1e044241626960ead637f" id="r_a379d70508ad1e044241626960ead637f"><td class="memItemLeft" align="right" valign="top">list[str]&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a379d70508ad1e044241626960ead637f">_assumed_ics</a> (dict[str, Any] applicability)</td></tr>
 <tr class="memitem:a3520528772a790d1a9df195b828c8a24" id="r_a3520528772a790d1a9df195b828c8a24"><td class="memItemLeft" align="right" valign="top">list[str]&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3520528772a790d1a9df195b828c8a24">validate_inventory</a> (dict[str, Any] applicability, dict[str, Any] cases_doc, dict[str, Any] deviations_doc)</td></tr>
 <tr class="memitem:ac7cdf94f400f9782e8002c26dcae58da" id="r_ac7cdf94f400f9782e8002c26dcae58da"><td class="memItemLeft" align="right" valign="top">list[str]&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac7cdf94f400f9782e8002c26dcae58da">validate_collection</a> (dict[str, Any] cases_doc, Iterable[<a class="el" href="classmapping_1_1CollectedCase.html">CollectedCase</a>] collected, bool check_completeness=True)</td></tr>
 <tr class="memitem:ac295307c898f33d57a56916ca9861a6a" id="r_ac295307c898f33d57a56916ca9861a6a"><td class="memItemLeft" align="right" valign="top">dict[str, Any]|None&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac295307c898f33d57a56916ca9861a6a">_result_deviation</a> (list[dict[str, Any]] deviations, str tc, str variant, str target)</td></tr>
@@ -140,6 +141,41 @@ Variables</h2></td></tr>
 The functions here are pure enough to test with synthetic inventory and result data.
 See README.md for the file schemas.
 </pre> </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="a379d70508ad1e044241626960ead637f" name="a379d70508ad1e044241626960ead637f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a379d70508ad1e044241626960ead637f">&#9670;&#160;</a></span>_assumed_ics()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"> list[str] mapping._assumed_ics </td>
+          <td>(</td>
+          <td class="paramtype">dict[str, Any]</td>          <td class="paramname"><span class="paramname"><em>applicability</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="namespacemapping_a379d70508ad1e044241626960ead637f_icgraph.png" border="0" usemap="#anamespacemapping_a379d70508ad1e044241626960ead637f_icgraph" loading="lazy" alt=""/></div>
+<map name="anamespacemapping_a379d70508ad1e044241626960ead637f_icgraph" id="anamespacemapping_a379d70508ad1e044241626960ead637f_icgraph">
+<area shape="rect" title=" " alt="" coords="240,5,413,33"/>
+<area shape="rect" href="namespacemapping.html#abac9fd0703a7a5828425bb1a26a1fb49" title=" " alt="" coords="5,5,192,33"/>
+<area shape="poly" title=" " alt="" coords="222,19,192,22,192,17,227,19"/>
+</map>
+</div>
+
+</div>
+</div>
 <a id="a8463e62b16e05748b092b7e6cd8054f2" name="a8463e62b16e05748b092b7e6cd8054f2"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a8463e62b16e05748b092b7e6cd8054f2">&#9670;&#160;</a></span>_entry_id()</h2>
 

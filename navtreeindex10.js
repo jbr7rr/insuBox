@@ -1,5 +1,11 @@
 var NAVTREEINDEX10 =
 {
+"classhmi__ui_1_1HoldConfirmScreen.html#a3cbf50552b8a35abc69d1e291ede1c96":[8,0,2,9,13],
+"classhmi__ui_1_1HoldConfirmScreen.html#a41197dc761b8d6cd9ea4a90c6d0529f7":[7,0,13,9,17],
+"classhmi__ui_1_1HoldConfirmScreen.html#a41197dc761b8d6cd9ea4a90c6d0529f7":[8,0,2,9,17],
+"classhmi__ui_1_1HoldConfirmScreen.html#a476e585ad4b21a2ff411109859959f0f":[7,0,13,9,18],
+"classhmi__ui_1_1HoldConfirmScreen.html#a476e585ad4b21a2ff411109859959f0f":[8,0,2,9,18],
+"classhmi__ui_1_1HoldConfirmScreen.html#a4c85f07e640169bf3fc91f59d74ab765":[7,0,13,9,12],
 "classhmi__ui_1_1HoldConfirmScreen.html#a4c85f07e640169bf3fc91f59d74ab765":[8,0,2,9,12],
 "classhmi__ui_1_1HoldConfirmScreen.html#a510f81f0fe42031805f68a0fcdf89f96":[7,0,13,9,21],
 "classhmi__ui_1_1HoldConfirmScreen.html#a510f81f0fe42031805f68a0fcdf89f96":[8,0,2,9,21],
@@ -243,11 +249,5 @@ var NAVTREEINDEX10 =
 "classhmi__ui_1_1SafetyLimitsScreen.html#a6804f38834bfc8fc547823d6d16c0024":[8,0,2,18,17],
 "classhmi__ui_1_1SafetyLimitsScreen.html#a72870b31006f718613cb5484e7d5294c":[7,0,13,18,3],
 "classhmi__ui_1_1SafetyLimitsScreen.html#a72870b31006f718613cb5484e7d5294c":[8,0,2,18,3],
-"classhmi__ui_1_1SafetyLimitsScreen.html#a72db7c70e2b7a26c8f2145b1e64e0c6d":[7,0,13,18,1],
-"classhmi__ui_1_1SafetyLimitsScreen.html#a72db7c70e2b7a26c8f2145b1e64e0c6d":[8,0,2,18,1],
-"classhmi__ui_1_1SafetyLimitsScreen.html#a72db7c70e2b7a26c8f2145b1e64e0c6da12a0166f12d4ede85e63b650af3f6e4c":[7,0,13,18,1,1],
-"classhmi__ui_1_1SafetyLimitsScreen.html#a72db7c70e2b7a26c8f2145b1e64e0c6da12a0166f12d4ede85e63b650af3f6e4c":[8,0,2,18,1,1],
-"classhmi__ui_1_1SafetyLimitsScreen.html#a72db7c70e2b7a26c8f2145b1e64e0c6da3b9ae4ee5ef6dced299692fd7b1ffc24":[7,0,13,18,1,0],
-"classhmi__ui_1_1SafetyLimitsScreen.html#a72db7c70e2b7a26c8f2145b1e64e0c6da3b9ae4ee5ef6dced299692fd7b1ffc24":[8,0,2,18,1,0],
-"classhmi__ui_1_1SafetyLimitsScreen.html#a72db7c70e2b7a26c8f2145b1e64e0c6dad4c8d2240372f18a63c2a91105523a3a":[7,0,13,18,1,2]
+"classhmi__ui_1_1SafetyLimitsScreen.html#a72db7c70e2b7a26c8f2145b1e64e0c6d":[7,0,13,18,1]
 };

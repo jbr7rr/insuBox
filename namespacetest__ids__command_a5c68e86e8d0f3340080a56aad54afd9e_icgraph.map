@@ -1,0 +1,9 @@
+<map id="test_ids_command._start_bolus_command" name="test_ids_command._start_bolus_command">
+<area shape="rect" id="Node000001" title=" " alt="" coords="237,75,422,119"/>
+<area shape="rect" id="Node000002" href="$namespacetest__ids__command.html#ac8805b8881ef516e5b30678072b70a35" title=" " alt="" coords="7,5,187,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="235,71,175,53,174,48,240,69"/>
+<area shape="rect" id="Node000003" href="$namespacetest__ids__command.html#a03999f141a92a5a186deac1b3706b26f" title=" " alt="" coords="7,75,187,119"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="219,98,188,100,187,94,224,96"/>
+<area shape="rect" id="Node000004" href="$namespacetest__ids__command.html#a8d14ff263e9d36b77cf2295335cd3dd5" title=" " alt="" coords="5,144,189,189"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="240,124,175,146,174,141,235,125"/>
+</map>

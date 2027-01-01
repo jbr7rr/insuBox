@@ -1,5 +1,11 @@
 var NAVTREEINDEX13 =
 {
+"dir_56daa33337c7a710608c3185b59af699.html":[9,0,3,5,0,2],
+"dir_59425e443f801f1f2fd8bbe4959a3ccf.html":[9,0,4],
+"dir_61704f2bc3b15b8a9d4c8a824139972d.html":[9,0,4,3,6],
+"dir_67741886f696d468ea8c7777bd0d7877.html":[9,0,2,6],
+"dir_67ac0fbd67088b02e49130681f515458.html":[9,0,4,3,1,0],
+"dir_6b26e94c564ac54db522514569d8067b.html":[9,0,4,3,2,0,0],
 "dir_6f67a6e2d9dab0816ea89e9bc12a3b57.html":[9,0,4,3,6,0],
 "dir_6fc6814421682ddfe3b702fc2490587b.html":[9,0,4,3,8,1],
 "dir_7027c30fd26e9385c7c184b608bef92f.html":[9,0,4,2],
@@ -243,11 +249,5 @@ var NAVTREEINDEX13 =
 "md_doc_2ble__interface__spec.html#flags-bitfield-uint8":[3,6,0,1],
 "md_doc_2ble__interface__spec.html#phone-access":[3,0,0],
 "md_doc_2ble__interface__spec.html#status-available-now":[3,1,0],
-"md_doc_2roadmap.html":[4],
-"md_doc_2roadmap.html#phase-0--governance-docs-cleanup--ci-foundation":[4,0],
-"md_doc_2roadmap.html#phase-1--existing-code-cleanup-hardware-driver-polish--unit-test-baseline":[4,1],
-"md_doc_2roadmap.html#phase-2--safety-core-v03-bring-up--iec-60601-2-24-verification":[4,2],
-"md_doc_2roadmap.html#phase-3--ble-companion-interface-hmi-safety-ux--dfu":[4,3],
-"md_doc_2roadmap.html#phase-4--standalone-aid-loop-dexcom-g7--aidservice":[4,4],
-"md_doc_2test__plan.html":[5]
+"md_doc_2roadmap.html":[4]
 };

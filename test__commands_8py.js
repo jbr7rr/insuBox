@@ -5,6 +5,7 @@ var test__commands_8py =
     [ "test_commands.test_alarm_is_snoozed_and_confirmed", "namespacetest__commands.html#ab9292cda83b568f444b83c4931f815d2", null ],
     [ "test_commands.test_basal_profile_can_be_read", "namespacetest__commands.html#a59a7e97e72762b5a37df775aa7a7cad9", null ],
     [ "test_commands.test_basal_profile_is_written_and_kept", "namespacetest__commands.html#ab45265fbef37a6715b48a72914e75d5c", null ],
+    [ "test_commands.test_basal_profile_transaction_rejects_repeated_blocks", "namespacetest__commands.html#ae4abebb2f93c4bb2be212b3c357e9145", null ],
     [ "test_commands.test_bolus_is_cancelled", "namespacetest__commands.html#ac5d0871e4019afde0b083ec3ecf9543f", null ],
     [ "test_commands.test_bolus_is_delivered", "namespacetest__commands.html#a8772ff5e6a0bc13dd10ceff235986430", null ],
     [ "test_commands.test_commands_need_a_paired_phone", "namespacetest__commands.html#a28e09e70a63e9ee924afc97cc08dbfdd", null ],
