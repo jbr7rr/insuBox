@@ -1,9 +1,13 @@
 <map id="test_ids_history._send_command" name="test_ids_history._send_command">
-<area shape="rect" id="Node000001" title=" " alt="" coords="466,40,630,85"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="466,109,630,154"/>
 <area shape="rect" id="Node000002" href="$namespacetest__ids__history.html#ac258eb46a1965a49b8d3da70431d1d88" title=" " alt="" coords="235,40,418,85"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="448,63,419,65,419,60,453,62"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="458,104,400,88,400,83,463,104"/>
+<area shape="rect" id="Node000005" href="$namespacetest__ids__history.html#ad7830b62fdde2665050e1956110d6cf8" title=" " alt="" coords="235,109,418,154"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="448,132,418,134,418,129,453,131"/>
+<area shape="rect" id="Node000006" href="$namespacetest__ids__history.html#aa121cd12be527681b9b8b0ae87adfa8a" title=" " alt="" coords="235,179,418,223"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="463,159,401,181,400,175,458,160"/>
 <area shape="rect" id="Node000003" href="$namespacetest__ids__history.html#a70c34a68f2da8fbe4596226ec784bfbe" title=" " alt="" coords="5,5,187,50"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="217,47,187,44,187,39,222,46"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="217,47,188,44,187,39,222,45"/>
 <area shape="rect" id="Node000004" href="$namespacetest__ids__history.html#a6918503001df85fe752db77b5d35193b" title=" " alt="" coords="8,75,184,119"/>
-<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="217,79,185,86,184,81,222,78"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="217,80,185,86,183,81,222,77"/>
 </map>

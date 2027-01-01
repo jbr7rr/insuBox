@@ -21,6 +21,7 @@ var test__mapping_8py =
     [ "test_mapping.test_collection_rejects_duplicate_owner_and_variant", "namespacetest__mapping.html#aeff0e1ce6db0f6d91ad7115921c592bb", null ],
     [ "test_mapping.test_collection_rejects_missing_and_extra_variants", "namespacetest__mapping.html#af2cf2ae10d26ba6cc47749b326e8d65b", null ],
     [ "test_mapping.test_collection_rejects_unknown_and_conflicting_cases", "namespacetest__mapping.html#af18b035cd74f11b32cd943cc51025560", null ],
+    [ "test_mapping.test_combined_deviation_requires_exact_mismatch_set", "namespacetest__mapping.html#aa6623f73b1180e355f8dd23543118412", null ],
     [ "test_mapping.test_command_error_pattern_variants_require_complete_collection", "namespacetest__mapping.html#a8d2b55aa04a8bbd23c2dc88d0586ad88", null ],
     [ "test_mapping.test_detect_filtered_options", "namespacetest__mapping.html#a65f5518fb5d4ced2cfed16b1ef3a9199", null ],
     [ "test_mapping.test_deviation_for_ordered_case_requires_step_binding", "namespacetest__mapping.html#a241800066454541d8023b7ad94509830", null ],

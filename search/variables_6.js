@@ -2,7 +2,7 @@ var searchData=
 [
   ['failingpositionindex_0',['failingPositionIndex',['../structPosSensorMath_1_1CalibrationSelfTestResult.html#ad3cc1cc5b6310dab44623a61623ab4a2',1,'PosSensorMath::CalibrationSelfTestResult']]],
   ['failingsensorindex_1',['failingSensorIndex',['../structPosSensorMath_1_1CalibrationSelfTestResult.html#a0c68e92bc8c233a7e3a373d3a72216c8',1,'PosSensorMath::CalibrationSelfTestResult']]],
-  ['fast_5fbolus_2',['FAST_BOLUS',['../namespacetest__ids__command.html#ae3bfba10c16b7436a0b8b47f446e8210',1,'test_ids_command']]],
+  ['fast_5fbolus_2',['FAST_BOLUS',['../namespacetest__ids__command.html#ae3bfba10c16b7436a0b8b47f446e8210',1,'test_ids_command.FAST_BOLUS'],['../namespacetest__ids__history.html#aa6d766e7e911a4a2bb92e090eb7e63b5',1,'test_ids_history.FAST_BOLUS']]],
   ['fault_3',['fault',['../structPumpFaultEvent.html#ac2a7bbdcf1e2748f95015b68bd937b3d',1,'PumpFaultEvent']]],
   ['faultactive_4',['faultActive',['../structFakeStepperDriver_1_1State.html#ad05625f3ef214fb328993c97f6631172',1,'FakeStepperDriver::State']]],
   ['faultactiveoncall_5',['faultActiveOnCall',['../structFakeStepperDriver_1_1State.html#a2332aba4347f8d7ab1cd56d8301ba15f',1,'FakeStepperDriver::State']]],

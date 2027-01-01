@@ -15,7 +15,7 @@ var searchData=
   ['fakestepperdriver_12',['FakeStepperDriver',['../classFakeStepperDriver.html',1,'FakeStepperDriver'],['../classFakeStepperDriver.html#a7091e8ca3e81d13a50b7296b77f0cb30',1,'FakeStepperDriver::FakeStepperDriver()']]],
   ['fakesteptimer_13',['FakeStepTimer',['../classFakeStepTimer.html',1,'FakeStepTimer'],['../classFakeStepTimer.html#a1a6a2f772f5dcb3cfef6fb20f3aa9d8e',1,'FakeStepTimer::FakeStepTimer()']]],
   ['fast_14',['FAST',['../IdsEnums_8h.html#abf80bf91c7c8b143dacf99d768dcaed8adca6e617f6fb54033deb311e7e7c93cc',1,'IdsEnums.h']]],
-  ['fast_5fbolus_15',['FAST_BOLUS',['../namespacetest__ids__command.html#ae3bfba10c16b7436a0b8b47f446e8210',1,'test_ids_command.FAST_BOLUS'],['../IdsEnums_8h.html#a08a01d7ee9d84cdb157b940cb84d4eada2431eae29203d688f8429678fdf3266e',1,'FAST_BOLUS:&#160;IdsEnums.h']]],
+  ['fast_5fbolus_15',['FAST_BOLUS',['../namespacetest__ids__command.html#ae3bfba10c16b7436a0b8b47f446e8210',1,'test_ids_command.FAST_BOLUS'],['../namespacetest__ids__history.html#aa6d766e7e911a4a2bb92e090eb7e63b5',1,'test_ids_history.FAST_BOLUS'],['../IdsEnums_8h.html#a08a01d7ee9d84cdb157b940cb84d4eada2431eae29203d688f8429678fdf3266e',1,'FAST_BOLUS:&#160;IdsEnums.h']]],
   ['fault_16',['FAULT',['../PowerServiceMessages_8h.html#a62b543865de4a51587023f64ce264b5aa893b3aaf1661e3717b18e8335ff93a72',1,'FAULT:&#160;PowerServiceMessages.h'],['../HistoryTypes_8h.html#a86e2dcc9f719cd1f254ea424b4c7a4bca893b3aaf1661e3717b18e8335ff93a72',1,'FAULT:&#160;HistoryTypes.h']]],
   ['fault_17',['Fault',['../classMotor.html#aa2b5e5cf4daaabd532d082da25b5032ba3731a4591778546a7d1e1c9c06d4e2ee',1,'Motor']]],
   ['fault_18',['fault',['../structPumpFaultEvent.html#ac2a7bbdcf1e2748f95015b68bd937b3d',1,'PumpFaultEvent']]],

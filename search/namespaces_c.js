@@ -9,13 +9,14 @@ var searchData=
   ['test_5fhistory_6',['test_history',['../namespacetest__history.html',1,'']]],
   ['test_5fidp_7',['test_idp',['../namespacetest__idp.html',1,'']]],
   ['test_5fids_5fcommand_8',['test_ids_command',['../namespacetest__ids__command.html',1,'']]],
-  ['test_5fids_5fgatt_9',['test_ids_gatt',['../namespacetest__ids__gatt.html',1,'']]],
-  ['test_5fids_5fhistory_10',['test_ids_history',['../namespacetest__ids__history.html',1,'']]],
-  ['test_5fids_5fstatus_5freader_11',['test_ids_status_reader',['../namespacetest__ids__status__reader.html',1,'']]],
-  ['test_5fmapping_12',['test_mapping',['../namespacetest__mapping.html',1,'']]],
-  ['test_5fpairing_13',['test_pairing',['../namespacetest__pairing.html',1,'']]],
-  ['test_5fphone_14',['test_phone',['../namespacetest__phone.html',1,'']]],
-  ['test_5fstatus_15',['test_status',['../namespacetest__status.html',1,'']]],
-  ['test_5ftime_16',['test_time',['../namespacetest__time.html',1,'']]],
-  ['therapystatecode_17',['TherapyStateCode',['../namespaceTherapyStateCode.html',1,'']]]
+  ['test_5fids_5fcommon_5ferrors_9',['test_ids_common_errors',['../namespacetest__ids__common__errors.html',1,'']]],
+  ['test_5fids_5fgatt_10',['test_ids_gatt',['../namespacetest__ids__gatt.html',1,'']]],
+  ['test_5fids_5fhistory_11',['test_ids_history',['../namespacetest__ids__history.html',1,'']]],
+  ['test_5fids_5fstatus_5freader_12',['test_ids_status_reader',['../namespacetest__ids__status__reader.html',1,'']]],
+  ['test_5fmapping_13',['test_mapping',['../namespacetest__mapping.html',1,'']]],
+  ['test_5fpairing_14',['test_pairing',['../namespacetest__pairing.html',1,'']]],
+  ['test_5fphone_15',['test_phone',['../namespacetest__phone.html',1,'']]],
+  ['test_5fstatus_16',['test_status',['../namespacetest__status.html',1,'']]],
+  ['test_5ftime_17',['test_time',['../namespacetest__time.html',1,'']]],
+  ['therapystatecode_18',['TherapyStateCode',['../namespaceTherapyStateCode.html',1,'']]]
 ];

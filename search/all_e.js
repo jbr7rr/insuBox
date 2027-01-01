@@ -55,7 +55,7 @@ var searchData=
   ['evaluatestop_52',['evaluateStop',['../classSafetySupervisor.html#a77e33e7049b0c6dc632fe1dbe874b4c1',1,'SafetySupervisor']]],
   ['evaluatetempbasal_53',['evaluateTempBasal',['../classSafetySupervisor.html#a73e7da41735ad017882a415f1b975972',1,'SafetySupervisor']]],
   ['event_54',['event',['../structIdsCommandHandler_1_1Outcome.html#ae4e8c73ff67dd7e6658abc178d50eb13',1,'IdsCommandHandler::Outcome']]],
-  ['event_5ftimeout_55',['EVENT_TIMEOUT',['../namespacetest__ids__history.html#a6dda5b761aa74c64e4a7044c0e1407e2',1,'test_ids_history']]],
+  ['event_5ftimeout_55',['EVENT_TIMEOUT',['../namespacetest__ids__common__errors.html#a8d1aad0c9e9ed4934cce35b3ba292ff7',1,'test_ids_common_errors.EVENT_TIMEOUT'],['../namespacetest__ids__history.html#a6dda5b761aa74c64e4a7044c0e1407e2',1,'test_ids_history.EVENT_TIMEOUT']]],
   ['eventcallback_56',['EventCallback',['../classCallbackHolder.html#a0d58756121a314494abaaad2c33f99a8',1,'CallbackHolder']]],
   ['eventdispatcher_57',['EventDispatcher',['../classEventDispatcher.html',1,'']]],
   ['eventdispatcher_2eh_58',['EventDispatcher.h',['../EventDispatcher_8h.html',1,'']]],
