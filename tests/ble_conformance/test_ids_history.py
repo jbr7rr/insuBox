@@ -1383,8 +1383,26 @@ async def test_IDS_SEN_HDE_BV_02_C(pump, new_phone):
     )
     _validate_priming_done(group[0], "pattern 21 Priming Done")
 
-    assert daily_flags_failure is None, daily_flags_failure
-    assert pattern_failure is None, pattern_failure
+    combined_failure = _combine_hde_bv02_failures(pattern_failure, daily_flags_failure)
+    assert combined_failure is None, combined_failure
+
+
+def _combine_hde_bv02_failures(pattern_failure, daily_flags_failure):
+    failures = [failure for failure in (pattern_failure, daily_flags_failure) if failure is not None]
+    if not failures:
+        return None
+    return "HDE/BV-02-C mismatches: " + "; ".join(failures)
+
+
+async def test_hde_bv02_combined_failure_requires_both_declared_mismatches():
+    pattern = "Basal Rate Profile Template Time Block Changed event 0x00f0 was not exported for pattern 11"
+    flags = "Total Daily Insulin Delivery Flags 0x00 does not set Date Time Changed Warning"
+    assert _combine_hde_bv02_failures(None, None) is None
+    assert _combine_hde_bv02_failures(pattern, None) == f"HDE/BV-02-C mismatches: {pattern}"
+    assert _combine_hde_bv02_failures(None, flags) == f"HDE/BV-02-C mismatches: {flags}"
+    assert _combine_hde_bv02_failures(pattern, flags) == (
+        f"HDE/BV-02-C mismatches: {pattern}; {flags}"
+    )
 
 
 async def test_hde_event_data_validation_rejects_malformed_records():

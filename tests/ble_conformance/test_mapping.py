@@ -1100,27 +1100,37 @@ def test_blocked_target_keeps_skips_without_applying_other_target_deviation():
     assert result["summary"]["full_coverage"] is False
 
 
-def test_multiple_reviewed_deviations_match_distinct_assertions():
+def test_combined_deviation_requires_exact_mismatch_set():
     case = minimal_case(disposition="KNOWN_DEVIATION")
-    deviations = [
-        _deviation_for(
-            case["id"],
-            "first mismatch",
-            r"tests/ble_conformance/test_x\.py:10$",
+    deviation = _deviation_for(
+        case["id"],
+        r"combined mismatches: first; second",
+        r"tests/ble_conformance/test_x\.py:12$",
+    )
+    applicability, cases_doc, deviations_doc = minimal_results_docs(case, [deviation])
+    both = validate_results(
+        applicability,
+        cases_doc,
+        deviations_doc,
+        payload(
+            [
+                {
+                    "case": case["id"],
+                    "variant": "default",
+                    "outcome": "failed",
+                    "stage": "call",
+                    "exception_type": "AssertionError",
+                    "message": "combined mismatches: first; second",
+                    "location": "tests/ble_conformance/test_x.py:12",
+                    "steps": [],
+                }
+            ]
         ),
-        _deviation_for(
-            case["id"],
-            "second mismatch",
-            r"tests/ble_conformance/test_x\.py:20$",
-            issue="second-issue",
-        ),
-    ]
-    applicability, cases_doc, deviations_doc = minimal_results_docs(case, deviations)
-    for message, location in (
-        ("first mismatch", "tests/ble_conformance/test_x.py:10"),
-        ("second mismatch", "tests/ble_conformance/test_x.py:20"),
-    ):
-        matched = validate_results(
+    )
+    assert both["errors"] == []
+    assert both["summary"]["known_deviations"] == 1
+    for message in ("combined mismatches: first", "combined mismatches: second"):
+        partial = validate_results(
             applicability,
             cases_doc,
             deviations_doc,
@@ -1133,15 +1143,14 @@ def test_multiple_reviewed_deviations_match_distinct_assertions():
                         "stage": "call",
                         "exception_type": "AssertionError",
                         "message": message,
-                        "location": location,
+                        "location": "tests/ble_conformance/test_x.py:12",
                         "steps": [],
                     }
                 ]
             ),
         )
-        assert matched["errors"] == []
-        assert matched["summary"]["known_deviations"] == 1
-    unrelated = validate_results(
+        assert any("does not match declared deviation" in error for error in partial["errors"])
+    passed = validate_results(
         applicability,
         cases_doc,
         deviations_doc,
@@ -1150,17 +1159,13 @@ def test_multiple_reviewed_deviations_match_distinct_assertions():
                 {
                     "case": case["id"],
                     "variant": "default",
-                    "outcome": "failed",
-                    "stage": "call",
-                    "exception_type": "AssertionError",
-                    "message": "unrelated",
-                    "location": "tests/ble_conformance/test_x.py:20",
+                    "outcome": "passed",
                     "steps": [],
                 }
             ]
         ),
     )
-    assert any("does not match declared deviation" in error for error in unrelated["errors"])
+    assert any("unexpected pass of declared deviation" in error for error in passed["errors"])
 
 
 def test_reviewed_deviation_accepts_correct_partial_ordered_steps():

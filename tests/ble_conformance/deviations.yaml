@@ -164,45 +164,19 @@ deviations:
   variant: default
   target: native_sim
   expected_verdict: KNOWN_DEVIATION
-  observed: Writing a basal profile for pattern 11 exports no Basal Rate Profile Template Time Block Changed event (0x00F0), only Delivered Basal Rate Changed and Reference Time records.
-  issue: https://github.com/jbr7rr/insuBox/issues/86
+  observed: Pattern 11 writes a basal profile without exporting the Basal Rate Profile Template Time Block Changed event 0x00F0, and pattern 12 emits Total Daily Insulin Delivery with Flags 0x00 without Date Time Changed Warning.
+  issue: https://github.com/jbr7rr/insuBox/issues/86 and https://github.com/jbr7rr/insuBox/issues/88
   rationale: >-
     IDS.TS.p1 §4.9 HDE/BV-02-C pattern 11 requires the Basal Rate Profile Template Time Block Changed event for the
-    configured basal profile template when the IDS 3/2 AND IDS 2/7 applicability condition is true. IdsHistoryCodec.cpp has no
-    encoding for event type 0x00F0 and only logs Delivered Basal Rate Changed (0x0099) on profile writes;
-    doc/ble_interface_spec.md §2 lists basal rate changed rather than the profile time-block event group. Issue #86 tracks
-    the design and requirements review; keep the exact expected-event check while executing the full required pattern
-    sequence in order.
+    configured basal profile template when the IDS 3/2 AND IDS 2/7 applicability condition is true, but
+    IdsHistoryCodec.cpp has no encoding for 0x00F0 and only logs Delivered Basal Rate Changed (0x0099) on profile writes
+    (issue #86). Pattern 12 requires the Date Time Changed Warning bit after the clock change under IDS 1.0.1 §3.10.2 and
+    §4.9.4.15.1, but IdsHistoryCodec::addDailyTotal() always writes Flags 0U (issue #88). Both mismatches are observed in
+    the full ordered pattern run; the combined assertion reports both so fixing either mismatch changes the failure
+    outside this reviewed pair until the deviation entry is updated.
   review_status: reviewed
-  match: 'Basal Rate Profile Template Time Block Changed event 0x00f0 was not exported for pattern 11'
+  match: 'HDE/BV-02-C mismatches: Basal Rate Profile Template Time Block Changed event 0x00f0 was not exported for pattern 11; Total Daily Insulin Delivery Flags 0x[0-9a-f]{2} does not set Date Time Changed Warning'
   location: 'tests/ble_conformance/test_ids_history\.py:1387$'
-  ordered_prefix:
-  - pattern_01_reference_time
-  - pattern_04_bolus_programmed
-  - pattern_05_bolus_delivered
-  - pattern_06_delivered_basal_rate_changed
-  - pattern_07_tbr_adjustment_started
-  - pattern_08_tbr_adjustment_ended
-  - pattern_09_tbr_adjustment_changed
-  - pattern_11_basal_rate_profile_time_block_changed
-  - pattern_12_total_daily_insulin_delivery
-  - pattern_13_therapy_control_state_changed
-  - pattern_16_annunciation_status_changed
-  - pattern_21_priming_done
-- tc: IDS/SEN/HDE/BV-02-C
-  variant: default
-  target: native_sim
-  expected_verdict: KNOWN_DEVIATION
-  observed: After a clock change, the Total Daily Insulin Delivery event has Flags 0x00 and does not set the Date Time Changed Warning bit (bit 0).
-  issue: https://github.com/jbr7rr/insuBox/issues/88
-  rationale: >-
-    IDS 1.0.1 §3.10.2 and §4.9.4.15.1 require the Date Time Changed Warning bit to be set when the date/time changed
-    and a Total Daily Insulin Delivery event is recorded. IdsHistoryCodec::addDailyTotal() always writes Flags 0U, so
-    the pump cannot set the warning bit. Issue #88 tracks the design and requirements review. This deviation is kept
-    separate from issue #86 so fixing either mismatch does not hide the other.
-  review_status: reviewed
-  match: 'Total Daily Insulin Delivery Flags 0x[0-9a-f]{2} does not set Date Time Changed Warning'
-  location: 'tests/ble_conformance/test_ids_history\.py:1386$'
   ordered_prefix:
   - pattern_01_reference_time
   - pattern_04_bolus_programmed
