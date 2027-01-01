@@ -68,9 +68,9 @@ expected_counts:
     IDS/SEN/SGGIT: 12
 expected_dispositions:
   BLOCKED: 6
-  KNOWN_DEVIATION: 5
+  KNOWN_DEVIATION: 4
   NOT_APPLICABLE: 313
-  PASS: 90
+  PASS: 91
 exclusions:
   idp_collector_role: The pump is the IDS Sensor. The Collector role belongs to the phone application.
   ids_single_active_bolus: The product supports one active bolus at a time (simultaneous_bolus_count is 1). IDS.TS.p1
@@ -1175,7 +1175,7 @@ cases:
     8/6 OR IDS 8/7 OR IDS 8/8 OR IDS 8/9 OR IDS 8/10 OR (IDS 3/2 AND IDS 2/7) OR IDS 8/12 OR IDS 8/13 OR IDS 8/14 OR IDS 8/15
     OR IDS 8/16 OR (IDS 3/13 AND IDS 2/7) OR (IDS 3/14 AND IDS 2/7) OR (IDS 3/15 AND IDS 2/7) OR IDS 8/20 OR IDS 8/21 OR IDS
     8/22 OR IDS 8/23 OR IDS 8/24 OR IDS 8/25 OR IDS 8/26)
-  disposition: KNOWN_DEVIATION
+  disposition: PASS
   variants:
   - default
   ordered:

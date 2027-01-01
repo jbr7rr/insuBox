@@ -2282,3 +2282,131 @@ TEST(DeliveryLedgerTest, RecoverLogPages_AbortsWithoutDeletingOrWritingFloor_OnT
     ASSERT_EQ(rebooted.resetCorruptedState(1700002000), 0);
     EXPECT_GE(rebooted.getNextLogSequence(), 97U);
 }
+
+TEST(DeliveryLedgerTest, dailyTotal_Should_FlagDateTimeChanged_When_ClockShiftedAndPersistedAcrossReboot)
+{
+    // Arrange
+    InMemoryStorage storage;
+    const time_t day1Start = 1798761600; // 2027-01-01 00:00:00 UTC
+    {
+        DeliveryLedger ledger(storage);
+        ASSERT_EQ(ledger.init(), 0);
+        ASSERT_EQ(ledger.setTimeZoneSetting(placeSetting("Europe/Amsterdam")), 0);
+        ASSERT_EQ(ledger.beginDelivery(DeliveryKind::BOLUS, 2.0f, 200.0f, day1Start + 3600), 0);
+        ASSERT_EQ(ledger.commitDelivery(2.0f, 198.0f, false, day1Start + 3610), 0);
+        ASSERT_EQ(ledger.checkDailyRollover(day1Start + 3620), 0);
+
+        // Act — clock shift latches the warning even without a reboot before rollover
+        ASSERT_EQ(ledger.shiftDeliveryTimestamps(120, day1Start + 3740), 0);
+    }
+
+    // Reboot before rollover to verify persistence of the warning bit
+    DeliveryLedger rebooted(storage);
+    ASSERT_EQ(rebooted.init(), 0);
+    ASSERT_EQ(rebooted.checkDailyRollover(day1Start + 86400 + 60), 0);
+
+    // Assert — day 1 total carries the date-time-changed flag
+    LedgerLogEntry day1Total{};
+    ASSERT_TRUE(rebooted.getLogEntry(1U, day1Total));
+    EXPECT_EQ(day1Total.type, LedgerEventType::DAILY_TOTAL);
+    EXPECT_NE(day1Total.detail & DailyTotalDetail::DATE_TIME_CHANGED_FLAG, 0U);
+    EXPECT_EQ(day1Total.detail & DailyTotalDetail::BASAL_MASK, 0U);
+
+    // Next day with no clock shift clears the flag
+    ASSERT_EQ(rebooted.beginDelivery(DeliveryKind::BOLUS, 1.0f, 198.0f, day1Start + 86400 + 120), 0);
+    ASSERT_EQ(rebooted.commitDelivery(1.0f, 197.0f, false, day1Start + 86400 + 130), 0);
+    ASSERT_EQ(rebooted.checkDailyRollover(day1Start + 2 * 86400 + 60), 0);
+    LedgerLogEntry day2Total{};
+    ASSERT_TRUE(rebooted.getLogEntry(3U, day2Total));
+    EXPECT_EQ(day2Total.type, LedgerEventType::DAILY_TOTAL);
+    EXPECT_EQ(day2Total.detail & DailyTotalDetail::DATE_TIME_CHANGED_FLAG, 0U);
+}
+
+TEST(DeliveryLedgerTest, dailyTotal_Should_KeepDateTimeChangedAcrossZeroDeliveryDay)
+{
+    // Arrange
+    InMemoryStorage storage;
+    DeliveryLedger ledger(storage);
+    const time_t day1Start = 1798761600; // 2027-01-01 00:00:00 UTC
+    ASSERT_EQ(ledger.init(), 0);
+    ASSERT_EQ(ledger.setTimeZoneSetting(placeSetting("Europe/Amsterdam")), 0);
+    ASSERT_EQ(ledger.checkDailyRollover(day1Start + 3600), 0);
+
+    // Act — clock change on zero-delivery day 1, then rollover to day 2 (no total emitted), then delivery on day 2
+    ASSERT_EQ(ledger.markDateTimeChanged(), 0);
+    ASSERT_EQ(ledger.checkDailyRollover(day1Start + 86400 + 3600), 0);
+    ASSERT_EQ(ledger.beginDelivery(DeliveryKind::BOLUS, 1.5f, 200.0f, day1Start + 86400 + 7200), 0);
+    ASSERT_EQ(ledger.commitDelivery(1.5f, 198.5f, false, day1Start + 86400 + 7210), 0);
+    ASSERT_EQ(ledger.checkDailyRollover(day1Start + 2 * 86400 + 3600), 0);
+
+    // Assert — first emitted DAILY_TOTAL still carries the warning
+    LedgerLogEntry total{};
+    ASSERT_TRUE(ledger.getLogEntry(1U, total));
+    EXPECT_EQ(total.type, LedgerEventType::DAILY_TOTAL);
+    EXPECT_NE(total.detail & DailyTotalDetail::DATE_TIME_CHANGED_FLAG, 0U);
+}
+
+TEST(DeliveryLedgerTest, dailyTotal_Should_FlagDateTimeChanged_After_MissedShiftRecovery)
+{
+    // Arrange — transient read error on HISTORY during a clock shift, then reboot recovery via applyMissedShift()
+    InMemoryStorage storage;
+    const time_t day1Start = 1798761600; // 2027-01-01 00:00:00 UTC
+    {
+        DeliveryLedger setup(storage);
+        ASSERT_EQ(setup.init(), 0);
+        ASSERT_EQ(setup.setTimeZoneSetting(placeSetting("Europe/Amsterdam")), 0);
+        ASSERT_EQ(setup.beginDelivery(DeliveryKind::BOLUS, 1.0f, 200.0f, day1Start + 3600), 0);
+        ASSERT_EQ(setup.commitDelivery(1.0f, 199.0f, false, day1Start + 3610), 0);
+        ASSERT_EQ(setup.checkDailyRollover(day1Start + 3620), 0);
+    }
+    storage.setFailReadKey(StorageKey::HISTORY);
+    {
+        DeliveryLedger broken(storage);
+        ASSERT_NE(broken.init(), 0);
+        ASSERT_EQ(broken.shiftDeliveryTimestamps(120, day1Start + 3740), 0);
+    }
+    storage.clearFailReadKey();
+
+    // Act — reboot applies the missed shift and persists mDayDateTimeChanged, then roll over
+    DeliveryLedger recovered(storage);
+    ASSERT_EQ(recovered.init(), 0);
+    ASSERT_EQ(recovered.checkDailyRollover(day1Start + 86400 + 3600), 0);
+
+    // Assert — recovered daily total retains the warning
+    LedgerLogEntry total{};
+    ASSERT_TRUE(recovered.getLogEntry(1U, total));
+    EXPECT_EQ(total.type, LedgerEventType::DAILY_TOTAL);
+    EXPECT_NE(total.detail & DailyTotalDetail::DATE_TIME_CHANGED_FLAG, 0U);
+}
+
+TEST(DeliveryLedgerTest, markDateTimeChanged_Should_SurviveSameBootHistoryLockoutRecovery)
+{
+    // Arrange — transient read error on HISTORY at boot, then storage becomes readable again
+    InMemoryStorage storage;
+    const time_t day1Start = 1798761600; // 2027-01-01 00:00:00 UTC
+    {
+        DeliveryLedger setup(storage);
+        ASSERT_EQ(setup.init(), 0);
+        ASSERT_EQ(setup.setTimeZoneSetting(placeSetting("Europe/Amsterdam")), 0);
+        ASSERT_EQ(setup.beginDelivery(DeliveryKind::BOLUS, 1.0f, 200.0f, day1Start + 3600), 0);
+        ASSERT_EQ(setup.commitDelivery(1.0f, 199.0f, false, day1Start + 3610), 0);
+        ASSERT_EQ(setup.checkDailyRollover(day1Start + 3620), 0);
+    }
+    storage.setFailReadKey(StorageKey::HISTORY);
+    DeliveryLedger ledger(storage);
+    ASSERT_NE(ledger.init(), 0);
+
+    // Act — small manual clock change (no missed shift), recover history in same boot, then reboot before rollover
+    ASSERT_EQ(ledger.markDateTimeChanged(), 0);
+    storage.clearFailReadKey();
+    ASSERT_EQ(ledger.init(), 0);
+
+    // Assert — fresh ledger initialized before any other history write still preserves the warning
+    DeliveryLedger rebooted(storage);
+    ASSERT_EQ(rebooted.init(), 0);
+    ASSERT_EQ(rebooted.checkDailyRollover(day1Start + 86400 + 3600), 0);
+    LedgerLogEntry total{};
+    ASSERT_TRUE(rebooted.getLogEntry(1U, total));
+    EXPECT_EQ(total.type, LedgerEventType::DAILY_TOTAL);
+    EXPECT_NE(total.detail & DailyTotalDetail::DATE_TIME_CHANGED_FLAG, 0U);
+}

@@ -98,7 +98,17 @@ public:
      * @param now Current UTC wall-clock timestamp in seconds used to clamp shifted timestamps.
      * @return 0 on success, or a negative `errno` if persistence fails.
      */
+    /**
+     * @brief Shift stored delivery timestamps after a wall-clock correction.
+     */
     int shiftDeliveryTimestamps(int64_t deltaSec, time_t now);
+
+    /**
+     * @brief Record that the wall clock was changed so the next emitted daily total sets its warning flag.
+     *
+     * @return 0 on success or if the warning is already latched/history is invalid, negative errno on storage error.
+     */
+    int markDateTimeChanged();
 
     /**
      * @brief Clamp any future-dated delivery timestamps down to @p now and persist.
@@ -611,7 +621,9 @@ private:
     bool mTherapyStopped{false};
     bool mTherapyStopSaved{false};
     bool mClockTrusted{true};
-    bool mDayIncomplete{false}; ///< Insulin given earlier today was lost with the history.
+    bool mDayIncomplete{false};             ///< Insulin given earlier today was lost with the history.
+    bool mDayDateTimeChanged{false};        ///< Wall clock was shifted during the current local day.
+    bool mDayDateTimeChangedUnsaved{false}; ///< Warning was latched in RAM and not yet persisted in HISTORY.
     uint8_t mCorruptKeysMask{0U};
     uint8_t mLatchedFaultMask{FaultLockoutFlags::NONE};
 

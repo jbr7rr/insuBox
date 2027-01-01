@@ -307,6 +307,7 @@ private:
     void emitRejection(const SafetyDecision &decision, float requestedUnits);
     void syncPlungerStateToLedger();
     void logEffectiveBasalRateIfChangedLocked(time_t now);
+    void logBasalProfileBlocksLocked(const BasalProfile &profile, time_t now);
     int closeUnclosedTbrOnBootLocked();
     int appendAnnunciationLogLocked(LedgerEventType type, float units, AnnunciationType annunciation, time_t now,
                                     uint16_t state = AnnunciationEventState::PENDING);

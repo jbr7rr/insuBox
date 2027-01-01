@@ -119,6 +119,11 @@ TEST(IdsHistoryCodecTest, otherEvents_Should_FollowTheStandard)
     EXPECT_EQ(encode(LedgerEventType::DAILY_TOTAL, 12.5f, 20820U, 20000U), // 2027-01-02
               (Records{referenceTime(),
                        header(0x00FF, 1) + Bytes{0} + units(12.5f) + units(20.0f) + Bytes{0xEB, 0x07, 1, 2}}));
+    EXPECT_EQ(encode(LedgerEventType::DAILY_TOTAL, 12.5f, 20820U, 20000U | DailyTotalDetail::DATE_TIME_CHANGED_FLAG),
+              (Records{referenceTime(),
+                       header(0x00FF, 1) + Bytes{1} + units(12.5f) + units(20.0f) + Bytes{0xEB, 0x07, 1, 2}}));
+    EXPECT_EQ(encode(LedgerEventType::BASAL_PROFILE_BLOCK_CHANGED, 0.8f, 1440U, history_detail::pack(1U, 1U)),
+              (Records{referenceTime(), header(0x00F0, 1) + Bytes{1, 1, 0xA0, 0x05} + units(0.8f)}));
     EXPECT_EQ(encode(LedgerEventType::THERAPY_STATE_CHANGED, 0.0f, TherapyStateCode::STOPPED, 0U),
               (Records{referenceTime(), header(0x0303, 1) + Bytes{0x55, 0x33}}));
     EXPECT_EQ(encode(LedgerEventType::THERAPY_STATE_CHANGED, 0.0f, TherapyStateCode::RESUMED, 0U),

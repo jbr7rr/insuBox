@@ -25,8 +25,15 @@ enum class LedgerEventType : uint8_t
     BOLUS_PROGRAMMED = 14U,
     THERAPY_STATE_CHANGED = 15U,
     DAILY_TOTAL = 16U,
-    TBR_CHANGED = 17U
+    TBR_CHANGED = 17U,
+    BASAL_PROFILE_BLOCK_CHANGED = 18U
 };
+
+namespace DailyTotalDetail
+{
+    constexpr uint32_t DATE_TIME_CHANGED_FLAG = 0x80000000U; ///< Set when the wall clock was shifted during that day.
+    constexpr uint32_t BASAL_MASK = 0x7FFFFFFFU;             ///< Remaining bits hold daily basal in 0.001 U.
+} // namespace DailyTotalDetail
 
 namespace ReferenceTimeCode
 {
@@ -67,7 +74,8 @@ namespace AnnunciationEventState
  * | `TBR_STARTED` | rate | minutes | old rate | - |
  * | `TBR_CHANGED` | rate | minutes | old rate | minutes since the start or last change |
  * | `TBR_ENDED` | rate that ended | 0 = completed, 1 = canceled, 2 = error abort | new rate | minutes it ran |
- * | `DAILY_TOTAL` | bolus | local day since 1970 | all of `detail`: basal | |
+ * | `DAILY_TOTAL` | bolus | local day since 1970 | `DailyTotalDetail::BASAL_MASK`: basal, bit 31: date/time changed | |
+ * | `BASAL_PROFILE_BLOCK_CHANGED` | rate | duration (minutes) | time block number (1..N) | template number (1) |
  * | `ALARM`, `FAULT` | - | `AnnunciationType` | `Annunciation Instance ID` (0 if unset) | `AnnunciationEventState` |
  * | `PRIME` | delivered | 0 = reached, 1 = aborted by user, 2 = error abort | - | - |
  *

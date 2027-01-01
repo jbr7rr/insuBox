@@ -67,12 +67,12 @@ The conformance inventory contains **414** TCMT cases. Case-level dispositions b
 
 | Target | Recorded run | PASS | KNOWN_DEVIATION | BLOCKED | NOT_APPLICABLE | PENDING |
 |---|---|---:|---:|---:|---:|---:|
-| `native_sim` | `ble-conformance-tests` and local | 88 | 5 | 8 | 313 | 0 |
+| `native_sim` | `ble-conformance-tests` and local | 89 | 4 | 8 | 313 | 0 |
 | `hardware` | Bench pending | 69 | 2 | 30 | 313 | 0 |
 | `hardware_v0_2` | Bench pending | 69 | 2 | 30 | 313 | 0 |
 | `hardware_v0_3` | Bench pending | 69 | 2 | 30 | 313 | 0 |
 
-Only `native_sim` has recorded results in this repository; the hardware rows are the expected target matrix, not executed bench results. The conformance JSON report records every variant and ordered step. CI validation requires empty `validation_errors` and zero missing results; steps left unexecuted by a reviewed deviation or documented block are reported and keep `full_coverage` false, and the current `native_sim` run has none. `full_coverage` remains false because 5 cases have reviewed deviations, applicable cases remain blocked, and four IDS ICS choices are assumed pending. Per-service totals, open issues, blocked prerequisites, evidence locations and the pending bench run procedure are in [`tests/ble_conformance/README.md`](../tests/ble_conformance/README.md). The destructive test image warning and hardware bench commands are in [`tests/ble_e2e/README.md`](../tests/ble_e2e/README.md).
+Only `native_sim` has recorded results in this repository; the hardware rows are the expected target matrix, not executed bench results. The conformance JSON report records every variant and ordered step. CI validation requires empty `validation_errors` and zero missing results; steps left unexecuted by a reviewed deviation or documented block are reported and keep `full_coverage` false, and the current `native_sim` run has none. `full_coverage` remains false because 4 cases have reviewed deviations, applicable cases remain blocked, and four IDS ICS choices are assumed pending. Per-service totals, open issues, blocked prerequisites, evidence locations and the pending bench run procedure are in [`tests/ble_conformance/README.md`](../tests/ble_conformance/README.md). The destructive test image warning and hardware bench commands are in [`tests/ble_e2e/README.md`](../tests/ble_e2e/README.md).
 
 Formal verification records, requirements traceability and bench sign-off are maintained in the external DHF; private SIG content and private requirement identifiers are not copied into this repository.
 

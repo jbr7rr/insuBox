@@ -4462,6 +4462,83 @@ TEST_F(HistoryTest, tempBasal_Should_EndBeforeTheNextStarts_When_NoTickCameInBet
     EXPECT_TRUE(entries(LedgerEventType::TBR_CHANGED).empty());
 }
 
+TEST_F(HistoryTest, basalProfileUpdate_Should_LogOneTimeBlockEntryPerSegment)
+{
+    // Arrange
+    BasalProfile profile{};
+    profile.segmentCount = 2U;
+    profile.segments[0] = {0U, 0.6f};
+    profile.segments[1] = {480U, 1.2f};
+
+    // Act
+    dispatchAndFlush(BasalProfileUpdate{profile, {}});
+
+    // Assert
+    const auto blocks = entries(LedgerEventType::BASAL_PROFILE_BLOCK_CHANGED);
+    ASSERT_EQ(blocks.size(), 2U);
+    EXPECT_EQ(blocks[0].detail, history_detail::pack(1U, 1U));
+    EXPECT_EQ(blocks[0].code, 480U);
+    EXPECT_FLOAT_EQ(blocks[0].units, 0.6f);
+    EXPECT_EQ(blocks[1].detail, history_detail::pack(2U, 1U));
+    EXPECT_EQ(blocks[1].code, 960U);
+    EXPECT_FLOAT_EQ(blocks[1].units, 1.2f);
+}
+
+TEST_F(HistoryTest, smallManualClockChange_Should_FlagNextDailyTotal)
+{
+    // Arrange — set a valid timezone, deliver a bolus on day 1, and apply a 30 s manual clock change (< 60 s)
+    TimeZoneSetting setting{};
+    setting.source = TimeZoneSource::OTHER;
+    setting.offsets.standardOffsetMinutes = 0;
+    dispatchAndFlush(SetTimeZone{setting});
+    (void)startBolus(1.0f);
+    finishDelivery(1.0f, 1.0f);
+    dispatchAndFlush(SetClock{mClock.now() + 30});
+
+    // Act — advance past local midnight and acknowledge the wall-clock jump to roll over
+    mClock.advance(86400);
+    mService.tickBasal();
+    dispatchAndFlush(ClockJumpAcknowledge{});
+
+    // Assert
+    const auto totals = entries(LedgerEventType::DAILY_TOTAL);
+    ASSERT_FALSE(totals.empty());
+    EXPECT_NE(totals.back().detail & DailyTotalDetail::DATE_TIME_CHANGED_FLAG, 0U);
+}
+
+TEST_F(HistoryTest, safetyLimitsClamp_Should_LogProfileBlockOnlyWhenProfileChanges)
+{
+    // Arrange — single-block profile at 3.0 U/h
+    BasalProfile profile{};
+    profile.segmentCount = 1U;
+    profile.segments[0] = {0U, 3.0f};
+    dispatchAndFlush(BasalProfileUpdate{profile, {}});
+    ASSERT_EQ(entries(LedgerEventType::BASAL_PROFILE_BLOCK_CHANGED).size(), 1U);
+
+    // Act — lower maxBasalRateUph to 2.0 U/h (clamps profile)
+    SafetyLimits lower{};
+    lower.maxBasalRateUph = 2.0f;
+    dispatchAndFlush(SafetyLimitsUpdate{lower});
+
+    // Assert — clamped profile is logged
+    auto blocks = entries(LedgerEventType::BASAL_PROFILE_BLOCK_CHANGED);
+    ASSERT_EQ(blocks.size(), 2U);
+    EXPECT_FLOAT_EQ(blocks[1].units, 2.0f);
+
+    // Act — start TBR at 2.0 U/h over a 1.0 U/h profile, then lower maxBasalRateUph to 1.5 U/h (TBR-only cancel)
+    BasalProfile lowProfile{};
+    lowProfile.segmentCount = 1U;
+    lowProfile.segments[0] = {0U, 1.0f};
+    dispatchAndFlush(BasalProfileUpdate{lowProfile, {}});
+    ASSERT_EQ(entries(LedgerEventType::BASAL_PROFILE_BLOCK_CHANGED).size(), 3U);
+    startTbr(2.0f, 30U);
+    lower.maxBasalRateUph = 1.5f;
+    dispatchAndFlush(SafetyLimitsUpdate{lower});
+
+    // Assert — TBR-only cancellation does not log a new profile block event
+    EXPECT_EQ(entries(LedgerEventType::BASAL_PROFILE_BLOCK_CHANGED).size(), 3U);
+}
+
 TEST_F(HistoryTest, tempBasal_Should_End_When_ALowerLimitCancelsIt)
 {
     // Arrange
