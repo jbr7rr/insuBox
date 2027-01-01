@@ -65,6 +65,7 @@ TBR_RATE = 0.5
 TBR_MINUTES = 30
 LARGE_HISTORY_RECORDS = 100
 LARGE_HISTORY_TBR_PAIRS = 17
+HISTORY_ENTRY_NUMBER_RESERVATION = 4
 EVENT_TIMEOUT = 10
 STOPPED_NOTIFICATION_WAIT = 0.5
 
@@ -278,6 +279,27 @@ def _expected_records(known, operator, minimum):
     return sorted(selected, key=lambda record: record.number)
 
 
+def _greater_or_equal_minimum(known):
+    ordered = sorted(known, key=lambda record: record.number)
+    for previous, current, following in zip(ordered, ordered[1:], ordered[2:]):
+        if current.number == previous.number + 1:
+            return current.number
+    raise AssertionError("setup history has no second record of an entry for the Greater-or-equal filter")
+
+
+def _check_selected_records(expected, known, operator, filter_minimum, lowest, highest):
+    if operator == GREATER_OR_EQUAL:
+        assert filter_minimum > lowest, "Greater-or-equal filter minimum must lie inside the history"
+        assert len(expected) < len(known), "Greater-or-equal filter must exclude earlier records"
+        assert expected[0].number == filter_minimum, (
+            f"Report Stored Records first record {expected[0].number} does not match inclusive minimum "
+            f"{filter_minimum}"
+        )
+    else:
+        assert expected[0].number == lowest, "All-records result does not include the first known record"
+    assert expected[-1].number == highest, "result does not include the last known record"
+
+
 def _verify_report_records(notifications, expected, response):
     success = _response_code(REPORT_RECORDS, SUCCESS)
     assert response == success, (
@@ -293,7 +315,18 @@ def _verify_report_records(notifications, expected, response):
         f"expected records {[raw.hex() for raw in expected_raw]}"
     )
     numbers = [record.number for record in notifications]
-    assert numbers == sorted(numbers), f"Report Stored Records records are not oldest first: {numbers}"
+    for previous, current in zip(numbers, numbers[1:]):
+        assert current > previous, (
+            f"Report Stored Records Sequence Numbers are not strictly increasing: {numbers}"
+        )
+    for previous, current in zip(numbers, numbers[1:]):
+        if current == previous + 1:
+            continue
+        next_entry_start = (previous // HISTORY_ENTRY_NUMBER_RESERVATION + 1) * HISTORY_ENTRY_NUMBER_RESERVATION
+        assert current == next_entry_start, (
+            f"Report Stored Records Sequence Number {current} after {previous} is neither consecutive "
+            f"nor the next reserved entry start {next_entry_start}"
+        )
     for previous, current in zip(numbers, numbers[1:]):
         assert current == previous + 1, (
             f"Report Stored Records Sequence Number {current} after {previous} does not increment by 1"
@@ -325,9 +358,10 @@ async def test_IDS_SEN_RAN_BV_01_C(pump, new_phone, operator_name, operator, fil
     """IDS.TS.p1 §4.8 Table 4.21; IDS 1.0.1 §3.9.4.2. Report Number of Stored Records reports the filtered count or error."""
     # setup: preamble, at least five records including a Reference Time event and known numbers
     channel, racp, history, known = await _prepare_known_history(pump, new_phone)
-    minimum = min(record.number for record in known)
-    maximum = max(record.number for record in known)
-    request = _filter_request(REPORT_NUMBER, operator, filter_type, minimum=minimum, maximum=maximum)
+    lowest = min(record.number for record in known)
+    highest = max(record.number for record in known)
+    filter_minimum = _greater_or_equal_minimum(known) if operator == GREATER_OR_EQUAL else lowest
+    request = _filter_request(REPORT_NUMBER, operator, filter_type, minimum=filter_minimum, maximum=highest)
     # procedure: write Report Number of Stored Records with this Table 4.21 combination
     notifications, response = await _request_racp(channel, racp, history, request)
     # verdict
@@ -347,10 +381,8 @@ async def test_IDS_SEN_RAN_BV_01_C(pump, new_phone, operator_name, operator, fil
             f"expected Operand not supported 0x{expected.hex()}"
         )
     else:
-        expected_records = _expected_records(known, operator, minimum)
-        assert expected_records[0].number == minimum and expected_records[-1].number == maximum, (
-            "Report Number of Stored Records test data must include the first and last known records"
-        )
+        expected_records = _expected_records(known, operator, filter_minimum)
+        _check_selected_records(expected_records, known, operator, filter_minimum, lowest, highest)
         expected = bytes([NUMBER_RESPONSE, NULL_OPERATOR]) + len(expected_records).to_bytes(4, "little")
         assert response == expected, (
             f"Report Number of Stored Records {operator_name}/{filter_name} response 0x{response.hex()}, "
@@ -382,9 +414,10 @@ async def test_IDS_SEN_RAR_BV_01_C(pump, new_phone, operator_name, operator, fil
     """IDS.TS.p1 §4.8 Table 4.21; IDS 1.0.1 §3.9.4.4. Report Stored Records sends matching records oldest first or the error."""
     # setup: preamble, at least five records including a Reference Time event and known numbers
     channel, racp, history, known = await _prepare_known_history(pump, new_phone)
-    minimum = min(record.number for record in known)
-    maximum = max(record.number for record in known)
-    request = _filter_request(REPORT_RECORDS, operator, filter_type, minimum=minimum, maximum=maximum)
+    lowest = min(record.number for record in known)
+    highest = max(record.number for record in known)
+    filter_minimum = _greater_or_equal_minimum(known) if operator == GREATER_OR_EQUAL else lowest
+    request = _filter_request(REPORT_RECORDS, operator, filter_type, minimum=filter_minimum, maximum=highest)
     # procedure: write Report Stored Records with this Table 4.21 combination
     notifications, response = await _request_racp(channel, racp, history, request)
     # verdict
@@ -407,10 +440,8 @@ async def test_IDS_SEN_RAR_BV_01_C(pump, new_phone, operator_name, operator, fil
             f"expected Operand not supported 0x{expected.hex()}"
         )
     else:
-        expected_records = _expected_records(known, operator, minimum)
-        assert expected_records[0].number == minimum and expected_records[-1].number == maximum, (
-            "Report Stored Records test data must include the first and last known records"
-        )
+        expected_records = _expected_records(known, operator, filter_minimum)
+        _check_selected_records(expected_records, known, operator, filter_minimum, lowest, highest)
         _verify_report_records(notifications, expected_records, response)
 
 
@@ -607,15 +638,24 @@ async def test_IDS_SEN_RAE_BI_06_C(pump, new_phone):
     )
 
 
-async def test_racp_sequence_check_requires_increment_by_one():
-    records = [
-        _parse_history_record(bytes([0x0F, 0x00]) + number.to_bytes(4, "little") + b"\x00\x00")
-        for number in (4, 5)
-    ]
+async def test_racp_sequence_verdict_rejects_duplicates_and_unrelated_jumps():
+    def history_records(numbers):
+        return [
+            _parse_history_record(bytes([0x0F, 0x00]) + number.to_bytes(4, "little") + b"\x00\x00")
+            for number in numbers
+        ]
+
+    records = history_records((4, 5))
     _verify_report_records(records, records, _response_code(REPORT_RECORDS, SUCCESS))
-    gapped = [
-        _parse_history_record(bytes([0x0F, 0x00]) + number.to_bytes(4, "little") + b"\x00\x00")
-        for number in (4, 8)
-    ]
+    gapped = history_records((4, 8, 9, 12, 13))
     with pytest.raises(AssertionError, match="Sequence Number 8 after 4 does not increment by 1"):
         _verify_report_records(gapped, gapped, _response_code(REPORT_RECORDS, SUCCESS))
+    for numbers in ((4, 4, 9, 12, 13), (4, 8, 9, 12, 12)):
+        duplicates = history_records(numbers)
+        with pytest.raises(AssertionError, match="not strictly increasing") as error:
+            _verify_report_records(duplicates, duplicates, _response_code(REPORT_RECORDS, SUCCESS))
+        assert "does not increment by 1" not in str(error.value)
+    jump = history_records((4, 400))
+    with pytest.raises(AssertionError, match="neither consecutive nor the next reserved entry start 8") as error:
+        _verify_report_records(jump, jump, _response_code(REPORT_RECORDS, SUCCESS))
+    assert "does not increment by 1" not in str(error.value)
