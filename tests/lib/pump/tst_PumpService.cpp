@@ -745,6 +745,57 @@ TEST(PumpServiceStartupTest, BootClampWritesBackWhenZmsNeedsGarbageCollection)
     EXPECT_EQ(storage.remove(StorageKey::LIMITS), 0);
 }
 
+TEST(PumpServiceStartupTest, ClockSetWritesThePendingBootClampGroupOnce)
+{
+    // arrange
+    constexpr time_t now = 1700006400;
+    InMemoryStorage storage;
+    DeliveryLedger setup(storage);
+    ASSERT_EQ(setup.init(), 0);
+    BasalProfile profile{};
+    profile.segmentCount = 2U;
+    profile.segments[0] = {0U, 3.0f};
+    profile.segments[1] = {720U, 4.0f};
+    ASSERT_EQ(setup.saveBasalProfile(profile), 0);
+    ASSERT_EQ(setup.flushBasalTemplateHistory(now), 0);
+    const uint32_t firstSequence = setup.getNextLogSequence();
+    auto limits = setup.getSafetyLimits();
+    limits.maxBasalRateUph = 1.0f;
+    ASSERT_EQ(setup.saveSafetyLimits(limits), 0);
+    EventDispatcher dispatcher;
+    StrictMock<MockPumpDevice> device;
+    FakeClock clock{0};
+    TestablePumpService service(dispatcher, device, storage, clock);
+    allowAudioCalls(device);
+    EXPECT_CALL(device, init()).Times(1);
+    service.init();
+    EXPECT_EQ(service.getDeliveryLedger().getNextLogSequence(), firstSequence);
+
+    // act: the state worker flushes the group once when the clock first becomes valid.
+    dispatcher.dispatch(SetClock{now + 60});
+    service.flushCommands();
+    dispatcher.dispatch(SetClock{now + 61});
+    service.flushCommands();
+
+    // assert
+    auto &ledger = service.getDeliveryLedger();
+    EXPECT_EQ(ledger.pendingBasalHistoryMask(), 0U);
+    std::array<LedgerLogEntry, 8> entries{};
+    size_t count = 0U;
+    ASSERT_TRUE(ledger.readLogPageBySequence(firstSequence, entries.data(), entries.size(), count));
+    uint8_t block = 0U;
+    for (size_t i = 0U; i < count; ++i)
+    {
+        if (entries[i].type == LedgerEventType::BASAL_PROFILE_BLOCK_CHANGED)
+        {
+            EXPECT_EQ(entries[i].detail, history_detail::pack(++block, 1U));
+            EXPECT_EQ(entries[i].timestamp, now + 60);
+            EXPECT_FLOAT_EQ(entries[i].units, 1.0f);
+        }
+    }
+    EXPECT_EQ(block, 2U);
+}
+
 TEST(PumpServiceRecoveryTest, StorageFaultResetPreservesHealthyLimitsAndRequiresReprime)
 {
     // Arrange

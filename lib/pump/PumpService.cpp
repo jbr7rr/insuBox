@@ -20,6 +20,8 @@ LOG_MODULE_REGISTER(ib_pump_service);
 namespace
 {
     constexpr SafetyDecision ACCEPTED{true, SafetyRejectReason::NONE, std::nullopt};
+    constexpr SafetyDecision STORAGE_REJECTION{false, SafetyRejectReason::STORAGE_ERROR,
+                                               AnnunciationType::SYSTEM_ISSUE};
 
     constexpr SafetyDecision refuse(SafetyRejectReason reason)
     {
@@ -595,12 +597,8 @@ bool PumpService::subscribeTimeEvents()
     return ok;
 }
 
-bool PumpService::syncBasalSchedulerLocked(time_t now, bool accrueFirst)
+bool PumpService::syncBasalSchedulerLocked()
 {
-    if (accrueFirst && now > 0)
-    {
-        accrueBasalLocked(now);
-    }
     const bool synced =
         mBasalScheduler.setProfile(mLedger.getBasalProfile(), mSafetySupervisor.getLimits().maxBasalRateUph);
     if (!synced)
@@ -619,7 +617,7 @@ void PumpService::syncStateFromLedgerLocked()
 
     (void)mSafetySupervisor.setLimits(mLedger.getSafetyLimits());
     mSafetySupervisor.seedMinValidTimestamp(mLedger.getNewestDeliveryTimestamp());
-    (void)syncBasalSchedulerLocked(0, false);
+    (void)syncBasalSchedulerLocked();
     mBasalScheduler.resetAnchor();
 
     // Also keep a stop that could not be saved
@@ -725,9 +723,7 @@ void PumpService::initializeOnWorkQueue()
         if (!initFailed)
         {
             (void)closeUnclosedTbrOnBootLocked();
-            const BasalTemplateCommit bootCommit{mLedger.basalProfilesChangedOnInitMask(), false,
-                                                 mLedger.getBasalTemplateRevision()};
-            logBasalTemplateCommitLocked(bootCommit, mClock.now());
+            (void)flushBasalHistoryLocked(mClock.now());
         }
         persistedFaults = mLedger.getLatchedFaults();
     }
@@ -905,37 +901,22 @@ void PumpService::logEffectiveBasalRateIfChangedLocked(time_t now)
     }
 }
 
-void PumpService::logBasalProfileBlocksLocked(const BasalProfile &profile, uint8_t templateNumber, time_t now)
+bool PumpService::flushBasalHistoryLocked(time_t now, uint8_t mask)
 {
-    if (now <= 0 || !BasalProfileTemplates::isValidTemplateNumber(templateNumber))
+    if ((mLedger.pendingBasalHistoryMask() & mask) == 0U)
     {
-        return;
+        return true;
     }
-    for (uint8_t i = 0U; i < profile.segmentCount; ++i)
+    if (now < SafetySupervisor::MIN_PLAUSIBLE_EPOCH)
     {
-        const uint16_t startMin = profile.segments[i].startMinuteOfDay;
-        const uint16_t endMin =
-            (i + 1U < profile.segmentCount) ? profile.segments[i + 1U].startMinuteOfDay : BasalProfile::MINUTES_PER_DAY;
-        const uint16_t durationMin = static_cast<uint16_t>(endMin - startMin);
-        const uint16_t blockNumber = static_cast<uint16_t>(i + 1U);
-        (void)mLedger.appendLog(LedgerEventType::BASAL_PROFILE_BLOCK_CHANGED, profile.segments[i].rateUph, durationMin,
-                                now, history_detail::pack(blockNumber, templateNumber));
+        return false;
     }
-}
-
-void PumpService::logBasalTemplateCommitLocked(const BasalTemplateCommit &commit, time_t now)
-{
-    if (now <= 0 || (commit.changedProfilesMask & static_cast<uint8_t>(~BasalProfileTemplates::VALID_MASK)) != 0U)
+    const int rc = mLedger.flushBasalTemplateHistory(now);
+    if (rc != 0 && rc != -EAGAIN)
     {
-        return;
+        LOG_ERR("Basal profile history still pending (%d)", rc);
     }
-    for (uint8_t number = 1U; number <= BasalProfileTemplates::COUNT; ++number)
-    {
-        if ((commit.changedProfilesMask & BasalProfileTemplates::maskFor(number)) != 0U)
-        {
-            logBasalProfileBlocksLocked(mLedger.getBasalTemplates().slot(number), number, now);
-        }
-    }
+    return (mLedger.pendingBasalHistoryMask() & mask) == 0U;
 }
 
 void PumpService::logTbrStartedLocked(const TempBasalRequest &request, time_t now)
@@ -2031,42 +2012,37 @@ void PumpService::handleBasalProfileUpdate(const BasalProfileUpdate &update)
             decision = mSafetySupervisor.evaluateBasalProfile(update.profile);
         }
 
+        const time_t now = mClock.now();
+        if (decision.allowed && !flushBasalHistoryLocked(now, BasalProfileTemplates::maskFor(target)))
+        {
+            decision = STORAGE_REJECTION;
+        }
         if (decision.allowed)
         {
-            const time_t now = mClock.now();
             if (target == activeTemplate)
             {
                 accrueBasalLocked(now);
             }
-            BasalTemplateCommit commit{};
-            const int rc = mLedger.saveBasalTemplate(target, update.profile, &commit);
+            const int rc = mLedger.saveBasalTemplate(target, update.profile);
             if (rc != 0)
             {
-                decision = SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE};
+                decision = STORAGE_REJECTION;
             }
             else
             {
-                if (target == activeTemplate && !syncBasalSchedulerLocked(0, false))
+                if (target == activeTemplate && !syncBasalSchedulerLocked())
                 {
-                    decision = SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE};
+                    decision = STORAGE_REJECTION;
                 }
                 mPhoneProfileChanges +=
                     (update.request.source == RequestSource::PHONE && target == activeTemplate) ? 1U : 0U;
-                logBasalTemplateCommitLocked(commit, now);
+                (void)flushBasalHistoryLocked(now);
                 logEffectiveBasalRateIfChangedLocked(now);
             }
         }
     }
 
-    if (!decision.allowed)
-    {
-        emitRejection(decision, 0.0f);
-    }
-    if (decision.allowed)
-    {
-        publishTherapySnapshot();
-    }
-    answer(update.request, RequestKind::BASAL_PROFILE, decision);
+    finishBasalTemplateRequest(update.request, RequestKind::BASAL_PROFILE, decision);
 }
 
 void PumpService::handleBasalTemplateActivate(const BasalTemplateActivate &request)
@@ -2075,26 +2051,33 @@ void PumpService::handleBasalTemplateActivate(const BasalTemplateActivate &reque
     {
         utils::lock_guard lock(mMutex);
         const time_t now = mClock.now();
-        const uint8_t previousTemplate = mLedger.getBasalTemplates().activeTemplate;
+        const auto &templates = mLedger.getBasalTemplates();
+        const uint8_t previousTemplate = templates.activeTemplate;
+        const uint8_t targetMask = BasalProfileTemplates::maskFor(request.templateNumber);
+        const bool targetNeedsClamp =
+            (templates.configuredMask() & targetMask) != 0U &&
+            !templates.slot(request.templateNumber).isValid(mSafetySupervisor.getLimits().maxBasalRateUph);
         accrueBasalLocked(now);
         BasalTemplateCommit commit{};
-        const int rc = mLedger.activateBasalTemplate(request.templateNumber, &commit);
+        const int rc = (targetNeedsClamp && !flushBasalHistoryLocked(now, targetMask))
+                           ? -EIO
+                           : mLedger.activateBasalTemplate(request.templateNumber, &commit);
         if (rc == -EINVAL)
         {
             decision = refuse(SafetyRejectReason::INVALID_INPUT);
         }
         else if (rc != 0)
         {
-            decision = SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE};
+            decision = STORAGE_REJECTION;
         }
         else
         {
-            if (!syncBasalSchedulerLocked(0, false))
+            if (!syncBasalSchedulerLocked())
             {
-                decision = SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE};
+                decision = STORAGE_REJECTION;
             }
             mPhoneProfileChanges += (request.request.source == RequestSource::PHONE && commit.activeChanged) ? 1U : 0U;
-            logBasalTemplateCommitLocked(commit, now);
+            (void)flushBasalHistoryLocked(now);
             if (commit.activeChanged)
             {
                 (void)mLedger.appendLog(LedgerEventType::BASAL_TEMPLATE_ACTIVATED, 0.0f,
@@ -2105,15 +2088,7 @@ void PumpService::handleBasalTemplateActivate(const BasalTemplateActivate &reque
         }
     }
 
-    if (!decision.allowed)
-    {
-        emitRejection(decision, 0.0f);
-    }
-    if (decision.allowed)
-    {
-        publishTherapySnapshot();
-    }
-    answer(request.request, RequestKind::BASAL_TEMPLATE_ACTIVATE, decision);
+    finishBasalTemplateRequest(request.request, RequestKind::BASAL_TEMPLATE_ACTIVATE, decision);
 }
 
 void PumpService::handleBasalTemplateReset(const BasalTemplateReset &request)
@@ -2121,31 +2096,34 @@ void PumpService::handleBasalTemplateReset(const BasalTemplateReset &request)
     SafetyDecision decision = ACCEPTED;
     {
         utils::lock_guard lock(mMutex);
-        BasalTemplateCommit commit{};
-        const int rc = mLedger.resetBasalTemplates(request.templateMask, &commit);
+        const time_t now = mClock.now();
+        const int rc = flushBasalHistoryLocked(now, request.templateMask)
+                           ? mLedger.resetBasalTemplates(request.templateMask)
+                           : -EIO;
         if (rc == -EINVAL)
         {
             decision = refuse(SafetyRejectReason::INVALID_INPUT);
         }
         else if (rc != 0)
         {
-            decision = SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE};
-        }
-        else
-        {
-            logBasalTemplateCommitLocked(commit, mClock.now());
+            decision = STORAGE_REJECTION;
         }
     }
 
-    if (!decision.allowed)
-    {
-        emitRejection(decision, 0.0f);
-    }
+    finishBasalTemplateRequest(request.request, RequestKind::BASAL_TEMPLATE_RESET, decision);
+}
+
+void PumpService::finishBasalTemplateRequest(const RequestId &request, RequestKind kind, const SafetyDecision &decision)
+{
     if (decision.allowed)
     {
         publishTherapySnapshot();
     }
-    answer(request.request, RequestKind::BASAL_TEMPLATE_RESET, decision);
+    else
+    {
+        emitRejection(decision, 0.0f);
+    }
+    answer(request, kind, decision);
 }
 
 void PumpService::handleBasalTemplateRead(const BasalTemplateRead &request)
@@ -2175,13 +2153,12 @@ SafetyDecision PumpService::updateSafetyLimitsLocked(const SafetyLimits &limits,
     const float currentMax = mSafetySupervisor.getLimits().maxBasalRateUph;
     if (limits.maxBasalRateUph > currentMax && mLedger.hasUnsavedBasalClamp())
     {
-        BasalTemplateCommit flushed{};
-        const int flushRc = mLedger.flushBasalTemplateChanges(&flushed);
+        const int flushRc = mLedger.flushBasalTemplateChanges();
         if (flushRc != 0)
         {
             return SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE};
         }
-        logBasalTemplateCommitLocked(flushed, now);
+        (void)flushBasalHistoryLocked(now);
     }
 
     const int limitsRc = mLedger.saveSafetyLimits(limits);
@@ -2194,9 +2171,8 @@ SafetyDecision PumpService::updateSafetyLimitsLocked(const SafetyLimits &limits,
     const bool activeNeedsClamp = !mLedger.getBasalProfile().isValid(limits.maxBasalRateUph);
     const bool hadTbr = mBasalScheduler.isTbrActive();
 
-    BasalTemplateCommit commit{};
-    const int clampRc = mLedger.clampActiveBasalTemplateToMaxRate(limits.maxBasalRateUph, &commit);
-    const bool synced = syncBasalSchedulerLocked(0, false);
+    const int clampRc = mLedger.clampActiveBasalTemplateToMaxRate(limits.maxBasalRateUph);
+    const bool synced = syncBasalSchedulerLocked();
     clampedActiveBasal = mBasalScheduler.enforceMaxBasalRate(limits.maxBasalRateUph) || activeNeedsClamp;
     if (hadTbr && !mBasalScheduler.isTbrActive())
     {
@@ -2204,7 +2180,7 @@ SafetyDecision PumpService::updateSafetyLimitsLocked(const SafetyLimits &limits,
     }
     if (clampRc == 0 && synced)
     {
-        logBasalTemplateCommitLocked(commit, now);
+        (void)flushBasalHistoryLocked(now);
         logEffectiveBasalRateIfChangedLocked(now);
         return ACCEPTED;
     }
@@ -2426,6 +2402,7 @@ void PumpService::handleStateRequest()
         utils::lock_guard lock(mMutex);
         const time_t now = mClock.now();
         clockSync = syncPumpClockLocked(now);
+        (void)flushBasalHistoryLocked(now);
         saved = evaluatePhoneTimeZoneLocked(now);
     }
     dispatchClockSyncEvents(clockSync, true);
@@ -2736,6 +2713,7 @@ void PumpService::handleStorageFaultReset()
         bool clearSystemIssue = false;
         {
             utils::lock_guard lock(mMutex);
+            (void)flushBasalHistoryLocked(mClock.now());
             clearSystemIssue = !hasAnySystemIssueCauseLocked();
         }
         if (clearSystemIssue)
@@ -3284,6 +3262,7 @@ void PumpService::tickBasal()
         mSafetySupervisor.setUsbConnected(mUsbConnected.load(std::memory_order_acquire));
         now = mClock.now();
         clockSync = syncPumpClockLocked(now);
+        (void)flushBasalHistoryLocked(now);
         saveTherapyStopLocked();
         tickResult = tickSchedulerLocked(now);
         tbrEndNotice =

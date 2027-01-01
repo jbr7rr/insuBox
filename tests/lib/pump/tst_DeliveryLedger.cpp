@@ -220,6 +220,7 @@ TEST(DeliveryLedgerTest, BootClampsOnlyActiveProfileAndReportsCommittedHistoryMa
     ASSERT_EQ(ledger.init(), 0);
     ASSERT_EQ(ledger.saveBasalProfile(makeSingleBlockProfile(3.0f)), 0);
     ASSERT_EQ(ledger.saveBasalTemplate(2U, makeSingleBlockProfile(4.0f)), 0);
+    ASSERT_EQ(ledger.flushBasalTemplateHistory(1700006400), 0);
     SafetyLimits limits{};
     limits.maxBasalRateUph = 1.0f;
     ASSERT_EQ(ledger.saveSafetyLimits(limits), 0);
@@ -231,9 +232,60 @@ TEST(DeliveryLedgerTest, BootClampsOnlyActiveProfileAndReportsCommittedHistoryMa
     ASSERT_EQ(rebooted.init(), 0);
 
     // Assert
-    EXPECT_EQ(rebooted.basalProfilesChangedOnInitMask(), 0x01U);
+    EXPECT_EQ(rebooted.pendingBasalHistoryMask(), 0x01U);
     EXPECT_FLOAT_EQ(rebooted.getBasalProfile().segments[0].rateUph, 1.0f);
     EXPECT_FLOAT_EQ(rebooted.getBasalTemplates().slot(2U).segments[0].rateUph, 4.0f);
+}
+
+TEST(DeliveryLedgerTest, BootClampHistorySurvivesMissingClockAndAcknowledgementWriteFailure)
+{
+    // arrange: start with an audited profile and a lower limit that still needs a clamp.
+    constexpr time_t now = 1700006400;
+    InMemoryStorage storage;
+    DeliveryLedger setup(storage);
+    ASSERT_EQ(setup.init(), 0);
+    auto profile = makeTwoSegmentProfile();
+    profile.segments[0].rateUph = 3.0f;
+    profile.segments[1].rateUph = 4.0f;
+    ASSERT_EQ(setup.saveBasalProfile(profile), 0);
+    ASSERT_EQ(setup.flushBasalTemplateHistory(now), 0);
+    const uint32_t firstSequence = setup.getNextLogSequence();
+    auto limits = setup.getSafetyLimits();
+    limits.maxBasalRateUph = 1.0f;
+    ASSERT_EQ(setup.saveSafetyLimits(limits), 0);
+
+    // act: persist the clamp without a clock, then reboot and lose power after the history write.
+    DeliveryLedger noClock(storage);
+    ASSERT_EQ(noClock.init(), 0);
+    EXPECT_EQ(noClock.flushBasalTemplateHistory(0), -EAGAIN);
+    EXPECT_EQ(noClock.getNextLogSequence(), firstSequence);
+    DeliveryLedger withClock(storage);
+    ASSERT_EQ(withClock.init(), 0);
+    storage.setOnWrite([&](uint32_t key) {
+        if (key >= StorageKey::LOG_PAGE_BASE && key < StorageKey::LOG_PAGE_BASE + DeliveryLedger::LOG_PAGE_COUNT)
+        {
+            storage.setFailNextWrite(true);
+        }
+    });
+    EXPECT_EQ(withClock.flushBasalTemplateHistory(now + 60), -EIO);
+    storage.setOnWrite(nullptr);
+
+    // assert: exactly one complete, dated group after retry, even after another reboot.
+    DeliveryLedger recovered(storage);
+    ASSERT_EQ(recovered.init(), 0);
+    ASSERT_EQ(recovered.flushBasalTemplateHistory(now + 120), 0);
+    std::array<LedgerLogEntry, 3> records{};
+    size_t count = 0U;
+    ASSERT_TRUE(recovered.readLogPageBySequence(firstSequence, records.data(), records.size(), count));
+    ASSERT_EQ(count, 2U);
+    EXPECT_EQ(recovered.getNextLogSequence(), firstSequence + 3U);
+    for (size_t i = 0U; i < count; ++i)
+    {
+        EXPECT_EQ(records[i].type, LedgerEventType::BASAL_PROFILE_BLOCK_CHANGED);
+        EXPECT_EQ(records[i].detail, history_detail::pack(i + 1U, 1U));
+        EXPECT_EQ(records[i].timestamp, now + 60);
+        EXPECT_FLOAT_EQ(records[i].units, 1.0f);
+    }
 }
 
 TEST(DeliveryLedgerTest, MidBolusBrownoutReconcilesAgainstHallPositionWithZeroDoubleDelivery)

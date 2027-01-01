@@ -142,8 +142,8 @@ inline uint32_t idsRecordCount(const LedgerLogEntry &entry)
     switch (entry.type)
     {
     case LedgerEventType::REFERENCE_TIME:
-    case LedgerEventType::BASAL_TEMPLATE_ACTIVATED:
         return 1U;
+    case LedgerEventType::BASAL_TEMPLATE_ACTIVATED:
     case LedgerEventType::BASAL_RATE_CHANGED:
     case LedgerEventType::THERAPY_STATE_CHANGED:
     case LedgerEventType::PRIME:

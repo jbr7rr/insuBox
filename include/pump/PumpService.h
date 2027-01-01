@@ -285,8 +285,9 @@ private:
     void handleBasalTemplateRead(const BasalTemplateRead &request);
     void handleSafetyLimitsUpdate(const SafetyLimitsUpdate &update);
     SafetyDecision updateSafetyLimitsLocked(const SafetyLimits &limits, bool &clampedActiveBasal, bool &stateChanged);
-    bool syncBasalSchedulerLocked(time_t now, bool accrueFirst);
-    void logBasalTemplateCommitLocked(const BasalTemplateCommit &commit, time_t now);
+    bool syncBasalSchedulerLocked();
+    bool flushBasalHistoryLocked(time_t now, uint8_t mask = BasalProfileTemplates::VALID_MASK);
+    void finishBasalTemplateRequest(const RequestId &request, RequestKind kind, const SafetyDecision &decision);
     void handleUsbStateSync();
     void handleClockJumpAcknowledge();
     void handleSetClock(const SetClock &request);
@@ -336,7 +337,6 @@ private:
     void emitRejection(const SafetyDecision &decision, float requestedUnits);
     void syncPlungerStateToLedger();
     void logEffectiveBasalRateIfChangedLocked(time_t now);
-    void logBasalProfileBlocksLocked(const BasalProfile &profile, uint8_t templateNumber, time_t now);
     int closeUnclosedTbrOnBootLocked();
     int appendAnnunciationLogLocked(LedgerEventType type, float units, AnnunciationType annunciation, time_t now,
                                     uint16_t state = AnnunciationEventState::PENDING);

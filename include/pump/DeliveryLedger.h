@@ -62,7 +62,7 @@ public:
     static constexpr size_t MAX_BASAL_BUCKETS = 32U; // 32 x 15 min = 480 min rolling history (basal + overflow boluses)
     static constexpr int64_t BASAL_BUCKET_SECONDS = 900;
     static constexpr size_t LOG_PAGE_ENTRIES = 32U;
-    static constexpr size_t LOG_PAGE_COUNT = 73U; // 72 full pages + 1 active page guarantees >= 2304 retained events
+    static constexpr size_t LOG_PAGE_COUNT = 73U; // A complete profile group stays in one page.
     static constexpr size_t MAX_LOG_ENTRIES = 2304U;
 
     /**
@@ -129,13 +129,19 @@ public:
     }
 
     /**
-     * @brief Return configured profiles whose boot-time clamp was committed and still needs history entries.
-     *
-     * @return Bit `(templateNumber - 1)` for each changed configured profile.
+     * @brief Write complete history groups for committed basal profile changes.
+     * @param now Current UTC timestamp, or 0 if the clock is unavailable.
+     * @return 0 when caught up, -EAGAIN while waiting for the clock or clamp, otherwise a storage error.
      */
-    uint8_t basalProfilesChangedOnInitMask() const
+    int flushBasalTemplateHistory(time_t now);
+
+    /**
+     * @brief Return the profiles with a history group still due.
+     * @return Bit `(templateNumber - 1)` per pending slot.
+     */
+    uint8_t pendingBasalHistoryMask() const
     {
-        return mBasalProfilesChangedOnInitMask;
+        return mBasalHistoryMask;
     }
 
     // --- Delivery lifecycle & brownout reconciliation ---
@@ -637,6 +643,8 @@ private:
 
     int persistHistory();
     int persistActiveLogPage();
+    int prepareLogPage(size_t entryCount);
+    void stageLogEntry(LedgerLogEntry entry);
     int persistInFlight();
     int loadAllState();
     BlobStatus loadLimits();
@@ -664,6 +672,10 @@ private:
     void clampBasalToLimitsIfNeeded();
     int commitBasalTemplates(const BasalProfileTemplates &updated, uint8_t modifiedMask, bool retainClampOnFailure,
                              BasalTemplateCommit *outCommit);
+    int persistBasalRecord(const BasalProfileTemplates &templates, uint8_t historyMask, uint32_t firstSequence);
+    int persistBasalHistoryProgress(uint8_t historyMask, uint32_t firstSequence);
+    int flushBasalProfileGroup(uint8_t templateNumber, time_t now);
+    int appendBasalProfileGroup(uint8_t templateNumber, time_t now);
     int storeMissedShift(int64_t totalSec);
     int rememberShift(int64_t deltaSec);
     int applyMissedShift();
@@ -701,7 +713,8 @@ private:
     double mDeliveredBasalUnits{0.0};
     TimeZoneSetting mTimeZone{};
     bool mBasalProfileClampedOnInit{false};
-    uint8_t mBasalProfilesChangedOnInitMask{0U};
+    uint32_t mBasalHistorySequence{0U};
+    uint8_t mBasalHistoryMask{0U};
     uint8_t mBasalClampUnsavedMask{0U};
     uint32_t mBasalTemplateRevision{0U};
     bool mStorageInitFailed{false};

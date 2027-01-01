@@ -51,6 +51,28 @@ namespace
         T payload;
     };
 
+    struct BasalRecord
+    {
+        BasalProfileTemplates templates{};
+        uint32_t historySequence{0U}; ///< Sequence of the first block group awaiting durable acknowledgement.
+        uint32_t historyMask{0U};     ///< Configured profiles awaiting block groups.
+    };
+
+    bool clampBasalProfile(BasalProfile &profile, float maxRate)
+    {
+        bool changed = false;
+        for (size_t i = 0; i < profile.segmentCount && i < profile.segments.size(); ++i)
+        {
+            auto &segment = profile.segments[i];
+            if (segment.rateUph > maxRate)
+            {
+                segment.rateUph = maxRate;
+                changed = true;
+            }
+        }
+        return changed;
+    }
+
     struct HistoryBlob
     {
         float totalConfirmedUnits;
@@ -183,8 +205,7 @@ namespace
 DeliveryLedger::DeliveryLedger(IStorage &storage) : mStorage(storage)
 {
     static_assert(sizeof(VersionedBlob<SafetyLimits>) <= SCRATCH_BUFFER_BYTES, "SafetyLimits exceeds scratch");
-    static_assert(sizeof(VersionedBlob<BasalProfileTemplates>) <= SCRATCH_BUFFER_BYTES,
-                  "BasalProfileTemplates exceeds scratch");
+    static_assert(sizeof(VersionedBlob<BasalRecord>) <= SCRATCH_BUFFER_BYTES, "BasalProfileTemplates exceeds scratch");
     static_assert(sizeof(VersionedBlob<PlungerState>) <= SCRATCH_BUFFER_BYTES, "PlungerState exceeds scratch");
     static_assert(sizeof(VersionedBlob<InFlightDelivery>) <= SCRATCH_BUFFER_BYTES, "InFlight exceeds scratch");
     static_assert(sizeof(VersionedBlob<TimeZoneBlob>) <= SCRATCH_BUFFER_BYTES, "TimeZoneBlob exceeds scratch");
@@ -221,19 +242,12 @@ int DeliveryLedger::loadAllState()
 {
     mCorruptKeysMask = 0U;
     mBasalProfileClampedOnInit = false;
-    mBasalProfilesChangedOnInitMask = 0U;
     mBasalClampUnsavedMask = 0U;
 
     const BlobStatus limitsStatus = loadLimits();
     if (limitsStatus != BlobStatus::OK && limitsStatus != BlobStatus::NOT_FOUND)
     {
         mCorruptKeysMask |= CORRUPT_LIMITS;
-    }
-
-    const BlobStatus basalStatus = loadBasal();
-    if (basalStatus != BlobStatus::OK && basalStatus != BlobStatus::NOT_FOUND)
-    {
-        mCorruptKeysMask |= CORRUPT_BASAL;
     }
 
     const BlobStatus plungerStatus = loadPlunger();
@@ -261,6 +275,12 @@ int DeliveryLedger::loadAllState()
     if (mLogPagesCorrupt)
     {
         mCorruptKeysMask |= CORRUPT_LOG_PAGES;
+    }
+    // Load the newest log sequence before a boot clamp reserves its history group.
+    const BlobStatus basalStatus = loadBasal();
+    if (basalStatus != BlobStatus::OK && basalStatus != BlobStatus::NOT_FOUND)
+    {
+        mCorruptKeysMask |= CORRUPT_BASAL;
     }
 
     const BlobStatus faultsStatus = loadFaults();
@@ -293,7 +313,7 @@ DeliveryLedger::BlobStatus DeliveryLedger::loadLimits()
 
 DeliveryLedger::BlobStatus DeliveryLedger::loadBasal()
 {
-    using BasalBlob = VersionedBlob<BasalProfileTemplates>;
+    using BasalBlob = VersionedBlob<BasalRecord>;
     size_t actualLen = 0U;
     const auto status = readBlob<BlobStatus>(mStorage, mScratch, sizeof(BasalBlob), StorageKey::BASAL, actualLen);
     if (status != BlobStatus::OK)
@@ -313,20 +333,31 @@ DeliveryLedger::BlobStatus DeliveryLedger::loadBasal()
         mBasalTemplates.profiles.fill(BasalProfile{});
         mBasalTemplates.activeTemplate = BasalProfileTemplates::DEFAULT_TEMPLATE_NUMBER;
         mBasalTemplates.slot(mBasalTemplates.activeTemplate) = legacy->payload;
+        mBasalHistoryMask = 0U;
+        mBasalHistorySequence = 0U;
     }
     else
     {
-        const auto *blob = reinterpret_cast<const BasalBlob *>(mScratch);
-        if (actualLen != sizeof(BasalBlob) || blob->magic != LEDGER_MAGIC || blob->version != LEDGER_VERSION)
+        const auto *previous = reinterpret_cast<const VersionedBlob<BasalProfileTemplates> *>(mScratch);
+        const auto *current = reinterpret_cast<const BasalBlob *>(mScratch);
+        if ((actualLen != sizeof(BasalBlob) && actualLen != sizeof(*previous)) || previous->magic != LEDGER_MAGIC ||
+            previous->version != LEDGER_VERSION)
         {
             LOG_ERR("Invalid basal template record (len=%zu)", actualLen);
             return BlobStatus::CORRUPT;
         }
-        const auto &loaded = blob->payload;
+        const bool hasHistory = actualLen == sizeof(BasalBlob);
+        const auto &loaded = hasHistory ? current->payload.templates : previous->payload;
+        const uint32_t mask = hasHistory ? current->payload.historyMask : 0U;
         if (!BasalProfileTemplates::isValidTemplateNumber(loaded.activeTemplate) ||
             loaded.activeProfile().segmentCount == 0U)
         {
             LOG_ERR("Stored basal templates have an invalid active selection");
+            return BlobStatus::CORRUPT;
+        }
+        if ((mask & loaded.configuredMask()) != mask)
+        {
+            LOG_ERR("Basal history references an unconfigured template");
             return BlobStatus::CORRUPT;
         }
         for (const auto &profile : loaded.profiles)
@@ -338,26 +369,21 @@ DeliveryLedger::BlobStatus DeliveryLedger::loadBasal()
             }
         }
         mBasalTemplates = loaded;
+        mBasalHistoryMask = static_cast<uint8_t>(mask);
+        mBasalHistorySequence = hasHistory ? current->payload.historySequence : 0U;
     }
 
     BasalProfile &active = mBasalTemplates.slot(mBasalTemplates.activeTemplate);
-    if ((mCorruptKeysMask & CORRUPT_LIMITS) != 0U || active.isValid(mLimits.maxBasalRateUph))
+    if ((mCorruptKeysMask & CORRUPT_LIMITS) != 0U || !clampBasalProfile(active, mLimits.maxBasalRateUph))
     {
         return BlobStatus::OK;
     }
 
     LOG_WRN("Stored active basal profile exceeds maxBasalRateUph (%.2f); clamping only it at boot",
             static_cast<double>(mLimits.maxBasalRateUph));
-    for (uint8_t i = 0U; i < active.segmentCount; ++i)
-    {
-        BasalSegment &segment = active.segments[i];
-        segment.rateUph = std::min(segment.rateUph, mLimits.maxBasalRateUph);
-    }
     mBasalProfileClampedOnInit = true;
-    BasalTemplateCommit commit{};
     const uint8_t activeMask = BasalProfileTemplates::maskFor(mBasalTemplates.activeTemplate);
-    const int rc = commitBasalTemplates(mBasalTemplates, activeMask, true, &commit);
-    mBasalProfilesChangedOnInitMask = commit.changedProfilesMask;
+    const int rc = commitBasalTemplates(mBasalTemplates, activeMask, true, nullptr);
     return (rc == 0 || (mBasalClampUnsavedMask & activeMask) != 0U) ? BlobStatus::OK : BlobStatus::READ_FAILED;
 }
 
@@ -1575,6 +1601,19 @@ int DeliveryLedger::saveSafetyLimits(const SafetyLimits &limits)
     return 0;
 }
 
+int DeliveryLedger::persistBasalRecord(const BasalProfileTemplates &templates, uint8_t historyMask,
+                                       uint32_t firstSequence)
+{
+    auto *blob = reinterpret_cast<VersionedBlob<BasalRecord> *>(mScratch);
+    blob->magic = LEDGER_MAGIC;
+    blob->version = LEDGER_VERSION;
+    blob->reserved = 0U;
+    blob->payload.templates = templates;
+    blob->payload.historyMask = historyMask;
+    blob->payload.historySequence = firstSequence;
+    return mStorage.write(StorageKey::BASAL, blob, sizeof(*blob));
+}
+
 int DeliveryLedger::commitBasalTemplates(const BasalProfileTemplates &updated, uint8_t modifiedMask,
                                          bool retainClampOnFailure, BasalTemplateCommit *outCommit)
 {
@@ -1603,7 +1642,22 @@ int DeliveryLedger::commitBasalTemplates(const BasalProfileTemplates &updated, u
         }
     }
 
-    const int rc = writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), StorageKey::BASAL, updated);
+    const uint8_t configured = updated.configuredMask();
+    const uint8_t changed = static_cast<uint8_t>((modifiedMask | mBasalClampUnsavedMask) & configured);
+    const uint8_t pending = static_cast<uint8_t>((mBasalHistoryMask | changed) & configured);
+    // The first set bit identifies the group whose sequence was reserved.
+    const uint8_t reservedBit = static_cast<uint8_t>(mBasalHistoryMask & -mBasalHistoryMask);
+    const uint8_t firstBit = static_cast<uint8_t>(pending & -pending);
+    uint32_t firstSequence = 0U;
+    if (reservedBit == firstBit && (changed & reservedBit) == 0U && mBasalHistorySequence != 0U)
+    {
+        firstSequence = mBasalHistorySequence;
+    }
+    else if (pending != 0U && !mLogLoadIncomplete && !mLogPagesCorrupt)
+    {
+        firstSequence = mNextSequence;
+    }
+    const int rc = persistBasalRecord(updated, pending, firstSequence);
     if (rc != 0)
     {
         const uint8_t activeMask = BasalProfileTemplates::maskFor(mBasalTemplates.activeTemplate);
@@ -1612,7 +1666,7 @@ int DeliveryLedger::commitBasalTemplates(const BasalProfileTemplates &updated, u
         {
             mBasalTemplates = updated;
             mBasalClampUnsavedMask =
-                static_cast<uint8_t>((mBasalClampUnsavedMask | modifiedMask) & updated.configuredMask() & activeMask);
+                static_cast<uint8_t>((mBasalClampUnsavedMask | modifiedMask) & configured & activeMask);
             ++mBasalTemplateRevision;
             result.revision = mBasalTemplateRevision;
         }
@@ -1623,10 +1677,11 @@ int DeliveryLedger::commitBasalTemplates(const BasalProfileTemplates &updated, u
         return rc;
     }
 
-    result.changedProfilesMask =
-        static_cast<uint8_t>((modifiedMask | mBasalClampUnsavedMask) & updated.configuredMask());
+    result.changedProfilesMask = changed;
     result.activeChanged = updated.activeTemplate != mBasalTemplates.activeTemplate;
     mBasalTemplates = updated;
+    mBasalHistoryMask = pending;
+    mBasalHistorySequence = firstSequence;
     mBasalClampUnsavedMask = 0U;
     ++mBasalTemplateRevision;
     result.revision = mBasalTemplateRevision;
@@ -1666,13 +1721,7 @@ int DeliveryLedger::activateBasalTemplate(uint8_t templateNumber, BasalTemplateC
 
     BasalProfileTemplates updated = mBasalTemplates;
     BasalProfile &target = updated.slot(templateNumber);
-    bool clamped = false;
-    for (uint8_t i = 0U; i < target.segmentCount; ++i)
-    {
-        const float clampedRate = std::min(target.segments[i].rateUph, mLimits.maxBasalRateUph);
-        clamped = clamped || clampedRate != target.segments[i].rateUph;
-        target.segments[i].rateUph = clampedRate;
-    }
+    const bool clamped = clampBasalProfile(target, mLimits.maxBasalRateUph);
     updated.activeTemplate = templateNumber;
     if (!clamped && updated.activeTemplate == mBasalTemplates.activeTemplate && !hasUnsavedBasalClamp())
     {
@@ -1723,14 +1772,7 @@ int DeliveryLedger::clampActiveBasalTemplateToMaxRate(float maxBasalRateUph, Bas
     }
 
     BasalProfileTemplates updated = mBasalTemplates;
-    BasalProfile &active = updated.profiles[updated.activeTemplate - 1U];
-    bool clamped = false;
-    for (uint8_t i = 0U; i < active.segmentCount; ++i)
-    {
-        const float clampedRate = std::min(active.segments[i].rateUph, maxBasalRateUph);
-        clamped = clamped || clampedRate != active.segments[i].rateUph;
-        active.segments[i].rateUph = clampedRate;
-    }
+    const bool clamped = clampBasalProfile(updated.slot(updated.activeTemplate), maxBasalRateUph);
     if (!clamped && !hasUnsavedBasalClamp())
     {
         if (outCommit != nullptr)
@@ -1754,6 +1796,82 @@ int DeliveryLedger::flushBasalTemplateChanges(BasalTemplateCommit *outCommit)
         return 0;
     }
     return commitBasalTemplates(mBasalTemplates, 0U, false, outCommit);
+}
+
+int DeliveryLedger::flushBasalTemplateHistory(time_t now)
+{
+    if (mBasalHistoryMask == 0U)
+    {
+        return 0;
+    }
+    if (now <= 0 || hasUnsavedBasalClamp())
+    {
+        return -EAGAIN;
+    }
+    if (!ensureLogComplete() || mLogPagesCorrupt)
+    {
+        return -EIO;
+    }
+    for (uint8_t number = 1U; number <= BasalProfileTemplates::COUNT; ++number)
+    {
+        if ((mBasalHistoryMask & BasalProfileTemplates::maskFor(number)) != 0U)
+        {
+            const int rc = flushBasalProfileGroup(number, now);
+            if (rc != 0)
+            {
+                return rc;
+            }
+        }
+    }
+    return 0;
+}
+
+int DeliveryLedger::persistBasalHistoryProgress(uint8_t historyMask, uint32_t firstSequence)
+{
+    const int rc = persistBasalRecord(mBasalTemplates, historyMask, firstSequence);
+    if (rc == 0)
+    {
+        mBasalHistoryMask = historyMask;
+        mBasalHistorySequence = firstSequence;
+    }
+    return rc;
+}
+
+int DeliveryLedger::flushBasalProfileGroup(uint8_t templateNumber, time_t now)
+{
+    // The planned sequence persists before the atomic page write. If only acknowledgement failed,
+    // the first block at that sequence proves that the complete group is already durable.
+    bool alreadyLogged = false;
+    if (mBasalHistorySequence != 0U && mBasalHistorySequence < mNextSequence)
+    {
+        LedgerLogEntry first{};
+        size_t count = 0U;
+        if (!readLogPageBySequence(mBasalHistorySequence, &first, 1U, count))
+        {
+            return -EIO;
+        }
+        alreadyLogged = count == 1U && first.sequence == mBasalHistorySequence &&
+                        first.type == LedgerEventType::BASAL_PROFILE_BLOCK_CHANGED &&
+                        first.detail == history_detail::pack(1U, templateNumber);
+    }
+    if (!alreadyLogged)
+    {
+        if (mBasalHistorySequence != mNextSequence)
+        {
+            const int rc = persistBasalHistoryProgress(mBasalHistoryMask, mNextSequence);
+            if (rc != 0)
+            {
+                return rc;
+            }
+        }
+        const int rc = appendBasalProfileGroup(templateNumber, now);
+        if (rc != 0)
+        {
+            return rc;
+        }
+    }
+    const uint8_t remaining = static_cast<uint8_t>(mBasalHistoryMask & ~BasalProfileTemplates::maskFor(templateNumber));
+    return persistBasalHistoryProgress(remaining, 0U);
 }
 
 int DeliveryLedger::savePlungerState(const PlungerState &state)
@@ -1811,6 +1929,41 @@ int DeliveryLedger::appendLog(LedgerEventType type, float units, uint16_t code, 
         LOG_ERR("Invalid log entry timestamp");
         return -EINVAL;
     }
+    const int rc = prepareLogPage(1U);
+    if (rc != 0)
+    {
+        return rc;
+    }
+    stageLogEntry(LedgerLogEntry{0U, detail, timestamp, units, code, type});
+    return persistActiveLogPage();
+}
+
+int DeliveryLedger::appendBasalProfileGroup(uint8_t templateNumber, time_t now)
+{
+    const BasalProfile &profile = mBasalTemplates.slot(templateNumber);
+    const int rc = prepareLogPage(profile.segmentCount);
+    if (rc != 0)
+    {
+        return rc;
+    }
+    for (uint8_t i = 0U; i < profile.segmentCount; ++i)
+    {
+        const uint16_t end =
+            (i + 1U < profile.segmentCount) ? profile.segments[i + 1U].startMinuteOfDay : BasalProfile::MINUTES_PER_DAY;
+        const uint16_t minutes = end - profile.segments[i].startMinuteOfDay;
+        stageLogEntry(LedgerLogEntry{0U, history_detail::pack(i + 1U, templateNumber), now, profile.segments[i].rateUph,
+                                     minutes, LedgerEventType::BASAL_PROFILE_BLOCK_CHANGED});
+    }
+    return persistActiveLogPage();
+}
+
+int DeliveryLedger::prepareLogPage(size_t entryCount)
+{
+    if (entryCount == 0U || entryCount > LOG_PAGE_ENTRIES)
+    {
+        LOG_ERR("Invalid number of log entries: %zu", entryCount);
+        return -EINVAL;
+    }
     if (mLogLoadIncomplete)
     {
         loadLogPages();
@@ -1826,7 +1979,7 @@ int DeliveryLedger::appendLog(LedgerEventType type, float units, uint16_t code, 
     }
 
     const bool pageGap = (mActiveLogPageCount > 0U) && (mNextSequence != mLogPageMeta[mActiveLogPageIdx].nextSequence);
-    if (mActiveLogPageCount >= LOG_PAGE_ENTRIES || pageGap)
+    if (mActiveLogPageCount + entryCount > LOG_PAGE_ENTRIES || pageGap)
     {
         if (mLogUnsaved && persistActiveLogPage() != 0)
         {
@@ -1848,14 +2001,12 @@ int DeliveryLedger::appendLog(LedgerEventType type, float units, uint16_t code, 
             mReadCachePageIdx = static_cast<uint8_t>(LOG_PAGE_COUNT);
         }
     }
+    return 0;
+}
 
-    LedgerLogEntry entry{};
+void DeliveryLedger::stageLogEntry(LedgerLogEntry entry)
+{
     entry.sequence = mNextSequence;
-    entry.detail = detail;
-    entry.timestamp = static_cast<int64_t>(timestamp);
-    entry.units = units;
-    entry.code = code;
-    entry.type = type;
 
     if (mActiveLogPageCount == 0U)
     {
@@ -1872,8 +2023,6 @@ int DeliveryLedger::appendLog(LedgerEventType type, float units, uint16_t code, 
     ++mPhysicalLogCount;
     mNextSequence += idsRecordCount(entry);
     mLogPageMeta[mActiveLogPageIdx].nextSequence = mNextSequence;
-
-    return persistActiveLogPage();
 }
 
 bool DeliveryLedger::ensureLogComplete()

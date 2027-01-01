@@ -281,6 +281,7 @@ ids_history_codec::Records ids_history_codec::encode(const LedgerLogEntry &entry
         encoder.addBasalProfileBlockChanged();
         break;
     case LedgerEventType::BASAL_TEMPLATE_ACTIVATED:
+        encoder.addReferenceTime();
         encoder.addProfileTemplateActivated();
         break;
     case LedgerEventType::TBR_STARTED:

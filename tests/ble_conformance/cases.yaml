@@ -1191,7 +1191,7 @@ cases:
   - id: pattern_09_tbr_adjustment_changed
     support: supported
   - id: pattern_10_profile_template_activated
-    support: not_supported
+    support: supported
   - id: pattern_11_basal_rate_profile_time_block_changed
     support: not_supported
     required: true
