@@ -1,5 +1,6 @@
 """Insulin Delivery Service Command Control Point conformance tests from IDS.TS.p1 §4.7."""
 
+import asyncio
 import struct
 
 import pytest
@@ -91,11 +92,16 @@ ANNUNCIATION_STATUS_CHANGED = 0x0008
 ANNUNCIATION_PRESENT = 0x01
 PENDING = 0x33
 SNOOZED = 0x3C
+SFLOAT_NAN = 0x07FF
+OPERATIONAL_STATES = {0x0F, 0x33, 0x3C, 0x55, 0x5A, 0x66, 0x96}
 BOLUS_AMOUNT = 5.0
 TBR_RATE = 0.5
 TBR_MINUTES = 30
 TEMPLATE_MAX_BLOCKS = 24
+SNOOZE_SECONDS = 120
+SNOOZE_ROUNDING_ALLOWANCE = 1.5
 SNOOZE_WAIT_SECONDS = 130
+BV01_ORDER_ERROR = "IDD Command Control Point Success response arrived before IDD Status Run indication"
 PROFILE = [(180, 1.0), (330, 1.5), (345, 2.0), (345, 0.5), (240, 1.0)]
 
 
@@ -114,6 +120,69 @@ def _status_reader_response_code(request_opcode, code):
 def _drain(channel):
     while not channel.events.empty():
         channel.events.get_nowait()
+
+
+def _valid_id_status(value, expected_state, label):
+    assert len(value) == 5, f"{label} is {len(value)} octets, expected 5"
+    assert value[0] == expected_state, (
+        f"{label} therapy state 0x{value[0]:02x}, expected 0x{expected_state:02x}"
+    )
+    assert value[1] in OPERATIONAL_STATES, f"{label} operational state 0x{value[1]:02x} is invalid"
+    if int.from_bytes(value[2:4], "little") != SFLOAT_NAN:
+        assert sfloat(value[2:4]) >= 0, f"{label} reservoir amount is negative"
+    assert value[4] & ~0x01 == 0, f"{label} Flags 0x{value[4]:02x} has RFU bits set"
+
+
+def _verify_bv01_exchange(events, final_status, status_handle, command_handle):
+    assert len(events) == 2 and all(event is not None for event in events), (
+        f"expected IDD Status indication and Command CP response, got {events!r}"
+    )
+    for kind, handle, value in events:
+        assert kind == "indication", (
+            f"expected IDD Status and Command CP indications, got {kind} "
+            f"on handle 0x{handle:04x} value 0x{value.hex()}"
+        )
+    status_events = [event for event in events if event[1] == status_handle]
+    response_events = [event for event in events if event[1] == command_handle]
+    assert len(status_events) == 1 and len(response_events) == 1, (
+        f"expected one IDD Status indication and one Command CP response, got handles "
+        f"{[f'0x{event[1]:04x}' for event in events]}"
+    )
+    status_value = status_events[0][2]
+    response_value = response_events[0][2]
+    _valid_id_status(status_value, RUN, "IDD Status indication")
+    expected_response = _response_code(SET_THERAPY_CONTROL_STATE, SUCCESS)
+    assert response_value == expected_response, (
+        f"Set Therapy Control State response 0x{response_value.hex()}, "
+        f"expected 0x{expected_response.hex()}"
+    )
+    _valid_id_status(final_status, RUN, "IDD Status read")
+    assert events[0][1] == status_handle, (
+        f"{BV01_ORDER_ERROR}: got Command CP response 0x{response_value.hex()} before "
+        f"IDD Status 0x{status_value.hex()}"
+    )
+
+
+def _verify_snooze_pending(sent_at, received_at, kind, handle, value, *, annunciation_handle, instance_id):
+    elapsed = received_at - sent_at
+    minimum = SNOOZE_SECONDS - SNOOZE_ROUNDING_ALLOWANCE
+    assert elapsed >= minimum, (
+        f"IDD Annunciation Status Pending indication arrived after {elapsed:.3f} s, "
+        f"expected at least {minimum:g} s for the {SNOOZE_SECONDS} s snooze period"
+    )
+    assert kind == "indication" and handle == annunciation_handle, (
+        f"expected IDD Annunciation Status Pending indication after snooze time, got {kind} "
+        f"on handle 0x{handle:04x} value 0x{value.hex()}"
+    )
+    assert len(value) == 6 and value[0] & ANNUNCIATION_PRESENT, (
+        f"IDD Annunciation Status Pending indication 0x{value.hex()}, expected active annunciation"
+    )
+    assert alarm_id(value) == instance_id and int.from_bytes(value[3:5], "little") == OCCLUSION, (
+        f"IDD Annunciation Status Pending record 0x{value.hex()} does not identify the snoozed annunciation"
+    )
+    assert value[5] == PENDING, (
+        f"IDD Annunciation Status 0x{value[5]:02x}, expected Pending 0x{PENDING:02x}"
+    )
 
 
 async def _preamble(pump, new_phone, *, status_reader=False):
@@ -455,26 +524,21 @@ async def test_IDS_SEN_CCP_BV_01_C(pump, new_phone):
     value = await read_attribute(channel, status.declaration.value_handle)
     assert value[0] == STOP, f"IDD Status therapy state 0x{value[0]:02x}, expected Stop 0x33"
     _drain(channel)
-    # procedure: write Run, expect Status indication then Command CP response
+    # procedure: write Run, capture the two indications and read the final Status value
     await _send_command(channel, command, RUN_THERAPY)
-    first_kind, first_handle, first_value = await channel.next_event()
-    assert first_kind == "indication" and first_handle == status.declaration.value_handle, (
-        f"expected IDD Status indication before the Command CP response, got {first_kind} "
-        f"on handle 0x{first_handle:04x} value 0x{first_value.hex()}"
-    )
-    assert first_value[0] == RUN, (
-        f"IDD Status indication therapy state 0x{first_value[0]:02x}, expected Run 0x{RUN:02x}"
-    )
-    response = await _expect_indication(
-        channel,
+    events = []
+    for _ in range(2):
+        try:
+            events.append(await channel.next_event())
+        except TimeoutError:
+            events.append(None)
+    final_status = await read_attribute(channel, status.declaration.value_handle)
+    _verify_bv01_exchange(
+        events,
+        final_status,
+        status.declaration.value_handle,
         command.declaration.value_handle,
-        _response_code(SET_THERAPY_CONTROL_STATE, SUCCESS),
-        "Set Therapy Control State response",
     )
-    assert response == _response_code(SET_THERAPY_CONTROL_STATE, SUCCESS)
-    # verdict
-    value = await read_attribute(channel, status.declaration.value_handle)
-    assert value[0] == RUN, f"IDD Status therapy state 0x{value[0]:02x}, expected Run 0x{RUN:02x}"
 
 
 @pytest.mark.tc("IDS/SEN/CCP/BV-02-C")
@@ -514,7 +578,8 @@ async def test_IDS_SEN_CCP_BV_03_C(pump, new_phone):
             f"IDD Status Changed Flags 0x{flags:04x} still has Annunciation Status Changed set"
         )
         _drain(channel)
-        # procedure: snooze the annunciation
+        # procedure: snooze the annunciation, timestamping from the write and on Pending receipt
+        snooze_sent_at = asyncio.get_running_loop().time()
         await _send_command(channel, command, _op(SNOOZE_ANNUNCIATION) + le16(instance_id))
         kind, handle, value = await channel.next_event()
         assert kind == "indication" and handle == annunciation.declaration.value_handle, (
@@ -545,22 +610,18 @@ async def test_IDS_SEN_CCP_BV_03_C(pump, new_phone):
         assert flags & ANNUNCIATION_STATUS_CHANGED, (
             f"IDD Status Changed Flags 0x{flags:04x} is missing Annunciation Status Changed"
         )
-        # after snooze time, Pending indication
-        kind, handle, value = await channel.next_event(timeout=SNOOZE_WAIT_SECONDS)
-        assert kind == "indication" and handle == annunciation.declaration.value_handle, (
-            f"expected IDD Annunciation Status Pending indication after snooze time, got {kind} "
-            f"on handle 0x{handle:04x} value 0x{value.hex()}"
-        )
-        assert len(value) == 6 and value[0] & ANNUNCIATION_PRESENT, (
-            f"IDD Annunciation Status Pending indication 0x{value.hex()}, expected active annunciation"
-        )
-        assert alarm_id(value) == instance_id and int.from_bytes(value[3:5], "little") == OCCLUSION, (
-            f"IDD Annunciation Status Pending record 0x{value.hex()} does not identify the snoozed annunciation"
+        # after snooze time, Pending indication no earlier than the configured snooze period
+        pending_received_at, kind, handle, value = await channel.next_event_timed(timeout=SNOOZE_WAIT_SECONDS)
+        _verify_snooze_pending(
+            snooze_sent_at,
+            pending_received_at,
+            kind,
+            handle,
+            value,
+            annunciation_handle=annunciation.declaration.value_handle,
+            instance_id=instance_id,
         )
         # verdict
-        assert value[5] == PENDING, (
-            f"IDD Annunciation Status 0x{value[5]:02x}, expected Pending 0x{PENDING:02x}"
-        )
         assert initial[5] == PENDING, (
             f"IDD Annunciation Status before snooze 0x{initial[5]:02x}, expected Pending 0x{PENDING:02x}"
         )
@@ -987,85 +1048,210 @@ async def test_IDS_SEN_CCP_BV_26_C(pump, new_phone):
     )
 
 
-@pytest.mark.tc("IDS/SEN/CCPE/BI-02-C")
-async def test_IDS_SEN_CCPE_BI_02_C(pump, new_phone):
+BI_02_PATTERNS = [
+    pytest.param(
+        0x99,
+        "RFU",
+        id="pattern_1_rfu",
+        marks=pytest.mark.tc("IDS/SEN/CCPE/BI-02-C", variant="pattern_1_rfu"),
+    ),
+    pytest.param(
+        0x0F,
+        "Undetermined",
+        id="pattern_2_undetermined",
+        marks=pytest.mark.tc("IDS/SEN/CCPE/BI-02-C", variant="pattern_2_undetermined"),
+    ),
+]
+
+BI_03_BLOCK = (1440, 1.0)
+BI_03_PATTERNS = [
+    pytest.param(
+        "template number out of range",
+        _profile_record([BI_03_BLOCK], 1, last=False, template=2),
+        id="pattern_1_template_number_out_of_range",
+        marks=pytest.mark.tc("IDS/SEN/CCPE/BI-03-C", variant="pattern_1_template_number_out_of_range"),
+    ),
+    pytest.param(
+        "first block index 0",
+        _profile_record([BI_03_BLOCK], 0, last=False),
+        id="pattern_2_first_index_zero",
+        marks=pytest.mark.tc("IDS/SEN/CCPE/BI-03-C", variant="pattern_2_first_index_zero"),
+    ),
+    pytest.param(
+        "first block index above maximum",
+        _profile_record([BI_03_BLOCK], TEMPLATE_MAX_BLOCKS + 1, last=False),
+        id="pattern_3_first_index_above_max",
+        marks=pytest.mark.tc("IDS/SEN/CCPE/BI-03-C", variant="pattern_3_first_index_above_max"),
+    ),
+    pytest.param(
+        "time block count above maximum",
+        _profile_record([BI_03_BLOCK, BI_03_BLOCK, BI_03_BLOCK], TEMPLATE_MAX_BLOCKS - 1, last=False),
+        id="pattern_4_block_count_above_max",
+        marks=pytest.mark.tc("IDS/SEN/CCPE/BI-03-C", variant="pattern_4_block_count_above_max"),
+    ),
+]
+
+BI_06_PATTERNS = [
+    pytest.param(
+        "total duration below 24 h",
+        _profile_record([(60, 1.0)], 1, last=True),
+        id="pattern_1_total_below_24h",
+        marks=pytest.mark.tc("IDS/SEN/CCPE/BI-06-C", variant="pattern_1_total_below_24h"),
+    ),
+    pytest.param(
+        "total duration above 24 h",
+        _profile_record([(1440, 1.0), (1, 1.0)], 1, last=True),
+        id="pattern_2_total_above_24h",
+        marks=pytest.mark.tc("IDS/SEN/CCPE/BI-06-C", variant="pattern_2_total_above_24h"),
+    ),
+    pytest.param(
+        "gap with 24 h total",
+        _profile_record([(1440, 1.0)], 2, last=True),
+        id="pattern_3_gap_with_24h_total",
+        marks=pytest.mark.tc("IDS/SEN/CCPE/BI-06-C", variant="pattern_3_gap_with_24h_total"),
+    ),
+]
+
+
+@pytest.mark.parametrize(("state", "label"), BI_02_PATTERNS)
+async def test_IDS_SEN_CCPE_BI_02_C(pump, new_phone, state, label):
     """IDS.TS.p1 §4.7.4 Table 4.17; IDS 1.0.1 §3.7.2.2. RFU and Undetermined therapy states return Invalid Operand."""
     # setup: preamble
     _, channel, command, _, _ = await _preamble(pump, new_phone)
-    # procedure: select each Test Pattern in Table 4.17 once
-    for state, label in ((0x99, "RFU"), (0x0F, "Undetermined")):
-        _drain(channel)
-        await _send_command(channel, command, _op(SET_THERAPY_CONTROL_STATE) + bytes([state]))
-        kind, handle, response = await channel.next_event()
-        assert kind == "indication" and handle == command.declaration.value_handle, (
-            f"Set Therapy Control State {label} unexpected {kind} on handle 0x{handle:04x}: 0x{response.hex()}"
-        )
-        # verdict
-        expected = _response_code(SET_THERAPY_CONTROL_STATE, INVALID_OPERAND)
-        assert response == expected, (
-            f"Set Therapy Control State {label} (0x{state:02x}) response 0x{response.hex()}, "
-            f"expected Invalid Operand 0x{expected.hex()}"
-        )
+    # procedure: write the selected Test Pattern from Table 4.17
+    _drain(channel)
+    await _send_command(channel, command, _op(SET_THERAPY_CONTROL_STATE) + bytes([state]))
+    kind, handle, response = await channel.next_event()
+    assert kind == "indication" and handle == command.declaration.value_handle, (
+        f"Set Therapy Control State {label} unexpected {kind} on handle 0x{handle:04x}: 0x{response.hex()}"
+    )
+    # verdict
+    expected = _response_code(SET_THERAPY_CONTROL_STATE, INVALID_OPERAND)
+    assert response == expected, (
+        f"Set Therapy Control State {label} (0x{state:02x}) response 0x{response.hex()}, "
+        f"expected Invalid Operand 0x{expected.hex()}"
+    )
 
 
-@pytest.mark.tc("IDS/SEN/CCPE/BI-03-C")
-async def test_IDS_SEN_CCPE_BI_03_C(pump, new_phone):
+@pytest.mark.parametrize(("label", "write_request"), BI_03_PATTERNS)
+async def test_IDS_SEN_CCPE_BI_03_C(pump, new_phone, label, write_request):
     """IDS.TS.p1 §4.7.4 Table 4.18; IDS 1.0.1 §3.7.2.7. Out-of-range profile record parameters return Parameter out of range."""
     # setup: preamble and template details from Get Template Status
     _, channel, command, data, _ = await _preamble(pump, new_phone)
     records = await _get_template_status(channel, command, data)
     _template_number(records)
     assert records[0]["templates"][0]["configurable"], "basal profile template is not configurable"
-    # procedure: one record for each Test Pattern in Table 4.18
-    block = (1440, 1.0)
-    patterns = (
-        ("template number out of range", _profile_record([block], 1, last=False, template=2)),
-        ("first block index 0", _profile_record([block], 0, last=False)),
-        ("first block index above maximum", _profile_record([block], TEMPLATE_MAX_BLOCKS + 1, last=False)),
-        (
-            "time block count above maximum",
-            _profile_record([block, block, block], TEMPLATE_MAX_BLOCKS - 1, last=False),
-        ),
+    # procedure: write the selected Test Pattern from Table 4.18
+    _drain(channel)
+    await _send_command(channel, command, write_request)
+    kind, handle, response = await channel.next_event()
+    assert kind == "indication" and handle == command.declaration.value_handle, (
+        f"Write Basal Profile {label} unexpected {kind} on handle 0x{handle:04x}: 0x{response.hex()}"
     )
+    # verdict
     expected = _response_code(WRITE_BASAL_PROFILE, PARAMETER_OUT_OF_RANGE)
-    for label, request in patterns:
-        _drain(channel)
-        await _send_command(channel, command, request)
-        kind, handle, response = await channel.next_event()
-        assert kind == "indication" and handle == command.declaration.value_handle, (
-            f"Write Basal Profile {label} unexpected {kind} on handle 0x{handle:04x}: 0x{response.hex()}"
-        )
-        # verdict
-        assert response == expected, (
-            f"Write Basal Profile {label} response 0x{response.hex()}, "
-            f"expected Parameter out of range 0x{expected.hex()}"
-        )
+    assert response == expected, (
+        f"Write Basal Profile {label} response 0x{response.hex()}, "
+        f"expected Parameter out of range 0x{expected.hex()}"
+    )
 
 
-@pytest.mark.tc("IDS/SEN/CCPE/BI-06-C")
-async def test_IDS_SEN_CCPE_BI_06_C(pump, new_phone):
+@pytest.mark.parametrize(("label", "write_request"), BI_06_PATTERNS)
+async def test_IDS_SEN_CCPE_BI_06_C(pump, new_phone, label, write_request):
     """IDS.TS.p1 §4.7.4 Table 4.20; IDS 1.0.1 §3.7.2.7. End-of-transaction plausibility failures return 0x75."""
     # setup: preamble and template details from Get Template Status
     _, channel, command, data, _ = await _preamble(pump, new_phone)
     records = await _get_template_status(channel, command, data)
     _template_number(records)
     assert records[0]["templates"][0]["configurable"], "basal profile template is not configurable"
-    # procedure: one transaction per Test Pattern in Table 4.20
-    patterns = (
-        ("total duration below 24 h", _profile_record([(60, 1.0)], 1, last=True)),
-        ("total duration above 24 h", _profile_record([(1440, 1.0), (1, 1.0)], 1, last=True)),
-        ("gap with 24 h total", _profile_record([(1440, 1.0)], 2, last=True)),
+    # procedure: start a transaction with the selected Test Pattern from Table 4.20
+    _drain(channel)
+    await _send_command(channel, command, write_request)
+    kind, handle, response = await channel.next_event()
+    assert kind == "indication" and handle == command.declaration.value_handle, (
+        f"Write Basal Profile {label} unexpected {kind} on handle 0x{handle:04x}: 0x{response.hex()}"
     )
+    # verdict
     expected = _response_code(WRITE_BASAL_PROFILE, PLAUSIBILITY_CHECK_FAILED)
-    for label, request in patterns:
-        _drain(channel)
-        await _send_command(channel, command, request)
-        kind, handle, response = await channel.next_event()
-        assert kind == "indication" and handle == command.declaration.value_handle, (
-            f"Write Basal Profile {label} unexpected {kind} on handle 0x{handle:04x}: 0x{response.hex()}"
+    assert response == expected, (
+        f"Write Basal Profile {label} response 0x{response.hex()}, "
+        f"expected Plausibility check failed 0x{expected.hex()}"
+    )
+
+
+def _bv01_status_value(state=RUN):
+    return bytes([state, 0x33, 0xFF, 0x07, 0x01])
+
+
+async def test_bv01_exchange_accepts_ordered_valid_pair():
+    status_handle, command_handle = 0x0012, 0x0028
+    status = _bv01_status_value()
+    response = _response_code(SET_THERAPY_CONTROL_STATE, SUCCESS)
+    events = [("indication", status_handle, status), ("indication", command_handle, response)]
+    _verify_bv01_exchange(events, status, status_handle, command_handle)
+
+
+async def test_bv01_exchange_rejects_wrong_response():
+    status_handle, command_handle = 0x0012, 0x0028
+    status = _bv01_status_value()
+    error_response = _response_code(SET_THERAPY_CONTROL_STATE, INVALID_OPERAND)
+    events = [("indication", status_handle, status), ("indication", command_handle, error_response)]
+    with pytest.raises(AssertionError, match="Set Therapy Control State response") as error:
+        _verify_bv01_exchange(events, status, status_handle, command_handle)
+    assert BV01_ORDER_ERROR not in str(error.value)
+
+
+async def test_bv01_exchange_rejects_missing_status():
+    status_handle, command_handle = 0x0012, 0x0028
+    status = _bv01_status_value()
+    response = _response_code(SET_THERAPY_CONTROL_STATE, SUCCESS)
+    events = [("indication", command_handle, response), None]
+    with pytest.raises(AssertionError, match="expected IDD Status indication and Command CP response") as error:
+        _verify_bv01_exchange(events, status, status_handle, command_handle)
+    assert BV01_ORDER_ERROR not in str(error.value)
+
+
+async def test_bv01_exchange_rejects_unrelated_traffic():
+    status_handle, command_handle = 0x0012, 0x0028
+    status = _bv01_status_value()
+    response = _response_code(SET_THERAPY_CONTROL_STATE, SUCCESS)
+    events = [("notification", status_handle, b"\xde\xad"), ("indication", command_handle, response)]
+    with pytest.raises(AssertionError, match="expected IDD Status and Command CP indications") as error:
+        _verify_bv01_exchange(events, status, status_handle, command_handle)
+    assert BV01_ORDER_ERROR not in str(error.value)
+
+
+async def test_bv01_exchange_reversed_valid_pair_matches_reviewed_deviation():
+    status_handle, command_handle = 0x0012, 0x0028
+    status = _bv01_status_value()
+    response = _response_code(SET_THERAPY_CONTROL_STATE, SUCCESS)
+    events = [("indication", command_handle, response), ("indication", status_handle, status)]
+    with pytest.raises(AssertionError, match=BV01_ORDER_ERROR):
+        _verify_bv01_exchange(events, status, status_handle, command_handle)
+
+
+async def test_snooze_pending_verdict_rejects_early_expiry():
+    value = bytes([ANNUNCIATION_PRESENT]) + le16(7) + le16(OCCLUSION) + bytes([PENDING])
+    with pytest.raises(AssertionError, match="Pending indication arrived after 0.001 s"):
+        _verify_snooze_pending(
+            100.0,
+            100.001,
+            "indication",
+            0x0012,
+            value,
+            annunciation_handle=0x0012,
+            instance_id=7,
         )
-        # verdict
-        assert response == expected, (
-            f"Write Basal Profile {label} response 0x{response.hex()}, "
-            f"expected Plausibility check failed 0x{expected.hex()}"
-        )
+
+
+async def test_snooze_pending_verdict_accepts_rounded_period():
+    value = bytes([ANNUNCIATION_PRESENT]) + le16(7) + le16(OCCLUSION) + bytes([PENDING])
+    _verify_snooze_pending(
+        100.0,
+        100.0 + SNOOZE_SECONDS - SNOOZE_ROUNDING_ALLOWANCE,
+        "indication",
+        0x0012,
+        value,
+        annunciation_handle=0x0012,
+        instance_id=7,
+    )

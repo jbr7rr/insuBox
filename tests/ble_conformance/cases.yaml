@@ -525,7 +525,8 @@ cases:
   applicability: IDS 2/3 AND IDS 2/7 AND IDS 6/1
   disposition: PASS
   variants:
-  - default
+  - pattern_1_rfu
+  - pattern_2_undetermined
 - id: IDS/SEN/CCP/BV-02-C
   revision: IDS.TS.p1
   reference: §4.7
@@ -574,7 +575,10 @@ cases:
   applicability: IDS 2/7 AND IDS 3/2
   disposition: PASS
   variants:
-  - default
+  - pattern_1_template_number_out_of_range
+  - pattern_2_first_index_zero
+  - pattern_3_first_index_above_max
+  - pattern_4_block_count_above_max
 - id: IDS/SEN/CCPE/BI-05-C
   revision: IDS.TS.p1
   reference: §4.7.4
@@ -589,7 +593,9 @@ cases:
   applicability: IDS 2/7 AND IDS 3/2
   disposition: PASS
   variants:
-  - default
+  - pattern_1_total_below_24h
+  - pattern_2_total_above_24h
+  - pattern_3_gap_with_24h_total
 - id: IDS/SEN/CBE/BI-01-C
   revision: IDS.TS.p1
   reference: §4.10
