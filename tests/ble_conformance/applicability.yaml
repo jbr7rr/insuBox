@@ -18,10 +18,21 @@ ics_notes:
   in the TCMT.
 - BOLUS 1/1 is a suite-defined applicability condition for IDS.TS.p1 §4.6.1 Table 4.7 (support for two simultaneous active
   boluses); it is false because parameters.simultaneous_bolus_count is 1, so BV-02-C is selected rather than BV-03-C.
+- IDS 4/1..4/4 are unresolved because the local set lacks IDS.ICS.p5 labels. They are recorded as pending with an explicit
+  assumed=true flag and listed in ixit.pending so BV-03-C to BV-05-C can execute against the implemented Snooze and Confirm
+  Annunciation procedures. They are not reconciled applicability evidence. No product severity tier is mapped to these items.
 known_gaps:
+- case: IDS/SEN/CCP/BV-01-C
+  expected: KNOWN_DEVIATION
+  reason: IDD Status indication follows the Command Control Point response on a Stop to Run transition (issue #81).
 - case: IDS/SEN/CCP/BV-02-C
-  expected: FAIL
-  reason: IDS 6/2 Set Flight Mode is mandatory in IDS 1.0.1 §3.7.2.3, but firmware refuses the command.
+  expected: KNOWN_DEVIATION
+  reason: IDS 6/2 Set Flight Mode is mandatory in IDS 1.0.1 §3.7.2.3, but firmware refuses the command
+    (insubox-dhf#23).
+- case: IDS/SEN/CCP/BV-26-C
+  expected: KNOWN_DEVIATION
+  reason: Reset Template Status returns Procedure not applicable 0x74 because the single basal profile template is
+    always active (issue #83).
 - case: IDS/SEN/HDE/BV-02-C
   pattern: pattern_11_basal_rate_profile_time_block_changed
   expected: FAIL
@@ -247,24 +258,28 @@ ics:
         records cannot be deleted.
     IDS 4/1:
       value: pending
+      assumed: true
       sig_reference: IDS.TS.p1 §5 TCMT
-      evidence: Snooze/Confirm Annunciation are implemented in IdsCommandHandler.cpp, but the local set lacks the IDS ICS
-        feature definitions that map IDS 4/1..4/4 to annunciation categories. Reconcile before completing the inventory.
+      evidence: Unresolved. The local set lacks IDS.ICS.p5 labels; assumed true only to exercise BV-03-C to BV-05-C against
+        the implemented Snooze and Confirm Annunciation procedures. Listed in ixit.pending.
     IDS 4/2:
       value: pending
+      assumed: true
       sig_reference: IDS.TS.p1 §5 TCMT
-      evidence: Snooze/Confirm Annunciation are implemented in IdsCommandHandler.cpp, but the local set lacks the IDS ICS
-        feature definitions that map IDS 4/1..4/4 to annunciation categories. Reconcile before completing the inventory.
+      evidence: Unresolved. The local set lacks IDS.ICS.p5 labels; assumed true only to exercise BV-03-C to BV-05-C against
+        the implemented Snooze and Confirm Annunciation procedures. Listed in ixit.pending.
     IDS 4/3:
       value: pending
+      assumed: true
       sig_reference: IDS.TS.p1 §5 TCMT
-      evidence: Snooze/Confirm Annunciation are implemented in IdsCommandHandler.cpp, but the local set lacks the IDS ICS
-        feature definitions that map IDS 4/1..4/4 to annunciation categories. Reconcile before completing the inventory.
+      evidence: Unresolved. The local set lacks IDS.ICS.p5 labels; assumed true only to exercise BV-03-C to BV-05-C against
+        the implemented Snooze and Confirm Annunciation procedures. Listed in ixit.pending.
     IDS 4/4:
       value: pending
+      assumed: true
       sig_reference: IDS.TS.p1 §5 TCMT
-      evidence: Snooze/Confirm Annunciation are implemented in IdsCommandHandler.cpp, but the local set lacks the IDS ICS
-        feature definitions that map IDS 4/1..4/4 to annunciation categories. Reconcile before completing the inventory.
+      evidence: Unresolved. The local set lacks IDS.ICS.p5 labels; assumed true only to exercise BV-03-C to BV-05-C against
+        the implemented Snooze and Confirm Annunciation procedures. Listed in ixit.pending.
     IDS 8/1:
       value: true
       sig_reference: IDS.TS.p1 §5 TCMT
@@ -955,10 +970,10 @@ ixit:
       status: mapped
       evidence: IdsCommandCodec::parseBolus accepts only BolusType::FAST; IdsCommandHandler allows one active bolus.
     TSPX_iut_not_configured_profile_template_numbers:
-      value: null
-      status: pending
-      evidence: The product has one basal profile template (number 1), which has no distinct unconfigured template number
-        after configuration. Resolve with CCPE/BI-08-C and the one-template design.
+      value: none (single basal template is configured and active from boot)
+      status: not_applicable
+      evidence: The product has one basal profile template (number 1), configured and active from boot; no not-configured
+        template number exists. CCPE/BI-05-C and CCPE/BI-08-C remain BLOCKED because setup requires a second template.
     TSPX_iut_supported_dis_characteristics_uuid_list:
       value: 0x2A23, 0x2A24, 0x2A25, 0x2A26, 0x2A29
       status: mapped
@@ -1060,8 +1075,8 @@ ixit:
       reset: VirtualPump.reboot() or hardware reset
       features_change: unavailable; IDD Features is a fixed value with no Upper Tester change control (GATT.TS.p26 §6.3.9)
   pending:
-  - IDS 4/1..4/4 annunciation category mapping
-  - TSPX_iut_not_configured_profile_template_numbers
+  - IDS 4/1..4/4 annunciation support labels are unresolved in the local IDS.ICS.p5 set; entries are pending with an
+    explicit assumed=true flag for BV-03-C to BV-05-C only (assumed tokens IDS 4/1, IDS 4/2, IDS 4/3, IDS 4/4)
   - Hardware calibration and reservoir controls for bench target procedures
 targets:
   native_sim:

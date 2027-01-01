@@ -288,10 +288,24 @@ def _ics_values(applicability: dict[str, Any], suite: str) -> dict[str, bool | N
             continue
         value = entry.get("value")
         if value == "pending":
-            values[token] = None
+            values[token] = True if entry.get("assumed") is True else None
         elif isinstance(value, bool):
             values[token] = value
     return values
+
+
+def _assumed_ics(applicability: dict[str, Any]) -> list[str]:
+    assumed: list[str] = []
+    ics = applicability.get("ics", {})
+    if not isinstance(ics, dict):
+        return assumed
+    for entries in ics.values():
+        if not isinstance(entries, dict):
+            continue
+        for token, entry in entries.items():
+            if isinstance(entry, dict) and entry.get("assumed") is True:
+                assumed.append(token)
+    return sorted(assumed)
 
 
 def validate_inventory(
@@ -311,6 +325,31 @@ def validate_inventory(
     revisions = applicability.get("revisions", {})
     if revisions != cases_doc.get("revisions"):
         errors.append("cases.yaml: revisions do not match applicability.yaml")
+
+    assumed_tokens: list[str] = []
+    ics = applicability.get("ics", {})
+    if not isinstance(ics, dict):
+        errors.append("applicability.yaml: ics must be a mapping")
+    else:
+        for entries in ics.values():
+            if not isinstance(entries, dict):
+                continue
+            for token, entry in entries.items():
+                if not isinstance(entry, dict) or "assumed" not in entry:
+                    continue
+                if entry.get("assumed") is not True or entry.get("value") != "pending":
+                    errors.append(
+                        f"applicability.yaml: ICS {token} assumed must be true only with value pending"
+                    )
+                else:
+                    assumed_tokens.append(token)
+    pending_notes = applicability.get("ixit", {}).get("pending", [])
+    if assumed_tokens and not isinstance(pending_notes, list):
+        errors.append("applicability.yaml: ixit.pending must be a list")
+        pending_notes = []
+    for token in assumed_tokens:
+        if not any(isinstance(note, str) and token in note for note in pending_notes):
+            errors.append(f"applicability.yaml: assumed ICS choice {token} must be listed in ixit.pending")
 
     cases = cases_doc.get("cases", [])
     if not isinstance(cases, list):
@@ -852,6 +891,7 @@ def validate_results(
     pending = expected_counts["PENDING"]
     not_applicable = expected_counts["NOT_APPLICABLE"]
     blocked = expected_counts["BLOCKED"]
+    assumed_ics = _assumed_ics(applicability)
     full_coverage = (
         not filtered
         and pending == 0
@@ -859,6 +899,7 @@ def validate_results(
         and missing_results == 0
         and unexecuted_steps == 0
         and known_deviations == 0
+        and not assumed_ics
         and not errors
     )
     summary = {
@@ -872,6 +913,7 @@ def validate_results(
         "known_deviations": known_deviations,
         "missing_results": missing_results,
         "unexecuted_steps": unexecuted_steps,
+        "assumed_ics": assumed_ics,
         "results": result_counts,
     }
     return {"errors": errors, "summary": summary, "full_coverage": full_coverage}

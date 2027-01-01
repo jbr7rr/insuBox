@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import struct
+import time
 from dataclasses import dataclass, replace
 from typing import Callable
 
@@ -38,14 +39,19 @@ class AttChannel:
         self._client = connection.gatt_client
         self.notifications: asyncio.Queue[tuple[int, bytes]] = asyncio.Queue()
         self.indications: asyncio.Queue[tuple[int, bytes]] = asyncio.Queue()
+        self.events: asyncio.Queue[tuple[float, str, int, bytes]] = asyncio.Queue()
         self._forward_pdu = self._client.on_gatt_pdu
         self._client.on_gatt_pdu = self._on_gatt_pdu
 
     def _on_gatt_pdu(self, pdu) -> None:
         if isinstance(pdu, att.ATT_Handle_Value_Notification):
-            self.notifications.put_nowait((pdu.attribute_handle, pdu.attribute_value))
+            event = (pdu.attribute_handle, pdu.attribute_value)
+            self.notifications.put_nowait(event)
+            self.events.put_nowait((time.monotonic(), "notification", *event))
         elif isinstance(pdu, att.ATT_Handle_Value_Indication):
-            self.indications.put_nowait((pdu.attribute_handle, pdu.attribute_value))
+            event = (pdu.attribute_handle, pdu.attribute_value)
+            self.indications.put_nowait(event)
+            self.events.put_nowait((time.monotonic(), "indication", *event))
         self._forward_pdu(pdu)
 
     @property
@@ -57,6 +63,13 @@ class AttChannel:
 
     async def next_indication(self, timeout: float = 5) -> tuple[int, bytes]:
         return await asyncio.wait_for(self.indications.get(), timeout)
+
+    async def next_event(self, timeout: float = 5) -> tuple[str, int, bytes]:
+        _, kind, handle, value = await self.next_event_timed(timeout)
+        return kind, handle, value
+
+    async def next_event_timed(self, timeout: float = 5) -> tuple[float, str, int, bytes]:
+        return await asyncio.wait_for(self.events.get(), timeout)
 
     async def request(self, request: att.ATT_PDU) -> bytes:
         encoded = bytes(request)

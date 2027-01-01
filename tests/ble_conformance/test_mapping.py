@@ -13,6 +13,7 @@ import pytest
 
 from mapping import (
     CollectedCase,
+    case_variants,
     collected_from_pytest_items,
     load_inventory,
     validate_collection,
@@ -86,6 +87,34 @@ def test_actual_collection_matches_inventory(request, inventory):
     assert validate_collection(cases_doc, collected, check_completeness=not filtered) == []
 
 
+def test_command_error_pattern_variants_require_complete_collection(inventory):
+    _, cases_doc, _ = inventory
+    cases = {case["id"]: case for case in cases_doc["cases"]}
+    expected = {
+        "IDS/SEN/CCPE/BI-02-C": ["pattern_1_rfu", "pattern_2_undetermined"],
+        "IDS/SEN/CCPE/BI-03-C": [
+            "pattern_1_template_number_out_of_range",
+            "pattern_2_first_index_zero",
+            "pattern_3_first_index_above_max",
+            "pattern_4_block_count_above_max",
+        ],
+        "IDS/SEN/CCPE/BI-06-C": [
+            "pattern_1_total_below_24h",
+            "pattern_2_total_above_24h",
+            "pattern_3_gap_with_24h_total",
+        ],
+    }
+    for case_id, variants in expected.items():
+        assert case_variants(cases[case_id]) == variants
+        case_doc = {"cases": [copy.deepcopy(cases[case_id])]}
+        collected = [
+            CollectedCase(case_id, variant, "suite.test_fn", f"node[{variant}]")
+            for variant in variants[:-1]
+        ]
+        errors = validate_collection(case_doc, collected)
+        assert errors == [f"{case_id}: missing required variants ['{variants[-1]}']"]
+
+
 def test_inventory_rejects_missing_case(inventory):
     applicability, cases_doc, deviations_doc = copy.deepcopy(inventory)
     removed = cases_doc["cases"].pop()
@@ -122,6 +151,34 @@ def test_inventory_rejects_missing_ics_choice(inventory):
     del applicability["ics"]["IDS"]["IDS 2/1"]
     errors = validate_inventory(applicability, cases_doc, deviations_doc)
     assert any("missing ICS choices for IDS 2/1" in error for error in errors)
+
+
+def test_assumed_ics_allows_execution_but_keeps_coverage_open():
+    case = minimal_case(disposition="PASS")
+    applicability, cases_doc, deviations_doc = minimal_results_docs(case)
+    applicability["ics"]["IDS"]["IDS 2/1"] = {
+        "value": "pending",
+        "assumed": True,
+        "sig_reference": "x",
+        "evidence": "assumed",
+    }
+    applicability["ixit"] = {"pending": ["IDS 2/1 assumed"]}
+    cases_doc["expected_counts"] = {"total": 1, "suites": {"IDS": 1}, "groups": {"IDS/SEN/RCP": 1}}
+    cases_doc["expected_dispositions"] = {"PASS": 1}
+    assert validate_inventory(applicability, cases_doc, deviations_doc) == []
+    result = validate_results(
+        applicability,
+        cases_doc,
+        deviations_doc,
+        payload([{"case": case["id"], "variant": "default", "outcome": "passed", "steps": []}]),
+    )
+    assert result["errors"] == []
+    assert result["summary"]["assumed_ics"] == ["IDS 2/1"]
+    assert result["summary"]["full_coverage"] is False
+
+    applicability["ixit"]["pending"] = []
+    errors = validate_inventory(applicability, cases_doc, deviations_doc)
+    assert any("assumed ICS choice IDS 2/1 must be listed in ixit.pending" in error for error in errors)
 
 
 def test_inventory_accepts_pending_applicability_as_pending(inventory):

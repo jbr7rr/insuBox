@@ -67,11 +67,11 @@ expected_counts:
     IDS/SEN/RCPE: 5
     IDS/SEN/SGGIT: 12
 expected_dispositions:
-  BLOCKED: 2
-  KNOWN_DEVIATION: 8
+  BLOCKED: 5
+  KNOWN_DEVIATION: 11
   NOT_APPLICABLE: 313
-  PASS: 53
-  PENDING: 38
+  PASS: 69
+  PENDING: 16
 exclusions:
   idp_collector_role: The pump is the IDS Sensor. The Collector role belongs to the phone application.
   ids_single_active_bolus: The product supports one active bolus at a time (simultaneous_bolus_count is 1). IDS.TS.p1
@@ -508,79 +508,95 @@ cases:
   revision: IDS.TS.p1
   reference: §4.7
   applicability: IDS 2/3 AND IDS 2/7 AND IDS 6/1
-  disposition: PENDING
+  disposition: KNOWN_DEVIATION
   variants:
   - default
+  target_dispositions:
+    hardware: BLOCKED
+  blocked_prerequisite: The case is virtual_only because it primes the pump and establishes delivery state through the
+    simulated test shell; motor and reservoir control is unavailable on hardware targets.
+  blocked_follow_up: Add a documented bench procedure that primes the pump and establishes the required delivery state on
+    hardware, then run this case on the bench.
 - id: IDS/SEN/CCPE/BI-02-C
   revision: IDS.TS.p1
   reference: §4.7.4
   applicability: IDS 2/3 AND IDS 2/7 AND IDS 6/1
-  disposition: PENDING
+  disposition: PASS
   variants:
-  - default
+  - pattern_1_rfu
+  - pattern_2_undetermined
 - id: IDS/SEN/CCP/BV-02-C
   revision: IDS.TS.p1
   reference: §4.7
   applicability: IDS 2/7 AND IDS 6/2
-  disposition: PENDING
+  disposition: KNOWN_DEVIATION
   variants:
   - default
 - id: IDS/SEN/CCP/BV-03-C
   revision: IDS.TS.p1
   reference: §4.7
   applicability: IDS 2/7 AND IDS 6/3 AND (IDS 4/1 AND (IDS 4/2 OR IDS 4/3 OR IDS 4/4))
-  disposition: PENDING
+  disposition: PASS
   variants:
   - default
 - id: IDS/SEN/CCP/BV-04-C
   revision: IDS.TS.p1
   reference: §4.7.1
   applicability: IDS 2/7 AND IDS 6/4 AND (IDS 4/1 AND (IDS 4/2 OR IDS 4/3 OR IDS 4/4))
-  disposition: PENDING
+  disposition: PASS
   variants:
   - default
 - id: IDS/SEN/CCP/BV-05-C
   revision: IDS.TS.p1
   reference: §4.7.1
   applicability: IDS 2/7 AND IDS 6/4 AND (IDS 4/1 AND (IDS 4/2 OR IDS 4/3 OR IDS 4/4))
-  disposition: PENDING
+  disposition: PASS
   variants:
   - default
 - id: IDS/SEN/CCP/BV-06-C
   revision: IDS.TS.p1
   reference: §4.7.2
   applicability: IDS 2/7 AND IDS 3/2
-  disposition: PENDING
+  disposition: PASS
   variants:
   - default
 - id: IDS/SEN/CCP/BV-10-C
   revision: IDS.TS.p1
   reference: §4.7.3
   applicability: IDS 2/7 AND IDS 3/2
-  disposition: PENDING
+  disposition: PASS
   variants:
   - default
 - id: IDS/SEN/CCPE/BI-03-C
   revision: IDS.TS.p1
   reference: §4.7.4
   applicability: IDS 2/7 AND IDS 3/2
-  disposition: PENDING
+  disposition: PASS
   variants:
-  - default
+  - pattern_1_template_number_out_of_range
+  - pattern_2_first_index_zero
+  - pattern_3_first_index_above_max
+  - pattern_4_block_count_above_max
 - id: IDS/SEN/CCPE/BI-05-C
   revision: IDS.TS.p1
   reference: §4.7.4
   applicability: IDS 2/7 AND IDS 3/2
-  disposition: PENDING
+  disposition: BLOCKED
   variants:
   - default
+  blocked_prerequisite: IDS.TS.p1 §4.7.4 requires the IUT to support more than one basal rate template; the pump supports one
+    basal profile template and no Upper Tester control can add a second template.
+  blocked_follow_up: Add support or a documented test state for a second basal rate template, then run the within-transaction
+    plausibility patterns and remove this BLOCKED disposition.
 - id: IDS/SEN/CCPE/BI-06-C
   revision: IDS.TS.p1
   reference: §4.7.4
   applicability: IDS 2/7 AND IDS 3/2
-  disposition: PENDING
+  disposition: PASS
   variants:
-  - default
+  - pattern_1_total_below_24h
+  - pattern_2_total_above_24h
+  - pattern_3_gap_with_24h_total
 - id: IDS/SEN/CBE/BI-01-C
   revision: IDS.TS.p1
   reference: §4.10
@@ -599,16 +615,28 @@ cases:
   revision: IDS.TS.p1
   reference: §4.7.3
   applicability: IDS 2/7 AND (IDS 3/3 OR IDS 3/4)
-  disposition: PENDING
+  disposition: PASS
   variants:
   - default
+  target_dispositions:
+    hardware: BLOCKED
+  blocked_prerequisite: The case is virtual_only because it primes the pump and establishes delivery state through the
+    simulated test shell; motor and reservoir control is unavailable on hardware targets.
+  blocked_follow_up: Add a documented bench procedure that primes the pump and establishes the required delivery state on
+    hardware, then run this case on the bench.
 - id: IDS/SEN/CCP/BV-16-C
   revision: IDS.TS.p1
   reference: §4.7.3
   applicability: IDS 2/7 AND (IDS 3/3 OR IDS 3/4)
-  disposition: PENDING
+  disposition: PASS
   variants:
   - default
+  target_dispositions:
+    hardware: BLOCKED
+  blocked_prerequisite: The case is virtual_only because it primes the pump and establishes delivery state through the
+    simulated test shell; motor and reservoir control is unavailable on hardware targets.
+  blocked_follow_up: Add a documented bench procedure that primes the pump and establishes the required delivery state on
+    hardware, then run this case on the bench.
 - id: IDS/SEN/CCP/BV-15-C
   revision: IDS.TS.p1
   reference: §4.7.3
@@ -637,28 +665,46 @@ cases:
   revision: IDS.TS.p1
   reference: §4.7.3
   applicability: IDS 2/7 AND (IDS 3/6 OR IDS 3/7 OR IDS 3/8)
-  disposition: PENDING
+  disposition: PASS
   variants:
   - default
+  target_dispositions:
+    hardware: BLOCKED
+  blocked_prerequisite: The case is virtual_only because it primes the pump and establishes delivery state through the
+    simulated test shell; motor and reservoir control is unavailable on hardware targets.
+  blocked_follow_up: Add a documented bench procedure that primes the pump and establishes the required delivery state on
+    hardware, then run this case on the bench.
 - id: IDS/SEN/CCPE/BI-07-C
   revision: IDS.TS.p1
   reference: §4.7.4
   applicability: IDS 2/7 AND (IDS 3/6 OR IDS 3/7 OR IDS 3/8)
-  disposition: PENDING
+  disposition: PASS
   variants:
   - default
+  target_dispositions:
+    hardware: BLOCKED
+  blocked_prerequisite: The case is virtual_only because it primes the pump and establishes delivery state through the
+    simulated test shell; motor and reservoir control is unavailable on hardware targets.
+  blocked_follow_up: Add a documented bench procedure that primes the pump and establishes the required delivery state on
+    hardware, then run this case on the bench.
 - id: IDS/SEN/CCP/BV-21-C
   revision: IDS.TS.p1
   reference: §4.7.3
   applicability: IDS 2/7 AND (IDS 3/6 OR IDS 3/7 OR IDS 3/8)
-  disposition: PENDING
+  disposition: PASS
   variants:
   - default
+  target_dispositions:
+    hardware: BLOCKED
+  blocked_prerequisite: The case is virtual_only because it primes the pump and establishes delivery state through the
+    simulated test shell; motor and reservoir control is unavailable on hardware targets.
+  blocked_follow_up: Add a documented bench procedure that primes the pump and establishes the required delivery state on
+    hardware, then run this case on the bench.
 - id: IDS/SEN/CCP/BV-22-C
   revision: IDS.TS.p1
   reference: §4.7.3
   applicability: IDS 2/7 AND (IDS 3/6 OR IDS 3/7 OR IDS 3/8)
-  disposition: PENDING
+  disposition: PASS
   variants:
   - default
 - id: IDS/SEN/CCP/BV-20-C
@@ -689,37 +735,45 @@ cases:
   revision: IDS.TS.p1
   reference: §4.7.3
   applicability: IDS 2/7 AND (IDS 3/2 OR IDS 3/5 OR IDS 3/10 OR IDS 3/13 OR IDS 3/14 OR IDS 3/15)
-  disposition: PENDING
+  disposition: PASS
   variants:
   - default
 - id: IDS/SEN/CCP/BV-26-C
   revision: IDS.TS.p1
   reference: §4.7.3
   applicability: IDS 2/7 AND (IDS 3/2 OR IDS 3/5 OR IDS 3/10 OR IDS 3/13 OR IDS 3/14 OR IDS 3/15)
-  disposition: PENDING
+  disposition: KNOWN_DEVIATION
   variants:
   - default
 - id: IDS/SEN/CCP/BV-27-C
   revision: IDS.TS.p1
   reference: §4.7.3
   applicability: IDS 2/7 AND (IDS 3/2 OR IDS 3/13 OR IDS 3/14 OR IDS 3/15)
-  disposition: PENDING
+  disposition: PASS
   variants:
   - default
 - id: IDS/SEN/CCP/BV-28-C
   revision: IDS.TS.p1
   reference: §4.7.3
   applicability: IDS 2/7 AND (IDS 3/2 OR IDS 3/13 OR IDS 3/14 OR IDS 3/15)
-  disposition: PENDING
+  disposition: BLOCKED
   variants:
   - default
+  blocked_prerequisite: IDS.TS.p1 §4.7.3 requires a configured but inactive profile template; the pump's single basal
+    profile is active as soon as it exists and no Upper Tester control can establish an inactive state.
+  blocked_follow_up: Add a documented test state or product control with a configured inactive template, then run Get
+    Activated Profile Templates before and after Activate Profile Templates and remove this BLOCKED disposition.
 - id: IDS/SEN/CCPE/BI-08-C
   revision: IDS.TS.p1
   reference: §4.7.4
   applicability: IDS 2/7 AND (IDS 3/2 OR IDS 3/13 OR IDS 3/14 OR IDS 3/15)
-  disposition: PENDING
+  disposition: BLOCKED
   variants:
   - default
+  blocked_prerequisite: IDS.TS.p1 §4.7.4 requires at least two templates with one configured and one not configured and no active
+    profile template; the pump supports one basal profile template that is active once configured.
+  blocked_follow_up: Add support or a documented test state for two templates in different configuration states and no active
+    profile template, then run Activate Profile Templates and remove this BLOCKED disposition.
 - id: IDS/SEN/CCP/BV-29-C
   revision: IDS.TS.p1
   reference: §4.7.3
