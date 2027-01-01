@@ -176,7 +176,7 @@ async def test_IDS_SEN_SGGIT_ISFC_BV_12_C(pump, new_phone):
     """IDS.TS.p1 §4.3.1 Table 4.4; GATT.TS.p26 §6.3.9. A changed Features value is indicated after reconnect."""
     pytest.skip(
         "Upper Tester cannot change IDD Features; firmware returns a fixed value and has no feature-change control "
-        "(GATT.TS.p26 §6.3.9 step 6); IDD Features also lacks Indicate/CCCD"
+        "(GATT.TS.p26 §6.3.9 step 6)"
     )
 
 

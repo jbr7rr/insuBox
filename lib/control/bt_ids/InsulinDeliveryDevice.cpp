@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cstring>
 #include <optional>
 #include <type_traits>
 #include <utils/IClock.h>
@@ -351,15 +352,40 @@ namespace
         return reserved ? 0 : RESERVATION_RETRY_MS;
     }
 
+    bool hasPendingValue()
+    {
+        utils::lock_guard lock(sMutex);
+        for (const Indication &indication : sValues)
+        {
+            if (indication.pending)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     void indicationWorkHandler(struct k_work *work)
     {
         ARG_UNUSED(work);
-        bool retry = sendResponse(sReader);
-        // The response comes after the last notification, and the end of an export before the stop that ended it
-        retry = (sendHistory() || sendCommandData() || sendResponse(sCommand)) || retry;
+        bool retry = false;
+        // Pending status/annunciation indications go before control-point responses (IDS.TS.p1 RCP/BV-01-C,
+        // CCP/BV-01-C).
         for (size_t i = 0U; i < sValues.size(); ++i)
         {
             retry = sendValue(i) || retry;
+        }
+        // Defer responses until required value indications are queued (not stuck on -ENOMEM or an older in-flight
+        // indication).
+        if (!retry && !hasPendingValue())
+        {
+            retry = sendResponse(sReader) || retry;
+            // The response comes after the last notification, and the end of an export before the stop that ended it
+            retry = (sendHistory() || sendCommandData() || sendResponse(sCommand)) || retry;
+        }
+        else
+        {
+            retry = true;
         }
         const int64_t reservationDelayMs = reserveAnnunciationIds();
         if (retry || reservationDelayMs > 0)
@@ -612,7 +638,19 @@ ssize_t InsulinDeliveryDevice::onWriteIddStatusReaderControlPoint(struct bt_conn
         }
         const SystemClock clock{};
         sHandler.abortTransfer();
+        const IdsPacket before = sModel.statusChanged();
         sReader.packet = sModel.handleStatusReader(static_cast<const uint8_t *>(buf), len, clock.now());
+        const IdsPacket after = sModel.statusChanged();
+        if (after.length != before.length || std::memcmp(after.data.data(), before.data.data(), after.length) != 0)
+        {
+            for (size_t i = 0U; i < sValues.size(); ++i)
+            {
+                if (VALUES[i].mask == IdsReadModel::STATUS_CHANGED)
+                {
+                    sValues[i].pending = true;
+                }
+            }
+        }
         sReader.pending = true;
     }
     (void)k_work_reschedule(&sIndicationWork, K_NO_WAIT);

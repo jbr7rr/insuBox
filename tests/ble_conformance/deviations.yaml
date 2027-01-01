@@ -61,36 +61,6 @@ deviations:
   review_status: reviewed
   match: 'no Current Time notification after DST offset change'
   location: 'tests/ble_conformance/test_cts\.py:433$'
-- tc: IDS/SEN/SGGIT/CHA/BV-11-C
-  variant: default
-  target: any
-  expected_verdict: KNOWN_DEVIATION
-  observed: IDD Features reports characteristic properties 0x02 (Read) instead of 0x22 (Read, Indicate) and has no CCCD.
-  issue: https://github.com/jbr7rr/insuBox/issues/78
-  rationale: The product supports firmware updates over USB-C (doc/usb_dfu.md), so the IDD Features value can change over the device lifetime. IDS 1.0.1 §3 Table 3.1 note C.3 and §3.5.1 require the Indicate property and CCCD when Features can change. lib/control/bt_ids/bt_ids.cpp declares Read only.
-  review_status: reviewed
-  match: 'IDD Features properties 0x02, expected 0x22 \(Read, Indicate\)'
-  location: 'tests/ble_conformance/test_ids_gatt\.py:162$'
-- tc: IDS/SEN/RCP/BV-01-C
-  variant: default
-  target: any
-  expected_verdict: KNOWN_DEVIATION
-  observed: Reset Status clears the IDD Status Changed flags and indicates only the IDD Status Reader CP Response Code (0x0303 0x030C 0x0F) with no preceding IDD Status Changed indication.
-  issue: https://github.com/jbr7rr/insuBox/issues/79
-  rationale: IDS 1.0.1 §3.6.2.1 makes the Status Changed indication after Reset Status optional ("may"), but IDS.TS.p1 §4.6 (RCP/BV-01-C) requires an updated IDD Status Changed indication with the cleared Flags value before the Status Reader CP response indication. lib/control/bt_ids/IdsReadModel.cpp clears the flags without scheduling a Status Changed indication.
-  review_status: reviewed
-  match: 'no IDD Status Changed indication before the Reset Status response'
-  location: 'tests/ble_conformance/test_ids_status_reader\.py:291$'
-- tc: IDS/SEN/CCP/BV-01-C
-  variant: default
-  target: native_sim
-  expected_verdict: KNOWN_DEVIATION
-  observed: On a Stop to Run transition the IDD Command Control Point response indication (0x550f5a0f0f) arrives before the IDD Status indication with Run.
-  issue: https://github.com/jbr7rr/insuBox/issues/81
-  rationale: IDS.TS.p1 §4.7 (CCP/BV-01-C) requires the IDD Status indication with Run (0x55) before the IDD Command Control Point Response Code indication for Set Therapy Control State. lib/control/bt_ids/InsulinDeliveryDevice.cpp sends the Command CP response before pending value indications in indicationWorkHandler.
-  review_status: reviewed
-  match: 'IDD Command Control Point Success response arrived before IDD Status Run indication'
-  location: 'tests/ble_conformance/test_ids_command\.py:161$'
 - tc: IDS/SEN/CCP/BV-02-C
   variant: default
   target: any

@@ -1444,8 +1444,8 @@ void PumpService::handleResumeTherapy(const RequestId &request, const StartCondi
     {
         emitRejection(decision, 0.0f);
     }
-    answer(request, RequestKind::RESUME_THERAPY, decision);
     publishTherapySnapshot();
+    answer(request, RequestKind::RESUME_THERAPY, decision);
 }
 
 BasalTickResult PumpService::tickSchedulerLocked(time_t now)

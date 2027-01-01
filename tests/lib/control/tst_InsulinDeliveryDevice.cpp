@@ -352,6 +352,100 @@ TEST_F(InsulinDeliveryDeviceTest, command_Should_AllowAnAnswerWithinTheCall)
     EXPECT_EQ(sSent[0].data, (std::vector<uint8_t>{0x55, 0x0F, 0x5A, 0x0F, 0x0F}));
 }
 
+TEST_F(InsulinDeliveryDeviceTest, resetStatus_Should_IndicateStatusChangedBeforeResponse_When_FlagsClear)
+{
+    // Arrange: raise a status-changed flag and drain the initial indications
+    PumpTherapySnapshot snap{};
+    snap.annunciations.updateAnnunciation(AnnunciationType::BATTERY_LOW, false);
+    mDevice.onTherapySnapshot(snap);
+    runWork();
+    confirmAll();
+    runWork();
+    sSent.clear();
+
+    // Act: Reset Status clears the status-changed bits
+    EXPECT_EQ(askStatusReader(), 4);
+    runWork();
+
+    // Assert: IDD Status Changed (cleared to 0x0000) arrives before the Reader CP response
+    ASSERT_EQ(sSent.size(), 2U);
+    EXPECT_FALSE(sSent[0].toOnePhone);
+    EXPECT_EQ(sSent[0].data, (std::vector<uint8_t>{0x00, 0x00}));
+    EXPECT_TRUE(sSent[1].toOnePhone);
+    EXPECT_EQ(sSent[1].data, (std::vector<uint8_t>{0x03, 0x03, 0x0C, 0x03, 0x0F}));
+    confirmAll();
+}
+
+TEST_F(InsulinDeliveryDeviceTest, commandResponse_Should_FollowStatusIndication_When_BothPending)
+{
+    // Arrange: move from Stop to Run before work runs so IDD Status and Command CP response are both pending
+    PumpTherapySnapshot stopped{};
+    stopped.therapyControlState = TherapyControlState::STOP;
+    mDevice.onTherapySnapshot(stopped);
+    runWork();
+    confirmAll();
+    runWork();
+    sSent.clear();
+
+    mDispatcher.subscribe<ResumeTherapy>([this](const ResumeTherapy &resume) {
+        PumpTherapySnapshot running{};
+        running.deliveryReady = true;
+        running.therapyControlState = TherapyControlState::RUN;
+        running.operationalState = OperationalState::READY;
+        mDevice.onTherapySnapshot(running);
+        mDevice.onRequestAnswer({resume.request, RequestKind::RESUME_THERAPY, true});
+    });
+
+    // Act
+    EXPECT_EQ(command({0x5A, 0x0F, 0x55}), 3);
+    runWork();
+
+    // Assert: IDD Status Run (0x55) is indicated before the Command CP response
+    ASSERT_GE(sSent.size(), 2U);
+    bool sawRunStatus = false;
+    for (size_t i = 0U; i + 1U < sSent.size(); ++i)
+    {
+        if (!sSent[i].toOnePhone && !sSent[i].data.empty() &&
+            sSent[i].data[0] == static_cast<uint8_t>(TherapyControlState::RUN))
+        {
+            sawRunStatus = true;
+        }
+    }
+    EXPECT_TRUE(sawRunStatus);
+    EXPECT_TRUE(sSent.back().toOnePhone);
+    EXPECT_EQ(sSent.back().data, (std::vector<uint8_t>{0x55, 0x0F, 0x5A, 0x0F, 0x0F}));
+    confirmAll();
+}
+
+TEST_F(InsulinDeliveryDeviceTest, resetStatus_Should_DeferResponse_When_StatusChangedHitsEnomem)
+{
+    // Arrange: raise a status-changed flag and drain the initial indications
+    PumpTherapySnapshot snap{};
+    snap.annunciations.updateAnnunciation(AnnunciationType::BATTERY_LOW, false);
+    mDevice.onTherapySnapshot(snap);
+    runWork();
+    confirmAll();
+    runWork();
+    sSent.clear();
+
+    // Act: first indication attempt hits -ENOMEM, then buffers free up on retry
+    sIndicateError = -ENOMEM;
+    EXPECT_EQ(askStatusReader(), 4);
+    runWork();
+    EXPECT_TRUE(sSent.empty());
+
+    sIndicateError = 0;
+    k_msleep(150);
+
+    // Assert: cleared IDD Status Changed arrives before the Reader CP response
+    ASSERT_EQ(sSent.size(), 2U);
+    EXPECT_FALSE(sSent[0].toOnePhone);
+    EXPECT_EQ(sSent[0].data, (std::vector<uint8_t>{0x00, 0x00}));
+    EXPECT_TRUE(sSent[1].toOnePhone);
+    EXPECT_EQ(sSent[1].data, (std::vector<uint8_t>{0x03, 0x03, 0x0C, 0x03, 0x0F}));
+    confirmAll();
+}
+
 TEST_F(InsulinDeliveryDeviceTest, lateAnswer_Should_NotReachTheNextPhone)
 {
     // Arrange
