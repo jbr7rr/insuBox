@@ -5,13 +5,27 @@ A test phone ([Bumble](https://google.github.io/bumble/)) pairs with the real fi
 | Target | Pump | Phone | Where |
 |---|---|---|---|
 | Virtual | `native_sim` build | Simulated controller | CI and locally |
-| Hardware | InsuBox v0.2 | Devkit running Zephyr's `hci_uart` | Bench |
+| Hardware | InsuBox v0.2 or v0.3 test build | Devkit running Zephyr's `hci_uart` | Bench |
 
 Tests marked `two_phones` need a second Bluetooth adapter on hardware: give `--phone-hci` twice. Tests marked `virtual_only` need the simulated pump or battery and never run on hardware.
 
 > `tests/ble_test.conf` shortens the pairing timeouts and enables the shell. Never use this build on a worn pump.
 
-The phone, pump, step helpers and fixtures live in `tests/ble_common`. Other BLE test suites share them.
+The phone, pump, step helpers and fixtures live in `tests/ble_common`. Other BLE test suites share them. The product-level checks in this directory are separate from the SIG service cases in [`tests/ble_conformance/README.md`](../ble_conformance/README.md); together they are described in [`doc/test_plan.md`](../../doc/test_plan.md) §2.4.
+
+## Coverage, results and bench status
+
+The suite currently collects **63** tests: 15 marked `virtual_only` and 3 marked `two_phones`. Expected execution counts by target:
+
+| Target | Collected | Executed | Skipped |
+|---|---:|---:|---:|
+| `native_sim` | 63 | 63 | 0 |
+| Hardware, one `--phone-hci` | 63 | 45 | 18 (15 `virtual_only` + 3 `two_phones`) |
+| Hardware, two `--phone-hci` adapters | 63 | 48 | 15 (`virtual_only`) |
+
+CI runs the `ble-e2e-tests` job and uploads the `ble-e2e-results` artifact (`ble-e2e.xml` and `ble-e2e-out/**/pump.log`, retained 5 days) on every outcome. These are product-level regression checks, not the SIG conformance inventory.
+
+**No physical hardware bench run is recorded for this suite in this repository.** The hardware counts above are expected collection/execution totals, not recorded passes. Keep formal verification evidence and traceability in the external DHF; do not copy private SIG content or private DHF identifiers into this repository.
 
 ## Setup
 
@@ -31,7 +45,7 @@ west build -d build_ble_e2e -b native_sim/native/64 app -- \
 
 ## Hardware
 
-The tests remove the paired phone from the pump. Keep the pump disconnected from a body.
+The tests remove the paired phone from the pump. Keep the pump disconnected from any person. Build and flash the board-specific test image before running:
 
 ```bash
 # Devkit as the phone's radio (once)
@@ -49,8 +63,20 @@ west build -d build_v02_e2e -b insubox_rev_zero/esp32s3/procpu --sysbuild app --
   -DOVERLAY_CONFIG="hw_insubox_headless.conf;shell.conf;$PWD/tests/ble_test.conf"
 west flash -d build_v02_e2e --esp-device /dev/ttyACM2
 
+# InsuBox v0.3 test build (MCUboot sysbuild)
+west build -d build_v03_e2e -b insubox_v0_3/nrf54lm20a/cpuapp --sysbuild app -- \
+  -DOVERLAY_CONFIG="hw_insubox_headless.conf;shell.conf;$PWD/tests/ble_test.conf"
+west flash -d build_v03_e2e
+
 .venv-e2e/bin/pytest tests/ble_e2e --pump-port /dev/ttyACM2 \
-  --phone-hci serial:/dev/ttyACM0,1000000,rtscts --phone-hci serial:/dev/ttyACM4,1000000,rtscts
+  --phone-hci serial:/dev/ttyACM0,1000000,rtscts --phone-hci serial:/dev/ttyACM4,1000000,rtscts \
+  --basetemp=ble-bench-e2e-out --junitxml=ble-bench-e2e.xml
 ```
 
-Each test writes the pump's log to `pump.log` in its pytest temporary folder.
+Use the serial port (`--pump-port`) and flash method for the board under test. The v0.3 build uses MCUboot; first flash over SWD as shown, and subsequent updates over USB-C DFU as described in [`doc/usb_dfu.md`](../../doc/usb_dfu.md). `v0.3` HIL bring-up is still pending, so validate board, shell port and flash steps before recording v0.3 bench evidence. With one adapter, omit the second `--phone-hci`; the 3 `two_phones` tests skip. Runtime `pump.log` files are written in each test's pytest temporary folder. Use a fresh `--basetemp` directory or archive the previous `ble-bench-e2e-out` before a rerun; pytest clears the directory. Keep conformance and E2E basetemp directories separate so one suite cannot delete the other's logs.
+
+### Pending bench run and evidence
+
+No E2E bench run has been recorded in this repository yet. Use a dedicated pump with no patient connection and a test build only; never use a worn pump. Before running, record the metadata listed in the conformance bench procedure: date/operator, pump serial and board, firmware and test commits, build/overlay paths, Bumble version and requirement hash, HCI adapter firmware/serial, command line and any shortened timeouts. Save the JUnit XML, per-test `pump.log`, serial console log and HCI traces outside git and attach them to the external DHF verification record. Capture HCI traces by setting `BUMBLE_SNOOPER` before each pytest invocation as described in the conformance bench procedure; if a trace cannot be captured, record why and mark the bench evidence package incomplete.
+
+The `virtual_only` cases need separate manual bench coverage because they prime the pump, change battery state, or deliver/cancel a bolus or TBR. Those follow-ups overlap the hardware-blocked conformance cases listed in [`tests/ble_conformance/README.md`](../ble_conformance/README.md#blocked-cases).

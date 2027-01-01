@@ -2,6 +2,14 @@
 
 > **Disclaimer:** Compatibility with any Bluetooth SIG specification is not formally certified or claimed by this document. This document is an engineering guideline for the InsuBox firmware BLE interface.
 
+## Verification
+
+- Product-level BLE behavior: [`tests/ble_e2e/README.md`](../tests/ble_e2e/README.md).
+- SIG service pre-compliance cases, coverage, deviations, blocked cases and evidence: [`tests/ble_conformance/README.md`](../tests/ble_conformance/README.md).
+- Overall verification strategy: [`doc/test_plan.md`](test_plan.md) §2.4.
+
+These are engineering checks, not a Bluetooth qualification or clinical verification result.
+
 ---
 
 ## 1. Overview & Design Principles
@@ -47,6 +55,8 @@ One phone is bonded at a time. The rules live in `include/ble/BlePairingPolicy.h
 
 Implements the [Bluetooth Insulin Delivery Service 1.0.1](https://www.bluetooth.com/specifications/specs/insulin-delivery-service-1-0-1/) and [Insulin Delivery Profile 1.0.1](https://www.bluetooth.com/specifications/specs/insulin-delivery-profile-1-0-1/).
 
+Verification: IDS conformance cases in [`test_ids_gatt.py`](../tests/ble_conformance/test_ids_gatt.py), [`test_ids_status_reader.py`](../tests/ble_conformance/test_ids_status_reader.py), [`test_ids_command.py`](../tests/ble_conformance/test_ids_command.py), [`test_ids_history.py`](../tests/ble_conformance/test_ids_history.py) and [`test_ids_common_errors.py`](../tests/ble_conformance/test_ids_common_errors.py); IDP sensor advertising cases in [`test_idp.py`](../tests/ble_conformance/test_idp.py).
+
 - All mandatory IDS characteristics shall be implemented (IDD Status Changed, IDD Status, IDD Annunciation Status, IDD Features, IDD Status Reader Control Point).
 - The following optional characteristics shall also be implemented:
   - **IDD Command Control Point** (bolus, temp basal, basal profile, therapy control)
@@ -91,6 +101,8 @@ Implements [Device Information Service 1.1](https://www.bluetooth.com/specificat
 
 Readable without pairing, which is only possible while the pairing window is open.
 
+Verification: DIS conformance cases in [`test_dis.py`](../tests/ble_conformance/test_dis.py).
+
 ---
 
 ## 4. Current Time Service (CTS)
@@ -104,6 +116,8 @@ Implements [Current Time Service 1.1](https://www.bluetooth.com/specifications/s
 - When the phone writes another time zone, the pump asks the user to confirm it, or uses it at once if the user chose "Automatic". When only the DST offset differs, the pump follows the phone.
 - A changed time zone or DST offset is not a clock change and does not block delivery.
 
+Verification: CTS conformance cases in [`test_cts.py`](../tests/ble_conformance/test_cts.py).
+
 ---
 
 ## 5. Battery Service (BAS)
@@ -112,6 +126,8 @@ Implements the standard [Bluetooth Battery Service](https://www.bluetooth.com/sp
 
 - Reading and notifications require the authenticated bond, as the Insulin Delivery Profile (6.1) recommends.
 - Changes are notified, also after a reconnect. Reading fails while the battery is not measured.
+
+Verification: BAS conformance cases in [`test_bas.py`](../tests/ble_conformance/test_bas.py).
 
 ---
 
