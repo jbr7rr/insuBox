@@ -180,10 +180,25 @@ ics:
       value: false
       sig_reference: IDS.TS.p1 §5 TCMT
       evidence: Multiwave bolus is not supported; IdsReadModel::features() does not set the Multiwave Bolus flag.
+    IDS 3/9:
+      value: false
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: Bolus Delay Time is not supported; IdsCommandCodec.cpp requires a zero duration and IdsReadModel::features()
+        omits the flag.
     IDS 3/10:
       value: false
       sig_reference: IDS.TS.p1 §5 TCMT
       evidence: Bolus templates are listed as unsupported in doc/ble_interface_spec.md §2 and have no command handler.
+    IDS 3/11:
+      value: true
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: Bolus Activation Type is parsed by IdsCommandCodec.cpp, included in IdsReadModel::features() (bit 10) and
+        documented in doc/ble_interface_spec.md §2.
+    IDS 3/12:
+      value: false
+      sig_reference: IDS.TS.p1 §5 TCMT
+      evidence: Multiple bonded phones are not supported; doc/ble_interface_spec.md describes a single bonded phone and the
+        Bond Management Service is absent.
     IDS 3/13:
       value: false
       sig_reference: IDS.TS.p1 §5 TCMT

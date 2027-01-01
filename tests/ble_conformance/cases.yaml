@@ -67,10 +67,10 @@ expected_counts:
     IDS/SEN/RCPE: 5
     IDS/SEN/SGGIT: 12
 expected_dispositions:
-  BLOCKED: 1
+  BLOCKED: 2
   KNOWN_DEVIATION: 8
   NOT_APPLICABLE: 313
-  PASS: 54
+  PASS: 53
   PENDING: 38
 exclusions:
   idp_collector_role: The pump is the IDS Sensor. The Collector role belongs to the phone application.
@@ -383,9 +383,13 @@ cases:
   revision: IDS.TS.p1
   reference: §4.6.4
   applicability: IDS 3/2
-  disposition: PASS
+  disposition: BLOCKED
   variants:
   - default
+  blocked_prerequisite: IDS.TS.p1 §4.6.4 requires Number of Active Profile Templates = 0, but the pump always has
+    one configured basal profile template and no Upper Tester control can remove it.
+  blocked_follow_up: Provide an Upper Tester control or product state with zero active profile templates, then run the
+    Get Active Basal Rate Delivery not-applicable verdict and remove this BLOCKED disposition.
 - id: IDS/SEN/RCP/BV-07-C
   revision: IDS.TS.p1
   reference: §4.6.2

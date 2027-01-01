@@ -32,6 +32,13 @@ async def pair(pump, phone):
     return address
 
 
+async def paired_phone(pump, new_phone):
+    """Create a phone with the fixture factory and pair it with the pump."""
+    phone = await new_phone()
+    await pair(pump, phone)
+    return phone
+
+
 async def set_time_zone(pump, zone):
     """Choose a time zone on the pump: an IANA name or minutes from UTC."""
     await save_zone_setting(pump, f"ib dispatch SetTimeZone {zone}")
@@ -84,8 +91,14 @@ async def read_therapy(phone):
 
 def sfloat(raw):
     value = int.from_bytes(raw, "little")
-    exponent = (value >> 12) - 16 if value & 0x8000 else value >> 12
-    return (value & 0x0FFF) * 10**exponent
+    assert value not in (0x07FE, 0x07FF, 0x0800, 0x0801, 0x0802), f"SFLOAT 0x{value:04x} is a special value"
+    mantissa = value & 0x0FFF
+    exponent = value >> 12
+    if exponent >= 8:
+        exponent -= 16
+    if mantissa & 0x0800:
+        mantissa -= 0x1000
+    return mantissa * 10**exponent
 
 
 def alarm_type(value):

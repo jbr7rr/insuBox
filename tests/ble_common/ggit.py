@@ -444,6 +444,36 @@ async def write_characteristic_value(channel: AttChannel, handle: int, value: by
     assert raw == b"\x13", f"expected Write Response (0x13), got {raw.hex()}"
 
 
+async def find_single_characteristic(
+    channel: AttChannel, service_uuid: UUID, characteristic_uuid: UUID
+) -> LocatedCharacteristic:
+    """Find one characteristic in a service and fail if it is missing or duplicated."""
+    located = await find_characteristic(channel, service_uuid, characteristic_uuid)
+    assert len(located) == 1, (
+        f"expected one {characteristic_uuid.to_hex_str()} characteristic, found {len(located)}"
+    )
+    return located[0]
+
+
+def cccd_handle(located: LocatedCharacteristic) -> int:
+    """Return the handle of the single CCCD descriptor of a located characteristic."""
+    handles = [descriptor.handle for descriptor in located.descriptors if descriptor.uuid == CCCD]
+    assert len(handles) == 1, (
+        f"expected one CCCD descriptor for {located.declaration.uuid.to_hex_str()}, found {len(handles)}"
+    )
+    return handles[0]
+
+
+async def configure_cccd(channel: AttChannel, located: LocatedCharacteristic, value: bytes) -> tuple[bytes, bytes]:
+    """Disable a CCCD, read it, write the test value and read it back."""
+    handle = cccd_handle(located)
+    await write_characteristic_value(channel, handle, b"\x00\x00")
+    disabled = await read_attribute(channel, handle)
+    await write_characteristic_value(channel, handle, value)
+    enabled = await read_attribute(channel, handle)
+    return disabled, enabled
+
+
 async def find_primary_service_instances(
     channel: AttChannel, service_uuid: UUID
 ) -> list[tuple[int, int]]:
