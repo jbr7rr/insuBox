@@ -111,3 +111,37 @@ deviations:
   review_status: reviewed
   match: 'Reset Template Status response 0x550f1d1274, expected Reset Template Status Response 0x21120101'
   location: 'tests/ble_conformance/test_ids_command\.py:1108$'
+- tc: IDS/SEN/RAR/BV-01-C
+  variant: all_records__sequence
+  target: native_sim
+  expected_verdict: KNOWN_DEVIATION
+  observed: Report Stored Records sends history records with Sequence Number gaps between pump history entries (for example 4 then 8) instead of incrementing by 1 for each successive IDD History Data notification.
+  issue: https://github.com/jbr7rr/insuBox/issues/84
+  rationale: >-
+    IDS 1.0.1 §3.10.4.2 and IDS.TS.p1 §4.8 RAR/BV-01-C require the Sequence Number to increment by 1 for each successive
+    IDD History Data characteristic notification. The specification notes that gaps can exist in internal storage (for
+    example after deletions), but the pump gaps here are unassigned numbers: lib/control/bt_ids/IdsHistoryCodec.h reserves
+    four numbers per pump event (NUMBERS_PER_ENTRY = 4), so entries that emit fewer than four records leave gaps. The gap
+    behavior is the accepted product design documented in doc/ble_interface_spec.md §2; issue #84 tracks the design and
+    requirements review. Keep the exact assertion and validate strict ordering plus the controlled reservation pattern before
+    this mismatch.
+  review_status: reviewed
+  match: 'Report Stored Records Sequence Number \d+ after \d+ does not increment by 1'
+  location: 'tests/ble_conformance/test_ids_history\.py:331$'
+- tc: IDS/SEN/RAR/BV-01-C
+  variant: greater_or_equal__sequence
+  target: native_sim
+  expected_verdict: KNOWN_DEVIATION
+  observed: Report Stored Records sends history records with Sequence Number gaps between pump history entries (for example 4 then 8) instead of incrementing by 1 for each successive IDD History Data notification.
+  issue: https://github.com/jbr7rr/insuBox/issues/84
+  rationale: >-
+    IDS 1.0.1 §3.10.4.2 and IDS.TS.p1 §4.8 RAR/BV-01-C require the Sequence Number to increment by 1 for each successive
+    IDD History Data characteristic notification. The specification notes that gaps can exist in internal storage (for
+    example after deletions), but the pump gaps here are unassigned numbers: lib/control/bt_ids/IdsHistoryCodec.h reserves
+    four numbers per pump event (NUMBERS_PER_ENTRY = 4), so entries that emit fewer than four records leave gaps. The gap
+    behavior is the accepted product design documented in doc/ble_interface_spec.md §2; issue #84 tracks the design and
+    requirements review. Keep the exact assertion and validate strict ordering plus the controlled reservation pattern before
+    this mismatch.
+  review_status: reviewed
+  match: 'Report Stored Records Sequence Number \d+ after \d+ does not increment by 1'
+  location: 'tests/ble_conformance/test_ids_history\.py:331$'

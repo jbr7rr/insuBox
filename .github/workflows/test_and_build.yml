@@ -227,14 +227,6 @@ jobs:
           /tmp/ble_e2e_venv/bin/pytest tests/ble_e2e -n 4 \
             --basetemp=ble-e2e-out --junitxml=ble-e2e.xml
 
-      - name: BLE conformance tests (native_sim)
-        if: ${{ !cancelled() && steps.ble_build.outcome == 'success' && steps.ble_deps.outcome == 'success' }}
-        working-directory: insuBox
-        run: |
-          /tmp/ble_e2e_venv/bin/pytest tests/ble_conformance -n 4 \
-            --basetemp=ble-conformance-out --junitxml=ble-conformance.xml \
-            --conformance-report=ble-conformance-results.json
-
       - name: Upload BLE E2E results
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
@@ -244,6 +236,78 @@ jobs:
             insuBox/ble-e2e-out/**/pump.log
             insuBox/ble-e2e.xml
           retention-days: 5
+
+  ble-conformance-tests:
+    runs-on: ubuntu-24.04
+    container: ghcr.io/zephyrproject-rtos/ci-base:v0.29.4
+    env:
+      ZEPHYR_TOOLCHAIN_VARIANT: host
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_MAXSIZE: 300M
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          path: insuBox
+
+      - name: Cache west workspace
+        id: west-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            .west
+            zephyr
+            modules
+            bootloader
+            tools
+            googletest
+          key: west-v1-${{ hashFiles('insuBox/west.yml', 'insuBox/zephyr/patches.yml', 'insuBox/zephyr/patches/**') }}
+
+      - name: Cache ccache (ble-conformance-tests)
+        uses: actions/cache@v4
+        with:
+          path: .ccache
+          key: ccache-ble-conformance-v1-${{ hashFiles('insuBox/west.yml', 'insuBox/zephyr/patches.yml') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            ccache-ble-conformance-v1-${{ hashFiles('insuBox/west.yml', 'insuBox/zephyr/patches.yml') }}-
+            ccache-ble-conformance-v1-
+
+      - name: Initialize west workspace
+        if: steps.west-cache.outputs.cache-hit != 'true'
+        working-directory: insuBox
+        run: |
+          west init -l .
+          west update -o=--depth=1 -n
+          west patch apply
+
+      - name: Install Python dependencies
+        run: |
+          pip install -r zephyr/scripts/requirements.txt
+
+      - name: Build BLE test image (native_sim)
+        id: ble_build
+        working-directory: insuBox
+        run: |
+          ccache -z
+          west build -d build_ble_e2e -b native_sim/native/64 app -- \
+            -DOVERLAY_CONFIG="boards/native_sim.conf;shell.conf;$PWD/tests/ble_test.conf" \
+            -DCONFIG_SDL_DISPLAY_USE_HARDWARE_ACCELERATOR=n \
+            -DUSE_CCACHE=1
+          ccache -s
+
+      - name: Install BLE test dependencies
+        id: ble_deps
+        working-directory: insuBox
+        run: |
+          python3 -m venv /tmp/ble_e2e_venv
+          /tmp/ble_e2e_venv/bin/pip install -r tests/ble_e2e/requirements.txt
+
+      - name: BLE conformance tests (native_sim)
+        working-directory: insuBox
+        run: |
+          /tmp/ble_e2e_venv/bin/pytest tests/ble_conformance -n 4 \
+            --basetemp=ble-conformance-out --junitxml=ble-conformance.xml \
+            --conformance-report=ble-conformance-results.json
 
       - name: Upload BLE conformance results
         if: ${{ always() }}

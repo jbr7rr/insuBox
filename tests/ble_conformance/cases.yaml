@@ -68,10 +68,10 @@ expected_counts:
     IDS/SEN/SGGIT: 12
 expected_dispositions:
   BLOCKED: 5
-  KNOWN_DEVIATION: 11
+  KNOWN_DEVIATION: 12
   NOT_APPLICABLE: 313
-  PASS: 69
-  PENDING: 16
+  PASS: 78
+  PENDING: 6
 exclusions:
   idp_collector_role: The pump is the IDS Sensor. The Collector role belongs to the phone application.
   ids_single_active_bolus: The product supports one active bolus at a time (simultaneous_bolus_count is 1). IDS.TS.p1
@@ -924,14 +924,14 @@ cases:
   revision: IDS.TS.p1
   reference: §4.8.1
   applicability: IDS 2/9
-  disposition: PENDING
+  disposition: PASS
   variants:
   - default
 - id: IDS/SEN/RAR/BV-01-C
   revision: IDS.TS.p1
   reference: §4.8
   applicability: IDS 2/9 AND IDS 7/3
-  disposition: PENDING
+  disposition: KNOWN_DEVIATION
   variants:
   - id: all_records__sequence
     support: supported
@@ -972,39 +972,51 @@ cases:
   support_source: lib/control/bt_ids/HistoryExport.cpp (parseFilter/start); IDS.TS.p1 §4.8 Table 4.21
   support_note: Unsupported operator/filter combinations still run and must return the prescribed error response; support
     values record current firmware behavior, not applicability.
+  target_dispositions:
+    hardware: BLOCKED
+  blocked_prerequisite: The case is virtual_only because it primes the pump through the simulated test shell to generate
+    the required history; motor and reservoir control is unavailable on hardware targets.
+  blocked_follow_up: Add a documented bench procedure that primes the pump and establishes the required history on hardware,
+    then run this case on the bench.
 - id: IDS/SEN/RAE/BI-01-C
   revision: IDS.TS.p1
   reference: §4.8.1
   applicability: IDS 2/9 AND IDS 7/3
-  disposition: PENDING
+  disposition: PASS
   variants:
   - default
 - id: IDS/SEN/RAE/BI-03-C
   revision: IDS.TS.p1
   reference: §4.8.1
   applicability: IDS 2/9 AND IDS 7/3
-  disposition: PENDING
+  disposition: PASS
   variants:
   - default
 - id: IDS/SEN/RAE/BI-04-C
   revision: IDS.TS.p1
   reference: §4.8.1
   applicability: IDS 2/9 AND IDS 7/3
-  disposition: PENDING
+  disposition: PASS
   variants:
   - default
+  target_dispositions:
+    hardware: BLOCKED
+  blocked_prerequisite: The case is virtual_only because it primes the pump and generates approximately 100 history
+    records through simulated test-shell commands; motor and reservoir control is unavailable on hardware targets.
+  blocked_follow_up: Add a documented bench procedure that primes the pump and establishes the required history state on
+    hardware, then run this case on the bench.
 - id: IDS/SEN/RAE/BI-05-C
   revision: IDS.TS.p1
   reference: §4.8.1
   applicability: IDS 2/9 AND IDS 7/3
-  disposition: PENDING
+  disposition: PASS
   variants:
   - default
 - id: IDS/SEN/RAE/BI-06-C
   revision: IDS.TS.p1
   reference: §4.8.1
   applicability: IDS 2/9 AND IDS 7/3
-  disposition: PENDING
+  disposition: PASS
   variants:
   - default
 - id: IDS/SEN/CBE/BI-02-C
@@ -1040,7 +1052,7 @@ cases:
   revision: IDS.TS.p1
   reference: §4.8
   applicability: IDS 2/9 AND IDS 7/1
-  disposition: PENDING
+  disposition: PASS
   variants:
   - id: all_records__sequence
     support: supported
@@ -1081,20 +1093,33 @@ cases:
   support_source: lib/control/bt_ids/HistoryExport.cpp (parseFilter/start); IDS.TS.p1 §4.8 Table 4.21
   support_note: Unsupported operator/filter combinations still run and must return the prescribed error response; support
     values record current firmware behavior, not applicability.
+  target_dispositions:
+    hardware: BLOCKED
+  blocked_prerequisite: The case is virtual_only because it primes the pump through the simulated test shell to generate
+    the required history; motor and reservoir control is unavailable on hardware targets.
+  blocked_follow_up: Add a documented bench procedure that primes the pump and establishes the required history on hardware,
+    then run this case on the bench.
 - id: IDS/SEN/RAN/BV-02-C
   revision: IDS.TS.p1
   reference: §4.8
   applicability: IDS 2/9 AND IDS 7/1
-  disposition: PENDING
+  disposition: PASS
   variants:
   - default
 - id: IDS/SEN/RAA/BV-01-C
   revision: IDS.TS.p1
   reference: §4.8
   applicability: IDS 2/9 AND IDS 7/4
-  disposition: PENDING
+  disposition: PASS
   variants:
   - default
+  target_dispositions:
+    hardware: BLOCKED
+  blocked_prerequisite: The case is virtual_only because it primes the pump and generates enough history through
+    simulated test-shell commands to keep an export active; motor and reservoir control is unavailable on hardware
+    targets.
+  blocked_follow_up: Add a documented bench procedure that primes the pump and establishes a sufficient history state on
+    hardware, then run this case on the bench.
 - id: IDS/SEN/SGGIT/CHA/BV-10-C
   revision: IDS.TS.p1
   reference: §4.3

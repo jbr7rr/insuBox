@@ -125,6 +125,7 @@ async def test_history_is_complete_and_can_be_synced(pump, new_phone):
         assert await history.read(half[0][0]) == half
     delete = bytes.fromhex("3C 33 0F")
     assert await ask(history.control, delete) == response(0x3C, 0x02)
+    assert await history.count() == count
     assert await ask(history.control, bytes([ABORT, 0x0F])) == response(ABORT, SUCCESS)
 
 

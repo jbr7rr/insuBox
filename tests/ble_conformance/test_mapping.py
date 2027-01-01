@@ -1053,6 +1053,49 @@ def test_known_deviation_on_one_target_can_pass_on_another():
     assert any("has no matching deviation entry" in error for error in failed_elsewhere["errors"])
 
 
+def test_blocked_target_keeps_skips_without_applying_other_target_deviation():
+    case = minimal_case(
+        disposition="KNOWN_DEVIATION",
+        variants=["all_records__sequence", "greater_or_equal__sequence"],
+        target_dispositions={"hardware_v0_3": "BLOCKED"},
+        blocked_prerequisite="requires virtual pump history",
+        blocked_follow_up="run named bench procedure",
+    )
+    deviations = [
+        _deviation_for(
+            case["id"],
+            r"Sequence Number \d+ after \d+ does not increment by 1",
+            r"tests/ble_conformance/test_x\.py:12$",
+            variant=variant,
+        )
+        for variant in case["variants"]
+    ]
+    applicability, cases_doc, deviations_doc = minimal_results_docs(case, deviations)
+    result = validate_results(
+        applicability,
+        cases_doc,
+        deviations_doc,
+        payload(
+            [
+                {
+                    "case": case["id"],
+                    "variant": variant,
+                    "outcome": "skipped",
+                    "skip_reason": "needs the simulated pump or battery",
+                    "steps": [],
+                }
+                for variant in case["variants"]
+            ],
+            target="hardware_v0_3",
+        ),
+    )
+    assert result["errors"] == []
+    assert result["summary"]["blocked"] == 1
+    assert result["summary"]["known_deviations"] == 0
+    assert result["summary"]["missing_results"] == 0
+    assert result["summary"]["full_coverage"] is False
+
+
 def test_reviewed_deviation_accepts_correct_partial_ordered_steps():
     case = minimal_case(
         disposition="PASS",
