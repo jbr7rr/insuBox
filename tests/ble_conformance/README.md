@@ -90,7 +90,7 @@ The following 24 cases are `virtual_only` and blocked on `hardware`, `hardware_v
 
 The pump always has one active basal template. The three zero-active cases remain blocked.
 
-Known variants and loops are in `cases.yaml`: the command tests use independent variants for the patterns in Tables 4.17–4.20. `IDS/SEN/RAN/BV-01-C` and `IDS/SEN/RAR/BV-01-C` each require all 18 operator/filter combinations from Table 4.21, including unsupported combinations. `IDS/SEN/HDE/BV-02-C` lists all 26 ordered Table 4.22 patterns, with only `supported` entries and required pattern 11 executed. Variant and ordered entries may be plain strings or mappings with `id`, `support` (`supported`, `not_supported`, `pending`), optional `note` and optional `required`. Support values record current firmware evidence; the IDS `8/x` event-type choices are mapped. A `support: pending` entry is rejected once the case disposition is no longer `PENDING`.
+Known variants and loops are in `cases.yaml`: the command tests use independent variants for the patterns in Tables 4.17–4.20. `IDS/SEN/RAN/BV-01-C` and `IDS/SEN/RAR/BV-01-C` each require all 18 operator/filter combinations from Table 4.21, including unsupported combinations. `IDS/SEN/HDE/BV-02-C` lists all 26 ordered Table 4.22 patterns and runs the supported entries. Variant and ordered entries may be plain strings or mappings with `id`, `support` (`supported`, `not_supported`, `pending`), optional `note` and optional `required`. Support values record current firmware evidence; the IDS `8/x` event-type choices are mapped. A `support: pending` entry is rejected once the case disposition is no longer `PENDING`.
 
 ## Files
 
