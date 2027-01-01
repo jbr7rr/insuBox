@@ -19,7 +19,7 @@ var searchData=
   ['enablefaultirqerr_16',['enableFaultIrqErr',['../structFakeStepperDriver_1_1State.html#a3dd3e532546019f32e1886680a4c1def',1,'FakeStepperDriver::State']]],
   ['enabletransport_17',['enableTransport',['../classDfuService.html#a2ec73d89dc68111aa5c7bffd33cc0585',1,'DfuService']]],
   ['encode_18',['encode',['../classSFloat.html#a2ffcaa67fef292617a2f60b54b8f2615',1,'SFloat::encode()'],['../namespaceids__history__codec.html#ae3abd4745883572dd78314e9f3d1dc45',1,'ids_history_codec::encode()']]],
-  ['encodecurrenttime_19',['encodeCurrentTime',['../namespacebt__cts.html#af5e8538b824e847bd3c30d9ed9500432',1,'bt_cts']]],
+  ['encodecurrenttime_19',['encodeCurrentTime',['../namespacebt__cts.html#acfe9a707492d1a9f5a522159abfe79c4',1,'bt_cts::encodeCurrentTime(time_t time, uint8_t adjustReason=0U)'],['../namespacebt__cts.html#acea23c4871ddd7574e458300562edc06',1,'bt_cts::encodeCurrentTime(time_t utc, const TimeZoneSetting &amp;setting, uint8_t adjustReason=0U)']]],
   ['encodelocaltime_20',['encodeLocalTime',['../namespacebt__cts.html#a837ad727cb9a65f42e238c6f495c259c',1,'bt_cts']]],
   ['encrypt_21',['encrypt',['../classble__common_1_1phone_1_1Phone.html#a2cc2c1e60ce186fab14dce4b8efb19c3',1,'ble_common::phone::Phone']]],
   ['end_20tests_22',['BLE End-to-End Tests',['../dir_7027c30fd26e9385c7c184b608bef92f.html#ble-end-to-end-tests',1,'']]],
@@ -86,5 +86,6 @@ var searchData=
   ['expectevent_83',['expectEvent',['../classIdsCommandHandlerTest.html#a72858a19788f366e220f9322a9ca0fcc',1,'IdsCommandHandlerTest']]],
   ['expectrefused_84',['expectRefused',['../classIdsCommandHandlerTest.html#a387eee1386dd51e1e7e0a9ad16c1f8b6',1,'IdsCommandHandlerTest']]],
   ['expireannunciationsnoozeslocked_85',['expireAnnunciationSnoozesLocked',['../classPumpService.html#ac967cf35623ff023eb70672d1198a46e',1,'PumpService']]],
-  ['expireunsecuredclients_86',['expireUnsecuredClients',['../classBLEComm.html#accc8a84fa3b42b04460332943540cf6e',1,'BLEComm']]]
+  ['expireunsecuredclients_86',['expireUnsecuredClients',['../classBLEComm.html#accc8a84fa3b42b04460332943540cf6e',1,'BLEComm']]],
+  ['external_5freference_5ftime_5fupdate_87',['EXTERNAL_REFERENCE_TIME_UPDATE',['../CtsEnums_8h.html#ad157b880f971d86b2274d00eb0eacfafa635e24c2ec37ea5cd4a7a97b04c8ab89',1,'CtsEnums.h']]]
 ];

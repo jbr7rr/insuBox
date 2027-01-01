@@ -9,7 +9,7 @@ var searchData=
   ['enablefaultirq_6',['enableFaultIrq',['../classIStepperDriver.html#a185c6bec6b154b2d691510085aa05f68',1,'IStepperDriver::enableFaultIrq()'],['../classDrv8426eDriver.html#a187d6d14bc1de10c2a7d6b44863b3764',1,'Drv8426eDriver::enableFaultIrq()'],['../classDrv8428Driver.html#a0c15a9fcd1e2e522d86d8bcf26de62a1',1,'Drv8428Driver::enableFaultIrq()'],['../classFakeStepperDriver.html#a1d9caf2ae063beb4f71ea31c24432f76',1,'FakeStepperDriver::enableFaultIrq()']]],
   ['enabletransport_7',['enableTransport',['../classDfuService.html#a2ec73d89dc68111aa5c7bffd33cc0585',1,'DfuService']]],
   ['encode_8',['encode',['../classSFloat.html#a2ffcaa67fef292617a2f60b54b8f2615',1,'SFloat::encode()'],['../namespaceids__history__codec.html#ae3abd4745883572dd78314e9f3d1dc45',1,'ids_history_codec::encode()']]],
-  ['encodecurrenttime_9',['encodeCurrentTime',['../namespacebt__cts.html#af5e8538b824e847bd3c30d9ed9500432',1,'bt_cts']]],
+  ['encodecurrenttime_9',['encodeCurrentTime',['../namespacebt__cts.html#acfe9a707492d1a9f5a522159abfe79c4',1,'bt_cts::encodeCurrentTime(time_t time, uint8_t adjustReason=0U)'],['../namespacebt__cts.html#acea23c4871ddd7574e458300562edc06',1,'bt_cts::encodeCurrentTime(time_t utc, const TimeZoneSetting &amp;setting, uint8_t adjustReason=0U)']]],
   ['encodelocaltime_10',['encodeLocalTime',['../namespacebt__cts.html#a837ad727cb9a65f42e238c6f495c259c',1,'bt_cts']]],
   ['encrypt_11',['encrypt',['../classble__common_1_1phone_1_1Phone.html#a2cc2c1e60ce186fab14dce4b8efb19c3',1,'ble_common::phone::Phone']]],
   ['enforcemaxbasalrate_12',['enforceMaxBasalRate',['../classBasalScheduler.html#a8657e8f99f65ec930fc8e7de392b78f6',1,'BasalScheduler']]],

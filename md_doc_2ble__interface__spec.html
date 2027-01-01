@@ -209,8 +209,9 @@ Status (available now)</h2>
 <p>Implements <a href="https://www.bluetooth.com/specifications/specs/current-time-service-1-1/">Current Time Service 1.1</a> for pump RTC synchronization and basal schedule alignment.</p>
 <ul>
 <li>Reading and writing both require the authenticated bond.</li>
-<li>Current Time is UTC. Dates outside 2025–2099, impossible dates and impossible times are refused with <span class="tt">Out of Range</span> (<span class="tt">0xFF</span>).</li>
-<li>Local Time Information (time zone and DST offset) can be read and written. Local time only decides when the basal schedule and the daily total start a new day, and what the screen shows.</li>
+<li>Internal time is UTC. Current Time exposes local time when a time zone is set (and UTC before a time zone is set). Writes convert local time back to UTC when a time zone is set. Dates outside 2025–2099, impossible dates, nonexistent DST-gap times, and impossible times are refused with <span class="tt">Data field ignored</span> (<span class="tt">0x80</span>).</li>
+<li>Current Time notifications are sent with the matching adjust-reason bits when the clock, time zone, or DST offset changes.</li>
+<li>Local Time Information (time zone and DST offset) can be read and written. Local time only decides when the basal schedule and the daily total start a new day, and what the screen and CTS Current Time show.</li>
 <li>The user chooses a time zone on the pump once; delivery is blocked until then. The pump then changes to and from summer time by itself, using rules generated from the IANA time zone database (<span class="tt">scripts/generate_time_zones.py</span>).</li>
 <li>When the phone writes another time zone, the pump asks the user to confirm it, or uses it at once if the user chose "Automatic". When only the DST offset differs, the pump follows the phone.</li>
 <li>A changed time zone or DST offset is not a clock change and does not block delivery.</li>

@@ -1,5 +1,15 @@
 var NAVTREEINDEX10 =
 {
+"classhmi__ui_1_1HoldConfirmScreen.html":[8,0,2,9],
+"classhmi__ui_1_1HoldConfirmScreen.html#a08fafecede067de8254a54c56d8b9760":[7,0,13,9,3],
+"classhmi__ui_1_1HoldConfirmScreen.html#a08fafecede067de8254a54c56d8b9760":[8,0,2,9,3],
+"classhmi__ui_1_1HoldConfirmScreen.html#a22e6852f7e6ebb48a9da7a0a78e2e37d":[7,0,13,9,11],
+"classhmi__ui_1_1HoldConfirmScreen.html#a22e6852f7e6ebb48a9da7a0a78e2e37d":[8,0,2,9,11],
+"classhmi__ui_1_1HoldConfirmScreen.html#a276fb451f06cc4ee83c6dd49d6071c43":[7,0,13,9,19],
+"classhmi__ui_1_1HoldConfirmScreen.html#a276fb451f06cc4ee83c6dd49d6071c43":[8,0,2,9,19],
+"classhmi__ui_1_1HoldConfirmScreen.html#a27b9e6540333ffc868c6f9381e79fff1":[7,0,13,9,6],
+"classhmi__ui_1_1HoldConfirmScreen.html#a27b9e6540333ffc868c6f9381e79fff1":[8,0,2,9,6],
+"classhmi__ui_1_1HoldConfirmScreen.html#a3cbf50552b8a35abc69d1e291ede1c96":[7,0,13,9,13],
 "classhmi__ui_1_1HoldConfirmScreen.html#a3cbf50552b8a35abc69d1e291ede1c96":[8,0,2,9,13],
 "classhmi__ui_1_1HoldConfirmScreen.html#a41197dc761b8d6cd9ea4a90c6d0529f7":[7,0,13,9,17],
 "classhmi__ui_1_1HoldConfirmScreen.html#a41197dc761b8d6cd9ea4a90c6d0529f7":[8,0,2,9,17],
@@ -239,15 +249,5 @@ var NAVTREEINDEX10 =
 "classhmi__ui_1_1SafetyLimitsScreen.html#a3eda49030c9edebd57453c5207de7da4":[8,0,2,18,10],
 "classhmi__ui_1_1SafetyLimitsScreen.html#a44705e3eb992c97aed137f6f11ec17c4":[7,0,13,18,11],
 "classhmi__ui_1_1SafetyLimitsScreen.html#a44705e3eb992c97aed137f6f11ec17c4":[8,0,2,18,11],
-"classhmi__ui_1_1SafetyLimitsScreen.html#a4c6269ae5a842f608a47bcd84fe43f8e":[7,0,13,18,22],
-"classhmi__ui_1_1SafetyLimitsScreen.html#a4c6269ae5a842f608a47bcd84fe43f8e":[8,0,2,18,22],
-"classhmi__ui_1_1SafetyLimitsScreen.html#a4d492f62fe0238cd90a4a9bf0b9de31a":[7,0,13,18,14],
-"classhmi__ui_1_1SafetyLimitsScreen.html#a4d492f62fe0238cd90a4a9bf0b9de31a":[8,0,2,18,14],
-"classhmi__ui_1_1SafetyLimitsScreen.html#a581606d801f79d436e6120e89271996d":[7,0,13,18,4],
-"classhmi__ui_1_1SafetyLimitsScreen.html#a581606d801f79d436e6120e89271996d":[8,0,2,18,4],
-"classhmi__ui_1_1SafetyLimitsScreen.html#a6804f38834bfc8fc547823d6d16c0024":[7,0,13,18,17],
-"classhmi__ui_1_1SafetyLimitsScreen.html#a6804f38834bfc8fc547823d6d16c0024":[8,0,2,18,17],
-"classhmi__ui_1_1SafetyLimitsScreen.html#a72870b31006f718613cb5484e7d5294c":[7,0,13,18,3],
-"classhmi__ui_1_1SafetyLimitsScreen.html#a72870b31006f718613cb5484e7d5294c":[8,0,2,18,3],
-"classhmi__ui_1_1SafetyLimitsScreen.html#a72db7c70e2b7a26c8f2145b1e64e0c6d":[7,0,13,18,1]
+"classhmi__ui_1_1SafetyLimitsScreen.html#a4c6269ae5a842f608a47bcd84fe43f8e":[7,0,13,18,22]
 };

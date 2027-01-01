@@ -1,5 +1,15 @@
 var NAVTREEINDEX13 =
 {
+"dir_2ff29ec71f94d1925c604e5a4775c73c.html":[9,0,4,0],
+"dir_30083c1aa0d1443ee0cb4bef0b232df7.html":[9,0,3,3,0,1],
+"dir_327e8ef9b9a039a710b9b9ff4912721c.html":[9,0,2,4],
+"dir_3d695e890077786e56e1579604c381cd.html":[9,0,2,6,0,1],
+"dir_3ec2b398f3478d447c19fb226973d6f4.html":[9,0,4,3],
+"dir_43cc91a78cb867dfc790d76ed9b9d959.html":[9,0,3,6],
+"dir_4580b8d4590d4af3a132422bd167c120.html":[9,0,2,1,0],
+"dir_4c0c903353098b608355a966f813581f.html":[9,0,3,1,0],
+"dir_4ce02b87227cef1244bdd1fa3b12a08b.html":[9,0,3,7],
+"dir_5046f7995b5bb9ab7a03850c10d7e519.html":[9,0,4,3,2],
 "dir_511c94d0dcfb88e7c4bf7a2fd8654f04.html":[9,0,4,3,10],
 "dir_543a8c3842bd426407fa929c5863406c.html":[9,0,4,3,7,0],
 "dir_56daa33337c7a710608c3185b59af699.html":[9,0,3,5,0,2],
@@ -239,15 +249,5 @@ var NAVTREEINDEX13 =
 "md_doc_2ble__interface__spec.html#autotoc_md4-current-time-service-cts":[3,4],
 "md_doc_2ble__interface__spec.html#autotoc_md5-battery-service-bas":[3,5],
 "md_doc_2ble__interface__spec.html#autotoc_md6-bond-management-service-bms":[3,6],
-"md_doc_2ble__interface__spec.html#autotoc_md7-insulin-delivery-automation-service-idas":[3,7],
-"md_doc_2ble__interface__spec.html#autotoc_md71-idd-automation-status":[3,7,0],
-"md_doc_2ble__interface__spec.html#autotoc_md72-idd-automation-control-point":[3,7,1],
-"md_doc_2ble__interface__spec.html#autotoc_md73-idd-automation-command-data":[3,7,2],
-"md_doc_2ble__interface__spec.html#autotoc_md8-insubox-settings-service-iss":[3,8],
-"md_doc_2ble__interface__spec.html#autotoc_md81-insubox-settings-control-point-procedures":[3,8,0],
-"md_doc_2ble__interface__spec.html#autotoc_md82-insubox-settings-data":[3,8,1],
-"md_doc_2ble__interface__spec.html#bluetooth-device-profile":[3,1,1],
-"md_doc_2ble__interface__spec.html#dexcom-g7-pairing-payload-pending-phase-4-g7-protocol-verification":[3,8,0,0],
-"md_doc_2ble__interface__spec.html#flags-bitfield-uint8":[3,7,0,1],
-"md_doc_2ble__interface__spec.html#phone-access":[3,1,0]
+"md_doc_2ble__interface__spec.html#autotoc_md7-insulin-delivery-automation-service-idas":[3,7]
 };

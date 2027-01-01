@@ -1,0 +1,23 @@
+<map id="bt_cts::encodeCurrentTime" name="bt_cts::encodeCurrentTime">
+<area shape="rect" id="Node000001" title="Encode a Unix time as a CTS Current Time value." alt="" coords="250,240,446,268"/>
+<area shape="rect" id="Node000002" href="$namespacebt__cts.html#acea23c4871ddd7574e458300562edc06" title="Encode a UTC time as a local CTS Current Time value." alt="" coords="5,5,202,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="332,225,312,186,283,138,246,89,200,48,180,36,178,31,203,44,250,86,288,135,317,184,337,226"/>
+<area shape="rect" id="Node000003" href="$tst__CurrentTimeCodec_8cpp.html#abc8f114cc31705f71d62c1ee77b97a04" title=" " alt="" coords="77,57,130,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="326,228,275,164,240,129,200,100,165,85,132,77,129,72,166,80,203,96,243,125,279,160,332,227"/>
+<area shape="rect" id="Node000004" href="$tst__CurrentTimeCodec_8cpp.html#a46d6cec346aee022bf3ec4d0769657ab" title=" " alt="" coords="77,109,130,137"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="317,230,265,191,201,152,164,139,132,130,130,125,166,134,203,147,268,187,322,229"/>
+<area shape="rect" id="Node000005" href="$tst__CurrentTimeCodec_8cpp.html#a35efd04d58796130901c715a8f2bcc89" title=" " alt="" coords="77,161,130,189"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="292,235,201,204,131,184,130,179,202,199,297,233"/>
+<area shape="rect" id="Node000006" href="$tst__CurrentTimeWriter_8cpp.html#addad15ff7e136c79d542d6b684318221" title=" " alt="" coords="69,213,138,241"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="232,243,139,233,137,228,236,240"/>
+<area shape="rect" id="Node000007" href="$tst__CurrentTimeWriter_8cpp.html#acfd3d95ce74d9a3609db9ea6890af3da" title=" " alt="" coords="69,265,138,293"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="232,267,139,278,137,273,236,264"/>
+<area shape="rect" id="Node000008" href="$tst__CurrentTimeWriter_8cpp.html#a23274b6cf03448a96600280ec1d64dba" title=" " alt="" coords="69,317,138,345"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="291,275,202,307,139,325,137,320,201,302,295,272"/>
+<area shape="rect" id="Node000009" href="$tst__CurrentTimeWriter_8cpp.html#a506344419735b21a45e6749317c3d5f5" title=" " alt="" coords="69,369,138,397"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="321,276,268,320,203,359,170,371,139,379,137,375,169,366,201,354,265,316,317,280"/>
+<area shape="rect" id="Node000010" href="$tst__CurrentTimeWriter_8cpp.html#ab12859cf0a2639c12dcdd4490a3276bd" title=" " alt="" coords="69,421,138,449"/>
+<area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="331,279,279,347,243,381,203,411,171,425,139,433,137,428,169,420,200,406,240,377,275,343,327,282"/>
+<area shape="rect" id="Node000011" href="$tst__CurrentTimeWriter_8cpp.html#a43813abd0c92b2dcc758a1e9ce0f9edf" title=" " alt="" coords="69,473,138,501"/>
+<area shape="poly" id="edge10_Node000001_Node000011" title=" " alt="" coords="337,280,317,323,288,372,249,421,203,463,171,478,139,486,138,481,169,473,200,458,246,417,283,369,312,321,333,284"/>
+</map>

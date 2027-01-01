@@ -1,0 +1,5 @@
+<map id="bt_cts::notifyCurrentTime" name="bt_cts::notifyCurrentTime">
+<area shape="rect" id="Node000001" title="Notify subscribed phones that the Current Time value changed." alt="" coords="273,5,459,33"/>
+<area shape="rect" id="Node000002" href="$classControlService.html#a08bd99656b8fab27af492571eb7c61d8" title="Construct ControlService bound to the given event dispatcher." alt="" coords="5,5,225,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="254,19,225,22,225,17,260,19"/>
+</map>

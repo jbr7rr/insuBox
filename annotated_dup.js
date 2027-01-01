@@ -136,6 +136,7 @@ var annotated_dup =
     [ "ControlService", "classControlService.html", "classControlService" ],
     [ "ControlServiceTest", "classControlServiceTest.html", "classControlServiceTest" ],
     [ "CounterStepTimer", "classCounterStepTimer.html", "classCounterStepTimer" ],
+    [ "CurrentTimeChanged", "structCurrentTimeChanged.html", "structCurrentTimeChanged" ],
     [ "DeliveryLedger", "classDeliveryLedger.html", "classDeliveryLedger" ],
     [ "DeliveryRecord", "structDeliveryRecord.html", "structDeliveryRecord" ],
     [ "DfuService", "classDfuService.html", "classDfuService" ],

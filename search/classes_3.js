@@ -22,5 +22,6 @@ var searchData=
   ['completionwork_19',['CompletionWork',['../structMotor_1_1CompletionWork.html',1,'Motor']]],
   ['controlservice_20',['ControlService',['../classControlService.html',1,'']]],
   ['controlservicetest_21',['ControlServiceTest',['../classControlServiceTest.html',1,'']]],
-  ['countersteptimer_22',['CounterStepTimer',['../classCounterStepTimer.html',1,'']]]
+  ['countersteptimer_22',['CounterStepTimer',['../classCounterStepTimer.html',1,'']]],
+  ['currenttimechanged_23',['CurrentTimeChanged',['../structCurrentTimeChanged.html',1,'']]]
 ];

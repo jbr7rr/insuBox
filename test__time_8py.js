@@ -19,7 +19,7 @@ var test__time_8py =
     [ "test_time.ASKS_USER", "namespacetest__time.html#a3b512cc10c548027cb14347ce46837e1", null ],
     [ "test_time.CLOCK_ALARM_CLEARED", "namespacetest__time.html#aa0634471b317ec8f9c728bd1f05dc7a9", null ],
     [ "test_time.CLOCK_ALARM_RAISED", "namespacetest__time.html#a00f7e53ccd8e3cb9aba452ce0433ffa5", null ],
-    [ "test_time.OUT_OF_RANGE", "namespacetest__time.html#a43bf56a4b07091b5a464938fe9ebb1b7", null ],
+    [ "test_time.DATA_FIELD_IGNORED", "namespacetest__time.html#ac1069113c4c08e189bd3f2ca45149da0", null ],
     [ "test_time.pytestmark", "namespacetest__time.html#a43135ad88bad33c2098300e0befd49d3", null ],
     [ "test_time.TOKYO", "namespacetest__time.html#a2c8a5b9b05ae36b8ecaba58bc49cf3ba", null ]
 ];

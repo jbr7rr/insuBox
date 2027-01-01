@@ -6,5 +6,7 @@ var searchData=
   ['commandopcode_3',['CommandOpCode',['../IdsEnums_8h.html#af9a5f3a752d8f15d57687ea496cfdf7d',1,'IdsEnums.h']]],
   ['commandresponse_4',['CommandResponse',['../IdsEnums_8h.html#ae1840f802ba4befa92b4b0f9e0ed7687',1,'IdsEnums.h']]],
   ['commandtype_5',['CommandType',['../classPumpService.html#ad16c509c77d8dd2ccb7695bbdd2fd6de',1,'PumpService']]],
-  ['completionreason_6',['CompletionReason',['../classMotor.html#aa2b5e5cf4daaabd532d082da25b5032b',1,'Motor']]]
+  ['completionreason_6',['CompletionReason',['../classMotor.html#aa2b5e5cf4daaabd532d082da25b5032b',1,'Motor']]],
+  ['ctsadjustreason_7',['CtsAdjustReason',['../CtsEnums_8h.html#ad157b880f971d86b2274d00eb0eacfaf',1,'CtsEnums.h']]],
+  ['ctsatterror_8',['CtsAttError',['../CtsEnums_8h.html#a3639c072ecac5bcc76f0caaa6d1114d1',1,'CtsEnums.h']]]
 ];

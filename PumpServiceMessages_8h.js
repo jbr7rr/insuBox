@@ -18,6 +18,7 @@ var PumpServiceMessages_8h =
     [ "CancelTempBasal", "structCancelTempBasal.html", "structCancelTempBasal" ],
     [ "ClockJumpAcknowledge", "structClockJumpAcknowledge.html", null ],
     [ "SetClock", "structSetClock.html", "structSetClock" ],
+    [ "CurrentTimeChanged", "structCurrentTimeChanged.html", "structCurrentTimeChanged" ],
     [ "SetTimeZone", "structSetTimeZone.html", "structSetTimeZone" ],
     [ "PhoneTimeZoneReport", "structPhoneTimeZoneReport.html", "structPhoneTimeZoneReport" ],
     [ "RefusePhoneTimeZone", "structRefusePhoneTimeZone.html", null ],

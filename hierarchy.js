@@ -68,6 +68,7 @@ var hierarchy =
       [ "ble_common.pump.PumpController", "classble__common_1_1pump_1_1PumpController.html", null ]
     ] ],
     [ "ControlService", "classControlService.html", null ],
+    [ "CurrentTimeChanged", "structCurrentTimeChanged.html", null ],
     [ "DeliveryLedger", "classDeliveryLedger.html", null ],
     [ "DeliveryRecord", "structDeliveryRecord.html", null ],
     [ "ble_common.ggit.Descriptor", "classble__common_1_1ggit_1_1Descriptor.html", null ],

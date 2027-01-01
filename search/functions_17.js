@@ -13,7 +13,7 @@ var searchData=
   ['write_5fcharacteristic_5fvalue_10',['write_characteristic_value',['../namespaceble__common_1_1ggit.html#a6cf6e6dfcfc1cdccb647269aac119e15',1,'ble_common::ggit']]],
   ['write_5fprofile_11',['write_profile',['../namespacetest__commands.html#a2c62e70ab0d4d09806a72aa58502c366',1,'test_commands']]],
   ['write_5freport_12',['write_report',['../namespacerecording.html#a24ecc4273d21e58f6b78e52f5911c7e9',1,'recording']]],
-  ['writecurrenttime_13',['writeCurrentTime',['../namespacebt__cts.html#aaf2e6e56a51d95b6693c0a46e393ae2e',1,'bt_cts']]],
+  ['writecurrenttime_13',['writeCurrentTime',['../namespacebt__cts.html#a33225b76b29fea2d3b5864984e8a7203',1,'bt_cts']]],
   ['writelocaltime_14',['writeLocalTime',['../namespacebt__cts.html#a252ea01dacae8c36c5180b8d49a633e6',1,'bt_cts']]],
   ['writeprofile_15',['writeProfile',['../classIdsCommandHandler.html#ae2be76c8ae16d7b157e3ff59f35a19a8',1,'IdsCommandHandler']]]
 ];
