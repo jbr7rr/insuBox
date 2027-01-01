@@ -21,6 +21,9 @@ ControlService::ControlService(EventDispatcher &dispatcher) : mDispatcher(dispat
     ok = mDispatcher.subscribe<RequestAnswer>([this](const RequestAnswer &answer) {
         mInsulinDeliveryDevice.onRequestAnswer(answer);
     }) && ok;
+    ok = mDispatcher.subscribe<BasalTemplateView>([this](const BasalTemplateView &view) {
+        mInsulinDeliveryDevice.onBasalTemplateView(view);
+    }) && ok;
     ok = mDispatcher.subscribe<BolusProgressUpdate>([this](const BolusProgressUpdate &update) {
         mInsulinDeliveryDevice.onBolusProgress(update);
     }) && ok;

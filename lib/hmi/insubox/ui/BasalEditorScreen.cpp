@@ -38,6 +38,8 @@ namespace hmi_ui
         mCallbacks = callbacks;
         mMaxRateCentiUph = resolveMaxBasalRateCentiUph(state);
         mLiveProfile = state.hasPumpState ? state.pump.basalProfile : BasalProfile{};
+        mTemplateNumber = state.hasPumpState ? state.pump.activeBasalTemplate : 0U;
+        mExpectedRevision = state.hasPumpState ? state.pump.basalTemplateRevision : 0U;
         mDraft.loadFrom(mLiveProfile);
         mFocusedListIndex = 0U;
         mPageIndex = 0U;
@@ -611,7 +613,8 @@ namespace hmi_ui
                 auto *self = static_cast<BasalEditorScreen *>(lv_event_get_user_data(e));
                 if (self != nullptr && self->mDraft.isValid(self->maxRateUph()) && self->mCallbacks.onSave != nullptr)
                 {
-                    self->mCallbacks.onSave(self->mCallbacks.userData, self->mDraft.profile());
+                    self->mCallbacks.onSave(self->mCallbacks.userData, self->mDraft.profile(), self->mTemplateNumber,
+                                            self->mExpectedRevision);
                 }
             },
             this);

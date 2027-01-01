@@ -12,7 +12,8 @@
 
 /// What a command asks of the rest of the pump. `std::monostate`: nothing.
 using IdsCommandEvent = std::variant<std::monostate, BolusRequest, CancelBolus, TempBasalRequest, CancelTempBasal,
-                                     StopTherapy, ResumeTherapy, BasalProfileUpdate, AlarmSnooze, AlarmAcknowledge>;
+                                     StopTherapy, ResumeTherapy, BasalProfileUpdate, BasalTemplateRead,
+                                     BasalTemplateActivate, BasalTemplateReset, AlarmSnooze, AlarmAcknowledge>;
 
 /**
  * @brief Runs the procedures of the IDD Command Control Point (IDS 3.7), one at a time. No Bluetooth calls, no locking.
@@ -68,6 +69,13 @@ public:
     IdsPacket onAnswer(const RequestAnswer &answer, const PumpTherapySnapshot &pump);
 
     /**
+     * @brief Finish a pending read with the requested template.
+     * @param view Pump reply with one profile or a rejection.
+     * @return Notifications and response, or an empty outcome for an unrelated reply.
+     */
+    Outcome onTemplateView(const BasalTemplateView &view);
+
+    /**
      * @brief Check whether a command waits for an answer of the pump.
      */
     bool isWaiting() const
@@ -92,6 +100,7 @@ public:
     void abortTransfer()
     {
         mTransfer.reset();
+        mTransferTemplateNumber = 0U;
     }
 
     /**
@@ -104,8 +113,9 @@ private:
     void run(const IdsCommand &command, const IdsReadModel &model, time_t now, Outcome &outcome);
     void answerAlarm(const IdsCommand &command, const IdsReadModel &model, Outcome &outcome);
     void query(const IdsCommand &command, const PumpTherapySnapshot &pump, Outcome &outcome);
-    void writeProfile(const IdsCommand &command, Outcome &outcome);
-    CommandResponse readProfile(const BasalProfile &profile, Outcome &outcome);
+    void changeTemplates(const IdsCommand &command, const PumpTherapySnapshot &pump, Outcome &outcome);
+    void writeProfile(const IdsCommand &command, uint32_t revision, Outcome &outcome);
+    CommandResponse readProfile(uint8_t templateNumber, const BasalProfile &profile, Outcome &outcome);
     IdsPacket templateStatus(const PumpTherapySnapshot &pump) const;
 
     BasalProfileTransfer mTransfer{};
@@ -114,6 +124,11 @@ private:
     uint16_t mPendingAnnunciationId{0U};
     uint16_t mRequestNumber{0U};
     uint8_t mProfileFirstIndex{0U};
+    uint8_t mPendingTemplateNumber{0U};
+    uint8_t mPendingResetCount{0U};
+    std::array<uint8_t, BasalProfileTemplates::COUNT> mPendingResetNumbers{};
+    uint8_t mTransferTemplateNumber{0U};
+    uint32_t mTransferRevision{0U};
 };
 
 #endif // IDS_COMMAND_HANDLER_H

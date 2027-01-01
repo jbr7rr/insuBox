@@ -114,6 +114,14 @@ namespace
             packet.add16(SFloat(mEntry.units).value());
         }
 
+        void addProfileTemplateActivated()
+        {
+            IdsPacket &packet = add(HistoryEventType::PROFILE_TEMPLATE_ACTIVATED);
+            packet.add8(static_cast<uint8_t>(mEntry.code));
+            packet.add8(static_cast<uint8_t>(history_detail::low(mEntry.detail)));
+            packet.add8(static_cast<uint8_t>(history_detail::high(mEntry.detail)));
+        }
+
         void addTbrSet(HistoryEventType type)
         {
             addReferenceTime();
@@ -271,6 +279,9 @@ ids_history_codec::Records ids_history_codec::encode(const LedgerLogEntry &entry
         break;
     case LedgerEventType::BASAL_PROFILE_BLOCK_CHANGED:
         encoder.addBasalProfileBlockChanged();
+        break;
+    case LedgerEventType::BASAL_TEMPLATE_ACTIVATED:
+        encoder.addProfileTemplateActivated();
         break;
     case LedgerEventType::TBR_STARTED:
         encoder.addTbrSet(HistoryEventType::TBR_STARTED);

@@ -168,6 +168,9 @@ private:
         CANCEL_TEMP_BASAL,
         RESUME_THERAPY,
         BASAL_PROFILE_UPDATE,
+        BASAL_TEMPLATE_ACTIVATE,
+        BASAL_TEMPLATE_RESET,
+        BASAL_TEMPLATE_READ,
         SAFETY_LIMITS_UPDATE,
         CLOCK_JUMP_ACK,
         STORAGE_FAULT_RESET,
@@ -196,6 +199,9 @@ private:
             TempBasalRequest tempBasal;
             RequestId request;
             BasalProfileUpdate basalProfile;
+            BasalTemplateActivate basalTemplateActivate;
+            BasalTemplateReset basalTemplateReset;
+            BasalTemplateRead basalTemplateRead;
             SafetyLimitsUpdate safetyLimits;
             AlarmAcknowledge alarmAck;
             AlarmSnooze alarmSnooze;
@@ -274,7 +280,13 @@ private:
     void logTbrEndedLocked(bool canceled, time_t now);
     void handleHistoryPageRequest(const RequestHistoryPage &request);
     void handleBasalProfileUpdate(const BasalProfileUpdate &update);
+    void handleBasalTemplateActivate(const BasalTemplateActivate &request);
+    void handleBasalTemplateReset(const BasalTemplateReset &request);
+    void handleBasalTemplateRead(const BasalTemplateRead &request);
     void handleSafetyLimitsUpdate(const SafetyLimitsUpdate &update);
+    SafetyDecision updateSafetyLimitsLocked(const SafetyLimits &limits, bool &clampedActiveBasal, bool &stateChanged);
+    bool syncBasalSchedulerLocked(time_t now, bool accrueFirst);
+    void logBasalTemplateCommitLocked(const BasalTemplateCommit &commit, time_t now);
     void handleUsbStateSync();
     void handleClockJumpAcknowledge();
     void handleSetClock(const SetClock &request);
@@ -312,7 +324,7 @@ private:
     void emitAnnunciation(AnnunciationType type, bool cancel);
     void executeAudioAction(const AlarmAudioAction &action);
     void evaluateReservoirBoundsLocked(bool &hitEmpty, bool &lowChanged, bool &lowNow, bool &storageError);
-    PumpTherapySnapshot buildTherapySnapshotLocked() const;
+    void buildTherapySnapshotLocked(PumpTherapySnapshot &outSnapshot) const;
     void publishTherapySnapshot();
     ClockSyncSideEffects syncPumpClockLocked(time_t now);
     void syncStateFromLedgerLocked();
@@ -324,7 +336,7 @@ private:
     void emitRejection(const SafetyDecision &decision, float requestedUnits);
     void syncPlungerStateToLedger();
     void logEffectiveBasalRateIfChangedLocked(time_t now);
-    void logBasalProfileBlocksLocked(const BasalProfile &profile, time_t now);
+    void logBasalProfileBlocksLocked(const BasalProfile &profile, uint8_t templateNumber, time_t now);
     int closeUnclosedTbrOnBootLocked();
     int appendAnnunciationLogLocked(LedgerEventType type, float units, AnnunciationType annunciation, time_t now,
                                     uint16_t state = AnnunciationEventState::PENDING);

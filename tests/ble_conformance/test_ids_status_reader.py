@@ -513,7 +513,7 @@ async def test_IDS_SEN_RCPE_BI_03_C(pump, new_phone):
     """IDS.TS.p1 §4.6.4; IDS 1.0.1 §3.6.2.4. Get Active Basal Rate Delivery is not applicable without active basal."""
     pytest.skip(
         "IDS.TS.p1 §4.6.4 requires Number of Active Profile Templates = 0; "
-        "the pump always has one configured basal profile template and no Upper Tester control can remove it"
+        "the pump always has one active basal template"
     )
 
 

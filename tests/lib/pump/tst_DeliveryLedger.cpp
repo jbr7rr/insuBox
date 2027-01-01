@@ -23,6 +23,14 @@ namespace
         profile.segments[1] = BasalSegment{720U, 1.2f};
         return profile;
     }
+
+    BasalProfile makeSingleBlockProfile(float rateUph)
+    {
+        BasalProfile profile{};
+        profile.segmentCount = 1U;
+        profile.segments[0] = BasalSegment{0U, rateUph};
+        return profile;
+    }
 } // namespace
 
 namespace
@@ -81,6 +89,151 @@ TEST(DeliveryLedgerTest, InitAndPersistenceRoundTrip)
     EXPECT_EQ(reloaded.getRecentBolusCount(), 1U);
     EXPECT_EQ(reloaded.getNewestDeliveryTimestamp(), 1700000110);
     EXPECT_EQ(reloaded.getLogCount(), 1U);
+}
+
+TEST(DeliveryLedgerTest, BasalTemplatesPersistActivationAndStrictResetThroughOneBlob)
+{
+    // Arrange
+    InMemoryStorage storage;
+    DeliveryLedger ledger(storage);
+    ASSERT_EQ(ledger.init(), 0);
+    EXPECT_EQ(ledger.getBasalTemplates().activeTemplate, 1U);
+    EXPECT_EQ(ledger.getBasalTemplates().configuredMask(), 0x01U);
+
+    BasalTemplateCommit commit{};
+    ASSERT_EQ(ledger.saveBasalTemplate(2U, makeSingleBlockProfile(4.0f), &commit), 0);
+    ASSERT_EQ(ledger.saveBasalTemplate(3U, makeSingleBlockProfile(1.0f), &commit), 0);
+    const size_t writesBeforeActivate = storage.getWriteCount();
+
+    // Act
+    ASSERT_EQ(ledger.activateBasalTemplate(2U, &commit), 0);
+
+    // Assert: activation uses one shared blob write and does not rewrite the selected profile unnecessarily.
+    EXPECT_EQ(storage.getWriteCount(), writesBeforeActivate + 1U);
+    EXPECT_TRUE(commit.activeChanged);
+    EXPECT_EQ(commit.changedProfilesMask, 0U);
+    EXPECT_EQ(ledger.getBasalTemplates().configuredMask(), 0x07U);
+
+    DeliveryLedger rebooted(storage);
+    ASSERT_EQ(rebooted.init(), 0);
+    EXPECT_EQ(rebooted.getBasalTemplates().activeTemplate, 2U);
+    EXPECT_FLOAT_EQ(rebooted.getBasalProfile().segments[0].rateUph, 4.0f);
+
+    // Act and assert: active and partially invalid resets cannot clear collateral templates.
+    const size_t writesBeforeRejectedReset = storage.getWriteCount();
+    EXPECT_EQ(rebooted.resetBasalTemplates(0x02U, &commit), -EINVAL); // Active template 2.
+    EXPECT_EQ(storage.getWriteCount(), writesBeforeRejectedReset);
+    ASSERT_EQ(rebooted.resetBasalTemplates(0x04U, &commit), 0);
+    EXPECT_EQ(rebooted.getBasalTemplates().configuredMask(), 0x03U);
+
+    const size_t writesBeforeMixedReset = storage.getWriteCount();
+    ASSERT_EQ(rebooted.resetBasalTemplates(0x05U, &commit), -EINVAL); // Template 3 is already unconfigured.
+    EXPECT_EQ(storage.getWriteCount(), writesBeforeMixedReset);
+    EXPECT_EQ(rebooted.getBasalTemplates().configuredMask(), 0x03U);
+    EXPECT_EQ(rebooted.resetBasalTemplates(0x01U, &commit), 0);
+    EXPECT_EQ(rebooted.getBasalTemplates().configuredMask(), 0x02U);
+}
+
+TEST(DeliveryLedgerTest, ActivationClampsOnlyTargetAndRollsBackOnWriteFailure)
+{
+    // Arrange
+    InMemoryStorage storage;
+    DeliveryLedger ledger(storage);
+    ASSERT_EQ(ledger.init(), 0);
+    SafetyLimits limits{};
+    limits.maxBasalRateUph = 2.0f;
+    ASSERT_EQ(ledger.saveSafetyLimits(limits), 0);
+    ASSERT_EQ(ledger.saveBasalTemplate(2U, makeSingleBlockProfile(4.0f)), -EINVAL);
+    limits.maxBasalRateUph = 5.0f;
+    ASSERT_EQ(ledger.saveSafetyLimits(limits), 0);
+    ASSERT_EQ(ledger.saveBasalTemplate(2U, makeSingleBlockProfile(4.0f)), 0);
+    ASSERT_EQ(ledger.saveBasalTemplate(3U, makeSingleBlockProfile(3.0f)), 0);
+    limits.maxBasalRateUph = 2.0f;
+    ASSERT_EQ(ledger.saveSafetyLimits(limits), 0);
+
+    // Act
+    BasalTemplateCommit commit{};
+    const size_t writesBeforeActivate = storage.getWriteCount();
+    ASSERT_EQ(ledger.activateBasalTemplate(2U, &commit), 0);
+
+    // Assert: only the explicitly activated template changes, in the same write as activation.
+    EXPECT_EQ(storage.getWriteCount(), writesBeforeActivate + 1U);
+    EXPECT_TRUE(commit.activeChanged);
+    EXPECT_EQ(commit.changedProfilesMask, 0x02U);
+    EXPECT_FLOAT_EQ(ledger.getBasalProfile().segments[0].rateUph, 2.0f);
+    EXPECT_FLOAT_EQ(ledger.getBasalTemplates().slot(3U).segments[0].rateUph, 3.0f);
+
+    // Act: template 3 is still above the limit, but a failed activation write must leave it inactive and unchanged.
+    storage.setFailNextWrite(true);
+    ASSERT_EQ(ledger.activateBasalTemplate(3U, &commit), -EIO);
+
+    // Assert
+    EXPECT_EQ(ledger.getBasalTemplates().activeTemplate, 2U);
+    EXPECT_FLOAT_EQ(ledger.getBasalTemplates().slot(3U).segments[0].rateUph, 3.0f);
+    DeliveryLedger rebooted(storage);
+    ASSERT_EQ(rebooted.init(), 0);
+    EXPECT_EQ(rebooted.getBasalTemplates().activeTemplate, 2U);
+    EXPECT_FLOAT_EQ(rebooted.getBasalTemplates().slot(3U).segments[0].rateUph, 3.0f);
+}
+
+TEST(DeliveryLedgerTest, FailedActiveClampRetriesWithoutTouchingInactiveTemplates)
+{
+    // Arrange
+    InMemoryStorage storage;
+    DeliveryLedger ledger(storage);
+    ASSERT_EQ(ledger.init(), 0);
+    ASSERT_EQ(ledger.saveBasalProfile(makeSingleBlockProfile(3.0f)), 0);
+    ASSERT_EQ(ledger.saveBasalTemplate(2U, makeSingleBlockProfile(4.0f)), 0);
+    SafetyLimits limits{};
+    limits.maxBasalRateUph = 1.0f;
+    ASSERT_EQ(ledger.saveSafetyLimits(limits), 0);
+
+    // Act: the lower limit is durable, but the active-profile write fails.
+    storage.setFailNextWrite(true);
+    BasalTemplateCommit commit{};
+    EXPECT_EQ(ledger.clampActiveBasalTemplateToMaxRate(limits.maxBasalRateUph, &commit), -EIO);
+
+    // Assert: RAM fails closed, no history is committed yet, and the inactive profile is untouched.
+    EXPECT_TRUE(ledger.hasUnsavedBasalClamp());
+    EXPECT_EQ(commit.changedProfilesMask, 0U);
+    EXPECT_FLOAT_EQ(ledger.getBasalProfile().segments[0].rateUph, 1.0f);
+    EXPECT_FLOAT_EQ(ledger.getBasalTemplates().slot(2U).segments[0].rateUph, 4.0f);
+
+    // Act and assert: retry commits exactly the pending active-profile history.
+    ASSERT_EQ(ledger.flushBasalTemplateChanges(&commit), 0);
+    EXPECT_FALSE(ledger.hasUnsavedBasalClamp());
+    EXPECT_EQ(commit.changedProfilesMask, 0x01U);
+    EXPECT_EQ(ledger.flushBasalTemplateChanges(&commit), 0);
+    EXPECT_EQ(commit.changedProfilesMask, 0U);
+
+    DeliveryLedger rebooted(storage);
+    ASSERT_EQ(rebooted.init(), 0);
+    EXPECT_FLOAT_EQ(rebooted.getBasalProfile().segments[0].rateUph, 1.0f);
+    EXPECT_FLOAT_EQ(rebooted.getBasalTemplates().slot(2U).segments[0].rateUph, 4.0f);
+}
+
+TEST(DeliveryLedgerTest, BootClampsOnlyActiveProfileAndReportsCommittedHistoryMask)
+{
+    // Arrange: leave a durable lower limit beside an older, higher active profile.
+    InMemoryStorage storage;
+    DeliveryLedger ledger(storage);
+    ASSERT_EQ(ledger.init(), 0);
+    ASSERT_EQ(ledger.saveBasalProfile(makeSingleBlockProfile(3.0f)), 0);
+    ASSERT_EQ(ledger.saveBasalTemplate(2U, makeSingleBlockProfile(4.0f)), 0);
+    SafetyLimits limits{};
+    limits.maxBasalRateUph = 1.0f;
+    ASSERT_EQ(ledger.saveSafetyLimits(limits), 0);
+    storage.setFailNextWrite(true);
+    ASSERT_EQ(ledger.clampActiveBasalTemplateToMaxRate(limits.maxBasalRateUph), -EIO);
+
+    // Act
+    DeliveryLedger rebooted(storage);
+    ASSERT_EQ(rebooted.init(), 0);
+
+    // Assert
+    EXPECT_EQ(rebooted.basalProfilesChangedOnInitMask(), 0x01U);
+    EXPECT_FLOAT_EQ(rebooted.getBasalProfile().segments[0].rateUph, 1.0f);
+    EXPECT_FLOAT_EQ(rebooted.getBasalTemplates().slot(2U).segments[0].rateUph, 4.0f);
 }
 
 TEST(DeliveryLedgerTest, MidBolusBrownoutReconcilesAgainstHallPositionWithZeroDoubleDelivery)
@@ -486,6 +639,65 @@ TEST(DeliveryLedgerTest, CorruptLogResetsCleanlyAndProfileAboveLimitClampsAtBoot
     EXPECT_EQ(rebooted.resetCorruptedState(1700000000), 0);
     EXPECT_TRUE(rebooted.ensureLogComplete());
     EXPECT_EQ(rebooted.getLogCount(), 1U); // Fault-reset audit entry
+}
+
+TEST(DeliveryLedgerTest, loadsLegacyBasalProfileIntoTemplateOne)
+{
+    // arrange: BASAL record as written by the single-profile firmware.
+    InMemoryStorage storage;
+    ASSERT_EQ(storage.init(), 0);
+    const struct
+    {
+        uint32_t magic{0x49424C44U};
+        uint16_t version{1U};
+        uint16_t reserved{0U};
+        BasalProfile profile{makeTwoSegmentProfile()};
+    } legacy;
+    ASSERT_EQ(storage.write(StorageKey::BASAL, &legacy, sizeof(legacy)), 0);
+
+    // act
+    DeliveryLedger ledger(storage);
+    ASSERT_EQ(ledger.init(), 0);
+
+    // assert
+    EXPECT_EQ(ledger.getBasalTemplates().activeTemplate, 1U);
+    EXPECT_EQ(ledger.getBasalTemplates().configuredMask(), 0x01U);
+    EXPECT_EQ(ledger.getBasalProfile().segmentCount, legacy.profile.segmentCount);
+    EXPECT_FLOAT_EQ(ledger.getBasalProfile().segments[1].rateUph, legacy.profile.segments[1].rateUph);
+}
+
+TEST(DeliveryLedgerTest, failedBootClampPreservesPreviouslyActiveTemplate)
+{
+    // arrange
+    InMemoryStorage storage;
+    DeliveryLedger setup(storage);
+    ASSERT_EQ(setup.init(), 0);
+    BasalProfile profile{};
+    profile.segmentCount = 1U;
+    profile.segments[0] = {0U, 3.0f};
+    ASSERT_EQ(setup.saveBasalTemplate(3U, profile), 0);
+    ASSERT_EQ(setup.activateBasalTemplate(3U), 0);
+    auto limits = setup.getSafetyLimits();
+    limits.maxBasalRateUph = 1.5f;
+    ASSERT_EQ(setup.saveSafetyLimits(limits), 0);
+    storage.setFailNextWrite(true);
+
+    // act
+    DeliveryLedger rebooted(storage);
+    ASSERT_EQ(rebooted.init(), 0);
+
+    // assert
+    EXPECT_EQ(rebooted.getBasalTemplates().activeTemplate, 3U);
+    EXPECT_EQ(rebooted.getBasalTemplates().configuredMask(), 0x05U);
+    EXPECT_FLOAT_EQ(rebooted.getBasalProfile().segments[0].rateUph, 1.5f);
+    BasalTemplateCommit commit{};
+    ASSERT_EQ(rebooted.flushBasalTemplateChanges(&commit), 0);
+    EXPECT_EQ(commit.changedProfilesMask, 0x04U);
+    DeliveryLedger saved(storage);
+    ASSERT_EQ(saved.init(), 0);
+    EXPECT_FALSE(saved.wasBasalProfileClampedOnInit());
+    EXPECT_EQ(saved.getBasalTemplates().activeTemplate, 3U);
+    EXPECT_FLOAT_EQ(saved.getBasalProfile().segments[0].rateUph, 1.5f);
 }
 
 TEST(DeliveryLedgerTest, ResetCorruptedStateOnlyResetsCorruptKeysAndPreservesHealthyLimitsAndLog)

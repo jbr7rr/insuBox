@@ -53,22 +53,23 @@ def cancel_bolus(bolus_id):
     return bytes.fromhex("7811") + le16(bolus_id)
 
 
-def write_profile(first_block, blocks, last):
+def write_profile(first_block, blocks, last, template=1):
     flags = (1 if last else 0) | (2 if len(blocks) > 1 else 0) | (4 if len(blocks) > 2 else 0)
     data = b"".join(le16(minutes) + units(rate) for minutes, rate in blocks)
-    return bytes([0xCC, 0x0F, flags, 1, first_block]) + data
+    return bytes([0xCC, 0x0F, flags, template, first_block]) + data
 
 
-async def read_profile(commands, data):
+async def read_profile(commands, data, template=1):
     """Returns the (minutes, rate) blocks, or the refusal."""
-    answer = await ask(commands, READ_PROFILE)
+    request = READ_PROFILE[:2] + bytes([template])
+    answer = await ask(commands, request)
     blocks = []
     while not data.empty():  # All notifications come before the answer.
         record = data.get_nowait()
-        assert record[:2] == bytes.fromhex("C30F") and record[3:5] == bytes([1, len(blocks) + 1])
+        assert record[:2] == bytes.fromhex("C30F") and record[3:5] == bytes([template, len(blocks) + 1])
         for i in range(5, len(record), 4):
             blocks.append((int.from_bytes(record[i : i + 2], "little"), round(sfloat(record[i + 2 : i + 4]), 2)))
-    return blocks if answer == result(READ_PROFILE, SUCCESS) else answer
+    return blocks if answer == result(request, SUCCESS) else answer
 
 
 async def test_commands_need_a_paired_phone(pump, new_phone):
@@ -135,7 +136,33 @@ async def test_basal_profile_can_be_read(pump, new_phone):
     if blocks != result(READ_PROFILE, NOT_APPLICABLE):
         assert sum(minutes for minutes, _ in blocks) == 1440
     assert await ask(commands, TEMPLATE_STATUS) == result(TEMPLATE_STATUS, SUCCESS)
-    assert (await next_value(data))[:6] == bytes([0x12, 0x12, 0x33, 1, 1, 24])
+    assert (await next_value(data))[:6] == bytes([0x12, 0x12, 0x33, 1, 3, 24])
+
+
+@pytest.mark.virtual_only
+async def test_basal_templates_can_be_read_switched_and_reset(pump, new_phone):
+    phone = await new_phone()
+    await pair(pump, phone)
+    commands = await phone.subscribe(IDD_COMMAND)
+    reader = await phone.subscribe(IDD_STATUS_READER)
+    _, data = await phone.subscribe(IDD_COMMAND_DATA)
+    original = await read_profile(commands, data)
+    assert await ask(commands, write_profile(1, [(720, 0.5), (720, 0.75)], last=True, template=3)) == bytes.fromhex(
+        "F00F 01 03 01"
+    )
+    assert await read_profile(commands, data, template=3) == [(720, 0.5), (720, 0.75)]
+    assert await read_profile(commands, data) == original
+    await get_ready(pump, phone)
+    assert await ask(commands, bytes.fromhex("2E12 01 03")) == bytes.fromhex("4712 01 03")
+    assert await ask(commands, bytes.fromhex("4812")) == bytes.fromhex("7412 01 03")
+    active = await ask(reader, ACTIVE_BASAL)
+    assert active[:4] == bytes.fromhex("6A03 00 03")
+    assert sfloat(active[4:6]) in (0.5, 0.75)
+    reset = bytes.fromhex("1D12 01 03")
+    assert await ask(commands, reset) == result(reset, NOT_APPLICABLE)
+    assert await ask(commands, bytes.fromhex("2E12 01 01")) == bytes.fromhex("4712 01 01")
+    assert await ask(commands, reset) == bytes.fromhex("2112 01 03")
+    assert await read_profile(commands, data, template=3) == result(READ_PROFILE, NOT_APPLICABLE)
 
 
 @pytest.mark.virtual_only

@@ -26,10 +26,6 @@ known_gaps:
   expected: KNOWN_DEVIATION
   reason: IDS 6/2 Set Flight Mode is mandatory in IDS 1.0.1 §3.7.2.3, but firmware refuses the command
     (insubox-dhf#23).
-- case: IDS/SEN/CCP/BV-26-C
-  expected: KNOWN_DEVIATION
-  reason: Reset Template Status returns Procedure not applicable 0x74 because the single basal profile template is
-    always active (issue #83).
 - case: IDS/SEN/HDE/BV-02-C
   prerequisite: initial condition requires no stored records
   expected: TEST_LIMITATION
@@ -969,10 +965,10 @@ ixit:
       status: mapped
       evidence: IdsCommandCodec::parseBolus accepts only BolusType::FAST; IdsCommandHandler allows one active bolus.
     TSPX_iut_not_configured_profile_template_numbers:
-      value: none (single basal template is configured and active from boot)
-      status: not_applicable
-      evidence: The product has one basal profile template (number 1), configured and active from boot; no not-configured
-        template number exists. CCPE/BI-05-C and CCPE/BI-08-C remain BLOCKED because setup requires a second template.
+      value: 2 and 3 on fresh storage
+      status: mapped
+      evidence: Get Template Status reports configuration for slots 1–3. Reset Template Status can clear a configured
+        inactive slot. The pump always has one active basal template.
     TSPX_iut_supported_dis_characteristics_uuid_list:
       value: 0x2A23, 0x2A24, 0x2A25, 0x2A26, 0x2A29
       status: mapped

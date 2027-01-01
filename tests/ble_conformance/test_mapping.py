@@ -98,6 +98,7 @@ def test_command_error_pattern_variants_require_complete_collection(inventory):
             "pattern_3_first_index_above_max",
             "pattern_4_block_count_above_max",
         ],
+        "IDS/SEN/CCPE/BI-05-C": ["different_template", "repeated_first_index", "first_index_two"],
         "IDS/SEN/CCPE/BI-06-C": [
             "pattern_1_total_below_24h",
             "pattern_2_total_above_24h",

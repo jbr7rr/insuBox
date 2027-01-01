@@ -259,12 +259,3 @@ async def test_IDS_SEN_CBE_BI_03_C(pump, new_phone):
         f"Set Therapy Control State Run during RACP export returned error code 0x{code:02x}, "
         "expected Procedure Already in Progress 0xfe"
     )
-
-
-@pytest.mark.tc("IDS/SEN/CBE/BI-04-C")
-async def test_IDS_SEN_CBE_BI_04_C(pump, new_phone):
-    """IDS.TS.p1 §4.10; IDS 1.0.1 §3.11.2. Incomplete profile write requires an unconfigured template."""
-    pytest.skip(
-        "IDS.TS.p1 §4.10 requires a configurable, unconfigured basal rate profile template; the pump has one "
-        "configured active template and no Upper Tester control can establish an unconfigured template (issue #83)"
-    )

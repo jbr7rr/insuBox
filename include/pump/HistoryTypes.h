@@ -26,7 +26,8 @@ enum class LedgerEventType : uint8_t
     THERAPY_STATE_CHANGED = 15U,
     DAILY_TOTAL = 16U,
     TBR_CHANGED = 17U,
-    BASAL_PROFILE_BLOCK_CHANGED = 18U
+    BASAL_PROFILE_BLOCK_CHANGED = 18U,
+    BASAL_TEMPLATE_ACTIVATED = 19U
 };
 
 namespace DailyTotalDetail
@@ -76,7 +77,8 @@ namespace AnnunciationEventState
  * | `TBR_CHANGED` | rate | minutes | old rate | minutes since the start or last change |
  * | `TBR_ENDED` | rate that ended | 0 = completed, 1 = canceled, 2 = error abort | new rate | minutes it ran |
  * | `DAILY_TOTAL` | bolus | local day since 1970 | `DailyTotalDetail::BASAL_MASK`: basal, bit 31: date/time changed | |
- * | `BASAL_PROFILE_BLOCK_CHANGED` | rate | duration (minutes) | time block number (1..N) | template number (1) |
+ * | `BASAL_PROFILE_BLOCK_CHANGED` | rate | duration (minutes) | time block number (1..N) | template number (1..3) |
+ * | `BASAL_TEMPLATE_ACTIVATED` | - | profile template type | old template number | new template number |
  * | `ALARM`, `FAULT` | - | `AnnunciationType` | `Annunciation Instance ID` (0 if unset) | `AnnunciationEventState` |
  * | `PRIME` | delivered | 0 = reached, 1 = aborted by user, 2 = error abort | - | - |
  *
@@ -140,6 +142,7 @@ inline uint32_t idsRecordCount(const LedgerLogEntry &entry)
     switch (entry.type)
     {
     case LedgerEventType::REFERENCE_TIME:
+    case LedgerEventType::BASAL_TEMPLATE_ACTIVATED:
         return 1U;
     case LedgerEventType::BASAL_RATE_CHANGED:
     case LedgerEventType::THERAPY_STATE_CHANGED:

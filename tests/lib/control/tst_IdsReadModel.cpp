@@ -256,6 +256,17 @@ TEST_F(IdsReadModelTest, activeBasal_Should_BeNotApplicable_When_DeliveryIsBlock
     EXPECT_EQ(ask({0x65, 0x03}), (Bytes{0x03, 0x03, 0x65, 0x03, 0x74}));
 }
 
+TEST_F(IdsReadModelTest, activeBasal_Should_FlagTemplateSwitchEvenIfRatesMatch)
+{
+    auto pump = readyPump();
+    pump.activeBasalTemplate = 3U;
+    EXPECT_EQ(mModel.onTherapySnapshot(pump), IdsReadModel::STATUS_CHANGED);
+    EXPECT_EQ(bytes(mModel.statusChanged()), (Bytes{0x20, 0x00}));
+    Bytes expected{0x6A, 0x03, 0, 3};
+    addSFloat(expected, 0.8f);
+    EXPECT_EQ(ask({0x65, 0x03}), expected);
+}
+
 TEST_F(IdsReadModelTest, statusReader_Should_NotInventTotals_When_PumpHasNotReportedYet)
 {
     IdsReadModel fresh;

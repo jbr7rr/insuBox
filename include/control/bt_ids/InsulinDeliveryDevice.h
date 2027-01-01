@@ -43,6 +43,12 @@ public:
     void onRequestAnswer(const RequestAnswer &answer);
 
     /**
+     * @brief Send the data and response for a matching basal template read.
+     * @param view Pump reply with the requested template or a rejection.
+     */
+    void onBasalTemplateView(const BasalTemplateView &view);
+
+    /**
      * @brief Handle the progress of a bolus or basal dose.
      *
      * @param update The progress.

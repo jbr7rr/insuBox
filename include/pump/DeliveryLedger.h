@@ -128,6 +128,16 @@ public:
         return mBasalProfileClampedOnInit;
     }
 
+    /**
+     * @brief Return configured profiles whose boot-time clamp was committed and still needs history entries.
+     *
+     * @return Bit `(templateNumber - 1)` for each changed configured profile.
+     */
+    uint8_t basalProfilesChangedOnInitMask() const
+    {
+        return mBasalProfilesChangedOnInitMask;
+    }
+
     // --- Delivery lifecycle & brownout reconciliation ---
 
     /**
@@ -319,21 +329,98 @@ public:
     }
 
     /**
-     * @brief Persist an updated 24-hour basal profile to non-volatile storage.
+     * @brief Persist an updated 24-hour basal profile into the active template.
      *
      * @param profile Validated basal profile to save.
+     * @param outCommit Optional durable effects for scheduler and history synchronization.
      * @return 0 on success, or a negative `errno` on invalid profile or storage failure.
      */
-    int saveBasalProfile(const BasalProfile &profile);
+    int saveBasalProfile(const BasalProfile &profile, BasalTemplateCommit *outCommit = nullptr);
 
     /**
-     * @brief Return the currently persisted basal profile.
+     * @brief Persist an updated 24-hour basal profile into one template.
      *
-     * @return Const reference to `BasalProfile`.
+     * @param templateNumber 1-based template number (`1..BasalProfileTemplates::COUNT`).
+     * @param profile Validated basal profile to save.
+     * @param outCommit Optional durable effects for scheduler and history synchronization.
+     * @return 0 on success, or a negative `errno` on invalid input or storage failure.
+     */
+    int saveBasalTemplate(uint8_t templateNumber, const BasalProfile &profile,
+                          BasalTemplateCommit *outCommit = nullptr);
+
+    /**
+     * @brief Clamp the selected target if needed and activate it in one shared-blob write.
+     *
+     * @param templateNumber Configured 1-based template number to activate.
+     * @param outCommit Optional durable effects for scheduler and history synchronization.
+     * @return 0 on success, `-EINVAL` on invalid input, or a negative storage error without changing activation.
+     */
+    int activateBasalTemplate(uint8_t templateNumber, BasalTemplateCommit *outCommit = nullptr);
+
+    /**
+     * @brief Reset configured, non-active templates after validating the complete request.
+     *
+     * @param templateMask Bit `(templateNumber - 1)` for each template to reset.
+     * @param outCommit Optional durable effects for scheduler and history synchronization.
+     * @return 0 on success, `-EINVAL` without collateral changes on invalid input, or a negative storage error.
+     */
+    int resetBasalTemplates(uint8_t templateMask, BasalTemplateCommit *outCommit = nullptr);
+
+    /**
+     * @brief Clamp only the active profile to a reduced limit and retain the RAM clamp if persistence fails.
+     *
+     * @param maxBasalRateUph New durable maximum basal rate in U/h.
+     * @param outCommit Optional committed effects; the history mask stays zero after a failed write.
+     * @return 0 on success or when no change is needed, or a negative storage error with the RAM clamp retained.
+     */
+    int clampActiveBasalTemplateToMaxRate(float maxBasalRateUph, BasalTemplateCommit *outCommit = nullptr);
+
+    /**
+     * @brief Retry persistence of a previously failed active-profile clamp.
+     *
+     * @param outCommit Optional committed effects, including the pending history mask exactly once.
+     * @return 0 on success or when nothing is pending, or a negative storage error.
+     */
+    int flushBasalTemplateChanges(BasalTemplateCommit *outCommit = nullptr);
+
+    /**
+     * @brief Check whether an active-profile clamp still needs a successful shared-blob write.
+     *
+     * @return True while a limit increase or reboot could otherwise restore the older active rate.
+     */
+    bool hasUnsavedBasalClamp() const
+    {
+        return mBasalClampUnsavedMask != 0U;
+    }
+
+    /**
+     * @brief Return the active basal profile from the single template store.
+     *
+     * @return Const reference to the active `BasalProfile`.
      */
     const BasalProfile &getBasalProfile() const
     {
-        return mBasalProfile;
+        return mBasalTemplates.activeProfile();
+    }
+
+    /**
+     * @brief Return the internal template store. It is not copied into service snapshots.
+     *
+     * @return Const reference to all template slots and their active selection.
+     */
+    const BasalProfileTemplates &getBasalTemplates() const
+    {
+        return mBasalTemplates;
+    }
+
+    /**
+     * @brief Return the runtime revision used to reject stale template edits.
+     *
+     * @return Monotonic revision since boot.
+     */
+    uint32_t getBasalTemplateRevision() const
+    {
+        return mBasalTemplateRevision;
     }
 
     /**
@@ -575,6 +662,8 @@ private:
     int recoverLogPages();
     int recoverFaults();
     void clampBasalToLimitsIfNeeded();
+    int commitBasalTemplates(const BasalProfileTemplates &updated, uint8_t modifiedMask, bool retainClampOnFailure,
+                             BasalTemplateCommit *outCommit);
     int storeMissedShift(int64_t totalSec);
     int rememberShift(int64_t deltaSec);
     int applyMissedShift();
@@ -589,7 +678,7 @@ private:
     IStorage &mStorage;
 
     SafetyLimits mLimits{};
-    BasalProfile mBasalProfile{};
+    BasalProfileTemplates mBasalTemplates{};
     PlungerState mPlungerState{};
     InFlightDelivery mInFlight{};
 
@@ -612,6 +701,9 @@ private:
     double mDeliveredBasalUnits{0.0};
     TimeZoneSetting mTimeZone{};
     bool mBasalProfileClampedOnInit{false};
+    uint8_t mBasalProfilesChangedOnInitMask{0U};
+    uint8_t mBasalClampUnsavedMask{0U};
+    uint32_t mBasalTemplateRevision{0U};
     bool mStorageInitFailed{false};
     int64_t mMissedShiftSec{0};  ///< Total of the clock corrections in flash that the history missed.
     int64_t mAppliedShiftSec{0}; ///< Part of that total that the history already contains.

@@ -45,7 +45,9 @@ enum class RequestKind : uint8_t
     RESUME_THERAPY,
     BASAL_PROFILE,
     ALARM_ACK,
-    ALARM_SNOOZE
+    ALARM_SNOOZE,
+    BASAL_TEMPLATE_ACTIVATE,
+    BASAL_TEMPLATE_RESET
 };
 
 /// Every request that has a `RequestId` gets exactly one answer.
@@ -243,6 +245,36 @@ struct BasalProfileUpdate
 {
     BasalProfile profile{};
     RequestId request{};
+    uint8_t templateNumber{0U};    ///< `1..COUNT`, or 0 to select the active template when the command executes.
+    uint32_t expectedRevision{0U}; ///< Non-zero rejects the edit if the template store changed since the draft opened.
+};
+
+struct BasalTemplateActivate
+{
+    uint8_t templateNumber{0U};
+    RequestId request{};
+};
+
+struct BasalTemplateReset
+{
+    uint8_t templateMask{0U}; ///< Bit `(templateNumber - 1)` for each configured, non-active template to reset.
+    RequestId request{};
+};
+
+struct BasalTemplateRead
+{
+    uint8_t templateNumber{0U};
+    RequestId request{};
+};
+
+struct BasalTemplateView
+{
+    RequestId request{};
+    uint8_t templateNumber{0U};
+    bool accepted{false};
+    SafetyRejectReason reason{SafetyRejectReason::NONE};
+    uint32_t revision{0U};
+    BasalProfile profile{};
 };
 
 struct SafetyLimitsUpdate
@@ -299,7 +331,10 @@ struct PumpTherapySnapshot
     float effectiveBasalRateUph{0.0f};
     float deliveredLastHourUnits{0.0f};
     TempBasalRate activeTbr{};
-    BasalProfile basalProfile{};
+    BasalProfile basalProfile{};             ///< Active profile only; inactive templates use dedicated commands.
+    uint8_t activeBasalTemplate{1U};         ///< Active 1-based template number.
+    uint8_t configuredBasalTemplates{0x01U}; ///< Bit `(templateNumber - 1)` for each configured slot.
+    uint32_t basalTemplateRevision{0U};      ///< Changes with every accepted template mutation, including RAM clamps.
     SafetyLimits safetyLimits{};
     TimeZoneSetting timeZone{};
     std::optional<PhoneTimeZone> waitingPhoneZone{}; ///< Set while the user has to accept or refuse it.

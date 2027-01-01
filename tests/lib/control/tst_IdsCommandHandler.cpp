@@ -76,6 +76,13 @@ namespace
 class IdsCommandHandlerTest : public ::testing::Test
 {
 protected:
+    void SetUp() override
+    {
+        mPump.activeBasalTemplate = 0U;
+        mPump.configuredBasalTemplates = 0U;
+        mPump.basalTemplateRevision = 7U;
+    }
+
     IdsCommandHandler::Outcome send(const Bytes &request)
     {
         (void)mModel.onTherapySnapshot(mPump);
@@ -104,6 +111,11 @@ protected:
     Bytes answer(const RequestId &request, RequestKind kind, SafetyRejectReason reason, uint16_t bolusId = 0U)
     {
         return bytes(mHandler.onAnswer({request, kind, reason == SafetyRejectReason::NONE, reason, bolusId}, mPump));
+    }
+
+    IdsCommandHandler::Outcome answerView(const BasalTemplateView &view)
+    {
+        return mHandler.onTemplateView(view);
     }
 
     IdsCommandHandler mHandler;
@@ -262,6 +274,8 @@ TEST_F(IdsCommandHandlerTest, profile_Should_BeWrittenInParts_And_ReadBackTheSam
     const auto update = expectEvent<BasalProfileUpdate>(profileWrite(0x03, 4, LAST_BLOCKS));
 
     // Assert
+    EXPECT_EQ(update.templateNumber, 1U);
+    EXPECT_EQ(update.expectedRevision, 7U);
     const BasalProfile &profile = update.profile;
     ASSERT_EQ(profile.segmentCount, 5U);
     const std::array<uint16_t, 5> starts = {0, 180, 510, 855, 1200};
@@ -275,6 +289,8 @@ TEST_F(IdsCommandHandlerTest, profile_Should_BeWrittenInParts_And_ReadBackTheSam
               (Bytes{0xF0, 0x0F, 1, 1, 4}));
 
     mPump.basalProfile = profile;
+    mPump.activeBasalTemplate = 1U;
+    mPump.configuredBasalTemplates = 0x01U;
     const auto read = send({0xAA, 0x0F, 0x01});
     ASSERT_EQ(read.dataPackets, 2U);
     EXPECT_EQ(bytes(mHandler.dataPacket(0)), (Bytes{0xC3, 0x0F, 0x03, 1, 1}) + FIRST_BLOCKS);
@@ -294,6 +310,8 @@ TEST_F(IdsCommandHandlerTest, profile_Should_Take24Blocks_InAnyOrder)
     EXPECT_TRUE(update.profile.isValid());
 
     mPump.basalProfile = update.profile;
+    mPump.activeBasalTemplate = 1U;
+    mPump.configuredBasalTemplates = 0x01U;
     EXPECT_EQ(send({0xAA, 0x0F, 0x01}).dataPackets, IdsCommandHandler::MAX_DATA_PACKETS);
 }
 
@@ -329,7 +347,7 @@ TEST_F(IdsCommandHandlerTest, profile_Should_BeDropped_When_SomethingComesInBetw
 TEST_F(IdsCommandHandlerTest, profile_Should_BeRefused_When_TheOperandIsWrong)
 {
     const Bytes day = block(1440, 1.0f);
-    expectRefused(profileWrite(0x01, 1, day, 2), OUT_OF_RANGE);
+    expectRefused(profileWrite(0x01, 1, day, 4), OUT_OF_RANGE);
     expectRefused(profileWrite(0x01, 0, day), OUT_OF_RANGE);
     expectRefused(profileWrite(0x01, 25, day), OUT_OF_RANGE);
     expectRefused(profileWrite(0x03, 24, day + day), OUT_OF_RANGE);
@@ -340,31 +358,92 @@ TEST_F(IdsCommandHandlerTest, profile_Should_BeRefused_When_TheOperandIsWrong)
     expectRefused(profileWrite(0x09, 1, day), INVALID);
     expectRefused(profileWrite(0x05, 1, day + day), INVALID); // Third block without a second
     expectRefused(profileWrite(0x03, 1, day), INVALID);
-    expectRefused({0xAA, 0x0F, 0x02}, OUT_OF_RANGE);
+    expectRefused({0xAA, 0x0F, 0x04}, OUT_OF_RANGE);
     expectRefused({0xAA, 0x0F}, INVALID);
     expectRefused({0xAA, 0x0F, 0x01}, NOT_APPLICABLE); // The pump has no profile yet
 }
 
-TEST_F(IdsCommandHandlerTest, templates_Should_ShowTheOnlyProfile)
+TEST_F(IdsCommandHandlerTest, templates_Should_ShowAllSlotsAndTheSelectedProfile)
 {
     EXPECT_EQ(bytes(send({0x48, 0x12}).response), (Bytes{0x74, 0x12, 0}));
     expectRefused({0x2E, 0x12, 1, 1}, NOT_APPLICABLE);
     (void)send({0xEE, 0x11});
-    EXPECT_EQ(bytes(mHandler.dataPacket(0)), (Bytes{0x12, 0x12, 0x33, 1, 1, 24, 0x01}));
+    EXPECT_EQ(bytes(mHandler.dataPacket(0)), (Bytes{0x12, 0x12, 0x33, 1, 3, 24, 0x15}));
 
-    mPump.basalProfile.segmentCount = 1U;
+    mPump.activeBasalTemplate = 3U;
+    mPump.configuredBasalTemplates = 0x05U;
     const auto status = send({0xEE, 0x11});
     EXPECT_EQ(status.dataPackets, 1U);
-    EXPECT_EQ(bytes(mHandler.dataPacket(0)), (Bytes{0x12, 0x12, 0x33, 1, 1, 24, 0x03}));
+    EXPECT_EQ(bytes(mHandler.dataPacket(0)), (Bytes{0x12, 0x12, 0x33, 1, 3, 24, 0x37}));
     EXPECT_EQ(bytes(status.response), code(0x11EE, 0x0F));
-    EXPECT_EQ(bytes(send({0x48, 0x12}).response), (Bytes{0x74, 0x12, 1, 1}));
-    EXPECT_EQ(bytes(send({0x2E, 0x12, 1, 1}).response), (Bytes{0x47, 0x12, 1, 1}));
+    EXPECT_EQ(bytes(send({0x48, 0x12}).response), (Bytes{0x74, 0x12, 1, 3}));
     expectRefused({0x2E, 0x12, 1, 2}, NOT_APPLICABLE);
     expectRefused({0x2E, 0x12, 2, 1, 1}, NOT_APPLICABLE);
     expectRefused({0x2E, 0x12, 2, 1}, INVALID);
     expectRefused({0x2E, 0x12, 0}, INVALID);
     expectRefused({0x2E, 0x12, 15}, INVALID);
-    expectRefused({0x1D, 0x12, 1, 1}, NOT_APPLICABLE); // The active template cannot be reset
+    expectRefused({0x1D, 0x12, 2, 1, 3}, NOT_APPLICABLE);
+    expectRefused({0x1D, 0x12, 2, 1, 2}, NOT_APPLICABLE);
+    expectRefused({0x1D, 0x12, 2, 1, 4}, NOT_APPLICABLE);
+    expectRefused({0x1D, 0x12, 2, 1, 1}, NOT_APPLICABLE);
+}
+
+TEST_F(IdsCommandHandlerTest, templates_Should_RespondToActivationAndResetAfterPumpAnswers)
+{
+    mPump.activeBasalTemplate = 3U;
+    mPump.configuredBasalTemplates = 0x07U;
+    const auto activate = expectEvent<BasalTemplateActivate>({0x2E, 0x12, 1, 1});
+    EXPECT_EQ(activate.templateNumber, 1U);
+    EXPECT_EQ(answer(activate.request, RequestKind::BASAL_TEMPLATE_ACTIVATE, SafetyRejectReason::NONE),
+              (Bytes{0x47, 0x12, 1, 1}));
+
+    mPump.activeBasalTemplate = 1U;
+    const auto reset = expectEvent<BasalTemplateReset>({0x1D, 0x12, 2, 3, 2});
+    EXPECT_EQ(reset.templateMask, 0x06U);
+    EXPECT_EQ(answer(reset.request, RequestKind::BASAL_TEMPLATE_RESET, SafetyRejectReason::NONE),
+              (Bytes{0x21, 0x12, 2, 3, 2}));
+}
+
+TEST_F(IdsCommandHandlerTest, profile_Should_ReadOneInactiveSlotAndMatchTheReply)
+{
+    mPump.activeBasalTemplate = 1U;
+    mPump.configuredBasalTemplates = 0x03U;
+    expectRefused({0xAA, 0x0F, 0x03}, NOT_APPLICABLE);
+    const auto read = expectEvent<BasalTemplateRead>({0xAA, 0x0F, 0x02});
+    EXPECT_EQ(read.templateNumber, 2U);
+    EXPECT_TRUE(mHandler.isWaiting());
+
+    BasalTemplateView view{};
+    view.request = read.request;
+    view.templateNumber = 3U;
+    EXPECT_EQ(answerView(view).response.length, 0U);
+    EXPECT_TRUE(mHandler.isWaiting());
+
+    view.templateNumber = 2U;
+    view.accepted = true;
+    view.profile.segmentCount = 1U;
+    view.profile.segments[0] = {0, 0.5f};
+    const auto outcome = answerView(view);
+    ASSERT_EQ(outcome.dataPackets, 1U);
+    EXPECT_EQ(bytes(mHandler.dataPacket(0)), (Bytes{0xC3, 0x0F, 0, 2, 1}) + block(1440, 0.5f));
+    EXPECT_EQ(bytes(outcome.response), code(0x0FAA, 0x0F));
+    EXPECT_FALSE(mHandler.isWaiting());
+    EXPECT_EQ(answerView(view).response.length, 0U);
+}
+
+TEST_F(IdsCommandHandlerTest, profile_Should_RejectMixedSlotsAndCarryTheStartingRevision)
+{
+    EXPECT_EQ(bytes(send(profileWrite(0x06, 1, FIRST_BLOCKS, 2)).response), (Bytes{0xF0, 0x0F, 0, 2, 1}));
+    expectRefused(profileWrite(0x03, 4, LAST_BLOCKS, 3), PLAUSIBILITY);
+    expectRefused(profileWrite(0x03, 4, LAST_BLOCKS, 2), PLAUSIBILITY);
+
+    (void)send(profileWrite(0x06, 1, FIRST_BLOCKS, 3));
+    ++mPump.basalTemplateRevision;
+    const auto update = expectEvent<BasalProfileUpdate>(profileWrite(0x03, 4, LAST_BLOCKS, 3));
+    EXPECT_EQ(update.templateNumber, 3U);
+    EXPECT_EQ(update.expectedRevision, 7U);
+    EXPECT_EQ(answer(update.request, RequestKind::BASAL_PROFILE, SafetyRejectReason::STALE_REQUEST),
+              code(0x0FCC, NOT_COMPLETED));
 }
 
 TEST_F(IdsCommandHandlerTest, commandData_Should_BeNeededForTwoCommands)
