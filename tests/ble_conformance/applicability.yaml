@@ -189,7 +189,7 @@ ics:
       sig_reference: IDS 1.0.1 §3 Table 3.1 note C.3; IDS.TS.p1 §5 TCMT
       evidence: The product supports firmware updates over USB-C (MCUboot dual-slot, doc/usb_dfu.md), so the IDD Features
         value can change over the device lifetime. IDS 1.0.1 §3 Table 3.1 note C.3 therefore requires the Indicate property;
-        lib/control/bt_ids/bt_ids.cpp currently declares Read only, tracked as a reviewed deviation.
+        lib/control/bt_ids/bt_ids.cpp declares Read, Indicate, and a CCCD.
     BOLUS 1/1:
       value: false
       sig_reference: IDS.TS.p1 §4.6.1 Table 4.7

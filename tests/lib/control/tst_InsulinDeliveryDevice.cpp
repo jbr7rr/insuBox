@@ -392,7 +392,6 @@ TEST_F(InsulinDeliveryDeviceTest, commandResponse_Should_FollowStatusIndication_
         running.deliveryReady = true;
         running.therapyControlState = TherapyControlState::RUN;
         running.operationalState = OperationalState::READY;
-        running.annunciations.updateAnnunciation(AnnunciationType::BATTERY_LOW, false);
         mDevice.onTherapySnapshot(running);
         mDevice.onRequestAnswer({resume.request, RequestKind::RESUME_THERAPY, true});
     });
@@ -401,11 +400,49 @@ TEST_F(InsulinDeliveryDeviceTest, commandResponse_Should_FollowStatusIndication_
     EXPECT_EQ(command({0x5A, 0x0F, 0x55}), 3);
     runWork();
 
-    // Assert: value indications (IDD Status / Status Changed) arrive before the Command CP response
+    // Assert: IDD Status Run (0x55) is indicated before the Command CP response
     ASSERT_GE(sSent.size(), 2U);
-    EXPECT_FALSE(sSent.front().toOnePhone);
+    bool sawRunStatus = false;
+    for (size_t i = 0U; i + 1U < sSent.size(); ++i)
+    {
+        if (!sSent[i].toOnePhone && !sSent[i].data.empty() &&
+            sSent[i].data[0] == static_cast<uint8_t>(TherapyControlState::RUN))
+        {
+            sawRunStatus = true;
+        }
+    }
+    EXPECT_TRUE(sawRunStatus);
     EXPECT_TRUE(sSent.back().toOnePhone);
     EXPECT_EQ(sSent.back().data, (std::vector<uint8_t>{0x55, 0x0F, 0x5A, 0x0F, 0x0F}));
+    confirmAll();
+}
+
+TEST_F(InsulinDeliveryDeviceTest, resetStatus_Should_DeferResponse_When_StatusChangedHitsEnomem)
+{
+    // Arrange: raise a status-changed flag and drain the initial indications
+    PumpTherapySnapshot snap{};
+    snap.annunciations.updateAnnunciation(AnnunciationType::BATTERY_LOW, false);
+    mDevice.onTherapySnapshot(snap);
+    runWork();
+    confirmAll();
+    runWork();
+    sSent.clear();
+
+    // Act: first indication attempt hits -ENOMEM, then buffers free up on retry
+    sIndicateError = -ENOMEM;
+    EXPECT_EQ(askStatusReader(), 4);
+    runWork();
+    EXPECT_TRUE(sSent.empty());
+
+    sIndicateError = 0;
+    k_msleep(150);
+
+    // Assert: cleared IDD Status Changed arrives before the Reader CP response
+    ASSERT_EQ(sSent.size(), 2U);
+    EXPECT_FALSE(sSent[0].toOnePhone);
+    EXPECT_EQ(sSent[0].data, (std::vector<uint8_t>{0x00, 0x00}));
+    EXPECT_TRUE(sSent[1].toOnePhone);
+    EXPECT_EQ(sSent[1].data, (std::vector<uint8_t>{0x03, 0x03, 0x0C, 0x03, 0x0F}));
     confirmAll();
 }
 

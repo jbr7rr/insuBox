@@ -352,6 +352,19 @@ namespace
         return reserved ? 0 : RESERVATION_RETRY_MS;
     }
 
+    bool hasPendingValue()
+    {
+        utils::lock_guard lock(sMutex);
+        for (const Indication &indication : sValues)
+        {
+            if (indication.pending)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     void indicationWorkHandler(struct k_work *work)
     {
         ARG_UNUSED(work);
@@ -362,9 +375,18 @@ namespace
         {
             retry = sendValue(i) || retry;
         }
-        retry = sendResponse(sReader) || retry;
-        // The response comes after the last notification, and the end of an export before the stop that ended it
-        retry = (sendHistory() || sendCommandData() || sendResponse(sCommand)) || retry;
+        // Defer responses until required value indications are queued (not stuck on -ENOMEM or an older in-flight
+        // indication).
+        if (!retry && !hasPendingValue())
+        {
+            retry = sendResponse(sReader) || retry;
+            // The response comes after the last notification, and the end of an export before the stop that ended it
+            retry = (sendHistory() || sendCommandData() || sendResponse(sCommand)) || retry;
+        }
+        else
+        {
+            retry = true;
+        }
         const int64_t reservationDelayMs = reserveAnnunciationIds();
         if (retry || reservationDelayMs > 0)
         {

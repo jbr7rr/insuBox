@@ -25,8 +25,8 @@ The inventory contains **414** cases from the five service Test Case Mapping Tab
 
 | Disposition | Count | Meaning |
 |---|---:|---|
-| `PASS` | 81 | Executable conformance test implemented for the listed variants. |
-| `KNOWN_DEVIATION` | 14 | Reviewed mismatch; reported as unresolved conformance. |
+| `PASS` | 84 | Executable conformance test implemented for the listed variants. |
+| `KNOWN_DEVIATION` | 11 | Reviewed mismatch; reported as unresolved conformance. |
 | `PENDING` | 0 | Applicable work is tracked but not implemented yet. |
 | `NOT_APPLICABLE` | 313 | Excluded by an implemented-role or ICS condition, with a recorded reason. |
 | `BLOCKED` | 6 | Applicable case whose required prerequisite or instrumentation is unavailable. |
@@ -39,8 +39,8 @@ The inventory contains **414** cases from the five service Test Case Mapping Tab
 | BAS | 138 | 5 | 0 | 0 | 133 | 0 |
 | IDP | 141 | 3 | 0 | 0 | 138 | 0 |
 | CTS | 21 | 8 | 6 | 0 | 7 | 0 |
-| IDS | 101 | 59 | 8 | 6 | 28 | 0 |
-| **Total** | **414** | **81** | **14** | **6** | **313** | **0** |
+| IDS | 101 | 62 | 5 | 6 | 28 | 0 |
+| **Total** | **414** | **84** | **11** | **6** | **313** | **0** |
 
 ### Cases by target
 
@@ -48,10 +48,10 @@ Target counts apply the overrides in `applicability.yaml` and `cases.yaml`.
 
 | Target | Recorded run | Total | PASS | KNOWN_DEVIATION | BLOCKED | NOT_APPLICABLE | PENDING |
 |---|---|---:|---:|---:|---:|---:|---:|
-| `native_sim` | CI and local | 414 | 79 | 14 | 8 | 313 | 0 |
-| `hardware` | Bench pending | 414 | 61 | 10 | 30 | 313 | 0 |
-| `hardware_v0_2` | Bench pending | 414 | 61 | 10 | 30 | 313 | 0 |
-| `hardware_v0_3` | Bench pending | 414 | 61 | 10 | 30 | 313 | 0 |
+| `native_sim` | CI and local | 414 | 82 | 11 | 8 | 313 | 0 |
+| `hardware` | Bench pending | 414 | 63 | 8 | 30 | 313 | 0 |
+| `hardware_v0_2` | Bench pending | 414 | 63 | 8 | 30 | 313 | 0 |
+| `hardware_v0_3` | Bench pending | 414 | 63 | 8 | 30 | 313 | 0 |
 
 `native_sim` adds two blocked IDP scan-response cases to the six global blocks. Hardware targets add 24 `virtual_only` blocked cases; four of those are `KNOWN_DEVIATION` on `native_sim` (`IDS/SEN/CCP/BV-01-C`, `IDS/SEN/RAR/BV-01-C`, `IDS/SEN/HDE/BV-01-C`, `IDS/SEN/HDE/BV-02-C`) and are blocked on hardware before deviation verification. Only `native_sim` has recorded results in this repository; the hardware rows are expected target dispositions, not executed bench results.
 
