@@ -1,5 +1,6 @@
 var NAVTREEINDEX22 =
 {
+"structhmi__ui_1_1HoldConfirmConfig.html#a5e4eead671bf60c2dc540200f0f5656a":[8,0,2,7,3],
 "structhmi__ui_1_1HoldConfirmConfig.html#a85f7d99f0b3a64c9676bed81c3ac1beb":[7,0,13,7,1],
 "structhmi__ui_1_1HoldConfirmConfig.html#a85f7d99f0b3a64c9676bed81c3ac1beb":[8,0,2,7,1],
 "structhmi__ui_1_1HoldConfirmConfig.html#ae09d79057ac381028cf3649796b586aa":[7,0,13,7,0],
@@ -248,6 +249,5 @@ var NAVTREEINDEX22 =
 "tst__ControlService_8cpp.html#af7deea82e0aae0dbf8b410119593d052":[9,0,4,3,1,3,4],
 "tst__ControlService_8cpp.html#af93f560c6d1f30388c525f6489c084f4":[9,0,4,3,1,3,9],
 "tst__CurrentTimeCodec_8cpp.html":[9,0,4,3,1,4],
-"tst__CurrentTimeCodec_8cpp.html#a46d6cec346aee022bf3ec4d0769657ab":[9,0,4,3,1,4,5],
-"tst__CurrentTimeCodec_8cpp.html#a4af33e2cf8773bfdae8688288a80def0":[9,0,4,3,1,4,1]
+"tst__CurrentTimeCodec_8cpp.html#a46d6cec346aee022bf3ec4d0769657ab":[9,0,4,3,1,4,5]
 };

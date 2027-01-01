@@ -120,13 +120,28 @@ BLE End-to-End Tests</h1>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">Virtual  </td><td class="markdownTableBodyNone"><span class="tt">native_sim</span> build  </td><td class="markdownTableBodyNone">Simulated controller  </td><td class="markdownTableBodyNone">CI and locally  </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">Hardware  </td><td class="markdownTableBodyNone">InsuBox v0.2  </td><td class="markdownTableBodyNone">Devkit running Zephyr's <span class="tt">hci_uart</span>  </td><td class="markdownTableBodyNone">Bench  </td></tr>
+<td class="markdownTableBodyNone">Hardware  </td><td class="markdownTableBodyNone">InsuBox v0.2 or v0.3 test build  </td><td class="markdownTableBodyNone">Devkit running Zephyr's <span class="tt">hci_uart</span>  </td><td class="markdownTableBodyNone">Bench  </td></tr>
 </table>
 <p>Tests marked <span class="tt">two_phones</span> need a second Bluetooth adapter on hardware: give <span class="tt">--phone-hci</span> twice. Tests marked <span class="tt">virtual_only</span> need the simulated pump or battery and never run on hardware.</p>
 <blockquote class="doxtable">
 <p><span class="tt">tests/ble_test.conf</span> shortens the pairing timeouts and enables the shell. Never use this build on a worn pump. </p>
 </blockquote>
-<p>The phone, pump, step helpers and fixtures live in <span class="tt">tests/ble_common</span>. Other BLE test suites share them.</p>
+<p>The phone, pump, step helpers and fixtures live in <span class="tt">tests/ble_common</span>. Other BLE test suites share them. The product-level checks in this directory are separate from the SIG service cases in <a class="el" href="dir_b587b202e92cb2a4a2797286b73afae3.html"><span class="tt">tests/ble_conformance/README.md</span></a>; together they are described in <a class="el" href="md_doc_2test__plan.html"><span class="tt">doc/test_plan.md</span></a> §2.4.</p>
+<h1 class="doxsection"><a class="anchor" id="coverage-results-and-bench-status"></a>
+Coverage, results and bench status</h1>
+<p>The suite currently collects <b>63</b> tests: 15 marked <span class="tt">virtual_only</span> and 3 marked <span class="tt">two_phones</span>. Expected execution counts by target:</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Target  </th><th class="markdownTableHeadRight">Collected  </th><th class="markdownTableHeadRight">Executed  </th><th class="markdownTableHeadRight">Skipped  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">native_sim</span>  </td><td class="markdownTableBodyRight">63  </td><td class="markdownTableBodyRight">63  </td><td class="markdownTableBodyRight">0  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">Hardware, one <span class="tt">--phone-hci</span>  </td><td class="markdownTableBodyRight">63  </td><td class="markdownTableBodyRight">45  </td><td class="markdownTableBodyRight">18 (15 <span class="tt">virtual_only</span> + 3 <span class="tt">two_phones</span>)  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">Hardware, two <span class="tt">--phone-hci</span> adapters  </td><td class="markdownTableBodyRight">63  </td><td class="markdownTableBodyRight">48  </td><td class="markdownTableBodyRight">15 (<span class="tt">virtual_only</span>)  </td></tr>
+</table>
+<p>CI runs the <span class="tt">ble-e2e-tests</span> job and uploads the <span class="tt">ble-e2e-results</span> artifact (<span class="tt">ble-e2e.xml</span> and <span class="tt">ble-e2e-out/**/pump.log</span>, retained 5 days) on every outcome. These are product-level regression checks, not the SIG conformance inventory.</p>
+<p><b>No physical hardware bench run is recorded for this suite in this repository.</b> The hardware counts above are expected collection/execution totals, not recorded passes. Keep formal verification evidence and traceability in the external DHF; do not copy private SIG content or private DHF identifiers into this repository.</p>
 <h1 class="doxsection"><a class="anchor" id="setup"></a>
 Setup</h1>
 <div class="fragment"><div class="line">python3 -m venv .venv-e2e</div>
@@ -139,7 +154,7 @@ Virtual</h1>
 <div class="line">.venv-e2e/bin/pytest tests/ble_e2e -n 4</div>
 </div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="hardware"></a>
 Hardware</h1>
-<p>The tests remove the paired phone from the pump. Keep the pump disconnected from a body.</p>
+<p>The tests remove the paired phone from the pump. Keep the pump disconnected from any person. Build and flash the board-specific test image before running:</p>
 <div class="fragment"><div class="line"># Devkit as the phone&#39;s radio (once)</div>
 <div class="line">west build -d build_hci -b nrf52dk/nrf52832 ../zephyr/samples/bluetooth/hci_uart</div>
 <div class="line">west flash -d build_hci</div>
@@ -155,9 +170,19 @@ Hardware</h1>
 <div class="line">  -DOVERLAY_CONFIG=&quot;hw_insubox_headless.conf;shell.conf;$PWD/tests/ble_test.conf&quot;</div>
 <div class="line">west flash -d build_v02_e2e --esp-device /dev/ttyACM2</div>
 <div class="line"> </div>
+<div class="line"># InsuBox v0.3 test build (MCUboot sysbuild)</div>
+<div class="line">west build -d build_v03_e2e -b insubox_v0_3/nrf54lm20a/cpuapp --sysbuild app -- \</div>
+<div class="line">  -DOVERLAY_CONFIG=&quot;hw_insubox_headless.conf;shell.conf;$PWD/tests/ble_test.conf&quot;</div>
+<div class="line">west flash -d build_v03_e2e</div>
+<div class="line"> </div>
 <div class="line">.venv-e2e/bin/pytest tests/ble_e2e --pump-port /dev/ttyACM2 \</div>
-<div class="line">  --phone-hci serial:/dev/ttyACM0,1000000,rtscts --phone-hci serial:/dev/ttyACM4,1000000,rtscts</div>
-</div><!-- fragment --><p>Each test writes the pump's log to <span class="tt">pump.log</span> in its pytest temporary folder. </p>
+<div class="line">  --phone-hci serial:/dev/ttyACM0,1000000,rtscts --phone-hci serial:/dev/ttyACM4,1000000,rtscts \</div>
+<div class="line">  --basetemp=ble-bench-e2e-out --junitxml=ble-bench-e2e.xml</div>
+</div><!-- fragment --><p>Use the serial port (<span class="tt">--pump-port</span>) and flash method for the board under test. The v0.3 build uses MCUboot; first flash over SWD as shown, and subsequent updates over USB-C DFU as described in <a class="el" href="md_doc_2usb__dfu.html"><span class="tt">doc/usb_dfu.md</span></a>. <span class="tt">v0.3</span> HIL bring-up is still pending, so validate board, shell port and flash steps before recording v0.3 bench evidence. With one adapter, omit the second <span class="tt">--phone-hci</span>; the 3 <span class="tt">two_phones</span> tests skip. Runtime <span class="tt">pump.log</span> files are written in each test's pytest temporary folder. Use a fresh <span class="tt">--basetemp</span> directory or archive the previous <span class="tt">ble-bench-e2e-out</span> before a rerun; pytest clears the directory. Keep conformance and E2E basetemp directories separate so one suite cannot delete the other's logs.</p>
+<h2 class="doxsection"><a class="anchor" id="pending-bench-run-and-evidence"></a>
+Pending bench run and evidence</h2>
+<p>No E2E bench run has been recorded in this repository yet. Use a dedicated pump with no patient connection and a test build only; never use a worn pump. Before running, record the metadata listed in the conformance bench procedure: date/operator, pump serial and board, firmware and test commits, build/overlay paths, Bumble version and requirement hash, HCI adapter firmware/serial, command line and any shortened timeouts. Save the JUnit XML, per-test <span class="tt">pump.log</span>, serial console log and HCI traces outside git and attach them to the external DHF verification record. Capture HCI traces by setting <span class="tt">BUMBLE_SNOOPER</span> before each pytest invocation as described in the conformance bench procedure; if a trace cannot be captured, record why and mark the bench evidence package incomplete.</p>
+<p>The <span class="tt">virtual_only</span> cases need separate manual bench coverage because they prime the pump, change battery state, or deliver/cancel a bolus or TBR. Those follow-ups overlap the hardware-blocked conformance cases listed in <a class="el" href="dir_b587b202e92cb2a4a2797286b73afae3.html#blocked-cases">`tests/ble_conformance/README.md`</a>. </p>
 </div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">

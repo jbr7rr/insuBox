@@ -50,6 +50,7 @@ var NAVTREE =
       [ "4. Build &amp; Configuration Layers", "md_doc_2architecture.html#autotoc_md4-build--configuration-layers", null ]
     ] ],
     [ "InsuBox Bluetooth Interface Specification", "md_doc_2ble__interface__spec.html", [
+      [ "Verification", "md_doc_2ble__interface__spec.html#verification", null ],
       [ "1. Overview &amp; Design Principles", "md_doc_2ble__interface__spec.html#autotoc_md1-overview--design-principles", [
         [ "Phone Access", "md_doc_2ble__interface__spec.html#phone-access", null ],
         [ "Bluetooth Device Profile", "md_doc_2ble__interface__spec.html#bluetooth-device-profile", null ]
@@ -91,7 +92,7 @@ var NAVTREE =
         [ "2.1 Code Formatting (<span class=\"tt\">clang-format</span>)", "md_doc_2test__plan.html#autotoc_md21-code-formatting-clang-format", null ],
         [ "2.2 Unit Tests (<span class=\"tt\">./run_tests.sh</span> / <span class=\"tt\">west twister</span>)", "md_doc_2test__plan.html#autotoc_md22-unit-tests-run_testssh--west-twister", null ],
         [ "2.3 Code Coverage (<span class=\"tt\">gcovr</span> — Matches CI)", "md_doc_2test__plan.html#autotoc_md23-code-coverage-gcovr--matches-ci", null ],
-        [ "2.4 BLE End-to-End Tests", "md_doc_2test__plan.html#autotoc_md24-ble-end-to-end-tests", null ],
+        [ "2.4 BLE Test Suites", "md_doc_2test__plan.html#autotoc_md24-ble-test-suites", null ],
         [ "2.5 Build &amp; Clinical Config Segregation Checks", "md_doc_2test__plan.html#autotoc_md25-build--clinical-config-segregation-checks", null ]
       ] ],
       [ "3. Writing New Unit Tests", "md_doc_2test__plan.html#autotoc_md3-writing-new-unit-tests", null ]
@@ -162,17 +163,17 @@ var NAVTREEINDEX =
 "classhmi__ui_1_1TimeScreen.html#a019c99fea187f8f0e5e53fc07c3cf94f",
 "dir_511c94d0dcfb88e7c4bf7a2fd8654f04.html",
 "md_doc_2ble__interface__spec.html#status-available-now",
-"namespaceconftest.html#a2b77421356fd2dca72f67c55bb8f1dc4",
-"namespacetest__commands.html#ab45265fbef37a6715b48a72914e75d5c",
-"namespacetest__ids__command.html#ad764ef6daf316d556f8bf07ad4696aae",
-"namespacetest__ids__status__reader.html#a4fd7d374e344e5a4d40a662ffa674331",
-"pump_2fakeInclude_2zephyr_2drivers_2gpio_8h.html#a6790a736e0765bf8afe048934982ab5f",
-"structExpectedPlace.html",
-"structPumpService_1_1PendingAnnunciationLog.html#a8f4e64fbcf73b70142622ce5045eccaa",
-"structhmi__ui_1_1HoldConfirmConfig.html#a85f7d99f0b3a64c9676bed81c3ac1beb",
-"tst__CurrentTimeCodec_8cpp.html#a4f218a8a891024a43233a988481a5b30",
-"tst__InsuBoxDevice_8cpp.html#ac71a4a978e4f5a11c080e6cfe5f2f087",
-"tst__PumpService_8cpp.html#aad4e80d7461d6ccb079e5422f9c4b95f"
+"namespaceconftest.html#a23b76e9713a93d6d152156503536229f",
+"namespacetest__commands.html#ab2aa0ac7cfd6f0d2a00ed7b024bcf7c0",
+"namespacetest__ids__command.html#ad6c3fd87b37d935ba2b72823700f4ac4",
+"namespacetest__ids__status__reader.html#a4f1e529826cab519169c474b49e962dd",
+"pump_2fakeInclude_2zephyr_2drivers_2gpio_8h.html#a5167a1984f366c2a4125ddbbc44d040b",
+"structExpectedChange.html#ae57d1928fb8190fc4aded7e2040a7084",
+"structPumpService_1_1PendingAnnunciationLog.html#a2d90c0e59e7a7d573fb6bc0ce03a3462",
+"structhmi__ui_1_1HoldConfirmConfig.html#a5e4eead671bf60c2dc540200f0f5656a",
+"tst__CurrentTimeCodec_8cpp.html#a4af33e2cf8773bfdae8688288a80def0",
+"tst__InsuBoxDevice_8cpp.html#ac68394c878d44ce26cc23cfc3605a259",
+"tst__PumpService_8cpp.html#aabfe550421cd8dd017f325f20168d91e"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

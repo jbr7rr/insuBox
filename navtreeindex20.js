@@ -1,5 +1,6 @@
 var NAVTREEINDEX20 =
 {
+"structExpectedChange.html#ae57d1928fb8190fc4aded7e2040a7084":[8,0,72,0],
 "structExpectedPlace.html":[8,0,73],
 "structExpectedPlace.html#a4fe9723911545e3668c9cb350463cc7a":[8,0,73,2],
 "structExpectedPlace.html#a5db8d91dc0114e3ef1752c60c3b9a150":[8,0,73,1],
@@ -248,6 +249,5 @@ var NAVTREEINDEX20 =
 "structPumpService_1_1LoggedTbr.html#a4a980480074f7512e18b725b7a471192":[8,0,136,10,3],
 "structPumpService_1_1LoggedTbr.html#a9267c99211b91f8905575d044c721b4f":[8,0,136,10,2],
 "structPumpService_1_1LoggedTbr.html#ae77aaff2c5723c3da20353d4e777b57b":[8,0,136,10,1],
-"structPumpService_1_1PendingAnnunciationLog.html":[8,0,136,7],
-"structPumpService_1_1PendingAnnunciationLog.html#a2d90c0e59e7a7d573fb6bc0ce03a3462":[8,0,136,7,2]
+"structPumpService_1_1PendingAnnunciationLog.html":[8,0,136,7]
 };

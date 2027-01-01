@@ -95,6 +95,14 @@ $(function(){initNavTree('md_doc_2ble__interface__spec.html','',''); });
 <blockquote class="doxtable">
 <p><b>Disclaimer:</b> Compatibility with any Bluetooth SIG specification is not formally certified or claimed by this document. This document is an engineering guideline for the InsuBox firmware BLE interface. </p>
 </blockquote>
+<h1 class="doxsection"><a class="anchor" id="verification"></a>
+Verification</h1>
+<ul>
+<li>Product-level BLE behavior: <a class="el" href="dir_7027c30fd26e9385c7c184b608bef92f.html"><span class="tt">tests/ble_e2e/README.md</span></a>.</li>
+<li>SIG service pre-compliance cases, coverage, deviations, blocked cases and evidence: <a class="el" href="dir_b587b202e92cb2a4a2797286b73afae3.html"><span class="tt">tests/ble_conformance/README.md</span></a>.</li>
+<li>Overall verification strategy: <a class="el" href="md_doc_2test__plan.html"><span class="tt">doc/test_plan.md</span></a> §2.4.</li>
+</ul>
+<p>These are engineering checks, not a Bluetooth qualification or clinical verification result.</p>
 <hr  />
 <h1 class="doxsection"><a class="anchor" id="autotoc_md1-overview--design-principles"></a>
 1. Overview &amp; Design Principles</h1>
@@ -143,6 +151,7 @@ Bluetooth Device Profile</h2>
 <h1 class="doxsection"><a class="anchor" id="autotoc_md2-insulin-delivery-service-ids"></a>
 2. Insulin Delivery Service (IDS)</h1>
 <p>Implements the <a href="https://www.bluetooth.com/specifications/specs/insulin-delivery-service-1-0-1/">Bluetooth Insulin Delivery Service 1.0.1</a> and <a href="https://www.bluetooth.com/specifications/specs/insulin-delivery-profile-1-0-1/">Insulin Delivery Profile 1.0.1</a>.</p>
+<p>Verification: IDS conformance cases in <a href="../tests/ble_conformance/test_ids_gatt.py"><span class="tt">test_ids_gatt.py</span></a>, <a href="../tests/ble_conformance/test_ids_status_reader.py"><span class="tt">test_ids_status_reader.py</span></a>, <a href="../tests/ble_conformance/test_ids_command.py"><span class="tt">test_ids_command.py</span></a>, <a href="../tests/ble_conformance/test_ids_history.py"><span class="tt">test_ids_history.py</span></a> and <a href="../tests/ble_conformance/test_ids_common_errors.py"><span class="tt">test_ids_common_errors.py</span></a>; IDP sensor advertising cases in <a href="../tests/ble_conformance/test_idp.py"><span class="tt">test_idp.py</span></a>.</p>
 <ul>
 <li>All mandatory IDS characteristics shall be implemented (IDD Status Changed, IDD Status, IDD Annunciation Status, IDD Features, IDD Status Reader Control Point).</li>
 <li>The following optional characteristics shall also be implemented:<ul>
@@ -193,6 +202,7 @@ Status (available now)</h2>
 <li>System ID (from the chip ID, with a locally administered OUI)</li>
 </ul>
 <p>Readable without pairing, which is only possible while the pairing window is open.</p>
+<p>Verification: DIS conformance cases in <a href="../tests/ble_conformance/test_dis.py"><span class="tt">test_dis.py</span></a>.</p>
 <hr  />
 <h1 class="doxsection"><a class="anchor" id="autotoc_md4-current-time-service-cts"></a>
 4. Current Time Service (CTS)</h1>
@@ -205,6 +215,7 @@ Status (available now)</h2>
 <li>When the phone writes another time zone, the pump asks the user to confirm it, or uses it at once if the user chose "Automatic". When only the DST offset differs, the pump follows the phone.</li>
 <li>A changed time zone or DST offset is not a clock change and does not block delivery.</li>
 </ul>
+<p>Verification: CTS conformance cases in <a href="../tests/ble_conformance/test_cts.py"><span class="tt">test_cts.py</span></a>.</p>
 <hr  />
 <h1 class="doxsection"><a class="anchor" id="autotoc_md5-battery-service-bas"></a>
 5. Battery Service (BAS)</h1>
@@ -213,6 +224,7 @@ Status (available now)</h2>
 <li>Reading and notifications require the authenticated bond, as the Insulin Delivery Profile (6.1) recommends.</li>
 <li>Changes are notified, also after a reconnect. Reading fails while the battery is not measured.</li>
 </ul>
+<p>Verification: BAS conformance cases in <a href="../tests/ble_conformance/test_bas.py"><span class="tt">test_bas.py</span></a>.</p>
 <hr  />
 <h1 class="doxsection"><a class="anchor" id="autotoc_md6-bond-management-service-bms"></a>
 6. Bond Management Service (BMS)</h1>

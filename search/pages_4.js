@@ -2,7 +2,7 @@ var searchData=
 [
   ['4_0',['&lt;span class=&quot;tt&quot;&gt;CgmService&lt;/span&gt; &amp;amp; &lt;span class=&quot;tt&quot;&gt;AidService&lt;/span&gt; (Class B — Planned, Phase 4)',['../md_doc_2architecture.html#cgmservice--aidservice-class-b--planned-phase-4',1,'']]],
   ['4_20—_20standalone_20aid_20loop_20dexcom_20g7_20aidservice_1',['Phase 4 — Standalone AID Loop (Dexcom G7 + &lt;span class=&quot;tt&quot;&gt;AidService&lt;/span&gt;)',['../md_doc_2roadmap.html#phase-4--standalone-aid-loop-dexcom-g7--aidservice',1,'']]],
-  ['4_20ble_20end_20to_20end_20tests_2',['2.4 BLE End-to-End Tests',['../md_doc_2test__plan.html#autotoc_md24-ble-end-to-end-tests',1,'']]],
+  ['4_20ble_20test_20suites_2',['2.4 BLE Test Suites',['../md_doc_2test__plan.html#autotoc_md24-ble-test-suites',1,'']]],
   ['4_20build_20configuration_20layers_3',['4. Build &amp;amp; Configuration Layers',['../md_doc_2architecture.html#autotoc_md4-build--configuration-layers',1,'']]],
   ['4_20current_20time_20service_20cts_4',['4. Current Time Service (CTS)',['../md_doc_2ble__interface__spec.html#autotoc_md4-current-time-service-cts',1,'']]],
   ['4_20g7_20protocol_20verification_5',['Dexcom G7 Pairing Payload &lt;em&gt;(Pending Phase 4 G7 Protocol Verification)&lt;/em&gt;',['../md_doc_2ble__interface__spec.html#dexcom-g7-pairing-payload-pending-phase-4-g7-protocol-verification',1,'']]],

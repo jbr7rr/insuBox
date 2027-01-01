@@ -1,5 +1,6 @@
 var NAVTREEINDEX23 =
 {
+"tst__CurrentTimeCodec_8cpp.html#a4af33e2cf8773bfdae8688288a80def0":[9,0,4,3,1,4,1],
 "tst__CurrentTimeCodec_8cpp.html#a4f218a8a891024a43233a988481a5b30":[9,0,4,3,1,4,3],
 "tst__CurrentTimeCodec_8cpp.html#abc8f114cc31705f71d62c1ee77b97a04":[9,0,4,3,1,4,4],
 "tst__CurrentTimeCodec_8cpp.html#acafc6d7ba86f40ce397c85844ba4b9b7":[9,0,4,3,1,4,2],
@@ -248,6 +249,5 @@ var NAVTREEINDEX23 =
 "tst__InsuBoxDevice_8cpp.html#ab45e577554e56a97e539b5aef4211453":[9,0,4,3,8,9,1],
 "tst__InsuBoxDevice_8cpp.html#ac0ccb98da1d7eb27231e06962c130aaa":[9,0,4,3,8,9,54],
 "tst__InsuBoxDevice_8cpp.html#ac506a3e4a9f4267beea9b3fe0ddbe624":[9,0,4,3,8,9,10],
-"tst__InsuBoxDevice_8cpp.html#ac63116bee31d53fcbce9d3d85f2e3b04":[9,0,4,3,8,9,32],
-"tst__InsuBoxDevice_8cpp.html#ac68394c878d44ce26cc23cfc3605a259":[9,0,4,3,8,9,46]
+"tst__InsuBoxDevice_8cpp.html#ac63116bee31d53fcbce9d3d85f2e3b04":[9,0,4,3,8,9,32]
 };

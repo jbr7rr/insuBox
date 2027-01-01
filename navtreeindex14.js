@@ -1,6 +1,7 @@
 var NAVTREEINDEX14 =
 {
-"md_doc_2ble__interface__spec.html#status-available-now":[3,1,0],
+"md_doc_2ble__interface__spec.html#status-available-now":[3,2,0],
+"md_doc_2ble__interface__spec.html#verification":[3,0],
 "md_doc_2roadmap.html":[4],
 "md_doc_2roadmap.html#phase-0--governance-docs-cleanup--ci-foundation":[4,0],
 "md_doc_2roadmap.html#phase-1--existing-code-cleanup-hardware-driver-polish--unit-test-baseline":[4,1],
@@ -13,7 +14,7 @@ var NAVTREEINDEX14 =
 "md_doc_2test__plan.html#autotoc_md21-code-formatting-clang-format":[5,1,0],
 "md_doc_2test__plan.html#autotoc_md22-unit-tests-run_testssh--west-twister":[5,1,1],
 "md_doc_2test__plan.html#autotoc_md23-code-coverage-gcovr--matches-ci":[5,1,2],
-"md_doc_2test__plan.html#autotoc_md24-ble-end-to-end-tests":[5,1,3],
+"md_doc_2test__plan.html#autotoc_md24-ble-test-suites":[5,1,3],
 "md_doc_2test__plan.html#autotoc_md25-build--clinical-config-segregation-checks":[5,1,4],
 "md_doc_2test__plan.html#autotoc_md3-writing-new-unit-tests":[5,2],
 "md_doc_2usb__dfu.html":[6],
@@ -248,6 +249,5 @@ var NAVTREEINDEX14 =
 "namespaceconftest.html":[7,0,7],
 "namespaceconftest.html#a06e36a21b4ff7cec7e735f572f30cdca":[7,0,7,2],
 "namespaceconftest.html#a149410f30ea0b20420f0ff9e8c86670d":[7,0,7,14],
-"namespaceconftest.html#a21c276c2ad8e647481907503404899be":[7,0,7,3],
-"namespaceconftest.html#a23b76e9713a93d6d152156503536229f":[7,0,7,6]
+"namespaceconftest.html#a21c276c2ad8e647481907503404899be":[7,0,7,3]
 };

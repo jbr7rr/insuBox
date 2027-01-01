@@ -1,5 +1,6 @@
 var NAVTREEINDEX21 =
 {
+"structPumpService_1_1PendingAnnunciationLog.html#a2d90c0e59e7a7d573fb6bc0ce03a3462":[8,0,136,7,2],
 "structPumpService_1_1PendingAnnunciationLog.html#a8f4e64fbcf73b70142622ce5045eccaa":[8,0,136,7,0],
 "structPumpService_1_1PendingAnnunciationLog.html#aa1bf94f93f303f139ce11499058d8338":[8,0,136,7,3],
 "structPumpService_1_1PendingAnnunciationLog.html#ac3a1c35f754b4ba0e0cbc2013929e52b":[8,0,136,7,1],
@@ -248,6 +249,5 @@ var NAVTREEINDEX21 =
 "structhmi__ui_1_1HoldConfirmConfig.html":[8,0,2,7],
 "structhmi__ui_1_1HoldConfirmConfig.html#a46262b8c7c2272578be243aeb75b4f95":[7,0,13,7,2],
 "structhmi__ui_1_1HoldConfirmConfig.html#a46262b8c7c2272578be243aeb75b4f95":[8,0,2,7,2],
-"structhmi__ui_1_1HoldConfirmConfig.html#a5e4eead671bf60c2dc540200f0f5656a":[7,0,13,7,3],
-"structhmi__ui_1_1HoldConfirmConfig.html#a5e4eead671bf60c2dc540200f0f5656a":[8,0,2,7,3]
+"structhmi__ui_1_1HoldConfirmConfig.html#a5e4eead671bf60c2dc540200f0f5656a":[7,0,13,7,3]
 };
