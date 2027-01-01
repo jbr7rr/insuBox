@@ -14,12 +14,9 @@
  */
 namespace ids_history_codec
 {
-    /// Record numbers reserved for one entry, so a number never changes and needs no storage. Not all are used.
-    constexpr uint32_t NUMBERS_PER_ENTRY = 4U;
-
     struct Records
     {
-        std::array<IdsPacket, 3> packets{};
+        std::array<IdsPacket, MAX_IDS_RECORDS_PER_ENTRY> packets{};
         size_t count{0U};
     };
 
@@ -27,8 +24,8 @@ namespace ids_history_codec
      * @brief Encode one entry.
      *
      * @param entry Entry of the pump history.
-     * @return Its records in order. Record `i` has number `entry.sequence * NUMBERS_PER_ENTRY + i`. Empty if IDS has no
-     * event for this entry.
+     * @return Its records in order. Record `i` has number `entry.sequence + i`. Empty if IDS has no event for this
+     * entry.
      */
     Records encode(const LedgerLogEntry &entry);
 } // namespace ids_history_codec

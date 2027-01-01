@@ -247,26 +247,27 @@ TEST(DeliveryLedgerTest, RingLogWrapsDeterministicallyWithMonotonicSequence)
     ASSERT_EQ(ledger.init(), 0);
 
     const size_t totalWrites = DeliveryLedger::MAX_LOG_ENTRIES + 10U;
+    constexpr uint32_t ALARM_RECORDS = 3U;
 
     // Act
     for (size_t i = 0U; i < totalWrites; ++i)
     {
-        ASSERT_EQ(ledger.appendLog(LedgerEventType::ALARM, 0.0f, static_cast<uint16_t>(i), 1700000000 + i), 0);
+        ASSERT_EQ(ledger.appendLog(LedgerEventType::ALARM, 0.0f, static_cast<uint16_t>(i + 1U), 1700000000 + i), 0);
     }
 
     // Assert
     EXPECT_EQ(ledger.getLogCount(), DeliveryLedger::MAX_LOG_ENTRIES);
-    EXPECT_EQ(ledger.getNextLogSequence(), totalWrites + 1U);
+    EXPECT_EQ(ledger.getNextLogSequence(), 1U + static_cast<uint32_t>(totalWrites) * ALARM_RECORDS);
 
     LedgerLogEntry oldest{};
     ASSERT_TRUE(ledger.getLogEntry(0U, oldest));
-    EXPECT_EQ(oldest.sequence, 11U);
-    EXPECT_EQ(oldest.code, 10U);
+    EXPECT_EQ(oldest.sequence, 1U + 10U * ALARM_RECORDS);
+    EXPECT_EQ(oldest.code, 11U);
 
     LedgerLogEntry newest{};
     ASSERT_TRUE(ledger.getLogEntry(DeliveryLedger::MAX_LOG_ENTRIES - 1U, newest));
-    EXPECT_EQ(newest.sequence, totalWrites);
-    EXPECT_EQ(newest.code, totalWrites - 1U);
+    EXPECT_EQ(newest.sequence, 1U + static_cast<uint32_t>(totalWrites - 1U) * ALARM_RECORDS);
+    EXPECT_EQ(newest.code, totalWrites);
 
     EXPECT_FALSE(ledger.getLogEntry(DeliveryLedger::MAX_LOG_ENTRIES, newest));
 }
@@ -730,7 +731,7 @@ TEST(DeliveryLedgerTest, PagedHistoryRetains1024EventsAcrossRebootWithSinglePage
         }
 
         EXPECT_EQ(ledger.getLogCount(), DeliveryLedger::MAX_LOG_ENTRIES);
-        EXPECT_EQ(oldestSequence(ledger), 51U);
+        EXPECT_EQ(oldestSequence(ledger), 1U + 50U * 3U);
     }
 
     // Act — reload across reboot and paginate via readLogPageBySequence
@@ -738,9 +739,10 @@ TEST(DeliveryLedgerTest, PagedHistoryRetains1024EventsAcrossRebootWithSinglePage
     ASSERT_EQ(rebooted.init(), 0);
 
     // Assert
+    constexpr uint32_t BOLUS_RECORDS = 3U;
     EXPECT_EQ(rebooted.getLogCount(), DeliveryLedger::MAX_LOG_ENTRIES);
-    EXPECT_EQ(oldestSequence(rebooted), 51U);
-    EXPECT_EQ(rebooted.getNextLogSequence(), totalWrites + 1U);
+    EXPECT_EQ(oldestSequence(rebooted), 1U + 50U * BOLUS_RECORDS);
+    EXPECT_EQ(rebooted.getNextLogSequence(), 1U + static_cast<uint32_t>(totalWrites) * BOLUS_RECORDS);
 
     // Invalid args
     size_t count = 99U;
@@ -748,10 +750,10 @@ TEST(DeliveryLedgerTest, PagedHistoryRetains1024EventsAcrossRebootWithSinglePage
     EXPECT_FALSE(rebooted.readLogPageBySequence(1U, nullptr, 16U, count));
     EXPECT_FALSE(rebooted.readLogPageBySequence(1U, pageBuf.data(), 0U, count));
 
-    // Export all 1024 entries in 16-entry RACP pages and verify strict ascending sequence order
-    uint32_t cursor = 1U; // Below oldest -> clamps to oldest (51)
+    // Export all entries in 16-entry RACP pages and verify strict ascending sequence order
+    uint32_t cursor = 1U; // Below oldest -> clamps to oldest
     size_t exported = 0U;
-    uint32_t expectedSeq = 51U;
+    uint32_t expectedIdx = 50U;
     while (exported < DeliveryLedger::MAX_LOG_ENTRIES + 16U)
     {
         ASSERT_TRUE(rebooted.readLogPageBySequence(cursor, pageBuf.data(), pageBuf.size(), count));
@@ -761,12 +763,12 @@ TEST(DeliveryLedgerTest, PagedHistoryRetains1024EventsAcrossRebootWithSinglePage
         }
         for (size_t i = 0U; i < count; ++i)
         {
-            EXPECT_EQ(pageBuf[i].sequence, expectedSeq);
-            EXPECT_EQ(pageBuf[i].code, static_cast<uint16_t>(expectedSeq - 1U));
-            ++expectedSeq;
+            EXPECT_EQ(pageBuf[i].sequence, 1U + expectedIdx * BOLUS_RECORDS);
+            EXPECT_EQ(pageBuf[i].code, static_cast<uint16_t>(expectedIdx));
+            ++expectedIdx;
         }
         exported += count;
-        cursor = pageBuf[count - 1U].sequence + 1U;
+        cursor = pageBuf[count - 1U].sequence + idsRecordCount(pageBuf[count - 1U]);
     }
     EXPECT_EQ(exported, DeliveryLedger::MAX_LOG_ENTRIES);
 }
@@ -845,15 +847,16 @@ TEST(DeliveryLedgerTest, MissingMiddlePagePreservesSurvivingHistoryAndTransientR
     EXPECT_EQ(rebooted.getLogCount(), 64U);
     EXPECT_EQ(oldestSequence(rebooted), 1U);
 
+    constexpr uint32_t ALARM_RECORDS = 3U;
     LedgerLogEntry entry{};
     ASSERT_TRUE(rebooted.getLogEntry(0U, entry));
     EXPECT_EQ(entry.sequence, 1U);
     ASSERT_TRUE(rebooted.getLogEntry(31U, entry));
-    EXPECT_EQ(entry.sequence, 32U);
+    EXPECT_EQ(entry.sequence, 1U + 31U * ALARM_RECORDS);
     ASSERT_TRUE(rebooted.getLogEntry(32U, entry));
-    EXPECT_EQ(entry.sequence, 65U);
+    EXPECT_EQ(entry.sequence, 1U + 64U * ALARM_RECORDS);
     ASSERT_TRUE(rebooted.getLogEntry(63U, entry));
-    EXPECT_EQ(entry.sequence, 96U);
+    EXPECT_EQ(entry.sequence, 1U + 95U * ALARM_RECORDS);
 
     // Paginate across the missing middle page via readLogPageBySequence
     std::array<LedgerLogEntry, 64> exported{};
@@ -863,9 +866,9 @@ TEST(DeliveryLedgerTest, MissingMiddlePagePreservesSurvivingHistoryAndTransientR
     EXPECT_EQ(outCount, 64U);
     EXPECT_TRUE(gapDetected);
     EXPECT_EQ(exported[0].sequence, 1U);
-    EXPECT_EQ(exported[31].sequence, 32U);
-    EXPECT_EQ(exported[32].sequence, 65U);
-    EXPECT_EQ(exported[63].sequence, 96U);
+    EXPECT_EQ(exported[31].sequence, 1U + 31U * ALARM_RECORDS);
+    EXPECT_EQ(exported[32].sequence, 1U + 64U * ALARM_RECORDS);
+    EXPECT_EQ(exported[63].sequence, 1U + 95U * ALARM_RECORDS);
 
     // Act — transient I/O error on lg00 during boot must NOT delete lg00 from storage
     storage.setFailReadKey(StorageKey::LOG_PAGE_BASE);
@@ -900,18 +903,18 @@ TEST(DeliveryLedgerTest, MissingMiddlePagePreservesSurvivingHistoryAndTransientR
     // While lg01 is still unreadable, append must fail closed instead of overwriting lg01 with seq 33
     EXPECT_EQ(postBoot.appendLog(LedgerEventType::REFERENCE_TIME, 0.0f, 0U, 1700010000), -EIO);
 
-    // Clear transient error, append before reboot -> rescans lg01, preserves all 48 entries, assigns seq 49
+    // Clear transient error, append before reboot -> rescans lg01, preserves all 48 entries, assigns next IDS seq
     storage2.clearFailReadKey();
     ASSERT_EQ(postBoot.appendLog(LedgerEventType::REFERENCE_TIME, 0.0f, 0U, 1700010000), 0);
     EXPECT_EQ(postBoot.getLogCount(), 49U);
-    EXPECT_EQ(postBoot.getNextLogSequence(), 50U);
+    EXPECT_EQ(postBoot.getNextLogSequence(), 1U + 48U * ALARM_RECORDS + 1U);
 
     DeliveryLedger afterReboot(storage2);
     ASSERT_EQ(afterReboot.init(), 0);
     EXPECT_EQ(afterReboot.getLogCount(), 49U);
     LedgerLogEntry last{};
     ASSERT_TRUE(afterReboot.getLogEntry(48U, last));
-    EXPECT_EQ(last.sequence, 49U);
+    EXPECT_EQ(last.sequence, 1U + 48U * ALARM_RECORDS);
     EXPECT_EQ(last.type, LedgerEventType::REFERENCE_TIME);
 }
 
@@ -1748,7 +1751,7 @@ namespace
         while (ledger.readLogPageBySequence(first, page.data(), page.size(), count) && count > 0U)
         {
             all.insert(all.end(), page.begin(), page.begin() + count);
-            const uint32_t next = all.back().sequence + 1U;
+            const uint32_t next = all.back().sequence + idsRecordCount(all.back());
             if (next <= first)
             {
                 ADD_FAILURE() << "The log does not go on after " << first;
@@ -1805,7 +1808,7 @@ TEST(DeliveryLedgerTest, logComplete_Should_SaveTheNewestEntry_So_ItsNumberIsNot
     ASSERT_EQ(entries.size(), 2U);
     EXPECT_EQ(entries[0].code, 100U);
     EXPECT_EQ(entries[1].code, 101U);
-    EXPECT_EQ(entries[1].sequence, unsaved + 1U);
+    EXPECT_EQ(entries[1].sequence, unsaved + 3U);
 }
 
 TEST(DeliveryLedgerTest, log_Should_NotStartANewPage_While_TheFullOneIsNotSaved)
@@ -1829,8 +1832,121 @@ TEST(DeliveryLedgerTest, log_Should_NotStartANewPage_While_TheFullOneIsNotSaved)
     for (uint16_t i = 0U; i < entries.size(); ++i)
     {
         EXPECT_EQ(entries[i].code, i);
-        EXPECT_EQ(entries[i].sequence, i + 1U);
+        EXPECT_EQ(entries[i].sequence, 1U + static_cast<uint32_t>(i) * 3U);
     }
+}
+
+TEST(DeliveryLedgerTest, InternalAuditEntriesConsumeNoSequenceNumbersAndAreSkippedByExport)
+{
+    // Arrange: mix exported entries with 0-record internal audit entries
+    InMemoryStorage storage;
+    DeliveryLedger ledger(storage);
+    ASSERT_EQ(ledger.init(), 0);
+
+    ASSERT_EQ(ledger.appendLog(LedgerEventType::BOLUS_DELIVERED, 1.5f, 10U, 1700000000), 0); // seq 1..3
+    ASSERT_EQ(ledger.appendLog(LedgerEventType::BASAL_DELIVERED, 0.1f, 0U, 1700000060), 0);  // 0 records
+    ASSERT_EQ(ledger.appendLog(LedgerEventType::RETRACT, 0.0f, 0U, 1700000120), 0);          // 0 records
+    ASSERT_EQ(ledger.appendLog(LedgerEventType::BASAL_MISSED, 0.05f, 1U, 1700000180), 0);    // 0 records
+    ASSERT_EQ(ledger.appendLog(LedgerEventType::FAULT, 0.0f, static_cast<uint16_t>(AnnunciationType::SYSTEM_ISSUE),
+                               1700000240, history_detail::pack(0U, AnnunciationEventState::AUDIT)),
+              0);                                                                          // 0 records
+    ASSERT_EQ(ledger.appendLog(LedgerEventType::REFERENCE_TIME, 0.0f, 0U, 1700000300), 0); // seq 4
+
+    // Assert: internal log retains all 6 entries, while export sees only the 2 exported entries with dense IDs
+    EXPECT_EQ(ledger.getLogCount(), 6U);
+    EXPECT_EQ(ledger.getNextLogSequence(), 5U);
+
+    const auto exported = readLog(ledger, 1U);
+    ASSERT_EQ(exported.size(), 2U);
+    EXPECT_EQ(exported[0].type, LedgerEventType::BOLUS_DELIVERED);
+    EXPECT_EQ(exported[0].sequence, 1U);
+    EXPECT_EQ(exported[1].type, LedgerEventType::REFERENCE_TIME);
+    EXPECT_EQ(exported[1].sequence, 4U);
+
+    // Mid-multipart cursor (3 is inside bolus 1..3) still returns the bolus entry
+    const auto midMultipart = readLog(ledger, 3U);
+    ASSERT_EQ(midMultipart.size(), 2U);
+    EXPECT_EQ(midMultipart[0].sequence, 1U);
+    EXPECT_EQ(midMultipart[1].sequence, 4U);
+}
+
+TEST(DeliveryLedgerTest, ZeroRecordPagePreservesChronologicalPageOrderAcrossReboot)
+{
+    // Arrange: fill an entire page with 0-record internal entries, then append an exported entry on the next page
+    InMemoryStorage storage;
+    {
+        DeliveryLedger ledger(storage);
+        ASSERT_EQ(ledger.init(), 0);
+        for (size_t i = 0U; i < DeliveryLedger::LOG_PAGE_ENTRIES; ++i)
+        {
+            ASSERT_EQ(ledger.appendLog(LedgerEventType::BASAL_DELIVERED, 0.1f, 0U, 1700000000 + i), 0);
+        }
+        ASSERT_EQ(ledger.appendLog(LedgerEventType::REFERENCE_TIME, 0.0f, 0U, 1700001000), 0);
+        ASSERT_EQ(ledger.appendLog(LedgerEventType::PRIME, 1.0f, 0U, 1700001060), 0);
+    }
+
+    // Act: reboot and verify page ordering + next sequence + export
+    DeliveryLedger rebooted(storage);
+    ASSERT_EQ(rebooted.init(), 0);
+    EXPECT_EQ(rebooted.getLogCount(), DeliveryLedger::LOG_PAGE_ENTRIES + 2U);
+    EXPECT_EQ(rebooted.getNextLogSequence(), 4U);
+
+    const auto exported = readLog(rebooted, 1U);
+    ASSERT_EQ(exported.size(), 2U);
+    EXPECT_EQ(exported[0].type, LedgerEventType::REFERENCE_TIME);
+    EXPECT_EQ(exported[0].sequence, 1U);
+    EXPECT_EQ(exported[1].type, LedgerEventType::PRIME);
+    EXPECT_EQ(exported[1].sequence, 2U);
+}
+
+TEST(DeliveryLedgerTest, OrphanedLeadingBasalProfileBlockIsOmittedAfterRolloverAcrossReboot)
+{
+    // Arrange: 2-block profile (block 1 = seq 1..2, block 2 = seq 3) still complete before rollover
+    InMemoryStorage storage;
+    {
+        DeliveryLedger ledger(storage);
+        ASSERT_EQ(ledger.init(), 0);
+        ASSERT_EQ(ledger.appendLog(LedgerEventType::BASAL_PROFILE_BLOCK_CHANGED, 1.0f, 720U, 1700000000,
+                                   history_detail::pack(1U, 1U)),
+                  0);
+        ASSERT_EQ(ledger.appendLog(LedgerEventType::BASAL_PROFILE_BLOCK_CHANGED, 1.0f, 720U, 1700000000,
+                                   history_detail::pack(2U, 1U)),
+                  0);
+
+        // Explicit mid-group cursor works while block 1 is still retained
+        std::array<LedgerLogEntry, 4> midGroup{};
+        size_t midCount = 0U;
+        ASSERT_TRUE(ledger.readLogPageBySequence(3U, midGroup.data(), midGroup.size(), midCount));
+        ASSERT_EQ(midCount, 1U);
+        EXPECT_EQ(midGroup[0].type, LedgerEventType::BASAL_PROFILE_BLOCK_CHANGED);
+        EXPECT_EQ(history_detail::low(midGroup[0].detail), 2U);
+        EXPECT_EQ(midGroup[0].sequence, 3U);
+
+        // Fill ring so the 2,304-entry cutoff evicts block 1 while keeping block 2
+        for (size_t i = 0U; i < DeliveryLedger::MAX_LOG_ENTRIES - 1U; ++i)
+        {
+            ASSERT_EQ(ledger.appendLog(LedgerEventType::REFERENCE_TIME, 0.0f, 0U, 1700000001 + static_cast<time_t>(i)),
+                      0);
+        }
+    }
+
+    // Act: reboot and export from sequence 0 (and directly from orphaned block 2's sequence 3)
+    DeliveryLedger rebooted(storage);
+    ASSERT_EQ(rebooted.init(), 0);
+
+    std::array<LedgerLogEntry, 4> fromStart{};
+    size_t startCount = 0U;
+    ASSERT_TRUE(rebooted.readLogPageBySequence(0U, fromStart.data(), fromStart.size(), startCount));
+    ASSERT_EQ(startCount, 4U);
+    EXPECT_EQ(fromStart[0].type, LedgerEventType::REFERENCE_TIME);
+    EXPECT_EQ(fromStart[0].sequence, 4U);
+
+    std::array<LedgerLogEntry, 4> fromOrphan{};
+    size_t orphanCount = 0U;
+    ASSERT_TRUE(rebooted.readLogPageBySequence(3U, fromOrphan.data(), fromOrphan.size(), orphanCount));
+    ASSERT_EQ(orphanCount, 4U);
+    EXPECT_EQ(fromOrphan[0].type, LedgerEventType::REFERENCE_TIME);
+    EXPECT_EQ(fromOrphan[0].sequence, 4U);
 }
 
 TEST(DeliveryLedgerTest, init_Should_LoadAllPersistedStateViaDirectReads)

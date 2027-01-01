@@ -34,7 +34,7 @@ namespace
     /// Type, number and offset of record `index` of the entry.
     Bytes header(uint16_t type, uint8_t index)
     {
-        const auto number = static_cast<uint8_t>(SEQUENCE * 4U + index);
+        const auto number = static_cast<uint8_t>(SEQUENCE + index);
         return {static_cast<uint8_t>(type & 0xFFU), static_cast<uint8_t>(type >> 8U), number, 0, 0, 0, 0, 0};
     }
 
@@ -124,6 +124,8 @@ TEST(IdsHistoryCodecTest, otherEvents_Should_FollowTheStandard)
                        header(0x00FF, 1) + Bytes{1} + units(12.5f) + units(20.0f) + Bytes{0xEB, 0x07, 1, 2}}));
     EXPECT_EQ(encode(LedgerEventType::BASAL_PROFILE_BLOCK_CHANGED, 0.8f, 1440U, history_detail::pack(1U, 1U)),
               (Records{referenceTime(), header(0x00F0, 1) + Bytes{1, 1, 0xA0, 0x05} + units(0.8f)}));
+    EXPECT_EQ(encode(LedgerEventType::BASAL_PROFILE_BLOCK_CHANGED, 1.1f, 720U, history_detail::pack(2U, 1U)),
+              (Records{header(0x00F0, 0) + Bytes{1, 2, 0xD0, 0x02} + units(1.1f)}));
     EXPECT_EQ(encode(LedgerEventType::THERAPY_STATE_CHANGED, 0.0f, TherapyStateCode::STOPPED, 0U),
               (Records{referenceTime(), header(0x0303, 1) + Bytes{0x55, 0x33}}));
     EXPECT_EQ(encode(LedgerEventType::THERAPY_STATE_CHANGED, 0.0f, TherapyStateCode::RESUMED, 0U),
@@ -165,19 +167,69 @@ TEST(IdsHistoryCodecTest, tbrEndedByRestart_Should_EncodeErrorAbort)
                        header(0x0099, 2) + Bytes{0} + units(0.5f) + units(1.2f)}));
 }
 
+TEST(IdsHistoryCodecTest, idsRecordCount_Should_MatchEncodedRecordCountForAllTypes)
+{
+    const auto check = [](LedgerEventType type, float unitsValue, uint16_t code, uint32_t detail) {
+        LedgerLogEntry entry{};
+        entry.sequence = SEQUENCE;
+        entry.type = type;
+        entry.units = unitsValue;
+        entry.code = code;
+        entry.detail = detail;
+        entry.timestamp = TIME;
+        EXPECT_EQ(idsRecordCount(entry), ids_history_codec::encode(entry).count)
+            << "type=" << static_cast<unsigned>(type) << " code=" << code << " detail=" << detail;
+    };
+
+    check(LedgerEventType::REFERENCE_TIME, 0.0f, 0U, 0U);
+    check(LedgerEventType::BOLUS_PROGRAMMED, 1.5f, 1U, 0x33U);
+    check(LedgerEventType::BOLUS_DELIVERED, 1.5f, 1U, 0x33U);
+    check(LedgerEventType::BOLUS_DELIVERED, NAN, 1U, 0x33U);
+    check(LedgerEventType::BOLUS_ABORTED, 1.5f, 1U, 0x33U);
+    check(LedgerEventType::BROWNOUT_RECONCILED, 1.5f, 1U, history_detail::pack(0x0FU, 1U));
+    check(LedgerEventType::BROWNOUT_RECONCILED, 0.1f, 0U, history_detail::pack(0x0FU, 0U));
+    check(LedgerEventType::BASAL_RATE_CHANGED, 0.8f, 0U, 1000U);
+    check(LedgerEventType::BASAL_PROFILE_BLOCK_CHANGED, 0.8f, 1440U, history_detail::pack(1U, 1U));
+    check(LedgerEventType::BASAL_PROFILE_BLOCK_CHANGED, 1.1f, 720U, history_detail::pack(2U, 1U));
+    check(LedgerEventType::TBR_STARTED, 0.5f, 30U, 1000U);
+    check(LedgerEventType::TBR_CHANGED, 0.5f, 30U, history_detail::pack(1000U, 5U));
+    check(LedgerEventType::TBR_ENDED, 0.5f, 0U, history_detail::pack(1000U, 5U));
+    check(LedgerEventType::THERAPY_STATE_CHANGED, 0.0f, TherapyStateCode::STOPPED, 0U);
+    check(LedgerEventType::DAILY_TOTAL, 10.0f, DailyTotalDetail::FIRST_DAY, 1000U);
+    check(LedgerEventType::DAILY_TOTAL, 10.0f, 1U, 1000U);
+    check(LedgerEventType::ALARM, 0.0f, static_cast<uint16_t>(AnnunciationType::OCCLUSION_DETECTED),
+          history_detail::pack(1U, AnnunciationEventState::PENDING));
+    check(LedgerEventType::FAULT, 0.0f, static_cast<uint16_t>(AnnunciationType::OCCLUSION_DETECTED),
+          history_detail::pack(1U, AnnunciationEventState::CONFIRMED));
+    check(LedgerEventType::FAULT, 0.0f, static_cast<uint16_t>(AnnunciationType::SYSTEM_ISSUE),
+          history_detail::pack(0U, AnnunciationEventState::AUDIT));
+    check(LedgerEventType::FAULT, 0.0f, 0U, history_detail::pack(0U, AnnunciationEventState::PENDING));
+    check(LedgerEventType::PRIME, 1.0f, 0U, 0U);
+    check(LedgerEventType::BASAL_DELIVERED, 0.1f, 0U, 0U);
+    check(LedgerEventType::RETRACT, 0.0f, 0U, 0U);
+    check(LedgerEventType::BASAL_MISSED, 0.05f, 1U, 0U);
+}
+
 class HistoryExportTest : public ::testing::Test
 {
 protected:
-    /// Entries from `mOldest` on: even ones are three records, odd ones none.
+    /// Exported entries from `mOldest` on: each `BOLUS_PROGRAMMED` consumes 3 consecutive IDS sequence numbers.
     HistoryPage read(uint32_t first)
     {
         HistoryPage page{first, mReadable};
-        for (uint32_t i = std::max(first, mOldest); mReadable && i < mEnd && page.count < page.entries.size(); ++i)
+        uint32_t seq = 1U;
+        for (uint32_t i = 0U; mReadable && i < mEnd && page.count < page.entries.size(); ++i)
         {
-            LedgerLogEntry &entry = page.entries[page.count++];
-            entry.sequence = i;
-            entry.timestamp = TIME;
-            entry.type = (i % 2U == 0U) ? LedgerEventType::BOLUS_PROGRAMMED : LedgerEventType::BASAL_MISSED;
+            const bool isExported = (i % 2U == 0U);
+            const uint32_t count = isExported ? 3U : 0U;
+            if (i >= mOldest && isExported && seq + count > first)
+            {
+                LedgerLogEntry &entry = page.entries[page.count++];
+                entry.sequence = seq;
+                entry.timestamp = TIME;
+                entry.type = LedgerEventType::BOLUS_PROGRAMMED;
+            }
+            seq += count;
         }
         return page;
     }
@@ -233,9 +285,11 @@ TEST_F(HistoryExportTest, all_Should_BeInOrderAndComplete_And_MatchTheCount)
     {
         mEnd = end;
         std::vector<uint32_t> expected{};
+        uint32_t seq = 1U;
         for (uint32_t i = 0U; i < end; i += 2U)
         {
-            expected.insert(expected.end(), {i * 4U, i * 4U + 1U, i * 4U + 2U});
+            expected.insert(expected.end(), {seq, seq + 1U, seq + 2U});
+            seq += 3U;
         }
         EXPECT_EQ(run({0x33, 0x33, 0x0F}), (Bytes{0x0F, 0x0F, 0x33, 0xF0})) << end;
         EXPECT_EQ(mNumbers, expected) << end;
@@ -246,26 +300,26 @@ TEST_F(HistoryExportTest, all_Should_BeInOrderAndComplete_And_MatchTheCount)
 
 TEST_F(HistoryExportTest, sync_Should_StartAtTheRequestedNumber)
 {
-    // From the last record of entry 38, and from a number that is not used
-    EXPECT_EQ(run(from(0x33, 38U * 4U + 2U)), (Bytes{0x0F, 0x0F, 0x33, 0xF0}));
-    EXPECT_EQ(mNumbers, (std::vector<uint32_t>{154U}));
-    EXPECT_EQ(run(from(0x33, 36U * 4U + 3U)), (Bytes{0x0F, 0x0F, 0x33, 0xF0}));
-    EXPECT_EQ(mNumbers, (std::vector<uint32_t>{152U, 153U, 154U}));
-    EXPECT_EQ(run(from(0x5A, 38U * 4U + 1U)), (Bytes{0x66, 0x0F, 2, 0, 0, 0}));
+    // 20 exported boluses -> sequence numbers 1..60 (last entry starts at 58)
+    EXPECT_EQ(run(from(0x33, 60U)), (Bytes{0x0F, 0x0F, 0x33, 0xF0}));
+    EXPECT_EQ(mNumbers, (std::vector<uint32_t>{60U}));
+    EXPECT_EQ(run(from(0x33, 57U)), (Bytes{0x0F, 0x0F, 0x33, 0xF0}));
+    EXPECT_EQ(mNumbers, (std::vector<uint32_t>{57U, 58U, 59U, 60U}));
+    EXPECT_EQ(run(from(0x5A, 59U)), (Bytes{0x66, 0x0F, 2, 0, 0, 0}));
 }
 
 TEST_F(HistoryExportTest, sync_Should_SayThatNothingIsNew)
 {
-    EXPECT_EQ(run(from(0x33, 155U)), (Bytes{0x0F, 0x0F, 0x33, 0x06}));
+    EXPECT_EQ(run(from(0x33, 61U)), (Bytes{0x0F, 0x0F, 0x33, 0x06}));
     EXPECT_EQ(run(from(0x33, UINT32_MAX)), (Bytes{0x0F, 0x0F, 0x33, 0x06}));
-    EXPECT_EQ(run(from(0x5A, 155U)), (Bytes{0x66, 0x0F, 0, 0, 0, 0}));
+    EXPECT_EQ(run(from(0x5A, 61U)), (Bytes{0x66, 0x0F, 0, 0, 0, 0}));
     mEnd = 0U;
     EXPECT_EQ(run({0x33, 0x33, 0x0F}), (Bytes{0x0F, 0x0F, 0x33, 0x06}));
 }
 
 TEST_F(HistoryExportTest, export_Should_SkipWhatWasOverwrittenInTheMeantime)
 {
-    // Arrange
+    // Arrange: 16 exported entries on first page -> sequences 1..48, next request starts at 49
     const Bytes request = {0x33, 0x33, 0x0F};
     mExport.start(request.data(), request.size());
     HistoryExport::Step step = mExport.next();
@@ -274,14 +328,14 @@ TEST_F(HistoryExportTest, export_Should_SkipWhatWasOverwrittenInTheMeantime)
     {
         mExport.recordSent();
     }
-    ASSERT_EQ(step.firstSequence, 16U);
+    ASSERT_EQ(step.firstSequence, 49U);
 
-    // Act
-    mOldest = 20U;
+    // Act: older entries up to index 36 (18 exported -> seq 55) were overwritten
+    mOldest = 36U;
     mExport.onPage(read(step.firstSequence));
 
-    // Assert
-    EXPECT_EQ(mExport.next().packet.data[2], 80U);
+    // Assert: export resumes cleanly at the oldest surviving record (seq 55)
+    EXPECT_EQ(mExport.next().packet.data[2], 55U);
 }
 
 TEST_F(HistoryExportTest, export_Should_NotReportSuccess_When_APageCannotBeRead)
@@ -295,11 +349,11 @@ TEST_F(HistoryExportTest, page_Should_BeIgnored_When_ItIsNotAwaited)
 {
     const Bytes request = from(0x33, 64U);
     mExport.start(request.data(), request.size());
-    EXPECT_EQ(mExport.next().firstSequence, 16U);
+    EXPECT_EQ(mExport.next().firstSequence, 64U);
     mExport.onPage(read(0U));
     EXPECT_EQ(mExport.next().action, Action::WAIT);
     mExport.reset();
-    mExport.onPage(read(16U));
+    mExport.onPage(read(64U));
     EXPECT_EQ(mExport.next().action, Action::WAIT);
 }
 
