@@ -21,7 +21,7 @@ var searchData=
   ['bt_5fgatt_5findicate_18',['bt_gatt_indicate',['../tst__InsulinDeliveryDevice_8cpp.html#a4f2272692cc0f1d44638828012296c80',1,'tst_InsulinDeliveryDevice.cpp']]],
   ['bt_5fgatt_5fis_5fsubscribed_19',['bt_gatt_is_subscribed',['../tst__InsulinDeliveryDevice_8cpp.html#a9ea8237b0963b36cf204c57d3537e956',1,'tst_InsulinDeliveryDevice.cpp']]],
   ['bt_5fgatt_5fnotify_5fcb_20',['bt_gatt_notify_cb',['../tst__InsulinDeliveryDevice_8cpp.html#ab3fd70f379d2123760c753c050d3b3c5',1,'tst_InsulinDeliveryDevice.cpp']]],
-  ['bt_5fgatt_5fservice_5fdefine_21',['BT_GATT_SERVICE_DEFINE',['../namespacebt__cts.html#a7ff3d6bcbb163a0b84b711f133139a42',1,'bt_cts::BT_GATT_SERVICE_DEFINE()'],['../namespacebt__ids.html#a05e156498b09cb5496bfa888c052249c',1,'bt_ids::BT_GATT_SERVICE_DEFINE()']]],
+  ['bt_5fgatt_5fservice_5fdefine_21',['BT_GATT_SERVICE_DEFINE',['../namespacebt__cts.html#a7ff3d6bcbb163a0b84b711f133139a42',1,'bt_cts::BT_GATT_SERVICE_DEFINE()'],['../namespacebt__ids.html#ad7b3c89bf2fad1527ef6534206083d86',1,'bt_ids::BT_GATT_SERVICE_DEFINE()']]],
   ['btpairingmoderequest_22',['btPairingModeRequest',['../classHmiService.html#a48832a7bbb7c0040f4f0bef1e8871534',1,'HmiService::btPairingModeRequest()'],['../classIHmiCallback.html#a2af6e1e728b313dced2dce997966506a',1,'IHmiCallback::btPairingModeRequest()']]],
   ['btready_23',['btReady',['../classBLEComm.html#a584e110fda463de5a7412dbcd6ee1df5',1,'BLEComm']]],
   ['buildactiveview_24',['buildActiveView',['../classhmi__ui_1_1TbrScreen.html#aeb08e753c5d7accc4b69cd17153ad0bb',1,'hmi_ui::TbrScreen']]],

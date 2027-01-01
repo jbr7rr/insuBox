@@ -49,7 +49,7 @@ var namespaces_dup =
       [ "MIN_YEAR", "namespacebt__cts.html#a51a88fe4d0a8cf96d3173ec8dfe55291", null ]
     ] ],
     [ "bt_ids", "namespacebt__ids.html", [
-      [ "BT_GATT_SERVICE_DEFINE", "namespacebt__ids.html#a05e156498b09cb5496bfa888c052249c", null ],
+      [ "BT_GATT_SERVICE_DEFINE", "namespacebt__ids.html#ad7b3c89bf2fad1527ef6534206083d86", null ],
       [ "getService", "namespacebt__ids.html#a4e4d2264be16fc11c5bc0ab2c7f7c95d", null ],
       [ "init", "namespacebt__ids.html#a7fa2d523514440614f844978c9da462a", null ],
       [ "mInsulinDeliveryDevice", "namespacebt__ids.html#a8af186f7f3c8bfe1503adfbb3859406c", null ]

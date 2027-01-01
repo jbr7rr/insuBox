@@ -162,7 +162,7 @@ var searchData=
   ['bt_5fgatt_5findicate_159',['bt_gatt_indicate',['../tst__InsulinDeliveryDevice_8cpp.html#a4f2272692cc0f1d44638828012296c80',1,'tst_InsulinDeliveryDevice.cpp']]],
   ['bt_5fgatt_5fis_5fsubscribed_160',['bt_gatt_is_subscribed',['../tst__InsulinDeliveryDevice_8cpp.html#a9ea8237b0963b36cf204c57d3537e956',1,'tst_InsulinDeliveryDevice.cpp']]],
   ['bt_5fgatt_5fnotify_5fcb_161',['bt_gatt_notify_cb',['../tst__InsulinDeliveryDevice_8cpp.html#ab3fd70f379d2123760c753c050d3b3c5',1,'tst_InsulinDeliveryDevice.cpp']]],
-  ['bt_5fgatt_5fservice_5fdefine_162',['BT_GATT_SERVICE_DEFINE',['../namespacebt__cts.html#a7ff3d6bcbb163a0b84b711f133139a42',1,'bt_cts::BT_GATT_SERVICE_DEFINE()'],['../namespacebt__ids.html#a05e156498b09cb5496bfa888c052249c',1,'bt_ids::BT_GATT_SERVICE_DEFINE()']]],
+  ['bt_5fgatt_5fservice_5fdefine_162',['BT_GATT_SERVICE_DEFINE',['../namespacebt__cts.html#a7ff3d6bcbb163a0b84b711f133139a42',1,'bt_cts::BT_GATT_SERVICE_DEFINE()'],['../namespacebt__ids.html#ad7b3c89bf2fad1527ef6534206083d86',1,'bt_ids::BT_GATT_SERVICE_DEFINE()']]],
   ['bt_5fids_163',['bt_ids',['../namespacebt__ids.html',1,'']]],
   ['bt_5fids_2ecpp_164',['bt_ids.cpp',['../bt__ids_8cpp.html',1,'']]],
   ['bt_5fids_2eh_165',['bt_ids.h',['../bt__ids_8h.html',1,'']]],
