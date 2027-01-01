@@ -24,6 +24,7 @@ var HistoryTypes_8h =
       [ "BASAL_PROFILE_BLOCK_CHANGED", "HistoryTypes_8h.html#a86e2dcc9f719cd1f254ea424b4c7a4bcaabca4b3958bed897fd541d92307888df", null ]
     ] ],
     [ "history_detail::high", "namespacehistory__detail.html#a1fd7d5505cf429961b939df840a83480", null ],
+    [ "idsRecordCount", "HistoryTypes_8h.html#ad5607bc684f536c1244254448a6c5df5", null ],
     [ "history_detail::low", "namespacehistory__detail.html#a81ff7a781ccf8c6e5e241174bc653d6e", null ],
     [ "history_detail::pack", "namespacehistory__detail.html#a08acafefd23f21d76578b6813388ede9", null ],
     [ "history_detail::toMilli", "namespacehistory__detail.html#a23e7b00ab79269ee980694dd55d051f6", null ],
@@ -36,6 +37,8 @@ var HistoryTypes_8h =
     [ "AnnunciationEventState::CONFIRMED", "namespaceAnnunciationEventState.html#ac64f6efdb64dff1497c3375773a25a98", null ],
     [ "DailyTotalDetail::DATE_TIME_CHANGED_FLAG", "namespaceDailyTotalDetail.html#aa29fda81a749967a9bd7eb701f4dfad6", null ],
     [ "TbrEndCode::ERROR_ABORT", "namespaceTbrEndCode.html#a498ba1f7114b18412c2a37403407d0ca", null ],
+    [ "DailyTotalDetail::FIRST_DAY", "namespaceDailyTotalDetail.html#a2f24b0e3950d2713d365541889462db4", null ],
+    [ "MAX_IDS_RECORDS_PER_ENTRY", "HistoryTypes_8h.html#a683f85ea19698bb5c9a5e2fb231ca1e3", null ],
     [ "ReferenceTimeCode::OFFSET_CHANGED", "namespaceReferenceTimeCode.html#ace5477bbe19dd5cfbd2f8ffa167c0371", null ],
     [ "AnnunciationEventState::PENDING", "namespaceAnnunciationEventState.html#acd19862de9616e0e5a74d045836d2e5f", null ],
     [ "TherapyStateCode::RESUMED", "namespaceTherapyStateCode.html#a2acaf32b5f4a215afd48dad43041842f", null ],

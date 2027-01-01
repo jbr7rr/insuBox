@@ -132,13 +132,13 @@ Functions</h2></td></tr>
 <tr class="memitem:a6651107ce303b70e96cbaf0f6dd63586" id="r_a6651107ce303b70e96cbaf0f6dd63586"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6651107ce303b70e96cbaf0f6dd63586">_command_request</a> (channel, command, request, message)</td></tr>
 <tr class="memitem:aa12615912b4d13c4d793de41d14da0f7" id="r_aa12615912b4d13c4d793de41d14da0f7"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa12615912b4d13c4d793de41d14da0f7">_bolus_request</a> (amount)</td></tr>
 <tr class="memitem:af2597b0aa5ea0a15f6903a4d12bae4ce" id="r_af2597b0aa5ea0a15f6903a4d12bae4ce"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af2597b0aa5ea0a15f6903a4d12bae4ce">_profile_write_request</a> (rate)</td></tr>
+<tr class="memitem:aa9ba9e6c5c512efa18269a17f5d47e76" id="r_aa9ba9e6c5c512efa18269a17f5d47e76"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa9ba9e6c5c512efa18269a17f5d47e76">_two_block_profile_write_request</a> (rate)</td></tr>
 <tr class="memitem:a79007a7be6e60d2cf73b70558a34be67" id="r_a79007a7be6e60d2cf73b70558a34be67"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a79007a7be6e60d2cf73b70558a34be67">_tbr_adjustment_request</a> (rate, minutes, change=False)</td></tr>
 <tr class="memitem:a9da42058a3e991abbad1311e81641d1e" id="r_a9da42058a3e991abbad1311e81641d1e"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9da42058a3e991abbad1311e81641d1e">_event_data</a> (record, expected_length, label)</td></tr>
 <tr class="memitem:ada0fe1a88dacf3b31438f71424f1a0c4" id="r_ada0fe1a88dacf3b31438f71424f1a0c4"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ada0fe1a88dacf3b31438f71424f1a0c4">_parse_reference_time</a> (record, label=&quot;Reference Time&quot;)</td></tr>
 <tr class="memitem:ae314b96c5e5e15982e6c6cc3e1c6830d" id="r_ae314b96c5e5e15982e6c6cc3e1c6830d"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae314b96c5e5e15982e6c6cc3e1c6830d">_validate_reference_time</a> (record, expected_reason=None, label=&quot;Reference Time&quot;)</td></tr>
 <tr class="memitem:ab946cb94c6c09ba66682d06581662e4e" id="r_ab946cb94c6c09ba66682d06581662e4e"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab946cb94c6c09ba66682d06581662e4e">_history_timestamps</a> (notifications)</td></tr>
 <tr class="memitem:a5595ed4e9f5107f2ab83d3eeb17a00c5" id="r_a5595ed4e9f5107f2ab83d3eeb17a00c5"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5595ed4e9f5107f2ab83d3eeb17a00c5">_verify_batch_numbers</a> (notifications, minimum, label)</td></tr>
-<tr class="memitem:a098986628bd47cf46f27f7bc30820f9b" id="r_a098986628bd47cf46f27f7bc30820f9b"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a098986628bd47cf46f27f7bc30820f9b">_verify_number_reservation</a> (notifications, label)</td></tr>
 <tr class="memitem:a5d442b2c9ac85f38c8a4fa6dedb4a5f1" id="r_a5d442b2c9ac85f38c8a4fa6dedb4a5f1"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5d442b2c9ac85f38c8a4fa6dedb4a5f1">_verify_history_sequence</a> (notifications)</td></tr>
 <tr class="memitem:a9cf7fd58f7664f1e5118e0f90662ce60" id="r_a9cf7fd58f7664f1e5118e0f90662ce60"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9cf7fd58f7664f1e5118e0f90662ce60">_verify_event_group</a> (notifications, expected_types, label)</td></tr>
 <tr class="memitem:a66435d76f264648d3095b2dd6bca44ac" id="r_a66435d76f264648d3095b2dd6bca44ac"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a66435d76f264648d3095b2dd6bca44ac">_basal_rate_changed_rates</a> (record, label)</td></tr>
@@ -199,7 +199,6 @@ Variables</h2></td></tr>
 <tr class="memitem:a73e6056ccadfb6013c3c7aac776b6e93" id="r_a73e6056ccadfb6013c3c7aac776b6e93"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a73e6056ccadfb6013c3c7aac776b6e93">TBR_MINUTES</a> = 30</td></tr>
 <tr class="memitem:adba179f4709daaa7c873fa0a4bc27134" id="r_adba179f4709daaa7c873fa0a4bc27134"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adba179f4709daaa7c873fa0a4bc27134">LARGE_HISTORY_RECORDS</a> = 100</td></tr>
 <tr class="memitem:aeb561a4bc6eaf01b81470a2ad18c66e7" id="r_aeb561a4bc6eaf01b81470a2ad18c66e7"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aeb561a4bc6eaf01b81470a2ad18c66e7">LARGE_HISTORY_TBR_PAIRS</a> = 17</td></tr>
-<tr class="memitem:a309bdaad445ec868c958acfee4be8793" id="r_a309bdaad445ec868c958acfee4be8793"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a309bdaad445ec868c958acfee4be8793">HISTORY_ENTRY_NUMBER_RESERVATION</a> = 4</td></tr>
 <tr class="memitem:a6dda5b761aa74c64e4a7044c0e1407e2" id="r_a6dda5b761aa74c64e4a7044c0e1407e2"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6dda5b761aa74c64e4a7044c0e1407e2">EVENT_TIMEOUT</a> = 10</td></tr>
 <tr class="memitem:ae6cd0b1c00567aae9f3cac94b21be5d7" id="r_ae6cd0b1c00567aae9f3cac94b21be5d7"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae6cd0b1c00567aae9f3cac94b21be5d7">STOPPED_NOTIFICATION_WAIT</a> = 0.5</td></tr>
 <tr class="memitem:ae7f682460dcf8e1b152483c1e8f71e35" id="r_ae7f682460dcf8e1b152483c1e8f71e35"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae7f682460dcf8e1b152483c1e8f71e35">SET_THERAPY_CONTROL_STATE_OPCODE</a> = 0x0F5A</td></tr>
@@ -1226,30 +1225,33 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="namespacetest__ids__history_ac3270ef6d1827c9a893e147f15dd6547_icgraph.png" border="0" usemap="#anamespacetest__ids__history_ac3270ef6d1827c9a893e147f15dd6547_icgraph" loading="lazy" alt=""/></div>
 <map name="anamespacetest__ids__history_ac3270ef6d1827c9a893e147f15dd6547_icgraph" id="anamespacetest__ids__history_ac3270ef6d1827c9a893e147f15dd6547_icgraph">
-<area shape="rect" title=" " alt="" coords="712,118,862,145"/>
-<area shape="rect" href="namespacetest__ids__history.html#aa12615912b4d13c4d793de41d14da0f7" title=" " alt="" coords="481,40,649,84"/>
-<area shape="poly" title=" " alt="" coords="723,113,639,88,639,82,729,112"/>
-<area shape="rect" href="namespacetest__ids__history.html#aa121cd12be527681b9b8b0ae87adfa8a" title=" " alt="" coords="235,109,418,154"/>
-<area shape="poly" title=" " alt="" coords="763,105,721,65,693,45,663,30,610,13,566,8,521,14,467,30,432,46,400,67,350,111,347,107,397,62,430,41,465,25,520,9,565,3,611,8,665,25,696,40,724,61,768,106"/>
-<area shape="rect" href="namespacetest__ids__history.html#a192ac85c668f86295c650d9ac5085fe5" title=" " alt="" coords="466,248,664,292"/>
-<area shape="poly" title=" " alt="" coords="765,155,721,198,666,238,641,250,640,245,663,233,717,194,760,157"/>
-<area shape="rect" href="namespacetest__ids__history.html#af2597b0aa5ea0a15f6903a4d12bae4ce" title=" " alt="" coords="478,109,652,154"/>
-<area shape="poly" title=" " alt="" coords="694,132,653,134,652,129,700,131"/>
-<area shape="rect" href="namespacetest__ids__history.html#a79007a7be6e60d2cf73b70558a34be67" title=" " alt="" coords="486,178,644,223"/>
-<area shape="poly" title=" " alt="" coords="729,150,640,180,638,175,723,151"/>
-<area shape="poly" title=" " alt="" coords="469,90,407,111,405,106,474,88"/>
-<area shape="poly" title=" " alt="" coords="470,239,464,237,448,220,439,202,432,185,416,168,399,157,400,152,420,164,436,182,444,200,452,217,468,233,475,240"/>
-<area shape="rect" href="namespacetest__ids__history.html#ac258eb46a1965a49b8d3da70431d1d88" title=" " alt="" coords="235,248,418,292"/>
-<area shape="poly" title=" " alt="" coords="448,270,419,273,418,267,453,270"/>
-<area shape="rect" href="namespacetest__ids__history.html#ad7830b62fdde2665050e1956110d6cf8" title=" " alt="" coords="235,178,418,223"/>
-<area shape="poly" title=" " alt="" coords="468,243,406,226,406,221,474,243"/>
-<area shape="rect" href="namespacetest__ids__history.html#a70c34a68f2da8fbe4596226ec784bfbe" title=" " alt="" coords="5,213,187,258"/>
-<area shape="poly" title=" " alt="" coords="217,254,187,252,187,246,222,254"/>
-<area shape="rect" href="namespacetest__ids__history.html#a6918503001df85fe752db77b5d35193b" title=" " alt="" coords="8,282,184,327"/>
-<area shape="poly" title=" " alt="" coords="217,287,185,294,184,289,222,286"/>
-<area shape="poly" title=" " alt="" coords="460,132,419,134,418,129,465,131"/>
-<area shape="poly" title=" " alt="" coords="469,174,406,157,406,152,474,173"/>
-<area shape="poly" title=" " alt="" coords="468,201,418,203,418,198,473,200"/>
+<area shape="rect" title=" " alt="" coords="712,190,862,218"/>
+<area shape="rect" href="namespacetest__ids__history.html#aa12615912b4d13c4d793de41d14da0f7" title=" " alt="" coords="481,211,649,255"/>
+<area shape="poly" title=" " alt="" coords="695,216,650,224,649,219,700,215"/>
+<area shape="rect" href="namespacetest__ids__history.html#aa121cd12be527681b9b8b0ae87adfa8a" title=" " alt="" coords="235,181,418,226"/>
+<area shape="poly" title=" " alt="" coords="694,200,664,201,466,201,419,202,417,197,466,196,664,196,699,199"/>
+<area shape="rect" href="namespacetest__ids__history.html#a192ac85c668f86295c650d9ac5085fe5" title=" " alt="" coords="466,349,664,394"/>
+<area shape="poly" title=" " alt="" coords="770,229,726,286,698,314,666,339,644,351,642,346,663,335,694,310,722,282,765,231"/>
+<area shape="rect" href="namespacetest__ids__history.html#af2597b0aa5ea0a15f6903a4d12bae4ce" title=" " alt="" coords="478,5,652,50"/>
+<area shape="poly" title=" " alt="" coords="766,176,724,121,695,91,663,65,644,53,644,48,666,60,699,87,728,118,772,178"/>
+<area shape="rect" href="namespacetest__ids__history.html#a79007a7be6e60d2cf73b70558a34be67" title=" " alt="" coords="486,280,644,325"/>
+<area shape="poly" title=" " alt="" coords="751,224,665,270,636,282,634,277,663,265,746,226"/>
+<area shape="rect" href="namespacetest__ids__history.html#aa9ba9e6c5c512efa18269a17f5d47e76" title=" " alt="" coords="486,74,644,136"/>
+<area shape="poly" title=" " alt="" coords="737,183,636,139,637,134,743,183"/>
+<area shape="poly" title=" " alt="" coords="463,221,418,218,417,212,468,220"/>
+<area shape="poly" title=" " alt="" coords="470,341,464,339,448,322,438,305,430,288,416,270,365,229,367,224,420,266,435,285,443,303,452,319,468,335,475,342"/>
+<area shape="rect" href="namespacetest__ids__history.html#ac258eb46a1965a49b8d3da70431d1d88" title=" " alt="" coords="235,349,418,394"/>
+<area shape="poly" title=" " alt="" coords="448,372,419,374,418,369,453,371"/>
+<area shape="rect" href="namespacetest__ids__history.html#ad7830b62fdde2665050e1956110d6cf8" title=" " alt="" coords="235,280,418,325"/>
+<area shape="poly" title=" " alt="" coords="468,345,406,328,406,323,474,344"/>
+<area shape="rect" href="namespacetest__ids__history.html#a70c34a68f2da8fbe4596226ec784bfbe" title=" " alt="" coords="5,315,187,359"/>
+<area shape="poly" title=" " alt="" coords="217,356,187,353,187,348,222,355"/>
+<area shape="rect" href="namespacetest__ids__history.html#a6918503001df85fe752db77b5d35193b" title=" " alt="" coords="8,384,184,429"/>
+<area shape="poly" title=" " alt="" coords="217,388,185,396,184,390,222,387"/>
+<area shape="poly" title=" " alt="" coords="472,59,467,65,430,92,397,124,346,183,343,179,393,120,427,88,465,60,476,56"/>
+<area shape="poly" title=" " alt="" coords="480,274,465,270,374,229,374,224,467,265,485,274"/>
+<area shape="poly" title=" " alt="" coords="468,303,418,305,418,300,473,302"/>
+<area shape="poly" title=" " alt="" coords="472,144,384,183,381,178,477,141"/>
 </map>
 </div>
 
@@ -1992,6 +1994,41 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
+<a id="aa9ba9e6c5c512efa18269a17f5d47e76" name="aa9ba9e6c5c512efa18269a17f5d47e76"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa9ba9e6c5c512efa18269a17f5d47e76">&#9670;&#160;</a></span>_two_block_profile_write_request()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">test_ids_history._two_block_profile_write_request </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>rate</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="namespacetest__ids__history_aa9ba9e6c5c512efa18269a17f5d47e76_icgraph.png" border="0" usemap="#anamespacetest__ids__history_aa9ba9e6c5c512efa18269a17f5d47e76_icgraph" loading="lazy" alt=""/></div>
+<map name="anamespacetest__ids__history_aa9ba9e6c5c512efa18269a17f5d47e76_icgraph" id="anamespacetest__ids__history_aa9ba9e6c5c512efa18269a17f5d47e76_icgraph">
+<area shape="rect" title=" " alt="" coords="236,5,393,67"/>
+<area shape="rect" href="namespacetest__ids__history.html#aa121cd12be527681b9b8b0ae87adfa8a" title=" " alt="" coords="5,14,188,58"/>
+<area shape="poly" title=" " alt="" coords="217,36,188,39,188,34,223,36"/>
+</map>
+</div>
+
+</div>
+</div>
 <a id="a12303177badab1a7ceed9e99ef5cb9d8" name="a12303177badab1a7ceed9e99ef5cb9d8"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a12303177badab1a7ceed9e99ef5cb9d8">&#9670;&#160;</a></span>_validate_annunciation()</h2>
 
@@ -2712,52 +2749,11 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="namespacetest__ids__history_a5d442b2c9ac85f38c8a4fa6dedb4a5f1_icgraph.png" border="0" usemap="#anamespacetest__ids__history_a5d442b2c9ac85f38c8a4fa6dedb4a5f1_icgraph" loading="lazy" alt=""/></div>
 <map name="anamespacetest__ids__history_a5d442b2c9ac85f38c8a4fa6dedb4a5f1_icgraph" id="anamespacetest__ids__history_a5d442b2c9ac85f38c8a4fa6dedb4a5f1_icgraph">
-<area shape="rect" title=" " alt="" coords="236,5,406,50"/>
+<area shape="rect" title=" " alt="" coords="236,40,406,85"/>
 <area shape="rect" href="namespacetest__ids__history.html#ad7830b62fdde2665050e1956110d6cf8" title=" " alt="" coords="5,5,188,50"/>
-<area shape="poly" title=" " alt="" coords="217,28,188,30,188,25,222,27"/>
-</map>
-</div>
-
-</div>
-</div>
-<a id="a098986628bd47cf46f27f7bc30820f9b" name="a098986628bd47cf46f27f7bc30820f9b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a098986628bd47cf46f27f7bc30820f9b">&#9670;&#160;</a></span>_verify_number_reservation()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">test_ids_history._verify_number_reservation </td>
-          <td>(</td>
-          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>notifications</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>label</em></span>&#160;)</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><img src="namespacetest__ids__history_a098986628bd47cf46f27f7bc30820f9b_icgraph.png" border="0" usemap="#anamespacetest__ids__history_a098986628bd47cf46f27f7bc30820f9b_icgraph" loading="lazy" alt=""/></div>
-<map name="anamespacetest__ids__history_a098986628bd47cf46f27f7bc30820f9b_icgraph" id="anamespacetest__ids__history_a098986628bd47cf46f27f7bc30820f9b_icgraph">
-<area shape="rect" title=" " alt="" coords="466,40,636,85"/>
-<area shape="rect" href="namespacetest__ids__history.html#a5d442b2c9ac85f38c8a4fa6dedb4a5f1" title=" " alt="" coords="242,5,412,50"/>
-<area shape="poly" title=" " alt="" coords="448,47,412,44,412,38,453,47"/>
-<area shape="rect" href="namespacetest__ids__history.html#aa121cd12be527681b9b8b0ae87adfa8a" title=" " alt="" coords="236,75,418,119"/>
-<area shape="poly" title=" " alt="" coords="453,78,419,85,418,80,448,78"/>
-<area shape="rect" href="namespacetest__ids__history.html#ad7830b62fdde2665050e1956110d6cf8" title=" " alt="" coords="5,5,188,50"/>
-<area shape="poly" title=" " alt="" coords="224,28,189,30,188,25,229,27"/>
+<area shape="poly" title=" " alt="" coords="218,47,188,44,188,39,223,46"/>
+<area shape="rect" href="namespacetest__ids__history.html#aa121cd12be527681b9b8b0ae87adfa8a" title=" " alt="" coords="5,75,188,119"/>
+<area shape="poly" title=" " alt="" coords="218,78,189,85,188,80,223,77"/>
 </map>
 </div>
 
@@ -3526,20 +3522,6 @@ Here is the caller graph for this function:</div>
       <table class="memname">
         <tr>
           <td class="memname">int test_ids_history.GREATER_OR_EQUAL = 0x55</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a309bdaad445ec868c958acfee4be8793" name="a309bdaad445ec868c958acfee4be8793"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a309bdaad445ec868c958acfee4be8793">&#9670;&#160;</a></span>HISTORY_ENTRY_NUMBER_RESERVATION</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">int test_ids_history.HISTORY_ENTRY_NUMBER_RESERVATION = 4</td>
         </tr>
       </table>
 </div><div class="memdoc">

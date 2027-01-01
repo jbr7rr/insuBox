@@ -1,5 +1,9 @@
 var NAVTREEINDEX22 =
 {
+"structhmi__ui_1_1BasalEditorCallbacks.html":[8,0,2,3],
+"structhmi__ui_1_1BasalEditorCallbacks.html#a58def90d826648ff36cd806f50f14fe4":[7,0,14,3,1],
+"structhmi__ui_1_1BasalEditorCallbacks.html#a58def90d826648ff36cd806f50f14fe4":[8,0,2,3,1],
+"structhmi__ui_1_1BasalEditorCallbacks.html#a7c89329d1deb937e3c4e7c80ee68fd69":[7,0,14,3,2],
 "structhmi__ui_1_1BasalEditorCallbacks.html#a7c89329d1deb937e3c4e7c80ee68fd69":[8,0,2,3,2],
 "structhmi__ui_1_1BasalEditorCallbacks.html#a944efd0e8d7445207750bcbc6bca8660":[7,0,14,3,0],
 "structhmi__ui_1_1BasalEditorCallbacks.html#a944efd0e8d7445207750bcbc6bca8660":[8,0,2,3,0],
@@ -143,8 +147,8 @@ var NAVTREEINDEX22 =
 "structids__history__codec_1_1Records.html":[8,0,3,0],
 "structids__history__codec_1_1Records.html#a21215f681033e56f8a820b0929d39611":[7,0,16,0,0],
 "structids__history__codec_1_1Records.html#a21215f681033e56f8a820b0929d39611":[8,0,3,0,0],
-"structids__history__codec_1_1Records.html#a9989aa0e06116900d6c1f22cd3fdc3a8":[7,0,16,0,1],
-"structids__history__codec_1_1Records.html#a9989aa0e06116900d6c1f22cd3fdc3a8":[8,0,3,0,1],
+"structids__history__codec_1_1Records.html#aed7e334a29d034019e9dcfa31db2267a":[7,0,16,0,1],
+"structids__history__codec_1_1Records.html#aed7e334a29d034019e9dcfa31db2267a":[8,0,3,0,1],
 "structpwm__dt__spec.html":[8,0,140],
 "structpwm__dt__spec.html#a2ddb45cbde80314a5a50dffe2e43921b":[8,0,140,2],
 "structpwm__dt__spec.html#a739a2672afa1d56ec1d865d6d5be47b2":[8,0,140,0],
@@ -245,9 +249,5 @@ var NAVTREEINDEX22 =
 "tst__BasalScheduler_8cpp.html#a21c192c44369fa83d8103f2f11ea7bef":[9,0,4,3,8,5,9],
 "tst__BasalScheduler_8cpp.html#a55959671a608615764b68a4021bb2c9f":[9,0,4,3,8,5,13],
 "tst__BasalScheduler_8cpp.html#a6d9f2facbe7139effe132d2a5cac152e":[9,0,4,3,8,5,12],
-"tst__BasalScheduler_8cpp.html#a74efec80f95ef15f0252b36f8460da22":[9,0,4,3,8,5,2],
-"tst__BasalScheduler_8cpp.html#a8863bee19b983ed39110956d6e22ab51":[9,0,4,3,8,5,6],
-"tst__BasalScheduler_8cpp.html#a88c26f3da2e77324154e5d23dd29690e":[9,0,4,3,8,5,5],
-"tst__BasalScheduler_8cpp.html#a901f19f9642e515bcb8e1bca588788f8":[9,0,4,3,8,5,7],
-"tst__BasalScheduler_8cpp.html#ab80e4d051d5c87b8ab33ebe5c36d131d":[9,0,4,3,8,5,4]
+"tst__BasalScheduler_8cpp.html#a74efec80f95ef15f0252b36f8460da22":[9,0,4,3,8,5,2]
 };

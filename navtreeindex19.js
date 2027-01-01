@@ -1,5 +1,7 @@
 var NAVTREEINDEX19 =
 {
+"power_2mocks_2MockGpio_8cpp.html#a400d3dafa616f5ee9e0e4080242c520f":[9,0,4,3,7,1,0,4],
+"power_2mocks_2MockGpio_8cpp.html#a4e40a16b4ea4d2a2483733d723a1c91a":[9,0,4,3,7,1,0,0],
 "power_2mocks_2MockGpio_8cpp.html#aa39f795f36f0d2e0bca84528dd25d6d1":[9,0,4,3,7,1,0,6],
 "power_2mocks_2MockGpio_8cpp.html#aa70b485cb2f99a94546094dc3e5da8da":[9,0,4,3,7,1,0,2],
 "power_2mocks_2MockGpio_8cpp.html#abb1f5cb165f4032cbe0519dca12e4cf2":[9,0,4,3,7,1,0,7],
@@ -237,7 +239,9 @@ var NAVTREEINDEX19 =
 "structCurrentTimeChanged.html#a823a27bcb7920c48cbdb39e5199ddb1b":[8,0,59,0],
 "structDeliveryLedger_1_1LogPageMeta.html":[8,0,60,0],
 "structDeliveryLedger_1_1LogPageMeta.html#a25f00e0d48cabab39530a5449e8ec1b2":[8,0,60,0,0],
-"structDeliveryLedger_1_1LogPageMeta.html#a8ad14690adae714e66dec3bc1aee0d5d":[8,0,60,0,2],
+"structDeliveryLedger_1_1LogPageMeta.html#a2605f7adcdf4571871b560d7c5cb81df":[8,0,60,0,2],
+"structDeliveryLedger_1_1LogPageMeta.html#a3d750d1705107cf19f69de3d8e156929":[8,0,60,0,3],
+"structDeliveryLedger_1_1LogPageMeta.html#a8ad14690adae714e66dec3bc1aee0d5d":[8,0,60,0,4],
 "structDeliveryLedger_1_1LogPageMeta.html#aa40fba67debbf03108443e0497aa11f2":[8,0,60,0,1],
 "structDeliveryRecord.html":[8,0,61],
 "structDeliveryRecord.html#a0c5ff0594255c4ee9fdc07950c5b3f22":[8,0,61,0],
@@ -245,9 +249,5 @@ var NAVTREEINDEX19 =
 "structDeliveryRecord.html#a6a98506ba1bbbfeed599f3320e7daaae":[8,0,61,2],
 "structDrv8426eConfig.html":[8,0,63],
 "structDrv8426eConfig.html#a2147fb525d3a256db72c09c4a8100022":[8,0,63,3],
-"structDrv8426eConfig.html#a2cab17855db44335d3a5ca256b1023a6":[8,0,63,7],
-"structDrv8426eConfig.html#a581dd15559afac0d29d6b4aae5f21466":[8,0,63,4],
-"structDrv8426eConfig.html#a8591f44270e6ad6cf956ed6013ac4d03":[8,0,63,6],
-"structDrv8426eConfig.html#a862abc41ff0a373ccf0f7f2c964371a2":[8,0,63,5],
-"structDrv8426eConfig.html#aac42b4c805f9194173c3b22b87d8b47e":[8,0,63,2]
+"structDrv8426eConfig.html#a2cab17855db44335d3a5ca256b1023a6":[8,0,63,7]
 };

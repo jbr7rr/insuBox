@@ -1,5 +1,9 @@
 var NAVTREEINDEX20 =
 {
+"structDrv8426eConfig.html#a581dd15559afac0d29d6b4aae5f21466":[8,0,63,4],
+"structDrv8426eConfig.html#a8591f44270e6ad6cf956ed6013ac4d03":[8,0,63,6],
+"structDrv8426eConfig.html#a862abc41ff0a373ccf0f7f2c964371a2":[8,0,63,5],
+"structDrv8426eConfig.html#aac42b4c805f9194173c3b22b87d8b47e":[8,0,63,2],
 "structDrv8426eConfig.html#accfc447cd2668535a17364d38aab2964":[8,0,63,1],
 "structDrv8426eConfig.html#af4319a5e33c54f9e949216e6cce65464":[8,0,63,0],
 "structDrv8426eDriver_1_1FaultCallback.html":[8,0,64,0],
@@ -245,9 +249,5 @@ var NAVTREEINDEX20 =
 "structPosSensorMath_1_1PositionEstimate.html#aa003b7187f3a990c246a8a927cfe1783":[7,0,19,0,1],
 "structPosSensorMath_1_1PositionEstimate.html#aa003b7187f3a990c246a8a927cfe1783":[8,0,6,0,1],
 "structPosSensorMath_1_1PositionEstimate.html#ae1e9f9ae9e80aeeb40e421d00842e3a3":[7,0,19,0,0],
-"structPosSensorMath_1_1PositionEstimate.html#ae1e9f9ae9e80aeeb40e421d00842e3a3":[8,0,6,0,0],
-"structPosSensorReading.html":[8,0,132],
-"structPosSensorReading.html#a2a8fe5ef525b9523ae9bd91dc3377b67":[8,0,132,1],
-"structPosSensorReading.html#adbec7352d1c1e6cafe1b1d64a0d0f76a":[8,0,132,0],
-"structPrimeRequest.html":[8,0,134]
+"structPosSensorMath_1_1PositionEstimate.html#ae1e9f9ae9e80aeeb40e421d00842e3a3":[8,0,6,0,0]
 };

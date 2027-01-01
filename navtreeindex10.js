@@ -1,5 +1,8 @@
 var NAVTREEINDEX10 =
 {
+"classhmi__ui_1_1BolusScreen.html#adf72eaf410ba9571a21ce0589e14eac6":[7,0,14,6,16],
+"classhmi__ui_1_1BolusScreen.html#adf72eaf410ba9571a21ce0589e14eac6":[8,0,2,6,16],
+"classhmi__ui_1_1BolusScreen.html#af508dbb950b9dd3c79a9d69de709f1ff":[7,0,14,6,15],
 "classhmi__ui_1_1BolusScreen.html#af508dbb950b9dd3c79a9d69de709f1ff":[8,0,2,6,15],
 "classhmi__ui_1_1BolusScreen.html#afa45e2255cf3a7d1cfef0cd439752ec6":[7,0,14,6,5],
 "classhmi__ui_1_1BolusScreen.html#afa45e2255cf3a7d1cfef0cd439752ec6":[8,0,2,6,5],
@@ -246,8 +249,5 @@ var NAVTREEINDEX10 =
 "classhmi__ui_1_1SafetyLimitsScreen.html#a18ef8dba01d0856a65677c37981f6877":[7,0,14,18,27],
 "classhmi__ui_1_1SafetyLimitsScreen.html#a18ef8dba01d0856a65677c37981f6877":[8,0,2,18,27],
 "classhmi__ui_1_1SafetyLimitsScreen.html#a19ab31deea1024b4baad1ad9772bd6ab":[7,0,14,18,18],
-"classhmi__ui_1_1SafetyLimitsScreen.html#a19ab31deea1024b4baad1ad9772bd6ab":[8,0,2,18,18],
-"classhmi__ui_1_1SafetyLimitsScreen.html#a1a579257504492d59d1525004d311d57":[7,0,14,18,12],
-"classhmi__ui_1_1SafetyLimitsScreen.html#a1a579257504492d59d1525004d311d57":[8,0,2,18,12],
-"classhmi__ui_1_1SafetyLimitsScreen.html#a2e8162eac17ca0d70d30ee75c31c5653":[7,0,14,18,25]
+"classhmi__ui_1_1SafetyLimitsScreen.html#a19ab31deea1024b4baad1ad9772bd6ab":[8,0,2,18,18]
 };

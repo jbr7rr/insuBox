@@ -1,5 +1,5 @@
 <map id="HistoryExportTest::read" name="HistoryExportTest::read">
-<area shape="rect" id="Node000001" title="Entries from mOldest on: even ones are three records, odd ones none." alt="" coords="219,5,392,33"/>
+<area shape="rect" id="Node000001" title="Exported entries from mOldest on: each BOLUS_PROGRAMMED consumes 3 consecutive IDS sequence numbers." alt="" coords="219,5,392,33"/>
 <area shape="rect" id="Node000002" href="$classHistoryExportTest.html#ac4e878b4143d0bdaa4bf75261d046ca3" title="Run a request until its response." alt="" coords="5,5,171,33"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="201,19,171,22,171,17,206,19"/>
 </map>

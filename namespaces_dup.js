@@ -78,7 +78,8 @@ var namespaces_dup =
     ] ],
     [ "DailyTotalDetail", "namespaceDailyTotalDetail.html", [
       [ "BASAL_MASK", "namespaceDailyTotalDetail.html#a57b06f0196109c50ab0f2117fb0e2348", null ],
-      [ "DATE_TIME_CHANGED_FLAG", "namespaceDailyTotalDetail.html#aa29fda81a749967a9bd7eb701f4dfad6", null ]
+      [ "DATE_TIME_CHANGED_FLAG", "namespaceDailyTotalDetail.html#aa29fda81a749967a9bd7eb701f4dfad6", null ],
+      [ "FIRST_DAY", "namespaceDailyTotalDetail.html#a2f24b0e3950d2713d365541889462db4", null ]
     ] ],
     [ "device_identity", "namespacedevice__identity.html", [
       [ "publish", "namespacedevice__identity.html#a00f109459f3bebe46a7765a3fd962ffe", null ],

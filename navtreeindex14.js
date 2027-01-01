@@ -1,5 +1,8 @@
 var NAVTREEINDEX14 =
 {
+"md_doc_2ble__interface__spec.html#aid-state-enum-hamming-coded":[3,7,0,0],
+"md_doc_2ble__interface__spec.html#algorithm-mode-enum-hamming-coded":[3,7,1,0],
+"md_doc_2ble__interface__spec.html#autotoc_md1-overview--design-principles":[3,1],
 "md_doc_2ble__interface__spec.html#autotoc_md2-insulin-delivery-service-ids":[3,2],
 "md_doc_2ble__interface__spec.html#autotoc_md3-device-information-service-dis":[3,3],
 "md_doc_2ble__interface__spec.html#autotoc_md4-current-time-service-cts":[3,4],
@@ -49,6 +52,7 @@ var NAVTREEINDEX14 =
 "namespaceAnnunciationEventState.html#acd19862de9616e0e5a74d045836d2e5f":[7,0,1,2],
 "namespaceAnnunciationEventState.html#af57d44540a8fa990902240f10d2b203b":[7,0,1,0],
 "namespaceDailyTotalDetail.html":[7,0,8],
+"namespaceDailyTotalDetail.html#a2f24b0e3950d2713d365541889462db4":[7,0,8,2],
 "namespaceDailyTotalDetail.html#a57b06f0196109c50ab0f2117fb0e2348":[7,0,8,0],
 "namespaceDailyTotalDetail.html#aa29fda81a749967a9bd7eb701f4dfad6":[7,0,8,1],
 "namespaceFaultLockoutFlags.html":[7,0,10],
@@ -245,9 +249,5 @@ var NAVTREEINDEX14 =
 "namespacebt__cts.html#a252ea01dacae8c36c5180b8d49a633e6":[7,0,5,14],
 "namespacebt__cts.html#a2a6907802df868f9d8e6e7fb7952ae42":[7,0,5,2],
 "namespacebt__cts.html#a2a6907802df868f9d8e6e7fb7952ae42a4e97debad10c3c9f735c00eda8677bfa":[7,0,5,2,3],
-"namespacebt__cts.html#a2a6907802df868f9d8e6e7fb7952ae42ad8f24f388e990b9ccf8905b7993b99ae":[7,0,5,2,2],
-"namespacebt__cts.html#a2a6907802df868f9d8e6e7fb7952ae42ae0aa021e21dddbd6d8cecec71e9cf564":[7,0,5,2,0],
-"namespacebt__cts.html#a2a6907802df868f9d8e6e7fb7952ae42af3c9f9a1f7eafc1a010035114f950fbc":[7,0,5,2,1],
-"namespacebt__cts.html#a33225b76b29fea2d3b5864984e8a7203":[7,0,5,13],
-"namespacebt__cts.html#a4f3458280fe3c079d484611318541c33":[7,0,5,10]
+"namespacebt__cts.html#a2a6907802df868f9d8e6e7fb7952ae42ad8f24f388e990b9ccf8905b7993b99ae":[7,0,5,2,2]
 };

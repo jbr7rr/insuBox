@@ -1,5 +1,8 @@
 var NAVTREEINDEX13 =
 {
+"dir_15eceb985872280f441a325acf8abea3.html":[9,0,4,3,8,2],
+"dir_16641889c10110acbe24539984f65ad8.html":[9,0,4,3,4,0],
+"dir_166e2950da3ff739f1457365fe91a152.html":[9,0,2,5],
 "dir_1d4e0841bf724bfe2160488ad6fd9838.html":[9,0,2,6,0],
 "dir_2056437ab458bb5d7b3461120e96eb15.html":[9,0,3,5,0,0],
 "dir_2193a0eb489f11ba7c5a6ef8dd22c154.html":[9,0,3,0],
@@ -246,8 +249,5 @@ var NAVTREEINDEX13 =
 "md_doc_2architecture.html#powerservice--ipowerdevice-class-b--implemented":[2,2,1],
 "md_doc_2architecture.html#pumpservice--ipumpdevice-class-c":[2,2,0],
 "md_doc_2architecture.html#shellservice-class-a--implemented-devbench-only":[2,2,6],
-"md_doc_2ble__interface__spec.html":[3],
-"md_doc_2ble__interface__spec.html#aid-state-enum-hamming-coded":[3,7,0,0],
-"md_doc_2ble__interface__spec.html#algorithm-mode-enum-hamming-coded":[3,7,1,0],
-"md_doc_2ble__interface__spec.html#autotoc_md1-overview--design-principles":[3,1]
+"md_doc_2ble__interface__spec.html":[3]
 };

@@ -103,11 +103,6 @@ Classes</h2></td></tr>
 Functions</h2></td></tr>
 <tr class="memitem:ae3abd4745883572dd78314e9f3d1dc45" id="r_ae3abd4745883572dd78314e9f3d1dc45"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structids__history__codec_1_1Records.html">Records</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae3abd4745883572dd78314e9f3d1dc45">encode</a> (const <a class="el" href="structLedgerLogEntry.html">LedgerLogEntry</a> &amp;entry)</td></tr>
 <tr class="memdesc:ae3abd4745883572dd78314e9f3d1dc45"><td class="mdescLeft">&#160;</td><td class="mdescRight">Encode one entry.  <br /></td></tr>
-</table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
-Variables</h2></td></tr>
-<tr class="memitem:a31463093db0edad105599f0aa7b0ff0e" id="r_a31463093db0edad105599f0aa7b0ff0e"><td class="memItemLeft" align="right" valign="top">constexpr uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a31463093db0edad105599f0aa7b0ff0e">NUMBERS_PER_ENTRY</a> = 4U</td></tr>
-<tr class="memdesc:a31463093db0edad105599f0aa7b0ff0e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Record numbers reserved for one entry, so a number never changes and needs no storage. Not all are used.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Turns entries of the pump history into IDD History Data records (IDS 4.9). No state, no Bluetooth calls. </p>
@@ -135,48 +130,25 @@ Variables</h2></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>Its records in order. Record <span class="tt">i</span> has number <span class="tt">entry.sequence * <a class="el" href="#a31463093db0edad105599f0aa7b0ff0e" title="Record numbers reserved for one entry, so a number never changes and needs no storage....">NUMBERS_PER_ENTRY</a> + i</span>. Empty if IDS has no event for this entry. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>Its records in order. Record <span class="tt">i</span> has number <span class="tt">entry.sequence + i</span>. Empty if IDS has no event for this entry. </dd></dl>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="namespaceids__history__codec_ae3abd4745883572dd78314e9f3d1dc45_icgraph.png" border="0" usemap="#anamespaceids__history__codec_ae3abd4745883572dd78314e9f3d1dc45_icgraph" loading="lazy" alt=""/></div>
 <map name="anamespaceids__history__codec_ae3abd4745883572dd78314e9f3d1dc45_icgraph" id="anamespaceids__history__codec_ae3abd4745883572dd78314e9f3d1dc45_icgraph">
-<area shape="rect" title="Encode one entry." alt="" coords="464,28,609,72"/>
-<area shape="rect" href="classHistoryExport.html#a93fc5305f2675174c062394cfd946683" title=" " alt="" coords="218,8,416,36"/>
-<area shape="poly" title=" " alt="" coords="446,39,417,37,417,32,451,39"/>
-<area shape="rect" href="classHistoryExport.html#a39c379f10465b7321e1a420cb5eca62a" title="Take over a page of the pump history. Ignored if it is not the one that is awaited." alt="" coords="234,61,400,89"/>
-<area shape="poly" title=" " alt="" coords="451,60,400,68,400,63,446,60"/>
+<area shape="rect" title="Encode one entry." alt="" coords="464,54,609,99"/>
+<area shape="rect" href="classHistoryExport.html#a93fc5305f2675174c062394cfd946683" title=" " alt="" coords="218,7,416,34"/>
+<area shape="poly" title=" " alt="" coords="446,54,374,38,374,32,452,54"/>
+<area shape="rect" href="classHistoryExport.html#a39c379f10465b7321e1a420cb5eca62a" title="Take over a page of the pump history. Ignored if it is not the one that is awaited." alt="" coords="234,63,400,90"/>
+<area shape="poly" title=" " alt="" coords="446,77,400,79,400,74,451,76"/>
+<area shape="rect" href="tst__HistoryExport_8cpp.html#a479ae4b7c97c06914074809bee4c75a4" title=" " alt="" coords="290,115,344,142"/>
+<area shape="poly" title=" " alt="" coords="451,97,344,125,343,120,446,97"/>
 <area shape="rect" href="classHistoryExport.html#af6a14fb26a91a46c55930de029a4da9e" title="Return what has to be done now." alt="" coords="14,5,161,33"/>
-<area shape="poly" title=" " alt="" coords="200,21,162,23,161,17,205,20"/>
+<area shape="poly" title=" " alt="" coords="200,21,162,22,161,17,205,19"/>
 <area shape="rect" href="classInsulinDeliveryDevice.html#ab9150c0fc7082eb42f5a2f32bd42dbd1" title="Pass on a part of the pump history that was asked for with RequestHistoryPage." alt="" coords="5,57,170,102"/>
-<area shape="poly" title=" " alt="" coords="216,77,170,80,170,75,221,77"/>
+<area shape="poly" title=" " alt="" coords="216,78,171,81,170,76,221,77"/>
 </map>
 </div>
-
-</div>
-</div>
-<a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
-<a id="a31463093db0edad105599f0aa7b0ff0e" name="a31463093db0edad105599f0aa7b0ff0e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a31463093db0edad105599f0aa7b0ff0e">&#9670;&#160;</a></span>NUMBERS_PER_ENTRY</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">uint32_t ids_history_codec::NUMBERS_PER_ENTRY = 4U</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Record numbers reserved for one entry, so a number never changes and needs no storage. Not all are used. </p>
 
 </div>
 </div>

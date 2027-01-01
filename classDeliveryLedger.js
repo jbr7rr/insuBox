@@ -127,6 +127,7 @@ var classDeliveryLedger =
     [ "mMissedShiftSec", "classDeliveryLedger.html#a2291911ea662fa594249e993329cd963", null ],
     [ "mMissedShiftStored", "classDeliveryLedger.html#ac500ee71b375ed2b91e3a3c29e94409e", null ],
     [ "mNextDeliveryId", "classDeliveryLedger.html#a2c8e8eb76b789b1300897c499ceeb449", null ],
+    [ "mNextPageOrder", "classDeliveryLedger.html#a9bd004540b10f0627e44b75d1aace9aa", null ],
     [ "mNextSequence", "classDeliveryLedger.html#a09724008ac813f38a3e0cc3c9af2d3d6", null ],
     [ "mPersistedCommittedDeliveryId", "classDeliveryLedger.html#a1e1b0bb3b171d66088fe193ea194c435", null ],
     [ "mPersistedSeqFloor", "classDeliveryLedger.html#ad61ab88df4a430076e56fbca2ebc80f2", null ],
