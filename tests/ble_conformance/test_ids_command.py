@@ -295,19 +295,24 @@ def _template_number(records, template_type=BASAL_PROFILE_TYPE):
     return record["starting_number"]
 
 
-def _profile_record(blocks, first_index, *, last, template=1):
-    flags = (1 if last else 0) | (2 if len(blocks) > 1 else 0) | (4 if len(blocks) > 2 else 0)
-    payload = b"".join(le16(minutes) + units(rate) for minutes, rate in blocks)
+def _profile_record_raw(raw_blocks, first_index, *, last, template=1):
+    flags = (1 if last else 0) | (2 if len(raw_blocks) > 1 else 0) | (4 if len(raw_blocks) > 2 else 0)
+    payload = b"".join(le16(minutes) + rate_bytes for minutes, rate_bytes in raw_blocks)
     return _op(WRITE_BASAL_PROFILE) + bytes([flags, template, first_index]) + payload
 
 
-async def _write_profile(channel, command, blocks, template=1):
-    chunks = [blocks[i : i + 3] for i in range(0, len(blocks), 3)]
+def _profile_record(blocks, first_index, *, last, template=1):
+    raw_blocks = [(minutes, units(rate)) for minutes, rate in blocks]
+    return _profile_record_raw(raw_blocks, first_index, last=last, template=template)
+
+
+async def _write_profile_raw(channel, command, raw_blocks, template=1):
+    chunks = [raw_blocks[i : i + 3] for i in range(0, len(raw_blocks), 3)]
     responses = []
     for index, chunk in enumerate(chunks):
         first_index = index * 3 + 1
         last = index == len(chunks) - 1
-        request = _profile_record(chunk, first_index, last=last, template=template)
+        request = _profile_record_raw(chunk, first_index, last=last, template=template)
         await _send_command(channel, command, request)
         expected = _op(WRITE_BASAL_PROFILE_RESPONSE) + bytes([1 if last else 0, template, first_index])
         responses.append(
@@ -321,8 +326,14 @@ async def _write_profile(channel, command, blocks, template=1):
     return responses
 
 
-async def _read_profile(channel, command, data, template_number):
+async def _write_profile(channel, command, blocks, template=1):
+    raw_blocks = [(minutes, units(rate)) for minutes, rate in blocks]
+    return await _write_profile_raw(channel, command, raw_blocks, template)
+
+
+async def _read_profile_raw(channel, command, data, template_number):
     await _send_command(channel, command, _op(READ_BASAL_PROFILE) + bytes([template_number]))
+    raw_blocks = []
     blocks = []
     notifications = 0
     while True:
@@ -364,11 +375,28 @@ async def _read_profile(channel, command, data, template_number):
         offset = 5
         for _ in range(count):
             minutes = int.from_bytes(value[offset : offset + 2], "little")
-            rate = sfloat(value[offset + 2 : offset + 4])
-            blocks.append((minutes, round(rate, 2)))
+            rate_bytes = value[offset + 2 : offset + 4]
+            raw_blocks.append((minutes, rate_bytes))
+            blocks.append((minutes, round(sfloat(rate_bytes), 2)))
             offset += 4
         notifications += 1
+    return raw_blocks, blocks, notifications
+
+
+async def _read_profile(channel, command, data, template_number):
+    _, blocks, notifications = await _read_profile_raw(channel, command, data, template_number)
     return blocks, notifications
+
+
+async def _restore_profile(channel, command, data, template_number, raw_blocks, expected_blocks):
+    _drain(channel)
+    await _get_template_status(channel, command, data)
+    await _write_profile_raw(channel, command, raw_blocks, template_number)
+    restored_raw, restored, _ = await _read_profile_raw(channel, command, data, template_number)
+    assert restored == expected_blocks, f"restored basal profile readback {restored}, expected {expected_blocks}"
+    assert restored_raw == raw_blocks, (
+        f"restored basal profile raw blocks {restored_raw}, expected {raw_blocks}"
+    )
 
 
 async def _clear_status_flag(channel, reader, flags):
@@ -714,25 +742,26 @@ async def test_IDS_SEN_CCP_BV_05_C(pump, new_phone):
 @pytest.mark.tc("IDS/SEN/CCP/BV-06-C")
 async def test_IDS_SEN_CCP_BV_06_C(pump, new_phone):
     """IDS.TS.p1 §4.7.2 Table 4.13; IDS 1.0.1 §3.7.2.6. Read the configured basal profile in Command Data records."""
-    # setup: preamble and configured template number from Get Template Status
+    # setup: preamble, configured template number and a known multi-block profile written in setup
     _, channel, command, data, _ = await _preamble(pump, new_phone)
     records = await _get_template_status(channel, command, data)
     template_number = _template_number(records)
     assert records[0]["templates"][0]["configured"], "basal profile template is not configured"
+    original_raw, original, _ = await _read_profile_raw(channel, command, data, template_number)
+    target = PROFILE if original != PROFILE else ALT_PROFILE
     _drain(channel)
-    # procedure: write Read Basal Rate Profile Template
-    blocks, notification_count = await _read_profile(channel, command, data, template_number)
-    # verdict: every record was valid and the complete profile covers 24 h
-    assert notification_count >= 1, "Read Basal Rate Profile sent no Command Data records"
-    assert 1 <= len(blocks) <= TEMPLATE_MAX_BLOCKS, (
-        f"Read Basal Rate Profile reported {len(blocks)} time blocks, expected 1..{TEMPLATE_MAX_BLOCKS}"
-    )
-    assert all(minutes > 0 and rate >= 0 for minutes, rate in blocks), (
-        f"Read Basal Rate Profile has an invalid time block: {blocks}"
-    )
-    assert sum(minutes for minutes, _ in blocks) == 1440, (
-        f"Read Basal Rate Profile durations sum to {sum(minutes for minutes, _ in blocks)} min, expected 1440"
-    )
+    try:
+        await _write_profile(channel, command, target, template_number)
+        _drain(channel)
+        # procedure: write Read Basal Rate Profile Template
+        blocks, notification_count = await _read_profile(channel, command, data, template_number)
+        # verdict: at least two records and exact known profile content
+        assert notification_count >= 2, (
+            f"Read Basal Rate Profile sent {notification_count} record(s), expected multiple for {len(target)} blocks"
+        )
+        assert blocks == target, f"Read Basal Rate Profile blocks {blocks}, expected {target}"
+    finally:
+        await _restore_profile(channel, command, data, template_number, original_raw, original)
 
 
 @pytest.mark.tc("IDS/SEN/CCP/BV-10-C")
@@ -743,7 +772,7 @@ async def test_IDS_SEN_CCP_BV_10_C(pump, new_phone):
     records = await _get_template_status(channel, command, data)
     template_number = _template_number(records)
     assert records[0]["templates"][0]["configurable"], "basal profile template is not configurable"
-    original, _ = await _read_profile(channel, command, data, template_number)
+    original_raw, original, _ = await _read_profile_raw(channel, command, data, template_number)
     target = PROFILE if original != PROFILE else ALT_PROFILE
     assert target != original, "Write Basal Profile test profile must differ from the stored profile"
     _drain(channel)
@@ -771,10 +800,7 @@ async def test_IDS_SEN_CCP_BV_10_C(pump, new_phone):
         blocks, _ = await _read_profile(channel, command, data, template_number)
         assert blocks == target, f"stored basal profile blocks {blocks}, expected {target}"
     finally:
-        # restore the original profile and end any unfinished transaction first
-        _drain(channel)
-        await _get_template_status(channel, command, data)
-        await _write_profile(channel, command, original, template_number)
+        await _restore_profile(channel, command, data, template_number, original_raw, original)
 
 
 @pytest.mark.virtual_only
@@ -1072,8 +1098,13 @@ async def test_IDS_SEN_CCP_BV_26_C(pump, new_phone):
     assert kind == "indication" and handle == command.declaration.value_handle, (
         f"Reset Template Status unexpected {kind} on handle 0x{handle:04x}: 0x{response.hex()}"
     )
-    # verdict: Reset Template Status Response then template no longer configured
+    # verdict: on the exact refusal path, verify the active template stayed configured before recording the mismatch
     expected = _op(RESET_TEMPLATE_STATUS_RESPONSE) + bytes([1, template_number])
+    if response != expected and response == _response_code(RESET_TEMPLATE_STATUS, PROCEDURE_NOT_APPLICABLE):
+        records = await _get_template_status(channel, command, data)
+        assert records[0]["templates"][0]["configured"], (
+            "Reset Template Status returned Procedure not applicable and also reset the configured template"
+        )
     assert response == expected, (
         f"Reset Template Status response 0x{response.hex()}, "
         f"expected Reset Template Status Response 0x{expected.hex()}"
@@ -1314,3 +1345,28 @@ async def test_IDS_SEN_CCPE_BI_08_C(pump, new_phone):
         "IDS.TS.p1 §4.7.4 requires at least two templates with one configured and one not configured and no "
         "active profile template; the pump supports one basal profile template that is active once configured"
     )
+
+
+async def test_basal_profile_restore_preserves_non_hundredth_rate(pump, new_phone):
+    _, channel, command, data, _ = await _preamble(pump, new_phone)
+    records = await _get_template_status(channel, command, data)
+    template_number = _template_number(records)
+    original_raw, original, _ = await _read_profile_raw(channel, command, data, template_number)
+    eighth_raw = [(1440, bytes.fromhex("7dd0"))]  # SFLOAT 0.125 U/h
+    try:
+        await _write_profile_raw(channel, command, eighth_raw, template_number)
+        written_raw, written_blocks, _ = await _read_profile_raw(channel, command, data, template_number)
+        assert sfloat(written_raw[0][1]) == pytest.approx(0.125), (
+            f"0.125 U/h profile read rate {sfloat(written_raw[0][1])}, expected 0.125"
+        )
+        await _write_profile(channel, command, PROFILE, template_number)
+        await _restore_profile(channel, command, data, template_number, written_raw, written_blocks)
+        restored_raw, _, _ = await _read_profile_raw(channel, command, data, template_number)
+        assert restored_raw == written_raw, (
+            f"restored non-hundredth rate raw blocks {restored_raw}, expected {written_raw}"
+        )
+        assert sfloat(restored_raw[0][1]) == pytest.approx(0.125), (
+            f"restored rate {sfloat(restored_raw[0][1])}, expected 0.125"
+        )
+    finally:
+        await _restore_profile(channel, command, data, template_number, original_raw, original)

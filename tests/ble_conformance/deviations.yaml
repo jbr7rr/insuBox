@@ -100,7 +100,7 @@ deviations:
   rationale: IDS 1.0.1 §3.7.2.3 and IDS.TS.p1 §4.7 make Set Flight Mode mandatory when the IDD Command Control Point is present and require confirmation with Success before activation. The firmware has no flight mode and refuses the op code; insubox-dhf#23 tracks the avionics-rule and product requirements review.
   review_status: reviewed
   match: 'Set Flight Mode response 0x550f660f70, expected Success before activation'
-  location: 'tests/ble_conformance/test_ids_command\.py:560$'
+  location: 'tests/ble_conformance/test_ids_command\.py:588$'
 - tc: IDS/SEN/CCP/BV-26-C
   variant: default
   target: any
@@ -110,4 +110,4 @@ deviations:
   rationale: IDS.TS.p1 §4.7.3 (CCP/BV-26-C) requires Reset Template Status Response 0x1221 and the template marked Not Configured. IDS 1.0.1 §3.7.2.18 requires refusing reset of an active profile template, and the pump's single basal profile is always active once it exists; IdsCommandHandler::query() has no success path for RESET_TEMPLATE_STATUS. This is a design and risk decision tracked by issue #83; keep the active-template protection.
   review_status: reviewed
   match: 'Reset Template Status response 0x550f1d1274, expected Reset Template Status Response 0x21120101'
-  location: 'tests/ble_conformance/test_ids_command\.py:1077$'
+  location: 'tests/ble_conformance/test_ids_command\.py:1108$'
