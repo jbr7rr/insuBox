@@ -1899,6 +1899,56 @@ TEST(DeliveryLedgerTest, ZeroRecordPagePreservesChronologicalPageOrderAcrossRebo
     EXPECT_EQ(exported[1].sequence, 2U);
 }
 
+TEST(DeliveryLedgerTest, OrphanedLeadingBasalProfileBlockIsOmittedAfterRolloverAcrossReboot)
+{
+    // Arrange: 2-block profile (block 1 = seq 1..2, block 2 = seq 3) still complete before rollover
+    InMemoryStorage storage;
+    {
+        DeliveryLedger ledger(storage);
+        ASSERT_EQ(ledger.init(), 0);
+        ASSERT_EQ(ledger.appendLog(LedgerEventType::BASAL_PROFILE_BLOCK_CHANGED, 1.0f, 720U, 1700000000,
+                                   history_detail::pack(1U, 1U)),
+                  0);
+        ASSERT_EQ(ledger.appendLog(LedgerEventType::BASAL_PROFILE_BLOCK_CHANGED, 1.0f, 720U, 1700000000,
+                                   history_detail::pack(2U, 1U)),
+                  0);
+
+        // Explicit mid-group cursor works while block 1 is still retained
+        std::array<LedgerLogEntry, 4> midGroup{};
+        size_t midCount = 0U;
+        ASSERT_TRUE(ledger.readLogPageBySequence(3U, midGroup.data(), midGroup.size(), midCount));
+        ASSERT_EQ(midCount, 1U);
+        EXPECT_EQ(midGroup[0].type, LedgerEventType::BASAL_PROFILE_BLOCK_CHANGED);
+        EXPECT_EQ(history_detail::low(midGroup[0].detail), 2U);
+        EXPECT_EQ(midGroup[0].sequence, 3U);
+
+        // Fill ring so the 2,304-entry cutoff evicts block 1 while keeping block 2
+        for (size_t i = 0U; i < DeliveryLedger::MAX_LOG_ENTRIES - 1U; ++i)
+        {
+            ASSERT_EQ(ledger.appendLog(LedgerEventType::REFERENCE_TIME, 0.0f, 0U, 1700000001 + static_cast<time_t>(i)),
+                      0);
+        }
+    }
+
+    // Act: reboot and export from sequence 0 (and directly from orphaned block 2's sequence 3)
+    DeliveryLedger rebooted(storage);
+    ASSERT_EQ(rebooted.init(), 0);
+
+    std::array<LedgerLogEntry, 4> fromStart{};
+    size_t startCount = 0U;
+    ASSERT_TRUE(rebooted.readLogPageBySequence(0U, fromStart.data(), fromStart.size(), startCount));
+    ASSERT_EQ(startCount, 4U);
+    EXPECT_EQ(fromStart[0].type, LedgerEventType::REFERENCE_TIME);
+    EXPECT_EQ(fromStart[0].sequence, 4U);
+
+    std::array<LedgerLogEntry, 4> fromOrphan{};
+    size_t orphanCount = 0U;
+    ASSERT_TRUE(rebooted.readLogPageBySequence(3U, fromOrphan.data(), fromOrphan.size(), orphanCount));
+    ASSERT_EQ(orphanCount, 4U);
+    EXPECT_EQ(fromOrphan[0].type, LedgerEventType::REFERENCE_TIME);
+    EXPECT_EQ(fromOrphan[0].sequence, 4U);
+}
+
 TEST(DeliveryLedgerTest, init_Should_LoadAllPersistedStateViaDirectReads)
 {
     // Arrange: populate state + multiple log pages, then reboot into a fresh ledger

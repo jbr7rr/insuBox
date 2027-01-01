@@ -1856,6 +1856,7 @@ bool DeliveryLedger::readLogPageBySequence(uint32_t minSequence, LedgerLogEntry 
 
     size_t skip = (mPhysicalLogCount > MAX_LOG_ENTRIES) ? (mPhysicalLogCount - MAX_LOG_ENTRIES) : 0U;
     uint32_t expectedNextSeq = 0U;
+    bool skippingLeadingOrphans = true;
 
     for (size_t i = 0U; i < pageCount && outCount < maxEntries; ++i)
     {
@@ -1869,7 +1870,7 @@ bool DeliveryLedger::readLogPageBySequence(uint32_t minSequence, LedgerLogEntry 
 
         const size_t startOffset = skip;
         skip = 0U;
-        if (meta.nextSequence <= minSequence)
+        if (!skippingLeadingOrphans && meta.nextSequence <= minSequence)
         {
             continue;
         }
@@ -1882,7 +1883,21 @@ bool DeliveryLedger::readLogPageBySequence(uint32_t minSequence, LedgerLogEntry 
                 return false;
             }
             const uint32_t recordCount = idsRecordCount(entry);
-            if (recordCount == 0U || entry.sequence + recordCount <= minSequence)
+            if (recordCount == 0U)
+            {
+                continue;
+            }
+            const bool isContinuationBlock =
+                entry.type == LedgerEventType::BASAL_PROFILE_BLOCK_CHANGED && history_detail::low(entry.detail) > 1U;
+            if (skippingLeadingOrphans)
+            {
+                if (isContinuationBlock)
+                {
+                    continue;
+                }
+                skippingLeadingOrphans = false;
+            }
+            if (entry.sequence + recordCount <= minSequence)
             {
                 continue;
             }
