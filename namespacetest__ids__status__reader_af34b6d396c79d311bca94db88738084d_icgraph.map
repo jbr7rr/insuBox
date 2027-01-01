@@ -1,0 +1,9 @@
+<map id="test_ids_status_reader._acquire_active_bolus_id" name="test_ids_status_reader._acquire_active_bolus_id">
+<area shape="rect" id="Node000001" title=" " alt="" coords="250,75,434,119"/>
+<area shape="rect" id="Node000002" href="$namespacetest__ids__status__reader.html#a0f6168ee788fcd5daf87a28bc26acba3" title=" " alt="" coords="5,5,202,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="245,71,183,53,183,48,251,69"/>
+<area shape="rect" id="Node000003" href="$namespacetest__ids__status__reader.html#a9bfa843b64854ad675bc782be3d531d8" title=" " alt="" coords="5,75,202,119"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="231,98,203,100,202,94,236,96"/>
+<area shape="rect" id="Node000004" href="$namespacetest__ids__status__reader.html#abd388b88700926338acf0935b4659c33" title=" " alt="" coords="5,144,202,189"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="251,124,184,146,182,141,245,125"/>
+</map>

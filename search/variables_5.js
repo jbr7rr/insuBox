@@ -13,8 +13,9 @@ var searchData=
   ['event_10',['event',['../structIdsCommandHandler_1_1Outcome.html#ae4e8c73ff67dd7e6658abc178d50eb13',1,'IdsCommandHandler::Outcome']]],
   ['eventid_3c_20t_20_3e_3a_3aid_11',['id',['../EventDispatcher_8h.html#a61ebce489e4d779a22494a707e4460df',1,'EventDispatcher.h']]],
   ['expected_5fchanges_12',['EXPECTED_CHANGES',['../TimeZoneChanges_8h.html#a514093f2c85ac62d497613910fcae3e9',1,'TimeZoneChanges.h']]],
-  ['expected_5ffrom_13',['EXPECTED_FROM',['../TimeZoneChanges_8h.html#a8a07925b90afa28a411d6558301c41f8',1,'TimeZoneChanges.h']]],
-  ['expected_5fplaces_14',['EXPECTED_PLACES',['../TimeZoneChanges_8h.html#abe84b61faf80cef5108de82e2e4ffb5a',1,'TimeZoneChanges.h']]],
-  ['expected_5funtil_15',['EXPECTED_UNTIL',['../TimeZoneChanges_8h.html#a1a38e428adc042dab22b93e603080670',1,'TimeZoneChanges.h']]],
-  ['expectedannunciationsequence_16',['expectedAnnunciationSequence',['../structPumpService_1_1ServiceCommand.html#a91c7486c581b94e36bd595d1ebb2bca8',1,'PumpService::ServiceCommand']]]
+  ['expected_5ffeature_5fflags_13',['EXPECTED_FEATURE_FLAGS',['../namespacetest__ids__gatt.html#ad4658742da5e2d90187f433af20f3bb0',1,'test_ids_gatt']]],
+  ['expected_5ffrom_14',['EXPECTED_FROM',['../TimeZoneChanges_8h.html#a8a07925b90afa28a411d6558301c41f8',1,'TimeZoneChanges.h']]],
+  ['expected_5fplaces_15',['EXPECTED_PLACES',['../TimeZoneChanges_8h.html#abe84b61faf80cef5108de82e2e4ffb5a',1,'TimeZoneChanges.h']]],
+  ['expected_5funtil_16',['EXPECTED_UNTIL',['../TimeZoneChanges_8h.html#a1a38e428adc042dab22b93e603080670',1,'TimeZoneChanges.h']]],
+  ['expectedannunciationsequence_17',['expectedAnnunciationSequence',['../structPumpService_1_1ServiceCommand.html#a91c7486c581b94e36bd595d1ebb2bca8',1,'PumpService::ServiceCommand']]]
 ];

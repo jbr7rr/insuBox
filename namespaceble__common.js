@@ -22,6 +22,7 @@ var namespaceble__common =
       [ "le16", "namespaceble__common_1_1steps.html#a8720b17bf421ef98e58f8f63997c9770", null ],
       [ "next_value", "namespaceble__common_1_1steps.html#a4ff1ef6a1e491dc48210cce32c9342a4", null ],
       [ "pair", "namespaceble__common_1_1steps.html#a0c23f17e81f81f619eda47665e2b0239", null ],
+      [ "paired_phone", "namespaceble__common_1_1steps.html#ab47fcfb4076cb5f46f59bbaf33b44e91", null ],
       [ "raise_alarm", "namespaceble__common_1_1steps.html#ae44c1dfc1fd2654241417b2b389adc85", null ],
       [ "read_therapy", "namespaceble__common_1_1steps.html#ad65a2e88d3d1d34e521880685248c9c1", null ],
       [ "reconnect", "namespaceble__common_1_1steps.html#a699fdffca4da8cac94ad8ace522c5c60", null ],

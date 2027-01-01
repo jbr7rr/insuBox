@@ -1,5 +1,9 @@
 var NAVTREEINDEX13 =
 {
+"dir_6f67a6e2d9dab0816ea89e9bc12a3b57.html":[9,0,4,3,6,0],
+"dir_6fc6814421682ddfe3b702fc2490587b.html":[9,0,4,3,8,1],
+"dir_7027c30fd26e9385c7c184b608bef92f.html":[9,0,4,2],
+"dir_70fea89682e9ab433de3a48cb14dacf6.html":[9,0,2,4,0],
 "dir_7464a6b1b0a3f30b998710e6a7979f20.html":[9,0,2,2],
 "dir_783d83055e14949c1f3188789857d8a1.html":[9,0,4,3,7,1],
 "dir_7989cad77e5ba20de9542f5f965439d8.html":[9,0,3,5],
@@ -245,9 +249,5 @@ var NAVTREEINDEX13 =
 "md_doc_2roadmap.html#phase-2--safety-core-v03-bring-up--iec-60601-2-24-verification":[4,2],
 "md_doc_2roadmap.html#phase-3--ble-companion-interface-hmi-safety-ux--dfu":[4,3],
 "md_doc_2roadmap.html#phase-4--standalone-aid-loop-dexcom-g7--aidservice":[4,4],
-"md_doc_2test__plan.html":[5],
-"md_doc_2test__plan.html#autotoc_md1-software-safety-classification--coverage-targets":[5,0],
-"md_doc_2test__plan.html#autotoc_md2-automated-verification-gates-ci--local":[5,1],
-"md_doc_2test__plan.html#autotoc_md21-code-formatting-clang-format":[5,1,0],
-"md_doc_2test__plan.html#autotoc_md22-unit-tests-run_testssh--west-twister":[5,1,1]
+"md_doc_2test__plan.html":[5]
 };

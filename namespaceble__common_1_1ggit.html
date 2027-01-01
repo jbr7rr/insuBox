@@ -118,6 +118,9 @@ Functions</h2></td></tr>
 <tr class="memitem:ac56405df9925fea4a8f43d18184491b8" id="r_ac56405df9925fea4a8f43d18184491b8"><td class="memItemLeft" align="right" valign="top">list[tuple[int, bytes]]&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac56405df9925fea4a8f43d18184491b8">read_by_type_uuid</a> (<a class="el" href="classble__common_1_1ggit_1_1AttChannel.html">AttChannel</a> channel, int start_handle, int end_handle, UUID uuid)</td></tr>
 <tr class="memitem:aa1db83e2c1c5f3148f8bc62d7677cba6" id="r_aa1db83e2c1c5f3148f8bc62d7677cba6"><td class="memItemLeft" align="right" valign="top">bytes&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa1db83e2c1c5f3148f8bc62d7677cba6">read_long_value</a> (<a class="el" href="classble__common_1_1ggit_1_1AttChannel.html">AttChannel</a> channel, int handle)</td></tr>
 <tr class="memitem:a6cf6e6dfcfc1cdccb647269aac119e15" id="r_a6cf6e6dfcfc1cdccb647269aac119e15"><td class="memItemLeft" align="right" valign="top">None&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6cf6e6dfcfc1cdccb647269aac119e15">write_characteristic_value</a> (<a class="el" href="classble__common_1_1ggit_1_1AttChannel.html">AttChannel</a> channel, int handle, bytes value)</td></tr>
+<tr class="memitem:a330ae686400b4260b4094194ea93c675" id="r_a330ae686400b4260b4094194ea93c675"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classble__common_1_1ggit_1_1LocatedCharacteristic.html">LocatedCharacteristic</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a330ae686400b4260b4094194ea93c675">find_single_characteristic</a> (<a class="el" href="classble__common_1_1ggit_1_1AttChannel.html">AttChannel</a> channel, UUID service_uuid, UUID characteristic_uuid)</td></tr>
+<tr class="memitem:aaafc69f7eb9fd40dbe8f4ff720edef59" id="r_aaafc69f7eb9fd40dbe8f4ff720edef59"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaafc69f7eb9fd40dbe8f4ff720edef59">cccd_handle</a> (<a class="el" href="classble__common_1_1ggit_1_1LocatedCharacteristic.html">LocatedCharacteristic</a> located)</td></tr>
+<tr class="memitem:a8db87eefcd2d9cee05289f76a6c03cbb" id="r_a8db87eefcd2d9cee05289f76a6c03cbb"><td class="memItemLeft" align="right" valign="top">tuple[bytes, bytes]&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8db87eefcd2d9cee05289f76a6c03cbb">configure_cccd</a> (<a class="el" href="classble__common_1_1ggit_1_1AttChannel.html">AttChannel</a> channel, <a class="el" href="classble__common_1_1ggit_1_1LocatedCharacteristic.html">LocatedCharacteristic</a> located, bytes value)</td></tr>
 <tr class="memitem:ac131d1574aa31295c5334ab0906af721" id="r_ac131d1574aa31295c5334ab0906af721"><td class="memItemLeft" align="right" valign="top">list[tuple[int, int]]&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac131d1574aa31295c5334ab0906af721">find_primary_service_instances</a> (<a class="el" href="classble__common_1_1ggit_1_1AttChannel.html">AttChannel</a> channel, UUID service_uuid)</td></tr>
 <tr class="memitem:a5c5c8fcc05b97f0a3d8dd0012814726a" id="r_a5c5c8fcc05b97f0a3d8dd0012814726a"><td class="memItemLeft" align="right" valign="top">list[<a class="el" href="classble__common_1_1ggit_1_1LocatedCharacteristic.html">LocatedCharacteristic</a>]&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5c5c8fcc05b97f0a3d8dd0012814726a">find_characteristic</a> (<a class="el" href="classble__common_1_1ggit_1_1AttChannel.html">AttChannel</a> channel, UUID service_uuid, UUID characteristic_uuid)</td></tr>
 <tr class="memitem:a7530ab0f153de08159f9716509ed6213" id="r_a7530ab0f153de08159f9716509ed6213"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classble__common_1_1ggit_1_1ServiceResult.html">ServiceResult</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7530ab0f153de08159f9716509ed6213">run_service_ggit</a> (<a class="el" href="classble__common_1_1ggit_1_1AttChannel.html">AttChannel</a> channel, UUID service_uuid, bool unique=True, tuple[UUID,...] mandatory_characteristics=())</td></tr>
@@ -167,58 +170,63 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="namespaceble__common_1_1ggit_a0c3caf796fd7e1fdb8f9e079bea0ae60_icgraph.png" border="0" usemap="#anamespaceble__common_1_1ggit_a0c3caf796fd7e1fdb8f9e079bea0ae60_icgraph" loading="lazy" alt=""/></div>
 <map name="anamespaceble__common_1_1ggit_a0c3caf796fd7e1fdb8f9e079bea0ae60_icgraph" id="anamespaceble__common_1_1ggit_a0c3caf796fd7e1fdb8f9e079bea0ae60_icgraph">
-<area shape="rect" title=" " alt="" coords="1174,287,1355,332"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#ab88a043b3e2a1480c07f293621e62039" title=" " alt="" coords="712,66,887,110"/>
-<area shape="poly" title=" " alt="" coords="1241,272,1221,243,1194,208,1162,175,1125,147,1067,121,1004,104,943,94,888,90,887,85,944,89,1006,99,1068,116,1127,143,1165,171,1198,205,1225,240,1246,274"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#ae22d922f51ce1a2f6d81f6f26855b48a" title=" " alt="" coords="935,158,1126,202"/>
-<area shape="poly" title=" " alt="" coords="1220,276,1176,247,1125,217,1100,205,1100,200,1127,212,1179,243,1225,277"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#ac56405df9925fea4a8f43d18184491b8" title=" " alt="" coords="716,287,883,332"/>
-<area shape="poly" title=" " alt="" coords="1156,310,884,312,884,307,1161,309"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#ad7f309212d627709f65d241956adda0e" title=" " alt="" coords="935,227,1126,272"/>
-<area shape="poly" title=" " alt="" coords="1158,282,1120,275,1121,270,1163,283"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#a4eed8c8553583416083a2a55c4f7c768" title=" " alt="" coords="716,356,883,401"/>
-<area shape="poly" title=" " alt="" coords="1161,325,884,369,883,363,1156,325"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#aa1db83e2c1c5f3148f8bc62d7677cba6" title=" " alt="" coords="716,426,883,470"/>
-<area shape="poly" title=" " alt="" coords="1199,337,1127,366,1000,403,884,432,883,427,998,398,1125,361,1194,338"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#a6cf6e6dfcfc1cdccb647269aac119e15" title=" " alt="" coords="945,448,1116,493"/>
-<area shape="poly" title=" " alt="" coords="1233,342,1185,388,1127,431,1092,450,1091,445,1125,427,1181,384,1228,344"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#a1e7520a47ae9b6ec08a3b47ca5366228" title=" " alt="" coords="468,6,662,50"/>
-<area shape="poly" title=" " alt="" coords="695,62,656,53,655,48,700,61"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#ab75efea15c5be2eb4ac713b24ed2991a" title=" " alt="" coords="220,112,414,157"/>
-<area shape="poly" title=" " alt="" coords="695,99,466,123,415,127,413,122,466,117,699,96"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#a259ee4a27de7a0fce0df6e2e9fa91e7c" title=" " alt="" coords="468,246,662,290"/>
-<area shape="poly" title=" " alt="" coords="776,121,729,181,699,210,666,235,644,247,642,242,663,231,695,206,725,177,772,124"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#a1f148e45500d4c2392cdfa4f384abf5f" title=" " alt="" coords="466,176,664,221"/>
-<area shape="poly" title=" " alt="" coords="734,118,616,178,613,173,739,116"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#a7530ab0f153de08159f9716509ed6213" title=" " alt="" coords="7,112,166,157"/>
-<area shape="poly" title=" " alt="" coords="452,51,216,102,168,114,165,110,215,97,455,47"/>
-<area shape="poly" title=" " alt="" coords="202,136,168,137,165,132,207,133"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#a5c5c8fcc05b97f0a3d8dd0012814726a" title=" " alt="" coords="5,182,168,226"/>
-<area shape="poly" title=" " alt="" coords="224,164,165,183,162,179,228,160"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#a3b0a7243e0e6cb9617a5579f7e514701" title=" " alt="" coords="7,251,166,296"/>
-<area shape="poly" title=" " alt="" coords="220,167,217,171,202,188,194,205,185,222,169,241,152,252,148,249,166,237,181,219,189,202,197,185,214,167,224,163"/>
-<area shape="poly" title=" " alt="" coords="450,265,338,257,215,241,164,229,163,224,216,236,338,252,455,263"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#ad2632b89c0c359e2442bd51745621dd1" title=" " alt="" coords="226,306,408,350"/>
-<area shape="poly" title=" " alt="" coords="453,295,409,308,408,303,458,294"/>
-<area shape="poly" title=" " alt="" coords="208,304,167,295,166,289,213,302"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#ac131d1574aa31295c5334ab0906af721" title=" " alt="" coords="216,182,418,226"/>
-<area shape="poly" title=" " alt="" coords="448,202,419,204,418,199,453,200"/>
-<area shape="poly" title=" " alt="" coords="224,178,164,160,163,155,228,175"/>
-<area shape="poly" title=" " alt="" coords="198,205,169,206,167,201,203,202"/>
-<area shape="poly" title=" " alt="" coords="224,233,165,252,162,248,228,229"/>
-<area shape="poly" title=" " alt="" coords="955,151,857,113,858,108,961,151"/>
-<area shape="poly" title=" " alt="" coords="949,208,936,217,878,252,830,289,827,284,875,248,933,212,944,210"/>
-<area shape="poly" title=" " alt="" coords="698,314,409,327,408,322,703,312"/>
-<area shape="poly" title=" " alt="" coords="937,218,933,216,915,195,908,173,901,152,885,131,860,113,861,108,889,127,905,150,913,172,920,192,937,213,942,219"/>
-<area shape="poly" title=" " alt="" coords="934,216,933,216,918,195,911,173,911,131,909,91,901,73,885,55,861,39,834,27,777,12,718,8,663,12,662,6,718,3,778,7,836,21,863,34,888,51,906,70,914,90,916,131,916,173,923,193,937,213,940,218"/>
-<area shape="poly" title=" " alt="" coords="943,222,886,208,776,183,664,167,533,152,414,143,413,137,534,147,665,161,777,178,887,203,948,222"/>
-<area shape="poly" title=" " alt="" coords="916,254,663,267,662,261,922,253"/>
-<area shape="poly" title=" " alt="" coords="917,238,665,212,665,207,922,236"/>
-<area shape="poly" title=" " alt="" coords="930,275,884,290,883,285,925,277"/>
-<area shape="poly" title=" " alt="" coords="989,280,941,315,888,346,863,358,861,353,885,342,938,311,984,282"/>
-<area shape="poly" title=" " alt="" coords="1008,283,958,351,925,385,888,415,868,428,866,423,885,411,921,381,954,347,1004,286"/>
-<area shape="poly" title=" " alt="" coords="698,369,409,340,409,335,703,367"/>
-<area shape="poly" title=" " alt="" coords="698,426,465,372,398,353,398,348,467,367,703,425"/>
+<area shape="rect" title=" " alt="" coords="1420,324,1602,369"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#ab88a043b3e2a1480c07f293621e62039" title=" " alt="" coords="959,125,1133,170"/>
+<area shape="poly" title=" " alt="" coords="1486,310,1439,250,1407,219,1371,194,1313,170,1251,155,1189,148,1134,146,1133,141,1190,143,1251,150,1314,165,1374,189,1411,215,1443,246,1491,312"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#ae22d922f51ce1a2f6d81f6f26855b48a" title=" " alt="" coords="1181,324,1372,369"/>
+<area shape="poly" title=" " alt="" coords="1402,347,1373,349,1373,344,1408,346"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#ac56405df9925fea4a8f43d18184491b8" title=" " alt="" coords="962,365,1130,410"/>
+<area shape="poly" title=" " alt="" coords="1420,372,1373,384,1245,393,1130,394,1130,388,1245,388,1372,378,1414,373"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#ad7f309212d627709f65d241956adda0e" title=" " alt="" coords="1181,204,1372,249"/>
+<area shape="poly" title=" " alt="" coords="1457,315,1371,270,1332,252,1333,247,1374,265,1462,316"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a4eed8c8553583416083a2a55c4f7c768" title=" " alt="" coords="962,435,1130,479"/>
+<area shape="poly" title=" " alt="" coords="1443,374,1373,400,1246,429,1130,448,1130,443,1245,423,1372,394,1438,375"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#aa1db83e2c1c5f3148f8bc62d7677cba6" title=" " alt="" coords="962,296,1130,341"/>
+<area shape="poly" title=" " alt="" coords="1415,320,1372,314,1309,309,1245,308,1130,313,1130,307,1245,303,1309,304,1373,309,1421,320"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a6cf6e6dfcfc1cdccb647269aac119e15" title=" " alt="" coords="1191,495,1362,539"/>
+<area shape="poly" title=" " alt="" coords="1482,379,1433,430,1374,478,1339,497,1338,492,1371,473,1430,426,1477,381"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a1e7520a47ae9b6ec08a3b47ca5366228" title=" " alt="" coords="697,5,890,50"/>
+<area shape="poly" title=" " alt="" coords="999,116,957,90,910,65,881,53,881,48,912,60,960,86,1004,116"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#ab75efea15c5be2eb4ac713b24ed2991a" title=" " alt="" coords="430,173,624,218"/>
+<area shape="poly" title=" " alt="" coords="941,158,625,189,624,184,946,156"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a259ee4a27de7a0fce0df6e2e9fa91e7c" title=" " alt="" coords="697,245,890,290"/>
+<area shape="poly" title=" " alt="" coords="986,176,844,247,842,242,981,178"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a1f148e45500d4c2392cdfa4f384abf5f" title=" " alt="" coords="694,75,893,119"/>
+<area shape="poly" title=" " alt="" coords="941,127,893,120,893,114,946,127"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a7530ab0f153de08159f9716509ed6213" title=" " alt="" coords="217,104,376,149"/>
+<area shape="poly" title=" " alt="" coords="679,46,559,68,427,94,378,106,376,101,425,89,558,63,684,43"/>
+<area shape="poly" title=" " alt="" coords="434,169,374,152,373,147,439,168"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a5c5c8fcc05b97f0a3d8dd0012814726a" title=" " alt="" coords="216,173,378,218"/>
+<area shape="poly" title=" " alt="" coords="413,197,379,198,378,193,417,195"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a3b0a7243e0e6cb9617a5579f7e514701" title=" " alt="" coords="217,243,376,287"/>
+<area shape="poly" title=" " alt="" coords="434,224,375,244,373,240,439,222"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a330ae686400b4260b4094194ea93c675" title=" " alt="" coords="5,173,168,218"/>
+<area shape="poly" title=" " alt="" coords="198,197,170,198,167,193,202,194"/>
+<area shape="poly" title=" " alt="" coords="679,262,558,252,426,233,375,221,374,216,426,228,558,247,684,260"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#ad2632b89c0c359e2442bd51745621dd1" title=" " alt="" coords="436,305,618,350"/>
+<area shape="poly" title=" " alt="" coords="679,294,619,310,618,305,684,292"/>
+<area shape="poly" title=" " alt="" coords="425,301,377,289,377,284,430,300"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#ac131d1574aa31295c5334ab0906af721" title=" " alt="" coords="426,104,628,149"/>
+<area shape="poly" title=" " alt="" coords="676,111,630,118,628,113,681,109"/>
+<area shape="poly" title=" " alt="" coords="409,127,378,129,376,124,413,125"/>
+<area shape="poly" title=" " alt="" coords="434,155,375,175,372,170,439,152"/>
+<area shape="poly" title=" " alt="" coords="430,158,428,163,412,180,404,196,396,214,380,232,362,244,359,240,376,228,391,211,399,194,408,177,424,159,434,155"/>
+<area shape="poly" title=" " alt="" coords="1235,314,1073,173,1074,168,1241,314"/>
+<area shape="poly" title=" " alt="" coords="1168,366,1130,375,1130,370,1163,367"/>
+<area shape="poly" title=" " alt="" coords="944,377,619,341,619,335,949,376"/>
+<area shape="poly" title=" " alt="" coords="1192,198,1114,173,1114,168,1197,198"/>
+<area shape="poly" title=" " alt="" coords="1249,191,1200,134,1168,105,1132,82,1072,58,1009,42,947,33,891,29,890,24,948,28,1011,37,1074,53,1134,77,1171,101,1204,130,1254,192"/>
+<area shape="poly" title=" " alt="" coords="1163,223,624,202,624,197,1167,220"/>
+<area shape="poly" title=" " alt="" coords="1163,236,891,262,890,257,1168,235"/>
+<area shape="poly" title=" " alt="" coords="1242,192,1194,151,1164,131,1132,115,1072,99,1010,90,949,87,894,89,893,83,949,82,1010,84,1073,93,1134,111,1167,126,1197,147,1248,193"/>
+<area shape="poly" title=" " alt="" coords="1241,258,1135,355,1112,367,1110,362,1131,351,1236,260"/>
+<area shape="poly" title=" " alt="" coords="1234,258,1207,285,1183,313,1168,343,1162,370,1155,397,1135,424,1119,437,1117,432,1131,420,1150,394,1157,369,1163,341,1179,310,1203,282,1230,260"/>
+<area shape="poly" title=" " alt="" coords="1207,254,1105,298,1103,293,1202,256"/>
+<area shape="poly" title=" " alt="" coords="944,439,817,414,676,380,592,353,592,348,677,374,818,409,949,439"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a8db87eefcd2d9cee05289f76a6c03cbb" title=" " alt="" coords="676,498,911,526"/>
+<area shape="poly" title=" " alt="" coords="950,478,861,500,860,495,944,479"/>
+<area shape="poly" title=" " alt="" coords="944,321,619,329,618,323,949,319"/>
+<area shape="poly" title=" " alt="" coords="1173,516,911,516,911,510,1178,516"/>
 </map>
 </div>
 
@@ -290,31 +298,33 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="namespaceble__common_1_1ggit_ab88a043b3e2a1480c07f293621e62039_icgraph.png" border="0" usemap="#anamespaceble__common_1_1ggit_ab88a043b3e2a1480c07f293621e62039_icgraph" loading="lazy" alt=""/></div>
 <map name="anamespaceble__common_1_1ggit_ab88a043b3e2a1480c07f293621e62039_icgraph" id="anamespaceble__common_1_1ggit_ab88a043b3e2a1480c07f293621e62039_icgraph">
-<area shape="rect" title=" " alt="" coords="712,105,887,150"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#a1e7520a47ae9b6ec08a3b47ca5366228" title=" " alt="" coords="468,5,662,50"/>
-<area shape="poly" title=" " alt="" coords="739,98,663,65,634,53,634,48,665,60,744,98"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#ab75efea15c5be2eb4ac713b24ed2991a" title=" " alt="" coords="220,135,414,179"/>
-<area shape="poly" title=" " alt="" coords="694,135,414,154,414,148,699,133"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#a259ee4a27de7a0fce0df6e2e9fa91e7c" title=" " alt="" coords="468,204,662,249"/>
-<area shape="poly" title=" " alt="" coords="733,156,621,206,620,201,728,157"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#a1f148e45500d4c2392cdfa4f384abf5f" title=" " alt="" coords="466,75,664,119"/>
-<area shape="poly" title=" " alt="" coords="694,114,665,113,665,107,700,114"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#a7530ab0f153de08159f9716509ed6213" title=" " alt="" coords="7,65,166,110"/>
-<area shape="poly" title=" " alt="" coords="450,31,338,40,216,56,164,67,162,62,215,50,338,35,455,29"/>
-<area shape="poly" title=" " alt="" coords="224,131,163,113,163,108,229,129"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#a5c5c8fcc05b97f0a3d8dd0012814726a" title=" " alt="" coords="5,204,168,249"/>
-<area shape="poly" title=" " alt="" coords="224,185,164,206,162,201,229,183"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#a3b0a7243e0e6cb9617a5579f7e514701" title=" " alt="" coords="7,135,166,179"/>
-<area shape="poly" title=" " alt="" coords="202,158,167,160,166,154,207,156"/>
-<area shape="poly" title=" " alt="" coords="470,252,418,264,317,272,215,264,159,252,159,247,216,258,317,267,418,258,465,253"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#ad2632b89c0c359e2442bd51745621dd1" title=" " alt="" coords="226,204,408,249"/>
-<area shape="poly" title=" " alt="" coords="451,226,408,229,408,224,456,226"/>
-<area shape="poly" title=" " alt="" coords="224,200,163,183,163,177,229,198"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#ac131d1574aa31295c5334ab0906af721" title=" " alt="" coords="216,65,418,110"/>
-<area shape="poly" title=" " alt="" coords="448,93,419,94,418,89,453,92"/>
-<area shape="poly" title=" " alt="" coords="198,89,168,90,166,85,203,86"/>
-<area shape="poly" title=" " alt="" coords="224,116,217,124,202,141,194,158,185,175,169,194,151,206,149,201,166,190,181,173,189,155,197,138,214,120,220,119"/>
-<area shape="poly" title=" " alt="" coords="224,116,164,136,162,132,228,113"/>
+<area shape="rect" title=" " alt="" coords="923,105,1097,150"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a1e7520a47ae9b6ec08a3b47ca5366228" title=" " alt="" coords="679,5,872,50"/>
+<area shape="poly" title=" " alt="" coords="949,98,874,65,844,53,845,48,876,60,954,98"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#ab75efea15c5be2eb4ac713b24ed2991a" title=" " alt="" coords="430,135,624,179"/>
+<area shape="poly" title=" " alt="" coords="904,134,625,154,624,148,910,133"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a259ee4a27de7a0fce0df6e2e9fa91e7c" title=" " alt="" coords="679,204,872,249"/>
+<area shape="poly" title=" " alt="" coords="943,156,831,206,830,201,938,157"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a1f148e45500d4c2392cdfa4f384abf5f" title=" " alt="" coords="676,75,875,119"/>
+<area shape="poly" title=" " alt="" coords="905,114,875,113,875,107,910,114"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a7530ab0f153de08159f9716509ed6213" title=" " alt="" coords="217,65,376,110"/>
+<area shape="poly" title=" " alt="" coords="660,31,548,40,426,56,374,67,372,62,426,50,548,35,666,30"/>
+<area shape="poly" title=" " alt="" coords="434,130,374,113,374,108,439,129"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a5c5c8fcc05b97f0a3d8dd0012814726a" title=" " alt="" coords="216,204,378,249"/>
+<area shape="poly" title=" " alt="" coords="439,184,374,206,373,201,434,185"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a3b0a7243e0e6cb9617a5579f7e514701" title=" " alt="" coords="217,135,376,179"/>
+<area shape="poly" title=" " alt="" coords="412,157,377,160,377,154,418,157"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a330ae686400b4260b4094194ea93c675" title=" " alt="" coords="5,204,168,249"/>
+<area shape="poly" title=" " alt="" coords="198,227,169,229,168,224,203,226"/>
+<area shape="poly" title=" " alt="" coords="680,252,629,264,527,272,426,264,369,252,370,247,426,258,527,267,628,258,675,253"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#ad2632b89c0c359e2442bd51745621dd1" title=" " alt="" coords="436,204,618,249"/>
+<area shape="poly" title=" " alt="" coords="661,226,619,229,619,224,666,226"/>
+<area shape="poly" title=" " alt="" coords="434,199,373,183,374,177,439,199"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#ac131d1574aa31295c5334ab0906af721" title=" " alt="" coords="426,65,628,110"/>
+<area shape="poly" title=" " alt="" coords="658,93,629,94,629,89,664,92"/>
+<area shape="poly" title=" " alt="" coords="408,88,378,90,377,85,414,87"/>
+<area shape="poly" title=" " alt="" coords="435,117,428,124,412,141,404,158,396,175,380,194,361,206,359,201,376,190,391,173,399,155,408,138,424,120,430,119"/>
+<area shape="poly" title=" " alt="" coords="434,116,374,137,373,131,439,114"/>
 </map>
 </div>
 
@@ -356,36 +366,38 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="namespaceble__common_1_1ggit_ae22d922f51ce1a2f6d81f6f26855b48a_icgraph.png" border="0" usemap="#anamespaceble__common_1_1ggit_ae22d922f51ce1a2f6d81f6f26855b48a_icgraph" loading="lazy" alt=""/></div>
 <map name="anamespaceble__common_1_1ggit_ae22d922f51ce1a2f6d81f6f26855b48a_icgraph" id="anamespaceble__common_1_1ggit_ae22d922f51ce1a2f6d81f6f26855b48a_icgraph">
-<area shape="rect" title=" " alt="" coords="935,91,1126,135"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#ab88a043b3e2a1480c07f293621e62039" title=" " alt="" coords="712,125,887,170"/>
-<area shape="poly" title=" " alt="" coords="917,130,888,137,887,132,922,129"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#ac56405df9925fea4a8f43d18184491b8" title=" " alt="" coords="716,31,883,75"/>
-<area shape="poly" title=" " alt="" coords="925,86,884,77,884,72,930,86"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#a1e7520a47ae9b6ec08a3b47ca5366228" title=" " alt="" coords="468,255,662,299"/>
-<area shape="poly" title=" " alt="" coords="762,179,716,214,666,245,639,257,638,251,663,240,713,210,757,181"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#ab75efea15c5be2eb4ac713b24ed2991a" title=" " alt="" coords="220,125,414,170"/>
-<area shape="poly" title=" " alt="" coords="694,149,414,150,414,145,699,147"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#a259ee4a27de7a0fce0df6e2e9fa91e7c" title=" " alt="" coords="468,65,662,110"/>
-<area shape="poly" title=" " alt="" coords="695,122,655,113,655,108,700,121"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#a1f148e45500d4c2392cdfa4f384abf5f" title=" " alt="" coords="466,185,664,230"/>
-<area shape="poly" title=" " alt="" coords="700,173,656,187,655,182,695,174"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#a7530ab0f153de08159f9716509ed6213" title=" " alt="" coords="7,195,166,239"/>
-<area shape="poly" title=" " alt="" coords="450,275,338,270,215,254,163,243,163,237,216,249,338,264,455,274"/>
-<area shape="poly" title=" " alt="" coords="224,176,164,196,162,192,228,174"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#a5c5c8fcc05b97f0a3d8dd0012814726a" title=" " alt="" coords="5,125,168,170"/>
-<area shape="poly" title=" " alt="" coords="202,149,169,150,167,145,207,147"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#a3b0a7243e0e6cb9617a5579f7e514701" title=" " alt="" coords="7,56,166,101"/>
-<area shape="poly" title=" " alt="" coords="224,122,164,104,163,99,229,119"/>
-<area shape="poly" title=" " alt="" coords="450,91,338,100,216,116,164,127,162,122,215,110,338,95,455,89"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#ad2632b89c0c359e2442bd51745621dd1" title=" " alt="" coords="226,5,408,50"/>
-<area shape="poly" title=" " alt="" coords="452,62,409,52,408,47,458,61"/>
-<area shape="poly" title=" " alt="" coords="209,53,168,63,165,59,213,49"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#ac131d1574aa31295c5334ab0906af721" title=" " alt="" coords="216,195,418,239"/>
-<area shape="poly" title=" " alt="" coords="448,212,419,216,418,211,453,212"/>
-<area shape="poly" title=" " alt="" coords="198,218,167,220,166,214,203,216"/>
-<area shape="poly" title=" " alt="" coords="224,191,163,173,163,168,229,189"/>
-<area shape="poly" title=" " alt="" coords="219,187,214,184,197,167,189,149,181,132,166,115,150,104,150,98,169,111,185,129,194,147,202,164,217,180,225,187"/>
-<area shape="poly" title=" " alt="" coords="698,49,409,35,408,30,703,46"/>
+<area shape="rect" title=" " alt="" coords="1145,91,1336,135"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#ab88a043b3e2a1480c07f293621e62039" title=" " alt="" coords="923,125,1097,170"/>
+<area shape="poly" title=" " alt="" coords="1132,129,1098,137,1097,132,1127,130"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#ac56405df9925fea4a8f43d18184491b8" title=" " alt="" coords="926,31,1094,75"/>
+<area shape="poly" title=" " alt="" coords="1135,86,1094,77,1094,72,1141,86"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a1e7520a47ae9b6ec08a3b47ca5366228" title=" " alt="" coords="679,255,872,299"/>
+<area shape="poly" title=" " alt="" coords="972,179,927,214,876,245,850,257,848,251,873,240,924,210,967,181"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#ab75efea15c5be2eb4ac713b24ed2991a" title=" " alt="" coords="430,125,624,170"/>
+<area shape="poly" title=" " alt="" coords="904,148,625,150,624,145,910,147"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a259ee4a27de7a0fce0df6e2e9fa91e7c" title=" " alt="" coords="679,65,872,110"/>
+<area shape="poly" title=" " alt="" coords="905,122,865,113,866,108,910,122"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a1f148e45500d4c2392cdfa4f384abf5f" title=" " alt="" coords="676,185,875,230"/>
+<area shape="poly" title=" " alt="" coords="910,173,866,187,865,182,905,174"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a7530ab0f153de08159f9716509ed6213" title=" " alt="" coords="217,195,376,239"/>
+<area shape="poly" title=" " alt="" coords="660,274,548,270,426,254,373,243,374,237,426,249,548,264,666,274"/>
+<area shape="poly" title=" " alt="" coords="439,174,374,197,373,191,434,176"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a5c5c8fcc05b97f0a3d8dd0012814726a" title=" " alt="" coords="216,125,378,170"/>
+<area shape="poly" title=" " alt="" coords="412,148,379,150,378,145,418,147"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a3b0a7243e0e6cb9617a5579f7e514701" title=" " alt="" coords="217,56,376,101"/>
+<area shape="poly" title=" " alt="" coords="434,121,374,104,374,99,439,120"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a330ae686400b4260b4094194ea93c675" title=" " alt="" coords="5,125,168,170"/>
+<area shape="poly" title=" " alt="" coords="198,149,169,150,167,145,203,147"/>
+<area shape="poly" title=" " alt="" coords="660,91,548,100,426,116,374,127,373,122,426,110,548,95,666,90"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#ad2632b89c0c359e2442bd51745621dd1" title=" " alt="" coords="436,5,618,50"/>
+<area shape="poly" title=" " alt="" coords="663,61,619,52,619,47,668,61"/>
+<area shape="poly" title=" " alt="" coords="419,52,378,63,376,58,424,50"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#ac131d1574aa31295c5334ab0906af721" title=" " alt="" coords="426,195,628,239"/>
+<area shape="poly" title=" " alt="" coords="658,212,629,216,629,211,664,212"/>
+<area shape="poly" title=" " alt="" coords="408,217,377,220,377,214,414,217"/>
+<area shape="poly" title=" " alt="" coords="434,190,374,173,374,168,439,190"/>
+<area shape="poly" title=" " alt="" coords="430,186,424,184,408,167,399,149,391,132,376,115,360,104,361,98,380,111,396,129,404,147,412,164,428,180,435,187"/>
+<area shape="poly" title=" " alt="" coords="908,49,619,35,619,30,914,47"/>
 </map>
 </div>
 
@@ -427,46 +439,50 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="namespaceble__common_1_1ggit_ad7f309212d627709f65d241956adda0e_icgraph.png" border="0" usemap="#anamespaceble__common_1_1ggit_ad7f309212d627709f65d241956adda0e_icgraph" loading="lazy" alt=""/></div>
 <map name="anamespaceble__common_1_1ggit_ad7f309212d627709f65d241956adda0e_icgraph" id="anamespaceble__common_1_1ggit_ad7f309212d627709f65d241956adda0e_icgraph">
-<area shape="rect" title=" " alt="" coords="935,219,1126,263"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#ab88a043b3e2a1480c07f293621e62039" title=" " alt="" coords="712,131,887,175"/>
-<area shape="poly" title=" " alt="" coords="953,213,860,179,860,173,958,213"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#a1e7520a47ae9b6ec08a3b47ca5366228" title=" " alt="" coords="468,5,662,50"/>
-<area shape="poly" title=" " alt="" coords="1005,205,956,144,923,112,885,86,831,62,773,46,715,36,663,31,662,26,716,31,774,41,833,57,888,81,926,108,960,140,1010,207"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#ab75efea15c5be2eb4ac713b24ed2991a" title=" " alt="" coords="220,173,414,218"/>
-<area shape="poly" title=" " alt="" coords="917,236,414,204,414,199,921,232"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#a259ee4a27de7a0fce0df6e2e9fa91e7c" title=" " alt="" coords="468,245,662,290"/>
-<area shape="poly" title=" " alt="" coords="916,248,663,265,662,259,922,247"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#a1f148e45500d4c2392cdfa4f384abf5f" title=" " alt="" coords="466,75,664,119"/>
-<area shape="poly" title=" " alt="" coords="999,207,950,161,919,138,886,121,831,104,773,94,717,90,665,90,664,85,717,85,774,89,832,98,888,116,922,134,953,157,1004,208"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#a4eed8c8553583416083a2a55c4f7c768" title=" " alt="" coords="482,315,649,359"/>
-<area shape="poly" title=" " alt="" coords="917,264,650,322,649,317,922,263"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#ac56405df9925fea4a8f43d18184491b8" title=" " alt="" coords="716,355,883,399"/>
-<area shape="poly" title=" " alt="" coords="988,272,888,338,852,357,851,352,885,333,983,273"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#aa1db83e2c1c5f3148f8bc62d7677cba6" title=" " alt="" coords="716,424,883,469"/>
-<area shape="poly" title=" " alt="" coords="1009,275,959,346,925,382,888,414,868,426,866,421,885,410,922,378,955,343,1005,278"/>
-<area shape="poly" title=" " alt="" coords="754,121,712,93,663,65,638,53,638,48,666,60,715,89,760,121"/>
-<area shape="poly" title=" " alt="" coords="694,164,415,190,414,185,699,161"/>
-<area shape="poly" title=" " alt="" coords="741,182,614,247,612,242,736,184"/>
-<area shape="poly" title=" " alt="" coords="694,129,662,123,661,117,700,128"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#a7530ab0f153de08159f9716509ed6213" title=" " alt="" coords="7,104,166,149"/>
-<area shape="poly" title=" " alt="" coords="452,48,216,94,168,106,165,102,215,89,455,43"/>
-<area shape="poly" title=" " alt="" coords="224,170,164,152,163,147,228,167"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#a5c5c8fcc05b97f0a3d8dd0012814726a" title=" " alt="" coords="5,173,168,218"/>
-<area shape="poly" title=" " alt="" coords="202,197,169,198,167,193,207,194"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#a3b0a7243e0e6cb9617a5579f7e514701" title=" " alt="" coords="7,243,166,287"/>
-<area shape="poly" title=" " alt="" coords="224,225,165,244,162,240,228,221"/>
-<area shape="poly" title=" " alt="" coords="450,261,338,251,215,233,165,221,164,216,216,228,338,246,455,259"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#ad2632b89c0c359e2442bd51745621dd1" title=" " alt="" coords="226,315,408,359"/>
-<area shape="poly" title=" " alt="" coords="465,296,400,317,399,312,470,294"/>
-<area shape="poly" title=" " alt="" coords="226,311,160,291,160,285,231,308"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#ac131d1574aa31295c5334ab0906af721" title=" " alt="" coords="216,104,418,149"/>
-<area shape="poly" title=" " alt="" coords="448,112,420,117,418,112,453,109"/>
-<area shape="poly" title=" " alt="" coords="198,128,168,129,165,124,203,125"/>
-<area shape="poly" title=" " alt="" coords="224,155,165,175,162,170,228,152"/>
-<area shape="poly" title=" " alt="" coords="220,159,217,163,202,180,194,196,185,214,169,232,152,244,148,240,166,228,181,211,189,194,197,177,214,159,224,155"/>
-<area shape="poly" title=" " alt="" coords="463,337,409,340,408,334,469,337"/>
-<area shape="poly" title=" " alt="" coords="698,381,587,383,466,374,402,363,402,357,466,369,588,378,703,381"/>
-<area shape="poly" title=" " alt="" coords="697,432,587,416,465,389,380,363,380,357,467,384,588,410,703,432"/>
+<area shape="rect" title=" " alt="" coords="1181,219,1372,263"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#ab88a043b3e2a1480c07f293621e62039" title=" " alt="" coords="959,131,1133,175"/>
+<area shape="poly" title=" " alt="" coords="1199,213,1106,179,1107,173,1204,213"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a1e7520a47ae9b6ec08a3b47ca5366228" title=" " alt="" coords="697,5,890,50"/>
+<area shape="poly" title=" " alt="" coords="1251,205,1202,144,1169,112,1132,86,1073,61,1010,44,948,34,891,30,890,24,948,29,1011,39,1074,56,1134,81,1172,108,1206,140,1256,207"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#ab75efea15c5be2eb4ac713b24ed2991a" title=" " alt="" coords="430,173,624,218"/>
+<area shape="poly" title=" " alt="" coords="1163,236,624,204,624,199,1167,233"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a259ee4a27de7a0fce0df6e2e9fa91e7c" title=" " alt="" coords="697,245,890,290"/>
+<area shape="poly" title=" " alt="" coords="1163,248,891,265,890,260,1168,247"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a1f148e45500d4c2392cdfa4f384abf5f" title=" " alt="" coords="694,75,893,119"/>
+<area shape="poly" title=" " alt="" coords="1245,206,1196,161,1165,138,1132,121,1073,102,1010,92,949,89,894,90,893,84,949,84,1011,87,1074,97,1134,116,1168,134,1200,157,1250,208"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a4eed8c8553583416083a2a55c4f7c768" title=" " alt="" coords="962,305,1130,350"/>
+<area shape="poly" title=" " alt="" coords="1203,269,1108,307,1107,302,1198,270"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#ac56405df9925fea4a8f43d18184491b8" title=" " alt="" coords="962,377,1130,422"/>
+<area shape="poly" title=" " alt="" coords="1244,273,1194,321,1134,365,1107,379,1105,374,1132,360,1191,317,1239,276"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#aa1db83e2c1c5f3148f8bc62d7677cba6" title=" " alt="" coords="962,453,1130,498"/>
+<area shape="poly" title=" " alt="" coords="1259,275,1208,356,1174,398,1135,436,1106,455,1104,450,1131,432,1170,395,1204,353,1254,278"/>
+<area shape="poly" title=" " alt="" coords="1001,121,959,93,910,65,882,53,882,48,912,60,962,88,1007,121"/>
+<area shape="poly" title=" " alt="" coords="941,162,625,190,624,185,946,160"/>
+<area shape="poly" title=" " alt="" coords="983,181,846,247,844,242,978,183"/>
+<area shape="poly" title=" " alt="" coords="941,131,893,122,893,116,946,130"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a7530ab0f153de08159f9716509ed6213" title=" " alt="" coords="217,104,376,149"/>
+<area shape="poly" title=" " alt="" coords="679,45,559,68,427,94,378,106,376,101,425,89,558,63,684,43"/>
+<area shape="poly" title=" " alt="" coords="434,169,374,152,373,147,439,168"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a5c5c8fcc05b97f0a3d8dd0012814726a" title=" " alt="" coords="216,173,378,218"/>
+<area shape="poly" title=" " alt="" coords="412,197,379,198,378,193,417,195"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a3b0a7243e0e6cb9617a5579f7e514701" title=" " alt="" coords="217,243,376,287"/>
+<area shape="poly" title=" " alt="" coords="434,224,375,244,373,240,439,222"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a330ae686400b4260b4094194ea93c675" title=" " alt="" coords="5,173,168,218"/>
+<area shape="poly" title=" " alt="" coords="198,197,169,198,167,193,202,194"/>
+<area shape="poly" title=" " alt="" coords="679,262,558,252,426,233,375,221,374,216,426,228,558,247,684,260"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#ad2632b89c0c359e2442bd51745621dd1" title=" " alt="" coords="436,356,618,401"/>
+<area shape="poly" title=" " alt="" coords="697,295,677,305,620,331,569,358,567,353,618,326,675,300,692,296"/>
+<area shape="poly" title=" " alt="" coords="464,349,344,291,345,285,469,348"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#ac131d1574aa31295c5334ab0906af721" title=" " alt="" coords="426,104,628,149"/>
+<area shape="poly" title=" " alt="" coords="676,111,630,118,628,113,681,109"/>
+<area shape="poly" title=" " alt="" coords="409,127,378,129,376,124,413,125"/>
+<area shape="poly" title=" " alt="" coords="434,155,375,175,372,170,439,152"/>
+<area shape="poly" title=" " alt="" coords="430,158,428,163,412,180,404,196,396,214,380,232,362,244,359,240,376,228,391,211,399,194,408,177,424,159,434,155"/>
+<area shape="poly" title=" " alt="" coords="944,348,911,356,757,370,619,378,618,373,756,365,910,350,949,347"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a8db87eefcd2d9cee05289f76a6c03cbb" title=" " alt="" coords="676,314,911,342"/>
+<area shape="poly" title=" " alt="" coords="944,328,911,330,911,325,949,327"/>
+<area shape="poly" title=" " alt="" coords="944,402,818,405,676,400,619,394,619,389,677,394,818,400,950,402"/>
+<area shape="poly" title=" " alt="" coords="944,458,676,410,619,399,619,394,677,405,950,458"/>
 </map>
 </div>
 
@@ -514,6 +530,59 @@ Here is the caller graph for this function:</div>
 </map>
 </div>
 
+</div>
+</div>
+<a id="aaafc69f7eb9fd40dbe8f4ff720edef59" name="aaafc69f7eb9fd40dbe8f4ff720edef59"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaafc69f7eb9fd40dbe8f4ff720edef59">&#9670;&#160;</a></span>cccd_handle()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> int ble_common.ggit.cccd_handle </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classble__common_1_1ggit_1_1LocatedCharacteristic.html">LocatedCharacteristic</a></td>          <td class="paramname"><span class="paramname"><em>located</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<pre class="fragment">Return the handle of the single CCCD descriptor of a located characteristic.</pre> <div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="namespaceble__common_1_1ggit_aaafc69f7eb9fd40dbe8f4ff720edef59_icgraph.png" border="0" usemap="#anamespaceble__common_1_1ggit_aaafc69f7eb9fd40dbe8f4ff720edef59_icgraph" loading="lazy" alt=""/></div>
+<map name="anamespaceble__common_1_1ggit_aaafc69f7eb9fd40dbe8f4ff720edef59_icgraph" id="anamespaceble__common_1_1ggit_aaafc69f7eb9fd40dbe8f4ff720edef59_icgraph">
+<area shape="rect" title=" " alt="" coords="288,5,455,50"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a8db87eefcd2d9cee05289f76a6c03cbb" title=" " alt="" coords="5,14,240,42"/>
+<area shape="poly" title=" " alt="" coords="269,28,240,30,240,25,275,28"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="a8db87eefcd2d9cee05289f76a6c03cbb" name="a8db87eefcd2d9cee05289f76a6c03cbb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8db87eefcd2d9cee05289f76a6c03cbb">&#9670;&#160;</a></span>configure_cccd()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> tuple[bytes, bytes] ble_common.ggit.configure_cccd </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classble__common_1_1ggit_1_1AttChannel.html">AttChannel</a></td>          <td class="paramname"><span class="paramname"><em>channel</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classble__common_1_1ggit_1_1LocatedCharacteristic.html">LocatedCharacteristic</a></td>          <td class="paramname"><span class="paramname"><em>located</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bytes</td>          <td class="paramname"><span class="paramname"><em>value</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<pre class="fragment">Disable a CCCD, read it, write the test value and read it back.</pre> 
 </div>
 </div>
 <a id="a1e7520a47ae9b6ec08a3b47ca5366228" name="a1e7520a47ae9b6ec08a3b47ca5366228"></a>
@@ -572,13 +641,15 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="namespaceble__common_1_1ggit_ab75efea15c5be2eb4ac713b24ed2991a_icgraph.png" border="0" usemap="#anamespaceble__common_1_1ggit_ab75efea15c5be2eb4ac713b24ed2991a_icgraph" loading="lazy" alt=""/></div>
 <map name="anamespaceble__common_1_1ggit_ab75efea15c5be2eb4ac713b24ed2991a_icgraph" id="anamespaceble__common_1_1ggit_ab75efea15c5be2eb4ac713b24ed2991a_icgraph">
-<area shape="rect" title=" " alt="" coords="216,75,409,119"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#a5c5c8fcc05b97f0a3d8dd0012814726a" title=" " alt="" coords="5,5,168,50"/>
-<area shape="poly" title=" " alt="" coords="220,71,162,53,162,48,225,69"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#a3b0a7243e0e6cb9617a5579f7e514701" title=" " alt="" coords="7,75,166,119"/>
-<area shape="poly" title=" " alt="" coords="197,98,167,100,166,94,202,96"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#a7530ab0f153de08159f9716509ed6213" title=" " alt="" coords="7,144,166,189"/>
-<area shape="poly" title=" " alt="" coords="225,124,163,146,161,141,220,125"/>
+<area shape="rect" title=" " alt="" coords="426,75,619,119"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a5c5c8fcc05b97f0a3d8dd0012814726a" title=" " alt="" coords="216,5,378,50"/>
+<area shape="poly" title=" " alt="" coords="431,70,372,53,372,48,436,69"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a3b0a7243e0e6cb9617a5579f7e514701" title=" " alt="" coords="217,75,376,119"/>
+<area shape="poly" title=" " alt="" coords="407,97,377,100,377,94,413,97"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a7530ab0f153de08159f9716509ed6213" title=" " alt="" coords="217,144,376,189"/>
+<area shape="poly" title=" " alt="" coords="436,124,373,146,372,141,431,125"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a330ae686400b4260b4094194ea93c675" title=" " alt="" coords="5,5,168,50"/>
+<area shape="poly" title=" " alt="" coords="198,29,169,30,167,25,203,27"/>
 </map>
 </div>
 
@@ -613,13 +684,15 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="namespaceble__common_1_1ggit_a259ee4a27de7a0fce0df6e2e9fa91e7c_icgraph.png" border="0" usemap="#anamespaceble__common_1_1ggit_a259ee4a27de7a0fce0df6e2e9fa91e7c_icgraph" loading="lazy" alt=""/></div>
 <map name="anamespaceble__common_1_1ggit_a259ee4a27de7a0fce0df6e2e9fa91e7c_icgraph" id="anamespaceble__common_1_1ggit_a259ee4a27de7a0fce0df6e2e9fa91e7c_icgraph">
-<area shape="rect" title=" " alt="" coords="443,40,636,85"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#ad2632b89c0c359e2442bd51745621dd1" title=" " alt="" coords="213,5,395,50"/>
-<area shape="poly" title=" " alt="" coords="425,46,395,44,395,38,430,46"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#a5c5c8fcc05b97f0a3d8dd0012814726a" title=" " alt="" coords="223,75,385,119"/>
-<area shape="poly" title=" " alt="" coords="430,78,386,88,385,82,425,79"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#a3b0a7243e0e6cb9617a5579f7e514701" title=" " alt="" coords="5,5,165,50"/>
-<area shape="poly" title=" " alt="" coords="194,28,166,30,165,25,199,27"/>
+<area shape="rect" title=" " alt="" coords="446,40,639,85"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#ad2632b89c0c359e2442bd51745621dd1" title=" " alt="" coords="216,5,398,50"/>
+<area shape="poly" title=" " alt="" coords="428,46,398,44,398,38,433,46"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a5c5c8fcc05b97f0a3d8dd0012814726a" title=" " alt="" coords="226,75,388,119"/>
+<area shape="poly" title=" " alt="" coords="433,78,389,88,388,82,428,79"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a3b0a7243e0e6cb9617a5579f7e514701" title=" " alt="" coords="7,5,166,50"/>
+<area shape="poly" title=" " alt="" coords="197,28,167,30,166,25,202,27"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a330ae686400b4260b4094194ea93c675" title=" " alt="" coords="5,75,168,119"/>
+<area shape="poly" title=" " alt="" coords="207,97,168,100,168,94,213,97"/>
 </map>
 </div>
 
@@ -649,15 +722,17 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="namespaceble__common_1_1ggit_a1f148e45500d4c2392cdfa4f384abf5f_icgraph.png" border="0" usemap="#anamespaceble__common_1_1ggit_a1f148e45500d4c2392cdfa4f384abf5f_icgraph" loading="lazy" alt=""/></div>
 <map name="anamespaceble__common_1_1ggit_a1f148e45500d4c2392cdfa4f384abf5f_icgraph" id="anamespaceble__common_1_1ggit_a1f148e45500d4c2392cdfa4f384abf5f_icgraph">
-<area shape="rect" title=" " alt="" coords="466,75,664,119"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#ac131d1574aa31295c5334ab0906af721" title=" " alt="" coords="216,75,418,119"/>
-<area shape="poly" title=" " alt="" coords="448,97,419,100,418,94,453,97"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#a5c5c8fcc05b97f0a3d8dd0012814726a" title=" " alt="" coords="5,5,168,50"/>
-<area shape="poly" title=" " alt="" coords="224,71,163,53,163,48,229,69"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#a3b0a7243e0e6cb9617a5579f7e514701" title=" " alt="" coords="7,75,166,119"/>
-<area shape="poly" title=" " alt="" coords="198,98,167,100,166,94,203,96"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#a7530ab0f153de08159f9716509ed6213" title=" " alt="" coords="7,144,166,189"/>
-<area shape="poly" title=" " alt="" coords="229,123,164,146,163,141,224,125"/>
+<area shape="rect" title=" " alt="" coords="676,75,875,119"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#ac131d1574aa31295c5334ab0906af721" title=" " alt="" coords="426,75,628,119"/>
+<area shape="poly" title=" " alt="" coords="658,97,629,100,629,94,664,97"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a5c5c8fcc05b97f0a3d8dd0012814726a" title=" " alt="" coords="216,5,378,50"/>
+<area shape="poly" title=" " alt="" coords="434,70,374,53,374,48,439,70"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a3b0a7243e0e6cb9617a5579f7e514701" title=" " alt="" coords="217,75,376,119"/>
+<area shape="poly" title=" " alt="" coords="408,97,377,100,377,94,414,97"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a7530ab0f153de08159f9716509ed6213" title=" " alt="" coords="217,144,376,189"/>
+<area shape="poly" title=" " alt="" coords="439,124,374,146,373,141,434,125"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a330ae686400b4260b4094194ea93c675" title=" " alt="" coords="5,5,168,50"/>
+<area shape="poly" title=" " alt="" coords="198,29,169,30,167,25,203,27"/>
 </map>
 </div>
 
@@ -687,7 +762,17 @@ Here is the caller graph for this function:</div>
         </tr>
       </table>
 </div><div class="memdoc">
-<pre class="fragment">Find characteristic declarations and their descriptors in a service.</pre> 
+<pre class="fragment">Find characteristic declarations and their descriptors in a service.</pre> <div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="namespaceble__common_1_1ggit_a5c5c8fcc05b97f0a3d8dd0012814726a_icgraph.png" border="0" usemap="#anamespaceble__common_1_1ggit_a5c5c8fcc05b97f0a3d8dd0012814726a_icgraph" loading="lazy" alt=""/></div>
+<map name="anamespaceble__common_1_1ggit_a5c5c8fcc05b97f0a3d8dd0012814726a_icgraph" id="anamespaceble__common_1_1ggit_a5c5c8fcc05b97f0a3d8dd0012814726a_icgraph">
+<area shape="rect" title=" " alt="" coords="216,5,378,50"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a330ae686400b4260b4094194ea93c675" title=" " alt="" coords="5,5,168,50"/>
+<area shape="poly" title=" " alt="" coords="198,28,168,30,168,25,203,27"/>
+</map>
+</div>
+
 </div>
 </div>
 <a id="ac131d1574aa31295c5334ab0906af721" name="ac131d1574aa31295c5334ab0906af721"></a>
@@ -714,16 +799,45 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="namespaceble__common_1_1ggit_ac131d1574aa31295c5334ab0906af721_icgraph.png" border="0" usemap="#anamespaceble__common_1_1ggit_ac131d1574aa31295c5334ab0906af721_icgraph" loading="lazy" alt=""/></div>
 <map name="anamespaceble__common_1_1ggit_ac131d1574aa31295c5334ab0906af721_icgraph" id="anamespaceble__common_1_1ggit_ac131d1574aa31295c5334ab0906af721_icgraph">
-<area shape="rect" title=" " alt="" coords="216,75,418,119"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#a5c5c8fcc05b97f0a3d8dd0012814726a" title=" " alt="" coords="5,5,168,50"/>
-<area shape="poly" title=" " alt="" coords="224,71,163,53,163,48,229,69"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#a3b0a7243e0e6cb9617a5579f7e514701" title=" " alt="" coords="7,75,166,119"/>
-<area shape="poly" title=" " alt="" coords="198,98,167,100,166,94,203,96"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#a7530ab0f153de08159f9716509ed6213" title=" " alt="" coords="7,144,166,189"/>
-<area shape="poly" title=" " alt="" coords="229,123,164,146,163,141,224,125"/>
+<area shape="rect" title=" " alt="" coords="426,75,628,119"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a5c5c8fcc05b97f0a3d8dd0012814726a" title=" " alt="" coords="216,5,378,50"/>
+<area shape="poly" title=" " alt="" coords="434,70,374,53,374,48,439,70"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a3b0a7243e0e6cb9617a5579f7e514701" title=" " alt="" coords="217,75,376,119"/>
+<area shape="poly" title=" " alt="" coords="408,97,377,100,377,94,414,97"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a7530ab0f153de08159f9716509ed6213" title=" " alt="" coords="217,144,376,189"/>
+<area shape="poly" title=" " alt="" coords="439,124,374,146,373,141,434,125"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a330ae686400b4260b4094194ea93c675" title=" " alt="" coords="5,5,168,50"/>
+<area shape="poly" title=" " alt="" coords="198,29,169,30,167,25,203,27"/>
 </map>
 </div>
 
+</div>
+</div>
+<a id="a330ae686400b4260b4094194ea93c675" name="a330ae686400b4260b4094194ea93c675"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a330ae686400b4260b4094194ea93c675">&#9670;&#160;</a></span>find_single_characteristic()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"> <a class="el" href="classble__common_1_1ggit_1_1LocatedCharacteristic.html">LocatedCharacteristic</a> ble_common.ggit.find_single_characteristic </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classble__common_1_1ggit_1_1AttChannel.html">AttChannel</a></td>          <td class="paramname"><span class="paramname"><em>channel</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">UUID</td>          <td class="paramname"><span class="paramname"><em>service_uuid</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">UUID
+</td>          <td class="paramname"><span class="paramname"><em>characteristic_uuid</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<pre class="fragment">Find one characteristic in a service and fail if it is missing or duplicated.</pre> 
 </div>
 </div>
 <a id="a4eed8c8553583416083a2a55c4f7c768" name="a4eed8c8553583416083a2a55c4f7c768"></a>
@@ -749,11 +863,13 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="namespaceble__common_1_1ggit_a4eed8c8553583416083a2a55c4f7c768_icgraph.png" border="0" usemap="#anamespaceble__common_1_1ggit_a4eed8c8553583416083a2a55c4f7c768_icgraph" loading="lazy" alt=""/></div>
 <map name="anamespaceble__common_1_1ggit_a4eed8c8553583416083a2a55c4f7c768_icgraph" id="anamespaceble__common_1_1ggit_a4eed8c8553583416083a2a55c4f7c768_icgraph">
-<area shape="rect" title=" " alt="" coords="443,5,610,50"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#ad2632b89c0c359e2442bd51745621dd1" title=" " alt="" coords="213,5,395,50"/>
-<area shape="poly" title=" " alt="" coords="425,28,396,30,396,25,430,28"/>
+<area shape="rect" title=" " alt="" coords="495,36,662,81"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#ad2632b89c0c359e2442bd51745621dd1" title=" " alt="" coords="239,5,421,50"/>
+<area shape="poly" title=" " alt="" coords="477,46,421,42,421,36,482,46"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a8db87eefcd2d9cee05289f76a6c03cbb" title=" " alt="" coords="213,74,447,102"/>
+<area shape="poly" title=" " alt="" coords="482,70,448,76,447,71,477,70"/>
 <area shape="rect" href="namespaceble__common_1_1ggit.html#a3b0a7243e0e6cb9617a5579f7e514701" title=" " alt="" coords="5,5,165,50"/>
-<area shape="poly" title=" " alt="" coords="194,28,165,30,165,25,200,27"/>
+<area shape="poly" title=" " alt="" coords="221,28,165,30,165,25,226,27"/>
 </map>
 </div>
 
@@ -917,18 +1033,20 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="namespaceble__common_1_1ggit_a0dd8ec78ac211db8dea357aba39bc5a1_icgraph.png" border="0" usemap="#anamespaceble__common_1_1ggit_a0dd8ec78ac211db8dea357aba39bc5a1_icgraph" loading="lazy" alt=""/></div>
 <map name="anamespaceble__common_1_1ggit_a0dd8ec78ac211db8dea357aba39bc5a1_icgraph" id="anamespaceble__common_1_1ggit_a0dd8ec78ac211db8dea357aba39bc5a1_icgraph">
-<area shape="rect" title=" " alt="" coords="466,40,632,85"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#ad2632b89c0c359e2442bd51745621dd1" title=" " alt="" coords="226,5,408,50"/>
-<area shape="poly" title=" " alt="" coords="448,48,409,44,408,39,453,47"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#ac131d1574aa31295c5334ab0906af721" title=" " alt="" coords="216,75,418,119"/>
-<area shape="poly" title=" " alt="" coords="448,78,419,85,418,79,453,76"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#a3b0a7243e0e6cb9617a5579f7e514701" title=" " alt="" coords="7,5,166,50"/>
-<area shape="poly" title=" " alt="" coords="208,29,167,30,166,25,213,26"/>
-<area shape="poly" title=" " alt="" coords="224,71,163,53,163,48,229,69"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#a5c5c8fcc05b97f0a3d8dd0012814726a" title=" " alt="" coords="5,75,168,119"/>
+<area shape="rect" title=" " alt="" coords="676,40,843,85"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#ad2632b89c0c359e2442bd51745621dd1" title=" " alt="" coords="436,5,618,50"/>
+<area shape="poly" title=" " alt="" coords="658,48,619,44,619,39,664,48"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#ac131d1574aa31295c5334ab0906af721" title=" " alt="" coords="426,75,628,119"/>
+<area shape="poly" title=" " alt="" coords="658,77,629,85,628,79,664,77"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a3b0a7243e0e6cb9617a5579f7e514701" title=" " alt="" coords="217,5,376,50"/>
+<area shape="poly" title=" " alt="" coords="418,28,377,30,376,25,423,27"/>
+<area shape="poly" title=" " alt="" coords="434,70,374,53,374,48,439,70"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a5c5c8fcc05b97f0a3d8dd0012814726a" title=" " alt="" coords="216,75,378,119"/>
+<area shape="poly" title=" " alt="" coords="408,97,379,100,378,94,413,97"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a7530ab0f153de08159f9716509ed6213" title=" " alt="" coords="217,144,376,189"/>
+<area shape="poly" title=" " alt="" coords="439,124,374,146,373,141,434,125"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a330ae686400b4260b4094194ea93c675" title=" " alt="" coords="5,75,168,119"/>
 <area shape="poly" title=" " alt="" coords="198,98,169,100,168,94,203,96"/>
-<area shape="rect" href="namespaceble__common_1_1ggit.html#a7530ab0f153de08159f9716509ed6213" title=" " alt="" coords="7,144,166,189"/>
-<area shape="poly" title=" " alt="" coords="229,123,164,146,163,141,224,125"/>
 </map>
 </div>
 
@@ -957,7 +1075,17 @@ Here is the caller graph for this function:</div>
         </tr>
       </table>
 </div><div class="memdoc">
-<pre class="fragment">Write an attribute with Write Request and check the Write Response.</pre> 
+<pre class="fragment">Write an attribute with Write Request and check the Write Response.</pre> <div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="namespaceble__common_1_1ggit_a6cf6e6dfcfc1cdccb647269aac119e15_icgraph.png" border="0" usemap="#anamespaceble__common_1_1ggit_a6cf6e6dfcfc1cdccb647269aac119e15_icgraph" loading="lazy" alt=""/></div>
+<map name="anamespaceble__common_1_1ggit_a6cf6e6dfcfc1cdccb647269aac119e15_icgraph" id="anamespaceble__common_1_1ggit_a6cf6e6dfcfc1cdccb647269aac119e15_icgraph">
+<area shape="rect" title=" " alt="" coords="288,5,459,50"/>
+<area shape="rect" href="namespaceble__common_1_1ggit.html#a8db87eefcd2d9cee05289f76a6c03cbb" title=" " alt="" coords="5,14,240,42"/>
+<area shape="poly" title=" " alt="" coords="269,28,240,30,240,25,275,28"/>
+</map>
+</div>
+
 </div>
 </div>
 <a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
