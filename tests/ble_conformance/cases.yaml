@@ -67,11 +67,10 @@ expected_counts:
     IDS/SEN/RCPE: 5
     IDS/SEN/SGGIT: 12
 expected_dispositions:
-  BLOCKED: 5
-  KNOWN_DEVIATION: 12
+  BLOCKED: 6
+  KNOWN_DEVIATION: 14
   NOT_APPLICABLE: 313
-  PASS: 78
-  PENDING: 6
+  PASS: 81
 exclusions:
   idp_collector_role: The pump is the IDS Sensor. The Collector role belongs to the phone application.
   ids_single_active_bolus: The product supports one active bolus at a time (simultaneous_bolus_count is 1). IDS.TS.p1
@@ -601,16 +600,21 @@ cases:
   revision: IDS.TS.p1
   reference: §4.10
   applicability: IDS 2/7 AND IDS 3/2
-  disposition: PENDING
+  disposition: PASS
   variants:
   - default
 - id: IDS/SEN/CBE/BI-04-C
   revision: IDS.TS.p1
   reference: §4.10
   applicability: IDS 2/7 AND IDS 3/2
-  disposition: PENDING
+  disposition: BLOCKED
   variants:
   - default
+  blocked_prerequisite: IDS.TS.p1 §4.10 requires a basal rate profile template with Configurable Flags set to True and Configured
+    Flags set to False; the pump has one configured active template from boot and no Upper Tester or command path can establish
+    an unconfigured template (issue #83).
+  blocked_follow_up: Add support or a documented test-only state for an unconfigured basal rate profile template, then verify
+    the failed write and readback path and remove this BLOCKED disposition.
 - id: IDS/SEN/CCP/BV-14-C
   revision: IDS.TS.p1
   reference: §4.7.3
@@ -1023,23 +1027,42 @@ cases:
   revision: IDS.TS.p1
   reference: §4.10
   applicability: IDS 2/9 AND IDS 7/3
-  disposition: PENDING
+  disposition: PASS
   variants:
   - default
+  target_dispositions:
+    hardware: BLOCKED
+  blocked_prerequisite: The case is virtual_only because it primes the pump through the simulated test shell to generate
+    the required history; motor and reservoir control is unavailable on hardware targets.
+  blocked_follow_up: Add a documented bench procedure that primes the pump and establishes the required history on hardware,
+    then run this case on the bench.
 - id: IDS/SEN/HDE/BV-01-C
   revision: IDS.TS.p1
   reference: §4.9
   applicability: IDS 2/9 AND IDS 7/3
-  disposition: PENDING
+  disposition: KNOWN_DEVIATION
   variants:
   - default
+  target_dispositions:
+    hardware: BLOCKED
+  blocked_prerequisite: The case is virtual_only because it primes the pump and sets a temporary basal through the simulated
+    test shell; motor and reservoir control is unavailable on hardware targets.
+  blocked_follow_up: Add a documented bench procedure that primes the pump and establishes a TBR on hardware, then run this
+    case on the bench.
 - id: IDS/SEN/CBE/BI-03-C
   revision: IDS.TS.p1
   reference: §4.10
   applicability: (IDS 2/9 AND IDS 7/3) AND IDS 2/7
-  disposition: PENDING
+  disposition: PASS
   variants:
   - default
+  target_dispositions:
+    hardware: BLOCKED
+  blocked_prerequisite: The case is virtual_only because it primes the pump and generates approximately 100 history
+    records through simulated test-shell and command control commands; motor and reservoir control is unavailable on hardware
+    targets.
+  blocked_follow_up: Add a documented bench procedure that primes the pump and establishes the required history state on
+    hardware, then run this case on the bench.
 - id: IDS/SEN/RAD/BV-01-C
   revision: IDS.TS.p1
   reference: §4.8
@@ -1152,7 +1175,7 @@ cases:
     8/6 OR IDS 8/7 OR IDS 8/8 OR IDS 8/9 OR IDS 8/10 OR (IDS 3/2 AND IDS 2/7) OR IDS 8/12 OR IDS 8/13 OR IDS 8/14 OR IDS 8/15
     OR IDS 8/16 OR (IDS 3/13 AND IDS 2/7) OR (IDS 3/14 AND IDS 2/7) OR (IDS 3/15 AND IDS 2/7) OR IDS 8/20 OR IDS 8/21 OR IDS
     8/22 OR IDS 8/23 OR IDS 8/24 OR IDS 8/25 OR IDS 8/26)
-  disposition: PENDING
+  disposition: KNOWN_DEVIATION
   variants:
   - default
   ordered:
@@ -1215,6 +1238,12 @@ cases:
     4.22
   support_note: Pattern support records current firmware event export. IDS 8/x event-type choices are mapped in applicability.yaml;
     unsupported patterns are documented but not required by the procedure.
+  target_dispositions:
+    hardware: BLOCKED
+  blocked_prerequisite: The case is virtual_only because it primes the pump and exercises bolus, TBR, clock, therapy and alarm
+    actions through the simulated test shell; motor and reservoir control is unavailable on hardware targets.
+  blocked_follow_up: Add a documented bench procedure that primes the pump and establishes the required pattern events on
+    hardware, then run this case on the bench.
 - id: IDS/SEN/CBE/BI-05-C
   revision: IDS.TS.p1
   reference: §4.10

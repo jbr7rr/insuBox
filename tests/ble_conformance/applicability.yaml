@@ -39,10 +39,16 @@ known_gaps:
     Sequence Numbers have gaps between pump history entries because each entry reserves four numbers; the supported
     all_records__sequence and greater_or_equal__sequence variants fail the increment-by-one verdict (issue #84).
     IDS 1.0.1 §3.10.4.2 notes internal-storage gaps, but the RAR verdict requires +1 for successive notifications.
+- case: IDS/SEN/HDE/BV-01-C
+  expected: KNOWN_DEVIATION
+  reason: >-
+    Sequence Numbers have gaps between pump history entries because each entry reserves four numbers; IDS.TS.p1 §4.9
+    HDE/BV-01-C requires increment by 1 for successive notifications (issue #84).
 - case: IDS/SEN/HDE/BV-02-C
   pattern: pattern_11_basal_rate_profile_time_block_changed
-  expected: FAIL
-  reason: IDS 3/2 AND IDS 2/7 is true, but firmware has no basal profile time-block-changed event.
+  expected: KNOWN_DEVIATION
+  reason: IDS 3/2 AND IDS 2/7 is true, but firmware has no Basal Rate Profile Template Time Block Changed event; only
+    Delivered Basal Rate Changed is exported on profile writes (issue #86).
 scope:
   transports:
   - LE

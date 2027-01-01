@@ -1,6 +1,7 @@
 """Insulin Delivery Service Record Access Control Point conformance tests from IDS.TS.p1 §4.8."""
 
 import asyncio
+import calendar
 import struct
 from dataclasses import dataclass
 
@@ -23,10 +24,18 @@ from ble_common.phone import (
 )
 from ble_common.steps import (
     CANCEL_TBR,
+    STOP,
     get_ready,
+    le16,
     paired_phone,
+    raise_alarm,
+    read_therapy,
     set_tbr,
+    set_time_zone,
+    units,
+    wait_until,
 )
+from recording import record_step
 
 pytestmark = pytest.mark.asyncio
 
@@ -68,6 +77,36 @@ LARGE_HISTORY_TBR_PAIRS = 17
 HISTORY_ENTRY_NUMBER_RESERVATION = 4
 EVENT_TIMEOUT = 10
 STOPPED_NOTIFICATION_WAIT = 0.5
+
+SET_THERAPY_CONTROL_STATE_OPCODE = 0x0F5A
+STOP_THERAPY_STATE = 0x33
+SET_BOLUS_OPCODE = 0x114B
+SET_BOLUS_RESPONSE = 0x1177
+FAST_BOLUS = 0x33
+COMMANDED_BOLUS = 0x5A
+WRITE_BASAL_PROFILE_OPCODE = 0x0FCC
+WRITE_BASAL_PROFILE_RESPONSE = 0x0FF0
+BOLUS_AMOUNT = 0.2
+PROFILE_RATE = 1.0
+PROFILE_CHANGED_RATE = 1.1
+OCCLUSION_ALARM = 0x003C
+OPERATIONAL_PRIMING = 0x5A
+OPERATIONAL_READY = 0x96
+
+BOLUS_PROGRAMMED_1 = 0x005A
+BOLUS_PROGRAMMED_2 = 0x0066
+BOLUS_DELIVERED_1 = 0x0069
+BOLUS_DELIVERED_2 = 0x0096
+BASAL_RATE_CHANGED_EVENT = 0x0099
+TBR_STARTED_EVENT = 0x00A5
+TBR_ENDED_EVENT = 0x00AA
+TBR_CHANGED_EVENT = 0x00C3
+BASAL_PROFILE_TIME_BLOCK_CHANGED_EVENT = 0x00F0
+TOTAL_DAILY_INSULIN_EVENT = 0x00FF
+THERAPY_STATE_CHANGED_EVENT = 0x0303
+ANNUNCIATION_STATUS_CHANGED_1 = 0x033F
+ANNUNCIATION_STATUS_CHANGED_2 = 0x0356
+PRIMING_DONE_EVENT = 0x039A
 
 FILTER_TYPES = (
     ("sequence", SEQUENCE_FILTER),
@@ -659,3 +698,360 @@ async def test_racp_sequence_verdict_rejects_duplicates_and_unrelated_jumps():
     with pytest.raises(AssertionError, match="neither consecutive nor the next reserved entry start 8") as error:
         _verify_report_records(jump, jump, _response_code(REPORT_RECORDS, SUCCESS))
     assert "does not increment by 1" not in str(error.value)
+
+async def _command_request(channel, command, request, message):
+    await write_characteristic_value(channel, command.declaration.value_handle, request)
+    kind, handle, value = await channel.next_event(timeout=EVENT_TIMEOUT)
+    assert kind == "indication" and handle == command.declaration.value_handle, (
+        f"{message}: got {kind} on handle 0x{handle:04x} value 0x{value.hex()}"
+    )
+    return value
+
+
+def _bolus_request(amount):
+    return (
+        _op(SET_BOLUS_OPCODE)
+        + bytes([0x04, FAST_BOLUS])
+        + units(amount)
+        + units(0)
+        + le16(0)
+        + bytes([COMMANDED_BOLUS])
+    )
+
+
+def _profile_write_request(rate):
+    return _op(WRITE_BASAL_PROFILE_OPCODE) + bytes([1, 1, 1]) + le16(1440) + units(rate)
+
+
+def _tbr_adjustment_request(rate, minutes, change=False):
+    return _op(SET_TBR_OPCODE) + bytes([0x04 if change else 0x00, 0x33]) + units(rate) + le16(minutes)
+
+
+def _parse_reference_time_epoch(record):
+    data = record.raw[8:]
+    assert len(data) == 10, f"Reference Time event data is {len(data)} octets, expected 10"
+    year = int.from_bytes(data[1:3], "little")
+    month, day, hour, minute, second = data[3:8]
+    assert 1 <= month <= 12 and 1 <= day <= 31 and hour < 24 and minute < 60 and second < 60, (
+        f"Reference Time event has an invalid date/time: {data.hex()}"
+    )
+    return calendar.timegm((year, month, day, hour, minute, second, 0, 0, 0))
+
+
+def _history_timestamps(notifications):
+    current_reference = None
+    timestamps = []
+    for record in notifications:
+        if record.event_type == REFERENCE_TIME_EVENT:
+            current_reference = _parse_reference_time_epoch(record)
+        assert current_reference is not None, (
+            f"History Data record type 0x{record.event_type:04x} arrived before a Reference Time record"
+        )
+        timestamps.append(current_reference + record.relative_offset)
+    return timestamps
+
+
+def _verify_history_sequence(notifications):
+    numbers = [record.number for record in notifications]
+    for previous, current in zip(numbers, numbers[1:]):
+        assert current > previous, f"History Data Sequence Numbers are not strictly increasing: {numbers}"
+    for previous, current in zip(numbers, numbers[1:]):
+        if current == previous + 1:
+            continue
+        next_entry_start = (previous // HISTORY_ENTRY_NUMBER_RESERVATION + 1) * HISTORY_ENTRY_NUMBER_RESERVATION
+        assert current == next_entry_start, (
+            f"History Data Sequence Number {current} after {previous} is neither consecutive "
+            f"nor the next reserved entry start {next_entry_start}"
+        )
+    for previous, current in zip(numbers, numbers[1:]):
+        assert current == previous + 1, (
+            f"History Data Sequence Number {current} after {previous} does not increment by 1"
+        )
+
+
+def _verify_event_group(notifications, expected_types, label):
+    group = None
+    for start in range(len(notifications) - len(expected_types) + 1):
+        candidate = notifications[start : start + len(expected_types)]
+        if [record.event_type for record in candidate] == list(expected_types):
+            group = candidate
+            break
+    assert group is not None, (
+        f"{label}: IDD History Data notifications {[hex(record.event_type) for record in notifications]} "
+        f"do not contain expected event types {[hex(event_type) for event_type in expected_types]}"
+    )
+    offsets = [record.relative_offset for record in group]
+    assert all(offset == offsets[0] for offset in offsets[1:]), (
+        f"{label}: group Relative Offset fields {offsets} are not equal"
+    )
+    numbers = [record.number for record in group]
+    for previous, current in zip(numbers, numbers[1:]):
+        assert current == previous + 1, f"{label}: group Sequence Numbers {numbers} do not increment by 1"
+    return group
+
+
+async def _pattern_report(channel, racp, history, minimum):
+    request = bytes([REPORT_RECORDS, GREATER_OR_EQUAL, SEQUENCE_FILTER]) + minimum.to_bytes(4, "little")
+    notifications, response = await _request_racp(channel, racp, history, request)
+    expected = _response_code(REPORT_RECORDS, SUCCESS)
+    assert response == expected, (
+        f"Report Stored Records from sequence {minimum} response 0x{response.hex()}, "
+        f"expected Success 0x{expected.hex()}"
+    )
+    return notifications
+
+
+async def _pump_operational(pump):
+    match = await pump.command("ib status", r"Pump status: therapy=\d+, operational=(\d+)")
+    return int(match.group(1))
+
+
+async def _pump_time(pump):
+    match = await pump.command("ib time", r"Time: (\d+)")
+    return int(match.group(1))
+
+
+async def _bolus_completed(pump):
+    match = await pump.command(
+        "ib status",
+        r"Last bolus: delivered=([0-9.]+) / ([0-9.]+) U, completed=(true|false)",
+    )
+    return match.group(3) == "true"
+
+
+async def _wait_for_priming_done(pump):
+    await pump.command("ib dispatch PrimeRequest", r"Dispatched PrimeRequest")
+    await wait_until(lambda: _pump_operational(pump), OPERATIONAL_PRIMING, timeout=2)
+    await wait_until(lambda: _pump_operational(pump), OPERATIONAL_READY, timeout=15)
+
+
+@pytest.mark.virtual_only
+@pytest.mark.tc("IDS/SEN/HDE/BV-01-C")
+async def test_IDS_SEN_HDE_BV_01_C(pump, new_phone):
+    """IDS.TS.p1 §4.9; IDS 1.0.1 §3.10.4.2. History Data events are chronological and increment Sequence Number by 1."""
+    # setup: RACP preamble and ready pump
+    phone, channel, racp, history, command = await _preamble(pump, new_phone, command=True)
+    await get_ready(pump, phone)
+    # procedure step 1: Set TBR Adjustment produces a supported action with three notifications
+    await _send_command(
+        channel,
+        command,
+        _tbr_adjustment_request(TBR_RATE, TBR_MINUTES),
+        _command_response(SET_TBR_OPCODE),
+        "Set TBR Adjustment for HDE/BV-01-C",
+    )
+    # procedure step 2: Report Stored Records using All Records and Sequence Number filter
+    notifications, response = await _request_racp(
+        channel, racp, history, bytes([REPORT_RECORDS, ALL_RECORDS, SEQUENCE_FILTER])
+    )
+    # verdict
+    expected = _response_code(REPORT_RECORDS, SUCCESS)
+    assert response == expected, (
+        f"Report Stored Records response 0x{response.hex()}, expected Success 0x{expected.hex()}"
+    )
+    assert len(notifications) >= 3, (
+        f"Report Stored Records sent {len(notifications)} notifications, expected at least 3"
+    )
+    group = _verify_event_group(
+        notifications,
+        [TBR_STARTED_EVENT, BASAL_RATE_CHANGED_EVENT],
+        "HDE/BV-01-C action",
+    )
+    action_start = notifications.index(group[0])
+    assert action_start >= 1 and notifications[action_start - 1].event_type == REFERENCE_TIME_EVENT, (
+        "HDE/BV-01-C action group is missing its preceding Reference Time notification"
+    )
+    assert notifications[action_start - 1].number + 1 == group[0].number, (
+        "HDE/BV-01-C action Reference Time and event Sequence Numbers are not consecutive"
+    )
+    timestamps = _history_timestamps(notifications)
+    assert all(later >= earlier for earlier, later in zip(timestamps, timestamps[1:])), (
+        f"History Data notifications are not in chronological order: {timestamps}"
+    )
+    _verify_history_sequence(notifications)
+
+
+@pytest.mark.virtual_only
+@pytest.mark.tc("IDS/SEN/HDE/BV-02-C")
+async def test_IDS_SEN_HDE_BV_02_C(pump, new_phone):
+    """IDS.TS.p1 §4.9 Table 4.22; IDS 1.0.1 §3.10.1/§3.10.4. Supported History Data event patterns group and advance sequence."""
+    # setup: RACP preamble, ready pump and baseline of records present at boot
+    phone, channel, racp, history, command = await _preamble(pump, new_phone, command=True)
+    await get_ready(pump, phone)
+    baseline = await _capture_all_records(channel, racp, history)
+    # The fresh pump logs its first Reference Time before a phone can connect, and deletion is unsupported.
+    # Capture that baseline once, then filter every pattern from the next sequence number.
+    next_minimum = max((record.number for record in baseline), default=-1) + 1
+    pattern_failure = None
+
+    def verify_step(step_id, notifications, expected_types):
+        nonlocal next_minimum
+        record_step(step_id)
+        _verify_event_group(notifications, expected_types, step_id)
+        next_minimum = max(record.number for record in notifications) + 1
+
+    # pattern 1: Reference Time
+    await set_time_zone(pump, "60")
+    notifications = await _pattern_report(channel, racp, history, next_minimum)
+    verify_step("pattern_01_reference_time", notifications, [REFERENCE_TIME_EVENT])
+
+    # pattern 4: Bolus Programmed Part 1 of 2 and Part 2 of 2
+    response = await _command_request(
+        channel, command, _bolus_request(BOLUS_AMOUNT), "Set Bolus for pattern 4"
+    )
+    assert response[:2] == _op(SET_BOLUS_RESPONSE) and len(response) == 4, (
+        f"Set Bolus response 0x{response.hex()}, expected Set Bolus Response 0x{SET_BOLUS_RESPONSE:04x} "
+        "with a Bolus ID"
+    )
+    notifications = await _pattern_report(channel, racp, history, next_minimum)
+    verify_step(
+        "pattern_04_bolus_programmed",
+        notifications,
+        [BOLUS_PROGRAMMED_1, BOLUS_PROGRAMMED_2],
+    )
+
+    # pattern 5: Bolus Delivered Part 1 of 2 and Part 2 of 2
+    await wait_until(lambda: _bolus_completed(pump), True, timeout=10)
+    notifications = await _pattern_report(channel, racp, history, next_minimum)
+    verify_step(
+        "pattern_05_bolus_delivered",
+        notifications,
+        [BOLUS_DELIVERED_1, BOLUS_DELIVERED_2],
+    )
+
+    # pattern 6: Delivered Basal Rate Changed
+    await _send_command(
+        channel,
+        command,
+        _profile_write_request(PROFILE_RATE),
+        _op(WRITE_BASAL_PROFILE_RESPONSE) + bytes([1, 1, 1]),
+        "Write Basal Profile for pattern 6",
+    )
+    notifications = await _pattern_report(channel, racp, history, next_minimum)
+    verify_step(
+        "pattern_06_delivered_basal_rate_changed",
+        notifications,
+        [BASAL_RATE_CHANGED_EVENT],
+    )
+
+    # pattern 7: TBR Adjustment Started and Delivered Basal Rate Changed
+    await _send_command(
+        channel,
+        command,
+        _tbr_adjustment_request(TBR_RATE, TBR_MINUTES),
+        _command_response(SET_TBR_OPCODE),
+        "Set TBR Adjustment for pattern 7",
+    )
+    notifications = await _pattern_report(channel, racp, history, next_minimum)
+    verify_step(
+        "pattern_07_tbr_adjustment_started",
+        notifications,
+        [TBR_STARTED_EVENT, BASAL_RATE_CHANGED_EVENT],
+    )
+
+    # pattern 8: TBR Adjustment Ended and Delivered Basal Rate Changed
+    await _send_command(
+        channel,
+        command,
+        _op(CANCEL_TBR_OPCODE),
+        _command_response(CANCEL_TBR_OPCODE),
+        "Cancel TBR Adjustment for pattern 8",
+    )
+    notifications = await _pattern_report(channel, racp, history, next_minimum)
+    verify_step(
+        "pattern_08_tbr_adjustment_ended",
+        notifications,
+        [TBR_ENDED_EVENT, BASAL_RATE_CHANGED_EVENT],
+    )
+
+    # pattern 9: TBR Adjustment Changed and Delivered Basal Rate Changed
+    await _send_command(
+        channel,
+        command,
+        _tbr_adjustment_request(TBR_RATE, TBR_MINUTES),
+        _command_response(SET_TBR_OPCODE),
+        "Set TBR setup for pattern 9",
+    )
+    await _send_command(
+        channel,
+        command,
+        _tbr_adjustment_request(0.7, TBR_MINUTES, change=True),
+        _command_response(SET_TBR_OPCODE),
+        "Change TBR Adjustment for pattern 9",
+    )
+    notifications = await _pattern_report(channel, racp, history, next_minimum)
+    verify_step(
+        "pattern_09_tbr_adjustment_changed",
+        notifications,
+        [TBR_CHANGED_EVENT, BASAL_RATE_CHANGED_EVENT],
+    )
+    await _send_command(
+        channel,
+        command,
+        _op(CANCEL_TBR_OPCODE),
+        _command_response(CANCEL_TBR_OPCODE),
+        "Cancel TBR cleanup before pattern 11",
+    )
+
+    # pattern 11: Basal Rate Profile Template Time Block Changed
+    await _send_command(
+        channel,
+        command,
+        _profile_write_request(PROFILE_CHANGED_RATE),
+        _op(WRITE_BASAL_PROFILE_RESPONSE) + bytes([1, 1, 1]),
+        "Write Basal Profile for pattern 11",
+    )
+    notifications = await _pattern_report(channel, racp, history, next_minimum)
+    record_step("pattern_11_basal_rate_profile_time_block_changed")
+    if not any(record.event_type == BASAL_PROFILE_TIME_BLOCK_CHANGED_EVENT for record in notifications):
+        pattern_failure = (
+            "Basal Rate Profile Template Time Block Changed event 0x00f0 was not exported for pattern 11"
+        )
+    if notifications:
+        next_minimum = max(record.number for record in notifications) + 1
+
+    # pattern 12: Total Daily Insulin Delivery
+    target = (await _pump_time(pump)) + 2 * 86400 + 60
+    since = pump.mark()
+    await pump.command(f"ib dispatch SetClock {target}", r"Dispatched SetClock")
+    await pump.wait_log(r"Annunciation 0x0359 raised", since, timeout=5)
+    await pump.command("ib dispatch ClockJumpAcknowledge", r"Dispatched ClockJumpAcknowledge")
+    await pump.wait_log(r"Annunciation 0x0359 cleared", since, timeout=5)
+    notifications = await _pattern_report(channel, racp, history, next_minimum)
+    verify_step(
+        "pattern_12_total_daily_insulin_delivery",
+        notifications,
+        [TOTAL_DAILY_INSULIN_EVENT],
+    )
+
+    # pattern 13: Therapy Control State Changed
+    await _send_command(
+        channel,
+        command,
+        _op(SET_THERAPY_CONTROL_STATE_OPCODE) + bytes([STOP_THERAPY_STATE]),
+        _command_response(SET_THERAPY_CONTROL_STATE_OPCODE),
+        "Stop therapy for pattern 13",
+    )
+    await wait_until(lambda: read_therapy(phone), STOP, timeout=5)
+    notifications = await _pattern_report(channel, racp, history, next_minimum)
+    verify_step(
+        "pattern_13_therapy_control_state_changed",
+        notifications,
+        [THERAPY_STATE_CHANGED_EVENT],
+    )
+
+    # pattern 16: Annunciation Status Changed Part 1 of 2 and Part 2 of 2
+    await raise_alarm(pump, OCCLUSION_ALARM)
+    notifications = await _pattern_report(channel, racp, history, next_minimum)
+    verify_step(
+        "pattern_16_annunciation_status_changed",
+        notifications,
+        [ANNUNCIATION_STATUS_CHANGED_1, ANNUNCIATION_STATUS_CHANGED_2],
+    )
+
+    # pattern 21: Priming Done
+    await _wait_for_priming_done(pump)
+    notifications = await _pattern_report(channel, racp, history, next_minimum)
+    verify_step("pattern_21_priming_done", notifications, [PRIMING_DONE_EVENT])
+
+    assert pattern_failure is None, pattern_failure

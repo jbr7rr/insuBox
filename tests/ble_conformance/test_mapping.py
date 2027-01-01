@@ -828,7 +828,7 @@ def test_actual_inventory_reflects_feature_and_gap_corrections(inventory):
 
 def test_blocked_inventory_requires_prerequisite_and_follow_up(inventory):
     applicability, cases_doc, deviations_doc = copy.deepcopy(inventory)
-    case = next(c for c in cases_doc["cases"] if c["disposition"] == "PENDING")
+    case = next(c for c in cases_doc["cases"] if c["disposition"] == "PASS")
     case["disposition"] = "BLOCKED"
     errors = validate_inventory(applicability, cases_doc, deviations_doc)
     assert any("BLOCKED needs blocked_prerequisite" in error for error in errors)
@@ -842,7 +842,11 @@ def test_blocked_inventory_requires_prerequisite_and_follow_up(inventory):
 
 def test_target_disposition_validation(inventory):
     applicability, cases_doc, deviations_doc = copy.deepcopy(inventory)
-    case = next(c for c in cases_doc["cases"] if c["disposition"] == "PENDING")
+    case = next(
+        c
+        for c in cases_doc["cases"]
+        if c["disposition"] == "PASS" and "target_dispositions" not in c
+    )
     case["target_dispositions"] = {"hardware_v0_3": "BLOCKED"}
     errors = validate_inventory(applicability, cases_doc, deviations_doc)
     assert any("BLOCKED needs blocked_prerequisite" in error for error in errors)
