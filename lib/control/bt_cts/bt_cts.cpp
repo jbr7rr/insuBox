@@ -2,6 +2,7 @@
 #include "CurrentTimeCodec.h"
 #include "CurrentTimeWriter.h"
 
+#include <algorithm>
 #include <control/CtsEnums.h>
 #include <utils/IClock.h>
 #include <utils/mutex.h>
@@ -26,6 +27,27 @@ namespace bt_cts
 
     static void notifyWorkHandler(struct k_work *work);
     K_WORK_DEFINE(sNotifyWork, notifyWorkHandler);
+    static void dstWorkHandler(struct k_work *work);
+    K_WORK_DELAYABLE_DEFINE(sDstWork, dstWorkHandler);
+
+    static constexpr int64_t MAX_DST_SLEEP_SECONDS = 24 * 3600;
+
+    static void scheduleDstCheck(const TimeZoneSetting &timeZone, time_t now)
+    {
+        if (!timeZone.isValid() || timeZone.source != TimeZoneSource::PLACE)
+        {
+            (void)k_work_cancel_delayable(&sDstWork);
+            return;
+        }
+        const time_t next = local_time::nextOffsetChange(timeZone.zone(), now);
+        if (next <= now)
+        {
+            (void)k_work_cancel_delayable(&sDstWork);
+            return;
+        }
+        const int64_t deltaSec = std::min<int64_t>(static_cast<int64_t>(next - now), MAX_DST_SLEEP_SECONDS);
+        (void)k_work_reschedule(&sDstWork, K_SECONDS(deltaSec));
+    }
 
     static TimeZoneSetting currentTimeZone()
     {
@@ -85,6 +107,7 @@ namespace bt_cts
         {
             checkAutomaticDstChange(now);
         }
+        scheduleDstCheck(timeZone, now);
     }
 
     void init(EventDispatcher &dispatcher)
@@ -218,6 +241,15 @@ namespace bt_cts
             }
         }
         scheduleNotification(adjustReason);
+        scheduleDstCheck(currentTimeZone(), now);
+    }
+
+    static void dstWorkHandler(struct k_work *work)
+    {
+        ARG_UNUSED(work);
+        const time_t now = SystemClock{}.now();
+        checkAutomaticDstChange(now);
+        scheduleDstCheck(currentTimeZone(), now);
     }
 
 } // namespace bt_cts

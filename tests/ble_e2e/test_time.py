@@ -67,8 +67,7 @@ async def test_time_can_be_set(pump, new_phone):
     assert value[:6] == current_time(2027, 1, 3, 9, 30)[:6]
     assert value[7] == 7
 
-    now = time.gmtime()
-    await phone.write(CURRENT_TIME, current_time(now.tm_year, now.tm_mon, now.tm_mday, *now[3:6]))
+    await restore_clock(pump, phone)
 
 
 async def test_clock_jump_is_noticed_right_away(pump, new_phone):
@@ -99,8 +98,7 @@ async def test_clock_jump_is_noticed_right_away(pump, new_phone):
             raised = await pump.wait_log(CLOCK_ALARM_RAISED, since)
             assert uptime_ms(raised.string) - uptime_ms(written.string) < 1000
     finally:
-        await clock.write_value(as_current_time(time.time()), with_response=True)
-        await pump.command("ib dispatch ClockJumpAcknowledge", CLOCK_ALARM_CLEARED)
+        await restore_clock(pump, phone)
 
 
 AMSTERDAM_WINTER, AMSTERDAM_SUMMER, TOKYO = bytes([4, 0]), bytes([4, 4]), bytes([36, 0])
