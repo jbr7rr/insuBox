@@ -749,6 +749,23 @@ void PumpService::logBasalProfileBlocksLocked(const BasalProfile &profile, time_
     }
 }
 
+static bool hasBasalProfileChanged(const BasalProfile &before, const BasalProfile &after)
+{
+    if (before.segmentCount != after.segmentCount)
+    {
+        return true;
+    }
+    for (uint8_t i = 0U; i < before.segmentCount; ++i)
+    {
+        if (before.segments[i].startMinuteOfDay != after.segments[i].startMinuteOfDay ||
+            std::fabs(before.segments[i].rateUph - after.segments[i].rateUph) > 1e-4f)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 void PumpService::logTbrStartedLocked(const TempBasalRequest &request, time_t now)
 {
     const auto oldRate = static_cast<uint16_t>(history_detail::toMilli(mLastLoggedBasalRateUph.value_or(0.0f)));
@@ -1871,6 +1888,7 @@ void PumpService::handleSafetyLimitsUpdate(const SafetyLimitsUpdate &update)
                 const time_t now = mClock.now();
                 accrueBasalLocked(now);
                 (void)mSafetySupervisor.setLimits(update.limits);
+                const BasalProfile previousProfile = mBasalScheduler.getProfile();
                 const bool hadTbr = mBasalScheduler.isTbrActive();
                 clampedActiveBasal = mBasalScheduler.enforceMaxBasalRate(update.limits.maxBasalRateUph);
                 if (hadTbr && !mBasalScheduler.isTbrActive())
@@ -1879,7 +1897,12 @@ void PumpService::handleSafetyLimitsUpdate(const SafetyLimitsUpdate &update)
                 }
                 if (clampedActiveBasal)
                 {
-                    (void)mLedger.saveBasalProfile(mBasalScheduler.getProfile());
+                    const BasalProfile &updatedProfile = mBasalScheduler.getProfile();
+                    (void)mLedger.saveBasalProfile(updatedProfile);
+                    if (hasBasalProfileChanged(previousProfile, updatedProfile))
+                    {
+                        logBasalProfileBlocksLocked(updatedProfile, now);
+                    }
                 }
             }
         }
@@ -2039,6 +2062,7 @@ void PumpService::handleSetClock(const SetClock &request)
     bool clearWriteFailure = false;
     {
         utils::lock_guard lock(mMutex);
+        (void)mLedger.markDateTimeChanged();
         if (mClockWriteFailed)
         {
             mClockWriteFailed = false;

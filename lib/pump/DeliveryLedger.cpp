@@ -470,6 +470,7 @@ int DeliveryLedger::applyMissedShift()
     {
         LOG_WRN("Moving the history by %lld s for missed clock corrections", static_cast<long long>(deltaSec));
         (void)moveHistory(deltaSec, std::numeric_limits<int64_t>::max());
+        mDayDateTimeChanged = true;
     }
     if (deltaSec != 0 || mAppliedShiftSec != mMissedShiftSec)
     {
@@ -1091,6 +1092,16 @@ int DeliveryLedger::shiftDeliveryTimestamps(int64_t deltaSec, time_t now)
         }
     }
     return rc;
+}
+
+int DeliveryLedger::markDateTimeChanged()
+{
+    if (!isDeliveredTotalValid() || mDayDateTimeChanged)
+    {
+        return 0;
+    }
+    mDayDateTimeChanged = true;
+    return persistHistory();
 }
 
 int DeliveryLedger::clampFutureDeliveryTimestamps(time_t now)
@@ -1896,11 +1907,14 @@ int DeliveryLedger::checkDailyRollover(time_t now)
             mDayDateTimeChanged ? (basalMilli | DailyTotalDetail::DATE_TIME_CHANGED_FLAG) : basalMilli;
         rc = appendLog(LedgerEventType::DAILY_TOTAL, mDailyBolusUnits, static_cast<uint16_t>(mCurrentLocalDay),
                        endOfDayTs, detail);
+        if (rc == 0)
+        {
+            mDayDateTimeChanged = false;
+        }
     }
 
     mCurrentLocalDay = localDay;
     mDayIncomplete = false;
-    mDayDateTimeChanged = false;
     mDailyBolusUnits = 0.0f;
     mDailyBasalUnits = 0.0f;
     const int histRc = persistHistory();
