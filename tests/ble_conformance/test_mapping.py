@@ -828,7 +828,7 @@ def test_actual_inventory_reflects_feature_and_gap_corrections(inventory):
 
 def test_blocked_inventory_requires_prerequisite_and_follow_up(inventory):
     applicability, cases_doc, deviations_doc = copy.deepcopy(inventory)
-    case = next(c for c in cases_doc["cases"] if c["disposition"] == "PENDING")
+    case = next(c for c in cases_doc["cases"] if c["disposition"] == "PASS")
     case["disposition"] = "BLOCKED"
     errors = validate_inventory(applicability, cases_doc, deviations_doc)
     assert any("BLOCKED needs blocked_prerequisite" in error for error in errors)
@@ -842,7 +842,11 @@ def test_blocked_inventory_requires_prerequisite_and_follow_up(inventory):
 
 def test_target_disposition_validation(inventory):
     applicability, cases_doc, deviations_doc = copy.deepcopy(inventory)
-    case = next(c for c in cases_doc["cases"] if c["disposition"] == "PENDING")
+    case = next(
+        c
+        for c in cases_doc["cases"]
+        if c["disposition"] == "PASS" and "target_dispositions" not in c
+    )
     case["target_dispositions"] = {"hardware_v0_3": "BLOCKED"}
     errors = validate_inventory(applicability, cases_doc, deviations_doc)
     assert any("BLOCKED needs blocked_prerequisite" in error for error in errors)
@@ -1094,6 +1098,74 @@ def test_blocked_target_keeps_skips_without_applying_other_target_deviation():
     assert result["summary"]["known_deviations"] == 0
     assert result["summary"]["missing_results"] == 0
     assert result["summary"]["full_coverage"] is False
+
+
+def test_combined_deviation_requires_exact_mismatch_set():
+    case = minimal_case(disposition="KNOWN_DEVIATION")
+    deviation = _deviation_for(
+        case["id"],
+        r"combined mismatches: first; second",
+        r"tests/ble_conformance/test_x\.py:12$",
+    )
+    applicability, cases_doc, deviations_doc = minimal_results_docs(case, [deviation])
+    both = validate_results(
+        applicability,
+        cases_doc,
+        deviations_doc,
+        payload(
+            [
+                {
+                    "case": case["id"],
+                    "variant": "default",
+                    "outcome": "failed",
+                    "stage": "call",
+                    "exception_type": "AssertionError",
+                    "message": "combined mismatches: first; second",
+                    "location": "tests/ble_conformance/test_x.py:12",
+                    "steps": [],
+                }
+            ]
+        ),
+    )
+    assert both["errors"] == []
+    assert both["summary"]["known_deviations"] == 1
+    for message in ("combined mismatches: first", "combined mismatches: second"):
+        partial = validate_results(
+            applicability,
+            cases_doc,
+            deviations_doc,
+            payload(
+                [
+                    {
+                        "case": case["id"],
+                        "variant": "default",
+                        "outcome": "failed",
+                        "stage": "call",
+                        "exception_type": "AssertionError",
+                        "message": message,
+                        "location": "tests/ble_conformance/test_x.py:12",
+                        "steps": [],
+                    }
+                ]
+            ),
+        )
+        assert any("does not match declared deviation" in error for error in partial["errors"])
+    passed = validate_results(
+        applicability,
+        cases_doc,
+        deviations_doc,
+        payload(
+            [
+                {
+                    "case": case["id"],
+                    "variant": "default",
+                    "outcome": "passed",
+                    "steps": [],
+                }
+            ]
+        ),
+    )
+    assert any("unexpected pass of declared deviation" in error for error in passed["errors"])
 
 
 def test_reviewed_deviation_accepts_correct_partial_ordered_steps():
