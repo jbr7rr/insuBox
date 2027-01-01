@@ -1,5 +1,11 @@
 var NAVTREEINDEX13 =
 {
+"dir_1d4e0841bf724bfe2160488ad6fd9838.html":[9,0,2,6,0],
+"dir_2056437ab458bb5d7b3461120e96eb15.html":[9,0,3,5,0,0],
+"dir_2193a0eb489f11ba7c5a6ef8dd22c154.html":[9,0,3,0],
+"dir_23f1da277272ff86849aa9a5cd962681.html":[9,0,4,3,8,0,0,0],
+"dir_24dd4a6b2614aef815caf661628be72f.html":[9,0,4,3,8,0,0],
+"dir_2dbb83f8763ba633558ed0f9d312fdee.html":[9,0,4,3,1],
 "dir_2ff29ec71f94d1925c604e5a4775c73c.html":[9,0,4,0],
 "dir_30083c1aa0d1443ee0cb4bef0b232df7.html":[9,0,3,3,0,1],
 "dir_327e8ef9b9a039a710b9b9ff4912721c.html":[9,0,2,4],
@@ -243,11 +249,5 @@ var NAVTREEINDEX13 =
 "md_doc_2ble__interface__spec.html":[3],
 "md_doc_2ble__interface__spec.html#aid-state-enum-hamming-coded":[3,7,0,0],
 "md_doc_2ble__interface__spec.html#algorithm-mode-enum-hamming-coded":[3,7,1,0],
-"md_doc_2ble__interface__spec.html#autotoc_md1-overview--design-principles":[3,1],
-"md_doc_2ble__interface__spec.html#autotoc_md2-insulin-delivery-service-ids":[3,2],
-"md_doc_2ble__interface__spec.html#autotoc_md3-device-information-service-dis":[3,3],
-"md_doc_2ble__interface__spec.html#autotoc_md4-current-time-service-cts":[3,4],
-"md_doc_2ble__interface__spec.html#autotoc_md5-battery-service-bas":[3,5],
-"md_doc_2ble__interface__spec.html#autotoc_md6-bond-management-service-bms":[3,6],
-"md_doc_2ble__interface__spec.html#autotoc_md7-insulin-delivery-automation-service-idas":[3,7]
+"md_doc_2ble__interface__spec.html#autotoc_md1-overview--design-principles":[3,1]
 };

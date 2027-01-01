@@ -257,6 +257,7 @@ Classes</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
 Namespaces</h2></td></tr>
+<tr class="memitem:DailyTotalDetail" id="r_DailyTotalDetail"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceDailyTotalDetail.html">DailyTotalDetail</a></td></tr>
 <tr class="memitem:ReferenceTimeCode" id="r_ReferenceTimeCode"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceReferenceTimeCode.html">ReferenceTimeCode</a></td></tr>
 <tr class="memitem:TherapyStateCode" id="r_TherapyStateCode"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceTherapyStateCode.html">TherapyStateCode</a></td></tr>
 <tr class="memitem:TbrEndCode" id="r_TbrEndCode"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceTbrEndCode.html">TbrEndCode</a></td></tr>
@@ -288,6 +289,7 @@ Enumerations</h2></td></tr>
 , <a class="el" href="#a86e2dcc9f719cd1f254ea424b4c7a4bca012f53b4bdb102cb8345c5f60ddaafd9">DAILY_TOTAL</a> = 16U
 , <br />
 &#160;&#160;<a class="el" href="#a86e2dcc9f719cd1f254ea424b4c7a4bcabb9e8c9f5e682173457e096da7182a21">TBR_CHANGED</a> = 17U
+, <a class="el" href="#a86e2dcc9f719cd1f254ea424b4c7a4bcaabca4b3958bed897fd541d92307888df">BASAL_PROFILE_BLOCK_CHANGED</a> = 18U
 <br />
  }</td></tr>
 </table><table class="memberdecls">
@@ -301,6 +303,10 @@ Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
+<tr class="memitem:aa29fda81a749967a9bd7eb701f4dfad6" id="r_aa29fda81a749967a9bd7eb701f4dfad6"><td class="memItemLeft" align="right" valign="top">constexpr uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceDailyTotalDetail.html#aa29fda81a749967a9bd7eb701f4dfad6">DailyTotalDetail::DATE_TIME_CHANGED_FLAG</a> = 0x80000000U</td></tr>
+<tr class="memdesc:aa29fda81a749967a9bd7eb701f4dfad6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set when the wall clock was shifted during that day.  <br /></td></tr>
+<tr class="memitem:a57b06f0196109c50ab0f2117fb0e2348" id="r_a57b06f0196109c50ab0f2117fb0e2348"><td class="memItemLeft" align="right" valign="top">constexpr uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceDailyTotalDetail.html#a57b06f0196109c50ab0f2117fb0e2348">DailyTotalDetail::BASAL_MASK</a> = 0x7FFFFFFFU</td></tr>
+<tr class="memdesc:a57b06f0196109c50ab0f2117fb0e2348"><td class="mdescLeft">&#160;</td><td class="mdescRight">Remaining bits hold daily basal in 0.001 U.  <br /></td></tr>
 <tr class="memitem:a5fe33bc38b3d3e6e79923aa6af0b00f8" id="r_a5fe33bc38b3d3e6e79923aa6af0b00f8"><td class="memItemLeft" align="right" valign="top">constexpr uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceReferenceTimeCode.html#a5fe33bc38b3d3e6e79923aa6af0b00f8">ReferenceTimeCode::CLOCK_SET</a> = 0U</td></tr>
 <tr class="memdesc:a5fe33bc38b3d3e6e79923aa6af0b00f8"><td class="mdescLeft">&#160;</td><td class="mdescRight">First valid time since boot.  <br /></td></tr>
 <tr class="memitem:a0cf0edcbde6f9a5bff37b4c72cfd9e94" id="r_a0cf0edcbde6f9a5bff37b4c72cfd9e94"><td class="memItemLeft" align="right" valign="top">constexpr uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceReferenceTimeCode.html#a0cf0edcbde6f9a5bff37b4c72cfd9e94">ReferenceTimeCode::CLOCK_ACKNOWLEDGED</a> = 1U</td></tr>
@@ -361,6 +367,7 @@ Variables</h2></td></tr>
 <tr><td class="fieldname"><a id="a86e2dcc9f719cd1f254ea424b4c7a4bca95bdd080f66d013c41e2ba37fbb7e19a" name="a86e2dcc9f719cd1f254ea424b4c7a4bca95bdd080f66d013c41e2ba37fbb7e19a"></a>THERAPY_STATE_CHANGED&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="a86e2dcc9f719cd1f254ea424b4c7a4bca012f53b4bdb102cb8345c5f60ddaafd9" name="a86e2dcc9f719cd1f254ea424b4c7a4bca012f53b4bdb102cb8345c5f60ddaafd9"></a>DAILY_TOTAL&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="a86e2dcc9f719cd1f254ea424b4c7a4bcabb9e8c9f5e682173457e096da7182a21" name="a86e2dcc9f719cd1f254ea424b4c7a4bcabb9e8c9f5e682173457e096da7182a21"></a>TBR_CHANGED&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a86e2dcc9f719cd1f254ea424b4c7a4bcaabca4b3958bed897fd541d92307888df" name="a86e2dcc9f719cd1f254ea424b4c7a4bcaabca4b3958bed897fd541d92307888df"></a>BASAL_PROFILE_BLOCK_CHANGED&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
 </div>

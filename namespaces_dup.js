@@ -76,6 +76,10 @@ var namespaces_dup =
       [ "_REPORTS", "namespaceconftest.html#a149410f30ea0b20420f0ff9e8c86670d", null ],
       [ "_ROOT", "namespaceconftest.html#a3e78347972f78a43a8c32d08506e2dc1", null ]
     ] ],
+    [ "DailyTotalDetail", "namespaceDailyTotalDetail.html", [
+      [ "BASAL_MASK", "namespaceDailyTotalDetail.html#a57b06f0196109c50ab0f2117fb0e2348", null ],
+      [ "DATE_TIME_CHANGED_FLAG", "namespaceDailyTotalDetail.html#aa29fda81a749967a9bd7eb701f4dfad6", null ]
+    ] ],
     [ "device_identity", "namespacedevice__identity.html", [
       [ "publish", "namespacedevice__identity.html#a00f109459f3bebe46a7765a3fd962ffe", null ],
       [ "serialNumber", "namespacedevice__identity.html#aa6427b56cfc5d8057fa97355388f7b67", null ],

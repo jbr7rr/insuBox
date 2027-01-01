@@ -351,6 +351,7 @@ Private Member Functions</h2></td></tr>
 <tr class="memitem:a66b6851bdf2a053378b42b392830bf8d" id="r_a66b6851bdf2a053378b42b392830bf8d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a66b6851bdf2a053378b42b392830bf8d">emitRejection</a> (const <a class="el" href="structSafetyDecision.html">SafetyDecision</a> &amp;decision, float requestedUnits)</td></tr>
 <tr class="memitem:ad213a5ac9cd283b6b77e4cb6b0976384" id="r_ad213a5ac9cd283b6b77e4cb6b0976384"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad213a5ac9cd283b6b77e4cb6b0976384">syncPlungerStateToLedger</a> ()</td></tr>
 <tr class="memitem:ac25483f265ca93f7aee4551886e33755" id="r_ac25483f265ca93f7aee4551886e33755"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac25483f265ca93f7aee4551886e33755">logEffectiveBasalRateIfChangedLocked</a> (time_t now)</td></tr>
+<tr class="memitem:aad70cbf494a8d2cf95b6221b370c7067" id="r_aad70cbf494a8d2cf95b6221b370c7067"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aad70cbf494a8d2cf95b6221b370c7067">logBasalProfileBlocksLocked</a> (const <a class="el" href="structBasalProfile.html">BasalProfile</a> &amp;profile, time_t now)</td></tr>
 <tr class="memitem:a0bdf3cc4bd56d2f105be1fcab8019dfa" id="r_a0bdf3cc4bd56d2f105be1fcab8019dfa"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0bdf3cc4bd56d2f105be1fcab8019dfa">closeUnclosedTbrOnBootLocked</a> ()</td></tr>
 <tr class="memitem:a50ec023cc937ff58db75cb81e43ee664" id="r_a50ec023cc937ff58db75cb81e43ee664"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a50ec023cc937ff58db75cb81e43ee664">appendAnnunciationLogLocked</a> (<a class="el" href="HistoryTypes_8h.html#a86e2dcc9f719cd1f254ea424b4c7a4bc">LedgerEventType</a> type, float units, <a class="el" href="IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6">AnnunciationType</a> annunciation, time_t now, uint16_t state=<a class="el" href="namespaceAnnunciationEventState.html#acd19862de9616e0e5a74d045836d2e5f">AnnunciationEventState::PENDING</a>)</td></tr>
 </table><table class="memberdecls">
@@ -3983,6 +3984,52 @@ Here is the caller graph for this function:</div>
 <area shape="rect" href="classPumpService.html#a5d8631fffcc1289392576d95e207d4ec" title=" " alt="" coords="5,40,220,85"/>
 <area shape="poly" title=" " alt="" coords="250,63,220,65,220,60,255,62"/>
 <area shape="poly" title=" " alt="" coords="547,83,503,79,503,74,553,83"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="aad70cbf494a8d2cf95b6221b370c7067" name="aad70cbf494a8d2cf95b6221b370c7067"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aad70cbf494a8d2cf95b6221b370c7067">&#9670;&#160;</a></span>logBasalProfileBlocksLocked()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void PumpService::logBasalProfileBlocksLocked </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structBasalProfile.html">BasalProfile</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>profile</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">time_t</td>          <td class="paramname"><span class="paramname"><em>now</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classPumpService_aad70cbf494a8d2cf95b6221b370c7067_icgraph.png" border="0" usemap="#aclassPumpService_aad70cbf494a8d2cf95b6221b370c7067_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassPumpService_aad70cbf494a8d2cf95b6221b370c7067_icgraph" id="aclassPumpService_aad70cbf494a8d2cf95b6221b370c7067_icgraph">
+<area shape="rect" title=" " alt="" coords="800,40,1012,85"/>
+<area shape="rect" href="classPumpService.html#aafc9666f322c235ff2dd40efa6c063ee" title=" " alt="" coords="555,5,749,50"/>
+<area shape="poly" title=" " alt="" coords="782,46,750,44,750,38,788,46"/>
+<area shape="rect" href="classPumpService.html#a15a7db60bc3ffd5975f61432d2959de9" title=" " alt="" coords="552,75,752,119"/>
+<area shape="poly" title=" " alt="" coords="788,79,753,86,753,81,782,79"/>
+<area shape="rect" href="classPumpService.html#a3744b6282e97defd0583e63592afafc4" title=" " alt="" coords="268,48,504,76"/>
+<area shape="poly" title=" " alt="" coords="537,43,497,51,497,45,542,42"/>
+<area shape="rect" href="classPumpService.html#a5d8631fffcc1289392576d95e207d4ec" title=" " alt="" coords="5,40,220,85"/>
+<area shape="poly" title=" " alt="" coords="250,63,220,65,220,60,255,62"/>
+<area shape="poly" title=" " alt="" coords="534,82,497,79,498,74,539,82"/>
 </map>
 </div>
 

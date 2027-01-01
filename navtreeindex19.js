@@ -1,5 +1,14 @@
 var NAVTREEINDEX19 =
 {
+"power_2mocks_2MockGpio_8cpp.html#aa39f795f36f0d2e0bca84528dd25d6d1":[9,0,4,3,7,1,0,6],
+"power_2mocks_2MockGpio_8cpp.html#aa70b485cb2f99a94546094dc3e5da8da":[9,0,4,3,7,1,0,2],
+"power_2mocks_2MockGpio_8cpp.html#abb1f5cb165f4032cbe0519dca12e4cf2":[9,0,4,3,7,1,0,7],
+"power_2mocks_2MockGpio_8cpp.html#af5e9df3920ed9fb02ddc018246223edf":[9,0,4,3,7,1,0,5],
+"power_2mocks_2MockGpio_8h.html":[9,0,4,3,7,1,1],
+"power_2mocks_2MockGpio_8h.html#a12aff415ae5c53aee4003e56092bb85c":[9,0,4,3,7,1,1,7],
+"power_2mocks_2MockGpio_8h.html#a8bfcd556678cac6e33cb8fa88df53522":[9,0,4,3,7,1,1,5],
+"power_2mocks_2MockGpio_8h.html#a90cc72e11b6b57f65f5078ffa3106192":[9,0,4,3,7,1,1,4],
+"power_2mocks_2MockGpio_8h.html#ab6554ce8d0a4f9bbb6591ea9f216a504":[9,0,4,3,7,1,1,2],
 "power_2mocks_2MockGpio_8h.html#acc6dd04fba5a776767d6b9316ac7f6ce":[9,0,4,3,7,1,1,1],
 "power_2mocks_2MockGpio_8h.html#ad0a94ad02e9025c30da479b2b5ed6e88":[9,0,4,3,7,1,1,6],
 "power_2mocks_2MockGpio_8h.html#ad90d5398cba2d1cef6f00ee28cc3197d":[9,0,4,3,7,1,1,3],
@@ -240,14 +249,5 @@ var NAVTREEINDEX19 =
 "structDrv8426eConfig.html#a581dd15559afac0d29d6b4aae5f21466":[8,0,63,4],
 "structDrv8426eConfig.html#a8591f44270e6ad6cf956ed6013ac4d03":[8,0,63,6],
 "structDrv8426eConfig.html#a862abc41ff0a373ccf0f7f2c964371a2":[8,0,63,5],
-"structDrv8426eConfig.html#aac42b4c805f9194173c3b22b87d8b47e":[8,0,63,2],
-"structDrv8426eConfig.html#accfc447cd2668535a17364d38aab2964":[8,0,63,1],
-"structDrv8426eConfig.html#af4319a5e33c54f9e949216e6cce65464":[8,0,63,0],
-"structDrv8426eDriver_1_1FaultCallback.html":[8,0,64,0],
-"structDrv8426eDriver_1_1FaultCallback.html#ad6c8d90918469b4131a28d0ec0c9ea7e":[8,0,64,0,0],
-"structDrv8426eDriver_1_1FaultCallback.html#ae1da7b273caa9586ff8c5312b0af0b13":[8,0,64,0,1],
-"structDrv8428Config.html":[8,0,65],
-"structDrv8428Config.html#a1800ad56cc260e756a12d60ca63783ec":[8,0,65,0],
-"structDrv8428Config.html#a228ea2370a778bd82df9cb88e4b8459a":[8,0,65,4],
-"structDrv8428Config.html#a320aa788f5baf5010a22e685fbf71cd1":[8,0,65,5]
+"structDrv8426eConfig.html#aac42b4c805f9194173c3b22b87d8b47e":[8,0,63,2]
 };

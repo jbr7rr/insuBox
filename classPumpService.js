@@ -104,6 +104,7 @@ var classPumpService =
     [ "isExpiredPhoneRequest", "classPumpService.html#a0c0ac64c8b1b410c78c2727824dcf6d4", null ],
     [ "isStopReminderDueLocked", "classPumpService.html#a3c0d0625c903ab94cf5ae536c3db1e33", null ],
     [ "isTempBasalRunningLocked", "classPumpService.html#a740dd4db0c093343fda9472e28835587", null ],
+    [ "logBasalProfileBlocksLocked", "classPumpService.html#aad70cbf494a8d2cf95b6221b370c7067", null ],
     [ "logBasalRateLocked", "classPumpService.html#ac7f8e19a54be9d38d7aa15e58d67443d", null ],
     [ "logEffectiveBasalRateIfChangedLocked", "classPumpService.html#ac25483f265ca93f7aee4551886e33755", null ],
     [ "logOffsetIfChangedLocked", "classPumpService.html#a44a685b63a0e194a05507f7b078acea1", null ],

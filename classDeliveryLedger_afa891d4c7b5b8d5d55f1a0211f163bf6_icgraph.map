@@ -1,47 +1,55 @@
 <map id="DeliveryLedger::collectOrderedLogPages" name="DeliveryLedger::collectOrderedLogPages">
-<area shape="rect" id="Node000001" title=" " alt="" coords="416,440,639,484"/>
-<area shape="rect" id="Node000002" href="$classDeliveryLedger.html#ab1ae009868bd5034b83384e148364ba4" title="Retrieve an event log entry ordered from oldest (index 0) to newest." alt="" coords="142,448,348,476"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="398,463,349,464,347,459,403,461"/>
-<area shape="rect" id="Node000017" href="$classDeliveryLedger.html#afa81d5bec9c1bb007dd7b8fa79657cb9" title="Return the newest persisted TBR_STARTED/TBR_CHANGED entry if no later TBR_ENDED exists." alt="" coords="122,759,368,786"/>
-<area shape="poly" id="edge16_Node000001_Node000017" title=" " alt="" coords="498,497,261,760,257,756,493,495"/>
-<area shape="rect" id="Node000019" href="$classDeliveryLedger.html#ac549196f384115490ef7b1ad8a8c8f0e" title="Read a page of surviving log entries starting at or after minSequence (for BLE IDS RACP export)." alt="" coords="139,101,350,146"/>
-<area shape="poly" id="edge20_Node000001_Node000019" title=" " alt="" coords="495,428,264,148,266,143,501,427"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="416,544,639,588"/>
+<area shape="rect" id="Node000002" href="$classDeliveryLedger.html#ab1ae009868bd5034b83384e148364ba4" title="Retrieve an event log entry ordered from oldest (index 0) to newest." alt="" coords="142,552,348,580"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="398,567,349,568,347,563,403,564"/>
+<area shape="rect" id="Node000021" href="$classDeliveryLedger.html#afa81d5bec9c1bb007dd7b8fa79657cb9" title="Return the newest persisted TBR_STARTED/TBR_CHANGED entry if no later TBR_ENDED exists." alt="" coords="122,967,368,994"/>
+<area shape="poly" id="edge20_Node000001_Node000021" title=" " alt="" coords="505,602,258,968,254,964,500,600"/>
+<area shape="rect" id="Node000023" href="$classDeliveryLedger.html#ac549196f384115490ef7b1ad8a8c8f0e" title="Read a page of surviving log entries starting at or after minSequence (for BLE IDS RACP export)." alt="" coords="139,101,350,146"/>
+<area shape="poly" id="edge24_Node000001_Node000023" title=" " alt="" coords="501,531,259,148,261,143,506,530"/>
 <area shape="rect" id="Node000003" href="$tst__DeliveryLedger_8cpp.html#abe880bf04e2c505d61cced12506d6933" title=" " alt="" coords="13,161,66,189"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="227,435,165,329,121,265,72,204,61,192,60,187,76,200,125,262,170,327,232,434"/>
-<area shape="rect" id="Node000004" href="$tst__DeliveryLedger_8cpp.html#ae85daab1a16c278fd7625926076c020a" title=" " alt="" coords="13,265,66,293"/>
-<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="216,439,72,308,60,296,58,291,75,304,220,436"/>
-<area shape="rect" id="Node000005" href="$tst__DeliveryLedger_8cpp.html#a8d5cc2aa2f13db7ac800f4d72b1e924e" title=" " alt="" coords="13,317,66,345"/>
-<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="206,441,63,348,63,343,211,438"/>
-<area shape="rect" id="Node000006" href="$tst__DeliveryLedger_8cpp.html#a799b92302504ef6c84f8204a933384b8" title=" " alt="" coords="13,369,66,397"/>
-<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="190,444,67,396,66,391,194,440"/>
-<area shape="rect" id="Node000007" href="$tst__DeliveryLedger_8cpp.html#ab4083a669f533d4c19dd43d00a1dcff4" title=" " alt="" coords="13,109,66,137"/>
-<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="230,434,206,379,171,306,126,227,72,152,62,140,60,135,76,148,130,224,176,304,211,377,235,433"/>
-<area shape="rect" id="Node000008" href="$tst__DeliveryLedger_8cpp.html#ae13cbc407f0d4916d70b3d8e29cfa12d" title=" " alt="" coords="13,421,66,449"/>
-<area shape="poly" id="edge7_Node000002_Node000008" title=" " alt="" coords="125,448,68,441,65,436,129,445"/>
-<area shape="rect" id="Node000009" href="$tst__DeliveryLedger_8cpp.html#a557b734a3881c02415899314b7d03674" title=" " alt="" coords="13,473,66,501"/>
-<area shape="poly" id="edge8_Node000002_Node000009" title=" " alt="" coords="125,478,68,486,65,482,128,474"/>
-<area shape="rect" id="Node000010" href="$tst__PumpService_8cpp.html#af01a0b034db262b4ae3008dd8c35d5ca" title=" " alt="" coords="5,525,74,553"/>
-<area shape="poly" id="edge9_Node000002_Node000010" title=" " alt="" coords="190,484,76,529,73,524,193,479"/>
-<area shape="rect" id="Node000011" href="$tst__PumpService_8cpp.html#a8cfa7519389b314722ea21b0e2afd71a" title=" " alt="" coords="5,577,74,605"/>
-<area shape="poly" id="edge10_Node000002_Node000011" title=" " alt="" coords="208,487,65,579,62,575,209,482"/>
-<area shape="rect" id="Node000012" href="$tst__PumpService_8cpp.html#a37e169819e77b4ca9900cb53a351691a" title=" " alt="" coords="5,785,74,813"/>
-<area shape="poly" id="edge11_Node000002_Node000012" title=" " alt="" coords="234,488,211,547,176,619,130,699,76,774,63,787,59,783,72,771,125,696,171,617,206,544,231,492"/>
-<area shape="rect" id="Node000013" href="$tst__PumpService_8cpp.html#ae7b0fcfc9cc5618125d193ee5e8dd715" title=" " alt="" coords="5,629,74,657"/>
-<area shape="poly" id="edge12_Node000002_Node000013" title=" " alt="" coords="217,489,75,619,61,630,57,627,72,614,218,484"/>
-<area shape="rect" id="Node000014" href="$tst__PumpService_8cpp.html#a344cf9dcf37e699210e59fe81016f19e" title=" " alt="" coords="5,733,74,761"/>
-<area shape="poly" id="edge13_Node000002_Node000014" title=" " alt="" coords="231,487,169,596,125,661,76,722,63,734,58,731,72,719,121,658,165,594,228,491"/>
-<area shape="rect" id="Node000015" href="$tst__PumpService_8cpp.html#a20d33d87904088107998554d8bfba365" title=" " alt="" coords="5,681,74,709"/>
-<area shape="poly" id="edge14_Node000002_Node000015" title=" " alt="" coords="223,491,162,573,76,670,62,682,58,679,72,667,158,570,226,486"/>
-<area shape="rect" id="Node000016" href="$tst__PumpService_8cpp.html#a86af7252d601aa0a37d7f4b9b3bf737b" title=" " alt="" coords="5,213,74,241"/>
-<area shape="poly" id="edge15_Node000002_Node000016" title=" " alt="" coords="222,436,158,353,72,256,61,244,59,239,76,252,162,350,227,434"/>
-<area shape="poly" id="edge18_Node000017_Node000012" title=" " alt="" coords="117,791,75,797,73,792,121,787"/>
-<area shape="poly" id="edge19_Node000017_Node000014" title=" " alt="" coords="111,758,75,754,73,749,115,755"/>
-<area shape="rect" id="Node000018" href="$tst__DeliveryLedger_8cpp.html#a84ea9854bf8025384e43e9705499dde6" title=" " alt="" coords="13,837,66,865"/>
-<area shape="poly" id="edge17_Node000017_Node000018" title=" " alt="" coords="193,795,68,844,66,839,191,790"/>
-<area shape="poly" id="edge21_Node000019_Node000003" title=" " alt="" coords="138,152,68,170,65,167,141,148"/>
-<area shape="poly" id="edge22_Node000019_Node000007" title=" " alt="" coords="122,125,68,125,65,121,125,121"/>
-<area shape="rect" id="Node000020" href="$tst__DeliveryLedger_8cpp.html#aac1de0a24d72b75b86061b881d358040" title=" " alt="" coords="13,57,66,85"/>
-<area shape="poly" id="edge23_Node000019_Node000020" title=" " alt="" coords="137,98,68,80,65,75,142,95"/>
-<area shape="rect" id="Node000021" href="$tst__DeliveryLedger_8cpp.html#a274ca6fc28d3932b629541b1708b5e43" title=" " alt="" coords="13,5,66,33"/>
-<area shape="poly" id="edge24_Node000019_Node000021" title=" " alt="" coords="183,95,68,35,66,30,188,92"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="232,537,211,474,177,387,130,293,102,247,72,204,63,192,61,187,76,200,107,244,135,290,181,385,216,472,238,537"/>
+<area shape="rect" id="Node000004" href="$tst__DeliveryLedger_8cpp.html#ae85daab1a16c278fd7625926076c020a" title=" " alt="" coords="13,577,66,605"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="125,582,68,590,65,586,128,578"/>
+<area shape="rect" id="Node000005" href="$tst__DeliveryLedger_8cpp.html#aca2cf1ff37894471c2b7f44b9dc390c3" title=" " alt="" coords="13,629,66,657"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="190,588,68,635,65,631,193,583"/>
+<area shape="rect" id="Node000006" href="$tst__DeliveryLedger_8cpp.html#a02e70840bec2e8fcea7ffe76ad924da3" title=" " alt="" coords="13,681,66,709"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="208,591,65,683,61,679,209,586"/>
+<area shape="rect" id="Node000007" href="$tst__DeliveryLedger_8cpp.html#a07cc54fc07e6a291039b0d383c6c1bf0" title=" " alt="" coords="13,733,66,761"/>
+<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="217,593,75,723,61,734,57,731,72,718,218,588"/>
+<area shape="rect" id="Node000008" href="$tst__DeliveryLedger_8cpp.html#a8d5cc2aa2f13db7ac800f4d72b1e924e" title=" " alt="" coords="13,785,66,813"/>
+<area shape="poly" id="edge7_Node000002_Node000008" title=" " alt="" coords="223,595,162,677,76,774,62,786,58,783,72,771,158,674,226,590"/>
+<area shape="rect" id="Node000009" href="$tst__DeliveryLedger_8cpp.html#a078d57921065798bb0730507deef6a89" title=" " alt="" coords="13,837,66,865"/>
+<area shape="poly" id="edge8_Node000002_Node000009" title=" " alt="" coords="228,596,169,700,125,765,76,826,63,838,58,835,72,823,121,762,165,698,230,591"/>
+<area shape="rect" id="Node000010" href="$tst__DeliveryLedger_8cpp.html#a799b92302504ef6c84f8204a933384b8" title=" " alt="" coords="13,889,66,917"/>
+<area shape="poly" id="edge9_Node000002_Node000010" title=" " alt="" coords="234,592,211,651,176,723,130,803,76,878,63,890,59,887,72,875,125,800,171,721,206,648,231,597"/>
+<area shape="rect" id="Node000011" href="$tst__DeliveryLedger_8cpp.html#ab4083a669f533d4c19dd43d00a1dcff4" title=" " alt="" coords="13,109,66,137"/>
+<area shape="poly" id="edge10_Node000002_Node000011" title=" " alt="" coords="234,537,215,465,182,365,134,255,105,202,72,152,63,140,61,135,76,148,109,199,139,253,187,363,220,463,240,537"/>
+<area shape="rect" id="Node000012" href="$tst__DeliveryLedger_8cpp.html#ae13cbc407f0d4916d70b3d8e29cfa12d" title=" " alt="" coords="13,213,66,241"/>
+<area shape="poly" id="edge11_Node000002_Node000012" title=" " alt="" coords="230,538,206,483,171,410,126,331,72,256,62,244,60,239,76,252,130,328,176,408,211,481,235,537"/>
+<area shape="rect" id="Node000013" href="$tst__DeliveryLedger_8cpp.html#a557b734a3881c02415899314b7d03674" title=" " alt="" coords="13,265,66,293"/>
+<area shape="poly" id="edge12_Node000002_Node000013" title=" " alt="" coords="227,539,165,433,121,369,72,308,61,296,60,291,76,304,125,366,170,431,232,538"/>
+<area shape="rect" id="Node000014" href="$tst__PumpService_8cpp.html#af01a0b034db262b4ae3008dd8c35d5ca" title=" " alt="" coords="5,317,74,345"/>
+<area shape="poly" id="edge13_Node000002_Node000014" title=" " alt="" coords="222,540,158,457,72,360,61,348,59,343,76,356,162,454,227,538"/>
+<area shape="rect" id="Node000015" href="$tst__PumpService_8cpp.html#a8cfa7519389b314722ea21b0e2afd71a" title=" " alt="" coords="5,369,74,397"/>
+<area shape="poly" id="edge14_Node000002_Node000015" title=" " alt="" coords="216,543,72,412,60,400,58,395,75,408,220,540"/>
+<area shape="rect" id="Node000016" href="$tst__PumpService_8cpp.html#a37e169819e77b4ca9900cb53a351691a" title=" " alt="" coords="5,993,74,1021"/>
+<area shape="poly" id="edge15_Node000002_Node000016" title=" " alt="" coords="238,592,220,668,187,768,139,878,109,932,76,982,64,995,60,991,72,979,105,929,134,875,182,766,215,666,236,597"/>
+<area shape="rect" id="Node000017" href="$tst__PumpService_8cpp.html#ae7b0fcfc9cc5618125d193ee5e8dd715" title=" " alt="" coords="5,421,74,449"/>
+<area shape="poly" id="edge16_Node000002_Node000017" title=" " alt="" coords="206,545,63,452,62,447,211,542"/>
+<area shape="rect" id="Node000018" href="$tst__PumpService_8cpp.html#a344cf9dcf37e699210e59fe81016f19e" title=" " alt="" coords="5,941,74,969"/>
+<area shape="poly" id="edge17_Node000002_Node000018" title=" " alt="" coords="236,592,216,659,181,746,135,840,107,887,76,930,64,942,59,939,72,927,102,884,130,838,176,744,211,658,234,597"/>
+<area shape="rect" id="Node000019" href="$tst__PumpService_8cpp.html#a20d33d87904088107998554d8bfba365" title=" " alt="" coords="5,473,74,501"/>
+<area shape="poly" id="edge18_Node000002_Node000019" title=" " alt="" coords="190,548,75,502,73,497,194,544"/>
+<area shape="rect" id="Node000020" href="$tst__PumpService_8cpp.html#a86af7252d601aa0a37d7f4b9b3bf737b" title=" " alt="" coords="5,525,74,553"/>
+<area shape="poly" id="edge19_Node000002_Node000020" title=" " alt="" coords="125,552,75,546,73,541,129,549"/>
+<area shape="poly" id="edge22_Node000021_Node000016" title=" " alt="" coords="117,999,75,1005,73,1000,121,995"/>
+<area shape="poly" id="edge23_Node000021_Node000018" title=" " alt="" coords="111,966,75,962,73,957,115,963"/>
+<area shape="rect" id="Node000022" href="$tst__DeliveryLedger_8cpp.html#a84ea9854bf8025384e43e9705499dde6" title=" " alt="" coords="13,1045,66,1073"/>
+<area shape="poly" id="edge21_Node000021_Node000022" title=" " alt="" coords="193,1003,68,1052,66,1047,191,998"/>
+<area shape="poly" id="edge25_Node000023_Node000003" title=" " alt="" coords="138,152,69,170,65,167,141,148"/>
+<area shape="poly" id="edge26_Node000023_Node000011" title=" " alt="" coords="122,125,68,125,65,121,125,121"/>
+<area shape="rect" id="Node000024" href="$tst__DeliveryLedger_8cpp.html#aac1de0a24d72b75b86061b881d358040" title=" " alt="" coords="13,57,66,85"/>
+<area shape="poly" id="edge27_Node000023_Node000024" title=" " alt="" coords="137,98,68,80,65,76,142,95"/>
+<area shape="rect" id="Node000025" href="$tst__DeliveryLedger_8cpp.html#a274ca6fc28d3932b629541b1708b5e43" title=" " alt="" coords="13,5,66,33"/>
+<area shape="poly" id="edge28_Node000023_Node000025" title=" " alt="" coords="183,95,68,35,66,30,188,92"/>
 </map>
