@@ -2282,3 +2282,42 @@ TEST(DeliveryLedgerTest, RecoverLogPages_AbortsWithoutDeletingOrWritingFloor_OnT
     ASSERT_EQ(rebooted.resetCorruptedState(1700002000), 0);
     EXPECT_GE(rebooted.getNextLogSequence(), 97U);
 }
+
+TEST(DeliveryLedgerTest, dailyTotal_Should_FlagDateTimeChanged_When_ClockShiftedAndPersistedAcrossReboot)
+{
+    // Arrange
+    InMemoryStorage storage;
+    const time_t day1Start = 1798761600; // 2027-01-01 00:00:00 UTC
+    {
+        DeliveryLedger ledger(storage);
+        ASSERT_EQ(ledger.init(), 0);
+        ASSERT_EQ(ledger.setTimeZoneSetting(placeSetting("Europe/Amsterdam")), 0);
+        ASSERT_EQ(ledger.beginDelivery(DeliveryKind::BOLUS, 2.0f, 200.0f, day1Start + 3600), 0);
+        ASSERT_EQ(ledger.commitDelivery(2.0f, 198.0f, false, day1Start + 3610), 0);
+        ASSERT_EQ(ledger.checkDailyRollover(day1Start + 3620), 0);
+
+        // Act — clock shift latches the warning even without a reboot before rollover
+        ASSERT_EQ(ledger.shiftDeliveryTimestamps(120, day1Start + 3740), 0);
+    }
+
+    // Reboot before rollover to verify persistence of the warning bit
+    DeliveryLedger rebooted(storage);
+    ASSERT_EQ(rebooted.init(), 0);
+    ASSERT_EQ(rebooted.checkDailyRollover(day1Start + 86400 + 60), 0);
+
+    // Assert — day 1 total carries the date-time-changed flag
+    LedgerLogEntry day1Total{};
+    ASSERT_TRUE(rebooted.getLogEntry(1U, day1Total));
+    EXPECT_EQ(day1Total.type, LedgerEventType::DAILY_TOTAL);
+    EXPECT_NE(day1Total.detail & DailyTotalDetail::DATE_TIME_CHANGED_FLAG, 0U);
+    EXPECT_EQ(day1Total.detail & DailyTotalDetail::BASAL_MASK, 0U);
+
+    // Next day with no clock shift clears the flag
+    ASSERT_EQ(rebooted.beginDelivery(DeliveryKind::BOLUS, 1.0f, 198.0f, day1Start + 86400 + 120), 0);
+    ASSERT_EQ(rebooted.commitDelivery(1.0f, 197.0f, false, day1Start + 86400 + 130), 0);
+    ASSERT_EQ(rebooted.checkDailyRollover(day1Start + 2 * 86400 + 60), 0);
+    LedgerLogEntry day2Total{};
+    ASSERT_TRUE(rebooted.getLogEntry(3U, day2Total));
+    EXPECT_EQ(day2Total.type, LedgerEventType::DAILY_TOTAL);
+    EXPECT_EQ(day2Total.detail & DailyTotalDetail::DATE_TIME_CHANGED_FLAG, 0U);
+}

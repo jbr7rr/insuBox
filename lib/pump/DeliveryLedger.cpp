@@ -34,7 +34,8 @@ namespace
     constexpr uint8_t CORRUPT_LOG_PAGES = 1U << 6;
     constexpr uint8_t CORRUPT_ALL = CORRUPT_LIMITS | CORRUPT_BASAL | CORRUPT_PLUNGER | CORRUPT_INFLIGHT |
                                     CORRUPT_HISTORY | CORRUPT_FAULTS | CORRUPT_LOG_PAGES;
-    constexpr uint16_t HISTORY_DAY_INCOMPLETE = 1U; ///< In the reserved field of the history blob.
+    constexpr uint16_t HISTORY_DAY_INCOMPLETE = 1U;        ///< In the reserved field of the history blob.
+    constexpr uint16_t HISTORY_DAY_DATE_TIME_CHANGED = 2U; ///< In the reserved field of the history blob.
     constexpr int64_t ONE_HOUR_SECONDS = 3600;
 
     struct FaultLockoutBlob
@@ -547,6 +548,7 @@ DeliveryLedger::BlobStatus DeliveryLedger::readHistory()
     mPersistedCommittedDeliveryId = history.lastCommittedDeliveryId;
     mCurrentLocalDay = history.currentLocalDay;
     mDayIncomplete = (histBlob->reserved & HISTORY_DAY_INCOMPLETE) != 0U;
+    mDayDateTimeChanged = (histBlob->reserved & HISTORY_DAY_DATE_TIME_CHANGED) != 0U;
     mAppliedShiftSec = history.appliedShiftSec;
     mAppliedShiftDamaged = (history.appliedShiftCheck != ~history.appliedShiftSec);
     mDailyBolusUnits = history.dailyBolusUnits;
@@ -1068,9 +1070,15 @@ int DeliveryLedger::shiftDeliveryTimestamps(int64_t deltaSec, time_t now)
     {
         rc = rememberShift(deltaSec);
     }
-    else if (moveHistory(deltaSec, nowSec))
+    else
     {
-        rc = persistHistory();
+        const bool moved = moveHistory(deltaSec, nowSec);
+        const bool newlyChanged = !mDayDateTimeChanged;
+        mDayDateTimeChanged = true;
+        if (moved || newlyChanged)
+        {
+            rc = persistHistory();
+        }
     }
     if (mInFlight.active)
     {
@@ -1883,12 +1891,16 @@ int DeliveryLedger::checkDailyRollover(time_t now)
         const int64_t localMidnight = (static_cast<int64_t>(mCurrentLocalDay) + 1) * SECONDS_PER_DAY;
         const time_t endOfDayTs =
             std::min(static_cast<time_t>(localMidnight - local_time::offsetSeconds(zone, now) - 1), now);
+        const uint32_t basalMilli = history_detail::toMilli(mDailyBasalUnits, DailyTotalDetail::BASAL_MASK);
+        const uint32_t detail =
+            mDayDateTimeChanged ? (basalMilli | DailyTotalDetail::DATE_TIME_CHANGED_FLAG) : basalMilli;
         rc = appendLog(LedgerEventType::DAILY_TOTAL, mDailyBolusUnits, static_cast<uint16_t>(mCurrentLocalDay),
-                       endOfDayTs, history_detail::toMilli(mDailyBasalUnits, UINT32_MAX));
+                       endOfDayTs, detail);
     }
 
     mCurrentLocalDay = localDay;
     mDayIncomplete = false;
+    mDayDateTimeChanged = false;
     mDailyBolusUnits = 0.0f;
     mDailyBasalUnits = 0.0f;
     const int histRc = persistHistory();
@@ -2093,7 +2105,8 @@ int DeliveryLedger::persistHistory()
     auto *blob = reinterpret_cast<VersionedBlob<HistoryBlob> *>(mScratch);
     blob->magic = LEDGER_MAGIC;
     blob->version = LEDGER_VERSION;
-    blob->reserved = mDayIncomplete ? HISTORY_DAY_INCOMPLETE : 0U;
+    blob->reserved = static_cast<uint16_t>((mDayIncomplete ? HISTORY_DAY_INCOMPLETE : 0U) |
+                                           (mDayDateTimeChanged ? HISTORY_DAY_DATE_TIME_CHANGED : 0U));
     blob->payload.totalConfirmedUnits = mTotalConfirmedUnits;
     blob->payload.nextDeliveryId = mNextDeliveryId;
     blob->payload.lastCommittedDeliveryId = mLastCommittedDeliveryId;

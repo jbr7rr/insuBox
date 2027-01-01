@@ -14,6 +14,7 @@ namespace
     constexpr uint8_t PROGRAMMED_HAS_ACTIVATION_TYPE = BIT(2);
     constexpr uint8_t DELIVERED_HAS_ACTIVATION_TYPE = BIT(0);
     constexpr uint8_t DELIVERED_HAS_END_REASON = BIT(1);
+    constexpr uint8_t DAILY_TOTAL_DATE_TIME_CHANGED_WARNING = BIT(0);
 
     class Encoder
     {
@@ -99,6 +100,16 @@ namespace
             packet.add8(0U);
             packet.add16(SFloat(oldRate).value());
             packet.add16(SFloat(newRate).value());
+        }
+
+        void addBasalProfileBlockChanged()
+        {
+            addReferenceTime();
+            IdsPacket &packet = add(HistoryEventType::BASAL_PROFILE_TIME_BLOCK_CHANGED);
+            packet.add8(static_cast<uint8_t>(history_detail::high(mEntry.detail)));
+            packet.add8(static_cast<uint8_t>(history_detail::low(mEntry.detail)));
+            packet.add16(mEntry.code);
+            packet.add16(SFloat(mEntry.units).value());
         }
 
         void addTbrSet(HistoryEventType type)
@@ -189,9 +200,12 @@ namespace
         {
             addReferenceTime();
             IdsPacket &packet = add(HistoryEventType::TOTAL_DAILY_INSULIN);
-            packet.add8(0U);
+            const uint8_t flags = ((mEntry.detail & DailyTotalDetail::DATE_TIME_CHANGED_FLAG) != 0U)
+                                      ? DAILY_TOTAL_DATE_TIME_CHANGED_WARNING
+                                      : 0U;
+            packet.add8(flags);
             packet.add16(SFloat(mEntry.units).value());
-            packet.add16(SFloat(static_cast<float>(mEntry.detail) / 1000.0f).value());
+            packet.add16(SFloat(static_cast<float>(mEntry.detail & DailyTotalDetail::BASAL_MASK) / 1000.0f).value());
             addDate(packet, static_cast<time_t>(mEntry.code) * SECONDS_PER_DAY);
         }
 
@@ -252,6 +266,9 @@ ids_history_codec::Records ids_history_codec::encode(const LedgerLogEntry &entry
     case LedgerEventType::BASAL_RATE_CHANGED:
         encoder.addReferenceTime();
         encoder.addBasalRateChanged(encoder.rateInDetail(), entry.units);
+        break;
+    case LedgerEventType::BASAL_PROFILE_BLOCK_CHANGED:
+        encoder.addBasalProfileBlockChanged();
         break;
     case LedgerEventType::TBR_STARTED:
         encoder.addTbrSet(HistoryEventType::TBR_STARTED);

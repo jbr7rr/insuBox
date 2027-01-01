@@ -4462,6 +4462,28 @@ TEST_F(HistoryTest, tempBasal_Should_EndBeforeTheNextStarts_When_NoTickCameInBet
     EXPECT_TRUE(entries(LedgerEventType::TBR_CHANGED).empty());
 }
 
+TEST_F(HistoryTest, basalProfileUpdate_Should_LogOneTimeBlockEntryPerSegment)
+{
+    // Arrange
+    BasalProfile profile{};
+    profile.segmentCount = 2U;
+    profile.segments[0] = {0U, 0.6f};
+    profile.segments[1] = {480U, 1.2f};
+
+    // Act
+    dispatchAndFlush(BasalProfileUpdate{profile, {}});
+
+    // Assert
+    const auto blocks = entries(LedgerEventType::BASAL_PROFILE_BLOCK_CHANGED);
+    ASSERT_EQ(blocks.size(), 2U);
+    EXPECT_EQ(blocks[0].detail, history_detail::pack(1U, 1U));
+    EXPECT_EQ(blocks[0].code, 480U);
+    EXPECT_FLOAT_EQ(blocks[0].units, 0.6f);
+    EXPECT_EQ(blocks[1].detail, history_detail::pack(2U, 1U));
+    EXPECT_EQ(blocks[1].code, 960U);
+    EXPECT_FLOAT_EQ(blocks[1].units, 1.2f);
+}
+
 TEST_F(HistoryTest, tempBasal_Should_End_When_ALowerLimitCancelsIt)
 {
     // Arrange

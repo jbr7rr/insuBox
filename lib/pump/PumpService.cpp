@@ -730,6 +730,25 @@ void PumpService::logEffectiveBasalRateIfChangedLocked(time_t now)
     }
 }
 
+void PumpService::logBasalProfileBlocksLocked(const BasalProfile &profile, time_t now)
+{
+    if (now <= 0)
+    {
+        return;
+    }
+    constexpr uint16_t CONFIGURABLE_BASAL_TEMPLATE = 1U;
+    for (uint8_t i = 0U; i < profile.segmentCount; ++i)
+    {
+        const uint16_t startMin = profile.segments[i].startMinuteOfDay;
+        const uint16_t endMin =
+            (i + 1U < profile.segmentCount) ? profile.segments[i + 1U].startMinuteOfDay : BasalProfile::MINUTES_PER_DAY;
+        const uint16_t durationMin = static_cast<uint16_t>(endMin - startMin);
+        const uint16_t blockNumber = static_cast<uint16_t>(i + 1U);
+        (void)mLedger.appendLog(LedgerEventType::BASAL_PROFILE_BLOCK_CHANGED, profile.segments[i].rateUph, durationMin,
+                                now, history_detail::pack(blockNumber, CONFIGURABLE_BASAL_TEMPLATE));
+    }
+}
+
 void PumpService::logTbrStartedLocked(const TempBasalRequest &request, time_t now)
 {
     const auto oldRate = static_cast<uint16_t>(history_detail::toMilli(mLastLoggedBasalRateUph.value_or(0.0f)));
@@ -1803,10 +1822,12 @@ void PumpService::handleBasalProfileUpdate(const BasalProfileUpdate &update)
             }
             else
             {
-                accrueBasalLocked(mClock.now());
+                const time_t now = mClock.now();
+                accrueBasalLocked(now);
                 (void)mBasalScheduler.setProfile(update.profile, mSafetySupervisor.getLimits().maxBasalRateUph);
                 mPhoneProfileChanges += (update.request.source == RequestSource::PHONE) ? 1U : 0U;
-                logEffectiveBasalRateIfChangedLocked(mClock.now());
+                logBasalProfileBlocksLocked(update.profile, now);
+                logEffectiveBasalRateIfChangedLocked(now);
             }
         }
     }
