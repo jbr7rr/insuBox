@@ -193,3 +193,30 @@ TEST_F(CurrentTimeWriterTest, writeCurrentTime_Should_RejectNonexistentDstGapTim
               SetTimeResult::INVALID_VALUE);
     EXPECT_EQ(mRequests, 0);
 }
+
+TEST_F(CurrentTimeWriterTest, writeCurrentTime_Should_PreserveDstOccurrenceOnRepeatedHourRoundTrip)
+{
+    const TimeZoneSetting amsterdam = place("Europe/Amsterdam");
+    // 2027-10-31 02:30:00 occurs twice in Europe/Amsterdam:
+    //   first  (CEST, +02:00): 2027-10-31 00:30:00 UTC (1824942600)
+    //   second (CET,  +01:00): 2027-10-31 01:30:00 UTC (1824946200)
+    constexpr time_t FIRST_OCCURRENCE_UTC = 1824942600;
+    constexpr time_t SECOND_OCCURRENCE_UTC = 1824946200;
+
+    // First occurrence round-trip stays on CEST (+02:00).
+    mClock.mNow = FIRST_OCCURRENCE_UTC;
+    const auto firstLocal = encodeCurrentTime(FIRST_OCCURRENCE_UTC, amsterdam);
+    ASSERT_TRUE(firstLocal.has_value());
+    EXPECT_EQ(writeCurrentTime(firstLocal->data(), firstLocal->size(), mDispatcher, mClock, amsterdam),
+              SetTimeResult::OK);
+    EXPECT_EQ(mClock.now(), FIRST_OCCURRENCE_UTC);
+
+    // Second occurrence round-trip stays on CET (+01:00).
+    mClock.mNow = SECOND_OCCURRENCE_UTC;
+    const auto secondLocal = encodeCurrentTime(SECOND_OCCURRENCE_UTC, amsterdam);
+    ASSERT_TRUE(secondLocal.has_value());
+    EXPECT_EQ(firstLocal, secondLocal);
+    EXPECT_EQ(writeCurrentTime(secondLocal->data(), secondLocal->size(), mDispatcher, mClock, amsterdam),
+              SetTimeResult::OK);
+    EXPECT_EQ(mClock.now(), SECOND_OCCURRENCE_UTC);
+}

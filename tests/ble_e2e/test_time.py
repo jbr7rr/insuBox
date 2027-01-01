@@ -122,7 +122,12 @@ async def paired_in_amsterdam(pump, new_phone, now=(2027, 1, 4)):
 
 
 async def restore_clock(pump, phone):
-    await phone.write(CURRENT_TIME, as_current_time(time.time()))
+    del phone
+    target = int(time.time())
+    await pump.command(f"ib dispatch SetClock {target}", r"Dispatched SetClock")
+    match = await pump.command("ib time", r"Time: (\d+)")
+    observed = int(match.group(1))
+    assert target <= observed <= target + 5, f"Clock {observed} did not restore to UTC {target}"
     await pump.command("ib dispatch ClockJumpAcknowledge", r"[Dd]ispatched")
 
 

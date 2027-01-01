@@ -2,6 +2,7 @@
 #include "CurrentTimeCodec.h"
 #include "CurrentTimeWriter.h"
 
+#include <control/CtsEnums.h>
 #include <utils/IClock.h>
 #include <utils/mutex.h>
 #include <zephyr/kernel.h>
@@ -14,17 +15,17 @@ LOG_MODULE_REGISTER(ib_bt_cts);
 
 namespace bt_cts
 {
-    namespace
-    {
-        // CTS 1.1 §1.6: Common Profile and Service Error Code "Data field ignored" (0x80).
-        constexpr uint8_t ATT_ERR_DATA_FIELD_IGNORED = 0x80U;
-    } // namespace
-
     static EventDispatcher *sDispatcher = nullptr;
 
-    static utils::mutex sMutex; // Guards the time zone, which PumpService and the phone use at the same time
+    static utils::mutex sMutex; // Guards the time zone and last local offset, shared by PumpService and BLE
     static TimeZoneSetting sTimeZone{};
+    static LocalTimeValue sLastLocalTime{};
+    static bool sHasLastLocalTime = false;
     static atomic_t sPendingAdjustReason = ATOMIC_INIT(0);
+    static atomic_t sLastAdjustReason = ATOMIC_INIT(0);
+
+    static void notifyWorkHandler(struct k_work *work);
+    K_WORK_DEFINE(sNotifyWork, notifyWorkHandler);
 
     static TimeZoneSetting currentTimeZone()
     {
@@ -32,10 +33,58 @@ namespace bt_cts
         return sTimeZone;
     }
 
+    static void scheduleNotification(uint8_t adjustReason)
+    {
+        if (adjustReason == 0U)
+        {
+            return;
+        }
+        atomic_set(&sLastAdjustReason, static_cast<atomic_val_t>(adjustReason));
+        (void)atomic_or(&sPendingAdjustReason, static_cast<atomic_val_t>(adjustReason));
+        (void)k_work_submit(&sNotifyWork);
+    }
+
+    static void checkAutomaticDstChange(time_t now)
+    {
+        bool dstChanged = false;
+        {
+            utils::lock_guard lock(sMutex);
+            if (!sTimeZone.isValid())
+            {
+                return;
+            }
+            const LocalTimeValue current = encodeLocalTime(sTimeZone, now);
+            if (sHasLastLocalTime && current[0] == sLastLocalTime[0] && current[1] != sLastLocalTime[1])
+            {
+                dstChanged = true;
+            }
+            sLastLocalTime = current;
+            sHasLastLocalTime = true;
+        }
+        if (dstChanged)
+        {
+            scheduleNotification(static_cast<uint8_t>(CtsAdjustReason::CHANGE_OF_DST_OFFSET));
+        }
+    }
+
     void update(const TimeZoneSetting &timeZone)
     {
-        utils::lock_guard lock(sMutex);
-        sTimeZone = timeZone;
+        bool sameZone = false;
+        const time_t now = SystemClock{}.now();
+        {
+            utils::lock_guard lock(sMutex);
+            sameZone = timeZone.isSameZone(sTimeZone);
+            sTimeZone = timeZone;
+            if (!sameZone)
+            {
+                sLastLocalTime = encodeLocalTime(timeZone, now);
+                sHasLastLocalTime = timeZone.isValid();
+            }
+        }
+        if (sameZone)
+        {
+            checkAutomaticDstChange(now);
+        }
     }
 
     void init(EventDispatcher &dispatcher)
@@ -47,7 +96,10 @@ namespace bt_cts
     static ssize_t readCurrentTime(struct bt_conn *conn, const struct bt_gatt_attr *attr, void *buf, uint16_t len,
                                    uint16_t offset)
     {
-        const auto value = encodeCurrentTime(SystemClock{}.now(), currentTimeZone());
+        const time_t now = SystemClock{}.now();
+        checkAutomaticDstChange(now);
+        const auto reason = static_cast<uint8_t>(atomic_get(&sLastAdjustReason));
+        const auto value = encodeCurrentTime(now, currentTimeZone(), reason);
         if (!value.has_value())
         {
             LOG_ERR("Clock value cannot be converted");
@@ -67,7 +119,7 @@ namespace bt_cts
             return BT_GATT_ERR(BT_ATT_ERR_INVALID_ATTRIBUTE_LEN);
         case SetTimeResult::INVALID_VALUE:
             LOG_ERR("Time value is out of range");
-            return BT_GATT_ERR(ATT_ERR_DATA_FIELD_IGNORED);
+            return BT_GATT_ERR(static_cast<uint8_t>(CtsAttError::DATA_FIELD_IGNORED));
         case SetTimeResult::CLOCK_FAILED:
         default:
             LOG_ERR("The clock was not set");
@@ -139,7 +191,9 @@ namespace bt_cts
         {
             return;
         }
-        const auto value = encodeCurrentTime(SystemClock{}.now(), currentTimeZone(), reason);
+        const time_t now = SystemClock{}.now();
+        const TimeZoneSetting timeZone = currentTimeZone();
+        const auto value = encodeCurrentTime(now, timeZone, reason);
         if (!value.has_value())
         {
             LOG_ERR("Clock value cannot be converted for notification");
@@ -152,16 +206,18 @@ namespace bt_cts
         }
     }
 
-    K_WORK_DEFINE(sNotifyWork, notifyWorkHandler);
-
     void notifyCurrentTime(uint8_t adjustReason)
     {
-        if (adjustReason == 0U)
+        const time_t now = SystemClock{}.now();
         {
-            return;
+            utils::lock_guard lock(sMutex);
+            if (sTimeZone.isValid())
+            {
+                sLastLocalTime = encodeLocalTime(sTimeZone, now);
+                sHasLastLocalTime = true;
+            }
         }
-        (void)atomic_or(&sPendingAdjustReason, static_cast<atomic_val_t>(adjustReason));
-        (void)k_work_submit(&sNotifyWork);
+        scheduleNotification(adjustReason);
     }
 
 } // namespace bt_cts

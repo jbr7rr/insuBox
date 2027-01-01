@@ -4,6 +4,7 @@
 #include <ble/BleServiceMessages.h>
 #include <cerrno>
 #include <control/ControlService.h>
+#include <control/CtsEnums.h>
 #include <events/EventDispatcher.h>
 #include <gtest/gtest.h>
 #include <power/PowerServiceMessages.h>
@@ -118,8 +119,8 @@ TEST_F(ControlServiceTest, currentTimeChanged_Should_ForwardAdjustReasonToCts)
     // Arrange
     ControlService service(mDispatcher);
     service.init();
-    constexpr uint8_t REASON =
-        CurrentTimeAdjustReason::CHANGE_OF_TIME_ZONE | CurrentTimeAdjustReason::MANUAL_TIME_UPDATE;
+    constexpr uint8_t REASON = static_cast<uint8_t>(CtsAdjustReason::CHANGE_OF_TIME_ZONE) |
+                               static_cast<uint8_t>(CtsAdjustReason::MANUAL_TIME_UPDATE);
 
     // Act
     mDispatcher.dispatch(CurrentTimeChanged{REASON});

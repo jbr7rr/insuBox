@@ -1,3 +1,4 @@
+#include <control/CtsEnums.h>
 #include <pump/PumpService.h>
 #include <utils/ZmsStorage.h>
 
@@ -2027,7 +2028,7 @@ void PumpService::handleSetClock(const SetClock &request)
     {
         emitAnnunciation(AnnunciationType::DATE_TIME_ISSUE, true);
     }
-    mDispatcher.dispatch(CurrentTimeChanged{CurrentTimeAdjustReason::MANUAL_TIME_UPDATE});
+    mDispatcher.dispatch(CurrentTimeChanged{static_cast<uint8_t>(CtsAdjustReason::MANUAL_TIME_UPDATE)});
     (void)k_work_submit_to_queue(&mWorkQueue, &mSnapshotWork.work);
 }
 
@@ -2061,10 +2062,14 @@ void PumpService::handleTimeZoneCommand(const ServiceCommand &cmd)
             {
                 return {0, 0};
             }
-            const TimeZone zone = setting.zone();
-            const int32_t stdMin = zone.standardOffsetMinutes;
-            const int32_t dstMin = local_time::offsetSeconds(zone, now) / 60 - stdMin;
-            return {stdMin, dstMin};
+            if (setting.source == TimeZoneSource::PLACE)
+            {
+                const TimeZone zone = setting.zone();
+                const int32_t stdMin = zone.standardOffsetMinutes;
+                const int32_t dstMin = local_time::offsetSeconds(zone, now) / 60 - stdMin;
+                return {stdMin, dstMin};
+            }
+            return {setting.offsets.standardOffsetMinutes, setting.offsets.dstOffsetMinutes};
         };
         const auto [prevStd, prevDst] = offsetsAt(mTimeZones.setting());
         TimeZoneManager updated = mTimeZones;
@@ -2100,11 +2105,13 @@ void PumpService::handleTimeZoneCommand(const ServiceCommand &cmd)
         const auto [newStd, newDst] = offsetsAt(mTimeZones.setting());
         if (newStd != prevStd)
         {
-            adjustReason |= CurrentTimeAdjustReason::CHANGE_OF_TIME_ZONE | CurrentTimeAdjustReason::MANUAL_TIME_UPDATE;
+            adjustReason |= static_cast<uint8_t>(CtsAdjustReason::CHANGE_OF_TIME_ZONE) |
+                            static_cast<uint8_t>(CtsAdjustReason::MANUAL_TIME_UPDATE);
         }
         if (newDst != prevDst)
         {
-            adjustReason |= CurrentTimeAdjustReason::CHANGE_OF_DST_OFFSET | CurrentTimeAdjustReason::MANUAL_TIME_UPDATE;
+            adjustReason |= static_cast<uint8_t>(CtsAdjustReason::CHANGE_OF_DST_OFFSET) |
+                            static_cast<uint8_t>(CtsAdjustReason::MANUAL_TIME_UPDATE);
         }
     }
     if (!saved)

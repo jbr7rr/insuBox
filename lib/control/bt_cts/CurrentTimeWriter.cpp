@@ -41,6 +41,7 @@ namespace bt_cts
         time_t utc = *time;
         if (setting.isValid())
         {
+            const TimeZone zone = setting.zone();
             const CivilTime local{
                 .year = static_cast<int32_t>(sys_get_le16(data)),
                 .month = data[2],
@@ -49,12 +50,17 @@ namespace bt_cts
                 .minute = data[5],
                 .second = data[6],
             };
-            const UtcMatches matches = local_time::toUtc(setting.zone(), local);
+            const UtcMatches matches = local_time::toUtc(zone, local);
             if (matches.count == 0U)
             {
                 return SetTimeResult::INVALID_VALUE;
             }
             utc = matches.first;
+            if (matches.count == 2U &&
+                local_time::offsetSeconds(zone, clock.now()) == local_time::offsetSeconds(zone, matches.second))
+            {
+                utc = matches.second;
+            }
         }
         dispatcher.dispatch(SetClock{utc}); // PumpService sets the clock before this returns
         const time_t now = clock.now();
