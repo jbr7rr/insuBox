@@ -80,4 +80,4 @@ deviations:
   rationale: IDS 1.0.1 §3.6.2.1 makes the Status Changed indication after Reset Status optional ("may"), but IDS.TS.p1 §4.6 (RCP/BV-01-C) requires an updated IDD Status Changed indication with the cleared Flags value before the Status Reader CP response indication. lib/control/bt_ids/IdsReadModel.cpp clears the flags without scheduling a Status Changed indication.
   review_status: reviewed
   match: 'no IDD Status Changed indication before the Reset Status response'
-  location: 'tests/ble_conformance/test_ids_status_reader\.py:269$'
+  location: 'tests/ble_conformance/test_ids_status_reader\.py:291$'

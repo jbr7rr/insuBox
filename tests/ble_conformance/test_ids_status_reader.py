@@ -61,6 +61,8 @@ ACTIVE_BOLUS_CHANGED = 0x0040
 MAX_DELIVERED_INSULIN = 80_000.0
 # Both `ib status` and the SFLOAT response round delivered amounts to 0.01 U.
 PROGRESS_ROUNDING_TOLERANCE = 0.01
+# SFLOAT encodes 0.10 IU at 0.0001 IU resolution; allow 0.001 IU for float conversion.
+TOTAL_DAILY_TOLERANCE = 0.001
 BOLUS_PROGRESS_PATTERN = (
     r"Last bolus: (?:none|delivered=([0-9]+\.[0-9]{2}) / ([0-9]+\.[0-9]{2}) U, completed=(true|false))"
 )
@@ -100,6 +102,26 @@ def _parse_delivered_insulin(payload):
             f"Delivered insulin {name} amount {amount} is outside 0..{MAX_DELIVERED_INSULIN:,.0f} IU"
         )
     return bolus, basal
+
+
+def _parse_total_daily_insulin(payload, expected_bolus):
+    assert payload[:2] == _op(GET_TOTAL_DAILY_INSULIN_RESPONSE), (
+        f"Get Total Daily Insulin response 0x{payload.hex()}, expected op code 0x039A"
+    )
+    assert len(payload) == 8, f"Get Total Daily Insulin response is {len(payload)} octets, expected 8"
+    bolus = sfloat(payload[2:4])
+    basal = sfloat(payload[4:6])
+    total = sfloat(payload[6:8])
+    assert bolus == pytest.approx(expected_bolus, abs=TOTAL_DAILY_TOLERANCE), (
+        f"Total daily bolus insulin {bolus}, expected {expected_bolus}"
+    )
+    assert 0 <= basal <= TOTAL_DAILY_TOLERANCE, (
+        f"Total daily basal insulin {basal}, expected 0 with zero basal profile"
+    )
+    assert total == pytest.approx(bolus + basal, abs=TOTAL_DAILY_TOLERANCE), (
+        f"Total daily insulin {total} does not match bolus {bolus} + basal {basal}"
+    )
+    return bolus, basal, total
 
 
 async def _configure_indication(channel, located):
@@ -398,20 +420,24 @@ async def test_IDS_SEN_RCP_BV_07_C(pump, new_phone):
     # procedure
     response = await ask(reader, _op(GET_TOTAL_DAILY_INSULIN))
     # verdict
-    assert response[:2] == _op(GET_TOTAL_DAILY_INSULIN_RESPONSE), (
-        f"Get Total Daily Insulin response 0x{response.hex()}, expected op code 0x039A"
-    )
-    assert len(response) == 8, f"Get Total Daily Insulin response is {len(response)} octets, expected 8"
-    bolus = sfloat(response[2:4])
-    basal = sfloat(response[4:6])
-    total = sfloat(response[6:8])
-    assert bolus == pytest.approx(SMALL_BOLUS_AMOUNT, abs=0.02), (
-        f"Total daily bolus insulin {bolus}, expected {SMALL_BOLUS_AMOUNT}"
-    )
-    assert basal == pytest.approx(0.0, abs=0.01), f"Total daily basal insulin {basal}, expected 0 with zero basal profile"
-    assert total == pytest.approx(bolus + basal, abs=0.05), (
-        f"Total daily insulin {total} does not match bolus {bolus} + basal {basal}"
-    )
+    _parse_total_daily_insulin(response, SMALL_BOLUS_AMOUNT)
+
+
+async def test_total_daily_insulin_verdict_rejects_understated_total():
+    bolus = bytes.fromhex("e8c3")  # 1000 x 10^-4 = 0.10 IU
+    zero = le16(0)
+    understated = bytes.fromhex("58c2")  # 600 x 10^-4 = 0.06 IU
+    payload = _op(GET_TOTAL_DAILY_INSULIN_RESPONSE) + bolus + zero + understated
+    with pytest.raises(AssertionError, match="Total daily insulin"):
+        _parse_total_daily_insulin(payload, SMALL_BOLUS_AMOUNT)
+
+
+async def test_total_daily_insulin_verdict_rejects_negative_basal():
+    bolus = bytes.fromhex("e8c3")  # 1000 x 10^-4 = 0.10 IU
+    negative = bytes.fromhex("18cc")  # -1000 x 10^-4 = -0.10 IU
+    payload = _op(GET_TOTAL_DAILY_INSULIN_RESPONSE) + bolus + negative + bolus
+    with pytest.raises(AssertionError, match="basal"):
+        _parse_total_daily_insulin(payload, SMALL_BOLUS_AMOUNT)
 
 
 @pytest.mark.virtual_only

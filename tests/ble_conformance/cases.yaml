@@ -336,6 +336,12 @@ cases:
   disposition: PASS
   variants:
   - default
+  target_dispositions:
+    hardware: BLOCKED
+  blocked_prerequisite: The case is virtual_only because it primes the pump and delivers or cancels a bolus through the
+    simulated test shell; motor and reservoir control is unavailable on hardware targets.
+  blocked_follow_up: Add a documented bench procedure that primes the pump and establishes the required bolus state on
+    hardware, then run this case on the bench.
 - id: IDS/SEN/RCP/BV-03-C
   revision: IDS.TS.p1
   reference: §4.6.1
@@ -351,6 +357,12 @@ cases:
   disposition: PASS
   variants:
   - default
+  target_dispositions:
+    hardware: BLOCKED
+  blocked_prerequisite: The case is virtual_only because it primes the pump and delivers or cancels a bolus through the
+    simulated test shell; motor and reservoir control is unavailable on hardware targets.
+  blocked_follow_up: Add a documented bench procedure that primes the pump and establishes the required bolus state on
+    hardware, then run this case on the bench.
 - id: IDS/SEN/RCP/BV-05-C
   revision: IDS.TS.p1
   reference: §4.6.2
@@ -358,6 +370,12 @@ cases:
   disposition: PASS
   variants:
   - default
+  target_dispositions:
+    hardware: BLOCKED
+  blocked_prerequisite: The case is virtual_only because it primes the pump and delivers or cancels a bolus through the
+    simulated test shell; motor and reservoir control is unavailable on hardware targets.
+  blocked_follow_up: Add a documented bench procedure that primes the pump and establishes the required bolus state on
+    hardware, then run this case on the bench.
 - id: IDS/SEN/RCPE/BI-01-C
   revision: IDS.TS.p1
   reference: §4.6.4
@@ -372,6 +390,12 @@ cases:
   disposition: PASS
   variants:
   - default
+  target_dispositions:
+    hardware: BLOCKED
+  blocked_prerequisite: The case is virtual_only because it primes the pump and delivers or cancels a bolus through the
+    simulated test shell; motor and reservoir control is unavailable on hardware targets.
+  blocked_follow_up: Add a documented bench procedure that primes the pump and establishes the required bolus state on
+    hardware, then run this case on the bench.
 - id: IDS/SEN/RCP/BV-06-C
   revision: IDS.TS.p1
   reference: §4.6.2
@@ -379,6 +403,12 @@ cases:
   disposition: PASS
   variants:
   - default
+  target_dispositions:
+    hardware: BLOCKED
+  blocked_prerequisite: The case is virtual_only because it primes the pump through the simulated test shell; motor and
+    reservoir control is unavailable on hardware targets.
+  blocked_follow_up: Add a documented bench procedure that primes the pump and establishes the required basal state on
+    hardware, then run this case on the bench.
 - id: IDS/SEN/RCPE/BI-03-C
   revision: IDS.TS.p1
   reference: §4.6.4
@@ -397,6 +427,12 @@ cases:
   disposition: PASS
   variants:
   - default
+  target_dispositions:
+    hardware: BLOCKED
+  blocked_prerequisite: The case is virtual_only because it primes the pump and delivers or cancels a bolus through the
+    simulated test shell; motor and reservoir control is unavailable on hardware targets.
+  blocked_follow_up: Add a documented bench procedure that primes the pump and establishes the required bolus state on
+    hardware, then run this case on the bench.
 - id: IDS/SEN/RCP/BV-08-C
   revision: IDS.TS.p1
   reference: §4.6.2
@@ -420,6 +456,12 @@ cases:
   disposition: PASS
   variants:
   - default
+  target_dispositions:
+    hardware: BLOCKED
+  blocked_prerequisite: The case is virtual_only because it primes the pump and delivers or cancels a bolus through the
+    simulated test shell; motor and reservoir control is unavailable on hardware targets.
+  blocked_follow_up: Add a documented bench procedure that primes the pump and establishes the required bolus state on
+    hardware, then run this case on the bench.
 - id: IDS/SEN/RCP/BV-10-C
   revision: IDS.TS.p1
   reference: §4.6.3
