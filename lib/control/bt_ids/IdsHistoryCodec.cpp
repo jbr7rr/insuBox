@@ -102,10 +102,14 @@ namespace
 
         void addBasalProfileBlockChanged()
         {
-            addReferenceTime();
+            const uint16_t blockNumber = history_detail::low(mEntry.detail);
+            if (blockNumber <= 1U)
+            {
+                addReferenceTime();
+            }
             IdsPacket &packet = add(HistoryEventType::BASAL_PROFILE_TIME_BLOCK_CHANGED);
             packet.add8(static_cast<uint8_t>(history_detail::high(mEntry.detail)));
-            packet.add8(static_cast<uint8_t>(history_detail::low(mEntry.detail)));
+            packet.add8(static_cast<uint8_t>(blockNumber));
             packet.add16(mEntry.code);
             packet.add16(SFloat(mEntry.units).value());
         }

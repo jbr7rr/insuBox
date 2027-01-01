@@ -724,6 +724,10 @@ def _profile_write_request(rate):
     return _op(WRITE_BASAL_PROFILE_OPCODE) + bytes([1, 1, 1]) + le16(1440) + units(rate)
 
 
+def _two_block_profile_write_request(rate):
+    return _op(WRITE_BASAL_PROFILE_OPCODE) + bytes([0x03, 1, 1]) + le16(720) + units(rate) + le16(720) + units(rate)
+
+
 def _tbr_adjustment_request(rate, minutes, change=False):
     return _op(SET_TBR_OPCODE) + bytes([0x04 if change else 0x00, ABSOLUTE_TBR]) + units(rate) + le16(minutes)
 
@@ -1267,11 +1271,11 @@ async def test_IDS_SEN_HDE_BV_02_C(pump, new_phone):
     )
     current_basal_rate = PROFILE_RATE
 
-    # pattern 11: Basal Rate Profile Template Time Block Changed
+    # pattern 11: Basal Rate Profile Template Time Block Changed (2-block compound group)
     await _send_command(
         channel,
         command,
-        _profile_write_request(PROFILE_CHANGED_RATE),
+        _two_block_profile_write_request(PROFILE_CHANGED_RATE),
         _op(WRITE_BASAL_PROFILE_RESPONSE) + bytes([1, 1, 1]),
         "Write Basal Profile for pattern 11",
     )
@@ -1294,9 +1298,15 @@ async def test_IDS_SEN_HDE_BV_02_C(pump, new_phone):
     if time_blocks:
         _validate_profile_time_blocks(
             time_blocks,
-            [(1, 1440, PROFILE_CHANGED_RATE)],
+            [(1, 720, PROFILE_CHANGED_RATE), (2, 720, PROFILE_CHANGED_RATE)],
             "pattern 11 profile time blocks",
         )
+        # Cursor inside the compound group starts directly at block 2.
+        mid_group = await _pattern_report(channel, racp, history, time_blocks[1].number)
+        assert mid_group and mid_group[0].number == time_blocks[1].number, (
+            f"pattern 11 mid-group cursor expected {time_blocks[1].number}, got {mid_group[0].number if mid_group else None}"
+        )
+        assert mid_group[0].event_type == BASAL_PROFILE_TIME_BLOCK_CHANGED_EVENT
     else:
         pattern_failure = (
             "Basal Rate Profile Template Time Block Changed event 0x00f0 was not exported for pattern 11"

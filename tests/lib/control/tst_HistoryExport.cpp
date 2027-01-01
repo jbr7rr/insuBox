@@ -124,6 +124,8 @@ TEST(IdsHistoryCodecTest, otherEvents_Should_FollowTheStandard)
                        header(0x00FF, 1) + Bytes{1} + units(12.5f) + units(20.0f) + Bytes{0xEB, 0x07, 1, 2}}));
     EXPECT_EQ(encode(LedgerEventType::BASAL_PROFILE_BLOCK_CHANGED, 0.8f, 1440U, history_detail::pack(1U, 1U)),
               (Records{referenceTime(), header(0x00F0, 1) + Bytes{1, 1, 0xA0, 0x05} + units(0.8f)}));
+    EXPECT_EQ(encode(LedgerEventType::BASAL_PROFILE_BLOCK_CHANGED, 1.1f, 720U, history_detail::pack(2U, 1U)),
+              (Records{header(0x00F0, 0) + Bytes{1, 2, 0xD0, 0x02} + units(1.1f)}));
     EXPECT_EQ(encode(LedgerEventType::THERAPY_STATE_CHANGED, 0.0f, TherapyStateCode::STOPPED, 0U),
               (Records{referenceTime(), header(0x0303, 1) + Bytes{0x55, 0x33}}));
     EXPECT_EQ(encode(LedgerEventType::THERAPY_STATE_CHANGED, 0.0f, TherapyStateCode::RESUMED, 0U),
@@ -188,6 +190,7 @@ TEST(IdsHistoryCodecTest, idsRecordCount_Should_MatchEncodedRecordCountForAllTyp
     check(LedgerEventType::BROWNOUT_RECONCILED, 0.1f, 0U, history_detail::pack(0x0FU, 0U));
     check(LedgerEventType::BASAL_RATE_CHANGED, 0.8f, 0U, 1000U);
     check(LedgerEventType::BASAL_PROFILE_BLOCK_CHANGED, 0.8f, 1440U, history_detail::pack(1U, 1U));
+    check(LedgerEventType::BASAL_PROFILE_BLOCK_CHANGED, 1.1f, 720U, history_detail::pack(2U, 1U));
     check(LedgerEventType::TBR_STARTED, 0.5f, 30U, 1000U);
     check(LedgerEventType::TBR_CHANGED, 0.5f, 30U, history_detail::pack(1000U, 5U));
     check(LedgerEventType::TBR_ENDED, 0.5f, 0U, history_detail::pack(1000U, 5U));

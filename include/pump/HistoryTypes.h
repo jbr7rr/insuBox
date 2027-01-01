@@ -142,10 +142,11 @@ inline uint32_t idsRecordCount(const LedgerLogEntry &entry)
     case LedgerEventType::REFERENCE_TIME:
         return 1U;
     case LedgerEventType::BASAL_RATE_CHANGED:
-    case LedgerEventType::BASAL_PROFILE_BLOCK_CHANGED:
     case LedgerEventType::THERAPY_STATE_CHANGED:
     case LedgerEventType::PRIME:
         return 2U;
+    case LedgerEventType::BASAL_PROFILE_BLOCK_CHANGED:
+        return (history_detail::low(entry.detail) <= 1U) ? 2U : 1U;
     case LedgerEventType::DAILY_TOTAL:
         return (entry.code >= DailyTotalDetail::FIRST_DAY) ? 2U : 0U;
     case LedgerEventType::BOLUS_PROGRAMMED:
