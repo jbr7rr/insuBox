@@ -33,6 +33,10 @@ known_gaps:
   expected: KNOWN_DEVIATION
   reason: Reset Template Status returns Procedure not applicable 0x74 because the single basal profile template is
     always active (issue #83).
+- case: IDS/SEN/RAR/BV-01-C
+  expected: KNOWN_DEVIATION
+  reason: Sequence Numbers have gaps between pump history entries (four numbers are reserved per entry); the supported
+    all_records__sequence and greater_or_equal__sequence variants fail the increment-by-one verdict (issue #84).
 - case: IDS/SEN/HDE/BV-02-C
   pattern: pattern_11_basal_rate_profile_time_block_changed
   expected: FAIL
