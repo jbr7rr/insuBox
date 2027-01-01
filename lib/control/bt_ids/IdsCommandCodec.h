@@ -3,6 +3,7 @@
 
 #include "BasalProfileTransfer.h"
 #include "IdsReadModel.h"
+#include <array>
 #include <control/IdsEnums.h>
 #include <cstddef>
 #include <cstdint>
@@ -23,7 +24,11 @@ struct IdsCommand
     float tbrRateUph{0.0f};
     uint16_t tbrMinutes{0U};
     bool changesTbr{false};
-    bool isBasalProfileTemplate{false}; ///< The command is about the pump's only template.
+    uint8_t templateNumber{0U}; ///< 1..BasalProfileTemplates::COUNT for single-template commands.
+    uint8_t templateCount{0U};  ///< Count of valid entries in `templateNumbers`.
+    std::array<uint8_t, BasalProfileTemplates::COUNT> templateNumbers{};
+    bool hasUnknownTemplate{false}; ///< True when a template list contains an unknown template number.
+    bool hasDuplicateTemplate{false};
     BasalProfileRecord profileRecord{};
 };
 
@@ -32,7 +37,7 @@ struct IdsCommand
  */
 namespace ids_command_codec
 {
-    constexpr uint8_t BASAL_PROFILE_NUMBER = 1U; ///< The pump has one basal profile.
+    constexpr uint8_t BASAL_PROFILE_TEMPLATE_COUNT = BasalProfileTemplates::COUNT;
     constexpr size_t OP_CODE_LENGTH = sizeof(uint16_t);
 
     /**
@@ -65,11 +70,12 @@ namespace ids_command_codec
     /**
      * @brief Encode up to three time blocks of a basal profile (IDS 3.8.1.4).
      *
+     * @param templateNumber 1-based template number.
      * @param profile Valid basal profile.
      * @param firstBlock Index of the first block, counting from 0.
      * @return Command Data to notify.
      */
-    IdsPacket basalProfileRecord(const BasalProfile &profile, uint8_t firstBlock);
+    IdsPacket basalProfileRecord(uint8_t templateNumber, const BasalProfile &profile, uint8_t firstBlock);
 } // namespace ids_command_codec
 
 #endif // IDS_COMMAND_CODEC_H

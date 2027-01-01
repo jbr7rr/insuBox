@@ -44,6 +44,8 @@ enum class RequestKind : uint8_t
     STOP_THERAPY,
     RESUME_THERAPY,
     BASAL_PROFILE,
+    BASAL_TEMPLATE_ACTIVATE,
+    BASAL_TEMPLATE_RESET,
     ALARM_ACK,
     ALARM_SNOOZE
 };
@@ -243,6 +245,19 @@ struct BasalProfileUpdate
 {
     BasalProfile profile{};
     RequestId request{};
+    uint8_t templateNumber{0U}; ///< 1..BasalProfileTemplates::COUNT, or 0 for the active template.
+};
+
+struct BasalTemplateActivate
+{
+    uint8_t templateNumber{0U};
+    RequestId request{};
+};
+
+struct BasalTemplateReset
+{
+    uint8_t templateMask{0U}; ///< Bit `(templateNumber - 1)` for each template to reset.
+    RequestId request{};
 };
 
 struct SafetyLimitsUpdate
@@ -300,6 +315,7 @@ struct PumpTherapySnapshot
     float deliveredLastHourUnits{0.0f};
     TempBasalRate activeTbr{};
     BasalProfile basalProfile{};
+    BasalProfileTemplates basalTemplates{};
     SafetyLimits safetyLimits{};
     TimeZoneSetting timeZone{};
     std::optional<PhoneTimeZone> waitingPhoneZone{}; ///< Set while the user has to accept or refuse it.

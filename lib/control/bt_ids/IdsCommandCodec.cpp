@@ -138,14 +138,15 @@ namespace
         const bool hasThird = (flags & PROFILE_THIRD_BLOCK) != 0U;
         const bool areFlagsValid =
             (flags & ~(PROFILE_END | PROFILE_SECOND_BLOCK | PROFILE_THIRD_BLOCK)) == 0U && (hasSecond || !hasThird);
-        command.isBasalProfileTemplate = reader.get8() == ids_command_codec::BASAL_PROFILE_NUMBER;
+        command.templateNumber = reader.get8();
+        const bool isKnownTemplate = BasalProfileTemplates::isValidTemplateNumber(command.templateNumber);
 
         BasalProfileRecord &record = command.profileRecord;
         record.isLast = (flags & PROFILE_END) != 0U;
         record.firstIndex = reader.get8();
         record.count = static_cast<uint8_t>(1U + (hasSecond ? 1U : 0U) + (hasThird ? 1U : 0U));
         bool isFinite = true;
-        bool isInRange = command.isBasalProfileTemplate && record.firstIndex >= 1U &&
+        bool isInRange = isKnownTemplate && record.firstIndex >= 1U &&
                          record.firstIndex - 1U + record.count <= BasalProfile::MAX_SEGMENTS;
         for (uint8_t i = 0U; i < record.count; ++i)
         {
@@ -170,11 +171,27 @@ namespace
         {
             return CommandResponse::INVALID_OPERAND;
         }
-        command.isBasalProfileTemplate = count == 1U;
+        uint8_t seenMask = 0U;
         for (uint8_t i = 0U; i < count; ++i)
         {
-            const bool isKnown = reader.get8() == ids_command_codec::BASAL_PROFILE_NUMBER;
-            command.isBasalProfileTemplate = command.isBasalProfileTemplate && isKnown;
+            const uint8_t templateNumber = reader.get8();
+            if (!BasalProfileTemplates::isValidTemplateNumber(templateNumber))
+            {
+                command.hasUnknownTemplate = true;
+                continue;
+            }
+            const uint8_t bit = static_cast<uint8_t>(1U << (templateNumber - 1U));
+            if ((seenMask & bit) != 0U)
+            {
+                command.hasDuplicateTemplate = true;
+                continue;
+            }
+            seenMask = static_cast<uint8_t>(seenMask | bit);
+            if (command.templateCount < command.templateNumbers.size())
+            {
+                command.templateNumbers[command.templateCount] = templateNumber;
+                ++command.templateCount;
+            }
         }
         return reader.isDone() ? CommandResponse::SUCCESS : CommandResponse::INVALID_OPERAND;
     }
@@ -199,8 +216,8 @@ namespace
         case CommandOpCode::WRITE_BASAL_PROFILE:
             return parseProfileRecord(reader, command);
         case CommandOpCode::READ_BASAL_PROFILE:
-            command.isBasalProfileTemplate = reader.get8() == ids_command_codec::BASAL_PROFILE_NUMBER;
-            if (reader.isDone() && !command.isBasalProfileTemplate)
+            command.templateNumber = reader.get8();
+            if (reader.isDone() && !BasalProfileTemplates::isValidTemplateNumber(command.templateNumber))
             {
                 return CommandResponse::PARAMETER_OUT_OF_RANGE;
             }
@@ -267,14 +284,14 @@ CommandResponse ids_command_codec::toResponse(SafetyRejectReason reason, bool is
     }
 }
 
-IdsPacket ids_command_codec::basalProfileRecord(const BasalProfile &profile, uint8_t firstBlock)
+IdsPacket ids_command_codec::basalProfileRecord(uint8_t templateNumber, const BasalProfile &profile, uint8_t firstBlock)
 {
     const uint8_t end = std::min<uint8_t>(profile.segmentCount, firstBlock + BasalProfileRecord::MAX_BLOCKS);
     const uint8_t count = (end > firstBlock) ? end - firstBlock : 0U;
     IdsPacket packet{};
     packet.add16(static_cast<uint16_t>(CommandOpCode::READ_BASAL_PROFILE_RESPONSE));
     packet.add8(((count > 1U) ? RECORD_SECOND_BLOCK : 0U) | ((count > 2U) ? RECORD_THIRD_BLOCK : 0U));
-    packet.add8(BASAL_PROFILE_NUMBER);
+    packet.add8(templateNumber);
     packet.add8(firstBlock + 1U);
     for (uint8_t i = firstBlock; i < end; ++i)
     {

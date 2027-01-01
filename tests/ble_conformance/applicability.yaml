@@ -26,10 +26,6 @@ known_gaps:
   expected: KNOWN_DEVIATION
   reason: IDS 6/2 Set Flight Mode is mandatory in IDS 1.0.1 §3.7.2.3, but firmware refuses the command
     (insubox-dhf#23).
-- case: IDS/SEN/CCP/BV-26-C
-  expected: KNOWN_DEVIATION
-  reason: Reset Template Status returns Procedure not applicable 0x74 because the single basal profile template is
-    always active (issue #83).
 - case: IDS/SEN/HDE/BV-02-C
   prerequisite: initial condition requires no stored records
   expected: TEST_LIMITATION
@@ -969,10 +965,10 @@ ixit:
       status: mapped
       evidence: IdsCommandCodec::parseBolus accepts only BolusType::FAST; IdsCommandHandler allows one active bolus.
     TSPX_iut_not_configured_profile_template_numbers:
-      value: none (single basal template is configured and active from boot)
-      status: not_applicable
-      evidence: The product has one basal profile template (number 1), configured and active from boot; no not-configured
-        template number exists. CCPE/BI-05-C and CCPE/BI-08-C remain BLOCKED because setup requires a second template.
+      value: 2, 3
+      status: mapped
+      evidence: The product has three basal profile templates (1..3). Template 1 is configured and active from boot; templates
+        2 and 3 start unconfigured and configurable. CCPE/BI-08-C remains BLOCKED because setup requires zero active templates.
     TSPX_iut_supported_dis_characteristics_uuid_list:
       value: 0x2A23, 0x2A24, 0x2A25, 0x2A26, 0x2A29
       status: mapped
@@ -1035,7 +1031,7 @@ ixit:
       status: not_applicable
       evidence: Battery Energy Status is absent from lib/control/bt_bas/bt_bas.cpp; BAS 2/9 is false.
   parameters:
-    ids_basal_profile_templates: 1
+    ids_basal_profile_templates: 3
     ids_bolus_templates: 0
     ids_tbr_templates: 0
     ids_isf_templates: 0

@@ -14,7 +14,6 @@ namespace
     constexpr uint8_t ANNUNCIATION_PRESENT = BIT(0);
     constexpr uint8_t TBR_PRESENT = BIT(0);
     constexpr uint8_t BOLUS_ACTIVATION_TYPE_PRESENT = BIT(2);
-    constexpr uint8_t BASAL_PROFILE_NUMBER = ids_command_codec::BASAL_PROFILE_NUMBER;
     constexpr float INSULIN_CONCENTRATION = 100.0f;
     constexpr size_t OP_CODE_LENGTH = ids_command_codec::OP_CODE_LENGTH;
     constexpr time_t SECONDS_PER_MINUTE = 60;
@@ -439,7 +438,7 @@ IdsPacket IdsReadModel::activeBasalRate(time_t now) const
     IdsPacket packet{};
     packet.add16(static_cast<uint16_t>(StatusReaderOpCode::GET_ACTIVE_BASAL_RATE_RESPONSE));
     packet.add8(tbrRunning ? TBR_PRESENT : 0U);
-    packet.add8(BASAL_PROFILE_NUMBER);
+    packet.add8(mPump.basalTemplates.activeTemplate);
     packet.add16(SFloat(mPump.scheduledBasalRateUph).value());
     if (tbrRunning)
     {

@@ -236,6 +236,12 @@ bool PumpService::isExpiredPhoneRequest(const ServiceCommand &cmd) const
     case CommandType::BASAL_PROFILE_UPDATE:
         source = cmd.payload.basalProfile.request.source;
         break;
+    case CommandType::BASAL_TEMPLATE_ACTIVATE:
+        source = cmd.payload.basalTemplateActivate.request.source;
+        break;
+    case CommandType::BASAL_TEMPLATE_RESET:
+        source = cmd.payload.basalTemplateReset.request.source;
+        break;
     case CommandType::ALARM_ACK:
         source = cmd.payload.alarmAck.request.source;
         break;
@@ -282,6 +288,12 @@ void PumpService::dispatchCommand(const ServiceCommand &cmd)
         break;
     case CommandType::BASAL_PROFILE_UPDATE:
         handleBasalProfileUpdate(cmd.payload.basalProfile);
+        break;
+    case CommandType::BASAL_TEMPLATE_ACTIVATE:
+        handleBasalTemplateActivate(cmd.payload.basalTemplateActivate);
+        break;
+    case CommandType::BASAL_TEMPLATE_RESET:
+        handleBasalTemplateReset(cmd.payload.basalTemplateReset);
         break;
     case CommandType::SAFETY_LIMITS_UPDATE:
         handleSafetyLimitsUpdate(cmd.payload.safetyLimits);
@@ -362,6 +374,18 @@ void PumpService::subscribeEvents()
         ServiceCommand cmd{};
         cmd.type = CommandType::BASAL_PROFILE_UPDATE;
         cmd.payload.basalProfile = update;
+        enqueueCommand(cmd);
+    }) && ok;
+    ok = mDispatcher.subscribe<BasalTemplateActivate>([this](const BasalTemplateActivate &request) {
+        ServiceCommand cmd{};
+        cmd.type = CommandType::BASAL_TEMPLATE_ACTIVATE;
+        cmd.payload.basalTemplateActivate = request;
+        enqueueCommand(cmd);
+    }) && ok;
+    ok = mDispatcher.subscribe<BasalTemplateReset>([this](const BasalTemplateReset &request) {
+        ServiceCommand cmd{};
+        cmd.type = CommandType::BASAL_TEMPLATE_RESET;
+        cmd.payload.basalTemplateReset = request;
         enqueueCommand(cmd);
     }) && ok;
     ok = mDispatcher.subscribe<SafetyLimitsUpdate>([this](const SafetyLimitsUpdate &update) {
@@ -637,6 +661,7 @@ PumpTherapySnapshot PumpService::buildTherapySnapshotLocked() const
     snap.deliveredLastHourUnits = (now > 0) ? mLedger.getDeliveredWithinWindow(now, 3600) : 0.0f;
     snap.activeTbr = mBasalScheduler.getTempBasalRate();
     snap.basalProfile = mBasalScheduler.getProfile();
+    snap.basalTemplates = mLedger.getBasalTemplates();
     snap.safetyLimits = limits;
     snap.timeZone = mTimeZones.setting();
     snap.waitingPhoneZone = mTimeZones.waitingPhoneZone();
@@ -730,13 +755,12 @@ void PumpService::logEffectiveBasalRateIfChangedLocked(time_t now)
     }
 }
 
-void PumpService::logBasalProfileBlocksLocked(const BasalProfile &profile, time_t now)
+void PumpService::logBasalProfileBlocksLocked(const BasalProfile &profile, uint8_t templateNumber, time_t now)
 {
     if (now <= 0)
     {
         return;
     }
-    constexpr uint16_t CONFIGURABLE_BASAL_TEMPLATE = 1U;
     for (uint8_t i = 0U; i < profile.segmentCount; ++i)
     {
         const uint16_t startMin = profile.segments[i].startMinuteOfDay;
@@ -745,7 +769,7 @@ void PumpService::logBasalProfileBlocksLocked(const BasalProfile &profile, time_
         const uint16_t durationMin = static_cast<uint16_t>(endMin - startMin);
         const uint16_t blockNumber = static_cast<uint16_t>(i + 1U);
         (void)mLedger.appendLog(LedgerEventType::BASAL_PROFILE_BLOCK_CHANGED, profile.segments[i].rateUph, durationMin,
-                                now, history_detail::pack(blockNumber, CONFIGURABLE_BASAL_TEMPLATE));
+                                now, history_detail::pack(blockNumber, templateNumber));
     }
 }
 
@@ -1321,6 +1345,12 @@ void PumpService::refuseCommand(const ServiceCommand &cmd, SafetyRejectReason re
     case CommandType::BASAL_PROFILE_UPDATE:
         answer(cmd.payload.basalProfile.request, RequestKind::BASAL_PROFILE, refused);
         break;
+    case CommandType::BASAL_TEMPLATE_ACTIVATE:
+        answer(cmd.payload.basalTemplateActivate.request, RequestKind::BASAL_TEMPLATE_ACTIVATE, refused);
+        break;
+    case CommandType::BASAL_TEMPLATE_RESET:
+        answer(cmd.payload.basalTemplateReset.request, RequestKind::BASAL_TEMPLATE_RESET, refused);
+        break;
     case CommandType::ALARM_ACK:
         answer(cmd.payload.alarmAck.request, RequestKind::ALARM_ACK, refused);
         break;
@@ -1829,10 +1859,19 @@ void PumpService::handleBasalProfileUpdate(const BasalProfileUpdate &update)
     SafetyDecision decision{};
     {
         utils::lock_guard lock(mMutex);
-        decision = mSafetySupervisor.evaluateBasalProfile(update.profile);
+        const uint8_t activeTemplate = mLedger.getBasalTemplates().activeTemplate;
+        const uint8_t targetTemplate = (update.templateNumber == 0U) ? activeTemplate : update.templateNumber;
+        if (!BasalProfileTemplates::isValidTemplateNumber(targetTemplate))
+        {
+            decision = SafetyDecision{false, SafetyRejectReason::INVALID_INPUT, std::nullopt};
+        }
+        else
+        {
+            decision = mSafetySupervisor.evaluateBasalProfile(update.profile);
+        }
         if (decision.allowed)
         {
-            const int rc = mLedger.saveBasalProfile(update.profile);
+            const int rc = mLedger.saveBasalTemplate(targetTemplate, update.profile);
             if (rc != 0)
             {
                 decision = SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE};
@@ -1840,11 +1879,17 @@ void PumpService::handleBasalProfileUpdate(const BasalProfileUpdate &update)
             else
             {
                 const time_t now = mClock.now();
-                accrueBasalLocked(now);
-                (void)mBasalScheduler.setProfile(update.profile, mSafetySupervisor.getLimits().maxBasalRateUph);
+                if (targetTemplate == activeTemplate)
+                {
+                    accrueBasalLocked(now);
+                    (void)mBasalScheduler.setProfile(update.profile, mSafetySupervisor.getLimits().maxBasalRateUph);
+                }
                 mPhoneProfileChanges += (update.request.source == RequestSource::PHONE) ? 1U : 0U;
-                logBasalProfileBlocksLocked(update.profile, now);
-                logEffectiveBasalRateIfChangedLocked(now);
+                logBasalProfileBlocksLocked(update.profile, targetTemplate, now);
+                if (targetTemplate == activeTemplate)
+                {
+                    logEffectiveBasalRateIfChangedLocked(now);
+                }
             }
         }
     }
@@ -1854,6 +1899,74 @@ void PumpService::handleBasalProfileUpdate(const BasalProfileUpdate &update)
         emitRejection(decision, 0.0f);
     }
     answer(update.request, RequestKind::BASAL_PROFILE, decision);
+    if (decision.allowed)
+    {
+        publishTherapySnapshot();
+    }
+}
+
+void PumpService::handleBasalTemplateActivate(const BasalTemplateActivate &request)
+{
+    SafetyDecision decision{true, SafetyRejectReason::NONE, std::nullopt};
+    {
+        utils::lock_guard lock(mMutex);
+        const BasalProfileTemplates &templates = mLedger.getBasalTemplates();
+        if (!BasalProfileTemplates::isValidTemplateNumber(request.templateNumber) ||
+            templates.slot(request.templateNumber).segmentCount == 0U)
+        {
+            decision = SafetyDecision{false, SafetyRejectReason::INVALID_INPUT, std::nullopt};
+        }
+        else
+        {
+            const bool changed = templates.activeTemplate != request.templateNumber;
+            const int rc = mLedger.activateBasalTemplate(request.templateNumber);
+            if (rc != 0)
+            {
+                decision = SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE};
+            }
+            else if (changed)
+            {
+                const time_t now = mClock.now();
+                accrueBasalLocked(now);
+                (void)mBasalScheduler.setProfile(mLedger.getBasalProfile(),
+                                                 mSafetySupervisor.getLimits().maxBasalRateUph);
+                logEffectiveBasalRateIfChangedLocked(now);
+            }
+        }
+    }
+
+    if (!decision.allowed)
+    {
+        emitRejection(decision, 0.0f);
+    }
+    answer(request.request, RequestKind::BASAL_TEMPLATE_ACTIVATE, decision);
+    if (decision.allowed)
+    {
+        publishTherapySnapshot();
+    }
+}
+
+void PumpService::handleBasalTemplateReset(const BasalTemplateReset &request)
+{
+    SafetyDecision decision{true, SafetyRejectReason::NONE, std::nullopt};
+    {
+        utils::lock_guard lock(mMutex);
+        const int rc = mLedger.resetBasalTemplates(request.templateMask);
+        if (rc == -EINVAL)
+        {
+            decision = SafetyDecision{false, SafetyRejectReason::INVALID_INPUT, std::nullopt};
+        }
+        else if (rc != 0)
+        {
+            decision = SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE};
+        }
+    }
+
+    if (!decision.allowed)
+    {
+        emitRejection(decision, 0.0f);
+    }
+    answer(request.request, RequestKind::BASAL_TEMPLATE_RESET, decision);
     if (decision.allowed)
     {
         publishTherapySnapshot();
@@ -1901,7 +2014,7 @@ void PumpService::handleSafetyLimitsUpdate(const SafetyLimitsUpdate &update)
                     (void)mLedger.saveBasalProfile(updatedProfile);
                     if (hasBasalProfileChanged(previousProfile, updatedProfile))
                     {
-                        logBasalProfileBlocksLocked(updatedProfile, now);
+                        logBasalProfileBlocksLocked(updatedProfile, mLedger.getBasalTemplates().activeTemplate, now);
                     }
                 }
             }

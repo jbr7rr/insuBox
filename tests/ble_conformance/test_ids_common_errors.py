@@ -263,8 +263,55 @@ async def test_IDS_SEN_CBE_BI_03_C(pump, new_phone):
 
 @pytest.mark.tc("IDS/SEN/CBE/BI-04-C")
 async def test_IDS_SEN_CBE_BI_04_C(pump, new_phone):
-    """IDS.TS.p1 §4.10; IDS 1.0.1 §3.11.2. Incomplete profile write requires an unconfigured template."""
-    pytest.skip(
-        "IDS.TS.p1 §4.10 requires a configurable, unconfigured basal rate profile template; the pump has one "
-        "configured active template and no Upper Tester control can establish an unconfigured template (issue #83)"
+    """IDS.TS.p1 §4.10; IDS 1.0.1 §3.11.2. Incomplete profile write aborted by another command leaves it unconfigured."""
+    async def _get_template_flags(channel, command, data, template_number):
+        _drain(channel)
+        await write_characteristic_value(channel, command.declaration.value_handle, struct.pack("<H", 0x11EE))
+        record = None
+        while True:
+            kind, handle, value = await channel.next_event(timeout=EVENT_TIMEOUT)
+            if kind == "notification" and handle == data.declaration.value_handle:
+                record = value
+            elif kind == "indication" and handle == command.declaration.value_handle:
+                assert value == _op(COMMAND_RESPONSE) + struct.pack("<HB", 0x11EE, COMMAND_SUCCESS), (
+                    f"Get Template Status response 0x{value.hex()}"
+                )
+                break
+        assert record is not None and record[:2] == struct.pack("<H", 0x1212), (
+            f"unexpected Template Status record: {record}"
+        )
+        flags_byte = record[6]
+        return (flags_byte >> (2 * (template_number - 1))) & 0x03
+
+    # setup: template 2 is configurable (bit 0) and unconfigured (bit 1 == 0)
+    _, channel, command, data = await _command_preamble(pump, new_phone)
+    flags_before = await _get_template_flags(channel, command, data, 2)
+    assert flags_before == 0x01, f"template 2 flags 0x{flags_before:02x}, expected 0x01 (configurable, unconfigured)"
+    # procedure: write block 1 of template 2 without End flag, then send Get Available Boluses
+    partial = struct.pack("<HBBBHH", 0x0FCC, 0x00, 2, 1, 720, 0xF00A)
+    await _send_command(
+        channel,
+        command,
+        partial,
+        struct.pack("<HBBB", 0x0FF0, 0x00, 2, 1),
+        "partial Write Basal Profile block 1",
     )
+    await _send_command(
+        channel,
+        command,
+        struct.pack("<H", 0x1188),
+        struct.pack("<HB", 0x11B4, 0x00),
+        "interrupting Get Available Boluses",
+    )
+    # finishing block 2 after the interrupting command must fail plausibility check
+    finish = struct.pack("<HBBBHH", 0x0FCC, 0x01, 2, 2, 720, 0xF00A)
+    await _send_command(
+        channel,
+        command,
+        finish,
+        _op(COMMAND_RESPONSE) + struct.pack("<HB", 0x0FCC, 0x75),
+        "interrupted Write Basal Profile finish",
+    )
+    # verdict: template 2 remains unconfigured
+    flags_after = await _get_template_flags(channel, command, data, 2)
+    assert (flags_after & 0x02) == 0, f"template 2 flags 0x{flags_after:02x}, must remain unconfigured"

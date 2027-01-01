@@ -288,6 +288,40 @@ struct BasalProfile
 };
 
 /**
+ * @brief Fixed set of configurable basal rate profile templates.
+ *
+ * Template numbers are 1-based (`1..COUNT`). A slot with `segmentCount == 0` is unconfigured.
+ */
+struct BasalProfileTemplates
+{
+    static constexpr uint8_t COUNT = 3U;
+    static constexpr uint8_t DEFAULT_TEMPLATE_NUMBER = 1U;
+
+    std::array<BasalProfile, COUNT> profiles{};
+    uint8_t activeTemplate{DEFAULT_TEMPLATE_NUMBER};
+
+    static bool isValidTemplateNumber(uint8_t templateNumber)
+    {
+        return templateNumber >= 1U && templateNumber <= COUNT;
+    }
+
+    const BasalProfile &slot(uint8_t templateNumber) const
+    {
+        return profiles[templateNumber - 1U];
+    }
+
+    BasalProfile &slot(uint8_t templateNumber)
+    {
+        return profiles[templateNumber - 1U];
+    }
+
+    const BasalProfile &activeProfile() const
+    {
+        return profiles[activeTemplate - 1U];
+    }
+};
+
+/**
  * @brief Insulin delivered in a period, split by kind.
  */
 struct InsulinTotals

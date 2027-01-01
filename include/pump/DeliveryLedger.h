@@ -319,7 +319,7 @@ public:
     }
 
     /**
-     * @brief Persist an updated 24-hour basal profile to non-volatile storage.
+     * @brief Persist an updated 24-hour basal profile into the active template slot.
      *
      * @param profile Validated basal profile to save.
      * @return 0 on success, or a negative `errno` on invalid profile or storage failure.
@@ -327,13 +327,48 @@ public:
     int saveBasalProfile(const BasalProfile &profile);
 
     /**
-     * @brief Return the currently persisted basal profile.
+     * @brief Persist an updated 24-hour basal profile into a specific template slot.
+     *
+     * @param templateNumber 1-based template number (`1..BasalProfileTemplates::COUNT`).
+     * @param profile Validated basal profile to save.
+     * @return 0 on success, or a negative `errno` on invalid template/profile or storage failure.
+     */
+    int saveBasalTemplate(uint8_t templateNumber, const BasalProfile &profile);
+
+    /**
+     * @brief Switch the active basal profile template to an already configured slot.
+     *
+     * @param templateNumber 1-based template number (`1..BasalProfileTemplates::COUNT`).
+     * @return 0 on success, `-EINVAL` if invalid/unconfigured, or storage error.
+     */
+    int activateBasalTemplate(uint8_t templateNumber);
+
+    /**
+     * @brief Reset one or more non-active basal profile templates to unconfigured.
+     *
+     * @param templateMask Bit `(templateNumber - 1)` for each template to clear.
+     * @return 0 on success, `-EINVAL` if mask is invalid or includes the active template, or storage error.
+     */
+    int resetBasalTemplates(uint8_t templateMask);
+
+    /**
+     * @brief Return the currently persisted active basal profile.
      *
      * @return Const reference to `BasalProfile`.
      */
     const BasalProfile &getBasalProfile() const
     {
-        return mBasalProfile;
+        return mBasalTemplates.activeProfile();
+    }
+
+    /**
+     * @brief Return all persisted basal profile template slots and the active template number.
+     *
+     * @return Const reference to `BasalProfileTemplates`.
+     */
+    const BasalProfileTemplates &getBasalTemplates() const
+    {
+        return mBasalTemplates;
     }
 
     /**
@@ -589,7 +624,7 @@ private:
     IStorage &mStorage;
 
     SafetyLimits mLimits{};
-    BasalProfile mBasalProfile{};
+    BasalProfileTemplates mBasalTemplates{};
     PlungerState mPlungerState{};
     InFlightDelivery mInFlight{};
 

@@ -12,7 +12,8 @@
 
 /// What a command asks of the rest of the pump. `std::monostate`: nothing.
 using IdsCommandEvent = std::variant<std::monostate, BolusRequest, CancelBolus, TempBasalRequest, CancelTempBasal,
-                                     StopTherapy, ResumeTherapy, BasalProfileUpdate, AlarmSnooze, AlarmAcknowledge>;
+                                     StopTherapy, ResumeTherapy, BasalProfileUpdate, BasalTemplateActivate,
+                                     BasalTemplateReset, AlarmSnooze, AlarmAcknowledge>;
 
 /**
  * @brief Runs the procedures of the IDD Command Control Point (IDS 3.7), one at a time. No Bluetooth calls, no locking.
@@ -105,15 +106,21 @@ private:
     void answerAlarm(const IdsCommand &command, const IdsReadModel &model, Outcome &outcome);
     void query(const IdsCommand &command, const PumpTherapySnapshot &pump, Outcome &outcome);
     void writeProfile(const IdsCommand &command, Outcome &outcome);
-    CommandResponse readProfile(const BasalProfile &profile, Outcome &outcome);
+    CommandResponse readProfile(uint8_t templateNumber, const BasalProfile &profile, Outcome &outcome);
     IdsPacket templateStatus(const PumpTherapySnapshot &pump) const;
+    void activateTemplates(const IdsCommand &command, const PumpTherapySnapshot &pump, Outcome &outcome);
+    void resetTemplates(const IdsCommand &command, const PumpTherapySnapshot &pump, Outcome &outcome);
 
     BasalProfileTransfer mTransfer{};
+    uint8_t mTransferTemplateNumber{0U};
     std::array<IdsPacket, MAX_DATA_PACKETS> mData{};
     uint16_t mPendingOpCode{0U};
     uint16_t mPendingAnnunciationId{0U};
     uint16_t mRequestNumber{0U};
+    uint8_t mProfileTemplateNumber{0U};
     uint8_t mProfileFirstIndex{0U};
+    uint8_t mPendingTemplateCount{0U};
+    std::array<uint8_t, BasalProfileTemplates::COUNT> mPendingTemplateNumbers{};
 };
 
 #endif // IDS_COMMAND_HANDLER_H

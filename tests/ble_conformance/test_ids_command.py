@@ -1033,7 +1033,7 @@ async def test_IDS_SEN_CCP_BV_25_C(pump, new_phone):
         f"expected basal profile only"
     )
     for record in records:
-        assert record["count"] == 1, f"Template Status Number of Templates {record['count']}, expected 1"
+        assert record["count"] == 3, f"Template Status Number of Templates {record['count']}, expected 3"
         assert record["starting_number"] == 1, (
             f"Template Status Starting Template Number {record['starting_number']}, expected 1"
         )
@@ -1041,7 +1041,7 @@ async def test_IDS_SEN_CCP_BV_25_C(pump, new_phone):
             f"Template Status Max Number of Supported Time Blocks {record['max_blocks']}, "
             f"expected {TEMPLATE_MAX_BLOCKS}"
         )
-        assert record["templates"][0]["configurable"], "basal profile template is not configurable"
+        assert all(t["configurable"] for t in record["templates"]), "basal profile template is not configurable"
 
 
 @pytest.mark.tc("IDS/SEN/CCP/BV-27-C")
@@ -1073,44 +1073,84 @@ async def test_IDS_SEN_CCP_BV_27_C(pump, new_phone):
 
 @pytest.mark.tc("IDS/SEN/CCP/BV-28-C")
 async def test_IDS_SEN_CCP_BV_28_C(pump, new_phone):
-    """IDS.TS.p1 §4.7.3; IDS 1.0.1 §3.7.2.20. Get Activated Profile Templates requires a configured inactive template."""
-    pytest.skip(
-        "IDS.TS.p1 §4.7.3 requires a configured but inactive profile template; the pump's single basal "
-        "profile is active as soon as it exists and no Upper Tester control can establish an inactive state"
-    )
+    """IDS.TS.p1 §4.7.3; IDS 1.0.1 §3.7.2.20. Get Activated Profile Templates omits a configured inactive template."""
+    # setup: template 1 is active by default; configure template 2 as an inactive template
+    _, channel, command, data, _ = await _preamble(pump, new_phone)
+    records = await _get_template_status(channel, command, data)
+    assert records[0]["count"] >= 2, "expected at least two basal profile templates"
+    assert records[0]["templates"][0]["configured"], "template 1 must be configured"
+    assert not records[0]["templates"][1]["configured"], "template 2 must start unconfigured"
+    inactive_template = 2
+    try:
+        await _write_profile(channel, command, [(1440, 1.0)], template=inactive_template)
+        _drain(channel)
+        # procedure: query activated profile templates
+        await _send_command(channel, command, _op(GET_ACTIVATED_PROFILE_TEMPLATES))
+        response = await _expect_indication(
+            channel,
+            command.declaration.value_handle,
+            message="Get Activated Profile Templates response",
+        )
+        # verdict: only template 1 is active; configured template 2 is not active
+        expected_active = _op(GET_ACTIVATED_PROFILE_TEMPLATES_RESPONSE) + bytes([1, 1])
+        assert response == expected_active, (
+            f"Get Activated Profile Templates response 0x{response.hex()}, expected 0x{expected_active.hex()}"
+        )
+        # activate template 2 and verify readback switches to template 2
+        request = _op(ACTIVATE_PROFILE_TEMPLATES) + bytes([1, inactive_template])
+        expected = _op(ACTIVATE_PROFILE_TEMPLATES_RESPONSE) + bytes([1, inactive_template])
+        await _send_response_command(channel, command, request, expected, "Activate Profile Templates response")
+        _drain(channel)
+        await _send_command(channel, command, _op(GET_ACTIVATED_PROFILE_TEMPLATES))
+        response = await _expect_indication(
+            channel,
+            command.declaration.value_handle,
+            message="Get Activated Profile Templates response after switch",
+        )
+        expected_switched = _op(GET_ACTIVATED_PROFILE_TEMPLATES_RESPONSE) + bytes([1, inactive_template])
+        assert response == expected_switched, (
+            f"Get Activated Profile Templates response 0x{response.hex()}, expected 0x{expected_switched.hex()}"
+        )
+    finally:
+        # restore template 1 as active and reset template 2
+        await _send_command(channel, command, _op(ACTIVATE_PROFILE_TEMPLATES) + bytes([1, 1]))
+        await _expect_indication(channel, command.declaration.value_handle, message="restore active template 1")
+        await _send_command(channel, command, _op(RESET_TEMPLATE_STATUS) + bytes([1, inactive_template]))
+        await _expect_indication(channel, command.declaration.value_handle, message="reset template 2")
 
 
 @pytest.mark.tc("IDS/SEN/CCP/BV-26-C")
 async def test_IDS_SEN_CCP_BV_26_C(pump, new_phone):
     """IDS.TS.p1 §4.7.3; IDS 1.0.1 §3.7.2.18. Reset Template Status resets a configured configurable template."""
-    # setup: preamble and configured configurable template from Get Template Status
+    # setup: preamble and configure inactive template 2 (template 1 stays active and protected)
     _, channel, command, data, _ = await _preamble(pump, new_phone)
     records = await _get_template_status(channel, command, data)
-    template_number = _template_number(records)
-    template = records[0]["templates"][0]
-    assert template["configurable"] and template["configured"], (
+    assert records[0]["count"] >= 2, "expected at least two basal profile templates"
+    template_number = 2
+    assert records[0]["templates"][template_number - 1]["configurable"], "template 2 is not configurable"
+    await _write_profile(channel, command, [(1440, 1.0)], template=template_number)
+    records = await _get_template_status(channel, command, data)
+    assert records[0]["templates"][template_number - 1]["configured"], (
         "Reset Template Status requires a configured configurable template"
     )
     _drain(channel)
-    # procedure: reset the template
+    # procedure: reset inactive template 2
     await _send_command(channel, command, _op(RESET_TEMPLATE_STATUS) + bytes([1, template_number]))
     kind, handle, response = await channel.next_event()
     assert kind == "indication" and handle == command.declaration.value_handle, (
         f"Reset Template Status unexpected {kind} on handle 0x{handle:04x}: 0x{response.hex()}"
     )
-    # verdict: on the exact refusal path, verify the active template stayed configured before recording the mismatch
+    # verdict: Reset Template Status Response 0x1221 and template 2 marked not configured
     expected = _op(RESET_TEMPLATE_STATUS_RESPONSE) + bytes([1, template_number])
-    if response != expected and response == _response_code(RESET_TEMPLATE_STATUS, PROCEDURE_NOT_APPLICABLE):
-        records = await _get_template_status(channel, command, data)
-        assert records[0]["templates"][0]["configured"], (
-            "Reset Template Status returned Procedure not applicable and also reset the configured template"
-        )
     assert response == expected, (
         f"Reset Template Status response 0x{response.hex()}, "
         f"expected Reset Template Status Response 0x{expected.hex()}"
     )
     records = await _get_template_status(channel, command, data)
-    assert not records[0]["templates"][0]["configured"], "basal profile template is still configured after reset"
+    assert not records[0]["templates"][template_number - 1]["configured"], (
+        "basal profile template is still configured after reset"
+    )
+    assert records[0]["templates"][0]["configured"], "active template 1 must stay configured"
 
 
 BI_02_PATTERNS = [
@@ -1331,11 +1371,35 @@ async def test_snooze_pending_verdict_accepts_rounded_period():
 
 @pytest.mark.tc("IDS/SEN/CCPE/BI-05-C")
 async def test_IDS_SEN_CCPE_BI_05_C(pump, new_phone):
-    """IDS.TS.p1 §4.7.4 Table 4.19; IDS 1.0.1 §3.7.2.7. Within-transaction plausibility requires a second template."""
-    pytest.skip(
-        "IDS.TS.p1 §4.7.4 requires the IUT to support more than one basal rate template; "
-        "the pump supports one basal profile template and no Upper Tester control can add a second"
+    """IDS.TS.p1 §4.7.4 Table 4.19; IDS 1.0.1 §3.7.2.7. Within-transaction plausibility across two templates."""
+    # setup: preamble with unconfigured template 2 and template 3
+    _, channel, command, data, _ = await _preamble(pump, new_phone)
+    records = await _get_template_status(channel, command, data)
+    assert records[0]["count"] >= 3, "expected three basal profile templates"
+    assert not records[0]["templates"][1]["configured"], "template 2 must start unconfigured"
+    assert not records[0]["templates"][2]["configured"], "template 3 must start unconfigured"
+    _drain(channel)
+    # procedure: write first block of template 2 (no End flag), then second block targeting template 3
+    first = _profile_record([(720, 1.0)], 1, last=False, template=2)
+    await _send_response_command(
+        channel,
+        command,
+        first,
+        _op(WRITE_BASAL_PROFILE_RESPONSE) + bytes([0x00, 2, 1]),
+        "Write Basal Profile first block of template 2",
     )
+    mixed = _profile_record([(720, 1.0)], 2, last=True, template=3)
+    # verdict: Plausibility Check Failed (0x75) and neither template becomes configured
+    await _send_response_command(
+        channel,
+        command,
+        mixed,
+        _response_code(WRITE_BASAL_PROFILE, PLAUSIBILITY_CHECK_FAILED),
+        "Write Basal Profile mixed-template second block",
+    )
+    records = await _get_template_status(channel, command, data)
+    assert not records[0]["templates"][1]["configured"], "template 2 must remain unconfigured after failed write"
+    assert not records[0]["templates"][2]["configured"], "template 3 must remain unconfigured after failed write"
 
 
 @pytest.mark.tc("IDS/SEN/CCPE/BI-08-C")

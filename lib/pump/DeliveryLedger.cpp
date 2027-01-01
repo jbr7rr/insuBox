@@ -172,7 +172,8 @@ namespace
 DeliveryLedger::DeliveryLedger(IStorage &storage) : mStorage(storage)
 {
     static_assert(sizeof(VersionedBlob<SafetyLimits>) <= SCRATCH_BUFFER_BYTES, "SafetyLimits exceeds scratch");
-    static_assert(sizeof(VersionedBlob<BasalProfile>) <= SCRATCH_BUFFER_BYTES, "BasalProfile exceeds scratch");
+    static_assert(sizeof(VersionedBlob<BasalProfileTemplates>) <= SCRATCH_BUFFER_BYTES,
+                  "BasalProfileTemplates exceeds scratch");
     static_assert(sizeof(VersionedBlob<PlungerState>) <= SCRATCH_BUFFER_BYTES, "PlungerState exceeds scratch");
     static_assert(sizeof(VersionedBlob<InFlightDelivery>) <= SCRATCH_BUFFER_BYTES, "InFlight exceeds scratch");
     static_assert(sizeof(VersionedBlob<TimeZoneBlob>) <= SCRATCH_BUFFER_BYTES, "TimeZoneBlob exceeds scratch");
@@ -181,8 +182,10 @@ DeliveryLedger::DeliveryLedger(IStorage &storage) : mStorage(storage)
     static_assert(sizeof(VersionedBlob<FaultLockoutBlob>) <= SCRATCH_BUFFER_BYTES, "FaultLockoutBlob exceeds scratch");
     static_assert(SCRATCH_BUFFER_BYTES <= IStorage::MAX_BLOB_BYTES, "Scratch exceeds storage limit");
 
-    mBasalProfile.segmentCount = 1U;
-    mBasalProfile.segments[0] = BasalSegment{0U, 0.0f};
+    mBasalTemplates = BasalProfileTemplates{};
+    mBasalTemplates.activeTemplate = BasalProfileTemplates::DEFAULT_TEMPLATE_NUMBER;
+    mBasalTemplates.slot(BasalProfileTemplates::DEFAULT_TEMPLATE_NUMBER).segmentCount = 1U;
+    mBasalTemplates.slot(BasalProfileTemplates::DEFAULT_TEMPLATE_NUMBER).segments[0] = BasalSegment{0U, 0.0f};
 }
 
 int DeliveryLedger::init()
@@ -277,44 +280,63 @@ DeliveryLedger::BlobStatus DeliveryLedger::loadLimits()
 
 DeliveryLedger::BlobStatus DeliveryLedger::loadBasal()
 {
-    BasalProfile loaded{};
-    const BlobStatus status = readVersionedFromScratch<BasalProfile, BlobStatus>(mStorage, mScratch, sizeof(mScratch),
-                                                                                 StorageKey::BASAL, loaded);
+    BasalProfileTemplates loaded{};
+    const BlobStatus status = readVersionedFromScratch<BasalProfileTemplates, BlobStatus>(
+        mStorage, mScratch, sizeof(mScratch), StorageKey::BASAL, loaded);
     if (status != BlobStatus::OK)
     {
         return status;
     }
-    if ((mCorruptKeysMask & CORRUPT_LIMITS) != 0U)
+    if (!BasalProfileTemplates::isValidTemplateNumber(loaded.activeTemplate) ||
+        loaded.slot(loaded.activeTemplate).segmentCount == 0U)
     {
-        // Limits could not be read: never clamp or overwrite flash against provisional defaults
-        if (loaded.isValid(SafetyLimits::HARD_MAX_BASAL_RATE_UPH))
-        {
-            mBasalProfile = loaded;
-            return BlobStatus::OK;
-        }
-        LOG_ERR("Stored basal profile failed validation");
+        LOG_ERR("Stored basal templates have invalid active template");
         return BlobStatus::CORRUPT;
     }
-    if (loaded.isValid(mLimits.maxBasalRateUph))
+
+    const bool limitsCorrupt = (mCorruptKeysMask & CORRUPT_LIMITS) != 0U;
+    bool clamped = false;
+    for (uint8_t i = 0U; i < BasalProfileTemplates::COUNT; ++i)
     {
-        mBasalProfile = loaded;
-        return BlobStatus::OK;
-    }
-    if (loaded.isValid(SafetyLimits::HARD_MAX_BASAL_RATE_UPH))
-    {
-        LOG_WRN("Stored basal profile exceeds maxBasalRateUph (%.2f); clamping at boot",
-                static_cast<double>(mLimits.maxBasalRateUph));
-        for (uint8_t i = 0U; i < loaded.segmentCount; ++i)
+        BasalProfile &slot = loaded.profiles[i];
+        if (slot.segmentCount == 0U)
         {
-            loaded.segments[i].rateUph = std::min(loaded.segments[i].rateUph, mLimits.maxBasalRateUph);
+            continue;
         }
-        mBasalProfile = loaded;
-        mBasalProfileClampedOnInit = true;
-        (void)writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), StorageKey::BASAL, mBasalProfile);
-        return BlobStatus::OK;
+        if (limitsCorrupt)
+        {
+            if (!slot.isValid(SafetyLimits::HARD_MAX_BASAL_RATE_UPH))
+            {
+                LOG_ERR("Stored basal template %u failed validation", static_cast<unsigned>(i + 1U));
+                return BlobStatus::CORRUPT;
+            }
+            continue;
+        }
+        if (slot.isValid(mLimits.maxBasalRateUph))
+        {
+            continue;
+        }
+        if (!slot.isValid(SafetyLimits::HARD_MAX_BASAL_RATE_UPH))
+        {
+            LOG_ERR("Stored basal template %u failed validation", static_cast<unsigned>(i + 1U));
+            return BlobStatus::CORRUPT;
+        }
+        LOG_WRN("Stored basal template %u exceeds maxBasalRateUph (%.2f); clamping at boot",
+                static_cast<unsigned>(i + 1U), static_cast<double>(mLimits.maxBasalRateUph));
+        for (uint8_t s = 0U; s < slot.segmentCount; ++s)
+        {
+            slot.segments[s].rateUph = std::min(slot.segments[s].rateUph, mLimits.maxBasalRateUph);
+        }
+        clamped = true;
     }
-    LOG_ERR("Stored basal profile failed validation");
-    return BlobStatus::CORRUPT;
+
+    mBasalTemplates = loaded;
+    if (clamped)
+    {
+        mBasalProfileClampedOnInit = true;
+        (void)writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), StorageKey::BASAL, mBasalTemplates);
+    }
+    return BlobStatus::OK;
 }
 
 DeliveryLedger::BlobStatus DeliveryLedger::loadPlunger()
@@ -756,10 +778,11 @@ int DeliveryLedger::recoverBasal()
         return -EIO;
     }
 
-    mBasalProfile = BasalProfile{};
-    mBasalProfile.segmentCount = 1U;
-    mBasalProfile.segments[0] = BasalSegment{0U, 0.0f};
-    const int rc = writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), StorageKey::BASAL, mBasalProfile);
+    mBasalTemplates = BasalProfileTemplates{};
+    mBasalTemplates.activeTemplate = BasalProfileTemplates::DEFAULT_TEMPLATE_NUMBER;
+    mBasalTemplates.slot(BasalProfileTemplates::DEFAULT_TEMPLATE_NUMBER).segmentCount = 1U;
+    mBasalTemplates.slot(BasalProfileTemplates::DEFAULT_TEMPLATE_NUMBER).segments[0] = BasalSegment{0U, 0.0f};
+    const int rc = writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), StorageKey::BASAL, mBasalTemplates);
     if (rc == 0)
     {
         mCorruptKeysMask = static_cast<uint8_t>(mCorruptKeysMask & ~CORRUPT_BASAL);
@@ -769,15 +792,24 @@ int DeliveryLedger::recoverBasal()
 
 void DeliveryLedger::clampBasalToLimitsIfNeeded()
 {
-    if (mBasalProfile.isValid(mLimits.maxBasalRateUph))
+    bool clamped = false;
+    for (uint8_t i = 0U; i < BasalProfileTemplates::COUNT; ++i)
     {
-        return;
+        BasalProfile &slot = mBasalTemplates.profiles[i];
+        if (slot.segmentCount == 0U || slot.isValid(mLimits.maxBasalRateUph))
+        {
+            continue;
+        }
+        for (uint8_t s = 0U; s < slot.segmentCount; ++s)
+        {
+            slot.segments[s].rateUph = std::min(slot.segments[s].rateUph, mLimits.maxBasalRateUph);
+        }
+        clamped = true;
     }
-    for (uint8_t i = 0U; i < mBasalProfile.segmentCount; ++i)
+    if (clamped)
     {
-        mBasalProfile.segments[i].rateUph = std::min(mBasalProfile.segments[i].rateUph, mLimits.maxBasalRateUph);
+        (void)writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), StorageKey::BASAL, mBasalTemplates);
     }
-    (void)writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), StorageKey::BASAL, mBasalProfile);
 }
 
 int DeliveryLedger::recoverPlunger()
@@ -1541,18 +1573,83 @@ int DeliveryLedger::saveSafetyLimits(const SafetyLimits &limits)
 
 int DeliveryLedger::saveBasalProfile(const BasalProfile &profile)
 {
+    return saveBasalTemplate(mBasalTemplates.activeTemplate, profile);
+}
+
+int DeliveryLedger::saveBasalTemplate(uint8_t templateNumber, const BasalProfile &profile)
+{
+    if (!BasalProfileTemplates::isValidTemplateNumber(templateNumber))
+    {
+        LOG_ERR("Rejecting invalid basal template number: %u", static_cast<unsigned>(templateNumber));
+        return -EINVAL;
+    }
     if (!profile.isValid(mLimits.maxBasalRateUph))
     {
         LOG_ERR("Rejecting invalid BasalProfile");
         return -EINVAL;
     }
 
-    const int rc = writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), StorageKey::BASAL, profile);
+    BasalProfileTemplates updated = mBasalTemplates;
+    updated.slot(templateNumber) = profile;
+    const int rc = writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), StorageKey::BASAL, updated);
     if (rc != 0)
     {
         return rc;
     }
-    mBasalProfile = profile;
+    mBasalTemplates = updated;
+    return 0;
+}
+
+int DeliveryLedger::activateBasalTemplate(uint8_t templateNumber)
+{
+    if (!BasalProfileTemplates::isValidTemplateNumber(templateNumber) ||
+        mBasalTemplates.slot(templateNumber).segmentCount == 0U)
+    {
+        return -EINVAL;
+    }
+    if (mBasalTemplates.activeTemplate == templateNumber)
+    {
+        return 0;
+    }
+
+    BasalProfileTemplates updated = mBasalTemplates;
+    updated.activeTemplate = templateNumber;
+    const int rc = writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), StorageKey::BASAL, updated);
+    if (rc != 0)
+    {
+        return rc;
+    }
+    mBasalTemplates = updated;
+    return 0;
+}
+
+int DeliveryLedger::resetBasalTemplates(uint8_t templateMask)
+{
+    constexpr uint8_t VALID_MASK = static_cast<uint8_t>((1U << BasalProfileTemplates::COUNT) - 1U);
+    if (templateMask == 0U || (templateMask & ~VALID_MASK) != 0U)
+    {
+        return -EINVAL;
+    }
+    const uint8_t activeBit = static_cast<uint8_t>(1U << (mBasalTemplates.activeTemplate - 1U));
+    if ((templateMask & activeBit) != 0U)
+    {
+        return -EINVAL;
+    }
+
+    BasalProfileTemplates updated = mBasalTemplates;
+    for (uint8_t i = 0U; i < BasalProfileTemplates::COUNT; ++i)
+    {
+        if ((templateMask & static_cast<uint8_t>(1U << i)) != 0U)
+        {
+            updated.profiles[i] = BasalProfile{};
+        }
+    }
+    const int rc = writeVersionedToScratch(mStorage, mScratch, sizeof(mScratch), StorageKey::BASAL, updated);
+    if (rc != 0)
+    {
+        return rc;
+    }
+    mBasalTemplates = updated;
     return 0;
 }
 

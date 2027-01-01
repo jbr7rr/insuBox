@@ -482,10 +482,10 @@ TEST_F(InsulinDeliveryDeviceTest, basalProfile_Should_BeNotifiedBeforeTheRespons
 {
     // Arrange: 4 blocks need two notifications
     PumpTherapySnapshot pump{};
-    pump.basalProfile.segmentCount = 4U;
+    pump.basalTemplates.profiles[0].segmentCount = 4U;
     for (uint8_t i = 0U; i < 4U; ++i)
     {
-        pump.basalProfile.segments[i] = BasalSegment{static_cast<uint16_t>(i * 60U), 1.0f};
+        pump.basalTemplates.profiles[0].segments[i] = BasalSegment{static_cast<uint16_t>(i * 60U), 1.0f};
     }
     mDevice.onTherapySnapshot(pump);
     runWork();
@@ -645,7 +645,7 @@ TEST_F(InsulinDeliveryDeviceTest, basalProfile_Should_ReportAnError_When_PartOfI
 {
     // Arrange: 4 blocks need two notifications
     PumpTherapySnapshot pump{};
-    pump.basalProfile.segmentCount = 4U;
+    pump.basalTemplates.profiles[0].segmentCount = 4U;
     mDevice.onTherapySnapshot(pump);
     runWork();
     confirmAll();
