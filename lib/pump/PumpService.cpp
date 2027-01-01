@@ -1,3 +1,4 @@
+#include <control/CtsEnums.h>
 #include <pump/PumpService.h>
 #include <utils/ZmsStorage.h>
 
@@ -2027,6 +2028,7 @@ void PumpService::handleSetClock(const SetClock &request)
     {
         emitAnnunciation(AnnunciationType::DATE_TIME_ISSUE, true);
     }
+    mDispatcher.dispatch(CurrentTimeChanged{static_cast<uint8_t>(CtsAdjustReason::MANUAL_TIME_UPDATE)});
     (void)k_work_submit_to_queue(&mWorkQueue, &mSnapshotWork.work);
 }
 
@@ -2051,9 +2053,25 @@ void PumpService::handleStateRequest()
 void PumpService::handleTimeZoneCommand(const ServiceCommand &cmd)
 {
     bool saved = true;
+    uint8_t adjustReason = 0U;
     {
         utils::lock_guard lock(mMutex);
         const time_t now = mClock.now();
+        const auto offsetsAt = [now](const TimeZoneSetting &setting) -> std::pair<int32_t, int32_t> {
+            if (!setting.isValid())
+            {
+                return {0, 0};
+            }
+            if (setting.source == TimeZoneSource::PLACE)
+            {
+                const TimeZone zone = setting.zone();
+                const int32_t stdMin = zone.standardOffsetMinutes;
+                const int32_t dstMin = local_time::offsetSeconds(zone, now) / 60 - stdMin;
+                return {stdMin, dstMin};
+            }
+            return {setting.offsets.standardOffsetMinutes, setting.offsets.dstOffsetMinutes};
+        };
+        const auto [prevStd, prevDst] = offsetsAt(mTimeZones.setting());
         TimeZoneManager updated = mTimeZones;
         switch (cmd.type)
         {
@@ -2084,12 +2102,27 @@ void PumpService::handleTimeZoneCommand(const ServiceCommand &cmd)
             LOG_ERR("Not a time zone command: %u", static_cast<unsigned>(cmd.type));
             return;
         }
+        const auto [newStd, newDst] = offsetsAt(mTimeZones.setting());
+        if (newStd != prevStd)
+        {
+            adjustReason |= static_cast<uint8_t>(CtsAdjustReason::CHANGE_OF_TIME_ZONE) |
+                            static_cast<uint8_t>(CtsAdjustReason::MANUAL_TIME_UPDATE);
+        }
+        if (newDst != prevDst)
+        {
+            adjustReason |= static_cast<uint8_t>(CtsAdjustReason::CHANGE_OF_DST_OFFSET) |
+                            static_cast<uint8_t>(CtsAdjustReason::MANUAL_TIME_UPDATE);
+        }
     }
     if (!saved)
     {
         reportTimeZoneSaveFailure();
     }
     publishTherapySnapshot();
+    if (adjustReason != 0U)
+    {
+        mDispatcher.dispatch(CurrentTimeChanged{adjustReason});
+    }
 }
 
 int64_t PumpService::elapsedSinceBasalLocked(int64_t nowUptime) const

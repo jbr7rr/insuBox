@@ -21,10 +21,11 @@ namespace bt_cts
     /**
      * @brief Encode a Unix time as a CTS Current Time value.
      *
-     * @param time Unix time in seconds.
+     * @param time Unix time in seconds (UTC or local wall-clock seconds, depending on caller).
+     * @param adjustReason CTS Adjust Reason bitfield (CTS 1.1 §3.1.1.4).
      * @return Encoded value, or `std::nullopt` if the time cannot be converted.
      */
-    std::optional<CurrentTimeValue> encodeCurrentTime(time_t time);
+    std::optional<CurrentTimeValue> encodeCurrentTime(time_t time, uint8_t adjustReason = 0U);
 
     /**
      * @brief Decode and range-check a CTS Current Time value.

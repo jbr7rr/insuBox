@@ -445,6 +445,7 @@ async def test_CTS_SR_CCW_BV_01_C(pump, new_phone):
     phone = await _cts_phone(pump, new_phone)
     channel = AttChannel(phone.connection)
     located = await _locate(channel, CURRENT_TIME)
+    await save_zone_setting(pump, "ib dispatch SetTimeZone 0")
     value = _current_time(*KNOWN_TIME)
     # procedure
     raw = await _write_raw(channel, located.declaration.value_handle, value)

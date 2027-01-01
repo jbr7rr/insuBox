@@ -26,7 +26,7 @@ namespace bt_cts
         }
     } // namespace
 
-    std::optional<CurrentTimeValue> encodeCurrentTime(time_t time)
+    std::optional<CurrentTimeValue> encodeCurrentTime(time_t time, uint8_t adjustReason)
     {
         struct tm parts{};
         if (gmtime_r(&time, &parts) == nullptr)
@@ -43,6 +43,7 @@ namespace bt_cts
         value[6] = static_cast<uint8_t>(parts.tm_sec);
         // CTS counts Monday = 1 to Sunday = 7; tm_wday has Sunday = 0.
         value[7] = (parts.tm_wday == 0) ? CTS_SUNDAY : static_cast<uint8_t>(parts.tm_wday);
+        value[9] = adjustReason;
         return value;
     }
 

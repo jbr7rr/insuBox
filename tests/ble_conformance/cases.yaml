@@ -68,9 +68,9 @@ expected_counts:
     IDS/SEN/SGGIT: 12
 expected_dispositions:
   BLOCKED: 6
-  KNOWN_DEVIATION: 11
+  KNOWN_DEVIATION: 5
   NOT_APPLICABLE: 313
-  PASS: 84
+  PASS: 90
 exclusions:
   idp_collector_role: The pump is the IDS Sensor. The Collector role belongs to the phone application.
   ids_single_active_bolus: The product supports one active bolus at a time (simultaneous_bolus_count is 1). IDS.TS.p1
@@ -2723,7 +2723,7 @@ cases:
   revision: CTS.TS.p4
   reference: §4.4
   applicability: CTS 3/4
-  disposition: KNOWN_DEVIATION
+  disposition: PASS
   variants:
   - default
 - id: CTS/SR/SGGIT/CHA/BV-03-C
@@ -2815,21 +2815,21 @@ cases:
   revision: CTS.TS.p4
   reference: §4.7
   applicability: CTS 3/11
-  disposition: KNOWN_DEVIATION
+  disposition: PASS
   variants:
   - default
 - id: CTS/SR/CSP/BV-03-C
   revision: CTS.TS.p4
   reference: §4.7.1
   applicability: CTS 3/12
-  disposition: KNOWN_DEVIATION
+  disposition: PASS
   variants:
   - default
 - id: CTS/SR/CSP/BV-04-C
   revision: CTS.TS.p4
   reference: §4.7.1
   applicability: CTS 3/13
-  disposition: KNOWN_DEVIATION
+  disposition: PASS
   variants:
   - default
 - id: CTS/SR/CSP/BV-05-C
@@ -2859,7 +2859,7 @@ cases:
   revision: CTS.TS.p4
   reference: §4.6
   applicability: CTS 3/16
-  disposition: KNOWN_DEVIATION
+  disposition: PASS
   variants:
   - default
 - id: CTS/SR/CCW/BV-02-C
@@ -2873,7 +2873,7 @@ cases:
   revision: CTS.TS.p4
   reference: §4.6
   applicability: CTS 3/17
-  disposition: KNOWN_DEVIATION
+  disposition: PASS
   variants:
   - default
 - id: BAS/SR/SGGIT/SER/BV-01-C

@@ -14,7 +14,7 @@ from ble_common.steps import find_pump, pair, reconnect, save_zone_setting, set_
 
 pytestmark = pytest.mark.asyncio
 
-OUT_OF_RANGE = 0xFF  # Common Profile and Service Error Code
+DATA_FIELD_IGNORED = 0x80  # Common Profile and Service Error Code (CTS 1.1 §1.6)
 CLOCK_ALARM_RAISED = r"Annunciation 0x0359 raised"
 CLOCK_ALARM_CLEARED = r"Annunciation 0x0359 cleared"
 
@@ -50,7 +50,7 @@ async def test_invalid_times_are_refused(pump, new_phone):
     for value in wrong_dates:
         with pytest.raises(ATT_Error) as refused:
             await phone.write(CURRENT_TIME, value)
-        assert refused.value.error_code == OUT_OF_RANGE
+        assert refused.value.error_code == DATA_FIELD_IGNORED
     with pytest.raises(ATT_Error) as refused:
         await phone.write(CURRENT_TIME, current_time(2027, 1, 4)[:-1])
     assert refused.value.error_code == ErrorCode.INVALID_ATTRIBUTE_LENGTH
@@ -67,8 +67,7 @@ async def test_time_can_be_set(pump, new_phone):
     assert value[:6] == current_time(2027, 1, 3, 9, 30)[:6]
     assert value[7] == 7
 
-    now = time.gmtime()
-    await phone.write(CURRENT_TIME, current_time(now.tm_year, now.tm_mon, now.tm_mday, *now[3:6]))
+    await restore_clock(pump, phone)
 
 
 async def test_clock_jump_is_noticed_right_away(pump, new_phone):
@@ -99,8 +98,7 @@ async def test_clock_jump_is_noticed_right_away(pump, new_phone):
             raised = await pump.wait_log(CLOCK_ALARM_RAISED, since)
             assert uptime_ms(raised.string) - uptime_ms(written.string) < 1000
     finally:
-        await clock.write_value(as_current_time(time.time()), with_response=True)
-        await pump.command("ib dispatch ClockJumpAcknowledge", CLOCK_ALARM_CLEARED)
+        await restore_clock(pump, phone)
 
 
 AMSTERDAM_WINTER, AMSTERDAM_SUMMER, TOKYO = bytes([4, 0]), bytes([4, 4]), bytes([36, 0])
@@ -122,7 +120,12 @@ async def paired_in_amsterdam(pump, new_phone, now=(2027, 1, 4)):
 
 
 async def restore_clock(pump, phone):
-    await phone.write(CURRENT_TIME, as_current_time(time.time()))
+    del phone
+    target = int(time.time())
+    await pump.command(f"ib dispatch SetClock {target}", r"Dispatched SetClock")
+    match = await pump.command("ib time", r"Time: (\d+)")
+    observed = int(match.group(1))
+    assert target <= observed <= target + 5, f"Clock {observed} did not restore to UTC {target}"
     await pump.command("ib dispatch ClockJumpAcknowledge", r"[Dd]ispatched")
 
 
@@ -192,7 +195,7 @@ async def test_invalid_time_zones_are_refused(pump, new_phone):
         for value in (b"\x80\x00", b"\x04\xff", b"\x04\x01", b"\x39\x00"):
             with pytest.raises(ATT_Error) as refused:
                 await phone.write(LOCAL_TIME, value)
-            assert refused.value.error_code == OUT_OF_RANGE
+            assert refused.value.error_code == DATA_FIELD_IGNORED
         with pytest.raises(ATT_Error) as refused:
             await phone.write(LOCAL_TIME, b"\x04")
         assert refused.value.error_code == ErrorCode.INVALID_ATTRIBUTE_LENGTH

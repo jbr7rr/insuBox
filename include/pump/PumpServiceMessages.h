@@ -160,6 +160,12 @@ struct SetClock
     time_t time{0};
 };
 
+/// Sent by PumpService when the clock, time zone, or DST offset changes.
+struct CurrentTimeChanged
+{
+    uint8_t adjustReason{0U};
+};
+
 /// The user chose a time zone on the pump. This also answers a waiting time zone from the phone.
 struct SetTimeZone
 {

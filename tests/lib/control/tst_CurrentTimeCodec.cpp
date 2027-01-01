@@ -40,6 +40,14 @@ TEST(CurrentTimeCodecTest, encode_Should_SendMondayAsOne)
     EXPECT_EQ((*value)[7], 1U);
 }
 
+TEST(CurrentTimeCodecTest, encode_Should_SetAdjustReasonByte)
+{
+    constexpr uint8_t REASON = 0x05U;
+    const auto value = encodeCurrentTime(SUNDAY, REASON);
+    ASSERT_TRUE(value.has_value());
+    EXPECT_EQ((*value)[9], REASON);
+}
+
 TEST(CurrentTimeCodecTest, decode_Should_ReturnUnixTime)
 {
     const auto time = decodeCurrentTime(SUNDAY_VALUE.data(), SUNDAY_VALUE.size());

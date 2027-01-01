@@ -4,6 +4,7 @@
 #include <ble/BleServiceMessages.h>
 #include <cerrno>
 #include <control/ControlService.h>
+#include <control/CtsEnums.h>
 #include <events/EventDispatcher.h>
 #include <gtest/gtest.h>
 #include <power/PowerServiceMessages.h>
@@ -37,6 +38,8 @@ namespace
 {
     int sCtsInitCalls = 0;
     int sCtsUpdateCalls = 0;
+    int sCtsNotifyCalls = 0;
+    uint8_t sLastAdjustReason = 0U;
     TimeZoneSetting sLastTimeZone{};
 
     void runWork()
@@ -57,6 +60,12 @@ namespace bt_cts
         ++sCtsUpdateCalls;
         sLastTimeZone = timeZone;
     }
+
+    void notifyCurrentTime(uint8_t adjustReason)
+    {
+        ++sCtsNotifyCalls;
+        sLastAdjustReason = adjustReason;
+    }
 } // namespace bt_cts
 
 class ControlServiceTest : public ::testing::Test
@@ -66,6 +75,8 @@ protected:
     {
         sCtsInitCalls = 0;
         sCtsUpdateCalls = 0;
+        sCtsNotifyCalls = 0;
+        sLastAdjustReason = 0U;
         sLastTimeZone = {};
         resetFakeGattNotify();
     }
@@ -101,6 +112,22 @@ TEST_F(ControlServiceTest, therapySnapshot_Should_ForwardTimeZoneToCts)
     EXPECT_EQ(sCtsUpdateCalls, 1);
     EXPECT_EQ(sLastTimeZone.source, TimeZoneSource::OTHER);
     EXPECT_EQ(sLastTimeZone.offsets.standardOffsetMinutes, 120);
+}
+
+TEST_F(ControlServiceTest, currentTimeChanged_Should_ForwardAdjustReasonToCts)
+{
+    // Arrange
+    ControlService service(mDispatcher);
+    service.init();
+    constexpr uint8_t REASON = static_cast<uint8_t>(CtsAdjustReason::CHANGE_OF_TIME_ZONE) |
+                               static_cast<uint8_t>(CtsAdjustReason::MANUAL_TIME_UPDATE);
+
+    // Act
+    mDispatcher.dispatch(CurrentTimeChanged{REASON});
+
+    // Assert
+    EXPECT_EQ(sCtsNotifyCalls, 1);
+    EXPECT_EQ(sLastAdjustReason, REASON);
 }
 
 TEST_F(ControlServiceTest, batteryStatus_Should_ForwardToBas)

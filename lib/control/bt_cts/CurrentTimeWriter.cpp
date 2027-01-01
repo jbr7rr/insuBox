@@ -2,6 +2,7 @@
 #include "CurrentTimeCodec.h"
 
 #include <pump/PumpServiceMessages.h>
+#include <zephyr/sys/byteorder.h>
 
 namespace
 {
@@ -19,7 +20,14 @@ namespace
 
 namespace bt_cts
 {
-    SetTimeResult writeCurrentTime(const uint8_t *data, size_t len, EventDispatcher &dispatcher, const IClock &clock)
+    std::optional<CurrentTimeValue> encodeCurrentTime(time_t utc, const TimeZoneSetting &setting, uint8_t adjustReason)
+    {
+        const time_t localTime = setting.isValid() ? utc + local_time::offsetSeconds(setting.zone(), utc) : utc;
+        return encodeCurrentTime(localTime, adjustReason);
+    }
+
+    SetTimeResult writeCurrentTime(const uint8_t *data, size_t len, EventDispatcher &dispatcher, const IClock &clock,
+                                   const TimeZoneSetting &setting)
     {
         if (data == nullptr || len != CURRENT_TIME_LEN)
         {
@@ -30,9 +38,33 @@ namespace bt_cts
         {
             return SetTimeResult::INVALID_VALUE;
         }
-        dispatcher.dispatch(SetClock{*time}); // PumpService sets the clock before this returns
+        time_t utc = *time;
+        if (setting.isValid())
+        {
+            const TimeZone zone = setting.zone();
+            const CivilTime local{
+                .year = static_cast<int32_t>(sys_get_le16(data)),
+                .month = data[2],
+                .day = data[3],
+                .hour = data[4],
+                .minute = data[5],
+                .second = data[6],
+            };
+            const UtcMatches matches = local_time::toUtc(zone, local);
+            if (matches.count == 0U)
+            {
+                return SetTimeResult::INVALID_VALUE;
+            }
+            utc = matches.first;
+            if (matches.count == 2U &&
+                local_time::offsetSeconds(zone, clock.now()) == local_time::offsetSeconds(zone, matches.second))
+            {
+                utc = matches.second;
+            }
+        }
+        dispatcher.dispatch(SetClock{utc}); // PumpService sets the clock before this returns
         const time_t now = clock.now();
-        const bool isSet = now >= *time && now <= *time + READ_BACK_TOLERANCE_SECONDS;
+        const bool isSet = now >= utc && now <= utc + READ_BACK_TOLERANCE_SECONDS;
         return isSet ? SetTimeResult::OK : SetTimeResult::CLOCK_FAILED;
     }
 
