@@ -6,7 +6,10 @@
 #include <pump/ActiveAnnunciations.h>
 #include <pump/PumpService.h>
 #include <pump/VirtualPumpDevice.h>
+#include <utils/ZmsStorage.h>
 #include <zephyr/kernel.h>
+#include <zephyr/kvss/zms.h>
+#include <zephyr/settings/settings.h>
 
 #include <optional>
 #include <vector>
@@ -524,6 +527,7 @@ TEST(PumpServiceInitFailureTest, StorageInitFailureLatchesFaultLockout)
     svc.init();
 
     // Assert
+    EXPECT_TRUE(svc.hasInitFailure());
     EXPECT_TRUE(svc.getSafetySupervisor().isFaulted());
 
     // Arrange
@@ -539,6 +543,142 @@ TEST(PumpServiceInitFailureTest, StorageInitFailureLatchesFaultLockout)
     ASSERT_EQ(rejections.size(), 2U);
     EXPECT_EQ(rejections[0].reason, SafetyRejectReason::FAULT_LOCKOUT);
     EXPECT_EQ(rejections[1].reason, SafetyRejectReason::FAULT_LOCKOUT);
+}
+
+TEST(PumpServiceStartupTest, RunsDeviceInitAndPublishesSnapshotOnWorkerBeforeReturning)
+{
+    // arrange
+    EventDispatcher dispatcher;
+    StrictMock<MockPumpDevice> device;
+    InMemoryStorage storage;
+    FakeClock clock{1700006400};
+    TestablePumpService service(dispatcher, device, storage, clock);
+    auto caller = k_current_get();
+    k_tid_t worker = nullptr;
+    bool snapshotPublished = false;
+    allowAudioCalls(device);
+    ASSERT_TRUE(dispatcher.subscribe<PumpTherapySnapshot>([&](const auto &) {
+        EXPECT_NE(worker, nullptr);
+        EXPECT_EQ(k_current_get(), worker);
+        snapshotPublished = true;
+    }));
+    EXPECT_CALL(device, init()).WillOnce([&] { worker = k_current_get(); });
+
+    // act
+    service.init();
+
+    // assert
+    EXPECT_FALSE(service.hasInitFailure());
+    EXPECT_NE(worker, caller);
+    EXPECT_TRUE(snapshotPublished);
+}
+
+TEST(PumpServiceStartupTest, TimeoutCannotBeClearedByLateDeviceInitialization)
+{
+    // arrange
+    EventDispatcher dispatcher;
+    StrictMock<MockPumpDevice> device;
+    InMemoryStorage storage;
+    FakeClock clock{1700006400};
+    k_sem releaseDevice{};
+    k_sem_init(&releaseDevice, 0, 1);
+    TestablePumpService service(dispatcher, device, storage, clock);
+    allowAudioCalls(device);
+    EXPECT_CALL(device, init()).WillOnce([&] { (void)k_sem_take(&releaseDevice, K_SECONDS(6)); });
+    bool accepted = false;
+    ASSERT_TRUE(dispatcher.subscribe<RequestAnswer>([&](const auto &answer) { accepted |= answer.accepted; }));
+
+    // act: device returns after the caller has already timed out.
+    service.init();
+    EXPECT_TRUE(service.hasInitFailure());
+    k_sem_give(&releaseDevice);
+    service.flushCommands();
+    dispatcher.dispatch(StorageFaultReset{});
+    dispatcher.dispatch(ResumeTherapy{{RequestSource::PHONE, 1U}});
+    service.flushCommands();
+
+    // assert
+    EXPECT_TRUE(service.hasInitFailure());
+    EXPECT_TRUE(service.getSafetySupervisor().hasFault(FaultLockoutFlags::STORAGE));
+    EXPECT_FALSE(accepted);
+}
+
+TEST(PumpServiceStartupTest, SubmissionFailureDoesNotInitializeDeviceOrAcceptTherapy)
+{
+    // arrange
+    static K_THREAD_STACK_DEFINE(stack, 4096);
+    static k_work_q queue{};
+    k_work_queue_start(&queue, stack, K_THREAD_STACK_SIZEOF(stack), 5, nullptr);
+    ASSERT_GE(k_work_queue_drain(&queue, true), 0);
+    EventDispatcher dispatcher;
+    StrictMock<MockPumpDevice> device;
+    InMemoryStorage storage;
+    FakeClock clock{1700006400};
+    TestablePumpService service(dispatcher, device, storage, clock, queue);
+    std::optional<RequestAnswer> reply;
+    ASSERT_TRUE(dispatcher.subscribe<RequestAnswer>([&](const auto &answer) { reply = answer; }));
+    EXPECT_CALL(device, init()).Times(0);
+
+    // act
+    service.init();
+    dispatcher.dispatch(ResumeTherapy{{RequestSource::PHONE, 1U}});
+
+    // assert
+    EXPECT_TRUE(service.hasInitFailure());
+    ASSERT_TRUE(reply.has_value());
+    EXPECT_FALSE(reply->accepted);
+    EXPECT_EQ(reply->reason, SafetyRejectReason::FAULT_LOCKOUT);
+}
+
+TEST(PumpServiceStartupTest, BootClampWritesBackWhenZmsNeedsGarbageCollection)
+{
+    // arrange: leave a profile above the stored limit and less than one BASAL record of free sector space.
+    constexpr uint32_t fillerKey = StorageKey::MAX_APP_KEY - 1U;
+    ZmsStorage storage;
+    ASSERT_EQ(storage.init(), 0);
+    {
+        DeliveryLedger ledger(storage);
+        ASSERT_EQ(ledger.init(), 0);
+        BasalProfile profile{};
+        profile.segmentCount = 1U;
+        profile.segments[0] = {0U, 3.0f};
+        ASSERT_EQ(ledger.saveBasalProfile(profile), 0);
+        auto limits = ledger.getSafetyLimits();
+        limits.maxBasalRateUph = 1.0f;
+        ASSERT_EQ(ledger.saveSafetyLimits(limits), 0);
+    }
+    void *rawFs = nullptr;
+    ASSERT_EQ(settings_storage_get(&rawFs), 0);
+    ASSERT_NE(rawFs, nullptr);
+    auto *fs = static_cast<zms_fs *>(rawFs);
+    std::array<uint8_t, 128> filler{};
+    for (uint16_t i = 0; i < 256U && zms_active_sector_free_space(fs) >= 200; ++i)
+    {
+        filler[0] = static_cast<uint8_t>(i);
+        ASSERT_EQ(storage.write(fillerKey, filler.data(), filler.size()), 0);
+    }
+    const auto freeBytes = zms_active_sector_free_space(fs);
+    ASSERT_GE(freeBytes, 0);
+    ASSERT_LT(freeBytes, 200);
+    const uint64_t originalSector = fs->ate_wra >> 32;
+
+    EventDispatcher dispatcher;
+    StrictMock<MockPumpDevice> device;
+    FakeClock clock{0};
+    TestablePumpService service(dispatcher, device, storage, clock);
+    allowAudioCalls(device);
+    EXPECT_CALL(device, init()).Times(1);
+
+    // act
+    service.init();
+
+    // assert: the BASAL write advanced the active sector during startup.
+    EXPECT_FALSE(service.hasInitFailure());
+    EXPECT_NE(fs->ate_wra >> 32, originalSector);
+    EXPECT_FLOAT_EQ(service.getDeliveryLedger().getBasalProfile().segments[0].rateUph, 1.0f);
+    EXPECT_EQ(storage.remove(fillerKey), 0);
+    EXPECT_EQ(storage.remove(StorageKey::BASAL), 0);
+    EXPECT_EQ(storage.remove(StorageKey::LIMITS), 0);
 }
 
 TEST(PumpServiceRecoveryTest, StorageFaultResetPreservesHealthyLimitsAndRequiresReprime)
