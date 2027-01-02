@@ -1891,8 +1891,7 @@ void PumpService::handleBasalProfileUpdate(const BasalProfileUpdate &update)
         {
             decision = refuse(SafetyRejectReason::INVALID_INPUT);
         }
-        else if ((update.expectedRevision != 0U && update.expectedRevision != mLedger.getBasalTemplateRevision()) ||
-                 (update.request.source == RequestSource::PUMP_SCREEN && target != activeTemplate))
+        else if (update.expectedRevision != 0U && update.expectedRevision != mLedger.getBasalTemplateRevision())
         {
             decision = refuse(SafetyRejectReason::STALE_REQUEST);
         }

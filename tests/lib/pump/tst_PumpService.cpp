@@ -4557,6 +4557,45 @@ TEST_F(TherapyRequestTest, basalTemplateEdit_Should_RejectStaleDraft_When_PhoneA
     EXPECT_FLOAT_EQ(mService.getBasalScheduler().getProfile().segments[0].rateUph, 0.5f);
 }
 
+TEST_F(TherapyRequestTest, basalTemplateEdit_Should_AllowScreenEditOfInactiveSlotWithCurrentRevision)
+{
+    // Arrange: slot 1 is active at 3.0 U/h; configure inactive slot 2 at 0.5 U/h
+    BasalProfile slot2 = mService.getDeliveryLedger().getBasalProfile();
+    slot2.segments[0].rateUph = 0.5f;
+    dispatchAndFlush(BasalProfileUpdate{slot2, {}, 2U});
+    ASSERT_EQ(mSnapshot.activeBasalTemplate, 1U);
+    mAnswers.clear();
+
+    // Act 1: screen edits inactive slot 2 with the current revision
+    BasalProfile editedSlot2 = slot2;
+    editedSlot2.segments[0].rateUph = 1.25f;
+    dispatchAndFlush(BasalProfileUpdate{editedSlot2, RequestId{RequestSource::PUMP_SCREEN, 44U}, 2U,
+                                        mSnapshot.basalTemplateRevision});
+
+    // Assert 1: accepted, slot 2 updated, active slot 1 and scheduler untouched
+    ASSERT_EQ(mAnswers.size(), 1U);
+    EXPECT_EQ(mAnswers[0].request.source, RequestSource::PUMP_SCREEN);
+    EXPECT_EQ(mAnswers[0].request.number, 44U);
+    EXPECT_TRUE(mAnswers[0].accepted);
+    EXPECT_FLOAT_EQ(mService.getDeliveryLedger().getBasalTemplates().slot(2U).segments[0].rateUph, 1.25f);
+    EXPECT_FLOAT_EQ(mService.getBasalScheduler().getProfile().segments[0].rateUph, 3.0f);
+    mAnswers.clear();
+
+    // Act 2: screen creates empty slot 3 with the current revision
+    BasalProfile slot3{};
+    slot3.segmentCount = 1U;
+    slot3.segments[0] = BasalSegment{0U, 0.75f};
+    dispatchAndFlush(
+        BasalProfileUpdate{slot3, RequestId{RequestSource::PUMP_SCREEN, 45U}, 3U, mSnapshot.basalTemplateRevision});
+
+    // Assert 2: accepted, slot 3 configured, active slot 1 still running
+    ASSERT_EQ(mAnswers.size(), 1U);
+    EXPECT_TRUE(mAnswers[0].accepted);
+    EXPECT_NE(mSnapshot.configuredBasalTemplates & BasalProfileTemplates::maskFor(3U), 0U);
+    EXPECT_FLOAT_EQ(mService.getDeliveryLedger().getBasalTemplates().slot(3U).segments[0].rateUph, 0.75f);
+    EXPECT_EQ(mSnapshot.activeBasalTemplate, 1U);
+}
+
 TEST_F(TherapyRequestTest, basalLimitReduction_Should_BeAtomicOnStorageFailure)
 {
     // Arrange: failing the single THERAPY_CONFIG write leaves both limits and active basal unchanged.

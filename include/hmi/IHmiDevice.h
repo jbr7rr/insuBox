@@ -102,6 +102,26 @@ public:
     }
 
     /**
+     * @brief Request activating one configured basal profile template.
+     *
+     * @param templateNumber 1-based template slot (`1..BasalProfileTemplates::COUNT`).
+     */
+    virtual void basalTemplateActivateRequest(uint8_t templateNumber)
+    {
+        (void)templateNumber;
+    }
+
+    /**
+     * @brief Request resetting one configured, non-active basal profile template.
+     *
+     * @param templateNumber 1-based template slot (`1..BasalProfileTemplates::COUNT`).
+     */
+    virtual void basalTemplateResetRequest(uint8_t templateNumber)
+    {
+        (void)templateNumber;
+    }
+
+    /**
      * @brief Request updating persisted patient-type and therapy safety limits.
      *
      * @param limits Validated safety limits configuration to persist and enforce.

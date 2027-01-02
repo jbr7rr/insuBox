@@ -852,3 +852,30 @@ TEST_F(HmiServiceTest, basalTemplateRead_Should_ForwardOnlyMatchingScreenView)
     EXPECT_EQ(delivered.revision, 9U);
     EXPECT_FLOAT_EQ(delivered.profile.segments[0].rateUph, 1.25f);
 }
+
+TEST_F(HmiServiceTest, basalTemplateActivateAndReset_Should_DispatchScreenRequests)
+{
+    // Arrange
+    BasalTemplateActivate receivedActivate{};
+    BasalTemplateReset receivedReset{};
+    int resetCount = 0;
+    ASSERT_TRUE(mEventDispatcher.subscribe<BasalTemplateActivate>(
+        [&](const BasalTemplateActivate &req) { receivedActivate = req; }));
+    ASSERT_TRUE(mEventDispatcher.subscribe<BasalTemplateReset>([&](const BasalTemplateReset &req) {
+        receivedReset = req;
+        ++resetCount;
+    }));
+
+    // Act
+    auto &cb = static_cast<IHmiCallback &>(mHmiService);
+    cb.basalTemplateActivateRequest(2U);
+    cb.basalTemplateResetRequest(0U); // Invalid slot must be ignored
+    cb.basalTemplateResetRequest(3U);
+
+    // Assert
+    EXPECT_EQ(receivedActivate.templateNumber, 2U);
+    EXPECT_EQ(receivedActivate.request.source, RequestSource::PUMP_SCREEN);
+    EXPECT_EQ(resetCount, 1);
+    EXPECT_EQ(receivedReset.templateMask, BasalProfileTemplates::maskFor(3U));
+    EXPECT_EQ(receivedReset.request.source, RequestSource::PUMP_SCREEN);
+}
