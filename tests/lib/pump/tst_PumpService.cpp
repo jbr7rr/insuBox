@@ -5851,6 +5851,58 @@ TEST_F(PumpServiceTest, StorageFaultReset_Should_StopTherapyWhenLimitsDamagedAnd
         EXPECT_FLOAT_EQ(svc.getSafetySupervisor().getLimits().maxSingleBolusUnits, 2.0f);
         EXPECT_FALSE(svc.getSafetySupervisor().isTherapyStopped());
     }
+
+    // Case 3: pre-recovery HMI basal edit at stale revision is rejected after temporary read error clears
+    {
+        InMemoryStorage storage;
+        storeUtcTimeZone(storage);
+        {
+            DeliveryLedger setup(storage);
+            ASSERT_EQ(setup.init(), 0);
+            BasalProfile profile{};
+            profile.segmentCount = 1U;
+            profile.segments[0] = BasalSegment{0U, 1.0f};
+            ASSERT_EQ(setup.saveBasalProfile(profile), 0);
+        }
+        storage.setFailReadKey(StorageKey::THERAPY_CONFIG, -EIO);
+
+        EventDispatcher disp;
+        ::testing::NiceMock<MockPumpDevice> dev;
+        FakeClock clock{1700000000};
+        TestablePumpService svc(disp, dev, storage, clock);
+        allowAudioCalls(dev);
+        PumpTherapySnapshot lastSnap{};
+        disp.subscribe<PumpTherapySnapshot>([&lastSnap](const PumpTherapySnapshot &snap) { lastSnap = snap; });
+        std::vector<RequestAnswer> answers;
+        disp.subscribe<RequestAnswer>([&answers](const RequestAnswer &answer) { answers.push_back(answer); });
+
+        svc.init();
+        ASSERT_TRUE(svc.getSafetySupervisor().hasFault(FaultLockoutFlags::STORAGE));
+        const uint32_t preRecoveryRevision = lastSnap.basalTemplateRevision;
+
+        // Act: clear read error, recover stored 1.0 U/h profile, then submit stale HMI draft from pre-recovery revision
+        storage.clearFailReadKey();
+        disp.dispatch(StorageFaultReset{});
+        svc.flushCommands();
+        ASSERT_FALSE(svc.getSafetySupervisor().hasFault(FaultLockoutFlags::STORAGE));
+        EXPECT_GT(lastSnap.basalTemplateRevision, preRecoveryRevision);
+
+        BasalProfile staleDraft{};
+        staleDraft.segmentCount = 1U;
+        staleDraft.segments[0] = BasalSegment{0U, 0.25f};
+        answers.clear();
+        disp.dispatch(
+            BasalProfileUpdate{staleDraft, RequestId{RequestSource::PUMP_SCREEN, 7U}, 1U, preRecoveryRevision});
+        svc.flushCommands();
+
+        // Assert: stale edit rejected and stored 1.0 U/h profile remains unchanged
+        ASSERT_EQ(answers.size(), 1U);
+        EXPECT_FALSE(answers[0].accepted);
+        EXPECT_EQ(answers[0].reason, SafetyRejectReason::STALE_REQUEST);
+        DeliveryLedger check(storage);
+        ASSERT_EQ(check.init(), 0);
+        EXPECT_FLOAT_EQ(check.getBasalProfile().segments[0].rateUph, 1.0f);
+    }
 }
 
 TEST_F(PumpServiceTest, StorageFaultReset_Should_MergeRecoveredFaultOnPartialFailureAndEmitAnnunciation)

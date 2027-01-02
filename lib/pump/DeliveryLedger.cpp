@@ -820,6 +820,7 @@ int DeliveryLedger::recoverTherapyConfig(bool &limitsWereReset)
     const BlobStatus status = loadTherapyConfig();
     if (status == BlobStatus::OK)
     {
+        ++mBasalTemplateRevision;
         mCorruptKeysMask = static_cast<uint8_t>(mCorruptKeysMask & ~CORRUPT_THERAPY_CONFIG);
         return 0;
     }
@@ -1066,6 +1067,7 @@ int DeliveryLedger::resetCorruptedState(time_t now)
         mStorageInitFailed = false;
         // Reload persisted state first so healthy keys (limits, profile, history, faults) are preserved
         (void)loadAllState();
+        ++mBasalTemplateRevision;
     }
 
     int firstErr = 0;
