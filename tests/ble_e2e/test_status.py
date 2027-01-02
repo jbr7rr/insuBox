@@ -20,6 +20,7 @@ from ble_common.phone import (
     SERIAL_NUMBER,
     SYSTEM_ID,
 )
+from ble_common.pump import SerialPump
 from ble_common.steps import (
     RUN,
     STOP,
@@ -164,12 +165,18 @@ async def test_requests_the_pump_cannot_answer(pump, new_phone):
 
 
 @pytest.mark.virtual_only
-async def test_pump_only_runs_after_a_time_zone_is_chosen(pump, new_phone):
+async def test_pump_only_runs_after_a_time_zone_is_chosen(pump, new_phone, request):
+    if isinstance(pump, SerialPump) and not request.config.getoption("--fresh-flash"):
+        pytest.skip("requires unset time zone; erase storage and rerun standalone with --fresh-flash")
     phone = await new_phone()
     await pair(pump, phone)
     await prepare_hardware_pump(pump)
     await pump.command("ib dispatch PrimeRequest", r"[Dd]ispatched")
-    await asyncio.sleep(2)
+
+    async def operational():
+        return (await phone.read(IDD_STATUS))[1]
+
+    await wait_until(operational, 0x96, timeout=15)
     assert (await phone.read(IDD_STATUS))[0] == STOP
 
     await set_time_zone(pump, "Europe/Amsterdam")
@@ -181,20 +188,26 @@ async def test_delivered_insulin_is_counted(pump, new_phone):
     phone = await new_phone()
     await pair(pump, phone)
     reader = await phone.subscribe(IDD_STATUS_READER)
-    assert await ask(reader, DAILY_TOTAL) == bytes.fromhex("9A03 0000 0000 0000")
-    assert await ask(reader, DELIVERED_INSULIN) == bytes.fromhex("CF03 000000FE 000000FE")
+    daily_before = await ask(reader, DAILY_TOTAL)
+    delivered_before = await ask(reader, DELIVERED_INSULIN)
+    if not isinstance(pump, SerialPump):
+        assert daily_before == bytes.fromhex("9A03 0000 0000 0000")
+        assert delivered_before == bytes.fromhex("CF03 000000FE 000000FE")
     assert await ask(reader, RESET_STATUS) == RESET_DONE
+    bolus_before = sfloat(delivered_before[2:4])
+    daily_bolus_before = sfloat(daily_before[2:4])
 
     await get_ready(pump, phone)
     await pump.command("ib bolus 1", r"[Dd]ispatched")
 
-    async def bolus_total():
-        return (await ask(reader, DELIVERED_INSULIN))[:6]
+    async def bolus_incremented():
+        raw = await ask(reader, DELIVERED_INSULIN)
+        return raw[:2] == bytes.fromhex("CF03") and abs(sfloat(raw[2:4]) - (bolus_before + 1.0)) <= 0.01
 
-    await wait_until(bolus_total, bytes.fromhex("CF03 640000FE"), timeout=30)
+    await wait_until(bolus_incremented, True, timeout=30)
     daily = await ask(reader, DAILY_TOTAL)
     assert daily[:2] == bytes.fromhex("9A03")
-    assert sfloat(daily[2:4]) == pytest.approx(1.0)
+    assert sfloat(daily[2:4]) == pytest.approx(daily_bolus_before + 1.0, abs=0.01)
     assert sfloat(daily[6:8]) == pytest.approx(sfloat(daily[2:4]) + sfloat(daily[4:6]), abs=0.01)
     assert (await phone.read(IDD_STATUS_CHANGED))[0] & 0x10
 
@@ -312,8 +325,15 @@ async def test_stop_is_kept_after_a_restart(pump, new_phone):
     await wait_until(lambda: read_therapy(phone), STOP)
     await pump.reboot()
     await reconnect(phone)
+    if isinstance(pump, SerialPump):
+        await pump.command(f"ib dispatch SetClock {int(time.time())}", r"Dispatched SetClock")
+    await pump.command("ib dispatch PrimeRequest", r"[Dd]ispatched")
+
+    async def operational():
+        return (await phone.read(IDD_STATUS))[1]
+
+    await wait_until(operational, 0x96, timeout=15)
     assert await read_therapy(phone) == STOP
 
     await pump.command("ib dispatch ResumeTherapy", r"[Dd]ispatched")
-    await pump.command("ib dispatch PrimeRequest", r"[Dd]ispatched")
     await wait_until(lambda: read_therapy(phone), RUN)
