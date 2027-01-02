@@ -5852,7 +5852,8 @@ TEST_F(PumpServiceTest, StorageFaultReset_Should_StopTherapyWhenLimitsDamagedAnd
         EXPECT_FALSE(svc.getSafetySupervisor().isTherapyStopped());
     }
 
-    // Case 3: pre-recovery HMI basal edit at stale revision is rejected after temporary read error clears
+    // Case 3: pre-recovery HMI basal edit at stale revision is rejected after temporary read or init error clears
+    for (const bool failInit : {false, true})
     {
         InMemoryStorage storage;
         storeUtcTimeZone(storage);
@@ -5864,7 +5865,14 @@ TEST_F(PumpServiceTest, StorageFaultReset_Should_StopTherapyWhenLimitsDamagedAnd
             profile.segments[0] = BasalSegment{0U, 1.0f};
             ASSERT_EQ(setup.saveBasalProfile(profile), 0);
         }
-        storage.setFailReadKey(StorageKey::THERAPY_CONFIG, -EIO);
+        if (failInit)
+        {
+            storage.setFailInit(true);
+        }
+        else
+        {
+            storage.setFailReadKey(StorageKey::THERAPY_CONFIG, -EIO);
+        }
 
         EventDispatcher disp;
         ::testing::NiceMock<MockPumpDevice> dev;
@@ -5879,8 +5887,11 @@ TEST_F(PumpServiceTest, StorageFaultReset_Should_StopTherapyWhenLimitsDamagedAnd
         svc.init();
         ASSERT_TRUE(svc.getSafetySupervisor().hasFault(FaultLockoutFlags::STORAGE));
         const uint32_t preRecoveryRevision = lastSnap.basalTemplateRevision;
+        EXPECT_GT(preRecoveryRevision, 0U);
 
-        // Act: clear read error, recover stored 1.0 U/h profile, then submit stale HMI draft from pre-recovery revision
+        // Act: clear storage error, recover stored 1.0 U/h profile, then submit stale HMI draft from pre-recovery
+        // revision
+        storage.setFailInit(false);
         storage.clearFailReadKey();
         disp.dispatch(StorageFaultReset{});
         svc.flushCommands();

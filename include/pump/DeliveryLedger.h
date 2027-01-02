@@ -679,7 +679,7 @@ private:
     TimeZoneSetting mTimeZone{};
     uint32_t mBasalHistorySequence{0U};
     uint8_t mBasalHistoryMask{0U};
-    uint32_t mBasalTemplateRevision{0U};
+    uint32_t mBasalTemplateRevision{1U};
     bool mStorageInitFailed{false};
     int64_t mMissedShiftSec{0};  ///< Total of the clock corrections in flash that the history missed.
     int64_t mAppliedShiftSec{0}; ///< Part of that total that the history already contains.
