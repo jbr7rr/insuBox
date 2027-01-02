@@ -796,6 +796,58 @@ TEST(PumpServiceStartupTest, ClockSetWritesThePendingBootClampGroupOnce)
     EXPECT_EQ(block, 2U);
 }
 
+TEST(PumpServiceStartupTest, PreClockLimitCutsCoalesceToEffectiveProfileHistory)
+{
+    // arrange: boot with no clock and a stored active profile above the limit.
+    constexpr time_t now = 1700006400;
+    InMemoryStorage storage;
+    DeliveryLedger setup(storage);
+    ASSERT_EQ(setup.init(), 0);
+    BasalProfile profile{};
+    profile.segmentCount = 1U;
+    profile.segments[0] = {0U, 3.0f};
+    ASSERT_EQ(setup.saveBasalProfile(profile), 0);
+    ASSERT_EQ(setup.flushBasalTemplateHistory(now), 0);
+    const uint32_t firstSequence = setup.getNextLogSequence();
+    auto limits = setup.getSafetyLimits();
+    limits.maxBasalRateUph = 1.0f;
+    ASSERT_EQ(setup.saveSafetyLimits(limits), 0);
+
+    EventDispatcher dispatcher;
+    StrictMock<MockPumpDevice> device;
+    FakeClock clock{0};
+    TestablePumpService service(dispatcher, device, storage, clock);
+    allowAudioCalls(device);
+    EXPECT_CALL(device, init()).Times(1);
+    service.init();
+    ASSERT_FALSE(service.hasInitFailure());
+
+    // act: apply two further limit cuts while the clock is still unset, then reboot and set the clock.
+    limits.maxBasalRateUph = 0.5f;
+    dispatcher.dispatch(SafetyLimitsUpdate{limits});
+    service.flushCommands();
+    limits.maxBasalRateUph = 0.25f;
+    dispatcher.dispatch(SafetyLimitsUpdate{limits});
+    service.flushCommands();
+
+    DeliveryLedger rebooted(storage);
+    ASSERT_EQ(rebooted.init(), 0);
+    ASSERT_EQ(rebooted.flushBasalTemplateHistory(now + 120), 0);
+
+    // assert: one complete group is logged for the effective 0.25 U/h profile and never duplicated.
+    std::array<LedgerLogEntry, 4> records{};
+    size_t count = 0U;
+    ASSERT_TRUE(rebooted.readLogPageBySequence(firstSequence, records.data(), records.size(), count));
+    ASSERT_EQ(count, 1U);
+    EXPECT_EQ(records[0].type, LedgerEventType::BASAL_PROFILE_BLOCK_CHANGED);
+    EXPECT_FLOAT_EQ(records[0].units, 0.25f);
+    const uint32_t nextSequence = rebooted.getNextLogSequence();
+    DeliveryLedger finalBoot(storage);
+    ASSERT_EQ(finalBoot.init(), 0);
+    EXPECT_EQ(finalBoot.flushBasalTemplateHistory(now + 180), 0);
+    EXPECT_EQ(finalBoot.getNextLogSequence(), nextSequence);
+}
+
 TEST(PumpServiceRecoveryTest, StorageFaultResetPreservesHealthyLimitsAndRequiresReprime)
 {
     // Arrange
