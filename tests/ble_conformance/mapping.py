@@ -26,6 +26,7 @@ RESULT_OUTCOMES = {"passed", "failed", "skipped", "error"}
 REVIEW_STATES = {"pending", "reviewed"}
 SUPPORT_STATES = {"supported", "not_supported", "pending"}
 HARDWARE_TARGETS = {"hardware", "hardware_v0_2", "hardware_v0_3"}
+FRESH_FLASH_CASES = {"IDS/SEN/HDE/BV-02-C"}
 TOKEN_PATTERN = re.compile(r"\(|\)|AND|OR|NOT|[A-Z]+ \d+[a-z]?/\d+")
 
 
@@ -153,12 +154,14 @@ def pending_support_ids(case: dict[str, Any]) -> list[str]:
     return unresolved
 
 
-def case_disposition(case: dict[str, Any], target: str) -> str | None:
+def case_disposition(case: dict[str, Any], target: str, fresh_flash: bool = False) -> str | None:
+    if fresh_flash and target == "hardware_virtual" and case.get("id") in FRESH_FLASH_CASES:
+        return case.get("disposition")
     overrides = case.get("target_dispositions", {})
     if isinstance(overrides, dict):
         if target in overrides:
             return overrides[target]
-        if target.startswith("hardware_") and "hardware" in overrides:
+        if target in HARDWARE_TARGETS and "hardware" in overrides:
             return overrides["hardware"]
     return case.get("disposition")
 
@@ -168,6 +171,7 @@ def resolve_target(
     explicit_target: str | None,
     has_pump_port: bool,
     has_phone_hci: bool,
+    virtual_pump: bool = False,
 ) -> tuple[str | None, list[str]]:
     """Select a target and reject target/transport mismatches before execution."""
     errors: list[str] = []
@@ -176,7 +180,10 @@ def resolve_target(
         return explicit_target, ["applicability.yaml: targets must be a mapping"]
     hardware_transport = bool(has_pump_port or has_phone_hci)
     if explicit_target is None:
-        target = "hardware" if hardware_transport else "native_sim"
+        if hardware_transport:
+            target = "hardware_virtual" if virtual_pump else "hardware"
+        else:
+            target = "native_sim"
     else:
         target = explicit_target
     if target not in targets:
@@ -186,10 +193,16 @@ def resolve_target(
         return target, [f"target {target!r} has no valid transport in applicability.yaml"]
     if bool(has_pump_port) != bool(has_phone_hci):
         errors.append("--pump-port and --phone-hci must be used together")
+    if virtual_pump and not has_pump_port:
+        errors.append("--virtual-pump requires --pump-port")
     if expected == "hardware" and not (has_pump_port and has_phone_hci):
         errors.append(f"target {target!r} needs --pump-port and --phone-hci")
     if expected == "virtual" and hardware_transport:
         errors.append(f"target {target!r} is virtual and cannot use --pump-port or --phone-hci")
+    if target == "hardware_virtual" and not virtual_pump:
+        errors.append("target 'hardware_virtual' requires --virtual-pump")
+    if target in HARDWARE_TARGETS and virtual_pump:
+        errors.append(f"target {target!r} cannot use --virtual-pump; use --target hardware_virtual")
     return target, errors
 
 
@@ -756,6 +769,7 @@ def validate_results(
     targets = applicability.get("targets", {})
     target = payload.get("target")
     filtered = bool(payload.get("filtered", False))
+    fresh_flash = bool(payload.get("fresh_flash", False))
     if not isinstance(target, str) or not target:
         errors.append("report: target is required")
         target = ""
@@ -763,13 +777,17 @@ def validate_results(
         errors.append(f"report: unknown target {target!r}")
     if not isinstance(payload.get("filtered", False), bool):
         errors.append("report: filtered must be a boolean")
+    if not isinstance(payload.get("fresh_flash", False), bool):
+        errors.append("report: fresh_flash must be a boolean")
+    elif fresh_flash and target != "hardware_virtual":
+        errors.append("report: fresh_flash is only valid for target 'hardware_virtual'")
     results = payload.get("results", [])
     if not isinstance(results, list):
         errors.append("report: results must be a list")
         results = []
 
     for case_id, case in cases.items():
-        if case_disposition(case, target) != "PENDING" and pending_support_ids(case):
+        if case_disposition(case, target, fresh_flash=fresh_flash) != "PENDING" and pending_support_ids(case):
             errors.append(
                 f"{case_id}: unresolved support: pending entries {pending_support_ids(case)} are only allowed while disposition is PENDING"
             )
@@ -800,7 +818,7 @@ def validate_results(
             continue
         seen.add(key)
         case = cases[tc]
-        disposition = case_disposition(case, target)
+        disposition = case_disposition(case, target, fresh_flash=fresh_flash)
         if disposition in {"NOT_APPLICABLE", "PENDING"}:
             errors.append(f"{tc} {variant}: result conflicts with {disposition} disposition")
             continue
@@ -874,7 +892,7 @@ def validate_results(
 
     missing_results = 0
     for case_id, case in cases.items():
-        disposition = case_disposition(case, target)
+        disposition = case_disposition(case, target, fresh_flash=fresh_flash)
         if disposition not in TEST_REQUIRED_DISPOSITIONS:
             continue
         for variant in case_variants(case):
@@ -885,7 +903,7 @@ def validate_results(
 
     expected_counts = {disposition: 0 for disposition in DISPOSITIONS}
     for case in cases.values():
-        disposition = case_disposition(case, target)
+        disposition = case_disposition(case, target, fresh_flash=fresh_flash)
         if disposition in expected_counts:
             expected_counts[disposition] += 1
     pending = expected_counts["PENDING"]
@@ -905,6 +923,7 @@ def validate_results(
     summary = {
         "target": target,
         "filtered": filtered,
+        "fresh_flash": fresh_flash,
         "full_coverage": full_coverage,
         "cases_total": len(cases),
         "pending": pending,

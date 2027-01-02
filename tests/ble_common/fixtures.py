@@ -21,20 +21,38 @@ def pytest_addoption(parser):
         help="Bumble transport of a real HCI adapter, e.g. serial:/dev/ttyACM0,1000000,rtscts. "
         "Give it twice to run the tests that need a second phone.",
     )
+    parser.addoption(
+        "--virtual-pump",
+        action="store_true",
+        default=False,
+        help="bench hardware build uses tests/ble_hw_virtual.conf (virtual pump, no power/HMI), "
+        "so virtual_only tests can run over real RF",
+    )
+    parser.addoption(
+        "--fresh-flash",
+        action="store_true",
+        default=False,
+        help="bench board storage was freshly erased before this standalone run (enables HDE/BV-02-C on hardware_virtual)",
+    )
 
 
 def pytest_configure(config):
     if bool(config.getoption("--pump-port")) != bool(config.getoption("--phone-hci")):
         raise pytest.UsageError("--pump-port and --phone-hci must be used together")
+    if config.getoption("--virtual-pump") and not config.getoption("--pump-port"):
+        raise pytest.UsageError("--virtual-pump requires --pump-port")
+    if config.getoption("--fresh-flash") and not config.getoption("--virtual-pump"):
+        raise pytest.UsageError("--fresh-flash requires --virtual-pump")
 
 
 def pytest_collection_modifyitems(config, items):
     on_hardware = bool(config.getoption("--pump-port"))
+    virtual_pump = bool(config.getoption("--virtual-pump"))
     one_phone = on_hardware and len(config.getoption("--phone-hci")) < 2
     for item in items:
         if one_phone and "two_phones" in item.keywords:
             item.add_marker(pytest.mark.skip(reason="needs a second --phone-hci"))
-        if on_hardware and "virtual_only" in item.keywords:
+        if on_hardware and not virtual_pump and "virtual_only" in item.keywords:
             item.add_marker(pytest.mark.skip(reason="needs the simulated pump or battery"))
 
 
@@ -47,7 +65,7 @@ def link():
 async def pump(request, link, tmp_path):
     port = request.config.getoption("--pump-port")
     if port:
-        target = SerialPump(port)
+        target = SerialPump(port, virtual_pump=bool(request.config.getoption("--virtual-pump")))
     else:
         target = VirtualPump(request.config.getoption("--firmware"), link, tmp_path / "flash.bin")
     try:

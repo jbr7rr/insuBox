@@ -178,14 +178,27 @@ class VirtualPump(Pump):
 class SerialPump(Pump):
     """InsuBox with an e2e test build, driven through its serial shell."""
 
-    def __init__(self, port):
+    def __init__(self, port, virtual_pump=False):
         super().__init__()
         self._serial = serial.Serial(port, 115200, timeout=0.2)
+        self._virtual_pump = virtual_pump
         self._reader = None
         self._running = True
 
     async def start(self):
         self._reader = asyncio.create_task(asyncio.to_thread(self._read, asyncio.get_running_loop()))
+        if self._virtual_pump:
+            try:
+                match = await self.command("ib status", r"Pump backend: (\w+)")
+            except AssertionError as exc:
+                raise RuntimeError(
+                    "--virtual-pump requires firmware reporting 'Pump backend: virtual' in 'ib status'"
+                ) from exc
+            backend = match.group(1)
+            if backend != "virtual":
+                raise RuntimeError(
+                    f"--virtual-pump requires virtual pump firmware, but connected board reported backend {backend!r}"
+                )
         await self.command("ib bt cancel", r"Dispatched BtPairingModeRequest")
         await self.command("ib bt forget", r"Advertising off")
 

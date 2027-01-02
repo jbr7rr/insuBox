@@ -54,6 +54,7 @@ def pytest_configure(config):
         config.getoption("--target"),
         bool(config.getoption("--pump-port")),
         bool(config.getoption("--phone-hci")),
+        bool(config.getoption("--virtual-pump")),
     )
     if errors:
         raise pytest.UsageError("; ".join(errors))
@@ -86,7 +87,9 @@ def _target(config):
     explicit = config.getoption("--target")
     if explicit:
         return explicit
-    return "hardware" if config.getoption("--pump-port") else "native_sim"
+    if config.getoption("--pump-port"):
+        return "hardware_virtual" if config.getoption("--virtual-pump") else "hardware"
+    return "native_sim"
 
 
 def pytest_runtest_setup(item):
@@ -276,6 +279,7 @@ def pytest_sessionfinish(session, exitstatus):
         "schema": 1,
         "target": _target(config),
         "filtered": bool(getattr(config, "_conformance_filtered", False)),
+        "fresh_flash": bool(config.getoption("--fresh-flash")),
         "results": results,
     }
     result_check = validate_results(applicability, cases_doc, deviations_doc, payload)

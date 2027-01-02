@@ -741,6 +741,12 @@ int ShellService::handleStatusCmd(const struct shell *sh)
         shell_print(sh, "Pump status: none");
     }
 
+#ifdef CONFIG_IB_PUMP_VIRTUAL
+    shell_print(sh, "Pump backend: virtual");
+#else
+    shell_print(sh, "Pump backend: hardware");
+#endif
+
     return handleBtStatusCmd(sh);
 }
 

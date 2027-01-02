@@ -1213,10 +1213,12 @@ cases:
     unsupported patterns are documented but not required by the procedure.
   target_dispositions:
     hardware: BLOCKED
+    hardware_virtual: BLOCKED
   blocked_prerequisite: The case is virtual_only because it primes the pump and exercises bolus, TBR, clock, therapy and alarm
-    actions through the simulated test shell; motor and reservoir control is unavailable on hardware targets.
-  blocked_follow_up: Add a documented bench procedure that primes the pump and establishes the required pattern events on
-    hardware, then run this case on the bench.
+    actions through the simulated test shell; on hardware_virtual, shared-board flash retains history across tests and violates
+    the fresh empty-store baseline.
+  blocked_follow_up: For hardware_virtual, erase the storage partition and run HDE/BV-02-C standalone with --virtual-pump
+    --fresh-flash and separate evidence. For real-motor hardware, add a documented bench procedure.
 - id: IDS/SEN/CBE/BI-05-C
   revision: IDS.TS.p1
   reference: §4.10

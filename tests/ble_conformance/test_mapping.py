@@ -13,6 +13,7 @@ import pytest
 
 from mapping import (
     CollectedCase,
+    case_disposition,
     case_variants,
     collected_from_pytest_items,
     load_inventory,
@@ -566,19 +567,24 @@ def test_deviation_requires_assertion_exception_and_location():
 
 
 @pytest.mark.parametrize(
-    ("explicit", "pump", "phone", "target", "fragment"),
+    ("explicit", "pump", "phone", "virtual_pump", "target", "fragment"),
     [
-        (None, False, False, "native_sim", None),
-        ("native_sim", False, False, "native_sim", None),
-        ("hardware_v0_3", False, False, "hardware_v0_3", "needs --pump-port"),
-        ("native_sim", True, True, "native_sim", "is virtual"),
-        ("hardware", True, True, "hardware", None),
-        ("unknown", False, False, "unknown", "unknown conformance target"),
+        (None, False, False, False, "native_sim", None),
+        ("native_sim", False, False, False, "native_sim", None),
+        ("hardware_v0_3", False, False, False, "hardware_v0_3", "needs --pump-port"),
+        ("native_sim", True, True, False, "native_sim", "is virtual"),
+        ("hardware", True, True, False, "hardware", None),
+        (None, True, True, True, "hardware_virtual", None),
+        ("hardware_virtual", True, True, True, "hardware_virtual", None),
+        ("hardware_virtual", True, True, False, "hardware_virtual", "requires --virtual-pump"),
+        ("hardware", True, True, True, "hardware", "cannot use --virtual-pump"),
+        ("hardware_v0_3", True, True, True, "hardware_v0_3", "cannot use --virtual-pump"),
+        ("unknown", False, False, False, "unknown", "unknown conformance target"),
     ],
 )
-def test_resolve_target_rejects_transport_mismatch(inventory, explicit, pump, phone, target, fragment):
+def test_resolve_target_rejects_transport_mismatch(inventory, explicit, pump, phone, virtual_pump, target, fragment):
     applicability, _, _ = inventory
-    resolved, errors = resolve_target(applicability, explicit, pump, phone)
+    resolved, errors = resolve_target(applicability, explicit, pump, phone, virtual_pump)
     assert resolved == target
     if fragment is None:
         assert errors == []
@@ -586,10 +592,163 @@ def test_resolve_target_rejects_transport_mismatch(inventory, explicit, pump, ph
         assert any(fragment in error for error in errors)
 
 
+def test_hardware_virtual_does_not_inherit_hardware_blocks(inventory):
+    _, cases_doc, _ = inventory
+    by_id = {case["id"]: case for case in cases_doc["cases"]}
+    assert case_disposition(by_id["BAS/SR/CON/BV-01-C"], "hardware") == "BLOCKED"
+    assert case_disposition(by_id["BAS/SR/CON/BV-01-C"], "hardware_v0_3") == "BLOCKED"
+    assert case_disposition(by_id["BAS/SR/CON/BV-01-C"], "hardware_virtual") == "PASS"
+    assert case_disposition(by_id["IDP/SEN/IDSA/BV-02-C"], "native_sim") == "BLOCKED"
+    assert case_disposition(by_id["IDP/SEN/IDSA/BV-02-C"], "hardware_virtual") == "PASS"
+    assert case_disposition(by_id["IDS/SEN/HDE/BV-02-C"], "hardware_virtual") == "BLOCKED"
+
+
+def test_serial_pump_virtual_backend_fails_closed():
+    import asyncio
+    from unittest.mock import MagicMock, patch
+
+    from ble_common.pump import SerialPump
+
+    async def _run(responses):
+        fake_serial = MagicMock()
+        fake_serial.in_waiting = 0
+        fake_serial.read.return_value = b""
+        with patch("ble_common.pump.serial.Serial", return_value=fake_serial):
+            pump = SerialPump("/dev/null", virtual_pump=True)
+        sent = []
+
+        async def _fake_write(data):
+            cmd = data.decode().strip()
+            sent.append(cmd)
+            for line in responses.get(cmd, []):
+                pump._on_line(line.encode())
+
+        pump._write = _fake_write
+        try:
+            await pump.start()
+        finally:
+            await pump.stop()
+        return sent
+
+    # Virtual backend succeeds and proceeds to bt cancel / forget
+    sent = asyncio.run(
+        _run(
+            {
+                "ib status": ["Pump backend: virtual"],
+                "ib bt cancel": ["Dispatched BtPairingModeRequest"],
+                "ib bt forget": ["Advertising off"],
+            }
+        )
+    )
+    assert sent == ["ib status", "ib bt cancel", "ib bt forget"]
+
+    # Hardware backend fails closed before any bt commands
+    with pytest.raises(RuntimeError, match="reported backend 'hardware'"):
+        asyncio.run(_run({"ib status": ["Pump backend: hardware"]}))
+
+    # Missing backend line fails closed
+    with pytest.raises(RuntimeError, match="Pump backend: virtual"):
+        asyncio.run(_run({"ib status": ["Pump status: none"]}))
+
+
+def test_hardware_virtual_hde_bv02_report_outcomes(inventory):
+    applicability, cases_doc, deviations_doc = inventory
+    hde = next(case for case in cases_doc["cases"] if case["id"] == "IDS/SEN/HDE/BV-02-C")
+    steps = required_ordered_ids(hde)
+
+    # Shared-board hardware_virtual: skipped is valid, passed is rejected
+    shared_skip = validate_results(
+        applicability,
+        cases_doc,
+        deviations_doc,
+        {
+            "target": "hardware_virtual",
+            "filtered": True,
+            "fresh_flash": False,
+            "results": [
+                {
+                    "case": "IDS/SEN/HDE/BV-02-C",
+                    "variant": "default",
+                    "outcome": "skipped",
+                    "skip_reason": "requires fresh empty flash store",
+                    "steps": [],
+                }
+            ],
+        },
+    )
+    assert shared_skip["errors"] == []
+    assert shared_skip["summary"]["fresh_flash"] is False
+
+    shared_pass = validate_results(
+        applicability,
+        cases_doc,
+        deviations_doc,
+        {
+            "target": "hardware_virtual",
+            "filtered": True,
+            "fresh_flash": False,
+            "results": [
+                {
+                    "case": "IDS/SEN/HDE/BV-02-C",
+                    "variant": "default",
+                    "outcome": "passed",
+                    "steps": steps,
+                }
+            ],
+        },
+    )
+    assert any("BLOCKED case expected skipped, got passed" in err for err in shared_pass["errors"])
+
+    # Standalone fresh-flash hardware_virtual: passed is valid, skipped is rejected
+    fresh_pass = validate_results(
+        applicability,
+        cases_doc,
+        deviations_doc,
+        {
+            "target": "hardware_virtual",
+            "filtered": True,
+            "fresh_flash": True,
+            "results": [
+                {
+                    "case": "IDS/SEN/HDE/BV-02-C",
+                    "variant": "default",
+                    "outcome": "passed",
+                    "steps": steps,
+                }
+            ],
+        },
+    )
+    assert fresh_pass["errors"] == []
+    assert fresh_pass["summary"]["fresh_flash"] is True
+
+    fresh_skip = validate_results(
+        applicability,
+        cases_doc,
+        deviations_doc,
+        {
+            "target": "hardware_virtual",
+            "filtered": True,
+            "fresh_flash": True,
+            "results": [
+                {
+                    "case": "IDS/SEN/HDE/BV-02-C",
+                    "variant": "default",
+                    "outcome": "skipped",
+                    "skip_reason": "unexpected skip",
+                    "steps": [],
+                }
+            ],
+        },
+    )
+    assert any("expected passed, got skipped" in err for err in fresh_skip["errors"])
+
+
 def test_target_transport_rejected_before_collection():
     for extra in (
         ["--target", "hardware_v0_3"],
         ["--target", "native_sim", "--pump-port", "/dev/null", "--phone-hci", "serial:/dev/null"],
+        ["--target", "hardware_virtual", "--pump-port", "/dev/null", "--phone-hci", "serial:/dev/null"],
+        ["--virtual-pump"],
     ):
         completed = subprocess.run(
             [
@@ -610,7 +769,7 @@ def test_target_transport_rejected_before_collection():
         )
         output = completed.stdout + completed.stderr
         assert completed.returncode != 0, output
-        assert "target" in output
+        assert "target" in output or "--virtual-pump" in output
 
 
 def _line_of(source, needle):
