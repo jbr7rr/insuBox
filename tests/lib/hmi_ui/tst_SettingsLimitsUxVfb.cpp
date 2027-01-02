@@ -286,10 +286,10 @@ TEST(SettingsLimitsUxVfbTest, SettingsMenuClickThrough)
     hmi_ui::SettingsScreen screen{};
     screen.create(lv_screen_active(), st, cb);
 
-    // Act 1 — open Phone Pairing (focused by default), then Time & Time Zone (1x DOWN)
+    // Act 1 — open Phone Pairing (focused by default), skip Flight Mode (1x DOWN), open Time & Time Zone (2x DOWN)
     input.clickEnter();
     EXPECT_EQ(ctx.openPairPhoneCount, 1);
-    input.pressDown();
+    input.pressDown(2);
     input.clickEnter();
     EXPECT_EQ(ctx.openTimeCount, 1);
 
@@ -309,8 +309,8 @@ TEST(SettingsLimitsUxVfbTest, SettingsMenuClickThrough)
     EXPECT_EQ(ctx.lastTimeout, 60U);
     ASSERT_EQ(screen.viewMode(), hmi_ui::SettingsScreen::ViewMode::MENU);
 
-    // Act 4 — navigate to Software Update (4x DOWN from Phone Pairing), click Start
-    input.pressDown(4);
+    // Act 4 — navigate to Software Update (5x DOWN from Phone Pairing), click Start
+    input.pressDown(5);
     input.clickEnter();
     ASSERT_EQ(screen.viewMode(), hmi_ui::SettingsScreen::ViewMode::USB_DFU_CONFIRM);
     input.clickEnter();

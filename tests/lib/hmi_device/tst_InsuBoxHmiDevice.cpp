@@ -125,6 +125,7 @@ namespace
         using InsuBoxHmiDevice::onBasalTemplateView;
         using InsuBoxHmiDevice::onStateUpdated;
         using InsuBoxHmiDevice::setDisplayPower;
+        using InsuBoxHmiDevice::showMainScreen;
     };
 
     bool isShown(lv_obj_t *obj, const char *text)
@@ -1102,7 +1103,8 @@ TEST(BootSplashTest, writeSplashImage_Should_ExpandIndexedLogoIntoRgb565RowsAndP
 
 TEST_F(InsuBoxHmiDeviceTest, FlightModeFromPhoneShowsNoticeAndSettingsTogglesFlightMode)
 {
-    // Arrange
+    // Arrange: reset shared screen to MainScreen regardless of previous test state
+    onQueue([]() { sDevice->showMainScreen(); });
     const int requestsBefore = sCallback.flightModeRequests;
     mState.flightMode = true;
     mState.phoneFlightModeSequence = 1U;

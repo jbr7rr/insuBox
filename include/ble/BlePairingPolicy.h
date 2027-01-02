@@ -11,6 +11,8 @@
  */
 namespace ble_pairing_policy
 {
+    inline constexpr const char *FLIGHT_MODE_SETTING_KEY = "ib/ble/flight_mode";
+
     enum class AdvertisingMode : uint8_t
     {
         OFF,         ///< Silent.

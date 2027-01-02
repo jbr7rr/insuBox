@@ -3,6 +3,7 @@
 #include "IdsCommandHandler.h"
 #include "IdsReadModel.h"
 #include "bt_ids.h"
+#include <ble/BlePairingPolicy.h>
 #include <ble/BleServiceMessages.h>
 #include <control/bt_ids/InsulinDeliveryDevice.h>
 
@@ -342,6 +343,16 @@ namespace
         }
     }
 
+    int persistFlightMode(bool enable)
+    {
+        if (!IS_ENABLED(CONFIG_SETTINGS))
+        {
+            return 0;
+        }
+        const uint8_t value = enable ? 1U : 0U;
+        return settings_save_one(ble_pairing_policy::FLIGHT_MODE_SETTING_KEY, &value, sizeof(value));
+    }
+
     void onFlightModeIndicated(struct bt_conn *conn, struct bt_gatt_indicate_params *params, uint8_t err)
     {
         ARG_UNUSED(conn);
@@ -352,10 +363,17 @@ namespace
             trigger = sFlightModePendingConfirm;
             sFlightModePendingConfirm = false;
         }
-        if (trigger && err == 0U && sDispatcher != nullptr)
+        if (!trigger)
+        {
+            return;
+        }
+        if (err == 0U && sDispatcher != nullptr)
         {
             sDispatcher->dispatch<BtFlightModeRequest>({true, true});
+            return;
         }
+        // Indication was not confirmed by the phone: revert pre-persisted flight mode flag.
+        (void)persistFlightMode(false);
     }
 
     /**
@@ -398,8 +416,11 @@ namespace
         {
             if (onConfirm != nullptr)
             {
-                utils::lock_guard lock(sMutex);
-                sFlightModePendingConfirm = false;
+                {
+                    utils::lock_guard lock(sMutex);
+                    sFlightModePendingConfirm = false;
+                }
+                (void)persistFlightMode(false);
             }
             release(indication); // The phone left or stopped listening. Allow the next request.
         }
@@ -988,6 +1009,17 @@ ssize_t InsulinDeliveryDevice::onWriteCommandControlPoint(struct bt_conn *conn, 
         sCommand.packet = outcome.response;
         sCommand.pending = outcome.response.length > 0U;
         sFlightModePendingConfirm = outcome.enterFlightMode;
+        if (outcome.enterFlightMode)
+        {
+            const int persistErr = persistFlightMode(true);
+            if (persistErr != 0)
+            {
+                LOG_ERR("Cannot persist flight mode (%d): refusing IDS Set Flight Mode", persistErr);
+                sCommand.packet = ids_command_codec::responseCode(static_cast<uint16_t>(CommandOpCode::SET_FLIGHT_MODE),
+                                                                  CommandResponse::PROCEDURE_NOT_COMPLETED);
+                sFlightModePendingConfirm = false;
+            }
+        }
         event = outcome.event;
         if (const auto *bolus = std::get_if<BolusRequest>(&event))
         {

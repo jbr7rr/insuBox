@@ -41,7 +41,6 @@ K_SEM_DEFINE(BLEComm::semBtReady, 0, 1);
 
 namespace
 {
-    constexpr const char *FLIGHT_MODE_SETTING_KEY = "ib/ble/flight_mode";
     // Fallback delay before forcing bt_disable() if a disconnecting peer does not acknowledge termination.
     constexpr k_timeout_t FLIGHT_MODE_DISABLE_GRACE = K_MSEC(500);
     // Let the "pairing failed" reply reach the phone before the link is closed.
@@ -334,7 +333,7 @@ void BLEComm::loadFlightModeSetting()
         return;
     }
     uint8_t stored = 0U;
-    const ssize_t len = settings_load_one(FLIGHT_MODE_SETTING_KEY, &stored, sizeof(stored));
+    const ssize_t len = settings_load_one(ble_pairing_policy::FLIGHT_MODE_SETTING_KEY, &stored, sizeof(stored));
     const bool enabled = ble_pairing_policy::decodeFlightModeSetting(len, stored);
     atomic_set(&mFlightMode, enabled ? 1 : 0);
     atomic_set(&mRequestedFlightMode, enabled ? 1 : 0);
@@ -391,6 +390,16 @@ bool BLEComm::enableBluetoothSync()
     return true;
 }
 
+static int persistFlightMode(bool enable)
+{
+    if (!IS_ENABLED(CONFIG_SETTINGS))
+    {
+        return 0;
+    }
+    const uint8_t value = enable ? 1U : 0U;
+    return settings_save_one(ble_pairing_policy::FLIGHT_MODE_SETTING_KEY, &value, sizeof(value));
+}
+
 void BLEComm::disableBluetooth()
 {
     const bool fromPhone = atomic_set(&mFlightModeFromPhone, 0) != 0;
@@ -399,22 +408,34 @@ void BLEComm::disableBluetooth()
         publishFlightModeState(true, fromPhone);
         return;
     }
-    const int err = bt_disable();
-    if (err == 0 || err == -EALREADY)
+    if (IS_ENABLED(CONFIG_BT_USERCHAN))
     {
-        LOG_INF("Flight mode active: Bluetooth disabled");
-        publishFlightModeState(true, fromPhone);
-        return;
+        // Zephyr's POSIX userchan driver does not abort its rx_thread in uc_close(), so a subsequent
+        // bt_enable() overwrites the running thread control block and stalls. Keep the transport open on
+        // native_sim while policy, adv stop, and disconnect keep the simulated radio silent.
+        if (clientCount() == 0U)
+        {
+            LOG_INF("Flight mode active: Bluetooth disabled");
+            publishFlightModeState(true, fromPhone);
+            return;
+        }
+        LOG_ERR("Client still connected on native_sim; reverting flight mode");
+    }
+    else
+    {
+        const int err = bt_disable();
+        if (err == 0 || err == -EALREADY)
+        {
+            LOG_INF("Flight mode active: Bluetooth disabled");
+            publishFlightModeState(true, fromPhone);
+            return;
+        }
+        LOG_ERR("bt_disable failed (%d); reverting flight mode", err);
     }
 
-    LOG_ERR("bt_disable failed (%d); reverting flight mode", err);
     atomic_set(&mFlightMode, 0);
     atomic_set(&mRequestedFlightMode, 0);
-    if (IS_ENABLED(CONFIG_SETTINGS))
-    {
-        const uint8_t value = 0U;
-        (void)settings_save_one(FLIGHT_MODE_SETTING_KEY, &value, sizeof(value));
-    }
+    (void)persistFlightMode(false);
     publishFlightModeState(false, false);
     k_work_submit(&advertisingWork);
 }
@@ -661,14 +682,9 @@ void BLEComm::btEnabledWorkHandler(struct k_work *work)
         return;
     }
 
-    if (IS_ENABLED(CONFIG_SETTINGS))
+    if (persistFlightMode(false) != 0)
     {
-        const uint8_t value = 0U;
-        const int err = settings_save_one(FLIGHT_MODE_SETTING_KEY, &value, sizeof(value));
-        if (err != 0)
-        {
-            LOG_ERR("Failed to clear persisted flight mode (%d)", err);
-        }
+        LOG_ERR("Failed to clear persisted flight mode");
     }
     atomic_set(&mFlightMode, 0);
     publishFlightModeState(false, false);
@@ -693,18 +709,14 @@ void BLEComm::flightModeWorkHandler(struct k_work *work)
 
     if (enable)
     {
-        if (IS_ENABLED(CONFIG_SETTINGS))
+        const int saveErr = persistFlightMode(true);
+        if (saveErr != 0)
         {
-            const uint8_t value = 1U;
-            const int err = settings_save_one(FLIGHT_MODE_SETTING_KEY, &value, sizeof(value));
-            if (err != 0)
-            {
-                LOG_ERR("Failed to persist flight mode (%d); refusing transition", err);
-                atomic_set(&mFlightModeFromPhone, 0);
-                atomic_set(&mRequestedFlightMode, wasEnabled ? 1 : 0);
-                publishFlightModeState(wasEnabled, false);
-                return;
-            }
+            LOG_ERR("Failed to persist flight mode (%d); refusing transition", saveErr);
+            atomic_set(&mFlightModeFromPhone, 0);
+            atomic_set(&mRequestedFlightMode, wasEnabled ? 1 : 0);
+            publishFlightModeState(wasEnabled, false);
+            return;
         }
 
         atomic_set(&mFlightMode, 1);
@@ -759,14 +771,9 @@ void BLEComm::flightModeWorkHandler(struct k_work *work)
         return;
     }
 
-    if (IS_ENABLED(CONFIG_SETTINGS))
+    if (persistFlightMode(false) != 0)
     {
-        const uint8_t value = 0U;
-        const int err = settings_save_one(FLIGHT_MODE_SETTING_KEY, &value, sizeof(value));
-        if (err != 0)
-        {
-            LOG_ERR("Failed to clear persisted flight mode (%d)", err);
-        }
+        LOG_ERR("Failed to clear persisted flight mode");
     }
     atomic_set(&mFlightMode, 0);
     publishFlightModeState(false, false);
