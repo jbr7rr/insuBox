@@ -871,9 +871,8 @@ void InsuBoxHmiDevice::showTbrScreen()
 void InsuBoxHmiDevice::showBasalEditorScreen()
 {
     const uint8_t activeTemplate = mState.hasPumpState ? mState.pump.activeBasalTemplate : 0U;
-    if (!BasalProfileTemplates::isValidTemplateNumber(activeTemplate))
+    if (!mState.hasPumpState || !BasalProfileTemplates::isValidTemplateNumber(activeTemplate))
     {
-        openBasalEditorScreen(BasalProfile{}, 0U, 0U);
         return;
     }
     mPendingBasalEditorTemplate = activeTemplate;
@@ -888,7 +887,7 @@ void InsuBoxHmiDevice::onBasalTemplateView(const BasalTemplateView &view)
         return;
     }
     mPendingBasalEditorTemplate = 0U;
-    if (!view.accepted)
+    if (!view.accepted || view.revision == 0U || !BasalProfileTemplates::isValidTemplateNumber(view.templateNumber))
     {
         return;
     }

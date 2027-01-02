@@ -4525,6 +4525,33 @@ TEST_F(TherapyRequestTest, basalTemplateEdit_Should_RejectStaleTemplateAndRevisi
     EXPECT_FLOAT_EQ(mService.getBasalScheduler().getProfile().segments[0].rateUph, 2.5f);
 }
 
+TEST_F(TherapyRequestTest, basalTemplateEdit_Should_RejectStaleDraft_When_PhoneActivatesAfterClear)
+{
+    // Arrange: configure slot 2 at 0.5 U/h, stop therapy, clear active selection, then activate slot 2 from phone
+    BasalProfile slot2 = mService.getDeliveryLedger().getBasalProfile();
+    slot2.segments[0].rateUph = 0.5f;
+    dispatchAndFlush(BasalProfileUpdate{slot2, {}, 2U});
+    dispatchAndFlush(StopTherapy{});
+    dispatchAndFlush(ClearActiveBasalTemplate{});
+    ASSERT_EQ(mSnapshot.activeBasalTemplate, BasalProfileTemplates::NO_ACTIVE_TEMPLATE);
+    const uint32_t preActivationRevision = mSnapshot.basalTemplateRevision;
+    ASSERT_GT(preActivationRevision, 0U);
+    dispatchAndFlush(BasalTemplateActivate{2U, PHONE_REQUEST});
+    ASSERT_EQ(mSnapshot.activeBasalTemplate, 2U);
+    mAnswers.clear();
+
+    // Act: a stale screen save carrying the pre-activation revision must be rejected
+    BasalProfile staleEdit = slot2;
+    staleEdit.segments[0].rateUph = 2.5f;
+    dispatchAndFlush(
+        BasalProfileUpdate{staleEdit, RequestId{RequestSource::PUMP_SCREEN, 43U}, 2U, preActivationRevision});
+
+    // Assert
+    expectAnswer(RequestKind::BASAL_PROFILE, SafetyRejectReason::STALE_REQUEST);
+    EXPECT_FLOAT_EQ(mService.getDeliveryLedger().getBasalTemplates().slot(2U).segments[0].rateUph, 0.5f);
+    EXPECT_FLOAT_EQ(mService.getBasalScheduler().getProfile().segments[0].rateUph, 0.5f);
+}
+
 TEST_F(TherapyRequestTest, basalLimitReduction_Should_BeAtomicOnStorageFailure)
 {
     // Arrange: failing the single THERAPY_CONFIG write leaves both limits and active basal unchanged.
