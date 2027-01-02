@@ -510,13 +510,15 @@ async def test_IDS_SEN_RCPE_BI_02_C(pump, new_phone):
 @pytest.mark.tc("IDS/SEN/RCPE/BI-03-C")
 async def test_IDS_SEN_RCPE_BI_03_C(pump, new_phone):
     """IDS.TS.p1 §4.6.4; IDS 1.0.1 §3.6.2.4. Get Active Basal Rate Delivery is not applicable without active basal."""
-    # setup: 4.2.2 preamble, STOP therapy, and clear active profile templates to 0
+    # setup: 4.2.2 preamble, record prior active template, STOP therapy, and clear active profile templates to 0
     phone = await paired_phone(pump, new_phone)
     reader = await phone.subscribe(IDD_STATUS_READER)
     command = await phone.subscribe(IDD_COMMAND)
-    await pump.command("ib dispatch StopTherapy", r"Dispatched StopTherapy")
-    await pump.command("ib dispatch ClearActiveBasalTemplate", r"Dispatched ClearActiveBasalTemplate")
+    before = await ask(command, struct.pack("<H", 0x1248))
+    original_active = before[3] if len(before) == 4 and before[:3] == struct.pack("<HB", 0x1274, 1) else None
     try:
+        await pump.command("ib dispatch StopTherapy", r"Dispatched StopTherapy")
+        await pump.command("ib dispatch ClearActiveBasalTemplate", r"Dispatched ClearActiveBasalTemplate")
         await wait_until(
             lambda: ask(command, struct.pack("<H", 0x1248)),
             struct.pack("<HB", 0x1274, 0),
@@ -528,7 +530,8 @@ async def test_IDS_SEN_RCPE_BI_03_C(pump, new_phone):
         expected = _response_code(GET_ACTIVE_BASAL_RATE, PROCEDURE_NOT_APPLICABLE)
         assert response == expected, f"Get Active Basal Rate response 0x{response.hex()}, expected 0x{expected.hex()}"
     finally:
-        await ask(command, struct.pack("<HBB", 0x122E, 1, 1))
+        if original_active is not None:
+            await ask(command, struct.pack("<HBB", 0x122E, 1, original_active))
 
 
 @pytest.mark.tc("IDS/SEN/RCPE/BI-05-C")
