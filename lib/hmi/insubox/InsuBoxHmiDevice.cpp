@@ -329,6 +329,18 @@ void InsuBoxHmiDevice::onStateUpdated(const HmiState &state)
             showBasalProfilesMenu();
         }
     }
+    else if (mOnBasalActivateConfirm)
+    {
+        const uint8_t slotMask = BasalProfileTemplates::maskFor(mSelectedBasalTemplate);
+        const bool canActivate = mState.hasPumpState && slotMask != 0U && mBasalMenuRevision != 0U &&
+                                 mState.pump.basalTemplateRevision == mBasalMenuRevision &&
+                                 (mState.pump.configuredBasalTemplates & slotMask) != 0U &&
+                                 mState.pump.activeBasalTemplate != mSelectedBasalTemplate;
+        if (!canActivate)
+        {
+            showBasalProfilesMenu();
+        }
+    }
     else if (mOnBasalProfilesMenu && (mBasalMenuActiveTemplate != mState.pump.activeBasalTemplate ||
                                       mBasalMenuConfiguredMask != mState.pump.configuredBasalTemplates))
     {
@@ -363,6 +375,7 @@ void InsuBoxHmiDevice::clearActiveScreen()
     mOnTherapyMenu = false;
     mOnBasalProfilesMenu = false;
     mOnBasalSlotMenu = false;
+    mOnBasalActivateConfirm = false;
     mMenuHasAlerts = false;
     mPendingBasalEditorTemplate = 0U;
     mMenuList = nullptr;
@@ -1056,16 +1069,16 @@ void InsuBoxHmiDevice::showBasalSlotMenu(uint8_t templateNumber)
 
         if (!isActive)
         {
-            addMenuItem(list, "Activate", [](lv_event_t *e) {
-                auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
-                if (device != nullptr && device->mBasalMenuRevision != 0U &&
-                    BasalProfileTemplates::isValidTemplateNumber(device->mSelectedBasalTemplate))
-                {
-                    device->mHmiCallback.basalTemplateActivateRequest(device->mSelectedBasalTemplate,
-                                                                      device->mBasalMenuRevision);
-                    device->showBasalProfilesMenu();
-                }
-            });
+            addMenuItem(
+                list, "Activate",
+                [](lv_event_t *e) {
+                    auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
+                    if (device != nullptr)
+                    {
+                        device->showBasalTemplateActivateConfirmScreen(device->mSelectedBasalTemplate);
+                    }
+                },
+                true);
             addMenuItem(
                 list, "Reset",
                 [](lv_event_t *e) {
@@ -1098,6 +1111,85 @@ void InsuBoxHmiDevice::startNewBasalTemplateEditor(uint8_t templateNumber)
     emptyProfile.segmentCount = 1U;
     emptyProfile.segments[0] = BasalSegment{0U, 0.0f};
     openBasalEditorScreen(emptyProfile, templateNumber, mState.pump.basalTemplateRevision);
+}
+
+void InsuBoxHmiDevice::showBasalTemplateActivateConfirmScreen(uint8_t templateNumber)
+{
+    const uint8_t slotMask = BasalProfileTemplates::maskFor(templateNumber);
+    if (!mState.hasPumpState || slotMask == 0U || mBasalMenuRevision == 0U ||
+        mState.pump.basalTemplateRevision != mBasalMenuRevision ||
+        (mState.pump.configuredBasalTemplates & slotMask) == 0U || mState.pump.activeBasalTemplate == templateNumber)
+    {
+        return;
+    }
+
+    clearActiveScreen();
+    mOnBasalActivateConfirm = true;
+    mSelectedBasalTemplate = templateNumber;
+
+    lv_obj_t *root = lv_screen_active();
+    char titleBuf[28];
+    snprintf(titleBuf, sizeof(titleBuf), "Activate Profile %u?", static_cast<unsigned>(templateNumber));
+    lv_obj_t *title = lv_label_create(root);
+    lv_label_set_text(title, titleBuf);
+    lv_obj_set_style_text_font(title, hmi_ui::fontSm(), LV_PART_MAIN);
+    lv_obj_set_style_text_color(title, hmi_ui::colorViolet(), LV_PART_MAIN);
+    lv_obj_set_pos(title, 8, 6);
+
+    char summaryBuf[32];
+    if (BasalProfileTemplates::isValidTemplateNumber(mState.pump.activeBasalTemplate))
+    {
+        snprintf(summaryBuf, sizeof(summaryBuf), "Replaces Profile %u",
+                 static_cast<unsigned>(mState.pump.activeBasalTemplate));
+    }
+    else
+    {
+        snprintf(summaryBuf, sizeof(summaryBuf), "Sets active schedule");
+    }
+    lv_obj_t *summary = lv_label_create(root);
+    lv_label_set_text(summary, summaryBuf);
+    lv_obj_set_style_text_font(summary, hmi_ui::fontSm(), LV_PART_MAIN);
+    lv_obj_set_style_text_color(summary, hmi_ui::colorTextPrimary(), LV_PART_MAIN);
+    lv_obj_set_pos(summary, 8, 28);
+
+    lv_obj_t *hint = lv_label_create(root);
+    lv_label_set_text(hint, "Click Activate to confirm");
+    lv_obj_set_style_text_font(hint, hmi_ui::fontXs(), LV_PART_MAIN);
+    lv_obj_set_style_text_color(hint, hmi_ui::colorTextMuted(), LV_PART_MAIN);
+    lv_obj_set_pos(hint, 8, 54);
+
+    lv_obj_t *activateBtn = hmi_ui::createActionBtn(
+        root, "Activate", false, hmi_ui::ACTION_COL_X, hmi_ui::ACTION_TOP_Y, hmi_ui::ACTION_BTN_WIDTH,
+        hmi_ui::ACTION_BTN_HEIGHT,
+        [](lv_event_t *e) {
+            auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
+            if (device != nullptr && device->mBasalMenuRevision != 0U &&
+                BasalProfileTemplates::isValidTemplateNumber(device->mSelectedBasalTemplate))
+            {
+                device->mHmiCallback.basalTemplateActivateRequest(device->mSelectedBasalTemplate,
+                                                                  device->mBasalMenuRevision);
+                device->showBasalProfilesMenu();
+            }
+        },
+        this);
+
+    hmi_ui::createActionBtn(
+        root, "Back", false, hmi_ui::ACTION_COL_X, hmi_ui::ACTION_BOT_Y, hmi_ui::ACTION_BTN_WIDTH,
+        hmi_ui::ACTION_BTN_HEIGHT,
+        [](lv_event_t *e) {
+            auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
+            if (device != nullptr)
+            {
+                device->showBasalSlotMenu(device->mSelectedBasalTemplate);
+            }
+        },
+        this);
+
+    if (activateBtn != nullptr)
+    {
+        lv_group_focus_obj(activateBtn);
+        lv_group_set_editing(lv_group_get_default(), false);
+    }
 }
 
 void InsuBoxHmiDevice::showBasalTemplateResetConfirmScreen(uint8_t templateNumber)

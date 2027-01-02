@@ -111,6 +111,7 @@ private:
     bool mOnTherapyMenu = false;
     bool mOnBasalProfilesMenu = false;
     bool mOnBasalSlotMenu = false;
+    bool mOnBasalActivateConfirm = false;
     bool mTherapyMenuStopped = false; ///< What the open Therapy menu shows.
     bool mMenuHasAlerts = false;
     uint8_t mSelectedBasalTemplate{0U};
@@ -185,6 +186,7 @@ private:
     void showBasalProfilesMenu();
     void handleBasalProfileSelected(uint8_t templateNumber);
     void showBasalSlotMenu(uint8_t templateNumber);
+    void showBasalTemplateActivateConfirmScreen(uint8_t templateNumber);
     void showBasalTemplateResetConfirmScreen(uint8_t templateNumber);
     void startNewBasalTemplateEditor(uint8_t templateNumber);
     void openBasalEditorScreen(const BasalProfile &profile, uint8_t templateNumber, uint32_t expectedRevision);

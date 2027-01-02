@@ -869,14 +869,18 @@ TEST_F(InsuBoxHmiDeviceTest, basalProfilesMenu_Should_ListSlotsCreateEmptyActiva
     EXPECT_FALSE(shows("Activate"));
     EXPECT_FALSE(shows("Reset"));
 
-    // Act 3: inactive configured slot 2 opens slot menu (Edit, Activate, Reset) -> Activate slot 2
+    // Act 3: inactive configured slot 2 opens slot menu (Edit, Activate, Reset) -> Activate confirm dialog
     press(INPUT_KEY_DOWN);  // Focus Profile 2
     press(INPUT_KEY_ENTER); // Open Profile 2
     EXPECT_TRUE(shows("Edit"));
     EXPECT_TRUE(shows("Activate"));
     EXPECT_TRUE(shows("Reset"));
     press(INPUT_KEY_DOWN);  // Focus Activate
-    press(INPUT_KEY_ENTER); // Activate slot 2
+    press(INPUT_KEY_ENTER); // Open Activate Profile 2? confirm dialog
+    EXPECT_EQ(sCallback.basalTemplateActivates, activatesBefore);
+    ASSERT_TRUE(shows("Activate Profile 2?"));
+    EXPECT_TRUE(shows("Replaces Profile 1"));
+    press(INPUT_KEY_ENTER); // Confirm Activate
     EXPECT_EQ(sCallback.basalTemplateActivates, activatesBefore + 1);
     EXPECT_EQ(sCallback.lastActivatedTemplate, 2U);
     EXPECT_EQ(sCallback.lastActivatedRevision, 7U);
