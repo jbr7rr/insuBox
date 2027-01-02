@@ -962,9 +962,15 @@ void PumpService::flushPostLockEvents(const PostLockEvents &events)
         mStopGeneration.fetch_add(1U, std::memory_order_acq_rel);
         mPumpDevice.onStopBolusRequest();
     }
-    for (size_t i = 0U; i < events.count; ++i)
+    for (const bool cancelPass : {true, false})
     {
-        emitAnnunciation(events.annunciations[i].annunciation, events.annunciations[i].cancel);
+        for (size_t i = 0U; i < events.count; ++i)
+        {
+            if (events.annunciations[i].cancel == cancelPass)
+            {
+                emitAnnunciation(events.annunciations[i].annunciation, cancelPass);
+            }
+        }
     }
     if (events.storageError)
     {

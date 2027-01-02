@@ -6195,3 +6195,30 @@ TEST_F(PumpServiceTest, restoredFaultBeforeIdBase_Should_LogMatchingRaiseAndClea
     EXPECT_EQ(history_detail::low(raiseEntry->detail), FIRST_ID);
     EXPECT_EQ(history_detail::low(clearEntry->detail), FIRST_ID);
 }
+
+TEST_F(PumpServiceTest, pumpStatusUpdate_Should_ClearResolvedAlarmsBeforeRaisingNewWarnings_When_TableIsFull)
+{
+    // Arrange: fill all 8 annunciation slots
+    PumpTherapySnapshot latest{};
+    mDispatcher.subscribe<PumpTherapySnapshot>([&latest](const PumpTherapySnapshot &snap) { latest = snap; });
+    for (const AnnunciationType type :
+         {AnnunciationType::PRIMING_ISSUE, AnnunciationType::BATTERY_LOW, AnnunciationType::DATE_TIME_ISSUE,
+          AnnunciationType::MAX_DELIVERY, AnnunciationType::RESERVOIR_LOW, AnnunciationType::SYSTEM_ISSUE,
+          AnnunciationType::OCCLUSION_DETECTED, AnnunciationType::MECHANICAL_ISSUE})
+    {
+        mDispatcher.dispatch(PumpAnnunciationStatus{type, false});
+    }
+    ASSERT_EQ(latest.annunciations.activeAnnunciationCount, ActiveAnnunciations::MAX_ACTIVE_ANNUNCIATIONS);
+
+    // Act: one PumpStatus both clears PRIMING_ISSUE and raises MAGNETIC_INTERFERENCE
+    PumpStatus status{};
+    status.reservoirAttached = true;
+    status.primed = true;
+    status.magneticAnomaly = true;
+    mService.emitStatus(status);
+
+    // Assert: PRIMING_ISSUE cleared, MAGNETIC_INTERFERENCE raised, and unrelated BATTERY_LOW preserved
+    EXPECT_FALSE(latest.annunciations.hasAnnunciation(AnnunciationType::PRIMING_ISSUE));
+    EXPECT_TRUE(latest.annunciations.hasAnnunciation(AnnunciationType::MAGNETIC_INTERFERENCE));
+    EXPECT_TRUE(latest.annunciations.hasAnnunciation(AnnunciationType::BATTERY_LOW));
+}
