@@ -1,6 +1,7 @@
 #ifndef CONTROL_FAKES_H
 #define CONTROL_FAKES_H
 
+#include <array>
 #include <cstdint>
 #include <optional>
 #include <vector>
@@ -9,6 +10,7 @@
 struct FakeSettings
 {
     std::optional<uint16_t> stored{};
+    std::optional<std::array<uint8_t, 8>> featuresStored{};
     int loadError{0};
     int saveError{0};
     int saves{0};

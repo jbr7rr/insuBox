@@ -70,6 +70,31 @@ public:
     void onPhoneDisconnected(struct bt_conn *conn);
 
     /**
+     * @brief Handle an encrypted/authenticated phone connection becoming ready.
+     *
+     * @details Schedules any pending IDD Features indication (IDS 1.0.1 §3.5.1).
+     *
+     * @param conn Secured connection handle.
+     */
+    void onPhoneSecured(struct bt_conn *conn);
+
+    /**
+     * @brief Handle changes to the IDD Features CCCD.
+     *
+     * @param value New CCCD bitmask.
+     */
+    void onIddFeaturesCccChanged(uint16_t value);
+
+#ifdef CONFIG_IB_SHELL
+    /**
+     * @brief Override the 24-bit IDD Features flags for conformance testing and indicate changes.
+     *
+     * @param flags 24-bit feature flags value.
+     */
+    void onFeaturesOverride(uint32_t flags);
+#endif
+
+    /**
      * @brief Handle GATT read of the IDD Status Changed characteristic.
      *
      * @param conn Zephyr Bluetooth connection handle.

@@ -162,6 +162,14 @@ public:
     static IdsPacket features();
 
     /**
+     * @brief Encode IDD Features (IDS 4.4) with an explicit 24-bit flags value.
+     *
+     * @param flags 24-bit feature flags field.
+     * @return Characteristic value.
+     */
+    static IdsPacket featuresWithFlags(uint32_t flags);
+
+    /**
      * @brief Run an IDD Status Reader Control Point procedure (IDS 3.6).
      *
      * @param request Bytes written by the phone; at least an op code.

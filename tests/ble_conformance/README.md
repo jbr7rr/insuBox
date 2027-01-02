@@ -48,14 +48,14 @@ Target counts apply the overrides in `applicability.yaml` and `cases.yaml`.
 
 | Target | Recorded run | Total | PASS | KNOWN_DEVIATION | BLOCKED | NOT_APPLICABLE | PENDING |
 |---|---|---:|---:|---:|---:|---:|---:|
-| `native_sim` | CI and local | 414 | 94 | 1 | 6 | 313 | 0 |
-| `hardware` | Bench pending | 414 | 72 | 1 | 28 | 313 | 0 |
-| `hardware_v0_2` | Bench pending | 414 | 72 | 1 | 28 | 313 | 0 |
-| `hardware_v0_3` | Bench pending | 414 | 72 | 1 | 28 | 313 | 0 |
+| `native_sim` | CI and local | 414 | 98 | 1 | 2 | 313 | 0 |
+| `hardware` | Bench pending | 414 | 76 | 1 | 24 | 313 | 0 |
+| `hardware_v0_2` | Bench pending | 414 | 76 | 1 | 24 | 313 | 0 |
+| `hardware_v0_3` | Bench pending | 414 | 76 | 1 | 24 | 313 | 0 |
 
-`native_sim` adds two blocked IDP scan-response cases to the four global blocks. Hardware targets add 24 `virtual_only` blocked cases. Only `native_sim` has recorded results in this repository; the hardware rows are expected target dispositions.
+`native_sim` has two blocked IDP scan-response cases. Hardware targets add 24 `virtual_only` blocked cases. Only `native_sim` has recorded results in this repository; the hardware rows are expected target dispositions.
 
-The local `native_sim` report recorded 136 passed variant rows, one reviewed deviation, and six skipped rows. It reported no missing results, unexecuted steps, or validation errors. The report keeps `full_coverage` set to `false` while the deviation, blocks, and four assumed ICS choices remain.
+The local `native_sim` report recorded 140 passed variant rows, one reviewed deviation, and two skipped rows. It reported no missing results, unexecuted steps, or validation errors. The report keeps `full_coverage` set to `false` while the deviation, target blocks, and four assumed ICS choices remain.
 
 The basal template tests in [`test_ids_command.py`](test_ids_command.py) cover reset of a configured inactive slot (`CCP/BV-26-C`), all three Table 4.19 patterns (`CCPE/BI-05-C`), and rejection of an incomplete profile for an unconfigured slot (`CBE/BI-04-C`).
 
@@ -69,16 +69,9 @@ The simulated phone controller synthesizes the scan response exchange with the p
 
 ## Blocked cases
 
-Four cases are blocked on all targets. See `cases.yaml` for the prerequisite and follow-up:
+No cases are blocked globally. `IDD Features` indications across bonded reconnect (including reboot with persisted confirmed value) are enabled in all builds; `SetIddFeaturesOverride` (`CONFIG_IB_SHELL`, excluded from clinical builds) drives `IDS/SEN/SGGIT/ISFC/BV-12-C`. `ClearActiveBasalTemplate` clears the active basal template in `STOP` for `IDS/SEN/RCPE/BI-03-C`, `IDS/SEN/CCP/BV-28-C`, and `IDS/SEN/CCPE/BI-08-C`.
 
-| Case | Missing prerequisite / follow-up |
-|---|---|
-| `IDS/SEN/SGGIT/ISFC/BV-12-C` | No Upper Tester control can change `IDD Features`; requires feature-change control and the `IDD Features` indication (issue #78). |
-| `IDS/SEN/RCPE/BI-03-C` | Requires zero active profile templates. |
-| `IDS/SEN/CCP/BV-28-C` | Requires a configured template and zero active templates. |
-| `IDS/SEN/CCPE/BI-08-C` | Requires a configured template, an unconfigured template, and zero active templates. |
-
-Two additional cases are blocked only on `native_sim`:
+Two cases are blocked only on `native_sim`:
 
 - `IDP/SEN/IDSA/BV-02-C` and `IDP/SEN/IDSA/BV-03-C` — the simulated controller synthesizes the scan-response exchange, so the IUT scan request and scan response cannot be observed. They run the single-packet layout checks and skip; the complete verdict requires the bench with a real controller.
 
@@ -87,8 +80,6 @@ The following 24 cases are `virtual_only` and blocked on `hardware`, `hardware_v
 - BAS (3): `BAS/SR/CON/BV-01-C`, `BAS/SR/CN/BV-01-C`, `BAS/SR/CN/BV-21-C`.
 - IDS Status Reader / Command Control Point (13): `IDS/SEN/RCP/BV-02-C`, `IDS/SEN/RCP/BV-04-C`, `IDS/SEN/RCP/BV-05-C`, `IDS/SEN/RCP/BV-06-C`, `IDS/SEN/RCP/BV-07-C`, `IDS/SEN/RCP/BV-09-C`, `IDS/SEN/RCPE/BI-02-C`, `IDS/SEN/CCP/BV-01-C`, `IDS/SEN/CCP/BV-14-C`, `IDS/SEN/CCP/BV-16-C`, `IDS/SEN/CCP/BV-19-C`, `IDS/SEN/CCP/BV-21-C`, `IDS/SEN/CCPE/BI-07-C`.
 - IDS RACP / History Data / general errors (8): `IDS/SEN/RAN/BV-01-C`, `IDS/SEN/RAR/BV-01-C`, `IDS/SEN/RAA/BV-01-C`, `IDS/SEN/RAE/BI-04-C`, `IDS/SEN/CBE/BI-02-C`, `IDS/SEN/CBE/BI-03-C`, `IDS/SEN/HDE/BV-01-C`, `IDS/SEN/HDE/BV-02-C`.
-
-The pump always has one active basal template. The three zero-active cases remain blocked.
 
 Known variants and loops are in `cases.yaml`: the command tests use independent variants for the patterns in Tables 4.17–4.20. `IDS/SEN/RAN/BV-01-C` and `IDS/SEN/RAR/BV-01-C` each require all 18 operator/filter combinations from Table 4.21, including unsupported combinations. `IDS/SEN/HDE/BV-02-C` lists all 26 ordered Table 4.22 patterns and runs the supported entries. Variant and ordered entries may be plain strings or mappings with `id`, `support` (`supported`, `not_supported`, `pending`), optional `note` and optional `required`. Support values record current firmware evidence; the IDS `8/x` event-type choices are mapped. A `support: pending` entry is rejected once the case disposition is no longer `PENDING`.
 

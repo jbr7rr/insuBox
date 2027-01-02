@@ -223,6 +223,14 @@ TEST_F(IdsReadModelTest, features_Should_ClaimWhatThePumpCanDo)
     EXPECT_EQ(bytes(IdsReadModel::features()), expected);
 }
 
+TEST_F(IdsReadModelTest, featuresWithFlags_Should_EncodeExplicit24BitFlags)
+{
+    Bytes expected{0xFF, 0xFF, 0x00};
+    addSFloat(expected, 100.0f);
+    expected.insert(expected.end(), {0x27, 0x04, 0x01});
+    EXPECT_EQ(bytes(IdsReadModel::featuresWithFlags(0x010427U)), expected);
+}
+
 TEST_F(IdsReadModelTest, activeBasal_Should_SendScheduledRate)
 {
     Bytes expected{0x6A, 0x03, 0x00, 0x01};
@@ -252,6 +260,14 @@ TEST_F(IdsReadModelTest, activeBasal_Should_BeNotApplicable_When_DeliveryIsBlock
 {
     PumpTherapySnapshot pump = readyPump();
     pump.deliveryReady = false;
+    (void)mModel.onTherapySnapshot(pump);
+    EXPECT_EQ(ask({0x65, 0x03}), (Bytes{0x03, 0x03, 0x65, 0x03, 0x74}));
+}
+
+TEST_F(IdsReadModelTest, activeBasal_Should_BeNotApplicable_When_NoTemplateIsActive)
+{
+    PumpTherapySnapshot pump = readyPump();
+    pump.activeBasalTemplate = 0U;
     (void)mModel.onTherapySnapshot(pump);
     EXPECT_EQ(ask({0x65, 0x03}), (Bytes{0x03, 0x03, 0x65, 0x03, 0x74}));
 }

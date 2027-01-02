@@ -67,10 +67,13 @@ namespace
 
     bool validateBasalTemplates(const BasalProfileTemplates &templates, float maxBasalRateUph, uint32_t historyMask)
     {
-        if (!BasalProfileTemplates::isValidTemplateNumber(templates.activeTemplate) ||
-            templates.activeProfile().segmentCount == 0U || !templates.activeProfile().isValid(maxBasalRateUph))
+        if (templates.activeTemplate != BasalProfileTemplates::NO_ACTIVE_TEMPLATE)
         {
-            return false;
+            if (!BasalProfileTemplates::isValidTemplateNumber(templates.activeTemplate) ||
+                templates.activeProfile().segmentCount == 0U || !templates.activeProfile().isValid(maxBasalRateUph))
+            {
+                return false;
+            }
         }
         if ((historyMask & templates.configuredMask()) != historyMask)
         {
@@ -1592,7 +1595,8 @@ int DeliveryLedger::saveSafetyLimits(const SafetyLimits &limits, BasalTemplateCo
     }
 
     BasalProfileTemplates updated = mBasalTemplates;
-    const bool clamped = clampBasalProfile(updated.slot(updated.activeTemplate), limits.maxBasalRateUph);
+    const bool clamped =
+        updated.hasActiveTemplate() && clampBasalProfile(updated.slot(updated.activeTemplate), limits.maxBasalRateUph);
     const uint8_t modifiedMask = clamped ? BasalProfileTemplates::maskFor(updated.activeTemplate) : 0U;
     return commitTherapyConfig(limits, updated, modifiedMask, outCommit);
 }
@@ -1737,6 +1741,22 @@ int DeliveryLedger::resetBasalTemplates(uint8_t templateMask, BasalTemplateCommi
         }
     }
     return commitTherapyConfig(mLimits, updated, templateMask, outCommit);
+}
+
+int DeliveryLedger::clearActiveBasalTemplate(BasalTemplateCommit *outCommit)
+{
+    if (mBasalTemplates.activeTemplate == BasalProfileTemplates::NO_ACTIVE_TEMPLATE)
+    {
+        if (outCommit != nullptr)
+        {
+            *outCommit = BasalTemplateCommit{0U, false, mBasalTemplateRevision};
+        }
+        return 0;
+    }
+
+    BasalProfileTemplates updated = mBasalTemplates;
+    updated.activeTemplate = BasalProfileTemplates::NO_ACTIVE_TEMPLATE;
+    return commitTherapyConfig(mLimits, updated, 0U, outCommit);
 }
 
 int DeliveryLedger::flushBasalTemplateHistory(time_t now)

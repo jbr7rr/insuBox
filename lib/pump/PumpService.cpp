@@ -374,6 +374,9 @@ void PumpService::dispatchCommand(const ServiceCommand &cmd)
     case CommandType::ANNUNCIATION_ID_BASE_UPDATED:
         handleAnnunciationIdBaseUpdated(cmd.payload.annunciationIdBase);
         break;
+    case CommandType::CLEAR_ACTIVE_BASAL_TEMPLATE:
+        handleClearActiveBasalTemplate();
+        break;
     default:
         LOG_ERR("Unknown PumpService command type: %u", static_cast<unsigned>(cmd.type));
         break;
@@ -565,6 +568,9 @@ void PumpService::subscribeTherapyEvents(bool &ok)
     }) && ok;
     ok = mDispatcher.subscribe<CancelBolus>([this](const CancelBolus &request) { handleCancelBolus(request); }) && ok;
     ok = mDispatcher.subscribe<StopTherapy>([this](const StopTherapy &request) { handleStopTherapy(request); }) && ok;
+    ok = mDispatcher.subscribe<ClearActiveBasalTemplate>([this](const ClearActiveBasalTemplate &) {
+        enqueueCommand(CommandType::CLEAR_ACTIVE_BASAL_TEMPLATE);
+    }) && ok;
 }
 
 bool PumpService::subscribeTimeEvents()
@@ -596,6 +602,10 @@ bool PumpService::subscribeTimeEvents()
 
 bool PumpService::syncBasalSchedulerLocked()
 {
+    if (!mLedger.getBasalTemplates().hasActiveTemplate())
+    {
+        return true;
+    }
     const bool synced =
         mBasalScheduler.setProfile(mLedger.getBasalProfile(), mSafetySupervisor.getLimits().maxBasalRateUph);
     if (!synced)
@@ -617,8 +627,9 @@ void PumpService::syncStateFromLedgerLocked()
     (void)syncBasalSchedulerLocked();
     mBasalScheduler.resetAnchor();
 
-    // Also keep a stop that could not be saved
-    mSafetySupervisor.setTherapyStopped(mSafetySupervisor.isTherapyStopped() || mLedger.isTherapyStopped());
+    // Also keep a stop that could not be saved, and remain stopped when no basal template is active.
+    mSafetySupervisor.setTherapyStopped(mSafetySupervisor.isTherapyStopped() || mLedger.isTherapyStopped() ||
+                                        !mLedger.getBasalTemplates().hasActiveTemplate());
 
     const PlungerState &plunger = mLedger.getPlungerState();
     mSafetySupervisor.setReservoirState(plunger.reservoirAttached, plunger.reservoirKnown, plunger.reservoirUnits);
@@ -793,7 +804,8 @@ void PumpService::buildTherapySnapshotLocked(PumpTherapySnapshot &outSnapshot) c
     outSnapshot.clockJumpLatched = mSafetySupervisor.isClockJumpLatched();
     outSnapshot.faultLockout = mSafetySupervisor.isFaulted();
     outSnapshot.faultLockoutMask = mSafetySupervisor.getFaultLockoutMask();
-    outSnapshot.scheduledBasalRateUph = mBasalScheduler.getScheduledRateAt(now);
+    outSnapshot.scheduledBasalRateUph =
+        mLedger.getBasalTemplates().hasActiveTemplate() ? mBasalScheduler.getScheduledRateAt(now) : 0.0f;
     outSnapshot.effectiveBasalRateUph = effectiveBasalRateLocked(now);
     outSnapshot.therapyStopped = mSafetySupervisor.isTherapyStopped();
     outSnapshot.therapyStopUnsaved = mTherapyStopUnsaved;
@@ -1613,6 +1625,10 @@ void PumpService::handleResumeTherapy(const RequestId &request, const StartCondi
             clockSync = syncPumpClockLocked(now);
             decision = mSafetySupervisor.evaluateResume(now);
         }
+        if (decision.allowed && !mLedger.getBasalTemplates().hasActiveTemplate())
+        {
+            decision = refuse(SafetyRejectReason::INVALID_INPUT);
+        }
         if (mStopGeneration.load(std::memory_order_acquire) != conditions.stopGeneration)
         {
             decision = refuse(SafetyRejectReason::CANCELED); // The user pressed stop after this
@@ -2086,6 +2102,31 @@ void PumpService::handleBasalTemplateActivate(const BasalTemplateActivate &reque
     }
 
     finishBasalTemplateRequest(request.request, RequestKind::BASAL_TEMPLATE_ACTIVATE, decision);
+}
+
+void PumpService::handleClearActiveBasalTemplate()
+{
+    handleStopTherapySync();
+    bool cleared = false;
+    {
+        utils::lock_guard lock(mMutex);
+        if (!mSafetySupervisor.isTherapyStopped())
+        {
+            LOG_WRN("ClearActiveBasalTemplate refused while therapy is not stopped");
+            return;
+        }
+        const int rc = mLedger.clearActiveBasalTemplate();
+        if (rc != 0)
+        {
+            LOG_ERR("Failed to clear active basal template (err %d)", rc);
+            return;
+        }
+        cleared = true;
+    }
+    if (cleared)
+    {
+        publishTherapySnapshot();
+    }
 }
 
 void PumpService::handleBasalTemplateReset(const BasalTemplateReset &request)

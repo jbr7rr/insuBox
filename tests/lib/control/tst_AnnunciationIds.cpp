@@ -8,11 +8,20 @@
 
 FakeSettings gSettings;
 
-ssize_t settings_load_one(const char *, void *buf, size_t length)
+ssize_t settings_load_one(const char *name, void *buf, size_t length)
 {
     if (gSettings.loadError != 0)
     {
         return gSettings.loadError;
+    }
+    if (name != nullptr && std::strcmp(name, "ids/feat_ack") == 0)
+    {
+        if (!gSettings.featuresStored.has_value() || length != gSettings.featuresStored->size())
+        {
+            return 0;
+        }
+        memcpy(buf, gSettings.featuresStored->data(), gSettings.featuresStored->size());
+        return static_cast<ssize_t>(gSettings.featuresStored->size());
     }
     if (!gSettings.stored.has_value() || length != sizeof(uint16_t))
     {
@@ -22,9 +31,20 @@ ssize_t settings_load_one(const char *, void *buf, size_t length)
     return sizeof(uint16_t);
 }
 
-int settings_save_one(const char *, const void *value, size_t length)
+int settings_save_one(const char *name, const void *value, size_t length)
 {
     ++gSettings.saves;
+    if (name != nullptr && std::strcmp(name, "ids/feat_ack") == 0)
+    {
+        if (gSettings.saveError != 0 || length != 8U)
+        {
+            return gSettings.saveError;
+        }
+        std::array<uint8_t, 8> next{};
+        memcpy(next.data(), value, next.size());
+        gSettings.featuresStored = next;
+        return 0;
+    }
     if (gSettings.saveError != 0 || length != sizeof(uint16_t))
     {
         return gSettings.saveError;

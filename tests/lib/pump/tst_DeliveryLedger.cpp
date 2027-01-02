@@ -2791,3 +2791,32 @@ TEST(DeliveryLedgerTest, markDateTimeChanged_Should_SurviveSameBootHistoryLockou
     EXPECT_EQ(total.type, LedgerEventType::DAILY_TOTAL);
     EXPECT_NE(total.detail & DailyTotalDetail::DATE_TIME_CHANGED_FLAG, 0U);
 }
+
+TEST(DeliveryLedgerTest, clearActiveBasalTemplate_Should_PersistZeroActiveTemplateAndAllowReactivation)
+{
+    // Arrange
+    InMemoryStorage storage;
+    DeliveryLedger ledger(storage);
+    ASSERT_EQ(ledger.init(), 0);
+    ASSERT_EQ(ledger.getBasalTemplates().activeTemplate, 1U);
+
+    // Act: clear active template and reload from storage
+    BasalTemplateCommit commit{};
+    ASSERT_EQ(ledger.clearActiveBasalTemplate(&commit), 0);
+    EXPECT_TRUE(commit.activeChanged);
+    EXPECT_EQ(ledger.getBasalTemplates().activeTemplate, BasalProfileTemplates::NO_ACTIVE_TEMPLATE);
+    EXPECT_FALSE(ledger.getBasalTemplates().hasActiveTemplate());
+    EXPECT_EQ(ledger.getBasalProfile().segmentCount, 0U);
+
+    DeliveryLedger rebooted(storage);
+    ASSERT_EQ(rebooted.init(), 0);
+    EXPECT_EQ(rebooted.getBasalTemplates().activeTemplate, BasalProfileTemplates::NO_ACTIVE_TEMPLATE);
+
+    // Act: saving safety limits while no template is active succeeds without underflow, then reactivate template 1
+    SafetyLimits limits = rebooted.getSafetyLimits();
+    limits.maxBasalRateUph = 3.0f;
+    ASSERT_EQ(rebooted.saveSafetyLimits(limits), 0);
+    ASSERT_EQ(rebooted.activateBasalTemplate(1U, &commit), 0);
+    EXPECT_TRUE(commit.activeChanged);
+    EXPECT_EQ(rebooted.getBasalTemplates().activeTemplate, 1U);
+}

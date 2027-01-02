@@ -249,6 +249,11 @@ struct BasalProfileUpdate
     uint32_t expectedRevision{0U}; ///< Non-zero rejects the edit if the template store changed since the draft opened.
 };
 
+/// Clear the active basal profile template selection while therapy is stopped.
+struct ClearActiveBasalTemplate
+{
+};
+
 struct BasalTemplateActivate
 {
     uint8_t templateNumber{0U};

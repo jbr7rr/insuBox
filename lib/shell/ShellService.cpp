@@ -1,3 +1,4 @@
+#include <control/ControlServiceMessages.h>
 #include <power/PowerServiceMessages.h>
 #include <shell/ShellService.h>
 #include <utils/IClock.h>
@@ -248,6 +249,8 @@ namespace
         makeEvent<RefusePhoneTimeZone>("RefusePhoneTimeZone", ""),
         makeEvent<SetConfirmPhoneTimeZone, &SetConfirmPhoneTimeZone::confirm>("SetConfirmPhoneTimeZone",
                                                                               "<confirm:0|1>"),
+        makeEvent<SetIddFeaturesOverride, &SetIddFeaturesOverride::flags>("SetIddFeaturesOverride", "<flags:u32>"),
+        makeEvent<ClearActiveBasalTemplate>("ClearActiveBasalTemplate", ""),
         {"BtPassKeyConfirmResponse", "<accept:0|1>", &dispatchBtPairResponse},
     };
 

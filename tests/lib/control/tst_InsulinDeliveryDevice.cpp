@@ -1,7 +1,9 @@
 #include "AnnunciationIds.h"
+#include "IdsReadModel.h"
 #include "bt_ids.h"
 #include "fakes.h"
 
+#include <algorithm>
 #include <array>
 #include <cerrno>
 #include <gtest/gtest.h>
@@ -40,6 +42,10 @@ namespace
         sent.swap(sSent);
         for (const Sent &item : sent)
         {
+            if (item.params->func != nullptr)
+            {
+                item.params->func(phone(), item.params, 0U);
+            }
             item.params->_ref = 0U;
             item.params->destroy(item.params);
         }
@@ -933,4 +939,42 @@ TEST_F(HistoryTest, badRequests_Should_BeRefusedAtOnce)
     EXPECT_EQ(access({0x33}), BT_GATT_ERR(BT_ATT_ERR_INVALID_ATTRIBUTE_LEN));
     sSubscribed = false;
     EXPECT_EQ(access(REPORT_ALL), BT_GATT_ERR(BT_ATT_ERR_CCC_IMPROPER_CONF));
+}
+
+TEST_F(InsulinDeliveryDeviceTest, features_Should_IndicateChangedValueAfterReboot_And_NotRepeatAfterConfirmation)
+{
+    // Arrange: stored confirmed features from an earlier firmware version differ from current features
+    const IdsPacket current = IdsReadModel::features();
+    std::array<uint8_t, 8> previous{};
+    std::copy_n(current.data.begin(), previous.size(), previous.begin());
+    previous[5] ^= 0x08U;
+    gSettings.featuresStored = previous;
+
+    // Act: reboot/init and bonded collector reconnects with security established
+    mDevice.init(mDispatcher);
+    runWork();
+    sSent.clear();
+    mDevice.onPhoneSecured(phone());
+    runWork();
+
+    // Assert: updated IDD Features is indicated once
+    ASSERT_EQ(sSent.size(), 1U);
+    const std::vector<uint8_t> expected(current.data.begin(), current.data.begin() + current.length);
+    EXPECT_EQ(sSent[0].data, expected);
+
+    // Act: collector confirms indication, then reconnects and reboots again
+    confirmAll();
+    runWork();
+    ASSERT_TRUE(gSettings.featuresStored.has_value());
+    EXPECT_EQ(std::vector<uint8_t>(gSettings.featuresStored->begin(), gSettings.featuresStored->end()), expected);
+    sSent.clear();
+
+    mDevice.onPhoneSecured(phone());
+    runWork();
+    EXPECT_TRUE(sSent.empty());
+
+    mDevice.init(mDispatcher);
+    mDevice.onPhoneSecured(phone());
+    runWork();
+    EXPECT_TRUE(sSent.empty());
 }

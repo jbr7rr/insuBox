@@ -183,7 +183,8 @@ private:
         PHONE_TIME_ZONE_REPORT,
         REFUSE_PHONE_TIME_ZONE,
         SET_CONFIRM_PHONE_TIME_ZONE,
-        ANNUNCIATION_ID_BASE_UPDATED
+        ANNUNCIATION_ID_BASE_UPDATED,
+        CLEAR_ACTIVE_BASAL_TEMPLATE
     };
 
     struct ServiceCommand
@@ -284,6 +285,7 @@ private:
     void handleBasalTemplateActivate(const BasalTemplateActivate &request);
     void handleBasalTemplateReset(const BasalTemplateReset &request);
     void handleBasalTemplateRead(const BasalTemplateRead &request);
+    void handleClearActiveBasalTemplate();
     void handleSafetyLimitsUpdate(const SafetyLimitsUpdate &update);
     SafetyDecision updateSafetyLimitsLocked(const SafetyLimits &limits, bool &clampedActiveBasal, bool &stateChanged);
     bool syncBasalSchedulerLocked();
