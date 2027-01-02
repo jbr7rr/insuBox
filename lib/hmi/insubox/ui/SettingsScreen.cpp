@@ -231,61 +231,43 @@ namespace hmi_ui
             return;
         }
 
-        lv_obj_set_layout(mRoot, LV_LAYOUT_NONE);
-
         const bool usbReady = mState.dfuEligible;
 
-        lv_obj_t *title = lv_label_create(mRoot);
-        lv_label_set_text(title, "Software Update?");
-        lv_obj_set_style_text_font(title, fontSm(), LV_PART_MAIN);
-        lv_obj_set_style_text_color(title, colorViolet(), LV_PART_MAIN);
-        lv_obj_set_pos(title, 8, 6);
+        ConfirmDialogConfig cfg{};
+        cfg.title = "Software Update?";
+        cfg.body = usbReady ? "USB-C connected" : "Connect USB-C";
+        cfg.hint = usbReady ? "Ready to update over USB" : "Stop delivery & plug in USB";
+        cfg.confirmText = "Start";
+        cfg.cancelText = "Cancel";
+        cfg.hintColor = usbReady ? colorGreen() : colorAmber();
+        cfg.useCustomHintColor = true;
+        cfg.preserveFocus = mPreserveModalFocus;
 
-        lv_obj_t *mainText = lv_label_create(mRoot);
-        lv_label_set_text(mainText, usbReady ? "USB-C connected" : "Connect USB-C");
-        lv_obj_set_style_text_font(mainText, fontSm(), LV_PART_MAIN);
-        lv_obj_set_style_text_color(mainText, colorTextPrimary(), LV_PART_MAIN);
-        lv_obj_set_pos(mainText, 8, 28);
-
-        lv_obj_t *subText = lv_label_create(mRoot);
-        lv_label_set_text(subText, usbReady ? "Ready to update over USB" : "Stop delivery & plug in USB");
-        lv_obj_set_style_text_font(subText, fontXs(), LV_PART_MAIN);
-        lv_obj_set_style_text_color(subText, usbReady ? colorGreen() : colorAmber(), LV_PART_MAIN);
-        lv_obj_set_pos(subText, 8, 54);
-
-        mPrimaryBtn = createActionBtn(
-            mRoot, "Start", false, ACTION_COL_X, ACTION_TOP_Y, ACTION_BTN_WIDTH, ACTION_BTN_HEIGHT,
-            [](lv_event_t *e) {
-                auto *self = static_cast<SettingsScreen *>(lv_event_get_user_data(e));
-                if (self != nullptr)
-                {
-                    self->mDfuRequestSeq = self->mState.updateModeSequence;
-                    self->mViewMode = ViewMode::USB_DFU_STATUS;
-                    self->rebuildView();
-                    if (self->mCallbacks.onEnterUpdateMode != nullptr)
-                    {
-                        self->mCallbacks.onEnterUpdateMode(self->mCallbacks.userData);
-                    }
-                }
-            },
-            this);
-
-        createActionBtn(
-            mRoot, "Cancel", false, ACTION_COL_X, ACTION_BOT_Y, ACTION_BTN_WIDTH, ACTION_BTN_HEIGHT,
-            [](lv_event_t *e) {
-                auto *self = static_cast<SettingsScreen *>(lv_event_get_user_data(e));
-                if (self != nullptr)
-                {
-                    self->mViewMode = ViewMode::MENU;
-                    self->rebuildView();
-                }
-            },
-            this);
-
-        if (!mPreserveModalFocus)
-        {
-            lv_group_focus_obj(mPrimaryBtn);
-        }
+        mPrimaryBtn = buildConfirmDialog(
+                          mRoot, cfg,
+                          [](lv_event_t *e) {
+                              auto *self = static_cast<SettingsScreen *>(lv_event_get_user_data(e));
+                              if (self != nullptr)
+                              {
+                                  self->mDfuRequestSeq = self->mState.updateModeSequence;
+                                  self->mViewMode = ViewMode::USB_DFU_STATUS;
+                                  self->rebuildView();
+                                  if (self->mCallbacks.onEnterUpdateMode != nullptr)
+                                  {
+                                      self->mCallbacks.onEnterUpdateMode(self->mCallbacks.userData);
+                                  }
+                              }
+                          },
+                          [](lv_event_t *e) {
+                              auto *self = static_cast<SettingsScreen *>(lv_event_get_user_data(e));
+                              if (self != nullptr)
+                              {
+                                  self->mViewMode = ViewMode::MENU;
+                                  self->rebuildView();
+                              }
+                          },
+                          this)
+                          .confirmBtn;
     }
 
     void SettingsScreen::buildUsbDfuStatusView()

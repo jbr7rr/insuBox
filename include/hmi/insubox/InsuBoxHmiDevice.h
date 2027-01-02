@@ -14,10 +14,12 @@
 namespace hmi_ui
 {
     class AlarmOverlay;
+    struct AlarmOverlayContent;
     class BasalEditorScreen;
     class BolusScreen;
     struct HoldConfirmConfig;
     class HoldConfirmScreen;
+    enum class HoldConfirmTone : uint8_t;
     class KeylockOverlay;
     class KeylockState;
     class MainScreen;
@@ -74,24 +76,15 @@ private:
     {
         NONE = 0U,
         ALARM,
-        REJECTION,
-        CANCELED_BOLUS,
-        CALIBRATION_RESULT,
+        NOTICE,
         STOP_CONFIRM,
-        PHONE_ZONE,
-        PHONE_NOTICE
+        PHONE_ZONE
     };
 
     enum class PendingConfirmKind : uint8_t
     {
         NONE = 0U,
         BOLUS,
-        PRIME,
-        CALIBRATE,
-        STORAGE_RESET,
-        OCCLUSION_CLEAR,
-        HARDWARE_CLEAR,
-        MAGNETIC_CLEAR,
         SAFETY_LIMITS,
         THERAPY,
         BASAL_TEMPLATE_RESET
@@ -167,9 +160,12 @@ private:
     void clearActiveScreen();
     void openHoldConfirm(PendingConfirmKind kind, const hmi_ui::HoldConfirmConfig &config,
                          void (*onConfirmed)(InsuBoxHmiDevice *), void (*onCancel)(InsuBoxHmiDevice *));
+    void openSimpleHoldConfirm(const char *title, const char *subtitle, hmi_ui::HoldConfirmTone tone,
+                               void (*onConfirmed)(InsuBoxHmiDevice *), void (*onCancel)(InsuBoxHmiDevice *));
     void showMainScreen();
     void showBolusScreen();
     void showBolusConfirmScreen();
+    void showRetractConfirmScreen();
     void showPrimeConfirmScreen();
     void showCalibrateConfirmScreen();
     void showStorageResetConfirmScreen();
@@ -211,6 +207,7 @@ private:
     void leavePairPhoneScreen();
     void refreshNotifications();
     void prepareModalTakeover();
+    void showNoticeOverlay(const hmi_ui::AlarmOverlayContent &content, bool wakeDisplay = true);
     void showAlarmOverlay(const AlarmMetadata &alarm, uint8_t unackCount);
     void showCanceledBolusOverlay(const CanceledBolusSummary &summary);
     void showCalibrationResultOverlay(CalibrationOutcome outcome);

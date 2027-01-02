@@ -315,6 +315,61 @@ namespace hmi_ui
         return btn;
     }
 
+    ConfirmDialogButtons buildConfirmDialog(lv_obj_t *parent, const ConfirmDialogConfig &config,
+                                            lv_event_cb_t onConfirm, lv_event_cb_t onCancel, void *userData)
+    {
+        ConfirmDialogButtons buttons{};
+        if (parent == nullptr)
+        {
+            return buttons;
+        }
+        lv_obj_t *root = (lv_obj_get_parent(parent) == nullptr) ? createPageRoot(parent) : parent;
+        lv_obj_set_layout(root, LV_LAYOUT_NONE);
+
+        if (config.title != nullptr)
+        {
+            lv_obj_t *title = lv_label_create(root);
+            lv_label_set_text(title, config.title);
+            lv_obj_set_style_text_font(title, fontSm(), LV_PART_MAIN);
+            lv_obj_set_style_text_color(title, config.useCustomTitleColor ? config.titleColor : colorViolet(),
+                                        LV_PART_MAIN);
+            lv_obj_set_pos(title, 8, 6);
+        }
+        if (config.body != nullptr)
+        {
+            lv_obj_t *body = lv_label_create(root);
+            lv_label_set_text(body, config.body);
+            lv_obj_set_style_text_font(body, fontSm(), LV_PART_MAIN);
+            lv_obj_set_style_text_color(body, colorTextPrimary(), LV_PART_MAIN);
+            lv_obj_set_pos(body, 8, 28);
+        }
+        if (config.hint != nullptr)
+        {
+            lv_obj_t *hint = lv_label_create(root);
+            lv_label_set_text(hint, config.hint);
+            lv_obj_set_style_text_font(hint, fontXs(), LV_PART_MAIN);
+            lv_obj_set_style_text_color(hint, config.useCustomHintColor ? config.hintColor : colorTextMuted(),
+                                        LV_PART_MAIN);
+            lv_obj_set_pos(hint, 8, 54);
+        }
+
+        buttons.confirmBtn = createActionBtn(root, config.confirmText, config.confirmDanger, ACTION_COL_X, ACTION_TOP_Y,
+                                             ACTION_BTN_WIDTH, ACTION_BTN_HEIGHT, onConfirm, userData);
+        buttons.cancelBtn = createActionBtn(root, config.cancelText, false, ACTION_COL_X, ACTION_BOT_Y,
+                                            ACTION_BTN_WIDTH, ACTION_BTN_HEIGHT, onCancel, userData);
+
+        if (!config.preserveFocus)
+        {
+            lv_obj_t *target = config.focusConfirm ? buttons.confirmBtn : buttons.cancelBtn;
+            if (target != nullptr)
+            {
+                lv_group_focus_obj(target);
+            }
+            lv_group_set_editing(lv_group_get_default(), false);
+        }
+        return buttons;
+    }
+
     int32_t resolveMaxBasalRateCentiUph(const HmiState &state)
     {
         constexpr float DEFAULT_MAX_BASAL_RATE_UPH = 5.0f;

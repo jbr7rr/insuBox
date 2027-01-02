@@ -359,30 +359,20 @@ namespace hmi_ui
 
     void TbrScreen::buildConfirmStartView()
     {
-        lv_obj_t *title = lv_label_create(mRoot);
-        lv_label_set_text(title, mReplacingActive ? "Replace Temp Basal?" : "Start Temp Basal?");
-        lv_obj_set_style_text_font(title, fontSm(), LV_PART_MAIN);
-        lv_obj_set_style_text_color(title, colorViolet(), LV_PART_MAIN);
-        lv_obj_set_pos(title, 8, 6);
-
         char durBuf[12];
         formatDuration(mDraftDurationMin, durBuf, sizeof(durBuf));
         char summaryBuf[36];
         snprintf(summaryBuf, sizeof(summaryBuf), "%.2f U/h for %s", static_cast<double>(selectedRateUph()), durBuf);
-        lv_obj_t *summary = lv_label_create(mRoot);
-        lv_label_set_text(summary, summaryBuf);
-        lv_obj_set_style_text_font(summary, fontSm(), LV_PART_MAIN);
-        lv_obj_set_style_text_color(summary, colorTextPrimary(), LV_PART_MAIN);
-        lv_obj_set_pos(summary, 8, 28);
 
-        lv_obj_t *hint = lv_label_create(mRoot);
-        lv_label_set_text(hint, "Click Start to confirm");
-        lv_obj_set_style_text_font(hint, fontXs(), LV_PART_MAIN);
-        lv_obj_set_style_text_color(hint, colorTextMuted(), LV_PART_MAIN);
-        lv_obj_set_pos(hint, 8, 54);
+        ConfirmDialogConfig cfg{};
+        cfg.title = mReplacingActive ? "Replace Temp Basal?" : "Start Temp Basal?";
+        cfg.body = summaryBuf;
+        cfg.hint = "Click Start to confirm";
+        cfg.confirmText = "Start";
+        cfg.cancelText = "Back";
 
-        mPrimaryBtn = createActionBtn(
-            mRoot, "Start", false, ACTION_COL_X, ACTION_TOP_Y, ACTION_BTN_WIDTH, ACTION_BTN_HEIGHT,
+        const auto btns = buildConfirmDialog(
+            mRoot, cfg,
             [](lv_event_t *e) {
                 auto *self = static_cast<TbrScreen *>(lv_event_get_user_data(e));
                 if (self != nullptr && self->mCallbacks.onStartTbr != nullptr)
@@ -391,10 +381,6 @@ namespace hmi_ui
                                                 self->mDraftDurationMin);
                 }
             },
-            this);
-
-        mSecondaryBtn = createActionBtn(
-            mRoot, "Back", false, ACTION_COL_X, ACTION_BOT_Y, ACTION_BTN_WIDTH, ACTION_BTN_HEIGHT,
             [](lv_event_t *e) {
                 auto *self = static_cast<TbrScreen *>(lv_event_get_user_data(e));
                 if (self != nullptr)
@@ -404,37 +390,29 @@ namespace hmi_ui
                 }
             },
             this);
-
-        lv_group_focus_obj(mPrimaryBtn);
-        lv_group_set_editing(lv_group_get_default(), false);
+        mPrimaryBtn = btns.confirmBtn;
+        mSecondaryBtn = btns.cancelBtn;
     }
 
     void TbrScreen::buildConfirmCancelView()
     {
-        lv_obj_t *title = lv_label_create(mRoot);
-        lv_label_set_text(title, "Cancel Temp Basal?");
-        lv_obj_set_style_text_font(title, fontSm(), LV_PART_MAIN);
-        lv_obj_set_style_text_color(title, colorAmber(), LV_PART_MAIN);
-        lv_obj_set_pos(title, 8, 6);
-
         char summaryBuf[32];
         snprintf(summaryBuf, sizeof(summaryBuf), "Resume %.2f U/h", static_cast<double>(mState.scheduledBasalRateUph));
-        lv_obj_t *summary = lv_label_create(mRoot);
-        lv_label_set_text(summary, summaryBuf);
-        lv_obj_set_style_text_font(summary, fontSm(), LV_PART_MAIN);
-        lv_obj_set_style_text_color(summary, colorTextPrimary(), LV_PART_MAIN);
-        lv_obj_set_pos(summary, 8, 28);
-
         char detailBuf[28];
         snprintf(detailBuf, sizeof(detailBuf), "Active: %.2f U/h", static_cast<double>(mState.activeTbr.rateUph));
-        lv_obj_t *detail = lv_label_create(mRoot);
-        lv_label_set_text(detail, detailBuf);
-        lv_obj_set_style_text_font(detail, fontXs(), LV_PART_MAIN);
-        lv_obj_set_style_text_color(detail, colorTextMuted(), LV_PART_MAIN);
-        lv_obj_set_pos(detail, 8, 54);
 
-        mPrimaryBtn = createActionBtn(
-            mRoot, "Stop", true, ACTION_COL_X, ACTION_TOP_Y, ACTION_BTN_WIDTH, ACTION_BTN_HEIGHT,
+        ConfirmDialogConfig cfg{};
+        cfg.title = "Cancel Temp Basal?";
+        cfg.body = summaryBuf;
+        cfg.hint = detailBuf;
+        cfg.confirmText = "Stop";
+        cfg.cancelText = "Keep";
+        cfg.titleColor = colorAmber();
+        cfg.useCustomTitleColor = true;
+        cfg.confirmDanger = true;
+
+        const auto btns = buildConfirmDialog(
+            mRoot, cfg,
             [](lv_event_t *e) {
                 auto *self = static_cast<TbrScreen *>(lv_event_get_user_data(e));
                 if (self != nullptr && self->mCallbacks.onCancelTbr != nullptr)
@@ -442,10 +420,6 @@ namespace hmi_ui
                     self->mCallbacks.onCancelTbr(self->mCallbacks.userData);
                 }
             },
-            this);
-
-        mSecondaryBtn = createActionBtn(
-            mRoot, "Keep", false, ACTION_COL_X, ACTION_BOT_Y, ACTION_BTN_WIDTH, ACTION_BTN_HEIGHT,
             [](lv_event_t *e) {
                 auto *self = static_cast<TbrScreen *>(lv_event_get_user_data(e));
                 if (self != nullptr)
@@ -455,9 +429,8 @@ namespace hmi_ui
                 }
             },
             this);
-
-        lv_group_focus_obj(mPrimaryBtn);
-        lv_group_set_editing(lv_group_get_default(), false);
+        mPrimaryBtn = btns.confirmBtn;
+        mSecondaryBtn = btns.cancelBtn;
     }
 
     void TbrScreen::updateEditFooter()
