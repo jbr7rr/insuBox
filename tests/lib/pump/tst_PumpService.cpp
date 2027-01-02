@@ -694,9 +694,9 @@ TEST(PumpServiceStartupTest, SubmissionFailureDoesNotInitializeDeviceOrAcceptThe
     EXPECT_EQ(reply->reason, SafetyRejectReason::FAULT_LOCKOUT);
 }
 
-TEST(PumpServiceStartupTest, BootClampWritesBackWhenZmsNeedsGarbageCollection)
+TEST(PumpServiceStartupTest, TherapyConfigWriteSucceedsWhenZmsNeedsGarbageCollection)
 {
-    // arrange: leave a profile above the stored limit and less than one BASAL record of free sector space.
+    // arrange: leave a profile above the next limit and less than one THERAPY_CONFIG record of free sector space.
     constexpr uint32_t fillerKey = StorageKey::MAX_APP_KEY - 1U;
     ZmsStorage storage;
     ASSERT_EQ(storage.init(), 0);
@@ -707,23 +707,20 @@ TEST(PumpServiceStartupTest, BootClampWritesBackWhenZmsNeedsGarbageCollection)
         profile.segmentCount = 1U;
         profile.segments[0] = {0U, 3.0f};
         ASSERT_EQ(ledger.saveBasalProfile(profile), 0);
-        auto limits = ledger.getSafetyLimits();
-        limits.maxBasalRateUph = 1.0f;
-        ASSERT_EQ(ledger.saveSafetyLimits(limits), 0);
     }
     void *rawFs = nullptr;
     ASSERT_EQ(settings_storage_get(&rawFs), 0);
     ASSERT_NE(rawFs, nullptr);
     auto *fs = static_cast<zms_fs *>(rawFs);
-    std::array<uint8_t, 128> filler{};
-    for (uint16_t i = 0; i < 256U && zms_active_sector_free_space(fs) >= 200; ++i)
+    std::array<uint8_t, 256> filler{};
+    for (uint16_t i = 0; i < 256U && zms_active_sector_free_space(fs) >= 600; ++i)
     {
         filler[0] = static_cast<uint8_t>(i);
         ASSERT_EQ(storage.write(fillerKey, filler.data(), filler.size()), 0);
     }
     const auto freeBytes = zms_active_sector_free_space(fs);
     ASSERT_GE(freeBytes, 0);
-    ASSERT_LT(freeBytes, 200);
+    ASSERT_LT(freeBytes, 600);
     const uint64_t originalSector = fs->ate_wra >> 32;
 
     EventDispatcher dispatcher;
@@ -732,17 +729,21 @@ TEST(PumpServiceStartupTest, BootClampWritesBackWhenZmsNeedsGarbageCollection)
     TestablePumpService service(dispatcher, device, storage, clock);
     allowAudioCalls(device);
     EXPECT_CALL(device, init()).Times(1);
-
-    // act
     service.init();
+    ASSERT_FALSE(service.hasInitFailure());
 
-    // assert: the BASAL write advanced the active sector during startup.
-    EXPECT_FALSE(service.hasInitFailure());
+    // act: lowering limits commits THERAPY_CONFIG through ZMS garbage collection on the 4 KiB pump workqueue.
+    auto limits = service.getDeliveryLedger().getSafetyLimits();
+    limits.maxBasalRateUph = 1.0f;
+    dispatcher.dispatch(SafetyLimitsUpdate{limits});
+    service.flushCommands();
+
+    // assert: the atomic THERAPY_CONFIG write advanced the active sector and persisted both limit and clamped rate.
     EXPECT_NE(fs->ate_wra >> 32, originalSector);
+    EXPECT_FLOAT_EQ(service.getDeliveryLedger().getSafetyLimits().maxBasalRateUph, 1.0f);
     EXPECT_FLOAT_EQ(service.getDeliveryLedger().getBasalProfile().segments[0].rateUph, 1.0f);
     EXPECT_EQ(storage.remove(fillerKey), 0);
-    EXPECT_EQ(storage.remove(StorageKey::BASAL), 0);
-    EXPECT_EQ(storage.remove(StorageKey::LIMITS), 0);
+    EXPECT_EQ(storage.remove(StorageKey::THERAPY_CONFIG), 0);
 }
 
 TEST(PumpServiceStartupTest, ClockSetWritesThePendingBootClampGroupOnce)
@@ -4520,49 +4521,36 @@ TEST_F(TherapyRequestTest, basalTemplateEdit_Should_RejectStaleTemplateAndRevisi
     EXPECT_FLOAT_EQ(mService.getBasalScheduler().getProfile().segments[0].rateUph, 2.5f);
 }
 
-TEST_F(TherapyRequestTest, basalLimitIncrease_Should_WaitForFailedActiveClampPersistence)
+TEST_F(TherapyRequestTest, basalLimitReduction_Should_BeAtomicOnStorageFailure)
 {
-    // Arrange: saving LIMITS succeeds and the following active-profile clamp fails.
-    std::vector<uint32_t> writes;
-    bool armClampFailure = true;
-    mStorage.setOnWrite([this, &writes, &armClampFailure](uint32_t key) {
-        writes.push_back(key);
-        if (key == StorageKey::LIMITS && armClampFailure)
-        {
-            armClampFailure = false;
-            mStorage.setFailNextWrite(true); // LIMITS committed; fail the following BASAL write.
-        }
-    });
+    // Arrange: failing the single THERAPY_CONFIG write leaves both limits and active basal unchanged.
+    const float originalLimit = mService.getSafetySupervisor().getLimits().maxBasalRateUph;
+    const float originalRate = mService.getBasalScheduler().getProfile().segments[0].rateUph;
     SafetyLimits lower = mService.getSafetySupervisor().getLimits();
     lower.maxBasalRateUph = 1.0f;
+    mStorage.setFailNextWrite(true);
     dispatchAndFlush(SafetyLimitsUpdate{lower});
+
     ASSERT_FALSE(mRejections.empty());
     EXPECT_EQ(mRejections.back().reason, SafetyRejectReason::STORAGE_ERROR);
+    EXPECT_FLOAT_EQ(mService.getSafetySupervisor().getLimits().maxBasalRateUph, originalLimit);
+    EXPECT_FLOAT_EQ(mService.getBasalScheduler().getProfile().segments[0].rateUph, originalRate);
+
+    // Act: retry commits both the lower limit and the clamped active profile in one THERAPY_CONFIG write.
+    std::vector<uint32_t> writes;
+    mStorage.setOnWrite([&writes](uint32_t key) { writes.push_back(key); });
+    dispatchAndFlush(SafetyLimitsUpdate{lower});
+    mStorage.setOnWrite(nullptr);
+
+    ASSERT_FALSE(writes.empty());
+    EXPECT_EQ(writes.front(), StorageKey::THERAPY_CONFIG);
     EXPECT_FLOAT_EQ(mService.getSafetySupervisor().getLimits().maxBasalRateUph, 1.0f);
     EXPECT_FLOAT_EQ(mService.getBasalScheduler().getProfile().segments[0].rateUph, 1.0f);
 
-    // Act: a failed pending-clamp retry must not persist the higher limit.
+    // Act: raising the limit keeps the persisted clamped active rate across reboot.
     SafetyLimits raise = lower;
     raise.maxBasalRateUph = 5.0f;
-    writes.clear();
-    mStorage.setFailNextWrite(true);
     dispatchAndFlush(SafetyLimitsUpdate{raise});
-
-    // Assert
-    EXPECT_EQ(std::count(writes.begin(), writes.end(), StorageKey::LIMITS), 0);
-    EXPECT_FLOAT_EQ(mService.getSafetySupervisor().getLimits().maxBasalRateUph, 1.0f);
-    EXPECT_FLOAT_EQ(mService.getBasalScheduler().getProfile().segments[0].rateUph, 1.0f);
-
-    // Act: the next increase flushes BASAL before it commits LIMITS.
-    writes.clear();
-    dispatchAndFlush(SafetyLimitsUpdate{raise});
-
-    // Assert
-    ASSERT_FALSE(writes.empty());
-    EXPECT_EQ(writes.front(), StorageKey::BASAL);
-    const auto limitsWrite = std::find(writes.begin(), writes.end(), StorageKey::LIMITS);
-    ASSERT_NE(limitsWrite, writes.end());
-    EXPECT_NE(std::find(writes.begin(), limitsWrite, StorageKey::BASAL), limitsWrite);
     EXPECT_FLOAT_EQ(mService.getSafetySupervisor().getLimits().maxBasalRateUph, 5.0f);
 
     DeliveryLedger rebooted(mStorage);
@@ -4977,7 +4965,7 @@ TEST_F(HistoryTest, basalProfileUpdate_Should_LogOneTimeBlockEntryPerSegment)
     EXPECT_FLOAT_EQ(blocks[1].units, 1.2f);
 }
 
-TEST_F(HistoryTest, failedActiveClampThenActivation_Should_CommitBothProfilesAndHistoryOnce)
+TEST_F(HistoryTest, limitReductionThenActivation_Should_CommitBothProfilesAndHistoryOnce)
 {
     // Arrange: only the active template is clamped when the limit falls.
     BasalProfile inactive = ledger().getBasalTemplates().activeProfile();
@@ -4986,20 +4974,12 @@ TEST_F(HistoryTest, failedActiveClampThenActivation_Should_CommitBothProfilesAnd
     mFirst = ledger().getNextLogSequence();
     SafetyLimits lower = mService.getSafetySupervisor().getLimits();
     lower.maxBasalRateUph = 1.0f;
-    bool armClampFailure = true;
-    mStorage.setOnWrite([this, &armClampFailure](uint32_t key) {
-        if (key == StorageKey::LIMITS && armClampFailure)
-        {
-            armClampFailure = false;
-            mStorage.setFailNextWrite(true); // LIMITS committed; fail the following BASAL write.
-        }
-    });
     dispatchAndFlush(SafetyLimitsUpdate{lower});
-    ASSERT_TRUE(entries(LedgerEventType::BASAL_PROFILE_BLOCK_CHANGED).empty());
+    ASSERT_FLOAT_EQ(ledger().getBasalTemplates().slot(1U).segments[0].rateUph, 1.0f);
     ASSERT_FLOAT_EQ(ledger().getBasalTemplates().slot(2U).segments[0].rateUph, 4.0f);
     mAnswers.clear();
 
-    // Act: activation commits the pending active clamp and the selected target clamp in one BASAL write.
+    // Act: activation clamps the selected target to the active limit and logs its history + activation.
     dispatchAndFlush(BasalTemplateActivate{2U, PHONE_REQUEST});
 
     // Assert
@@ -5812,7 +5792,7 @@ TEST_F(PumpServiceTest, StorageFaultReset_Should_StopTherapyWhenLimitsDamagedAnd
             profile.segments[0] = BasalSegment{0U, 2.5f};
             ASSERT_EQ(setup.saveBasalProfile(profile), 0);
         }
-        storage.flipBit(StorageKey::LIMITS, 10U, 0x01U);
+        storage.flipBit(StorageKey::THERAPY_CONFIG, 10U, 0x01U);
 
         EventDispatcher disp;
         ::testing::NiceMock<MockPumpDevice> dev;
@@ -5846,7 +5826,7 @@ TEST_F(PumpServiceTest, StorageFaultReset_Should_StopTherapyWhenLimitsDamagedAnd
             tight.maxBasalRateUph = 1.0f;
             ASSERT_EQ(setup.saveSafetyLimits(tight), 0);
         }
-        storage.setFailReadKey(StorageKey::LIMITS);
+        storage.setFailReadKey(StorageKey::THERAPY_CONFIG);
 
         EventDispatcher disp;
         ::testing::NiceMock<MockPumpDevice> dev;
@@ -5982,7 +5962,7 @@ TEST_F(PumpServiceTest, storageFaultReset_Should_CloseOrphanedTbrExactlyOnceAcro
         ASSERT_EQ(writer.init(), 0);
         ASSERT_EQ(writer.appendLog(LedgerEventType::TBR_STARTED, 1.5f, 30U, 1700000000, history_detail::pack(900U)), 0);
     }
-    storage.setFailReadKey(StorageKey::LIMITS, -EIO);
+    storage.setFailReadKey(StorageKey::THERAPY_CONFIG, -EIO);
 
     EventDispatcher disp;
     ::testing::NiceMock<MockPumpDevice> dev;

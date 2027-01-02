@@ -12,8 +12,7 @@ UNMODELED_BYTES = 1024
 REGISTER_BYTES_PER_FRAME = 112
 BOOT_HANDLER = "PumpService::handleInitWork(k_work*)"
 LEDGER_LOAD = "DeliveryLedger::loadAllState()"
-BASAL_LOAD = "DeliveryLedger::loadBasal()"
-BASAL_COMMIT = "DeliveryLedger::commitBasalTemplates("
+THERAPY_COMMIT = "DeliveryLedger::commitTherapyConfig("
 ZMS_WRITE = "ZmsStorage::write("
 ZMS_GC_PATH = ("zms_write", "zms_gc", "zms_add_empty_ate", "zms_flash_ate_wrt", "zms_flash_al_wrt")
 SYMBOL = re.compile(r"^([0-9a-f]+) <(.+)>:$", re.MULTILINE)
@@ -49,16 +48,24 @@ def check(disassembly):
     worker = find(BOOT_HANDLER)[1]
     if find(LEDGER_LOAD)[0] not in DIRECT_CALL.findall(worker):
         startup.append("PumpService::initializeOnWorkQueue()")
-    gc_chain = [*startup, LEDGER_LOAD, BASAL_LOAD, BASAL_COMMIT, ZMS_WRITE, *ZMS_GC_PATH]
-    # Zephyr calls the registered handler indirectly, and the ledger uses the IStorage vtable.
-    gc_bytes = chain_budget(gc_chain, indirect=(0, len(startup) + 2))
+    load_chain = [*startup, LEDGER_LOAD]
+    if any(name.startswith("DeliveryLedger::loadTherapyConfig(") for name in functions):
+        load_chain.append("DeliveryLedger::loadTherapyConfig(")
+    load_bytes = chain_budget(load_chain, indirect=(0,))
+    gc_chain = [queue, THERAPY_COMMIT, ZMS_WRITE, *ZMS_GC_PATH]
+    # Zephyr calls the work handler indirectly, and the ledger uses the IStorage vtable.
+    gc_bytes = chain_budget(gc_chain, indirect=(0, 1))
     snapshot_bytes = chain_budget([*startup, "PumpService::publishTherapySnapshot()"], indirect=(0,))
     main = find("bg_thread_main")[1]
-    for forbidden in (BOOT_HANDLER, LEDGER_LOAD, BASAL_LOAD):
+    for forbidden in (BOOT_HANDLER, LEDGER_LOAD):
         if find(forbidden)[0] in DIRECT_CALL.findall(main):
             raise ValueError(f"Main thread calls stack-heavy startup function {forbidden}")
 
-    for name, size in (("Boot clamp through ZMS GC", gc_bytes), ("Initial snapshot publication", snapshot_bytes)):
+    for name, size in (
+        ("Boot ledger load", load_bytes),
+        ("Therapy config commit through ZMS GC", gc_bytes),
+        ("Initial snapshot publication", snapshot_bytes),
+    ):
         print(f"{name}: {size} B modeled + {UNMODELED_BYTES} B reserved / {WORK_QUEUE_BYTES} B workqueue stack")
         if size + UNMODELED_BYTES > WORK_QUEUE_BYTES:
             raise ValueError(f"{name} exceeds the workqueue stack budget")

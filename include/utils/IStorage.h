@@ -13,8 +13,8 @@
 namespace StorageKey
 {
     // DeliveryLedger keys (0x0001..0x00FF)
-    constexpr uint32_t LIMITS = 0x0001U;
-    constexpr uint32_t BASAL = 0x0002U;
+    constexpr uint32_t LIMITS = 0x0001U; ///< Legacy key (read-only migration to THERAPY_CONFIG).
+    constexpr uint32_t BASAL = 0x0002U;  ///< Legacy key (read-only migration to THERAPY_CONFIG).
     constexpr uint32_t PLUNGER = 0x0003U;
     constexpr uint32_t INFLIGHT = 0x0004U;
     constexpr uint32_t HISTORY = 0x0005U;
@@ -23,6 +23,7 @@ namespace StorageKey
     constexpr uint32_t TIME_ZONE = 0x0008U;
     constexpr uint32_t THERAPY_STOPPED = 0x0009U;
     constexpr uint32_t LOG_SEQ_FLOOR = 0x000AU;
+    constexpr uint32_t THERAPY_CONFIG = 0x000BU; ///< Atomic SafetyLimits + BasalProfileTemplates record.
 
     // DeliveryLedger event log pages: LOG_PAGE_BASE + pageIdx (0..72 -> 0x0100..0x0148)
     constexpr uint32_t LOG_PAGE_BASE = 0x0100U;
