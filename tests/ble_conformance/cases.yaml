@@ -67,10 +67,9 @@ expected_counts:
     IDS/SEN/RCPE: 5
     IDS/SEN/SGGIT: 12
 expected_dispositions:
-  BLOCKED: 4
   KNOWN_DEVIATION: 1
   NOT_APPLICABLE: 313
-  PASS: 96
+  PASS: 100
 exclusions:
   idp_collector_role: The pump is the IDS Sensor. The Collector role belongs to the phone application.
   ids_single_active_bolus: The product supports one active bolus at a time (simultaneous_bolus_count is 1). IDS.TS.p1
@@ -262,13 +261,9 @@ cases:
   revision: IDS.TS.p1
   reference: §4.3.1
   applicability: IDS 2/5 AND IDS 3a/2
-  disposition: BLOCKED
+  disposition: PASS
   variants:
   - default
-  blocked_prerequisite: No Upper Tester control can change IDD Features to a different valid value; IdsReadModel::features()
-    is fixed and the characteristic lacks the Indicate property/CCCD (issue #78).
-  blocked_follow_up: Add the feature-change Upper Tester control and IDD Features indication support, then run GATT.TS.p26
-    §6.3.9 and remove this BLOCKED disposition.
   prerequisites:
   - GATT.TS §6.3.9
   - GATT/SR/GAD/BV-05-C
@@ -412,13 +407,9 @@ cases:
   revision: IDS.TS.p1
   reference: §4.6.4
   applicability: IDS 3/2
-  disposition: BLOCKED
+  disposition: PASS
   variants:
   - default
-  blocked_prerequisite: IDS.TS.p1 §4.6.4 requires Number of Active Profile Templates = 0. The pump always has one active
-    basal template.
-  blocked_follow_up: Provide an Upper Tester control or product state with zero active profile templates, then run the
-    Get Active Basal Rate Delivery not-applicable verdict and remove this BLOCKED disposition.
 - id: IDS/SEN/RCP/BV-07-C
   revision: IDS.TS.p1
   reference: §4.6.2
@@ -753,24 +744,16 @@ cases:
   revision: IDS.TS.p1
   reference: §4.7.3
   applicability: IDS 2/7 AND (IDS 3/2 OR IDS 3/13 OR IDS 3/14 OR IDS 3/15)
-  disposition: BLOCKED
+  disposition: PASS
   variants:
   - default
-  blocked_prerequisite: IDS.TS.p1 §4.7.3 requires at least one configured profile template and none active. The pump
-    always has one active basal template.
-  blocked_follow_up: Establish a documented test state with zero active profile templates, then run Get Activated Profile
-    Templates before and after Activate Profile Templates.
 - id: IDS/SEN/CCPE/BI-08-C
   revision: IDS.TS.p1
   reference: §4.7.4
   applicability: IDS 2/7 AND (IDS 3/2 OR IDS 3/13 OR IDS 3/14 OR IDS 3/15)
-  disposition: BLOCKED
+  disposition: PASS
   variants:
   - default
-  blocked_prerequisite: IDS.TS.p1 §4.7.4 requires at least two templates with one configured and one not configured and no active
-    profile template. The pump always has one active basal template.
-  blocked_follow_up: Establish a documented test state with zero active profile templates, then run Activate Profile Templates
-    with one configured and one unconfigured template.
 - id: IDS/SEN/CCP/BV-29-C
   revision: IDS.TS.p1
   reference: §4.7.3

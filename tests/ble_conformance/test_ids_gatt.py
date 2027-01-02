@@ -15,6 +15,7 @@ from ble_common.ggit import (
     read_attribute,
     run_characteristic_ggit,
     run_service_ggit,
+    write_characteristic_value,
 )
 from ble_common.phone import (
     IDD_ANNUNCIATION,
@@ -28,7 +29,7 @@ from ble_common.phone import (
     IDD_STATUS_READER,
     INSULIN_DELIVERY_SERVICE,
 )
-from ble_common.steps import paired_phone, sfloat
+from ble_common.steps import paired_phone, reconnect, sfloat
 
 pytestmark = pytest.mark.asyncio
 
@@ -174,10 +175,41 @@ async def test_IDS_SEN_SGGIT_CHA_BV_11_C(pump, new_phone):
 @pytest.mark.tc("IDS/SEN/SGGIT/ISFC/BV-12-C")
 async def test_IDS_SEN_SGGIT_ISFC_BV_12_C(pump, new_phone):
     """IDS.TS.p1 §4.3.1 Table 4.4; GATT.TS.p26 §6.3.9. A changed Features value is indicated after reconnect."""
-    pytest.skip(
-        "Upper Tester cannot change IDD Features; firmware returns a fixed value and has no feature-change control "
-        "(GATT.TS.p26 §6.3.9 step 6)"
-    )
+    # setup: bonded connection and GATT/SR/GAD/BV-05-C + BV-06-C discovery of IDD Features and its CCCD
+    phone = await paired_phone(pump, new_phone)
+    channel = AttChannel(phone.connection)
+    located = await find_single_characteristic(channel, INSULIN_DELIVERY_SERVICE, IDD_FEATURES)
+    assert located.declaration.properties & PROP_INDICATE, "IDD Features lacks Indicate property"
+    cccds = [descriptor for descriptor in located.descriptors if descriptor.uuid == CCCD]
+    assert len(cccds) == 1, f"expected one IDD Features CCCD, found {len(cccds)}"
+    value_handle = located.declaration.value_handle
+    original = await read_attribute(channel, value_handle)
+    assert len(original) == 8, f"IDD Features is {len(original)} octets, expected 8"
+    changed_flags = EXPECTED_FEATURE_FLAGS | 0x000008  # TBR Relative bit
+    expected = original[:5] + changed_flags.to_bytes(3, "little")
+
+    try:
+        # procedure: enable indications, disconnect, change Features via Upper Tester, reconnect
+        await write_characteristic_value(channel, cccds[0].handle, b"\x02\x00")
+        await phone.disconnect()
+        await pump.command(
+            f"ib dispatch SetIddFeaturesOverride {changed_flags}",
+            r"Dispatched SetIddFeaturesOverride",
+        )
+        channels: list[AttChannel] = []
+        phone.device.on("connection", lambda connection: channels.append(AttChannel(connection)))
+        await reconnect(phone)
+        # verdict: the IUT indicates the updated IDD Features value after reconnect
+        while True:
+            handle, value = await channels[-1].next_indication(5)
+            if handle == value_handle:
+                break
+        assert value == expected, f"indicated IDD Features 0x{value.hex()}, expected 0x{expected.hex()}"
+    finally:
+        await pump.command(
+            f"ib dispatch SetIddFeaturesOverride {EXPECTED_FEATURE_FLAGS}",
+            r"Dispatched SetIddFeaturesOverride",
+        )
 
 
 @pytest.mark.tc("IDS/SEN/CON/BV-01-C")

@@ -374,6 +374,11 @@ void PumpService::dispatchCommand(const ServiceCommand &cmd)
     case CommandType::ANNUNCIATION_ID_BASE_UPDATED:
         handleAnnunciationIdBaseUpdated(cmd.payload.annunciationIdBase);
         break;
+#ifdef CONFIG_IB_SHELL
+    case CommandType::CLEAR_ACTIVE_BASAL_TEMPLATE:
+        handleClearActiveBasalTemplate();
+        break;
+#endif
     default:
         LOG_ERR("Unknown PumpService command type: %u", static_cast<unsigned>(cmd.type));
         break;
@@ -565,6 +570,11 @@ void PumpService::subscribeTherapyEvents(bool &ok)
     }) && ok;
     ok = mDispatcher.subscribe<CancelBolus>([this](const CancelBolus &request) { handleCancelBolus(request); }) && ok;
     ok = mDispatcher.subscribe<StopTherapy>([this](const StopTherapy &request) { handleStopTherapy(request); }) && ok;
+#ifdef CONFIG_IB_SHELL
+    ok = mDispatcher.subscribe<ClearActiveBasalTemplate>([this](const ClearActiveBasalTemplate &) {
+        enqueueCommand(CommandType::CLEAR_ACTIVE_BASAL_TEMPLATE);
+    }) && ok;
+#endif
 }
 
 bool PumpService::subscribeTimeEvents()
@@ -803,7 +813,11 @@ void PumpService::buildTherapySnapshotLocked(PumpTherapySnapshot &outSnapshot) c
     outSnapshot.deliveredLastHourUnits = (now > 0) ? mLedger.getDeliveredWithinWindow(now, 3600) : 0.0f;
     outSnapshot.activeTbr = mBasalScheduler.getTempBasalRate();
     outSnapshot.basalProfile = mLedger.getBasalProfile();
+#ifdef CONFIG_IB_SHELL
+    outSnapshot.activeBasalTemplate = mNoActiveBasalTemplateForTest ? 0U : mLedger.getBasalTemplates().activeTemplate;
+#else
     outSnapshot.activeBasalTemplate = mLedger.getBasalTemplates().activeTemplate;
+#endif
     outSnapshot.configuredBasalTemplates = mLedger.getBasalTemplates().configuredMask();
     outSnapshot.basalTemplateRevision = mLedger.getBasalTemplateRevision();
     outSnapshot.safetyLimits = limits;
@@ -1613,6 +1627,12 @@ void PumpService::handleResumeTherapy(const RequestId &request, const StartCondi
             clockSync = syncPumpClockLocked(now);
             decision = mSafetySupervisor.evaluateResume(now);
         }
+#ifdef CONFIG_IB_SHELL
+        if (decision.allowed && mNoActiveBasalTemplateForTest)
+        {
+            decision = refuse(SafetyRejectReason::INVALID_INPUT);
+        }
+#endif
         if (mStopGeneration.load(std::memory_order_acquire) != conditions.stopGeneration)
         {
             decision = refuse(SafetyRejectReason::CANCELED); // The user pressed stop after this
@@ -2049,7 +2069,12 @@ void PumpService::handleBasalTemplateActivate(const BasalTemplateActivate &reque
         utils::lock_guard lock(mMutex);
         const time_t now = mClock.now();
         const auto &templates = mLedger.getBasalTemplates();
+#ifdef CONFIG_IB_SHELL
+        const bool hadNoActiveTemplate = mNoActiveBasalTemplateForTest;
+        const uint8_t previousTemplate = hadNoActiveTemplate ? 0U : templates.activeTemplate;
+#else
         const uint8_t previousTemplate = templates.activeTemplate;
+#endif
         const uint8_t targetMask = BasalProfileTemplates::maskFor(request.templateNumber);
         const bool targetNeedsClamp =
             (templates.configuredMask() & targetMask) != 0U &&
@@ -2073,9 +2098,15 @@ void PumpService::handleBasalTemplateActivate(const BasalTemplateActivate &reque
             {
                 decision = STORAGE_REJECTION;
             }
-            mPhoneProfileChanges += (request.request.source == RequestSource::PHONE && commit.activeChanged) ? 1U : 0U;
+#ifdef CONFIG_IB_SHELL
+            mNoActiveBasalTemplateForTest = false;
+            const bool activeChanged = commit.activeChanged || hadNoActiveTemplate;
+#else
+            const bool activeChanged = commit.activeChanged;
+#endif
+            mPhoneProfileChanges += (request.request.source == RequestSource::PHONE && activeChanged) ? 1U : 0U;
             (void)flushBasalHistoryLocked(now);
-            if (commit.activeChanged)
+            if (activeChanged)
             {
                 (void)mLedger.appendLog(LedgerEventType::BASAL_TEMPLATE_ACTIVATED, 0.0f,
                                         static_cast<uint16_t>(TemplateType::BASAL_RATE_PROFILE), now,
@@ -2087,6 +2118,30 @@ void PumpService::handleBasalTemplateActivate(const BasalTemplateActivate &reque
 
     finishBasalTemplateRequest(request.request, RequestKind::BASAL_TEMPLATE_ACTIVATE, decision);
 }
+
+#ifdef CONFIG_IB_SHELL
+void PumpService::handleClearActiveBasalTemplate()
+{
+    bool cleared = false;
+    {
+        utils::lock_guard lock(mMutex);
+        const time_t now = mClock.now();
+        const bool isRunning = mStartupState.load() == StartupState::READY && mSafetySupervisor.isDeliveryReady(now) &&
+                               mDeviceTherapyState == TherapyControlState::RUN;
+        if (isRunning)
+        {
+            LOG_WRN("ClearActiveBasalTemplate refused while therapy is running");
+            return;
+        }
+        mNoActiveBasalTemplateForTest = true;
+        cleared = true;
+    }
+    if (cleared)
+    {
+        publishTherapySnapshot();
+    }
+}
+#endif
 
 void PumpService::handleBasalTemplateReset(const BasalTemplateReset &request)
 {

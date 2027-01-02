@@ -2,6 +2,9 @@
 #include "bt_cts/bt_cts.h"
 #include <ble/BleServiceMessages.h>
 #include <control/ControlService.h>
+#ifdef CONFIG_IB_SHELL
+#include <control/ControlServiceMessages.h>
+#endif
 #include <power/PowerServiceMessages.h>
 #include <pump/PumpServiceMessages.h>
 
@@ -40,6 +43,11 @@ ControlService::ControlService(EventDispatcher &dispatcher) : mDispatcher(dispat
     ok = mDispatcher.subscribe<CurrentTimeChanged>([](const CurrentTimeChanged &change) {
         bt_cts::notifyCurrentTime(change.adjustReason);
     }) && ok;
+#ifdef CONFIG_IB_SHELL
+    ok = mDispatcher.subscribe<SetIddFeaturesOverride>([this](const SetIddFeaturesOverride &override) {
+        mInsulinDeliveryDevice.onFeaturesOverride(override.flags);
+    }) && ok;
+#endif
     if (!ok)
     {
         LOG_ERR("ControlService failed to subscribe to all events");

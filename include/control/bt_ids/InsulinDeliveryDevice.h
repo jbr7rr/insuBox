@@ -69,6 +69,15 @@ public:
      */
     void onPhoneDisconnected(struct bt_conn *conn);
 
+#ifdef CONFIG_IB_SHELL
+    /**
+     * @brief Override the 24-bit IDD Features flags for conformance testing and indicate changes.
+     *
+     * @param flags 24-bit feature flags value.
+     */
+    void onFeaturesOverride(uint32_t flags);
+#endif
+
     /**
      * @brief Handle GATT read of the IDD Status Changed characteristic.
      *

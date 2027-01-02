@@ -249,6 +249,13 @@ struct BasalProfileUpdate
     uint32_t expectedRevision{0U}; ///< Non-zero rejects the edit if the template store changed since the draft opened.
 };
 
+#ifdef CONFIG_IB_SHELL
+/// Shell-only STOP test hook that clears the active basal template (0 active templates).
+struct ClearActiveBasalTemplate
+{
+};
+#endif
+
 struct BasalTemplateActivate
 {
     uint8_t templateNumber{0U};

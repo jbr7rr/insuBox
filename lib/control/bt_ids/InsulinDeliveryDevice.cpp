@@ -13,6 +13,9 @@
 #include <utils/IClock.h>
 #include <utils/mutex.h>
 #include <zephyr/bluetooth/att.h>
+#ifdef CONFIG_IB_SHELL
+#include <zephyr/bluetooth/conn.h>
+#endif
 #include <zephyr/sys/byteorder.h>
 
 #define LOG_LEVEL LOG_LEVEL_DBG
@@ -51,6 +54,10 @@ namespace
     const struct bt_uuid_16 STATUS_UUID = BT_UUID_INIT_16(BT_UUID_IDS_IDD_STATUS_VAL);
     const struct bt_uuid_16 STATUS_CHANGED_UUID = BT_UUID_INIT_16(BT_UUID_IDS_IDD_STATUS_CHANGED_VAL);
     const struct bt_uuid_16 ANNUNCIATION_UUID = BT_UUID_INIT_16(BT_UUID_IDS_IDD_ANNUNCIATION_STATUS_VAL);
+#ifdef CONFIG_IB_SHELL
+    constexpr uint32_t MAX_FEATURE_FLAGS = 0x00FFFFFFU;
+    const struct bt_uuid_16 FEATURES_UUID = BT_UUID_INIT_16(BT_UUID_IDS_IDD_FEATURES_VAL);
+#endif
     const struct bt_uuid_16 STATUS_READER_UUID = BT_UUID_INIT_16(BT_UUID_IDS_IDD_STATUS_READER_CONTROL_POINT_VAL);
     const struct bt_uuid_16 COMMAND_UUID = BT_UUID_INIT_16(BT_UUID_IDS_COMMAND_CONTROL_POINT_VAL);
     const struct bt_uuid_16 COMMAND_DATA_UUID = BT_UUID_INIT_16(BT_UUID_IDS_COMMAND_DATA_VAL);
@@ -67,6 +74,11 @@ namespace
     utils::mutex sMutex; // Guards everything below.
     IdsReadModel sModel;
     std::array<Indication, VALUES.size()> sValues{};
+#ifdef CONFIG_IB_SHELL
+    Indication sFeatures{};
+    std::optional<uint32_t> sFeaturesOverrideFlags{};
+    bool sFeaturesPendingReconnect = false;
+#endif
     IdsCommandHandler sHandler;
     Indication sReader{};
     Indication sCommand{};
@@ -128,10 +140,11 @@ namespace
      * @brief Send a prepared indication. `inFlight` must already be set.
      * @return 0 when sent; `onIndicationDone` follows. Otherwise nothing was sent and no callback comes.
      */
-    int send(struct bt_conn *conn, Indication &indication)
+    int send(struct bt_conn *conn, Indication &indication, bt_gatt_indicate_func_t onConfirm = nullptr)
     {
         indication.params = {};
         indication.params.attr = indication.attr;
+        indication.params.func = onConfirm;
         indication.params.destroy = onIndicationDone;
         indication.params.data = indication.packet.data.data();
         indication.params.len = static_cast<uint16_t>(indication.packet.length);
@@ -177,6 +190,80 @@ namespace
         indication.pending = true;
         return true;
     }
+
+#ifdef CONFIG_IB_SHELL
+    IdsPacket currentFeaturesLocked()
+    {
+        return sFeaturesOverrideFlags.has_value() ? IdsReadModel::featuresWithFlags(*sFeaturesOverrideFlags)
+                                                  : IdsReadModel::features();
+    }
+
+    void onFeaturesIndicated(struct bt_conn *conn, struct bt_gatt_indicate_params *params, uint8_t err)
+    {
+        ARG_UNUSED(conn);
+        ARG_UNUSED(params);
+        if (err == 0U)
+        {
+            utils::lock_guard lock(sMutex);
+            sFeaturesPendingReconnect = false;
+        }
+    }
+
+    bool sendFeatures()
+    {
+        {
+            utils::lock_guard lock(sMutex);
+            if (!sFeatures.pending || sFeatures.inFlight || sFeatures.attr == nullptr)
+            {
+                return false;
+            }
+            sFeatures.packet = currentFeaturesLocked();
+            sFeatures.pending = false;
+            sFeatures.inFlight = true;
+        }
+        const int err = send(nullptr, sFeatures, onFeaturesIndicated);
+        if (err == 0)
+        {
+            return false;
+        }
+        release(sFeatures);
+        utils::lock_guard lock(sMutex);
+        if (err == -ENOMEM)
+        {
+            sFeatures.pending = true;
+            return true;
+        }
+        // No subscribed connection right now; indicate once the bonded peer reconnects.
+        sFeaturesPendingReconnect = true;
+        return false;
+    }
+
+    void onFeaturesSecurityChanged(struct bt_conn *conn, bt_security_t level, enum bt_security_err err)
+    {
+        ARG_UNUSED(conn);
+        if (err != BT_SECURITY_ERR_SUCCESS || level < BT_SECURITY_L3)
+        {
+            return;
+        }
+        bool schedule = false;
+        {
+            utils::lock_guard lock(sMutex);
+            if (sFeaturesPendingReconnect)
+            {
+                sFeatures.pending = true;
+                schedule = true;
+            }
+        }
+        if (schedule)
+        {
+            (void)k_work_reschedule(&sIndicationWork, K_NO_WAIT);
+        }
+    }
+
+    BT_CONN_CB_DEFINE(sIdsFeaturesConnCallbacks) = {
+        .security_changed = onFeaturesSecurityChanged,
+    };
+#endif
 
     /**
      * @brief Notify what the running command has to send before its response.
@@ -380,6 +467,9 @@ namespace
         {
             retry = sendValue(i) || retry;
         }
+#ifdef CONFIG_IB_SHELL
+        retry = sendFeatures() || retry;
+#endif
         // Defer responses until required value indications are queued (not stuck on -ENOMEM or an older in-flight
         // indication).
         if (!retry && !hasPendingValue())
@@ -542,6 +632,9 @@ void InsulinDeliveryDevice::init(EventDispatcher &dispatcher)
         {
             sValues[i].attr = findValue(VALUES[i].uuid);
         }
+#ifdef CONFIG_IB_SHELL
+        sFeatures.attr = findValue(&FEATURES_UUID.uuid);
+#endif
         sReader.attr = findValue(&STATUS_READER_UUID.uuid);
         sCommand.attr = findValue(&COMMAND_UUID.uuid);
         sCommandDataAttr = findValue(&COMMAND_DATA_UUID.uuid);
@@ -642,9 +735,45 @@ ssize_t InsulinDeliveryDevice::onReadIddAnnunciationStatus(struct bt_conn *conn,
 ssize_t InsulinDeliveryDevice::onReadIddFeatures(struct bt_conn *conn, const struct bt_gatt_attr *attr, void *buf,
                                                  uint16_t len, uint16_t offset)
 {
+#ifdef CONFIG_IB_SHELL
+    IdsPacket packet{};
+    {
+        utils::lock_guard lock(sMutex);
+        packet = currentFeaturesLocked();
+    }
+#else
     const IdsPacket packet = IdsReadModel::features();
+#endif
     return bt_gatt_attr_read(conn, attr, buf, len, offset, packet.data.data(), static_cast<uint16_t>(packet.length));
 }
+
+#ifdef CONFIG_IB_SHELL
+void InsulinDeliveryDevice::onFeaturesOverride(uint32_t flags)
+{
+    if ((flags & ~MAX_FEATURE_FLAGS) != 0U)
+    {
+        LOG_WRN("Invalid IDD Features override flags: 0x%08x", static_cast<unsigned>(flags));
+        return;
+    }
+    bool changed = false;
+    {
+        utils::lock_guard lock(sMutex);
+        const IdsPacket before = currentFeaturesLocked();
+        const IdsPacket after = IdsReadModel::featuresWithFlags(flags);
+        if (!(after == before))
+        {
+            sFeaturesOverrideFlags = flags;
+            sFeatures.pending = true;
+            sFeaturesPendingReconnect = true;
+            changed = true;
+        }
+    }
+    if (changed)
+    {
+        (void)k_work_reschedule(&sIndicationWork, K_NO_WAIT);
+    }
+}
+#endif
 
 ssize_t InsulinDeliveryDevice::onWriteIddStatusReaderControlPoint(struct bt_conn *conn, const struct bt_gatt_attr *attr,
                                                                   const void *buf, uint16_t len, uint16_t offset,

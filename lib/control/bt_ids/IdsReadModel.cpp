@@ -286,12 +286,17 @@ IdsPacket IdsReadModel::features()
                                static_cast<uint32_t>(IddFeatureFlags::TBR_ABSOLUTE) |
                                static_cast<uint32_t>(IddFeatureFlags::FAST_BOLUS) |
                                static_cast<uint32_t>(IddFeatureFlags::BOLUS_ACTIVATION_TYPE);
+    return featuresWithFlags(FLAGS);
+}
+
+IdsPacket IdsReadModel::featuresWithFlags(uint32_t flags)
+{
     IdsPacket packet{};
     packet.add16(0xFFFF); // No E2E-Protection: fixed CRC and counter (IDS 3.5.1.1).
     packet.add8(0U);
     packet.add16(SFloat(INSULIN_CONCENTRATION).value());
-    packet.add16(static_cast<uint16_t>(FLAGS & 0xFFFFU));
-    packet.add8(static_cast<uint8_t>(FLAGS >> 16U));
+    packet.add16(static_cast<uint16_t>(flags & 0xFFFFU));
+    packet.add8(static_cast<uint8_t>((flags >> 16U) & 0xFFU));
     return packet;
 }
 
@@ -429,7 +434,7 @@ IdsPacket IdsReadModel::deliveredInsulin() const
 
 IdsPacket IdsReadModel::activeBasalRate(time_t now) const
 {
-    if (therapyState() != TherapyControlState::RUN)
+    if (therapyState() != TherapyControlState::RUN || mPump.activeBasalTemplate == 0U)
     {
         return responseCode(static_cast<uint16_t>(StatusReaderOpCode::GET_ACTIVE_BASAL_RATE),
                             StatusReaderResponse::PROCEDURE_NOT_APPLICABLE);
