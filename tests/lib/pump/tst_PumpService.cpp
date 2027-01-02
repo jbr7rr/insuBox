@@ -4547,7 +4547,12 @@ TEST_F(TherapyRequestTest, basalTemplateEdit_Should_RejectStaleDraft_When_PhoneA
         BasalProfileUpdate{staleEdit, RequestId{RequestSource::PUMP_SCREEN, 43U}, 2U, preActivationRevision});
 
     // Assert
-    expectAnswer(RequestKind::BASAL_PROFILE, SafetyRejectReason::STALE_REQUEST);
+    ASSERT_EQ(mAnswers.size(), 1U);
+    EXPECT_EQ(mAnswers[0].request.source, RequestSource::PUMP_SCREEN);
+    EXPECT_EQ(mAnswers[0].request.number, 43U);
+    EXPECT_EQ(mAnswers[0].kind, RequestKind::BASAL_PROFILE);
+    EXPECT_FALSE(mAnswers[0].accepted);
+    EXPECT_EQ(mAnswers[0].reason, SafetyRejectReason::STALE_REQUEST);
     EXPECT_FLOAT_EQ(mService.getDeliveryLedger().getBasalTemplates().slot(2U).segments[0].rateUph, 0.5f);
     EXPECT_FLOAT_EQ(mService.getBasalScheduler().getProfile().segments[0].rateUph, 0.5f);
 }
