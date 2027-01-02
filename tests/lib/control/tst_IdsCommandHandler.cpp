@@ -288,10 +288,12 @@ TEST_F(IdsCommandHandlerTest, profile_Should_BeWrittenInParts_And_ReadBackTheSam
     EXPECT_EQ(answer(update.request, RequestKind::BASAL_PROFILE, SafetyRejectReason::NONE),
               (Bytes{0xF0, 0x0F, 1, 1, 4}));
 
-    mPump.basalProfile = profile;
     mPump.activeBasalTemplate = 1U;
     mPump.configuredBasalTemplates = 0x01U;
-    const auto read = send({0xAA, 0x0F, 0x01});
+    const auto readReq = expectEvent<BasalTemplateRead>({0xAA, 0x0F, 0x01});
+    EXPECT_EQ(readReq.templateNumber, 1U);
+    const auto read =
+        mHandler.onTemplateView(BasalTemplateView{readReq.request, 1U, true, SafetyRejectReason::NONE, 1U, profile});
     ASSERT_EQ(read.dataPackets, 2U);
     EXPECT_EQ(bytes(mHandler.dataPacket(0)), (Bytes{0xC3, 0x0F, 0x03, 1, 1}) + FIRST_BLOCKS);
     EXPECT_EQ(bytes(mHandler.dataPacket(1)), (Bytes{0xC3, 0x0F, 0x01, 1, 4}) + LAST_BLOCKS);
@@ -309,10 +311,14 @@ TEST_F(IdsCommandHandlerTest, profile_Should_Take24Blocks_InAnyOrder)
     EXPECT_EQ(update.profile.segmentCount, 24U);
     EXPECT_TRUE(update.profile.isValid());
 
-    mPump.basalProfile = update.profile;
     mPump.activeBasalTemplate = 1U;
     mPump.configuredBasalTemplates = 0x01U;
-    EXPECT_EQ(send({0xAA, 0x0F, 0x01}).dataPackets, IdsCommandHandler::MAX_DATA_PACKETS);
+    const auto readReq = expectEvent<BasalTemplateRead>({0xAA, 0x0F, 0x01});
+    EXPECT_EQ(
+        mHandler
+            .onTemplateView(BasalTemplateView{readReq.request, 1U, true, SafetyRejectReason::NONE, 1U, update.profile})
+            .dataPackets,
+        IdsCommandHandler::MAX_DATA_PACKETS);
 }
 
 TEST_F(IdsCommandHandlerTest, profile_Should_BeRefused_When_ItIsNotPlausible)

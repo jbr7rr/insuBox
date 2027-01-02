@@ -96,6 +96,16 @@ namespace
     }
 #endif // LV_USE_SNAPSHOT
 
+    BasalProfile makeDefaultTherapyProfile()
+    {
+        BasalProfile profile{};
+        profile.segmentCount = 3U;
+        profile.segments[0] = BasalSegment{0U, 0.65f};
+        profile.segments[1] = BasalSegment{360U, 0.90f};
+        profile.segments[2] = BasalSegment{1080U, 0.75f};
+        return profile;
+    }
+
     HmiState makeTherapyState(bool activeTbr = false)
     {
         HmiState st{};
@@ -104,10 +114,7 @@ namespace
         st.pump.safetyLimits.maxBasalRateUph = 5.0f;
         st.pump.scheduledBasalRateUph = 0.85f;
         st.pump.effectiveBasalRateUph = activeTbr ? 1.50f : 0.85f;
-        st.pump.basalProfile.segmentCount = 3U;
-        st.pump.basalProfile.segments[0] = BasalSegment{0U, 0.65f};
-        st.pump.basalProfile.segments[1] = BasalSegment{360U, 0.90f};
-        st.pump.basalProfile.segments[2] = BasalSegment{1080U, 0.75f};
+        st.pump.totalDailyBasalUnits = makeDefaultTherapyProfile().totalDailyUnits();
         if (activeTbr)
         {
             st.pump.activeTbr.active = true;
@@ -248,7 +255,7 @@ TEST(TherapyUxVfbTest, basalEditor_Should_AddEditDeleteAndClickConfirmSave)
     state.pump.activeBasalTemplate = 2U;
     state.pump.basalTemplateRevision = 77U;
     hmi_ui::BasalEditorScreen screen{};
-    screen.create(lv_screen_active(), state, cbs);
+    screen.create(lv_screen_active(), state, makeDefaultTherapyProfile(), 2U, 77U, cbs);
     ASSERT_EQ(screen.viewMode(), hmi_ui::BasalEditorScreen::ViewMode::LIST);
     ASSERT_EQ(screen.draft().segmentCount(), 3U);
 
@@ -304,14 +311,15 @@ TEST(TherapyUxVfbTest, basalEditor_Should_Fit23And24SegmentsAndAlarmOverlayWithi
     for (uint8_t segCount : {static_cast<uint8_t>(23U), static_cast<uint8_t>(24U)})
     {
         HmiState st = makeTherapyState(false);
-        st.pump.basalProfile.segmentCount = segCount;
+        BasalProfile profile{};
+        profile.segmentCount = segCount;
         for (uint8_t h = 0U; h < segCount; ++h)
         {
-            st.pump.basalProfile.segments[h] = BasalSegment{static_cast<uint16_t>(h * 60U), 1.00f};
+            profile.segments[h] = BasalSegment{static_cast<uint16_t>(h * 60U), 1.00f};
         }
 
         hmi_ui::BasalEditorScreen screen{};
-        screen.create(lv_screen_active(), st, {});
+        screen.create(lv_screen_active(), st, profile, 1U, 1U, {});
         const uint8_t pages = screen.pageCount();
         ASSERT_EQ(pages, 8U);
 
@@ -359,10 +367,11 @@ TEST(TherapyUxVfbTest, basalEditor_Should_DisplaySubHourProfileReadOnlyWithoutSa
     // Arrange
     ensureLvglInitialized();
     HmiState st = makeTherapyState(false);
-    st.pump.basalProfile.segmentCount = 3U;
-    st.pump.basalProfile.segments[0] = BasalSegment{0U, 1.0f};
-    st.pump.basalProfile.segments[1] = BasalSegment{360U, 2.0f};
-    st.pump.basalProfile.segments[2] = BasalSegment{390U, 0.5f};
+    BasalProfile profile{};
+    profile.segmentCount = 3U;
+    profile.segments[0] = BasalSegment{0U, 1.0f};
+    profile.segments[1] = BasalSegment{360U, 2.0f};
+    profile.segments[2] = BasalSegment{390U, 0.5f};
 
     int saveCount = 0;
     hmi_ui::BasalEditorCallbacks cbs{};
@@ -371,7 +380,7 @@ TEST(TherapyUxVfbTest, basalEditor_Should_DisplaySubHourProfileReadOnlyWithoutSa
 
     // Act
     hmi_ui::BasalEditorScreen screen{};
-    screen.create(lv_screen_active(), st, cbs);
+    screen.create(lv_screen_active(), st, profile, 1U, 1U, cbs);
     screen.openEditSegment(0U);
     screen.openAddSegment();
     screen.openConfirmSave();
@@ -495,7 +504,7 @@ TEST(TherapyUxVfbTest, renderPr3ContactSheetScreens)
     {
         ensureLvglInitialized();
         hmi_ui::BasalEditorScreen screen{};
-        screen.create(lv_screen_active(), makeTherapyState(false), {});
+        screen.create(lv_screen_active(), makeTherapyState(false), makeDefaultTherapyProfile(), 1U, 1U, {});
         renderTherapyScreenToPpm("05_basal_list");
         EXPECT_GT(countNonBlackTherapyPixels(), 500U);
         screen.reset();
@@ -505,7 +514,7 @@ TEST(TherapyUxVfbTest, renderPr3ContactSheetScreens)
     {
         ensureLvglInitialized();
         hmi_ui::BasalEditorScreen screen{};
-        screen.create(lv_screen_active(), makeTherapyState(false), {});
+        screen.create(lv_screen_active(), makeTherapyState(false), makeDefaultTherapyProfile(), 1U, 1U, {});
         screen.openEditSegment(0U);
         renderTherapyScreenToPpm("06_basal_edit_seg0");
         EXPECT_GT(countNonBlackTherapyPixels(), 500U);
@@ -516,7 +525,7 @@ TEST(TherapyUxVfbTest, renderPr3ContactSheetScreens)
     {
         ensureLvglInitialized();
         hmi_ui::BasalEditorScreen screen{};
-        screen.create(lv_screen_active(), makeTherapyState(false), {});
+        screen.create(lv_screen_active(), makeTherapyState(false), makeDefaultTherapyProfile(), 1U, 1U, {});
         screen.openEditSegment(1U);
         renderTherapyScreenToPpm("07_basal_edit_seg");
         EXPECT_GT(countNonBlackTherapyPixels(), 500U);
@@ -527,7 +536,7 @@ TEST(TherapyUxVfbTest, renderPr3ContactSheetScreens)
     {
         ensureLvglInitialized();
         hmi_ui::BasalEditorScreen screen{};
-        screen.create(lv_screen_active(), makeTherapyState(false), {});
+        screen.create(lv_screen_active(), makeTherapyState(false), makeDefaultTherapyProfile(), 1U, 1U, {});
         screen.openConfirmSave();
         renderTherapyScreenToPpm("08_basal_confirm_save");
         EXPECT_GT(countNonBlackTherapyPixels(), 500U);

@@ -65,6 +65,7 @@ protected:
     void resumeTherapyRequest() override;
     void basalProfileUpdateRequest(const BasalProfile &profile, uint8_t templateNumber = 0U,
                                    uint32_t expectedRevision = 0U) override;
+    void basalTemplateReadRequest(uint8_t templateNumber) override;
     void safetyLimitsUpdateRequest(const SafetyLimits &limits) override;
     void enterUpdateModeRequest() override;
     void setDateTimeRequest(time_t unixTimestamp) override;
@@ -95,9 +96,13 @@ private:
     SimpleTask mBtPairingStateTask;
     SimpleTask mStateUpdateTask;
     SimpleTask mPassKeyDisplayTask;
+    SimpleTask mBasalTemplateViewTask;
     mutable utils::mutex mStateMutex;
     HmiState mState{};
     uint32_t mLastSnapshotSequence{0U};
+    uint16_t mTemplateReadRequestNumber{0U};
+    bool mHasPendingTemplateView{false};
+    BasalTemplateView mPendingTemplateView{};
     bool mPassKeyPending{false};
     struct bt_conn *mPendingPassKeyConn{nullptr};
     unsigned int mPendingPassKey{0U};

@@ -822,3 +822,33 @@ TEST(HmiServiceLifetimeTest, destructor_Should_StopWorkerThreadBeforeReleasingSt
     // Assert — thread must already be stopped/joinable after ~HmiService() returns
     EXPECT_EQ(k_thread_join(workerThread, K_NO_WAIT), 0);
 }
+
+TEST_F(HmiServiceTest, basalTemplateRead_Should_ForwardOnlyMatchingScreenView)
+{
+    // Arrange
+    BasalTemplateRead receivedRead{};
+    ASSERT_TRUE(mEventDispatcher.subscribe<BasalTemplateRead>([&](const BasalTemplateRead &r) { receivedRead = r; }));
+    BasalTemplateView delivered{};
+    EXPECT_CALL(mMockHmiDevice, onBasalTemplateView(_)).WillOnce(SaveArg<0>(&delivered));
+
+    // Act: request template 2, then dispatch a phone view, a stale screen view, and the matching view
+    static_cast<IHmiCallback &>(mHmiService).basalTemplateReadRequest(2U);
+    ASSERT_EQ(receivedRead.templateNumber, 2U);
+    ASSERT_EQ(receivedRead.request.source, RequestSource::PUMP_SCREEN);
+
+    BasalProfile profile{};
+    profile.segmentCount = 1U;
+    profile.segments[0] = BasalSegment{0U, 1.25f};
+    mEventDispatcher.dispatch(
+        BasalTemplateView{RequestId{RequestSource::PHONE, receivedRead.request.number}, 2U, true});
+    mEventDispatcher.dispatch(BasalTemplateView{
+        RequestId{RequestSource::PUMP_SCREEN, static_cast<uint16_t>(receivedRead.request.number + 1U)}, 2U, true});
+    mEventDispatcher.dispatch(BasalTemplateView{receivedRead.request, 2U, true, SafetyRejectReason::NONE, 9U, profile});
+    mHmiService.flushWork();
+
+    // Assert
+    EXPECT_TRUE(delivered.accepted);
+    EXPECT_EQ(delivered.templateNumber, 2U);
+    EXPECT_EQ(delivered.revision, 9U);
+    EXPECT_FLOAT_EQ(delivered.profile.segments[0].rateUph, 1.25f);
+}

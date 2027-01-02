@@ -286,6 +286,30 @@ struct BasalProfile
         }
         return true;
     }
+
+    /**
+     * @brief Compute the total daily basal delivery in units across 24 hours.
+     *
+     * @return Total daily basal units (0.0f if empty or invalid segment count).
+     */
+    float totalDailyUnits() const
+    {
+        if (segmentCount == 0U || segmentCount > MAX_SEGMENTS)
+        {
+            return 0.0f;
+        }
+        float total = 0.0f;
+        for (uint8_t i = 0U; i < segmentCount; ++i)
+        {
+            const uint16_t startMin = segments[i].startMinuteOfDay;
+            const uint16_t endMin = (i + 1U < segmentCount) ? segments[i + 1U].startMinuteOfDay : MINUTES_PER_DAY;
+            if (endMin > startMin && std::isfinite(segments[i].rateUph) && segments[i].rateUph > 0.0f)
+            {
+                total += segments[i].rateUph * (static_cast<float>(endMin - startMin) / 60.0f);
+            }
+        }
+        return total;
+    }
 };
 
 /**

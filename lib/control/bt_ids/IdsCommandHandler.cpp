@@ -187,14 +187,9 @@ void IdsCommandHandler::query(const IdsCommand &command, const PumpTherapySnapsh
         {
             break;
         }
-        if (command.templateNumber != pump.activeBasalTemplate)
-        {
-            mPendingTemplateNumber = command.templateNumber;
-            outcome.event = BasalTemplateRead{command.templateNumber, startRequest(command)};
-            return;
-        }
-        result = readProfile(command.templateNumber, pump.basalProfile, outcome);
-        break;
+        mPendingTemplateNumber = command.templateNumber;
+        outcome.event = BasalTemplateRead{command.templateNumber, startRequest(command)};
+        return;
     case CommandOpCode::GET_TEMPLATE_STATUS:
         mData[0] = templateStatus(pump);
         outcome.dataPackets = 1U;

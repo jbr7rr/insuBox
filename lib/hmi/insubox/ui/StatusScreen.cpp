@@ -4,7 +4,6 @@
 #include "UiTheme.h"
 
 #include <cstdio>
-#include <hmi/BasalScheduleDraft.h>
 
 #if __has_include(<app_version.h>)
 #include <app_version.h>
@@ -105,9 +104,7 @@ namespace hmi_ui
         {
             if (state.hasPumpState)
             {
-                BasalScheduleDraft draft{};
-                draft.loadFrom(state.pump.basalProfile);
-                snprintf(buf, sizeof(buf), "%.2f U/d", static_cast<double>(draft.totalDailyBasalUnits()));
+                snprintf(buf, sizeof(buf), "%.2f U/d", static_cast<double>(state.pump.totalDailyBasalUnits));
                 lv_label_set_text(mTdbValue, buf);
             }
             else

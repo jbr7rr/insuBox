@@ -75,6 +75,26 @@ HmiService::HmiService(EventDispatcher &dispatcher, IHmiDevice &hmiDevice, bool 
         container->service->mHmiDevice.onStateUpdated(snapshot);
     });
 
+    mBasalTemplateViewTask.service = this;
+    k_work_init(&mBasalTemplateViewTask.work, [](struct k_work *work) {
+        auto *container = CONTAINER_OF(work, SimpleTask, work);
+        BasalTemplateView view{};
+        bool hasView = false;
+        {
+            utils::lock_guard lock(container->service->mStateMutex);
+            hasView = container->service->mHasPendingTemplateView;
+            if (hasView)
+            {
+                view = container->service->mPendingTemplateView;
+                container->service->mHasPendingTemplateView = false;
+            }
+        }
+        if (hasView)
+        {
+            container->service->mHmiDevice.onBasalTemplateView(view);
+        }
+    });
+
     mBtBluetoothStateChangedTask.service = this;
     k_work_init(&mBtBluetoothStateChangedTask.work, [](struct k_work *work) {
         auto *container = CONTAINER_OF(work, SimpleTask, work);
@@ -294,6 +314,23 @@ bool HmiService::subscribePumpAndSystemEvents()
         k_work_submit_to_queue(&mWorkQueue, &mStateUpdateTask.work);
     }) && ok;
 
+    ok = mDispatcher.subscribe<BasalTemplateView>([this](const BasalTemplateView &view) {
+        if (view.request.source != RequestSource::PUMP_SCREEN)
+        {
+            return;
+        }
+        {
+            utils::lock_guard lock(mStateMutex);
+            if (view.request.number != mTemplateReadRequestNumber)
+            {
+                return;
+            }
+            mPendingTemplateView = view;
+            mHasPendingTemplateView = true;
+        }
+        k_work_submit_to_queue(&mWorkQueue, &mBasalTemplateViewTask.work);
+    }) && ok;
+
     return ok;
 }
 
@@ -332,6 +369,7 @@ void HmiService::flushWork()
     (void)k_work_flush(&mBtBluetoothStateChangedTask.work, &sync);
     (void)k_work_flush(&mBtPairingStateTask.work, &sync);
     (void)k_work_flush(&mStateUpdateTask.work, &sync);
+    (void)k_work_flush(&mBasalTemplateViewTask.work, &sync);
 }
 
 void HmiService::userBtPairingResponse(struct bt_conn *conn, bool accepted)
@@ -393,6 +431,16 @@ void HmiService::basalProfileUpdateRequest(const BasalProfile &profile, uint8_t 
                                            uint32_t expectedRevision)
 {
     mDispatcher.dispatch(BasalProfileUpdate{profile, FROM_SCREEN, templateNumber, expectedRevision});
+}
+
+void HmiService::basalTemplateReadRequest(uint8_t templateNumber)
+{
+    uint16_t requestNumber = 0U;
+    {
+        utils::lock_guard lock(mStateMutex);
+        requestNumber = ++mTemplateReadRequestNumber;
+    }
+    mDispatcher.dispatch(BasalTemplateRead{templateNumber, RequestId{RequestSource::PUMP_SCREEN, requestNumber}});
 }
 
 void HmiService::safetyLimitsUpdateRequest(const SafetyLimits &limits)

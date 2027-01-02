@@ -488,20 +488,26 @@ TEST_F(InsulinDeliveryDeviceTest, basalProfile_Should_BeNotifiedBeforeTheRespons
 {
     // Arrange: 4 blocks need two notifications
     PumpTherapySnapshot pump{};
-    pump.basalProfile.segmentCount = 4U;
+    BasalProfile profile{};
+    profile.segmentCount = 4U;
     for (uint8_t i = 0U; i < 4U; ++i)
     {
-        pump.basalProfile.segments[i] = BasalSegment{static_cast<uint16_t>(i * 60U), 1.0f};
+        profile.segments[i] = BasalSegment{static_cast<uint16_t>(i * 60U), 1.0f};
     }
     mDevice.onTherapySnapshot(pump);
     runWork();
     confirmAll();
     runWork();
     confirmAll();
+    BasalTemplateRead read{};
+    ASSERT_TRUE(mDispatcher.subscribe<BasalTemplateRead>([&](const auto &event) { read = event; }));
 
     // Act: no free buffer at first
     sNotifyError = -ENOMEM;
     EXPECT_EQ(command({0xAA, 0x0F, 0x01}), 3);
+    runWork();
+    ASSERT_EQ(read.templateNumber, 1U);
+    mDevice.onBasalTemplateView(BasalTemplateView{read.request, 1U, true, SafetyRejectReason::NONE, 1U, profile});
     runWork();
     EXPECT_TRUE(sSent.empty());
     sNotifyError = 0;
@@ -685,21 +691,28 @@ TEST_F(InsulinDeliveryDeviceTest, basalProfile_Should_ReportAnError_When_PartOfI
 {
     // Arrange: 4 blocks need two notifications
     PumpTherapySnapshot pump{};
-    pump.basalProfile.segmentCount = 4U;
+    BasalProfile profile{};
+    profile.segmentCount = 4U;
     mDevice.onTherapySnapshot(pump);
     runWork();
     confirmAll();
     runWork();
     confirmAll();
+    BasalTemplateRead read{};
+    ASSERT_TRUE(mDispatcher.subscribe<BasalTemplateRead>([&](const auto &event) { read = event; }));
 
     for (const size_t successes : {0U, 1U})
     {
         sNotified.clear();
         sNotifySuccesses = static_cast<int>(successes);
         sNotifyError = -EIO;
+        read = {};
 
         // Act
         EXPECT_EQ(command({0xAA, 0x0F, 0x01}), 3);
+        runWork();
+        ASSERT_EQ(read.templateNumber, 1U);
+        mDevice.onBasalTemplateView(BasalTemplateView{read.request, 1U, true, SafetyRejectReason::NONE, 1U, profile});
         runWork();
 
         // Assert
