@@ -83,9 +83,10 @@ var searchData=
   ['expectedannunciationsequence_80',['expectedAnnunciationSequence',['../structPumpService_1_1ServiceCommand.html#a91c7486c581b94e36bd595d1ebb2bca8',1,'PumpService::ServiceCommand']]],
   ['expectedchange_81',['ExpectedChange',['../structExpectedChange.html',1,'']]],
   ['expectedplace_82',['ExpectedPlace',['../structExpectedPlace.html',1,'']]],
-  ['expectevent_83',['expectEvent',['../classIdsCommandHandlerTest.html#a72858a19788f366e220f9322a9ca0fcc',1,'IdsCommandHandlerTest']]],
-  ['expectrefused_84',['expectRefused',['../classIdsCommandHandlerTest.html#a387eee1386dd51e1e7e0a9ad16c1f8b6',1,'IdsCommandHandlerTest']]],
-  ['expireannunciationsnoozeslocked_85',['expireAnnunciationSnoozesLocked',['../classPumpService.html#ac967cf35623ff023eb70672d1198a46e',1,'PumpService']]],
-  ['expireunsecuredclients_86',['expireUnsecuredClients',['../classBLEComm.html#accc8a84fa3b42b04460332943540cf6e',1,'BLEComm']]],
-  ['external_5freference_5ftime_5fupdate_87',['EXTERNAL_REFERENCE_TIME_UPDATE',['../CtsEnums_8h.html#ad157b880f971d86b2274d00eb0eacfafa635e24c2ec37ea5cd4a7a97b04c8ab89',1,'CtsEnums.h']]]
+  ['expectedrevision_83',['expectedRevision',['../structBasalProfileUpdate.html#acaa6e231c99b90d040095a4c7862dd72',1,'BasalProfileUpdate']]],
+  ['expectevent_84',['expectEvent',['../classIdsCommandHandlerTest.html#a72858a19788f366e220f9322a9ca0fcc',1,'IdsCommandHandlerTest']]],
+  ['expectrefused_85',['expectRefused',['../classIdsCommandHandlerTest.html#a387eee1386dd51e1e7e0a9ad16c1f8b6',1,'IdsCommandHandlerTest']]],
+  ['expireannunciationsnoozeslocked_86',['expireAnnunciationSnoozesLocked',['../classPumpService.html#ac967cf35623ff023eb70672d1198a46e',1,'PumpService']]],
+  ['expireunsecuredclients_87',['expireUnsecuredClients',['../classBLEComm.html#accc8a84fa3b42b04460332943540cf6e',1,'BLEComm']]],
+  ['external_5freference_5ftime_5fupdate_88',['EXTERNAL_REFERENCE_TIME_UPDATE',['../CtsEnums_8h.html#ad157b880f971d86b2274d00eb0eacfafa635e24c2ec37ea5cd4a7a97b04c8ab89',1,'CtsEnums.h']]]
 ];

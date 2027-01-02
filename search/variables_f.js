@@ -22,7 +22,7 @@ var searchData=
   ['onopentime_19',['onOpenTime',['../structhmi__ui_1_1SettingsScreenCallbacks.html#a975f706f2df85613254aa3a47c6e4676',1,'hmi_ui::SettingsScreenCallbacks']]],
   ['onpasskeyanswer_20',['onPasskeyAnswer',['../structhmi__ui_1_1PairPhoneCallbacks.html#abe11ef0f5be0c53d94103770e8f4277e',1,'hmi_ui::PairPhoneCallbacks']]],
   ['onrequestholdconfirm_21',['onRequestHoldConfirm',['../structhmi__ui_1_1SafetyLimitsScreenCallbacks.html#abb973202af46f6d584ec36e6330bce23',1,'hmi_ui::SafetyLimitsScreenCallbacks']]],
-  ['onsave_22',['onSave',['../structhmi__ui_1_1BasalEditorCallbacks.html#a58def90d826648ff36cd806f50f14fe4',1,'hmi_ui::BasalEditorCallbacks']]],
+  ['onsave_22',['onSave',['../structhmi__ui_1_1BasalEditorCallbacks.html#a95c1bdab58a4d9aab136799f2b1df1f8',1,'hmi_ui::BasalEditorCallbacks']]],
   ['onsavelimits_23',['onSaveLimits',['../structhmi__ui_1_1SafetyLimitsScreenCallbacks.html#ab10a89954473c645df314ab44fc3b10d',1,'hmi_ui::SafetyLimitsScreenCallbacks']]],
   ['onsecondary_24',['onSecondary',['../structhmi__ui_1_1AlarmOverlayCallbacks.html#aa4db57df06a00edbf094730f6f25b6c3',1,'hmi_ui::AlarmOverlayCallbacks']]],
   ['onsetconfirmphonezone_25',['onSetConfirmPhoneZone',['../structhmi__ui_1_1TimeScreenCallbacks.html#a0ca11178441e68108a4df8aebf4f5345',1,'hmi_ui::TimeScreenCallbacks']]],

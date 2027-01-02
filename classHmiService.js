@@ -6,7 +6,7 @@ var classHmiService =
     [ "~HmiService", "classHmiService.html#a3b30e47f4eaba0a64471853175338df8", null ],
     [ "HmiService", "classHmiService.html#a6416bed7c6076c5476bd1682e6c13731", null ],
     [ "acknowledgeAlarm", "classHmiService.html#a93129caec80ca8448ccae37d65c7c8c2", null ],
-    [ "basalProfileUpdateRequest", "classHmiService.html#a1654b7320a12a5cb973e863e0f14162a", null ],
+    [ "basalProfileUpdateRequest", "classHmiService.html#ac6c01b9350b3663ae24c5b0ab7b1b3f4", null ],
     [ "bolusRequest", "classHmiService.html#a196e227f462d57db883259e9e8de5b41", null ],
     [ "btPairingModeRequest", "classHmiService.html#a48832a7bbb7c0040f4f0bef1e8871534", null ],
     [ "calibrateRequest", "classHmiService.html#addbee3746cce9ee6bac3e8c7e0228ee4", null ],

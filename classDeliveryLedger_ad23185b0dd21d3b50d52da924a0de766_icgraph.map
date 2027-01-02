@@ -1,25 +1,33 @@
 <map id="DeliveryLedger::getNextLogSequence" name="DeliveryLedger::getNextLogSequence">
-<area shape="rect" id="Node000001" title="Return the next monotonic sequence number that will be assigned to a log entry." alt="" coords="122,257,325,302"/>
-<area shape="rect" id="Node000002" href="$tst__DeliveryLedger_8cpp.html#a0c9997f6dffd9a05e64bf76c341a078c" title=" " alt="" coords="13,5,66,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="201,244,148,152,112,98,72,48,61,36,60,31,76,44,116,95,153,149,207,243"/>
-<area shape="rect" id="Node000003" href="$tst__DeliveryLedger_8cpp.html#a34e70652fe372affb3f4084f2013c340" title=" " alt="" coords="13,57,66,85"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="194,245,141,176,72,100,61,88,59,83,76,96,145,173,199,244"/>
-<area shape="rect" id="Node000004" href="$tst__DeliveryLedger_8cpp.html#ab4083a669f533d4c19dd43d00a1dcff4" title=" " alt="" coords="13,109,66,137"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="183,248,72,152,60,140,58,135,75,148,188,245"/>
-<area shape="rect" id="Node000005" href="$tst__DeliveryLedger_8cpp.html#aac1de0a24d72b75b86061b881d358040" title=" " alt="" coords="13,161,66,189"/>
-<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="167,250,66,192,66,187,171,247"/>
-<area shape="rect" id="Node000006" href="$tst__DeliveryLedger_8cpp.html#a68925a37a992ecdb271d610df8a7ede5" title=" " alt="" coords="13,213,66,241"/>
-<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="125,254,68,237,66,232,129,250"/>
-<area shape="rect" id="Node000007" href="$tst__DeliveryLedger_8cpp.html#a4a5bf1e1763db1f17dba8e0d3dc24c24" title=" " alt="" coords="13,265,66,293"/>
-<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="104,281,68,281,65,277,108,277"/>
-<area shape="rect" id="Node000008" href="$tst__DeliveryLedger_8cpp.html#a274ca6fc28d3932b629541b1708b5e43" title=" " alt="" coords="13,317,66,345"/>
-<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="126,308,68,326,65,322,129,304"/>
-<area shape="rect" id="Node000009" href="$tst__DeliveryLedger_8cpp.html#a557b734a3881c02415899314b7d03674" title=" " alt="" coords="13,369,66,397"/>
-<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="168,312,68,371,64,367,170,307"/>
-<area shape="rect" id="Node000010" href="$tst__DeliveryLedger_8cpp.html#adcd067cfcd8f7d6291086dcd292adb6a" title=" " alt="" coords="13,421,66,449"/>
-<area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="185,314,75,411,61,423,57,419,72,406,186,309"/>
-<area shape="rect" id="Node000011" href="$tst__PumpService_8cpp.html#afc770bbdc4cab14ca3936546a1ce3ae8" title=" " alt="" coords="5,473,74,501"/>
-<area shape="poly" id="edge10_Node000001_Node000011" title=" " alt="" coords="199,312,145,385,76,462,62,475,58,471,72,459,141,382,195,316"/>
-<area shape="rect" id="Node000012" href="$tst__PumpService_8cpp.html#a6171564012b7981eda3b77a0d08c1a2f" title=" " alt="" coords="5,525,74,553"/>
-<area shape="poly" id="edge11_Node000001_Node000012" title=" " alt="" coords="206,313,153,410,116,463,76,514,62,527,59,523,72,511,112,460,148,407,202,317"/>
+<area shape="rect" id="Node000001" title="Return the next monotonic sequence number that will be assigned to a log entry." alt="" coords="122,361,325,406"/>
+<area shape="rect" id="Node000002" href="$tst__DeliveryLedger_8cpp.html#ab21d02f06ed60dc375faadb2cc261fc5" title=" " alt="" coords="13,5,66,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="209,346,190,285,161,208,121,125,72,47,63,36,61,31,76,44,126,123,166,206,195,284,215,346"/>
+<area shape="rect" id="Node000003" href="$tst__DeliveryLedger_8cpp.html#a0c9997f6dffd9a05e64bf76c341a078c" title=" " alt="" coords="13,57,66,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="206,346,154,231,117,163,72,100,62,88,60,83,76,96,121,160,159,229,211,346"/>
+<area shape="rect" id="Node000004" href="$tst__DeliveryLedger_8cpp.html#a34e70652fe372affb3f4084f2013c340" title=" " alt="" coords="13,109,66,137"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="201,348,148,256,112,202,72,152,61,140,60,135,76,148,116,199,153,253,207,347"/>
+<area shape="rect" id="Node000005" href="$tst__DeliveryLedger_8cpp.html#ab4083a669f533d4c19dd43d00a1dcff4" title=" " alt="" coords="13,161,66,189"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="194,349,141,280,72,204,61,192,59,187,76,200,145,277,199,348"/>
+<area shape="rect" id="Node000006" href="$tst__DeliveryLedger_8cpp.html#aac1de0a24d72b75b86061b881d358040" title=" " alt="" coords="13,213,66,241"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="183,352,72,256,60,244,58,239,75,252,188,349"/>
+<area shape="rect" id="Node000007" href="$tst__DeliveryLedger_8cpp.html#a68925a37a992ecdb271d610df8a7ede5" title=" " alt="" coords="13,265,66,293"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="167,354,67,296,65,291,171,351"/>
+<area shape="rect" id="Node000008" href="$tst__DeliveryLedger_8cpp.html#a4a5bf1e1763db1f17dba8e0d3dc24c24" title=" " alt="" coords="13,317,66,345"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="125,358,68,341,66,336,129,354"/>
+<area shape="rect" id="Node000009" href="$tst__DeliveryLedger_8cpp.html#a274ca6fc28d3932b629541b1708b5e43" title=" " alt="" coords="13,369,66,397"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="104,385,68,385,65,381,108,381"/>
+<area shape="rect" id="Node000010" href="$tst__DeliveryLedger_8cpp.html#a557b734a3881c02415899314b7d03674" title=" " alt="" coords="13,421,66,449"/>
+<area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="126,412,68,430,65,426,129,408"/>
+<area shape="rect" id="Node000011" href="$tst__DeliveryLedger_8cpp.html#adcd067cfcd8f7d6291086dcd292adb6a" title=" " alt="" coords="13,473,66,501"/>
+<area shape="poly" id="edge10_Node000001_Node000011" title=" " alt="" coords="168,416,68,475,64,471,170,411"/>
+<area shape="rect" id="Node000012" href="$tst__PumpService_8cpp.html#a3506ee170d60367d8a8d51f8ae2e5d26" title=" " alt="" coords="13,525,66,553"/>
+<area shape="poly" id="edge11_Node000001_Node000012" title=" " alt="" coords="185,418,75,515,61,526,56,523,72,510,186,413"/>
+<area shape="rect" id="Node000013" href="$tst__PumpService_8cpp.html#a1351ea821e5338c24ee3b8e48db1b7aa" title=" " alt="" coords="13,577,66,605"/>
+<area shape="poly" id="edge12_Node000001_Node000013" title=" " alt="" coords="196,420,145,489,76,566,62,578,58,575,72,563,141,486,198,416"/>
+<area shape="rect" id="Node000014" href="$tst__PumpService_8cpp.html#afc770bbdc4cab14ca3936546a1ce3ae8" title=" " alt="" coords="5,629,74,657"/>
+<area shape="poly" id="edge13_Node000001_Node000014" title=" " alt="" coords="205,417,153,514,116,567,76,618,63,631,58,627,72,615,112,564,148,511,203,421"/>
+<area shape="rect" id="Node000015" href="$tst__PumpService_8cpp.html#ab435f037ba202744e621889aeec26b57" title=" " alt="" coords="5,681,74,709"/>
+<area shape="poly" id="edge14_Node000001_Node000015" title=" " alt="" coords="210,418,159,538,121,606,76,670,63,683,59,679,72,667,117,603,154,535,207,423"/>
+<area shape="rect" id="Node000016" href="$tst__PumpService_8cpp.html#a6171564012b7981eda3b77a0d08c1a2f" title=" " alt="" coords="5,733,74,761"/>
+<area shape="poly" id="edge15_Node000001_Node000016" title=" " alt="" coords="213,418,195,483,166,560,126,644,76,722,63,735,60,731,72,719,121,641,161,558,190,481,211,423"/>
 </map>

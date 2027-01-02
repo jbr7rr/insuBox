@@ -1,5 +1,9 @@
 <map id="test_ids_command._profile_record" name="test_ids_command._profile_record">
-<area shape="rect" id="Node000001" title=" " alt="" coords="234,5,430,50"/>
-<area shape="rect" id="Node000002" href="$namespacetest__ids__command.html#a0cd1e960cf48e913e448a979c87bb7f3" title=" " alt="" coords="5,5,186,50"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="215,28,186,30,186,25,221,27"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="237,75,433,119"/>
+<area shape="rect" id="Node000002" href="$namespacetest__ids__command.html#afd840b938309eb8c1902d1c81a55cb88" title=" " alt="" coords="9,5,185,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="239,71,176,53,176,48,244,69"/>
+<area shape="rect" id="Node000003" href="$namespacetest__ids__command.html#a0cd1e960cf48e913e448a979c87bb7f3" title=" " alt="" coords="7,75,187,119"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="218,98,188,100,187,94,224,96"/>
+<area shape="rect" id="Node000004" href="$namespacetest__ids__command.html#a20562c5c8238e0733d945d22c5cdacdc" title=" " alt="" coords="5,144,189,189"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="244,124,177,146,176,141,239,125"/>
 </map>

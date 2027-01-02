@@ -1,13 +1,16 @@
 var structPumpTherapySnapshot =
 [
+    [ "activeBasalTemplate", "structPumpTherapySnapshot.html#a7625da13c326a6fbc525bcebfa98e03d", null ],
     [ "activeBolus", "structPumpTherapySnapshot.html#a227e0b0741d31b78fce18f16556c52b5", null ],
     [ "activeBolusId", "structPumpTherapySnapshot.html#abd6383f6b0d5253c2a80e728bdb01e04", null ],
     [ "activeMode", "structPumpTherapySnapshot.html#a2eec81318465cfff2c8c9a55cb871bf7", null ],
     [ "activeTbr", "structPumpTherapySnapshot.html#acc148b5015ea8925816a603adbb04c28", null ],
     [ "annunciations", "structPumpTherapySnapshot.html#a3fb858f61d3eb88dde6a93956a167d6a", null ],
     [ "basalProfile", "structPumpTherapySnapshot.html#a6a0daf1f3125e6e851553acea3f1c6d7", null ],
+    [ "basalTemplateRevision", "structPumpTherapySnapshot.html#a21db43f50b44306ad364efaac5402bbe", null ],
     [ "calibrated", "structPumpTherapySnapshot.html#a70bf4c808b69496ffc49746df57e7c16", null ],
     [ "clockJumpLatched", "structPumpTherapySnapshot.html#a24ebcf3dfa00016c0a75fdd994b24632", null ],
+    [ "configuredBasalTemplates", "structPumpTherapySnapshot.html#a97201b7dad3c313dcde86461da482deb", null ],
     [ "delivered", "structPumpTherapySnapshot.html#a1c4e11a871dbd3f795d79582f08d1b95", null ],
     [ "deliveredLastHourUnits", "structPumpTherapySnapshot.html#ada8ee59d1f524adb6d3041918acf6dbe", null ],
     [ "deliveredValid", "structPumpTherapySnapshot.html#a58644e0a27681ac4dd5024055d0cc3ae", null ],

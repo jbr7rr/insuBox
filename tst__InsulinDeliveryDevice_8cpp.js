@@ -31,6 +31,7 @@ var tst__InsulinDeliveryDevice_8cpp =
     [ "TEST_F", "tst__InsulinDeliveryDevice_8cpp.html#a300bfe3f403a15436902ca221bd5af89", null ],
     [ "TEST_F", "tst__InsulinDeliveryDevice_8cpp.html#a2ab047a6e6f3f6dbe04065f50aee33fd", null ],
     [ "TEST_F", "tst__InsulinDeliveryDevice_8cpp.html#a1c0848799eb8b8c42eab78ffed068cd7", null ],
+    [ "TEST_F", "tst__InsulinDeliveryDevice_8cpp.html#a1a4b89e89cc9410bab17968209665852", null ],
     [ "TEST_F", "tst__InsulinDeliveryDevice_8cpp.html#a84f71b2bc4d243c6e5d95e1cf323ce1d", null ],
     [ "TEST_F", "tst__InsulinDeliveryDevice_8cpp.html#ad5d9c3c77769aef4fda73892bbcb98ce", null ],
     [ "TEST_F", "tst__InsulinDeliveryDevice_8cpp.html#acb62318f4e9b1c8a608edb210ab54b5d", null ],

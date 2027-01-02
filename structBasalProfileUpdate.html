@@ -110,8 +110,28 @@ Collaboration diagram for BasalProfileUpdate:</div>
 Public Attributes</h2></td></tr>
 <tr class="memitem:af58f5abf2fbc5ea7e4beeeeb3d1a02b0" id="r_af58f5abf2fbc5ea7e4beeeeb3d1a02b0"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structBasalProfile.html">BasalProfile</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af58f5abf2fbc5ea7e4beeeeb3d1a02b0">profile</a> {}</td></tr>
 <tr class="memitem:a11c9f61502c7dd7d2c802d7300b2f9a8" id="r_a11c9f61502c7dd7d2c802d7300b2f9a8"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structRequestId.html">RequestId</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a11c9f61502c7dd7d2c802d7300b2f9a8">request</a> {}</td></tr>
+<tr class="memitem:a29816a228b55aeb1a371fbe0795f7131" id="r_a29816a228b55aeb1a371fbe0795f7131"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a29816a228b55aeb1a371fbe0795f7131">templateNumber</a> {0U}</td></tr>
+<tr class="memdesc:a29816a228b55aeb1a371fbe0795f7131"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">1..COUNT</span>, or 0 to select the active template when the command executes.  <br /></td></tr>
+<tr class="memitem:acaa6e231c99b90d040095a4c7862dd72" id="r_acaa6e231c99b90d040095a4c7862dd72"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acaa6e231c99b90d040095a4c7862dd72">expectedRevision</a> {0U}</td></tr>
+<tr class="memdesc:acaa6e231c99b90d040095a4c7862dd72"><td class="mdescLeft">&#160;</td><td class="mdescRight">Non-zero rejects the edit if the template store changed since the draft opened.  <br /></td></tr>
 </table>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="acaa6e231c99b90d040095a4c7862dd72" name="acaa6e231c99b90d040095a4c7862dd72"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acaa6e231c99b90d040095a4c7862dd72">&#9670;&#160;</a></span>expectedRevision</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint32_t BasalProfileUpdate::expectedRevision {0U}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Non-zero rejects the edit if the template store changed since the draft opened. </p>
+
+</div>
+</div>
 <a id="af58f5abf2fbc5ea7e4beeeeb3d1a02b0" name="af58f5abf2fbc5ea7e4beeeeb3d1a02b0"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#af58f5abf2fbc5ea7e4beeeeb3d1a02b0">&#9670;&#160;</a></span>profile</h2>
 
@@ -137,6 +157,22 @@ Public Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="a29816a228b55aeb1a371fbe0795f7131" name="a29816a228b55aeb1a371fbe0795f7131"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a29816a228b55aeb1a371fbe0795f7131">&#9670;&#160;</a></span>templateNumber</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint8_t BasalProfileUpdate::templateNumber {0U}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p><span class="tt">1..COUNT</span>, or 0 to select the active template when the command executes. </p>
 
 </div>
 </div>

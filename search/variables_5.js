@@ -19,5 +19,6 @@ var searchData=
   ['expected_5ffrom_16',['EXPECTED_FROM',['../TimeZoneChanges_8h.html#a8a07925b90afa28a411d6558301c41f8',1,'TimeZoneChanges.h']]],
   ['expected_5fplaces_17',['EXPECTED_PLACES',['../TimeZoneChanges_8h.html#abe84b61faf80cef5108de82e2e4ffb5a',1,'TimeZoneChanges.h']]],
   ['expected_5funtil_18',['EXPECTED_UNTIL',['../TimeZoneChanges_8h.html#a1a38e428adc042dab22b93e603080670',1,'TimeZoneChanges.h']]],
-  ['expectedannunciationsequence_19',['expectedAnnunciationSequence',['../structPumpService_1_1ServiceCommand.html#a91c7486c581b94e36bd595d1ebb2bca8',1,'PumpService::ServiceCommand']]]
+  ['expectedannunciationsequence_19',['expectedAnnunciationSequence',['../structPumpService_1_1ServiceCommand.html#a91c7486c581b94e36bd595d1ebb2bca8',1,'PumpService::ServiceCommand']]],
+  ['expectedrevision_20',['expectedRevision',['../structBasalProfileUpdate.html#acaa6e231c99b90d040095a4c7862dd72',1,'BasalProfileUpdate']]]
 ];

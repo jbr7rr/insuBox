@@ -65,6 +65,7 @@ var searchData=
   ['isvalid_62',['isValid',['../classBasalScheduleDraft.html#ae82e272ec6263c123c5f783ebdbcc705',1,'BasalScheduleDraft::isValid()'],['../structSafetyLimits.html#a60a86e0f81b4d84e39e2e187b2a310c7',1,'SafetyLimits::isValid()'],['../structBasalProfile.html#aa4615c0e449790d980e4edbe0b72fbcb',1,'BasalProfile::isValid()'],['../structPhoneTimeZone.html#a6bac1cc911709fddf993f49d06c7dec0',1,'PhoneTimeZone::isValid()'],['../structTimeZoneSetting.html#a17ec09fe1dad3cc6dd17ccc4f7fce056',1,'TimeZoneSetting::isValid()']]],
   ['isvalidpatienttype_63',['isValidPatientType',['../structSafetyLimits.html#aeb8b2595a02f0d758956f4719726a587',1,'SafetyLimits']]],
   ['isvalidreading_64',['isValidReading',['../namespacePosSensorMath.html#adbbd956afce1e97ace35e3beaee2cbfc',1,'PosSensorMath']]],
-  ['iswaiting_65',['isWaiting',['../classIdsCommandHandler.html#ae2a35ba76a45fc8b9a84ce29b1c0c4ee',1,'IdsCommandHandler']]],
-  ['item_5fsteps_66',['item_steps',['../namespacerecording.html#a21527363c8ac764e075ec96f7e600307',1,'recording']]]
+  ['isvalidtemplatenumber_65',['isValidTemplateNumber',['../structBasalProfileTemplates.html#a00809da377f5afff4c6fae9d35caf992',1,'BasalProfileTemplates']]],
+  ['iswaiting_66',['isWaiting',['../classIdsCommandHandler.html#ae2a35ba76a45fc8b9a84ce29b1c0c4ee',1,'IdsCommandHandler']]],
+  ['item_5fsteps_67',['item_steps',['../namespacerecording.html#a21527363c8ac764e075ec96f7e600307',1,'recording']]]
 ];

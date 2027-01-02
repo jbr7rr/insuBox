@@ -204,8 +204,8 @@ Protected Member Functions</h2></td></tr>
 <tr class="memdesc:a9c2dbc2535630022d27b199c6262338d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stop all insulin until the user resumes.  <br /></td></tr>
 <tr class="memitem:ae91c655243b704adde3869561efa08e1" id="r_ae91c655243b704adde3869561efa08e1"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae91c655243b704adde3869561efa08e1">resumeTherapyRequest</a> () override</td></tr>
 <tr class="memdesc:ae91c655243b704adde3869561efa08e1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Allow insulin again after <span class="tt"><a class="el" href="#a9c2dbc2535630022d27b199c6262338d" title="Stop all insulin until the user resumes.">stopTherapyRequest()</a></span>.  <br /></td></tr>
-<tr class="memitem:a1654b7320a12a5cb973e863e0f14162a" id="r_a1654b7320a12a5cb973e863e0f14162a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1654b7320a12a5cb973e863e0f14162a">basalProfileUpdateRequest</a> (const <a class="el" href="structBasalProfile.html">BasalProfile</a> &amp;profile) override</td></tr>
-<tr class="memdesc:a1654b7320a12a5cb973e863e0f14162a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Request saving an updated 24-hour basal schedule profile.  <br /></td></tr>
+<tr class="memitem:ac6c01b9350b3663ae24c5b0ab7b1b3f4" id="r_ac6c01b9350b3663ae24c5b0ab7b1b3f4"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac6c01b9350b3663ae24c5b0ab7b1b3f4">basalProfileUpdateRequest</a> (const <a class="el" href="structBasalProfile.html">BasalProfile</a> &amp;profile, uint8_t templateNumber=0U, uint32_t expectedRevision=0U) override</td></tr>
+<tr class="memdesc:ac6c01b9350b3663ae24c5b0ab7b1b3f4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Request saving an updated 24-hour basal schedule profile.  <br /></td></tr>
 <tr class="memitem:a53ab99cf98b6807124af73bd750aba17" id="r_a53ab99cf98b6807124af73bd750aba17"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a53ab99cf98b6807124af73bd750aba17">safetyLimitsUpdateRequest</a> (const <a class="el" href="structSafetyLimits.html">SafetyLimits</a> &amp;limits) override</td></tr>
 <tr class="memdesc:a53ab99cf98b6807124af73bd750aba17"><td class="mdescLeft">&#160;</td><td class="mdescRight">Request updating persisted patient-type and therapy safety limits.  <br /></td></tr>
 <tr class="memitem:a7e9126d8b10e7fd8161b32b87ba24436" id="r_a7e9126d8b10e7fd8161b32b87ba24436"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7e9126d8b10e7fd8161b32b87ba24436">enterUpdateModeRequest</a> () override</td></tr>
@@ -427,8 +427,8 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
-<a id="a1654b7320a12a5cb973e863e0f14162a" name="a1654b7320a12a5cb973e863e0f14162a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1654b7320a12a5cb973e863e0f14162a">&#9670;&#160;</a></span>basalProfileUpdateRequest()</h2>
+<a id="ac6c01b9350b3663ae24c5b0ab7b1b3f4" name="ac6c01b9350b3663ae24c5b0ab7b1b3f4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac6c01b9350b3663ae24c5b0ab7b1b3f4">&#9670;&#160;</a></span>basalProfileUpdateRequest()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -439,8 +439,17 @@ Here is the caller graph for this function:</div>
         <tr>
           <td class="memname">void HmiService::basalProfileUpdateRequest </td>
           <td>(</td>
-          <td class="paramtype">const <a class="el" href="structBasalProfile.html">BasalProfile</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>profile</em></span></td><td>)</td>
+          <td class="paramtype">const <a class="el" href="structBasalProfile.html">BasalProfile</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>profile</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>templateNumber</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0U</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>expectedRevision</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0U</span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -454,11 +463,13 @@ Here is the caller graph for this function:</div>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">profile</td><td>Validated basal profile to persist and activate. </td></tr>
+    <tr><td class="paramname">templateNumber</td><td>Template captured when the editor opened, or 0 for the current active template. </td></tr>
+    <tr><td class="paramname">expectedRevision</td><td>Template revision captured when the editor opened, or 0 for no revision check. </td></tr>
   </table>
   </dd>
 </dl>
 
-<p>Implements <a class="el" href="classIHmiCallback.html#a46e39b1da64d22d550e1886cba1e6423">IHmiCallback</a>.</p>
+<p>Implements <a class="el" href="classIHmiCallback.html#a1d0c671c15453b6462c19a5956b24519">IHmiCallback</a>.</p>
 
 </div>
 </div>

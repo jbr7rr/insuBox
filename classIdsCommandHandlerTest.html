@@ -141,12 +141,14 @@ Collaboration diagram for IdsCommandHandlerTest:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
+<tr class="memitem:adbf1635075483285049dad48d1608161" id="r_adbf1635075483285049dad48d1608161"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adbf1635075483285049dad48d1608161">SetUp</a> () override</td></tr>
 <tr class="memitem:aaf43ae11eef807947746b5a3b65c65d7" id="r_aaf43ae11eef807947746b5a3b65c65d7"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structIdsCommandHandler_1_1Outcome.html">IdsCommandHandler::Outcome</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaf43ae11eef807947746b5a3b65c65d7">send</a> (const Bytes &amp;request)</td></tr>
 <tr class="memitem:a387eee1386dd51e1e7e0a9ad16c1f8b6" id="r_a387eee1386dd51e1e7e0a9ad16c1f8b6"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a387eee1386dd51e1e7e0a9ad16c1f8b6">expectRefused</a> (const Bytes &amp;request, uint8_t result)</td></tr>
 <tr class="memdesc:a387eee1386dd51e1e7e0a9ad16c1f8b6"><td class="mdescLeft">&#160;</td><td class="mdescRight">A command that must be refused without asking the pump.  <br /></td></tr>
 <tr class="memitem:a72858a19788f366e220f9322a9ca0fcc" id="r_a72858a19788f366e220f9322a9ca0fcc"><td class="memTemplParams" colspan="2">template&lt;typename Event&gt; </td></tr>
 <tr class="memitem:a72858a19788f366e220f9322a9ca0fcc template"><td class="memItemLeft" align="right" valign="top">Event&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a72858a19788f366e220f9322a9ca0fcc">expectEvent</a> (const Bytes &amp;request)</td></tr>
 <tr class="memitem:a173ede7c16d574945bf6384deb99fce8" id="r_a173ede7c16d574945bf6384deb99fce8"><td class="memItemLeft" align="right" valign="top">Bytes&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a173ede7c16d574945bf6384deb99fce8">answer</a> (const <a class="el" href="structRequestId.html">RequestId</a> &amp;request, <a class="el" href="PumpServiceMessages_8h.html#a88069e36c3ca41da4820efbe43c78a07">RequestKind</a> kind, <a class="el" href="SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817b">SafetyRejectReason</a> reason, uint16_t bolusId=0U)</td></tr>
+<tr class="memitem:aa5c16813afc8d617d96e98bea9c7f941" id="r_aa5c16813afc8d617d96e98bea9c7f941"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structIdsCommandHandler_1_1Outcome.html">IdsCommandHandler::Outcome</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa5c16813afc8d617d96e98bea9c7f941">answerView</a> (const <a class="el" href="structBasalTemplateView.html">BasalTemplateView</a> &amp;view)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
@@ -183,6 +185,31 @@ Protected Attributes</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">uint16_t</td>          <td class="paramname"><span class="paramname"><em>bolusId</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0U</span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aa5c16813afc8d617d96e98bea9c7f941" name="aa5c16813afc8d617d96e98bea9c7f941"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa5c16813afc8d617d96e98bea9c7f941">&#9670;&#160;</a></span>answerView()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structIdsCommandHandler_1_1Outcome.html">IdsCommandHandler::Outcome</a> IdsCommandHandlerTest::answerView </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structBasalTemplateView.html">BasalTemplateView</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>view</em></span></td><td>)</td>
+          <td></td>
         </tr>
       </table>
   </td>
@@ -286,6 +313,31 @@ Here is the caller graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="220,79,191,86,190,81,225,78"/>
 </map>
 </div>
+
+</div>
+</div>
+<a id="adbf1635075483285049dad48d1608161" name="adbf1635075483285049dad48d1608161"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adbf1635075483285049dad48d1608161">&#9670;&#160;</a></span>SetUp()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void IdsCommandHandlerTest::SetUp </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
 
 </div>
 </div>

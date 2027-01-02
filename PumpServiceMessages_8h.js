@@ -32,6 +32,10 @@ var PumpServiceMessages_8h =
     [ "PumpFaultEvent", "structPumpFaultEvent.html", "structPumpFaultEvent" ],
     [ "StorageFaultReset", "structStorageFaultReset.html", null ],
     [ "BasalProfileUpdate", "structBasalProfileUpdate.html", "structBasalProfileUpdate" ],
+    [ "BasalTemplateActivate", "structBasalTemplateActivate.html", "structBasalTemplateActivate" ],
+    [ "BasalTemplateReset", "structBasalTemplateReset.html", "structBasalTemplateReset" ],
+    [ "BasalTemplateRead", "structBasalTemplateRead.html", "structBasalTemplateRead" ],
+    [ "BasalTemplateView", "structBasalTemplateView.html", "structBasalTemplateView" ],
     [ "SafetyLimitsUpdate", "structSafetyLimitsUpdate.html", "structSafetyLimitsUpdate" ],
     [ "UsbConnectionStateChanged", "structUsbConnectionStateChanged.html", "structUsbConnectionStateChanged" ],
     [ "SafetyRejectionEvent", "structSafetyRejectionEvent.html", "structSafetyRejectionEvent" ],
@@ -63,7 +67,9 @@ var PumpServiceMessages_8h =
       [ "RESUME_THERAPY", "PumpServiceMessages_8h.html#a88069e36c3ca41da4820efbe43c78a07a4936f06cf2b2e9d2abdb7f6baa0a8307", null ],
       [ "BASAL_PROFILE", "PumpServiceMessages_8h.html#a88069e36c3ca41da4820efbe43c78a07a474e1f86b33c6a7f2c3026b9a1cdbe76", null ],
       [ "ALARM_ACK", "PumpServiceMessages_8h.html#a88069e36c3ca41da4820efbe43c78a07a86e2928ec153c7260c71d675efc398af", null ],
-      [ "ALARM_SNOOZE", "PumpServiceMessages_8h.html#a88069e36c3ca41da4820efbe43c78a07a8ca4caf0f53b4166d05b595753418b34", null ]
+      [ "ALARM_SNOOZE", "PumpServiceMessages_8h.html#a88069e36c3ca41da4820efbe43c78a07a8ca4caf0f53b4166d05b595753418b34", null ],
+      [ "BASAL_TEMPLATE_ACTIVATE", "PumpServiceMessages_8h.html#a88069e36c3ca41da4820efbe43c78a07a7ab31181f6183b4e07cf203ea3c11f28", null ],
+      [ "BASAL_TEMPLATE_RESET", "PumpServiceMessages_8h.html#a88069e36c3ca41da4820efbe43c78a07a351c5268a5daa8bc5edfca4b5f9779d2", null ]
     ] ],
     [ "RequestSource", "PumpServiceMessages_8h.html#a80309ec0fafc0cde2d58ddce61943c6f", [
       [ "OTHER", "PumpServiceMessages_8h.html#a80309ec0fafc0cde2d58ddce61943c6fa03570470bad94692ce93e32700d2e1cb", null ],

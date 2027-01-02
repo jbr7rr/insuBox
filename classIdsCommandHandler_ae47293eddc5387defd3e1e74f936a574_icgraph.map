@@ -1,15 +1,21 @@
 <map id="IdsCommandHandler::startRequest" name="IdsCommandHandler::startRequest">
-<area shape="rect" id="Node000001" title=" " alt="" coords="945,65,1111,110"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="945,125,1111,170"/>
 <area shape="rect" id="Node000002" href="$classIdsCommandHandler.html#aa4de2f0b954f972f398183325303d8c3" title=" " alt="" coords="730,5,897,50"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="928,60,896,53,896,48,934,61"/>
-<area shape="rect" id="Node000003" href="$classIdsCommandHandler.html#a291641492ca6ab00d5591c48bb07aba7" title=" " alt="" coords="495,74,682,102"/>
-<area shape="poly" id="edge5_Node000001_Node000003" title=" " alt="" coords="926,88,683,90,683,85,932,87"/>
-<area shape="rect" id="Node000006" href="$classIdsCommandHandler.html#ae2be76c8ae16d7b157e3ff59f35a19a8" title=" " alt="" coords="730,125,897,170"/>
-<area shape="poly" id="edge6_Node000001_Node000006" title=" " alt="" coords="934,114,896,127,895,122,928,115"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="718,53,644,76,643,71,713,54"/>
-<area shape="rect" id="Node000004" href="$classIdsCommandHandler.html#ab015b0e20cad8e9decd8b74fb602f8ff" title="Start a command. The previous one must be finished or abandoned." alt="" coords="281,65,447,110"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="477,88,448,90,447,85,482,87"/>
-<area shape="rect" id="Node000005" href="$classInsulinDeliveryDevice.html#adb982b17a82a2ba5dc0458cbacf2b841" title="Handle GATT write to the IDD Command Control Point characteristic." alt="" coords="5,65,233,110"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="262,88,234,90,233,85,268,87"/>
-<area shape="poly" id="edge7_Node000006_Node000003" title=" " alt="" coords="713,121,643,105,644,99,718,122"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="975,117,895,71,862,53,862,48,898,67,980,117"/>
+<area shape="rect" id="Node000003" href="$classIdsCommandHandler.html#a291641492ca6ab00d5591c48bb07aba7" title=" " alt="" coords="495,134,682,162"/>
+<area shape="poly" id="edge9_Node000001_Node000003" title=" " alt="" coords="937,121,896,116,814,109,731,116,682,124,637,136,636,131,681,119,730,110,814,103,897,110,942,121"/>
+<area shape="rect" id="Node000006" href="$classIdsCommandHandler.html#a0159b65fea2dc4928c0c450401a37007" title=" " alt="" coords="730,125,897,170"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="926,148,897,150,897,145,932,147"/>
+<area shape="rect" id="Node000007" href="$classIdsCommandHandler.html#ad12772a4e43a80f857c6c75810afca20" title=" " alt="" coords="730,195,897,239"/>
+<area shape="poly" id="edge7_Node000001_Node000007" title=" " alt="" coords="945,175,886,197,884,191,940,176"/>
+<area shape="rect" id="Node000008" href="$classIdsCommandHandler.html#a00b029cce768ded39a27951acd15c71f" title=" " alt="" coords="730,264,897,309"/>
+<area shape="poly" id="edge10_Node000001_Node000008" title=" " alt="" coords="993,180,949,219,898,254,875,266,874,261,895,249,945,215,988,182"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="755,56,732,71,616,136,614,131,729,67,750,58"/>
+<area shape="rect" id="Node000004" href="$classIdsCommandHandler.html#ab015b0e20cad8e9decd8b74fb602f8ff" title="Start a command. The previous one must be finished or abandoned." alt="" coords="281,125,447,170"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="477,148,448,150,447,145,482,147"/>
+<area shape="rect" id="Node000005" href="$classInsulinDeliveryDevice.html#adb982b17a82a2ba5dc0458cbacf2b841" title="Handle GATT write to the IDD Command Control Point characteristic." alt="" coords="5,125,233,170"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="263,149,234,150,233,145,268,147"/>
+<area shape="poly" id="edge6_Node000006_Node000003" title=" " alt="" coords="712,148,683,150,683,145,717,147"/>
+<area shape="poly" id="edge8_Node000007_Node000003" title=" " alt="" coords="722,190,636,165,636,159,727,190"/>
+<area shape="poly" id="edge11_Node000008_Node000003" title=" " alt="" coords="737,256,729,254,658,207,606,164,607,159,661,202,732,249,742,257"/>
 </map>

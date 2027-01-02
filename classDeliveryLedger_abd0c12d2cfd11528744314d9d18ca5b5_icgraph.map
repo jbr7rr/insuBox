@@ -1,0 +1,5 @@
+<map id="DeliveryLedger::resetBasalTemplates" name="DeliveryLedger::resetBasalTemplates">
+<area shape="rect" id="Node000001" title="Reset configured, non&#45;active templates after validating the complete request." alt="" coords="107,5,304,50"/>
+<area shape="rect" id="Node000002" href="$tst__DeliveryLedger_8cpp.html#a7bded22e6e501dbe36c11785a89fb6b7" title=" " alt="" coords="5,14,59,42"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="88,29,59,30,59,25,93,27"/>
+</map>

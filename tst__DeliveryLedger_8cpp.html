@@ -225,6 +225,11 @@ Include dependency graph for tst_DeliveryLedger.cpp:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a187ab63bdc5f5396583ba83a84316525" id="r_a187ab63bdc5f5396583ba83a84316525"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a187ab63bdc5f5396583ba83a84316525">TEST</a> (DeliveryLedgerTest, InitAndPersistenceRoundTrip)</td></tr>
+<tr class="memitem:a7bded22e6e501dbe36c11785a89fb6b7" id="r_a7bded22e6e501dbe36c11785a89fb6b7"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7bded22e6e501dbe36c11785a89fb6b7">TEST</a> (DeliveryLedgerTest, BasalTemplatesPersistActivationAndStrictResetThroughOneBlob)</td></tr>
+<tr class="memitem:ab70d8a8f72da650b1dd16b9b6bd7cc55" id="r_ab70d8a8f72da650b1dd16b9b6bd7cc55"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab70d8a8f72da650b1dd16b9b6bd7cc55">TEST</a> (DeliveryLedgerTest, ActivationClampsOnlyTargetAndRollsBackOnWriteFailure)</td></tr>
+<tr class="memitem:aca625811f3b6f340bdfa53272abb530b" id="r_aca625811f3b6f340bdfa53272abb530b"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aca625811f3b6f340bdfa53272abb530b">TEST</a> (DeliveryLedgerTest, FailedActiveClampRetriesWithoutTouchingInactiveTemplates)</td></tr>
+<tr class="memitem:aaaf1fd0b7a90e1c21267408cce92d498" id="r_aaaf1fd0b7a90e1c21267408cce92d498"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaaf1fd0b7a90e1c21267408cce92d498">TEST</a> (DeliveryLedgerTest, BootClampsOnlyActiveProfileAndReportsCommittedHistoryMask)</td></tr>
+<tr class="memitem:ab21d02f06ed60dc375faadb2cc261fc5" id="r_ab21d02f06ed60dc375faadb2cc261fc5"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab21d02f06ed60dc375faadb2cc261fc5">TEST</a> (DeliveryLedgerTest, BootClampHistorySurvivesMissingClockAndAcknowledgementWriteFailure)</td></tr>
 <tr class="memitem:a799b92302504ef6c84f8204a933384b8" id="r_a799b92302504ef6c84f8204a933384b8"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a799b92302504ef6c84f8204a933384b8">TEST</a> (DeliveryLedgerTest, MidBolusBrownoutReconcilesAgainstHallPositionWithZeroDoubleDelivery)</td></tr>
 <tr class="memitem:a41a3b422dc125c05b3799849dd5b7d56" id="r_a41a3b422dc125c05b3799849dd5b7d56"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a41a3b422dc125c05b3799849dd5b7d56">TEST</a> (DeliveryLedgerTest, PowerLossBetweenHistoryPersistAndInFlightClearDoesNotDoubleCount)</td></tr>
 <tr class="memitem:ab82b230889ff2473c374672f08231b99" id="r_ab82b230889ff2473c374672f08231b99"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab82b230889ff2473c374672f08231b99">TEST</a> (DeliveryLedgerTest, BasalBucketingNeverEvictsRecentBoluses)</td></tr>
@@ -236,6 +241,8 @@ Functions</h2></td></tr>
 <tr class="memitem:a4f7632639244824d388fde967263eb24" id="r_a4f7632639244824d388fde967263eb24"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4f7632639244824d388fde967263eb24">TEST</a> (DeliveryLedgerTest, FailedHistoryWriteFollowedByReadyReconcileStillPersistsBolus)</td></tr>
 <tr class="memitem:a2b45f81c47d877da4f6476b28037e90a" id="r_a2b45f81c47d877da4f6476b28037e90a"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2b45f81c47d877da4f6476b28037e90a">TEST</a> (DeliveryLedgerTest, Over32SmallBolusesInOneHourStillCountedInHourlyWindow)</td></tr>
 <tr class="memitem:aa00a24cf1c240b8586570fe4ef1e9fa5" id="r_aa00a24cf1c240b8586570fe4ef1e9fa5"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa00a24cf1c240b8586570fe4ef1e9fa5">TEST</a> (DeliveryLedgerTest, CorruptLogResetsCleanlyAndProfileAboveLimitClampsAtBoot)</td></tr>
+<tr class="memitem:a80eae567075f7e43ec524f7cec39e71c" id="r_a80eae567075f7e43ec524f7cec39e71c"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a80eae567075f7e43ec524f7cec39e71c">TEST</a> (DeliveryLedgerTest, loadsLegacyBasalProfileIntoTemplateOne)</td></tr>
+<tr class="memitem:a6a2d6b95155d0befbf9da6720d81e063" id="r_a6a2d6b95155d0befbf9da6720d81e063"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6a2d6b95155d0befbf9da6720d81e063">TEST</a> (DeliveryLedgerTest, failedBootClampPreservesPreviouslyActiveTemplate)</td></tr>
 <tr class="memitem:a3fcb990d366f0831fe45eb00d43c9ada" id="r_a3fcb990d366f0831fe45eb00d43c9ada"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3fcb990d366f0831fe45eb00d43c9ada">TEST</a> (DeliveryLedgerTest, ResetCorruptedStateOnlyResetsCorruptKeysAndPreservesHealthyLimitsAndLog)</td></tr>
 <tr class="memitem:a26d923842d65a1ccaf2a5fc69945ef4d" id="r_a26d923842d65a1ccaf2a5fc69945ef4d"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a26d923842d65a1ccaf2a5fc69945ef4d">TEST</a> (DeliveryLedgerTest, EvictedOldBolusesDoNotOverwriteRecentBasalBuckets)</td></tr>
 <tr class="memitem:ac7e8f8cbb07780ed4ff1ce93115bf372" id="r_ac7e8f8cbb07780ed4ff1ce93115bf372"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac7e8f8cbb07780ed4ff1ce93115bf372">TEST</a> (DeliveryLedgerTest, ResetAfterTransientInitFailureReloadsSavedState)</td></tr>
@@ -295,8 +302,29 @@ Functions</h2></td></tr>
 <tr class="memitem:a078d57921065798bb0730507deef6a89" id="r_a078d57921065798bb0730507deef6a89"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a078d57921065798bb0730507deef6a89">TEST</a> (DeliveryLedgerTest, markDateTimeChanged_Should_SurviveSameBootHistoryLockoutRecovery)</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="ab70d8a8f72da650b1dd16b9b6bd7cc55" name="ab70d8a8f72da650b1dd16b9b6bd7cc55"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab70d8a8f72da650b1dd16b9b6bd7cc55">&#9670;&#160;</a></span>TEST() <span class="overload">[1/76]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST </td>
+          <td>(</td>
+          <td class="paramtype">DeliveryLedgerTest</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">ActivationClampsOnlyTargetAndRollsBackOnWriteFailure</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="ab82b230889ff2473c374672f08231b99" name="ab82b230889ff2473c374672f08231b99"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab82b230889ff2473c374672f08231b99">&#9670;&#160;</a></span>TEST() <span class="overload">[1/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ab82b230889ff2473c374672f08231b99">&#9670;&#160;</a></span>TEST() <span class="overload">[2/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -317,7 +345,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="abe880bf04e2c505d61cced12506d6933" name="abe880bf04e2c505d61cced12506d6933"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#abe880bf04e2c505d61cced12506d6933">&#9670;&#160;</a></span>TEST() <span class="overload">[2/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#abe880bf04e2c505d61cced12506d6933">&#9670;&#160;</a></span>TEST() <span class="overload">[3/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -337,8 +365,29 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a7bded22e6e501dbe36c11785a89fb6b7" name="a7bded22e6e501dbe36c11785a89fb6b7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7bded22e6e501dbe36c11785a89fb6b7">&#9670;&#160;</a></span>TEST() <span class="overload">[4/76]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST </td>
+          <td>(</td>
+          <td class="paramtype">DeliveryLedgerTest</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">BasalTemplatesPersistActivationAndStrictResetThroughOneBlob</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="acf0550766a9101b49727ba9980570190" name="acf0550766a9101b49727ba9980570190"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#acf0550766a9101b49727ba9980570190">&#9670;&#160;</a></span>TEST() <span class="overload">[3/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#acf0550766a9101b49727ba9980570190">&#9670;&#160;</a></span>TEST() <span class="overload">[5/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -359,7 +408,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="ad86d8c1942c6ea5812a6f40e9f8d112e" name="ad86d8c1942c6ea5812a6f40e9f8d112e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad86d8c1942c6ea5812a6f40e9f8d112e">&#9670;&#160;</a></span>TEST() <span class="overload">[4/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ad86d8c1942c6ea5812a6f40e9f8d112e">&#9670;&#160;</a></span>TEST() <span class="overload">[6/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -379,8 +428,50 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="ab21d02f06ed60dc375faadb2cc261fc5" name="ab21d02f06ed60dc375faadb2cc261fc5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab21d02f06ed60dc375faadb2cc261fc5">&#9670;&#160;</a></span>TEST() <span class="overload">[7/76]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST </td>
+          <td>(</td>
+          <td class="paramtype">DeliveryLedgerTest</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">BootClampHistorySurvivesMissingClockAndAcknowledgementWriteFailure</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aaaf1fd0b7a90e1c21267408cce92d498" name="aaaf1fd0b7a90e1c21267408cce92d498"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaaf1fd0b7a90e1c21267408cce92d498">&#9670;&#160;</a></span>TEST() <span class="overload">[8/76]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST </td>
+          <td>(</td>
+          <td class="paramtype">DeliveryLedgerTest</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">BootClampsOnlyActiveProfileAndReportsCommittedHistoryMask</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="ab662f02cd977708886eb478969f9fb0a" name="ab662f02cd977708886eb478969f9fb0a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab662f02cd977708886eb478969f9fb0a">&#9670;&#160;</a></span>TEST() <span class="overload">[5/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ab662f02cd977708886eb478969f9fb0a">&#9670;&#160;</a></span>TEST() <span class="overload">[9/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -401,7 +492,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a0b1249bc721d760b542fbc47d2ccded4" name="a0b1249bc721d760b542fbc47d2ccded4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0b1249bc721d760b542fbc47d2ccded4">&#9670;&#160;</a></span>TEST() <span class="overload">[6/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a0b1249bc721d760b542fbc47d2ccded4">&#9670;&#160;</a></span>TEST() <span class="overload">[10/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -422,7 +513,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a1429681b7dfaf07320dca87326b0ef04" name="a1429681b7dfaf07320dca87326b0ef04"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1429681b7dfaf07320dca87326b0ef04">&#9670;&#160;</a></span>TEST() <span class="overload">[7/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a1429681b7dfaf07320dca87326b0ef04">&#9670;&#160;</a></span>TEST() <span class="overload">[11/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -443,7 +534,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a99fb8052234fe97b56e89d03a08a043f" name="a99fb8052234fe97b56e89d03a08a043f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a99fb8052234fe97b56e89d03a08a043f">&#9670;&#160;</a></span>TEST() <span class="overload">[8/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a99fb8052234fe97b56e89d03a08a043f">&#9670;&#160;</a></span>TEST() <span class="overload">[12/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -464,7 +555,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a0bfe155d3d0fad07df93619e6d835eb8" name="a0bfe155d3d0fad07df93619e6d835eb8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0bfe155d3d0fad07df93619e6d835eb8">&#9670;&#160;</a></span>TEST() <span class="overload">[9/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a0bfe155d3d0fad07df93619e6d835eb8">&#9670;&#160;</a></span>TEST() <span class="overload">[13/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -485,7 +576,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a7279bd44188693a172861dca50e59238" name="a7279bd44188693a172861dca50e59238"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7279bd44188693a172861dca50e59238">&#9670;&#160;</a></span>TEST() <span class="overload">[10/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a7279bd44188693a172861dca50e59238">&#9670;&#160;</a></span>TEST() <span class="overload">[14/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -506,7 +597,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="ad2c7943031c637eb0b07c6d23bd7b915" name="ad2c7943031c637eb0b07c6d23bd7b915"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad2c7943031c637eb0b07c6d23bd7b915">&#9670;&#160;</a></span>TEST() <span class="overload">[11/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ad2c7943031c637eb0b07c6d23bd7b915">&#9670;&#160;</a></span>TEST() <span class="overload">[15/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -527,7 +618,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a1b11be5aa482ba480e46fc48ddacd9de" name="a1b11be5aa482ba480e46fc48ddacd9de"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1b11be5aa482ba480e46fc48ddacd9de">&#9670;&#160;</a></span>TEST() <span class="overload">[12/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a1b11be5aa482ba480e46fc48ddacd9de">&#9670;&#160;</a></span>TEST() <span class="overload">[16/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -548,7 +639,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="ae85daab1a16c278fd7625926076c020a" name="ae85daab1a16c278fd7625926076c020a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae85daab1a16c278fd7625926076c020a">&#9670;&#160;</a></span>TEST() <span class="overload">[13/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ae85daab1a16c278fd7625926076c020a">&#9670;&#160;</a></span>TEST() <span class="overload">[17/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -569,7 +660,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="aa00a24cf1c240b8586570fe4ef1e9fa5" name="aa00a24cf1c240b8586570fe4ef1e9fa5"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa00a24cf1c240b8586570fe4ef1e9fa5">&#9670;&#160;</a></span>TEST() <span class="overload">[14/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aa00a24cf1c240b8586570fe4ef1e9fa5">&#9670;&#160;</a></span>TEST() <span class="overload">[18/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -590,7 +681,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="aca2cf1ff37894471c2b7f44b9dc390c3" name="aca2cf1ff37894471c2b7f44b9dc390c3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aca2cf1ff37894471c2b7f44b9dc390c3">&#9670;&#160;</a></span>TEST() <span class="overload">[15/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aca2cf1ff37894471c2b7f44b9dc390c3">&#9670;&#160;</a></span>TEST() <span class="overload">[19/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -611,7 +702,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a02e70840bec2e8fcea7ffe76ad924da3" name="a02e70840bec2e8fcea7ffe76ad924da3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a02e70840bec2e8fcea7ffe76ad924da3">&#9670;&#160;</a></span>TEST() <span class="overload">[16/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a02e70840bec2e8fcea7ffe76ad924da3">&#9670;&#160;</a></span>TEST() <span class="overload">[20/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -632,7 +723,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a07cc54fc07e6a291039b0d383c6c1bf0" name="a07cc54fc07e6a291039b0d383c6c1bf0"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a07cc54fc07e6a291039b0d383c6c1bf0">&#9670;&#160;</a></span>TEST() <span class="overload">[17/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a07cc54fc07e6a291039b0d383c6c1bf0">&#9670;&#160;</a></span>TEST() <span class="overload">[21/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -653,7 +744,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a330d6d4fe11282063f36840c18e1cc6d" name="a330d6d4fe11282063f36840c18e1cc6d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a330d6d4fe11282063f36840c18e1cc6d">&#9670;&#160;</a></span>TEST() <span class="overload">[18/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a330d6d4fe11282063f36840c18e1cc6d">&#9670;&#160;</a></span>TEST() <span class="overload">[22/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -674,7 +765,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="accd5869c360ad5e528e24f0d86f8edaa" name="accd5869c360ad5e528e24f0d86f8edaa"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#accd5869c360ad5e528e24f0d86f8edaa">&#9670;&#160;</a></span>TEST() <span class="overload">[19/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#accd5869c360ad5e528e24f0d86f8edaa">&#9670;&#160;</a></span>TEST() <span class="overload">[23/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -695,7 +786,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="ae811653cbca1e6d8a571ba64a953272d" name="ae811653cbca1e6d8a571ba64a953272d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae811653cbca1e6d8a571ba64a953272d">&#9670;&#160;</a></span>TEST() <span class="overload">[20/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ae811653cbca1e6d8a571ba64a953272d">&#9670;&#160;</a></span>TEST() <span class="overload">[24/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -716,7 +807,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a8d5cc2aa2f13db7ac800f4d72b1e924e" name="a8d5cc2aa2f13db7ac800f4d72b1e924e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8d5cc2aa2f13db7ac800f4d72b1e924e">&#9670;&#160;</a></span>TEST() <span class="overload">[21/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a8d5cc2aa2f13db7ac800f4d72b1e924e">&#9670;&#160;</a></span>TEST() <span class="overload">[25/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -737,7 +828,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a4ff2ff0462c75c14a4dc170a431fc83f" name="a4ff2ff0462c75c14a4dc170a431fc83f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4ff2ff0462c75c14a4dc170a431fc83f">&#9670;&#160;</a></span>TEST() <span class="overload">[22/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a4ff2ff0462c75c14a4dc170a431fc83f">&#9670;&#160;</a></span>TEST() <span class="overload">[26/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -758,7 +849,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="aa615ba7a40b7e99e25b74209d73d0f5b" name="aa615ba7a40b7e99e25b74209d73d0f5b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa615ba7a40b7e99e25b74209d73d0f5b">&#9670;&#160;</a></span>TEST() <span class="overload">[23/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aa615ba7a40b7e99e25b74209d73d0f5b">&#9670;&#160;</a></span>TEST() <span class="overload">[27/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -779,7 +870,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="abe9ec0958c1bee4a1aa9e3681b396470" name="abe9ec0958c1bee4a1aa9e3681b396470"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#abe9ec0958c1bee4a1aa9e3681b396470">&#9670;&#160;</a></span>TEST() <span class="overload">[24/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#abe9ec0958c1bee4a1aa9e3681b396470">&#9670;&#160;</a></span>TEST() <span class="overload">[28/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -800,7 +891,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a26d923842d65a1ccaf2a5fc69945ef4d" name="a26d923842d65a1ccaf2a5fc69945ef4d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a26d923842d65a1ccaf2a5fc69945ef4d">&#9670;&#160;</a></span>TEST() <span class="overload">[25/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a26d923842d65a1ccaf2a5fc69945ef4d">&#9670;&#160;</a></span>TEST() <span class="overload">[29/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -820,8 +911,50 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="aca625811f3b6f340bdfa53272abb530b" name="aca625811f3b6f340bdfa53272abb530b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aca625811f3b6f340bdfa53272abb530b">&#9670;&#160;</a></span>TEST() <span class="overload">[30/76]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST </td>
+          <td>(</td>
+          <td class="paramtype">DeliveryLedgerTest</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">FailedActiveClampRetriesWithoutTouchingInactiveTemplates</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a6a2d6b95155d0befbf9da6720d81e063" name="a6a2d6b95155d0befbf9da6720d81e063"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6a2d6b95155d0befbf9da6720d81e063">&#9670;&#160;</a></span>TEST() <span class="overload">[31/76]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST </td>
+          <td>(</td>
+          <td class="paramtype">DeliveryLedgerTest</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">failedBootClampPreservesPreviouslyActiveTemplate</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a4f7632639244824d388fde967263eb24" name="a4f7632639244824d388fde967263eb24"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4f7632639244824d388fde967263eb24">&#9670;&#160;</a></span>TEST() <span class="overload">[26/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a4f7632639244824d388fde967263eb24">&#9670;&#160;</a></span>TEST() <span class="overload">[32/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -842,7 +975,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a36677008dfde604d106d50dd880342c3" name="a36677008dfde604d106d50dd880342c3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a36677008dfde604d106d50dd880342c3">&#9670;&#160;</a></span>TEST() <span class="overload">[27/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a36677008dfde604d106d50dd880342c3">&#9670;&#160;</a></span>TEST() <span class="overload">[33/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -863,7 +996,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a6e3a9560b81ab67f2ac8a5cef2509076" name="a6e3a9560b81ab67f2ac8a5cef2509076"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6e3a9560b81ab67f2ac8a5cef2509076">&#9670;&#160;</a></span>TEST() <span class="overload">[28/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a6e3a9560b81ab67f2ac8a5cef2509076">&#9670;&#160;</a></span>TEST() <span class="overload">[34/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -884,7 +1017,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a83f511205a0a87f8239f95ecce7e209c" name="a83f511205a0a87f8239f95ecce7e209c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a83f511205a0a87f8239f95ecce7e209c">&#9670;&#160;</a></span>TEST() <span class="overload">[29/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a83f511205a0a87f8239f95ecce7e209c">&#9670;&#160;</a></span>TEST() <span class="overload">[35/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -905,7 +1038,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="af5e83911c67ed19b0d76216c82481932" name="af5e83911c67ed19b0d76216c82481932"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af5e83911c67ed19b0d76216c82481932">&#9670;&#160;</a></span>TEST() <span class="overload">[30/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#af5e83911c67ed19b0d76216c82481932">&#9670;&#160;</a></span>TEST() <span class="overload">[36/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -926,7 +1059,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a64b0a8a7964eafcc686852b86a4308e1" name="a64b0a8a7964eafcc686852b86a4308e1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a64b0a8a7964eafcc686852b86a4308e1">&#9670;&#160;</a></span>TEST() <span class="overload">[31/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a64b0a8a7964eafcc686852b86a4308e1">&#9670;&#160;</a></span>TEST() <span class="overload">[37/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -947,7 +1080,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a187ab63bdc5f5396583ba83a84316525" name="a187ab63bdc5f5396583ba83a84316525"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a187ab63bdc5f5396583ba83a84316525">&#9670;&#160;</a></span>TEST() <span class="overload">[32/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a187ab63bdc5f5396583ba83a84316525">&#9670;&#160;</a></span>TEST() <span class="overload">[38/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -968,7 +1101,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a0c9997f6dffd9a05e64bf76c341a078c" name="a0c9997f6dffd9a05e64bf76c341a078c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0c9997f6dffd9a05e64bf76c341a078c">&#9670;&#160;</a></span>TEST() <span class="overload">[33/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a0c9997f6dffd9a05e64bf76c341a078c">&#9670;&#160;</a></span>TEST() <span class="overload">[39/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -989,7 +1122,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a84ea9854bf8025384e43e9705499dde6" name="a84ea9854bf8025384e43e9705499dde6"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a84ea9854bf8025384e43e9705499dde6">&#9670;&#160;</a></span>TEST() <span class="overload">[34/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a84ea9854bf8025384e43e9705499dde6">&#9670;&#160;</a></span>TEST() <span class="overload">[40/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1009,8 +1142,29 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a80eae567075f7e43ec524f7cec39e71c" name="a80eae567075f7e43ec524f7cec39e71c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a80eae567075f7e43ec524f7cec39e71c">&#9670;&#160;</a></span>TEST() <span class="overload">[41/76]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST </td>
+          <td>(</td>
+          <td class="paramtype">DeliveryLedgerTest</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">loadsLegacyBasalProfileIntoTemplateOne</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="ab9763d3458ec84691251e5e32215b3c9" name="ab9763d3458ec84691251e5e32215b3c9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab9763d3458ec84691251e5e32215b3c9">&#9670;&#160;</a></span>TEST() <span class="overload">[35/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ab9763d3458ec84691251e5e32215b3c9">&#9670;&#160;</a></span>TEST() <span class="overload">[42/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1031,7 +1185,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a0eedf70a3ed2a4917a0f77db949e87aa" name="a0eedf70a3ed2a4917a0f77db949e87aa"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0eedf70a3ed2a4917a0f77db949e87aa">&#9670;&#160;</a></span>TEST() <span class="overload">[36/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a0eedf70a3ed2a4917a0f77db949e87aa">&#9670;&#160;</a></span>TEST() <span class="overload">[43/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1052,7 +1206,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a34e70652fe372affb3f4084f2013c340" name="a34e70652fe372affb3f4084f2013c340"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a34e70652fe372affb3f4084f2013c340">&#9670;&#160;</a></span>TEST() <span class="overload">[37/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a34e70652fe372affb3f4084f2013c340">&#9670;&#160;</a></span>TEST() <span class="overload">[44/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1073,7 +1227,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a078d57921065798bb0730507deef6a89" name="a078d57921065798bb0730507deef6a89"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a078d57921065798bb0730507deef6a89">&#9670;&#160;</a></span>TEST() <span class="overload">[38/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a078d57921065798bb0730507deef6a89">&#9670;&#160;</a></span>TEST() <span class="overload">[45/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1094,7 +1248,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a799b92302504ef6c84f8204a933384b8" name="a799b92302504ef6c84f8204a933384b8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a799b92302504ef6c84f8204a933384b8">&#9670;&#160;</a></span>TEST() <span class="overload">[39/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a799b92302504ef6c84f8204a933384b8">&#9670;&#160;</a></span>TEST() <span class="overload">[46/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1115,7 +1269,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="ab4083a669f533d4c19dd43d00a1dcff4" name="ab4083a669f533d4c19dd43d00a1dcff4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab4083a669f533d4c19dd43d00a1dcff4">&#9670;&#160;</a></span>TEST() <span class="overload">[40/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ab4083a669f533d4c19dd43d00a1dcff4">&#9670;&#160;</a></span>TEST() <span class="overload">[47/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1136,7 +1290,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a23b0333dbd5045d6afc1767dbee9c540" name="a23b0333dbd5045d6afc1767dbee9c540"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a23b0333dbd5045d6afc1767dbee9c540">&#9670;&#160;</a></span>TEST() <span class="overload">[41/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a23b0333dbd5045d6afc1767dbee9c540">&#9670;&#160;</a></span>TEST() <span class="overload">[48/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1157,7 +1311,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a2b45f81c47d877da4f6476b28037e90a" name="a2b45f81c47d877da4f6476b28037e90a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2b45f81c47d877da4f6476b28037e90a">&#9670;&#160;</a></span>TEST() <span class="overload">[42/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a2b45f81c47d877da4f6476b28037e90a">&#9670;&#160;</a></span>TEST() <span class="overload">[49/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1178,7 +1332,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="aac1de0a24d72b75b86061b881d358040" name="aac1de0a24d72b75b86061b881d358040"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aac1de0a24d72b75b86061b881d358040">&#9670;&#160;</a></span>TEST() <span class="overload">[43/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aac1de0a24d72b75b86061b881d358040">&#9670;&#160;</a></span>TEST() <span class="overload">[50/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1199,7 +1353,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a36a83e6cdc883cdf7362edcf220ea1b3" name="a36a83e6cdc883cdf7362edcf220ea1b3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a36a83e6cdc883cdf7362edcf220ea1b3">&#9670;&#160;</a></span>TEST() <span class="overload">[44/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a36a83e6cdc883cdf7362edcf220ea1b3">&#9670;&#160;</a></span>TEST() <span class="overload">[51/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1220,7 +1374,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a4121df1c03a2eeff4cb5053d9c72c940" name="a4121df1c03a2eeff4cb5053d9c72c940"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4121df1c03a2eeff4cb5053d9c72c940">&#9670;&#160;</a></span>TEST() <span class="overload">[45/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a4121df1c03a2eeff4cb5053d9c72c940">&#9670;&#160;</a></span>TEST() <span class="overload">[52/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1241,7 +1395,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a41a3b422dc125c05b3799849dd5b7d56" name="a41a3b422dc125c05b3799849dd5b7d56"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a41a3b422dc125c05b3799849dd5b7d56">&#9670;&#160;</a></span>TEST() <span class="overload">[46/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a41a3b422dc125c05b3799849dd5b7d56">&#9670;&#160;</a></span>TEST() <span class="overload">[53/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1262,7 +1416,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="ae13cbc407f0d4916d70b3d8e29cfa12d" name="ae13cbc407f0d4916d70b3d8e29cfa12d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae13cbc407f0d4916d70b3d8e29cfa12d">&#9670;&#160;</a></span>TEST() <span class="overload">[47/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ae13cbc407f0d4916d70b3d8e29cfa12d">&#9670;&#160;</a></span>TEST() <span class="overload">[54/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1283,7 +1437,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a68925a37a992ecdb271d610df8a7ede5" name="a68925a37a992ecdb271d610df8a7ede5"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a68925a37a992ecdb271d610df8a7ede5">&#9670;&#160;</a></span>TEST() <span class="overload">[48/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a68925a37a992ecdb271d610df8a7ede5">&#9670;&#160;</a></span>TEST() <span class="overload">[55/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1304,7 +1458,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a4a5bf1e1763db1f17dba8e0d3dc24c24" name="a4a5bf1e1763db1f17dba8e0d3dc24c24"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4a5bf1e1763db1f17dba8e0d3dc24c24">&#9670;&#160;</a></span>TEST() <span class="overload">[49/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a4a5bf1e1763db1f17dba8e0d3dc24c24">&#9670;&#160;</a></span>TEST() <span class="overload">[56/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1325,7 +1479,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a274ca6fc28d3932b629541b1708b5e43" name="a274ca6fc28d3932b629541b1708b5e43"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a274ca6fc28d3932b629541b1708b5e43">&#9670;&#160;</a></span>TEST() <span class="overload">[50/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a274ca6fc28d3932b629541b1708b5e43">&#9670;&#160;</a></span>TEST() <span class="overload">[57/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1346,7 +1500,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="ac7e8f8cbb07780ed4ff1ce93115bf372" name="ac7e8f8cbb07780ed4ff1ce93115bf372"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac7e8f8cbb07780ed4ff1ce93115bf372">&#9670;&#160;</a></span>TEST() <span class="overload">[51/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ac7e8f8cbb07780ed4ff1ce93115bf372">&#9670;&#160;</a></span>TEST() <span class="overload">[58/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1367,7 +1521,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a3fcb990d366f0831fe45eb00d43c9ada" name="a3fcb990d366f0831fe45eb00d43c9ada"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3fcb990d366f0831fe45eb00d43c9ada">&#9670;&#160;</a></span>TEST() <span class="overload">[52/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a3fcb990d366f0831fe45eb00d43c9ada">&#9670;&#160;</a></span>TEST() <span class="overload">[59/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1388,7 +1542,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a557b734a3881c02415899314b7d03674" name="a557b734a3881c02415899314b7d03674"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a557b734a3881c02415899314b7d03674">&#9670;&#160;</a></span>TEST() <span class="overload">[53/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a557b734a3881c02415899314b7d03674">&#9670;&#160;</a></span>TEST() <span class="overload">[60/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1409,7 +1563,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="ac4783d57d19df4fc4e16aed299215b20" name="ac4783d57d19df4fc4e16aed299215b20"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac4783d57d19df4fc4e16aed299215b20">&#9670;&#160;</a></span>TEST() <span class="overload">[54/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ac4783d57d19df4fc4e16aed299215b20">&#9670;&#160;</a></span>TEST() <span class="overload">[61/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1430,7 +1584,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="ad2d532199c1e1c1d5b72cddd4e3fbf2e" name="ad2d532199c1e1c1d5b72cddd4e3fbf2e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad2d532199c1e1c1d5b72cddd4e3fbf2e">&#9670;&#160;</a></span>TEST() <span class="overload">[55/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ad2d532199c1e1c1d5b72cddd4e3fbf2e">&#9670;&#160;</a></span>TEST() <span class="overload">[62/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1451,7 +1605,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="ae2db6f81ab9cace02e282c461193873d" name="ae2db6f81ab9cace02e282c461193873d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae2db6f81ab9cace02e282c461193873d">&#9670;&#160;</a></span>TEST() <span class="overload">[56/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ae2db6f81ab9cace02e282c461193873d">&#9670;&#160;</a></span>TEST() <span class="overload">[63/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1472,7 +1626,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a9cbb931f9dd8c0349f1c19dead9e86b1" name="a9cbb931f9dd8c0349f1c19dead9e86b1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9cbb931f9dd8c0349f1c19dead9e86b1">&#9670;&#160;</a></span>TEST() <span class="overload">[57/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a9cbb931f9dd8c0349f1c19dead9e86b1">&#9670;&#160;</a></span>TEST() <span class="overload">[64/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1493,7 +1647,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="ad1d5323d179af7193ba2539bb92f3bdc" name="ad1d5323d179af7193ba2539bb92f3bdc"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad1d5323d179af7193ba2539bb92f3bdc">&#9670;&#160;</a></span>TEST() <span class="overload">[58/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ad1d5323d179af7193ba2539bb92f3bdc">&#9670;&#160;</a></span>TEST() <span class="overload">[65/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1514,7 +1668,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a90c1d849dfed3e37d1e4cb9fc6f6b510" name="a90c1d849dfed3e37d1e4cb9fc6f6b510"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a90c1d849dfed3e37d1e4cb9fc6f6b510">&#9670;&#160;</a></span>TEST() <span class="overload">[59/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a90c1d849dfed3e37d1e4cb9fc6f6b510">&#9670;&#160;</a></span>TEST() <span class="overload">[66/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1535,7 +1689,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="ad358130510cc24ba3692920ab22ea163" name="ad358130510cc24ba3692920ab22ea163"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad358130510cc24ba3692920ab22ea163">&#9670;&#160;</a></span>TEST() <span class="overload">[60/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ad358130510cc24ba3692920ab22ea163">&#9670;&#160;</a></span>TEST() <span class="overload">[67/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1556,7 +1710,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a8d5628ca8055eaf7217cdf342bb92ad2" name="a8d5628ca8055eaf7217cdf342bb92ad2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8d5628ca8055eaf7217cdf342bb92ad2">&#9670;&#160;</a></span>TEST() <span class="overload">[61/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a8d5628ca8055eaf7217cdf342bb92ad2">&#9670;&#160;</a></span>TEST() <span class="overload">[68/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1577,7 +1731,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="adaca2476045737d86dd0affdf3af9f39" name="adaca2476045737d86dd0affdf3af9f39"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#adaca2476045737d86dd0affdf3af9f39">&#9670;&#160;</a></span>TEST() <span class="overload">[62/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#adaca2476045737d86dd0affdf3af9f39">&#9670;&#160;</a></span>TEST() <span class="overload">[69/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1598,7 +1752,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a07cd3acb3307e156b4af05bca66d0d0c" name="a07cd3acb3307e156b4af05bca66d0d0c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a07cd3acb3307e156b4af05bca66d0d0c">&#9670;&#160;</a></span>TEST() <span class="overload">[63/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a07cd3acb3307e156b4af05bca66d0d0c">&#9670;&#160;</a></span>TEST() <span class="overload">[70/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1619,7 +1773,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="ae85f2dcb813ff6eb838fe2ee4a7a698d" name="ae85f2dcb813ff6eb838fe2ee4a7a698d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae85f2dcb813ff6eb838fe2ee4a7a698d">&#9670;&#160;</a></span>TEST() <span class="overload">[64/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ae85f2dcb813ff6eb838fe2ee4a7a698d">&#9670;&#160;</a></span>TEST() <span class="overload">[71/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1640,7 +1794,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a21bb0062107ef8dfae3a150e4dbc43d6" name="a21bb0062107ef8dfae3a150e4dbc43d6"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a21bb0062107ef8dfae3a150e4dbc43d6">&#9670;&#160;</a></span>TEST() <span class="overload">[65/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a21bb0062107ef8dfae3a150e4dbc43d6">&#9670;&#160;</a></span>TEST() <span class="overload">[72/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1661,7 +1815,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a4cb78e27d261043a709bed2c21338436" name="a4cb78e27d261043a709bed2c21338436"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4cb78e27d261043a709bed2c21338436">&#9670;&#160;</a></span>TEST() <span class="overload">[66/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a4cb78e27d261043a709bed2c21338436">&#9670;&#160;</a></span>TEST() <span class="overload">[73/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1682,7 +1836,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a87827f35703cbcf248da34f6b66ffcaa" name="a87827f35703cbcf248da34f6b66ffcaa"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a87827f35703cbcf248da34f6b66ffcaa">&#9670;&#160;</a></span>TEST() <span class="overload">[67/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a87827f35703cbcf248da34f6b66ffcaa">&#9670;&#160;</a></span>TEST() <span class="overload">[74/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1703,7 +1857,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="adcd067cfcd8f7d6291086dcd292adb6a" name="adcd067cfcd8f7d6291086dcd292adb6a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#adcd067cfcd8f7d6291086dcd292adb6a">&#9670;&#160;</a></span>TEST() <span class="overload">[68/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#adcd067cfcd8f7d6291086dcd292adb6a">&#9670;&#160;</a></span>TEST() <span class="overload">[75/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1724,7 +1878,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a3d78ba4d6fcd7c845b280cf4ce885df5" name="a3d78ba4d6fcd7c845b280cf4ce885df5"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3d78ba4d6fcd7c845b280cf4ce885df5">&#9670;&#160;</a></span>TEST() <span class="overload">[69/69]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a3d78ba4d6fcd7c845b280cf4ce885df5">&#9670;&#160;</a></span>TEST() <span class="overload">[76/76]</span></h2>
 
 <div class="memitem">
 <div class="memproto">

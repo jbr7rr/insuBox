@@ -151,6 +151,13 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:ada8ee59d1f524adb6d3041918acf6dbe" id="r_ada8ee59d1f524adb6d3041918acf6dbe"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ada8ee59d1f524adb6d3041918acf6dbe">deliveredLastHourUnits</a> {0.0f}</td></tr>
 <tr class="memitem:acc148b5015ea8925816a603adbb04c28" id="r_acc148b5015ea8925816a603adbb04c28"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structTempBasalRate.html">TempBasalRate</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acc148b5015ea8925816a603adbb04c28">activeTbr</a> {}</td></tr>
 <tr class="memitem:a6a0daf1f3125e6e851553acea3f1c6d7" id="r_a6a0daf1f3125e6e851553acea3f1c6d7"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structBasalProfile.html">BasalProfile</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6a0daf1f3125e6e851553acea3f1c6d7">basalProfile</a> {}</td></tr>
+<tr class="memdesc:a6a0daf1f3125e6e851553acea3f1c6d7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Active profile only; inactive templates use dedicated commands.  <br /></td></tr>
+<tr class="memitem:a7625da13c326a6fbc525bcebfa98e03d" id="r_a7625da13c326a6fbc525bcebfa98e03d"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7625da13c326a6fbc525bcebfa98e03d">activeBasalTemplate</a> {1U}</td></tr>
+<tr class="memdesc:a7625da13c326a6fbc525bcebfa98e03d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Active 1-based template number.  <br /></td></tr>
+<tr class="memitem:a97201b7dad3c313dcde86461da482deb" id="r_a97201b7dad3c313dcde86461da482deb"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a97201b7dad3c313dcde86461da482deb">configuredBasalTemplates</a> {0x01U}</td></tr>
+<tr class="memdesc:a97201b7dad3c313dcde86461da482deb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bit <span class="tt">(templateNumber - 1)</span> for each configured slot.  <br /></td></tr>
+<tr class="memitem:a21db43f50b44306ad364efaac5402bbe" id="r_a21db43f50b44306ad364efaac5402bbe"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a21db43f50b44306ad364efaac5402bbe">basalTemplateRevision</a> {0U}</td></tr>
+<tr class="memdesc:a21db43f50b44306ad364efaac5402bbe"><td class="mdescLeft">&#160;</td><td class="mdescRight">Changes with every accepted template mutation, including RAM clamps.  <br /></td></tr>
 <tr class="memitem:a3cbd97501e65d2738c42f30f57741d3a" id="r_a3cbd97501e65d2738c42f30f57741d3a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structSafetyLimits.html">SafetyLimits</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3cbd97501e65d2738c42f30f57741d3a">safetyLimits</a> {}</td></tr>
 <tr class="memitem:a9220d59c7b6814b28ed9192268ea8117" id="r_a9220d59c7b6814b28ed9192268ea8117"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structTimeZoneSetting.html">TimeZoneSetting</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9220d59c7b6814b28ed9192268ea8117">timeZone</a> {}</td></tr>
 <tr class="memitem:a6924062bbb6907f73c23f810ae7a90f3" id="r_a6924062bbb6907f73c23f810ae7a90f3"><td class="memItemLeft" align="right" valign="top">std::optional&lt; <a class="el" href="structPhoneTimeZone.html">PhoneTimeZone</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6924062bbb6907f73c23f810ae7a90f3">waitingPhoneZone</a> {}</td></tr>
@@ -176,6 +183,22 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a2239f20441609be88c4b2c1cfdb40375" id="r_a2239f20441609be88c4b2c1cfdb40375"><td class="memItemLeft" align="right" valign="top">time_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2239f20441609be88c4b2c1cfdb40375">timestamp</a> {0}</td></tr>
 </table>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="a7625da13c326a6fbc525bcebfa98e03d" name="a7625da13c326a6fbc525bcebfa98e03d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7625da13c326a6fbc525bcebfa98e03d">&#9670;&#160;</a></span>activeBasalTemplate</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint8_t PumpTherapySnapshot::activeBasalTemplate {1U}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Active 1-based template number. </p>
+
+</div>
+</div>
 <a id="a227e0b0741d31b78fce18f16556c52b5" name="a227e0b0741d31b78fce18f16556c52b5"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a227e0b0741d31b78fce18f16556c52b5">&#9670;&#160;</a></span>activeBolus</h2>
 
@@ -264,6 +287,24 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
+<p>Active profile only; inactive templates use dedicated commands. </p>
+
+</div>
+</div>
+<a id="a21db43f50b44306ad364efaac5402bbe" name="a21db43f50b44306ad364efaac5402bbe"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a21db43f50b44306ad364efaac5402bbe">&#9670;&#160;</a></span>basalTemplateRevision</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint32_t PumpTherapySnapshot::basalTemplateRevision {0U}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Changes with every accepted template mutation, including RAM clamps. </p>
+
 </div>
 </div>
 <a id="a70bf4c808b69496ffc49746df57e7c16" name="a70bf4c808b69496ffc49746df57e7c16"></a>
@@ -291,6 +332,22 @@ Public Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="a97201b7dad3c313dcde86461da482deb" name="a97201b7dad3c313dcde86461da482deb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a97201b7dad3c313dcde86461da482deb">&#9670;&#160;</a></span>configuredBasalTemplates</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint8_t PumpTherapySnapshot::configuredBasalTemplates {0x01U}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Bit <span class="tt">(templateNumber - 1)</span> for each configured slot. </p>
 
 </div>
 </div>

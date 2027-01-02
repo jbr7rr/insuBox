@@ -326,11 +326,12 @@ Enumerations</h2></td></tr>
 , <a class="el" href="#af9a5f3a752d8f15d57687ea496cfdf7da7b1657d7602bac90d8ebc0c34ca62434">GET_TEMPLATE_STATUS_RESPONSE</a> = 0x1212
 , <br />
 &#160;&#160;<a class="el" href="#af9a5f3a752d8f15d57687ea496cfdf7dac09eb3828eda7c3c9de2c25882688c51">RESET_TEMPLATE_STATUS</a> = 0x121D
+, <a class="el" href="#af9a5f3a752d8f15d57687ea496cfdf7da6fe0340414c3a005dd9e9fbf6af67def">RESET_TEMPLATE_STATUS_RESPONSE</a> = 0x1221
 , <a class="el" href="#af9a5f3a752d8f15d57687ea496cfdf7da8a8689cd50318314bc1e81a0ada9c6f9">ACTIVATE_PROFILE_TEMPLATES</a> = 0x122E
 , <a class="el" href="#af9a5f3a752d8f15d57687ea496cfdf7dadf7d4156e5f18e22f9a202fcc4cee0fc">ACTIVATE_PROFILE_TEMPLATES_RESPONSE</a> = 0x1247
-, <a class="el" href="#af9a5f3a752d8f15d57687ea496cfdf7da22f91368c80f7d7d48aa48646e82dc2c">GET_ACTIVATED_PROFILE_TEMPLATES</a> = 0x1248
 , <br />
-&#160;&#160;<a class="el" href="#af9a5f3a752d8f15d57687ea496cfdf7da00a70073c6b71147909f044712675cbd">GET_ACTIVATED_PROFILE_TEMPLATES_RESPONSE</a> = 0x1274
+&#160;&#160;<a class="el" href="#af9a5f3a752d8f15d57687ea496cfdf7da22f91368c80f7d7d48aa48646e82dc2c">GET_ACTIVATED_PROFILE_TEMPLATES</a> = 0x1248
+, <a class="el" href="#af9a5f3a752d8f15d57687ea496cfdf7da00a70073c6b71147909f044712675cbd">GET_ACTIVATED_PROFILE_TEMPLATES_RESPONSE</a> = 0x1274
 <br />
  }</td></tr>
 <tr class="memitem:ae1840f802ba4befa92b4b0f9e0ed7687" id="r_ae1840f802ba4befa92b4b0f9e0ed7687"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae1840f802ba4befa92b4b0f9e0ed7687">CommandResponse</a> : uint8_t { <br />
@@ -407,11 +408,12 @@ Enumerations</h2></td></tr>
 , <a class="el" href="#a9582542d6677118770f8d497c8bff8a6ab1182a90185e801b872d161808c1a171">TBR_ENDED</a> = 0x00AA
 , <br />
 &#160;&#160;<a class="el" href="#a9582542d6677118770f8d497c8bff8a6abb9e8c9f5e682173457e096da7182a21">TBR_CHANGED</a> = 0x00C3
+, <a class="el" href="#a9582542d6677118770f8d497c8bff8a6a0e425a8486a30f06790a6844c1a7e7a6">PROFILE_TEMPLATE_ACTIVATED</a> = 0x00CC
 , <a class="el" href="#a9582542d6677118770f8d497c8bff8a6a41950094b3e8e1dec54afd62390aad42">BASAL_PROFILE_TIME_BLOCK_CHANGED</a> = 0x00F0
 , <a class="el" href="#a9582542d6677118770f8d497c8bff8a6ac303c3fcc94a6220177b3103989f41c5">TOTAL_DAILY_INSULIN</a> = 0x00FF
-, <a class="el" href="#a9582542d6677118770f8d497c8bff8a6a1395b346a66c255b96bb98c1ed7950da">THERAPY_CONTROL_STATE_CHANGED</a> = 0x0303
 , <br />
-&#160;&#160;<a class="el" href="#a9582542d6677118770f8d497c8bff8a6a6110acaeef6981c68e2ca190578de7f2">ANNUNCIATION_STATUS_CHANGED_1</a> = 0x033F
+&#160;&#160;<a class="el" href="#a9582542d6677118770f8d497c8bff8a6a1395b346a66c255b96bb98c1ed7950da">THERAPY_CONTROL_STATE_CHANGED</a> = 0x0303
+, <a class="el" href="#a9582542d6677118770f8d497c8bff8a6a6110acaeef6981c68e2ca190578de7f2">ANNUNCIATION_STATUS_CHANGED_1</a> = 0x033F
 , <a class="el" href="#a9582542d6677118770f8d497c8bff8a6a372095d5ad449b80a08d14e905b81eed">ANNUNCIATION_STATUS_CHANGED_2</a> = 0x0356
 , <a class="el" href="#a9582542d6677118770f8d497c8bff8a6a17bb5cefdbefd77f20afa357848989af">PRIMING_DONE</a> = 0x039A
 <br />
@@ -683,6 +685,7 @@ Enumerations</h2></td></tr>
 <tr><td class="fieldname"><a id="af9a5f3a752d8f15d57687ea496cfdf7da90861df86d11ded3079a47751b4edf92" name="af9a5f3a752d8f15d57687ea496cfdf7da90861df86d11ded3079a47751b4edf92"></a>GET_TEMPLATE_STATUS&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="af9a5f3a752d8f15d57687ea496cfdf7da7b1657d7602bac90d8ebc0c34ca62434" name="af9a5f3a752d8f15d57687ea496cfdf7da7b1657d7602bac90d8ebc0c34ca62434"></a>GET_TEMPLATE_STATUS_RESPONSE&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="af9a5f3a752d8f15d57687ea496cfdf7dac09eb3828eda7c3c9de2c25882688c51" name="af9a5f3a752d8f15d57687ea496cfdf7dac09eb3828eda7c3c9de2c25882688c51"></a>RESET_TEMPLATE_STATUS&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="af9a5f3a752d8f15d57687ea496cfdf7da6fe0340414c3a005dd9e9fbf6af67def" name="af9a5f3a752d8f15d57687ea496cfdf7da6fe0340414c3a005dd9e9fbf6af67def"></a>RESET_TEMPLATE_STATUS_RESPONSE&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="af9a5f3a752d8f15d57687ea496cfdf7da8a8689cd50318314bc1e81a0ada9c6f9" name="af9a5f3a752d8f15d57687ea496cfdf7da8a8689cd50318314bc1e81a0ada9c6f9"></a>ACTIVATE_PROFILE_TEMPLATES&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="af9a5f3a752d8f15d57687ea496cfdf7dadf7d4156e5f18e22f9a202fcc4cee0fc" name="af9a5f3a752d8f15d57687ea496cfdf7dadf7d4156e5f18e22f9a202fcc4cee0fc"></a>ACTIVATE_PROFILE_TEMPLATES_RESPONSE&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="af9a5f3a752d8f15d57687ea496cfdf7da22f91368c80f7d7d48aa48646e82dc2c" name="af9a5f3a752d8f15d57687ea496cfdf7da22f91368c80f7d7d48aa48646e82dc2c"></a>GET_ACTIVATED_PROFILE_TEMPLATES&#160;</td><td class="fielddoc"></td></tr>
@@ -781,6 +784,7 @@ Enumerations</h2></td></tr>
 <tr><td class="fieldname"><a id="a9582542d6677118770f8d497c8bff8a6ae148e40939b15ae34c18dced9f35609f" name="a9582542d6677118770f8d497c8bff8a6ae148e40939b15ae34c18dced9f35609f"></a>TBR_STARTED&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="a9582542d6677118770f8d497c8bff8a6ab1182a90185e801b872d161808c1a171" name="a9582542d6677118770f8d497c8bff8a6ab1182a90185e801b872d161808c1a171"></a>TBR_ENDED&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="a9582542d6677118770f8d497c8bff8a6abb9e8c9f5e682173457e096da7182a21" name="a9582542d6677118770f8d497c8bff8a6abb9e8c9f5e682173457e096da7182a21"></a>TBR_CHANGED&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a9582542d6677118770f8d497c8bff8a6a0e425a8486a30f06790a6844c1a7e7a6" name="a9582542d6677118770f8d497c8bff8a6a0e425a8486a30f06790a6844c1a7e7a6"></a>PROFILE_TEMPLATE_ACTIVATED&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="a9582542d6677118770f8d497c8bff8a6a41950094b3e8e1dec54afd62390aad42" name="a9582542d6677118770f8d497c8bff8a6a41950094b3e8e1dec54afd62390aad42"></a>BASAL_PROFILE_TIME_BLOCK_CHANGED&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="a9582542d6677118770f8d497c8bff8a6ac303c3fcc94a6220177b3103989f41c5" name="a9582542d6677118770f8d497c8bff8a6ac303c3fcc94a6220177b3103989f41c5"></a>TOTAL_DAILY_INSULIN&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="a9582542d6677118770f8d497c8bff8a6a1395b346a66c255b96bb98c1ed7950da" name="a9582542d6677118770f8d497c8bff8a6a1395b346a66c255b96bb98c1ed7950da"></a>THERAPY_CONTROL_STATE_CHANGED&#160;</td><td class="fielddoc"></td></tr>

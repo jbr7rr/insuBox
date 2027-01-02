@@ -1,17 +1,17 @@
 <map id="DeliveryLedger" name="DeliveryLedger">
-<area shape="rect" id="Node000001" title=" " alt="" coords="284,207,404,234"/>
-<area shape="rect" id="Node000002" href="$classIStorage.html" title="Key&#45;value non&#45;volatile storage interface with end&#45;to&#45;end data integrity checks." alt="" coords="5,106,81,134"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="62,143,84,164,108,180,152,197,198,208,286,220,281,220,197,214,150,202,105,185,80,168,61,148"/>
-<area shape="rect" id="Node000003" href="$structSafetyLimits.html" title=" " alt="" coords="105,106,208,134"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="174,144,191,164,211,180,247,197,286,211,281,210,245,202,209,185,188,168,172,149"/>
-<area shape="rect" id="Node000004" href="$structBasalProfile.html" title=" " alt="" coords="232,106,331,134"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="278,147,279,166,285,181,295,194,311,207,306,205,292,198,280,184,274,167,275,151"/>
-<area shape="rect" id="Node000005" href="$structPlungerState.html" title=" " alt="" coords="356,106,460,134"/>
-<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="401,147,383,184,361,209,358,204,378,181,396,150"/>
-<area shape="rect" id="Node000006" href="$structInFlightDelivery.html" title=" " alt="" coords="484,106,610,134"/>
-<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="536,146,523,168,505,185,481,198,456,207,405,218,404,213,454,202,479,193,501,180,519,165,532,149"/>
-<area shape="rect" id="Node000007" href="$structTimeZoneSetting.html" title="The time zone of the pump." alt="" coords="634,106,767,134"/>
-<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="675,142,641,167,604,185,553,200,500,211,405,220,405,215,499,205,552,195,602,180,639,162,670,144"/>
-<area shape="rect" id="Node000008" href="$structPhoneTimeZone.html" title="Offsets reported by the phone: standard time and the daylight saving time that applies right now." alt="" coords="637,5,764,33"/>
-<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="702,47,703,107,698,104,699,51"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="570,156,690,184"/>
+<area shape="rect" id="Node000002" href="$classIStorage.html" title="Key&#45;value non&#45;volatile storage interface with end&#45;to&#45;end data integrity checks." alt="" coords="278,16,353,44"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="368,25,409,26,456,32,503,43,547,63,574,83,596,108,625,157,619,155,591,111,570,87,545,67,501,48,455,37,409,31,369,30"/>
+<area shape="rect" id="Node000003" href="$structSafetyLimits.html" title=" " alt="" coords="264,72,367,100"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="382,88,463,98,547,120,581,136,611,156,606,156,579,140,545,125,461,103,383,93"/>
+<area shape="rect" id="Node000004" href="$structBasalProfileTemplates.html" title="Fixed set of configurable basal profile templates." alt="" coords="233,128,398,156"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="413,148,572,164,567,166,413,154"/>
+<area shape="rect" id="Node000005" href="$structPlungerState.html" title=" " alt="" coords="263,184,368,212"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="383,198,461,197,546,190,585,184,580,185,546,195,461,203,383,203"/>
+<area shape="rect" id="Node000006" href="$structInFlightDelivery.html" title=" " alt="" coords="253,240,378,268"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="393,254,468,248,508,240,545,229,583,207,612,186,617,184,586,212,547,234,509,246,469,253,394,259"/>
+<area shape="rect" id="Node000007" href="$structTimeZoneSetting.html" title="The time zone of the pump." alt="" coords="249,296,382,324"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="397,315,472,309,510,299,545,284,572,262,594,234,621,186,625,183,598,237,576,266,547,288,511,304,473,314,398,320"/>
+<area shape="rect" id="Node000008" href="$structPhoneTimeZone.html" title="Offsets reported by the phone: standard time and the daylight saving time that applies right now." alt="" coords="5,296,133,324"/>
+<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="148,308,251,310,245,311,148,313"/>
 </map>

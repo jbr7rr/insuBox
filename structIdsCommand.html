@@ -120,8 +120,10 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a4cc4a46127445f05d83fe573f983c0bd" id="r_a4cc4a46127445f05d83fe573f983c0bd"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4cc4a46127445f05d83fe573f983c0bd">tbrRateUph</a> {0.0f}</td></tr>
 <tr class="memitem:a1053604e5ffb735d3ffdc509d853605f" id="r_a1053604e5ffb735d3ffdc509d853605f"><td class="memItemLeft" align="right" valign="top">uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1053604e5ffb735d3ffdc509d853605f">tbrMinutes</a> {0U}</td></tr>
 <tr class="memitem:af9d0ceb1d9954070afda577b6520a41d" id="r_af9d0ceb1d9954070afda577b6520a41d"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af9d0ceb1d9954070afda577b6520a41d">changesTbr</a> {false}</td></tr>
-<tr class="memitem:a052e244b3cfcd42f4f81d101ea45b54e" id="r_a052e244b3cfcd42f4f81d101ea45b54e"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a052e244b3cfcd42f4f81d101ea45b54e">isBasalProfileTemplate</a> {false}</td></tr>
-<tr class="memdesc:a052e244b3cfcd42f4f81d101ea45b54e"><td class="mdescLeft">&#160;</td><td class="mdescRight">The command is about the pump's only template.  <br /></td></tr>
+<tr class="memitem:a2a28fe239cc611c840ca39ec40e13262" id="r_a2a28fe239cc611c840ca39ec40e13262"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2a28fe239cc611c840ca39ec40e13262">templateNumber</a> {0U}</td></tr>
+<tr class="memitem:aebe63fcf80f421437ae9adb23e25f9d6" id="r_aebe63fcf80f421437ae9adb23e25f9d6"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aebe63fcf80f421437ae9adb23e25f9d6">templateMask</a> {0U}</td></tr>
+<tr class="memitem:a176087be23e7cab284d1d790efd549f1" id="r_a176087be23e7cab284d1d790efd549f1"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a176087be23e7cab284d1d790efd549f1">templateCount</a> {0U}</td></tr>
+<tr class="memitem:a90ff6ab40e9838fe47e27a8c19a1ae74" id="r_a90ff6ab40e9838fe47e27a8c19a1ae74"><td class="memItemLeft" align="right" valign="top">std::array&lt; uint8_t, <a class="el" href="structBasalProfileTemplates.html#a9d7fdafb28bbdc4b486a4e1e177e9f73">BasalProfileTemplates::COUNT</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a90ff6ab40e9838fe47e27a8c19a1ae74">templateNumbers</a> {}</td></tr>
 <tr class="memitem:a1cdff4f9f31cd87e5fb26c1a1cadb9de" id="r_a1cdff4f9f31cd87e5fb26c1a1cadb9de"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structBasalProfileRecord.html">BasalProfileRecord</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1cdff4f9f31cd87e5fb26c1a1cadb9de">profileRecord</a> {}</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
@@ -197,22 +199,6 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a052e244b3cfcd42f4f81d101ea45b54e" name="a052e244b3cfcd42f4f81d101ea45b54e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a052e244b3cfcd42f4f81d101ea45b54e">&#9670;&#160;</a></span>isBasalProfileTemplate</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">bool IdsCommand::isBasalProfileTemplate {false}</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>The command is about the pump's only template. </p>
-
-</div>
-</div>
 <a id="a3cd892f95725ab9dc1f2e845bde2b395" name="a3cd892f95725ab9dc1f2e845bde2b395"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a3cd892f95725ab9dc1f2e845bde2b395">&#9670;&#160;</a></span>opCode</h2>
 
@@ -279,6 +265,62 @@ Public Attributes</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">float IdsCommand::tbrRateUph {0.0f}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a176087be23e7cab284d1d790efd549f1" name="a176087be23e7cab284d1d790efd549f1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a176087be23e7cab284d1d790efd549f1">&#9670;&#160;</a></span>templateCount</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint8_t IdsCommand::templateCount {0U}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aebe63fcf80f421437ae9adb23e25f9d6" name="aebe63fcf80f421437ae9adb23e25f9d6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aebe63fcf80f421437ae9adb23e25f9d6">&#9670;&#160;</a></span>templateMask</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint8_t IdsCommand::templateMask {0U}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a2a28fe239cc611c840ca39ec40e13262" name="a2a28fe239cc611c840ca39ec40e13262"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2a28fe239cc611c840ca39ec40e13262">&#9670;&#160;</a></span>templateNumber</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint8_t IdsCommand::templateNumber {0U}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a90ff6ab40e9838fe47e27a8c19a1ae74" name="a90ff6ab40e9838fe47e27a8c19a1ae74"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a90ff6ab40e9838fe47e27a8c19a1ae74">&#9670;&#160;</a></span>templateNumbers</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::array&lt;uint8_t, <a class="el" href="structBasalProfileTemplates.html#a9d7fdafb28bbdc4b486a4e1e177e9f73">BasalProfileTemplates::COUNT</a>&gt; IdsCommand::templateNumbers {}</td>
         </tr>
       </table>
 </div><div class="memdoc">

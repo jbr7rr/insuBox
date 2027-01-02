@@ -42,6 +42,7 @@ var classhmi__ui_1_1BasalEditorScreen =
     [ "mDeleteBtn", "classhmi__ui_1_1BasalEditorScreen.html#ad0c085cd7f7507dc19000f676e5cc9f4", null ],
     [ "mDraft", "classhmi__ui_1_1BasalEditorScreen.html#a89fa662e72c07ec08184e5a762829a95", null ],
     [ "mEditingIndex", "classhmi__ui_1_1BasalEditorScreen.html#a8e7cea5518c025d79a663cba850eadc8", null ],
+    [ "mExpectedRevision", "classhmi__ui_1_1BasalEditorScreen.html#a1d6967c54ae1b686de76fc673af43cd9", null ],
     [ "mFocusedListIndex", "classhmi__ui_1_1BasalEditorScreen.html#aaaab307648b92dc1eeaf9410d6113986", null ],
     [ "mFooterLabel", "classhmi__ui_1_1BasalEditorScreen.html#a37086aa3852d7450e578468f17a9efd6", null ],
     [ "mHourOptionsBuf", "classhmi__ui_1_1BasalEditorScreen.html#aabb91742e089fd77fb2526302566455d", null ],
@@ -57,5 +58,6 @@ var classhmi__ui_1_1BasalEditorScreen =
     [ "mRoot", "classhmi__ui_1_1BasalEditorScreen.html#ada330cd5c3be47a276115b81e2a027ae", null ],
     [ "mSaveBtn", "classhmi__ui_1_1BasalEditorScreen.html#a18d716286633c36178a3adec5e71291b", null ],
     [ "mSecondaryBtn", "classhmi__ui_1_1BasalEditorScreen.html#acc99bbe70871202e3fc7096e2eef7b26", null ],
+    [ "mTemplateNumber", "classhmi__ui_1_1BasalEditorScreen.html#a387b3d879e77e559daa84b537581e37f", null ],
     [ "mViewMode", "classhmi__ui_1_1BasalEditorScreen.html#aa5394ec9d0feb158ef93d995c7591432", null ]
 ];

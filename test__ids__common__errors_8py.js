@@ -13,7 +13,6 @@ var test__ids__common__errors_8py =
     [ "test_ids_common_errors.test_IDS_SEN_CBE_BI_01_C", "namespacetest__ids__common__errors.html#a3cb132d996019628460bc060fc607571", null ],
     [ "test_ids_common_errors.test_IDS_SEN_CBE_BI_02_C", "namespacetest__ids__common__errors.html#ab080f5090af5ab37874e461ab5fe28e5", null ],
     [ "test_ids_common_errors.test_IDS_SEN_CBE_BI_03_C", "namespacetest__ids__common__errors.html#a891f71baf728caea507a1ba9e31bce36", null ],
-    [ "test_ids_common_errors.test_IDS_SEN_CBE_BI_04_C", "namespacetest__ids__common__errors.html#aae0fb478ca48e437ac9dd194283e412a", null ],
     [ "test_ids_common_errors.CANCEL_TBR_OPCODE", "namespacetest__ids__common__errors.html#a42397a033ddc8b582bc71f2bcd731e49", null ],
     [ "test_ids_common_errors.COMMAND_RESPONSE", "namespacetest__ids__common__errors.html#a5838c0d100c85ec7414319fcb013a2a2", null ],
     [ "test_ids_common_errors.COMMAND_SUCCESS", "namespacetest__ids__common__errors.html#ac4879cb399a5268228344b010d43fe75", null ],

@@ -1,7 +1,11 @@
 <map id="ids_command_codec::toResponse" name="ids_command_codec::toResponse">
-<area shape="rect" id="Node000001" title="Choose the response for a request that the pump refused." alt="" coords="432,5,597,50"/>
-<area shape="rect" id="Node000002" href="$classIdsCommandHandler.html#aaa63c1c33dcdd4f6f1ab93da877da04c" title="Take the pump&#39;s answer to the running command." alt="" coords="218,5,384,50"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="414,28,385,30,385,25,419,28"/>
-<area shape="rect" id="Node000003" href="$classInsulinDeliveryDevice.html#a20332975f921d96883468421ec74c293" title="Handle the pump&#39;s answer to a request, possibly from another sender." alt="" coords="5,5,170,50"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="200,28,170,30,170,25,205,27"/>
+<area shape="rect" id="Node000001" title="Choose the response for a request that the pump refused." alt="" coords="441,40,606,85"/>
+<area shape="rect" id="Node000002" href="$classIdsCommandHandler.html#aaa63c1c33dcdd4f6f1ab93da877da04c" title="Take the pump&#39;s answer to the running command." alt="" coords="227,5,393,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="423,47,394,44,394,39,428,46"/>
+<area shape="rect" id="Node000004" href="$classIdsCommandHandler.html#a5aea9bb44e8fda1f7062b8226b8c345f" title="Finish a pending read with the requested template." alt="" coords="227,75,393,119"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="428,78,394,86,393,81,423,79"/>
+<area shape="rect" id="Node000003" href="$classInsulinDeliveryDevice.html#a20332975f921d96883468421ec74c293" title="Handle the pump&#39;s answer to a request, possibly from another sender." alt="" coords="10,5,174,50"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="209,28,175,30,174,25,214,27"/>
+<area shape="rect" id="Node000005" href="$classInsulinDeliveryDevice.html#a9d04ae64615df2ff421236c3c8ff6e35" title="Send the data and response for a matching basal template read." alt="" coords="5,75,179,119"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="209,97,179,100,179,94,214,97"/>
 </map>

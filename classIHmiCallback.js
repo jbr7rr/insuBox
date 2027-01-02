@@ -2,7 +2,7 @@ var classIHmiCallback =
 [
     [ "~IHmiCallback", "classIHmiCallback.html#a0f365f245efa605d07535a227536e8e5", null ],
     [ "acknowledgeAlarm", "classIHmiCallback.html#a07ca6fe9be2833cb15eb121db00b7477", null ],
-    [ "basalProfileUpdateRequest", "classIHmiCallback.html#a46e39b1da64d22d550e1886cba1e6423", null ],
+    [ "basalProfileUpdateRequest", "classIHmiCallback.html#a1d0c671c15453b6462c19a5956b24519", null ],
     [ "bolusRequest", "classIHmiCallback.html#a14f3f9c9228ae3b24d88f4fb1671f9af", null ],
     [ "btPairingModeRequest", "classIHmiCallback.html#a2af6e1e728b313dced2dce997966506a", null ],
     [ "calibrateRequest", "classIHmiCallback.html#aceadc501c7549c38c0a8aad7b04370ec", null ],

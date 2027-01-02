@@ -142,6 +142,7 @@ var NAVTREEINDEX0 =
 "HistoryTypes_8h.html#a86e2dcc9f719cd1f254ea424b4c7a4bca70aecfb23b418ddb9fc161c097440ca1":[9,0,2,6,6,3,8],
 "HistoryTypes_8h.html#a86e2dcc9f719cd1f254ea424b4c7a4bca7da1a836e3b09e1b840d0317e1658319":[9,0,2,6,6,3,13],
 "HistoryTypes_8h.html#a86e2dcc9f719cd1f254ea424b4c7a4bca893b3aaf1661e3717b18e8335ff93a72":[9,0,2,6,6,3,6],
+"HistoryTypes_8h.html#a86e2dcc9f719cd1f254ea424b4c7a4bca917711504b52bec0657d5a24384bca76":[9,0,2,6,6,3,18],
 "HistoryTypes_8h.html#a86e2dcc9f719cd1f254ea424b4c7a4bca95bdd080f66d013c41e2ba37fbb7e19a":[9,0,2,6,6,3,14],
 "HistoryTypes_8h.html#a86e2dcc9f719cd1f254ea424b4c7a4bca9de6d0a670ae5a0dee31a6318aa00e8d":[9,0,2,6,6,3,5],
 "HistoryTypes_8h.html#a86e2dcc9f719cd1f254ea424b4c7a4bcaa89fcb967445314185c5932b2bb2f747":[9,0,2,6,6,3,0],
@@ -212,7 +213,7 @@ var NAVTREEINDEX0 =
 "IdsCommandCodec_8h_source.html":[9,0,3,1,2,9],
 "IdsCommandHandler_8cpp.html":[9,0,3,1,2,10],
 "IdsCommandHandler_8h.html":[9,0,3,1,2,11],
-"IdsCommandHandler_8h.html#a5255549faf090df368364734b57e7cc2":[9,0,3,1,2,11,2],
+"IdsCommandHandler_8h.html#a27218239a6a822330c5be4aa86eb8f98":[9,0,3,1,2,11,2],
 "IdsCommandHandler_8h_source.html":[9,0,3,1,2,11],
 "IdsEnums_8h.html":[9,0,2,1,3],
 "IdsEnums_8h.html#a087c597e7803bb4bec3d80631c2a3bd6":[9,0,2,1,3,1],
@@ -248,6 +249,5 @@ var NAVTREEINDEX0 =
 "IdsEnums_8h.html#a08a01d7ee9d84cdb157b940cb84d4ead":[9,0,2,1,3,9],
 "IdsEnums_8h.html#a08a01d7ee9d84cdb157b940cb84d4eada2431eae29203d688f8429678fdf3266e":[9,0,2,1,3,9,2],
 "IdsEnums_8h.html#a08a01d7ee9d84cdb157b940cb84d4eada263aac9d44a786a9d8f8edc2aa58f779":[9,0,2,1,3,9,3],
-"IdsEnums_8h.html#a08a01d7ee9d84cdb157b940cb84d4eada6d8add9aa53fc79e5f58a20fbbfccd09":[9,0,2,1,3,9,1],
-"IdsEnums_8h.html#a08a01d7ee9d84cdb157b940cb84d4eadaa4bb771d61d83c3e5d901632ef44d493":[9,0,2,1,3,9,0]
+"IdsEnums_8h.html#a08a01d7ee9d84cdb157b940cb84d4eada6d8add9aa53fc79e5f58a20fbbfccd09":[9,0,2,1,3,9,1]
 };

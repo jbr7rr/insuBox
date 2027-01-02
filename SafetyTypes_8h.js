@@ -5,6 +5,8 @@ var SafetyTypes_8h =
     [ "SafetyLimits", "structSafetyLimits.html", "structSafetyLimits" ],
     [ "BasalSegment", "structBasalSegment.html", "structBasalSegment" ],
     [ "BasalProfile", "structBasalProfile.html", "structBasalProfile" ],
+    [ "BasalProfileTemplates", "structBasalProfileTemplates.html", "structBasalProfileTemplates" ],
+    [ "BasalTemplateCommit", "structBasalTemplateCommit.html", "structBasalTemplateCommit" ],
     [ "InsulinTotals", "structInsulinTotals.html", "structInsulinTotals" ],
     [ "TempBasalRate", "structTempBasalRate.html", "structTempBasalRate" ],
     [ "DeliveryKind", "SafetyTypes_8h.html#ad2f153c5045815d65de86d78378488b4", [
@@ -50,7 +52,8 @@ var SafetyTypes_8h =
       [ "BELOW_MIN_BOLUS", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba6953f3d6ec3523b3b367deb13ce39106", null ],
       [ "NO_ACTIVE_ANNUNCIATION", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817baee6456043988eb724be41c6045980ad2", null ],
       [ "MAGNETIC_INTERFERENCE", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba8285495ec68e973783b7abe2c6cccd0a", null ],
-      [ "PLUNGER_NOT_RETRACTED", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817bafb836431bc191551accab3fe6143ae6a", null ]
+      [ "PLUNGER_NOT_RETRACTED", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817bafb836431bc191551accab3fe6143ae6a", null ],
+      [ "STALE_REQUEST", "SafetyTypes_8h.html#a18e3cec30ba3ee0e3ad03eac31dc817ba954de9f1473a9e9905cff5abefecd3b6", null ]
     ] ],
     [ "FaultLockoutFlags::HARDWARE", "namespaceFaultLockoutFlags.html#a8dc556db7d4824d56b3bf8a24a310bd7", null ],
     [ "FaultLockoutFlags::MAGNETIC", "namespaceFaultLockoutFlags.html#aab8340ab9080fa58d8257f72395541e6", null ],

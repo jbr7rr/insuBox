@@ -1,0 +1,9 @@
+<map id="IdsCommandHandler::changeTemplates" name="IdsCommandHandler::changeTemplates">
+<area shape="rect" id="Node000001" title=" " alt="" coords="730,5,897,50"/>
+<area shape="rect" id="Node000002" href="$classIdsCommandHandler.html#a291641492ca6ab00d5591c48bb07aba7" title=" " alt="" coords="495,14,682,42"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="712,28,683,30,683,25,717,28"/>
+<area shape="rect" id="Node000003" href="$classIdsCommandHandler.html#ab015b0e20cad8e9decd8b74fb602f8ff" title="Start a command. The previous one must be finished or abandoned." alt="" coords="281,5,447,50"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="477,28,448,30,447,25,482,28"/>
+<area shape="rect" id="Node000004" href="$classInsulinDeliveryDevice.html#adb982b17a82a2ba5dc0458cbacf2b841" title="Handle GATT write to the IDD Command Control Point characteristic." alt="" coords="5,5,233,50"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="262,28,233,30,233,25,268,28"/>
+</map>

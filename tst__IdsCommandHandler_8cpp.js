@@ -12,12 +12,15 @@ var tst__IdsCommandHandler_8cpp =
     [ "TEST_F", "tst__IdsCommandHandler_8cpp.html#a5d69fc24734e124d83d85a4eaea4fddd", null ],
     [ "TEST_F", "tst__IdsCommandHandler_8cpp.html#ae4725fbe5fb85eb1ea534b8f50a66ce8", null ],
     [ "TEST_F", "tst__IdsCommandHandler_8cpp.html#a48a521198defd82211e4bb2c38f0ff8d", null ],
+    [ "TEST_F", "tst__IdsCommandHandler_8cpp.html#a9ab9a6ea6b13727f84204a2f0fe59b61", null ],
+    [ "TEST_F", "tst__IdsCommandHandler_8cpp.html#af2447c23b740c9e1f63cc3b41c69028b", null ],
     [ "TEST_F", "tst__IdsCommandHandler_8cpp.html#a71762d98153bceaa79d1df4c90cb0ace", null ],
     [ "TEST_F", "tst__IdsCommandHandler_8cpp.html#aef00e600dde3c56420e043c7e8451434", null ],
     [ "TEST_F", "tst__IdsCommandHandler_8cpp.html#a868ca34f1977a6b14d1b45b1c6141e72", null ],
     [ "TEST_F", "tst__IdsCommandHandler_8cpp.html#a61e4fd9e4f21918376170596917838f2", null ],
     [ "TEST_F", "tst__IdsCommandHandler_8cpp.html#a9f1b77528dac80c5a9b1fa8a31fd663d", null ],
-    [ "TEST_F", "tst__IdsCommandHandler_8cpp.html#ab28784eecf276182bfd7dbfd9563da38", null ],
+    [ "TEST_F", "tst__IdsCommandHandler_8cpp.html#a366c0a09f3a96e905f2c3a6b123f1fc2", null ],
+    [ "TEST_F", "tst__IdsCommandHandler_8cpp.html#ac8218a331724f179c86bc30902815b57", null ],
     [ "TEST_F", "tst__IdsCommandHandler_8cpp.html#a2b16148d7ef914fb526a5aea74bf6016", null ],
     [ "TEST_F", "tst__IdsCommandHandler_8cpp.html#aaea10c44f687ebedd6fff3663c295a8c", null ]
 ];

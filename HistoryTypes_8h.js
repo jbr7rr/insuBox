@@ -21,7 +21,8 @@ var HistoryTypes_8h =
       [ "THERAPY_STATE_CHANGED", "HistoryTypes_8h.html#a86e2dcc9f719cd1f254ea424b4c7a4bca95bdd080f66d013c41e2ba37fbb7e19a", null ],
       [ "DAILY_TOTAL", "HistoryTypes_8h.html#a86e2dcc9f719cd1f254ea424b4c7a4bca012f53b4bdb102cb8345c5f60ddaafd9", null ],
       [ "TBR_CHANGED", "HistoryTypes_8h.html#a86e2dcc9f719cd1f254ea424b4c7a4bcabb9e8c9f5e682173457e096da7182a21", null ],
-      [ "BASAL_PROFILE_BLOCK_CHANGED", "HistoryTypes_8h.html#a86e2dcc9f719cd1f254ea424b4c7a4bcaabca4b3958bed897fd541d92307888df", null ]
+      [ "BASAL_PROFILE_BLOCK_CHANGED", "HistoryTypes_8h.html#a86e2dcc9f719cd1f254ea424b4c7a4bcaabca4b3958bed897fd541d92307888df", null ],
+      [ "BASAL_TEMPLATE_ACTIVATED", "HistoryTypes_8h.html#a86e2dcc9f719cd1f254ea424b4c7a4bca917711504b52bec0657d5a24384bca76", null ]
     ] ],
     [ "history_detail::high", "namespacehistory__detail.html#a1fd7d5505cf429961b939df840a83480", null ],
     [ "idsRecordCount", "HistoryTypes_8h.html#ad5607bc684f536c1244254448a6c5df5", null ],

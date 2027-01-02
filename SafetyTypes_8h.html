@@ -270,6 +270,10 @@ Classes</h2></td></tr>
 <tr class="memitem:SafetyLimits" id="r_SafetyLimits"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structSafetyLimits.html">SafetyLimits</a></td></tr>
 <tr class="memitem:BasalSegment" id="r_BasalSegment"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structBasalSegment.html">BasalSegment</a></td></tr>
 <tr class="memitem:BasalProfile" id="r_BasalProfile"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structBasalProfile.html">BasalProfile</a></td></tr>
+<tr class="memitem:BasalProfileTemplates" id="r_BasalProfileTemplates"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structBasalProfileTemplates.html">BasalProfileTemplates</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fixed set of configurable basal profile templates.  <a href="structBasalProfileTemplates.html#details">More...</a><br /></td></tr>
+<tr class="memitem:BasalTemplateCommit" id="r_BasalTemplateCommit"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structBasalTemplateCommit.html">BasalTemplateCommit</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Durable effects of one basal-template commit, used for scheduler and history synchronization.  <a href="structBasalTemplateCommit.html#details">More...</a><br /></td></tr>
 <tr class="memitem:InsulinTotals" id="r_InsulinTotals"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structInsulinTotals.html">InsulinTotals</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Insulin delivered in a period, split by kind.  <a href="structInsulinTotals.html#details">More...</a><br /></td></tr>
 <tr class="memitem:TempBasalRate" id="r_TempBasalRate"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structTempBasalRate.html">TempBasalRate</a></td></tr>
@@ -312,6 +316,7 @@ Enumerations</h2></td></tr>
 , <a class="el" href="#a18e3cec30ba3ee0e3ad03eac31dc817ba8285495ec68e973783b7abe2c6cccd0a">MAGNETIC_INTERFERENCE</a>
 , <br />
 &#160;&#160;<a class="el" href="#a18e3cec30ba3ee0e3ad03eac31dc817bafb836431bc191551accab3fe6143ae6a">PLUNGER_NOT_RETRACTED</a>
+, <a class="el" href="#a18e3cec30ba3ee0e3ad03eac31dc817ba954de9f1473a9e9905cff5abefecd3b6">STALE_REQUEST</a>
 <br />
  }</td></tr>
 <tr class="memitem:a6402c0d856ebaab5fec54929376053aa" id="r_a6402c0d856ebaab5fec54929376053aa"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6402c0d856ebaab5fec54929376053aa">PumpActiveMode</a> : uint8_t { <br />
@@ -490,6 +495,8 @@ Variables</h2></td></tr>
 <tr><td class="fieldname"><a id="a18e3cec30ba3ee0e3ad03eac31dc817ba8285495ec68e973783b7abe2c6cccd0a" name="a18e3cec30ba3ee0e3ad03eac31dc817ba8285495ec68e973783b7abe2c6cccd0a"></a>MAGNETIC_INTERFERENCE&#160;</td><td class="fielddoc"><p>Stray magnetic field detected; delivery paused fail-closed. </p>
 </td></tr>
 <tr><td class="fieldname"><a id="a18e3cec30ba3ee0e3ad03eac31dc817bafb836431bc191551accab3fe6143ae6a" name="a18e3cec30ba3ee0e3ad03eac31dc817bafb836431bc191551accab3fe6143ae6a"></a>PLUNGER_NOT_RETRACTED&#160;</td><td class="fielddoc"><p>Plunger must be retracted before calibration. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a18e3cec30ba3ee0e3ad03eac31dc817ba954de9f1473a9e9905cff5abefecd3b6" name="a18e3cec30ba3ee0e3ad03eac31dc817ba954de9f1473a9e9905cff5abefecd3b6"></a>STALE_REQUEST&#160;</td><td class="fielddoc"><p>The template or its revision changed after the editor opened. </p>
 </td></tr>
 </table>
 
