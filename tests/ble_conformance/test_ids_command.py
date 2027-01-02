@@ -589,10 +589,10 @@ async def test_IDS_SEN_CCP_BV_02_C(pump, new_phone):
         assert response == expected, (
             f"Set Flight Mode response 0x{response.hex()}, expected Success before activation 0x{expected.hex()}"
         )
-        await phone.wait_disconnected(timeout=5.0)
+        assert await phone.wait_disconnected(timeout=5.0), "Pump did not disconnect after Set Flight Mode"
         await pump.command("ib bt flight status", r"Flight mode: on")
     finally:
-        await pump.command("ib bt flight off", r"Flight mode disabled|Dispatched BtFlightModeRequest: enable=false")
+        await pump.command("ib bt flight off", r"Flight mode disabled: BLE ready")
         await pump.command("ib bt flight status", r"Flight mode: off")
 
 

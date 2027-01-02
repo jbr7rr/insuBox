@@ -671,6 +671,25 @@ namespace
         }
         return attr;
     }
+
+    /// Resolve IDS GATT characteristic attributes. Caller holds `sMutex`.
+    void resolveGattAttributesLocked()
+    {
+        if (!bt_is_ready())
+        {
+            return;
+        }
+        for (size_t i = 0U; i < sValues.size(); ++i)
+        {
+            sValues[i].attr = findValue(VALUES[i].uuid);
+        }
+        sFeatures.attr = findValue(&FEATURES_UUID.uuid);
+        sReader.attr = findValue(&STATUS_READER_UUID.uuid);
+        sCommand.attr = findValue(&COMMAND_UUID.uuid);
+        sCommandDataAttr = findValue(&COMMAND_DATA_UUID.uuid);
+        sRecordAccess.attr = findValue(&RECORD_ACCESS_UUID.uuid);
+        sHistoryDataAttr = findValue(&HISTORY_DATA_UUID.uuid);
+    }
 } // namespace
 
 InsulinDeliveryDevice::InsulinDeliveryDevice() {}
@@ -698,11 +717,6 @@ void InsulinDeliveryDevice::init(EventDispatcher &dispatcher)
         sIdsStarted = true;
         sDispatcher = &dispatcher;
         sModel.setFirstAnnunciationId(firstId);
-        for (size_t i = 0U; i < sValues.size(); ++i)
-        {
-            sValues[i].attr = findValue(VALUES[i].uuid);
-        }
-        sFeatures.attr = findValue(&FEATURES_UUID.uuid);
         sFeatures.pending = false;
         sFeaturesPendingSave = false;
         sFeaturesSaveRetryAt = 0;
@@ -716,12 +730,19 @@ void InsulinDeliveryDevice::init(EventDispatcher &dispatcher)
             sConfirmedFeatures = std::nullopt;
             sFeaturesPendingReconnect = false;
         }
-        sReader.attr = findValue(&STATUS_READER_UUID.uuid);
-        sCommand.attr = findValue(&COMMAND_UUID.uuid);
-        sCommandDataAttr = findValue(&COMMAND_DATA_UUID.uuid);
-        sRecordAccess.attr = findValue(&RECORD_ACCESS_UUID.uuid);
-        sHistoryDataAttr = findValue(&HISTORY_DATA_UUID.uuid);
+        resolveGattAttributesLocked();
     }
+    (void)dispatcher.subscribe<BtFlightModeStateChanged>([](const BtFlightModeStateChanged &state) {
+        if (state.enabled)
+        {
+            return;
+        }
+        {
+            utils::lock_guard lock(sMutex);
+            resolveGattAttributesLocked();
+        }
+        (void)k_work_reschedule(&sIndicationWork, K_NO_WAIT);
+    });
     dispatcher.dispatch(AnnunciationIdBaseUpdated{firstId});
     bt_ids::init(*this);
     (void)k_work_reschedule(&sIndicationWork, K_NO_WAIT);

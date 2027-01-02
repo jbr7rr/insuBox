@@ -62,14 +62,14 @@ TEST(BlePairingPolicyTest, flightMode_Should_BlockAdvertisingConnectionsAndPairi
 
 TEST(BlePairingPolicyTest, decodeFlightModeSetting_Should_FailClosedOnCorruptOrReadError)
 {
-    // Act & Assert: missing or explicit 0 means off
-    EXPECT_FALSE(decodeFlightModeSetting(-ENOENT, 0U));
+    // Act & Assert: absent key (0 bytes in Zephyr settings_zms_load_one) or explicit 0 means off
+    EXPECT_FALSE(decodeFlightModeSetting(0, 0U));
     EXPECT_FALSE(decodeFlightModeSetting(1, 0U));
 
-    // Act & Assert: non-zero, bad length, or read error fails closed to RF off
+    // Act & Assert: non-zero, missing value (-ENOENT), bad length, or read error fails closed to RF off
     EXPECT_TRUE(decodeFlightModeSetting(1, 1U));
     EXPECT_TRUE(decodeFlightModeSetting(1, 0xFFU));
-    EXPECT_TRUE(decodeFlightModeSetting(0, 0U));
     EXPECT_TRUE(decodeFlightModeSetting(2, 0U));
+    EXPECT_TRUE(decodeFlightModeSetting(-ENOENT, 0U));
     EXPECT_TRUE(decodeFlightModeSetting(-EIO, 0U));
 }

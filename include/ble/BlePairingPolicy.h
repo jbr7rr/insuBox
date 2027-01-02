@@ -71,16 +71,18 @@ namespace ble_pairing_policy
     }
 
     /**
-     * @brief Decode a persisted 1-byte flight mode flag from Zephyr settings, failing closed on corruption or read
-     * error.
+     * @brief Decode a persisted 1-byte flight mode flag from Zephyr settings, failing closed on bad values or errors.
+     *
+     * Zephyr's `settings_zms_load_one()` returns `0` when the key is absent (fresh flash). A negative error (including
+     * `-ENOENT` for a key whose value could not be read) or an unexpected length/value fails closed to radio-off.
      *
      * @param length Return value of `settings_load_one()` (bytes read or negative errno).
      * @param value Byte read when @p length is 1.
-     * @return True if flight mode must be active (radio off), false only for missing key or explicit 0.
+     * @return True if flight mode must be active (radio off), false only for absent key (`0`) or explicit `0`.
      */
     constexpr bool decodeFlightModeSetting(ssize_t length, uint8_t value)
     {
-        if (length == -ENOENT)
+        if (length == 0)
         {
             return false;
         }

@@ -1103,36 +1103,41 @@ TEST(BootSplashTest, writeSplashImage_Should_ExpandIndexedLogoIntoRgb565RowsAndP
 TEST_F(InsuBoxHmiDeviceTest, FlightModeFromPhoneShowsNoticeAndSettingsTogglesFlightMode)
 {
     // Arrange
-    HmiState state = makeReadyState();
-    state.flightMode = true;
-    state.phoneFlightModeSequence = 1U;
+    const int requestsBefore = sCallback.flightModeRequests;
+    mState.flightMode = true;
+    mState.phoneFlightModeSequence = 1U;
 
     // Act: phone triggers flight mode -> notice overlay is displayed
-    pushState(state);
-    const std::string noticeText = collectScreenText();
+    update();
 
     // Assert
-    EXPECT_NE(noticeText.find("Flight Mode ON"), std::string::npos);
+    EXPECT_TRUE(shows("Flight Mode ON"));
 
-    // Act: dismiss notice and open Settings -> Flight Mode (currently ON) -> click disables it
-    pressKey(INPUT_KEY_ENTER);
-    pressKey(INPUT_KEY_ENTER); // Open Menu
-    clickListItem("Settings");
-    clickListItem("Flight Mode");
+    // Act: dismiss notice, open Menu -> Settings -> Flight Mode (currently ON) -> click disables it
+    press(INPUT_KEY_ENTER);
+    ASSERT_FALSE(shows("Flight Mode ON"));
+    press(INPUT_KEY_ENTER); // Open Menu
+    for (int i = 0; i < 8; ++i)
+    {
+        press(INPUT_KEY_DOWN); // Move down to Settings
+    }
+    press(INPUT_KEY_ENTER); // Open Settings
+    ASSERT_TRUE(shows("Flight Mode"));
+    press(INPUT_KEY_DOWN);  // Move from Phone Pairing to Flight Mode
+    press(INPUT_KEY_ENTER); // Toggle Flight Mode OFF
 
     // Assert
-    EXPECT_EQ(mCallback.flightModeRequests, 1);
-    EXPECT_FALSE(mCallback.lastFlightModeEnable);
+    EXPECT_EQ(sCallback.flightModeRequests, requestsBefore + 1);
+    EXPECT_FALSE(sCallback.lastFlightModeEnable);
 
     // Act: re-enable Flight Mode from Settings -> confirm dialog -> Enable
-    state.flightMode = false;
-    pushState(state);
-    clickListItem("Flight Mode");
-    const std::string confirmText = collectScreenText();
-    EXPECT_NE(confirmText.find("Flight Mode?"), std::string::npos);
-    clickListItem("Enable");
+    mState.flightMode = false;
+    update();
+    press(INPUT_KEY_ENTER); // Open Flight Mode? confirm dialog
+    ASSERT_TRUE(shows("Flight Mode?"));
+    press(INPUT_KEY_ENTER); // Confirm Enable
 
     // Assert
-    EXPECT_EQ(mCallback.flightModeRequests, 2);
-    EXPECT_TRUE(mCallback.lastFlightModeEnable);
+    EXPECT_EQ(sCallback.flightModeRequests, requestsBefore + 2);
+    EXPECT_TRUE(sCallback.lastFlightModeEnable);
 }

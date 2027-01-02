@@ -40,6 +40,7 @@ private:
     static struct k_work replacePhoneWork;
     static struct k_work forgetPhoneWork;
     static struct k_work flightModeWork;
+    static struct k_work btEnabledWork;
     static struct k_work_delayable btDisableWork;
     static struct k_work_delayable pairingWindowWork;
     static struct k_work_delayable linkCheckWork;
@@ -48,6 +49,7 @@ private:
     static atomic_t mFlightMode;
     static atomic_t mRequestedFlightMode;
     static atomic_t mFlightModeFromPhone;
+    static atomic_t mAsyncEnabling;
     static atomic_t mBtReadyErr;
     static atomic_t mAdvertisingRetry;
     static bool mSettingsLoadedOnce;
@@ -82,12 +84,14 @@ private:
     static void initWork();
     static void subscribeEvents();
     static void loadFlightModeSetting();
-    static bool enableBluetooth();
+    static void finishBluetoothEnable();
+    static bool enableBluetoothSync();
     static void disableBluetooth();
     static void advertisingWorkHandler(struct k_work *work);
     static void replacePhoneWorkHandler(struct k_work *work);
     static void forgetPhoneWorkHandler(struct k_work *work);
     static void flightModeWorkHandler(struct k_work *work);
+    static void btEnabledWorkHandler(struct k_work *work);
     static void btDisableWorkHandler(struct k_work *work);
     static void pairingWindowWorkHandler(struct k_work *work);
     static void linkCheckWorkHandler(struct k_work *work);
