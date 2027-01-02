@@ -114,6 +114,10 @@ void IdsCommandHandler::run(const IdsCommand &command, const IdsReadModel &model
             outcome.event = ResumeTherapy{startRequest(command)};
         }
         return;
+    case CommandOpCode::SET_FLIGHT_MODE:
+        outcome.response = ids_command_codec::responseCode(command.opCode, CommandResponse::SUCCESS);
+        outcome.enterFlightMode = true;
+        return;
     case CommandOpCode::SET_BOLUS:
         if (model.isBolusUnaccounted())
         {

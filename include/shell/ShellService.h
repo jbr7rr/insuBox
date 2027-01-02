@@ -110,6 +110,16 @@ public:
     int handleBtStatusCmd(const struct shell *sh);
 
     /**
+     * @brief Handle the `insubox bt flight <on|off|status>` shell command.
+     *
+     * @param sh Zephyr shell instance for output formatting.
+     * @param argc Number of command arguments.
+     * @param argv Argument string array.
+     * @return 0 on success, or a negative `errno` code on invalid input.
+     */
+    int handleBtFlightCmd(const struct shell *sh, size_t argc, char **argv);
+
+    /**
      * @brief Handle the `insubox status` shell command.
      *
      * @param sh Zephyr shell instance for output formatting.
@@ -163,6 +173,7 @@ private:
 
     std::optional<BtState> mLastBtState;
     std::optional<BtPairingStateChanged> mLastPairingState;
+    bool mFlightMode{false};
     std::optional<BolusProgressUpdate> mLastBolusProgress;
     std::optional<ObservedPumpStatus> mLastPumpStatus;
 
@@ -170,6 +181,7 @@ private:
 
     void onPassKeyConfirmRequest(const BtPassKeyConfirmRequest &request);
     void onBtBluetoothStateChanged(const BtBluetoothStateChanged &state);
+    void onBtFlightModeStateChanged(const BtFlightModeStateChanged &flightMode);
     void onBtPairingStateChanged(const BtPairingStateChanged &pairing);
     void clearPendingPairing(const struct bt_conn *conn);
     void onBolusProgressUpdate(const BolusProgressUpdate &update);

@@ -14,6 +14,7 @@ namespace hmi_ui
     {
         void *userData{nullptr};
         void (*onOpenPairPhone)(void *userData){nullptr};
+        void (*onSetFlightMode)(void *userData, bool enable){nullptr};
         void (*onOpenTime)(void *userData){nullptr};
         void (*onEnterUpdateMode)(void *userData){nullptr};
         void (*onSetHmiChimesMuted)(void *userData, bool muted){nullptr};
@@ -22,7 +23,7 @@ namespace hmi_ui
     };
 
     /**
-     * @brief Device settings screen (`284 x 76 px`): USB Update Mode, Chimes, Display Timeout.
+     * @brief Device settings screen (`284 x 76 px`): Phone, Flight Mode, Time, Sounds, Timeout, USB Update.
      */
     class SettingsScreen
     {
@@ -30,6 +31,7 @@ namespace hmi_ui
         enum class ViewMode : uint8_t
         {
             MENU = 0U,
+            FLIGHT_MODE_CONFIRM,
             USB_DFU_CONFIRM,
             USB_DFU_STATUS,
             DISPLAY_TIMEOUT
@@ -100,6 +102,8 @@ namespace hmi_ui
     private:
         lv_obj_t *mParent{nullptr};
         lv_obj_t *mRoot{nullptr};
+        lv_obj_t *mPairPhoneValueLabel{nullptr};
+        lv_obj_t *mFlightModeValueLabel{nullptr};
         lv_obj_t *mChimeValueLabel{nullptr};
         lv_obj_t *mTimeoutValueLabel{nullptr};
         lv_obj_t *mDfuStatusTitle{nullptr};
@@ -109,6 +113,7 @@ namespace hmi_ui
 
         struct ViewState
         {
+            bool flightMode{false};
             bool hmiChimesMuted{false};
             uint16_t displayTimeoutSec{30U};
             bool updateModeSupported{true};
@@ -127,6 +132,7 @@ namespace hmi_ui
         void applyState(const HmiState &state);
         void rebuildView();
         void buildMenuView();
+        void buildFlightModeConfirmView();
         void buildUsbDfuConfirmView();
         void buildUsbDfuStatusView();
         void buildDisplayTimeoutView();

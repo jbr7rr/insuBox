@@ -3,6 +3,7 @@
 #include "IdsCommandHandler.h"
 #include "IdsReadModel.h"
 #include "bt_ids.h"
+#include <ble/BleServiceMessages.h>
 #include <control/bt_ids/InsulinDeliveryDevice.h>
 
 #include <algorithm>
@@ -86,6 +87,7 @@ namespace
     IdsCommandHandler sHandler;
     Indication sReader{};
     Indication sCommand{};
+    bool sFlightModePendingConfirm = false;
     HistoryExport sExport;
     Indication sRecordAccess{};
     const struct bt_gatt_attr *sHistoryDataAttr = nullptr;
@@ -340,6 +342,22 @@ namespace
         }
     }
 
+    void onFlightModeIndicated(struct bt_conn *conn, struct bt_gatt_indicate_params *params, uint8_t err)
+    {
+        ARG_UNUSED(conn);
+        ARG_UNUSED(params);
+        bool trigger = false;
+        {
+            utils::lock_guard lock(sMutex);
+            trigger = sFlightModePendingConfirm;
+            sFlightModePendingConfirm = false;
+        }
+        if (trigger && err == 0U && sDispatcher != nullptr)
+        {
+            sDispatcher->dispatch<BtFlightModeRequest>({true, true});
+        }
+    }
+
     /**
      * @brief Answer the phone's last request.
      * @return True when it has to be tried again later.
@@ -347,6 +365,7 @@ namespace
     bool sendResponse(Indication &indication)
     {
         struct bt_conn *conn = nullptr;
+        bt_gatt_indicate_func_t onConfirm = nullptr;
         {
             utils::lock_guard lock(sMutex);
             if (!indication.pending || sProcedureConn == nullptr)
@@ -360,9 +379,13 @@ namespace
             }
             indication.pending = false;
             indication.inFlight = true;
+            if (&indication == &sCommand && sFlightModePendingConfirm)
+            {
+                onConfirm = onFlightModeIndicated;
+            }
             conn = bt_conn_ref(sProcedureConn);
         }
-        const int err = send(conn, indication);
+        const int err = send(conn, indication, onConfirm);
         bt_conn_unref(conn);
         if (err == -ENOMEM)
         {
@@ -373,6 +396,11 @@ namespace
         }
         if (err != 0)
         {
+            if (onConfirm != nullptr)
+            {
+                utils::lock_guard lock(sMutex);
+                sFlightModePendingConfirm = false;
+            }
             release(indication); // The phone left or stopped listening. Allow the next request.
         }
         return false;
@@ -938,6 +966,7 @@ ssize_t InsulinDeliveryDevice::onWriteCommandControlPoint(struct bt_conn *conn, 
         sDataEnd = outcome.dataPackets;
         sCommand.packet = outcome.response;
         sCommand.pending = outcome.response.length > 0U;
+        sFlightModePendingConfirm = outcome.enterFlightMode;
         event = outcome.event;
         if (const auto *bolus = std::get_if<BolusRequest>(&event))
         {

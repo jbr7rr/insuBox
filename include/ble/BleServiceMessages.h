@@ -71,4 +71,29 @@ struct BtPairingStateChanged
     bool hasBondedPhone;   ///< True if a phone is currently bonded.
 };
 
+/**
+ * @brief Request to enter or leave BLE flight mode (radio off).
+ */
+struct BtFlightModeRequest
+{
+    bool enable{false};    ///< True to turn the radio off, false to re-enable BLE.
+    bool fromPhone{false}; ///< True when triggered by the IDS Set Flight Mode command.
+};
+
+/**
+ * @brief Request that `BLEComm` publish its current flight mode state (e.g. after HMI init).
+ */
+struct BtFlightModeStatusRequest
+{
+};
+
+/**
+ * @brief Published whenever BLE flight mode changes or is queried.
+ */
+struct BtFlightModeStateChanged
+{
+    bool enabled{false};   ///< True while BLE advertising, pairing, and connections are disabled.
+    bool fromPhone{false}; ///< True when the transition to enabled came from the phone.
+};
+
 #endif // BLE_SERVICE_MESSAGES_H

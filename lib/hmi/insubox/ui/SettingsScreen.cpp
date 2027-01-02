@@ -9,6 +9,7 @@ namespace hmi_ui
 
     void SettingsScreen::applyState(const HmiState &state)
     {
+        mState.flightMode = state.flightMode;
         mState.hmiChimesMuted = state.hmiChimesMuted;
         mState.displayTimeoutSec = state.displayTimeoutSec;
         mState.updateModeSupported = state.updateModeSupported;
@@ -52,6 +53,8 @@ namespace hmi_ui
     {
         mParent = nullptr;
         mRoot = nullptr;
+        mPairPhoneValueLabel = nullptr;
+        mFlightModeValueLabel = nullptr;
         mChimeValueLabel = nullptr;
         mTimeoutValueLabel = nullptr;
         mDfuStatusTitle = nullptr;
@@ -76,6 +79,8 @@ namespace hmi_ui
             lv_obj_set_flex_flow(mRoot, LV_FLEX_FLOW_COLUMN);
         }
 
+        mPairPhoneValueLabel = nullptr;
+        mFlightModeValueLabel = nullptr;
         mChimeValueLabel = nullptr;
         mTimeoutValueLabel = nullptr;
         mDfuStatusTitle = nullptr;
@@ -92,6 +97,9 @@ namespace hmi_ui
         {
         case ViewMode::MENU:
             buildMenuView();
+            break;
+        case ViewMode::FLIGHT_MODE_CONFIRM:
+            buildFlightModeConfirmView();
             break;
         case ViewMode::USB_DFU_CONFIRM:
             buildUsbDfuConfirmView();
@@ -121,13 +129,41 @@ namespace hmi_ui
 
         lv_obj_t *list = createScrollList(mRoot, counter);
 
-        lv_obj_t *firstRow = addSettingsRow(list, this, "Phone Pairing", LV_SYMBOL_RIGHT, [](lv_event_t *e) {
-            auto *self = static_cast<SettingsScreen *>(lv_event_get_user_data(e));
-            if (self != nullptr && self->mCallbacks.onOpenPairPhone != nullptr)
-            {
-                self->mCallbacks.onOpenPairPhone(self->mCallbacks.userData);
-            }
-        });
+        lv_obj_t *firstRow = addSettingsRow(
+            list, this, "Phone Pairing", mState.flightMode ? "Flight mode" : LV_SYMBOL_RIGHT,
+            [](lv_event_t *e) {
+                auto *self = static_cast<SettingsScreen *>(lv_event_get_user_data(e));
+                if (self != nullptr && !self->mState.flightMode && self->mCallbacks.onOpenPairPhone != nullptr)
+                {
+                    self->mCallbacks.onOpenPairPhone(self->mCallbacks.userData);
+                }
+            },
+            &mPairPhoneValueLabel);
+
+        addSettingsRow(
+            list, this, "Flight Mode", mState.flightMode ? "ON" : "OFF",
+            [](lv_event_t *e) {
+                auto *self = static_cast<SettingsScreen *>(lv_event_get_user_data(e));
+                if (self == nullptr)
+                {
+                    return;
+                }
+                if (self->mState.flightMode)
+                {
+                    self->mState.flightMode = false;
+                    self->refreshMenuLabels();
+                    if (self->mCallbacks.onSetFlightMode != nullptr)
+                    {
+                        self->mCallbacks.onSetFlightMode(self->mCallbacks.userData, false);
+                    }
+                }
+                else
+                {
+                    self->mViewMode = ViewMode::FLIGHT_MODE_CONFIRM;
+                    self->rebuildView();
+                }
+            },
+            &mFlightModeValueLabel);
 
         addSettingsRow(list, this, "Time & Time Zone", LV_SYMBOL_RIGHT, [](lv_event_t *e) {
             auto *self = static_cast<SettingsScreen *>(lv_event_get_user_data(e));
@@ -185,6 +221,14 @@ namespace hmi_ui
 
     void SettingsScreen::refreshMenuLabels()
     {
+        if (mPairPhoneValueLabel != nullptr)
+        {
+            lv_label_set_text(mPairPhoneValueLabel, mState.flightMode ? "Flight mode" : LV_SYMBOL_RIGHT);
+        }
+        if (mFlightModeValueLabel != nullptr)
+        {
+            lv_label_set_text(mFlightModeValueLabel, mState.flightMode ? "ON" : "OFF");
+        }
         if (mChimeValueLabel != nullptr)
         {
             lv_label_set_text(mChimeValueLabel, mState.hmiChimesMuted ? "Alarms only" : "All ON");
@@ -195,6 +239,45 @@ namespace hmi_ui
             snprintf(buf, sizeof(buf), "%us", static_cast<unsigned>(mState.displayTimeoutSec));
             lv_label_set_text(mTimeoutValueLabel, buf);
         }
+    }
+
+    void SettingsScreen::buildFlightModeConfirmView()
+    {
+        ConfirmDialogConfig cfg{};
+        cfg.title = "Flight Mode?";
+        cfg.body = "Turn BLE radio off";
+        cfg.hint = "Phone will disconnect";
+        cfg.confirmText = "Enable";
+        cfg.cancelText = "Cancel";
+        cfg.hintColor = colorAmber();
+        cfg.useCustomHintColor = true;
+        cfg.preserveFocus = mPreserveModalFocus;
+
+        mPrimaryBtn = buildConfirmDialog(
+                          mRoot, cfg,
+                          [](lv_event_t *e) {
+                              auto *self = static_cast<SettingsScreen *>(lv_event_get_user_data(e));
+                              if (self != nullptr)
+                              {
+                                  self->mState.flightMode = true;
+                                  self->mViewMode = ViewMode::MENU;
+                                  self->rebuildView();
+                                  if (self->mCallbacks.onSetFlightMode != nullptr)
+                                  {
+                                      self->mCallbacks.onSetFlightMode(self->mCallbacks.userData, true);
+                                  }
+                              }
+                          },
+                          [](lv_event_t *e) {
+                              auto *self = static_cast<SettingsScreen *>(lv_event_get_user_data(e));
+                              if (self != nullptr)
+                              {
+                                  self->mViewMode = ViewMode::MENU;
+                                  self->rebuildView();
+                              }
+                          },
+                          this)
+                          .confirmBtn;
     }
 
     void SettingsScreen::buildUsbDfuConfirmView()

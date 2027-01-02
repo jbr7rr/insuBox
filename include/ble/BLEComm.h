@@ -39,10 +39,14 @@ private:
     static struct k_work advertisingWork;
     static struct k_work replacePhoneWork;
     static struct k_work forgetPhoneWork;
+    static struct k_work flightModeWork;
     static struct k_work_delayable pairingWindowWork;
     static struct k_work_delayable linkCheckWork;
     static utils::mutex mConnectionsMutex;
     static atomic_t mPairingOpen;
+    static atomic_t mFlightMode;
+    static atomic_t mRequestedFlightMode;
+    static atomic_t mFlightModeFromPhone;
     static atomic_t mAdvertisingRetry;
     static bt_addr_le_t mPairedPhone;
 
@@ -69,14 +73,20 @@ private:
     static void onBtPassKeyConfirmResponse(const BtPassKeyConfirmResponse &response);
     static void onBtPairingModeRequest(const BtPairingModeRequest &request);
     static void onBtForgetPhoneRequest(const BtForgetPhoneRequest &request);
+    static void onBtFlightModeRequest(const BtFlightModeRequest &request);
+    static void onBtFlightModeStatusRequest(const BtFlightModeStatusRequest &request);
 
     static void initWork();
     static void subscribeEvents();
+    static void loadFlightModeSetting();
     static void advertisingWorkHandler(struct k_work *work);
     static void replacePhoneWorkHandler(struct k_work *work);
     static void forgetPhoneWorkHandler(struct k_work *work);
+    static void flightModeWorkHandler(struct k_work *work);
     static void pairingWindowWorkHandler(struct k_work *work);
     static void linkCheckWorkHandler(struct k_work *work);
+    static void disconnectAllClients();
+    static void publishFlightModeState(bool enabled, bool fromPhone);
 
     static bool acceptClient(struct bt_conn *conn);
     static bool removeClient(struct bt_conn *conn);

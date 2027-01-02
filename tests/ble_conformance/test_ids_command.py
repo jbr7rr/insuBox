@@ -574,20 +574,26 @@ async def test_IDS_SEN_CCP_BV_01_C(pump, new_phone):
 async def test_IDS_SEN_CCP_BV_02_C(pump, new_phone):
     """IDS.TS.p1 §4.7; IDS 1.0.1 §3.7.2.3. Set Flight Mode is confirmed with Success before activation."""
     # setup: preamble
-    _, channel, command, _, _ = await _preamble(pump, new_phone)
+    phone, channel, command, _, _ = await _preamble(pump, new_phone)
     # procedure: write Set Flight Mode with no operand
     _drain(channel)
-    await _send_command(channel, command, _op(SET_FLIGHT_MODE))
-    response = await _expect_indication(
-        channel,
-        command.declaration.value_handle,
-        message="Set Flight Mode response",
-    )
-    # verdict
-    expected = _response_code(SET_FLIGHT_MODE, SUCCESS)
-    assert response == expected, (
-        f"Set Flight Mode response 0x{response.hex()}, expected Success before activation 0x{expected.hex()}"
-    )
+    try:
+        await _send_command(channel, command, _op(SET_FLIGHT_MODE))
+        response = await _expect_indication(
+            channel,
+            command.declaration.value_handle,
+            message="Set Flight Mode response",
+        )
+        # verdict: Success indication precedes radio shutoff
+        expected = _response_code(SET_FLIGHT_MODE, SUCCESS)
+        assert response == expected, (
+            f"Set Flight Mode response 0x{response.hex()}, expected Success before activation 0x{expected.hex()}"
+        )
+        await phone.wait_disconnected(timeout=5.0)
+        await pump.command("ib bt flight status", r"Flight mode: on")
+    finally:
+        await pump.command("ib bt flight off", r"Flight mode disabled|Dispatched BtFlightModeRequest: enable=false")
+        await pump.command("ib bt flight status", r"Flight mode: off")
 
 
 @pytest.mark.tc("IDS/SEN/CCP/BV-03-C")

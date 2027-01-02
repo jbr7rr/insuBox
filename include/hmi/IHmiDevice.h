@@ -30,6 +30,16 @@ public:
     virtual void btPairingModeRequest(bool enable) = 0;
 
     /**
+     * @brief Request entering or leaving BLE flight mode (radio off) from the pump HMI.
+     *
+     * @param enable True to turn BLE off, false to re-enable BLE.
+     */
+    virtual void setFlightModeRequest(bool enable)
+    {
+        (void)enable;
+    }
+
+    /**
      * @brief Request a bolus from the pump
      *
      * @param amount Amount of insulin to be delivered

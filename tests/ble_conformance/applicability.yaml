@@ -22,10 +22,6 @@ ics_notes:
   assumed=true flag and listed in ixit.pending so BV-03-C to BV-05-C can execute against the implemented Snooze and Confirm
   Annunciation procedures. They are not reconciled applicability evidence. No product severity tier is mapped to these items.
 known_gaps:
-- case: IDS/SEN/CCP/BV-02-C
-  expected: KNOWN_DEVIATION
-  reason: IDS 6/2 Set Flight Mode is mandatory in IDS 1.0.1 §3.7.2.3, but firmware refuses the command
-    (insubox-dhf#23).
 - case: IDS/SEN/HDE/BV-02-C
   prerequisite: initial condition requires no stored records
   expected: TEST_LIMITATION
@@ -129,8 +125,8 @@ ics:
     IDS 6/2:
       value: true
       sig_reference: IDS.TS.p1 §5 TCMT
-      evidence: Set Flight Mode is mandatory in IDS 1.0.1 §3.7.2.3; the firmware currently refuses it, so the conformance
-        case is applicable and tracks a known deviation.
+      evidence: Set Flight Mode is handled in lib/control/bt_ids/IdsCommandHandler.cpp and InsulinDeliveryDevice.cpp,
+        confirming Success before BLEComm disables BLE radio and persists flight mode.
     IDS 6/3:
       value: true
       sig_reference: IDS.TS.p1 §5 TCMT

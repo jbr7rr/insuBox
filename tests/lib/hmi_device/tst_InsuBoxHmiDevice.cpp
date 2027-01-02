@@ -32,6 +32,8 @@ namespace
         uint8_t lastSavedTemplate{0U};
         uint32_t lastSavedRevision{0U};
         int retracts{0};
+        int flightModeRequests{0};
+        bool lastFlightModeEnable{false};
 
         void stopBolusRequest() override
         {
@@ -43,6 +45,11 @@ namespace
         }
         void userBtPairingResponse(struct bt_conn *, bool) override {}
         void btPairingModeRequest(bool) override {}
+        void setFlightModeRequest(bool enable) override
+        {
+            ++flightModeRequests;
+            lastFlightModeEnable = enable;
+        }
         void bolusRequest(float, time_t) override {}
         void retractRequest() override
         {
@@ -1091,4 +1098,41 @@ TEST(BootSplashTest, writeSplashImage_Should_ExpandIndexedLogoIntoRgb565RowsAndP
 
     // Assert
     EXPECT_EQ(errRc, -EIO);
+}
+
+TEST_F(InsuBoxHmiDeviceTest, FlightModeFromPhoneShowsNoticeAndSettingsTogglesFlightMode)
+{
+    // Arrange
+    HmiState state = makeReadyState();
+    state.flightMode = true;
+    state.phoneFlightModeSequence = 1U;
+
+    // Act: phone triggers flight mode -> notice overlay is displayed
+    pushState(state);
+    const std::string noticeText = collectScreenText();
+
+    // Assert
+    EXPECT_NE(noticeText.find("Flight Mode ON"), std::string::npos);
+
+    // Act: dismiss notice and open Settings -> Flight Mode (currently ON) -> click disables it
+    pressKey(INPUT_KEY_ENTER);
+    pressKey(INPUT_KEY_ENTER); // Open Menu
+    clickListItem("Settings");
+    clickListItem("Flight Mode");
+
+    // Assert
+    EXPECT_EQ(mCallback.flightModeRequests, 1);
+    EXPECT_FALSE(mCallback.lastFlightModeEnable);
+
+    // Act: re-enable Flight Mode from Settings -> confirm dialog -> Enable
+    state.flightMode = false;
+    pushState(state);
+    clickListItem("Flight Mode");
+    const std::string confirmText = collectScreenText();
+    EXPECT_NE(confirmText.find("Flight Mode?"), std::string::npos);
+    clickListItem("Enable");
+
+    // Assert
+    EXPECT_EQ(mCallback.flightModeRequests, 2);
+    EXPECT_TRUE(mCallback.lastFlightModeEnable);
 }
