@@ -1,7 +1,9 @@
 <map id="PumpService::hardwareFaultDetected" name="PumpService::hardwareFaultDetected">
-<area shape="rect" id="Node000001" title="Callback for hardware/actuation faults detected by the pump device." alt="" coords="521,5,727,50"/>
-<area shape="rect" id="Node000002" href="$classPumpService.html#aa8227398ebcf8d9f6a9678e813a74c55" title=" " alt="" coords="253,14,473,42"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="503,28,473,30,473,25,508,28"/>
-<area shape="rect" id="Node000003" href="$classPumpService.html#a33cc35e03bdb322ff61e0748674319f5" title="Construct PumpService with all dependencies explicitly injected." alt="" coords="5,14,205,42"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="234,28,205,30,205,25,240,27"/>
+<area shape="rect" id="Node000001" title="Callback for hardware/actuation faults detected by the pump device." alt="" coords="784,5,991,50"/>
+<area shape="rect" id="Node000002" href="$classPumpService.html#ae93d5fbc301c7eef2608f0c42aa95473" title=" " alt="" coords="521,5,736,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="766,28,737,30,737,25,771,28"/>
+<area shape="rect" id="Node000003" href="$classPumpService.html#aa8227398ebcf8d9f6a9678e813a74c55" title=" " alt="" coords="253,14,473,42"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="503,28,474,30,473,25,508,28"/>
+<area shape="rect" id="Node000004" href="$classPumpService.html#a33cc35e03bdb322ff61e0748674319f5" title="Construct PumpService with all dependencies explicitly injected." alt="" coords="5,14,205,42"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="234,28,205,30,205,25,240,27"/>
 </map>

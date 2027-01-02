@@ -191,6 +191,7 @@ var hierarchy =
     [ "hmi_ui::PairPhoneCallbacks", "structhmi__ui_1_1PairPhoneCallbacks.html", null ],
     [ "hmi_ui::PairPhoneScreen", "classhmi__ui_1_1PairPhoneScreen.html", null ],
     [ "PatientTypeCeilings", "structPatientTypeCeilings.html", null ],
+    [ "PumpService::ServiceCommand::Payload", "unionPumpService_1_1ServiceCommand_1_1Payload.html", null ],
     [ "PumpService::PendingAnnunciationLog", "structPumpService_1_1PendingAnnunciationLog.html", null ],
     [ "InsuBoxPowerDevice::PgCallback", "structInsuBoxPowerDevice_1_1PgCallback.html", null ],
     [ "ble_common.phone.Phone", "classble__common_1_1phone_1_1Phone.html", null ],
@@ -201,6 +202,7 @@ var hierarchy =
     [ "InsuBoxPowerDevice::PollWork", "structInsuBoxPowerDevice_1_1PollWork.html", null ],
     [ "PosSensorMath::PositionEstimate", "structPosSensorMath_1_1PositionEstimate.html", null ],
     [ "PosSensorReading", "structPosSensorReading.html", null ],
+    [ "PumpService::PostLockEvents", "structPumpService_1_1PostLockEvents.html", null ],
     [ "PrimeRequest", "structPrimeRequest.html", null ],
     [ "ble_common.pump.Pump", "classble__common_1_1pump_1_1Pump.html", [
       [ "ble_common.pump.SerialPump", "classble__common_1_1pump_1_1SerialPump.html", null ],

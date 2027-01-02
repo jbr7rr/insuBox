@@ -33,11 +33,10 @@ var searchData=
   ['logbasalratelocked_30',['logBasalRateLocked',['../classPumpService.html#ac7f8e19a54be9d38d7aa15e58d67443d',1,'PumpService']]],
   ['logeffectivebasalrateifchangedlocked_31',['logEffectiveBasalRateIfChangedLocked',['../classPumpService.html#ac25483f265ca93f7aee4551886e33755',1,'PumpService']]],
   ['logoffsetifchangedlocked_32',['logOffsetIfChangedLocked',['../classPumpService.html#a44a685b63a0e194a05507f7b078acea1',1,'PumpService']]],
-  ['logrejectionalarmlocked_33',['logRejectionAlarmLocked',['../classPumpService.html#ab27b262486688364b3415b176c110dc7',1,'PumpService']]],
-  ['logtbrendedlocked_34',['logTbrEndedLocked',['../classPumpService.html#a1f5f0b289d3178568d474175eac6dc91',1,'PumpService']]],
-  ['logtbrstartedlocked_35',['logTbrStartedLocked',['../classPumpService.html#ae65b6a0dad5e1481067f801ddb2d33fb',1,'PumpService']]],
-  ['longpressenter_36',['longPressEnter',['../classhmi__test_1_1VfbEncoderHarness.html#a6d5d877b572448c7d79f66815e8428dd',1,'hmi_test::VfbEncoderHarness']]],
-  ['lookupannunciationsequence_37',['lookupAnnunciationSequence',['../classPumpService.html#ae58f1face9bc42444c5762de1462e96e',1,'PumpService']]],
-  ['low_38',['low',['../namespacehistory__detail.html#a81ff7a781ccf8c6e5e241174bc653d6e',1,'history_detail']]],
-  ['lv_5ffont_5fdeclare_39',['LV_FONT_DECLARE',['../UiTheme_8h.html#abd9b4e893677daae9c68aa025d351f2a',1,'UiTheme.h']]]
+  ['logtbrendedlocked_33',['logTbrEndedLocked',['../classPumpService.html#a1f5f0b289d3178568d474175eac6dc91',1,'PumpService']]],
+  ['logtbrstartedlocked_34',['logTbrStartedLocked',['../classPumpService.html#ae65b6a0dad5e1481067f801ddb2d33fb',1,'PumpService']]],
+  ['longpressenter_35',['longPressEnter',['../classhmi__test_1_1VfbEncoderHarness.html#a6d5d877b572448c7d79f66815e8428dd',1,'hmi_test::VfbEncoderHarness']]],
+  ['lookupannunciationsequence_36',['lookupAnnunciationSequence',['../classPumpService.html#ae58f1face9bc42444c5762de1462e96e',1,'PumpService']]],
+  ['low_37',['low',['../namespacehistory__detail.html#a81ff7a781ccf8c6e5e241174bc653d6e',1,'history_detail']]],
+  ['lv_5ffont_5fdeclare_38',['LV_FONT_DECLARE',['../UiTheme_8h.html#abd9b4e893677daae9c68aa025d351f2a',1,'UiTheme.h']]]
 ];

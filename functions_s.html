@@ -91,7 +91,7 @@ $(function(){initNavTree('functions_s.html','',''); });
 <div class="textblock">Here is a list of all class members with links to the classes they belong to:</div>
 
 <h3 class="doxsection"><a id="index_s" name="index_s"></a>- s -</h3><ul>
-<li>safetyLimits&#160;:&#160;<a class="el" href="structPumpService_1_1ServiceCommand.html#ac877f72aeede14bfc3ce516d8b03ae6d">PumpService::ServiceCommand</a>, <a class="el" href="structPumpTherapySnapshot.html#a3cbd97501e65d2738c42f30f57741d3a">PumpTherapySnapshot</a></li>
+<li>safetyLimits&#160;:&#160;<a class="el" href="unionPumpService_1_1ServiceCommand_1_1Payload.html#a2644a5c329be7b7991322085735dc026">PumpService::ServiceCommand::Payload</a>, <a class="el" href="structPumpTherapySnapshot.html#a3cbd97501e65d2738c42f30f57741d3a">PumpTherapySnapshot</a></li>
 <li>safetyLimitsScreen&#160;:&#160;<a class="el" href="structInsuBoxHmiDevice_1_1UiInstances.html#a69ed6430129a09a8634fe52317451807">InsuBoxHmiDevice::UiInstances</a></li>
 <li>safetyLimitsUpdateRequest()&#160;:&#160;<a class="el" href="classHmiService.html#a53ab99cf98b6807124af73bd750aba17">HmiService</a>, <a class="el" href="classIHmiCallback.html#a5d45271077bd792e3e233b8ead5671ef">IHmiCallback</a></li>
 <li>SafetySupervisor()&#160;:&#160;<a class="el" href="classSafetySupervisor.html#aa7d2333c8731cdc5d6587e6ee528d669">SafetySupervisor</a></li>
@@ -267,22 +267,24 @@ $(function(){initNavTree('functions_s.html','',''); });
 <li>stopAudioTone()&#160;:&#160;<a class="el" href="classIPumpDevice.html#af7c5ffd62dd004dac4855a2580818cf6">IPumpDevice</a></li>
 <li>stopBolusRequest()&#160;:&#160;<a class="el" href="classHmiService.html#a54956d3eabd768c952cbe5e614a391ec">HmiService</a>, <a class="el" href="classIHmiCallback.html#a478888ff3bddf7f88b2bba75389e4fdb">IHmiCallback</a></li>
 <li>stopCount&#160;:&#160;<a class="el" href="structFakeStepTimer_1_1State.html#a5bba552155376cfdfbb0f8270047c0bb">FakeStepTimer::State</a></li>
+<li>stopDevice&#160;:&#160;<a class="el" href="structPumpService_1_1PostLockEvents.html#acc6f607f5e494289cd3df10b7945fbd7">PumpService::PostLockEvents</a></li>
 <li>stopErr&#160;:&#160;<a class="el" href="structFakeStepTimer_1_1State.html#ac38d4467810cc180f3632da6d1c81f8e">FakeStepTimer::State</a></li>
 <li>stopGeneration&#160;:&#160;<a class="el" href="structPumpService_1_1ServiceCommand.html#a500ea0d03bc46e16490363f7b6ce42b7">PumpService::ServiceCommand</a>, <a class="el" href="structPumpService_1_1StartConditions.html#a69fc465b143c009aa1c2b30211384f6e">PumpService::StartConditions</a></li>
 <li>stopIfSilent()&#160;:&#160;<a class="el" href="classAlarmAudioManager.html#a09fb6b4a5159e1abecf4fb70cacb7fb4">AlarmAudioManager</a></li>
 <li>stopTherapyRequest()&#160;:&#160;<a class="el" href="classHmiService.html#a9c2dbc2535630022d27b199c6262338d">HmiService</a>, <a class="el" href="classIHmiCallback.html#a3cdce050ceb9449e3a9e3ac9ae7b1c97">IHmiCallback</a></li>
 <li>stopTone&#160;:&#160;<a class="el" href="structAlarmAudioAction.html#a1b9c513b4a1e1fac40167107d8726b5a">AlarmAudioAction</a></li>
+<li>storageError&#160;:&#160;<a class="el" href="structPumpService_1_1PostLockEvents.html#aaa25b423d820ef0bad20f14eee89c6ab">PumpService::PostLockEvents</a></li>
 <li>storageFaultResetRequest()&#160;:&#160;<a class="el" href="classHmiService.html#a51ef4a5879dd902fe91fb027dcabb45c">HmiService</a>, <a class="el" href="classIHmiCallback.html#a88e8d48c78b2fc70bddfd07755ae1792">IHmiCallback</a></li>
 <li>stored&#160;:&#160;<a class="el" href="structFakeSettings.html#a28792911471e1e13f0089dd90d3f4118">FakeSettings</a></li>
 <li>storeMissedShift()&#160;:&#160;<a class="el" href="classDeliveryLedger.html#a86f53dab46154b908c9751960db2a7aa">DeliveryLedger</a></li>
 <li>storePositionToLUT()&#160;:&#160;<a class="el" href="classIPosSensor.html#a920a87d9fe46d65fcfe6e263078fcc17">IPosSensor</a>, <a class="el" href="classPosSensor.html#a0bcc19af11c61e2b6b079e3a63687a20">PosSensor</a></li>
 <li>submitCompletionWork()&#160;:&#160;<a class="el" href="classMotor.html#ad342f04da31ed4bcde0499ffd24dec62">Motor</a></li>
 <li>subscribe()&#160;:&#160;<a class="el" href="classble__common_1_1phone_1_1Phone.html#a32b7833e5b8a9a1d2d9e0fa6dc3e6271">ble_common.phone.Phone</a>, <a class="el" href="classEventDispatcher.html#a787b104271e80549604769cfc82a6678">EventDispatcher</a></li>
+<li>subscribeAlarmCommand()&#160;:&#160;<a class="el" href="classPumpService.html#a08e5cc2dd3c36f89960549a751779e52">PumpService</a></li>
 <li>subscribeBluetoothEvents()&#160;:&#160;<a class="el" href="classHmiService.html#a43749989b146065f802bd948effcb030">HmiService</a></li>
+<li>subscribeDirectEvents()&#160;:&#160;<a class="el" href="classPumpService.html#ae93d5fbc301c7eef2608f0c42aa95473">PumpService</a></li>
 <li>subscribeEvents()&#160;:&#160;<a class="el" href="classBLEComm.html#abfe9517b379401ab6d52bdc32e3e4f3c">BLEComm</a>, <a class="el" href="classHmiService.html#ae2cf0fd84cd19608aafd1d343afca1fd">HmiService</a>, <a class="el" href="classPumpService.html#aa8227398ebcf8d9f6a9678e813a74c55">PumpService</a></li>
 <li>subscribePumpAndSystemEvents()&#160;:&#160;<a class="el" href="classHmiService.html#a27e45e004243ed9365d1d744df5f5062">HmiService</a></li>
-<li>subscribeTherapyEvents()&#160;:&#160;<a class="el" href="classPumpService.html#addaf01955776cca25b3d073f4ce40926">PumpService</a></li>
-<li>subscribeTimeEvents()&#160;:&#160;<a class="el" href="classPumpService.html#a69e1b19ce8e921ca59fba08894688600">PumpService</a></li>
 <li>subtitle&#160;:&#160;<a class="el" href="structhmi__ui_1_1HoldConfirmConfig.html#a85f7d99f0b3a64c9676bed81c3ac1beb">hmi_ui::HoldConfirmConfig</a></li>
 <li>swallowUntilRelease()&#160;:&#160;<a class="el" href="classhmi__test_1_1VfbEncoderHarness.html#ae3ed65dd9b71c2e0b42c85dd734a7641">hmi_test::VfbEncoderHarness</a>, <a class="el" href="classhmi__ui_1_1WakeKeyFilter.html#a1193ae3f2315f93aabcede629267e67d">hmi_ui::WakeKeyFilter</a></li>
 <li>swallowUntilReleaseIfHeld()&#160;:&#160;<a class="el" href="classhmi__test_1_1VfbEncoderHarness.html#ae2354012b5d42c68d61ee6592c78084f">hmi_test::VfbEncoderHarness</a></li>

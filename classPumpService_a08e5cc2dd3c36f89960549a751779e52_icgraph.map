@@ -1,5 +1,5 @@
-<map id="PumpService::subscribeTherapyEvents" name="PumpService::subscribeTherapyEvents">
-<area shape="rect" id="Node000001" title=" " alt="" coords="521,5,750,50"/>
+<map id="PumpService::subscribeAlarmCommand" name="PumpService::subscribeAlarmCommand">
+<area shape="rect" id="Node000001" title=" " alt="" coords="521,5,736,50"/>
 <area shape="rect" id="Node000002" href="$classPumpService.html#aa8227398ebcf8d9f6a9678e813a74c55" title=" " alt="" coords="253,14,473,42"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="503,28,474,30,473,25,508,28"/>
 <area shape="rect" id="Node000003" href="$classPumpService.html#a33cc35e03bdb322ff61e0748674319f5" title="Construct PumpService with all dependencies explicitly injected." alt="" coords="5,14,205,42"/>

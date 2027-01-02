@@ -1,5 +1,8 @@
 var NAVTREEINDEX14 =
 {
+"globals_func.html":[9,1,1],
+"globals_func.html":[9,1,1,0],
+"globals_func_d.html":[9,1,1,1],
 "globals_func_f.html":[9,1,1,2],
 "globals_func_g.html":[9,1,1,3],
 "globals_func_i.html":[9,1,1,4],
@@ -246,8 +249,5 @@ var NAVTREEINDEX14 =
 "namespaceble__common_1_1ggit.html#aee50b73928b3428219c8ec1254d588e7":[7,0,2,1,38],
 "namespaceble__common_1_1phone.html":[7,0,2,2],
 "namespaceble__common_1_1phone.html#a03bca0c0055bdddb8f0a687aefe4f341":[7,0,2,2,15],
-"namespaceble__common_1_1phone.html#a0a34777680fb495e6e9beb1d1b6f974d":[7,0,2,2,12],
-"namespaceble__common_1_1phone.html#a0cf1b9dc788eef07b013d3197ea46163":[7,0,2,2,8],
-"namespaceble__common_1_1phone.html#a2d76741af34ca8b8f9cf0fdd0469f30a":[7,0,2,2,22],
-"namespaceble__common_1_1phone.html#a5690eaabf618831224df4d3c57f11ecc":[7,0,2,2,9]
+"namespaceble__common_1_1phone.html#a0a34777680fb495e6e9beb1d1b6f974d":[7,0,2,2,12]
 };
