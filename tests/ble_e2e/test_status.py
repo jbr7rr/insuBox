@@ -31,6 +31,7 @@ from ble_common.steps import (
     get_ready,
     next_value,
     pair,
+    prepare_hardware_pump,
     raise_alarm,
     read_therapy,
     reconnect,
@@ -166,6 +167,7 @@ async def test_requests_the_pump_cannot_answer(pump, new_phone):
 async def test_pump_only_runs_after_a_time_zone_is_chosen(pump, new_phone):
     phone = await new_phone()
     await pair(pump, phone)
+    await prepare_hardware_pump(pump)
     await pump.command("ib dispatch PrimeRequest", r"[Dd]ispatched")
     await asyncio.sleep(2)
     assert (await phone.read(IDD_STATUS))[0] == STOP
@@ -202,6 +204,7 @@ async def test_status_follows_what_blocks_delivery(pump, new_phone):
     phone = await new_phone()
     await pair(pump, phone)
     reader = await phone.subscribe(IDD_STATUS_READER)
+    await prepare_hardware_pump(pump)
     await set_time_zone(pump, 0)
     await pump.command("ib dispatch PrimeRequest", r"[Dd]ispatched")
 

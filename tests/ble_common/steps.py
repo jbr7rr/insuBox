@@ -5,6 +5,7 @@ import re
 import time
 
 from .phone import IDD_STATUS
+from .pump import SerialPump
 
 RUN, STOP = 0x55, 0x33
 COMMANDED = 0x5A
@@ -109,8 +110,16 @@ def alarm_id(value):
     return int.from_bytes(value[1:3], "little")
 
 
+async def prepare_hardware_pump(pump):
+    """Set wall clock and clear latched stop on hardware boards that persist state across tests."""
+    if isinstance(pump, SerialPump):
+        await pump.command(f"ib dispatch SetClock {int(time.time())}", r"Dispatched SetClock")
+        await pump.command("ib dispatch ResumeTherapy", r"Dispatched ResumeTherapy")
+
+
 async def get_ready(pump, phone):
     """Make the simulated pump ready to deliver insulin."""
+    await prepare_hardware_pump(pump)
     await set_time_zone(pump, 0)
     await pump.command("ib dispatch PrimeRequest", r"[Dd]ispatched")
     await wait_until(lambda: read_therapy(phone), RUN)
