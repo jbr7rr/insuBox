@@ -176,45 +176,9 @@ TEST(DeliveryLedgerTest, ActivationClampsOnlyTargetAndRollsBackOnWriteFailure)
     EXPECT_FLOAT_EQ(rebooted.getBasalTemplates().slot(3U).segments[0].rateUph, 3.0f);
 }
 
-TEST(DeliveryLedgerTest, FailedActiveClampRetriesWithoutTouchingInactiveTemplates)
+TEST(DeliveryLedgerTest, SaveSafetyLimitsClampsActiveTemplateAtomicallyAndLeavesStorageUnchangedOnFailure)
 {
     // Arrange
-    InMemoryStorage storage;
-    DeliveryLedger ledger(storage);
-    ASSERT_EQ(ledger.init(), 0);
-    ASSERT_EQ(ledger.saveBasalProfile(makeSingleBlockProfile(3.0f)), 0);
-    ASSERT_EQ(ledger.saveBasalTemplate(2U, makeSingleBlockProfile(4.0f)), 0);
-    SafetyLimits limits{};
-    limits.maxBasalRateUph = 1.0f;
-    ASSERT_EQ(ledger.saveSafetyLimits(limits), 0);
-
-    // Act: the lower limit is durable, but the active-profile write fails.
-    storage.setFailNextWrite(true);
-    BasalTemplateCommit commit{};
-    EXPECT_EQ(ledger.clampActiveBasalTemplateToMaxRate(limits.maxBasalRateUph, &commit), -EIO);
-
-    // Assert: RAM fails closed, no history is committed yet, and the inactive profile is untouched.
-    EXPECT_TRUE(ledger.hasUnsavedBasalClamp());
-    EXPECT_EQ(commit.changedProfilesMask, 0U);
-    EXPECT_FLOAT_EQ(ledger.getBasalProfile().segments[0].rateUph, 1.0f);
-    EXPECT_FLOAT_EQ(ledger.getBasalTemplates().slot(2U).segments[0].rateUph, 4.0f);
-
-    // Act and assert: retry commits exactly the pending active-profile history.
-    ASSERT_EQ(ledger.flushBasalTemplateChanges(&commit), 0);
-    EXPECT_FALSE(ledger.hasUnsavedBasalClamp());
-    EXPECT_EQ(commit.changedProfilesMask, 0x01U);
-    EXPECT_EQ(ledger.flushBasalTemplateChanges(&commit), 0);
-    EXPECT_EQ(commit.changedProfilesMask, 0U);
-
-    DeliveryLedger rebooted(storage);
-    ASSERT_EQ(rebooted.init(), 0);
-    EXPECT_FLOAT_EQ(rebooted.getBasalProfile().segments[0].rateUph, 1.0f);
-    EXPECT_FLOAT_EQ(rebooted.getBasalTemplates().slot(2U).segments[0].rateUph, 4.0f);
-}
-
-TEST(DeliveryLedgerTest, BootClampsOnlyActiveProfileAndReportsCommittedHistoryMask)
-{
-    // Arrange: leave a durable lower limit beside an older, higher active profile.
     InMemoryStorage storage;
     DeliveryLedger ledger(storage);
     ASSERT_EQ(ledger.init(), 0);
@@ -223,18 +187,74 @@ TEST(DeliveryLedgerTest, BootClampsOnlyActiveProfileAndReportsCommittedHistoryMa
     ASSERT_EQ(ledger.flushBasalTemplateHistory(1700006400), 0);
     SafetyLimits limits{};
     limits.maxBasalRateUph = 1.0f;
-    ASSERT_EQ(ledger.saveSafetyLimits(limits), 0);
-    storage.setFailNextWrite(true);
-    ASSERT_EQ(ledger.clampActiveBasalTemplateToMaxRate(limits.maxBasalRateUph), -EIO);
 
-    // Act
-    DeliveryLedger rebooted(storage);
-    ASSERT_EQ(rebooted.init(), 0);
+    // Act: a failed THERAPY_CONFIG write leaves both limits and basal unchanged.
+    storage.setFailNextWrite(true);
+    BasalTemplateCommit commit{};
+    EXPECT_EQ(ledger.saveSafetyLimits(limits, &commit), -EIO);
 
     // Assert
-    EXPECT_EQ(rebooted.pendingBasalHistoryMask(), 0x01U);
+    EXPECT_EQ(commit.changedProfilesMask, 0U);
+    EXPECT_FLOAT_EQ(ledger.getBasalProfile().segments[0].rateUph, 3.0f);
+    EXPECT_FLOAT_EQ(ledger.getBasalTemplates().slot(2U).segments[0].rateUph, 4.0f);
+    EXPECT_NE(ledger.getSafetyLimits().maxBasalRateUph, 1.0f);
+
+    // Act and assert: retry commits both limits and the clamped active profile in one THERAPY_CONFIG write.
+    std::vector<uint32_t> writes;
+    storage.setOnWrite([&writes](uint32_t key) { writes.push_back(key); });
+    ASSERT_EQ(ledger.saveSafetyLimits(limits, &commit), 0);
+    storage.setOnWrite(nullptr);
+
+    ASSERT_EQ(writes.size(), 1U);
+    EXPECT_EQ(writes[0], StorageKey::THERAPY_CONFIG);
+    EXPECT_EQ(commit.changedProfilesMask, 0x01U);
+    EXPECT_EQ(ledger.pendingBasalHistoryMask(), 0x01U);
+    EXPECT_FLOAT_EQ(ledger.getBasalProfile().segments[0].rateUph, 1.0f);
+    EXPECT_FLOAT_EQ(ledger.getBasalTemplates().slot(2U).segments[0].rateUph, 4.0f);
+
+    DeliveryLedger rebooted(storage);
+    ASSERT_EQ(rebooted.init(), 0);
+    EXPECT_FLOAT_EQ(rebooted.getSafetyLimits().maxBasalRateUph, 1.0f);
     EXPECT_FLOAT_EQ(rebooted.getBasalProfile().segments[0].rateUph, 1.0f);
     EXPECT_FLOAT_EQ(rebooted.getBasalTemplates().slot(2U).segments[0].rateUph, 4.0f);
+}
+
+TEST(DeliveryLedgerTest, BootRejectsInconsistentLegacyLimitsAndBasalWithoutWritingFlash)
+{
+    // Arrange: write legacy LIMITS (1.0 U/h) and legacy BASAL (3.0 U/h) directly.
+    InMemoryStorage storage;
+    ASSERT_EQ(storage.init(), 0);
+    struct LegacyLimitsBlob
+    {
+        uint32_t magic{0x49424C44U};
+        uint16_t version{1U};
+        uint16_t reserved{0U};
+        SafetyLimits payload{};
+    } legacyLimits{};
+    legacyLimits.payload.maxBasalRateUph = 1.0f;
+    struct LegacyBasalBlob
+    {
+        uint32_t magic{0x49424C44U};
+        uint16_t version{1U};
+        uint16_t reserved{0U};
+        BasalProfile payload{makeSingleBlockProfile(3.0f)};
+    } legacyBasal{};
+    ASSERT_EQ(storage.write(StorageKey::LIMITS, &legacyLimits, sizeof(legacyLimits)), 0);
+    ASSERT_EQ(storage.write(StorageKey::BASAL, &legacyBasal, sizeof(legacyBasal)), 0);
+
+    // Act: init() must be read-only and reject the mismatch with -EIO.
+    std::vector<uint32_t> initWrites;
+    storage.setOnWrite([&initWrites](uint32_t key) { initWrites.push_back(key); });
+    DeliveryLedger rebooted(storage);
+    EXPECT_EQ(rebooted.init(), -EIO);
+    storage.setOnWrite(nullptr);
+
+    // Assert
+    EXPECT_TRUE(initWrites.empty());
+    ASSERT_EQ(rebooted.resetCorruptedState(1700006400), 0);
+    EXPECT_TRUE(rebooted.isTherapyStopped());
+    EXPECT_EQ(rebooted.getSafetyLimits().patientType, PatientType::CHILD);
+    EXPECT_FLOAT_EQ(rebooted.getBasalProfile().segments[0].rateUph, 0.0f);
 }
 
 TEST(DeliveryLedgerTest, BootClampHistorySurvivesMissingClockAndAcknowledgementWriteFailure)
@@ -680,12 +700,11 @@ TEST(DeliveryLedgerTest, CorruptLogResetsCleanlyAndProfileAboveLimitClampsAtBoot
     // Corrupt only the event log page
     storage.corruptKey(StorageKey::LOG_PAGE_BASE, {0xBA, 0xAD, 0xF0, 0x0D});
 
-    // Act: corrupt log page fails closed at boot while basal profile still clamps safely
+    // Act: corrupt log page fails closed at boot while atomically clamped basal profile remains intact
     DeliveryLedger rebooted(storage);
     ASSERT_EQ(rebooted.init(), -EIO);
 
     // Assert
-    EXPECT_TRUE(rebooted.wasBasalProfileClampedOnInit());
     EXPECT_FLOAT_EQ(rebooted.getBasalProfile().segments[0].rateUph, 1.5f);
     EXPECT_FALSE(rebooted.ensureLogComplete());
     EXPECT_EQ(rebooted.resetCorruptedState(1700000000), 0);
@@ -718,7 +737,7 @@ TEST(DeliveryLedgerTest, loadsLegacyBasalProfileIntoTemplateOne)
     EXPECT_FLOAT_EQ(ledger.getBasalProfile().segments[1].rateUph, legacy.profile.segments[1].rateUph);
 }
 
-TEST(DeliveryLedgerTest, failedBootClampPreservesPreviouslyActiveTemplate)
+TEST(DeliveryLedgerTest, SaveSafetyLimitsPreservesActiveTemplateSelectionAcrossReboot)
 {
     // arrange
     InMemoryStorage storage;
@@ -731,25 +750,18 @@ TEST(DeliveryLedgerTest, failedBootClampPreservesPreviouslyActiveTemplate)
     ASSERT_EQ(setup.activateBasalTemplate(3U), 0);
     auto limits = setup.getSafetyLimits();
     limits.maxBasalRateUph = 1.5f;
-    ASSERT_EQ(setup.saveSafetyLimits(limits), 0);
-    storage.setFailNextWrite(true);
 
     // act
-    DeliveryLedger rebooted(storage);
-    ASSERT_EQ(rebooted.init(), 0);
+    BasalTemplateCommit commit{};
+    ASSERT_EQ(setup.saveSafetyLimits(limits, &commit), 0);
 
     // assert
+    EXPECT_EQ(commit.changedProfilesMask, 0x04U);
+    DeliveryLedger rebooted(storage);
+    ASSERT_EQ(rebooted.init(), 0);
     EXPECT_EQ(rebooted.getBasalTemplates().activeTemplate, 3U);
     EXPECT_EQ(rebooted.getBasalTemplates().configuredMask(), 0x05U);
     EXPECT_FLOAT_EQ(rebooted.getBasalProfile().segments[0].rateUph, 1.5f);
-    BasalTemplateCommit commit{};
-    ASSERT_EQ(rebooted.flushBasalTemplateChanges(&commit), 0);
-    EXPECT_EQ(commit.changedProfilesMask, 0x04U);
-    DeliveryLedger saved(storage);
-    ASSERT_EQ(saved.init(), 0);
-    EXPECT_FALSE(saved.wasBasalProfileClampedOnInit());
-    EXPECT_EQ(saved.getBasalTemplates().activeTemplate, 3U);
-    EXPECT_FLOAT_EQ(saved.getBasalProfile().segments[0].rateUph, 1.5f);
 }
 
 TEST(DeliveryLedgerTest, ResetCorruptedStateOnlyResetsCorruptKeysAndPreservesHealthyLimitsAndLog)
@@ -919,7 +931,7 @@ TEST(DeliveryLedgerTest, StorageFaultResetPreservesHealthyPersistedFaultsAndRese
         ASSERT_EQ(setup.init(), 0);
         ASSERT_EQ(setup.saveLatchedFaults(FaultLockoutFlags::OCCLUSION | FaultLockoutFlags::HARDWARE), 0);
     }
-    storage.corruptKey(StorageKey::LIMITS, {0xBA, 0xAD});
+    storage.corruptKey(StorageKey::THERAPY_CONFIG, {0xBA, 0xAD});
 
     DeliveryLedger ledger(storage);
     ASSERT_EQ(ledger.init(), -EIO);
@@ -2249,9 +2261,8 @@ TEST(DeliveryLedgerTest, init_Should_LoadAllPersistedStateViaDirectReads)
 
 TEST(DeliveryLedgerTest, bitFlipInAnySafetyKey_Should_BeDetectedAndBlockDelivery)
 {
-    const std::array<uint32_t, 6> safetyKeys = {
-        StorageKey::LIMITS,   StorageKey::BASAL,   StorageKey::PLUNGER,
-        StorageKey::INFLIGHT, StorageKey::HISTORY, StorageKey::FAULTS,
+    const std::array<uint32_t, 5> safetyKeys = {
+        StorageKey::THERAPY_CONFIG, StorageKey::PLUNGER, StorageKey::INFLIGHT, StorageKey::HISTORY, StorageKey::FAULTS,
     };
 
     for (const uint32_t key : safetyKeys)
@@ -2307,8 +2318,8 @@ TEST(DeliveryLedgerTest, storageReset_Should_PreserveLimitsAndBasalAfterTemporar
             ASSERT_EQ(writer.saveBasalProfile(profile), 0);
         }
 
-        // Act: temporary read failure on limits, then reset while still failing, then reset after error clears
-        storage.setFailReadKey(StorageKey::LIMITS, readErr);
+        // Act: temporary read failure on therapy config, then reset while still failing, then reset after error clears
+        storage.setFailReadKey(StorageKey::THERAPY_CONFIG, readErr);
         DeliveryLedger ledger(storage);
         ASSERT_NE(ledger.init(), 0);
         EXPECT_NE(ledger.resetCorruptedState(AMSTERDAM_MIDNIGHT), 0);
@@ -2321,16 +2332,6 @@ TEST(DeliveryLedgerTest, storageReset_Should_PreserveLimitsAndBasalAfterTemporar
         EXPECT_FLOAT_EQ(ledger.getSafetyLimits().maxHourlyDeliveryUnits, 3.0f);
         EXPECT_FLOAT_EQ(ledger.getBasalProfile().segments[0].rateUph, 0.75f);
         EXPECT_FALSE(ledger.isTherapyStopped());
-
-        // Now verify the same for basal profile read failure
-        storage.setFailReadKey(StorageKey::BASAL, readErr);
-        DeliveryLedger ledger2(storage);
-        ASSERT_NE(ledger2.init(), 0);
-        EXPECT_NE(ledger2.resetCorruptedState(AMSTERDAM_MIDNIGHT + 120), 0);
-
-        storage.clearFailReadKey();
-        ASSERT_EQ(ledger2.resetCorruptedState(AMSTERDAM_MIDNIGHT + 180), 0);
-        EXPECT_FLOAT_EQ(ledger2.getBasalProfile().segments[0].rateUph, 0.75f);
     }
 }
 
@@ -2351,7 +2352,7 @@ TEST(DeliveryLedgerTest, storageReset_Should_StopTherapyAndClampBasal_When_Limit
         profile.segments[0] = BasalSegment{0U, 2.5f};
         ASSERT_EQ(writer.saveBasalProfile(profile), 0);
     }
-    storage.flipBit(StorageKey::LIMITS, 10U, 0x01U);
+    storage.flipBit(StorageKey::THERAPY_CONFIG, 10U, 0x01U);
 
     // Act
     DeliveryLedger ledger(storage);
@@ -2421,7 +2422,7 @@ TEST(DeliveryLedgerTest, storageReset_Should_PersistStopBeforeReplacementLimits)
         tight.maxBasalRateUph = 1.0f;
         ASSERT_EQ(writer.saveSafetyLimits(tight), 0);
     }
-    storage.flipBit(StorageKey::LIMITS, 10U, 0x01U);
+    storage.flipBit(StorageKey::THERAPY_CONFIG, 10U, 0x01U);
 
     DeliveryLedger ledger(storage);
     ASSERT_NE(ledger.init(), 0);
@@ -2443,7 +2444,7 @@ TEST(DeliveryLedgerTest, storageReset_Should_PersistStopBeforeReplacementLimits)
     // Assert
     ASSERT_GE(writeOrder.size(), 2U);
     EXPECT_EQ(writeOrder[0], StorageKey::THERAPY_STOPPED);
-    EXPECT_EQ(writeOrder[1], StorageKey::LIMITS);
+    EXPECT_EQ(writeOrder[1], StorageKey::THERAPY_CONFIG);
     EXPECT_TRUE(ledger.isTherapyStopped());
     EXPECT_EQ(ledger.getSafetyLimits().patientType, PatientType::CHILD);
 }
@@ -2463,8 +2464,8 @@ TEST(DeliveryLedgerTest, temporaryLimitsReadError_Should_NotClampOrOverwriteHigh
         ASSERT_EQ(writer.saveBasalProfile(profile), 0);
     }
 
-    // Act: temporary read failure on LIMITS only -> BASAL must NOT be clamped to provisional 5.0 U/h
-    storage.setFailReadKey(StorageKey::LIMITS);
+    // Act: temporary read failure on THERAPY_CONFIG -> BASAL must NOT be clamped to provisional 5.0 U/h
+    storage.setFailReadKey(StorageKey::THERAPY_CONFIG);
     DeliveryLedger ledger(storage);
     ASSERT_NE(ledger.init(), 0);
 

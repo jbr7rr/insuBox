@@ -66,10 +66,7 @@ PumpService::PumpService(EventDispatcher &dispatcher, IPumpDevice &pumpDevice, I
     k_work_init(&mInitWork.work, handleInitWork);
 
     mCommandWork.service = this;
-    k_work_init(&mCommandWork.work, [](struct k_work *work) {
-        auto *container = CONTAINER_OF(work, CommandWorkContainer, work);
-        container->service->processQueuedCommands();
-    });
+    k_work_init(&mCommandWork.work, handleCommandWork);
 
     mHmiAudioWork.service = this;
     k_work_init(&mHmiAudioWork.work, [](struct k_work *work) {
@@ -690,6 +687,12 @@ void PumpService::armBasalTick()
     }
 }
 
+void PumpService::handleCommandWork(struct k_work *work)
+{
+    auto *container = CONTAINER_OF(work, CommandWorkContainer, work);
+    container->service->processQueuedCommands();
+}
+
 void PumpService::handleInitWork(struct k_work *work)
 {
     auto *container = CONTAINER_OF(work, CommandWorkContainer, work);
@@ -703,7 +706,6 @@ void PumpService::initializeOnWorkQueue()
         return;
     }
     bool initFailed = false;
-    bool basalClamped = false;
     uint8_t persistedFaults = FaultLockoutFlags::NONE;
     {
         utils::lock_guard lock(mMutex);
@@ -715,7 +717,6 @@ void PumpService::initializeOnWorkQueue()
             mSafetySupervisor.latchFault(FaultLockoutFlags::STORAGE);
             initFailed = true;
         }
-        basalClamped = mLedger.wasBasalProfileClampedOnInit();
 
         syncStateFromLedgerLocked();
         initFailed = initFailed || mSafetySupervisor.hasFault(FaultLockoutFlags::STORAGE);
@@ -754,10 +755,6 @@ void PumpService::initializeOnWorkQueue()
     if ((persistedFaults & FaultLockoutFlags::MAGNETIC) != 0U)
     {
         emitAnnunciation(AnnunciationType::MAGNETIC_FAULT, false);
-    }
-    if (basalClamped)
-    {
-        emitAnnunciation(AnnunciationType::MAX_DELIVERY, false);
     }
 
     mPumpDevice.init();
@@ -2150,35 +2147,24 @@ SafetyDecision PumpService::updateSafetyLimitsLocked(const SafetyLimits &limits,
     stateChanged = false;
     const time_t now = mClock.now();
     accrueBasalLocked(now);
-    const float currentMax = mSafetySupervisor.getLimits().maxBasalRateUph;
-    if (limits.maxBasalRateUph > currentMax && mLedger.hasUnsavedBasalClamp())
-    {
-        const int flushRc = mLedger.flushBasalTemplateChanges();
-        if (flushRc != 0)
-        {
-            return SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE};
-        }
-        (void)flushBasalHistoryLocked(now);
-    }
+    const bool hadTbr = mBasalScheduler.isTbrActive();
 
-    const int limitsRc = mLedger.saveSafetyLimits(limits);
+    BasalTemplateCommit commit{};
+    const int limitsRc = mLedger.saveSafetyLimits(limits, &commit);
     if (limitsRc != 0)
     {
         return SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE};
     }
     stateChanged = true;
     (void)mSafetySupervisor.setLimits(limits);
-    const bool activeNeedsClamp = !mLedger.getBasalProfile().isValid(limits.maxBasalRateUph);
-    const bool hadTbr = mBasalScheduler.isTbrActive();
-
-    const int clampRc = mLedger.clampActiveBasalTemplateToMaxRate(limits.maxBasalRateUph);
     const bool synced = syncBasalSchedulerLocked();
-    clampedActiveBasal = mBasalScheduler.enforceMaxBasalRate(limits.maxBasalRateUph) || activeNeedsClamp;
+    clampedActiveBasal =
+        mBasalScheduler.enforceMaxBasalRate(limits.maxBasalRateUph) || (commit.changedProfilesMask != 0U);
     if (hadTbr && !mBasalScheduler.isTbrActive())
     {
         logTbrEndedLocked(true, now);
     }
-    if (clampRc == 0 && synced)
+    if (synced)
     {
         (void)flushBasalHistoryLocked(now);
         logEffectiveBasalRateIfChangedLocked(now);
