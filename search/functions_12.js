@@ -66,7 +66,7 @@ var searchData=
   ['resetfakegattnotify_63',['resetFakeGattNotify',['../fakes_8h.html#af8a89f3f9b64d0798315b7383310526e',1,'resetFakeGattNotify(int error=0, int successesBeforeError=0):&#160;tst_InsulinDeliveryDevice.cpp'],['../tst__InsulinDeliveryDevice_8cpp.html#a12c7b1ab928a2c11ad5c497dc6282e51',1,'resetFakeGattNotify(int error, int successesBeforeError):&#160;tst_InsulinDeliveryDevice.cpp']]],
   ['resetlogpagestate_64',['resetLogPageState',['../classDeliveryLedger.html#ab254d224e714ef4a9768033d6be2ea86',1,'DeliveryLedger']]],
   ['resettodefault_65',['resetToDefault',['../classBasalScheduleDraft.html#a3aeeae88db7002b480ec5dac7fc27ecb',1,'BasalScheduleDraft']]],
-  ['resolve_5ftarget_66',['resolve_target',['../namespacemapping.html#a1dc427f56f1b49b831344bd5f55db69f',1,'mapping']]],
+  ['resolve_5ftarget_66',['resolve_target',['../namespacemapping.html#ab6812e1bd539537e17f7633bcfdf9101',1,'mapping']]],
   ['resolvemaxbasalratecentiuph_67',['resolveMaxBasalRateCentiUph',['../namespacehmi__ui.html#a673ff83b21c701c84050103df4baa429',1,'hmi_ui']]],
   ['resolvemaxcentiunits_68',['resolveMaxCentiUnits',['../classhmi__ui_1_1BolusScreen.html#a04669077570b5f1eff4494b7c6aeeffe',1,'hmi_ui::BolusScreen']]],
   ['respond_69',['respond',['../classHistoryExport.html#a7931a1f3b58f01140ec024e19adf04cb',1,'HistoryExport']]],

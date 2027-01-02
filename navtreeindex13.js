@@ -1,5 +1,7 @@
 var NAVTREEINDEX13 =
 {
+"classtest__ggit_1_1FakeChannel.html#ae682c7e1087803dc410e2102bc305436":[7,0,28,0,1],
+"classtest__ggit_1_1FakeChannel.html#ae682c7e1087803dc410e2102bc305436":[8,0,7,0,1],
 "classtest__history_1_1History.html":[7,0,29,0],
 "classtest__history_1_1History.html":[8,0,8,0],
 "classtest__history_1_1History.html#a38b77a930c72258f5584800987c7f22f":[7,0,29,0,0],
@@ -247,7 +249,5 @@ var NAVTREEINDEX13 =
 "globals_f.html":[9,1,0,5],
 "globals_func.html":[9,1,1],
 "globals_func.html":[9,1,1,0],
-"globals_func_d.html":[9,1,1,1],
-"globals_func_f.html":[9,1,1,2],
-"globals_func_g.html":[9,1,1,3]
+"globals_func_d.html":[9,1,1,1]
 };

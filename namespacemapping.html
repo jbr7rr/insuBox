@@ -109,8 +109,8 @@ Functions</h2></td></tr>
 <tr class="memitem:aa0138b00b4fc7ecccc83d39bea0c66c6" id="r_aa0138b00b4fc7ecccc83d39bea0c66c6"><td class="memItemLeft" align="right" valign="top">list[str]&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa0138b00b4fc7ecccc83d39bea0c66c6">case_ordered_ids</a> (dict[str, Any] case)</td></tr>
 <tr class="memitem:a09316c0435ff737fda12c9cd31108d26" id="r_a09316c0435ff737fda12c9cd31108d26"><td class="memItemLeft" align="right" valign="top">list[str]&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a09316c0435ff737fda12c9cd31108d26">required_ordered_ids</a> (dict[str, Any] case)</td></tr>
 <tr class="memitem:a68e1e73d97a484eab6d9ef5d2047aac8" id="r_a68e1e73d97a484eab6d9ef5d2047aac8"><td class="memItemLeft" align="right" valign="top">list[str]&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a68e1e73d97a484eab6d9ef5d2047aac8">pending_support_ids</a> (dict[str, Any] case)</td></tr>
-<tr class="memitem:a8e3fbf210459c0f8a2f75f67a4842864" id="r_a8e3fbf210459c0f8a2f75f67a4842864"><td class="memItemLeft" align="right" valign="top">str|None&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8e3fbf210459c0f8a2f75f67a4842864">case_disposition</a> (dict[str, Any] case, str target)</td></tr>
-<tr class="memitem:a1dc427f56f1b49b831344bd5f55db69f" id="r_a1dc427f56f1b49b831344bd5f55db69f"><td class="memItemLeft" align="right" valign="top">tuple[str|None, list[str]]&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1dc427f56f1b49b831344bd5f55db69f">resolve_target</a> (dict[str, Any] applicability, str|None explicit_target, bool has_pump_port, bool has_phone_hci)</td></tr>
+<tr class="memitem:aa32ad0540f4715e37551fe5e781a47e1" id="r_aa32ad0540f4715e37551fe5e781a47e1"><td class="memItemLeft" align="right" valign="top">str|None&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa32ad0540f4715e37551fe5e781a47e1">case_disposition</a> (dict[str, Any] case, str target, bool fresh_flash=False)</td></tr>
+<tr class="memitem:ab6812e1bd539537e17f7633bcfdf9101" id="r_ab6812e1bd539537e17f7633bcfdf9101"><td class="memItemLeft" align="right" valign="top">tuple[str|None, list[str]]&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab6812e1bd539537e17f7633bcfdf9101">resolve_target</a> (dict[str, Any] applicability, str|None explicit_target, bool has_pump_port, bool has_phone_hci, bool virtual_pump=False)</td></tr>
 <tr class="memitem:acb427c2389f3a4101b42ffab073baf7b" id="r_acb427c2389f3a4101b42ffab073baf7b"><td class="memItemLeft" align="right" valign="top">list[str]&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acb427c2389f3a4101b42ffab073baf7b">_tokenize</a> (str condition)</td></tr>
 <tr class="memitem:a136ec880b8f0cf3e01e2474533d8134d" id="r_a136ec880b8f0cf3e01e2474533d8134d"><td class="memItemLeft" align="right" valign="top">list[str]&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a136ec880b8f0cf3e01e2474533d8134d">tokenize_condition</a> (str condition)</td></tr>
 <tr class="memitem:acca2eb56d173606d722cd9db7400e54c" id="r_acca2eb56d173606d722cd9db7400e54c"><td class="memItemLeft" align="right" valign="top">set[str]&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acca2eb56d173606d722cd9db7400e54c">condition_tokens</a> (str condition)</td></tr>
@@ -133,6 +133,7 @@ Variables</h2></td></tr>
 <tr class="memitem:a3b5dd14399345c7052edbb6be9d0e2e4" id="r_a3b5dd14399345c7052edbb6be9d0e2e4"><td class="memItemLeft" align="right" valign="top">dict&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3b5dd14399345c7052edbb6be9d0e2e4">REVIEW_STATES</a> = {&quot;pending&quot;, &quot;reviewed&quot;}</td></tr>
 <tr class="memitem:adcbbc8ff2fb6dd6adb8bdd496b8a8ef2" id="r_adcbbc8ff2fb6dd6adb8bdd496b8a8ef2"><td class="memItemLeft" align="right" valign="top">dict&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adcbbc8ff2fb6dd6adb8bdd496b8a8ef2">SUPPORT_STATES</a> = {&quot;supported&quot;, &quot;not_supported&quot;, &quot;pending&quot;}</td></tr>
 <tr class="memitem:a35c4b6eb48ea59512a538c251601ffec" id="r_a35c4b6eb48ea59512a538c251601ffec"><td class="memItemLeft" align="right" valign="top">dict&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a35c4b6eb48ea59512a538c251601ffec">HARDWARE_TARGETS</a> = {&quot;hardware&quot;, &quot;hardware_v0_2&quot;, &quot;hardware_v0_3&quot;}</td></tr>
+<tr class="memitem:a99a9deeb5078d2e9031df21962c2e277" id="r_a99a9deeb5078d2e9031df21962c2e277"><td class="memItemLeft" align="right" valign="top">dict&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a99a9deeb5078d2e9031df21962c2e277">FRESH_FLASH_CASES</a> = {&quot;IDS/SEN/HDE/BV-02-C&quot;}</td></tr>
 <tr class="memitem:a16784a03700c47732ec85f480c7662d5" id="r_a16784a03700c47732ec85f480c7662d5"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a16784a03700c47732ec85f480c7662d5">TOKEN_PATTERN</a> = re.compile(r&quot;\(|\&zwj;)|AND|OR|NOT|[A-Z]+ \d+[a-z]?/\d+&quot;)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
@@ -437,8 +438,8 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
-<a id="a8e3fbf210459c0f8a2f75f67a4842864" name="a8e3fbf210459c0f8a2f75f67a4842864"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8e3fbf210459c0f8a2f75f67a4842864">&#9670;&#160;</a></span>case_disposition()</h2>
+<a id="aa32ad0540f4715e37551fe5e781a47e1" name="aa32ad0540f4715e37551fe5e781a47e1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa32ad0540f4715e37551fe5e781a47e1">&#9670;&#160;</a></span>case_disposition()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -451,15 +452,20 @@ Here is the caller graph for this function:</div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">str</td>          <td class="paramname"><span class="paramname"><em>target</em></span>&#160;)</td>
+          <td class="paramtype">str</td>          <td class="paramname"><span class="paramname"><em>target</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool </td>          <td class="paramname"><span class="paramname"><em>fresh_flash</em></span><span class="paramdefsep"> = </span><span class="paramdefval">False</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><img src="namespacemapping_a8e3fbf210459c0f8a2f75f67a4842864_icgraph.png" border="0" usemap="#anamespacemapping_a8e3fbf210459c0f8a2f75f67a4842864_icgraph" loading="lazy" alt=""/></div>
-<map name="anamespacemapping_a8e3fbf210459c0f8a2f75f67a4842864_icgraph" id="anamespacemapping_a8e3fbf210459c0f8a2f75f67a4842864_icgraph">
+<div class="center"><img src="namespacemapping_aa32ad0540f4715e37551fe5e781a47e1_icgraph.png" border="0" usemap="#anamespacemapping_aa32ad0540f4715e37551fe5e781a47e1_icgraph" loading="lazy" alt=""/></div>
+<map name="anamespacemapping_aa32ad0540f4715e37551fe5e781a47e1_icgraph" id="anamespacemapping_aa32ad0540f4715e37551fe5e781a47e1_icgraph">
 <area shape="rect" title=" " alt="" coords="240,5,430,33"/>
 <area shape="rect" href="namespacemapping.html#abac9fd0703a7a5828425bb1a26a1fb49" title=" " alt="" coords="5,5,192,33"/>
 <area shape="poly" title=" " alt="" coords="221,19,192,22,192,17,226,19"/>
@@ -808,8 +814,8 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
-<a id="a1dc427f56f1b49b831344bd5f55db69f" name="a1dc427f56f1b49b831344bd5f55db69f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1dc427f56f1b49b831344bd5f55db69f">&#9670;&#160;</a></span>resolve_target()</h2>
+<a id="ab6812e1bd539537e17f7633bcfdf9101" name="ab6812e1bd539537e17f7633bcfdf9101"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab6812e1bd539537e17f7633bcfdf9101">&#9670;&#160;</a></span>resolve_target()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -832,7 +838,12 @@ Here is the caller graph for this function:</div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>has_phone_hci</em></span>&#160;)</td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>has_phone_hci</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool </td>          <td class="paramname"><span class="paramname"><em>virtual_pump</em></span><span class="paramdefsep"> = </span><span class="paramdefval">False</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -960,6 +971,20 @@ Here is the caller graph for this function:</div>
 <div class="line"><span class="lineno">    7</span>    <span class="stringliteral">&quot;KNOWN_DEVIATION&quot;</span>,</div>
 <div class="line"><span class="lineno">    8</span>}</div>
 </div><!-- fragment -->
+</div>
+</div>
+<a id="a99a9deeb5078d2e9031df21962c2e277" name="a99a9deeb5078d2e9031df21962c2e277"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a99a9deeb5078d2e9031df21962c2e277">&#9670;&#160;</a></span>FRESH_FLASH_CASES</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">dict mapping.FRESH_FLASH_CASES = {&quot;IDS/SEN/HDE/BV-02-C&quot;}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
 </div>
 </div>
 <a id="a35c4b6eb48ea59512a538c251601ffec" name="a35c4b6eb48ea59512a538c251601ffec"></a>

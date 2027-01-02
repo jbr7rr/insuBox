@@ -1,5 +1,11 @@
 var NAVTREEINDEX21 =
 {
+"structIdsCommandHandler_1_1Outcome.html#a21e97872815a0659c31401fdff9a819e":[8,0,100,0,0],
+"structIdsCommandHandler_1_1Outcome.html#aab5ce063f8d080334c308539300a243a":[8,0,100,0,2],
+"structIdsCommandHandler_1_1Outcome.html#ae4e8c73ff67dd7e6658abc178d50eb13":[8,0,100,0,1],
+"structIdsPacket.html":[8,0,102],
+"structIdsPacket.html#a17daa26da5d9930134fbc4ab1ac5c9f7":[8,0,102,4],
+"structIdsPacket.html#a2785e3cc0c426714e74099b8ab475abc":[8,0,102,2],
 "structIdsPacket.html#a7f5ef848ba14b532638de783c6a8e628":[8,0,102,1],
 "structIdsPacket.html#a9a977ceb5e1c83ee4e08fa181d9e70fe":[8,0,102,0],
 "structIdsPacket.html#ab451f444b99e86bdfa66977ea26b6df1":[8,0,102,5],
@@ -243,11 +249,5 @@ var NAVTREEINDEX21 =
 "structRequestPumpState.html":[8,0,155],
 "structResumeTherapy.html":[8,0,156],
 "structResumeTherapy.html#a0abd151b32e1cc3b8ca2f02ef045fa35":[8,0,156,0],
-"structRetractRequest.html":[8,0,157],
-"structSFloatTestParams.html":[8,0,168],
-"structSFloatTestParams.html#a51da59dc88b153d073344eb101da31b1":[8,0,168,0],
-"structSFloatTestParams.html#a786eb1884cf04135c6f1272ea47b9f6d":[8,0,168,1],
-"structSafetyDecision.html":[8,0,158],
-"structSafetyDecision.html#a2a71b98914981e62ce11850c188ba00e":[8,0,158,0],
-"structSafetyDecision.html#a79ae80dfa57d0fbcfd0d787cd4caa2a9":[8,0,158,2]
+"structRetractRequest.html":[8,0,157]
 };

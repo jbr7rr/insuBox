@@ -23,5 +23,6 @@ var searchData=
   ['_5fserial_20',['_serial',['../classble__common_1_1pump_1_1SerialPump.html#a81894fac571d0587ab8bc45e9559f44d',1,'ble_common::pump::SerialPump']]],
   ['_5fsteps_21',['_steps',['../namespacerecording.html#a10834030a0ab75a07c3128c12e04490f',1,'recording']]],
   ['_5ftransport_22',['_transport',['../classble__common_1_1pump_1_1VirtualPump.html#a4447ea03c8f55ea8f1cf3f45cea3f3c5',1,'ble_common::pump::VirtualPump']]],
-  ['_5ftransports_23',['_transports',['../classble__common_1_1phone_1_1HciAdapters.html#aa3556aa7517d5aa0149dd24cc50d2b99',1,'ble_common::phone::HciAdapters']]]
+  ['_5ftransports_23',['_transports',['../classble__common_1_1phone_1_1HciAdapters.html#aa3556aa7517d5aa0149dd24cc50d2b99',1,'ble_common::phone::HciAdapters']]],
+  ['_5fvirtual_5fpump_24',['_virtual_pump',['../classble__common_1_1pump_1_1SerialPump.html#a220cf019e0c01e428e1c0c0344b06f3b',1,'ble_common::pump::SerialPump']]]
 ];

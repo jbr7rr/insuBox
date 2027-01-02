@@ -114,7 +114,7 @@ Collaboration diagram for ble_common.pump.SerialPump:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a48af889fe582813d28c4c2c00dc6de82" id="r_a48af889fe582813d28c4c2c00dc6de82"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a48af889fe582813d28c4c2c00dc6de82">__init__</a> (self, port)</td></tr>
+<tr class="memitem:a01d7e2754d40390d07fe7c95f0a7ca30" id="r_a01d7e2754d40390d07fe7c95f0a7ca30"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a01d7e2754d40390d07fe7c95f0a7ca30">__init__</a> (self, port, virtual_pump=False)</td></tr>
 <tr class="memitem:af8fc8a3feb2700341e0f56c34fdfb348" id="r_af8fc8a3feb2700341e0f56c34fdfb348"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af8fc8a3feb2700341e0f56c34fdfb348">start</a> (self)</td></tr>
 <tr class="memitem:a49c0a9045bedaf6da35c68bd8b9ad6c9" id="r_a49c0a9045bedaf6da35c68bd8b9ad6c9"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a49c0a9045bedaf6da35c68bd8b9ad6c9">stop</a> (self)</td></tr>
 <tr class="memitem:a4c3502c5d59235ad02ca7adf78901919" id="r_a4c3502c5d59235ad02ca7adf78901919"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4c3502c5d59235ad02ca7adf78901919">reboot</a> (self)</td></tr>
@@ -136,6 +136,7 @@ Protected Member Functions</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
 <tr class="memitem:a81894fac571d0587ab8bc45e9559f44d" id="r_a81894fac571d0587ab8bc45e9559f44d"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a81894fac571d0587ab8bc45e9559f44d">_serial</a> = serial.Serial(port, 115200, timeout=0.2)</td></tr>
+<tr class="memitem:a220cf019e0c01e428e1c0c0344b06f3b" id="r_a220cf019e0c01e428e1c0c0344b06f3b"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a220cf019e0c01e428e1c0c0344b06f3b">_virtual_pump</a> = virtual_pump</td></tr>
 <tr class="memitem:a35603981737788623581d385c9dd001b" id="r_a35603981737788623581d385c9dd001b"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a35603981737788623581d385c9dd001b">_reader</a> = None</td></tr>
 <tr class="memitem:a2527049d0c0e36fdceeb3d71c7ea52e7" id="r_a2527049d0c0e36fdceeb3d71c7ea52e7"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2527049d0c0e36fdceeb3d71c7ea52e7">_running</a> = True</td></tr>
 <tr class="inherit_header pro_attribs_classble__common_1_1pump_1_1Pump"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pro_attribs_classble__common_1_1pump_1_1Pump')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Protected Attributes inherited from <a class="el" href="classble__common_1_1pump_1_1Pump.html">ble_common.pump.Pump</a></td></tr>
@@ -148,8 +149,8 @@ Additional Inherited Members</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><pre class="fragment">InsuBox with an e2e test build, driven through its serial shell.</pre> </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a48af889fe582813d28c4c2c00dc6de82" name="a48af889fe582813d28c4c2c00dc6de82"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a48af889fe582813d28c4c2c00dc6de82">&#9670;&#160;</a></span>__init__()</h2>
+<a id="a01d7e2754d40390d07fe7c95f0a7ca30" name="a01d7e2754d40390d07fe7c95f0a7ca30"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a01d7e2754d40390d07fe7c95f0a7ca30">&#9670;&#160;</a></span>__init__()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -162,15 +163,20 @@ Additional Inherited Members</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>port</em></span>&#160;)</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>port</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>virtual_pump</em></span><span class="paramdefsep"> = </span><span class="paramdefval">False</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><img src="classble__common_1_1pump_1_1SerialPump_a48af889fe582813d28c4c2c00dc6de82_icgraph.png" border="0" usemap="#aclassble__common_1_1pump_1_1SerialPump_a48af889fe582813d28c4c2c00dc6de82_icgraph" loading="lazy" alt=""/></div>
-<map name="aclassble__common_1_1pump_1_1SerialPump_a48af889fe582813d28c4c2c00dc6de82_icgraph" id="aclassble__common_1_1pump_1_1SerialPump_a48af889fe582813d28c4c2c00dc6de82_icgraph">
+<div class="center"><img src="classble__common_1_1pump_1_1SerialPump_a01d7e2754d40390d07fe7c95f0a7ca30_icgraph.png" border="0" usemap="#aclassble__common_1_1pump_1_1SerialPump_a01d7e2754d40390d07fe7c95f0a7ca30_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassble__common_1_1pump_1_1SerialPump_a01d7e2754d40390d07fe7c95f0a7ca30_icgraph" id="aclassble__common_1_1pump_1_1SerialPump_a01d7e2754d40390d07fe7c95f0a7ca30_icgraph">
 <area shape="rect" title=" " alt="" coords="5,29,234,74"/>
 <area shape="poly" title=" " alt="" coords="155,14,143,10,119,8,98,10,85,15,80,21,81,30,76,28,75,19,82,10,97,5,120,3,144,5,161,14"/>
 </map>
@@ -368,6 +374,28 @@ Here is the caller graph for this function:</div>
       <table class="memname">
         <tr>
           <td class="memname">ble_common.pump.SerialPump._serial = serial.Serial(port, 115200, timeout=0.2)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a220cf019e0c01e428e1c0c0344b06f3b" name="a220cf019e0c01e428e1c0c0344b06f3b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a220cf019e0c01e428e1c0c0344b06f3b">&#9670;&#160;</a></span>_virtual_pump</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">ble_common.pump.SerialPump._virtual_pump = virtual_pump</td>
         </tr>
       </table>
   </td>

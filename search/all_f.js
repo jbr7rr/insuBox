@@ -102,9 +102,10 @@ var searchData=
   ['foundation_99',['Phase 0 — Governance, Docs Cleanup &amp;amp; CI Foundation',['../md_doc_2roadmap.html#phase-0--governance-docs-cleanup--ci-foundation',1,'']]],
   ['frequency_100',['frequency',['../structTune.html#ae2e291981f0f8f2e59956944b86a2b49',1,'Tune']]],
   ['frequency_5fhz_101',['frequency_hz',['../structvirtual__buzzer__note.html#a5763b1c08dd47e263ffaa741ba285ba8',1,'virtual_buzzer_note']]],
-  ['from_102',['from',['../classHistoryExportTest.html#a8f0e3ff7e9244ff7e8e0d34b20ac2f99',1,'HistoryExportTest']]],
-  ['fromthreesensors_103',['fromThreeSensors',['../structPosSensorReading.html#a643e7a0b040e875ee9e6aaa466749cfc',1,'PosSensorReading']]],
-  ['fromtwosensors_104',['fromTwoSensors',['../structPosSensorReading.html#a5fd98f4acc92f3ef96d724f6ea32e43f',1,'PosSensorReading']]],
-  ['fromutc_105',['fromUtc',['../namespacelocal__time.html#ac1dc03d0bde3113c6a49fb5e56bcb810',1,'local_time']]],
-  ['full_106',['Full',['../IStepperDriver_8h.html#adce571876d817ee309d07e335590a0acabbd47109890259c0127154db1af26c75',1,'IStepperDriver.h']]]
+  ['fresh_5fflash_5fcases_102',['FRESH_FLASH_CASES',['../namespacemapping.html#a99a9deeb5078d2e9031df21962c2e277',1,'mapping']]],
+  ['from_103',['from',['../classHistoryExportTest.html#a8f0e3ff7e9244ff7e8e0d34b20ac2f99',1,'HistoryExportTest']]],
+  ['fromthreesensors_104',['fromThreeSensors',['../structPosSensorReading.html#a643e7a0b040e875ee9e6aaa466749cfc',1,'PosSensorReading']]],
+  ['fromtwosensors_105',['fromTwoSensors',['../structPosSensorReading.html#a5fd98f4acc92f3ef96d724f6ea32e43f',1,'PosSensorReading']]],
+  ['fromutc_106',['fromUtc',['../namespacelocal__time.html#ac1dc03d0bde3113c6a49fb5e56bcb810',1,'local_time']]],
+  ['full_107',['Full',['../IStepperDriver_8h.html#adce571876d817ee309d07e335590a0acabbd47109890259c0127154db1af26c75',1,'IStepperDriver.h']]]
 ];

@@ -56,7 +56,7 @@ var test__ids__history_8py =
     [ "test_ids_history.test_hde_bv02_combined_failure_requires_both_declared_mismatches", "namespacetest__ids__history.html#a7ad6045627d1ab1d39f53417fcaa04c8", null ],
     [ "test_ids_history.test_hde_event_data_validation_rejects_malformed_records", "namespacetest__ids__history.html#a6bfed4ab491ee84694f9419d02d8cfc5", null ],
     [ "test_ids_history.test_IDS_SEN_HDE_BV_01_C", "namespacetest__ids__history.html#ad7830b62fdde2665050e1956110d6cf8", null ],
-    [ "test_ids_history.test_IDS_SEN_HDE_BV_02_C", "namespacetest__ids__history.html#aa121cd12be527681b9b8b0ae87adfa8a", null ],
+    [ "test_ids_history.test_IDS_SEN_HDE_BV_02_C", "namespacetest__ids__history.html#af67f57665aec6b970c0f3041575168fa", null ],
     [ "test_ids_history.test_IDS_SEN_RAA_BV_01_C", "namespacetest__ids__history.html#a70c34a68f2da8fbe4596226ec784bfbe", null ],
     [ "test_ids_history.test_IDS_SEN_RAE_BI_01_C", "namespacetest__ids__history.html#a646611ce3f0624c725a9dc7177e14e64", null ],
     [ "test_ids_history.test_IDS_SEN_RAE_BI_02_C", "namespacetest__ids__history.html#ab5d879d6e7f2b4e7731eb5a075c21f41", null ],

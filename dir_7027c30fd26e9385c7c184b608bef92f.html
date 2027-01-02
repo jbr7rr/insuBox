@@ -175,7 +175,17 @@ Hardware</h1>
 <div class="line">  -DOVERLAY_CONFIG=&quot;hw_insubox_headless.conf;shell.conf;$PWD/tests/ble_test.conf&quot;</div>
 <div class="line">west flash -d build_v03_e2e</div>
 <div class="line"> </div>
+<div class="line"># Over-the-air bench build with virtual pump (no motor, reservoir, power or HMI hardware)</div>
+<div class="line">west build -d build_v03_ble_virtual -b insubox_v0_3/nrf54lm20a/cpuapp --sysbuild app -- \</div>
+<div class="line">  -DOVERLAY_CONFIG=&quot;shell.conf;$PWD/tests/ble_test.conf;$PWD/tests/ble_hw_virtual.conf&quot;</div>
+<div class="line">west flash -d build_v03_ble_virtual</div>
+<div class="line"> </div>
 <div class="line">.venv-e2e/bin/pytest tests/ble_e2e --pump-port /dev/ttyACM2 \</div>
+<div class="line">  --phone-hci serial:/dev/ttyACM0,1000000,rtscts --phone-hci serial:/dev/ttyACM4,1000000,rtscts \</div>
+<div class="line">  --basetemp=ble-bench-e2e-out --junitxml=ble-bench-e2e.xml</div>
+<div class="line"> </div>
+<div class="line"># With tests/ble_hw_virtual.conf, add --virtual-pump to include virtual_only tests over real RF</div>
+<div class="line">.venv-e2e/bin/pytest tests/ble_e2e --pump-port /dev/ttyACM2 --virtual-pump \</div>
 <div class="line">  --phone-hci serial:/dev/ttyACM0,1000000,rtscts --phone-hci serial:/dev/ttyACM4,1000000,rtscts \</div>
 <div class="line">  --basetemp=ble-bench-e2e-out --junitxml=ble-bench-e2e.xml</div>
 </div><!-- fragment --><p>Use the serial port (<span class="tt">--pump-port</span>) and flash method for the board under test. The v0.3 build uses MCUboot; first flash over SWD as shown, and subsequent updates over USB-C DFU as described in <a class="el" href="md_doc_2usb__dfu.html"><span class="tt">doc/usb_dfu.md</span></a>. <span class="tt">v0.3</span> HIL bring-up is still pending, so validate board, shell port and flash steps before recording v0.3 bench evidence. With one adapter, omit the second <span class="tt">--phone-hci</span>; the 3 <span class="tt">two_phones</span> tests skip. Runtime <span class="tt">pump.log</span> files are written in each test's pytest temporary folder. Use a fresh <span class="tt">--basetemp</span> directory or archive the previous <span class="tt">ble-bench-e2e-out</span> before a rerun; pytest clears the directory. Keep conformance and E2E basetemp directories separate so one suite cannot delete the other's logs.</p>

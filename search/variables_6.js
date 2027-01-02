@@ -26,5 +26,6 @@ var searchData=
   ['floatval_23',['floatVal',['../structSFloatTestParams.html#a51da59dc88b153d073344eb101da31b1',1,'SFloatTestParams']]],
   ['forgetphonework_24',['forgetPhoneWork',['../classBLEComm.html#a6529c31f6ccfaf621f82d5429dc16fb3',1,'BLEComm']]],
   ['frequency_25',['frequency',['../structTune.html#ae2e291981f0f8f2e59956944b86a2b49',1,'Tune']]],
-  ['frequency_5fhz_26',['frequency_hz',['../structvirtual__buzzer__note.html#a5763b1c08dd47e263ffaa741ba285ba8',1,'virtual_buzzer_note']]]
+  ['frequency_5fhz_26',['frequency_hz',['../structvirtual__buzzer__note.html#a5763b1c08dd47e263ffaa741ba285ba8',1,'virtual_buzzer_note']]],
+  ['fresh_5fflash_5fcases_27',['FRESH_FLASH_CASES',['../namespacemapping.html#a99a9deeb5078d2e9031df21962c2e277',1,'mapping']]]
 ];

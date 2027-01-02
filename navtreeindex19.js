@@ -1,5 +1,11 @@
 var NAVTREEINDEX19 =
 {
+"namespacetest__status.html#a3b8f3e6e5171d2320dd978bb09dc85f9":[7,0,39,28],
+"namespacetest__status.html#a3c5b2cb1d6c7aebe4d922b875cd3ac6f":[7,0,39,18],
+"namespacetest__status.html#a473dfc2b39d71de0e11915e86a72160b":[7,0,39,6],
+"namespacetest__status.html#a49290b96220c7f8ed7b5541bc6a13c29":[7,0,39,14],
+"namespacetest__status.html#a4e3c2d69c9e6d090dc08eb50eca98dd2":[7,0,39,3],
+"namespacetest__status.html#a501afacd1f1d9347e8ef54c8c7ca9090":[7,0,39,10],
 "namespacetest__status.html#a5705335801aae0d2f03b7f63afb4ff4c":[7,0,39,7],
 "namespacetest__status.html#a5732500872b1a9f475846e6366532c5d":[7,0,39,16],
 "namespacetest__status.html#a7d1761ed8d0f3a7ced064fb5c158c4b1":[7,0,39,21],
@@ -243,11 +249,5 @@ var NAVTREEINDEX19 =
 "structBasalProfileUpdate.html#af58f5abf2fbc5ea7e4beeeeb3d1a02b0":[8,0,29,1],
 "structBasalSegment.html":[8,0,32],
 "structBasalSegment.html#a45a5177dc974c5832e5b251b037976fe":[8,0,32,1],
-"structBasalSegment.html#a833a1c77a68fd4a48ba4334f9fe48a31":[8,0,32,0],
-"structBasalTemplateActivate.html":[8,0,33],
-"structBasalTemplateActivate.html#a020d97058a840f3979097d33d482a815":[8,0,33,0],
-"structBasalTemplateActivate.html#a7108d5c70c440612972fcaf14d4ffb29":[8,0,33,1],
-"structBasalTemplateCommit.html":[8,0,34],
-"structBasalTemplateCommit.html#a0ce505c7e4a60c531345d844fc103ec6":[8,0,34,2],
-"structBasalTemplateCommit.html#a164691aec47ea7ad3ca97ad1db06aba4":[8,0,34,1]
+"structBasalSegment.html#a833a1c77a68fd4a48ba4334f9fe48a31":[8,0,32,0]
 };
