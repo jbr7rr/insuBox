@@ -5,6 +5,7 @@ import re
 import time
 
 from .phone import IDD_STATUS
+from .pump import SerialPump
 
 RUN, STOP = 0x55, 0x33
 COMMANDED = 0x5A
@@ -101,6 +102,20 @@ def sfloat(raw):
     return mantissa * 10**exponent
 
 
+def float32(raw):
+    value = int.from_bytes(raw, "little")
+    mantissa = value & 0xFFFFFF
+    assert mantissa not in (0x7FFFFE, 0x7FFFFF, 0x800000, 0x800001, 0x800002), (
+        f"FLOAT 0x{value:08x} is a special value"
+    )
+    exponent = (value >> 24) & 0xFF
+    if exponent >= 128:
+        exponent -= 256
+    if mantissa & 0x800000:
+        mantissa -= 0x1000000
+    return mantissa * 10**exponent
+
+
 def alarm_type(value):
     return int.from_bytes(value[3:5], "little") if value != NO_ALARM else None
 
@@ -109,8 +124,16 @@ def alarm_id(value):
     return int.from_bytes(value[1:3], "little")
 
 
+async def prepare_hardware_pump(pump):
+    """Set wall clock and clear latched stop on hardware boards that persist state across tests."""
+    if isinstance(pump, SerialPump):
+        await pump.command(f"ib dispatch SetClock {int(time.time())}", r"Dispatched SetClock")
+        await pump.command("ib dispatch ResumeTherapy", r"Dispatched ResumeTherapy")
+
+
 async def get_ready(pump, phone):
     """Make the simulated pump ready to deliver insulin."""
+    await prepare_hardware_pump(pump)
     await set_time_zone(pump, 0)
     await pump.command("ib dispatch PrimeRequest", r"[Dd]ispatched")
     await wait_until(lambda: read_therapy(phone), RUN)

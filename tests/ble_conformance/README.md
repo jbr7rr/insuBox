@@ -179,7 +179,14 @@ Formal verification records, requirements traceability and bench sign-off are ke
 
 ### Bench run status
 
-**No physical bench run has been recorded for this conformance suite.** The hardware rows in the target table are expected dispositions, not executed evidence. `native_sim` CI results are engineering pre-compliance evidence only and cannot close hardware-only cases, formal verification or clinical requirements.
+An initial over-the-air `hardware_virtual` bench run on **InsuBox v0.2** (`insubox_rev_zero/esp32s3/procpu`, `f23efc59`, `shell.conf;tests/ble_test.conf;tests/ble_hw_virtual.conf`, Bumble `0.0.236`, nRF HCI `/dev/ttyACM0`, `btsnoop` traces archived outside git) completed on 2027-01-02:
+
+- **Full run (`--virtual-pump`, 23m 38s):** 196 passed, 1 skipped (`IDS/SEN/HDE/BV-02-C`, expected without `--fresh-flash`), 1 xfailed (`IDS/SEN/CCP/BV-02-C`, known deviation), 48 failed.
+- **Targeted rerun after `prepare_hardware_pump()` fix (`--virtual-pump`, 11m 25s):** 28 additional passed (`CBE/BI-02-C`, `CBE/BI-03-C`, all 18 `RAN/BV-01-C`, 8 `RAR/BV-01-C`), bringing total unique `hardware_virtual` passes on v0.2 to **224/246**. The remaining 20 failures occurred after a `WARNING_ALARM` latched mid-`RAR/BV-01-C` on the shared board (`still 51, expected 85`).
+- **Passed over real RF (including all sim-blocked cases):** `IDP/SEN/IDSA/BV-02-C` and `BV-03-C`, all `BAS` cases (`SER/BV-01-C`, `CHA/BV-13-C`, `CON/BV-01-C`, `CN/BV-01-C`, `CN/BV-21-C`), all `DIS` and `CTS` cases, `IDS/SEN/SGGIT/ISFC/BV-12-C`, `RCPE/BI-03-C`, `CCP/BV-28-C`, `CCPE/BI-08-C`, `CBE/BI-02/03/04-C`, and all 18 `RAN/BV-01-C` variants.
+- **Root cause:** Initial 48 failures (and standalone `HDE/BV-02-C --fresh-flash`) stopped in `get_ready()` with `AssertionError: still 51, expected 85` because `SerialPump` did not call `SetClock` (hardware boots with no wall clock) or `ResumeTherapy` (latched `StopTherapy` persisted from `CCPE/BI-08-C` on the shared board). No RF, pairing, or GATT regressions were found.
+
+No real-motor `hardware`, `hardware_v0_2`, or `hardware_v0_3` bench run has been recorded yet. `native_sim` CI results and `hardware_virtual` bench runs are engineering pre-compliance evidence only and cannot close mechanical/ADC hardware cases, formal verification or clinical requirements.
 
 ### Bench run procedure (pending)
 
