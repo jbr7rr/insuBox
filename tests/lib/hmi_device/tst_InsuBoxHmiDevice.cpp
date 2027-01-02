@@ -790,7 +790,7 @@ TEST_F(InsuBoxHmiDeviceTest, basalEditor_Should_StayClosedUntilValidTemplateAndR
     EXPECT_EQ(sCallback.basalTemplateReads, readsBefore);
     EXPECT_TRUE(shows("Basal Schedule"));
 
-    // Act 2: enable pump state, open Basal Profiles -> Profile 2 -> Edit, reject zero-revision view
+    // Act 2: enable pump state, open Basal Profiles -> Profile 2 (Active) goes straight to read/edit; reject rev 0
     mState.hasPumpState = true;
     mState.pump.activeBasalTemplate = 2U;
     mState.pump.configuredBasalTemplates = 0x03U;
@@ -799,11 +799,10 @@ TEST_F(InsuBoxHmiDeviceTest, basalEditor_Should_StayClosedUntilValidTemplateAndR
     press(INPUT_KEY_ENTER); // Open Basal Profiles
     ASSERT_TRUE(shows("Profile 2 (Active)"));
     press(INPUT_KEY_DOWN);  // Focus Profile 2 (Active)
-    press(INPUT_KEY_ENTER); // Open Profile 2 slot menu (focuses Edit)
-    ASSERT_TRUE(shows("Edit"));
-    press(INPUT_KEY_ENTER); // Request read of Profile 2
+    press(INPUT_KEY_ENTER); // Active slot goes straight to read/edit (no slot menu)
     ASSERT_EQ(sCallback.basalTemplateReads, readsBefore + 1);
     EXPECT_EQ(sCallback.lastReadTemplate, 2U);
+    EXPECT_TRUE(shows("Basal Profiles"));
 
     BasalProfile profile{};
     profile.segmentCount = 1U;
@@ -812,7 +811,7 @@ TEST_F(InsuBoxHmiDeviceTest, basalEditor_Should_StayClosedUntilValidTemplateAndR
         sDevice->onBasalTemplateView(BasalTemplateView{RequestId{RequestSource::PUMP_SCREEN, 1U}, 2U, true,
                                                        SafetyRejectReason::NONE, 0U, profile});
     });
-    EXPECT_TRUE(shows("Edit"));
+    EXPECT_TRUE(shows("Basal Profiles"));
 
     // Re-request and deliver valid template + non-zero revision
     press(INPUT_KEY_ENTER);
@@ -821,14 +820,12 @@ TEST_F(InsuBoxHmiDeviceTest, basalEditor_Should_StayClosedUntilValidTemplateAndR
         sDevice->onBasalTemplateView(BasalTemplateView{RequestId{RequestSource::PUMP_SCREEN, 2U}, 2U, true,
                                                        SafetyRejectReason::NONE, 5U, profile});
     });
-    EXPECT_FALSE(shows("Edit"));
+    EXPECT_FALSE(shows("Basal Profiles"));
     EXPECT_TRUE(shows("Profile 2 (Active)"));
     EXPECT_TRUE(shows("00:00"));
     EXPECT_TRUE(shows("0.75"));
 
-    // Cleanup: navigate back to MainScreen (BasalEditor -> Profile 2 -> Basal Profiles -> Therapy -> Menu -> Main)
-    press(INPUT_KEY_UP);
-    press(INPUT_KEY_ENTER); // Back to Profile 2
+    // Cleanup: navigate back to MainScreen (BasalEditor -> Basal Profiles -> Therapy -> Menu -> Main)
     press(INPUT_KEY_UP);
     press(INPUT_KEY_ENTER); // Back to Basal Profiles (focuses Profile 2)
     press(INPUT_KEY_UP);
@@ -843,6 +840,7 @@ TEST_F(InsuBoxHmiDeviceTest, basalEditor_Should_StayClosedUntilValidTemplateAndR
 TEST_F(InsuBoxHmiDeviceTest, basalProfilesMenu_Should_ListSlotsCreateEmptyActivateAndResetNonActive)
 {
     // Arrange: slots 1 (active) and 2 configured, slot 3 empty
+    const int readsBefore = sCallback.basalTemplateReads;
     const int activatesBefore = sCallback.basalTemplateActivates;
     const int resetsBefore = sCallback.basalTemplateResets;
     mState.pump.activeBasalTemplate = 1U;
@@ -863,18 +861,15 @@ TEST_F(InsuBoxHmiDeviceTest, basalProfilesMenu_Should_ListSlotsCreateEmptyActiva
     EXPECT_TRUE(shows("Profile 2"));
     EXPECT_TRUE(shows("Profile 3 (Empty)"));
 
-    // Act 2: active slot offers Edit only (no Activate, no Reset)
-    press(INPUT_KEY_ENTER); // Open Profile 1 (Active)
-    EXPECT_TRUE(shows("Edit"));
+    // Act 2: active slot goes straight to read/edit (no intermediate slot menu, no Activate/Reset)
+    press(INPUT_KEY_ENTER); // Select Profile 1 (Active)
+    EXPECT_EQ(sCallback.basalTemplateReads, readsBefore + 1);
+    EXPECT_EQ(sCallback.lastReadTemplate, 1U);
+    EXPECT_TRUE(shows("Basal Profiles"));
     EXPECT_FALSE(shows("Activate"));
     EXPECT_FALSE(shows("Reset"));
 
-    // Navigate back to Basal Profiles via header Back button
-    press(INPUT_KEY_UP);    // Focus Back
-    press(INPUT_KEY_ENTER); // Back to Basal Profiles
-    ASSERT_TRUE(shows("Basal Profiles"));
-
-    // Act 3: inactive configured slot 2 offers Edit, Activate, Reset -> Activate slot 2
+    // Act 3: inactive configured slot 2 opens slot menu (Edit, Activate, Reset) -> Activate slot 2
     press(INPUT_KEY_DOWN);  // Focus Profile 2
     press(INPUT_KEY_ENTER); // Open Profile 2
     EXPECT_TRUE(shows("Edit"));
@@ -925,15 +920,11 @@ TEST_F(InsuBoxHmiDeviceTest, basalProfilesMenu_Should_ListSlotsCreateEmptyActiva
     EXPECT_EQ(sCallback.lastResetRevision, 9U);
     ASSERT_TRUE(shows("Basal Profiles"));
 
-    // Act 5: empty slot 3 offers Create only and opens fail-safe 0.00 U/h editor
+    // Act 5: empty slot 3 goes straight into fail-safe 0.00 U/h editor (no intermediate Create menu)
     press(INPUT_KEY_DOWN);  // Focus Profile 2
     press(INPUT_KEY_DOWN);  // Focus Profile 3 (Empty)
-    press(INPUT_KEY_ENTER); // Open Profile 3
-    EXPECT_TRUE(shows("Create"));
-    EXPECT_FALSE(shows("Edit"));
-    EXPECT_FALSE(shows("Activate"));
-    EXPECT_FALSE(shows("Reset"));
-    press(INPUT_KEY_ENTER); // Open editor for new Profile 3
+    press(INPUT_KEY_ENTER); // Straight into editor for new Profile 3
+    EXPECT_FALSE(shows("Create"));
     EXPECT_TRUE(shows("Profile 3"));
     EXPECT_TRUE(shows("00:00"));
     EXPECT_TRUE(shows("0.00"));

@@ -183,9 +183,10 @@ private:
     lv_obj_t *addTherapyStateItem(lv_obj_t *list);
     void showTbrScreen();
     void showBasalProfilesMenu();
+    void handleBasalProfileSelected(uint8_t templateNumber);
     void showBasalSlotMenu(uint8_t templateNumber);
     void showBasalTemplateResetConfirmScreen(uint8_t templateNumber);
-    void startNewBasalTemplateEditor();
+    void startNewBasalTemplateEditor(uint8_t templateNumber);
     void openBasalEditorScreen(const BasalProfile &profile, uint8_t templateNumber, uint32_t expectedRevision);
     void showSafetyLimitsScreen();
     void showSafetyLimitsHoldConfirmScreen(const SafetyLimits &limits);

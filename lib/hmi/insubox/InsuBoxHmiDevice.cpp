@@ -948,7 +948,7 @@ void InsuBoxHmiDevice::showBasalProfilesMenu()
                 if (device != nullptr && btn != nullptr)
                 {
                     const uint8_t chosen = static_cast<uint8_t>(reinterpret_cast<uintptr_t>(lv_obj_get_user_data(btn)));
-                    device->showBasalSlotMenu(chosen);
+                    device->handleBasalProfileSelected(chosen);
                 }
             },
             true);
@@ -967,6 +967,30 @@ void InsuBoxHmiDevice::showBasalProfilesMenu()
         lv_group_focus_obj(focusItem);
         hmi_ui::updateListCounterForRow(focusItem);
     }
+}
+
+void InsuBoxHmiDevice::handleBasalProfileSelected(uint8_t templateNumber)
+{
+    if (!mState.hasPumpState || !BasalProfileTemplates::isValidTemplateNumber(templateNumber))
+    {
+        return;
+    }
+
+    mSelectedBasalTemplate = templateNumber;
+    const bool configured =
+        (mState.pump.configuredBasalTemplates & BasalProfileTemplates::maskFor(templateNumber)) != 0U;
+    if (!configured)
+    {
+        startNewBasalTemplateEditor(templateNumber);
+        return;
+    }
+    if (templateNumber == mState.pump.activeBasalTemplate)
+    {
+        mPendingBasalEditorTemplate = templateNumber;
+        mHmiCallback.basalTemplateReadRequest(templateNumber);
+        return;
+    }
+    showBasalSlotMenu(templateNumber);
 }
 
 void InsuBoxHmiDevice::showBasalSlotMenu(uint8_t templateNumber)
@@ -1010,7 +1034,7 @@ void InsuBoxHmiDevice::showBasalSlotMenu(uint8_t templateNumber)
                 auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
                 if (device != nullptr)
                 {
-                    device->startNewBasalTemplateEditor();
+                    device->startNewBasalTemplateEditor(device->mSelectedBasalTemplate);
                 }
             },
             true);
@@ -1062,17 +1086,18 @@ void InsuBoxHmiDevice::showBasalSlotMenu(uint8_t templateNumber)
     }
 }
 
-void InsuBoxHmiDevice::startNewBasalTemplateEditor()
+void InsuBoxHmiDevice::startNewBasalTemplateEditor(uint8_t templateNumber)
 {
     if (!mState.hasPumpState || mState.pump.basalTemplateRevision == 0U ||
-        !BasalProfileTemplates::isValidTemplateNumber(mSelectedBasalTemplate))
+        !BasalProfileTemplates::isValidTemplateNumber(templateNumber))
     {
         return;
     }
+    mSelectedBasalTemplate = templateNumber;
     BasalProfile emptyProfile{};
     emptyProfile.segmentCount = 1U;
     emptyProfile.segments[0] = BasalSegment{0U, 0.0f};
-    openBasalEditorScreen(emptyProfile, mSelectedBasalTemplate, mState.pump.basalTemplateRevision);
+    openBasalEditorScreen(emptyProfile, templateNumber, mState.pump.basalTemplateRevision);
 }
 
 void InsuBoxHmiDevice::showBasalTemplateResetConfirmScreen(uint8_t templateNumber)
@@ -1106,8 +1131,8 @@ void InsuBoxHmiDevice::showBasalTemplateResetConfirmScreen(uint8_t templateNumbe
 
 void InsuBoxHmiDevice::onBasalTemplateView(const BasalTemplateView &view)
 {
-    if (!mOnBasalSlotMenu || mActiveOverlayKind != ActiveOverlayKind::NONE || mPendingBasalEditorTemplate == 0U ||
-        view.templateNumber != mPendingBasalEditorTemplate)
+    if ((!mOnBasalSlotMenu && !mOnBasalProfilesMenu) || mActiveOverlayKind != ActiveOverlayKind::NONE ||
+        mPendingBasalEditorTemplate == 0U || view.templateNumber != mPendingBasalEditorTemplate)
     {
         return;
     }
@@ -1138,16 +1163,22 @@ void InsuBoxHmiDevice::openBasalEditorScreen(const BasalProfile &profile, uint8_
     };
     callbacks.onClose = [](void *userData) {
         auto *device = static_cast<InsuBoxHmiDevice *>(userData);
-        if (device != nullptr)
+        if (device == nullptr)
         {
-            if (BasalProfileTemplates::isValidTemplateNumber(device->mSelectedBasalTemplate))
-            {
-                device->showBasalSlotMenu(device->mSelectedBasalTemplate);
-            }
-            else
-            {
-                device->showBasalProfilesMenu();
-            }
+            return;
+        }
+        const uint8_t slot = device->mSelectedBasalTemplate;
+        const uint8_t slotMask = BasalProfileTemplates::maskFor(slot);
+        const bool hasSlotMenu = device->mState.hasPumpState && slotMask != 0U &&
+                                 (device->mState.pump.configuredBasalTemplates & slotMask) != 0U &&
+                                 device->mState.pump.activeBasalTemplate != slot;
+        if (hasSlotMenu)
+        {
+            device->showBasalSlotMenu(slot);
+        }
+        else
+        {
+            device->showBasalProfilesMenu();
         }
     };
 
