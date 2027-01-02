@@ -13,9 +13,7 @@
 #include <utils/IClock.h>
 #include <utils/mutex.h>
 #include <zephyr/bluetooth/att.h>
-#ifdef CONFIG_IB_SHELL
-#include <zephyr/bluetooth/conn.h>
-#endif
+#include <zephyr/settings/settings.h>
 #include <zephyr/sys/byteorder.h>
 
 #define LOG_LEVEL LOG_LEVEL_DBG
@@ -54,9 +52,11 @@ namespace
     const struct bt_uuid_16 STATUS_UUID = BT_UUID_INIT_16(BT_UUID_IDS_IDD_STATUS_VAL);
     const struct bt_uuid_16 STATUS_CHANGED_UUID = BT_UUID_INIT_16(BT_UUID_IDS_IDD_STATUS_CHANGED_VAL);
     const struct bt_uuid_16 ANNUNCIATION_UUID = BT_UUID_INIT_16(BT_UUID_IDS_IDD_ANNUNCIATION_STATUS_VAL);
+    constexpr char FEATURES_ACK_KEY[] = "ids/feat_ack";
+    constexpr size_t FEATURES_PACKET_LENGTH = 8U;
+    const struct bt_uuid_16 FEATURES_UUID = BT_UUID_INIT_16(BT_UUID_IDS_IDD_FEATURES_VAL);
 #ifdef CONFIG_IB_SHELL
     constexpr uint32_t MAX_FEATURE_FLAGS = 0x00FFFFFFU;
-    const struct bt_uuid_16 FEATURES_UUID = BT_UUID_INIT_16(BT_UUID_IDS_IDD_FEATURES_VAL);
 #endif
     const struct bt_uuid_16 STATUS_READER_UUID = BT_UUID_INIT_16(BT_UUID_IDS_IDD_STATUS_READER_CONTROL_POINT_VAL);
     const struct bt_uuid_16 COMMAND_UUID = BT_UUID_INIT_16(BT_UUID_IDS_COMMAND_CONTROL_POINT_VAL);
@@ -74,10 +74,14 @@ namespace
     utils::mutex sMutex; // Guards everything below.
     IdsReadModel sModel;
     std::array<Indication, VALUES.size()> sValues{};
-#ifdef CONFIG_IB_SHELL
     Indication sFeatures{};
-    std::optional<uint32_t> sFeaturesOverrideFlags{};
+    std::optional<std::array<uint8_t, FEATURES_PACKET_LENGTH>> sConfirmedFeatures{};
+    std::array<uint8_t, FEATURES_PACKET_LENGTH> sFeaturesToSave{};
+    bool sFeaturesPendingSave = false;
     bool sFeaturesPendingReconnect = false;
+    int64_t sFeaturesSaveRetryAt = 0; // Uptime in ms, 0 = no failed save. Only used by the work item.
+#ifdef CONFIG_IB_SHELL
+    std::optional<uint32_t> sFeaturesOverrideFlags{};
 #endif
     IdsCommandHandler sHandler;
     Indication sReader{};
@@ -191,22 +195,44 @@ namespace
         return true;
     }
 
-#ifdef CONFIG_IB_SHELL
     IdsPacket currentFeaturesLocked()
     {
-        return sFeaturesOverrideFlags.has_value() ? IdsReadModel::featuresWithFlags(*sFeaturesOverrideFlags)
-                                                  : IdsReadModel::features();
+#ifdef CONFIG_IB_SHELL
+        if (sFeaturesOverrideFlags.has_value())
+        {
+            return IdsReadModel::featuresWithFlags(*sFeaturesOverrideFlags);
+        }
+#endif
+        return IdsReadModel::features();
+    }
+
+    std::array<uint8_t, FEATURES_PACKET_LENGTH> toFeaturesBytes(const IdsPacket &packet)
+    {
+        std::array<uint8_t, FEATURES_PACKET_LENGTH> bytes{};
+        if (packet.length == FEATURES_PACKET_LENGTH)
+        {
+            std::copy_n(packet.data.begin(), FEATURES_PACKET_LENGTH, bytes.begin());
+        }
+        return bytes;
     }
 
     void onFeaturesIndicated(struct bt_conn *conn, struct bt_gatt_indicate_params *params, uint8_t err)
     {
         ARG_UNUSED(conn);
         ARG_UNUSED(params);
-        if (err == 0U)
+        if (err != 0U)
+        {
+            return;
+        }
         {
             utils::lock_guard lock(sMutex);
-            sFeaturesPendingReconnect = false;
+            const auto confirmed = toFeaturesBytes(sFeatures.packet);
+            sConfirmedFeatures = confirmed;
+            sFeaturesToSave = confirmed;
+            sFeaturesPendingSave = true;
+            sFeaturesPendingReconnect = (confirmed != toFeaturesBytes(currentFeaturesLocked()));
         }
+        (void)k_work_reschedule(&sIndicationWork, K_NO_WAIT);
     }
 
     bool sendFeatures()
@@ -238,32 +264,37 @@ namespace
         return false;
     }
 
-    void onFeaturesSecurityChanged(struct bt_conn *conn, bt_security_t level, enum bt_security_err err)
+    int64_t saveConfirmedFeatures()
     {
-        ARG_UNUSED(conn);
-        if (err != BT_SECURITY_ERR_SUCCESS || level < BT_SECURITY_L3)
+        const int64_t now = k_uptime_get();
+        if (sFeaturesSaveRetryAt > now)
         {
-            return;
+            return sFeaturesSaveRetryAt - now;
         }
-        bool schedule = false;
+        std::array<uint8_t, FEATURES_PACKET_LENGTH> toSave{};
         {
             utils::lock_guard lock(sMutex);
-            if (sFeaturesPendingReconnect)
+            if (!sFeaturesPendingSave)
             {
-                sFeatures.pending = true;
-                schedule = true;
+                return 0;
             }
+            toSave = sFeaturesToSave;
         }
-        if (schedule)
+        const int err = settings_save_one(FEATURES_ACK_KEY, toSave.data(), toSave.size());
+        if (err != 0)
         {
-            (void)k_work_reschedule(&sIndicationWork, K_NO_WAIT);
+            LOG_ERR("Failed to save confirmed IDD Features (err %d)", err);
+            sFeaturesSaveRetryAt = now + RESERVATION_RETRY_MS;
+            return RESERVATION_RETRY_MS;
         }
+        sFeaturesSaveRetryAt = 0;
+        utils::lock_guard lock(sMutex);
+        if (sFeaturesToSave == toSave)
+        {
+            sFeaturesPendingSave = false;
+        }
+        return 0;
     }
-
-    BT_CONN_CB_DEFINE(sIdsFeaturesConnCallbacks) = {
-        .security_changed = onFeaturesSecurityChanged,
-    };
-#endif
 
     /**
      * @brief Notify what the running command has to send before its response.
@@ -467,9 +498,7 @@ namespace
         {
             retry = sendValue(i) || retry;
         }
-#ifdef CONFIG_IB_SHELL
         retry = sendFeatures() || retry;
-#endif
         // Defer responses until required value indications are queued (not stuck on -ENOMEM or an older in-flight
         // indication).
         if (!retry && !hasPendingValue())
@@ -483,9 +512,15 @@ namespace
             retry = true;
         }
         const int64_t reservationDelayMs = reserveAnnunciationIds();
-        if (retry || reservationDelayMs > 0)
+        const int64_t featuresSaveDelayMs = saveConfirmedFeatures();
+        int64_t nextSaveDelayMs = reservationDelayMs;
+        if (featuresSaveDelayMs > 0 && (nextSaveDelayMs == 0 || featuresSaveDelayMs < nextSaveDelayMs))
         {
-            (void)k_work_schedule(&sIndicationWork, retry ? INDICATION_RETRY : K_MSEC(reservationDelayMs));
+            nextSaveDelayMs = featuresSaveDelayMs;
+        }
+        if (retry || nextSaveDelayMs > 0)
+        {
+            (void)k_work_schedule(&sIndicationWork, retry ? INDICATION_RETRY : K_MSEC(nextSaveDelayMs));
         }
     }
 
@@ -623,6 +658,13 @@ void InsulinDeliveryDevice::init(EventDispatcher &dispatcher)
         used = sModel.annunciationIdsUsed();
     }
     const uint16_t firstId = sIds.start(used);
+    std::array<uint8_t, FEATURES_PACKET_LENGTH> storedFeatures{};
+    const ssize_t featuresLen = settings_load_one(FEATURES_ACK_KEY, storedFeatures.data(), storedFeatures.size());
+    const bool hasStoredFeatures = (featuresLen == static_cast<ssize_t>(storedFeatures.size()));
+    if (!hasStoredFeatures && featuresLen != 0 && featuresLen != -ENOENT)
+    {
+        LOG_ERR("Failed to load confirmed IDD Features (err %d)", static_cast<int>(featuresLen));
+    }
     {
         utils::lock_guard lock(sMutex);
         sIdsStarted = true;
@@ -632,9 +674,20 @@ void InsulinDeliveryDevice::init(EventDispatcher &dispatcher)
         {
             sValues[i].attr = findValue(VALUES[i].uuid);
         }
-#ifdef CONFIG_IB_SHELL
         sFeatures.attr = findValue(&FEATURES_UUID.uuid);
-#endif
+        sFeatures.pending = false;
+        sFeaturesPendingSave = false;
+        sFeaturesSaveRetryAt = 0;
+        if (hasStoredFeatures)
+        {
+            sConfirmedFeatures = storedFeatures;
+            sFeaturesPendingReconnect = (storedFeatures != toFeaturesBytes(currentFeaturesLocked()));
+        }
+        else
+        {
+            sConfirmedFeatures = std::nullopt;
+            sFeaturesPendingReconnect = false;
+        }
         sReader.attr = findValue(&STATUS_READER_UUID.uuid);
         sCommand.attr = findValue(&COMMAND_UUID.uuid);
         sCommandDataAttr = findValue(&COMMAND_DATA_UUID.uuid);
@@ -714,6 +767,48 @@ void InsulinDeliveryDevice::onPhoneDisconnected(struct bt_conn *conn)
     sHandler.abortTransfer();
 }
 
+void InsulinDeliveryDevice::onPhoneSecured(struct bt_conn *conn)
+{
+    ARG_UNUSED(conn);
+    bool schedule = false;
+    {
+        utils::lock_guard lock(sMutex);
+        if (sFeaturesPendingReconnect)
+        {
+            sFeatures.pending = true;
+            schedule = true;
+        }
+    }
+    if (schedule)
+    {
+        (void)k_work_reschedule(&sIndicationWork, K_NO_WAIT);
+    }
+}
+
+void InsulinDeliveryDevice::onIddFeaturesCccChanged(uint16_t value)
+{
+    if ((value & BT_GATT_CCC_INDICATE) == 0U)
+    {
+        return;
+    }
+    bool schedule = false;
+    {
+        utils::lock_guard lock(sMutex);
+        if (!sConfirmedFeatures.has_value())
+        {
+            const auto current = toFeaturesBytes(currentFeaturesLocked());
+            sConfirmedFeatures = current;
+            sFeaturesToSave = current;
+            sFeaturesPendingSave = true;
+            schedule = true;
+        }
+    }
+    if (schedule)
+    {
+        (void)k_work_reschedule(&sIndicationWork, K_NO_WAIT);
+    }
+}
+
 ssize_t InsulinDeliveryDevice::onReadIddStatusChanged(struct bt_conn *conn, const struct bt_gatt_attr *attr, void *buf,
                                                       uint16_t len, uint16_t offset)
 {
@@ -735,15 +830,11 @@ ssize_t InsulinDeliveryDevice::onReadIddAnnunciationStatus(struct bt_conn *conn,
 ssize_t InsulinDeliveryDevice::onReadIddFeatures(struct bt_conn *conn, const struct bt_gatt_attr *attr, void *buf,
                                                  uint16_t len, uint16_t offset)
 {
-#ifdef CONFIG_IB_SHELL
     IdsPacket packet{};
     {
         utils::lock_guard lock(sMutex);
         packet = currentFeaturesLocked();
     }
-#else
-    const IdsPacket packet = IdsReadModel::features();
-#endif
     return bt_gatt_attr_read(conn, attr, buf, len, offset, packet.data.data(), static_cast<uint16_t>(packet.length));
 }
 
@@ -763,9 +854,11 @@ void InsulinDeliveryDevice::onFeaturesOverride(uint32_t flags)
         if (!(after == before))
         {
             sFeaturesOverrideFlags = flags;
-            sFeatures.pending = true;
-            sFeaturesPendingReconnect = true;
-            changed = true;
+            const auto nextBytes = toFeaturesBytes(after);
+            const bool differsFromConfirmed = !sConfirmedFeatures.has_value() || *sConfirmedFeatures != nextBytes;
+            sFeaturesPendingReconnect = differsFromConfirmed;
+            sFeatures.pending = differsFromConfirmed;
+            changed = differsFromConfirmed;
         }
     }
     if (changed)

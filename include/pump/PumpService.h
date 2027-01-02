@@ -183,11 +183,8 @@ private:
         PHONE_TIME_ZONE_REPORT,
         REFUSE_PHONE_TIME_ZONE,
         SET_CONFIRM_PHONE_TIME_ZONE,
-        ANNUNCIATION_ID_BASE_UPDATED
-#ifdef CONFIG_IB_SHELL
-            ,
+        ANNUNCIATION_ID_BASE_UPDATED,
         CLEAR_ACTIVE_BASAL_TEMPLATE
-#endif
     };
 
     struct ServiceCommand
@@ -288,9 +285,7 @@ private:
     void handleBasalTemplateActivate(const BasalTemplateActivate &request);
     void handleBasalTemplateReset(const BasalTemplateReset &request);
     void handleBasalTemplateRead(const BasalTemplateRead &request);
-#ifdef CONFIG_IB_SHELL
     void handleClearActiveBasalTemplate();
-#endif
     void handleSafetyLimitsUpdate(const SafetyLimitsUpdate &update);
     SafetyDecision updateSafetyLimitsLocked(const SafetyLimits &limits, bool &clampedActiveBasal, bool &stateChanged);
     bool syncBasalSchedulerLocked();
@@ -432,9 +427,6 @@ private:
     bool mFaultPersistDirty{false};
     bool mBootTbrClosureDone{false};
     bool mReferenceTimeLogged{false};
-#ifdef CONFIG_IB_SHELL
-    bool mNoActiveBasalTemplateForTest{false};
-#endif
     std::optional<int64_t> mMagneticInterferenceSinceUptimeSec{std::nullopt};
     std::optional<float> mLastLoggedBasalRateUph{std::nullopt};
     /// The temp basal whose end is not in the history yet.

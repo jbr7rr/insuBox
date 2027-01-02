@@ -1,5 +1,7 @@
 """Insulin Delivery Service discovery, configuration and read conformance tests from IDS.TS.p1."""
 
+import asyncio
+
 import pytest
 
 from ble_common.ggit import (
@@ -205,6 +207,15 @@ async def test_IDS_SEN_SGGIT_ISFC_BV_12_C(pump, new_phone):
             if handle == value_handle:
                 break
         assert value == expected, f"indicated IDD Features 0x{value.hex()}, expected 0x{expected.hex()}"
+        # Complete an ATT round-trip so the confirmation reaches the pump, then verify no repeat on reconnect
+        assert await read_attribute(channels[-1], value_handle) == expected
+        await phone.disconnect()
+        await reconnect(phone)
+        with pytest.raises(asyncio.TimeoutError):
+            while True:
+                handle, _ = await channels[-1].next_indication(1)
+                if handle == value_handle:
+                    pytest.fail("IDD Features was indicated again after confirmation")
     finally:
         await pump.command(
             f"ib dispatch SetIddFeaturesOverride {EXPECTED_FEATURE_FLAGS}",

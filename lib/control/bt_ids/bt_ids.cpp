@@ -1,4 +1,5 @@
 #include "bt_ids.h"
+#include <zephyr/bluetooth/conn.h>
 #include <zephyr/bluetooth/gatt.h>
 
 #define LOG_LEVEL LOG_LEVEL_DBG
@@ -116,6 +117,27 @@ namespace bt_ids
         }
     }
 
+    static void iddFeaturesCccChanged(const struct bt_gatt_attr *attr, uint16_t value)
+    {
+        ARG_UNUSED(attr);
+        if (mInsulinDeliveryDevice)
+        {
+            mInsulinDeliveryDevice->onIddFeaturesCccChanged(value);
+        }
+    }
+
+    static void onSecurityChanged(struct bt_conn *conn, bt_security_t level, enum bt_security_err err)
+    {
+        if (mInsulinDeliveryDevice && err == BT_SECURITY_ERR_SUCCESS && level >= BT_SECURITY_L3)
+        {
+            mInsulinDeliveryDevice->onPhoneSecured(conn);
+        }
+    }
+
+    BT_CONN_CB_DEFINE(sIdsConnCallbacks) = {
+        .security_changed = onSecurityChanged,
+    };
+
     BT_GATT_SERVICE_DEFINE(
         bt_ids, BT_GATT_PRIMARY_SERVICE(BT_UUID_IDS),
         BT_GATT_CHARACTERISTIC(BT_UUID_IDS_IDD_STATUS_CHANGED, BT_GATT_CHRC_READ | BT_GATT_CHRC_INDICATE,
@@ -129,7 +151,7 @@ namespace bt_ids
         BT_GATT_CCC(NULL, BT_GATT_PERM_READ_AUTHEN | BT_GATT_PERM_WRITE_AUTHEN),
         BT_GATT_CHARACTERISTIC(BT_UUID_IDS_IDD_FEATURES, BT_GATT_CHRC_READ | BT_GATT_CHRC_INDICATE,
                                BT_GATT_PERM_READ_AUTHEN, readIddFeatures, NULL, NULL),
-        BT_GATT_CCC(NULL, BT_GATT_PERM_READ_AUTHEN | BT_GATT_PERM_WRITE_AUTHEN),
+        BT_GATT_CCC(iddFeaturesCccChanged, BT_GATT_PERM_READ_AUTHEN | BT_GATT_PERM_WRITE_AUTHEN),
         BT_GATT_CHARACTERISTIC(BT_UUID_IDS_IDD_STATUS_READER_CONTROL_POINT, BT_GATT_CHRC_WRITE | BT_GATT_CHRC_INDICATE,
                                BT_GATT_PERM_WRITE_AUTHEN, NULL, writeIddStatusReaderControlPoint, NULL),
         BT_GATT_CCC(NULL, BT_GATT_PERM_READ_AUTHEN | BT_GATT_PERM_WRITE_AUTHEN),

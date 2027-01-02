@@ -69,7 +69,7 @@ The simulated phone controller synthesizes the scan response exchange with the p
 
 ## Blocked cases
 
-No cases are blocked globally. Shell-only test hooks (`CONFIG_IB_SHELL`, excluded from clinical builds) provide the Upper Tester controls for `IDS/SEN/SGGIT/ISFC/BV-12-C` (`SetIddFeaturesOverride`) and the zero-active-template `STOP` state for `IDS/SEN/RCPE/BI-03-C`, `IDS/SEN/CCP/BV-28-C`, and `IDS/SEN/CCPE/BI-08-C` (`ClearActiveBasalTemplate`).
+No cases are blocked globally. `IDD Features` indications across bonded reconnect (including reboot with persisted confirmed value) are enabled in all builds; `SetIddFeaturesOverride` (`CONFIG_IB_SHELL`, excluded from clinical builds) drives `IDS/SEN/SGGIT/ISFC/BV-12-C`. `ClearActiveBasalTemplate` clears the active basal template in `STOP` for `IDS/SEN/RCPE/BI-03-C`, `IDS/SEN/CCP/BV-28-C`, and `IDS/SEN/CCPE/BI-08-C`.
 
 Two cases are blocked only on `native_sim`:
 

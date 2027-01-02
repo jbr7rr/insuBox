@@ -364,6 +364,14 @@ public:
     int resetBasalTemplates(uint8_t templateMask, BasalTemplateCommit *outCommit = nullptr);
 
     /**
+     * @brief Clear the active basal profile template selection (`activeTemplate = 0`).
+     *
+     * @param outCommit Optional durable effects for scheduler and history synchronization.
+     * @return 0 on success, or a negative storage error.
+     */
+    int clearActiveBasalTemplate(BasalTemplateCommit *outCommit = nullptr);
+
+    /**
      * @brief Return the active basal profile from the single template store.
      *
      * @return Const reference to the active `BasalProfile`.

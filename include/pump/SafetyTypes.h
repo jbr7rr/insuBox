@@ -297,6 +297,7 @@ struct BasalProfile
 struct BasalProfileTemplates
 {
     static constexpr uint8_t COUNT = 3U;
+    static constexpr uint8_t NO_ACTIVE_TEMPLATE = 0U;
     static constexpr uint8_t DEFAULT_TEMPLATE_NUMBER = 1U;
     static constexpr uint8_t VALID_MASK = static_cast<uint8_t>((1U << COUNT) - 1U);
 
@@ -312,6 +313,16 @@ struct BasalProfileTemplates
     static constexpr bool isValidTemplateNumber(uint8_t templateNumber)
     {
         return templateNumber >= 1U && templateNumber <= COUNT;
+    }
+
+    /**
+     * @brief Check whether a basal template is currently active.
+     *
+     * @return True when `activeTemplate` selects a valid slot, false when none is active.
+     */
+    constexpr bool hasActiveTemplate() const
+    {
+        return isValidTemplateNumber(activeTemplate);
     }
 
     /**
@@ -348,13 +359,14 @@ struct BasalProfileTemplates
     }
 
     /**
-     * @brief Return the one source of truth for the active profile.
+     * @brief Return the one source of truth for the active profile, or an empty profile when none is active.
      *
-     * @return Const reference to the active profile.
+     * @return Const reference to the active profile, or an empty `BasalProfile` when `activeTemplate == 0`.
      */
     const BasalProfile &activeProfile() const
     {
-        return profiles[activeTemplate - 1U];
+        static constexpr BasalProfile EMPTY_PROFILE{};
+        return hasActiveTemplate() ? profiles[activeTemplate - 1U] : EMPTY_PROFILE;
     }
 
     /**
