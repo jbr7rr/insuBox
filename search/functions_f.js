@@ -9,7 +9,7 @@ var searchData=
   ['onalarmraised_6',['onAlarmRaised',['../classAlarmAudioManager.html#a32b20adbb1e8d69fc5e9077af21a994c',1,'AlarmAudioManager']]],
   ['onalarmsnoozed_7',['onAlarmSnoozed',['../classAlarmAudioManager.html#aaf99d59d2f236cc99da051352abba1b2',1,'AlarmAudioManager']]],
   ['onanswer_8',['onAnswer',['../classIdsCommandHandler.html#aaa63c1c33dcdd4f6f1ab93da877da04c',1,'IdsCommandHandler']]],
-  ['onbasaltemplateview_9',['onBasalTemplateView',['../classInsulinDeliveryDevice.html#a9d04ae64615df2ff421236c3c8ff6e35',1,'InsulinDeliveryDevice']]],
+  ['onbasaltemplateview_9',['onBasalTemplateView',['../classInsulinDeliveryDevice.html#a9d04ae64615df2ff421236c3c8ff6e35',1,'InsulinDeliveryDevice::onBasalTemplateView()'],['../classIHmiDevice.html#aa5e5ba16e365713cfbb6c14014d81563',1,'IHmiDevice::onBasalTemplateView()']]],
   ['onbatterystatus_10',['onBatteryStatus',['../classIPowerCallback.html#a9fb1bcd58d167acdef220449c30c0e0e',1,'IPowerCallback::onBatteryStatus()'],['../classPowerService.html#aec800fbaa22f29ddb64a2024b7c6d63e',1,'PowerService::onBatteryStatus()']]],
   ['onbolusanswer_11',['onBolusAnswer',['../classIdsReadModel.html#ad7b17e339c4e87a314ee209d6888a446',1,'IdsReadModel']]],
   ['onbolusprogress_12',['onBolusProgress',['../classInsulinDeliveryDevice.html#af108e7f17014b46c72329454363f9075',1,'InsulinDeliveryDevice::onBolusProgress()'],['../classIdsReadModel.html#ae7c4488a79bd99a1476546b78494cca0',1,'IdsReadModel::onBolusProgress()']]],

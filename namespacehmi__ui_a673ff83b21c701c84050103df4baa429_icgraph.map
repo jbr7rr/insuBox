@@ -1,6 +1,6 @@
 <map id="hmi_ui::resolveMaxBasalRateCentiUph" name="hmi_ui::resolveMaxBasalRateCentiUph">
 <area shape="rect" id="Node000001" title="Resolve the active maximum basal rate limit in 0.01 U/h units (clamped to hard safety bounds)." alt="" coords="346,188,561,232"/>
-<area shape="rect" id="Node000002" href="$classhmi__ui_1_1BasalEditorScreen.html#a2f4c4b43ef1d837d44ccf96bb2281a5d" title="Build the basal schedule editor inside parent." alt="" coords="107,76,298,120"/>
+<area shape="rect" id="Node000002" href="$classhmi__ui_1_1BasalEditorScreen.html#a5680295a793c9e4d3084c66eb858cec5" title="Build the basal schedule editor inside parent." alt="" coords="107,76,298,120"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="385,182,254,123,255,118,390,180"/>
 <area shape="rect" id="Node000006" href="$classhmi__ui_1_1TbrScreen.html#acf8cdbd52fb092f67bc5bb1e75bbebb6" title="Build the TBR screen inside parent." alt="" coords="129,188,276,232"/>
 <area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="328,210,276,212,276,207,333,209"/>

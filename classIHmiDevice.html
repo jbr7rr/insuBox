@@ -120,6 +120,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:aab4747151d31f9b160fdaf8f57f17de2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle progress of the pairing window or of a pairing attempt.  <br /></td></tr>
 <tr class="memitem:a38023432417d5ccd8cad2ccf86bb6f3d" id="r_a38023432417d5ccd8cad2ccf86bb6f3d"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a38023432417d5ccd8cad2ccf86bb6f3d">onStateUpdated</a> (const <a class="el" href="structHmiState.html">HmiState</a> &amp;state)=0</td></tr>
 <tr class="memdesc:a38023432417d5ccd8cad2ccf86bb6f3d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle a refreshed HMI view-model state snapshot.  <br /></td></tr>
+<tr class="memitem:aa5e5ba16e365713cfbb6c14014d81563" id="r_aa5e5ba16e365713cfbb6c14014d81563"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa5e5ba16e365713cfbb6c14014d81563">onBasalTemplateView</a> (const <a class="el" href="structBasalTemplateView.html">BasalTemplateView</a> &amp;view)</td></tr>
+<tr class="memdesc:aa5e5ba16e365713cfbb6c14014d81563"><td class="mdescLeft">&#160;</td><td class="mdescRight">Handle a basal profile template loaded from the pump in response to <span class="tt">basalTemplateReadRequest()</span>.  <br /></td></tr>
 </table>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="aba5447a1fa26a32c38eb88af6e9d93b2" name="aba5447a1fa26a32c38eb88af6e9d93b2"></a>
@@ -184,6 +186,49 @@ Here is the caller graph for this function:</div>
 <area shape="rect" title="Initialize the HMI display and input hardware." alt="" coords="230,14,356,42"/>
 <area shape="rect" href="classMockHmiDevice.html#a0eb77c2a54572d8ccd15b98d8d064748" title=" " alt="" coords="5,5,182,50"/>
 <area shape="poly" title=" " alt="" coords="212,28,182,30,182,25,217,27"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="aa5e5ba16e365713cfbb6c14014d81563" name="aa5e5ba16e365713cfbb6c14014d81563"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa5e5ba16e365713cfbb6c14014d81563">&#9670;&#160;</a></span>onBasalTemplateView()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void IHmiDevice::onBasalTemplateView </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structBasalTemplateView.html">BasalTemplateView</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>view</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Handle a basal profile template loaded from the pump in response to <span class="tt">basalTemplateReadRequest()</span>. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">view</td><td>Loaded template view (profile, template number, revision, and status). </td></tr>
+  </table>
+  </dd>
+</dl>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classIHmiDevice_aa5e5ba16e365713cfbb6c14014d81563_icgraph.png" border="0" usemap="#aclassIHmiDevice_aa5e5ba16e365713cfbb6c14014d81563_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassIHmiDevice_aa5e5ba16e365713cfbb6c14014d81563_icgraph" id="aclassIHmiDevice_aa5e5ba16e365713cfbb6c14014d81563_icgraph">
+<area shape="rect" title="Handle a basal profile template loaded from the pump in response to basalTemplateReadRequest()." alt="" coords="230,14,479,42"/>
+<area shape="rect" href="classMockHmiDevice.html#af99fcc5c2a793fdae114358461906c06" title=" " alt="" coords="5,5,182,50"/>
+<area shape="poly" title=" " alt="" coords="211,28,182,30,182,25,217,27"/>
 </map>
 </div>
 

@@ -132,6 +132,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a42daa27bf3db1e44de65a8c42bc60371"><td class="mdescLeft">&#160;</td><td class="mdescRight">Allow insulin again after <span class="tt"><a class="el" href="#a3cdce050ceb9449e3a9e3ac9ae7b1c97" title="Stop all insulin until the user resumes.">stopTherapyRequest()</a></span>.  <br /></td></tr>
 <tr class="memitem:a1d0c671c15453b6462c19a5956b24519" id="r_a1d0c671c15453b6462c19a5956b24519"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1d0c671c15453b6462c19a5956b24519">basalProfileUpdateRequest</a> (const <a class="el" href="structBasalProfile.html">BasalProfile</a> &amp;profile, uint8_t templateNumber=0U, uint32_t expectedRevision=0U)=0</td></tr>
 <tr class="memdesc:a1d0c671c15453b6462c19a5956b24519"><td class="mdescLeft">&#160;</td><td class="mdescRight">Request saving an updated 24-hour basal schedule profile.  <br /></td></tr>
+<tr class="memitem:af10f8022eafcab8c0183a3b9b81266be" id="r_af10f8022eafcab8c0183a3b9b81266be"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af10f8022eafcab8c0183a3b9b81266be">basalTemplateReadRequest</a> (uint8_t templateNumber)</td></tr>
+<tr class="memdesc:af10f8022eafcab8c0183a3b9b81266be"><td class="mdescLeft">&#160;</td><td class="mdescRight">Request reading one basal profile template from the pump.  <br /></td></tr>
 <tr class="memitem:a5d45271077bd792e3e233b8ead5671ef" id="r_a5d45271077bd792e3e233b8ead5671ef"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5d45271077bd792e3e233b8ead5671ef">safetyLimitsUpdateRequest</a> (const <a class="el" href="structSafetyLimits.html">SafetyLimits</a> &amp;limits)=0</td></tr>
 <tr class="memdesc:a5d45271077bd792e3e233b8ead5671ef"><td class="mdescLeft">&#160;</td><td class="mdescRight">Request updating persisted patient-type and therapy safety limits.  <br /></td></tr>
 <tr class="memitem:a449f3b7a510e9c83999b37f2e9f76241" id="r_a449f3b7a510e9c83999b37f2e9f76241"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a449f3b7a510e9c83999b37f2e9f76241">enterUpdateModeRequest</a> ()=0</td></tr>
@@ -270,6 +272,41 @@ Public Member Functions</h2></td></tr>
 </dl>
 
 <p>Implemented in <a class="el" href="classHmiService.html#ac6c01b9350b3663ae24c5b0ab7b1b3f4">HmiService</a>.</p>
+
+</div>
+</div>
+<a id="af10f8022eafcab8c0183a3b9b81266be" name="af10f8022eafcab8c0183a3b9b81266be"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af10f8022eafcab8c0183a3b9b81266be">&#9670;&#160;</a></span>basalTemplateReadRequest()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual void IHmiCallback::basalTemplateReadRequest </td>
+          <td>(</td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>templateNumber</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Request reading one basal profile template from the pump. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">templateNumber</td><td>1-based template slot (<span class="tt">1..<a class="el" href="structBasalProfileTemplates.html#a9d7fdafb28bbdc4b486a4e1e177e9f73">BasalProfileTemplates::COUNT</a></span>). </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p>Reimplemented in <a class="el" href="classHmiService.html#a15ef5bcba8b7a1a847e2c1469e3325b7">HmiService</a>.</p>
 
 </div>
 </div>

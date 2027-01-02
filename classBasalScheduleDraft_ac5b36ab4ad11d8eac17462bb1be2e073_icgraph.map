@@ -1,15 +1,9 @@
 <map id="BasalScheduleDraft::loadFrom" name="BasalScheduleDraft::loadFrom">
-<area shape="rect" id="Node000001" title="Load a live BasalProfile into the draft." alt="" coords="519,76,668,120"/>
-<area shape="rect" id="Node000002" href="$tst__BasalScheduleDraft_8cpp.html#ab453fede3a76ac64db79bcb149ccc24b" title=" " alt="" coords="366,5,419,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="525,69,470,48,419,30,419,25,472,43,530,69"/>
-<area shape="rect" id="Node000003" href="$tst__BasalScheduleDraft_8cpp.html#a89bb2ac77e51e8e0cacc43e0f4ea3e85" title=" " alt="" coords="366,57,419,85"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="501,86,419,77,419,72,506,86"/>
-<area shape="rect" id="Node000004" href="$tst__BasalScheduleDraft_8cpp.html#a841911e19452d6dc8589bb6e4b83fd4c" title=" " alt="" coords="366,109,419,137"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="501,110,420,123,419,117,506,109"/>
-<area shape="rect" id="Node000005" href="$classhmi__ui_1_1StatusScreen.html#a7362238bc205c048dd4b52242f2b07cb" title="Refresh status values in&#45;place without rebuilding widgets or resetting focus." alt="" coords="313,161,471,206"/>
-<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="528,126,448,163,446,158,523,127"/>
-<area shape="rect" id="Node000006" href="$classhmi__ui_1_1StatusScreen.html#aba79319797ae21c8901ad51fe6ba8fa9" title="Build the status screen inside parent." alt="" coords="107,161,265,206"/>
-<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="295,183,266,186,265,181,300,183"/>
-<area shape="rect" id="Node000007" href="$tst__SettingsLimitsUxVfb_8cpp.html#a3314b8411db045ab1a430a6473ef87ca" title=" " alt="" coords="5,169,59,197"/>
-<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="89,184,59,186,59,181,94,182"/>
+<area shape="rect" id="Node000001" title="Load a live BasalProfile into the draft." alt="" coords="107,49,255,94"/>
+<area shape="rect" id="Node000002" href="$tst__BasalScheduleDraft_8cpp.html#ab453fede3a76ac64db79bcb149ccc24b" title=" " alt="" coords="5,5,59,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="98,45,59,31,59,26,103,42"/>
+<area shape="rect" id="Node000003" href="$tst__BasalScheduleDraft_8cpp.html#a89bb2ac77e51e8e0cacc43e0f4ea3e85" title=" " alt="" coords="5,57,59,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="89,73,60,74,58,69,94,70"/>
+<area shape="rect" id="Node000004" href="$tst__BasalScheduleDraft_8cpp.html#a841911e19452d6dc8589bb6e4b83fd4c" title=" " alt="" coords="5,109,59,137"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="98,100,60,117,58,111,103,98"/>
 </map>

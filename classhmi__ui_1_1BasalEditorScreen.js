@@ -11,7 +11,7 @@ var classhmi__ui_1_1BasalEditorScreen =
     [ "buildListHeader", "classhmi__ui_1_1BasalEditorScreen.html#ab900525b1334fc92989d4b4ab6098cd1", null ],
     [ "buildListView", "classhmi__ui_1_1BasalEditorScreen.html#a6602915326df8aaa4e1033f317216ad9", null ],
     [ "commitEditedSegment", "classhmi__ui_1_1BasalEditorScreen.html#a1abd9420b5d8e1b644a369d55fa757fa", null ],
-    [ "create", "classhmi__ui_1_1BasalEditorScreen.html#a2f4c4b43ef1d837d44ccf96bb2281a5d", null ],
+    [ "create", "classhmi__ui_1_1BasalEditorScreen.html#a5680295a793c9e4d3084c66eb858cec5", null ],
     [ "currentPage", "classhmi__ui_1_1BasalEditorScreen.html#a417923392f1054543bfda0d27a6eea99", null ],
     [ "deleteButton", "classhmi__ui_1_1BasalEditorScreen.html#a588935c3d7a7905affbb58d6e00b2331", null ],
     [ "draft", "classhmi__ui_1_1BasalEditorScreen.html#af102b7614f7de9b6131aa65b7e486221", null ],

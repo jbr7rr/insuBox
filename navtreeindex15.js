@@ -1,5 +1,13 @@
 var NAVTREEINDEX15 =
 {
+"namespaceble__common_1_1ggit.html#ad2632b89c0c359e2442bd51745621dd1":[7,0,2,1,12],
+"namespaceble__common_1_1ggit.html#ad7f309212d627709f65d241956adda0e":[7,0,2,1,11],
+"namespaceble__common_1_1ggit.html#ae22d922f51ce1a2f6d81f6f26855b48a":[7,0,2,1,10],
+"namespaceble__common_1_1ggit.html#aee20754478a8b6d517e148cc2d394b7a":[7,0,2,1,39],
+"namespaceble__common_1_1ggit.html#aee50b73928b3428219c8ec1254d588e7":[7,0,2,1,38],
+"namespaceble__common_1_1phone.html":[7,0,2,2],
+"namespaceble__common_1_1phone.html#a03bca0c0055bdddb8f0a687aefe4f341":[7,0,2,2,15],
+"namespaceble__common_1_1phone.html#a0a34777680fb495e6e9beb1d1b6f974d":[7,0,2,2,12],
 "namespaceble__common_1_1phone.html#a0cf1b9dc788eef07b013d3197ea46163":[7,0,2,2,8],
 "namespaceble__common_1_1phone.html#a2d76741af34ca8b8f9cf0fdd0469f30a":[7,0,2,2,22],
 "namespaceble__common_1_1phone.html#a5690eaabf618831224df4d3c57f11ecc":[7,0,2,2,9],
@@ -241,13 +249,5 @@ var NAVTREEINDEX15 =
 "namespacemembers_d.html":[7,1,0,4],
 "namespacemembers_e.html":[7,1,0,5],
 "namespacemembers_enum.html":[7,1,4],
-"namespacemembers_f.html":[7,1,0,6],
-"namespacemembers_func.html":[7,1,1],
-"namespacemembers_func.html":[7,1,1,0],
-"namespacemembers_func_a.html":[7,1,1,1],
-"namespacemembers_func_b.html":[7,1,1,2],
-"namespacemembers_func_c.html":[7,1,1,3],
-"namespacemembers_func_d.html":[7,1,1,4],
-"namespacemembers_func_e.html":[7,1,1,5],
-"namespacemembers_func_f.html":[7,1,1,6]
+"namespacemembers_f.html":[7,1,0,6]
 };

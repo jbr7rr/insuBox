@@ -1,46 +1,50 @@
 <map id="HmiService" name="HmiService">
-<area shape="rect" id="Node000001" title="Service managing display and keypad HMI interactions via EventDispatcher." alt="" coords="1183,233,1279,261"/>
-<area shape="rect" id="Node000005" href="$structHmiService_1_1SimpleTask.html" title=" " alt="" coords="1516,233,1694,261"/>
-<area shape="poly" id="edge5_Node000005_Node000001" title=" " alt="" coords="1255,220,1276,203,1302,190,1354,176,1397,173,1440,178,1493,190,1543,208,1585,233,1580,233,1540,213,1491,195,1439,183,1397,178,1355,181,1304,195,1279,208,1257,225"/>
-<area shape="rect" id="Node000002" href="$classIHmiCallback.html" title=" " alt="" coords="920,125,1029,153"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1044,138,1102,148,1132,157,1160,169,1180,183,1197,199,1223,234,1218,232,1193,203,1176,187,1157,174,1130,162,1101,153,1044,144"/>
-<area shape="rect" id="Node000003" href="$classEventDispatcher.html" title="Peer&#45;to&#45;peer typed event bus for inter&#45;service coordination." alt="" coords="910,177,1039,205"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="1054,198,1159,218,1198,233,1193,233,1158,223,1054,203"/>
-<area shape="rect" id="Node000004" href="$classIHmiDevice.html" title=" " alt="" coords="926,233,1023,261"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="1038,245,1185,247,1179,248,1039,250"/>
-<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="1582,271,1543,306,1519,321,1493,332,1440,348,1396,355,1353,350,1302,332,1280,318,1262,299,1238,264,1240,259,1266,296,1283,314,1304,327,1354,345,1396,350,1439,343,1491,327,1516,316,1539,302,1577,273"/>
-<area shape="rect" id="Node000006" href="$classutils_1_1mutex.html" title="C++ mutex wrapper around Zephyr k_mutex." alt="" coords="925,289,1024,317"/>
-<area shape="poly" id="edge6_Node000001_Node000006" title=" " alt="" coords="1039,296,1098,288,1158,275,1198,263,1203,261,1159,280,1098,293,1040,301"/>
-<area shape="rect" id="Node000007" href="$structHmiState.html" title="Coherent, thread&#45;safe HMI view&#45;model snapshot pushed from HmiService to IHmiDevice." alt="" coords="933,345,1016,373"/>
-<area shape="poly" id="edge7_Node000001_Node000007" title=" " alt="" coords="1031,356,1094,347,1127,337,1157,323,1177,310,1194,293,1219,263,1223,260,1198,296,1180,314,1160,328,1128,342,1095,352,1031,361"/>
-<area shape="rect" id="Node000008" href="$structPumpTherapySnapshot.html" title=" " alt="" coords="546,177,717,205"/>
-<area shape="poly" id="edge8_Node000007_Node000008" title=" " alt="" coords="732,176,773,177,814,184,854,198,888,221,899,234,904,248,903,274,902,301,905,314,912,327,935,347,930,346,908,330,900,316,896,301,898,274,898,249,894,237,885,225,851,203,813,189,773,183,733,181"/>
-<area shape="rect" id="Node000009" href="$structActiveBolus.html" title="The bolus that is running." alt="" coords="261,9,359,37"/>
-<area shape="poly" id="edge9_Node000008_Node000009" title=" " alt="" coords="374,23,443,34,478,45,511,60,548,86,581,118,624,177,619,177,577,122,545,90,509,64,476,50,441,39,375,28"/>
-<area shape="rect" id="Node000010" href="$structTempBasalRate.html" title=" " alt="" coords="249,65,371,93"/>
-<area shape="poly" id="edge10_Node000008_Node000010" title=" " alt="" coords="386,85,448,97,511,116,568,144,614,177,609,177,565,149,509,120,447,102,387,90"/>
-<area shape="rect" id="Node000011" href="$structBasalProfile.html" title=" " alt="" coords="261,121,359,149"/>
-<area shape="poly" id="edge11_Node000008_Node000011" title=" " alt="" coords="374,141,510,162,572,176,567,178,510,167,375,146"/>
-<area shape="rect" id="Node000012" href="$structSafetyLimits.html" title=" " alt="" coords="258,177,362,205"/>
-<area shape="poly" id="edge12_Node000008_Node000012" title=" " alt="" coords="377,189,548,190,543,193,378,194"/>
-<area shape="rect" id="Node000013" href="$structTimeZoneSetting.html" title="The time zone of the pump." alt="" coords="243,233,376,261"/>
-<area shape="poly" id="edge13_Node000008_Node000013" title=" " alt="" coords="391,237,510,219,581,205,576,207,510,224,393,242"/>
-<area shape="rect" id="Node000014" href="$structPhoneTimeZone.html" title="Offsets reported by the phone: standard time and the daylight saving time that applies right now." alt="" coords="5,233,133,261"/>
-<area shape="poly" id="edge14_Node000013_Node000014" title=" " alt="" coords="147,245,245,246,241,249,149,250"/>
-<area shape="rect" id="Node000015" href="$structInsulinTotals.html" title="Insulin delivered in a period, split by kind." alt="" coords="259,312,361,340"/>
-<area shape="poly" id="edge15_Node000008_Node000015" title=" " alt="" coords="376,327,410,325,445,318,479,306,508,287,518,272,520,256,521,238,532,220,556,207,561,204,536,224,527,240,525,256,523,274,512,291,481,311,446,323,411,330,377,332"/>
-<area shape="rect" id="Node000016" href="$structActiveAnnunciations.html" title="Authoritative list of active annunciations, acknowledgement, and snooze state." alt="" coords="233,368,387,396"/>
-<area shape="poly" id="edge16_Node000008_Node000016" title=" " alt="" coords="402,390,431,388,459,383,485,372,508,356,520,340,524,325,521,292,517,257,521,238,532,220,554,207,558,204,536,224,526,240,522,257,526,291,529,325,525,343,512,360,488,377,461,388,432,394,403,396"/>
-<area shape="rect" id="Node000017" href="$structBatteryStatus.html" title=" " alt="" coords="576,233,687,261"/>
-<area shape="poly" id="edge17_Node000007_Node000017" title=" " alt="" coords="702,247,808,257,855,266,888,280,898,291,902,304,905,315,912,327,937,346,931,345,908,331,900,317,897,305,893,294,885,284,854,271,807,262,703,252"/>
-<area shape="rect" id="Node000018" href="$structBolusProgressUpdate.html" title=" " alt="" coords="552,289,712,317"/>
-<area shape="poly" id="edge18_Node000007_Node000018" title=" " alt="" coords="727,307,806,316,887,330,936,345,930,345,886,335,805,322,728,313"/>
-<area shape="rect" id="Node000019" href="$structCalibrationProgressUpdate.html" title=" " alt="" coords="534,345,729,373"/>
-<area shape="poly" id="edge19_Node000007_Node000019" title=" " alt="" coords="745,357,936,359,930,360,745,362"/>
-<area shape="rect" id="Node000020" href="$structCanceledBolusSummary.html" title="Summary of the most recently stopped/partially&#45;delivered user bolus." alt="" coords="542,401,722,429"/>
-<area shape="poly" id="edge20_Node000007_Node000020" title=" " alt="" coords="737,408,811,400,886,387,935,374,940,373,887,392,811,405,738,413"/>
-<area shape="rect" id="Node000021" href="$structSafetyRejectionEvent.html" title=" " alt="" coords="551,457,712,485"/>
-<area shape="poly" id="edge21_Node000007_Node000021" title=" " alt="" coords="728,470,807,461,847,451,885,437,908,423,929,405,960,375,965,372,933,409,911,427,887,441,849,456,808,466,728,475"/>
-<area shape="rect" id="Node000022" href="$structAidDisplayState.html" title="Phase 4 CGM/AID display view&#45;model rendered on the main screen when active." alt="" coords="569,513,694,541"/>
-<area shape="poly" id="edge22_Node000007_Node000022" title=" " alt="" coords="710,533,753,533,798,529,843,518,885,498,916,470,940,435,957,400,967,375,971,372,961,403,945,438,920,474,888,503,845,523,799,534,753,539,710,539"/>
+<area shape="rect" id="Node000001" title="Service managing display and keypad HMI interactions via EventDispatcher." alt="" coords="1273,261,1369,289"/>
+<area shape="rect" id="Node000005" href="$structHmiService_1_1SimpleTask.html" title=" " alt="" coords="1635,261,1813,289"/>
+<area shape="poly" id="edge5_Node000005_Node000001" title=" " alt="" coords="1345,248,1366,231,1392,218,1452,201,1501,198,1550,204,1612,218,1662,236,1704,261,1699,260,1659,241,1610,223,1550,209,1501,203,1453,207,1394,223,1369,235,1347,252"/>
+<area shape="rect" id="Node000002" href="$classIHmiCallback.html" title=" " alt="" coords="931,125,1039,153"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1054,126,1100,124,1151,127,1202,138,1250,159,1276,182,1295,209,1318,262,1313,260,1291,212,1272,185,1247,164,1201,143,1150,133,1100,130,1055,132"/>
+<area shape="rect" id="Node000003" href="$classEventDispatcher.html" title="Peer&#45;to&#45;peer typed event bus for inter&#45;service coordination." alt="" coords="921,177,1049,205"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="1064,188,1155,197,1203,207,1250,222,1281,239,1307,261,1302,260,1278,243,1248,227,1202,212,1154,202,1065,194"/>
+<area shape="rect" id="Node000004" href="$classIHmiDevice.html" title=" " alt="" coords="936,233,1034,261"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="1049,250,1275,271,1270,271,1049,255"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="1701,299,1662,334,1638,348,1612,359,1551,378,1501,386,1451,381,1392,359,1370,345,1352,327,1328,292,1330,287,1356,324,1373,341,1394,355,1452,376,1500,381,1550,373,1610,354,1635,344,1658,329,1696,301"/>
+<area shape="rect" id="Node000006" href="$classutils_1_1mutex.html" title="C++ mutex wrapper around Zephyr k_mutex." alt="" coords="935,289,1035,317"/>
+<area shape="poly" id="edge6_Node000001_Node000006" title=" " alt="" coords="1050,305,1144,305,1248,296,1281,290,1286,289,1249,301,1144,311,1050,310"/>
+<area shape="rect" id="Node000007" href="$structHmiState.html" title="Coherent, thread&#45;safe HMI view&#45;model snapshot pushed from HmiService to IHmiDevice." alt="" coords="944,342,1026,370"/>
+<area shape="poly" id="edge7_Node000001_Node000007" title=" " alt="" coords="1041,360,1087,362,1140,360,1195,352,1248,336,1282,314,1306,290,1311,288,1285,318,1250,341,1196,358,1141,365,1087,367,1042,365"/>
+<area shape="rect" id="Node000008" href="$structPumpTherapySnapshot.html" title=" " alt="" coords="546,146,717,174"/>
+<area shape="poly" id="edge8_Node000007_Node000008" title=" " alt="" coords="732,143,773,144,815,150,854,164,888,188,901,205,906,222,903,257,899,292,902,309,912,327,927,339,946,349,941,349,924,343,908,330,897,311,894,292,898,257,901,223,896,207,884,192,852,169,813,155,773,149,734,148"/>
+<area shape="rect" id="Node000009" href="$structActiveBolus.html" title="The bolus that is running." alt="" coords="261,6,359,34"/>
+<area shape="poly" id="edge9_Node000008_Node000009" title=" " alt="" coords="373,22,442,33,477,43,511,57,545,76,575,100,621,146,615,146,572,104,542,81,509,61,476,48,441,38,375,27"/>
+<area shape="rect" id="Node000010" href="$structTempBasalRate.html" title=" " alt="" coords="249,62,371,90"/>
+<area shape="poly" id="edge10_Node000008_Node000010" title=" " alt="" coords="386,83,448,93,511,108,559,125,603,145,598,146,557,130,509,113,447,99,387,88"/>
+<area shape="rect" id="Node000011" href="$structSafetyLimits.html" title=" " alt="" coords="258,118,362,146"/>
+<area shape="poly" id="edge11_Node000008_Node000011" title=" " alt="" coords="377,135,548,151,543,154,378,141"/>
+<area shape="rect" id="Node000012" href="$structTimeZoneSetting.html" title="The time zone of the pump." alt="" coords="243,174,376,202"/>
+<area shape="poly" id="edge12_Node000008_Node000012" title=" " alt="" coords="391,185,510,177,553,174,548,176,510,183,393,190"/>
+<area shape="rect" id="Node000013" href="$structPhoneTimeZone.html" title="Offsets reported by the phone: standard time and the daylight saving time that applies right now." alt="" coords="5,174,133,202"/>
+<area shape="poly" id="edge13_Node000012_Node000013" title=" " alt="" coords="147,186,245,186,241,190,149,191"/>
+<area shape="rect" id="Node000014" href="$structInsulinTotals.html" title="Insulin delivered in a period, split by kind." alt="" coords="259,253,361,281"/>
+<area shape="poly" id="edge14_Node000008_Node000014" title=" " alt="" coords="375,270,409,269,444,264,478,254,508,238,517,227,520,215,523,202,532,189,564,173,559,176,536,193,528,204,525,216,522,229,512,242,480,259,445,269,410,274,377,275"/>
+<area shape="rect" id="Node000015" href="$structActiveAnnunciations.html" title="Authoritative list of active annunciations, acknowledgement, and snooze state." alt="" coords="233,309,387,337"/>
+<area shape="poly" id="edge15_Node000008_Node000015" title=" " alt="" coords="402,332,431,330,459,325,485,315,508,299,518,287,522,275,521,248,519,219,522,204,532,189,559,173,554,176,536,193,527,206,524,219,526,247,527,275,523,290,512,303,488,320,460,330,431,336,403,337"/>
+<area shape="rect" id="Node000016" href="$structBatteryStatus.html" title=" " alt="" coords="576,202,687,230"/>
+<area shape="poly" id="edge16_Node000007_Node000016" title=" " alt="" coords="702,213,809,220,856,229,888,243,897,254,901,264,902,286,902,307,905,316,912,326,927,338,946,348,941,348,924,343,908,330,901,319,897,307,897,286,896,266,892,257,885,248,855,234,808,225,703,219"/>
+<area shape="rect" id="Node000017" href="$structBolusProgressUpdate.html" title=" " alt="" coords="552,258,712,286"/>
+<area shape="poly" id="edge17_Node000007_Node000017" title=" " alt="" coords="727,271,807,281,848,291,888,306,900,316,912,326,946,344,941,343,909,330,897,320,885,311,847,297,806,286,727,276"/>
+<area shape="rect" id="Node000018" href="$structCalibrationProgressUpdate.html" title=" " alt="" coords="534,314,729,342"/>
+<area shape="poly" id="edge18_Node000007_Node000018" title=" " alt="" coords="745,335,946,352,941,354,745,340"/>
+<area shape="rect" id="Node000019" href="$structCanceledBolusSummary.html" title="Summary of the most recently stopped/partially&#45;delivered user bolus." alt="" coords="542,370,722,398"/>
+<area shape="poly" id="edge19_Node000007_Node000019" title=" " alt="" coords="737,384,811,382,886,376,946,367,941,368,887,381,811,388,738,389"/>
+<area shape="rect" id="Node000020" href="$structSafetyRejectionEvent.html" title=" " alt="" coords="551,426,712,454"/>
+<area shape="poly" id="edge20_Node000007_Node000020" title=" " alt="" coords="728,439,806,433,846,426,885,415,930,393,964,372,969,370,932,398,887,420,848,431,807,438,728,445"/>
+<area shape="rect" id="Node000021" href="$structAidDisplayState.html" title="Phase 4 CGM/AID display view&#45;model rendered on the main screen when active." alt="" coords="569,482,694,510"/>
+<area shape="poly" id="edge21_Node000007_Node000021" title=" " alt="" coords="710,500,752,500,797,495,843,485,885,468,915,447,941,420,974,372,979,369,945,423,919,451,888,473,844,490,798,501,752,505,710,506"/>
+<area shape="rect" id="Node000022" href="$structBasalTemplateView.html" title=" " alt="" coords="910,538,1060,566"/>
+<area shape="poly" id="edge22_Node000001_Node000022" title=" " alt="" coords="1035,529,1083,506,1138,475,1195,437,1247,393,1269,366,1287,338,1312,291,1316,288,1292,340,1273,370,1251,396,1198,441,1141,480,1085,511,1036,534"/>
+<area shape="rect" id="Node000023" href="$structRequestId.html" title="Chosen by the sender, so it can recognise the answer." alt="" coords="588,538,675,566"/>
+<area shape="poly" id="edge23_Node000022_Node000023" title=" " alt="" coords="690,550,912,552,907,552,691,555"/>
+<area shape="rect" id="Node000024" href="$structBasalProfile.html" title=" " alt="" coords="582,594,681,622"/>
+<area shape="poly" id="edge24_Node000022_Node000024" title=" " alt="" coords="696,603,786,595,886,580,941,567,947,566,887,585,787,600,696,608"/>
 </map>

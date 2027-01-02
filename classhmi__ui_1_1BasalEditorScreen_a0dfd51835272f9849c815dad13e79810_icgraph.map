@@ -1,6 +1,6 @@
 <map id="hmi_ui::BasalEditorScreen::reset" name="hmi_ui::BasalEditorScreen::reset">
 <area shape="rect" id="Node000001" title="Clear internal widget pointers before the parent screen is cleaned." alt="" coords="346,58,537,103"/>
-<area shape="rect" id="Node000002" href="$classhmi__ui_1_1BasalEditorScreen.html#a2f4c4b43ef1d837d44ccf96bb2281a5d" title="Build the basal schedule editor inside parent." alt="" coords="107,27,298,72"/>
+<area shape="rect" id="Node000002" href="$classhmi__ui_1_1BasalEditorScreen.html#a5680295a793c9e4d3084c66eb858cec5" title="Build the basal schedule editor inside parent." alt="" coords="107,27,298,72"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="328,66,299,65,298,59,333,66"/>
 <area shape="rect" id="Node000003" href="$tst__TherapyUxVfb_8cpp.html#a68b388336953716ef5a6ef0a04c6039b" title=" " alt="" coords="5,9,59,37"/>
 <area shape="poly" id="edge5_Node000001_Node000003" title=" " alt="" coords="387,50,345,33,297,18,231,9,165,9,60,21,58,16,164,4,231,4,299,13,347,28,392,50"/>

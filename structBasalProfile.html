@@ -98,6 +98,8 @@ $(function(){initNavTree('structBasalProfile.html','','structBasalProfile-member
 Public Member Functions</h2></td></tr>
 <tr class="memitem:aa4615c0e449790d980e4edbe0b72fbcb" id="r_aa4615c0e449790d980e4edbe0b72fbcb"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa4615c0e449790d980e4edbe0b72fbcb">isValid</a> (float maxBasalRateUph=<a class="el" href="structSafetyLimits.html#a0b1d902145d120b03ea0787e69757fa7">SafetyLimits::HARD_MAX_BASAL_RATE_UPH</a>) const</td></tr>
 <tr class="memdesc:aa4615c0e449790d980e4edbe0b72fbcb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Validate that segments are non-empty, strictly ordered from minute 0, and within <code class="param">maxBasalRateUph</code>.  <br /></td></tr>
+<tr class="memitem:aca3c86668da6643eeb3454ac759b687a" id="r_aca3c86668da6643eeb3454ac759b687a"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aca3c86668da6643eeb3454ac759b687a">totalDailyUnits</a> () const</td></tr>
+<tr class="memdesc:aca3c86668da6643eeb3454ac759b687a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the total daily basal delivery in units across 24 hours.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
@@ -222,6 +224,34 @@ Here is the caller graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="460,1166,448,1233,422,1316,404,1361,380,1404,352,1444,319,1479,302,1490,283,1497,247,1505,246,1499,282,1492,299,1485,315,1474,348,1440,376,1401,399,1358,417,1315,443,1232,457,1171"/>
 </map>
 </div>
+
+</div>
+</div>
+<a id="aca3c86668da6643eeb3454ac759b687a" name="aca3c86668da6643eeb3454ac759b687a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aca3c86668da6643eeb3454ac759b687a">&#9670;&#160;</a></span>totalDailyUnits()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">float BasalProfile::totalDailyUnits </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Compute the total daily basal delivery in units across 24 hours. </p>
+<dl class="section return"><dt>Returns</dt><dd>Total daily basal units (0.0f if empty or invalid segment count). </dd></dl>
 
 </div>
 </div>

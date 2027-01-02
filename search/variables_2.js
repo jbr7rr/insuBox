@@ -12,7 +12,7 @@ var searchData=
   ['basal_5frate_5fchanged_5fevent_9',['BASAL_RATE_CHANGED_EVENT',['../namespacetest__ids__history.html#a98193d6fc841aaa21bebaedc16246673',1,'test_ids_history']]],
   ['basal_5ftick_5finterval_5fsec_10',['BASAL_TICK_INTERVAL_SEC',['../classPumpService.html#aa6dc123ee3a2c41487a2e8e7e5f8f83d',1,'PumpService']]],
   ['basaleditorscreen_11',['basalEditorScreen',['../structInsuBoxHmiDevice_1_1UiInstances.html#a50f2ad6639f28558a468c9db875e91b2',1,'InsuBoxHmiDevice::UiInstances']]],
-  ['basalprofile_12',['basalProfile',['../unionPumpService_1_1ServiceCommand_1_1Payload.html#a1689e2fd796219981532dff88a3648a4',1,'PumpService::ServiceCommand::Payload::basalProfile'],['../structPumpTherapySnapshot.html#a6a0daf1f3125e6e851553acea3f1c6d7',1,'PumpTherapySnapshot::basalProfile']]],
+  ['basalprofile_12',['basalProfile',['../unionPumpService_1_1ServiceCommand_1_1Payload.html#a1689e2fd796219981532dff88a3648a4',1,'PumpService::ServiceCommand::Payload']]],
   ['basaltemplateactivate_13',['basalTemplateActivate',['../unionPumpService_1_1ServiceCommand_1_1Payload.html#a33e6eb841893c68135af4a1a2a38b2e3',1,'PumpService::ServiceCommand::Payload']]],
   ['basaltemplateread_14',['basalTemplateRead',['../unionPumpService_1_1ServiceCommand_1_1Payload.html#a53dbb40119173d283877fd2a274c861d',1,'PumpService::ServiceCommand::Payload']]],
   ['basaltemplatereset_15',['basalTemplateReset',['../unionPumpService_1_1ServiceCommand_1_1Payload.html#abef005523012a146f4514314a49ae2bd',1,'PumpService::ServiceCommand::Payload']]],

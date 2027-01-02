@@ -1,11 +1,9 @@
 <map id="include/hmi/BasalScheduleDraft.h" name="include/hmi/BasalScheduleDraft.h">
-<area shape="rect" id="Node000001" title=" " alt="" coords="392,5,588,50"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="328,5,524,50"/>
 <area shape="rect" id="Node000002" href="$BasalEditorScreen_8h.html" title=" " alt="" coords="242,98,397,143"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="438,57,361,100,359,95,433,59"/>
-<area shape="rect" id="Node000006" href="$StatusScreen_8cpp.html" title=" " alt="" coords="422,98,559,143"/>
-<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="492,64,492,99,488,96,488,68"/>
-<area shape="rect" id="Node000007" href="$tst__BasalScheduleDraft_8cpp.html" title=" " alt="" coords="583,98,808,143"/>
-<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="554,54,649,97,644,98,553,59"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="391,59,346,100,344,95,387,62"/>
+<area shape="rect" id="Node000006" href="$tst__BasalScheduleDraft_8cpp.html" title=" " alt="" coords="422,98,647,143"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="464,57,511,98,506,97,463,62"/>
 <area shape="rect" id="Node000003" href="$InsuBoxHmiDevice_8cpp.html" title=" " alt="" coords="5,191,210,235"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="257,148,159,193,157,188,252,150"/>
 <area shape="rect" id="Node000004" href="$BasalEditorScreen_8cpp.html" title=" " alt="" coords="234,191,405,235"/>

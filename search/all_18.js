@@ -22,7 +22,7 @@ var searchData=
   ['onalarmsnoozed_19',['onAlarmSnoozed',['../classAlarmAudioManager.html#aaf99d59d2f236cc99da051352abba1b2',1,'AlarmAudioManager']]],
   ['onanswer_20',['onAnswer',['../classIdsCommandHandler.html#aaa63c1c33dcdd4f6f1ab93da877da04c',1,'IdsCommandHandler']]],
   ['onback_21',['onBack',['../structhmi__ui_1_1PairPhoneCallbacks.html#a7edd977a0d1452ef520c9971afcc7e37',1,'hmi_ui::PairPhoneCallbacks']]],
-  ['onbasaltemplateview_22',['onBasalTemplateView',['../classInsulinDeliveryDevice.html#a9d04ae64615df2ff421236c3c8ff6e35',1,'InsulinDeliveryDevice']]],
+  ['onbasaltemplateview_22',['onBasalTemplateView',['../classInsulinDeliveryDevice.html#a9d04ae64615df2ff421236c3c8ff6e35',1,'InsulinDeliveryDevice::onBasalTemplateView()'],['../classIHmiDevice.html#aa5e5ba16e365713cfbb6c14014d81563',1,'IHmiDevice::onBasalTemplateView()']]],
   ['onbatterystatus_23',['onBatteryStatus',['../classIPowerCallback.html#a9fb1bcd58d167acdef220449c30c0e0e',1,'IPowerCallback::onBatteryStatus()'],['../classPowerService.html#aec800fbaa22f29ddb64a2024b7c6d63e',1,'PowerService::onBatteryStatus()']]],
   ['onbolus_24',['onBolus',['../structhmi__ui_1_1MainScreenCallbacks.html#a09fda64c4d546d2cf2725d4aeb23b76d',1,'hmi_ui::MainScreenCallbacks']]],
   ['onbolusanswer_25',['onBolusAnswer',['../classIdsReadModel.html#ad7b17e339c4e87a314ee209d6888a446',1,'IdsReadModel']]],

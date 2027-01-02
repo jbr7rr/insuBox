@@ -6,7 +6,6 @@ var structPumpTherapySnapshot =
     [ "activeMode", "structPumpTherapySnapshot.html#a2eec81318465cfff2c8c9a55cb871bf7", null ],
     [ "activeTbr", "structPumpTherapySnapshot.html#acc148b5015ea8925816a603adbb04c28", null ],
     [ "annunciations", "structPumpTherapySnapshot.html#a3fb858f61d3eb88dde6a93956a167d6a", null ],
-    [ "basalProfile", "structPumpTherapySnapshot.html#a6a0daf1f3125e6e851553acea3f1c6d7", null ],
     [ "basalTemplateRevision", "structPumpTherapySnapshot.html#a21db43f50b44306ad364efaac5402bbe", null ],
     [ "calibrated", "structPumpTherapySnapshot.html#a70bf4c808b69496ffc49746df57e7c16", null ],
     [ "clockJumpLatched", "structPumpTherapySnapshot.html#a24ebcf3dfa00016c0a75fdd994b24632", null ],
@@ -38,6 +37,7 @@ var structPumpTherapySnapshot =
     [ "timeZone", "structPumpTherapySnapshot.html#a9220d59c7b6814b28ed9192268ea8117", null ],
     [ "today", "structPumpTherapySnapshot.html#a55b3cc1324854b709aa6adbe1d20af82", null ],
     [ "todayValid", "structPumpTherapySnapshot.html#aa54c0fa3d6cf2734f434df18306f39b2", null ],
+    [ "totalDailyBasalUnits", "structPumpTherapySnapshot.html#a9f0b53ef6789eb5d3e60f52dd0d2560f", null ],
     [ "usbConnected", "structPumpTherapySnapshot.html#a25594f204edfa6498e0350114aefc628", null ],
     [ "waitingPhoneZone", "structPumpTherapySnapshot.html#a6924062bbb6907f73c23f810ae7a90f3", null ]
 ];

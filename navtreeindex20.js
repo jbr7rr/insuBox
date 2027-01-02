@@ -1,5 +1,14 @@
 var NAVTREEINDEX20 =
 {
+"structBasalProfileTemplates.html#a80fd43d1f261b49785356404db0b1ce1":[8,0,27,6],
+"structBasalProfileTemplates.html#a9461b9ac1283397efa7dee28a86fc9f9":[8,0,27,2],
+"structBasalProfileTemplates.html#a9eb4f7bffcc17d6b6974c98ed8ed5a7c":[8,0,27,1],
+"structBasalProfileTemplates.html#aa885fc632e0482952dec2721813a1a9d":[8,0,27,3],
+"structBasalProfileTemplates.html#aeb9edc58069c49b3cb345b9642f4ad38":[8,0,27,5],
+"structBasalProfileUpdate.html":[8,0,29],
+"structBasalProfileUpdate.html#a11c9f61502c7dd7d2c802d7300b2f9a8":[8,0,29,2],
+"structBasalProfileUpdate.html#a29816a228b55aeb1a371fbe0795f7131":[8,0,29,3],
+"structBasalProfileUpdate.html#acaa6e231c99b90d040095a4c7862dd72":[8,0,29,0],
 "structBasalProfileUpdate.html#af58f5abf2fbc5ea7e4beeeeb3d1a02b0":[8,0,29,1],
 "structBasalSegment.html":[8,0,32],
 "structBasalSegment.html#a45a5177dc974c5832e5b251b037976fe":[8,0,32,1],
@@ -240,14 +249,5 @@ var NAVTREEINDEX20 =
 "structIdsCommand.html":[8,0,99],
 "structIdsCommand.html#a1053604e5ffb735d3ffdc509d853605f":[8,0,99,8],
 "structIdsCommand.html#a176087be23e7cab284d1d790efd549f1":[8,0,99,10],
-"structIdsCommand.html#a1cdff4f9f31cd87e5fb26c1a1cadb9de":[8,0,99,6],
-"structIdsCommand.html#a2a28fe239cc611c840ca39ec40e13262":[8,0,99,12],
-"structIdsCommand.html#a3cd892f95725ab9dc1f2e845bde2b395":[8,0,99,5],
-"structIdsCommand.html#a4b831a723ef0ce62589ee9ed72d03b0a":[8,0,99,7],
-"structIdsCommand.html#a4cc4a46127445f05d83fe573f983c0bd":[8,0,99,9],
-"structIdsCommand.html#a4d1e23a578053060897279a604d6981b":[8,0,99,0],
-"structIdsCommand.html#a90ff6ab40e9838fe47e27a8c19a1ae74":[8,0,99,13],
-"structIdsCommand.html#a9955ad867921247497c496402676cac4":[8,0,99,1],
-"structIdsCommand.html#a9d9eb8a4a654b5e91cf7a2da09d40db7":[8,0,99,2],
-"structIdsCommand.html#ab2b03716843777938c5efa481079771e":[8,0,99,3]
+"structIdsCommand.html#a1cdff4f9f31cd87e5fb26c1a1cadb9de":[8,0,99,6]
 };

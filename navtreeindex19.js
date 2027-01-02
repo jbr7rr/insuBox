@@ -1,5 +1,13 @@
 var NAVTREEINDEX19 =
 {
+"namespacetest__phone.html#a0e98ee2478bd0754d6d40b1797b67941":[7,0,38,5],
+"namespacetest__phone.html#a16543fb31bfa3e55142cfd1282e35fa4":[7,0,38,1],
+"namespacetest__phone.html#a4e6a11238342d81c2a9afde79a1009be":[7,0,38,3],
+"namespacetest__phone.html#abff91b55e48fbb4c6ec959c71d126846":[7,0,38,6],
+"namespacetest__phone.html#acee2fe42bc7393e97102bfe4226cbb53":[7,0,38,2],
+"namespacetest__phone.html#ad1921e6da9a6a7bba84fc0f3b77df943":[7,0,38,4],
+"namespacetest__status.html":[7,0,39],
+"namespacetest__status.html#a16370dd50742e677b06a667b8271d640":[7,0,39,17],
 "namespacetest__status.html#a1d0cf06c2e14bc7c7e0e2a5224431d72":[7,0,39,9],
 "namespacetest__status.html#a1ea83155e4990b122feb0d6139db09bb":[7,0,39,5],
 "namespacetest__status.html#a23d4379d3ca3d43b2bdfd840c8aacd0e":[7,0,39,25],
@@ -227,9 +235,10 @@ var NAVTREEINDEX19 =
 "structBasalBucket.html#a200d64da7764fa6808ca489f8646e0b6":[8,0,24,1],
 "structBasalBucket.html#a9270d134d22229b69edf8b44b3e63d4f":[8,0,24,0],
 "structBasalProfile.html":[8,0,25],
-"structBasalProfile.html#a3c2daca05be0c851fe09fdae0c4bec84":[8,0,25,2],
+"structBasalProfile.html#a3c2daca05be0c851fe09fdae0c4bec84":[8,0,25,3],
 "structBasalProfile.html#aa4615c0e449790d980e4edbe0b72fbcb":[8,0,25,0],
-"structBasalProfile.html#aecbdf40441e2f9b3011399b5e7a8f8bf":[8,0,25,1],
+"structBasalProfile.html#aca3c86668da6643eeb3454ac759b687a":[8,0,25,1],
+"structBasalProfile.html#aecbdf40441e2f9b3011399b5e7a8f8bf":[8,0,25,2],
 "structBasalProfileRecord.html":[8,0,26],
 "structBasalProfileRecord.html#a16e4128de15013988f87230fefc2a272":[8,0,26,3],
 "structBasalProfileRecord.html#a475ce5384abed41c1081d73e8c89a753":[8,0,26,4],
@@ -240,14 +249,5 @@ var NAVTREEINDEX19 =
 "structBasalProfileRecord_1_1Block.html#adcbc886d4be7a21ad1837cd7027626bb":[8,0,26,0,0],
 "structBasalProfileTemplates.html":[8,0,27],
 "structBasalProfileTemplates.html#a2362ab2b3dd6d6f8875efe4a8a268c12":[8,0,27,0],
-"structBasalProfileTemplates.html#a23782f007b957c4bc5de9aeb51be654e":[8,0,27,4],
-"structBasalProfileTemplates.html#a80fd43d1f261b49785356404db0b1ce1":[8,0,27,6],
-"structBasalProfileTemplates.html#a9461b9ac1283397efa7dee28a86fc9f9":[8,0,27,2],
-"structBasalProfileTemplates.html#a9eb4f7bffcc17d6b6974c98ed8ed5a7c":[8,0,27,1],
-"structBasalProfileTemplates.html#aa885fc632e0482952dec2721813a1a9d":[8,0,27,3],
-"structBasalProfileTemplates.html#aeb9edc58069c49b3cb345b9642f4ad38":[8,0,27,5],
-"structBasalProfileUpdate.html":[8,0,29],
-"structBasalProfileUpdate.html#a11c9f61502c7dd7d2c802d7300b2f9a8":[8,0,29,2],
-"structBasalProfileUpdate.html#a29816a228b55aeb1a371fbe0795f7131":[8,0,29,3],
-"structBasalProfileUpdate.html#acaa6e231c99b90d040095a4c7862dd72":[8,0,29,0]
+"structBasalProfileTemplates.html#a23782f007b957c4bc5de9aeb51be654e":[8,0,27,4]
 };

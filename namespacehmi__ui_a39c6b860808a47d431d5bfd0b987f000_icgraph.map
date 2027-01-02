@@ -20,7 +20,7 @@
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="987,1383,980,1391,965,1409,958,1429,950,1448,932,1465,879,1486,834,1489,787,1480,731,1465,655,1443,598,1419,545,1385,482,1336,442,1300,406,1259,356,1190,356,1185,411,1256,446,1296,486,1332,548,1381,600,1414,656,1438,732,1460,788,1474,834,1483,878,1480,929,1460,946,1445,953,1427,961,1407,977,1387,983,1386"/>
 <area shape="rect" id="Node000004" href="$classhmi__ui_1_1BasalEditorScreen.html#a1abd9420b5d8e1b644a369d55fa757fa" title=" " alt="" coords="5,1004,197,1049"/>
 <area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="298,1133,251,1098,195,1063,172,1052,170,1047,198,1059,254,1094,303,1132"/>
-<area shape="rect" id="Node000005" href="$classhmi__ui_1_1BasalEditorScreen.html#a2f4c4b43ef1d837d44ccf96bb2281a5d" title="Build the basal schedule editor inside parent." alt="" coords="5,1073,197,1118"/>
+<area shape="rect" id="Node000005" href="$classhmi__ui_1_1BasalEditorScreen.html#a5680295a793c9e4d3084c66eb858cec5" title="Build the basal schedule editor inside parent." alt="" coords="5,1073,197,1118"/>
 <area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="244,1139,182,1121,180,1116,248,1136"/>
 <area shape="rect" id="Node000009" href="$classhmi__ui_1_1BasalEditorScreen.html#a39afb0c2ad99c877f3aeb3dce7cd77d7" title="Open the Add Segment view programmatically (for tests)." alt="" coords="5,1143,197,1187"/>
 <area shape="poly" id="edge5_Node000003_Node000009" title=" " alt="" coords="227,1167,199,1167,196,1163,231,1163"/>

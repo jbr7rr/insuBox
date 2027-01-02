@@ -1,5 +1,13 @@
 var NAVTREEINDEX10 =
 {
+"classhmi__ui_1_1BasalEditorScreen.html#a8e7cea5518c025d79a663cba850eadc8":[8,0,2,4,37],
+"classhmi__ui_1_1BasalEditorScreen.html#a8fe32528982cba965401977821c3ee5e":[7,0,14,4,13],
+"classhmi__ui_1_1BasalEditorScreen.html#a8fe32528982cba965401977821c3ee5e":[8,0,2,4,13],
+"classhmi__ui_1_1BasalEditorScreen.html#a94bf7b80e9971914c2a364eea50f3bc7":[7,0,14,4,50],
+"classhmi__ui_1_1BasalEditorScreen.html#a94bf7b80e9971914c2a364eea50f3bc7":[8,0,2,4,50],
+"classhmi__ui_1_1BasalEditorScreen.html#aa53854349ed70d387b8f5997ff626d0d":[7,0,14,4,33],
+"classhmi__ui_1_1BasalEditorScreen.html#aa53854349ed70d387b8f5997ff626d0d":[8,0,2,4,33],
+"classhmi__ui_1_1BasalEditorScreen.html#aa5394ec9d0feb158ef93d995c7591432":[7,0,14,4,55],
 "classhmi__ui_1_1BasalEditorScreen.html#aa5394ec9d0feb158ef93d995c7591432":[8,0,2,4,55],
 "classhmi__ui_1_1BasalEditorScreen.html#aa6240bc1cde31cb7ae5e4dda1e7a5f25":[7,0,14,4,22],
 "classhmi__ui_1_1BasalEditorScreen.html#aa6240bc1cde31cb7ae5e4dda1e7a5f25":[8,0,2,4,22],
@@ -241,13 +249,5 @@ var NAVTREEINDEX10 =
 "classhmi__ui_1_1MainScreen.html#a8cbdb9a580774371738f56eac02fd2c7":[8,0,2,13,37],
 "classhmi__ui_1_1MainScreen.html#a9b59ccd2feded0c40c465eb90c30249f":[7,0,14,13,28],
 "classhmi__ui_1_1MainScreen.html#a9b59ccd2feded0c40c465eb90c30249f":[8,0,2,13,28],
-"classhmi__ui_1_1MainScreen.html#a9cf41962cd51e12789d411c36423f699":[7,0,14,13,8],
-"classhmi__ui_1_1MainScreen.html#a9cf41962cd51e12789d411c36423f699":[8,0,2,13,8],
-"classhmi__ui_1_1MainScreen.html#ab5512971423f8e4e77dc3b48752972b3":[7,0,14,13,23],
-"classhmi__ui_1_1MainScreen.html#ab5512971423f8e4e77dc3b48752972b3":[8,0,2,13,23],
-"classhmi__ui_1_1MainScreen.html#abaa30613df1e681322cae2b20d1a9c18":[7,0,14,13,2],
-"classhmi__ui_1_1MainScreen.html#abaa30613df1e681322cae2b20d1a9c18":[8,0,2,13,2],
-"classhmi__ui_1_1MainScreen.html#ad6ee7f3804604ac31f2b64f1806bd410":[7,0,14,13,27],
-"classhmi__ui_1_1MainScreen.html#ad6ee7f3804604ac31f2b64f1806bd410":[8,0,2,13,27],
-"classhmi__ui_1_1MainScreen.html#ad984beed484fa1bbd9b88c4cba217f17":[7,0,14,13,4]
+"classhmi__ui_1_1MainScreen.html#a9cf41962cd51e12789d411c36423f699":[7,0,14,13,8]
 };

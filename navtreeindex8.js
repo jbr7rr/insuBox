@@ -1,5 +1,13 @@
 var NAVTREEINDEX8 =
 {
+"classSafetySupervisor.html#a856c64ca1e37192ad11f67aa09edc7bc":[8,0,162,13],
+"classSafetySupervisor.html#a876a8edd8c133de4075505bd0d20261a":[8,0,162,10],
+"classSafetySupervisor.html#a87b8faaa72d4c07c043e529ecdc4e4e0":[8,0,162,33],
+"classSafetySupervisor.html#a8c4a9056567fcc23ea41e5c5eab95f1b":[8,0,162,41],
+"classSafetySupervisor.html#a907206390bfdcf83ce87530765ae121c":[8,0,162,36],
+"classSafetySupervisor.html#a91f522b1cad6c6ad7a9904dc841d4aed":[8,0,162,39],
+"classSafetySupervisor.html#a92685957238d8874a9c4c4f86561dc54":[8,0,162,34],
+"classSafetySupervisor.html#a92effb9130dbdd153ed3c2821c8f05f2":[8,0,162,62],
 "classSafetySupervisor.html#a940dca224f9076abcd6220ec925f8d32":[8,0,162,46],
 "classSafetySupervisor.html#a956db1291b6483870a37d6da42497462":[8,0,162,65],
 "classSafetySupervisor.html#a97b0887ad9726d8ffec51a10393459cd":[8,0,162,3],
@@ -241,13 +249,5 @@ var NAVTREEINDEX8 =
 "classble__common_1_1phone_1_1ScanningController.html#ab671a64bf5273a85d672d35b5c5a44cf":[7,0,2,2,0,2],
 "classble__common_1_1phone_1_1ScanningController.html#ab671a64bf5273a85d672d35b5c5a44cf":[8,0,0,1,0,2],
 "classble__common_1_1phone_1_1ScanningController.html#acd7ad97a5e347eb12ce2dde7af8ae2ab":[7,0,2,2,0,5],
-"classble__common_1_1phone_1_1ScanningController.html#acd7ad97a5e347eb12ce2dde7af8ae2ab":[8,0,0,1,0,5],
-"classble__common_1_1phone_1_1VirtualAdapter.html":[7,0,2,2,1],
-"classble__common_1_1phone_1_1VirtualAdapter.html":[8,0,0,1,1],
-"classble__common_1_1phone_1_1VirtualAdapter.html#a2ec233d19f687ac458ff30d58bb3433f":[7,0,2,2,1,3],
-"classble__common_1_1phone_1_1VirtualAdapter.html#a2ec233d19f687ac458ff30d58bb3433f":[8,0,0,1,1,3],
-"classble__common_1_1phone_1_1VirtualAdapter.html#a36001679f0fe169e9786002aabfa9dd9":[7,0,2,2,1,2],
-"classble__common_1_1phone_1_1VirtualAdapter.html#a36001679f0fe169e9786002aabfa9dd9":[8,0,0,1,1,2],
-"classble__common_1_1phone_1_1VirtualAdapter.html#a7c82633cd98e78b5aa71fc079c1b7a25":[7,0,2,2,1,0],
-"classble__common_1_1phone_1_1VirtualAdapter.html#a7c82633cd98e78b5aa71fc079c1b7a25":[8,0,0,1,1,0]
+"classble__common_1_1phone_1_1ScanningController.html#acd7ad97a5e347eb12ce2dde7af8ae2ab":[8,0,0,1,0,5]
 };
