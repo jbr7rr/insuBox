@@ -518,29 +518,17 @@ namespace hmi_ui
     {
         const bool valid = mDraft.isValid(maxRateUph());
 
-        lv_obj_t *title = lv_label_create(mRoot);
+        char saveTitle[28];
         if (BasalProfileTemplates::isValidTemplateNumber(mTemplateNumber))
         {
-            char saveTitle[28];
             snprintf(saveTitle, sizeof(saveTitle), "Save Profile %u?", static_cast<unsigned>(mTemplateNumber));
-            lv_label_set_text(title, saveTitle);
         }
         else
         {
-            lv_label_set_text(title, "Save Basal Schedule?");
+            snprintf(saveTitle, sizeof(saveTitle), "Save Basal Schedule?");
         }
-        lv_obj_set_style_text_font(title, fontSm(), LV_PART_MAIN);
-        lv_obj_set_style_text_color(title, colorViolet(), LV_PART_MAIN);
-        lv_obj_set_pos(title, 8, 6);
-
         char tdbBuf[32];
         snprintf(tdbBuf, sizeof(tdbBuf), "Daily: %.2f U/d", static_cast<double>(mDraft.totalDailyBasalUnits()));
-        lv_obj_t *tdbLbl = lv_label_create(mRoot);
-        lv_label_set_text(tdbLbl, tdbBuf);
-        lv_obj_set_style_text_font(tdbLbl, fontSm(), LV_PART_MAIN);
-        lv_obj_set_style_text_color(tdbLbl, colorTextPrimary(), LV_PART_MAIN);
-        lv_obj_set_pos(tdbLbl, 8, 28);
-
         char detailBuf[32];
         if (valid)
         {
@@ -551,14 +539,19 @@ namespace hmi_ui
         {
             snprintf(detailBuf, sizeof(detailBuf), "Exceeds max %.2f U/h", static_cast<double>(maxRateUph()));
         }
-        lv_obj_t *detail = lv_label_create(mRoot);
-        lv_label_set_text(detail, detailBuf);
-        lv_obj_set_style_text_font(detail, fontXs(), LV_PART_MAIN);
-        lv_obj_set_style_text_color(detail, valid ? colorTextMuted() : colorRed(), LV_PART_MAIN);
-        lv_obj_set_pos(detail, 8, 54);
 
-        mPrimaryBtn = createActionBtn(
-            mRoot, "Save", false, ACTION_COL_X, ACTION_TOP_Y, ACTION_BTN_WIDTH, ACTION_BTN_HEIGHT,
+        ConfirmDialogConfig cfg{};
+        cfg.title = saveTitle;
+        cfg.body = tdbBuf;
+        cfg.hint = detailBuf;
+        cfg.confirmText = "Save";
+        cfg.cancelText = "Back";
+        cfg.hintColor = colorRed();
+        cfg.useCustomHintColor = !valid;
+        cfg.focusConfirm = valid;
+
+        const auto btns = buildConfirmDialog(
+            mRoot, cfg,
             [](lv_event_t *e) {
                 auto *self = static_cast<BasalEditorScreen *>(lv_event_get_user_data(e));
                 if (self != nullptr && self->mDraft.isValid(self->maxRateUph()) && self->mCallbacks.onSave != nullptr)
@@ -567,10 +560,6 @@ namespace hmi_ui
                                             self->mExpectedRevision);
                 }
             },
-            this);
-
-        mSecondaryBtn = createActionBtn(
-            mRoot, "Back", false, ACTION_COL_X, ACTION_BOT_Y, ACTION_BTN_WIDTH, ACTION_BTN_HEIGHT,
             [](lv_event_t *e) {
                 auto *self = static_cast<BasalEditorScreen *>(lv_event_get_user_data(e));
                 if (self != nullptr)
@@ -580,8 +569,7 @@ namespace hmi_ui
                 }
             },
             this);
-
-        lv_group_focus_obj(valid ? mPrimaryBtn : mSecondaryBtn);
-        lv_group_set_editing(lv_group_get_default(), false);
+        mPrimaryBtn = btns.confirmBtn;
+        mSecondaryBtn = btns.cancelBtn;
     }
 } // namespace hmi_ui

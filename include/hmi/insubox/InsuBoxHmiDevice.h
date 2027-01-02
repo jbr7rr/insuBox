@@ -14,10 +14,12 @@
 namespace hmi_ui
 {
     class AlarmOverlay;
+    struct AlarmOverlayContent;
     class BasalEditorScreen;
     class BolusScreen;
     struct HoldConfirmConfig;
     class HoldConfirmScreen;
+    enum class HoldConfirmTone : uint8_t;
     class KeylockOverlay;
     class KeylockState;
     class MainScreen;
@@ -167,6 +169,9 @@ private:
     void clearActiveScreen();
     void openHoldConfirm(PendingConfirmKind kind, const hmi_ui::HoldConfirmConfig &config,
                          void (*onConfirmed)(InsuBoxHmiDevice *), void (*onCancel)(InsuBoxHmiDevice *));
+    void openSimpleHoldConfirm(PendingConfirmKind kind, const char *title, const char *subtitle,
+                               hmi_ui::HoldConfirmTone tone, void (*onConfirmed)(InsuBoxHmiDevice *),
+                               void (*onCancel)(InsuBoxHmiDevice *));
     void showMainScreen();
     void showBolusScreen();
     void showBolusConfirmScreen();
@@ -211,6 +216,7 @@ private:
     void leavePairPhoneScreen();
     void refreshNotifications();
     void prepareModalTakeover();
+    void showNoticeOverlay(ActiveOverlayKind kind, const hmi_ui::AlarmOverlayContent &content, bool wakeDisplay = true);
     void showAlarmOverlay(const AlarmMetadata &alarm, uint8_t unackCount);
     void showCanceledBolusOverlay(const CanceledBolusSummary &summary);
     void showCalibrationResultOverlay(CalibrationOutcome outcome);

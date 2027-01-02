@@ -480,55 +480,38 @@ namespace hmi_ui
 
     void SafetyLimitsScreen::buildConfirmSaveView()
     {
-        lv_obj_set_layout(mRoot, LV_LAYOUT_NONE);
-
-        lv_obj_t *title = lv_label_create(mRoot);
-        lv_label_set_text(title, "Save Safety Limits?");
-        lv_obj_set_style_text_font(title, fontSm(), LV_PART_MAIN);
-        lv_obj_set_style_text_color(title, colorViolet(), LV_PART_MAIN);
-        lv_obj_set_pos(title, 8, 6);
-
         char mainBuf[36];
         snprintf(mainBuf, sizeof(mainBuf), "%s  B:%.1f  R:%.1f", patientTypeLabel(mDraft.patientType),
                  static_cast<double>(mDraft.maxSingleBolusUnits), static_cast<double>(mDraft.maxBasalRateUph));
-        lv_obj_t *summary = lv_label_create(mRoot);
-        lv_label_set_text(summary, mainBuf);
-        lv_obj_set_style_text_font(summary, fontSm(), LV_PART_MAIN);
-        lv_obj_set_style_text_color(summary, colorTextPrimary(), LV_PART_MAIN);
-        lv_obj_set_pos(summary, 8, 28);
-
         char subBuf[36];
         snprintf(subBuf, sizeof(subBuf), "1h: %.1f U  Low: %.0f U", static_cast<double>(mDraft.maxHourlyDeliveryUnits),
                  static_cast<double>(mDraft.lowReservoirWarningUnits));
-        lv_obj_t *detail = lv_label_create(mRoot);
-        lv_label_set_text(detail, subBuf);
-        lv_obj_set_style_text_font(detail, fontXs(), LV_PART_MAIN);
-        lv_obj_set_style_text_color(detail, colorTextMuted(), LV_PART_MAIN);
-        lv_obj_set_pos(detail, 8, 54);
 
-        mPrimaryBtn = createActionBtn(
-            mRoot, "Save", false, ACTION_COL_X, ACTION_TOP_Y, ACTION_BTN_WIDTH, ACTION_BTN_HEIGHT,
-            [](lv_event_t *e) {
-                auto *self = static_cast<SafetyLimitsScreen *>(lv_event_get_user_data(e));
-                if (self != nullptr && self->mCallbacks.onSaveLimits != nullptr)
-                {
-                    self->mCallbacks.onSaveLimits(self->mCallbacks.userData, self->mDraft);
-                }
-            },
-            this);
+        ConfirmDialogConfig cfg{};
+        cfg.title = "Save Safety Limits?";
+        cfg.body = mainBuf;
+        cfg.hint = subBuf;
+        cfg.confirmText = "Save";
+        cfg.cancelText = "Back";
 
-        createActionBtn(
-            mRoot, "Back", false, ACTION_COL_X, ACTION_BOT_Y, ACTION_BTN_WIDTH, ACTION_BTN_HEIGHT,
-            [](lv_event_t *e) {
-                auto *self = static_cast<SafetyLimitsScreen *>(lv_event_get_user_data(e));
-                if (self != nullptr)
-                {
-                    self->mViewMode = ViewMode::OVERVIEW;
-                    self->rebuildView();
-                }
-            },
-            this);
-
-        lv_group_focus_obj(mPrimaryBtn);
+        mPrimaryBtn = buildConfirmDialog(
+                          mRoot, cfg,
+                          [](lv_event_t *e) {
+                              auto *self = static_cast<SafetyLimitsScreen *>(lv_event_get_user_data(e));
+                              if (self != nullptr && self->mCallbacks.onSaveLimits != nullptr)
+                              {
+                                  self->mCallbacks.onSaveLimits(self->mCallbacks.userData, self->mDraft);
+                              }
+                          },
+                          [](lv_event_t *e) {
+                              auto *self = static_cast<SafetyLimitsScreen *>(lv_event_get_user_data(e));
+                              if (self != nullptr)
+                              {
+                                  self->mViewMode = ViewMode::OVERVIEW;
+                                  self->rebuildView();
+                              }
+                          },
+                          this)
+                          .confirmBtn;
     }
 } // namespace hmi_ui

@@ -112,6 +112,50 @@ namespace hmi_ui
                               int32_t h, lv_event_cb_t clickCb, void *userData);
 
     /**
+     * @brief Configuration for a Design K click-to-confirm OK/Cancel dialog (`284 x 76 px`).
+     */
+    struct ConfirmDialogConfig
+    {
+        const char *title{nullptr};
+        const char *body{nullptr};
+        const char *hint{nullptr};
+        const char *confirmText{"OK"};
+        const char *cancelText{"Back"};
+        lv_color_t titleColor{};
+        lv_color_t hintColor{};
+        bool useCustomTitleColor{false};
+        bool useCustomHintColor{false};
+        bool confirmDanger{false};
+        bool focusConfirm{true};
+        bool preserveFocus{false};
+    };
+
+    /**
+     * @brief Action buttons created by `buildConfirmDialog()`.
+     */
+    struct ConfirmDialogButtons
+    {
+        lv_obj_t *confirmBtn{nullptr};
+        lv_obj_t *cancelBtn{nullptr};
+    };
+
+    /**
+     * @brief Build a standard Design K click-to-confirm dialog inside @p parent.
+     *
+     * @details If @p parent is a top-level LVGL screen, wraps it in a full-screen black
+     * `createPageRoot(parent)` container automatically so the background is never grey.
+     *
+     * @param parent Screen or page root container.
+     * @param config Dialog text, colors, and focus options.
+     * @param onConfirm Click callback for the top confirm button.
+     * @param onCancel Click callback for the bottom cancel/back button.
+     * @param userData User data passed to both callbacks.
+     * @return Pointers to the created confirm and cancel buttons.
+     */
+    ConfirmDialogButtons buildConfirmDialog(lv_obj_t *parent, const ConfirmDialogConfig &config,
+                                            lv_event_cb_t onConfirm, lv_event_cb_t onCancel, void *userData);
+
+    /**
      * @brief Resolve the active maximum basal rate limit in 0.01 U/h units (clamped to hard safety bounds).
      *
      * @param state Current HMI state snapshot.
