@@ -24,8 +24,10 @@ namespace
         uint8_t lastReadTemplate{0U};
         int basalTemplateActivates{0};
         uint8_t lastActivatedTemplate{0U};
+        uint32_t lastActivatedRevision{0U};
         int basalTemplateResets{0};
         uint8_t lastResetTemplate{0U};
+        uint32_t lastResetRevision{0U};
         int basalProfileUpdates{0};
         uint8_t lastSavedTemplate{0U};
         uint32_t lastSavedRevision{0U};
@@ -68,15 +70,17 @@ namespace
             ++basalTemplateReads;
             lastReadTemplate = templateNumber;
         }
-        void basalTemplateActivateRequest(uint8_t templateNumber) override
+        void basalTemplateActivateRequest(uint8_t templateNumber, uint32_t expectedRevision) override
         {
             ++basalTemplateActivates;
             lastActivatedTemplate = templateNumber;
+            lastActivatedRevision = expectedRevision;
         }
-        void basalTemplateResetRequest(uint8_t templateNumber) override
+        void basalTemplateResetRequest(uint8_t templateNumber, uint32_t expectedRevision) override
         {
             ++basalTemplateResets;
             lastResetTemplate = templateNumber;
+            lastResetRevision = expectedRevision;
         }
         void safetyLimitsUpdateRequest(const SafetyLimits &) override {}
         void enterUpdateModeRequest() override {}
@@ -880,15 +884,33 @@ TEST_F(InsuBoxHmiDeviceTest, basalProfilesMenu_Should_ListSlotsCreateEmptyActiva
     press(INPUT_KEY_ENTER); // Activate slot 2
     EXPECT_EQ(sCallback.basalTemplateActivates, activatesBefore + 1);
     EXPECT_EQ(sCallback.lastActivatedTemplate, 2U);
+    EXPECT_EQ(sCallback.lastActivatedRevision, 7U);
     ASSERT_TRUE(shows("Basal Profiles"));
 
-    // Act 4: pump snapshot confirms slot 2 active; reset now-inactive slot 1 via HoldConfirm
+    // Act 4: pump snapshot confirms slot 2 active; a revision change mid-hold must cancel Reset
     mState.pump.activeBasalTemplate = 2U;
     mState.pump.basalTemplateRevision = 8U;
     update();
     ASSERT_TRUE(shows("Profile 2 (Active)"));
     press(INPUT_KEY_UP);    // Focus Profile 1
-    press(INPUT_KEY_ENTER); // Open Profile 1
+    press(INPUT_KEY_ENTER); // Open Profile 1 (revision 8)
+    ASSERT_TRUE(shows("Reset"));
+    press(INPUT_KEY_DOWN);  // Focus Activate
+    press(INPUT_KEY_DOWN);  // Focus Reset
+    press(INPUT_KEY_ENTER); // Open Reset Profile 1 confirm
+    ASSERT_TRUE(shows("Reset Profile 1"));
+    (void)input_report_key(nullptr, INPUT_KEY_ENTER, 1, true, K_FOREVER);
+    k_msleep(400);
+    mState.pump.basalTemplateRevision = 9U; // Phone replaced a schedule mid-hold
+    update();
+    k_msleep(1200);
+    (void)input_report_key(nullptr, INPUT_KEY_ENTER, 0, true, K_FOREVER);
+    k_msleep(100);
+    EXPECT_EQ(sCallback.basalTemplateResets, resetsBefore);
+    ASSERT_TRUE(shows("Basal Profiles"));
+
+    // Re-open Profile 1 at revision 9 and complete the hold -> Reset dispatches with revision 9
+    press(INPUT_KEY_ENTER); // Focus is still on Profile 1
     ASSERT_TRUE(shows("Reset"));
     press(INPUT_KEY_DOWN);  // Focus Activate
     press(INPUT_KEY_DOWN);  // Focus Reset
@@ -900,6 +922,7 @@ TEST_F(InsuBoxHmiDeviceTest, basalProfilesMenu_Should_ListSlotsCreateEmptyActiva
     k_msleep(100);
     EXPECT_EQ(sCallback.basalTemplateResets, resetsBefore + 1);
     EXPECT_EQ(sCallback.lastResetTemplate, 1U);
+    EXPECT_EQ(sCallback.lastResetRevision, 9U);
     ASSERT_TRUE(shows("Basal Profiles"));
 
     // Act 5: empty slot 3 offers Create only and opens fail-safe 0.00 U/h editor

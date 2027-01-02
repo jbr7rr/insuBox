@@ -116,6 +116,7 @@ private:
     uint8_t mSelectedBasalTemplate{0U};
     uint8_t mBasalMenuActiveTemplate{0U};
     uint8_t mBasalMenuConfiguredMask{0U};
+    uint32_t mBasalMenuRevision{0U};
     uint8_t mPendingBasalEditorTemplate{0U};
     char mPendingBasalResetTitle[24]{};
     lv_obj_t *mMenuList{nullptr};

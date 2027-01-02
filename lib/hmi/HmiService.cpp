@@ -443,18 +443,19 @@ void HmiService::basalTemplateReadRequest(uint8_t templateNumber)
     mDispatcher.dispatch(BasalTemplateRead{templateNumber, RequestId{RequestSource::PUMP_SCREEN, requestNumber}});
 }
 
-void HmiService::basalTemplateActivateRequest(uint8_t templateNumber)
+void HmiService::basalTemplateActivateRequest(uint8_t templateNumber, uint32_t expectedRevision)
 {
-    mDispatcher.dispatch(BasalTemplateActivate{templateNumber, FROM_SCREEN});
+    mDispatcher.dispatch(BasalTemplateActivate{templateNumber, FROM_SCREEN, expectedRevision});
 }
 
-void HmiService::basalTemplateResetRequest(uint8_t templateNumber)
+void HmiService::basalTemplateResetRequest(uint8_t templateNumber, uint32_t expectedRevision)
 {
     if (!BasalProfileTemplates::isValidTemplateNumber(templateNumber))
     {
         return;
     }
-    mDispatcher.dispatch(BasalTemplateReset{BasalProfileTemplates::maskFor(templateNumber), FROM_SCREEN});
+    mDispatcher.dispatch(
+        BasalTemplateReset{BasalProfileTemplates::maskFor(templateNumber), FROM_SCREEN, expectedRevision});
 }
 
 void HmiService::safetyLimitsUpdateRequest(const SafetyLimits &limits)

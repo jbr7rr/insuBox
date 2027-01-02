@@ -868,14 +868,16 @@ TEST_F(HmiServiceTest, basalTemplateActivateAndReset_Should_DispatchScreenReques
 
     // Act
     auto &cb = static_cast<IHmiCallback &>(mHmiService);
-    cb.basalTemplateActivateRequest(2U);
-    cb.basalTemplateResetRequest(0U); // Invalid slot must be ignored
-    cb.basalTemplateResetRequest(3U);
+    cb.basalTemplateActivateRequest(2U, 11U);
+    cb.basalTemplateResetRequest(0U, 12U); // Invalid slot must be ignored
+    cb.basalTemplateResetRequest(3U, 12U);
 
     // Assert
     EXPECT_EQ(receivedActivate.templateNumber, 2U);
     EXPECT_EQ(receivedActivate.request.source, RequestSource::PUMP_SCREEN);
+    EXPECT_EQ(receivedActivate.expectedRevision, 11U);
     EXPECT_EQ(resetCount, 1);
     EXPECT_EQ(receivedReset.templateMask, BasalProfileTemplates::maskFor(3U));
     EXPECT_EQ(receivedReset.request.source, RequestSource::PUMP_SCREEN);
+    EXPECT_EQ(receivedReset.expectedRevision, 12U);
 }

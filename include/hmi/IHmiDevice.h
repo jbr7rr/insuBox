@@ -105,20 +105,24 @@ public:
      * @brief Request activating one configured basal profile template.
      *
      * @param templateNumber 1-based template slot (`1..BasalProfileTemplates::COUNT`).
+     * @param expectedRevision Template revision captured when the action was presented, or 0 for no revision check.
      */
-    virtual void basalTemplateActivateRequest(uint8_t templateNumber)
+    virtual void basalTemplateActivateRequest(uint8_t templateNumber, uint32_t expectedRevision = 0U)
     {
         (void)templateNumber;
+        (void)expectedRevision;
     }
 
     /**
      * @brief Request resetting one configured, non-active basal profile template.
      *
      * @param templateNumber 1-based template slot (`1..BasalProfileTemplates::COUNT`).
+     * @param expectedRevision Template revision captured when the action was presented, or 0 for no revision check.
      */
-    virtual void basalTemplateResetRequest(uint8_t templateNumber)
+    virtual void basalTemplateResetRequest(uint8_t templateNumber, uint32_t expectedRevision = 0U)
     {
         (void)templateNumber;
+        (void)expectedRevision;
     }
 
     /**

@@ -66,8 +66,8 @@ protected:
     void basalProfileUpdateRequest(const BasalProfile &profile, uint8_t templateNumber = 0U,
                                    uint32_t expectedRevision = 0U) override;
     void basalTemplateReadRequest(uint8_t templateNumber) override;
-    void basalTemplateActivateRequest(uint8_t templateNumber) override;
-    void basalTemplateResetRequest(uint8_t templateNumber) override;
+    void basalTemplateActivateRequest(uint8_t templateNumber, uint32_t expectedRevision = 0U) override;
+    void basalTemplateResetRequest(uint8_t templateNumber, uint32_t expectedRevision = 0U) override;
     void safetyLimitsUpdateRequest(const SafetyLimits &limits) override;
     void enterUpdateModeRequest() override;
     void setDateTimeRequest(time_t unixTimestamp) override;

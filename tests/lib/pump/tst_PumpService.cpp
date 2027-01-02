@@ -4596,6 +4596,52 @@ TEST_F(TherapyRequestTest, basalTemplateEdit_Should_AllowScreenEditOfInactiveSlo
     EXPECT_EQ(mSnapshot.activeBasalTemplate, 1U);
 }
 
+TEST_F(TherapyRequestTest, basalTemplateActivateAndReset_Should_RejectStaleRevision_When_PhoneReplacesSlot)
+{
+    // Arrange: configure slot 2 at 0.5 U/h and capture the revision presented to the HMI
+    BasalProfile slot2 = mService.getDeliveryLedger().getBasalProfile();
+    slot2.segments[0].rateUph = 0.5f;
+    dispatchAndFlush(BasalProfileUpdate{slot2, {}, 2U});
+    ASSERT_EQ(mSnapshot.activeBasalTemplate, 1U);
+    const uint32_t capturedRevision = mSnapshot.basalTemplateRevision;
+    ASSERT_GT(capturedRevision, 0U);
+
+    // Phone replaces slot 2 with 2.5 U/h ahead of the screen command
+    BasalProfile phoneReplacement = slot2;
+    phoneReplacement.segments[0].rateUph = 2.5f;
+    dispatchAndFlush(BasalProfileUpdate{phoneReplacement, PHONE_REQUEST, 2U});
+    ASSERT_GT(mSnapshot.basalTemplateRevision, capturedRevision);
+    mAnswers.clear();
+
+    // Act 1: stale screen activation carrying the pre-replacement revision must be rejected
+    dispatchAndFlush(BasalTemplateActivate{2U, RequestId{RequestSource::PUMP_SCREEN, 46U}, capturedRevision});
+
+    // Assert 1
+    ASSERT_EQ(mAnswers.size(), 1U);
+    EXPECT_EQ(mAnswers[0].request.source, RequestSource::PUMP_SCREEN);
+    EXPECT_EQ(mAnswers[0].request.number, 46U);
+    EXPECT_EQ(mAnswers[0].kind, RequestKind::BASAL_TEMPLATE_ACTIVATE);
+    EXPECT_FALSE(mAnswers[0].accepted);
+    EXPECT_EQ(mAnswers[0].reason, SafetyRejectReason::STALE_REQUEST);
+    EXPECT_EQ(mSnapshot.activeBasalTemplate, 1U);
+    EXPECT_FLOAT_EQ(mService.getBasalScheduler().getProfile().segments[0].rateUph, 3.0f);
+    mAnswers.clear();
+
+    // Act 2: stale screen reset carrying the pre-replacement revision must also be rejected
+    dispatchAndFlush(BasalTemplateReset{BasalProfileTemplates::maskFor(2U), RequestId{RequestSource::PUMP_SCREEN, 47U},
+                                        capturedRevision});
+
+    // Assert 2
+    ASSERT_EQ(mAnswers.size(), 1U);
+    EXPECT_EQ(mAnswers[0].request.source, RequestSource::PUMP_SCREEN);
+    EXPECT_EQ(mAnswers[0].request.number, 47U);
+    EXPECT_EQ(mAnswers[0].kind, RequestKind::BASAL_TEMPLATE_RESET);
+    EXPECT_FALSE(mAnswers[0].accepted);
+    EXPECT_EQ(mAnswers[0].reason, SafetyRejectReason::STALE_REQUEST);
+    EXPECT_NE(mSnapshot.configuredBasalTemplates & BasalProfileTemplates::maskFor(2U), 0U);
+    EXPECT_FLOAT_EQ(mService.getDeliveryLedger().getBasalTemplates().slot(2U).segments[0].rateUph, 2.5f);
+}
+
 TEST_F(TherapyRequestTest, basalLimitReduction_Should_BeAtomicOnStorageFailure)
 {
     // Arrange: failing the single THERAPY_CONFIG write leaves both limits and active basal unchanged.

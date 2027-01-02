@@ -1938,41 +1938,49 @@ void PumpService::handleBasalTemplateActivate(const BasalTemplateActivate &reque
     SafetyDecision decision = ACCEPTED;
     {
         utils::lock_guard lock(mMutex);
-        const time_t now = mClock.now();
-        const auto &templates = mLedger.getBasalTemplates();
-        const uint8_t previousTemplate = templates.activeTemplate;
-        const uint8_t targetMask = BasalProfileTemplates::maskFor(request.templateNumber);
-        const bool targetNeedsClamp =
-            (templates.configuredMask() & targetMask) != 0U &&
-            !templates.slot(request.templateNumber).isValid(mSafetySupervisor.getLimits().maxBasalRateUph);
-        accrueBasalLocked(now);
-        BasalTemplateCommit commit{};
-        const int rc = (targetNeedsClamp && !flushBasalHistoryLocked(now, targetMask))
-                           ? -EIO
-                           : mLedger.activateBasalTemplate(request.templateNumber, &commit);
-        if (rc == -EINVAL)
+        if (request.expectedRevision != 0U && request.expectedRevision != mLedger.getBasalTemplateRevision())
         {
-            decision = refuse(SafetyRejectReason::INVALID_INPUT);
-        }
-        else if (rc != 0)
-        {
-            decision = STORAGE_REJECTION;
+            decision = refuse(SafetyRejectReason::STALE_REQUEST);
         }
         else
         {
-            if (!syncBasalSchedulerLocked())
+            const time_t now = mClock.now();
+            const auto &templates = mLedger.getBasalTemplates();
+            const uint8_t previousTemplate = templates.activeTemplate;
+            const uint8_t targetMask = BasalProfileTemplates::maskFor(request.templateNumber);
+            const bool targetNeedsClamp =
+                (templates.configuredMask() & targetMask) != 0U &&
+                !templates.slot(request.templateNumber).isValid(mSafetySupervisor.getLimits().maxBasalRateUph);
+            accrueBasalLocked(now);
+            BasalTemplateCommit commit{};
+            const int rc = (targetNeedsClamp && !flushBasalHistoryLocked(now, targetMask))
+                               ? -EIO
+                               : mLedger.activateBasalTemplate(request.templateNumber, &commit);
+            if (rc == -EINVAL)
+            {
+                decision = refuse(SafetyRejectReason::INVALID_INPUT);
+            }
+            else if (rc != 0)
             {
                 decision = STORAGE_REJECTION;
             }
-            mPhoneProfileChanges += (request.request.source == RequestSource::PHONE && commit.activeChanged) ? 1U : 0U;
-            (void)flushBasalHistoryLocked(now);
-            if (commit.activeChanged)
+            else
             {
-                (void)mLedger.appendLog(LedgerEventType::BASAL_TEMPLATE_ACTIVATED, 0.0f,
-                                        static_cast<uint16_t>(TemplateType::BASAL_RATE_PROFILE), now,
-                                        history_detail::pack(previousTemplate, request.templateNumber));
+                if (!syncBasalSchedulerLocked())
+                {
+                    decision = STORAGE_REJECTION;
+                }
+                mPhoneProfileChanges +=
+                    (request.request.source == RequestSource::PHONE && commit.activeChanged) ? 1U : 0U;
+                (void)flushBasalHistoryLocked(now);
+                if (commit.activeChanged)
+                {
+                    (void)mLedger.appendLog(LedgerEventType::BASAL_TEMPLATE_ACTIVATED, 0.0f,
+                                            static_cast<uint16_t>(TemplateType::BASAL_RATE_PROFILE), now,
+                                            history_detail::pack(previousTemplate, request.templateNumber));
+                }
+                logEffectiveBasalRateIfChangedLocked(now);
             }
-            logEffectiveBasalRateIfChangedLocked(now);
         }
     }
 
@@ -2009,17 +2017,24 @@ void PumpService::handleBasalTemplateReset(const BasalTemplateReset &request)
     SafetyDecision decision = ACCEPTED;
     {
         utils::lock_guard lock(mMutex);
-        const time_t now = mClock.now();
-        const int rc = flushBasalHistoryLocked(now, request.templateMask)
-                           ? mLedger.resetBasalTemplates(request.templateMask)
-                           : -EIO;
-        if (rc == -EINVAL)
+        if (request.expectedRevision != 0U && request.expectedRevision != mLedger.getBasalTemplateRevision())
         {
-            decision = refuse(SafetyRejectReason::INVALID_INPUT);
+            decision = refuse(SafetyRejectReason::STALE_REQUEST);
         }
-        else if (rc != 0)
+        else
         {
-            decision = STORAGE_REJECTION;
+            const time_t now = mClock.now();
+            const int rc = flushBasalHistoryLocked(now, request.templateMask)
+                               ? mLedger.resetBasalTemplates(request.templateMask)
+                               : -EIO;
+            if (rc == -EINVAL)
+            {
+                decision = refuse(SafetyRejectReason::INVALID_INPUT);
+            }
+            else if (rc != 0)
+            {
+                decision = STORAGE_REJECTION;
+            }
         }
     }
 

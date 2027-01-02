@@ -315,12 +315,17 @@ void InsuBoxHmiDevice::onStateUpdated(const HmiState &state)
     else if (mHoldConfirmScreen.isCreated() && mPendingConfirmKind == PendingConfirmKind::BASAL_TEMPLATE_RESET)
     {
         const uint8_t slotMask = BasalProfileTemplates::maskFor(mSelectedBasalTemplate);
-        const bool canReset = mState.hasPumpState && slotMask != 0U &&
+        const bool canReset = mState.hasPumpState && slotMask != 0U && mBasalMenuRevision != 0U &&
+                              mState.pump.basalTemplateRevision == mBasalMenuRevision &&
                               (mState.pump.configuredBasalTemplates & slotMask) != 0U &&
                               mState.pump.activeBasalTemplate != mSelectedBasalTemplate;
         if (!canReset)
         {
             mHoldConfirmScreen.cancelHold();
+            if (mInputDevice != nullptr)
+            {
+                lv_indev_wait_release(mInputDevice);
+            }
             showBasalProfilesMenu();
         }
     }
@@ -330,9 +335,10 @@ void InsuBoxHmiDevice::onStateUpdated(const HmiState &state)
         showBasalProfilesMenu();
     }
     else if (mOnBasalSlotMenu && (mBasalMenuActiveTemplate != mState.pump.activeBasalTemplate ||
-                                  mBasalMenuConfiguredMask != mState.pump.configuredBasalTemplates))
+                                  mBasalMenuConfiguredMask != mState.pump.configuredBasalTemplates ||
+                                  mBasalMenuRevision != mState.pump.basalTemplateRevision))
     {
-        showBasalSlotMenu(mSelectedBasalTemplate);
+        showBasalProfilesMenu();
     }
     refreshNotifications();
 }
@@ -993,6 +999,7 @@ void InsuBoxHmiDevice::showBasalSlotMenu(uint8_t templateNumber)
     mSelectedBasalTemplate = templateNumber;
     mBasalMenuActiveTemplate = mState.pump.activeBasalTemplate;
     mBasalMenuConfiguredMask = mState.pump.configuredBasalTemplates;
+    mBasalMenuRevision = mState.pump.basalTemplateRevision;
 
     lv_obj_t *firstItem = nullptr;
     if (!configured)
@@ -1027,9 +1034,11 @@ void InsuBoxHmiDevice::showBasalSlotMenu(uint8_t templateNumber)
         {
             addMenuItem(list, "Activate", [](lv_event_t *e) {
                 auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
-                if (device != nullptr && BasalProfileTemplates::isValidTemplateNumber(device->mSelectedBasalTemplate))
+                if (device != nullptr && device->mBasalMenuRevision != 0U &&
+                    BasalProfileTemplates::isValidTemplateNumber(device->mSelectedBasalTemplate))
                 {
-                    device->mHmiCallback.basalTemplateActivateRequest(device->mSelectedBasalTemplate);
+                    device->mHmiCallback.basalTemplateActivateRequest(device->mSelectedBasalTemplate,
+                                                                      device->mBasalMenuRevision);
                     device->showBasalProfilesMenu();
                 }
             });
@@ -1069,8 +1078,9 @@ void InsuBoxHmiDevice::startNewBasalTemplateEditor()
 void InsuBoxHmiDevice::showBasalTemplateResetConfirmScreen(uint8_t templateNumber)
 {
     const uint8_t slotMask = BasalProfileTemplates::maskFor(templateNumber);
-    if (!mState.hasPumpState || slotMask == 0U || (mState.pump.configuredBasalTemplates & slotMask) == 0U ||
-        mState.pump.activeBasalTemplate == templateNumber)
+    if (!mState.hasPumpState || slotMask == 0U || mBasalMenuRevision == 0U ||
+        mState.pump.basalTemplateRevision != mBasalMenuRevision ||
+        (mState.pump.configuredBasalTemplates & slotMask) == 0U || mState.pump.activeBasalTemplate == templateNumber)
     {
         return;
     }
@@ -1088,7 +1098,7 @@ void InsuBoxHmiDevice::showBasalTemplateResetConfirmScreen(uint8_t templateNumbe
         PendingConfirmKind::BASAL_TEMPLATE_RESET, config,
         [](InsuBoxHmiDevice *device) {
             LOG_INF("Basal profile %u reset confirmed from HMI", static_cast<unsigned>(device->mSelectedBasalTemplate));
-            device->mHmiCallback.basalTemplateResetRequest(device->mSelectedBasalTemplate);
+            device->mHmiCallback.basalTemplateResetRequest(device->mSelectedBasalTemplate, device->mBasalMenuRevision);
             device->showBasalProfilesMenu();
         },
         [](InsuBoxHmiDevice *device) { device->showBasalSlotMenu(device->mSelectedBasalTemplate); });
