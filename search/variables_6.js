@@ -24,8 +24,9 @@ var searchData=
   ['firstsequence_21',['firstSequence',['../structDeliveryLedger_1_1LogPageMeta.html#aa40fba67debbf03108443e0497aa11f2',1,'DeliveryLedger::LogPageMeta::firstSequence'],['../structRequestHistoryPage.html#a69625cb890c15a47d5b35e75528dd352',1,'RequestHistoryPage::firstSequence'],['../structHistoryPage.html#a81910dda9a212c235bee207147b4f608',1,'HistoryPage::firstSequence'],['../structHistoryExport_1_1Step.html#a7ad16b2642280bea8840ef8a5ce2afa3',1,'HistoryExport::Step::firstSequence']]],
   ['flags_22',['flags',['../structpwm__dt__spec.html#a2ddb45cbde80314a5a50dffe2e43921b',1,'pwm_dt_spec']]],
   ['floatval_23',['floatVal',['../structSFloatTestParams.html#a51da59dc88b153d073344eb101da31b1',1,'SFloatTestParams']]],
-  ['forgetphonework_24',['forgetPhoneWork',['../classBLEComm.html#a6529c31f6ccfaf621f82d5429dc16fb3',1,'BLEComm']]],
-  ['frequency_25',['frequency',['../structTune.html#ae2e291981f0f8f2e59956944b86a2b49',1,'Tune']]],
-  ['frequency_5fhz_26',['frequency_hz',['../structvirtual__buzzer__note.html#a5763b1c08dd47e263ffaa741ba285ba8',1,'virtual_buzzer_note']]],
-  ['fresh_5fflash_5fcases_27',['FRESH_FLASH_CASES',['../namespacemapping.html#a99a9deeb5078d2e9031df21962c2e277',1,'mapping']]]
+  ['focusconfirm_24',['focusConfirm',['../structhmi__ui_1_1ConfirmDialogConfig.html#a145a53d2e1cf48bef7cd9dc52cb2273f',1,'hmi_ui::ConfirmDialogConfig']]],
+  ['forgetphonework_25',['forgetPhoneWork',['../classBLEComm.html#a6529c31f6ccfaf621f82d5429dc16fb3',1,'BLEComm']]],
+  ['frequency_26',['frequency',['../structTune.html#ae2e291981f0f8f2e59956944b86a2b49',1,'Tune']]],
+  ['frequency_5fhz_27',['frequency_hz',['../structvirtual__buzzer__note.html#a5763b1c08dd47e263ffaa741ba285ba8',1,'virtual_buzzer_note']]],
+  ['fresh_5fflash_5fcases_28',['FRESH_FLASH_CASES',['../namespacemapping.html#a99a9deeb5078d2e9031df21962c2e277',1,'mapping']]]
 ];

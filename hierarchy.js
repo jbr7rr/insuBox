@@ -70,6 +70,8 @@ var hierarchy =
     [ "mapping.CollectedCase", "classmapping_1_1CollectedCase.html", null ],
     [ "PumpService::CommandWorkContainer", "structPumpService_1_1CommandWorkContainer.html", null ],
     [ "Motor::CompletionWork", "structMotor_1_1CompletionWork.html", null ],
+    [ "hmi_ui::ConfirmDialogButtons", "structhmi__ui_1_1ConfirmDialogButtons.html", null ],
+    [ "hmi_ui::ConfirmDialogConfig", "structhmi__ui_1_1ConfirmDialogConfig.html", null ],
     [ "Controller", null, [
       [ "ble_common.phone.ScanningController", "classble__common_1_1phone_1_1ScanningController.html", null ],
       [ "ble_common.pump.PumpController", "classble__common_1_1pump_1_1PumpController.html", null ]

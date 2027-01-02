@@ -1,5 +1,6 @@
 var NAVTREEINDEX19 =
 {
+"namespacetest__status.html#a16370dd50742e677b06a667b8271d640":[7,0,39,17],
 "namespacetest__status.html#a1d0cf06c2e14bc7c7e0e2a5224431d72":[7,0,39,9],
 "namespacetest__status.html#a1ea83155e4990b122feb0d6139db09bb":[7,0,39,5],
 "namespacetest__status.html#a23d4379d3ca3d43b2bdfd840c8aacd0e":[7,0,39,25],
@@ -248,6 +249,5 @@ var NAVTREEINDEX19 =
 "structBasalProfileTemplates.html#aa885fc632e0482952dec2721813a1a9d":[8,0,27,3],
 "structBasalProfileTemplates.html#aeb9edc58069c49b3cb345b9642f4ad38":[8,0,27,5],
 "structBasalProfileUpdate.html":[8,0,29],
-"structBasalProfileUpdate.html#a11c9f61502c7dd7d2c802d7300b2f9a8":[8,0,29,2],
-"structBasalProfileUpdate.html#a29816a228b55aeb1a371fbe0795f7131":[8,0,29,3]
+"structBasalProfileUpdate.html#a11c9f61502c7dd7d2c802d7300b2f9a8":[8,0,29,2]
 };

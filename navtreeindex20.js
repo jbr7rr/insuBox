@@ -1,5 +1,6 @@
 var NAVTREEINDEX20 =
 {
+"structBasalProfileUpdate.html#a29816a228b55aeb1a371fbe0795f7131":[8,0,29,3],
 "structBasalProfileUpdate.html#acaa6e231c99b90d040095a4c7862dd72":[8,0,29,0],
 "structBasalProfileUpdate.html#af58f5abf2fbc5ea7e4beeeeb3d1a02b0":[8,0,29,1],
 "structBasalSegment.html":[8,0,32],
@@ -248,6 +249,5 @@ var NAVTREEINDEX20 =
 "structIdsCommand.html#a3cd892f95725ab9dc1f2e845bde2b395":[8,0,99,5],
 "structIdsCommand.html#a4b831a723ef0ce62589ee9ed72d03b0a":[8,0,99,7],
 "structIdsCommand.html#a4cc4a46127445f05d83fe573f983c0bd":[8,0,99,9],
-"structIdsCommand.html#a4d1e23a578053060897279a604d6981b":[8,0,99,0],
-"structIdsCommand.html#a90ff6ab40e9838fe47e27a8c19a1ae74":[8,0,99,13]
+"structIdsCommand.html#a4d1e23a578053060897279a604d6981b":[8,0,99,0]
 };

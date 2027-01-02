@@ -51,6 +51,8 @@ var annotated_dup =
       [ "SafetyLimitsScreen", "classhmi__ui_1_1SafetyLimitsScreen.html", "classhmi__ui_1_1SafetyLimitsScreen" ],
       [ "SettingsScreenCallbacks", "structhmi__ui_1_1SettingsScreenCallbacks.html", "structhmi__ui_1_1SettingsScreenCallbacks" ],
       [ "SettingsScreen", "classhmi__ui_1_1SettingsScreen.html", "classhmi__ui_1_1SettingsScreen" ],
+      [ "ConfirmDialogConfig", "structhmi__ui_1_1ConfirmDialogConfig.html", "structhmi__ui_1_1ConfirmDialogConfig" ],
+      [ "ConfirmDialogButtons", "structhmi__ui_1_1ConfirmDialogButtons.html", "structhmi__ui_1_1ConfirmDialogButtons" ],
       [ "StatusScreenCallbacks", "structhmi__ui_1_1StatusScreenCallbacks.html", "structhmi__ui_1_1StatusScreenCallbacks" ],
       [ "StatusScreen", "classhmi__ui_1_1StatusScreen.html", "classhmi__ui_1_1StatusScreen" ],
       [ "TbrScreenCallbacks", "structhmi__ui_1_1TbrScreenCallbacks.html", "structhmi__ui_1_1TbrScreenCallbacks" ],

@@ -21,8 +21,10 @@ var searchData=
   ['collectedcase_18',['CollectedCase',['../classmapping_1_1CollectedCase.html',1,'mapping']]],
   ['commandworkcontainer_19',['CommandWorkContainer',['../structPumpService_1_1CommandWorkContainer.html',1,'PumpService']]],
   ['completionwork_20',['CompletionWork',['../structMotor_1_1CompletionWork.html',1,'Motor']]],
-  ['controlservice_21',['ControlService',['../classControlService.html',1,'']]],
-  ['controlservicetest_22',['ControlServiceTest',['../classControlServiceTest.html',1,'']]],
-  ['countersteptimer_23',['CounterStepTimer',['../classCounterStepTimer.html',1,'']]],
-  ['currenttimechanged_24',['CurrentTimeChanged',['../structCurrentTimeChanged.html',1,'']]]
+  ['confirmdialogbuttons_21',['ConfirmDialogButtons',['../structhmi__ui_1_1ConfirmDialogButtons.html',1,'hmi_ui']]],
+  ['confirmdialogconfig_22',['ConfirmDialogConfig',['../structhmi__ui_1_1ConfirmDialogConfig.html',1,'hmi_ui']]],
+  ['controlservice_23',['ControlService',['../classControlService.html',1,'']]],
+  ['controlservicetest_24',['ControlServiceTest',['../classControlServiceTest.html',1,'']]],
+  ['countersteptimer_25',['CounterStepTimer',['../classCounterStepTimer.html',1,'']]],
+  ['currenttimechanged_26',['CurrentTimeChanged',['../structCurrentTimeChanged.html',1,'']]]
 ];
