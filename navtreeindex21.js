@@ -1,5 +1,6 @@
 var NAVTREEINDEX21 =
 {
+"structIdsCommandHandler_1_1Outcome.html":[8,0,100,0],
 "structIdsCommandHandler_1_1Outcome.html#a21e97872815a0659c31401fdff9a819e":[8,0,100,0,0],
 "structIdsCommandHandler_1_1Outcome.html#aab5ce063f8d080334c308539300a243a":[8,0,100,0,2],
 "structIdsCommandHandler_1_1Outcome.html#ae4e8c73ff67dd7e6658abc178d50eb13":[8,0,100,0,1],
@@ -248,6 +249,5 @@ var NAVTREEINDEX21 =
 "structRequestPowerState.html":[8,0,154],
 "structRequestPumpState.html":[8,0,155],
 "structResumeTherapy.html":[8,0,156],
-"structResumeTherapy.html#a0abd151b32e1cc3b8ca2f02ef045fa35":[8,0,156,0],
-"structRetractRequest.html":[8,0,157]
+"structResumeTherapy.html#a0abd151b32e1cc3b8ca2f02ef045fa35":[8,0,156,0]
 };

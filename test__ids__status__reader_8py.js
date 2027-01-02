@@ -7,7 +7,6 @@ var test__ids__status__reader_8py =
     [ "test_ids_status_reader._check_bolus_delivery_response", "namespacetest__ids__status__reader.html#a4fd7d374e344e5a4d40a662ffa674331", null ],
     [ "test_ids_status_reader._configure_indication", "namespacetest__ids__status__reader.html#ab45766e26a2d8c60a7a937df3acd4f21", null ],
     [ "test_ids_status_reader._drain", "namespacetest__ids__status__reader.html#a94418d57f9ba01672eaacce61c5a2558", null ],
-    [ "test_ids_status_reader._float32", "namespacetest__ids__status__reader.html#aa079961f8fa02f9cb4ed9e8cac5e1f96", null ],
     [ "test_ids_status_reader._op", "namespacetest__ids__status__reader.html#ac30be19130c0f543595fe439ffc84e6f", null ],
     [ "test_ids_status_reader._parse_delivered_insulin", "namespacetest__ids__status__reader.html#a58cdda19536c4fea5c9d98838c215e77", null ],
     [ "test_ids_status_reader._parse_total_daily_insulin", "namespacetest__ids__status__reader.html#a50367b19ba94cb321db58c0a8385b504", null ],

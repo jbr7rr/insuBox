@@ -1,5 +1,6 @@
 var NAVTREEINDEX23 =
 {
+"structhmi__ui_1_1TimeScreenCallbacks.html#a4d7ee451fadce5e7e6370c96df4b9e31":[7,0,14,25,4],
 "structhmi__ui_1_1TimeScreenCallbacks.html#a4d7ee451fadce5e7e6370c96df4b9e31":[8,0,2,25,4],
 "structhmi__ui_1_1TimeScreenCallbacks.html#aa8732d3f19d4a733607d7bdf38dd8fd7":[7,0,14,25,3],
 "structhmi__ui_1_1TimeScreenCallbacks.html#aa8732d3f19d4a733607d7bdf38dd8fd7":[8,0,2,25,3],
@@ -248,6 +249,5 @@ var NAVTREEINDEX23 =
 "tst__DeviceIdentity_8cpp.html#a073debe44930ad28e24b78b655bb6947":[9,0,4,3,0,2,0],
 "tst__DeviceIdentity_8cpp.html#a12bdbb8dcd1e651690acae2ba32e384c":[9,0,4,3,0,2,2],
 "tst__DeviceIdentity_8cpp.html#a86515ac39248f6718e902ab16246fc92":[9,0,4,3,0,2,1],
-"tst__DfuService_8cpp.html":[9,0,4,3,2,2],
-"tst__DfuService_8cpp.html#a12ce0d6e6abcdf3df51db0e31bee24f2":[9,0,4,3,2,2,5]
+"tst__DfuService_8cpp.html":[9,0,4,3,2,2]
 };

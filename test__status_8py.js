@@ -11,7 +11,7 @@ var test__status_8py =
     [ "test_status.test_device_information", "namespacetest__status.html#ab197fd5b944b36d1295f780ecfaada9d", null ],
     [ "test_status.test_features", "namespacetest__status.html#a1d0cf06c2e14bc7c7e0e2a5224431d72", null ],
     [ "test_status.test_phone_sees_the_bolus_until_it_is_cancelled", "namespacetest__status.html#a501afacd1f1d9347e8ef54c8c7ca9090", null ],
-    [ "test_status.test_pump_only_runs_after_a_time_zone_is_chosen", "namespacetest__status.html#aa88969a385ea084077dca41ec143f056", null ],
+    [ "test_status.test_pump_only_runs_after_a_time_zone_is_chosen", "namespacetest__status.html#a6736a9fdcabf0b05fbef974a03c7bc9a", null ],
     [ "test_status.test_reading_needs_a_paired_phone", "namespacetest__status.html#aa0471271ff81d6f3d501f27a6d64389a", null ],
     [ "test_status.test_requests_the_pump_cannot_answer", "namespacetest__status.html#a7f73f84ca9244857211604b7c596cac1", null ],
     [ "test_status.test_status_follows_what_blocks_delivery", "namespacetest__status.html#a49290b96220c7f8ed7b5541bc6a13c29", null ],

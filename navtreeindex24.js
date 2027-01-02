@@ -1,5 +1,6 @@
 var NAVTREEINDEX24 =
 {
+"tst__DfuService_8cpp.html#a12ce0d6e6abcdf3df51db0e31bee24f2":[9,0,4,3,2,2,5],
 "tst__DfuService_8cpp.html#a385478f818773b6a0474c44ad7d54947":[9,0,4,3,2,2,4],
 "tst__DfuService_8cpp.html#a5ab7a3e494493e82b575d424d0b71985":[9,0,4,3,2,2,2],
 "tst__DfuService_8cpp.html#a62952c53136a52008fce81ae93bcd5d9":[9,0,4,3,2,2,0],
@@ -248,6 +249,5 @@ var NAVTREEINDEX24 =
 "tst__InsulinDeliveryDevice_8cpp.html#ac6d1ad7bc5c631d701883fb7ec573205":[9,0,4,3,1,9,26],
 "tst__InsulinDeliveryDevice_8cpp.html#ac787cc8243920d00ea6f2cfd7a6da6c5":[9,0,4,3,1,9,23],
 "tst__InsulinDeliveryDevice_8cpp.html#acb62318f4e9b1c8a608edb210ab54b5d":[9,0,4,3,1,9,35],
-"tst__InsulinDeliveryDevice_8cpp.html#ad5d9c3c77769aef4fda73892bbcb98ce":[9,0,4,3,1,9,34],
-"tst__InsulinDeliveryDevice_8cpp.html#ad7bc84b32f80972bd5e7b279568cfd03":[9,0,4,3,1,9,14]
+"tst__InsulinDeliveryDevice_8cpp.html#ad5d9c3c77769aef4fda73892bbcb98ce":[9,0,4,3,1,9,34]
 };

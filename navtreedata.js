@@ -164,17 +164,17 @@ var NAVTREEINDEX =
 "classtest__ggit_1_1FakeChannel.html#ae682c7e1087803dc410e2102bc305436",
 "globals_func_f.html",
 "namespaceble__common_1_1phone.html#a5c3b70e7da690fed787ac30cf5e44035",
-"namespacemembers_func_m.html",
-"namespacetest__ids__command.html#a22787ebba72e379bd68aeb7840262836",
-"namespacetest__ids__history.html#a6de277b00ea8d4af0e8478a08ca7204a",
-"namespacetest__status.html#a3b8f3e6e5171d2320dd978bb09dc85f9",
-"structBasalTemplateActivate.html",
-"structIdsCommandHandler_1_1Outcome.html#a21e97872815a0659c31401fdff9a819e",
-"structSFloatTestParams.html",
+"namespacemembers_func_k.html",
+"namespacetest__ids__command.html#a20562c5c8238e0733d945d22c5cdacdc",
+"namespacetest__ids__history.html#a6d05fbaae6e6486a23aef6724188155e",
+"namespacetest__status.html#a2561d7b4952003b285426b9222a0f7f2",
+"structBasalSegment.html#a833a1c77a68fd4a48ba4334f9fe48a31",
+"structIdsCommandHandler_1_1Outcome.html",
+"structRetractRequest.html",
 "structhmi__ui_1_1TimeScreenCallbacks.html#a4d7ee451fadce5e7e6370c96df4b9e31",
-"tst__DfuService_8cpp.html#a385478f818773b6a0474c44ad7d54947",
-"tst__InsulinDeliveryDevice_8cpp.html#ade1d1efa0ed221ce5a89529fa95e6208",
-"tst__SafetySupervisor_8cpp.html#a621733a230dbe67ad097a649ac10b397"
+"tst__DfuService_8cpp.html#a12ce0d6e6abcdf3df51db0e31bee24f2",
+"tst__InsulinDeliveryDevice_8cpp.html#ad7bc84b32f80972bd5e7b279568cfd03",
+"tst__SafetySupervisor_8cpp.html#a53542362771ed373570066cd3de7b184"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';
