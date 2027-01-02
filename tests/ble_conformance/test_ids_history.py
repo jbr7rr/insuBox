@@ -720,8 +720,8 @@ def _bolus_request(amount):
     )
 
 
-def _profile_write_request(rate):
-    return _op(WRITE_BASAL_PROFILE_OPCODE) + bytes([1, 1, 1]) + le16(1440) + units(rate)
+def _profile_write_request(rate, template=1):
+    return _op(WRITE_BASAL_PROFILE_OPCODE) + bytes([1, template, 1]) + le16(1440) + units(rate)
 
 
 def _two_block_profile_write_request(rate):
@@ -1270,6 +1270,27 @@ async def test_IDS_SEN_HDE_BV_02_C(pump, new_phone):
         group[1], TBR_RATE, 0.7, "pattern 9 Delivered Basal Rate Changed"
     )
     current_basal_rate = PROFILE_RATE
+
+    # Pattern 10: activation has its own Reference Time, even when both templates have equal rates.
+    await _send_command(
+        channel, command, _profile_write_request(PROFILE_RATE, template=2),
+        _op(WRITE_BASAL_PROFILE_RESPONSE) + bytes([1, 2, 1]), "Write template 2 for pattern 10",
+    )
+    await asyncio.sleep(2.2)
+    before_switch = await _pump_time(pump)
+    await _send_command(channel, command, bytes.fromhex("2E12 01 02"), bytes.fromhex("4712 01 02"), "Activate template 2")
+    after_switch = await _pump_time(pump)
+    notifications = await _pattern_report(channel, racp, history, next_minimum)
+    group = verify_step("pattern_10_profile_template_activated", notifications, [0x00CC])
+    activation = group[0]
+    assert _event_data(activation, 3, "pattern 10 activation") == bytes([0x33, 1, 2])
+    prior = notifications[notifications.index(activation) - 1]
+    assert prior.event_type == REFERENCE_TIME_EVENT and prior.number + 1 == activation.number
+    _, switch_time = _parse_reference_time(prior)
+    assert before_switch <= switch_time + activation.relative_offset <= after_switch
+    await _send_command(channel, command, bytes.fromhex("2E12 01 01"), bytes.fromhex("4712 01 01"), "Restore template 1")
+    notifications = await _pattern_report(channel, racp, history, next_minimum)
+    next_minimum = notifications[-1].number + 1
 
     # pattern 11: Basal Rate Profile Template Time Block Changed (2-block compound group)
     await _send_command(

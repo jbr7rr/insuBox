@@ -509,6 +509,40 @@ TEST_F(InsulinDeliveryDeviceTest, basalProfile_Should_BeNotifiedBeforeTheRespons
     EXPECT_EQ(sSent[0].data, (std::vector<uint8_t>{0x55, 0x0F, 0xAA, 0x0F, 0x0F}));
 }
 
+TEST_F(InsulinDeliveryDeviceTest, inactiveBasalProfile_Should_WaitForThePumpAndSendItsDataFirst)
+{
+    // arrange
+    PumpTherapySnapshot pump{};
+    pump.configuredBasalTemplates = 0x05U;
+    mDevice.onTherapySnapshot(pump);
+    runWork();
+    confirmAll();
+    BasalTemplateRead read{};
+    ASSERT_TRUE(mDispatcher.subscribe<BasalTemplateRead>([&](const auto &event) { read = event; }));
+
+    // act
+    ASSERT_EQ(command({0xAA, 0x0F, 0x03}), 3);
+    runWork();
+
+    // assert: the command holds the procedure until the pump replies and the notification can be sent.
+    EXPECT_EQ(read.templateNumber, 3U);
+    EXPECT_TRUE(sSent.empty());
+    EXPECT_TRUE(sNotified.empty());
+    BasalTemplateView view{read.request, 3U, true};
+    view.profile.segmentCount = 1U;
+    view.profile.segments[0] = {0U, 1.0f};
+    sNotifyError = -ENOMEM;
+    mDevice.onBasalTemplateView(view);
+    runWork();
+    EXPECT_TRUE(sSent.empty());
+    sNotifyError = 0;
+    k_msleep(150);
+    ASSERT_EQ(sNotified.size(), 1U);
+    EXPECT_EQ(sNotified[0][3], 3U);
+    ASSERT_EQ(sSent.size(), 1U);
+    EXPECT_EQ(sSent[0].data, (std::vector<uint8_t>{0x55, 0x0F, 0xAA, 0x0F, 0x0F}));
+}
+
 TEST_F(InsulinDeliveryDeviceTest, badWrites_Should_BeRefusedAtOnce)
 {
     EXPECT_EQ(command({0x11}), BT_GATT_ERR(BT_ATT_ERR_INVALID_ATTRIBUTE_LEN));

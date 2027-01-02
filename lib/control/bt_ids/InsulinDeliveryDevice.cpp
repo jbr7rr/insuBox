@@ -235,6 +235,11 @@ namespace
             {
                 return false;
             }
+            // A pump reply can queue Command Data after the worker's sendCommandData() check.
+            if (&indication == &sCommand && sDataNext < sDataEnd)
+            {
+                return true;
+            }
             indication.pending = false;
             indication.inFlight = true;
             conn = bt_conn_ref(sProcedureConn);
@@ -564,6 +569,27 @@ void InsulinDeliveryDevice::onRequestAnswer(const RequestAnswer &answer)
             return;
         }
         sCommand.packet = response;
+        sCommand.pending = true;
+    }
+    (void)k_work_reschedule(&sIndicationWork, K_NO_WAIT);
+}
+
+void InsulinDeliveryDevice::onBasalTemplateView(const BasalTemplateView &view)
+{
+    {
+        utils::lock_guard lock(sMutex);
+        if (sProcedureConn == nullptr)
+        {
+            return;
+        }
+        const auto outcome = sHandler.onTemplateView(view);
+        if (outcome.response.length == 0U)
+        {
+            return;
+        }
+        sDataNext = 0U;
+        sDataEnd = outcome.dataPackets;
+        sCommand.packet = outcome.response;
         sCommand.pending = true;
     }
     (void)k_work_reschedule(&sIndicationWork, K_NO_WAIT);

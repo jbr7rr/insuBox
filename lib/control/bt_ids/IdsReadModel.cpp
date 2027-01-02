@@ -14,7 +14,6 @@ namespace
     constexpr uint8_t ANNUNCIATION_PRESENT = BIT(0);
     constexpr uint8_t TBR_PRESENT = BIT(0);
     constexpr uint8_t BOLUS_ACTIVATION_TYPE_PRESENT = BIT(2);
-    constexpr uint8_t BASAL_PROFILE_NUMBER = ids_command_codec::BASAL_PROFILE_NUMBER;
     constexpr float INSULIN_CONCENTRATION = 100.0f;
     constexpr size_t OP_CODE_LENGTH = ids_command_codec::OP_CODE_LENGTH;
     constexpr time_t SECONDS_PER_MINUTE = 60;
@@ -22,6 +21,7 @@ namespace
     struct BasalState
     {
         bool running;
+        uint8_t templateNumber;
         float scheduledRateUph;
         float effectiveRateUph;
         TempBasalRate tbr;
@@ -29,9 +29,10 @@ namespace
 
     bool isSameBasal(const BasalState &a, const BasalState &b)
     {
-        return a.running == b.running && a.scheduledRateUph == b.scheduledRateUph &&
-               a.effectiveRateUph == b.effectiveRateUph && a.tbr.active == b.tbr.active &&
-               a.tbr.startTimestamp == b.tbr.startTimestamp && a.tbr.endTimestamp == b.tbr.endTimestamp;
+        return a.running == b.running && a.templateNumber == b.templateNumber &&
+               a.scheduledRateUph == b.scheduledRateUph && a.effectiveRateUph == b.effectiveRateUph &&
+               a.tbr.active == b.tbr.active && a.tbr.startTimestamp == b.tbr.startTimestamp &&
+               a.tbr.endTimestamp == b.tbr.endTimestamp;
     }
 
     uint16_t minutesRoundedUp(time_t seconds)
@@ -113,8 +114,8 @@ bool IdsPacket::operator==(const IdsPacket &other) const
 template <typename Update> uint8_t IdsReadModel::apply(Update update)
 {
     const auto basal = [this]() {
-        return BasalState{therapyState() == TherapyControlState::RUN, mPump.scheduledBasalRateUph,
-                          mPump.effectiveBasalRateUph, mPump.activeTbr};
+        return BasalState{therapyState() == TherapyControlState::RUN, mPump.activeBasalTemplate,
+                          mPump.scheduledBasalRateUph, mPump.effectiveBasalRateUph, mPump.activeTbr};
     };
     const IdsPacket oldStatus = status();
     const IdsPacket oldAnnunciation = annunciation();
@@ -439,7 +440,7 @@ IdsPacket IdsReadModel::activeBasalRate(time_t now) const
     IdsPacket packet{};
     packet.add16(static_cast<uint16_t>(StatusReaderOpCode::GET_ACTIVE_BASAL_RATE_RESPONSE));
     packet.add8(tbrRunning ? TBR_PRESENT : 0U);
-    packet.add8(BASAL_PROFILE_NUMBER);
+    packet.add8(mPump.activeBasalTemplate);
     packet.add16(SFloat(mPump.scheduledBasalRateUph).value());
     if (tbrRunning)
     {

@@ -17,25 +17,25 @@ namespace
         return packet;
     }
 
-    IdsPacket profileWritten(uint8_t flags, uint8_t firstIndex)
+    IdsPacket profileWritten(uint8_t flags, uint8_t templateNumber, uint8_t firstIndex)
     {
         IdsPacket packet{};
         packet.add16(static_cast<uint16_t>(CommandOpCode::WRITE_BASAL_PROFILE_RESPONSE));
         packet.add8(flags);
-        packet.add8(ids_command_codec::BASAL_PROFILE_NUMBER);
+        packet.add8(templateNumber);
         packet.add8(firstIndex);
         return packet;
     }
 
-    /// The pump's only profile is always the active one, once it exists.
-    IdsPacket activeTemplates(CommandOpCode opCode, bool isConfigured)
+    IdsPacket templateList(CommandOpCode opCode, uint8_t count,
+                           const std::array<uint8_t, BasalProfileTemplates::COUNT> &numbers)
     {
         IdsPacket packet{};
         packet.add16(static_cast<uint16_t>(opCode));
-        packet.add8(isConfigured ? 1U : 0U);
-        if (isConfigured)
+        packet.add8(count);
+        for (uint8_t i = 0U; i < count && i < numbers.size(); ++i)
         {
-            packet.add8(ids_command_codec::BASAL_PROFILE_NUMBER);
+            packet.add8(numbers[i]);
         }
         return packet;
     }
@@ -71,7 +71,7 @@ void IdsCommandHandler::abandon()
 {
     mPendingOpCode = 0U;
     mPendingAnnunciationId = 0U;
-    mTransfer.reset();
+    abortTransfer();
 }
 
 RequestId IdsCommandHandler::startRequest(const IdsCommand &command)
@@ -89,7 +89,7 @@ IdsCommandHandler::Outcome IdsCommandHandler::handle(const uint8_t *request, siz
     const bool isProfileWrite = command.opCode == static_cast<uint16_t>(CommandOpCode::WRITE_BASAL_PROFILE);
     if (!isProfileWrite || command.result != CommandResponse::SUCCESS)
     {
-        mTransfer.reset();
+        abortTransfer();
     }
     if (command.result != CommandResponse::SUCCESS)
     {
@@ -135,7 +135,11 @@ void IdsCommandHandler::run(const IdsCommand &command, const IdsReadModel &model
         outcome.event = CancelTempBasal{startRequest(command)};
         return;
     case CommandOpCode::WRITE_BASAL_PROFILE:
-        writeProfile(command, outcome);
+        writeProfile(command, model.pump().basalTemplateRevision, outcome);
+        return;
+    case CommandOpCode::ACTIVATE_PROFILE_TEMPLATES:
+    case CommandOpCode::RESET_TEMPLATE_STATUS:
+        changeTemplates(command, model.pump(), outcome);
         return;
     case CommandOpCode::SNOOZE_ANNUNCIATION:
     case CommandOpCode::CONFIRM_ANNUNCIATION:
@@ -168,25 +172,28 @@ void IdsCommandHandler::answerAlarm(const IdsCommand &command, const IdsReadMode
 
 void IdsCommandHandler::query(const IdsCommand &command, const PumpTherapySnapshot &pump, Outcome &outcome)
 {
-    const bool hasProfile = pump.basalProfile.segmentCount > 0U;
-    CommandResponse result = CommandResponse::PROCEDURE_NOT_APPLICABLE;
+    auto result = CommandResponse::PROCEDURE_NOT_APPLICABLE;
     switch (static_cast<CommandOpCode>(command.opCode))
     {
     case CommandOpCode::GET_AVAILABLE_BOLUSES:
         outcome.response = availableBoluses(pump);
         return;
     case CommandOpCode::GET_ACTIVATED_PROFILE_TEMPLATES:
-        outcome.response = activeTemplates(CommandOpCode::GET_ACTIVATED_PROFILE_TEMPLATES_RESPONSE, hasProfile);
+        outcome.response = templateList(CommandOpCode::GET_ACTIVATED_PROFILE_TEMPLATES_RESPONSE,
+                                        pump.activeBasalTemplate != 0U ? 1U : 0U, {pump.activeBasalTemplate});
         return;
-    case CommandOpCode::ACTIVATE_PROFILE_TEMPLATES:
-        if (command.isBasalProfileTemplate && hasProfile)
+    case CommandOpCode::READ_BASAL_PROFILE:
+        if ((pump.configuredBasalTemplates & BasalProfileTemplates::maskFor(command.templateNumber)) == 0U)
         {
-            outcome.response = activeTemplates(CommandOpCode::ACTIVATE_PROFILE_TEMPLATES_RESPONSE, true);
+            break;
+        }
+        if (command.templateNumber != pump.activeBasalTemplate)
+        {
+            mPendingTemplateNumber = command.templateNumber;
+            outcome.event = BasalTemplateRead{command.templateNumber, startRequest(command)};
             return;
         }
-        break;
-    case CommandOpCode::READ_BASAL_PROFILE:
-        result = readProfile(pump.basalProfile, outcome);
+        result = readProfile(command.templateNumber, pump.basalProfile, outcome);
         break;
     case CommandOpCode::GET_TEMPLATE_STATUS:
         mData[0] = templateStatus(pump);
@@ -194,31 +201,63 @@ void IdsCommandHandler::query(const IdsCommand &command, const PumpTherapySnapsh
         result = CommandResponse::SUCCESS;
         break;
     default:
-        break; // Resetting the template: the active one cannot be reset (IDS 3.7.2.18)
+        break;
     }
     outcome.response = ids_command_codec::responseCode(command.opCode, result);
 }
 
-void IdsCommandHandler::writeProfile(const IdsCommand &command, Outcome &outcome)
+void IdsCommandHandler::changeTemplates(const IdsCommand &command, const PumpTherapySnapshot &pump, Outcome &outcome)
 {
+    const bool activate = command.opCode == static_cast<uint16_t>(CommandOpCode::ACTIVATE_PROFILE_TEMPLATES);
+    const bool includesActive = (command.templateMask & BasalProfileTemplates::maskFor(pump.activeBasalTemplate)) != 0U;
+    if ((command.templateMask & pump.configuredBasalTemplates) != command.templateMask ||
+        (activate ? command.templateCount != 1U : includesActive))
+    {
+        outcome.response = ids_command_codec::responseCode(command.opCode, CommandResponse::PROCEDURE_NOT_APPLICABLE);
+        return;
+    }
+    if (activate)
+    {
+        mPendingTemplateNumber = command.templateNumbers[0];
+        outcome.event = BasalTemplateActivate{mPendingTemplateNumber, startRequest(command)};
+        return;
+    }
+    mPendingResetCount = command.templateCount;
+    mPendingResetNumbers = command.templateNumbers;
+    outcome.event = BasalTemplateReset{command.templateMask, startRequest(command)};
+}
+
+void IdsCommandHandler::writeProfile(const IdsCommand &command, uint32_t revision, Outcome &outcome)
+{
+    if (mTransferTemplateNumber == 0U)
+    {
+        mTransferTemplateNumber = command.templateNumber;
+        mTransferRevision = revision;
+    }
     const BasalProfileRecord &record = command.profileRecord;
     BasalProfileUpdate update{};
-    if (!mTransfer.add(record) || (record.isLast && !mTransfer.finish(update.profile)))
+    if (command.templateNumber != mTransferTemplateNumber || !mTransfer.add(record) ||
+        (record.isLast && !mTransfer.finish(update.profile)))
     {
+        abortTransfer();
         outcome.response = ids_command_codec::responseCode(command.opCode, CommandResponse::PLAUSIBILITY_CHECK_FAILED);
         return;
     }
     if (!record.isLast)
     {
-        outcome.response = profileWritten(0U, record.firstIndex);
+        outcome.response = profileWritten(0U, command.templateNumber, record.firstIndex);
         return;
     }
+    mTransferTemplateNumber = 0U;
+    mPendingTemplateNumber = command.templateNumber;
     mProfileFirstIndex = record.firstIndex;
+    update.templateNumber = command.templateNumber;
+    update.expectedRevision = mTransferRevision;
     update.request = startRequest(command);
     outcome.event = update;
 }
 
-CommandResponse IdsCommandHandler::readProfile(const BasalProfile &profile, Outcome &outcome)
+CommandResponse IdsCommandHandler::readProfile(uint8_t templateNumber, const BasalProfile &profile, Outcome &outcome)
 {
     if (profile.segmentCount == 0U || profile.segmentCount > BasalProfile::MAX_SEGMENTS)
     {
@@ -226,7 +265,7 @@ CommandResponse IdsCommandHandler::readProfile(const BasalProfile &profile, Outc
     }
     for (uint8_t block = 0U; block < profile.segmentCount; block += BasalProfileRecord::MAX_BLOCKS)
     {
-        mData[outcome.dataPackets] = ids_command_codec::basalProfileRecord(profile, block);
+        mData[outcome.dataPackets] = ids_command_codec::basalProfileRecord(templateNumber, profile, block);
         ++outcome.dataPackets;
     }
     return CommandResponse::SUCCESS;
@@ -237,16 +276,41 @@ IdsPacket IdsCommandHandler::templateStatus(const PumpTherapySnapshot &pump) con
     IdsPacket packet{};
     packet.add16(static_cast<uint16_t>(CommandOpCode::GET_TEMPLATE_STATUS_RESPONSE));
     packet.add8(static_cast<uint8_t>(TemplateType::BASAL_RATE_PROFILE));
-    packet.add8(ids_command_codec::BASAL_PROFILE_NUMBER);
-    packet.add8(1U); // Number of templates
+    packet.add8(BasalProfileTemplates::DEFAULT_TEMPLATE_NUMBER);
+    packet.add8(BasalProfileTemplates::COUNT);
     packet.add8(BasalProfile::MAX_SEGMENTS);
-    packet.add8(TEMPLATE_CONFIGURABLE | ((pump.basalProfile.segmentCount > 0U) ? TEMPLATE_CONFIGURED : 0U));
+    uint8_t flags = 0U;
+    for (uint8_t i = 0U; i < BasalProfileTemplates::COUNT; ++i)
+    {
+        const bool configured = (pump.configuredBasalTemplates & BIT(i)) != 0U;
+        flags |= (TEMPLATE_CONFIGURABLE | (configured ? TEMPLATE_CONFIGURED : 0U)) << (2U * i);
+    }
+    packet.add8(flags);
     return packet;
+}
+
+IdsCommandHandler::Outcome IdsCommandHandler::onTemplateView(const BasalTemplateView &view)
+{
+    Outcome outcome{};
+    if (mPendingOpCode != static_cast<uint16_t>(CommandOpCode::READ_BASAL_PROFILE) ||
+        view.request.source != RequestSource::PHONE || view.request.number != mRequestNumber ||
+        view.templateNumber != mPendingTemplateNumber)
+    {
+        return outcome;
+    }
+    const auto result = view.accepted ? readProfile(view.templateNumber, view.profile, outcome)
+                                      : (view.reason == SafetyRejectReason::INVALID_INPUT
+                                             ? CommandResponse::PROCEDURE_NOT_APPLICABLE
+                                             : ids_command_codec::toResponse(view.reason, false));
+    outcome.response = ids_command_codec::responseCode(mPendingOpCode, result);
+    mPendingOpCode = 0U;
+    return outcome;
 }
 
 IdsPacket IdsCommandHandler::onAnswer(const RequestAnswer &answer, const PumpTherapySnapshot &pump)
 {
-    if (!isWaiting() || answer.request.source != RequestSource::PHONE || answer.request.number != mRequestNumber)
+    if (!isWaiting() || mPendingOpCode == static_cast<uint16_t>(CommandOpCode::READ_BASAL_PROFILE) ||
+        answer.request.source != RequestSource::PHONE || answer.request.number != mRequestNumber)
     {
         return {};
     }
@@ -258,6 +322,12 @@ IdsPacket IdsCommandHandler::onAnswer(const RequestAnswer &answer, const PumpThe
     {
         // The pump is also busy during a basal dose or with a full queue
         const bool isSecondBolus = answer.kind == RequestKind::BOLUS && pump.activeBolusId != 0U;
+        if (answer.reason == SafetyRejectReason::INVALID_INPUT &&
+            (opCode == static_cast<uint16_t>(CommandOpCode::ACTIVATE_PROFILE_TEMPLATES) ||
+             opCode == static_cast<uint16_t>(CommandOpCode::RESET_TEMPLATE_STATUS)))
+        {
+            return ids_command_codec::responseCode(opCode, CommandResponse::PROCEDURE_NOT_APPLICABLE);
+        }
         return ids_command_codec::responseCode(opCode, ids_command_codec::toResponse(answer.reason, isSecondBolus));
     }
     switch (static_cast<CommandOpCode>(opCode))
@@ -267,7 +337,11 @@ IdsPacket IdsCommandHandler::onAnswer(const RequestAnswer &answer, const PumpThe
     case CommandOpCode::CANCEL_BOLUS:
         return withId(CommandOpCode::CANCEL_BOLUS_RESPONSE, answer.bolusId);
     case CommandOpCode::WRITE_BASAL_PROFILE:
-        return profileWritten(PROFILE_COMPLETED, mProfileFirstIndex);
+        return profileWritten(PROFILE_COMPLETED, mPendingTemplateNumber, mProfileFirstIndex);
+    case CommandOpCode::ACTIVATE_PROFILE_TEMPLATES:
+        return templateList(CommandOpCode::ACTIVATE_PROFILE_TEMPLATES_RESPONSE, 1U, {mPendingTemplateNumber});
+    case CommandOpCode::RESET_TEMPLATE_STATUS:
+        return templateList(CommandOpCode::RESET_TEMPLATE_STATUS_RESPONSE, mPendingResetCount, mPendingResetNumbers);
     case CommandOpCode::SNOOZE_ANNUNCIATION:
         return withId(CommandOpCode::SNOOZE_ANNUNCIATION_RESPONSE, annunciationId);
     case CommandOpCode::CONFIRM_ANNUNCIATION:

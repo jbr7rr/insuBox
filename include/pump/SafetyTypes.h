@@ -34,7 +34,8 @@ enum class SafetyRejectReason : uint8_t
     BELOW_MIN_BOLUS,        ///< Less than the pump can deliver reliably
     NO_ACTIVE_ANNUNCIATION, ///< Annunciation is no longer active or already changed
     MAGNETIC_INTERFERENCE,  ///< Stray magnetic field detected; delivery paused fail-closed
-    PLUNGER_NOT_RETRACTED   ///< Plunger must be retracted before calibration
+    PLUNGER_NOT_RETRACTED,  ///< Plunger must be retracted before calibration
+    STALE_REQUEST           ///< The template or its revision changed after the editor opened
 };
 
 enum class PumpActiveMode : uint8_t
@@ -285,6 +286,101 @@ struct BasalProfile
         }
         return true;
     }
+};
+
+/**
+ * @brief Fixed set of configurable basal profile templates.
+ *
+ * Template numbers are 1-based (`1..COUNT`). A profile with zero segments is unconfigured. Inactive profiles may
+ * exceed the current runtime limit after that limit is reduced; activation clamps only the selected profile.
+ */
+struct BasalProfileTemplates
+{
+    static constexpr uint8_t COUNT = 3U;
+    static constexpr uint8_t DEFAULT_TEMPLATE_NUMBER = 1U;
+    static constexpr uint8_t VALID_MASK = static_cast<uint8_t>((1U << COUNT) - 1U);
+
+    std::array<BasalProfile, COUNT> profiles{};
+    uint8_t activeTemplate{DEFAULT_TEMPLATE_NUMBER};
+
+    /**
+     * @brief Check whether a template number selects an available slot.
+     *
+     * @param templateNumber 1-based template number.
+     * @return True for `1..COUNT`, false otherwise.
+     */
+    static constexpr bool isValidTemplateNumber(uint8_t templateNumber)
+    {
+        return templateNumber >= 1U && templateNumber <= COUNT;
+    }
+
+    /**
+     * @brief Return the bit mask for a template number.
+     *
+     * @param templateNumber Valid 1-based template number.
+     * @return Bit `(templateNumber - 1)`, or zero for an invalid number.
+     */
+    static constexpr uint8_t maskFor(uint8_t templateNumber)
+    {
+        return isValidTemplateNumber(templateNumber) ? static_cast<uint8_t>(1U << (templateNumber - 1U)) : 0U;
+    }
+
+    /**
+     * @brief Access one template slot.
+     *
+     * @param templateNumber Valid 1-based template number.
+     * @return Const reference to the selected profile.
+     */
+    const BasalProfile &slot(uint8_t templateNumber) const
+    {
+        return profiles[templateNumber - 1U];
+    }
+
+    /**
+     * @brief Access one mutable template slot.
+     *
+     * @param templateNumber Valid 1-based template number.
+     * @return Reference to the selected profile.
+     */
+    BasalProfile &slot(uint8_t templateNumber)
+    {
+        return profiles[templateNumber - 1U];
+    }
+
+    /**
+     * @brief Return the one source of truth for the active profile.
+     *
+     * @return Const reference to the active profile.
+     */
+    const BasalProfile &activeProfile() const
+    {
+        return profiles[activeTemplate - 1U];
+    }
+
+    /**
+     * @brief Return which slots contain configured profiles.
+     *
+     * @return Bit `(templateNumber - 1)` for every configured slot.
+     */
+    uint8_t configuredMask() const
+    {
+        uint8_t mask = 0U;
+        for (uint8_t i = 0U; i < COUNT; ++i)
+        {
+            mask |= (profiles[i].segmentCount > 0U) ? static_cast<uint8_t>(1U << i) : 0U;
+        }
+        return mask;
+    }
+};
+
+/**
+ * @brief Durable effects of one basal-template commit, used for scheduler and history synchronization.
+ */
+struct BasalTemplateCommit
+{
+    uint8_t changedProfilesMask{0U}; ///< Configured profiles whose full time blocks must be logged.
+    bool activeChanged{false};       ///< The committed active template number changed.
+    uint32_t revision{0U};           ///< Runtime template revision after the operation.
 };
 
 /**

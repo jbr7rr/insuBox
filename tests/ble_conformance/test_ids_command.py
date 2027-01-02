@@ -998,6 +998,9 @@ async def test_IDS_SEN_CCP_BV_22_C(pump, new_phone):
     )
 
 
+TEMPLATE_COUNT = 3
+
+
 @pytest.mark.tc("IDS/SEN/CCP/BV-25-C")
 async def test_IDS_SEN_CCP_BV_25_C(pump, new_phone):
     """IDS.TS.p1 §4.7.3; IDS 1.0.1 §3.7.2.17. Template status records precede the Command CP Success response."""
@@ -1033,7 +1036,7 @@ async def test_IDS_SEN_CCP_BV_25_C(pump, new_phone):
         f"expected basal profile only"
     )
     for record in records:
-        assert record["count"] == 1, f"Template Status Number of Templates {record['count']}, expected 1"
+        assert record["count"] == TEMPLATE_COUNT
         assert record["starting_number"] == 1, (
             f"Template Status Starting Template Number {record['starting_number']}, expected 1"
         )
@@ -1041,7 +1044,7 @@ async def test_IDS_SEN_CCP_BV_25_C(pump, new_phone):
             f"Template Status Max Number of Supported Time Blocks {record['max_blocks']}, "
             f"expected {TEMPLATE_MAX_BLOCKS}"
         )
-        assert record["templates"][0]["configurable"], "basal profile template is not configurable"
+        assert all(template["configurable"] for template in record["templates"])
 
 
 @pytest.mark.tc("IDS/SEN/CCP/BV-27-C")
@@ -1073,44 +1076,51 @@ async def test_IDS_SEN_CCP_BV_27_C(pump, new_phone):
 
 @pytest.mark.tc("IDS/SEN/CCP/BV-28-C")
 async def test_IDS_SEN_CCP_BV_28_C(pump, new_phone):
-    """IDS.TS.p1 §4.7.3; IDS 1.0.1 §3.7.2.20. Get Activated Profile Templates requires a configured inactive template."""
-    pytest.skip(
-        "IDS.TS.p1 §4.7.3 requires a configured but inactive profile template; the pump's single basal "
-        "profile is active as soon as it exists and no Upper Tester control can establish an inactive state"
-    )
+    """IDS.TS.p1 §4.7.3; IDS 1.0.1 §3.7.2.20. The initial Get Activated response must report zero templates."""
+    pytest.skip("IDS.TS.p1 §4.7.3 requires at least one configured template and none active; the pump always has one active")
 
 
 @pytest.mark.tc("IDS/SEN/CCP/BV-26-C")
 async def test_IDS_SEN_CCP_BV_26_C(pump, new_phone):
     """IDS.TS.p1 §4.7.3; IDS 1.0.1 §3.7.2.18. Reset Template Status resets a configured configurable template."""
-    # setup: preamble and configured configurable template from Get Template Status
+    # Setup: find a configurable inactive slot and configure it if needed.
     _, channel, command, data, _ = await _preamble(pump, new_phone)
     records = await _get_template_status(channel, command, data)
-    template_number = _template_number(records)
-    template = records[0]["templates"][0]
-    assert template["configurable"] and template["configured"], (
-        "Reset Template Status requires a configured configurable template"
+    await _send_command(channel, command, _op(GET_ACTIVATED_PROFILE_TEMPLATES))
+    active = await _expect_indication(
+        channel, command.declaration.value_handle, message="Get Activated Profile Templates"
     )
-    _drain(channel)
-    # procedure: reset the template
-    await _send_command(channel, command, _op(RESET_TEMPLATE_STATUS) + bytes([1, template_number]))
-    kind, handle, response = await channel.next_event()
-    assert kind == "indication" and handle == command.declaration.value_handle, (
-        f"Reset Template Status unexpected {kind} on handle 0x{handle:04x}: 0x{response.hex()}"
+    assert active[:3] == _op(GET_ACTIVATED_PROFILE_TEMPLATES_RESPONSE) + b"\x01" and len(active) == 4
+    start = _template_number(records)
+    template_number, template = next(
+        (number, status)
+        for number, status in enumerate(records[0]["templates"], start)
+        if status["configurable"] and number != active[3]
     )
-    # verdict: on the exact refusal path, verify the active template stayed configured before recording the mismatch
-    expected = _op(RESET_TEMPLATE_STATUS_RESPONSE) + bytes([1, template_number])
-    if response != expected and response == _response_code(RESET_TEMPLATE_STATUS, PROCEDURE_NOT_APPLICABLE):
+    original = None
+    if template["configured"]:
+        original, _, _ = await _read_profile_raw(channel, command, data, template_number)
+    else:
+        await _write_profile(channel, command, [(1440, 0.5)], template_number)
         records = await _get_template_status(channel, command, data)
-        assert records[0]["templates"][0]["configured"], (
-            "Reset Template Status returned Procedure not applicable and also reset the configured template"
+        assert records[0]["templates"][template_number - start]["configured"]
+
+    try:
+        # Procedure and verdict: the reset response names the slot, then status shows it unconfigured.
+        operand = bytes([1, template_number])
+        await _send_response_command(
+            channel,
+            command,
+            _op(RESET_TEMPLATE_STATUS) + operand,
+            _op(RESET_TEMPLATE_STATUS_RESPONSE) + operand,
+            "Reset Template Status response",
         )
-    assert response == expected, (
-        f"Reset Template Status response 0x{response.hex()}, "
-        f"expected Reset Template Status Response 0x{expected.hex()}"
-    )
-    records = await _get_template_status(channel, command, data)
-    assert not records[0]["templates"][0]["configured"], "basal profile template is still configured after reset"
+        records = await _get_template_status(channel, command, data)
+        assert not records[0]["templates"][template_number - start]["configured"]
+        assert records[0]["templates"][active[3] - start]["configured"]
+    finally:
+        if original is not None:
+            await _write_profile_raw(channel, command, original, template_number)
 
 
 BI_02_PATTERNS = [
@@ -1132,7 +1142,7 @@ BI_03_BLOCK = (1440, 1.0)
 BI_03_PATTERNS = [
     pytest.param(
         "template number out of range",
-        _profile_record([BI_03_BLOCK], 1, last=False, template=2),
+        _profile_record([BI_03_BLOCK], 1, last=False, template=TEMPLATE_COUNT + 1),
         id="pattern_1_template_number_out_of_range",
         marks=pytest.mark.tc("IDS/SEN/CCPE/BI-03-C", variant="pattern_1_template_number_out_of_range"),
     ),
@@ -1329,12 +1339,68 @@ async def test_snooze_pending_verdict_accepts_rounded_period():
     )
 
 
-@pytest.mark.tc("IDS/SEN/CCPE/BI-05-C")
-async def test_IDS_SEN_CCPE_BI_05_C(pump, new_phone):
-    """IDS.TS.p1 §4.7.4 Table 4.19; IDS 1.0.1 §3.7.2.7. Within-transaction plausibility requires a second template."""
-    pytest.skip(
-        "IDS.TS.p1 §4.7.4 requires the IUT to support more than one basal rate template; "
-        "the pump supports one basal profile template and no Upper Tester control can add a second"
+@pytest.mark.parametrize(
+    ("template_offset", "second_index"),
+    [
+        pytest.param(
+            1, 4, id="different_template", marks=pytest.mark.tc("IDS/SEN/CCPE/BI-05-C", variant="different_template")
+        ),
+        pytest.param(
+            0, 1, id="repeated_first_index", marks=pytest.mark.tc("IDS/SEN/CCPE/BI-05-C", variant="repeated_first_index")
+        ),
+        pytest.param(
+            0, 2, id="first_index_two", marks=pytest.mark.tc("IDS/SEN/CCPE/BI-05-C", variant="first_index_two")
+        ),
+    ],
+)
+async def test_IDS_SEN_CCPE_BI_05_C(pump, new_phone, template_offset, second_index):
+    """IDS.TS.p1 §4.7.4 Table 4.19: a second non-final write fails the within-transaction plausibility check."""
+    _, channel, command, data, _ = await _preamble(pump, new_phone)
+    records = await _get_template_status(channel, command, data)
+    template_number = _template_number(records)
+    assert records[0]["count"] > 1
+    assert records[0]["templates"][0]["configurable"]
+
+    first = _profile_record(PROFILE[:3], 1, last=False, template=template_number)
+    expected = _op(WRITE_BASAL_PROFILE_RESPONSE) + bytes([0, template_number, 1])
+    await _send_response_command(channel, command, first, expected, "First non-final profile write")
+    second = _profile_record(PROFILE[3:], second_index, last=False, template=template_number + template_offset)
+    await _send_response_command(
+        channel,
+        command,
+        second,
+        _response_code(WRITE_BASAL_PROFILE, PLAUSIBILITY_CHECK_FAILED),
+        "Second non-final profile write",
+    )
+    assert await _get_template_status(channel, command, data) == records
+
+
+@pytest.mark.tc("IDS/SEN/CBE/BI-04-C")
+async def test_IDS_SEN_CBE_BI_04_C(pump, new_phone):
+    """IDS.TS.p1 §4.10: a failed transaction leaves the configurable slot unconfigured and unreadable."""
+    _, channel, command, data, _ = await _preamble(pump, new_phone)
+    records = await _get_template_status(channel, command, data)
+    start = _template_number(records)
+    template_number = next(
+        number
+        for number, status in enumerate(records[0]["templates"], start)
+        if status["configurable"] and not status["configured"]
+    )
+    short_profile = _profile_record([(60, 0.5)], 1, last=True, template=template_number)
+    await _send_response_command(
+        channel,
+        command,
+        short_profile,
+        _response_code(WRITE_BASAL_PROFILE, PLAUSIBILITY_CHECK_FAILED),
+        "Final profile write shorter than 24 hours",
+    )
+    assert await _get_template_status(channel, command, data) == records
+    await _send_response_command(
+        channel,
+        command,
+        _op(READ_BASAL_PROFILE) + bytes([template_number]),
+        _response_code(READ_BASAL_PROFILE, PROCEDURE_NOT_APPLICABLE),
+        "Read unconfigured profile",
     )
 
 
@@ -1343,7 +1409,7 @@ async def test_IDS_SEN_CCPE_BI_08_C(pump, new_phone):
     """IDS.TS.p1 §4.7.4; IDS 1.0.1 §3.7.2.19. Activate with an unconfigured template requires two template states."""
     pytest.skip(
         "IDS.TS.p1 §4.7.4 requires at least two templates with one configured and one not configured and no "
-        "active profile template; the pump supports one basal profile template that is active once configured"
+        "active profile template; the pump always has one active"
     )
 
 

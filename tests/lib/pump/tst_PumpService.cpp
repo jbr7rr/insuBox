@@ -11,11 +11,15 @@
 #include <zephyr/kvss/zms.h>
 #include <zephyr/settings/settings.h>
 
+#include <algorithm>
 #include <optional>
 #include <vector>
 
 using ::testing::_;
 using ::testing::StrictMock;
+
+static_assert(sizeof(PumpTherapySnapshot) <= 768U,
+              "Therapy snapshots must carry one active profile, not the complete template store");
 
 namespace
 {
@@ -739,6 +743,109 @@ TEST(PumpServiceStartupTest, BootClampWritesBackWhenZmsNeedsGarbageCollection)
     EXPECT_EQ(storage.remove(fillerKey), 0);
     EXPECT_EQ(storage.remove(StorageKey::BASAL), 0);
     EXPECT_EQ(storage.remove(StorageKey::LIMITS), 0);
+}
+
+TEST(PumpServiceStartupTest, ClockSetWritesThePendingBootClampGroupOnce)
+{
+    // arrange
+    constexpr time_t now = 1700006400;
+    InMemoryStorage storage;
+    DeliveryLedger setup(storage);
+    ASSERT_EQ(setup.init(), 0);
+    BasalProfile profile{};
+    profile.segmentCount = 2U;
+    profile.segments[0] = {0U, 3.0f};
+    profile.segments[1] = {720U, 4.0f};
+    ASSERT_EQ(setup.saveBasalProfile(profile), 0);
+    ASSERT_EQ(setup.flushBasalTemplateHistory(now), 0);
+    const uint32_t firstSequence = setup.getNextLogSequence();
+    auto limits = setup.getSafetyLimits();
+    limits.maxBasalRateUph = 1.0f;
+    ASSERT_EQ(setup.saveSafetyLimits(limits), 0);
+    EventDispatcher dispatcher;
+    StrictMock<MockPumpDevice> device;
+    FakeClock clock{0};
+    TestablePumpService service(dispatcher, device, storage, clock);
+    allowAudioCalls(device);
+    EXPECT_CALL(device, init()).Times(1);
+    service.init();
+    EXPECT_EQ(service.getDeliveryLedger().getNextLogSequence(), firstSequence);
+
+    // act: the state worker flushes the group once when the clock first becomes valid.
+    dispatcher.dispatch(SetClock{now + 60});
+    service.flushCommands();
+    dispatcher.dispatch(SetClock{now + 61});
+    service.flushCommands();
+
+    // assert
+    auto &ledger = service.getDeliveryLedger();
+    EXPECT_EQ(ledger.pendingBasalHistoryMask(), 0U);
+    std::array<LedgerLogEntry, 8> entries{};
+    size_t count = 0U;
+    ASSERT_TRUE(ledger.readLogPageBySequence(firstSequence, entries.data(), entries.size(), count));
+    uint8_t block = 0U;
+    for (size_t i = 0U; i < count; ++i)
+    {
+        if (entries[i].type == LedgerEventType::BASAL_PROFILE_BLOCK_CHANGED)
+        {
+            EXPECT_EQ(entries[i].detail, history_detail::pack(++block, 1U));
+            EXPECT_EQ(entries[i].timestamp, now + 60);
+            EXPECT_FLOAT_EQ(entries[i].units, 1.0f);
+        }
+    }
+    EXPECT_EQ(block, 2U);
+}
+
+TEST(PumpServiceStartupTest, PreClockLimitCutsCoalesceToEffectiveProfileHistory)
+{
+    // arrange: boot with no clock and a stored active profile above the limit.
+    constexpr time_t now = 1700006400;
+    InMemoryStorage storage;
+    DeliveryLedger setup(storage);
+    ASSERT_EQ(setup.init(), 0);
+    BasalProfile profile{};
+    profile.segmentCount = 1U;
+    profile.segments[0] = {0U, 3.0f};
+    ASSERT_EQ(setup.saveBasalProfile(profile), 0);
+    ASSERT_EQ(setup.flushBasalTemplateHistory(now), 0);
+    const uint32_t firstSequence = setup.getNextLogSequence();
+    auto limits = setup.getSafetyLimits();
+    limits.maxBasalRateUph = 1.0f;
+    ASSERT_EQ(setup.saveSafetyLimits(limits), 0);
+
+    EventDispatcher dispatcher;
+    StrictMock<MockPumpDevice> device;
+    FakeClock clock{0};
+    TestablePumpService service(dispatcher, device, storage, clock);
+    allowAudioCalls(device);
+    EXPECT_CALL(device, init()).Times(1);
+    service.init();
+    ASSERT_FALSE(service.hasInitFailure());
+
+    // act: apply two further limit cuts while the clock is still unset, then reboot and set the clock.
+    limits.maxBasalRateUph = 0.5f;
+    dispatcher.dispatch(SafetyLimitsUpdate{limits});
+    service.flushCommands();
+    limits.maxBasalRateUph = 0.25f;
+    dispatcher.dispatch(SafetyLimitsUpdate{limits});
+    service.flushCommands();
+
+    DeliveryLedger rebooted(storage);
+    ASSERT_EQ(rebooted.init(), 0);
+    ASSERT_EQ(rebooted.flushBasalTemplateHistory(now + 120), 0);
+
+    // assert: one complete group is logged for the effective 0.25 U/h profile and never duplicated.
+    std::array<LedgerLogEntry, 4> records{};
+    size_t count = 0U;
+    ASSERT_TRUE(rebooted.readLogPageBySequence(firstSequence, records.data(), records.size(), count));
+    ASSERT_EQ(count, 1U);
+    EXPECT_EQ(records[0].type, LedgerEventType::BASAL_PROFILE_BLOCK_CHANGED);
+    EXPECT_FLOAT_EQ(records[0].units, 0.25f);
+    const uint32_t nextSequence = rebooted.getNextLogSequence();
+    DeliveryLedger finalBoot(storage);
+    ASSERT_EQ(finalBoot.init(), 0);
+    EXPECT_EQ(finalBoot.flushBasalTemplateHistory(now + 180), 0);
+    EXPECT_EQ(finalBoot.getNextLogSequence(), nextSequence);
 }
 
 TEST(PumpServiceRecoveryTest, StorageFaultResetPreservesHealthyLimitsAndRequiresReprime)
@@ -4277,6 +4384,192 @@ TEST_F(TherapyRequestTest, basalProfile_Should_BeAnswered_And_CountedForThePhone
     EXPECT_EQ(mSnapshot.phoneProfileChanges, 1U);
 }
 
+TEST_F(TherapyRequestTest, basalTemplateActivation_Should_ClampTargetAndSynchronizeSchedulerAndReboot)
+{
+    // Arrange
+    BasalProfile active = mService.getDeliveryLedger().getBasalProfile();
+    active.segments[0].rateUph = 1.0f;
+    dispatchAndFlush(BasalProfileUpdate{active});
+    BasalProfile inactive = active;
+    inactive.segments[0].rateUph = 4.0f;
+    dispatchAndFlush(BasalProfileUpdate{inactive, {}, 2U});
+    SafetyLimits lower = mService.getSafetySupervisor().getLimits();
+    lower.maxBasalRateUph = 2.0f;
+    dispatchAndFlush(SafetyLimitsUpdate{lower});
+    ASSERT_FLOAT_EQ(mService.getDeliveryLedger().getBasalTemplates().slot(2U).segments[0].rateUph, 4.0f);
+    const uint32_t previousRevision = mSnapshot.basalTemplateRevision;
+    mAnswers.clear();
+
+    // Act
+    dispatchAndFlush(BasalTemplateActivate{2U, PHONE_REQUEST});
+
+    // Assert: the selected target is clamped once, and every runtime view selects the same profile.
+    expectAnswer(RequestKind::BASAL_TEMPLATE_ACTIVATE, SafetyRejectReason::NONE);
+    EXPECT_EQ(mSnapshot.activeBasalTemplate, 2U);
+    EXPECT_EQ(mSnapshot.configuredBasalTemplates, 0x03U);
+    EXPECT_GT(mSnapshot.basalTemplateRevision, previousRevision);
+    EXPECT_FLOAT_EQ(mSnapshot.basalProfile.segments[0].rateUph, 2.0f);
+    EXPECT_FLOAT_EQ(mService.getBasalScheduler().getProfile().segments[0].rateUph, 2.0f);
+    EXPECT_EQ(mSnapshot.phoneProfileChanges, 1U);
+
+    EventDispatcher rebootDispatcher;
+    StrictMock<MockPumpDevice> rebootDevice;
+    allowAudioCalls(rebootDevice);
+    EXPECT_CALL(rebootDevice, init()).Times(1);
+    TestablePumpService rebooted(rebootDispatcher, rebootDevice, mStorage, mClock);
+    rebooted.init();
+    EXPECT_EQ(rebooted.getDeliveryLedger().getBasalTemplates().activeTemplate, 2U);
+    EXPECT_FLOAT_EQ(rebooted.getBasalScheduler().getProfile().segments[0].rateUph, 2.0f);
+}
+
+TEST_F(TherapyRequestTest, basalTemplateActivationWriteFailure_Should_KeepPreviousSchedulerAndSnapshot)
+{
+    // Arrange
+    BasalProfile inactive = mService.getDeliveryLedger().getBasalProfile();
+    inactive.segments[0].rateUph = 4.0f;
+    dispatchAndFlush(BasalProfileUpdate{inactive, {}, 2U});
+    const uint32_t previousRevision = mSnapshot.basalTemplateRevision;
+    mStorage.setFailNextWrite(true);
+    mAnswers.clear();
+
+    // Act
+    dispatchAndFlush(BasalTemplateActivate{2U, PHONE_REQUEST});
+
+    // Assert
+    expectAnswer(RequestKind::BASAL_TEMPLATE_ACTIVATE, SafetyRejectReason::STORAGE_ERROR);
+    EXPECT_EQ(mSnapshot.activeBasalTemplate, 1U);
+    EXPECT_EQ(mSnapshot.basalTemplateRevision, previousRevision);
+    EXPECT_FLOAT_EQ(mSnapshot.basalProfile.segments[0].rateUph, 3.0f);
+    EXPECT_FLOAT_EQ(mService.getBasalScheduler().getProfile().segments[0].rateUph, 3.0f);
+    EXPECT_FLOAT_EQ(mService.getDeliveryLedger().getBasalTemplates().slot(2U).segments[0].rateUph, 4.0f);
+}
+
+TEST_F(TherapyRequestTest, basalTemplateRead_Should_ReturnOnlyRequestedProfile)
+{
+    // Arrange
+    BasalProfile inactive = mService.getDeliveryLedger().getBasalProfile();
+    inactive.segments[0].rateUph = 4.0f;
+    dispatchAndFlush(BasalProfileUpdate{inactive, {}, 2U});
+    std::vector<BasalTemplateView> views;
+    mDispatcher.subscribe<BasalTemplateView>([&views](const BasalTemplateView &view) { views.push_back(view); });
+    const uint32_t previousRevision = mSnapshot.basalTemplateRevision;
+
+    // Act
+    dispatchAndFlush(BasalTemplateRead{2U, PHONE_REQUEST});
+
+    // Assert: one profile crosses the service boundary; the shared active snapshot does not change.
+    ASSERT_EQ(views.size(), 1U);
+    EXPECT_TRUE(views[0].accepted);
+    EXPECT_EQ(views[0].request.number, PHONE_REQUEST.number);
+    EXPECT_EQ(views[0].templateNumber, 2U);
+    EXPECT_EQ(views[0].revision, previousRevision);
+    EXPECT_FLOAT_EQ(views[0].profile.segments[0].rateUph, 4.0f);
+    EXPECT_EQ(mSnapshot.activeBasalTemplate, 1U);
+    EXPECT_EQ(mSnapshot.basalTemplateRevision, previousRevision);
+    EXPECT_FLOAT_EQ(mSnapshot.basalProfile.segments[0].rateUph, 3.0f);
+
+    // Act and assert: an unconfigured slot is refused without changing the active snapshot.
+    dispatchAndFlush(BasalTemplateRead{3U, PHONE_REQUEST});
+    ASSERT_EQ(views.size(), 2U);
+    EXPECT_FALSE(views[1].accepted);
+    EXPECT_EQ(views[1].reason, SafetyRejectReason::INVALID_INPUT);
+}
+
+TEST_F(TherapyRequestTest, basalTemplateEdit_Should_RejectStaleTemplateAndRevision)
+{
+    // Arrange: a screen draft belongs to template 1 and its opening revision.
+    const uint8_t draftTemplate = mSnapshot.activeBasalTemplate;
+    const uint32_t draftRevision = mSnapshot.basalTemplateRevision;
+    BasalProfile profile = mSnapshot.basalProfile;
+    profile.segments[0].rateUph = 0.5f;
+    dispatchAndFlush(BasalProfileUpdate{profile, {}, 2U});
+    dispatchAndFlush(BasalTemplateActivate{2U, {}});
+    mAnswers.clear();
+    profile.segments[0].rateUph = 2.5f;
+
+    // Act: activation made the template-1 draft stale.
+    dispatchAndFlush(
+        BasalProfileUpdate{profile, RequestId{RequestSource::PUMP_SCREEN, 42U}, draftTemplate, draftRevision});
+
+    // Assert: it cannot overwrite template 2, even if the sender omitted its target.
+    ASSERT_EQ(mAnswers.size(), 1U);
+    EXPECT_EQ(mAnswers[0].reason, SafetyRejectReason::STALE_REQUEST);
+    mAnswers.clear();
+    EXPECT_FLOAT_EQ(mService.getDeliveryLedger().getBasalProfile().segments[0].rateUph, 0.5f);
+    EXPECT_FLOAT_EQ(mService.getBasalScheduler().getProfile().segments[0].rateUph, 0.5f);
+
+    // Arrange: a same-template phone edit also makes the older screen revision stale.
+    const uint32_t beforePhoneEdit = mSnapshot.basalTemplateRevision;
+    profile.segments[0].rateUph = 1.0f;
+    dispatchAndFlush(BasalProfileUpdate{profile, PHONE_REQUEST, 2U, beforePhoneEdit});
+    expectAnswer(RequestKind::BASAL_PROFILE, SafetyRejectReason::NONE);
+    profile.segments[0].rateUph = 2.5f;
+
+    // Act and assert
+    dispatchAndFlush(BasalProfileUpdate{profile, RequestId{RequestSource::PUMP_SCREEN, 42U}, 2U, beforePhoneEdit});
+    ASSERT_EQ(mAnswers.size(), 1U);
+    EXPECT_EQ(mAnswers[0].reason, SafetyRejectReason::STALE_REQUEST);
+    mAnswers.clear();
+    EXPECT_FLOAT_EQ(mService.getDeliveryLedger().getBasalProfile().segments[0].rateUph, 1.0f);
+
+    // Act and assert: reopening at the current revision succeeds.
+    dispatchAndFlush(
+        BasalProfileUpdate{profile, RequestId{RequestSource::PUMP_SCREEN, 42U}, 2U, mSnapshot.basalTemplateRevision});
+    ASSERT_EQ(mAnswers.size(), 1U);
+    EXPECT_EQ(mAnswers[0].reason, SafetyRejectReason::NONE);
+    EXPECT_FLOAT_EQ(mService.getBasalScheduler().getProfile().segments[0].rateUph, 2.5f);
+}
+
+TEST_F(TherapyRequestTest, basalLimitIncrease_Should_WaitForFailedActiveClampPersistence)
+{
+    // Arrange: saving LIMITS succeeds and the following active-profile clamp fails.
+    std::vector<uint32_t> writes;
+    bool armClampFailure = true;
+    mStorage.setOnWrite([this, &writes, &armClampFailure](uint32_t key) {
+        writes.push_back(key);
+        if (key == StorageKey::LIMITS && armClampFailure)
+        {
+            armClampFailure = false;
+            mStorage.setFailNextWrite(true); // LIMITS committed; fail the following BASAL write.
+        }
+    });
+    SafetyLimits lower = mService.getSafetySupervisor().getLimits();
+    lower.maxBasalRateUph = 1.0f;
+    dispatchAndFlush(SafetyLimitsUpdate{lower});
+    ASSERT_FALSE(mRejections.empty());
+    EXPECT_EQ(mRejections.back().reason, SafetyRejectReason::STORAGE_ERROR);
+    EXPECT_FLOAT_EQ(mService.getSafetySupervisor().getLimits().maxBasalRateUph, 1.0f);
+    EXPECT_FLOAT_EQ(mService.getBasalScheduler().getProfile().segments[0].rateUph, 1.0f);
+
+    // Act: a failed pending-clamp retry must not persist the higher limit.
+    SafetyLimits raise = lower;
+    raise.maxBasalRateUph = 5.0f;
+    writes.clear();
+    mStorage.setFailNextWrite(true);
+    dispatchAndFlush(SafetyLimitsUpdate{raise});
+
+    // Assert
+    EXPECT_EQ(std::count(writes.begin(), writes.end(), StorageKey::LIMITS), 0);
+    EXPECT_FLOAT_EQ(mService.getSafetySupervisor().getLimits().maxBasalRateUph, 1.0f);
+    EXPECT_FLOAT_EQ(mService.getBasalScheduler().getProfile().segments[0].rateUph, 1.0f);
+
+    // Act: the next increase flushes BASAL before it commits LIMITS.
+    writes.clear();
+    dispatchAndFlush(SafetyLimitsUpdate{raise});
+
+    // Assert
+    ASSERT_FALSE(writes.empty());
+    EXPECT_EQ(writes.front(), StorageKey::BASAL);
+    const auto limitsWrite = std::find(writes.begin(), writes.end(), StorageKey::LIMITS);
+    ASSERT_NE(limitsWrite, writes.end());
+    EXPECT_NE(std::find(writes.begin(), limitsWrite, StorageKey::BASAL), limitsWrite);
+    EXPECT_FLOAT_EQ(mService.getSafetySupervisor().getLimits().maxBasalRateUph, 5.0f);
+
+    DeliveryLedger rebooted(mStorage);
+    ASSERT_EQ(rebooted.init(), 0);
+    EXPECT_FLOAT_EQ(rebooted.getBasalProfile().segments[0].rateUph, 1.0f);
+}
+
 TEST_F(TherapyRequestTest, resumeFromThePhone_Should_BeRefused_While_SomethingElseBlocks)
 {
     // Arrange
@@ -4682,6 +4975,61 @@ TEST_F(HistoryTest, basalProfileUpdate_Should_LogOneTimeBlockEntryPerSegment)
     EXPECT_EQ(blocks[1].detail, history_detail::pack(2U, 1U));
     EXPECT_EQ(blocks[1].code, 960U);
     EXPECT_FLOAT_EQ(blocks[1].units, 1.2f);
+}
+
+TEST_F(HistoryTest, failedActiveClampThenActivation_Should_CommitBothProfilesAndHistoryOnce)
+{
+    // Arrange: only the active template is clamped when the limit falls.
+    BasalProfile inactive = ledger().getBasalTemplates().activeProfile();
+    inactive.segments[0].rateUph = 4.0f;
+    dispatchAndFlush(BasalProfileUpdate{inactive, {}, 2U});
+    mFirst = ledger().getNextLogSequence();
+    SafetyLimits lower = mService.getSafetySupervisor().getLimits();
+    lower.maxBasalRateUph = 1.0f;
+    bool armClampFailure = true;
+    mStorage.setOnWrite([this, &armClampFailure](uint32_t key) {
+        if (key == StorageKey::LIMITS && armClampFailure)
+        {
+            armClampFailure = false;
+            mStorage.setFailNextWrite(true); // LIMITS committed; fail the following BASAL write.
+        }
+    });
+    dispatchAndFlush(SafetyLimitsUpdate{lower});
+    ASSERT_TRUE(entries(LedgerEventType::BASAL_PROFILE_BLOCK_CHANGED).empty());
+    ASSERT_FLOAT_EQ(ledger().getBasalTemplates().slot(2U).segments[0].rateUph, 4.0f);
+    mAnswers.clear();
+
+    // Act: activation commits the pending active clamp and the selected target clamp in one BASAL write.
+    dispatchAndFlush(BasalTemplateActivate{2U, PHONE_REQUEST});
+
+    // Assert
+    expectAnswer(RequestKind::BASAL_TEMPLATE_ACTIVATE, SafetyRejectReason::NONE);
+    const auto blocks = entries(LedgerEventType::BASAL_PROFILE_BLOCK_CHANGED);
+    ASSERT_EQ(blocks.size(), 2U);
+    EXPECT_EQ(blocks[0].detail, history_detail::pack(1U, 1U));
+    EXPECT_EQ(blocks[1].detail, history_detail::pack(1U, 2U));
+    EXPECT_FLOAT_EQ(blocks[0].units, 1.0f);
+    EXPECT_FLOAT_EQ(blocks[1].units, 1.0f);
+    const auto activated = entries(LedgerEventType::BASAL_TEMPLATE_ACTIVATED);
+    ASSERT_EQ(activated.size(), 1U);
+    EXPECT_EQ(activated[0].code, static_cast<uint16_t>(TemplateType::BASAL_RATE_PROFILE));
+    EXPECT_EQ(activated[0].detail, history_detail::pack(1U, 2U));
+    EXPECT_EQ(ledger().getBasalTemplates().activeTemplate, 2U);
+    EXPECT_FLOAT_EQ(ledger().getBasalTemplates().slot(1U).segments[0].rateUph, 1.0f);
+    EXPECT_FLOAT_EQ(ledger().getBasalTemplates().slot(2U).segments[0].rateUph, 1.0f);
+
+    // Act and assert: a later increase and retry cannot restore stale rates or duplicate history.
+    SafetyLimits raise = lower;
+    raise.maxBasalRateUph = 5.0f;
+    dispatchAndFlush(SafetyLimitsUpdate{raise});
+    dispatchAndFlush(SafetyLimitsUpdate{raise});
+    EXPECT_EQ(entries(LedgerEventType::BASAL_PROFILE_BLOCK_CHANGED).size(), 2U);
+
+    DeliveryLedger rebooted(mStorage);
+    ASSERT_EQ(rebooted.init(), 0);
+    EXPECT_EQ(rebooted.getBasalTemplates().activeTemplate, 2U);
+    EXPECT_FLOAT_EQ(rebooted.getBasalTemplates().slot(1U).segments[0].rateUph, 1.0f);
+    EXPECT_FLOAT_EQ(rebooted.getBasalTemplates().slot(2U).segments[0].rateUph, 1.0f);
 }
 
 TEST_F(HistoryTest, smallManualClockChange_Should_FlagNextDailyTotal)

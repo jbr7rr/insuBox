@@ -48,7 +48,7 @@ namespace
         {
             ++therapyResumes;
         }
-        void basalProfileUpdateRequest(const BasalProfile &) override {}
+        void basalProfileUpdateRequest(const BasalProfile &, uint8_t, uint32_t) override {}
         void safetyLimitsUpdateRequest(const SafetyLimits &) override {}
         void enterUpdateModeRequest() override {}
         void setDateTimeRequest(time_t) override {}

@@ -224,22 +224,31 @@ TEST(TherapyUxVfbTest, basalEditor_Should_AddEditDeleteAndClickConfirmSave)
 
     BasalProfile savedProfile{};
     int saveCount = 0;
+    uint8_t savedTemplate = 0U;
+    uint32_t savedRevision = 0U;
     struct Ctx
     {
         BasalProfile *profile;
         int *count;
-    } ctx{&savedProfile, &saveCount};
+        uint8_t *templateNumber;
+        uint32_t *revision;
+    } ctx{&savedProfile, &saveCount, &savedTemplate, &savedRevision};
 
     hmi_ui::BasalEditorCallbacks cbs{};
     cbs.userData = &ctx;
-    cbs.onSave = [](void *ud, const BasalProfile &p) {
+    cbs.onSave = [](void *ud, const BasalProfile &p, uint8_t templateNumber, uint32_t revision) {
         auto *c = static_cast<Ctx *>(ud);
         *(c->profile) = p;
+        *(c->templateNumber) = templateNumber;
+        *(c->revision) = revision;
         ++(*(c->count));
     };
 
+    HmiState state = makeTherapyState(false);
+    state.pump.activeBasalTemplate = 2U;
+    state.pump.basalTemplateRevision = 77U;
     hmi_ui::BasalEditorScreen screen{};
-    screen.create(lv_screen_active(), makeTherapyState(false), cbs);
+    screen.create(lv_screen_active(), state, cbs);
     ASSERT_EQ(screen.viewMode(), hmi_ui::BasalEditorScreen::ViewMode::LIST);
     ASSERT_EQ(screen.draft().segmentCount(), 3U);
 
@@ -275,6 +284,8 @@ TEST(TherapyUxVfbTest, basalEditor_Should_AddEditDeleteAndClickConfirmSave)
 
     // Assert
     EXPECT_EQ(saveCount, 1);
+    EXPECT_EQ(savedTemplate, 2U);
+    EXPECT_EQ(savedRevision, 77U);
     EXPECT_EQ(savedProfile.segmentCount, 3U);
     EXPECT_NEAR(savedProfile.segments[0].rateUph, 1.65f, 0.001f);
 
@@ -356,7 +367,7 @@ TEST(TherapyUxVfbTest, basalEditor_Should_DisplaySubHourProfileReadOnlyWithoutSa
     int saveCount = 0;
     hmi_ui::BasalEditorCallbacks cbs{};
     cbs.userData = &saveCount;
-    cbs.onSave = [](void *ud, const BasalProfile &) { ++(*static_cast<int *>(ud)); };
+    cbs.onSave = [](void *ud, const BasalProfile &, uint8_t, uint32_t) { ++(*static_cast<int *>(ud)); };
 
     // Act
     hmi_ui::BasalEditorScreen screen{};

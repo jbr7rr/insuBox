@@ -13,6 +13,7 @@ REGISTER_BYTES_PER_FRAME = 112
 BOOT_HANDLER = "PumpService::handleInitWork(k_work*)"
 LEDGER_LOAD = "DeliveryLedger::loadAllState()"
 BASAL_LOAD = "DeliveryLedger::loadBasal()"
+BASAL_COMMIT = "DeliveryLedger::commitBasalTemplates("
 ZMS_WRITE = "ZmsStorage::write("
 ZMS_GC_PATH = ("zms_write", "zms_gc", "zms_add_empty_ate", "zms_flash_ate_wrt", "zms_flash_al_wrt")
 SYMBOL = re.compile(r"^([0-9a-f]+) <(.+)>:$", re.MULTILINE)
@@ -48,9 +49,9 @@ def check(disassembly):
     worker = find(BOOT_HANDLER)[1]
     if find(LEDGER_LOAD)[0] not in DIRECT_CALL.findall(worker):
         startup.append("PumpService::initializeOnWorkQueue()")
-    gc_chain = [*startup, LEDGER_LOAD, BASAL_LOAD, ZMS_WRITE, *ZMS_GC_PATH]
+    gc_chain = [*startup, LEDGER_LOAD, BASAL_LOAD, BASAL_COMMIT, ZMS_WRITE, *ZMS_GC_PATH]
     # Zephyr calls the registered handler indirectly, and the ledger uses the IStorage vtable.
-    gc_bytes = chain_budget(gc_chain, indirect=(0, len(startup) + 1))
+    gc_bytes = chain_budget(gc_chain, indirect=(0, len(startup) + 2))
     snapshot_bytes = chain_budget([*startup, "PumpService::publishTherapySnapshot()"], indirect=(0,))
     main = find("bg_thread_main")[1]
     for forbidden in (BOOT_HANDLER, LEDGER_LOAD, BASAL_LOAD):

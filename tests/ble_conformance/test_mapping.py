@@ -98,6 +98,7 @@ def test_command_error_pattern_variants_require_complete_collection(inventory):
             "pattern_3_first_index_above_max",
             "pattern_4_block_count_above_max",
         ],
+        "IDS/SEN/CCPE/BI-05-C": ["different_template", "repeated_first_index", "first_index_two"],
         "IDS/SEN/CCPE/BI-06-C": [
             "pattern_1_total_below_24h",
             "pattern_2_total_above_24h",
@@ -819,11 +820,12 @@ def test_actual_inventory_reflects_feature_and_gap_corrections(inventory):
     cases = {case["id"]: case for case in cases_doc["cases"]}
     assert cases["IDS/SEN/CCP/BV-11-C"]["exclusion"] == "ids_isf_template_not_supported"
     hde = cases["IDS/SEN/HDE/BV-02-C"]
-    pattern_11 = next(step for step in hde["ordered"] if "_11_" in step["id"])
-    assert "deviation" in pattern_11["note"].lower()
-    assert pattern_11.get("required") is True
+    assert applicability["ics"]["IDS"]["IDS 8/10"]["value"] is True
+    required = required_ordered_ids(hde)
+    assert "pattern_10_profile_template_activated" in required
+    assert "pattern_11_basal_rate_profile_time_block_changed" in required
     assert "pending" not in hde["support_note"].lower()
-    assert len(required_ordered_ids(hde)) == 12
+    assert len(required) == 13
 
 
 def test_blocked_inventory_requires_prerequisite_and_follow_up(inventory):

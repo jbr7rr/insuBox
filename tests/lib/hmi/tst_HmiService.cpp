@@ -557,7 +557,7 @@ TEST_F(HmiServiceTest, therapyCallbacks_Should_DispatchTempBasalAndProfileEvents
     auto &cb = static_cast<IHmiCallback &>(mHmiService);
     cb.tempBasalRequest(1.50f, 90U, 1700000100);
     cb.cancelTempBasalRequest();
-    cb.basalProfileUpdateRequest(profile);
+    cb.basalProfileUpdateRequest(profile, 2U, 123U);
 
     // Assert
     ASSERT_EQ(tbrRequests.size(), 1U);
@@ -570,6 +570,8 @@ TEST_F(HmiServiceTest, therapyCallbacks_Should_DispatchTempBasalAndProfileEvents
     EXPECT_FLOAT_EQ(profileUpdates[0].profile.segments[0].rateUph, 0.65f);
     EXPECT_EQ(profileUpdates[0].profile.segments[1].startMinuteOfDay, 360U);
     EXPECT_FLOAT_EQ(profileUpdates[0].profile.segments[1].rateUph, 0.90f);
+    EXPECT_EQ(profileUpdates[0].templateNumber, 2U);
+    EXPECT_EQ(profileUpdates[0].expectedRevision, 123U);
 }
 
 TEST_F(HmiServiceTest, safetyLimitsAndSettingsCallbacks_Should_DispatchAndUpdateState)

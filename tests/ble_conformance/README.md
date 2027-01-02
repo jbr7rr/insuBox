@@ -23,13 +23,13 @@ Selected IXIT inputs: `IDS_IXIT_p3` (IDS sheet), `IDP_IDS_IXIT_p1` (IDP sheet) a
 
 The inventory contains **414** cases from the five service Test Case Mapping Tables.
 
-| Disposition | Count | Meaning |
-|---|---:|---|
-| `PASS` | 93 | Executable conformance test implemented for the listed variants. |
-| `KNOWN_DEVIATION` | 2 | Reviewed mismatch; reported as unresolved conformance. |
-| `PENDING` | 0 | Applicable work is tracked but not implemented yet. |
-| `NOT_APPLICABLE` | 313 | Excluded by an implemented-role or ICS condition, with a recorded reason. |
-| `BLOCKED` | 6 | Applicable case whose required prerequisite or instrumentation is unavailable. |
+| Disposition | Meaning |
+|---|---|
+| `PASS` | Executable conformance test implemented for the listed variants. |
+| `KNOWN_DEVIATION` | Reviewed mismatch; reported as unresolved conformance. |
+| `PENDING` | Applicable work is tracked but not implemented yet. |
+| `NOT_APPLICABLE` | Excluded by an implemented-role or ICS condition, with a recorded reason. |
+| `BLOCKED` | Applicable case whose required prerequisite or instrumentation is unavailable. |
 
 ### Cases by service
 
@@ -39,8 +39,8 @@ The inventory contains **414** cases from the five service Test Case Mapping Tab
 | BAS | 138 | 5 | 0 | 0 | 133 | 0 |
 | IDP | 141 | 3 | 0 | 0 | 138 | 0 |
 | CTS | 21 | 14 | 0 | 0 | 7 | 0 |
-| IDS | 101 | 65 | 2 | 6 | 28 | 0 |
-| **Total** | **414** | **93** | **2** | **6** | **313** | **0** |
+| IDS | 101 | 68 | 1 | 4 | 28 | 0 |
+| **Total** | **414** | **96** | **1** | **4** | **313** | **0** |
 
 ### Cases by target
 
@@ -48,41 +48,35 @@ Target counts apply the overrides in `applicability.yaml` and `cases.yaml`.
 
 | Target | Recorded run | Total | PASS | KNOWN_DEVIATION | BLOCKED | NOT_APPLICABLE | PENDING |
 |---|---|---:|---:|---:|---:|---:|---:|
-| `native_sim` | CI and local | 414 | 91 | 2 | 8 | 313 | 0 |
-| `hardware` | Bench pending | 414 | 69 | 2 | 30 | 313 | 0 |
-| `hardware_v0_2` | Bench pending | 414 | 69 | 2 | 30 | 313 | 0 |
-| `hardware_v0_3` | Bench pending | 414 | 69 | 2 | 30 | 313 | 0 |
+| `native_sim` | CI and local | 414 | 94 | 1 | 6 | 313 | 0 |
+| `hardware` | Bench pending | 414 | 72 | 1 | 28 | 313 | 0 |
+| `hardware_v0_2` | Bench pending | 414 | 72 | 1 | 28 | 313 | 0 |
+| `hardware_v0_3` | Bench pending | 414 | 72 | 1 | 28 | 313 | 0 |
 
-`native_sim` adds two blocked IDP scan-response cases to the six global blocks. Hardware targets add 24 `virtual_only` blocked cases. Only `native_sim` has recorded results in this repository; the hardware rows are expected target dispositions, not executed bench results.
+`native_sim` adds two blocked IDP scan-response cases to the four global blocks. Hardware targets add 24 `virtual_only` blocked cases. Only `native_sim` has recorded results in this repository; the hardware rows are expected target dispositions.
 
-A full `native_sim` run with `--conformance-report` records 131 passed variant rows, 2 failed variant rows classified as reviewed deviations (reported as xfailed in pytest), 8 skipped rows (six global blocks plus the two `native_sim` IDP blocks), 313 not-applicable cases, 0 pending, 0 missing results and 0 unexecuted steps, with no validation errors. `full_coverage` remains `false` because deviations, blocked cases and four assumed IDS ICS choices remain.
+The local `native_sim` report recorded 136 passed variant rows, one reviewed deviation, and six skipped rows. It reported no missing results, unexecuted steps, or validation errors. The report keeps `full_coverage` set to `false` while the deviation, blocks, and four assumed ICS choices remain.
 
-Implemented cases: `DIS/SR/SGGIT/SER/BV-01-C` and `DIS/SR/SGGIT/CHA/BV-01-C`, `BV-02-C`, `BV-03-C`, `BV-05-C`, `BV-07-C` in `test_dis.py`; `BAS/SR/SGGIT/SER/BV-01-C`, `BAS/SR/SGGIT/CHA/BV-13-C`, `BAS/SR/CON/BV-01-C`, `BAS/SR/CN/BV-01-C` and `BAS/SR/CN/BV-21-C` in `test_bas.py`; `IDP/SEN/IDSA/BV-01-C`, `BV-02-C` and `BV-03-C` in `test_idp.py`; `CTS/SR/SGGIT/SER/BV-01-C`, `CTS/SR/SGGIT/CHA/BV-02-C`, `CTS/SR/SGGIT/CHA/BV-04-C`, `CTS/SR/CCR/BV-01-C`, `CTS/SR/CCR/BV-02-C`, `CTS/SR/CCC/BV-01-C`, `CTS/SR/CSP/BV-01-C` to `BV-04-C`, `CTS/SR/CCW/BV-01-C`, `CTS/SR/CCW/BI-01-C`, `CTS/SR/CCW/BV-02-C` and `CTS/SR/CCW/BI-02-C` in `test_cts.py`; and IDS discovery, configuration and reads in `test_ids_gatt.py` and Status Reader procedures in `test_ids_status_reader.py`: `IDS/SEN/SGGIT/SER/BV-01-C`, `IDS/SEN/SGGIT/CHA/BV-02-C` to `BV-11-C`, `IDS/SEN/CON/BV-01-C` to `BV-08-C`, `IDS/SEN/CR/BV-01-C` to `BV-04-C`, `IDS/SEN/RCP/BV-01-C`, `BV-02-C`, `BV-04-C` to `BV-07-C`, `BV-09-C`, and `IDS/SEN/RCPE/BI-01-C`, `BI-02-C`, `BI-05-C`; and the IDS Command Control Point cases in `test_ids_command.py`: `IDS/SEN/CCP/BV-01-C`, `BV-02-C` (known deviation), `BV-03-C` to `BV-06-C`, `BV-10-C`, `BV-14-C`, `BV-16-C`, `BV-19-C`, `BV-21-C`, `BV-22-C`, `BV-25-C`, `BV-26-C` (known deviation), `BV-27-C`, and `IDS/SEN/CCPE/BI-02-C`, `BI-03-C`, `BI-06-C`, `BI-07-C`; and the IDS Record Access Control Point cases in `test_ids_history.py`: `IDS/SEN/RAN/BV-01-C`, `BV-02-C`, `IDS/SEN/RAR/BV-01-C`, `IDS/SEN/RAA/BV-01-C`, and `IDS/SEN/RAE/BI-01-C` to `BI-06-C`; plus the IDS History Data cases in `test_ids_history.py`: `IDS/SEN/HDE/BV-01-C` and `IDS/SEN/HDE/BV-02-C`; and the general error handling cases in `test_ids_common_errors.py`: `IDS/SEN/CBE/BI-01-C`, `BI-02-C`, `BI-03-C`; `IDS/SEN/CBE/BI-04-C` is `BLOCKED` because its initial condition requires a configurable, unconfigured basal profile template and the pump has one configured active template with no Upper Tester or command path to leave it unconfigured (issue #83). `IDS/SEN/RAD/BV-01-C` is not applicable because Delete Stored Records is optional and the product refuses deletion; the existing E2E history test also checks that the refusal leaves the stored record count unchanged. `IDS/SEN/SGGIT/ISFC/BV-12-C` is `BLOCKED` because no Upper Tester capability exists to change IDD Features; `IDS/SEN/RCPE/BI-03-C` and `IDS/SEN/CCP/BV-28-C` are `BLOCKED` because the pump always has one configured active profile template and no Upper Tester control can establish the required zero/inactive template states; `IDS/SEN/CCPE/BI-05-C` and `BI-08-C` are `BLOCKED` because their initial conditions require more than one basal rate profile template; `IDS/SEN/RCP/BV-03-C` is not applicable because the product supports one active bolus (IDS.TS.p1 §4.6.1 Table 4.7 selects `BV-02-C`). The DIS, BAS, CTS and IDS GGIT cases use the shared GATT.TS.p26 §6.3 procedures in `../ble_common/ggit.py`.
+The basal template tests in [`test_ids_command.py`](test_ids_command.py) cover reset of a configured inactive slot (`CCP/BV-26-C`), all three Table 4.19 patterns (`CCPE/BI-05-C`), and rejection of an incomplete profile for an unconfigured slot (`CBE/BI-04-C`).
 
-Applicability and IXIT choices still open: IDS `4/1..4/4` labels are missing from the local IDS.ICS.p5 set. They are recorded as pending with an explicit `assumed: true` flag and listed in `ixit.pending` so `IDS/SEN/CCP/BV-03-C` to `BV-05-C` can execute; this is an open assumption, not reconciled applicability. The IXIT not-configured profile template number is not applicable because the single basal template is configured and active from boot. `applicability.yaml` records the choices and firmware evidence. IDS `3a/2` is true because the IDD Features value can change across USB-C firmware updates over the device lifetime. IDS `3/1..3/16` follow the IDD Features flag order (inferred; ICS document absent); IDS `8/1..8/26` follow the Table 4.22 pattern order (inferred; ICS document absent); `BOLUS 1/1` records the Table 4.7 single/multiple active-bolus selection.
+[`applicability.yaml`](applicability.yaml) records the ICS and IXIT choices, including the four unresolved IDS `4/1..4/4` labels and the initial state of the basal template slots.
 
-Recorded expected gaps: `IDS/SEN/CCP/BV-02-C` (Flight Mode refused, `insubox-dhf#23`) and `IDS/SEN/CCP/BV-26-C` (Reset Template Status refused for the always-active template, issue #83). `IDS/SEN/RAR/BV-01-C` and `IDS/SEN/HDE/BV-01-C` now pass (dense sequence numbers incrementing by 1 per exported record, issue #84). `IDS/SEN/HDE/BV-02-C` now passes (`0x00F0` basal profile time-block-changed events are exported, issue #86, and Total Daily Insulin Delivery sets Date Time Changed Warning after a clock shift, issue #88). It still starts from the fresh pump's single boot Reference Time record because deletion is unsupported; the test verifies the controlled baseline and filters each pattern after it. These are listed in `applicability.yaml`; the remaining IDS deviations are also in `deviations.yaml`.
-
-Both `KNOWN_DEVIATION` cases remain unresolved and all 3 linked issues are open: [#78](https://github.com/jbr7rr/insuBox/issues/78) (partial; `ISFC/BV-12-C` still blocked), [#83](https://github.com/jbr7rr/insuBox/issues/83), and [`insubox-dhf#23`](https://github.com/jbr7rr/insubox-dhf/issues/23). `deviations.yaml` has 2 reviewed entries for the 2 cases. No deviation is accepted as a pass.
+[`deviations.yaml`](deviations.yaml) records the Set Flight Mode deviation. `IDS/SEN/HDE/BV-02-C` uses one boot Reference Time record as its baseline because deletion is unsupported. The test verifies the baseline and filters each pattern after it.
 
 All 14 applicable CTS cases now pass (`#74`, `#75`, and `#76` resolved): `Current Time` exposes local time when a time zone is set (UTC otherwise), illegal writes return ATT `0x80` (Data field ignored), and Current Time notifications are sent with matching adjust-reason bits. `CTS/SR/CSP/BV-05-C` and `BV-06-C` remain not applicable: the Reference Time Update service and its Get Reference Update command are absent, and no external reference time update source is implemented.
-
-Two IDS deviation cases are recorded: `IDS/SEN/CCP/BV-02-C` refuses Set Flight Mode with Op Code not supported instead of Success (insubox-dhf#23); and `IDS/SEN/CCP/BV-26-C` returns Procedure not applicable `0x74` instead of Reset Template Status Response `0x1221` because the single basal profile template is always active (issue #83). `IDS/SEN/SGGIT/CHA/BV-11-C` now passes (`IDD Features` declares Read, Indicate, and a CCCD), `IDS/SEN/RCP/BV-01-C` now passes (cleared `IDD Status Changed` is indicated before the Reset Status response, issue #79), `IDS/SEN/CCP/BV-01-C` now passes (`IDD Status` Run is indicated before the Command CP response, issue #81), `IDS/SEN/RAR/BV-01-C` and `IDS/SEN/HDE/BV-01-C` now pass (dense sequence numbers without gaps, issue #84), and `IDS/SEN/HDE/BV-02-C` now passes (issues #86 and #88). `IDS/SEN/SGGIT/ISFC/BV-12-C` remains blocked until a feature-change Upper Tester control exists (issue #78).
 
 The simulated phone controller synthesizes the scan response exchange with the pump, so the IUT's scan request and scan response cannot be observed on `native_sim`. `IDP/SEN/IDSA/BV-02-C` and `BV-03-C` are therefore `BLOCKED` on `native_sim` and their complete verdict is reserved for the bench. On `native_sim` they still check that the name and appearance are in only one of the two packets, and then skip. The BAS notification cases that change the battery level are `virtual_only` and `BLOCKED` on hardware targets until a documented bench procedure can control and observe the measured battery level; the battery level GGIT case uses the measured level on hardware. The IDS Status Reader cases and the IDS Command Control Point delivery cases that prime the pump or deliver/cancel a bolus or TBR through the simulated test shell are `virtual_only` and `BLOCKED` on hardware targets until a documented bench procedure exists. The RACP and History Data cases that need generated history (`RAN/BV-01-C`, `RAR/BV-01-C`, `RAA/BV-01-C`, `RAE/BI-04-C`, `HDE/BV-01-C`, `HDE/BV-02-C`) and the `CBE/BI-02-C`/`BI-03-C` cases that prime the pump or create records are likewise `virtual_only` and `BLOCKED` on hardware targets; the remaining RACP and general error cases run against the existing history.
 
 ## Blocked cases
 
-The 6 globally blocked cases are applicable under the ICS/IXIT choices, but their required initial state or test control is unavailable on every target. Each row in `cases.yaml` records the prerequisite and follow-up:
+Four cases are blocked on all targets. See `cases.yaml` for the prerequisite and follow-up:
 
 | Case | Missing prerequisite / follow-up |
 |---|---|
 | `IDS/SEN/SGGIT/ISFC/BV-12-C` | No Upper Tester control can change `IDD Features`; requires feature-change control and the `IDD Features` indication (issue #78). |
-| `IDS/SEN/RCPE/BI-03-C` | Requires zero active profile templates; the pump always has one configured template and has no control to remove it. |
-| `IDS/SEN/CCPE/BI-05-C` | Requires more than one basal rate profile template; add support or a documented test state for a second template. |
-| `IDS/SEN/CBE/BI-04-C` | Requires a configurable, unconfigured template; add support or a test-only state (issue #83). |
-| `IDS/SEN/CCP/BV-28-C` | Requires a configured but inactive template; add a documented inactive state. |
-| `IDS/SEN/CCPE/BI-08-C` | Requires two templates in different configuration states and no active template; add support or a documented test state. |
+| `IDS/SEN/RCPE/BI-03-C` | Requires zero active profile templates. |
+| `IDS/SEN/CCP/BV-28-C` | Requires a configured template and zero active templates. |
+| `IDS/SEN/CCPE/BI-08-C` | Requires a configured template, an unconfigured template, and zero active templates. |
 
 Two additional cases are blocked only on `native_sim`:
 
@@ -94,9 +88,9 @@ The following 24 cases are `virtual_only` and blocked on `hardware`, `hardware_v
 - IDS Status Reader / Command Control Point (13): `IDS/SEN/RCP/BV-02-C`, `IDS/SEN/RCP/BV-04-C`, `IDS/SEN/RCP/BV-05-C`, `IDS/SEN/RCP/BV-06-C`, `IDS/SEN/RCP/BV-07-C`, `IDS/SEN/RCP/BV-09-C`, `IDS/SEN/RCPE/BI-02-C`, `IDS/SEN/CCP/BV-01-C`, `IDS/SEN/CCP/BV-14-C`, `IDS/SEN/CCP/BV-16-C`, `IDS/SEN/CCP/BV-19-C`, `IDS/SEN/CCP/BV-21-C`, `IDS/SEN/CCPE/BI-07-C`.
 - IDS RACP / History Data / general errors (8): `IDS/SEN/RAN/BV-01-C`, `IDS/SEN/RAR/BV-01-C`, `IDS/SEN/RAA/BV-01-C`, `IDS/SEN/RAE/BI-04-C`, `IDS/SEN/CBE/BI-02-C`, `IDS/SEN/CBE/BI-03-C`, `IDS/SEN/HDE/BV-01-C`, `IDS/SEN/HDE/BV-02-C`.
 
-No blocked case counts as a pass. These global, `native_sim`-only and hardware-only blocks total 6 + 2 + 24 and keep `full_coverage` `false` even when CI is green.
+The pump always has one active basal template. The three zero-active cases remain blocked.
 
-Known variants and loops are in `cases.yaml`: `IDS/SEN/CCPE/BI-02-C`, `BI-03-C` and `BI-06-C` use independent parameter variants for each Test Pattern in Tables 4.17, 4.18 and 4.20. `IDS/SEN/RAN/BV-01-C` and `IDS/SEN/RAR/BV-01-C` each require all 18 operator/filter combinations from Table 4.21, including unsupported combinations. `IDS/SEN/HDE/BV-02-C` lists all 26 ordered Table 4.22 patterns, with only `supported` entries and required pattern 11 executed. Variant and ordered entries may be plain strings or mappings with `id`, `support` (`supported`, `not_supported`, `pending`), optional `note` and optional `required`. Support values record current firmware evidence; the IDS `8/x` event-type choices are mapped. A `support: pending` entry is rejected once the case disposition is no longer `PENDING`.
+Known variants and loops are in `cases.yaml`: the command tests use independent variants for the patterns in Tables 4.17–4.20. `IDS/SEN/RAN/BV-01-C` and `IDS/SEN/RAR/BV-01-C` each require all 18 operator/filter combinations from Table 4.21, including unsupported combinations. `IDS/SEN/HDE/BV-02-C` lists all 26 ordered Table 4.22 patterns and runs the supported entries. Variant and ordered entries may be plain strings or mappings with `id`, `support` (`supported`, `not_supported`, `pending`), optional `note` and optional `required`. Support values record current firmware evidence; the IDS `8/x` event-type choices are mapped. A `support: pending` entry is rejected once the case disposition is no longer `PENDING`.
 
 ## Files
 
