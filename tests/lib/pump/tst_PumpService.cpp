@@ -603,6 +603,66 @@ TEST(PumpServiceStartupTest, TimeoutCannotBeClearedByLateDeviceInitialization)
     EXPECT_FALSE(accepted);
 }
 
+TEST(PumpServiceStartupTest, AnnunciationBaseUpdateDoesNotBlockWhenLedgerInitStallsPastTimeout)
+{
+    // arrange: stall storage::read() inside DeliveryLedger::init() while the worker holds mMutex.
+    class BlockingReadStorage final : public IStorage
+    {
+    public:
+        explicit BlockingReadStorage(k_sem &releaseSem) : mReleaseSem(releaseSem) {}
+
+        int init() override
+        {
+            return mInner.init();
+        }
+
+        int read(uint32_t key, void *data, size_t maxLen, size_t &actualLen) override
+        {
+            if (!mBlockedOnce)
+            {
+                mBlockedOnce = true;
+                (void)k_sem_take(&mReleaseSem, K_SECONDS(10));
+            }
+            return mInner.read(key, data, maxLen, actualLen);
+        }
+
+        int write(uint32_t key, const void *data, size_t len) override
+        {
+            return mInner.write(key, data, len);
+        }
+
+        int remove(uint32_t key) override
+        {
+            return mInner.remove(key);
+        }
+
+    private:
+        InMemoryStorage mInner;
+        k_sem &mReleaseSem;
+        bool mBlockedOnce{false};
+    };
+
+    k_sem releaseRead{};
+    k_sem_init(&releaseRead, 0, 1);
+    BlockingReadStorage storage(releaseRead);
+    EventDispatcher dispatcher;
+    StrictMock<MockPumpDevice> device;
+    FakeClock clock{1700006400};
+    TestablePumpService service(dispatcher, device, storage, clock);
+    allowAudioCalls(device);
+    EXPECT_CALL(device, init()).Times(0);
+
+    // act: init times out while the worker holds mMutex; dispatch AnnunciationIdBaseUpdated before releasing read.
+    service.init();
+    ASSERT_TRUE(service.hasInitFailure());
+    dispatcher.dispatch(AnnunciationIdBaseUpdated{0x1234U});
+    k_sem_give(&releaseRead);
+    service.flushCommands();
+
+    // assert: dispatch returned without deadlocking on mMutex and startup remains aborted.
+    EXPECT_TRUE(service.hasInitFailure());
+}
+
 TEST(PumpServiceStartupTest, SubmissionFailureDoesNotInitializeDeviceOrAcceptTherapy)
 {
     // arrange

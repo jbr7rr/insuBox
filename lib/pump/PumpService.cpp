@@ -170,6 +170,7 @@ bool PumpService::acceptsCommand(CommandType type) const
     case CommandType::PHONE_TIME_ZONE_REPORT:
     case CommandType::REFUSE_PHONE_TIME_ZONE:
     case CommandType::SET_CONFIRM_PHONE_TIME_ZONE:
+    case CommandType::ANNUNCIATION_ID_BASE_UPDATED:
         return true;
     default:
         return false;
@@ -349,6 +350,9 @@ void PumpService::dispatchCommand(const ServiceCommand &cmd)
     case CommandType::SET_CONFIRM_PHONE_TIME_ZONE:
         handleTimeZoneCommand(cmd);
         break;
+    case CommandType::ANNUNCIATION_ID_BASE_UPDATED:
+        handleAnnunciationIdBaseUpdated(cmd.payload.annunciationIdBase);
+        break;
     default:
         LOG_ERR("Unknown PumpService command type: %u", static_cast<unsigned>(cmd.type));
         break;
@@ -488,17 +492,14 @@ void PumpService::subscribeEvents()
         handleAnnunciationAudio(status);
     }) && ok;
     ok = mDispatcher.subscribe<AnnunciationIdBaseUpdated>([this](const AnnunciationIdBaseUpdated &event) {
-        utils::lock_guard lock(mMutex);
-        mFirstAnnunciationId = event.firstId;
-        mAnnunciationIdBaseReady = true;
-        for (uint8_t i = 0U; i < mPendingAnnunciationLogCount; ++i)
+        if (!acceptsCommand(CommandType::ANNUNCIATION_ID_BASE_UPDATED))
         {
-            const PendingAnnunciationLog &p = mPendingAnnunciationLogs[i];
-            const auto id = static_cast<uint16_t>(mFirstAnnunciationId + p.seq);
-            (void)mLedger.appendLog(p.type, 0.0f, static_cast<uint16_t>(p.annunciation), p.now,
-                                    history_detail::pack(id, p.state));
+            return;
         }
-        mPendingAnnunciationLogCount = 0U;
+        ServiceCommand cmd{};
+        cmd.type = CommandType::ANNUNCIATION_ID_BASE_UPDATED;
+        cmd.payload.annunciationIdBase = event.firstId;
+        enqueueCommand(cmd);
     }) && ok;
     ok = subscribeTimeEvents() && ok;
     subscribeTherapyEvents(ok);
@@ -2404,6 +2405,21 @@ void PumpService::logOffsetIfChangedLocked(time_t now)
         (void)mLedger.appendLog(LedgerEventType::REFERENCE_TIME, minutes, ReferenceTimeCode::OFFSET_CHANGED, now);
     }
     mLastOffsetSec = offsetSec;
+}
+
+void PumpService::handleAnnunciationIdBaseUpdated(uint16_t firstId)
+{
+    utils::lock_guard lock(mMutex);
+    mFirstAnnunciationId = firstId;
+    mAnnunciationIdBaseReady = true;
+    for (uint8_t i = 0U; i < mPendingAnnunciationLogCount; ++i)
+    {
+        const PendingAnnunciationLog &p = mPendingAnnunciationLogs[i];
+        const auto id = static_cast<uint16_t>(mFirstAnnunciationId + p.seq);
+        (void)mLedger.appendLog(p.type, 0.0f, static_cast<uint16_t>(p.annunciation), p.now,
+                                history_detail::pack(id, p.state));
+    }
+    mPendingAnnunciationLogCount = 0U;
 }
 
 void PumpService::handleStorageFaultReset()

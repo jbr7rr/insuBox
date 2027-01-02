@@ -179,7 +179,8 @@ private:
         SET_TIME_ZONE,
         PHONE_TIME_ZONE_REPORT,
         REFUSE_PHONE_TIME_ZONE,
-        SET_CONFIRM_PHONE_TIME_ZONE
+        SET_CONFIRM_PHONE_TIME_ZONE,
+        ANNUNCIATION_ID_BASE_UPDATED
     };
 
     struct ServiceCommand
@@ -201,6 +202,7 @@ private:
             TimeZoneSetting timeZone;
             PhoneTimeZone phoneZone;
             bool confirmPhoneZone;
+            uint16_t annunciationIdBase;
         } payload{};
     };
 
@@ -288,6 +290,7 @@ private:
     bool updateLocalTimeLocked(time_t now);
     void logBasalRateLocked(bool tbrExpired, time_t now);
     void handleStorageFaultReset();
+    void handleAnnunciationIdBaseUpdated(uint16_t firstId);
     void handleAlarmAcknowledge(const AlarmAcknowledge &ack, bool hasExpectedSequence, uint16_t expectedSequence);
     void handleAlarmSnooze(const AlarmSnooze &snooze, bool hasExpectedSequence, uint16_t expectedSequence);
     void handleHmiAudioRequest(const HmiAudioRequest &req);
