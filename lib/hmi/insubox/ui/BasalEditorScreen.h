@@ -249,6 +249,7 @@ namespace hmi_ui
         BasalScheduleDraft mDraft{};
         BasalProfile mLiveProfile{};
         uint8_t mTemplateNumber{0U};
+        bool mIsActiveTemplate{false};
         uint32_t mExpectedRevision{0U};
         BasalEditorCallbacks mCallbacks{};
         ViewMode mViewMode{ViewMode::LIST};

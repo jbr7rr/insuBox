@@ -93,7 +93,8 @@ private:
         HARDWARE_CLEAR,
         MAGNETIC_CLEAR,
         SAFETY_LIMITS,
-        THERAPY
+        THERAPY,
+        BASAL_TEMPLATE_RESET
     };
 
     struct DisplayUpdateTask
@@ -108,9 +109,17 @@ private:
     bool mOnMainScreen = false;
     bool mOnMenuScreen = false;
     bool mOnTherapyMenu = false;
+    bool mOnBasalProfilesMenu = false;
+    bool mOnBasalSlotMenu = false;
+    bool mOnBasalActivateConfirm = false;
     bool mTherapyMenuStopped = false; ///< What the open Therapy menu shows.
     bool mMenuHasAlerts = false;
+    uint8_t mSelectedBasalTemplate{0U};
+    uint8_t mBasalMenuActiveTemplate{0U};
+    uint8_t mBasalMenuConfiguredMask{0U};
+    uint32_t mBasalMenuRevision{0U};
     uint8_t mPendingBasalEditorTemplate{0U};
+    char mPendingBasalResetTitle[24]{};
     lv_obj_t *mMenuList{nullptr};
     HmiState mState{};
 
@@ -174,7 +183,12 @@ private:
     void showTherapyConfirmScreen(bool stop);
     lv_obj_t *addTherapyStateItem(lv_obj_t *list);
     void showTbrScreen();
-    void showBasalEditorScreen();
+    void showBasalProfilesMenu();
+    void handleBasalProfileSelected(uint8_t templateNumber);
+    void showBasalSlotMenu(uint8_t templateNumber);
+    void showBasalTemplateActivateConfirmScreen(uint8_t templateNumber);
+    void showBasalTemplateResetConfirmScreen(uint8_t templateNumber);
+    void startNewBasalTemplateEditor(uint8_t templateNumber);
     void openBasalEditorScreen(const BasalProfile &profile, uint8_t templateNumber, uint32_t expectedRevision);
     void showSafetyLimitsScreen();
     void showSafetyLimitsHoldConfirmScreen(const SafetyLimits &limits);

@@ -22,6 +22,15 @@ namespace
         int alarmAcks{0};
         int basalTemplateReads{0};
         uint8_t lastReadTemplate{0U};
+        int basalTemplateActivates{0};
+        uint8_t lastActivatedTemplate{0U};
+        uint32_t lastActivatedRevision{0U};
+        int basalTemplateResets{0};
+        uint8_t lastResetTemplate{0U};
+        uint32_t lastResetRevision{0U};
+        int basalProfileUpdates{0};
+        uint8_t lastSavedTemplate{0U};
+        uint32_t lastSavedRevision{0U};
 
         void stopBolusRequest() override
         {
@@ -50,11 +59,28 @@ namespace
         {
             ++therapyResumes;
         }
-        void basalProfileUpdateRequest(const BasalProfile &, uint8_t, uint32_t) override {}
+        void basalProfileUpdateRequest(const BasalProfile &, uint8_t templateNumber, uint32_t expectedRevision) override
+        {
+            ++basalProfileUpdates;
+            lastSavedTemplate = templateNumber;
+            lastSavedRevision = expectedRevision;
+        }
         void basalTemplateReadRequest(uint8_t templateNumber) override
         {
             ++basalTemplateReads;
             lastReadTemplate = templateNumber;
+        }
+        void basalTemplateActivateRequest(uint8_t templateNumber, uint32_t expectedRevision) override
+        {
+            ++basalTemplateActivates;
+            lastActivatedTemplate = templateNumber;
+            lastActivatedRevision = expectedRevision;
+        }
+        void basalTemplateResetRequest(uint8_t templateNumber, uint32_t expectedRevision) override
+        {
+            ++basalTemplateResets;
+            lastResetTemplate = templateNumber;
+            lastResetRevision = expectedRevision;
         }
         void safetyLimitsUpdateRequest(const SafetyLimits &) override {}
         void enterUpdateModeRequest() override {}
@@ -750,6 +776,7 @@ TEST_F(InsuBoxHmiDeviceTest, basalEditor_Should_StayClosedUntilValidTemplateAndR
     const int readsBefore = sCallback.basalTemplateReads;
     mState.hasPumpState = false;
     mState.pump.activeBasalTemplate = 2U;
+    mState.pump.configuredBasalTemplates = 0x03U;
     update();
     press(INPUT_KEY_DOWN);  // Focus Menu button on MainScreen
     press(INPUT_KEY_ENTER); // Open Menu (focuses Therapy)
@@ -757,26 +784,25 @@ TEST_F(InsuBoxHmiDeviceTest, basalEditor_Should_StayClosedUntilValidTemplateAndR
     press(INPUT_KEY_ENTER); // Open Therapy menu
     ASSERT_TRUE(shows("Basal Schedule"));
 
-    // Act 1: selecting Basal Schedule without pump state must neither request nor open the editor
+    // Act 1: selecting Basal Schedule without pump state must neither open profiles nor request a read
     press(INPUT_KEY_DOWN); // Focus Basal Schedule
     press(INPUT_KEY_ENTER);
     EXPECT_EQ(sCallback.basalTemplateReads, readsBefore);
     EXPECT_TRUE(shows("Basal Schedule"));
 
-    // Act 2: selecting Basal Schedule with no active template must neither request nor open the editor
+    // Act 2: enable pump state, open Basal Profiles -> Profile 2 (Active) goes straight to read/edit; reject rev 0
     mState.hasPumpState = true;
-    mState.pump.activeBasalTemplate = BasalProfileTemplates::NO_ACTIVE_TEMPLATE;
-    update();
-    press(INPUT_KEY_ENTER);
-    EXPECT_EQ(sCallback.basalTemplateReads, readsBefore);
-    EXPECT_TRUE(shows("Basal Schedule"));
-
-    // Act 3: set valid active template, request load, reject zero-revision view, then accept valid view
     mState.pump.activeBasalTemplate = 2U;
+    mState.pump.configuredBasalTemplates = 0x03U;
+    mState.pump.basalTemplateRevision = 5U;
     update();
-    press(INPUT_KEY_ENTER);
+    press(INPUT_KEY_ENTER); // Open Basal Profiles
+    ASSERT_TRUE(shows("Profile 2 (Active)"));
+    press(INPUT_KEY_DOWN);  // Focus Profile 2 (Active)
+    press(INPUT_KEY_ENTER); // Active slot goes straight to read/edit (no slot menu)
     ASSERT_EQ(sCallback.basalTemplateReads, readsBefore + 1);
     EXPECT_EQ(sCallback.lastReadTemplate, 2U);
+    EXPECT_TRUE(shows("Basal Profiles"));
 
     BasalProfile profile{};
     profile.segmentCount = 1U;
@@ -785,19 +811,127 @@ TEST_F(InsuBoxHmiDeviceTest, basalEditor_Should_StayClosedUntilValidTemplateAndR
         sDevice->onBasalTemplateView(BasalTemplateView{RequestId{RequestSource::PUMP_SCREEN, 1U}, 2U, true,
                                                        SafetyRejectReason::NONE, 0U, profile});
     });
-    EXPECT_TRUE(shows("Basal Schedule"));
+    EXPECT_TRUE(shows("Basal Profiles"));
 
     // Re-request and deliver valid template + non-zero revision
     press(INPUT_KEY_ENTER);
+    ASSERT_EQ(sCallback.basalTemplateReads, readsBefore + 2);
     onQueue([&profile]() {
         sDevice->onBasalTemplateView(BasalTemplateView{RequestId{RequestSource::PUMP_SCREEN, 2U}, 2U, true,
                                                        SafetyRejectReason::NONE, 5U, profile});
     });
+    EXPECT_FALSE(shows("Basal Profiles"));
+    EXPECT_TRUE(shows("Profile 2 (Active)"));
     EXPECT_TRUE(shows("00:00"));
     EXPECT_TRUE(shows("0.75"));
 
-    // Cleanup: return to main screen
-    onQueue([]() { sDevice->onStateUpdated(HmiState{}); });
+    // Cleanup: navigate back to MainScreen (BasalEditor -> Basal Profiles -> Therapy -> Menu -> Main)
+    press(INPUT_KEY_UP);
+    press(INPUT_KEY_ENTER); // Back to Basal Profiles (focuses Profile 2)
+    press(INPUT_KEY_UP);
+    press(INPUT_KEY_UP);
+    press(INPUT_KEY_ENTER); // Back to Therapy
+    press(INPUT_KEY_UP);
+    press(INPUT_KEY_ENTER); // Back to Menu
+    press(INPUT_KEY_UP);
+    press(INPUT_KEY_ENTER); // Back to MainScreen
+}
+
+TEST_F(InsuBoxHmiDeviceTest, basalProfilesMenu_Should_ListSlotsCreateEmptyActivateAndResetNonActive)
+{
+    // Arrange: slots 1 (active) and 2 configured, slot 3 empty
+    const int readsBefore = sCallback.basalTemplateReads;
+    const int activatesBefore = sCallback.basalTemplateActivates;
+    const int resetsBefore = sCallback.basalTemplateResets;
+    mState.pump.activeBasalTemplate = 1U;
+    mState.pump.configuredBasalTemplates = 0x03U;
+    mState.pump.basalTemplateRevision = 7U;
+    update();
+
+    press(INPUT_KEY_DOWN);  // Focus Menu button on MainScreen
+    press(INPUT_KEY_ENTER); // Open Menu (focuses Therapy)
+    ASSERT_TRUE(shows("Therapy"));
+    press(INPUT_KEY_ENTER); // Open Therapy menu
+    press(INPUT_KEY_DOWN);  // Focus Basal Schedule
+    press(INPUT_KEY_ENTER); // Open Basal Profiles
+
+    // Assert 1: list shows active, configured, and empty slots
+    ASSERT_TRUE(shows("Basal Profiles"));
+    EXPECT_TRUE(shows("Profile 1 (Active)"));
+    EXPECT_TRUE(shows("Profile 2"));
+    EXPECT_TRUE(shows("Profile 3 (Empty)"));
+
+    // Act 2: active slot goes straight to read/edit (no intermediate slot menu, no Activate/Reset)
+    press(INPUT_KEY_ENTER); // Select Profile 1 (Active)
+    EXPECT_EQ(sCallback.basalTemplateReads, readsBefore + 1);
+    EXPECT_EQ(sCallback.lastReadTemplate, 1U);
+    EXPECT_TRUE(shows("Basal Profiles"));
+    EXPECT_FALSE(shows("Activate"));
+    EXPECT_FALSE(shows("Reset"));
+
+    // Act 3: inactive configured slot 2 opens slot menu (Edit, Activate, Reset) -> Activate confirm dialog
+    press(INPUT_KEY_DOWN);  // Focus Profile 2
+    press(INPUT_KEY_ENTER); // Open Profile 2
+    EXPECT_TRUE(shows("Edit"));
+    EXPECT_TRUE(shows("Activate"));
+    EXPECT_TRUE(shows("Reset"));
+    press(INPUT_KEY_DOWN);  // Focus Activate
+    press(INPUT_KEY_ENTER); // Open Activate Profile 2? confirm dialog
+    EXPECT_EQ(sCallback.basalTemplateActivates, activatesBefore);
+    ASSERT_TRUE(shows("Activate Profile 2?"));
+    EXPECT_TRUE(shows("Replaces Profile 1"));
+    press(INPUT_KEY_ENTER); // Confirm Activate
+    EXPECT_EQ(sCallback.basalTemplateActivates, activatesBefore + 1);
+    EXPECT_EQ(sCallback.lastActivatedTemplate, 2U);
+    EXPECT_EQ(sCallback.lastActivatedRevision, 7U);
+    ASSERT_TRUE(shows("Basal Profiles"));
+
+    // Act 4: pump snapshot confirms slot 2 active; a revision change mid-hold must cancel Reset
+    mState.pump.activeBasalTemplate = 2U;
+    mState.pump.basalTemplateRevision = 8U;
+    update();
+    ASSERT_TRUE(shows("Profile 2 (Active)"));
+    press(INPUT_KEY_UP);    // Focus Profile 1
+    press(INPUT_KEY_ENTER); // Open Profile 1 (revision 8)
+    ASSERT_TRUE(shows("Reset"));
+    press(INPUT_KEY_DOWN);  // Focus Activate
+    press(INPUT_KEY_DOWN);  // Focus Reset
+    press(INPUT_KEY_ENTER); // Open Reset Profile 1 confirm
+    ASSERT_TRUE(shows("Reset Profile 1"));
+    (void)input_report_key(nullptr, INPUT_KEY_ENTER, 1, true, K_FOREVER);
+    k_msleep(400);
+    mState.pump.basalTemplateRevision = 9U; // Phone replaced a schedule mid-hold
+    update();
+    k_msleep(1200);
+    (void)input_report_key(nullptr, INPUT_KEY_ENTER, 0, true, K_FOREVER);
+    k_msleep(100);
+    EXPECT_EQ(sCallback.basalTemplateResets, resetsBefore);
+    ASSERT_TRUE(shows("Basal Profiles"));
+
+    // Re-open Profile 1 at revision 9 and complete the hold -> Reset dispatches with revision 9
+    press(INPUT_KEY_ENTER); // Focus is still on Profile 1
+    ASSERT_TRUE(shows("Reset"));
+    press(INPUT_KEY_DOWN);  // Focus Activate
+    press(INPUT_KEY_DOWN);  // Focus Reset
+    press(INPUT_KEY_ENTER); // Open Reset Profile 1 confirm
+    ASSERT_TRUE(shows("Reset Profile 1"));
+    (void)input_report_key(nullptr, INPUT_KEY_ENTER, 1, true, K_FOREVER);
+    k_msleep(1600);
+    (void)input_report_key(nullptr, INPUT_KEY_ENTER, 0, true, K_FOREVER);
+    k_msleep(100);
+    EXPECT_EQ(sCallback.basalTemplateResets, resetsBefore + 1);
+    EXPECT_EQ(sCallback.lastResetTemplate, 1U);
+    EXPECT_EQ(sCallback.lastResetRevision, 9U);
+    ASSERT_TRUE(shows("Basal Profiles"));
+
+    // Act 5: empty slot 3 goes straight into fail-safe 0.00 U/h editor (no intermediate Create menu)
+    press(INPUT_KEY_DOWN);  // Focus Profile 2
+    press(INPUT_KEY_DOWN);  // Focus Profile 3 (Empty)
+    press(INPUT_KEY_ENTER); // Straight into editor for new Profile 3
+    EXPECT_FALSE(shows("Create"));
+    EXPECT_TRUE(shows("Profile 3"));
+    EXPECT_TRUE(shows("00:00"));
+    EXPECT_TRUE(shows("0.00"));
 }
 
 extern const lv_image_dsc_t logo_flat_displ;

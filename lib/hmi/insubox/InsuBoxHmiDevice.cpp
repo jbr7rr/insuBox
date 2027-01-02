@@ -312,6 +312,46 @@ void InsuBoxHmiDevice::onStateUpdated(const HmiState &state)
             showSafetyLimitsScreen();
         }
     }
+    else if (mHoldConfirmScreen.isCreated() && mPendingConfirmKind == PendingConfirmKind::BASAL_TEMPLATE_RESET)
+    {
+        const uint8_t slotMask = BasalProfileTemplates::maskFor(mSelectedBasalTemplate);
+        const bool canReset = mState.hasPumpState && slotMask != 0U && mBasalMenuRevision != 0U &&
+                              mState.pump.basalTemplateRevision == mBasalMenuRevision &&
+                              (mState.pump.configuredBasalTemplates & slotMask) != 0U &&
+                              mState.pump.activeBasalTemplate != mSelectedBasalTemplate;
+        if (!canReset)
+        {
+            mHoldConfirmScreen.cancelHold();
+            if (mInputDevice != nullptr)
+            {
+                lv_indev_wait_release(mInputDevice);
+            }
+            showBasalProfilesMenu();
+        }
+    }
+    else if (mOnBasalActivateConfirm)
+    {
+        const uint8_t slotMask = BasalProfileTemplates::maskFor(mSelectedBasalTemplate);
+        const bool canActivate = mState.hasPumpState && slotMask != 0U && mBasalMenuRevision != 0U &&
+                                 mState.pump.basalTemplateRevision == mBasalMenuRevision &&
+                                 (mState.pump.configuredBasalTemplates & slotMask) != 0U &&
+                                 mState.pump.activeBasalTemplate != mSelectedBasalTemplate;
+        if (!canActivate)
+        {
+            showBasalProfilesMenu();
+        }
+    }
+    else if (mOnBasalProfilesMenu && (mBasalMenuActiveTemplate != mState.pump.activeBasalTemplate ||
+                                      mBasalMenuConfiguredMask != mState.pump.configuredBasalTemplates))
+    {
+        showBasalProfilesMenu();
+    }
+    else if (mOnBasalSlotMenu && (mBasalMenuActiveTemplate != mState.pump.activeBasalTemplate ||
+                                  mBasalMenuConfiguredMask != mState.pump.configuredBasalTemplates ||
+                                  mBasalMenuRevision != mState.pump.basalTemplateRevision))
+    {
+        showBasalProfilesMenu();
+    }
     refreshNotifications();
 }
 
@@ -333,6 +373,9 @@ void InsuBoxHmiDevice::clearActiveScreen()
     mOnMainScreen = false;
     mOnMenuScreen = false;
     mOnTherapyMenu = false;
+    mOnBasalProfilesMenu = false;
+    mOnBasalSlotMenu = false;
+    mOnBasalActivateConfirm = false;
     mMenuHasAlerts = false;
     mPendingBasalEditorTemplate = 0U;
     mMenuList = nullptr;
@@ -742,6 +785,7 @@ void InsuBoxHmiDevice::showTherapyMenu()
     const bool stopped = mState.pump.therapyStopped;
     mOnTherapyMenu = true;
     mTherapyMenuStopped = stopped;
+    mSelectedBasalTemplate = 0U;
     lv_obj_t *resumeItem = stopped ? addTherapyStateItem(list) : nullptr;
 
     const bool tbrActive = mState.hasPumpState && mState.pump.activeTbr.active;
@@ -762,7 +806,7 @@ void InsuBoxHmiDevice::showTherapyMenu()
             auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
             if (device != nullptr)
             {
-                device->showBasalEditorScreen();
+                device->showBasalProfilesMenu();
             }
         },
         true);
@@ -868,21 +912,319 @@ void InsuBoxHmiDevice::showTbrScreen()
     mTbrScreen.create(lv_screen_active(), mState, SystemClock{}.now(), callbacks);
 }
 
-void InsuBoxHmiDevice::showBasalEditorScreen()
+void InsuBoxHmiDevice::showBasalProfilesMenu()
 {
-    const uint8_t activeTemplate = mState.hasPumpState ? mState.pump.activeBasalTemplate : 0U;
-    if (!mState.hasPumpState || !BasalProfileTemplates::isValidTemplateNumber(activeTemplate))
+    if (!mState.hasPumpState)
     {
         return;
     }
-    mPendingBasalEditorTemplate = activeTemplate;
-    mHmiCallback.basalTemplateReadRequest(activeTemplate);
+
+    lv_obj_t *list = createMenuPage("Basal Profiles", [](lv_event_t *e) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
+        if (device != nullptr)
+        {
+            device->showTherapyMenu();
+        }
+    });
+    if (list == nullptr)
+    {
+        return;
+    }
+    mOnBasalProfilesMenu = true;
+    mBasalMenuActiveTemplate = mState.pump.activeBasalTemplate;
+    mBasalMenuConfiguredMask = mState.pump.configuredBasalTemplates;
+
+    lv_obj_t *focusItem = nullptr;
+    for (uint8_t slot = 1U; slot <= BasalProfileTemplates::COUNT; ++slot)
+    {
+        const bool isActive = (slot == mState.pump.activeBasalTemplate);
+        const bool configured = (mState.pump.configuredBasalTemplates & BasalProfileTemplates::maskFor(slot)) != 0U;
+        char label[28];
+        if (isActive)
+        {
+            snprintf(label, sizeof(label), "Profile %u (Active)", static_cast<unsigned>(slot));
+        }
+        else if (configured)
+        {
+            snprintf(label, sizeof(label), "Profile %u", static_cast<unsigned>(slot));
+        }
+        else
+        {
+            snprintf(label, sizeof(label), "Profile %u (Empty)", static_cast<unsigned>(slot));
+        }
+
+        lv_obj_t *row = addMenuItem(
+            list, label,
+            [](lv_event_t *e) {
+                auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
+                auto *btn = static_cast<lv_obj_t *>(lv_event_get_target(e));
+                if (device != nullptr && btn != nullptr)
+                {
+                    const uint8_t chosen = static_cast<uint8_t>(reinterpret_cast<uintptr_t>(lv_obj_get_user_data(btn)));
+                    device->handleBasalProfileSelected(chosen);
+                }
+            },
+            true);
+        if (row != nullptr)
+        {
+            lv_obj_set_user_data(row, reinterpret_cast<void *>(static_cast<uintptr_t>(slot)));
+            if (focusItem == nullptr || slot == mSelectedBasalTemplate)
+            {
+                focusItem = row;
+            }
+        }
+    }
+
+    if (focusItem != nullptr)
+    {
+        lv_group_focus_obj(focusItem);
+        hmi_ui::updateListCounterForRow(focusItem);
+    }
+}
+
+void InsuBoxHmiDevice::handleBasalProfileSelected(uint8_t templateNumber)
+{
+    if (!mState.hasPumpState || !BasalProfileTemplates::isValidTemplateNumber(templateNumber))
+    {
+        return;
+    }
+
+    mSelectedBasalTemplate = templateNumber;
+    const bool configured =
+        (mState.pump.configuredBasalTemplates & BasalProfileTemplates::maskFor(templateNumber)) != 0U;
+    if (!configured)
+    {
+        startNewBasalTemplateEditor(templateNumber);
+        return;
+    }
+    if (templateNumber == mState.pump.activeBasalTemplate)
+    {
+        mPendingBasalEditorTemplate = templateNumber;
+        mHmiCallback.basalTemplateReadRequest(templateNumber);
+        return;
+    }
+    showBasalSlotMenu(templateNumber);
+}
+
+void InsuBoxHmiDevice::showBasalSlotMenu(uint8_t templateNumber)
+{
+    if (!mState.hasPumpState || !BasalProfileTemplates::isValidTemplateNumber(templateNumber))
+    {
+        return;
+    }
+
+    const bool isActive = (templateNumber == mState.pump.activeBasalTemplate);
+    const bool configured =
+        (mState.pump.configuredBasalTemplates & BasalProfileTemplates::maskFor(templateNumber)) != 0U;
+
+    char title[28];
+    snprintf(title, sizeof(title), isActive ? "Profile %u (Active)" : "Profile %u",
+             static_cast<unsigned>(templateNumber));
+
+    lv_obj_t *list = createMenuPage(title, [](lv_event_t *e) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
+        if (device != nullptr)
+        {
+            device->showBasalProfilesMenu();
+        }
+    });
+    if (list == nullptr)
+    {
+        return;
+    }
+    mOnBasalSlotMenu = true;
+    mSelectedBasalTemplate = templateNumber;
+    mBasalMenuActiveTemplate = mState.pump.activeBasalTemplate;
+    mBasalMenuConfiguredMask = mState.pump.configuredBasalTemplates;
+    mBasalMenuRevision = mState.pump.basalTemplateRevision;
+
+    lv_obj_t *firstItem = nullptr;
+    if (!configured)
+    {
+        firstItem = addMenuItem(
+            list, "Create",
+            [](lv_event_t *e) {
+                auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
+                if (device != nullptr)
+                {
+                    device->startNewBasalTemplateEditor(device->mSelectedBasalTemplate);
+                }
+            },
+            true);
+    }
+    else
+    {
+        firstItem = addMenuItem(
+            list, "Edit",
+            [](lv_event_t *e) {
+                auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
+                if (device != nullptr && device->mState.hasPumpState &&
+                    BasalProfileTemplates::isValidTemplateNumber(device->mSelectedBasalTemplate))
+                {
+                    device->mPendingBasalEditorTemplate = device->mSelectedBasalTemplate;
+                    device->mHmiCallback.basalTemplateReadRequest(device->mSelectedBasalTemplate);
+                }
+            },
+            true);
+
+        if (!isActive)
+        {
+            addMenuItem(
+                list, "Activate",
+                [](lv_event_t *e) {
+                    auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
+                    if (device != nullptr)
+                    {
+                        device->showBasalTemplateActivateConfirmScreen(device->mSelectedBasalTemplate);
+                    }
+                },
+                true);
+            addMenuItem(
+                list, "Reset",
+                [](lv_event_t *e) {
+                    auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
+                    if (device != nullptr)
+                    {
+                        device->showBasalTemplateResetConfirmScreen(device->mSelectedBasalTemplate);
+                    }
+                },
+                true, nullptr, true);
+        }
+    }
+
+    if (firstItem != nullptr)
+    {
+        lv_group_focus_obj(firstItem);
+        hmi_ui::updateListCounterForRow(firstItem);
+    }
+}
+
+void InsuBoxHmiDevice::startNewBasalTemplateEditor(uint8_t templateNumber)
+{
+    if (!mState.hasPumpState || mState.pump.basalTemplateRevision == 0U ||
+        !BasalProfileTemplates::isValidTemplateNumber(templateNumber))
+    {
+        return;
+    }
+    mSelectedBasalTemplate = templateNumber;
+    BasalProfile emptyProfile{};
+    emptyProfile.segmentCount = 1U;
+    emptyProfile.segments[0] = BasalSegment{0U, 0.0f};
+    openBasalEditorScreen(emptyProfile, templateNumber, mState.pump.basalTemplateRevision);
+}
+
+void InsuBoxHmiDevice::showBasalTemplateActivateConfirmScreen(uint8_t templateNumber)
+{
+    const uint8_t slotMask = BasalProfileTemplates::maskFor(templateNumber);
+    if (!mState.hasPumpState || slotMask == 0U || mBasalMenuRevision == 0U ||
+        mState.pump.basalTemplateRevision != mBasalMenuRevision ||
+        (mState.pump.configuredBasalTemplates & slotMask) == 0U || mState.pump.activeBasalTemplate == templateNumber)
+    {
+        return;
+    }
+
+    clearActiveScreen();
+    mOnBasalActivateConfirm = true;
+    mSelectedBasalTemplate = templateNumber;
+
+    lv_obj_t *root = lv_screen_active();
+    char titleBuf[28];
+    snprintf(titleBuf, sizeof(titleBuf), "Activate Profile %u?", static_cast<unsigned>(templateNumber));
+    lv_obj_t *title = lv_label_create(root);
+    lv_label_set_text(title, titleBuf);
+    lv_obj_set_style_text_font(title, hmi_ui::fontSm(), LV_PART_MAIN);
+    lv_obj_set_style_text_color(title, hmi_ui::colorViolet(), LV_PART_MAIN);
+    lv_obj_set_pos(title, 8, 6);
+
+    char summaryBuf[32];
+    if (BasalProfileTemplates::isValidTemplateNumber(mState.pump.activeBasalTemplate))
+    {
+        snprintf(summaryBuf, sizeof(summaryBuf), "Replaces Profile %u",
+                 static_cast<unsigned>(mState.pump.activeBasalTemplate));
+    }
+    else
+    {
+        snprintf(summaryBuf, sizeof(summaryBuf), "Sets active schedule");
+    }
+    lv_obj_t *summary = lv_label_create(root);
+    lv_label_set_text(summary, summaryBuf);
+    lv_obj_set_style_text_font(summary, hmi_ui::fontSm(), LV_PART_MAIN);
+    lv_obj_set_style_text_color(summary, hmi_ui::colorTextPrimary(), LV_PART_MAIN);
+    lv_obj_set_pos(summary, 8, 28);
+
+    lv_obj_t *hint = lv_label_create(root);
+    lv_label_set_text(hint, "Click Activate to confirm");
+    lv_obj_set_style_text_font(hint, hmi_ui::fontXs(), LV_PART_MAIN);
+    lv_obj_set_style_text_color(hint, hmi_ui::colorTextMuted(), LV_PART_MAIN);
+    lv_obj_set_pos(hint, 8, 54);
+
+    lv_obj_t *activateBtn = hmi_ui::createActionBtn(
+        root, "Activate", false, hmi_ui::ACTION_COL_X, hmi_ui::ACTION_TOP_Y, hmi_ui::ACTION_BTN_WIDTH,
+        hmi_ui::ACTION_BTN_HEIGHT,
+        [](lv_event_t *e) {
+            auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
+            if (device != nullptr && device->mBasalMenuRevision != 0U &&
+                BasalProfileTemplates::isValidTemplateNumber(device->mSelectedBasalTemplate))
+            {
+                device->mHmiCallback.basalTemplateActivateRequest(device->mSelectedBasalTemplate,
+                                                                  device->mBasalMenuRevision);
+                device->showBasalProfilesMenu();
+            }
+        },
+        this);
+
+    hmi_ui::createActionBtn(
+        root, "Back", false, hmi_ui::ACTION_COL_X, hmi_ui::ACTION_BOT_Y, hmi_ui::ACTION_BTN_WIDTH,
+        hmi_ui::ACTION_BTN_HEIGHT,
+        [](lv_event_t *e) {
+            auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
+            if (device != nullptr)
+            {
+                device->showBasalSlotMenu(device->mSelectedBasalTemplate);
+            }
+        },
+        this);
+
+    if (activateBtn != nullptr)
+    {
+        lv_group_focus_obj(activateBtn);
+        lv_group_set_editing(lv_group_get_default(), false);
+    }
+}
+
+void InsuBoxHmiDevice::showBasalTemplateResetConfirmScreen(uint8_t templateNumber)
+{
+    const uint8_t slotMask = BasalProfileTemplates::maskFor(templateNumber);
+    if (!mState.hasPumpState || slotMask == 0U || mBasalMenuRevision == 0U ||
+        mState.pump.basalTemplateRevision != mBasalMenuRevision ||
+        (mState.pump.configuredBasalTemplates & slotMask) == 0U || mState.pump.activeBasalTemplate == templateNumber)
+    {
+        return;
+    }
+
+    mSelectedBasalTemplate = templateNumber;
+    snprintf(mPendingBasalResetTitle, sizeof(mPendingBasalResetTitle), "Reset Profile %u",
+             static_cast<unsigned>(templateNumber));
+
+    hmi_ui::HoldConfirmConfig config{};
+    config.title = mPendingBasalResetTitle;
+    config.subtitle = "Clears saved schedule";
+    config.tone = hmi_ui::HoldConfirmTone::DANGER;
+
+    openHoldConfirm(
+        PendingConfirmKind::BASAL_TEMPLATE_RESET, config,
+        [](InsuBoxHmiDevice *device) {
+            LOG_INF("Basal profile %u reset confirmed from HMI", static_cast<unsigned>(device->mSelectedBasalTemplate));
+            device->mHmiCallback.basalTemplateResetRequest(device->mSelectedBasalTemplate, device->mBasalMenuRevision);
+            device->showBasalProfilesMenu();
+        },
+        [](InsuBoxHmiDevice *device) { device->showBasalSlotMenu(device->mSelectedBasalTemplate); });
 }
 
 void InsuBoxHmiDevice::onBasalTemplateView(const BasalTemplateView &view)
 {
-    if (!mOnTherapyMenu || mActiveOverlayKind != ActiveOverlayKind::NONE || mPendingBasalEditorTemplate == 0U ||
-        view.templateNumber != mPendingBasalEditorTemplate)
+    if ((!mOnBasalSlotMenu && !mOnBasalProfilesMenu) || mActiveOverlayKind != ActiveOverlayKind::NONE ||
+        mPendingBasalEditorTemplate == 0U || view.templateNumber != mPendingBasalEditorTemplate)
     {
         return;
     }
@@ -908,14 +1250,27 @@ void InsuBoxHmiDevice::openBasalEditorScreen(const BasalProfile &profile, uint8_
         {
             LOG_INF("Basal schedule save confirmed (%u segments)", static_cast<unsigned>(savedProfile.segmentCount));
             device->mHmiCallback.basalProfileUpdateRequest(savedProfile, savedTemplate, savedRevision);
-            device->showMainScreen();
+            device->showBasalProfilesMenu();
         }
     };
     callbacks.onClose = [](void *userData) {
         auto *device = static_cast<InsuBoxHmiDevice *>(userData);
-        if (device != nullptr)
+        if (device == nullptr)
         {
-            device->showTherapyMenu();
+            return;
+        }
+        const uint8_t slot = device->mSelectedBasalTemplate;
+        const uint8_t slotMask = BasalProfileTemplates::maskFor(slot);
+        const bool hasSlotMenu = device->mState.hasPumpState && slotMask != 0U &&
+                                 (device->mState.pump.configuredBasalTemplates & slotMask) != 0U &&
+                                 device->mState.pump.activeBasalTemplate != slot;
+        if (hasSlotMenu)
+        {
+            device->showBasalSlotMenu(slot);
+        }
+        else
+        {
+            device->showBasalProfilesMenu();
         }
     };
 

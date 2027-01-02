@@ -41,6 +41,8 @@ namespace hmi_ui
         mMaxRateCentiUph = resolveMaxBasalRateCentiUph(state);
         mLiveProfile = profile;
         mTemplateNumber = templateNumber;
+        mIsActiveTemplate = state.hasPumpState && BasalProfileTemplates::isValidTemplateNumber(templateNumber) &&
+                            state.pump.activeBasalTemplate == templateNumber;
         mExpectedRevision = expectedRevision;
         mDraft.loadFrom(mLiveProfile);
         mFocusedListIndex = 0U;
@@ -165,8 +167,22 @@ namespace hmi_ui
     void BasalEditorScreen::buildListHeader()
     {
         const uint8_t pages = pageCount();
-        char titleBuf[24];
-        if (pages > 1U)
+        char titleBuf[28];
+        if (BasalProfileTemplates::isValidTemplateNumber(mTemplateNumber))
+        {
+            if (pages > 1U)
+            {
+                snprintf(titleBuf, sizeof(titleBuf), mIsActiveTemplate ? "P%u* (%u/%u)" : "P%u (%u/%u)",
+                         static_cast<unsigned>(mTemplateNumber), static_cast<unsigned>(mPageIndex + 1U),
+                         static_cast<unsigned>(pages));
+            }
+            else
+            {
+                snprintf(titleBuf, sizeof(titleBuf), mIsActiveTemplate ? "Profile %u (Active)" : "Profile %u",
+                         static_cast<unsigned>(mTemplateNumber));
+            }
+        }
+        else if (pages > 1U)
         {
             snprintf(titleBuf, sizeof(titleBuf), "Basal (%u/%u)", static_cast<unsigned>(mPageIndex + 1U),
                      static_cast<unsigned>(pages));
@@ -580,7 +596,16 @@ namespace hmi_ui
         const bool valid = mDraft.isValid(maxRateUph());
 
         lv_obj_t *title = lv_label_create(mRoot);
-        lv_label_set_text(title, "Save Basal Schedule?");
+        if (BasalProfileTemplates::isValidTemplateNumber(mTemplateNumber))
+        {
+            char saveTitle[28];
+            snprintf(saveTitle, sizeof(saveTitle), "Save Profile %u?", static_cast<unsigned>(mTemplateNumber));
+            lv_label_set_text(title, saveTitle);
+        }
+        else
+        {
+            lv_label_set_text(title, "Save Basal Schedule?");
+        }
         lv_obj_set_style_text_font(title, fontSm(), LV_PART_MAIN);
         lv_obj_set_style_text_color(title, colorViolet(), LV_PART_MAIN);
         lv_obj_set_pos(title, 8, 6);

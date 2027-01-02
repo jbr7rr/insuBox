@@ -258,12 +258,14 @@ struct BasalTemplateActivate
 {
     uint8_t templateNumber{0U};
     RequestId request{};
+    uint32_t expectedRevision{0U}; ///< 0 disables the revision check.
 };
 
 struct BasalTemplateReset
 {
     uint8_t templateMask{0U}; ///< Bit `(templateNumber - 1)` for each configured, non-active template to reset.
     RequestId request{};
+    uint32_t expectedRevision{0U}; ///< 0 disables the revision check.
 };
 
 struct BasalTemplateRead
