@@ -535,21 +535,33 @@ void InsuBoxHmiDevice::showBolusConfirmScreen()
         [](InsuBoxHmiDevice *device) { device->showBolusScreen(); });
 }
 
-void InsuBoxHmiDevice::openSimpleHoldConfirm(PendingConfirmKind kind, const char *title, const char *subtitle,
-                                             hmi_ui::HoldConfirmTone tone, void (*onConfirmed)(InsuBoxHmiDevice *),
+void InsuBoxHmiDevice::openSimpleHoldConfirm(const char *title, const char *subtitle, hmi_ui::HoldConfirmTone tone,
+                                             void (*onConfirmed)(InsuBoxHmiDevice *),
                                              void (*onCancel)(InsuBoxHmiDevice *))
 {
     hmi_ui::HoldConfirmConfig config{};
     config.title = title;
     config.subtitle = subtitle;
     config.tone = tone;
-    openHoldConfirm(kind, config, onConfirmed, onCancel);
+    openHoldConfirm(PendingConfirmKind::NONE, config, onConfirmed, onCancel);
+}
+
+void InsuBoxHmiDevice::showRetractConfirmScreen()
+{
+    openSimpleHoldConfirm(
+        "Retract Plunger", "Disconnect infusion set!", hmi_ui::HoldConfirmTone::WARNING,
+        [](InsuBoxHmiDevice *device) {
+            LOG_INF("Retract plunger confirmed from HMI");
+            device->mHmiCallback.retractRequest();
+            device->showMainScreen();
+        },
+        [](InsuBoxHmiDevice *device) { device->showReservoirChangeMenu(); });
 }
 
 void InsuBoxHmiDevice::showPrimeConfirmScreen()
 {
     openSimpleHoldConfirm(
-        PendingConfirmKind::PRIME, "Prime Pump", "Disconnect infusion set!", hmi_ui::HoldConfirmTone::WARNING,
+        "Prime Pump", "Disconnect infusion set!", hmi_ui::HoldConfirmTone::WARNING,
         [](InsuBoxHmiDevice *device) {
             LOG_INF("Prime pump confirmed from HMI");
             device->mHmiCallback.primeRequest();
@@ -561,7 +573,7 @@ void InsuBoxHmiDevice::showPrimeConfirmScreen()
 void InsuBoxHmiDevice::showCalibrateConfirmScreen()
 {
     openSimpleHoldConfirm(
-        PendingConfirmKind::CALIBRATE, "Calibrate Sensor", "Remove reservoir first!", hmi_ui::HoldConfirmTone::WARNING,
+        "Calibrate Sensor", "Remove reservoir first!", hmi_ui::HoldConfirmTone::WARNING,
         [](InsuBoxHmiDevice *device) {
             LOG_INF("Sensor calibration confirmed from HMI");
             device->mHmiCallback.calibrateRequest();
@@ -573,8 +585,7 @@ void InsuBoxHmiDevice::showCalibrateConfirmScreen()
 void InsuBoxHmiDevice::showStorageResetConfirmScreen()
 {
     openSimpleHoldConfirm(
-        PendingConfirmKind::STORAGE_RESET, "Reset Storage Fault", "Resets bad data; check limits",
-        hmi_ui::HoldConfirmTone::DANGER,
+        "Reset Storage Fault", "Resets bad data; check limits", hmi_ui::HoldConfirmTone::DANGER,
         [](InsuBoxHmiDevice *device) {
             LOG_WRN("Storage fault reset confirmed from HMI");
             device->mHmiCallback.storageFaultResetRequest();
@@ -586,8 +597,7 @@ void InsuBoxHmiDevice::showStorageResetConfirmScreen()
 void InsuBoxHmiDevice::showOcclusionClearConfirmScreen()
 {
     openSimpleHoldConfirm(
-        PendingConfirmKind::OCCLUSION_CLEAR, "Clear Occlusion", "Disconnect & inspect set!",
-        hmi_ui::HoldConfirmTone::DANGER,
+        "Clear Occlusion", "Disconnect & inspect set!", hmi_ui::HoldConfirmTone::DANGER,
         [](InsuBoxHmiDevice *device) {
             LOG_WRN("Occlusion fault clear confirmed from HMI");
             device->mHmiCallback.clearOcclusionFaultRequest();
@@ -599,8 +609,7 @@ void InsuBoxHmiDevice::showOcclusionClearConfirmScreen()
 void InsuBoxHmiDevice::showHardwareClearConfirmScreen()
 {
     openSimpleHoldConfirm(
-        PendingConfirmKind::HARDWARE_CLEAR, "Clear Hardware Fault", "Inspect plunger & drive!",
-        hmi_ui::HoldConfirmTone::DANGER,
+        "Clear Hardware Fault", "Inspect plunger & drive!", hmi_ui::HoldConfirmTone::DANGER,
         [](InsuBoxHmiDevice *device) {
             LOG_WRN("Hardware fault clear confirmed from HMI");
             device->mHmiCallback.clearHardwareFaultRequest();
@@ -612,8 +621,7 @@ void InsuBoxHmiDevice::showHardwareClearConfirmScreen()
 void InsuBoxHmiDevice::showMagneticClearConfirmScreen()
 {
     openSimpleHoldConfirm(
-        PendingConfirmKind::MAGNETIC_CLEAR, "Clear Magnetic Fault", "Move away from magnet!",
-        hmi_ui::HoldConfirmTone::DANGER,
+        "Clear Magnetic Fault", "Move away from magnet!", hmi_ui::HoldConfirmTone::DANGER,
         [](InsuBoxHmiDevice *device) {
             LOG_WRN("Magnetic fault clear confirmed from HMI");
             device->mHmiCallback.clearMagneticFaultRequest();
@@ -1460,15 +1468,16 @@ void InsuBoxHmiDevice::showReservoirChangeMenu()
         return;
     }
 
-    lv_obj_t *retractItem = addMenuItem(list, "Retract Plunger", [](lv_event_t *e) {
-        LOG_DBG("Retract plunger requested from HMI");
-        auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
-        if (device != nullptr)
-        {
-            device->mHmiCallback.retractRequest();
-            device->showMainScreen();
-        }
-    });
+    lv_obj_t *retractItem = addMenuItem(
+        list, "Retract Plunger",
+        [](lv_event_t *e) {
+            auto *device = static_cast<InsuBoxHmiDevice *>(lv_event_get_user_data(e));
+            if (device != nullptr)
+            {
+                device->showRetractConfirmScreen();
+            }
+        },
+        true);
 
     addMenuItem(
         list, "Prime Pump",
@@ -1847,15 +1856,14 @@ void InsuBoxHmiDevice::showPhoneZoneOverlay()
     syncKeylockOverlay();
 }
 
-void InsuBoxHmiDevice::showNoticeOverlay(ActiveOverlayKind kind, const hmi_ui::AlarmOverlayContent &content,
-                                         bool wakeDisplay)
+void InsuBoxHmiDevice::showNoticeOverlay(const hmi_ui::AlarmOverlayContent &content, bool wakeDisplay)
 {
     prepareModalTakeover();
     if (wakeDisplay)
     {
         setDisplayPower(true);
     }
-    mActiveOverlayKind = kind;
+    mActiveOverlayKind = ActiveOverlayKind::NOTICE;
 
     hmi_ui::AlarmOverlayCallbacks callbacks{};
     callbacks.userData = this;
@@ -1883,7 +1891,7 @@ void InsuBoxHmiDevice::showPhoneNotice(const char *title, const char *detail)
     content.title = title;
     content.detail = detail;
     content.buttonText = "OK";
-    showNoticeOverlay(ActiveOverlayKind::PHONE_NOTICE, content, false);
+    showNoticeOverlay(content, false);
 }
 
 void InsuBoxHmiDevice::prepareModalTakeover()
@@ -1948,7 +1956,7 @@ void InsuBoxHmiDevice::showCanceledBolusOverlay(const CanceledBolusSummary &summ
     content.detail = detailBuf;
     content.badge = "STOP";
     content.buttonText = "OK";
-    showNoticeOverlay(ActiveOverlayKind::CANCELED_BOLUS, content);
+    showNoticeOverlay(content);
 }
 
 void InsuBoxHmiDevice::showCalibrationResultOverlay(CalibrationOutcome outcome)
@@ -1981,7 +1989,7 @@ void InsuBoxHmiDevice::showCalibrationResultOverlay(CalibrationOutcome outcome)
         content.detail = "Check plunger & retry";
     }
 
-    showNoticeOverlay(ActiveOverlayKind::CALIBRATION_RESULT, content);
+    showNoticeOverlay(content);
 }
 
 void InsuBoxHmiDevice::showRejectionOverlay(const SafetyRejectionEvent &rejection)
@@ -1994,7 +2002,7 @@ void InsuBoxHmiDevice::showRejectionOverlay(const SafetyRejectionEvent &rejectio
     content.title = msg.title;
     content.detail = msg.detail;
     content.buttonText = "OK";
-    showNoticeOverlay(ActiveOverlayKind::REJECTION, content);
+    showNoticeOverlay(content);
 }
 
 void InsuBoxHmiDevice::showStopConfirmOverlay()

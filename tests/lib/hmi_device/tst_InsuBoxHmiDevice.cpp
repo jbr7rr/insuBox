@@ -31,6 +31,7 @@ namespace
         int basalProfileUpdates{0};
         uint8_t lastSavedTemplate{0U};
         uint32_t lastSavedRevision{0U};
+        int retracts{0};
 
         void stopBolusRequest() override
         {
@@ -43,7 +44,10 @@ namespace
         void userBtPairingResponse(struct bt_conn *, bool) override {}
         void btPairingModeRequest(bool) override {}
         void bolusRequest(float, time_t) override {}
-        void retractRequest() override {}
+        void retractRequest() override
+        {
+            ++retracts;
+        }
         void primeRequest() override {}
         void calibrateRequest() override
         {
@@ -768,6 +772,41 @@ TEST_F(InsuBoxHmiDeviceTest, CalibrateSensorMenuGatesOnRetractedAndShowsConfirmA
     update();
     EXPECT_TRUE(shows("Calibration OK"));
     press(INPUT_KEY_ENTER);
+}
+
+TEST_F(InsuBoxHmiDeviceTest, RetractPlungerMenuRequiresHoldConfirm)
+{
+    // Arrange
+    const int retractsBefore = sCallback.retracts;
+    press(INPUT_KEY_DOWN);
+    press(INPUT_KEY_ENTER); // Open Menu
+    press(INPUT_KEY_DOWN);
+    press(INPUT_KEY_ENTER); // Open Reservoir (Retract Plunger is focused)
+
+    // Act — select Retract Plunger (must open hold-confirm, not retract immediately)
+    press(INPUT_KEY_ENTER);
+
+    // Assert — hold-confirm dialog shown and retract not yet requested
+    EXPECT_TRUE(shows("Retract Plunger"));
+    EXPECT_TRUE(shows("Disconnect infusion set!"));
+    EXPECT_EQ(sCallback.retracts, retractsBefore);
+
+    // Act — cancel back to Reservoir menu
+    press(INPUT_KEY_DOWN);
+    press(INPUT_KEY_ENTER);
+    EXPECT_TRUE(shows("Prime Pump"));
+    EXPECT_EQ(sCallback.retracts, retractsBefore);
+
+    // Act — re-open Retract Plunger and hold Enter for >= 1500 ms
+    press(INPUT_KEY_ENTER);
+    EXPECT_TRUE(shows("Disconnect infusion set!"));
+    (void)input_report_key(nullptr, INPUT_KEY_ENTER, 1, true, K_FOREVER);
+    k_msleep(1600);
+    (void)input_report_key(nullptr, INPUT_KEY_ENTER, 0, true, K_FOREVER);
+    k_msleep(100);
+
+    // Assert — retractRequest() called once
+    EXPECT_EQ(sCallback.retracts, retractsBefore + 1);
 }
 
 TEST_F(InsuBoxHmiDeviceTest, basalEditor_Should_StayClosedUntilValidTemplateAndRevisionLoad)
