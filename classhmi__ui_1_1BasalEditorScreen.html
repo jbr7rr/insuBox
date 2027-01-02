@@ -133,10 +133,6 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:af102b7614f7de9b6131aa65b7e486221"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return read-only access to the working <span class="tt"><a class="el" href="classBasalScheduleDraft.html" title="Pure C++ editable 24-hour basal schedule draft using 1-hour increments (00:00..23:00).">BasalScheduleDraft</a></span>.  <br /></td></tr>
 <tr class="memitem:a8fe32528982cba965401977821c3ee5e" id="r_a8fe32528982cba965401977821c3ee5e"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8fe32528982cba965401977821c3ee5e">maxRateUph</a> () const</td></tr>
 <tr class="memdesc:a8fe32528982cba965401977821c3ee5e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the active maximum basal rate ceiling in U/h.  <br /></td></tr>
-<tr class="memitem:a417923392f1054543bfda0d27a6eea99" id="r_a417923392f1054543bfda0d27a6eea99"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a417923392f1054543bfda0d27a6eea99">currentPage</a> () const</td></tr>
-<tr class="memdesc:a417923392f1054543bfda0d27a6eea99"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the current 0-based page index in LIST mode.  <br /></td></tr>
-<tr class="memitem:a875f59c4f0fe7717b7a23eac0f9adf3f" id="r_a875f59c4f0fe7717b7a23eac0f9adf3f"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a875f59c4f0fe7717b7a23eac0f9adf3f">pageCount</a> () const</td></tr>
-<tr class="memdesc:a875f59c4f0fe7717b7a23eac0f9adf3f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the total number of pages in LIST mode.  <br /></td></tr>
 <tr class="memitem:a39afb0c2ad99c877f3aeb3dce7cd77d7" id="r_a39afb0c2ad99c877f3aeb3dce7cd77d7"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a39afb0c2ad99c877f3aeb3dce7cd77d7">openAddSegment</a> ()</td></tr>
 <tr class="memdesc:a39afb0c2ad99c877f3aeb3dce7cd77d7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Open the Add Segment view programmatically (for tests).  <br /></td></tr>
 <tr class="memitem:add9883fe104b2811b43dcf4be2a9ee3f" id="r_add9883fe104b2811b43dcf4be2a9ee3f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#add9883fe104b2811b43dcf4be2a9ee3f">openEditSegment</a> (uint8_t index)</td></tr>
@@ -159,15 +155,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a80d4d5dffbf7a1ca9246442ff1bd2ffc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the Add Segment button in LIST mode (for tests).  <br /></td></tr>
 <tr class="memitem:ac099092ee11c4f57d5b3b23806a2a29a" id="r_ac099092ee11c4f57d5b3b23806a2a29a"><td class="memItemLeft" align="right" valign="top">lv_obj_t *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac099092ee11c4f57d5b3b23806a2a29a">saveButton</a> () const</td></tr>
 <tr class="memdesc:ac099092ee11c4f57d5b3b23806a2a29a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the Save Schedule button in LIST mode (for tests).  <br /></td></tr>
-<tr class="memitem:afd5c3ffc5d448a14c8cca2ac90404f4c" id="r_afd5c3ffc5d448a14c8cca2ac90404f4c"><td class="memItemLeft" align="right" valign="top">lv_obj_t *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afd5c3ffc5d448a14c8cca2ac90404f4c">nextPageButton</a> () const</td></tr>
-<tr class="memdesc:afd5c3ffc5d448a14c8cca2ac90404f4c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the Next Page button in LIST mode when paged (for tests).  <br /></td></tr>
-<tr class="memitem:a379c5204f3728dd44b7a6be922449139" id="r_a379c5204f3728dd44b7a6be922449139"><td class="memItemLeft" align="right" valign="top">lv_obj_t *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a379c5204f3728dd44b7a6be922449139">prevPageButton</a> () const</td></tr>
-<tr class="memdesc:a379c5204f3728dd44b7a6be922449139"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the Previous Page button in LIST mode when paged (for tests).  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
 <tr class="memitem:af66c5ed33d60757d9766df0f47e21652" id="r_af66c5ed33d60757d9766df0f47e21652"><td class="memItemLeft" align="right" valign="top">static constexpr float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af66c5ed33d60757d9766df0f47e21652">DEFAULT_MAX_BASAL_RATE_UPH</a> = 5.0f</td></tr>
-<tr class="memitem:a82487c8a13b73e669f3e9a87dc0ec229" id="r_a82487c8a13b73e669f3e9a87dc0ec229"><td class="memItemLeft" align="right" valign="top">static constexpr uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a82487c8a13b73e669f3e9a87dc0ec229">SEGMENTS_PER_PAGE</a> = 3U</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-methods" class="groupheader"><a id="pri-methods" name="pri-methods"></a>
 Private Member Functions</h2></td></tr>
@@ -192,8 +183,6 @@ Private Attributes</h2></td></tr>
 <tr class="memitem:acc99bbe70871202e3fc7096e2eef7b26" id="r_acc99bbe70871202e3fc7096e2eef7b26"><td class="memItemLeft" align="right" valign="top">lv_obj_t *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acc99bbe70871202e3fc7096e2eef7b26">mSecondaryBtn</a> {nullptr}</td></tr>
 <tr class="memitem:a2c3a218f46508500276e8de20cfeba3c" id="r_a2c3a218f46508500276e8de20cfeba3c"><td class="memItemLeft" align="right" valign="top">lv_obj_t *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2c3a218f46508500276e8de20cfeba3c">mAddBtn</a> {nullptr}</td></tr>
 <tr class="memitem:a18d716286633c36178a3adec5e71291b" id="r_a18d716286633c36178a3adec5e71291b"><td class="memItemLeft" align="right" valign="top">lv_obj_t *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a18d716286633c36178a3adec5e71291b">mSaveBtn</a> {nullptr}</td></tr>
-<tr class="memitem:ad8e51576d528fbbaa4435240bf1efdd9" id="r_ad8e51576d528fbbaa4435240bf1efdd9"><td class="memItemLeft" align="right" valign="top">lv_obj_t *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad8e51576d528fbbaa4435240bf1efdd9">mPrevPageBtn</a> {nullptr}</td></tr>
-<tr class="memitem:a346a28de0c4a88b5c7947c11cfa1bf86" id="r_a346a28de0c4a88b5c7947c11cfa1bf86"><td class="memItemLeft" align="right" valign="top">lv_obj_t *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a346a28de0c4a88b5c7947c11cfa1bf86">mNextPageBtn</a> {nullptr}</td></tr>
 <tr class="memitem:a89fa662e72c07ec08184e5a762829a95" id="r_a89fa662e72c07ec08184e5a762829a95"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classBasalScheduleDraft.html">BasalScheduleDraft</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a89fa662e72c07ec08184e5a762829a95">mDraft</a> {}</td></tr>
 <tr class="memitem:a15b1e661e55a648a74811de69edcd341" id="r_a15b1e661e55a648a74811de69edcd341"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structBasalProfile.html">BasalProfile</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a15b1e661e55a648a74811de69edcd341">mLiveProfile</a> {}</td></tr>
 <tr class="memitem:a387b3d879e77e559daa84b537581e37f" id="r_a387b3d879e77e559daa84b537581e37f"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a387b3d879e77e559daa84b537581e37f">mTemplateNumber</a> {0U}</td></tr>
@@ -205,14 +194,13 @@ Private Attributes</h2></td></tr>
 <tr class="memitem:aed6f91d42bb41da1723d9db80cc7db48" id="r_aed6f91d42bb41da1723d9db80cc7db48"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aed6f91d42bb41da1723d9db80cc7db48">mAddingSegment</a> {false}</td></tr>
 <tr class="memitem:a8e7cea5518c025d79a663cba850eadc8" id="r_a8e7cea5518c025d79a663cba850eadc8"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8e7cea5518c025d79a663cba850eadc8">mEditingIndex</a> {0U}</td></tr>
 <tr class="memitem:aaaab307648b92dc1eeaf9410d6113986" id="r_aaaab307648b92dc1eeaf9410d6113986"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaaab307648b92dc1eeaf9410d6113986">mFocusedListIndex</a> {0U}</td></tr>
-<tr class="memitem:a3f495fa602b342c315609a3d42c972dc" id="r_a3f495fa602b342c315609a3d42c972dc"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3f495fa602b342c315609a3d42c972dc">mPageIndex</a> {0U}</td></tr>
 <tr class="memitem:aa53854349ed70d387b8f5997ff626d0d" id="r_aa53854349ed70d387b8f5997ff626d0d"><td class="memItemLeft" align="right" valign="top">std::array&lt; uint8_t, <a class="el" href="classBasalScheduleDraft.html#ae8a700bca62012b8e1da95bdc360dd7b">BasalScheduleDraft::HOURS_PER_DAY</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa53854349ed70d387b8f5997ff626d0d">mAvailableHours</a> {}</td></tr>
 <tr class="memitem:a12d537c81acfed060e27b07265257b84" id="r_a12d537c81acfed060e27b07265257b84"><td class="memItemLeft" align="right" valign="top">uint8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a12d537c81acfed060e27b07265257b84">mAvailableHourCount</a> {0U}</td></tr>
 <tr class="memitem:aabb91742e089fd77fb2526302566455d" id="r_aabb91742e089fd77fb2526302566455d"><td class="memItemLeft" align="right" valign="top">char&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aabb91742e089fd77fb2526302566455d">mHourOptionsBuf</a> [160] {}</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>24-hour Basal Schedule editor screen (<span class="tt">284 x 76 px</span>, 1-hour increments). </p>
-<p>Maintains a local <span class="tt"><a class="el" href="classBasalScheduleDraft.html" title="Pure C++ editable 24-hour basal schedule draft using 1-hour increments (00:00..23:00).">BasalScheduleDraft</a></span> isolated from the live profile until click-to-confirm Save (showing computed Total Daily Basal). Uses bounded pagination (<span class="tt"><a class="el" href="#a82487c8a13b73e669f3e9a87dc0ec229">SEGMENTS_PER_PAGE</a></span> rows) so LVGL heap usage stays O(1) even with all 24 segments. </p>
+<p>Maintains a local <span class="tt"><a class="el" href="classBasalScheduleDraft.html" title="Pure C++ editable 24-hour basal schedule draft using 1-hour increments (00:00..23:00).">BasalScheduleDraft</a></span> isolated from the live profile until click-to-confirm Save (showing computed Total Daily Basal). </p>
 </div><a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Member Enumeration Documentation</h2>
 <a id="a828c5971de97064cee844070cfcb95a2" name="a828c5971de97064cee844070cfcb95a2"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a828c5971de97064cee844070cfcb95a2">&#9670;&#160;</a></span>ViewMode</h2>
@@ -603,44 +591,6 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
-<a id="a417923392f1054543bfda0d27a6eea99" name="a417923392f1054543bfda0d27a6eea99"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a417923392f1054543bfda0d27a6eea99">&#9670;&#160;</a></span>currentPage()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">uint8_t hmi_ui::BasalEditorScreen::currentPage </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td> const</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Return the current 0-based page index in LIST mode. </p>
-<dl class="section return"><dt>Returns</dt><dd>Current page index. </dd></dl>
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><img src="classhmi__ui_1_1BasalEditorScreen_a417923392f1054543bfda0d27a6eea99_icgraph.png" border="0" usemap="#aclasshmi__ui_1_1BasalEditorScreen_a417923392f1054543bfda0d27a6eea99_icgraph" loading="lazy" alt=""/></div>
-<map name="aclasshmi__ui_1_1BasalEditorScreen_a417923392f1054543bfda0d27a6eea99_icgraph" id="aclasshmi__ui_1_1BasalEditorScreen_a417923392f1054543bfda0d27a6eea99_icgraph">
-<area shape="rect" title="Return the current 0&#45;based page index in LIST mode." alt="" coords="107,5,298,50"/>
-<area shape="rect" href="tst__TherapyUxVfb_8cpp.html#a902bf5234002398feb0ba98a729fe9f8" title=" " alt="" coords="5,14,59,42"/>
-<area shape="poly" title=" " alt="" coords="89,29,59,30,59,25,94,27"/>
-</map>
-</div>
-
-</div>
-</div>
 <a id="a588935c3d7a7905affbb58d6e00b2331" name="a588935c3d7a7905affbb58d6e00b2331"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a588935c3d7a7905affbb58d6e00b2331">&#9670;&#160;</a></span>deleteButton()</h2>
 
@@ -709,11 +659,13 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classhmi__ui_1_1BasalEditorScreen_af102b7614f7de9b6131aa65b7e486221_icgraph.png" border="0" usemap="#aclasshmi__ui_1_1BasalEditorScreen_af102b7614f7de9b6131aa65b7e486221_icgraph" loading="lazy" alt=""/></div>
 <map name="aclasshmi__ui_1_1BasalEditorScreen_af102b7614f7de9b6131aa65b7e486221_icgraph" id="aclasshmi__ui_1_1BasalEditorScreen_af102b7614f7de9b6131aa65b7e486221_icgraph">
-<area shape="rect" title="Return read&#45;only access to the working BasalScheduleDraft." alt="" coords="107,24,298,68"/>
+<area shape="rect" title="Return read&#45;only access to the working BasalScheduleDraft." alt="" coords="107,49,298,94"/>
 <area shape="rect" href="tst__TherapyUxVfb_8cpp.html#a68b388336953716ef5a6ef0a04c6039b" title=" " alt="" coords="5,5,59,33"/>
-<area shape="poly" title=" " alt="" coords="89,30,60,26,59,21,94,27"/>
+<area shape="poly" title=" " alt="" coords="111,45,59,30,59,25,115,42"/>
 <area shape="rect" href="tst__TherapyUxVfb_8cpp.html#a1e603764a575dec0e408a2812359aed8" title=" " alt="" coords="5,57,59,85"/>
-<area shape="poly" title=" " alt="" coords="89,63,60,70,59,65,94,61"/>
+<area shape="poly" title=" " alt="" coords="89,73,60,74,59,69,93,70"/>
+<area shape="rect" href="tst__TherapyUxVfb_8cpp.html#a902bf5234002398feb0ba98a729fe9f8" title=" " alt="" coords="5,109,59,137"/>
+<area shape="poly" title=" " alt="" coords="111,101,60,118,58,113,114,96"/>
 </map>
 </div>
 
@@ -874,44 +826,6 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
-<a id="afd5c3ffc5d448a14c8cca2ac90404f4c" name="afd5c3ffc5d448a14c8cca2ac90404f4c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#afd5c3ffc5d448a14c8cca2ac90404f4c">&#9670;&#160;</a></span>nextPageButton()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">lv_obj_t * hmi_ui::BasalEditorScreen::nextPageButton </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td> const</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Return the Next Page button in LIST mode when paged (for tests). </p>
-<dl class="section return"><dt>Returns</dt><dd>Next page button pointer or nullptr. </dd></dl>
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><img src="classhmi__ui_1_1BasalEditorScreen_afd5c3ffc5d448a14c8cca2ac90404f4c_icgraph.png" border="0" usemap="#aclasshmi__ui_1_1BasalEditorScreen_afd5c3ffc5d448a14c8cca2ac90404f4c_icgraph" loading="lazy" alt=""/></div>
-<map name="aclasshmi__ui_1_1BasalEditorScreen_afd5c3ffc5d448a14c8cca2ac90404f4c_icgraph" id="aclasshmi__ui_1_1BasalEditorScreen_afd5c3ffc5d448a14c8cca2ac90404f4c_icgraph">
-<area shape="rect" title="Return the Next Page button in LIST mode when paged (for tests)." alt="" coords="107,5,298,50"/>
-<area shape="rect" href="tst__TherapyUxVfb_8cpp.html#a902bf5234002398feb0ba98a729fe9f8" title=" " alt="" coords="5,14,59,42"/>
-<area shape="poly" title=" " alt="" coords="89,29,59,30,59,25,94,27"/>
-</map>
-</div>
-
-</div>
-</div>
 <a id="a39afb0c2ad99c877f3aeb3dce7cd77d7" name="a39afb0c2ad99c877f3aeb3dce7cd77d7"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a39afb0c2ad99c877f3aeb3dce7cd77d7">&#9670;&#160;</a></span>openAddSegment()</h2>
 
@@ -1011,64 +925,6 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
-<a id="a875f59c4f0fe7717b7a23eac0f9adf3f" name="a875f59c4f0fe7717b7a23eac0f9adf3f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a875f59c4f0fe7717b7a23eac0f9adf3f">&#9670;&#160;</a></span>pageCount()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">uint8_t hmi_ui::BasalEditorScreen::pageCount </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td> const</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Return the total number of pages in LIST mode. </p>
-<dl class="section return"><dt>Returns</dt><dd>Page count (&gt;= 1). </dd></dl>
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><img src="classhmi__ui_1_1BasalEditorScreen_a875f59c4f0fe7717b7a23eac0f9adf3f_icgraph.png" border="0" usemap="#aclasshmi__ui_1_1BasalEditorScreen_a875f59c4f0fe7717b7a23eac0f9adf3f_icgraph" loading="lazy" alt=""/></div>
-<map name="aclasshmi__ui_1_1BasalEditorScreen_a875f59c4f0fe7717b7a23eac0f9adf3f_icgraph" id="aclasshmi__ui_1_1BasalEditorScreen_a875f59c4f0fe7717b7a23eac0f9adf3f_icgraph">
-<area shape="rect" title="Return the total number of pages in LIST mode." alt="" coords="1064,56,1255,101"/>
-<area shape="rect" href="classhmi__ui_1_1BasalEditorScreen.html#ab900525b1334fc92989d4b4ab6098cd1" title=" " alt="" coords="825,116,1016,161"/>
-<area shape="poly" title=" " alt="" coords="1056,105,1013,118,1011,113,1051,106"/>
-<area shape="rect" href="classhmi__ui_1_1BasalEditorScreen.html#a6602915326df8aaa4e1033f317216ad9" title=" " alt="" coords="585,116,777,161"/>
-<area shape="poly" title=" " alt="" coords="1046,83,940,93,825,107,767,118,766,113,824,101,940,87,1051,82"/>
-<area shape="rect" href="tst__TherapyUxVfb_8cpp.html#a902bf5234002398feb0ba98a729fe9f8" title=" " alt="" coords="5,22,59,50"/>
-<area shape="poly" title=" " alt="" coords="1048,53,878,24,780,12,682,8,440,8,329,11,220,19,60,35,58,30,219,13,329,6,440,3,682,3,780,7,879,18,1053,52"/>
-<area shape="poly" title=" " alt="" coords="806,139,778,141,777,136,811,138"/>
-<area shape="rect" href="classhmi__ui_1_1BasalEditorScreen.html#a2801af7685a930bf93540954a3ec1604" title=" " alt="" coords="346,160,537,205"/>
-<area shape="poly" title=" " alt="" coords="567,160,539,168,537,162,572,158"/>
-<area shape="rect" href="classhmi__ui_1_1BasalEditorScreen.html#a1abd9420b5d8e1b644a369d55fa757fa" title=" " alt="" coords="107,182,298,226"/>
-<area shape="poly" title=" " alt="" coords="328,193,299,198,298,193,333,192"/>
-<area shape="rect" href="classhmi__ui_1_1BasalEditorScreen.html#a5680295a793c9e4d3084c66eb858cec5" title="Build the basal schedule editor inside parent." alt="" coords="107,43,298,88"/>
-<area shape="poly" title=" " alt="" coords="389,152,297,102,271,91,270,85,299,98,395,151"/>
-<area shape="rect" href="classhmi__ui_1_1BasalEditorScreen.html#a39afb0c2ad99c877f3aeb3dce7cd77d7" title="Open the Add Segment view programmatically (for tests)." alt="" coords="107,320,298,365"/>
-<area shape="poly" title=" " alt="" coords="412,215,361,265,299,310,276,322,274,317,297,306,358,261,407,217"/>
-<area shape="rect" href="classhmi__ui_1_1BasalEditorScreen.html#a813cd66c3509adc8104fbe56c8b71130" title="Open the Save Confirmation view programmatically (for tests)." alt="" coords="107,251,298,296"/>
-<area shape="poly" title=" " alt="" coords="367,212,299,241,268,253,266,248,297,236,372,210"/>
-<area shape="rect" href="classhmi__ui_1_1BasalEditorScreen.html#add9883fe104b2811b43dcf4be2a9ee3f" title="Open the Edit Segment view for index programmatically (for tests)." alt="" coords="107,112,298,157"/>
-<area shape="poly" title=" " alt="" coords="328,161,299,157,298,151,333,160"/>
-<area shape="rect" href="tst__TherapyUxVfb_8cpp.html#a68b388336953716ef5a6ef0a04c6039b" title=" " alt="" coords="5,164,59,191"/>
-<area shape="poly" title=" " alt="" coords="113,97,108,102,72,133,46,164,41,162,68,130,105,98,116,93"/>
-<area shape="rect" href="tst__TherapyUxVfb_8cpp.html#a1e603764a575dec0e408a2812359aed8" title=" " alt="" coords="5,237,59,264"/>
-<area shape="poly" title=" " alt="" coords="109,99,109,102,89,125,80,148,73,173,61,204,43,238,39,235,56,202,68,172,75,146,84,123,105,98,112,95"/>
-<area shape="poly" title=" " alt="" coords="89,48,61,43,58,38,94,45"/>
-<area shape="poly" title=" " alt="" coords="109,311,105,310,39,194,43,190,109,306,114,312"/>
-<area shape="poly" title=" " alt="" coords="114,314,105,310,73,289,48,268,49,262,76,285,108,306,120,313"/>
-<area shape="poly" title=" " alt="" coords="114,245,105,241,72,217,48,194,47,189,75,213,108,236,119,243"/>
-<area shape="poly" title=" " alt="" coords="89,260,60,257,58,252,94,257"/>
-<area shape="poly" title=" " alt="" coords="95,163,61,173,58,169,98,159"/>
-<area shape="poly" title=" " alt="" coords="112,167,108,171,71,205,45,238,40,235,67,201,105,167,116,163"/>
-</map>
-</div>
-
-</div>
-</div>
 <a id="aca5efc9365e9e5becd9f7dafa70ff037" name="aca5efc9365e9e5becd9f7dafa70ff037"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aca5efc9365e9e5becd9f7dafa70ff037">&#9670;&#160;</a></span>populateAvailableHours()</h2>
 
@@ -1125,34 +981,6 @@ Here is the caller graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="110,275,105,272,88,257,78,242,56,207,46,191,45,186,61,203,82,239,92,253,108,268,116,275"/>
 </map>
 </div>
-
-</div>
-</div>
-<a id="a379c5204f3728dd44b7a6be922449139" name="a379c5204f3728dd44b7a6be922449139"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a379c5204f3728dd44b7a6be922449139">&#9670;&#160;</a></span>prevPageButton()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">lv_obj_t * hmi_ui::BasalEditorScreen::prevPageButton </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td> const</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Return the Previous Page button in LIST mode when paged (for tests). </p>
-<dl class="section return"><dt>Returns</dt><dd>Prev page button pointer or nullptr. </dd></dl>
 
 </div>
 </div>
@@ -1883,50 +1711,6 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
-<a id="a346a28de0c4a88b5c7947c11cfa1bf86" name="a346a28de0c4a88b5c7947c11cfa1bf86"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a346a28de0c4a88b5c7947c11cfa1bf86">&#9670;&#160;</a></span>mNextPageBtn</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">lv_obj_t* hmi_ui::BasalEditorScreen::mNextPageBtn {nullptr}</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a3f495fa602b342c315609a3d42c972dc" name="a3f495fa602b342c315609a3d42c972dc"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3f495fa602b342c315609a3d42c972dc">&#9670;&#160;</a></span>mPageIndex</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">uint8_t hmi_ui::BasalEditorScreen::mPageIndex {0U}</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
 <a id="a4c24b12704ff23ecd77d5e558d0d2c35" name="a4c24b12704ff23ecd77d5e558d0d2c35"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a4c24b12704ff23ecd77d5e558d0d2c35">&#9670;&#160;</a></span>mParent</h2>
 
@@ -1938,28 +1722,6 @@ Here is the caller graph for this function:</div>
       <table class="memname">
         <tr>
           <td class="memname">lv_obj_t* hmi_ui::BasalEditorScreen::mParent {nullptr}</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="ad8e51576d528fbbaa4435240bf1efdd9" name="ad8e51576d528fbbaa4435240bf1efdd9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad8e51576d528fbbaa4435240bf1efdd9">&#9670;&#160;</a></span>mPrevPageBtn</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">lv_obj_t* hmi_ui::BasalEditorScreen::mPrevPageBtn {nullptr}</td>
         </tr>
       </table>
   </td>
@@ -2119,28 +1881,6 @@ Here is the caller graph for this function:</div>
   </td>
   <td class="mlabels-right">
 <span class="mlabels"><span class="mlabel private">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a82487c8a13b73e669f3e9a87dc0ec229" name="a82487c8a13b73e669f3e9a87dc0ec229"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a82487c8a13b73e669f3e9a87dc0ec229">&#9670;&#160;</a></span>SEGMENTS_PER_PAGE</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">uint8_t hmi_ui::BasalEditorScreen::SEGMENTS_PER_PAGE = 3U</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">

@@ -110,6 +110,5 @@ var searchData=
   ['createstatus_107',['createStatus',['../classhmi__ui_1_1PairPhoneScreen.html#ae3f27b7b15fc8b3694e985335ee9dc19',1,'hmi_ui::PairPhoneScreen']]],
   ['createwidgets_108',['createWidgets',['../classhmi__ui_1_1KeylockOverlay.html#a7d6ef0bb3bb90b5d9dcdb3815c3aad83',1,'hmi_ui::KeylockOverlay']]],
   ['current_5ftime_109',['current_time',['../namespacetest__time.html#aea0d243f0723ac1b34bc0482a21a4976',1,'test_time']]],
-  ['currentpage_110',['currentPage',['../classhmi__ui_1_1BasalEditorScreen.html#a417923392f1054543bfda0d27a6eea99',1,'hmi_ui::BasalEditorScreen']]],
-  ['currentphase_111',['currentPhase',['../classDrv8426eDriver.html#a288a97df3b0d2eb1b7bd6a5d661ecf11',1,'Drv8426eDriver']]]
+  ['currentphase_110',['currentPhase',['../classDrv8426eDriver.html#a288a97df3b0d2eb1b7bd6a5d661ecf11',1,'Drv8426eDriver']]]
 ];

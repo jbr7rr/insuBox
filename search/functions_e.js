@@ -12,8 +12,7 @@ var searchData=
   ['nextboundaryafter_9',['nextBoundaryAfter',['../classBasalScheduler.html#a971556417ca5552e0ac3e0275b5b7d2d',1,'BasalScheduler']]],
   ['nextbutton_10',['nextButton',['../classhmi__ui_1_1BolusScreen.html#a01817be8156c635820e3c713341591ae',1,'hmi_ui::BolusScreen']]],
   ['nextoffsetchange_11',['nextOffsetChange',['../namespacelocal__time.html#a3a22fc4bb87d72f747326f8ed844e531',1,'local_time']]],
-  ['nextpagebutton_12',['nextPageButton',['../classhmi__ui_1_1BasalEditorScreen.html#afd5c3ffc5d448a14c8cca2ac90404f4c',1,'hmi_ui::BasalEditorScreen']]],
-  ['notifycurrenttime_13',['notifyCurrentTime',['../namespacebt__cts.html#ac31a273662b39bfa5f52d5d3ae620b89',1,'bt_cts']]],
-  ['now_14',['now',['../classIClock.html#a002a8408bbdbedaf2baccfb7729b9ed6',1,'IClock::now()'],['../classSystemClock.html#aa9ca1b881283f420f20b06c59462b750',1,'SystemClock::now()'],['../classFakeClock.html#a557c31f18ca945333237622fefd9b55a',1,'FakeClock::now()']]],
-  ['nstoticks_15',['nsToTicks',['../classCounterStepTimer.html#a5a1894f3215df15a828e2ad02bb7210a',1,'CounterStepTimer']]]
+  ['notifycurrenttime_12',['notifyCurrentTime',['../namespacebt__cts.html#ac31a273662b39bfa5f52d5d3ae620b89',1,'bt_cts']]],
+  ['now_13',['now',['../classIClock.html#a002a8408bbdbedaf2baccfb7729b9ed6',1,'IClock::now()'],['../classSystemClock.html#aa9ca1b881283f420f20b06c59462b750',1,'SystemClock::now()'],['../classFakeClock.html#a557c31f18ca945333237622fefd9b55a',1,'FakeClock::now()']]],
+  ['nstoticks_14',['nsToTicks',['../classCounterStepTimer.html#a5a1894f3215df15a828e2ad02bb7210a',1,'CounterStepTimer']]]
 ];

@@ -295,12 +295,11 @@ var searchData=
   ['current_5ftime_292',['current_time',['../namespacetest__time.html#aea0d243f0723ac1b34bc0482a21a4976',1,'test_time']]],
   ['current_5ftime_5flen_293',['CURRENT_TIME_LEN',['../namespacebt__cts.html#ad251f895941ce707686e9e28aa04b971',1,'bt_cts']]],
   ['current_5ftime_5fservice_294',['CURRENT_TIME_SERVICE',['../namespaceble__common_1_1phone.html#a0cf1b9dc788eef07b013d3197ea46163',1,'ble_common::phone']]],
-  ['currentpage_295',['currentPage',['../classhmi__ui_1_1BasalEditorScreen.html#a417923392f1054543bfda0d27a6eea99',1,'hmi_ui::BasalEditorScreen']]],
-  ['currentphase_296',['currentPhase',['../classDrv8426eDriver.html#a288a97df3b0d2eb1b7bd6a5d661ecf11',1,'Drv8426eDriver']]],
-  ['currenttimechanged_297',['CurrentTimeChanged',['../structCurrentTimeChanged.html',1,'']]],
-  ['currenttimecodec_2ecpp_298',['CurrentTimeCodec.cpp',['../CurrentTimeCodec_8cpp.html',1,'']]],
-  ['currenttimecodec_2eh_299',['CurrentTimeCodec.h',['../CurrentTimeCodec_8h.html',1,'']]],
-  ['currenttimevalue_300',['CurrentTimeValue',['../namespacebt__cts.html#a759c3ea144bdcd1e407d8aba4bb214bd',1,'bt_cts']]],
-  ['currenttimewriter_2ecpp_301',['CurrentTimeWriter.cpp',['../CurrentTimeWriter_8cpp.html',1,'']]],
-  ['currenttimewriter_2eh_302',['CurrentTimeWriter.h',['../CurrentTimeWriter_8h.html',1,'']]]
+  ['currentphase_295',['currentPhase',['../classDrv8426eDriver.html#a288a97df3b0d2eb1b7bd6a5d661ecf11',1,'Drv8426eDriver']]],
+  ['currenttimechanged_296',['CurrentTimeChanged',['../structCurrentTimeChanged.html',1,'']]],
+  ['currenttimecodec_2ecpp_297',['CurrentTimeCodec.cpp',['../CurrentTimeCodec_8cpp.html',1,'']]],
+  ['currenttimecodec_2eh_298',['CurrentTimeCodec.h',['../CurrentTimeCodec_8h.html',1,'']]],
+  ['currenttimevalue_299',['CurrentTimeValue',['../namespacebt__cts.html#a759c3ea144bdcd1e407d8aba4bb214bd',1,'bt_cts']]],
+  ['currenttimewriter_2ecpp_300',['CurrentTimeWriter.cpp',['../CurrentTimeWriter_8cpp.html',1,'']]],
+  ['currenttimewriter_2eh_301',['CurrentTimeWriter.h',['../CurrentTimeWriter_8h.html',1,'']]]
 ];
