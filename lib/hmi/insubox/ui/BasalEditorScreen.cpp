@@ -16,16 +16,6 @@ namespace hmi_ui
         }
     } // namespace
 
-    uint8_t BasalEditorScreen::pageCount() const
-    {
-        const uint8_t count = mDraft.segmentCount();
-        if (count == 0U)
-        {
-            return 1U;
-        }
-        return static_cast<uint8_t>((count + SEGMENTS_PER_PAGE - 1U) / SEGMENTS_PER_PAGE);
-    }
-
     void BasalEditorScreen::create(lv_obj_t *parent, const HmiState &state, const BasalProfile &profile,
                                    uint8_t templateNumber, uint32_t expectedRevision,
                                    const BasalEditorCallbacks &callbacks)
@@ -46,7 +36,6 @@ namespace hmi_ui
         mExpectedRevision = expectedRevision;
         mDraft.loadFrom(mLiveProfile);
         mFocusedListIndex = 0U;
-        mPageIndex = 0U;
         mViewMode = ViewMode::LIST;
 
         rebuildView();
@@ -64,8 +53,6 @@ namespace hmi_ui
         mSecondaryBtn = nullptr;
         mAddBtn = nullptr;
         mSaveBtn = nullptr;
-        mPrevPageBtn = nullptr;
-        mNextPageBtn = nullptr;
     }
 
     void BasalEditorScreen::openAddSegment()
@@ -117,8 +104,6 @@ namespace hmi_ui
         mSecondaryBtn = nullptr;
         mAddBtn = nullptr;
         mSaveBtn = nullptr;
-        mPrevPageBtn = nullptr;
-        mNextPageBtn = nullptr;
 
         if (mRoot == nullptr)
         {
@@ -166,26 +151,11 @@ namespace hmi_ui
 
     void BasalEditorScreen::buildListHeader()
     {
-        const uint8_t pages = pageCount();
         char titleBuf[28];
         if (BasalProfileTemplates::isValidTemplateNumber(mTemplateNumber))
         {
-            if (pages > 1U)
-            {
-                snprintf(titleBuf, sizeof(titleBuf), mIsActiveTemplate ? "P%u* (%u/%u)" : "P%u (%u/%u)",
-                         static_cast<unsigned>(mTemplateNumber), static_cast<unsigned>(mPageIndex + 1U),
-                         static_cast<unsigned>(pages));
-            }
-            else
-            {
-                snprintf(titleBuf, sizeof(titleBuf), mIsActiveTemplate ? "Profile %u (Active)" : "Profile %u",
-                         static_cast<unsigned>(mTemplateNumber));
-            }
-        }
-        else if (pages > 1U)
-        {
-            snprintf(titleBuf, sizeof(titleBuf), "Basal (%u/%u)", static_cast<unsigned>(mPageIndex + 1U),
-                     static_cast<unsigned>(pages));
+            snprintf(titleBuf, sizeof(titleBuf), mIsActiveTemplate ? "Profile %u (Active)" : "Profile %u",
+                     static_cast<unsigned>(mTemplateNumber));
         }
         else
         {
@@ -214,12 +184,6 @@ namespace hmi_ui
 
     void BasalEditorScreen::buildListView()
     {
-        const uint8_t pages = pageCount();
-        if (mPageIndex >= pages)
-        {
-            mPageIndex = static_cast<uint8_t>(pages - 1U);
-        }
-
         lv_obj_set_flex_flow(mRoot, LV_FLEX_FLOW_COLUMN);
         lv_obj_set_style_pad_all(mRoot, 0, LV_PART_MAIN);
         lv_obj_set_style_pad_gap(mRoot, 0, LV_PART_MAIN);
@@ -237,29 +201,8 @@ namespace hmi_ui
             lv_obj_set_style_pad_hor(infoLbl, 8, LV_PART_MAIN);
         }
 
-        if (mPageIndex > 0U)
-        {
-            mPrevPageBtn = createListRow(list, "< Prev page", nullptr);
-            lv_obj_add_event_cb(
-                mPrevPageBtn,
-                [](lv_event_t *e) {
-                    auto *self = static_cast<BasalEditorScreen *>(lv_event_get_user_data(e));
-                    if (self != nullptr && self->mPageIndex > 0U)
-                    {
-                        --self->mPageIndex;
-                        self->mFocusedListIndex = static_cast<uint8_t>(self->mPageIndex * SEGMENTS_PER_PAGE);
-                        self->rebuildView();
-                    }
-                },
-                LV_EVENT_CLICKED, this);
-        }
-
-        const uint8_t startIdx = static_cast<uint8_t>(mPageIndex * SEGMENTS_PER_PAGE);
-        const uint8_t endIdx =
-            std::min<uint8_t>(mDraft.segmentCount(), static_cast<uint8_t>(startIdx + SEGMENTS_PER_PAGE));
-
         lv_obj_t *focusTarget = nullptr;
-        for (uint8_t i = startIdx; i < endIdx; ++i)
+        for (uint8_t i = 0U; i < mDraft.segmentCount(); ++i)
         {
             const uint16_t startMin = mDraft.segmentStartMinute(i);
             const uint16_t endMin = mDraft.segmentEndMinute(i);
@@ -293,23 +236,6 @@ namespace hmi_ui
             {
                 focusTarget = row;
             }
-        }
-
-        if (endIdx < mDraft.segmentCount())
-        {
-            mNextPageBtn = createListRow(list, "Next page >", nullptr);
-            lv_obj_add_event_cb(
-                mNextPageBtn,
-                [](lv_event_t *e) {
-                    auto *self = static_cast<BasalEditorScreen *>(lv_event_get_user_data(e));
-                    if (self != nullptr && (self->mPageIndex + 1U) < self->pageCount())
-                    {
-                        ++self->mPageIndex;
-                        self->mFocusedListIndex = static_cast<uint8_t>(self->mPageIndex * SEGMENTS_PER_PAGE);
-                        self->rebuildView();
-                    }
-                },
-                LV_EVENT_CLICKED, this);
         }
 
         if (!mDraft.isReadOnly())
@@ -501,7 +427,6 @@ namespace hmi_ui
                         {
                             self->mFocusedListIndex =
                                 (self->mEditingIndex > 0U) ? static_cast<uint8_t>(self->mEditingIndex - 1U) : 0U;
-                            self->mPageIndex = static_cast<uint8_t>(self->mFocusedListIndex / SEGMENTS_PER_PAGE);
                         }
                         self->mViewMode = ViewMode::LIST;
                         self->rebuildView();
@@ -554,7 +479,6 @@ namespace hmi_ui
             if (mDraft.addSegment(hour, rate, &newIdx))
             {
                 mFocusedListIndex = newIdx;
-                mPageIndex = static_cast<uint8_t>(newIdx / SEGMENTS_PER_PAGE);
             }
         }
         else
@@ -562,7 +486,6 @@ namespace hmi_ui
             if (mDraft.updateSegment(mEditingIndex, hour, rate, &newIdx))
             {
                 mFocusedListIndex = newIdx;
-                mPageIndex = static_cast<uint8_t>(newIdx / SEGMENTS_PER_PAGE);
             }
         }
         mViewMode = ViewMode::LIST;

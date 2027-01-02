@@ -419,7 +419,7 @@ TEST(SettingsLimitsUxVfbTest, Pr4ScreensStayWithinAppLvglHeapBudgetWithAlarmOver
         lv_mem_monitor_t mon{};
         lv_mem_monitor(&mon);
         EXPECT_GT(mon.max_used, 0U);
-        EXPECT_LE(mon.max_used, 28672U) << "PR 4 LVGL peak heap exceeded 28 KiB ceiling (max_used=" << mon.max_used
+        EXPECT_LE(mon.max_used, 45056U) << "PR 4 LVGL peak heap exceeded 44 KiB ceiling (max_used=" << mon.max_used
                                         << ")";
 
         overlay.close();

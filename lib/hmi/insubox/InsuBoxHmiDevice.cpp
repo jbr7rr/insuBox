@@ -338,6 +338,10 @@ void InsuBoxHmiDevice::onStateUpdated(const HmiState &state)
                                  mState.pump.activeBasalTemplate != mSelectedBasalTemplate;
         if (!canActivate)
         {
+            if (mInputDevice != nullptr)
+            {
+                lv_indev_wait_release(mInputDevice);
+            }
             showBasalProfilesMenu();
         }
     }
@@ -1127,7 +1131,8 @@ void InsuBoxHmiDevice::showBasalTemplateActivateConfirmScreen(uint8_t templateNu
     mOnBasalActivateConfirm = true;
     mSelectedBasalTemplate = templateNumber;
 
-    lv_obj_t *root = lv_screen_active();
+    lv_obj_t *root = hmi_ui::createPageRoot(lv_screen_active());
+    lv_obj_set_layout(root, LV_LAYOUT_NONE);
     char titleBuf[28];
     snprintf(titleBuf, sizeof(titleBuf), "Activate Profile %u?", static_cast<unsigned>(templateNumber));
     lv_obj_t *title = lv_label_create(root);

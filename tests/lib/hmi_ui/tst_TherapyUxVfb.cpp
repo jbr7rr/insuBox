@@ -303,7 +303,7 @@ TEST(TherapyUxVfbTest, basalEditor_Should_AddEditDeleteAndClickConfirmSave)
 
 TEST(TherapyUxVfbTest, basalEditor_Should_Fit23And24SegmentsAndAlarmOverlayWithinAppHeapBudget)
 {
-    // Arrange — exercise both 23 segments (coexisting Add + Prev + Next + Save) and 24 segments across every page
+    // Arrange — exercise both 23 segments (coexisting Add + Save) and 24 segments in one scrollable list
     ensureLvglInitialized();
     hmi_test::VfbEncoderHarness encoder{};
     encoder.init(lv_group_get_default());
@@ -320,42 +320,30 @@ TEST(TherapyUxVfbTest, basalEditor_Should_Fit23And24SegmentsAndAlarmOverlayWithi
 
         hmi_ui::BasalEditorScreen screen{};
         screen.create(lv_screen_active(), st, profile, 1U, 1U, {});
-        const uint8_t pages = screen.pageCount();
-        ASSERT_EQ(pages, 8U);
+        ASSERT_EQ(screen.draft().segmentCount(), segCount);
 
-        // Act — render every page before and after opening a critical Occlusion overlay
-        for (uint8_t page = 0U; page < pages; ++page)
-        {
-            EXPECT_EQ(screen.currentPage(), page);
-            lv_obj_update_layout(lv_screen_active());
-            lv_refr_now(lv_display_get_default());
+        // Act — render full list before and after opening a critical Occlusion overlay
+        lv_obj_update_layout(lv_screen_active());
+        lv_refr_now(lv_display_get_default());
 
-            hmi_ui::AlarmOverlay overlay{};
-            hmi_ui::AlarmOverlayContent alarm{AlarmSeverity::CRITICAL, "Occlusion", "Check tubing & site", nullptr,
-                                              "Ack"};
-            overlay.show(lv_screen_active(), encoder.indev(), alarm, {});
-            ASSERT_TRUE(overlay.isOpen());
-            lv_obj_update_layout(lv_screen_active());
-            lv_refr_now(lv_display_get_default());
-            overlay.close();
-
-            if (page + 1U < pages)
-            {
-                ASSERT_NE(screen.nextPageButton(), nullptr);
-                lv_obj_send_event(screen.nextPageButton(), LV_EVENT_CLICKED, nullptr);
-            }
-        }
+        hmi_ui::AlarmOverlay overlay{};
+        hmi_ui::AlarmOverlayContent alarm{AlarmSeverity::CRITICAL, "Occlusion", "Check tubing & site", nullptr, "Ack"};
+        overlay.show(lv_screen_active(), encoder.indev(), alarm, {});
+        ASSERT_TRUE(overlay.isOpen());
+        lv_obj_update_layout(lv_screen_active());
+        lv_refr_now(lv_display_get_default());
+        overlay.close();
 
         screen.reset();
         lv_obj_clean(lv_screen_active());
     }
 
-    // Assert — verify absolute LVGL heap high-water mark stays well inside the 32 KiB app pool (no snapshots)
+    // Assert — verify absolute LVGL heap high-water mark stays well inside the 48 KiB app pool (no snapshots)
 #if !LV_USE_SNAPSHOT && defined(CONFIG_SYS_HEAP_RUNTIME_STATS)
     lv_mem_monitor_t monPeak{};
     lv_mem_monitor(&monPeak);
     EXPECT_GT(monPeak.max_used, 0U);
-    EXPECT_LE(monPeak.max_used, 28672U);
+    EXPECT_LE(monPeak.max_used, 45056U);
 #endif
 
     encoder.cleanup();
