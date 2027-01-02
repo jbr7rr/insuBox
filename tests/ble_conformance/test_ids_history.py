@@ -22,6 +22,7 @@ from ble_common.phone import (
     IDD_RECORD_ACCESS,
     INSULIN_DELIVERY_SERVICE,
 )
+from ble_common.pump import SerialPump
 from ble_common.steps import (
     CANCEL_TBR,
     STOP,
@@ -1099,8 +1100,12 @@ async def test_IDS_SEN_HDE_BV_01_C(pump, new_phone):
 
 @pytest.mark.virtual_only
 @pytest.mark.tc("IDS/SEN/HDE/BV-02-C")
-async def test_IDS_SEN_HDE_BV_02_C(pump, new_phone):
+async def test_IDS_SEN_HDE_BV_02_C(pump, new_phone, request):
     """IDS.TS.p1 §4.9 Table 4.22; IDS 1.0.1 §3.10.1/§3.10.4. Supported History Data event patterns group and advance sequence."""
+    if isinstance(pump, SerialPump) and not request.config.getoption("--fresh-flash"):
+        pytest.skip(
+            "HDE/BV-02-C requires a fresh empty flash store; erase storage and rerun standalone with --fresh-flash"
+        )
     # setup: RACP preamble and controlled fresh history verification
     phone, channel, racp, history, command = await _preamble(pump, new_phone, command=True)
     boot_records = await _capture_all_records(channel, racp, history)

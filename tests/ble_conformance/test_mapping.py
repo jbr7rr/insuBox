@@ -600,6 +600,55 @@ def test_hardware_virtual_does_not_inherit_hardware_blocks(inventory):
     assert case_disposition(by_id["BAS/SR/CON/BV-01-C"], "hardware_virtual") == "PASS"
     assert case_disposition(by_id["IDP/SEN/IDSA/BV-02-C"], "native_sim") == "BLOCKED"
     assert case_disposition(by_id["IDP/SEN/IDSA/BV-02-C"], "hardware_virtual") == "PASS"
+    assert case_disposition(by_id["IDS/SEN/HDE/BV-02-C"], "hardware_virtual") == "BLOCKED"
+
+
+def test_serial_pump_virtual_backend_fails_closed():
+    import asyncio
+    from unittest.mock import MagicMock, patch
+
+    from ble_common.pump import SerialPump
+
+    async def _run(responses):
+        fake_serial = MagicMock()
+        fake_serial.in_waiting = 0
+        fake_serial.read.return_value = b""
+        with patch("ble_common.pump.serial.Serial", return_value=fake_serial):
+            pump = SerialPump("/dev/null", virtual_pump=True)
+        sent = []
+
+        async def _fake_write(data):
+            cmd = data.decode().strip()
+            sent.append(cmd)
+            for line in responses.get(cmd, []):
+                pump._on_line(line.encode())
+
+        pump._write = _fake_write
+        try:
+            await pump.start()
+        finally:
+            await pump.stop()
+        return sent
+
+    # Virtual backend succeeds and proceeds to bt cancel / forget
+    sent = asyncio.run(
+        _run(
+            {
+                "ib status": ["Pump backend: virtual"],
+                "ib bt cancel": ["Dispatched BtPairingModeRequest"],
+                "ib bt forget": ["Advertising off"],
+            }
+        )
+    )
+    assert sent == ["ib status", "ib bt cancel", "ib bt forget"]
+
+    # Hardware backend fails closed before any bt commands
+    with pytest.raises(RuntimeError, match="reported backend 'hardware'"):
+        asyncio.run(_run({"ib status": ["Pump backend: hardware"]}))
+
+    # Missing backend line fails closed
+    with pytest.raises(RuntimeError, match="Pump backend: virtual"):
+        asyncio.run(_run({"ib status": ["Pump status: none"]}))
 
 
 def test_target_transport_rejected_before_collection():

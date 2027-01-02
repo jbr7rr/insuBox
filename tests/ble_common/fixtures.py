@@ -28,6 +28,12 @@ def pytest_addoption(parser):
         help="bench hardware build uses tests/ble_hw_virtual.conf (virtual pump, no power/HMI), "
         "so virtual_only tests can run over real RF",
     )
+    parser.addoption(
+        "--fresh-flash",
+        action="store_true",
+        default=False,
+        help="bench board storage was freshly erased before this standalone run (enables HDE/BV-02-C on hardware_virtual)",
+    )
 
 
 def pytest_configure(config):
@@ -57,7 +63,7 @@ def link():
 async def pump(request, link, tmp_path):
     port = request.config.getoption("--pump-port")
     if port:
-        target = SerialPump(port)
+        target = SerialPump(port, virtual_pump=bool(request.config.getoption("--virtual-pump")))
     else:
         target = VirtualPump(request.config.getoption("--firmware"), link, tmp_path / "flash.bin")
     try:

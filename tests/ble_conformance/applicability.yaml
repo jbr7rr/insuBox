@@ -1139,4 +1139,6 @@ targets:
       template_history: true
     limitations:
     - two_phones cases need a second --phone-hci adapter
+    - IDS/SEN/HDE/BV-02-C is blocked in shared-board runs because flash retains history; erase storage and run it standalone
+      with --virtual-pump --fresh-flash
     - real motor, reservoir and ADC battery paths are not exercised by this build
