@@ -322,7 +322,6 @@ struct PumpTherapySnapshot
     bool calibrated{false};
     bool plungerRetracted{false};
     bool usbConnected{false};
-    bool magneticInterference{false};
     bool deliveryReady{false}; ///< False while the safety checks refuse every delivery.
     bool clockJumpLatched{false};
     bool faultLockout{false};

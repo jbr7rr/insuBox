@@ -10,8 +10,8 @@ WORK_QUEUE_BYTES = 4096
 # Leave room for the indirect flash driver, listeners, and Zephyr thread/exception frames.
 UNMODELED_BYTES = 1024
 REGISTER_BYTES_PER_FRAME = 112
-BOOT_HANDLER = "PumpService::handleInitWork(k_work*)"
-COMMAND_HANDLER = "PumpService::handleCommandWork(k_work*)"
+BOOT_HANDLER = "PumpService::initWork<&PumpService::initializeOnWorkQueue>"
+COMMAND_HANDLER = "PumpService::initWork<&PumpService::processQueuedCommands>"
 LEDGER_LOAD = "DeliveryLedger::loadAllState()"
 THERAPY_COMMIT = "DeliveryLedger::commitTherapyConfig("
 THERAPY_PERSIST = "DeliveryLedger::persistTherapyConfig("

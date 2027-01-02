@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <atomic>
 #include <cmath>
+#include <type_traits>
 
 #define LOG_LEVEL LOG_LEVEL_DBG
 #include <zephyr/logging/log.h>
@@ -26,6 +27,31 @@ namespace
     constexpr SafetyDecision refuse(SafetyRejectReason reason)
     {
         return SafetyDecision{false, reason, std::nullopt};
+    }
+
+    struct PersistedFaultEntry
+    {
+        uint8_t flag;
+        AnnunciationType annunciation;
+    };
+
+    constexpr std::array<PersistedFaultEntry, 4U> PERSISTED_FAULTS{{
+        {FaultLockoutFlags::OCCLUSION, AnnunciationType::OCCLUSION_DETECTED},
+        {FaultLockoutFlags::HARDWARE, AnnunciationType::MECHANICAL_ISSUE},
+        {FaultLockoutFlags::RESERVOIR_EMPTY, AnnunciationType::RESERVOIR_EMPTY},
+        {FaultLockoutFlags::MAGNETIC, AnnunciationType::MAGNETIC_FAULT},
+    }};
+
+    uint8_t faultFlagFor(AnnunciationType annunciation)
+    {
+        for (const auto &entry : PERSISTED_FAULTS)
+        {
+            if (entry.annunciation == annunciation)
+            {
+                return entry.flag;
+            }
+        }
+        return FaultLockoutFlags::NONE;
     }
 
     constexpr size_t PUMP_SERVICE_WORKQ_STACK_SIZE = 4096U;
@@ -55,6 +81,8 @@ PumpService::PumpService(EventDispatcher &dispatcher, IPumpDevice &pumpDevice, I
     : mDispatcher(dispatcher), mPumpDevice(pumpDevice), mClock(clock), mWorkQueue(workQueue), mLedger(storage),
       mSafetySupervisor(mClock, mLedger)
 {
+    static_assert(std::is_trivially_copyable_v<ServiceCommand>,
+                  "ServiceCommand must stay trivially copyable for k_msgq");
     LOG_DBG("PumpService constructor");
     k_msgq_init(&mCommandQueue, reinterpret_cast<char *>(mCommandQueueBuf), sizeof(ServiceCommand),
                 COMMAND_QUEUE_DEPTH);
@@ -62,47 +90,14 @@ PumpService::PumpService(EventDispatcher &dispatcher, IPumpDevice &pumpDevice, I
                 HISTORY_PAGE_QUEUE_DEPTH);
 
     (void)k_sem_init(&mInitDone, 0, 1);
-    mInitWork.service = this;
-    k_work_init(&mInitWork.work, handleInitWork);
-
-    mCommandWork.service = this;
-    k_work_init(&mCommandWork.work, handleCommandWork);
-
-    mHmiAudioWork.service = this;
-    k_work_init(&mHmiAudioWork.work, [](struct k_work *work) {
-        auto *container = CONTAINER_OF(work, CommandWorkContainer, work);
-        container->service->processHmiAudioWork();
-    });
-
-    mSnapshotWork.service = this;
-    k_work_init(&mSnapshotWork.work, [](struct k_work *work) {
-        auto *container = CONTAINER_OF(work, CommandWorkContainer, work);
-        container->service->handleStateRequest();
-    });
-
-    mHistoryPageWork.service = this;
-    k_work_init(&mHistoryPageWork.work, [](struct k_work *work) {
-        auto *container = CONTAINER_OF(work, CommandWorkContainer, work);
-        container->service->processHistoryPageWork();
-    });
-
-    mUsbWork.service = this;
-    k_work_init(&mUsbWork.work, [](struct k_work *work) {
-        auto *container = CONTAINER_OF(work, CommandWorkContainer, work);
-        container->service->handleUsbStateSync();
-    });
-
-    mFaultWork.service = this;
-    k_work_init(&mFaultWork.work, [](struct k_work *work) {
-        auto *container = CONTAINER_OF(work, CommandWorkContainer, work);
-        container->service->handlePendingHardwareFaults();
-    });
-
-    mStopTherapyWork.service = this;
-    k_work_init(&mStopTherapyWork.work, [](struct k_work *work) {
-        auto *container = CONTAINER_OF(work, CommandWorkContainer, work);
-        container->service->handleStopTherapySync();
-    });
+    initWork<&PumpService::initializeOnWorkQueue>(mInitWork);
+    initWork<&PumpService::processQueuedCommands>(mCommandWork);
+    initWork<&PumpService::processHmiAudioWork>(mHmiAudioWork);
+    initWork<&PumpService::handleStateRequest>(mSnapshotWork);
+    initWork<&PumpService::processHistoryPageWork>(mHistoryPageWork);
+    initWork<&PumpService::handleUsbStateSync>(mUsbWork);
+    initWork<&PumpService::handlePendingHardwareFaults>(mFaultWork);
+    initWork<&PumpService::handleStopTherapySync>(mStopTherapyWork);
 
     mBasalWork.service = this;
     k_work_init_delayable(&mBasalWork.work, [](struct k_work *work) {
@@ -259,45 +254,10 @@ void PumpService::processHistoryPageWork()
     }
 }
 
-bool PumpService::isExpiredPhoneRequest(const ServiceCommand &cmd) const
-{
-    RequestSource source = RequestSource::OTHER;
-    switch (cmd.type)
-    {
-    case CommandType::TEMP_BASAL_REQUEST:
-        source = cmd.payload.tempBasal.request.source;
-        break;
-    case CommandType::CANCEL_TEMP_BASAL:
-    case CommandType::RESUME_THERAPY:
-        source = cmd.payload.request.source;
-        break;
-    case CommandType::BASAL_PROFILE_UPDATE:
-        source = cmd.payload.basalProfile.request.source;
-        break;
-    case CommandType::BASAL_TEMPLATE_ACTIVATE:
-        source = cmd.payload.basalTemplateActivate.request.source;
-        break;
-    case CommandType::BASAL_TEMPLATE_RESET:
-        source = cmd.payload.basalTemplateReset.request.source;
-        break;
-    case CommandType::BASAL_TEMPLATE_READ:
-        source = cmd.payload.basalTemplateRead.request.source;
-        break;
-    case CommandType::ALARM_ACK:
-        source = cmd.payload.alarmAck.request.source;
-        break;
-    case CommandType::ALARM_SNOOZE:
-        source = cmd.payload.alarmSnooze.request.source;
-        break;
-    default:
-        break; // A bolus is checked right before it starts
-    }
-    return source == RequestSource::PHONE && mClock.uptimeSeconds() > cmd.receivedUptimeSec + MAX_REQUEST_WAIT_SEC;
-}
-
 void PumpService::dispatchCommand(const ServiceCommand &cmd)
 {
-    if (isExpiredPhoneRequest(cmd))
+    if (cmd.type != CommandType::BOLUS_REQUEST && cmd.request.source == RequestSource::PHONE &&
+        mClock.uptimeSeconds() > cmd.receivedUptimeSec + MAX_REQUEST_WAIT_SEC)
     {
         refuseCommand(cmd, SafetyRejectReason::REQUEST_TOO_OLD);
         return;
@@ -322,10 +282,10 @@ void PumpService::dispatchCommand(const ServiceCommand &cmd)
         handleTempBasalRequest(cmd.payload.tempBasal);
         break;
     case CommandType::CANCEL_TEMP_BASAL:
-        handleCancelTempBasal(cmd.payload.request);
+        handleCancelTempBasal(cmd.request);
         break;
     case CommandType::RESUME_THERAPY:
-        handleResumeTherapy(cmd.payload.request, conditions);
+        handleResumeTherapy(cmd.request, conditions);
         break;
     case CommandType::BASAL_PROFILE_UPDATE:
         handleBasalProfileUpdate(cmd.payload.basalProfile);
@@ -383,16 +343,116 @@ void PumpService::dispatchCommand(const ServiceCommand &cmd)
     }
 }
 
+template <typename Event, typename Setter>
+bool PumpService::subscribeAlarmCommand(CommandType type, RequestKind kind, Setter setter)
+{
+    return mDispatcher.subscribe<Event>([this, type, kind, setter](const Event &event) {
+        const std::optional<uint16_t> seq = lookupAnnunciationSequence(event.annunciation);
+        if (!seq.has_value())
+        {
+            answer(event.request, kind, refuse(SafetyRejectReason::NO_ACTIVE_ANNUNCIATION));
+            return;
+        }
+        ServiceCommand cmd{};
+        cmd.type = type;
+        cmd.request = event.request;
+        cmd.answerKind = kind;
+        cmd.hasExpectedAnnunciationSequence = true;
+        cmd.expectedAnnunciationSequence = *seq;
+        setter(cmd.payload, event);
+        enqueueCommand(cmd);
+    });
+}
+
 void PumpService::subscribeEvents()
 {
+    bool ok = subscribeDirectEvents();
+    auto subEmpty = [this, &ok](auto tag, CommandType type) {
+        using Event = decltype(tag);
+        ok = mDispatcher.subscribe<Event>([this, type](const Event &) { enqueueCommand(type); }) && ok;
+    };
+    auto subPayload = [this, &ok](auto tag, CommandType type, auto setter) {
+        using Event = decltype(tag);
+        ok = mDispatcher.subscribe<Event>([this, type, setter](const Event &event) {
+            ServiceCommand cmd{};
+            cmd.type = type;
+            setter(cmd.payload, event);
+            enqueueCommand(cmd);
+        }) && ok;
+    };
+    auto subRequest = [this, &ok](auto tag, CommandType type, std::optional<RequestKind> kind, auto setter) {
+        using Event = decltype(tag);
+        ok = mDispatcher.subscribe<Event>([this, type, kind, setter](const Event &event) {
+            ServiceCommand cmd{};
+            cmd.type = type;
+            cmd.request = event.request;
+            cmd.answerKind = kind;
+            setter(cmd.payload, event);
+            enqueueCommand(cmd);
+        }) && ok;
+    };
+
+    subEmpty(RetractRequest{}, CommandType::RETRACT_REQUEST);
+    subEmpty(PrimeRequest{}, CommandType::PRIME_REQUEST);
+    subEmpty(CalibrateRequest{}, CommandType::CALIBRATE_REQUEST);
+    subEmpty(ClockJumpAcknowledge{}, CommandType::CLOCK_JUMP_ACK);
+    subEmpty(StorageFaultReset{}, CommandType::STORAGE_FAULT_RESET);
+    subEmpty(ClearOcclusionFault{}, CommandType::CLEAR_OCCLUSION_FAULT);
+    subEmpty(ClearHardwareFault{}, CommandType::CLEAR_HARDWARE_FAULT);
+    subEmpty(ClearMagneticFault{}, CommandType::CLEAR_MAGNETIC_FAULT);
+    subEmpty(RefusePhoneTimeZone{}, CommandType::REFUSE_PHONE_TIME_ZONE);
+    subEmpty(ClearActiveBasalTemplate{}, CommandType::CLEAR_ACTIVE_BASAL_TEMPLATE);
+
+    subPayload(SafetyLimitsUpdate{}, CommandType::SAFETY_LIMITS_UPDATE,
+               [](auto &p, const auto &e) { p.safetyLimits = e; });
+    subPayload(SetTimeZone{}, CommandType::SET_TIME_ZONE, [](auto &p, const auto &e) { p.timeZone = e.setting; });
+    subPayload(PhoneTimeZoneReport{}, CommandType::PHONE_TIME_ZONE_REPORT,
+               [](auto &p, const auto &e) { p.phoneZone = e.zone; });
+    subPayload(SetConfirmPhoneTimeZone{}, CommandType::SET_CONFIRM_PHONE_TIME_ZONE,
+               [](auto &p, const auto &e) { p.confirmPhoneZone = e.confirm; });
+
+    subRequest(BolusRequest{}, CommandType::BOLUS_REQUEST, RequestKind::BOLUS,
+               [](auto &p, const auto &e) { p.bolus = e; });
+    subRequest(TempBasalRequest{}, CommandType::TEMP_BASAL_REQUEST, RequestKind::TEMP_BASAL,
+               [](auto &p, const auto &e) { p.tempBasal = e; });
+    subRequest(CancelTempBasal{}, CommandType::CANCEL_TEMP_BASAL, RequestKind::CANCEL_TEMP_BASAL,
+               [](auto &, const auto &) {});
+    subRequest(ResumeTherapy{}, CommandType::RESUME_THERAPY, RequestKind::RESUME_THERAPY, [](auto &, const auto &) {});
+    subRequest(BasalProfileUpdate{}, CommandType::BASAL_PROFILE_UPDATE, RequestKind::BASAL_PROFILE,
+               [](auto &p, const auto &e) { p.basalProfile = e; });
+    subRequest(BasalTemplateActivate{}, CommandType::BASAL_TEMPLATE_ACTIVATE, RequestKind::BASAL_TEMPLATE_ACTIVATE,
+               [](auto &p, const auto &e) { p.basalTemplateActivate = e; });
+    subRequest(BasalTemplateReset{}, CommandType::BASAL_TEMPLATE_RESET, RequestKind::BASAL_TEMPLATE_RESET,
+               [](auto &p, const auto &e) { p.basalTemplateReset = e; });
+    subRequest(BasalTemplateRead{}, CommandType::BASAL_TEMPLATE_READ, std::nullopt,
+               [](auto &p, const auto &e) { p.basalTemplateRead = e; });
+
+    ok = subscribeAlarmCommand<AlarmAcknowledge>(CommandType::ALARM_ACK, RequestKind::ALARM_ACK,
+                                                 [](auto &p, const auto &e) { p.alarmAck = e; }) &&
+         ok;
+    ok = subscribeAlarmCommand<AlarmSnooze>(CommandType::ALARM_SNOOZE, RequestKind::ALARM_SNOOZE,
+                                            [](auto &p, const auto &e) { p.alarmSnooze = e; }) &&
+         ok;
+
+    if (!ok)
+    {
+        LOG_ERR("PumpService failed to subscribe to all pump events");
+    }
+}
+
+bool PumpService::subscribeDirectEvents()
+{
     bool ok = true;
-    ok = mDispatcher.subscribe<BolusRequest>([this](const BolusRequest &request) {
-        ServiceCommand cmd{};
-        cmd.type = CommandType::BOLUS_REQUEST;
-        cmd.payload.bolus = request;
-        enqueueCommand(cmd);
-    }) && ok;
     ok = mDispatcher.subscribe<StopBolus>([this](const StopBolus &) { handleStopBolus(); }) && ok;
+    ok = mDispatcher.subscribe<CancelBolus>([this](const CancelBolus &request) { handleCancelBolus(request); }) && ok;
+    ok = mDispatcher.subscribe<StopTherapy>([this](const StopTherapy &request) { handleStopTherapy(request); }) && ok;
+    ok = mDispatcher.subscribe<SetClock>([this](const SetClock &request) { handleSetClock(request); }) && ok;
+    ok = mDispatcher.subscribe<PumpFaultEvent>([this](const PumpFaultEvent &fault) {
+        hardwareFaultDetected(fault.fault);
+    }) && ok;
+    ok = mDispatcher.subscribe<PumpAnnunciationStatus>([this](const PumpAnnunciationStatus &status) {
+        handleAnnunciationAudio(status);
+    }) && ok;
     ok = mDispatcher.subscribe<RequestHistoryPage>([this](const RequestHistoryPage &request) {
         if (k_msgq_put(&mHistoryPageQueue, &request, K_NO_WAIT) != 0)
         {
@@ -404,51 +464,6 @@ void PumpService::subscribeEvents()
         {
             LOG_ERR("Failed to submit history page work: %d", submitRc);
         }
-    }) && ok;
-    ok = mDispatcher.subscribe<RetractRequest>([this](const RetractRequest &) {
-        enqueueCommand(CommandType::RETRACT_REQUEST);
-    }) && ok;
-    ok = mDispatcher.subscribe<PrimeRequest>([this](const PrimeRequest &) {
-        enqueueCommand(CommandType::PRIME_REQUEST);
-    }) && ok;
-    ok = mDispatcher.subscribe<CalibrateRequest>([this](const CalibrateRequest &) {
-        enqueueCommand(CommandType::CALIBRATE_REQUEST);
-    }) && ok;
-    ok = mDispatcher.subscribe<TempBasalRequest>([this](const TempBasalRequest &request) {
-        ServiceCommand cmd{};
-        cmd.type = CommandType::TEMP_BASAL_REQUEST;
-        cmd.payload.tempBasal = request;
-        enqueueCommand(cmd);
-    }) && ok;
-    ok = mDispatcher.subscribe<BasalProfileUpdate>([this](const BasalProfileUpdate &update) {
-        ServiceCommand cmd{};
-        cmd.type = CommandType::BASAL_PROFILE_UPDATE;
-        cmd.payload.basalProfile = update;
-        enqueueCommand(cmd);
-    }) && ok;
-    ok = mDispatcher.subscribe<BasalTemplateActivate>([this](const BasalTemplateActivate &request) {
-        ServiceCommand cmd{};
-        cmd.type = CommandType::BASAL_TEMPLATE_ACTIVATE;
-        cmd.payload.basalTemplateActivate = request;
-        enqueueCommand(cmd);
-    }) && ok;
-    ok = mDispatcher.subscribe<BasalTemplateReset>([this](const BasalTemplateReset &request) {
-        ServiceCommand cmd{};
-        cmd.type = CommandType::BASAL_TEMPLATE_RESET;
-        cmd.payload.basalTemplateReset = request;
-        enqueueCommand(cmd);
-    }) && ok;
-    ok = mDispatcher.subscribe<BasalTemplateRead>([this](const BasalTemplateRead &request) {
-        ServiceCommand cmd{};
-        cmd.type = CommandType::BASAL_TEMPLATE_READ;
-        cmd.payload.basalTemplateRead = request;
-        enqueueCommand(cmd);
-    }) && ok;
-    ok = mDispatcher.subscribe<SafetyLimitsUpdate>([this](const SafetyLimitsUpdate &update) {
-        ServiceCommand cmd{};
-        cmd.type = CommandType::SAFETY_LIMITS_UPDATE;
-        cmd.payload.safetyLimits = update;
-        enqueueCommand(cmd);
     }) && ok;
     ok = mDispatcher.subscribe<UsbConnectionStateChanged>([this](const UsbConnectionStateChanged &event) {
         // Update atomic flag immediately so a full command queue can never drop the wear-interlock,
@@ -469,46 +484,12 @@ void PumpService::subscribeEvents()
             LOG_ERR("Failed to submit USB state sync work: %d", submitRc);
         }
     }) && ok;
-    ok = mDispatcher.subscribe<ClockJumpAcknowledge>([this](const ClockJumpAcknowledge &) {
-        enqueueCommand(CommandType::CLOCK_JUMP_ACK);
-    }) && ok;
-    ok = mDispatcher.subscribe<StorageFaultReset>([this](const StorageFaultReset &) {
-        enqueueCommand(CommandType::STORAGE_FAULT_RESET);
-    }) && ok;
     ok = mDispatcher.subscribe<RequestPumpState>([this](const RequestPumpState &) {
         const int submitRc = k_work_submit_to_queue(&mWorkQueue, &mSnapshotWork.work);
         if (submitRc < 0)
         {
             LOG_ERR("Failed to submit snapshot work: %d", submitRc);
         }
-    }) && ok;
-    ok = mDispatcher.subscribe<AlarmAcknowledge>([this](const AlarmAcknowledge &ack) {
-        const std::optional<uint16_t> seq = lookupAnnunciationSequence(ack.annunciation);
-        if (!seq.has_value())
-        {
-            answer(ack.request, RequestKind::ALARM_ACK, refuse(SafetyRejectReason::NO_ACTIVE_ANNUNCIATION));
-            return;
-        }
-        ServiceCommand cmd{};
-        cmd.type = CommandType::ALARM_ACK;
-        cmd.payload.alarmAck = ack;
-        cmd.hasExpectedAnnunciationSequence = true;
-        cmd.expectedAnnunciationSequence = *seq;
-        enqueueCommand(cmd);
-    }) && ok;
-    ok = mDispatcher.subscribe<AlarmSnooze>([this](const AlarmSnooze &snooze) {
-        const std::optional<uint16_t> seq = lookupAnnunciationSequence(snooze.annunciation);
-        if (!seq.has_value())
-        {
-            answer(snooze.request, RequestKind::ALARM_SNOOZE, refuse(SafetyRejectReason::NO_ACTIVE_ANNUNCIATION));
-            return;
-        }
-        ServiceCommand cmd{};
-        cmd.type = CommandType::ALARM_SNOOZE;
-        cmd.payload.alarmSnooze = snooze;
-        cmd.hasExpectedAnnunciationSequence = true;
-        cmd.expectedAnnunciationSequence = *seq;
-        enqueueCommand(cmd);
     }) && ok;
     ok = mDispatcher.subscribe<HmiAudioRequest>([this](const HmiAudioRequest &req) {
         mPendingHmiAudioTone.store(static_cast<uint8_t>(req.tone), std::memory_order_release);
@@ -518,21 +499,6 @@ void PumpService::subscribeEvents()
             LOG_ERR("Failed to submit HMI audio work: %d", submitRc);
         }
     }) && ok;
-    ok = mDispatcher.subscribe<ClearOcclusionFault>([this](const ClearOcclusionFault &) {
-        enqueueCommand(CommandType::CLEAR_OCCLUSION_FAULT);
-    }) && ok;
-    ok = mDispatcher.subscribe<ClearHardwareFault>([this](const ClearHardwareFault &) {
-        enqueueCommand(CommandType::CLEAR_HARDWARE_FAULT);
-    }) && ok;
-    ok = mDispatcher.subscribe<ClearMagneticFault>([this](const ClearMagneticFault &) {
-        enqueueCommand(CommandType::CLEAR_MAGNETIC_FAULT);
-    }) && ok;
-    ok = mDispatcher.subscribe<PumpFaultEvent>([this](const PumpFaultEvent &fault) {
-        hardwareFaultDetected(fault.fault);
-    }) && ok;
-    ok = mDispatcher.subscribe<PumpAnnunciationStatus>([this](const PumpAnnunciationStatus &status) {
-        handleAnnunciationAudio(status);
-    }) && ok;
     ok = mDispatcher.subscribe<AnnunciationIdBaseUpdated>([this](const AnnunciationIdBaseUpdated &event) {
         if (!acceptsCommand(CommandType::ANNUNCIATION_ID_BASE_UPDATED))
         {
@@ -541,60 +507,6 @@ void PumpService::subscribeEvents()
         ServiceCommand cmd{};
         cmd.type = CommandType::ANNUNCIATION_ID_BASE_UPDATED;
         cmd.payload.annunciationIdBase = event.firstId;
-        enqueueCommand(cmd);
-    }) && ok;
-    ok = subscribeTimeEvents() && ok;
-    subscribeTherapyEvents(ok);
-
-    if (!ok)
-    {
-        LOG_ERR("PumpService failed to subscribe to all pump events");
-    }
-}
-
-void PumpService::subscribeTherapyEvents(bool &ok)
-{
-    ok = mDispatcher.subscribe<CancelTempBasal>([this](const CancelTempBasal &request) {
-        ServiceCommand cmd{};
-        cmd.type = CommandType::CANCEL_TEMP_BASAL;
-        cmd.payload.request = request.request;
-        enqueueCommand(cmd);
-    }) && ok;
-    ok = mDispatcher.subscribe<ResumeTherapy>([this](const ResumeTherapy &request) {
-        ServiceCommand cmd{};
-        cmd.type = CommandType::RESUME_THERAPY;
-        cmd.payload.request = request.request;
-        enqueueCommand(cmd);
-    }) && ok;
-    ok = mDispatcher.subscribe<CancelBolus>([this](const CancelBolus &request) { handleCancelBolus(request); }) && ok;
-    ok = mDispatcher.subscribe<StopTherapy>([this](const StopTherapy &request) { handleStopTherapy(request); }) && ok;
-    ok = mDispatcher.subscribe<ClearActiveBasalTemplate>([this](const ClearActiveBasalTemplate &) {
-        enqueueCommand(CommandType::CLEAR_ACTIVE_BASAL_TEMPLATE);
-    }) && ok;
-}
-
-bool PumpService::subscribeTimeEvents()
-{
-    bool ok = mDispatcher.subscribe<SetClock>([this](const SetClock &request) { handleSetClock(request); });
-    ok = mDispatcher.subscribe<SetTimeZone>([this](const SetTimeZone &request) {
-        ServiceCommand cmd{};
-        cmd.type = CommandType::SET_TIME_ZONE;
-        cmd.payload.timeZone = request.setting;
-        enqueueCommand(cmd);
-    }) && ok;
-    ok = mDispatcher.subscribe<PhoneTimeZoneReport>([this](const PhoneTimeZoneReport &report) {
-        ServiceCommand cmd{};
-        cmd.type = CommandType::PHONE_TIME_ZONE_REPORT;
-        cmd.payload.phoneZone = report.zone;
-        enqueueCommand(cmd);
-    }) && ok;
-    ok = mDispatcher.subscribe<RefusePhoneTimeZone>([this](const RefusePhoneTimeZone &) {
-        enqueueCommand(CommandType::REFUSE_PHONE_TIME_ZONE);
-    }) && ok;
-    ok = mDispatcher.subscribe<SetConfirmPhoneTimeZone>([this](const SetConfirmPhoneTimeZone &request) {
-        ServiceCommand cmd{};
-        cmd.type = CommandType::SET_CONFIRM_PHONE_TIME_ZONE;
-        cmd.payload.confirmPhoneZone = request.confirm;
         enqueueCommand(cmd);
     }) && ok;
     return ok;
@@ -698,18 +610,6 @@ void PumpService::armBasalTick()
     }
 }
 
-void PumpService::handleCommandWork(struct k_work *work)
-{
-    auto *container = CONTAINER_OF(work, CommandWorkContainer, work);
-    container->service->processQueuedCommands();
-}
-
-void PumpService::handleInitWork(struct k_work *work)
-{
-    auto *container = CONTAINER_OF(work, CommandWorkContainer, work);
-    container->service->initializeOnWorkQueue();
-}
-
 void PumpService::initializeOnWorkQueue()
 {
     if (mStartupState.load() != StartupState::STARTING)
@@ -751,22 +651,7 @@ void PumpService::initializeOnWorkQueue()
     {
         emitAnnunciation(AnnunciationType::SYSTEM_ISSUE, false);
     }
-    if ((persistedFaults & FaultLockoutFlags::OCCLUSION) != 0U)
-    {
-        emitAnnunciation(AnnunciationType::OCCLUSION_DETECTED, false);
-    }
-    if ((persistedFaults & FaultLockoutFlags::HARDWARE) != 0U)
-    {
-        emitAnnunciation(AnnunciationType::MECHANICAL_ISSUE, false);
-    }
-    if ((persistedFaults & FaultLockoutFlags::RESERVOIR_EMPTY) != 0U)
-    {
-        emitAnnunciation(AnnunciationType::RESERVOIR_EMPTY, false);
-    }
-    if ((persistedFaults & FaultLockoutFlags::MAGNETIC) != 0U)
-    {
-        emitAnnunciation(AnnunciationType::MAGNETIC_FAULT, false);
-    }
+    emitFaultAnnunciations(persistedFaults);
 
     mPumpDevice.init();
     handleStopTherapySync();
@@ -793,7 +678,6 @@ void PumpService::buildTherapySnapshotLocked(PumpTherapySnapshot &outSnapshot) c
     outSnapshot.calibrated = mSafetySupervisor.isCalibrated();
     outSnapshot.plungerRetracted = mSafetySupervisor.isPlungerRetracted();
     outSnapshot.usbConnected = mSafetySupervisor.isUsbConnected();
-    outSnapshot.magneticInterference = mSafetySupervisor.isMagneticInterference();
     const bool unresolvedReconcile =
         mLedger.hasPendingReconciliation() &&
         (outSnapshot.activeMode == PumpActiveMode::IDLE || outSnapshot.activeMode == PumpActiveMode::FAULT_LOCKOUT);
@@ -979,7 +863,7 @@ bool PumpService::beginDeliveryLocked(DeliveryKind kind, float units, time_t now
     if (ledgerRc != 0)
     {
         LOG_ERR("Failed to persist in-flight delivery (%d); blocking actuation", ledgerRc);
-        decision = SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE};
+        decision = STORAGE_REJECTION;
         return false;
     }
     if (kind == DeliveryKind::BOLUS)
@@ -1014,13 +898,6 @@ bool PumpService::beginDeliveryLocked(DeliveryKind kind, float units, time_t now
                          std::memory_order_release);
     mDeliveryOrPrimeActive.store(true, std::memory_order_release);
     return true;
-}
-
-void PumpService::logRejectionAlarmLocked(const SafetyDecision &decision, float value, time_t now)
-{
-    (void)decision;
-    (void)value;
-    (void)now;
 }
 
 void PumpService::dispatchClockSyncEvents(const ClockSyncSideEffects &clockSync, bool dispatchJump)
@@ -1065,6 +942,59 @@ void PumpService::emitAnnunciation(AnnunciationType type, bool cancel)
     // PumpService's PumpAnnunciationStatus subscriber drives mAlarmAudio once for every
     // annunciation source (PumpService, PowerService, etc.).
     mDispatcher.dispatch(PumpAnnunciationStatus{type, cancel});
+}
+
+void PumpService::emitFaultAnnunciations(uint8_t mask)
+{
+    for (const auto &entry : PERSISTED_FAULTS)
+    {
+        if ((mask & entry.flag) != 0U)
+        {
+            emitAnnunciation(entry.annunciation, false);
+        }
+    }
+}
+
+void PumpService::flushPostLockEvents(const PostLockEvents &events)
+{
+    if (events.stopDevice)
+    {
+        mStopGeneration.fetch_add(1U, std::memory_order_acq_rel);
+        mPumpDevice.onStopBolusRequest();
+    }
+    for (const bool cancelPass : {true, false})
+    {
+        for (size_t i = 0U; i < events.count; ++i)
+        {
+            if (events.annunciations[i].cancel == cancelPass)
+            {
+                emitAnnunciation(events.annunciations[i].annunciation, cancelPass);
+            }
+        }
+    }
+    if (events.storageError)
+    {
+        emitRejection(STORAGE_REJECTION, 0.0f);
+    }
+}
+
+bool PumpService::persistFaultMaskLocked(uint8_t mask, bool &storageError, bool markDirtyOnFailure)
+{
+    const uint8_t persistedMask = static_cast<uint8_t>(mask & FaultLockoutFlags::PERSISTED_MASK);
+    const int rc = mLedger.saveLatchedFaults(persistedMask);
+    if (rc != 0)
+    {
+        LOG_ERR("Failed persisting fault mask (0x%02x, rc=%d)", static_cast<unsigned>(persistedMask), rc);
+        mSafetySupervisor.latchFault(FaultLockoutFlags::STORAGE);
+        if (markDirtyOnFailure)
+        {
+            mFaultPersistDirty = true;
+        }
+        storageError = true;
+        return false;
+    }
+    mFaultPersistDirty = false;
+    return true;
 }
 
 int PumpService::closeUnclosedTbrOnBootLocked()
@@ -1125,19 +1055,12 @@ void PumpService::handleAnnunciationAudio(const PumpAnnunciationStatus &status)
     bool listChanged = false;
     {
         utils::lock_guard lock(mMutex);
+        const uint8_t faultFlag = faultFlagFor(status.annunciation);
         if (status.cancel)
         {
-            const bool stillLatched = (status.annunciation == AnnunciationType::OCCLUSION_DETECTED &&
-                                       mSafetySupervisor.hasFault(FaultLockoutFlags::OCCLUSION)) ||
-                                      (status.annunciation == AnnunciationType::MECHANICAL_ISSUE &&
-                                       mSafetySupervisor.hasFault(FaultLockoutFlags::HARDWARE)) ||
-                                      (status.annunciation == AnnunciationType::RESERVOIR_EMPTY &&
-                                       mSafetySupervisor.hasFault(FaultLockoutFlags::RESERVOIR_EMPTY)) ||
-                                      (status.annunciation == AnnunciationType::MAGNETIC_FAULT &&
-                                       mSafetySupervisor.hasFault(FaultLockoutFlags::MAGNETIC)) ||
-                                      (status.annunciation == AnnunciationType::SYSTEM_ISSUE &&
-                                       mSafetySupervisor.hasFault(FaultLockoutFlags::STORAGE));
-            if (stillLatched)
+            const uint8_t latchFlag =
+                (status.annunciation == AnnunciationType::SYSTEM_ISSUE) ? FaultLockoutFlags::STORAGE : faultFlag;
+            if (latchFlag != FaultLockoutFlags::NONE && mSafetySupervisor.hasFault(latchFlag))
             {
                 return;
             }
@@ -1160,14 +1083,10 @@ void PumpService::handleAnnunciationAudio(const PumpAnnunciationStatus &status)
         listChanged = mActiveAnnunciations.updateAnnunciation(status.annunciation, status.cancel, usbOnly);
         if (listChanged && !status.cancel)
         {
-            const bool isFault = (status.annunciation == AnnunciationType::OCCLUSION_DETECTED ||
-                                  status.annunciation == AnnunciationType::MECHANICAL_ISSUE ||
-                                  status.annunciation == AnnunciationType::RESERVOIR_EMPTY ||
-                                  status.annunciation == AnnunciationType::MAGNETIC_FAULT);
             const time_t now = mClock.now();
-            (void)appendAnnunciationLogLocked(isFault ? LedgerEventType::FAULT : LedgerEventType::ALARM, 0.0f,
-                                              status.annunciation, (now > 0) ? now : 0,
-                                              AnnunciationEventState::PENDING);
+            (void)appendAnnunciationLogLocked(
+                faultFlag != FaultLockoutFlags::NONE ? LedgerEventType::FAULT : LedgerEventType::ALARM, 0.0f,
+                status.annunciation, (now > 0) ? now : 0, AnnunciationEventState::PENDING);
         }
         if (status.cancel)
         {
@@ -1409,10 +1328,6 @@ void PumpService::handleBolusRequest(const BolusRequest &request, const StartCon
                 deliveryId = mLedger.getInFlightDelivery().deliveryId;
                 mActiveBolus = ActiveBolus{request.amount, request.request.source, request.activationType};
             }
-            else
-            {
-                logRejectionAlarmLocked(decision, request.amount, now);
-            }
         }
     }
 
@@ -1465,42 +1380,14 @@ void PumpService::answer(const RequestId &request, RequestKind kind, const Safet
 
 void PumpService::refuseCommand(const ServiceCommand &cmd, SafetyRejectReason reason)
 {
-    const SafetyDecision refused = refuse(reason);
-    switch (cmd.type)
+    if (cmd.type == CommandType::BASAL_TEMPLATE_READ)
     {
-    case CommandType::BOLUS_REQUEST:
-        answer(cmd.payload.bolus.request, RequestKind::BOLUS, refused);
-        break;
-    case CommandType::TEMP_BASAL_REQUEST:
-        answer(cmd.payload.tempBasal.request, RequestKind::TEMP_BASAL, refused);
-        break;
-    case CommandType::CANCEL_TEMP_BASAL:
-        answer(cmd.payload.request, RequestKind::CANCEL_TEMP_BASAL, refused);
-        break;
-    case CommandType::RESUME_THERAPY:
-        answer(cmd.payload.request, RequestKind::RESUME_THERAPY, refused);
-        break;
-    case CommandType::BASAL_PROFILE_UPDATE:
-        answer(cmd.payload.basalProfile.request, RequestKind::BASAL_PROFILE, refused);
-        break;
-    case CommandType::BASAL_TEMPLATE_ACTIVATE:
-        answer(cmd.payload.basalTemplateActivate.request, RequestKind::BASAL_TEMPLATE_ACTIVATE, refused);
-        break;
-    case CommandType::BASAL_TEMPLATE_RESET:
-        answer(cmd.payload.basalTemplateReset.request, RequestKind::BASAL_TEMPLATE_RESET, refused);
-        break;
-    case CommandType::BASAL_TEMPLATE_READ:
-        mDispatcher.dispatch(BasalTemplateView{cmd.payload.basalTemplateRead.request,
-                                               cmd.payload.basalTemplateRead.templateNumber, false, reason});
-        break;
-    case CommandType::ALARM_ACK:
-        answer(cmd.payload.alarmAck.request, RequestKind::ALARM_ACK, refused);
-        break;
-    case CommandType::ALARM_SNOOZE:
-        answer(cmd.payload.alarmSnooze.request, RequestKind::ALARM_SNOOZE, refused);
-        break;
-    default:
-        break;
+        mDispatcher.dispatch(
+            BasalTemplateView{cmd.request, cmd.payload.basalTemplateRead.templateNumber, false, reason});
+    }
+    else if (cmd.answerKind.has_value())
+    {
+        answer(cmd.request, *cmd.answerKind, refuse(reason));
     }
 }
 
@@ -1737,8 +1624,7 @@ void PumpService::handleRetractRequest(uint32_t stopGeneration)
                     const ReconciliationResult rec = mLedger.reconcileConservativelyWithoutMeasurement(mClock.now());
                     if (mLedger.hasPendingReconciliation())
                     {
-                        decision =
-                            SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE};
+                        decision = STORAGE_REJECTION;
                     }
                     else if (rec.hadInFlight && !rec.alreadyCommitted)
                     {
@@ -1786,9 +1672,10 @@ void PumpService::handleRetractRequest(uint32_t stopGeneration)
     }
 }
 
-void PumpService::handlePrimeRequest(uint32_t stopGeneration)
+template <typename PrepareFn, typename StartFn>
+void PumpService::runMotorAction(uint32_t stopGeneration, const char *actionName, bool publishBeforeStart,
+                                 PrepareFn prepare, StartFn start)
 {
-    LOG_DBG("Prime request received");
     SafetyDecision decision{};
     bool canceledBeforeStart = false;
     {
@@ -1801,10 +1688,47 @@ void PumpService::handlePrimeRequest(uint32_t stopGeneration)
         }
         else
         {
-            decision = mSafetySupervisor.evaluatePrime();
+            decision = prepare();
+        }
+    }
+
+    if (canceledBeforeStart)
+    {
+        LOG_INF("Dropping queued %s superseded by StopBolus", actionName);
+        return;
+    }
+    if (!decision.allowed)
+    {
+        emitRejection(decision, 0.0f);
+        return;
+    }
+
+    if (publishBeforeStart)
+    {
+        publishTherapySnapshot();
+        start();
+    }
+    else
+    {
+        start();
+        publishTherapySnapshot();
+    }
+    if (mStopGeneration.load(std::memory_order_acquire) != stopGeneration)
+    {
+        mPumpDevice.onStopBolusRequest();
+    }
+}
+
+void PumpService::handlePrimeRequest(uint32_t stopGeneration)
+{
+    LOG_DBG("Prime request received");
+    runMotorAction(
+        stopGeneration, "prime", false,
+        [this]() {
+            SafetyDecision decision = mSafetySupervisor.evaluatePrime();
             if (decision.allowed && mLedger.hasPendingReconciliation())
             {
-                decision = SafetyDecision{false, SafetyRejectReason::PUMP_BUSY, AnnunciationType::SYSTEM_ISSUE};
+                return SafetyDecision{false, SafetyRejectReason::PUMP_BUSY, AnnunciationType::SYSTEM_ISSUE};
             }
             if (decision.allowed)
             {
@@ -1813,48 +1737,21 @@ void PumpService::handlePrimeRequest(uint32_t stopGeneration)
                 mSafetySupervisor.setPlungerRetracted(false);
                 mDeliveryOrPrimeActive.store(true, std::memory_order_release);
             }
-        }
-    }
-
-    if (canceledBeforeStart)
-    {
-        LOG_INF("Dropping queued prime superseded by StopBolus");
-        return;
-    }
-
-    if (!decision.allowed)
-    {
-        emitRejection(decision, 0.0f);
-        return;
-    }
-
-    mPumpDevice.onPrimeRequest();
-    publishTherapySnapshot();
-    if (mStopGeneration.load(std::memory_order_acquire) != stopGeneration)
-    {
-        mPumpDevice.onStopBolusRequest();
-    }
+            return decision;
+        },
+        [this]() { mPumpDevice.onPrimeRequest(); });
 }
 
 void PumpService::handleCalibrateRequest(uint32_t stopGeneration)
 {
     LOG_INF("Calibrate request received");
-    SafetyDecision decision{};
-    bool canceledBeforeStart = false;
-    {
-        utils::lock_guard lock(mMutex);
-        syncPendingSafetyStateLocked();
-        mSafetySupervisor.setUsbConnected(mUsbConnected.load(std::memory_order_acquire));
-        if (mStopGeneration.load(std::memory_order_acquire) != stopGeneration)
-        {
-            canceledBeforeStart = true;
-        }
-        else
-        {
-            decision = mSafetySupervisor.evaluateCalibrate();
+    runMotorAction(
+        stopGeneration, "calibration", true,
+        [this]() {
+            SafetyDecision decision = mSafetySupervisor.evaluateCalibrate();
             if (decision.allowed && mLedger.hasPendingReconciliation())
             {
-                decision = SafetyDecision{false, SafetyRejectReason::PUMP_BUSY, AnnunciationType::SYSTEM_ISSUE};
+                return SafetyDecision{false, SafetyRejectReason::PUMP_BUSY, AnnunciationType::SYSTEM_ISSUE};
             }
             if (decision.allowed)
             {
@@ -1863,27 +1760,9 @@ void PumpService::handleCalibrateRequest(uint32_t stopGeneration)
                 mSafetySupervisor.setPlungerRetracted(false);
                 syncPlungerStateToLedger();
             }
-        }
-    }
-
-    if (canceledBeforeStart)
-    {
-        LOG_INF("Dropping queued calibration superseded by StopBolus");
-        return;
-    }
-
-    if (!decision.allowed)
-    {
-        emitRejection(decision, 0.0f);
-        return;
-    }
-
-    publishTherapySnapshot();
-    mPumpDevice.onCalibrateRequest();
-    if (mStopGeneration.load(std::memory_order_acquire) != stopGeneration)
-    {
-        mPumpDevice.onStopBolusRequest();
-    }
+            return decision;
+        },
+        [this]() { mPumpDevice.onCalibrateRequest(); });
 }
 
 void PumpService::handleTempBasalRequest(const TempBasalRequest &request)
@@ -1918,10 +1797,6 @@ void PumpService::handleTempBasalRequest(const TempBasalRequest &request)
                 mTbrFromPhone = request.request.source == RequestSource::PHONE;
                 logTbrStartedLocked(request, now);
             }
-        }
-        else
-        {
-            logRejectionAlarmLocked(decision, request.rateUph, now);
         }
     }
 
@@ -2194,7 +2069,7 @@ SafetyDecision PumpService::updateSafetyLimitsLocked(const SafetyLimits &limits,
     const int limitsRc = mLedger.saveSafetyLimits(limits, &commit);
     if (limitsRc != 0)
     {
-        return SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE};
+        return STORAGE_REJECTION;
     }
     stateChanged = true;
     (void)mSafetySupervisor.setLimits(limits);
@@ -2211,7 +2086,7 @@ SafetyDecision PumpService::updateSafetyLimitsLocked(const SafetyLimits &limits,
         logEffectiveBasalRateIfChangedLocked(now);
         return ACCEPTED;
     }
-    return SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE};
+    return STORAGE_REJECTION;
 }
 
 void PumpService::handleSafetyLimitsUpdate(const SafetyLimitsUpdate &update)
@@ -2247,23 +2122,13 @@ void PumpService::handleSafetyLimitsUpdate(const SafetyLimitsUpdate &update)
     }
     if (decision.allowed || stateChanged)
     {
-        bool lowChanged = false;
-        bool lowNow = false;
-        bool hitEmpty = false;
-        bool storageError = false;
+        PostLockEvents events{};
         {
             utils::lock_guard lock(mMutex);
-            evaluateReservoirBoundsLocked(hitEmpty, lowChanged, lowNow, storageError);
+            evaluateReservoirBoundsLocked(events);
         }
-        if (storageError)
-        {
-            emitRejection(SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE},
-                          0.0f);
-        }
-        if (lowChanged)
-        {
-            emitAnnunciation(AnnunciationType::RESERVOIR_LOW, !lowNow);
-        }
+        events.stopDevice = false;
+        flushPostLockEvents(events);
         publishTherapySnapshot();
     }
 }
@@ -2435,7 +2300,7 @@ void PumpService::handleStateRequest()
     dispatchClockSyncEvents(clockSync, true);
     if (!saved)
     {
-        reportTimeZoneSaveFailure();
+        emitRejection(STORAGE_REJECTION, 0.0f);
     }
     publishTherapySnapshot();
 }
@@ -2506,7 +2371,7 @@ void PumpService::handleTimeZoneCommand(const ServiceCommand &cmd)
     }
     if (!saved)
     {
-        reportTimeZoneSaveFailure();
+        emitRejection(STORAGE_REJECTION, 0.0f);
     }
     publishTherapySnapshot();
     if (adjustReason != 0U)
@@ -2599,11 +2464,6 @@ bool PumpService::evaluatePhoneTimeZoneLocked(time_t now)
     return true;
 }
 
-void PumpService::reportTimeZoneSaveFailure()
-{
-    emitRejection(SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE}, 0.0f);
-}
-
 void PumpService::logOffsetIfChangedLocked(time_t now)
 {
     if (!mSafetySupervisor.isClockReady(now))
@@ -2636,7 +2496,7 @@ void PumpService::handleAnnunciationIdBaseUpdated(uint16_t firstId)
 
 void PumpService::handleStorageFaultReset()
 {
-    SafetyDecision decision{true, SafetyRejectReason::NONE, std::nullopt};
+    SafetyDecision decision = ACCEPTED;
     bool clearedLockout = false;
     uint8_t newlyLatchedFaults = FaultLockoutFlags::NONE;
     {
@@ -2660,71 +2520,31 @@ void PumpService::handleStorageFaultReset()
         if (rc != 0)
         {
             LOG_ERR("StorageFaultReset failed (%d); remaining in fault lockout", rc);
-            decision = SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE};
+            decision = STORAGE_REJECTION;
         }
-        else if (mFaultPersistDirty)
+        else if (mFaultPersistDirty && mLedger.saveLatchedFaults(static_cast<uint8_t>(
+                                           (mSafetySupervisor.getFaultLockoutMask() | recoveredFaults) &
+                                           FaultLockoutFlags::PERSISTED_MASK)) != 0)
         {
-            const uint8_t persistedMask = static_cast<uint8_t>(
-                (mSafetySupervisor.getFaultLockoutMask() | recoveredFaults) & FaultLockoutFlags::PERSISTED_MASK);
-            const int faultRc = mLedger.saveLatchedFaults(persistedMask);
-            if (faultRc != 0)
-            {
-                LOG_ERR("StorageFaultReset failed persisting dirty fault mask (%d); remaining in STORAGE lockout",
-                        faultRc);
-                decision = SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE};
-            }
-            else
-            {
-                const int tbrRc = closeUnclosedTbrOnBootLocked();
-                if (tbrRc != 0)
-                {
-                    LOG_ERR("StorageFaultReset failed closing orphaned TBR (%d); remaining in STORAGE lockout", tbrRc);
-                    decision = SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE};
-                }
-                else
-                {
-                    mFaultPersistDirty = false;
-                    mSafetySupervisor.clearFault(FaultLockoutFlags::STORAGE);
-                    syncStateFromLedgerLocked();
-                    clearedLockout = true;
-                    LOG_WRN("StorageFaultReset succeeded: dirty faults persisted and storage lockout cleared");
-                }
-            }
+            LOG_ERR("StorageFaultReset failed persisting dirty fault mask; remaining in STORAGE lockout");
+            decision = STORAGE_REJECTION;
+        }
+        else if (closeUnclosedTbrOnBootLocked() != 0)
+        {
+            LOG_ERR("StorageFaultReset failed closing orphaned TBR; remaining in STORAGE lockout");
+            decision = STORAGE_REJECTION;
         }
         else
         {
-            const int tbrRc = closeUnclosedTbrOnBootLocked();
-            if (tbrRc != 0)
-            {
-                LOG_ERR("StorageFaultReset failed closing orphaned TBR (%d); remaining in STORAGE lockout", tbrRc);
-                decision = SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE};
-            }
-            else
-            {
-                mSafetySupervisor.clearFault(FaultLockoutFlags::STORAGE);
-                syncStateFromLedgerLocked();
-                clearedLockout = true;
-                LOG_WRN("StorageFaultReset succeeded: storage lockout cleared (corrupted keys reset, pump unprimed)");
-            }
+            mFaultPersistDirty = false;
+            mSafetySupervisor.clearFault(FaultLockoutFlags::STORAGE);
+            syncStateFromLedgerLocked();
+            clearedLockout = true;
+            LOG_WRN("StorageFaultReset succeeded: storage lockout cleared");
         }
     }
 
-    if ((newlyLatchedFaults & FaultLockoutFlags::OCCLUSION) != 0U)
-    {
-        emitAnnunciation(AnnunciationType::OCCLUSION_DETECTED, false);
-    }
-    if ((newlyLatchedFaults & FaultLockoutFlags::HARDWARE) != 0U)
-    {
-        emitAnnunciation(AnnunciationType::MECHANICAL_ISSUE, false);
-    }
-    if ((newlyLatchedFaults & FaultLockoutFlags::RESERVOIR_EMPTY) != 0U)
-    {
-        emitAnnunciation(AnnunciationType::RESERVOIR_EMPTY, false);
-    }
-    if ((newlyLatchedFaults & FaultLockoutFlags::MAGNETIC) != 0U)
-    {
-        emitAnnunciation(AnnunciationType::MAGNETIC_FAULT, false);
-    }
+    emitFaultAnnunciations(newlyLatchedFaults);
 
     if (!decision.allowed)
     {
@@ -2852,7 +2672,7 @@ void PumpService::handleHmiAudioRequest(const HmiAudioRequest &req)
 
 void PumpService::handleClearPersistedFault(uint8_t faultFlag, AnnunciationType annunciation)
 {
-    SafetyDecision decision{true, SafetyRejectReason::NONE, std::nullopt};
+    bool storageError = false;
     bool cleared = false;
     {
         utils::lock_guard lock(mMutex);
@@ -2860,17 +2680,8 @@ void PumpService::handleClearPersistedFault(uint8_t faultFlag, AnnunciationType 
         {
             return;
         }
-
-        const uint8_t remainingMask = static_cast<uint8_t>((mSafetySupervisor.getFaultLockoutMask() & ~faultFlag) &
-                                                           FaultLockoutFlags::PERSISTED_MASK);
-        const int rc = mLedger.saveLatchedFaults(remainingMask);
-        if (rc != 0)
-        {
-            LOG_ERR("Failed persisting fault clear (flag=0x%02x, rc=%d)", static_cast<unsigned>(faultFlag), rc);
-            mSafetySupervisor.latchFault(FaultLockoutFlags::STORAGE);
-            decision = SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE};
-        }
-        else
+        if (persistFaultMaskLocked(static_cast<uint8_t>(mSafetySupervisor.getFaultLockoutMask() & ~faultFlag),
+                                   storageError, false))
         {
             mSafetySupervisor.clearFault(faultFlag);
             const time_t now = mClock.now();
@@ -2881,9 +2692,9 @@ void PumpService::handleClearPersistedFault(uint8_t faultFlag, AnnunciationType 
         }
     }
 
-    if (!decision.allowed)
+    if (storageError)
     {
-        emitRejection(decision, 0.0f);
+        emitRejection(STORAGE_REJECTION, 0.0f);
     }
     else if (cleared)
     {
@@ -2948,7 +2759,7 @@ void PumpService::handleClearMagneticFault()
     if (stillPending)
     {
         LOG_ERR("Refusing ClearMagneticFault: pending reconciliation failed to persist");
-        emitRejection(SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE}, 0.0f);
+        emitRejection(STORAGE_REJECTION, 0.0f);
         publishTherapySnapshot();
         return;
     }
@@ -2995,11 +2806,7 @@ void PumpService::checkIdleMagneticField()
         trustedLevel = mPumpDevice.readTrustedReservoirLevel();
     }
 
-    bool raiseWarning = false;
-    bool clearWarning = false;
-    bool escalateFault = false;
-    bool storageError = false;
-    bool emitReconcileAlert = false;
+    PostLockEvents events{};
     {
         utils::lock_guard lock(mMutex);
         if (mSafetySupervisor.hasFault(FaultLockoutFlags::MAGNETIC))
@@ -3011,7 +2818,10 @@ void PumpService::checkIdleMagneticField()
 
         if (trustedLevel.has_value() && mLedger.hasPendingReconciliation())
         {
-            emitReconcileAlert = reconcileFromTrustedLevelLocked(*trustedLevel, now);
+            if (reconcileFromTrustedLevelLocked(*trustedLevel, now))
+            {
+                events.emit(AnnunciationType::SYSTEM_ISSUE, false);
+            }
             mSafetySupervisor.setReservoirState(mSafetySupervisor.isReservoirAttached(), true, *trustedLevel);
             syncPlungerStateToLedger();
         }
@@ -3023,7 +2833,7 @@ void PumpService::checkIdleMagneticField()
                 mMagneticInterferenceSinceUptimeSec.reset();
                 mSafetySupervisor.setMagneticInterference(false);
                 mBasalScheduler.resetAnchor();
-                clearWarning = true;
+                events.emit(AnnunciationType::MAGNETIC_INTERFERENCE, true);
             }
         }
         else if (check == MagneticCheckResult::ANOMALY || mMagneticInterferenceSinceUptimeSec.has_value())
@@ -3032,69 +2842,27 @@ void PumpService::checkIdleMagneticField()
             {
                 mMagneticInterferenceSinceUptimeSec = nowUptime;
                 mSafetySupervisor.setMagneticInterference(true);
-                raiseWarning = true;
+                events.emit(AnnunciationType::MAGNETIC_INTERFERENCE, false);
             }
             else if ((nowUptime - *mMagneticInterferenceSinceUptimeSec) >= MAGNETIC_ESCALATION_SEC)
             {
                 mMagneticInterferenceSinceUptimeSec.reset();
                 mSafetySupervisor.setMagneticInterference(false);
                 mSafetySupervisor.latchFault(FaultLockoutFlags::MAGNETIC);
-                const uint8_t persistedMask =
-                    static_cast<uint8_t>(mSafetySupervisor.getFaultLockoutMask() & FaultLockoutFlags::PERSISTED_MASK);
-                if (mLedger.saveLatchedFaults(persistedMask) != 0)
-                {
-                    mSafetySupervisor.latchFault(FaultLockoutFlags::STORAGE);
-                    mFaultPersistDirty = true;
-                    storageError = true;
-                }
-                clearWarning = true;
-                escalateFault = true;
+                (void)persistFaultMaskLocked(mSafetySupervisor.getFaultLockoutMask(), events.storageError);
+                events.emit(AnnunciationType::MAGNETIC_INTERFERENCE, true);
+                events.emit(AnnunciationType::MAGNETIC_FAULT, false);
             }
         }
     }
 
-    if (raiseWarning)
-    {
-        emitAnnunciation(AnnunciationType::MAGNETIC_INTERFERENCE, false);
-    }
-    if (clearWarning)
-    {
-        emitAnnunciation(AnnunciationType::MAGNETIC_INTERFERENCE, true);
-    }
-    if (escalateFault)
-    {
-        emitAnnunciation(AnnunciationType::MAGNETIC_FAULT, false);
-    }
-    if (storageError)
-    {
-        emitRejection(SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE}, 0.0f);
-    }
-    if (emitReconcileAlert)
-    {
-        emitAnnunciation(AnnunciationType::SYSTEM_ISSUE, false);
-    }
+    flushPostLockEvents(events);
 }
 
 void PumpService::hardwareFaultDetected(AnnunciationType fault)
 {
-    uint8_t flag = FaultLockoutFlags::NONE;
-    if (fault == AnnunciationType::OCCLUSION_DETECTED)
-    {
-        flag = FaultLockoutFlags::OCCLUSION;
-    }
-    else if (fault == AnnunciationType::MECHANICAL_ISSUE)
-    {
-        flag = FaultLockoutFlags::HARDWARE;
-    }
-    else if (fault == AnnunciationType::RESERVOIR_EMPTY)
-    {
-        flag = FaultLockoutFlags::RESERVOIR_EMPTY;
-    }
-    else if (fault == AnnunciationType::MAGNETIC_FAULT)
-    {
-        flag = FaultLockoutFlags::MAGNETIC;
-    }
-    else
+    const uint8_t flag = faultFlagFor(fault);
+    if (flag == FaultLockoutFlags::NONE)
     {
         return;
     }
@@ -3138,45 +2906,17 @@ void PumpService::handlePendingHardwareFaults()
             mMagneticInterferenceSinceUptimeSec.reset();
             mSafetySupervisor.setMagneticInterference(false);
         }
-        const uint8_t persistedMask =
-            static_cast<uint8_t>(mSafetySupervisor.getFaultLockoutMask() & FaultLockoutFlags::PERSISTED_MASK);
-        const int rc = mLedger.saveLatchedFaults(persistedMask);
-        if (rc != 0)
-        {
-            LOG_ERR("Failed persisting hardware fault mask (0x%02x, rc=%d)", static_cast<unsigned>(persistedMask), rc);
-            mSafetySupervisor.latchFault(FaultLockoutFlags::STORAGE);
-            mFaultPersistDirty = true;
-            storageError = true;
-        }
-        else
-        {
-            mFaultPersistDirty = false;
-        }
+        (void)persistFaultMaskLocked(mSafetySupervisor.getFaultLockoutMask(), storageError);
     }
 
     if (clearMagneticWarning)
     {
         emitAnnunciation(AnnunciationType::MAGNETIC_INTERFERENCE, true);
     }
-    if ((mask & FaultLockoutFlags::OCCLUSION) != 0U)
-    {
-        emitAnnunciation(AnnunciationType::OCCLUSION_DETECTED, false);
-    }
-    if ((mask & FaultLockoutFlags::HARDWARE) != 0U)
-    {
-        emitAnnunciation(AnnunciationType::MECHANICAL_ISSUE, false);
-    }
-    if ((mask & FaultLockoutFlags::RESERVOIR_EMPTY) != 0U)
-    {
-        emitAnnunciation(AnnunciationType::RESERVOIR_EMPTY, false);
-    }
-    if ((mask & FaultLockoutFlags::MAGNETIC) != 0U)
-    {
-        emitAnnunciation(AnnunciationType::MAGNETIC_FAULT, false);
-    }
+    emitFaultAnnunciations(mask);
     if (storageError)
     {
-        emitRejection(SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE}, 0.0f);
+        emitRejection(STORAGE_REJECTION, 0.0f);
     }
     publishTherapySnapshot();
 }
@@ -3198,7 +2938,7 @@ void PumpService::tickAudio()
     }
 }
 
-void PumpService::evaluateReservoirBoundsLocked(bool &hitEmpty, bool &lowChanged, bool &lowNow, bool &storageError)
+void PumpService::evaluateReservoirBoundsLocked(PostLockEvents &events)
 {
     if (mFaultPersistDirty)
     {
@@ -3216,23 +2956,14 @@ void PumpService::evaluateReservoirBoundsLocked(bool &hitEmpty, bool &lowChanged
         {
             mSafetySupervisor.latchFault(FaultLockoutFlags::RESERVOIR_EMPTY);
             mRetractedSinceEmpty = false;
-            const uint8_t persistedMask =
-                static_cast<uint8_t>(mSafetySupervisor.getFaultLockoutMask() & FaultLockoutFlags::PERSISTED_MASK);
-            const int rc = mLedger.saveLatchedFaults(persistedMask);
-            if (rc != 0)
-            {
-                LOG_ERR("Failed persisting RESERVOIR_EMPTY lockout (%d)", rc);
-                mSafetySupervisor.latchFault(FaultLockoutFlags::STORAGE);
-                mFaultPersistDirty = true;
-                storageError = true;
-            }
-            hitEmpty = true;
+            (void)persistFaultMaskLocked(mSafetySupervisor.getFaultLockoutMask(), events.storageError);
+            events.stopDevice = true;
+            events.emit(AnnunciationType::RESERVOIR_EMPTY, false);
         }
         if (mLowReservoirActive)
         {
             mLowReservoirActive = false;
-            lowChanged = true;
-            lowNow = false;
+            events.emit(AnnunciationType::RESERVOIR_LOW, true);
         }
         return;
     }
@@ -3241,8 +2972,7 @@ void PumpService::evaluateReservoirBoundsLocked(bool &hitEmpty, bool &lowChanged
     if (isLow != mLowReservoirActive)
     {
         mLowReservoirActive = isLow;
-        lowChanged = true;
-        lowNow = isLow;
+        events.emit(AnnunciationType::RESERVOIR_LOW, !isLow);
     }
 }
 
@@ -3344,7 +3074,7 @@ void PumpService::tickBasal()
     }
     if (!zoneSaved)
     {
-        reportTimeZoneSaveFailure();
+        emitRejection(STORAGE_REJECTION, 0.0f);
     }
     if (tbrEndNotice)
     {
@@ -3379,18 +3109,59 @@ void PumpService::syncPlungerStateToLedger()
     (void)mLedger.savePlungerState(state);
 }
 
+bool PumpService::completeRetractOrPrimeLocked(const PumpStatus &status, bool levelKnown, float levelUnits,
+                                               PostLockEvents &events)
+{
+    if (!status.operationalState.has_value())
+    {
+        return false;
+    }
+    const OperationalState opState = *status.operationalState;
+    const PumpActiveMode mode = mSafetySupervisor.getActiveMode();
+    if (opState != OperationalState::READY && opState != OperationalState::STANDBY)
+    {
+        return false;
+    }
+    if (mode == PumpActiveMode::RETRACTING)
+    {
+        if (status.retractCompleted.value_or(false))
+        {
+            mRetractedSinceEmpty = true;
+        }
+        mSafetySupervisor.setActiveMode(PumpActiveMode::IDLE);
+        syncPlungerStateToLedger();
+        return true;
+    }
+    if (mode != PumpActiveMode::PRIMING)
+    {
+        return false;
+    }
+    if (status.primed.value_or(false))
+    {
+        const float primeConsumed = std::max(0.0f, mPrimeStartReservoirUnits - levelUnits);
+        (void)mLedger.appendLog(LedgerEventType::PRIME, primeConsumed, 0U, mClock.now());
+        if (mSafetySupervisor.hasFault(FaultLockoutFlags::RESERVOIR_EMPTY) && mRetractedSinceEmpty && levelKnown &&
+            levelUnits > 0.0f)
+        {
+            const uint8_t remaining =
+                static_cast<uint8_t>(mSafetySupervisor.getFaultLockoutMask() & ~FaultLockoutFlags::RESERVOIR_EMPTY);
+            if (persistFaultMaskLocked(remaining, events.storageError))
+            {
+                mSafetySupervisor.clearFault(FaultLockoutFlags::RESERVOIR_EMPTY);
+                mRetractedSinceEmpty = false;
+                events.emit(AnnunciationType::RESERVOIR_EMPTY, true);
+            }
+        }
+    }
+    mSafetySupervisor.setActiveMode(PumpActiveMode::IDLE);
+    mDeliveryOrPrimeActive.store(false, std::memory_order_release);
+    syncPlungerStateToLedger();
+    return true;
+}
+
 void PumpService::pumpStatusUpdate(const PumpStatus &status)
 {
-    bool emitReconcileAlert = false;
-    bool hitEmpty = false;
-    bool lowChanged = false;
-    bool lowNow = false;
-    bool clearedEmptyLockout = false;
-    bool clearReservoirIssue = false;
-    bool clearPrimingIssue = false;
-    bool clearInfusionSetIncomplete = false;
-    bool storageError = false;
-    bool raiseMagneticWarning = false;
+    PostLockEvents events{};
     {
         utils::lock_guard lock(mMutex);
         syncPendingSafetyStateLocked();
@@ -3403,7 +3174,7 @@ void PumpService::pumpStatusUpdate(const PumpStatus &status)
         {
             mMagneticInterferenceSinceUptimeSec = mClock.uptimeSeconds();
             mSafetySupervisor.setMagneticInterference(true);
-            raiseMagneticWarning = true;
+            events.emit(AnnunciationType::MAGNETIC_INTERFERENCE, false);
         }
 
         const bool attached = status.reservoirAttached.value_or(wasAttached);
@@ -3417,9 +3188,10 @@ void PumpService::pumpStatusUpdate(const PumpStatus &status)
         const PumpActiveMode currentMode = mSafetySupervisor.getActiveMode();
         const bool notInLiveMotion =
             (currentMode == PumpActiveMode::IDLE || currentMode == PumpActiveMode::FAULT_LOCKOUT);
-        if (mLedger.hasPendingReconciliation() && notInLiveMotion && trustedLevelPresent)
+        if (mLedger.hasPendingReconciliation() && notInLiveMotion && trustedLevelPresent &&
+            reconcileFromTrustedLevelLocked(levelUnits, mClock.now()))
         {
-            emitReconcileAlert = reconcileFromTrustedLevelLocked(levelUnits, mClock.now());
+            events.emit(AnnunciationType::SYSTEM_ISSUE, false);
         }
 
         mSafetySupervisor.setReservoirState(attached, levelKnown, levelUnits);
@@ -3444,76 +3216,24 @@ void PumpService::pumpStatusUpdate(const PumpStatus &status)
             mSafetySupervisor.setPlungerRetracted(*status.retractCompleted);
         }
 
-        if (attached && mAlarmAudio.isTracking(AnnunciationType::RESERVOIR_ISSUE))
+        auto clearIfTracked = [&](AnnunciationType type) {
+            if (mAlarmAudio.isTracking(type))
+            {
+                events.emit(type, true);
+            }
+        };
+        if (attached)
         {
-            clearReservoirIssue = true;
+            clearIfTracked(AnnunciationType::RESERVOIR_ISSUE);
         }
         if (mSafetySupervisor.isPrimed())
         {
-            if (mAlarmAudio.isTracking(AnnunciationType::PRIMING_ISSUE))
-            {
-                clearPrimingIssue = true;
-            }
-            if (mAlarmAudio.isTracking(AnnunciationType::INFUSION_SET_INCOMPLETE))
-            {
-                clearInfusionSetIncomplete = true;
-            }
+            clearIfTracked(AnnunciationType::PRIMING_ISSUE);
+            clearIfTracked(AnnunciationType::INFUSION_SET_INCOMPLETE);
         }
 
-        bool statePersisted = false;
-        if (status.operationalState.has_value())
-        {
-            const OperationalState opState = *status.operationalState;
-            const PumpActiveMode mode = mSafetySupervisor.getActiveMode();
-            const bool opIdle = (opState == OperationalState::READY || opState == OperationalState::STANDBY);
-            if (opIdle && mode == PumpActiveMode::RETRACTING)
-            {
-                if (status.retractCompleted.value_or(false))
-                {
-                    mRetractedSinceEmpty = true;
-                }
-                mSafetySupervisor.setActiveMode(PumpActiveMode::IDLE);
-                syncPlungerStateToLedger();
-                statePersisted = true;
-            }
-            else if (opIdle && mode == PumpActiveMode::PRIMING)
-            {
-                if (status.primed.value_or(false))
-                {
-                    const float primeConsumed = std::max(0.0f, mPrimeStartReservoirUnits - levelUnits);
-                    (void)mLedger.appendLog(LedgerEventType::PRIME, primeConsumed, 0U, mClock.now());
-                    if (mSafetySupervisor.hasFault(FaultLockoutFlags::RESERVOIR_EMPTY) && mRetractedSinceEmpty &&
-                        levelKnown && levelUnits > 0.0f)
-                    {
-                        const uint8_t remainingMask = static_cast<uint8_t>(
-                            (mSafetySupervisor.getFaultLockoutMask() & ~FaultLockoutFlags::RESERVOIR_EMPTY) &
-                            FaultLockoutFlags::PERSISTED_MASK);
-                        const int rc = mLedger.saveLatchedFaults(remainingMask);
-                        if (rc == 0)
-                        {
-                            mSafetySupervisor.clearFault(FaultLockoutFlags::RESERVOIR_EMPTY);
-                            mRetractedSinceEmpty = false;
-                            mFaultPersistDirty = false;
-                            clearedEmptyLockout = true;
-                        }
-                        else
-                        {
-                            LOG_ERR("Failed persisting RESERVOIR_EMPTY clear (%d); retaining lockout", rc);
-                            mSafetySupervisor.latchFault(FaultLockoutFlags::STORAGE);
-                            mFaultPersistDirty = true;
-                            storageError = true;
-                        }
-                    }
-                }
-                mSafetySupervisor.setActiveMode(PumpActiveMode::IDLE);
-                mDeliveryOrPrimeActive.store(false, std::memory_order_release);
-                syncPlungerStateToLedger();
-                statePersisted = true;
-            }
-        }
-
-        evaluateReservoirBoundsLocked(hitEmpty, lowChanged, lowNow, storageError);
-
+        const bool statePersisted = completeRetractOrPrimeLocked(status, levelKnown, levelUnits, events);
+        evaluateReservoirBoundsLocked(events);
         if (!statePersisted &&
             (mSafetySupervisor.isReservoirAttached() != wasAttached || mSafetySupervisor.isPrimed() != wasPrimed))
         {
@@ -3521,44 +3241,7 @@ void PumpService::pumpStatusUpdate(const PumpStatus &status)
         }
     }
 
-    if (hitEmpty)
-    {
-        mStopGeneration.fetch_add(1U, std::memory_order_acq_rel);
-        mPumpDevice.onStopBolusRequest();
-        emitAnnunciation(AnnunciationType::RESERVOIR_EMPTY, false);
-    }
-    if (clearedEmptyLockout)
-    {
-        emitAnnunciation(AnnunciationType::RESERVOIR_EMPTY, true);
-    }
-    if (clearReservoirIssue)
-    {
-        emitAnnunciation(AnnunciationType::RESERVOIR_ISSUE, true);
-    }
-    if (clearPrimingIssue)
-    {
-        emitAnnunciation(AnnunciationType::PRIMING_ISSUE, true);
-    }
-    if (clearInfusionSetIncomplete)
-    {
-        emitAnnunciation(AnnunciationType::INFUSION_SET_INCOMPLETE, true);
-    }
-    if (storageError)
-    {
-        emitRejection(SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE}, 0.0f);
-    }
-    if (lowChanged)
-    {
-        emitAnnunciation(AnnunciationType::RESERVOIR_LOW, !lowNow);
-    }
-    if (emitReconcileAlert)
-    {
-        emitAnnunciation(AnnunciationType::SYSTEM_ISSUE, false);
-    }
-    if (raiseMagneticWarning)
-    {
-        emitAnnunciation(AnnunciationType::MAGNETIC_INTERFERENCE, false);
-    }
+    flushPostLockEvents(events);
     publishTherapySnapshot();
 }
 
@@ -3570,10 +3253,7 @@ void PumpService::bolusProgressUpdate(const BolusProgressUpdate &update)
 
     ClockSyncSideEffects clockSync{};
     BolusProgressUpdate enriched = update;
-    bool hitEmpty = false;
-    bool lowChanged = false;
-    bool lowNow = false;
-    bool storageError = false;
+    PostLockEvents events{};
     {
         utils::lock_guard lock(mMutex);
         syncPendingSafetyStateLocked(); // Saves a stop before the result of the delivery that it ended
@@ -3611,7 +3291,7 @@ void PumpService::bolusProgressUpdate(const BolusProgressUpdate &update)
             {
                 (void)mLedger.updateInFlightDelivery(update.deliveredAmount, effectiveTs);
             }
-            evaluateReservoirBoundsLocked(hitEmpty, lowChanged, lowNow, storageError);
+            evaluateReservoirBoundsLocked(events);
         }
         else if (mSafetySupervisor.getActiveMode() == PumpActiveMode::DELIVERING_BASAL)
         {
@@ -3634,23 +3314,10 @@ void PumpService::bolusProgressUpdate(const BolusProgressUpdate &update)
         }
     }
 
-    if (hitEmpty)
-    {
-        mStopGeneration.fetch_add(1U, std::memory_order_acq_rel);
-        mPumpDevice.onStopBolusRequest();
-        emitAnnunciation(AnnunciationType::RESERVOIR_EMPTY, false);
-    }
-    if (storageError)
-    {
-        emitRejection(SafetyDecision{false, SafetyRejectReason::STORAGE_ERROR, AnnunciationType::SYSTEM_ISSUE}, 0.0f);
-    }
-    if (lowChanged)
-    {
-        emitAnnunciation(AnnunciationType::RESERVOIR_LOW, !lowNow);
-    }
+    flushPostLockEvents(events);
     dispatchClockSyncEvents(clockSync, true);
     mDispatcher.dispatch<BolusProgressUpdate>(enriched);
-    if (update.completed || hitEmpty || lowChanged || storageError)
+    if (update.completed || events.count > 0U || events.storageError)
     {
         publishTherapySnapshot();
     }
