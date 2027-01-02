@@ -1127,3 +1127,16 @@ targets:
     limitations:
     - virtual_only cases skip when --pump-port is used
     - battery and motor/reservoir state need documented bench procedures
+  hardware_virtual:
+    transport: hardware
+    pump: Bench InsuBox board built with tests/ble_hw_virtual.conf (virtual pump, no power/HMI)
+    phone: Bumble over an HCI UART devkit
+    capabilities:
+      shell: true
+      battery_control: true
+      motor_and_reservoir: true
+      time_and_zone: true
+      template_history: true
+    limitations:
+    - two_phones cases need a second --phone-hci adapter
+    - real motor, reservoir and ADC battery paths are not exercised by this build

@@ -158,7 +158,7 @@ def case_disposition(case: dict[str, Any], target: str) -> str | None:
     if isinstance(overrides, dict):
         if target in overrides:
             return overrides[target]
-        if target.startswith("hardware_") and "hardware" in overrides:
+        if target in HARDWARE_TARGETS and "hardware" in overrides:
             return overrides["hardware"]
     return case.get("disposition")
 
@@ -168,6 +168,7 @@ def resolve_target(
     explicit_target: str | None,
     has_pump_port: bool,
     has_phone_hci: bool,
+    virtual_pump: bool = False,
 ) -> tuple[str | None, list[str]]:
     """Select a target and reject target/transport mismatches before execution."""
     errors: list[str] = []
@@ -176,7 +177,10 @@ def resolve_target(
         return explicit_target, ["applicability.yaml: targets must be a mapping"]
     hardware_transport = bool(has_pump_port or has_phone_hci)
     if explicit_target is None:
-        target = "hardware" if hardware_transport else "native_sim"
+        if hardware_transport:
+            target = "hardware_virtual" if virtual_pump else "hardware"
+        else:
+            target = "native_sim"
     else:
         target = explicit_target
     if target not in targets:
@@ -186,10 +190,16 @@ def resolve_target(
         return target, [f"target {target!r} has no valid transport in applicability.yaml"]
     if bool(has_pump_port) != bool(has_phone_hci):
         errors.append("--pump-port and --phone-hci must be used together")
+    if virtual_pump and not has_pump_port:
+        errors.append("--virtual-pump requires --pump-port")
     if expected == "hardware" and not (has_pump_port and has_phone_hci):
         errors.append(f"target {target!r} needs --pump-port and --phone-hci")
     if expected == "virtual" and hardware_transport:
         errors.append(f"target {target!r} is virtual and cannot use --pump-port or --phone-hci")
+    if target == "hardware_virtual" and not virtual_pump:
+        errors.append("target 'hardware_virtual' requires --virtual-pump")
+    if target in HARDWARE_TARGETS and virtual_pump:
+        errors.append(f"target {target!r} cannot use --virtual-pump; use --target hardware_virtual")
     return target, errors
 
 

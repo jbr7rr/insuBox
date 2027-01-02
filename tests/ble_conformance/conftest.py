@@ -54,6 +54,7 @@ def pytest_configure(config):
         config.getoption("--target"),
         bool(config.getoption("--pump-port")),
         bool(config.getoption("--phone-hci")),
+        bool(config.getoption("--virtual-pump")),
     )
     if errors:
         raise pytest.UsageError("; ".join(errors))
@@ -86,7 +87,9 @@ def _target(config):
     explicit = config.getoption("--target")
     if explicit:
         return explicit
-    return "hardware" if config.getoption("--pump-port") else "native_sim"
+    if config.getoption("--pump-port"):
+        return "hardware_virtual" if config.getoption("--virtual-pump") else "hardware"
+    return "native_sim"
 
 
 def pytest_runtest_setup(item):

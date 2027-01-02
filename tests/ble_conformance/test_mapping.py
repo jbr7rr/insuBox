@@ -13,6 +13,7 @@ import pytest
 
 from mapping import (
     CollectedCase,
+    case_disposition,
     case_variants,
     collected_from_pytest_items,
     load_inventory,
@@ -566,19 +567,24 @@ def test_deviation_requires_assertion_exception_and_location():
 
 
 @pytest.mark.parametrize(
-    ("explicit", "pump", "phone", "target", "fragment"),
+    ("explicit", "pump", "phone", "virtual_pump", "target", "fragment"),
     [
-        (None, False, False, "native_sim", None),
-        ("native_sim", False, False, "native_sim", None),
-        ("hardware_v0_3", False, False, "hardware_v0_3", "needs --pump-port"),
-        ("native_sim", True, True, "native_sim", "is virtual"),
-        ("hardware", True, True, "hardware", None),
-        ("unknown", False, False, "unknown", "unknown conformance target"),
+        (None, False, False, False, "native_sim", None),
+        ("native_sim", False, False, False, "native_sim", None),
+        ("hardware_v0_3", False, False, False, "hardware_v0_3", "needs --pump-port"),
+        ("native_sim", True, True, False, "native_sim", "is virtual"),
+        ("hardware", True, True, False, "hardware", None),
+        (None, True, True, True, "hardware_virtual", None),
+        ("hardware_virtual", True, True, True, "hardware_virtual", None),
+        ("hardware_virtual", True, True, False, "hardware_virtual", "requires --virtual-pump"),
+        ("hardware", True, True, True, "hardware", "cannot use --virtual-pump"),
+        ("hardware_v0_3", True, True, True, "hardware_v0_3", "cannot use --virtual-pump"),
+        ("unknown", False, False, False, "unknown", "unknown conformance target"),
     ],
 )
-def test_resolve_target_rejects_transport_mismatch(inventory, explicit, pump, phone, target, fragment):
+def test_resolve_target_rejects_transport_mismatch(inventory, explicit, pump, phone, virtual_pump, target, fragment):
     applicability, _, _ = inventory
-    resolved, errors = resolve_target(applicability, explicit, pump, phone)
+    resolved, errors = resolve_target(applicability, explicit, pump, phone, virtual_pump)
     assert resolved == target
     if fragment is None:
         assert errors == []
@@ -586,10 +592,22 @@ def test_resolve_target_rejects_transport_mismatch(inventory, explicit, pump, ph
         assert any(fragment in error for error in errors)
 
 
+def test_hardware_virtual_does_not_inherit_hardware_blocks(inventory):
+    _, cases_doc, _ = inventory
+    by_id = {case["id"]: case for case in cases_doc["cases"]}
+    assert case_disposition(by_id["BAS/SR/CON/BV-01-C"], "hardware") == "BLOCKED"
+    assert case_disposition(by_id["BAS/SR/CON/BV-01-C"], "hardware_v0_3") == "BLOCKED"
+    assert case_disposition(by_id["BAS/SR/CON/BV-01-C"], "hardware_virtual") == "PASS"
+    assert case_disposition(by_id["IDP/SEN/IDSA/BV-02-C"], "native_sim") == "BLOCKED"
+    assert case_disposition(by_id["IDP/SEN/IDSA/BV-02-C"], "hardware_virtual") == "PASS"
+
+
 def test_target_transport_rejected_before_collection():
     for extra in (
         ["--target", "hardware_v0_3"],
         ["--target", "native_sim", "--pump-port", "/dev/null", "--phone-hci", "serial:/dev/null"],
+        ["--target", "hardware_virtual", "--pump-port", "/dev/null", "--phone-hci", "serial:/dev/null"],
+        ["--virtual-pump"],
     ):
         completed = subprocess.run(
             [
@@ -610,7 +628,7 @@ def test_target_transport_rejected_before_collection():
         )
         output = completed.stdout + completed.stderr
         assert completed.returncode != 0, output
-        assert "target" in output
+        assert "target" in output or "--virtual-pump" in output
 
 
 def _line_of(source, needle):

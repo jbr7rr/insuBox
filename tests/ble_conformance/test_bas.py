@@ -72,11 +72,11 @@ async def test_BAS_SR_SGGIT_SER_BV_01_C(pump, new_phone):
 
 
 @pytest.mark.tc("BAS/SR/SGGIT/CHA/BV-13-C")
-async def test_BAS_SR_SGGIT_CHA_BV_13_C(pump, new_phone):
+async def test_BAS_SR_SGGIT_CHA_BV_13_C(pump, new_phone, request):
     """BAS.TS.p6 §4.3 Table 4.2; BAS 1.1 §3.1. Battery Level has Read/Notify properties and one-octet value."""
     # setup
     phone = await _bas_phone(pump, new_phone)
-    if isinstance(pump, VirtualPump):
+    if isinstance(pump, VirtualPump) or request.config.getoption("--virtual-pump"):
         await _set_battery(pump, 60)
     channel = AttChannel(phone.connection)
     spec = CharacteristicSpec(

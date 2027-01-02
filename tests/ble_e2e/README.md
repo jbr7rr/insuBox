@@ -68,7 +68,17 @@ west build -d build_v03_e2e -b insubox_v0_3/nrf54lm20a/cpuapp --sysbuild app -- 
   -DOVERLAY_CONFIG="hw_insubox_headless.conf;shell.conf;$PWD/tests/ble_test.conf"
 west flash -d build_v03_e2e
 
+# Over-the-air bench build with virtual pump (no motor, reservoir, power or HMI hardware)
+west build -d build_v03_ble_virtual -b insubox_v0_3/nrf54lm20a/cpuapp --sysbuild app -- \
+  -DOVERLAY_CONFIG="shell.conf;$PWD/tests/ble_test.conf;$PWD/tests/ble_hw_virtual.conf"
+west flash -d build_v03_ble_virtual
+
 .venv-e2e/bin/pytest tests/ble_e2e --pump-port /dev/ttyACM2 \
+  --phone-hci serial:/dev/ttyACM0,1000000,rtscts --phone-hci serial:/dev/ttyACM4,1000000,rtscts \
+  --basetemp=ble-bench-e2e-out --junitxml=ble-bench-e2e.xml
+
+# With tests/ble_hw_virtual.conf, add --virtual-pump to include virtual_only tests over real RF
+.venv-e2e/bin/pytest tests/ble_e2e --pump-port /dev/ttyACM2 --virtual-pump \
   --phone-hci serial:/dev/ttyACM0,1000000,rtscts --phone-hci serial:/dev/ttyACM4,1000000,rtscts \
   --basetemp=ble-bench-e2e-out --junitxml=ble-bench-e2e.xml
 ```

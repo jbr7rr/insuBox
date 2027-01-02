@@ -151,7 +151,7 @@ west flash -d build_v03_e2e
   --conformance-report=ble-bench-conformance-results.json
 ```
 
-`--target` must match the transport. Virtual targets such as `native_sim` reject hardware options. Hardware targets (`hardware`, `hardware_v0_2`, `hardware_v0_3`) require both `--pump-port` and `--phone-hci`. Mismatches fail before test execution. Use a fresh `--basetemp` directory or archive the previous `ble-bench-conformance-out` before a rerun; pytest clears it. Keep it separate from the E2E basetemp directory (`ble-bench-e2e-out`) so one suite cannot delete the other's logs.
+`--target` must match the transport. Virtual targets such as `native_sim` reject hardware options. Hardware targets (`hardware`, `hardware_v0_2`, `hardware_v0_3`) require both `--pump-port` and `--phone-hci`. For an over-the-air bench build using `tests/ble_hw_virtual.conf` (virtual pump, no power or HMI hardware), pass `--virtual-pump` (which selects `--target hardware_virtual` and runs `virtual_only` cases over real RF). Mismatches fail before test execution. Use a fresh `--basetemp` directory or archive the previous `ble-bench-conformance-out` before a rerun; pytest clears it. Keep it separate from the E2E basetemp directory (`ble-bench-e2e-out`) so one suite cannot delete the other's logs.
 
 Tests can remove bonds, change settings and actuate the pump. Use a dedicated pump disconnected from any person. Never use `tests/ble_test.conf` on a worn pump.
 
