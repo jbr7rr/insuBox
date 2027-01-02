@@ -192,13 +192,14 @@ private:
         CommandType type{CommandType::BOLUS_REQUEST};
         uint32_t stopGeneration{0U};
         int64_t receivedUptimeSec{0};
+        RequestId request{};
+        std::optional<RequestKind> answerKind{std::nullopt};
         uint16_t expectedAnnunciationSequence{0U};
         bool hasExpectedAnnunciationSequence{false};
-        union
+        union Payload
         {
             BolusRequest bolus;
             TempBasalRequest tempBasal;
-            RequestId request;
             BasalProfileUpdate basalProfile;
             BasalTemplateActivate basalTemplateActivate;
             BasalTemplateReset basalTemplateReset;
@@ -213,6 +214,23 @@ private:
         } payload{};
     };
 
+    struct PostLockEvents
+    {
+        static constexpr size_t MAX_ITEMS = 10U;
+        std::array<PumpAnnunciationStatus, MAX_ITEMS> annunciations{};
+        size_t count{0U};
+        bool stopDevice{false};
+        bool storageError{false};
+
+        void emit(AnnunciationType type, bool cancel = false)
+        {
+            if (count < MAX_ITEMS)
+            {
+                annunciations[count++] = PumpAnnunciationStatus{type, cancel};
+            }
+        }
+    };
+
     struct CommandWorkContainer
     {
         struct k_work work;
@@ -225,15 +243,25 @@ private:
         PumpService *service;
     };
 
+    template <void (PumpService::*Method)()> void initWork(CommandWorkContainer &container)
+    {
+        container.service = this;
+        k_work_init(&container.work,
+                    [](struct k_work *work) { (CONTAINER_OF(work, CommandWorkContainer, work)->service->*Method)(); });
+    }
+
     void subscribeEvents();
-    bool subscribeTimeEvents();
+    bool subscribeDirectEvents();
+    template <typename Event, typename Setter>
+    bool subscribeAlarmCommand(CommandType type, RequestKind kind, Setter setter);
+    template <typename PrepareFn, typename StartFn>
+    void runMotorAction(uint32_t stopGeneration, const char *actionName, bool publishBeforeStart, PrepareFn prepare,
+                        StartFn start);
     void enqueueCommand(const ServiceCommand &cmd);
     void enqueueCommand(CommandType type);
     void processQueuedCommands();
     void processHmiAudioWork();
     void processHistoryPageWork();
-    static void handleCommandWork(struct k_work *work);
-    static void handleInitWork(struct k_work *work);
     void initializeOnWorkQueue();
     void abortStartup(int error);
     void armBasalTick();
@@ -273,8 +301,6 @@ private:
     bool isStopReminderDueLocked();
     void answer(const RequestId &request, RequestKind kind, const SafetyDecision &decision, uint16_t bolusId = 0U);
     void refuseCommand(const ServiceCommand &cmd, SafetyRejectReason reason);
-    bool isExpiredPhoneRequest(const ServiceCommand &cmd) const;
-    void subscribeTherapyEvents(bool &ok);
     BasalTickResult tickSchedulerLocked(time_t now);
     float effectiveBasalRateLocked(time_t now) const;
     bool cancelTbrLocked(time_t now);
@@ -301,7 +327,6 @@ private:
     void changeBasalTimeZoneLocked(const TimeZoneSetting &setting, time_t now);
     bool saveTimeZoneLocked(const TimeZoneManager &updated, time_t now);
     bool evaluatePhoneTimeZoneLocked(time_t now);
-    void reportTimeZoneSaveFailure();
     void logOffsetIfChangedLocked(time_t now);
     bool updateLocalTimeLocked(time_t now);
     void logBasalRateLocked(bool tbrExpired, time_t now);
@@ -326,15 +351,19 @@ private:
     void syncPendingSafetyStateLocked();
     bool hasAnySystemIssueCauseLocked() const;
     void emitAnnunciation(AnnunciationType type, bool cancel);
+    void emitFaultAnnunciations(uint8_t mask);
+    void flushPostLockEvents(const PostLockEvents &events);
+    bool persistFaultMaskLocked(uint8_t mask, bool &storageError, bool markDirtyOnFailure = true);
+    bool completeRetractOrPrimeLocked(const PumpStatus &status, bool levelKnown, float levelUnits,
+                                      PostLockEvents &events);
     void executeAudioAction(const AlarmAudioAction &action);
-    void evaluateReservoirBoundsLocked(bool &hitEmpty, bool &lowChanged, bool &lowNow, bool &storageError);
+    void evaluateReservoirBoundsLocked(PostLockEvents &events);
     void buildTherapySnapshotLocked(PumpTherapySnapshot &outSnapshot) const;
     void publishTherapySnapshot();
     ClockSyncSideEffects syncPumpClockLocked(time_t now);
     void syncStateFromLedgerLocked();
     bool beginDeliveryLocked(DeliveryKind kind, float units, time_t now, const StartConditions &conditions,
                              bool &canceledBeforeStart, SafetyDecision &decision);
-    void logRejectionAlarmLocked(const SafetyDecision &decision, float value, time_t now);
     void dispatchClockSyncEvents(const ClockSyncSideEffects &clockSync, bool dispatchJump);
     void startDeviceBolus(float units, time_t timestamp, uint32_t deliveryId, uint32_t stopGeneration);
     void emitRejection(const SafetyDecision &decision, float requestedUnits);
