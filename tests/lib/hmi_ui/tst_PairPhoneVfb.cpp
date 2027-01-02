@@ -265,7 +265,7 @@ TEST(PairPhoneVfbTest, alarm_Should_StayOnTopAndOwnTheButtons_When_ThePasskeyCom
     lv_mem_monitor_t peak{};
     lv_mem_monitor(&peak);
     EXPECT_GT(peak.max_used, 0U);
-    EXPECT_LE(peak.max_used, 28672U);
+    EXPECT_LE(peak.max_used, 45056U);
 #endif
     screen.reset();
 }

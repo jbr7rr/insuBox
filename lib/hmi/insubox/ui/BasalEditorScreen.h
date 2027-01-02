@@ -24,8 +24,7 @@ namespace hmi_ui
      * @brief 24-hour Basal Schedule editor screen (`284 x 76 px`, 1-hour increments).
      *
      * @details Maintains a local `BasalScheduleDraft` isolated from the live profile until
-     * click-to-confirm Save (showing computed Total Daily Basal). Uses bounded pagination
-     * (`SEGMENTS_PER_PAGE` rows) so LVGL heap usage stays O(1) even with all 24 segments.
+     * click-to-confirm Save (showing computed Total Daily Basal).
      */
     class BasalEditorScreen
     {
@@ -38,7 +37,6 @@ namespace hmi_ui
         };
 
         static constexpr float DEFAULT_MAX_BASAL_RATE_UPH = 5.0f;
-        static constexpr uint8_t SEGMENTS_PER_PAGE = 3U;
 
         /**
          * @brief Build the basal schedule editor inside @p parent.
@@ -97,23 +95,6 @@ namespace hmi_ui
         {
             return static_cast<float>(mMaxRateCentiUph) / 100.0f;
         }
-
-        /**
-         * @brief Return the current 0-based page index in LIST mode.
-         *
-         * @return Current page index.
-         */
-        uint8_t currentPage() const
-        {
-            return mPageIndex;
-        }
-
-        /**
-         * @brief Return the total number of pages in LIST mode.
-         *
-         * @return Page count (>= 1).
-         */
-        uint8_t pageCount() const;
 
         /**
          * @brief Open the Add Segment view programmatically (for tests).
@@ -212,26 +193,6 @@ namespace hmi_ui
             return mSaveBtn;
         }
 
-        /**
-         * @brief Return the Next Page button in LIST mode when paged (for tests).
-         *
-         * @return Next page button pointer or nullptr.
-         */
-        lv_obj_t *nextPageButton() const
-        {
-            return mNextPageBtn;
-        }
-
-        /**
-         * @brief Return the Previous Page button in LIST mode when paged (for tests).
-         *
-         * @return Prev page button pointer or nullptr.
-         */
-        lv_obj_t *prevPageButton() const
-        {
-            return mPrevPageBtn;
-        }
-
     private:
         lv_obj_t *mParent{nullptr};
         lv_obj_t *mRoot{nullptr};
@@ -243,8 +204,6 @@ namespace hmi_ui
         lv_obj_t *mSecondaryBtn{nullptr};
         lv_obj_t *mAddBtn{nullptr};
         lv_obj_t *mSaveBtn{nullptr};
-        lv_obj_t *mPrevPageBtn{nullptr};
-        lv_obj_t *mNextPageBtn{nullptr};
 
         BasalScheduleDraft mDraft{};
         BasalProfile mLiveProfile{};
@@ -258,7 +217,6 @@ namespace hmi_ui
         bool mAddingSegment{false};
         uint8_t mEditingIndex{0U};
         uint8_t mFocusedListIndex{0U};
-        uint8_t mPageIndex{0U};
         std::array<uint8_t, BasalScheduleDraft::HOURS_PER_DAY> mAvailableHours{};
         uint8_t mAvailableHourCount{0U};
         char mHourOptionsBuf[160]{};
