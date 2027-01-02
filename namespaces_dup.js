@@ -159,6 +159,7 @@ var namespaces_dup =
       [ "MOTOR_PLUNGER_POS", "namespaceStorageKey.html#a6167a35d0b4630dcea35aa1e6b6f90df", null ],
       [ "PLUNGER", "namespaceStorageKey.html#a76864ba81688dfa0c064365f3c187374", null ],
       [ "POS_SENSOR_LUT", "namespaceStorageKey.html#a2661a96d83b24c9dddbdf1b1cf69e88e", null ],
+      [ "THERAPY_CONFIG", "namespaceStorageKey.html#a172239779efb8c94263a6caeec613f70", null ],
       [ "THERAPY_STOPPED", "namespaceStorageKey.html#a6886b4ff82bdcc960cb136ebc1e2fdcc", null ],
       [ "TIME_ZONE", "namespaceStorageKey.html#ada0f8c81a19f679e5a56d5ee433c78a7", null ]
     ] ],

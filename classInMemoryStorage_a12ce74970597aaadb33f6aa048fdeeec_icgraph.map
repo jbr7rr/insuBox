@@ -1,5 +1,7 @@
 <map id="InMemoryStorage::write" name="InMemoryStorage::write">
-<area shape="rect" id="Node000001" title="Persist a binary payload under a fixed numeric key with integrity protection." alt="" coords="107,5,285,33"/>
-<area shape="rect" id="Node000002" href="$tst__DeliveryLedger_8cpp.html#a80eae567075f7e43ec524f7cec39e71c" title=" " alt="" coords="5,5,59,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="89,20,59,22,59,17,94,18"/>
+<area shape="rect" id="Node000001" title="Persist a binary payload under a fixed numeric key with integrity protection." alt="" coords="107,32,285,60"/>
+<area shape="rect" id="Node000002" href="$tst__DeliveryLedger_8cpp.html#a4845f2694ea16f40f603c83da7a1c683" title=" " alt="" coords="5,5,59,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="90,30,59,26,59,21,94,28"/>
+<area shape="rect" id="Node000003" href="$tst__DeliveryLedger_8cpp.html#a80eae567075f7e43ec524f7cec39e71c" title=" " alt="" coords="5,57,59,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="89,63,60,70,58,65,94,61"/>
 </map>

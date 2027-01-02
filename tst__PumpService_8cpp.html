@@ -307,7 +307,7 @@ Functions</h2></td></tr>
 <tr class="memitem:a59e70a325cf987a66112b2d638b40ba6" id="r_a59e70a325cf987a66112b2d638b40ba6"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a59e70a325cf987a66112b2d638b40ba6">TEST</a> (PumpServiceStartupTest, TimeoutCannotBeClearedByLateDeviceInitialization)</td></tr>
 <tr class="memitem:a491d30991ffe2f96021a5fab013391ee" id="r_a491d30991ffe2f96021a5fab013391ee"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a491d30991ffe2f96021a5fab013391ee">TEST</a> (PumpServiceStartupTest, AnnunciationBaseUpdateDoesNotBlockWhenLedgerInitStallsPastTimeout)</td></tr>
 <tr class="memitem:aae1daafdf1f49ea9fbd6a537fd7b5509" id="r_aae1daafdf1f49ea9fbd6a537fd7b5509"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aae1daafdf1f49ea9fbd6a537fd7b5509">TEST</a> (PumpServiceStartupTest, SubmissionFailureDoesNotInitializeDeviceOrAcceptTherapy)</td></tr>
-<tr class="memitem:ad2a40293ea07c932207d7095df779b25" id="r_ad2a40293ea07c932207d7095df779b25"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad2a40293ea07c932207d7095df779b25">TEST</a> (PumpServiceStartupTest, BootClampWritesBackWhenZmsNeedsGarbageCollection)</td></tr>
+<tr class="memitem:a23f19ea43400bd6fcb399349a5662b0a" id="r_a23f19ea43400bd6fcb399349a5662b0a"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a23f19ea43400bd6fcb399349a5662b0a">TEST</a> (PumpServiceStartupTest, TherapyConfigWriteSucceedsWhenZmsNeedsGarbageCollection)</td></tr>
 <tr class="memitem:a3506ee170d60367d8a8d51f8ae2e5d26" id="r_a3506ee170d60367d8a8d51f8ae2e5d26"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3506ee170d60367d8a8d51f8ae2e5d26">TEST</a> (PumpServiceStartupTest, ClockSetWritesThePendingBootClampGroupOnce)</td></tr>
 <tr class="memitem:a1351ea821e5338c24ee3b8e48db1b7aa" id="r_a1351ea821e5338c24ee3b8e48db1b7aa"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1351ea821e5338c24ee3b8e48db1b7aa">TEST</a> (PumpServiceStartupTest, PreClockLimitCutsCoalesceToEffectiveProfileHistory)</td></tr>
 <tr class="memitem:afb848c835e9a8d2d2e2850ea714a0a3c" id="r_afb848c835e9a8d2d2e2850ea714a0a3c"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afb848c835e9a8d2d2e2850ea714a0a3c">TEST</a> (PumpServiceRecoveryTest, StorageFaultResetPreservesHealthyLimitsAndRequiresReprime)</td></tr>
@@ -408,7 +408,7 @@ Functions</h2></td></tr>
 <tr class="memitem:af8e4869c543edb9aa4fb08309a4c2eb8" id="r_af8e4869c543edb9aa4fb08309a4c2eb8"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af8e4869c543edb9aa4fb08309a4c2eb8">TEST_F</a> (TherapyRequestTest, basalTemplateActivationWriteFailure_Should_KeepPreviousSchedulerAndSnapshot)</td></tr>
 <tr class="memitem:a8c3d7601652f7bf0c689fbd92677da1a" id="r_a8c3d7601652f7bf0c689fbd92677da1a"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8c3d7601652f7bf0c689fbd92677da1a">TEST_F</a> (TherapyRequestTest, basalTemplateRead_Should_ReturnOnlyRequestedProfile)</td></tr>
 <tr class="memitem:af098b998bf3f00449c36b9a50f33d17f" id="r_af098b998bf3f00449c36b9a50f33d17f"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af098b998bf3f00449c36b9a50f33d17f">TEST_F</a> (TherapyRequestTest, basalTemplateEdit_Should_RejectStaleTemplateAndRevision)</td></tr>
-<tr class="memitem:a712caf41e1f37cf0500454bdeacd87ae" id="r_a712caf41e1f37cf0500454bdeacd87ae"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a712caf41e1f37cf0500454bdeacd87ae">TEST_F</a> (TherapyRequestTest, basalLimitIncrease_Should_WaitForFailedActiveClampPersistence)</td></tr>
+<tr class="memitem:a76e001dd27bf571ba96b2c6e6158b4dd" id="r_a76e001dd27bf571ba96b2c6e6158b4dd"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a76e001dd27bf571ba96b2c6e6158b4dd">TEST_F</a> (TherapyRequestTest, basalLimitReduction_Should_BeAtomicOnStorageFailure)</td></tr>
 <tr class="memitem:a61b92fe1a780207259d78683994a818d" id="r_a61b92fe1a780207259d78683994a818d"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a61b92fe1a780207259d78683994a818d">TEST_F</a> (TherapyRequestTest, resumeFromThePhone_Should_BeRefused_While_SomethingElseBlocks)</td></tr>
 <tr class="memitem:a58c805812e610de5d82679e49d46f396" id="r_a58c805812e610de5d82679e49d46f396"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a58c805812e610de5d82679e49d46f396">TEST</a> (PumpServiceClassCAudioTest, snooze_Should_SilenceTheAlarmAndKeepTheLockout)</td></tr>
 <tr class="memitem:a0dc9d931ee6eeb2579f0c8ae51e911e4" id="r_a0dc9d931ee6eeb2579f0c8ae51e911e4"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0dc9d931ee6eeb2579f0c8ae51e911e4">TEST_F</a> (TherapyRequestTest, zeroTempBasal_Should_DeliverNothing_When_ItIsRenewedBetweenTicks)</td></tr>
@@ -425,7 +425,7 @@ Functions</h2></td></tr>
 <tr class="memitem:a6c49464c3caa27518b87771224592ac0" id="r_a6c49464c3caa27518b87771224592ac0"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6c49464c3caa27518b87771224592ac0">TEST_F</a> (<a class="el" href="classHistoryTest.html">HistoryTest</a>, tempBasal_Should_EndWithItsRealDuration_When_ItRunsOut)</td></tr>
 <tr class="memitem:a86363164193853ede82f6ee0688a5ac7" id="r_a86363164193853ede82f6ee0688a5ac7"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a86363164193853ede82f6ee0688a5ac7">TEST_F</a> (<a class="el" href="classHistoryTest.html">HistoryTest</a>, tempBasal_Should_EndBeforeTheNextStarts_When_NoTickCameInBetween)</td></tr>
 <tr class="memitem:a19bae120423edce688a38a919d066835" id="r_a19bae120423edce688a38a919d066835"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a19bae120423edce688a38a919d066835">TEST_F</a> (<a class="el" href="classHistoryTest.html">HistoryTest</a>, basalProfileUpdate_Should_LogOneTimeBlockEntryPerSegment)</td></tr>
-<tr class="memitem:ab435f037ba202744e621889aeec26b57" id="r_ab435f037ba202744e621889aeec26b57"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab435f037ba202744e621889aeec26b57">TEST_F</a> (<a class="el" href="classHistoryTest.html">HistoryTest</a>, failedActiveClampThenActivation_Should_CommitBothProfilesAndHistoryOnce)</td></tr>
+<tr class="memitem:a1d26ea79acb867d777e31741daabba3c" id="r_a1d26ea79acb867d777e31741daabba3c"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1d26ea79acb867d777e31741daabba3c">TEST_F</a> (<a class="el" href="classHistoryTest.html">HistoryTest</a>, limitReductionThenActivation_Should_CommitBothProfilesAndHistoryOnce)</td></tr>
 <tr class="memitem:a82d0858a0891df90bb0260c00b1ad222" id="r_a82d0858a0891df90bb0260c00b1ad222"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a82d0858a0891df90bb0260c00b1ad222">TEST_F</a> (<a class="el" href="classHistoryTest.html">HistoryTest</a>, smallManualClockChange_Should_FlagNextDailyTotal)</td></tr>
 <tr class="memitem:a3a469903c6977fa123153e7531dfd982" id="r_a3a469903c6977fa123153e7531dfd982"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3a469903c6977fa123153e7531dfd982">TEST_F</a> (<a class="el" href="classHistoryTest.html">HistoryTest</a>, safetyLimitsClamp_Should_LogProfileBlockOnlyWhenProfileChanges)</td></tr>
 <tr class="memitem:adf477e2f83e9fdc69a53562168d28f44" id="r_adf477e2f83e9fdc69a53562168d28f44"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adf477e2f83e9fdc69a53562168d28f44">TEST_F</a> (<a class="el" href="classHistoryTest.html">HistoryTest</a>, tempBasal_Should_End_When_ALowerLimitCancelsIt)</td></tr>
@@ -935,29 +935,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="ad2a40293ea07c932207d7095df779b25" name="ad2a40293ea07c932207d7095df779b25"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad2a40293ea07c932207d7095df779b25">&#9670;&#160;</a></span>TEST() <span class="overload">[24/39]</span></h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">TEST </td>
-          <td>(</td>
-          <td class="paramtype">PumpServiceStartupTest</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">BootClampWritesBackWhenZmsNeedsGarbageCollection</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
 <a id="a3506ee170d60367d8a8d51f8ae2e5d26" name="a3506ee170d60367d8a8d51f8ae2e5d26"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3506ee170d60367d8a8d51f8ae2e5d26">&#9670;&#160;</a></span>TEST() <span class="overload">[25/39]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a3506ee170d60367d8a8d51f8ae2e5d26">&#9670;&#160;</a></span>TEST() <span class="overload">[24/39]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -978,7 +957,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a1351ea821e5338c24ee3b8e48db1b7aa" name="a1351ea821e5338c24ee3b8e48db1b7aa"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1351ea821e5338c24ee3b8e48db1b7aa">&#9670;&#160;</a></span>TEST() <span class="overload">[26/39]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a1351ea821e5338c24ee3b8e48db1b7aa">&#9670;&#160;</a></span>TEST() <span class="overload">[25/39]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -999,7 +978,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="adfd2324c786806232d1982b9966aff21" name="adfd2324c786806232d1982b9966aff21"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#adfd2324c786806232d1982b9966aff21">&#9670;&#160;</a></span>TEST() <span class="overload">[27/39]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#adfd2324c786806232d1982b9966aff21">&#9670;&#160;</a></span>TEST() <span class="overload">[26/39]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1020,7 +999,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="aae1daafdf1f49ea9fbd6a537fd7b5509" name="aae1daafdf1f49ea9fbd6a537fd7b5509"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aae1daafdf1f49ea9fbd6a537fd7b5509">&#9670;&#160;</a></span>TEST() <span class="overload">[28/39]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aae1daafdf1f49ea9fbd6a537fd7b5509">&#9670;&#160;</a></span>TEST() <span class="overload">[27/39]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1034,6 +1013,27 @@ Functions</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">SubmissionFailureDoesNotInitializeDeviceOrAcceptTherapy</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a23f19ea43400bd6fcb399349a5662b0a" name="a23f19ea43400bd6fcb399349a5662b0a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a23f19ea43400bd6fcb399349a5662b0a">&#9670;&#160;</a></span>TEST() <span class="overload">[28/39]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST </td>
+          <td>(</td>
+          <td class="paramtype">PumpServiceStartupTest</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">TherapyConfigWriteSucceedsWhenZmsNeedsGarbageCollection</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -1334,29 +1334,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="ab435f037ba202744e621889aeec26b57" name="ab435f037ba202744e621889aeec26b57"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab435f037ba202744e621889aeec26b57">&#9670;&#160;</a></span>TEST_F() <span class="overload">[4/118]</span></h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">TEST_F </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="classHistoryTest.html">HistoryTest</a></td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">failedActiveClampThenActivation_Should_CommitBothProfilesAndHistoryOnce</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
 <a id="a4e8c5dc657a697150e6f4a1a64a73032" name="a4e8c5dc657a697150e6f4a1a64a73032"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4e8c5dc657a697150e6f4a1a64a73032">&#9670;&#160;</a></span>TEST_F() <span class="overload">[5/118]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a4e8c5dc657a697150e6f4a1a64a73032">&#9670;&#160;</a></span>TEST_F() <span class="overload">[4/118]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1370,6 +1349,27 @@ Functions</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">interruptedBasal_Should_CountInTheTotals_But_NotBeABolus</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a1d26ea79acb867d777e31741daabba3c" name="a1d26ea79acb867d777e31741daabba3c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1d26ea79acb867d777e31741daabba3c">&#9670;&#160;</a></span>TEST_F() <span class="overload">[5/118]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">TEST_F </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classHistoryTest.html">HistoryTest</a></td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">limitReductionThenActivation_Should_CommitBothProfilesAndHistoryOnce</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -2783,8 +2783,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a712caf41e1f37cf0500454bdeacd87ae" name="a712caf41e1f37cf0500454bdeacd87ae"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a712caf41e1f37cf0500454bdeacd87ae">&#9670;&#160;</a></span>TEST_F() <span class="overload">[73/118]</span></h2>
+<a id="a76e001dd27bf571ba96b2c6e6158b4dd" name="a76e001dd27bf571ba96b2c6e6158b4dd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a76e001dd27bf571ba96b2c6e6158b4dd">&#9670;&#160;</a></span>TEST_F() <span class="overload">[73/118]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2797,7 +2797,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">basalLimitIncrease_Should_WaitForFailedActiveClampPersistence</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+          <td class="paramtype">basalLimitReduction_Should_BeAtomicOnStorageFailure</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">

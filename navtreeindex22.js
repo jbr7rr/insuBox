@@ -1,11 +1,5 @@
 var NAVTREEINDEX22 =
 {
-"structSafetyLimits.html#a7fcd5592478f42848ef75e62250e6325":[8,0,158,3],
-"structSafetyLimits.html#aa6aaa0778d217d7e80018d22752bdf3e":[8,0,158,7],
-"structSafetyLimits.html#ab6461ff9aa29bf5e8f42a9adf1d4bb80":[8,0,158,4],
-"structSafetyLimits.html#abf928bf48a009d088fbd683855440d58":[8,0,158,6],
-"structSafetyLimits.html#ae78f689a79f25a2973b044a3136b708b":[8,0,158,1],
-"structSafetyLimitsUpdate.html":[8,0,159],
 "structSafetyLimitsUpdate.html#a20071405ca3c82a09130e7417705c3f3":[8,0,159,0],
 "structSafetyRejectionEvent.html":[8,0,160],
 "structSafetyRejectionEvent.html#a3cbd798f13eed6d67f2dade8008e1f02":[8,0,160,0],
@@ -249,5 +243,11 @@ var NAVTREEINDEX22 =
 "structhmi__ui_1_1TimeScreen_1_1ViewState.html#aa9af661d37397761e55fb50d0072a395":[7,0,14,26,0,1],
 "structhmi__ui_1_1TimeScreen_1_1ViewState.html#aa9af661d37397761e55fb50d0072a395":[8,0,2,26,0,1],
 "structhmi__ui_1_1TimeScreen_1_1ViewState.html#ae69dee83602de90db0495ce6b017c76a":[7,0,14,26,0,0],
-"structhmi__ui_1_1TimeScreen_1_1ViewState.html#ae69dee83602de90db0495ce6b017c76a":[8,0,2,26,0,0]
+"structhmi__ui_1_1TimeScreen_1_1ViewState.html#ae69dee83602de90db0495ce6b017c76a":[8,0,2,26,0,0],
+"structids__history__codec_1_1Records.html":[7,0,16,0],
+"structids__history__codec_1_1Records.html":[8,0,3,0],
+"structids__history__codec_1_1Records.html#a21215f681033e56f8a820b0929d39611":[7,0,16,0,0],
+"structids__history__codec_1_1Records.html#a21215f681033e56f8a820b0929d39611":[8,0,3,0,0],
+"structids__history__codec_1_1Records.html#aed7e334a29d034019e9dcfa31db2267a":[7,0,16,0,1],
+"structids__history__codec_1_1Records.html#aed7e334a29d034019e9dcfa31db2267a":[8,0,3,0,1]
 };

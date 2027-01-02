@@ -1,11 +1,5 @@
 var NAVTREEINDEX20 =
 {
-"structBasalTemplateRead.html#a7946ad4c92f76537264c090ff63c003b":[8,0,35,1],
-"structBasalTemplateReset.html":[8,0,36],
-"structBasalTemplateReset.html#a48f4db78d9b048dea3d2ac71690856f1":[8,0,36,0],
-"structBasalTemplateReset.html#a9206ecdba2577420c81c15a5af872530":[8,0,36,1],
-"structBasalTemplateView.html":[8,0,37],
-"structBasalTemplateView.html#a125fb0dea96a2e00ed360558b3319b62":[8,0,37,4],
 "structBasalTemplateView.html#a29cf7a7a0d842063f9be4f59797ff28d":[8,0,37,2],
 "structBasalTemplateView.html#a2f82e1bf775bd2ebf8b22003710aa600":[8,0,37,3],
 "structBasalTemplateView.html#a565f91f72a176a9bb4d5a05ba435835c":[8,0,37,0],
@@ -249,5 +243,11 @@ var NAVTREEINDEX20 =
 "structIdsPacket.html#a9a977ceb5e1c83ee4e08fa181d9e70fe":[8,0,101,0],
 "structIdsPacket.html#ab451f444b99e86bdfa66977ea26b6df1":[8,0,101,5],
 "structIdsPacket.html#afef7e89130ce5e8c4aa27893aea3cd2b":[8,0,101,3],
-"structIdsReadModel_1_1PhoneBolus.html":[8,0,102,0]
+"structIdsReadModel_1_1PhoneBolus.html":[8,0,102,0],
+"structIdsReadModel_1_1PhoneBolus.html#a03eb75ed53b30769c13ee398f4ca1fd6":[8,0,102,0,0],
+"structIdsReadModel_1_1PhoneBolus.html#a10b16c5ac05718dcee2a25c059d7595d":[8,0,102,0,2],
+"structIdsReadModel_1_1PhoneBolus.html#a2ecd844ddae92a9b1e56365af5b5326c":[8,0,102,0,1],
+"structInFlightDelivery.html":[8,0,107],
+"structInFlightDelivery.html#a22b22f5dbffa17a4bd014eceed04d2d0":[8,0,107,7],
+"structInFlightDelivery.html#a3edf4311b34114e1f4114d68c2e80bfb":[8,0,107,1]
 };

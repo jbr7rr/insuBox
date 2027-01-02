@@ -33,7 +33,7 @@ var searchData=
   ['savepersistedphaseifchanged_30',['savePersistedPhaseIfChanged',['../classDrv8426eDriver.html#a9f498d51a1a6e9bae4addf0a12b39d11',1,'Drv8426eDriver']]],
   ['saveplungerstate_31',['savePlungerState',['../classDeliveryLedger.html#af6b63861b383b9d065b145ec7622ab3f',1,'DeliveryLedger']]],
   ['saves_32',['saves',['../structFakeSettings.html#ae1b37c71a9daacfa39c2f984fb784a24',1,'FakeSettings']]],
-  ['savesafetylimits_33',['saveSafetyLimits',['../classDeliveryLedger.html#a99cdb091538908ebaee5162d8de2142a',1,'DeliveryLedger']]],
+  ['savesafetylimits_33',['saveSafetyLimits',['../classDeliveryLedger.html#a1ed5eb7641712acfc689a522b98322ea',1,'DeliveryLedger']]],
   ['savetherapystoplocked_34',['saveTherapyStopLocked',['../classPumpService.html#a3da80237f24c885f66e76f5aec7735be',1,'PumpService']]],
   ['savetherapystopped_35',['saveTherapyStopped',['../classDeliveryLedger.html#a091ccfc8b0eb2756984d5db295b9e93e',1,'DeliveryLedger']]],
   ['savetimezonelocked_36',['saveTimeZoneLocked',['../classPumpService.html#ad726c5b2e5812ec65d2c8bb62c064c9d',1,'PumpService']]],

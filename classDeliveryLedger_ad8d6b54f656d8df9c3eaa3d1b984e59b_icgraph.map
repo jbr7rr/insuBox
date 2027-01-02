@@ -1,19 +1,21 @@
 <map id="DeliveryLedger::isTherapyStopped" name="DeliveryLedger::isTherapyStopped">
-<area shape="rect" id="Node000001" title="Check whether the therapy was stopped at the last save. True if the saved state cannot be read." alt="" coords="122,180,314,224"/>
-<area shape="rect" id="Node000002" href="$tst__DeliveryLedger_8cpp.html#aa615ba7a40b7e99e25b74209d73d0f5b" title=" " alt="" coords="13,5,66,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="185,168,134,111,72,48,60,36,59,31,75,44,138,108,190,167"/>
-<area shape="rect" id="Node000003" href="$tst__DeliveryLedger_8cpp.html#a9cbb931f9dd8c0349f1c19dead9e86b1" title=" " alt="" coords="13,57,66,85"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="171,171,60,88,60,83,176,169"/>
-<area shape="rect" id="Node000004" href="$tst__DeliveryLedger_8cpp.html#ad1d5323d179af7193ba2539bb92f3bdc" title=" " alt="" coords="13,109,66,137"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="149,174,67,137,66,132,154,171"/>
-<area shape="rect" id="Node000005" href="$tst__DeliveryLedger_8cpp.html#ad358130510cc24ba3692920ab22ea163" title=" " alt="" coords="13,161,66,189"/>
-<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="104,187,68,182,66,177,109,183"/>
-<area shape="rect" id="Node000006" href="$tst__PumpService_8cpp.html#aca62beafda0c4f701f4a2b32fa676e3d" title=" " alt="" coords="13,213,66,241"/>
-<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="105,220,68,226,65,221,108,216"/>
-<area shape="rect" id="Node000007" href="$tst__PumpService_8cpp.html#aa9b202bf05c834b345a56ccf5001a9aa" title=" " alt="" coords="13,265,66,293"/>
-<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="149,233,68,270,65,266,151,229"/>
-<area shape="rect" id="Node000008" href="$tst__PumpService_8cpp.html#a5516ce3e732f8b81bc4f553a687da413" title=" " alt="" coords="5,317,74,345"/>
-<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="174,236,62,319,58,315,172,231"/>
-<area shape="rect" id="Node000009" href="$tst__PumpService_8cpp.html#ad0bcde91e0efc93c9862e8a3586ff510" title=" " alt="" coords="5,369,74,397"/>
-<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="189,235,137,296,75,358,61,371,58,367,72,355,134,292,185,238"/>
+<area shape="rect" id="Node000001" title="Check whether the therapy was stopped at the last save. True if the saved state cannot be read." alt="" coords="122,205,314,250"/>
+<area shape="rect" id="Node000002" href="$tst__DeliveryLedger_8cpp.html#a4845f2694ea16f40f603c83da7a1c683" title=" " alt="" coords="13,5,66,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="190,193,138,124,72,48,61,36,59,31,76,44,143,121,195,192"/>
+<area shape="rect" id="Node000003" href="$tst__DeliveryLedger_8cpp.html#aa615ba7a40b7e99e25b74209d73d0f5b" title=" " alt="" coords="13,57,66,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="179,195,72,100,60,88,58,83,75,96,183,193"/>
+<area shape="rect" id="Node000004" href="$tst__DeliveryLedger_8cpp.html#a9cbb931f9dd8c0349f1c19dead9e86b1" title=" " alt="" coords="13,109,66,137"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="163,198,65,140,65,135,167,195"/>
+<area shape="rect" id="Node000005" href="$tst__DeliveryLedger_8cpp.html#ad1d5323d179af7193ba2539bb92f3bdc" title=" " alt="" coords="13,161,66,189"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="122,201,68,185,66,180,126,198"/>
+<area shape="rect" id="Node000006" href="$tst__DeliveryLedger_8cpp.html#ad358130510cc24ba3692920ab22ea163" title=" " alt="" coords="13,213,66,241"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="104,229,68,230,65,225,108,225"/>
+<area shape="rect" id="Node000007" href="$tst__PumpService_8cpp.html#aca62beafda0c4f701f4a2b32fa676e3d" title=" " alt="" coords="13,265,66,293"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="123,257,68,274,65,269,126,252"/>
+<area shape="rect" id="Node000008" href="$tst__PumpService_8cpp.html#aa9b202bf05c834b345a56ccf5001a9aa" title=" " alt="" coords="13,317,66,345"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="164,260,67,319,64,315,166,255"/>
+<area shape="rect" id="Node000009" href="$tst__PumpService_8cpp.html#a5516ce3e732f8b81bc4f553a687da413" title=" " alt="" coords="5,369,74,397"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="182,263,75,359,61,371,57,367,72,354,180,258"/>
+<area shape="rect" id="Node000010" href="$tst__PumpService_8cpp.html#ad0bcde91e0efc93c9862e8a3586ff510" title=" " alt="" coords="5,421,74,449"/>
+<area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="195,260,143,334,76,410,61,423,58,419,72,407,138,330,191,264"/>
 </map>
