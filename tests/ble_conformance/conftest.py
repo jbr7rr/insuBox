@@ -279,6 +279,7 @@ def pytest_sessionfinish(session, exitstatus):
         "schema": 1,
         "target": _target(config),
         "filtered": bool(getattr(config, "_conformance_filtered", False)),
+        "fresh_flash": bool(config.getoption("--fresh-flash")),
         "results": results,
     }
     result_check = validate_results(applicability, cases_doc, deviations_doc, payload)

@@ -41,6 +41,8 @@ def pytest_configure(config):
         raise pytest.UsageError("--pump-port and --phone-hci must be used together")
     if config.getoption("--virtual-pump") and not config.getoption("--pump-port"):
         raise pytest.UsageError("--virtual-pump requires --pump-port")
+    if config.getoption("--fresh-flash") and not config.getoption("--virtual-pump"):
+        raise pytest.UsageError("--fresh-flash requires --virtual-pump")
 
 
 def pytest_collection_modifyitems(config, items):

@@ -651,6 +651,98 @@ def test_serial_pump_virtual_backend_fails_closed():
         asyncio.run(_run({"ib status": ["Pump status: none"]}))
 
 
+def test_hardware_virtual_hde_bv02_report_outcomes(inventory):
+    applicability, cases_doc, deviations_doc = inventory
+    hde = next(case for case in cases_doc["cases"] if case["id"] == "IDS/SEN/HDE/BV-02-C")
+    steps = required_ordered_ids(hde)
+
+    # Shared-board hardware_virtual: skipped is valid, passed is rejected
+    shared_skip = validate_results(
+        applicability,
+        cases_doc,
+        deviations_doc,
+        {
+            "target": "hardware_virtual",
+            "filtered": True,
+            "fresh_flash": False,
+            "results": [
+                {
+                    "case": "IDS/SEN/HDE/BV-02-C",
+                    "variant": "default",
+                    "outcome": "skipped",
+                    "skip_reason": "requires fresh empty flash store",
+                    "steps": [],
+                }
+            ],
+        },
+    )
+    assert shared_skip["errors"] == []
+    assert shared_skip["summary"]["fresh_flash"] is False
+
+    shared_pass = validate_results(
+        applicability,
+        cases_doc,
+        deviations_doc,
+        {
+            "target": "hardware_virtual",
+            "filtered": True,
+            "fresh_flash": False,
+            "results": [
+                {
+                    "case": "IDS/SEN/HDE/BV-02-C",
+                    "variant": "default",
+                    "outcome": "passed",
+                    "steps": steps,
+                }
+            ],
+        },
+    )
+    assert any("BLOCKED case expected skipped, got passed" in err for err in shared_pass["errors"])
+
+    # Standalone fresh-flash hardware_virtual: passed is valid, skipped is rejected
+    fresh_pass = validate_results(
+        applicability,
+        cases_doc,
+        deviations_doc,
+        {
+            "target": "hardware_virtual",
+            "filtered": True,
+            "fresh_flash": True,
+            "results": [
+                {
+                    "case": "IDS/SEN/HDE/BV-02-C",
+                    "variant": "default",
+                    "outcome": "passed",
+                    "steps": steps,
+                }
+            ],
+        },
+    )
+    assert fresh_pass["errors"] == []
+    assert fresh_pass["summary"]["fresh_flash"] is True
+
+    fresh_skip = validate_results(
+        applicability,
+        cases_doc,
+        deviations_doc,
+        {
+            "target": "hardware_virtual",
+            "filtered": True,
+            "fresh_flash": True,
+            "results": [
+                {
+                    "case": "IDS/SEN/HDE/BV-02-C",
+                    "variant": "default",
+                    "outcome": "skipped",
+                    "skip_reason": "unexpected skip",
+                    "steps": [],
+                }
+            ],
+        },
+    )
+    assert any("expected passed, got skipped" in err for err in fresh_skip["errors"])
+
+
 def test_target_transport_rejected_before_collection():
     for extra in (
         ["--target", "hardware_v0_3"],
