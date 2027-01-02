@@ -85,7 +85,7 @@ var searchData=
   ['expectedannunciationsequence_82',['expectedAnnunciationSequence',['../structPumpService_1_1ServiceCommand.html#a91c7486c581b94e36bd595d1ebb2bca8',1,'PumpService::ServiceCommand']]],
   ['expectedchange_83',['ExpectedChange',['../structExpectedChange.html',1,'']]],
   ['expectedplace_84',['ExpectedPlace',['../structExpectedPlace.html',1,'']]],
-  ['expectedrevision_85',['expectedRevision',['../structBasalProfileUpdate.html#acaa6e231c99b90d040095a4c7862dd72',1,'BasalProfileUpdate']]],
+  ['expectedrevision_85',['expectedRevision',['../structBasalProfileUpdate.html#acaa6e231c99b90d040095a4c7862dd72',1,'BasalProfileUpdate::expectedRevision'],['../structBasalTemplateActivate.html#a7ba4c0b093bad6519df70bc3bd794d77',1,'BasalTemplateActivate::expectedRevision'],['../structBasalTemplateReset.html#a7004e2f319c4d10e7ecdbf5a9865004b',1,'BasalTemplateReset::expectedRevision']]],
   ['expectevent_86',['expectEvent',['../classIdsCommandHandlerTest.html#a72858a19788f366e220f9322a9ca0fcc',1,'IdsCommandHandlerTest']]],
   ['expectrefused_87',['expectRefused',['../classIdsCommandHandlerTest.html#a387eee1386dd51e1e7e0a9ad16c1f8b6',1,'IdsCommandHandlerTest']]],
   ['expireannunciationsnoozeslocked_88',['expireAnnunciationSnoozesLocked',['../classPumpService.html#ac967cf35623ff023eb70672d1198a46e',1,'PumpService']]],

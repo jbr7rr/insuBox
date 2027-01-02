@@ -47,6 +47,7 @@ var classhmi__ui_1_1BasalEditorScreen =
     [ "mFooterLabel", "classhmi__ui_1_1BasalEditorScreen.html#a37086aa3852d7450e578468f17a9efd6", null ],
     [ "mHourOptionsBuf", "classhmi__ui_1_1BasalEditorScreen.html#aabb91742e089fd77fb2526302566455d", null ],
     [ "mHourRoller", "classhmi__ui_1_1BasalEditorScreen.html#ac1d9f490b54e68ef212f9184dfd2344e", null ],
+    [ "mIsActiveTemplate", "classhmi__ui_1_1BasalEditorScreen.html#a8585ef0cdf5fbe8c590748c87b8489a0", null ],
     [ "mLiveProfile", "classhmi__ui_1_1BasalEditorScreen.html#a15b1e661e55a648a74811de69edcd341", null ],
     [ "mMaxRateCentiUph", "classhmi__ui_1_1BasalEditorScreen.html#afeb62d6fcd944355ba9811579eb9490b", null ],
     [ "mNextPageBtn", "classhmi__ui_1_1BasalEditorScreen.html#a346a28de0c4a88b5c7947c11cfa1bf86", null ],

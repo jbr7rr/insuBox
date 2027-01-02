@@ -212,6 +212,10 @@ Protected Member Functions</h2></td></tr>
 <tr class="memdesc:ac6c01b9350b3663ae24c5b0ab7b1b3f4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Request saving an updated 24-hour basal schedule profile.  <br /></td></tr>
 <tr class="memitem:a15ef5bcba8b7a1a847e2c1469e3325b7" id="r_a15ef5bcba8b7a1a847e2c1469e3325b7"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a15ef5bcba8b7a1a847e2c1469e3325b7">basalTemplateReadRequest</a> (uint8_t templateNumber) override</td></tr>
 <tr class="memdesc:a15ef5bcba8b7a1a847e2c1469e3325b7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Request reading one basal profile template from the pump.  <br /></td></tr>
+<tr class="memitem:a9ad941a379409cfe275f3cebcbb592ec" id="r_a9ad941a379409cfe275f3cebcbb592ec"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9ad941a379409cfe275f3cebcbb592ec">basalTemplateActivateRequest</a> (uint8_t templateNumber, uint32_t expectedRevision=0U) override</td></tr>
+<tr class="memdesc:a9ad941a379409cfe275f3cebcbb592ec"><td class="mdescLeft">&#160;</td><td class="mdescRight">Request activating one configured basal profile template.  <br /></td></tr>
+<tr class="memitem:aedaf49d47752fdf52a7c01096d8c519e" id="r_aedaf49d47752fdf52a7c01096d8c519e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aedaf49d47752fdf52a7c01096d8c519e">basalTemplateResetRequest</a> (uint8_t templateNumber, uint32_t expectedRevision=0U) override</td></tr>
+<tr class="memdesc:aedaf49d47752fdf52a7c01096d8c519e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Request resetting one configured, non-active basal profile template.  <br /></td></tr>
 <tr class="memitem:a53ab99cf98b6807124af73bd750aba17" id="r_a53ab99cf98b6807124af73bd750aba17"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a53ab99cf98b6807124af73bd750aba17">safetyLimitsUpdateRequest</a> (const <a class="el" href="structSafetyLimits.html">SafetyLimits</a> &amp;limits) override</td></tr>
 <tr class="memdesc:a53ab99cf98b6807124af73bd750aba17"><td class="mdescLeft">&#160;</td><td class="mdescRight">Request updating persisted patient-type and therapy safety limits.  <br /></td></tr>
 <tr class="memitem:a7e9126d8b10e7fd8161b32b87ba24436" id="r_a7e9126d8b10e7fd8161b32b87ba24436"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7e9126d8b10e7fd8161b32b87ba24436">enterUpdateModeRequest</a> () override</td></tr>
@@ -483,6 +487,46 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
+<a id="a9ad941a379409cfe275f3cebcbb592ec" name="a9ad941a379409cfe275f3cebcbb592ec"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9ad941a379409cfe275f3cebcbb592ec">&#9670;&#160;</a></span>basalTemplateActivateRequest()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void HmiService::basalTemplateActivateRequest </td>
+          <td>(</td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>templateNumber</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>expectedRevision</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0U</span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Request activating one configured basal profile template. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">templateNumber</td><td>1-based template slot (<span class="tt">1..<a class="el" href="structBasalProfileTemplates.html#a9d7fdafb28bbdc4b486a4e1e177e9f73">BasalProfileTemplates::COUNT</a></span>). </td></tr>
+    <tr><td class="paramname">expectedRevision</td><td>Template revision captured when the action was presented, or 0 for no revision check. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p>Reimplemented from <a class="el" href="classIHmiCallback.html#af849d2d6a63418a6f8b294a5bb0eadfb">IHmiCallback</a>.</p>
+
+</div>
+</div>
 <a id="a15ef5bcba8b7a1a847e2c1469e3325b7" name="a15ef5bcba8b7a1a847e2c1469e3325b7"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a15ef5bcba8b7a1a847e2c1469e3325b7">&#9670;&#160;</a></span>basalTemplateReadRequest()</h2>
 
@@ -515,6 +559,46 @@ Here is the caller graph for this function:</div>
 </dl>
 
 <p>Reimplemented from <a class="el" href="classIHmiCallback.html#af10f8022eafcab8c0183a3b9b81266be">IHmiCallback</a>.</p>
+
+</div>
+</div>
+<a id="aedaf49d47752fdf52a7c01096d8c519e" name="aedaf49d47752fdf52a7c01096d8c519e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aedaf49d47752fdf52a7c01096d8c519e">&#9670;&#160;</a></span>basalTemplateResetRequest()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void HmiService::basalTemplateResetRequest </td>
+          <td>(</td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"><em>templateNumber</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>expectedRevision</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0U</span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel protected">protected</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Request resetting one configured, non-active basal profile template. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">templateNumber</td><td>1-based template slot (<span class="tt">1..<a class="el" href="structBasalProfileTemplates.html#a9d7fdafb28bbdc4b486a4e1e177e9f73">BasalProfileTemplates::COUNT</a></span>). </td></tr>
+    <tr><td class="paramname">expectedRevision</td><td>Template revision captured when the action was presented, or 0 for no revision check. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p>Reimplemented from <a class="el" href="classIHmiCallback.html#a6e842f9133238a6562f37b5f584ad902">IHmiCallback</a>.</p>
 
 </div>
 </div>

@@ -1,5 +1,11 @@
 var NAVTREEINDEX11 =
 {
+"classhmi__ui_1_1MainScreen.html#a7f27c34338095c891ccaf095cecc8a72":[8,0,2,13,9],
+"classhmi__ui_1_1MainScreen.html#a8cbdb9a580774371738f56eac02fd2c7":[7,0,14,13,37],
+"classhmi__ui_1_1MainScreen.html#a8cbdb9a580774371738f56eac02fd2c7":[8,0,2,13,37],
+"classhmi__ui_1_1MainScreen.html#a9b59ccd2feded0c40c465eb90c30249f":[7,0,14,13,28],
+"classhmi__ui_1_1MainScreen.html#a9b59ccd2feded0c40c465eb90c30249f":[8,0,2,13,28],
+"classhmi__ui_1_1MainScreen.html#a9cf41962cd51e12789d411c36423f699":[7,0,14,13,8],
 "classhmi__ui_1_1MainScreen.html#a9cf41962cd51e12789d411c36423f699":[8,0,2,13,8],
 "classhmi__ui_1_1MainScreen.html#ab5512971423f8e4e77dc3b48752972b3":[7,0,14,13,23],
 "classhmi__ui_1_1MainScreen.html#ab5512971423f8e4e77dc3b48752972b3":[8,0,2,13,23],
@@ -243,11 +249,5 @@ var NAVTREEINDEX11 =
 "classhmi__ui_1_1StatusScreen.html#ab32c6855768dc7a88c19944b076b939b":[8,0,2,22,11],
 "classhmi__ui_1_1StatusScreen.html#aba79319797ae21c8901ad51fe6ba8fa9":[7,0,14,22,1],
 "classhmi__ui_1_1StatusScreen.html#aba79319797ae21c8901ad51fe6ba8fa9":[8,0,2,22,1],
-"classhmi__ui_1_1StatusScreen.html#acbed50211031f4e2e0172d29c62d27c3":[7,0,14,22,12],
-"classhmi__ui_1_1StatusScreen.html#acbed50211031f4e2e0172d29c62d27c3":[8,0,2,22,12],
-"classhmi__ui_1_1StatusScreen.html#ae697d2a01b9108bd72296ef52b301cd1":[7,0,14,22,13],
-"classhmi__ui_1_1StatusScreen.html#ae697d2a01b9108bd72296ef52b301cd1":[8,0,2,22,13],
-"classhmi__ui_1_1StatusScreen.html#af359dafad04987566108ecd476547ad3":[7,0,14,22,8],
-"classhmi__ui_1_1StatusScreen.html#af359dafad04987566108ecd476547ad3":[8,0,2,22,8],
-"classhmi__ui_1_1TbrScreen.html":[7,0,14,24]
+"classhmi__ui_1_1StatusScreen.html#acbed50211031f4e2e0172d29c62d27c3":[7,0,14,22,12]
 };

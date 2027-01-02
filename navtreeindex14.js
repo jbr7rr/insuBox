@@ -1,5 +1,11 @@
 var NAVTREEINDEX14 =
 {
+"functions_y.html":[8,3,0,25],
+"functions_z.html":[8,3,0,26],
+"functions_~.html":[8,3,0,27],
+"ggit_8py.html":[9,0,4,0,2],
+"globals.html":[9,1,0],
+"globals.html":[9,1,0,0],
 "globals_b.html":[9,1,0,1],
 "globals_c.html":[9,1,0,2],
 "globals_d.html":[9,1,0,3],
@@ -243,11 +249,5 @@ var NAVTREEINDEX14 =
 "namespaceble__common_1_1ggit.html#a8db87eefcd2d9cee05289f76a6c03cbb":[7,0,2,1,14],
 "namespaceble__common_1_1ggit.html#a93658faa031958e528c16c5dcce350ba":[7,0,2,1,35],
 "namespaceble__common_1_1ggit.html#a9cfd86600d38f682f2707dd34e0fb113":[7,0,2,1,30],
-"namespaceble__common_1_1ggit.html#aa1db83e2c1c5f3148f8bc62d7677cba6":[7,0,2,1,24],
-"namespaceble__common_1_1ggit.html#aaafc69f7eb9fd40dbe8f4ff720edef59":[7,0,2,1,13],
-"namespaceble__common_1_1ggit.html#ab75efea15c5be2eb4ac713b24ed2991a":[7,0,2,1,16],
-"namespaceble__common_1_1ggit.html#ab88a043b3e2a1480c07f293621e62039":[7,0,2,1,9],
-"namespaceble__common_1_1ggit.html#ac131d1574aa31295c5334ab0906af721":[7,0,2,1,20],
-"namespaceble__common_1_1ggit.html#ac56405df9925fea4a8f43d18184491b8":[7,0,2,1,23],
-"namespaceble__common_1_1ggit.html#ad171e525a795a2c1392495bc7942660e":[7,0,2,1,33]
+"namespaceble__common_1_1ggit.html#aa1db83e2c1c5f3148f8bc62d7677cba6":[7,0,2,1,24]
 };
