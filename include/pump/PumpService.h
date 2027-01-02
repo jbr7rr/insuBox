@@ -64,7 +64,7 @@ public:
     ~PumpService();
 
     /**
-     * @brief Initialize ledger, safety supervisor, basal scheduler, pump device, and event subscriptions.
+     * @brief Initialize the pump on its workqueue and wait for a bounded startup result.
      */
     void init();
 
@@ -124,9 +124,9 @@ public:
     }
 
     /**
-     * @brief Return whether `PumpService::init()` encountered a storage/ledger initialization failure.
+     * @brief Return whether startup failed.
      *
-     * @return True if `DeliveryLedger::init()` failed during startup, false otherwise.
+     * @return True after a submission failure, initialization error, or timeout.
      */
     bool hasInitFailure() const
     {
@@ -142,6 +142,15 @@ protected:
     void hardwareFaultDetected(AnnunciationType fault) override;
 
 private:
+    enum class StartupState : uint8_t
+    {
+        NOT_STARTED,
+        STARTING,
+        READY,
+        RECOVERY_REQUIRED,
+        ABORTED
+    };
+
     static constexpr int32_t BASAL_TICK_INTERVAL_SEC = 60;
     static constexpr int32_t AUDIO_TICK_INTERVAL_SEC = 1;
     static constexpr int64_t MAGNETIC_ESCALATION_SEC = 5 * 60;
@@ -170,7 +179,8 @@ private:
         SET_TIME_ZONE,
         PHONE_TIME_ZONE_REPORT,
         REFUSE_PHONE_TIME_ZONE,
-        SET_CONFIRM_PHONE_TIME_ZONE
+        SET_CONFIRM_PHONE_TIME_ZONE,
+        ANNUNCIATION_ID_BASE_UPDATED
     };
 
     struct ServiceCommand
@@ -192,6 +202,7 @@ private:
             TimeZoneSetting timeZone;
             PhoneTimeZone phoneZone;
             bool confirmPhoneZone;
+            uint16_t annunciationIdBase;
         } payload{};
     };
 
@@ -214,6 +225,11 @@ private:
     void processQueuedCommands();
     void processHmiAudioWork();
     void processHistoryPageWork();
+    static void handleInitWork(struct k_work *work);
+    void initializeOnWorkQueue();
+    void abortStartup(int error);
+    void armBasalTick();
+    bool acceptsCommand(CommandType type) const;
     void dispatchCommand(const ServiceCommand &cmd);
 
     /// What can still stop a delivery or a resume between the first checks and the moment it takes effect.
@@ -274,6 +290,7 @@ private:
     bool updateLocalTimeLocked(time_t now);
     void logBasalRateLocked(bool tbrExpired, time_t now);
     void handleStorageFaultReset();
+    void handleAnnunciationIdBaseUpdated(uint16_t firstId);
     void handleAlarmAcknowledge(const AlarmAcknowledge &ack, bool hasExpectedSequence, uint16_t expectedSequence);
     void handleAlarmSnooze(const AlarmSnooze &snooze, bool hasExpectedSequence, uint16_t expectedSequence);
     void handleHmiAudioRequest(const HmiAudioRequest &req);
@@ -349,6 +366,7 @@ private:
     uint8_t mAnnunciationSeqMirrorCount{0U};
     TimeZoneManager mTimeZones;
     CommandWorkContainer mCommandWork{};
+    CommandWorkContainer mInitWork{};
     CommandWorkContainer mHmiAudioWork{};
     CommandWorkContainer mSnapshotWork{};
     CommandWorkContainer mHistoryPageWork{};
@@ -368,7 +386,11 @@ private:
     std::atomic<bool> mDeliveryOrPrimeActive{false};
     std::atomic<bool> mUsbAbortObserved{false};
     std::atomic<uint8_t> mPendingHardwareFaultMask{FaultLockoutFlags::NONE};
+    struct k_sem mInitDone{};
+    std::atomic<StartupState> mStartupState{StartupState::NOT_STARTED};
     std::atomic<bool> mInitFailed{false};
+    bool mLedgerLoadAttempted{false};             ///< Used only on the pump workqueue.
+    bool mBootStorageFailed{false};               ///< Read by init() only after the completion signal.
     std::atomic<bool> mStopTherapyPending{false}; ///< Stopped by the user, not handled by the work queue yet.
     std::atomic<uint32_t> mActiveBolusId{0U};     ///< Delivery ID of the running bolus, 0 for none.
     std::atomic<uint32_t> mCanceledBolusId{0U};   ///< Delivery ID of the last cancelled bolus.

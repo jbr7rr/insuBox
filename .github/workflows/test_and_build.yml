@@ -409,6 +409,12 @@ jobs:
             exit 1
           fi
 
+      - name: Check pump startup workqueue stack (insubox_v0_3)
+        if: matrix.name == 'insubox_v0_3'
+        working-directory: insuBox
+        run: |
+          python3 scripts/check_basal_stack_usage.py build_hw/app/zephyr/zephyr.elf \
+            --objdump "$ZEPHYR_SDK_INSTALL_DIR/gnu/arm-zephyr-eabi/arm-zephyr-eabi/bin/objdump"
   # This step is here purely to check if the doc builds, deployment of the doc is done in generate_docs.yml
   generate-docs:
     runs-on: ubuntu-24.04
