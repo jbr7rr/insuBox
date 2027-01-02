@@ -102,6 +102,20 @@ def sfloat(raw):
     return mantissa * 10**exponent
 
 
+def float32(raw):
+    value = int.from_bytes(raw, "little")
+    mantissa = value & 0xFFFFFF
+    assert mantissa not in (0x7FFFFE, 0x7FFFFF, 0x800000, 0x800001, 0x800002), (
+        f"FLOAT 0x{value:08x} is a special value"
+    )
+    exponent = (value >> 24) & 0xFF
+    if exponent >= 128:
+        exponent -= 256
+    if mantissa & 0x800000:
+        mantissa -= 0x1000000
+    return mantissa * 10**exponent
+
+
 def alarm_type(value):
     return int.from_bytes(value[3:5], "little") if value != NO_ALARM else None
 

@@ -29,6 +29,7 @@ from ble_common.steps import (
     ask,
     clear_alarms,
     find_pump,
+    float32,
     get_ready,
     next_value,
     pair,
@@ -194,7 +195,7 @@ async def test_delivered_insulin_is_counted(pump, new_phone):
         assert daily_before == bytes.fromhex("9A03 0000 0000 0000")
         assert delivered_before == bytes.fromhex("CF03 000000FE 000000FE")
     assert await ask(reader, RESET_STATUS) == RESET_DONE
-    bolus_before = sfloat(delivered_before[2:4])
+    bolus_before = float32(delivered_before[2:6])
     daily_bolus_before = sfloat(daily_before[2:4])
 
     await get_ready(pump, phone)
@@ -202,7 +203,7 @@ async def test_delivered_insulin_is_counted(pump, new_phone):
 
     async def bolus_incremented():
         raw = await ask(reader, DELIVERED_INSULIN)
-        return raw[:2] == bytes.fromhex("CF03") and abs(sfloat(raw[2:4]) - (bolus_before + 1.0)) <= 0.01
+        return raw[:2] == bytes.fromhex("CF03") and abs(float32(raw[2:6]) - (bolus_before + 1.0)) <= 0.01
 
     await wait_until(bolus_incremented, True, timeout=30)
     daily = await ask(reader, DAILY_TOTAL)

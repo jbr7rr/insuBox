@@ -21,6 +21,7 @@ from ble_common.phone import (
 from ble_common.steps import (
     ask,
     clear_alarms,
+    float32,
     get_ready,
     le16,
     paired_phone,
@@ -76,27 +77,13 @@ def _response_code(opcode, code):
     return _op(RESPONSE_CODE) + _op(opcode) + bytes([code])
 
 
-def _float32(raw):
-    value = int.from_bytes(raw, "little")
-    mantissa = value & 0xFFFFFF
-    assert mantissa not in (0x7FFFFE, 0x7FFFFF, 0x800000, 0x800001, 0x800002), (
-        f"FLOAT 0x{value:08x} is a special value"
-    )
-    exponent = (value >> 24) & 0xFF
-    if exponent >= 128:
-        exponent -= 256
-    if mantissa & 0x800000:
-        mantissa -= 0x1000000
-    return mantissa * 10**exponent
-
-
 def _parse_delivered_insulin(payload):
     assert payload[:2] == _op(GET_DELIVERED_INSULIN_RESPONSE), (
         f"Get Delivered Insulin response 0x{payload.hex()}, expected op code 0x03CF"
     )
     assert len(payload) == 10, f"Get Delivered Insulin response is {len(payload)} octets, expected 10"
-    bolus = _float32(payload[2:6])
-    basal = _float32(payload[6:10])
+    bolus = float32(payload[2:6])
+    basal = float32(payload[6:10])
     for name, amount in (("bolus", bolus), ("basal", basal)):
         assert 0 <= amount <= MAX_DELIVERED_INSULIN, (
             f"Delivered insulin {name} amount {amount} is outside 0..{MAX_DELIVERED_INSULIN:,.0f} IU"
