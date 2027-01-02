@@ -36,7 +36,8 @@ var classPumpService =
       [ "PHONE_TIME_ZONE_REPORT", "classPumpService.html#ad16c509c77d8dd2ccb7695bbdd2fd6dea39afa4a951430be47556d0a6481fd63f", null ],
       [ "REFUSE_PHONE_TIME_ZONE", "classPumpService.html#ad16c509c77d8dd2ccb7695bbdd2fd6deabadfc4f25a20b2dc639d1965aada5ac5", null ],
       [ "SET_CONFIRM_PHONE_TIME_ZONE", "classPumpService.html#ad16c509c77d8dd2ccb7695bbdd2fd6dea18978672c51e1fb514986f422589c5af", null ],
-      [ "ANNUNCIATION_ID_BASE_UPDATED", "classPumpService.html#ad16c509c77d8dd2ccb7695bbdd2fd6deac4ab90c75cc7aec1421302e1b48f172f", null ]
+      [ "ANNUNCIATION_ID_BASE_UPDATED", "classPumpService.html#ad16c509c77d8dd2ccb7695bbdd2fd6deac4ab90c75cc7aec1421302e1b48f172f", null ],
+      [ "CLEAR_ACTIVE_BASAL_TEMPLATE", "classPumpService.html#ad16c509c77d8dd2ccb7695bbdd2fd6dea0a7dc1aead4c121c6bc2301444cd118b", null ]
     ] ],
     [ "StartupState", "classPumpService.html#afa58c997245006b3f24fae6523c5812a", [
       [ "NOT_STARTED", "classPumpService.html#afa58c997245006b3f24fae6523c5812aa06972acc3aafeb3a65dbd996c8dedc73", null ],
@@ -98,6 +99,7 @@ var classPumpService =
     [ "handleCalibrateRequest", "classPumpService.html#ad128e03b4aefb6aaec68865dc3a14337", null ],
     [ "handleCancelBolus", "classPumpService.html#a4247190c7eff060e2bf5722e566b3977", null ],
     [ "handleCancelTempBasal", "classPumpService.html#a72642d8517c04068e30544bf450087f5", null ],
+    [ "handleClearActiveBasalTemplate", "classPumpService.html#a05c7542fa48a078ac603dc6a39cd0d7c", null ],
     [ "handleClearMagneticFault", "classPumpService.html#ad6fd33554ecf8b887fcd949ea5f7a95c", null ],
     [ "handleClearPersistedFault", "classPumpService.html#ab03acad4e820aac50e9c439b3f2e98cb", null ],
     [ "handleClockJumpAcknowledge", "classPumpService.html#a4ce88c745a1ff5c17edfea5195fa0953", null ],

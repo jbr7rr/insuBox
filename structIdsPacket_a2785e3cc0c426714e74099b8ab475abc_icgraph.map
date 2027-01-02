@@ -1,82 +1,86 @@
 <map id="IdsPacket::add8" name="IdsPacket::add8">
-<area shape="rect" id="Node000001" title="Append one byte. Ignored when the packet is full." alt="" coords="1576,312,1699,340"/>
-<area shape="rect" id="Node000002" href="$classIdsReadModel.html#adbd02ec708d87bb6dde94b3c2012625f" title=" " alt="" coords="1301,41,1528,69"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1630,295,1619,250,1600,192,1569,133,1550,107,1527,84,1509,72,1509,67,1530,80,1554,103,1574,131,1604,190,1624,249,1634,298"/>
-<area shape="rect" id="Node000006" href="$classIdsReadModel.html#aadf264a0f79f4298b3f5cfe846b0d18f" title=" " alt="" coords="1316,94,1513,139"/>
-<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="1623,297,1587,227,1560,189,1527,156,1505,142,1505,137,1530,152,1564,185,1592,225,1628,299"/>
-<area shape="rect" id="Node000007" href="$classIdsReadModel.html#a2e61573bfd69345a8bccda8c0712d7c9" title=" " alt="" coords="1306,165,1523,193"/>
-<area shape="poly" id="edge7_Node000001_Node000007" title=" " alt="" coords="1616,299,1578,255,1554,232,1527,212,1491,196,1492,191,1530,208,1557,228,1582,251,1621,300"/>
-<area shape="rect" id="Node000008" href="$classIdsReadModel.html#aa186bdc54599aa2d6b58964dafabfbd4" title="Encode IDD Annunciation Status (IDS 4.3): the most serious one that is not acknowledged." alt="" coords="1312,281,1517,309"/>
-<area shape="poly" id="edge9_Node000001_Node000008" title=" " alt="" coords="1559,316,1518,312,1517,307,1564,315"/>
-<area shape="rect" id="Node000014" href="$namespaceids__command__codec.html#adcb326f1d42889c3a732fdebc7967a65" title="Encode up to three time blocks of a basal profile (IDS 3.8.1.4)." alt="" coords="1332,333,1497,378"/>
-<area shape="poly" id="edge15_Node000001_Node000014" title=" " alt="" coords="1558,336,1498,347,1497,342,1564,335"/>
-<area shape="rect" id="Node000022" href="$classIdsReadModel.html#ad5ef1a44fc62d6596e813ecc233e304b" title="Encode IDD Features (IDS 4.4)." alt="" coords="1327,531,1502,558"/>
-<area shape="poly" id="edge23_Node000001_Node000022" title=" " alt="" coords="1628,353,1592,429,1564,470,1530,505,1505,521,1478,533,1477,528,1503,516,1527,501,1560,467,1588,427,1624,356"/>
-<area shape="rect" id="Node000025" href="$namespaceids__command__codec.html#ac56a9063231bf34539b1383dc29f5039" title="Encode a Response Code (IDS 4.6.2.1)." alt="" coords="1058,462,1224,507"/>
-<area shape="poly" id="edge26_Node000001_Node000025" title=" " alt="" coords="1625,352,1588,411,1561,439,1530,461,1492,478,1453,490,1371,503,1293,505,1224,500,1224,495,1293,499,1371,497,1451,485,1490,473,1527,457,1558,435,1584,408,1621,355"/>
-<area shape="rect" id="Node000031" href="$classIdsReadModel.html#a9ccf48e2dd7061819120c4e72efffc6a" title="Encode IDD Status (IDS 4.2)." alt="" coords="1334,221,1495,249"/>
-<area shape="poly" id="edge39_Node000001_Node000031" title=" " alt="" coords="1596,304,1527,272,1470,252,1470,247,1529,267,1601,304"/>
-<area shape="rect" id="Node000034" href="$classIdsCommandHandler.html#ac56bd4fe0c8bd7675ee75b1f0845de4c" title=" " alt="" coords="1332,402,1498,447"/>
-<area shape="poly" id="edge43_Node000001_Node000034" title=" " alt="" coords="1605,347,1529,392,1499,404,1498,399,1527,387,1600,349"/>
-<area shape="rect" id="Node000035" href="$tst__IdsReadModel_8cpp.html#a517ed56ada48109c1664c2fecbeefdd1" title=" " alt="" coords="1388,583,1441,610"/>
-<area shape="poly" id="edge45_Node000001_Node000035" title=" " alt="" coords="1634,353,1624,403,1604,462,1574,521,1554,548,1530,572,1509,585,1486,593,1442,599,1441,594,1484,588,1507,580,1527,568,1550,545,1569,518,1600,460,1619,402,1630,357"/>
-<area shape="rect" id="Node000003" href="$classIdsReadModel.html#a1dd2713a55d59c0ff2cd3ff5f2e2485c" title="Run an IDD Status Reader Control Point procedure (IDS 3.6)." alt="" coords="1038,32,1244,76"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="1283,55,1245,57,1244,52,1288,54"/>
-<area shape="rect" id="Node000004" href="$classInsulinDeliveryDevice.html#a27811a7f140d539589520e90253bc6f5" title="Handle GATT write to the IDD Status Reader Control Point characteristic." alt="" coords="738,58,973,119"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="1019,69,974,77,972,72,1024,67"/>
-<area shape="rect" id="Node000005" href="$tst__IdsReadModel_8cpp.html#abaf02ca0320c974b349289ba75de7360" title=" " alt="" coords="821,5,890,33"/>
-<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="1020,40,890,26,889,21,1025,39"/>
-<area shape="poly" id="edge6_Node000006_Node000003" title=" " alt="" coords="1298,91,1242,79,1241,74,1303,90"/>
-<area shape="poly" id="edge8_Node000007_Node000003" title=" " alt="" coords="1312,159,1299,153,1283,138,1274,121,1266,106,1251,91,1232,79,1232,74,1255,86,1271,102,1279,119,1287,134,1303,149,1318,159"/>
-<area shape="rect" id="Node000009" href="$classIdsReadModel.html#aca4892b5c3bcf4280f55d98c60e2eced" title=" " alt="" coords="1062,221,1220,249"/>
-<area shape="poly" id="edge10_Node000008_Node000009" title=" " alt="" coords="1330,278,1207,252,1207,247,1336,277"/>
-<area shape="rect" id="Node000013" href="$classInsulinDeliveryDevice.html#ac0035f232cb5ffc609360cca579922ba" title="Handle GATT read of the IDD Annunciation Status characteristic." alt="" coords="1029,273,1253,318"/>
-<area shape="poly" id="edge14_Node000008_Node000013" title=" " alt="" coords="1294,296,1254,298,1253,293,1299,295"/>
-<area shape="rect" id="Node000010" href="$classIdsReadModel.html#aa1af99a49c4ceb8c85c54f5ca649a451" title="Take over the therapy state, including annunciations and anything that blocks delivery." alt="" coords="730,221,981,249"/>
-<area shape="poly" id="edge11_Node000009_Node000010" title=" " alt="" coords="1044,236,982,238,981,233,1049,234"/>
-<area shape="rect" id="Node000011" href="$classInsulinDeliveryDevice.html#aadbcf19352bd4bc13c4c65a5cb8f459d" title="Handle a new therapy state, including basal rates, annunciations, and anything that blocks delivery." alt="" coords="506,153,671,198"/>
-<area shape="poly" id="edge12_Node000010_Node000011" title=" " alt="" coords="773,218,672,196,671,191,778,217"/>
-<area shape="rect" id="Node000012" href="$tst__IdsReadModel_8cpp.html#ae980b93d9a1e61f3a1c82b480c37b706" title=" " alt="" coords="562,221,615,249"/>
-<area shape="poly" id="edge13_Node000010_Node000012" title=" " alt="" coords="712,236,616,238,615,233,717,234"/>
-<area shape="rect" id="Node000015" href="$classIdsCommandHandler.html#aa6d9056aa1984cefa1383b2131f5d8c3" title=" " alt="" coords="1058,342,1224,387"/>
-<area shape="poly" id="edge16_Node000014_Node000015" title=" " alt="" coords="1314,359,1225,364,1224,359,1319,358"/>
-<area shape="rect" id="Node000016" href="$classIdsCommandHandler.html#a5aea9bb44e8fda1f7062b8226b8c345f" title="Finish a pending read with the requested template." alt="" coords="772,273,939,318"/>
-<area shape="poly" id="edge17_Node000015_Node000016" title=" " alt="" coords="1040,341,939,318,939,313,1045,340"/>
-<area shape="rect" id="Node000018" href="$classIdsCommandHandler.html#ad12772a4e43a80f857c6c75810afca20" title=" " alt="" coords="772,342,939,387"/>
-<area shape="poly" id="edge19_Node000015_Node000018" title=" " alt="" coords="1040,365,940,367,939,362,1045,364"/>
-<area shape="rect" id="Node000017" href="$classInsulinDeliveryDevice.html#a9d04ae64615df2ff421236c3c8ff6e35" title="Send the data and response for a matching basal template read." alt="" coords="502,273,675,318"/>
-<area shape="poly" id="edge18_Node000016_Node000017" title=" " alt="" coords="754,296,677,298,675,293,759,294"/>
-<area shape="rect" id="Node000019" href="$classIdsCommandHandler.html#a291641492ca6ab00d5591c48bb07aba7" title=" " alt="" coords="495,505,682,533"/>
-<area shape="poly" id="edge20_Node000018_Node000019" title=" " alt="" coords="755,394,732,408,694,432,659,459,605,507,602,503,655,455,691,428,729,403,760,392"/>
-<area shape="rect" id="Node000020" href="$classIdsCommandHandler.html#ab015b0e20cad8e9decd8b74fb602f8ff" title="Start a command. The previous one must be finished or abandoned." alt="" coords="281,597,447,642"/>
-<area shape="poly" id="edge21_Node000019_Node000020" title=" " alt="" coords="544,539,417,599,415,594,539,541"/>
-<area shape="rect" id="Node000021" href="$classInsulinDeliveryDevice.html#adb982b17a82a2ba5dc0458cbacf2b841" title="Handle GATT write to the IDD Command Control Point characteristic." alt="" coords="5,597,233,642"/>
-<area shape="poly" id="edge22_Node000020_Node000021" title=" " alt="" coords="263,620,234,622,233,617,268,618"/>
-<area shape="rect" id="Node000023" href="$classInsulinDeliveryDevice.html#a5b1519b6c600ba50385989b70782e8a4" title="Handle GATT read of the IDD Features characteristic." alt="" coords="1059,532,1223,576"/>
-<area shape="poly" id="edge24_Node000022_Node000023" title=" " alt="" coords="1309,548,1224,554,1223,548,1314,548"/>
-<area shape="rect" id="Node000024" href="$tst__IdsReadModel_8cpp.html#afd556419901e36fa5557fadffe88be11" title=" " alt="" coords="1107,600,1175,628"/>
-<area shape="poly" id="edge25_Node000022_Node000024" title=" " alt="" coords="1335,562,1302,574,1254,591,1176,610,1175,605,1252,586,1300,569,1330,563"/>
-<area shape="poly" id="edge34_Node000025_Node000016" title=" " alt="" coords="1089,452,1058,430,1027,401,1012,381,1004,364,995,348,979,332,939,312,939,307,982,328,1000,344,1009,361,1017,379,1031,397,1061,426,1095,453"/>
-<area shape="poly" id="edge35_Node000025_Node000018" title=" " alt="" coords="1052,456,1027,445,1003,426,979,408,938,390,939,385,982,404,1006,422,1030,441,1057,456"/>
-<area shape="poly" id="edge36_Node000025_Node000019" title=" " alt="" coords="1040,460,973,450,895,442,812,441,731,452,697,463,665,477,612,507,610,502,663,473,695,458,730,447,812,436,895,436,974,445,1046,459"/>
-<area shape="poly" id="edge31_Node000025_Node000020" title=" " alt="" coords="1047,506,1031,521,1018,538,1012,555,1010,592,1007,627,998,644,982,660,964,670,940,678,883,686,814,688,738,683,581,663,447,639,447,634,582,658,738,678,814,682,883,681,939,673,961,665,979,656,994,641,1001,626,1004,591,1006,554,1013,535,1027,517,1042,508"/>
-<area shape="rect" id="Node000026" href="$classIdsCommandHandler.html#aa4de2f0b954f972f398183325303d8c3" title=" " alt="" coords="772,462,939,507"/>
-<area shape="poly" id="edge27_Node000025_Node000026" title=" " alt="" coords="1040,485,939,487,939,482,1045,484"/>
-<area shape="rect" id="Node000027" href="$classIdsCommandHandler.html#a0159b65fea2dc4928c0c450401a37007" title=" " alt="" coords="772,532,939,576"/>
-<area shape="poly" id="edge29_Node000025_Node000027" title=" " alt="" coords="1040,509,940,536,938,531,1046,508"/>
-<area shape="rect" id="Node000028" href="$classIdsCommandHandler.html#aaa63c1c33dcdd4f6f1ab93da877da04c" title="Take the pump&#39;s answer to the running command." alt="" coords="772,721,939,766"/>
-<area shape="poly" id="edge32_Node000025_Node000028" title=" " alt="" coords="1047,505,1031,521,1015,543,1007,565,1007,610,1007,656,999,680,983,704,963,720,940,731,938,726,960,715,979,700,994,678,1002,656,1002,610,1002,564,1010,541,1027,517,1042,508"/>
-<area shape="rect" id="Node000030" href="$classIdsCommandHandler.html#a00b029cce768ded39a27951acd15c71f" title=" " alt="" coords="772,601,939,646"/>
-<area shape="poly" id="edge37_Node000025_Node000030" title=" " alt="" coords="1046,509,1030,521,1015,538,1007,555,999,573,982,591,940,611,938,606,979,586,995,570,1002,553,1010,535,1027,517,1042,511"/>
-<area shape="poly" id="edge28_Node000026_Node000019" title=" " alt="" coords="754,498,684,510,682,504,759,497"/>
-<area shape="poly" id="edge30_Node000027_Node000019" title=" " alt="" coords="754,541,683,534,683,529,759,541"/>
-<area shape="rect" id="Node000029" href="$classInsulinDeliveryDevice.html#a20332975f921d96883468421ec74c293" title="Handle the pump&#39;s answer to a request, possibly from another sender." alt="" coords="506,721,671,766"/>
-<area shape="poly" id="edge33_Node000028_Node000029" title=" " alt="" coords="754,743,671,746,671,741,759,743"/>
-<area shape="poly" id="edge38_Node000030_Node000019" title=" " alt="" coords="755,598,729,591,666,563,615,536,616,531,669,558,731,586,760,598"/>
-<area shape="poly" id="edge40_Node000031_Node000009" title=" " alt="" coords="1316,236,1221,238,1220,233,1321,235"/>
-<area shape="rect" id="Node000032" href="$classInsulinDeliveryDevice.html#a28b757ff85de5ace3498d1a639f59422" title="Handle GATT read of the IDD Status characteristic." alt="" coords="1059,101,1223,146"/>
-<area shape="poly" id="edge41_Node000031_Node000032" title=" " alt="" coords="1322,216,1300,207,1284,195,1275,183,1266,171,1252,160,1223,146,1223,141,1254,156,1270,168,1279,180,1288,191,1302,202,1328,216"/>
-<area shape="rect" id="Node000033" href="$tst__IdsReadModel_8cpp.html#a4f6a1f4cb48f55a43397896bc2070c06" title=" " alt="" coords="1107,169,1175,197"/>
-<area shape="poly" id="edge42_Node000031_Node000033" title=" " alt="" coords="1320,218,1176,192,1175,187,1326,217"/>
-<area shape="poly" id="edge44_Node000034_Node000018" title=" " alt="" coords="1313,422,1179,417,1028,402,939,386,939,381,1029,397,1180,411,1318,421"/>
+<area shape="rect" id="Node000001" title="Append one byte. Ignored when the packet is full." alt="" coords="1576,329,1699,357"/>
+<area shape="rect" id="Node000002" href="$classIdsReadModel.html#adbd02ec708d87bb6dde94b3c2012625f" title=" " alt="" coords="1301,177,1528,205"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1616,316,1578,272,1554,248,1527,228,1483,208,1483,203,1530,223,1557,244,1582,268,1621,317"/>
+<area shape="rect" id="Node000006" href="$classIdsReadModel.html#aadf264a0f79f4298b3f5cfe846b0d18f" title=" " alt="" coords="1316,50,1513,94"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="1628,313,1616,270,1596,215,1567,160,1548,134,1527,112,1507,98,1508,92,1530,107,1552,131,1571,157,1601,213,1621,268,1633,315"/>
+<area shape="rect" id="Node000007" href="$classIdsReadModel.html#a2e61573bfd69345a8bccda8c0712d7c9" title=" " alt="" coords="1306,121,1523,149"/>
+<area shape="poly" id="edge7_Node000001_Node000007" title=" " alt="" coords="1624,313,1610,281,1589,241,1561,201,1527,168,1498,152,1498,147,1530,163,1565,198,1593,238,1614,278,1629,315"/>
+<area shape="rect" id="Node000008" href="$classIdsReadModel.html#aa186bdc54599aa2d6b58964dafabfbd4" title="Encode IDD Annunciation Status (IDS 4.3): the most serious one that is not acknowledged." alt="" coords="1312,298,1517,326"/>
+<area shape="poly" id="edge9_Node000001_Node000008" title=" " alt="" coords="1559,333,1518,329,1517,324,1564,332"/>
+<area shape="rect" id="Node000014" href="$namespaceids__command__codec.html#adcb326f1d42889c3a732fdebc7967a65" title="Encode up to three time blocks of a basal profile (IDS 3.8.1.4)." alt="" coords="1332,350,1497,394"/>
+<area shape="poly" id="edge15_Node000001_Node000014" title=" " alt="" coords="1558,353,1499,364,1497,359,1563,352"/>
+<area shape="rect" id="Node000022" href="$classIdsReadModel.html#a7caa575bae3c065df3be5e9e7ab8ef43" title="Encode IDD Features (IDS 4.4) with an explicit 24&#45;bit flags value." alt="" coords="1312,672,1517,717"/>
+<area shape="poly" id="edge23_Node000001_Node000022" title=" " alt="" coords="1623,369,1531,526,1433,674,1430,670,1526,523,1618,372"/>
+<area shape="rect" id="Node000027" href="$namespaceids__command__codec.html#ac56a9063231bf34539b1383dc29f5039" title="Encode a Response Code (IDS 4.6.2.1)." alt="" coords="1058,488,1224,533"/>
+<area shape="poly" id="edge28_Node000001_Node000027" title=" " alt="" coords="1625,369,1588,428,1561,456,1530,478,1492,495,1453,508,1371,523,1293,527,1224,524,1224,519,1293,521,1371,518,1451,503,1490,490,1527,474,1558,452,1583,425,1620,372"/>
+<area shape="rect" id="Node000033" href="$classIdsReadModel.html#a9ccf48e2dd7061819120c4e72efffc6a" title="Encode IDD Status (IDS 4.2)." alt="" coords="1334,237,1495,265"/>
+<area shape="poly" id="edge41_Node000001_Node000033" title=" " alt="" coords="1596,321,1527,289,1467,268,1467,263,1529,284,1601,321"/>
+<area shape="rect" id="Node000036" href="$classIdsCommandHandler.html#ac56bd4fe0c8bd7675ee75b1f0845de4c" title=" " alt="" coords="1332,419,1498,464"/>
+<area shape="poly" id="edge45_Node000001_Node000036" title=" " alt="" coords="1605,364,1529,409,1499,421,1498,416,1527,404,1600,366"/>
+<area shape="rect" id="Node000037" href="$tst__IdsReadModel_8cpp.html#a517ed56ada48109c1664c2fecbeefdd1" title=" " alt="" coords="1388,741,1441,769"/>
+<area shape="poly" id="edge47_Node000001_Node000037" title=" " alt="" coords="1639,370,1638,445,1625,541,1611,593,1591,644,1565,690,1530,731,1510,745,1486,754,1442,759,1441,753,1485,748,1507,741,1527,728,1560,687,1587,641,1606,591,1619,540,1633,444,1636,374"/>
+<area shape="rect" id="Node000003" href="$classIdsReadModel.html#a1dd2713a55d59c0ff2cd3ff5f2e2485c" title="Run an IDD Status Reader Control Point procedure (IDS 3.6)." alt="" coords="1038,48,1244,93"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="1320,171,1300,162,1284,149,1275,134,1266,121,1251,108,1231,96,1231,91,1255,103,1270,117,1279,132,1288,145,1302,158,1326,171"/>
+<area shape="rect" id="Node000004" href="$classInsulinDeliveryDevice.html#a27811a7f140d539589520e90253bc6f5" title="Handle GATT write to the IDD Status Reader Control Point characteristic." alt="" coords="738,5,973,67"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="1019,57,974,53,973,48,1024,56"/>
+<area shape="rect" id="Node000005" href="$tst__IdsReadModel_8cpp.html#abaf02ca0320c974b349289ba75de7360" title=" " alt="" coords="821,92,890,119"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="1020,86,891,104,889,99,1025,84"/>
+<area shape="poly" id="edge6_Node000006_Node000003" title=" " alt="" coords="1298,72,1245,74,1244,69,1303,71"/>
+<area shape="poly" id="edge8_Node000007_Node000003" title=" " alt="" coords="1335,117,1240,96,1239,91,1340,116"/>
+<area shape="rect" id="Node000009" href="$classIdsReadModel.html#aca4892b5c3bcf4280f55d98c60e2eced" title=" " alt="" coords="1062,238,1220,266"/>
+<area shape="poly" id="edge10_Node000008_Node000009" title=" " alt="" coords="1330,295,1208,269,1207,264,1336,294"/>
+<area shape="rect" id="Node000013" href="$classInsulinDeliveryDevice.html#ac0035f232cb5ffc609360cca579922ba" title="Handle GATT read of the IDD Annunciation Status characteristic." alt="" coords="1029,290,1253,334"/>
+<area shape="poly" id="edge14_Node000008_Node000013" title=" " alt="" coords="1294,313,1254,315,1253,310,1299,312"/>
+<area shape="rect" id="Node000010" href="$classIdsReadModel.html#aa1af99a49c4ceb8c85c54f5ca649a451" title="Take over the therapy state, including annunciations and anything that blocks delivery." alt="" coords="730,238,981,266"/>
+<area shape="poly" id="edge11_Node000009_Node000010" title=" " alt="" coords="1044,253,982,255,981,250,1049,251"/>
+<area shape="rect" id="Node000011" href="$classInsulinDeliveryDevice.html#aadbcf19352bd4bc13c4c65a5cb8f459d" title="Handle a new therapy state, including basal rates, annunciations, and anything that blocks delivery." alt="" coords="506,170,671,214"/>
+<area shape="poly" id="edge12_Node000010_Node000011" title=" " alt="" coords="773,235,672,213,671,208,778,233"/>
+<area shape="rect" id="Node000012" href="$tst__IdsReadModel_8cpp.html#ae980b93d9a1e61f3a1c82b480c37b706" title=" " alt="" coords="562,238,615,266"/>
+<area shape="poly" id="edge13_Node000010_Node000012" title=" " alt="" coords="712,253,617,255,615,250,717,251"/>
+<area shape="rect" id="Node000015" href="$classIdsCommandHandler.html#aa6d9056aa1984cefa1383b2131f5d8c3" title=" " alt="" coords="1058,359,1224,404"/>
+<area shape="poly" id="edge16_Node000014_Node000015" title=" " alt="" coords="1314,376,1225,381,1224,376,1319,375"/>
+<area shape="rect" id="Node000016" href="$classIdsCommandHandler.html#a5aea9bb44e8fda1f7062b8226b8c345f" title="Finish a pending read with the requested template." alt="" coords="772,290,939,334"/>
+<area shape="poly" id="edge17_Node000015_Node000016" title=" " alt="" coords="1040,358,939,335,939,330,1045,357"/>
+<area shape="rect" id="Node000018" href="$classIdsCommandHandler.html#ad12772a4e43a80f857c6c75810afca20" title=" " alt="" coords="772,359,939,404"/>
+<area shape="poly" id="edge19_Node000015_Node000018" title=" " alt="" coords="1040,382,940,384,939,379,1045,381"/>
+<area shape="rect" id="Node000017" href="$classInsulinDeliveryDevice.html#a9d04ae64615df2ff421236c3c8ff6e35" title="Send the data and response for a matching basal template read." alt="" coords="502,290,675,334"/>
+<area shape="poly" id="edge18_Node000016_Node000017" title=" " alt="" coords="754,313,677,315,675,310,759,311"/>
+<area shape="rect" id="Node000019" href="$classIdsCommandHandler.html#a291641492ca6ab00d5591c48bb07aba7" title=" " alt="" coords="495,528,682,555"/>
+<area shape="poly" id="edge20_Node000018_Node000019" title=" " alt="" coords="755,405,732,419,692,445,656,475,604,529,600,525,652,471,689,440,729,414,760,402"/>
+<area shape="rect" id="Node000020" href="$classIdsCommandHandler.html#ab015b0e20cad8e9decd8b74fb602f8ff" title="Start a command. The previous one must be finished or abandoned." alt="" coords="281,614,447,658"/>
+<area shape="poly" id="edge21_Node000019_Node000020" title=" " alt="" coords="537,563,420,616,418,611,542,560"/>
+<area shape="rect" id="Node000021" href="$classInsulinDeliveryDevice.html#adb982b17a82a2ba5dc0458cbacf2b841" title="Handle GATT write to the IDD Command Control Point characteristic." alt="" coords="5,614,233,658"/>
+<area shape="poly" id="edge22_Node000020_Node000021" title=" " alt="" coords="263,637,234,639,232,634,267,635"/>
+<area shape="rect" id="Node000023" href="$classIdsReadModel.html#ad5ef1a44fc62d6596e813ecc233e304b" title="Encode IDD Features (IDS 4.4)." alt="" coords="1053,744,1228,771"/>
+<area shape="poly" id="edge24_Node000022_Node000023" title=" " alt="" coords="1302,721,1205,746,1204,740,1297,722"/>
+<area shape="rect" id="Node000026" href="$tst__IdsReadModel_8cpp.html#aeca3f60a464a236a81398227b86196fe" title=" " alt="" coords="1107,796,1175,823"/>
+<area shape="poly" id="edge27_Node000022_Node000026" title=" " alt="" coords="1312,723,1303,732,1288,745,1279,758,1270,772,1254,785,1215,801,1176,809,1175,804,1213,796,1252,781,1266,768,1275,755,1284,741,1299,727,1307,725"/>
+<area shape="rect" id="Node000024" href="$tst__IdsReadModel_8cpp.html#afd556419901e36fa5557fadffe88be11" title=" " alt="" coords="821,806,890,834"/>
+<area shape="poly" id="edge25_Node000023_Node000024" title=" " alt="" coords="1068,775,981,797,890,816,890,811,980,792,1063,776"/>
+<area shape="rect" id="Node000025" href="$tst__InsulinDeliveryDevice_8cpp.html#ade1d1efa0ed221ce5a89529fa95e6208" title=" " alt="" coords="821,858,890,886"/>
+<area shape="poly" id="edge26_Node000023_Node000025" title=" " alt="" coords="1042,777,1030,786,1015,801,1007,816,999,832,982,848,960,859,936,867,890,874,890,868,934,861,958,854,979,843,994,829,1002,814,1011,797,1027,782,1037,779"/>
+<area shape="poly" id="edge36_Node000027_Node000016" title=" " alt="" coords="1094,478,1061,452,1027,418,1013,398,1004,380,995,365,979,349,939,329,939,324,982,345,1000,361,1009,378,1017,395,1031,414,1064,448,1100,479"/>
+<area shape="poly" id="edge37_Node000027_Node000018" title=" " alt="" coords="1064,482,1027,462,1003,439,994,429,979,418,939,401,939,396,982,414,997,425,1007,436,1030,458,1070,482"/>
+<area shape="poly" id="edge38_Node000027_Node000019" title=" " alt="" coords="1040,517,683,539,682,534,1045,515"/>
+<area shape="poly" id="edge33_Node000027_Node000020" title=" " alt="" coords="1120,544,1096,581,1065,617,1026,651,982,677,909,701,833,713,756,717,680,713,607,703,540,690,432,662,432,656,541,685,608,698,680,707,756,711,833,708,908,696,980,672,1023,647,1061,614,1092,577,1116,547"/>
+<area shape="rect" id="Node000028" href="$classIdsCommandHandler.html#aa4de2f0b954f972f398183325303d8c3" title=" " alt="" coords="772,548,939,593"/>
+<area shape="poly" id="edge29_Node000027_Node000028" title=" " alt="" coords="1040,532,940,556,938,551,1046,531"/>
+<area shape="rect" id="Node000029" href="$classIdsCommandHandler.html#a0159b65fea2dc4928c0c450401a37007" title=" " alt="" coords="772,618,939,662"/>
+<area shape="poly" id="edge31_Node000027_Node000029" title=" " alt="" coords="1097,541,1043,577,982,608,940,623,938,618,980,603,1040,572,1092,543"/>
+<area shape="rect" id="Node000030" href="$classIdsCommandHandler.html#aaa63c1c33dcdd4f6f1ab93da877da04c" title="Take the pump&#39;s answer to the running command." alt="" coords="772,738,939,782"/>
+<area shape="poly" id="edge34_Node000027_Node000030" title=" " alt="" coords="1123,545,1099,588,1067,635,1028,681,982,721,940,743,938,738,979,717,1024,677,1063,631,1095,585,1119,549"/>
+<area shape="rect" id="Node000032" href="$classIdsCommandHandler.html#a00b029cce768ded39a27951acd15c71f" title=" " alt="" coords="772,428,939,473"/>
+<area shape="poly" id="edge39_Node000027_Node000032" title=" " alt="" coords="1040,491,939,471,939,466,1046,490"/>
+<area shape="poly" id="edge30_Node000028_Node000019" title=" " alt="" coords="754,561,683,554,683,549,759,559"/>
+<area shape="poly" id="edge32_Node000029_Node000019" title=" " alt="" coords="755,615,729,608,669,583,618,558,618,553,671,578,731,603,760,615"/>
+<area shape="rect" id="Node000031" href="$classInsulinDeliveryDevice.html#a20332975f921d96883468421ec74c293" title="Handle the pump&#39;s answer to a request, possibly from another sender." alt="" coords="506,738,671,782"/>
+<area shape="poly" id="edge35_Node000030_Node000031" title=" " alt="" coords="754,760,672,763,671,758,759,760"/>
+<area shape="poly" id="edge40_Node000032_Node000019" title=" " alt="" coords="768,480,731,495,632,530,629,525,729,490,773,478"/>
+<area shape="poly" id="edge42_Node000033_Node000009" title=" " alt="" coords="1316,252,1221,254,1220,249,1321,251"/>
+<area shape="rect" id="Node000034" href="$classInsulinDeliveryDevice.html#a28b757ff85de5ace3498d1a639f59422" title="Handle GATT read of the IDD Status characteristic." alt="" coords="1059,118,1223,162"/>
+<area shape="poly" id="edge43_Node000033_Node000034" title=" " alt="" coords="1334,232,1300,218,1285,208,1275,197,1266,187,1252,177,1223,164,1223,159,1254,173,1269,183,1279,194,1288,204,1302,214,1339,232"/>
+<area shape="rect" id="Node000035" href="$tst__IdsReadModel_8cpp.html#a4f6a1f4cb48f55a43397896bc2070c06" title=" " alt="" coords="1107,186,1175,214"/>
+<area shape="poly" id="edge44_Node000033_Node000035" title=" " alt="" coords="1319,234,1176,209,1175,204,1324,233"/>
+<area shape="poly" id="edge46_Node000036_Node000018" title=" " alt="" coords="1313,439,1179,434,1028,419,939,403,939,398,1029,414,1180,428,1318,438"/>
 </map>

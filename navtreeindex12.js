@@ -1,5 +1,12 @@
 var NAVTREEINDEX12 =
 {
+"classhmi__ui_1_1TbrScreen.html#a2c6a66f27046c65b6dc2a0e8cd5977fd":[7,0,14,24,37],
+"classhmi__ui_1_1TbrScreen.html#a2c6a66f27046c65b6dc2a0e8cd5977fd":[8,0,2,24,37],
+"classhmi__ui_1_1TbrScreen.html#a3166e41caf979baf091fedd65d828109":[7,0,14,24,35],
+"classhmi__ui_1_1TbrScreen.html#a3166e41caf979baf091fedd65d828109":[8,0,2,24,35],
+"classhmi__ui_1_1TbrScreen.html#a33bb84bbea434721af77e8fc6bbf8767":[7,0,14,24,25],
+"classhmi__ui_1_1TbrScreen.html#a33bb84bbea434721af77e8fc6bbf8767":[8,0,2,24,25],
+"classhmi__ui_1_1TbrScreen.html#a341595783ec4c0fdb0ec02ce480beaeb":[7,0,14,24,36],
 "classhmi__ui_1_1TbrScreen.html#a341595783ec4c0fdb0ec02ce480beaeb":[8,0,2,24,36],
 "classhmi__ui_1_1TbrScreen.html#a40360b367350cc897688dd53df22fcef":[7,0,14,24,30],
 "classhmi__ui_1_1TbrScreen.html#a40360b367350cc897688dd53df22fcef":[8,0,2,24,30],
@@ -242,12 +249,5 @@ var NAVTREEINDEX12 =
 "classtest__ggit_1_1FakeChannel.html#a6ce79e9f3fdbb17873627675f259edbd":[7,0,28,0,2],
 "classtest__ggit_1_1FakeChannel.html#a6ce79e9f3fdbb17873627675f259edbd":[8,0,7,0,2],
 "classtest__ggit_1_1FakeChannel.html#ae682c7e1087803dc410e2102bc305436":[7,0,28,0,1],
-"classtest__ggit_1_1FakeChannel.html#ae682c7e1087803dc410e2102bc305436":[8,0,7,0,1],
-"classtest__history_1_1History.html":[7,0,29,0],
-"classtest__history_1_1History.html":[8,0,8,0],
-"classtest__history_1_1History.html#a38b77a930c72258f5584800987c7f22f":[7,0,29,0,0],
-"classtest__history_1_1History.html#a38b77a930c72258f5584800987c7f22f":[8,0,8,0,0],
-"classtest__history_1_1History.html#a51b57d7bd381182a96381041312cd7ef":[7,0,29,0,3],
-"classtest__history_1_1History.html#a51b57d7bd381182a96381041312cd7ef":[8,0,8,0,3],
-"classtest__history_1_1History.html#a53927e3c59e675163c79ef5b35e33c5d":[7,0,29,0,5]
+"classtest__ggit_1_1FakeChannel.html#ae682c7e1087803dc410e2102bc305436":[8,0,7,0,1]
 };

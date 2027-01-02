@@ -15,6 +15,7 @@ var classDeliveryLedger =
     [ "beginDelivery", "classDeliveryLedger.html#acd6647908e2c4d1e1e044baac11f30ea", null ],
     [ "checkDailyRollover", "classDeliveryLedger.html#a44de53878cbba86854a49ddb5a8d8e4e", null ],
     [ "clampFutureDeliveryTimestamps", "classDeliveryLedger.html#a0efbbf586dfd252472313bb8a463f901", null ],
+    [ "clearActiveBasalTemplate", "classDeliveryLedger.html#a93ec5763002f981bf29d9697027c3bad", null ],
     [ "collectOrderedLogPages", "classDeliveryLedger.html#afa891d4c7b5b8d5d55f1a0211f163bf6", null ],
     [ "commitDelivery", "classDeliveryLedger.html#acb7ed3e0b0158b7accf21ceac7369cc7", null ],
     [ "commitTherapyConfig", "classDeliveryLedger.html#a5e64f0b6551c7543a8ebb0fcda81f64d", null ],

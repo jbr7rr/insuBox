@@ -134,6 +134,7 @@ var annotated_dup =
     [ "CanceledBolusSummary", "structCanceledBolusSummary.html", "structCanceledBolusSummary" ],
     [ "CancelTempBasal", "structCancelTempBasal.html", "structCancelTempBasal" ],
     [ "CivilTime", "structCivilTime.html", "structCivilTime" ],
+    [ "ClearActiveBasalTemplate", "structClearActiveBasalTemplate.html", null ],
     [ "ClearHardwareFault", "structClearHardwareFault.html", null ],
     [ "ClearMagneticFault", "structClearMagneticFault.html", null ],
     [ "ClearOcclusionFault", "structClearOcclusionFault.html", null ],

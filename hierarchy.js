@@ -60,6 +60,7 @@ var hierarchy =
     [ "ble_common.ggit.CharacteristicResult", "classble__common_1_1ggit_1_1CharacteristicResult.html", null ],
     [ "ble_common.ggit.CharacteristicSpec", "classble__common_1_1ggit_1_1CharacteristicSpec.html", null ],
     [ "CivilTime", "structCivilTime.html", null ],
+    [ "ClearActiveBasalTemplate", "structClearActiveBasalTemplate.html", null ],
     [ "ClearHardwareFault", "structClearHardwareFault.html", null ],
     [ "ClearMagneticFault", "structClearMagneticFault.html", null ],
     [ "ClearOcclusionFault", "structClearOcclusionFault.html", null ],

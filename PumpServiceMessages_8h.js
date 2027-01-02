@@ -32,6 +32,7 @@ var PumpServiceMessages_8h =
     [ "PumpFaultEvent", "structPumpFaultEvent.html", "structPumpFaultEvent" ],
     [ "StorageFaultReset", "structStorageFaultReset.html", null ],
     [ "BasalProfileUpdate", "structBasalProfileUpdate.html", "structBasalProfileUpdate" ],
+    [ "ClearActiveBasalTemplate", "structClearActiveBasalTemplate.html", null ],
     [ "BasalTemplateActivate", "structBasalTemplateActivate.html", "structBasalTemplateActivate" ],
     [ "BasalTemplateReset", "structBasalTemplateReset.html", "structBasalTemplateReset" ],
     [ "BasalTemplateRead", "structBasalTemplateRead.html", "structBasalTemplateRead" ],

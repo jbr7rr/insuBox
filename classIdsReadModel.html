@@ -162,6 +162,8 @@ Public Member Functions</h2></td></tr>
 Static Public Member Functions</h2></td></tr>
 <tr class="memitem:ad5ef1a44fc62d6596e813ecc233e304b" id="r_ad5ef1a44fc62d6596e813ecc233e304b"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="structIdsPacket.html">IdsPacket</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad5ef1a44fc62d6596e813ecc233e304b">features</a> ()</td></tr>
 <tr class="memdesc:ad5ef1a44fc62d6596e813ecc233e304b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Encode IDD Features (IDS 4.4).  <br /></td></tr>
+<tr class="memitem:a7caa575bae3c065df3be5e9e7ab8ef43" id="r_a7caa575bae3c065df3be5e9e7ab8ef43"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="structIdsPacket.html">IdsPacket</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7caa575bae3c065df3be5e9e7ab8ef43">featuresWithFlags</a> (uint32_t flags)</td></tr>
+<tr class="memdesc:a7caa575bae3c065df3be5e9e7ab8ef43"><td class="mdescLeft">&#160;</td><td class="mdescRight">Encode IDD Features (IDS 4.4) with an explicit 24-bit flags value.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
@@ -531,11 +533,61 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="classIdsReadModel_ad5ef1a44fc62d6596e813ecc233e304b_icgraph.png" border="0" usemap="#aclassIdsReadModel_ad5ef1a44fc62d6596e813ecc233e304b_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassIdsReadModel_ad5ef1a44fc62d6596e813ecc233e304b_icgraph" id="aclassIdsReadModel_ad5ef1a44fc62d6596e813ecc233e304b_icgraph">
-<area shape="rect" title="Encode IDD Features (IDS 4.4)." alt="" coords="218,44,393,72"/>
-<area shape="rect" href="classInsulinDeliveryDevice.html#a5b1519b6c600ba50385989b70782e8a4" title="Handle GATT read of the IDD Features characteristic." alt="" coords="5,5,170,50"/>
-<area shape="poly" title=" " alt="" coords="199,44,170,42,170,37,205,43"/>
-<area shape="rect" href="tst__IdsReadModel_8cpp.html#afd556419901e36fa5557fadffe88be11" title=" " alt="" coords="53,74,122,102"/>
-<area shape="poly" title=" " alt="" coords="199,73,123,86,122,80,205,72"/>
+<area shape="rect" title="Encode IDD Features (IDS 4.4)." alt="" coords="122,32,297,60"/>
+<area shape="rect" href="tst__IdsReadModel_8cpp.html#afd556419901e36fa5557fadffe88be11" title=" " alt="" coords="5,5,74,33"/>
+<area shape="poly" title=" " alt="" coords="104,31,74,27,74,22,109,28"/>
+<area shape="rect" href="tst__InsulinDeliveryDevice_8cpp.html#ade1d1efa0ed221ce5a89529fa95e6208" title=" " alt="" coords="5,57,74,85"/>
+<area shape="poly" title=" " alt="" coords="104,62,75,69,74,64,109,61"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="a7caa575bae3c065df3be5e9e7ab8ef43" name="a7caa575bae3c065df3be5e9e7ab8ef43"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7caa575bae3c065df3be5e9e7ab8ef43">&#9670;&#160;</a></span>featuresWithFlags()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structIdsPacket.html">IdsPacket</a> IdsReadModel::featuresWithFlags </td>
+          <td>(</td>
+          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>flags</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Encode IDD Features (IDS 4.4) with an explicit 24-bit flags value. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">flags</td><td>24-bit feature flags field. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Characteristic value. </dd></dl>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classIdsReadModel_a7caa575bae3c065df3be5e9e7ab8ef43_icgraph.png" border="0" usemap="#aclassIdsReadModel_a7caa575bae3c065df3be5e9e7ab8ef43_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassIdsReadModel_a7caa575bae3c065df3be5e9e7ab8ef43_icgraph" id="aclassIdsReadModel_a7caa575bae3c065df3be5e9e7ab8ef43_icgraph">
+<area shape="rect" title="Encode IDD Features (IDS 4.4) with an explicit 24&#45;bit flags value." alt="" coords="345,49,550,94"/>
+<area shape="rect" href="classIdsReadModel.html#ad5ef1a44fc62d6596e813ecc233e304b" title="Encode IDD Features (IDS 4.4)." alt="" coords="122,31,297,58"/>
+<area shape="poly" title=" " alt="" coords="327,58,297,57,297,52,332,58"/>
+<area shape="rect" href="tst__IdsReadModel_8cpp.html#aeca3f60a464a236a81398227b86196fe" title=" " alt="" coords="175,83,244,110"/>
+<area shape="poly" title=" " alt="" coords="332,84,244,96,244,90,327,84"/>
+<area shape="rect" href="tst__IdsReadModel_8cpp.html#afd556419901e36fa5557fadffe88be11" title=" " alt="" coords="5,5,74,33"/>
+<area shape="poly" title=" " alt="" coords="104,30,75,27,74,22,109,28"/>
+<area shape="rect" href="tst__InsulinDeliveryDevice_8cpp.html#ade1d1efa0ed221ce5a89529fa95e6208" title=" " alt="" coords="5,57,74,85"/>
+<area shape="poly" title=" " alt="" coords="104,62,75,68,73,63,109,59"/>
 </map>
 </div>
 

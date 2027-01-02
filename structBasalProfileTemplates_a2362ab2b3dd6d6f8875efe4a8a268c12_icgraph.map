@@ -1,5 +1,5 @@
 <map id="BasalProfileTemplates::activeProfile" name="BasalProfileTemplates::activeProfile">
-<area shape="rect" id="Node000001" title="Return the one source of truth for the active profile." alt="" coords="122,5,287,50"/>
+<area shape="rect" id="Node000001" title="Return the one source of truth for the active profile, or an empty profile when none is active." alt="" coords="122,5,287,50"/>
 <area shape="rect" id="Node000002" href="$tst__PumpService_8cpp.html#a1d26ea79acb867d777e31741daabba3c" title=" " alt="" coords="5,14,74,42"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="104,28,74,30,74,25,109,27"/>
 </map>

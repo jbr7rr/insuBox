@@ -1,11 +1,13 @@
 <map id="lib/control/bt_ids/bt_ids.cpp" name="lib/control/bt_ids/bt_ids.cpp">
-<area shape="rect" id="Node000001" title=" " alt="" coords="1336,5,1465,50"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="1398,5,1528,50"/>
 <area shape="rect" id="Node000002" href="$bt__ids_8h.html" title=" " alt="" coords="1256,98,1329,126"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1374,49,1323,91,1321,86,1370,52"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1420,50,1335,93,1332,88,1415,52"/>
 <area shape="rect" id="Node000027" title=" " alt="" coords="1334,266,1507,294"/>
-<area shape="poly" id="edge45_Node000001_Node000027" title=" " alt="" coords="1404,48,1421,252,1416,250,1400,52"/>
-<area shape="rect" id="Node000028" title=" " alt="" coords="1438,98,1592,126"/>
-<area shape="poly" id="edge46_Node000001_Node000028" title=" " alt="" coords="1431,48,1487,89,1482,88,1430,53"/>
+<area shape="poly" id="edge46_Node000001_Node000027" title=" " alt="" coords="1450,49,1438,74,1428,99,1421,139,1418,181,1420,253,1415,249,1412,181,1415,139,1423,97,1433,71,1446,52"/>
+<area shape="rect" id="Node000028" title=" " alt="" coords="1438,98,1616,126"/>
+<area shape="poly" id="edge45_Node000001_Node000028" title=" " alt="" coords="1481,48,1510,86,1505,85,1479,53"/>
+<area shape="rect" id="Node000029" title=" " alt="" coords="1640,98,1793,126"/>
+<area shape="poly" id="edge47_Node000001_Node000029" title=" " alt="" coords="1528,47,1664,93,1659,93,1528,53"/>
 <area shape="rect" id="Node000003" href="$InsulinDeliveryDevice_8h.html" title=" " alt="" coords="1132,174,1344,218"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="1286,125,1262,163,1259,158,1282,128"/>
 <area shape="rect" id="Node000004" href="$EventDispatcher_8h.html" title=" " alt="" coords="300,266,488,294"/>
