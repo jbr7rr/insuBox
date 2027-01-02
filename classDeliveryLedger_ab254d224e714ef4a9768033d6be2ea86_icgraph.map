@@ -8,8 +8,8 @@
 <area shape="poly" id="edge64_Node000002_Node000063" title=" " alt="" coords="1002,357,895,314,595,202,593,197,897,309,1007,355"/>
 <area shape="rect" id="Node000066" href="$classDeliveryLedger.html#a30b35c705b101865c16a69f75ae93429" title=" " alt="" coords="688,392,896,420"/>
 <area shape="poly" id="edge70_Node000002_Node000066" title=" " alt="" coords="926,392,898,396,895,392,930,389"/>
-<area shape="rect" id="Node000124" href="$classDeliveryLedger.html#a91f994411888b694be1e8ee14e7456e5" title=" " alt="" coords="692,323,892,368"/>
-<area shape="poly" id="edge111_Node000002_Node000124" title=" " alt="" coords="926,363,894,360,891,355,930,360"/>
+<area shape="rect" id="Node000125" href="$classDeliveryLedger.html#a91f994411888b694be1e8ee14e7456e5" title=" " alt="" coords="692,323,892,368"/>
+<area shape="poly" id="edge111_Node000002_Node000125" title=" " alt="" coords="926,363,894,360,891,355,930,360"/>
 <area shape="rect" id="Node000004" href="$classDeliveryLedger.html#a44de53878cbba86854a49ddb5a8d8e4e" title="Flush any completed local day&#39;s bolus and basal subtotals into one DAILY_TOTAL log entry." alt="" coords="428,2135,628,2180"/>
 <area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="783,1484,726,1659,643,1892,587,2031,541,2136,537,2133,582,2029,638,1890,721,1658,780,1489"/>
 <area shape="rect" id="Node000005" href="$classDeliveryLedger.html#acb7ed3e0b0158b7accf21ceac7369cc7" title="Finalize an in&#45;flight delivery, record it in rolling history and log, and clear the in&#45;flight marker." alt="" coords="120,833,354,861"/>
@@ -160,5 +160,5 @@
 <area shape="poly" id="edge108_Node000067_Node000062" title=" " alt="" coords="522,1127,508,1194,479,1276,459,1320,434,1361,404,1400,369,1433,346,1447,320,1455,273,1461,269,1457,319,1450,343,1442,365,1429,400,1396,429,1358,454,1317,474,1274,503,1192,520,1132"/>
 <area shape="poly" id="edge91_Node000067_Node000064" title=" " alt="" coords="520,1071,497,893,458,635,435,506,411,393,387,307,376,279,365,262,342,246,316,238,265,233,262,229,317,232,345,242,369,259,381,277,392,306,416,392,440,505,463,635,502,893,525,1071"/>
 <area shape="poly" id="edge109_Node000067_Node000065" title=" " alt="" coords="519,1071,439,562,392,285,375,195,365,158,345,143,321,135,273,129,270,125,322,129,347,139,369,155,380,194,397,284,444,561,525,1071"/>
-<area shape="poly" id="edge112_Node000124_Node000033" title=" " alt="" coords="674,347,643,348,639,344,678,344"/>
+<area shape="poly" id="edge112_Node000125_Node000033" title=" " alt="" coords="674,347,643,348,639,344,678,344"/>
 </map>

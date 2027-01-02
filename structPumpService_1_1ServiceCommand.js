@@ -2,6 +2,7 @@ var structPumpService_1_1ServiceCommand =
 [
     [ "alarmAck", "structPumpService_1_1ServiceCommand.html#a30572dd27314b3aab39fb73e5b15cd8e", null ],
     [ "alarmSnooze", "structPumpService_1_1ServiceCommand.html#a8fec6df5715a5ddb18316942258a622a", null ],
+    [ "annunciationIdBase", "structPumpService_1_1ServiceCommand.html#aeca2730214cac780feed7d16bccd4073", null ],
     [ "basalProfile", "structPumpService_1_1ServiceCommand.html#a0d121214bac4c2c360d7fd5de61c2b9a", null ],
     [ "bolus", "structPumpService_1_1ServiceCommand.html#a78ff0467a64dfdb70430c4f1a3b612f9", null ],
     [ "confirmPhoneZone", "structPumpService_1_1ServiceCommand.html#a3b47fe898ee9d10a01cf6237703a473a", null ],

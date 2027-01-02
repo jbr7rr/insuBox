@@ -170,6 +170,7 @@ var hierarchy =
     [ "hmi_ui::MainScreenCallbacks", "structhmi__ui_1_1MainScreenCallbacks.html", null ],
     [ "PumpService::mCommandQueue", "structPumpService_1_1mCommandQueue.html", null ],
     [ "PumpService::mHistoryPageQueue", "structPumpService_1_1mHistoryPageQueue.html", null ],
+    [ "PumpService::mInitDone", "structPumpService_1_1mInitDone.html", null ],
     [ "MockPowerGpio", "classMockPowerGpio.html", null ],
     [ "MockZephyrGpioPwm", "classMockZephyrGpioPwm.html", null ],
     [ "Motor", "classMotor.html", null ],

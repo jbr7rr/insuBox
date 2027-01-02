@@ -11,5 +11,6 @@ var PumpService_8h =
     [ "PumpService::PendingAnnunciationLog", "structPumpService_1_1PendingAnnunciationLog.html", "structPumpService_1_1PendingAnnunciationLog" ],
     [ "PumpService::mCommandQueue", "structPumpService_1_1mCommandQueue.html", null ],
     [ "PumpService::mHistoryPageQueue", "structPumpService_1_1mHistoryPageQueue.html", null ],
+    [ "PumpService::mInitDone", "structPumpService_1_1mInitDone.html", null ],
     [ "PumpService::LoggedTbr", "structPumpService_1_1LoggedTbr.html", "structPumpService_1_1LoggedTbr" ]
 ];

@@ -1,9 +1,9 @@
 <map id="PumpService::closeUnclosedTbrOnBootLocked" name="PumpService::closeUnclosedTbrOnBootLocked">
-<area shape="rect" id="Node000001" title=" " alt="" coords="808,36,1017,81"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="808,40,1017,85"/>
 <area shape="rect" id="Node000002" href="$classPumpService.html#a5dd67641de966cf0ae0fbc32d8a5f632" title=" " alt="" coords="552,5,760,50"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="790,44,761,43,761,38,796,44"/>
-<area shape="rect" id="Node000005" href="$classPumpService.html#acf416da6faabd3b3a9166beb6a16bd60" title="Initialize ledger, safety supervisor, basal scheduler, pump device, and event subscriptions." alt="" coords="588,74,724,102"/>
-<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="796,72,724,83,724,77,790,72"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="790,46,761,44,761,39,796,46"/>
+<area shape="rect" id="Node000005" href="$classPumpService.html#ab2a997916b5e467369976be0bdbda105" title=" " alt="" coords="562,75,750,119"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="795,78,751,87,751,82,790,79"/>
 <area shape="rect" id="Node000003" href="$classPumpService.html#a3744b6282e97defd0583e63592afafc4" title=" " alt="" coords="268,14,504,42"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="533,28,505,30,504,25,539,27"/>
 <area shape="rect" id="Node000004" href="$classPumpService.html#a5d8631fffcc1289392576d95e207d4ec" title=" " alt="" coords="5,5,220,50"/>
