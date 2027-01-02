@@ -113,9 +113,7 @@ namespace
         st.pump.deliveryReady = true;
         st.pump.deliveredLastHourUnits = 4.35f;
         st.pump.safetyLimits = SafetyLimits::defaultsFor(PatientType::ADULT);
-        st.pump.basalProfile.segmentCount = 2U;
-        st.pump.basalProfile.segments[0] = BasalSegment{0U, 0.75f};
-        st.pump.basalProfile.segments[1] = BasalSegment{360U, 1.05f};
+        st.pump.totalDailyBasalUnits = 23.4f;
         st.hasBatteryState = true;
         st.battery.socPercent = 84U;
         st.battery.voltageMv = 3980U;

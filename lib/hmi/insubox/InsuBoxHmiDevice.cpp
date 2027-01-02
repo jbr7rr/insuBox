@@ -334,6 +334,7 @@ void InsuBoxHmiDevice::clearActiveScreen()
     mOnMenuScreen = false;
     mOnTherapyMenu = false;
     mMenuHasAlerts = false;
+    mPendingBasalEditorTemplate = 0U;
     mMenuList = nullptr;
     lv_obj_clean(lv_screen_active());
 }
@@ -869,17 +870,44 @@ void InsuBoxHmiDevice::showTbrScreen()
 
 void InsuBoxHmiDevice::showBasalEditorScreen()
 {
+    const uint8_t activeTemplate = mState.hasPumpState ? mState.pump.activeBasalTemplate : 0U;
+    if (!mState.hasPumpState || !BasalProfileTemplates::isValidTemplateNumber(activeTemplate))
+    {
+        return;
+    }
+    mPendingBasalEditorTemplate = activeTemplate;
+    mHmiCallback.basalTemplateReadRequest(activeTemplate);
+}
+
+void InsuBoxHmiDevice::onBasalTemplateView(const BasalTemplateView &view)
+{
+    if (!mOnTherapyMenu || mActiveOverlayKind != ActiveOverlayKind::NONE || mPendingBasalEditorTemplate == 0U ||
+        view.templateNumber != mPendingBasalEditorTemplate)
+    {
+        return;
+    }
+    mPendingBasalEditorTemplate = 0U;
+    if (!view.accepted || view.revision == 0U || !BasalProfileTemplates::isValidTemplateNumber(view.templateNumber))
+    {
+        return;
+    }
+    openBasalEditorScreen(view.profile, view.templateNumber, view.revision);
+}
+
+void InsuBoxHmiDevice::openBasalEditorScreen(const BasalProfile &profile, uint8_t templateNumber,
+                                             uint32_t expectedRevision)
+{
     clearActiveScreen();
 
     hmi_ui::BasalEditorCallbacks callbacks{};
     callbacks.userData = this;
-    callbacks.onSave = [](void *userData, const BasalProfile &profile, uint8_t templateNumber,
-                          uint32_t expectedRevision) {
+    callbacks.onSave = [](void *userData, const BasalProfile &savedProfile, uint8_t savedTemplate,
+                          uint32_t savedRevision) {
         auto *device = static_cast<InsuBoxHmiDevice *>(userData);
         if (device != nullptr)
         {
-            LOG_INF("Basal schedule save confirmed (%u segments)", static_cast<unsigned>(profile.segmentCount));
-            device->mHmiCallback.basalProfileUpdateRequest(profile, templateNumber, expectedRevision);
+            LOG_INF("Basal schedule save confirmed (%u segments)", static_cast<unsigned>(savedProfile.segmentCount));
+            device->mHmiCallback.basalProfileUpdateRequest(savedProfile, savedTemplate, savedRevision);
             device->showMainScreen();
         }
     };
@@ -891,7 +919,7 @@ void InsuBoxHmiDevice::showBasalEditorScreen()
         }
     };
 
-    mBasalEditorScreen.create(lv_screen_active(), mState, callbacks);
+    mBasalEditorScreen.create(lv_screen_active(), mState, profile, templateNumber, expectedRevision, callbacks);
 }
 
 void InsuBoxHmiDevice::showSafetyLimitsScreen()

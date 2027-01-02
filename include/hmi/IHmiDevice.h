@@ -92,6 +92,16 @@ public:
                                            uint32_t expectedRevision = 0U) = 0;
 
     /**
+     * @brief Request reading one basal profile template from the pump.
+     *
+     * @param templateNumber 1-based template slot (`1..BasalProfileTemplates::COUNT`).
+     */
+    virtual void basalTemplateReadRequest(uint8_t templateNumber)
+    {
+        (void)templateNumber;
+    }
+
+    /**
      * @brief Request updating persisted patient-type and therapy safety limits.
      *
      * @param limits Validated safety limits configuration to persist and enforce.
@@ -225,6 +235,16 @@ public:
      * @param state Coherent snapshot of pump, power, alarm, Bluetooth, and AID display state.
      */
     virtual void onStateUpdated(const HmiState &state) = 0;
+
+    /**
+     * @brief Handle a basal profile template loaded from the pump in response to `basalTemplateReadRequest()`.
+     *
+     * @param view Loaded template view (profile, template number, revision, and status).
+     */
+    virtual void onBasalTemplateView(const BasalTemplateView &view)
+    {
+        (void)view;
+    }
 };
 
 #endif // IHMI_DEVICE_H

@@ -335,7 +335,7 @@ struct PumpTherapySnapshot
     float effectiveBasalRateUph{0.0f};
     float deliveredLastHourUnits{0.0f};
     TempBasalRate activeTbr{};
-    BasalProfile basalProfile{};             ///< Active profile only; inactive templates use dedicated commands.
+    float totalDailyBasalUnits{0.0f};        ///< Total daily basal of the active template, or 0 when none is active.
     uint8_t activeBasalTemplate{1U};         ///< Active 1-based template number.
     uint8_t configuredBasalTemplates{0x01U}; ///< Bit `(templateNumber - 1)` for each configured slot.
     uint32_t basalTemplateRevision{0U};      ///< Changes with every accepted template mutation, including RAM clamps.

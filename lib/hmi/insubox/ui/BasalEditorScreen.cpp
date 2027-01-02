@@ -26,7 +26,9 @@ namespace hmi_ui
         return static_cast<uint8_t>((count + SEGMENTS_PER_PAGE - 1U) / SEGMENTS_PER_PAGE);
     }
 
-    void BasalEditorScreen::create(lv_obj_t *parent, const HmiState &state, const BasalEditorCallbacks &callbacks)
+    void BasalEditorScreen::create(lv_obj_t *parent, const HmiState &state, const BasalProfile &profile,
+                                   uint8_t templateNumber, uint32_t expectedRevision,
+                                   const BasalEditorCallbacks &callbacks)
     {
         reset();
         if (parent == nullptr)
@@ -37,9 +39,9 @@ namespace hmi_ui
         mParent = parent;
         mCallbacks = callbacks;
         mMaxRateCentiUph = resolveMaxBasalRateCentiUph(state);
-        mLiveProfile = state.hasPumpState ? state.pump.basalProfile : BasalProfile{};
-        mTemplateNumber = state.hasPumpState ? state.pump.activeBasalTemplate : 0U;
-        mExpectedRevision = state.hasPumpState ? state.pump.basalTemplateRevision : 0U;
+        mLiveProfile = profile;
+        mTemplateNumber = templateNumber;
+        mExpectedRevision = expectedRevision;
         mDraft.loadFrom(mLiveProfile);
         mFocusedListIndex = 0U;
         mPageIndex = 0U;

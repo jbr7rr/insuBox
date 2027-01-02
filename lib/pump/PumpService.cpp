@@ -698,7 +698,8 @@ void PumpService::buildTherapySnapshotLocked(PumpTherapySnapshot &outSnapshot) c
     outSnapshot.lastBolusId = mLastBolusId;
     outSnapshot.deliveredLastHourUnits = (now > 0) ? mLedger.getDeliveredWithinWindow(now, 3600) : 0.0f;
     outSnapshot.activeTbr = mBasalScheduler.getTempBasalRate();
-    outSnapshot.basalProfile = mLedger.getBasalProfile();
+    outSnapshot.totalDailyBasalUnits =
+        mLedger.getBasalTemplates().hasActiveTemplate() ? mLedger.getBasalProfile().totalDailyUnits() : 0.0f;
     outSnapshot.activeBasalTemplate = mLedger.getBasalTemplates().activeTemplate;
     outSnapshot.configuredBasalTemplates = mLedger.getBasalTemplates().configuredMask();
     outSnapshot.basalTemplateRevision = mLedger.getBasalTemplateRevision();

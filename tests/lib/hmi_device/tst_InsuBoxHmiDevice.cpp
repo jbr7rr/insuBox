@@ -20,6 +20,8 @@ namespace
         int refused{0};
         int clockJumpAcks{0};
         int alarmAcks{0};
+        int basalTemplateReads{0};
+        uint8_t lastReadTemplate{0U};
 
         void stopBolusRequest() override
         {
@@ -49,6 +51,11 @@ namespace
             ++therapyResumes;
         }
         void basalProfileUpdateRequest(const BasalProfile &, uint8_t, uint32_t) override {}
+        void basalTemplateReadRequest(uint8_t templateNumber) override
+        {
+            ++basalTemplateReads;
+            lastReadTemplate = templateNumber;
+        }
         void safetyLimitsUpdateRequest(const SafetyLimits &) override {}
         void enterUpdateModeRequest() override {}
         void setDateTimeRequest(time_t) override {}
@@ -78,6 +85,7 @@ namespace
         using InsuBoxHmiDevice::InsuBoxHmiDevice;
         using InsuBoxHmiDevice::isDisplayOn;
         using InsuBoxHmiDevice::isKeylocked;
+        using InsuBoxHmiDevice::onBasalTemplateView;
         using InsuBoxHmiDevice::onStateUpdated;
         using InsuBoxHmiDevice::setDisplayPower;
     };
@@ -126,6 +134,7 @@ namespace
         static TestableHmiDevice *sDevice;
         static uint32_t sZoneChanges;
         static uint32_t sProfileChanges;
+        static uint32_t sCalibrationOutcomes;
         HmiState mState{};
 
         static void SetUpTestSuite()
@@ -147,6 +156,7 @@ namespace
             mState.pump.timeZone.source = TimeZoneSource::OTHER;
             mState.pump.phoneZoneChanges = sZoneChanges;
             mState.pump.phoneProfileChanges = sProfileChanges;
+            mState.calibrationOutcomeSequence = sCalibrationOutcomes;
             update();
         }
 
@@ -229,6 +239,7 @@ namespace
     TestableHmiDevice *InsuBoxHmiDeviceTest::sDevice{nullptr};
     uint32_t InsuBoxHmiDeviceTest::sZoneChanges{0U};
     uint32_t InsuBoxHmiDeviceTest::sProfileChanges{0U};
+    uint32_t InsuBoxHmiDeviceTest::sCalibrationOutcomes{0U};
 } // namespace
 
 TEST_F(InsuBoxHmiDeviceTest, stopDialog_Should_StayInCharge_When_ThePhoneChangesTheZone)
@@ -707,30 +718,86 @@ TEST_F(InsuBoxHmiDeviceTest, CalibrateSensorMenuGatesOnRetractedAndShowsConfirmA
     mState.pump.activeMode = PumpActiveMode::IDLE;
     mState.hasCalibrationProgress = false;
     mState.lastCalibrationOutcome = CalibrationOutcome::ABORTED;
-    ++mState.calibrationOutcomeSequence;
+    mState.calibrationOutcomeSequence = ++sCalibrationOutcomes;
     update();
     EXPECT_TRUE(shows("Calibration Stopped"));
     press(INPUT_KEY_ENTER);
 
     mState.lastCalibrationOutcome = CalibrationOutcome::FAILED;
-    ++mState.calibrationOutcomeSequence;
+    mState.calibrationOutcomeSequence = ++sCalibrationOutcomes;
     update();
     EXPECT_TRUE(shows("Calibration Failed"));
     press(INPUT_KEY_ENTER);
 
     mState.pump.calibrated = true;
     mState.lastCalibrationOutcome = CalibrationOutcome::PASSED_RETRACT_NEEDED;
-    ++mState.calibrationOutcomeSequence;
+    mState.calibrationOutcomeSequence = ++sCalibrationOutcomes;
     update();
     EXPECT_TRUE(shows("Calibrated"));
     EXPECT_TRUE(shows("Retract before reservoir"));
     press(INPUT_KEY_ENTER);
 
     mState.lastCalibrationOutcome = CalibrationOutcome::PASSED;
-    ++mState.calibrationOutcomeSequence;
+    mState.calibrationOutcomeSequence = ++sCalibrationOutcomes;
     update();
     EXPECT_TRUE(shows("Calibration OK"));
     press(INPUT_KEY_ENTER);
+}
+
+TEST_F(InsuBoxHmiDeviceTest, basalEditor_Should_StayClosedUntilValidTemplateAndRevisionLoad)
+{
+    // Arrange: open Therapy menu with no pump state available
+    const int readsBefore = sCallback.basalTemplateReads;
+    mState.hasPumpState = false;
+    mState.pump.activeBasalTemplate = 2U;
+    update();
+    press(INPUT_KEY_DOWN);  // Focus Menu button on MainScreen
+    press(INPUT_KEY_ENTER); // Open Menu (focuses Therapy)
+    ASSERT_TRUE(shows("Therapy"));
+    press(INPUT_KEY_ENTER); // Open Therapy menu
+    ASSERT_TRUE(shows("Basal Schedule"));
+
+    // Act 1: selecting Basal Schedule without pump state must neither request nor open the editor
+    press(INPUT_KEY_DOWN); // Focus Basal Schedule
+    press(INPUT_KEY_ENTER);
+    EXPECT_EQ(sCallback.basalTemplateReads, readsBefore);
+    EXPECT_TRUE(shows("Basal Schedule"));
+
+    // Act 2: selecting Basal Schedule with no active template must neither request nor open the editor
+    mState.hasPumpState = true;
+    mState.pump.activeBasalTemplate = BasalProfileTemplates::NO_ACTIVE_TEMPLATE;
+    update();
+    press(INPUT_KEY_ENTER);
+    EXPECT_EQ(sCallback.basalTemplateReads, readsBefore);
+    EXPECT_TRUE(shows("Basal Schedule"));
+
+    // Act 3: set valid active template, request load, reject zero-revision view, then accept valid view
+    mState.pump.activeBasalTemplate = 2U;
+    update();
+    press(INPUT_KEY_ENTER);
+    ASSERT_EQ(sCallback.basalTemplateReads, readsBefore + 1);
+    EXPECT_EQ(sCallback.lastReadTemplate, 2U);
+
+    BasalProfile profile{};
+    profile.segmentCount = 1U;
+    profile.segments[0] = BasalSegment{0U, 0.75f};
+    onQueue([&profile]() {
+        sDevice->onBasalTemplateView(BasalTemplateView{RequestId{RequestSource::PUMP_SCREEN, 1U}, 2U, true,
+                                                       SafetyRejectReason::NONE, 0U, profile});
+    });
+    EXPECT_TRUE(shows("Basal Schedule"));
+
+    // Re-request and deliver valid template + non-zero revision
+    press(INPUT_KEY_ENTER);
+    onQueue([&profile]() {
+        sDevice->onBasalTemplateView(BasalTemplateView{RequestId{RequestSource::PUMP_SCREEN, 2U}, 2U, true,
+                                                       SafetyRejectReason::NONE, 5U, profile});
+    });
+    EXPECT_TRUE(shows("00:00"));
+    EXPECT_TRUE(shows("0.75"));
+
+    // Cleanup: return to main screen
+    onQueue([]() { sDevice->onStateUpdated(HmiState{}); });
 }
 
 extern const lv_image_dsc_t logo_flat_displ;

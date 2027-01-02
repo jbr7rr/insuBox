@@ -44,10 +44,14 @@ namespace hmi_ui
          * @brief Build the basal schedule editor inside @p parent.
          *
          * @param parent Active LVGL screen object.
-         * @param state Current HMI state supplying the live basal profile and safety limits.
+         * @param state Current HMI state supplying safety limits.
+         * @param profile Loaded basal profile to edit.
+         * @param templateNumber 1-based template number being edited.
+         * @param expectedRevision Revision captured when the template was loaded.
          * @param callbacks User action callbacks.
          */
-        void create(lv_obj_t *parent, const HmiState &state, const BasalEditorCallbacks &callbacks);
+        void create(lv_obj_t *parent, const HmiState &state, const BasalProfile &profile, uint8_t templateNumber,
+                    uint32_t expectedRevision, const BasalEditorCallbacks &callbacks);
 
         /**
          * @brief Clear internal widget pointers before the parent screen is cleaned.

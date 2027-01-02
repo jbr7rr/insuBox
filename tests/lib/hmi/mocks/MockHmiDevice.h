@@ -9,4 +9,5 @@ public:
     MOCK_METHOD(void, onBtBluetoothStateChanged, (struct bt_conn * conn, BtState state), (override));
     MOCK_METHOD(void, onBtPairingStateChanged, (const BtPairingStateChanged &pairing), (override));
     MOCK_METHOD(void, onStateUpdated, (const HmiState &state), (override));
+    MOCK_METHOD(void, onBasalTemplateView, (const BasalTemplateView &view), (override));
 };

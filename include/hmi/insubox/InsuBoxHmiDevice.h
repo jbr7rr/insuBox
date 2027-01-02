@@ -64,6 +64,7 @@ protected:
     void onBtBluetoothStateChanged(struct bt_conn *conn, BtState state) override;
     void onBtPairingStateChanged(const BtPairingStateChanged &pairing) override;
     void onStateUpdated(const HmiState &state) override;
+    void onBasalTemplateView(const BasalTemplateView &view) override;
     void setDisplayPower(bool on);
     bool isDisplayOn() const;
     bool isKeylocked() const;
@@ -109,6 +110,7 @@ private:
     bool mOnTherapyMenu = false;
     bool mTherapyMenuStopped = false; ///< What the open Therapy menu shows.
     bool mMenuHasAlerts = false;
+    uint8_t mPendingBasalEditorTemplate{0U};
     lv_obj_t *mMenuList{nullptr};
     HmiState mState{};
 
@@ -173,6 +175,7 @@ private:
     lv_obj_t *addTherapyStateItem(lv_obj_t *list);
     void showTbrScreen();
     void showBasalEditorScreen();
+    void openBasalEditorScreen(const BasalProfile &profile, uint8_t templateNumber, uint32_t expectedRevision);
     void showSafetyLimitsScreen();
     void showSafetyLimitsHoldConfirmScreen(const SafetyLimits &limits);
     void showStatusScreen();

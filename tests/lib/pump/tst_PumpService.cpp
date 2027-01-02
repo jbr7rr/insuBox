@@ -4373,12 +4373,14 @@ TEST_F(TherapyRequestTest, basalProfile_Should_BeAnswered_And_CountedForThePhone
     // Act and assert
     dispatchAndFlush(BasalProfileUpdate{tooHigh, PHONE_REQUEST});
     expectAnswer(RequestKind::BASAL_PROFILE, SafetyRejectReason::EXCEEDS_MAX_BASAL_RATE);
-    EXPECT_FLOAT_EQ(mSnapshot.basalProfile.segments[0].rateUph, 3.0f);
+    EXPECT_FLOAT_EQ(mService.getDeliveryLedger().getBasalProfile().segments[0].rateUph, 3.0f);
+    EXPECT_FLOAT_EQ(mSnapshot.totalDailyBasalUnits, 72.0f);
     EXPECT_EQ(mSnapshot.phoneProfileChanges, 0U);
 
     dispatchAndFlush(BasalProfileUpdate{profile, PHONE_REQUEST});
     expectAnswer(RequestKind::BASAL_PROFILE, SafetyRejectReason::NONE);
-    EXPECT_FLOAT_EQ(mSnapshot.basalProfile.segments[0].rateUph, 1.0f);
+    EXPECT_FLOAT_EQ(mService.getDeliveryLedger().getBasalProfile().segments[0].rateUph, 1.0f);
+    EXPECT_FLOAT_EQ(mSnapshot.totalDailyBasalUnits, 24.0f);
     EXPECT_EQ(mSnapshot.phoneProfileChanges, 1U);
 
     dispatchAndFlush(BasalProfileUpdate{profile});
@@ -4409,7 +4411,8 @@ TEST_F(TherapyRequestTest, basalTemplateActivation_Should_ClampTargetAndSynchron
     EXPECT_EQ(mSnapshot.activeBasalTemplate, 2U);
     EXPECT_EQ(mSnapshot.configuredBasalTemplates, 0x03U);
     EXPECT_GT(mSnapshot.basalTemplateRevision, previousRevision);
-    EXPECT_FLOAT_EQ(mSnapshot.basalProfile.segments[0].rateUph, 2.0f);
+    EXPECT_FLOAT_EQ(mService.getDeliveryLedger().getBasalProfile().segments[0].rateUph, 2.0f);
+    EXPECT_FLOAT_EQ(mSnapshot.totalDailyBasalUnits, 48.0f);
     EXPECT_FLOAT_EQ(mService.getBasalScheduler().getProfile().segments[0].rateUph, 2.0f);
     EXPECT_EQ(mSnapshot.phoneProfileChanges, 1U);
 
@@ -4440,7 +4443,8 @@ TEST_F(TherapyRequestTest, basalTemplateActivationWriteFailure_Should_KeepPrevio
     expectAnswer(RequestKind::BASAL_TEMPLATE_ACTIVATE, SafetyRejectReason::STORAGE_ERROR);
     EXPECT_EQ(mSnapshot.activeBasalTemplate, 1U);
     EXPECT_EQ(mSnapshot.basalTemplateRevision, previousRevision);
-    EXPECT_FLOAT_EQ(mSnapshot.basalProfile.segments[0].rateUph, 3.0f);
+    EXPECT_FLOAT_EQ(mService.getDeliveryLedger().getBasalProfile().segments[0].rateUph, 3.0f);
+    EXPECT_FLOAT_EQ(mSnapshot.totalDailyBasalUnits, 72.0f);
     EXPECT_FLOAT_EQ(mService.getBasalScheduler().getProfile().segments[0].rateUph, 3.0f);
     EXPECT_FLOAT_EQ(mService.getDeliveryLedger().getBasalTemplates().slot(2U).segments[0].rateUph, 4.0f);
 }
@@ -4467,7 +4471,7 @@ TEST_F(TherapyRequestTest, basalTemplateRead_Should_ReturnOnlyRequestedProfile)
     EXPECT_FLOAT_EQ(views[0].profile.segments[0].rateUph, 4.0f);
     EXPECT_EQ(mSnapshot.activeBasalTemplate, 1U);
     EXPECT_EQ(mSnapshot.basalTemplateRevision, previousRevision);
-    EXPECT_FLOAT_EQ(mSnapshot.basalProfile.segments[0].rateUph, 3.0f);
+    EXPECT_FLOAT_EQ(mService.getDeliveryLedger().getBasalProfile().segments[0].rateUph, 3.0f);
 
     // Act and assert: an unconfigured slot is refused without changing the active snapshot.
     dispatchAndFlush(BasalTemplateRead{3U, PHONE_REQUEST});
@@ -4481,7 +4485,7 @@ TEST_F(TherapyRequestTest, basalTemplateEdit_Should_RejectStaleTemplateAndRevisi
     // Arrange: a screen draft belongs to template 1 and its opening revision.
     const uint8_t draftTemplate = mSnapshot.activeBasalTemplate;
     const uint32_t draftRevision = mSnapshot.basalTemplateRevision;
-    BasalProfile profile = mSnapshot.basalProfile;
+    BasalProfile profile = mService.getDeliveryLedger().getBasalProfile();
     profile.segments[0].rateUph = 0.5f;
     dispatchAndFlush(BasalProfileUpdate{profile, {}, 2U});
     dispatchAndFlush(BasalTemplateActivate{2U, {}});
@@ -4519,6 +4523,38 @@ TEST_F(TherapyRequestTest, basalTemplateEdit_Should_RejectStaleTemplateAndRevisi
     ASSERT_EQ(mAnswers.size(), 1U);
     EXPECT_EQ(mAnswers[0].reason, SafetyRejectReason::NONE);
     EXPECT_FLOAT_EQ(mService.getBasalScheduler().getProfile().segments[0].rateUph, 2.5f);
+}
+
+TEST_F(TherapyRequestTest, basalTemplateEdit_Should_RejectStaleDraft_When_PhoneActivatesAfterClear)
+{
+    // Arrange: configure slot 2 at 0.5 U/h, stop therapy, clear active selection, then activate slot 2 from phone
+    BasalProfile slot2 = mService.getDeliveryLedger().getBasalProfile();
+    slot2.segments[0].rateUph = 0.5f;
+    dispatchAndFlush(BasalProfileUpdate{slot2, {}, 2U});
+    dispatchAndFlush(StopTherapy{});
+    dispatchAndFlush(ClearActiveBasalTemplate{});
+    ASSERT_EQ(mSnapshot.activeBasalTemplate, BasalProfileTemplates::NO_ACTIVE_TEMPLATE);
+    const uint32_t preActivationRevision = mSnapshot.basalTemplateRevision;
+    ASSERT_GT(preActivationRevision, 0U);
+    dispatchAndFlush(BasalTemplateActivate{2U, PHONE_REQUEST});
+    ASSERT_EQ(mSnapshot.activeBasalTemplate, 2U);
+    mAnswers.clear();
+
+    // Act: a stale screen save carrying the pre-activation revision must be rejected
+    BasalProfile staleEdit = slot2;
+    staleEdit.segments[0].rateUph = 2.5f;
+    dispatchAndFlush(
+        BasalProfileUpdate{staleEdit, RequestId{RequestSource::PUMP_SCREEN, 43U}, 2U, preActivationRevision});
+
+    // Assert
+    ASSERT_EQ(mAnswers.size(), 1U);
+    EXPECT_EQ(mAnswers[0].request.source, RequestSource::PUMP_SCREEN);
+    EXPECT_EQ(mAnswers[0].request.number, 43U);
+    EXPECT_EQ(mAnswers[0].kind, RequestKind::BASAL_PROFILE);
+    EXPECT_FALSE(mAnswers[0].accepted);
+    EXPECT_EQ(mAnswers[0].reason, SafetyRejectReason::STALE_REQUEST);
+    EXPECT_FLOAT_EQ(mService.getDeliveryLedger().getBasalTemplates().slot(2U).segments[0].rateUph, 0.5f);
+    EXPECT_FLOAT_EQ(mService.getBasalScheduler().getProfile().segments[0].rateUph, 0.5f);
 }
 
 TEST_F(TherapyRequestTest, basalLimitReduction_Should_BeAtomicOnStorageFailure)
@@ -4691,7 +4727,7 @@ TEST_F(TherapyRequestTest, phoneRequests_Should_BeRefused_When_TheyWaitedTooLong
     EXPECT_TRUE(mSnapshot.therapyStopped);
     sendLate(BasalProfileUpdate{profile, PHONE_REQUEST});
     expectAnswer(RequestKind::BASAL_PROFILE, SafetyRejectReason::REQUEST_TOO_OLD);
-    EXPECT_FLOAT_EQ(mSnapshot.basalProfile.segments[0].rateUph, 3.0f);
+    EXPECT_FLOAT_EQ(mService.getDeliveryLedger().getBasalProfile().segments[0].rateUph, 3.0f);
     dispatchAndFlush(ResumeTherapy{PHONE_REQUEST});
     expectAnswer(RequestKind::RESUME_THERAPY, SafetyRejectReason::NONE);
     sendLate(TempBasalRequest{1.0f, 30U, mClock.now(), PHONE_REQUEST});
