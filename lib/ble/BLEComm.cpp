@@ -21,17 +21,28 @@ std::array<int64_t, CONFIG_IB_BT_MAX_CLIENT_CONNECTIONS> BLEComm::mSecureDeadlin
 struct k_work BLEComm::advertisingWork;
 struct k_work BLEComm::replacePhoneWork;
 struct k_work BLEComm::forgetPhoneWork;
+struct k_work BLEComm::flightModeWork;
+struct k_work BLEComm::btEnabledWork;
+struct k_work_delayable BLEComm::btDisableWork;
 struct k_work_delayable BLEComm::pairingWindowWork;
 struct k_work_delayable BLEComm::linkCheckWork;
 utils::mutex BLEComm::mConnectionsMutex;
 atomic_t BLEComm::mPairingOpen = ATOMIC_INIT(0);
+atomic_t BLEComm::mFlightMode = ATOMIC_INIT(0);
+atomic_t BLEComm::mRequestedFlightMode = ATOMIC_INIT(0);
+atomic_t BLEComm::mFlightModeFromPhone = ATOMIC_INIT(0);
+atomic_t BLEComm::mAsyncEnabling = ATOMIC_INIT(0);
+atomic_t BLEComm::mBtReadyErr = ATOMIC_INIT(0);
 atomic_t BLEComm::mAdvertisingRetry = ATOMIC_INIT(0);
+bool BLEComm::mSettingsLoadedOnce = false;
 bt_addr_le_t BLEComm::mPairedPhone = {};
 
 K_SEM_DEFINE(BLEComm::semBtReady, 0, 1);
 
 namespace
 {
+    // Fallback delay before forcing bt_disable() if a disconnecting peer does not acknowledge termination.
+    constexpr k_timeout_t FLIGHT_MODE_DISABLE_GRACE = K_MSEC(500);
     // Let the "pairing failed" reply reach the phone before the link is closed.
     constexpr k_timeout_t FAILED_LINK_GRACE = K_MSEC(500);
     constexpr k_timeout_t UNSECURED_LINK_TIMEOUT = K_SECONDS(CONFIG_IB_BT_UNSECURED_LINK_TIMEOUT_SEC);
@@ -67,6 +78,10 @@ namespace
     BondList listBonds()
     {
         BondList list{};
+        if (!bt_is_ready())
+        {
+            return list;
+        }
         bt_foreach_bond(
             BT_ID_DEFAULT,
             [](const struct bt_bond_info *info, void *userData) {
@@ -143,9 +158,10 @@ void BLEComm::connected(struct bt_conn *conn, uint8_t err)
 bool BLEComm::acceptClient(struct bt_conn *conn)
 {
     const bool bonded = bt_le_bond_exists(BT_ID_DEFAULT, bt_conn_get_dst(conn));
-    if (!ble_pairing_policy::mayConnect(atomic_get(&mPairingOpen) != 0, bonded))
+    const bool flightMode = atomic_get(&mFlightMode) != 0;
+    if (!ble_pairing_policy::mayConnect(atomic_get(&mPairingOpen) != 0, bonded, flightMode))
     {
-        LOG_WRN("Unknown device refused: pairing window is closed");
+        LOG_WRN("Connection refused: %s", flightMode ? "flight mode active" : "pairing window is closed");
         return false;
     }
 
@@ -206,14 +222,28 @@ void BLEComm::disconnected(struct bt_conn *conn, uint8_t reason)
     if (!removeClient(conn))
     {
         // A refused device was never announced as connected.
-        k_work_submit(&advertisingWork);
+        if (atomic_get(&mFlightMode) == 0)
+        {
+            k_work_submit(&advertisingWork);
+        }
         return;
     }
 
-    k_work_submit(&advertisingWork);
+    const size_t remaining = clientCount();
+    if (atomic_get(&mFlightMode) != 0)
+    {
+        if (remaining == 0U)
+        {
+            (void)k_work_reschedule(&btDisableWork, K_NO_WAIT);
+        }
+    }
+    else
+    {
+        k_work_submit(&advertisingWork);
+    }
     if (mDispatcher)
     {
-        const auto others = static_cast<uint8_t>(clientCount());
+        const auto others = static_cast<uint8_t>(remaining);
         mDispatcher->dispatch<BtBluetoothStateChanged>({conn, BtState::BT_STATE_DISCONNECTED, others});
     }
 }
@@ -244,12 +274,17 @@ void BLEComm::recycled(void)
 
 void BLEComm::btReady(int err)
 {
+    atomic_set(&mBtReadyErr, err);
     if (err != 0)
     {
         LOG_ERR("Bluetooth failed to initialise: %d", err);
-        // TODO: Handle errors
     }
 
+    if (atomic_cas(&mAsyncEnabling, 1, 0))
+    {
+        k_work_submit(&btEnabledWork);
+        return;
+    }
     k_sem_give(&semBtReady);
 }
 
@@ -258,6 +293,9 @@ void BLEComm::initWork()
     k_work_init(&advertisingWork, advertisingWorkHandler);
     k_work_init(&replacePhoneWork, replacePhoneWorkHandler);
     k_work_init(&forgetPhoneWork, forgetPhoneWorkHandler);
+    k_work_init(&flightModeWork, flightModeWorkHandler);
+    k_work_init(&btEnabledWork, btEnabledWorkHandler);
+    k_work_init_delayable(&btDisableWork, btDisableWorkHandler);
     k_work_init_delayable(&pairingWindowWork, pairingWindowWorkHandler);
     k_work_init_delayable(&linkCheckWork, linkCheckWorkHandler);
 }
@@ -272,10 +310,134 @@ void BLEComm::subscribeEvents()
     bool ok = mDispatcher->subscribe<BtPassKeyConfirmResponse>(BLEComm::onBtPassKeyConfirmResponse);
     ok = mDispatcher->subscribe<BtPairingModeRequest>(BLEComm::onBtPairingModeRequest) && ok;
     ok = mDispatcher->subscribe<BtForgetPhoneRequest>(BLEComm::onBtForgetPhoneRequest) && ok;
+    ok = mDispatcher->subscribe<BtFlightModeRequest>(BLEComm::onBtFlightModeRequest) && ok;
+    ok = mDispatcher->subscribe<BtFlightModeStatusRequest>(BLEComm::onBtFlightModeStatusRequest) && ok;
     if (!ok)
     {
         LOG_ERR("BLEComm failed to subscribe to all events");
     }
+}
+
+void BLEComm::loadFlightModeSetting()
+{
+    if (!IS_ENABLED(CONFIG_SETTINGS))
+    {
+        return;
+    }
+    const int initErr = settings_subsys_init();
+    if (initErr != 0)
+    {
+        LOG_ERR("Failed to init settings subsystem (%d): failing closed to flight mode", initErr);
+        atomic_set(&mFlightMode, 1);
+        atomic_set(&mRequestedFlightMode, 1);
+        return;
+    }
+    uint8_t stored = 0U;
+    const ssize_t len = settings_load_one(ble_pairing_policy::FLIGHT_MODE_SETTING_KEY, &stored, sizeof(stored));
+    const bool enabled = ble_pairing_policy::decodeFlightModeSetting(len, stored);
+    atomic_set(&mFlightMode, enabled ? 1 : 0);
+    atomic_set(&mRequestedFlightMode, enabled ? 1 : 0);
+    if (enabled)
+    {
+        LOG_INF("Flight mode restored from storage (len=%zd, val=%u)", len, static_cast<unsigned>(stored));
+    }
+}
+
+void BLEComm::finishBluetoothEnable()
+{
+    if (IS_ENABLED(CONFIG_SETTINGS))
+    {
+        if (!mSettingsLoadedOnce)
+        {
+            settings_load();
+            mSettingsLoadedOnce = true;
+        }
+        else
+        {
+            settings_load_subtree("bt");
+        }
+    }
+    if (device_identity::publish() != 0)
+    {
+        LOG_ERR("The phone cannot read this pump's serial number");
+    }
+    LOG_DBG("Bluetooth initialized");
+}
+
+bool BLEComm::enableBluetoothSync()
+{
+    if (bt_is_ready())
+    {
+        return true;
+    }
+    k_sem_reset(&semBtReady);
+    atomic_set(&mBtReadyErr, 0);
+
+    const int err = bt_enable(btReady);
+    if (err != 0)
+    {
+        LOG_ERR("Bluetooth enable failed: %d", err);
+        return false;
+    }
+
+    k_sem_take(&semBtReady, K_FOREVER);
+    if (atomic_get(&mBtReadyErr) != 0)
+    {
+        return false;
+    }
+
+    finishBluetoothEnable();
+    return true;
+}
+
+static int persistFlightMode(bool enable)
+{
+    if (!IS_ENABLED(CONFIG_SETTINGS))
+    {
+        return 0;
+    }
+    const uint8_t value = enable ? 1U : 0U;
+    return settings_save_one(ble_pairing_policy::FLIGHT_MODE_SETTING_KEY, &value, sizeof(value));
+}
+
+void BLEComm::disableBluetooth()
+{
+    const bool fromPhone = atomic_set(&mFlightModeFromPhone, 0) != 0;
+    if (!bt_is_ready())
+    {
+        publishFlightModeState(true, fromPhone);
+        return;
+    }
+    if (IS_ENABLED(CONFIG_BT_USERCHAN))
+    {
+        // Zephyr's POSIX userchan driver does not abort its rx_thread in uc_close(), so a subsequent
+        // bt_enable() overwrites the running thread control block and stalls. Keep the transport open on
+        // native_sim while policy, adv stop, and disconnect keep the simulated radio silent.
+        if (clientCount() == 0U)
+        {
+            LOG_INF("Flight mode active: Bluetooth disabled");
+            publishFlightModeState(true, fromPhone);
+            return;
+        }
+        LOG_ERR("Client still connected on native_sim; reverting flight mode");
+    }
+    else
+    {
+        const int err = bt_disable();
+        if (err == 0 || err == -EALREADY)
+        {
+            LOG_INF("Flight mode active: Bluetooth disabled");
+            publishFlightModeState(true, fromPhone);
+            return;
+        }
+        LOG_ERR("bt_disable failed (%d); reverting flight mode", err);
+    }
+
+    atomic_set(&mFlightMode, 0);
+    atomic_set(&mRequestedFlightMode, 0);
+    (void)persistFlightMode(false);
+    publishFlightModeState(false, false);
+    k_work_submit(&advertisingWork);
 }
 
 void BLEComm::init(EventDispatcher *dispatcher)
@@ -286,9 +448,7 @@ void BLEComm::init(EventDispatcher *dispatcher)
     subscribeEvents();
 
     LOG_INF("Bluetooth initialising");
-    int err = 0;
-
-    err = bt_conn_auth_cb_register(&connAuthCallbacks);
+    int err = bt_conn_auth_cb_register(&connAuthCallbacks);
     if (err)
     {
         LOG_ERR("Failed to register auth callback: %d", err);
@@ -300,27 +460,22 @@ void BLEComm::init(EventDispatcher *dispatcher)
         LOG_ERR("Failed to register auth info callback: %d", err);
     }
 
-    err = bt_enable(btReady);
-    if (err)
+    bt_conn_cb_register(&connCallbacks);
+
+    loadFlightModeSetting();
+    if (atomic_get(&mFlightMode) != 0)
     {
-        LOG_ERR("Bluetooth enable failed: %d", err);
+        LOG_INF("Flight mode active at boot: skipping bt_enable");
+        publishFlightModeState(true, false);
         return;
     }
 
-    k_sem_take(&semBtReady, K_FOREVER);
-
-    if (IS_ENABLED(CONFIG_SETTINGS))
+    if (!enableBluetoothSync())
     {
-        settings_load();
+        return;
     }
-    if (device_identity::publish() != 0)
-    {
-        LOG_ERR("The phone cannot read this pump's serial number");
-    }
-    LOG_DBG("Bluetooth initialized");
 
-    bt_conn_cb_register(&connCallbacks);
-
+    publishFlightModeState(false, false);
     k_work_submit(&advertisingWork);
 }
 
@@ -366,9 +521,10 @@ enum bt_security_err BLEComm::pairingAccept(struct bt_conn *conn, const struct b
         return BT_SECURITY_ERR_PAIR_NOT_ALLOWED;
     }
     const bool isPeripheral = (info.role == BT_CONN_ROLE_PERIPHERAL);
-    if (!ble_pairing_policy::mayPair(atomic_get(&mPairingOpen) != 0, isPeripheral))
+    const bool flightMode = atomic_get(&mFlightMode) != 0;
+    if (!ble_pairing_policy::mayPair(atomic_get(&mPairingOpen) != 0, isPeripheral, flightMode))
     {
-        LOG_WRN("Pairing refused: pairing window is closed");
+        LOG_WRN("Pairing refused: %s", flightMode ? "flight mode active" : "pairing window is closed");
         return BT_SECURITY_ERR_PAIR_NOT_ALLOWED;
     }
     return BT_SECURITY_ERR_SUCCESS;
@@ -430,6 +586,12 @@ void BLEComm::onBtPairingModeRequest(const BtPairingModeRequest &request)
 {
     if (request.enable)
     {
+        if (atomic_get(&mFlightMode) != 0)
+        {
+            LOG_WRN("Pairing window refused: flight mode is active");
+            publishPairingState(BtPairingState::CLOSED, nullptr);
+            return;
+        }
         LOG_INF("Pairing window open for %d s", CONFIG_IB_BT_PAIRING_WINDOW_SEC);
         (void)k_work_reschedule(&pairingWindowWork, PAIRING_WINDOW);
         atomic_set(&mPairingOpen, 1);
@@ -447,6 +609,176 @@ void BLEComm::onBtForgetPhoneRequest(const BtForgetPhoneRequest &request)
 {
     ARG_UNUSED(request);
     k_work_submit(&forgetPhoneWork);
+}
+
+void BLEComm::onBtFlightModeRequest(const BtFlightModeRequest &request)
+{
+    atomic_set(&mRequestedFlightMode, request.enable ? 1 : 0);
+    atomic_set(&mFlightModeFromPhone, (request.enable && request.fromPhone) ? 1 : 0);
+    k_work_submit(&flightModeWork);
+}
+
+void BLEComm::onBtFlightModeStatusRequest(const BtFlightModeStatusRequest &request)
+{
+    ARG_UNUSED(request);
+    publishFlightModeState(atomic_get(&mFlightMode) != 0, false);
+}
+
+void BLEComm::publishFlightModeState(bool enabled, bool fromPhone)
+{
+    if (mDispatcher != nullptr)
+    {
+        mDispatcher->dispatch<BtFlightModeStateChanged>({enabled, fromPhone});
+    }
+}
+
+void BLEComm::disconnectAllClients()
+{
+    std::array<struct bt_conn *, CONFIG_IB_BT_MAX_CLIENT_CONNECTIONS> active{};
+    {
+        utils::lock_guard<utils::mutex> lock(mConnectionsMutex);
+        for (size_t i = 0U; i < mClientConnections.size(); ++i)
+        {
+            if (mClientConnections[i] != nullptr)
+            {
+                active[i] = bt_conn_ref(mClientConnections[i]);
+            }
+        }
+    }
+    for (auto *conn : active)
+    {
+        if (conn == nullptr)
+        {
+            continue;
+        }
+        const int err = bt_conn_disconnect(conn, BT_HCI_ERR_REMOTE_USER_TERM_CONN);
+        if (err && err != -ENOTCONN)
+        {
+            LOG_ERR("Failed to disconnect client for flight mode: %d", err);
+        }
+        bt_conn_unref(conn);
+    }
+}
+
+void BLEComm::btEnabledWorkHandler(struct k_work *work)
+{
+    ARG_UNUSED(work);
+    if (atomic_get(&mBtReadyErr) != 0)
+    {
+        LOG_ERR("Async Bluetooth enable failed (%d); staying in flight mode",
+                static_cast<int>(atomic_get(&mBtReadyErr)));
+        atomic_set(&mFlightMode, 1);
+        atomic_set(&mRequestedFlightMode, 1);
+        publishFlightModeState(true, false);
+        return;
+    }
+
+    finishBluetoothEnable();
+
+    // If flight mode was re-requested while bt_enable() was in flight, shut back down cleanly.
+    if (atomic_get(&mRequestedFlightMode) != 0)
+    {
+        disableBluetooth();
+        return;
+    }
+
+    if (persistFlightMode(false) != 0)
+    {
+        LOG_ERR("Failed to clear persisted flight mode");
+    }
+    atomic_set(&mFlightMode, 0);
+    publishFlightModeState(false, false);
+    LOG_INF("Flight mode disabled: BLE ready");
+    k_work_submit(&advertisingWork);
+}
+
+void BLEComm::btDisableWorkHandler(struct k_work *work)
+{
+    ARG_UNUSED(work);
+    if (atomic_get(&mFlightMode) != 0)
+    {
+        disableBluetooth();
+    }
+}
+
+void BLEComm::flightModeWorkHandler(struct k_work *work)
+{
+    ARG_UNUSED(work);
+    const bool enable = atomic_get(&mRequestedFlightMode) != 0;
+    const bool wasEnabled = atomic_get(&mFlightMode) != 0;
+
+    if (enable)
+    {
+        const int saveErr = persistFlightMode(true);
+        if (saveErr != 0)
+        {
+            LOG_ERR("Failed to persist flight mode (%d); refusing transition", saveErr);
+            atomic_set(&mFlightModeFromPhone, 0);
+            atomic_set(&mRequestedFlightMode, wasEnabled ? 1 : 0);
+            publishFlightModeState(wasEnabled, false);
+            return;
+        }
+
+        atomic_set(&mFlightMode, 1);
+        LOG_INF("Flight mode requested (%s): turning BLE radio off",
+                (atomic_get(&mFlightModeFromPhone) != 0) ? "phone" : "pump");
+        if (atomic_cas(&mPairingOpen, 1, 0))
+        {
+            (void)k_work_cancel_delayable(&pairingWindowWork);
+            publishPairingState(BtPairingState::CLOSED, nullptr);
+        }
+        if (bt_is_ready())
+        {
+            (void)bt_le_adv_stop();
+            if (clientCount() > 0U)
+            {
+                disconnectAllClients();
+                (void)k_work_reschedule(&btDisableWork, FLIGHT_MODE_DISABLE_GRACE);
+            }
+            else
+            {
+                disableBluetooth();
+            }
+        }
+        else if (atomic_get(&mAsyncEnabling) == 0)
+        {
+            publishFlightModeState(true, atomic_set(&mFlightModeFromPhone, 0) != 0);
+        }
+        return;
+    }
+
+    (void)k_work_cancel_delayable(&btDisableWork);
+    if (wasEnabled)
+    {
+        LOG_INF("Flight mode disabled: resuming BLE");
+    }
+    if (!bt_is_ready())
+    {
+        if (!atomic_cas(&mAsyncEnabling, 0, 1))
+        {
+            return;
+        }
+        atomic_set(&mBtReadyErr, 0);
+        const int err = bt_enable(btReady);
+        if (err != 0)
+        {
+            atomic_set(&mAsyncEnabling, 0);
+            LOG_ERR("Failed to start Bluetooth re-enable (%d); staying in flight mode", err);
+            atomic_set(&mFlightMode, 1);
+            atomic_set(&mRequestedFlightMode, 1);
+            publishFlightModeState(true, false);
+        }
+        return;
+    }
+
+    if (persistFlightMode(false) != 0)
+    {
+        LOG_ERR("Failed to clear persisted flight mode");
+    }
+    atomic_set(&mFlightMode, 0);
+    publishFlightModeState(false, false);
+    LOG_INF("Flight mode disabled: BLE ready");
+    k_work_submit(&advertisingWork);
 }
 
 void BLEComm::pairingWindowWorkHandler(struct k_work *work)
@@ -490,6 +822,11 @@ void BLEComm::replacePhoneWorkHandler(struct k_work *work)
 void BLEComm::forgetPhoneWorkHandler(struct k_work *work)
 {
     ARG_UNUSED(work);
+    if (!bt_is_ready())
+    {
+        LOG_WRN("Cannot forget phone while Bluetooth is disabled");
+        return;
+    }
     const BondList bonds = listBonds();
     LOG_INF("Forgetting %u bonded phone(s)", static_cast<unsigned>(bonds.count));
     for (size_t i = 0U; i < bonds.count; ++i)
@@ -644,6 +981,10 @@ int BLEComm::fillAcceptList()
 void BLEComm::advertisingWorkHandler(struct k_work *work)
 {
     ARG_UNUSED(work);
+    if (!bt_is_ready())
+    {
+        return;
+    }
     // Always restart: the accept list can only change while advertising is stopped.
     int err = bt_le_adv_stop();
     if (err)
@@ -651,8 +992,9 @@ void BLEComm::advertisingWorkHandler(struct k_work *work)
         LOG_WRN("Advertising failed to stop (ret %d)", err);
     }
 
-    const auto mode = ble_pairing_policy::advertisingMode(atomic_get(&mPairingOpen) != 0, listBonds().count > 0U,
-                                                          clientCount(), mClientConnections.size());
+    const auto mode =
+        ble_pairing_policy::advertisingMode(atomic_get(&mPairingOpen) != 0, listBonds().count > 0U, clientCount(),
+                                            mClientConnections.size(), atomic_get(&mFlightMode) != 0);
     switch (mode)
     {
     case ble_pairing_policy::AdvertisingMode::PAIRING:

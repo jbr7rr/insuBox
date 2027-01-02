@@ -1347,6 +1347,13 @@ void InsuBoxHmiDevice::showSettingsScreen()
             device->showPairPhoneScreen();
         }
     };
+    callbacks.onSetFlightMode = [](void *userData, bool enable) {
+        auto *device = static_cast<InsuBoxHmiDevice *>(userData);
+        if (device != nullptr)
+        {
+            device->mHmiCallback.setFlightModeRequest(enable);
+        }
+    };
     callbacks.onOpenTime = [](void *userData) {
         auto *device = static_cast<InsuBoxHmiDevice *>(userData);
         if (device != nullptr)
@@ -1773,6 +1780,13 @@ void InsuBoxHmiDevice::refreshNotifications()
         showRejectionOverlay(mState.lastRejection);
         return;
     }
+
+    if (mState.phoneFlightModeSequence != mLastHandledPhoneFlightModeSeq)
+    {
+        mLastHandledPhoneFlightModeSeq = mState.phoneFlightModeSequence;
+        showFlightModeNoticeOverlay();
+        return;
+    }
     refreshPhoneNotices();
     syncKeylockOverlay();
 }
@@ -2001,6 +2015,19 @@ void InsuBoxHmiDevice::showRejectionOverlay(const SafetyRejectionEvent &rejectio
     content.severity = AlarmSeverity::WARNING;
     content.title = msg.title;
     content.detail = msg.detail;
+    content.buttonText = "OK";
+    showNoticeOverlay(content);
+}
+
+void InsuBoxHmiDevice::showFlightModeNoticeOverlay()
+{
+    mHmiCallback.playChime(AudioTone::HMI_CONFIRM);
+
+    hmi_ui::AlarmOverlayContent content{};
+    content.severity = AlarmSeverity::WARNING;
+    content.title = "Flight Mode ON";
+    content.detail = "Radio off. Exit in Settings.";
+    content.badge = "FLT";
     content.buttonText = "OK";
     showNoticeOverlay(content);
 }

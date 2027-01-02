@@ -426,6 +426,17 @@ namespace
         return service->handleBtStatusCmd(sh);
     }
 
+    int cmdBtFlight(const struct shell *sh, size_t argc, char **argv)
+    {
+        ShellService *service = nullptr;
+        int err = getActiveService(sh, &service);
+        if (err != 0)
+        {
+            return err;
+        }
+        return service->handleBtFlightCmd(sh, argc, argv);
+    }
+
     int cmdStatus(const struct shell *sh, size_t argc, char **argv)
     {
         ARG_UNUSED(argc);
@@ -471,7 +482,9 @@ namespace
         SHELL_CMD_ARG(pair, NULL, "Open the phone pairing window", cmdBtPair, 1, 0),
         SHELL_CMD_ARG(cancel, NULL, "Close the phone pairing window", cmdBtCancel, 1, 0),
         SHELL_CMD_ARG(forget, NULL, "Remove the paired phone", cmdBtForget, 1, 0),
-        SHELL_CMD_ARG(status, NULL, "Show BT connection and pairing status", cmdBtStatus, 1, 0), SHELL_SUBCMD_SET_END);
+        SHELL_CMD_ARG(status, NULL, "Show BT connection and pairing status", cmdBtStatus, 1, 0),
+        SHELL_CMD_ARG(flight, NULL, "Flight mode: ib bt flight <on|off|status>", cmdBtFlight, 2, 0),
+        SHELL_SUBCMD_SET_END);
 
     SHELL_STATIC_SUBCMD_SET_CREATE(
         subIbCmds, SHELL_CMD_ARG(bolus, NULL, "Request bolus delivery: ib bolus <units>", cmdBolus, 2, 0),
@@ -499,13 +512,15 @@ ShellService::ShellService(EventDispatcher &dispatcher) : mDispatcher(dispatcher
         [this](const BtBluetoothStateChanged &state) { onBtBluetoothStateChanged(state); });
     const bool subPairing = mDispatcher.subscribe<BtPairingStateChanged>(
         [this](const BtPairingStateChanged &pairing) { onBtPairingStateChanged(pairing); });
+    const bool subFlight = mDispatcher.subscribe<BtFlightModeStateChanged>(
+        [this](const BtFlightModeStateChanged &flightMode) { onBtFlightModeStateChanged(flightMode); });
     const bool subBolusProgress = mDispatcher.subscribe<BolusProgressUpdate>(
         [this](const BolusProgressUpdate &update) { onBolusProgressUpdate(update); });
     const bool subPumpSnapshot = mDispatcher.subscribe<PumpTherapySnapshot>(
         [this](const PumpTherapySnapshot &snapshot) { onPumpTherapySnapshot(snapshot); });
     const bool subAnnunciation = mDispatcher.subscribe<PumpAnnunciationStatus>(onPumpAnnunciation);
 
-    if (!subPasskey || !subBtState || !subPairing)
+    if (!subPasskey || !subBtState || !subPairing || !subFlight)
     {
         LOG_ERR("Failed to subscribe ShellService to BT events");
     }
@@ -526,6 +541,7 @@ ShellService::~ShellService()
 void ShellService::init()
 {
     LOG_INF("Initializing ShellService (use 'ib --help' for commands)");
+    mDispatcher.dispatch<BtFlightModeStatusRequest>({});
 }
 
 ShellService *ShellService::getInstance()
@@ -674,12 +690,14 @@ int ShellService::handleBtStatusCmd(const struct shell *sh)
     std::optional<BtPairingStateChanged> pairing;
     bool hasPending = false;
     unsigned int passkey = 0;
+    bool flightMode = false;
     {
         utils::lock_guard<utils::mutex> lock(mMutex);
         btState = mLastBtState;
         pairing = mLastPairingState;
         hasPending = mHasPendingPairing;
         passkey = mPendingPasskey;
+        flightMode = mFlightMode;
     }
 
     const char *stateStr = "unknown";
@@ -689,6 +707,7 @@ int ShellService::handleBtStatusCmd(const struct shell *sh)
     }
 
     shell_print(sh, "BT state: %s", stateStr);
+    shell_print(sh, "Flight mode: %s", flightMode ? "on" : "off");
     const bool windowOpen = pairing.has_value() && pairing->remainingSec > 0U;
     shell_print(sh, "Pairing window: %s", windowOpen ? "open" : "closed");
     if (hasPending)
@@ -700,6 +719,46 @@ int ShellService::handleBtStatusCmd(const struct shell *sh)
         shell_print(sh, "Pending pairing: none");
     }
     return 0;
+}
+
+int ShellService::handleBtFlightCmd(const struct shell *sh, size_t argc, char **argv)
+{
+    if (sh == nullptr || mInstance != this)
+    {
+        LOG_ERR("Invalid BT flight command context");
+        return -EINVAL;
+    }
+    if (argc < 2U || argv == nullptr || argv[1] == nullptr)
+    {
+        shell_error(sh, "Usage: ib bt flight <on|off|status>");
+        return -EINVAL;
+    }
+
+    if (strcmp(argv[1], "status") == 0)
+    {
+        bool flightMode = false;
+        {
+            utils::lock_guard<utils::mutex> lock(mMutex);
+            flightMode = mFlightMode;
+        }
+        shell_print(sh, "Flight mode: %s", flightMode ? "on" : "off");
+        return 0;
+    }
+    if (strcmp(argv[1], "on") == 0)
+    {
+        mDispatcher.dispatch<BtFlightModeRequest>({true, false});
+        shell_print(sh, "Dispatched BtFlightModeRequest: enable=true");
+        return 0;
+    }
+    if (strcmp(argv[1], "off") == 0)
+    {
+        mDispatcher.dispatch<BtFlightModeRequest>({false, false});
+        shell_print(sh, "Dispatched BtFlightModeRequest: enable=false");
+        return 0;
+    }
+
+    shell_error(sh, "Usage: ib bt flight <on|off|status>");
+    return -EINVAL;
 }
 
 int ShellService::handleStatusCmd(const struct shell *sh)
@@ -796,6 +855,12 @@ int ShellService::handleDispatchCmd(const struct shell *sh, size_t argc, char **
 
     shell_error(sh, "Unknown event '%s' (run 'ib dispatch' to list events)", argv[1]);
     return -ENOENT;
+}
+
+void ShellService::onBtFlightModeStateChanged(const BtFlightModeStateChanged &flightMode)
+{
+    utils::lock_guard<utils::mutex> lock(mMutex);
+    mFlightMode = flightMode.enabled;
 }
 
 void ShellService::onPassKeyConfirmRequest(const BtPassKeyConfirmRequest &request)

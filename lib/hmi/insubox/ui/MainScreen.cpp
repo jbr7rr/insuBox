@@ -313,7 +313,12 @@ namespace hmi_ui
 
         char iconBuf[16];
         const bool usb = state.pump.usbConnected || state.battery.usbConnected;
-        if (usb && state.btConnected)
+        if (state.flightMode)
+        {
+            snprintf(iconBuf, sizeof(iconBuf), usb ? LV_SYMBOL_USB " FLT" : "FLT");
+            lv_obj_set_style_text_color(mIconsLabel, colorAmber(), LV_PART_MAIN);
+        }
+        else if (usb && state.btConnected)
         {
             snprintf(iconBuf, sizeof(iconBuf), LV_SYMBOL_USB " " LV_SYMBOL_BLUETOOTH);
             lv_obj_set_style_text_color(mIconsLabel, colorAmber(), LV_PART_MAIN);

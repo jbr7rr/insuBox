@@ -123,6 +123,7 @@ private:
     uint32_t mLastHandledRejectionSeq{0U};
     uint32_t mLastHandledCanceledBolusSeq{0U};
     uint32_t mLastHandledCalibrationOutcomeSeq{0U};
+    uint32_t mLastHandledPhoneFlightModeSeq{0U};
     uint32_t mLastHandledPhoneZoneChange{0U};
     uint32_t mLastHandledPhoneProfileChange{0U};
     std::optional<PhoneTimeZone> mAskedPhoneZone{}; ///< The phone's zone in the open question.
@@ -211,6 +212,7 @@ private:
     void showAlarmOverlay(const AlarmMetadata &alarm, uint8_t unackCount);
     void showCanceledBolusOverlay(const CanceledBolusSummary &summary);
     void showCalibrationResultOverlay(CalibrationOutcome outcome);
+    void showFlightModeNoticeOverlay();
     void showRejectionOverlay(const SafetyRejectionEvent &rejection);
     void showStopConfirmOverlay();
     lv_obj_t *createMenuPage(const char *title, lv_event_cb_t backCb);

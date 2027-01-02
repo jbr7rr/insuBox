@@ -54,6 +54,7 @@ public:
 protected:
     void userBtPairingResponse(struct bt_conn *conn, bool accepted) override;
     void btPairingModeRequest(bool enable) override;
+    void setFlightModeRequest(bool enable) override;
     void bolusRequest(float amount, time_t timestamp) override;
     void stopBolusRequest() override;
     void retractRequest() override;

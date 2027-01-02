@@ -89,6 +89,8 @@ struct HmiState
     CanceledBolusSummary lastCanceledBolus{};
 
     bool btConnected{false};
+    bool flightMode{false};
+    uint32_t phoneFlightModeSequence{0U};
 
     SafetyRejectionEvent lastRejection{};
     uint32_t rejectionSequence{0U};

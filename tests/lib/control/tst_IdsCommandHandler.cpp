@@ -550,3 +550,21 @@ TEST_F(IdsCommandHandlerTest, alarms_Should_BeSnoozedAndConfirmedById)
     expectRefused({0x69, 0x0F, 0x34, 0x12}, NOT_APPLICABLE); // Confirmed already
     expectRefused({0x99, 0x0F, 0x34, 0x12}, NOT_APPLICABLE);
 }
+
+TEST_F(IdsCommandHandlerTest, setFlightMode_Should_ReturnSuccessAndFlagEntryWithoutPumpEvent)
+{
+    // Act
+    const auto outcome = send({0x66, 0x0F});
+
+    // Assert
+    EXPECT_EQ(bytes(outcome.response), code(0x0F66, 0x0F));
+    EXPECT_TRUE(outcome.enterFlightMode);
+    EXPECT_TRUE(std::holds_alternative<std::monostate>(outcome.event));
+    EXPECT_FALSE(mHandler.isWaiting());
+
+    // Extra operand bytes are rejected with INVALID_OPERAND and do not enter flight mode.
+    const auto bad = send({0x66, 0x0F, 0x00});
+    EXPECT_EQ(bytes(bad.response), code(0x0F66, INVALID));
+    EXPECT_FALSE(bad.enterFlightMode);
+    EXPECT_TRUE(std::holds_alternative<std::monostate>(bad.event));
+}

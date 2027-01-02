@@ -28,6 +28,7 @@ public:
         IdsPacket response{};  ///< Empty while the pump still has to answer, see `onAnswer()`.
         size_t dataPackets{0}; ///< Number of `dataPacket()`s to notify before the response.
         IdsCommandEvent event{};
+        bool enterFlightMode{false}; ///< True when `Set Flight Mode` succeeded and radio should disable after confirm.
     };
 
     /**

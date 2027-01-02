@@ -3,6 +3,8 @@
 #include "IdsCommandHandler.h"
 #include "IdsReadModel.h"
 #include "bt_ids.h"
+#include <ble/BlePairingPolicy.h>
+#include <ble/BleServiceMessages.h>
 #include <control/bt_ids/InsulinDeliveryDevice.h>
 
 #include <algorithm>
@@ -86,6 +88,7 @@ namespace
     IdsCommandHandler sHandler;
     Indication sReader{};
     Indication sCommand{};
+    bool sFlightModePendingConfirm = false;
     HistoryExport sExport;
     Indication sRecordAccess{};
     const struct bt_gatt_attr *sHistoryDataAttr = nullptr;
@@ -340,6 +343,39 @@ namespace
         }
     }
 
+    int persistFlightMode(bool enable)
+    {
+        if (!IS_ENABLED(CONFIG_SETTINGS))
+        {
+            return 0;
+        }
+        const uint8_t value = enable ? 1U : 0U;
+        return settings_save_one(ble_pairing_policy::FLIGHT_MODE_SETTING_KEY, &value, sizeof(value));
+    }
+
+    void onFlightModeIndicated(struct bt_conn *conn, struct bt_gatt_indicate_params *params, uint8_t err)
+    {
+        ARG_UNUSED(conn);
+        ARG_UNUSED(params);
+        bool trigger = false;
+        {
+            utils::lock_guard lock(sMutex);
+            trigger = sFlightModePendingConfirm;
+            sFlightModePendingConfirm = false;
+        }
+        if (!trigger)
+        {
+            return;
+        }
+        if (err == 0U && sDispatcher != nullptr)
+        {
+            sDispatcher->dispatch<BtFlightModeRequest>({true, true});
+            return;
+        }
+        // Indication was not confirmed by the phone: revert pre-persisted flight mode flag.
+        (void)persistFlightMode(false);
+    }
+
     /**
      * @brief Answer the phone's last request.
      * @return True when it has to be tried again later.
@@ -347,6 +383,7 @@ namespace
     bool sendResponse(Indication &indication)
     {
         struct bt_conn *conn = nullptr;
+        bt_gatt_indicate_func_t onConfirm = nullptr;
         {
             utils::lock_guard lock(sMutex);
             if (!indication.pending || sProcedureConn == nullptr)
@@ -360,9 +397,13 @@ namespace
             }
             indication.pending = false;
             indication.inFlight = true;
+            if (&indication == &sCommand && sFlightModePendingConfirm)
+            {
+                onConfirm = onFlightModeIndicated;
+            }
             conn = bt_conn_ref(sProcedureConn);
         }
-        const int err = send(conn, indication);
+        const int err = send(conn, indication, onConfirm);
         bt_conn_unref(conn);
         if (err == -ENOMEM)
         {
@@ -373,6 +414,14 @@ namespace
         }
         if (err != 0)
         {
+            if (onConfirm != nullptr)
+            {
+                {
+                    utils::lock_guard lock(sMutex);
+                    sFlightModePendingConfirm = false;
+                }
+                (void)persistFlightMode(false);
+            }
             release(indication); // The phone left or stopped listening. Allow the next request.
         }
         return false;
@@ -643,6 +692,25 @@ namespace
         }
         return attr;
     }
+
+    /// Resolve IDS GATT characteristic attributes. Caller holds `sMutex`.
+    void resolveGattAttributesLocked()
+    {
+        if (!bt_is_ready())
+        {
+            return;
+        }
+        for (size_t i = 0U; i < sValues.size(); ++i)
+        {
+            sValues[i].attr = findValue(VALUES[i].uuid);
+        }
+        sFeatures.attr = findValue(&FEATURES_UUID.uuid);
+        sReader.attr = findValue(&STATUS_READER_UUID.uuid);
+        sCommand.attr = findValue(&COMMAND_UUID.uuid);
+        sCommandDataAttr = findValue(&COMMAND_DATA_UUID.uuid);
+        sRecordAccess.attr = findValue(&RECORD_ACCESS_UUID.uuid);
+        sHistoryDataAttr = findValue(&HISTORY_DATA_UUID.uuid);
+    }
 } // namespace
 
 InsulinDeliveryDevice::InsulinDeliveryDevice() {}
@@ -670,11 +738,6 @@ void InsulinDeliveryDevice::init(EventDispatcher &dispatcher)
         sIdsStarted = true;
         sDispatcher = &dispatcher;
         sModel.setFirstAnnunciationId(firstId);
-        for (size_t i = 0U; i < sValues.size(); ++i)
-        {
-            sValues[i].attr = findValue(VALUES[i].uuid);
-        }
-        sFeatures.attr = findValue(&FEATURES_UUID.uuid);
         sFeatures.pending = false;
         sFeaturesPendingSave = false;
         sFeaturesSaveRetryAt = 0;
@@ -688,12 +751,19 @@ void InsulinDeliveryDevice::init(EventDispatcher &dispatcher)
             sConfirmedFeatures = std::nullopt;
             sFeaturesPendingReconnect = false;
         }
-        sReader.attr = findValue(&STATUS_READER_UUID.uuid);
-        sCommand.attr = findValue(&COMMAND_UUID.uuid);
-        sCommandDataAttr = findValue(&COMMAND_DATA_UUID.uuid);
-        sRecordAccess.attr = findValue(&RECORD_ACCESS_UUID.uuid);
-        sHistoryDataAttr = findValue(&HISTORY_DATA_UUID.uuid);
+        resolveGattAttributesLocked();
     }
+    (void)dispatcher.subscribe<BtFlightModeStateChanged>([](const BtFlightModeStateChanged &state) {
+        if (state.enabled)
+        {
+            return;
+        }
+        {
+            utils::lock_guard lock(sMutex);
+            resolveGattAttributesLocked();
+        }
+        (void)k_work_reschedule(&sIndicationWork, K_NO_WAIT);
+    });
     dispatcher.dispatch(AnnunciationIdBaseUpdated{firstId});
     bt_ids::init(*this);
     (void)k_work_reschedule(&sIndicationWork, K_NO_WAIT);
@@ -938,6 +1008,18 @@ ssize_t InsulinDeliveryDevice::onWriteCommandControlPoint(struct bt_conn *conn, 
         sDataEnd = outcome.dataPackets;
         sCommand.packet = outcome.response;
         sCommand.pending = outcome.response.length > 0U;
+        sFlightModePendingConfirm = outcome.enterFlightMode;
+        if (outcome.enterFlightMode)
+        {
+            const int persistErr = persistFlightMode(true);
+            if (persistErr != 0)
+            {
+                LOG_ERR("Cannot persist flight mode (%d): refusing IDS Set Flight Mode", persistErr);
+                sCommand.packet = ids_command_codec::responseCode(static_cast<uint16_t>(CommandOpCode::SET_FLIGHT_MODE),
+                                                                  CommandResponse::PROCEDURE_NOT_COMPLETED);
+                sFlightModePendingConfirm = false;
+            }
+        }
         event = outcome.event;
         if (const auto *bolus = std::get_if<BolusRequest>(&event))
         {

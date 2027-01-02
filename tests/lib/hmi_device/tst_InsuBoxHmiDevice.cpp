@@ -32,6 +32,8 @@ namespace
         uint8_t lastSavedTemplate{0U};
         uint32_t lastSavedRevision{0U};
         int retracts{0};
+        int flightModeRequests{0};
+        bool lastFlightModeEnable{false};
 
         void stopBolusRequest() override
         {
@@ -43,6 +45,11 @@ namespace
         }
         void userBtPairingResponse(struct bt_conn *, bool) override {}
         void btPairingModeRequest(bool) override {}
+        void setFlightModeRequest(bool enable) override
+        {
+            ++flightModeRequests;
+            lastFlightModeEnable = enable;
+        }
         void bolusRequest(float, time_t) override {}
         void retractRequest() override
         {
@@ -118,6 +125,7 @@ namespace
         using InsuBoxHmiDevice::onBasalTemplateView;
         using InsuBoxHmiDevice::onStateUpdated;
         using InsuBoxHmiDevice::setDisplayPower;
+        using InsuBoxHmiDevice::showMainScreen;
     };
 
     bool isShown(lv_obj_t *obj, const char *text)
@@ -1091,4 +1099,47 @@ TEST(BootSplashTest, writeSplashImage_Should_ExpandIndexedLogoIntoRgb565RowsAndP
 
     // Assert
     EXPECT_EQ(errRc, -EIO);
+}
+
+TEST_F(InsuBoxHmiDeviceTest, FlightModeFromPhoneShowsNoticeAndSettingsTogglesFlightMode)
+{
+    // Arrange: reset shared screen to MainScreen regardless of previous test state
+    onQueue([]() { sDevice->showMainScreen(); });
+    const int requestsBefore = sCallback.flightModeRequests;
+    mState.flightMode = true;
+    mState.phoneFlightModeSequence = 1U;
+
+    // Act: phone triggers flight mode -> notice overlay is displayed
+    update();
+
+    // Assert
+    EXPECT_TRUE(shows("Flight Mode ON"));
+
+    // Act: dismiss notice, open Menu -> Settings -> Flight Mode (currently ON) -> click disables it
+    press(INPUT_KEY_ENTER);
+    ASSERT_FALSE(shows("Flight Mode ON"));
+    press(INPUT_KEY_ENTER); // Open Menu
+    for (int i = 0; i < 8; ++i)
+    {
+        press(INPUT_KEY_DOWN); // Move down to Settings
+    }
+    press(INPUT_KEY_ENTER); // Open Settings
+    ASSERT_TRUE(shows("Flight Mode"));
+    press(INPUT_KEY_DOWN);  // Move from Phone Pairing to Flight Mode
+    press(INPUT_KEY_ENTER); // Toggle Flight Mode OFF
+
+    // Assert
+    EXPECT_EQ(sCallback.flightModeRequests, requestsBefore + 1);
+    EXPECT_FALSE(sCallback.lastFlightModeEnable);
+
+    // Act: re-enable Flight Mode from Settings -> confirm dialog -> Enable
+    mState.flightMode = false;
+    update();
+    press(INPUT_KEY_ENTER); // Open Flight Mode? confirm dialog
+    ASSERT_TRUE(shows("Flight Mode?"));
+    press(INPUT_KEY_ENTER); // Confirm Enable
+
+    // Assert
+    EXPECT_EQ(sCallback.flightModeRequests, requestsBefore + 2);
+    EXPECT_TRUE(sCallback.lastFlightModeEnable);
 }

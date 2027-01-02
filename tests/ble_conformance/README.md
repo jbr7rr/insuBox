@@ -61,7 +61,7 @@ The basal template tests in [`test_ids_command.py`](test_ids_command.py) cover r
 
 [`applicability.yaml`](applicability.yaml) records the ICS and IXIT choices, including the four unresolved IDS `4/1..4/4` labels and the initial state of the basal template slots.
 
-[`deviations.yaml`](deviations.yaml) records the Set Flight Mode deviation. `IDS/SEN/HDE/BV-02-C` uses one boot Reference Time record as its baseline because deletion is unsupported. The test verifies the baseline and filters each pattern after it.
+[`deviations.yaml`](deviations.yaml) is currently empty (no active conformance deviations). `IDS/SEN/HDE/BV-02-C` uses one boot Reference Time record as its baseline because deletion is unsupported. The test verifies the baseline and filters each pattern after it.
 
 All 14 applicable CTS cases now pass (`#74`, `#75`, and `#76` resolved): `Current Time` exposes local time when a time zone is set (UTC otherwise), illegal writes return ATT `0x80` (Data field ignored), and Current Time notifications are sent with matching adjust-reason bits. `CTS/SR/CSP/BV-05-C` and `BV-06-C` remain not applicable: the Reference Time Update service and its Get Reference Update command are absent, and no external reference time update source is implemented.
 

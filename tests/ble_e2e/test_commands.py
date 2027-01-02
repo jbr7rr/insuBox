@@ -96,8 +96,8 @@ async def test_commands_the_pump_cannot_do(pump, new_phone):
         with pytest.raises(ATT_Error):
             await commands[0].write_value(malformed, with_response=True)
 
-    flight_mode, pause = bytes.fromhex("660F"), bytes.fromhex("5A0F 3C")
-    assert await ask(commands, flight_mode) == result(flight_mode, NOT_SUPPORTED)
+    start_priming, pause = bytes.fromhex("A911"), bytes.fromhex("5A0F 3C")
+    assert await ask(commands, start_priming) == result(start_priming, NOT_SUPPORTED)
     assert await ask(commands, pause) == result(pause, INVALID)
     extended = bytes.fromhex("4B11 00 3C") + units(1) + units(1) + le16(30)
     assert await ask(commands, extended) == result(extended, INVALID)

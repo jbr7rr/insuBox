@@ -219,6 +219,7 @@ namespace
         case CommandOpCode::RESET_TEMPLATE_STATUS:
         case CommandOpCode::ACTIVATE_PROFILE_TEMPLATES:
             return parseTemplateList(reader, command);
+        case CommandOpCode::SET_FLIGHT_MODE:
         case CommandOpCode::CANCEL_TBR:
         case CommandOpCode::GET_AVAILABLE_BOLUSES:
         case CommandOpCode::GET_TEMPLATE_STATUS:

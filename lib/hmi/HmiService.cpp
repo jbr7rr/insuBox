@@ -199,6 +199,18 @@ bool HmiService::subscribeBluetoothEvents()
         k_work_submit_to_queue(&mWorkQueue, &mBtPairingStateTask.work);
     }) && ok;
 
+    ok = mDispatcher.subscribe<BtFlightModeStateChanged>([this](const BtFlightModeStateChanged &flightMode) {
+        {
+            utils::lock_guard lock(mStateMutex);
+            mState.flightMode = flightMode.enabled;
+            if (flightMode.enabled && flightMode.fromPhone)
+            {
+                ++mState.phoneFlightModeSequence;
+            }
+        }
+        k_work_submit_to_queue(&mWorkQueue, &mStateUpdateTask.work);
+    }) && ok;
+
     return ok;
 }
 
@@ -353,6 +365,7 @@ void HmiService::init()
     k_work_submit_to_queue(&mWorkQueue, &mInitTask.work);
     mDispatcher.dispatch(RequestPumpState{});
     mDispatcher.dispatch(RequestPowerState{});
+    mDispatcher.dispatch(BtFlightModeStatusRequest{});
 }
 
 HmiState HmiService::getState() const
@@ -380,6 +393,11 @@ void HmiService::userBtPairingResponse(struct bt_conn *conn, bool accepted)
 void HmiService::btPairingModeRequest(bool enable)
 {
     mDispatcher.dispatch<BtPairingModeRequest>({enable});
+}
+
+void HmiService::setFlightModeRequest(bool enable)
+{
+    mDispatcher.dispatch<BtFlightModeRequest>({enable, false});
 }
 
 void HmiService::bolusRequest(float amount, time_t timestamp)
