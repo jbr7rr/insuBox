@@ -66,10 +66,7 @@ PumpService::PumpService(EventDispatcher &dispatcher, IPumpDevice &pumpDevice, I
     k_work_init(&mInitWork.work, handleInitWork);
 
     mCommandWork.service = this;
-    k_work_init(&mCommandWork.work, [](struct k_work *work) {
-        auto *container = CONTAINER_OF(work, CommandWorkContainer, work);
-        container->service->processQueuedCommands();
-    });
+    k_work_init(&mCommandWork.work, handleCommandWork);
 
     mHmiAudioWork.service = this;
     k_work_init(&mHmiAudioWork.work, [](struct k_work *work) {
@@ -688,6 +685,12 @@ void PumpService::armBasalTick()
     {
         abortStartup(rc);
     }
+}
+
+void PumpService::handleCommandWork(struct k_work *work)
+{
+    auto *container = CONTAINER_OF(work, CommandWorkContainer, work);
+    container->service->processQueuedCommands();
 }
 
 void PumpService::handleInitWork(struct k_work *work)

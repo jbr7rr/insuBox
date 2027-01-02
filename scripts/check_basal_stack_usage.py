@@ -11,14 +11,14 @@ WORK_QUEUE_BYTES = 4096
 UNMODELED_BYTES = 1024
 REGISTER_BYTES_PER_FRAME = 112
 BOOT_HANDLER = "PumpService::handleInitWork(k_work*)"
-COMMAND_HANDLER = "PumpService::processQueuedCommands()"
+COMMAND_HANDLER = "PumpService::handleCommandWork(k_work*)"
 LEDGER_LOAD = "DeliveryLedger::loadAllState()"
 THERAPY_COMMIT = "DeliveryLedger::commitTherapyConfig("
 THERAPY_PERSIST = "DeliveryLedger::persistTherapyConfig("
 ZMS_WRITE = "ZmsStorage::write("
 ZMS_GC_PATH = ("zms_write", "zms_gc", "zms_add_empty_ate", "zms_flash_ate_wrt", "zms_flash_al_wrt")
 SYMBOL = re.compile(r"^([0-9a-f]+) <(.+)>:$", re.MULTILINE)
-STACK_SUBTRACT = re.compile(r"\bsub(?:\.w)?\s+sp, (?:sp, )?#(\d+)")
+STACK_SUBTRACT = re.compile(r"\bsub(?:\.?w)?\s+sp, (?:sp, )?#(\d+)")
 DIRECT_CALL = re.compile(r"\b(?:blx?|b(?:\.w)?)\s+([0-9a-f]+)\s+<")
 
 
@@ -50,8 +50,10 @@ def check(disassembly):
         return sum(map(int, STACK_SUBTRACT.findall(code))) + REGISTER_BYTES_PER_FRAME
 
     def worst_direct_path(start_prefix, target_prefix):
-        start_name = next(name for name in functions if name.startswith(start_prefix))
-        target_name = next(name for name in functions if name.startswith(target_prefix))
+        start_name = next((name for name in functions if name.startswith(start_prefix)), None)
+        target_name = next((name for name in functions if name.startswith(target_prefix)), None)
+        if start_name is None or target_name is None:
+            raise ValueError(f"Missing symbol for direct path {start_prefix} -> {target_prefix}")
         addr_to_name = {addr: name for name, (addr, _) in functions.items()}
         best = None
 

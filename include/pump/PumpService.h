@@ -231,6 +231,7 @@ private:
     void processQueuedCommands();
     void processHmiAudioWork();
     void processHistoryPageWork();
+    static void handleCommandWork(struct k_work *work);
     static void handleInitWork(struct k_work *work);
     void initializeOnWorkQueue();
     void abortStartup(int error);
