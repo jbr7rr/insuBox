@@ -1084,35 +1084,40 @@ async def test_IDS_SEN_CCP_BV_28_C(pump, new_phone):
     prior = await _expect_indication(
         channel, command.declaration.value_handle, message="prior Get Activated Profile Templates response"
     )
-    original_active = (
-        prior[3]
-        if len(prior) == 4 and prior[:3] == _op(GET_ACTIVATED_PROFILE_TEMPLATES_RESPONSE) + b"\x01"
-        else None
-    )
+    expected_zero = _op(GET_ACTIVATED_PROFILE_TEMPLATES_RESPONSE) + b"\x00"
+    if prior == expected_zero:
+        original_active = None
+    else:
+        assert len(prior) == 4 and prior[:3] == _op(GET_ACTIVATED_PROFILE_TEMPLATES_RESPONSE) + b"\x01", (
+            f"unexpected prior Get Activated Profile Templates response 0x{prior.hex()}"
+        )
+        original_active = prior[3]
     records = await _get_template_status(channel, command, data)
     start = _template_number(records)
-    template_number = next(
-        number for number, status in enumerate(records[0]["templates"], start) if status["configured"]
+    templates = records[0]["templates"]
+    template_number = (
+        original_active
+        if original_active is not None and templates[original_active - start]["configured"]
+        else next(number for number, status in enumerate(templates, start) if status["configured"])
     )
+
+    async def _read_activated():
+        _drain(channel)
+        await _send_command(channel, command, _op(GET_ACTIVATED_PROFILE_TEMPLATES))
+        return await _expect_indication(
+            channel, command.declaration.value_handle, message="Get Activated Profile Templates"
+        )
+
     try:
         await pump.command("ib dispatch StopTherapy", r"Dispatched StopTherapy")
         await pump.command("ib dispatch ClearActiveBasalTemplate", r"Dispatched ClearActiveBasalTemplate")
-
-        async def _read_activated():
-            _drain(channel)
-            await _send_command(channel, command, _op(GET_ACTIVATED_PROFILE_TEMPLATES))
-            return await _expect_indication(
-                channel, command.declaration.value_handle, message="Get Activated Profile Templates"
-            )
-
-        await wait_until(_read_activated, _op(GET_ACTIVATED_PROFILE_TEMPLATES_RESPONSE) + b"\x00", timeout=5)
+        await wait_until(_read_activated, expected_zero, timeout=5)
         _drain(channel)
         # procedure steps 1-3: Get Activated Profile Templates with zero active
         await _send_command(channel, command, _op(GET_ACTIVATED_PROFILE_TEMPLATES))
         initial = await _expect_indication(
             channel, command.declaration.value_handle, message="initial Get Activated Profile Templates response"
         )
-        expected_zero = _op(GET_ACTIVATED_PROFILE_TEMPLATES_RESPONSE) + b"\x00"
         assert initial == expected_zero, (
             f"initial Get Activated Profile Templates response 0x{initial.hex()}, expected 0x{expected_zero.hex()}"
         )
@@ -1145,6 +1150,10 @@ async def test_IDS_SEN_CCP_BV_28_C(pump, new_phone):
                 _op(ACTIVATE_PROFILE_TEMPLATES_RESPONSE) + bytes([1, original_active]),
                 "restore prior active template",
             )
+        else:
+            await pump.command("ib dispatch StopTherapy", r"Dispatched StopTherapy")
+            await pump.command("ib dispatch ClearActiveBasalTemplate", r"Dispatched ClearActiveBasalTemplate")
+            await wait_until(_read_activated, expected_zero, timeout=5)
 
 
 @pytest.mark.tc("IDS/SEN/CCP/BV-26-C")
